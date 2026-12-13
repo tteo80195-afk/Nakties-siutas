@@ -306,8 +306,8 @@ dialog::backdrop{background:rgba(10,14,30,.45)}
 .tc.gen{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 /* ---------- Normos ir energija (norms.js) ---------- */
 .nrm .erow,.erow{display:flex;gap:12px;align-items:center;margin:6px 0 10px}
-.erow b{display:block;font-size:14px}.erow span{display:block;font-size:12.5px;color:var(--mut);line-height:1.35}
-.ecls{flex:none;min-width:52px;height:36px;padding:0 8px;border-radius:8px 18px 18px 8px;color:#fff;font:700 17px/36px system-ui,sans-serif;text-align:center;letter-spacing:.3px}
+.erow>div b{display:block;font-size:14px}.erow>div span{display:block;font-size:12.5px;color:var(--mut);line-height:1.35}
+.erow .ecls,.ecls{flex:none;display:inline-block;min-width:52px;height:36px;padding:0 8px;border-radius:8px 18px 18px 8px;color:#fff;font:700 17px/36px system-ui,sans-serif;text-align:center;letter-spacing:.3px}
 .atab{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}
 .atab td,.atab th{padding:5px 2px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .atab td:last-child,.atab th:not(:first-child){text-align:right;white-space:nowrap}.atab.sm td:nth-child(2){text-align:right}
@@ -334,3 +334,9 @@ dialog::backdrop{background:rgba(10,14,30,.45)}
 .vr{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .vr div{display:flex;flex-direction:column}
 .vr .mu{font-size:12.5px}
+.bomw{max-height:56vh;overflow:auto;margin:10px 0;border:1px solid var(--line);border-radius:12px}
+.bom{width:100%;border-collapse:collapse;font-size:13.5px}
+.bom td{padding:5px 10px;border-bottom:1px solid var(--line)}
+.bom td.n{text-align:right;white-space:nowrap;font-weight:600}
+.bom tr.gh td{background:var(--soft2);font-weight:700;position:sticky;top:0}
+#dlg:has(.bom){width:min(760px,92vw)}

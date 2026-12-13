@@ -831,7 +831,7 @@
       else if (def.z != null) base = z0 + def.z;
       else if (def.outdoor) {
         const inRoom = p.rooms.find((r) => r.level === li && G.inPoly([it.x, it.y], r.pts));
-        if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = TERRAIN_Y * 100 + (inRoom && inRoom.type === 'terrace' ? 16 : 0);
+        if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = inRoom && inRoom.type === 'terrace' ? terraceTopCm(p, inRoom) : groundCm(p, it.x, it.y);
       }
       const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed/.test(def.model) ? it.id : ''].join('|');
       let parts = ITEM_CACHE.get(key);

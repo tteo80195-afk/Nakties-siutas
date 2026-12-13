@@ -21,7 +21,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 10 | Importas / eksportas | Fonas: JPG/PNG (kalibravimas), PDF (puslapio pasirinkimas, 1:100 + kalibravimas), DXF (mastelis iš failo, blokai, lankai, tekstas). Eksportas: PDF, JSON. Nėra DXF ir 300 dpi JPG eksporto | JPG/PNG/PDF/DXF importas, 300 dpi JPG, DXF, PDF eksportas | 5 | 9 |
 | 11 | Naršyklė, autosave | Veikia naršyklėje, autosave į paskyrą (db), atšaukimas, versijų istorija (automatinė kopija kas 20 min, rankinės versijos su pavadinimu, atkūrimas be praradimo) | Naršyklė, autosave | 9 | 9 |
 | 12 | Pirmas projektas | 28 šablonai su kainomis; vedlys (miegamieji, aukštai, stogas, garažas, biudžetas) rikiuoja šablonus ir sugeneruoja 3 namus pagal norus, pritaikytus biudžetui. Namas per 1–10 min | 2–4 val. | 10 | 5 |
-| 13 | Sąmata ir medžiagų kiekiai | Pilna sąmata LT kainomis, etapai, darbo valandos | Nėra | 8 | 0 |
+| 13 | Sąmata ir medžiagų kiekiai | Pilna sąmata LT kainomis, etapai, darbo valandos; medžiagų žiniaraštis (blokeliai, betonas, armatūra, šiltinimas, klijai, čerpės… su pakuotėmis); eksportas į Excel (CSV su sąmata ir kiekiais). Ištaisyta mansardinio stogo ploto klaida (425 → 220 m²) | Nėra | 10 | 0 |
 | 14 | Pamatų ir reljefo variantai | Juostiniai, plokštė, poliai, rūsys (iki 2) | Silpni | 5 | 3 |
 | 15 | Vamzdynai ir vėdinimas | Tik sąmatos eilutės (šilumos siurblys, rekuperacija) | Nėra | 2 | 1 |
 | 16 | Video apžiūra | Vaikščiojimas realiu laiku, video įrašo nėra | Nėra (tik 360°) | 4 | 3 |

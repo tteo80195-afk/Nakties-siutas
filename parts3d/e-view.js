@@ -20,7 +20,7 @@
     ctx.batch.build(root);
     // sklypas su iškasa – rodomas, kai žiūrima į rūsį
     const bl = p.levels.filter((l) => l.idx < 0).map((l) => l.idx);
-    if (bl.length) safe(() => {
+    if (bl.length && !ctx.terrainCut) safe(() => {
       const pts = [];
       bl.forEach((li) => N.levelPolys(p, li).forEach((q) => q.forEach((v) => pts.push(v))));
       if (!pts.length) return;
@@ -85,6 +85,7 @@
     const azS = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
     return { alt: alt / D2R, az: (azS / D2R + 540) % 360 };
   }
+  N.solarPos = solarPos;
   const smooth = (a, b, x) => { const t = N.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const SKY_PAL = {
     day: { top: '#5d8fc9', hor: '#dfe9f2', gnd: '#a59a86', hemiS: '#e4efff', hemiG: '#8d806a', sun: '#fff3e2' },
@@ -107,7 +108,7 @@
   const MAX_LAMPS = 10;
   N.PHOTO_PRESETS = {
     diena: { name: 'Diena', hour: 13, month: 6 },
-    saulelydis: { name: 'Saulėlydis', hour: 20.4, month: 8 },
+    saulelydis: { name: 'Saulėlydis', hour: 19.6, month: 8 },
     vakaras: { name: 'Vakaras', hour: 22.4, month: 10 },
   };
   function halton(i, b) { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
@@ -403,7 +404,7 @@
       if (s.kind === 'room') {
         const r = this.p.rooms.find((x) => x.id === s.id);
         if (!r) return;
-        const y = N.isOutdoor(r) && r.level === 0 ? TERRAIN_Y + 0.2 : M(N.levelZ(this.p, r.level)) + 0.03;
+        const y = N.isOutdoor(r) && r.level === 0 ? (r.type === 'terrace' ? M(terraceTopCm(this.p, r)) : GY(this.p, ...G.centroid(r.pts))) + 0.05 : M(N.levelZ(this.p, r.level)) + 0.03;
         const m = new T.Mesh(flatGeo(r.pts, y), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.22, depthWrite: false }));
         m.userData.own = m.userData.ownMat = true;
         g.add(m);
@@ -534,8 +535,8 @@
         const inside = wd.loops.some((lp) => G.inPoly([x, y], lp)) || wd.rooms.some((r) => G.inPoly([x, y], r.pts));
         if (!inside) {
           const z = p.rooms.find((r) => r.level === 0 && N.isOutdoor(r) && G.inPoly([x, y], r.pts));
-          if (z && (z.type === 'terrace')) return { y: TERRAIN_Y + 0.16, level };
-          return { y: TERRAIN_Y, level };
+          if (z && (z.type === 'terrace')) return { y: M(terraceTopCm(p, z)), level };
+          return { y: GY(p, x, y), level };
         }
       }
       return { y: z, level };
@@ -891,7 +892,7 @@
         if (!L) continue;
         const z0 = M(N.levelZ(p, it.level));
         const h = M(it.h || def.h || 100);
-        const y = kind === 'ceil' ? z0 + M(L.height) - 0.4 : kind === 'floor' ? z0 + h - 0.25 : TERRAIN_Y + h - 0.08;
+        const y = kind === 'ceil' ? z0 + M(L.height) - 0.4 : kind === 'floor' ? z0 + h - 0.25 : GY(p, it.x, it.y) + h - 0.08;
         const room = p.rooms.find((r) => r.level === it.level && G.inPoly([it.x, it.y], r.pts));
         if (room && kind !== 'out') lit.add(room.id);
         out.push({ x: M(it.x), y, z: M(it.y), level: it.level, kind, power: kind === 'out' ? 2.5 : kind === 'floor' ? 3 : 5 });
@@ -1012,6 +1013,12 @@
         const cam = this.cam.clone();
         cam.aspect = W / H;
         cam.updateProjectionMatrix();
+        // kitoks kraštinių santykis nei ekrane – išlaikome tą patį namo užpildymą
+        if (this.mode !== 'walk') {
+          const fA = (a) => (a < 1 ? 1 / a : 1);
+          const k = fA(cam.aspect) / fA(Math.max(0.3, this.cam.aspect));
+          if (Math.abs(k - 1) > 0.02) cam.position.sub(this.orbit.target).multiplyScalar(k).add(this.orbit.target);
+        }
         if (this.lampLights.length) this._assignLamps();
         this._shadowSize(Math.min(4096, maxT));
         if (this.mode === 'walk') {

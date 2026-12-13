@@ -728,7 +728,8 @@
       }).join('') + '</div>';
       const can = this.wallet.balance >= e.total;
       h += `<div><h2>Statyba</h2><p class="mu">Jūsų tererių: <b>${N.fmtT(this.wallet.balance)}</b>. ${can ? 'Užtenka visam namui.' : 'Visam namui neužtenka: trūksta ' + N.fmtT(e.total - this.wallet.balance) + '.'}</p>
-        <div class="row"><button class="btn acc w" data-act="gobuild">Pradėti statybas</button><button class="btn w" data-act="pdf">Atsisiųsti PDF</button></div></div>`;
+        <div class="row"><button class="btn acc w" data-act="gobuild">Pradėti statybas</button><button class="btn w" data-act="pdf">Atsisiųsti PDF</button></div>
+        <div class="row"><button class="btn w" data-act="bom">Medžiagų kiekiai</button><button class="btn w" data-act="csv">Sąmata Excel</button></div></div>`;
       return h;
     },
     panelBuild() {
@@ -1165,6 +1166,32 @@
       $('#undo').disabled = !this.hist.u.length;
       $('#redo').disabled = !this.hist.r.length;
     },
+    /** Bendras failo atsisiuntimas (downloads API arba nuoroda). */
+    async saveBlob(blob, name) {
+      const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+      if (dl) { await dl.save({ filename: name, data: new Uint8Array(await blob.arrayBuffer()) }); return true; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      return false;
+    },
+    fileBase() { return (this.p.name || 'namas').replace(/[^\w\-ąčęėįšųūžĄČĘĖĮŠŲŪŽ ]+/g, '').trim() || 'namas'; },
+    async csv() {
+      try {
+        const ok = await this.saveBlob(new Blob([N.estimateCSV(this.p)], { type: 'text/csv;charset=utf-8' }), this.fileBase() + ' – sąmata.csv');
+        this.toast(ok ? 'Sąmata su medžiagų kiekiais atsisiųsta (atsidaro Excel).' : 'Jei atsisiuntimas neprasidėjo, ši naršyklės vieta jo neleidžia.');
+      } catch (e) { console.error(e); this.toast('Sąmatos failo sukurti nepavyko.'); }
+    },
+    bomDialog() {
+      const bom = N.BOM(this.p);
+      let g = '';
+      const rows = bom.map((b) => {
+        const head = b.group !== g ? `<tr class="gh"><td colspan="3">${esc((g = b.group))}</td></tr>` : '';
+        return head + `<tr><td>${esc(b.name)}</td><td class="n">${b.qty.toLocaleString('lt-LT')} ${esc(b.unit)}</td><td class="mu">${esc(b.pack)}</td></tr>`;
+      }).join('');
+      this.dialog(`<h2>Medžiagų kiekiai</h2><p class="mu">Apskaičiuota iš plano pagal tipines sąnaudų normas, su atsarga atraižoms. Tikslius kiekius patikslina darbo projektas.</p>
+        <div class="bomw"><table class="bom"><tbody>${rows}</tbody></table></div>
+        <div class="row"><button class="btn pri" value="csv">Atsisiųsti su sąmata (Excel)</button><button class="btn" value="no">Uždaryti</button></div>`, (v) => { if (v === 'csv') this.csv(); });
+    },
     async pdf() {
       this.toast('Ruošiamas PDF…');
       try {
@@ -1351,6 +1378,8 @@
         if (a === 'newtrace') { this.setProject(N.newProject(), true); this.showStart(false); }
         return $('#file').click();
       }
+      if (a === 'bom') return this.bomDialog();
+      if (a === 'csv') return this.csv();
       if (a === 'bgcalib' && this.plan.bg) { this.plan.bg.level = this.level; this.setTool('calib'); return this.toast('Nubrėžkite liniją ant sienos, kurios ilgį žinote.'); }
       if (a === 'bghere' && this.plan.bg) { this.plan.bg.level = this.level; try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) {} this.plan.render(); return this.renderPanel(); }
       if (a === 'bgdel') { this.plan.bg = null; try { N.LS.del ? N.LS.del('nk-bg-' + this.p.id) : N.LS.set('nk-bg-' + this.p.id, null); } catch (e) {} this.plan.render(); this.renderEmpty(); return this.renderPanel(); }
@@ -1383,6 +1412,7 @@
         if (a === 'simtoggle') { p.sim.status = p.sim.status === 'running' ? 'paused' : 'running'; p.sim.blocked = null; this.save(); return this.renderPanel(); }
         if (a === 'simreset') return this.simReset();
         if (a === 'walk') { this.setStep('plan'); return this.startWalkAt(null); }
+        return this.act(e); // bendri veiksmai (fonas, sąmatos failai ir kt.)
       }
       if (d.rt || d.zt || d.dt || d.dw || d.wp || d.wt) {
         if (d.rt) this.roomType = d.rt;

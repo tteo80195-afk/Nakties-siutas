@@ -152,6 +152,42 @@
     'APL-14': E(450, 0, 0, 'vnt', 'Grilis'),
     'APL-15': E(400, 0, 2, 'vnt', 'Batutas'),
     'APL-16': E(350, 0, 3, 'vnt', 'Sūpynės'),
+    // Katalogo išplėtimas (agentas D) – įvertinimas – patikrinti kainų pokalbiu
+    'BAL-31': E(750, 0, 0.3, 'vnt', 'Sofa-lova'), // įvertinimas – patikrinti
+    'BAL-32': E(120, 0, 0, 'vnt', 'Pufas'), // įvertinimas – patikrinti
+    'BAL-33': E(900, 100, 3, 'vnt', 'TV siena su lentynomis'), // įvertinimas – patikrinti
+    'BAL-34': E(600, 0, 0.5, 'vnt', 'Indauja'), // įvertinimas – patikrinti
+    'BAL-35': E(280, 0, 0.3, 'vnt', 'Tualetinis staliukas'), // įvertinimas – patikrinti
+    'BAL-36': E(250, 40, 1, 'm', 'Drabužinės lentynų sistema'), // įvertinimas – patikrinti
+    'BAL-37': E(90, 0, 0.2, 'vnt', 'Kabykla'), // įvertinimas – patikrinti
+    'BAL-38': E(120, 0, 0.2, 'vnt', 'Vaikų žaislų baldai'), // įvertinimas – patikrinti
+    'BAL-39': E(900, 0, 0.5, 'vnt', 'Sporto treniruoklis'), // įvertinimas – patikrinti
+    'BAL-40': E(120, 0, 0.5, 'vnt', 'Metalinės lentynos'), // įvertinimas – patikrinti
+    'VIR-21': E(600, 30, 0.5, 'vnt', 'Vyno šaldytuvas'), // įvertinimas – patikrinti
+    'VON-21': E(220, 150, 2.5, 'vnt', 'Bidė'), // įvertinimas – patikrinti
+    'VON-22': E(260, 30, 0.5, 'vnt', 'Aukšta vonios spintelė'), // įvertinimas – patikrinti
+    'INZ-21': E(180, 70, 2, 'vnt', 'Radiatorius'), // įvertinimas – patikrinti
+    'INZ-22': E(2200, 600, 10, 'kompl.', 'Dujinis kondensacinis katilas'), // įvertinimas – patikrinti
+    'INZ-23': E(650, 200, 4, 'vnt', 'Vandens šildytuvas 200 l'), // įvertinimas – patikrinti
+    'INZ-24': E(700, 200, 4, 'kompl.', 'Vandens filtrų sistema'), // įvertinimas – patikrinti
+    'ELE-21': E(350, 150, 4, 'vnt', 'Tinklo spinta'), // įvertinimas – patikrinti
+    'ELE-22': E(750, 300, 4, 'vnt', 'Elektromobilio įkroviklis'), // įvertinimas – patikrinti
+    'ELE-23': E(25, 10, 0.2, 'vnt', 'Dūmų detektorius'), // įvertinimas – patikrinti
+    'APL-41': E(5500, 500, 8, 'vnt', 'Kubilas (SPA)'), // įvertinimas – patikrinti
+    'APL-42': E(120, 40, 1, 'm²', 'Šiltnamis'), // įvertinimas – patikrinti
+    'APL-43': E(1800, 300, 8, 'kompl.', 'Vaikų žaidimų aikštelė'), // įvertinimas – patikrinti
+    'APL-44': E(900, 300, 6, 'vnt', 'Dviračių stoginė'), // įvertinimas – patikrinti
+    'APL-45': E(150, 40, 1, 'vnt', 'Pakelta daržo lysvė'), // įvertinimas – patikrinti
+    'APL-46': E(150, 80, 1, 'vnt', 'Riedulys'), // įvertinimas – patikrinti
+    'APL-47': E(2500, 700, 16, 'vnt', 'Pergolė'), // įvertinimas – patikrinti
+    'APL-48': E(300, 100, 2, 'vnt', 'Laužavietė'), // įvertinimas – patikrinti
+    'APL-49': E(350, 0, 0.3, 'vnt', 'Skėtis nuo saulės'), // įvertinimas – patikrinti
+    'APL-50': E(800, 400, 6, 'kompl.', 'Lietaus vandens talpa'), // įvertinimas – patikrinti
+    'APL-51': E(300, 50, 1, 'vnt', 'Atliekų konteinerių stoginė'), // įvertinimas – patikrinti
+    'APL-52': E(1200, 800, 16, 'kompl.', 'Dekoratyvinis tvenkinys'), // įvertinimas – patikrinti
+    'APL-53': E(300, 0, 0.5, 'vnt', 'Šuns būda'), // įvertinimas – patikrinti
+    'APL-54': E(2500, 400, 8, 'kompl.', 'Lauko virtuvė'), // įvertinimas – patikrinti
+    'APL-55': E(7000, 500, 8, 'vnt', 'Pirtis-statinė'), // įvertinimas – patikrinti
     'GAR-01': E(90, 50, 1.5, 'm²', 'Pastogė automobiliui'),
     'GAR-02': E(300, 200, 6, 'm²', 'Ūkinis pastatas'),
   };

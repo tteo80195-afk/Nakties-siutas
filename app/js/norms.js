@@ -265,6 +265,12 @@
       if (x.ext && ids[0]) link('OUT', ids[0]);
       else if (ids.length >= 2) link(ids[0], ids[1]);
     }));
+    // trūkstant laiptų sujungiame aukštus per didžiausius holus, kad nebūtų dešimčių pasekminių klaidų
+    const hub = (li) => indoor(p, li).slice().sort((a, b) => (['hall', 'corridor'].includes(b.type) - ['hall', 'corridor'].includes(a.type)) || G.absArea(b.pts) - G.absArea(a.pts))[0];
+    for (let k = 0; k < levels.length - 1; k++) {
+      const a = levels[k], b = levels[k + 1];
+      if (b === a + 1 && !stairs.some((s) => s.level === a)) { const ha = hub(a), hb = hub(b); if (ha && hb) link(ha.id, hb.id); }
+    }
     stairs.forEach((s) => {
       const d = N.itemDims(s);
       const pts = [[s.x, s.y], ...G.itemPts(s, d.w * 0.8, d.d * 0.8)];
@@ -315,6 +321,14 @@
     if (h > R.heightTip) add('patarimas', 'height8', 'Aukštas namas', `Namo aukštis ~${f1(h / 100)} m. Daugelis detaliųjų planų individualiems namams leidžia iki 8,5 m – pasitikrinkite savo sklypo reglamentą.`, 'Mažinkite stogo nuolydį ar aukštų skaičių, jei reglamentas griežtesnis.');
     const A = areas(p);
     if (A.cover > R.coverTip) add('patarimas', 'cover', 'Didelis užstatymo tankis', `Namas užima ${Math.round(A.cover * 100)} % sklypo. Detalieji planai dažnai leidžia 20–40 % – pasitikrinkite.`, 'Padidinkite sklypą arba mažinkite namo užstatymą.');
+    // energinė klasė (nuo 2021 m. naujiems namams privaloma A++)
+    const en = C.energy(p);
+    if (en && !en.passA) {
+      const best = C.improve(p).find((x) => x.to === 'A++') || C.improve(p)[0];
+      add(en.cls === 'A+' ? 'įspėjimas' : 'klaida', 'energy', 'Energinė klasė ' + en.cls + ' – reikia A++',
+        `Nuo 2021 m. nauji namai Lietuvoje turi būti A++ klasės (STR 2.01.02). Pagal mūsų skaičiavimą šis namas – ${en.cls} klasės${en.blocks.length ? ': ' + en.blocks.join('; ') : ''}.`,
+        best ? best.name + ' (' + (best.cost >= 0 ? '+' : '−') + N.fmtT(Math.abs(best.cost)) + (best.to !== en.cls ? ', klasė ' + en.cls + ' → ' + best.to : '') + '). Daugiau – skiltyje „Energinis naudingumas“.' : 'Žr. skiltį „Energinis naudingumas“.');
+    }
     add('patarimas', 'smoke', 'Dūmų detektoriai', 'Gyvenamajame name privaloma įrengti autonominius dūmų detektorius – bent po vieną kiekviename aukšte (priešgaisrinės taisyklės).', `Reikės ~${levels.length} vnt. (~15 € vnt.).`);
 
     const ord = { klaida: 0, 'įspėjimas': 1, patarimas: 2 };
@@ -559,11 +573,11 @@
       const p = app.p;
       const e = C.energy(p), list = C.check(p), A = C.areas(p);
       app._nf = list;
-      let h = `<div><button class="btn sm" data-act="normsback">← Sąmata</button><h2 style="margin-top:10px">Normos ir energija</h2><p class="mu">Supaprastinta patikra pagal Lietuvos statybos reglamentus (STR). Tai ne oficiali ekspertizė – prieš statant projektą tikrina architektas.</p></div>`;
+      let h = `<div><button class="btn sm" data-act="normsback">← Sąmata</button><h2 style="margin-top:12px">Normos ir energija</h2><p class="mu">Supaprastinta patikra pagal Lietuvos statybos reglamentus (STR). Tai ne oficiali ekspertizė – prieš statant projektą tikrina architektas.</p></div>`;
       if (e) {
-        h += `<div><h3>Energinis naudingumas</h3><div class="erow">${badgeHTML(e)}<div><b>Klasė ${e.cls}</b><span>${e.passA ? 'Atitinka naujų namų reikalavimą (nuo 2021 m. – A++).' : 'Nuo 2021 m. nauji namai Lietuvoje turi būti A++ klasės. Šis projektas dar neatitinka.'}</span></div></div>`;
+        h += `<div><h2>Energinis naudingumas</h2><div class="erow">${badgeHTML(e)}<div><b>Klasė ${e.cls}</b><span>${e.passA ? 'Atitinka naujų namų reikalavimą (nuo 2021 m. – A++).' : 'Nuo 2021 m. nauji namai Lietuvoje turi būti A++ klasės. Šis projektas dar neatitinka.'}</span></div></div>`;
         if (e.blocks.length) h += `<div class="warn">Šilumos poreikis atitiktų A++, bet ${e.blocks.join('; ')}.</div>`;
-        h += `<div class="kpi"><div class="hi"><b>${Math.round(e.qh)} kWh/m²</b><span>šildymo poreikis per metus</span></div><div><b>${N.fmtE(e.costYear)}</b><span>per metus šildymui ir karštam vandeniui</span></div><div><b>${Math.round(e.renewShare * 100)} %</b><span>atsinaujinanti energija</span></div><div><b>${e.C1.toFixed(2)}</b><span>C1 rodiklis (A++ ≤ 0,25)</span></div></div>`;
+        h += `<div class="kpi"><div class="hi"><b>${Math.round(e.qh)} kWh/m²</b><span>šildymo poreikis per metus</span></div><div><b>${N.fmtE(e.costYear)}</b><span>per metus šildymui ir karštam vandeniui</span></div><div><b>${Math.round(e.renewShare * 100)} %</b><span>atsinaujinanti energija</span></div><div><b>${N.fmtN(e.C1, 2)}</b><span>C1 rodiklis (A++ ≤ 0,25)</span></div></div>`;
         const parts = [['Sienos', e.el.walls.ua], ['Langai', e.el.windows.ua], ['Stogas', e.el.roof.ua], ['Grindys', e.el.floor.ua], ['Durys', e.el.doors.ua + e.el.garage.ua], ['Šiluminiai tilteliai', e.Hbridge], ['Vėdinimas', e.Hve]];
         const mx = Math.max(...parts.map((x) => x[1]));
         h += `<p class="mu" style="margin-top:10px">Kur namas praranda šilumą:</p><div class="eloss">${parts.map(([n, v]) => `<div><span>${n}</span><i><b style="width:${(v / mx) * 100}%"></b></i><em>${Math.round((v / e.H) * 100)} %</em></div>`).join('')}</div>`;
@@ -571,9 +585,9 @@
         if (imp.length) h += `<p class="mu" style="margin-top:10px">Kaip pagerinti:</p><div class="eimp">${imp.map((x) => `<div><b>${esc(x.name)}</b><span>${x.cost >= 0 ? '+' : '−'}${N.fmtT(Math.abs(x.cost))}${x.gain > 0 ? ` · klasė ${x.from} → ${x.to}` : ''}${x.dYear > 30 ? ` · −${N.fmtE(x.dYear)} per metus` : ''}</span></div>`).join('')}</div>`;
         h += `<p class="mu" style="font-size:12px">Skaičiuota: sienų U = ${e.uWall.toFixed(2)}, stogo ${e.uRoof.toFixed(2)}, grindų ${e.uFloor.toFixed(2)} W/(m²·K); ${e.hp ? 'šilumos siurblys oras–vanduo' : 'šildymas elektra'}; ${e.recup ? 'rekuperacija 80 %' : 'natūralus vėdinimas'}; ~4000 laipsniadienių; elektra 0,25 €/kWh.</p></div>`;
       }
-      h += `<div><h3>Plotai</h3>${areaTable(A, false)}${A.levels.length > 1 ? `<table class="atab sm"><tr><th></th><th>Naudingas</th><th>Bendras</th></tr>${A.levels.map((l) => `<tr><td>${esc(l.name)}</td><td>${f1(l.naud)}</td><td>${f1(l.gross)}</td></tr>`).join('')}</table>` : ''}<p class="mu" style="font-size:12px">Naudingas plotas – šildomų patalpų grindų plotas be sienų. Patalpų dalys, žemesnės nei 1,6 m, neįskaičiuojamos.</p></div>`;
+      h += `<div><h2>Plotai</h2>${areaTable(A, false)}${A.levels.length > 1 ? `<table class="atab sm"><tr><th></th><th>Naudingas</th><th>Bendras</th></tr>${A.levels.map((l) => `<tr><td>${esc(l.name)}</td><td>${f1(l.naud)}</td><td>${f1(l.gross)}</td></tr>`).join('')}</table>` : ''}<p class="mu" style="font-size:12px">Naudingas plotas – šildomų patalpų grindų plotas be sienų. Patalpų dalys, žemesnės nei 1,6 m, neįskaičiuojamos.</p></div>`;
       const ne = count(list, 'klaida'), nw = count(list, 'įspėjimas'), nt = count(list, 'patarimas');
-      h += `<div><h3>Patikra</h3><p class="mu">${plural(ne, 'klaida', 'klaidos', 'klaidų')}, ${plural(nw, 'įspėjimas', 'įspėjimai', 'įspėjimų')}, ${plural(nt, 'patarimas', 'patarimai', 'patarimų')}. Spustelėkite eilutę – parodysime vietą plane.</p>`;
+      h += `<div><h2>Normų patikra</h2><p class="mu">${plural(ne, 'klaida', 'klaidos', 'klaidų')}, ${plural(nw, 'įspėjimas', 'įspėjimai', 'įspėjimų')}, ${plural(nt, 'patarimas', 'patarimai', 'patarimų')}. Spustelėkite eilutę – parodysime vietą plane.</p>`;
       const groups = new Map();
       list.forEach((f, i) => { const k = f.level == null ? 'all' : f.level; if (!groups.has(k)) groups.set(k, []); groups.get(k).push([f, i]); });
       [...groups.keys()].sort((a, b) => (a === 'all' ? 99 : a) - (b === 'all' ? 99 : b)).forEach((k) => {
@@ -628,67 +642,75 @@
 
   /* ---------- PDF puslapis ---------- */
   function pdfPage(doc, p, lt0) {
-    const lt = (t) => lt0(String(t).replace(/→/g, '->').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/[\u202f\u00a0]/g, ' '));
+    const lt = (t) => lt0(String(t).replace(/→/g, '->').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/[  ]/g, ' '));
     const e = C.energy(p), list = C.check(p), A = C.areas(p);
     const W = 297;
+    // tekstas su laužymu: grąžina naują y
+    const para = (txt, x, y, w, lh = 4) => { doc.splitTextToSize(lt(txt), w).forEach((ln) => { doc.text(ln, x, y); y += lh; }); return y; };
+    const head = (t, x, y) => { doc.setTextColor(17, 19, 23); doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.text(lt(t), x, y); doc.setFont('helvetica', 'normal'); };
     doc.addPage();
     doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
     doc.text(lt('Plotai, energija ir normų patikra'), 14, 16);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(93, 101, 115);
-    doc.text(lt('Supaprastinta patikra pagal Lietuvos STR. Ne oficiali ekspertizė.'), 14, 22);
-    // plotai
+    doc.text(lt('Supaprastinta patikra pagal Lietuvos statybos techninius reglamentus (STR). Tai ne oficiali ekspertizė.'), 14, 22);
+    // 1 stulpelis: plotai (x 14–92)
     let y = 32;
-    doc.setFontSize(11); doc.setTextColor(17, 19, 23); doc.setFont('helvetica', 'bold'); doc.text(lt('Plotai'), 14, y); doc.setFont('helvetica', 'normal');
-    y += 7; doc.setFontSize(9.5);
-    const ar = [['Gyvenamasis plotas', A.gyv], ['Pagalbinės patalpos', A.pag], ['Naudingas plotas', A.naud], ...(A.neg > 0.05 ? [['Negyvenamosios (garažas)', A.neg]] : []), ['Bendras plotas (išorinis kontūras)', A.gross], ['Užstatymo plotas', A.footprint], ...(A.terrace + A.roofTerrace > 0.05 ? [['Terasos', A.terrace + A.roofTerrace]] : [])];
+    head('Plotai', 14, y);
+    y += 7; doc.setFontSize(9.5); doc.setTextColor(17, 19, 23);
+    const ar = [['Gyvenamasis plotas', A.gyv], ['Pagalbinės patalpos', A.pag], ['Naudingas plotas', A.naud], ...(A.neg > 0.05 ? [['Negyvenamosios (garažas)', A.neg]] : []), ['Bendras plotas', A.gross], ['Užstatymo plotas', A.footprint], ...(A.terrace + A.roofTerrace > 0.05 ? [['Terasos', A.terrace + A.roofTerrace]] : [])];
     ar.forEach(([n, v]) => { doc.text(lt(n), 14, y); doc.text(lt(N.fmtN(v, 1) + ' m²'), 92, y, { align: 'right' }); y += 5.6; });
-    y += 3;
-    A.levels.forEach((l) => { doc.setTextColor(93, 101, 115); doc.text(lt(l.name + ': naudingas ' + N.fmtN(l.naud, 1) + ' m², bendras ' + N.fmtN(l.gross, 1) + ' m²'), 14, y); y += 5; });
-    // energija
+    y += 2; doc.setFontSize(8.5); doc.setTextColor(93, 101, 115);
+    A.levels.forEach((l) => { y = para(l.name + ': naudingas ' + N.fmtN(l.naud, 1) + ' m², bendras ' + N.fmtN(l.gross, 1) + ' m²', 14, y, 78); });
+    y += 2;
+    y = para('Bendras plotas skaičiuojamas pagal išorinį sienų kontūrą. Naudingas – šildomų patalpų grindų plotas be sienų. Užstatymo plotas sudaro ' + Math.round(A.cover * 100) + ' % sklypo.', 14, y, 78, 3.8);
+    // 2 stulpelis: energija (x 104–200)
     if (e) {
-      const x = 106;
+      const x = 104, w = 96;
       let yy = 32;
-      doc.setTextColor(17, 19, 23); doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.text(lt('Energinis naudingumas'), x, yy); doc.setFont('helvetica', 'normal');
+      head('Energinis naudingumas', x, yy);
       yy += 4;
       const hex = e.color.replace('#', '');
       doc.setFillColor(parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16));
-      doc.roundedRect(x, yy, 26, 14, 2, 2, 'F');
-      doc.setTextColor(255, 255, 255); doc.setFontSize(15); doc.setFont('helvetica', 'bold'); doc.text(e.cls, x + 13, yy + 9.6, { align: 'center' }); doc.setFont('helvetica', 'normal');
+      doc.roundedRect(x, yy, 24, 13, 2, 2, 'F');
+      doc.setTextColor(255, 255, 255); doc.setFontSize(15); doc.setFont('helvetica', 'bold'); doc.text(e.cls, x + 12, yy + 9, { align: 'center' }); doc.setFont('helvetica', 'normal');
       doc.setTextColor(17, 19, 23); doc.setFontSize(9);
-      doc.text(lt(e.passA ? 'Atitinka A++ reikalavimą naujiems namams.' : 'Neatitinka A++ (privaloma naujiems namams nuo 2021 m.).'), x + 30, yy + 5);
-      doc.text(lt(`Šildymo poreikis ~${Math.round(e.qh)} kWh/m² per metus, C1 = ${e.C1.toFixed(2)}`), x + 30, yy + 10);
-      yy += 22;
-      doc.text(lt(`Atsinaujinanti energija ${Math.round(e.renewShare * 100)} %. Išlaidos šildymui ir karštam vandeniui ~${N.fmtE(e.costYear)} per metus.`), x, yy); yy += 7;
+      let ty = para(e.passA ? 'Atitinka A++ reikalavimą naujiems namams.' : 'Neatitinka A++ – nuo 2021 m. privaloma naujiems namams.', x + 28, yy + 4.5, w - 28);
+      ty = para(`Šildymo poreikis ~${Math.round(e.qh)} kWh/m² per metus, C1 = ${N.fmtN(e.C1, 2)}.`, x + 28, ty, w - 28);
+      yy = Math.max(yy + 19, ty + 2);
+      doc.setTextColor(93, 101, 115); doc.setFontSize(8.5);
+      yy = para(`Atsinaujinanti energija ${Math.round(e.renewShare * 100)} %. Šildymas ir karštas vanduo ~${N.fmtE(e.costYear)} per metus.`, x, yy, w) + 2;
+      doc.setTextColor(17, 19, 23); doc.text(lt('Kur namas praranda šilumą:'), x, yy); yy += 5;
       const parts = [['Sienos', e.el.walls.ua], ['Langai', e.el.windows.ua], ['Stogas', e.el.roof.ua], ['Grindys', e.el.floor.ua], ['Durys', e.el.doors.ua + e.el.garage.ua], ['Šiluminiai tilteliai', e.Hbridge], ['Vėdinimas', e.Hve]];
       const mx = Math.max(...parts.map((q) => q[1]));
       parts.forEach(([n, v]) => {
         doc.setTextColor(93, 101, 115); doc.text(lt(n), x, yy);
-        doc.setFillColor(35, 64, 255); doc.rect(x + 34, yy - 2.6, Math.max(0.5, (v / mx) * 60), 3, 'F');
-        doc.text(Math.round((v / e.H) * 100) + ' %', x + 98, yy);
+        doc.setFillColor(35, 64, 255); doc.rect(x + 32, yy - 2.6, Math.max(0.5, (v / mx) * 42), 3, 'F');
+        doc.text(Math.round((v / e.H) * 100) + ' %', x + 90, yy, { align: 'right' });
         yy += 5;
       });
       const imp = C.improve(p);
       if (imp.length) {
         yy += 2; doc.setTextColor(17, 19, 23); doc.text(lt('Kaip pagerinti:'), x, yy); yy += 5;
-        imp.forEach((q) => { doc.setTextColor(93, 101, 115); doc.text(lt('• ' + q.name + ': ' + (q.cost >= 0 ? '+' : '-') + N.fmtT(Math.abs(q.cost)) + (q.gain > 0 ? ', klasė ' + q.from + ' -> ' + q.to : '')), x, yy); yy += 5; });
+        doc.setTextColor(93, 101, 115);
+        imp.forEach((q) => { yy = para('• ' + q.name + ': ' + (q.cost >= 0 ? '+' : '−') + N.fmtT(Math.abs(q.cost)) + (q.gain > 0 ? ', klasė ' + q.from + ' → ' + q.to : ''), x, yy, w, 3.8) + 1; });
       }
     }
-    // patikra
-    const x2 = 214;
+    // 3 stulpelis: patikra (x 210–283)
+    const x2 = 210, w2 = W - 14 - x2;
     let y2 = 32;
-    doc.setTextColor(17, 19, 23); doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.text(lt('Normų patikra'), x2, y2); doc.setFont('helvetica', 'normal');
+    head('Normų patikra', x2, y2);
     y2 += 6; doc.setFontSize(8.5);
     const ne = count(list, 'klaida'), nw = count(list, 'įspėjimas');
-    doc.setTextColor(93, 101, 115); doc.text(lt(`${ne} klaid., ${nw} įspėj.`), x2, y2); y2 += 6;
-    const col = { klaida: [198, 40, 40], 'įspėjimas': [214, 120, 0], patarimas: [93, 101, 115] };
+    doc.setTextColor(93, 101, 115); doc.text(lt(`Klaidų: ${ne}, įspėjimų: ${nw}`), x2, y2); y2 += 6;
+    const col = { klaida: [198, 40, 40], 'įspėjimas': [194, 116, 0], patarimas: [93, 101, 115] };
     for (const f of list) {
-      if (y2 > 198) { doc.text('...', x2, y2); break; }
+      if (y2 > 196) { doc.text('…', x2, y2); break; }
       doc.setTextColor(...col[f.severity]); doc.setFont('helvetica', 'bold');
-      const t = doc.splitTextToSize(lt(f.title), W - 14 - x2);
-      doc.text(t, x2, y2); y2 += t.length * 3.8;
+      y2 = para(f.title, x2, y2, w2, 3.8);
       doc.setFont('helvetica', 'normal'); doc.setTextColor(93, 101, 115);
-      const s = doc.splitTextToSize(lt(f.fix), W - 14 - x2);
-      doc.text(s.slice(0, 2), x2, y2); y2 += Math.min(2, s.length) * 3.6 + 2;
+      const s = doc.splitTextToSize(lt(f.fix), w2).slice(0, 3);
+      s.forEach((ln) => { doc.text(ln, x2, y2); y2 += 3.6; });
+      y2 += 2.4;
     }
   }
 

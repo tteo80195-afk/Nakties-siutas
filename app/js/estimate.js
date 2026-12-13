@@ -133,7 +133,17 @@
         plan += w * d; per += 2 * (w + d);
       });
       const pitch = ((R.pitch || 35) * Math.PI) / 180;
-      const surf = rt.pitched ? plan / Math.cos(R.type === 'mansard' ? Math.min(pitch * 1.6, 1.2) : pitch) : plan;
+      let surf = rt.pitched ? plan / Math.cos(pitch) : plan;
+      if (R.type === 'mansard') {
+        // kaip 3D: apatinis šlaitas 72° iki ~1,7 m, viršuje 18° keturšlaitis
+        const t72 = Math.tan((72 * Math.PI) / 180), s72 = Math.sin((72 * Math.PI) / 180), c18 = Math.cos((18 * Math.PI) / 180);
+        surf = 0;
+        rects.forEach((r) => {
+          const w = (r[2] - r[0] + 2 * grow) / 100, d = (r[3] - r[1] + 2 * grow) / 100;
+          const h1 = Math.min(1.7, (Math.min(w, d) / 2) * t72 * 0.6), ins = h1 / t72;
+          surf += (2 * (w + d) - 4 * ins) * (h1 / s72) + ((w - 2 * ins) * (d - 2 * ins)) / c18;
+        });
+      }
       add('roof', rt.price, +surf.toFixed(1), { mult: rt.mult || 1, name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() });
       let cover = N.MAT[R.cover] || N.MAT['roof-concrete-graphite'];
       if (rt.flat && !cover.flat) cover = N.MAT[rt.green ? 'roof-green' : 'roof-pvc-grey'];
@@ -267,7 +277,13 @@
       let q = 1;
       if (c.perM) q = dm.w / 100;
       if (c.perM2) q = (dm.w * dm.d) / 1e4;
-      add(c.outdoor ? 'landscape' : 'furniture', c.price, +q.toFixed(2), { mult: c.mult, name: c.name, level: it.level, unit: c.perM ? 'm' : c.perM2 ? 'm²' : 'vnt' });
+      add(c.outdoor ? 'landscape' : 'furniture', c.price, +q.toFixed(2), { mult: N.itemMult ? N.itemMult(it) : c.mult, name: N.itemName ? N.itemName(it) : c.name, level: it.level, unit: c.perM ? 'm' : c.perM2 ? 'm²' : 'vnt' });
+      // stalviršis virtuvės baldams (pasirinkta medžiaga)
+      if (it.top && N.MAT[it.top] && N.MAT[it.top].price) {
+        const tm = N.MAT[it.top];
+        const len = c.model === 'kitchenL' ? (dm.w + dm.d) / 100 : dm.w / 100;
+        add('furniture', tm.price, +len.toFixed(2), { mult: tm.mult, name: tm.name, level: it.level, unit: 'm' });
+      }
     });
     indoorRooms.forEach((r) => {
       switches += 1;

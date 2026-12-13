@@ -1,0 +1,299 @@
+/* Namo konfigūratorius — paros laikas, fotorealistiniai vaizdai ir video apžiūra (3D įrankių juosta).
+   Naudoja N.View3D: setDaylight, renderPhoto, recordVideo. Vaizdai PDF'ui kaupiami N.App.renders. */
+(function () {
+  const N = window.N;
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const IC = {
+    sun: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+    moon: '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>',
+    cam: '<svg class="ic" viewBox="0 0 24 24"><path d="M3.5 8h3.5l2-3h6l2 3h3.5v11h-17z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+    vid: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></svg>',
+  };
+  const SEASONS = [[12, 'Žiema'], [4, 'Pavasaris'], [6, 'Vasara'], [9, 'Ruduo']];
+  const seasonOf = (m) => (m === 12 || m <= 2 ? 12 : m <= 5 ? 4 : m <= 8 ? 6 : 9);
+  const DIRS = ['šiaurėje', 'šiaurės rytuose', 'rytuose', 'pietryčiuose', 'pietuose', 'pietvakariuose', 'vakaruose', 'šiaurės vakaruose'];
+  const fmtH = (h) => { const m = Math.round(h * 60); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const CSS = `
+  .v3bar .vb.ico{padding:0;width:36px;justify-content:center}
+  .dlpop{position:absolute;right:10px;top:56px;width:290px;padding:14px;z-index:5;display:grid;gap:10px}
+  .dlpop[hidden]{display:none}
+  .dlpop .dlh{display:flex;justify-content:space-between;align-items:baseline}
+  .dlpop .dlh b{font-size:14px}.dlpop .dlh span{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue)}
+  .dlpop input[type=range]{width:100%;accent-color:var(--acc);margin:0}
+  .dlpop .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .dlpop .seg button{min-height:30px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:12px}
+  .dlpop .seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .dlpop .nr{display:grid;grid-template-columns:auto 1fr 28px;gap:8px;align-items:center;font-size:12.5px;color:var(--mut)}
+  .dlpop .nar{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--bad)}
+  .dlpop .inf{font-size:12.5px;color:var(--mut);margin:0}
+  .v3prog{position:absolute;inset:0;background:rgba(17,19,23,.55);display:grid;place-items:center;z-index:6}
+  .v3prog .bx{background:var(--card);color:var(--ink);border-radius:14px;padding:16px 18px;width:min(320px,80%);display:grid;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .v3prog .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.v3prog .bar b{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+  .v3prog .mu{font-size:12.5px;color:var(--mut)}
+  dialog .phres{width:100%;border-radius:10px;display:block;margin:4px 0 8px;background:#ddd}
+  dialog:has(.phres){width:min(980px,94vw)}
+  `;
+
+  const P = (N.Photo = {
+    init() {
+      const app = N.App;
+      if (!app || !app.v3) return;
+      const st = document.createElement('style');
+      st.textContent = CSS;
+      document.head.appendChild(st);
+      const bar = $('#v3 .v3bar');
+      const fit = $('#v3fit');
+      const mk = (id, ic, title) => { const b = document.createElement('button'); b.id = id; b.className = 'vb ico'; b.title = title; b.setAttribute('aria-label', title); b.innerHTML = ic; bar.insertBefore(b, fit); return b; };
+      this.bSun = mk('v3sun', IC.sun, 'Paros laikas ir metų laikas');
+      this.bCam = mk('v3photo', IC.cam, 'Fotorealistinis vaizdas');
+      this.bVid = mk('v3video', IC.vid, 'Video apžiūra');
+      const pop = (this.pop = document.createElement('div'));
+      pop.className = 'card dlpop';
+      pop.id = 'dlpop';
+      pop.hidden = true;
+      pop.innerHTML = `<div class="dlh"><b>Paros laikas</b><span id="dlt">14:00</span></div>
+        <input type="range" id="dlhour" min="4" max="23.75" step="0.25" aria-label="Valanda">
+        <div class="seg" id="dlseason">${SEASONS.map(([m, n]) => `<button type="button" data-m="${m}">${n}</button>`).join('')}</div>
+        <div class="seg" id="dlquick"><button type="button" data-q="morning">Rytas</button><button type="button" data-q="noon">Diena</button><button type="button" data-q="sunset">Saulėlydis</button><button type="button" data-q="night">Naktis</button></div>
+        <div class="nr"><span>Šiaurė</span><input type="range" id="dlnorth" min="0" max="355" step="5" aria-label="Šiaurės kryptis plane"><span class="nar" id="dlnar">Š</span></div>
+        <p class="inf" id="dlinfo"></p>`;
+      $('#v3').appendChild(pop);
+      this.bSun.onclick = (e) => { e.stopPropagation(); this.togglePop(); };
+      document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== this.bSun && !this.bSun.contains(e.target)) this.togglePop(false); });
+      const hour = $('#dlhour', pop), north = $('#dlnorth', pop);
+      hour.oninput = () => this.apply({ hour: +hour.value });
+      hour.onchange = () => this.persist();
+      north.oninput = () => this.apply({ north: +north.value });
+      north.onchange = () => this.persist();
+      $('#dlseason', pop).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; this.apply({ month: +b.dataset.m }); this.persist(); };
+      $('#dlquick', pop).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; this.apply({ hour: this.quickHour(b.dataset.q) }); this.persist(); };
+      this.bCam.onclick = () => this.photoDialog();
+      this.bVid.onclick = () => this.videoDialog();
+      this.syncIcon();
+      // įkėlus kitą projektą – jo paros laikas
+      const orig = app.setProject;
+      app.setProject = function (...a) { const r = orig.apply(this, a); try { P.syncIcon(); if (!P.pop.hidden) P.syncPop(); } catch (e) {} return r; };
+    },
+    v3() { return N.App && N.App.v3; },
+    togglePop(on) {
+      const pop = this.pop;
+      pop.hidden = on == null ? !pop.hidden : !on;
+      this.bSun.classList.toggle('on', !pop.hidden);
+      if (!pop.hidden) this.syncPop();
+    },
+    syncPop() {
+      const v = this.v3();
+      if (!v) return;
+      const d = v.getDaylight();
+      const pop = this.pop;
+      $('#dlhour', pop).value = d.hour;
+      $('#dlnorth', pop).value = d.north;
+      $('#dlt', pop).textContent = fmtH(d.hour);
+      $('#dlnar', pop).style.transform = `rotate(${d.north}deg)`;
+      pop.querySelectorAll('#dlseason button').forEach((b) => b.classList.toggle('on', +b.dataset.m === seasonOf(d.month)));
+      const dir = DIRS[Math.round(d.az / 45) % 8];
+      $('#dlinfo', pop).textContent = d.alt > 0 ? `Saulė ${Math.round(d.alt)}° virš horizonto, ${dir}. Šešėliai – kaip tikrovėje Lietuvoje.` : 'Saulė nusileidusi – name dega šviesos, šviečia lauko šviestuvai.';
+    },
+    syncIcon() {
+      const v = this.v3();
+      if (!v || !this.bSun) return;
+      const night = v.getDaylight().night > 0.5;
+      this.bSun.innerHTML = night ? IC.moon : IC.sun;
+    },
+    apply(o) {
+      const v = this.v3();
+      if (!v) return;
+      v.setDaylight(o);
+      this.syncPop();
+      this.syncIcon();
+    },
+    persist() {
+      const app = N.App, p = app.p, v = this.v3();
+      if (!p || !v) return;
+      const d = v.getDaylight();
+      p.daylight = { hour: d.hour, month: d.month };
+      p.site = p.site || {};
+      p.site.north = d.north;
+      app.save();
+    },
+    /** Greitieji mygtukai pagal metų laiką: saulėlydis – kai saulė ~4° virš horizonto. */
+    quickHour(q) {
+      const v = this.v3();
+      const m = v ? v.getDaylight().month : 6;
+      if (q === 'noon') return m >= 4 && m <= 10 ? 13.5 : 12.5;
+      if (q === 'morning') {
+        for (let h = 4; h < 12; h += 0.25) if (N.solarPos(h, m).alt > 12) return h;
+        return 9;
+      }
+      if (q === 'sunset') {
+        for (let h = 23.5; h > 13; h -= 0.25) if (N.solarPos(h, m).alt > 4) return h;
+        return 19;
+      }
+      for (let h = 17; h < 23.75; h += 0.25) if (N.solarPos(h, m).alt < -10) return Math.min(23.5, h + 0.5);
+      return 23;
+    },
+
+    /* ---------- Atsisiuntimas ---------- */
+    fileBase() { return ((N.App.p && N.App.p.name) || 'namas').replace(/[^\w\-ąčęėįšųūžĄČĘĖĮŠŲŪŽ ]+/g, '').trim() || 'namas'; },
+    async save(name, u8, mime) {
+      const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+      if (dl) { await dl.save({ filename: name, data: u8 }); return true; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([u8], { type: mime }));
+      a.download = name;
+      a.click();
+      return false;
+    },
+    dataUrlBytes(url) {
+      const bin = atob(url.split(',')[1]);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    },
+    shrink(url, max) {
+      return new Promise((res) => {
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, max / Math.max(img.width, img.height));
+          if (k >= 1) return res({ url, w: img.width, h: img.height });
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          res({ url: c.toDataURL('image/jpeg', 0.86), w: c.width, h: c.height });
+        };
+        img.onerror = () => res({ url, w: 0, h: 0 });
+        img.src = url;
+      });
+    },
+
+    /* ---------- Eiga ---------- */
+    progress(title, sub) {
+      const el = document.createElement('div');
+      el.className = 'v3prog';
+      el.innerHTML = `<div class="bx"><b>${esc(title)}</b><div class="bar"><b></b></div><span class="mu">${esc(sub || '')}</span><div class="row"><button type="button" class="btn sm">Atšaukti</button></div></div>`;
+      $('#v3').appendChild(el);
+      const ac = new AbortController();
+      el.querySelector('button').onclick = () => ac.abort();
+      return {
+        signal: ac.signal,
+        set: (f, txt) => { el.querySelector('.bar b').style.width = Math.round(f * 100) + '%'; if (txt) el.querySelector('.mu').textContent = txt; },
+        close: () => el.remove(),
+      };
+    },
+
+    /* ---------- Fotorealistinis vaizdas ---------- */
+    photoDialog() {
+      const app = N.App, v = this.v3();
+      if (!v || !app.p) return;
+      if (v._busy) return app.toast('Palaukite – 3D vaizdas dar užimtas.');
+      const d = v.getDaylight();
+      const walking = v.mode === 'walk';
+      app.dialog(`<h2>Fotorealistinis vaizdas</h2>
+        <p class="mu">Vaizdas kuriamas iš dabartinio 3D kampo${walking ? ' – iš vietos, kurioje stovite' : ''}: švelnūs šešėliai, kampų užtamsinimas, lygūs kraštai. ${walking ? '' : 'Norėdami nufotografuoti kambarį, pirmiau įjunkite „Vaikščioti“.'}</p>
+        <label class="f">Apšvietimas<select id="d-pre"><option value="">Kaip dabar (${fmtH(d.hour)})</option>${Object.entries(N.PHOTO_PRESETS).map(([k, x]) => `<option value="${k}">${esc(x.name)}</option>`).join('')}</select></label>
+        <label class="f">Dydis<select id="d-q"><option value="1280x720">Greitas – 1280×720</option><option value="1920x1080" selected>Full HD – 1920×1080</option><option value="2560x1440">2K – 2560×1440</option><option value="3840x2160">4K – 3840×2160 (spaudai)</option></select></label>
+        <div class="row"><button class="btn acc" value="go">Kurti vaizdą</button><button class="btn" value="no">Atšaukti</button></div>`, (val, f) => {
+        if (val !== 'go') return;
+        const [w, h] = f.querySelector('#d-q').value.split('x').map(Number);
+        this.runPhoto({ w, h, preset: f.querySelector('#d-pre').value || null });
+      });
+    },
+    async runPhoto(o) {
+      const app = N.App, v = this.v3();
+      const pr = this.progress('Kuriamas vaizdas…', 'Kaupiama šviesa ir šešėliai');
+      const t0 = performance.now();
+      let url;
+      try {
+        await sleep(30);
+        url = await v.renderPhoto({ w: o.w, h: o.h, preset: o.preset, signal: pr.signal, onProgress: (f) => pr.set(f, `Kaupiama šviesa ir šešėliai – ${Math.round(f * 100)} %`) });
+      } catch (e) {
+        pr.close();
+        if (e && e.message === 'abort') return app.toast('Vaizdo kūrimas atšauktas.');
+        console.error(e);
+        return app.toast('Vaizdo sukurti nepavyko: per mažai vaizdo plokštės atminties. Pabandykite mažesnį dydį.');
+      }
+      pr.close();
+      const secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
+      this.lastPhoto = { url, w: o.w, h: o.h, preset: o.preset };
+      this.resultDialog(url, `${o.w}×${o.h} · sukurta per ${secs} s`);
+    },
+    resultDialog(url, info) {
+      const app = N.App;
+      app.dialog(`<h2>Vaizdas paruoštas</h2><img class="phres" alt="Fotorealistinis namo vaizdas" src="${url}">
+        <p class="mu">${esc(info)}</p>
+        <div class="row"><button class="btn acc" type="button" id="d-dl">Atsisiųsti JPG</button><button class="btn" type="button" id="d-pdf">Įdėti į PDF</button><button class="btn" value="no">Uždaryti</button></div>`, () => {});
+      const f = $('#dlgf');
+      f.querySelector('#d-dl').onclick = async () => {
+        try {
+          const n = this.fileBase() + '-vaizdas-' + (this.shots = (this.shots || 0) + 1) + '.jpg';
+          const ok = await this.save(n, this.dataUrlBytes(url), 'image/jpeg');
+          app.toast(ok ? 'Vaizdas atsisiųstas.' : 'Jei atsisiuntimas neprasidėjo, ši naršyklės vieta jo neleidžia.');
+        } catch (e) { console.error(e); app.toast('Atsisiųsti nepavyko.'); }
+      };
+      f.querySelector('#d-pdf').onclick = async (e) => {
+        const btn = e.currentTarget;
+        const sm = await this.shrink(url, 2000);
+        const list = this.renders();
+        list.push({ url: sm.url, w: sm.w, h: sm.h, label: (this.lastPhoto && this.lastPhoto.preset && N.PHOTO_PRESETS[this.lastPhoto.preset] ? N.PHOTO_PRESETS[this.lastPhoto.preset].name : 'Vizualizacija') });
+        while (list.length > 6) list.shift();
+        btn.disabled = true;
+        btn.textContent = 'Įdėta į PDF';
+        app.toast(`PDF bus ${list.length} ${list.length === 1 ? 'vizualizacija' : list.length < 10 ? 'vizualizacijos' : 'vizualizacijų'}.`);
+      };
+    },
+    /** Šio projekto vizualizacijos PDF'ui (laikomos tik atmintyje). */
+    renders() {
+      const app = N.App, pid = app.p && app.p.id;
+      if (this._rpid !== pid) { this._rpid = pid; app.renders = []; }
+      return app.renders;
+    },
+
+    /* ---------- Video ---------- */
+    videoDialog() {
+      const app = N.App, v = this.v3();
+      if (!v || !app.p) return;
+      if (v._busy) return app.toast('Palaukite – 3D vaizdas dar užimtas.');
+      if (!v.canRecord()) {
+        return app.dialog(`<h2>Video įrašyti negalima</h2><p class="mu">Ši naršyklė arba jos nustatymai neleidžia įrašyti vaizdo. Pabandykite naujausią Chrome, Edge arba Firefox.</p><div class="row"><button class="btn pri" value="ok">Gerai</button></div>`, () => {});
+      }
+      const hasRooms = app.p.rooms.some((r) => !N.isOutdoor(r));
+      app.dialog(`<h2>Video apžiūra</h2>
+        <p class="mu">Programa pati nufilmuos namą – vaizdo įrašą galėsite parodyti šeimai ar statybininkui. Apšvietimas – kaip nustatytas paros laikas.</p>
+        <label class="f">Maršrutas<select id="d-k">${hasRooms ? '<option value="tour">Aplink namą ir pro kambarius (~30 s)</option>' : ''}<option value="orbit">Apskridimas aplink namą (16 s)</option></select></label>
+        <label class="f">Kokybė<select id="d-vq"><option value="1280x720">HD – 1280×720</option><option value="1920x1080">Full HD – 1920×1080</option></select></label>
+        <p class="note">Įrašymo metu 3D vaizdas juda pats – nieko nespauskite, kol baigsis.</p>
+        <div class="row"><button class="btn acc" value="go">Įrašyti</button><button class="btn" value="no">Atšaukti</button></div>`, (val, f) => {
+        if (val !== 'go') return;
+        const [w, h] = f.querySelector('#d-vq').value.split('x').map(Number);
+        this.runVideo({ kind: f.querySelector('#d-k').value, w, h });
+      });
+    },
+    async runVideo(o) {
+      const app = N.App, v = this.v3();
+      const pr = this.progress('Įrašomas video…', 'Kamera skrenda aplink namą');
+      let blob;
+      try {
+        await sleep(30);
+        blob = await v.recordVideo({ kind: o.kind, w: o.w, h: o.h, fps: 30, signal: pr.signal, onProgress: (f) => pr.set(f, f < 0.3 || o.kind === 'orbit' ? 'Kamera skrenda aplink namą' : 'Einama pro kambarius') });
+      } catch (e) {
+        pr.close();
+        if (e && e.message === 'abort') return app.toast('Video įrašymas atšauktas.');
+        console.error(e);
+        return app.toast('Video įrašyti nepavyko.');
+      }
+      pr.set(1, 'Išsaugoma…');
+      try {
+        const u8 = new Uint8Array(await blob.arrayBuffer());
+        const ext = /mp4/.test(blob.type) ? 'mp4' : 'webm';
+        const ok = await this.save(this.fileBase() + '-apziura.' + ext, u8, blob.type);
+        app.toast(ok ? `Video išsaugotas (${(u8.length / 1048576).toFixed(1)} MB).` : 'Jei atsisiuntimas neprasidėjo, ši naršyklės vieta jo neleidžia.');
+      } catch (e) { console.error(e); app.toast('Video išsaugoti nepavyko.'); }
+      pr.close();
+    },
+  });
+
+  window.addEventListener('DOMContentLoaded', () => { try { P.init(); } catch (e) { console.error('Photo UI', e); } });
+})();
