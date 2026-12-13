@@ -677,6 +677,7 @@
         <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`;
       if (N.Norms && !out) h += N.Norms.ui.roomInfo(this, r); // šviesa, langų kryptys, aukštis po šlaitu
       h += this.finishBlock(r, this.step !== 'finish');
+      if (N.CatUI && N.CatUI.furnishBlock) h += N.CatUI.furnishBlock(this, r);
       if (!out && !this.locked) h += `<div class="row"><button class="btn sm" data-act="splitv" title="Padalinti vertikalia siena per vidurį">Padalinti ⫼</button><button class="btn sm" data-act="splith" title="Padalinti horizontalia siena per vidurį">Padalinti ☰</button></div>`;
       h += `<div class="row"><button class="btn" data-act="dup">Kopijuoti</button><button class="btn danger" data-act="del">Ištrinti</button></div>`;
       return h;

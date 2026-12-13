@@ -21,6 +21,10 @@
   };
   const fmtDelta = (v) => (v == null ? '' : Math.abs(v) < 50 ? 'kaina beveik nesikeičia' : (v > 0 ? '+' : '−') + N.fmtT(Math.abs(v)).replace(/^[−-]/, ''));
 
+  const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 9 && (b < 12 || b > 19) ? few : many; };
+  const baldai = (n) => n + ' ' + plural(n, 'baldas', 'baldai', 'baldų');
+  const missText = (list) => { const u = [...new Set(list)]; return u.length ? ` Netilpo: ${u.slice(0, 4).join(', ').toLowerCase()}${u.length > 4 ? ' ir kt.' : ''}.` : ''; };
+
   const UI = {
     /** Pridedant daiktą: įsimename paskutinius naudotus. */
     onAdd(o, c) { pushRecent(o.cat); },
@@ -109,12 +113,36 @@
       return h;
     },
 
+    /** Kambario skydelio mygtukas „Apstatyti kambarį“ (ir klausimas, jei kambaryje jau yra baldų). */
+    furnishBlock(app, r) {
+      if (!N.canFurnish || !N.canFurnish(r) || app.locked) return '';
+      const items = N.roomItems(app.p, r);
+      const user = items.filter((it) => !it.auto).length, auto = items.length - user;
+      if (app._cuAsk === r.id) {
+        return `<div class="cu-ask"><b>Kambaryje jau yra ${baldai(user)}.</b><span class="mu">Pakeisti juos automatiniu rinkiniu ar tik papildyti trūkstamais?</span><div class="row"><button class="btn sm pri" data-furnish="add">Papildyti</button><button class="btn sm" data-furnish="replace">Pakeisti visus</button><button class="btn sm" data-furnish="cancel">Atšaukti</button></div></div>`;
+      }
+      return `<div class="row"><button class="btn" data-furnish="room" title="Sustato baldus pagal patalpos tipą: palieka praėjimus prie durų, aukštų baldų nestato prieš langus">${auto ? 'Apstatyti iš naujo' : 'Apstatyti kambarį'}</button></div>${auto ? `<p class="mu">Automatiškai sudėti baldai (${auto}) bus perstatyti, jūsų sudėti – paliekami.</p>` : ''}`;
+    },
+    /** „Apstatyti visą namą“ blokas apdailos žingsnyje. */
+    houseBlock(app) {
+      if (!N.furnishHouse || app.locked) return '';
+      const p = app.p;
+      const rooms = p.rooms.filter((r) => N.canFurnish(r));
+      const withUser = rooms.filter((r) => N.roomItems(p, r).some((it) => !it.auto)).length;
+      const st = p.style && N.STYLES && N.STYLES[p.style];
+      const useSt = app._cuFStyle !== false;
+      let h = `<div><h2>Baldai</h2><p class="mu">Vienu paspaudimu sustato baldus visose patalpose pagal jų paskirtį: virtuvė, sofa prieš TV, lovos galvūgaliu į sieną, praėjimai prie durų lieka laisvi.${withUser ? ` ${withUser} ${plural(withUser, 'patalpoje', 'patalpose', 'patalpų')} jau yra jūsų sudėtų baldų – jos paliekamos, nebent pasirinksite „Viską iš naujo“.` : ''}</p>`;
+      if (st) h += `<label class="cu-chk"><input type="checkbox" id="cu-fstyle" ${useSt ? 'checked' : ''}> Baldų spalvos pagal stilių „${esc(st.name)}“</label>`;
+      h += `<div class="row"><button class="btn pri" data-furnish="house">Apstatyti visą namą</button>${withUser ? '<button class="btn" data-furnish="house-replace">Viską iš naujo</button>' : ''}</div></div>`;
+      return h;
+    },
+
     /** Stiliaus blokas apdailos žingsnyje. */
     styleBlock(app) {
       if (!N.STYLES) return '';
       const p = app.p;
       const cur = p.style;
-      let h = `<div><h2>Stilius</h2><p class="mu">Vienu paspaudimu pakeičia visų patalpų grindis, sienas, plyteles, virtuvę, duris, fasadą, langų rėmus ir stogą. Atšaukti – Ctrl+Z.</p><div class="cu-styles">`;
+      let h = UI.houseBlock(app) + `<div><h2>Stilius</h2><p class="mu">Vienu paspaudimu pakeičia visų patalpų grindis, sienas, plyteles, virtuvę, duris, fasadą, langų rėmus ir stogą. Atšaukti – Ctrl+Z.</p><div class="cu-styles">`;
       for (const [k, s] of Object.entries(N.STYLES)) {
         const dv = styleDelta(p, k);
         h += `<div class="cu-st${cur === k ? ' on' : ''}" title="${esc(s.note || '')}"><div class="cu-sws">${s.swatch.map((c) => `<i style="background:${c}"></i>`).join('')}</div><b>${esc(s.name)}</b><em class="${dv > 0 ? 'up' : dv < 0 ? 'dn' : ''}">${fmtDelta(dv)}</em><button class="btn sm${cur === k ? '' : ' pri'}" data-style="${k}">${cur === k ? 'Pritaikytas ✓' : 'Taikyti'}</button></div>`;
@@ -128,6 +156,29 @@
       const d = b.dataset, p = app.p;
       const o = app.selObj && app.selObj();
       if (d.cutone) { app.cuTone = d.cutone; app.renderPanel(); return true; }
+      if (d.furnish) {
+        if (app.locked) { app.lockedToast(); return true; }
+        const f = d.furnish;
+        if (f === 'cancel') { app._cuAsk = null; app.renderPanel(); return true; }
+        const style = p.style && app._cuFStyle !== false ? p.style : null;
+        if (f === 'house' || f === 'house-replace') {
+          const r = N.furnishHouse(p, { userItems: f === 'house-replace' ? 'replace' : 'keep', style });
+          p._rev = (p._rev || 0) + 1;
+          app.toast(r.added ? `Apstatyta ${r.rooms} ${plural(r.rooms, 'patalpa', 'patalpos', 'patalpų')}: ${baldai(r.added)}.${missText(r.missing.map((m) => m.split(': ')[1]))}` : 'Nėra ką apstatyti: visose patalpose jau yra jūsų baldų.');
+          app.commit();
+          return true;
+        }
+        const r = o && app.sel && app.sel.kind === 'room' ? o : null;
+        if (!r) return true;
+        const user = N.roomItems(p, r).filter((it) => !it.auto).length;
+        if (f === 'room' && user) { app._cuAsk = r.id; app.renderPanel(); return true; }
+        app._cuAsk = null;
+        const res = N.furnishRoom(p, r, { mode: f === 'replace' ? 'replace' : f === 'add' ? 'add' : 'auto', style });
+        p._rev = (p._rev || 0) + 1;
+        app.toast(res.added.length ? `Apstatyta: ${baldai(res.added.length)}.${missText(res.missing.map((m) => (N.ITEMS[m] || {}).name || m))} Atšaukti – Ctrl+Z.` : 'Naujiems baldams vietos nerasta.');
+        app.commit();
+        return true;
+      }
       if (d.style) {
         if (app.locked) { app.lockedToast(); return true; }
         const s = N.STYLES[d.style];
@@ -164,6 +215,7 @@
 
     /** Filtrų pasirinkimas (change įvykis). */
     input(app, el) {
+      if (el.id === 'cu-fstyle') { app._cuFStyle = el.checked; return true; }
       if (el.dataset && el.dataset.cuf) {
         if (el.dataset.cuf === 'price') app.catPrice = el.value; else app.catWidth = el.value;
         app.renderPanel();

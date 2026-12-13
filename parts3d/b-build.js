@@ -159,7 +159,9 @@
           const quad = (yy0, yy1, mat, m2) => {
             if (yy1 - yy0 < 0.3) return;
             const P = (s, y) => new T.Vector3(M(w.a[0] + u[0] * s + n[0] * hh), M(z0 + y), M(w.a[1] + u[1] * s + n[1] * hh));
-            batch.poly(m2, mat, [P(pc.s0, yy0), P(pc.s1, yy0), P(pc.s1, yy1), P(pc.s0, yy1)], new T.Vector3(n[0] * sg, 0, n[1] * sg));
+            // fasado gabalai šiek tiek užeina vienas ant kito – kitaip T formos sandūrose prasišviečia balta mūro plona linija
+            const g = m2.part === 'facade' ? 0.6 : 0;
+            batch.poly(m2, mat, [P(pc.s0 - g, yy0 - g), P(pc.s1 + g, yy0 - g), P(pc.s1 + g, yy1 + g), P(pc.s0 - g, yy1 + g)], new T.Vector3(n[0] * sg, 0, n[1] * sg));
           };
           if (room) {
             const top = Math.min(pc.y1, L.height);

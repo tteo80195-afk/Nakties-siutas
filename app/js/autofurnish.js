@@ -434,19 +434,20 @@
       for (const k of sizes) {
         const sd = dimsOf(sofaCat, k);
         const ds = [];
-        for (let dd = 250; dd <= 400; dd += 25) ds.push([dd, false]);
+        for (let dd = 225; dd <= 400; dd += 25) ds.push([dd, false]);
         const snap = wallD - sd.d - 0.8;
         if (snap >= 220 && snap <= 480) ds.push([snap, true]);
-        for (const [dd, snapped] of ds) {
+        for (const [dd, snapped] of ds) for (const off of [0, -30, 30, -60, 60]) {
           if (dd + sd.d > wallD - 0.5) continue;
-          const q = add(front, n, dd + sd.d / 2);
+          const q = add(add(front, n, dd + sd.d / 2), t.e.u, off);
           const rot = rotFromFwd([-n[0], -n[1]]);
-          const vw = Math.min(sd.w, t.dm.w) / 2;
-          const zf = (o, w, d) => [{ poly: localRect(o, -w / 2, d / 2, w / 2, d / 2 + 85) }, { poly: localRect(o, -vw, d / 2, vw, d / 2 + dd - 1), keep: false, allowTv: true }, ...(snapped ? [] : [{ poly: localRect(o, -w / 2 - 10, -d / 2 - 70, w / 2 + 10, -d / 2), must: false }])];
+          const vw = Math.max(20, Math.min(sd.w, t.dm.w) / 2 - Math.abs(off));
+          const vc = -dot(t.e.u, rightOf(rotFromFwd([-n[0], -n[1]]))) * off;
+          const zf = (o, w, d) => [{ poly: localRect(o, -w / 2, d / 2, w / 2, d / 2 + 85) }, { poly: localRect(o, vc - vw, d / 2, vc + vw, d / 2 + dd - 1), keep: false }, ...(snapped ? [] : [{ poly: localRect(o, -w / 2 - 10, -d / 2 - 70, w / 2 + 10, -d / 2), must: false }])];
           const c = R.try(sofaCat, q[0], q[1], rot, k, { zones: zf });
           if (!c) continue;
           c.k = k; c.zf = zf;
-          const total = t.score + (snapped ? 50 : 0) - Math.abs(dd - 320) * 0.3 + sd.w * 0.15 + (opt.sofaScore ? opt.sofaScore(c) : 0);
+          const total = t.score + (snapped ? 50 : 0) - Math.abs(dd - 320) * 0.3 - Math.abs(off) * 0.8 + sd.w * 0.15 + (opt.sofaScore ? opt.sofaScore(c) : 0);
           if (!best || total > best.total) best = { sofa: c, tv: t, total };
         }
       }
@@ -683,6 +684,8 @@
     return desk;
   }
 
+  const MISS_W = { toilet: 160, 'kit-base': 200, bed160: 150, bed90: 150, sofa3: 120, dining6: 110 };
+
   /* ---------- Viešoji sąsaja ---------- */
   N.FURNISH_TYPES = Object.keys(PLANS).filter((k) => k[0] !== '_');
   N.canFurnish = (r) => !!(r && r.type[0] !== '_' && PLANS[r.type] && !N.isOutdoor(r));
@@ -712,7 +715,7 @@
     for (const V of PLANS._variants[r.type] || [{}]) {
       const R1 = roomCtx(p, r, { skip: dropIds });
       try { PLANS[r.type](R1, ctx, V); } catch (e) { console.error('Apstatymas', r.type, e); }
-      const sc = -R1.missing.length * 100 + R1.placed.length + (R1.placed.some((F) => /island/.test(F.cat)) ? 3 : 0);
+      const sc = -R1.missing.reduce((t, m) => t + (MISS_W[m] || 100), 0) + R1.placed.length + (R1.placed.some((F) => /island/.test(F.cat)) ? 3 : 0);
       if (sc > bestScore) { bestScore = sc; R = R1; }
     }
     let items = R.placed.map((F) => F.o);
