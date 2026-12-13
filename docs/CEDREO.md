@@ -23,7 +23,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 12 | Pirmas projektas | 28 šablonai su kainomis; vedlys (miegamieji, aukštai, stogas, garažas, biudžetas) rikiuoja šablonus ir sugeneruoja 3 namus pagal norus, pritaikytus biudžetui. Namas per 1–10 min | 2–4 val. | 10 | 5 |
 | 13 | Sąmata ir medžiagų kiekiai | Pilna sąmata LT kainomis, etapai, darbo valandos; medžiagų žiniaraštis (blokeliai, betonas, armatūra, šiltinimas, klijai, čerpės… su pakuotėmis); eksportas į Excel (CSV su sąmata ir kiekiais). Ištaisyta mansardinio stogo ploto klaida (425 → 220 m²) | Nėra | 10 | 0 |
 | 14 | Pamatų ir reljefo variantai | Juostiniai, plokštė, poliai, rūsys (iki 2); pamatų palyginimas: kaina, šilumos nuostoliai per metus, tinkamumas pagal sklypo nuolydį, perjungimas vienu paspaudimu; pamato krašto šilumos tiltelis | Silpni | 8 | 3 |
-| 15 | Vamzdynai ir vėdinimas | Automatiniai vandentiekio ir nuotekų vamzdžiai (PEX, PP Ø50/Ø110, stovas, įvadas), rekuperacijos ortakiai ir difuzoriai, grindinis šildymas arba radiatoriai, kolektoriai; kiekiai ir kaina sąmatoje; PDF lapai | Nėra | 8 | 1 |
+| 15 | Vamzdynai ir vėdinimas | Automatiniai vandentiekio ir nuotekų vamzdžiai (PEX, PP Ø50/Ø110, stovas, įvadas), rekuperacijos ortakiai ir difuzoriai, grindinis šildymas arba radiatoriai, kolektoriai; kiekiai ir kaina sąmatoje; PDF lapai; lubų koordinavimo planas (šviestuvai, detektoriai, difuzoriai, ortakiai) su konfliktų patikra ir PDF; lauko tinklų tranšėjos (vanduo 1,8 m, nuotekos su nuolydžiu, elektra, dujos) su kiekiais sąmatoje (docs/reports/tranšėjos.md, ±0 %); rankiniai pakeitimai išlieka perskaičiavus | Nėra | 9 | 1 |
 | 16 | Video apžiūra | Automatinis skrydis aplink namą ir ėjimas per 1 aukštą, WebM atsisiuntimas | Nėra (tik 360°) | 7 | 3 |
 | 17 | Spalvos ir stiliai | 9 stilių rinkiniai (vidus + išorė vienu paspaudimu, kainos pokytis iš anksto), spalvų harmonija (atspalviai, akcentinė siena, įspėjimas apie nederančias grindis ir sienas) | Spalvos nesuderintos | 8 | 4 |
 | 18 | Brėžinių detalumas statybai | 3 išorinės matmenų grandinės, vidaus matmenys, patalpų numeriai, pjūvių linijos, sluoksniai, stogo planas su nuolydžiais ir kraigo aukščiu, spaudas (antraštė) su lapo numeriu; mastelis 1:50–1:200 automatiškai | Per mažai detalūs | 8 | 4 |
@@ -33,7 +33,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga; Ganto grafikas su tikromis datomis (be savaitgalių), pradžios mėnesio pasirinkimas, žiemos įtaka (lauko darbai ×1,4, betono priedai), mokėjimų grafikas pagal mėnesius, netikėtumai (lietus, tiekėjai, kainos) su žurnalu | Nėra | 10 | 0 |
 | 23 | Rangovo pasiūlymas (V2) | Statybininko režimas: savi įkainiai, antkainis, užsakovas, įmonės logotipas; savikaina ir kaina užsakovui sąmatoje, CSV ir PDF komerciniame pasiūlyme (savikaina užsakovui nerodoma) | Tik logotipas PDF, kainų nėra | 9 | 3 |
 
-Sumos: Mes 206 / Cedreo 117 (23 sritys).
+Sumos: Mes 207 / Cedreo 117 (23 sritys).
 
 ## Darbo eiga
 

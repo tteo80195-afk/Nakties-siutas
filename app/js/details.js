@@ -210,12 +210,13 @@
       // šiltinta pamatų plokštė: plokštė po siena, sustorintas kraštas, EPS po visa plokšte ir L elementas krašte
       const zT = -FL[0].t, zB = zT - FL[1].t, th = 20, tE = FL[3].t, xEdge = c.xS1 + 25;
       const zWB = zT; res.zW0 = zWB;
-      box(out, xL, zBot, c.xI0, TER, 'earth', { st: 'none' });
-      box(out, c.xI0, zBot, xE, zB - th - tE - tBase, 'earth', { st: 'none' });
-      // skalda
-      poly(out, [[c.xI0 - 15, zB - th - tE - tBase], [xE, zB - th - tE - tBase], [xE, zB - tE - tBase], [xEdge + 10, zB - tE - tBase], [xEdge, zB - th - tE], [c.xI0 - 15, zB - th - tE]], 'gravel', { st: 'thin' });
-      // EPS po plokšte (L forma) + krašto elementas
-      poly(out, [[c.xI0 - 15 + 15, zB - th - tE], [xEdge, zB - th - tE], [xEdge + 10, zB - tE], [xE, zB - tE], [xE, zB], [xEdge + 10, zB], [xEdge, zB - th], [c.xS0, zB - th], [c.xS0, zT], [c.xI0, zT]], 'eps', { st: 'thin' });
+      const zE = zB - th - tE, zBot2 = zE - tBase - 25;
+      box(out, xL, zBot2, c.xI0, TER, 'earth', { st: 'none' });
+      box(out, c.xI0, zBot2, xE, zB - tE - tBase, 'earth', { st: 'none' });
+      // skalda po EPS
+      poly(out, [[c.xI0 - 15, zE - tBase], [xEdge, zE - tBase], [xEdge + 10, zB - tE - tBase], [xE, zB - tE - tBase], [xE, zB - tE], [xEdge + 10, zB - tE], [xEdge, zE], [c.xI0 - 15, zE]], 'gravel');
+      // EPS po plokšte ir krašto L elementas
+      poly(out, [[c.xI0, zE], [xEdge, zE], [xEdge + 10, zB - tE], [xE, zB - tE], [xE, zB], [xEdge + 10, zB], [xEdge, zB - th], [c.xS0, zB - th], [c.xS0, zT], [c.xI0, zT]], 'eps');
       // plokštė su sustorintu kraštu
       poly(out, [[c.xS0, zT], [xE, zT], [xE, zB], [xEdge + 10, zB], [xEdge, zB - th], [c.xS0, zB - th]], 'rc', { st: 'cut' });
       // sluoksniai testui: grindų juosta tarp sienos ir lūžio
