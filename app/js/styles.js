@@ -94,6 +94,22 @@
   const ACCENT_ROOMS = new Set(['living', 'bedroom']);
 
   /** Pritaiko stilių projektui (keičia p vietoje). Grąžina pakeitimų skaičių. */
+  /** Vieno daikto spalvos pagal stilių (virtuvės fasadai ir stalviršis, audiniai, mediena). Grąžina pakeitimų skaičių. */
+  N.styleItem = (it, key) => {
+    const S = N.STYLES[key], c = N.ITEMS[it.cat];
+    if (!S || !c || !c.colors || c.stairs || c.outdoor) return 0;
+    let n = 0;
+    const set = (k, v) => { if (v !== undefined && it[k] !== v) { it[k] = v; n++; } };
+    if (KITCHEN_MODELS.has(c.model)) {
+      set('color', S.kitchen);
+      if (S.worktop && c.model !== 'kitchenTall' && c.model !== 'kitchenUpper') set('top', S.worktop);
+      return n;
+    }
+    const hx = c.colors.map((x) => x[0]);
+    if (hx.includes('#8c8f94') || hx.includes('#d8d0c4')) set('color', S.fabric);
+    else if (hx.includes('#c9a27a') || hx.includes('#e4d6c2')) set('color', S.wood);
+    return n;
+  };
   N.applyStyle = (p, key, opts = {}) => {
     const S = N.STYLES[key];
     if (!S) return 0;
@@ -115,18 +131,7 @@
       if (opts.accent !== false && ACCENT_ROOMS.has(r.type) && N.MAT[S.accent]) set(r, 'accent', S.accent);
       else if (r.accent) { delete r.accent; n++; }
     });
-    p.items.forEach((it) => {
-      const c = N.ITEMS[it.cat];
-      if (!c || !c.colors || c.stairs || c.outdoor) return;
-      if (KITCHEN_MODELS.has(c.model)) {
-        set(it, 'color', S.kitchen);
-        if (S.worktop && (c.model !== 'kitchenTall' && c.model !== 'kitchenUpper')) set(it, 'top', S.worktop);
-        return;
-      }
-      const hx = c.colors.map((x) => x[0]);
-      if (hx.includes('#8c8f94') || hx.includes('#d8d0c4')) set(it, 'color', S.fabric);
-      else if (hx.includes('#c9a27a') || hx.includes('#e4d6c2')) set(it, 'color', S.wood);
-    });
+    p.items.forEach((it) => { n += N.styleItem(it, key); });
     p.openings.forEach((o) => {
       if (o.kind === 'door') {
         const dt = N.DOOR_TYPES[o.type] || {};

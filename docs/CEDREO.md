@@ -9,9 +9,9 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 
 | # | Sritis | Mūsų būklė | Cedreo lygis | Mes | Cedreo |
 |---|--------|-----------|--------------|-----|--------|
-| 1 | Sklypo planas | Stačiakampis sklypas, lauko zonos (terasa, kiemas, įvažiavimas, žvyras, veja, baseinas), medžiai, tvoros. Reljefo, aukščio taškų ir DWG/DXF nėra | Reljefas su aukščio taškais, privažiavimai, aplinka, DWG/DXF importas | 3 | 8 |
+| 1 | Sklypo planas | Sklypo dydis, tvora, aplinka, zonos; reljefas: aukščio taškai, 6 nuolydžio šablonai, horizontalės su žymomis, žemės darbai (iškasti / užpilti m³), atraminės sienutės; gatvė su šaligatviu, kaimynų namai; rūsys su išėjimu į šlaitą; DXF/PDF/JPG fonas | Reljefas su aukščio taškais, privažiavimai, aplinka, DWG/DXF importas | 7 | 8 |
 | 2 | 2D planas | Kambariai-poligonai, sienos automatiškai, angos, magnetinis prisiklijavimas; bendri ir pasirinkto elemento matmenys; išsamios išorės matmenų grandinės (angos / sienų sankirtos / visas ilgis, 4 pusės); plotų lentelė pagal STR; PDF/DXF/JPG fonas | Sienos, angos, matmenys, prisiklijavimas, plotų lentelės | 8 | 8 |
-| 3 | Automatinis stogas | 9 stogų tipai, eksploatuojama terasa. Nėra stoglangių, mansardinių langų (frontonėlių), slėnių sudėtingiems kontūrams | Automatinis stogas su stoglangiais, mansardiniais langais, slėniais | 5 | 9 |
+| 3 | Stogas | Automatinis: dvišlaitis, keturšlaitis, vienšlaitis, plokščias, mansardinis; slėniai, stogo terasa; stoglangiai (3 dydžiai su šviesos šachta), frontonėliai (dvišlaitis ir vienšlaitis), kupolai plokščiam stogui; taisyklės, kas kur tinka; viskas sąmatoje | Automatinis stogas, stoglangiai, frontonėliai, slėniai | 8 | 9 |
 | 4 | Pjūviai ir fasadai | 4 fasadai ir pjūviai A–A, B–B automatiškai: sienų sluoksniai, perdangos, pamatai pagal tipą, laiptai, stogo sluoksniai, aukščio žymos, matmenų grandinės; pjūvio linija keičiama slankikliu; A3 lapas su spaudu | Automatiniai pjūviai ir fasadai su matmenimis | 8 | 8 |
 | 5 | 3D vaizdas | Medžiagos, šešėliai, pjūvis, vaikščiojimas; paros laikas ir metų laikas pagal LT saulės padėtį, šiaurės kryptis, naktį šviečiantys langai ir šviestuvai. Silpna: naktis per tamsi, grindų tekstūros | Medžiagos, apšvietimas, paros laikas | 7 | 8 |
 | 6 | Fotorealistiniai renderiai | Kadrų kaupimas (AA, minkšti šešėliai, AO), iki 4K, 3 nustatymai, interjeras iš vaikščiojimo, į PDF. Nėra netiesioginio apšvietimo (GI) | Fotorealistiniai renderiai per <5 min | 5 | 9 |
@@ -32,7 +32,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 21 | STR normų patikra | Lubų aukštis, plotai, pločiai, šviesa 1:8, vėdinimas, evakuacija, laiptai, pasiekiamumas, atstumas iki ribos, aukštis, užstatymas ir kt.; paspaudus – vieta plane. Visi šablonai be klaidų | Nėra | 7 | 0 |
 | 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga; Ganto grafikas su tikromis datomis (be savaitgalių), pradžios mėnesio pasirinkimas, žiemos įtaka (lauko darbai ×1,4, betono priedai), mokėjimų grafikas pagal mėnesius, netikėtumai (lietus, tiekėjai, kainos) su žurnalu | Nėra | 10 | 0 |
 
-Sumos: Mes 156 / Cedreo 114 (22 sritys).
+Sumos: Mes 163 / Cedreo 114 (22 sritys).
 
 ## Darbo eiga
 
