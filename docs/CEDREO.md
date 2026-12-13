@@ -1,0 +1,51 @@
+# Namo konfigūratorius prieš Cedreo
+
+Tikslas: kiekvienoje srityje būti ne prastesniems už Cedreo, o jo silpnose vietose aiškiai pirmauti.
+Balai 0–10. „Mes“ – dabartinė artefakto būklė, ne planas. Balą keliu tik tada, kai funkcija veikia ir patikrinta ekrano nuotrauka ar testu.
+
+Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savininko)
+
+## Lentelė
+
+| # | Sritis | Mūsų būklė | Cedreo lygis | Mes | Cedreo |
+|---|--------|-----------|--------------|-----|--------|
+| 1 | Sklypo planas | Stačiakampis sklypas, lauko zonos (terasa, kiemas, įvažiavimas, žvyras, veja, baseinas), medžiai, tvoros. Reljefo, aukščio taškų ir DWG/DXF nėra | Reljefas su aukščio taškais, privažiavimai, aplinka, DWG/DXF importas | 3 | 8 |
+| 2 | 2D planas | Kambariai-poligonai, sienos išvedamos automatiškai, angos, magnetinis prisiklijavimas, bendri matmenys, plotai. Nėra sienų matmenų grandinių, gyvenamojo ploto kategorijos | Sienos, angos, matmenys, prisiklijavimas, plotų lentelės (gyvenamasis/naudingas/bendras) | 6 | 8 |
+| 3 | Automatinis stogas | 9 stogų tipai, eksploatuojama terasa. Nėra stoglangių, mansardinių langų (frontonėlių), slėnių sudėtingiems kontūrams | Automatinis stogas su stoglangiais, mansardiniais langais, slėniais | 5 | 9 |
+| 4 | Pjūviai ir fasadai | Nėra | Automatiniai pjūviai ir fasadai su matmenimis | 0 | 8 |
+| 5 | 3D vaizdas | Medžiagos, šešėliai, pjūvio režimas, vaikščiojimas. Nėra paros laiko, dirbtinio apšvietimo | Medžiagos, apšvietimas, paros laikas | 5 | 8 |
+| 6 | Fotorealistiniai renderiai | Tik 3D momentinė nuotrauka | Fotorealistiniai renderiai per <5 min | 1 | 9 |
+| 7 | Katalogas | ~90 baldų/daiktų, 139 medžiagos, 25 durų tipai, LT kainos prie kiekvieno | Tūkstančiai baldų ir medžiagų | 4 | 8 |
+| 8 | Elektros planas | Rozetės ir jungikliai kaip daiktai plane, skaičiuojami sąmatoje. Nėra atskiro sluoksnio, grandinių, šviestuvų plano | Elektros planas su simboliais | 3 | 7 |
+| 9 | PDF pristatymas | 6 psl.: viršelis su 3D, planai su plotais, sąmata | Planai, renderiai, specifikacija | 5 | 8 |
+| 10 | Importas / eksportas | JPG/PNG fonas su kalibravimu, PDF, JSON. Nėra PDF/DXF fono, DXF ir 300 dpi JPG eksporto | JPG/PNG/PDF/DXF importas, 300 dpi JPG, DXF, PDF eksportas | 3 | 9 |
+| 11 | Naršyklė, autosave | Veikia naršyklėje, autosave į paskyrą (db), atšaukimas | Naršyklė, autosave | 8 | 9 |
+| 12 | Pirmas projektas | 28 šablonai, namas per ~10 min | 2–4 val. | 9 | 5 |
+| 13 | Sąmata ir medžiagų kiekiai | Pilna sąmata LT kainomis, etapai, darbo valandos | Nėra | 8 | 0 |
+| 14 | Pamatų ir reljefo variantai | Juostiniai, plokštė, poliai, rūsys (iki 2) | Silpni | 5 | 3 |
+| 15 | Vamzdynai ir vėdinimas | Tik sąmatos eilutės (šilumos siurblys, rekuperacija) | Nėra | 2 | 1 |
+| 16 | Video apžiūra | Vaikščiojimas realiu laiku, video įrašo nėra | Nėra (tik 360°) | 4 | 3 |
+| 17 | Spalvų derinimas | Šablonai su suderintomis temomis | Nesiderinančios spalvos | 5 | 4 |
+| 18 | Brėžinių detalumas statybai | Planas su sienomis ir angomis | Per mažai detalūs | 3 | 4 |
+| 19 | Kaina | Nemokamas (tereriai) | 129 $/mėn. | 10 | 3 |
+| 20 | A++ energinė patikra | Nėra | Nėra | 0 | 0 |
+| 21 | STR normų patikra | Nėra | Nėra | 0 | 0 |
+| 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga | Nėra | 8 | 0 |
+
+Sumos: Mes 97 / Cedreo 122 (22 sritys).
+
+## Darbo eiga
+
+Silpniausios sritys pagal atsilikimą: 4 Pjūviai ir fasadai (−8), 6 Renderiai (−8), 10 Importas/eksportas (−6), 1 Sklypas (−5), 3 Stogas (−4). Taip pat 20–21 (A++ ir STR) – vartotojas jas laiko mūsų pranašumu, bet jų dar nėra.
+
+Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
+- A – brėžiniai: fasadai, pjūviai, DXF eksportas (naujas `drawings.js`, `dxf.js`).
+- B – normos: plotų lentelė (STR), A++ patikra, STR normų patikra (naujas `norms.js`).
+- C – 3D (`view3d.js`): stoglangiai, frontonėliai, reljefas, paros laikas, renderis. Pradedu, kai baigs dabartinis 3D agentas.
+- Aš – integracija `app.js`, eksportai, testai, publikavimas.
+
+## Ryte savininkui
+
+- Git: projektas turi tik vietinę saugyklą (`/home/user/namas`, šaka `work`), nes nutolusios saugyklos nėra. Konteineris laikinas, todėl ilgalaikė kopija – kiekvienas artefakto publikavimas. Jei nori kodo GitHub'e, sukurk saugyklą ir pasakyk pavadinimą – įkelsiu.
+
+## Ataskaitos

@@ -212,7 +212,12 @@
 
     /* ---------- Matomumas ---------- */
     setFocusLevel(idx) { this.focus = idx; this._updateVisibility(); }
-    setCutaway(b) { this.cutaway = !!b; this._updateVisibility(); }
+    setCutaway(b) {
+      this.cutaway = !!b;
+      // iš per žemo kampo sienos uždengia vidų – šiek tiek pakeliame kamerą
+      if (this.cutaway && this.mode === 'orbit' && this.orbit.phi > 0.9) { this.orbit.phi = 0.85; this._applyOrbit(); }
+      this._updateVisibility();
+    }
     setStage(st) { this.stage = st || null; this._updateVisibility(); }
     _stageVis(ud) {
       const st = this.stage;
