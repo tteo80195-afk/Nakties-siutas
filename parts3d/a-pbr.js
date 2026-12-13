@@ -423,4 +423,24 @@
     };
     mat.customProgramCacheKey = () => 'grassMacro';
   }
+  /** Stiklas su Frenelio atspindžiu: dangus atsispindi stipriau žiūrint įstrižai, pro stiklą matosi vidus.
+      Spalva = atspindys + praleista šviesa · (1 − α); maišymas ONE / ONE_MINUS_SRC_ALPHA. */
+  function pbrGlass(mat) {
+    mat.color.set('#1e262c');
+    mat.metalness = 0;
+    mat.roughness = 0.03;
+    mat.envMapIntensity = 1.25;
+    mat.blending = T.CustomBlending;
+    mat.blendSrc = T.OneFactor;
+    mat.blendDst = T.OneMinusSrcAlphaFactor;
+    mat.blendEquation = T.AddEquation;
+    mat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+        float gNV = abs(dot(normalize(normal), normalize(vViewPosition)));
+        float gF = 0.04 + 0.96 * pow(1.0 - gNV, 5.0);
+        float gA = clamp(1.0 - (1.0 - gF) * 0.8, 0.0, 1.0) * clamp(opacity / 0.28, 0.0, 3.0);
+        gl_FragColor = vec4(outgoingLight, clamp(gA, 0.0, 1.0));`);
+    };
+    mat.customProgramCacheKey = () => 'fresnelGlass';
+  }
   N.pbrSet = pbrSet;

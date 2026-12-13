@@ -372,7 +372,7 @@
     ceramic: () => plain('#fbfbfa', { roughness: 0.12 }),
     black: () => plain('#1b1c1e', { roughness: 0.4 }),
     screen: () => plain('#0c0d10', { roughness: 0.15, metalness: 0.3 }),
-    glass: () => cached('glass', () => new T.MeshStandardMaterial({ color: '#cfe4f2', roughness: 0.04, metalness: 0.15, transparent: true, opacity: 0.28, depthWrite: false, envMapIntensity: 1.6 })),
+    glass: () => cached('glass', () => { const g = new T.MeshStandardMaterial({ color: '#cfe4f2', roughness: 0.04, metalness: 0.15, transparent: true, opacity: 0.28, depthWrite: false, envMapIntensity: 1.6 }); if (typeof pbrGlass === 'function') pbrGlass(g); return g; }),
     mirror: () => plain('#dfe5ea', { roughness: 0.02, metalness: 1 }),
     leaf: (c = '#4f7f35') => cached('leaf|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true })),
     bark: () => plain('#5a4330', { roughness: 1 }),

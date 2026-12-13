@@ -390,10 +390,10 @@
     const u = [ca, sa], n = [-sa, ca];
     const B = [xm0, zM];
     const sAt = (x) => (x - xm0) / ca;
-    const xEnd = -ov, xIn = c.T + 90;
+    const xEnd = -ov, xIn = c.T + 60;
     const sEnd = sAt(xEnd), sIn = sAt(xIn), sFace = sAt(0), sIns = sAt(c.xS1);
     const LS = attic ? 0 : lvl(p, top).slab || 30;
-    const zBot = -LS - 70;
+    const zBot = -LS - 55;
     // siena ir žiedinis rąstas / perdanga
     const zIns = (x) => zb(x); // sienos šiltinimas iki gegnių apačios
     band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i < c.iIns ? [0, zb(0) - 3 - zBot] : null));
@@ -401,7 +401,7 @@
     band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i < c.iIns ? null : i === c.iIns ? [0, 0 - zBot] : null), 'wall');
     band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i >= c.iStr && i <= c.iStrEnd ? [0, -ringH - (attic ? 0 : 0) - zBot] : i > c.iStrEnd ? [0, (attic ? zb(c.T) - 6 : -LS) - zBot] : null));
     box(out, c.xS0, -ringH, c.xS1, 0, c.frame ? 'wood' : 'rc', { st: 'cut' });
-    if (!c.frame) out.tx((c.xS0 + c.xS1) / 2, -ringH / 2 - out.u(0.8), 'Žiedinis rąstas', { h: 1.6, L: 'TEKSTAS', halo: true });
+    if (!c.frame) out.tx((c.xS0 + c.xS1 - (attic ? 0 : 10)) / 2, -ringH / 2 - out.u(0.6), 'Žiedinis rąstas', { h: 1.3, L: 'TEKSTAS', halo: true });
     if (!attic) {
       const SL = N.Layers.slab(p, top), so = offsOf(SL);
       // viršutinė perdanga remiasi į sieną; stogo šiltinimas – gegnėse
@@ -446,15 +446,15 @@
     const sC = sIn - 30;
     const mR = mids(rev, offR.slice(0, -1).map((v, j) => v));
     const dots = rev.map((l, j) => P(sC, offR[j] + l.t / 2)).filter((d, j) => { const i = RL.length - 1 - j; return true; });
-    const endP = P(sC, offR[offR.length - 1] + 30);
+    const endP = P(sC, offR[offR.length - 1] + 16);
     callout(out, dots, endP, RL.map((l, i) => (i + 1) + '. ' + label(l)), -1);
     rev.forEach((l, j) => { if (l.t >= 2.5) { const q = P(sC + 6, offR[j] + l.t / 2); out.tx(q[0], q[1] - out.u(0.6), String(RL.length - j), { h: 1.6, L: 'TEKSTAS', halo: true }); } });
     callout(out, [[xm0 + mw / 2, zM / 2]], [c.T + 30, zM + 22], ['Murlatas 150×150, ankeriuotas į žiedinį rąstą', 'Užpildas – mineralinė vata (šiltinimas ištisinis)'], 1);
     // nuolydis
-    const ar = 30;
-    out.pl(Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * a; return [xm0 + Math.cos(t) * ar, zM + Math.sin(t) * ar]; }), 'thin', { c: false, L: 'MATMENYS' });
-    out.ln([xm0, zM], [xm0 + ar + 6, zM], 'thin', { L: 'MATMENYS' });
-    out.tx(xm0 + ar + 3, zM + 5, pitch + '°', { h: TXT.s, a: 'start', L: 'MATMENYS', b: true, halo: true });
+    const ar = 22, Q = P(sEnd + 25, offR[offR.length - 1]);
+    out.pl(Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * a; return [Q[0] + Math.cos(t) * ar, Q[1] + Math.sin(t) * ar]; }), 'thin', { c: false, L: 'MATMENYS' });
+    out.ln(Q, [Q[0] + ar + 6, Q[1]], 'thin', { L: 'MATMENYS' });
+    out.tx(Q[0] + ar + 3, Q[1] + 4, pitch + '°', { h: TXT.s, a: 'start', L: 'MATMENYS', b: true, halo: true });
     // matmenys
     if (ov > 0) chain(out, [xEnd, 0], { dir: 'h', at: zRB - 26, from: zRB - 8, side: -1, h: 1.8 });
     wallDims(out, c, zBot - 14, zBot);
