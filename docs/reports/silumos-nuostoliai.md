@@ -81,14 +81,14 @@ Patalpa (ašimis): x 580…960, y 0…420 cm. Plotas ašimis 15,96 m², grynasis
 | Tilteliai | (9,53 + 2,25 + 17,56 + 15,96) = 45,30 m² × 0,02 × 43 = 38,96; pamatų mazgas 0,1 × 3,80 × 43 = 16,34 | 55,3 | 55 |
 | Pertvaros | visi kaimynai 20 °C | 0 | 0 |
 | **Φ_T** | | **331,5** | **331** |
-| Vėdinimas | tiekiama 50 m³/h: 0,34 × 50 × 0,2 × 43 = 146,2; infiltracija 0,34 × 0,03 × (14,47 × 2,8 = 40,5 m³) × 43 = 17,8 | 164,0 | 164 |
-| **Φ** | | **495,5 W** | **495 W** (−0,1 %) |
+| Vėdinimas | tiekiama 55 m³/h (subalansuotas srautas, žr. vedinimas.md): 0,34 × 55 × 0,2 × 43 = 160,8; infiltracija 0,34 × 0,03 × (14,47 × 2,8 = 40,5 m³) × 43 = 17,8 | 178,6 | 179 |
+| **Φ** | | **510,1 W** | **510 W** (0,0 %) |
 
 Grindinis šildymas:
 - aktyvus plotas 13,0 m² (atėmus spintą);
-- q = 495 / 13,0 = 38 W/m²;
+- q = 510 / 13,0 = 39 W/m²;
 - tiekimas 38/33 °C: Δθ_H = 5 / ln(18/13) = 15,4 K;
-- medis, 20 cm: 3,9 × 15,4 = 60 W/m² ≥ 38, todėl **žingsnis 20 cm**. Programa: 20 cm;
+- medis, 20 cm: 3,9 × 15,4 = 60 W/m² ≥ 39, todėl **žingsnis 20 cm**. Programa: 20 cm;
 - vamzdis 13,0 / 0,20 = 65 m + atstumas iki kolektoriaus.
 
 ### 2. Vonia
@@ -109,28 +109,30 @@ Kaimynai:
 | Tilteliai | (8,14 + 0,54 + 12,01 + 10,92) = 31,61 m² × 0,02 × 47 = 29,7; pamatų mazgas 0,1 × 2,80 × 47 = 13,2 | 42,9 | 43 |
 | Pertvaros | (3,90 + 2,80) × 2,80 × 1,0 × (24 − 20) = 75,0; 3,90 × 2,80 × 1,0 × (24 − 15) = 98,3 | 173,3 | 173 |
 | **Φ_T** | | **396,9** | **397** |
-| Vėdinimas | šalinama 50 m³/h, oras perteka 20 °C: 0,34 × 50 × 4 = 68,0; infiltracija 0,34 × 0,03 × (9,72 × 2,8 = 27,2 m³) × 47 = 13,1 | 81,1 | 81 |
-| **Φ** | | **478,0 W** | **478 W** (0,0 %) |
+| Vėdinimas | šalinama 60 m³/h (subalansuotas srautas), oras perteka 20 °C: 0,34 × 60 × 4 = 81,6; infiltracija 0,34 × 0,03 × (9,72 × 2,8 = 27,2 m³) × 47 = 13,1 | 94,7 | 95 |
+| **Φ** | | **491,6 W** | **492 W** (+0,1 %) |
 
 Grindinis šildymas:
 - aktyvus plotas 8,4 m² (atėmus vonią ir dušą);
-- q = 478 / 8,4 = 57 W/m²;
+- q = 492 / 8,4 = 58,6 W/m²;
 - Δθ_H = 5 / ln(14/9) = 11,3 K;
-- plytelės, 20 cm: 5,0 × 11,3 = 56,6 W/m². Tai ≈ 57 (programos tolerancija 0,5 W/m²), todėl **žingsnis 20 cm**;
-- didžiausia galia, esant 10 cm žingsniui: 6,7 × 11,3 = 76 W/m². Programa: 20 cm, qCap 76 W/m².
+- plytelės: 20 cm – 5,0 × 11,3 = 56,6 W/m² < 58,6, 15 cm – 5,8 × 11,3 = 65,6 W/m² ≥ 58,6, todėl **žingsnis 15 cm**;
+- didžiausia galia, esant 10 cm žingsniui: 6,7 × 11,3 = 76 W/m². Programa: 15 cm, qCap 76 W/m².
 
 ### Visas namas
 
 | | Programa |
 |---|---|
-| Šildomų patalpų Φ | 4,1 kW (perdavimas 3,36 kW, vėdinimas 0,71 kW) |
-| Šilumos šaltinis | (4,07 + 4 žm. × 0,25) × 1,1 = 5,6 → **6 kW** |
+| Šildomų patalpų Φ | 4,15 kW (perdavimas 3,36 kW, vėdinimas 0,79 kW) |
+| Šilumos šaltinis | (4,15 + 4 žm. × 0,25) × 1,1 = 5,7 → **6 kW** |
 | Grindinio šildymo tiekimas | 38/33 °C |
-| Patikra su energiniu naudingumu | `N.Norms.energy` H × ΔT = 4,12 kW (skirtumas < 2 %; vėdinimas čia skaičiuojamas pagal tikrus difuzorių srautus) |
+| Patikra su energiniu naudingumu | `N.Norms.energy` H × ΔT = 4,13 kW (skirtumas < 1 %; vėdinimas čia skaičiuojamas pagal tikrus subalansuotus difuzorių srautus) |
 
 ## Išvada
 
-Abiejų patalpų rankinis skaičiavimas sutampa su programa: miegamajame skirtumas −0,1 %, vonioje 0,0 %. Tai patenka į reikalaujamą ±3 %.
+Abiejų patalpų rankinis skaičiavimas sutampa su programa: miegamajame skirtumas 0,0 %, vonioje +0,1 %. Tai patenka į reikalaujamą ±3 %.
+
+*Atnaujinta po vėdinimo balanso (vedinimas.md): tiekimo ir šalinimo kiekiai subalansuoti, todėl miegamajame tiekiama 55 m³/h (buvo 50), vonioje šalinama 60 m³/h (buvo 50), o vonios grindinio šildymo žingsnis tapo 15 cm.*
 
 Visų 28 šablonų suma skiriasi nuo energinio naudingumo H × ΔT ne daugiau kaip ~10 %. Šilumos siurbliai siūlomi 4–12 kW, tiekimas 35–38 °C (cabin-40 – 45 °C).
 

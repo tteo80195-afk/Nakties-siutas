@@ -194,6 +194,33 @@
     }
     return best;
   };
+  /* p.exterior.wallFac = [{ li, a, b, mat }] – viena išorinė siena kitu fasadu nei aukšto fasadas (3D dažymas).
+     Saugoma atkarpa, ne sienos id: išvestinių sienų id keičiasi, o atkarpa randama ir po smulkių plano pakeitimų. */
+  const segMatch = (s, li, a, b) => {
+    if (s.li !== li) return false;
+    const G = N.G, le = G.dist(s.a, s.b), L = G.dist(a, b);
+    if (le < 1 || L < 1) return false;
+    const ux = (s.b[0] - s.a[0]) / le, uy = (s.b[1] - s.a[1]) / le;
+    const lin = (v) => ({ d: Math.abs((v[0] - s.a[0]) * uy - (v[1] - s.a[1]) * ux), t: (v[0] - s.a[0]) * ux + (v[1] - s.a[1]) * uy });
+    const pa = lin(a), pb = lin(b);
+    if (pa.d > 3 || pb.d > 3) return false;
+    const ov = Math.min(le, Math.max(pa.t, pb.t)) - Math.max(0, Math.min(pa.t, pb.t));
+    return ov >= Math.min(L, le) * 0.5;
+  };
+  /** Išorinės sienos a–b fasado medžiaga, jei ji nudažyta atskirai, kitaip null. */
+  N.wallFacade = (p, li, a, b) => {
+    const L = p && p.exterior && p.exterior.wallFac;
+    if (!L || !L.length) return null;
+    const s = L.find((x) => segMatch(x, li, a, b));
+    return s && N.MAT[s.mat] ? s.mat : null;
+  };
+  /** Nustato vienos išorinės sienos fasadą (mat = null – grąžina aukšto fasadą). */
+  N.setWallFacade = (p, li, a, b, mat) => {
+    p.exterior = p.exterior || {};
+    const L = (p.exterior.wallFac || []).filter((x) => !segMatch(x, li, a, b));
+    if (mat) L.push({ li, a: [a[0], a[1]], b: [b[0], b[1]], mat });
+    if (L.length) p.exterior.wallFac = L; else delete p.exterior.wallFac;
+  };
   /** Sienos pusės danga kambaryje (jei nudažyta atskirai), kitaip null. */
   N.roomSideMat = (r, a, b) => {
     if (!r || !r.sideMat) return null;

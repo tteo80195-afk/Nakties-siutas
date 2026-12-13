@@ -503,3 +503,17 @@ body.v3-dragging,body.v3-dragging *{cursor:copy!important;user-select:none}
 .ntip{position:fixed;z-index:60;max-width:340px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 24px var(--shadow);font-size:12.5px;line-height:1.35;pointer-events:none}
 .ntip div{border-left:3px solid #e08a00;padding-left:8px;margin-bottom:6px}.ntip div.e{border-left-color:var(--bad)}
 .ntip b{display:block;font-size:13px}.ntip span{display:block}.ntip em{font-style:normal;font-weight:600}.ntip small{display:block;color:var(--mut);font-size:11px;margin-top:2px}.ntip i{display:block;color:var(--mut);font-size:11px;font-style:normal}
+/* Kainų katalogo (KAT) ženkleliai: „Orientacinė“ / „TODO-patikrinti“ */
+.kat-b{position:absolute;top:3px;left:4px;font-style:normal;font-size:9px;line-height:13px;border-radius:6px;padding:0 4px;z-index:1}
+.kat-b.ok{background:#e3f1e5;color:#24683a}
+.kat-b.todo{background:#fbeccd;color:#8a5a00}
+.kat-info .kat-b{position:static;font-size:10px;margin-right:4px}
+.kat-info p{margin:2px 0}
+/* Katalogo kortelės tempimas lietimu: ilgas paspaudimas pakelia kortelę */
+.ci[data-cat]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ci.v3-lifted{transform:scale(.94);box-shadow:0 0 0 2px var(--acc,#ff6a2b)}
+/* Statybininko režimas: kainoraščio importas ir variantai (agentas B) */
+#dlg:has(.pimp){width:min(1040px,94vw)}
+.pimp table.ovt td{vertical-align:top}
+.pimp td.nw,table.pvar td:nth-child(n+2){white-space:nowrap}
+.pimp td.nw b{font-weight:600}

@@ -208,6 +208,13 @@
         svg += `<path d="M${pa.pts.map((p) => f(p[0]) + ' ' + f(-p[1])).join('L')}${pa.closed ? 'Z' : ''}"/>`;
       }
     });
-    return { count, svg, x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, cmPerUnit: u[0], unitName: u[1] };
+    // atkarpos prisitraukimui kalibruojant mastelį (SVG koordinatės: y apverstas), iki 20 000 atkarpų
+    const segs = [];
+    for (const pa of paths) {
+      if (pa.text || !pa.pts) continue;
+      const P = pa.closed ? pa.pts.concat([pa.pts[0]]) : pa.pts;
+      for (let i = 1; i < P.length && segs.length < 80000; i++) segs.push(f(P[i - 1][0]), f(-P[i - 1][1]), f(P[i][0]), f(-P[i][1]));
+    }
+    return { count, svg, segs, x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, cmPerUnit: u[0], unitName: u[1] };
   };
 })();

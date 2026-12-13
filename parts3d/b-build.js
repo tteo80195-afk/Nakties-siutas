@@ -101,7 +101,7 @@
     const walls = g.walls.filter((w) => w.kind !== 'fence');
     const basement = li < 0;
     const facadeId = li >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
-    const facM = matOf(facadeId, { overlay: true });
+    const facM0 = matOf(facadeId, { overlay: true });
     const reveal = matOf('reveal');
 
     const touches = (w, end) => {
@@ -137,6 +137,8 @@
     for (const w of walls) {
       const Lw = G.dist(w.a, w.b);
       if (Lw < 2) continue;
+      const facW = w.ext && N.wallFacade ? N.wallFacade(p, li, w.a, w.b) : null; // atskirai nudažyta išorinė siena (3D dažymas)
+      const facM = facW ? matOf(facW, { overlay: true }) : facM0;
       const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
       const n = [-u[1], u[0]];
       const t = w.t;

@@ -110,7 +110,7 @@
     const R = [
       [{ v: p.name || 'Mano namas', s: 5 }],
       ['Data', new Date().toLocaleDateString(N.LOCALE)],
-      ['Naudingas plotas, m²', { v: est.net, s: 4 }],
+      ['Naudingasis plotas, m²', { v: est.net, s: 4 }],
       ['Bendras plotas, m²', { v: est.gross, s: 4 }],
       ['Statybų kaina (savikaina), €', { f: totalRef, v: est.total, s: 3 }],
       ['Kaina už m² naudingo ploto, €', { f: `B5/B3`, s: 2 }],

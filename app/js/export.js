@@ -261,7 +261,7 @@
     const days = est.stages.reduce((s, x) => s + x.days, 0);
     const months = Math.max(1, Math.round(days / 21));
     const kpis = [
-      ['Naudingas plotas', N.fmtN(A ? A.naud : est.net, 1) + ' m²'],
+      ['Naudingasis plotas', N.fmtN(A ? A.naud : est.net, 1) + ' m²'],
       [offer === 'cost' ? 'Savikaina' : 'Statybų kaina', N.fmtT(cp(est.total))],
       ['Trukmė', '≈ ' + months + ' mėn.'],
       ['Energinė klasė', E && E.cls ? E.cls : '–'],
@@ -274,7 +274,7 @@
     });
 
     /* 1a. Komercinis pasiūlymas / vidinė kalkuliacija (tik statybininko režime) */
-    if (pro) offerPage();
+    if (pro) { offerPage(); if (pro.variantPage) pro.variantPage({ doc, p, page, T, setF, lt, W, H, M, K, FK, INK, MUT, BLUE, offer }); } // + variantų palyginimas (pro.js)
     function offerPage() {
       const isC = offer === 'client', ps = pro.s, mk = +ps.markup || 0;
       page(isC ? 'Komercinis pasiūlymas' : 'Vidinė kalkuliacija', isC ? 'Nr. ' + offerNo + ' · ' + date : 'Savikaina, antkainis ir kaina užsakovui. Vidinis dokumentas – neperduoti užsakovui.', isC ? 'Komercinis pasiūlymas' : 'Vidinė kalkuliacija');
@@ -288,7 +288,7 @@
       line(client.name || '______________________________', true); line(client.contact, false, MUT); line(client.address ? 'Statybos vieta: ' + client.address : '');
       y += 4 * K; head('Objektas');
       line(pname, true);
-      line('Naudingas plotas ' + N.fmtN(A ? A.naud : est.net, 1) + ' m², ' + (N.groundLevels(p).length > 1 ? N.groundLevels(p).length + ' aukštai' : '1 aukštas'));
+      line('Naudingasis plotas ' + N.fmtN(A ? A.naud : est.net, 1) + ' m², ' + (N.groundLevels(p).length > 1 ? N.groundLevels(p).length + ' aukštai' : '1 aukštas'));
       line('Statybos trukmė ' + days + ' darbo d. (≈ ' + months + ' mėn.)');
       y += 4 * K;
       // galiojimas / antkainis
@@ -364,7 +364,7 @@
       const rows = [
         ['Plotai', null],
         ['Bendras plotas', N.fmtN(A ? A.gross : est.gross, 1) + ' m²'],
-        ['Naudingas plotas', N.fmtN(A ? A.naud : est.net, 1) + ' m²'],
+        ['Naudingasis plotas', N.fmtN(A ? A.naud : est.net, 1) + ' m²'],
         ...(A ? [['Gyvenamasis plotas', N.fmtN(A.gyv, 1) + ' m²'], ['Užstatymo plotas', N.fmtN(A.footprint, 1) + ' m²']] : []),
         ...(A && A.terrace + A.roofTerrace > 0.05 ? [['Terasos', N.fmtN(A.terrace + A.roofTerrace, 1) + ' m²']] : []),
         ['Pastatas', null],
@@ -440,7 +440,7 @@
       for (const li of levels) {
         const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r));
         const area = rooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
-        page(N.levelName(li), `Naudingas plotas ${N.fmtN(area, 1)} m², lubų aukštis ${N.getLevel(p, li).height} cm`, first ? 'Aukštų planai' : null);
+        page(N.levelName(li), `Naudingasis plotas ${N.fmtN(area, 1)} m², lubų aukštis ${N.getLevel(p, li).height} cm`, first ? 'Aukštų planai' : null);
         first = false;
         const pts = [];
         (rooms.length ? rooms : p.rooms.filter((r) => r.level === li)).forEach((r) => r.pts.forEach((v) => pts.push(v)));

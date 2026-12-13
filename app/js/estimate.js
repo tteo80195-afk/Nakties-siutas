@@ -303,7 +303,9 @@
           const st = N.WIN_STYLES[o.style] || N.WIN_STYLES.single;
           const fr = N.WIN_FRAMES[o.frame] || N.WIN_FRAMES.pvc;
           const a = (o.w * o.h) / 1e4;
-          add('openings', st.price || fr.price, +a.toFixed(2), { name: `${fr.name} langas, ${st.name.toLowerCase()} ${o.w}×${o.h}`, level: i });
+          const kw = N.katWindow && N.katWindow(o); // tikslus kainų katalogo (KAT) langas – vieneto kaina
+          if (kw) add('openings', kw.id, 1, { name: kw.name, level: i, unit: 'vnt' });
+          else add('openings', st.price || fr.price, +a.toFixed(2), { name: `${fr.name} langas, ${st.name.toLowerCase()} ${o.w}×${o.h}`, level: i });
           add('openings', 'LAN-06', +a.toFixed(2), { level: i });
           if (o.sill > 0) {
             add('interior', 'LAN-07', o.w / 100, { level: i });
@@ -344,7 +346,17 @@
           if (i === top) a += gable;
         }
         const m = i >= 1 && up ? up : fac;
-        add('facade', m.price, +a.toFixed(1), { mult: m.mult, name: 'Fasadas: ' + m.name.toLowerCase() + ' – ' + N.levelName(i), level: i });
+        // atskirai nudažytos išorinės sienos (3D dažymas): jų plotas – savo medžiaga
+        const own = {};
+        if (ex.wallFac && ex.wallFac.length && N.wallFacade && !(AKf && AKf.li === i)) geo[i].walls.forEach((w) => {
+          const id = w.ext && N.wallFacade(p, i, w.a, w.b);
+          if (!id || id === m.id) return;
+          const op = geo[i].openings.filter((x) => x.wall === w).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
+          own[id] = (own[id] || 0) + Math.max(0, (G.dist(w.a, w.b) / 100) * h - op);
+        });
+        const ownA = Math.min(a, Object.values(own).reduce((s, v) => s + v, 0));
+        add('facade', m.price, +(a - ownA).toFixed(1), { mult: m.mult, name: 'Fasadas: ' + m.name.toLowerCase() + ' – ' + N.levelName(i), level: i });
+        Object.entries(own).forEach(([id, wa]) => { const om = N.MAT[id]; add('facade', om.price, +wa.toFixed(1), { mult: om.mult, name: 'Fasadas: ' + om.name.toLowerCase() + ' – viena siena, ' + N.levelName(i), level: i }); });
         if (m.price !== 'FAS-01') add('facade', 'FAS-05', +a.toFixed(1), { level: i });
         // šiltinimo storis ir rūšis: FAS-01 / FAS-05 kainose – 20 cm; skirtumas – 5 cm sluoksniais
         const I = N.insulOf(p, m.price), T = N.INSUL_TYPES;
@@ -371,7 +383,9 @@
       const fm = N.MAT[r.floor || T.floor];
       if (fm && fm.price) {
         add('interior', fm.price, +area.toFixed(1), { mult: fm.mult, name: fm.name + ' – ' + nm, level: r.level });
-        if (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone') add('interior', 'GRI-09', +per.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level });
+        const sk = N.katSkirting && N.katSkirting(r); // pasirinktos KAT grindjuostės
+        if (sk) add('interior', sk.id, +per.toFixed(1), { name: sk.name + ' – ' + nm, level: r.level });
+        else if (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone') add('interior', 'GRI-09', +per.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level });
       }
       // sienos
       let openings = 0;
@@ -421,6 +435,10 @@
       const dm = N.itemDims(it);
       if (c.price === 'ELE-02') { sockets++; return; }
       if (c.price === 'ELE-03') { switches++; return; }
+      if (c.light && c.kat) { // KAT šviestuvas: kaina – baldų eilutėje, patalpai bendro šviestuvo nebereikia
+        const room = p.rooms.find((r) => r.level === it.level && G.inPoly([it.x, it.y], r.pts));
+        if (room) roomsWithLight.add(room.id);
+      }
       if (c.price === 'ELE-04') {
         lights += c.mult || 1;
         const room = p.rooms.find((r) => r.level === it.level && G.inPoly([it.x, it.y], r.pts));

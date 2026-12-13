@@ -752,9 +752,11 @@
     if (!ground.length) return null;
     const garageIds = new Set(p.rooms.filter((r) => r.type === 'garage').map((r) => r.id));
     const heatedRooms = indoor(p).filter((r) => !garageIds.has(r.id));
-    const Ah = heatedRooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
+    // grynasis plotas tarp sienų paviršių (tas pats kaip plotų lentelėje; roomNetArea kampus atima du kartus, ~0,3–0,5 %)
+    const netA = new Map(heatedRooms.map((r) => [r.id, netArea(p, r)]));
+    const Ah = heatedRooms.reduce((s, r) => s + netA.get(r.id), 0);
     if (Ah < 5) return null;
-    const V = heatedRooms.reduce((s, r) => s + N.roomNetArea(p, r) * (lvl(p, r.level).height / 100), 0);
+    const V = heatedRooms.reduce((s, r) => s + netA.get(r.id) * (lvl(p, r.level).height / 100), 0);
     const ins = N.insulOf(p);
     const facOf = (i) => { const m = (i >= 1 && ex.upper && N.MAT[ex.upper]) || N.MAT[ex.facade] || {}; return m.price || 'FAS-01'; };
     const uWall = uWallOf(p, facOf(0));
@@ -1527,6 +1529,7 @@
         const parts = [['Sienos', e.el.walls.ua], ['Langai', e.el.windows.ua], ['Stogas', e.el.roof.ua], ['Grindys ir pamatai', e.el.floor.ua + e.el.edge.ua], ['Durys', e.el.doors.ua + e.el.garage.ua], ['Šiluminiai tilteliai', e.Hbridge], ['Vėdinimas', e.Hve]];
         const mx = Math.max(...parts.map((x) => x[1]));
         h += `<p class="mu" style="margin-top:10px">Kur namas praranda šilumą:</p><div class="eloss">${parts.map(([n, v]) => `<div><span>${n}</span><i><b style="width:${(v / mx) * 100}%"></b></i><em>${Math.round((v / e.H) * 100)} %</em></div>`).join('')}</div>`;
+        if (N.Eng && N.Eng.monthlyHTML) h += N.Eng.monthlyHTML(p, e); // mėnesinis metodas ir diagrama (engineering.js)
         const imp = C.improve(p);
         if (imp.length) h += `<p class="mu" style="margin-top:10px">Kaip pagerinti:</p><div class="eimp">${imp.map((x) => `<div><button class="btn sm" data-nimp="${x.key}">Taikyti</button><b>${esc(x.name)}</b><span>${x.cost >= 0 ? '+' : '−'}${N.fmtT(Math.abs(x.cost))}${x.gain > 0 ? ` · klasė ${x.from} → ${x.to}` : ''}${x.dYear > 30 ? ` · −${N.fmtE(x.dYear)} per metus` : ''}</span></div>`).join('')}</div>`;
         h += `<p class="mu" style="font-size:12px">Skaičiuota: sienų U = ${N.fmtN(e.uWall, 3)} (${e.ins.wall} cm), stogo ${N.fmtN(e.uRoof, 3)} (${e.ins.roof} cm), grindų ${N.fmtN(e.uFloor, 3)} W/(m²·K); ${esc(N.HEATING[e.heat].name.toLowerCase())}; ${e.recup ? 'rekuperacija 80 %' : 'natūralus vėdinimas'}; saulės pritekėjimas pagal langų kryptis (${Object.entries(e.sol).sort((a, b) => b[1].a - a[1].a).map(([k, v]) => k + ' ' + f1(v.a) + ' m²').join(', ')}); neatsinaujinanti pirminė energija ~${Math.round(e.ep)} kWh/m²; ~4000 laipsniadienių; elektra 0,25 €/kWh.</p></div>`;

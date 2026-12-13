@@ -366,6 +366,25 @@
     get li() { return this.app.level; }
 
     /* --- koordinatės --- */
+    /** Kalibravimo taškas: be tinklelio (tikslus), prisitraukia prie DXF fono galų ir linijų (Alt – be prisitraukimo). */
+    calibPt(w, e) {
+      this.calibSnap = null;
+      const b = this.bg;
+      if (!b || !b.segs || (e && e.altKey) || b.level !== this.li) return [w[0], w[1]];
+      const k = b.cmPerPx, X = (x) => b.x + (x - b.vx) * k, Y = (y) => b.y + (y - b.vy) * k;
+      const tolE = 12 / this.view.s, tolL = 8 / this.view.s;
+      let be = null, bl = null;
+      const S = b.segs;
+      for (let i = 0; i + 3 < S.length; i += 4) {
+        const A = [X(S[i]), Y(S[i + 1])], B = [X(S[i + 2]), Y(S[i + 3])];
+        for (const q of [A, B]) { const dd = G.dist(q, w); if (dd < tolE && (!be || dd < be.d)) be = { q, d: dd }; }
+        const pr = G.proj(A, B, w);
+        if (pr.t >= 0 && pr.t <= 1 && pr.d < tolL && (!bl || pr.d < bl.d)) bl = { q: pr.q, d: pr.d };
+      }
+      if (be) { this.calibSnap = { q: be.q, k: 'end' }; return [be.q[0], be.q[1]]; }
+      if (bl) { this.calibSnap = { q: bl.q, k: 'line' }; return [bl.q[0], bl.q[1]]; }
+      return [w[0], w[1]];
+    }
     toWorld(e) {
       const r = this.svg.getBoundingClientRect();
       return [(e.clientX - r.left - this.view.x) / this.view.s, (e.clientY - r.top - this.view.y) / this.view.s];
@@ -490,7 +509,21 @@
       if (t === 'wall') return this.clickWall(w, e);
       if (t === 'door' || t === 'window') return this.placeOpening(w);
       if (t === 'place') return this.placeItem(w, e);
-      if (t === 'measure' || t === 'calib') {
+      if (t === 'calib') {
+        // mastelis dviem taškais: spustelėti du taškus (arba tempti liniją); taškai – be tinklelio, prisitraukia prie DXF linijų
+        const a = this.calibPt(w, e);
+        if (this.calibA) {
+          const A = this.calibA;
+          this.calibA = null; this.measure = { a: A, b: a };
+          this.render();
+          if (G.dist(A, a) > 5) this.app.calibrate(A, a);
+          return;
+        }
+        this.drag = { type: 'measure', a, b: a };
+        this.measure = { a, b: a };
+        return;
+      }
+      if (t === 'measure') {
         const a = this.snap(w, { free: e.altKey });
         this.drag = { type: 'measure', a, b: a };
         this.measure = { a, b: a };
@@ -570,6 +603,11 @@
       this.app.onCursor(w);
       const d = this.drag;
       const p = this.p;
+      if (!d && this.tool === 'calib') {
+        const q = this.calibPt(w, e);
+        if (this.calibA) this.measure = { a: this.calibA, b: q };
+        return this.renderSoon();
+      }
       if (!d) {
         if (this.tool === 'door' || this.tool === 'window' || this.tool === 'place' || this.draft || this.tool === 'room' || this.tool === 'zone' || this.tool === 'poly' || this.tool === 'zonepoly' || this.tool === 'wall' || this.app.engPlace) this.renderSoon();
         return;
@@ -581,7 +619,7 @@
           if (Math.abs(e.clientX - d.sx) + Math.abs(e.clientY - d.sy) > 3) d.click = false;
           return this.viewSoon(); // tik transformacija – plano turinys nesikeičia
         case 'rect': case 'measure':
-          d.b = this.snap(w, { free: e.altKey });
+          d.b = this.tool === 'calib' ? this.calibPt(w, e) : this.snap(w, { free: e.altKey });
           if (d.type === 'measure') this.measure = { a: d.a, b: d.b };
           break;
         case 'moveroom': {
@@ -759,6 +797,7 @@
       }
       if (d.type === 'measure') {
         if (this.tool === 'calib' && G.dist(d.a, d.b) > 5) this.app.calibrate(d.a, d.b);
+        else if (this.tool === 'calib') { this.calibA = d.a; this.app.toast(N.t ? N.t('Dabar spustelėkite antrą tašką.') : 'Dabar spustelėkite antrą tašką.'); }
         this.render();
         return;
       }
@@ -1152,6 +1191,11 @@
         }
       }
       if (this.measure && (this.tool === 'measure' || this.tool === 'calib')) o += dimLine(this.measure.a, this.measure.b, 0, 'dla');
+      if (this.tool === 'calib') {
+        const r = (5 / s).toFixed(2), m = (q, c) => `<rect x="${q[0] - r}" y="${q[1] - r}" width="${2 * r}" height="${2 * r}" fill="none" stroke="${c}" stroke-width="${(1.6 / s).toFixed(2)}"/>`;
+        if (this.calibA) o += m(this.calibA, '#ff5a1f');
+        if (this.calibSnap) o += `<g class="calsnap">${m(this.calibSnap.q, this.calibSnap.k === 'end' ? '#2340ff' : '#2a9d55')}</g>`;
+      }
       return o;
     }
     handles() {

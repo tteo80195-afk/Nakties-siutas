@@ -344,9 +344,20 @@
       const coverM = matOf(cover.id);
       for (const f of r.faces) roofSlab(batch, meta, f.pts.map(V3), M(f.thick), coverM, r.type === 'barn' ? fascia : under, fascia);
       for (const w of r.walls) batch.poly(meta, facM, w.pts.map(V3), new T.Vector3(w.o[0], 0, w.o[1]));
-      for (const L of r.lines.ridge.concat(r.lines.hip)) {
+      const hipSet = new Set(r.lines.hip);
+      for (const L0 of r.lines.ridge.concat(r.lines.hip)) {
+        let L = L0;
+        const d0 = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l0 = Math.hypot(d0[0], d0[1]);
+        if (l0 < 5) continue;
+        if (hipSet.has(L0)) {
+          // kampinio kraigo kepurė ties karnizu nupjaunama: 12 cm pločio juosta neturi išsikišti už karnizo kampo
+          const u = [d0[0] / l0, d0[1] / l0], ax = Math.abs(u[0]), ay = Math.abs(u[1]);
+          const cut = Math.min(30, 12 * Math.max(ax > 0.05 ? ay / ax : 0, ay > 0.05 ? ax / ay : 0), l0 / 3);
+          const lowA = L.a[2] <= L.b[2], lo = lowA ? L.a : L.b, hi = lowA ? L.b : L.a, k = cut / l0;
+          const lo2 = [lo[0] + (hi[0] - lo[0]) * k, lo[1] + (hi[1] - lo[1]) * k, lo[2] + (hi[2] - lo[2]) * k];
+          L = lowA ? { a: lo2, b: hi } : { a: hi, b: lo2 };
+        }
         const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);
-        if (l < 5) continue;
         const n = [(-d[1] / l) * 12, (d[0] / l) * 12];
         roofSlab(batch, meta, [[L.a[0] + n[0], L.a[1] + n[1], L.a[2] + 2], [L.b[0] + n[0], L.b[1] + n[1], L.b[2] + 2], [L.b[0] - n[0], L.b[1] - n[1], L.b[2] + 2], [L.a[0] - n[0], L.a[1] - n[1], L.a[2] + 2]].map(V3), 0.06, fascia, fascia, fascia);
       }

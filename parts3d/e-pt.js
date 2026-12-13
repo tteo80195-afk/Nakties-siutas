@@ -7,19 +7,25 @@
   const PTD_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
   // albedo – vienas mėginys pikselio centre (su mip lygiais, kaip PT tekstūros);
   // normalės ir gylis sukaupti iš 8 subpikselinių poslinkių: tN.rgb – supakuotų normalių suma, .a – skaičius;
-  // tZ.r – gylio suma, .g – skaičius, .b – gylio kvadratų suma. Iš jų atpažįstami kraštai (pikselyje kelios plokštumos),
-  // kur PT vaizdas jau sumaišytas su kraštų glotninimu – ten filtruoto rezultato nenaudojame.
+  // tZ.r – gylio suma, .g – skaičius, .b – (1/gylis)² suma, .a – 1/gylis suma. Iš jų atpažįstami kraštai (pikselyje kelios
+  // plokštumos), kur PT vaizdas jau sumaišytas su kraštų glotninimu – ten filtruoto rezultato nenaudojame. 1/gylis plokštumoje
+  // kinta tiesiškai, todėl įstrižai matoma siena (didelis gylio gradientas) kraštu nelaikoma.
   const PTD_COMMON = `
     uniform sampler2D tAlb; uniform sampler2D tN; uniform sampler2D tZ; uniform vec2 px; uniform float invJ;
     varying vec2 vUv;
     float lumi(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
     vec4 albAt(vec2 q){ return texture2D(tAlb, q); }
+    float iz(vec2 q){ vec4 z = texture2D(tZ, q); return z.a / max(z.y, 1e-3); }
     float edgeAt(vec2 q){
-      vec4 n = texture2D(tN, q); vec3 z = texture2D(tZ, q).rgb;
+      vec4 n = texture2D(tN, q); vec4 z = texture2D(tZ, q);
       float cov = z.y * invJ;
       float nl = length(n.rgb / max(n.a, 1e-3) * 2.0 - 1.0);
-      float zm = z.x / max(z.y, 1e-3), zs = sqrt(max(0.0, z.z / max(z.y, 1e-3) - zm * zm));
-      return clamp(max(max((1.0 - cov) * 4.0, (0.995 - nl) * 40.0), (zs / max(zm, 1e-3) - 0.004) * 150.0), 0.0, 1.0);
+      float wc = z.a / max(z.y, 1e-3), ws = sqrt(max(0.0, z.b / max(z.y, 1e-3) - wc * wc));
+      // tikėtinas 1/z išsibarstymas pikselyje plokštumoje: vienpusis gradientas × σ(tolygaus poslinkio) = 0,29
+      float gx = min(abs(iz(q + vec2(px.x, 0.0)) - wc), abs(wc - iz(q - vec2(px.x, 0.0))));
+      float gy = min(abs(iz(q + vec2(0.0, px.y)) - wc), abs(wc - iz(q - vec2(0.0, px.y))));
+      float e = (ws - 1.5 * 0.29 * length(vec2(gx, gy))) / max(wc, 1e-6);
+      return clamp(max(max((1.0 - cov) * 4.0, (0.995 - nl) * 40.0), (e - 0.004) * 150.0), 0.0, 1.0);
     }
     vec4 geoAt(vec2 q){ vec4 n = texture2D(tN, q); vec2 z = texture2D(tZ, q).rg; return vec4(normalize(n.rgb / max(n.a, 1e-3) * 2.0 - 1.0), z.x / max(z.y, 1e-3)); }
   `;
@@ -101,7 +107,7 @@
   const PTD_Z_VS = `
     varying float vD;
     void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
-  const PTD_Z_FS = `varying float vD; void main(){ gl_FragColor = vec4(vD, 1.0, vD * vD, 1.0); }`;
+  const PTD_Z_FS = `varying float vD; void main(){ float w = 1.0 / max(vD, 1e-4); gl_FragColor = vec4(vD, 1.0, w * w, w); }`;
 
   function ptHalton(i, b) { let f = 1, x = 0; while (i > 0) { f /= b; x += f * (i % b); i = Math.floor(i / b); } return x; }
   /** Sukuria triukšmo šalintuvą PT vaizdui. view – N.View3D, cam – PT kamera; paslėpti stiklą (pro jį matosi kas už jo). */
@@ -119,6 +125,8 @@
     // --- pagalbiniai buferiai (albedo, normalės, gylis) ---
     const glassMats = new Set([MATS.glass(), view._litGlass].filter(Boolean));
     const isGlass = (m) => glassMats.has(m) || (m.transmission || 0) > 0.5 || (m.transparent && m.opacity < 0.5);
+    // sumavimas be daugybos iš alfa (ONE, ONE) – alfa kanale saugoma 1/z suma
+    const sumBlend = (m) => Object.assign(m, { blending: T3.CustomBlending, blendEquation: T3.AddEquation, blendSrc: T3.OneFactor, blendDst: T3.OneFactor, blendSrcAlpha: T3.OneFactor, blendDstAlpha: T3.OneFactor });
     const objs = [], hidden = [], albCache = new Map(), nCache = new Map();
     scene.traverseVisible((o) => {
       if (!(o.isMesh || o.isLine || o.isPoints)) return;
@@ -132,13 +140,19 @@
         albCache.set(m, am);
         // geometrinės normalės (be normalių žemėlapio – jo smulkmenos sustabdytų filtrą)
         nm = new T3.MeshNormalMaterial({ side: m.side, flatShading: !!m.flatShading, alphaTest: m.alphaTest || 0 });
-        nm.blending = T3.AdditiveBlending;
         nCache.set(m, nm);
       }
       objs.push([o, m, am, nm]);
     });
     const oldBg = scene.background, oldOv = scene.overrideMaterial, oldClear = r.getClearColor(new T3.Color()), oldA = r.getClearAlpha();
-    const zm = new T3.ShaderMaterial({ vertexShader: PTD_Z_VS, fragmentShader: PTD_Z_FS, side: T3.DoubleSide, blending: T3.AdditiveBlending });
+    const zm = new T3.ShaderMaterial({ vertexShader: PTD_Z_VS, fragmentShader: PTD_Z_FS, side: T3.DoubleSide });
+    // kiekvienas poslinkis piešiamas atskirai (gylio testas išsprendžia uždengimą), tada pridedamas prie sumos
+    const tmpRT = new T3.WebGLRenderTarget(W, H, Object.assign({ type: T3.FloatType }, nearest));
+    const addMat = sumBlend(new T3.ShaderMaterial({ vertexShader: PTD_VS, fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = texture2D(t, vUv); }', uniforms: { t: { value: tmpRT.texture } }, depthTest: false, depthWrite: false }));
+    const addScene = new T3.Scene(), addCam = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const addQuad = new T3.Mesh(new T3.PlaneGeometry(2, 2), addMat);
+    addQuad.frustumCulled = false;
+    addScene.add(addQuad);
     const accum = (rt, n) => {
       r.setRenderTarget(rt);
       r.setClearColor(0x000000, 0);
@@ -149,8 +163,11 @@
       for (let j = 0; j < n; j++) {
         const jx = ptHalton(j + 1, 2) - 0.5, jy = ptHalton(j + 1, 3) - 0.5;
         cam.setViewOffset(W, H, jx, jy, W, H);
-        r.clear(false, true, false);
+        r.setRenderTarget(tmpRT);
+        r.clear();
         r.render(scene, cam);
+        r.setRenderTarget(rt);
+        r.render(addScene, addCam);
       }
       r.autoClear = ac;
       cam.clearViewOffset();
@@ -176,6 +193,9 @@
       albCache.forEach((x) => x.dispose());
       nCache.forEach((x) => x.dispose());
       zm.dispose();
+      tmpRT.dispose();
+      addMat.dispose();
+      addQuad.geometry.dispose();
     }
     // --- filtras ---
     const px = new T3.Vector2(1 / W, 1 / H);
@@ -195,7 +215,8 @@
     return {
       albedo: albRT.texture,
       /** Grąžina išvalytą tiesinę spalvą (tekstūra). */
-      run(src, iters = 5) {
+      run(src, iters = 5, sig = 4) {
+        mAt.uniforms.sigL.value = sig;
         const sc = r.getScissorTest();
         r.setScissorTest(false);
         mDemod.uniforms.tColor.value = src;

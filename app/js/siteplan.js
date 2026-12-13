@@ -52,6 +52,7 @@
     return { alt: alt / D2R, az: ((az / D2R + 540) % 360) };
   }
   N.sunAt = sunAt;
+  N.SUN_DAYS = SUN_DAYS;
   A.sun = { on: false, day: 'mar', hour: 12 };
   const northOf = (p) => +((p.site || {}).north) || 0;
   /** Namo šešėlio daugiakampiai plane (cm) duotai saulės padėčiai. */
@@ -287,6 +288,7 @@
     });
     return h;
   }
+  N.shadowShapes = (p, sp) => shadowShapes(p, sp); // saulės valandų žemėlapiui (sunhours.js)
   function layer(pl) {
     const p = pl.p, app = pl.app, s = pl.view.s, ext = app.step === 'ext';
     let under = '', over = '';

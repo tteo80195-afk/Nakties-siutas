@@ -42,7 +42,7 @@
     window: 'Spustelėkite ant išorinės sienos.',
     place: 'Spustelėkite plane. Prie sienos baldas prilimpa pats. R – pasukti, Shift – dėti kelis.',
     measure: 'Vilkite atstumui išmatuoti.',
-    calib: 'Nubrėžkite liniją ant žinomo ilgio sienos plano nuotraukoje.',
+    calib: 'Spustelėkite du taškus, tarp kurių atstumą žinote, ir įveskite tikrąjį ilgį. DXF fone taškai prisitraukia prie linijų galų (Alt – be prisitraukimo).',
     roofwin: 'Spustelėkite ant stogo ten, kur norite stoglangio ar frontonėlio. Tipą pasirinkite dešinėje.',
     road: 'Spustelėkite kelio taškus nuo gatvės iki namo. Dukart spustelėkite arba Enter – baigti, Esc – atšaukti.',
     epoint: 'Spustelėkite sklype – taškas gaus esamą žemės aukštį, jį galėsite pakeisti dešinėje.',
@@ -188,6 +188,7 @@
     /* ---------- Įrankiai ---------- */
     setTool(t, opt) {
       if (this.locked && t !== 'select' && t !== 'measure') { this.lockedToast(); return; }
+      if (this.plan) { this.plan.calibA = null; this.plan.calibSnap = null; }
       this.engOn = t === 'eng' && !!N.Eng;
       this.engPlace = null;
       if (this.engOn) {
@@ -610,10 +611,10 @@
       const net = rooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
       const gross = rooms.reduce((s, r) => s + N.roomArea(r), 0);
       const est = this.est();
-      let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi"><div class="hi"><b>${f1(net)} m²</b><span>naudingas plotas</span></div><div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
+      let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi"><div class="hi"><b>${f1(net)} m²</b><span>naudingasis plotas</span></div><div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
       h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="200" max="450" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
       if (N.Attic) h += N.Attic.ui.levelBlock(this, L); // pastogė: pusaukštė sienelė, nuožulnios lubos
-      h += `<p class="mu">Bendras plotas su sienomis ~${f1(gross)} m². Viso namo naudingas plotas ${f1(est.net)} m².</p></div>`;
+      h += `<p class="mu">Bendras plotas su sienomis ~${f1(gross)} m². Viso namo naudingasis plotas ${f1(est.net)} m².</p></div>`;
       if (rooms.length) {
         h += `<div><h2>Patalpos</h2><div class="list">` + rooms.map((r) => `<button data-selroom="${r.id}"><b style="font-weight:500">${esc(r.name)}</b><span>${f1(N.roomNetArea(p, r))} m²</span></button>`).join('') + '</div></div>';
       }
@@ -679,7 +680,7 @@
       const order = out ? N.OUT_ORDER : N.ROOM_ORDER;
       const bb = G.bbox(r.pts);
       let h = `<div><h2>${out ? 'Lauko zona' : 'Patalpa'}</h2><label class="f">Pavadinimas<input id="f-name" type="text" value="${esc(r.name || '')}"></label>
-        <div class="kpi" style="margin-top:10px"><div class="hi"><b>${f1(net)} m²</b><span>${out ? 'plotas' : 'naudingas plotas'}</span></div><div><b>${f1(bb.w / 100)}×${f1(bb.h / 100)}</b><span>m (pagal sienų ašis)</span></div></div>
+        <div class="kpi" style="margin-top:10px"><div class="hi"><b>${f1(net)} m²</b><span>${out ? 'plotas' : 'naudingasis plotas'}</span></div><div><b>${f1(bb.w / 100)}×${f1(bb.h / 100)}</b><span>m (pagal sienų ašis)</span></div></div>
         ${this.rectRoom(r) && !this.locked ? `<div class="g2" style="margin-top:10px"><label class="f">Plotis, cm<input id="f-rw" type="number" min="60" max="3000" step="5" value="${Math.round(bb.w)}"></label><label class="f">Ilgis, cm<input id="f-rh" type="number" min="60" max="3000" step="5" value="${Math.round(bb.h)}"></label></div><p class="mu">Keičiama dešinė arba apatinė siena; gretimi kambariai prisitaiko.</p>` : ''}
         <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`;
       if (N.Norms && !out) h += N.Norms.ui.roomInfo(this, r); // šviesa, langų kryptys, aukštis po šlaitu
@@ -704,6 +705,7 @@
         return `<div><h2>Apdaila</h2><div class="list"><button data-act="gofinish">Grindys<span>${esc(fm ? fm.short : '')}</span></button><button data-act="gofinish">Sienos<span>${esc(wm ? wm.short : '')}</span></button><button data-act="gofinish">Lubos<span>${esc(cm ? cm.short : '')}</span></button></div></div>`;
       }
       let h = `<div><h2>Grindys</h2>${sw('floor', r.floor || T.floor, 'setfloor')}</div>`;
+      if (N.KAT) h += N.KAT.skirtBlock(r);
       h += N.CatUI ? N.CatUI.wallBlock(this, r, sw) : `<div><h2>Sienos</h2>${sw('wall', r.wall || T.wall, 'setwall')}</div>`;
       if (T.wet) {
         const tile = r.tile || { mat: 'tile-white-big', h: 'full' };
@@ -832,7 +834,7 @@
       const max = Math.max(1, ...e.stages.map((s) => s.cost));
       const days = e.stages.reduce((s, x) => s + x.days, 0);
       let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtT(e.total)}</b></div><p class="mu">Rinkos kaina: 1 T = 1 €. ${N.fmtT(e.total / Math.max(1, e.net))} už naudingo ploto m².</p></div>`;
-      h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingas plotas</span></div><div><b>${f1(e.gross)} m²</b><span>bendras plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div><div><b>${days} d. d.</b><span>statybos trukmė</span></div><div><b>${Math.round(e.hours).toLocaleString(N.LOCALE)} val.</b><span>darbo valandų</span></div></div>`;
+      h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingasis plotas</span></div><div><b>${f1(e.gross)} m²</b><span>bendras plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div><div><b>${days} d. d.</b><span>statybos trukmė</span></div><div><b>${Math.round(e.hours).toLocaleString(N.LOCALE)} val.</b><span>darbo valandų</span></div></div>`;
       if (e.estShare > 0.02) h += `<div class="note">${Math.round(e.estShare * 100)} % sumos – preliminarios kainos. Kainų katalogas pildomas ir sąmata atsinaujins.</div>`;
       if (N.Pro) h += N.Pro.costBlock(this, e);
       if (N.Norms) h += N.Norms.ui.block(this);
@@ -1102,7 +1104,7 @@
           this.renderEmpty();
           this.plan.fit();
           this.setTool('calib');
-          this.toast('Nubrėžkite liniją ant sienos, kurios ilgį žinote.');
+          this.toast('Spustelėkite du fono taškus, tarp kurių atstumą žinote (pvz., matmens galus).');
         };
         img.src = rd.result;
       };
@@ -1114,7 +1116,7 @@
       this.renderEmpty();
       this.plan.fit();
       this.renderPanel();
-      if (calib) { this.setTool('calib'); this.toast('Nubrėžkite liniją ant sienos, kurios ilgį žinote.'); }
+      if (calib) { this.setTool('calib'); this.toast('Spustelėkite du fono taškus, tarp kurių atstumą žinote (pvz., matmens galus).'); }
     },
     loadScript(src, test) {
       this._scripts = this._scripts || {};
@@ -1151,7 +1153,7 @@
         // PDF taškas = 1/72 colio. Jei brėžinys 1:100, 1 pt popieriuje = 0,03528 cm × 100.
         const cmPerPx = (2.54 / 72 / k) * 100;
         this.setBg({ url: c.toDataURL('image/jpeg', 0.85), x: 0, y: 0, w: c.width, h: c.height, cmPerPx, opacity: 0.5, level: this.level, src: 'pdf' }, true);
-        this.toast('PDF įkeltas kaip 1:100. Patikslinkite mastelį: nubrėžkite liniją ant žinomo ilgio sienos.');
+        this.toast('PDF įkeltas kaip 1:100. Patikslinkite mastelį: spustelėkite du taškus, tarp kurių atstumą žinote.');
       } catch (e) {
         console.warn(e);
         this.toast('Nepavyko atidaryti PDF: ' + (e.message || e));
@@ -1168,7 +1170,7 @@
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${d.x0 - pad} ${-d.y1 - pad} ${W} ${H}" width="${W}" height="${H}"><g fill="none" stroke="#1b1d22" stroke-width="${sw}" stroke-linecap="round">${d.svg}</g></svg>`;
         const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         const u = d.cmPerUnit;
-        this.setBg({ url, x: 0, y: 0, w: W, h: H, cmPerPx: u, opacity: 0.6, level: this.level, src: 'dxf' }, false);
+        this.setBg({ url, x: 0, y: 0, w: W, h: H, cmPerPx: u, opacity: 0.6, level: this.level, src: 'dxf', segs: d.segs, vx: d.x0 - pad, vy: -d.y1 - pad }, false);
         this.setTool('room');
         this.toast(`DXF įkeltas: ${d.count} elementai, mastelis paimtas iš failo (${d.unitName}). Perpieškite kambarius ant jo.`);
       } catch (e) {
@@ -1178,10 +1180,13 @@
     },
     calibrate(a, b) {
       const meas = G.dist(a, b);
-      this.dialog(`<h2>Mastelis</h2><p class="mu">Koks tikrasis šios linijos ilgis?</p><label class="f">Ilgis, cm<input id="d-len" type="number" min="10" step="1" value="${Math.round(meas)}" autofocus></label>
+      this.dialog(`<h2>Nustatyti mastelį</h2><p class="mu">Koks tikrasis atstumas tarp pažymėtų taškų? Dabar fone jis yra ${N.fmtN(meas / 100, 2)} m.</p><label class="f">Tikrasis ilgis, m<input id="d-len" type="text" inputmode="decimal" value="${(Math.round(meas) / 100).toFixed(2).replace('.', ',')}" autofocus></label>
         <div class="row"><button class="btn pri" value="ok">Nustatyti</button><button class="btn" value="no">Atšaukti</button></div>`, (v, f) => {
         if (v !== 'ok') return;
-        const real = +f.querySelector('#d-len').value;
+        // priimama „10“, „10,00“, „10.00 m“, „1000 cm“, „10000 mm“
+        const raw = String(f.querySelector('#d-len').value || '').trim().toLowerCase().replace(/\s+/g, '').replace(',', '.');
+        const num = parseFloat(raw);
+        const real = !(num > 0) ? NaN : /mm$/.test(raw) ? num / 10 : /cm$/.test(raw) ? num : num * 100;
         if (!(real > 0)) return;
         const k = real / meas;
         const bg = this.plan.bg;
@@ -1190,7 +1195,7 @@
         N.LS.set('nk-bg-' + this.p.id, bg);
         this.setTool('room');
         this.plan.fit();
-        this.toast('Mastelis nustatytas. Dabar perpieškite kambarius ant nuotraukos.');
+        this.toast(`Mastelis nustatytas (×${N.fmtN(k, 3)}). Dabar perpieškite kambarius ant fono.`);
       });
     },
 
@@ -1372,7 +1377,7 @@
       this.dialog(`<h2>Palyginimas</h2><p class="mu">„${name}“ (${fmt(ver.at)}) ir dabartinis projektas. Žalia – pigiau arba geriau.</p>
         <table class="cmp"><thead><tr><th></th><th>Versija</th><th>Dabar</th><th>Skirtumas</th></tr></thead><tbody>
         ${row('<b>Kaina</b>', A.total, B.total, (v) => `<b>${T(v)}</b>`, true)}
-        ${row('Naudingas plotas', A.net, B.net, M, false, true)}
+        ${row('Naudingasis plotas', A.net, B.net, M, false, true)}
         ${row('Kaina už m²', A.total / Math.max(1, A.net), B.total / Math.max(1, B.net), T, true)}
         ${row('Patalpos', A.rooms, B.rooms, I, false, true)}
         ${row('Miegamieji', A.bed, B.bed, I, false, true)}
@@ -1628,7 +1633,7 @@
       if (a === 'bom') return this.bomDialog();
       if (a === 'csv') return this.csv();
       if (a === 'xlsx') return N.XLSX ? N.XLSX.export(this) : this.csv();
-      if (a === 'bgcalib' && this.plan.bg) { this.plan.bg.level = this.level; this.setTool('calib'); return this.toast('Nubrėžkite liniją ant sienos, kurios ilgį žinote.'); }
+      if (a === 'bgcalib' && this.plan.bg) { this.plan.bg.level = this.level; this.setTool('calib'); return this.toast('Spustelėkite du fono taškus, tarp kurių atstumą žinote (pvz., matmens galus).'); }
       if (a === 'bghere' && this.plan.bg) { this.plan.bg.level = this.level; try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) {} this.plan.render(); return this.renderPanel(); }
       if (a === 'bgdel') { this.plan.bg = null; try { N.LS.del ? N.LS.del('nk-bg-' + this.p.id) : N.LS.set('nk-bg-' + this.p.id, null); } catch (e) {} this.plan.render(); this.renderEmpty(); return this.renderPanel(); }
       if (a === 'newblank') { this.setProject(N.newProject(), true); this.showStart(false); return; }
@@ -1699,6 +1704,7 @@
           return this.commit();
         }
         if (d.setfloor) { o.floor = d.setfloor; return this.commit(); }
+        if (d.setskirt) { if (d.setskirt === '-') delete o.skirt; else o.skirt = d.setskirt; return this.commit(); }
         if (d.setwall) { o.wall = d.setwall; return this.commit(); }
         if (d.setceil) { o.ceil = d.setceil; return this.commit(); }
         if (d.settile) { o.tile = Object.assign({ h: 'full' }, o.tile, { mat: d.settile }); return this.commit(); }

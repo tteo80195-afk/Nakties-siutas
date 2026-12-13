@@ -178,10 +178,12 @@
     if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || this._paint || !editable(this)) return;
     const a = hostOf(this);
     const s = a.sel;
-    if (!s || s.kind !== 'item') return;
+    // vilkti galima bet kurį baldą be išankstinio pažymėjimo: tempimas prasideda po 4 px, kitaip – tik pažymima;
+    // kamera sukasi tik paspaudus tuščią vietą. Lietimu – tik jau pažymėtą (vienas pirštas kitaip suka vaizdą).
     const hit = this._surfHit(e, true);
-    if (!hit || hit.kind !== 'item' || hit.id !== s.id) return;
-    const it = a.p.items.find((x) => x.id === s.id);
+    if (!hit || hit.kind !== 'item') return;
+    if (e.pointerType === 'touch' && !(s && s.kind === 'item' && s.id === hit.id)) return;
+    const it = a.p.items.find((x) => x.id === hit.id);
     const def = it && N.ITEMS[it.cat];
     if (!def) return;
     const li = it.level || 0;
@@ -206,6 +208,8 @@
     if (!d.active) {
       if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return true;
       d.active = true;
+      const a0 = hostOf(this);
+      if (a0 && !(a0.sel && a0.sel.kind === 'item' && a0.sel.id === d.id)) a0.pick3d({ kind: 'item', id: d.id });
       this.selGroup.visible = false;
       this._hoverSet(null);
       this.renderer.domElement.style.cursor = 'grabbing';
@@ -262,7 +266,7 @@
     this.dirty = true;
     const el = this.renderer.domElement;
     const a = hostOf(this);
-    el.style.cursor = this._paint ? (hit ? 'crosshair' : 'not-allowed') : hit && hit.kind === 'item' && a && a.sel && a.sel.kind === 'item' && a.sel.id === hit.id ? 'grab' : hit && hit.kind === 'item' ? 'pointer' : '';
+    el.style.cursor = this._paint ? (hit ? 'crosshair' : 'not-allowed') : hit && hit.kind === 'item' ? 'grab' : '';
     if (!hit || !this.p) return;
     const p = this.p;
     const colr = pm && N.MAT[pm] ? new T.Color(N.MAT[pm].color) : HOV;
@@ -367,7 +371,7 @@
     const cur = N.MAT[ps.mat];
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const hint = ps.group === 'wall' ? 'Spustelėkite sienos pusę – pasikeis tik ji. Su Shift – visos kambario sienos.'
-      : ps.group === 'facade' ? 'Spustelėkite išorinę sieną – pasikeis aukšto fasadas.'
+      : ps.group === 'facade' ? 'Spustelėkite išorinę sieną – pasikeis tik ji. Su Shift – viso aukšto fasadas.'
       : ps.group === 'floor' ? 'Spustelėkite kambario grindis.' : 'Spustelėkite kambario lubas (žiūrint iš apačios ar per pjūvį).';
     pal.innerHTML = `<div class="v3pal-h"><b>Dažymas</b><button class="v3pal-x" data-pclose title="Baigti dažyti (Esc)">×</button></div>
       <div class="v3pal-tabs">${Object.entries(GROUP_LT).map(([k, t]) => `<button data-pg="${k}" class="${k === ps.group ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -409,8 +413,17 @@
       }
     } else if (want === 'facade') {
       p.exterior = p.exterior || {};
-      if (hit.li >= 1 && p.exterior.upper) p.exterior.upper = ps.mat; else p.exterior.facade = ps.mat;
-      msg = `„${m.name}“ – fasadas`;
+      const upper = hit.li >= 1 && p.exterior.upper;
+      if (e.shiftKey || !N.setWallFacade) {
+        if (upper) p.exterior.upper = ps.mat; else p.exterior.facade = ps.mat;
+        // viso aukšto fasadas: atskirai nudažytos to aukšto sienos grąžinamos į bendrą
+        if (p.exterior.wallFac) { p.exterior.wallFac = p.exterior.wallFac.filter((x) => !!(x.li >= 1 && p.exterior.upper) !== !!upper); if (!p.exterior.wallFac.length) delete p.exterior.wallFac; }
+        msg = `„${m.name}“ – viso aukšto fasadas`;
+      } else {
+        const lvlMat = upper ? p.exterior.upper : p.exterior.facade;
+        N.setWallFacade(p, hit.li, hit.w.a, hit.w.b, ps.mat === lvlMat ? null : ps.mat);
+        msg = `„${m.name}“ – viena išorinė siena`;
+      }
     } else {
       hit.room[want === 'floor' ? 'floor' : 'ceil'] = ps.mat;
       msg = `„${m.name}“ – ${want === 'floor' ? 'grindys' : 'lubos'}: ${roomName(hit.room)}`;
@@ -594,26 +607,51 @@
   /* ---------- Katalogo vilkimas (dokumento lygiu) ---------- */
   let CD = null, FLOAT = null;
   document.addEventListener('dragstart', (e) => { if (e.target.closest && e.target.closest('.ci[data-cat]')) e.preventDefault(); }, true);
+  // Lietimu: palaikius pirštą 0,35 s ant kortelės ji „pakeliama“ (iki tol pirštas slenka sąrašą), tada tempiama į 3D ar planą.
+  const LONG_MS = 350;
   document.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.pointerType === 'touch') return;
+    if (e.button !== 0) return;
     const b = e.target.closest && e.target.closest('.ci[data-cat]');
     if (!b || !N.App || !N.ITEMS[b.dataset.cat]) return;
-    CD = { cat: b.dataset.cat, sx: e.clientX, sy: e.clientY, active: false, rot: 0, btn: b };
+    CD = { cat: b.dataset.cat, sx: e.clientX, sy: e.clientY, active: false, rot: 0, btn: b, touch: e.pointerType === 'touch', ready: e.pointerType !== 'touch' };
+    if (CD.touch) {
+      const c = CD;
+      c.timer = setTimeout(() => {
+        if (CD !== c) return;
+        c.ready = true;
+        b.classList.add('v3-lifted');
+        if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
+        activateCD({ clientX: c.sx, clientY: c.sy });
+      }, LONG_MS);
+    }
   }, true);
+  // pakėlus kortelę sąrašas nebeslenka (touchmove dar atšaukiamas, nes slinkimas neprasidėjo)
+  document.addEventListener('touchmove', (e) => { if (CD && CD.touch && CD.ready && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+  document.addEventListener('contextmenu', (e) => { if (CD && CD.touch) e.preventDefault(); }, true);
+  function activateCD(e) {
+    if (CD.active) return;
+    CD.active = true;
+    FLOAT = document.createElement('div');
+    FLOAT.className = 'v3drag-float';
+    const pic = CD.btn.querySelector('img[src]') || CD.btn.querySelector('svg');
+    if (pic) FLOAT.appendChild(pic.cloneNode(true));
+    const nm = document.createElement('span');
+    nm.textContent = (N.ITEMS[CD.cat] || {}).name || '';
+    FLOAT.appendChild(nm);
+    document.body.appendChild(FLOAT);
+    document.body.classList.add('v3-dragging');
+    FLOAT.style.transform = `translate(${e.clientX + 12}px, ${e.clientY + 12}px)`;
+  }
   document.addEventListener('pointermove', (e) => {
     if (!CD) return;
+    if (CD.touch && !CD.ready) {
+      // pirštas pajudėjo anksčiau nei pakėlimas – tai sąrašo slinkimas
+      if (Math.hypot(e.clientX - CD.sx, e.clientY - CD.sy) > 8) { clearTimeout(CD.timer); CD = null; }
+      return;
+    }
     if (!CD.active) {
       if (Math.hypot(e.clientX - CD.sx, e.clientY - CD.sy) < 7) return;
-      CD.active = true;
-      FLOAT = document.createElement('div');
-      FLOAT.className = 'v3drag-float';
-      const pic = CD.btn.querySelector('img[src]') || CD.btn.querySelector('svg');
-      if (pic) FLOAT.appendChild(pic.cloneNode(true));
-      const nm = document.createElement('span');
-      nm.textContent = (N.ITEMS[CD.cat] || {}).name || '';
-      FLOAT.appendChild(nm);
-      document.body.appendChild(FLOAT);
-      document.body.classList.add('v3-dragging');
+      activateCD(e);
     }
     CD.lastEv = { clientX: e.clientX, clientY: e.clientY, altKey: e.altKey };
     FLOAT.style.transform = `translate(${e.clientX + 12}px, ${e.clientY + 12}px)`;
@@ -623,6 +661,8 @@
   const endCD = (e, cancel) => {
     if (!CD) return;
     const c = CD; CD = null;
+    clearTimeout(c.timer);
+    if (c.btn) c.btn.classList.remove('v3-lifted');
     if (!c.active) return;
     if (FLOAT) { FLOAT.remove(); FLOAT = null; }
     document.body.classList.remove('v3-dragging');

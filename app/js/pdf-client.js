@@ -6,6 +6,29 @@
   const t = (s, v) => (N.t ? N.t(s, v) : s);
   const MAX_PAGES = 12;
 
+  /** Labiausiai įstiklinto fasado išorinės normalės kampas θ (atan2(nx, ny)) arba null. */
+  function facadeTheta(p) {
+    const acc = {};
+    try {
+      (N.groundLevels ? N.groundLevels(p) : [0]).concat([1]).forEach((li) => {
+        if (!N.getLevel(p, li)) return;
+        const g = N.levelGeom(p, li), rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
+        g.openings.forEach((at) => {
+          const w = at.wall; if (!w || !w.ext) return;
+          const L = N.G.dist(w.a, w.b); if (L < 1) return;
+          const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L];
+          let n = [u[1], -u[0]];
+          const m = [w.a[0] + u[0] * at.along + n[0] * (w.t / 2 + 25), w.a[1] + u[1] * at.along + n[1] * (w.t / 2 + 25)];
+          if (rooms.some((r) => N.G.inPoly(m, r.pts))) n = [-n[0], -n[1]];
+          const k = Math.round(Math.atan2(n[0], n[1]) / (Math.PI / 2));
+          acc[k] = (acc[k] || 0) + ((at.o.w || 0) * (at.o.h || 0)) / 1e4;
+        });
+      });
+    } catch (e) { return null; }
+    const best = Object.entries(acc).sort((a, b) => b[1] - a[1])[0];
+    return best ? (+best[0] * Math.PI) / 2 : null;
+  }
+
   /* ---------- 3 vizualizacijos ---------- */
   async function renders(p, v3, L, o) {
     let W = o.w || 1600, H = o.h || 1000;
@@ -48,8 +71,12 @@
         }
         res.frames = frames;
         res.day = await shot('diena');
-        // viršeliui – kitas kampas: žemesnis vaizdas iš kitos pusės, kaip žiūrint nuo gatvės
-        ob.theta = th0 + 0.62; ob.phi = 1.3; v3._applyOrbit();
+        // viršeliui – kitas kampas: žemesnis 3/4 vaizdas į labiausiai įstiklintą fasadą (kamera plane – kryptis (sin θ, cos θ))
+        const dif = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+        const tf = facadeTheta(p);
+        let tc = tf == null ? th0 + 0.62 : tf + 0.45;
+        if (dif(tc, th0) < 0.35 || dif(tc, ob.theta) < 0.35) tc = tf == null ? th0 - 0.9 : tf - 0.45;
+        ob.theta = tc; ob.phi = 1.3; v3._applyOrbit();
         res.cover = await shot('diena');
         ob.theta = th0 - 0.45; ob.phi = 1.24; v3._applyOrbit();
         res.golden = await shot('saulelydis');

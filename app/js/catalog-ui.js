@@ -46,20 +46,21 @@
         items = [...rec, ...pop].slice(0, 24);
         if (items.length < 12) items = [...items, ...all.filter((it) => !items.includes(it))].slice(0, 12);
       } else items = all.filter((it) => it.grp === g).sort((a, b) => (b.pop || 0) - (a.pop || 0));
-      items = items.filter((it) => inRange(itemPrice(it), pf) && inRange(it.w || 0, wf));
+      const sf = app.catSrc || '';
+      items = items.filter((it) => inRange(itemPrice(it), pf) && inRange(it.w || 0, wf) && (!sf || (sf === 'kat') === !!it.kat));
       const recSet = new Set(recent());
       const title = mode === 'stairs' ? 'Laiptai' : mode === 'outdoor' ? 'Aplinka' : 'Baldai ir įranga';
       let h = `<div><h2>${title}</h2><label class="f"><input id="f-cq" type="text" placeholder="${mode === 'outdoor' ? 'Ieškoti, pvz., kubilas' : 'Ieškoti, pvz., lova, spinta'}" value="${esc(app.catQuery || '')}"></label>`;
       if (groups.length > 1 && !q) h += `<div class="chips">${groups.map((x) => `<button class="chip${x === g ? ' on' : ''}" data-cg="${x}">${x === '__pop' ? '★ Dažniausi' : x}</button>`).join('')}</div>`;
       if (mode !== 'stairs') {
-        h += `<div class="cu-flt"><select data-cuf="price" aria-label="Kaina">${PRICE_F.map(([v, t]) => `<option value="${v}" ${pf === v ? 'selected' : ''}>${t}</option>`).join('')}</select><select data-cuf="width" aria-label="Plotis">${WIDTH_F.map(([v, t]) => `<option value="${v}" ${wf === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
+        h += `<div class="cu-flt"><select data-cuf="price" aria-label="Kaina">${PRICE_F.map(([v, t]) => `<option value="${v}" ${pf === v ? 'selected' : ''}>${t}</option>`).join('')}</select><select data-cuf="width" aria-label="Plotis">${WIDTH_F.map(([v, t]) => `<option value="${v}" ${wf === v ? 'selected' : ''}>${t}</option>`).join('')}</select>${N.KAT ? `<select data-cuf="src" aria-label="Šaltinis">${[['', 'Visi baldai'], ['kat', 'Kainų katalogas (LT kainos)'], ['own', 'Be kainų katalogo']].map(([v, t]) => `<option value="${v}" ${sf === v ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}</div>`;
       }
       if (q) h += `<p class="mu">Rasta: ${items.length}${items.length ? '' : '. Pabandykite kitą žodį, pvz., „spinta“, „kubilas“, „šviestuvas“.'}</p>`;
       h += `<div class="cat">${items.map((it) => {
         const pr = itemPrice(it);
         const vb = Math.max(it.w, it.d) * 0.6 + 10;
         const tag = it.sizes ? `<i class="cu-tag">${it.sizes.length} dydž.</i>` : recSet.has(it.id) && g === '__pop' && !q ? '<i class="cu-tag">neseniai</i>' : '';
-        return `<button class="ci${app.plan.toolOpt.cat === it.id ? ' on' : ''}" data-cat="${it.id}" title="${esc(it.name)}${it.w ? ` · ${it.w}×${it.d} cm` : ''}">${tag}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, it.w, it.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${it.id}" alt="">` : ''}</span>${esc(it.name)}<em>${pr ? (it.sizes ? 'nuo ' : '') + N.fmtT(it.sizes ? pr * Math.min(...it.sizes.map((s) => (s.mult != null ? s.mult : 1))) : pr) + (it.perM ? '/m' : it.perM2 ? '/m²' : '') : ''}</em></button>`;
+        return `<button class="ci${app.plan.toolOpt.cat === it.id ? ' on' : ''}" data-cat="${it.id}" title="${esc(it.name)}${it.w ? ` · ${it.w}×${it.d} cm` : ''}${it.kat && N.KAT ? esc(N.KAT.cardTitle(it)) : ''}">${tag}${it.kat && N.KAT ? N.KAT.cardExtra(it) : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, it.w, it.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${it.id}" alt="">` : ''}</span>${esc(it.name)}<em>${pr ? (it.sizes ? 'nuo ' : '') + N.fmtT(it.sizes ? pr * Math.min(...it.sizes.map((s) => (s.mult != null ? s.mult : 1))) : pr) + (it.perM ? '/m' : it.perM2 ? '/m²' : '') : ''}</em></button>`;
       }).join('')}</div></div>`;
       if (mode === 'stairs') h += `<div class="note">Laiptai dedami apatiniame aukšte ir veda į aukštą virš jo. Viršuje automatiškai paliekama anga.</div>`;
       else h += `<div class="note">Rozetės skaičiuojamos kartu su baldais: prie lovos, virtuvės, TV ir darbo stalo jos pridedamos automatiškai.</div>`;
@@ -68,7 +69,7 @@
 
     /** Daikto skydelio priedai: dydžių šeima ir stalviršis. */
     itemExtra(app, o, c) {
-      let h = '';
+      let h = c.kat && N.KAT ? N.KAT.itemBlock(o, c) : '';
       if (c.sizes) {
         const cur = N.itemSize(o);
         h += `<div><h2>Dydis</h2><div class="chips">${c.sizes.map((s) => {
@@ -219,7 +220,7 @@
       if (el.id === 'cu-fstyle') { app._cuFStyle = el.checked; return true; }
       if (el.classList && el.classList.contains('cu-fdecor')) { app._cuDecor = el.checked; return true; }
       if (el.dataset && el.dataset.cuf) {
-        if (el.dataset.cuf === 'price') app.catPrice = el.value; else app.catWidth = el.value;
+        if (el.dataset.cuf === 'price') app.catPrice = el.value; else if (el.dataset.cuf === 'src') app.catSrc = el.value; else app.catWidth = el.value;
         app.renderPanel();
         return true;
       }
