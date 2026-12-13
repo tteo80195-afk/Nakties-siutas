@@ -19,7 +19,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 8 | Elektros planas | Automatinis ir redaguojamas: rozetės, jungikliai, šviestuvai, IP44 drėgnose patalpose, galios išvadai (viryklė, skalbyklė, EV įkroviklis), grandinės, kabelių ilgiai ir kaina; taškus galima tempti ir trinti; PDF lapai | Elektros planas su simboliais | 7 | 7 |
 | 9 | PDF pristatymas | Viršelis su 3D, planai su plotais, fasadai, pjūviai, sąmata; ~0,5 MB | Planai, renderiai, specifikacija | 7 | 8 |
 | 10 | Importas / eksportas | Fonas: JPG/PNG (kalibravimas), PDF (puslapio pasirinkimas, 1:100 + kalibravimas), DXF (mastelis iš failo, blokai, lankai, tekstas). Eksportas: PDF, JSON, DXF R12 (sluoksniai, lietuviškos raidės), SVG, PNG 300 dpi (A3 4961×3508), sąmata Excel (CSV) | JPG/PNG/PDF/DXF importas, 300 dpi JPG, DXF, PDF eksportas | 7 | 9 |
-| 11 | Naršyklė, autosave | Veikia naršyklėje, autosave į paskyrą (db), atšaukimas, versijų istorija (automatinė kopija kas 20 min, rankinės versijos su pavadinimu, atkūrimas be praradimo) | Naršyklė, autosave | 9 | 9 |
+| 11 | Naršyklė ir automatinis išsaugojimas | Naršyklėje, be diegimo; automatinis išsaugojimas debesyje (paskyra) arba naršyklėje; versijų istorija (kas 20 min. + vardinės), atkūrimas su atsargine kopija, versijų palyginimas (kaina, plotai, energija, etapai); patikrinta tikroje artefakto aplinkoje su duomenų baze; veikia ir be WebGL (be 3D) | Naršyklėje, automatinis išsaugojimas | 10 | 9 |
 | 12 | Pirmas projektas | 28 šablonai su kainomis; vedlys (miegamieji, aukštai, stogas, garažas, biudžetas) rikiuoja šablonus ir sugeneruoja 3 namus pagal norus, pritaikytus biudžetui. Namas per 1–10 min | 2–4 val. | 10 | 5 |
 | 13 | Sąmata ir medžiagų kiekiai | Pilna sąmata LT kainomis, etapai, darbo valandos; medžiagų žiniaraštis (blokeliai, betonas, armatūra, šiltinimas, klijai, čerpės… su pakuotėmis); eksportas į Excel (CSV su sąmata ir kiekiais). Ištaisyta mansardinio stogo ploto klaida (425 → 220 m²) | Nėra | 10 | 0 |
 | 14 | Pamatų ir reljefo variantai | Juostiniai, plokštė, poliai, rūsys (iki 2); pamatų palyginimas: kaina, šilumos nuostoliai per metus, tinkamumas pagal sklypo nuolydį, perjungimas vienu paspaudimu; pamato krašto šilumos tiltelis | Silpni | 8 | 3 |
@@ -32,7 +32,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 21 | STR normų patikra | 27 taisyklės su nuoroda ir būsena: lubų aukštis, plotai, pločiai, šviesa 1:8, insoliacija pagal langų kryptį, vėdinimas, evakuacija, laiptai, prieinamumas (pakopos, pandusas), atstumai iki ribos pagal aukštį ir iki kaimynų, garažo atskyrimas, katilinė ir dūmtraukis, dūmų detektoriai, užstatymas; paspaudus – vieta plane; normų ataskaita (spausdinti, CSV, PDF) | Nėra | 8 | 0 |
 | 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga; Ganto grafikas su tikromis datomis (be savaitgalių), pradžios mėnesio pasirinkimas, žiemos įtaka (lauko darbai ×1,4, betono priedai), mokėjimų grafikas pagal mėnesius, netikėtumai (lietus, tiekėjai, kainos) su žurnalu | Nėra | 10 | 0 |
 
-Sumos: Mes 175 / Cedreo 114 (22 sritys).
+Sumos: Mes 176 / Cedreo 114 (22 sritys).
 
 ## Darbo eiga
 
