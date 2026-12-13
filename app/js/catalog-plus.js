@@ -270,6 +270,19 @@
   it('kit-upper', { name: 'Viršutinės spintelės', grp: 'Virtuvė', w: 180, d: 35, h: 72, z: 145, model: 'kitchenUpper', sym: 'thin', price: 'VIR-01', mult: 0.4, perM: true, colors: KFRONT, wall: true });
   it('fridge-side', { name: 'Dvidurinis šaldytuvas', grp: 'Virtuvė', w: 92, d: 72, h: 180, model: 'fridge', sym: 'fridge', price: 'VIR-03', mult: 0.45, sockets: 1, colors: [['#d9dadb', 'Nerūdijantis plienas'], ['#1d1e20', 'Juodas']], wall: true });
   it('wine-cooler', { name: 'Vyno šaldytuvas', grp: 'Virtuvė', w: 60, d: 57, h: 82, model: 'fridge', sym: 'fridge', price: 'VIR-21', sockets: 1, colors: [['#1d1e20', 'Juodas'], ['#d9dadb', 'Plienas']], wall: true });
+  it('kit-corner-unit', { name: 'Kampinė virtuvės spintelė (su viršutine)', grp: 'Virtuvė', w: 92, d: 92, h: 230, model: 'kitchenCorner', sym: 'kitchenCorner', price: 'VIR-01', mult: 1.6, perM: true, colors: KFRONT, wall: true, worktop: true, kw: 'kampas karuselė' });
+  it('kit-corner-unit-low', { name: 'Kampinė apatinė virtuvės spintelė', grp: 'Virtuvė', w: 92, d: 92, h: 92, model: 'kitchenCornerLow', sym: 'kitchenCorner', price: 'VIR-01', mult: 1, perM: true, colors: KFRONT, wall: true, worktop: true, kw: 'kampas karuselė' });
+  // Dekoras
+  const ART = [['#c56b4a', 'Terakota'], ['#3e4a5c', 'Mėlyni tonai'], ['#6f7d5c', 'Žalsvi tonai'], ['#d9b26a', 'Ochra'], ['#2d2e30', 'Grafika']];
+  const LINEN = [['#e9e4da', 'Lino'], ['#d8d0c4', 'Smėlio'], ['#8c8f94', 'Pilkos'], ['#3e4a5c', 'Tamsiai mėlynos'], ['#6f7d5c', 'Alyvuogių'], ['#f4f2ee', 'Baltos']];
+  it('plant-small', { name: 'Mažas augalas vazone', grp: 'Dekoras', w: 35, d: 35, h: 70, model: 'plant', sym: 'plant', price: 'BAL-28', mult: 0.6, kw: 'gėlė' });
+  it('art', { name: 'Paveikslas', grp: 'Dekoras', w: 80, d: 4, h: 60, z: 135, model: 'art', sym: 'thin', price: 'BAL-41', colors: ART, wall: true, kw: 'plakatas nuotrauka' });
+  it('art-wide', { name: 'Platus paveikslas', grp: 'Dekoras', w: 140, d: 4, h: 70, z: 130, model: 'art', sym: 'thin', price: 'BAL-41', mult: 1.8, colors: ART, wall: true, kw: 'plakatas drobė' });
+  it('art-set', { name: 'Rėmelių kompozicija', grp: 'Dekoras', w: 120, d: 4, h: 60, z: 135, model: 'artSet', sym: 'thin', price: 'BAL-41', mult: 2, colors: ART, wall: true, kw: 'nuotraukos galerija' });
+  it('curtain', { name: 'Užuolaidos su karnizu', grp: 'Dekoras', w: 200, d: 12, h: 245, model: 'curtain', sym: 'curtain', price: 'BAL-42', perM: true, colors: LINEN, wall: true, kw: 'langas tiulis' });
+  it('mirror-floor', { name: 'Pastatomas veidrodis', grp: 'Dekoras', w: 60, d: 30, h: 175, model: 'mirrorFloor', sym: 'thin', price: 'BAL-43', colors: [['#2b2b2c', 'Juodas rėmas'], ['#c9a27a', 'Ąžuolo rėmas'], ['#d9b26a', 'Žalvario rėmas']], wall: true });
+  it('shelf-deco', { name: 'Sieninė lentyna su knygomis', grp: 'Dekoras', w: 100, d: 22, h: 40, z: 140, model: 'shelfDeco', sym: 'thin', price: 'BAL-44', colors: WOOD, wall: true, kw: 'knygos dekoras' });
+  it('rug-runner', { name: 'Kilimas – takelis', grp: 'Dekoras', w: 80, d: 250, h: 1, model: 'rug', sym: 'rug', price: 'BAL-27', mult: 0.45, colors: FAB, kw: 'koridorius' });
   it('pantry', { name: 'Maisto sandėliuko spinta', grp: 'Virtuvė', w: 60, d: 60, h: 230, model: 'kitchenTall', sym: 'kitchen', price: 'BAL-03', mult: 1.3, perM: true, colors: KFRONT, wall: true });
   // Miegamasis
   it('bed-cont', { name: 'Kontinentinė lova 180×200', grp: 'Miegamasis', w: 190, d: 215, h: 120, model: 'bedCont', sym: 'bed', price: 'BAL-02', mult: 1.7, colors: FAB, sockets: 2, wall: true, kw: 'boxspring' });
@@ -397,7 +410,7 @@
   /* ================= Populiarumas ================= */
   const POP = ['sofa3', 'sofaL', 'bed160', 'dining6', 'kit-base', 'wardrobe', 'coffee', 'tv', 'armchair', 'kit-island', 'fridge', 'nightstand', 'desk', 'sink', 'toilet', 'shower', 'bathtub', 'washer', 'rug', 'plant', 'chair', 'bed90', 'shelf', 'hall-wardrobe', 'ceiling-light', 'pendant', 'car', 'tree', 'hedge', 'out-table', 'lounger', 'grill', 'hot-tub', 'radiator'];
   POP.forEach((k, i) => { if (F[k]) F[k].pop = POP.length - i; });
-  N.ITEM_GROUPS = ['Svetainė', 'Valgomasis', 'Virtuvė', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys', 'Vonia', 'Pirtis', 'Sportas', 'Techninė', 'Garažas', 'Laiptai', 'Elektra', 'Aplinka'];
+  N.ITEM_GROUPS = ['Svetainė', 'Valgomasis', 'Virtuvė', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys', 'Vonia', 'Pirtis', 'Sportas', 'Techninė', 'Garažas', 'Laiptai', 'Elektra', 'Dekoras', 'Aplinka'];
 
   /* ================= Paieška ================= */
   const strip = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');

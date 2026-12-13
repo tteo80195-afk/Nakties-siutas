@@ -171,6 +171,10 @@
     'BAL-38': E(120, 0, 0.2, 'vnt', 'Vaikų žaislų baldai'), // įvertinimas – patikrinti
     'BAL-39': E(900, 0, 0.5, 'vnt', 'Sporto treniruoklis'), // įvertinimas – patikrinti
     'BAL-40': E(120, 0, 0.5, 'vnt', 'Metalinės lentynos'), // įvertinimas – patikrinti
+    'BAL-41': E(90, 0, 0.2, 'vnt', 'Paveikslas, plakatas'), // įvertinimas – patikrinti
+    'BAL-42': E(70, 15, 0.4, 'm', 'Užuolaidos su karnizu'), // įvertinimas – patikrinti
+    'BAL-43': E(160, 0, 0.2, 'vnt', 'Pastatomas veidrodis'), // įvertinimas – patikrinti
+    'BAL-44': E(110, 0, 0.3, 'vnt', 'Sieninė lentyna su dekoru'), // įvertinimas – patikrinti
     'VIR-21': E(600, 30, 0.5, 'vnt', 'Vyno šaldytuvas'), // įvertinimas – patikrinti
     'VON-21': E(220, 150, 2.5, 'vnt', 'Bidė'), // įvertinimas – patikrinti
     'VON-22': E(260, 30, 0.5, 'vnt', 'Aukšta vonios spintelė'), // įvertinimas – patikrinti

@@ -154,7 +154,7 @@
   const SKY_PAL = {
     day: { top: '#5d8fc9', hor: '#dfe9f2', gnd: '#a59a86', hemiS: '#e4efff', hemiG: '#8d806a', sun: '#fff3e2' },
     gold: { top: '#6a8cc6', hor: '#f6c69a', gnd: '#8f7a64', hemiS: '#ffd9b8', hemiG: '#7a6650', sun: '#ff9a4e' },
-    night: { top: '#07101f', hor: '#1c2b46', gnd: '#141413', hemiS: '#3d5480', hemiG: '#161512', sun: '#a9bcff' },
+    night: { top: '#0a1528', hor: '#26375a', gnd: '#1a1b1d', hemiS: '#5b78b0', hemiG: '#24262a', sun: '#a9bcff' },
   };
   /** Apšvietimo būsena pagal saulės aukštį (laipsniais). */
   function lightState(alt) {
@@ -165,7 +165,7 @@
       night, gold,
       top: pick('top'), hor: pick('hor'), gnd: pick('gnd'), hemiS: pick('hemiS'), hemiG: pick('hemiG'), sunC: pick('sun'),
       sunI: 2.8 * smooth(-1.5, 8, alt) * (0.75 + 0.25 * smooth(10, 40, alt)),
-      hemiI: 0.35 * (1 - night) + 0.16 * night,
+      hemiI: 0.35 * (1 - night) + 0.42 * night,
     };
   }
   const LAMP_MODELS = { ceilingLight: 'ceil', pendant: 'ceil', floorLamp: 'floor', gardenLamp: 'out' };
@@ -897,7 +897,7 @@
       const beta = (az + d.north) * D2R, a = alt * D2R;
       this.sunDir.set(Math.cos(a) * Math.sin(beta), Math.sin(a), -Math.cos(a) * Math.cos(beta)).normalize();
       this.sun.color.copy(ls.sunC);
-      this.sun.intensity = moon ? 0.4 * ls.night : ls.sunI;
+      this.sun.intensity = moon ? 0.8 * ls.night : ls.sunI;
       const u = this.sky.material.uniforms;
       u.top.value = ls.top; u.hor.value = ls.hor; u.gnd.value = ls.gnd;
       u.sunDir.value.copy(this.sunDir);
@@ -948,7 +948,7 @@
       const ls = this.ls || lightState(40);
       const walk = this.mode === 'walk';
       this.hemi.intensity = ls.hemiI * (walk ? 0.86 : 1);
-      this.renderer.toneMappingExposure = walk ? 0.85 + 0.35 * ls.night : 1.0 + 0.1 * ls.night;
+      this.renderer.toneMappingExposure = walk ? 0.85 + 0.35 * ls.night : 1.0 + 0.3 * ls.night;
       this.dirty = true;
     }
     /** Aplinkos atspindžiai (stiklas, metalas) – iš to paties dangaus. */
@@ -1006,8 +1006,64 @@
         const a = Math.abs(G.area(r.pts)) / 1e4;
         out.push({ x: M(c[0]), y: M(N.levelZ(p, r.level)) + M(L.height) - 0.35, z: M(c[1]), level: r.level, kind: 'virt', power: N.clamp(1.5 + a * 0.18, 2, 7) });
       }
+      this.spills = [];
+      try { this._extLamps(out); } catch (e) { console.warn('Lauko šviestuvai', e); }
       this.lamps = out;
       this._setNight(this._night || 0);
+    }
+    /** Sieniniai šviestuvai prie lauko durų ir šilta šviesa pro langus ant terasos (žemiausias antžeminis aukštas). */
+    _extLamps(out) {
+      const p = this.p;
+      if (this._fixG) { this.scene.remove(this._fixG); this._fixG.traverse((o) => o.isMesh && o.geometry.dispose()); this._fixG = null; }
+      const lvls = p.levels.filter((l) => l.idx >= 0).map((l) => l.idx).sort((a, b) => a - b);
+      if (!lvls.length) return;
+      const li = lvls[0];
+      const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
+      if (!rooms.length) return;
+      const inside = (q) => rooms.some((r) => G.inPoly(q, r.pts));
+      const g = N.levelGeom(p, li), z0 = N.levelZ(p, li);
+      if (!this._fixMats) {
+        this._fixMats = { body: new T.MeshStandardMaterial({ color: '#2b2d31', roughness: 0.5, metalness: 0.3 }), glow: new T.MeshStandardMaterial({ color: '#f3efe6', emissive: new T.Color('#ffd59e'), emissiveIntensity: 0, roughness: 0.4 }) };
+      }
+      const fg = new T.Group();
+      fg.userData.part = 'extlamp';
+      let doors = 0;
+      for (const at of g.openings) {
+        const o = at.o, w = at.wall;
+        if (!o || !w) continue;
+        const Lw = G.dist(w.a, w.b);
+        if (Lw < 1) continue;
+        const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]];
+        const c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
+        const off = w.t / 2 + 15;
+        const ip = inside([c[0] + n[0] * off, c[1] + n[1] * off]), inn = inside([c[0] - n[0] * off, c[1] - n[1] * off]);
+        if (ip === inn) continue;
+        const s = ip ? -1 : 1; // n·s rodo į lauką
+        const nx = n[0] * s, ny = n[1] * s;
+        const face = w.t / 2;
+        if (o.kind === 'door' && doors < 6) {
+          // šviestuvas durų rankenos pusėje, ~2,1 m aukštyje (jei vietos nėra – kitoje pusėje)
+          let side = o.w / 2 + 30;
+          if (at.along + side > Lw - 15) side = -side;
+          const lx = c[0] + u[0] * side, ly = c[1] + u[1] * side;
+          const y = M(z0 + (o.sill || 0) + Math.min((o.h || 210) + 25, 240));
+          const bx = new T.Mesh(new T.BoxGeometry(0.11, 0.22, 0.09), this._fixMats.body);
+          const gl = new T.Mesh(new T.BoxGeometry(0.075, 0.15, 0.012), this._fixMats.glow);
+          const yaw = Math.atan2(nx, ny);
+          bx.position.set(M(lx + nx * (face + 4.5)), y, M(ly + ny * (face + 4.5)));
+          gl.position.set(M(lx + nx * (face + 9.2)), y, M(ly + ny * (face + 9.2)));
+          bx.rotation.y = gl.rotation.y = yaw;
+          fg.add(bx, gl);
+          out.push({ x: M(lx + nx * (face + 16)), y: y - 0.12, z: M(ly + ny * (face + 16)), level: li, kind: 'wall', power: 3.5 });
+          doors++;
+        }
+        const glassy = o.kind === 'window' ? (o.h || 0) >= 90 : (o.w || 0) >= 120;
+        if (glassy) {
+          const y = M(z0 + (o.sill || 0) + (o.h || 120) * 0.62);
+          this.spills.push({ x: M(c[0] + nx * (face + 6)), y, z: M(c[1] + ny * (face + 6)), nx, nz: ny, a: (o.w * o.h) / 1e4, door: o.kind === 'door' });
+        }
+      }
+      if (fg.children.length) { this._fixG = fg; this.scene.add(fg); }
     }
     _setNight(n) {
       this._night = n;
@@ -1018,9 +1074,18 @@
           this.scene.add(L);
           this.lampLights.push(L);
         }
+        // šviesa pro langus ant terasos ir žolės
+        this.spillLights = [];
+        for (let i = 0; i < 4; i++) {
+          const S = new T.SpotLight('#ffbf82', 0, 8, 1.05, 0.85, 2);
+          this.scene.add(S, S.target);
+          this.spillLights.push(S);
+        }
       } else if (!need && this.lampLights.length) {
         this.lampLights.forEach((L) => { this.scene.remove(L); L.dispose(); });
         this.lampLights = [];
+        (this.spillLights || []).forEach((S) => { this.scene.remove(S, S.target); S.dispose(); });
+        this.spillLights = [];
       }
       if (this.lampLights.length) this._assignLamps();
       this._nightMats();
@@ -1035,7 +1100,7 @@
       const walkLv = this.mode === 'walk' ? this.walk.level : null;
       // iš lauko (be pjūvio) vidaus šviesos nesimato – jas atstoja šviečiantys langai; kitaip šviesa prasiskverbtų pro sienas
       const outside = this.mode !== 'walk' && !cut;
-      const vis = furnOk ? this.lamps.filter((l) => (outside ? l.kind === 'out' : !(cut && l.level > this.focus))) : [];
+      const vis = this.lamps.filter((l) => (l.kind === 'wall' || furnOk) && (outside ? l.kind === 'out' || l.kind === 'wall' : !(cut && l.level > this.focus)));
       const d2 = (l) => (l.x - c.x) ** 2 + (l.y - c.y) ** 2 * 4 + (l.z - c.z) ** 2 + (walkLv != null && l.level !== walkLv && l.kind !== 'out' ? 400 : 0);
       vis.sort((a, b) => d2(a) - d2(b));
       this.lampLights.forEach((L, i) => {
@@ -1043,7 +1108,17 @@
         if (!l) { L.intensity = 0; return; }
         L.position.set(l.x, l.y, l.z);
         L.intensity = l.power * n;
-        L.distance = l.kind === 'out' ? 6 : 8;
+        L.distance = l.kind === 'out' || l.kind === 'wall' ? 7 : 8;
+      });
+      // pro langus krintanti šviesa – tik žiūrint iš lauko (viduje ją atstoja tikri šviestuvai)
+      const sp = outside && n > 0.05 && furnOk ? (this.spills || []).slice().sort((a, b) => ((a.x - c.x) ** 2 + (a.z - c.z) ** 2) / a.a - ((b.x - c.x) ** 2 + (b.z - c.z) ** 2) / b.a) : [];
+      (this.spillLights || []).forEach((S, i) => {
+        const w = sp[i];
+        if (!w) { S.intensity = 0; return; }
+        S.position.set(w.x, w.y, w.z);
+        S.target.position.set(w.x + w.nx * 2.2, w.y - 2.2, w.z + w.nz * 2.2);
+        S.target.updateMatrixWorld();
+        S.intensity = N.clamp(w.a, 0.8, 4) * 3.2 * n;
       });
     }
     /** Naktį langai šviečia iš lauko, šviestuvų kaitinimo dalys ryškesnės. */
@@ -1054,6 +1129,7 @@
       const glass = MATS.glass();
       if (!this._litGlass) { this._litGlass = glass.clone(); this._litGlass.emissive = new T.Color('#ffbd70'); }
       const lg = this._litGlass;
+      if (this._fixMats) this._fixMats.glow.emissiveIntensity = 0.02 + 5 * n;
       lg.emissiveIntensity = 0.75 * n;
       lg.opacity = 0.3 + 0.45 * n;
       const useLit = n > 0.05 && !walk;
@@ -1297,6 +1373,7 @@
         setTmp(this.hemi, 'visible', false);
         setTmp(this.headLamp, 'visible', false);
         this.lampLights.forEach((L) => setTmp(L, 'visible', false));
+        (this.spillLights || []).forEach((L) => setTmp(L, 'visible', false));
         // stiklas: plona praleidžianti plėvelė, nemeta šešėlio (saulė patenka į kambarius)
         const glass = MATS.glass();
         for (const g of [glass, this._litGlass].filter(Boolean)) {
@@ -1310,7 +1387,7 @@
         if (n > 0.05) {
           const furnOk = !this.stage || (this.stage.done && this.stage.done.has('furniture'));
           const cut = this.cutaway && !walk;
-          (furnOk ? this.lamps : []).filter((l) => !(cut && l.level > this.focus)).slice(0, 40).forEach((l) => {
+          this.lamps.filter((l) => (furnOk || l.kind === 'wall') && !(cut && l.level > this.focus)).slice(0, 40).forEach((l) => {
             const L = new T.PointLight('#ffcf98', l.power * n * 1.15, 0, 2);
             L.position.set(l.x, l.y, l.z);
             this.scene.add(L); temp.push(L);
@@ -1695,6 +1772,10 @@
       clearTimeout(this._envT);
       this.lampLights.forEach((L) => { this.scene.remove(L); L.dispose(); });
       this.lampLights = [];
+      (this.spillLights || []).forEach((S) => { this.scene.remove(S, S.target); S.dispose(); });
+      this.spillLights = [];
+      if (this._fixG) { this.scene.remove(this._fixG); this._fixG.traverse((o) => o.isMesh && o.geometry.dispose()); }
+      if (this._fixMats) { this._fixMats.body.dispose(); this._fixMats.glow.dispose(); }
       if (this._litGlass) this._litGlass.dispose();
       if (this._pm) this._pm.dispose();
       clearTimeout(this._deb);

@@ -142,8 +142,11 @@
     ground.forEach((i, k) => {
       const L = lvl(i);
       const h = (L.height + (k < ground.length - 1 ? L.slab : 25)) / 100;
-      const ea = Math.max(0, extLen(i) * h - openArea(i, true));
-      extWallArea += extLen(i) * h - openArea(i, true);
+      // pastogės aukštas: išorinės sienos tik iki stogo (pusaukštė sienelė + frontono dalis iki h) – attic.js
+      const AKs = N.Attic && N.Attic.info(p);
+      const grossE = AKs && AKs.li === i ? N.Attic.extAreas(p, h * 100).wall : extLen(i) * h;
+      const ea = Math.max(0, grossE - openArea(i, true));
+      extWallArea += grossE - openArea(i, true);
       add('shell', struct, +ea.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.STRUCTURES[struct] || 'Išorinės sienos') + ' – ' + N.levelName(i) });
       const ia = Math.max(0, intLen(i) * (L.height / 100) - openArea(i, false));
       add('shell', part, +ia.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.PARTITIONS[part] || 'Pertvaros') + ' – ' + N.levelName(i) });
@@ -181,7 +184,7 @@
         surf = 0;
         rects.forEach((r) => {
           const w = (r[2] - r[0] + 2 * grow) / 100, d = (r[3] - r[1] + 2 * grow) / 100;
-          const h1 = Math.min(1.7, (Math.min(w, d) / 2) * t72 * 0.6), ins = h1 / t72;
+          const h1 = (N.Attic && N.Attic.info(p) && N.Attic.mansardH1(p, Math.min(r[2] - r[0], r[3] - r[1]) + S.extWall)) || Math.min(1.7, (Math.min(w, d) / 2) * t72 * 0.6), ins = h1 / t72;
           surf += (2 * (w + d) - 4 * ins) * (h1 / s72) + ((w - 2 * ins) * (d - 2 * ins)) / c18;
         });
       }
@@ -275,8 +278,13 @@
       ground.forEach((i, k) => {
         const L = lvl(i);
         const h = (L.height + (k < ground.length - 1 ? L.slab : 25)) / 100;
-        let a = Math.max(0, extLen(i) * h - openArea(i, true));
-        if (i === top) a += gable;
+        const AKf = N.Attic && N.Attic.info(p);
+        let a;
+        if (AKf && AKf.li === i) a = Math.max(0, N.Attic.extAreas(p, 99999).facade - openArea(i, true)); // pastogė: su frontonais iki stogo
+        else {
+          a = Math.max(0, extLen(i) * h - openArea(i, true));
+          if (i === top) a += gable;
+        }
         const m = i >= 1 && up ? up : fac;
         add('facade', m.price, +a.toFixed(1), { mult: m.mult, name: 'Fasadas: ' + m.name.toLowerCase() + ' – ' + N.levelName(i), level: i });
         if (m.price !== 'FAS-01') add('facade', 'FAS-05', +a.toFixed(1), { level: i });
@@ -316,7 +324,8 @@
         const q = [wall.a[0] + (wall.b[0] - wall.a[0]) * t, wall.a[1] + (wall.b[1] - wall.a[1]) * t];
         if (r.pts.some((a, k) => G.proj(a, r.pts[(k + 1) % r.pts.length], q).d < 2)) openings += (o.w * o.h) / 1e4;
       });
-      let wallA = Math.max(0, per * (L.height / 100) - openings);
+      const AS = N.Attic && N.Attic.roomSurf(p, r); // pastogė: sienos iki nuožulnių lubų, lubos didesnės už grindis
+      let wallA = Math.max(0, (AS ? AS.wall : per * (L.height / 100)) - openings);
       if (T.wet) {
         const tile = r.tile || { mat: 'tile-white-big', h: 'full' };
         const th = tile.h === 'full' ? L.height : Number(tile.h) || 0;
@@ -330,7 +339,8 @@
       const wm = N.MAT[r.wall || T.wall];
       if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: wm.name + ' – ' + nm, level: r.level });
       const cm = N.MAT[r.ceil || 'ceil-gk-white'];
-      if (cm && cm.price && !T.garage) add('interior', cm.price, +area.toFixed(1), { mult: cm.mult, name: cm.name + ' – ' + nm, level: r.level });
+      const ceilA = AS && AS.floor > 0 ? area * (AS.ceil / AS.floor) : area;
+      if (cm && cm.price && !T.garage) add('interior', cm.price, +ceilA.toFixed(1), { mult: cm.mult, name: cm.name + (AS && ceilA > area * 1.02 ? ' (su nuožulniomis)' : '') + ' – ' + nm, level: r.level });
     });
 
     /* Baldai, įranga, elektra */

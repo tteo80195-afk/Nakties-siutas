@@ -186,6 +186,7 @@
     setTool(t, opt) {
       if (this.locked && t !== 'select' && t !== 'measure') { this.lockedToast(); return; }
       this.engOn = t === 'eng' && !!N.Eng;
+      this.engPlace = null;
       if (this.engOn) {
         this.engLayers = this.engLayers || N.Eng.layersDefault();
         this.catMode = null; this.sel = null; this.toolUi = 'eng';
@@ -1484,6 +1485,8 @@
         if (m === 'dup') { const c = N.clone(this.p); c.id = N.uid('p'); c.name += ' (kopija)'; c.sim = null; this.setProject(c, true); this.toast('Sukurta projekto kopija.'); }
         if (m === 'trace') $('#file').click();
         if (m === 'pdf') this.pdf();
+        if ((m === 'glb' || m === 'obj') && N.Model3D) N.Model3D.export(this, m);
+        if (m === 'ifc' && N.IFC) N.IFC.export(this);
         if (m === 'drawings') N.DrawingsUI.open(this);
         if (m === 'json') this.jsonDialog();
         if (m === 'versions') this.versionsDialog();
@@ -1772,6 +1775,7 @@
       if (mod) return;
       if (e.key === 'Escape' && this.plan.tool === 'place' && this.lastCat) { e.preventDefault(); return this.setTool(this.lastCat); }
       if (e.key === 'Escape' && this.catMode) { e.preventDefault(); return this.setTool('select'); }
+      if (e.key === 'Escape' && this.engPlace) { e.preventDefault(); this.engPlace = null; this.plan.render(); this.renderPanel(); return; }
       if (this.plan.key(e)) { e.preventDefault(); return; }
       if (e.code === 'Space') { this.plan.spaceDown = true; e.preventDefault(); return; }
       if (k === 'delete' || k === 'backspace') { e.preventDefault(); return this.deleteSel(); }

@@ -140,7 +140,7 @@
   }
 
   const FURN = {
-    sofa: (g, w, d, h, c) => seatBlock(g, MATS.fabric(c), -w / 2, w / 2, -d / 2, d / 2, { backs: ['-z'], arms: ['-x', '+x'], h }),
+    sofa: (g, w, d, h, c, def, it) => { seatBlock(g, MATS.fabric(c), -w / 2, w / 2, -d / 2, d / 2, { backs: ['-z'], arms: ['-x', '+x'], h }); if (it && it.pillows) pillows(g, w, d, it.pillows, c); },
     sofaL: (g, w, d, h, c) => {
       const f = MATS.fabric(c), dd = Math.min(0.95, d / 2);
       seatBlock(g, f, -w / 2, w / 2, -d / 2, -d / 2 + dd, { backs: ['-z', '+x'], arms: ['-x'], h });
@@ -269,8 +269,10 @@
       }
     },
     chair: (g, w, d, h, c) => chairInto(g, MATS.wood(c), 0, 0, Math.PI, MATS.fabric('#d8d0c4')),
-    kitchen: (g, w, d, h, c, def, it) => kitchenRun(g, w, d, h, c, true, it && it.top),
-    kitchenLow: (g, w, d, h, c, def, it) => kitchenRun(g, w, d, h, c, false, it && it.top),
+    kitchen: (g, w, d, h, c, def, it) => kitchenRun(g, w, d, h, c, true, it && it.top, false, it && it.fx),
+    kitchenLow: (g, w, d, h, c, def, it) => kitchenRun(g, w, d, h, c, false, it && it.top, false, it && it.fx),
+    kitchenCorner: (g, w, d, h, c, def, it) => kitchenCorner(g, w, d, h, c, true, it && it.top),
+    kitchenCornerLow: (g, w, d, h, c, def, it) => kitchenCorner(g, w, d, h, c, false, it && it.top),
     kitchenTall: (g, w, d, h, c) => {
       const m = plain(c, { roughness: 0.4 });
       const z0 = -d / 2, z1 = -d / 2 + Math.min(0.6, d);
@@ -460,6 +462,55 @@
       const y0 = 1.1;
       bx(g, MATS.glow('#fff8e8'), -w / 2 - 0.01, y0 - 0.01, -d / 2, w / 2 + 0.01, y0 + h + 0.01, -d / 2 + 0.01);
       bx(g, MATS.mirror(), -w / 2, y0, -d / 2 + 0.01, w / 2, y0 + h, -d / 2 + 0.025);
+    },
+    art: (g, w, d, h, c) => {
+      bx(g, MATS.black(), -w / 2, 0, -d / 2, w / 2, h, d / 2);
+      bx(g, plain('#f4f2ee', { roughness: 0.8 }), -w / 2 + 0.02, 0.02, d / 2 - 0.004, w / 2 - 0.02, h - 0.02, d / 2 + 0.001);
+      const R = rng(hashStr('art' + w + h + c));
+      const iw = w - 0.12, ih = h - 0.12;
+      for (let i = 0; i < 4; i++) {
+        const x0 = -iw / 2 + R() * iw * 0.5, y0 = 0.06 + R() * ih * 0.5;
+        bx(g, plain(i % 2 ? c : darkOf(c), { roughness: 0.85 }), x0, y0, d / 2 + 0.001, Math.min(iw / 2, x0 + iw * (0.25 + R() * 0.4)), Math.min(0.06 + ih, y0 + ih * (0.25 + R() * 0.4)), d / 2 + 0.003 + i * 0.0005);
+      }
+    },
+    artSet: (g, w, d, h, c) => {
+      const fr = [[-0.5, 0.1, 0.3, 0.9], [-0.18, 0.35, 0.28, 0.65], [-0.18, 0.0, 0.28, 0.3], [0.14, 0.15, 0.36, 0.8]];
+      fr.forEach(([fx, fy, fw, fh], i) => {
+        const x0 = fx * w, x1 = x0 + fw * w, y0 = fy * h, y1 = fh * h + (fy > 0.3 ? 0 : 0);
+        bx(g, i % 2 ? MATS.wood('#c9a27a') : MATS.black(), x0, y0, -d / 2, x1, Math.max(y0 + 0.12, y1), d / 2);
+        bx(g, plain(i === 1 ? c : i === 3 ? darkOf(c) : '#e9e4da', { roughness: 0.85 }), x0 + 0.02, y0 + 0.02, d / 2, x1 - 0.02, Math.max(y0 + 0.1, y1 - 0.02), d / 2 + 0.002);
+      });
+    },
+    curtain: (g, w, d, h, c) => {
+      const f = MATS.fabric(c), rod = MATS.metal('#2b2b2c');
+      bx(g, rod, -w / 2, h - 0.04, -0.012, w / 2, h - 0.02, 0.012);
+      const pw = Math.min(0.45, w * 0.22);
+      for (const sx of [-1, 1]) {
+        const x0 = sx < 0 ? -w / 2 + 0.03 : w / 2 - 0.03 - pw;
+        const n = 5;
+        for (let i = 0; i < n; i++) {
+          const fw = pw / n;
+          bx(g, f, x0 + i * fw, 0.01, (i % 2 ? -0.03 : 0.0) , x0 + (i + 1) * fw + 0.01, h - 0.05, (i % 2 ? 0.0 : 0.04));
+        }
+      }
+    },
+    mirrorFloor: (g, w, d, h, c) => {
+      const piv = new T.Group(); piv.position.set(0, 0, d / 2 - 0.04); piv.rotation.x = -Math.atan2(d - 0.08, h); g.add(piv);
+      const fm = c === '#c9a27a' ? MATS.wood(c) : plain(c, { roughness: 0.35, metalness: c === '#d9b26a' ? 0.8 : 0 });
+      bx(piv, fm, -w / 2, 0, -0.035, w / 2, h, 0);
+      bx(piv, MATS.mirror(), -w / 2 + 0.03, 0.03, -0.001, w / 2 - 0.03, h - 0.03, 0.004);
+    },
+    shelfDeco: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      bx(g, m, -w / 2, 0, -d / 2, w / 2, 0.03, d / 2);
+      const R = rng(hashStr('sd' + w));
+      const cols = ['#7a2a22', '#1f3a5f', '#d9b26a', '#3d5446', '#e9e6df', '#2b2b2c', '#b0623f'];
+      let x = -w / 2 + 0.04;
+      while (x < -0.05) { const bw = 0.025 + R() * 0.03, bh = 0.18 + R() * 0.1; bx(g, plain(cols[Math.floor(R() * cols.length)], { roughness: 0.8 }), x, 0.03, -d / 2 + 0.02, x + bw, 0.03 + bh, d / 2 - 0.03); x += bw + 0.004; }
+      cy(g, plain('#e9e6df', { roughness: 0.5 }), w * 0.18, 0.03, 0, 0.05, 0.16, 0.04, 16);
+      const lf = MATS.leaf('#4f7f35');
+      for (let i = 0; i < 4; i++) sp(g, lf, w * 0.32 + (R() - 0.5) * 0.06, 0.1 + R() * 0.06, (R() - 0.5) * 0.06, 0.05, 1, 0.7, 1, 0);
+      bx(g, MATS.metal('#c9a35a'), w / 2 - 0.12, 0.03, -0.04, w / 2 - 0.04, 0.07, 0.04);
     },
     saunaBench: (g, w, d, h, c) => {
       const m = MATS.wood('#d9bf98');
@@ -1073,7 +1124,8 @@
     if (tm) return tm.tex === 'wood' ? MATS.wood(tm.color) : tm.tex === 'seam' ? MATS.metal(tm.color) : plain(tm.color, { roughness: tm.tex === 'marble' || tm.tex === 'stone' ? 0.18 : 0.3 });
     return plain(fallback || (isLight(c) ? (c === '#f2f2ef' ? '#c9a27a' : '#3a3b3d') : '#ece9e2'), { roughness: 0.25 });
   }
-  function kitchenRun(g, w, d, h, c, upper, topId, bare) {
+  function kitchenRun(g, w, d, h, c, upper, topId, bare, fx) {
+    if (fx === 'none') bare = true;
     const m = plain(c, { roughness: 0.4 });
     const topM = topMat(c, topId);
     const z0 = -d / 2, zb = -d / 2 + Math.min(0.6, d - 0.02);
@@ -1084,23 +1136,66 @@
     cabinetFronts(g, -w / 2, w / 2, 0.1, 0.86, zb, n, hm, gap, false);
     bx(g, topM, -w / 2, 0.86, z0, w / 2, 0.9, zb + 0.02);
     // kriauklė ir kaitlentė
-    const sx = w > 1.2 ? w / 2 - 0.45 : 0;
-    if (!bare) bx(g, MATS.metal('#c7cacc'), sx - 0.25, 0.885, z0 + 0.12, sx + 0.25, 0.901, z0 + 0.5);
-    if (!bare) cy(g, MATS.chrome(), sx, 0.9, z0 + 0.07, 0.015, 0.28);
-    if (!bare) bx(g, MATS.chrome(), sx - 0.012, 1.15, z0 + 0.07, sx + 0.012, 1.17, z0 + 0.25);
-    if (w > 1.2 && !bare) {
-      const hx = -w / 2 + 0.6;
+    const sx = fx === 'sink' ? 0 : w > 1.2 ? w / 2 - 0.45 : 0;
+    const noSink = fx === 'hob';
+    if (!bare && !noSink) bx(g, MATS.metal('#c7cacc'), sx - 0.25, 0.885, z0 + 0.12, sx + 0.25, 0.901, z0 + 0.5);
+    if (!bare && !noSink) cy(g, MATS.chrome(), sx, 0.9, z0 + 0.07, 0.015, 0.28);
+    if (!bare && !noSink) bx(g, MATS.chrome(), sx - 0.012, 1.15, z0 + 0.07, sx + 0.012, 1.17, z0 + 0.25);
+    if ((w > 1.2 || fx === 'hob') && !bare && fx !== 'sink') {
+      const hx = fx === 'hob' ? 0 : -w / 2 + 0.6;
       bx(g, MATS.screen(), hx - 0.3, 0.9, z0 + 0.06, hx + 0.3, 0.905, z0 + 0.56);
       for (const [ox, oz, r] of [[-0.15, 0.17, 0.1], [0.15, 0.17, 0.08], [-0.15, 0.42, 0.08], [0.15, 0.42, 0.1]]) cy(g, plain('#3a3c40', { roughness: 0.3 }), hx + ox, 0.905, z0 + oz, r, 0.001, null, 24);
       if (upper) { bx(g, MATS.metal('#c7cacc'), hx - 0.3, 1.55, z0, hx + 0.3, 1.65, z0 + 0.5); }
     }
     if (upper && h > 1.6) {
       bx(g, plain('#ecebe7', { roughness: 0.3 }), -w / 2, 0.9, z0, w / 2, 1.45, z0 + 0.01);
-      const ux0 = w > 1.2 && !bare ? -w / 2 + 0.9 : -w / 2;
-      bx(g, m, ux0, 1.45, z0, w / 2, h, z0 + 0.35);
-      if (w > 1.2) bx(g, m, -w / 2, 1.75, z0, ux0, h, z0 + 0.35);
-      cabinetFronts(g, ux0, w / 2, 1.45, h, z0 + 0.35, Math.max(1, Math.round((w / 2 - ux0) / 0.6)), hm, gap, false);
+      const hood = !bare && fx !== 'sink' && (w > 1.2 || fx === 'hob');
+      const hc = fx === 'hob' ? 0 : -w / 2 + 0.6;
+      const ux0 = hood ? hc - 0.3 : -w / 2, ux1 = hood ? hc + 0.3 : w / 2;
+      if (hood) { bx(g, m, -w / 2, 1.75, z0, w / 2, h, z0 + 0.35); }
+      for (const [a0, a1] of hood ? [[-w / 2, ux0], [ux1, w / 2]] : [[-w / 2, w / 2]]) {
+        if (a1 - a0 < 0.05) continue;
+        bx(g, m, a0, 1.45, z0, a1, h, z0 + 0.35);
+        cabinetFronts(g, a0, a1, 1.45, h, z0 + 0.35, Math.max(1, Math.round((a1 - a0) / 0.6)), hm, gap, false);
+      }
       bx(g, MATS.glow('#fff4dc'), -w / 2 + 0.02, 1.44, z0 + 0.05, w / 2 - 0.02, 1.445, z0 + 0.3);
+    }
+  }
+
+  /** Kampinė spintelė: sienos vietinėse -z ir +x pusėse; vidinis kampas (-x,+z) – durelės. */
+  function kitchenCorner(g, w, d, h, c, upper, topId) {
+    const m = plain(c, { roughness: 0.4 }), topM = topMat(c, topId), gap = plain('#1d1d1f'), hm = MATS.metal('#9aa0a6');
+    const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, k = 0.62;
+    const xi = x1 - k, zi = z0 + k; // vidinio kampo taškas
+    bx(g, m, x0, 0.1, z0, x1, 0.86, zi);
+    bx(g, m, xi, 0.1, zi, x1, 0.86, z1);
+    bx(g, gap, x0 + 0.01, 0, z0, x1 - 0.01, 0.1, zi - 0.05);
+    bx(g, gap, xi + 0.05, 0, zi - 0.06, x1 - 0.01, 0.1, z1 - 0.01);
+    bx(g, gap, (x0 + xi) / 2 - 0.002, 0.11, zi, (x0 + xi) / 2 + 0.002, 0.85, zi + 0.004);
+    bx(g, hm, xi - 0.1, 0.78, zi, xi - 0.02, 0.79, zi + 0.025);
+    bx(g, gap, xi - 0.004, 0.1, zi, xi, 0.86, z1 - 0.01);
+    bx(g, topM, x0, 0.86, z0, x1, 0.9, zi + 0.02);
+    bx(g, topM, xi - 0.02, 0.86, zi, x1, 0.9, z1);
+    if (upper && h > 1.6) {
+      bx(g, plain('#ecebe7', { roughness: 0.3 }), x0, 0.9, z0, x1, 1.45, z0 + 0.01);
+      bx(g, plain('#ecebe7', { roughness: 0.3 }), x1 - 0.01, 0.9, z0, x1, 1.45, z1);
+      const u = 0.35;
+      bx(g, m, x0, 1.45, z0, x1, h, z0 + u);
+      bx(g, m, x1 - u, 1.45, z0 + u, x1, h, z1);
+      bx(g, gap, (x0 + x1 - u) / 2 - 0.002, 1.46, z0 + u, (x0 + x1 - u) / 2 + 0.002, h - 0.01, z0 + u + 0.004);
+      bx(g, hm, x1 - u - 0.1, 1.5, z0 + u, x1 - u - 0.02, 1.51, z0 + u + 0.025);
+      bx(g, MATS.glow('#fff4dc'), x0 + 0.02, 1.44, z0 + 0.05, x1 - 0.02, 1.445, z0 + 0.3);
+    }
+  }
+  /** Dekoratyvinės pagalvėlės ant sofos atlošo. */
+  function pillows(g, w, d, n, c) {
+    const pal = ['#d9b26a', '#e9e4da', '#3e4a5c', '#b0623f', '#6f7d5c'];
+    const cols = pal.filter((x) => x !== c);
+    const seatW = w - 0.34, z = -d / 2 + 0.2 + 0.07;
+    for (let i = 0; i < n; i++) {
+      const x = -seatW / 2 + (seatW * (i + 0.5)) / n * (n > 2 ? 1 : 0.8) + (n > 2 ? 0 : seatW * 0.1);
+      const pv = new T.Group(); pv.position.set(x, 0.62, z); pv.rotation.set(-0.25, (i - (n - 1) / 2) * 0.12, (i % 2 ? 0.08 : -0.06)); g.add(pv);
+      rb(pv, MATS.fabric(cols[i % cols.length]), -0.21, -0.19, -0.06, 0.21, 0.19, 0.06, 0.05);
     }
   }
 
@@ -1280,7 +1375,7 @@
         const inRoom = p.rooms.find((r) => r.level === li && G.inPoly([it.x, it.y], r.pts));
         if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = inRoom && inRoom.type === 'terrace' ? terraceTopCm(p, inRoom) : groundCm(p, it.x, it.y);
       }
-      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || ''].join('|');
+      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || '', it.fx || '', it.pillows || ''].join('|');
       let parts = ITEM_CACHE.get(key);
       if (!parts) {
         const tmp = new T.Group();

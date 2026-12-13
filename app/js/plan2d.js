@@ -47,12 +47,15 @@
         return R(x0, y0, w, d) + L(x0, d / 2 - 4, w / 2, d / 2 - 4) + L(x0, y0, w / 2, d / 2 - 4) + L(w / 2, y0, x0, d / 2 - 4);
       case 'kitchen': {
         let s = R(x0, y0, w, d) + L(x0, d / 2 - 4, w / 2, d / 2 - 4);
-        if (w >= 120) {
-          s += C(x0 + 30, -6, 8, 'fl2') + C(x0 + 30, 14, 6, 'fl2') + C(x0 + 52, -6, 6, 'fl2') + C(x0 + 52, 14, 8, 'fl2');
-          s += R(w / 2 - 70, -14, 45, 32, 6, 'fl2');
-        }
+        const fx = c && c.fx;
+        const hob = (hx) => C(hx - 11, -6, 8, 'fl2') + C(hx - 11, 14, 6, 'fl2') + C(hx + 11, -6, 6, 'fl2') + C(hx + 11, 14, 8, 'fl2');
+        if (fx === 'sink') s += R(-22, -14, 45, 32, 6, 'fl2');
+        else if (fx === 'hob') s += hob(0);
+        else if (fx !== 'none' && w >= 120) s += hob(x0 + 41) + R(w / 2 - 70, -14, 45, 32, 6, 'fl2');
         return s;
       }
+      case 'kitchenCorner': { const k = Math.min(62, d * 0.68); return `<path class="fs" d="M${x0} ${y0}H${w / 2}V${d / 2}H${w / 2 - k}V${y0 + k}H${x0}Z"/>` + L(w / 2 - k, y0 + k, w / 2, y0); }
+      case 'curtain': { let s = L(x0, y0 + 2, w / 2, y0 + 2, 'fl2'); const pw = Math.min(45, w * 0.22); for (const sx of [x0 + 3, w / 2 - 3 - pw]) { let pth = `M${sx} ${y0 + 4}`; for (let i = 1; i <= 6; i++) pth += ` Q${sx + (pw * (i - 0.5)) / 6} ${i % 2 ? d / 2 + 2 : y0 + 3} ${sx + (pw * i) / 6} ${y0 + 4}`; s += `<path class="fl2" fill="none" d="${pth}"/>`; } return s; }
       case 'island':
         return R(x0, y0, w, d, 3) + R(x0 + 8, y0 + 8, w - 16, d - 16, 2, 'fl2');
       case 'fridge':
@@ -271,7 +274,7 @@
       if (o.noFurniture && !c.stairs) return;
       const dm = N.itemDims(it);
       const sel = o.sel && o.sel.id === it.id ? ' seli' : '';
-      out += `<g data-k="i" data-id="${it.id}" class="it${sel}${c.outdoor ? ' out' : ''}" transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})">${sym(c.sym, dm.w, dm.d)}</g>`;
+      out += `<g data-k="i" data-id="${it.id}" class="it${sel}${c.outdoor ? ' out' : ''}" transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})">${sym(c.sym, dm.w, dm.d, it)}</g>`;
     });
     // laiptai iš apačios (anga šiame aukšte)
     p.items.filter((it) => it.level === li - 1 && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs).forEach((it) => {
@@ -502,6 +505,7 @@
       return best;
     }
     downSelect(e, w) {
+      if (this.app.engPlace && N.Eng) { N.Eng.placeAt(this.app, w, e.altKey); return; }
       let h = this.hit(e);
       const p = this.p;
       if ((!h || h.kind === 'room') && !e.altKey) {
@@ -563,7 +567,7 @@
       const d = this.drag;
       const p = this.p;
       if (!d) {
-        if (this.tool === 'door' || this.tool === 'window' || this.tool === 'place' || this.draft || this.tool === 'room' || this.tool === 'zone' || this.tool === 'poly' || this.tool === 'zonepoly' || this.tool === 'wall') this.renderSoon();
+        if (this.tool === 'door' || this.tool === 'window' || this.tool === 'place' || this.draft || this.tool === 'room' || this.tool === 'zone' || this.tool === 'poly' || this.tool === 'zonepoly' || this.tool === 'wall' || this.app.engPlace) this.renderSoon();
         return;
       }
       const dx = w[0] - (d.start ? d.start[0] : 0), dy = w[1] - (d.start ? d.start[1] : 0);
@@ -899,7 +903,7 @@
         world += `<rect class="site" x="${p.site.x}" y="${p.site.y}" width="${p.site.w}" height="${p.site.d}"/>`;
       }
       world += N.drawLevel(p, this.li, { scale: s, sel, ghost: true, flag: this.flag });
-      if (this.app.engOn && N.Eng) world += N.Eng.drawSVG(p, this.li, this.app.engLayers, { scale: s, sel, interactive: this.tool === 'select' });
+      if (this.app.engOn && N.Eng) world += N.Eng.drawSVG(p, this.li, this.app.engLayers, { scale: s, sel, interactive: this.tool === 'select' && !this.app.engPlace, ghost: this.app.engPlace ? { k: this.app.engPlace, w: this.cursor } : null });
       // matmenys
       world += this.dims();
       // rankenėlės

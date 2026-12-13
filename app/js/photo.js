@@ -33,6 +33,10 @@
   .v3prog .bx{background:var(--card);color:var(--ink);border-radius:14px;padding:16px 18px;width:min(320px,80%);display:grid;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
   .v3prog .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.v3prog .bar b{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
   .v3prog .mu{font-size:12.5px;color:var(--mut)}
+  .v3prog.live{inset:auto 0 0 0;background:none;display:flex;justify-content:center;padding:12px;pointer-events:none}
+  .v3prog.live .bx{pointer-events:auto;width:min(420px,92%)}
+  .v3prog .row{display:flex;gap:8px;flex-wrap:wrap}
+  .v3prog .num{font-variant-numeric:tabular-nums}
   dialog .phres{width:100%;border-radius:10px;display:block;margin:4px 0 8px;background:#ddd}
   dialog:has(.phres){width:min(980px,94vw)}
   `;
@@ -153,6 +157,21 @@
       for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       return u8;
     },
+    /** JPEG su 300 dpi raiška (JFIF APP0) – spaustuvėms. */
+    jpeg300(u8) {
+      if (u8[0] !== 0xff || u8[1] !== 0xd8) return u8;
+      const isJfif = u8[2] === 0xff && u8[3] === 0xe0 && u8[6] === 0x4a && u8[7] === 0x46 && u8[8] === 0x49 && u8[9] === 0x46 && u8[10] === 0;
+      if (isJfif) {
+        u8[13] = 1; u8[14] = 0x01; u8[15] = 0x2c; u8[16] = 0x01; u8[17] = 0x2c;
+        return u8;
+      }
+      const app0 = [0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x01, 0x01, 0x2c, 0x01, 0x2c, 0x00, 0x00];
+      const out = new Uint8Array(u8.length + app0.length);
+      out.set(u8.subarray(0, 2), 0);
+      out.set(app0, 2);
+      out.set(u8.subarray(2), 2 + app0.length);
+      return out;
+    },
     shrink(url, max) {
       return new Promise((res) => {
         const img = new Image();
@@ -170,15 +189,18 @@
     },
 
     /* ---------- Eiga ---------- */
-    progress(title, sub) {
+    progress(title, sub, live) {
       const el = document.createElement('div');
-      el.className = 'v3prog';
-      el.innerHTML = `<div class="bx"><b>${esc(title)}</b><div class="bar"><b></b></div><span class="mu">${esc(sub || '')}</span><div class="row"><button type="button" class="btn sm">Atšaukti</button></div></div>`;
+      el.className = 'v3prog' + (live ? ' live' : '');
+      el.innerHTML = `<div class="bx"><b>${esc(title)}</b><div class="bar"><b></b></div><span class="mu num">${esc(sub || '')}</span><div class="row">${live ? '<button type="button" class="btn sm acc" data-k="stop">Baigti dabar</button>' : ''}<button type="button" class="btn sm" data-k="x">Atšaukti</button></div></div>`;
       $('#v3').appendChild(el);
-      const ac = new AbortController();
-      el.querySelector('button').onclick = () => ac.abort();
+      const ac = new AbortController(), stop = new AbortController();
+      el.querySelector('[data-k=x]').onclick = () => ac.abort();
+      const sb = el.querySelector('[data-k=stop]');
+      if (sb) sb.onclick = () => { stop.abort(); sb.disabled = true; sb.textContent = 'Baigiama…'; };
       return {
         signal: ac.signal,
+        stopSignal: stop.signal,
         set: (f, txt) => { el.querySelector('.bar b').style.width = Math.round(f * 100) + '%'; if (txt) el.querySelector('.mu').textContent = txt; },
         close: () => el.remove(),
       };
@@ -191,15 +213,55 @@
       if (v._busy) return app.toast('Palaukite – 3D vaizdas dar užimtas.');
       const d = v.getDaylight();
       const walking = v.mode === 'walk';
+      const gi = v.canPathTrace && v.canPathTrace();
+      // kelių spindulių sekimo modulis įkeliamas tik dabar, kol vartotojas renkasi nustatymus
+      if (gi) N.View3D.loadPathTracer().catch((e) => console.warn('Kelių spindulių modulis', e));
+      const maxTex = v.renderer.capabilities.maxTextureSize || 4096;
+      const sizes = [['1280x720', 'Greitas – 1280×720'], ['1920x1080', 'Full HD – 1920×1080', 1], ['2560x1440', '2K – 2560×1440']];
+      if (maxTex >= 4096) sizes.push(['3840x2160', '4K – 3840×2160 (spaudai, 300 dpi)'], ['3508x2480', 'A4 spaudai – 3508×2480, 300 dpi']);
       app.dialog(`<h2>Fotorealistinis vaizdas</h2>
-        <p class="mu">Vaizdas kuriamas iš dabartinio 3D kampo${walking ? ' – iš vietos, kurioje stovite' : ''}: švelnūs šešėliai, kampų užtamsinimas, lygūs kraštai. ${walking ? '' : 'Norėdami nufotografuoti kambarį, pirmiau įjunkite „Vaikščioti“.'}</p>
+        <p class="mu">Vaizdas kuriamas iš dabartinio 3D kampo${walking ? ' – iš vietos, kurioje stovite' : ''}. ${walking ? '' : 'Norėdami nufotografuoti kambarį, pirmiau įjunkite „Vaikščioti“.'}</p>
+        <label class="f">Kokybė<select id="d-m">${gi ? '<option value="pt" selected>Fotorealistinis – tikras šviesos atspindėjimas (1–3 min.)</option>' : ''}<option value="fast">Greitas – švelnūs šešėliai (apie 20 s)</option></select></label>
+        ${gi ? '' : '<p class="note">Šioje naršyklėje ar kompiuteryje fotorealistinis režimas negalimas (reikia WebGL2) – bus naudojamas greitas.</p>'}
         <label class="f">Apšvietimas<select id="d-pre"><option value="">Kaip dabar (${fmtH(d.hour)})</option>${Object.entries(N.PHOTO_PRESETS).map(([k, x]) => `<option value="${k}">${esc(x.name)}</option>`).join('')}</select></label>
-        <label class="f">Dydis<select id="d-q"><option value="1280x720">Greitas – 1280×720</option><option value="1920x1080" selected>Full HD – 1920×1080</option><option value="2560x1440">2K – 2560×1440</option><option value="3840x2160">4K – 3840×2160 (spaudai)</option></select></label>
+        <label class="f">Dydis<select id="d-q">${sizes.map(([k, t, sel]) => `<option value="${k}"${sel ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+        <p class="note">Fotorealistinio vaizdo kūrimą galite bet kada užbaigti mygtuku „Baigti dabar“ – liks jau sukurtas vaizdas.</p>
         <div class="row"><button class="btn acc" value="go">Kurti vaizdą</button><button class="btn" value="no">Atšaukti</button></div>`, (val, f) => {
         if (val !== 'go') return;
         const [w, h] = f.querySelector('#d-q').value.split('x').map(Number);
-        this.runPhoto({ w, h, preset: f.querySelector('#d-pre').value || null });
+        const mode = f.querySelector('#d-m').value;
+        const o = { w, h, preset: f.querySelector('#d-pre').value || null };
+        if (mode === 'pt') this.runPathTraced(o); else this.runPhoto(o);
       });
+    },
+    async runPathTraced(o) {
+      const app = N.App, v = this.v3();
+      const px = o.w * o.h;
+      const maxSeconds = px > 6e6 ? 300 : px > 3e6 ? 240 : px > 1.5e6 ? 150 : 75;
+      const pr = this.progress('Kuriamas fotorealistinis vaizdas…', 'Ruošiama scena', true);
+      const t0 = performance.now();
+      let url;
+      try {
+        await sleep(30);
+        url = await v.renderPathTraced({
+          w: o.w, h: o.h, preset: o.preset, maxSamples: 1200, maxSeconds, signal: pr.signal, stopSignal: pr.stopSignal,
+          onProgress: (q) => {
+            const t = Math.round(q.seconds || 0);
+            if (q.phase === 'scene' || q.phase === 'compile' || !q.samples) return pr.set(0.02, q.phase === 'scene' ? 'Ruošiama scena' : 'Ruošiami šešėliai ir atspindžiai…');
+            pr.set(Math.max(q.samples / q.max, t / maxSeconds), `Šviesos mėginiai: ${q.samples} · ${t} s iš ${maxSeconds} s – vaizdas ryškėja`);
+          },
+        });
+      } catch (e) {
+        pr.close();
+        if (e && e.message === 'abort') return app.toast('Vaizdo kūrimas atšauktas.');
+        console.error(e);
+        app.toast('Fotorealistinio vaizdo sukurti nepavyko – kuriamas greitas vaizdas.');
+        return this.runPhoto(o);
+      }
+      pr.close();
+      const secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
+      this.lastPhoto = { url, w: o.w, h: o.h, preset: o.preset };
+      this.resultDialog(url, `${o.w}×${o.h} · fotorealistinis (${v.lastSamples} mėginiai) · sukurta per ${secs} s`);
     },
     async runPhoto(o) {
       const app = N.App, v = this.v3();
@@ -229,7 +291,7 @@
       f.querySelector('#d-dl').onclick = async () => {
         try {
           const n = this.fileBase() + '-vaizdas-' + (this.shots = (this.shots || 0) + 1) + '.jpg';
-          const ok = await this.save(n, this.dataUrlBytes(url), 'image/jpeg');
+          const ok = await this.save(n, this.jpeg300(this.dataUrlBytes(url)), 'image/jpeg');
           app.toast(ok ? 'Vaizdas atsisiųstas.' : 'Jei atsisiuntimas neprasidėjo, ši naršyklės vieta jo neleidžia.');
         } catch (e) { console.error(e); app.toast('Atsisiųsti nepavyko.'); }
       };

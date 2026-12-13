@@ -321,90 +321,180 @@
     const distinct = (list, n) => { const out = []; for (const c of list) { if (out.some((q) => q.e === c.e && Math.abs(q.s - c.s) < 25 && q.k === c.k)) continue; out.push(c); if (out.length >= n) break; } return out; };
     let cands = [];
     // tiesi su viršutinėmis spintelėmis (ne prieš langus)
-    for (const c of distinct(R.wallCands('kit-base', { sizes: runSizes, allSizes: true, zones: kz, score: (c) => c.dm.w * 0.6 - R.edgeWins(c.e) * 40 + base(c) }), 30)) cands.push(Object.assign(c, { len: c.dm.w }));
+    for (const c of distinct(R.wallCands('kit-base', { sizes: runSizes, allSizes: true, zones: kz, score: (c) => c.dm.w * 0.6 - R.edgeWins(c.e) * 40 + base(c) }), 30)) cands.push(Object.assign(c, { len: c.dm.w, legs: [c] }));
     // be viršutinių: kriauklė po langu
-    for (const c of distinct(R.wallCands('kit-base-low', { sizes: ['300', '240', '180'], allSizes: true, zones: kz, score: (c) => (R.winUnder(c.e, c.s + c.dm.w / 2 - 45) ? c.dm.w * 0.6 + 60 + base(c) : -1e4) }), 12)) if (c.score > -1e4) cands.push(Object.assign(c, { len: c.dm.w, sinkWin: true }));
-    // kampinė L
-    if (opt.allowL !== false) for (const c of lCands(R).slice(0, 12)) { c.score = c.len * 0.6 - R.edgeWins(c.e) * 20 + base(c); cands.push(c); }
+    for (const c of distinct(R.wallCands('kit-base-low', { sizes: ['300', '240', '180'], allSizes: true, zones: kz, score: (c) => (R.winUnder(c.e, c.s + c.dm.w / 2 - 45) ? c.dm.w * 0.6 + 60 + base(c) : -1e4) }), 12)) if (c.score > -1e4) cands.push(Object.assign(c, { len: c.dm.w, sinkWin: true, legs: [c] }));
+    // kampinės L ir U: kampinė spintelė + tiesios dalys
+    if (opt.allowL !== false) {
+      for (const c of compCands(R, kz, !!opt.allowU)) {
+        c.score = c.len * 0.6 + base(c.legs[0]) + (c.sinkLeg && c.sinkLeg.win ? 40 : 0) + (c.U ? 20 : 0);
+        cands.push(c);
+      }
+    }
     if (!cands.length) return R.miss('kit-base', {});
-    // šaldytuvo / orkaitės kolona prie bėgimo galo
-    const tallTry = (run, dm, isL, cat, sign) => {
+    const commitC = (c) => { if (c.parts) c.parts.forEach((q) => R.commit(q)); else R.commit(c); };
+    const removeC = (c) => { for (const q of c.parts || [c]) { R.remove(q.o); if (q.e) q.e.items--; } };
+    // šaldytuvo / orkaitės kolona prie laisvo bėgimo galo
+    const tallTry = (run, dm, cat, sign) => {
       const td = dimsOf(cat), rg = rightOf(run.rot), bk = fwdOf(run.rot);
-      let q;
-      if (isL) q = add(add([run.x, run.y], rg, -(dm.w / 2 + td.w / 2 + 0.6)), bk, -(dm.d / 2 - td.d / 2));
-      else q = add(add([run.x, run.y], rg, sign * (dm.w / 2 + td.w / 2 + 0.6)), bk, (td.d - dm.d) / 2);
+      const q = add(add([run.x, run.y], rg, sign * (dm.w / 2 + td.w / 2 + 0.6)), bk, (td.d - dm.d) / 2);
       return R.try(cat, q[0], q[1], run.rot, null, { zones: frontZone(95) });
     };
     const tallFor = (c) => {
-      const isL = c.o.cat === 'kit-corner';
-      for (const cat of ['kit-tall', 'fridge']) for (const sg of isL ? [-1] : [-1, 1]) { const t = tallTry(c.o, c.dm, isL, cat, sg); if (t) return t; }
+      for (const cat of ['kit-tall', 'fridge']) {
+        for (const leg of c.legs) {
+          for (const sg of leg.free ? [leg.free] : [-1, 1]) { const t = tallTry(leg.o, leg.dm, cat, sg); if (t) return t; }
+        }
+      }
       return null;
     };
     let best = null;
     for (const c of cands.sort((a, b) => b.score - a.score).slice(0, 40)) {
-      R.commit(c);
+      commitC(c);
       const t = tallFor(c);
-      R.remove(c.o); if (c.e) c.e.items--;
+      removeC(c);
       const total = c.score + (t ? 120 : 0);
       if (!best || total > best.total) best = { c, total };
     }
     best = best.c;
-    const run = R.commit(best);
-    const dm = best.dm;
-    const out = { run, L: run.cat === 'kit-corner' };
+    commitC(best);
+    const legs = best.legs.slice().sort((a, b) => b.dm.w - a.dm.w);
+    const run = legs[0].o;
+    const dm = legs[0].dm;
+    const out = { run, L: !!best.parts, U: !!best.U, parts: (best.parts || [best]).map((q) => q.o) };
+    if (best.parts) assignFx(R, best);
     const tall = tallFor(best);
     if (tall) out.tall = R.commit(tall);
     else R.miss('fridge', { optional: true });
     // be viršutinių spintelių – dar orkaitės kolona kitame gale
     if (best.sinkWin && out.tall) {
       const sg = dot(sub([out.tall.x, out.tall.y], [run.x, run.y]), rightOf(run.rot)) > 0 ? -1 : 1;
-      const c2 = tallTry(run, dm, false, 'pantry', sg);
+      const c2 = tallTry(run, dm, 'pantry', sg);
       if (c2) R.commit(c2);
     }
-    const rg = rightOf(run.rot);
     // sala
-    if (opt.island) {
+    if (opt.island && !best.U) {
       const fw = fwdOf(run.rot);
       for (const k of ['l', 'm', 's']) {
         const id = dimsOf('kit-island', k);
-        const base = out.L ? add([run.x, run.y], rg, -30) : [run.x, run.y];
-        const tgt = add(base, fw, (out.L ? -dm.d / 2 + 62 : dm.d / 2) + 110 + id.d / 2);
+        const tgt = add([run.x, run.y], fw, dm.d / 2 + 110 + id.d / 2);
         const c = R.centerCands('kit-island', { sizes: [k], target: tgt, radius: 80, rots: [run.rot], zones: aroundZone(90), step: 10 })[0];
         if (c) { out.island = R.commit(c); break; }
       }
     }
     return out;
   }
-  /** Kampinės virtuvės vietos: išgaubtas vidinio kontūro kampas, dvi kietos sienos. */
-  function lCands(R) {
+
+  /** Vidinio kontūro kampai: dvi statmenos sienos, bendras taškas, išgaubtas (vidinis 90°) kampas. */
+  function cornersOf(R) {
     const out = [];
     const ie = R.ie;
     for (let i = 0; i < ie.length; i++) {
-      for (let j = 0; j < ie.length; j++) {
-        if (i === j) continue;
+      for (let j = i + 1; j < ie.length; j++) {
         const A = ie[i], B = ie[j];
         if (Math.abs(dot(A.u, B.u)) > 0.02) continue;
-        // bendras kampas
-        let P = null;
-        for (const pa of [A.a, A.b]) for (const pb of [B.a, B.b]) if (G.dist(pa, pb) < 1) P = pa;
+        let P = null, dA = null, dB = null;
+        for (const [pa, oa] of [[A.a, A.b], [A.b, A.a]]) for (const [pb, ob] of [[B.a, B.b], [B.b, B.a]]) if (G.dist(pa, pb) < 1) { P = pa; dA = norm(sub(oa, pa)); dB = norm(sub(ob, pb)); }
         if (!P) continue;
-        const back = [-A.n[0], -A.n[1]];
-        const rot = rotFromBack(back);
-        const rg = rightOf(rot);
-        if (dot(rg, [-B.n[0], -B.n[1]]) < 0.99) continue;
-        for (let w = Math.min(390, Math.floor(A.L / 30) * 30); w >= 240; w -= 30) {
-          for (let d = Math.min(330, Math.floor(B.L / 30) * 30); d >= 180; d -= 30) {
-            const ctr = add(add(P, rg, -(w / 2 + 0.6)), back, -(d / 2 + 0.6));
-            const c = R.try('kit-corner', ctr[0], ctr[1], rot, null, {
-              over: { w, d },
-              zones: (o) => [{ poly: localRect(o, -w / 2, -d / 2 + 62, w / 2 - 62, -d / 2 + 62 + 100) }, { poly: localRect(o, w / 2 - 162, -d / 2 + 62, w / 2 - 62, d / 2) }],
-            });
-            if (c) { c.len = w + d - 62; c.score = c.len - R.edgeWins(A) * 20; c.e = A; out.push(c); break; }
-          }
+        if (dot(B.n, dA) < 0.99 || dot(A.n, dB) < 0.99) continue;
+        out.push({ A, B, P, dA, dB });
+      }
+    }
+    return out;
+  }
+  const CU = 92; // kampinės spintelės kraštinė
+  /** Kampinė spintelė kampe P: sienos kryptimis bkA ir bkB. */
+  function cornerTry(R, P, bkA, bkB) {
+    const ctr = add(add(P, bkA, -(CU / 2 + 0.6)), bkB, -(CU / 2 + 0.6));
+    let rot = rotFromBack(bkA);
+    if (dot(rightOf(rot), bkB) < 0.99) rot = rotFromBack(bkB);
+    const zones = (o) => [{ poly: localRect(o, -CU / 2 - 100, CU / 2 - 30, -CU / 2 + 30, CU / 2 + 100), door: false }];
+    for (const cat of ['kit-corner-unit', 'kit-corner-unit-low']) {
+      const c = R.try(cat, ctr[0], ctr[1], rot, null, { zones });
+      if (c) return c;
+    }
+    return null;
+  }
+  /** Tiesi dalis nuo kampo P kryptimi dir (siena – bk), pradedant atstumu off. */
+  function legTry(R, e, P, dir, bk, off, maxW, minW, kz, exact) {
+    const rot = rotFromBack(bk);
+    const ws = [];
+    if (exact) ws.push(Math.floor(maxW));
+    else { const top = Math.min(330, Math.floor(maxW / 10) * 10); for (let w = top; w >= minW; w -= 30) ws.push(w); }
+    for (const w of ws) {
+      if (w < minW) continue;
+      const ctr = add(add(P, dir, off + w / 2), bk, -(31 + 0.6));
+      for (const cat of ['kit-base', 'kit-base-low']) {
+        const c = R.try(cat, ctr[0], ctr[1], rot, null, { over: { w }, zones: kz });
+        if (c) {
+          c.e = e; c.s = dot(sub([c.o.x, c.o.y], e.a), e.u);
+          c.free = dot(dir, rightOf(rot)) > 0 ? 1 : -1;
+          c.win = R.winUnder(e, c.s);
+          return c;
         }
       }
     }
-    return out.sort((a, b) => b.score - a.score);
+    return null;
+  }
+  /** L ir U virtuvių kandidatai (kampinės spintelės + tiesios dalys, patikrinta kartu). */
+  function compCands(R, kz, allowU) {
+    const out = [];
+    const C = cornersOf(R);
+    const build = (parts) => { parts.forEach((q) => R.commit(q)); };
+    const unbuild = (parts) => { for (const q of parts.slice().reverse()) { R.remove(q.o); if (q.e) q.e.items--; } };
+    const off = CU + 0.6;
+    // L
+    for (const k of C) {
+      const parts = [];
+      const cu = cornerTry(R, k.P, [-k.A.n[0], -k.A.n[1]], [-k.B.n[0], -k.B.n[1]]);
+      if (!cu) continue;
+      parts.push(cu); build([cu]);
+      const la = legTry(R, k.A, k.P, k.dA, [-k.A.n[0], -k.A.n[1]], off, k.A.L - off, 90, kz);
+      if (la) { parts.push(la); build([la]); }
+      const lb = la ? legTry(R, k.B, k.P, k.dB, [-k.B.n[0], -k.B.n[1]], off, k.B.L - off, 90, kz) : null;
+      if (lb) { parts.push(lb); build([lb]); }
+      unbuild(parts);
+      if (la && lb) out.push({ parts, legs: [la, lb], len: la.dm.w + lb.dm.w + CU + 30, e: k.A, o: la.o });
+    }
+    // U: kraštinė A su kampais abiejuose galuose
+    if (allowU) {
+      for (const A of R.ie) {
+        const ks = C.filter((k) => k.A === A || k.B === A).map((k) => (k.A === A ? { P: k.P, dA: k.dA, S: k.B, dS: k.dB } : { P: k.P, dA: k.dB, S: k.A, dS: k.dA }));
+        if (ks.length < 2) continue;
+        const [k1, k2] = ks;
+        if (G.dist(k1.P, k2.P) < 2 * CU + 90) continue;
+        const bkA = [-A.n[0], -A.n[1]];
+        const parts = [];
+        const c1 = cornerTry(R, k1.P, bkA, [-k1.S.n[0], -k1.S.n[1]]);
+        if (!c1) continue;
+        parts.push(c1); build([c1]);
+        const c2 = cornerTry(R, k2.P, bkA, [-k2.S.n[0], -k2.S.n[1]]);
+        let ok = false, la = null, l1 = null, l2 = null;
+        if (c2) {
+          parts.push(c2); build([c2]);
+          la = legTry(R, A, k1.P, k1.dA, bkA, off, G.dist(k1.P, k2.P) - 2 * off - 0.6, 60, kz, true);
+          if (la) {
+            parts.push(la); build([la]);
+            l1 = legTry(R, k1.S, k1.P, k1.dS, [-k1.S.n[0], -k1.S.n[1]], off, k1.S.L - off, 60, kz);
+            if (l1) { parts.push(l1); build([l1]); }
+            l2 = l1 ? legTry(R, k2.S, k2.P, k2.dS, [-k2.S.n[0], -k2.S.n[1]], off, k2.S.L - off, 60, kz) : null;
+            if (l2) { parts.push(l2); build([l2]); ok = true; }
+          }
+        }
+        unbuild(parts);
+        if (ok) out.push({ parts, legs: [la, l1, l2], len: la.dm.w + l1.dm.w + l2.dm.w + 2 * (CU + 30), e: A, o: la.o, U: true });
+      }
+    }
+    return out.sort((a, b) => b.len - a.len).slice(0, 16);
+  }
+  /** Plautuvė (pirmiausia po langu) ir kaitlentė skirtingose dalyse; kitos – be įrangos. */
+  function assignFx(R, c) {
+    const legs = c.legs.slice().sort((a, b) => b.dm.w - a.dm.w);
+    const sink = legs.find((l) => l.win && l.dm.w >= 90) || legs.find((l) => l.dm.w >= 120) || legs[0];
+    const hob = legs.filter((l) => l !== sink && l.dm.w >= 90).sort((a, b) => (a.o.cat === 'kit-base' ? 0 : 1) - (b.o.cat === 'kit-base' ? 0 : 1) || b.dm.w - a.dm.w)[0];
+    for (const l of legs) l.o.fx = l === sink ? (hob ? 'sink' : undefined) : l === hob ? 'hob' : 'none';
+    for (const l of legs) if (l.o.fx === undefined) delete l.o.fx;
+    c.sinkLeg = sink;
   }
 
   /** Sofa, TV priešais, staliukas, kilimas, fotelis. */
@@ -546,12 +636,12 @@
     // variantai: išbandomi visi, paliekamas tas, kuriame mažiausiai netilpusių daiktų
     _variants: {
       living: [{}, { diningFirst: true }, { island: true }, { island: true, diningFirst: true }, { L: false }, { L: false, diningFirst: true }],
-      kitchen: [{}, { noIsland: true }],
+      kitchen: [{}, { noIsland: true }, { noU: true }, { noU: true, noIsland: true }],
       bath: [{}, { order: 1 }, { order: 2 }],
     },
     cinema(R) { loungeSet(R, { sofa: R.area >= 18 ? 'sofaU' : 'sofa3', tv: 'tv-wall', armchair: false }); },
     kitchen(R, ctx, V = {}) {
-      const k = kitchenSet(R, { island: !V.noIsland && R.area >= 16 && R.minSide >= 340, allowL: true });
+      const k = kitchenSet(R, { island: !V.noIsland && R.area >= 16 && R.minSide >= 340, allowL: true, allowU: !V.noU });
       if (!ctx.hasDining && !ctx.livingKitchen && R.area >= 9) {
         const tgt = k && k.run ? add([k.run.x, k.run.y], fwdOf(k.run.rot), 230) : null;
         diningSet(R, { target: tgt, area: R.area - 6, optional: true });

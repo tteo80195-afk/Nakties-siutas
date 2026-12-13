@@ -104,6 +104,7 @@
     const html = `<h2>PDF pristatymas</h2><p class="mu">Klientui skirtas dokumentas su viršeliu, santrauka ir pasirinktomis dalimis.</p>
       <div class="f"><label>Lapo formatas</label><div class="seg" id="pdf-fmt"><button type="button" data-f="a4" class="${o.format === 'a4' ? 'on' : ''}">A4 gulsčias</button><button type="button" data-f="a3" class="${o.format === 'a3' ? 'on' : ''}">A3 gulsčias (didesni brėžiniai)</button></div></div>
       <div class="f"><label>Ką įtraukti</label><div class="pdf-secs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px">${SECTIONS.map(([k, t]) => `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="${k}"${o[k] ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div></div>
+      ${N.Pro && N.Pro.on ? `<div class="f"><label>Kainos</label><div style="display:grid;gap:6px;margin-top:6px"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" style="width:auto;min-height:0;margin:0;flex:none" name="pdf-offer" value="client" checked> Komercinis pasiūlymas (kainos užsakovui)</label><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" style="width:auto;min-height:0;margin:0;flex:none" name="pdf-offer" value="cost"> Vidinis (savikaina) – tik jūsų įmonei</label></div></div>` : ''}
       <p class="mu" style="font-size:12px">Viršelis ir projekto santrauka įtraukiami visada. Galerijai kuriami keli 3D vaizdai – tai užtrunka kelias sekundes.</p>
       <div class="row"><button class="btn acc" value="ok">Kurti PDF</button><button class="btn" value="no">Atšaukti</button></div>`;
     if (!app || !app.dialog) return resolve(o);
@@ -112,6 +113,9 @@
       const r = { format: (f.querySelector('#pdf-fmt .on') || {}).dataset ? f.querySelector('#pdf-fmt .on').dataset.f : 'a4' };
       SECTIONS.forEach(([k]) => { r[k] = !!f.querySelector(`input[name="${k}"]`).checked; });
       try { localStorage.setItem('pdfOpts', JSON.stringify(r)); } catch (e) {}
+      // kainų režimas neįsimenamas: kiekvieną kartą numatytasis – pasiūlymas užsakovui
+      const of = f.querySelector('input[name="pdf-offer"]:checked');
+      if (of) r.offer = of.value;
       resolve(r);
     });
     const seg = document.querySelector('#pdf-fmt');
@@ -178,6 +182,16 @@
     const T = (s, x, y, o) => doc.text(lt(s), x, y, o);
     const est = N.estimate(p);
     const date = new Date().toLocaleDateString(N.LOCALE || 'lt-LT');
+    // Statybininko režimas: 'client' – kainos užsakovui (su antkainiu, savikaina nerodoma), 'cost' – vidinė kalkuliacija
+    const pro = N.Pro && N.Pro.on ? N.Pro : null;
+    const offer = pro ? (opts.offer === 'cost' ? 'cost' : 'client') : null;
+    const cp = (v) => (offer === 'client' ? pro.client(v) : v);
+    const brand = pro && pro.s.company ? pro.s.company : 'Namo konfigūratorius';
+    const client = (pro && p.client) || {};
+    const d0 = new Date();
+    const offerNo = 'KP-' + d0.getFullYear() + String(d0.getMonth() + 1).padStart(2, '0') + String(d0.getDate()).padStart(2, '0') + '-' + String(Math.abs([...(p.name || '') + (client.name || '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % 1000).padStart(3, '0');
+    const validTo = pro ? new Date(d0.getTime() + (+pro.s.validity || 30) * 864e5).toLocaleDateString(N.LOCALE || 'lt-LT') : '';
+    const logo = pro && pro.s.logo ? await toJpeg(pro.s.logo, 360, 0.92) : null;
     const pname = p.name || 'Mano namas';
     const levels = p.levels.map((l) => l.idx).filter((i) => p.rooms.some((r) => r.level === i)).sort((a, b) => a - b);
     const hasRooms = levels.some((li) => N.levelPolys(p, li).length);
@@ -208,12 +222,28 @@
       doc.setFillColor(255, 255, 255); doc.rect(M - 0.6, 24 * K - 0.6, bw + 1.2, bh + 1.2, 'F');
       doc.addImage(cv.url, 'JPEG', M, 24 * K, bw, bh, 'cover', 'FAST');
     }
-    doc.setFillColor(...ACC); doc.rect(M, 12 * K, 6 * K, 2.2 * K, 'F');
-    setF(10, true, [255, 255, 255]); T('NAMO KONFIGŪRATORIUS', M + 9 * K, 14 * K);
+    if (!pro) {
+      doc.setFillColor(...ACC); doc.rect(M, 12 * K, 6 * K, 2.2 * K, 'F');
+      setF(10, true, [255, 255, 255]); T('NAMO KONFIGŪRATORIUS', M + 9 * K, 14 * K);
+    } else {
+      let x = M;
+      if (logo) {
+        const bh = 13 * K, pad = 1.6 * K, ih = bh - 2 * pad, iw = Math.min(52 * K, (ih * logo.w) / logo.h), ih2 = (iw * logo.h) / logo.w;
+        doc.setFillColor(255, 255, 255); doc.roundedRect(M, 5.5 * K, iw + 2 * pad, bh, 1.2 * K, 1.2 * K, 'F');
+        doc.addImage(logo.url, 'JPEG', M + pad, 5.5 * K + (bh - ih2) / 2, iw, ih2, 'logo', 'FAST');
+        x = M + iw + 2 * pad + 4 * K;
+      } else { doc.setFillColor(...ACC); doc.rect(M, 12 * K, 6 * K, 2.2 * K, 'F'); x = M + 9 * K; }
+      setF(11, true, [255, 255, 255]); T(brand, x, 13 * K);
+      if (pro.s.contacts) { setF(8, false, [220, 226, 255]); T(doc.splitTextToSize(lt(pro.s.contacts), W - x - M - 40 * K)[0], x, 13 * K + 4.4 * FK); }
+    }
     setF(10, false, [220, 226, 255]); T(date, W - M, 14 * K, { align: 'right' });
     const yT = 24 * K + H * 0.62 + 14 * K;
     setF(26, true, [255, 255, 255]); T(pname, M, yT);
-    setF(11, false, [220, 226, 255]); T('Individualaus namo projektas ir statybos pasiūlymas', M, yT + 8 * FK);
+    setF(11, false, [220, 226, 255]); T(!pro ? 'Individualaus namo projektas ir statybos pasiūlymas' : offer === 'client' ? 'Komercinis pasiūlymas Nr. ' + offerNo : 'Vidinė kalkuliacija (savikaina) – neperduoti užsakovui', M, yT + 8 * FK);
+    if (pro && (client.name || client.address)) {
+      const cl = [client.name ? 'Užsakovas: ' + client.name : '', client.address ? (client.name ? 'statybos vieta ' : 'Statybos vieta ') + client.address : ''].filter(Boolean).join(', ');
+      setF(10, false, [255, 255, 255]); T(doc.splitTextToSize(lt(cl), 112 * K)[0], M, yT + 14.5 * FK);
+    }
     // KPI juosta
     let A = null, E = null;
     try { A = N.Norms ? (N.Norms.cached && N.Norms.cached.areas ? N.Norms.cached.areas(p) : N.Norms.areas(p)) : null; } catch (e) { A = null; }
@@ -222,7 +252,7 @@
     const months = Math.max(1, Math.round(days / 21));
     const kpis = [
       ['Naudingas plotas', N.fmtN(A ? A.naud : est.net, 1) + ' m²'],
-      ['Statybų kaina', N.fmtT(est.total)],
+      [offer === 'cost' ? 'Savikaina' : 'Statybų kaina', N.fmtT(cp(est.total))],
       ['Trukmė', '≈ ' + months + ' mėn.'],
       ['Energinė klasė', E && E.cls ? E.cls : '–'],
     ];
@@ -232,6 +262,82 @@
       setF(8, false, [200, 208, 255]); T(a.toUpperCase(), x, yT - 2 * K);
       setF(15, true, [255, 255, 255]); T(b, x, yT + 6 * FK);
     });
+
+    /* 1a. Komercinis pasiūlymas / vidinė kalkuliacija (tik statybininko režime) */
+    if (pro) offerPage();
+    function offerPage() {
+      const isC = offer === 'client', ps = pro.s, mk = +ps.markup || 0;
+      page(isC ? 'Komercinis pasiūlymas' : 'Vidinė kalkuliacija', isC ? 'Nr. ' + offerNo + ' · ' + date : 'Savikaina, antkainis ir kaina užsakovui. Vidinis dokumentas – neperduoti užsakovui.', isC ? 'Komercinis pasiūlymas' : 'Vidinė kalkuliacija');
+      const lx = M, lw = 112 * K, rx = M + 126 * K, rw = W - M - rx;
+      let y = 34 * K;
+      const head = (t) => { setF(9, true, BLUE); T(t.toUpperCase(), lx, y); y += 5.6 * FK; };
+      const line = (t, bold, col) => { if (!t) return; setF(9.5, bold, col || INK); doc.splitTextToSize(lt(t), lw).slice(0, 2).forEach((l) => { doc.text(l, lx, y); y += 4.8 * FK; }); };
+      head('Rangovas');
+      line(ps.company || '—', true); line(ps.code ? 'Įmonės kodas ' + ps.code : ''); line(ps.contacts, false, MUT);
+      y += 4 * K; head('Užsakovas');
+      line(client.name || '______________________________', true); line(client.contact, false, MUT); line(client.address ? 'Statybos vieta: ' + client.address : '');
+      y += 4 * K; head('Objektas');
+      line(pname, true);
+      line('Naudingas plotas ' + N.fmtN(A ? A.naud : est.net, 1) + ' m², ' + (N.groundLevels(p).length > 1 ? N.groundLevels(p).length + ' aukštai' : '1 aukštas'));
+      line('Statybos trukmė ' + days + ' darbo d. (≈ ' + months + ' mėn.)');
+      y += 4 * K;
+      // galiojimas / antkainis
+      doc.setFillColor(234, 238, 255); doc.rect(lx, y - 1 * K, lw, 12 * FK, 'F');
+      doc.setFillColor(...BLUE); doc.rect(lx, y - 1 * K, 1.2 * K, 12 * FK, 'F');
+      setF(10.5, true, INK);
+      T(isC ? 'Pasiūlymas galioja iki ' + validTo : 'Antkainis ' + mk + ' % · ' + N.fmtT(est.total * mk / 100), lx + 5 * K, y + 4.2 * FK);
+      setF(8, false, MUT);
+      T(isC ? 'Kainos su PVM. Tikslios sąlygos – rangos sutartyje.' : 'Savi įkainiai: ' + est.lines.filter((l) => l.src === 'own').length + ' eil.; kitos – katalogo kainos.', lx + 5 * K, y + 8.8 * FK);
+      // etapų lentelė dešinėje
+      const st = est.stages.filter((s) => s.cost > 0);
+      const tot = st.reduce((a, s) => a + s.cost, 0) || 1;
+      let ry = 34 * K;
+      setF(11, true, INK); T(isC ? 'Kaina ir mokėjimo grafikas' : 'Kalkuliacija pagal etapus', rx, ry); ry += 7 * FK;
+      const cols = isC
+        ? [['Nr.', 0, 'l'], ['Statybos etapas', 0.07, 'l'], ['Trukmė', 0.56, 'r'], ['Kaina', 0.76, 'r'], ['Mokama', 0.89, 'r'], ['Sukaupta', 1, 'r']]
+        : [['Nr.', 0, 'l'], ['Statybos etapas', 0.07, 'l'], ['Trukmė', 0.5, 'r'], ['Savikaina', 0.66, 'r'], ['Antkainis', 0.82, 'r'], ['Užsakovui', 1, 'r']];
+      const cell = (vals, bold, col) => { setF(8.5, bold, col || INK); vals.forEach((v, i) => { const [, fx, al] = cols[i]; if (v !== '') T(v, rx + rw * fx, ry, al === 'r' ? { align: 'right' } : undefined); }); };
+      cell(cols.map((c) => c[0]), true, MUT);
+      doc.setDrawColor(...INK); doc.setLineWidth(0.3); doc.line(rx, ry + 1.8, rx + rw, ry + 1.8); ry += 6 * FK;
+      // procentai su 0,1 tikslumu, suma lygiai 100
+      const pct = st.map((s) => Math.round((s.cost / tot) * 1000) / 10);
+      const diff = Math.round((100 - pct.reduce((a, b) => a + b, 0)) * 10) / 10;
+      if (diff) { const im = st.reduce((b, s, i) => (s.cost > st[b].cost ? i : b), 0); pct[im] = Math.round((pct[im] + diff) * 10) / 10; }
+      const pc = (v) => v.toFixed(1).replace('.', ',') + ' %';
+      let cum = 0;
+      st.forEach((s, i) => {
+        if (i % 2 === 0) { doc.setFillColor(246, 247, 249); doc.rect(rx, ry - 3.9 * FK, rw, 5.4 * FK, 'F'); }
+        cum = Math.round((cum + pct[i]) * 10) / 10;
+        const nm = s.name.length > 34 ? s.name.slice(0, 33) + '…' : s.name;
+        cell(isC
+          ? [String(i + 1), nm, s.days + ' d. d.', N.fmtT(cp(s.cost)), pc(pct[i]), pc(cum)]
+          : [String(i + 1), nm, s.days + ' d. d.', N.fmtT(s.cost), N.fmtT(s.cost * mk / 100), N.fmtT(pro.client(s.cost))]);
+        ry += 5.4 * FK;
+      });
+      doc.setDrawColor(...INK); doc.setLineWidth(0.4); doc.line(rx, ry - 3.4 * FK, rx + rw, ry - 3.4 * FK); ry += 1.5 * FK;
+      setF(10, true, INK);
+      if (isC) {
+        T('Iš viso, kainos su PVM', rx + rw * 0.07, ry); T(N.fmtT(cp(est.total)), rx + rw * 0.76, ry, { align: 'right' }); T(pc(100), rx + rw * 0.89, ry, { align: 'right' });
+      } else {
+        T('Iš viso', rx + rw * 0.07, ry); T(N.fmtT(est.total), rx + rw * 0.66, ry, { align: 'right' }); T(N.fmtT(est.total * mk / 100), rx + rw * 0.82, ry, { align: 'right' }); T(N.fmtT(pro.client(est.total)), rx + rw, ry, { align: 'right' });
+      }
+      ry += 7 * FK;
+      setF(8, false, MUT);
+      const notes = isC
+        ? ['Mokėjimo tvarka: po kiekvieno etapo užbaigimo ir darbų priėmimo akto pasirašymo užsakovas per 5 darbo dienas sumoka nurodytą kainos dalį.', 'Kainos tereriais (T), 1 T = 1 €, su PVM. Į kainą įskaičiuotos medžiagos, darbai ir transportas pagal pridedamą sąmatą.']
+        : ['Kaina užsakovui = savikaina × (1 + ' + mk + ' %). Komerciniame pasiūlyme savikaina ir antkainis nerodomi.'];
+      notes.forEach((t) => doc.splitTextToSize(lt(t), rw).forEach((l) => { doc.text(l, rx, ry); ry += 3.8 * FK; }));
+      // parašai
+      if (isC) {
+        const sy = H - 36 * K, sw = (W - 2 * M - 20 * K) / 2;
+        [['Rangovas', ps.company], ['Užsakovas', client.name]].forEach(([t, nm], i) => {
+          const x = M + i * (sw + 20 * K);
+          setF(9, true, BLUE); T(t.toUpperCase(), x, sy);
+          doc.setDrawColor(...INK); doc.setLineWidth(0.25); doc.line(x, sy + 13 * K, x + sw * 0.62, sy + 13 * K); doc.line(x + sw * 0.7, sy + 13 * K, x + sw, sy + 13 * K);
+          setF(7.5, false, MUT); T((nm ? nm + ' · ' : '') + 'vardas, pavardė, parašas', x, sy + 13 * K + 3.6 * FK); T('data', x + sw * 0.7, sy + 13 * K + 3.6 * FK);
+        });
+      }
+    }
 
     /* 2. Turinys (užpildomas pabaigoje) */
     doc.addPage(A3 ? 'a3' : 'a4', 'landscape');
@@ -262,8 +368,9 @@
         ...(E && E.costYear ? [['Energijos sąnaudos', '≈ ' + N.fmtN(E.costYear, 0) + ' € per metus']] : []),
         ...(heat ? [['Šildymas', heat.name]] : []),
         ['Statyba', null],
-        ['Statybų kaina', N.fmtT(est.total)],
-        ['1 m² kaina', N.fmtT(est.total / Math.max(1, A ? A.naud : est.net))],
+        [offer === 'cost' ? 'Savikaina' : 'Statybų kaina', N.fmtT(cp(est.total))],
+        ...(offer === 'cost' ? [['Kaina užsakovui', N.fmtT(pro.client(est.total))]] : []),
+        ['1 m² kaina', N.fmtT(cp(est.total) / Math.max(1, A ? A.naud : est.net))],
         ['Statybos trukmė', days + ' darbo d. (≈ ' + months + ' mėn.)'],
       ];
       let y = 34 * K;
@@ -295,7 +402,7 @@
       st.forEach((s) => {
         setF(8.5, false, INK); T(s.name.length > 30 ? s.name.slice(0, 29) + '…' : s.name, rx, ry);
         doc.setFillColor(...BLUE); doc.rect(rx + lw, ry - 2.6 * FK, Math.max(0.4, (bw * s.cost) / mx), 3 * FK, 'F');
-        setF(8.5, true, INK); T(N.fmtT(s.cost), rx + rw, ry, { align: 'right' });
+        setF(8.5, true, INK); T(N.fmtT(cp(s.cost)), rx + rw, ry, { align: 'right' });
         ry += 5 * FK;
       });
       setF(8, false, MUT);
@@ -518,7 +625,7 @@
 
     /* 8. Sąmata */
     if (opts.samata) {
-      page('Sąmata', 'Darbai ir medžiagos pagal statybos etapus. Kainos – tereriais (T), 1 T = 1 €.', 'Sąmata');
+      page('Sąmata', offer === 'client' ? 'Darbai ir medžiagos pagal statybos etapus. Kainos su PVM, tereriais (T), 1 T = 1 €.' : offer === 'cost' ? 'Savikaina (be antkainio) pagal statybos etapus. Kainos – tereriais (T), 1 T = 1 €.' : 'Darbai ir medžiagos pagal statybos etapus. Kainos – tereriais (T), 1 T = 1 €.', 'Sąmata');
       let y = 32 * K;
       const xQ = W - M - 60 * K;
       const row = (a, b, c, bold, shade) => {
@@ -529,24 +636,25 @@
         y += (bold ? 7 : 4.8) * FK;
       };
       est.stages.forEach((st) => {
-        row(st.name, N.fmtT(st.cost), st.days + ' d. d.', true, true);
+        row(st.name, N.fmtT(cp(st.cost)), st.days + ' d. d.', true, true);
         const agg = {};
         st.lines.forEach((l) => { const k2 = l.id + '|' + l.name.split(' – ')[0]; if (!agg[k2]) agg[k2] = { name: l.name.split(' – ')[0], q: 0, u: l.unit, t: 0 }; agg[k2].q += l.qty; agg[k2].t += l.t; });
-        Object.values(agg).sort((a, b) => b.t - a.t).forEach((a) => row('   ' + a.name, N.fmtT(a.t), N.fmtN(a.q, 1) + ' ' + (a.u || '')));
+        Object.values(agg).sort((a, b) => b.t - a.t).forEach((a) => row('   ' + a.name, N.fmtT(cp(a.t)), N.fmtN(a.q, 1) + ' ' + (a.u || '')));
         y += 2;
       });
       doc.setDrawColor(...INK); doc.setLineWidth(0.4); doc.line(M, y - 5.5 * FK, W - M, y - 5.5 * FK);
-      row('Iš viso', N.fmtT(est.total), days + ' d. d.', true);
+      row(offer === 'client' ? 'Iš viso (su PVM)' : 'Iš viso', N.fmtT(cp(est.total)), days + ' d. d.', true);
     }
 
     /* 9–10. Kitų modulių lapai (A4 dydžio, standartinis jų išdėstymas) */
     const ext = async (fn, name) => {
       const n0 = pageNo();
-      const origAdd = doc.addPage, origSet = doc.setFont;
+      const origAdd = doc.addPage, origSet = doc.setFont, origT = N.fmtT;
+      if (offer === 'client') N.fmtT = (v, ...a) => origT(cp(v), ...a); // kitų modulių kainos – užsakovui
       doc.addPage = function () { return origAdd.call(doc, 'a4', 'landscape'); };
       doc.setFont = function (f, st, w) { return origSet.call(doc, f === 'helvetica' ? FN : f, st, w); };
       try { await fn(); } catch (e) { console.warn(name, e); }
-      finally { doc.addPage = origAdd; doc.setFont = origSet; }
+      finally { doc.addPage = origAdd; doc.setFont = origSet; N.fmtT = origT; }
       if (pageNo() > n0) toc.push([name, n0 + 1]);
     };
     if (opts.normos && N.Norms && N.Norms.pdfPage) await ext(() => N.Norms.pdfPage(doc, p, lt), 'Plotai, energija ir normos');
@@ -566,7 +674,7 @@
       });
       if (hero) imgFit(hero.url, hero.w, hero.h, M + 165 * K, 30 * K, W - M - (M + 165 * K), H * 0.5, 'shot0');
       setF(9, false, MUT);
-      const notes = ['Dokumentas parengtas automatiškai pagal namo konfigūratoriaus projektą.', 'Brėžiniai – informaciniai; statybos leidimui reikalingas atestuoto architekto projektas.', 'Kainos ir trukmė – orientacinės, pagal dabartinius pasirinkimus.'];
+      const notes = ['Dokumentas parengtas automatiškai pagal namo konfigūratoriaus projektą.', 'Brėžiniai – informaciniai; statybos leidimui reikalingas atestuoto architekto projektas.', offer === 'client' ? 'Kainos su PVM; pasiūlymas galioja iki ' + validTo + '.' : 'Kainos ir trukmė – orientacinės, pagal dabartinius pasirinkimus.'];
       notes.forEach((t, i) => T(t, M + 165 * K, 30 * K + H * 0.5 + 10 * K + i * 5 * FK));
     }
 
@@ -581,7 +689,7 @@
       doc.setFont(FN, 'normal'); doc.setFontSize(7.5 * fk); doc.setTextColor(...MUT);
       doc.text(lt(pname), pw - m, 8, { align: 'right' });
       doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(m, ph - 9, pw - m, ph - 9);
-      doc.text(lt('Namo konfigūratorius · ' + date), m, ph - 5);
+      doc.text(lt(brand + ' · ' + date + (offer === 'client' ? ' · Pasiūlymas ' + offerNo : offer === 'cost' ? ' · VIDINIS DOKUMENTAS' : '')), m, ph - 5);
       doc.setFont(FN, 'bold'); doc.setTextColor(...INK);
       doc.text(String(i) + ' / ' + total, pw - m, ph - 5, { align: 'right' });
     }

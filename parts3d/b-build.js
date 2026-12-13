@@ -142,6 +142,8 @@
         cur = Math.max(cur, op.s1);
       }
       if (Lw + e1 > cur + 0.5) pieces.push({ s0: cur, s1: Lw + e1, y0: 0, y1: hcm, kind: 'solid' });
+      const ATI = N.Attic && N.Attic.info(p);
+      if (ATI && ATI.li === li) { atticWall(ctx, li, { w, u, n, t, Lw, e0, e1, pieces, rPos, rNeg, meta, raw, reveal, facM, z0, L, wallMatFor }); continue; }
 
       for (const pc of pieces) {
         const y0 = M(z0 + pc.y0), y1 = M(z0 + pc.y1);
@@ -226,6 +228,123 @@
   }
   function r_tile(r) { return r.tile === null ? null : r.tile || defaultTile(r); }
 
+  /* ---------- Pastogė: sienos ir lubos po stogo nuožulna (N.Attic) ---------- */
+  /** Daugiakampio (s, y) apkarpymas juosta lo ≤ y ≤ hi. */
+  function clipYBand(poly, lo, hi) {
+    const clip = (pts, keep, yv) => {
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const A = pts[i], B = pts[(i + 1) % pts.length], ia = keep(A[1]), ib = keep(B[1]);
+        if (ia) out.push(A);
+        if (ia !== ib) { const k = (yv - A[1]) / (B[1] - A[1]); out.push([A[0] + (B[0] - A[0]) * k, yv]); }
+      }
+      return out;
+    };
+    let r = clip(poly, (y) => y >= lo - 1e-6, lo);
+    if (r.length >= 3) r = clip(r, (y) => y <= hi + 1e-6, hi);
+    return r.length >= 3 ? r : null;
+  }
+  /** Sienos gabalai pastogės aukšte: viršus seka stogo apačią (išorinės) arba lubas (vidinės). */
+  function atticWall(ctx, li, o) {
+    const { p, batch } = ctx;
+    const { w, u, n, t, Lw, e0, e1, pieces, rPos, rNeg, meta, raw, reveal, facM, z0, L, wallMatFor } = o;
+    const AT = N.Attic;
+    const mode = w.ext ? 'under' : 'ceil';
+    const P = (s, h, y) => new T.Vector3(M(w.a[0] + u[0] * s + n[0] * h), M(z0 + y), M(w.a[1] + u[1] * s + n[1] * h));
+    const U3 = new T.Vector3(u[0], 0, u[1]), N3 = new T.Vector3(n[0], 0, n[1]);
+    for (const pc of pieces) {
+      const prA = AT.wallProfile(p, w.a, w.b, -t / 2, pc.y1, pc.s0, pc.s1, mode);
+      const prB = AT.wallProfile(p, w.a, w.b, t / 2, pc.y1, pc.s0, pc.s1, mode);
+      const ss = [...new Set([...prA, ...prB].map((q) => +q.s.toFixed(2)))].sort((x, y) => x - y);
+      const hA = (s) => Math.max(pc.y0, AT.profAt(prA, s)), hB = (s) => Math.max(pc.y0, AT.profAt(prB, s));
+      if (ss.every((s) => hA(s) <= pc.y0 + 0.3 && hB(s) <= pc.y0 + 0.3)) continue;
+      // mūro dėžė su nuožulniu viršumi
+      for (let i = 1; i < ss.length; i++) {
+        const sa = ss[i - 1], sb = ss[i];
+        const a0 = hA(sa), a1 = hA(sb), b0 = hB(sa), b1 = hB(sb);
+        if (Math.max(a0, a1) > pc.y0 + 0.1) batch.poly(meta, raw, [P(sa, -t / 2, pc.y0), P(sb, -t / 2, pc.y0), P(sb, -t / 2, a1), P(sa, -t / 2, a0)].filter((q, k, arr) => k < 2 || arr[k].y > arr[0].y + 1e-5), N3.clone().negate());
+        if (Math.max(b0, b1) > pc.y0 + 0.1) batch.poly(meta, raw, [P(sa, t / 2, pc.y0), P(sb, t / 2, pc.y0), P(sb, t / 2, b1), P(sa, t / 2, b0)].filter((q, k, arr) => k < 2 || arr[k].y > arr[0].y + 1e-5), N3);
+        const topM = pc.kind === 'below' ? reveal : raw;
+        batch.poly(meta, topM, [P(sa, -t / 2, a0), P(sb, -t / 2, a1), P(sb, t / 2, b1)], UP);
+        batch.poly(meta, topM, [P(sa, -t / 2, a0), P(sb, t / 2, b1), P(sa, t / 2, b0)], UP);
+        if (pc.kind === 'above') batch.poly(meta, reveal, [P(sa, -t / 2, pc.y0), P(sb, -t / 2, pc.y0), P(sb, t / 2, pc.y0), P(sa, t / 2, pc.y0)], DOWN);
+      }
+      const end = (s, mat, dir) => {
+        const ha = hA(s), hb = hB(s);
+        if (Math.max(ha, hb) <= pc.y0 + 0.1) return;
+        batch.poly(meta, mat, [P(s, -t / 2, pc.y0), P(s, t / 2, pc.y0), P(s, t / 2, hb), P(s, -t / 2, ha)].filter((q, k, arr) => k < 2 || arr[k].y > arr[0].y + 1e-5), dir);
+      };
+      end(pc.s0, pc.kind === 'solid' && pc.s0 > -e0 + 0.5 ? reveal : raw, U3.clone().negate());
+      end(pc.s1, pc.kind === 'solid' && pc.s1 < Lw + e1 - 0.5 ? reveal : raw, U3);
+      // apdaila (abi pusės)
+      for (const sg of [1, -1]) {
+        const room = sg > 0 ? rPos : rNeg;
+        const hh = sg * (t / 2 + 0.25);
+        const nrm = new T.Vector3(n[0] * sg, 0, n[1] * sg);
+        const band = (pr, lo, hi, mat, m2) => {
+          const gg = m2.part === 'facade' ? 0.6 : 0;
+          for (let i = 1; i < pr.length; i++) {
+            const A = pr[i - 1], B = pr[i];
+            const poly = clipYBand([[A.s - gg, pc.y0 - gg], [B.s + gg, pc.y0 - gg], [B.s + gg, B.top + gg], [A.s - gg, A.top + gg]], lo - gg, hi + gg);
+            if (!poly) continue;
+            const pts = poly.map(([s, y]) => P(s, hh, y));
+            if (pts.length >= 3) batch.poly(m2, mat, pts, nrm);
+          }
+        };
+        if (room) {
+          const pr = AT.wallProfile(p, w.a, w.b, hh, Math.min(pc.y1, L.height), pc.s0, pc.s1, 'ceil');
+          const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
+          const tile = r_tile(room);
+          if (tile) {
+            const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+            band(pr, pc.y0, th, matOf(tile.mat, { overlay: true }), m2);
+            band(pr, Math.max(pc.y0, th), L.height, matOf(wallMatFor(room, w), { overlay: true }), m2);
+          } else band(pr, pc.y0, L.height, matOf(wallMatFor(room, w), { overlay: true }), m2);
+        } else if (w.ext) {
+          const pr = AT.wallProfile(p, w.a, w.b, hh, pc.y1, pc.s0, pc.s1, 'under');
+          band(pr, pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
+        }
+      }
+    }
+  }
+  /** Pastogės kambario lubos: nuožulnios po stogu, horizontalios (sąvaros) ties L.height. */
+  function atticCeil(ctx, li, r, mesh) {
+    const p = ctx.p, I = N.Attic && N.Attic.info(p);
+    if (!I || I.li !== li) return;
+    const ce = ctx.ceils[ctx.ceils.length - 1];
+    const z0 = zOf(p, li), yMax = M(z0 + I.H) - 0.003;
+    const yAt = (x, z) => Math.min(yMax, M(z0 + Math.max(0, N.Attic.ceilAt(p, x * 100, z * 100))) - 0.003);
+    ce.yAt = yAt;
+    ce.geo = (holes) => atticCeilGeo(r.pts, holes, yAt, yMax);
+    mesh.geometry.dispose();
+    mesh.geometry = ce.geo(ce.holes);
+  }
+  function atticCeilGeo(pts, holes, yAt, yMax) {
+    const g0 = flatGeo(pts, 0, holes);
+    const src = g0.index ? g0.toNonIndexed() : g0;
+    const A = src.attributes.position.array;
+    const out = [];
+    const flatP = (q) => yAt(q[0], q[1]) >= yMax - 0.002;
+    const rec = (a, b, c, d) => {
+      const lab = Math.hypot(a[0] - b[0], a[1] - b[1]), lbc = Math.hypot(b[0] - c[0], b[1] - c[1]), lca = Math.hypot(c[0] - a[0], c[1] - a[1]);
+      const mx = Math.max(lab, lbc, lca);
+      const ab = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], bc = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2], ca = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2];
+      const flat = [a, b, c, ab, bc, ca].every(flatP);
+      if (d < 9 && (mx > 1.2 || (mx > 0.15 && !flat))) {
+        rec(a, ab, ca, d + 1); rec(ab, b, bc, d + 1); rec(ca, bc, c, d + 1); rec(ab, bc, ca, d + 1);
+      } else out.push(a, b, c);
+    };
+    for (let i = 0; i < A.length; i += 9) rec([A[i], A[i + 2]], [A[i + 3], A[i + 5]], [A[i + 6], A[i + 8]], 0);
+    g0.dispose(); if (src !== g0) src.dispose();
+    const pos = new Float32Array(out.length * 3), uv = new Float32Array(out.length * 2);
+    out.forEach((q, k) => { pos[k * 3] = q[0]; pos[k * 3 + 1] = yAt(q[0], q[1]); pos[k * 3 + 2] = q[1]; uv[k * 2] = q[0]; uv[k * 2 + 1] = -q[1]; });
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    g.computeVertexNormals();
+    return g;
+  }
+
   /* ---------- Grindys, perdangos, lubos ---------- */
   function buildFloors(ctx, li) {
     const { p, root, dispose } = ctx;
@@ -258,6 +377,7 @@
       const cm = matOf(r.ceil || 'ceil-gk-white', { side: T.BackSide });
       const ce = new T.Mesh(flatGeo(r.pts, M(z0 + L.height) - 0.003, hc), cm);
       (ctx.ceils || (ctx.ceils = [])).push({ mesh: ce, room: r, level: li, y: M(z0 + L.height) - 0.003, holes: hc });
+      atticCeil(ctx, li, r, ce);
       ce.receiveShadow = true;
       Object.assign(ce.userData, { stage: 'interior', level: li, part: 'ceil', disposable: true });
       root.add(ce);

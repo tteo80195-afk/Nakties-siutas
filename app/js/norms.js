@@ -88,7 +88,25 @@
   }
   /** Langai ir durys kambario sienose. */
   function roomOpenings(p, r) {
-    return levelOpenings(p, r.level).filter((x) => x.rooms.some((q) => q.id === r.id));
+    return levelOpenings(p, r.level).filter((x) => x.rooms.some((q) => q.id === r.id)).concat(roofWins(p, r));
+  }
+  /** Stoglangiai virš kambario – kaip langai (šviesa, kryptis, evakuacija); palangė – lubų aukštis ties apatiniu kraštu. */
+  function roofWins(p, r) {
+    if (!N.roofWindows || r.level !== N.topLevel(p) || !(N.ROOF_TYPES[(p.roof || {}).type] || {}).pitched) return [];
+    return N.roofWindows(p).filter((w) => G.inPoly([w.x, w.y], r.pts)).map((w) => {
+      const d = N.ROOF_WIN[w.preset] || {};
+      const ww = +w.w || d.w || 78, hh = d.kind === 'dormer' ? 115 : +w.h || d.h || 118;
+      // kryptis žemyn šlaitu: lubų (stogo) aukščio gradientas
+      let dir = null, sill = 90;
+      if (N.Attic && N.Attic.info(p)) {
+        const f = (x, y) => N.Attic.under(p, x, y);
+        const gx = f(w.x + 10, w.y) - f(w.x - 10, w.y), gy = f(w.x, w.y + 10) - f(w.x, w.y - 10), gl = Math.hypot(gx, gy);
+        if (gl > 0.01 && isFinite(gl)) dir = [-gx / gl, -gy / gl];
+        const I = N.Attic.info(p), pitch = p.roof.type === 'mansard' ? 70 : I.pitch;
+        if (dir && d.kind !== 'dormer') sill = Math.round(Math.max(0, N.Attic.ceilAt(p, w.x + dir[0] * (hh / 2) * Math.cos((pitch * Math.PI) / 180), w.y + dir[1] * (hh / 2) * Math.cos((pitch * Math.PI) / 180))));
+      } else if (N.roofSlopeDir) dir = N.roofSlopeDir(p, w.x, w.y);
+      return { o: { kind: 'window', w: ww, h: hh, sill, style: 'single', level: r.level, roof: true }, wall: null, along: 0, rooms: [r], ext: true, roof: true, dir };
+    });
   }
 
   /* ---------- Laisvas aukštis po šlaitiniu stogu ---------- */
@@ -96,46 +114,12 @@
   // mansardos gyvenamajame kambaryje ≥ 2,3 m aukštis turi būti bent pusėje grindų ploto (STR 2.02.01).
   // Stogo geometrija – kaip 3D ir sąmatoje: šlaitas nuo išorinės sienos, mansardos apatinis šlaitas 72° iki h1 ≤ 1,7 m, viršus 18°.
   // Šlaito pradžia: viršutinio aukšto pusaukštės sienelės aukštis level.knee (cm, vidinis); jei jo nėra – stogas
-  // remiasi į pilno aukščio sienas (taip šiuo metu statoma 3D), todėl lubos visur lygios.
-  const pitchOf = (p) => {
-    const Rf = p.roof || {};
-    let a = Math.max(5, Math.min(60, +Rf.pitch || 35));
-    if (Rf.type === 'barn') a = Math.max(a, 40);
-    return a;
-  };
+  // remiasi į pilno aukščio sienas, todėl lubos visur lygios. Geometrija – N.Attic (attic.js), ta pati kaip 3D.
   function ceilingFn(p, li) {
-    const L = lvl(p, li);
-    const Rf = p.roof || {}, rt = N.ROOF_TYPES[Rf.type] || {};
-    if (li !== N.topLevel(p) || !rt.pitched || !(L.knee > 0) || L.knee >= L.height) return null;
-    const polys = N.levelPolys(p, li);
-    const rects = N.coverRects(polys);
-    const inside = (pt) => polys.some((q) => G.inPoly(pt, q));
-    const e = (p.settings.extWall || 40) / 2;
-    const tan = Math.tan((pitchOf(p) * Math.PI) / 180);
-    const mans = Rf.type === 'mansard', hip = mans || Rf.type === 'hip';
-    const t72 = Math.tan((72 * Math.PI) / 180), t18 = Math.tan((18 * Math.PI) / 180);
-    return (x, y) => {
-      let best = L.height;
-      for (const r of rects) {
-        const [x0, y0, x1, y1] = r;
-        if (x < x0 - 1 || x > x1 + 1 || y < y0 - 1 || y > y1 + 1) continue;
-        // atstumai iki išorinių kraštinių (vidinės – kur už kraštinės vėl namas – neskaičiuojamos)
-        const ext = (px, py) => !inside([px, py]);
-        const d = { x0: ext(x0 - 25, y) ? x - x0 : Infinity, x1: ext(x1 + 25, y) ? x1 - x : Infinity, y0: ext(x, y0 - 25) ? y - y0 : Infinity, y1: ext(x, y1 + 25) ? y1 - y : Infinity };
-        const alongX = x1 - x0 >= y1 - y0; // kraigas išilgai ilgesnės kraštinės
-        const dist = hip ? Math.min(d.x0, d.x1, d.y0, d.y1) : alongX ? Math.min(d.y0, d.y1) : Math.min(d.x0, d.x1);
-        if (!isFinite(dist)) continue;
-        if (dist < e) return -1; // išorinės sienos storyje
-        const dd = dist - e;
-        let h;
-        if (mans) {
-          const h1 = Math.min(170, (Math.min(x1 - x0, y1 - y0) / 2) * t72 * 0.6), ins = h1 / t72;
-          h = L.knee + Math.min(dd, ins) * t72 + Math.max(0, dd - ins) * t18;
-        } else h = L.knee + dd * tan;
-        best = Math.min(best, Math.max(0, h));
-      }
-      return best;
-    };
+    // bendra geometrija su 3D ir sąmata (attic.js); −1 – išorinės sienos storyje
+    const I = N.Attic && N.Attic.info(p);
+    if (!I || I.li !== li) return null;
+    return (x, y) => (N.Attic.inWall(p, x, y) ? -1 : Math.max(0, N.Attic.ceilAt(p, x, y)));
   }
   /** Kambario aukščių pasiskirstymas: {min, max, low (dalis < 1,6 m), okLiving (dalis ≥ 2,3 m), sloped}. */
   function roomHeights(p, r) {
@@ -545,6 +529,7 @@
   const scaleU = (u0, t0, t, lam) => 1 / (1 / u0 - t0 / 100 / lam + t / 100 / lam);
   /** Lango azimutas (0 – šiaurė, 90 – rytai) pagal išorinę sienos normalę ir p.site.north. */
   function windowAz(p, x) {
+    if (x.roof) return x.dir ? (Math.atan2(x.dir[0], -x.dir[1]) * 180) / Math.PI - ((p.site && +p.site.north) || 0) : 180;
     const w = x.wall, L = G.dist(w.a, w.b) || 1;
     const dx = (w.b[0] - w.a[0]) / L, dy = (w.b[1] - w.a[1]) / L;
     const q = openingPt(x), r = x.rooms[0];

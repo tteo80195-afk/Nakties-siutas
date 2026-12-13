@@ -679,9 +679,50 @@
   }
 
   /** Užbaigia: durų kryptys, sklypas, įvažiavimas, takai, medžiai, stogas, fasadas. */
+  /** Pastogės aukštas (N.Attic): pusaukštė sienelė knee; langai, kurie atsiremtų į nuožulnias lubas, keičiami stoglangiais. */
+  function atticize(knee) {
+    const top = N.topLevel(P), L = P.levels.find((l) => l.idx === top);
+    if (!L || !N.Attic || !N.Attic.eligible(P, top)) return;
+    L.knee = knee;
+    P._rev = (P._rev || 0) + 1;
+    const g = N.levelGeom(P, top), polys = N.levelPolys(P, top);
+    const mans = P.roof.type === 'mansard';
+    const sinP = Math.sin(((mans ? 70 : N.Attic.info(P).pitch) * Math.PI) / 180);
+    const drop = new Set(), add = [];
+    for (const o of P.openings) {
+      if (o.level !== top || o.kind !== 'window' || !N.Attic.windowClash(P, o)) continue;
+      const at = g.openings.find((x) => x.o === o);
+      if (!at || !at.wall) continue;
+      const w = at.wall, Lw = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
+      let n = [-u[1], u[0]];
+      const c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
+      if (!polys.some((q) => G.inPoly([c[0] + n[0] * (w.t / 2 + 20), c[1] + n[1] * (w.t / 2 + 20)], q))) n = [-n[0], -n[1]];
+      const room = P.rooms.find((r) => r.level === top && G.inPoly([c[0] + n[0] * (w.t / 2 + 20), c[1] + n[1] * (w.t / 2 + 20)], r.pts));
+      const preset = o.w >= 120 ? 'sky-78x140' : o.h <= 100 ? 'sky-78x118' : 'sky-78x140';
+      const def = N.ROOF_WIN[preset], cnt = o.w >= 120 ? 2 : 1;
+      const want = 110 + (def.h / 2) * sinP; // apatinis kraštas ~1,1 m nuo grindų (evakuacinis langas)
+      let dd = 0;
+      while (dd < 400 && N.Attic.ceilAt(P, c[0] + n[0] * (w.t / 2 + dd), c[1] + n[1] * (w.t / 2 + dd)) < want) dd += 5;
+      const bb = room ? G.bbox(room.pts) : null;
+      for (let k = 0; k < cnt; k++) {
+        const off = cnt > 1 ? (k - 0.5) * (def.w + 30) : 0;
+        let x = c[0] + n[0] * (w.t / 2 + dd) + u[0] * off, y = c[1] + n[1] * (w.t / 2 + dd) + u[1] * off;
+        if (bb && Math.abs(u[0]) > 0.7) x = N.clamp(x, bb.x0 + def.w / 2 + 15, bb.x1 - def.w / 2 - 15); // tik išilgai sienos
+        else if (bb) y = N.clamp(y, bb.y0 + def.w / 2 + 15, bb.y1 - def.w / 2 - 15);
+        add.push({ id: N.uid('w'), preset, x: Math.round(x), y: Math.round(y) });
+      }
+      drop.add(o);
+    }
+    if (!drop.size) return;
+    P.openings = P.openings.filter((o) => !drop.has(o));
+    P.roof.windows = (P.roof.windows || []).concat(add);
+    P._rev++;
+  }
+
   function finish(o) {
     P.levels.sort((a, b) => a.idx - b.idx);
     if (o.roof) Object.assign(P.roof, o.roof);
+    if (o.knee) atticize(o.knee);
     if (o.exterior) Object.assign(P.exterior, o.exterior);
     P.exterior.frame = TH.frameColor;
     // Sklypas
@@ -959,6 +1000,7 @@
       upper: { height: 250, x0: 0, top: [['bedroom', 'Miegamasis', 420], ['wardrobe', 'Drabužinė', 180, { via: 'prev', win: false }], ['kids', 'Vaikų kambarys', 380], ['bath', 'Vonia', '*']], bottom: [['kids', 'Vaikų kambarys', 420], ['kids', 'Vaikų kambarys', 400], ['storage', 'Sandėliukas', '*', { win: false }]] },
       dayFurn: { noIsland: true },
       theme: { day: 'fl-micro-grey', night: 'fl-oak-natural', bed: 'paint-sage', kids: 'paint-sky', fabric: '#b0623f', wood: '#c9a27a', kitchen: '#2d2e30', tile: 'tile-white-metro', wet: 'fl-tile-hex', frameColor: '#111214', frame: 'woodal', extDoorColor: '#111214', bigWin: 'Iki grindų' },
+      knee: 130, // siauras barnhouse (8,2 m): aukštesnė sienelė, kad kambariai liktų naudingi
       roof: { type: 'barn', pitch: 45, overhang: 0, cover: 'roof-seam-graphite' },
       exterior: { facade: 'fac-wood-thermo', upper: 'fac-wood-thermo', plinth: '#2b2b2b' }, fence: 'fence-wood',
     })
@@ -971,6 +1013,7 @@
       bottom: [['hall', 'Prieškambaris', 260, { ext: {} }], ['tech', 'Techninė patalpa', '*']],
       upper: { height: 250, top: [['bedroom', 'Miegamasis', 440], ['bath', 'Vonia', 280], ['kids', 'Vaikų kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 400], ['office', 'Kabinetas', 340], ['storage', 'Sandėliukas', '*', { win: false }]] },
       theme: { day: 'fl-oak-natural', night: 'fl-lam-oak', bed: 'paint-blush', kids: 'paint-mint', fabric: '#d8d0c4', wood: '#c9a27a', kitchen: '#d8cbb6', tile: 'tile-sand', frameColor: '#6b4a33', frame: 'pvcl', extDoorColor: '#6b4a33' },
+      knee: 100,
       roof: { type: 'mansard', pitch: 60, overhang: 50, cover: 'roof-ceramic-red' },
       exterior: { facade: 'fac-plaster-cream', upper: 'fac-plaster-cream', plinth: '#6b4535' }, fence: 'fence-wood',
     })
@@ -983,6 +1026,7 @@
       bottom: [['hall', 'Prieškambaris', 280, { ext: { type: 'ext-classic' } }], ['tech', 'Techninė patalpa', '*']],
       upper: { height: 250, top: [['bedroom', 'Miegamasis', 420], ['wardrobe', 'Drabužinė', 180, { via: 'prev', win: false }], ['bath', 'Vonia', 280], ['storage', 'Sandėliukas', '*', { win: false }]], bottom: [['kids', 'Vaikų kambarys', 400], ['kids', 'Vaikų kambarys', 400], ['bedroom', 'Svečių kambarys', '*']] },
       theme: { day: 'fl-herring-light', night: 'fl-oak-white', bed: 'paint-blue-mist', kids: 'paint-blush', fabric: '#e9e6df', wood: '#e4d6c2', kitchen: '#f2f2ef', tile: 'tile-white-metro', wet: 'fl-tile-hex', frameColor: '#ffffff', intDoor: 'int-panel', extDoor: 'ext-classic', extDoorColor: '#1f3a5f' },
+      knee: 100,
       roof: { type: 'gable', pitch: 45, overhang: 50, cover: 'roof-ceramic-engobe' },
       exterior: { facade: 'fac-plaster-white', upper: 'fac-plaster-white', plinth: '#55595f' }, fence: 'fence-wood',
     })
@@ -1208,6 +1252,7 @@
       wing: { w: 400, rooms: [['garage', 'Garažas', 620, { cars: 1 }]] },
       upper: { height: 250, top: [['bedroom', 'Miegamasis', 440], ['wardrobe', 'Drabužinė', 180, { via: 'prev', win: false }], ['bath', 'Vonia', 280, { via: 'prev' }], ['kids', 'Vaikų kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 420], ['bath', 'Vonia', 260], ['kids', 'Vaikų kambarys', 420], ['storage', 'Sandėliukas', '*', { win: false }]] },
       theme: { day: 'fl-herring-oak', night: 'fl-lam-oak', bed: 'paint-blush', kids: 'paint-mint', fabric: '#b0623f', wood: '#c9a27a', kitchen: '#f2f2ef', tile: 'tile-white-big', frameColor: '#ffffff', intDoor: 'int-panel' },
+      knee: 100,
       roof: { type: 'gable', pitch: 42, overhang: 50, cover: 'roof-concrete-brown' },
       exterior: { facade: 'fac-plaster-sand', upper: 'fac-plaster-sand', plinth: '#6b4535' },
     })
