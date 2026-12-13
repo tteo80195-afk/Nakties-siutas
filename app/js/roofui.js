@@ -1,0 +1,367 @@
+/* Namo konfigūratorius — stogo kraštinės, atskiri stogai ir plokščių stogų nustatymai (3 žingsnis „Išorė“).
+   Įkeliama po siteplan.js; praplečia N.App ir N.Plan2D metodus. Geometrija – roofgeo.js (N.RoofGeo).
+   Plane: spustelėjus stogo kraštą jis pažymimas; spustelėjus pažymėtą dar kartą – šlaitas ↔ frontonas. */
+(function () {
+  const N = window.N, A = N.App, P2 = N.Plan2D && N.Plan2D.prototype, RG = N.RoofGeo, G = N.G, esc = N.esc;
+  if (!A || !P2 || !RG) return;
+  const f1 = (v) => N.fmtN(v, 1);
+  const wrap = (obj, name, fn) => { const o = obj[name]; obj[name] = function (...a) { return fn.call(this, o, ...a); }; };
+  const KINDS = { roofedge: 1, roofpart: 1 };
+
+  const css = `
+  .r-edge{stroke:none;cursor:pointer;vector-effect:non-scaling-stroke}
+  .r-edge.slope{fill:rgba(42,111,176,.16)}
+  .r-edge.gable{fill:rgba(214,120,40,.30)}
+  .r-edge.half{fill:rgba(140,80,190,.26)}
+  .r-edge:hover{fill-opacity:1;stroke:#2d7ff9;stroke-width:1.5px}
+  .r-edge.on{stroke:#2d7ff9;stroke-width:3px}
+  .r-elab{font-weight:600;pointer-events:none;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round;fill:light-dark(#2a4d73,#9cc3ea)}
+  .r-elab.gable{fill:light-dark(#9a4f12,#f0b27a)}
+  .r-elab.half{fill:light-dark(#6a3796,#cfa6f0)}
+  .r-ln{fill:none;vector-effect:non-scaling-stroke;pointer-events:none}
+  .r-ln.ridge{stroke:light-dark(#3a3d41,#c9ccd1);stroke-width:1.6px}
+  .r-ln.hip{stroke:light-dark(#6b6f75,#a4a8ad);stroke-width:1.1px}
+  .r-ln.valley{stroke:#2a6fb0;stroke-width:1.4px;stroke-dasharray:6 3}
+  .r-ln.flash{stroke:#7a7f87;stroke-width:3px;stroke-linecap:round}
+  .r-part{fill:rgba(60,150,90,.07);stroke:#3c965a;stroke-width:1.6px;stroke-dasharray:7 4;vector-effect:non-scaling-stroke;cursor:pointer}
+  .r-part.on{stroke:#2d7ff9;stroke-width:3px;fill:rgba(45,127,249,.08)}
+  .r-plab{fill:#2f7a49;font-weight:700;pointer-events:none;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round}
+  .r-drain{fill:light-dark(#fff,#24272b);stroke:#2a6fb0;stroke-width:1.4px;vector-effect:non-scaling-stroke;pointer-events:none}
+  .r-fall{stroke:#2a6fb0;stroke-width:1.3px;fill:none;vector-effect:non-scaling-stroke;pointer-events:none}
+  .r-fallh{fill:#2a6fb0;pointer-events:none}
+  `;
+  const st = document.createElement('style');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  /* ---------- Pagalbinės ---------- */
+  const DIR_DEG = { N: 0, E: 90, S: 180, W: 270 };
+  const WIND = ['šiaurinis', 'šiaurės rytų', 'rytinis', 'pietryčių', 'pietinis', 'pietvakarių', 'vakarinis', 'šiaurės vakarų'];
+  const sideName = (p, dir) => {
+    const north = +((p.site || {}).north) || 0;
+    const b = (((DIR_DEG[dir] - north) % 360) + 360) % 360;
+    return WIND[Math.round(b / 45) % 8] + ' kraštas';
+  };
+  const FALLS = [['auto', 'Į vidurį (įlajos viduryje)'], ['N', 'Į viršų plane'], ['E', 'Į dešinę'], ['S', 'Į apačią'], ['W', 'Į kairę']];
+  const PARAPETS = [0, 30, 45, 60, 90];
+  const flatOf = (p) => !!(N.ROOF_TYPES[(p.roof || {}).type] || {}).flat;
+  const roofRec = (p, id) => RG.model(p).roofs.find((r) => r.id === id);
+  const fmtLen = (v) => f1(v) + ' m';
+  function qSummary(q) {
+    if (!q) return '';
+    const it = [];
+    if (q.area) it.push(`<div><b>${f1(q.area)} m²</b><span>stogo plotas</span></div>`);
+    if (q.ridge + q.top >= 0.1) it.push(`<div><b>${fmtLen(q.ridge + q.top)}</b><span>kraigai</span></div>`);
+    if (q.hip >= 0.1) it.push(`<div><b>${fmtLen(q.hip)}</b><span>briaunos</span></div>`);
+    if (q.valley >= 0.1) it.push(`<div><b>${fmtLen(q.valley)}</b><span>slėniai</span></div>`);
+    if (q.flash >= 0.1) it.push(`<div><b>${fmtLen(q.flash)}</b><span>apskarda prie sienos</span></div>`);
+    if (q.coping >= 0.1) it.push(`<div><b>${fmtLen(q.coping)}</b><span>parapeto skarda</span></div>`);
+    if (q.drains) it.push(`<div><b>${q.drains} vnt.</b><span>įlajos</span></div>`);
+    return it.length ? `<div class="kpi" style="margin-top:10px">${it.join('')}</div>` : '';
+  }
+  const qOf = (p, id) => { const Q = RG.quantities(p); return id === 'main' ? Q.main : Q.parts.find((q) => q.id === id); };
+  const chips = (list, cur, attr, extra = '') => `<div class="chips">${list.map(([k, v]) => `<button class="chip${String(cur) === String(k) ? ' on' : ''}" data-${attr}="${k}"${extra}>${esc(v)}</button>`).join('')}</div>`;
+  function flatBlock(R, target) {
+    const ph = RG.parapetH(R);
+    let h = `<h3 style="margin-top:10px">Parapetas</h3>${chips(PARAPETS.map((v) => [v, v ? v + ' cm' : 'Be parapeto']), ph, 'rpar', ` data-rt="${target}"`)}`;
+    h += `<h3 style="margin-top:8px">Nuolydis ${RG.FALL_PCT} % ir įlajos</h3>${chips(FALLS, R.fall && R.fall !== 'auto' ? R.fall : 'auto', 'rfall', ` data-rt="${target}"`)}`;
+    h += `<p class="mu">Vidinės įlajos su šildymu, skaičius – pagal plotą (1 įlaja ~150 m²), ir avarinis persipylimas per parapetą. ${ph ? 'Parapetas uždengiamas skarda.' : 'Be parapeto – stogo kraštas su lašų skarda.'}</p>`;
+    return h;
+  }
+
+  /* ---------- Skydeliai ---------- */
+  function roofExtra(app) {
+    const p = app.p, R = p.roof;
+    const m = RG.model(p);
+    let h = '';
+    if (m.main && m.main.pitched) {
+      const n = (R.edges || []).length;
+      h += `<p class="mu" style="margin-top:8px">Spustelėkite stogo kraštą plane: šlaitas, frontonas ar pusvalmis, kiekvienam kraštui – savas nuolydis.</p>`;
+      if (n) h += `<div class="row"><button class="btn" data-reall="1">Atstatyti visus kraštus (${n})</button></div>`;
+      h += qSummary(qOf(p, 'main'));
+    } else if (m.main && m.main.flat) {
+      h += flatBlock(R, 'main') + qSummary(qOf(p, 'main'));
+    }
+    return h;
+  }
+  function partsBlock(app) {
+    const p = app.p;
+    const P = RG.parts(p);
+    let h = `<div><h2>Atskiri stogai</h2>`;
+    if (P.length) h += '<div class="list">' + P.map((q) => { const Q = qOf(p, q.R.id); return `<button data-rpsel="${esc(q.R.id)}"><b style="font-weight:500">${esc(RG.partLabel(p, q.R))}</b><span>${Q && Q.area ? f1(Q.area) + ' m²' : ''}</span></button>`; }).join('') + '</div>';
+    else h += `<p class="mu">Žemesnis plokščias ar vienšlaitis stogas virš garažo ar priestato. Pasirinkite patalpas – jos išimamos iš pagrindinio stogo, sąmatoje atsiranda slėniai ir apskarda prie aukštesnės sienos.</p>`;
+    h += `<div class="row"><button class="btn" data-rpadd="1">Pridėti atskirą stogą</button></div></div>`;
+    return h;
+  }
+  function panelEdge(app, e) {
+    const p = app.p, R = RG.roofObj(p, e.roof) || {};
+    const rec = roofRec(p, e.roof);
+    const shed = rec && rec.type === 'shed';
+    const modes = Object.entries(RG.EDGE_MODES).filter(([k]) => !(shed && k === 'half'));
+    const base = R.pitch || 35;
+    let h = `<div><h2>Stogo kraštas</h2><p class="mu">${esc(sideName(p, e.dir))} · ${f1(Math.abs(e.s1 - e.s0) / 100)} m${e.roof !== 'main' ? ' · ' + esc(RG.partLabel(p, R)) : ''}</p>`;
+    h += `<div class="seg">${modes.map(([k, v]) => `<button class="${e.mode === k ? 'on' : ''}" data-remode="${k}">${v}</button>`).join('')}</div>`;
+    if (e.mode !== 'gable') h += `<label class="f">Kraštinės nuolydis: <b id="rep">${Math.round(e.pitch)}°</b><input id="f-repitch" type="range" min="10" max="60" step="1" value="${Math.round(e.pitch)}"></label><p class="mu">${e.set && (RG.edgeCfg(R.edges, e) || {}).pitch ? 'Savas nuolydis.' : `Kaip viso stogo (${base}°).`}</p>`;
+    else h += `<p class="mu">Frontonas – vertikali siena iki stogo. ${e.isEnd ? '' : 'Šlaitas šioje pusėje dingsta – stogas tampa nesimetriškas.'}</p>`;
+    h += `<div class="row">${e.set ? '<button class="btn" data-rereset="1">Kaip viso stogo</button>' : ''}${rec && rec.type !== 'hip' ? '<button class="btn" data-rerot="1">Pasukti kraigą</button>' : ''}<button class="btn" data-act="tool-select">Baigti</button></div>`;
+    h += `<p class="mu">Patarimas: spustelėkite pažymėtą kraštą dar kartą – šlaitas ir frontonas susikeičia.</p></div>`;
+    h += `<div><h2>Stogo kiekiai</h2>${qSummary(qOf(p, e.roof))}</div>`;
+    return h;
+  }
+  function panelPart(app, R) {
+    const p = app.p;
+    const q = RG.parts(p).find((x) => x.R === R);
+    const lvl = q ? N.levelName(q.level) : '';
+    const t = RG.PART_TYPES[R.type] ? R.type : 'flat';
+    let h = `<div><h2>Atskiras stogas</h2><p class="mu">${esc(RG.partLabel(p, R))}${lvl ? ' · ' + esc(lvl) : ''}</p>`;
+    h += `<h3>Tipas</h3>${chips(Object.entries(RG.PART_TYPES), t, 'rptype')}`;
+    if (t !== 'flat') {
+      const pitch = Math.round(R.pitch || (t === 'shed' ? 10 : 30)), ov = R.overhang != null ? +R.overhang : 30;
+      h += `<div class="g2"><label class="f">Nuolydis: <b id="rpp">${pitch}°</b><input id="f-rppitch" type="range" min="5" max="45" step="1" value="${pitch}"></label><label class="f">Karnizas: <b id="rpo">${ov} cm</b><input id="f-rpov" type="range" min="0" max="80" step="5" value="${ov}"></label></div>`;
+      if (t === 'shed') h += `<h3 style="margin-top:8px">Šlaitas žemėja</h3>${chips([['auto', 'Nuo namo'], ['N', 'Į viršų plane'], ['E', 'Į dešinę'], ['S', 'Į apačią'], ['W', 'Į kairę']], R.dir || 'auto', 'rpdir')}`;
+      h += `<p class="mu">Kraštus galima keisti plane taip pat kaip pagrindinio stogo.</p>`;
+    } else {
+      h += `<h3 style="margin-top:8px">Danga</h3>${chips(Object.entries(RG.FINISHES), R.finish || 'membrane', 'rpfin')}`;
+      h += flatBlock(R, R.id);
+    }
+    h += `<div class="row"><button class="btn" data-rprooms="1">Keisti patalpas</button><button class="btn danger" data-rpdel="1">Pašalinti</button></div></div>`;
+    h += `<div><h2>Kiekiai</h2>${qSummary(qOf(p, R.id))}<p class="mu">Sandūra su aukštesne siena uždengiama apskarda; slėniai – kur stogai susikerta.</p></div>`;
+    return h;
+  }
+
+  /* Patalpų pasirinkimo langas atskiram stogui. */
+  function eligibleRooms(p) {
+    const top = N.topLevel(p);
+    return p.rooms.filter((r) => r.level >= 0 && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && (r.level === top || N.coverRects([r.pts], N.levelPolys(p, r.level + 1)).length));
+  }
+  A.roofPartDialog = function (R) {
+    const p = this.p;
+    const rooms = eligibleRooms(p);
+    if (!rooms.length) { this.toast('Nėra patalpų, virš kurių galima atskiras stogas.'); return; }
+    const taken = new Set();
+    RG.parts(p).forEach((q) => { if (q.R !== R) q.rooms.forEach((r) => taken.add(r.id)); });
+    const cur = new Set(R ? R.rooms : rooms.filter((r) => r.type === 'garage' && !taken.has(r.id)).map((r) => r.id));
+    const byL = {};
+    rooms.forEach((r) => { (byL[r.level] = byL[r.level] || []).push(r); });
+    let h = `<h2>${R ? 'Atskiro stogo patalpos' : 'Atskiras stogas'}</h2><p class="mu">Pažymėkite vieno aukšto patalpas (pvz., garažą). Žemesniame aukšte – tik tos, virš kurių nėra kito aukšto.</p>`;
+    Object.keys(byL).sort((a, b) => a - b).forEach((li) => {
+      h += `<h3 style="margin-top:8px">${esc(N.levelName(+li))}</h3>` + byL[li].map((r) => `<label class="f"><span><input type="checkbox" name="rr" value="${esc(r.id)}" ${cur.has(r.id) ? 'checked' : ''} ${taken.has(r.id) ? 'disabled' : ''}> ${esc(r.name || (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa')} <span class="mu">${f1(N.roomArea(r))} m²${taken.has(r.id) ? ' · jau kitame stoge' : ''}</span></span></label>`).join('');
+    });
+    if (!R) h += `<label class="f">Stogo tipas<select name="rt">${Object.entries(RG.PART_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>`;
+    h += `<div class="row"><button class="btn primary" value="ok">${R ? 'Išsaugoti' : 'Sukurti'}</button><button class="btn" value="no">Atšaukti</button></div>`;
+    this.dialog(h, (v, f) => {
+      if (v !== 'ok') return;
+      const ids = [...f.querySelectorAll('input[name=rr]:checked')].map((i) => i.value);
+      if (!ids.length) { this.toast('Nepažymėta nė viena patalpa.'); return; }
+      const lv = p.rooms.find((r) => r.id === ids[0]).level;
+      const same = ids.filter((id) => p.rooms.find((r) => r.id === id).level === lv);
+      if (same.length < ids.length) this.toast('Atskiras stogas dengia vieno aukšto patalpas – kitų aukštų patalpos praleistos.');
+      p.roofs = Array.isArray(p.roofs) ? p.roofs : [];
+      if (R) R.rooms = same;
+      else {
+        const type = (f.querySelector('select[name=rt]') || {}).value || 'flat';
+        R = { id: N.uid('rf'), rooms: same, type, pitch: type === 'shed' ? 10 : 30, overhang: 30, finish: 'membrane', parapet: 45, fall: 'auto' };
+        p.roofs.push(R);
+      }
+      this.commit();
+      this.select({ kind: 'roofpart', id: R.id });
+    });
+  };
+
+  /* ---------- App: pasirinkimas ---------- */
+  wrap(A, 'selObj', function (orig) {
+    const s = this.sel;
+    if (s && s.kind === 'roofedge') return RG.findEdge(this.p, s);
+    if (s && s.kind === 'roofpart') return (this.p.roofs || []).find((r) => r.id === s.id) || null;
+    return orig.call(this);
+  });
+  wrap(A, 'deleteSel', function (orig) {
+    const s = this.sel;
+    if (!s || !KINDS[s.kind]) return orig.call(this);
+    if (this.locked) return this.lockedToast();
+    const p = this.p;
+    if (s.kind === 'roofpart') { p.roofs = (p.roofs || []).filter((r) => r.id !== s.id); this.sel = null; return this.commit(); }
+    const e = this.selObj(), R = e && RG.roofObj(p, e.roof);
+    if (e && R) { RG.setEdge(R, e, null); this.commit(); }
+  });
+  wrap(A, 'duplicateSel', function (orig) {
+    if (this.sel && KINDS[this.sel.kind]) return;
+    return orig.call(this);
+  });
+  wrap(A, 'panelSel', function (orig) {
+    const s = this.sel;
+    if (s && KINDS[s.kind]) {
+      const o = this.selObj();
+      if (!o) { this.sel = null; return this.panelExt(); }
+      return s.kind === 'roofedge' ? panelEdge(this, o) : panelPart(this, o);
+    }
+    return orig.call(this);
+  });
+  wrap(A, 'panelExt', function (orig) {
+    let h = orig.call(this);
+    if (KINDS[this.plan.tool] || this.plan.tool === 'roofwin' || this.plan.tool === 'epoint') return h;
+    try {
+      const x = roofExtra(this);
+      const i = h.indexOf('<h2 style="margin-top:14px">Danga</h2>');
+      if (x && i > 0) h = h.slice(0, i) + x + h.slice(i);
+      const j = h.indexOf('<div><h2>Fasadas</h2>');
+      const pb = partsBlock(this);
+      h = j > 0 ? h.slice(0, j) + pb + h.slice(j) : h + pb;
+    } catch (e) { console.error('roofui panel', e); }
+    return h;
+  });
+
+  /* ---------- App: veiksmai ---------- */
+  const edgeOp = (app, fn) => {
+    const e = app.selObj();
+    const R = e && RG.roofObj(app.p, e.roof);
+    if (!e || !R) return;
+    fn(e, R);
+    app.commit();
+    // kraštinė galėjo pasislinkti (kitas stačiakampis) – pasirinkimą laikome pagal tą pačią vietą
+    app.sel = { kind: 'roofedge', roof: e.roof, dir: e.dir, at: e.at, m: (e.s0 + e.s1) / 2 };
+    app.renderPanel();
+    app.plan.render();
+  };
+  function toggleEdge(app) {
+    edgeOp(app, (e, R) => {
+      const next = e.mode === 'gable' ? 'slope' : 'gable';
+      const c = RG.edgeCfg(R.edges, e);
+      if (next === e.def && !(c && c.pitch)) RG.setEdge(R, e, null);
+      else RG.setEdge(R, e, { mode: next });
+    });
+  }
+  function rotateRidge(app) {
+    edgeOp(app, (e, R) => {
+      const same = RG.edges(app.p).filter((x) => x.roof === e.roof && x.rect === e.rect);
+      const endMode = (same.find((x) => x.isEnd) || {}).mode || 'gable';
+      const sideMode = (same.find((x) => !x.isEnd) || {}).mode || 'slope';
+      if (endMode === sideMode) { app.toast('Visi kraštai vienodi – kraigo kryptis nesikeičia. Pakeiskite kurį nors kraštą į frontoną.'); return; }
+      same.forEach((x) => RG.setEdge(R, x, { mode: x.isEnd ? sideMode : endMode }));
+    });
+  }
+  wrap(A, 'panelClick', function (orig, e) {
+    const b = e.target.closest('button');
+    const d = b ? b.dataset : {};
+    const mine = d.remode || d.rereset || d.rerot || d.reall || d.rpar != null || d.rfall || d.rpadd || d.rpsel || d.rptype || d.rpdir || d.rpfin || d.rprooms || d.rpdel;
+    if (!mine) return orig.call(this, e);
+    const p = this.p;
+    if (d.rpsel) return this.select({ kind: 'roofpart', id: d.rpsel });
+    if (this.locked) return this.lockedToast();
+    if (d.rpadd) return this.roofPartDialog(null);
+    if (d.reall) { p.roof.edges = []; return this.commit(); }
+    if (d.rpar != null || d.rfall) {
+      const R = d.rt === 'main' ? p.roof : (p.roofs || []).find((r) => r.id === d.rt);
+      if (!R) return;
+      if (d.rpar != null) R.parapet = +d.rpar; else R.fall = d.rfall;
+      return this.commit();
+    }
+    if (d.remode) return edgeOp(this, (ed, R) => RG.setEdge(R, ed, { mode: d.remode }));
+    if (d.rereset) return edgeOp(this, (ed, R) => RG.setEdge(R, ed, null));
+    if (d.rerot) return rotateRidge(this);
+    const R = this.sel && this.sel.kind === 'roofpart' ? this.selObj() : null;
+    if (!R) return;
+    if (d.rprooms) return this.roofPartDialog(R);
+    if (d.rpdel) { p.roofs = (p.roofs || []).filter((r) => r !== R); this.sel = null; return this.commit(); }
+    if (d.rptype) { R.type = d.rptype; if (d.rptype !== 'flat' && !R.pitch) R.pitch = d.rptype === 'shed' ? 10 : 30; if (d.rptype === 'shed' && R.pitch > 25) R.pitch = 10; R.edges = []; return this.commit(); }
+    if (d.rpdir) { R.dir = d.rpdir === 'auto' ? undefined : d.rpdir; if (!R.dir) delete R.dir; return this.commit(); }
+    if (d.rpfin) { R.finish = d.rpfin; return this.commit(); }
+  });
+  wrap(A, 'panelInput', function (orig, e, live) {
+    const el = e.target, id = el.id;
+    if (id !== 'f-repitch' && id !== 'f-rppitch' && id !== 'f-rpov') return orig.call(this, e, live);
+    if (this.locked) return this.lockedToast();
+    const v = +el.value;
+    if (id === 'f-repitch') {
+      const ed = this.selObj(), R = ed && RG.roofObj(this.p, ed.roof);
+      if (!ed || !R) return;
+      RG.setEdge(R, ed, { mode: ed.mode, pitch: v });
+      const o = document.getElementById('rep'); if (o) o.textContent = v + '°';
+    } else {
+      const R = this.selObj();
+      if (!R) return;
+      if (id === 'f-rppitch') { R.pitch = v; const o = document.getElementById('rpp'); if (o) o.textContent = v + '°'; }
+      else { R.overhang = v; const o = document.getElementById('rpo'); if (o) o.textContent = v + ' cm'; }
+    }
+    this.plan.renderSoon();
+    if (!live) { this.commit(); return; }
+    this.changedQuiet(true);
+  });
+
+  /* ---------- Planas ---------- */
+  wrap(P2, 'hit', function (orig, e) {
+    const el = e.target.closest && e.target.closest('[data-k]');
+    if (el && el.dataset.k === 're') return { kind: 'roofedge', roof: el.dataset.roof, dir: el.dataset.dir, at: +el.dataset.at, m: +el.dataset.m };
+    if (el && el.dataset.k === 'rp') return { kind: 'roofpart', id: el.dataset.id };
+    return orig.call(this, e);
+  });
+  const sameEdge = (a, b) => a && b && a.kind === 'roofedge' && a.roof === b.roof && a.dir === b.dir && Math.abs(a.at - b.at) < 1 && Math.abs(a.m - b.m) < 60;
+  wrap(P2, 'downSelect', function (orig, e, w) {
+    const h = this.hit(e);
+    if (h && KINDS[h.kind]) {
+      const app = this.app;
+      if (h.kind === 'roofedge' && sameEdge(app.sel, h) && !app.locked) return toggleEdge(app);
+      app.select(h);
+      return;
+    }
+    return orig.call(this, e, w);
+  });
+
+  function layer(pl) {
+    const p = pl.p, app = pl.app, s = pl.view.s;
+    if (app.step !== 'ext') return '';
+    const tool = pl.tool || 'select';
+    if (tool !== 'select') return '';
+    const fz = (px) => (px / s).toFixed(1);
+    const m = RG.model(p);
+    const sel = app.sel;
+    const P = (q) => q[0].toFixed(1) + ',' + q[1].toFixed(1);
+    let out = '';
+    // atskirų stogų kontūrai
+    RG.parts(p).forEach((q) => {
+      const on = sel && sel.kind === 'roofpart' && sel.id === q.R.id;
+      q.rooms.forEach((r) => { out += `<polygon class="r-part${on ? ' on' : ''}" data-k="rp" data-id="${esc(q.R.id)}" points="${r.pts.map(P).join(' ')}"/>`; });
+    });
+    for (const r of m.roofs) {
+      if (r.legacy) continue;
+      const L = r.lines || {};
+      const seg = (cls, list) => { if (list && list.length) out += `<path class="r-ln ${cls}" d="${list.map((l) => `M${l.a[0].toFixed(1)} ${l.a[1].toFixed(1)}L${l.b[0].toFixed(1)} ${l.b[1].toFixed(1)}`).join('')}"/>`; };
+      seg('ridge', (L.ridge || []).concat(L.top || []));
+      seg('hip', L.hip);
+      seg('valley', L.valley);
+      seg('flash', L.flash);
+      (r.drains || []).forEach((d) => { out += `<circle class="r-drain" cx="${d[0].toFixed(1)}" cy="${d[1].toFixed(1)}" r="${(5 / s).toFixed(1)}"/>`; });
+      (r.arrows || []).forEach((a) => {
+        const dx = a.b[0] - a.a[0], dy = a.b[1] - a.a[1], l = Math.hypot(dx, dy) || 1, u = [dx / l, dy / l], hh = 8 / s;
+        out += `<path class="r-fall" d="M${P(a.a)}L${P(a.b)}"/><path class="r-fallh" d="M${P(a.b)}L${P([a.b[0] - u[0] * hh * 1.6 - u[1] * hh * 0.7, a.b[1] - u[1] * hh * 1.6 + u[0] * hh * 0.7])}L${P([a.b[0] - u[0] * hh * 1.6 + u[1] * hh * 0.7, a.b[1] - u[1] * hh * 1.6 - u[0] * hh * 0.7])}Z"/>`;
+        out += `<text class="r-elab" x="${((a.a[0] + a.b[0]) / 2 + u[1] * 10 / s).toFixed(1)}" y="${((a.a[1] + a.b[1]) / 2 - u[0] * 10 / s).toFixed(1)}" text-anchor="middle" style="font-size:${fz(10)}px">${RG.FALL_PCT} %</text>`;
+      });
+      if (r.part) {
+        const c = r.flat && r.slabs && r.slabs[0] ? G.centroid(r.slabs[0].pts) : r.faces && r.faces[0] ? G.centroid(r.faces[0].pts.map((q) => [q[0], q[1]])) : null;
+        if (c) out += `<text class="r-plab" x="${c[0].toFixed(1)}" y="${(c[1] + 22 / s).toFixed(1)}" text-anchor="middle" style="font-size:${fz(11)}px">${esc(r.flat ? RG.FINISHES[r.finish] || 'Plokščias' : RG.PART_TYPES[r.type] + ' ' + Math.round(r.R.pitch || 0) + '°')}</text>`;
+      }
+      // kraštinės
+      for (const e of r.edges || []) {
+        const on = sameEdge(sel, { kind: 'roofedge', roof: e.roof, dir: e.dir, at: e.at, m: (e.s0 + e.s1) / 2 }) || (sel && sel.kind === 'roofedge' && RG.findEdge(p, sel) === e);
+        out += `<polygon class="r-edge ${e.mode}${on ? ' on' : ''}" data-k="re" data-roof="${esc(e.roof)}" data-dir="${e.dir}" data-at="${e.at}" data-m="${((e.s0 + e.s1) / 2).toFixed(0)}" points="${e.band.map(P).join(' ')}"><title>${esc(sideName(p, e.dir))}: ${RG.EDGE_MODES[e.mode] || ''}</title></polygon>`;
+        const mx = (e.band[0][0] + e.band[1][0] + e.band[2][0] + e.band[3][0]) / 4, my = (e.band[0][1] + e.band[1][1] + e.band[2][1] + e.band[3][1]) / 4;
+        const Ls = Math.abs(e.s1 - e.s0) * s;
+        if (Ls < 70) continue;
+        const txt = e.mode === 'gable' ? 'Frontonas' : (e.mode === 'half' ? 'Pusvalmis ' : 'Šlaitas ') + Math.round(e.pitch) + '°';
+        const vert = e.dir === 'W' || e.dir === 'E';
+        out += `<text class="r-elab ${e.mode}" x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" dominant-baseline="central" style="font-size:${fz(10)}px"${vert ? ` transform="rotate(-90 ${mx.toFixed(1)} ${my.toFixed(1)})"` : ''}>${txt}</text>`;
+      }
+    }
+    return out;
+  }
+  wrap(P2, 'render', function (orig) {
+    orig.call(this);
+    if (!this.p) return;
+    let L;
+    try { L = layer(this); } catch (e) { console.error('roofui layer', e); return; }
+    if (!L) return;
+    const g = this.svg.querySelector(':scope > g');
+    if (g) g.insertAdjacentHTML('beforeend', L);
+  });
+  void flatOf;
+})();

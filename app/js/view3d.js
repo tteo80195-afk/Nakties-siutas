@@ -5417,8 +5417,10 @@
           const cut = this.cutaway && !walk;
           const cp = cam.position;
           const k = dayIn ? 0.6 : n * 1.15;
-          // biblioteka šviestuvą kiekvienam mėginiui renkasi atsitiktinai – paliekame artimiausius 12
-          this.lamps.filter((l) => (furnOk || l.kind === 'wall') && !(cut && l.level > this.focus) && (!dayIn || (l.level === this.walk.level && l.kind !== 'out' && l.kind !== 'wall')))
+          // biblioteka šviestuvą kiekvienam mėginiui renkasi atsitiktinai – viduje paliekame tik šio kambario šviestuvus, lauke – artimiausius 12
+          const camRoom = walk && this.p ? this.p.rooms.find((rm) => rm.level === this.walk.level && !N.isOutdoor(rm) && rm.pts.length >= 3 && G.inPoly([cp.x * 100, cp.z * 100], rm.pts)) : null;
+          const inRoom = (l) => !camRoom || G.inPoly([l.x * 100, l.z * 100], camRoom.pts);
+          this.lamps.filter((l) => (!walk || inRoom(l)) && (furnOk || l.kind === 'wall') && !(cut && l.level > this.focus) && (!dayIn || (l.level === this.walk.level && l.kind !== 'out' && l.kind !== 'wall')))
             .map((l) => ({ l, d: (l.x - cp.x) ** 2 + (l.y - cp.y) ** 2 + (l.z - cp.z) ** 2 + (walk && l.level !== this.walk.level ? 900 : 0) }))
             .sort((a, b) => a.d - b.d).slice(0, 12).map((e) => e.l).forEach((l) => {
             const L = new T.PointLight('#ffcf98', l.power * k, 0, 2);
