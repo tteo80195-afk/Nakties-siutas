@@ -89,7 +89,7 @@
   const SKY_PAL = {
     day: { top: '#5d8fc9', hor: '#dfe9f2', gnd: '#a59a86', hemiS: '#e4efff', hemiG: '#8d806a', sun: '#fff3e2' },
     gold: { top: '#6a8cc6', hor: '#f6c69a', gnd: '#8f7a64', hemiS: '#ffd9b8', hemiG: '#7a6650', sun: '#ff9a4e' },
-    night: { top: '#060b16', hor: '#162238', gnd: '#121110', hemiS: '#34466a', hemiG: '#13110e', sun: '#9fb4ff' },
+    night: { top: '#07101f', hor: '#1c2b46', gnd: '#141413', hemiS: '#3d5480', hemiG: '#161512', sun: '#a9bcff' },
   };
   /** Apšvietimo būsena pagal saulės aukštį (laipsniais). */
   function lightState(alt) {
@@ -100,7 +100,7 @@
       night, gold,
       top: pick('top'), hor: pick('hor'), gnd: pick('gnd'), hemiS: pick('hemiS'), hemiG: pick('hemiG'), sunC: pick('sun'),
       sunI: 2.8 * smooth(-1.5, 8, alt) * (0.75 + 0.25 * smooth(10, 40, alt)),
-      hemiI: 0.35 * (1 - night) + 0.1 * night,
+      hemiI: 0.35 * (1 - night) + 0.16 * night,
     };
   }
   const LAMP_MODELS = { ceilingLight: 'ceil', pendant: 'ceil', floorLamp: 'floor', gardenLamp: 'out' };
@@ -829,7 +829,7 @@
       const beta = (az + d.north) * D2R, a = alt * D2R;
       this.sunDir.set(Math.cos(a) * Math.sin(beta), Math.sin(a), -Math.cos(a) * Math.cos(beta)).normalize();
       this.sun.color.copy(ls.sunC);
-      this.sun.intensity = moon ? 0.25 * ls.night : ls.sunI;
+      this.sun.intensity = moon ? 0.4 * ls.night : ls.sunI;
       const u = this.sky.material.uniforms;
       u.top.value = ls.top; u.hor.value = ls.hor; u.gnd.value = ls.gnd;
       this.scene.fog.color.copy(ls.hor);
@@ -931,7 +931,9 @@
       const st = this.stage;
       const furnOk = !st || (st.done && st.done.has('furniture'));
       const walkLv = this.mode === 'walk' ? this.walk.level : null;
-      const vis = furnOk ? this.lamps.filter((l) => !(cut && l.level > this.focus)) : [];
+      // iš lauko (be pjūvio) vidaus šviesos nesimato – jas atstoja šviečiantys langai; kitaip šviesa prasiskverbtų pro sienas
+      const outside = this.mode !== 'walk' && !cut;
+      const vis = furnOk ? this.lamps.filter((l) => (outside ? l.kind === 'out' : !(cut && l.level > this.focus))) : [];
       const d2 = (l) => (l.x - c.x) ** 2 + (l.y - c.y) ** 2 * 4 + (l.z - c.z) ** 2 + (walkLv != null && l.level !== walkLv && l.kind !== 'out' ? 400 : 0);
       vis.sort((a, b) => d2(a) - d2(b));
       this.lampLights.forEach((L, i) => {

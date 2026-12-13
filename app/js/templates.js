@@ -173,7 +173,9 @@
     const [st, len] = freeSpan(r, side);
     const w = o.w || presetOf(preset).w;
     while (n > 0 && len < n * w + (n + 1) * 45) n--;
-    if (n <= 0 && len >= Math.min(60, w) + 90) { win(r, side, len >= w + 90 ? preset : 'Mažas', Object.assign({}, o, { at: Math.round(st + len / 2) })); return; }
+    // netelpa – imame didžiausią telpantį (gyvenamiesiems kambariams ne „Mažas“, kad užtektų šviesos)
+    const fallback = len >= w + 90 ? preset : w > 90 && len >= 240 ? 'Dvivėris' : w > 90 && len >= 180 ? 'Standartinis' : 'Mažas';
+    if (n <= 0 && len >= Math.min(60, w) + 90) { win(r, side, fallback, Object.assign({}, o, { at: Math.round(st + len / 2) })); return; }
     for (let i = 0; i < n; i++) win(r, side, preset, Object.assign({}, o, { at: Math.round(st + (len * (i + 0.5)) / n) }));
   }
   function shared(A0, B0) {
@@ -461,7 +463,8 @@
       const iv = { start: [x + 22, x + 22 + dw], end: [x + w - 22 - dw, x + w - 22] };
       const av = isTop ? o.avoid : o.avoidS;
       if (!av) return isTop ? 'start' : 'start';
-      const ok = (k) => iv[k][1] < av[0] - 10 || iv[k][0] > av[1] + 10;
+      const avs = Array.isArray(av[0]) ? av : [av];
+      const ok = (k) => avs.every((a) => iv[k][1] < a[0] - 10 || iv[k][0] > a[1] + 10);
       if (ok('start')) return 'start';
       if (ok('end')) return 'end';
       return 'start';
@@ -504,7 +507,7 @@
         } else if (sp.win !== false) {
           const preset = sp.win || defaultWin(r.type);
           if (preset) {
-            const n = sp.wins || (r._rect.w >= 520 && ['bedroom', 'living', 'kitchen', 'office', 'dining'].includes(r.type) ? 2 : 1);
+            const n = sp.wins || (r._rect.w >= 520 && ['bedroom', 'kids', 'living', 'kitchen', 'office', 'dining'].includes(r.type) ? 2 : 1);
             wins(r, outer, n, preset);
           }
         }
@@ -574,6 +577,9 @@
         stairsAt(1, up2.cor, u.stairs || 'stairs-straight', 'end');
       }
     }
+    // Laiptai į eksploatuojamą stogą: viršutiniame aukšte, koridoriaus pradžioje
+    let avoidR = null;
+    if (o.roofStairs && up) avoidR = stairsAt(up2 ? 2 : 1, (up2 || up).cor, o.roofStairs, 'start');
     let avoidB = null;
     if (o.basement) {
       const b = o.basement;
@@ -601,8 +607,8 @@
     }
     const av0 = avoid && avoidB ? [Math.min(avoid[0], avoidB[0]), Math.max(avoid[1], avoidB[1])] : avoid || avoidB;
     dressBands(g, { avoid: av0 });
-    if (up) dressBands(up, { avoid });
-    if (up2) dressBands(up2, { avoid });
+    if (up) dressBands(up, { avoid: avoidR && !up2 ? [avoid, avoidR] : avoid });
+    if (up2) dressBands(up2, { avoid: avoidR ? [avoid, avoidR] : avoid });
     if (bas) dressBands(bas, { avoid: avoidB });
     // Dienos zona
     if (day) {
@@ -870,7 +876,7 @@
       id: 'jaukus-80', name: 'Jaukus dviejų miegamųjų', W: 1320, D: 880, Lw: 560, Ht: 380, Cw: 150,
       top: [['bedroom', 'Miegamasis', 380], ['kids', 'Vaikų kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 230, { ext: {} }], ['bath', 'Vonia', 270, { fo: { washer: true } }], ['tech', 'Techninė patalpa', '*']],
-      theme: { day: 'fl-oak-white', night: 'fl-oak-white', bed: 'paint-blue-mist', kids: 'paint-mint', fabric: '#d8d0c4', wood: '#e4d6c2', tile: 'tile-sand', wet: 'fl-tile-beige', frameColor: '#ffffff', extDoor: 'ext-classic', extDoorColor: '#2f3338' },
+      theme: { day: 'fl-oak-white', night: 'fl-oak-white', bed: 'paint-blue-mist', kids: 'paint-mint', fabric: '#d8d0c4', wood: '#e4d6c2', tile: 'tile-sand', wet: 'fl-tile-beige', frameColor: '#ffffff', extDoor: 'ext-classic', extDoorColor: '#2f3338', frame: 'pvcA' },
       roof: { type: 'gable', pitch: 35, overhang: 50, cover: 'roof-concrete-graphite' },
       exterior: { facade: 'fac-plaster-white', plinth: '#55595f' },
     })
@@ -881,7 +887,7 @@
       id: 'seimos-100', name: 'Šeimos namas', W: 1500, D: 960, Lw: 580, Ht: 420, Cw: 150,
       top: [['bedroom', 'Tėvų miegamasis', 380], ['kids', 'Vaikų kambarys', 270], ['kids', 'Vaikų kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 250, { ext: {} }], ['wc', 'WC', 140], ['bath', 'Vonia', 280], ['tech', 'Techninė patalpa', '*']],
-      theme: { day: 'fl-oak-natural', night: 'fl-lam-oak', kids: 'paint-sky', bed: 'paint-sand', fabric: '#3e4a5c', wood: '#c9a27a', kitchen: '#3b3f45', tile: 'tile-grey-big', frameColor: '#2f3338' },
+      theme: { day: 'fl-oak-natural', night: 'fl-lam-oak', kids: 'paint-sky', bed: 'paint-sand', fabric: '#3e4a5c', wood: '#c9a27a', kitchen: '#3b3f45', tile: 'tile-grey-big', frameColor: '#2f3338', frame: 'pvcA' },
       roof: { type: 'gable', pitch: 30, overhang: 60, cover: 'roof-concrete-brown' },
       exterior: { facade: 'fac-plaster-cream', accent: 'fac-wood-natural', plinth: '#55595f' },
     })
@@ -990,7 +996,7 @@
       upper: { height: 280, top: [['bedroom', 'Miegamasis', 420], ['bath', 'Vonia', 280], ['office', 'Darbo kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 360], ['wardrobe', 'Drabužinė', 180, { win: false }], ['kids', 'Vaikų kambarys', '*']] },
       dayFurn: { noIsland: true },
       theme: { day: 'fl-micro-light', night: 'fl-oak-natural', bed: 'paint-light-grey', kids: 'paint-sky', fabric: '#2d2e30', wood: '#2b2b2c', kitchen: '#f2f2ef', tile: 'tile-grey-big', wet: 'fl-micro-grey', frameColor: '#111214', frame: 'alu', extDoor: 'ext-pivot', extDoorColor: '#111214', bedWin: 'Iki grindų', bigWin: 'Panoraminis' },
-      roof: { type: 'terrace', pitch: 2, overhang: 0, cover: 'roof-pvc-grey' },
+      roof: { type: 'terrace', pitch: 2, overhang: 0, cover: 'roof-pvc-grey' }, roofStairs: 'stairs-spiral',
       exterior: { facade: 'fac-plaster-white', upper: 'fac-fc-dark', plinth: '#2b2b2b' }, fence: 'fence-slat',
     })
   );
@@ -1103,7 +1109,7 @@
       id: 'vienslaitis-100', name: 'Vienšlaitis', W: 1500, D: 940, Lw: 580, Ht: 410, Cw: 150,
       top: [['bedroom', 'Miegamasis', 380], ['kids', 'Vaikų kambarys', 280], ['kids', 'Vaikų kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 250, { ext: {} }], ['bath', 'Vonia', 280, { fo: { washer: true } }], ['tech', 'Techninė patalpa', '*']],
-      theme: { day: 'fl-vinyl-grey', night: 'fl-vinyl-grey', bed: 'paint-light-grey', kids: 'paint-sky', fabric: '#3e4a5c', wood: '#f2f2ef', kitchen: '#f2f2ef', tile: 'tile-grey-big', wet: 'fl-tile-grey', frameColor: '#2f3338', bedWin: 'Iki grindų' },
+      theme: { day: 'fl-vinyl-grey', night: 'fl-vinyl-grey', bed: 'paint-light-grey', kids: 'paint-sky', fabric: '#3e4a5c', wood: '#f2f2ef', kitchen: '#f2f2ef', tile: 'tile-grey-big', wet: 'fl-tile-grey', frameColor: '#2f3338', bedWin: 'Iki grindų', frame: 'pvcA' },
       roof: { type: 'shed', pitch: 12, overhang: 60, cover: 'roof-profile-graphite' },
       exterior: { facade: 'fac-fc-grey', plinth: '#2b2b2b' },
     })
@@ -1161,7 +1167,7 @@
     house({
       id: 'sodyba-pirtis', name: 'Sodybos namas su pirtimi', W: 1700, D: 980, Lw: 640, Ht: 420, Cw: 150,
       top: [['bedroom', 'Miegamasis', 400], ['bedroom', 'Svečių kambarys', 360], ['office', 'Kabinetas', '*']],
-      bottom: [['hall', 'Prieškambaris', 260, { ext: { type: 'ext-classic' } }], ['bath', 'Vonia', 260], ['sauna', 'Pirtis', 240, { via: 'prev' }], ['living', 'Poilsio kambarys', '*', { furn: 'living' }]],
+      bottom: [['hall', 'Prieškambaris', 260, { ext: { type: 'ext-classic' } }], ['bath', 'Vonia', 260], ['sauna', 'Pirtis', 240, { via: 'prev' }], ['room', 'Poilsio kambarys', '*', { furn: 'living', win: 'Dvivėris', sideWin: 'e', sideWinPreset: 'Dvivėris' }]],
       theme: { day: 'fl-pine', night: 'fl-pine', bed: 'paint-warm-white', fabric: '#6f7d5c', wood: '#c9a27a', kitchen: '#c9a27a', tile: 'tile-sand', wet: 'fl-tile-wood', frameColor: '#6b4a33', frame: 'pvcl', extDoorColor: '#6b4a33', ceil: 'ceil-wood-light', handle: 'lever' },
       roof: { type: 'gable', pitch: 38, overhang: 60, cover: 'roof-profile-red' },
       exterior: { facade: 'fac-wood-natural', plinth: '#55595f' }, terrace: { d: 450, floor: 'out-deck' }, fence: 'fence-wood',

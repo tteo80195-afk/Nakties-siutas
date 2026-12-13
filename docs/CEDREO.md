@@ -49,3 +49,10 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 - Git: projektas turi tik vietinę saugyklą (`/home/user/namas`, šaka `work`), nes nutolusios saugyklos nėra. Konteineris laikinas, todėl ilgalaikė kopija – kiekvienas artefakto publikavimas. Jei nori kodo GitHub'e, sukurk saugyklą ir pasakyk pavadinimą – įkelsiu.
 
 ## Ataskaitos
+
+### 20:45 – 1 ataskaita
+- Pradėta: CEDREO.md lentelė (Mes 97 / Cedreo 122). Vietinė git saugykla, 4 commit.
+- Baigta pačiam: PDF sumažintas nuo 18,8 MB iki 0,3 MB; ištaisyta simuliacijos mygtukų klaida; PDF/DXF fono importas; šablonų vedlys ir namų generatorius pagal norus bei biudžetą. Balai: 10 sritis 3→5, 12 sritis 9→10.
+- 3D modulis (ankstesnis agentas) baigtas: slėniai, stogo terasa su išėjimu, vaikščiojimas, pjūvis, statybų etapai.
+- Dirba 6 agentai: A brėžiniai/DXF, B normos/A++, C1 renderis/paros laikas/video, C2 stoglangiai/reljefas, D katalogas/stiliai, E inžinerija.
+- Publikuota tarpinė versija 1797194545-e26f (smoke testas be klaidų).

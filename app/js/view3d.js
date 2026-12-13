@@ -2290,6 +2290,113 @@
     });
   }
 
+  /* ================= Saulė ir paros laikas ================= */
+  const D2R = Math.PI / 180;
+  const MID_DOY = [17, 47, 75, 105, 135, 162, 198, 228, 258, 288, 318, 344];
+  /** Saulės padėtis Lietuvoje (55° š. pl., 24° r. ilg.) pagal laikrodžio valandą (vasaros laikas IV–X). */
+  function solarPos(hour, month, lat = 55) {
+    const m = N.clamp(Math.round(month) || 6, 1, 12);
+    const dec = 23.44 * Math.sin((2 * Math.PI * (284 + MID_DOY[m - 1])) / 365) * D2R;
+    const solarHour = hour - (m >= 4 && m <= 10 ? 1.4 : 0.4);
+    const H = (solarHour - 12) * 15 * D2R;
+    const phi = lat * D2R;
+    const alt = Math.asin(N.clamp(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H), -1, 1));
+    const azS = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
+    return { alt: alt / D2R, az: (azS / D2R + 540) % 360 };
+  }
+  const smooth = (a, b, x) => { const t = N.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const SKY_PAL = {
+    day: { top: '#5d8fc9', hor: '#dfe9f2', gnd: '#a59a86', hemiS: '#e4efff', hemiG: '#8d806a', sun: '#fff3e2' },
+    gold: { top: '#6a8cc6', hor: '#f6c69a', gnd: '#8f7a64', hemiS: '#ffd9b8', hemiG: '#7a6650', sun: '#ff9a4e' },
+    night: { top: '#07101f', hor: '#1c2b46', gnd: '#141413', hemiS: '#3d5480', hemiG: '#161512', sun: '#a9bcff' },
+  };
+  /** Apšvietimo būsena pagal saulės aukštį (laipsniais). */
+  function lightState(alt) {
+    const night = 1 - smooth(-9, 1, alt);
+    const gold = (1 - smooth(3, 22, alt)) * (1 - night);
+    const pick = (k) => new T.Color(SKY_PAL.day[k]).lerp(new T.Color(SKY_PAL.gold[k]), gold).lerp(new T.Color(SKY_PAL.night[k]), night);
+    return {
+      night, gold,
+      top: pick('top'), hor: pick('hor'), gnd: pick('gnd'), hemiS: pick('hemiS'), hemiG: pick('hemiG'), sunC: pick('sun'),
+      sunI: 2.8 * smooth(-1.5, 8, alt) * (0.75 + 0.25 * smooth(10, 40, alt)),
+      hemiI: 0.35 * (1 - night) + 0.16 * night,
+    };
+  }
+  const LAMP_MODELS = { ceilingLight: 'ceil', pendant: 'ceil', floorLamp: 'floor', gardenLamp: 'out' };
+  const MAX_LAMPS = 10;
+  N.PHOTO_PRESETS = {
+    diena: { name: 'Diena', hour: 13, month: 6 },
+    saulelydis: { name: 'Saulėlydis', hour: 20.4, month: 8 },
+    vakaras: { name: 'Vakaras', hour: 22.4, month: 10 },
+  };
+  function halton(i, b) { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
+
+  /* ================= Fotorealistinio vaizdo kaupimas ================= */
+  const QUAD_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  // Kadras + aplinkos užtamsinimas (SSAO) + kaupimas. Kiekvienas kadras – kiti atsitiktiniai mėginiai, todėl triukšmas išsilygina.
+  const ACC_FS = `
+    uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tPrev;
+    uniform mat4 proj; uniform mat4 invProj; uniform vec2 res; uniform float weight; uniform float frame;
+    uniform float radius; uniform float strength; uniform float aoOn;
+    varying vec2 vUv;
+    vec3 viewPos(vec2 uv){ float d = texture2D(tDepth, uv).x; vec4 v = invProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
+    float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    void main(){
+      vec3 col = texture2D(tColor, vUv).rgb;
+      float d = texture2D(tDepth, vUv).x;
+      float ao = 1.0;
+      if (aoOn > 0.5 && d < 0.99999) {
+        vec2 px = 1.0 / res;
+        vec3 P = viewPos(vUv);
+        vec3 pr = viewPos(vUv + vec2(px.x, 0.0)) - P, pl = P - viewPos(vUv - vec2(px.x, 0.0));
+        vec3 pu = viewPos(vUv + vec2(0.0, px.y)) - P, pd = P - viewPos(vUv - vec2(0.0, px.y));
+        vec3 dx = abs(pr.z) < abs(pl.z) ? pr : pl;
+        vec3 dy = abs(pu.z) < abs(pd.z) ? pu : pd;
+        vec3 Nn = normalize(cross(dx, dy));
+        if (dot(Nn, P) > 0.0) Nn = -Nn;
+        float seed = hash(vUv * res + vec2(frame * 7.13, frame * 3.71));
+        vec3 t1 = normalize(abs(Nn.y) < 0.9 ? cross(Nn, vec3(0.0, 1.0, 0.0)) : cross(Nn, vec3(1.0, 0.0, 0.0)));
+        vec3 t2 = cross(Nn, t1);
+        float occ = 0.0;
+        for (int i = 0; i < 8; i++) {
+          float fi = float(i);
+          float r1 = fract(seed + fi * 0.618034);
+          float r2 = fract(hash(vec2(seed * 17.0, fi + frame)) + fi * 0.381966);
+          float ph = 6.2831853 * r2;
+          float st = sqrt(r1), ct = sqrt(1.0 - r1);
+          vec3 dir = t1 * cos(ph) * st + t2 * sin(ph) * st + Nn * ct;
+          float s = fract(seed * 3.7 + fi * 0.137 + frame * 0.071);
+          s = mix(0.06, 1.0, s * s);
+          vec3 S = P + dir * radius * s;
+          vec4 c = proj * vec4(S, 1.0);
+          vec2 suv = c.xy / c.w * 0.5 + 0.5;
+          if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) continue;
+          float sz = viewPos(suv).z;
+          float range = smoothstep(0.0, 1.0, radius / max(1e-4, abs(P.z - sz)));
+          occ += (sz >= S.z + 0.015 ? 1.0 : 0.0) * range;
+        }
+        ao = 1.0 - strength * occ / 8.0;
+      }
+      vec3 prev = texture2D(tPrev, vUv).rgb;
+      gl_FragColor = vec4(mix(prev, col * ao, weight), 1.0);
+    }`;
+  const FINAL_FS = `
+    uniform sampler2D tAcc; uniform float vig; uniform vec2 res;
+    varying vec2 vUv;
+    void main(){
+      vec2 px = 1.0 / res;
+      vec3 c = texture2D(tAcc, vUv).rgb;
+      // švelnus ryškinimas – kaupimas šiek tiek suminkština kraštus
+      vec3 bl = (texture2D(tAcc, vUv + vec2(px.x, 0.0)).rgb + texture2D(tAcc, vUv - vec2(px.x, 0.0)).rgb + texture2D(tAcc, vUv + vec2(0.0, px.y)).rgb + texture2D(tAcc, vUv - vec2(0.0, px.y)).rgb) * 0.25;
+      c = max(vec3(0.0), c + (c - bl) * 0.35);
+      vec2 q = vUv - 0.5;
+      c *= 1.0 - vig * pow(length(q) * 1.35, 2.6);
+      gl_FragColor = vec4(c, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`;
+  const sleep0 = () => new Promise((r) => setTimeout(r, 0));
+
   /* ================= N.View3D ================= */
   N.View3D = class {
     constructor(container, opts = {}) {
@@ -2346,6 +2453,9 @@
       sun.shadow.normalBias = 0.03;
       sc.add(sun, sun.target);
       this.sunDir = new T.Vector3(-0.55, 0.78, 0.45).normalize();
+      this.daylight = { hour: 14, month: 6, north: 0 };
+      this.lamps = [];
+      this.lampLights = [];
       this.headLamp = new T.PointLight('#fff1dc', 0, 9, 1.6);
       sc.add(this.headLamp);
 
@@ -2369,7 +2479,14 @@
 
     /* ---------- Projektas ---------- */
     setProject(p) {
+      const first = this.p !== p;
       this.p = p;
+      if (p) {
+        const d = p.daylight || {};
+        const north = (p.site && p.site.north) || 0;
+        const cur = this.daylight;
+        if (first || d.hour !== cur.hour || d.month !== cur.month || north !== cur.north) this.setDaylight({ hour: d.hour != null ? d.hour : 14, month: d.month || 6, north });
+      }
       clearTimeout(this._deb);
       if (!this.ctx) { this.rebuild(); this.fitView(); return; }
       this._deb = setTimeout(() => this.rebuild(), 120);
@@ -2392,6 +2509,8 @@
       try { this.wd = walkData(this.p); } catch (e) { console.error(e); this.wd = new Map(); }
       if (ITEM_CACHE.size > 400) ITEM_CACHE.clear();
       this._fitSun();
+      safe(() => this._collectLamps(), 'šviestuvai');
+      this._nightMats();
       this._updateVisibility();
       this._updateSel();
       this.buildMs = performance.now() - t0;
@@ -2548,16 +2667,14 @@
       if (m === 'walk') {
         this.cam.fov = 70; this.cam.near = 0.05;
         this.headLamp.intensity = 0.0;
-        this.hemi.intensity = 0.3;
-        this.renderer.toneMappingExposure = 0.85;
         this.renderer.domElement.focus();
       } else {
         this.cam.fov = 42; this.cam.near = 0.1;
         this.headLamp.intensity = 0;
-        this.hemi.intensity = 0.35;
-        this.renderer.toneMappingExposure = 1.0;
         this._applyOrbit();
       }
+      this._applyLight();
+      this._nightMats();
       this.cam.updateProjectionMatrix();
       this._updateVisibility();
       this.dirty = true;
@@ -2708,8 +2825,22 @@
     }
     fitView() {
       if (this.mode === 'walk') return;
-      const b = this._bbox();
       const p = this.p;
+      // tuščias projektas – rodome visą sklypą 3/4 kampu iš viršaus
+      if (p && p.site && !p.rooms.some((r) => !N.isOutdoor(r) && r.pts.length >= 3)) {
+        const s = p.site;
+        const o = this.orbit;
+        o.target.set(M(s.x + s.w / 2), 0, M(s.y + s.d / 2));
+        o.theta = 0.62; o.phi = 0.92;
+        const R = Math.hypot(M(s.w), M(s.d)) / 2;
+        const fov = (this.cam.fov * Math.PI) / 180;
+        const asp = Math.max(0.5, this.cam.aspect);
+        o.radius = (R / Math.sin(fov / 2)) * (asp < 1 ? 1 / asp : 1) * 0.82;
+        this._applyOrbit();
+        this.dirty = true;
+        return;
+      }
+      const b = this._bbox();
       const top = p ? Math.max(0, ...p.levels.map((l) => l.idx)) : 0;
       const H = p ? M(N.levelZ(p, top) + (N.getLevel(p, top) || { height: 280 }).height) + 2.5 : 6;
       const cx = M((b.x0 + b.x1) / 2), cz = M((b.y0 + b.y1) / 2);
@@ -2868,12 +2999,14 @@
       const now = performance.now();
       const dt = Math.min(0.1, (now - this._t) / 1000);
       this._t = now;
+      if (this._busy) return;
       if (this.mode === 'walk') {
         if (this._walkStep(dt)) this.dirty = true;
         if (this.dirty) this._applyWalkCam();
       }
       if (!this.dirty) return;
       this.dirty = false;
+      if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
       this.sky.position.copy(this.cam.position);
       this.renderer.render(this.scene, this.cam);
     }
@@ -2900,8 +3033,511 @@
       this.dirty = true;
       return url;
     }
+    /* ---------- Paros laikas ir naktinės šviesos ---------- */
+    /** {hour 0–24, month 1–12, north – plano šiaurės kryptis, laipsniai pagal laikrodžio rodyklę nuo plano viršaus}. */
+    setDaylight(o = {}) {
+      const d = this.daylight;
+      if (o.hour != null && isFinite(o.hour)) d.hour = N.clamp(+o.hour, 0, 24);
+      if (o.month != null && isFinite(o.month)) d.month = N.clamp(Math.round(+o.month), 1, 12);
+      if (o.north != null && isFinite(o.north)) d.north = ((+o.north % 360) + 360) % 360;
+      const sp = (this.sunPos = solarPos(d.hour, d.month));
+      const ls = (this.ls = lightState(sp.alt));
+      // kryptis į saulę; kai saulė nusileido – silpna mėnulio šviesa iš kitos pusės
+      const moon = sp.alt < -1.5;
+      const alt = moon ? 38 : Math.max(sp.alt, 1.2), az = moon ? (sp.az + 180) % 360 : sp.az;
+      const beta = (az + d.north) * D2R, a = alt * D2R;
+      this.sunDir.set(Math.cos(a) * Math.sin(beta), Math.sin(a), -Math.cos(a) * Math.cos(beta)).normalize();
+      this.sun.color.copy(ls.sunC);
+      this.sun.intensity = moon ? 0.4 * ls.night : ls.sunI;
+      const u = this.sky.material.uniforms;
+      u.top.value = ls.top; u.hor.value = ls.hor; u.gnd.value = ls.gnd;
+      this.scene.fog.color.copy(ls.hor);
+      this.scene.background.copy(ls.hor);
+      this.hemi.color.copy(ls.hemiS);
+      this.hemi.groundColor.copy(ls.hemiG);
+      this._applyLight();
+      this._envFor(ls);
+      if (this.p) this._fitSun();
+      this._setNight(ls.night);
+      this.dirty = true;
+      return { alt: sp.alt, az: sp.az, night: ls.night };
+    }
+    getDaylight() { return Object.assign({}, this.daylight, this.sunPos || {}, { night: this.ls ? this.ls.night : 0 }); }
+    _applyLight() {
+      const ls = this.ls || lightState(40);
+      const walk = this.mode === 'walk';
+      this.hemi.intensity = ls.hemiI * (walk ? 0.86 : 1);
+      this.renderer.toneMappingExposure = walk ? 0.85 + 0.35 * ls.night : 1.0 + 0.1 * ls.night;
+      this.dirty = true;
+    }
+    /** Aplinkos atspindžiai (stiklas, metalas) – iš to paties dangaus. */
+    _envFor(ls) {
+      const key = [ls.top, ls.hor, ls.gnd].map((c) => c.getHexString()).join('');
+      if (key === this._envKey) return;
+      this._envKey = key;
+      const gen = () => {
+        try {
+          const es = new T.Scene();
+          const em = skyMaterial();
+          em.uniforms.top.value = ls.top.clone().lerp(new T.Color('#c4ccd4'), 0.35 * (1 - ls.night));
+          em.uniforms.hor.value = ls.hor.clone();
+          em.uniforms.gnd.value = ls.gnd.clone();
+          const mesh = new T.Mesh(new T.SphereGeometry(50, 32, 16), em);
+          es.add(mesh);
+          this._pm = this._pm || new T.PMREMGenerator(this.renderer);
+          const rt = this._pm.fromScene(es, 0.04);
+          if (this.envRT) this.envRT.dispose();
+          this.envRT = rt;
+          this.scene.environment = rt.texture;
+          mesh.geometry.dispose(); em.dispose();
+          this.dirty = true;
+        } catch (e) { console.warn('PMREM', e); }
+      };
+      clearTimeout(this._envT);
+      if (this._busy || !this._envOnce) { this._envOnce = true; gen(); } else this._envT = setTimeout(gen, 90);
+    }
+    _collectLamps() {
+      const p = this.p, out = [];
+      if (!p) { this.lamps = out; return; }
+      const lit = new Set();
+      for (const it of p.items) {
+        const def = N.ITEMS[it.cat];
+        const kind = def && LAMP_MODELS[def.model];
+        if (!kind) continue;
+        const L = N.getLevel(p, it.level);
+        if (!L) continue;
+        const z0 = M(N.levelZ(p, it.level));
+        const h = M(it.h || def.h || 100);
+        const y = kind === 'ceil' ? z0 + M(L.height) - 0.4 : kind === 'floor' ? z0 + h - 0.25 : TERRAIN_Y + h - 0.08;
+        const room = p.rooms.find((r) => r.level === it.level && G.inPoly([it.x, it.y], r.pts));
+        if (room && kind !== 'out') lit.add(room.id);
+        out.push({ x: M(it.x), y, z: M(it.y), level: it.level, kind, power: kind === 'out' ? 2.5 : kind === 'floor' ? 3 : 5 });
+      }
+      // kambariai be šviestuvų – numanomas lubinis šviestuvas
+      for (const r of p.rooms) {
+        if (N.isOutdoor(r) || lit.has(r.id) || r.pts.length < 3) continue;
+        const L = N.getLevel(p, r.level);
+        if (!L) continue;
+        let c = N.labelPoint ? N.labelPoint(r.pts) : G.centroid(r.pts);
+        if (!G.inPoly(c, r.pts)) c = G.centroid(r.pts);
+        const a = Math.abs(G.area(r.pts)) / 1e4;
+        out.push({ x: M(c[0]), y: M(N.levelZ(p, r.level)) + M(L.height) - 0.35, z: M(c[1]), level: r.level, kind: 'virt', power: N.clamp(1.5 + a * 0.18, 2, 7) });
+      }
+      this.lamps = out;
+      this._setNight(this._night || 0);
+    }
+    _setNight(n) {
+      this._night = n;
+      const need = n > 0.12 && this.lamps.length > 0;
+      if (need && !this.lampLights.length) {
+        for (let i = 0; i < MAX_LAMPS; i++) {
+          const L = new T.PointLight('#ffcf98', 0, 9, 2);
+          this.scene.add(L);
+          this.lampLights.push(L);
+        }
+      } else if (!need && this.lampLights.length) {
+        this.lampLights.forEach((L) => { this.scene.remove(L); L.dispose(); });
+        this.lampLights = [];
+      }
+      if (this.lampLights.length) this._assignLamps();
+      this._nightMats();
+    }
+    /** Realias šviesas gauna arčiausiai kameros esantys šviestuvai (šviesų skaičius pastovus – nėra šeiderių perkompiliavimo). */
+    _assignLamps() {
+      const n = this._night || 0;
+      const c = this.cam.position;
+      const cut = this.cutaway && this.mode !== 'walk';
+      const st = this.stage;
+      const furnOk = !st || (st.done && st.done.has('furniture'));
+      const walkLv = this.mode === 'walk' ? this.walk.level : null;
+      // iš lauko (be pjūvio) vidaus šviesos nesimato – jas atstoja šviečiantys langai; kitaip šviesa prasiskverbtų pro sienas
+      const outside = this.mode !== 'walk' && !cut;
+      const vis = furnOk ? this.lamps.filter((l) => (outside ? l.kind === 'out' : !(cut && l.level > this.focus))) : [];
+      const d2 = (l) => (l.x - c.x) ** 2 + (l.y - c.y) ** 2 * 4 + (l.z - c.z) ** 2 + (walkLv != null && l.level !== walkLv && l.kind !== 'out' ? 400 : 0);
+      vis.sort((a, b) => d2(a) - d2(b));
+      this.lampLights.forEach((L, i) => {
+        const l = vis[i];
+        if (!l) { L.intensity = 0; return; }
+        L.position.set(l.x, l.y, l.z);
+        L.intensity = l.power * n;
+        L.distance = l.kind === 'out' ? 6 : 8;
+      });
+    }
+    /** Naktį langai šviečia iš lauko, šviestuvų kaitinimo dalys ryškesnės. */
+    _nightMats() {
+      if (!this.ctx) return;
+      const n = this._night || 0;
+      const walk = this.mode === 'walk';
+      const glass = MATS.glass();
+      if (!this._litGlass) { this._litGlass = glass.clone(); this._litGlass.emissive = new T.Color('#ffbd70'); }
+      const lg = this._litGlass;
+      lg.emissiveIntensity = 0.75 * n;
+      lg.opacity = 0.3 + 0.45 * n;
+      const useLit = n > 0.05 && !walk;
+      this.root.traverse((o) => {
+        if (!o.isMesh) return;
+        const m = o.material;
+        if (m === glass || m === lg) {
+          let q = o, inOpen = false;
+          while (q && q !== this.root) { if (q.userData.part === 'opening') { inOpen = true; break; } q = q.parent; }
+          if (inOpen) o.material = useLit ? lg : glass;
+          return;
+        }
+        if (m && m.emissive && m.userData.cached && (m.userData.ei0 != null || m.emissiveIntensity > 0)) {
+          if (m.userData.ei0 == null) m.userData.ei0 = m.emissiveIntensity;
+          m.emissiveIntensity = m.userData.ei0 * (1 + 2.4 * n);
+        }
+      });
+      this.dirty = true;
+    }
+    _shadowSize(s) {
+      const sh = this.sun.shadow;
+      if (sh.mapSize.x === s) return;
+      sh.mapSize.set(s, s);
+      if (sh.map) { sh.map.dispose(); sh.map = null; }
+      sh.needsUpdate = true;
+    }
+    _fitSunAt(center, R) {
+      const sun = this.sun, sc = sun.shadow.camera;
+      sun.target.position.copy(center);
+      sun.position.copy(center).addScaledVector(this.sunDir, R * 3);
+      sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R;
+      sc.near = 0.5; sc.far = R * 6;
+      sc.updateProjectionMatrix();
+      sun.shadow.needsUpdate = true;
+    }
+
+    /* ---------- Fotorealistinis vaizdas ---------- */
+    /** Kaupiamasis atvaizdavimas iš dabartinės kameros. o: {w,h,frames,preset,ao,vignette,quality,onProgress,signal}. Grąžina JPEG dataURL. */
+    async renderPhoto(o = {}) {
+      if (this._busy) throw new Error('busy');
+      const r = this.renderer;
+      const maxT = Math.min(r.capabilities.maxTextureSize || 4096, 8192);
+      const W = Math.min(Math.round(o.w || 1920), maxT), H = Math.min(Math.round(o.h || 1080), maxT);
+      const frames = Math.max(1, o.frames || (W * H > 4e6 ? 40 : 64));
+      this._busy = true;
+      const saved = Object.assign({}, this.daylight);
+      const sun = this.sun;
+      const oldMap = sun.shadow.mapSize.x;
+      const rts = [];
+      let quad = null, accMat = null, finMat = null;
+      const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio();
+      const t0 = performance.now();
+      try {
+        if (o.preset && N.PHOTO_PRESETS[o.preset]) { const pr = N.PHOTO_PRESETS[o.preset]; this.setDaylight({ hour: pr.hour, month: pr.month }); }
+        if (this.mode === 'walk') this._applyWalkCam(); else this._applyOrbit();
+        const cam = this.cam.clone();
+        cam.aspect = W / H;
+        cam.updateProjectionMatrix();
+        if (this.lampLights.length) this._assignLamps();
+        this._shadowSize(Math.min(4096, maxT));
+        if (this.mode === 'walk') {
+          const b = this._bbox();
+          this._fitSunAt(new T.Vector3(M((b.x0 + b.x1) / 2), cam.position.y, M((b.y0 + b.y1) / 2)), Math.max(10, M(Math.max(b.w, b.h)) / 2 + 3));
+        }
+        const base = sun.position.clone().sub(sun.target.position);
+        const dist = base.length();
+        const dir0 = base.normalize();
+        const uu = new T.Vector3().crossVectors(dir0, Math.abs(dir0.y) < 0.95 ? new T.Vector3(0, 1, 0) : new T.Vector3(1, 0, 0)).normalize();
+        const vv = new T.Vector3().crossVectors(dir0, uu);
+        const mk = (depth) => {
+          const t = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: depth, depthTexture: depth ? new T.DepthTexture(W, H) : null });
+          rts.push(t);
+          return t;
+        };
+        const fr = mk(true), acc = [mk(false), mk(false)];
+        const qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        accMat = new T.ShaderMaterial({
+          vertexShader: QUAD_VS, fragmentShader: ACC_FS, depthTest: false, depthWrite: false,
+          uniforms: {
+            tColor: { value: fr.texture }, tDepth: { value: fr.depthTexture }, tPrev: { value: acc[0].texture },
+            proj: { value: cam.projectionMatrix }, invProj: { value: cam.projectionMatrixInverse }, res: { value: new T.Vector2(W, H) },
+            weight: { value: 1 }, frame: { value: 0 }, radius: { value: this.mode === 'walk' ? 0.4 : 0.7 }, strength: { value: 0.8 }, aoOn: { value: o.ao === false ? 0 : 1 },
+          },
+        });
+        quad = new T.Mesh(new T.PlaneGeometry(2, 2), accMat);
+        quad.frustumCulled = false;
+        qs.add(quad);
+        const cone = Math.tan(1.3 * D2R);
+        for (let i = 0; i < frames; i++) {
+          if (o.signal && o.signal.aborted) throw new Error('abort');
+          cam.setViewOffset(W, H, halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5, W, H);
+          const a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * cone;
+          const d = dir0.clone().addScaledVector(uu, Math.cos(a) * rr).addScaledVector(vv, Math.sin(a) * rr).normalize();
+          sun.position.copy(sun.target.position).addScaledVector(d, dist);
+          sun.shadow.needsUpdate = true;
+          this.sky.position.copy(cam.position);
+          r.setRenderTarget(fr);
+          r.render(this.scene, cam);
+          accMat.uniforms.tPrev.value = acc[0].texture;
+          accMat.uniforms.weight.value = 1 / (i + 1);
+          accMat.uniforms.frame.value = i;
+          r.setRenderTarget(acc[1]);
+          r.render(qs, qc);
+          acc.reverse();
+          if (o.onProgress) o.onProgress((i + 1) / frames);
+          await sleep0();
+        }
+        r.setRenderTarget(null);
+        finMat = new T.ShaderMaterial({
+          vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false,
+          uniforms: { tAcc: { value: acc[0].texture }, vig: { value: o.vignette != null ? o.vignette : 0.2 }, res: { value: new T.Vector2(W, H) } },
+        });
+        quad.material = finMat;
+        r.setPixelRatio(1);
+        r.setSize(W, H, false);
+        r.render(qs, qc);
+        const url = r.domElement.toDataURL('image/jpeg', o.quality || 0.92);
+        this.lastRenderMs = performance.now() - t0;
+        return url;
+      } finally {
+        r.setRenderTarget(null);
+        rts.forEach((t) => t.dispose());
+        if (quad) quad.geometry.dispose();
+        if (accMat) accMat.dispose();
+        if (finMat) finMat.dispose();
+        r.setPixelRatio(oldPR);
+        r.setSize(oldSize.x, oldSize.y, false);
+        this._shadowSize(oldMap);
+        this._busy = false;
+        if (o.preset) this.setDaylight(saved);
+        else this._fitSun();
+        this.dirty = true;
+      }
+    }
+
+    /* ---------- Video apžiūra ---------- */
+    canRecord() {
+      return !!(window.MediaRecorder && this.renderer.domElement.captureStream && ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].some((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)));
+    }
+    /** Įrašo skrydį aplink namą ('orbit') arba apžiūrą lauke ir viduje ('tour'). Grąžina Blob. */
+    async recordVideo(o = {}) {
+      if (!this.canRecord()) throw new Error('nosupport');
+      if (this._busy) throw new Error('busy');
+      const W = o.w || 1280, H = o.h || 720, fps = o.fps || 30;
+      const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find((t) => MediaRecorder.isTypeSupported(t));
+      const shots = this._tourShots(o.kind || 'tour', o.seconds, W / H);
+      if (!shots.length) throw new Error('empty');
+      const total = shots.reduce((s, x) => s + x.dur, 0);
+      const r = this.renderer, el = r.domElement;
+      this._busy = true;
+      const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio();
+      const keep = { mode: this.mode, cut: this.cutaway, fov: this.cam.fov, near: this.cam.near, asp: this.cam.aspect, pos: this.cam.position.clone(), q: this.cam.quaternion.clone() };
+      let rec = null, stream = null;
+      try {
+        r.setPixelRatio(1);
+        r.setSize(W, H, false);
+        this.cam.aspect = W / H;
+        this.cutaway = false;
+        stream = el.captureStream(fps);
+        rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: o.bitrate || (W >= 1900 ? 12e6 : 6e6) });
+        const chunks = [];
+        rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+        const stopped = new Promise((res) => (rec.onstop = res));
+        rec.start(1000);
+        const t0 = performance.now();
+        let cur = null;
+        await new Promise((res, rej) => {
+          const step = () => {
+            if (o.signal && o.signal.aborted) return rej(new Error('abort'));
+            let t = (performance.now() - t0) / 1000;
+            if (t >= total) return res();
+            let k = 0;
+            while (k < shots.length - 1 && t >= shots[k].dur) { t -= shots[k].dur; k++; }
+            const sh = shots[k];
+            if (cur !== sh) {
+              cur = sh;
+              this.mode = sh.walk ? 'walk' : 'orbit';
+              if (sh.walk) this.walk.level = sh.level;
+              this.cam.fov = sh.fov; this.cam.near = sh.walk ? 0.05 : 0.1;
+              this._updateVisibility(); this._applyLight(); this._nightMats();
+            }
+            const f = sh.at(N.clamp(t / sh.dur, 0, 1));
+            this.cam.position.copy(f.pos);
+            this.cam.lookAt(f.look);
+            this.cam.updateProjectionMatrix();
+            if (this.lampLights.length) this._assignLamps();
+            this.sky.position.copy(this.cam.position);
+            r.render(this.scene, this.cam);
+            if (o.onProgress) o.onProgress(Math.min(1, (performance.now() - t0) / 1000 / total));
+            requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+        rec.stop();
+        await stopped;
+        return new Blob(chunks, { type: mime.split(';')[0] });
+      } finally {
+        if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (_) {} }
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+        r.setPixelRatio(oldPR);
+        r.setSize(oldSize.x, oldSize.y, false);
+        this.mode = keep.mode; this.cutaway = keep.cut;
+        this.cam.fov = keep.fov; this.cam.near = keep.near; this.cam.aspect = keep.asp;
+        this.cam.position.copy(keep.pos); this.cam.quaternion.copy(keep.q);
+        this.cam.updateProjectionMatrix();
+        this._busy = false;
+        this._updateVisibility(); this._applyLight(); this._nightMats();
+        this.dirty = true;
+      }
+    }
+    _tourShots(kind, seconds, aspect) {
+      const shots = [];
+      if (kind === 'orbit') { shots.push(this._orbitShot(seconds || 16, false, aspect)); return shots; }
+      const od = 9;
+      shots.push(this._orbitShot(od, true, aspect));
+      const w = this._walkShot(seconds ? Math.max(6, seconds - od) : 20);
+      if (w) shots.push(w);
+      return shots;
+    }
+    _orbitShot(dur, partial, aspect) {
+      const p = this.p;
+      const b = this._bbox();
+      const top = p ? Math.max(0, ...p.levels.map((l) => l.idx)) : 0;
+      const H = p ? M(N.levelZ(p, top) + (N.getLevel(p, top) || { height: 280 }).height) + 2.5 : 6;
+      const target = new T.Vector3(M((b.x0 + b.x1) / 2), Math.min(H * 0.35, 3), M((b.y0 + b.y1) / 2));
+      const R = Math.max(4, Math.hypot(M(b.w), M(b.h), H) / 2);
+      const fov = 42;
+      const asp = Math.max(0.5, aspect || this.cam.aspect);
+      const rad0 = (R / Math.sin((fov * D2R) / 2)) * (asp < 1 ? 1 / asp : 1) * 0.92;
+      const th0 = this.mode === 'orbit' ? this.orbit.theta : 0.62;
+      const sweep = partial ? Math.PI * 0.85 : Math.PI * 2;
+      return {
+        dur, fov, walk: false,
+        at: (t) => {
+          const e = partial ? t * t * (3 - 2 * t) : t;
+          const th = th0 + sweep * e;
+          const ph = 1.1 - 0.14 * Math.sin(t * Math.PI);
+          const rad = rad0 * (1.04 - 0.1 * t);
+          const pos = new T.Vector3(target.x + rad * Math.sin(ph) * Math.sin(th), target.y + rad * Math.cos(ph), target.z + rad * Math.sin(ph) * Math.cos(th));
+          return { pos, look: target };
+        },
+      };
+    }
+    /** Kelias per kambarius pro duris (pirmas aukštas): nuo įėjimo, aplankant didesnius kambarius. */
+    _walkShot(maxDur) {
+      const p = this.p;
+      if (!p) return null;
+      const li = N.getLevel(p, 0) ? 0 : this.focus;
+      const g = N.levelGeom(p, li);
+      const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
+      if (!rooms.length) return null;
+      const roomAt = (pt) => rooms.find((r) => G.inPoly(pt, r.pts));
+      const area = (r) => Math.abs(G.area(r.pts));
+      const cen = new Map(rooms.map((r) => {
+        let c = N.labelPoint ? N.labelPoint(r.pts) : G.centroid(r.pts);
+        if (!G.inPoly(c, r.pts)) c = G.centroid(r.pts);
+        return [r.id, c];
+      }));
+      const adj = new Map(rooms.map((r) => [r.id, []]));
+      let entry = null;
+      for (const at of g.openings) {
+        if (!at.o || at.o.kind !== 'door' || !at.wall) continue;
+        const w = at.wall, Lw = G.dist(w.a, w.b);
+        if (Lw < 1) continue;
+        const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]];
+        const c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
+        const off = w.t / 2 + 45;
+        const q1 = [c[0] + n[0] * off, c[1] + n[1] * off], q2 = [c[0] - n[0] * off, c[1] - n[1] * off];
+        const r1 = roomAt(q1), r2 = roomAt(q2);
+        if (r1 && r2 && r1 !== r2) {
+          adj.get(r1.id).push({ to: r2, pts: [q1, c, q2] });
+          adj.get(r2.id).push({ to: r1, pts: [q2, c, q1] });
+        } else if (!!r1 !== !!r2) {
+          const rm = r1 || r2;
+          if (!entry || /hall|entry/.test(rm.type)) entry = { room: rm, inPt: r1 ? q1 : q2 };
+        }
+      }
+      const small = (r) => area(r) < 5e4 || ['wardrobe', 'storage', 'tech', 'wc'].includes(r.type);
+      let cur = entry ? entry.room : rooms.reduce((a, b) => (area(b) > area(a) ? b : a));
+      const route = [];
+      if (entry) route.push(entry.inPt);
+      route.push(cen.get(cur.id));
+      const visited = new Set([cur.id]);
+      rooms.forEach((r) => { if (small(r)) visited.add(r.id); });
+      const maxLen = maxDur * 100;
+      let len = 0;
+      const add = (pts) => { for (const q of pts) { len += G.dist(route[route.length - 1], q); route.push(q); } };
+      for (let guard = 0; guard < 30 && len < maxLen; guard++) {
+        const prev = new Map([[cur.id, null]]);
+        let layer = [cur], found = null;
+        while (layer.length && !found) {
+          const next = [], cands = [];
+          for (const r of layer) for (const e of adj.get(r.id)) {
+            if (prev.has(e.to.id)) continue;
+            prev.set(e.to.id, { from: r, e });
+            next.push(e.to);
+            if (!visited.has(e.to.id)) cands.push(e.to);
+          }
+          if (cands.length) found = cands.reduce((a, b) => (area(b) > area(a) ? b : a));
+          layer = next;
+        }
+        if (!found) break;
+        const chain = [];
+        for (let x = found; prev.get(x.id); x = prev.get(x.id).from) chain.unshift({ e: prev.get(x.id).e, to: x });
+        for (const st of chain) { add(st.e.pts); add([cen.get(st.to.id)]); visited.add(st.to.id); }
+        cur = found;
+      }
+      if (route.length < 2) {
+        // vienas kambarys – lėtas posūkis jo centre
+        const c = route[0];
+        route.push([c[0] + 1, c[1]]);
+      }
+      // glotnus kelias (Catmull-Rom)
+      const pts = [];
+      for (let i = 0; i < route.length - 1; i++) {
+        const p0 = route[Math.max(0, i - 1)], p1 = route[i], p2 = route[i + 1], p3 = route[Math.min(route.length - 1, i + 2)];
+        const segL = G.dist(p1, p2);
+        const nseg = Math.max(2, Math.ceil(segL / 15));
+        for (let k = 0; k < nseg; k++) {
+          const t = k / nseg, t2 = t * t, t3 = t2 * t;
+          const f = (a, b, c2, d) => 0.5 * (2 * b + (-a + c2) * t + (2 * a - 5 * b + 4 * c2 - d) * t2 + (-a + 3 * b - 3 * c2 + d) * t3);
+          pts.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+        }
+      }
+      pts.push(route[route.length - 1]);
+      const S = [0];
+      for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + G.dist(pts[i - 1], pts[i]));
+      const Ltot = S[S.length - 1];
+      const single = Ltot < 30;
+      // kryptis – žvilgsnis ~1,3 m į priekį, išlyginta
+      const yaw = [];
+      let j = 0;
+      for (let i = 0; i < pts.length; i++) {
+        while (j < pts.length - 1 && S[j] - S[i] < 130) j++;
+        const dx = pts[j][0] - pts[i][0], dy = pts[j][1] - pts[i][1];
+        yaw.push(Math.hypot(dx, dy) > 1 ? Math.atan2(dy, dx) : i ? yaw[i - 1] : 0);
+      }
+      for (let i = 1; i < yaw.length; i++) { while (yaw[i] - yaw[i - 1] > Math.PI) yaw[i] -= 2 * Math.PI; while (yaw[i] - yaw[i - 1] < -Math.PI) yaw[i] += 2 * Math.PI; }
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 1; i < yaw.length; i++) yaw[i] = yaw[i - 1] + (yaw[i] - yaw[i - 1]) * 0.25;
+        for (let i = yaw.length - 2; i >= 0; i--) yaw[i] = yaw[i + 1] + (yaw[i] - yaw[i + 1]) * 0.25;
+      }
+      const eye = M(N.levelZ(p, li)) + 1.58;
+      const dur = single ? Math.min(12, maxDur) : N.clamp(Ltot / 100 / 0.95, 6, maxDur * 1.15);
+      return {
+        dur, fov: 68, walk: true, level: li,
+        at: (t) => {
+          let s = Ltot * (0.7 * t + 0.3 * t * t * (3 - 2 * t));
+          let i = 0;
+          while (i < S.length - 2 && S[i + 1] < s) i++;
+          const segL = S[i + 1] - S[i] || 1, f = N.clamp((s - S[i]) / segL, 0, 1);
+          const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
+          let a = yaw[i] + (yaw[i + 1] - yaw[i]) * f;
+          if (single) a = yaw[0] + t * Math.PI * 1.6;
+          const pos = new T.Vector3(M(x), eye, M(y));
+          return { pos, look: new T.Vector3(pos.x + Math.cos(a), eye - 0.08, pos.z + Math.sin(a)) };
+        },
+      };
+    }
+
     dispose() {
       cancelAnimationFrame(this._raf);
+      clearTimeout(this._envT);
+      this.lampLights.forEach((L) => { this.scene.remove(L); L.dispose(); });
+      this.lampLights = [];
+      if (this._litGlass) this._litGlass.dispose();
+      if (this._pm) this._pm.dispose();
       clearTimeout(this._deb);
       this.ro.disconnect();
       const el = this.renderer.domElement;

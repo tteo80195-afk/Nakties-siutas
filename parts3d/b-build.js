@@ -25,6 +25,42 @@
   }
   function itemFoot(it) { const d = N.itemDims(it); return G.itemPts(it, d.w, d.d); }
 
+  /* ---------- Reljefas (terrain.js) ---------- */
+  const groundCm = (p, x, y) => (N.Terrain ? N.Terrain.ground(p, x, y) : TERRAIN_Y * 100);
+  const GY = (p, x, y) => M(groundCm(p, x, y));
+  /** Terasos viršus (cm): aukščiausias žemės taškas po ja + 16 cm. */
+  function terraceTopCm(p, r) {
+    let z = -Infinity;
+    r.pts.forEach((q) => (z = Math.max(z, groundCm(p, q[0], q[1]))));
+    const c = G.centroid(r.pts);
+    return Math.max(z, groundCm(p, c[0], c[1])) + 16;
+  }
+  /** Daugiakampis, uždėtas ant reljefo (trikampiai smulkinami iki ~1,2 m). */
+  function drapeGeo(p, pts, lift) {
+    const faces = T.ShapeUtils.triangulateShape(pts.map((q) => new T.Vector2(q[0], q[1])), []);
+    const tris = [];
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const sub = (a, b, c, k) => {
+      const l = Math.max(G.dist(a, b), G.dist(b, c), G.dist(c, a));
+      if (l > 120 && k < 7) { const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a); sub(a, ab, ca, k + 1); sub(ab, b, bc, k + 1); sub(ca, bc, c, k + 1); sub(ab, bc, ca, k + 1); }
+      else tris.push(a, b, c);
+    };
+    faces.forEach((f) => sub(pts[f[0]], pts[f[1]], pts[f[2]], 0));
+    const hc = new Map();
+    const h = (q) => { const k = q[0].toFixed(1) + ',' + q[1].toFixed(1); if (!hc.has(k)) hc.set(k, GY(p, q[0], q[1]) + lift); return hc.get(k); };
+    const pos = [], uv = [];
+    for (let i = 0; i < tris.length; i += 3) {
+      let a = tris[i], b = tris[i + 1], c = tris[i + 2];
+      if ((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) < 0) { const t = b; b = c; c = t; }
+      for (const q of [a, b, c]) { pos.push(M(q[0]), h(q), M(q[1])); uv.push(M(q[0]), -M(q[1])); }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    g.computeVertexNormals();
+    return g;
+  }
+
   /* ---------- Sienos ---------- */
   function buildWalls(ctx, li) {
     const { p, batch } = ctx;
@@ -122,17 +158,42 @@
             } else quad(pc.y0, top, matOf(wallMatId(room), { overlay: true }), m2);
           } else if (w.ext && !basement) {
             quad(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
+          } else if (w.ext && basement) {
+            // cokolinis aukštas: atidengta rūsio siena šlaite
+            const bm = p.site && p.site.walkout ? facM : plain(p.exterior.plinth || '#55595f', { roughness: 0.85 });
+            quad(pc.y0, pc.y1 + (pc.y1 >= L.height - 1 ? (L.slab || 0) : 0), bm, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
           }
         }
       }
-      // cokolis
+      // cokolis (iki žemės – šlaite žemoje pusėje matosi aukštesnis)
       if (li === 0 && w.ext) {
         const outSg = rPos ? -1 : 1;
         const pm = { stage: 'found', level: 0, part: 'plinth', baseY: 0 };
         const pl = plain(p.exterior.plinth || '#55595f', { roughness: 0.85 });
-        batch.obox(pm, w.a, u, n, -e0, Lw + e1, -t / 2, t / 2, TERRAIN_Y - 0.05, -0.0, {
-          pn: outSg > 0 ? pl : raw, nn: outSg < 0 ? pl : raw, end0: pl, end1: pl,
+        const hasBase = p.levels.some((l) => l.idx < 0 && N.levelPolys(p, l.idx).length);
+        let gmin = TERRAIN_Y;
+        const samples = [];
+        for (let sx = -e0; sx <= Lw + e1 + 0.1; sx += Math.max(20, (Lw + e0 + e1) / 12)) {
+          const q = [w.a[0] + u[0] * sx + n[0] * outSg * (t / 2 + 8), w.a[1] + u[1] * sx + n[1] * outSg * (t / 2 + 8)];
+          const gy = GY(p, q[0], q[1]);
+          samples.push([sx, gy]);
+          gmin = Math.min(gmin, gy);
+        }
+        const piles = !hasBase && p.exterior.foundation === 'PAM-03';
+        const yBot = hasBase ? TERRAIN_Y - 0.05 : piles ? -0.3 : Math.min(TERRAIN_Y, gmin) - 0.05;
+        batch.obox(pm, w.a, u, n, -e0, Lw + e1, -t / 2, t / 2, yBot, -0.0, {
+          pn: outSg > 0 ? pl : raw, nn: outSg < 0 ? pl : raw, end0: pl, end1: pl, bot: piles ? raw : null,
         });
+        if (piles) {
+          // poliai: matosi ten, kur žemė žemiau rostverko
+          const cnt = Math.max(1, Math.round((Lw + e0 + e1) / 220));
+          for (let k = 0; k <= cnt; k++) {
+            const sx = -e0 + 15 + ((Lw + e0 + e1 - 30) * k) / cnt;
+            const q = [w.a[0] + u[0] * sx, w.a[1] + u[1] * sx];
+            const gy = GY(p, q[0], q[1]);
+            batch.obox(pm, w.a, u, n, sx - 13, sx + 13, -13, 13, Math.min(gy, -0.3) - 0.3, -0.3, { pn: raw, nn: raw, end0: raw, end1: raw });
+          }
+        }
       }
     }
   }
@@ -169,6 +230,7 @@
       const hc = holesIn(r, here);
       const cm = matOf(r.ceil || 'ceil-gk-white', { side: T.BackSide });
       const ce = new T.Mesh(flatGeo(r.pts, M(z0 + L.height) - 0.003, hc), cm);
+      (ctx.ceils || (ctx.ceils = [])).push({ mesh: ce, room: r, level: li, y: M(z0 + L.height) - 0.003, holes: hc });
       ce.receiveShadow = true;
       Object.assign(ce.userData, { stage: 'interior', level: li, part: 'ceil', disposable: true });
       root.add(ce);
@@ -181,12 +243,18 @@
     for (const r of p.rooms) {
       if (!N.isOutdoor(r) || r.pts.length < 3) continue;
       const li = r.level || 0;
-      const base = li === 0 ? TERRAIN_Y : M(zOf(p, li));
+      const cz = G.centroid(r.pts);
+      const base = li === 0 ? GY(p, cz[0], cz[1]) : M(zOf(p, li));
       const mat = matOf(r.floor || (N.ROOM_TYPES[r.type] || {}).floor || 'out-paving');
       const pick = { kind: 'room', id: r.id };
       let mesh;
       if (r.type === 'terrace') {
-        mesh = new T.Mesh(slabGeo(r.pts, base, base + 0.16), [mat, matOf('raw-concrete')]);
+        if (li === 0) {
+          let lo = Infinity;
+          r.pts.forEach((q) => (lo = Math.min(lo, GY(p, q[0], q[1]))));
+          const top = M(terraceTopCm(p, r));
+          mesh = new T.Mesh(slabGeo(r.pts, Math.min(lo, top - 0.16) - 0.03, top), [mat, matOf('raw-concrete')]);
+        } else mesh = new T.Mesh(slabGeo(r.pts, base, base + 0.16), [mat, matOf('raw-concrete')]);
       } else if (r.type === 'pool') {
         const grp = new T.Group();
         // baseinas lieka virš reljefo plokštumos (sklype nėra iškasos): dugnas + vanduo
@@ -208,8 +276,8 @@
         b.build(grp);
         mesh = grp;
       } else {
-        const lift = r.type === 'lawn' ? 0.012 : r.type === 'gravel' ? 0.008 : 0.006;
-        mesh = new T.Mesh(flatGeo(r.pts, base + lift), mat);
+        const lift = r.type === 'lawn' ? 0.022 : r.type === 'gravel' ? 0.018 : 0.03;
+        mesh = new T.Mesh(li === 0 ? drapeGeo(p, r.pts, lift) : flatGeo(r.pts, base + lift), mat);
       }
       mesh.traverse((m) => { if (m.isMesh) { m.receiveShadow = true; m.userData.disposable = true; } });
       Object.assign(mesh.userData, { stage: 'landscape', level: li, part: 'zone', pick, disposable: true });
