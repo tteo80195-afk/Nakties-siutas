@@ -627,7 +627,8 @@
   };
 
   /* ---------- PDF puslapis ---------- */
-  function pdfPage(doc, p, lt) {
+  function pdfPage(doc, p, lt0) {
+    const lt = (t) => lt0(String(t).replace(/→/g, '->').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/[\u202f\u00a0]/g, ' '));
     const e = C.energy(p), list = C.check(p), A = C.areas(p);
     const W = 297;
     doc.addPage();

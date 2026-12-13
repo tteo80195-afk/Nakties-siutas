@@ -79,6 +79,53 @@
       if (this.mode === 'cloud') { try { await this.col().doc(id).delete(); } catch (e) { console.warn(e); } }
     },
     lastId() { return LS.get('nk-last'); },
+    /* Versijų istorija: automatinės kopijos (ne dažniau kaip kas 20 min) ir rankinės su pavadinimu */
+    VKEEP: 25,
+    vcol(pid) { return this.db.collection('data/users/' + this.uid + '/v/' + pid); },
+    async listVersions(pid) {
+      if (this.mode === 'cloud') {
+        try {
+          const snap = await this.vcol(pid).get();
+          const arr = [];
+          snap.docs.forEach((d) => { const v = d.data(); if (v.kind === 'version') arr.push({ id: d.id, label: v.label, auto: v.auto, at: v.at, area: v.area, json: v.json }); });
+          return arr.sort((a, b) => b.at - a.at);
+        } catch (e) { console.warn(e); }
+      }
+      return (LS.get('nk-v-' + pid) || []).slice().sort((a, b) => b.at - a.at);
+    },
+    async saveVersion(p, label, auto) {
+      const { _rev, ...clean } = p;
+      const at = Date.now();
+      const v = { id: p.id + '__v' + at, label: label || '', auto: !!auto, at, area: Math.round((N.estimate ? N.estimate(p).net : 0) * 10) / 10, json: JSON.stringify(clean) };
+      this._lastV = this._lastV || {};
+      this._lastV[p.id] = at;
+      if (this.mode === 'cloud') {
+        try {
+          await this.vcol(p.id).doc(v.id).set({ kind: 'version', pid: p.id, label: v.label, auto: v.auto, at, area: v.area, json: v.json });
+          // seniausios automatinės kopijos išvalomos; rankinės paliekamos
+          const all = await this.listVersions(p.id);
+          const autos = all.filter((x) => x.auto);
+          for (const old of autos.slice(this.VKEEP)) { try { await this.vcol(p.id).doc(old.id).delete(); } catch (e) {} }
+          return v;
+        } catch (e) { console.warn(e); }
+      }
+      const arr = (LS.get('nk-v-' + p.id) || []).concat([v]);
+      // vietinėje saugykloje vietos mažai: 8 naujausios
+      while (arr.length > 8) { const i = arr.findIndex((x) => x.auto); arr.splice(i >= 0 ? i : 0, 1); }
+      if (!LS.set('nk-v-' + p.id, arr)) LS.set('nk-v-' + p.id, arr.slice(-3));
+      return v;
+    },
+    async maybeAutoVersion(p) {
+      this._lastV = this._lastV || {};
+      const last = this._lastV[p.id];
+      if (last && Date.now() - last < 20 * 60 * 1000) return null;
+      if (!last) {
+        // pirmą kartą per sesiją: tik jei paskutinė kopija senesnė nei 20 min
+        const list = await this.listVersions(p.id);
+        if (list[0] && Date.now() - list[0].at < 20 * 60 * 1000) { this._lastV[p.id] = list[0].at; return null; }
+      }
+      return this.saveVersion(p, 'Automatinė kopija', true);
+    },
     /* Piniginė (tereriai) */
     async wallet() {
       const def = { balance: N.TER.start, spent: 0, created: Date.now() };

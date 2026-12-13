@@ -304,3 +304,33 @@ dialog::backdrop{background:rgba(10,14,30,.45)}
 .tc.dim:hover{opacity:1}
 .gh{font-size:15px;margin:16px 0 10px}
 .tc.gen{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+/* ---------- Normos ir energija (norms.js) ---------- */
+.nrm .erow,.erow{display:flex;gap:12px;align-items:center;margin:6px 0 10px}
+.erow b{display:block;font-size:14px}.erow span{display:block;font-size:12.5px;color:var(--mut);line-height:1.35}
+.ecls{flex:none;min-width:52px;height:36px;padding:0 8px;border-radius:8px 18px 18px 8px;color:#fff;font:700 17px/36px system-ui,sans-serif;text-align:center;letter-spacing:.3px}
+.atab{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}
+.atab td,.atab th{padding:5px 2px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.atab td:last-child,.atab th:not(:first-child){text-align:right;white-space:nowrap}.atab.sm td:nth-child(2){text-align:right}
+.atab th{font-weight:500;color:var(--mut);font-size:12px}
+.atab tr.hi td{font-weight:600}.atab small{display:block;font-size:11.5px;color:var(--mut);font-weight:400}
+.btn.nerr{border-color:var(--bad);color:var(--bad)}
+.eloss>div{display:grid;grid-template-columns:118px 1fr 38px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
+.eloss i{height:7px;border-radius:4px;background:var(--soft2)}.eloss i b{display:block;height:100%;border-radius:4px;background:var(--blue)}
+.eloss em{font-style:normal;text-align:right;color:var(--mut)}
+.eimp>div{padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0}.eimp b{display:block;font-size:13px;font-weight:600}.eimp span{font-size:12.5px;color:var(--good)}
+.ngh{margin:12px 0 4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+.nlist{display:flex;flex-direction:column;gap:6px}
+.nf{display:block;text-align:left;padding:8px 10px 8px 12px;border:1px solid var(--line);border-left:4px solid #9aa0a8;border-radius:8px;background:var(--card);cursor:pointer;font:inherit;color:inherit}
+.nf:hover,.nf.on{background:var(--soft)}
+.nf em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.nf b{display:block;font-size:13.5px;margin:1px 0 2px}.nf span{display:block;font-size:12.5px;line-height:1.4}.nf small{display:block;font-size:12px;margin-top:4px;color:var(--blue)}
+.nf.nk-e{border-left-color:var(--bad)}.nf.nk-e em{color:var(--bad)}
+.nf.nk-w{border-left-color:#e08a00}.nf.nk-w em{color:#c27400}
+.nf.nk-t em{color:var(--mut)}
+.nflag{stroke:var(--bad)!important;stroke-width:3px!important;vector-effect:non-scaling-stroke;stroke-dasharray:6 4}
+.steps li{position:relative}
+.nbad{position:absolute;top:-4px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;font:700 11px/17px system-ui,sans-serif;text-align:center;pointer-events:none}
+.vl{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;margin:12px 0}
+.vr{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.vr div{display:flex;flex-direction:column}
+.vr .mu{font-size:12.5px}

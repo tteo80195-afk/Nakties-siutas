@@ -138,6 +138,8 @@
       y += 2;
     });
     doc.setFontSize(12); row('Iš viso', N.fmtT(est.total), '', true);
+    // plotai, energija ir normos
+    if (N.Norms) { try { N.Norms.pdfPage(doc, p, lt); } catch (e) { console.warn('normų puslapis', e); } }
     return doc.output('blob');
   };
 })();

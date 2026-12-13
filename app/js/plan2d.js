@@ -188,7 +188,7 @@
     // kambariai
     rooms.filter((r) => !N.isOutdoor(r)).forEach((r) => {
       const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
-      out += `<polygon data-k="r" data-id="${r.id}" class="room${o.sel && o.sel.id === r.id ? ' selr' : ''}" points="${P(r.pts)}" style="fill:${o.mono ? '#fff' : T.c}"/>`;
+      out += `<polygon data-k="r" data-id="${r.id}" class="room${o.sel && o.sel.id === r.id ? ' selr' : ''}${o.flag && o.flag.has(r.id) ? ' nflag' : ''}" points="${P(r.pts)}" style="fill:${o.mono ? '#fff' : T.c}"/>`;
     });
     // sienos
     g.walls.forEach((w) => {
@@ -869,7 +869,7 @@
       if (this.li === 0 && p.site) {
         world += `<rect class="site" x="${p.site.x}" y="${p.site.y}" width="${p.site.w}" height="${p.site.d}"/>`;
       }
-      world += N.drawLevel(p, this.li, { scale: s, sel, ghost: true });
+      world += N.drawLevel(p, this.li, { scale: s, sel, ghost: true, flag: this.flag });
       // matmenys
       world += this.dims();
       // rankenėlės

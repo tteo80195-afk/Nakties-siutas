@@ -114,6 +114,7 @@
         try {
           const where = await N.Store.save(this.p);
           $('#saved').textContent = where === 'cloud' ? 'Išsaugota paskyroje' : 'Išsaugota naršyklėje';
+          N.Store.maybeAutoVersion(this.p).catch((e) => console.warn(e));
         } catch (e) {
           console.warn(e);
           $('#saved').textContent = 'Išsaugota naršyklėje';
@@ -503,7 +504,7 @@
       if (!this.p) return;
       let h = '';
       if (this.catMode) h = this.panelCatalog();
-      else if (this.step === 'cost') h = this.panelCost();
+      else if (this.step === 'cost') h = this.normsOpen && N.Norms ? N.Norms.ui.panel(this) : this.panelCost();
       else if (this.step === 'build') h = this.panelBuild();
       else if (this.sel) h = this.panelSel();
       else if (['room', 'poly', 'zone', 'zonepoly', 'door', 'window', 'wall', 'measure', 'calib'].includes(this.plan.tool)) h = this.panelTool();
@@ -516,6 +517,7 @@
       pb.scrollTop = st;
       if (foc) { const el = document.getElementById(foc); if (el) { el.focus(); if (el.setSelectionRange && el.type === 'text') { const L = el.value.length; el.setSelectionRange(L, L); } } }
       pb.querySelectorAll('canvas[data-sw]').forEach((c) => swatch(c, N.MAT[c.dataset.sw]));
+      if (N.Norms) N.Norms.ui.badge(this);
     },
     panelLevel() {
       const p = this.p;
@@ -713,6 +715,7 @@
       let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtT(e.total)}</b></div><p class="mu">Rinkos kaina: 1 T = 1 €. ${N.fmtT(e.total / Math.max(1, e.net))} už naudingo ploto m².</p></div>`;
       h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingas plotas</span></div><div><b>${f1(e.gross)} m²</b><span>bendras plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div><div><b>${days} d. d.</b><span>statybos trukmė</span></div><div><b>${Math.round(e.hours).toLocaleString('lt-LT')} val.</b><span>darbo valandų</span></div></div>`;
       if (e.estShare > 0.02) h += `<div class="note">${Math.round(e.estShare * 100)} % sumos – preliminarios kainos. Kainų katalogas pildomas ir sąmata atsinaujins.</div>`;
+      if (N.Norms) h += N.Norms.ui.block(this);
       h += `<div><h2>Pagal etapus</h2>` + e.stages.map((s) => {
         const open = this.openStage === s.key;
         let r = `<button class="bar${open ? ' on' : ''}" data-ost="${s.key}"><span>${esc(s.name)}</span><em>${N.fmtT(s.cost)}</em><i><b style="width:${(s.cost / max) * 100}%"></b></i></button>`;
@@ -1113,6 +1116,36 @@
     },
 
     /* ---------- Dialogai, pranešimai ---------- */
+    /* ---------- Versijų istorija ---------- */
+    async versionsDialog() {
+      const p = this.p;
+      let list = [];
+      try { list = await N.Store.listVersions(p.id); } catch (e) { console.warn(e); }
+      const fmt = (t) => new Date(t).toLocaleString('lt-LT', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const rows = list.map((v) => `<div class="vr"><div><b>${esc(v.label || (v.auto ? 'Automatinė kopija' : 'Versija'))}</b><span class="mu">${fmt(v.at)}${v.area ? ' · ' + f1(v.area) + ' m²' : ''}</span></div><button class="btn sm" value="r:${esc(v.id)}">Atkurti</button></div>`).join('');
+      this.dialog(`<h2>Versijų istorija</h2><p class="mu">Kopija daroma automatiškai kas 20 min. redagavimo. Svarbią būseną išsaugokite su pavadinimu, pvz., „Prieš keičiant stogą“.</p>
+        <div class="row"><input id="d-vl" type="text" placeholder="Versijos pavadinimas" style="flex:1"><button class="btn pri" value="save">Išsaugoti versiją</button></div>
+        <div class="vl">${rows || '<p class="mu">Versijų dar nėra.</p>'}</div>
+        <div class="row"><button class="btn" value="no">Uždaryti</button></div>`, async (v, f) => {
+        if (v === 'save') {
+          const label = (f.querySelector('#d-vl').value || '').trim() || 'Versija ' + new Date().toLocaleDateString('lt-LT');
+          await N.Store.saveVersion(this.p, label, false);
+          this.toast('Versija „' + label + '“ išsaugota.');
+          return;
+        }
+        if (v && v.startsWith('r:')) {
+          const ver = list.find((x) => x.id === v.slice(2));
+          if (!ver) return;
+          // prieš atkuriant – dabartinės būsenos kopija, kad nieko neprarastumėte
+          await N.Store.saveVersion(this.p, 'Prieš atkuriant ' + fmt(ver.at), false);
+          const np = N.normalize(JSON.parse(ver.json));
+          np.id = this.p.id;
+          this.setProject(np, true);
+          this.commit();
+          this.toast('Atkurta versija iš ' + fmt(ver.at) + '. Ankstesnė būsena irgi išsaugota istorijoje.');
+        }
+      });
+    },
     dialog(html, cb) {
       const d = $('#dlg'), f = $('#dlgf');
       f.innerHTML = html;
@@ -1195,6 +1228,7 @@
         if (m === 'trace') $('#file').click();
         if (m === 'pdf') this.pdf();
         if (m === 'json') this.jsonDialog();
+        if (m === 'versions') this.versionsDialog();
       });
       on('#file', 'change', (e) => { const f = e.target.files[0]; if (f) this.traceImage(f); e.target.value = ''; });
       on('#flist', 'click', (e) => { const b = e.target.closest('[data-lv]'); if (b) this.setLevel(+b.dataset.lv); });
@@ -1327,6 +1361,7 @@
     },
     panelClick(e) {
       const b = e.target.closest('button'); if (!b) return;
+      if (N.Norms && N.Norms.ui.click(this, b)) return;
       const d = b.dataset, p = this.p, o = this.selObj();
       if (d.act) {
         const a = d.act;

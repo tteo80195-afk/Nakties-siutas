@@ -118,7 +118,7 @@
   const ACC_FS = `
     uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tPrev;
     uniform mat4 proj; uniform mat4 invProj; uniform vec2 res; uniform float weight; uniform float frame;
-    uniform float radius; uniform float strength; uniform float aoOn;
+    uniform float radius; uniform float strength; uniform float aoOn; uniform float dbg;
     varying vec2 vUv;
     vec3 viewPos(vec2 uv){ float d = texture2D(tDepth, uv).x; vec4 v = invProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
     float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -138,6 +138,7 @@
         float seed = hash(vUv * res + vec2(frame * 7.13, frame * 3.71));
         vec3 t1 = normalize(abs(Nn.y) < 0.9 ? cross(Nn, vec3(0.0, 1.0, 0.0)) : cross(Nn, vec3(1.0, 0.0, 0.0)));
         vec3 t2 = cross(Nn, t1);
+        vec3 Pb = P + Nn * (0.004 * abs(P.z));
         float occ = 0.0;
         for (int i = 0; i < 8; i++) {
           float fi = float(i);
@@ -147,18 +148,19 @@
           float st = sqrt(r1), ct = sqrt(1.0 - r1);
           vec3 dir = t1 * cos(ph) * st + t2 * sin(ph) * st + Nn * ct;
           float s = fract(seed * 3.7 + fi * 0.137 + frame * 0.071);
-          s = mix(0.06, 1.0, s * s);
-          vec3 S = P + dir * radius * s;
+          s = mix(0.1, 1.0, s * s);
+          vec3 S = Pb + dir * radius * s;
           vec4 c = proj * vec4(S, 1.0);
           vec2 suv = c.xy / c.w * 0.5 + 0.5;
           if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) continue;
           float sz = viewPos(suv).z;
           float range = smoothstep(0.0, 1.0, radius / max(1e-4, abs(P.z - sz)));
-          occ += (sz >= S.z + 0.015 ? 1.0 : 0.0) * range;
+          occ += (sz >= S.z + 0.012 + 0.004 * abs(P.z) ? 1.0 : 0.0) * range;
         }
-        ao = 1.0 - strength * occ / 8.0;
+        ao = mix(1.0, pow(clamp(1.0 - occ / 8.0, 0.0, 1.0), 1.8), strength);
       }
       vec3 prev = texture2D(tPrev, vUv).rgb;
+      if (dbg > 0.5) col = vec3(1.0);
       gl_FragColor = vec4(mix(prev, col * ao, weight), 1.0);
     }`;
   const FINAL_FS = `
@@ -1033,7 +1035,7 @@
           uniforms: {
             tColor: { value: fr.texture }, tDepth: { value: fr.depthTexture }, tPrev: { value: acc[0].texture },
             proj: { value: cam.projectionMatrix }, invProj: { value: cam.projectionMatrixInverse }, res: { value: new T.Vector2(W, H) },
-            weight: { value: 1 }, frame: { value: 0 }, radius: { value: this.mode === 'walk' ? 0.4 : 0.7 }, strength: { value: 0.8 }, aoOn: { value: o.ao === false ? 0 : 1 },
+            weight: { value: 1 }, frame: { value: 0 }, radius: { value: this.mode === 'walk' ? 0.55 : 1.1 }, strength: { value: 0.95 }, aoOn: { value: o.ao === false ? 0 : 1 }, dbg: { value: o.debug === 'ao' ? 1 : 0 },
           },
         });
         quad = new T.Mesh(new T.PlaneGeometry(2, 2), accMat);
