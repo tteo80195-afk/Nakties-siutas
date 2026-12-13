@@ -463,7 +463,8 @@ table.ovt input{width:88px;padding:4px 6px}
 .nlive .nlbt{fill:#fff;text-anchor:middle;font-weight:700;pointer-events:none}
 .nlive .nlbn{fill:var(--bad);font-weight:700;pointer-events:none}
 .nlive:hover .nlb{filter:brightness(1.15)}
-.nlow .nlowl{stroke:#8a6a4a;opacity:.55}
+.nlowl{stroke:#9a5a2a;opacity:.7}
+.nlowbg{fill:rgba(154,90,42,.10)}
 .nlow .nlowf{stroke:none}
 .nlow .nlowc{fill:none;stroke:#8a4a1a;stroke-linecap:round}
 .nlow .nlowt{fill:#8a4a1a;text-anchor:middle;font-weight:600;paint-order:stroke;stroke:light-dark(#fff,#1b1d22);stroke-width:3px;stroke-linejoin:round}

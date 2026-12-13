@@ -1270,11 +1270,11 @@
     const LS = lowShapes(p, li);
     if (LS && LS.d) {
       const st = 9 / s;
-      h += `<defs><pattern id="nlowh" width="${st.toFixed(2)}" height="${st.toFixed(2)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="${st.toFixed(2)}" class="nlowl" style="stroke-width:${px(1)}"/></pattern></defs>`;
+      h += `<defs><pattern id="nlowh" width="${st.toFixed(2)}" height="${st.toFixed(2)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${st.toFixed(2)}" height="${st.toFixed(2)}" class="nlowbg"/><line x1="0" y1="0" x2="0" y2="${st.toFixed(2)}" class="nlowl" style="stroke-width:${px(1.2)}"/></pattern></defs>`;
       h += `<g class="nlow" pointer-events="none"><path d="${LS.d}" fill="url(#nlowh)" class="nlowf"/>`;
       LS.chains.forEach((c) => { h += `<polyline points="${c.map((v) => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' ')}" class="nlowc" style="stroke-width:${px(1.6)};stroke-dasharray:${px(7)} ${px(4)}"/>`; });
       // užrašas ant ilgiausios linijos
-      const order = LS.chains.map((c, i) => [LS.lens[i], c]).sort((a, b) => b[0] - a[0]).slice(0, 2);
+      const order = LS.chains.map((c, i) => [LS.lens[i], c]).sort((a, b) => b[0] - a[0]).slice(0, 1);
       order.forEach(([len, c]) => {
         if (len * s < 60) return;
         let acc = 0, k = 1;

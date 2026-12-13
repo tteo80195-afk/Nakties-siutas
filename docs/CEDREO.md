@@ -55,6 +55,8 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 - Inžinerijos sąmata dabar skaičiuojama iš kiekių (kabeliai, taškai, vamzdžiai, ortakiai) – etapas pigesnis 10–30 %, nes ELE-01 lentelėje 70 €/m², o kiekiais gaunasi ~48 €/m². Naujų inžinerijos eilučių kainos – įvertinimai (5 užduotis kainų pokalbiui).
 - Artefaktas publikuotas tik tau (privatus). Bendrinti ar viešinti nusprendi tu.
 - Pradinė piniginė – 1 000 000 T (kad simuliaciją būtų galima išbandyti). Prieš atidarant žmonėms verta nuspręsti, kiek tererių gauna naujas vartotojas.
+- Tyrimai su žmonėmis: kai kurių priimties kriterijų automatiškai nepatikrinsiu. Tai naujoko laikas braižant planą (≤ 30 min, CED-05; veiksmų skaičius jau patikrintas – 32 iš 60), sklypo planas per 10 min (CED-01) ir akla renderių palyginimo apklausa su 10 vertintojų (CED-16). Tam reikia 3–10 savanorių; aš galiu paruošti užduočių lapą ir anketą.
+- GPU matavimai: konteineryje nėra vaizdo plokštės, todėl fotorealistinio renderio laikas tikrame kompiuteryje (tikslas – 1920×1080 per ≤ 3 min) ir 3D kadrų dažnis su 1 000 baldų nepatikrinti. Patikrink savo kompiuteryje: nuotraukos dialogas → „Fotorealistinis“; laikas rodomas progreso juostoje.
 
 ## Ataskaitos
 

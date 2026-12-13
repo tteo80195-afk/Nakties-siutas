@@ -262,12 +262,14 @@
         ${gi ? '' : '<p class="note">Šioje naršyklėje ar kompiuteryje fotorealistinis režimas negalimas (reikia WebGL2) – bus naudojamas greitas.</p>'}
         <label class="f">Apšvietimas<select id="d-pre"><option value="">Kaip dabar (${fmtH(d.hour)})</option>${Object.entries(N.PHOTO_PRESETS).map(([k, x]) => `<option value="${k}">${esc(x.name)}</option>`).join('')}</select></label>
         <label class="f">Dydis<select id="d-q">${sizes.map(([k, t, sel]) => `<option value="${k}"${sel ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+        ${gi ? '<label class="f"><span><input type="checkbox" id="d-dn" checked> Triukšmo šalinimas (švarus vaizdas jau po kelių sekundžių)</span></label>' : ''}
         <p class="note">Fotorealistinio vaizdo kūrimą galite bet kada užbaigti mygtuku „Baigti dabar“ – liks jau sukurtas vaizdas.</p>
         <div class="row"><button class="btn acc" value="go">Kurti vaizdą</button><button class="btn" value="no">Atšaukti</button></div>`, (val, f) => {
         if (val !== 'go') return;
         const [w, h] = f.querySelector('#d-q').value.split('x').map(Number);
         const mode = f.querySelector('#d-m').value;
-        const o = { w, h, preset: f.querySelector('#d-pre').value || null };
+        const dn = f.querySelector('#d-dn');
+        const o = { w, h, preset: f.querySelector('#d-pre').value || null, denoise: dn ? dn.checked : true };
         if (mode === 'pt') this.runPathTraced(o); else this.runPhoto(o);
       });
     },
@@ -281,7 +283,7 @@
       try {
         await sleep(30);
         url = await v.renderPathTraced({
-          w: o.w, h: o.h, preset: o.preset, maxSamples: 1200, maxSeconds, signal: pr.signal, stopSignal: pr.stopSignal,
+          w: o.w, h: o.h, preset: o.preset, maxSamples: 1200, maxSeconds, denoise: o.denoise !== false, signal: pr.signal, stopSignal: pr.stopSignal,
           onProgress: (q) => {
             const t = Math.round(q.seconds || 0);
             if (q.phase === 'scene' || q.phase === 'compile' || !q.samples) return pr.set(0.02, q.phase === 'scene' ? 'Ruošiama scena' : 'Ruošiami šešėliai ir atspindžiai…');

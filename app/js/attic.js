@@ -265,7 +265,9 @@
         h += `<label class="f">Pastogės sienelės aukštis (vidinis), cm<input id="f-knee" type="number" min="${ui.MIN}" max="${ui.MAX}" step="5" value="${L.knee}"></label>`;
         const rooms = p.rooms.filter((r) => r.level === L.idx && !N.isOutdoor(r) && r.pts.length >= 3);
         let low = 0, all = 0;
-        rooms.forEach((r) => { const s = roomSurf(p, r); if (s) { low += s.low; all += s.floor; } });
+        // tas pats skaičiavimas kaip plotų lentelėje (grynasis plotas, riba 1,6 m – norms.js)
+        if (N.Norms && N.Norms.lowPart) rooms.forEach((r) => { low += N.Norms.lowPart(p, r).area; all += N.Norms.netArea(p, r); });
+        else rooms.forEach((r) => { const s = roomSurf(p, r); if (s) { low += s.low; all += s.floor; } });
         const I = info(p);
         h += `<p class="mu">Stogas remiasi į ${L.knee} cm sienelę, lubos seka šlaitą iki ${(L.height / 100).toFixed(2).replace('.', ',')} m (sąvaros).${I && I.type === 'mansard' ? ' Mansardos apatinis šlaitas – beveik stačia siena.' : ''} Žemesnė nei 1,6 m grindų dalis – ~${(low).toFixed(1).replace('.', ',')} m² iš ${all.toFixed(1).replace('.', ',')} m² (į naudingą plotą neįskaičiuojama).</p>`;
         const bad = p.openings.filter((o) => o.level === L.idx && o.kind === 'window' && windowClash(p, o)).length;
