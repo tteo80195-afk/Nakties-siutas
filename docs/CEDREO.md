@@ -62,3 +62,11 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 - 3D modulis (ankstesnis agentas) baigtas: slėniai, stogo terasa su išėjimu, vaikščiojimas, pjūvis, statybų etapai.
 - Dirba 6 agentai: A brėžiniai/DXF, B normos/A++, C1 renderis/paros laikas/video, C2 stoglangiai/reljefas, D katalogas/stiliai, E inžinerija.
 - Publikuota tarpinė versija 1797194545-e26f (smoke testas be klaidų).
+
+### 21:35 – 2 ataskaita
+- Sumos: Mes 165 / Cedreo 114 (prieš valandą 100 / 122). Cedreo dar lenkia 7 srityse: 1 sklypas 7/8, 3 stogas 8/9, 5 3D 7/8, 6 renderiai 5/9, 7 katalogas 7/8, 8 elektra 3/7, 9 PDF 7/8, 10 importas/eksportas 7/9 – visose dirba agentai.
+- Baigė agentai: A – fasadai, pjūviai, DXF, PNG 300 dpi (4 sritis 0→8, 18 sritis 3→6); D – 184 baldai, 411 medžiagų, 9 stiliai, spalvų harmonija (7: 4→7, 17: 5→8); B – šiltinimas, šildymas, saulės elektrinė, pamatų palyginimas, 27 normų taisyklės ir ataskaita (20: 7→9, 14: 5→8, 21: 7→8); C2 – stoglangiai, frontonėliai, reljefas, žemės darbai, gatvė (1: 3→7, 3: 5→8).
+- Pats: statybų grafikas su datomis, žiema ir netikėtumais (22: 8→10); 2D – tikslūs kambario matmenys, padalijimas, Ctrl+C/V tarp aukštų (2: 8→9); versijų palyginimas; paruošta vertimui (N.t, N.LOCALE, žodyno įrankis); ištaisyta `.big` klasės klaida statybų skydelyje; regresijos testas visiems 28 šablonams įtrauktas į patikrą.
+- Kainų pokalbiui įrašyta 5 užduotis (77 eilutės).
+- Publikuota versija 1797196367-56c3 (bandymas be klaidų).
+- Dabar dirba: A – PDF pristatymas ir brėžinių detalumas; B – mansardų nuožulnios lubos 3D; C1 – fotorealistinis renderis; C2 – geodezijos importas, laisvos formos sklypas, privažiavimas, šešėliai; D – automatinis apstatymas; E – elektra, vamzdynai, vėdinimas.
