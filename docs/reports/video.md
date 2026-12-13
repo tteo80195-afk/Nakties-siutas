@@ -58,3 +58,34 @@ MP4 rašytuvas (`app/js/vmux.js`) patikrintas be naršyklės (`tests/mp4-mux.js`
 - WebM atsidaro naršyklėse, VLC, Windows 11 „Media Player“, YouTube, Facebook.
 - Muzikos ir balso nėra.
 - Ėjimas tarp aukštų – su perėjimu per juodą, ne laiptais.
+
+## Muzika ir kambarių užrašai (23:55)
+
+**Kas padaryta**
+- **Foninė muzika** (`app/js/vmusic.js`) sugeneruojama naršyklėje per `OfflineAudioContext`. Failų ir licencijų nereikia. Yra dvi nuotaikos:
+  - „Rami“: 72 BPM, Dmaj9–Bm7–Gmaj7–A6sus;
+  - „Šviesi“: 96 BPM, C–G–Am–F.
+- Garsas sudarytas iš švelnių akordų, boso, varpelių arpedžo su aidu ir aido erdvės. Muzika įeina per 1,5 s ir išeina paskutines 3 s, kartu su vaizdu. Smailė normalizuojama iki −2 dBFS.
+- **Garso koduotė** (`AudioEncoder`):
+  - MP4 faile AAC-LC 160 kbit/s, kai naršyklė moka (Chrome Windows/macOS, Safari), kitaip Opus 128 kbit/s;
+  - WebM faile visada Opus.
+- **Konteineriai** (`app/js/vmux.js`):
+  - WebM: antras takelis `A_OPUS` su OpusHead, CodecDelay ir SeekPreRoll; blokai susluoksniuoti pagal laiką; Cues tik vaizdo raktiniams kadrams;
+  - MP4: antras `trak` (`soun`, `smhd`), `Opus`+`dOps` arba `mp4a`+`esds`.
+- **Kambarių užrašai** ekskursijoje rodo pavadinimą ir plotą apačioje kairėje. Užrašas parodomas, kai kamera kambaryje išbūna 0,4 s, ir dingsta po 2,6 s.
+- Dialoge atsirado laukas „Foninė muzika“ (Rami / Šviesi / Be muzikos).
+
+**Matavimai**
+
+| Atvejis | Rezultatas |
+|---|---|
+| WebM orbit 640×360 6 s, „Rami“ | vp9 + opus 48 kHz stereo; dekoduojama be klaidų; smailė −2,2 dB, vidurkis −15,8 dB; spragsėjimų nėra (didžiausia 2-oji išvestinė 0,013, mediana 0,0006) |
+| WebM ekskursija seimos-100 640×360 32 s, „Šviesi“ | 960/960 kadrų, opus takelis 32,02 s; užrašai „Prieškambaris 9,6 m²“, „Koridorius 13,8 m²“, „Virtuvė su svetaine 55,7 m²“ (`video-kambariai.png`) |
+| MP4 rašytuvas + AAC (ffmpeg ADTS, 189 kadrai) | h264 120/120 ir aac 189/189 kadrų, trukmė 4,03 s, dekoduojama be klaidų |
+| MP4 rašytuvas + Opus (Ogg paketai, 200) | h264 120/120 ir opus 200/200 kadrų, trukmė 4,00 s, dekoduojama be klaidų |
+
+Spektras: `video-muzika-spektras.png`.
+
+**Pastabos**
+- Šiame Chromium nėra H.264 ir AAC koduotuvų. Todėl MP4 su garsu patikrintas per `tests/mp4-mux.js` su ffmpeg srautais. Realiame Chrome reikia patikrinti, kad AAC kelias įsijungia pats.
+- Muzikos skambesį vertinau tik pagal spektrą ir bangos formą. Vaizdo įrašo garso neklausiau.

@@ -15,11 +15,52 @@
   // Stiliaus kainos skirtumai skaičiuojami vieną kartą projekto versijai.
   let deltaCache = { rev: null, id: null, v: {} };
   const styleDelta = (p, k) => {
-    if (deltaCache.rev !== p._rev || deltaCache.id !== p.id) deltaCache = { rev: p._rev, id: p.id, v: {} };
-    if (!(k in deltaCache.v)) deltaCache.v[k] = N.styleDelta ? N.styleDelta(p, k) : null;
+    if (deltaCache.rev !== p._rev || deltaCache.id !== p.id) deltaCache = { rev: p._rev, id: p.id, v: {}, base: null };
+    if (!(k in deltaCache.v)) {
+      if (deltaCache.base == null && N.estimate) deltaCache.base = N.estimate(p).total; // dabartinė sąmata – vieną kartą visiems stiliams
+      deltaCache.v[k] = N.styleDelta ? N.styleDelta(p, k, deltaCache.base) : null;
+    }
     return deltaCache.v[k];
   };
   const fmtDelta = (v) => (v == null ? '' : Math.abs(v) < 50 ? 'kaina beveik nesikeičia' : (v > 0 ? '+' : '−') + N.fmtT(Math.abs(v)).replace(/^[−-]/, ''));
+
+  /** Stiliaus miniatiūra (SVG): kairėje – kambarys (grindys, sienos, akcentas, virtuvė, sofa, durys), dešinėje – namo išorė (fasadas, stogas, rėmai, durys, cokolis). */
+  const THUMB = {};
+  const styleThumb = (k) => {
+    if (THUMB[k]) return THUMB[k];
+    const S = N.STYLES[k];
+    if (!S) return '';
+    const col = (id, fb) => (id && N.MAT[id] ? N.MAT[id].color : fb);
+    const fl = N.MAT[S.floor.day] || {}, fc = fl.color || '#c9a27a', ft = fl.tex || 'wood';
+    const wc = col(S.wall, '#f2f2ef'), ac = col(S.accent, wc), cc = col(S.ceil, '#f7f7f5'), tc = col(S.worktop, '#ddd');
+    const facc = col(S.facade, '#eee'), upc = col(S.upper, facc), rc = col(S.roofPitched, '#444');
+    const id = 'st' + k;
+    // grindų raštas pagal tekstūrą
+    const pat = ft === 'herring' ? `<path d="M0 6 l6 -6 M6 12 l6 -6 M0 6 l6 6 M6 0 l6 6" stroke="rgba(0,0,0,.16)" stroke-width=".7" fill="none"/>`
+      : ft === 'tile' || ft === 'marble' || ft === 'stone' ? `<path d="M0 0 h12 M0 0 v12" stroke="rgba(0,0,0,.18)" stroke-width=".6"/>`
+      : ft === 'concrete' ? `<circle cx="3" cy="4" r=".5" fill="rgba(0,0,0,.08)"/><circle cx="9" cy="9" r=".6" fill="rgba(0,0,0,.06)"/>`
+      : `<path d="M0 3 h12 M0 9 h12 M4 3 v6 M10 9 v3 M10 0 v3" stroke="rgba(0,0,0,.14)" stroke-width=".6"/>`;
+    const svg = `<svg class="cu-thumb" viewBox="0 0 168 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(S.name)}: vidus ir išorė">
+<defs><pattern id="${id}f" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-35) scale(.8 .5)"><rect width="12" height="12" fill="${fc}"/>${pat}</pattern>
+<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe3f3"/><stop offset="1" stop-color="#eef5fb"/></linearGradient></defs>
+<rect x="0" y="0" width="82" height="64" fill="${cc}"/>
+<polygon points="0,6 58,6 58,40 0,40" fill="${wc}"/><polygon points="58,6 82,0 82,50 58,40" fill="${ac}"/>
+<polygon points="0,40 58,40 82,50 82,64 0,64" fill="url(#${id}f)"/>
+<rect x="6" y="14" width="13" height="26" fill="${S.door}" stroke="rgba(0,0,0,.15)" stroke-width=".5"/><circle cx="17" cy="28" r=".9" fill="#888"/>
+<rect x="24" y="22" width="30" height="16" fill="${S.kitchen}" stroke="rgba(0,0,0,.12)" stroke-width=".5"/><rect x="23.5" y="20.5" width="31" height="2" fill="${tc}"/>
+<path d="M39 22 v16" stroke="rgba(0,0,0,.15)" stroke-width=".5"/><rect x="24" y="9" width="30" height="7" fill="${S.kitchen}" stroke="rgba(0,0,0,.12)" stroke-width=".5"/>
+<rect x="44" y="46" width="30" height="8" rx="2" fill="${S.fabric}"/><rect x="44" y="41" width="30" height="6" rx="2" fill="${S.fabric}" style="filter:brightness(.88)"/>
+<rect x="56" y="55" width="12" height="3" fill="${S.wood}"/>
+<rect x="86" y="0" width="82" height="64" fill="url(#${id}s)"/><rect x="86" y="52" width="82" height="12" fill="#86a865"/>
+<polygon points="98,30 127,12 156,30 156,52 98,52" fill="${facc}"/><polygon points="106,30 127,17 148,30" fill="${upc}"/>
+<polygon points="93,31 127,9 161,31 158,33 127,13 96,33" fill="${rc}"/>
+<rect x="98" y="48" width="58" height="4" fill="${S.plinth || '#666'}"/>
+<g fill="#bcd4e6" stroke="${S.frame}" stroke-width="1.4"><rect x="103" y="34" width="12" height="9"/><rect x="138" y="34" width="12" height="9"/><rect x="123" y="22" width="8" height="6"/></g>
+<rect x="121" y="36" width="10" height="16" fill="${S.extDoorColor}"/>
+</svg>`;
+    return (THUMB[k] = svg);
+  };
+  N.styleThumb = styleThumb;
 
   const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 9 && (b < 12 || b > 19) ? few : many; };
   const baldai = (n) => n + ' ' + plural(n, 'baldas', 'baldai', 'baldų');
@@ -147,7 +188,7 @@
       let h = UI.houseBlock(app) + `<div><h2>Stilius</h2><p class="mu">Vienu paspaudimu pakeičia visų patalpų grindis, sienas, plyteles, virtuvę, duris, fasadą, langų rėmus ir stogą. Atšaukti – Ctrl+Z.</p><div class="cu-styles">`;
       for (const [k, s] of Object.entries(N.STYLES)) {
         const dv = styleDelta(p, k);
-        h += `<div class="cu-st${cur === k ? ' on' : ''}" title="${esc(s.note || '')}"><div class="cu-sws">${s.swatch.map((c) => `<i style="background:${c}"></i>`).join('')}</div><b>${esc(s.name)}</b><em class="${dv > 0 ? 'up' : dv < 0 ? 'dn' : ''}">${fmtDelta(dv)}</em><button class="btn sm${cur === k ? '' : ' pri'}" data-style="${k}">${cur === k ? 'Pritaikytas ✓' : 'Taikyti'}</button></div>`;
+        h += `<div class="cu-st${cur === k ? ' on' : ''}" title="${esc(s.note || '')}">${styleThumb(k)}<div class="cu-sws">${s.swatch.map((c) => `<i style="background:${c}"></i>`).join('')}</div><b>${esc(s.name)}</b><em class="${dv > 0 ? 'up' : dv < 0 ? 'dn' : ''}">${fmtDelta(dv)}</em><button class="btn sm${cur === k ? '' : ' pri'}" data-style="${k}">${cur === k ? 'Pritaikytas ✓' : 'Taikyti'}</button></div>`;
       }
       h += `</div></div>`;
       return h;

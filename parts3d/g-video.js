@@ -130,6 +130,40 @@
     }
   }
 
+  /* Kambario pavadinimas apačioje kairėje einant pro kambarius */
+  function roomCaption(ctx, W, H, cap, a) {
+    if (!cap || a < 0.002) return;
+    const u = H / 1080;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = `600 ${Math.round(46 * u)}px Inter, system-ui, sans-serif`;
+    const w1 = ctx.measureText(cap.name).width;
+    ctx.font = `400 ${Math.round(30 * u)}px Inter, system-ui, sans-serif`;
+    const w2 = ctx.measureText(cap.sub).width;
+    const x = 64 * u, y = H - 70 * u, pad = 26 * u, bw = Math.max(w1, w2) + pad * 2 + 8 * u, bh = 128 * u;
+    ctx.fillStyle = 'rgba(12,16,26,0.55)';
+    ctx.fillRect(x, y - bh, bw, bh);
+    ctx.fillStyle = '#e8b04a'; ctx.fillRect(x, y - bh, 8 * u, bh);
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
+    ctx.font = `600 ${Math.round(46 * u)}px Inter, system-ui, sans-serif`;
+    ctx.fillText(cap.name, x + pad + 8 * u, y - bh + 58 * u);
+    ctx.globalAlpha = a * 0.85;
+    ctx.font = `400 ${Math.round(30 * u)}px Inter, system-ui, sans-serif`;
+    ctx.fillText(cap.sub, x + pad + 8 * u, y - 26 * u);
+    ctx.restore();
+  }
+  function roomFinder(p) {
+    const cache = new Map();
+    return (li, xm, zm) => {
+      if (!cache.has(li)) cache.set(li, p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts && r.pts.length >= 3));
+      const q = [xm * 100, zm * 100];
+      const r = cache.get(li).find((rm) => G.inPoly(q, rm.pts));
+      if (!r) return null;
+      const nm = r.name || (N.ROOM_TYPES[r.type] || {}).name || t_('Patalpa');
+      return { id: r.id, name: nm, sub: `${fmtN(Math.abs(G.area(r.pts)) / 1e4, 1)} m²` };
+    };
+  }
+
   /* ---------- Įrašas kadras po kadro ---------- */
   const vp9Level = (w, h) => (w * h > 2.3e6 ? '51' : w * h > 1e6 ? '41' : '31');
   const avcLevel = (w, h) => (w * h > 2.3e6 ? '33' : w * h > 1e6 ? '28' : '1f');
@@ -163,7 +197,13 @@
     const total = shots.reduce((s, x) => s + x.dur, 0);
     const nFrames = Math.max(1, Math.round(total * fps));
     const F = projectFacts(this.p);
+    const findRoom = roomFinder(this.p);
     const r = this.renderer, el3 = r.domElement;
+    // muzika generuojama prieš vaizdą (greita, < 1 s), kad klaida neišmestų jau sugaišto vaizdo
+    let audio = null;
+    if (o.music && o.music !== 'none' && N.VideoMusic) {
+      try { audio = await N.VideoMusic.encode(await N.VideoMusic.render(total, { mood: o.music }), { want: pick.id === 'mp4' ? 'mp4' : 'webm' }); } catch (e) { console.warn('muzika', e); audio = null; }
+    }
     this._busy = true;
     const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio();
     const keep = { mode: this.mode, cut: this.cutaway, fov: this.cam.fov, near: this.cam.near, asp: this.cam.aspect, pos: this.cam.position.clone(), q: this.cam.quaternion.clone(), level: this.walk.level, hour: this.daylight.hour };
@@ -187,6 +227,8 @@
       this.cam.aspect = W / H;
       this.cutaway = false;
       let cur = null, lastHour = null;
+      const capOn = o.titles !== false && o.roomTitles !== false;
+      let cap = null, capT = -9, capCand = null, capCandT = 0;
       const starts = [];
       { let s = 0; for (const sh of shots) { starts.push(s); s += sh.dur; } }
       for (let i = 0; i < nFrames; i++) {
@@ -214,6 +256,20 @@
         r.render(this.scene, this.cam);
         ctx.drawImage(el3, 0, 0, W, H);
         overlay(ctx, W, H, tg, total, F, o.titles !== false);
+        if (capOn) {
+          // kambario užrašas: rodomas, kai kamera kambaryje išbūna 0,4 s; 2,6 s, su įėjimu ir išėjimu
+          const rm = sh.walk ? findRoom(sh.level, f.pos.x, f.pos.z) : null;
+          if (!sh.walk) { cap = null; capCand = null; }
+          else if (rm && (!cap || rm.id !== cap.id)) {
+            if (!capCand || capCand.id !== rm.id) { capCand = rm; capCandT = tg; }
+            else if (tg - capCandT >= 0.4) { cap = rm; capT = tg; capCand = null; }
+          }
+          if (cap) {
+            const left = sh.dur - tl;
+            const a = ease(capT, capT + 0.35, tg) * (1 - ease(capT + 2.6, capT + 3.0, tg)) * Math.min(1, left / 0.4);
+            roomCaption(ctx, W, H, cap, a);
+          }
+        }
         // perėjimai per juodą: pradžia, pabaiga ir tarp aukštų
         let black = 1 - ease(0, 0.6, tg);
         black = Math.max(black, ease(total - 0.6, total - 1 / fps, tg));
@@ -231,10 +287,10 @@
       await enc.flush();
       if (err) throw err;
       let blob;
-      if (pick.id === 'mp4') blob = N.MP4.build(chunks, { w: W, h: H, fps, avcC }); // dekodavimo tvarka (be B kadrų – realtime režimas)
-      else { chunks.sort((a, b) => a.ts - b.ts); blob = N.WebM.build(chunks, { w: W, h: H, fps, codecId: pick.id, durMs: total * 1000 }); }
+      if (pick.id === 'mp4') blob = N.MP4.build(chunks, { w: W, h: H, fps, avcC, audio }); // dekodavimo tvarka (be B kadrų – realtime režimas)
+      else { chunks.sort((a, b) => a.ts - b.ts); blob = N.WebM.build(chunks, { w: W, h: H, fps, codecId: pick.id, durMs: total * 1000, audio: audio && audio.kind === 'opus' ? audio : null }); }
       stats.ms = performance.now() - stats.t0;
-      this.lastVideoStats = Object.assign(stats, { w: W, h: H, fps, codec: pick.cfg.codec, seconds: total, bytes: blob.size, shots: shots.length });
+      this.lastVideoStats = Object.assign(stats, { w: W, h: H, fps, codec: pick.cfg.codec, seconds: total, bytes: blob.size, shots: shots.length, audio: audio ? audio.kind : null });
       return blob;
     } finally {
       try { if (enc.state !== 'closed') enc.close(); } catch (e) {}

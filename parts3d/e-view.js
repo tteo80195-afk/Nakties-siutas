@@ -1518,7 +1518,7 @@
         };
         const post = (toCanvas, cw, ch) => {
           const s = pt.samples;
-          curTex = dnz ? dnz.run(pt.target.texture) : pt.target.texture;
+          curTex = dnz ? dnz.run(pt.target.texture, pt.samples) : pt.target.texture;
           finMat.uniforms.tAcc.value = curTex;
           if (autoExp && aeAt.length && s >= aeAt[0]) { while (aeAt.length && s >= aeAt[0]) aeAt.shift(); measure(); }
           quad.material = finMat;
@@ -1551,7 +1551,7 @@
             quad.material = finMat; r.setRenderTarget(null);
             const res = {};
             finMat.uniforms.tAcc.value = pt.target.texture; r.render(qs, qc); res.raw = r.domElement.toDataURL('image/png');
-            if (dnz) { finMat.uniforms.tAcc.value = dnz.run(pt.target.texture); r.render(qs, qc); res.den = r.domElement.toDataURL('image/png'); }
+            if (dnz) { finMat.uniforms.tAcc.value = dnz.run(pt.target.texture, pt.samples); r.render(qs, qc); res.den = r.domElement.toDataURL('image/png'); }
             r.setPixelRatio(opr); r.setSize(os.x, os.y, false);
             if (o.onCapture) await o.onCapture(pt.samples, res);
           }
@@ -1822,6 +1822,50 @@
       for (let pass = 0; pass < 2; pass++) {
         for (let i = 1; i < yaw.length; i++) yaw[i] = yaw[i - 1] + (yaw[i] - yaw[i - 1]) * 0.25;
         for (let i = yaw.length - 2; i >= 0; i--) yaw[i] = yaw[i + 1] + (yaw[i] - yaw[i + 1]) * 0.25;
+      }
+      // matomumas: jei žvilgsnis remiasi į sieną arčiau nei ~1,6 m, pasukame į laisvesnę kryptį (iki ±90°, po išlyginimo, tada dar kartą švelniai išlyginama), 2D spinduliai pro durų angas
+      if (!single) {
+        const gaps = new Map();
+        for (const at of g.openings) if (at.wall && at.o && at.o.kind !== 'window') { const hw = (at.o.w || 90) / 2; (gaps.get(at.wall) || gaps.set(at.wall, []).get(at.wall)).push([at.along - hw, at.along + hw]); }
+        const segs = g.walls.map((w) => ({ a: w.a, b: w.b, L: G.dist(w.a, w.b), t: w.t || 10, gp: gaps.get(w) || [] })).filter((s) => s.L > 1);
+        const free = (q, a) => {
+          const dx = Math.cos(a), dy = Math.sin(a);
+          let best = 600;
+          for (const s of segs) {
+            const ex = s.b[0] - s.a[0], ey = s.b[1] - s.a[1];
+            const den = dx * ey - dy * ex;
+            if (Math.abs(den) < 1e-9) continue;
+            const wx = s.a[0] - q[0], wy = s.a[1] - q[1];
+            const tr = (wx * ey - wy * ex) / den, u = (wx * dy - wy * dx) / den;
+            if (tr <= 0 || u < 0 || u > 1 || tr >= best) continue;
+            const al = u * s.L;
+            if (s.gp.some(([g0, g1]) => al > g0 + 5 && al < g1 - 5)) continue;
+            best = Math.max(0, tr - s.t / 2);
+          }
+          return best;
+        };
+        let prev = null; // tęstinumas: nešokinėjame tarp kairės ir dešinės
+        for (let i = 0; i < pts.length; i++) {
+          const a0 = yaw[i];
+          if (free(pts[i], a0) >= 160) { prev = null; continue; }
+          let bestA = a0, bestS = -1e9;
+          for (let k = -9; k <= 9; k++) {
+            const a = a0 + (k * Math.PI) / 18; // 10° žingsnis, iki ±90°
+            let dp = 0;
+            if (prev != null) { dp = Math.abs(a - prev) % (2 * Math.PI); if (dp > Math.PI) dp = 2 * Math.PI - dp; }
+            const sc = Math.min(free(pts[i], a), 400) / 100 - Math.abs(k) * 0.12 - dp * 1.5;
+            if (sc > bestS) { bestS = sc; bestA = a; }
+          }
+          yaw[i] = prev = bestA;
+        }
+        for (let i = 1; i < yaw.length; i++) { while (yaw[i] - yaw[i - 1] > Math.PI) yaw[i] -= 2 * Math.PI; while (yaw[i] - yaw[i - 1] < -Math.PI) yaw[i] += 2 * Math.PI; }
+        for (let i = 1; i < yaw.length; i++) yaw[i] = yaw[i - 1] + (yaw[i] - yaw[i - 1]) * 0.5;
+        for (let i = yaw.length - 2; i >= 0; i--) yaw[i] = yaw[i + 1] + (yaw[i] - yaw[i + 1]) * 0.5;
+        // sukimosi greičio riba ~180°/s didžiausiu ėjimo greičiu (pirmyn ir atgal – galioja visoms poroms)
+        const vMax = (1.15 * Ltot) / N.clamp(Ltot / 100 / 0.95, 6, maxDur * 1.15);
+        const lim = (i, k) => ((Math.PI) * G.dist(pts[i], pts[k])) / Math.max(1, vMax);
+        for (let i = 1; i < yaw.length; i++) { const D = lim(i, i - 1); yaw[i] = yaw[i - 1] + N.clamp(yaw[i] - yaw[i - 1], -D, D); }
+        for (let i = yaw.length - 2; i >= 0; i--) { const D = lim(i, i + 1); yaw[i] = yaw[i + 1] + N.clamp(yaw[i] - yaw[i + 1], -D, D); }
       }
       const eye = M(N.levelZ(p, li)) + 1.58;
       const dur = single ? Math.min(12, maxDur) : N.clamp(Ltot / 100 / 0.95, 6, maxDur * 1.15);

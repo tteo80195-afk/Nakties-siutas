@@ -765,6 +765,47 @@
           const a = [s.a[0] + s.o[0] * sh, s.a[1] + s.o[1] * sh], b = [s.b[0] + s.o[0] * sh, s.b[1] + s.o[1] * sh];
           h.F.push({ P: [[a[0], a[1], s.z0], [b[0], b[1], s.z0], [b[0], b[1], s.z1], [a[0], a[1], s.z1]], n: [s.o[0], s.o[1], 0], kind: 'parapet', f: h.fm.f, pat: h.fm.pat, st: 'view', L: 'FASADAI' });
         });
+        // kaip 3D (view3d.js renderRoofRec): kraigo / kampinių kraigų kepurės ir parapeto skarda
+        const METAL = '#5b5f66', CAP = '#3a3d41';
+        const prism = (top, t, f) => {
+          // top – viršutinis daugiakampis [x, y, z]; apačia – vertikaliai žemiau per t; šonai – su išorine normale
+          const e1 = [top[1][0] - top[0][0], top[1][1] - top[0][1], top[1][2] - top[0][2]], e2 = [top[2][0] - top[0][0], top[2][1] - top[0][1], top[2][2] - top[0][2]];
+          const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], nl = Math.hypot(n[0], n[1], n[2]) || 1;
+          const nn = n.map((v) => (v / nl) * (n[2] < 0 ? -1 : 1));
+          h.F.push({ P: top, n: nn, kind: 'fascia', f, st: 'view', L: 'FASADAI' });
+          const c = top.reduce((acc, q) => [acc[0] + q[0] / top.length, acc[1] + q[1] / top.length], [0, 0]);
+          for (let i = 0; i < top.length; i++) {
+            const A = top[i], B = top[(i + 1) % top.length];
+            let o = [-(B[1] - A[1]), B[0] - A[0]];
+            const l = Math.hypot(o[0], o[1]); if (l < 1e-6) continue;
+            o = [o[0] / l, o[1] / l];
+            if (((A[0] + B[0]) / 2 - c[0]) * o[0] + ((A[1] + B[1]) / 2 - c[1]) * o[1] < 0) o = [-o[0], -o[1]];
+            h.F.push({ P: [A, B, [B[0], B[1], B[2] - t], [A[0], A[1], A[2] - t]], n: [o[0], o[1], 0], kind: 'fascia', f, st: 'view', L: 'FASADAI' });
+          }
+        };
+        if (r.pitched && r.lines) {
+          const hipSet = new Set(r.lines.hip || []);
+          for (const L0 of (r.lines.ridge || []).concat(r.lines.hip || [])) {
+            let L = L0;
+            const d0 = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l0 = Math.hypot(d0[0], d0[1]);
+            if (l0 < 5) continue;
+            if (hipSet.has(L0)) {
+              const u = [d0[0] / l0, d0[1] / l0], ax = Math.abs(u[0]), ay = Math.abs(u[1]);
+              const cut = Math.min(30, 12 * Math.max(ax > 0.05 ? ay / ax : 0, ay > 0.05 ? ax / ay : 0), l0 / 3);
+              const lowA = L.a[2] <= L.b[2], lo = lowA ? L.a : L.b, hi = lowA ? L.b : L.a, k = cut / l0;
+              const lo2 = [lo[0] + (hi[0] - lo[0]) * k, lo[1] + (hi[1] - lo[1]) * k, lo[2] + (hi[2] - lo[2]) * k];
+              L = lowA ? { a: lo2, b: hi } : { a: hi, b: lo2 };
+            }
+            const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);
+            const n = [(-d[1] / l) * 12, (d[0] / l) * 12];
+            prism([[L.a[0] + n[0], L.a[1] + n[1], L.a[2] + 2], [L.b[0] + n[0], L.b[1] + n[1], L.b[2] + 2], [L.b[0] - n[0], L.b[1] - n[1], L.b[2] + 2], [L.a[0] - n[0], L.a[1] - n[1], L.a[2] + 2]], 6, CAP);
+          }
+        }
+        (r.parapets || []).forEach((s) => {
+          const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]], e2 = s.t / 2;
+          const at = (su, sn) => [s.a[0] + u[0] * su + nn[0] * sn, s.a[1] + u[1] * su + nn[1] * sn, s.z1 + 4];
+          prism([at(-e2 - 3, -e2 - 4), at(s.L + e2 + 3, -e2 - 4), at(s.L + e2 + 3, e2 + 4), at(-e2 - 3, e2 + 4)], 4, METAL);
+        });
         (r.rails || []).forEach((s) => {
           const sh = (p.settings.extWall || 40) / 2;
           const a = [s.a[0] + s.o[0] * sh, s.a[1] + s.o[1] * sh], b = [s.b[0] + s.o[0] * sh, s.b[1] + s.o[1] * sh];

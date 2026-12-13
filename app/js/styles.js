@@ -86,6 +86,61 @@
       facade: 'fac-plaster-sand', upper: 'fac-wood-honey', plinth: '#8d8a84', roofPitched: 'roof-ceramic-brown', roofFlat: 'roof-green',
       swatch: ['#c08a52', '#f3eee2', '#e2bfb9', '#c4914f', '#5f8a76'],
     },
+    /* Lietuvoje dažni rinkiniai; KAT-… – medžiagos iš kainų katalogo (tikros LT kainos) */
+    farmhouse: {
+      name: 'Modernus kaimo', note: 'Balta lentelių apdaila, juodas skardinis stogas, rustikinis ąžuolas, masyvo stalviršis.',
+      floor: { day: 'KAT-GRD-011', night: 'fl-oak-natural', wet: 'fl-t-warm-60', hall: 'fl-t-beige-60', tech: 'fl-concrete' },
+      wall: 'KAT-SNA-002', bed: 'paint-salavijas-sviesus', kids: 'paint-vanile', office: 'paint-alyvmedis', accent: 'wood-panel-white',
+      ceil: 'ceil-wood-light', tile: 'tile-white-metro', kitchen: '#f2f2ef', worktop: 'KAT-VIR-033', fabric: '#d8d0c4', wood: '#c9a27a',
+      intDoor: 'int-panel', door: '#f5f5f2', extDoor: 'ext-classic', extDoorColor: '#111214', frame: '#111214',
+      facade: 'fac-wood-white', upper: null, plinth: '#2f3338', roofPitched: 'roof-seam-black', roofFlat: 'roof-pvc-grey',
+      swatch: ['#a77d55', '#f4efe6', '#d3dccb', '#111214', '#c9a27a'],
+    },
+    loft: {
+      name: 'Loftas', note: 'Mikrocementas, raudona plyta, juodas metalas, nerūdijantis plienas ir konjako spalvos oda.',
+      floor: { day: 'KAT-GRD-050', night: 'fl-oak-natural', wet: 'KAT-GRD-041', hall: 'KAT-GRD-040', tech: 'fl-epoxy-grey' },
+      wall: 'paint-rukas', bed: 'paint-betonas', kids: 'paint-lietus', office: 'paint-naktis', accent: 'KAT-SNA-034',
+      ceil: 'ceil-concrete', tile: 'tile-concrete-look', kitchen: '#2f3338', worktop: 'wt-steel', fabric: '#7a5a44', wood: '#6e4a32',
+      intDoor: 'int-glass', door: '#111214', extDoor: 'ext-anthracite', extDoorColor: '#111214', frame: '#111214',
+      facade: 'fac-brick-red', upper: 'fac-metal-anth', plinth: '#2f3338', roofPitched: 'roof-profile-black', roofFlat: 'roof-bitumen',
+      swatch: ['#b8b5ae', '#9a4c34', '#2f3338', '#7a5a44', '#e4e6e3'],
+    },
+    coastal: {
+      name: 'Pajūrio', note: 'Balintas ąžuolas, jūros ir smėlio tonai, mėlynos medinės sienos ir raudonas čerpių stogas.',
+      floor: { day: 'fl-oak-white', night: 'KAT-GRD-016', wet: 'fl-t-white-60', hall: 'fl-t-lgrey-60', tech: 'fl-concrete' },
+      wall: 'paint-kreida', bed: 'paint-jura', kids: 'paint-ledas', office: 'paint-zydra', accent: 'paint-petrolis',
+      ceil: 'ceil-gk-white', tile: 'tile-zellige-white', kitchen: '#c7d6dc', worktop: 'wt-quartz-white', fabric: '#e9e6df', wood: '#e4d6c2',
+      intDoor: 'int-groove', door: '#f5f5f2', extDoor: 'ext-glass', extDoorColor: '#1f3a5f', frame: '#ffffff',
+      facade: 'fac-wood-blue', upper: null, plinth: '#8d8a84', roofPitched: 'roof-ceramic-red', roofFlat: 'roof-pvc-white',
+      swatch: ['#e4d6c2', '#f2efe6', '#c7d6dc', '#2f5961', '#3a5f8a'],
+    },
+    eco: {
+      name: 'Ekologiškas', note: 'Natūralus ąžuolas ir kamštis, molio ir žolelių tonai, medinės lamelės, medinis fasadas.',
+      floor: { day: 'KAT-GRD-022', night: 'fl-cork', wet: 'fl-t-beige-60', hall: 'fl-t-terra-30', tech: 'fl-concrete' },
+      wall: 'paint-smelis-sviesus', bed: 'paint-eukaliptas', kids: 'paint-menta', office: 'paint-samanos', accent: 'KAT-SNA-031',
+      ceil: 'ceil-wood-light', tile: 'tile-green', kitchen: '#a3a383', worktop: 'wt-wood-oak', fabric: '#d8d0c4', wood: '#c9a27a',
+      intDoor: 'int-oak', door: '#b48a62', extDoor: 'ext-brown', extDoorColor: '#6b4a33', frame: '#6b4a33',
+      facade: 'fac-wood-natural', upper: null, plinth: '#55595f', roofPitched: 'roof-seam-green', roofFlat: 'roof-green',
+      swatch: ['#b48a62', '#e9dcc4', '#b7c6b2', '#7c8462', '#5e7354'],
+    },
+    neoclassic: {
+      name: 'Modernioji klasika', note: 'Prancūziška eglutė, marmuras, tamsiai mėlyna virtuvė, aksomas ir žalvaris.',
+      floor: { day: 'fl-chevron-oak', night: 'fl-chevron-nordic', wet: 'fl-tile-xl-marble', hall: 'fl-tile-marble', tech: 'fl-concrete' },
+      wall: 'paint-greige', bed: 'paint-pudra', kids: 'paint-levanda', office: 'paint-laivynas', accent: 'deco-venetian',
+      ceil: 'ceil-gk-white', tile: 'KAT-SNA-022', kitchen: '#2f3e57', worktop: 'wt-quartz-calacatta', fabric: '#2f4a3d', wood: '#6e4a32',
+      intDoor: 'int-enamel', door: '#f5f5f2', extDoor: 'ext-classic', extDoorColor: '#111214', frame: '#2f3338',
+      facade: 'fac-plaster-milk', upper: null, plinth: '#8d8a84', roofPitched: 'roof-ceramic-black', roofFlat: 'roof-bitumen',
+      swatch: ['#c39a70', '#cfc6b8', '#2f3e57', '#2f4a3d', '#d9b26a'],
+    },
+    warm: {
+      name: 'Šiltas minimalizmas', note: 'Šiltas mikrocementas, smėlio ir pilkšvai rusvi tonai, tadelaktas, paslėptos durys.',
+      floor: { day: 'fl-micro-warm', night: 'KAT-GRD-003', wet: 'fl-t-warm-120', hall: 'fl-micro-warm', tech: 'fl-epoxy-beige' },
+      wall: 'ral-1013', bed: 'paint-greige', kids: 'paint-persikas', office: 'paint-akmuo', accent: 'deco-tadelakt',
+      ceil: 'ceil-gk-warm', tile: 'tile-sand-big', kitchen: '#e3dccf', worktop: 'wt-ceramic', fabric: '#c9b9a3', wood: '#c9a27a',
+      intDoor: 'int-hidden', door: '#ede6da', extDoor: 'ext-pivot', extDoorColor: '#2f3338', frame: '#2f3338',
+      facade: 'fac-plaster-taupe', upper: null, plinth: '#55595f', roofPitched: 'roof-seam-graphite', roofFlat: 'roof-gravel',
+      swatch: ['#d9c4a5', '#e3d9c6', '#cfc6b8', '#a68a72', '#2f3338'],
+    },
   };
 
   const FLOOR_KEY = { living: 'day', kitchen: 'day', dining: 'day', corridor: 'day', room: 'day', bedroom: 'night', kids: 'night', office: 'night', wardrobe: 'night', gym: 'night', cinema: 'night', hall: 'hall', bath: 'wet', wc: 'wet', laundry: 'wet', sauna: null, tech: 'tech', storage: 'tech', garage: 'tech' };
@@ -161,12 +216,12 @@
   };
 
   /** Kiek pasikeistų kaina pritaikius stilių (T). */
-  N.styleDelta = (p, key) => {
+  N.styleDelta = (p, key, base) => {
     try {
       const q = N.clone(p);
       q._rev = (p._rev || 0) + 100000 + Math.floor(Math.random() * 1e6);
       N.applyStyle(q, key);
-      const a = N.estimate(p).total, b = N.estimate(q).total;
+      const a = base != null ? base : N.estimate(p).total, b = N.estimate(q).total;
       return b - a;
     } catch (e) { console.warn(e); return null; }
   };

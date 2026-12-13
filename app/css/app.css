@@ -517,3 +517,10 @@ body.v3-dragging,body.v3-dragging *{cursor:copy!important;user-select:none}
 .pimp table.ovt td{vertical-align:top}
 .pimp td.nw,table.pvar td:nth-child(n+2){white-space:nowrap}
 .pimp td.nw b{font-weight:600}
+/* Stiliaus kortelės miniatiūra: vidus | išorė */
+.cu-thumb{display:block;width:100%;height:auto;aspect-ratio:168/64;border-radius:8px;margin-bottom:4px;background:#eee}
+.cu-st .cu-sws{height:8px;border-radius:4px}
+/* Sklypo reglamentas (CED-03, agentas B) */
+.rg-ok{color:#1b8a3a}.rg-bad{color:#c62828}
+table.rgtab td:nth-child(n+2){white-space:nowrap}table.rgtab td small{display:block;color:var(--mut);font-size:11px}
+details.sreg>summary{cursor:pointer;list-style-position:inside}details.sreg label.f small{display:block;font-size:11px;margin-top:2px}

@@ -32,15 +32,17 @@
     const inside = (pt) => polys.some((q) => G.inPoly(pt, q));
     return N.coverRects(polys).map((r) => {
       const [x0, y0, x1, y1] = r;
+      // tankiai per visą kraštinę (kas ≤ 60 cm, kaip roofgeo.js), ne 3 taškai 0,2 / 0,5 / 0,8
+      const dense = (len) => { const n = Math.max(3, Math.ceil(len / 60)); return Array.from({ length: n }, (_, i) => (i + 0.5) / n); };
       const edgeIn = (side) => {
         const s = [];
-        for (const f of [0.2, 0.5, 0.8]) {
+        for (const f of dense(side === 'x0' || side === 'x1' ? y1 - y0 : x1 - x0)) {
           if (side === 'x0') s.push([x0 - 20, y0 + (y1 - y0) * f]);
           if (side === 'x1') s.push([x1 + 20, y0 + (y1 - y0) * f]);
           if (side === 'y0') s.push([x0 + (x1 - x0) * f, y0 - 20]);
           if (side === 'y1') s.push([x0 + (x1 - x0) * f, y1 + 20]);
         }
-        return s.filter(inside).length >= 2;
+        return s.filter(inside).length >= s.length / 2;
       };
       const inn = { x0: edgeIn('x0'), x1: edgeIn('x1'), y0: edgeIn('y0'), y1: edgeIn('y1') };
       let axis;
@@ -49,16 +51,17 @@
       else axis = x1 - x0 >= y1 - y0 ? 'x' : 'y';
       const A = axis === 'x' ? { al0: x0, al1: x1, ac0: y0, ac1: y1, e0: inn.x0, e1: inn.x1, s0: inn.y0, s1: inn.y1 } : { al0: y0, al1: y1, ac0: x0, ac1: x1, e0: inn.y0, e1: inn.y1, s0: inn.x0, s1: inn.x1 };
       const W0 = A.ac1 - A.ac0;
-      const depthBeyond = (dir) => {
+      // gylis už galo – mažiausias per visą kraštinę (tankūs taškai), kad stogas neuždengtų kampe esančios kitos patalpos
+      const depthBeyond = (dir) => Math.min(...dense(W0).map((f) => {
         let d = 0;
+        const ac = A.ac0 + W0 * f;
         while (d < 3000) {
           const al = dir < 0 ? A.al0 - d - 10 : A.al1 + d + 10;
-          const ac = (A.ac0 + A.ac1) / 2;
           if (!inside(axis === 'x' ? [al, ac] : [ac, al])) break;
           d += 10;
         }
         return d;
-      };
+      }));
       const wr = {
         al0: A.e0 ? A.al0 - Math.min(depthBeyond(-1), W0 / 2 + ext) : A.al0 - ext / 2,
         al1: A.e1 ? A.al1 + Math.min(depthBeyond(1), W0 / 2 + ext) : A.al1 + ext / 2,

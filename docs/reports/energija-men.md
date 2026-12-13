@@ -48,6 +48,8 @@ Duomenys iš `N.Norms.energy`:
 - H = 95,96 W/K (H_tr 80,01 + H_ve 15,94);
 - A_h = 128,81 m².
 
+Šios vertės jau su B pataisa (`energy()` šildomą plotą dabar ima iš `netArea()`, žr. `energija-patikra.md`): A_h 128,39 → 128,81 m², metinis qh 47,90 → 47,74 kWh/m². Mėnesinis metodas tą patį A_h naudoja vidaus pritekėjimui, todėl skirtumas tarp metodų dėl pataisos nepakito (+5,5 %).
+
 Langų efektyvūs plotai g·F·A, m²:
 - šiaurė 2,562;
 - pietūs 2,408;
@@ -67,7 +69,9 @@ Langų efektyvūs plotai g·F·A, m²:
 | Spalis | 6,8 | 942 | 240 | 216 | 0,483 | 0,971 | 500 | 500 |
 | Lapkritis | 1,9 | 1250 | 232 | 89 | 0,257 | 0,997 | 931 | 931 |
 | Gruodis | −2,0 | 1571 | 240 | 70 | 0,197 | 0,999 | 1262 | 1262 |
-| **Metai** | | **10 745** | 2 824 | 3 269 | | | **6 487** | **6 487** |
+| **Metai** | | **10 745** | 2 821 | 3 269 | | | **6 487** | **6 487** |
+
+Metų sumos – tikslių mėnesio verčių sumos, todėl gali 1–3 kWh skirtis nuo suapvalintų eilučių sumos.
 
 Pavyzdys – sausis:
 - Q_nuost = 95,96 × 23,7 × 744 / 1000 = 1692;
@@ -89,11 +93,11 @@ Metinis metodas (norms.js):
 | Dalis | Metinis | Mėnesinis | Paaiškinimas |
 |---|---|---|---|
 | Laipsniadieniai | 4000 K·d | 4666 K·d (visi metai, 20 °C) | Vilniaus spalio–balandžio laipsniadieniai = 3992 ≈ 4000. Vadinasi, metinis metodas faktiškai skaičiuoja tik spalio–balandžio laikotarpį. Gegužė–rugsėjis prideda 674 K·d |
-| Nuostoliai spalis–balandis | 9 212 kWh | 9 194 kWh | Beveik vienodi – tas pats H ir laipsniadieniai |
-| Vidaus pritekėjimas spalis–balandis | 1 739 kWh (225 d.) | 1 640 kWh (212 d.) | Mėnesiniame sezonas trumpesnis |
-| Saulė spalis–balandis | 1 349 kWh (lentelė) | 1 290 kWh (PVGIS) | Šiaurės langai: lentelė 100, PVGIS 82 kWh/m² |
+| Nuostoliai spalis–balandis | 9 212 kWh | 9 193 kWh | Beveik vienodi – tas pats H ir laipsniadieniai |
+| Vidaus pritekėjimas spalis–balandis | 1 739 kWh (225 d.) | 1 639 kWh (212 d.) | Mėnesiniame sezonas trumpesnis |
+| Saulė spalis–balandis | 1 349 kWh (lentelė) | 1 289 kWh (PVGIS) | Šiaurės langai: lentelė 100, PVGIS 82 kWh/m² |
 | Panaudojimas η | 0,992 (vienas) | 0,92–0,999 pagal mėnesį | Balandį ir spalį pritekėjimų panaudojama mažiau |
-| Q_H spalis–balandis | 6 150 | 6 339 (+3,1 %) | Dėl trumpesnio vidaus pritekėjimo sezono ir mažesnės saulės |
+| Q_H spalis–balandis | 6 150 | 6 338 (+3,1 %) | Dėl trumpesnio vidaus pritekėjimo sezono ir mažesnės saulės |
 | Gegužė–rugsėjis | 0 | +148 kWh | Gegužė 57 ir rugsėjis 87 kWh – vėsūs pavasario ir rudens mėnesiai. Metinis metodas jų neskaičiuoja |
 | **Iš viso** | **6 150** | **6 487 (+5,5 %)** | |
 

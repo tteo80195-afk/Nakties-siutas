@@ -939,17 +939,25 @@
     const ceilAbs = (li) => lz(li) + lvl(p, li).height;
     const zAbs = (q) => lz(q.level) + (CEILT.has(q.t) ? lvl(p, q.level).height : q.z != null ? q.z : q.t === 'light-out' || q.t === 'lwall' ? 200 : 30);
     const seg = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(zAbs(a) - ceilAbs(a.level)) + Math.abs(zAbs(b) - ceilAbs(b.level)) + Math.abs(ceilAbs(a.level) - ceilAbs(b.level));
-    let cur = panel || byId.get(c.pts[0]);
-    if (!cur) return 0;
-    const rest = c.pts.map((id) => byId.get(id)).filter(Boolean).concat(c.extra || []);
+    const ch = cableChain(c, byId, panel, seg);
+    if (!ch) return 0;
     let total = 150;
+    for (let i = 1; i < ch.length; i++) total += seg(ch[i - 1], ch[i]);
+    return Math.round((total * 1.15) / 100);
+  }
+  /** Kabelio taškų eilė: nuo skydo kaskart prie artimiausio dar nepajungto taško (ta pati eilė – ilgiui ir 3D trasai). */
+  function cableChain(c, byId, panel, seg) {
+    let cur = panel || byId.get(c.pts[0]);
+    if (!cur) return null;
+    const rest = c.pts.map((id) => byId.get(id)).filter(Boolean).concat(c.extra || []);
+    const out = [cur];
     while (rest.length) {
       let bi = 0, bd = Infinity;
       rest.forEach((q, i) => { const d = seg(cur, q); if (d < bd) { bd = d; bi = i; } });
-      total += bd;
       cur = rest.splice(bi, 1)[0];
+      out.push(cur);
     }
-    return Math.round((total * 1.15) / 100);
+    return out;
   }
 
   /* ================= VANDENTIEKIS IR KANALIZACIJA ================= */
@@ -2886,6 +2894,516 @@
   };
   /** Skydelio santrauka. */
   /** Šilumos nuostolių lentelė skydelyje (dabartinis aukštas). */
+  /* ================= INŽINERIJA 3D IR KOLIZIJŲ PATIKRA =================
+     Eng.mep3d – erdvinė inžinerinių sistemų geometrija iš to paties p.eng (plano linijos + aukščiai pagal sistemą),
+     Eng.clashes – susikirtimų patikra (BIM principu): vamzdis × ortakis, ortakis × ortakis, ortakis / stovas × gegnė,
+     stogo šlaitas ir medinės sijos, nuotekų nuolydis ir atšakų ilgis, ortakis per laikančią sieną.
+     Koordinatės – cm: [x, y plane, z aukštis nuo 1 aukšto grindų]. 3D vaizdas (parts3d/h-mep.js) tik piešia šiuos duomenis. */
+  Eng.MEP3D = {
+    src: 'Aukščiai – tipiniai individualaus namo sprendimai (TODO-patikrinti su projektuotoju). Nuotekų nuolydžiai: Ø50 ≥ 2 %, Ø110 1–2 % (imta 1,5 %). Nevėdinamos atšakos ilgis ≤ 4 m – LST EN 12056-2, 5 lentelė (I sistema; TODO-patikrinti pagal standarto tekstą). Kiaurymė medinėje sijoje ≤ 0,25·h – supaprastinta taisyklė (TODO-patikrinti pagal LST EN 1995-1-1 ir sijų gamintoją).',
+    slope: { 50: 0.02, 110: 0.015 },
+    branchMax: 400,
+    voidMax: 25,
+    clear: 1,
+    joist: { b: 5, h: 20, step: 60, hole: 0.25 },
+    bearingT: 20,
+    cab: { '3x1.5': 0.85, '3x2.5': 1.0, '3x4': 1.15, '3x6': 1.3, '5x1.5': 1.0, '5x2.5': 1.2, '5x4': 1.4, '5x6': 1.6, '5x10': 2.0, '5x16': 2.4 },
+    fixZ: { wc: 18, sink: 55, ksink: 55, shower: 100, bath: 60, washer: 80, dw: 40, tap: 50 },
+    drainZ: { wc: 10, sink: 45, ksink: 45, shower: 0, bath: 5, washer: 40, dw: 40 },
+    unit: { w: 70, d: 55, h: 75, top: 25 },
+  };
+  /** Sluoksniai 3D vaizde (sub → sluoksnis). */
+  Eng.MEP_LAYERS = { water: 'Vanduo', sewer: 'Kanalizacija', vent: 'Vėdinimas', heat: 'Šildymas', cable: 'Elektros kabeliai' };
+  Eng.MEP_SUB = {
+    cold: { L: 'water', col: COL.cold, name: 'šalto vandens vamzdis' }, hot: { L: 'water', col: COL.hot, name: 'karšto vandens vamzdis' },
+    wman: { L: 'water', col: COL.cold, name: 'vandens kolektorius' }, dhw: { L: 'water', col: COL.hot, name: 'karšto vandens talpykla' },
+    sewer: { L: 'sewer', col: '#7d848c', name: 'nuotekų vamzdis' }, stack: { L: 'sewer', col: '#5f666e', name: 'nuotekų stovas' },
+    sup: { L: 'vent', col: COL.sup, name: 'tiekiamo oro ortakis', acc: 'tiekiamo oro ortakį', ins: 'tiekiamo oro ortakiu' }, ext: { L: 'vent', col: COL.ext, name: 'šalinamo oro ortakis', acc: 'šalinamo oro ortakį', ins: 'šalinamo oro ortakiu' },
+    fresh: { L: 'vent', col: '#4fb3d9', name: 'lauko oro ortakis', acc: 'lauko oro ortakį', ins: 'lauko oro ortakiu' }, exh: { L: 'vent', col: '#8d6e63', name: 'išmetamo oro ortakis', acc: 'išmetamo oro ortakį', ins: 'išmetamo oro ortakiu' },
+    vshaft: { L: 'vent', col: COL.sup, name: 'vėdinimo šachta' }, nat: { L: 'vent', col: COL.ext, name: 'natūralios ventiliacijos kanalas', acc: 'natūralios ventiliacijos kanalą', ins: 'natūralios ventiliacijos kanalu' },
+    unit: { L: 'vent', col: '#2d6a4f', name: 'rekuperatorius' }, diff: { L: 'vent', col: '#e9edf1', name: 'difuzorius' },
+    loop: { L: 'heat', col: COL.heat, name: 'grindinio šildymo vamzdis' }, heat: { L: 'heat', col: '#c4540a', name: 'šildymo vamzdis' },
+    rad: { L: 'heat', col: '#f3f1ec', name: 'radiatorius' }, hman: { L: 'heat', col: COL.heat, name: 'šildymo kolektorius' },
+    cable: { L: 'cable', col: COL.elec, name: 'kabelis' }, panel: { L: 'cable', col: '#3b4048', name: 'elektros skydas' },
+  };
+  /** Kabelių spalvos pagal grandinių grupę (6 grupės). */
+  Eng.CABLE_COL = { light: '#e8a33d', outl: '#b8862c', kitchen: '#d84a3a', wet: '#2f8fc9', gen: '#7a5bc4', out: '#4c8c4a', ded: '#3b4048' };
+
+  const mepCache = new WeakMap();
+  const d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  /** Trumpiausias atstumas tarp atkarpų 3D (cm) ir artimiausi taškai. */
+  function segSeg(p1, q1, p2, q2) {
+    const d1 = [q1[0] - p1[0], q1[1] - p1[1], q1[2] - p1[2]], d2 = [q2[0] - p2[0], q2[1] - p2[1], q2[2] - p2[2]], r = [p1[0] - p2[0], p1[1] - p2[1], p1[2] - p2[2]];
+    const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const a = dot(d1, d1), e = dot(d2, d2), f = dot(d2, r);
+    let s, t;
+    if (a < 1e-9 && e < 1e-9) { s = t = 0; }
+    else if (a < 1e-9) { s = 0; t = N.clamp(f / e, 0, 1); }
+    else {
+      const c = dot(d1, r);
+      if (e < 1e-9) { t = 0; s = N.clamp(-c / a, 0, 1); }
+      else {
+        const b = dot(d1, d2), den = a * e - b * b;
+        s = den > 1e-9 ? N.clamp((b * f - c * e) / den, 0, 1) : 0;
+        t = (b * s + f) / e;
+        if (t < 0) { t = 0; s = N.clamp(-c / a, 0, 1); } else if (t > 1) { t = 1; s = N.clamp((b - c) / a, 0, 1); }
+      }
+    }
+    const c1 = [p1[0] + d1[0] * s, p1[1] + d1[1] * s, p1[2] + d1[2] * s], c2 = [p2[0] + d2[0] * t, p2[1] + d2[1] * t, p2[2] + d2[2] * t];
+    return { d: d3(c1, c2), c1, c2 };
+  }
+  /** 2D atkarpų sankirta (be galų): taškas arba null. */
+  function segX2(a, b, c, d, endTol = 0.5) {
+    const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]];
+    const den = r[0] * s[1] - r[1] * s[0];
+    if (Math.abs(den) < 1e-9) return null;
+    const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
+    const La = Math.hypot(r[0], r[1]) || 1, Lc = Math.hypot(s[0], s[1]) || 1;
+    if (t * La < endTol || (1 - t) * La < endTol || u * Lc < -endTol || (1 - u) * Lc < -endTol) return null;
+    return [a[0] + r[0] * t, a[1] + r[1] * t];
+  }
+
+  /** Aukštų duomenys erdvinei geometrijai. */
+  function mepLevels(p) {
+    const lv = p.levels.map((l) => l.idx).sort((a, b) => a - b);
+    const I = N.insulOf ? N.insulOf(p) : { floor: 20 };
+    const wood = (p.exterior || {}).slabType === 'PER-02';
+    const out = {};
+    lv.forEach((li, k) => {
+      const l = lvl(p, li), below = k > 0 ? lvl(p, lv[k - 1]) : null;
+      const z0 = N.levelZ(p, li);
+      const ground = !below;
+      const fd = ground ? 1.5 + 6.5 + (+I.floor || 20) + 10 : 0;
+      out[li] = {
+        li, z0, H: l.height, S: l.slab || 30, Sb: below ? below.slab || 30 : 0, ground, wood: wood && !ground, fd,
+        top: li === lv[lv.length - 1],
+        water: ground ? z0 - 12 : wood ? z0 - 7 : z0 - 8,
+        heat: z0 - 4,
+        sewTop: ground ? z0 - fd - 5 : wood ? z0 - 5.2 : z0 - (below.slab || 30),
+        sewMin: ground ? -Infinity : wood ? z0 - 4.2 - Eng.MEP3D.joist.h + 1 : z0 - (below.slab || 30) - Eng.MEP3D.voidMax,
+        cable: z0 + l.height - 3,
+      };
+    });
+    return out;
+  }
+  /** Stogo viršus taške (cm) ir gegnės (plane) – stovams per stogą. */
+  function roofInfo(p) {
+    const res = { faces: [], rafters: [] };
+    if (!N.RoofGeo) return res;
+    try {
+      const m = N.RoofGeo.model(p);
+      m.roofs.forEach((r) => (r.faces || []).forEach((f) => res.faces.push({ P2: f.pts.map((q) => [q[0], q[1]]), pl: f.pl, thick: f.thick || 25 })));
+      const st = N.RoofGeo.structure(p);
+      st.roofs.forEach((r) => r.faces.forEach((f) => f.rafters.forEach((q) => res.rafters.push({ a: q.a, b: q.b, bw: r.sec.b / 10, h: r.sec.h / 10, name: r.sec.name }))));
+    } catch (e) { /* stogo modelio nėra – stovai baigiasi virš viršutinio aukšto */ }
+    return res;
+  }
+  const roofTopAt = (RI, q) => { let z = -Infinity; RI.faces.forEach((f) => { if (G.inPoly(q, f.P2)) z = Math.max(z, f.pl.a * q[0] + f.pl.b * q[1] + f.pl.c); }); return z; };
+
+  Eng.mep3d = (p, d) => {
+    d = d || Eng.view(p);
+    if (!d) return null;
+    const ck = mepCache.get(d);
+    if (ck && ck.rev === (p._rev || 0) && ck.slab === (p.exterior || {}).slabType) return ck.v;
+    const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
+    const LV = mepLevels(p), MZ = Eng.MEP3D;
+    const segs = [], boxes = [], sewerInfo = [];
+    const S = (s, a, b, r, o = {}) => { if (d3(a, b) > 0.3) segs.push(Object.assign({ s, a, b, r }, o)); };
+    const B = (s, c, w, h, dp, ang, o = {}) => boxes.push(Object.assign({ s, c, w, h, d: dp, ang: ang || 0 }, o));
+    const on = (arr, li) => (arr || []).filter((q) => q.level === li);
+    const lns = (arr, t) => (arr || []).filter((q) => q.k === 'ln' && (!t || t.includes(q.t)));
+    const RI = roofInfo(p);
+    const topLi = Math.max(...Object.keys(LV).map(Number));
+    const roofZ = (q) => { const z = roofTopAt(RI, q); return z > -Infinity ? z : LV[topLi].z0 + LV[topLi].H + LV[topLi].S; };
+    const near = (pts, q, tol) => pts.findIndex((v) => Math.hypot(v[0] - q[0], v[1] - q[1]) <= tol);
+
+    /* --- vanduo --- */
+    const fixAll = (d.plumb || []).filter((q) => q.t === 'fix');
+    lns(d.plumb, ['cold', 'hot']).forEach((l) => {
+      const L = LV[l.level]; if (!L) return;
+      const z = L.water + (l.t === 'hot' ? 0 : 0);
+      const r = (l.d || 16) / 20;
+      for (let i = 1; i < l.pts.length; i++) S(l.t, [l.pts[i - 1][0], l.pts[i - 1][1], z], [l.pts[i][0], l.pts[i][1], z], r, { id: l.id, li: l.level });
+      [l.pts[0], l.pts[l.pts.length - 1]].forEach((e) => {
+        const f = fixAll.find((q) => q.level === l.level && Math.hypot(q.x - e[0], q.y - e[1]) <= 30 && (l.t === 'cold' || q.hot));
+        if (f) S(l.t, [e[0], e[1], z], [e[0], e[1], L.z0 + (MZ.fixZ[f.ft] || 50)], r, { id: l.id, li: l.level, conn: true });
+        const inl = (d.plumb || []).find((q) => q.t === 'inlet' && q.level === l.level && Math.hypot(q.x - e[0], q.y - e[1]) <= 30);
+        if (inl && l.t === 'cold') S('cold', [e[0], e[1], z], [e[0], e[1], -100 * ((Eng.TRENCH.water || {}).depth || 1.6)], r, { id: l.id, li: l.level, conn: true });
+      });
+    });
+    const grpXY = (arr) => { const g = new Map(); arr.forEach((q) => { const k = Math.round(q.x) + ',' + Math.round(q.y) + ',' + (q.lab || ''); if (!g.has(k)) g.set(k, []); g.get(k).push(q); }); return [...g.values()]; };
+    grpXY((d.plumb || []).filter((q) => q.t === 'riser')).forEach((g) => {
+      const ls = g.map((q) => q.level).filter((li) => LV[li]);
+      if (ls.length < 2) return;
+      const z0 = Math.min(...ls.map((li) => LV[li].water)), z1 = Math.max(...ls.map((li) => LV[li].water));
+      const q = g[0];
+      S('cold', [q.x, q.y, z0], [q.x, q.y, z1], 1, { id: q.id, li: q.level, vert: true });
+      if (lns(d.plumb, ['hot']).some((l) => ls.includes(l.level) && l.pts.some((v) => Math.hypot(v[0] - q.x, v[1] - q.y) < 40))) S('hot', [q.x + 6, q.y, z0], [q.x + 6, q.y, z1], 1, { id: q.id, li: q.level, vert: true });
+    });
+    (d.plumb || []).filter((q) => q.t === 'wman' && LV[q.level]).forEach((q) => B('wman', [q.x, q.y, LV[q.level].z0 + 75], 50, 70, 12, q.ang, { id: q.id, li: q.level }));
+    (d.plumb || []).filter((q) => q.t === 'dhw' && LV[q.level]).forEach((q) => S('dhw', [q.x, q.y, LV[q.level].z0], [q.x, q.y, LV[q.level].z0 + 150], 27, { id: q.id, li: q.level, vert: true }));
+
+    /* --- nuotekos: nuolydis link stovo / išvado --- */
+    Object.values(LV).forEach((L) => {
+      const li = L.li;
+      const SL = lns(d.plumb, ['sewer']).filter((l) => l.level === li);
+      if (!SL.length) return;
+      const raw = [];
+      SL.forEach((l) => { for (let i = 1; i < l.pts.length; i++) raw.push({ a: l.pts[i - 1], b: l.pts[i], dd: l.d || 50, id: l.id }); });
+      // T sandūros: galas ant kitos atkarpos vidurio – atkarpa skaidoma
+      const ends = []; raw.forEach((s) => ends.push(s.a, s.b));
+      const parts = [];
+      raw.forEach((s) => {
+        const cut = [];
+        ends.forEach((v) => { const pr = G.proj(s.a, s.b, v); if (pr.d < 4 && pr.t > 0.01 && pr.t < 0.99) cut.push(pr.t); });
+        cut.sort((x, y) => x - y);
+        let prev = s.a;
+        cut.forEach((t) => { const q = lerp(s.a, s.b, t); if (G.dist(prev, q) > 1) { parts.push({ a: prev, b: q, dd: s.dd, id: s.id }); prev = q; } });
+        if (G.dist(prev, s.b) > 0.5) parts.push({ a: prev, b: s.b, dd: s.dd, id: s.id });
+      });
+      const nodes = [];
+      const nodeOf = (q) => { let i = near(nodes, q, 4); if (i < 0) { nodes.push(q); i = nodes.length - 1; } return i; };
+      parts.forEach((s) => { s.i = nodeOf(s.a); s.j = nodeOf(s.b); s.len = G.dist(s.a, s.b); });
+      const adj = nodes.map(() => []);
+      parts.forEach((s) => { if (s.i !== s.j) { adj[s.i].push(s); adj[s.j].push(s); } });
+      // šaknys: pirmame aukšte – išvadai į lauką, kitur – stovai
+      const outs = (d.plumb || []).filter((q) => q.level === li && q.t === 'sewer-out');
+      const stacks = (d.plumb || []).filter((q) => q.level === li && q.t === 'stack');
+      const rootPts = (outs.length ? outs : stacks).map((q) => [q.x, q.y]);
+      const dist = nodes.map(() => Infinity), rise = nodes.map(() => 0), pre = nodes.map(() => null);
+      const seed = (i, dv) => { if (dv < dist[i]) { dist[i] = dv; rise[i] = 0; pre[i] = null; } };
+      rootPts.forEach((q) => { let bi = -1, bd = 1e9; nodes.forEach((v, i) => { const dv = G.dist(v, q); if (dv < bd) { bd = dv; bi = i; } }); if (bi >= 0) seed(bi, 0); });
+      if (!rootPts.length) seed(0, 0);
+      const run = () => {
+        const done = new Set();
+        for (;;) {
+          let u = -1, bd = Infinity;
+          dist.forEach((v, i) => { if (!done.has(i) && v < bd) { bd = v; u = i; } });
+          if (u < 0) break;
+          done.add(u);
+          adj[u].forEach((s) => { const v = s.i === u ? s.j : s.i; const nd = dist[u] + s.len; if (nd < dist[v] - 1e-6) { dist[v] = nd; rise[v] = rise[u] + s.len * (MZ.slope[s.dd >= 110 ? 110 : 50]); pre[v] = s; } });
+        }
+      };
+      run();
+      // atskiros dalys be ryšio su šaknimi – nuo artimiausio prie šaknies mazgo
+      for (let guard = 0; guard < 20 && dist.some((v) => v === Infinity); guard++) {
+        let bi = -1, bd = Infinity;
+        nodes.forEach((v, i) => { if (dist[i] !== Infinity) return; const dv = rootPts.length ? Math.min(...rootPts.map((q) => G.dist(v, q))) : 0; if (dv < bd) { bd = dv; bi = i; } });
+        dist[bi] = bd; rise[bi] = bd * MZ.slope[50];
+        run();
+      }
+      const rMax = Math.max(...rise), dMax = Math.max(...parts.map((s) => s.dd)) / 10;
+      const zc = (i, dd) => L.sewTop - dd / 20 - (rMax - rise[i]);
+      parts.forEach((s) => S('sewer', [s.a[0], s.a[1], zc(s.i, s.dd)], [s.b[0], s.b[1], zc(s.j, s.dd)], s.dd / 20, { id: s.id, li }));
+      const fxs = fixAll.filter((f) => f.level === li && f.ft !== 'tap' && f.dr);
+      const runs = [];
+      fxs.forEach((f) => {
+        const i = near(nodes, [f.x, f.y], 40);
+        if (i < 0) return;
+        S('sewer', [f.x, f.y, L.z0 + (MZ.drainZ[f.ft] || 0)], [nodes[i][0], nodes[i][1], zc(i, f.dr)], f.dr / 20, { id: f.id, li, conn: true });
+        // nevėdinamos Ø50 atšakos ilgis: iki Ø110 vamzdžio arba šaknies
+        let k = i, l50 = 0, guard = 0;
+        while (pre[k] && guard++ < 500) { const s = pre[k]; if (s.dd >= 110) break; l50 += s.len; k = s.i === k ? s.j : s.i; }
+        runs.push({ f, len: dist[i], l50, node: nodes[i], z: zc(i, f.dr) });
+      });
+      const far = nodes[rise.indexOf(rMax)];
+      sewerInfo.push({ li, rMax, need: rMax + dMax, avail: L.ground ? Infinity : L.sewTop - L.sewMin, far: far && [far[0], far[1], L.sewTop - dMax / 2], runs, ground: L.ground, wood: L.wood });
+      L._sewZ = (q) => { const i = near(nodes, q, 60); return i >= 0 ? zc(i, 110) : L.sewTop - 5.5; };
+    });
+    grpXY((d.plumb || []).filter((q) => q.t === 'stack')).forEach((g) => {
+      const ls = g.map((q) => q.level).filter((li) => LV[li]);
+      if (!ls.length) return;
+      const q = g[0], lo = Math.min(...ls);
+      const zb = LV[lo]._sewZ ? LV[lo]._sewZ([q.x, q.y]) : LV[lo].sewTop - 5.5;
+      // stovas vėdinamas per stogą tik iš viršutinio aukšto su prietaisais
+      const hiL = Math.max(...ls);
+      const zt = roofZ([q.x, q.y]) + 50;
+      const zTopFloor = LV[hiL].z0 + LV[hiL].H;
+      S('stack', [q.x, q.y, zb], [q.x, q.y, zTopFloor], 5.5, { id: q.id, li: lo, vert: true });
+      S('stack', [q.x, q.y, zTopFloor], [q.x, q.y, Math.max(zTopFloor + 30, zt)], 5.5, { id: q.id, li: hiL, vert: true, roof: true, lab: q.lab || 'S' });
+    });
+
+    /* --- vėdinimas --- */
+    const VL = lns(d.vent);
+    const unit = (d.vent || []).find((q) => q.t === 'unit');
+    const band = (li, r) => LV[li].z0 + LV[li].H - r;
+    VL.forEach((l) => {
+      const L = LV[l.level]; if (!L) return;
+      const r = (l.d || 125) / 20, z = band(l.level, r);
+      for (let i = 1; i < l.pts.length; i++) S(l.t, [l.pts[i - 1][0], l.pts[i - 1][1], z], [l.pts[i][0], l.pts[i][1], z], r, { id: l.id, li: l.level, duct: true });
+      if (unit && unit.level === l.level) [l.pts[0], l.pts[l.pts.length - 1]].forEach((e) => {
+        if (Math.hypot(e[0] - unit.x, e[1] - unit.y) <= 25) S(l.t, [e[0], e[1], L.z0 + L.H - MZ.unit.top], [e[0], e[1], z], r, { id: l.id, li: l.level, duct: true, conn: true });
+      });
+    });
+    if (unit && LV[unit.level]) B('unit', [unit.x, unit.y, LV[unit.level].z0 + LV[unit.level].H - MZ.unit.top - MZ.unit.h / 2], MZ.unit.w, MZ.unit.h, MZ.unit.d, unit.ang, { id: unit.id, li: unit.level });
+    (d.vent || []).filter((q) => (q.t === 'sup' || q.t === 'ext') && q.k === 'pt' && LV[q.level]).forEach((q) => {
+      const l = VL.find((x) => x.level === q.level && x.t === q.t && x.pts.some((v) => Math.hypot(v[0] - q.x, v[1] - q.y) < 3));
+      const r = ((l && l.d) || 100) / 20;
+      const z = LV[q.level].z0 + LV[q.level].H - 2 * r - 1;
+      S('diff', [q.x, q.y, z - 1.5], [q.x, q.y, z + 1.5], 10, { id: q.id, li: q.level, vert: true });
+    });
+    grpXY((d.vent || []).filter((q) => q.t === 'vshaft')).forEach((g) => {
+      const ls = g.map((q) => q.level).filter((li) => LV[li]);
+      if (ls.length < 2 && !(unit && ls.length && ls[0] !== unit.level)) return;
+      const all = unit ? [...new Set(ls.concat([unit.level]))] : ls;
+      const q = g[0];
+      ['sup', 'ext'].forEach((t, k) => {
+        const ds = VL.filter((l) => l.t === t && all.includes(l.level) && l.pts.some((v) => Math.hypot(v[0] - q.x, v[1] - q.y) < 30)).map((l) => l.d || 125);
+        const r = (ds.length ? Math.max(...ds) : 125) / 20;
+        const zs = all.map((li) => band(li, r));
+        const off = (k ? 1 : -1) * (r + 2);
+        S(t, [q.x + off, q.y, Math.min(...zs)], [q.x + off, q.y, Math.max(...zs)], r, { id: q.id, li: Math.min(...all), vert: true, duct: true, shaft: true });
+      });
+    });
+    (d.vent || []).filter((q) => q.t === 'shaft' && LV[q.level]).forEach((q) => {
+      const L = LV[q.level];
+      S('nat', [q.x, q.y, L.z0 + L.H - 30], [q.x, q.y, Math.max(L.z0 + L.H + 30, roofZ([q.x, q.y]) + 50)], 8, { id: q.id, li: q.level, vert: true, roof: true, duct: true });
+    });
+
+    /* --- šildymas --- */
+    (d.heat || []).forEach((q) => {
+      const L = LV[q.level]; if (!L) return;
+      if (q.t === 'loop' && q.pts && q.pts.length >= 3) {
+        const P = q.pts, sp = Math.max(10, q.sp || 20);
+        const bb = G.bbox(P), alongX = bb.w >= bb.h;
+        const n = Math.floor((alongX ? bb.h : bb.w) / sp);
+        let prev = null;
+        for (let k = 1; k <= n; k++) {
+          const c = (alongX ? bb.y0 : bb.x0) + k * sp - sp / 2;
+          const xs = [];
+          for (let i = 0; i < P.length; i++) {
+            const a = P[i], b = P[(i + 1) % P.length];
+            const A = alongX ? a[1] : a[0], Bv = alongX ? b[1] : b[0];
+            if ((A <= c && Bv > c) || (Bv <= c && A > c)) { const t = (c - A) / (Bv - A); xs.push(alongX ? a[0] + (b[0] - a[0]) * t : a[1] + (b[1] - a[1]) * t); }
+          }
+          if (xs.length < 2) continue;
+          xs.sort((u, v) => u - v);
+          const s0 = xs[0] + 8, s1 = xs[xs.length - 1] - 8;
+          if (s1 - s0 < 10) continue;
+          const pa = k % 2 ? [s0, s1] : [s1, s0];
+          const A3 = alongX ? [pa[0], c, L.heat] : [c, pa[0], L.heat], B3 = alongX ? [pa[1], c, L.heat] : [c, pa[1], L.heat];
+          if (prev) S('loop', prev, A3, 0.8, { id: q.id, li: q.level });
+          S('loop', A3, B3, 0.8, { id: q.id, li: q.level });
+          prev = B3;
+        }
+      } else if (q.k === 'ln' && q.t === 'heat') {
+        for (let i = 1; i < q.pts.length; i++) S('heat', [q.pts[i - 1][0], q.pts[i - 1][1], L.heat], [q.pts[i][0], q.pts[i][1], L.heat], (q.d || 16) / 20, { id: q.id, li: q.level });
+      } else if (q.t === 'rad') {
+        const a = ((q.ang || 0) * Math.PI) / 180;
+        B('rad', [q.x - Math.cos(a) * 6, q.y - Math.sin(a) * 6, L.z0 + 45], q.len || 80, 60, 10, (q.ang || 0) + 90, { id: q.id, li: q.level });
+      } else if (q.t === 'hman') B('hman', [q.x, q.y, L.z0 + 70], 60, 80, 12, (q.ang || 0) + 90, { id: q.id, li: q.level });
+    });
+
+    /* --- elektros kabeliai: ta pati eilė kaip kabelio ilgiui, trasa lubose --- */
+    const E = d.elec || [];
+    const byId = new Map(E.map((q) => [q.id, q]));
+    const panel = E.find((q) => q.t === 'panel');
+    const zOf = (q) => { const L = LV[q.level] || LV[topLi]; return L.z0 + (CEILT.has(q.t) ? L.H : q.z != null ? q.z : q.t === 'light-out' || q.t === 'lwall' ? 200 : 30); };
+    const zc = (q) => (LV[q.level] || LV[0] || LV[topLi]).cable;
+    const sg = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(zOf(a) - zc(a)) + Math.abs(zOf(b) - zc(b)) + Math.abs(zc(a) - zc(b));
+    if (panel) B('panel', [panel.x, panel.y, zOf(panel)], 40, 60, 12, (panel.ang || 0) + 90, { id: panel.id, li: panel.level });
+    (d.circuits || []).forEach((c) => {
+      const ch = cableChain(c, byId, panel, sg);
+      if (!ch || ch.length < 2) return;
+      const r = (MZ.cab[c.cab] || 1) / 2, g = grpOf(c);
+      for (let i = 1; i < ch.length; i++) {
+        const a = ch[i - 1], b = ch[i];
+        const za = zc(a), zb = zc(b);
+        const P = [[a.x, a.y, zOf(a)], [a.x, a.y, za]];
+        if (Math.abs(za - zb) > 1) P.push([a.x, a.y, zb]);
+        P.push([b.x, a.y, zb], [b.x, b.y, zb], [b.x, b.y, zOf(b)]);
+        for (let k = 1; k < P.length; k++) S('cable', P[k - 1], P[k], r, { id: c.id, li: a.level, g, c: c.n });
+      }
+    });
+
+    const v = { segs, boxes, LV, RI, sewer: sewerInfo, ms: (typeof performance !== 'undefined' ? performance : Date).now() - t0 };
+    mepCache.set(d, { rev: p._rev || 0, slab: (p.exterior || {}).slabType, v });
+    return v;
+  };
+
+  /** Laikančios sienos: išorinės, storos (≥ bearingT) ir vidinės, ant kurių remiasi aukštesnio aukšto išorinė siena. */
+  function bearingWalls(p, li) {
+    const g = N.levelGeom(p, li);
+    const lv = p.levels.map((l) => l.idx).sort((a, b) => a - b);
+    const up = lv[lv.indexOf(li) + 1];
+    const upExt = up != null ? N.levelGeom(p, up).walls.filter((w) => w.ext) : [];
+    return g.walls.filter((w) => {
+      if (w.ext || (w.t || 0) >= Eng.MEP3D.bearingT) return true;
+      return upExt.some((u) => { const a = G.proj(u.a, u.b, w.a), b = G.proj(u.a, u.b, w.b); return a.d < 6 && b.d < 6 && Math.min(a.t, b.t) < 1 && Math.max(a.t, b.t) > 0; });
+    }).map((w) => Object.assign({}, w, { up: !w.ext && (w.t || 0) < Eng.MEP3D.bearingT }));
+  }
+  /** Medinių sijų išdėstymas (tik PER-02): kas joist.step trumpesne aukščiau esančio aukšto kryptimi. */
+  function joistsOf(p, LV, li) {
+    const L = LV[li];
+    if (!L || !L.wood) return null;
+    const rooms = indoor(p, li);
+    if (!rooms.length) return null;
+    const pts = []; rooms.forEach((r) => r.pts.forEach((v) => pts.push(v)));
+    const bb = G.bbox(pts), J = Eng.MEP3D.joist;
+    const alongY = bb.w >= bb.h; // sijos eina trumpesne kryptimi (y), dedamos išilgai x
+    return { alongY, o: alongY ? bb.x0 : bb.y0, step: J.step, rooms, z: [L.z0 - 4.2 - J.h, L.z0 - 4.2] };
+  }
+
+  const KIND = { pipe: 'Vamzdis × ortakis', duct: 'Ortakis × ortakis', rafter: 'Gegnė', roof: 'Stogo šlaitas', joist: 'Medinė sija', sewlen: 'Nuotekų atšaka', sewdep: 'Nuotekų nuolydis', wall: 'Laikanti siena' };
+  Eng.CLASH_KIND = KIND;
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const subName = (s, f = 'name') => (Eng.MEP_SUB[s] || {})[f] || (Eng.MEP_SUB[s] || {}).name || s;
+  const dia = (sg) => 'Ø' + Math.round(sg.r * 20);
+
+  Eng.clashes = (p, d, geo) => {
+    d = d || Eng.view(p);
+    geo = geo || Eng.mep3d(p, d);
+    if (!geo) return { list: [], ms: 0 };
+    const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
+    const MZ = Eng.MEP3D, LV = geo.LV;
+    const list = [];
+    const keys = new Set();
+    const add = (k, li, at, msg, o = {}) => {
+      const key = k + '|' + (o.key || '') + '|' + Math.round(at[0] / 50) + ',' + Math.round(at[1] / 50) + ',' + Math.round(at[2] / 50);
+      if (keys.has(key)) return;
+      keys.add(key);
+      list.push(Object.assign({ id: 'k' + list.length, k, kind: KIND[k], li, at: at.map((v) => Math.round(v)), msg, r: 30 }, o));
+    };
+    const box = (s) => [Math.min(s.a[0], s.b[0]) - s.r, Math.min(s.a[1], s.b[1]) - s.r, Math.min(s.a[2], s.b[2]) - s.r, Math.max(s.a[0], s.b[0]) + s.r, Math.max(s.a[1], s.b[1]) + s.r, Math.max(s.a[2], s.b[2]) + s.r];
+    const ov = (A, Bx, m) => A[0] - m <= Bx[3] && Bx[0] - m <= A[3] && A[1] - m <= Bx[4] && Bx[1] - m <= A[4] && A[2] - m <= Bx[5] && Bx[2] - m <= A[5];
+    const PIPE = new Set(['cold', 'hot', 'sewer', 'stack']), DUCT = new Set(['sup', 'ext', 'fresh', 'exh', 'nat']);
+    const pipes = geo.segs.filter((s) => PIPE.has(s.s)), ducts = geo.segs.filter((s) => DUCT.has(s.s));
+    pipes.forEach((s) => (s.bb = box(s))); ducts.forEach((s) => (s.bb = box(s)));
+    const unit = (d.vent || []).find((q) => q.t === 'unit');
+    const shafts = (d.vent || []).filter((q) => q.t === 'vshaft');
+    const nearU = (q) => (unit && Math.hypot(q[0] - unit.x, q[1] - unit.y) < 90) || shafts.some((v) => Math.hypot(q[0] - v.x, q[1] - v.y) < 45);
+    const hlvl = (z) => { let best = Object.values(LV)[0].li; Object.values(LV).forEach((L) => { if (z >= L.z0 - L.Sb - 1) best = L.li; }); return best; };
+    // 1) vamzdis × ortakis
+    pipes.forEach((a) => ducts.forEach((b) => {
+      if (!ov(a.bb, b.bb, MZ.clear)) return;
+      const c = segSeg(a.a, a.b, b.a, b.b);
+      if (c.d >= a.r + b.r + MZ.clear) return;
+      const at = [(c.c1[0] + c.c2[0]) / 2, (c.c1[1] + c.c2[1]) / 2, (c.c1[2] + c.c2[2]) / 2];
+      add('pipe', hlvl(at[2]), at, `${cap(subName(a.s))} ${dia(a)} kerta ${subName(b.s, 'acc')} ${dia(b)}`, { key: a.id + b.id, ids: [a.id, b.id], r: Math.max(20, b.r * 2 + 10) });
+    }));
+    // 2) ortakis × ortakis (skirtingos sistemos), išskyrus prie rekuperatoriaus ir šachtose
+    for (let i = 0; i < ducts.length; i++) for (let j = i + 1; j < ducts.length; j++) {
+      const a = ducts[i], b = ducts[j];
+      if (a.s === b.s || !ov(a.bb, b.bb, MZ.clear)) continue;
+      const c = segSeg(a.a, a.b, b.a, b.b);
+      if (c.d >= a.r + b.r + MZ.clear) continue;
+      const at = [(c.c1[0] + c.c2[0]) / 2, (c.c1[1] + c.c2[1]) / 2, (c.c1[2] + c.c2[2]) / 2];
+      if (nearU(at)) continue;
+      add('duct', hlvl(at[2]), at, `${cap(subName(a.s))} ${dia(a)} kryžiuojasi su ${subName(b.s, 'ins')} ${dia(b)} – reikia apvado (lubų erdvė ≥ ${Math.round((a.r + b.r) * 2 + 5)} cm)`, { key: [a.id, b.id].sort().join(''), ids: [a.id, b.id], r: Math.max(25, (a.r + b.r) * 1.6) });
+    }
+    // 3) stovai ir kanalai per stogą × gegnės
+    geo.segs.filter((s) => s.roof).forEach((s) => {
+      const q = [s.a[0], s.a[1]];
+      const hit = geo.RI.rafters.find((rf) => { const pr = G.proj(rf.a, rf.b, q); return pr.t >= 0 && pr.t <= 1 && pr.d < s.r + rf.bw / 2 + MZ.clear; });
+      if (!hit) return;
+      const zt = roofTopAt(geo.RI, q);
+      const need = Math.ceil(s.r + hit.bw / 2 + MZ.clear - G.proj(hit.a, hit.b, q).d);
+      add('rafter', s.li, [q[0], q[1], zt > -Infinity ? zt : s.b[2] - 50], `${cap(subName(s.s))} ${dia(s)} per stogą kerta gegnę ${hit.name} – perkelti ~${need} cm arba įrengti pakaitą`, { key: s.id, ids: [s.id], r: 35 });
+    });
+    // 4) pastogė: ortakis aukščiau nuožulnių lubų (kerta šlaitą ir gegnes)
+    const AI = N.Attic && N.Attic.info(p);
+    if (AI) {
+      const L = LV[AI.li];
+      ducts.filter((s) => s.li === AI.li && !s.vert).forEach((s) => {
+        const len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), n = Math.max(1, Math.ceil(len / 20));
+        for (let k = 0; k <= n; k++) {
+          const t = k / n, q = [s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t];
+          const ceil = N.Attic.ceilAt(p, q[0], q[1]);
+          const top = s.a[2] + (s.b[2] - s.a[2]) * t + s.r - L.z0;
+          if (isFinite(ceil) && top > ceil + 0.5) {
+            add('roof', AI.li, [q[0], q[1], L.z0 + ceil], `${cap(subName(s.s))} ${dia(s)} kerta stogo šlaitą ir gegnes – lubos čia ${Math.round(ceil)} cm, ortakio viršus ${Math.round(top)} cm`, { key: s.id, ids: [s.id], r: 40 });
+            break;
+          }
+        }
+      });
+    }
+    // 5) medinės sijos (PER-02)
+    Object.values(LV).forEach((L) => {
+      const J = joistsOf(p, LV, L.li);
+      if (!J) return;
+      const JJ = MZ.joist;
+      const inUp = (q) => J.rooms.some((r) => G.inPoly(q, r.pts));
+      const coord = (q) => (J.alongY ? q[0] : q[1]);
+      // horizontalūs vamzdžiai sijų zonoje, kertantys sijas
+      geo.segs.filter((s) => (s.s === 'sewer') && s.li === L.li && !s.conn && Math.abs(s.a[2] - s.b[2]) < 20).forEach((s) => {
+        const D = s.r * 2;
+        if (D <= JJ.hole * JJ.h) return;
+        const c0 = coord(s.a), c1 = coord(s.b);
+        if (Math.abs(c1 - c0) < 1) return;
+        const lo = Math.min(c0, c1), hi = Math.max(c0, c1);
+        let n = 0, first = null;
+        for (let k = Math.ceil((lo - J.o) / J.step); J.o + k * J.step <= hi; k++) {
+          const c = J.o + k * J.step, t = (c - c0) / (c1 - c0), q = [s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t];
+          if (!inUp(q)) continue;
+          n++; if (!first) first = [q[0], q[1], s.a[2] + (s.b[2] - s.a[2]) * t];
+        }
+        if (n) add('joist', L.li, first, `Nuotekų vamzdis ${dia(s)} kerta ${n} ${pl(n, 'medinę siją', 'medines sijas', 'medinių sijų')} ${JJ.b * 10}×${JJ.h * 10} – kiaurymė didesnė nei ${JJ.hole}·h; vesti lygiagrečiai sijoms arba pakabinamose lubose`, { key: s.id, ids: [s.id], r: 30 });
+      });
+      // vertikalūs elementai per medinę perdangą
+      geo.segs.filter((s) => s.vert && !s.conn && Math.min(s.a[2], s.b[2]) < J.z[0] && Math.max(s.a[2], s.b[2]) > J.z[1] && ['stack', 'cold', 'hot', 'sup', 'ext'].includes(s.s)).forEach((s) => {
+        const q = [s.a[0], s.a[1]];
+        if (!inUp(q)) return;
+        const off = ((coord(q) - J.o) % J.step + J.step) % J.step, dj = Math.min(off, J.step - off);
+        if (dj >= s.r + JJ.b / 2 + MZ.clear) return;
+        add('joist', L.li, [q[0], q[1], (J.z[0] + J.z[1]) / 2], `${cap(subName(s.s))} ${dia(s)} kerta medinę siją – reikia pakaito (angos rėmo) perdangoje`, { key: s.id + s.s, ids: [s.id], r: 30 });
+      });
+    });
+    // 6) nuotekos: nuolydis ir atšakų ilgis
+    (geo.sewer || []).forEach((W) => {
+      if (W.need > W.avail + 0.5) add('sewdep', W.li, W.far, `Nuotekoms su nuolydžiu reikia ${Math.round(W.need)} cm aukščio, o ${W.wood ? 'medinės perdangos sijų zonoje' : 'pakabinamose lubose po perdanga'} yra ${Math.round(W.avail)} cm – trumpinti vamzdyną arba pridėti stovą`, { key: 'dep' + W.li, r: 45 });
+      W.runs.forEach((x) => {
+        const nm = FIXNAME[x.f.ft] || 'Prietaisas';
+        if (x.l50 > MZ.branchMax) add('sewlen', W.li, [x.f.x, x.f.y, x.z], `${nm}: nevėdinama Ø50 atšaka ${N.fmtN(x.l50 / 100, 1)} m – daugiau nei ${MZ.branchMax / 100} m (reikia oro vožtuvo arba Ø110)`, { key: x.f.id, ids: [x.f.id], r: 30 });
+        else if (x.f.ft === 'wc' && !W.ground && x.len > MZ.branchMax) add('sewlen', W.li, [x.f.x, x.f.y, x.z], `${nm}: Ø110 atšaka iki stovo ${N.fmtN(x.len / 100, 1)} m – daugiau nei ${MZ.branchMax / 100} m`, { key: x.f.id, ids: [x.f.id], r: 30 });
+      });
+    });
+    // 7) ortakis per laikančią sieną be numatytos angos
+    const terms = (d.vent || []).filter((q) => q.t === 'airin' || q.t === 'airout');
+    Object.values(LV).forEach((L) => {
+      const BW = bearingWalls(p, L.li);
+      ducts.filter((s) => s.li === L.li && !s.vert).forEach((s) => {
+        BW.forEach((w) => {
+          const x = segX2([s.a[0], s.a[1]], [s.b[0], s.b[1]], w.a, w.b);
+          if (!x) return;
+          if ((s.s === 'fresh' || s.s === 'exh') && w.ext && terms.some((q) => Math.hypot(q.x - x[0], q.y - x[1]) < 60)) return;
+          add('wall', L.li, [x[0], x[1], s.a[2]], `${cap(subName(s.s))} ${dia(s)} eina per ${w.ext ? 'išorinę' : 'laikančią vidinę'} sieną be numatytos angos – numatyti angą su įvore${w.up ? ' (ant sienos remiasi viršutinio aukšto siena)' : ''}`, { key: s.id + w.id, ids: [s.id], r: 35 });
+        });
+      });
+    });
+    // grupavimas: tos pačios rūšies susikirtimai iki 1,5 m vienas nuo kito, turintys bendrą elementą, – viena kolizija
+    const out = [];
+    list.forEach((c) => {
+      const m = out.find((x) => x.k === c.k && x.li === c.li && (c.k === 'roof' ? d3(x.at, c.at) < 400 : d3(x.at, c.at) < 150 && (x.ids || []).some((i) => (c.ids || []).includes(i))));
+      if (m) { m.n = (m.n || 1) + 1; m.ids = [...new Set(m.ids.concat(c.ids || []))]; if (c.k !== 'roof') m.r = Math.max(m.r, Math.min(90, d3(m.at, c.at) / 2 + c.r)); }
+      else out.push(Object.assign({}, c, { ids: (c.ids || []).slice() }));
+    });
+    out.forEach((c, i) => { c.id = 'k' + i; if (c.n > 1) c.msg += c.k === 'roof' ? ` (${c.n} ${pl(c.n, 'vieta', 'vietos', 'vietų')} iki 4 m spinduliu)` : ` (${c.n} ${pl(c.n, 'vieta', 'vietos', 'vietų')} šalia)`; });
+    return { list: out, raw: list.length, ms: (typeof performance !== 'undefined' ? performance : Date).now() - t0, geoMs: geo.ms, segs: geo.segs.length, boxes: geo.boxes.length };
+  };
+  /** Kolizija 3D vaizde: aukštas, pjūvis (išskyrus stogo kolizijas), sluoksnis, kamera ir paryškinimas. */
+  Eng.focusClash = (app, c) => {
+    const v = app.v3;
+    if (!v || !v.mepFocus) { app.toast('3D vaizdas dar kraunasi.'); return; }
+    if (app.level !== c.li && app.setLevel) app.setLevel(c.li);
+    const cut = c.k !== 'rafter';
+    if (app.cutaway !== cut) { app.cutaway = cut; v.setCutaway(cut); const b = document.getElementById('v3cut'); if (b) b.classList.toggle('on', cut); }
+    v.mepFocus(c);
+  };
+  /** Kolizijų santrauka pagal tipą. */
+  Eng.clashCount = (list) => { const o = {}; Object.keys(KIND).forEach((k) => (o[k] = 0)); list.forEach((c) => (o[c.k] = (o[c.k] || 0) + 1)); return o; };
+
+  function clashHTML(app, d) {
+    let R;
+    try { R = Eng.clashes(app.p, d); } catch (e) { console.error('kolizijos', e); return ''; }
+    const L = R.list;
+    const sortL = L.slice().sort((a, b) => a.li - b.li);
+    let h = `<details class="engdet"${L.length ? ' open' : ''}><summary>Kolizijos 3D – ${L.length ? L.length + ' ' + pl(L.length, 'susikirtimas', 'susikirtimai', 'susikirtimų') : 'nerasta'}</summary>`;
+    h += `<p class="mu" style="font-size:12px">Tikrinama erdvėje: vamzdžiai × ortakiai, ortakiai tarpusavyje, stovai per stogą × gegnės, ortakiai po nuožulniomis lubomis, medinės sijos, nuotekų nuolydis ir atšakų ilgis, ortakiai per laikančias sienas. Paspaudus – 3D vaizdas nuskrenda į vietą.</p>`;
+    if (L.length) h += `<div class="engchk">${sortL.map((c) => `<div class="warn"><button class="lnk" data-engclash="${c.id}">${esc(N.levelName(c.li))} · ${esc(c.kind)}: ${esc(c.msg)}</button></div>`).join('')}</div>`;
+    h += `<div class="row" style="margin-top:8px"><button class="btn sm" data-eng="mep3d">Rodyti 3D</button></div></details>`;
+    return h;
+  }
+
   function lossHTML(app, hs) {
     const LS = hs && hs.loss;
     if (!LS) return '';
@@ -3347,6 +3865,7 @@
     if (vs.recup) h += `<div><h2>Vėdinimas su rekuperacija</h2><div class="kpi"><div class="hi"><b>${vs.unitSize || 0}</b><span>įrenginys, m³/h</span></div><div><b>${vs.sup || 0}</b><span>tiekiama, m³/h</span></div><div><b>${vs.ext || 0}</b><span>šalinama, m³/h</span></div><div><b>${vs.diffusers || 0}</b><span>${pl(vs.diffusers || 0, 'difuzorius', 'difuzoriai', 'difuzorių')}</span></div></div><p class="mu">Rekuperatorius: ${esc(vs.unitRoom || '—')}. 0,5 karto per valandą oro kaita – ${vs.ach || 0} m³/h.</p></div>`;
     else h += `<div><h2>Natūrali ventiliacija</h2><p class="mu">Ventiliacijos kanalų drėgnose patalpose: ${vs.shafts || 0}, tiekimo vožtuvų languose: ${vs.inlets || 0}.</p><div class="warn">Be rekuperacijos sunku pasiekti A++. Įjunkite ją žingsnyje „Išorė ir aplinka“.</div></div>`;
     h += balHTML(app, vs);
+    h += clashHTML(app, d);
     if (hs.emit === 'air') h += `<div><h2>Šildymas</h2><p class="mu">Šilumos siurbliai oras–oras šildo patalpas tiesiogiai – vamzdynų nėra. Šilumos poreikis ~${N.fmtN(hs.kW || 0, 1)} kW.</p></div>`;
     else h += `<div><h2>Šildymas</h2><div class="kpi"><div class="hi"><b>${hs.emit === 'rad' ? hs.rads || 0 : hs.loops || 0}</b><span>${hs.emit === 'rad' ? pl(hs.rads || 0, 'radiatorius', 'radiatoriai', 'radiatorių') : pl(hs.loops || 0, 'žiedas', 'žiedai', 'žiedų')}</span></div><div><b>${hs.manifolds || 0}</b><span>${pl(hs.manifolds || 0, 'kolektorius', 'kolektoriai', 'kolektorių')}</span></div><div><b>${N.fmtN(hs.kW || 0, 1)} kW</b><span>šilumos poreikis</span></div></div></div>`;
     h += lossHTML(app, hs);
@@ -3421,6 +3940,12 @@
       if (dd.eng === 'trtog') { app.trenchOn = app.trenchOn === false; app.renderPanel(); if (app.plan) app.plan.render(); return true; }
       if (dd.eng === 'clear') { p.eng = null; app.sel = null; app.commit(); return true; }
       if (dd.eng === 'back') { app.select(null); return true; }
+      if (dd.eng === 'mep3d') { const v = app.v3; if (v && v.mepSet) { v.mepSet({ on: true }); v.fitView(); } else app.toast('3D vaizdas dar kraunasi.'); return true; }
+    }
+    if (dd.engclash) {
+      const c = Eng.clashes(p).list.find((x) => x.id === dd.engclash);
+      if (c) Eng.focusClash(app, c);
+      return true;
     }
     if (dd.engsym) {
       app.engPlace = app.engPlace === dd.engsym ? null : dd.engsym;

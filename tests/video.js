@@ -20,7 +20,7 @@ const srv = http.createServer((q, s) => {
   for (const c of CASES) {
     const [kind, q, fps, sec] = c.split(':');
     const [w, h] = q.split('x').map(Number);
-    const r = await pg.evaluate(async ({ kind, w, h, fps, sec, tpl }) => {
+    const r = await pg.evaluate(async ({ kind, w, h, fps, sec, tpl, MUSIC, FMT }) => {
       if (!N.App.p || N.App.p._tplTest !== tpl) { N.App.newFromTemplate(tpl); N.App.p._tplTest = tpl; await new Promise((r) => setTimeout(r, 2500)); }
       const v = N.App.v3;
       if (kind === 'keys') {
@@ -33,15 +33,15 @@ const srv = http.createServer((q, s) => {
       }
       const t0 = performance.now();
       let prog = 0;
-      const blob = await v.recordVideo({ kind: kind === 'rt' ? 'orbit' : kind, w, h, fps: +fps, seconds: +sec || undefined, realtime: kind === 'rt', onProgress: (f) => { prog = f; } });
+      const blob = await v.recordVideo({ kind: kind === 'rt' ? 'orbit' : kind, w, h, fps: +fps, seconds: +sec || undefined, realtime: kind === 'rt', music: MUSIC, format: FMT, onProgress: (f) => { prog = f; } });
       const ms = performance.now() - t0;
       const u8 = new Uint8Array(await blob.arrayBuffer());
       let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
       return { ms, prog, b64: btoa(s), stats: kind === 'rt' ? null : v.lastVideoStats && Object.assign({}, v.lastVideoStats), type: blob.type };
-    }, { kind, w, h, fps, sec, tpl: process.env.TPL || 'vila-220' });
-    const f = `${OUT}/video-${kind}-${q}-${fps}.webm`;
+    }, { kind, w, h, fps, sec, tpl: process.env.TPL || 'vila-220', MUSIC: process.env.MUSIC || 'none', FMT: process.env.FMT || 'mp4' });
+    const f = `${OUT}/video-${kind}-${q}-${fps}${process.env.MUSIC && process.env.MUSIC !== 'none' ? '-' + process.env.MUSIC : ''}.${r.type === 'video/mp4' ? 'mp4' : 'webm'}`;
     fs.writeFileSync(f, Buffer.from(r.b64, 'base64'));
-    res.push({ kind, q, fps, ms: Math.round(r.ms), prog: r.prog, file: f, stats: r.stats && { frames: r.stats.frames, seconds: +r.stats.seconds.toFixed(2), codec: r.stats.codec, bytes: r.stats.bytes, shots: r.stats.shots } });
+    res.push({ kind, q, fps, ms: Math.round(r.ms), prog: r.prog, file: f, stats: r.stats && { frames: r.stats.frames, seconds: +r.stats.seconds.toFixed(2), codec: r.stats.codec, bytes: r.stats.bytes, shots: r.stats.shots, audio: r.stats.audio } });
     console.log(JSON.stringify(res[res.length - 1]));
   }
   console.log('ERR', errs.filter((e) => !/GPU stall|WebGL|swiftshader|Automatic fallback/i.test(e)).join('\n') || '-');

@@ -12,7 +12,7 @@
   const DIRS = [[1, 0], [0, 1], [Math.SQRT1_2, Math.SQRT1_2], [Math.SQRT1_2, -Math.SQRT1_2]]; // H, V, D1, D2 (vienetiniai)
   const STEP = [[1, 0], [0, 1], [1, 1], [1, -1]];
   const PERP = [1, 0, 3, 2];
-  const DEF = { extCm: 40, minOpenCm: 30, maxOpenCm: 260, maxWinCm: 520, snapCm: 15, closeR: 2, openR: 1.8, minRoomM2: 1.5 };
+  const DEF = { extCm: 40, minOpenCm: 30, maxOpenCm: 260, maxWinCm: 620, snapCm: 15, closeR: 2, openR: 1.8, minRoomM2: 1.5 };
 
   /* ---------- vaizdas ---------- */
   function grayOf(img) {
@@ -84,7 +84,7 @@
     }
     return R;
   }
-  function segments(wall, w, h, o) {
+  function segments(wall, w, h, o, dark) {
     const R = runs(wall, w, h);
     const lab = new Int8Array(w * h).fill(-1);
     for (let i = 0; i < lab.length; i++) {
@@ -121,7 +121,22 @@
       thick.sort((a, b) => a - b);
       const tMed = thick.length ? thick[thick.length >> 1] : n / Math.max(1, L);
       const t = Math.min(tMed, n / Math.max(1, L)) || tMed;
-      if (L < Math.max(1.5 * t, 8) || t < 2 * o.openR) continue;
+      if (L < Math.max((k >= 2 ? 3 : 1.5) * t, 8) || t < 2 * o.openR) continue;
+      // tikrinimas originale: užpildyta siena tamsi per vidurį, štrichuota – turi ištisinius kraštus; tekstas ir
+      // kiti uždarymo „sulipdyti“ ženklai neturi nei vieno, nei kito
+      if (dark) {
+        const nv = [-u[1], u[0]], at = (x, y) => { const xi = Math.round(x), yi = Math.round(y); return xi >= 0 && yi >= 0 && xi < w && yi < h && dark[yi * w + xi]; };
+        let nS = 0, fc = 0, fe1 = 0, fe2 = 0;
+        for (let a = -L / 2 + t / 2; a <= L / 2 - t / 2; a += 1) {
+          const x0 = mx + u[0] * a, y0 = my + u[1] * a;
+          nS++;
+          if (at(x0, y0)) fc++;
+          let e1 = false, e2 = false;
+          for (const dd of [0.5, 1, 1.5, 2]) { const off = t / 2 - dd; if (off < 0) continue; if (at(x0 + nv[0] * off, y0 + nv[1] * off)) e1 = true; if (at(x0 - nv[0] * off, y0 - nv[1] * off)) e2 = true; }
+          if (e1) fe1++; if (e2) fe2++;
+        }
+        if (nS >= 3 && !(fc / nS >= 0.75 || (fe1 / nS >= 0.75 && fe2 / nS >= 0.75))) continue;
+      }
       segs.push({ cx: mx, cy: my, phi, L, t, n });
     }
     return segs;
@@ -176,7 +191,7 @@
     const core = erode(closed, w, h, o.openR);
     const wallM = dilate(core, w, h, o.openR + 0.5);
     for (let i = 0; i < wallM.length; i++) wallM[i] = wallM[i] && closed[i] ? 1 : 0;
-    let segs = segments(wallM, w, h, o);
+    let segs = segments(wallM, w, h, o, dark);
     if (!segs.length) return { walls: [], openings: [], rooms: [], cmPerPx: o.cmPerPx || 1, theta: 0, w, h, ms: performance.now() - t0, msg: 'Sienų nerasta' };
     // posūkis: dominuojanti kryptis (mod 90°)
     let cs = 0, sn = 0;
@@ -220,14 +235,12 @@
     const rot = (x, y) => [cx0 + (x - cx0) * ct - (y - cy0) * st, cy0 + (x - cx0) * st + (y - cy0) * ct];
     // mastelis
     let cmPerPx = o.cmPerPx, scaleSrc = 'given';
-    if (!(cmPerPx > 0)) {
-      const arr = segs.map((s) => [s.t, s.L]).sort((a, b) => a[0] - b[0]);
-      const tot = arr.reduce((a, q) => a + q[1], 0);
-      let acc = 0, t90 = arr[arr.length - 1][0];
-      for (const [t, L] of arr) { acc += L; if (acc >= 0.9 * tot) { t90 = t; break; } }
-      cmPerPx = o.extCm / t90; scaleSrc = 'wall';
-    }
-    const K = cmPerPx;
+    const arr = segs.map((s) => [s.t, s.L]).sort((a, b) => a[0] - b[0]);
+    const tot = arr.reduce((a, q) => a + q[1], 0);
+    let acc = 0, t90 = arr[arr.length - 1][0];
+    for (const [t, L] of arr) { acc += L; if (acc >= 0.9 * tot) { t90 = t; break; } }
+    if (!(cmPerPx > 0)) { cmPerPx = o.extCm / t90; scaleSrc = 'wall'; }
+    const K = cmPerPx, tExt = t90 * K; // tipinis išorės sienos storis, cm
     // atkarpos → sienos (ašinės / 45°)
     let W = [];
     segs.forEach((s) => {
@@ -245,6 +258,8 @@
     // tikrinimas originale (dvejetainis paveikslėlis be morfologijos)
     const toPx = (q) => { const x = q[0] / K, y = q[1] / K; return [cx0 + (x - cx0) * Math.cos(theta) - (y - cy0) * Math.sin(theta), cy0 + (x - cx0) * Math.sin(theta) + (y - cy0) * Math.cos(theta)]; };
     const darkAt = (q) => { const p2 = toPx(q), x = Math.round(p2[0]), y = Math.round(p2[1]); return x >= 0 && y >= 0 && x < w && y < h && dark[y * w + x]; };
+    // ištisinė siena tikrinama uždarytoje kaukėje (štrichuotos sienos tampa vientisos)
+    const solidAt = (q) => { const p2 = toPx(q), x = Math.round(p2[0]), y = Math.round(p2[1]); return x >= 0 && y >= 0 && x < w && y < h && closed[y * w + x]; };
     /** Tarpas sienoje [g0, g1] → angos (tarpas dalijamas ties ištisai tamsiais ruožais – trumpomis sienų atkarpomis).
         Langas – ≥ 2 lygiagrečios plonos linijos; durys – tuščias tarpas (dažnai su varčios lanku). Platesni nei maxOpenCm
         tarpai priimami tik su aiškiu langu ar durų lanku. */
@@ -257,7 +272,7 @@
       if (split) {
         let cur = g0, solid = 0, s0 = null;
         for (let s2 = g0; s2 <= g1 + 1e-6; s2 += step) {
-          let dk = 0; band.forEach((c) => { if (darkAt(pt({ o: A.o, c: A.c + c }, s2))) dk++; });
+          let dk = 0; band.forEach((c) => { if (solidAt(pt({ o: A.o, c: A.c + c }, s2))) dk++; });
           const isS = dk / band.length > 0.85;
           if (isS) { if (s0 == null) s0 = s2; solid++; }
           if ((!isS || s2 + step > g1 + 1e-6) && s0 != null) {
@@ -271,7 +286,8 @@
       const res = [];
       subs.forEach(([a0, a1]) => {
         const lines = [];
-        for (let c = -A.t / 2 - K; c <= A.t / 2 + K + 1e-6; c += step) {
+        const hb = Math.max(A.t, 0.8 * tExt) / 2 + K; // langas gali būti ir sienoje, kurios storis įvertintas per mažas
+        for (let c = -hb; c <= hb + 1e-6; c += step) {
           let dk = 0, n = 0;
           for (let s2 = a0 + 3 * K; s2 <= a1 - 3 * K; s2 += step) { n++; if (darkAt(pt({ o: A.o, c: A.c + c }, s2))) dk++; }
           lines.push(n && dk / n > 0.4 ? 1 : 0);
@@ -306,7 +322,8 @@
       for (let c = -A.t / 2 + K; c <= A.t / 2 - K + 1e-6; c += step) band.push(c);
       if (!band.length) return null;
       let solid = 0;
-      for (let s2 = lo; s2 <= hi; s2 += step) { let dk = 0; band.forEach((c) => { if (darkAt(pt({ o: A.o, c: A.c + c }, s2))) dk++; }); if (dk / band.length > 0.85) solid += step; }
+      const m = Math.max(4, 2 * K); // galuose – skersinių sienų paviršiai, jų neskaičiuojame
+      for (let s2 = lo + m; s2 <= hi - m; s2 += step) { let dk = 0; band.forEach((c) => { if (solidAt(pt({ o: A.o, c: A.c + c }, s2))) dk++; }); if (dk / band.length > 0.85) solid += step; }
       const subs = probe(A, lo, hi, true);
       const hasWin = subs.some((q) => q.kind === 'window');
       if (solid < Math.max(10, 3 * K) && !hasWin) return null;
@@ -359,7 +376,7 @@
           if (side) A.s1 = sx; else A.s0 = sx;
           ends.push({ A, side, B: best.B });
           // tęsinys už T sandūros: jei už skersinės sienos ta pati siena tęsiasi (trumpos atkarpos, angos), pratęsiame iki kitos
-          let Bc = best.B, Ec = sx, guard = 0;
+          let Bc = best.B, Ec = sx, guard = A.o % 2 ? 99 : 0; // įstrižų sienų nepratęsiame
           while (guard++ < 12) {
             let nx = null;
             W.forEach((B2) => {
@@ -380,6 +397,24 @@
         }
       }
     });
+    // po pratęsimų kolinearios sienos gali persidengti – sujungiame, angų tarpus suliejame be pasikartojimų
+    for (let chg = true, it = 0; chg && it < 20; it++) { chg = false; for (let i = 0; i < W.length; i++) for (let j = W.length - 1; j > i; j--) {
+      const P = W[i], Q = W[j];
+      if (P.o !== Q.o || Math.abs(P.c - Q.c) > Math.max(6, 0.5 * Math.max(P.t, Q.t)) || Q.s0 > P.s1 + 1 || Q.s1 < P.s0 - 1) continue;
+      const L1 = P.s1 - P.s0, L2 = Q.s1 - Q.s0;
+      P.c = (P.c * L1 + Q.c * L2) / (L1 + L2); P.t = Math.max(P.t, Q.t);
+      P.s0 = Math.min(P.s0, Q.s0); P.s1 = Math.max(P.s1, Q.s1); P.gaps = P.gaps.concat(Q.gaps);
+      ends.forEach((e) => { if (e.A === Q) e.A = P; if (e.B === Q) e.B = P; });
+      W.splice(j, 1); chg = true;
+    } }
+    W.forEach((A) => {
+      const out = [];
+      A.gaps.slice().sort((a, b) => (a[1] - a[0]) - (b[1] - b[0])).forEach((g2) => {
+        if (!out.some((q) => Math.min(q[1], g2[1]) - Math.max(q[0], g2[0]) > 0.3 * Math.min(q[1] - q[0], g2[1] - g2[0]))) out.push(g2);
+      });
+      A.gaps = out;
+    });
+    W = W.filter((q) => q.s1 - q.s0 >= Math.max(15, 0.5 * q.t));
     const openings = [];
     W.forEach((A) => A.gaps.forEach(([g0, g1]) => {
       probe(A, g0, g1, true).forEach((q) => { const mid = pt(A, (q.g0 + q.g1) / 2); openings.push({ kind: q.kind, x: mid[0], y: mid[1], w: q.g1 - q.g0, wall: A, s: (q.g0 + q.g1) / 2, swing: q.swing }); });
@@ -474,12 +509,16 @@
   function apply(p, li, R, off) {
     const ox = (off && off.x) || 0, oy = (off && off.y) || 0;
     const T = (q) => [Math.round(q[0] + ox), Math.round(q[1] + oy)];
+    // senų patalpų baldai ir įranga nebetenka prasmės – pašaliname tai, kas stovėjo pakeičiamose patalpose
+    const old = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r));
+    if (p.items) p.items = p.items.filter((it) => it.level !== li || !old.some((r) => N.G.inPoly([it.x, it.y], r.pts)));
     p.rooms = p.rooms.filter((r) => r.level !== li || N.isOutdoor(r));
     p.openings = p.openings.filter((x) => x.level !== li);
     p.walls = (p.walls || []).filter((x) => x.level !== li);
     R.rooms.forEach((r, i) => p.rooms.push({ id: N.uid('r'), level: li, type: 'room', name: 'Patalpa ' + (i + 1), pts: r.pts.map(T) }));
     // sienos, nepriklausančios jokiam kambario kontūrui – laisvos sienos
-    const onRoom = (a, b) => R.rooms.some((r) => r.pts.some((q, k) => { const c = r.pts[(k + 1) % r.pts.length]; const d1 = N.G.proj(q, c, a), d2 = N.G.proj(q, c, b); return d1.d < 3 && d2.d < 3; }));
+    const nearEdge = (x) => R.rooms.some((r) => r.pts.some((q, k) => N.G.proj(q, r.pts[(k + 1) % r.pts.length], x).d < 4));
+    const onRoom = (a, b) => [0.02, 0.25, 0.5, 0.75, 0.98].every((f) => nearEdge([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]));
     R.walls.forEach((W) => { if (!onRoom(W.a, W.b) && N.G.dist(W.a, W.b) > 30) p.walls.push({ id: N.uid('w'), level: li, a: T(W.a), b: T(W.b), t: Math.round(W.t), kind: 'wall' }); });
     if (R.extT) p.settings.extWall = Math.max(15, Math.min(60, Math.round(R.extT / 5) * 5));
     if (R.intT) p.settings.intWall = Math.max(8, Math.min(25, Math.round(R.intT)));

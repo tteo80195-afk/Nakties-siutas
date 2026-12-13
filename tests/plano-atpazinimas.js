@@ -23,9 +23,9 @@ const VARIANTS = [
   { name: 'pasuktas 30°', rot: 30 },
 ];
 const STYLED = [
-  { tpl: 'seimos-100', name: 'CAD kontūras su štrichuote', style: 'outline', rot: 0 },
-  { tpl: 'l-150', name: '„Ranka pieštas“', style: 'hand', rot: 1.5, noise: 1 },
-  { tpl: 'erdvus-120', name: '„Skenuotas“ (pilkas fonas, 3 cm/px, JPEG)', style: 'scan', rot: -1, noise: 2, cmPerPx: 3 },
+  { tpl: 'skandinaviskas-120', name: 'CAD kontūras su štrichuote', style: 'outline', rot: 0 },
+  { tpl: 'pusantro-160', name: '„Ranka pieštas“', style: 'hand', rot: 1.5, noise: 1 },
+  { tpl: 'zalias-130', name: '„Skenuotas“ su užrašais ir matmenimis (pilkas fonas, 3 cm/px, JPEG)', style: 'scan', rot: -1, noise: 2, cmPerPx: 3 },
 ];
 
 (async () => {
@@ -73,6 +73,18 @@ const STYLED = [
           x.lineWidth = 1.6; path(P); x.stroke();
         } else { path(P); x.fill(); }
       });
+      // „skenuotas“: patalpų pavadinimai, plotai ir išorės matmenų linijos (tikrame plane jie būna)
+      if (opt.style === 'scan') {
+        x.fillStyle = ink; x.font = '13px sans-serif'; x.textAlign = 'center';
+        g.rooms.forEach((r) => { const c = G.centroid ? G.centroid(r.pts) : r.pts.reduce((a, q) => [a[0] + q[0] / r.pts.length, a[1] + q[1] / r.pts.length], [0, 0]); const P = M(c); x.fillText(r.name || 'Kambarys', P[0], P[1]); x.fillText((G.area(r.pts) / 1e4).toFixed(1).replace('.', ',') + ' m²', P[0], P[1] + 15); });
+        x.strokeStyle = ink; x.lineWidth = 1;
+        const yD = bb.y1 + 90, xD = bb.x0 - 90;
+        const dl = (a1, b1) => { const A2 = M(a1), B2 = M(b1); x.beginPath(); x.moveTo(A2[0], A2[1]); x.lineTo(B2[0], B2[1]); x.stroke(); };
+        dl([bb.x0, yD], [bb.x1, yD]); dl([xD, bb.y0], [xD, bb.y1]);
+        [bb.x0, (bb.x0 + bb.x1) / 2, bb.x1].forEach((v) => dl([v - 12, yD + 12], [v + 12, yD - 12]));
+        [bb.y0, bb.y1].forEach((v) => dl([xD - 12, v + 12], [xD + 12, v - 12]));
+        const P2 = M([(bb.x0 + bb.x1) / 2 - 150, yD - 14]); x.fillText(String(Math.round(bb.x1 - bb.x0)), P2[0], P2[1]);
+      }
       // angos
       const thin = opt.style === 'hand' ? 1.6 : 1.2;
       g.openings.forEach((at) => {
@@ -161,6 +173,7 @@ const STYLED = [
         if (best) { used.add(best.i); oHit++; if (best.r.kind === q.kind) oKind++; else miss.push(q.kind + ' ' + q.w + ' → ' + best.r.kind); }
         else miss.push(q.kind + ' ' + q.w + ' @' + q.c.map(Math.round) + ' px ' + rec.toPx(q.c).map(Math.round));
       });
+      rec.openings.forEach((r, i) => { if (!used.has(i)) miss.push('PERTEKLINĖ ' + r.kind + ' ' + Math.round(r.w) + ' px ' + rec.toPx([r.x, r.y]).map(Math.round)); });
       // peržiūros paveikslėlis: originalas + atpažinimas spalvomis
       const ov = document.createElement('canvas'); ov.width = R0.W; ov.height = R0.H;
       const o2 = ov.getContext('2d'); o2.globalAlpha = 0.45; o2.drawImage(R0.c, 0, 0); o2.globalAlpha = 1;
@@ -183,13 +196,32 @@ const STYLED = [
     const v = VARIANTS[i % VARIANTS.length];
     const r = await pg.evaluate(([id, v]) => window.__evalOne(id, v), [tpl[i], v]);
     r.variant = v.name; rows.push(r);
-    if (i < 5) { save(`${tpl[i]}.png`, r.png); save(`${tpl[i]}-atpazinta.png`, r.ov); }
+    if (i < 7) { save(`${tpl[i]}.png`, r.png); save(`${tpl[i]}-atpazinta.png`, r.ov); }
   }
   for (const s of STYLED) {
     const r = await pg.evaluate(([id, v]) => window.__evalOne(id, v), [s.tpl, s]);
     r.variant = s.name; r.styled = true; rows.push(r);
     save(`stilius-${s.style}.png`, r.png); save(`stilius-${s.style}-atpazinta.png`, r.ov);
   }
+  // perkėlimas į projektą: atpažintas planas → N.PlanRec.apply → levelGeom (angos turi prisirišti prie sienų)
+  const ap = await pg.evaluate(async () => {
+    const out = [];
+    for (const id of ['seimos-100', 'l-150', 'dvibutis']) {
+      const A = N.App; A.newFromTemplate(id);
+      const p = A.p, g0 = N.levelGeom(p, 0);
+      const area0 = g0.rooms.reduce((s, r) => s + N.G.area(r.pts), 0) / 1e4;
+      const R0 = await window.__render(p, { rot: 0 });
+      const R = N.PlanRec.recognize(R0.c.getContext('2d').getImageData(0, 0, R0.W, R0.H), {});
+      N.PlanRec.apply(p, 0, R, { x: 0, y: 0 });
+      const g = N.levelGeom(p, 0);
+      const area = g.rooms.reduce((s, r) => s + N.G.area(r.pts), 0) / 1e4;
+      out.push({ id, rooms: g.rooms.length, gtRooms: g0.rooms.length, op: g.openings.length, attached: g.openings.filter((q) => q.wall).length, area, area0, ext: p.settings.extWall, int: p.settings.intWall });
+    }
+    return out;
+  });
+  console.log('\nPerkėlimas į projektą (mastelis – iš sienos storio):');
+  ap.forEach((q) => console.log(`  ${q.id}: patalpų ${q.rooms} (šablone ${q.gtRooms}), angų ${q.op}, prisirišo prie sienų ${q.attached}, plotas ${q.area.toFixed(1)} m² (šablone ${q.area0.toFixed(1)} m²), sienos ${q.ext}/${q.int} cm`));
+  const apOk = ap.every((q) => q.attached === q.op && Math.abs(q.area - q.area0) / q.area0 < 0.06);
   const pc = (v) => (100 * v).toFixed(1) + ' %';
   console.log('| Šablonas | Variantas | Sienos (GT/atp.) | Sienų atgaminimas | Sienų tikslumas | Angos (GT) | Atpažinta angų | Rasta | Tipas teisingas | Kambariai (GT/atp.) | Posūkis | Mastelis iš sienos | ms |');
   console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
@@ -202,7 +234,7 @@ const STYLED = [
   });
   const wallP = wH / wT, openP = oK / Math.max(1, oT);
   console.log(`\n20 šablonų: sienos ${pc(wallP)} (ilgiu svertinė), angos ${pc(openP)} (${oK}/${oT}, tipas teisingas), angų tikslumas ${pc(oF / Math.max(1, oR))} (${oF}/${oR} atpažintų yra tikros). Stilizuoti: sienos ${pc(wH2 / Math.max(1e-9, wT2))}.`);
-  const ok = wallP >= 0.9 && openP >= 0.85 && !errs.length;
+  const ok = wallP >= 0.9 && openP >= 0.85 && apOk && !errs.length;
   console.log(errs.length ? 'KLAIDOS:\n' + errs.join('\n') : '');
   console.log(ok ? 'PLANO ATPAŽINIMAS: OK' : 'PLANO ATPAŽINIMAS: NEPASIEKTA');
   console.log('Paveikslėliai: ' + OUT);

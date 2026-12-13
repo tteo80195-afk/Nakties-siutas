@@ -76,6 +76,12 @@
         vs += k * texture2D(tIn, vUv + vec2(float(x), float(y)) * px).a; vw += k;
       }
       float sd = sqrt(max(0.0, vs / vw));
+      // 1/gylis plokštumoje kinta tiesiškai: numatome jį kaimyne pagal gradientą (vienpusis – kraštuose nesusimaišo),
+      // todėl įstrižai matoma siena filtruojama vienodai visomis kryptimis (be vertikalių ruožų)
+      float wp = iz(vUv);
+      float gl = wp - iz(vUv - vec2(px.x, 0.0)), gr = iz(vUv + vec2(px.x, 0.0)) - wp;
+      float gd = wp - iz(vUv - vec2(0.0, px.y)), gu = iz(vUv + vec2(0.0, px.y)) - wp;
+      vec2 gw = vec2(abs(gl) < abs(gr) ? gl : gr, abs(gd) < abs(gu) ? gd : gu);
       vec3 sc = vec3(0.0); float sw = 0.0, sv = 0.0;
       float h[5]; h[0] = 1.0/16.0; h[1] = 1.0/4.0; h[2] = 3.0/8.0; h[3] = 1.0/4.0; h[4] = 1.0/16.0;
       for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
@@ -87,7 +93,7 @@
         vec4 cq = texture2D(tIn, q);
         vec4 gq = geoAt(q);
         float wn = pow(max(0.0, dot(g.xyz, gq.xyz)), 64.0);
-        float wz = exp(-abs(g.w - gq.w) / (0.004 * g.w * max(1.0, length(o)) + 1e-3));
+        float wz = exp(-abs(iz(q) - (wp + dot(gw, o))) / (0.006 * wp + 1e-6));
         float wl = exp(-abs(lp - lumi(cq.rgb)) / (sigL * sd + 1e-3));
         float w = h[x + 2] * h[y + 2] * wn * wz * wl;
         sc += cq.rgb * w; sw += w; sv += w * w * cq.a;
@@ -215,8 +221,11 @@
     return {
       albedo: albRT.texture,
       /** Grąžina išvalytą tiesinę spalvą (tekstūra). */
-      run(src, iters = 5, sig = 4) {
-        mAt.uniforms.sigL.value = sig;
+      /** spp – sukauptų mėginių skaičius: kuo jų daugiau, tuo švelnesnis filtras (mažesnis poslinkis nuo tikrojo vaizdo;
+          parinkta pagal PSNR/SSIM matavimus, žr. docs/reports/renderis.md). */
+      run(src, spp = 8, ov = null) {
+        const iters = (ov && ov.iters) || (spp >= 48 ? 4 : 5);
+        mAt.uniforms.sigL.value = (ov && ov.sig) || Math.max(2, 4 * Math.sqrt(8 / Math.max(1, spp)));
         const sc = r.getScissorTest();
         r.setScissorTest(false);
         mDemod.uniforms.tColor.value = src;

@@ -1180,7 +1180,7 @@
     },
     calibrate(a, b) {
       const meas = G.dist(a, b);
-      this.dialog(`<h2>Nustatyti mastelį</h2><p class="mu">Koks tikrasis atstumas tarp pažymėtų taškų? Dabar fone jis yra ${N.fmtN(meas / 100, 2)} m.</p><label class="f">Tikrasis ilgis, m<input id="d-len" type="text" inputmode="decimal" value="${(Math.round(meas) / 100).toFixed(2).replace('.', ',')}" autofocus></label>
+      this.dialog(`<h2>Nustatyti mastelį</h2><p class="mu">${N.t('Koks tikrasis atstumas tarp pažymėtų taškų? Dabar fone jis yra {n} m.', { n: N.fmtN(meas / 100, 2) })}</p><label class="f">Tikrasis ilgis, m<input id="d-len" type="text" inputmode="decimal" value="${(Math.round(meas) / 100).toFixed(2).replace('.', ',')}" autofocus></label>
         <div class="row"><button class="btn pri" value="ok">Nustatyti</button><button class="btn" value="no">Atšaukti</button></div>`, (v, f) => {
         if (v !== 'ok') return;
         // priimama „10“, „10,00“, „10.00 m“, „1000 cm“, „10000 mm“
@@ -1195,7 +1195,7 @@
         N.LS.set('nk-bg-' + this.p.id, bg);
         this.setTool('room');
         this.plan.fit();
-        this.toast(`Mastelis nustatytas (×${N.fmtN(k, 3)}). Dabar perpieškite kambarius ant fono.`);
+        this.toast(N.t('Mastelis nustatytas (×{n}). Dabar perpieškite kambarius ant fono.', { n: N.fmtN(k, 3) }));
       });
     },
 

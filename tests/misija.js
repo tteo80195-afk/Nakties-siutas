@@ -83,7 +83,6 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   await pg2.reload(); await pg2.waitForTimeout(2500);
   const resumed = await pg2.evaluate(() => { const c = document.querySelector('#mission'); return c ? c.innerText.split('\n').slice(0, 4).join(' | ') : 'nėra'; });
   await pg2.screenshot({ path: path.join(REP, 'misija-tesimas.png') });
-  console.log('DBG', await pg2.evaluate(() => { const bt = document.querySelector('#mission [data-ms="skip"]'); const r = bt.getBoundingClientRect(); return JSON.stringify(r) + ' ' + document.elementsFromPoint(r.x + r.width / 2, r.y + r.height / 2).map((x) => x.tagName + '.' + x.className + '#' + x.id + ':' + getComputedStyle(x).zIndex).join(' > '); }));
   await pg2.click('#mission [data-ms="skip"]'); await pg2.waitForTimeout(300);
   const afterSkip = await pg2.evaluate(() => N.Mission.state().i);
   await pg2.click('#mission [data-ms="pause"]'); await pg2.waitForTimeout(300);

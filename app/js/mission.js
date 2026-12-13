@@ -55,7 +55,7 @@
     s.textContent = `.ms-card{position:fixed;left:196px;top:66px;z-index:200;width:330px;padding:14px 16px 12px;font-size:14px;line-height:1.4}
 .ms-card h3{margin:2px 0 6px;font-size:17px}.ms-card p{margin:0 0 10px;color:var(--ink2)}.ms-card .ms-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}
 .ms-card .ms-dots{display:flex;gap:4px;margin:6px 0 2px}.ms-card .ms-dots i{width:22px;height:5px;border-radius:3px;background:var(--line)}.ms-card .ms-dots i.d{background:var(--good)}.ms-card .ms-dots i.c{background:var(--acc)}
-.ms-card .row{display:flex;flex-wrap:wrap;gap:6px}.ms-card .ms-x{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--mut);padding:2px 4px}
+.ms-card .row{display:flex;flex-wrap:wrap;gap:6px}.ms-card .ms-g{background:none;border-color:transparent;color:var(--ink2)}.ms-card .ms-x{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--mut);padding:2px 4px}
 .ms-card .ms-ok{color:var(--good);font-weight:600;margin:0 0 8px}
 .ms-hi{outline:3px solid var(--acc)!important;outline-offset:2px;border-radius:10px;animation:mspulse 1.2s ease-in-out infinite}
 @keyframes mspulse{50%{outline-color:rgba(255,90,31,.25)}}
@@ -143,7 +143,7 @@
       <div class="ms-dots">${dots}</div>
       ${Date.now() < msgUntil && st.i > 0 ? `<p class="ms-ok">✓ ${t('Puiku! Kitas žingsnis:')}</p>` : ''}
       <h3>${t(s.title)}</h3><p>${t(s.text)}</p>
-      <div class="row">${s.btn ? `<button class="btn sm pri" data-ms="btn">${t(s.btn[0])}</button>` : ''}${s.ok ? `<button class="btn sm${s.btn ? '' : ' pri'}" data-ms="ok">${t('Tinka taip')}</button>` : ''}<button class="btn sm ghost" data-ms="skip">${t('Praleisti')}</button>${st.i > 0 ? `<button class="btn sm ghost" data-ms="back">${t('Atgal')}</button>` : ''}</div>`;
+      <div class="row">${s.btn ? `<button class="btn sm pri" data-ms="btn">${t(s.btn[0])}</button>` : ''}${s.ok ? `<button class="btn sm${s.btn ? '' : ' pri'}" data-ms="ok">${t('Tinka taip')}</button>` : ''}<button class="btn sm ms-g" data-ms="skip">${t('Praleisti')}</button>${st.i > 0 ? `<button class="btn sm ms-g" data-ms="back">${t('Atgal')}</button>` : ''}</div>`;
   }
 
   // PDF atsisiuntimas pažymimas, kai sukuriamas bet kuris PDF

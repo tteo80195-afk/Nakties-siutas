@@ -356,7 +356,7 @@
         N.coverRects(N.levelPolys(p, i), N.levelPolys(p, i + 1)).forEach((q) => (roofTer += ((q[2] - q[0]) * (q[3] - q[1])) / 1e4));
       });
     }
-    const site = p.site ? (p.site.w * p.site.d) / 1e4 : 0;
+    const site = p.site ? (N.siteArea ? N.siteArea(p) : (p.site.w * p.site.d) / 1e4) : 0;
     const foot = g0 ? g0.gross : 0;
     return {
       levels,
@@ -610,11 +610,12 @@
       rooms.forEach((r) => r.pts.forEach((v) => pts.push(v)));
       const b = G.bbox(pts);
       const e = (p.settings.extWall || 40) / 2;
-      const dmin = Math.min(b.x0 - e - S.x, S.x + S.w - (b.x1 + e), b.y0 - e - S.y, S.y + S.d - (b.y1 + e));
+      let dmin = Math.min(b.x0 - e - S.x, S.x + S.w - (b.x1 + e), b.y0 - e - S.y, S.y + S.d - (b.y1 + e));
       if (dmin < 0) add('klaida', 'site', 'Namas netelpa sklype', 'Namo dalis išeina už sklypo ribos.', 'Padidinkite sklypą skiltyje „Išorė ir aplinka → Sklypas“ arba perkelkite namą.', 0);
       else {
         // atstumas iki sklypo ribos pagal aukštį: iki 8,5 m – 3 m, aukštesniam +0,5 m kiekvienam metrui (STR 2.02.12:2026 10 p.)
         const hb = buildingHeight(p), need = R.siteDist + Math.max(0, hb - R.heightTip) * R.siteDistK;
+        if (N.siteIsPoly && N.siteIsPoly(p)) { const sr = siteReg(p); if (sr.dmin != null) dmin = sr.dmin * 100; } // laisvos formos sklypas – atstumas iki kiekvienos kraštinės
         if (dmin < need) add('įspėjimas', 'boundary', 'Arti sklypo ribos', `Namas (~${f1(hb / 100)} m aukščio) tik ${f1(dmin / 100)} m nuo sklypo ribos. Reikia ne mažiau kaip ${f1(need / 100)} m${hb > R.heightTip ? ' (aukštesniems nei 8,5 m – +0,5 m kiekvienam metrui)' : ''}; arčiau statyti galima tik su kaimyno raštišku sutikimu.`, `Patraukite namą toliau nuo ribos (dar ~${f1((need - dmin) / 100)} m) arba padidinkite sklypą.`, 0);
       }
       // priešgaisriniai atstumai iki kaimynų namų (kai rodomi kaimynų tūriai – jų vieta kaip plane ir 3D)
@@ -627,9 +628,9 @@
       }
     }
     const h = buildingHeight(p);
-    if (h > R.heightTip) add('patarimas', 'height8', 'Aukštas namas', `Namo aukštis ~${f1(h / 100)} m. Daugelis detaliųjų planų individualiems namams leidžia iki 8,5 m – pasitikrinkite savo sklypo reglamentą.`, 'Mažinkite stogo nuolydį ar aukštų skaičių, jei reglamentas griežtesnis.');
-    const A = areas(p);
-    if (A.cover > R.coverTip) add('patarimas', 'cover', 'Didelis užstatymo tankis', `Namas užima ${Math.round(A.cover * 100)} % sklypo. Detalieji planai dažnai leidžia 20–40 % – pasitikrinkite.`, 'Padidinkite sklypą arba mažinkite namo užstatymą.');
+    if (h > R.heightTip && regNum(regOf(p).hRidge) == null) add('patarimas', 'height8', 'Aukštas namas', `Namo aukštis ~${f1(h / 100)} m. Daugelis detaliųjų planų individualiems namams leidžia iki 8,5 m – pasitikrinkite savo sklypo reglamentą.`, 'Mažinkite stogo nuolydį ar aukštų skaičių, jei reglamentas griežtesnis.');
+    // sklypo reglamentas (tankis, intensyvumas, aukštis, aukštai, atstumai, statybos linija, nuolydis, želdynai)
+    if (p.site) regChecks(p, add);
     // energinė klasė (nuo 2021 m. naujiems namams privaloma A++)
     const en = C.energy(p);
     if (en && !en.passA) {
@@ -691,6 +692,175 @@
     else if (R0.type === 'mansard') h += 170 + (span / 2 - 55) * Math.tan((18 * Math.PI) / 180);
     else h += (span / 2) * tan + 25;
     return h;
+  }
+
+  /* ---------- 2c. Sklypo reglamentas (CED-03): rodikliai iš modelio ir ribos iš detaliojo plano ---------- */
+  // p.site.reg = {cover %, intens, hRidge m, hEave m, floors, dist m, line m, lineFix, pitchMin °, pitchMax °, green %}; tuščia – nenustatyta
+  const REG_FIELDS = [
+    ['cover', 'Max užstatymo tankis, %', 1, 100], ['intens', 'Max užstatymo intensyvumas', 0.01, 5],
+    ['hRidge', 'Max aukštis iki kraigo, m', 0.1, 60], ['hEave', 'Max aukštis iki karnizo, m', 0.1, 60], ['floors', 'Max aukštų skaičius', 1, 20],
+    ['dist', 'Min atstumas iki sklypo ribos, m', 0.1, 50], ['line', 'Statybos linija nuo gatvės ribos, m', 0, 100],
+    ['pitchMin', 'Stogo nuolydis nuo, °', 0, 70], ['pitchMax', 'Stogo nuolydis iki, °', 0, 70], ['green', 'Priklausomųjų želdynų min, %', 1, 100],
+  ];
+  const HARD = ['terrace', 'patio', 'driveway', 'gravel', 'pool']; // kietosios dangos ir vandens telkiniai – ne želdynai
+  const regOf = (p) => (p.site && p.site.reg) || {};
+  const regNum = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v);
+  // STR 2.02.12:2026 1 priedo 1 lentelė: vienbučio ar dvibučio namo sklypo užstatymo tankis, kai TPD nenustatyta
+  const coverSTR = (m2) => (m2 <= 400 ? 45 : m2 <= 600 ? 40 : m2 <= 900 ? 35 : m2 <= 1500 ? 30 : m2 <= 2500 ? 25 : 20);
+  const INTENS_STR = 0.4; // ten pat, 3 p.
+  const DIRN = { N: 'šiaurės', E: 'rytų', S: 'pietų', W: 'vakarų' };
+  const regDir = (nx, ny) => (Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? 'E' : 'W') : ny > 0 ? 'S' : 'N');
+  // Sutherland–Hodgman: poligono dalis sklype (tikslu iškiliam sklypui)
+  function clipTo(poly, clip) {
+    let out = poly.slice();
+    const c = G.area(clip) < 0 ? clip.slice().reverse() : clip;
+    for (let i = 0; i < c.length && out.length; i++) {
+      const a = c[i], b = c[(i + 1) % c.length];
+      const inside = (q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]) >= 0;
+      const X = (q, r) => { const t = G.segInter(q, r, a, b); if (t) return t; const dx = r[0] - q[0], dy = r[1] - q[1], ex = b[0] - a[0], ey = b[1] - a[1], den = dx * ey - dy * ex; const u = den ? ((a[0] - q[0]) * ey - (a[1] - q[1]) * ex) / den : 0; return [q[0] + dx * u, q[1] + dy * u]; };
+      const inp = out; out = [];
+      inp.forEach((q, k) => { const r = inp[(k + 1) % inp.length], qi = inside(q), ri = inside(r); if (qi) { out.push(q); if (!ri) out.push(X(q, r)); } else if (ri) out.push(X(q, r)); });
+    }
+    return out;
+  }
+  // Stogo aukščiausias taškas ir pagrindinio stogo karnizas (cm nuo ±0,00)
+  function roofZ(p) {
+    let ridge = null, eave = null;
+    try {
+      N.RoofGeo.model(p).roofs.forEach((r) => {
+        if (r.legacy) return;
+        let lo = Infinity, hi = -Infinity;
+        (r.faces || []).forEach((f) => f.pts.forEach((q) => { lo = Math.min(lo, q[2]); hi = Math.max(hi, q[2]); }));
+        (r.slabs || []).forEach((sl) => { const t = sl.z + (sl.thick || 0); lo = Math.min(lo, t); hi = Math.max(hi, t); });
+        (r.parapets || []).forEach((pa) => { hi = Math.max(hi, pa.z1); lo = Math.max(lo === Infinity ? -Infinity : lo, pa.z1); });
+        if (hi === -Infinity) return;
+        ridge = Math.max(ridge == null ? -Infinity : ridge, hi);
+        if (r.id === 'main') eave = r.flat ? hi : lo;
+      });
+    } catch (e) { ridge = null; }
+    const top = N.topLevel(p), L = lvl(p, top), rt = (p.roof && p.roof.type) || '';
+    if (ridge == null) ridge = buildingHeight(p) - 30; // senieji stogai (mansardinis, drugelio): buildingHeight skaičiuoja nuo −0,30
+    if (eave == null) eave = rt === 'butterfly' ? ridge : N.levelZ(p, top) + (rt === 'mansard' ? 30 : L.height + 30);
+    return { ridge, eave: Math.min(eave, ridge) };
+  }
+  // Gatvės pusė: p.site.street, kitaip – pagal įvažiavimą (artimiausias kraštas), kitaip – pietūs (kaip engineering.js)
+  function streetDir(p) {
+    const s = p.site && p.site.street;
+    if (s && 'SNEW'.includes(s)) return { side: s, guessed: false };
+    const S = (N.Terrain && N.Terrain.siteOf ? N.Terrain.siteOf(p) : null) || p.site;
+    const dr = p.rooms.find((r) => r.level === 0 && r.type === 'driveway' && r.pts.length >= 3);
+    if (dr && S) {
+      let best = null;
+      dr.pts.forEach((v) => [['N', v[1] - S.y], ['S', S.y + S.d - v[1]], ['W', v[0] - S.x], ['E', S.x + S.w - v[0]]].forEach(([k, dd]) => { if (!best || dd < best.d) best = { k, d: dd }; }));
+      if (best) return { side: best.k, guessed: true };
+    }
+    return { side: 'S', guessed: true };
+  }
+  /** Sklypo rodikliai ir taikomos ribos. Plotai m², aukščiai ir atstumai m. */
+  function siteReg(p) {
+    return cached(p, 'sreg', () => {
+      const R0 = regOf(p), A = C.areas(p), num = (k) => regNum(R0[k]);
+      const plot = N.siteArea ? N.siteArea(p) : A.site;
+      const foot = A.footprint;
+      const gfa = A.levels.filter((l) => l.li >= 0).reduce((s, l) => s + l.bend, 0);
+      const floors = N.groundLevels(p).length;
+      // aukštis: nuo žemiausios žemės prie namo (8 taškai 1 m nuo kontūro)
+      const lv = N.groundLevels(p), pts = [];
+      lv.forEach((li) => N.levelPolys(p, li).forEach((q) => q.forEach((v) => pts.push(v))));
+      const e = (p.settings.extWall || 40) / 2;
+      let gmin = -45;
+      if (pts.length) {
+        const b = G.bbox(pts), m = e + 100, xs = [b.x0 - m, (b.x0 + b.x1) / 2, b.x1 + m], ys = [b.y0 - m, (b.y0 + b.y1) / 2, b.y1 + m];
+        const gs = [];
+        xs.forEach((x, i) => ys.forEach((y, j) => { if (i === 1 && j === 1) return; try { gs.push(N.Terrain && N.Terrain.ground ? N.Terrain.ground(p, x, y) : -45); } catch (er) { gs.push(-45); } }));
+        if (gs.length) gmin = Math.min(...gs.filter((g) => isFinite(g)));
+        if (!isFinite(gmin)) gmin = -45;
+      }
+      const z = roofZ(p);
+      const ridge = (z.ridge - gmin) / 100, eave = (z.eave - gmin) / 100;
+      // atstumai iki kiekvienos sklypo kraštinės (iki sienos išorinio paviršiaus)
+      const site = N.sitePolygon ? N.sitePolygon(p) : G.rectPts(p.site.x, p.site.y, p.site.w, p.site.d);
+      const cw = G.area(site) > 0; // y žemyn: teigiamas plotas – pagal laikrodžio rodyklę ekrane
+      const polys = lv.flatMap((li) => N.levelPolys(p, li));
+      const st = streetDir(p), SV = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] }[st.side];
+      let streetEdge = -1, best = -2;
+      const edges = site.map((a, i) => {
+        const b = site[(i + 1) % site.length], L = G.dist(a, b) || 1;
+        let nx = (b[1] - a[1]) / L, ny = -(b[0] - a[0]) / L; // normalė
+        if (!cw) { nx = -nx; ny = -ny; }
+        const c = G.centroid(site), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        if ((mid[0] - c[0]) * nx + (mid[1] - c[1]) * ny < 0) { nx = -nx; ny = -ny; } // į išorę
+        // sienos išorinis paviršius: kampas pastumiamas per e·(n1+n2)/(1+n1·n2) (tikslu bet kokiam iškiliam kampui), kraštinė – per e
+        let d = Infinity;
+        polys.forEach((q) => {
+          const sg = G.area(q) > 0 ? 1 : -1, nrm = (u, w) => { const l = G.dist(u, w) || 1; return [sg * (w[1] - u[1]) / l, -sg * (w[0] - u[0]) / l]; };
+          q.forEach((v, k) => {
+            const w = q[(k + 1) % q.length], u = q[(k + q.length - 1) % q.length];
+            const n1 = nrm(u, v), n2 = nrm(v, w), k12 = 1 + n1[0] * n2[0] + n1[1] * n2[1];
+            const off = k12 > 0.2 ? [(e * (n1[0] + n2[0])) / k12, (e * (n1[1] + n2[1])) / k12] : [0, 0];
+            const vo = [v[0] + off[0], v[1] + off[1]];
+            d = Math.min(d, G.proj(a, b, vo).d + (G.inPoly(vo, site) ? 0 : -1e6));
+            d = Math.min(d, G.proj(v, w, a).d - e, G.proj(v, w, b).d - e);
+          });
+        });
+        const dot = nx * SV[0] + ny * SV[1];
+        if (dot > best) { best = dot; streetEdge = i; }
+        return { i, dir: regDir(nx, ny), len: L / 100, d: polys.length ? Math.max(-9, d / 100) : null };
+      });
+      edges.forEach((x) => (x.street = x.i === streetEdge));
+      const dmin = edges.reduce((m, x) => (x.d == null ? m : Math.min(m, x.d)), Infinity);
+      // stogo nuolydžiai
+      const rt = N.ROOF_TYPES[p.roof.type] || {}, pitches = [];
+      if (rt.pitched) {
+        pitches.push(+p.roof.pitch || 0);
+        (p.roof.edges || []).forEach((x) => { if (x.mode !== 'gable' && x.pitch) pitches.push(+x.pitch); });
+      }
+      (p.roofs || []).forEach((r) => { if (r.type && r.type !== 'flat' && r.pitch) pitches.push(+r.pitch); });
+      // želdynai: sklypas − užstatymas − kietosios dangos (tik sklypo viduje)
+      const hard = p.rooms.filter((r) => N.isOutdoor(r) && r.level <= 0 && HARD.includes(r.type) && r.pts.length >= 3).reduce((s, r) => s + G.absArea(clipTo(r.pts, site)) / 1e4, 0);
+      const green = Math.max(0, plot - foot - hard);
+      const lim = {
+        cover: num('cover') != null ? { v: num('cover'), src: 'reg' } : { v: coverSTR(plot), src: 'str' },
+        intens: num('intens') != null ? { v: num('intens'), src: 'reg' } : { v: INTENS_STR, src: 'str' },
+        hRidge: num('hRidge') != null ? { v: num('hRidge'), src: 'reg' } : null,
+        hEave: num('hEave') != null ? { v: num('hEave'), src: 'reg' } : null,
+        floors: num('floors') != null ? { v: num('floors'), src: 'reg' } : null,
+        dist: num('dist') != null ? { v: num('dist'), src: 'reg' } : { v: R.siteDist / 100, src: 'str' },
+        line: num('line') != null ? { v: num('line'), fix: !!R0.lineFix, src: 'reg' } : null,
+        pitch: num('pitchMin') != null || num('pitchMax') != null ? { min: num('pitchMin'), max: num('pitchMax'), src: 'reg' } : null,
+        green: num('green') != null ? { v: num('green'), src: 'reg' } : null,
+      };
+      return { plot, foot, cover: plot ? foot / plot : 0, gfa, intens: plot ? gfa / plot : 0, floors, ridge, eave, ground: gmin, edges, dmin: isFinite(dmin) ? dmin : null, street: st, streetD: streetEdge >= 0 ? edges[streetEdge].d : null, pitches, flatRoof: !!rt.flat, hard, green, greenShare: plot ? green / plot : 0, lim, reg: R0 };
+    });
+  }
+  /** Reglamento patikros (kviečiama iš check). */
+  function regChecks(p, add) {
+    const S = siteReg(p), L = S.lim, pc = (v) => N.fmtN(v * 100, 1) + ' %';
+    const who = (l) => (l.src === 'reg' ? 'sklypo reglamentas leidžia' : 'bendroji STR norma (kai detalusis planas nenustato) –');
+    const sev = (l) => (l.src === 'reg' ? 'klaida' : 'įspėjimas'); // STR riba taikoma tik kai TPD nenustato – įspėjimas
+    if (S.foot > 0 && S.cover * 100 > L.cover.v + 1e-6) add(sev(L.cover), 'cover', 'Viršytas užstatymo tankis', `Užstatymo tankis ${pc(S.cover)} (${f1(S.foot)} m² iš ${f1(S.plot)} m² sklypo), o ${who(L.cover)} ne daugiau kaip ${L.cover.v} %.`, `Sumažinkite namo užstatymo plotą iki ${f1((L.cover.v / 100) * S.plot)} m² arba padidinkite sklypą.`, 0);
+    if (S.gfa > 0 && S.intens > L.intens.v + 1e-6) add(sev(L.intens), 'reg-intens', 'Viršytas užstatymo intensyvumas', `Užstatymo intensyvumas ${N.fmtN(S.intens, 2)} (antžeminių aukštų bendrasis plotas ${f1(S.gfa)} m² / sklypas ${f1(S.plot)} m²), o ${who(L.intens)} ne daugiau kaip ${N.fmtN(L.intens.v, 2)}.`, `Sumažinkite antžeminių aukštų bendrąjį plotą iki ${f1(L.intens.v * S.plot)} m² arba padidinkite sklypą${L.intens.src === 'reg' ? '' : '; jei sklypui galioja detalusis planas, įveskite jo intensyvumą „Išorė ir aplinka → Sklypo reglamentas“'}.`, 0);
+    if (L.hRidge && S.ridge > L.hRidge.v + 0.005) add('klaida', 'reg-height', 'Viršytas leistinas aukštis', `Namo aukštis iki kraigo ~${N.fmtN(S.ridge, 2)} m (nuo žemiausios žemės prie namo), o reglamentas leidžia ne daugiau kaip ${N.fmtN(L.hRidge.v, 2)} m.`, 'Mažinkite stogo nuolydį, aukštų aukštį ar aukštų skaičių, arba nuleiskite grindų lygį.', 0);
+    if (L.hEave && S.eave > L.hEave.v + 0.005) add('klaida', 'reg-height', 'Viršytas karnizo aukštis', `Karnizo aukštis ~${N.fmtN(S.eave, 2)} m, o reglamentas leidžia ne daugiau kaip ${N.fmtN(L.hEave.v, 2)} m.`, 'Mažinkite sienų aukštį (aukštų aukštį) arba nuleiskite grindų lygį.', 0);
+    if (L.floors && S.floors > L.floors.v) add('klaida', 'reg-floors', 'Per daug aukštų', `Name ${S.floors} antžeminiai aukštai (su mansarda), o reglamentas leidžia ne daugiau kaip ${L.floors.v}.`, 'Sumažinkite aukštų skaičių arba pakeiskite antrą aukštą mansarda, jei reglamentas ją leidžia.', 0);
+    if (L.dist.src === 'reg') S.edges.forEach((x) => {
+      if (x.d != null && x.d >= 0 && x.d < L.dist.v - 0.005) add('klaida', 'reg-dist', `Arti ${DIRN[x.dir]} sklypo ribos`, `Iki ${DIRN[x.dir]} ribos${x.street ? ' (gatvės pusė)' : ''} ${N.fmtN(x.d, 2)} m, o reglamentas reikalauja ne mažiau kaip ${N.fmtN(L.dist.v, 2)} m.`, `Patraukite namą nuo ${DIRN[x.dir]} ribos dar ~${N.fmtN(L.dist.v - x.d, 2)} m.`, 0);
+    });
+    if (L.line && S.streetD != null) {
+      const d = S.streetD, v = L.line.v;
+      if (d < v - 0.005) add('klaida', 'reg-line', 'Namas peržengia statybos liniją', `Iki gatvės ribos ${N.fmtN(d, 2)} m, o statybos linija nustatyta ${N.fmtN(v, 2)} m atstumu${S.street.guessed ? ' (gatvės pusė nustatyta pagal įvažiavimą – patikrinkite)' : ''}.`, `Patraukite namą nuo gatvės dar ~${N.fmtN(v - d, 2)} m.`, 0);
+      else if (L.line.fix && d > v + 0.5) add('klaida', 'reg-line', 'Fasadas ne ant privalomos statybos linijos', `Gatvės fasadas ${N.fmtN(d, 2)} m nuo gatvės ribos, o privaloma statybos linija – ${N.fmtN(v, 2)} m (leidžiama paklaida 0,5 m – prielaida).`, `Priartinkite namą prie gatvės ~${N.fmtN(d - v, 2)} m.`, 0);
+    }
+    if (L.pitch) {
+      const lo = L.pitch.min == null ? 0 : L.pitch.min, hi = L.pitch.max == null ? 90 : L.pitch.max, rng = `${L.pitch.min == null ? '' : 'nuo ' + lo + '° '}${L.pitch.max == null ? '' : 'iki ' + hi + '°'}`.trim();
+      if (S.flatRoof && lo > 5) add('klaida', 'reg-pitch', 'Plokščias stogas neleidžiamas', `Reglamentas leidžia stogo nuolydį ${rng}, o name plokščias stogas.`, 'Pasirinkite šlaitinį stogą (Išorė → Stogas) leistino nuolydžio.', 0);
+      const bad = S.pitches.filter((a) => a < lo - 0.01 || a > hi + 0.01);
+      if (bad.length) {
+        const to = N.clamp(bad[0], lo, hi);
+        add('klaida', 'reg-pitch', 'Stogo nuolydis už leistinų ribų', `Stogo nuolydis ${[...new Set(bad.map((a) => Math.round(a * 10) / 10))].join('°, ')}°, o reglamentas leidžia ${rng}.`, `Pakeiskite nuolydį į ${rng} (Išorė → Stogas).`, 0, null, { fx: { k: 'regpitch', lo, hi, to } });
+      }
+    }
+    if (L.green && S.greenShare * 100 < L.green.v - 1e-6) add('klaida', 'reg-green', 'Per mažai želdynų', `Želdynų plotas ${pc(S.greenShare)} sklypo (${f1(S.green)} m²: sklypas ${f1(S.plot)} − užstatymas ${f1(S.foot)} − kietosios dangos ${f1(S.hard)} m²), o reglamentas reikalauja ne mažiau kaip ${L.green.v} %.`, `Sumažinkite kietųjų dangų (terasų, trinkelių, įvažiavimo) plotą ~${f1((L.green.v / 100) * S.plot - S.green)} m² arba keiskite žvyrą veja.`, 0);
   }
 
   /* ---------- 3. Energinis naudingumas (supaprastintai pagal STR 2.01.02:2016) ---------- */
@@ -1075,8 +1245,22 @@
       'Kad gaisras neperšoktų į kaimyno namą, tarp namų turi būti pakankamas atstumas arba priešgaisrinė siena.'],
     ['Namo aukštis (≤ 8,5 m)', ['height8'], `Detalusis planas; ${S12} 10 p.`, () => true,
       'Daugelis detaliųjų planų leidžia individualų namą iki 8,5 m aukščio. Savo sklypo ribą rasite sklypo reglamente.'],
-    ['Užstatymo tankis', ['cover'], `Detalusis planas; ${S12} 23 p., 1 priedas`, () => true,
-      'Užstatymo tankis – kokią sklypo dalį užima namas. Didžiausią leistiną nustato sklypo reglamentas.'],
+    ['Užstatymo tankis', ['cover'], `Detalusis planas (sklypo reglamentas); kai nenustatyta – ${S12} 23 p., 1 priedo 1 lentelė (vienbutis, dvibutis: 45–20 % pagal sklypo plotą)`, () => true,
+      'Užstatymo tankis – kokią sklypo dalį užima namas (užstatymo plotas / sklypo plotas). Ribą nustato detalusis planas; jei nenustatyta, taikoma STR lentelė pagal sklypo dydį.'],
+    ['Užstatymo intensyvumas', ['reg-intens'], `Detalusis planas; kai nenustatyta – ${S12} 1 priedo 3 p. (0,4; blokuotam namui atskirame sklype – 0,8); sąvoka – Teritorijų planavimo įstatymas (punktas – patikrinti)`, () => true,
+      'Užstatymo intensyvumas – visų antžeminių aukštų bendrasis plotas, padalytas iš sklypo ploto. Jis riboja, kiek kvadratinių metrų galima pastatyti sklype.'],
+    ['Aukštis pagal sklypo reglamentą', ['reg-height'], 'Detalusis planas ar specialieji architektūros reikalavimai; aukštis matuojamas nuo žemiausios žemės prie namo iki kraigo ar karnizo (prielaida, punktas – patikrinti)', (p) => regNum(regOf(p).hRidge) != null || regNum(regOf(p).hEave) != null,
+      'Detalusis planas dažnai riboja namo aukštį iki kraigo ir (ar) iki karnizo. Aukštį skaičiuojame iš modelio: nuo žemiausios žemės prie namo iki aukščiausio stogo taško ir karnizo.'],
+    ['Aukštų skaičius', ['reg-floors'], 'Detalusis planas; aukštų skaičiavimas (mansarda laikoma aukštu) – prielaida, punktas – patikrinti', (p) => regNum(regOf(p).floors) != null,
+      'Reglamentas gali riboti aukštų skaičių. Skaičiuojame antžeminius aukštus su patalpomis, įskaitant mansardą; rūsys neįskaičiuojamas.'],
+    ['Atstumas iki ribų pagal reglamentą', ['reg-dist'], `Detalusis planas; bendroji norma – ${S12} 10 p. (3 m)`, (p) => regNum(regOf(p).dist) != null,
+      'Detalusis planas gali nustatyti didesnį atstumą iki sklypo ribų nei bendrieji 3 m. Tikriname atstumą nuo sienų iki kiekvienos sklypo kraštinės atskirai.'],
+    ['Statybos linija', ['reg-line'], 'Detalusis planas (užstatymo linija nuo gatvės); STR 1.04.04:2017 – projektas atitinka TPD sprendinius (punktas – patikrinti)', (p) => regNum(regOf(p).line) != null,
+      'Statybos linija – riba nuo gatvės, kurios namas negali peržengti. Jei linija privaloma, gatvės fasadas turi stovėti ant jos.'],
+    ['Stogo nuolydis pagal reglamentą', ['reg-pitch'], 'Detalusis planas ar specialieji architektūros reikalavimai (leistinas stogo nuolydžio intervalas; punktas – patikrinti)', (p) => regNum(regOf(p).pitchMin) != null || regNum(regOf(p).pitchMax) != null,
+      'Detalusis planas gali nustatyti leistiną stogo nuolydį, pvz., 30–45°. Jei nuolydis už ribų, mygtukas „Pataisyti“ jį pakeičia į artimiausią leistiną.'],
+    ['Priklausomieji želdynai', ['reg-green'], `Detalusis planas; Priklausomųjų želdynų normos (aplinkos ministro 2007-12-21 įsakymas Nr. D1-694; punktas – patikrinti); ${S12} 24 p.`, (p) => regNum(regOf(p).green) != null,
+      'Dalis sklypo turi likti žalia. Želdynai = sklypas − namo užstatymas − kietosios dangos (terasos, trinkelės, įvažiavimas, žvyras, baseinas).'],
     ['Energinė klasė A++', ['energy'], `${S12} 40 p. → STR 2.01.02:2016 (nauji namai – A++)`, () => true,
       'Nauji namai turi būti A++ klasės: gerai apšiltinti, sandarūs ir didelę energijos dalį gauti iš atsinaujinančių šaltinių (šilumos siurblio, saulės).'],
     ['Katilinė (dujos ar granulės)', ['boiler'], `${S12} 38 p. → Dujų sistemų pastatuose įrengimo taisyklės; granulėms – gaisrinės saugos reikalavimai (punktas – patikrinti)`, (p) => ['INZ-22', 'INZ-33'].includes((p.utilities || {}).heat),
@@ -1192,6 +1376,7 @@
     if (x.k === 'steep') return `Pailginti laiptus iki ${x.d} cm`;
     if (x.k === 'improve') return improveCands(p).some((c) => c[0] === x.key) ? 'Taikyti: ' + x.name : null;
     if (x.k === 'firedoor') return opById(p, x.id) && N.DOOR_TYPES['int-fire'] ? 'Pakeisti į EI 30 duris' : null;
+    if (x.k === 'regpitch') return `Nustatyti stogo nuolydį ${Math.round(x.to * 10) / 10}°`;
     if (x.k === 'smoke') return x.levels.length > 1 ? `Pridėti ${x.levels.length} dūmų detektorius` : 'Pridėti dūmų detektorių';
     return null;
   }
@@ -1208,6 +1393,13 @@
     else if (x.k === 'recup') p.utilities = Object.assign({}, p.utilities || {}, { recup: true });
     else if (x.k === 'stairw' || x.k === 'steep') { const s = p.items.find((it) => it.id === x.id); if (!s) return false; if (x.k === 'stairw') s.w = x.w; else s.d = x.d; }
     else if (x.k === 'firedoor') opById(p, x.id).type = 'int-fire';
+    else if (x.k === 'regpitch') {
+      const cl = (v) => Math.round(N.clamp(+v || 0, x.lo, x.hi) * 10) / 10;
+      const rt = N.ROOF_TYPES[p.roof.type] || {};
+      if (rt.pitched) p.roof.pitch = cl(p.roof.pitch);
+      (p.roof.edges || []).forEach((e) => { if (e.pitch) e.pitch = cl(e.pitch); });
+      (p.roofs || []).forEach((r) => { if (r.type && r.type !== 'flat' && r.pitch) r.pitch = cl(r.pitch); });
+    }
     else if (x.k === 'smoke') x.levels.forEach((li) => {
       const rs = indoor(p, li).slice().sort((a, b) => (['hall', 'corridor'].includes(b.type) - ['hall', 'corridor'].includes(a.type)) || G.absArea(b.pts) - G.absArea(a.pts));
       if (!rs.length) return;
@@ -1425,6 +1617,30 @@
     return h;
   }
 
+  /** Sklypo rodikliai: reikšmė iš modelio, taikoma riba ir būsena (rodoma ir be ribų – informacijai). */
+  function siteInfoHTML(p) {
+    const S = siteReg(p), ok = (b) => (b == null ? '' : b ? '<b class="rg-ok">✓</b>' : '<b class="rg-bad">✕</b>');
+    const rows = siteInfoRows(p, (t) => `<small>${t}</small>`);
+    return `<table class="atab rgtab"><tr><th>Rodiklis</th><th>Projekte</th><th>Riba</th><th></th></tr>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${ok(r[3])}</td></tr>`).join('')}</table>
+      <p class="mu" style="font-size:12px">Ribos – iš „Išorė ir aplinka → Sklypo reglamentas“; „STR“ – bendroji norma, kai detalusis planas nenustato (STR 2.02.12:2026 1 priedas, 10 p.). Aukštis – nuo žemiausios žemės prie namo (${N.fmtN(S.ground / 100, 2)} m nuo ±0,00); kietosios dangos ${f1(S.hard)} m².</p>`;
+  }
+  /** Sklypo rodiklių eilutės [pavadinimas, reikšmė, riba, atitinka|null]; sm – smulkaus teksto žymė (HTML arba PDF). */
+  function siteInfoRows(p, sm) {
+    const S = siteReg(p), L = S.lim, n2 = (v) => N.fmtN(v, 2);
+    const lim = (l, f) => (l ? (l.src === 'reg' ? f(l) : f(l) + ' ' + sm('STR')) : sm('nenustatyta'));
+    const rows = [
+      ['Sklypo plotas', f1(S.plot) + ' m²', '', null],
+      ['Užstatymo tankis', N.fmtN(S.cover * 100, 1) + ' %', lim(L.cover, (l) => '≤ ' + l.v + ' %'), S.cover * 100 <= L.cover.v + 1e-6],
+      ['Užstatymo intensyvumas', n2(S.intens), lim(L.intens, (l) => '≤ ' + n2(l.v)), S.intens <= L.intens.v + 1e-6],
+      ['Aukštis iki kraigo', n2(S.ridge) + ' m', lim(L.hRidge, (l) => '≤ ' + n2(l.v) + ' m'), L.hRidge ? S.ridge <= L.hRidge.v + 0.005 : null],
+      ['Aukštis iki karnizo', n2(S.eave) + ' m', lim(L.hEave, (l) => '≤ ' + n2(l.v) + ' m'), L.hEave ? S.eave <= L.hEave.v + 0.005 : null],
+      ['Antžeminių aukštų', String(S.floors), lim(L.floors, (l) => '≤ ' + l.v), L.floors ? S.floors <= L.floors.v : null],
+      ...S.edges.map((x) => [`Iki ${DIRN[x.dir]} ribos${x.street ? ' (gatvė)' : ''}`, x.d == null ? '—' : n2(x.d) + ' m', lim(L.dist, (l) => '≥ ' + n2(l.v) + ' m') + (x.street && L.line ? ' ' + sm(`linija ${n2(L.line.v)} m${L.line.fix ? ', privaloma' : ''}`) : ''), x.d == null ? null : x.d >= L.dist.v - 0.005 && (!x.street || !L.line || (x.d >= L.line.v - 0.005 && (!L.line.fix || x.d <= L.line.v + 0.5)))]),
+      ['Stogo nuolydis', S.flatRoof && !S.pitches.length ? 'plokščias' : [...new Set(S.pitches.map((a) => Math.round(a * 10) / 10))].join(', ') + '°', L.pitch ? `${L.pitch.min == null ? '' : L.pitch.min}–${L.pitch.max == null ? '' : L.pitch.max}°` : sm('nenustatyta'), L.pitch ? !(S.flatRoof && (L.pitch.min || 0) > 5) && S.pitches.every((a) => a >= (L.pitch.min == null ? 0 : L.pitch.min) - 0.01 && a <= (L.pitch.max == null ? 90 : L.pitch.max) + 0.01) : null],
+      ['Želdynai', N.fmtN(S.greenShare * 100, 1) + ' % (' + f1(S.green) + ' m²)', lim(L.green, (l) => '≥ ' + l.v + ' %'), L.green ? S.greenShare * 100 >= L.green.v - 1e-6 : null],
+    ];
+    return rows;
+  }
   /** Po radiniu: „Pataisyti“ mygtukas (jei taisymas vienareikšmis) ir paaiškinimas su šaltiniu. */
   function findingExtra(p, f, attr) {
     const ru = ruleOf(f.code), lab = fixLabel(p, f);
@@ -1535,6 +1751,7 @@
         h += `<p class="mu" style="font-size:12px">Skaičiuota: sienų U = ${N.fmtN(e.uWall, 3)} (${e.ins.wall} cm), stogo ${N.fmtN(e.uRoof, 3)} (${e.ins.roof} cm), grindų ${N.fmtN(e.uFloor, 3)} W/(m²·K); ${esc(N.HEATING[e.heat].name.toLowerCase())}; ${e.recup ? 'rekuperacija 80 %' : 'natūralus vėdinimas'}; saulės pritekėjimas pagal langų kryptis (${Object.entries(e.sol).sort((a, b) => b[1].a - a[1].a).map(([k, v]) => k + ' ' + f1(v.a) + ' m²').join(', ')}); neatsinaujinanti pirminė energija ~${Math.round(e.ep)} kWh/m²; ~4000 laipsniadienių; elektra 0,25 €/kWh.</p></div>`;
       }
       h += `<div><h2>Plotai</h2>${areaTable(A, false, p)}</div>`;
+      if (p.site) h += `<div><h2>Sklypo rodikliai</h2>${siteInfoHTML(p)}</div>`;
       const ne = count(list, 'klaida'), nw = count(list, 'įspėjimas'), nt = count(list, 'patarimas');
       h += `<div><h2>Normų patikra</h2><p class="mu">${plural(ne, 'klaida', 'klaidos', 'klaidų')}, ${plural(nw, 'įspėjimas', 'įspėjimai', 'įspėjimų')}, ${plural(nt, 'patarimas', 'patarimai', 'patarimų')}. Spustelėkite eilutę – parodysime vietą plane.</p>`;
       const groups = new Map();
@@ -1634,6 +1851,23 @@
     A.levels.forEach((l) => { y = para(l.name + ': naudingasis ' + N.fmtN(l.naud, 1) + ' m², bendrasis ' + N.fmtN(l.bend, 1) + ' m²', 14, y, 78); });
     y += 2;
     y = para('Plotai – tarp vidinių sienų paviršių; dalys žemiau 1,6 m neįskaičiuojamos (STR 2.02.01:2004 4.24 p.). Bendrasis = naudingasis + negyvenamosios; terasos atskirai. Statybinis – pagal išorinį kontūrą. Užstatymo plotas sudaro ' + Math.round(A.cover * 100) + ' % sklypo.', 14, y, 78, 3.8);
+    // sklypo rodikliai (CED-03): jei netelpa po plotais – atskirame puslapyje po šio
+    let siteRows = null;
+    if (p.site) { try { siteRows = siteInfoRows(p, (t) => '(' + t + ')'); } catch (er) { siteRows = null; } }
+    const siteTable = (x0, yy, w) => {
+      head('Sklypo rodikliai', x0, yy); yy += 6; doc.setFontSize(7.8);
+      siteRows.forEach((r) => {
+        doc.setTextColor(17, 19, 23); doc.text(lt(r[0]), x0, yy);
+        doc.text(lt(String(r[1]).replace(/ \(.*\)$/, '')), x0 + w * 0.6, yy, { align: 'right' });
+        doc.setTextColor(93, 101, 115); doc.text(lt(String(r[2]).replace(/\s+/g, ' ')), x0 + w * 0.64, yy);
+        if (r[3] != null) { doc.setTextColor(...(r[3] ? [27, 138, 58] : [198, 40, 40])); doc.setFont('helvetica', 'bold'); doc.text(r[3] ? 'OK' : 'X', x0 + w, yy, { align: 'right' }); doc.setFont('helvetica', 'normal'); }
+        yy += 4.2;
+      });
+      doc.setFontSize(7.5); doc.setTextColor(93, 101, 115);
+      return para('(STR) – bendroji norma, kai detalusis planas nenustato (STR 2.02.12:2026 1 priedas, 10 p.). Ribos – „Sklypo reglamentas“ projekte.', x0, yy + 1, w, 3.4);
+    };
+    let siteLater = false;
+    if (siteRows) { if (y + 10 + siteRows.length * 4.2 + 8 < 200) y = siteTable(14, y + 6, 78); else siteLater = true; }
     // 2 stulpelis: energija (x 104–200)
     if (e) {
       const x = 104, w = 96;
@@ -1684,6 +1918,11 @@
       s.forEach((ln) => { doc.text(ln, x2, y2); y2 += 3.6; });
       y2 += 2.4;
     }
+    if (siteLater) {
+      doc.addPage();
+      doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23); doc.text(lt('Sklypo rodikliai ir reglamentas'), 14, 16); doc.setFont('helvetica', 'normal');
+      siteTable(14, 30, 130);
+    }
     pdfChecklist(doc, p, lt, para, head);
   }
 
@@ -1719,7 +1958,7 @@
   }
 
   N.areaTable = areaRows;
-  N.Norms = { areaTable: areaRows, planOverlay, liveIssues, roomChecks, applyFix, fixLabel, netArea, lowPart, RULE_LIST: CHECKS, areas, check, checklist, reportCSV, reportHTML, roomHeights, energy, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
+  N.Norms = { siteReg: (p) => siteReg(p), REG_FIELDS, coverSTR, siteInfoHTML: (p) => siteInfoHTML(p), siteInfoRows: (p, sm) => siteInfoRows(p, sm || ((t) => t)), areaTable: areaRows, planOverlay, liveIssues, roomChecks, applyFix, fixLabel, netArea, lowPart, RULE_LIST: CHECKS, areas, check, checklist, reportCSV, reportHTML, roomHeights, energy, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
   // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
   N.Norms.U = { win: U_WIN, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, nVent: 0.5, eta: 0.8, nInf: (recup) => (recup ? 0.6 / 20 : 3 / 20), hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };
 })();
