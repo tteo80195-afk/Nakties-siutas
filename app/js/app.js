@@ -463,6 +463,36 @@
       this.commit();
       this.select({ kind: this.sel.kind, id: c.id });
     },
+    // Padalina kambarį į du tiesia siena (ax 'x' – vertikali linija x = c, 'y' – horizontali), pagal nutylėjimą per vidurį.
+    splitRoom(r, ax, c) {
+      if (!r || this.locked) return this.locked && this.lockedToast();
+      const bb = G.bbox(r.pts);
+      const i = ax === 'x' ? 0 : 1;
+      if (c == null) c = N.round(ax === 'x' ? (bb.x0 + bb.x1) / 2 : (bb.y0 + bb.y1) / 2, 5);
+      const pts = r.pts;
+      let cross = 0;
+      pts.forEach((a, k) => { const b = pts[(k + 1) % pts.length]; if ((a[i] - c) * (b[i] - c) < 0) cross++; });
+      if (cross !== 2) { this.toast('Šio kambario per vidurį padalinti negalima – nupieškite pertvarą arba naują kambarį.'); return; }
+      const clip = (keep) => {
+        const out = [];
+        pts.forEach((a, k) => {
+          const b = pts[(k + 1) % pts.length];
+          const ia = keep(a[i] - c), ib = keep(b[i] - c);
+          if (ia) out.push(a.slice());
+          if (ia !== ib && (a[i] - c) * (b[i] - c) < 0) { const t = (c - a[i]) / (b[i] - a[i]); out.push([Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t)]); }
+        });
+        return out.filter((v, k) => { const w = out[(k + 1) % out.length]; return v[0] !== w[0] || v[1] !== w[1]; });
+      };
+      const A = clip((d) => d <= 0), B = clip((d) => d >= 0);
+      if (A.length < 3 || B.length < 3 || G.absArea(A) < 1e4 || G.absArea(B) < 1e4) { this.toast('Per mažas kambarys dalinti.'); return; }
+      r.pts = G.ccw(A);
+      const nr = { id: N.uid('r'), level: r.level, type: 'room', name: this.uniqueName('Patalpa', r.level), pts: G.ccw(B) };
+      ['floor', 'wall', 'ceil'].forEach((k) => { if (r[k] != null) nr[k] = N.clone(r[k]); });
+      this.p.rooms.push(nr);
+      this.commit();
+      this.select({ kind: 'room', id: nr.id });
+      this.toast('Kambarys padalintas. Pasirinkite naujo kambario paskirtį ir pridėkite duris.');
+    },
     // Ctrl+C / Ctrl+V: kopijuoja kambarį (su baldais), baldą ar pertvarą; galima įklijuoti kitame aukšte.
     copySel() {
       const o = this.selObj();
@@ -647,6 +677,7 @@
         <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`;
       if (N.Norms && !out) h += N.Norms.ui.roomInfo(this, r); // šviesa, langų kryptys, aukštis po šlaitu
       h += this.finishBlock(r, this.step !== 'finish');
+      if (!out && !this.locked) h += `<div class="row"><button class="btn sm" data-act="splitv" title="Padalinti vertikalia siena per vidurį">Padalinti ⫼</button><button class="btn sm" data-act="splith" title="Padalinti horizontalia siena per vidurį">Padalinti ☰</button></div>`;
       h += `<div class="row"><button class="btn" data-act="dup">Kopijuoti</button><button class="btn danger" data-act="del">Ištrinti</button></div>`;
       return h;
     },
@@ -1539,6 +1570,7 @@
         if (a.startsWith('tool-')) return this.setTool(a.slice(5));
         if (a === 'del') return this.deleteSel();
         if (a === 'dup') return this.duplicateSel();
+        if (a === 'splitv' || a === 'splith') return this.splitRoom(this.selObj(), a === 'splitv' ? 'x' : 'y');
         if (a === 'rot') return this.rotateSel(90);
         if (a === 'gofinish') { const s = this.sel; this.setStep('finish'); this.select(s); return; }
         if (a === 'hinge' && o) { o.hinge = o.hinge === 'r' ? 'l' : 'r'; return this.commit(); }

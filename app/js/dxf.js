@@ -30,7 +30,7 @@
     const rows = { plan: [], elev: [], sect: [] };
     sheets.forEach((s) => {
       const out = D.primsFor(p, s.kind, s.arg, 100);
-      rows[s.kind].push({ s, out, bb: out.bbox() });
+      rows[s.kind === 'found' || s.kind === 'roof' ? 'plan' : s.kind].push({ s, out, bb: out.bbox() });
     });
     let yTop = 0;
     const rowOrder = ['plan', 'elev', 'sect'];

@@ -494,27 +494,30 @@
   }
 
   const PLANS = {
-    living(R, ctx) {
+    living(R, ctx, V = {}) {
       const kitchenHere = R.area >= 22 && (/virtuv/i.test(R.r.name || '') || !ctx.hasKitchen);
       let k = null;
-      if (kitchenHere) k = kitchenSet(R, { island: R.area >= 40, preferFar: true });
+      if (kitchenHere) k = kitchenSet(R, { island: !!V.island && R.area >= 36, preferFar: true, allowL: V.L !== false });
       let dinTarget = null;
       if (k && k.run) {
         const fw = fwdOf(k.run.rot);
         dinTarget = add([k.run.x, k.run.y], fw, k.island ? 380 : 260);
       }
       const wantDining = kitchenHere || (!ctx.hasDining && R.area >= 26);
-      const order = () => {
-        loungeSet(R, { area: kitchenHere ? R.area - 14 : R.area, sofaScore: (c) => (k && k.run ? G.dist([c.o.x, c.o.y], [k.run.x, k.run.y]) * 0.08 : 0) });
-        if (wantDining) diningSet(R, { target: dinTarget, area: R.area - 16, optional: false });
-      };
-      order();
+      const lounge = () => loungeSet(R, { area: kitchenHere ? R.area - 14 : R.area, sofaScore: (c) => (k && k.run ? G.dist([c.o.x, c.o.y], [k.run.x, k.run.y]) * 0.08 : 0) });
+      const dining = () => wantDining && diningSet(R, { target: dinTarget, area: R.area - 16, optional: false });
+      if (V.diningFirst) { dining(); lounge(); } else { lounge(); dining(); }
       R.wall('plant', { score: cornerScore, optional: true });
       if (R.area >= 30) R.wall('shelf', { sizes: ['160', '120', '80'], zones: frontZone(60), score: (c) => -c.e.items * 40, optional: true });
     },
+    // variantai: išbandomi visi, paliekamas tas, kuriame mažiausiai netilpusių daiktų
+    _variants: {
+      living: [{}, { diningFirst: true }, { island: true }, { island: true, diningFirst: true }, { L: false }, { L: false, diningFirst: true }],
+      kitchen: [{}, { noIsland: true }],
+    },
     cinema(R) { loungeSet(R, { sofa: R.area >= 18 ? 'sofaU' : 'sofa3', tv: 'tv-wall', armchair: false }); },
-    kitchen(R, ctx) {
-      const k = kitchenSet(R, { island: R.area >= 16 && R.minSide >= 340, allowL: true });
+    kitchen(R, ctx, V = {}) {
+      const k = kitchenSet(R, { island: !V.noIsland && R.area >= 16 && R.minSide >= 340, allowL: true });
       if (!ctx.hasDining && !ctx.livingKitchen && R.area >= 9) {
         const tgt = k && k.run ? add([k.run.x, k.run.y], fwdOf(k.run.rot), 230) : null;
         diningSet(R, { target: tgt, area: R.area - 6, optional: true });
@@ -647,8 +650,8 @@
   }
 
   /* ---------- Viešoji sąsaja ---------- */
-  N.FURNISH_TYPES = Object.keys(PLANS);
-  N.canFurnish = (r) => !!(r && PLANS[r.type] && !N.isOutdoor(r));
+  N.FURNISH_TYPES = Object.keys(PLANS).filter((k) => k[0] !== '_');
+  N.canFurnish = (r) => !!(r && r.type[0] !== '_' && PLANS[r.type] && !N.isOutdoor(r));
   /** Kambario daiktai: to paties aukšto, centras kambaryje. */
   N.roomItems = (p, r) => p.items.filter((it) => it.level === r.level && isFurniture(it) && G.inPoly([it.x, it.y], r.pts));
   function context(p, r) {
@@ -670,8 +673,14 @@
     const inRoom = N.roomItems(p, r);
     const drop = inRoom.filter((it) => mode === 'replace' || it.auto);
     const dropIds = new Set(drop.map((it) => it.id));
-    const R = roomCtx(p, r, { skip: dropIds });
-    try { PLANS[r.type](R, context(p, r)); } catch (e) { console.error('Apstatymas', r.type, e); }
+    const ctx = context(p, r);
+    let R = null, bestScore = -Infinity;
+    for (const V of PLANS._variants[r.type] || [{}]) {
+      const R1 = roomCtx(p, r, { skip: dropIds });
+      try { PLANS[r.type](R1, ctx, V); } catch (e) { console.error('Apstatymas', r.type, e); }
+      const sc = -R1.missing.length * 100 + R1.placed.length + (R1.placed.some((F) => /island/.test(F.cat)) ? 3 : 0);
+      if (sc > bestScore) { bestScore = sc; R = R1; }
+    }
     let items = R.placed.map((F) => F.o);
     if (mode === 'add') {
       // papildant – nekartojame jau esančių daiktų

@@ -1,0 +1,455 @@
+/* Namo konfigūratorius — sklypo planas: laisvos formos sklypo riba, įvažiavimo įrankis, šiaurės rodyklė ir šešėlių studija.
+   Įkeliama po siteui.js; praplečia N.App ir N.Plan2D metodus.
+   Modelis:
+     p.site.poly  = [[x, y], ...]   neprivaloma sklypo riba (plano cm); x, y, w, d laikomi lygūs jos gaubiančiam stačiakampiui
+     p.site.north = laipsniai       šiaurės kryptis pagal laikrodžio rodyklę nuo plano viršaus (jau naudoja 3D ir norms.js)
+     room.path, room.pw             įvažiavimo / tako ašis ir plotis (sukuria „Įvažiavimas“ įrankis; pts – jų kontūras)
+   Šešėlių studijos būsena (data, valanda) – tik sąsajoje, į projektą nerašoma. */
+(function () {
+  const N = window.N, A = N.App, P2 = N.Plan2D && N.Plan2D.prototype, T = N.Terrain, G = N.G, esc = N.esc;
+  if (!A || !P2 || !T || !N.sitePolygon) return;
+  const f1 = (v) => N.fmtN(v, 1);
+  const wrap = (obj, name, fn) => { const o = obj[name]; obj[name] = function (...a) { return fn.call(this, o, ...a); }; };
+  const site = (p) => (p.site = p.site || {});
+  const MAX_SLOPE = 12; // %, įvažiavimo nuolydis, nuo kurio įspėjama
+
+  const css = `
+  .sp-hit{fill:none;stroke:transparent;stroke-width:12px;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}
+  .sp-on{fill:none;stroke:#2d7ff9;stroke-width:2.5px;vector-effect:non-scaling-stroke;pointer-events:none}
+  .sp-v{fill:#fff;stroke:#2d7ff9;stroke-width:2px;vector-effect:non-scaling-stroke;cursor:move}
+  .sp-v.on{fill:#2d7ff9}
+  .sp-m{fill:light-dark(rgba(255,255,255,.85),rgba(30,32,36,.85));stroke:#2d7ff9;stroke-width:1.2px;vector-effect:non-scaling-stroke;cursor:copy}
+  .sp-mp{stroke:#2d7ff9;stroke-width:1.2px;vector-effect:non-scaling-stroke;pointer-events:none}
+  .sp-len{fill:#2d7ff9;font-weight:600;pointer-events:none;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round}
+  .rd-prev{fill:rgba(160,160,160,.35);stroke:#555;stroke-width:1px;stroke-dasharray:5 3;vector-effect:non-scaling-stroke;pointer-events:none}
+  .rd-axis{fill:none;stroke:#555;stroke-width:1px;stroke-dasharray:2 3;vector-effect:non-scaling-stroke;pointer-events:none}
+  .rd-lab{fill:light-dark(#333,#ddd);font-weight:700;pointer-events:none;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round}
+  .rd-lab.bad{fill:#d33}
+  .sh-g{pointer-events:none}
+  .sh-g path{fill:light-dark(#2b3440,#000)}
+  .sp-north{pointer-events:none}
+  .sp-north circle{fill:light-dark(rgba(255,255,255,.9),rgba(30,32,36,.9));stroke:light-dark(#bbb,#555);stroke-width:1px}
+  .sp-north path.n{fill:#d33}
+  .sp-north path.s{fill:light-dark(#999,#777)}
+  .sp-north text{fill:light-dark(#222,#eee);font-size:12px;font-weight:700;text-anchor:middle}
+  .sp-sun{stroke:#f2a516;stroke-width:2px;fill:#ffd257}
+  `;
+  const st = document.createElement('style');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  /* ---------- Saulė ---------- */
+  const D2R = Math.PI / 180;
+  const SUN_DAYS = { mar: { doy: 80, name: 'kovo 21 d.', month: 3 }, jun: { doy: 172, name: 'birželio 21 d.', month: 6 }, dec: { doy: 355, name: 'gruodžio 21 d.', month: 12 } };
+  /** Saulės padėtis Lietuvoje (vasaros laikas – kovo pabaiga–spalio pabaiga): {alt, az} laipsniais, az nuo šiaurės pagal laikrodį. */
+  function sunAt(doy, hour, lat = 55) {
+    const dec = 23.44 * Math.sin((2 * Math.PI * (284 + doy)) / 365) * D2R;
+    const dst = doy >= 87 && doy <= 300;
+    const H = (hour - (dst ? 1.4 : 0.4) - 12) * 15 * D2R, phi = lat * D2R;
+    const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+    const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
+    return { alt: alt / D2R, az: ((az / D2R + 540) % 360) };
+  }
+  N.sunAt = sunAt;
+  A.sun = { on: false, day: 'mar', hour: 12 };
+  const northOf = (p) => +((p.site || {}).north) || 0;
+  /** Namo šešėlio daugiakampiai plane (cm) duotai saulės padėčiai. */
+  function shadowShapes(p, sp) {
+    if (sp.alt <= 2) return [];
+    const b = (sp.az + northOf(p)) * D2R;
+    const sx = Math.sin(b), sy = -Math.cos(b), t = Math.tan(sp.alt * D2R);
+    const base = -45;
+    const off = (h) => [(-sx * Math.max(0, h - base)) / t, (-sy * Math.max(0, h - base)) / t];
+    const mv = (v, h) => { const o = off(h); return [v[0] + o[0], v[1] + o[1]]; };
+    const out = [];
+    const prism = (poly, h1) => {
+      out.push(poly);
+      out.push(poly.map((v) => mv(v, h1)));
+      for (let i = 0; i < poly.length; i++) { const a = poly[i], c = poly[(i + 1) % poly.length]; out.push([a, c, mv(c, h1), mv(a, h1)]); }
+    };
+    const lv = N.groundLevels(p);
+    lv.forEach((i, k) => {
+      const L = N.getLevel(p, i) || { height: 270, slab: 30 };
+      const z1 = k < lv.length - 1 ? N.levelZ(p, lv[k + 1]) : N.levelZ(p, i) + L.height;
+      N.levelPolys(p, i).forEach((q) => prism(q, z1));
+    });
+    const fit = N.getRoofPlanes(p);
+    if (fit && fit.planes && fit.planes.some((q) => q.z)) {
+      fit.planes.forEach((pl) => { if (pl.z) out.push(pl.poly.map((v, i) => mv(v, pl.z[i]))); });
+      // nuo sienų viršaus iki stogo krašto (karnizai, frontonai)
+      fit.planes.forEach((pl) => { if (!pl.z) return; for (let i = 0; i < pl.poly.length; i++) { const j = (i + 1) % pl.poly.length; out.push([pl.poly[i], pl.poly[j], mv(pl.poly[j], pl.z[j]), mv(pl.poly[i], pl.z[i])]); } });
+    } else if (lv.length) {
+      const top = lv[lv.length - 1], L = N.getLevel(p, top) || { height: 270 };
+      const rt = N.ROOF_TYPES[(p.roof || {}).type] || {};
+      const zr = N.levelZ(p, top) + L.height + (rt.pitched ? 280 : 40);
+      N.levelPolys(p, top).forEach((q) => prism(q, zr));
+    }
+    return out;
+  }
+
+  /* ---------- Įvažiavimas ---------- */
+  /** Juosta aplink ašį (plotis w), grąžina kontūrą. */
+  function buffer(path, w) {
+    const h = w / 2, n = path.length, L = [], R = [];
+    const nrm = (a, b) => { const d = G.dist(a, b) || 1; return [-(b[1] - a[1]) / d, (b[0] - a[0]) / d]; };
+    for (let i = 0; i < n; i++) {
+      const n1 = i > 0 ? nrm(path[i - 1], path[i]) : null, n2 = i < n - 1 ? nrm(path[i], path[i + 1]) : null;
+      let m = n1 && n2 ? [n1[0] + n2[0], n1[1] + n2[1]] : n1 || n2;
+      const ml = Math.hypot(m[0], m[1]) || 1;
+      m = [m[0] / ml, m[1] / ml];
+      const k = Math.min(3, 1 / Math.max(0.2, m[0] * (n1 || n2)[0] + m[1] * (n1 || n2)[1]));
+      L.push([path[i][0] + m[0] * h * k, path[i][1] + m[1] * h * k]);
+      R.push([path[i][0] - m[0] * h * k, path[i][1] - m[1] * h * k]);
+    }
+    return L.concat(R.reverse()).map((v) => [Math.round(v[0]), Math.round(v[1])]);
+  }
+  /** Nuolydžiai: [{a, b, pct}] – ašies atkarpos (įvažiavimas su path) arba ilgoji ašis. */
+  function slopesOf(p, r) {
+    let path = r.path;
+    if (Array.isArray(path) && path.length >= 2 && r.pw) {
+      const bf = buffer(path, r.pw);
+      if (bf.length === r.pts.length) {
+        const dx = r.pts[0][0] - bf[0][0], dy = r.pts[0][1] - bf[0][1];
+        const ok = bf.every((v, i) => Math.abs(v[0] + dx - r.pts[i][0]) < 3 && Math.abs(v[1] + dy - r.pts[i][1]) < 3);
+        if (ok) { if (dx || dy) r.path = path = path.map((v) => [v[0] + dx, v[1] + dy]); }
+        else path = null;
+      } else path = null;
+    } else path = null;
+    if (!path) {
+      // ilgiausia kraštinė – kryptis; matuojama per centrą
+      let best = null;
+      for (let i = 0; i < r.pts.length; i++) { const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], d = G.dist(a, b); if (!best || d > best.d) best = { a, b, d }; }
+      if (!best || best.d < 100) return [];
+      const u = [(best.b[0] - best.a[0]) / best.d, (best.b[1] - best.a[1]) / best.d];
+      const c = G.centroid(r.pts);
+      let t0 = Infinity, t1 = -Infinity;
+      r.pts.forEach((v) => { const t = (v[0] - c[0]) * u[0] + (v[1] - c[1]) * u[1]; t0 = Math.min(t0, t); t1 = Math.max(t1, t); });
+      path = [[c[0] + u[0] * (t0 + 30), c[1] + u[1] * (t0 + 30)], [c[0] + u[0] * (t1 - 30), c[1] + u[1] * (t1 - 30)]];
+    }
+    const out = [];
+    for (let i = 0; i < path.length - 1; i++) {
+      const a = path[i], b = path[i + 1], d = G.dist(a, b);
+      if (d < 50) continue;
+      out.push({ a, b, pct: ((T.ground(p, b[0], b[1]) - T.ground(p, a[0], a[1])) / d) * 100 });
+    }
+    return out;
+  }
+  N.drivewaySlopes = (p, r) => slopesOf(p, r);
+  A.roadKind = 'driveway';
+  A.roadW = 0;
+  const roadWidth = (app) => app.roadW || (app.roadKind === 'driveway' ? 300 : 120);
+  A.finishRoad = function () {
+    const pl = this.plan, d = pl.roadDraft;
+    pl.roadDraft = null;
+    if (!d || d.pts.length < 2) { pl.render(); return; }
+    const pw = roadWidth(this), type = this.roadKind === 'driveway' ? 'driveway' : 'patio';
+    const path = d.pts.map((v) => [Math.round(v[0]), Math.round(v[1])]);
+    const r = { id: N.uid('r'), level: 0, type, name: this.uniqueName(type === 'driveway' ? 'Įvažiavimas' : 'Takas', 0), pts: buffer(path, pw), path, pw };
+    this.p.rooms.push(r);
+    this.commit();
+    this.setTool('select');
+    this.select({ kind: 'room', id: r.id });
+    const mx = Math.max(0, ...slopesOf(this.p, r).map((s) => Math.abs(s.pct)));
+    if (mx > MAX_SLOPE) this.toast(`Įvažiavimo nuolydis ${Math.round(mx)} % – per status (rekomenduojama iki ${MAX_SLOPE} %). Pratęskite kelią vingiu arba pakeiskite reljefą.`);
+  };
+
+  /* ---------- Plano įvykiai ---------- */
+  wrap(P2, 'hit', function (orig, e) {
+    const el = e.target.closest && e.target.closest('[data-k]');
+    if (el) {
+      const k = el.dataset.k;
+      if (k === 'site') return { kind: 'site' };
+      if (k === 'sv') return { kind: 'svert', i: +el.dataset.i };
+      if (k === 'sm') return { kind: 'smid', i: +el.dataset.i };
+    }
+    return orig.call(this, e);
+  });
+  const ensurePoly = (p) => { const s = site(p); if (!N.siteIsPoly(p)) s.poly = N.sitePolygon(p).map((v) => [Math.round(v[0]), Math.round(v[1])]); return s.poly; };
+  wrap(P2, 'downSelect', function (orig, e, w) {
+    const h = this.hit(e);
+    if (!h || !['site', 'svert', 'smid'].includes(h.kind)) return orig.call(this, e, w);
+    const p = this.p;
+    if (this.app.locked) return;
+    if (h.kind === 'site') { this.app.select({ kind: 'site' }); this.drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: this.view.x, vy: this.view.y }; return; }
+    const poly = ensurePoly(p);
+    let i = h.i;
+    if (h.kind === 'svert' && e.altKey) {
+      if (poly.length <= 3) { this.app.toast('Sklypas turi turėti bent 3 kampus.'); return; }
+      poly.splice(i, 1); N.siteSync(p); this.app.sel = { kind: 'site' }; this.app.commit(); return;
+    }
+    if (h.kind === 'smid') {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      poly.splice(i + 1, 0, [Math.round((a[0] + b[0]) / 2), Math.round((a[1] + b[1]) / 2)]);
+      i = i + 1;
+    }
+    this.app.sel = { kind: 'site', vi: i };
+    this.drag = { type: 'sitev', i, start: w, orig: poly[i].slice(), moved: h.kind === 'smid' };
+    this.app.changed(true);
+  });
+  wrap(P2, 'down', function (orig, e) {
+    if (this.tool !== 'road' || this.app.locked || e.button === 1 || e.button === 2 || this.spaceDown) return orig.call(this, e);
+    this.svg.setPointerCapture(e.pointerId);
+    const w = this.toWorld(e);
+    const q = e.altKey ? w : [Math.round(w[0] / 10) * 10, Math.round(w[1] / 10) * 10];
+    const d = (this.roadDraft = this.roadDraft || { pts: [] });
+    const last = d.pts[d.pts.length - 1];
+    if (!last || G.dist(last, q) > 20) d.pts.push(q);
+    this.render();
+  });
+  wrap(P2, 'move', function (orig, e) {
+    const d = this.drag;
+    if (d && d.type === 'sitev') {
+      const w = this.toWorld(e);
+      this.cursor = w;
+      const poly = site(this.p).poly;
+      if (!poly || !poly[d.i]) return;
+      let x = d.orig[0] + w[0] - d.start[0], y = d.orig[1] + w[1] - d.start[1];
+      if (!e.altKey) {
+        x = Math.round(x / 10) * 10; y = Math.round(y / 10) * 10;
+        // lygiuoti su kaimyniniais kampais
+        const tol = 8 / this.view.s;
+        [poly[(d.i + poly.length - 1) % poly.length], poly[(d.i + 1) % poly.length]].forEach((v) => { if (Math.abs(v[0] - x) < tol) x = v[0]; if (Math.abs(v[1] - y) < tol) y = v[1]; });
+      }
+      if (x === poly[d.i][0] && y === poly[d.i][1]) return;
+      poly[d.i] = [Math.round(x), Math.round(y)];
+      d.moved = true;
+      N.siteSync(this.p);
+      this.app.changed(true);
+      return;
+    }
+    const r = orig.call(this, e);
+    if (!d && this.tool === 'road') { this.cursor = this.toWorld(e); this.renderSoon(); }
+    return r;
+  });
+  wrap(P2, 'up', function (orig, e) {
+    const d = this.drag;
+    if (!d || d.type !== 'sitev') return orig.call(this, e);
+    this.drag = null;
+    if (d.moved) this.app.commit(); else this.render();
+  });
+  wrap(P2, 'dbl', function (orig, e) {
+    if (this.tool === 'road') { if (this.roadDraft) this.app.finishRoad(); return; }
+    return orig.call(this, e);
+  });
+  wrap(P2, 'key', function (orig, e) {
+    if (this.tool === 'road' && this.roadDraft) {
+      if (e.key === 'Enter') { this.app.finishRoad(); return true; }
+      if (e.key === 'Escape') { this.roadDraft = null; this.render(); return true; }
+      if (e.key === 'Backspace') { this.roadDraft.pts.pop(); if (!this.roadDraft.pts.length) this.roadDraft = null; this.render(); return true; }
+    }
+    return orig.call(this, e);
+  });
+
+  /* ---------- Plano sluoksnis ---------- */
+  const pstr = (q) => q.map((v) => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' ');
+  function slopeLabels(p, r, s) {
+    let h = '';
+    slopesOf(p, r).forEach((sg) => {
+      const m = [(sg.a[0] + sg.b[0]) / 2, (sg.a[1] + sg.b[1]) / 2];
+      const bad = Math.abs(sg.pct) > MAX_SLOPE;
+      h += `<text class="rd-lab${bad ? ' bad' : ''}" x="${m[0].toFixed(0)}" y="${m[1].toFixed(0)}" text-anchor="middle" style="font-size:${(11 / s).toFixed(1)}px">${sg.pct >= 0 ? '↗' : '↘'} ${N.fmtN(Math.abs(sg.pct), 0)} %${bad ? ' !' : ''}</text>`;
+    });
+    return h;
+  }
+  function layer(pl) {
+    const p = pl.p, app = pl.app, s = pl.view.s, ext = app.step === 'ext';
+    let under = '', over = '';
+    if (pl.li !== 0) return { under, over };
+    const poly = N.sitePolygon(p);
+    // šešėliai
+    if (ext && app.sun.on) {
+      const D = SUN_DAYS[app.sun.day];
+      const sh = shadowShapes(p, sunAt(D.doy, app.sun.hour));
+      if (sh.length) under += `<g class="sh-g" opacity="0.26"><path d="${sh.map((q) => 'M' + q.map((v) => v[0].toFixed(0) + ' ' + v[1].toFixed(0)).join('L') + 'Z').join('')}"/></g>`;
+    }
+    if (N.siteIsPoly(p)) under += `<polygon class="site" points="${pstr(poly)}"/>`;
+    if (ext) {
+      // įvažiavimų nuolydžiai
+      p.rooms.forEach((r) => { if (r.level === 0 && (r.type === 'driveway' || (r.path && r.pw))) over += slopeLabels(p, r, s); });
+      // sklypo riba – pasirinkimas ir kampai
+      const sel = app.sel && app.sel.kind === 'site' ? app.sel : null;
+      over += `<polygon class="sp-hit" data-k="site" points="${pstr(poly)}"/>`;
+      if (sel) {
+        over += `<polygon class="sp-on" points="${pstr(poly)}"/>`;
+        const c = G.centroid(poly);
+        poly.forEach((a, i) => {
+          const b = poly[(i + 1) % poly.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          const L = G.dist(a, b);
+          if (L > 60 / s) {
+            const nn = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L];
+            const sg = (m[0] - c[0]) * nn[0] + (m[1] - c[1]) * nn[1] > 0 ? 1 : -1;
+            const lp = [m[0] + nn[0] * sg * 16 / s, m[1] + nn[1] * sg * 16 / s];
+            over += `<text class="sp-len" x="${lp[0].toFixed(0)}" y="${(lp[1] + 4 / s).toFixed(0)}" text-anchor="middle" style="font-size:${(11 / s).toFixed(1)}px">${N.fmtN(L / 100, 2)} m</text>`;
+            const r = 6 / s;
+            over += `<g data-k="sm" data-i="${i}"><circle class="sp-m" cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" r="${r.toFixed(2)}"/><path class="sp-mp" d="M${(m[0] - r * 0.55).toFixed(1)} ${m[1].toFixed(1)}H${(m[0] + r * 0.55).toFixed(1)}M${m[0].toFixed(1)} ${(m[1] - r * 0.55).toFixed(1)}V${(m[1] + r * 0.55).toFixed(1)}"/></g>`;
+          }
+        });
+        poly.forEach((a, i) => { over += `<circle class="sp-v${sel.vi === i ? ' on' : ''}" data-k="sv" data-i="${i}" cx="${a[0]}" cy="${a[1]}" r="${(7 / s).toFixed(2)}"/>`; });
+      }
+      // kelio juodraštis
+      const d = pl.roadDraft;
+      if (pl.tool === 'road' && (d || pl.cursor)) {
+        const pts = (d ? d.pts : []).concat(pl.cursor ? [pl.cursor] : []);
+        if (pts.length >= 2) {
+          const pw = roadWidth(app);
+          over += `<polygon class="rd-prev" points="${pstr(buffer(pts, pw))}"/><polyline class="rd-axis" points="${pstr(pts)}"/>`;
+          over += slopeLabels(p, { pts: buffer(pts, pw), path: pts, pw }, s);
+        }
+      }
+    }
+    return { under, over };
+  }
+  function northArrow(pl) {
+    const p = pl.p, app = pl.app;
+    const W = pl.svg.clientWidth || 600;
+    const ins = app.insets || { r: 70, t: 40 };
+    const cx = W - Math.max(ins.r, 20) - 40, cy = Math.max(ins.t, 10) + 46;
+    let h = `<g class="sp-north" transform="translate(${cx} ${cy})"><circle r="22"/>`;
+    if (app.step === 'ext' && app.sun.on) {
+      const D = SUN_DAYS[app.sun.day], sp = sunAt(D.doy, app.sun.hour);
+      if (sp.alt > 0) { const b = (sp.az + northOf(p)) * D2R; h += `<line x1="0" y1="0" x2="${(Math.sin(b) * 34).toFixed(1)}" y2="${(-Math.cos(b) * 34).toFixed(1)}" stroke="#f2a516" stroke-width="2"/><circle class="sp-sun" cx="${(Math.sin(b) * 34).toFixed(1)}" cy="${(-Math.cos(b) * 34).toFixed(1)}" r="6"/>`; }
+    }
+    h += `<g transform="rotate(${northOf(p)})"><path class="n" d="M0 -17L6 0H-6Z"/><path class="s" d="M0 17L6 0H-6Z"/><text y="-24" transform="rotate(${-northOf(p)} 0 -28)" dy="0">Š</text></g></g>`;
+    return h;
+  }
+  wrap(P2, 'render', function (orig) {
+    orig.call(this);
+    if (!this.p) return;
+    let L;
+    try { L = layer(this); } catch (e) { console.error('siteplan layer', e); return; }
+    const g = this.svg.querySelector(':scope > g');
+    if (!g) return;
+    if (N.siteIsPoly(this.p)) { const r = g.querySelector('rect.site'); if (r) r.remove(); }
+    if (L.under) g.insertAdjacentHTML('afterbegin', L.under);
+    if (L.over) g.insertAdjacentHTML('beforeend', L.over);
+    if (this.app.step !== 'cost' && this.app.step !== 'build') this.svg.insertAdjacentHTML('beforeend', northArrow(this));
+  });
+
+  /* ---------- Skydelis ---------- */
+  wrap(A, 'selObj', function (orig) {
+    if (this.sel && this.sel.kind === 'site') return site(this.p);
+    return orig.call(this);
+  });
+  wrap(A, 'deleteSel', function (orig) {
+    const s = this.sel;
+    if (!s || s.kind !== 'site') return orig.call(this);
+    if (this.locked) return this.lockedToast();
+    const poly = site(this.p).poly;
+    if (s.vi == null || !poly) { this.toast('Sklypo ištrinti negalima. Galite grąžinti stačiakampę formą.'); return; }
+    if (poly.length <= 3) { this.toast('Sklypas turi turėti bent 3 kampus.'); return; }
+    poly.splice(s.vi, 1);
+    N.siteSync(this.p);
+    this.sel = { kind: 'site' };
+    this.commit();
+  });
+  function distNote(p) {
+    const d = N.siteBoundaryDist(p);
+    if (d == null) return '';
+    if (d < 0) return `<div class="warn">Namas išeina už sklypo ribos.</div>`;
+    if (d < 300) return `<div class="warn">Iki sklypo ribos tik ${f1(d / 100)} m. Arčiau nei 3 m reikia kaimyno sutikimo.</div>`;
+    return `<p class="mu">Mažiausias atstumas nuo namo iki ribos – ${f1(d / 100)} m.</p>`;
+  }
+  function panelSite(app) {
+    const p = app.p, poly = N.sitePolygon(p), a = N.siteArea(p);
+    let per = 0;
+    poly.forEach((v, i) => (per += G.dist(v, poly[(i + 1) % poly.length])));
+    let h = `<div><h2>Sklypo riba</h2><div class="kpi"><div class="hi"><b>${f1(a / 100)} a</b><span>${Math.round(a).toLocaleString('lt-LT')} m²</span></div><div><b>${f1(per / 100)} m</b><span>perimetras</span></div><div><b>${poly.length}</b><span>kampai</span></div></div>`;
+    h += distNote(p);
+    h += `<p class="mu">Tempkite kampus. „+“ kraštinės viduryje – naujas kampas. Alt + spustelėti kampą arba Delete – pašalinti kampą.</p></div>`;
+    h += `<div class="row">${N.siteIsPoly(p) ? '<button class="btn" data-srect="1">Grąžinti stačiakampį</button>' : ''}<button class="btn" data-survey="1">Importuoti geodeziją (DXF)</button></div>`;
+    return h;
+  }
+  function panelRoadTool(app) {
+    const ws = app.roadKind === 'driveway' ? [250, 300, 350, 400] : [90, 120, 150, 200];
+    let h = `<div><h2>Įrankis</h2><h3>Įvažiavimas ar takas</h3><p class="mu">Spustelėkite kelio taškus nuo gatvės iki namo. Kelias seka reljefą; nuolydis rodomas kiekvienoje atkarpoje, virš ${MAX_SLOPE} % – raudonai.</p></div>`;
+    h += `<div><h2>Tipas</h2><div class="chips"><button class="chip${app.roadKind === 'driveway' ? ' on' : ''}" data-rdk="driveway">Įvažiavimas (trinkelės)</button><button class="chip${app.roadKind === 'path' ? ' on' : ''}" data-rdk="path">Pėsčiųjų takas</button></div>`;
+    h += `<h2 style="margin-top:12px">Plotis</h2><div class="chips">${ws.map((w) => `<button class="chip${roadWidth(app) === w ? ' on' : ''}" data-rdw="${w}">${N.fmtN(w / 100, 1)} m</button>`).join('')}</div></div>`;
+    h += `<div class="row">${app.plan.roadDraft && app.plan.roadDraft.pts.length >= 2 ? '<button class="btn pri" data-rdend="1">Baigti kelią (Enter)</button>' : ''}<button class="btn" data-act="tool-select">Atšaukti (Esc)</button></div>`;
+    return h;
+  }
+  function panelSun(app) {
+    const p = app.p, S = app.sun, D = SUN_DAYS[S.day], sp = sunAt(D.doy, S.hour);
+    let h = `<div><h2>Saulė ir šešėliai</h2><label class="f"><span><input type="checkbox" id="f-sunon" ${S.on ? 'checked' : ''}> Rodyti namo šešėlį plane</span></label>`;
+    h += `<div class="chips">${Object.entries(SUN_DAYS).map(([k, v]) => `<button class="chip${S.day === k ? ' on' : ''}" data-sunday="${k}">${v.name.replace(' d.', '')}</button>`).join('')}</div>`;
+    h += `<div class="chips">${[9, 12, 15, 18].map((x) => `<button class="chip${S.hour === x ? ' on' : ''}" data-sunh="${x}">${x}:00</button>`).join('')}</div>`;
+    h += sp.alt > 0 ? `<p class="mu">${esc(D.name)} ${S.hour}:00 saulė ${Math.round(sp.alt)}° virš horizonto, ${azName(sp.az)}. Šešėlis ~${N.fmtN(1 / Math.tan(sp.alt * D2R), 1)} karto ilgesnis už aukštį.</p>` : `<p class="mu">${esc(D.name)} ${S.hour}:00 saulė jau nusileidusi.</p>`;
+    h += `<label class="f">Šiaurės kryptis, ° (pagal laikrodžio rodyklę nuo plano viršaus)<input id="f-north" type="number" min="-180" max="360" step="5" value="${Math.round(northOf(p))}"></label></div>`;
+    return h;
+  }
+  const azName = (az) => { const n = ['šiaurėje', 'šiaurės rytuose', 'rytuose', 'pietryčiuose', 'pietuose', 'pietvakariuose', 'vakaruose', 'šiaurės vakaruose']; return n[Math.round(az / 45) % 8]; };
+  wrap(A, 'panelSel', function (orig) {
+    const s = this.sel;
+    if (s && s.kind === 'site') return panelSite(this);
+    let h = orig.call(this);
+    if (s && s.kind === 'room') {
+      const r = this.selObj();
+      if (r && r.level === 0 && (r.type === 'driveway' || r.path)) {
+        const sl = slopesOf(this.p, r);
+        if (sl.length) {
+          const mx = Math.max(...sl.map((q) => Math.abs(q.pct)));
+          h += mx > MAX_SLOPE ? `<div class="warn">Didžiausias nuolydis ${N.fmtN(mx, 0)} % – automobiliui per status (rekomenduojama iki ${MAX_SLOPE} %, žiemą – iki 8 %). Pratęskite kelią vingiu arba pakeiskite reljefą.</div>`
+            : `<div class="note">Didžiausias nuolydis ${N.fmtN(mx, 0)} % – tinka${mx > 8 ? ', bet žiemą gali būti slidu' : ''}.</div>`;
+        }
+      }
+    }
+    return h;
+  });
+  wrap(A, 'panelExt', function (orig) {
+    if (this.plan.tool === 'road') return panelRoadTool(this);
+    let h = orig.call(this);
+    const p = this.p;
+    if (N.siteIsPoly(p)) {
+      h = h.replace(/<div class="g2"><label class="f">Plotis, m<input id="f-sw"[\s\S]*?<\/p>/, `<p class="mu">Laisvos formos sklypas: ${f1(N.siteArea(p) / 100)} a (${Math.round(N.siteArea(p)).toLocaleString('lt-LT')} m²), ${N.sitePolygon(p).length} kampai.</p>`);
+    }
+    // sklypo ribos veiksmai – po tvoros mygtukais
+    const extra = `<div class="row"><button class="btn" data-ssel="1">Keisti sklypo ribas</button><button class="btn" data-survey="1">Importuoti geodeziją (DXF)</button></div>${distNote(p)}`;
+    const k = h.indexOf('<div class="row"><button class="btn" data-act="tool-zone">');
+    h = k >= 0 ? h.slice(0, k) + extra + h.slice(k) : h + extra;
+    return h + panelSun(this);
+  });
+  wrap(A, 'panelClick', function (orig, e) {
+    const b = e.target.closest('button');
+    const d = b ? b.dataset : {};
+    if (!(d.ssel || d.srect || d.survey || d.rdk || d.rdw || d.rdend || d.sunday || d.sunh)) return orig.call(this, e);
+    const p = this.p;
+    if (d.sunday || d.sunh) {
+      if (d.sunday) this.sun.day = d.sunday;
+      if (d.sunh) this.sun.hour = +d.sunh;
+      this.sun.on = true;
+      if (this.v3 && this.v3.setDaylight) this.v3.setDaylight({ hour: this.sun.hour, month: SUN_DAYS[this.sun.day].month });
+      this.renderPanel(); this.plan.render();
+      return;
+    }
+    if (d.ssel) return this.select({ kind: 'site' });
+    if (d.survey) return N.Survey ? N.Survey.open(this) : this.toast('Geodezijos importas neįkeltas.');
+    if (d.rdk) { this.roadKind = d.rdk; this.roadW = 0; this.renderPanel(); this.plan.render(); return; }
+    if (d.rdw) { this.roadW = +d.rdw; this.renderPanel(); this.plan.render(); return; }
+    if (d.rdend) return this.finishRoad();
+    if (this.locked) return this.lockedToast();
+    if (d.srect) { const s = site(p); N.siteSync(p); delete s.poly; this.sel = { kind: 'site' }; return this.commit(); }
+  });
+  wrap(A, 'panelInput', function (orig, e, live) {
+    const el = e.target, id = el.id;
+    if (id !== 'f-sunon' && id !== 'f-north') return orig.call(this, e, live);
+    if (id === 'f-sunon') {
+      this.sun.on = el.checked;
+      if (el.checked && this.v3 && this.v3.setDaylight) this.v3.setDaylight({ hour: this.sun.hour, month: SUN_DAYS[this.sun.day].month });
+      this.renderPanel(); this.plan.render(); return;
+    }
+    if (live) return;
+    if (this.locked) return this.lockedToast();
+    const v = parseFloat(String(el.value).replace(',', '.'));
+    if (isFinite(v)) { site(this.p).north = ((Math.round(v) % 360) + 360) % 360; this.commit(); }
+  });
+  wrap(A, 'setTool', function (orig, t, opt) {
+    if (this.plan && t !== 'road') this.plan.roadDraft = null;
+    if (t === 'road' && this.sel) { this.sel = null; if (this.v3) this.v3.select(null); }
+    return orig.call(this, t, opt);
+  });
+  // įrankio skydelis kelio piešimo metu atnaujinamas, kad atsirastų „Baigti“
+  wrap(A, 'onRender', function (orig, step) {
+    const d = this.plan && this.plan.roadDraft, n = d ? d.pts.length : 0;
+    if (this.plan && this.plan.tool === 'road' && n !== this._rdN) { this._rdN = n; clearTimeout(this._rdT); this._rdT = setTimeout(() => this.renderPanel(), 0); }
+    return orig ? orig.call(this, step) : undefined;
+  });
+})();

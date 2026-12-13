@@ -1286,13 +1286,14 @@
         edges.forEach((e) => { const pr = G.proj(e.a, e.b, tgt); if (!best || pr.d < best.d) best = { e, s: N.clamp(pr.t * e.len, 10, e.len - 10), d: pr.d }; });
         if (best && best.d < 120) {
           const xy = ePt(best.e, best.s, q.t === 'rad' ? 6 : 4);
-          q.x = r1(xy[0]); q.y = r1(xy[1]); q.ang = eAng(best.e); q.room = r.id;
+          q.x = r1(xy[0]); q.y = r1(xy[1]); q.ang = eAng(best.e); q.room = r.id; q.floor = false;
           p.eng.edited = true;
           return;
         }
       }
     }
     q.x = r1(tgt[0]); q.y = r1(tgt[1]);
+    if (WALLT.has(q.t) && !q.out && (q.t === 'socket' || q.t === 'ded')) { q.floor = true; q.ang = 0; }
     if (!q.out) { const r = roomAt(p, q.level, tgt); if (r) q.room = r.id; }
     p.eng.edited = true;
   };
