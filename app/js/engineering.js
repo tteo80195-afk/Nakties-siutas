@@ -2124,7 +2124,7 @@
     const svg = Eng.ceilingPlan(p, li, { width: 1400 });
     if (!svg) { app.toast('Šiame aukšte nėra patalpų.'); return; }
     const CF = Eng.ceilingConflicts(p, li);
-    app.dialog(`<h2>Lubų koordinavimo planas – ${esc(N.levelName(li))}</h2><p class="mu">Šviestuvai, detektoriai, garsiakalbiai, vėdinimo difuzoriai ir ortakiai, stoglangių angos – viename brėžinyje, kad lubose niekas nesikirstų.</p>${CF.length ? `<div class="engchk">${CF.map((c) => `<div class="warn">${esc(c.msg)}</div>`).join('')}</div>` : ''}<div class="engsld fit" style="margin-top:8px">${svg}</div><div class="row" style="margin-top:12px"><button class="btn" value="svg">Atsisiųsti SVG</button><button class="btn pri" value="no">Uždaryti</button></div>`, (v) => {
+    app.dialog(`<h2>Lubų koordinavimo planas – ${esc(N.levelName(li))}</h2><p class="mu">Šviestuvai, detektoriai, garsiakalbiai, vėdinimo difuzoriai ir ortakiai, stoglangių angos – viename brėžinyje, kad lubose niekas nesikirstų.</p>${CF.length ? `<div class="engchk">${CF.map((c) => `<div class="warn">${esc(c.msg)}</div>`).join('')}</div>` : ''}<div class="engsld fitall" style="margin-top:8px">${svg}</div><div class="row" style="margin-top:12px"><button class="btn" value="svg">Atsisiųsti SVG</button><button class="btn pri" value="no">Uždaryti</button></div>`, (v) => {
       if (v !== 'svg') return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
@@ -2204,12 +2204,12 @@
     const clean = (P) => P.filter((v, i) => !i || Math.abs(v[0] - P[i - 1][0]) + Math.abs(v[1] - P[i - 1][1]) > 1);
     const clampB = (b) => N.clamp(b, bMin + 60, bMax - 60);
     /** Stačiakampė trasa nuo P (a,b) iki taško T arba iki gatvės linijos (T = null). */
-    const route = (P, T) => {
-      const bt = [B0 - 100, B1 + 100].map(clampB);
-      const back = Math.max(aMin + 60, A0 - 100);
+    const route = (P, T, off = 0) => {
+      const bt = [B0 - 100 - off, B1 + 100 + off].map(clampB);
+      const back = Math.max(aMin + 60, A0 - 100 - off);
       const cands = [];
       if (!T) {
-        const b = clampB(P[1]);
+        const b = clampB(P[1] + (P[1] >= (B0 + B1) / 2 ? off : -off));
         cands.push([P, [P[0], b], [aSt, b]]);
         bt.forEach((x) => { cands.push([P, [P[0], x], [aSt, x]]); cands.push([P, [back, P[1]], [back, x], [aSt, x]]); });
       } else {
@@ -2221,8 +2221,9 @@
       return pick.map((v) => fromAB(v[0], v[1]).map((x) => Math.round(x)));
     };
     const routes = [];
+    const LANE = { water: 0, elec: 50, sewer: 100, gas: 200 }; // lygiagrečios trasos aplink namą – atskiromis juostomis
     const mk = (t, P, T, from, to, end) => {
-      const pts = route(toAB(P), T ? toAB(T) : null);
+      const pts = route(toAB(P), T ? toAB(T) : null, LANE[t]);
       const L = plen(pts.map(toAB)) / 100;
       const D = Eng.TRENCH[t];
       const depth = t === 'sewer' ? D.depth + (D.slope * L) / 2 : D.depth;
@@ -2253,7 +2254,21 @@
         const plant = fromAB(Math.max(pa, houseA[1] + 300), pb);
         outs.forEach((o, i) => mk('sewer', [o.x, o.y], plant, i ? o.lab || 'Nuotekų išvadas' : 'Nuotekų išvadas', 'Valymo įrenginiai', { kind: 'plant' }));
       }
-    } else outs.forEach((o, i) => mk('sewer', [o.x, o.y], null, i ? o.lab || 'Nuotekų išvadas' : 'Nuotekų išvadas', 'Gatvės nuotekų tinklas (prisijungimo šulinys)', { kind: 'street' }));
+    } else outs.forEach((o, i) => {
+      if (!i) { mk('sewer', [o.x, o.y], null, 'Nuotekų išvadas', 'Gatvės nuotekų tinklas (prisijungimo šulinys)', { kind: 'street' }); return; }
+      // papildomas išvadas: jungiamės prie pagrindinės linijos, jei taip trumpiau
+      const main = routes.find((r) => r.t === 'sewer');
+      const own = plen(route(toAB([o.x, o.y]), null).map(toAB));
+      let best = null;
+      if (main) for (let j = 1; j < main.pts.length; j++) {
+        const pr = G.proj(main.pts[j - 1], main.pts[j], [o.x, o.y]);
+        const q = lerp(main.pts[j - 1], main.pts[j], N.clamp(pr.t, 0, 1));
+        const L2 = plen(route(toAB([o.x, o.y]), toAB(q)).map(toAB));
+        if (!best || L2 < best.L) best = { q, L: L2 };
+      }
+      if (best && best.L < own) mk('sewer', [o.x, o.y], best.q, o.lab || 'Nuotekų išvadas', 'Pagrindinė nuotekų linija (šulinys sujungime)', { kind: 'join' });
+      else mk('sewer', [o.x, o.y], null, o.lab || 'Nuotekų išvadas', 'Gatvės nuotekų tinklas (prisijungimo šulinys)', { kind: 'street' });
+    });
     // elektra – nuo skydo artimiausios išorinės sienos iki apskaitos spintos sklypo riboje
     const panel = (d.elec || []).find((q) => q.t === 'panel');
     if (panel) {
@@ -2284,6 +2299,18 @@
     const fz = px(o.fz || 11);
     const tx = (x, y, t, c, f = fz, anc = 'middle', wgt = 600) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Inter,Arial,sans-serif" font-size="${f}" font-weight="${wgt}" fill="${c}" text-anchor="${anc}" paint-order="stroke" stroke="#fff" stroke-width="${px(3)}" stroke-linejoin="round">${esc(t)}</text>`;
     let h = '<g class="eng-trench" style="pointer-events:none">';
+    if (T.guessed && !o.noStreet) {
+      // gatvės pusė nenurodyta – parodome numanomą kraštą
+      const S = N.Terrain ? N.Terrain.siteOf(p) : null;
+      if (S) {
+        const sd = T.side, ln = sd === 'S' ? [S.x, S.y + S.d, S.x + S.w, S.y + S.d] : sd === 'N' ? [S.x, S.y, S.x + S.w, S.y] : sd === 'E' ? [S.x + S.w, S.y, S.x + S.w, S.y + S.d] : [S.x, S.y, S.x, S.y + S.d];
+        const nv = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[sd];
+        const m = [(ln[0] + ln[2]) / 2 + nv[0] * px(16), (ln[1] + ln[3]) / 2 + nv[1] * px(16)];
+        h += `<line x1="${ln[0]}" y1="${ln[1]}" x2="${ln[2]}" y2="${ln[3]}" stroke="#8a8f98" stroke-width="${px(5)}" stroke-opacity=".35"/>`;
+        const lab = 'Gatvės pusė (numanoma – nurodykite sklypo nustatymuose)';
+        h += sd === 'E' || sd === 'W' ? `<g transform="translate(${m[0].toFixed(1)} ${m[1].toFixed(1)}) rotate(-90)">${tx(0, fz * 0.35, lab, '#6b707a', fz * 0.9, 'middle', 500)}</g>` : tx(m[0], m[1] + fz * 0.35, lab, '#6b707a', fz * 0.9, 'middle', 500);
+      }
+    }
     const ends = new Map();
     T.routes.forEach((r) => {
       const D = Eng.TRENCH[r.t];
@@ -2303,7 +2330,7 @@
     });
     ends.forEach((r) => {
       const e = r.end, D = Eng.TRENCH[r.t];
-      const sym = { meter: 'ES', gasbox: 'DS', well: 'Gr', plant: 'VĮ', street: r.t === 'sewer' ? 'Š' : '' }[e.kind];
+      const sym = { meter: 'ES', gasbox: 'DS', well: 'Gr', plant: 'VĮ', join: 'Š', street: r.t === 'sewer' ? 'Š' : '' }[e.kind];
       if (e.kind === 'street' && r.t !== 'sewer') { h += `<circle cx="${e.x}" cy="${e.y}" r="${px(5)}" fill="#fff" stroke="${D.col}" stroke-width="${px(2)}"/>`; return; }
       const R = px(e.kind === 'plant' ? 13 : e.kind === 'well' ? 11 : 9);
       h += e.kind === 'meter' || e.kind === 'gasbox' ? `<rect x="${(e.x - R).toFixed(1)}" y="${(e.y - R * 0.75).toFixed(1)}" width="${(2 * R).toFixed(1)}" height="${(1.5 * R).toFixed(1)}" rx="${px(2)}" fill="#fff" stroke="${D.col}" stroke-width="${px(2)}"/>` : `<circle cx="${e.x}" cy="${e.y}" r="${R.toFixed(1)}" fill="#fff" stroke="${D.col}" stroke-width="${px(2)}"/>`;
@@ -2884,6 +2911,48 @@
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.4); doc.setTextColor(60, 64, 72);
       CF.forEach((c) => doc.splitTextToSize(lt(c.msg), 66).forEach((ln) => { if (y < 200) { doc.text(ln, 220, y); y += 3.6; } }));
       if (y < 196) { y += 2; doc.splitTextToSize(lt(`Taisyklės: šviestuvas–difuzorius >= ${Eng.CEIL_RULES.lightDiff} cm; detektorius–difuzorius ir siena >= ${Eng.CEIL_RULES.detDiff} cm.`), 66).forEach((ln) => { doc.text(ln, 220, y); y += 3.6; }); }
+    }
+    // lauko tinklai sklype
+    const TR = Eng.trenches(p, d);
+    if (TR && TR.routes.length) {
+      const S = N.Terrain ? N.Terrain.siteOf(p) : { x: -900, y: -700, w: 3000, d: 2400 };
+      const pad = 450;
+      const vb = [S.x - pad, S.y - pad, S.w + 2 * pad, S.d + 2 * pad];
+      const k = Math.min(200 / vb[2], 172 / vb[3]);
+      const pxW = Math.round(vb[2] * k * 6), pxH = Math.round(vb[3] * k * 6);
+      const sc = pxW / vb[2];
+      const sd = TR.side, far = 400;
+      const band = sd === 'S' ? [S.x - pad, S.y + S.d + 10, S.w + 2 * pad, far] : sd === 'N' ? [S.x - pad, S.y - 10 - far, S.w + 2 * pad, far] : sd === 'E' ? [S.x + S.w + 10, S.y - pad, far, S.d + 2 * pad] : [S.x - 10 - far, S.y - pad, far, S.d + 2 * pad];
+      const bc = [band[0] + band[2] / 2, band[1] + band[3] / 2];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${pxW}" height="${pxH}"><style>${PCSS}</style><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#fff"/><rect x="${band[0]}" y="${band[1]}" width="${band[2]}" height="${band[3]}" fill="#e6e7ea"/><text x="${bc[0]}" y="${bc[1]}" font-family="Arial" font-size="${(13 / sc).toFixed(1)}" fill="#6b707a" text-anchor="middle" dominant-baseline="middle"${sd === 'E' || sd === 'W' ? ` transform="rotate(-90 ${bc[0]} ${bc[1]})"` : ''}>GATVĖ</text><polygon points="${N.sitePolygon(p).map((v) => v.join(',')).join(' ')}" fill="#f6f8f3" stroke="#5b8a3c" stroke-width="${(1.6 / sc).toFixed(1)}" stroke-dasharray="${(8 / sc).toFixed(1)} ${(4 / sc).toFixed(1)}"/><g>${N.drawLevel(p, 0, { scale: sc * 0.9, noFurniture: true })}</g>${Eng.trenchSVG(p, sc, { data: d, fz: 10 })}</svg>`;
+      doc.addPage();
+      doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
+      doc.text(lt('Lauko inžineriniai tinklai ir tranšėjos'), 14, 16);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(93, 101, 115);
+      doc.text(lt('Trasos nuo namo įvadų iki gatvės, tranšėjų ilgiai, gyliai ir tūriai. Automatinis pasiūlymas, ne darbo projektas.'), 14, 22);
+      const img = await svgToJpeg(svg, pxW, pxH);
+      if (img) doc.addImage(img, 'JPEG', 14, 28, vb[2] * k, vb[3] * k, undefined, 'FAST');
+      let y = 34;
+      doc.setFontSize(9);
+      TR.routes.forEach((r) => {
+        const D = Eng.TRENCH[r.t];
+        const [r2, g2, b2] = hex(D.col);
+        doc.setDrawColor(r2, g2, b2); doc.setLineWidth(0.8); doc.setLineDashPattern([1.6, 0.8], 0); doc.line(220, y - 1, 228, y - 1); doc.setLineDashPattern([], 0);
+        doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23); doc.text(lt(r.name), 231, y);
+        doc.setFont('helvetica', 'normal'); doc.text(lt(N.fmtN(r.L, 1) + ' m'), W - 12, y, { align: 'right' }); y += 4.2;
+        doc.setFontSize(7.6); doc.setTextColor(93, 101, 115);
+        doc.text(lt(`${r.to}`).slice(0, 52), 231, y); y += 3.6;
+        doc.text(lt(`gylis ${r.t === 'sewer' ? N.fmtN(Eng.TRENCH.sewer.depth, 1) + '–' + N.fmtN(r.depthEnd, 2) : N.fmtN(r.depth, 1)} m, plotis ${N.fmtN(r.w, 1)} m, ${N.fmtN(r.V, 2)} m³`), 231, y); y += 5.4;
+        doc.setFontSize(9);
+      });
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
+      doc.text(lt('Iškasti iš viso'), 220, y); doc.text(lt(N.fmtN(TR.V, 1) + ' m³'), W - 12, y, { align: 'right' }); y += 4.6;
+      doc.setFont('helvetica', 'normal');
+      doc.text(lt('Smėlio pagrindas'), 220, y); doc.text(lt(N.fmtN(TR.sand, 1) + ' m³'), W - 12, y, { align: 'right' }); y += 4.6;
+      doc.text(lt('Užpylimas gruntu'), 220, y); doc.text(lt(N.fmtN(TR.back, 1) + ' m³'), W - 12, y, { align: 'right' }); y += 4.6;
+      if (TR.wells) { doc.text(lt('Apžiūros šuliniai'), 220, y); doc.text(lt(TR.wells + ' vnt.'), W - 12, y, { align: 'right' }); y += 4.6; }
+      y += 2; doc.setFontSize(7.2); doc.setTextColor(93, 101, 115);
+      [`Gyliai: vandentiekis ${N.fmtN(Eng.TRENCH.water.depth, 1)} m (žemiau įšalo), nuotekos nuo ${N.fmtN(Eng.TRENCH.sewer.depth, 1)} m su 2 % nuolydžiu, elektros kabelis ${N.fmtN(Eng.TRENCH.elec.depth, 1)} m, dujotiekis ${N.fmtN(Eng.TRENCH.gas.depth, 1)} m.`, TR.guessed ? 'Gatvės pusė nenurodyta – nustatyta pagal įvažiavimą. Patikslinkite sklypo nustatymuose.' : ''].filter(Boolean).forEach((t) => doc.splitTextToSize(lt(t), 66).forEach((ln) => { if (y < 200) { doc.text(ln, 220, y); y += 3.4; } }));
     }
     // skydo schema
     const B = Eng.board(p, d);

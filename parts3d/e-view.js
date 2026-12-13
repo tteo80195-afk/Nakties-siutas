@@ -1336,7 +1336,7 @@
       const saved = Object.assign({}, this.daylight);
       const restore = [];
       const temp = [];
-      let pt = null, sky = null, qs = null, quad = null, finMat = null, denMat = null, denRT = null, aeRT = null, aeMat = null;
+      let pt = null, sky = null, qs = null, quad = null, finMat = null, denMat = null, denRT = null, aeRT = null, aeMat = null, dnz = null, curTex = null;
       const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio();
       const t0 = performance.now();
       const setTmp = (obj, key, val) => { restore.push([obj, key, obj[key]]); obj[key] = val; };
@@ -1478,10 +1478,15 @@
         pt.multipleImportanceSampling = true;
         // sluoksniuotas atsitiktinių skaičių sąrašas palieka nekintantį „labirinto“ raštą – naudojame PCG
         pt._pathTracer.material.setDefine('RANDOM_TYPE', o.randomType != null ? o.randomType : 0);
+        // vieno mėginio spinduliuotės riba – pavieniai labai šviesūs taškai nebeatsiranda (e-pt.js)
+        ptPatchClamp(pt, o.maxRadiance != null ? o.maxRadiance : walk || n > 0.3 ? 6 : 40);
         pt.tiles.set(W * H > 3e6 ? 3 : 2, W * H > 3e6 ? 3 : 2);
         pt._pathTracer.setSize(W, H);
         pt.setScene(this.scene, cam);
         pt._pathTracer.setSize(W, H);
+        if (o.seed) pt._pathTracer.material.seed = o.seed; // nepriklausomas etalonas matavimams
+        // kraštus išlaikantis triukšmo šalinimas (e-pt.js): albedo/normalių/gylio buferiai – vieną kartą
+        if (o.denoise !== false) dnz = ptMakeDenoiser(this, r, cam, W, H);
         // galutinis apdorojimas: triukšmo mažinimas + tonai + vinjetė
         qs = new T.Scene();
         const qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -1493,12 +1498,12 @@
         quad.frustumCulled = false;
         qs.add(quad);
         // automatinė ekspozicija viduje ir naktį (kaip fotoaparatas): vidutinis šviesumas → vidutinė pilka
-        const autoExp = o.autoExposure != null ? o.autoExposure : walk || n > 0.3;
+        const autoExp = o.exposure ? false : o.autoExposure != null ? o.autoExposure : walk || n > 0.3;
         const aeAt = [1, 4, 12, 40];
-        setTmp(r, 'toneMappingExposure', 1);
+        setTmp(r, 'toneMappingExposure', o.exposure || 1);
         const measure = () => {
           if (!aeRT) { aeRT = new T.WebGLRenderTarget(64, 36, { type: T.FloatType, depthBuffer: false }); aeMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.0); }', uniforms: { t: { value: null } }, depthTest: false, depthWrite: false }); aeMat.toneMapped = false; }
-          aeMat.uniforms.t.value = denRT.texture;
+          aeMat.uniforms.t.value = curTex;
           quad.material = aeMat;
           r.setRenderTarget(aeRT);
           r.render(qs, qc);
@@ -1510,17 +1515,13 @@
           let sl = 0, c = 0;
           for (let i = Math.floor(L.length * 0.05); i < Math.floor(L.length * 0.97); i++) { sl += Math.log(1e-4 + L[i]); c++; }
           const avg = Math.exp(sl / Math.max(1, c));
-          r.toneMappingExposure = N.clamp((walk ? 0.24 : 0.16) / avg, 1, walk ? 6 : 4);
+          // ribotas stiprinimas, kol mėginių mažai – kitaip ryškinamas ir grūdėtumas
+          r.toneMappingExposure = N.clamp((walk ? 0.24 : 0.16) / avg, 1, walk ? Math.min(5, 2.5 + pt.samples / 16) : 4);
         };
         const post = (toCanvas, cw, ch) => {
           const s = pt.samples;
-          denMat.map = pt.target.texture;
-          denMat.sigma = N.clamp(6 - s / 25, 1.5, 6);
-          denMat.threshold = N.clamp(0.08 - s / 2500, 0.012, 0.08);
-          denMat.opacity = o.denoise === false ? 0 : 1;
-          quad.material = denMat;
-          r.setRenderTarget(denRT);
-          r.render(qs, qc);
+          curTex = dnz ? dnz.run(pt.target.texture) : pt.target.texture;
+          finMat.uniforms.tAcc.value = curTex;
           if (autoExp && aeAt.length && s >= aeAt[0]) { while (aeAt.length && s >= aeAt[0]) aeAt.shift(); measure(); }
           quad.material = finMat;
           r.setRenderTarget(null);
@@ -1537,12 +1538,25 @@
         let last = 0;
         const canvasSize = r.getSize(new T.Vector2());
         const syncPx = new Float32Array(4);
+        const captured = new Set();
         while (pt.samples < maxS && performance.now() - t0 < maxT) {
           if (o.signal && o.signal.aborted) throw new Error('abort');
           if (o.stopSignal && o.stopSignal.aborted && pt.samples >= 1) break;
           pt.renderSample();
           // sinchronizuojame su vaizdo plokšte – kitaip komandos kaupiasi eilėje, laikas ir mėginiai matuojami klaidingai
           try { r.readRenderTargetPixels(pt.target, 0, 0, 1, 1, syncPx); } catch (e) {}
+          // matavimams: vaizdas be ir su triukšmo šalinimu nurodytais mėginių skaičiais
+          if (o.captureAt && Number.isInteger(pt.samples) && o.captureAt.includes(pt.samples) && !captured.has(pt.samples)) {
+            captured.add(pt.samples);
+            const opr = r.getPixelRatio(), os = r.getSize(new T.Vector2());
+            r.setPixelRatio(1); r.setSize(W, H, false);
+            quad.material = finMat; r.setRenderTarget(null);
+            const res = {};
+            finMat.uniforms.tAcc.value = pt.target.texture; r.render(qs, qc); res.raw = r.domElement.toDataURL('image/png');
+            if (dnz) { finMat.uniforms.tAcc.value = dnz.run(pt.target.texture); r.render(qs, qc); res.den = r.domElement.toDataURL('image/png'); }
+            r.setPixelRatio(opr); r.setSize(os.x, os.y, false);
+            if (o.onCapture) await o.onCapture(pt.samples, res);
+          }
           const now = performance.now();
           if (now - last > 700) {
             last = now;
@@ -1558,6 +1572,7 @@
         const url = r.domElement.toDataURL('image/jpeg', o.quality || 0.93);
         this.lastRenderMs = performance.now() - t0;
         this.lastSamples = Math.floor(pt.samples);
+        this.lastExposure = r.toneMappingExposure;
         return url;
       } finally {
         r.setRenderTarget(null);
@@ -1568,6 +1583,7 @@
         try { if (pt) { pt._pathTracer.dispose(); pt._lowResPathTracer.dispose(); pt._quad.dispose(); pt._quad.material.dispose(); } } catch (e) {}
         if (sky) sky.dispose();
         if (denRT) denRT.dispose();
+        if (dnz) dnz.dispose();
         if (aeRT) { aeRT.dispose(); aeMat.dispose(); }
         if (denMat) denMat.dispose();
         if (finMat) finMat.dispose();

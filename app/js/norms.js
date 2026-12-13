@@ -1288,6 +1288,7 @@
       h += '</g>';
     }
     if (opt && opt.live === false) return h;
+    installTip();
     const iss = liveIssues(p, li);
     if (!iss.size) return h;
     const r0 = px(9);
@@ -1295,19 +1296,37 @@
       const r = p.rooms.find((q) => q.id === id);
       if (!r || r.level !== li) return;
       const pts = r.pts.map((v) => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' ');
-      const tip = list.map((f) => {
-        const ru = ruleOf(f.code);
-        return `⚠ ${f.title}\n${ru ? ru[0] : ''}: ${f.val || ''}${f.lim ? ' (riba ' + f.lim + ')' : ''}\nŠaltinis: ${ru ? ru[2] : ''}`;
-      }).join('\n\n');
+      const tip = JSON.stringify(list.map((f) => { const ru = ruleOf(f.code); return [f.severity, f.title, ru ? ru[0] : '', f.val || '', f.lim || '', ru ? ru[2] : '']; }));
       const c = G.centroid(r.pts), b = G.bbox(r.pts);
       // ženklas – kairiajame viršutiniame patalpos kampe, kad neuždengtų pavadinimo
       const bx = Math.min(c[0], b.x0 + 26 / s + 6), by = Math.min(c[1], b.y0 + 26 / s + 6);
       const q = G.inPoly([bx, by], r.pts) ? [bx, by] : c;
       const err = list.some((f) => f.severity === 'klaida');
-      h += `<g class="nlive${err ? ' e' : ''}" data-k="r" data-id="${esc(id)}"><title>${esc(tip)}</title><polygon points="${pts}" class="nlo" style="stroke-width:${px(2.5)}"/>`;
+      h += `<g class="nlive${err ? ' e' : ''}" data-k="r" data-id="${esc(id)}" data-ntip="${esc(tip)}" aria-label="${esc(tip)}"><polygon points="${pts}" class="nlo" style="stroke-width:${px(2.5)}"/>`;
       h += `<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})"><circle r="${r0}" class="nlb"/><text class="nlbt" dy="${px(3.6)}" style="font-size:${px(11)}px">⚠</text>${list.length > 1 ? `<text class="nlbn" x="${px(8)}" y="${px(-6)}" style="font-size:${px(9)}px">${list.length}</text>` : ''}</g></g>`;
     });
     return h;
+  }
+
+  /** Užvedus pelę ant ⚠ plane – patarimas: taisyklė, reikšmė, riba ir šaltinis. */
+  function installTip() {
+    if (typeof document === 'undefined' || installTip.on) return;
+    installTip.on = true;
+    let tip = null;
+    const hide = () => { if (tip) tip.style.display = 'none'; };
+    document.addEventListener('pointerover', (e) => {
+      const g = e.target && e.target.closest && e.target.closest('.nlive');
+      if (!g) return hide();
+      let list;
+      try { list = JSON.parse(g.dataset.ntip || '[]'); } catch (x) { return; }
+      if (!tip) { tip = document.createElement('div'); tip.className = 'ntip'; document.body.appendChild(tip); }
+      tip.innerHTML = list.map(([sev, title, rule, val, lim, src]) => `<div class="${sev === 'klaida' ? 'e' : 'w'}"><b>⚠ ${esc(title)}</b><span>${esc(rule)}: <em>${esc(val)}</em>${lim ? `, riba <em>${esc(lim)}</em>` : ''}</span><small>${esc(src)}</small></div>`).join('') + '<i>Spustelėkite – plačiau ir „Pataisyti“ patalpos skydelyje</i>';
+      tip.style.display = 'block';
+      const W = innerWidth, H = innerHeight, r = tip.getBoundingClientRect();
+      tip.style.left = Math.min(W - r.width - 8, e.clientX + 14) + 'px';
+      tip.style.top = Math.min(H - r.height - 8, e.clientY + 14) + 'px';
+    });
+    document.addEventListener('pointerdown', hide, true);
   }
 
   /* ---------- UI ---------- */

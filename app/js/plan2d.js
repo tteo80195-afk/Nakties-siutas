@@ -395,7 +395,10 @@
       this.view.x = cx - (cx - this.view.x) * k;
       this.view.y = cy - (cy - this.view.y) * k;
       this.view.s = s2;
-      this.render();
+      // greitas atsakas: keičiama tik transformacija, pilnas perpiešimas (šriftai, linijų storiai) – kai sustoja
+      this.viewOnly();
+      clearTimeout(this._zt);
+      if (!this._heavy) this._zt = setTimeout(() => this.render(), 140);
     }
 
     /* --- prisitraukimas --- */
@@ -454,7 +457,7 @@
         e.preventDefault();
         const r = svg.getBoundingClientRect();
         if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) this.zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
-        else { this.view.x -= e.deltaX; this.render(); }
+        else { this.view.x -= e.deltaX; this.viewSoon(); }
       }, { passive: false });
     }
     hit(e) {
@@ -576,7 +579,7 @@
         case 'pan':
           this.view.x = d.vx + e.clientX - d.sx; this.view.y = d.vy + e.clientY - d.sy;
           if (Math.abs(e.clientX - d.sx) + Math.abs(e.clientY - d.sy) > 3) d.click = false;
-          break;
+          return this.viewSoon(); // tik transformacija – plano turinys nesikeičia
         case 'rect': case 'measure':
           d.b = this.snap(w, { free: e.altKey });
           if (d.type === 'measure') this.measure = { a: d.a, b: d.b };
@@ -743,7 +746,7 @@
       this.drag = null;
       this.guides = [];
       if (!d) return;
-      if (d.type === 'pan') { if (d.click) this.app.select(null); this.render(); return; }
+      if (d.type === 'pan') { if (d.click) this.app.select(null); else this.viewOnly(); return; }
       if (d.type === 'rect') {
         const x0 = Math.min(d.a[0], d.b[0]), y0 = Math.min(d.a[1], d.b[1]), x1 = Math.max(d.a[0], d.b[0]), y1 = Math.max(d.a[1], d.b[1]);
         if (x1 - x0 >= 50 && y1 - y0 >= 50) this.app.addRoom(G.rectPts(x0, y0, x1 - x0, y1 - y0), this.tool === 'zone');
@@ -949,6 +952,37 @@
     }
 
     /* --- piešimas --- */
+    viewSoon() {
+      if (this._vraf) return;
+      this._vraf = requestAnimationFrame(() => { this._vraf = null; this.viewOnly(); });
+    }
+    /** Atnaujina tik vaizdo poslinkį/mastelį ir tinklelį, neperstatant SVG turinio. */
+    viewOnly() {
+      const g = this.svg.querySelector(':scope > g.world');
+      if (!g || this._raf) return this.render();
+      const v = this.view, s = v.s;
+      if (this._heavy && this._rv) {
+        // didelis planas: visas SVG perstumiamas CSS transformacija (komponuoja GPU, neperpiešiama), sutvarkoma sustojus
+        const k = s / this._rv.s;
+        this.svg.style.transformOrigin = '0 0';
+        this.svg.style.transform = `matrix(${k},0,0,${k},${v.x - this._rv.x * k},${v.y - this._rv.y * k})`;
+        clearTimeout(this._st);
+        this._st = setTimeout(() => { this.svg.style.transform = ''; if (Math.abs(k - 1) > 1e-6) this.render(); else { this._rv = { x: v.x, y: v.y, s }; this._heavy = false; this.viewOnly(); this._heavy = true; } }, 160);
+        return;
+      }
+      g.setAttribute('transform', `translate(${v.x.toFixed(2)} ${v.y.toFixed(2)}) scale(${s})`);
+      const step = this.gridStep(), big = step * 5;
+      const pat = (id, st) => {
+        const el = this.svg.querySelector('#' + id);
+        if (!el) return;
+        const w = st * s;
+        el.setAttribute('width', w); el.setAttribute('height', w);
+        el.setAttribute('x', ((v.x % w) + w) % w); el.setAttribute('y', ((v.y % w) + w) % w);
+        const ph = el.firstElementChild; if (ph) ph.setAttribute('d', `M${w} 0H0V${w}`);
+      };
+      pat('g1', step); pat('g2', big);
+      this.app.onRender && this.app.onRender(step);
+    }
     renderSoon() {
       if (this._raf) return;
       this._raf = requestAnimationFrame(() => { this._raf = null; this.render(); });
@@ -969,7 +1003,7 @@
       if (this.li === 0 && p.site) {
         world += `<rect class="site" x="${p.site.x}" y="${p.site.y}" width="${p.site.w}" height="${p.site.d}"/>`;
       }
-      world += N.drawLevel(p, this.li, { scale: s, sel, ghost: true, flag: this.flag, fcheck: true });
+      world += N.drawLevel(p, this.li, { scale: s, sel, ghost: true, flag: this.flag, fcheck: !this.drag });
       // normos gyvai: pažeidimų kontūrai ir ⚠, mansardoje – 1,6 m riba (norms.js)
       if (N.Norms && N.Norms.planOverlay) try { world += N.Norms.planOverlay(p, this.li, s, { live: this.app.normsLive !== false }); } catch (e) { console.warn('Normų sluoksnis', e); }
       if (this.app.engOn && N.Eng) world += N.Eng.drawSVG(p, this.li, this.app.engLayers, { scale: s, sel, interactive: this.tool === 'select' && !this.app.engPlace, ghost: this.app.engPlace ? { k: this.app.engPlace, w: this.cursor } : null });
@@ -996,11 +1030,15 @@
       const big = step * 5;
       const gx2 = ((v.x % (big * s)) + big * s) % (big * s), gy2 = ((v.y % (big * s)) + big * s) % (big * s);
       this.svg.dataset.tool = this.tool;
+      clearTimeout(this._st); this.svg.style.transform = '';
+      this._rv = { x: v.x, y: v.y, s };
+      this._heavy = p.items.length + p.rooms.length * 4 > 800;
+      this.svg.style.willChange = this._heavy ? 'transform' : '';
       this.svg.innerHTML =
         `<defs><pattern id="g1" width="${step * s}" height="${step * s}" patternUnits="userSpaceOnUse" x="${gx}" y="${gy}"><path d="M${step * s} 0H0V${step * s}" fill="none" class="gr1"/></pattern>` +
         `<pattern id="g2" width="${big * s}" height="${big * s}" patternUnits="userSpaceOnUse" x="${gx2}" y="${gy2}"><path d="M${big * s} 0H0V${big * s}" fill="none" class="gr2"/></pattern></defs>` +
         `<rect width="100%" height="100%" fill="url(#g1)"/><rect width="100%" height="100%" fill="url(#g2)"/>` +
-        `<g transform="translate(${v.x.toFixed(2)} ${v.y.toFixed(2)}) scale(${s})" style="--fs:${fs(12)}px">${world}</g>`;
+        `<g class="world" transform="translate(${v.x.toFixed(2)} ${v.y.toFixed(2)}) scale(${s})" style="--fs:${fs(12)}px">${world}</g>`;
       this.app.onRender && this.app.onRender(step);
     }
     gridStep() {

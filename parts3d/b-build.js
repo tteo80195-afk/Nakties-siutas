@@ -182,9 +182,9 @@
             const tile = r_tile(room);
             if (tile) {
               const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
-              quad(pc.y0, Math.min(top, th), matOf(tile.mat, { overlay: true }), m2);
-              quad(Math.max(pc.y0, th), top, matOf(wallMatFor(room, w), { overlay: true }), m2);
-            } else quad(pc.y0, top, matOf(wallMatFor(room, w), { overlay: true }), m2);
+              quad(pc.y0, Math.min(top, th), finMat(tile.mat), m2);
+              quad(Math.max(pc.y0, th), top, finMat(wallMatFor(room, w)), m2);
+            } else quad(pc.y0, top, finMat(wallMatFor(room, w)), m2);
           } else if (w.ext && !basement) {
             quad(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
           } else if (w.ext && basement) {
@@ -225,6 +225,15 @@
         }
       }
     }
+  }
+  const FIN_CACHE = new Map();
+  /** Vidaus apdailos medžiaga: polygonOffset tik pastoviu dydžiu (be nuolydžio daugiklio). Su daugikliu į sieną briauna
+   *  žiūrinti apdailos plokštuma (vidinė siena prie išorinės) prasišviečia per fasadą plona balta vertikalia linija. */
+  function finMat(id) {
+    const base = matOf(id, { overlay: true });
+    let m = FIN_CACHE.get(base);
+    if (!m) { m = base.clone(); m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -4; m.userData.cached = true; FIN_CACHE.set(base, m); }
+    return m;
   }
   function r_tile(r) { return r.tile === null ? null : r.tile || defaultTile(r); }
 
@@ -297,9 +306,9 @@
           const tile = r_tile(room);
           if (tile) {
             const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
-            band(pr, pc.y0, th, matOf(tile.mat, { overlay: true }), m2);
-            band(pr, Math.max(pc.y0, th), L.height, matOf(wallMatFor(room, w), { overlay: true }), m2);
-          } else band(pr, pc.y0, L.height, matOf(wallMatFor(room, w), { overlay: true }), m2);
+            band(pr, pc.y0, th, finMat(tile.mat), m2);
+            band(pr, Math.max(pc.y0, th), L.height, finMat(wallMatFor(room, w)), m2);
+          } else band(pr, pc.y0, L.height, finMat(wallMatFor(room, w)), m2);
         } else if (w.ext) {
           const pr = AT.wallProfile(p, w.a, w.b, hh, pc.y1, pc.s0, pc.s1, 'under');
           band(pr, pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });

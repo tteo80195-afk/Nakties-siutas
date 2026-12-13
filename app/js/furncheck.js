@@ -118,10 +118,15 @@
         break;
       }
     }
-    // 2. baldai tarpusavyje
-    for (let i = 0; i < L.length; i++) {
-      for (let j = i + 1; j < L.length; j++) {
-        const A = L[i], B = L[j];
+    // 2. baldai tarpusavyje (rūšiuojama pagal x – tikrinamos tik persidengiančių ribų poros)
+    for (const o of L) { let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const q of o.P) { a0 = Math.min(a0, q[0]); a1 = Math.max(a1, q[0]); b0 = Math.min(b0, q[1]); b1 = Math.max(b1, q[1]); } o.bb = [a0, b0, a1, b1]; }
+    const SX = L.slice().sort((a, b) => a.bb[0] - b.bb[0]);
+    for (let i = 0; i < SX.length; i++) {
+      const A = SX[i];
+      for (let j = i + 1; j < SX.length; j++) {
+        const B = SX[j];
+        if (B.bb[0] >= A.bb[2] - TOL) break;
+        if (B.bb[1] >= A.bb[3] - TOL || A.bb[1] >= B.bb[3] - TOL) continue;
         if (!(A.v[0] < B.v[1] - 1 && B.v[0] < A.v[1] - 1)) continue;
         if (isCurtain(A.c) || isCurtain(B.c) || pairOk(A, B)) continue;
         if (!sat(A.P, B.P, TOL)) continue;
@@ -148,21 +153,26 @@
       if (nx * ny > 120000) continue;
       const rw = WR.filter(({ w }) => w.rooms.includes(r.id) || (!w.derived));
       const ri = low.filter((o) => o.r === r || o.P.some((q) => G.inPoly(q, r.pts)));
-      const clr = new Float32Array(nx * ny);
+      const clr = new Float32Array(nx * ny).fill(-1);
       const half = PASS / 2;
-      for (let j = 0; j < ny; j++) {
-        for (let i = 0; i < nx; i++) {
-          const q = [x0 + (i + 0.5) * CELL, y0 + (j + 0.5) * CELL];
-          if (!G.inPoly(q, r.pts)) continue;
-          let m = 999;
-          for (const { w } of rw) { m = Math.min(m, segDist(q, w.a, w.b) - w.t / 2); if (m < REACH / 2 - 0.01) break; }
-          if (m >= REACH / 2 - 0.01) for (const o of ri) { m = Math.min(m, polyDist(q, o.P)); if (m < REACH / 2 - 0.01) break; }
-          clr[j * nx + i] = m;
+      const R = half + 1; // toliau nei praėjimo pusplotis atstumas nebesvarbus
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (G.inPoly([x0 + (i + 0.5) * CELL, y0 + (j + 0.5) * CELL], r.pts)) clr[j * nx + i] = R;
+      // kiekviena kliūtis atnaujina tik langelius savo ribose + R (O(kliūčių plotas), ne langeliai × kliūtys)
+      const stamp = (bx0, by0, bx1, by1, dist) => {
+        const i0 = Math.max(0, Math.floor((bx0 - R - x0) / CELL)), i1 = Math.min(nx - 1, Math.floor((bx1 + R - x0) / CELL));
+        const j0 = Math.max(0, Math.floor((by0 - R - y0) / CELL)), j1 = Math.min(ny - 1, Math.floor((by1 + R - y0) / CELL));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const k = j * nx + i;
+          if (clr[k] <= 0) continue;
+          const d = dist([x0 + (i + 0.5) * CELL, y0 + (j + 0.5) * CELL]);
+          if (d < clr[k]) clr[k] = Math.max(0, d);
         }
-      }
+      };
+      for (const { w } of rw) stamp(Math.min(w.a[0], w.b[0]) - w.t / 2, Math.min(w.a[1], w.b[1]) - w.t / 2, Math.max(w.a[0], w.b[0]) + w.t / 2, Math.max(w.a[1], w.b[1]) + w.t / 2, (q) => segDist(q, w.a, w.b) - w.t / 2);
+      for (const o of ri) stamp(o.bb[0], o.bb[1], o.bb[2], o.bb[3], (q) => polyDist(q, o.P));
       const grid = (lim) => {
         const free = new Uint8Array(nx * ny);
-        for (let k = 0; k < nx * ny; k++) free[k] = clr[k] >= lim - 0.01 ? 1 : 0;
+        for (let k = 0; k < nx * ny; k++) free[k] = clr[k] >= lim - 0.01 ? 1 : 0; // -1 = už patalpos
         const comp = new Int32Array(nx * ny).fill(-1);
         let nc = 0;
         for (let k = 0; k < nx * ny; k++) {

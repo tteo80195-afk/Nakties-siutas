@@ -395,6 +395,8 @@ svg.gantt,svg.cash{display:block;margin-top:6px;overflow:visible}
 .engtbl td,.engtbl th{padding:3px 4px;border-bottom:1px solid light-dark(#eceef1,#2a2e35);text-align:right}
 .engtbl td:first-child,.engtbl th:first-child{text-align:left}
 .engtbl.c td:nth-child(2){text-align:left}
+.engq{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin:6px 0}
+.engq td{padding:4px;border-bottom:1px solid light-dark(#eceef1,#2a2e35);vertical-align:top}
 .engpal h4{margin:8px 0 4px;font-size:12px;font-weight:600;color:var(--mu,#5d6573)}
 .engsyms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .engsyms button{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;text-align:left;padding:4px 6px;border:1px solid light-dark(#e3e6ea,#2f343c);border-radius:8px;background:light-dark(#fff,#1b1e23);color:inherit;font:inherit;font-size:11.5px;line-height:1.2;cursor:pointer}
@@ -413,6 +415,8 @@ svg.gantt,svg.cash{display:block;margin-top:6px;overflow:visible}
 .engsld svg{display:block;max-width:none}
 .engsld.fit{overflow-x:hidden}
 .engsld.fit svg{width:100%;height:auto}
+.engsld.fitall{overflow:hidden;display:flex;justify-content:center}
+.engsld.fitall svg{width:auto;height:auto;max-width:100%;max-height:62vh}
 .engov text{pointer-events:none}
 /* Šiltinimas, šildymas, pamatų palyginimas (norms.js, eksterjero žingsnis) */
 .ftab{font-size:12.5px}.ftab td,.ftab th{padding:5px 3px}.ftab td:not(:first-child){text-align:right;white-space:nowrap}
@@ -478,3 +482,23 @@ table.ovt input{width:88px;padding:4px 6px}
 .note.warn{background:#fdecea;color:#8a1c1c}
 .fc-list{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto}
 .fc-row{justify-content:flex-start;text-align:left;white-space:normal;height:auto;padding:6px 8px;line-height:1.3}
+/* 3D redagavimas: dažymo paletė, vilkimo patarimas, katalogo vilkimas */
+.v3pal{position:absolute;left:8px;top:52px;z-index:3;width:260px;max-height:calc(100% - 64px);display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--card);border-radius:12px;box-shadow:0 6px 24px var(--shadow)}
+.v3pal[hidden]{display:none}
+.v3pal-h{display:flex;align-items:center;justify-content:space-between}.v3pal-h b{font-size:14px}
+.v3pal-x{border:0;background:none;font-size:20px;line-height:1;padding:0 4px;color:var(--mut)}
+.v3pal-tabs{display:flex;gap:4px}.v3pal-tabs button{flex:1;border:1px solid var(--line);background:var(--soft2);border-radius:8px;padding:4px 0;font-size:12px}
+.v3pal-tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.v3pal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:4px;overflow:auto;min-height:60px}
+.v3sw{aspect-ratio:1;border:1px solid rgba(0,0,0,.18);border-radius:6px;padding:0}.v3sw.on{outline:2px solid var(--acc);outline-offset:1px}
+.v3pal-cur{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}.v3pal-cur i{width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.2)}
+.v3pal-hint{margin:0;font-size:12px;color:var(--mut)}
+.v3etip{position:absolute;left:50%;top:52px;transform:translateX(-50%);background:rgba(17,19,23,.84);color:#fff;font-size:12px;padding:5px 12px;border-radius:999px;white-space:nowrap;z-index:3;pointer-events:none}
+.v3etip[hidden]{display:none}
+.v3drag-float{position:fixed;left:0;top:0;z-index:50;pointer-events:none;display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;background:var(--card);border-radius:10px;box-shadow:0 4px 16px var(--shadow);font-size:12px;opacity:.95}
+.v3drag-float img,.v3drag-float svg{width:36px;height:36px}
+.v3drag-float.in3d{opacity:.55}
+body.v3-dragging,body.v3-dragging *{cursor:copy!important;user-select:none}
+.ntip{position:fixed;z-index:60;max-width:340px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 24px var(--shadow);font-size:12.5px;line-height:1.35;pointer-events:none}
+.ntip div{border-left:3px solid #e08a00;padding-left:8px;margin-bottom:6px}.ntip div.e{border-left-color:var(--bad)}
+.ntip b{display:block;font-size:13px}.ntip span{display:block}.ntip em{font-style:normal;font-weight:600}.ntip small{display:block;color:var(--mut);font-size:11px;margin-top:2px}.ntip i{display:block;color:var(--mut);font-size:11px;font-style:normal}

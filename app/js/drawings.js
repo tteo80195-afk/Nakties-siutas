@@ -2251,6 +2251,9 @@ ${P('ins', 20, 20, '<path d="M0 10Q5 0 10 10T20 10" stroke="rgba(120,90,20,.6)" 
 ${P('hatch45', 12, 12, '<path d="M0 12L12 0M-3 3L3 -3M9 15L15 9" stroke="rgba(0,0,0,.45)" stroke-width="0.7"/>')}
 ${P('dots', 14, 14, '<circle cx="3.5" cy="3.5" r="0.9" fill="rgba(0,0,0,.4)"/><circle cx="10.5" cy="10.5" r="0.9" fill="rgba(0,0,0,.4)"/>')}
 ${P('plaster', 18, 18, '<circle cx="4" cy="5" r="0.7" fill="rgba(0,0,0,.18)"/><circle cx="13" cy="12" r="0.6" fill="rgba(0,0,0,.15)"/><circle cx="9" cy="16" r="0.5" fill="rgba(255,255,255,.35)"/>')}
+${P('eps', 16, 16, '<circle cx="4" cy="4" r="2.2" fill="none" stroke="rgba(110,90,30,.45)" stroke-width="0.6"/><circle cx="12" cy="12" r="2.2" fill="none" stroke="rgba(110,90,30,.45)" stroke-width="0.6"/>')}
+${P('xps', 12, 12, '<path d="M0 12L12 0M0 0L12 12" stroke="rgba(30,80,140,.35)" stroke-width="0.6"/>')}
+${P('wood', 40, 12, '<path d="M0 4Q10 1 20 4T40 4M0 9Q12 7 22 9T40 9" stroke="rgba(110,70,20,.4)" stroke-width="0.6" fill="none"/>')}
 ${P('gravel', 20, 20, '<circle cx="5" cy="6" r="2" fill="none" stroke="rgba(0,0,0,.35)"/><circle cx="15" cy="15" r="2.5" fill="none" stroke="rgba(0,0,0,.35)"/>')}
 </defs>`;
   }
@@ -2495,6 +2498,6 @@ ${t(x + w - 2, y + 6.6, date, 2.4, false, '#5d6573').replace('<text ', '<text te
   };
   DR.titleOf = titleOf;
   // bendri įrankiai kitiems brėžinių moduliams
-  DR.lib = { Out, chain, levelMark, mmTxt, lvTxt, mix, esc, TXT, LW, TER, AREA };
+  DR.lib = { Out, circ, chain, levelMark, mmTxt, lvTxt, mix, esc, TXT, LW, TER, AREA };
   DR._internal = { exteriorFaces, interiorFaces, outerEdges, cutInterval };
 })();

@@ -115,8 +115,8 @@
       this.renderUndo();
       this.renderFloors();
       this.renderEmpty();
+      this.plan.render(); // planas pirmas: normų ženklai matomi iškart (< 100 ms), skydelis – po jo
       this.renderPanel();
-      this.plan.render();
       if (this.v3) this.v3.setProject(this.p);
     },
     save() {
