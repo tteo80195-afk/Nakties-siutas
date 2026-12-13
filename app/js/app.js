@@ -845,7 +845,7 @@
       h += `<div><h2>Statyba</h2><p class="mu">Jūsų tererių: <b>${N.fmtT(this.wallet.balance)}</b>. ${can ? 'Užtenka visam namui.' : 'Visam namui neužtenka: trūksta ' + N.fmtT(e.total - this.wallet.balance) + '.'}</p>
         <div class="row"><button class="btn acc w" data-act="gobuild">Pradėti statybas</button><button class="btn w" data-act="pdf">Atsisiųsti PDF</button></div>
         <div class="row"><button class="btn w" data-act="drawings">Brėžiniai: fasadai, pjūviai, DXF</button></div>
-        <div class="row"><button class="btn w" data-act="bom">Medžiagų kiekiai</button><button class="btn w" data-act="csv">Sąmata Excel</button></div></div>`;
+        <div class="row"><button class="btn w" data-act="bom">Medžiagų kiekiai</button><button class="btn w" data-act="xlsx">Sąmata Excel</button></div></div>`;
       return h;
     },
     panelBuild() {
@@ -1422,7 +1422,7 @@
       }).join('');
       this.dialog(`<h2>Medžiagų kiekiai</h2><p class="mu">Apskaičiuota iš plano pagal tipines sąnaudų normas, su atsarga atraižoms. Tikslius kiekius patikslina darbo projektas.</p>
         <div class="bomw"><table class="bom"><tbody>${rows}</tbody></table></div>
-        <div class="row"><button class="btn pri" value="csv">Atsisiųsti su sąmata (Excel)</button><button class="btn" value="no">Uždaryti</button></div>`, (v) => { if (v === 'csv') this.csv(); });
+        <div class="row"><button class="btn pri" value="xlsx">Atsisiųsti Excel (.xlsx)</button><button class="btn" value="csv">CSV</button><button class="btn" value="no">Uždaryti</button></div>`, (v) => { if (v === 'csv') this.csv(); if (v === 'xlsx' && N.XLSX) N.XLSX.export(this); });
     },
     async pdf() {
       const opts = N.pdfDialog ? await N.pdfDialog(this) : null;
@@ -1619,6 +1619,7 @@
       }
       if (a === 'bom') return this.bomDialog();
       if (a === 'csv') return this.csv();
+      if (a === 'xlsx') return N.XLSX ? N.XLSX.export(this) : this.csv();
       if (a === 'bgcalib' && this.plan.bg) { this.plan.bg.level = this.level; this.setTool('calib'); return this.toast('Nubrėžkite liniją ant sienos, kurios ilgį žinote.'); }
       if (a === 'bghere' && this.plan.bg) { this.plan.bg.level = this.level; try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) {} this.plan.render(); return this.renderPanel(); }
       if (a === 'bgdel') { this.plan.bg = null; try { N.LS.del ? N.LS.del('nk-bg-' + this.p.id) : N.LS.set('nk-bg-' + this.p.id, null); } catch (e) {} this.plan.render(); this.renderEmpty(); return this.renderPanel(); }

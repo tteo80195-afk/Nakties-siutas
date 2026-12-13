@@ -4822,6 +4822,7 @@
       const ls = (this.ls = lightState(sp.alt));
       // kryptis į saulę; kai saulė nusileido – silpna mėnulio šviesa iš kitos pusės
       const moon = sp.alt < -1.5;
+      this._moon = moon;
       const alt = moon ? 38 : Math.max(sp.alt, 1.2), az = moon ? (sp.az + 180) % 360 : sp.az;
       const beta = (az + d.north) * D2R, a = alt * D2R;
       this.sunDir.set(Math.cos(a) * Math.sin(beta), Math.sin(a), -Math.cos(a) * Math.cos(beta)).normalize();
@@ -5263,7 +5264,7 @@
       const saved = Object.assign({}, this.daylight);
       const restore = [];
       const temp = [];
-      let pt = null, sky = null, qs = null, quad = null, finMat = null, denMat = null, denRT = null;
+      let pt = null, sky = null, qs = null, quad = null, finMat = null, denMat = null, denRT = null, aeRT = null, aeMat = null;
       const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio();
       const t0 = performance.now();
       const setTmp = (obj, key, val) => { restore.push([obj, key, obj[key]]); obj[key] = val; };
@@ -5287,7 +5288,8 @@
         setTmp(this.sky, 'visible', false);
         setTmp(this.selGroup, 'visible', false);
         // saulė – tolimas plokščias šviestuvas su ~0,6° kampiniu spinduliu: švelnūs šešėlių kraštai, mažai triukšmo
-        const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight !== false;
+        // mėnulis lieka dangaus žemėlapyje: kitaip jis konkuruotų su daugybe šviestuvų ir vaizdas būtų grūdėtas
+        const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight !== false && !this._moon;
         setTmp(this.sun, 'visible', false);
         if (sunLight && this.sun.intensity > 0.001) {
           const D = 2000, ctr = this.orbit.target.clone();
@@ -5313,12 +5315,19 @@
           setTmp(g, 'color', new T.Color('#f4f8fa'));
         }
         // naktį – visi šviestuvai tikri (sienos jų nepraleidžia, todėl ir iš lauko langai šviečia teisingai)
+        // dieną viduje – įjungti kambario šviestuvai (kaip interjero fotografijose), kitaip kambarys būna per tamsus ir grūdėtas
         const n = this._night || 0;
-        if (n > 0.05) {
+        const dayIn = walk && n <= 0.05;
+        if (n > 0.05 || dayIn) {
           const furnOk = !this.stage || (this.stage.done && this.stage.done.has('furniture'));
           const cut = this.cutaway && !walk;
-          this.lamps.filter((l) => (furnOk || l.kind === 'wall') && !(cut && l.level > this.focus)).slice(0, 40).forEach((l) => {
-            const L = new T.PointLight('#ffcf98', l.power * n * 1.15, 0, 2);
+          const cp = cam.position;
+          const k = dayIn ? 0.6 : n * 1.15;
+          // biblioteka šviestuvą kiekvienam mėginiui renkasi atsitiktinai – paliekame artimiausius 12
+          this.lamps.filter((l) => (furnOk || l.kind === 'wall') && !(cut && l.level > this.focus) && (!dayIn || (l.level === this.walk.level && l.kind !== 'out' && l.kind !== 'wall')))
+            .map((l) => ({ l, d: (l.x - cp.x) ** 2 + (l.y - cp.y) ** 2 + (l.z - cp.z) ** 2 + (walk && l.level !== this.walk.level ? 900 : 0) }))
+            .sort((a, b) => a.d - b.d).slice(0, 12).map((e) => e.l).forEach((l) => {
+            const L = new T.PointLight('#ffcf98', l.power * k, 0, 2);
             L.position.set(l.x, l.y, l.z);
             this.scene.add(L); temp.push(L);
           });
@@ -5387,6 +5396,26 @@
         quad = new T.Mesh(new T.PlaneGeometry(2, 2), finMat);
         quad.frustumCulled = false;
         qs.add(quad);
+        // automatinė ekspozicija viduje ir naktį (kaip fotoaparatas): vidutinis šviesumas → vidutinė pilka
+        const autoExp = o.autoExposure != null ? o.autoExposure : walk || n > 0.3;
+        const aeAt = [1, 4, 12, 40];
+        setTmp(r, 'toneMappingExposure', 1);
+        const measure = () => {
+          if (!aeRT) { aeRT = new T.WebGLRenderTarget(64, 36, { type: T.FloatType, depthBuffer: false }); aeMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.0); }', uniforms: { t: { value: null } }, depthTest: false, depthWrite: false }); aeMat.toneMapped = false; }
+          aeMat.uniforms.t.value = denRT.texture;
+          quad.material = aeMat;
+          r.setRenderTarget(aeRT);
+          r.render(qs, qc);
+          const px = new Float32Array(64 * 36 * 4);
+          r.readRenderTargetPixels(aeRT, 0, 0, 64, 36, px);
+          const L = [];
+          for (let i = 0; i < 64 * 36; i++) L.push(0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]);
+          L.sort((a, b) => a - b);
+          let sl = 0, c = 0;
+          for (let i = Math.floor(L.length * 0.05); i < Math.floor(L.length * 0.97); i++) { sl += Math.log(1e-4 + L[i]); c++; }
+          const avg = Math.exp(sl / Math.max(1, c));
+          r.toneMappingExposure = N.clamp((walk ? 0.24 : 0.16) / avg, 1, walk ? 6 : 4);
+        };
         const post = (toCanvas, cw, ch) => {
           const s = pt.samples;
           denMat.map = pt.target.texture;
@@ -5396,6 +5425,7 @@
           quad.material = denMat;
           r.setRenderTarget(denRT);
           r.render(qs, qc);
+          if (autoExp && aeAt.length && s >= aeAt[0]) { while (aeAt.length && s >= aeAt[0]) aeAt.shift(); measure(); }
           quad.material = finMat;
           r.setRenderTarget(null);
           if (toCanvas) {
@@ -5442,6 +5472,7 @@
         try { if (pt) { pt._pathTracer.dispose(); pt._lowResPathTracer.dispose(); pt._quad.dispose(); pt._quad.material.dispose(); } } catch (e) {}
         if (sky) sky.dispose();
         if (denRT) denRT.dispose();
+        if (aeRT) { aeRT.dispose(); aeMat.dispose(); }
         if (denMat) denMat.dispose();
         if (finMat) finMat.dispose();
         if (quad) quad.geometry.dispose();

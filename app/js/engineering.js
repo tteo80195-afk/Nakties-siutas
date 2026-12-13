@@ -700,9 +700,10 @@
     const keepU = (ctx.keep && ctx.keep.user) || [];
     const hasDet = new Set(p.items.filter((it) => it.cat === 'smoke').map((it) => { const r = roomAt(p, it.level, [it.x, it.y]); return r ? r.id : ''; }).concat(keepU.filter((q) => q.t === 'smoke' || q.t === 'smokeco').map((q) => q.room)));
     const ceilSpot = (R) => {
-      const free = (q) => G.inPoly(q, R.r.pts) && !pts.some((x) => x.level === R.li && (LIGHTT.has(x.t) || x.t === 'smoke') && G.dist([x.x, x.y], q) < 60);
+      const st = p.items.filter((it) => (it.level === R.li || it.level === R.li - 1) && (N.ITEMS[it.cat] || {}).stairs).map((it) => G.itemPts(it));
+      const free = (q) => G.inPoly(q, R.r.pts) && !st.some((poly) => G.inPoly(q, poly) || poly.some((v, i) => G.proj(v, poly[(i + 1) % poly.length], q).d < 45)) && !pts.some((x) => x.level === R.li && (LIGHTT.has(x.t) || x.t === 'smoke') && G.dist([x.x, x.y], q) < 60);
       const c = R.lp;
-      for (const d of [[120, 0], [-120, 0], [0, -80], [0, 80], [180, 0], [-180, 0], [0, 0]]) { const q = add2(c, d); if (free(q)) return q; }
+      for (const d of [[0, -70], [0, 85], [150, 0], [-150, 0], [200, -50], [-200, -50], [0, 0]]) { const q = add2(c, d); if (free(q)) return q; }
       return c;
     };
     const det = (R, t) => { if (hasDet.has(R.r.id)) return; hasDet.add(R.r.id); const q = ceilSpot(R); add({ t, level: R.li, x: r1(q[0]), y: r1(q[1]), room: R.r.id, ang: 0 }); };
@@ -1418,12 +1419,13 @@
     const E = d.elec || [];
     // vartotojo įdėti elektros baldai (katalogas) skaičiuojami kartu
     let uS = 0, uW = 0, uL = 0;
+    const uLi = [];
     p.items.forEach((it) => {
       const c = N.ITEMS[it.cat];
       if (!c) return;
       if (c.price === 'ELE-02') uS++;
       else if (c.price === 'ELE-03') uW++;
-      else if (c.price === 'ELE-04') uL += c.mult || 1;
+      else if (c.price === 'ELE-04') { uL++; uLi.push(c); }
     });
     let s1 = uS, s2 = 0, nSock = uS;
     const agg = new Map();
@@ -1439,7 +1441,7 @@
       else if (q.n === 2) s2++;
       else { s2 += Math.floor(q.n / 2); s1 += q.n % 2; }
     });
-    if (uL) put(['ELE-04', 1, uL, 'Šviestuvai', 'interior']);
+    uLi.forEach((c) => put(['ELE-04', c.mult || 1, 1, (c.mult || 1) === 1 ? 'Šviestuvai' : 'Šviestuvai: ' + c.name.toLowerCase(), 'interior']));
     const sw = E.filter((q) => SWT.has(q.t)).length + uW;
     const lights = E.filter((q) => LIGHTT.has(q.t)).length + uL;
     const dedN = E.filter((q) => q.t === 'ded').length;
@@ -1448,7 +1450,7 @@
     const all = [...agg.values()];
     all.filter((a) => !a.stage).forEach((a) => L(a.id, a.qty, a.name, { mult: a.mult }));
     L('ELE-47', dedN, 'Galios išvadai prietaisams (kaitlentė, orkaitė, SM ir kt.)');
-    L('ELE-48', E.filter((q) => !['panel', 'smoke', 'smokeco'].includes(q.t)).length + uS + uW + Math.round(uL), 'Elektros taškų montavimas (dėžutės, gofra, frezavimas)');
+    L('ELE-48', E.filter((q) => !['panel', 'smoke', 'smokeco'].includes(q.t)).length + uS + uW + uL, 'Elektros taškų montavimas (dėžutės, gofra, frezavimas)');
     const cab = {};
     (d.circuits || []).forEach((c) => (cab[c.cab] = (cab[c.cab] || 0) + (c.len || 0)));
     Object.keys(cab).forEach((k) => CABLE[k] && L(CABLE[k].id, Math.round(cab[k]), CABLE[k].name + ' (su montavimu)'));

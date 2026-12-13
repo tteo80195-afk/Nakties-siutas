@@ -174,6 +174,9 @@
         if (near(P)) obst.push({ id: it.id, cat: it.cat, poly: P, v: [0, 999] });
       }
     }
+    // pastogė: daiktas turi tilpti po nuožulnia lubų dalimi
+    const att = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
+    const ceilAt = att && att.li === r.level ? (x, y) => N.Attic.ceilAt(p, x, y) : null;
     const area = N.roomNetArea ? N.roomNetArea(p, r) : G.absArea(pts) / 1e4;
     const ibb = G.bbox(inner);
     const longE = ie.slice().sort((a, b) => b.L - a.L)[0];
@@ -192,6 +195,7 @@
         if (!insidePoly(P, inner)) return why('inside');
         const c = DEF(o.cat);
         const v = vRange(o.cat, h, o.z);
+        if (ceilAt && P.some((q) => ceilAt(q[0], q[1]) < v[1] + 2)) return why('roof');
         const rug = c.model === 'rug';
         const allow = opts.allow || new Set();
         for (const F of [...obst, ...R.placed]) {

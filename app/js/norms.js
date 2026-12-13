@@ -573,12 +573,16 @@
       const below = i < 0;
       const h = (L.height + L.slab) / 100;
       const uW = below ? 0.2 * 0.6 : uWallOf(p, facOf(i));
+      // pastogė (attic.js): išorinės sienos žemesnės – mažiname plotą tuo pačiu santykiu kaip sąmatoje
+      const AKn = N.Attic && N.Attic.info(p);
+      const extLenAll = g.walls.filter((w) => w.ext).reduce((s2, w) => s2 + G.dist(w.a, w.b) / 100, 0);
+      const kAtt = AKn && AKn.li === i && extLenAll > 0 ? Math.min(1, N.Attic.extAreas(p, L.height + L.slab).wall / (extLenAll * h)) : 1;
       g.raw.forEach((w) => {
         const len = G.dist(w.a, w.b) / 100;
         const rs = w.rooms || [];
         if (w.ext) {
           if (garageIds.has(rs[0])) return;
-          put('walls', len * h, uW);
+          put('walls', len * h * kAtt, uW);
           if (k === 0) el.edge.len += len;
         } else if (rs.length === 2 && garageIds.has(rs[0]) !== garageIds.has(rs[1])) {
           put('garage', len * (L.height / 100), 0.3 * 0.5);
@@ -619,7 +623,20 @@
         const up = levels.includes(i + 1) ? heatedPolys(i + 1) : [];
         const exp = N.coverRects(heatedPolys(i), up);
         const a = exp.reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
-        if (a > 0.3) put('roof', a * (rt.pitched && i === N.topLevel(p) ? 1.1 : 1), rt.pitched && i === N.topLevel(p) ? uRoof : uRoofLow);
+        // pastogėje šiltinamas šlaitas (didesnis plotas), kitaip – perdanga po šaltu stogu (~1,1)
+        const fRoof = AKn && AKn.li === i ? Math.min(1.6, 1 / Math.cos(((p.roof.type === 'mansard' ? 45 : AKn.pitch) * Math.PI) / 180)) : 1.1;
+        if (a > 0.3) put('roof', a * (rt.pitched && i === N.topLevel(p) ? fRoof : 1), rt.pitched && i === N.topLevel(p) ? uRoof : uRoofLow);
+        // stoglangiai: langų šilumos nuostoliai ir saulės pritekėjimas (Uw ~1,1)
+        if (i === N.topLevel(p) && rt.pitched) heatedRooms.filter((r) => r.level === i).forEach((r) => roofWins(p, r).forEach((x) => {
+          const aw = (x.o.w * x.o.h) / 1e4;
+          el.roof.a -= aw; el.roof.ua -= aw * uRoof;
+          put('windows', aw, 1.1);
+          const az = windowAz(p, x), gs = aw * 0.5 * 0.7 * 0.9 * solarAt(az);
+          gSol += gs;
+          const d = dirOf(az);
+          sol[d] = sol[d] || { a: 0, kwh: 0 };
+          sol[d].a += aw; sol[d].kwh += gs;
+        }));
       }
     });
     const Aenv = Object.values(el).reduce((s, e) => s + e.a, 0);
