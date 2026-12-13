@@ -361,15 +361,35 @@
         return app.dialog(`<h2>Video įrašyti negalima</h2><p class="mu">Ši naršyklė arba jos nustatymai neleidžia įrašyti vaizdo. Pabandykite naujausią Chrome, Edge arba Firefox.</p><div class="row"><button class="btn pri" value="ok">Gerai</button></div>`, () => {});
       }
       const hasRooms = app.p.rooms.some((r) => !N.isOutdoor(r));
+      const fr = !!(v.canRecordFrames && v.canRecordFrames());
+      const keys = app.p.camKeys || [];
+      const multi = app.p.levels.filter((l) => app.p.rooms.some((r) => r.level === l.idx && !N.isOutdoor(r))).length > 1;
+      const last = this._vid || {};
+      const opt = (val, txt, dis) => `<option value="${val}"${last.kind === val || last.q === val || last.fps === val ? ' selected' : ''}${dis ? ' disabled' : ''}>${txt}</option>`;
       app.dialog(`<h2>Video apžiūra</h2>
         <p class="mu">Programa pati nufilmuos namą – vaizdo įrašą galėsite parodyti šeimai ar statybininkui. Apšvietimas – kaip nustatytas paros laikas.</p>
-        <label class="f">Maršrutas<select id="d-k">${hasRooms ? '<option value="tour">Aplink namą ir pro kambarius (~30 s)</option>' : ''}<option value="orbit">Apskridimas aplink namą (16 s)</option></select></label>
-        <label class="f">Kokybė<select id="d-vq"><option value="1280x720">HD – 1280×720</option><option value="1920x1080">Full HD – 1920×1080</option></select></label>
-        <p class="note">Įrašymo metu 3D vaizdas juda pats – nieko nespauskite, kol baigsis.</p>
+        <label class="f">Maršrutas<select id="d-k">${hasRooms ? opt('tour', multi ? 'Aplink namą ir pro kambarius visuose aukštuose' : 'Aplink namą ir pro kambarius (~30 s)') : ''}${opt('orbit', 'Apskridimas aplink namą (16 s)')}${opt('sun', 'Diena nuo ryto iki vakaro (20 s)')}${opt('keys', `Mano maršrutas – ${keys.length} kadr.${keys.length < 2 ? ' (reikia bent 2)' : ''}`, keys.length < 2)}</select></label>
+        <div class="row" style="gap:6px;margin:-2px 0 8px"><button class="btn sm" value="key">+ Įsiminti dabartinį vaizdą</button>${keys.length ? '<button class="btn sm" value="clr">Išvalyti kadrus</button>' : ''}</div>
+        <p class="mu" style="margin-top:-4px">Savas maršrutas: pasukite 3D vaizdą (ar įeikite į namą su „Vaikščioti“), paspauskite „Įsiminti“, kartokite. Kamera sklandžiai praskris per visus kadrus.</p>
+        <label class="f">Kokybė<select id="d-vq">${opt('1280x720', 'HD – 1280×720')}${opt('1920x1080', 'Full HD – 1920×1080')}${fr ? opt('3840x2160', '4K – 3840×2160') : ''}</select></label>
+        ${fr ? `<label class="f">Kadrų dažnis<select id="d-fps">${opt('30', '30 kadrų/s')}${opt('60', '60 kadrų/s – sklandžiau')}</select></label>` : ''}
+        <label class="f"><span><input type="checkbox" id="d-ttl"${last.titles === false ? '' : ' checked'}> Pavadinimas, plotas ir kaina kadre</span></label>
+        <p class="note">${fr ? 'Video kuriamas kadras po kadro – nestrigs net lėtame kompiuteryje; ilgesniam ar 4K įrašui gali prireikti kelių minučių.' : 'Įrašymo metu 3D vaizdas juda pats – nieko nespauskite, kol baigsis.'}</p>
         <div class="row"><button class="btn acc" value="go">Įrašyti</button><button class="btn" value="no">Atšaukti</button></div>`, (val, f) => {
+        if (val === 'key') {
+          const k = v.captureKey();
+          app.p.camKeys = (app.p.camKeys || []).concat([k]).slice(-24);
+          app.commit();
+          app.toast(`Kadras ${app.p.camKeys.length} įsimintas. Pasukite vaizdą ir įsiminkite kitą.`);
+          return;
+        }
+        if (val === 'clr') { delete app.p.camKeys; app.commit(); app.toast('Maršruto kadrai išvalyti.'); return; }
         if (val !== 'go') return;
-        const [w, h] = f.querySelector('#d-vq').value.split('x').map(Number);
-        this.runVideo({ kind: f.querySelector('#d-k').value, w, h });
+        const q = f.querySelector('#d-vq').value, [w, h] = q.split('x').map(Number);
+        const fps = f.querySelector('#d-fps') ? f.querySelector('#d-fps').value : '30';
+        const kind = f.querySelector('#d-k').value, titles = f.querySelector('#d-ttl').checked;
+        this._vid = { kind, q, fps, titles };
+        this.runVideo({ kind, w, h, fps: +fps, titles });
       });
     },
     async runVideo(o) {
@@ -378,7 +398,8 @@
       let blob;
       try {
         await sleep(30);
-        blob = await v.recordVideo({ kind: o.kind, w: o.w, h: o.h, fps: 30, signal: pr.signal, onProgress: (f) => pr.set(f, f < 0.3 || o.kind === 'orbit' ? 'Kamera skrenda aplink namą' : 'Einama pro kambarius') });
+        const lbl = (f, x) => (x && x.frames ? `Kadras ${x.frame} iš ${x.frames} · ` : '') + (o.kind === 'keys' ? 'Mano maršrutas' : o.kind === 'sun' ? 'Diena nuo ryto iki vakaro' : x ? (x.walk ? (app.p.levels.length > 1 ? `Einama pro kambarius – ${N.levelName(x.level)}` : 'Einama pro kambarius') : 'Kamera skrenda aplink namą') : f < 0.3 || o.kind === 'orbit' ? 'Kamera skrenda aplink namą' : 'Einama pro kambarius');
+        blob = await v.recordVideo({ kind: o.kind, w: o.w, h: o.h, fps: o.fps || 30, titles: o.titles, signal: pr.signal, onProgress: (f, x) => pr.set(f, lbl(f, x)) });
       } catch (e) {
         pr.close();
         if (e && e.message === 'abort') return app.toast('Video įrašymas atšauktas.');

@@ -634,7 +634,7 @@
     if (gr) {
       const gg = o.garage;
       const nb = (g.bottom.length ? g.bottom : g.top).slice().reverse().find((r) => shared(r, gr));
-      if (nb) door(nb, gr, { type: 'int-flat', at: 'c' });
+      if (nb) door(nb, gr, { type: 'int-fire', at: 'c' }); // EI 30 į garažą (priešgaisrinės taisyklės; norms.js „garage“)
       edoor(gr, 's', { type: gg.cars === 2 ? 'garage-double' : 'garage', color: TH.extDoorColor });
       FURN.garage(frame(gr, 's', 'start'), gg);
       if (gg.d >= 600) win(gr, 'e', 'Mažas');
@@ -648,7 +648,7 @@
         const sp = r._spec;
         if (r.type === 'garage') {
           edoor(r, 's', { type: sp.cars === 2 ? 'garage-double' : 'garage' });
-          if (shared(prev, r)) door(prev, r, { type: 'int-flat', at: wg.w > 400 ? 'end' : 'c' });
+          if (shared(prev, r)) door(prev, r, { type: 'int-fire', at: wg.w > 400 ? 'end' : 'c' });
           FURN.garage(frame(r, 's', 'start'), sp);
           P._drives.push([r._rect.x + 30, r._rect.x + r._rect.w - 30, r._rect.y + r._rect.h + 20]);
         } else {

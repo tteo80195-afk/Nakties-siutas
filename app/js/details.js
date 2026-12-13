@@ -617,7 +617,7 @@
     notes: (p, k, info) => {
       const L = [];
       const W = N.Layers.wall(p, 0), tW = N.Layers.sum(W);
-      if (k !== 'door') L.push(...[0].map(() => 'Siena: ' + ((N.STRUCTURES || {})[(p.exterior || {}).structure] || 'Keraminiai blokeliai').toLowerCase() + ', iš viso ' + fmtMM(tW) + ' mm' + (Math.abs(tW - p.settings.extWall) > 2 ? ' (plane braižoma ' + fmtMM(p.settings.extWall) + ' mm – tikslinti)' : '') + '. Sluoksniai ir storiai – pagal projekto konstrukcijas ir šiltinimą.'));
+      if (k !== 'door') L.push('Siena: ' + ((N.STRUCTURES || {})[(p.exterior || {}).structure] || 'Keraminiai blokeliai').toLowerCase() + ', iš viso ' + fmtMM(tW) + ' mm' + (Math.abs(tW - p.settings.extWall) > 2 ? ' (plane braižoma ' + fmtMM(p.settings.extWall) + ' mm – tikslinti)' : '') + '. Sluoksniai ir storiai – pagal projekto konstrukcijas ir šiltinimą.');
       const wrap = (t, n = 125) => { const r = []; let cur = ''; t.split(' ').forEach((w) => { if ((cur + ' ' + w).trim().length > n) { r.push(cur); cur = '   ' + w; } else cur = (cur + ' ' + w).trim() === '' ? w : cur ? cur + ' ' + w : w; }); if (cur) r.push(cur); return r; };
       (info && info.warn || []).forEach((w) => L.push(...wrap('⚠ ' + w)));
       L.push('U vertės – iš energinio skaičiavimo (Normos → Energija). Mazgas tipinis: tikslinti konstruktoriui.');

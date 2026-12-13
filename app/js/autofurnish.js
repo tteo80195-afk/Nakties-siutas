@@ -937,6 +937,91 @@
     }
     return n;
   }
+  /* ---------- Galutinė patikra (N.FurnCheck): praėjimai, durys, priėjimas prie baldų ----------
+     Kambariui apstačius, jo pastabos taisomos: pirmiausia baldas pastumiamas išilgai savo ašies,
+     jei nepadeda – pašalinamas mažiau svarbus daiktas (augalai, toršerai, naktinės spintelės…). Pagrindiniai baldai nešalinami. */
+  const FC_KEY = /^(bed|sofa|dining|table-|kit-|island|fridge|toilet|wc|shower|bath|basin|sink|washer|dryer|stairs)/;
+  const FC_LOW = ['plant', 'plant-small', 'lamp-floor', 'shelf-deco', 'mirror-floor', 'toy-box', 'kids-shelf', 'pouf', 'side-table', 'nightstand', 'art', 'art-wide', 'art-set', 'coffee', 'armchair', 'bench', 'towel', 'garage-shelf', 'workbench', 'desk-chair', 'bookshelf', 'dresser', 'shoe', 'tv'];
+  const fcRank = (it, r) => { const i = FC_LOW.findIndex((k) => it.cat === k || it.cat.startsWith(k + '-')); return i >= 0 ? i : 50; };
+  const fcRemovable = (it, r) => !FC_KEY.test(it.cat) && !(it.cat.startsWith('wardrobe') && /bed/.test(r.type)) && !(/^desk/.test(it.cat) && r.type === 'office');
+  function fcFix(p, li, roomIds, opt = {}) {
+    const FC = N.FurnCheck;
+    if (!FC || !FC.compute) return { moved: 0, removed: [] };
+    const out = { moved: 0, removed: [] };
+    const rooms = p.rooms.filter((r) => roomIds.includes(r.id));
+    const hard = (iss) => iss.filter((x) => x.kind === 'wall' || x.kind === 'item' || x.kind === 'door').length;
+    let iss = FC.compute(p, li);
+    const fcPassOk = new Map();
+    const roomOfIss = (x) => rooms.find((r) => r.id === x.room) || null;
+    const inside = (it, r) => { const d = N.itemDims(it); return G.itemPts(it, d.w, d.d).every((q) => G.inPoly(q, r.pts) || G.distToPoly && G.distToPoly(q, r.pts) < 1.5); };
+    for (let guard = 0; guard < 14; guard++) {
+      const rel = iss.filter((x) => roomOfIss(x) && !(x.kind === 'pass' && fcPassOk.get(x.room) === false));
+      if (!rel.length) break;
+      const cands = [];
+      const push = (it, r) => { if (it && (it.auto || opt.any) && !N.ITEMS[it.cat].stairs && !cands.some((c) => c.it === it)) cands.push({ it, r }); };
+      for (const x of rel) if (x.id) push(p.items.find((it) => it.id === x.id), roomOfIss(x));
+      for (const x of rel) if (x.kind === 'pass' || x.kind === 'door') {
+        const r = roomOfIss(x);
+        if (x.kind === 'pass') { // ar padėtų net išėmus visus kambario baldus? (laiptai, siauras holas – ne baldų kaltė)
+          if (!fcPassOk.has(r.id)) {
+            const keep = p.items, mine = new Set(N.roomItems(p, r).filter((it) => it.auto || opt.any));
+            p.items = keep.filter((it) => !mine.has(it) || N.ITEMS[it.cat].stairs);
+            fcPassOk.set(r.id, !FC.compute(p, li).some((y) => y.kind === 'pass' && y.room === r.id));
+            p.items = keep;
+          }
+          if (!fcPassOk.get(r.id)) continue;
+        }
+        N.roomItems(p, r).filter((it) => (it.auto || opt.any) && !N.ITEMS[it.cat].ceiling && !(it.z >= 60)).sort((a, b) => fcRank(a, r) - fcRank(b, r)).forEach((it) => push(it, r));
+      }
+      let done = false;
+      for (const { it, r } of cands.slice(0, 8)) {
+        const n0 = iss.length, h0 = hard(iss);
+        const low = fcRank(it, r) < 50 && fcRemovable(it, r);
+        if (low) { // smulkus daiktas – iš karto bandome be jo
+          const idx = p.items.indexOf(it);
+          p.items.splice(idx, 1);
+          const ni = FC.compute(p, li);
+          if (ni.length < n0) { iss = ni; done = true; out.removed.push(it); break; }
+          p.items.splice(idx, 0, it);
+          continue;
+        }
+        const x0 = it.x, y0 = it.y, a = ((it.rot || 0) * Math.PI) / 180;
+        const ax = [[Math.cos(a), Math.sin(a)], [-Math.sin(a), Math.cos(a)]];
+        // 1. pastūmimas išilgai baldo ašių (pirmiausia išilgai sienos)
+        for (const k of [10, -10, 20, -20, 30, -30, 45, -45, 60, -60, 80, -80]) {
+          for (const [ui, u] of ax.entries()) {
+            if (ui === 1 && Math.abs(k) > 30) continue; // nuo sienos atitraukiama nedaug
+            it.x = x0 + u[0] * k; it.y = y0 + u[1] * k;
+            if (!inside(it, r)) continue;
+            const ni = FC.compute(p, li);
+            if (ni.length < n0 && hard(ni) <= h0) { iss = ni; done = true; out.moved++; break; }
+          }
+          if (done) break;
+        }
+        if (done) break;
+        it.x = x0; it.y = y0;
+        // 2. pašalinimas (tik mažiau svarbūs daiktai)
+        if (!fcRemovable(it, r)) continue;
+        const idx = p.items.indexOf(it);
+        p.items.splice(idx, 1);
+        const ni = FC.compute(p, li);
+        if (ni.length < n0) { iss = ni; done = true; out.removed.push(it); break; }
+        p.items.splice(idx, 0, it);
+      }
+      if (!done) break;
+    }
+    return out;
+  }
+  N._fcFix = fcFix;
+  /** Viso projekto baldų patikra ir taisymas (pvz. šablonų baldams): { any: true } – ir ne automatiškai sudėti baldai. */
+  N.furnCheckFix = (p, opt = {}) => {
+    const res = { moved: 0, removed: 0 };
+    for (const l of p.levels || []) {
+      try { const f = fcFix(p, l.idx, p.rooms.filter((r) => r.level === l.idx).map((r) => r.id), opt); res.moved += f.moved; res.removed += f.removed.length; } catch (e) { console.error('Baldų patikra', e); }
+    }
+    return res;
+  };
+
   /**
    * Apstato vieną kambarį. mode: 'auto' (pakeičia tik anksčiau automatiškai sudėtus), 'replace' (išmeta visus baldus), 'add' (papildo).
    * Grąžina { added, removed, missing }. Projektas keičiamas vietoje (commit – kviečiančiojo).
@@ -966,7 +1051,10 @@
     if (opt.style && N.styleItem) items.forEach((it) => N.styleItem(it, opt.style));
     p.items.push(...items);
     const moved = alignPendants(p, r);
-    return { added: items, removed: drop, missing: R.missing, moved };
+    let fc = null;
+    if (!opt.noCheck) { try { fc = fcFix(p, r.level, [r.id]); } catch (e) { console.error('Baldų patikra', e); } }
+    if (fc && fc.removed.length) items = items.filter((it) => !fc.removed.includes(it));
+    return { added: items, removed: drop, missing: R.missing, moved, fixed: fc };
   };
   /** Visas namas (vidaus patalpos). userItems: 'keep' – vartotojo baldai paliekami, 'replace' – pašalinami. */
   N.furnishHouse = (p, opt = {}) => {
@@ -975,10 +1063,20 @@
     for (const r of rooms) {
       const has = N.roomItems(p, r).some((it) => !it.auto);
       if (has && opt.userItems !== 'replace') continue;
-      const x = N.furnishRoom(p, r, { mode: opt.userItems === 'replace' ? 'replace' : 'auto', style: opt.style, decor: opt.decor });
+      const x = N.furnishRoom(p, r, { mode: opt.userItems === 'replace' ? 'replace' : 'auto', style: opt.style, decor: opt.decor, noCheck: true });
       res.added += x.added.length; res.removed += x.removed.length; if (x.added.length) res.rooms++;
       x.missing.forEach((m) => res.missing.push(r.name + ': ' + ((DEF(m) || {}).name || m)));
+      (res._done = res._done || []).push(r);
     }
+    // galutinė patikra kiekviename aukšte (po visų kambarių – praėjimai priklauso ir nuo kaimynų)
+    res.fixMoved = 0; res.fixRemoved = 0;
+    for (const li of [...new Set((res._done || []).map((r) => r.level))]) {
+      try {
+        const f = fcFix(p, li, res._done.filter((r) => r.level === li).map((r) => r.id));
+        res.fixMoved += f.moved; res.fixRemoved += f.removed.length; res.added -= f.removed.length;
+      } catch (e) { console.error('Baldų patikra', e); }
+    }
+    delete res._done;
     return res;
   };
   N._furnishDebug = { roomCtx, overlap, insidePoly, localRect, PLANS, kitchenSet, loungeSet, diningSet, context, compCands, cornersOf, cornerTry, legList, decorRoom, curtains };

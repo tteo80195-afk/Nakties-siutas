@@ -287,6 +287,7 @@
     'int-sliding': { name: 'Stumdomos durys', price: 'DUR-07', w: 90, h: 210, style: 'sliding' },
     'int-double': { name: 'Dvivėrės stiklinės durys', price: 'DUR-05', mult: 2.2, w: 140, h: 210, style: 'double' },
     'int-sauna': { name: 'Pirties durys (stiklas)', price: 'DUR-05', mult: 1.3, w: 70, h: 190, style: 'glass' },
+    'int-fire': { name: 'Priešgaisrinės durys EI 30 (į garažą)', price: 'DUR-17', w: 90, h: 210, style: 'flat', fire: 'EI 30' },
     garage: { name: 'Garažo vartai', ext: true, price: 'DUR-08', w: 250, h: 210, style: 'garage' },
     'garage-double': { name: 'Dvigubi garažo vartai', ext: true, price: 'DUR-08', mult: 1.5, w: 500, h: 220, style: 'garage' },
     opening: { name: 'Anga be durų', price: null, w: 90, h: 210, style: 'opening' },

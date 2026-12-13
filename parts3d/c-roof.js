@@ -342,7 +342,7 @@
       let cover = N.MAT[r.cover] || N.MAT['roof-concrete-graphite'];
       if (cover.flat) cover = N.MAT['roof-concrete-graphite'];
       const coverM = matOf(cover.id);
-      for (const f of r.faces) roofSlab(batch, meta, f.pts.map(V3), M(f.thick), coverM, under, fascia);
+      for (const f of r.faces) roofSlab(batch, meta, f.pts.map(V3), M(f.thick), coverM, r.type === 'barn' ? fascia : under, fascia);
       for (const w of r.walls) batch.poly(meta, facM, w.pts.map(V3), new T.Vector3(w.o[0], 0, w.o[1]));
       for (const L of r.lines.ridge.concat(r.lines.hip)) {
         const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);

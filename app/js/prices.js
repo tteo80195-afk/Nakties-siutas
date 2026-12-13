@@ -63,6 +63,11 @@
     'STD-20': E(18, 14, 0.5, 'm', 'Slėnio latakas'),
     'STD-21': E(14, 9, 0.3, 'm', 'Kraigo ir briaunų čerpės su vėdinama juosta'),
     'STD-22': E(11, 8, 0.25, 'm', 'Vėjalentės ir kraštų skarda'),
+    // CED-11 stogo konstrukcija (įvertinimas – patikrinti)
+    'STK-01': E(420, 220, 9, 'm³', 'Stogo mediena C24 (gegnės, briaunos, slėniai)'),
+    'STK-02': E(0.65, 0.45, 0.015, 'm', 'Lotos 25×50'),
+    'STK-03': E(0.6, 0.35, 0.012, 'm', 'Kontrlotos 25×50'),
+    'STK-04': E(2.4, 0.9, 0.02, 'm²', 'Difuzinė plėvelė'),
     'FAS-01': E(38, 30, 1.0, 'm²', 'Tinkuojamas fasadas su šiltinimu'),
     'FAS-02': E(40, 25, 0.8, 'm²', 'Medinė dailylentė'),
     'FAS-03': E(70, 45, 1.5, 'm²', 'Klinkerio apdaila'),
@@ -86,6 +91,7 @@
     'DUR-06': E(650, 120, 4, 'vnt', 'Vidaus durys – paslėptos staktos'),
     'DUR-07': E(450, 100, 3, 'vnt', 'Stumdomos durys'),
     'DUR-08': E(1600, 300, 6, 'vnt', 'Garažo vartai'),
+    'DUR-17': E(550, 90, 3, 'vnt', 'Priešgaisrinės durys EI 30 su pritraukėju'), // įvertinimas – patikrinti (durys į garažą, norms.js „Pataisyti“)
     'GRI-01': E(16, 10, 0.35, 'm²', 'Grindų pagrindas'),
     'GRI-02': E(18, 8, 0.3, 'm²', 'Grindinis šildymas'),
     'GRI-03': E(14, 8, 0.3, 'm²', 'Laminatas'),

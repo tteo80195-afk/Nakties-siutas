@@ -21,6 +21,8 @@
   N.FROST_SRC = 'LT įšalo gylis 1,0–1,2 m (RSN 156-94 „Statybinė klimatologija“; pado gylis – LST EN 1997-1, 6.4 p.) – TODO-patikrinti';
   const STEP_H = 30; // pakopinių pamatų pakopos aukštis, cm
   const STEP_L = 100; // mažiausias pakopos ilgis, cm
+  /** „1 pakopa, 2 pakopos, 10 pakopų“ (lietuvių k. daugiskaita). */
+  N.ltPlural = N.ltPlural || ((n, one, few, many) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 9 && (m100 < 11 || m100 > 19) ? few : many; });
   const WALKOUT = 450; // rūsio išėjimo kiemo gylis, cm
   const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 

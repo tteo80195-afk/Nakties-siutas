@@ -1284,6 +1284,7 @@
       const t = (N.TEMPLATES || []).find((x) => x.id === id);
       if (!t) return;
       const p = N.normalize(t.build());
+      if (N.furnCheckFix) N.furnCheckFix(p, { any: true }); // šablono baldai: praėjimai, durys, priėjimas (N.FurnCheck)
       p.id = N.uid('p');
       p.created = Date.now();
       this.setProject(p, true);
@@ -1437,7 +1438,7 @@
       try {
         const blob = await N.exportPDF(this.p, this.v3, opts);
         const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
-        const name = (this.p.name || 'namas').replace(/[^\w\-ąčęėįšųūžĄČĘĖĮŠŲŪŽ ]+/g, '').trim() + '.pdf';
+        const name = (this.p.name || 'namas').replace(/[^\w\-ąčęėįšųūžĄČĘĖĮŠŲŪŽ ]+/g, '').trim() + (opts && opts.kind === 'client' ? ' – ' + N.t('pristatymas') : '') + '.pdf';
         if (dl) {
           const buf = new Uint8Array(await blob.arrayBuffer());
           await dl.save({ filename: name, data: buf });
@@ -1495,6 +1496,7 @@
         if (m === 'trace') $('#file').click();
         if (m === 'pdf') this.pdf();
         if ((m === 'glb' || m === 'obj') && N.Model3D) N.Model3D.export(this, m);
+        if (m === 'viewer3d' && N.Viewer3D) N.Viewer3D.export(this); // vienas HTML failas su 3D peržiūra be interneto (viewer3d.js)
         if (m === 'ifc' && N.IFC) N.IFC.export(this);
         if (m === 'umodel' && N.UserModels) N.UserModels.pick(this);
         if (m === 'drawings') N.DrawingsUI.open(this);

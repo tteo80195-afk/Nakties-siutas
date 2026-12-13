@@ -1969,7 +1969,7 @@
       let cover = N.MAT[r.cover] || N.MAT['roof-concrete-graphite'];
       if (cover.flat) cover = N.MAT['roof-concrete-graphite'];
       const coverM = matOf(cover.id);
-      for (const f of r.faces) roofSlab(batch, meta, f.pts.map(V3), M(f.thick), coverM, under, fascia);
+      for (const f of r.faces) roofSlab(batch, meta, f.pts.map(V3), M(f.thick), coverM, r.type === 'barn' ? fascia : under, fascia);
       for (const w of r.walls) batch.poly(meta, facM, w.pts.map(V3), new T.Vector3(w.o[0], 0, w.o[1]));
       for (const L of r.lines.ridge.concat(r.lines.hip)) {
         const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);
@@ -3235,7 +3235,7 @@
         g.add(b);
       }
       const shades = ['#3f6b28', '#4a7a30', '#557f34', '#5f8c3a', '#6b9842'];
-      const n = 22;
+      const n = 16;
       for (let i = 0; i < n; i++) {
         // taškai elipsoido paviršiuje ir šiek tiek viduje; apačia – rečiau
         const u = R() * 2 - 1, a = R() * Math.PI * 2;
@@ -3244,7 +3244,7 @@
         const x = Math.cos(a) * rr * crR * k, y = crownY + yN * crH * 0.7 * k, z = Math.sin(a) * rr * crR * k;
         const top = N.clamp((yN + 1) / 2, 0, 1);
         const col = shades[Math.min(shades.length - 1, Math.floor(top * shades.length * 0.85 + R() * 1.4))];
-        const s = w * (0.13 + R() * 0.09);
+        const s = w * (0.11 + R() * 0.07);
         const vk = 'leafclump|' + Math.floor(R() * 4);
         if (!GEO.has(vk)) {
           const gg = new T.IcosahedronGeometry(1, 2), pa = gg.attributes.position, seed = hashStr(vk);
@@ -3254,16 +3254,20 @@
             const f = 1 + 0.22 * nz + 0.08 * Math.sin((vx + vz) * 11 + vy * 7);
             pa.setXYZ(j, vx * f, vy * f * 0.82, vz * f);
           }
-          gg.computeVertexNormals();
+          // minkštos (sferinės) normalės – briaunų nesimato
+          const nr = gg.attributes.normal;
+          for (let j = 0; j < pa.count; j++) { const l = Math.hypot(pa.getX(j), pa.getY(j) / 0.82, pa.getZ(j)) || 1; nr.setXYZ(j, pa.getX(j) / l, pa.getY(j) / 0.82 / l, pa.getZ(j) / l); }
           GEO.set(vk, gg);
         }
-        const o = new T.Mesh(GEO.get(vk), MATS.leaf(col));
+        const o = new T.Mesh(GEO.get(vk), leafSmooth(col));
         o.position.set(x, y, z);
         o.scale.setScalar(s);
         o.rotation.set(R() * 3, R() * 3, R() * 3);
         o.castShadow = true;
         g.add(o);
       }
+      // išorinis lapų sluoksnis – permatomos (alpha) lapų kortelės, kad lajos kraštas būtų lapuotas, o ne briaunotas
+      g.add(leafCards(R, 0, crownY, 0, crR * 1.05, crH * 0.82, w * 0.26, 150, '#5a8a38'));
     },
     conifer: (g, w, d, h, c) => {
       cy(g, MATS.bark(), 0, 0, 0, Math.max(0.05, w * 0.04), h * 0.2, null, 8);
@@ -4198,33 +4202,106 @@
     }
   }
 
+  /* ---- lapų kortelės (alpha lapai) medžiams – C1 ---- */
+  function leafTex() {
+    return cached('leafTex', () => {
+      const S = 256, cv = document.createElement('canvas');
+      cv.width = cv.height = S;
+      const x = cv.getContext('2d'), R = rng(7);
+      for (let i = 0; i < 46; i++) {
+        const rr = Math.sqrt(R()) * 0.4, aa = R() * Math.PI * 2;
+        const cx = S * (0.5 + Math.cos(aa) * rr), cy = S * (0.5 + Math.sin(aa) * rr), L = S * (0.07 + R() * 0.05), a = R() * Math.PI * 2;
+        const v = Math.round(170 + R() * 85);
+        x.save(); x.translate(cx, cy); x.rotate(a);
+        x.fillStyle = `rgb(${v},${v},${Math.round(v * 0.92)})`;
+        x.beginPath(); x.moveTo(-L, 0); x.quadraticCurveTo(0, -L * 0.75, L, 0); x.quadraticCurveTo(0, L * 0.75, -L, 0); x.fill();
+        x.strokeStyle = `rgba(0,0,0,0.18)`; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-L * 0.9, 0); x.lineTo(L * 0.9, 0); x.stroke();
+        x.restore();
+      }
+      const t = new T.CanvasTexture(cv);
+      t.colorSpace = T.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
+    });
+  }
+  function leafSmooth(c) {
+    return cached('leafS|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.85 }));
+  }
+  function leafCardMat(c) {
+    return cached('leafCard|' + c, () => new T.MeshStandardMaterial({ color: c, map: leafTex(), alphaTest: 0.5, side: T.DoubleSide, roughness: 0.8 }));
+  }
+  /** n kortelių elipsoido (rx, ry) paviršiuje aplink (cx, cy, cz); viena geometrija – pigu piešti. */
+  function leafCards(R, cx, cy, cz, rx, ry, size, n, col) {
+    const pos = [], nor = [], uv = [], idx = [];
+    const v = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), nn = new T.Vector3();
+    for (let i = 0; i < n; i++) {
+      const u = R() * 2 - 1, ph = R() * Math.PI * 2, yN = u * 0.85 + 0.1, rr = Math.sqrt(Math.max(0, 1 - yN * yN));
+      // netaisyklingas (gumbuotas) lajos kontūras
+      const k = (0.9 + R() * 0.24) * (1 + 0.16 * Math.sin(ph * 3 + rx * 7) * Math.cos(yN * 4 + ry * 5) + 0.08 * Math.sin(ph * 5 + yN * 3));
+      nn.set(Math.cos(ph) * rr, yN, Math.sin(ph) * rr).normalize();
+      v.set(cx + nn.x * rx * k, cy + nn.y * ry * k, cz + nn.z * rx * k);
+      // kortelė pasukta atsitiktinai, bet maždaug statmenai paviršiaus normalei
+      a.set(R() - 0.5, R() - 0.5, R() - 0.5).cross(nn).normalize();
+      b.copy(nn).cross(a).normalize();
+      const s = size * (0.75 + R() * 0.5), o = pos.length / 3;
+      for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        pos.push(v.x + (a.x * p + b.x * q) * s * 0.5, v.y + (a.y * p + b.y * q) * s * 0.5, v.z + (a.z * p + b.z * q) * s * 0.5);
+        // normalė – į išorę nuo lajos centro (minkštas apšvietimas kaip tikros lajos)
+        nor.push(nn.x, nn.y, nn.z);
+        uv.push((p + 1) / 2, (q + 1) / 2);
+      }
+      idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    }
+    const gg = new T.BufferGeometry();
+    gg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    gg.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+    gg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    gg.setIndex(idx);
+    const m = new T.Mesh(gg, leafCardMat(col));
+    m.castShadow = true;
+    return m;
+  }
+
   /* ================= Kelių spindulių sekimo pagalbininkai (C1) =================
      Kraštus išlaikantis triukšmo šalinimas (à-trous / SVGF be laiko istorijos):
      albedo, normalių ir gylio buferiai nupiešiami vieną kartą tuo pačiu kampu, spalva padalijama iš albedo,
      filtruojama 5 kartus didėjančiu žingsniu (1…16 px) su normalės, gylio ir šviesumo/dispersijos svoriais,
      tada vėl padauginama iš albedo. */
   const PTD_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  // albedo – vienas mėginys pikselio centre (su mip lygiais, kaip PT tekstūros);
+  // normalės ir gylis sukaupti iš 8 subpikselinių poslinkių: tN.rgb – supakuotų normalių suma, .a – skaičius;
+  // tZ.r – gylio suma, .g – skaičius, .b – gylio kvadratų suma. Iš jų atpažįstami kraštai (pikselyje kelios plokštumos),
+  // kur PT vaizdas jau sumaišytas su kraštų glotninimu – ten filtruoto rezultato nenaudojame.
   const PTD_COMMON = `
-    uniform sampler2D tAlb; uniform sampler2D tG; uniform vec2 px;
+    uniform sampler2D tAlb; uniform sampler2D tN; uniform sampler2D tZ; uniform vec2 px; uniform float invJ;
     varying vec2 vUv;
     float lumi(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+    vec4 albAt(vec2 q){ return texture2D(tAlb, q); }
+    float edgeAt(vec2 q){
+      vec4 n = texture2D(tN, q); vec3 z = texture2D(tZ, q).rgb;
+      float cov = z.y * invJ;
+      float nl = length(n.rgb / max(n.a, 1e-3) * 2.0 - 1.0);
+      float zm = z.x / max(z.y, 1e-3), zs = sqrt(max(0.0, z.z / max(z.y, 1e-3) - zm * zm));
+      return clamp(max(max((1.0 - cov) * 4.0, (0.995 - nl) * 40.0), (zs / max(zm, 1e-3) - 0.004) * 150.0), 0.0, 1.0);
+    }
+    vec4 geoAt(vec2 q){ vec4 n = texture2D(tN, q); vec2 z = texture2D(tZ, q).rg; return vec4(normalize(n.rgb / max(n.a, 1e-3) * 2.0 - 1.0), z.x / max(z.y, 1e-3)); }
   `;
   // 0: demoduliacija + erdvinė dispersija + pavienių šviesių taškų (fireflies) apkarpymas
   const PTD_DEMOD = PTD_COMMON + `
     uniform sampler2D tColor;
     void main(){
-      vec4 a = texture2D(tAlb, vUv);
+      vec4 a = albAt(vUv);
       vec3 c = texture2D(tColor, vUv).rgb;
       if (a.a < 0.5) { gl_FragColor = vec4(c, 0.0); return; }
-      vec4 g = texture2D(tG, vUv);
+      vec4 g = geoAt(vUv);
       vec3 irr = c / max(a.rgb, vec3(0.03));
       float lc = lumi(irr);
       float s1 = 0.0, s2 = 0.0, sw = 0.0, n1 = 0.0, n2 = 0.0, nw = 0.0;
       for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
         vec2 q = vUv + vec2(float(x), float(y)) * px;
-        vec4 aq = texture2D(tAlb, q);
+        vec4 aq = albAt(q);
         if (aq.a < 0.5) continue;
-        vec4 gq = texture2D(tG, q);
+        vec4 gq = geoAt(q);
         float w = pow(max(0.0, dot(g.xyz, gq.xyz)), 16.0) * exp(-abs(g.w - gq.w) / (0.02 * g.w + 1e-3));
         float l = lumi(texture2D(tColor, q).rgb / max(aq.rgb, vec3(0.03)));
         s1 += w * l; s2 += w * l * l; sw += w;
@@ -4244,10 +4321,10 @@
   const PTD_ATROUS = PTD_COMMON + `
     uniform sampler2D tIn; uniform float stepW; uniform float sigL;
     void main(){
-      vec4 a = texture2D(tAlb, vUv);
+      vec4 a = albAt(vUv);
       vec4 cp = texture2D(tIn, vUv);
       if (a.a < 0.5) { gl_FragColor = cp; return; }
-      vec4 g = texture2D(tG, vUv);
+      vec4 g = geoAt(vUv);
       float lp = lumi(cp.rgb);
       // dispersija – šiek tiek suvidurkinta (kaip SVGF)
       float vs = 0.0, vw = 0.0;
@@ -4262,10 +4339,10 @@
         vec2 o = vec2(float(x), float(y)) * stepW;
         vec2 q = vUv + o * px;
         if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) continue;
-        vec4 aq = texture2D(tAlb, q);
+        vec4 aq = albAt(q);
         if (aq.a < 0.5) continue;
         vec4 cq = texture2D(tIn, q);
-        vec4 gq = texture2D(tG, q);
+        vec4 gq = geoAt(q);
         float wn = pow(max(0.0, dot(g.xyz, gq.xyz)), 64.0);
         float wz = exp(-abs(g.w - gq.w) / (0.004 * g.w * max(1.0, length(o)) + 1e-3));
         float wl = exp(-abs(lp - lumi(cq.rgb)) / (sigL * sd + 1e-3));
@@ -4277,85 +4354,102 @@
     }`;
   // pabaiga: vėl padauginame iš albedo
   const PTD_REMOD = PTD_COMMON + `
-    uniform sampler2D tIn; uniform sampler2D tColor;
+    uniform sampler2D tIn; uniform sampler2D tColor; uniform float edgeMix;
     void main(){
-      vec4 a = texture2D(tAlb, vUv);
+      vec4 a = albAt(vUv);
       vec3 f = texture2D(tIn, vUv).rgb;
-      gl_FragColor = vec4(a.a < 0.5 ? texture2D(tColor, vUv).rgb : f * max(a.rgb, vec3(0.03)), 1.0);
+      vec3 raw = texture2D(tColor, vUv).rgb;
+      gl_FragColor = vec4(a.a < 0.5 ? raw : mix(f * max(a.rgb, vec3(0.03)), raw, edgeAt(vUv) * edgeMix), 1.0);
     }`;
-  const PTD_GBUF_VS = `
-    varying vec3 vN; varying float vD;
-    void main(){
-      vN = normalize(mat3(modelMatrix) * normal);
-      vec4 mv = modelViewMatrix * vec4(position, 1.0);
-      vD = -mv.z;
-      gl_Position = projectionMatrix * mv;
-    }`;
-  const PTD_GBUF_FS = `
-    varying vec3 vN; varying float vD;
-    void main(){ vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(n, vD); }`;
+  const PTD_Z_VS = `
+    varying float vD;
+    void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+  const PTD_Z_FS = `varying float vD; void main(){ gl_FragColor = vec4(vD, 1.0, vD * vD, 1.0); }`;
 
+  function ptHalton(i, b) { let f = 1, x = 0; while (i > 0) { f /= b; x += f * (i % b); i = Math.floor(i / b); } return x; }
   /** Sukuria triukšmo šalintuvą PT vaizdui. view – N.View3D, cam – PT kamera; paslėpti stiklą (pro jį matosi kas už jo). */
   function ptMakeDenoiser(view, r, cam, W, H) {
     const T3 = T;
     const opt = { type: T3.HalfFloatType, depthBuffer: false, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter };
-    const albRT = new T3.WebGLRenderTarget(W, H, { type: T3.HalfFloatType, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter });
-    const gRT = new T3.WebGLRenderTarget(W, H, { type: T3.FloatType, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter });
+    const nearest = { minFilter: T3.NearestFilter, magFilter: T3.NearestFilter };
+    const albRT = new T3.WebGLRenderTarget(W, H, Object.assign({ type: T3.HalfFloatType }, nearest));
+    const nRT = new T3.WebGLRenderTarget(W, H, Object.assign({ type: T3.HalfFloatType }, nearest));
+    const zRT = new T3.WebGLRenderTarget(W, H, Object.assign({ type: T3.FloatType }, nearest));
     const ping = [new T3.WebGLRenderTarget(W, H, opt), new T3.WebGLRenderTarget(W, H, opt)];
     const outRT = new T3.WebGLRenderTarget(W, H, opt);
     const scene = view.scene;
-    // --- pagalbiniai buferiai ---
+    const J = 8;
+    // --- pagalbiniai buferiai (albedo, normalės, gylis) ---
     const glassMats = new Set([MATS.glass(), view._litGlass].filter(Boolean));
     const isGlass = (m) => glassMats.has(m) || (m.transmission || 0) > 0.5 || (m.transparent && m.opacity < 0.5);
-    const swaps = [], hidden = [], albCache = new Map();
+    const objs = [], hidden = [], albCache = new Map(), nCache = new Map();
     scene.traverseVisible((o) => {
       if (!(o.isMesh || o.isLine || o.isPoints)) return;
       const m = o.material;
-      if (Array.isArray(m) || !m) { hidden.push(o); return; }
-      if (isGlass(m)) { hidden.push(o); return; }
-      let am = albCache.get(m);
+      // linijų ir taškų PT nepiešia, stiklas – permatomas
+      if (!o.isMesh || Array.isArray(m) || !m || isGlass(m)) { hidden.push(o); return; }
+      let am = albCache.get(m), nm = nCache.get(m);
       if (!am) {
-        am = o.isMesh ? new T3.MeshBasicMaterial({ color: m.color ? m.color.clone() : new T3.Color(1, 1, 1), map: m.map || null, side: m.side, alphaTest: m.alphaTest || 0, alphaMap: m.alphaMap || null })
-          : new T3.LineBasicMaterial({ color: m.color ? m.color.clone() : new T3.Color(1, 1, 1) });
+        am = new T3.MeshBasicMaterial({ color: m.color ? m.color.clone() : new T3.Color(1, 1, 1), map: m.map || null, side: m.side, alphaTest: m.alphaTest || 0, alphaMap: m.alphaMap || null });
         am.toneMapped = false;
-        if (m.map && am.map) am.map = m.map;
         albCache.set(m, am);
+        // geometrinės normalės (be normalių žemėlapio – jo smulkmenos sustabdytų filtrą)
+        nm = new T3.MeshNormalMaterial({ side: m.side, flatShading: !!m.flatShading, alphaTest: m.alphaTest || 0 });
+        nm.blending = T3.AdditiveBlending;
+        nCache.set(m, nm);
       }
-      swaps.push([o, m, am]);
+      objs.push([o, m, am, nm]);
     });
     const oldBg = scene.background, oldOv = scene.overrideMaterial, oldClear = r.getClearColor(new T3.Color()), oldA = r.getClearAlpha();
-    const oldTM = r.toneMapping;
+    const zm = new T3.ShaderMaterial({ vertexShader: PTD_Z_VS, fragmentShader: PTD_Z_FS, side: T3.DoubleSide, blending: T3.AdditiveBlending });
+    const accum = (rt, n) => {
+      r.setRenderTarget(rt);
+      r.setClearColor(0x000000, 0);
+      r.clear();
+      if (n === 1) { r.render(scene, cam); return; }
+      const ac = r.autoClear;
+      r.autoClear = false;
+      for (let j = 0; j < n; j++) {
+        const jx = ptHalton(j + 1, 2) - 0.5, jy = ptHalton(j + 1, 3) - 0.5;
+        cam.setViewOffset(W, H, jx, jy, W, H);
+        r.clear(false, true, false);
+        r.render(scene, cam);
+      }
+      r.autoClear = ac;
+      cam.clearViewOffset();
+    };
     try {
       scene.background = null;
       hidden.forEach((o) => (o.visible = false));
-      swaps.forEach(([o, m, am]) => (o.material = am));
-      r.setClearColor(0x000000, 0);
-      r.setRenderTarget(albRT); r.clear(); r.render(scene, cam);
-      swaps.forEach(([o, m]) => (o.material = m));
-      const gm = new T3.ShaderMaterial({ vertexShader: PTD_GBUF_VS, fragmentShader: PTD_GBUF_FS, side: T3.DoubleSide });
-      scene.overrideMaterial = gm;
-      r.setRenderTarget(gRT); r.clear(); r.render(scene, cam);
-      gm.dispose();
+      objs.forEach(([o, m, am]) => (o.material = am));
+      accum(albRT, 1);
+      objs.forEach(([o, m, am, nm]) => (o.material = nm));
+      accum(nRT, J);
+      objs.forEach(([o, m]) => (o.material = m));
+      scene.overrideMaterial = zm;
+      accum(zRT, J);
     } finally {
-      swaps.forEach(([o, m]) => (o.material = m));
+      cam.clearViewOffset();
+      objs.forEach(([o, m]) => (o.material = m));
       hidden.forEach((o) => (o.visible = true));
       scene.overrideMaterial = oldOv;
       scene.background = oldBg;
       r.setClearColor(oldClear, oldA);
-      r.toneMapping = oldTM;
       r.setRenderTarget(null);
-      albCache.forEach((am) => am.dispose());
+      albCache.forEach((x) => x.dispose());
+      nCache.forEach((x) => x.dispose());
+      zm.dispose();
     }
     // --- filtras ---
     const px = new T3.Vector2(1 / W, 1 / H);
     const mk = (fs, extra) => {
-      const m = new T3.ShaderMaterial({ vertexShader: PTD_VS, fragmentShader: fs, depthTest: false, depthWrite: false, blending: T3.NoBlending, uniforms: Object.assign({ tAlb: { value: albRT.texture }, tG: { value: gRT.texture }, px: { value: px } }, extra) });
+      const m = new T3.ShaderMaterial({ vertexShader: PTD_VS, fragmentShader: fs, depthTest: false, depthWrite: false, blending: T3.NoBlending, uniforms: Object.assign({ tAlb: { value: albRT.texture }, tN: { value: nRT.texture }, tZ: { value: zRT.texture }, px: { value: px }, invJ: { value: 1 / J } }, extra) });
       m.toneMapped = false;
       return m;
     };
     const mDemod = mk(PTD_DEMOD, { tColor: { value: null } });
     const mAt = mk(PTD_ATROUS, { tIn: { value: null }, stepW: { value: 1 }, sigL: { value: 4 } });
-    const mRe = mk(PTD_REMOD, { tIn: { value: null }, tColor: { value: null } });
+    const mRe = mk(PTD_REMOD, { tIn: { value: null }, tColor: { value: null }, edgeMix: { value: 1 } });
     const qs = new T3.Scene(), qc = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const quad = new T3.Mesh(new T3.PlaneGeometry(2, 2), mDemod);
     quad.frustumCulled = false;
@@ -4363,7 +4457,6 @@
     const pass = (mat, target) => { quad.material = mat; r.setRenderTarget(target); r.render(qs, qc); };
     return {
       albedo: albRT.texture,
-      gbuf: gRT.texture,
       /** Grąžina išvalytą tiesinę spalvą (tekstūra). */
       run(src, iters = 5) {
         const sc = r.getScissorTest();
@@ -4385,7 +4478,7 @@
         return outRT.texture;
       },
       dispose() {
-        [albRT, gRT, ping[0], ping[1], outRT].forEach((t) => t.dispose());
+        [albRT, nRT, zRT, ping[0], ping[1], outRT].forEach((t) => t.dispose());
         [mDemod, mAt, mRe].forEach((m) => m.dispose());
         quad.geometry.dispose();
       },
@@ -5741,7 +5834,7 @@
       const saved = Object.assign({}, this.daylight);
       const restore = [];
       const temp = [];
-      let pt = null, sky = null, qs = null, quad = null, finMat = null, denMat = null, denRT = null, aeRT = null, aeMat = null, dnz = null, curTex = null;
+      let pt = null, sky = null, qs = null, quad = null, finMat = null, aeRT = null, aeMat = null, dnz = null, curTex = null;
       const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio();
       const t0 = performance.now();
       const setTmp = (obj, key, val) => { restore.push([obj, key, obj[key]]); obj[key] = val; };
@@ -5895,10 +5988,7 @@
         // galutinis apdorojimas: triukšmo mažinimas + tonai + vinjetė
         qs = new T.Scene();
         const qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-        denRT = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false });
-        denMat = new PT.DenoiseMaterial({ map: null, blending: T.NoBlending });
-        denMat.toneMapped = false;
-        finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: denRT.texture }, vig: { value: 0.18 }, sharp: { value: o.sharp != null ? o.sharp : 0.0 }, res: { value: new T.Vector2(W, H) } } });
+        finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: null }, vig: { value: 0.18 }, sharp: { value: o.sharp != null ? o.sharp : 0.0 }, res: { value: new T.Vector2(W, H) } } });
         quad = new T.Mesh(new T.PlaneGeometry(2, 2), finMat);
         quad.frustumCulled = false;
         qs.add(quad);
@@ -5987,10 +6077,8 @@
         temp.forEach((L) => { this.scene.remove(L); if (L.isMesh) { if (!L.userData.ptShared) L.geometry.dispose(); } else if (L.dispose) L.dispose(); });
         try { if (pt) { pt._pathTracer.dispose(); pt._lowResPathTracer.dispose(); pt._quad.dispose(); pt._quad.material.dispose(); } } catch (e) {}
         if (sky) sky.dispose();
-        if (denRT) denRT.dispose();
         if (dnz) dnz.dispose();
         if (aeRT) { aeRT.dispose(); aeMat.dispose(); }
-        if (denMat) denMat.dispose();
         if (finMat) finMat.dispose();
         if (quad) quad.geometry.dispose();
         MATS.glass().needsUpdate = true;
@@ -6109,10 +6197,10 @@
       };
     }
     /** Kelias per kambarius pro duris (pirmas aukštas): nuo įėjimo, aplankant didesnius kambarius. */
-    _walkShot(maxDur) {
+    _walkShot(maxDur, li0) {
       const p = this.p;
       if (!p) return null;
-      const li = N.getLevel(p, 0) ? 0 : this.focus;
+      const li = li0 != null ? li0 : N.getLevel(p, 0) ? 0 : this.focus;
       const g = N.levelGeom(p, li);
       const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
       if (!rooms.length) return null;
@@ -6958,4 +7046,310 @@
     bar.insertBefore(b, fit || null);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBtn); else addBtn();
+})();
+/* ================= Video apžiūra: kadras po kadro (WebCodecs + WebM) =================
+ * Atskiras failas (savas IIFE), išplečia N.View3D.prototype.
+ * Kai naršyklė turi VideoEncoder, video kuriamas ne realiu laiku, o kadras po kadro: kiekvienas kadras
+ * gauna tikslų laiko žymą, todėl lėtame kompiuteryje vaizdas nestringa ir kadrų nepraleidžiama,
+ * galima 4K ir 60 kadrų/s. Kitaip lieka ankstesnis įrašas per MediaRecorder.
+ * Maršrutai: 'orbit', 'tour' (apskridimas + visi aukštai), 'sun' (diena nuo ryto iki vakaro), 'keys' (savi kadrai).
+ * Užrašai kadre: pradžioje projekto pavadinimas ir plotas, pabaigoje – preliminari kaina.
+ */
+(() => {
+  'use strict';
+  const N = window.N, T = window.THREE;
+  if (!N || !T || !N.View3D) return;
+  const G = N.G;
+  const M = (cm) => cm / 100;
+  const P = N.View3D.prototype;
+  const t_ = (s, v) => (N.t ? N.t(s, v) : s);
+
+  /* ---------- WebM (Matroska) rašymas ---------- */
+  const cat = (arrs) => {
+    let n = 0;
+    for (const a of arrs) n += a.length;
+    const o = new Uint8Array(n);
+    let k = 0;
+    for (const a of arrs) { o.set(a, k); k += a.length; }
+    return o;
+  };
+  const idB = (id) => { const b = []; while (id > 0) { b.unshift(id & 255); id = Math.floor(id / 256); } return new Uint8Array(b); };
+  const vint = (n) => {
+    let L = 1;
+    while (L < 8 && n >= 2 ** (7 * L) - 1) L++;
+    const b = new Uint8Array(L);
+    let v = n;
+    for (let i = L - 1; i >= 0; i--) { b[i] = v % 256; v = Math.floor(v / 256); }
+    b[0] |= 1 << (8 - L);
+    return b;
+  };
+  const uint = (n, fixed) => {
+    const b = [];
+    let v = Math.round(n);
+    do { b.unshift(v % 256); v = Math.floor(v / 256); } while (v > 0);
+    while (fixed && b.length < fixed) b.unshift(0);
+    return new Uint8Array(b);
+  };
+  const f64 = (x) => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, x); return b; };
+  const str = (s) => new TextEncoder().encode(s);
+  const el = (id, body) => { const d = Array.isArray(body) ? cat(body) : body; return cat([idB(id), vint(d.length), d]); };
+
+  /** frames: [{ts (ms), key, d: Uint8Array}] → WebM Blob (vienas vaizdo takelis, klasteris prie kiekvieno raktinio kadro, Cues paieškai). */
+  function webm(frames, o) {
+    const ebml = el(0x1a45dfa3, [el(0x4286, uint(1)), el(0x42f7, uint(1)), el(0x42f2, uint(4)), el(0x42f3, uint(8)), el(0x4282, str('webm')), el(0x4287, uint(4)), el(0x4285, uint(2))]);
+    const info = el(0x1549a966, [el(0x2ad7b1, uint(1e6)), el(0x4d80, str('Namo konfiguratorius')), el(0x5741, str('Namo konfiguratorius')), el(0x4489, f64(o.durMs))]);
+    const tracks = el(0x1654ae6b, el(0xae, [el(0xd7, uint(1)), el(0x73c5, uint(1)), el(0x9c, uint(0)), el(0x83, uint(1)), el(0x86, str(o.codecId)),
+      el(0x23e383, uint(Math.round(1e9 / o.fps))), el(0xe0, [el(0xb0, uint(o.w)), el(0xba, uint(o.h))])]));
+    // klasteriai
+    const groups = [];
+    for (const f of frames) {
+      if (!groups.length || f.key || f.ts - groups[groups.length - 1].ts > 30000) groups.push({ ts: f.ts, fr: [] });
+      groups[groups.length - 1].fr.push(f);
+    }
+    const clusters = groups.map((g) => el(0x1f43b675, [el(0xe7, uint(g.ts)), ...g.fr.map((f) => {
+      const rel = Math.round(f.ts - g.ts);
+      const h = new Uint8Array(4);
+      h[0] = 0x81; h[1] = (rel >> 8) & 255; h[2] = rel & 255; h[3] = f.key ? 0x80 : 0;
+      return el(0xa3, cat([h, f.d]));
+    })]));
+    // Cues su fiksuoto ilgio pozicijomis (dydis nepriklauso nuo pozicijų), dedami prieš klasterius
+    const cuesFor = (pos) => el(0x1c53bb6b, groups.map((g, i) => el(0xbb, [el(0xb3, uint(g.ts, 4)), el(0xb7, [el(0xf7, uint(1)), el(0xf1, uint(pos[i], 8))])])));
+    const head = info.length + tracks.length;
+    const cuesLen = cuesFor(groups.map(() => 0)).length;
+    const pos = [];
+    let at = head + cuesLen;
+    for (const c of clusters) { pos.push(at); at += c.length; }
+    const cues = cuesFor(pos);
+    const segLen = head + cues.length + clusters.reduce((s, c) => s + c.length, 0);
+    const seg = cat([idB(0x18538067), vint(segLen)]);
+    return new Blob([ebml, seg, info, tracks, cues, ...clusters], { type: 'video/webm' });
+  }
+  N.WebM = { build: webm };
+
+  /* ---------- Maršrutai ---------- */
+  const origShots = P._tourShots;
+  const indoorLevels = (p) => p.levels.map((l) => l.idx)
+    .filter((i) => p.rooms.some((r) => r.level === i && !N.isOutdoor(r) && r.pts && r.pts.length >= 3))
+    .sort((a, b) => a - b);
+  P._tourShots = function (kind, seconds, aspect) {
+    const p = this.p;
+    if (!p) return [];
+    if (kind === 'orbit') return origShots.call(this, kind, seconds, aspect);
+    if (kind === 'sun') {
+      const sh = this._orbitShot(seconds || 20, false, aspect);
+      const at = sh.at;
+      const h0 = this.daylight.month >= 4 && this.daylight.month <= 9 ? 5.5 : 8.2, h1 = this.daylight.month >= 4 && this.daylight.month <= 9 ? 21.8 : 16.6;
+      return [Object.assign({}, sh, { at: (t) => Object.assign(at(t), { hour: h0 + (h1 - h0) * t }) })];
+    }
+    if (kind === 'keys') return this._keyShots(p.camKeys || [], seconds);
+    // 'tour': dalinis apskridimas ir ėjimas per kiekvieną aukštą su kambariais
+    const shots = [this._orbitShot(9, true, aspect)];
+    const lv = indoorLevels(p).filter((i) => i >= 0).concat(indoorLevels(p).filter((i) => i < 0));
+    const per = seconds ? Math.max(6, (seconds - 9) / Math.max(1, lv.length)) : lv.length > 1 ? 16 : 20;
+    for (const li of lv.slice(0, 4)) { const w = this._walkShot(per, li); if (w) shots.push(Object.assign(w, { cut: true })); }
+    return shots;
+  };
+
+  /** Dabartinis vaizdas kaip kadras saviems maršrutams (metrai). */
+  P.captureKey = function () {
+    const c = this.cam.position;
+    const walk = this.mode === 'walk';
+    const look = walk ? c.clone().add(new T.Vector3(0, 0, -2).applyQuaternion(this.cam.quaternion)) : this.orbit.target.clone();
+    return { pos: [c.x, c.y, c.z].map((v) => +v.toFixed(3)), look: [look.x, look.y, look.z].map((v) => +v.toFixed(3)), fov: Math.round(this.cam.fov), walk, level: walk ? this.walk.level : null };
+  };
+  /** Savi kadrai → glotnus kelias (Catmull-Rom per padėtis ir žiūrėjimo taškus), trukmė pagal atstumą. */
+  P._keyShots = function (keys, seconds) {
+    if (!keys || keys.length < 2) return [];
+    const V = (a) => new T.Vector3(a[0], a[1], a[2]);
+    const posC = new T.CatmullRomCurve3(keys.map((k) => V(k.pos)), false, 'centripetal');
+    const lookC = new T.CatmullRomCurve3(keys.map((k) => V(k.look)), false, 'centripetal');
+    const n = keys.length - 1;
+    const segLen = [];
+    for (let i = 0; i < n; i++) segLen.push(Math.max(V(keys[i].pos).distanceTo(V(keys[i + 1].pos)), 0.35 * V(keys[i].look).distanceTo(V(keys[i + 1].look)), 0.5));
+    const walkSp = 1.0, flySp = 4.5;
+    let durs = segLen.map((L, i) => Math.max(2, L / (keys[i].walk && keys[i + 1].walk ? walkSp : flySp)));
+    const sum = durs.reduce((a, b) => a + b, 0);
+    if (seconds) durs = durs.map((d) => (d * seconds) / sum);
+    const shots = [];
+    for (let i = 0; i < n; i++) {
+      const a = keys[i], b = keys[i + 1];
+      const walk = !!(a.walk && b.walk && a.level === b.level);
+      shots.push({
+        dur: durs[i], walk, level: a.level, fov: a.fov || (walk ? 68 : 42),
+        at: (t) => {
+          const e = n === 1 ? t * t * (3 - 2 * t) : i === 0 ? t * t * (2 - t) * 0.5 + t * 0.5 : i === n - 1 ? t * 0.5 + (1 - (1 - t) * (1 - t) * (1 + t)) * 0.5 : t;
+          const u = (i + e) / n;
+          return { pos: posC.getPoint(u), look: lookC.getPoint(u), fov: (a.fov || 42) + ((b.fov || 42) - (a.fov || 42)) * e };
+        },
+      });
+    }
+    return shots;
+  };
+
+  /* ---------- Užrašai kadre ---------- */
+  function projectFacts(p) {
+    const rooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts && r.pts.length >= 3);
+    let area = rooms.reduce((s, r) => s + Math.abs(G.area(r.pts)) / 1e4, 0);
+    try { const A = N.Norms && N.Norms.areas && N.Norms.areas(p); if (A && A.naud > 0) area = A.naud; } catch (e) {}
+    const beds = rooms.filter((r) => /bed|kids/.test(r.type)).length;
+    let price = null;
+    try { const e = N.estimate && N.estimate(p); if (e && e.total > 0) price = e.total; } catch (e) {}
+    if (price && N.Pro && N.Pro.on && N.Pro.client) { try { price = N.Pro.client(price); } catch (e) {} }
+    return { name: p.name || t_('Mano namas'), area, beds, levels: indoorLevels(p).filter((i) => i >= 0).length, price };
+  }
+  const fmtN = (v, d = 0) => (N.fmtN ? N.fmtN(v, d) : (+v).toFixed(d));
+  const ease = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function overlay(ctx, W, H, t, total, F, titles) {
+    const u = H / 1080;
+    if (titles) {
+      // pradžia: pavadinimas apačioje kairėje
+      const short = total < 9;
+      const a1 = ease(0.4, 1.0, t) * (1 - ease(short ? total - 1.2 : 3.2, short ? total - 0.6 : 3.8, t));
+      if (a1 > 0.001) {
+        ctx.save();
+        ctx.globalAlpha = a1;
+        const g = ctx.createLinearGradient(0, H * 0.62, 0, H);
+        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.62)');
+        ctx.fillStyle = g; ctx.fillRect(0, H * 0.62, W, H * 0.38);
+        ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
+        ctx.font = `700 ${Math.round(64 * u)}px Inter, system-ui, sans-serif`;
+        ctx.fillText(F.name, 80 * u, H - 140 * u);
+        const sub = [`${fmtN(F.area, 1)} m²`, F.beds ? t_('{n} miegamieji', { n: F.beds }) : null, F.levels > 1 ? t_('{n} aukštai', { n: F.levels }) : null].filter(Boolean).join(' · ');
+        ctx.font = `500 ${Math.round(34 * u)}px Inter, system-ui, sans-serif`;
+        ctx.globalAlpha = a1 * 0.92;
+        ctx.fillText(sub, 80 * u, H - 84 * u);
+        if (F.price && short) { ctx.textAlign = 'right'; ctx.font = `600 ${Math.round(38 * u)}px Inter, system-ui, sans-serif`; ctx.fillText('≈ ' + (N.fmtE ? N.fmtE(Math.round(F.price / 1000) * 1000) : Math.round(F.price) + ' €'), W - 80 * u, H - 84 * u); }
+        ctx.restore();
+      }
+      // pabaiga: kaina viduryje
+      const a2 = short ? 0 : ease(total - 3.4, total - 2.6, t);
+      if (a2 > 0.001) {
+        ctx.save();
+        ctx.globalAlpha = a2;
+        ctx.fillStyle = 'rgba(10,14,24,0.58)'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+        ctx.font = `700 ${Math.round(72 * u)}px Inter, system-ui, sans-serif`;
+        ctx.fillText(F.name, W / 2, H / 2 - 30 * u);
+        ctx.font = `500 ${Math.round(38 * u)}px Inter, system-ui, sans-serif`;
+        const line = F.price ? t_('{a} m² · preliminari kaina ≈ {p}', { a: fmtN(F.area, 1), p: (N.fmtE ? N.fmtE(Math.round(F.price / 1000) * 1000) : Math.round(F.price) + ' €') }) : `${fmtN(F.area, 0)} m²`;
+        ctx.fillText(line, W / 2, H / 2 + 40 * u);
+        ctx.globalAlpha = a2 * 0.7;
+        ctx.font = `400 ${Math.round(26 * u)}px Inter, system-ui, sans-serif`;
+        ctx.fillText(t_('Sukurta su Namo konfigūratoriumi'), W / 2, H - 70 * u);
+        ctx.restore();
+      }
+    }
+  }
+
+  /* ---------- Įrašas kadras po kadro ---------- */
+  const vp9Level = (w, h) => (w * h > 2.3e6 ? '51' : w * h > 1e6 ? '41' : '31');
+  async function pickCodec(W, H, fps, bitrate) {
+    if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined' || !window.isSecureContext) return null;
+    for (const [codec, id] of [[`vp09.00.${vp9Level(W, H)}.08`, 'V_VP9'], ['vp8', 'V_VP8']]) {
+      const cfg = { codec, width: W, height: H, bitrate, framerate: fps, latencyMode: 'quality' };
+      try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return { cfg, id }; } catch (e) {}
+    }
+    return null;
+  }
+  P.canRecordFrames = function () { return typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined' && !!window.isSecureContext; };
+  const origCan = P.canRecord;
+  P.canRecord = function () { return this.canRecordFrames() || origCan.call(this); };
+  const origRecord = P.recordVideo;
+  P.recordVideo = async function (o = {}) {
+    const W = (o.w || 1280) & ~1, H = (o.h || 720) & ~1, fps = o.fps || 30;
+    const bitrate = o.bitrate || Math.round(Math.min(40e6, (W * H * fps) / (1920 * 1080 * 30) * 10e6));
+    const pick = o.realtime ? null : await pickCodec(W, H, fps, bitrate);
+    if (!pick) {
+      if (W > 1920 || fps > 30) { o = Object.assign({}, o, { w: Math.min(W, 1920), h: Math.min(H, 1080), fps: 30 }); }
+      return origRecord.call(this, o);
+    }
+    if (this._busy) throw new Error('busy');
+    const shots = this._tourShots(o.kind || 'tour', o.seconds, W / H);
+    if (!shots.length) throw new Error(o.kind === 'keys' ? 'keys' : 'empty');
+    const total = shots.reduce((s, x) => s + x.dur, 0);
+    const nFrames = Math.max(1, Math.round(total * fps));
+    const F = projectFacts(this.p);
+    const r = this.renderer, el3 = r.domElement;
+    this._busy = true;
+    const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio();
+    const keep = { mode: this.mode, cut: this.cutaway, fov: this.cam.fov, near: this.cam.near, asp: this.cam.aspect, pos: this.cam.position.clone(), q: this.cam.quaternion.clone(), level: this.walk.level, hour: this.daylight.hour };
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d', { alpha: false });
+    const chunks = [];
+    let err = null;
+    const enc = new VideoEncoder({
+      output: (chunk) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); chunks.push({ ts: chunk.timestamp / 1000, key: chunk.type === 'key', d }); },
+      error: (e) => { err = e; },
+    });
+    const stats = { frames: 0, t0: performance.now() };
+    try {
+      enc.configure(pick.cfg);
+      r.setPixelRatio(1);
+      r.setSize(W, H, false);
+      this.cam.aspect = W / H;
+      this.cutaway = false;
+      let cur = null, lastHour = null;
+      const starts = [];
+      { let s = 0; for (const sh of shots) { starts.push(s); s += sh.dur; } }
+      for (let i = 0; i < nFrames; i++) {
+        if (o.signal && o.signal.aborted) throw new Error('abort');
+        if (err) throw err;
+        const tg = i / fps;
+        let k = 0;
+        while (k < shots.length - 1 && tg >= starts[k + 1]) k++;
+        const sh = shots[k], tl = tg - starts[k];
+        if (cur !== sh) {
+          cur = sh;
+          this.mode = sh.walk ? 'walk' : 'orbit';
+          if (sh.walk) this.walk.level = sh.level;
+          this.cam.fov = sh.fov; this.cam.near = sh.walk ? 0.05 : 0.1;
+          this._updateVisibility(); this._applyLight(); this._nightMats();
+        }
+        const f = sh.at(N.clamp(tl / sh.dur, 0, 1));
+        if (f.hour != null && (lastHour == null || Math.abs(f.hour - lastHour) >= 0.08)) { this.setDaylight({ hour: f.hour }); lastHour = f.hour; }
+        if (f.fov) this.cam.fov = f.fov;
+        this.cam.position.copy(f.pos);
+        this.cam.lookAt(f.look);
+        this.cam.updateProjectionMatrix();
+        if (this.lampLights.length) this._assignLamps();
+        this.sky.position.copy(this.cam.position);
+        r.render(this.scene, this.cam);
+        ctx.drawImage(el3, 0, 0, W, H);
+        overlay(ctx, W, H, tg, total, F, o.titles !== false);
+        // perėjimai per juodą: pradžia, pabaiga ir tarp aukštų
+        let black = 1 - ease(0, 0.6, tg);
+        black = Math.max(black, ease(total - 0.6, total - 1 / fps, tg));
+        if (sh.cut && k > 0) black = Math.max(black, 1 - ease(0, 0.35, tl));
+        if (k < shots.length - 1 && shots[k + 1].cut) black = Math.max(black, ease(sh.dur - 0.35, sh.dur, tl));
+        if (black > 0.002) { ctx.fillStyle = `rgba(0,0,0,${black.toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+        const vf = new VideoFrame(cv, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
+        enc.encode(vf, { keyFrame: i % (fps * 2) === 0 });
+        vf.close();
+        stats.frames++;
+        while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+        if (o.onProgress) o.onProgress((i + 1) / nFrames, { frame: i + 1, frames: nFrames, shot: k, walk: !!sh.walk, level: sh.level });
+        if (i % 2 === 1) await new Promise((res) => setTimeout(res, 0));
+      }
+      await enc.flush();
+      if (err) throw err;
+      chunks.sort((a, b) => a.ts - b.ts);
+      const blob = webm(chunks, { w: W, h: H, fps, codecId: pick.id, durMs: total * 1000 });
+      stats.ms = performance.now() - stats.t0;
+      this.lastVideoStats = Object.assign(stats, { w: W, h: H, fps, codec: pick.cfg.codec, seconds: total, bytes: blob.size, shots: shots.length });
+      return blob;
+    } finally {
+      try { if (enc.state !== 'closed') enc.close(); } catch (e) {}
+      r.setPixelRatio(oldPR);
+      r.setSize(oldSize.x, oldSize.y, false);
+      this.mode = keep.mode; this.cutaway = keep.cut; this.walk.level = keep.level;
+      this.cam.fov = keep.fov; this.cam.near = keep.near; this.cam.aspect = keep.asp;
+      this.cam.position.copy(keep.pos); this.cam.quaternion.copy(keep.q);
+      this.cam.updateProjectionMatrix();
+      if (this.daylight.hour !== keep.hour) this.setDaylight({ hour: keep.hour });
+      this._busy = false;
+      this._updateVisibility(); this._applyLight(); this._nightMats();
+      this.dirty = true;
+    }
+  };
 })();

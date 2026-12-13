@@ -17,7 +17,7 @@
  */
 (function () {
   const N = window.N, G = N.G;
-  const MODEL_TYPES = { gable: 1, hip: 1, shed: 1 };
+  const MODEL_TYPES = { gable: 1, hip: 1, shed: 1, barn: 1 }; // barn – dvišlaitis be karnizų (≥ 40°), galuose visada frontonai
   const PART_TYPES = { flat: 'Plokščias', shed: 'Vienšlaitis', gable: 'Dvišlaitis', hip: 'Keturšlaitis' };
   const FINISHES = { membrane: 'Membrana', green: 'Žalias stogas', terrace: 'Terasa' };
   const EDGE_MODES = { slope: 'Šlaitas', gable: 'Frontonas', half: 'Pusvalmis' };
@@ -252,7 +252,7 @@
       let kLow = axis === 'x' ? 1 : 0;
       if (o.shedLow != null) kLow = o.shedLow;
       else if (o.type === 'shed' && o.abutMode !== 'noov') { const a = [0, 1, 2, 3].find((k) => abK[k]); if (a != null) kLow = (a + 2) % 4; }
-      const defMode = (k) => (o.type === 'hip' ? 'slope' : o.type === 'gable' ? (isEnd(k) ? 'gable' : 'slope') : k === kLow ? 'slope' : 'gable');
+      const defMode = (k) => (o.type === 'hip' ? 'slope' : o.type === 'gable' || o.type === 'barn' ? (isEnd(k) ? 'gable' : 'slope') : k === kLow ? 'slope' : 'gable');
       const mode = [], pk = [], cfgs = [], desc = [];
       const build = (useCfg) => {
         for (let k = 0; k < 4; k++) {
@@ -268,6 +268,7 @@
           else if (kind[k] === 'wallUp') { mode[k] = o.type === 'shed' || isEnd(k) ? 'gable' : 'slope'; pk[k] = o.pitch; }
           else { mode[k] = 'none'; pk[k] = o.pitch; }
           if (o.type === 'shed' && mode[k] === 'half') mode[k] = 'gable';
+          if (o.type === 'barn' && (kind[k] === 'ext' || kind[k] === 'extNoOv')) mode[k] = defMode(k);
         }
       };
       build(true);
@@ -460,7 +461,8 @@
       if (MODEL_TYPES[type]) {
         let pitch = clampPitch(R.pitch, 35);
         if (type === 'shed') pitch = Math.min(pitch, 22);
-        Object.assign(main, { pitched: true }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov: Math.max(0, +R.overhang || 0), edges: R.edges }));
+        if (type === 'barn') pitch = Math.max(pitch, 40);
+        Object.assign(main, { pitched: true }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov: type === 'barn' ? 5 : Math.max(0, +R.overhang || 0), thick: type === 'barn' ? 10 : 0, edges: R.edges }));
       } else if (def.flat) {
         Object.assign(main, { flat: true }, flat(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, yb: main.yb, finish: type === 'green' ? 'green' : type === 'terrace' ? 'terrace' : 'membrane', parapet: R.parapet, fall: R.fall }));
       }
@@ -619,6 +621,121 @@
     });
     return out;
   }
+  /* ---------- CED-11: stogo konstrukcija ir kiekiai ----------
+     Gegnės – šlaito kryptimi, žingsnis p.roof.rafterStep (60–90 cm, numatyta 80), skaičiuojamos kiekvienam šlaitui
+     tik matomoje (ne kito stogo uždengtoje) dalyje. Skerspjūvis – iš lentelės pagal horizontalų tarpatramį
+     (be karnizo), perskaičiuotą 80 cm žingsniui: L80 = L·√(žingsnis/80). Briaunos ir slėniai – atskiri elementai. */
+  const RAFTER_TABLE = [[300, 50, 150], [400, 50, 175], [480, 50, 200], [560, 63, 200], [640, 75, 225], [Infinity, 75, 250]];
+  const RAFTER_STEPS = [60, 70, 80, 90];
+  const rafterStep = (p) => (RAFTER_STEPS.includes(+(p.roof || {}).rafterStep) ? +p.roof.rafterStep : 80);
+  const secName = (b, h) => b + '×' + h;
+  function rafterSec(span, step) {
+    const L80 = span * Math.sqrt(step / 80);
+    const row = RAFTER_TABLE.find((r) => L80 <= r[0]);
+    return { b: row[1], h: row[2], name: secName(row[1], row[2]), L80, support: L80 > 640 };
+  }
+  const COVER_KIND = (id) => { const pr = (N.MAT[id] || {}).price; return pr === 'STD-01' || pr === 'STD-02' ? 'tile' : pr === 'STD-05' ? 'bitumen' : 'sheet'; };
+  const bbox2 = (P) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; P.forEach((q) => { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }); return [x0, y0, x1, y1]; };
+  function structure(p) {
+    const m = model(p);
+    if (m._st && m._st.step === rafterStep(p)) return m._st;
+    const step = rafterStep(p);
+    const F = [];
+    m.roofs.forEach((r) => (r.faces || []).forEach((f) => { if (!f.P2) f.P2 = f.pts.map((q) => [q[0], q[1]]); F.push(f); }));
+    // uždengta: po kito šlaito (to paties stogo – visada; kito stogo – kai skirtumas < 50 cm arba jo sienų viduje; žemesnis stogas po karnizu lieka)
+    const hides = (g, q, z, f) => { if (!inConvex(g.P2, q)) return false; const dz = Z(g.pl, q) - z; if (dz <= 2) return false; return g.roof === f.roof || dz < 50 || (q[0] > g.wr[0] + 3 && q[0] < g.wr[2] - 3 && q[1] > g.wr[1] + 3 && q[1] < g.wr[3] - 3); };
+    const out = { step, roofs: [], total: null };
+    m.roofs.forEach((r) => {
+      if (!r.pitched || r.legacy || !(r.faces || []).length) return;
+      const R = r.R || {};
+      const ov = R.overhang != null ? R.overhang : 50;
+      const faces = [];
+      let spanMax = 0;
+      r.faces.forEach((f) => {
+        const d = f.dir, e = [-d[1], d[0]], cs = Math.cos(f.pitch * DEG);
+        const P = f.P2;
+        const pe = P.map((q) => q[0] * e[0] + q[1] * e[1]);
+        const s0 = Math.min(...pe), s1 = Math.max(...pe);
+        const ar = polyA(P) > 0 ? 1 : -1;
+        const bb = bbox2(P);
+        const cand = F.filter((g) => (g.roof !== f.roof || g.rect !== f.rect) && (g._bb || (g._bb = bbox2(g.P2))) && g._bb[0] < bb[2] && g._bb[2] > bb[0] && g._bb[1] < bb[3] && g._bb[3] > bb[1]);
+        // gegnė padėtyje sv: matomas ilgis plane ir galai
+        const at = (sv) => {
+          let t0 = -1e9, t1 = 1e9;
+          const q0 = [e[0] * sv, e[1] * sv];
+          for (let i = 0; i < P.length; i++) {
+            const a = P[i], b = P[(i + 1) % P.length];
+            const ni = [-(b[1] - a[1]) * ar, (b[0] - a[0]) * ar];
+            const num = ni[0] * (q0[0] - a[0]) + ni[1] * (q0[1] - a[1]), den = ni[0] * d[0] + ni[1] * d[1];
+            if (Math.abs(den) < 1e-12) { if (num < 0) t1 = -1e9; continue; }
+            const t = -num / den;
+            if (den > 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+          }
+          if (!(t1 - t0 > 1)) return null;
+          const ns = Math.max(2, Math.ceil((t1 - t0) / 10));
+          let vis = 0, a0 = null, b0 = null;
+          for (let i = 0; i < ns; i++) {
+            const t = t0 + ((i + 0.5) / ns) * (t1 - t0), q = [q0[0] + d[0] * t, q0[1] + d[1] * t];
+            if (!cand.length || !cand.some((g) => hides(g, q, Z(f.pl, q), f))) { vis += (t1 - t0) / ns; if (a0 == null) a0 = t - (t1 - t0) / ns / 2; b0 = t + (t1 - t0) / ns / 2; }
+          }
+          return vis > 0.5 ? { vis, a: [q0[0] + d[0] * a0, q0[1] + d[1] * a0], b: [q0[0] + d[0] * b0, q0[1] + d[1] * b0] } : null;
+        };
+        // matoma šlaito dalis išilgai karnizo (gegnės išdėstomos tik joje: nuo krašto iki krašto, tolygiai, žingsnis ≤ step)
+        let v0 = null, v1 = null;
+        if (!cand.length) { v0 = s0 + 0.5; v1 = s1 - 0.5; }
+        else {
+          // grubiai kas 20 cm, kraštai patikslinami iki 1 cm
+          let a1 = null, b1 = null;
+          for (let sv = s0 + 0.5; sv <= s1 - 0.5; sv += 20) if (at(sv)) { if (a1 == null) a1 = sv; b1 = sv; }
+          if (a1 != null) {
+            let lo = Math.max(s0 + 0.5, a1 - 20), hi = a1; while (hi - lo > 1) { const mid = (lo + hi) / 2; if (at(mid)) hi = mid; else lo = mid; } v0 = hi;
+            lo = b1; hi = Math.min(s1 - 0.5, b1 + 20); if (at(hi)) lo = hi; while (hi - lo > 1) { const mid = (lo + hi) / 2; if (at(mid)) lo = mid; else hi = mid; } v1 = lo;
+          }
+        }
+        const raf = [];
+        if (v0 != null) {
+          const n = Math.max(1, Math.ceil((v1 - v0) / step - 1e-6));
+          for (let k = 0; k <= n; k++) {
+            const r0 = at(v0 + ((v1 - v0) * k) / n);
+            if (!r0 || r0.vis < 30) continue;
+            raf.push({ a: r0.a, b: r0.b, plan: r0.vis, len: r0.vis / cs });
+            spanMax = Math.max(spanMax, r0.vis - ov);
+          }
+        }
+        faces.push({ uid: f.uid, pitch: f.pitch, dir: d, rafters: raf, n: raf.length, len: raf.reduce((a, q) => a + q.len, 0) });
+      });
+      const sec = rafterSec(Math.max(100, spanMax), step);
+      const hsec = { b: sec.b + 25, h: sec.h + 25 };
+      hsec.name = secName(hsec.b, hsec.h);
+      const L = r.lines || {};
+      const mem = (arr) => (arr || []).filter((q) => len3(q.a, q.b) >= 30);
+      const hips = mem(L.hip), vals = mem(L.valley);
+      const sumL = (arr) => arr.reduce((a, q) => a + len3(q.a, q.b), 0) / 100;
+      const q = r.q || {};
+      const nR = faces.reduce((a, f) => a + f.n, 0), lenR = faces.reduce((a, f) => a + f.len, 0) / 100;
+      const hipL = sumL(hips), valL = sumL(vals);
+      const area = q.area || 0;
+      const ck = COVER_KIND(R.cover || p.roof.cover);
+      const bStep = ck === 'tile' ? 0.33 : 0.35;
+      const res = {
+        id: r.id, label: r.id === 'main' ? 'Pagrindinis stogas' : partLabel(p, R), step, ov,
+        faces, sec, hsec, spanMax,
+        rafters: { n: nR, len: lenR, m3: lenR * (sec.b / 1000) * (sec.h / 1000) },
+        hips: { n: hips.length, len: hipL, m3: hipL * (hsec.b / 1000) * (hsec.h / 1000), segs: hips },
+        valleys: { n: vals.length, len: valL, m3: valL * (hsec.b / 1000) * (hsec.h / 1000), segs: vals },
+        battens: area / bStep, battenStep: bStep, counter: lenR, membrane: area * 1.1, area,
+        cover: ck, tiles: ck === 'tile' ? Math.ceil(area * 10.5) : 0, sheets: ck === 'sheet' ? area * 1.07 : 0,
+        ridgeVent: (q.ridge || 0) + (q.hip || 0),
+      };
+      res.m3 = res.rafters.m3 + res.hips.m3 + res.valleys.m3;
+      out.roofs.push(res);
+    });
+    const T0 = { n: 0, len: 0, m3: 0, battens: 0, counter: 0, membrane: 0, ridgeVent: 0, hips: 0, valleys: 0 };
+    out.roofs.forEach((r) => { T0.n += r.rafters.n; T0.len += r.rafters.len; T0.m3 += r.m3; T0.battens += r.battens; T0.counter += r.counter; T0.membrane += r.membrane; T0.ridgeVent += r.ridgeVent; T0.hips += r.hips.n; T0.valleys += r.valleys.n; });
+    out.total = T0;
+    m._st = out;
+    return out;
+  }
   const partLabel = (p, R) => {
     const rooms = (R.rooms || []).map((id) => p.rooms.find((r) => r.id === id)).filter(Boolean);
     const nm = rooms.map((r) => r.name || (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa');
@@ -627,7 +744,7 @@
 
   N.RoofGeo = {
     MODEL_TYPES, PART_TYPES, FINISHES, EDGE_MODES, DIRS: SIDE_DIR, FALL_PCT, PARAPET_DEF,
-    model, parts, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine,
+    model, parts, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
     /** Brėžiniams (drawings.js roofFaces): įrašo stogų paviršius per pateiktas funkcijas. Grąžina true, jei pagrindinis stogas nubraižytas. */
     drawInto(p, h) {
       const m = model(p);

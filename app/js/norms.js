@@ -6,6 +6,7 @@
 (function () {
   const N = (window.N = window.N || {});
   const G = N.G;
+  const tr = (s, v) => (N.t ? N.t(s, v) : s); // vertimas (i18n.js); lietuviškai – tas pats tekstas
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const f1 = (v) => N.fmtN(v, 1);
 
@@ -510,7 +511,7 @@
           const other = rs.find((r) => r.type !== 'garage');
           if (gar && other && dt.style !== 'garage') {
             if (SLEEP.includes(other.type)) add('įspėjimas', 'garage', 'Garažas jungiasi su miegamuoju', `Durys iš garažo veda tiesiai į ${rnm(other)}. Garažas turi būti atskirtas nuo miegamųjų – įėjimas per prieškambarį, koridorių ar techninę patalpą (priešgaisrinės taisyklės).`, 'Perkelkite duris į koridorių ar prieškambarį.', li, other.id);
-            else add('patarimas', 'garage', 'Durys iš garažo', `Durys tarp garažo ir ${rnm(other)} turi būti priešgaisrinės (EI 30), sandarios ir savaime užsidarančios, kad į namą nepatektų dūmai ir išmetamosios dujos; siena tarp garažo ir namo – ne mažiau kaip REI 30 (priešgaisrinės taisyklės).`, 'Užsakykite priešgaisrines EI 30 duris su durų pritraukėju.', li, other.id);
+            else if (!dt.fire) add('patarimas', 'garage', 'Durys iš garažo', `Durys tarp garažo ir ${rnm(other)} turi būti priešgaisrinės (EI 30), sandarios ir savaime užsidarančios, kad į namą nepatektų dūmai ir išmetamosios dujos; siena tarp garažo ir namo – ne mažiau kaip REI 30 (priešgaisrinės taisyklės).`, 'Užsakykite priešgaisrines EI 30 duris su durų pritraukėju.', li, other.id, { fx: { k: 'firedoor', id: x.o.id } });
           }
         }
       });
@@ -1023,7 +1024,7 @@
   /* ---------- Normų ataskaita: visos taisyklės su būsena ---------- */
   const has3 = (p, t) => indoor(p).some((r) => r.type === t);
   // [pavadinimas, radinių kodai, šaltinis (STR ir punktas), ar taikoma, paaiškinimas paprastai]
-  const S12 = 'STR 2.02.12:2026', S09 = 'STR 2.02.09:2005';
+  const S12 = 'STR 2.02.12:2026', S09 = 'STR 2.02.09:2005', GSPR = 'Gaisrinės saugos pagrindiniai reikalavimai (PAGD 2010-12-07 Nr. 1-338)';
   const CHECKS = [
     ['Patalpų aukštis', ['height'], `${S12} 43 p. 1 lentelė (kambarys ≥ 2,5 m, pagalbinės ≥ 2,2 m); ${S09} 14 p., 4 priedas`, () => true,
       'Lubos turi būti pakankamai aukštos, kad kambaryje būtų patogu ir užtektų oro: gyvenamuosiuose kambariuose ir virtuvėje – bent 2,5 m, pagalbinėse patalpose – bent 2,2 m.'],
@@ -1039,7 +1040,7 @@
       'Bent į vieną gyvenamąjį kambarį (didesniame name – į du) turi patekti tiesioginė saulė. Tikriname, ar yra langų į pietryčius–pietvakarius.'],
     ['Vėdinimas be langų esančiose patalpose', ['vent'], `${S12} 27 p. → STR 2.09.02:2005; HN 42:2009`, () => true,
       'Vonioje, WC, virtuvėje ir skalbykloje susidaro drėgmė ir kvapai. Jei nėra lango, juos turi šalinti ventiliacija, pvz., rekuperatorius.'],
-    ['Evakuaciniai langai miegamuosiuose', ['escape'], 'Gaisrinės saugos pagrindiniai reikalavimai (punktas – patikrinti)', (p) => indoor(p).some((r) => SLEEP.includes(r.type) && r.level >= 1),
+    ['Evakuaciniai langai miegamuosiuose', ['escape'], 'Gyvenamųjų pastatų gaisrinės saugos taisyklės (PAGD 2011-02-22 Nr. 1-64; punktas – patikrinti); evakuacinio lango matmenys – rekomendacija', (p) => indoor(p).some((r) => SLEEP.includes(r.type) && r.level >= 1),
       'Jei gaisras užtvers laiptus, iš antro aukšto miegamojo turi būti galima išlipti pro langą: atidaroma varčia bent 0,5 × 0,8 m, palangė ne aukščiau 1,2 m.'],
     ['Virtuvė', ['kitchen'], `${S12} 42.2 p.; ${S09} 12.2 p.`, () => true,
       'Gyvenamajame name turi būti virtuvė arba virtuvės zona svetainėje.'],
@@ -1051,7 +1052,7 @@
       'Aukštas cokolis reiškia laiptelius prie įėjimo. Vežimėliui ar riedančiam lagaminui patogiau, kai įėjimas žemas arba yra pandusas.'],
     ['Durų pločiai', ['doorw'], `${S12} 35.6 p. (bekliūtis durų plotis ≥ 0,85 m); ${S09} 47.12 p.; kambarių durims 80 cm – rekomendacija`, () => true,
       'Pro siauras duris sunku įnešti baldus ir pravažiuoti vežimėliu. Lauko durų laisvas praėjimas turi būti bent 0,85 m (durys ~95–100 cm), kambarių durys – bent 80 cm.'],
-    ['Garažo atskyrimas (EI 30 durys)', ['garage'], 'Gaisrinės saugos pagrindiniai reikalavimai (punktas – patikrinti)', (p) => has3(p, 'garage'),
+    ['Garažo atskyrimas (EI 30 durys)', ['garage'], `${S12} 56–57 p. (garažas gyvenamajame pastate, vėdinimas); ${GSPR}; EI 30 durys ir REI 30 siena – Gyvenamųjų pastatų gaisrinės saugos taisyklės (PAGD 2011-02-22 Nr. 1-64; punktas – patikrinti)`, (p) => has3(p, 'garage'),
       'Garaže gali kilti gaisras, kaupiasi išmetamosios dujos. Durys į namą turi būti priešgaisrinės ir sandarios, o miegamasis neturi jungtis tiesiai su garažu.'],
     ['Laiptai tarp aukštų', ['stairs'], `${S12} 34 p. (patekimas)`, (p) => allLevels(p).length > 1,
       'Į kiekvieną aukštą turi vesti laiptai.'],
@@ -1065,7 +1066,7 @@
       'Namas turi visas tilpti savo sklype.'],
     ['Atstumas iki sklypo ribos pagal aukštį', ['boundary'], `${S12} 10 p. (3 m; aukštesniems nei 8,5 m – +0,5 m kiekvienam metrui); STR 1.05.01:2017`, (p) => !!p.site,
       'Arčiau nei 3 m nuo kaimyno sklypo ribos statyti galima tik su jo raštišku sutikimu; aukštesniam nei 8,5 m namui atstumas didėja.'],
-    ['Priešgaisriniai atstumai iki kaimynų', ['fire'], 'Gaisrinės saugos pagrindiniai reikalavimai (atstumai – patikrinti)', (p) => !!(p.site && p.site.neighbors),
+    ['Priešgaisriniai atstumai iki kaimynų', ['fire'], `${GSPR} 92 p., 6 lentelė (6–15 m pagal atsparumo ugniai laipsnį); 93.2–93.3 p. (vienbučiams viename sklype nenormuojama; skirtinguose – galima neišlaikyti, jei neviršijamas gaisrinio skyriaus plotas)`, (p) => !!(p.site && p.site.neighbors),
       'Kad gaisras neperšoktų į kaimyno namą, tarp namų turi būti pakankamas atstumas arba priešgaisrinė siena.'],
     ['Namo aukštis (≤ 8,5 m)', ['height8'], `Detalusis planas; ${S12} 10 p.`, () => true,
       'Daugelis detaliųjų planų leidžia individualų namą iki 8,5 m aukščio. Savo sklypo ribą rasite sklypo reglamente.'],
@@ -1075,9 +1076,9 @@
       'Nauji namai turi būti A++ klasės: gerai apšiltinti, sandarūs ir didelę energijos dalį gauti iš atsinaujinančių šaltinių (šilumos siurblio, saulės).'],
     ['Katilinė (dujos ar granulės)', ['boiler'], `${S12} 38 p. → Dujų sistemų pastatuose įrengimo taisyklės; granulėms – gaisrinės saugos reikalavimai (punktas – patikrinti)`, (p) => ['INZ-22', 'INZ-33'].includes((p.utilities || {}).heat),
       'Dujiniam ar granulių katilui reikia pakankamai erdvios patalpos prie išorinės sienos – orui įtekėti ir dūmtraukiui.'],
-    ['Dūmtraukis ir kuras', ['chimney'], 'Gaisrinės saugos pagrindiniai reikalavimai (punktas – patikrinti)', (p) => ['INZ-22', 'INZ-33'].includes((p.utilities || {}).heat),
+    ['Dūmtraukis ir kuras', ['chimney'], `${GSPR} 38.3 p. (židiniai, krosnys, jų dūmtraukiai ir šildymo prietaisai neturi kelti gaisro pavojaus); išsamiau – Bendrosios gaisrinės saugos taisyklės`, (p) => ['INZ-22', 'INZ-33'].includes((p.utilities || {}).heat),
       'Katilui reikia tinkamo dūmtraukio, o granulėms – vietos kurui laikyti.'],
-    ['Dūmų detektoriai', ['smoke'], 'Gaisrinės saugos pagrindiniai reikalavimai (autonominiai dūmų detektoriai; punktas – patikrinti)', () => true,
+    ['Dūmų detektoriai', ['smoke'], 'Bendrosios gaisrinės saugos taisyklės (autonominiai dūmų detektoriai visuose būstuose be gaisro signalizacijos nuo 2018-05-01, bent vienas kiekviename aukšte; punktas – patikrinti)', () => true,
       'Dūmų detektorius pažadina, kai kyla gaisras. Kiekviename aukšte turi būti bent vienas, geriausia – koridoriuje prie miegamųjų.'],
   ];
   const ST = { klaida: 'Klaida', 'įspėjimas': 'Įspėjimas', patarimas: 'Patarimas' };
@@ -1089,7 +1090,7 @@
       const items = list.filter((f) => codes.includes(f.code));
       const sev = ord.find((s) => items.some((f) => f.severity === s)) || null;
       const on = items.length || applies(p);
-      return { name, ref, plain, codes, sev, status: sev ? ST[sev] : on ? 'Atitinka' : 'Netaikoma', items };
+      return { name: tr(name), ref, plain: tr(plain), codes, sev, status: sev ? ST[sev] : on ? 'Atitinka' : 'Netaikoma', items };
     });
   }
   const csvCell = (v) => { const t = String(v == null ? '' : v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
@@ -1185,6 +1186,7 @@
     if (x.k === 'stairw') return `Praplatinti laiptus iki ${x.w} cm`;
     if (x.k === 'steep') return `Pailginti laiptus iki ${x.d} cm`;
     if (x.k === 'improve') return improveCands(p).some((c) => c[0] === x.key) ? 'Taikyti: ' + x.name : null;
+    if (x.k === 'firedoor') return opById(p, x.id) && N.DOOR_TYPES['int-fire'] ? 'Pakeisti į EI 30 duris' : null;
     if (x.k === 'smoke') return x.levels.length > 1 ? `Pridėti ${x.levels.length} dūmų detektorius` : 'Pridėti dūmų detektorių';
     return null;
   }
@@ -1200,6 +1202,7 @@
     else if (x.k === 'escape') { const q = escapePlan(p, x.id); Object.assign(q.o, { style: q.style, w: q.w, h: q.h, sill: q.sill }); }
     else if (x.k === 'recup') p.utilities = Object.assign({}, p.utilities || {}, { recup: true });
     else if (x.k === 'stairw' || x.k === 'steep') { const s = p.items.find((it) => it.id === x.id); if (!s) return false; if (x.k === 'stairw') s.w = x.w; else s.d = x.d; }
+    else if (x.k === 'firedoor') opById(p, x.id).type = 'int-fire';
     else if (x.k === 'smoke') x.levels.forEach((li) => {
       const rs = indoor(p, li).slice().sort((a, b) => (['hall', 'corridor'].includes(b.type) - ['hall', 'corridor'].includes(a.type)) || G.absArea(b.pts) - G.absArea(a.pts));
       if (!rs.length) return;
@@ -1296,7 +1299,7 @@
       const r = p.rooms.find((q) => q.id === id);
       if (!r || r.level !== li) return;
       const pts = r.pts.map((v) => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' ');
-      const tip = JSON.stringify(list.map((f) => { const ru = ruleOf(f.code); return [f.severity, f.title, ru ? ru[0] : '', f.val || '', f.lim || '', ru ? ru[2] : '']; }));
+      const tip = JSON.stringify(list.map((f) => { const ru = ruleOf(f.code); return [f.severity, f.title, ru ? tr(ru[0]) : '', f.val || '', f.lim || '', ru ? ru[2] : '']; }));
       const c = G.centroid(r.pts), b = G.bbox(r.pts);
       // ženklas – kairiajame viršutiniame patalpos kampe, kad neuždengtų pavadinimo
       const bx = Math.min(c[0], b.x0 + 26 / s + 6), by = Math.min(c[1], b.y0 + 26 / s + 6);
@@ -1421,8 +1424,8 @@
   function findingExtra(p, f, attr) {
     const ru = ruleOf(f.code), lab = fixLabel(p, f);
     let h = '<div class="nfx">';
-    if (lab) h += `<button class="btn sm nfix" ${attr} title="Vienas atšaukimo žingsnis (Ctrl+Z)">Pataisyti: ${esc(lab)}</button>`;
-    if (ru) h += `<details class="nwhy"><summary>Kodėl?</summary><p>${esc(ru[4])}</p><small>Šaltinis: ${esc(ru[2])}</small></details>`;
+    if (lab) h += `<button class="btn sm nfix" ${attr} title="${esc(tr('Vienas atšaukimo žingsnis (Ctrl+Z)'))}">${esc(tr('Pataisyti:'))} ${esc(tr(lab))}</button>`;
+    if (ru) h += `<details class="nwhy"><summary>${esc(tr('Kodėl?'))}</summary><p>${esc(tr(ru[4]))}</p><small>${esc(tr('Šaltinis:'))} ${esc(ru[2])}</small></details>`;
     return h + '</div>';
   }
   const opt = (v, cur, label) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${label}</option>`;

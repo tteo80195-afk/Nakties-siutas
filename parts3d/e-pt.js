@@ -5,27 +5,40 @@
      filtruojama 5 kartus didėjančiu žingsniu (1…16 px) su normalės, gylio ir šviesumo/dispersijos svoriais,
      tada vėl padauginama iš albedo. */
   const PTD_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  // albedo – vienas mėginys pikselio centre (su mip lygiais, kaip PT tekstūros);
+  // normalės ir gylis sukaupti iš 8 subpikselinių poslinkių: tN.rgb – supakuotų normalių suma, .a – skaičius;
+  // tZ.r – gylio suma, .g – skaičius, .b – gylio kvadratų suma. Iš jų atpažįstami kraštai (pikselyje kelios plokštumos),
+  // kur PT vaizdas jau sumaišytas su kraštų glotninimu – ten filtruoto rezultato nenaudojame.
   const PTD_COMMON = `
-    uniform sampler2D tAlb; uniform sampler2D tG; uniform vec2 px;
+    uniform sampler2D tAlb; uniform sampler2D tN; uniform sampler2D tZ; uniform vec2 px; uniform float invJ;
     varying vec2 vUv;
     float lumi(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+    vec4 albAt(vec2 q){ return texture2D(tAlb, q); }
+    float edgeAt(vec2 q){
+      vec4 n = texture2D(tN, q); vec3 z = texture2D(tZ, q).rgb;
+      float cov = z.y * invJ;
+      float nl = length(n.rgb / max(n.a, 1e-3) * 2.0 - 1.0);
+      float zm = z.x / max(z.y, 1e-3), zs = sqrt(max(0.0, z.z / max(z.y, 1e-3) - zm * zm));
+      return clamp(max(max((1.0 - cov) * 4.0, (0.995 - nl) * 40.0), (zs / max(zm, 1e-3) - 0.004) * 150.0), 0.0, 1.0);
+    }
+    vec4 geoAt(vec2 q){ vec4 n = texture2D(tN, q); vec2 z = texture2D(tZ, q).rg; return vec4(normalize(n.rgb / max(n.a, 1e-3) * 2.0 - 1.0), z.x / max(z.y, 1e-3)); }
   `;
   // 0: demoduliacija + erdvinė dispersija + pavienių šviesių taškų (fireflies) apkarpymas
   const PTD_DEMOD = PTD_COMMON + `
     uniform sampler2D tColor;
     void main(){
-      vec4 a = texture2D(tAlb, vUv);
+      vec4 a = albAt(vUv);
       vec3 c = texture2D(tColor, vUv).rgb;
       if (a.a < 0.5) { gl_FragColor = vec4(c, 0.0); return; }
-      vec4 g = texture2D(tG, vUv);
+      vec4 g = geoAt(vUv);
       vec3 irr = c / max(a.rgb, vec3(0.03));
       float lc = lumi(irr);
       float s1 = 0.0, s2 = 0.0, sw = 0.0, n1 = 0.0, n2 = 0.0, nw = 0.0;
       for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
         vec2 q = vUv + vec2(float(x), float(y)) * px;
-        vec4 aq = texture2D(tAlb, q);
+        vec4 aq = albAt(q);
         if (aq.a < 0.5) continue;
-        vec4 gq = texture2D(tG, q);
+        vec4 gq = geoAt(q);
         float w = pow(max(0.0, dot(g.xyz, gq.xyz)), 16.0) * exp(-abs(g.w - gq.w) / (0.02 * g.w + 1e-3));
         float l = lumi(texture2D(tColor, q).rgb / max(aq.rgb, vec3(0.03)));
         s1 += w * l; s2 += w * l * l; sw += w;
@@ -45,10 +58,10 @@
   const PTD_ATROUS = PTD_COMMON + `
     uniform sampler2D tIn; uniform float stepW; uniform float sigL;
     void main(){
-      vec4 a = texture2D(tAlb, vUv);
+      vec4 a = albAt(vUv);
       vec4 cp = texture2D(tIn, vUv);
       if (a.a < 0.5) { gl_FragColor = cp; return; }
-      vec4 g = texture2D(tG, vUv);
+      vec4 g = geoAt(vUv);
       float lp = lumi(cp.rgb);
       // dispersija – šiek tiek suvidurkinta (kaip SVGF)
       float vs = 0.0, vw = 0.0;
@@ -63,10 +76,10 @@
         vec2 o = vec2(float(x), float(y)) * stepW;
         vec2 q = vUv + o * px;
         if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) continue;
-        vec4 aq = texture2D(tAlb, q);
+        vec4 aq = albAt(q);
         if (aq.a < 0.5) continue;
         vec4 cq = texture2D(tIn, q);
-        vec4 gq = texture2D(tG, q);
+        vec4 gq = geoAt(q);
         float wn = pow(max(0.0, dot(g.xyz, gq.xyz)), 64.0);
         float wz = exp(-abs(g.w - gq.w) / (0.004 * g.w * max(1.0, length(o)) + 1e-3));
         float wl = exp(-abs(lp - lumi(cq.rgb)) / (sigL * sd + 1e-3));
@@ -78,85 +91,102 @@
     }`;
   // pabaiga: vėl padauginame iš albedo
   const PTD_REMOD = PTD_COMMON + `
-    uniform sampler2D tIn; uniform sampler2D tColor;
+    uniform sampler2D tIn; uniform sampler2D tColor; uniform float edgeMix;
     void main(){
-      vec4 a = texture2D(tAlb, vUv);
+      vec4 a = albAt(vUv);
       vec3 f = texture2D(tIn, vUv).rgb;
-      gl_FragColor = vec4(a.a < 0.5 ? texture2D(tColor, vUv).rgb : f * max(a.rgb, vec3(0.03)), 1.0);
+      vec3 raw = texture2D(tColor, vUv).rgb;
+      gl_FragColor = vec4(a.a < 0.5 ? raw : mix(f * max(a.rgb, vec3(0.03)), raw, edgeAt(vUv) * edgeMix), 1.0);
     }`;
-  const PTD_GBUF_VS = `
-    varying vec3 vN; varying float vD;
-    void main(){
-      vN = normalize(mat3(modelMatrix) * normal);
-      vec4 mv = modelViewMatrix * vec4(position, 1.0);
-      vD = -mv.z;
-      gl_Position = projectionMatrix * mv;
-    }`;
-  const PTD_GBUF_FS = `
-    varying vec3 vN; varying float vD;
-    void main(){ vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(n, vD); }`;
+  const PTD_Z_VS = `
+    varying float vD;
+    void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+  const PTD_Z_FS = `varying float vD; void main(){ gl_FragColor = vec4(vD, 1.0, vD * vD, 1.0); }`;
 
+  function ptHalton(i, b) { let f = 1, x = 0; while (i > 0) { f /= b; x += f * (i % b); i = Math.floor(i / b); } return x; }
   /** Sukuria triukšmo šalintuvą PT vaizdui. view – N.View3D, cam – PT kamera; paslėpti stiklą (pro jį matosi kas už jo). */
   function ptMakeDenoiser(view, r, cam, W, H) {
     const T3 = T;
     const opt = { type: T3.HalfFloatType, depthBuffer: false, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter };
-    const albRT = new T3.WebGLRenderTarget(W, H, { type: T3.HalfFloatType, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter });
-    const gRT = new T3.WebGLRenderTarget(W, H, { type: T3.FloatType, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter });
+    const nearest = { minFilter: T3.NearestFilter, magFilter: T3.NearestFilter };
+    const albRT = new T3.WebGLRenderTarget(W, H, Object.assign({ type: T3.HalfFloatType }, nearest));
+    const nRT = new T3.WebGLRenderTarget(W, H, Object.assign({ type: T3.HalfFloatType }, nearest));
+    const zRT = new T3.WebGLRenderTarget(W, H, Object.assign({ type: T3.FloatType }, nearest));
     const ping = [new T3.WebGLRenderTarget(W, H, opt), new T3.WebGLRenderTarget(W, H, opt)];
     const outRT = new T3.WebGLRenderTarget(W, H, opt);
     const scene = view.scene;
-    // --- pagalbiniai buferiai ---
+    const J = 8;
+    // --- pagalbiniai buferiai (albedo, normalės, gylis) ---
     const glassMats = new Set([MATS.glass(), view._litGlass].filter(Boolean));
     const isGlass = (m) => glassMats.has(m) || (m.transmission || 0) > 0.5 || (m.transparent && m.opacity < 0.5);
-    const swaps = [], hidden = [], albCache = new Map();
+    const objs = [], hidden = [], albCache = new Map(), nCache = new Map();
     scene.traverseVisible((o) => {
       if (!(o.isMesh || o.isLine || o.isPoints)) return;
       const m = o.material;
-      if (Array.isArray(m) || !m) { hidden.push(o); return; }
-      if (isGlass(m)) { hidden.push(o); return; }
-      let am = albCache.get(m);
+      // linijų ir taškų PT nepiešia, stiklas – permatomas
+      if (!o.isMesh || Array.isArray(m) || !m || isGlass(m)) { hidden.push(o); return; }
+      let am = albCache.get(m), nm = nCache.get(m);
       if (!am) {
-        am = o.isMesh ? new T3.MeshBasicMaterial({ color: m.color ? m.color.clone() : new T3.Color(1, 1, 1), map: m.map || null, side: m.side, alphaTest: m.alphaTest || 0, alphaMap: m.alphaMap || null })
-          : new T3.LineBasicMaterial({ color: m.color ? m.color.clone() : new T3.Color(1, 1, 1) });
+        am = new T3.MeshBasicMaterial({ color: m.color ? m.color.clone() : new T3.Color(1, 1, 1), map: m.map || null, side: m.side, alphaTest: m.alphaTest || 0, alphaMap: m.alphaMap || null });
         am.toneMapped = false;
-        if (m.map && am.map) am.map = m.map;
         albCache.set(m, am);
+        // geometrinės normalės (be normalių žemėlapio – jo smulkmenos sustabdytų filtrą)
+        nm = new T3.MeshNormalMaterial({ side: m.side, flatShading: !!m.flatShading, alphaTest: m.alphaTest || 0 });
+        nm.blending = T3.AdditiveBlending;
+        nCache.set(m, nm);
       }
-      swaps.push([o, m, am]);
+      objs.push([o, m, am, nm]);
     });
     const oldBg = scene.background, oldOv = scene.overrideMaterial, oldClear = r.getClearColor(new T3.Color()), oldA = r.getClearAlpha();
-    const oldTM = r.toneMapping;
+    const zm = new T3.ShaderMaterial({ vertexShader: PTD_Z_VS, fragmentShader: PTD_Z_FS, side: T3.DoubleSide, blending: T3.AdditiveBlending });
+    const accum = (rt, n) => {
+      r.setRenderTarget(rt);
+      r.setClearColor(0x000000, 0);
+      r.clear();
+      if (n === 1) { r.render(scene, cam); return; }
+      const ac = r.autoClear;
+      r.autoClear = false;
+      for (let j = 0; j < n; j++) {
+        const jx = ptHalton(j + 1, 2) - 0.5, jy = ptHalton(j + 1, 3) - 0.5;
+        cam.setViewOffset(W, H, jx, jy, W, H);
+        r.clear(false, true, false);
+        r.render(scene, cam);
+      }
+      r.autoClear = ac;
+      cam.clearViewOffset();
+    };
     try {
       scene.background = null;
       hidden.forEach((o) => (o.visible = false));
-      swaps.forEach(([o, m, am]) => (o.material = am));
-      r.setClearColor(0x000000, 0);
-      r.setRenderTarget(albRT); r.clear(); r.render(scene, cam);
-      swaps.forEach(([o, m]) => (o.material = m));
-      const gm = new T3.ShaderMaterial({ vertexShader: PTD_GBUF_VS, fragmentShader: PTD_GBUF_FS, side: T3.DoubleSide });
-      scene.overrideMaterial = gm;
-      r.setRenderTarget(gRT); r.clear(); r.render(scene, cam);
-      gm.dispose();
+      objs.forEach(([o, m, am]) => (o.material = am));
+      accum(albRT, 1);
+      objs.forEach(([o, m, am, nm]) => (o.material = nm));
+      accum(nRT, J);
+      objs.forEach(([o, m]) => (o.material = m));
+      scene.overrideMaterial = zm;
+      accum(zRT, J);
     } finally {
-      swaps.forEach(([o, m]) => (o.material = m));
+      cam.clearViewOffset();
+      objs.forEach(([o, m]) => (o.material = m));
       hidden.forEach((o) => (o.visible = true));
       scene.overrideMaterial = oldOv;
       scene.background = oldBg;
       r.setClearColor(oldClear, oldA);
-      r.toneMapping = oldTM;
       r.setRenderTarget(null);
-      albCache.forEach((am) => am.dispose());
+      albCache.forEach((x) => x.dispose());
+      nCache.forEach((x) => x.dispose());
+      zm.dispose();
     }
     // --- filtras ---
     const px = new T3.Vector2(1 / W, 1 / H);
     const mk = (fs, extra) => {
-      const m = new T3.ShaderMaterial({ vertexShader: PTD_VS, fragmentShader: fs, depthTest: false, depthWrite: false, blending: T3.NoBlending, uniforms: Object.assign({ tAlb: { value: albRT.texture }, tG: { value: gRT.texture }, px: { value: px } }, extra) });
+      const m = new T3.ShaderMaterial({ vertexShader: PTD_VS, fragmentShader: fs, depthTest: false, depthWrite: false, blending: T3.NoBlending, uniforms: Object.assign({ tAlb: { value: albRT.texture }, tN: { value: nRT.texture }, tZ: { value: zRT.texture }, px: { value: px }, invJ: { value: 1 / J } }, extra) });
       m.toneMapped = false;
       return m;
     };
     const mDemod = mk(PTD_DEMOD, { tColor: { value: null } });
     const mAt = mk(PTD_ATROUS, { tIn: { value: null }, stepW: { value: 1 }, sigL: { value: 4 } });
-    const mRe = mk(PTD_REMOD, { tIn: { value: null }, tColor: { value: null } });
+    const mRe = mk(PTD_REMOD, { tIn: { value: null }, tColor: { value: null }, edgeMix: { value: 1 } });
     const qs = new T3.Scene(), qc = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const quad = new T3.Mesh(new T3.PlaneGeometry(2, 2), mDemod);
     quad.frustumCulled = false;
@@ -164,7 +194,6 @@
     const pass = (mat, target) => { quad.material = mat; r.setRenderTarget(target); r.render(qs, qc); };
     return {
       albedo: albRT.texture,
-      gbuf: gRT.texture,
       /** Grąžina išvalytą tiesinę spalvą (tekstūra). */
       run(src, iters = 5) {
         const sc = r.getScissorTest();
@@ -186,7 +215,7 @@
         return outRT.texture;
       },
       dispose() {
-        [albRT, gRT, ping[0], ping[1], outRT].forEach((t) => t.dispose());
+        [albRT, nRT, zRT, ping[0], ping[1], outRT].forEach((t) => t.dispose());
         [mDemod, mAt, mRe].forEach((m) => m.dispose());
         quad.geometry.dispose();
       },

@@ -84,6 +84,8 @@
   }
   const CSS = `.room{stroke:none}.zone{opacity:.8}.we{fill:#1b1d22}.wi{fill:#4b505a}.cut{fill:#fff}.ol{fill:none;stroke:#424955;stroke-width:1.2}.lf{stroke-width:2.2}.oa{fill:none;stroke:#424955;stroke-width:1;stroke-dasharray:4 3}.og2{stroke:#4f9de0;stroke-width:1.4}.fs{fill:#fff;stroke:#424955;stroke-width:1}.fl2{fill:none;stroke:#424955;stroke-width:.8}.gl2{stroke:#4f9de0;stroke-width:2}.rug{fill:rgba(0,0,0,.04);stroke:#424955;stroke-width:.6;stroke-dasharray:3 2}.tree{fill:rgba(79,138,58,.3);stroke:#4f8a3a}.tree2{fill:rgba(79,138,58,.2)}.tl{stroke:#4f8a3a;stroke-width:.6}.roofs{fill:rgba(90,90,90,.1);stroke:#424955}.el{fill:#fff;stroke:#ff5a1f}.elw{stroke:#ff5a1f}.lt{fill:rgba(255,200,60,.25);stroke:#c99a1c}.arr{fill:none;stroke:#111;stroke-width:1.2}.void rect{fill:none;stroke:#424955;stroke-dasharray:6 4}.void line{stroke:#424955;stroke-dasharray:6 4}.lb{text-anchor:middle;font-family:Helvetica,Arial,sans-serif;fill:#111317}.mu2{fill:#5d6573}.ghost{display:none}.orph{fill:#d4351c}`;
 
+  // bendri įrankiai kitiems PDF moduliams (pdf-client.js)
+  N._pdfLib = { loadPdf, loadFont, svgToPng, toJpeg, cropJpeg, ascii, uni, CSS };
   /* ---------- Parinktys ---------- */
   const SECTIONS = [
     ['galerija', 'Galerija (3D vaizdai)'],
@@ -106,7 +108,8 @@
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const html = `<h2>PDF pristatymas</h2><p class="mu">Klientui skirtas dokumentas su viršeliu, santrauka ir pasirinktomis dalimis.</p>
       <div class="f"><label>Lapo formatas</label><div class="seg" id="pdf-fmt"><button type="button" data-f="a4" class="${o.format === 'a4' ? 'on' : ''}">A4 gulsčias</button><button type="button" data-f="a3" class="${o.format === 'a3' ? 'on' : ''}">A3 gulsčias (didesni brėžiniai)</button></div></div>
-      <div class="f"><label>Ką įtraukti</label><div class="pdf-secs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px">${SECTIONS.map(([k, t]) => `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="${k}"${o[k] ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div></div>
+      <div class="f"><label>Dokumentas</label><div class="seg" id="pdf-kind"><button type="button" data-k="full" class="${o.kind !== 'client' ? 'on' : ''}">Pilnas paketas (statybai)</button><button type="button" data-k="client" class="${o.kind === 'client' ? 'on' : ''}">Pristatymas klientui (iki 12 psl.)</button></div></div>
+      <div class="f" id="pdf-secs-f"${o.kind === 'client' ? ' style="display:none"' : ''}><label>Ką įtraukti</label><div class="pdf-secs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px">${SECTIONS.map(([k, t]) => `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="${k}"${o[k] ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div></div>
       ${N.Pro && N.Pro.on ? `<div class="f"><label>Kainos</label><div style="display:grid;gap:6px;margin-top:6px"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" style="width:auto;min-height:0;margin:0;flex:none" name="pdf-offer" value="client" checked> Komercinis pasiūlymas (kainos užsakovui)</label><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" style="width:auto;min-height:0;margin:0;flex:none" name="pdf-offer" value="cost"> Vidinis (savikaina) – tik jūsų įmonei</label></div></div>` : ''}
       <p class="mu" style="font-size:12px">Viršelis ir projekto santrauka įtraukiami visada. Galerijai kuriami keli 3D vaizdai – tai užtrunka kelias sekundes.</p>
       <div class="row"><button class="btn acc" value="ok">Kurti PDF</button><button class="btn" value="no">Atšaukti</button></div>`;
@@ -115,6 +118,7 @@
       if (v !== 'ok') return resolve(null);
       const r = { format: (f.querySelector('#pdf-fmt .on') || {}).dataset ? f.querySelector('#pdf-fmt .on').dataset.f : 'a4' };
       SECTIONS.forEach(([k]) => { r[k] = !!f.querySelector(`input[name="${k}"]`).checked; });
+      const kb = f.querySelector('#pdf-kind .on'); r.kind = kb && kb.dataset.k === 'client' ? 'client' : 'full';
       try { localStorage.setItem('pdfOpts', JSON.stringify(r)); } catch (e) {}
       // kainų režimas neįsimenamas: kiekvieną kartą numatytasis – pasiūlymas užsakovui
       const of = f.querySelector('input[name="pdf-offer"]:checked');
@@ -123,6 +127,8 @@
     });
     const seg = document.querySelector('#pdf-fmt');
     if (seg) seg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); };
+    const kseg = document.querySelector('#pdf-kind'), secs = document.querySelector('#pdf-secs-f');
+    if (kseg) kseg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; kseg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (secs) secs.style.display = b.dataset.k === 'client' ? 'none' : ''; };
   });
 
   /* ---------- 3D vaizdai galerijai ---------- */
@@ -165,6 +171,7 @@
   /* ---------- Pagrindinis eksportas ---------- */
   N.exportPDF = async (p, view3d, opts) => {
     opts = Object.assign({}, DEF, opts || {});
+    if (opts.kind === 'client' && N.exportClientPDF) return N.exportClientPDF(p, view3d, opts); // trumpas pristatymas (pdf-client.js)
     await loadPdf();
     const { jsPDF } = window.jspdf;
     const A3 = opts.format === 'a3';

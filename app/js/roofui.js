@@ -18,6 +18,8 @@
   .r-elab{font-weight:600;pointer-events:none;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round;fill:light-dark(#2a4d73,#9cc3ea)}
   .r-elab.gable{fill:light-dark(#9a4f12,#f0b27a)}
   .r-elab.half{fill:light-dark(#6a3796,#cfa6f0)}
+  .r-raf{fill:none;stroke:light-dark(#a8702f,#d8a465);stroke-width:1.2px;vector-effect:non-scaling-stroke;pointer-events:none}
+  .r-raf.m{stroke-width:3px;stroke:light-dark(#7a4d1c,#e7b77c)}
   .r-ln{fill:none;vector-effect:non-scaling-stroke;pointer-events:none}
   .r-ln.ridge{stroke:light-dark(#3a3d41,#c9ccd1);stroke-width:1.6px}
   .r-ln.hip{stroke:light-dark(#6b6f75,#a4a8ad);stroke-width:1.1px}
@@ -75,12 +77,41 @@
     let h = '';
     if (m.main && m.main.pitched) {
       const n = (R.edges || []).length;
-      h += `<p class="mu" style="margin-top:8px">Spustelėkite stogo kraštą plane: šlaitas, frontonas ar pusvalmis, kiekvienam kraštui – savas nuolydis.</p>`;
+      h += R.type === 'barn' ? `<p class="mu" style="margin-top:8px">Barnhouse: galuose visada frontonai ir be karnizų (todėl valmų nėra). Spustelėję šoninį kraštą plane galite nustatyti jo nuolydį – nesimetriškas barnhouse.</p>`
+        : `<p class="mu" style="margin-top:8px">Spustelėkite stogo kraštą plane: šlaitas, frontonas ar pusvalmis, kiekvienam kraštui – savas nuolydis.</p>`;
       if (n) h += `<div class="row"><button class="btn" data-reall="1">Atstatyti visus kraštus (${n})</button></div>`;
       h += qSummary(qOf(p, 'main'));
+      h += structBlock(app);
+    } else if (m.main && m.main.legacy) {
+      h += `<div class="note" style="margin-top:8px">${esc(LEGACY_WHY[R.type] || 'Šiam stogo tipui kraštų atskirai keisti negalima.')}</div>`;
     } else if (m.main && m.main.flat) {
       h += flatBlock(R, 'main') + qSummary(qOf(p, 'main'));
     }
+    return h;
+  }
+  /* CED-11 / kraštų valdymas: kodėl kai kuriems tipams kraštų keisti negalima */
+  const LEGACY_WHY = {
+    barn: 'Barnhouse stogas pagal apibrėžimą – dvišlaitis su frontonais ir be karnizų, todėl kraštų tipo keisti negalima. Norėdami valmų ar skirtingų nuolydžių, rinkitės „Dvišlaitis“ su 0 cm karnizu – tada kiekvieną kraštą galima keisti atskirai.',
+    butterfly: 'Drugelio (V formos) stogo abu šlaitai krenta į vidurį, į slėnį, o galuose visada frontonai. Galo kraštas šlaitu reikštų vandens nuvedimą į sieną, todėl kraštų keisti negalima. Asimetriškam stogui rinkitės „Vienšlaitis“ arba atskirus stogus.',
+    mansard: 'Mansardinio (laužtinio) stogo apatinis status ir viršutinis lėkštas šlaitai priklauso nuo palėpės (mansardos) aukščio ir pusinių sienelių – juos valdo palėpės nustatymai, todėl kiekvieno krašto atskirai keisti negalima.',
+  };
+  function structBlock(app) {
+    const p = app.p, ST = RG.structure(p);
+    if (!ST.roofs.length) return '';
+    let h = `<h2 style="margin-top:12px">Stogo konstrukcija</h2>${chips(RG.RAFTER_STEPS.map((v) => [v, 'kas ' + v + ' cm']), ST.step, 'rstep')}`;
+    ST.roofs.forEach((r) => {
+      if (ST.roofs.length > 1) h += `<p class="mu" style="margin:8px 0 2px"><b style="font-weight:600">${esc(r.label)}</b></p>`;
+      h += `<div class="kpi"><div><b>${r.rafters.n} vnt</b><span>gegnės ${r.sec.name} mm, ${f1(r.rafters.len)} m</span></div><div><b>${N.fmtN(r.m3, 2)} m³</b><span>mediena C24</span></div></div>`;
+      const extra = [];
+      if (r.hips.n) extra.push(`briaunos ${r.hips.n} × ${r.hsec.name} (${f1(r.hips.len)} m)`);
+      if (r.valleys.n) extra.push(`slėniai ${r.valleys.n} × ${r.hsec.name} (${f1(r.valleys.len)} m)`);
+      extra.push(`lotos ${Math.round(r.battens)} m`, `kontrlotos ${Math.round(r.counter)} m`, `plėvelė ${f1(r.membrane)} m²`);
+      if (r.tiles) extra.push(`~${r.tiles} čerpių`); else if (r.sheets) extra.push(`skarda ${f1(r.sheets)} m²`);
+      if (r.ridgeVent > 0.4) extra.push(`kraigo vėdinimas ${f1(r.ridgeVent)} m`);
+      h += `<p class="mu">${extra.join(' · ')}. Tarpatramis ${N.fmtN(r.spanMax / 100, 2)} m${r.sec.support ? ' – reikalinga tarpinė atrama (statramstis ar sąvarža)' : ''}.</p>`;
+    });
+    h += `<div class="row"><button class="btn${app.showRafters ? ' on' : ''}" data-rshow="1">${app.showRafters ? 'Slėpti gegnes plane' : 'Rodyti gegnių išdėstymą plane'}</button></div>`;
+    h += `<p class="mu">Skerspjūvis – iš lentelės pagal tarpatramį (C24, sniego apkrova LT): iki 3,0 m – 50×150, 4,0 m – 50×175, 4,8 m – 50×200, 5,6 m – 63×200, 6,4 m – 75×225. Įvertinimas, ne konstrukcinis skaičiavimas – TODO-patikrinti su konstruktoriumi.</p>`;
     return h;
   }
   function partsBlock(app) {
@@ -96,14 +127,16 @@
     const p = app.p, R = RG.roofObj(p, e.roof) || {};
     const rec = roofRec(p, e.roof);
     const shed = rec && rec.type === 'shed';
-    const modes = Object.entries(RG.EDGE_MODES).filter(([k]) => !(shed && k === 'half'));
+    const barn = rec && rec.type === 'barn';
+    const modes = barn ? [] : Object.entries(RG.EDGE_MODES).filter(([k]) => !(shed && k === 'half'));
     const base = R.pitch || 35;
     let h = `<div><h2>Stogo kraštas</h2><p class="mu">${esc(sideName(p, e.dir))} · ${f1(Math.abs(e.s1 - e.s0) / 100)} m${e.roof !== 'main' ? ' · ' + esc(RG.partLabel(p, R)) : ''}</p>`;
-    h += `<div class="seg">${modes.map(([k, v]) => `<button class="${e.mode === k ? 'on' : ''}" data-remode="${k}">${v}</button>`).join('')}</div>`;
-    if (e.mode !== 'gable') h += `<label class="f">Kraštinės nuolydis: <b id="rep">${Math.round(e.pitch)}°</b><input id="f-repitch" type="range" min="10" max="60" step="1" value="${Math.round(e.pitch)}"></label><p class="mu">${e.set && (RG.edgeCfg(R.edges, e) || {}).pitch ? 'Savas nuolydis.' : `Kaip viso stogo (${base}°).`}</p>`;
-    else h += `<p class="mu">Frontonas – vertikali siena iki stogo. ${e.isEnd ? '' : 'Šlaitas šioje pusėje dingsta – stogas tampa nesimetriškas.'}</p>`;
-    h += `<div class="row">${e.set ? '<button class="btn" data-rereset="1">Kaip viso stogo</button>' : ''}${rec && rec.type !== 'hip' ? '<button class="btn" data-rerot="1">Pasukti kraigą</button>' : ''}<button class="btn" data-act="tool-select">Baigti</button></div>`;
-    h += `<p class="mu">Patarimas: spustelėkite pažymėtą kraštą dar kartą – šlaitas ir frontonas susikeičia.</p></div>`;
+    if (barn) h += `<p class="mu">Barnhouse: galuose visada frontonai, karnizų nėra. ${e.isEnd ? 'Galo krašto keisti negalima.' : 'Šoniniam kraštui galima nustatyti savą nuolydį (nesimetriškas barnhouse).'}</p>`;
+    if (modes.length) h += `<div class="seg">${modes.map(([k, v]) => `<button class="${e.mode === k ? 'on' : ''}" data-remode="${k}">${v}</button>`).join('')}</div>`;
+    if (e.mode !== 'gable' && !(barn && e.isEnd)) h += `<label class="f">Kraštinės nuolydis: <b id="rep">${Math.round(e.pitch)}°</b><input id="f-repitch" type="range" min="10" max="60" step="1" value="${Math.round(e.pitch)}"></label><p class="mu">${e.set && (RG.edgeCfg(R.edges, e) || {}).pitch ? 'Savas nuolydis.' : `Kaip viso stogo (${base}°).`}</p>`;
+    else if (!barn) h += `<p class="mu">Frontonas – vertikali siena iki stogo. ${e.isEnd ? '' : 'Šlaitas šioje pusėje dingsta – stogas tampa nesimetriškas.'}</p>`;
+    h += `<div class="row">${e.set ? '<button class="btn" data-rereset="1">Kaip viso stogo</button>' : ''}${rec && rec.type !== 'hip' && !barn ? '<button class="btn" data-rerot="1">Pasukti kraigą</button>' : ''}<button class="btn" data-act="tool-select">Baigti</button></div>`;
+    h += barn ? '</div>' : `<p class="mu">Patarimas: spustelėkite pažymėtą kraštą dar kartą – šlaitas ir frontonas susikeičia.</p></div>`;
     h += `<div><h2>Stogo kiekiai</h2>${qSummary(qOf(p, e.roof))}</div>`;
     return h;
   }
@@ -223,6 +256,8 @@
     app.plan.render();
   };
   function toggleEdge(app) {
+    const rec0 = app.sel && roofRec(app.p, app.sel.roof);
+    if (rec0 && rec0.type === 'barn') return app.toast('Barnhouse stogo galuose visada frontonai – galima keisti tik šonų nuolydį.');
     edgeOp(app, (e, R) => {
       const next = e.mode === 'gable' ? 'slope' : 'gable';
       const c = RG.edgeCfg(R.edges, e);
@@ -244,6 +279,11 @@
   wrap(A, 'panelClick', function (orig, e) {
     const b = e.target.closest('button');
     const d = b ? b.dataset : {};
+    if (d.rstep || d.rshow) {
+      if (d.rshow) { this.showRafters = !this.showRafters; this.renderPanel(); this.plan.render(); return; }
+      if (this.locked) return this.lockedToast();
+      this.p.roof.rafterStep = +d.rstep; return this.commit();
+    }
     const mine = d.remode || d.rereset || d.rerot || d.reall || d.rpar != null || d.rfall || d.rpadd || d.rpsel || d.rptype || d.rpdir || d.rpfin || d.rprooms || d.rpdel;
     if (!mine) return orig.call(this, e);
     const p = this.p;
@@ -323,6 +363,14 @@
       const on = sel && sel.kind === 'roofpart' && sel.id === q.R.id;
       q.rooms.forEach((r) => { out += `<polygon class="r-part${on ? ' on' : ''}" points="${r.pts.map(P).join(' ')}"/>`; });
     });
+    if (app.showRafters) {
+      const ST = RG.structure(p);
+      ST.roofs.forEach((r) => {
+        out += `<path class="r-raf" d="${r.faces.flatMap((f) => f.rafters).map((q) => `M${q.a[0].toFixed(1)} ${q.a[1].toFixed(1)}L${q.b[0].toFixed(1)} ${q.b[1].toFixed(1)}`).join('')}"/>`;
+        const mm = r.hips.segs.concat(r.valleys.segs);
+        if (mm.length) out += `<path class="r-raf m" d="${mm.map((q) => `M${q.a[0].toFixed(1)} ${q.a[1].toFixed(1)}L${q.b[0].toFixed(1)} ${q.b[1].toFixed(1)}`).join('')}"/>`;
+      });
+    }
     for (const r of m.roofs) {
       if (r.legacy) continue;
       const L = r.lines || {};

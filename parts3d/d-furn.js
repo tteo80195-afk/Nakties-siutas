@@ -577,7 +577,7 @@
         g.add(b);
       }
       const shades = ['#3f6b28', '#4a7a30', '#557f34', '#5f8c3a', '#6b9842'];
-      const n = 22;
+      const n = 16;
       for (let i = 0; i < n; i++) {
         // taškai elipsoido paviršiuje ir šiek tiek viduje; apačia – rečiau
         const u = R() * 2 - 1, a = R() * Math.PI * 2;
@@ -586,7 +586,7 @@
         const x = Math.cos(a) * rr * crR * k, y = crownY + yN * crH * 0.7 * k, z = Math.sin(a) * rr * crR * k;
         const top = N.clamp((yN + 1) / 2, 0, 1);
         const col = shades[Math.min(shades.length - 1, Math.floor(top * shades.length * 0.85 + R() * 1.4))];
-        const s = w * (0.13 + R() * 0.09);
+        const s = w * (0.11 + R() * 0.07);
         const vk = 'leafclump|' + Math.floor(R() * 4);
         if (!GEO.has(vk)) {
           const gg = new T.IcosahedronGeometry(1, 2), pa = gg.attributes.position, seed = hashStr(vk);
@@ -596,16 +596,20 @@
             const f = 1 + 0.22 * nz + 0.08 * Math.sin((vx + vz) * 11 + vy * 7);
             pa.setXYZ(j, vx * f, vy * f * 0.82, vz * f);
           }
-          gg.computeVertexNormals();
+          // minkštos (sferinės) normalės – briaunų nesimato
+          const nr = gg.attributes.normal;
+          for (let j = 0; j < pa.count; j++) { const l = Math.hypot(pa.getX(j), pa.getY(j) / 0.82, pa.getZ(j)) || 1; nr.setXYZ(j, pa.getX(j) / l, pa.getY(j) / 0.82 / l, pa.getZ(j) / l); }
           GEO.set(vk, gg);
         }
-        const o = new T.Mesh(GEO.get(vk), MATS.leaf(col));
+        const o = new T.Mesh(GEO.get(vk), leafSmooth(col));
         o.position.set(x, y, z);
         o.scale.setScalar(s);
         o.rotation.set(R() * 3, R() * 3, R() * 3);
         o.castShadow = true;
         g.add(o);
       }
+      // išorinis lapų sluoksnis – permatomos (alpha) lapų kortelės, kad lajos kraštas būtų lapuotas, o ne briaunotas
+      g.add(leafCards(R, 0, crownY, 0, crR * 1.05, crH * 0.82, w * 0.26, 150, '#5a8a38'));
     },
     conifer: (g, w, d, h, c) => {
       cy(g, MATS.bark(), 0, 0, 0, Math.max(0.05, w * 0.04), h * 0.2, null, 8);
@@ -1538,4 +1542,64 @@
       grp.traverse((m) => { if (m.isMesh) m.userData.disposable = true; });
       ctx.root.add(grp);
     }
+  }
+
+  /* ---- lapų kortelės (alpha lapai) medžiams – C1 ---- */
+  function leafTex() {
+    return cached('leafTex', () => {
+      const S = 256, cv = document.createElement('canvas');
+      cv.width = cv.height = S;
+      const x = cv.getContext('2d'), R = rng(7);
+      for (let i = 0; i < 46; i++) {
+        const rr = Math.sqrt(R()) * 0.4, aa = R() * Math.PI * 2;
+        const cx = S * (0.5 + Math.cos(aa) * rr), cy = S * (0.5 + Math.sin(aa) * rr), L = S * (0.07 + R() * 0.05), a = R() * Math.PI * 2;
+        const v = Math.round(170 + R() * 85);
+        x.save(); x.translate(cx, cy); x.rotate(a);
+        x.fillStyle = `rgb(${v},${v},${Math.round(v * 0.92)})`;
+        x.beginPath(); x.moveTo(-L, 0); x.quadraticCurveTo(0, -L * 0.75, L, 0); x.quadraticCurveTo(0, L * 0.75, -L, 0); x.fill();
+        x.strokeStyle = `rgba(0,0,0,0.18)`; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-L * 0.9, 0); x.lineTo(L * 0.9, 0); x.stroke();
+        x.restore();
+      }
+      const t = new T.CanvasTexture(cv);
+      t.colorSpace = T.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
+    });
+  }
+  function leafSmooth(c) {
+    return cached('leafS|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.85 }));
+  }
+  function leafCardMat(c) {
+    return cached('leafCard|' + c, () => new T.MeshStandardMaterial({ color: c, map: leafTex(), alphaTest: 0.5, side: T.DoubleSide, roughness: 0.8 }));
+  }
+  /** n kortelių elipsoido (rx, ry) paviršiuje aplink (cx, cy, cz); viena geometrija – pigu piešti. */
+  function leafCards(R, cx, cy, cz, rx, ry, size, n, col) {
+    const pos = [], nor = [], uv = [], idx = [];
+    const v = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), nn = new T.Vector3();
+    for (let i = 0; i < n; i++) {
+      const u = R() * 2 - 1, ph = R() * Math.PI * 2, yN = u * 0.85 + 0.1, rr = Math.sqrt(Math.max(0, 1 - yN * yN));
+      // netaisyklingas (gumbuotas) lajos kontūras
+      const k = (0.9 + R() * 0.24) * (1 + 0.16 * Math.sin(ph * 3 + rx * 7) * Math.cos(yN * 4 + ry * 5) + 0.08 * Math.sin(ph * 5 + yN * 3));
+      nn.set(Math.cos(ph) * rr, yN, Math.sin(ph) * rr).normalize();
+      v.set(cx + nn.x * rx * k, cy + nn.y * ry * k, cz + nn.z * rx * k);
+      // kortelė pasukta atsitiktinai, bet maždaug statmenai paviršiaus normalei
+      a.set(R() - 0.5, R() - 0.5, R() - 0.5).cross(nn).normalize();
+      b.copy(nn).cross(a).normalize();
+      const s = size * (0.75 + R() * 0.5), o = pos.length / 3;
+      for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        pos.push(v.x + (a.x * p + b.x * q) * s * 0.5, v.y + (a.y * p + b.y * q) * s * 0.5, v.z + (a.z * p + b.z * q) * s * 0.5);
+        // normalė – į išorę nuo lajos centro (minkštas apšvietimas kaip tikros lajos)
+        nor.push(nn.x, nn.y, nn.z);
+        uv.push((p + 1) / 2, (q + 1) / 2);
+      }
+      idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    }
+    const gg = new T.BufferGeometry();
+    gg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    gg.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+    gg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    gg.setIndex(idx);
+    const m = new T.Mesh(gg, leafCardMat(col));
+    m.castShadow = true;
+    return m;
   }

@@ -169,6 +169,20 @@
     const rt = N.ROOF_TYPES[R.type] || N.ROOF_TYPES.gable;
     const RQ = N.RoofGeo ? N.RoofGeo.quantities(p) : null; // roofgeo.js – tas pats stogų modelis kaip 3D ir brėžiniuose
     const MQ = RQ && RQ.main;
+    // CED-11: gegnės, lotos, plėvelės – atskiromis eilutėmis; bendroje „Stogo konstrukcija“ eilutėje lieka 75 % kainos
+    // (murlotai, garo izoliacija, tvirtinimai, montavimas). Prielaida: išskaidytos medžiagos ≈ 25 % STO kainos – TODO-patikrinti.
+    const ST = N.RoofGeo && N.RoofGeo.structure ? N.RoofGeo.structure(p) : null;
+    const STK_REM = 0.75;
+    const stOf = (id) => (ST ? ST.roofs.find((r) => r.id === id) : null);
+    const structRows = (id, sfx) => {
+      const r = stOf(id);
+      if (!r || !r.rafters.n) return;
+      const fm = (v, d) => N.fmtN(v, d);
+      add('roof', 'STK-01', +r.m3.toFixed(2), { name: `Gegnės ${r.sec.name} kas ${r.step} cm – ${r.rafters.n} vnt, ${fm(r.rafters.len, 0)} m` + (r.hips.n || r.valleys.n ? '; ' + [r.hips.n ? `briaunų ${r.hips.n}` : '', r.valleys.n ? `slėnių ${r.valleys.n}` : ''].filter(Boolean).join(' ir ') + ` sijos ${r.hsec.name}, ${fm(r.hips.len + r.valleys.len, 1)} m` : '') + sfx });
+      add('roof', 'STK-02', +r.battens.toFixed(0), { name: `Lotos 25×50 kas ${Math.round(r.battenStep * 100)} cm` + sfx });
+      add('roof', 'STK-03', +r.counter.toFixed(0), { name: 'Kontrlotos 25×50 (ant gegnių)' + sfx });
+      add('roof', 'STK-04', +r.membrane.toFixed(1), { name: 'Difuzinė plėvelė (+10 % užlaidoms)' + sfx });
+    };
     /* Stogo linijos: kraigai, briaunos, slėniai, apskardos, parapetų skarda, įlajos */
     const roofLines = (q, sfx) => {
       const r1 = (v) => +v.toFixed(1);
@@ -202,26 +216,29 @@
       }
       if (MQ) { plan = MQ.plan; surf = MQ.area; if (rt.flat) per = MQ.coping || per; }
       if (plan > 0.1) {
-      add('roof', rt.price, +surf.toFixed(1), { mult: rt.mult || 1, name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() });
+      const stM = MQ && MQ.pitched && stOf('main');
+      add('roof', rt.price, +surf.toFixed(1), { mult: (rt.mult || 1) * (stM ? STK_REM : 1), name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() + (stM ? ' (murlotai, garo izoliacija, tvirtinimai, montavimas)' : '') });
       const Ir = N.insulOf(p);
       if (Ir.roof !== Ir.roof0) add('roof', rt.flat ? 'SIL-05' : 'SIL-04', +(rt.flat ? plan : surf).toFixed(1), { mult: (Ir.roof - Ir.roof0) / 5, hmult: (Ir.roof - Ir.roof0) / 5, name: `Stogo šiltinimas ${Ir.roof0} → ${Ir.roof} cm` });
       let cover = N.MAT[R.cover] || N.MAT['roof-concrete-graphite'];
       if (rt.flat && !cover.flat) cover = N.MAT[rt.green ? 'roof-green' : 'roof-pvc-grey'];
       if (rt.green) cover = N.MAT['roof-green'];
-      add('roof', cover.price, +surf.toFixed(1), { mult: cover.mult, name: 'Stogo danga – ' + cover.short.toLowerCase() });
+      add('roof', cover.price, +surf.toFixed(1), { mult: cover.mult, name: 'Stogo danga – ' + cover.short.toLowerCase() + (stM && stM.tiles ? ` (~${stM.tiles} čerpių)` : stM && stM.sheets ? ` (lakštų ${N.fmtN(stM.sheets, 1)} m² su užlaidomis)` : '') });
       if (rt.terrace) {
         add('roof', 'STD-08', +(plan * 0.85).toFixed(1));
         add('roof', 'STO-07', +per.toFixed(1));
       }
       add('roof', 'STD-09', +(MQ && MQ.pitched ? MQ.eave : rt.pitched ? per * 0.6 : per * 0.3).toFixed(1));
       if (MQ) roofLines(MQ, '');
+      if (stM) structRows('main', '');
       }
       // Atskiri stogai (priestatas, garažas) – roofgeo.js
       (RQ ? RQ.parts : []).forEach((q) => {
         if (!(q.area > 0.3)) return;
         const nm = ' (' + N.RoofGeo.partLabel(p, q.R).toLowerCase() + ')';
         const price = q.flat ? (q.finish === 'terrace' ? 'STO-06' : 'STO-04') : q.type === 'shed' ? 'STO-03' : q.type === 'hip' ? 'STO-02' : 'STO-01';
-        add('roof', price, +q.area.toFixed(1), { name: 'Atskiras stogas' + nm });
+        const stP = !q.flat && stOf(q.id);
+        add('roof', price, +q.area.toFixed(1), { mult: stP ? STK_REM : 1, name: 'Atskiras stogas' + nm });
         const Ip = N.insulOf(p);
         if (Ip.roof !== Ip.roof0) add('roof', q.flat ? 'SIL-05' : 'SIL-04', +q.plan.toFixed(1), { mult: (Ip.roof - Ip.roof0) / 5, hmult: (Ip.roof - Ip.roof0) / 5, name: `Stogo šiltinimas ${Ip.roof0} → ${Ip.roof} cm` + nm });
         if (q.flat) {
@@ -236,6 +253,7 @@
           if (q.eave >= 0.5) add('roof', 'STD-09', +q.eave.toFixed(1), { name: 'Latakai ir lietvamzdžiai' + nm });
         }
         roofLines(q, nm);
+        if (stP) structRows(q.id, nm);
       });
       // Atviros žemesnių aukštų dalys
       ground.forEach((i) => {
@@ -264,7 +282,7 @@
       if (ws.A >= 0.5) add('found', 'PAM-08', +ws.A.toFixed(1), { name: `Atraminės g/b sienelės (aukščių skirtumas > ${N.Terrain.info(p).ret} cm): ${N.fmtN(ws.L, 1)} m, vid. aukštis ${N.fmtN(ws.hAvg / 100, 2)} m, iki ${N.fmtN(ws.hMax / 100, 2)} m` });
       // pamatų gilinimas iki įšalo gylio / pakopiniai pamatai (CED-02)
       const FD = N.Terrain.foundation(p);
-      if ((fnd === 'PAM-01' || basements.length) && FD.extraAvg >= 5 && FD.L > 0) add('found', 'PAM-01', +FD.L.toFixed(1), { mult: +(FD.extraAvg / 130).toFixed(3), name: (FD.stepped ? `Pakopiniai pamatai (${FD.steps} pakopos)` : 'Pamatų gilinimas') + ` iki įšalo gylio ${N.fmtN(FD.Hf / 100, 1)} m – vid. +${Math.round(FD.extraAvg)} cm` });
+      if ((fnd === 'PAM-01' || basements.length) && FD.extraAvg >= 5 && FD.L > 0) add('found', 'PAM-01', +FD.L.toFixed(1), { mult: +(FD.extraAvg / 130).toFixed(3), name: (FD.stepped ? `Pakopiniai pamatai (${FD.steps} ${N.ltPlural(FD.steps, 'pakopa', 'pakopos', 'pakopų')})` : 'Pamatų gilinimas') + ` iki įšalo gylio ${N.fmtN(FD.Hf / 100, 1)} m – vid. +${Math.round(FD.extraAvg)} cm` });
     }
     if (N.roofWindows && ground.length) {
       const fit = N.getRoofPlanes && N.getRoofPlanes(p);

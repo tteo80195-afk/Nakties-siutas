@@ -1337,7 +1337,7 @@
       const saved = Object.assign({}, this.daylight);
       const restore = [];
       const temp = [];
-      let pt = null, sky = null, qs = null, quad = null, finMat = null, denMat = null, denRT = null, aeRT = null, aeMat = null, dnz = null, curTex = null;
+      let pt = null, sky = null, qs = null, quad = null, finMat = null, aeRT = null, aeMat = null, dnz = null, curTex = null;
       const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio();
       const t0 = performance.now();
       const setTmp = (obj, key, val) => { restore.push([obj, key, obj[key]]); obj[key] = val; };
@@ -1491,10 +1491,7 @@
         // galutinis apdorojimas: triukšmo mažinimas + tonai + vinjetė
         qs = new T.Scene();
         const qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-        denRT = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false });
-        denMat = new PT.DenoiseMaterial({ map: null, blending: T.NoBlending });
-        denMat.toneMapped = false;
-        finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: denRT.texture }, vig: { value: 0.18 }, sharp: { value: o.sharp != null ? o.sharp : 0.0 }, res: { value: new T.Vector2(W, H) } } });
+        finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: null }, vig: { value: 0.18 }, sharp: { value: o.sharp != null ? o.sharp : 0.0 }, res: { value: new T.Vector2(W, H) } } });
         quad = new T.Mesh(new T.PlaneGeometry(2, 2), finMat);
         quad.frustumCulled = false;
         qs.add(quad);
@@ -1583,10 +1580,8 @@
         temp.forEach((L) => { this.scene.remove(L); if (L.isMesh) { if (!L.userData.ptShared) L.geometry.dispose(); } else if (L.dispose) L.dispose(); });
         try { if (pt) { pt._pathTracer.dispose(); pt._lowResPathTracer.dispose(); pt._quad.dispose(); pt._quad.material.dispose(); } } catch (e) {}
         if (sky) sky.dispose();
-        if (denRT) denRT.dispose();
         if (dnz) dnz.dispose();
         if (aeRT) { aeRT.dispose(); aeMat.dispose(); }
-        if (denMat) denMat.dispose();
         if (finMat) finMat.dispose();
         if (quad) quad.geometry.dispose();
         MATS.glass().needsUpdate = true;
@@ -1705,10 +1700,10 @@
       };
     }
     /** Kelias per kambarius pro duris (pirmas aukštas): nuo įėjimo, aplankant didesnius kambarius. */
-    _walkShot(maxDur) {
+    _walkShot(maxDur, li0) {
       const p = this.p;
       if (!p) return null;
-      const li = N.getLevel(p, 0) ? 0 : this.focus;
+      const li = li0 != null ? li0 : N.getLevel(p, 0) ? 0 : this.focus;
       const g = N.levelGeom(p, li);
       const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
       if (!rooms.length) return null;

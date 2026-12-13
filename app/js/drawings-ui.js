@@ -182,7 +182,7 @@
         h += card('found', 'Pamatų planas', (N.FOUNDATIONS || {})[p.exterior.foundation] || 'Pamatai su ašimis');
         h += '</div>';
       }
-      h += `<div class="note">DXF faile – pamatų, aukštų ir stogo planai, keturi fasadai, pjūviai, išklotinės ir mazgai (sluoksniai: sienos, užpildas, angos, matmenys, tekstas, baldai, fasadai, pjūviai). Atidaromas AutoCAD, BricsCAD, LibreCAD ir kitose programose.</div>`;
+      h += `<div class="note">DXF faile – pamatų, aukštų ir stogo planai, keturi fasadai, pjūviai, išklotinės ir mazgai (AutoCAD 2000 formatas; matmenys – tikri DIMENSION objektai, užpildai – HATCH; sluoksniai: sienos, užpildas, raštai, angos, matmenys, tekstas, baldai, fasadai, pjūviai). Atidaromas AutoCAD, BricsCAD, LibreCAD ir kitose programose.</div>`;
       side.innerHTML = h;
       this.renderSheet();
     },

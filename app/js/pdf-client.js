@@ -1,0 +1,329 @@
+/* Namo konfigūratorius — „Pristatymas klientui“: trumpas (iki 12 psl.) PDF be statybinių brėžinių.
+   Viršelis, 3 vizualizacijos (diena, auksinė valanda, svetainė), aukštų planai su plotais,
+   LT plotų lentelė, trumpa specifikacija ir kainos intervalas (±10 %). Visi tekstai per N.t. */
+(function () {
+  const N = (window.N = window.N || {});
+  const t = (s, v) => (N.t ? N.t(s, v) : s);
+  const MAX_PAGES = 12;
+
+  /* ---------- 3 vizualizacijos ---------- */
+  async function renders(p, v3, L, o) {
+    let W = o.w || 1600, H = o.h || 1000;
+    let frames = o.frames || 16;
+    const res = { day: null, golden: null, living: null };
+    const own = ((N.App && N.App.p === p && N.App.renders) || []).filter((r) => r.url && r.w && r.h);
+    if (!v3) { // be 3D – naudotojo jau sukurti vaizdai
+      if (own[0]) res.day = Object.assign({}, own[0]);
+      if (own[1]) res.golden = Object.assign({}, own[1]);
+      if (own[2]) res.living = Object.assign({}, own[2]);
+      return res;
+    }
+    // mažai kadrų – be aplinkos užtamsinimo (AO), kitaip vaizdas triukšmingas
+    const shot = async (preset) => {
+      let url = null;
+      if (v3.renderPhoto && !v3._busy && !N._pdfFast) { try { url = await v3.renderPhoto({ w: W, h: H, frames, quality: 0.86, preset, ao: frames >= 10 ? undefined : false }); } catch (e) { url = null; } }
+      if (!url) { try { url = v3.snapshot(W, H); } catch (e) { url = null; } }
+      return url ? L.toJpeg(url, W, 0.84) : null;
+    };
+    const ob = v3.orbit;
+    const wasWalk = v3.mode === 'walk';
+    const savedO = ob ? { theta: ob.theta, phi: ob.phi, radius: ob.radius, target: ob.target && ob.target.clone ? ob.target.clone() : null } : null;
+    const savedW = v3.walk ? Object.assign({}, v3.walk, { keys: undefined }) : null;
+    try {
+      // išorė: vaizdas iš pietvakarių (diena) ir šiek tiek pasuktas (auksinė valanda)
+      if (wasWalk) v3.setMode('orbit');
+      if (ob) {
+        if (v3.fitView) v3.fitView();
+        const th0 = ob.theta;
+        ob.phi = 1.18; v3._applyOrbit();
+        // kadrų skaičius pagal laiko biudžetą: bandomasis 2 kadrų vaizdas tuo pačiu dydžiu parodo kadro kainą
+        if (!o.frames && v3.renderPhoto && !N._pdfFast) {
+          const t0 = performance.now();
+          try { await v3.renderPhoto({ w: W, h: H, frames: 2, quality: 0.5 }); } catch (e) {}
+          const probe = performance.now() - t0, per = probe / 2;
+          const fit = (o.budget - probe) / 3 / Math.max(1, per);
+          frames = Math.max(5, Math.min(24, Math.floor(fit)));
+          // lėtas (programinis) WebGL: mažiau nei 5 kadrai būtų triukšminga – mažiname raišką (iki ½ ploto)
+          if (fit < 5) { const k = Math.sqrt(Math.max(0.5, fit / 5)); W = Math.round(W * k); H = Math.round(H * k); }
+        }
+        res.frames = frames;
+        res.day = await shot('diena');
+        ob.theta = th0 - 0.45; ob.phi = 1.24; v3._applyOrbit();
+        res.golden = await shot('saulelydis');
+      }
+      // svetainė: stovime prie trumposios sienos ir žiūrime per ilgąją kambario ašį
+      const lv = (N.groundLevels ? N.groundLevels(p) : [0])[0] || 0;
+      const rooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3 && N.getLevel(p, r.level));
+      const area = (r) => Math.abs(N.G.area(r.pts));
+      const pick = rooms.filter((r) => r.type === 'living').sort((a, b) => area(b) - area(a))[0]
+        || rooms.filter((r) => r.type === 'kitchen' || r.type === 'dining').sort((a, b) => area(b) - area(a))[0]
+        || rooms.filter((r) => r.level === lv).sort((a, b) => area(b) - area(a))[0];
+      if (pick && v3.walkStart) {
+        const bb = N.G.bbox(pick.pts), alongX = bb.w >= bb.h;
+        let x = (bb.x0 + bb.x1) / 2, y = (bb.y0 + bb.y1) / 2, yaw = alongX ? 0 : -Math.PI / 2;
+        // atsitraukiame link kraštinės (iki 60 cm nuo sienos), kad matytųsi visas kambarys
+        for (const f of [0.38, 0.3, 0.2, 0.1]) {
+          const c = alongX ? [bb.x0 + 60 + (bb.w - 120) * (0.5 - f), y] : [x, bb.y1 - 60 - (bb.h - 120) * (0.5 - f)];
+          if (N.G.inPoly(c, pick.pts)) { x = c[0]; y = c[1]; break; }
+        }
+        if (!N.G.inPoly([x, y], pick.pts)) { const c = N.G.centroid(pick.pts); x = c[0]; y = c[1]; }
+        v3.walkStart(x, y, pick.level);
+        v3.walk.yaw = yaw; v3.walk.pitch = -0.04;
+        v3._applyWalkCam && v3._applyWalkCam();
+        res.living = await shot('diena');
+        if (res.living) res.living.room = pick.name || (N.ROOM_TYPES[pick.type] || {}).name || '';
+      }
+    } finally {
+      if (wasWalk && savedW) { Object.assign(v3.walk, savedW, { keys: v3.walk.keys }); v3.setMode('walk'); v3._applyWalkCam && v3._applyWalkCam(); }
+      else { if (v3.mode === 'walk') v3.setMode('orbit'); if (savedO && ob) { ob.theta = savedO.theta; ob.phi = savedO.phi; ob.radius = savedO.radius; if (savedO.target) ob.target.copy(savedO.target); v3._applyOrbit && v3._applyOrbit(); } }
+      v3.dirty = true;
+    }
+    // trūkstamus užpildome naudotojo vaizdais
+    ['day', 'golden', 'living'].forEach((k, i) => { if (!res[k] && own[i]) res[k] = Object.assign({}, own[i]); });
+    return res;
+  }
+
+  /* ---------- Specifikacija ---------- */
+  function spec(p) {
+    const ex = p.exterior || {};
+    const R = N.ROOF_TYPES[p.roof.type] || {};
+    const mat = (id) => (N.MAT[id] ? N.MAT[id].name : '–');
+    let I = null; try { I = N.insulOf ? N.insulOf(p) : null; } catch (e) {}
+    let E = null; try { E = N.Norms ? (N.Norms.cached && N.Norms.cached.energy ? N.Norms.cached.energy(p) : N.Norms.energy(p)) : null; } catch (e) {}
+    const insN = (k) => (N.INSUL_TYPES && N.INSUL_TYPES[k] ? N.INSUL_TYPES[k].name : k || '');
+    const U = (v) => (v ? ', U = ' + N.fmtN(v, 2) + ' W/m²K' : '');
+    const win = p.openings.filter((o) => o.kind === 'window');
+    const winA = win.reduce((s, o) => s + (o.w * o.h) / 1e4, 0);
+    const frames = {}; win.forEach((o) => { const k = (N.WIN_FRAMES[o.frame] || N.WIN_FRAMES.pvc || {}).name || ''; if (k) frames[k] = (frames[k] || 0) + 1; });
+    const heat = (N.HEATING || {})[(p.utilities || {}).heat || 'INZ-02'];
+    const ut = p.utilities || {};
+    const floors = {}; p.rooms.filter((r) => !N.isOutdoor(r)).forEach((r) => { const m = N.MAT[r.floor || (N.ROOM_TYPES[r.type] || {}).floor]; if (m) floors[m.short || m.name] = (floors[m.short || m.name] || 0) + N.roomNetArea(p, r); });
+    const fl = Object.entries(floors).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k).join(', ');
+    return [
+      [t('Sienos'), [
+        ((N.STRUCTURES || {})[ex.structure] || t('Keraminiai blokeliai')) + (I ? ', ' + insN(I.type) + ' ' + I.wall + ' cm' : '') + U(E && E.uWall),
+        t('Fasadas') + ': ' + mat(ex.facade) + (ex.upper && N.MAT[ex.upper] ? ' + ' + mat(ex.upper) : ''),
+      ]],
+      [t('Stogas'), [
+        (R.name || '') + (R.flat ? '' : ', ' + t('nuolydis') + ' ' + p.roof.pitch + '°') + (I ? ', ' + t('šiltinimas') + ' ' + I.roof + ' cm' : '') + U(E && E.uRoof),
+        t('Danga') + ': ' + (R.flat ? (p.roof.type === 'green' ? t('žalias stogas') : t('bituminė / PVC membrana')) : mat(p.roof.cover)),
+      ]],
+      [t('Langai ir durys'), [
+        win.length + ' ' + t('vnt.') + ', ' + N.fmtN(winA, 1) + ' m²' + (Object.keys(frames).length ? ' – ' + Object.keys(frames).join(', ') : ''),
+        t('Lauko durys') + ': ' + p.openings.filter((o) => o.kind === 'door' && (N.DOOR_TYPES[o.type] || {}).ext).length + ' ' + t('vnt.'),
+      ]],
+      [t('Šildymas ir vėdinimas'), [
+        heat ? heat.name : '–',
+        ut.recup === false ? t('Natūralus vėdinimas') : t('Rekuperacinė vėdinimo sistema'),
+        ...(E && E.cls ? [t('Energinė klasė') + ': ' + E.cls] : []),
+      ]],
+      [t('Apdaila'), [
+        t('Grindys') + ': ' + (fl || '–'),
+        t('Sienos ir lubos: dažytas tinkas / gipso kartonas; šlapios patalpos – plytelės'),
+      ]],
+      [t('Pamatai ir perdangos'), [
+        ((N.FOUNDATIONS || {})[ex.foundation] || t('Juostiniai pamatai')) + (I ? ', ' + t('grindų šiltinimas') + ' ' + I.floor + ' cm' : ''),
+        (N.SLABS || {})[ex.slabType] || t('Gelžbetoninė perdanga'),
+      ]],
+    ];
+  }
+
+  /* ---------- Dokumentas ---------- */
+  N.exportClientPDF = async (p, view3d, opts = {}) => {
+    const L = N._pdfLib;
+    const tm = { start: performance.now() };
+    await L.loadPdf();
+    const { jsPDF } = window.jspdf;
+    const A3 = opts.format === 'a3';
+    const doc = new jsPDF({ unit: 'mm', format: A3 ? 'a3' : 'a4', orientation: 'landscape', compress: true });
+    const W = A3 ? 420 : 297, H = A3 ? 297 : 210, K = W / 297, FK = A3 ? 1.22 : 1, M = 14 * K;
+    let FN = 'helvetica', lt = L.ascii;
+    try {
+      const f = await L.loadFont();
+      doc.addFileToVFS('WorkSans-Regular.ttf', f.reg); doc.addFont('WorkSans-Regular.ttf', 'WorkSans', 'normal');
+      doc.addFileToVFS('WorkSans-Bold.ttf', f.bold); doc.addFont('WorkSans-Bold.ttf', 'WorkSans', 'bold');
+      FN = 'WorkSans'; lt = L.uni;
+    } catch (e) { console.warn('PDF šriftas', e); }
+    const clean = (s) => lt(String(s).replace(/≈/g, '~').replace(/Ψ/g, 'psi').replace(/≤/g, '<=').replace(/·/g, '·'));
+    const setF = (sz, bold, col) => { doc.setFont(FN, bold ? 'bold' : 'normal'); doc.setFontSize(sz * FK); if (col) doc.setTextColor(...col); };
+    const T = (s, x, y, o) => doc.text(clean(s), x, y, o);
+    const INK = [17, 19, 23], MUT = [93, 101, 115], BLUE = [35, 64, 255], ACC = [255, 90, 31], LINE = [222, 225, 230], SOFT = [244, 246, 250];
+    const pro = N.Pro && N.Pro.on ? N.Pro : null;
+    const cp = (v) => (pro && opts.offer !== 'cost' ? pro.client(v) : v);
+    const brand = pro && pro.s.company ? pro.s.company : t('Namo konfigūratorius');
+    const pname = p.name || t('Mano namas');
+    const date = new Date().toLocaleDateString(N.LOCALE || 'lt-LT');
+    const est = N.estimate(p);
+    let A = null; try { A = N.Norms ? (N.Norms.cached && N.Norms.cached.areas ? N.Norms.cached.areas(p) : N.Norms.areas(p)) : null; } catch (e) {}
+    const levels = p.levels.map((l) => l.idx).filter((i) => p.rooms.some((r) => r.level === i && !N.isOutdoor(r) && r.pts.length >= 3)).sort((a, b) => a - b);
+    const total = cp(est.total), rnd = (v) => Math.round(v / 1000) * 1000;
+    const lo = rnd(total * 0.9), hi = rnd(total * 1.1);
+    const naud = A ? A.naud : est.net;
+    const nRooms = p.rooms.filter((r) => !N.isOutdoor(r) && ['living', 'bedroom', 'kids', 'office'].includes(r.type)).length;
+    const page = (title, sub) => {
+      doc.addPage(A3 ? 'a3' : 'a4', 'landscape');
+      setF(16, true, INK); T(title, M, 17 * K);
+      if (sub) { setF(8.5, false, MUT); T(sub, M, 17 * K + 6 * FK); }
+    };
+    const imgCover = async (img, x, y, w, h, alias) => {
+      const c = (await L.cropJpeg(img.url, w / h)) || img;
+      doc.addImage(c.url, 'JPEG', x, y, w, h, alias, 'FAST');
+    };
+
+    // vizualizacijos
+    const R = await renders(p, view3d, L, { w: A3 ? 1800 : 1600, h: A3 ? 1150 : 1000, frames: opts.frames, budget: opts.renderBudget || 16000 });
+    tm.renders = performance.now() - tm.start;
+    const hero = R.day || R.golden || R.living;
+
+    /* 1. Viršelis */
+    doc.setFillColor(255, 255, 255); doc.rect(0, 0, W, H, 'F');
+    const ch = H * 0.7;
+    if (hero) await imgCover(hero, 0, 0, W, ch, 'cover');
+    else { doc.setFillColor(...BLUE); doc.rect(0, 0, W, ch, 'F'); }
+    doc.setFillColor(...ACC); doc.rect(M, ch + 9 * K, 6 * K, 2.2 * K, 'F');
+    setF(9, true, MUT); T(brand.toUpperCase(), M + 9 * K, ch + 11 * K);
+    setF(9, false, MUT); T(date, W - M, ch + 11 * K, { align: 'right' });
+    setF(26, true, INK); T(pname, M, ch + 25 * K);
+    setF(11, false, MUT); T(t('Namo pristatymas'), M, ch + 32 * K);
+    const kp = [[t('Naudingasis plotas'), N.fmtN(naud, 1) + ' m²'], [t('Kambariai'), String(nRooms)], [t('Aukštai'), String(levels.filter((l) => l >= 0).length)], [t('Kaina nuo–iki'), N.fmtN(lo / 1000, 0) + '–' + N.fmtN(hi / 1000, 0) + ' ' + t('tūkst. €')]];
+    const kw = (W - 2 * M - 112 * K) / kp.length;
+    kp.forEach(([a, b], i) => {
+      const x = M + 112 * K + i * kw;
+      setF(7.5, false, MUT); T(a.toUpperCase(), x, ch + 20 * K);
+      setF(14, true, INK); T(b, x, ch + 28 * K);
+    });
+
+    /* 2–4. Vizualizacijos */
+    const vis = [[R.day, t('Vaizdas iš kiemo – diena')], [R.golden, t('Auksinė valanda')], [R.living, t('Svetainė') + (R.living && R.living.room && R.living.room !== t('Svetainė') ? ' – ' + R.living.room : '')]].filter((v) => v[0]);
+    const visImgs = [];
+    vis.forEach(([img, cap], i) => {
+      doc.addPage(A3 ? 'a3' : 'a4', 'landscape');
+      // vaizdas per visą plotį, apačioje antraštė
+      visImgs.push([img, H - 20 * K, 'vis' + i, doc.internal.getNumberOfPages()]);
+      setF(13, true, INK); T(cap, M, H - 9 * K);
+      setF(8.5, false, MUT); T(t('Vizualizacija – informacinio pobūdžio, galutinės medžiagos ir spalvos derinamos.'), W - M, H - 9 * K, { align: 'right' });
+    });
+
+    for (const [img, bh, alias, pg] of visImgs) { doc.setPage(pg); await imgCover(img, 0, 0, W, bh, alias); }
+    doc.setPage(doc.internal.getNumberOfPages());
+
+    /* Planai (balti, su patalpų plotais) */
+    const reserve = 2; // plotų lentelė + specifikacija
+    const planLv = levels.slice(0, Math.max(1, MAX_PAGES - doc.internal.getNumberOfPages() - reserve));
+    for (const li of planLv) {
+      const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
+      const area = rooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
+      page(N.levelName(li), t('Patalpų plotas {a} m², lubų aukštis {h} cm', { a: N.fmtN(area, 1), h: N.getLevel(p, li).height }));
+      const pts = []; rooms.forEach((r) => r.pts.forEach((v) => pts.push(v)));
+      const bb = N.G.bbox(pts), pad = 140;
+      const vbW = bb.w + 2 * pad, vbH = bb.h + 2 * pad;
+      const boxW = 196 * K, boxH = H - 36 * K;
+      const k = Math.min(boxW / vbW, boxH / vbH);
+      const pxW = Math.round(vbW * k * 6), pxH = Math.round(vbH * k * 6);
+      const css = L.CSS + '.room{stroke:none;fill-opacity:.55}';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x0 - pad} ${bb.y0 - pad} ${vbW} ${vbH}" width="${pxW}" height="${pxH}"><rect x="${bb.x0 - pad}" y="${bb.y0 - pad}" width="${vbW}" height="${vbH}" fill="#fff"/><style>${css}</style>${N.drawLevel(p, li, { scale: (pxW / vbW) * 0.9 })}</svg>`;
+      const png = await L.svgToPng(svg, pxW, pxH, 0.86);
+      if (png) doc.addImage(png, 'JPEG', M, 27 * K + (boxH - vbH * k) / 2, vbW * k, vbH * k, undefined, 'FAST');
+      // patalpų sąrašas
+      let y = 34 * K;
+      const lx = M + 206 * K;
+      setF(9, true, INK); T(t('Patalpa'), lx, y); T('m²', W - M, y, { align: 'right' }); y += 2;
+      doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(lx, y, W - M, y); y += 4.6 * FK;
+      rooms.slice().sort((a, b) => N.roomNetArea(p, b) - N.roomNetArea(p, a)).forEach((r) => {
+        if (y > H - 22 * K) return;
+        const Tp = N.ROOM_TYPES[r.type] || {};
+        doc.setFillColor(Tp.c || '#dddddd'); doc.rect(lx, y - 2.6 * FK, 2.6 * FK, 2.6 * FK, 'F');
+        setF(9.5, false, INK);
+        let nm = r.name || Tp.name || '';
+        while (nm.length > 3 && doc.getTextWidth(clean(nm)) > W - M - lx - 18 * K) nm = nm.slice(0, -2) + '…';
+        T(nm, lx + 4.5 * FK, y);
+        T(N.fmtN(N.roomNetArea(p, r), 1), W - M, y, { align: 'right' });
+        y += 5.6 * FK;
+      });
+      doc.line(lx, y - 3, W - M, y - 3);
+      setF(9.5, true, INK); T(t('Iš viso'), lx + 4.5 * FK, y + 1.6); T(N.fmtN(area, 1), W - M, y + 1.6, { align: 'right' });
+      setF(7.5, false, MUT); T(t('Brėžinys – informacinis, be mastelio.'), lx, H - 12 * K);
+    }
+
+    /* Plotų lentelė (STR 2.02.09 / RSV) */
+    const AT = (N.areaTable || (N.Norms && N.Norms.areaTable) || null);
+    page(t('Plotai'), t('Pagal Lietuvos statybos techninių reglamentų sąvokas; šlaitinių lubų zona žemiau 1,6 m neįskaičiuojama.'));
+    if (AT) {
+      const tb = AT(p);
+      const rows = tb.rows;
+      const avail = H - 30 * K - 14 * K;
+      let rh = 5.2 * FK, fs = 9;
+      const twoCols = rows.length * rh > avail;
+      const per = twoCols ? Math.ceil(rows.length / 2) : rows.length;
+      if (per * rh > avail) { rh = avail / per; fs = Math.max(6.5, (9 * rh) / (5.2 * FK)); }
+      const colW = twoCols ? (W - 2 * M - 10 * K) / 2 : Math.min(W - 2 * M, 180 * K);
+      const drawCol = (list, x0) => {
+        let y = 32 * K;
+        setF(fs, true, MUT);
+        T(t(tb.cols[0]), x0 + 1.5, y); T(t(tb.cols[1]), x0 + colW * 0.55, y); T(t('m²'), x0 + colW - 1.5, y, { align: 'right' });
+        y += 2; doc.setDrawColor(...LINE); doc.line(x0, y, x0 + colW, y); y += rh;
+        list.forEach((r) => {
+          const bold = r.kind === 'level' || r.kind === 'sum' || r.kind === 'total';
+          if (r.kind === 'level' || r.kind === 'total') { doc.setFillColor(...SOFT); doc.rect(x0, y - rh * 0.72, colW, rh, 'F'); }
+          setF(fs, bold, r.kind === 'level' ? BLUE : INK);
+          let nm = String(r.cells[0]);
+          const ind = r.kind === 'room' || r.kind === 'out' ? 4 * K : 1.5;
+          const maxW = (r.kind === 'sum' ? colW * 0.55 : colW * 0.53) - ind;
+          while (nm.length > 3 && doc.getTextWidth(clean(nm)) > maxW) nm = nm.slice(0, -2) + '…';
+          T(nm, x0 + ind, y);
+          if (r.kind !== 'sum' && r.cells[1]) { setF(fs * 0.92, false, MUT); T(t(r.cells[1]), x0 + colW * 0.55, y); }
+          setF(fs, bold, INK);
+          if (r.cells[2]) T(r.cells[2], x0 + colW - 1.5, y, { align: 'right' });
+          y += rh;
+        });
+      };
+      drawCol(rows.slice(0, per), M);
+      if (twoCols) drawCol(rows.slice(per), M + colW + 10 * K);
+    } else {
+      setF(10, false, INK); T(t('Naudingasis plotas') + ': ' + N.fmtN(naud, 1) + ' m²', M, 34 * K);
+    }
+
+    /* Specifikacija ir kaina */
+    page(t('Trumpa specifikacija ir kaina'), t('Pagrindiniai sprendiniai; detalizuojama sutartyje ir darbo projekte.'));
+    const S = spec(p);
+    const sx = M, sw = W - 2 * M - 104 * K;
+    let y = 33 * K;
+    S.forEach(([g, lines]) => {
+      setF(10, true, BLUE); T(g, sx, y);
+      let yy = y;
+      lines.forEach((ln) => {
+        setF(9, false, INK);
+        doc.splitTextToSize(clean(ln), sw - 52 * K).forEach((part) => { doc.text(part, sx + 52 * K, yy); yy += 4.6 * FK; });
+      });
+      y = Math.max(y + 4.6 * FK, yy) + 3 * K;
+      doc.setDrawColor(...LINE); doc.line(sx, y - 4.5 * K, sx + sw, y - 4.5 * K);
+    });
+    // kainos blokas
+    const bx = W - M - 96 * K, by = 30 * K, bw = 96 * K, bh = 74 * K;
+    doc.setFillColor(...BLUE); doc.roundedRect(bx, by, bw, bh, 2 * K, 2 * K, 'F');
+    setF(9, false, [210, 218, 255]); T(t('Orientacinė statybos kaina').toUpperCase(), bx + 7 * K, by + 11 * K);
+    setF(22, true, [255, 255, 255]); T(N.fmtN(lo, 0) + ' –', bx + 7 * K, by + 25 * K);
+    T(N.fmtN(hi, 0) + ' €', bx + 7 * K, by + 36 * K);
+    setF(8.5, false, [220, 226, 255]);
+    const pn = [
+      t('Skaičiuota {v} € ±10 %', { v: N.fmtN(rnd(total), 0) }) + (pro ? ', ' + t('su PVM') : ''),
+      t('≈ {k} €/m² naudingojo ploto', { k: N.fmtN(Math.round(total / Math.max(1, naud) / 10) * 10, 0) }),
+      t('Trukmė ≈ {m} mėn.', { m: Math.max(1, Math.round(est.stages.reduce((s, x) => s + x.days, 0) / 21)) }),
+    ];
+    pn.forEach((s, i) => T(s, bx + 7 * K, by + 48 * K + i * 6 * FK));
+    setF(8, false, MUT);
+    doc.splitTextToSize(clean(t('Kaina apima statybos darbus ir medžiagas iki pasirinktos baigtumo stadijos pagal dabartinius projekto pasirinkimus. Sklypo paruošimas, prisijungimai prie tinklų ir baldai įvertinami atskirai. Tiksli kaina – pagal sąmatą.')), bw).forEach((s, i) => doc.text(s, bx, by + bh + 7 * K + i * 4.2 * FK));
+
+    // poraštė
+    const n = doc.internal.getNumberOfPages();
+    for (let i = 2; i <= n; i++) {
+      doc.setPage(i);
+      setF(7.5, false, MUT);
+      T(brand + ' · ' + pname + ' · ' + date, M, H - 4 * K);
+      T(i + ' / ' + n, W - M, H - 4 * K, { align: 'right' });
+    }
+    tm.total = performance.now() - tm.start;
+    N.exportClientPDF.last = { pages: n, ms: Math.round(tm.total), rendersMs: Math.round(tm.renders), frames: R.frames || null };
+    return doc.output('blob');
+  };
+})();

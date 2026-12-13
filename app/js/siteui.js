@@ -545,7 +545,7 @@
     const FD = T.foundation(p);
     h += `<div><h2>Pamatai ir įšalas</h2><div class="chips">${[100, 110, 120].map((v) => `<button class="chip${FD.Hf === v ? ' on' : ''}" data-sfrost="${v}">Įšalas ${N.fmtN(v / 100, 1)} m</button>`).join('')}</div>`;
     if (FD.profile.length) {
-      h += `<div class="kpi" style="margin-top:8px"><div><b>${FD.baseMin === FD.baseMax ? T.fmtZ(FD.baseMin) : T.fmtZ(FD.baseMax) + '…' + T.fmtZ(FD.baseMin)}</b><span>pamatų pado altitudė</span></div><div><b>${f1(FD.natVar / 100)} m</b><span>žemės skirtumas po namu</span></div>${FD.stepped ? `<div><b>${FD.steps}</b><span>pakopos (po ${30} cm)</span></div>` : ''}</div>`;
+      h += `<div class="kpi" style="margin-top:8px"><div><b>${FD.baseMin === FD.baseMax ? T.fmtZ(FD.baseMin) : T.fmtZ(FD.baseMax) + '…' + T.fmtZ(FD.baseMin)}</b><span>pamatų pado altitudė</span></div><div><b>${f1(FD.natVar / 100)} m</b><span>žemės skirtumas po namu</span></div>${FD.stepped ? `<div><b>${FD.steps}</b><span>${N.ltPlural(FD.steps, 'pakopa', 'pakopos', 'pakopų')} po 30 cm</span></div>` : ''}</div>`;
       if (FD.stepped) h += `<p class="mu">Pakopiniai pamatai: ${f1(FD.concrete)} m³ betono vietoje ${f1(FD.concreteFlat)} m³, jei visas padas būtų giliausiame lygyje (−${f1(FD.concreteFlat - FD.concrete)} m³).</p>`;
       h += profileSvg(FD);
     }
