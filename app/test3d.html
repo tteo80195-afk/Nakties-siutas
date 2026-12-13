@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<title>3D testas</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 13px system-ui, sans-serif; background: #222; }
+  #v { position: absolute; inset: 0 0 0 0; }
+  #ui { position: absolute; left: 8px; top: 8px; background: rgba(255,255,255,.92); padding: 8px; border-radius: 8px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 760px; z-index: 2; }
+  #ui select, #ui button { font: inherit; }
+  #info { position: absolute; right: 8px; bottom: 8px; color: #fff; background: rgba(0,0,0,.5); padding: 4px 8px; border-radius: 6px; z-index: 2; }
+</style>
+</head>
+<body>
+<div id="v"></div>
+<div id="ui">
+  <select id="tpl"></select>
+  <select id="roof"><option value="">stogas: šablono</option></select>
+  <select id="lvl"></select>
+  <button id="cut">Pjūvis</button>
+  <button id="walk">Vaikščioti</button>
+  <button id="fit">Visas</button>
+  <select id="stage"><option value="">Galutinis</option><option>prep</option><option>found</option><option>shell:0</option><option>slab:1</option><option>shell:1</option><option>roof</option><option>openings</option><option>facade</option><option>interior</option><option>furniture</option></select>
+</div>
+<div id="info"></div>
+<script src="vendor/three.min.js"></script>
+<script src="js/model.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/view3d.js"></script>
+<script>
+(function () {
+  const N = window.N;
+  const $ = (s) => document.querySelector(s);
+  const qs = new URLSearchParams(location.search);
+  const info = $('#info');
+
+  /** Visų katalogo daiktų demonstracija sklype. */
+  function showroom() {
+    const p = N.newProject('Daiktai');
+    p.levels = [{ idx: 0, height: 280, slab: 30 }];
+    p.rooms.push({ id: 'r1', level: 0, type: 'living', name: 'Svetainė', pts: [[0, 0], [1600, 0], [1600, 1400], [0, 1400]] });
+    p.roof.type = 'flat';
+    p.site = { w: 4400, d: 3600, x: -1400, y: -800, fence: 'fence-wood' };
+    let x = 80, y = 80, rowH = 0;
+    const indoor = Object.entries(N.ITEMS).filter(([k, d]) => !d.outdoor);
+    const outdoor = Object.entries(N.ITEMS).filter(([k, d]) => d.outdoor);
+    for (const [k, d] of indoor) {
+      const w = d.w || 100, dd = d.d || 100;
+      if (x + w > 1560) { x = 80; y += rowH + 70; rowH = 0; }
+      p.items.push({ id: 'i_' + k, level: 0, cat: k, x: x + w / 2, y: y + dd / 2, rot: 0 });
+      x += w + 60; rowH = Math.max(rowH, dd);
+    }
+    x = -1300; y = 1500; rowH = 0;
+    for (const [k, d] of outdoor) {
+      const w = d.w || 100, dd = d.d || 100;
+      if (x + w > 2900) { x = -1300; y += rowH + 100; rowH = 0; }
+      p.items.push({ id: 'o_' + k, level: 0, cat: k, x: x + w / 2, y: y + dd / 2, rot: 0 });
+      x += w + 100; rowH = Math.max(rowH, dd);
+    }
+    return N.normalize ? N.normalize(p) : p;
+  }
+
+  const tplSel = $('#tpl');
+  tplSel.innerHTML = '<option value="showroom">Visi daiktai</option>' + N.TEMPLATES.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+  $('#roof').innerHTML += Object.keys(N.ROOF_TYPES).map((r) => `<option>${r}</option>`).join('');
+
+  const V = (window.V = new N.View3D($('#v'), {
+    onPick: (s) => { window.lastPick = s; V.select(s); info.textContent = s ? s.kind + ' ' + s.id : '—'; },
+    onWalk: (x, y, l, yaw) => { window.lastWalk = { x, y, l, yaw }; info.textContent = 'walk ' + Math.round(x) + ',' + Math.round(y) + ' L' + l + ' yaw ' + yaw.toFixed(2); },
+    onExitWalk: () => {},
+  }));
+
+  function load(id, roof) {
+    let p;
+    if (id === 'showroom') p = showroom();
+    else { const t = N.TEMPLATES.find((x) => x.id === id) || N.TEMPLATES[0]; p = N.normalize ? N.normalize(t.build()) : t.build(); }
+    if (roof) p.roof.type = roof;
+    window.P = p;
+    $('#lvl').innerHTML = p.levels.map((l) => `<option value="${l.idx}">Aukštas ${l.idx}</option>`).join('');
+    $('#lvl').value = '0';
+    V.setProject(p);
+    V.rebuild();
+    V.setFocusLevel(0);
+    V.fitView();
+    info.textContent = 'build ' + Math.round(V.buildMs) + ' ms';
+  }
+  window.load = load;
+  tplSel.onchange = () => load(tplSel.value, $('#roof').value);
+  $('#roof').onchange = () => load(tplSel.value, $('#roof').value);
+  $('#lvl').onchange = () => V.setFocusLevel(+$('#lvl').value);
+  let cut = false;
+  $('#cut').onclick = () => { cut = !cut; V.setCutaway(cut); };
+  $('#walk').onclick = () => { V.setMode('walk'); V.setUserHeight(180); V.walkStart(undefined, undefined, +$('#lvl').value); };
+  $('#fit').onclick = () => { V.setMode('orbit'); V.fitView(); };
+  $('#stage').onchange = () => {
+    const k = $('#stage').value;
+    if (!k) return V.setStage(null);
+    const order = ['prep', 'found', 'shell:0', 'slab:1', 'shell:1', 'slab:2', 'shell:2', 'roof', 'openings', 'facade', 'interior', 'furniture', 'landscape'];
+    const i = order.indexOf(k);
+    V.setStage({ done: new Set(order.slice(0, i)), cur: { key: k, progress: 0.6 } });
+  };
+  const t = qs.get('t') || 'seimos-100';
+  tplSel.value = t;
+  if (qs.get('roof')) $('#roof').value = qs.get('roof');
+  load(t, qs.get('roof') || '');
+  window.ready = true;
+})();
+</script>
+</body>
+</html>

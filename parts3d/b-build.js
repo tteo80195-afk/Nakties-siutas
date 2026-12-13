@@ -1,0 +1,451 @@
+
+  /* ================= Pastato statyba iš modelio ================= */
+  const LVL = (p, idx) => N.getLevel(p, idx) || { idx, height: 280, slab: 30 };
+  const zOf = (p, idx) => N.levelZ(p, idx); // cm
+
+  function roomAt(rooms, pt) {
+    for (const r of rooms) if (G.inPoly(pt, r.pts)) return r;
+    return null;
+  }
+  function defaultTile(r) {
+    const t = N.ROOM_TYPES[r.type] || {};
+    if (!t.wet || r.type === 'sauna') return null;
+    if (r.type === 'bath') return { mat: 'tile-white-big', h: 'full' };
+    return { mat: 'tile-white-big', h: 120 };
+  }
+  function wallMatId(r) {
+    if (r.wall) return r.wall;
+    if (r.type === 'sauna') return 'ceil-wood-light';
+    return (N.ROOM_TYPES[r.type] || {}).wall || 'paint-white';
+  }
+  function floorMatId(r) { return r.floor || (N.ROOM_TYPES[r.type] || {}).floor || 'fl-oak-natural'; }
+
+  function stairsItems(p, li) {
+    return p.items.filter((it) => it.level === li && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs);
+  }
+  function itemFoot(it) { const d = N.itemDims(it); return G.itemPts(it, d.w, d.d); }
+
+  /* ---------- Sienos ---------- */
+  function buildWalls(ctx, li) {
+    const { p, batch } = ctx;
+    const L = LVL(p, li);
+    const g = N.levelGeom(p, li);
+    const z0 = zOf(p, li);
+    const rooms = g.rooms;
+    const byWall = new Map();
+    for (const at of g.openings) {
+      if (!at.wall) continue;
+      if (!byWall.has(at.wall)) byWall.set(at.wall, []);
+      byWall.get(at.wall).push(at);
+    }
+    const walls = g.walls.filter((w) => w.kind !== 'fence');
+    const basement = li < 0;
+    const facadeId = li >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
+    const facM = matOf(facadeId, { overlay: true });
+    const reveal = matOf('reveal');
+
+    const touches = (w, end) => {
+      const u = [(w.b[0] - w.a[0]), (w.b[1] - w.a[1])];
+      const lu = Math.hypot(u[0], u[1]) || 1;
+      for (const o of walls) {
+        if (o === w) continue;
+        for (const q of [o.a, o.b]) {
+          if (G.dist(q, end) < 1.5) {
+            const v = [o.b[0] - o.a[0], o.b[1] - o.a[1]];
+            const lv = Math.hypot(v[0], v[1]) || 1;
+            if (Math.abs((u[0] * v[0] + u[1] * v[1]) / (lu * lv)) < 0.995) return true;
+          }
+        }
+      }
+      return false;
+    };
+
+    for (const w of walls) {
+      const Lw = G.dist(w.a, w.b);
+      if (Lw < 2) continue;
+      const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
+      const n = [-u[1], u[0]];
+      const t = w.t;
+      const hcm = w.ext ? L.height + L.slab : L.height;
+      const mid = [w.a[0] + u[0] * Lw / 2, w.a[1] + u[1] * Lw / 2];
+      const off = t / 2 + 15;
+      const rPos = roomAt(rooms, [mid[0] + n[0] * off, mid[1] + n[1] * off]);
+      const rNeg = roomAt(rooms, [mid[0] - n[0] * off, mid[1] - n[1] * off]);
+      const e0 = touches(w, w.a) ? t / 2 : 0, e1 = touches(w, w.b) ? t / 2 : 0;
+      const stage = basement ? 'found' : 'shell:' + li;
+      const meta = { stage, level: li, part: 'wall', baseY: M(z0), pick: { kind: 'wallbatch', level: li } };
+      const rawId = basement ? 'raw-concrete' : w.ext ? 'raw-block' : 'raw-gk';
+      const raw = matOf(rawId);
+
+      // angos
+      const ops = (byWall.get(w) || []).map((at) => {
+        const o = at.o;
+        return { s0: at.along - o.w / 2, s1: at.along + o.w / 2, y0: Math.max(0, o.sill || 0), y1: Math.min(hcm, (o.sill || 0) + o.h), o };
+      }).sort((a, b) => a.s0 - b.s0);
+
+      const pieces = [];
+      let cur = -e0;
+      for (const op of ops) {
+        if (op.s0 > cur + 0.5) pieces.push({ s0: cur, s1: op.s0, y0: 0, y1: hcm, kind: 'solid' });
+        if (op.y0 > 0.5) pieces.push({ s0: Math.max(cur, op.s0), s1: op.s1, y0: 0, y1: op.y0, kind: 'below' });
+        if (op.y1 < hcm - 0.5) pieces.push({ s0: Math.max(cur, op.s0), s1: op.s1, y0: op.y1, y1: hcm, kind: 'above' });
+        cur = Math.max(cur, op.s1);
+      }
+      if (Lw + e1 > cur + 0.5) pieces.push({ s0: cur, s1: Lw + e1, y0: 0, y1: hcm, kind: 'solid' });
+
+      for (const pc of pieces) {
+        const y0 = M(z0 + pc.y0), y1 = M(z0 + pc.y1);
+        batch.obox(meta, w.a, u, n, pc.s0, pc.s1, -t / 2, t / 2, y0, y1, {
+          pn: raw, nn: raw,
+          end0: pc.kind === 'solid' && pc.s0 > -e0 + 0.5 ? reveal : raw,
+          end1: pc.kind === 'solid' && pc.s1 < Lw + e1 - 0.5 ? reveal : raw,
+          top: pc.kind === 'below' ? reveal : raw,
+          bot: pc.kind === 'above' ? reveal : null,
+        });
+        // apdailos sluoksniai (abi pusės)
+        for (const sg of [1, -1]) {
+          const room = sg > 0 ? rPos : rNeg;
+          const hh = sg * (t / 2 + 0.25);
+          const quad = (yy0, yy1, mat, m2) => {
+            if (yy1 - yy0 < 0.3) return;
+            const P = (s, y) => new T.Vector3(M(w.a[0] + u[0] * s + n[0] * hh), M(z0 + y), M(w.a[1] + u[1] * s + n[1] * hh));
+            batch.poly(m2, mat, [P(pc.s0, yy0), P(pc.s1, yy0), P(pc.s1, yy1), P(pc.s0, yy1)], new T.Vector3(n[0] * sg, 0, n[1] * sg));
+          };
+          if (room) {
+            const top = Math.min(pc.y1, L.height);
+            const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
+            const tile = r_tile(room);
+            if (tile) {
+              const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+              quad(pc.y0, Math.min(top, th), matOf(tile.mat, { overlay: true }), m2);
+              quad(Math.max(pc.y0, th), top, matOf(wallMatId(room), { overlay: true }), m2);
+            } else quad(pc.y0, top, matOf(wallMatId(room), { overlay: true }), m2);
+          } else if (w.ext && !basement) {
+            quad(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
+          }
+        }
+      }
+      // cokolis
+      if (li === 0 && w.ext) {
+        const outSg = rPos ? -1 : 1;
+        const pm = { stage: 'found', level: 0, part: 'plinth', baseY: 0 };
+        const pl = plain(p.exterior.plinth || '#55595f', { roughness: 0.85 });
+        batch.obox(pm, w.a, u, n, -e0, Lw + e1, -t / 2, t / 2, TERRAIN_Y - 0.05, -0.0, {
+          pn: outSg > 0 ? pl : raw, nn: outSg < 0 ? pl : raw, end0: pl, end1: pl,
+        });
+      }
+    }
+  }
+  function r_tile(r) { return r.tile === null ? null : r.tile || defaultTile(r); }
+
+  /* ---------- Grindys, perdangos, lubos ---------- */
+  function buildFloors(ctx, li) {
+    const { p, root, dispose } = ctx;
+    const L = LVL(p, li);
+    const z0 = zOf(p, li);
+    const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
+    const below = stairsItems(p, li - 1).map(itemFoot);
+    const here = stairsItems(p, li).map(itemFoot);
+    const prev = LVL(p, li - 1);
+    const holesIn = (r, list) => list.filter((h) => G.inPoly(G.centroid(h), r.pts));
+    for (const r of rooms) {
+      const hb = holesIn(r, below);
+      const pick = { kind: 'room', id: r.id };
+      // apdaila
+      const fin = new T.Mesh(flatGeo(r.pts, M(z0) + 0.012, hb), matOf(floorMatId(r)));
+      fin.receiveShadow = true;
+      Object.assign(fin.userData, { stage: 'interior', level: li, part: 'floor', pick, disposable: true });
+      root.add(fin); ctx.pick.set(r.id, fin);
+      // konstrukcija
+      let y0, y1, st;
+      if (li === 0) { y0 = -0.3; y1 = 0.0; st = 'found'; }
+      else if (li < 0) { y0 = M(z0) - 0.25; y1 = M(z0); st = 'found'; }
+      else { y0 = M(z0 - (prev.slab || 30)); y1 = M(z0); st = 'slab:' + li; }
+      const sl = new T.Mesh(slabGeo(r.pts, y0, y1, li > 0 ? hb : []), matOf('raw-slab'));
+      sl.receiveShadow = true; sl.castShadow = li > 0;
+      Object.assign(sl.userData, { stage: st, level: li, part: 'slab', pick, disposable: true });
+      root.add(sl);
+      // lubos
+      const hc = holesIn(r, here);
+      const cm = matOf(r.ceil || 'ceil-gk-white', { side: T.BackSide });
+      const ce = new T.Mesh(flatGeo(r.pts, M(z0 + L.height) - 0.003, hc), cm);
+      ce.receiveShadow = true;
+      Object.assign(ce.userData, { stage: 'interior', level: li, part: 'ceil', disposable: true });
+      root.add(ce);
+    }
+  }
+
+  /* ---------- Lauko zonos ---------- */
+  function buildOutdoor(ctx) {
+    const { p, root } = ctx;
+    for (const r of p.rooms) {
+      if (!N.isOutdoor(r) || r.pts.length < 3) continue;
+      const li = r.level || 0;
+      const base = li === 0 ? TERRAIN_Y : M(zOf(p, li));
+      const mat = matOf(r.floor || (N.ROOM_TYPES[r.type] || {}).floor || 'out-paving');
+      const pick = { kind: 'room', id: r.id };
+      let mesh;
+      if (r.type === 'terrace') {
+        mesh = new T.Mesh(slabGeo(r.pts, base, base + 0.16), [mat, matOf('raw-concrete')]);
+      } else if (r.type === 'pool') {
+        const grp = new T.Group();
+        // baseinas lieka virš reljefo plokštumos (sklype nėra iškasos): dugnas + vanduo
+        grp.add(new T.Mesh(flatGeo(r.pts, base + 0.008), plain('#2a7da6', { roughness: 0.6 })));
+        grp.add(new T.Mesh(flatGeo(r.pts, base + 0.022), matOf('out-water')));
+        // apvadas
+        const n = r.pts.length;
+        const b = new Batch();
+        const meta = { stage: 'landscape', level: li, part: 'zone' };
+        const cop = matOf('out-slabs');
+        for (let i = 0; i < n; i++) {
+          const a = r.pts[i], c = r.pts[(i + 1) % n];
+          const Lw = G.dist(a, c); if (Lw < 1) continue;
+          const u = [(c[0] - a[0]) / Lw, (c[1] - a[1]) / Lw];
+          const nn = [-u[1], u[0]];
+          const out = G.inPoly([a[0] + u[0] * Lw / 2 + nn[0] * 5, a[1] + u[1] * Lw / 2 + nn[1] * 5], r.pts) ? -1 : 1;
+          b.obox(meta, a, u, nn, -30, Lw + 30, 0, out * 35, base, base + 0.06, { pn: cop, nn: cop, top: cop, end0: cop, end1: cop });
+        }
+        b.build(grp);
+        mesh = grp;
+      } else {
+        const lift = r.type === 'lawn' ? 0.012 : r.type === 'gravel' ? 0.008 : 0.006;
+        mesh = new T.Mesh(flatGeo(r.pts, base + lift), mat);
+      }
+      mesh.traverse((m) => { if (m.isMesh) { m.receiveShadow = true; m.userData.disposable = true; } });
+      Object.assign(mesh.userData, { stage: 'landscape', level: li, part: 'zone', pick, disposable: true });
+      root.add(mesh); ctx.pick.set(r.id, mesh);
+    }
+  }
+
+  /* ---------- Langai ir durys ---------- */
+  function buildOpenings(ctx, li) {
+    const { p, root } = ctx;
+    const g = N.levelGeom(p, li);
+    const z0 = zOf(p, li);
+    for (const at of g.openings) {
+      if (!at.wall) continue;
+      const o = at.o, w = at.wall;
+      const Lw = G.dist(w.a, w.b);
+      const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
+      const n = [-u[1], u[0]];
+      const c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
+      const off = w.t / 2 + 15;
+      const rp = roomAt(g.rooms, [c[0] + n[0] * off, c[1] + n[1] * off]);
+      const rn = roomAt(g.rooms, [c[0] - n[0] * off, c[1] - n[1] * off]);
+      const extSide = !rp && rn ? 1 : !rn && rp ? -1 : 0;
+      const grp = new T.Group();
+      grp.position.set(M(c[0]), M(z0 + (o.sill || 0)), M(c[1]));
+      grp.rotation.y = Math.atan2(-u[1], u[0]);
+      const dims = { w: M(o.w), h: M(o.h), t: M(w.t), ext: extSide };
+      try {
+        if (o.kind === 'window') buildWindow(grp, o, dims, p);
+        else buildDoor(grp, o, dims, p);
+      } catch (e) { console.error('Anga', e); }
+      // sujungiame pagal medžiagą – mažiau piešimo kvietimų
+      try {
+        const parts = mergeByMaterial(grp);
+        grp.traverse((m) => { if (m.isMesh && !m.userData.shared) m.geometry.dispose(); });
+        grp.clear();
+        for (const pt of parts) grp.add(new T.Mesh(pt.geo, pt.mat));
+      } catch (e) { console.error('Angos sujungimas', e); }
+      grp.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material.transparent; m.receiveShadow = true; m.userData.disposable = !m.userData.shared; } });
+      Object.assign(grp.userData, { stage: 'openings', level: li, part: 'opening', pick: { kind: 'opening', id: o.id } });
+      root.add(grp); ctx.pick.set(o.id, grp);
+    }
+  }
+  function bxLocal(grp, mat, x0, y0, z0, x1, y1, z1) {
+    const m = new T.Mesh(new T.BoxGeometry(Math.max(1e-3, x1 - x0), Math.max(1e-3, y1 - y0), Math.max(1e-3, z1 - z0)), mat);
+    m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    grp.add(m);
+    return m;
+  }
+  function buildWindow(grp, o, D, p) {
+    const st = N.WIN_STYLES[o.style] || N.WIN_STYLES[o.cat] || N.WIN_STYLES.single;
+    const fc = o.color || p.exterior.frame || '#2f3338';
+    const fm = plain(fc, { roughness: 0.45 });
+    const inner = plain(o.colorIn || (o.frame === 'woodal' ? '#c9a27a' : fc === '#2f3338' || fc === '#111214' ? '#f4f4f2' : fc), { roughness: 0.45 });
+    const glass = MATS.glass();
+    const w = D.w, h = D.h, ft = 0.065, fd = 0.085;
+    const zc = D.ext * (D.t / 2 - 0.11);
+    const z0 = zc - fd / 2, z1 = zc + fd / 2;
+    const fz = (zz) => zz; // vietinė
+    // rėmas
+    const frame = (x0, y0, x1, y1) => {
+      bxLocal(grp, fm, x0, y0, z0, x1, y1, z1);
+    };
+    frame(-w / 2, 0, w / 2, ft); frame(-w / 2, h - ft, w / 2, h);
+    frame(-w / 2, 0, -w / 2 + ft, h); frame(w / 2 - ft, 0, w / 2, h);
+    const cols = st.cols || 1, rows = st.rows || 1;
+    const iw = w - 2 * ft, ih = h - 2 * ft;
+    const rowH = rows === 2 ? [ih * 0.7, ih * 0.3] : [ih];
+    let yy = ft;
+    for (let r = 0; r < rows; r++) {
+      const rh = rowH[r];
+      for (let c2 = 0; c2 < cols; c2++) {
+        const cx0 = -w / 2 + ft + (iw * c2) / cols, cx1 = cx0 + iw / cols;
+        if (c2 > 0) bxLocal(grp, fm, cx0 - 0.03, yy, z0 + 0.005, cx0 + 0.03, yy + rh, z1 - 0.005);
+        // varčia (atidaromos)
+        const opens = st.opens && (c2 < st.opens || st.opens >= cols) && r === 0 && o.style !== 'fixed';
+        const sash = opens ? 0.045 : 0;
+        if (sash) {
+          const sx0 = cx0 + 0.01, sx1 = cx1 - 0.01, sy0 = yy + 0.01, sy1 = yy + rh - 0.01;
+          bxLocal(grp, fm, sx0, sy0, z0 + 0.01, sx1, sy0 + sash, z1 + 0.005);
+          bxLocal(grp, fm, sx0, sy1 - sash, z0 + 0.01, sx1, sy1, z1 + 0.005);
+          bxLocal(grp, fm, sx0, sy0, z0 + 0.01, sx0 + sash, sy1, z1 + 0.005);
+          bxLocal(grp, fm, sx1 - sash, sy0, z0 + 0.01, sx1, sy1, z1 + 0.005);
+          // rankena vidinėje pusėje
+          const hz = D.ext >= 0 ? z0 - 0.02 : z1 + 0.02;
+          bxLocal(grp, MATS.chrome(), sx1 - sash / 2 - 0.012, sy0 + (sy1 - sy0) * 0.5, hz - 0.01, sx1 - sash / 2 + 0.012, sy0 + (sy1 - sy0) * 0.5 + 0.12, hz + 0.01);
+        }
+        const gm = bxLocal(grp, glass, cx0 + sash, yy + sash, zc - 0.006, cx1 - sash, yy + rh - sash, zc + 0.006);
+        gm.castShadow = false;
+      }
+      if (r > 0) bxLocal(grp, fm, -w / 2 + ft, yy - 0.03, z0, w / 2 - ft, yy + 0.03, z1);
+      yy += rh;
+    }
+    // vidinės pusės apvadas (vidinis spalvos sluoksnis)
+    if (inner !== fm) {
+      const zi = D.ext >= 0 ? z0 - 0.002 : z1 + 0.002;
+      bxLocal(grp, inner, -w / 2, 0, zi - 0.001, w / 2, ft, zi + 0.001);
+      bxLocal(grp, inner, -w / 2, h - ft, zi - 0.001, w / 2, h, zi + 0.001);
+    }
+    // palangės
+    if ((o.sill || 0) > 5 && D.ext !== 0) {
+      const inSide = -D.ext;
+      const zin0 = zc + inSide * fd / 2, zin1 = inSide * (D.t / 2 + 0.04);
+      bxLocal(grp, plain('#f4f3ef', { roughness: 0.4 }), -w / 2 - 0.03, -0.03, Math.min(zin0, zin1), w / 2 + 0.03, 0, Math.max(zin0, zin1));
+      const zo0 = zc + D.ext * fd / 2, zo1 = D.ext * (D.t / 2 + 0.05);
+      bxLocal(grp, plain('#4b4f55', { roughness: 0.4, metalness: 0.5 }), -w / 2 - 0.03, -0.045, Math.min(zo0, zo1), w / 2 + 0.03, -0.02, Math.max(zo0, zo1));
+    }
+  }
+
+  function handleMats(o) {
+    const hk = o.handle || 'lever';
+    return hk === 'minimal' ? MATS.black() : hk === 'brass' ? plain('#c9a35a', { roughness: 0.25, metalness: 1 }) : MATS.chrome();
+  }
+  function buildDoor(grp, o, D, p) {
+    const dt = N.DOOR_TYPES[o.cat] || N.DOOR_TYPES[o.type] || N.DOOR_TYPES['int-flat'];
+    const style = dt.style;
+    if (style === 'opening') return;
+    const w = D.w, h = D.h, t = D.t;
+    const col = o.color || (dt.ext ? '#2f3338' : '#f5f5f2');
+    const leafM = plain(col, { roughness: 0.5 });
+    const frameM = style === 'hidden' ? matOf('reveal') : plain(dt.ext ? col : o.frameColor || col, { roughness: 0.5 });
+    const hm = handleMats(o);
+    const jt = style === 'hidden' ? 0.01 : 0.045; // staktos plotis
+    const fd = dt.ext ? Math.min(t, 0.12) : Math.min(t + 0.02, 0.2);
+    const zc = dt.ext ? D.ext * (t / 2 - 0.14) : 0;
+    if (style === 'garage') {
+      const gm = plain(col, { roughness: 0.5, metalness: 0.2 });
+      const z = zc;
+      const n = Math.max(3, Math.round(h / 0.5));
+      for (let i = 0; i < n; i++) {
+        const y0 = (h * i) / n, y1 = (h * (i + 1)) / n - 0.01;
+        bxLocal(grp, gm, -w / 2, y0, z - 0.02, w / 2, y1, z + 0.02);
+      }
+      bxLocal(grp, plain('#2a2b2d'), -w / 2 - 0.05, 0, z - 0.03, -w / 2, h + 0.05, z + 0.03);
+      bxLocal(grp, plain('#2a2b2d'), w / 2, 0, z - 0.03, w / 2 + 0.05, h + 0.05, z + 0.03);
+      bxLocal(grp, plain('#2a2b2d'), -w / 2 - 0.05, h, z - 0.03, w / 2 + 0.05, h + 0.05, z + 0.03);
+      return;
+    }
+    // stakta
+    bxLocal(grp, frameM, -w / 2, 0, zc - fd / 2, -w / 2 + jt, h, zc + fd / 2);
+    bxLocal(grp, frameM, w / 2 - jt, 0, zc - fd / 2, w / 2, h, zc + fd / 2);
+    bxLocal(grp, frameM, -w / 2, h - jt, zc - fd / 2, w / 2, h, zc + fd / 2);
+    if (dt.ext) bxLocal(grp, plain('#3a3b3d'), -w / 2, 0, zc - fd / 2, w / 2, 0.02, zc + fd / 2);
+
+    const sw = o.flip ? -1 : 1; // varstymo pusė (+n)
+    const hingeLeft = (o.hinge || 'l') === 'l' ? sw > 0 : sw < 0; // vyriai ties −x (a galu)?
+    const lt = 0.045;
+    const openAng = dt.ext || style === 'pivot' ? 0 : (o.open != null ? o.open : 80) * Math.PI / 180;
+
+    const leaf = (lw, lh, withGlass, sideSign) => {
+      // lapas vietinėje sistemoje: nuo x=0 iki x=lw (sideSign=+1) arba nuo 0 iki −lw
+      const lg = new T.Group();
+      const x0 = sideSign > 0 ? 0 : -lw, x1 = sideSign > 0 ? lw : 0;
+      if (withGlass) {
+        const fr = 0.11;
+        bxLocal(lg, leafM, x0, 0, -lt / 2, x1, fr, lt / 2);
+        bxLocal(lg, leafM, x0, lh - fr, -lt / 2, x1, lh, lt / 2);
+        bxLocal(lg, leafM, x0, 0, -lt / 2, x0 + fr, lh, lt / 2);
+        bxLocal(lg, leafM, x1 - fr, 0, -lt / 2, x1, lh, lt / 2);
+        const gl = bxLocal(lg, MATS.glass(), x0 + fr, fr, -0.006, x1 - fr, lh - fr, 0.006);
+        gl.castShadow = false;
+      } else {
+        bxLocal(lg, leafM, x0, 0, -lt / 2, x1, lh, lt / 2);
+        const pm = plain(col, { roughness: 0.42 });
+        const dk = plain(lum(col) > 0.5 ? '#c9c9c4' : '#1a1b1d', { roughness: 0.6 });
+        if (style === 'panel' || style === 'classic') {
+          const rowsN = style === 'classic' ? 3 : 2;
+          const pw = (x1 - x0) - 0.24;
+          const ph = (lh - 0.12 * (rowsN + 1)) / rowsN;
+          for (let r = 0; r < rowsN; r++) {
+            const y0 = 0.12 + r * (ph + 0.12);
+            for (const sz of [-1, 1]) {
+              if (style === 'classic') {
+                const hw = (pw - 0.1) / 2;
+                bxLocal(lg, pm, x0 + 0.12, y0, sz * lt / 2 - 0.006, x0 + 0.12 + hw, y0 + ph, sz * lt / 2 + 0.006);
+                bxLocal(lg, pm, x1 - 0.12 - hw, y0, sz * lt / 2 - 0.006, x1 - 0.12, y0 + ph, sz * lt / 2 + 0.006);
+              } else bxLocal(lg, pm, x0 + 0.12, y0, sz * lt / 2 - 0.006, x0 + 0.12 + pw, y0 + ph, sz * lt / 2 + 0.006);
+            }
+          }
+        } else if (style === 'groove') {
+          for (let k = 1; k <= 4; k++) for (const sz of [-1, 1]) bxLocal(lg, dk, x0 + 0.06, (lh * k) / 5 - 0.004, sz * lt / 2 - 0.003, x1 - 0.06, (lh * k) / 5 + 0.004, sz * lt / 2 + 0.003);
+        }
+      }
+      // rankena prie laisvojo krašto
+      const hx = sideSign > 0 ? lw - 0.07 : -lw + 0.07;
+      if (o.handle === 'long' || style === 'pivot') {
+        for (const sz of [-1, 1]) {
+          bxLocal(lg, hm, hx - 0.015, 0.45, sz * (lt / 2 + 0.05) - 0.012, hx + 0.015, 1.65, sz * (lt / 2 + 0.05) + 0.012);
+          bxLocal(lg, hm, hx - 0.01, 0.6, sz * lt / 2, hx + 0.01, 0.64, sz * (lt / 2 + 0.05));
+          bxLocal(lg, hm, hx - 0.01, 1.46, sz * lt / 2, hx + 0.01, 1.5, sz * (lt / 2 + 0.05));
+        }
+      } else if (style !== 'hidden' || true) {
+        for (const sz of [-1, 1]) {
+          const z = sz * (lt / 2 + 0.03);
+          const m1 = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.06, 10), hm);
+          m1.rotation.x = Math.PI / 2; m1.position.set(hx, 1.0, sz * (lt / 2 + 0.015)); lg.add(m1);
+          bxLocal(lg, hm, sideSign > 0 ? hx - 0.13 : hx, 0.99, z - 0.01, sideSign > 0 ? hx : hx + 0.13, 1.01 + 0.012, z + 0.01);
+        }
+      }
+      return lg;
+    };
+
+    const iw = w - 2 * jt, ih = h - jt;
+    if (style === 'sliding') {
+      const lw = iw + 0.06;
+      const lg = leaf(lw, ih, false, 1);
+      lg.position.set(-w / 2 + jt - 0.03 + lw * 0.45, 0, sw * (t / 2 + 0.04));
+      grp.add(lg);
+      bxLocal(grp, MATS.metal('#3a3b3d'), -w / 2, ih + 0.02, sw * (t / 2 + 0.02), w / 2 + lw * 0.9, ih + 0.06, sw * (t / 2 + 0.07));
+      return;
+    }
+    if (style === 'double') {
+      const lw = iw / 2;
+      for (const s of [-1, 1]) {
+        const lg = leaf(lw, ih, !dt.ext || true, s > 0 ? -1 : 1);
+        const pg = new T.Group();
+        pg.position.set(s * (w / 2 - jt), 0, zc);
+        pg.add(lg);
+        pg.rotation.y = openAng ? -sw * openAng * (s > 0 ? -1 : 1) : 0;
+        grp.add(pg);
+      }
+      return;
+    }
+    let lw = iw;
+    if (style === 'side') {
+      lw = iw * 0.66;
+      const gx0 = hingeLeft ? -w / 2 + jt + lw + 0.04 : -w / 2 + jt, gx1 = hingeLeft ? w / 2 - jt : -w / 2 + jt + iw - lw - 0.04;
+      bxLocal(grp, frameM, hingeLeft ? gx0 - 0.04 : gx1, 0, zc - fd / 2, hingeLeft ? gx0 : gx1 + 0.04, h, zc + fd / 2);
+      const gl = bxLocal(grp, MATS.glass(), gx0, 0.02, zc - 0.006, gx1, ih, zc + 0.006); gl.castShadow = false;
+    }
+    const glassLeaf = style === 'glass';
+    const lg = leaf(lw, ih, glassLeaf, hingeLeft ? 1 : -1);
+    const pg = new T.Group();
+    pg.position.set(hingeLeft ? -w / 2 + jt : w / 2 - jt, 0, zc);
+    pg.add(lg);
+    // pasukimas į varstymo pusę
+    pg.rotation.y = hingeLeft ? -sw * openAng : sw * openAng;
+    grp.add(pg);
+  }

@@ -1,0 +1,342 @@
+/* Sąmata: kiekiai iš plano × kainos. Grąžina eilutes, sumas ir statybos etapus. */
+(function () {
+  const N = (window.N = window.N || {});
+  const G = N.G;
+
+  N.STRUCTURES = {
+    'SIE-01': 'Keraminiai blokeliai',
+    'SIE-02': 'Akytasis betonas',
+    'SIE-03': 'Silikatiniai blokeliai',
+    'SIE-04': 'Medinis karkasas',
+  };
+  N.PARTITIONS = { 'SIE-05': 'Gipso kartono pertvaros', 'SIE-06': 'Mūrinės pertvaros' };
+  N.FOUNDATIONS = { 'PAM-01': 'Juostiniai pamatai', 'PAM-02': 'Šiltinta pamatų plokštė', 'PAM-03': 'Poliniai pamatai' };
+  N.SLABS = { 'PER-01': 'Gelžbetoninė perdanga', 'PER-02': 'Medinė perdanga' };
+
+  N.STAGES = [
+    { key: 'prep', name: 'Paruošiamieji darbai', crew: 2 },
+    { key: 'found', name: 'Pamatai ir rūsys', crew: 5 },
+    { key: 'shell', name: 'Sienos ir perdangos', crew: 4 },
+    { key: 'roof', name: 'Stogas', crew: 4 },
+    { key: 'openings', name: 'Langai ir lauko durys', crew: 3 },
+    { key: 'mep', name: 'Inžinerinės sistemos', crew: 3 },
+    { key: 'facade', name: 'Fasadas', crew: 4 },
+    { key: 'interior', name: 'Vidaus apdaila', crew: 4 },
+    { key: 'furniture', name: 'Baldai ir įranga', crew: 2 },
+    { key: 'landscape', name: 'Aplinka', crew: 3 },
+  ];
+
+  const GROUP_NAMES = {
+    prep: 'Paruošiamieji darbai', found: 'Pamatai ir rūsys', shell: 'Sienos ir perdangos', roof: 'Stogas',
+    openings: 'Langai ir durys', mep: 'Inžinerija', facade: 'Fasadas', interior: 'Vidaus apdaila',
+    furniture: 'Baldai ir įranga', landscape: 'Aplinka',
+  };
+  N.GROUP_NAMES = GROUP_NAMES;
+
+  N.estimate = (p) => {
+    const lines = [];
+    const S = p.settings;
+    const ex = p.exterior || {};
+    const U = Object.assign({ water: 'city', sewer: 'city', solar: 0, heat: 'INZ-02', recup: true }, p.utilities || {});
+    const add = (stage, id, qty, opts = {}) => {
+      if (!id || !(qty > 0)) return;
+      const pr = N.PRICES[id];
+      if (!pr) return;
+      const mult = opts.mult == null ? 1 : opts.mult;
+      const m = pr.m * mult * qty, d = pr.d * mult * qty;
+      const extra = (opts.add || 0) * qty;
+      lines.push({
+        stage, sub: opts.sub || null, id, name: opts.name || pr.name, qty, unit: opts.unit || pr.u,
+        m: m + extra, d, t: m + d + extra, h: pr.h * qty, src: pr.src, level: opts.level,
+      });
+    };
+
+    const ground = N.groundLevels(p);
+    const basements = p.levels.map((l) => l.idx).filter((i) => i < 0 && N.levelPolys(p, i).length);
+    const allLevels = [...basements, ...ground];
+    const geo = {};
+    allLevels.forEach((i) => (geo[i] = N.levelGeom(p, i)));
+    const lvl = (i) => N.getLevel(p, i) || { height: 280, slab: 30 };
+    const grossArea = (i) => N.levelPolys(p, i).reduce((s, q) => s + G.absArea(q), 0) / 1e4;
+    const extLen = (i) => geo[i].walls.filter((w) => w.ext).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
+    const intLen = (i) => geo[i].walls.filter((w) => !w.ext).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
+    const openArea = (i, ext) =>
+      geo[i].openings.filter((x) => x.wall && !!x.wall.ext === ext).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
+
+    const g0 = ground.length ? ground[0] : 0;
+    const foot0 = ground.length ? grossArea(g0) : 0;
+    const per0 = ground.length ? extLen(g0) : 0;
+    const totalGross = allLevels.reduce((s, i) => s + grossArea(i), 0);
+
+    /* Paruošiamieji */
+    if (totalGross > 0) {
+      add('prep', 'PAR-01', 1);
+      add('prep', 'PAR-02', 1);
+      add('prep', 'PAR-03', 1);
+      add('prep', 'PAR-04', Math.round(foot0 * 1.6));
+      add('prep', 'PAR-05', 1);
+    }
+
+    /* Pamatai */
+    const fnd = ex.foundation || 'PAM-01';
+    if (ground.length) {
+      if (fnd === 'PAM-01') add('found', 'PAM-01', +(per0 + intLen(g0) * 0.4).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)' });
+      else if (fnd === 'PAM-02') add('found', 'PAM-02', +foot0.toFixed(1));
+      else add('found', 'PAM-03', Math.ceil((per0 + intLen(g0) * 0.4) / 2.2), { name: 'Poliniai pamatai (kas ~2,2 m)' });
+    }
+    basements.forEach((i) => {
+      const a = grossArea(i), L = lvl(i), per = extLen(i);
+      add('found', 'PAM-04', +(a * ((L.height + L.slab + 40) / 100)).toFixed(1), { level: i });
+      add('found', 'PAM-05', +(per * (L.height + L.slab) / 100).toFixed(1), { level: i });
+      add('found', 'PAM-06', +(per * (L.height + L.slab) / 100).toFixed(1), { level: i });
+      add('found', 'PAM-07', +a.toFixed(1), { level: i });
+      add('found', 'SIE-06', +Math.max(0, intLen(i) * (L.height / 100) - openArea(i, false)).toFixed(1), { name: 'Rūsio vidinės sienos', level: i });
+    });
+
+    /* Sienos ir perdangos */
+    const struct = ex.structure || 'SIE-01';
+    const part = ex.partition || 'SIE-05';
+    const slab = ex.slabType || 'PER-01';
+    let extWallArea = 0, lintels = 0;
+    ground.forEach((i, k) => {
+      const L = lvl(i);
+      const h = (L.height + (k < ground.length - 1 ? L.slab : 25)) / 100;
+      const ea = Math.max(0, extLen(i) * h - openArea(i, true));
+      extWallArea += extLen(i) * h - openArea(i, true);
+      add('shell', struct, +ea.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.STRUCTURES[struct] || 'Išorinės sienos') + ' – ' + N.levelName(i) });
+      const ia = Math.max(0, intLen(i) * (L.height / 100) - openArea(i, false));
+      add('shell', part, +ia.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.PARTITIONS[part] || 'Pertvaros') + ' – ' + N.levelName(i) });
+      geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; });
+      if (i > 0) add('shell', slab, +grossArea(i).toFixed(1), { sub: 'slab:' + i, level: i, name: (N.SLABS[slab] || 'Perdanga') + ' po ' + N.levelName(i).toLowerCase() });
+    });
+    basements.forEach((i) => { if (ground.length && i === -1) add('found', slab, +grossArea(i).toFixed(1), { name: 'Perdanga virš rūsio', level: i }); });
+    add('shell', 'SIE-07', +lintels.toFixed(1));
+
+    // Laiptai
+    p.items.forEach((it) => {
+      const c = N.ITEMS[it.cat];
+      if (!c || !c.stairs) return;
+      add('interior', c.price, 1, { mult: c.mult, name: c.name, level: it.level });
+      add('interior', 'LAI-04', 4, { name: 'Laiptų turėklai', level: it.level });
+    });
+
+    /* Stogas */
+    const R = p.roof || {};
+    const rt = N.ROOF_TYPES[R.type] || N.ROOF_TYPES.gable;
+    if (ground.length) {
+      const top = N.topLevel(p);
+      const rects = N.coverRects(N.levelPolys(p, top));
+      const grow = S.extWall / 2 + (rt.pitched && R.type !== 'barn' ? R.overhang || 0 : 0);
+      let plan = 0, per = 0;
+      rects.forEach((r) => {
+        const w = (r[2] - r[0] + 2 * grow) / 100, d = (r[3] - r[1] + 2 * grow) / 100;
+        plan += w * d; per += 2 * (w + d);
+      });
+      const pitch = ((R.pitch || 35) * Math.PI) / 180;
+      const surf = rt.pitched ? plan / Math.cos(R.type === 'mansard' ? Math.min(pitch * 1.6, 1.2) : pitch) : plan;
+      add('roof', rt.price, +surf.toFixed(1), { mult: rt.mult || 1, name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() });
+      let cover = N.MAT[R.cover] || N.MAT['roof-concrete-graphite'];
+      if (rt.flat && !cover.flat) cover = N.MAT[rt.green ? 'roof-green' : 'roof-pvc-grey'];
+      if (rt.green) cover = N.MAT['roof-green'];
+      add('roof', cover.price, +surf.toFixed(1), { mult: cover.mult, name: 'Stogo danga – ' + cover.short.toLowerCase() });
+      if (rt.terrace) {
+        add('roof', 'STD-08', +(plan * 0.85).toFixed(1));
+        add('roof', 'STO-07', +per.toFixed(1));
+      }
+      add('roof', 'STD-09', +(rt.pitched ? per * 0.6 : per * 0.3).toFixed(1));
+      // Atviros žemesnių aukštų dalys
+      ground.forEach((i) => {
+        if (i === top) return;
+        const ex2 = N.coverRects(N.levelPolys(p, i), N.levelPolys(p, i + 1));
+        let a = 0, pp = 0;
+        ex2.forEach((r) => { const w = (r[2] - r[0]) / 100, d = (r[3] - r[1]) / 100; a += w * d; pp += 2 * (w + d); });
+        if (a < 0.5) return;
+        if (R.exposed === 'terrace') {
+          add('roof', 'STO-06', +a.toFixed(1), { name: 'Terasa ant ' + N.levelName(i).toLowerCase() + ' stogo' });
+          add('roof', 'STD-08', +a.toFixed(1));
+          add('roof', 'STO-07', +(pp * 0.6).toFixed(1));
+        } else {
+          add('roof', 'STO-04', +a.toFixed(1), { name: 'Plokščias stogas virš ' + N.levelName(i).toLowerCase() });
+          add('roof', 'STD-06', +a.toFixed(1));
+        }
+      });
+    }
+
+    /* Langai ir durys */
+    allLevels.forEach((i) => {
+      geo[i].openings.forEach(({ o, wall }) => {
+        if (o.kind === 'window') {
+          const st = N.WIN_STYLES[o.style] || N.WIN_STYLES.single;
+          const fr = N.WIN_FRAMES[o.frame] || N.WIN_FRAMES.pvc;
+          const a = (o.w * o.h) / 1e4;
+          add('openings', st.price || fr.price, +a.toFixed(2), { name: `${fr.name} langas, ${st.name.toLowerCase()} ${o.w}×${o.h}`, level: i });
+          add('openings', 'LAN-06', +a.toFixed(2), { level: i });
+          if (o.sill > 0) {
+            add('interior', 'LAN-07', o.w / 100, { level: i });
+            add('facade', 'LAN-08', o.w / 100, { level: i });
+          }
+        } else {
+          const dt = N.DOOR_TYPES[o.type] || N.DOOR_TYPES['int-flat'];
+          if (!dt.price) return;
+          const hd = (N.HANDLES[o.handle] || N.HANDLES.lever).add || 0;
+          add(dt.ext ? 'openings' : 'interior', dt.price, 1, { mult: dt.mult || 1, add: hd, name: dt.name + ` ${o.w}×${o.h}`, level: i });
+        }
+      });
+    });
+
+    /* Fasadas */
+    if (ground.length) {
+      const top = N.topLevel(p);
+      let gable = 0;
+      if (['gable', 'barn'].includes(R.type)) {
+        const rects = N.coverRects(N.levelPolys(p, top));
+        const pitch = ((R.pitch || 35) * Math.PI) / 180;
+        rects.forEach((r) => {
+          const s = Math.min(r[2] - r[0], r[3] - r[1]) / 100;
+          gable += 2 * ((s / 2) * (s / 2) * Math.tan(pitch));
+        });
+      }
+      const fac = N.MAT[ex.facade] || N.MAT['fac-plaster-white'];
+      const up = ex.upper && N.MAT[ex.upper];
+      ground.forEach((i, k) => {
+        const L = lvl(i);
+        const h = (L.height + (k < ground.length - 1 ? L.slab : 25)) / 100;
+        let a = Math.max(0, extLen(i) * h - openArea(i, true));
+        if (i === top) a += gable;
+        const m = i >= 1 && up ? up : fac;
+        add('facade', m.price, +a.toFixed(1), { mult: m.mult, name: 'Fasadas: ' + m.name.toLowerCase() + ' – ' + N.levelName(i), level: i });
+        if (m.price !== 'FAS-01') add('facade', 'FAS-05', +a.toFixed(1), { level: i });
+      });
+      add('facade', 'FAS-06', +(per0 * 0.5).toFixed(1));
+    }
+
+    /* Vidaus apdaila */
+    const indoorRooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3);
+    indoorRooms.forEach((r) => {
+      const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
+      const L = lvl(r.level);
+      const area = N.roomNetArea(p, r);
+      const per = G.perimeter(r.pts) / 100;
+      const nm = r.name || T.name;
+      add('interior', 'GRI-01', +area.toFixed(1), { name: 'Grindų pagrindas – ' + nm, level: r.level });
+      if (!T.garage && r.type !== 'tech' && r.type !== 'storage') add('mep', 'GRI-02', +area.toFixed(1), { name: 'Grindinis šildymas – ' + nm, level: r.level });
+      const fm = N.MAT[r.floor || T.floor];
+      if (fm && fm.price) {
+        add('interior', fm.price, +area.toFixed(1), { mult: fm.mult, name: fm.name + ' – ' + nm, level: r.level });
+        if (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone') add('interior', 'GRI-09', +per.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level });
+      }
+      // sienos
+      let openings = 0;
+      geo[r.level].openings.forEach(({ o, wall }) => {
+        if (wall && (wall.rooms || []).includes(r.id)) openings += (o.w * o.h) / 1e4;
+      });
+      let wallA = Math.max(0, per * (L.height / 100) - openings);
+      if (T.wet) {
+        const tile = r.tile || { mat: 'tile-white-big', h: 'full' };
+        const th = tile.h === 'full' ? L.height : Number(tile.h) || 0;
+        const ta = Math.min(wallA, per * (th / 100));
+        const tm = N.MAT[tile.mat] || N.MAT['tile-white-big'];
+        if (ta > 0) add('interior', tm.price, +ta.toFixed(1), { mult: tm.mult, name: 'Sienų plytelės: ' + tm.short.toLowerCase() + ' – ' + nm, level: r.level });
+        add('interior', 'VON-06', +(area + per * 0.3).toFixed(1), { name: 'Hidroizoliacija – ' + nm, level: r.level });
+        wallA -= ta;
+      }
+      if (part === 'SIE-06' || true) add('interior', 'SAP-01', +(wallA * 0.5).toFixed(1), { name: 'Sienų tinkavimas – ' + nm, level: r.level });
+      const wm = N.MAT[r.wall || T.wall];
+      if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: wm.name + ' – ' + nm, level: r.level });
+      const cm = N.MAT[r.ceil || 'ceil-gk-white'];
+      if (cm && cm.price && !T.garage) add('interior', cm.price, +area.toFixed(1), { mult: cm.mult, name: cm.name + ' – ' + nm, level: r.level });
+    });
+
+    /* Baldai, įranga, elektra */
+    let sockets = 0, switches = 0, lights = 0;
+    const roomsWithLight = new Set();
+    p.items.forEach((it) => {
+      const c = N.ITEMS[it.cat];
+      if (!c || c.stairs) return;
+      const dm = N.itemDims(it);
+      if (c.price === 'ELE-02') { sockets++; return; }
+      if (c.price === 'ELE-03') { switches++; return; }
+      if (c.price === 'ELE-04') {
+        lights += c.mult || 1;
+        const room = p.rooms.find((r) => r.level === it.level && G.inPoly([it.x, it.y], r.pts));
+        if (room) roomsWithLight.add(room.id);
+        return;
+      }
+      sockets += c.sockets || 0;
+      if (!c.price) return;
+      let q = 1;
+      if (c.perM) q = dm.w / 100;
+      if (c.perM2) q = (dm.w * dm.d) / 1e4;
+      add(c.outdoor ? 'landscape' : 'furniture', c.price, +q.toFixed(2), { mult: c.mult, name: c.name, level: it.level, unit: c.perM ? 'm' : c.perM2 ? 'm²' : 'vnt' });
+    });
+    indoorRooms.forEach((r) => {
+      switches += 1;
+      sockets += r.type === 'storage' || r.type === 'wardrobe' ? 0 : 2;
+      if (!roomsWithLight.has(r.id)) lights += 1;
+    });
+    if (totalGross > 0) {
+      add('mep', 'ELE-01', +totalGross.toFixed(1));
+      add('mep', 'ELE-02', sockets, { name: 'Rozetės (pagal baldus ir patalpas)' });
+      add('mep', 'ELE-03', switches, { name: 'Jungikliai' });
+      add('interior', 'ELE-04', Math.round(lights), { name: 'Šviestuvai' });
+      add('mep', 'ELE-05', 1);
+      add('mep', 'INZ-01', +totalGross.toFixed(1));
+      add('mep', U.heat || 'INZ-02', 1);
+      if (U.recup) add('mep', 'INZ-03', 1);
+      if (U.water === 'well') add('mep', 'INZ-04', 1);
+      if (U.sewer === 'local') add('mep', 'INZ-05', 1);
+      if (U.water === 'city' || U.sewer === 'city') add('mep', 'INZ-06', 1);
+      if (U.solar > 0) add('mep', 'ELE-06', U.solar);
+    }
+
+    /* Aplinka */
+    p.rooms.filter((r) => N.isOutdoor(r)).forEach((r) => {
+      const T = N.ROOM_TYPES[r.type];
+      const m = N.MAT[r.floor || T.floor];
+      if (!m || !m.price) return;
+      const a = G.absArea(r.pts) / 1e4;
+      add('landscape', m.price, +a.toFixed(1), { mult: m.mult, name: (r.name || T.name) + ': ' + m.short.toLowerCase(), level: r.level });
+    });
+    const fence = N.FENCES[p.site && p.site.fence];
+    if (fence && fence.price && totalGross > 0) {
+      const len = (2 * (p.site.w + p.site.d)) / 100 - 4;
+      add('landscape', fence.price, +len.toFixed(1), { mult: fence.mult || 1, name: fence.name });
+      if (fence.style !== 'hedge') add('landscape', 'APL-02', 1);
+    }
+    if (totalGross > 0) add('landscape', 'APL-05', +Math.max(0, (p.site.w * p.site.d) / 1e4 - foot0 - outdoorArea(p)).toFixed(0), { name: 'Likusio sklypo veja' });
+
+    /* Sumos ir etapai */
+    const total = lines.reduce((s, l) => s + l.t, 0);
+    const totalM = lines.reduce((s, l) => s + l.m, 0);
+    const totalD = lines.reduce((s, l) => s + l.d, 0);
+    const hours = lines.reduce((s, l) => s + l.h, 0);
+    const stages = N.STAGES.map((st) => {
+      const ls = lines.filter((l) => l.stage === st.key);
+      const h = ls.reduce((s, l) => s + l.h, 0);
+      const cost = ls.reduce((s, l) => s + l.t, 0);
+      return Object.assign({}, st, { lines: ls, hours: h, cost, days: ls.length ? Math.max(1, Math.ceil(h / (st.crew * 8))) : 0 });
+    }).filter((s) => s.lines.length);
+    const netArea = indoorRooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
+    const heated = indoorRooms.filter((r) => !(N.ROOM_TYPES[r.type] || {}).garage).reduce((s, r) => s + N.roomNetArea(p, r), 0);
+    const est = lines.filter((l) => l.src !== 'sheet').reduce((s, l) => s + l.t, 0);
+    return { lines, total, totalM, totalD, hours, stages, gross: totalGross, net: netArea, heated, estShare: total ? est / total : 1 };
+  };
+
+  function outdoorArea(p) {
+    return p.rooms.filter((r) => N.isOutdoor(r)).reduce((s, r) => s + G.absArea(r.pts) / 1e4, 0);
+  }
+
+  /** Simuliacijos etapų raktai 3D vaizdui. */
+  N.stageKeys = (p, stageKey) => {
+    if (stageKey !== 'shell') return [stageKey];
+    const ks = [];
+    N.groundLevels(p).forEach((i) => { if (i > 0) ks.push('slab:' + i); ks.push('shell:' + i); });
+    return ks;
+  };
+
+  /* ---------- Tereriai ---------- */
+  N.TER = { start: 1000000, per10eur: 1000000 };
+  N.fmtT = (v) => Math.round(v).toLocaleString('lt-LT').replace(/ /g, ' ') + ' T';
+  N.fmtE = (v) => Math.round(v).toLocaleString('lt-LT').replace(/ /g, ' ') + ' €';
+  N.fmtN = (v, d = 1) => Number(v).toLocaleString('lt-LT', { maximumFractionDigits: d }).replace(/ /g, ' ');
+})();

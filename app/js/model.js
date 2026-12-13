@@ -1,0 +1,408 @@
+/* Namo konfigūratorius — duomenų modelis ir geometrija.
+   Vienetai: centimetrai. Plane x į dešinę, y žemyn. 3D: x→x, plano y→z, aukštis→y. */
+(function () {
+  const N = (window.N = window.N || {});
+
+  N.uid = (p = '') => p + Math.random().toString(36).slice(2, 9);
+  N.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  N.round = (v, s = 1) => Math.round(v / s) * s;
+
+  /* ---------- Aukštai ---------- */
+  N.LEVEL_RANGE = { min: -2, max: 2 };
+  N.levelName = (idx) =>
+    idx < 0 ? (idx === -1 ? 'Rūsys' : 'Rūsys −2') : idx + 1 + ' aukštas';
+  N.levelShort = (idx) => (idx < 0 ? 'R' + -idx : String(idx + 1));
+
+  /* ---------- Naujas projektas ---------- */
+  N.newProject = (name = 'Mano namas') => ({
+    v: 1,
+    id: N.uid('p'),
+    name,
+    created: Date.now(),
+    updated: Date.now(),
+    template: null,
+    settings: { extWall: 40, intWall: 12, userHeight: 180 },
+    levels: [{ idx: 0, height: 280, slab: 30 }],
+    rooms: [],
+    walls: [],
+    openings: [],
+    items: [],
+    roof: { type: 'gable', pitch: 35, overhang: 50, cover: 'roof-concrete-graphite', exposed: 'flat' },
+    exterior: { facade: 'fac-plaster-white', accent: null, plinth: '#55595f', frame: '#2f3338', foundation: 'PAM-01' },
+    site: { w: 3000, d: 2400, x: -900, y: -700, fence: 'fence-panel', ground: 'grass' },
+    sim: null,
+  });
+
+  N.getLevel = (p, idx) => p.levels.find((l) => l.idx === idx);
+  N.sortLevels = (p) => p.levels.sort((a, b) => a.idx - b.idx);
+
+  /** Grindų altitudė (cm) nuo 1 aukšto grindų. */
+  N.levelZ = (p, idx) => {
+    N.sortLevels(p);
+    let z = 0;
+    if (idx >= 0) {
+      for (const l of p.levels) if (l.idx >= 0 && l.idx < idx) z += l.height + l.slab;
+    } else {
+      for (const l of p.levels) if (l.idx < 0 && l.idx >= idx) z -= l.height + l.slab;
+    }
+    return z;
+  };
+
+  /* ---------- Geometrija ---------- */
+  const G = (N.G = {});
+  G.dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  G.area = (pts) => {
+    let s = 0;
+    for (let i = 0, n = pts.length; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      s += a[0] * b[1] - b[0] * a[1];
+    }
+    return s / 2;
+  };
+  G.absArea = (pts) => Math.abs(G.area(pts));
+  G.centroid = (pts) => {
+    let a = 0, cx = 0, cy = 0;
+    for (let i = 0, n = pts.length; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n];
+      const f = p[0] * q[1] - q[0] * p[1];
+      a += f; cx += (p[0] + q[0]) * f; cy += (p[1] + q[1]) * f;
+    }
+    if (Math.abs(a) < 1e-6) {
+      const s = pts.reduce((m, p) => [m[0] + p[0], m[1] + p[1]], [0, 0]);
+      return [s[0] / pts.length, s[1] / pts.length];
+    }
+    return [cx / (3 * a), cy / (3 * a)];
+  };
+  G.bbox = (pts) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of pts) {
+      if (p[0] < x0) x0 = p[0]; if (p[1] < y0) y0 = p[1];
+      if (p[0] > x1) x1 = p[0]; if (p[1] > y1) y1 = p[1];
+    }
+    return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+  };
+  G.inPoly = (pt, pts) => {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const a = pts[i], b = pts[j];
+      if (a[1] > pt[1] !== b[1] > pt[1] && pt[0] < ((b[0] - a[0]) * (pt[1] - a[1])) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  };
+  /** Parametras t ir atstumas nuo taško iki atkarpos. */
+  G.proj = (a, b, p) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const L2 = dx * dx + dy * dy || 1;
+    const t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2;
+    const tc = N.clamp(t, 0, 1);
+    const q = [a[0] + dx * tc, a[1] + dy * tc];
+    return { t, tc, q, d: G.dist(p, q), L: Math.sqrt(L2) };
+  };
+  G.lineDist = (a, b, p) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const L = Math.hypot(dx, dy) || 1;
+    return Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / L;
+  };
+  G.angle = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+  G.rot = (p, ang, c = [0, 0]) => {
+    const s = Math.sin(ang), k = Math.cos(ang), x = p[0] - c[0], y = p[1] - c[1];
+    return [c[0] + x * k - y * s, c[1] + x * s + y * k];
+  };
+  G.rectPts = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  G.segInter = (p1, p2, p3, p4) => {
+    const d = (p2[0] - p1[0]) * (p4[1] - p3[1]) - (p2[1] - p1[1]) * (p4[0] - p3[0]);
+    if (Math.abs(d) < 1e-9) return null;
+    const t = ((p3[0] - p1[0]) * (p4[1] - p3[1]) - (p3[1] - p1[1]) * (p4[0] - p3[0])) / d;
+    const u = ((p3[0] - p1[0]) * (p2[1] - p1[1]) - (p3[1] - p1[1]) * (p2[0] - p1[0])) / d;
+    if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+    return [p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])];
+  };
+  /** Daugiakampio perimetras. */
+  G.perimeter = (pts) => pts.reduce((s, p, i) => s + G.dist(p, pts[(i + 1) % pts.length]), 0);
+  /** Item stačiakampio kampai (plane). */
+  G.itemPts = (it, w, d) => {
+    const a = ((it.rot || 0) * Math.PI) / 180;
+    return [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map((p) => {
+      const r = G.rot(p, a);
+      return [r[0] + it.x, r[1] + it.y];
+    });
+  };
+  G.ccw = (pts) => (G.area(pts) < 0 ? pts.slice().reverse() : pts.slice());
+
+  /* ---------- Kambarių tipai (bazė; pilnas sąrašas catalog.js) ---------- */
+  N.isOutdoor = (r) => !!(N.ROOM_TYPES && N.ROOM_TYPES[r.type] && N.ROOM_TYPES[r.type].outdoor);
+
+  /* ---------- Sienų skaičiavimas iš kambarių ---------- */
+  // talpykla atskira kiekvienam projekto objektui: šablonų miniatiūros nesimaišo su atidarytu projektu
+  let cache = new WeakMap();
+  N.invalidate = () => { cache = new WeakMap(); };
+
+  const key2 = (p) => p[0] + ',' + p[1];
+  const segKey = (a, b) => {
+    const ka = key2(a), kb = key2(b);
+    return ka < kb ? ka + '|' + kb : kb + '|' + ka;
+  };
+
+  /**
+   * Grąžina aukšto sienas: išorines (vienas kambarys iš vienos pusės), vidines (bendros
+   * kambarių kraštinės) ir laisvai nupieštas. Taip pat išorės kontūrus.
+   */
+  N.levelGeom = (p, li) => {
+    let pc = cache.get(p);
+    if (!pc || pc.rev !== (p._rev || 0)) { pc = { rev: p._rev || 0, m: new Map() }; cache.set(p, pc); }
+    const ck = li;
+    if (pc.m.has(ck)) return pc.m.get(ck);
+    const S = p.settings;
+    const indoor = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
+    const verts = [];
+    indoor.forEach((r) => r.pts.forEach((v) => verts.push(v)));
+    const map = new Map();
+    indoor.forEach((r) => {
+      const n = r.pts.length;
+      for (let i = 0; i < n; i++) {
+        const a = r.pts[i], b = r.pts[(i + 1) % n];
+        const L = G.dist(a, b);
+        if (L < 1) continue;
+        const sp = [{ t: 0, v: a }, { t: 1, v: b }];
+        for (const v of verts) {
+          const pr = G.proj(a, b, v);
+          if (pr.t > 1e-6 && pr.t < 1 - 1e-6 && pr.d < 0.75) sp.push({ t: pr.t, v });
+        }
+        sp.sort((x, y) => x.t - y.t);
+        for (let k = 0; k < sp.length - 1; k++) {
+          const p1 = sp[k].v, p2 = sp[k + 1].v;
+          if (G.dist(p1, p2) < 0.5) continue;
+          const kk = segKey(p1, p2);
+          let e = map.get(kk);
+          if (!e) { e = { a: p1, b: p2, rooms: [] }; map.set(kk, e); }
+          if (!e.rooms.includes(r.id)) e.rooms.push(r.id);
+        }
+      }
+    });
+    const raw = [...map.values()].map((e) => ({ a: e.a, b: e.b, rooms: e.rooms, ext: e.rooms.length === 1 }));
+
+    // Išorės kontūrai iš išorinių atkarpų
+    const loops = chainLoops(raw.filter((s) => s.ext));
+
+    // Sujungiame kolinearias atkarpas tos pačios rūšies
+    const merged = mergeCollinear(raw);
+    const walls = merged.map((s, i) => ({
+      id: 'd' + li + '_' + i,
+      a: s.a, b: s.b,
+      t: s.ext ? S.extWall : S.intWall,
+      ext: s.ext,
+      derived: true,
+      rooms: s.rooms,
+    }));
+    p.walls.filter((w) => w.level === li).forEach((w) =>
+      walls.push({ id: w.id, a: w.a, b: w.b, t: w.t || S.intWall, ext: !!w.ext, derived: false, rooms: [], kind: w.kind || 'wall' })
+    );
+    const res = { walls, loops, rooms: indoor, raw };
+    res.openings = attachOpenings(p, li, walls);
+    pc.m.set(ck, res);
+    return res;
+  };
+
+  function chainLoops(segs) {
+    const adj = new Map();
+    const add = (k, s) => { if (!adj.has(k)) adj.set(k, []); adj.get(k).push(s); };
+    segs.forEach((s) => { add(key2(s.a), s); add(key2(s.b), s); });
+    const used = new Set();
+    const loops = [];
+    for (const s0 of segs) {
+      if (used.has(s0)) continue;
+      const loop = [s0.a];
+      let cur = s0, end = s0.b;
+      used.add(s0);
+      let guard = 0;
+      while (guard++ < 10000) {
+        if (key2(end) === key2(loop[0])) break;
+        loop.push(end);
+        const nxt = (adj.get(key2(end)) || []).find((s) => !used.has(s));
+        if (!nxt) break;
+        used.add(nxt);
+        end = key2(nxt.a) === key2(end) ? nxt.b : nxt.a;
+        cur = nxt;
+      }
+      if (loop.length >= 3) loops.push(simplify(loop));
+    }
+    loops.sort((a, b) => G.absArea(b) - G.absArea(a));
+    return loops;
+  }
+
+  /** Pašalina kolinearius tarpinius taškus. */
+  function simplify(pts) {
+    const out = [];
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n];
+      if (G.lineDist(a, c, b) > 0.5) out.push(b);
+    }
+    return out.length >= 3 ? out : pts;
+  }
+  N.simplify = simplify;
+
+  function mergeCollinear(segs) {
+    const groups = new Map();
+    for (const s of segs) {
+      let a = s.a, b = s.b;
+      let ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      if (ang < -1e-9) ang += Math.PI;
+      if (ang >= Math.PI - 1e-9) ang -= Math.PI;
+      const dx = Math.cos(ang), dy = Math.sin(ang);
+      const off = a[0] * -dy + a[1] * dx;
+      const k = (s.ext ? 'e' : 'i') + Math.round(ang * 1000) + ':' + Math.round(off * 2);
+      const ta = a[0] * dx + a[1] * dy, tb = b[0] * dx + b[1] * dy;
+      const item = ta <= tb ? { s0: ta, s1: tb, a, b, rooms: s.rooms, ext: s.ext } : { s0: tb, s1: ta, a: b, b: a, rooms: s.rooms, ext: s.ext };
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(item);
+    }
+    const out = [];
+    for (const arr of groups.values()) {
+      arr.sort((x, y) => x.s0 - y.s0);
+      let cur = null;
+      for (const it of arr) {
+        if (cur && Math.abs(it.s0 - cur.s1) < 0.75) {
+          cur.s1 = it.s1; cur.b = it.b;
+          it.rooms.forEach((r) => { if (!cur.rooms.includes(r)) cur.rooms.push(r); });
+        } else {
+          if (cur) out.push(cur);
+          cur = { ...it, rooms: it.rooms.slice() };
+        }
+      }
+      if (cur) out.push(cur);
+    }
+    return out;
+  }
+
+  /** Pririša duris ir langus prie artimiausios sienos. */
+  function attachOpenings(p, li, walls) {
+    const res = [];
+    for (const o of p.openings) {
+      if (o.level !== li) continue;
+      let best = null;
+      for (const w of walls) {
+        if (w.kind === 'fence') continue;
+        const pr = G.proj(w.a, w.b, [o.x, o.y]);
+        if (pr.t < -0.02 || pr.t > 1.02) continue;
+        if (pr.d > w.t / 2 + 25) continue;
+        if (!best || pr.d < best.d) best = { w, pr, d: pr.d };
+      }
+      if (!best) { res.push({ o, wall: null }); continue; }
+      const L = best.pr.L;
+      const half = Math.min(o.w / 2, L / 2);
+      const along = N.clamp(best.pr.t * L, half, L - half);
+      res.push({ o, wall: best.w, along, L });
+    }
+    return res;
+  }
+
+  /** Kambario plotas grynasis (atėmus pusę sienų storio), m². */
+  N.roomNetArea = (p, r) => {
+    const g = N.levelGeom(p, r.level);
+    const S = p.settings;
+    let a = G.absArea(r.pts);
+    if (N.isOutdoor(r)) return a / 1e4;
+    const n = r.pts.length;
+    for (let i = 0; i < n; i++) {
+      const A = r.pts[i], B = r.pts[(i + 1) % n];
+      const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+      const seg = g.raw.find((s) => G.proj(s.a, s.b, mid).d < 1 && s.rooms.includes(r.id));
+      const t = seg && seg.ext ? S.extWall : S.intWall;
+      a -= (G.dist(A, B) * t) / 2;
+    }
+    return Math.max(0, a) / 1e4;
+  };
+  N.roomArea = (r) => G.absArea(r.pts) / 1e4;
+
+  /**
+   * Stačiakampių dengimas: sritis = ∪(inc) − ∪(exc). Ortogonaliems planams tikslu,
+   * kitiems – artinys pagal langelių centrus.
+   */
+  N.coverRects = (inc, exc = []) => {
+    const xs = new Set(), ys = new Set();
+    [...inc, ...exc].forEach((poly) => poly.forEach((v) => { xs.add(v[0]); ys.add(v[1]); }));
+    const X = [...xs].sort((a, b) => a - b), Y = [...ys].sort((a, b) => a - b);
+    if (X.length < 2 || Y.length < 2) return [];
+    // jei ne ortogonalu, pridedame tarpinių linijų
+    const nx = X.length - 1, ny = Y.length - 1;
+    const on = [];
+    for (let j = 0; j < ny; j++) {
+      on[j] = [];
+      for (let i = 0; i < nx; i++) {
+        const c = [(X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2];
+        on[j][i] = inc.some((q) => G.inPoly(c, q)) && !exc.some((q) => G.inPoly(c, q));
+      }
+    }
+    const used = on.map((r) => r.map(() => false));
+    const rects = [];
+    for (let j = 0; j < ny; j++)
+      for (let i = 0; i < nx; i++) {
+        if (!on[j][i] || used[j][i]) continue;
+        let i2 = i;
+        while (i2 + 1 < nx && on[j][i2 + 1] && !used[j][i2 + 1]) i2++;
+        let j2 = j;
+        outer: while (j2 + 1 < ny) {
+          for (let k = i; k <= i2; k++) if (!on[j2 + 1][k] || used[j2 + 1][k]) break outer;
+          j2++;
+        }
+        for (let jj = j; jj <= j2; jj++) for (let k = i; k <= i2; k++) used[jj][k] = true;
+        rects.push([X[i], Y[j], X[i2 + 1], Y[j2 + 1]]);
+      }
+    return rects;
+  };
+
+  /** Aukšto vidinių patalpų daugiakampiai. */
+  N.levelPolys = (p, li) => p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3).map((r) => r.pts);
+
+  /** Aukščiausias aukštas, turintis patalpų. */
+  N.topLevel = (p) => {
+    const ids = p.levels.map((l) => l.idx).filter((i) => i >= 0 && N.levelPolys(p, i).length).sort((a, b) => b - a);
+    return ids.length ? ids[0] : 0;
+  };
+  N.groundLevels = (p) => p.levels.map((l) => l.idx).filter((i) => i >= 0 && N.levelPolys(p, i).length).sort((a, b) => a - b);
+
+  /** Namo kontūro bbox visuose aukštuose. */
+  N.houseBBox = (p) => {
+    const pts = [];
+    p.rooms.forEach((r) => r.pts.forEach((v) => pts.push(v)));
+    p.items.forEach((it) => pts.push([it.x, it.y]));
+    if (!pts.length) return { x0: 0, y0: 0, x1: 1000, y1: 800, w: 1000, h: 800 };
+    return G.bbox(pts);
+  };
+
+  /* ---------- Istorija (atšaukti / pakartoti) ---------- */
+  N.History = class {
+    constructor(onChange) { this.u = []; this.r = []; this.onChange = onChange; this.last = null; }
+    reset(p) { this.u = []; this.r = []; this.last = JSON.stringify(strip(p)); }
+    commit(p) {
+      const s = JSON.stringify(strip(p));
+      if (s === this.last) return false;
+      if (this.last) this.u.push(this.last);
+      if (this.u.length > 150) this.u.shift();
+      this.r = [];
+      this.last = s;
+      return true;
+    }
+    undo() { if (!this.u.length) return null; this.r.push(this.last); this.last = this.u.pop(); return JSON.parse(this.last); }
+    redo() { if (!this.r.length) return null; this.u.push(this.last); this.last = this.r.pop(); return JSON.parse(this.last); }
+  };
+  function strip(p) { const { _rev, updated, sim, ...rest } = p; return rest; }
+
+  /** Projekto migracija / taisymas įkeliant. */
+  N.normalize = (p) => {
+    const d = N.newProject(p.name || 'Mano namas');
+    const out = Object.assign(d, p);
+    out.settings = Object.assign(N.newProject().settings, p.settings || {});
+    out.roof = Object.assign(N.newProject().roof, p.roof || {});
+    out.exterior = Object.assign(N.newProject().exterior, p.exterior || {});
+    out.site = Object.assign(N.newProject().site, p.site || {});
+    ['rooms', 'walls', 'openings', 'items'].forEach((k) => (out[k] = Array.isArray(p[k]) ? p[k] : []));
+    if (!Array.isArray(out.levels) || !out.levels.length) out.levels = [{ idx: 0, height: 280, slab: 30 }];
+    out._rev = (p._rev || 0) + 1;
+    return out;
+  };
+
+  /** Kopija be laikinų laukų. */
+  N.clone = (o) => JSON.parse(JSON.stringify(o));
+})();

@@ -1,0 +1,875 @@
+
+  /* ================= Baldai (procedūriniai modeliai) =================
+     Vietinė sistema: plotis w išilgai x (−w/2..w/2), gylis d išilgai z (−d/2 – nugara, +d/2 – priekis),
+     aukštis nuo y=0. Matmenys metrais. Plano rot=0: nugara viršuje (−y), priekis žemyn (+y). */
+  const GEO = new Map();
+  function rboxGeo(w, h, d, r) {
+    r = Math.max(0.001, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
+    const k = 'rb|' + w.toFixed(3) + '|' + h.toFixed(3) + '|' + d.toFixed(3) + '|' + r.toFixed(3);
+    if (GEO.has(k)) return GEO.get(k);
+    const g = new T.BoxGeometry(w, h, d, 6, 6, 6);
+    const pos = g.attributes.position;
+    const v = new T.Vector3(), inner = new T.Vector3();
+    const hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      inner.set(N.clamp(v.x, -hx, hx), N.clamp(v.y, -hy, hy), N.clamp(v.z, -hz, hz));
+      const dir = v.clone().sub(inner);
+      if (dir.lengthSq() > 1e-12) { dir.normalize().multiplyScalar(r); v.copy(inner).add(dir); }
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.computeVertexNormals();
+    GEO.set(k, g);
+    return g;
+  }
+  function boxGeo(w, h, d) {
+    const k = 'b|' + w.toFixed(3) + '|' + h.toFixed(3) + '|' + d.toFixed(3);
+    if (!GEO.has(k)) GEO.set(k, new T.BoxGeometry(Math.max(w, 1e-3), Math.max(h, 1e-3), Math.max(d, 1e-3)));
+    return GEO.get(k);
+  }
+  function cylGeo(rt, rb, h, seg = 16, open = false) {
+    const k = 'c|' + rt.toFixed(3) + '|' + rb.toFixed(3) + '|' + h.toFixed(3) + '|' + seg + open;
+    if (!GEO.has(k)) GEO.set(k, new T.CylinderGeometry(rt, rb, h, seg, 1, open));
+    return GEO.get(k);
+  }
+  // pagalbininkai: dėžė pagal kampus
+  const bx = (g, m, x0, y0, z0, x1, y1, z1) => { const o = new T.Mesh(boxGeo(x1 - x0, y1 - y0, z1 - z0), m); o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(o); return o; };
+  const rb = (g, m, x0, y0, z0, x1, y1, z1, r) => { const o = new T.Mesh(rboxGeo(x1 - x0, y1 - y0, z1 - z0, r), m); o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(o); return o; };
+  const cy = (g, m, x, y0, z, r, h, rt, seg) => { const o = new T.Mesh(cylGeo(rt != null ? rt : r, r, h, seg || 16), m); o.position.set(x, y0 + h / 2, z); g.add(o); return o; };
+  const sp = (g, m, x, y, z, r, sx = 1, sy = 1, sz = 1, det = 1) => {
+    const k = 'ico|' + det;
+    if (!GEO.has(k)) GEO.set(k, new T.IcosahedronGeometry(1, det));
+    const o = new T.Mesh(GEO.get(k), m); o.position.set(x, y, z); o.scale.set(r * sx, r * sy, r * sz); g.add(o); return o;
+  };
+  const sph = (g, m, x, y, z, r, sx = 1, sy = 1, sz = 1) => {
+    if (!GEO.has('sph')) GEO.set('sph', new T.SphereGeometry(1, 20, 14));
+    const o = new T.Mesh(GEO.get('sph'), m); o.position.set(x, y, z); o.scale.set(r * sx, r * sy, r * sz); g.add(o); return o;
+  };
+  const legs4 = (g, m, w, d, h, inset = 0.05, r = 0.018) => {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) cy(g, m, sx * (w / 2 - inset), 0, sz * (d / 2 - inset), r, h, r * 0.8, 8);
+  };
+  const isLight = (c) => lum(c) > 0.6;
+  const darkOf = (c) => '#' + hexToRgb(c).map((v) => Math.round(v * 0.75).toString(16).padStart(2, '0')).join('');
+
+  /** Minkštų baldų blokas: sėdimoji dalis su atlošais ir porankiais. */
+  function seatBlock(g, fab, x0, x1, z0, z1, o) {
+    const leg = MATS.black();
+    const baseTop = 0.24, seatH = 0.44, H = o.h || 0.85, armH = 0.62, at = 0.17, bt = 0.2;
+    rb(g, fab, x0, 0.07, z0, x1, baseTop + 0.04, z1, 0.03);
+    let sx0 = x0, sx1 = x1, sz0 = z0, sz1 = z1;
+    for (const e of o.backs || []) {
+      if (e === '-z') { rb(g, fab, x0, 0.2, z0, x1, H, z0 + bt, 0.06); sz0 = z0 + bt; }
+      if (e === '+z') { rb(g, fab, x0, 0.2, z1 - bt, x1, H, z1, 0.06); sz1 = z1 - bt; }
+      if (e === '-x') { rb(g, fab, x0, 0.2, z0, x0 + bt, H, z1, 0.06); sx0 = x0 + bt; }
+      if (e === '+x') { rb(g, fab, x1 - bt, 0.2, z0, x1, H, z1, 0.06); sx1 = x1 - bt; }
+    }
+    for (const e of o.arms || []) {
+      if (e === '-x') { rb(g, fab, x0, 0.07, z0, x0 + at, armH, z1, 0.06); sx0 = Math.max(sx0, x0 + at); }
+      if (e === '+x') { rb(g, fab, x1 - at, 0.07, z0, x1, armH, z1, 0.06); sx1 = Math.min(sx1, x1 - at); }
+      if (e === '+z') { rb(g, fab, x0, 0.07, z1 - at, x1, armH, z1, 0.06); sz1 = Math.min(sz1, z1 - at); }
+      if (e === '-z') { rb(g, fab, x0, 0.07, z0, x1, armH, z0 + at, 0.06); sz0 = Math.max(sz0, z0 + at); }
+    }
+    const alongX = sx1 - sx0 >= sz1 - sz0;
+    const len = alongX ? sx1 - sx0 : sz1 - sz0;
+    const n = Math.max(1, Math.round(len / 0.65));
+    for (let i = 0; i < n; i++) {
+      if (alongX) { const a = sx0 + (len * i) / n, b = sx0 + (len * (i + 1)) / n; rb(g, fab, a + 0.005, baseTop, sz0, b - 0.005, seatH, sz1 - 0.01, 0.07); }
+      else { const a = sz0 + (len * i) / n, b = sz0 + (len * (i + 1)) / n; rb(g, fab, sx0, baseTop, a + 0.005, sx1 - 0.01, seatH, b - 0.005, 0.07); }
+    }
+    // atlošo pagalvėlės
+    for (const e of o.backs || []) {
+      if (e === '-z' || e === '+z') {
+        const m = Math.max(1, Math.round((sx1 - sx0) / 0.65));
+        for (let i = 0; i < m; i++) {
+          const a = sx0 + ((sx1 - sx0) * i) / m, b = sx0 + ((sx1 - sx0) * (i + 1)) / m;
+          const zz = e === '-z' ? [sz0, sz0 + 0.17] : [sz1 - 0.17, sz1];
+          rb(g, fab, a + 0.01, seatH, zz[0], b - 0.01, H - 0.04, zz[1], 0.07);
+        }
+      } else {
+        const m = Math.max(1, Math.round((sz1 - sz0) / 0.65));
+        for (let i = 0; i < m; i++) {
+          const a = sz0 + ((sz1 - sz0) * i) / m, b = sz0 + ((sz1 - sz0) * (i + 1)) / m;
+          const xx = e === '-x' ? [sx0, sx0 + 0.17] : [sx1 - 0.17, sx1];
+          rb(g, fab, xx[0], seatH, a + 0.01, xx[1], H - 0.04, b - 0.01, 0.07);
+        }
+      }
+    }
+    for (const [lx, lz] of [[x0 + 0.06, z0 + 0.06], [x1 - 0.06, z0 + 0.06], [x0 + 0.06, z1 - 0.06], [x1 - 0.06, z1 - 0.06]]) cy(g, leg, lx, 0, lz, 0.02, 0.07, 0.015, 8);
+  }
+
+  function chairInto(g, m, x, z, ry, seatM) {
+    const c = new T.Group();
+    const s = seatM || m;
+    rb(c, s, -0.22, 0.43, -0.22, 0.22, 0.48, 0.22, 0.02);
+    rb(c, s, -0.21, 0.5, -0.24, 0.21, 0.88, -0.2, 0.02);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) cy(c, m, sx * 0.19, 0, sz * 0.19, 0.016, 0.43, 0.013, 8);
+    c.position.set(x, 0, z); c.rotation.y = ry;
+    g.add(c);
+  }
+  function officeChair(g, x, z, ry, col) {
+    const c = new T.Group();
+    const bk = MATS.black(), fab = MATS.fabric(col || '#3a3d42');
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const leg = bx(c, bk, -0.015, 0.05, 0, 0.015, 0.08, 0.3);
+      const pv = new T.Group(); pv.add(leg); pv.rotation.y = a; c.add(pv);
+      sph(c, bk, Math.sin(a) * 0.3, 0.03, Math.cos(a) * 0.3, 0.03);
+    }
+    cy(c, MATS.chrome(), 0, 0.08, 0, 0.025, 0.36);
+    rb(c, fab, -0.25, 0.44, -0.24, 0.25, 0.52, 0.24, 0.04);
+    rb(c, fab, -0.23, 0.58, -0.3, 0.23, 1.08, -0.24, 0.05);
+    bx(c, bk, -0.02, 0.5, -0.27, 0.02, 0.6, -0.22);
+    for (const sx of [-1, 1]) { bx(c, bk, sx * 0.26 - 0.015, 0.52, -0.05, sx * 0.26 + 0.015, 0.68, 0.0); rb(c, bk, sx * 0.26 - 0.03, 0.68, -0.15, sx * 0.26 + 0.03, 0.71, 0.08, 0.01); }
+    c.position.set(x, 0, z); c.rotation.y = ry; g.add(c);
+  }
+  function lampSmall(g, x, y, z) {
+    cy(g, MATS.metal('#c9a35a'), x, y, z, 0.06, 0.02);
+    cy(g, MATS.metal('#c9a35a'), x, y + 0.02, z, 0.008, 0.25);
+    cy(g, MATS.glow('#fff1d0'), x, y + 0.22, z, 0.12, 0.16, 0.08, 18);
+  }
+  function cabinetFronts(g, x0, x1, y0, y1, zf, n, handleM, gapM, vertical = true) {
+    for (let i = 1; i < n; i++) {
+      const x = x0 + ((x1 - x0) * i) / n;
+      bx(g, gapM, x - 0.002, y0 + 0.01, zf, x + 0.002, y1 - 0.01, zf + 0.004);
+    }
+    for (let i = 0; i < n; i++) {
+      const cx = x0 + ((x1 - x0) * (i + 0.5)) / n;
+      if (vertical) bx(g, handleM, cx + (i % 2 ? -1 : 1) * ((x1 - x0) / n / 2 - 0.05) - 0.006, y0 + (y1 - y0) * 0.35, zf, cx + (i % 2 ? -1 : 1) * ((x1 - x0) / n / 2 - 0.05) + 0.006, y0 + (y1 - y0) * 0.65, zf + 0.025);
+      else bx(g, handleM, cx - 0.08, y1 - 0.05, zf, cx + 0.08, y1 - 0.04, zf + 0.025);
+    }
+  }
+
+  const FURN = {
+    sofa: (g, w, d, h, c) => seatBlock(g, MATS.fabric(c), -w / 2, w / 2, -d / 2, d / 2, { backs: ['-z'], arms: ['-x', '+x'], h }),
+    sofaL: (g, w, d, h, c) => {
+      const f = MATS.fabric(c), dd = Math.min(0.95, d / 2);
+      seatBlock(g, f, -w / 2, w / 2, -d / 2, -d / 2 + dd, { backs: ['-z', '+x'], arms: ['-x'], h });
+      seatBlock(g, f, w / 2 - dd, w / 2, -d / 2 + dd, d / 2, { backs: ['+x'], arms: ['+z'], h });
+    },
+    sofaU: (g, w, d, h, c) => {
+      const f = MATS.fabric(c), dd = Math.min(0.95, d / 2);
+      seatBlock(g, f, -w / 2, w / 2, -d / 2, -d / 2 + dd, { backs: ['-z', '-x', '+x'], h });
+      seatBlock(g, f, -w / 2, -w / 2 + dd, -d / 2 + dd, d / 2, { backs: ['-x'], arms: ['+z'], h });
+      seatBlock(g, f, w / 2 - dd, w / 2, -d / 2 + dd, d / 2, { backs: ['+x'], arms: ['+z'], h });
+    },
+    armchair: (g, w, d, h, c) => seatBlock(g, MATS.fabric(c), -w / 2, w / 2, -d / 2, d / 2, { backs: ['-z'], arms: ['-x', '+x'], h }),
+    table: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      rb(g, m, -w / 2, h - 0.04, -d / 2, w / 2, h, d / 2, 0.01);
+      bx(g, m, -w / 2 + 0.04, 0.06, -d / 2 + 0.04, w / 2 - 0.04, 0.08, d / 2 - 0.04);
+      legs4(g, MATS.black(), w, d, h - 0.04, 0.06, 0.015);
+    },
+    roundTable: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      const t = cy(g, m, 0, h - 0.035, 0, w / 2, 0.035, w / 2, 40); t.scale.z = d / w;
+      cy(g, MATS.black(), 0, 0, 0, 0.04, h - 0.035);
+      cy(g, MATS.black(), 0, 0, 0, Math.min(w, d) * 0.3, 0.02, null, 30);
+    },
+    tvUnit: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      bx(g, m, -w / 2, 0.08, -d / 2, w / 2, h, d / 2);
+      cabinetFronts(g, -w / 2, w / 2, 0.08, h, d / 2, Math.max(2, Math.round(w / 0.6)), MATS.black(), plain('#1d1d1f'), false);
+      legs4(g, MATS.black(), w, d, 0.08, 0.06, 0.012);
+      const tw = Math.min(1.45, w * 0.75), th = tw * 0.575;
+      bx(g, MATS.black(), -0.15, h, -0.08, 0.15, h + 0.015, 0.06);
+      bx(g, MATS.black(), -0.03, h, -0.03, 0.03, h + 0.1, 0.0);
+      bx(g, MATS.black(), -tw / 2, h + 0.08, -0.04, tw / 2, h + 0.08 + th, -0.01);
+      bx(g, MATS.screen(), -tw / 2 + 0.01, h + 0.09, -0.01, tw / 2 - 0.01, h + 0.07 + th, -0.005);
+    },
+    shelf: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      bx(g, m, -w / 2, 0, -d / 2, -w / 2 + 0.025, h, d / 2);
+      bx(g, m, w / 2 - 0.025, 0, -d / 2, w / 2, h, d / 2);
+      bx(g, m, -w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.01);
+      const n = Math.max(3, Math.round(h / 0.38));
+      const R = rng(hashStr('books' + w + h));
+      const cols = ['#7a2a22', '#1f3a5f', '#d9b26a', '#3d5446', '#e9e6df', '#2b2b2c', '#b0623f', '#8c8f94'];
+      for (let i = 0; i <= n; i++) {
+        const y = (h * i) / n;
+        bx(g, m, -w / 2, Math.max(0, y - 0.025), -d / 2, w / 2, Math.max(0.025, y), d / 2);
+        if (i < n && h > 0.8) {
+          let x = -w / 2 + 0.04;
+          while (x < w / 2 - 0.1) {
+            const bw = 0.02 + R() * 0.035, bh = (h / n) * (0.55 + R() * 0.3);
+            if (R() > 0.15) bx(g, plain(cols[Math.floor(R() * cols.length)], { roughness: 0.8 }), x, y, -d / 2 + 0.03, x + bw, y + bh, d / 2 - 0.04);
+            x += bw + 0.003;
+            if (R() > 0.85) x += 0.12;
+          }
+        }
+      }
+    },
+    fireplace: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.9 });
+      bx(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2);
+      bx(g, MATS.black(), -w * 0.32, 0.2, d / 2 - 0.25, w * 0.32, h * 0.62, d / 2 + 0.005);
+      bx(g, MATS.glow('#ff9a3c'), -w * 0.22, 0.24, d / 2 - 0.2, w * 0.22, 0.34, d / 2 - 0.1);
+      bx(g, MATS.glass(), -w * 0.32, 0.2, d / 2 + 0.006, w * 0.32, h * 0.62, d / 2 + 0.01);
+      bx(g, MATS.wood('#6e4a32'), -w / 2 - 0.04, h, -d / 2, w / 2 + 0.04, h + 0.06, d / 2 + 0.04);
+      bx(g, m, -w * 0.3, h + 0.06, -d / 2, w * 0.3, 2.7, d / 2 - 0.15);
+    },
+    piano: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.15 });
+      bx(g, m, -w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.3);
+      bx(g, m, -w / 2, 0.62, -d / 2, w / 2, 0.75, d / 2 - 0.05);
+      bx(g, plain('#f6f5f0', { roughness: 0.3 }), -w / 2 + 0.06, 0.75, -d / 2 + 0.32, w / 2 - 0.06, 0.77, d / 2 - 0.08);
+      for (let i = 0; i < 36; i++) { if ([1, 4, 8].includes(i % 7) || i % 7 === 3 || i % 7 === 6) continue; const x = -w / 2 + 0.07 + (i * (w - 0.14)) / 36; bx(g, MATS.black(), x, 0.77, -d / 2 + 0.32, x + 0.012, 0.785, -d / 2 + 0.42); }
+      for (const sx of [-1, 1]) bx(g, m, sx * (w / 2 - 0.03) - 0.03, 0, -d / 2, sx * (w / 2 - 0.03) + 0.03, 0.62, d / 2 - 0.05);
+      bx(g, m, -0.35, 0, d / 2 + 0.15, 0.35, 0.48, d / 2 + 0.5);
+    },
+    rug: (g, w, d, h, c) => {
+      bx(g, MATS.fabric(darkOf(c)), -w / 2, 0.003, -d / 2, w / 2, 0.012, d / 2);
+      bx(g, MATS.fabric(c), -w / 2 + 0.08, 0.004, -d / 2 + 0.08, w / 2 - 0.08, 0.014, d / 2 - 0.08);
+    },
+    plant: (g, w, d, h, c) => {
+      const pr = Math.min(w, d) * 0.35;
+      cy(g, plain('#e9e6df', { roughness: 0.6 }), 0, 0, 0, pr * 0.8, h * 0.25, pr, 20);
+      cy(g, MATS.soil(), 0, h * 0.25 - 0.01, 0, pr * 0.92, 0.012);
+      const R = rng(hashStr('plant' + w + h));
+      for (let i = 0; i < 9; i++) {
+        const a = R() * Math.PI * 2, rr = R() * w * 0.3, y = h * (0.45 + R() * 0.5);
+        const lf = sp(g, MATS.leaf(R() > 0.5 ? '#4f7f35' : '#3e6b2c'), Math.cos(a) * rr, y, Math.sin(a) * rr, w * (0.18 + R() * 0.12), 1, 0.7, 1, 0);
+        lf.rotation.set(R(), R(), R());
+      }
+      cy(g, MATS.bark(), 0, h * 0.25, 0, 0.012, h * 0.45);
+    },
+    floorLamp: (g, w, d, h, c) => {
+      const m = MATS.metal(c);
+      cy(g, m, 0, 0, 0, w * 0.4, 0.025, null, 24);
+      cy(g, m, 0, 0.025, 0, 0.012, h - 0.3);
+      cy(g, MATS.glow('#fff1d6'), 0, h - 0.32, 0, w * 0.5, 0.32, w * 0.3, 24);
+    },
+    dining: (g, w, d, h, c, def) => {
+      const m = MATS.wood(c);
+      rb(g, m, -w / 2, h - 0.04, -d / 2, w / 2, h, d / 2, 0.012);
+      legs4(g, m, w, d, h - 0.04, 0.08, 0.03);
+      const seats = def.seats || 6;
+      const per = Math.max(1, Math.floor(seats / 2));
+      const ends = seats - per * 2;
+      const seatM = MATS.fabric('#d8d0c4');
+      for (let i = 0; i < per; i++) {
+        const x = -w / 2 + (w * (i + 0.5)) / per;
+        chairInto(g, m, x, -d / 2 - 0.12, 0, seatM);
+        chairInto(g, m, x, d / 2 + 0.12, Math.PI, seatM);
+      }
+      if (ends > 0) chairInto(g, m, -w / 2 - 0.12, 0, Math.PI / 2, seatM);
+      if (ends > 1) chairInto(g, m, w / 2 + 0.12, 0, -Math.PI / 2, seatM);
+    },
+    diningRound: (g, w, d, h, c, def) => {
+      const m = MATS.wood(c);
+      const R = Math.min(w, d) / 2;
+      const tr = def.outdoor ? R * 0.6 : R * 0.8;
+      cy(g, m, 0, h - 0.04, 0, tr, 0.04, tr, 40);
+      cy(g, m, 0, 0, 0, 0.05, h - 0.04);
+      cy(g, m, 0, 0, 0, tr * 0.45, 0.03, null, 30);
+      const n = def.seats || 4;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const rr = tr + 0.15;
+        chairInto(g, m, Math.sin(a) * rr, Math.cos(a) * rr, a + Math.PI, def.outdoor ? MATS.fabric('#e9e6df') : MATS.fabric('#d8d0c4'));
+      }
+    },
+    chair: (g, w, d, h, c) => chairInto(g, MATS.wood(c), 0, 0, Math.PI, MATS.fabric('#d8d0c4')),
+    kitchen: (g, w, d, h, c) => kitchenRun(g, w, d, h, c, true),
+    kitchenLow: (g, w, d, h, c) => kitchenRun(g, w, d, h, c, false),
+    kitchenTall: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.4 });
+      const z0 = -d / 2, z1 = -d / 2 + Math.min(0.6, d);
+      bx(g, m, -w / 2, 0.1, z0, w / 2, h, z1);
+      bx(g, plain('#1d1d1f'), -w / 2 + 0.02, 0, z0, w / 2 - 0.02, 0.1, z1 - 0.05);
+      const n = Math.max(1, Math.round(w / 0.6));
+      const hm = MATS.metal('#9aa0a6');
+      cabinetFronts(g, -w / 2, w / 2, 0.1, h, z1, n, hm, plain('#1d1d1f'));
+      const mw = w / n;
+      bx(g, MATS.screen(), -w / 2 + 0.04, 0.85, z1, -w / 2 + mw - 0.04, 1.45, z1 + 0.01);
+      bx(g, MATS.metal('#c0c4c8'), -w / 2 + 0.06, 1.38, z1 + 0.01, -w / 2 + mw - 0.06, 1.41, z1 + 0.03);
+      bx(g, MATS.screen(), -w / 2 + 0.04, 1.5, z1, -w / 2 + mw - 0.04, 1.88, z1 + 0.01);
+    },
+    island: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.4 });
+      const top = isLight(c) ? '#3a3b3d' : '#ece9e2';
+      bx(g, m, -w / 2 + 0.05, 0.1, -d / 2 + 0.05, w / 2 - 0.05, h - 0.04, d / 2 - 0.25);
+      bx(g, plain('#1d1d1f'), -w / 2 + 0.08, 0, -d / 2 + 0.08, w / 2 - 0.08, 0.1, d / 2 - 0.3);
+      cabinetFronts(g, -w / 2 + 0.05, w / 2 - 0.05, 0.1, h - 0.04, -d / 2 + 0.05 - 0.004, Math.max(2, Math.round(w / 0.6)), MATS.metal('#9aa0a6'), plain('#1d1d1f'), false);
+      bx(g, plain(top, { roughness: 0.25 }), -w / 2, h - 0.04, -d / 2, w / 2, h, d / 2);
+      bx(g, MATS.screen(), -0.35, h, -d / 2 + 0.12, 0.35, h + 0.005, -d / 2 + 0.6);
+      for (let i = 0; i < Math.max(1, Math.floor(w / 0.6)); i++) {
+        const x = -w / 2 + (w * (i + 0.5)) / Math.max(1, Math.floor(w / 0.6));
+        cy(g, MATS.wood('#c9a27a'), x, 0.62, d / 2 + 0.18, 0.17, 0.05, 0.17, 20);
+        for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2 + Math.PI / 4; cy(g, MATS.black(), x + Math.sin(a) * 0.12, 0, d / 2 + 0.18 + Math.cos(a) * 0.12, 0.012, 0.62); }
+      }
+    },
+    fridge: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.25, metalness: lum(c) > 0.7 && c !== '#f2f2ef' ? 0.7 : 0.1 });
+      rb(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.02);
+      bx(g, plain('#1d1d1f'), -w / 2 + 0.01, h * 0.62, d / 2 - 0.004, w / 2 - 0.01, h * 0.625, d / 2 + 0.002);
+      bx(g, MATS.chrome(), w / 2 - 0.08, h * 0.66, d / 2, w / 2 - 0.06, h * 0.86, d / 2 + 0.04);
+      bx(g, MATS.chrome(), w / 2 - 0.08, h * 0.35, d / 2, w / 2 - 0.06, h * 0.58, d / 2 + 0.04);
+    },
+    stool: (g, w, d, h, c) => {
+      cy(g, MATS.wood(c), 0, h - 0.05, 0, w / 2, 0.05, w / 2, 20);
+      for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2 + Math.PI / 4; cy(g, MATS.black(), Math.sin(a) * w * 0.32, 0, Math.cos(a) * w * 0.32, 0.012, h - 0.05); }
+      const ring = new T.Mesh(new T.TorusGeometry(w * 0.3, 0.008, 6, 20), MATS.black());
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.3; g.add(ring);
+    },
+    bed: (g, w, d, h, c) => {
+      const f = MATS.fabric(c);
+      const white = MATS.fabric('#f4f2ee'), duv = MATS.fabric('#ebe7df');
+      rb(g, f, -w / 2, 0.08, -d / 2 + 0.06, w / 2, 0.36, d / 2, 0.03);
+      rb(g, f, -w / 2, 0.08, -d / 2, w / 2, Math.max(0.9, h), -d / 2 + 0.09, 0.04);
+      rb(g, white, -w / 2 + 0.04, 0.34, -d / 2 + 0.1, w / 2 - 0.04, 0.57, d / 2 - 0.04, 0.06);
+      rb(g, duv, -w / 2 + 0.02, 0.45, -d / 2 + 0.6, w / 2 - 0.02, 0.62, d / 2 - 0.01, 0.06);
+      rb(g, MATS.fabric(darkOf(c)), -w / 2 + 0.01, 0.55, d / 2 - 0.55, w / 2 - 0.01, 0.64, d / 2 - 0.25, 0.04);
+      const np = w > 1.3 ? 2 : 1;
+      for (let i = 0; i < np; i++) {
+        const x0 = -w / 2 + 0.1 + ((w - 0.2) * i) / np, x1 = -w / 2 + 0.1 + ((w - 0.2) * (i + 1)) / np - 0.06;
+        rb(g, white, x0, 0.55, -d / 2 + 0.12, x1, 0.7, -d / 2 + 0.45, 0.07);
+      }
+      legs4(g, MATS.black(), w, d, 0.08, 0.08, 0.02);
+    },
+    bunk: (g, w, d, h, c) => {
+      const m = MATS.wood(c), white = MATS.fabric('#f4f2ee'), duv = MATS.fabric('#9cc3e6');
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, m, sx * w / 2 - (sx > 0 ? 0.06 : 0), 0, sz * d / 2 - (sz > 0 ? 0.06 : 0), sx * w / 2 + (sx < 0 ? 0.06 : 0), h, sz * d / 2 + (sz < 0 ? 0.06 : 0));
+      for (const y of [0.25, 1.15]) {
+        bx(g, m, -w / 2, y, -d / 2, w / 2, y + 0.06, d / 2);
+        rb(g, white, -w / 2 + 0.05, y + 0.06, -d / 2 + 0.05, w / 2 - 0.05, y + 0.22, d / 2 - 0.05, 0.05);
+        rb(g, duv, -w / 2 + 0.04, y + 0.18, -d / 2 + 0.6, w / 2 - 0.04, y + 0.26, d / 2 - 0.04, 0.04);
+        rb(g, white, -w / 2 + 0.1, y + 0.2, -d / 2 + 0.08, w / 2 - 0.1, y + 0.32, -d / 2 + 0.4, 0.05);
+      }
+      bx(g, m, -w / 2, 1.45, -d / 2, w / 2, 1.5, d / 2);
+      for (let k = 0; k < 5; k++) bx(g, m, w / 2 - 0.04, 0.3 + k * 0.22, d / 2 - 0.45, w / 2 + 0.02, 0.33 + k * 0.22, d / 2 - 0.1);
+    },
+    crib: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      bx(g, m, -w / 2, 0.25, -d / 2, w / 2, 0.29, d / 2);
+      rb(g, MATS.fabric('#f4f2ee'), -w / 2 + 0.03, 0.29, -d / 2 + 0.03, w / 2 - 0.03, 0.4, d / 2 - 0.03, 0.03);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, m, sx * w / 2 - 0.025, 0, sz * d / 2 - 0.025, sx * w / 2 + 0.025, h, sz * d / 2 + 0.025);
+      for (const sz of [-1, 1]) { bx(g, m, -w / 2, h - 0.04, sz * d / 2 - 0.015, w / 2, h, sz * d / 2 + 0.015); for (let x = -w / 2 + 0.06; x < w / 2 - 0.03; x += 0.07) bx(g, m, x - 0.01, 0.29, sz * d / 2 - 0.01, x + 0.01, h - 0.04, sz * d / 2 + 0.01); }
+      for (const sx of [-1, 1]) { bx(g, m, sx * w / 2 - 0.015, h - 0.04, -d / 2, sx * w / 2 + 0.015, h, d / 2); for (let z = -d / 2 + 0.06; z < d / 2 - 0.03; z += 0.07) bx(g, m, sx * w / 2 - 0.01, 0.29, z - 0.01, sx * w / 2 + 0.01, h - 0.04, z + 0.01); }
+    },
+    nightstand: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      bx(g, m, -w / 2, 0.08, -d / 2, w / 2, h, d / 2);
+      bx(g, plain('#1d1d1f'), -w / 2 + 0.01, h * 0.55, d / 2, w / 2 - 0.01, h * 0.55 + 0.004, d / 2 + 0.003);
+      bx(g, MATS.metal('#c9a35a'), -0.05, h * 0.72, d / 2, 0.05, h * 0.74, d / 2 + 0.02);
+      legs4(g, m, w, d, 0.08, 0.03, 0.012);
+      lampSmall(g, 0, h, -0.02);
+    },
+    wardrobe: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      bx(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2);
+      cabinetFronts(g, -w / 2, w / 2, 0.02, h - 0.02, d / 2, Math.max(2, Math.round(w / 0.5)), MATS.metal('#9aa0a6'), plain('#1d1d1f'));
+    },
+    dresser: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      bx(g, m, -w / 2, 0.1, -d / 2, w / 2, h, d / 2);
+      legs4(g, m, w, d, 0.1, 0.04, 0.015);
+      const gap = plain('#1d1d1f');
+      for (let r = 1; r < 3; r++) bx(g, gap, -w / 2 + 0.01, 0.1 + ((h - 0.1) * r) / 3, d / 2, w / 2 - 0.01, 0.1 + ((h - 0.1) * r) / 3 + 0.004, d / 2 + 0.003);
+      bx(g, gap, -0.002, 0.11, d / 2, 0.002, h - 0.01, d / 2 + 0.003);
+      for (let r = 0; r < 3; r++) for (const sx of [-1, 1]) sph(g, MATS.metal('#c9a35a'), sx * w / 4, 0.1 + ((h - 0.1) * (r + 0.5)) / 3, d / 2 + 0.015, 0.015);
+    },
+    desk: (g, w, d, h, c) => {
+      const m = MATS.wood(c), bk = MATS.black();
+      bx(g, m, -w / 2, h - 0.03, -d / 2, w / 2, h, d / 2);
+      for (const sx of [-1, 1]) { bx(g, bk, sx * (w / 2 - 0.05) - 0.02, 0, -d / 2 + 0.05, sx * (w / 2 - 0.05) + 0.02, h - 0.03, -d / 2 + 0.09); bx(g, bk, sx * (w / 2 - 0.05) - 0.02, 0, d / 2 - 0.09, sx * (w / 2 - 0.05) + 0.02, h - 0.03, d / 2 - 0.05); bx(g, bk, sx * (w / 2 - 0.05) - 0.02, 0, -d / 2 + 0.05, sx * (w / 2 - 0.05) + 0.02, 0.03, d / 2 - 0.05); }
+      bx(g, bk, -0.12, h, -d / 2 + 0.1, 0.12, h + 0.01, -d / 2 + 0.25);
+      bx(g, bk, -0.02, h, -d / 2 + 0.15, 0.02, h + 0.15, -d / 2 + 0.18);
+      bx(g, bk, -0.3, h + 0.12, -d / 2 + 0.12, 0.3, h + 0.47, -d / 2 + 0.14);
+      bx(g, MATS.screen(), -0.29, h + 0.13, -d / 2 + 0.141, 0.29, h + 0.46, -d / 2 + 0.143);
+      bx(g, plain('#2b2c2e'), -0.22, h, 0.0, 0.22, h + 0.015, 0.14);
+      officeChair(g, 0, d / 2 + 0.2, Math.PI);
+    },
+    deskCorner: (g, w, d, h, c) => {
+      const m = MATS.wood(c), bk = MATS.black();
+      bx(g, m, -w / 2, h - 0.03, -d / 2, w / 2, h, -d / 2 + 0.7);
+      bx(g, m, -w / 2, h - 0.03, -d / 2 + 0.7, -w / 2 + 0.7, h, d / 2);
+      for (const [x, z] of [[w / 2 - 0.05, -d / 2 + 0.05], [w / 2 - 0.05, -d / 2 + 0.65], [-w / 2 + 0.05, d / 2 - 0.05], [-w / 2 + 0.65, d / 2 - 0.05], [-w / 2 + 0.05, -d / 2 + 0.05]]) cy(g, bk, x, 0, z, 0.02, h - 0.03);
+      bx(g, bk, -0.3, h + 0.12, -d / 2 + 0.1, 0.3, h + 0.47, -d / 2 + 0.12);
+      bx(g, MATS.screen(), -0.29, h + 0.13, -d / 2 + 0.121, 0.29, h + 0.46, -d / 2 + 0.123);
+      bx(g, bk, -0.02, h, -d / 2 + 0.12, 0.02, h + 0.15, -d / 2 + 0.15);
+      officeChair(g, -0.1, -d / 2 + 0.95, Math.PI + 0.5);
+    },
+    officeChair: (g, w, d, h, c) => officeChair(g, 0, 0, Math.PI, '#3a3d42'),
+    toilet: (g, w, d, h, c) => {
+      const cer = plain(c || '#ffffff', { roughness: 0.12 });
+      bx(g, plain('#f1f0ec', { roughness: 0.6 }), -0.3, 0, -d / 2, 0.3, 1.1, -d / 2 + 0.14);
+      bx(g, MATS.chrome(), -0.12, 0.95, -d / 2 + 0.14, 0.12, 1.1, -d / 2 + 0.15);
+      const bowl = cy(g, cer, 0, 0.22, -d / 2 + 0.36, 0.19, 0.2, 0.2, 24); bowl.scale.z = 1.35;
+      const b2 = cy(g, cer, 0, 0.12, -d / 2 + 0.32, 0.12, 0.1, 0.19, 24); b2.scale.z = 1.3;
+      const seat = cy(g, cer, 0, 0.42, -d / 2 + 0.36, 0.2, 0.025, 0.2, 24); seat.scale.z = 1.35;
+      bx(g, cer, -0.17, 0.12, -d / 2 + 0.14, 0.17, 0.44, -d / 2 + 0.2);
+    },
+    vanity: (g, w, d, h, c, def) => {
+      const m = MATS.wood(c);
+      bx(g, m, -w / 2, 0.35, -d / 2, w / 2, 0.73, d / 2 - 0.02);
+      bx(g, plain('#1d1d1f'), -w / 2 + 0.01, 0.53, d / 2 - 0.02, w / 2 - 0.01, 0.534, d / 2 - 0.016);
+      bx(g, MATS.ceramic(), -w / 2, 0.73, -d / 2, w / 2, 0.85, d / 2);
+      const n = def.id === 'sink2' ? 2 : 1;
+      for (let i = 0; i < n; i++) {
+        const x = -w / 2 + (w * (i + 0.5)) / n;
+        bx(g, plain('#e8eaea', { roughness: 0.1 }), x - 0.22, 0.8, -d / 2 + 0.1, x + 0.22, 0.851, d / 2 - 0.06);
+        cy(g, MATS.chrome(), x, 0.85, -d / 2 + 0.05, 0.015, 0.2);
+        bx(g, MATS.chrome(), x - 0.012, 1.02, -d / 2 + 0.05, x + 0.012, 1.04, -d / 2 + 0.17);
+      }
+    },
+    shower: (g, w, d, h, c) => {
+      bx(g, MATS.ceramic(), -w / 2, 0, -d / 2, w / 2, 0.04, d / 2);
+      bx(g, plain('#55595f'), -0.06, 0.04, -0.06, 0.06, 0.042, 0.06);
+      const gl = bx(g, MATS.glass(), -w / 2, 0.04, d / 2 - 0.01, -w / 2 + w * 0.65, 2.0, d / 2); gl.castShadow = false;
+      bx(g, MATS.chrome(), -w / 2, 1.98, d / 2 - 0.012, -w / 2 + w * 0.65, 2.0, d / 2 + 0.002);
+      bx(g, MATS.chrome(), -w / 2 + w * 0.65 - 0.02, 0.04, d / 2 - 0.015, -w / 2 + w * 0.65, 2.0, d / 2 + 0.005);
+      cy(g, MATS.chrome(), 0, 0.9, -d / 2 + 0.04, 0.012, 1.15);
+      bx(g, MATS.chrome(), -0.012, 2.03, -d / 2 + 0.04, 0.012, 2.05, -d / 2 + 0.3);
+      cy(g, MATS.chrome(), 0, 1.99, -d / 2 + 0.3, 0.12, 0.03, 0.12, 24);
+      bx(g, MATS.chrome(), -0.06, 1.0, -d / 2 + 0.02, 0.06, 1.12, -d / 2 + 0.06);
+    },
+    bathtub: (g, w, d, h, c) => {
+      const cer = MATS.ceramic();
+      bx(g, cer, -w / 2, 0, -d / 2, w / 2, 0.08, d / 2);
+      bx(g, cer, -w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.07);
+      bx(g, cer, -w / 2, 0, d / 2 - 0.07, w / 2, h, d / 2);
+      bx(g, cer, -w / 2, 0, -d / 2, -w / 2 + 0.07, h, d / 2);
+      bx(g, cer, w / 2 - 0.07, 0, -d / 2, w / 2, h, d / 2);
+      bx(g, plain('#e9eef0', { roughness: 0.1 }), -w / 2 + 0.07, 0.08, -d / 2 + 0.07, w / 2 - 0.07, 0.081, d / 2 - 0.07);
+      cy(g, MATS.chrome(), w / 2 - 0.03, h, 0, 0.015, 0.2);
+      bx(g, MATS.chrome(), w / 2 - 0.2, h + 0.18, -0.012, w / 2 - 0.03, h + 0.2, 0.012);
+    },
+    bathFree: (g, w, d, h, c) => {
+      const pts = [new T.Vector2(0, 0.0), new T.Vector2(0.3, 0.0), new T.Vector2(0.38, 0.15), new T.Vector2(0.4, h), new T.Vector2(0.36, h), new T.Vector2(0.34, 0.15), new T.Vector2(0.28, 0.07), new T.Vector2(0, 0.07)];
+      const k = 'lathe|' + h.toFixed(2);
+      if (!GEO.has(k)) GEO.set(k, new T.LatheGeometry(pts, 40));
+      const o = new T.Mesh(GEO.get(k), cached('tubm', () => new T.MeshStandardMaterial({ color: '#fbfbfa', roughness: 0.12, side: T.DoubleSide })));
+      o.scale.set(w / 0.8, 1, d / 0.8); g.add(o);
+      cy(g, MATS.chrome(), w / 2 + 0.12, 0, 0, 0.02, 0.95);
+      bx(g, MATS.chrome(), w / 2 - 0.08, 0.93, -0.012, w / 2 + 0.12, 0.95, 0.012);
+    },
+    towel: (g, w, d, h, c) => {
+      const ch = MATS.chrome();
+      for (const sx of [-1, 1]) cy(g, ch, sx * (w / 2 - 0.02), 0.3, 0, 0.014, h);
+      for (let i = 0; i < 9; i++) { const y = 0.35 + (h - 0.1) * (i / 8); const r = new T.Mesh(cylGeo(0.01, 0.01, w - 0.04, 8), ch); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0); g.add(r); }
+    },
+    washer: (g, w, d, h, c) => {
+      rb(g, plain('#f6f6f4', { roughness: 0.3 }), -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.02);
+      bx(g, plain('#d9dadb'), -w / 2 + 0.03, h - 0.12, d / 2 - 0.002, w / 2 - 0.03, h - 0.02, d / 2 + 0.004);
+      const ring = new T.Mesh(new T.TorusGeometry(0.17, 0.025, 10, 30), MATS.chrome());
+      ring.position.set(0, h * 0.45, d / 2 + 0.01); g.add(ring);
+      const dr = cy(g, plain('#2a3540', { roughness: 0.05, metalness: 0.3 }), 0, 0, 0, 0.16, 0.01, 0.16, 30);
+      dr.rotation.x = Math.PI / 2; dr.position.set(0, h * 0.45, d / 2 + 0.005);
+    },
+    mirror: (g, w, d, h, c) => {
+      const y0 = 1.1;
+      bx(g, MATS.glow('#fff8e8'), -w / 2 - 0.01, y0 - 0.01, -d / 2, w / 2 + 0.01, y0 + h + 0.01, -d / 2 + 0.01);
+      bx(g, MATS.mirror(), -w / 2, y0, -d / 2 + 0.01, w / 2, y0 + h, -d / 2 + 0.025);
+    },
+    saunaBench: (g, w, d, h, c) => {
+      const m = MATS.wood('#d9bf98');
+      for (const [y, z0, z1] of [[0.45, -d / 2, d / 2], [0.95, -d / 2, -d / 2 + d * 0.5]]) {
+        for (let z = z0; z < z1 - 0.05; z += 0.1) bx(g, m, -w / 2, y - 0.03, z + 0.01, w / 2, y, z + 0.09);
+        for (let x = -w / 2 + 0.1; x <= w / 2 - 0.05; x += Math.max(0.5, (w - 0.2) / 3)) bx(g, m, x - 0.025, 0, z0 + 0.05, x + 0.025, y - 0.03, z0 + 0.1), bx(g, m, x - 0.025, 0, z1 - 0.1, x + 0.025, y - 0.03, z1 - 0.05);
+      }
+    },
+    saunaStove: (g, w, d, h, c) => {
+      bx(g, MATS.metal('#2a2b2d'), -w / 2, 0.1, -d / 2, w / 2, h * 0.75, d / 2);
+      legs4(g, MATS.black(), w, d, 0.1, 0.04, 0.015);
+      const R = rng(7);
+      for (let i = 0; i < 22; i++) { const st = sp(g, plain('#7d7a76', { roughness: 1, flatShading: true }), (R() - 0.5) * w * 0.8, h * 0.75 + R() * h * 0.25, (R() - 0.5) * d * 0.8, 0.05 + R() * 0.03, 1, 0.8, 1, 0); st.rotation.set(R() * 3, R() * 3, 0); }
+      for (const sx of [-1, 1]) bx(g, MATS.metal('#3a3b3d'), sx * w / 2 - 0.01, h * 0.75, -d / 2, sx * w / 2 + 0.01, h, d / 2);
+    },
+    boiler: (g, w, d, h, c) => {
+      rb(g, plain('#f4f4f2', { roughness: 0.4 }), -w / 2, 0.05, -d / 2, w / 2, h, d / 2, 0.02);
+      bx(g, MATS.screen(), -0.1, h - 0.3, d / 2, 0.1, h - 0.18, d / 2 + 0.005);
+      for (let i = 0; i < 3; i++) cy(g, MATS.metal('#b87333'), -w / 4 + (i * w) / 4, 0, -d / 4, 0.02, 0.06);
+    },
+    car: (g, w, d, h, c) => {
+      const body = plain(c, { roughness: 0.25, metalness: 0.6 });
+      const gl = plain('#1c2530', { roughness: 0.05, metalness: 0.5 });
+      rb(g, body, -w / 2 + 0.02, 0.28, -d / 2, w / 2 - 0.02, 0.9, d / 2, 0.15);
+      rb(g, gl, -w / 2 + 0.12, 0.85, -d * 0.28, w / 2 - 0.12, h, d * 0.18, 0.16);
+      rb(g, body, -w / 2 + 0.14, h - 0.06, -d * 0.24, w / 2 - 0.14, h + 0.01, d * 0.14, 0.05);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const wh = new T.Mesh(cylGeo(0.33, 0.33, 0.24, 24), plain('#18191b', { roughness: 0.9 }));
+        wh.rotation.z = Math.PI / 2; wh.position.set(sx * (w / 2 - 0.12), 0.33, sz * (d / 2 - 0.75)); g.add(wh);
+        const hub = new T.Mesh(cylGeo(0.2, 0.2, 0.25, 16), MATS.chrome());
+        hub.rotation.z = Math.PI / 2; hub.position.copy(wh.position); g.add(hub);
+      }
+      for (const sx of [-1, 1]) {
+        bx(g, MATS.glow('#ffffff'), sx * (w / 2 - 0.25) - 0.15, 0.65, d / 2 - 0.02, sx * (w / 2 - 0.25) + 0.15, 0.72, d / 2 + 0.005);
+        bx(g, MATS.glow('#e0251b'), sx * (w / 2 - 0.25) - 0.15, 0.7, -d / 2 - 0.005, sx * (w / 2 - 0.25) + 0.15, 0.78, -d / 2 + 0.02);
+      }
+    },
+    socket: (g, w, d, h, c, def) => {
+      bx(g, plain('#fbfbf9', { roughness: 0.4 }), -0.04, 0, -d / 2, 0.04, 0.08, -d / 2 + 0.012);
+      if (def.id === 'switch') bx(g, plain('#e9e9e6'), -0.025, 0.015, -d / 2 + 0.012, 0.025, 0.065, -d / 2 + 0.018);
+      else for (const sx of [-1, 1]) bx(g, MATS.black(), sx * 0.012 - 0.004, 0.036, -d / 2 + 0.012, sx * 0.012 + 0.004, 0.044, -d / 2 + 0.014);
+    },
+    ceilingLight: (g, w, d, h, c) => {
+      cy(g, plain(c, { roughness: 0.4 }), 0, h - 0.07, 0, w / 2, 0.07, w / 2 * 0.95, 30);
+      cy(g, MATS.glow('#fff6e2'), 0, h - 0.072, 0, w / 2 * 0.85, 0.004, null, 30);
+    },
+    pendant: (g, w, d, h, c) => {
+      cy(g, MATS.black(), 0, 0.3, 0, 0.004, h - 0.3, null, 6);
+      cy(g, plain(c, { roughness: 0.4, side: T.DoubleSide }), 0, 0.05, 0, w / 2, 0.28, 0.05, 30);
+      sph(g, MATS.glow('#fff1d0'), 0, 0.12, 0, 0.06);
+      cy(g, plain(c), 0, h - 0.02, 0, 0.05, 0.02);
+    },
+    tree: (g, w, d, h, c, def, it) => {
+      const R = rng(hashStr(it.id || 'tree'));
+      cy(g, MATS.bark(), 0, 0, 0, Math.max(0.06, w * 0.035), h * 0.5, Math.max(0.04, w * 0.025), 10);
+      const greens = ['#4e7d32', '#5a8a3a', '#46722c', '#6b9640'];
+      for (let i = 0; i < 7; i++) {
+        const a = R() * Math.PI * 2, rr = R() * w * 0.22;
+        sp(g, MATS.leaf(greens[Math.floor(R() * greens.length)]), Math.cos(a) * rr, h * (0.55 + R() * 0.3), Math.sin(a) * rr, w * (0.25 + R() * 0.12), 1, 0.85, 1, 1);
+      }
+    },
+    conifer: (g, w, d, h, c) => {
+      cy(g, MATS.bark(), 0, 0, 0, Math.max(0.05, w * 0.04), h * 0.2, null, 8);
+      const m = MATS.leaf('#2f5a2e');
+      for (let i = 0; i < 4; i++) {
+        const y0 = h * (0.12 + i * 0.2), r = (w / 2) * (1 - i * 0.2);
+        const k = 'cone|' + r.toFixed(2) + '|' + (h * 0.38).toFixed(2);
+        if (!GEO.has(k)) GEO.set(k, new T.ConeGeometry(r, h * 0.38, 9));
+        const o = new T.Mesh(GEO.get(k), m); o.position.y = y0 + h * 0.19; g.add(o);
+      }
+    },
+    thuja: (g, w, d, h, c) => { cy(g, MATS.bark(), 0, 0, 0, 0.04, 0.3); sp(g, MATS.leaf('#2f5a2e'), 0, h * 0.52, 0, w / 2, 1, (h * 0.5) / (w / 2), 1, 1); },
+    bush: (g, w, d, h, c, def, it) => {
+      const R = rng(hashStr(it.id || 'bush'));
+      for (let i = 0; i < 3; i++) sp(g, MATS.leaf(i % 2 ? '#4f7f35' : '#5c8e3d'), (R() - 0.5) * w * 0.4, h * 0.45, (R() - 0.5) * d * 0.4, Math.min(w, d) * 0.38, 1, h / Math.min(w, d) * 1.1, 1, 1);
+    },
+    hedge: (g, w, d, h, c) => rb(g, MATS.leaf('#4a7a36'), -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.12),
+    flowerbed: (g, w, d, h, c, def, it) => {
+      bx(g, MATS.wood('#7a5a40'), -w / 2, 0, -d / 2, w / 2, 0.2, d / 2);
+      bx(g, MATS.soil(), -w / 2 + 0.03, 0.2, -d / 2 + 0.03, w / 2 - 0.03, 0.21, d / 2 - 0.03);
+      const R = rng(hashStr(it.id || 'fb'));
+      const fc = ['#e0435a', '#f2c230', '#f5a6c8', '#ffffff', '#9a6bd1'];
+      for (let i = 0; i < Math.round(w * d * 30); i++) {
+        const x = (R() - 0.5) * (w - 0.1), z = (R() - 0.5) * (d - 0.1);
+        sp(g, MATS.leaf('#4f7f35'), x, 0.26, z, 0.07, 1, 0.8, 1, 0);
+        sp(g, plain(fc[Math.floor(R() * fc.length)], { roughness: 0.8 }), x, 0.34, z, 0.035, 1, 1, 1, 0);
+      }
+    },
+    lounger: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.5 });
+      bx(g, m, -w / 2, 0.1, -d / 2, w / 2, 0.15, d / 2);
+      legs4(g, m, w, d, 0.1, 0.05, 0.015);
+      rb(g, MATS.fabric('#e9e6df'), -w / 2 + 0.03, 0.15, -d / 2 + 0.6, w / 2 - 0.03, 0.22, d / 2 - 0.02, 0.03);
+      const bk = rb(g, MATS.fabric('#e9e6df'), -w / 2 + 0.03, 0.15, -0.3, w / 2 - 0.03, 0.22, 0.3, 0.03);
+      bk.position.set(0, 0.35, -d / 2 + 0.32); bk.rotation.x = 0.9;
+    },
+    bench: (g, w, d, h, c) => {
+      const m = MATS.wood('#a77a50'), bk = MATS.black();
+      for (let i = 0; i < 3; i++) bx(g, m, -w / 2, 0.42, -d / 2 + 0.03 + i * 0.14, w / 2, 0.45, -d / 2 + 0.15 + i * 0.14);
+      for (let i = 0; i < 2; i++) { const o = bx(g, m, -w / 2, 0, -0.06, w / 2, 0.1, -0.03); o.position.set(0, 0.6 + i * 0.13, -d / 2 + 0.02); o.rotation.x = -0.15; }
+      for (const sx of [-1, 1]) { bx(g, bk, sx * (w / 2 - 0.1) - 0.02, 0, -d / 2 + 0.03, sx * (w / 2 - 0.1) + 0.02, 0.42, d / 2 - 0.05); bx(g, bk, sx * (w / 2 - 0.1) - 0.02, 0.42, -d / 2, sx * (w / 2 - 0.1) + 0.02, h, -d / 2 + 0.04); }
+    },
+    grill: (g, w, d, h, c) => {
+      const m = MATS.metal('#2a2b2d');
+      bx(g, m, -w * 0.3, 0.1, -d / 2, w * 0.3, 0.85, d / 2);
+      rb(g, m, -w * 0.3, 0.85, -d / 2, w * 0.3, h, d / 2, 0.12);
+      for (const sx of [-1, 1]) bx(g, MATS.metal('#9aa0a6'), sx * w * 0.3, 0.83, -d / 2 + 0.05, sx * w / 2, 0.86, d / 2 - 0.05);
+      legs4(g, m, w * 0.6, d, 0.1, 0.03, 0.02);
+      bx(g, MATS.chrome(), -0.2, h - 0.08, d / 2 + 0.02, 0.2, h - 0.06, d / 2 + 0.05);
+    },
+    gazebo: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      bx(g, MATS.wood('#a77a50'), -w / 2, 0, -d / 2, w / 2, 0.12, d / 2);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, m, sx * (w / 2 - 0.1) - 0.06, 0.12, sz * (d / 2 - 0.1) - 0.06, sx * (w / 2 - 0.1) + 0.06, h - 0.3, sz * (d / 2 - 0.1) + 0.06);
+      for (const sz of [-1, 1]) bx(g, m, -w / 2, h - 0.45, sz * (d / 2 - 0.1) - 0.05, w / 2, h - 0.3, sz * (d / 2 - 0.1) + 0.05);
+      for (const sx of [-1, 1]) bx(g, m, sx * (w / 2 - 0.1) - 0.05, h - 0.45, -d / 2, sx * (w / 2 - 0.1) + 0.05, h - 0.3, d / 2);
+      const k = 'gzr|' + w.toFixed(2);
+      if (!GEO.has(k)) GEO.set(k, new T.ConeGeometry(w * 0.78, 1.1, 4, 1));
+      const roof = new T.Mesh(GEO.get(k), plain('#3b3f45', { roughness: 0.7, flatShading: true }));
+      roof.rotation.y = Math.PI / 4; roof.scale.z = d / w; roof.position.y = h - 0.3 + 0.55; g.add(roof);
+    },
+    trampoline: (g, w, d, h, c) => {
+      const r = Math.min(w, d) / 2;
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; cy(g, MATS.metal('#9aa0a6'), Math.sin(a) * r * 0.95, 0, Math.cos(a) * r * 0.95, 0.025, h); }
+      const ring = new T.Mesh(new T.TorusGeometry(r * 0.95, 0.12, 8, 40), plain('#2f6db5'));
+      ring.rotation.x = Math.PI / 2; ring.position.y = h; g.add(ring);
+      cy(g, MATS.black(), 0, h - 0.02, 0, r * 0.85, 0.01, null, 40);
+    },
+    swing: (g, w, d, h, c) => {
+      const m = MATS.wood('#a77a50');
+      bx(g, m, -w / 2, h - 0.12, -0.06, w / 2, h, 0.06);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const o = bx(g, m, -0.05, 0, -0.05, 0.05, h * 1.02, 0.05); o.position.set(sx * (w / 2 - 0.1), h / 2, sz * d * 0.25); o.rotation.x = -sz * 0.33; }
+      for (const sx of [-0.25, 0.25]) {
+        for (const dx of [-0.2, 0.2]) cy(g, plain('#5a5a5a'), sx * w + dx, 0.45, 0, 0.006, h - 0.57, null, 5);
+        bx(g, plain('#c43d2e'), sx * w - 0.24, 0.42, -0.1, sx * w + 0.24, 0.46, 0.1);
+      }
+    },
+    carport: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      const nz = Math.max(2, Math.round(d / 3) + 1);
+      for (const sx of [-1, 1]) for (let i = 0; i < nz; i++) { const z = -d / 2 + 0.1 + ((d - 0.2) * i) / (nz - 1); bx(g, m, sx * (w / 2 - 0.1) - 0.07, 0, z - 0.07, sx * (w / 2 - 0.1) + 0.07, h - 0.2, z + 0.07); }
+      bx(g, m, -w / 2, h - 0.3, -d / 2, w / 2, h - 0.2, d / 2);
+      bx(g, plain('#3b3f45', { roughness: 0.6 }), -w / 2 - 0.1, h - 0.2, -d / 2 - 0.1, w / 2 + 0.1, h, d / 2 + 0.1);
+    },
+    shed: (g, w, d, h, c) => {
+      const wallH = h * 0.7;
+      bx(g, plain(c, { roughness: 0.8 }), -w / 2, 0, -d / 2, w / 2, wallH, d / 2);
+      const k = 'shedroof|' + w.toFixed(2) + '|' + d.toFixed(2) + '|' + (h - wallH).toFixed(2);
+      if (!GEO.has(k)) {
+        const s = new T.Shape([new T.Vector2(-d / 2 - 0.15, 0), new T.Vector2(d / 2 + 0.15, 0), new T.Vector2(0, h - wallH)]);
+        const eg = new T.ExtrudeGeometry(s, { depth: w + 0.3, bevelEnabled: false });
+        eg.translate(0, 0, -(w + 0.3) / 2); eg.rotateY(Math.PI / 2);
+        GEO.set(k, eg);
+      }
+      const roof = new T.Mesh(GEO.get(k), plain('#33363a', { roughness: 0.6 }));
+      roof.position.y = wallH; g.add(roof);
+      bx(g, plain(darkOf(c)), -0.45, 0, d / 2, 0.45, 1.95, d / 2 + 0.02);
+    },
+    gardenLamp: (g, w, d, h, c) => { cy(g, MATS.black(), 0, 0, 0, 0.04, h - 0.12); bx(g, MATS.glow('#fff1d0'), -0.07, h - 0.14, -0.07, 0.07, h, 0.07); bx(g, MATS.black(), -0.09, h, -0.09, 0.09, h + 0.02, 0.09); },
+    acUnit: (g, w, d, h, c) => {
+      rb(g, plain('#e9eaec', { roughness: 0.4 }), -w / 2, 0.1, -d / 2, w / 2, h, d / 2, 0.02);
+      const f = cy(g, plain('#2a2b2d'), 0, 0, 0, Math.min(w, h) * 0.3, 0.01, null, 30); f.rotation.x = Math.PI / 2; f.position.set(-w * 0.12, h * 0.55, d / 2 + 0.005);
+      bx(g, MATS.black(), -w / 2, 0, -d / 2 + 0.05, -w / 2 + 0.05, 0.1, d / 2 - 0.05); bx(g, MATS.black(), w / 2 - 0.05, 0, -d / 2 + 0.05, w / 2, 0.1, d / 2 - 0.05);
+    },
+    mailbox: (g, w, d, h, c) => { cy(g, MATS.black(), 0, 0, 0, 0.03, h - 0.3); rb(g, plain('#2f3338', { roughness: 0.4 }), -w / 2, h - 0.32, -d / 2, w / 2, h, d / 2, 0.05); },
+  };
+  function kitchenRun(g, w, d, h, c, upper) {
+    const m = plain(c, { roughness: 0.4 });
+    const topC = isLight(c) ? (c === '#f2f2ef' ? '#c9a27a' : '#3a3b3d') : '#ece9e2';
+    const z0 = -d / 2, zb = -d / 2 + Math.min(0.6, d - 0.02);
+    const gap = plain('#1d1d1f'), hm = MATS.metal('#9aa0a6');
+    bx(g, m, -w / 2, 0.1, z0, w / 2, 0.86, zb);
+    bx(g, gap, -w / 2 + 0.01, 0, z0, w / 2 - 0.01, 0.1, zb - 0.05);
+    const n = Math.max(1, Math.round(w / 0.6));
+    cabinetFronts(g, -w / 2, w / 2, 0.1, 0.86, zb, n, hm, gap, false);
+    bx(g, plain(topC, { roughness: 0.25 }), -w / 2, 0.86, z0, w / 2, 0.9, zb + 0.02);
+    // kriauklė ir kaitlentė
+    const sx = w > 1.2 ? w / 2 - 0.45 : 0;
+    bx(g, MATS.metal('#c7cacc'), sx - 0.25, 0.885, z0 + 0.12, sx + 0.25, 0.901, z0 + 0.5);
+    cy(g, MATS.chrome(), sx, 0.9, z0 + 0.07, 0.015, 0.28);
+    bx(g, MATS.chrome(), sx - 0.012, 1.15, z0 + 0.07, sx + 0.012, 1.17, z0 + 0.25);
+    if (w > 1.2) {
+      const hx = -w / 2 + 0.6;
+      bx(g, MATS.screen(), hx - 0.3, 0.9, z0 + 0.06, hx + 0.3, 0.905, z0 + 0.56);
+      for (const [ox, oz, r] of [[-0.15, 0.17, 0.1], [0.15, 0.17, 0.08], [-0.15, 0.42, 0.08], [0.15, 0.42, 0.1]]) cy(g, plain('#3a3c40', { roughness: 0.3 }), hx + ox, 0.905, z0 + oz, r, 0.001, null, 24);
+      if (upper) { bx(g, MATS.metal('#c7cacc'), hx - 0.3, 1.55, z0, hx + 0.3, 1.65, z0 + 0.5); }
+    }
+    if (upper && h > 1.6) {
+      bx(g, plain('#ecebe7', { roughness: 0.3 }), -w / 2, 0.9, z0, w / 2, 1.45, z0 + 0.01);
+      const ux0 = w > 1.2 ? -w / 2 + 0.9 : -w / 2;
+      bx(g, m, ux0, 1.45, z0, w / 2, h, z0 + 0.35);
+      if (w > 1.2) bx(g, m, -w / 2, 1.75, z0, ux0, h, z0 + 0.35);
+      cabinetFronts(g, ux0, w / 2, 1.45, h, z0 + 0.35, Math.max(1, Math.round((w / 2 - ux0) / 0.6)), hm, gap, false);
+      bx(g, MATS.glow('#fff4dc'), -w / 2 + 0.02, 1.44, z0 + 0.05, w / 2 - 0.02, 1.445, z0 + 0.3);
+    }
+  }
+
+  /* ================= Laiptai ================= */
+  /** Laiptų centrinė linija vietinėmis koordinatėmis (cm), nuo apačios iki viršaus. */
+  function stairLocalPath(def, w, d) {
+    const k = def.stairs;
+    if (k === 'L') { const fw = Math.min(110, w / 2); return [[-w / 2 + fw / 2, d / 2], [-w / 2 + fw / 2, -d / 2 + fw / 2], [w / 2, -d / 2 + fw / 2]]; }
+    if (k === 'U') { const fw = (w - 10) / 2, ld = Math.min(100, d * 0.35); return [[-w / 2 + fw / 2, d / 2], [-w / 2 + fw / 2, -d / 2 + ld / 2], [w / 2 - fw / 2, -d / 2 + ld / 2], [w / 2 - fw / 2, d / 2]]; }
+    if (k === 'spiral') {
+      const R = Math.min(w, d) / 2 * 0.6, pts = [];
+      for (let i = 0; i <= 16; i++) { const a = Math.PI / 2 + (i / 16) * Math.PI * 2 * 0.85; pts.push([Math.cos(a) * R, Math.sin(a) * R]); }
+      return pts;
+    }
+    return [[0, d / 2], [0, -d / 2]];
+  }
+  N.stairWorldPath = (it) => {
+    const def = N.ITEMS[it.cat]; if (!def || !def.stairs) return null;
+    const dd = N.itemDims(it);
+    const a = ((it.rot || 0) * Math.PI) / 180;
+    return stairLocalPath(def, dd.w, dd.d).map((q) => { const r = G.rot(q, a); return [r[0] + it.x, r[1] + it.y]; });
+  };
+  /** Pažanga 0..1 laiptais, jei taškas jų plote; kitaip null. */
+  function stairProgress(it, pt) {
+    const def = N.ITEMS[it.cat]; const dd = N.itemDims(it);
+    const a = ((it.rot || 0) * Math.PI) / 180;
+    const l = G.rot([pt[0] - it.x, pt[1] - it.y], -a);
+    if (def.stairs === 'spiral') { if (Math.hypot(l[0], l[1]) > Math.min(dd.w, dd.d) / 2 + 5) return null; }
+    else if (Math.abs(l[0]) > dd.w / 2 + 5 || Math.abs(l[1]) > dd.d / 2 + 5) return null;
+    const path = stairLocalPath(def, dd.w, dd.d);
+    let tot = 0; const segs = [];
+    for (let i = 0; i < path.length - 1; i++) { const L = G.dist(path[i], path[i + 1]); segs.push({ a: path[i], b: path[i + 1], s: tot, L }); tot += L; }
+    let best = null;
+    for (const s of segs) { const pr = G.proj(s.a, s.b, l); if (!best || pr.d < best.d) best = { d: pr.d, t: (s.s + pr.tc * s.L) / tot }; }
+    if (def.stairs === 'L' || def.stairs === 'U') {
+      // už laiptų juostos (pvz. tuščias kampas) – ne laiptai
+      if (best.d > Math.min(dd.w, dd.d) * 0.4) return null;
+    }
+    return best ? N.clamp(best.t, 0, 1) : null;
+  }
+
+  function buildStairs(g, it, def, w, d, rise, col) {
+    const isWood = col === '#c9a27a';
+    const tm = isWood ? MATS.wood(col) : plain(col, { roughness: col === '#8f8c88' ? 0.9 : 0.5 });
+    const sm = plain(col === '#f2f2ef' ? '#f2f2ef' : '#3b3f45', { roughness: 0.5 });
+    const rail = MATS.metal('#3b3f45');
+    const n = Math.max(3, Math.round(rise / 0.175));
+    const r = rise / n;
+    const path = stairLocalPath(def, w * 100, d * 100).map((q) => [q[0] / 100, q[1] / 100]);
+    if (def.stairs === 'spiral') {
+      const R = Math.min(w, d) / 2;
+      cy(g, sm, 0, 0, 0, 0.06, rise + 0.9);
+      const tot = Math.PI * 2 * 0.85;
+      for (let i = 0; i < n; i++) {
+        const a = Math.PI / 2 + ((i + 0.5) / n) * tot;
+        const tg = new T.Group();
+        const k = 'wedge|' + R.toFixed(2) + '|' + n;
+        if (!GEO.has(k)) {
+          const s = new T.Shape(); const da = tot / n * 0.55;
+          s.moveTo(0, 0); s.lineTo(Math.cos(-da) * R, Math.sin(-da) * R); s.lineTo(Math.cos(da) * R, Math.sin(da) * R); s.lineTo(0, 0);
+          const eg = new T.ExtrudeGeometry(s, { depth: 0.045, bevelEnabled: false }); eg.rotateX(-Math.PI / 2);
+          GEO.set(k, eg);
+        }
+        const tr = new T.Mesh(GEO.get(k), tm);
+        tr.position.y = (i + 1) * r - 0.045;
+        // plano kampas a (y žemyn) → three sukimas apie Y: −a
+        tr.rotation.y = -a;
+        g.add(tr);
+        const px = Math.cos(a) * (R - 0.04), pz = Math.sin(a) * (R - 0.04);
+        cy(g, rail, px, (i + 1) * r, pz, 0.01, 0.9, null, 6);
+      }
+      return;
+    }
+    // laiptelių išdėstymas pagal kelią
+    let tot = 0; const segs = [];
+    for (let i = 0; i < path.length - 1; i++) { const L = G.dist(path[i], path[i + 1]); segs.push({ a: path[i], b: path[i + 1], L }); tot += L; }
+    const fw = def.stairs === 'L' ? Math.min(1.1, w / 2) : def.stairs === 'U' ? (w - 0.1) / 2 : w;
+    const at = (s) => { // taškas ir kryptis kelio atstume s
+      for (const sg of segs) { if (s <= sg.L + 1e-6) { const f = s / sg.L; return { p: [sg.a[0] + (sg.b[0] - sg.a[0]) * f, sg.a[1] + (sg.b[1] - sg.a[1]) * f], dir: [(sg.b[0] - sg.a[0]) / sg.L, (sg.b[1] - sg.a[1]) / sg.L] }; } s -= sg.L; }
+      const sg = segs[segs.length - 1]; return { p: sg.b, dir: [(sg.b[0] - sg.a[0]) / sg.L, (sg.b[1] - sg.a[1]) / sg.L] };
+    };
+    const go = tot / n;
+    for (let i = 0; i < n; i++) {
+      const s0 = i * go, s1 = (i + 1) * go;
+      const A0 = at(s0 + 0.001), A1 = at(s1 - 0.001);
+      const mid = at((s0 + s1) / 2);
+      const turn = Math.abs(A0.dir[0] * A1.dir[0] + A0.dir[1] * A1.dir[1]) < 0.5;
+      const dir = mid.dir;
+      const y = (i + 1) * r;
+      const tg = new T.Group();
+      const len = turn ? fw : go + 0.03;
+      bx(tg, tm, -fw / 2, -0.045, -len / 2, fw / 2, 0, len / 2);
+      if (!turn) bx(tg, sm, -fw / 2 + 0.01, -r, len / 2 - 0.03, fw / 2 - 0.01, -0.045, len / 2 - 0.01);
+      tg.position.set(turn ? (A0.p[0] + A1.p[0]) / 2 + (A0.dir[0] - A1.dir[0]) * 0 : mid.p[0], y, turn ? (A0.p[1] + A1.p[1]) / 2 : mid.p[1]);
+      if (turn) { const c = segs.find((sg, k) => k > 0 && Math.abs(G.dist(sg.a, mid.p)) < fw); tg.position.set(c ? c.a[0] : mid.p[0], y, c ? c.a[1] : mid.p[1]); }
+      // kryptis: vietinis −z žiūri į kelio kryptį
+      tg.rotation.y = Math.atan2(dir[0], dir[1]) + Math.PI;
+      g.add(tg);
+      // turėklas atviroje pusėje
+      if (i % 2 === 0) {
+        const side = def.stairs === 'U' ? -1 : 1;
+        const nx = -dir[1] * side, nz = dir[0] * side;
+        cy(g, rail, mid.p[0] + nx * (fw / 2 - 0.04), y, mid.p[1] + nz * (fw / 2 - 0.04), 0.012, 0.9, null, 6);
+      }
+    }
+    // šoninės sijos tiesiems laiptams
+    if (def.stairs === 'straight') {
+      const Lr = Math.hypot(d, rise);
+      for (const sx of [-1, 1]) {
+        const o = bx(g, sm, -0.025, -0.15, -Lr / 2, 0.025, 0.05, Lr / 2);
+        o.position.set(sx * (w / 2 - 0.025), rise / 2, 0);
+        o.rotation.x = Math.atan2(rise, d);
+      }
+      const hr = bx(g, rail, -0.02, -0.02, -Lr / 2, 0.02, 0.02, Lr / 2);
+      hr.position.set(w / 2 - 0.04, rise / 2 + 0.9, 0); hr.rotation.x = Math.atan2(rise, d);
+    }
+  }
+
+  /** Sujungia grupės tinklelius pagal medžiagą (mažiau piešimo kvietimų). */
+  function mergeByMaterial(group) {
+    group.updateMatrixWorld(true);
+    const inv = new T.Matrix4().copy(group.matrixWorld).invert();
+    const buckets = new Map();
+    group.traverse((m) => {
+      if (!m.isMesh) return;
+      let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      if (!g.attributes.uv) g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+      if (!g.attributes.normal) g.computeVertexNormals();
+      const mx = new T.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+      g.applyMatrix4(mx);
+      const k = m.material.uuid;
+      if (!buckets.has(k)) buckets.set(k, { mat: m.material, geos: [] });
+      buckets.get(k).geos.push(g);
+    });
+    const out = [];
+    for (const { mat, geos } of buckets.values()) {
+      let n = 0; geos.forEach((g) => (n += g.attributes.position.count));
+      const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+      let o = 0;
+      for (const g of geos) {
+        pos.set(g.attributes.position.array, o * 3);
+        nor.set(g.attributes.normal.array, o * 3);
+        uv.set(g.attributes.uv.array.subarray(0, g.attributes.position.count * 2), o * 2);
+        o += g.attributes.position.count;
+        g.dispose();
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+      geo.setAttribute('normal', new T.BufferAttribute(nor, 3));
+      geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
+      geo.computeBoundingSphere();
+      out.push({ geo, mat });
+    }
+    return out;
+  }
+
+  const ITEM_CACHE = new Map();
+  function buildItems(ctx) {
+    const { p, root } = ctx;
+    for (const it of p.items) {
+      const def = N.ITEMS[it.cat];
+      if (!def) continue;
+      const li = it.level || 0;
+      const L = LVL(p, li);
+      const z0 = zOf(p, li);
+      const dims = N.itemDims(it);
+      const w = M(dims.w), d = M(dims.d), h = M(dims.h);
+      const col = it.color || (def.colors && def.colors[0][0]) || '#cccccc';
+      let base = z0;
+      let rise = 0;
+      if (def.stairs) {
+        const up = N.getLevel(p, li + 1);
+        rise = M(up ? zOf(p, li + 1) - z0 : L.height + L.slab);
+      } else if (def.ceiling) base = z0 + L.height - dims.h;
+      else if (def.z != null) base = z0 + def.z;
+      else if (def.outdoor) {
+        const inRoom = p.rooms.find((r) => r.level === li && G.inPoly([it.x, it.y], r.pts));
+        if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = TERRAIN_Y * 100 + (inRoom && inRoom.type === 'terrace' ? 16 : 0);
+      }
+      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed/.test(def.model) ? it.id : ''].join('|');
+      let parts = ITEM_CACHE.get(key);
+      if (!parts) {
+        const tmp = new T.Group();
+        try {
+          if (def.stairs) buildStairs(tmp, it, def, w, d, rise, col);
+          else (FURN[def.model] || FURN.table)(tmp, w, d, h, col, def, it);
+        } catch (e) { console.error('Baldas', it.cat, e); }
+        parts = mergeByMaterial(tmp);
+        ITEM_CACHE.set(key, parts);
+      }
+      const grp = new T.Group();
+      for (const pt of parts) {
+        const m = new T.Mesh(pt.geo, pt.mat);
+        m.castShadow = !def.z && it.cat !== 'rug'; m.receiveShadow = true;
+        grp.add(m);
+      }
+      grp.position.set(M(it.x), M(base), M(it.y));
+      grp.rotation.y = -((it.rot || 0) * Math.PI) / 180;
+      const stage = def.stairs ? 'interior' : def.outdoor ? 'landscape' : 'furniture';
+      Object.assign(grp.userData, { stage, level: li, part: 'item', ceilingItem: !!def.ceiling, pick: { kind: 'item', id: it.id } });
+      root.add(grp);
+      ctx.pick.set(it.id, grp);
+    }
+  }
+
+  /** Durys stogo išėjimo paviljone. */
+  function buildRoofDoors(ctx) {
+    for (const rd of ctx.roofDoors) {
+      const a = rd.pts[2], b = rd.pts[3];
+      const grp = new T.Group();
+      const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      grp.position.set(M(c[0]), rd.y0, M(c[1]) + 0.11);
+      bxLocal(grp, plain('#2f3338'), -0.45, 0, -0.03, 0.45, 2.1, 0.03);
+      bxLocal(grp, MATS.glass(), -0.35, 0.3, 0.031, 0.35, 1.9, 0.035);
+      Object.assign(grp.userData, { stage: 'roof', level: rd.level, part: 'roof' });
+      grp.traverse((m) => { if (m.isMesh) m.userData.disposable = true; });
+      ctx.root.add(grp);
+    }
+  }

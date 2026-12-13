@@ -1,0 +1,1049 @@
+/* 2D aukšto plano redaktorius (SVG). */
+(function () {
+  const N = (window.N = window.N || {});
+  const G = N.G;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  N.esc = esc;
+  const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
+  const P = (pts) => pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+
+  /* ---------- Simboliai (vietinėse koordinatėse, centras 0,0, nugara -y) ---------- */
+  function sym(kind, w, d, c) {
+    const x0 = -w / 2, y0 = -d / 2;
+    const R = (x, y, ww, hh, rx = 0, cls = 'fs') => `<rect class="${cls}" x="${x}" y="${y}" width="${ww}" height="${hh}" rx="${rx}"/>`;
+    const L = (a, b, e, f, cls = 'fl2') => `<line class="${cls}" x1="${a}" y1="${b}" x2="${e}" y2="${f}"/>`;
+    const C = (x, y, r, cls = 'fs') => `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}"/>`;
+    const E = (x, y, rx, ry, cls = 'fs') => `<ellipse class="${cls}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+    const m = Math.min(w, d);
+    switch (kind) {
+      case 'sofa': {
+        const b = d * 0.25, a = Math.min(22, w * 0.12);
+        let s = R(x0, y0, w, d, 6) + R(x0, y0, w, b, 4) + R(x0, y0, a, d, 4) + R(w / 2 - a, y0, a, d, 4);
+        const n = w > 190 ? 3 : 2, cw = (w - 2 * a) / n;
+        for (let i = 1; i < n; i++) s += L(x0 + a + cw * i, y0 + b, x0 + a + cw * i, d / 2 - 4);
+        return s;
+      }
+      case 'sofaL': {
+        const b = 25, sd = 95;
+        return `<path class="fs" d="M${x0} ${y0}H${w / 2}V${d / 2}H${w / 2 - sd}V${y0 + sd}H${x0}Z"/>` +
+          R(x0, y0, w, b, 4) + R(w / 2 - b, y0, b, d, 4) + L(x0 + (w - sd) / 2, y0 + b, x0 + (w - sd) / 2, y0 + sd) + L(w / 2 - sd, y0 + sd, w / 2 - b, y0 + sd);
+      }
+      case 'sofaU': {
+        const b = 25, sd = 95;
+        return `<path class="fs" d="M${x0} ${d / 2}V${y0}H${w / 2}V${d / 2}H${w / 2 - sd}V${y0 + sd}H${x0 + sd}V${d / 2}Z"/>` +
+          R(x0, y0, w, b, 4) + R(x0, y0, b, d, 4) + R(w / 2 - b, y0, b, d, 4);
+      }
+      case 'armchair':
+        return R(x0, y0, w, d, 8) + R(x0, y0, w, d * 0.28, 6) + R(x0, y0, w * 0.18, d, 6) + R(w / 2 - w * 0.18, y0, w * 0.18, d, 6);
+      case 'bed': {
+        const pw = w > 120 ? (w - 30) / 2 : w - 20;
+        let s = R(x0, y0, w, d, 4) + R(x0, y0, w, 8, 2);
+        s += R(x0 + 10, y0 + 14, pw, 30, 8);
+        if (w > 120) s += R(x0 + 20 + pw, y0 + 14, pw, 30, 8);
+        s += R(x0 + 4, y0 + 58, w - 8, d - 62, 4) + L(x0 + 4, y0 + 76, w / 2 - 4, y0 + 76);
+        return s;
+      }
+      case 'wardrobe':
+        return R(x0, y0, w, d) + L(x0, d / 2 - 4, w / 2, d / 2 - 4) + L(x0, y0, w / 2, d / 2 - 4) + L(w / 2, y0, x0, d / 2 - 4);
+      case 'kitchen': {
+        let s = R(x0, y0, w, d) + L(x0, d / 2 - 4, w / 2, d / 2 - 4);
+        if (w >= 120) {
+          s += C(x0 + 30, -6, 8, 'fl2') + C(x0 + 30, 14, 6, 'fl2') + C(x0 + 52, -6, 6, 'fl2') + C(x0 + 52, 14, 8, 'fl2');
+          s += R(w / 2 - 70, -14, 45, 32, 6, 'fl2');
+        }
+        return s;
+      }
+      case 'island':
+        return R(x0, y0, w, d, 3) + R(x0 + 8, y0 + 8, w - 16, d - 16, 2, 'fl2');
+      case 'fridge':
+        return R(x0, y0, w, d, 3) + L(x0, d / 2 - 6, w / 2, d / 2 - 6) + L(x0 + 6, y0 + 6, w / 2 - 6, y0 + 6);
+      case 'dining': case 'diningRound': {
+        const round = kind === 'diningRound';
+        let s = '';
+        const seats = Math.max(2, Math.round(w / 60) * 2);
+        const tw = round ? m * 0.62 : w - 50, td = round ? m * 0.62 : d - 50;
+        if (round) {
+          const n = 4 + (m > 150 ? 2 : 0);
+          for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; s += R(Math.cos(a) * m * 0.4 - 20, Math.sin(a) * m * 0.4 - 20, 40, 40, 6); }
+          s += C(0, 0, tw / 2);
+        } else {
+          const per = Math.max(1, Math.round(tw / 65));
+          for (let i = 0; i < per; i++) {
+            const cx = -tw / 2 + (tw / per) * (i + 0.5);
+            s += R(cx - 20, y0, 40, 34, 6) + R(cx - 20, d / 2 - 34, 40, 34, 6);
+          }
+          if (seats > 4) s += R(x0, -20, 32, 40, 6) + R(w / 2 - 32, -20, 32, 40, 6);
+          s += R(-tw / 2, -td / 2, tw, td, 3);
+        }
+        return s;
+      }
+      case 'chair': return R(x0, y0, w, d, 6) + R(x0, y0, w, 8, 3);
+      case 'desk': return R(x0, y0, w, d, 2) + R(-25, d / 2 - 10, 50, 45, 10);
+      case 'deskL': return `<path class="fs" d="M${x0} ${y0}H${w / 2}V${d / 2}H${w / 2 - 70}V${y0 + 70}H${x0}Z"/>`;
+      case 'toilet': return R(x0 + 2, y0, w - 4, 16, 3) + E(0, y0 + 16 + (d - 16) / 2, w / 2 - 2, (d - 16) / 2);
+      case 'sink': return R(x0, y0, w, d, 3) + E(0, 2, w * 0.32, d * 0.3, 'fl2') + C(0, y0 + 7, 2, 'fl2');
+      case 'sink2': return R(x0, y0, w, d, 3) + E(-w / 4, 2, w * 0.16, d * 0.3, 'fl2') + E(w / 4, 2, w * 0.16, d * 0.3, 'fl2');
+      case 'shower': return R(x0, y0, w, d) + L(x0, y0, w / 2, d / 2) + L(w / 2, y0, x0, d / 2) + C(0, 0, 5) + L(x0, d / 2, w / 2, d / 2, 'gl2');
+      case 'bathtub': return R(x0, y0, w, d, 8) + R(x0 + 7, y0 + 7, w - 14, d - 14, 22, 'fl2') + C(w / 2 - 22, 0, 3, 'fl2');
+      case 'bathtubOval': return E(0, 0, w / 2, d / 2) + E(0, 0, w / 2 - 8, d / 2 - 8, 'fl2');
+      case 'washer': return R(x0, y0, w, d, 4) + C(0, 4, m * 0.32, 'fl2');
+      case 'tv': return R(x0, y0, w, d, 2) + L(x0 + w * 0.15, y0 + 4, w / 2 - w * 0.15, y0 + 4, 'lf');
+      case 'fireplace': return R(x0, y0, w, d, 2) + R(-w * 0.3, y0, w * 0.6, d * 0.7, 2, 'fl2');
+      case 'thin': return R(x0, y0, w, Math.max(d, 4), 1);
+      case 'rug': return R(x0, y0, w, d, 2, 'rug');
+      case 'plant': return C(0, 0, m * 0.45) + C(0, 0, m * 0.2, 'fl2');
+      case 'tree': return C(0, 0, m * 0.48, 'tree') + C(-m * 0.15, -m * 0.1, m * 0.2, 'tree2') + C(m * 0.12, m * 0.12, m * 0.18, 'tree2') + C(0, 0, 6, 'fl2');
+      case 'conifer': {
+        let s = C(0, 0, m * 0.48, 'tree');
+        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; s += L(0, 0, Math.cos(a) * m * 0.46, Math.sin(a) * m * 0.46, 'tl'); }
+        return s;
+      }
+      case 'bush': return C(0, 0, m * 0.48, 'tree') + C(m * 0.1, -m * 0.1, m * 0.25, 'tree2');
+      case 'hedge': return R(x0, y0, w, d, d / 2, 'tree');
+      case 'car': return R(x0, y0, w, d, 30) + R(x0 + 15, y0 + d * 0.22, w - 30, d * 0.2, 10, 'fl2') + R(x0 + 15, y0 + d * 0.62, w - 30, d * 0.14, 10, 'fl2');
+      case 'stairs': case 'stairsL': case 'stairsU': case 'stairsSpiral': return stairsSym(kind, w, d);
+      case 'socket': return C(0, 0, 6, 'el') + L(-3, -1, -3, 3, 'elw') + L(3, -1, 3, 3, 'elw');
+      case 'switch': return C(0, 0, 5, 'el') + L(0, 0, 9, -9, 'elw');
+      case 'light': return C(0, 0, Math.max(8, m * 0.35), 'lt') + L(-m * 0.25, -m * 0.25, m * 0.25, m * 0.25, 'fl2') + L(m * 0.25, -m * 0.25, -m * 0.25, m * 0.25, 'fl2');
+      case 'circle': return C(0, 0, m / 2);
+      case 'gazebo': case 'carport': case 'shed': return R(x0, y0, w, d, 2, 'roofs') + L(x0, y0, w / 2, d / 2) + L(w / 2, y0, x0, d / 2);
+      default: return R(x0, y0, w, d, 3) + L(x0 + 3, y0 + 5, w / 2 - 3, y0 + 5);
+    }
+  }
+  function stairsSym(kind, w, d) {
+    let s = '';
+    const R = (x, y, ww, hh) => `<rect class="fs" x="${x}" y="${y}" width="${ww}" height="${hh}"/>`;
+    const L = (a, b, e, f) => `<line class="fl2" x1="${a}" y1="${b}" x2="${e}" y2="${f}"/>`;
+    const x0 = -w / 2, y0 = -d / 2;
+    if (kind === 'stairs') {
+      s += R(x0, y0, w, d);
+      const n = Math.max(6, Math.round(d / 26));
+      for (let i = 1; i < n; i++) s += L(x0, y0 + (d / n) * i, w / 2, y0 + (d / n) * i);
+      s += `<path class="arr" d="M0 ${d / 2 - 12}V${y0 + 18}m-8 12l8-12 8 12"/>`;
+    } else if (kind === 'stairsL') {
+      const fw = Math.min(110, w / 2);
+      s += `<path class="fs" d="M${x0} ${d / 2}V${y0}H${w / 2}V${y0 + fw}H${x0 + fw}V${d / 2}Z"/>`;
+      const n1 = Math.max(4, Math.round((d - fw) / 26)), n2 = Math.max(4, Math.round((w - fw) / 26));
+      for (let i = 1; i <= n1; i++) s += L(x0, y0 + fw + ((d - fw) / n1) * (i - 1), x0 + fw, y0 + fw + ((d - fw) / n1) * (i - 1));
+      for (let i = 1; i <= n2; i++) s += L(x0 + fw + ((w - fw) / n2) * i, y0, x0 + fw + ((w - fw) / n2) * i, y0 + fw);
+      s += `<path class="arr" d="M${x0 + fw / 2} ${d / 2 - 10}V${y0 + fw / 2}H${w / 2 - 14}m-10-8l10 8-10 8"/>`;
+    } else if (kind === 'stairsU') {
+      const fw = w / 2 - 5, land = Math.min(100, d * 0.35);
+      s += R(x0, y0, w, d) + L(0, y0 + land, 0, d / 2);
+      const n = Math.max(5, Math.round((d - land) / 26));
+      for (let i = 0; i < n; i++) { const yy = y0 + land + ((d - land) / n) * i; s += L(x0, yy, w / 2, yy); }
+      s += L(x0, y0 + land, w / 2, y0 + land);
+      s += `<path class="arr" d="M${-fw / 2} ${d / 2 - 10}V${y0 + land / 2}H${fw / 2}V${d / 2 - 14}m-8-12l8 12 8-12"/>`;
+    } else {
+      const r = Math.min(w, d) / 2;
+      s += `<circle class="fs" cx="0" cy="0" r="${r}"/><circle class="fl2" cx="0" cy="0" r="${r * 0.12}"/>`;
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; s += L(Math.cos(a) * r * 0.12, Math.sin(a) * r * 0.12, Math.cos(a) * r, Math.sin(a) * r); }
+    }
+    return s;
+  }
+  N.itemSymbol = sym;
+
+  /* ---------- Atidarymų geometrija ---------- */
+  N.openingFrame = (x) => {
+    const w = x.wall, o = x.o;
+    const L = G.dist(w.a, w.b) || 1;
+    const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L];
+    const n = [-u[1], u[0]];
+    const c = [w.a[0] + u[0] * x.along, w.a[1] + u[1] * x.along];
+    return { u, n, c, t: w.t, L };
+  };
+  function doorGeom(x) {
+    const { u, n, c } = N.openingFrame(x);
+    const o = x.o;
+    const s = o.flip ? -1 : 1;
+    const sv = [n[0] * s, n[1] * s];
+    const f = [-sv[0], -sv[1]];
+    const right = [-f[1], f[0]], left = [f[1], -f[0]];
+    const hv = o.hinge === 'r' ? right : left;
+    const hinge = [c[0] + hv[0] * (o.w / 2), c[1] + hv[1] * (o.w / 2)];
+    const other = [c[0] - hv[0] * (o.w / 2), c[1] - hv[1] * (o.w / 2)];
+    return { u, n, c, sv, hinge, other };
+  }
+
+  /* ---------- Lygio piešimas (naudoja ir miniatiūros, PDF) ---------- */
+  N.drawLevel = (p, li, o = {}) => {
+    const s = o.scale || 1; // px per cm
+    const fs = (px) => (px / s).toFixed(2);
+    const g = N.levelGeom(p, li);
+    let out = '';
+    // apatinio aukšto kontūras
+    if (o.ghost) {
+      const below = p.levels.map((l) => l.idx).filter((i) => i < li).sort((a, b) => b - a)[0];
+      if (below != null) {
+        const gb = N.levelGeom(p, below);
+        gb.walls.forEach((w) => (out += `<line class="ghost" x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}" stroke-width="${w.t}"/>`));
+      }
+    }
+    // lauko zonos
+    const rooms = p.rooms.filter((r) => r.level === li);
+    rooms.filter((r) => N.isOutdoor(r)).forEach((r) => {
+      const T = N.ROOM_TYPES[r.type];
+      out += `<polygon data-k="r" data-id="${r.id}" class="zone${o.sel && o.sel.id === r.id ? ' selr' : ''}" points="${P(r.pts)}" style="fill:${T.c}"/>`;
+    });
+    // kambariai
+    rooms.filter((r) => !N.isOutdoor(r)).forEach((r) => {
+      const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
+      out += `<polygon data-k="r" data-id="${r.id}" class="room${o.sel && o.sel.id === r.id ? ' selr' : ''}" points="${P(r.pts)}" style="fill:${o.mono ? '#fff' : T.c}"/>`;
+    });
+    // sienos
+    g.walls.forEach((w) => {
+      const L = G.dist(w.a, w.b);
+      if (L < 1) return;
+      const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], n = [-u[1], u[0]];
+      const e = w.t / 2, h = w.t / 2;
+      const a = [w.a[0] - u[0] * e, w.a[1] - u[1] * e], b = [w.b[0] + u[0] * e, w.b[1] + u[1] * e];
+      const pts = [[a[0] + n[0] * h, a[1] + n[1] * h], [b[0] + n[0] * h, b[1] + n[1] * h], [b[0] - n[0] * h, b[1] - n[1] * h], [a[0] - n[0] * h, a[1] - n[1] * h]];
+      const cls = w.ext ? 'wl we' : 'wl wi';
+      const sel = o.sel && o.sel.kind === 'wall' && o.sel.key && wallKey(w) === o.sel.key;
+      out += `<polygon data-k="w" data-key="${wallKey(w)}" class="${cls}${sel ? ' selw' : ''}" points="${P(pts)}"/>`;
+    });
+    // angos
+    g.openings.forEach((x) => {
+      if (!x.wall) {
+        out += `<circle data-k="o" data-id="${x.o.id}" class="orph" cx="${x.o.x}" cy="${x.o.y}" r="${fs(7)}"/>`;
+        return;
+      }
+      const { u, n, c, t } = N.openingFrame(x);
+      const ow = x.o.w, h = t / 2 + 0.6;
+      const a = [c[0] - u[0] * ow / 2, c[1] - u[1] * ow / 2], b = [c[0] + u[0] * ow / 2, c[1] + u[1] * ow / 2];
+      const cut = [[a[0] + n[0] * h, a[1] + n[1] * h], [b[0] + n[0] * h, b[1] + n[1] * h], [b[0] - n[0] * h, b[1] - n[1] * h], [a[0] - n[0] * h, a[1] - n[1] * h]];
+      const sel = o.sel && o.sel.id === x.o.id ? ' selo' : '';
+      let s = `<g data-k="o" data-id="${x.o.id}" class="op${sel}"><polygon class="cut" points="${P(cut)}"/>`;
+      if (x.o.kind === 'window') {
+        const q = t * 0.18;
+        s += `<polygon class="ol" points="${P(cut)}"/>`;
+        s += `<line class="og2" x1="${a[0] + n[0] * q}" y1="${a[1] + n[1] * q}" x2="${b[0] + n[0] * q}" y2="${b[1] + n[1] * q}"/>`;
+        s += `<line class="og2" x1="${a[0] - n[0] * q}" y1="${a[1] - n[1] * q}" x2="${b[0] - n[0] * q}" y2="${b[1] - n[1] * q}"/>`;
+        const st = N.WIN_STYLES[x.o.style] || {};
+        for (let i = 1; i < (st.cols || 1); i++) {
+          const m = [a[0] + u[0] * (ow * i) / st.cols, a[1] + u[1] * (ow * i) / st.cols];
+          s += `<line class="ol" x1="${m[0] + n[0] * h}" y1="${m[1] + n[1] * h}" x2="${m[0] - n[0] * h}" y2="${m[1] - n[1] * h}"/>`;
+        }
+      } else {
+        const dt = N.DOOR_TYPES[x.o.type] || {};
+        const d = doorGeom(x);
+        if (dt.style === 'opening') {
+          s += `<line class="ol oa" x1="${a[0] + n[0] * h}" y1="${a[1] + n[1] * h}" x2="${b[0] + n[0] * h}" y2="${b[1] + n[1] * h}"/><line class="ol oa" x1="${a[0] - n[0] * h}" y1="${a[1] - n[1] * h}" x2="${b[0] - n[0] * h}" y2="${b[1] - n[1] * h}"/>`;
+        } else if (dt.style === 'sliding' || dt.style === 'garage') {
+          const q = dt.style === 'garage' ? 0 : t / 2 + 4;
+          s += `<line class="ol lf${dt.style === 'garage' ? ' oa' : ''}" x1="${a[0] + d.sv[0] * q - u[0] * (dt.style === 'garage' ? 0 : ow * 0.3)}" y1="${a[1] + d.sv[1] * q - u[1] * (dt.style === 'garage' ? 0 : ow * 0.3)}" x2="${b[0] + d.sv[0] * q - u[0] * (dt.style === 'garage' ? 0 : ow * 0.3)}" y2="${b[1] + d.sv[1] * q - u[1] * (dt.style === 'garage' ? 0 : ow * 0.3)}"/>`;
+        } else if (dt.style === 'double') {
+          const L2 = ow / 2;
+          [[a, 1], [b, -1]].forEach(([hp]) => {
+            const tip = [hp[0] + d.sv[0] * L2, hp[1] + d.sv[1] * L2];
+            const mid = [c[0], c[1]];
+            s += `<line class="ol lf" x1="${hp[0]}" y1="${hp[1]}" x2="${tip[0]}" y2="${tip[1]}"/>`;
+            s += `<path class="oa" d="M${tip[0]} ${tip[1]}A${L2} ${L2} 0 0 ${arcSweep(hp, tip, mid)} ${mid[0]} ${mid[1]}"/>`;
+          });
+        } else {
+          const tip = [d.hinge[0] + d.sv[0] * ow, d.hinge[1] + d.sv[1] * ow];
+          s += `<line class="ol lf" x1="${d.hinge[0]}" y1="${d.hinge[1]}" x2="${tip[0]}" y2="${tip[1]}"/>`;
+          s += `<path class="oa" d="M${tip[0]} ${tip[1]}A${ow} ${ow} 0 0 ${arcSweep(d.hinge, tip, d.other)} ${d.other[0]} ${d.other[1]}"/>`;
+        }
+      }
+      out += s + '</g>';
+    });
+    // daiktai
+    const items = p.items.filter((it) => it.level === li);
+    items.sort((a, b) => (N.ITEMS[a.cat] && N.ITEMS[a.cat].model === 'rug' ? -1 : 0) - (N.ITEMS[b.cat] && N.ITEMS[b.cat].model === 'rug' ? -1 : 0));
+    items.forEach((it) => {
+      const c = N.ITEMS[it.cat];
+      if (!c) return;
+      if (o.noFurniture && !c.stairs) return;
+      const dm = N.itemDims(it);
+      const sel = o.sel && o.sel.id === it.id ? ' seli' : '';
+      out += `<g data-k="i" data-id="${it.id}" class="it${sel}${c.outdoor ? ' out' : ''}" transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})">${sym(c.sym, dm.w, dm.d)}</g>`;
+    });
+    // laiptai iš apačios (anga šiame aukšte)
+    p.items.filter((it) => it.level === li - 1 && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs).forEach((it) => {
+      const dm = N.itemDims(it);
+      out += `<g class="void" transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})"><rect x="${-dm.w / 2}" y="${-dm.d / 2}" width="${dm.w}" height="${dm.d}"/><line x1="${-dm.w / 2}" y1="${-dm.d / 2}" x2="${dm.w / 2}" y2="${dm.d / 2}"/></g>`;
+    });
+    // etiketės
+    if (o.labels !== false) {
+      rooms.forEach((r) => {
+        const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
+        const c = labelPoint(r.pts);
+        const bb = G.bbox(r.pts);
+        const minSide = Math.min(bb.w, bb.h);
+        let k = N.clamp(minSide * s / 7, 9, 15);
+        const area = N.roomNetArea(p, r);
+        if (minSide * s < 30) return;
+        const avail = bb.w * s - 14;
+        let name = r.name || T.name;
+        const tw = (t, kk) => t.length * 0.58 * kk;
+        if (tw(name, k) > avail) k = Math.max(8.5, avail / (name.length * 0.58));
+        while (name.length > 4 && tw(name, k) > avail) name = name.slice(0, -2).replace(/\s+$/, '') + '…';
+        if (name.length <= 4 && tw(name, k) > avail) return;
+        const showArea = bb.h * s > k * 3;
+        out += `<text class="lb" x="${c[0]}" y="${c[1]}" style="font-size:${fs(k)}px"><tspan x="${c[0]}" font-weight="600">${esc(name)}</tspan>${showArea ? `<tspan x="${c[0]}" dy="${fs(k * 1.25)}" class="mu2">${f1(area)} m²</tspan>` : ''}</text>`;
+      });
+    }
+    return out;
+  };
+  function arcSweep(center, from, to) {
+    const a1 = Math.atan2(from[1] - center[1], from[0] - center[0]);
+    const a2 = Math.atan2(to[1] - center[1], to[0] - center[0]);
+    let d = a2 - a1;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    return d > 0 ? 1 : 0;
+  }
+  /** Taškas etiketei: centroidas, jei viduje, kitaip bbox centras / artimiausias vidinis. */
+  function labelPoint(pts) {
+    const c = G.centroid(pts);
+    if (G.inPoly(c, pts)) return c;
+    const bb = G.bbox(pts);
+    for (let i = 1; i < 10; i++)
+      for (let j = 1; j < 10; j++) {
+        const q = [bb.x0 + (bb.w * i) / 10, bb.y0 + (bb.h * j) / 10];
+        if (G.inPoly(q, pts)) return q;
+      }
+    return c;
+  }
+  N.labelPoint = labelPoint;
+  const wallKey = (w) => [w.a[0], w.a[1], w.b[0], w.b[1]].map(Math.round).join('_');
+  N.wallKey = wallKey;
+
+  /** Miniatiūros SVG (šablonams, projektų sąrašui). */
+  N.thumbSVG = (p, li = 0, size = 220) => {
+    const pts = [];
+    p.rooms.filter((r) => r.level === li && !N.isOutdoor(r)).forEach((r) => r.pts.forEach((v) => pts.push(v)));
+    if (!pts.length) p.rooms.filter((r) => r.level === li).forEach((r) => r.pts.forEach((v) => pts.push(v)));
+    if (!pts.length) return `<svg viewBox="0 0 100 70" class="thumb"></svg>`;
+    const bb = G.bbox(pts);
+    const pad = Math.max(bb.w, bb.h) * 0.12;
+    const vb = [bb.x0 - pad, bb.y0 - pad, bb.w + 2 * pad, bb.h + 2 * pad];
+    const sc = size / Math.max(vb[2], vb[3]);
+    return `<svg class="thumb" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet">${N.drawLevel(p, li, { scale: sc, labels: false, noFurniture: false })}</svg>`;
+  };
+
+  /* ---------- Redaktorius ---------- */
+  N.Plan2D = class {
+    constructor(svg, app) {
+      this.svg = svg;
+      this.app = app;
+      this.view = { x: 0, y: 0, s: 0.6 };
+      this.tool = 'select';
+      this.toolOpt = {};
+      this.drag = null;
+      this.hover = null;
+      this.cursor = [0, 0];
+      this.guides = [];
+      this.draft = null; // piešiamas daugiakampis / siena
+      this.bg = null; // {url,x,y,cmPerPx,w,h,opacity}
+      this.walker = null;
+      this.measure = null;
+      this.grid = 10;
+      this.bind();
+    }
+    get p() { return this.app.p; }
+    get li() { return this.app.level; }
+
+    /* --- koordinatės --- */
+    toWorld(e) {
+      const r = this.svg.getBoundingClientRect();
+      return [(e.clientX - r.left - this.view.x) / this.view.s, (e.clientY - r.top - this.view.y) / this.view.s];
+    }
+    fit(pad = 120) {
+      const r = this.svg.getBoundingClientRect();
+      const pts = [];
+      const ext = this.app.step === 'ext';
+      this.p.rooms.filter((q) => (q.level === this.li && !N.isOutdoor(q)) || (ext && N.isOutdoor(q))).forEach((q) => q.pts.forEach((v) => pts.push(v)));
+      if (ext && this.p.site) { const S = this.p.site; pts.push([S.x, S.y], [S.x + S.w, S.y + S.d]); }
+      if (!pts.length) this.p.rooms.filter((q) => !N.isOutdoor(q)).forEach((q) => q.pts.forEach((v) => pts.push(v)));
+      if (!pts.length) this.p.rooms.forEach((q) => q.pts.forEach((v) => pts.push(v)));
+      if (this.bg) pts.push([this.bg.x, this.bg.y], [this.bg.x + this.bg.w * this.bg.cmPerPx, this.bg.y + this.bg.h * this.bg.cmPerPx]);
+      const bb = pts.length ? G.bbox(pts) : { x0: 0, y0: 0, w: 1200, h: 900 };
+      const W = Math.max(200, r.width - this.app.insets.l - this.app.insets.r), H = Math.max(200, r.height - this.app.insets.t - this.app.insets.b);
+      const s = Math.min(W / (bb.w + 2 * pad), H / (bb.h + 2 * pad), 2.5);
+      this.view.s = s;
+      this.view.x = this.app.insets.l + (W - bb.w * s) / 2 - bb.x0 * s;
+      this.view.y = this.app.insets.t + (H - bb.h * s) / 2 - bb.y0 * s;
+      this.render();
+    }
+    zoom(f, cx, cy) {
+      const r = this.svg.getBoundingClientRect();
+      if (cx == null) { cx = r.width / 2; cy = r.height / 2; }
+      const s2 = N.clamp(this.view.s * f, 0.05, 6);
+      const k = s2 / this.view.s;
+      this.view.x = cx - (cx - this.view.x) * k;
+      this.view.y = cy - (cy - this.view.y) * k;
+      this.view.s = s2;
+      this.render();
+    }
+
+    /* --- prisitraukimas --- */
+    snap(pt, opts = {}) {
+      const tol = 12 / this.view.s;
+      this.guides = [];
+      if (opts.free) return [Math.round(pt[0]), Math.round(pt[1])];
+      const verts = [];
+      this.p.rooms.filter((r) => r.level === this.li && r.id !== opts.except).forEach((r) => r.pts.forEach((v) => { if (!opts.skip || !opts.skip.has(v)) verts.push(v); }));
+      this.p.walls.filter((w) => w.level === this.li).forEach((w) => verts.push(w.a, w.b));
+      if (this.draft && this.draft.pts) this.draft.pts.forEach((v) => verts.push(v));
+      // apatinio aukšto kampai
+      const below = this.li - 1;
+      if (this.li > N.LEVEL_RANGE.min) this.p.rooms.filter((r) => r.level === below && !N.isOutdoor(r)).forEach((r) => r.pts.forEach((v) => verts.push(v)));
+      let best = null;
+      for (const v of verts) { const d = G.dist(v, pt); if (d < tol && (!best || d < best.d)) best = { v, d }; }
+      if (best) return [best.v[0], best.v[1]];
+      // ant kraštinių
+      if (!opts.noEdge) {
+        const g = N.levelGeom(this.p, this.li);
+        for (const w of g.walls) {
+          const pr = G.proj(w.a, w.b, pt);
+          if (pr.t > 0 && pr.t < 1 && pr.d < tol * 0.7) {
+            const q = [Math.round(pr.q[0]), Math.round(pr.q[1])];
+            if (Math.abs(w.a[0] - w.b[0]) < 0.5) q[1] = N.round(q[1], this.grid);
+            else if (Math.abs(w.a[1] - w.b[1]) < 0.5) q[0] = N.round(q[0], this.grid);
+            return q;
+          }
+        }
+      }
+      let x = N.round(pt[0], this.grid), y = N.round(pt[1], this.grid);
+      let bx = null, by = null;
+      for (const v of verts) {
+        if (Math.abs(v[0] - pt[0]) < tol && (!bx || Math.abs(v[0] - pt[0]) < Math.abs(bx[0] - pt[0]))) bx = v;
+        if (Math.abs(v[1] - pt[1]) < tol && (!by || Math.abs(v[1] - pt[1]) < Math.abs(by[1] - pt[1]))) by = v;
+      }
+      if (bx) { x = bx[0]; this.guides.push(['v', x, bx]); }
+      if (by) { y = by[1]; this.guides.push(['h', y, by]); }
+      if (opts.ortho && opts.from) {
+        if (Math.abs(x - opts.from[0]) < Math.abs(y - opts.from[1]) * 0.25) x = opts.from[0];
+        else if (Math.abs(y - opts.from[1]) < Math.abs(x - opts.from[0]) * 0.25) y = opts.from[1];
+      }
+      return [x, y];
+    }
+
+    /* --- įvykiai --- */
+    bind() {
+      const svg = this.svg;
+      svg.addEventListener('pointerdown', (e) => this.down(e));
+      svg.addEventListener('pointermove', (e) => this.move(e));
+      svg.addEventListener('pointerup', (e) => this.up(e));
+      svg.addEventListener('pointercancel', (e) => this.up(e));
+      svg.addEventListener('dblclick', (e) => this.dbl(e));
+      svg.addEventListener('contextmenu', (e) => e.preventDefault());
+      svg.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const r = svg.getBoundingClientRect();
+        if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) this.zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+        else { this.view.x -= e.deltaX; this.render(); }
+      }, { passive: false });
+    }
+    hit(e) {
+      const el = e.target.closest('[data-k]');
+      if (!el) return null;
+      const k = el.dataset.k;
+      if (k === 'w') return { kind: 'wall', key: el.dataset.key };
+      if (k === 'h') return { kind: 'handle', h: el.dataset.h, i: +el.dataset.i };
+      return { kind: { r: 'room', i: 'item', o: 'opening' }[k], id: el.dataset.id };
+    }
+    down(e) {
+      if (this.app.locked) return;
+      this.svg.setPointerCapture(e.pointerId);
+      const w = this.toWorld(e);
+      this.cursor = w;
+      const btn = e.button;
+      if (btn === 1 || btn === 2 || this.spaceDown) {
+        this.drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: this.view.x, vy: this.view.y };
+        return;
+      }
+      const t = this.tool;
+      if (t === 'select') return this.downSelect(e, w);
+      if (t === 'room' || t === 'zone') {
+        const a = this.snap(w, { free: e.altKey });
+        this.drag = { type: 'rect', a, b: a };
+        return;
+      }
+      if (t === 'poly' || t === 'zonepoly') return this.clickPoly(w, e);
+      if (t === 'wall') return this.clickWall(w, e);
+      if (t === 'door' || t === 'window') return this.placeOpening(w);
+      if (t === 'place') return this.placeItem(w, e);
+      if (t === 'measure' || t === 'calib') {
+        const a = this.snap(w, { free: e.altKey });
+        this.drag = { type: 'measure', a, b: a };
+        this.measure = { a, b: a };
+        return;
+      }
+      if (t === 'walkpin') { this.app.startWalkAt(w); return; }
+    }
+    nearWall(w) {
+      const g = N.levelGeom(this.p, this.li);
+      let best = null, bd = Infinity;
+      for (const wl of g.walls) {
+        const d = G.proj(wl.a, wl.b, w).d;
+        const tol = wl.t / 2 + 6 / this.view.s;
+        if (d < tol && d < bd) { bd = d; best = wl; }
+      }
+      return best;
+    }
+    downSelect(e, w) {
+      let h = this.hit(e);
+      const p = this.p;
+      if ((!h || h.kind === 'room') && !e.altKey) {
+        const wl = this.nearWall(w);
+        if (wl) h = { kind: 'wall', key: N.wallKey(wl) };
+      }
+      if (h && h.kind === 'handle') {
+        const sel = this.app.sel;
+        if (h.h === 'v') this.drag = { type: 'vertex', room: sel.id, i: h.i, start: w, orig: N.clone(p.rooms), origO: N.clone(p.openings) };
+        else if (h.h === 'e') this.drag = { type: 'edge', room: sel.id, i: h.i, start: w, orig: N.clone(p.rooms), origO: N.clone(p.openings), origI: N.clone(p.items) };
+        else if (h.h === 'rot') this.drag = { type: 'rotate', id: sel.id, start: w };
+        else if (h.h === 'ow') this.drag = { type: 'owidth', id: sel.id, side: h.i, start: w };
+        else if (h.h === 'iw') this.drag = { type: 'iresize', id: sel.id, side: h.i, start: w, orig: N.clone(p.items.find((q) => q.id === sel.id)) };
+        else if (h.h === 'fw') this.drag = { type: 'fwall', id: sel.id, end: h.i, start: w };
+        return;
+      }
+      if (!h) {
+        this.app.select(null);
+        this.drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: this.view.x, vy: this.view.y, click: true };
+        return;
+      }
+      if (h.kind === 'wall') {
+        const g = N.levelGeom(p, this.li);
+        const wl = g.walls.find((q) => N.wallKey(q) === h.key);
+        if (!wl) return;
+        if (!wl.derived) {
+          this.app.select({ kind: 'fwall', id: wl.id });
+          this.drag = { type: 'movefw', id: wl.id, start: w, orig: N.clone(p.walls.find((q) => q.id === wl.id)) };
+        } else {
+          this.app.select({ kind: 'wall', key: h.key, wall: wl });
+          this.drag = { type: 'movewall', wall: wl, start: w, orig: N.clone(p.rooms), origO: N.clone(p.openings), origI: N.clone(p.items) };
+        }
+        return;
+      }
+      this.app.select(h);
+      if (h.kind === 'room') {
+        const r = p.rooms.find((q) => q.id === h.id);
+        const inside = p.items.filter((it) => it.level === r.level && G.inPoly([it.x, it.y], r.pts)).map((it) => it.id);
+        const g = N.levelGeom(p, r.level);
+        const ops = g.openings.filter((x) => x.wall && x.wall.rooms && x.wall.rooms.length === 1 && x.wall.rooms[0] === r.id).map((x) => x.o.id);
+        this.drag = { type: 'moveroom', id: h.id, start: w, orig: N.clone(r), inside, ops, origI: N.clone(p.items), origO: N.clone(p.openings) };
+      } else if (h.kind === 'item') {
+        const it = p.items.find((q) => q.id === h.id);
+        this.drag = { type: 'moveitem', id: h.id, start: w, orig: N.clone(it) };
+      } else if (h.kind === 'opening') {
+        this.drag = { type: 'moveopen', id: h.id, start: w };
+      }
+    }
+    move(e) {
+      const w = this.toWorld(e);
+      this.cursor = w;
+      this.app.onCursor(w);
+      const d = this.drag;
+      const p = this.p;
+      if (!d) {
+        if (this.tool === 'door' || this.tool === 'window' || this.tool === 'place' || this.draft || this.tool === 'room' || this.tool === 'zone' || this.tool === 'poly' || this.tool === 'zonepoly' || this.tool === 'wall') this.renderSoon();
+        return;
+      }
+      const dx = w[0] - (d.start ? d.start[0] : 0), dy = w[1] - (d.start ? d.start[1] : 0);
+      switch (d.type) {
+        case 'pan':
+          this.view.x = d.vx + e.clientX - d.sx; this.view.y = d.vy + e.clientY - d.sy;
+          if (Math.abs(e.clientX - d.sx) + Math.abs(e.clientY - d.sy) > 3) d.click = false;
+          break;
+        case 'rect': case 'measure':
+          d.b = this.snap(w, { free: e.altKey });
+          if (d.type === 'measure') this.measure = { a: d.a, b: d.b };
+          break;
+        case 'moveroom': {
+          const r = p.rooms.find((q) => q.id === d.id);
+          // prisitraukimas pagal pirmą viršūnę
+          const first = [d.orig.pts[0][0] + dx, d.orig.pts[0][1] + dy];
+          const sn = e.altKey ? [Math.round(first[0]), Math.round(first[1])] : this.snap(first, { except: d.id, noEdge: true });
+          let ddx = sn[0] - d.orig.pts[0][0], ddy = sn[1] - d.orig.pts[0][1];
+          // bandome prisitraukti ir kitomis viršūnėmis
+          if (!e.altKey) {
+            const tol = 12 / this.view.s;
+            let bestx = null, besty = null;
+            const verts = [];
+            p.rooms.filter((q) => q.level === r.level && q.id !== r.id).forEach((q) => q.pts.forEach((v) => verts.push(v)));
+            d.orig.pts.forEach((v) => {
+              const q = [v[0] + dx, v[1] + dy];
+              verts.forEach((t) => {
+                if (Math.abs(t[0] - q[0]) < tol && (!bestx || Math.abs(t[0] - q[0]) < Math.abs(bestx))) bestx = t[0] - v[0] - dx;
+                if (Math.abs(t[1] - q[1]) < tol && (!besty || Math.abs(t[1] - q[1]) < Math.abs(besty))) besty = t[1] - v[1] - dy;
+              });
+            });
+            ddx = bestx != null ? dx + bestx : N.round(dx, this.grid);
+            ddy = besty != null ? dy + besty : N.round(dy, this.grid);
+          }
+          r.pts = d.orig.pts.map((v) => [Math.round(v[0] + ddx), Math.round(v[1] + ddy)]);
+          d.inside.forEach((id) => { const it = p.items.find((q) => q.id === id), o = d.origI.find((q) => q.id === id); if (it && o) { it.x = o.x + ddx; it.y = o.y + ddy; } });
+          d.ops.forEach((id) => { const it = p.openings.find((q) => q.id === id), o = d.origO.find((q) => q.id === id); if (it && o) { it.x = o.x + ddx; it.y = o.y + ddy; } });
+          this.app.changed(true);
+          break;
+        }
+        case 'vertex': {
+          const r0 = d.orig.find((q) => q.id === d.room);
+          const v0 = r0.pts[d.i];
+          const v1 = this.snap([v0[0] + dx, v0[1] + dy], { free: e.altKey, except: d.room });
+          // perkeliame sutampančias kitų kambarių viršūnes
+          p.rooms.forEach((q, qi) => {
+            if (q.level !== this.li) return;
+            const o = d.orig[qi];
+            q.pts = o.pts.map((v) => (Math.abs(v[0] - v0[0]) < 0.5 && Math.abs(v[1] - v0[1]) < 0.5 ? [v1[0], v1[1]] : v.slice()));
+          });
+          this.app.changed(true);
+          break;
+        }
+        case 'edge': {
+          const r0 = d.orig.find((q) => q.id === d.room);
+          const A = r0.pts[d.i], B = r0.pts[(d.i + 1) % r0.pts.length];
+          this.moveSegment(d, A, B, dx, dy, e);
+          break;
+        }
+        case 'movewall':
+          this.moveSegment(d, d.wall.a, d.wall.b, dx, dy, e);
+          break;
+        case 'moveitem': {
+          const it = p.items.find((q) => q.id === d.id);
+          let x = d.orig.x + dx, y = d.orig.y + dy;
+          const c = N.ITEMS[it.cat];
+          const r = this.snapItem(it, [x, y], e.altKey);
+          it.x = r.x; it.y = r.y; if (r.rot != null) it.rot = r.rot;
+          this.app.changed(true);
+          break;
+        }
+        case 'moveopen': {
+          const o = p.openings.find((q) => q.id === d.id);
+          const sn = this.nearestWall(w, o.w);
+          if (sn) { o.x = sn.c[0]; o.y = sn.c[1]; }
+          this.app.changed(true);
+          break;
+        }
+        case 'owidth': {
+          const o = p.openings.find((q) => q.id === d.id);
+          const x = N.levelGeom(p, this.li).openings.find((q) => q.o.id === o.id);
+          if (!x || !x.wall) break;
+          const fr = N.openingFrame(x);
+          const t = (w[0] - fr.c[0]) * fr.u[0] + (w[1] - fr.c[1]) * fr.u[1];
+          const nw = N.clamp(N.round(Math.abs(t) * 2, 5), 30, o.kind === 'window' ? N.WIN_MAX.w : 600);
+          o.w = Math.min(nw, x.L - 10);
+          this.app.changed(true);
+          break;
+        }
+        case 'rotate': {
+          const it = p.items.find((q) => q.id === d.id);
+          let a = (Math.atan2(w[1] - it.y, w[0] - it.x) * 180) / Math.PI + 90;
+          if (!e.altKey) a = N.round(a, 15);
+          it.rot = ((a % 360) + 360) % 360;
+          this.app.changed(true);
+          break;
+        }
+        case 'iresize': {
+          const it = p.items.find((q) => q.id === d.id);
+          const o = d.orig;
+          const a = ((o.rot || 0) * Math.PI) / 180;
+          const lv = G.rot([w[0] - o.x, w[1] - o.y], -a);
+          const dm = N.itemDims(o);
+          if (d.side === 0) it.w = N.clamp(N.round(Math.abs(lv[0]) * 2, 5), 20, 2000);
+          else it.d = N.clamp(N.round(Math.abs(lv[1]) * 2, 5), 20, 2000);
+          this.app.changed(true);
+          break;
+        }
+        case 'movefw': {
+          const wl = p.walls.find((q) => q.id === d.id);
+          const ddx = N.round(dx, this.grid), ddy = N.round(dy, this.grid);
+          wl.a = [d.orig.a[0] + ddx, d.orig.a[1] + ddy]; wl.b = [d.orig.b[0] + ddx, d.orig.b[1] + ddy];
+          this.app.changed(true);
+          break;
+        }
+        case 'fwall': {
+          const wl = p.walls.find((q) => q.id === d.id);
+          const other = d.end === 0 ? wl.b : wl.a;
+          const q = this.snap(w, { free: e.altKey, ortho: !e.shiftKey, from: other });
+          if (d.end === 0) wl.a = q; else wl.b = q;
+          this.app.changed(true);
+          break;
+        }
+      }
+      this.renderSoon();
+    }
+    moveSegment(d, A, B, dx, dy, e) {
+      const p = this.p;
+      const L = G.dist(A, B) || 1;
+      const u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-u[1], u[0]];
+      let k = dx * n[0] + dy * n[1];
+      const onSeg = (v) => { const pr = G.proj(A, B, v); return pr.d < 0.6 && pr.t > -1e-6 && pr.t < 1 + 1e-6; };
+      if (!e.altKey) {
+        // prisitraukimas prie kitų linijų (be pačių judinamų taškų)
+        const skip = new Set();
+        p.rooms.forEach((q, qi) => { const o = d.orig[qi]; if (!o || q.level !== this.li) return; o.pts.forEach((v, vi) => { if (onSeg(v) && q.pts[vi]) skip.add(q.pts[vi]); }); });
+        const mid = [(A[0] + B[0]) / 2 + n[0] * k, (A[1] + B[1]) / 2 + n[1] * k];
+        const sn = this.snap(mid, { noEdge: true, skip });
+        const k2 = (sn[0] - (A[0] + B[0]) / 2) * n[0] + (sn[1] - (A[1] + B[1]) / 2) * n[1];
+        k = this.guides.length ? k2 : N.round(k, this.grid);
+      }
+      const mv = [n[0] * k, n[1] * k];
+      p.rooms.forEach((q, qi) => {
+        if (q.level !== this.li) return;
+        const o = d.orig[qi];
+        q.pts = o.pts.map((v) => (onSeg(v) ? [Math.round(v[0] + mv[0]), Math.round(v[1] + mv[1])] : v.slice()));
+      });
+      p.openings.forEach((q, qi) => {
+        const o = d.origO[qi];
+        if (!o || q.level !== this.li) return;
+        const pr = G.proj(A, B, [o.x, o.y]);
+        if (pr.d < 30 && pr.t > 0 && pr.t < 1) { q.x = o.x + mv[0]; q.y = o.y + mv[1]; }
+      });
+      if (d.origI) p.items.forEach((q, qi) => {
+        const o = d.origI[qi];
+        const c = N.ITEMS[q.cat];
+        if (!o || q.level !== this.li || !c || !c.wall) return;
+        const dm = N.itemDims(o);
+        const pr = G.proj(A, B, [o.x, o.y]);
+        if (pr.d < dm.d / 2 + 30 && pr.t > 0 && pr.t < 1) { q.x = o.x + mv[0]; q.y = o.y + mv[1]; }
+      });
+      this.app.changed(true);
+    }
+    up(e) {
+      const d = this.drag;
+      this.drag = null;
+      this.guides = [];
+      if (!d) return;
+      if (d.type === 'pan') { if (d.click) this.app.select(null); this.render(); return; }
+      if (d.type === 'rect') {
+        const x0 = Math.min(d.a[0], d.b[0]), y0 = Math.min(d.a[1], d.b[1]), x1 = Math.max(d.a[0], d.b[0]), y1 = Math.max(d.a[1], d.b[1]);
+        if (x1 - x0 >= 50 && y1 - y0 >= 50) this.app.addRoom(G.rectPts(x0, y0, x1 - x0, y1 - y0), this.tool === 'zone');
+        else if (this.toolOpt.preset) {
+          const [pw, ph] = this.toolOpt.preset;
+          this.app.addRoom(G.rectPts(d.a[0], d.a[1], pw, ph), this.tool === 'zone');
+        }
+        this.render();
+        return;
+      }
+      if (d.type === 'measure') {
+        if (this.tool === 'calib' && G.dist(d.a, d.b) > 5) this.app.calibrate(d.a, d.b);
+        this.render();
+        return;
+      }
+      if (['moveroom', 'vertex', 'edge', 'movewall', 'moveitem', 'moveopen', 'owidth', 'rotate', 'iresize', 'movefw', 'fwall'].includes(d.type)) {
+        this.app.commit();
+      }
+      this.render();
+    }
+    dbl(e) {
+      if (this.draft && (this.tool === 'poly' || this.tool === 'zonepoly')) { this.finishPoly(); return; }
+      if (this.draft && this.tool === 'wall') { this.draft = null; this.render(); return; }
+      const h = this.hit(e);
+      if (h && h.kind === 'room') this.app.focusName();
+    }
+    key(e) {
+      if (e.key === 'Escape') {
+        if (this.draft) { this.draft = null; this.render(); return true; }
+        if (this.tool !== 'select') { this.app.setTool('select'); return true; }
+        this.app.select(null); return true;
+      }
+      if (e.key === 'Enter' && this.draft && (this.tool === 'poly' || this.tool === 'zonepoly')) { this.finishPoly(); return true; }
+      if (e.key === 'Backspace' && this.draft && this.draft.pts.length) { this.draft.pts.pop(); if (!this.draft.pts.length) this.draft = null; this.render(); return true; }
+      return false;
+    }
+
+    /* --- daugiakampis --- */
+    clickPoly(w, e) {
+      const free = e.altKey;
+      const last = this.draft && this.draft.pts[this.draft.pts.length - 1];
+      let q = this.snap(w, { free, ortho: !e.shiftKey && !!last, from: last });
+      if (!this.draft) { this.draft = { pts: [q] }; this.render(); return; }
+      const first = this.draft.pts[0];
+      if (G.dist(q, first) < 14 / this.view.s && this.draft.pts.length >= 3) { this.finishPoly(); return; }
+      if (G.dist(q, last) < 1) return;
+      this.draft.pts.push(q);
+      this.render();
+    }
+    finishPoly() {
+      const pts = this.draft && this.draft.pts;
+      this.draft = null;
+      if (pts && pts.length >= 3 && G.absArea(pts) > 2500) this.app.addRoom(N.simplify(G.ccw(pts)), this.tool === 'zonepoly');
+      this.render();
+    }
+    /* --- laisva siena --- */
+    clickWall(w, e) {
+      const last = this.draft && this.draft.pts[this.draft.pts.length - 1];
+      const q = this.snap(w, { free: e.altKey, ortho: !e.shiftKey && !!last, from: last });
+      if (!this.draft) { this.draft = { pts: [q] }; this.render(); return; }
+      if (G.dist(q, last) < 10) { this.draft = null; this.render(); return; }
+      this.app.addWall(last, q, this.toolOpt.wallKind || 'wall');
+      this.draft = { pts: [q] };
+      this.render();
+    }
+    /* --- angos --- */
+    nearestWall(w, ow) {
+      const g = N.levelGeom(this.p, this.li);
+      let best = null;
+      for (const wl of g.walls) {
+        if (wl.kind === 'fence') continue;
+        const pr = G.proj(wl.a, wl.b, w);
+        const tol = Math.max(wl.t, 50 / this.view.s);
+        if (pr.d > tol) continue;
+        if (pr.L < (ow || 60) + 10) continue;
+        if (!best || pr.d < best.pr.d) best = { wl, pr };
+      }
+      if (!best) return null;
+      const L = best.pr.L;
+      let along = N.clamp(best.pr.t * L, (ow || 60) / 2 + 5, L - (ow || 60) / 2 - 5);
+      along = N.round(along, 5);
+      const u = [(best.wl.b[0] - best.wl.a[0]) / L, (best.wl.b[1] - best.wl.a[1]) / L];
+      return { wall: best.wl, along, c: [best.wl.a[0] + u[0] * along, best.wl.a[1] + u[1] * along], L };
+    }
+    placeOpening(w) {
+      const o = this.toolOpt;
+      const ow = o.w || 90;
+      const sn = this.nearestWall(w, ow);
+      if (!sn) { this.app.toast('Durys ir langai dedami ant sienos. Spustelėkite ant sienos.'); return; }
+      this.app.addOpening(this.tool, sn.c, sn.wall);
+    }
+    /* --- baldai --- */
+    snapItem(it, pt, free) {
+      const c = N.ITEMS[it.cat] || {};
+      const dm = N.itemDims(it);
+      let x = pt[0], y = pt[1], rot = null;
+      if (free) return { x: Math.round(x), y: Math.round(y) };
+      x = N.round(x, 5); y = N.round(y, 5);
+      if (c.wall || c.stairs) {
+        const g = N.levelGeom(this.p, this.li);
+        let best = null;
+        for (const wl of g.walls) {
+          const pr = G.proj(wl.a, wl.b, pt);
+          if (pr.t < 0 || pr.t > 1) continue;
+          const lim = wl.t / 2 + dm.d / 2 + 40;
+          if (pr.d > lim) continue;
+          if (!best || pr.d < best.pr.d) best = { wl, pr };
+        }
+        if (best) {
+          const wl = best.wl, L = best.pr.L;
+          const u = [(wl.b[0] - wl.a[0]) / L, (wl.b[1] - wl.a[1]) / L];
+          let n = [-u[1], u[0]];
+          const side = (pt[0] - best.pr.q[0]) * n[0] + (pt[1] - best.pr.q[1]) * n[1];
+          if (side < 0) n = [-n[0], -n[1]];
+          const off = wl.t / 2 + dm.d / 2 + (c.model === 'socket' ? 0 : 1);
+          let along = best.pr.t * L;
+          along = N.clamp(along, dm.w / 2, L - dm.w / 2);
+          // prisitraukimas prie kampų
+          if (along - dm.w / 2 < 25) along = dm.w / 2 + wl.t / 2 * 0 ;
+          if (L - along - dm.w / 2 < 25) along = L - dm.w / 2;
+          const q = [wl.a[0] + u[0] * along, wl.a[1] + u[1] * along];
+          x = q[0] + n[0] * off; y = q[1] + n[1] * off;
+          // nugara į sieną: lokali -y kryptis turi sutapti su -n
+          rot = ((Math.atan2(n[1], n[0]) * 180) / Math.PI - 90 + 360) % 360;
+          rot = Math.round(rot * 100) / 100;
+        }
+      }
+      return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, rot };
+    }
+    placeItem(w, e) {
+      const cat = this.toolOpt.cat;
+      if (!cat) return;
+      const it = { cat, x: w[0], y: w[1], rot: this.toolOpt.rot || 0 };
+      const r = this.snapItem(it, w, e.altKey);
+      it.x = r.x; it.y = r.y; if (r.rot != null) it.rot = r.rot;
+      this.app.addItem(it, !e.shiftKey);
+    }
+
+    /* --- piešimas --- */
+    renderSoon() {
+      if (this._raf) return;
+      this._raf = requestAnimationFrame(() => { this._raf = null; this.render(); });
+    }
+    render() {
+      const p = this.p;
+      if (!p) return;
+      const v = this.view, s = v.s;
+      const fs = (px) => (px / s).toFixed(2);
+      const sel = this.app.sel;
+      let world = '';
+      // fonas: plano nuotrauka
+      if (this.bg && this.bg.level === this.li) {
+        const b = this.bg;
+        world += `<image href="${b.url}" x="${b.x}" y="${b.y}" width="${b.w * b.cmPerPx}" height="${b.h * b.cmPerPx}" opacity="${b.opacity}" preserveAspectRatio="none" style="pointer-events:none"/>`;
+      }
+      // sklypas
+      if (this.li === 0 && p.site) {
+        world += `<rect class="site" x="${p.site.x}" y="${p.site.y}" width="${p.site.w}" height="${p.site.d}"/>`;
+      }
+      world += N.drawLevel(p, this.li, { scale: s, sel, ghost: true });
+      // matmenys
+      world += this.dims();
+      // rankenėlės
+      world += this.handles();
+      // piešimo peržiūros
+      world += this.previews();
+      // gidai
+      this.guides.forEach((g) => {
+        const big = 1e6;
+        world += g[0] === 'v' ? `<line class="gd" x1="${g[1]}" y1="${-big}" x2="${g[1]}" y2="${big}"/>` : `<line class="gd" x1="${-big}" y1="${g[1]}" x2="${big}" y2="${g[1]}"/>`;
+      });
+      // vaikščiotojas
+      if (this.walker && this.walker.level === this.li) {
+        const wk = this.walker;
+        const a = wk.yaw;
+        const r = 40;
+        world += `<g class="walker" transform="translate(${wk.x} ${wk.y})"><path d="M0 0L${Math.cos(a - 0.5) * 160} ${Math.sin(a - 0.5) * 160}A160 160 0 0 1 ${Math.cos(a + 0.5) * 160} ${Math.sin(a + 0.5) * 160}Z" class="cone"/><circle r="${fs(8)}" class="dot"/></g>`;
+      }
+      const step = this.gridStep();
+      const gx = ((v.x % (step * s)) + step * s) % (step * s), gy = ((v.y % (step * s)) + step * s) % (step * s);
+      const big = step * 5;
+      const gx2 = ((v.x % (big * s)) + big * s) % (big * s), gy2 = ((v.y % (big * s)) + big * s) % (big * s);
+      this.svg.dataset.tool = this.tool;
+      this.svg.innerHTML =
+        `<defs><pattern id="g1" width="${step * s}" height="${step * s}" patternUnits="userSpaceOnUse" x="${gx}" y="${gy}"><path d="M${step * s} 0H0V${step * s}" fill="none" class="gr1"/></pattern>` +
+        `<pattern id="g2" width="${big * s}" height="${big * s}" patternUnits="userSpaceOnUse" x="${gx2}" y="${gy2}"><path d="M${big * s} 0H0V${big * s}" fill="none" class="gr2"/></pattern></defs>` +
+        `<rect width="100%" height="100%" fill="url(#g1)"/><rect width="100%" height="100%" fill="url(#g2)"/>` +
+        `<g transform="translate(${v.x.toFixed(2)} ${v.y.toFixed(2)}) scale(${s})" style="--fs:${fs(12)}px">${world}</g>`;
+      this.app.onRender && this.app.onRender(step);
+    }
+    gridStep() {
+      const s = this.view.s;
+      const steps = [10, 20, 50, 100, 200, 500, 1000];
+      return steps.find((q) => q * s >= 14) || 1000;
+    }
+    dims() {
+      const p = this.p, s = this.view.s;
+      const fs = (px) => (px / s).toFixed(2);
+      let o = '';
+      const dimLine = (a, b, off, cls = 'dl', txt) => {
+        const L = G.dist(a, b);
+        if (L * s < 28) return '';
+        const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]];
+        const A = [a[0] + n[0] * off, a[1] + n[1] * off], B = [b[0] + n[0] * off, b[1] + n[1] * off];
+        const m = [(A[0] + B[0]) / 2 + n[0] * (9 / s), (A[1] + B[1]) / 2 + n[1] * (9 / s)];
+        let ang = (Math.atan2(u[1], u[0]) * 180) / Math.PI;
+        if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+        const tk = 5 / s;
+        return `<line class="${cls}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>` +
+          `<line class="${cls}" x1="${A[0] - n[0] * tk}" y1="${A[1] - n[1] * tk}" x2="${A[0] + n[0] * tk}" y2="${A[1] + n[1] * tk}"/>` +
+          `<line class="${cls}" x1="${B[0] - n[0] * tk}" y1="${B[1] - n[1] * tk}" x2="${B[0] + n[0] * tk}" y2="${B[1] + n[1] * tk}"/>` +
+          `<text class="lb dm" x="${m[0]}" y="${m[1]}" dominant-baseline="middle" transform="rotate(${ang} ${m[0]} ${m[1]})" style="font-size:${fs(12)}px">${txt || f1(L / 100).replace(',0', '') + ' m'}</text>`;
+      };
+      const g = N.levelGeom(p, this.li);
+      // bendri matmenys
+      if (this.app.showDims && g.loops.length) {
+        const bb = G.bbox(g.loops[0]);
+        const e = p.settings.extWall / 2;
+        o += dimLine([bb.x0 - e, bb.y0 - e], [bb.x1 + e, bb.y0 - e], -(26 / s), 'dl', f1((bb.w + 2 * e) / 100) + ' m');
+        o += dimLine([bb.x0 - e, bb.y1 + e], [bb.x0 - e, bb.y0 - e], -(26 / s), 'dl', f1((bb.h + 2 * e) / 100) + ' m');
+      }
+      const sel = this.app.sel;
+      if (sel && sel.kind === 'room') {
+        const r = p.rooms.find((q) => q.id === sel.id);
+        if (r) {
+          const pts = G.ccw(r.pts);
+          // kraštinės matmenys (centrinė linija) – rodome viduje, grynasis vidinis
+          for (let i = 0; i < pts.length; i++) o += dimLine(pts[i], pts[(i + 1) % pts.length], -28 / s, 'dla');
+        }
+      }
+      if (sel && sel.kind === 'wall' && sel.wall) o += dimLine(sel.wall.a, sel.wall.b, sel.wall.t / 2 + 22 / s, 'dla');
+      if (sel && sel.kind === 'opening') {
+        const x = g.openings.find((q) => q.o.id === sel.id);
+        if (x && x.wall) {
+          const fr = N.openingFrame(x);
+          const a = [fr.c[0] - fr.u[0] * x.o.w / 2, fr.c[1] - fr.u[1] * x.o.w / 2], b = [fr.c[0] + fr.u[0] * x.o.w / 2, fr.c[1] + fr.u[1] * x.o.w / 2];
+          o += dimLine(x.wall.a, a, x.wall.t / 2 + 20 / s, 'dla');
+          o += dimLine(a, b, x.wall.t / 2 + 20 / s, 'dla', x.o.w + '');
+          o += dimLine(b, x.wall.b, x.wall.t / 2 + 20 / s, 'dla');
+        }
+      }
+      if (this.measure && (this.tool === 'measure' || this.tool === 'calib')) o += dimLine(this.measure.a, this.measure.b, 0, 'dla');
+      return o;
+    }
+    handles() {
+      const p = this.p, s = this.view.s, sel = this.app.sel;
+      if (!sel || this.tool !== 'select') return '';
+      const r8 = (7 / s).toFixed(2);
+      let o = '';
+      if (sel.kind === 'room') {
+        const r = p.rooms.find((q) => q.id === sel.id);
+        if (!r) return '';
+        const n = r.pts.length;
+        for (let i = 0; i < n; i++) {
+          const a = r.pts[i], b = r.pts[(i + 1) % n];
+          const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          if (G.dist(a, b) * s > 40) o += `<rect data-k="h" data-h="e" data-i="${i}" class="hd he" x="${m[0] - 5 / s}" y="${m[1] - 5 / s}" width="${10 / s}" height="${10 / s}" rx="${2 / s}"/>`;
+        }
+        r.pts.forEach((v, i) => (o += `<circle data-k="h" data-h="v" data-i="${i}" class="hd" cx="${v[0]}" cy="${v[1]}" r="${r8}"/>`));
+      }
+      if (sel.kind === 'item') {
+        const it = p.items.find((q) => q.id === sel.id);
+        if (!it) return '';
+        const dm = N.itemDims(it);
+        const a = ((it.rot || 0) * Math.PI) / 180;
+        const pts = G.itemPts(it, dm.w, dm.d);
+        o += `<polygon class="selbox" points="${P(pts)}"/>`;
+        const top = G.rot([0, -dm.d / 2 - 30 / s], a);
+        o += `<line class="selbox" x1="${it.x}" y1="${it.y}" x2="${it.x + top[0]}" y2="${it.y + top[1]}"/>`;
+        o += `<circle data-k="h" data-h="rot" class="hd hr" cx="${it.x + top[0]}" cy="${it.y + top[1]}" r="${r8}"/>`;
+        const c = N.ITEMS[it.cat];
+        if (c && !['socket', 'switch'].includes(c.model)) {
+          const rx = G.rot([dm.w / 2, 0], a), ry = G.rot([0, dm.d / 2], a);
+          o += `<rect data-k="h" data-h="iw" data-i="0" class="hd he" x="${it.x + rx[0] - 5 / s}" y="${it.y + rx[1] - 5 / s}" width="${10 / s}" height="${10 / s}"/>`;
+          o += `<rect data-k="h" data-h="iw" data-i="1" class="hd he" x="${it.x + ry[0] - 5 / s}" y="${it.y + ry[1] - 5 / s}" width="${10 / s}" height="${10 / s}"/>`;
+        }
+      }
+      if (sel.kind === 'opening') {
+        const x = N.levelGeom(p, this.li).openings.find((q) => q.o.id === sel.id);
+        if (x && x.wall) {
+          const fr = N.openingFrame(x);
+          [-1, 1].forEach((k) => {
+            const q = [fr.c[0] + fr.u[0] * k * x.o.w / 2, fr.c[1] + fr.u[1] * k * x.o.w / 2];
+            o += `<circle data-k="h" data-h="ow" data-i="${k}" class="hd" cx="${q[0]}" cy="${q[1]}" r="${r8}"/>`;
+          });
+        }
+      }
+      if (sel.kind === 'fwall') {
+        const w = p.walls.find((q) => q.id === sel.id);
+        if (w) [w.a, w.b].forEach((v, i) => (o += `<circle data-k="h" data-h="fw" data-i="${i}" class="hd" cx="${v[0]}" cy="${v[1]}" r="${r8}"/>`));
+      }
+      return o;
+    }
+    previews() {
+      const s = this.view.s, p = this.p;
+      const fs = (px) => (px / s).toFixed(2);
+      let o = '';
+      const d = this.drag;
+      const lbl = (x, y, t) => `<g transform="translate(${x} ${y})"><rect class="tipb" x="${-34 / s}" y="${-11 / s}" width="${68 / s}" height="${20 / s}" rx="${10 / s}"/><text class="lb tipt" y="${4 / s}" style="font-size:${fs(12)}px">${t}</text></g>`;
+      if (d && d.type === 'rect') {
+        const x0 = Math.min(d.a[0], d.b[0]), y0 = Math.min(d.a[1], d.b[1]), w = Math.abs(d.b[0] - d.a[0]), h = Math.abs(d.b[1] - d.a[1]);
+        o += `<rect class="pv" x="${x0}" y="${y0}" width="${w}" height="${h}"/>`;
+        o += lbl(x0 + w / 2, y0 - 18 / s, f1(w / 100) + ' m') + lbl(x0 - 40 / s, y0 + h / 2, f1(h / 100) + ' m');
+        o += lbl(x0 + w / 2, y0 + h / 2, f1((w * h) / 1e4) + ' m²');
+      }
+      if (this.draft && this.draft.pts.length && (this.tool === 'poly' || this.tool === 'zonepoly' || this.tool === 'wall')) {
+        const pts = this.draft.pts;
+        const last = pts[pts.length - 1];
+        const cur = this.snap(this.cursor, { ortho: true, from: last });
+        const all = pts.concat([cur]);
+        o += `<polyline class="pvl" points="${P(all)}"/>`;
+        pts.forEach((v) => (o += `<circle class="hd" cx="${v[0]}" cy="${v[1]}" r="${(4 / s).toFixed(2)}"/>`));
+        const L = G.dist(last, cur);
+        if (L > 1) o += lbl((last[0] + cur[0]) / 2, (last[1] + cur[1]) / 2 - 16 / s, f1(L / 100) + ' m');
+      }
+      if ((this.tool === 'door' || this.tool === 'window') && !d) {
+        const ow = this.toolOpt.w || 90;
+        const sn = this.nearestWall(this.cursor, ow);
+        if (sn) {
+          const L = sn.L, u = [(sn.wall.b[0] - sn.wall.a[0]) / L, (sn.wall.b[1] - sn.wall.a[1]) / L], n = [-u[1], u[0]];
+          const h = sn.wall.t / 2 + 2;
+          const a = [sn.c[0] - u[0] * ow / 2, sn.c[1] - u[1] * ow / 2], b = [sn.c[0] + u[0] * ow / 2, sn.c[1] + u[1] * ow / 2];
+          o += `<polygon class="pvo" points="${P([[a[0] + n[0] * h, a[1] + n[1] * h], [b[0] + n[0] * h, b[1] + n[1] * h], [b[0] - n[0] * h, b[1] - n[1] * h], [a[0] - n[0] * h, a[1] - n[1] * h]])}"/>`;
+          o += lbl(sn.c[0], sn.c[1] - sn.wall.t / 2 - 18 / s, ow + ' cm');
+        }
+      }
+      if (this.tool === 'place' && this.toolOpt.cat && !d) {
+        const it = { cat: this.toolOpt.cat, x: this.cursor[0], y: this.cursor[1], rot: this.toolOpt.rot || 0 };
+        const r = this.snapItem(it, this.cursor, false);
+        const c = N.ITEMS[it.cat];
+        const dm = N.itemDims(it);
+        o += `<g class="it ghost-it" transform="translate(${r.x} ${r.y}) rotate(${r.rot != null ? r.rot : it.rot})">${sym(c.sym, dm.w, dm.d)}</g>`;
+      }
+      return o;
+    }
+  };
+})();
