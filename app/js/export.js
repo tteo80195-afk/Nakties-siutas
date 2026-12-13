@@ -66,6 +66,22 @@
       img.src = src;
     });
   }
+  // centruotas apkarpymas iki nurodyto kraštinių santykio (viršeliui)
+  function cropJpeg(src, aspect, q = 0.85) {
+    return new Promise((res) => {
+      const img = new Image();
+      img.onload = () => {
+        let sw = img.width, sh = img.height;
+        if (sw / sh > aspect) sw = Math.round(sh * aspect); else sh = Math.round(sw / aspect);
+        const c = document.createElement('canvas');
+        c.width = sw; c.height = sh;
+        c.getContext('2d').drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, sw, sh);
+        res({ url: c.toDataURL('image/jpeg', q), w: sw, h: sh });
+      };
+      img.onerror = () => res(null);
+      img.src = src;
+    });
+  }
   const CSS = `.room{stroke:none}.zone{opacity:.8}.we{fill:#1b1d22}.wi{fill:#4b505a}.cut{fill:#fff}.ol{fill:none;stroke:#424955;stroke-width:1.2}.lf{stroke-width:2.2}.oa{fill:none;stroke:#424955;stroke-width:1;stroke-dasharray:4 3}.og2{stroke:#4f9de0;stroke-width:1.4}.fs{fill:#fff;stroke:#424955;stroke-width:1}.fl2{fill:none;stroke:#424955;stroke-width:.8}.gl2{stroke:#4f9de0;stroke-width:2}.rug{fill:rgba(0,0,0,.04);stroke:#424955;stroke-width:.6;stroke-dasharray:3 2}.tree{fill:rgba(79,138,58,.3);stroke:#4f8a3a}.tree2{fill:rgba(79,138,58,.2)}.tl{stroke:#4f8a3a;stroke-width:.6}.roofs{fill:rgba(90,90,90,.1);stroke:#424955}.el{fill:#fff;stroke:#ff5a1f}.elw{stroke:#ff5a1f}.lt{fill:rgba(255,200,60,.25);stroke:#c99a1c}.arr{fill:none;stroke:#111;stroke-width:1.2}.void rect{fill:none;stroke:#424955;stroke-dasharray:6 4}.void line{stroke:#424955;stroke-dasharray:6 4}.lb{text-anchor:middle;font-family:Helvetica,Arial,sans-serif;fill:#111317}.mu2{fill:#5d6573}.ghost{display:none}.orph{fill:#d4351c}`;
 
   /* ---------- Parinktys ---------- */
@@ -188,10 +204,9 @@
     doc.setFillColor(...BLUE); doc.rect(0, 0, W, H, 'F');
     if (hero) {
       const bw = W - 2 * M, bh = H * 0.62;
+      const cv = (await cropJpeg(hero.url, bw / bh)) || hero;
       doc.setFillColor(255, 255, 255); doc.rect(M - 0.6, 24 * K - 0.6, bw + 1.2, bh + 1.2, 'F');
-      const fit = Math.min(bw / hero.w, bh / hero.h);
-      const iw = hero.w * fit, ih = hero.h * fit;
-      doc.addImage(hero.url, 'JPEG', M + (bw - iw) / 2, 24 * K + (bh - ih) / 2, iw, ih, 'shot0', 'FAST');
+      doc.addImage(cv.url, 'JPEG', M, 24 * K, bw, bh, 'cover', 'FAST');
     }
     doc.setFillColor(...ACC); doc.rect(M, 12 * K, 6 * K, 2.2 * K, 'F');
     setF(10, true, [255, 255, 255]); T('NAMO KONFIGŪRATORIUS', M + 9 * K, 14 * K);
@@ -520,7 +535,7 @@
         Object.values(agg).sort((a, b) => b.t - a.t).forEach((a) => row('   ' + a.name, N.fmtT(a.t), N.fmtN(a.q, 1) + ' ' + (a.u || '')));
         y += 2;
       });
-      doc.setDrawColor(...INK); doc.setLineWidth(0.4); doc.line(M, y - 3, W - M, y - 3);
+      doc.setDrawColor(...INK); doc.setLineWidth(0.4); doc.line(M, y - 5.5 * FK, W - M, y - 5.5 * FK);
       row('Iš viso', N.fmtT(est.total), days + ' d. d.', true);
     }
 

@@ -493,7 +493,14 @@
       const c = R.try('rug', q[0], q[1], (sofa.rot + 90) % 360, k, { rugOk: (F) => own.has(F.id) || F.cat === 'armchair' || F.cat === 'side-table' || F.cat === 'lamp-floor' || F.cat === 'tv' });
       if (c) { out.rug = R.commit(c); break; }
     }
-    // fotelis šone
+    out.sd = sd;
+    if (!opt.deferExtras) loungeExtras(R, out, opt);
+    return out;
+  }
+  /** Fotelis ir toršeras prie sofos (dedami po pagrindinių baldų, kad neužimtų vietos). */
+  function loungeExtras(R, out, opt = {}) {
+    if (!out || !out.sofa) return;
+    const sofa = out.sofa, sd = out.sd, sf = fwdOf(sofa.rot), sr = rightOf(sofa.rot);
     if (out.coffee && opt.armchair !== false) {
       for (const sg of [1, -1]) {
         const q = add(add([out.coffee.x, out.coffee.y], sr, sg * (55 + 30 + 43)), sf, 0);
@@ -501,13 +508,11 @@
         if (c) { out.armchair = R.commit(c); break; }
       }
     }
-    // šviestuvas prie sofos galo
     for (const sg of [1, -1]) {
       const q = add(add([sofa.x, sofa.y], sr, sg * (sd.w / 2 + 25)), sf, -sd.d / 2 + 22);
       const c = R.try('lamp-floor', q[0], q[1], sofa.rot, null, { parent: sofa.id });
       if (c) { R.commit(c); break; }
     }
-    return out;
   }
 
   function diningSet(R, opt = {}) {
@@ -529,9 +534,11 @@
         dinTarget = add([k.run.x, k.run.y], fw, k.island ? 380 : 260);
       }
       const wantDining = kitchenHere || (!ctx.hasDining && R.area >= 26);
-      const lounge = () => loungeSet(R, { area: kitchenHere ? R.area - 14 : R.area, avoid: k && k.run ? [k.run.x, k.run.y] : null });
+      let lg = null;
+      const lounge = () => { lg = loungeSet(R, { area: kitchenHere ? R.area - 14 : R.area, avoid: k && k.run ? [k.run.x, k.run.y] : null, deferExtras: true }); };
       const dining = () => wantDining && diningSet(R, { target: dinTarget, area: R.area - 16, optional: false });
       if (V.diningFirst) { dining(); lounge(); } else { lounge(); dining(); }
+      loungeExtras(R, lg);
       R.wall('plant', { score: cornerScore, optional: true });
       if (R.area >= 30) R.wall('shelf', { sizes: ['160', '120', '80'], zones: frontZone(60), score: (c) => -c.e.items * 40, optional: true });
     },
@@ -539,6 +546,7 @@
     _variants: {
       living: [{}, { diningFirst: true }, { island: true }, { island: true, diningFirst: true }, { L: false }, { L: false, diningFirst: true }],
       kitchen: [{}, { noIsland: true }],
+      bath: [{}, { order: 1 }, { order: 2 }],
     },
     cinema(R) { loungeSet(R, { sofa: R.area >= 18 ? 'sofaU' : 'sofa3', tv: 'tv-wall', armchair: false }); },
     kitchen(R, ctx, V = {}) {
@@ -591,18 +599,19 @@
       if (R.area >= 13) R.wall('office-sofa', { zones: frontZone(70), score: (c) => -c.e.items * 40, optional: true });
       if (R.area >= 10) R.wall('filing', { zones: frontZone(60), score: cornerScore, optional: true });
     },
-    bath(R, ctx) {
+    bath(R, ctx, V = {}) {
       const big = R.area >= 6.5 && R.minSide >= 170;
       const fixScore = (c) => cornerScore(c) * 0.8 - (R.doorDist([c.o.x, c.o.y]) < 120 ? 50 : 0);
+      const toilet = () => R.wall('toilet', { zones: (o, w, d) => [{ poly: localRect(o, -38, d / 2, 38, d / 2 + 55) }, { poly: localRect(o, -36, -d / 2, 36, d / 2), door: false }], score: (c) => -c.e.items * 10 + cornerScore(c) * 0.1 });
+      const sink = () => R.wall('sink', { sizes: R.area >= 7 ? ['100', '80', '60'] : ['80', '60'], zones: frontZone(65), score: (c) => -c.e.items * 10 - R.edgeWins(c.e) * 15 });
       if (big) {
-        R.wall('bathtub', { sizes: ['180', '170', '150'], zones: frontZone(60), score: (c) => fixScore(c) - Math.abs(c.e.L - c.dm.w) * 0.3, optional: true });
-        R.wall('shower', { sizes: ['120', '90'], zones: frontZone(70), score: fixScore, optional: R.placed.length > 0 });
+        const tub = R.wall('bathtub', { sizes: ['180', '170', '150'], zones: frontZone(60), score: (c) => fixScore(c) - Math.abs(c.e.L - c.dm.w) * 0.3, optional: true });
+        toilet(); sink();
+        R.wall('shower', { sizes: ['120', '90'], zones: frontZone(70), score: fixScore, optional: !!tub });
       } else {
-        const s = R.wall('shower', { sizes: ['120', '90'], zones: frontZone(65), score: fixScore, optional: true });
-        if (!s) R.wall('bathtub', { sizes: ['170', '150'], zones: frontZone(60), score: fixScore, optional: true });
+        const wet = () => { const s = R.wall('shower', { sizes: ['120', '90'], zones: frontZone(65), score: fixScore, optional: true }); if (!s) R.wall('bathtub', { sizes: ['170', '150'], zones: frontZone(60), score: fixScore, optional: true }) || R.miss('shower', {}); };
+        if (V.order === 1) { toilet(); wet(); sink(); } else if (V.order === 2) { toilet(); sink(); wet(); } else { wet(); toilet(); sink(); }
       }
-      R.wall('toilet', { zones: (o, w, d) => [{ poly: localRect(o, -40, d / 2, 40, d / 2 + 60) }, { poly: localRect(o, -38, -d / 2, 38, d / 2), door: false }], score: (c) => -c.e.items * 10 + cornerScore(c) * 0.1 });
-      R.wall('sink', { sizes: R.area >= 7 ? ['100', '80', '60'] : ['80', '60'], zones: frontZone(70), score: (c) => -c.e.items * 10 - R.edgeWins(c.e) * 15 });
       if (!ctx.hasLaundry) R.wall('washer', { zones: frontZone(65), score: (c) => cornerScore(c) * 0.3, optional: true });
       R.wall('towel', { score: (c) => -c.e.items * 5, optional: true });
     },

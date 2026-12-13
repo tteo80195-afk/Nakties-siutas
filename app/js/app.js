@@ -64,7 +64,7 @@
       } catch (e) {
         console.error(e);
         this.v3 = null;
-        $('#v3load').textContent = '3D vaizdo įjungti nepavyko: naršyklė nepalaiko WebGL.';
+        $('#v3load').textContent = '3D vaizdas šioje naršyklėje neveikia (išjungtas WebGL). Planas, sąmata, brėžiniai ir PDF veikia. 3D įjungsite Chrome, Edge ar Firefox naršyklėje, nustatymuose įjungę aparatinį spartinimą.';
       }
       this.bindUI();
       this.showStart(true);

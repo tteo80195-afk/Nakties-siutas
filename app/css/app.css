@@ -63,7 +63,7 @@ main.big .splitter,main.walk .splitter{display:none}
 .vb:hover{background:#fff}.vb.on{background:var(--acc);color:#fff}
 .vb .ic{width:18px;height:18px}
 .v3hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(17,19,23,.82);color:#fff;font-size:13px;padding:6px 14px;border-radius:999px;white-space:nowrap;z-index:2;pointer-events:none}
-.v3load{position:absolute;inset:0;display:grid;place-items:center;color:#5d6573;font-size:14px;pointer-events:none}
+.v3load{position:absolute;inset:0;display:grid;place-items:center;color:#5d6573;font-size:14px;pointer-events:none;padding:0 32px;text-align:center;line-height:1.5}
 .v3load.off{display:none}
 main.big .v3{inset:12px 380px 12px 12px;width:auto;height:auto}
 main.big .cv{inset:auto 392px 24px 24px;width:min(34%,420px);height:min(42%,340px);border-radius:16px;border:1px solid var(--line);box-shadow:0 10px 30px var(--shadow);z-index:7}

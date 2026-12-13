@@ -4535,8 +4535,20 @@
         // scena kelių spindulių sekimui: be rasterio pagalbinių šviesų ir dangaus sferos
         setTmp(this.sky, 'visible', false);
         setTmp(this.selGroup, 'visible', false);
-        const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight;
-        if (!sunLight) setTmp(this.sun, 'visible', false);
+        // saulė – tolimas plokščias šviestuvas su ~0,6° kampiniu spinduliu: švelnūs šešėlių kraštai, mažai triukšmo
+        const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight !== false;
+        setTmp(this.sun, 'visible', false);
+        if (sunLight && this.sun.intensity > 0.001) {
+          const D = 2000, ctr = this.orbit.target.clone();
+          ctr.y = 0;
+          const dirS = this.sky.material.uniforms.sunDir.value.clone().normalize();
+          const SL = new PT.PhysicalSpotLight(this.sun.color.clone(), this.sun.intensity * D * D, 0, Math.atan(260 / D), 0, 2);
+          SL.radius = D * Math.tan((o.sunSoft != null ? o.sunSoft : 0.6) * D2R);
+          SL.position.copy(ctr).addScaledVector(dirS, D);
+          SL.target.position.copy(ctr);
+          this.scene.add(SL, SL.target); temp.push(SL, SL.target);
+          SL.updateMatrixWorld(); SL.target.updateMatrixWorld();
+        }
         setTmp(this.hemi, 'visible', false);
         setTmp(this.headLamp, 'visible', false);
         this.lampLights.forEach((L) => setTmp(L, 'visible', false));
@@ -4605,7 +4617,8 @@
         pt.transmissiveBounces = 6;
         pt.filterGlossyFactor = 0.4;
         pt.multipleImportanceSampling = true;
-        if (o.randomType != null || N.View3D.ptRandomType != null) { const m = pt._pathTracer.material; m.setDefine ? m.setDefine("RANDOM_TYPE", o.randomType != null ? o.randomType : N.View3D.ptRandomType) : 0; }
+        // sluoksniuotas atsitiktinių skaičių sąrašas palieka nekintantį „labirinto“ raštą – naudojame PCG
+        pt._pathTracer.material.setDefine('RANDOM_TYPE', o.randomType != null ? o.randomType : 0);
         pt.tiles.set(W * H > 3e6 ? 3 : 2, W * H > 3e6 ? 3 : 2);
         pt._pathTracer.setSize(W, H);
         pt.setScene(this.scene, cam);
@@ -4668,7 +4681,7 @@
         r.setPixelRatio(oldPR);
         r.setSize(oldSize.x, oldSize.y, false);
         for (let i = restore.length - 1; i >= 0; i--) { const [obj, key, val] = restore[i]; obj[key] = val; }
-        temp.forEach((L) => { this.scene.remove(L); if (L.isMesh) L.geometry.dispose(); else L.dispose(); });
+        temp.forEach((L) => { this.scene.remove(L); if (L.isMesh) L.geometry.dispose(); else if (L.dispose) L.dispose(); });
         try { if (pt) { pt._pathTracer.dispose(); pt._lowResPathTracer.dispose(); pt._quad.dispose(); pt._quad.material.dispose(); } } catch (e) {}
         if (sky) sky.dispose();
         if (denRT) denRT.dispose();
