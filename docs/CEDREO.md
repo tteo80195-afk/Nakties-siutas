@@ -22,17 +22,17 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 11 | Naršyklė, autosave | Veikia naršyklėje, autosave į paskyrą (db), atšaukimas, versijų istorija (automatinė kopija kas 20 min, rankinės versijos su pavadinimu, atkūrimas be praradimo) | Naršyklė, autosave | 9 | 9 |
 | 12 | Pirmas projektas | 28 šablonai su kainomis; vedlys (miegamieji, aukštai, stogas, garažas, biudžetas) rikiuoja šablonus ir sugeneruoja 3 namus pagal norus, pritaikytus biudžetui. Namas per 1–10 min | 2–4 val. | 10 | 5 |
 | 13 | Sąmata ir medžiagų kiekiai | Pilna sąmata LT kainomis, etapai, darbo valandos; medžiagų žiniaraštis (blokeliai, betonas, armatūra, šiltinimas, klijai, čerpės… su pakuotėmis); eksportas į Excel (CSV su sąmata ir kiekiais). Ištaisyta mansardinio stogo ploto klaida (425 → 220 m²) | Nėra | 10 | 0 |
-| 14 | Pamatų ir reljefo variantai | Juostiniai, plokštė, poliai, rūsys (iki 2) | Silpni | 5 | 3 |
+| 14 | Pamatų ir reljefo variantai | Juostiniai, plokštė, poliai, rūsys (iki 2); pamatų palyginimas: kaina, šilumos nuostoliai per metus, tinkamumas pagal sklypo nuolydį, perjungimas vienu paspaudimu; pamato krašto šilumos tiltelis | Silpni | 8 | 3 |
 | 15 | Vamzdynai ir vėdinimas | Tik sąmatos eilutės (šilumos siurblys, rekuperacija) | Nėra | 2 | 1 |
 | 16 | Video apžiūra | Automatinis skrydis aplink namą ir ėjimas per 1 aukštą, WebM atsisiuntimas | Nėra (tik 360°) | 7 | 3 |
 | 17 | Spalvos ir stiliai | 9 stilių rinkiniai (vidus + išorė vienu paspaudimu, kainos pokytis iš anksto), spalvų harmonija (atspalviai, akcentinė siena, įspėjimas apie nederančias grindis ir sienas) | Spalvos nesuderintos | 8 | 4 |
 | 18 | Brėžinių detalumas statybai | Planai su 3 išorinėmis matmenų grandinėmis, vidaus matmenys, patalpų numeriai, pjūvių linijos; pjūviai su sluoksniais ir žymomis; mastelis 1:50–1:200 parenkamas automatiškai | Per mažai detalūs | 6 | 4 |
 | 19 | Kaina | Nemokamas (tereriai) | 129 $/mėn. | 10 | 3 |
-| 20 | A++ energinė patikra | Supaprastintas STR 2.01.02 skaičiavimas: nuostolių struktūra, C1, klasė A++…G, išlaidos per metus, 3 patobulinimai su kainos ir klasės pokyčiu. 23/28 šablonų A++ | Nėra | 7 | 0 |
+| 20 | A++ energinė patikra | STR 2.01.02 pagrindu: šiltinimo storis ir medžiaga (EPS, vata, PIR – pagal konstrukcijos taisykles), 6 šildymo sistemos su AEI dalimi ir kuro kainomis, saulės elektrinė 0–10 kW, saulės pritekėjimai pagal langų kryptį, C1, klasė A++…G; kiekvienas pasirinkimas keičia sąmatą ir medžiagų kiekius; 10 patobulinimų „Taikyti“ vienu paspaudimu | Nėra | 9 | 0 |
 | 21 | STR normų patikra | Lubų aukštis, plotai, pločiai, šviesa 1:8, vėdinimas, evakuacija, laiptai, pasiekiamumas, atstumas iki ribos, aukštis, užstatymas ir kt.; paspaudus – vieta plane. Visi šablonai be klaidų | Nėra | 7 | 0 |
 | 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga; Ganto grafikas su tikromis datomis (be savaitgalių), pradžios mėnesio pasirinkimas, žiemos įtaka (lauko darbai ×1,4, betono priedai), mokėjimų grafikas pagal mėnesius, netikėtumai (lietus, tiekėjai, kainos) su žurnalu | Nėra | 10 | 0 |
 
-Sumos: Mes 151 / Cedreo 114 (22 sritys).
+Sumos: Mes 156 / Cedreo 114 (22 sritys).
 
 ## Darbo eiga
 

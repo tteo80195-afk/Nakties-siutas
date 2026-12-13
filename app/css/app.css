@@ -406,3 +406,4 @@ svg.gantt,svg.cash{display:block;margin-top:6px;overflow:visible}
 .btn.lnk,button.lnk{background:none;border:0;padding:0;color:var(--blue);font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .eimp>div{overflow:hidden}.eimp>div>.btn{float:right;margin:0 0 4px 8px;min-height:30px}
 .slog,svg.gantt,svg.cash,.ganttw{flex-shrink:0}
+.ftab td:last-child{padding-left:16px}.ftab td:last-child>i{margin-left:-13px}

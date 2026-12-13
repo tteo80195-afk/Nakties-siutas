@@ -712,7 +712,8 @@
     const groundFx = fx.filter((f) => f.level === g0 && f.ft !== 'tap');
     const wcG = groundFx.find((f) => f.ft === 'wc');
     // pagrindinis nuotekų stovas
-    let main = up && src.li <= g0 ? up : wcG ? [wcG.x, wcG.y] : groundFx.length ? [groundFx[0].x, groundFx[0].y] : up;
+    const nearWallPt = (li, q) => { const R = C.L[li] && C.L[li].rooms.find((x) => G.inPoly(q, x.r.pts)); if (!R) return q; const w = onWall(R, q); return w ? ePt(w.e, w.s, 14) : q; };
+    let main = up && src.li <= g0 ? up : wcG ? nearWallPt(g0, [wcG.x, wcG.y]) : groundFx.length ? nearWallPt(g0, [groundFx[0].x, groundFx[0].y]) : up;
     const topLv = Math.max(...C.levels);
     const fxCount = (lvls) => fx.filter((f) => lvls.includes(f.level)).reduce((s, f) => s + (f.n || 1), 0);
 
@@ -732,10 +733,10 @@
       const T0 = routeTree(gr, 'src', tg);
       T0.edges.forEach((E) => {
         const n = E.tg.reduce((s, x) => s + x.n, 0);
-        raw.push({ t: 'cold', d: n > 1 ? 20 : 16, level: li, pts: lane(C, li, E, 4, 1) });
+        raw.push({ t: 'cold', d: n > 1 ? 20 : 16, level: li, pts: lane(C, li, E, 3, 1) });
         if (E.tg.some((x) => x.hot)) {
           const nh = E.tg.filter((x) => x.hot).reduce((s, x) => s + x.n, 0);
-          raw.push({ t: 'hot', d: nh > 1 ? 20 : 16, level: li, pts: lane(C, li, E, 12, 1) });
+          raw.push({ t: 'hot', d: nh > 1 ? 20 : 16, level: li, pts: lane(C, li, E, 9, 1) });
         }
       });
       tg.forEach((x) => {
@@ -760,7 +761,7 @@
       if (!root) return;
       const gd = buildGraph(L[li].g, [{ key: 'root', pt: root }, ...dtg]);
       const TD = routeTree(gd, 'root', dtg);
-      TD.edges.forEach((E) => raw.push({ t: 'sewer', d: E.tg.some((x) => x.wc) ? 110 : 50, level: li, pts: lane(C, li, E, E.ext ? 22 : 6, -1) }));
+      TD.edges.forEach((E) => raw.push({ t: 'sewer', d: E.tg.some((x) => x.wc) ? 110 : 50, level: li, pts: lane(C, li, E, E.ext ? 15 : 5, -1) }));
       dtg.forEach((x) => {
         const a = gd.at[x.key];
         if (!a) return;
@@ -906,7 +907,7 @@
         if (!tg.length) return;
         const gr = buildGraph(L[li].g, [{ key: 'src', pt: srcPt }, ...tg]);
         const T0 = routeTree(gr, 'src', tg);
-        T0.edges.forEach((E) => { const f = E.tg.reduce((s, x) => s + x.q, 0); raw.push({ t, d: f > 100 ? 160 : 125, level: li, pts: t === 'sup' ? lane(C, li, E, 10, 1) : lane(C, li, E, E.ext ? 26 : 10, -1) }); });
+        T0.edges.forEach((E) => { const f = E.tg.reduce((s, x) => s + x.q, 0); raw.push({ t, d: f > 100 ? 160 : 125, level: li, pts: t === 'sup' ? lane(C, li, E, 8, 1) : lane(C, li, E, E.ext ? 20 : 8, -1) }); });
         tg.forEach((x) => {
           const a = gr.at[x.key];
           if (!a || x.key === 'up' || x.key === 'dn') return;
