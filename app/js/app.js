@@ -17,11 +17,14 @@
     zone: { name: 'Zona', key: 'Z', ic: '<path d="M4 6h16v12H4z" stroke-dasharray="3 2"/>' },
     zonepoly: { name: 'Laisva zona', key: '', ic: '<path d="M4 4h9v7h7v9H4z" stroke-dasharray="3 2"/>' },
     outdoor: { name: 'Augalai ir kt.', key: 'B', ic: '<circle cx="12" cy="9" r="6"/><path d="M12 15v6"/>' },
+    roofwin: { name: 'Stoglangis', key: '', ic: '<path d="M3 14l9-9 9 9"/><path d="M9.5 9.5l5 0 1.5 4h-8z"/>' },
+    epoint: { name: 'Aukščio taškas', key: '', ic: '<path d="M4 19c4-1 6-8 8-8s4 7 8 8"/><path d="M12 3v5M10 6l2 2 2-2"/>' },
+    eng: { name: 'Inžinerija', key: 'I', ic: '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>' },
   };
   const STEP_TOOLS = {
     plan: ['select', '|', 'room', 'poly', 'wall', '|', 'door', 'window', 'stairs', 'furniture', '|', 'measure'],
-    finish: ['select', '|', 'furniture', 'door', 'window'],
-    ext: ['select', '|', 'zone', 'zonepoly', 'outdoor', 'window', 'door'],
+    finish: ['select', '|', 'furniture', 'door', 'window', '|', 'eng'],
+    ext: ['select', '|', 'zone', 'zonepoly', 'outdoor', 'window', 'door', '|', 'roofwin', 'epoint', '|', 'eng'],
     cost: [],
     build: [],
   };
@@ -37,6 +40,9 @@
     place: 'Spustelėkite plane. Prie sienos baldas prilimpa pats. R – pasukti, Shift – dėti kelis.',
     measure: 'Vilkite atstumui išmatuoti.',
     calib: 'Nubrėžkite liniją ant žinomo ilgio sienos plano nuotraukoje.',
+    roofwin: 'Spustelėkite ant stogo ten, kur norite stoglangio ar frontonėlio. Tipą pasirinkite dešinėje.',
+    epoint: 'Spustelėkite sklype – taškas gaus esamą žemės aukštį, jį galėsite pakeisti dešinėje.',
+    eng: 'Inžinerija: rozetės, jungikliai, vamzdynai ir ortakiai. Taškus galima tempti, Delete – ištrinti.',
   };
 
   const App = (N.App = {
@@ -176,6 +182,15 @@
     /* ---------- Įrankiai ---------- */
     setTool(t, opt) {
       if (this.locked && t !== 'select' && t !== 'measure') { this.lockedToast(); return; }
+      this.engOn = t === 'eng' && !!N.Eng;
+      if (this.engOn) {
+        this.engLayers = this.engLayers || N.Eng.layersDefault();
+        this.catMode = null; this.sel = null; this.toolUi = 'eng';
+        this.plan.tool = 'select'; this.plan.toolOpt = {}; this.plan.draft = null;
+        this.renderDock(); this.renderOpts(); this.renderPanel(); this.plan.render();
+        this.setHint(HINTS.eng, true);
+        return;
+      }
       if (t === 'furniture' || t === 'outdoor' || t === 'stairs') {
         this.catMode = t;
         this.catGroup = t === 'stairs' ? 'Laiptai' : t === 'outdoor' ? 'Aplinka' : this.catGroup && !['Laiptai', 'Aplinka'].includes(this.catGroup) ? this.catGroup : N.CatUI ? '__pop' : 'Svetainė';
@@ -421,6 +436,7 @@
       const s = this.sel;
       if (!s) return;
       const map = { room: 'rooms', item: 'items', opening: 'openings', fwall: 'walls' };
+      if (s.kind === 'eng' && N.Eng) { N.Eng.remove(this.p, s.id); this.sel = null; this.commit(); return; }
       if (s.kind === 'wall') { this.toast('Ši siena susidaro iš kambarių kraštų. Ištrinkite arba pakeiskite kambarį.'); return; }
       const k = map[s.kind];
       if (!k) return;
@@ -508,6 +524,7 @@
       else if (this.step === 'cost') h = this.normsOpen && N.Norms ? N.Norms.ui.panel(this) : this.panelCost();
       else if (this.step === 'build') h = this.panelBuild();
       else if (this.sel) h = this.panelSel();
+      else if (this.engOn && N.Eng) h = N.Eng.panelHTML(this);
       else if (['room', 'poly', 'zone', 'zonepoly', 'door', 'window', 'wall', 'measure', 'calib'].includes(this.plan.tool)) h = this.panelTool();
       else if (this.step === 'finish') h = this.panelFinishOverview();
       else if (this.step === 'ext') h = this.panelExt();
@@ -550,6 +567,7 @@
     },
     panelSel() {
       const s = this.sel, p = this.p, o = this.selObj();
+      if (s.kind === 'eng' && N.Eng) return N.Eng.pointPanelHTML(this, s.id);
       if (s.kind === 'wall') {
         const w = s.wall;
         const L = G.dist(w.a, w.b);
@@ -700,7 +718,8 @@
       h += `<div><h2>Inžinerija</h2>
         <label class="f">Vanduo<select id="f-water"><option value="city" ${U.water === 'city' ? 'selected' : ''}>Miesto vandentiekis</option><option value="well" ${U.water === 'well' ? 'selected' : ''}>Gręžinys</option></select></label>
         <label class="f">Nuotekos<select id="f-sewer"><option value="city" ${U.sewer === 'city' ? 'selected' : ''}>Miesto kanalizacija</option><option value="local" ${U.sewer === 'local' ? 'selected' : ''}>Vietiniai valymo įrenginiai</option></select></label>
-        <div class="g2"><label class="f">Saulės elektrinė, kW<input id="f-solar" type="number" min="0" max="30" step="1" value="${U.solar}"></label><label class="f">Rekuperacija<select id="f-recup"><option value="1" ${U.recup ? 'selected' : ''}>Taip</option><option value="0" ${!U.recup ? 'selected' : ''}>Ne</option></select></label></div></div>`;
+        <label class="f">Rekuperacija<select id="f-recup"><option value="1" ${U.recup ? 'selected' : ''}>Taip</option><option value="0" ${!U.recup ? 'selected' : ''}>Ne</option></select></label></div>`;
+      if (N.Norms) h += N.Norms.ui.extBlock(this); // šiltinimas, šildymas, saulės elektrinė, pamatų palyginimas
       h += `<div><h2>Sklypas</h2><div class="g2"><label class="f">Plotis, m<input id="f-sw" type="number" min="10" max="200" step="1" value="${S.w / 100}"></label><label class="f">Gylis, m<input id="f-sd" type="number" min="10" max="200" step="1" value="${S.d / 100}"></label></div>
         <p class="mu">Sklypo plotas ${f1((S.w * S.d) / 1e6)} a. Sklypo kraštą matote plane punktyru.</p>
         <h2 style="margin-top:12px">Tvora</h2><div class="chips">${Object.entries(N.FENCES).map(([k, v]) => `<button class="chip${S.fence === k ? ' on' : ''}" data-fence="${k}">${v.name}</button>`).join('')}</div>
@@ -744,15 +763,33 @@
       const sim = p.sim;
       const e = this.est();
       if (!sim || sim.status === 'idle') {
-        const days = e.stages.reduce((s, x) => s + x.days, 0);
-        return `<div><h2>Statybų simuliacija</h2><h3>Pastatykite savo namą</h3><p class="mu">Laikas eina greičiau: viena statybų diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.</p></div>
-          <div class="kpi"><div class="hi"><b>${N.fmtT(e.total)}</b><span>visa kaina</span></div><div><b>${days} d. d.</b><span>trukmė</span></div><div><b>${N.fmtT(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
-          <div class="tl">${e.stages.map((s) => `<div class="st"><span class="d"></span><span>${esc(s.name)}</span><em>${s.days} d. · ${N.fmtT(s.cost)}</em></div>`).join('')}</div>
+        const S = N.Schedule;
+        const start = this.simStartDate();
+        const pl = S.plan(e.stages, start, {});
+        const end = S.wdDate(start, pl.total);
+        const prev = { startDate: start, stages: pl.stages };
+        const cf = S.cash(prev);
+        const wint = pl.stages.filter((s) => s.winter);
+        const fmt = (d) => new Date(d).toLocaleDateString('lt-LT', { year: 'numeric', month: 'long', day: 'numeric' });
+        const now = new Date();
+        const chips = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => {
+          const d = new Date(now.getFullYear(), now.getMonth() + k, 1);
+          const lab = k === 0 ? 'Dabar' : S.MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? ' ' + String(d.getFullYear()).slice(2) : '');
+          return `<button class="btn sm${(this.simMon || 0) === k ? ' pri' : ''}" data-simmon="${k}">${lab}</button>`;
+        }).join('');
+        return `<div><h2>Statybų simuliacija</h2><h3>Pastatykite savo namą</h3><p class="mu">Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.</p></div>
+          <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${((end - start) / 864e5 / 30.4).toLocaleString('lt-LT', { maximumFractionDigits: 1 })} mėn. kalendoriuje</span></div><div><b>${N.fmtT(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
+          <div class="f"><span>Statybų pradžia</span><div class="chips">${chips}</div></div>
+          <p class="mu">Pradžia ${fmt(start)} → pabaiga apie ${fmt(end)}.</p>
+          ${wint.length ? `<div class="warn">Žiema: ${wint.map((s) => esc(s.name.toLowerCase())).join(', ')} – lėčiau (×1,4)${wint.some((s) => s.extra) ? `, šildymas ir priedai betonui +${N.fmtT(wint.reduce((a, s) => a + s.extra, 0))}` : ''}. Pradėkite kovą–gegužę, kad dėžė būtų uždaryta iki šalnų.</div>` : ''}
+          <h3>Grafikas</h3>${S.gantt(prev, null)}
+          <h3>Mokėjimai pagal mėnesius</h3>${cf.svg}<p class="mu">Daugiausia teks mokėti ${cf.maxLabel} – ${N.fmtT(cf.max)}.</p>
+          <label class="f"><span><input type="checkbox" id="f-simev" ${this.simEvents !== false ? 'checked' : ''}> Su netikėtumais (lietus, vėluojantys tiekėjai, kainų pokyčiai)</span></label>
           <div class="row"><button class="btn acc w" data-act="simstart">Pradėti statybas</button></div>
           <div class="note">Kol vyksta statybos, plano keisti negalima. Statybas galima sustabdyti ir atšaukti.</div>`;
       }
       const st = this.simInfo();
-      const date = new Date(sim.startDate + Math.floor(sim.day) * 864e5);
+      const date = N.Schedule.wdDate(sim.startDate, sim.day);
       let h = `<div><h2>${sim.status === 'done' ? 'Namas pastatytas' : 'Statybos vyksta'}</h2><div class="clock">${Math.floor(sim.day)} diena</div><p class="mu simdate">${date.toLocaleDateString('lt-LT', { year: 'numeric', month: 'long', day: 'numeric' })} · išleista ${N.fmtT(sim.spent)}</p></div>`;
       if (sim.status !== 'done') {
         h += `<div class="row"><button class="btn ${sim.status === 'running' ? '' : 'acc'}" data-act="simtoggle">${sim.status === 'running' ? 'Pauzė' : 'Tęsti'}</button>${[1, 5, 20].map((s) => `<button class="btn sm${sim.speed === s ? ' pri' : ''}" data-simspeed="${s}">×${s}</button>`).join('')}</div>`;
@@ -763,18 +800,27 @@
       h += `<div class="tl">${st.stages.map((s, i) => {
         const cls = i < st.idx || sim.status === 'done' ? 'done' : i === st.idx ? 'cur' : '';
         const pr = i === st.idx && sim.status !== 'done' ? Math.round(st.prog * 100) : i < st.idx ? 100 : 0;
-        return `<div class="st ${cls}" style="--p:${pr}"><span class="d"></span><span>${esc(s.name)}</span><em>${s.days} d. · ${N.fmtT(s.cost)}</em>${cls === 'cur' ? `<span class="pg"><b style="width:${pr}%"></b></span>` : ''}</div>`;
+        return `<div class="st ${cls}" style="--p:${pr}"><span class="d"></span><span>${esc(s.name)}${s.winter ? ' <i class="wn" title="Žiema – lėčiau">❄</i>' : ''}</span><em>${s.days} d. · ${N.fmtT(s.cost)}</em>${cls === 'cur' ? `<span class="pg"><b style="width:${pr}%"></b></span>` : ''}</div>`;
       }).join('')}</div>`;
+      if (sim.log && sim.log.length) h += `<h3>Statybų žurnalas</h3><div class="slog">${sim.log.slice().reverse().map((l) => `<div><b>${((d) => N.Schedule.MONTHS[d.getMonth()] + ' ' + d.getDate())(N.Schedule.wdDate(sim.startDate, l.day))}</b> ${esc(l.text)}${l.addDays ? ` <em>+${l.addDays} d.</em>` : ''}${l.addCost ? ` <em class="${l.addCost > 0 ? 'neg' : 'pos'}">${l.addCost > 0 ? '+' : '−'}${N.fmtT(Math.abs(l.addCost))}</em>` : ''}</div>`).join('')}</div>`;
+      if (sim.startDate && sim.stages) h += `<h3>Grafikas</h3><div class="ganttw">${N.Schedule.gantt(sim, sim.day)}</div>`;
       h += `<div class="row"><button class="btn danger sm" data-act="simreset">${sim.status === 'done' ? 'Statyti iš naujo' : 'Atšaukti statybas'}</button></div>`;
       return h;
     },
 
     /* ---------- Simuliacija ---------- */
+    simStartDate() {
+      const now = new Date();
+      const k = this.simMon || 0;
+      return k === 0 ? new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() : new Date(now.getFullYear(), now.getMonth() + k, 1).getTime();
+    },
     simStart() {
       const e = this.est();
+      const start = this.simStartDate();
+      const pl = N.Schedule.plan(e.stages, start, { events: this.simEvents !== false, seed: this.p.id });
       this.p.sim = {
-        status: 'running', day: 0, speed: 1, startDate: new Date().setHours(0, 0, 0, 0), spent: 0, paid: {},
-        stages: e.stages.map((s) => ({ key: s.key, name: s.name, days: s.days, cost: Math.round(s.cost) })),
+        status: 'running', day: 0, speed: 1, startDate: start, spent: 0, paid: {},
+        stages: pl.stages, events: pl.events, log: [],
       };
       this.locked = true;
       this.save();
@@ -813,12 +859,36 @@
         this.renderWallet();
       }
       sim.day = Math.min(info.total, sim.day + 0.1 * sim.speed);
+      if (sim.events) this.simEvents_(sim);
       this.applyStage();
       if (this.step === 'build') {
         const now = Date.now();
         if (!this._lastPanel || now - this._lastPanel > 400) { this._lastPanel = now; this.simPatch(); }
       }
       if (!this._lastSave || Date.now() - this._lastSave > 5000) { this._lastSave = Date.now(); this.save(); }
+    },
+    // Netikėtumai: pailgina etapą arba pakeičia jo kainą (jei etapas jau apmokėtas – skirtumas iš piniginės).
+    simEvents_(sim) {
+      for (const ev of sim.events) {
+        if (ev.done || sim.day < ev.day) continue;
+        ev.done = true;
+        const st = sim.stages.find((s) => s.key === ev.stage);
+        if (!st) continue;
+        if (ev.addDays) st.days += ev.addDays;
+        if (ev.addCost) {
+          st.cost += ev.addCost;
+          if (sim.paid[st.key]) {
+            this.wallet.balance -= ev.addCost;
+            this.wallet.spent = (this.wallet.spent || 0) + ev.addCost;
+            sim.spent += ev.addCost;
+            N.Store.setWallet(this.wallet);
+            this.renderWallet();
+          }
+        }
+        (sim.log = sim.log || []).push({ day: ev.day, text: ev.text, addDays: ev.addDays, addCost: ev.addCost });
+        this._simSig = null;
+        this.toast(ev.text + (ev.addDays ? ' (+' + ev.addDays + ' d.)' : '') + (ev.addCost ? ' (' + (ev.addCost > 0 ? '+' : '−') + N.fmtT(Math.abs(ev.addCost)) + ')' : ''));
+      }
     },
     // Atnaujina tik kintančias reikšmes, kad mygtukai nebūtų perpiešiami po pele.
     simPatch() {
@@ -829,8 +899,10 @@
       const clock = root && root.querySelector('.clock');
       if (sig !== this._simSig || !clock) { this._simSig = sig; return this.renderPanel(); }
       clock.textContent = Math.floor(sim.day) + ' diena';
-      const date = new Date(sim.startDate + Math.floor(sim.day) * 864e5);
+      const date = N.Schedule.wdDate(sim.startDate, sim.day);
       const d = root.querySelector('.simdate');
+      const gw = root.querySelector('.ganttw');
+      if (gw && Math.floor(sim.day) !== this._gDay) { this._gDay = Math.floor(sim.day); gw.innerHTML = N.Schedule.gantt(sim, sim.day); }
       if (d) d.textContent = date.toLocaleDateString('lt-LT', { year: 'numeric', month: 'long', day: 'numeric' }) + ' · išleista ' + N.fmtT(sim.spent);
       const pr = Math.round(st.prog * 100);
       const cur = root.querySelector('.tl .st.cur');
@@ -1408,6 +1480,7 @@
       const b = e.target.closest('button'); if (!b) return;
       if (N.Norms && N.Norms.ui.click(this, b)) return;
       if (N.CatUI && N.CatUI.click(this, b)) return;
+      if (N.Eng && (this.engOn || (this.sel && this.sel.kind === 'eng')) && N.Eng.panelClick(this, b)) return;
       const d = b.dataset, p = this.p, o = this.selObj();
       if (d.act) {
         const a = d.act;
@@ -1447,6 +1520,7 @@
       if (d.cg) { this.catGroup = d.cg; this.catQuery = ''; return this.renderPanel(); }
       if (d.ost) { this.openStage = this.openStage === d.ost ? null : d.ost; return this.renderPanel(); }
       if (d.simspeed) { p.sim.speed = +d.simspeed; return this.renderPanel(); }
+      if (d.simmon) { this.simMon = +d.simmon; return this.renderPanel(); }
       if (this.locked && !d.ost) return this.lockedToast();
       // kambarys
       if (o && this.sel.kind === 'room') {
@@ -1495,8 +1569,10 @@
       const el = e.target, id = el.id, p = this.p, o = this.selObj();
       const v = el.type === 'number' || el.type === 'range' ? +el.value : el.value;
       if (!live && N.CatUI && N.CatUI.input(this, el)) return;
+      if (N.Eng && N.Eng.panelInput(this, el, live)) return;
       if (id === 'f-cq') { this.catQuery = el.value; clearTimeout(this._cq); this._cq = setTimeout(() => this.renderPanel(), 150); return; }
       if (id === 'f-dims') { this.showDims = el.checked; this.plan.render(); return this.renderPanel(); }
+      if (id === 'f-simev') { this.simEvents = el.checked; return; }
       if (id === 'f-dimd') { this.dimDetail = el.checked; this.plan.render(); return; }
       if (id === 'f-bgop' && this.plan.bg) { this.plan.bg.opacity = N.clamp(+el.value / 100, 0.1, 1); this.plan.render(); if (!live) { try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) {} } return; }
       if (this.locked) { if (!live) this.lockedToast(); return; }
@@ -1515,6 +1591,7 @@
       if (id === 'f-id' && o) { o.d = v; delete o.size; return this.commit(); }
       if (id === 'f-ih' && o) { o.h = v; return this.commit(); }
       const U = (p.utilities = Object.assign({ water: 'city', sewer: 'city', solar: 0, recup: true }, p.utilities || {}));
+      if (N.Norms && N.Norms.ui.input(this, id, v, live)) return;
       if (id === 'f-found') { p.exterior.foundation = v; return this.commit(); }
       if (id === 'f-struct') { p.exterior.structure = v; return this.commit(); }
       if (id === 'f-part') { p.exterior.partition = v; return this.commit(); }
@@ -1565,7 +1642,7 @@
         e.preventDefault();
         return this.commit();
       }
-      const map = { v: 'select', k: 'room', p: 'poly', w: 'wall', d: 'door', l: 'window', m: 'measure', s: 'stairs', b: this.step === 'ext' ? 'outdoor' : 'furniture', z: 'zone' };
+      const map = { v: 'select', k: 'room', p: 'poly', w: 'wall', d: 'door', l: 'window', m: 'measure', s: 'stairs', b: this.step === 'ext' ? 'outdoor' : 'furniture', z: 'zone', i: 'eng' };
       if (map[k] && (STEP_TOOLS[this.step] || []).includes(map[k])) this.setTool(map[k]);
     },
   });

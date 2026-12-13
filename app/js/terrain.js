@@ -201,8 +201,10 @@
     const x0 = Math.max(S.x, r.x0 - R), x1 = Math.min(S.x + S.w, r.x1 + R), y0 = Math.max(S.y, r.y0 - R), y1 = Math.min(S.y + S.d, r.y1 + R);
     for (let x = x0 + st / 2; x < x1; x += st) {
       for (let y = y0 + st / 2; y < y1; y += st) {
-        if (x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1) continue;
-        const d = ground(p, x, y) - natural(p, x, y, I);
+        const inH = x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1;
+        // po namu: rūsio iškasa skaičiuojama atskirai (PAM-04); po plokšte žemė lyginama iki −45, po juostiniais/poliais – nekeičiama
+        if (inH && (I.basements.length || I.fnd !== 'PAM-02')) continue;
+        const d = (inH ? BASE : ground(p, x, y)) - natural(p, x, y, I);
         if (d > 0) fill += d; else cut -= d;
       }
     }

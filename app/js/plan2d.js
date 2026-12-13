@@ -107,7 +107,8 @@
       case 'light': return C(0, 0, Math.max(8, m * 0.35), 'lt') + L(-m * 0.25, -m * 0.25, m * 0.25, m * 0.25, 'fl2') + L(m * 0.25, -m * 0.25, -m * 0.25, m * 0.25, 'fl2');
       case 'circle': return C(0, 0, m / 2);
       case 'gazebo': case 'carport': case 'shed': return R(x0, y0, w, d, 2, 'roofs') + L(x0, y0, w / 2, d / 2) + L(w / 2, y0, x0, d / 2);
-      case 'kitchenL': { const k = Math.min(62, d * 0.6); return `<path class="fs" d="M${x0} ${d / 2}V${y0}H${w / 2}V${y0 + k}H${x0 + k}V${d / 2}Z"/>` + L(x0 + k - 4, y0 + k - 4, w / 2, y0 + k - 4) + L(x0 + k - 4, y0 + k - 4, x0 + k - 4, d / 2) + R(w / 2 - 75, y0 + 10, 45, k - 22, 6, 'fl2') + C(x0 + k / 2, d / 2 - 40, 8, 'fl2') + C(x0 + k / 2, d / 2 - 64, 6, 'fl2'); }
+      case 'kitchenL': { const k = Math.min(62, d * 0.6); return `<path class="fs" d="M${x0} ${y0}H${w / 2}V${d / 2}H${w / 2 - k}V${y0 + k}H${x0}Z"/>` + L(x0, y0 + k - 4, w / 2 - k + 4, y0 + k - 4) + L(w / 2 - k + 4, y0 + k - 4, w / 2 - k + 4, d / 2) + R(x0 + 30, y0 + 10, 45, k - 22, 6, 'fl2') + C(w / 2 - k / 2, d / 2 - 40, 8, 'fl2') + C(w / 2 - k / 2, d / 2 - 64, 6, 'fl2'); }
+      case 'sink2': return R(x0, y0, w, d, 3) + E(-w / 4, 2, w * 0.16, d * 0.3, 'fl2') + E(w / 4, 2, w * 0.16, d * 0.3, 'fl2') + C(-w / 4, y0 + 7, 2, 'fl2') + C(w / 4, y0 + 7, 2, 'fl2');
       case 'tent': return `<path class="fs" d="M0 ${y0}L${w / 2} ${d / 2}H${x0}Z"/>` + L(0, y0, 0, d / 2);
       case 'bathCorner': return `<path class="fs" d="M${x0} ${y0}H${w / 2}V${y0 + d * 0.35}Q${w / 2} ${d / 2} ${x0 + w * 0.35} ${d / 2}H${x0}Z"/>` + `<path class="fl2" d="M${x0 + 8} ${y0 + 8}H${w / 2 - 8}V${y0 + d * 0.33}Q${w / 2 - 8} ${d / 2 - 8} ${x0 + w * 0.33} ${d / 2 - 8}H${x0 + 8}Z"/>`;
       case 'hottub': return (Math.abs(w - d) < 5 ? C(0, 0, m / 2) + C(0, 0, m / 2 - 9, 'fl2') : R(x0, y0, w, d, 14) + R(x0 + 9, y0 + 9, w - 18, d - 18, 10, 'fl2'));
@@ -456,6 +457,7 @@
       const k = el.dataset.k;
       if (k === 'w') return { kind: 'wall', key: el.dataset.key };
       if (k === 'h') return { kind: 'handle', h: el.dataset.h, i: +el.dataset.i };
+      if (k === 'e') return { kind: 'eng', id: el.dataset.id };
       return { kind: { r: 'room', i: 'item', o: 'opening' }[k], id: el.dataset.id };
     }
     down(e) {
@@ -517,6 +519,12 @@
       if (!h) {
         this.app.select(null);
         this.drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: this.view.x, vy: this.view.y, click: true };
+        return;
+      }
+      if (h.kind === 'eng') {
+        const q = N.Eng && N.Eng.find(p, h.id);
+        this.app.select(h);
+        if (q) this.drag = { type: 'moveeng', id: h.id, start: w, orig: [q.x, q.y] };
         return;
       }
       if (h.kind === 'wall') {
@@ -615,6 +623,12 @@
         }
         case 'movewall':
           this.moveSegment(d, d.wall.a, d.wall.b, dx, dy, e);
+          break;
+        case 'moveeng':
+          if (Math.abs(dx) + Math.abs(dy) < 2 / this.view.s && !d.moved) break;
+          d.moved = true;
+          N.Eng.dragTo(p, d, w, e.altKey);
+          this.app.changed(true);
           break;
         case 'moveitem': {
           const it = p.items.find((q) => q.id === d.id);
@@ -738,7 +752,7 @@
         this.render();
         return;
       }
-      if (['moveroom', 'vertex', 'edge', 'movewall', 'moveitem', 'moveopen', 'owidth', 'rotate', 'iresize', 'movefw', 'fwall'].includes(d.type)) {
+      if (['moveroom', 'vertex', 'edge', 'movewall', 'moveitem', 'moveopen', 'owidth', 'rotate', 'iresize', 'movefw', 'fwall'].includes(d.type) || (d.type === 'moveeng' && d.moved)) {
         this.app.commit();
       }
       this.render();
@@ -883,6 +897,7 @@
         world += `<rect class="site" x="${p.site.x}" y="${p.site.y}" width="${p.site.w}" height="${p.site.d}"/>`;
       }
       world += N.drawLevel(p, this.li, { scale: s, sel, ghost: true, flag: this.flag });
+      if (this.app.engOn && N.Eng) world += N.Eng.drawSVG(p, this.li, this.app.engLayers, { scale: s, sel, interactive: this.tool === 'select' });
       // matmenys
       world += this.dims();
       // rankenėlės

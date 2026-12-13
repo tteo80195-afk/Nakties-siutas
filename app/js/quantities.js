@@ -24,11 +24,11 @@
     'PER-01': [['Kanalinės perdangos plokštės', 'm²', 1.0], ['Sandūrų betonas', 'm³', 0.015], ['Žiedinio sijos armatūra', 'kg', 2.5]],
     'PER-02': [['Perdangos sijos C24', 'm³', 0.045], ['Garso izoliacinė vata 20 cm', 'm³', 0.2], ['OSB-3 plokštė 22 mm', 'm²', 1.08]],
     'LAI-04': [['Turėklai', 'm', 1]],
-    'STO-01': [['Gegnės ir mūrlotas C24', 'm³', 0.032], ['Mineralinė vata 30 cm', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.15], ['Grebėstai 50×32', 'm', 3.2], ['Kontragrebėstai 50×25', 'm', 1.3]],
-    'STO-02': [['Gegnės ir mūrlotas C24', 'm³', 0.036], ['Mineralinė vata 30 cm', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.18], ['Grebėstai 50×32', 'm', 3.3], ['Kontragrebėstai 50×25', 'm', 1.3]],
-    'STO-03': [['Gegnės ir mūrlotas C24', 'm³', 0.03], ['Mineralinė vata 30 cm', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.15], ['Grebėstai 50×32', 'm', 3.2], ['Kontragrebėstai 50×25', 'm', 1.3]],
+    'STO-01': [['Gegnės ir mūrlotas C24', 'm³', 0.032], ['Stogo mineralinė vata', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.15], ['Grebėstai 50×32', 'm', 3.2], ['Kontragrebėstai 50×25', 'm', 1.3]],
+    'STO-02': [['Gegnės ir mūrlotas C24', 'm³', 0.036], ['Stogo mineralinė vata', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.18], ['Grebėstai 50×32', 'm', 3.3], ['Kontragrebėstai 50×25', 'm', 1.3]],
+    'STO-03': [['Gegnės ir mūrlotas C24', 'm³', 0.03], ['Stogo mineralinė vata', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.15], ['Grebėstai 50×32', 'm', 3.2], ['Kontragrebėstai 50×25', 'm', 1.3]],
     'STO-04': [['EPS 100 nuolydžio formavimas', 'm³', 0.32], ['Garo izoliacija (bituminė)', 'm²', 1.12], ['Parapeto skarda', 'm', 0.15]],
-    'STO-05': [['Gegnės ir mūrlotas C24', 'm³', 0.04], ['Mineralinė vata 30 cm', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.18], ['Grebėstai 50×32', 'm', 3.3]],
+    'STO-05': [['Gegnės ir mūrlotas C24', 'm³', 0.04], ['Stogo mineralinė vata', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.18], ['Grebėstai 50×32', 'm', 3.3]],
     'STO-06': [['EPS 150 nuolydžio formavimas', 'm³', 0.32], ['Garo izoliacija (bituminė)', 'm²', 1.12], ['Terasos atramos', 'vnt', 4]],
     'STO-07': [['Stiklo / metalo turėklai', 'm', 1]],
     'STD-01': [['Betoninės čerpės', 'vnt', 10, [240, 'pad.']], ['Kraigo čerpės', 'vnt', 0.12]],
@@ -43,22 +43,22 @@
     'STD-11': [['Bituminės čerpelės', 'm²', 1.12, [3, 'pak.']], ['Pakloto danga', 'm²', 1.12], ['OSB-3 plokštė', 'm²', 1.05]],
     'STD-12': [['Plieninės čerpės', 'm²', 1.12], ['Savisriegiai', 'vnt', 8]],
     'STD-13': [['Šiferio lakštai', 'm²', 1.18], ['Vinys su tarpinėmis', 'vnt', 6]],
-    'FAS-01': [['EPS 80 fasadinis polistirenas 20 cm', 'm³', 0.2], ['Klijai šiltinimui', 'kg', 5, [25, 'maiš.']], ['Armavimo tinklelis', 'm²', 1.15], ['Armavimo mišinys', 'kg', 4.5, [25, 'maiš.']], ['Dekoratyvinis tinkas', 'kg', 3, [25, 'kib.']], ['Smeigės', 'vnt', 6]],
+    'FAS-01': [['Fasadinis polistirenas EPS (grafitinis)', 'm³', 0.2], ['Klijai šiltinimui', 'kg', 5, [25, 'maiš.']], ['Armavimo tinklelis', 'm²', 1.15], ['Armavimo mišinys', 'kg', 4.5, [25, 'maiš.']], ['Dekoratyvinis tinkas', 'kg', 3, [25, 'kib.']], ['Smeigės', 'vnt', 6]],
     'FAS-02': [['Medinė dailylentė', 'm²', 1.12], ['Tašeliai 45×45', 'm', 3], ['Vėjo izoliacija', 'm²', 1.1]],
     'FAS-03': [['Klinkerio plytos', 'vnt', 50, [400, 'pad.']], ['Mūro skiedinys', 'kg', 35, [25, 'maiš.']], ['Mūro ryšiai', 'vnt', 5]],
     'FAS-04': [['Fibrocementinės plokštės', 'm²', 1.1], ['Aliuminio karkasas', 'm', 3]],
-    'FAS-05': [['Fasadinė mineralinė vata 20 cm', 'm³', 0.2], ['Smeigės', 'vnt', 6], ['Vėjo izoliacija', 'm²', 1.1]],
+    'FAS-05': [['Fasadinė akmens vata', 'm³', 0.2], ['Smeigės', 'vnt', 6], ['Vėjo izoliacija', 'm²', 1.1]],
     'FAS-06': [['Cokolio plytelės / tinkas', 'm²', 1.1], ['XPS 10 cm', 'm²', 1.05]],
     'FAS-07': [['Skalūno plokštelės', 'm²', 1.1], ['Karkasas', 'm', 3]],
     'FAS-08': [['Termomedienos dailylentė', 'm²', 1.1], ['Tašeliai', 'm', 3]],
     'FAS-09': [['Maumedžio dailylentė', 'm²', 1.12], ['Tašeliai', 'm', 3]],
     'FAS-10': [['Dekoratyvinis tinkas', 'kg', 3, [25, 'kib.']], ['Gruntas', 'l', 0.2]],
     'FAS-11': [['Fasado dažai', 'l', 0.3, [10, 'kib.']]],
-    'FAS-12': [['Fasadinė akmens vata 20 cm', 'm³', 0.2], ['Klijai šiltinimui', 'kg', 5, [25, 'maiš.']], ['Armavimo tinklelis', 'm²', 1.15], ['Armavimo mišinys', 'kg', 4.5, [25, 'maiš.']], ['Dekoratyvinis tinkas', 'kg', 3, [25, 'kib.']], ['Smeigės', 'vnt', 7]],
+    'FAS-12': [['Fasadinė akmens vata', 'm³', 0.2], ['Klijai šiltinimui', 'kg', 5, [25, 'maiš.']], ['Armavimo tinklelis', 'm²', 1.15], ['Armavimo mišinys', 'kg', 4.5, [25, 'maiš.']], ['Dekoratyvinis tinkas', 'kg', 3, [25, 'kib.']], ['Smeigės', 'vnt', 7]],
     'LAN-06': [['Langų montavimo juostos ir putos', 'm²', 1]],
     'LAN-07': [['Vidinės palangės', 'm', 1]],
     'LAN-08': [['Išorinės palangės', 'm', 1]],
-    'GRI-01': [['EPS 100 grindų šiltinimas', 'm³', 0.15], ['Išlyginamasis betonas', 'm³', 0.065], ['Polietileno plėvelė', 'm²', 1.1], ['Kraštinė juosta', 'm', 0.45]],
+    'GRI-01': [['EPS 100 šiltinimas', 'm³', 0.15], ['Išlyginamasis betonas', 'm³', 0.065], ['Polietileno plėvelė', 'm²', 1.1], ['Kraštinė juosta', 'm', 0.45]],
     'GRI-02': [['Grindinio šildymo vamzdis 16 mm', 'm', 6.7], ['Grindinio šildymo laikikliai', 'vnt', 8]],
     'GRI-03': [['Laminatas', 'm²', 1.08, [2.2, 'pak.']], ['Paklotas', 'm²', 1.05]],
     'GRI-04': [['Vinilinės grindys', 'm²', 1.07, [2.2, 'pak.']]],
@@ -88,7 +88,15 @@
     'APL-08': [['Gyvatvorės sodinukai', 'vnt', 3]],
     'ELE-01': [['Kabelis 3×1,5 (apšvietimas)', 'm', 2.2, [100, 'rit.']], ['Kabelis 3×2,5 (rozetės)', 'm', 3.2, [100, 'rit.']], ['Gofruotas vamzdis', 'm', 4], ['Montavimo dėžutės', 'vnt', 0.7]],
     'INZ-01': [['PEX vamzdis 16–20 mm', 'm', 1.1], ['Kanalizacijos vamzdžiai PP 50–110', 'm', 0.5], ['Jungtys', 'vnt', 0.8]],
+    // šiltinimo storio pokytis (agentas B): 5 cm sluoksnis, kiekis × eilutės daugiklis (gali būti neigiamas – plonesnis ar pakeistas šiltinimas)
+    'SIL-01': [['Fasadinis polistirenas EPS (grafitinis)', 'm³', 0.05]],
+    'SIL-02': [['Fasadinė akmens vata', 'm³', 0.05]],
+    'SIL-03': [['PIR plokštės', 'm³', 0.05]],
+    'SIL-04': [['Stogo mineralinė vata', 'm³', 0.05]],
+    'SIL-05': [['EPS 100 šiltinimas', 'm³', 0.05]],
+    'SIL-06': [['EPS 150 šiltinimas', 'm³', 0.05]],
   };
+  const SCALED = new Set(['SIL-01', 'SIL-02', 'SIL-03', 'SIL-04', 'SIL-05', 'SIL-06']);
   // Kategorijų atsarginės normos naujiems ID
   const FALLBACK = (id, line) => {
     const pre = id.slice(0, 3);
@@ -117,10 +125,10 @@
       rec.forEach(([name, unit, per, pack]) => {
         const k = name + '|' + unit;
         const cur = out.get(k) || { group: groupOf(l.stage), name, unit, qty: 0, pack: pack || null, from: new Set() };
-        cur.qty += per * l.qty; cur.from.add(l.id); out.set(k, cur);
+        cur.qty += per * l.qty * (SCALED.has(l.id) ? l.mult || 1 : 1); cur.from.add(l.id); out.set(k, cur);
       });
     });
-    const arr = [...out.values()].map((x) => {
+    const arr = [...out.values()].filter((x) => x.qty > 1e-6).map((x) => {
       const q = x.unit === 'vnt' ? Math.ceil(x.qty) : x.qty >= 100 ? Math.ceil(x.qty) : Math.ceil(x.qty * 10) / 10;
       const packs = x.pack ? Math.ceil(x.qty / x.pack[0]) : null;
       return { group: x.group, name: x.name, unit: x.unit, qty: q, pack: x.pack ? `${packs} ${x.pack[1]} (po ${String(x.pack[0]).replace('.', ',')} ${x.unit})` : '', from: [...x.from].join(', ') };

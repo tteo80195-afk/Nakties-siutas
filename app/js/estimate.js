@@ -82,7 +82,7 @@
       const extra = (opts.add || 0) * qty;
       lines.push({
         stage, sub: opts.sub || null, id, name: opts.name || pr.name, qty, unit: opts.unit || pr.u,
-        m: m + extra, d, t: m + d + extra, h: pr.h * qty, src: pr.src, level: opts.level,
+        m: m + extra, d, t: m + d + extra, h: pr.h * qty * (opts.hmult == null ? 1 : opts.hmult), src: pr.src, level: opts.level, mult,
       });
     };
 
@@ -122,7 +122,7 @@
       const If = N.insulOf(p);
       if (!basements.length && If.floor !== If.floor0) {
         const fa = fnd === 'PAM-02' ? foot0 : p.rooms.filter((r) => r.level === g0 && !N.isOutdoor(r) && r.pts.length >= 3).reduce((s, r) => s + N.roomNetArea(p, r), 0);
-        add(fnd === 'PAM-02' ? 'found' : 'interior', fnd === 'PAM-02' ? 'SIL-06' : 'SIL-05', +fa.toFixed(1), { mult: (If.floor - If.floor0) / 5, name: `Grindų ant grunto šiltinimas ${If.floor0} → ${If.floor} cm`, level: g0 });
+        add(fnd === 'PAM-02' ? 'found' : 'interior', fnd === 'PAM-02' ? 'SIL-06' : 'SIL-05', +fa.toFixed(1), { mult: (If.floor - If.floor0) / 5, hmult: (If.floor - If.floor0) / 5, name: `Grindų ant grunto šiltinimas ${If.floor0} → ${If.floor} cm`, level: g0 });
       }
     }
     basements.forEach((i) => {
@@ -187,7 +187,7 @@
       }
       add('roof', rt.price, +surf.toFixed(1), { mult: rt.mult || 1, name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() });
       const Ir = N.insulOf(p);
-      if (Ir.roof !== Ir.roof0) add('roof', rt.flat ? 'SIL-05' : 'SIL-04', +(rt.flat ? plan : surf).toFixed(1), { mult: (Ir.roof - Ir.roof0) / 5, name: `Stogo šiltinimas ${Ir.roof0} → ${Ir.roof} cm` });
+      if (Ir.roof !== Ir.roof0) add('roof', rt.flat ? 'SIL-05' : 'SIL-04', +(rt.flat ? plan : surf).toFixed(1), { mult: (Ir.roof - Ir.roof0) / 5, hmult: (Ir.roof - Ir.roof0) / 5, name: `Stogo šiltinimas ${Ir.roof0} → ${Ir.roof} cm` });
       let cover = N.MAT[R.cover] || N.MAT['roof-concrete-graphite'];
       if (rt.flat && !cover.flat) cover = N.MAT[rt.green ? 'roof-green' : 'roof-pvc-grey'];
       if (rt.green) cover = N.MAT['roof-green'];
@@ -213,6 +213,27 @@
           add('roof', 'STD-06', +a.toFixed(1));
         }
       });
+    }
+
+    /* Reljefas ir stogo langai (terrain.js) */
+    if (N.Terrain && ground.length) {
+      const ew = N.Terrain.earthworks(p);
+      if (ew.cut >= 0.5) add('prep', 'PAM-04', +ew.cut.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas' });
+      if (ew.fill >= 0.5) add('prep', 'PAR-06', +ew.fill.toFixed(1));
+      const rw = N.Terrain.retainingWalls(p);
+      const rwa = rw.reduce((s, w) => s + (G.dist(w.a, w.b) / 100) * (((w.top[0] - w.bot[0]) + (w.top[1] - w.bot[1])) / 2 + 30) / 100, 0);
+      if (rwa >= 0.5) add('found', 'PAM-08', +rwa.toFixed(1));
+    }
+    if (N.roofWindows && ground.length) {
+      const fit = N.getRoofPlanes && N.getRoofPlanes(p);
+      const cnt = {};
+      N.roofWindows(p).forEach((w) => {
+        const pr = N.ROOF_WIN[w.preset];
+        if (!pr || !N.roofWinAllowed(p, pr.kind)) return;
+        if (fit && fit.fits && !fit.fits[w.id]) return; // 3D nerado vietos stoge
+        (cnt[w.preset] = cnt[w.preset] || 0), cnt[w.preset]++;
+      });
+      Object.entries(cnt).forEach(([k, n]) => { const pr = N.ROOF_WIN[k]; add('roof', pr.price, n, { mult: pr.mult || 1, name: pr.name }); });
     }
 
     /* Langai ir durys */
@@ -262,10 +283,10 @@
         // šiltinimo storis ir rūšis: FAS-01 / FAS-05 kainose – 20 cm; skirtumas – 5 cm sluoksniais
         const I = N.insulOf(p, m.price), T = N.INSUL_TYPES;
         if (I.type === I.defType) {
-          if (I.wall !== I.wall0) add('facade', T[I.type].price, +a.toFixed(1), { mult: (I.wall - I.wall0) / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall0} → ${I.wall} cm – ${N.levelName(i)}`, level: i });
+          if (I.wall !== I.wall0) add('facade', T[I.type].price, +a.toFixed(1), { mult: (I.wall - I.wall0) / 5, hmult: (I.wall - I.wall0) / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall0} → ${I.wall} cm – ${N.levelName(i)}`, level: i });
         } else {
-          add('facade', T[I.defType].price, +a.toFixed(1), { mult: -I.wall0 / 5, name: `Fasado šiltinimas: be ${T[I.defType].name.toLowerCase()} ${I.wall0} cm – ${N.levelName(i)}`, level: i });
-          add('facade', T[I.type].price, +a.toFixed(1), { mult: I.wall / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall} cm – ${N.levelName(i)}`, level: i });
+          add('facade', T[I.defType].price, +a.toFixed(1), { mult: -I.wall0 / 5, hmult: -I.wall0 / 5, name: `Fasado šiltinimas: be ${T[I.defType].name.toLowerCase()} ${I.wall0} cm – ${N.levelName(i)}`, level: i });
+          add('facade', T[I.type].price, +a.toFixed(1), { mult: I.wall / 5, hmult: I.wall / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall} cm – ${N.levelName(i)}`, level: i });
         }
       });
       add('facade', 'FAS-06', +(per0 * 0.5).toFixed(1));
@@ -280,7 +301,7 @@
       const per = G.perimeter(r.pts) / 100;
       const nm = r.name || T.name;
       add('interior', 'GRI-01', +area.toFixed(1), { name: 'Grindų pagrindas – ' + nm, level: r.level });
-      if (!T.garage && r.type !== 'tech' && r.type !== 'storage' && !(N.HEATING[U.heat] || {}).noFloor) add('mep', 'GRI-02', +area.toFixed(1), { name: 'Grindinis šildymas – ' + nm, level: r.level });
+      if (!T.garage && r.type !== 'tech' && r.type !== 'storage' && !(N.HEATING[U.heat] || {}).noFloor && U.emit !== 'rad') add('mep', 'GRI-02', +area.toFixed(1), { name: 'Grindinis šildymas – ' + nm, level: r.level });
       const fm = N.MAT[r.floor || T.floor];
       if (fm && fm.price) {
         add('interior', fm.price, +area.toFixed(1), { mult: fm.mult, name: fm.name + ' – ' + nm, level: r.level });
@@ -345,17 +366,25 @@
       sockets += r.type === 'storage' || r.type === 'wardrobe' ? 0 : 2;
       if (!roomsWithLight.has(r.id)) lights += 1;
     });
-    if (totalGross > 0) {
+    // inžinerija: kiekiai iš sugeneruoto plano (engineering.js), kitaip – vidurkiai pagal plotą
+    let EQ = null;
+    if (totalGross > 0 && N.Eng && N.Eng.quantities) { try { EQ = N.Eng.quantities(p); } catch (e) { EQ = null; } }
+    if (totalGross > 0 && EQ) {
+      EQ.lines.forEach((l) => add(l.stage || 'mep', l.id, l.qty, { name: l.name, mult: l.mult }));
+      add('mep', 'ELE-05', 1);
+    } else if (totalGross > 0) {
       add('mep', 'ELE-01', +totalGross.toFixed(1));
       add('mep', 'ELE-02', sockets, { name: 'Rozetės (pagal baldus ir patalpas)' });
       add('mep', 'ELE-03', switches, { name: 'Jungikliai' });
       add('interior', 'ELE-04', Math.round(lights), { name: 'Šviestuvai' });
       add('mep', 'ELE-05', 1);
       add('mep', 'INZ-01', +totalGross.toFixed(1));
+    }
+    if (totalGross > 0) {
       const hs = N.HEATING[U.heat] || N.HEATING['INZ-02'];
       add('mep', N.HEATING[U.heat] ? U.heat : 'INZ-02', 1, { name: hs.name });
       if (hs.extra) add('mep', hs.extra, 1);
-      if (U.recup) add('mep', 'INZ-03', 1);
+      if (U.recup && !EQ) add('mep', 'INZ-03', 1);
       if (U.water === 'well') add('mep', 'INZ-04', 1);
       if (U.sewer === 'local') add('mep', 'INZ-05', 1);
       if (U.water === 'city' || U.sewer === 'city') add('mep', 'INZ-06', 1);

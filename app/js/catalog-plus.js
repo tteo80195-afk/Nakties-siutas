@@ -223,6 +223,7 @@
     ['#c9a27a', 'Ąžuolas'], ['#6e4a32', 'Riešutas'], ['#5f6f5a', 'Žalsvos'], ['#8c9a82', 'Šalavijų'], ['#1f3a5f', 'Mėlynos'], ['#2f4a3d', 'Butelio žalia'], ['#b46a4a', 'Terakota'], ['#d8cbb6', 'Smėlio'],
   ];
   ['kit-base', 'kit-base-low', 'kit-tall', 'kit-island'].forEach((k) => { if (F[k]) F[k].colors = KFRONT; });
+  ['kit-base', 'kit-base-low', 'kit-island'].forEach((k) => { if (F[k]) F[k].worktop = true; });
   // papildomos audinių ir medžio spalvos (stiliams ir pasirinkimui)
   const FAB_MORE = [['#7b8a99', 'Melsvai pilkas'], ['#a3a383', 'Alyvmedžio'], ['#c9b9a3', 'Lino'], ['#5c4a3f', 'Rudas (oda)'], ['#8b3a3a', 'Vyšninis'], ['#2f4a3d', 'Butelio žalias'], ['#e5cfc7', 'Pudros'], ['#c4914f', 'Garstyčių']];
   const WOOD_MORE = [['#a67b52', 'Medaus'], ['#d9bf98', 'Beržas'], ['#3e3530', 'Juodintas ąžuolas'], ['#8e8a83', 'Pilkintas']];

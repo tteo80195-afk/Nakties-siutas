@@ -69,7 +69,8 @@
         const cur = N.itemSize(o);
         h += `<div><h2>Dydis</h2><div class="chips">${c.sizes.map((s) => {
           const on = cur ? cur.k === s.k : s.w === (o.w || c.w) && s.d === (o.d || c.d);
-          const pr = c.price ? N.unitPrice(c.price, (c.mult || 1) * (s.mult != null ? s.mult : 1)).t : 0;
+          const q = c.perM ? s.w / 100 : c.perM2 ? (s.w * s.d) / 1e4 : 1;
+          const pr = c.price ? N.unitPrice(c.price, (c.mult || 1) * (s.mult != null ? s.mult : 1)).t * q : 0;
           return `<button class="chip${on ? ' on' : ''}" data-isize="${esc(s.k)}" title="${s.w}×${s.d} cm">${esc(s.name)}${pr ? ` · ${N.fmtT(pr)}` : ''}</button>`;
         }).join('')}</div></div>`;
       }
@@ -92,7 +93,7 @@
       h += `<div class="chips cu-tones">${N.TONES.map((t) => { const n = paints.filter((m) => N.toneOf(m.color) === t).length; return n ? `<button class="chip${t === tone ? ' on' : ''}" data-cutone="${t}">${t} <span class="mu">${n}</span></button>` : ''; }).join('')}</div>`;
       h += `<div class="cols">${inTone.map((m) => dot(m, 'setwall', cur === m.id)).join('')}</div>`;
       const cm = N.MAT[cur];
-      if (cm) h += `<p class="mu" style="margin-top:6px">Pasirinkta: <b style="font-weight:500">${esc((cm.code ? cm.code + ' ' : '') + cm.name)}</b></p>`;
+      if (cm) h += `<p class="mu" style="margin-top:6px">Pasirinkta: <b style="font-weight:500">${esc(cm.code && !cm.name.includes(cm.code) ? cm.code + ' ' + cm.name : cm.name)}</b></p>`;
       const harm = cm && cm.paint && N.harmony ? N.harmony(cur) : [];
       if (harm.length) {
         h += `<div class="cu-harm"><span class="mu">Derančios spalvos:</span>${harm.map((x) => `<button class="cu-hb" data-setwall="${x.mat.id}" title="Taikyti sienoms"><i style="background:${x.mat.color}"></i><b>${esc(x.label)}</b><span>${esc(x.mat.code || x.mat.short)}</span></button>`).join('')}</div>`;
@@ -116,7 +117,7 @@
       let h = `<div><h2>Stilius</h2><p class="mu">Vienu paspaudimu pakeičia visų patalpų grindis, sienas, plyteles, virtuvę, duris, fasadą, langų rėmus ir stogą. Atšaukti – Ctrl+Z.</p><div class="cu-styles">`;
       for (const [k, s] of Object.entries(N.STYLES)) {
         const dv = styleDelta(p, k);
-        h += `<div class="cu-st${cur === k ? ' on' : ''}"><div class="cu-sws">${s.swatch.map((c) => `<i style="background:${c}"></i>`).join('')}</div><b>${esc(s.name)}</b><span class="mu">${esc(s.note || '')}</span><div class="cu-sr"><em class="${dv > 0 ? 'up' : dv < 0 ? 'dn' : ''}">${fmtDelta(dv)}</em><button class="btn sm${cur === k ? '' : ' pri'}" data-style="${k}">${cur === k ? 'Taikyti dar kartą' : 'Taikyti'}</button></div></div>`;
+        h += `<div class="cu-st${cur === k ? ' on' : ''}" title="${esc(s.note || '')}"><div class="cu-sws">${s.swatch.map((c) => `<i style="background:${c}"></i>`).join('')}</div><b>${esc(s.name)}</b><em class="${dv > 0 ? 'up' : dv < 0 ? 'dn' : ''}">${fmtDelta(dv)}</em><button class="btn sm${cur === k ? '' : ' pri'}" data-style="${k}">${cur === k ? 'Pritaikytas ✓' : 'Taikyti'}</button></div>`;
       }
       h += `</div></div>`;
       return h;

@@ -74,6 +74,20 @@
 
   /* Matmenų grandinė. dir 'h': linija horizontali ties y=at, žymės x; 'v': vertikali ties x=at, žymės y.
      from – iš kur traukiamos iškėlimo linijos (kita koordinatė), side – teksto pusė (+1/-1). */
+  /** Ar grandinės tekstai netelpa dviejose eilutėse (tada geriau rodyti mažiau matmenų). */
+  function chainCrowded(out, ticks, h) {
+    const t = [...new Set(ticks.map((v) => Math.round(v * 10) / 10))].sort((a, b) => a - b);
+    const tk = [];
+    t.forEach((v) => { if (!tk.length || v - tk[tk.length - 1] > 0.6) tk.push(v); });
+    const rowEnd = [-Infinity, -Infinity], sp = out.u(0.6);
+    for (let i = 1; i < tk.length; i++) {
+      const len = tk[i] - tk[i - 1], tw = out.u(h || TXT.s) * 0.58 * mmTxt(len).length, pos = (tk[i] + tk[i - 1]) / 2;
+      const r = rowEnd.findIndex((e) => pos - tw / 2 >= e + sp);
+      if (r < 0) return true;
+      rowEnd[r] = pos + tw / 2;
+    }
+    return false;
+  }
   function chain(out, ticks, o) {
     const t = [...new Set(ticks.map((v) => Math.round(v * 10) / 10))].sort((a, b) => a - b);
     const tk = [];
@@ -83,19 +97,26 @@
     const ext = out.u(2), tl = out.u(1.3), gap = out.u(1);
     const P = (a, b) => (o.dir === 'h' ? [a, b] : [b, a]);
     out.ln(P(tk[0] - ext, at), P(tk[tk.length - 1] + ext, at), 'dim', { L });
-    let lastEnd = -Infinity, bump = 0;
+    const rowEnd = [-Infinity, -Infinity];
     tk.forEach((v, i) => {
       if (o.from != null) out.ln(P(v, o.from), P(v, at + side * out.u(1.5)), 'dim', { L });
       out.ln(P(v - tl / 2, at - tl / 2), P(v + tl / 2, at + tl / 2), 'dimk', { L });
       if (i === 0) return;
       const a = tk[i - 1], len = v - a, s = mmTxt(len);
       const tw = out.u(o.h || TXT.s) * 0.58 * s.length;
+      const sp = out.u(0.6);
       let pos = (a + v) / 2;
-      if (tw + out.u(0.8) > len) { bump = pos - tw / 2 < lastEnd ? (bump ? 0 : 1) : 0; } else bump = 0;
+      // netelpantis kraštinis tekstas – už grandinės galo
+      if (tw + sp > len && tk.length > 2 && i === 1) pos = a - tw / 2 - out.u(1.2);
+      else if (tw + sp > len && tk.length > 2 && i === tk.length - 1) pos = v + tw / 2 + out.u(1.2);
+      // pirmoji eilutė, kurioje tekstas nesikerta su ankstesniu; kitaip – ta, kurioje persidengimas mažiausias
+      let bump = rowEnd.findIndex((e) => pos - tw / 2 >= e + sp);
+      if (bump < 0) bump = rowEnd[0] <= rowEnd[1] ? 0 : 1;
       const off = side * (gap + bump * out.u(3)) + (side < 0 ? -out.u(o.h || TXT.s) * 0.8 : 0);
-      lastEnd = pos + tw / 2;
-      if (o.dir === 'h') out.tx(pos, at + off, s, { h: o.h || TXT.s, L });
-      else out.tx(at - off, pos, s, { h: o.h || TXT.s, rot: 90, L });
+      rowEnd[bump] = pos + tw / 2;
+      const halo = pos < a || pos > v;
+      if (o.dir === 'h') out.tx(pos, at + off, s, { h: o.h || TXT.s, L, halo });
+      else out.tx(at - off, pos, s, { h: o.h || TXT.s, rot: 90, L, halo });
     });
   }
 
@@ -106,6 +127,20 @@
     out.ln([x - s * 2, z], [x + (right ? out.u(16) : -out.u(16)), z], 'dim', { L: 'MATMENYS' });
     out.tx(x + (right ? s * 1.6 : -s * 1.6), z + out.u(0.7), label, { h: TXT.s, a: right ? 'start' : 'end', L: 'MATMENYS', b: true });
     if (note) out.tx(x + (right ? s * 1.6 + out.u(11) : -s * 1.6 - out.u(11)), z + out.u(0.7), note, { h: 1.8, a: right ? 'start' : 'end', L: 'MATMENYS', col: '#5d6573' });
+  }
+
+  /** Aukščio žymos: ±0,000 svarbiausia; jei žymos per arti – antra kolona dešiniau, kitaip praleidžiama. */
+  function placeMarks(out, marks, x) {
+    const cols = [[], []];
+    const order = marks.slice().sort((a, b) => (Math.abs(a.z) < 0.5 ? -1 : 0) - (Math.abs(b.z) < 0.5 ? -1 : 0) || a.z - b.z);
+    order.forEach((m) => {
+      for (let c = 0; c < 2; c++) {
+        if (cols[c].some((z) => Math.abs(z - m.z) < out.u(3.2))) continue;
+        cols[c].push(m.z);
+        levelMark(out, x + c * out.u(34), m.z, lvTxt(m.z), true, m.t);
+        return;
+      }
+    });
   }
 
   /* ================= 3D paviršių modelis ================= */
@@ -667,25 +702,26 @@
     if (eave != null) marks.push({ z: eave, t: 'Karnizas' });
     if (ridge != null) marks.push({ z: ridge, t: rt.flat ? (p.roof.type === 'terrace' ? 'Turėklai' : 'Parapetas') : 'Kraigas' });
     marks.sort((a, b) => a.z - b.z);
-    const xm = hMax + out.u(9);
-    const used = [];
-    marks.forEach((m) => {
-      if (used.some((z) => Math.abs(z - m.z) < out.u(3.2))) return;
-      used.push(m.z);
-      levelMark(out, xm, m.z, lvTxt(m.z), true, m.t);
-    });
+    placeMarks(out, marks, hMax + out.u(9));
     chain(out, marks.map((m) => m.z), { dir: 'v', at: hMin - out.u(9), from: hMin - out.u(3), side: 1 });
     // angų grandinė
-    const tk = [];
-    vis.forEach(({ f }) => {
-      if (f.base) return;
-      if (f.kind === 'win' || f.kind === 'door') { projFace(f, pr).forEach((q) => tk.push(q[0])); }
-      if (f.kind === 'wall' && f.P.length === 4 && Math.abs(f.P[0][2] - f.P[3][2]) > 1) { const P2 = projFace(f, pr); tk.push(P2[0][0], P2[1][0]); }
-    });
+    const tkOf = (only) => {
+      const t = [];
+      vis.forEach(({ f }) => {
+        if (f.base || (only != null && f.li !== only)) return;
+        if (f.kind === 'win' || f.kind === 'door') { projFace(f, pr).forEach((q) => t.push(q[0])); }
+        if (f.kind === 'wall' && f.P.length === 4 && Math.abs(f.P[0][2] - f.P[3][2]) > 1) { const P2 = projFace(f, pr); t.push(P2[0][0], P2[1][0]); }
+      });
+      return t.filter((v) => v >= hMin - 1 && v <= hMax + 1).concat([hMin, hMax]);
+    };
+    // visos angos; jei tekstai netelpa – tik 1 aukšto angos; jei ir tada netelpa – grandinės nėra
+    let tk = tkOf(null);
+    if (chainCrowded(out, tk)) tk = tkOf(0);
+    if (chainCrowded(out, tk)) tk = [];
     let zLow = TER;
     vis.forEach(({ f }) => { if (f.base) f.P.forEach((q) => { zLow = Math.min(zLow, q[2]); }); });
     if (zLow < TER) zLow -= out.u(2);
-    chain(out, tk.filter((v) => v >= hMin - 1 && v <= hMax + 1), { dir: 'h', at: zLow - out.u(9), from: zLow - out.u(1.5), side: -1 });
+    chain(out, tk, { dir: 'h', at: zLow - out.u(9), from: zLow - out.u(1.5), side: -1 });
     chain(out, [hMin, hMax], { dir: 'h', at: zLow - out.u(16), from: zLow - out.u(1.5), side: -1, h: TXT.m });
     return { out, info: { hMin, hMax, zMax, eave, ridge } };
   }
@@ -1080,12 +1116,7 @@
     else marks.push({ z: zOf(p, lowest) - 65, t: 'Pamatų padas' });
     marks.sort((a, b) => a.z - b.z);
     chain(out, marks.map((m) => m.z), { dir: 'v', at: hMin - out.u(9), from: hMin - out.u(3), side: 1 });
-    const used = [];
-    marks.forEach((m) => {
-      if (used.some((z) => Math.abs(z - m.z) < out.u(3.2))) return;
-      used.push(m.z);
-      levelMark(out, hMax + out.u(9), m.z, lvTxt(m.z), true, m.t);
-    });
+    placeMarks(out, marks, hMax + out.u(9));
     // horizontali grandinė – sienų kraštai pirmame (arba žemiausiame antžeminiame) aukšte
     const lh = levels.includes(0) ? 0 : lowest;
     const tk = [];
@@ -1363,7 +1394,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
     if (kind === 'plan') {
       body = planGroup(p, arg, S, r.info.clip || bb) + body;
     }
-    const pad = (S * 6) / 10;
+    const pad = (S * (opts.padMm != null ? opts.padMm : 6)) / 10;
     const vb = [bb.x0 - pad, -bb.y1 - pad, bb.w + pad * 2, bb.h + pad * 2];
     const pxPerCm = opts.pxPerCm || 0.6;
     const W = Math.round(vb[2] * pxPerCm), H = Math.round(vb[3] * pxPerCm);

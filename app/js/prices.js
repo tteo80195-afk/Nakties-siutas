@@ -202,7 +202,7 @@
     'SIL-03': E(12.5, 0.6, 0.02, 'm²', 'PIR plokštės, 5 cm sluoksnis'), // įvertinimas – patikrinti
     'SIL-04': E(3.2, 0.8, 0.03, 'm²', 'Stogo mineralinė vata, 5 cm sluoksnis'), // įvertinimas – patikrinti
     'SIL-05': E(2.8, 0.3, 0.01, 'm²', 'EPS 100 šiltinimas, 5 cm sluoksnis'), // įvertinimas – patikrinti
-    'SIL-06': E(3.8, 0.3, 0.01, 'm²', 'EPS 200 po pamatų plokšte, 5 cm sluoksnis'), // įvertinimas – patikrinti
+    'SIL-06': E(3.8, 0.3, 0.01, 'm²', 'EPS 150 po pamatų plokšte, 5 cm sluoksnis'), // įvertinimas – patikrinti
     'INZ-31': E(9500, 4500, 40, 'kompl.', 'Geoterminis šilumos siurblys su gręžiniais'), // įvertinimas – patikrinti
     'INZ-32': E(3600, 1200, 24, 'kompl.', 'Šilumos siurbliai oras–oras (3–4 vidiniai blokai)'), // įvertinimas – patikrinti
     'INZ-33': E(6500, 2000, 32, 'kompl.', 'Granulių katilas su bunkeriu, talpa ir dūmtraukiu'), // įvertinimas – patikrinti
@@ -211,6 +211,36 @@
     'GAR-01': E(90, 50, 1.5, 'm²', 'Pastogė automobiliui'),
     'GAR-02': E(300, 200, 6, 'm²', 'Ūkinis pastatas'),
   };
+  /* Inžinerinių sistemų kiekių kainos (engineering.js) – įvertinimas – patikrinti */
+  Object.assign(N.PRICES, {
+    'ELE-40': E(0.9, 2.2, 0.03, 'm', 'Kabelis 3×1,5 mm² su montavimu'), // įvertinimas – patikrinti
+    'ELE-41': E(1.3, 2.5, 0.03, 'm', 'Kabelis 3×2,5 mm² su montavimu'), // įvertinimas – patikrinti
+    'ELE-42': E(2.2, 1.8, 0.04, 'm', 'Kabelis 5×2,5 mm² su montavimu'), // įvertinimas – patikrinti
+    'ELE-43': E(5.5, 2.5, 0.05, 'm', 'Kabelis 5×6 mm² su montavimu'), // įvertinimas – patikrinti
+    'ELE-44': E(12, 8, 0.2, 'vnt', 'Automatinis jungiklis (grandinė)'), // įvertinimas – patikrinti
+    'ELE-45': E(45, 15, 0.3, 'vnt', 'Nuotėkio srovės relė 30 mA'), // įvertinimas – patikrinti
+    'ELE-46': E(450, 350, 8, 'kompl.', 'Elektros skydas, įžeminimas, viršįtampių apsauga'), // įvertinimas – patikrinti
+    'ELE-47': E(15, 30, 0.6, 'vnt', 'Galios išvadas prietaisui'), // įvertinimas – patikrinti
+    'ELE-48': E(8, 30, 0.8, 'vnt', 'Elektros taško montavimas (dėžutė, gofra, frezavimas)'), // įvertinimas – patikrinti
+    'INZ-60': E(2.2, 3.5, 0.08, 'm', 'PEX 16 vamzdis su izoliacija'), // įvertinimas – patikrinti
+    'INZ-61': E(3.5, 4, 0.1, 'm', 'PEX 20 vamzdis su izoliacija'), // įvertinimas – patikrinti
+    'INZ-62': E(4, 6, 0.12, 'm', 'Nuotekų vamzdis PP Ø50'), // įvertinimas – patikrinti
+    'INZ-63': E(9, 9, 0.2, 'm', 'Nuotekų vamzdis PP Ø110'), // įvertinimas – patikrinti
+    'INZ-64': E(220, 120, 3, 'kompl.', 'Vandens įvadas, skaitiklis ir kolektorius'), // įvertinimas – patikrinti
+    'INZ-65': E(45, 110, 2.5, 'vnt', 'Vandens ir nuotekų taškas'), // įvertinimas – patikrinti
+    'INZ-66': E(60, 60, 1.5, 'vnt', 'Stovo vėdinimo išvadas per stogą'), // įvertinimas – patikrinti
+    'INZ-67': E(90, 60, 1, 'vnt', 'Lauko neužšąlantis čiaupas'), // įvertinimas – patikrinti
+    'INZ-68': E(900, 400, 8, 'kompl.', 'Nuotekų perpumpavimo stotelė'), // įvertinimas – patikrinti
+    'INZ-70': E(2800, 500, 10, 'vnt', 'Rekuperatorius su automatika'), // įvertinimas – patikrinti
+    'INZ-71': E(18, 10, 0.25, 'm', 'Ortakis Ø160 su izoliacija'), // įvertinimas – patikrinti
+    'INZ-72': E(9, 9, 0.2, 'm', 'Ortakis Ø125'), // įvertinimas – patikrinti
+    'INZ-73': E(35, 15, 0.4, 'vnt', 'Difuzorius su reguliavimo vožtuvu'), // įvertinimas – patikrinti
+    'INZ-74': E(450, 350, 8, 'kompl.', 'Lauko grotelės, paskirstymo dėžės, slopintuvai'), // įvertinimas – patikrinti
+    'INZ-75': E(30, 25, 0.6, 'm', 'Natūralios ventiliacijos kanalas'), // įvertinimas – patikrinti
+    'INZ-76': E(25, 10, 0.3, 'vnt', 'Tiekimo vožtuvas lange'), // įvertinimas – patikrinti
+    'INZ-77': E(300, 100, 3, 'vnt', 'Grindinio šildymo kolektorius su pavaromis'), // įvertinimas – patikrinti
+    'INZ-78': E(70, 20, 0.5, 'vnt', 'Kambario termostatas'), // įvertinimas – patikrinti
+  });
   /** Kaina vienetui (€) su daugikliu. */
   N.unitPrice = (id, mult = 1) => {
     const p = id && N.PRICES[id];

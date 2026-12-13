@@ -140,13 +140,13 @@
       const D = N.Drawings, PXMM = 5.5;
       const fitS = (kind, arg, bw, bh) => {
         for (const S of [50, 100, 150, 200, 250, 300, 400]) {
-          const r = D.contentSVG(p, kind, arg, { S, pxPerCm: 1 });
+          const r = D.contentSVG(p, kind, arg, { S, pxPerCm: 1, padMm: 1 });
           if ((r.w * 10) / S <= bw && (r.h * 10) / S <= bh) return S;
         }
         return 400;
       };
       const place = async (kind, arg, S, x, y, bw, bh, title) => {
-        const r = D.contentSVG(p, kind, arg, { S, pxPerCm: (10 / S) * PXMM });
+        const r = D.contentSVG(p, kind, arg, { S, pxPerCm: (10 / S) * PXMM, padMm: 1 });
         const iw = r.w / PXMM, ih = r.h / PXMM;
         const png = await svgToPng(r.svg, r.w, r.h);
         doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
@@ -163,15 +163,15 @@
         doc.text(lt('Matmenys milimetrais, aukščiai metrais nuo ±0,000 (1 aukšto grindų).'), 14, 22);
       };
       try {
-        const bw = W - 28, bh = 76;
+        const bw = W - 28, bh = 81;
         for (const pair of [['S', 'N'], ['E', 'W']]) {
           const S = Math.max(...pair.map((sd) => fitS('elev', sd, bw, bh)));
           head('Fasadai');
-          await place('elev', pair[0], S, 14, 26, bw, bh, D.sideName(pair[0]));
-          await place('elev', pair[1], S, 14, 26 + bh + 16, bw, bh, D.sideName(pair[1]));
+          await place('elev', pair[0], S, 14, 25, bw, bh, D.sideName(pair[0]));
+          await place('elev', pair[1], S, 14, 25 + bh + 9, bw, bh, D.sideName(pair[1]));
         }
         for (const sec of D.sectionsFor(p)) {
-          const sh = H - 46;
+          const sh = H - 40;
           const S = fitS('sect', sec, bw, sh);
           head('Pjūvis ' + sec.name + '–' + sec.name);
           await place('sect', sec, S, 14, 26, bw, sh, 'Pjūvis ' + sec.name + '–' + sec.name + (sec.axis === 'x' ? ' (žiūrima į šiaurę)' : ' (žiūrima į vakarus)'));
@@ -201,6 +201,8 @@
     doc.setFontSize(12); row('Iš viso', N.fmtT(est.total), '', true);
     // plotai, energija ir normos
     if (N.Norms) { try { N.Norms.pdfPage(doc, p, lt); } catch (e) { console.warn('normų puslapis', e); } }
+    // inžinerinių sistemų planai ir kiekiai
+    if (N.Eng && N.Eng.pdfPages) { try { await N.Eng.pdfPages(doc, p, lt); } catch (e) { console.warn('inžinerijos lapai', e); } }
     return doc.output('blob');
   };
 })();

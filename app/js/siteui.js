@@ -1,0 +1,453 @@
+/* Namo konfigūratorius — sklypo reljefas, gatvė, kaimynai ir stogo langai: skydelis, įrankiai ir plano sluoksnis.
+   Įkeliama po app.js ir plan2d.js; praplečia N.App ir N.Plan2D metodus (be pakeitimų jų viduje).
+   Įrankiai: „Stoglangis“ (roofwin) ir „Aukščio taškas“ (epoint) – 3 žingsnyje „Išorė“.
+   Modelis aprašytas terrain.js. */
+(function () {
+  const N = window.N, A = N.App, P2 = N.Plan2D && N.Plan2D.prototype, T = N.Terrain, G = N.G, esc = N.esc;
+  if (!A || !P2 || !T) return;
+  const f1 = (v) => N.fmtN(v, 1);
+  const wrap = (obj, name, fn) => { const o = obj[name]; obj[name] = function (...a) { return fn.call(this, o, ...a); }; };
+  const KINDS = { roofwin: 1, epoint: 1 };
+
+  /* ---------- Stiliai (tik šio sluoksnio) ---------- */
+  const css = `
+  .t-cont{fill:none;stroke:light-dark(#9b8455,#b49a66);stroke-width:1px;vector-effect:non-scaling-stroke;opacity:.6;pointer-events:none}
+  .t-cont.maj{stroke-width:1.7px;opacity:.85}
+  .t-clab{fill:light-dark(#7a6334,#c9b07a);font-weight:600;pointer-events:none;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round}
+  .t-road{fill:light-dark(#5b5f66,#3e4248);pointer-events:none}
+  .t-walk{fill:light-dark(#cfcac0,#6a665f);pointer-events:none}
+  .t-lane{stroke:#fff;stroke-width:2px;stroke-dasharray:14 12;vector-effect:non-scaling-stroke;pointer-events:none}
+  .t-nb{fill:light-dark(rgba(110,110,110,.16),rgba(200,200,200,.12));stroke:light-dark(#9a9a9a,#777);stroke-width:1px;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;pointer-events:none}
+  .t-nbl,.t-stl{fill:light-dark(#7a7a7a,#aaa);pointer-events:none}
+  .t-stl{fill:#fff}
+  .t-ret{stroke:light-dark(#6d6d6d,#a3a3a3);stroke-width:4px;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+  .t-ep{cursor:move}
+  .t-ep circle{fill:light-dark(#fff,#24272b);stroke:#a0522d;stroke-width:1.6px;vector-effect:non-scaling-stroke}
+  .t-ep path{stroke:#a0522d;stroke-width:1.2px;vector-effect:non-scaling-stroke}
+  .t-ep text{fill:light-dark(#6b3a1a,#e8b48c);font-weight:700;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round}
+  .t-ep.on circle{stroke:#2d7ff9;stroke-width:3px}
+  .t-rw{fill:rgba(110,175,230,.28);stroke:#2a6fb0;stroke-width:1.6px;stroke-dasharray:6 3;vector-effect:non-scaling-stroke;cursor:move}
+  .t-rws{fill:none;stroke:#2a6fb0;stroke-width:1.1px;vector-effect:non-scaling-stroke;pointer-events:none}
+  .t-rw.bad{fill:rgba(220,60,60,.16);stroke:#d33}
+  .t-rw.on{stroke:#2d7ff9;stroke-width:3px;stroke-dasharray:none}
+  .t-rw.ghost{opacity:.65;pointer-events:none}
+  .t-rw.ro{pointer-events:none;fill:none}
+  .t-rwl{fill:#2a6fb0;font-weight:600;pointer-events:none;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px}
+  `;
+  const st = document.createElement('style');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  /* ---------- Pagalbinės ---------- */
+  const site = (p) => (p.site = p.site || {});
+  const topLevel = (p) => { const g = N.groundLevels(p); return g.length ? g[g.length - 1] : 0; };
+  const onRoof = (p, x, y) => N.levelPolys(p, topLevel(p)).some((q) => G.inPoly([x, y], q));
+  const hasBasement = (p) => p.levels.some((l) => l.idx < 0 && N.levelPolys(p, l.idx).length);
+  const isFlatRoof = (p) => !!(N.ROOF_TYPES[(p.roof || {}).type] || {}).flat;
+  const rwDefault = (p) => (isFlatRoof(p) ? 'dome-100' : 'sky-78x118');
+  const rwOk = (p, key) => { const d = N.ROOF_WIN[key]; return !!d && N.roofWinAllowed(p, d.kind); };
+  const ensureIds = (p) => (site(p).points || []).forEach((q) => { if (!q.id) q.id = N.uid('e'); });
+  const fmtM = (z) => T.fmtZ(z) + ' m';
+
+  /* ---------- App: modelio veiksmai ---------- */
+  A.rwPreset = null;
+  A.curRwPreset = function () {
+    const p = this.p;
+    if (!this.rwPreset || !rwOk(p, this.rwPreset)) this.rwPreset = rwDefault(p);
+    return this.rwPreset;
+  };
+  A.placeSite = function (t, w) {
+    const p = this.p;
+    if (this.locked) return this.lockedToast();
+    if (t === 'epoint') {
+      const S = T.siteOf(p);
+      if (w[0] < S.x || w[0] > S.x + S.w || w[1] < S.y || w[1] > S.y + S.d) { this.toast('Aukščio taškas turi būti sklype.'); return; }
+      const x = Math.round(w[0]), y = Math.round(w[1]);
+      const pt = { id: N.uid('e'), x, y, z: Math.round(T.natural(p, x, y) / 5) * 5 };
+      (site(p).points = site(p).points || []).push(pt);
+      site(p).slope = 'custom';
+      this.commit();
+      this.select({ kind: 'epoint', id: pt.id });
+      return;
+    }
+    if (t === 'roofwin') {
+      const key = this.curRwPreset(), d = N.ROOF_WIN[key];
+      if (!N.roofWinAllowed(p, d.kind)) { this.toast(d.kind === 'flat-dome' ? 'Kupolą galima dėti tik ant plokščio stogo.' : 'Stoglangiai ir frontonėliai dedami ant šlaitinio stogo.'); return; }
+      if (!onRoof(p, w[0], w[1])) { this.toast('Spustelėkite ant namo stogo – viršutinio aukšto ribose.'); return; }
+      const o = { id: N.uid('w'), x: Math.round(w[0]), y: Math.round(w[1]), preset: key, kind: d.kind, w: d.w };
+      if (d.h) o.h = d.h;
+      const R = p.roof;
+      (R.windows = Array.isArray(R.windows) ? R.windows : []).push(o);
+      this.commit();
+      this.select({ kind: 'roofwin', id: o.id });
+    }
+  };
+  A.applySlope = function (key) {
+    const p = this.p, s = site(p);
+    s.slope = key;
+    s.points = T.presetPoints(p, key);
+    if (key === 'flat') s.walkout = false;
+  };
+
+  /* ---------- App: pasirinkimas ---------- */
+  wrap(A, 'selObj', function (orig) {
+    const s = this.sel;
+    if (s && s.kind === 'roofwin') return N.roofWindows(this.p).find((q) => q.id === s.id) || null;
+    if (s && s.kind === 'epoint') return (site(this.p).points || []).find((q) => q.id === s.id) || null;
+    return orig.call(this);
+  });
+  wrap(A, 'deleteSel', function (orig) {
+    const s = this.sel;
+    if (!s || !KINDS[s.kind]) return orig.call(this);
+    if (this.locked) return this.lockedToast();
+    const p = this.p;
+    if (s.kind === 'roofwin') p.roof.windows = N.roofWindows(p).filter((q) => q.id !== s.id);
+    else { site(p).points = (site(p).points || []).filter((q) => q.id !== s.id); site(p).slope = 'custom'; }
+    this.sel = null;
+    this.commit();
+  });
+  wrap(A, 'duplicateSel', function (orig) {
+    const s = this.sel;
+    if (!s || s.kind !== 'roofwin') return orig.call(this);
+    const o = this.selObj();
+    if (!o) return;
+    const dir = N.roofSlopeDir(this.p, o.x, o.y);
+    const ax = dir ? [-dir[1], dir[0]] : [1, 0];
+    const c = Object.assign({}, o, { id: N.uid('w'), x: Math.round(o.x + ax[0] * ((o.w || 100) + 60)), y: Math.round(o.y + ax[1] * ((o.w || 100) + 60)) });
+    this.p.roof.windows.push(c);
+    this.commit();
+    this.select({ kind: 'roofwin', id: c.id });
+  });
+
+  /* ---------- App: skydelis ---------- */
+  function rwStatus(p, o) {
+    const fit = N.getRoofPlanes(p);
+    if (!N.roofWinAllowed(p, (N.ROOF_WIN[o.preset] || {}).kind)) return { bad: true, txt: isFlatRoof(p) ? 'Ant plokščio stogo tinka tik kupolas. Šis langas neįskaičiuotas.' : 'Kupolas tinka tik plokščiam stogui. Šis langas neįskaičiuotas.' };
+    if (!fit) return { bad: false, txt: '' };
+    if (fit.fits && fit.fits[o.id]) return { bad: false, txt: 'Įstatytas į stogą.' };
+    return { bad: true, txt: 'Netelpa šioje vietoje (per arti krašto, kraigo ar kito lango). Patraukite jį.' };
+  }
+  function presetChips(p, cur, attr) {
+    return '<div class="list">' + Object.entries(N.ROOF_WIN).filter(([, d]) => N.roofWinAllowed(p, d.kind)).map(([k, d]) =>
+      `<button class="${cur === k ? 'on' : ''}" data-${attr}="${k}"><b style="font-weight:500">${esc(d.name)}</b><span>${d.kind === 'dormer' ? 'plotis ' + d.w + ' cm' : d.w + ' × ' + d.h + ' cm'}</span></button>`).join('') + '</div>';
+  }
+  function panelRoofWin(app, o) {
+    const p = app.p, d = N.ROOF_WIN[o.preset] || {}, s = rwStatus(p, o);
+    const kindName = { skylight: 'Stoglangis', dormer: 'Frontonėlis', 'flat-dome': 'Plokščio stogo stoglangis' }[d.kind] || 'Stogo langas';
+    let h = `<div><h2>${esc(kindName)}</h2><h3>${esc(d.name || '')}</h3>`;
+    h += `<p class="mu">${d.kind === 'dormer' ? 'Plotis ' + d.w + ' cm, su langu, sienele ir stogeliu.' : 'Dydis ' + d.w + ' × ' + d.h + ' cm' + (d.kind === 'skylight' ? ', su šviesos šachta į kambario lubas.' : ', su pakėlimo rėmu.')}</p>`;
+    if (s.txt) h += `<div class="${s.bad ? 'warn' : 'note'}">${esc(s.txt)}</div>`;
+    h += '</div>';
+    h += `<div><h2>Keisti tipą</h2>${presetChips(p, o.preset, 'rwset')}</div>`;
+    h += `<div class="row"><button class="btn" data-act="dup">Kopijuoti šalia</button><button class="btn danger" data-act="del">Ištrinti</button></div>`;
+    h += `<p class="mu">Vilkite stoglangį plane, kad perkeltumėte. Delete – ištrinti.</p>`;
+    return h;
+  }
+  function panelPoint(app, o) {
+    const p = app.p;
+    const nat = T.ground(p, o.x, o.y);
+    let h = `<div><h2>Aukščio taškas</h2><h3>${esc(fmtM(o.z))}</h3>`;
+    h += `<label class="f">Žemės aukštis, m (±0,00 – 1 aukšto grindys)<input id="f-epz" type="number" step="0.05" min="-20" max="20" value="${(o.z / 100).toFixed(2)}"></label>`;
+    h += `<div class="chips">${[-50, -10, 10, 50].map((d) => `<button class="chip" data-epdz="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)} cm</button>`).join('')}</div>`;
+    if (Math.abs(nat - o.z) > 4) h += `<p class="mu">Po žemės darbų čia bus ${esc(fmtM(nat))}.</p>`;
+    h += `</div><div class="row"><button class="btn danger" data-act="del">Ištrinti tašką</button></div>`;
+    h += `<p class="mu">Taškus galima tempti. Tarp taškų žemė išlyginama tolygiai, plane rodomos horizontalės.</p>`;
+    return h;
+  }
+  wrap(A, 'panelSel', function (orig) {
+    const s = this.sel;
+    if (s && KINDS[s.kind]) {
+      const o = this.selObj();
+      if (!o) { this.sel = null; return this.panelExt(); }
+      return s.kind === 'roofwin' ? panelRoofWin(this, o) : panelPoint(this, o);
+    }
+    return orig.call(this);
+  });
+  function toolPanel(app, t) {
+    const p = app.p;
+    let h = `<div><h2>Įrankis</h2><h3>${t === 'roofwin' ? 'Stoglangis' : 'Aukščio taškas'}</h3><p class="mu">${t === 'roofwin' ? 'Spustelėkite ant stogo. Stoglangis pats prisitaiko prie šlaito, o kambaryje po juo atsiranda šviesos šachta.' : 'Spustelėkite sklype. Taškas gauna esamą žemės aukštį – pakeiskite jį dešinėje.'}</p></div>`;
+    if (t === 'roofwin') {
+      const anyOk = Object.values(N.ROOF_WIN).some((d) => N.roofWinAllowed(p, d.kind));
+      if (!anyOk) h += `<div class="warn">Šiam stogui stogo langų parinkti negalima. Pakeiskite stogo tipą.</div>`;
+      else h += `<div><h2>Tipas</h2>${presetChips(p, app.curRwPreset(), 'rwpre')}<p class="mu">${isFlatRoof(p) ? 'Plokščiam stogui – kupoliniai stoglangiai.' : 'Stoglangiai – VELUX tipo dydžiai; frontonėlis – langas su savo stogeliu.'}</p></div>`;
+    } else h += presetBlock(app);
+    h += `<div class="row"><button class="btn" data-act="tool-select">Baigti (Esc)</button></div>`;
+    return h;
+  }
+  function presetChips2(app) {
+    const s = site(app.p);
+    const cur = s.points && s.points.length ? s.slope || 'custom' : 'flat';
+    return `<div class="chips">${Object.entries(N.SLOPE_PRESETS).map(([k, v]) => `<button class="chip${cur === k ? ' on' : ''}" data-sslope="${k}">${esc(v.name)}</button>`).join('')}</div>` +
+      (cur === 'custom' ? '<p class="mu">Reljefas pakeistas rankiniu būdu (aukščio taškais).</p>' : '');
+  }
+  const presetBlock = (app) => `<div><h2>Reljefo šablonas</h2>${presetChips2(app)}</div>`;
+  function sitePanel(app) {
+    const p = app.p, s = site(p), R = p.roof;
+    const wins = N.roofWindows(p);
+    let h = `<div><h2>Stogo langai</h2>`;
+    if (wins.length) {
+      h += '<div class="list">' + wins.map((o) => { const d = N.ROOF_WIN[o.preset] || {}; const st2 = rwStatus(p, o); return `<button data-srw="${o.id}"><b style="font-weight:500">${esc(d.name || 'Stogo langas')}</b><span${st2.bad ? ' style="color:#d33"' : ''}>${st2.bad ? 'netelpa' : d.kind === 'dormer' ? d.w + ' cm' : d.w + '×' + d.h}</span></button>`; }).join('') + '</div>';
+    } else h += `<p class="mu">${isFlatRoof(p) ? 'Plokščiam stogui galima pridėti kupolinių stoglangių.' : 'Pridėkite stoglangių ar frontonėlį – palėpė bus šviesesnė.'}</p>`;
+    h += `<div class="row"><button class="btn" data-act="tool-roofwin">Pridėti stogo langą</button></div></div>`;
+    // reljefas
+    const I = T.info(p);
+    h += `<div><h2>Reljefas</h2>${presetChips2(app)}`;
+    h += `<h2 style="margin-top:12px">Gatvė</h2><div class="chips"><button class="chip${!s.street ? ' on' : ''}" data-sstreet="">Nerodyti</button>${Object.entries(N.STREET_SIDES).map(([k, v]) => `<button class="chip${s.street === k ? ' on' : ''}" data-sstreet="${k}">${esc(v)}</button>`).join('')}</div>`;
+    h += `<label class="f"><span><input type="checkbox" id="f-snb" ${s.neighbors ? 'checked' : ''}> Rodyti kaimyninius namus</span></label>`;
+    if (hasBasement(p)) h += `<label class="f"><span><input type="checkbox" id="f-swo" ${s.walkout ? 'checked' : ''} ${I.flat ? 'disabled' : ''}> Rūsio išėjimas į kiemą (žemoje pusėje)</span></label>${I.flat ? '<p class="mu">Išėjimui į kiemą reikia nuolydžio – pasirinkite šlaito šabloną.</p>' : ''}`;
+    if (!I.flat || I.zb != null) {
+      const ew = T.earthworks(p), rw = T.retainingWalls(p);
+      const rwl = rw.reduce((a, w) => a + G.dist(w.a, w.b), 0) / 100;
+      const c = T.contours(p);
+      h += `<div class="kpi" style="margin-top:10px"><div><b>${f1(ew.cut)} m³</b><span>iškasa</span></div><div><b>${f1(ew.fill)} m³</b><span>užpylimas</span></div>${rwl > 0.4 ? `<div><b>${f1(rwl)} m</b><span>atraminės sienutės</span></div>` : ''}${c.step ? `<div><b>${f1((c.zmax - c.zmin) / 100)} m</b><span>aukščių skirtumas</span></div>` : ''}</div>`;
+      const fnd = (p.exterior || {}).foundation || 'PAM-01';
+      const tip = hasBasement(p) ? (s.walkout ? 'Rūsys atidengtas žemoje pusėje – jį galima naudoti kaip pilną aukštą su langais ir durimis.' : 'Rūsys įkastas; žemoje pusėje matosi aukštesnis cokolis.')
+        : fnd === 'PAM-03' ? 'Poliai: žemė po namu nekeičiama, mažiausiai žemės darbų šlaite.'
+        : fnd === 'PAM-02' ? 'Plokštė šlaite: aikštelė išlyginama, žemoje pusėje reikia daugiau užpylimo.'
+        : 'Juostiniai pamatai: žemoje pusėje cokolis aukštesnis (cokolinis aukštas).';
+      h += `<p class="mu">${tip} Horizontalės kas ${c.step || 25} cm.</p>`;
+    }
+    h += `<div class="row"><button class="btn" data-act="tool-epoint">Aukščio taškas</button></div></div>`;
+    return h;
+  }
+  wrap(A, 'panelExt', function (orig) {
+    const t = this.plan.tool;
+    if (KINDS[t]) return toolPanel(this, t);
+    return orig.call(this) + sitePanel(this);
+  });
+
+  wrap(A, 'setTool', function (orig, t, opt) {
+    if (KINDS[t] && this.sel) { this.sel = null; if (this.v3) this.v3.select(null); this.renderMini(); }
+    return orig.call(this, t, opt);
+  });
+
+  /* ---------- App: skydelio veiksmai ---------- */
+  wrap(A, 'panelClick', function (orig, e) {
+    const b = e.target.closest('button');
+    const d = b ? b.dataset : {};
+    const mine = d.sslope != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
+    if (!mine) return orig.call(this, e);
+    const p = this.p;
+    if (d.srw) return this.select({ kind: 'roofwin', id: d.srw });
+    if (d.rwpre) { this.rwPreset = d.rwpre; this.renderPanel(); this.plan.render(); return; }
+    if (this.locked) return this.lockedToast();
+    if (d.sslope != null) { this.applySlope(d.sslope); return this.commit(); }
+    if (d.sstreet != null) {
+      const s = site(p);
+      s.street = d.sstreet || null;
+      if (['street', 'yard', 'slope10', 'slope20'].includes(s.slope)) s.points = T.presetPoints(p, s.slope);
+      return this.commit();
+    }
+    const o = this.selObj();
+    if (!o) return;
+    if (d.rwset) { const def = N.ROOF_WIN[d.rwset]; o.preset = d.rwset; o.kind = def.kind; o.w = def.w; if (def.h) o.h = def.h; else delete o.h; this.rwPreset = d.rwset; return this.commit(); }
+    if (d.epdz) { o.z = Math.round(o.z + +d.epdz); site(p).slope = 'custom'; return this.commit(); }
+  });
+  wrap(A, 'panelInput', function (orig, e, live) {
+    const el = e.target, id = el.id, p = this.p;
+    if (id !== 'f-snb' && id !== 'f-swo' && id !== 'f-epz') return orig.call(this, e, live);
+    if (live && id === 'f-epz') return;
+    if (this.locked) return this.lockedToast();
+    if (id === 'f-snb') { site(p).neighbors = el.checked; return this.commit(); }
+    if (id === 'f-swo') { site(p).walkout = el.checked; return this.commit(); }
+    const o = this.selObj();
+    const v = parseFloat(String(el.value).replace(',', '.'));
+    if (o && isFinite(v)) { o.z = Math.round(Math.max(-2000, Math.min(2000, v * 100))); site(p).slope = 'custom'; this.commit(); }
+  });
+
+  /* 3D perskaičiavo stogo langų vietas → atnaujinti planą ir sąmatą. */
+  const setRP = N.setRoofPlanes;
+  N.setRoofPlanes = function (p, data) {
+    setRP(p, data);
+    if (A.p === p) {
+      A._est = null; A._estRev = null;
+      if (A.plan && A.step === 'ext') {
+        A.plan.renderSoon();
+        clearTimeout(A._rwPanel);
+        const ae = document.activeElement;
+        const busy = ae && ae.closest && ae.closest('#pb') && /INPUT|SELECT|TEXTAREA/.test(ae.tagName);
+        if (N.roofWindows(p).length && !busy && !KINDS[A.plan.tool] && (A.sel ? A.sel.kind === 'roofwin' : true)) A._rwPanel = setTimeout(() => A.renderPanel(), 30);
+      }
+    }
+  };
+
+  /* ---------- Planas ---------- */
+  wrap(P2, 'hit', function (orig, e) {
+    const el = e.target.closest && e.target.closest('[data-k]');
+    if (el && (el.dataset.k === 'rw' || el.dataset.k === 'ep')) return { kind: el.dataset.k === 'rw' ? 'roofwin' : 'epoint', id: el.dataset.id };
+    return orig.call(this, e);
+  });
+  wrap(P2, 'down', function (orig, e) {
+    const t = this.tool;
+    if (!KINDS[t] || this.app.locked || e.button === 1 || e.button === 2 || this.spaceDown) return orig.call(this, e);
+    this.svg.setPointerCapture(e.pointerId);
+    const w = this.toWorld(e);
+    this.cursor = w;
+    const h = this.hit(e);
+    if (h && KINDS[h.kind]) return startMove(this, h, w);
+    this.app.placeSite(t, w);
+  });
+  function startMove(pl, h, w) {
+    pl.app.select(h);
+    const o = pl.app.selObj();
+    if (!o) return;
+    pl.drag = { type: h.kind === 'roofwin' ? 'moverw' : 'moveep', id: h.id, start: w, orig: { x: o.x, y: o.y }, moved: false };
+  }
+  wrap(P2, 'downSelect', function (orig, e, w) {
+    const h = this.hit(e);
+    if (h && KINDS[h.kind]) return startMove(this, h, w);
+    return orig.call(this, e, w);
+  });
+  wrap(P2, 'move', function (orig, e) {
+    const d = this.drag;
+    if (!d || (d.type !== 'moverw' && d.type !== 'moveep')) {
+      const r = orig.call(this, e);
+      if (!d && this.tool === 'roofwin') this.renderSoon();
+      return r;
+    }
+    const w = this.toWorld(e);
+    this.cursor = w;
+    this.app.onCursor(w);
+    const o = this.app.selObj();
+    if (!o) return;
+    let x = Math.round(d.orig.x + w[0] - d.start[0]), y = Math.round(d.orig.y + w[1] - d.start[1]);
+    if (d.type === 'moveep') {
+      const S = T.siteOf(this.p);
+      x = Math.max(S.x, Math.min(S.x + S.w, x)); y = Math.max(S.y, Math.min(S.y + S.d, y));
+    } else if (!onRoof(this.p, x, y)) return;
+    if (x === o.x && y === o.y) return;
+    o.x = x; o.y = y; d.moved = true;
+    this.app.changed(true);
+  });
+  wrap(P2, 'up', function (orig, e) {
+    const d = this.drag;
+    if (!d || (d.type !== 'moverw' && d.type !== 'moveep')) return orig.call(this, e);
+    this.drag = null;
+    if (d.moved) { if (d.type === 'moveep') site(this.p).slope = 'custom'; this.app.commit(); }
+    this.render();
+  });
+
+  /* Sluoksnis: horizontalės, gatvė, kaimynai, atraminės sienutės, taškai, stogo langai. */
+  const contCache = new WeakMap();
+  const contoursOf = (p) => { const c = contCache.get(p); if (c && c.rev === p._rev) return c.v; const v = T.contours(p); contCache.set(p, { rev: p._rev, v }); return v; };
+  function rwFoot(p, o) {
+    const fit = N.getRoofPlanes(p);
+    if (fit && fit.fits && fit.fits[o.id]) return fit.fits[o.id].foot;
+    const d = N.ROOF_WIN[o.preset] || {};
+    const W = +o.w || d.w || 78, H = d.kind === 'dormer' ? 150 : +o.h || d.h || 118;
+    const dir = d.kind === 'flat-dome' ? null : N.roofSlopeDir(p, o.x, o.y);
+    const v = dir || [0, 1], u = [-v[1], v[0]];
+    // plane: išilgai šlaito matomas trumpesnis (projekcija)
+    const hh = d.kind === 'flat-dome' ? H / 2 : (H * 0.8) / 2, ww = W / 2;
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [o.x + u[0] * a * ww + v[0] * b * hh, o.y + u[1] * a * ww + v[1] * b * hh]);
+  }
+  function rwSvg(p, o, cls, s, extra) {
+    const d = N.ROOF_WIN[o.preset] || {};
+    const f = rwFoot(p, o);
+    const pts = f.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+    let sym = '';
+    const c = [(f[0][0] + f[2][0]) / 2, (f[0][1] + f[2][1]) / 2];
+    if (d.kind === 'flat-dome') {
+      const r = Math.min(G.dist(f[0], f[1]), G.dist(f[1], f[2])) * 0.36;
+      sym = `<circle class="t-rws" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${r.toFixed(1)}"/>`;
+    } else if (d.kind === 'dormer') {
+      // trikampis – frontonėlio stogelis žiūri žemyn šlaitu
+      const fit = N.getRoofPlanes(p);
+      const dir = (fit && fit.fits && fit.fits[o.id] && fit.fits[o.id].dir) || N.roofSlopeDir(p, o.x, o.y) || [0, 1];
+      const u = [-dir[1], dir[0]], L = Math.min(G.dist(f[0], f[1]), G.dist(f[1], f[2])) * 0.38;
+      const A1 = [c[0] - dir[0] * L, c[1] - dir[1] * L], B1 = [c[0] + dir[0] * L * 0.6 + u[0] * L, c[1] + dir[1] * L * 0.6 + u[1] * L], C1 = [c[0] + dir[0] * L * 0.6 - u[0] * L, c[1] + dir[1] * L * 0.6 - u[1] * L];
+      sym = `<path class="t-rws" d="M${B1[0].toFixed(1)} ${B1[1].toFixed(1)}L${A1[0].toFixed(1)} ${A1[1].toFixed(1)}L${C1[0].toFixed(1)} ${C1[1].toFixed(1)}"/>`;
+    } else {
+      sym = `<path class="t-rws" d="M${f[0][0].toFixed(1)} ${f[0][1].toFixed(1)}L${f[2][0].toFixed(1)} ${f[2][1].toFixed(1)}M${f[1][0].toFixed(1)} ${f[1][1].toFixed(1)}L${f[3][0].toFixed(1)} ${f[3][1].toFixed(1)}"/>`;
+    }
+    return `<g${extra || ''}><polygon class="t-rw ${cls}" points="${pts}"/>${sym}</g>`;
+  }
+  function layer(pl) {
+    const p = pl.p, app = pl.app, s = pl.view.s;
+    const S = T.siteOf(p), sd = site(p);
+    const ext = app.step === 'ext';
+    const fz = (px) => (px / s).toFixed(1);
+    let under = '', over = '';
+    if (pl.li === 0 && ext) {
+      // gatvė
+      if (sd.street) {
+        const side = sd.street, far = 3000;
+        const band = (a, b, cls) => {
+          if (side === 'S') return `<rect class="${cls}" x="${S.x - far}" y="${S.y + S.d + a}" width="${S.w + 2 * far}" height="${b - a}"/>`;
+          if (side === 'N') return `<rect class="${cls}" x="${S.x - far}" y="${S.y - b}" width="${S.w + 2 * far}" height="${b - a}"/>`;
+          if (side === 'E') return `<rect class="${cls}" x="${S.x + S.w + a}" y="${S.y - far}" width="${b - a}" height="${S.d + 2 * far}"/>`;
+          return `<rect class="${cls}" x="${S.x - b}" y="${S.y - far}" width="${b - a}" height="${S.d + 2 * far}"/>`;
+        };
+        under += band(10, 210, 't-walk') + band(225, 925, 't-road');
+        const m = 575;
+        const ln = side === 'S' ? [S.x - far, S.y + S.d + m, S.x + S.w + far, S.y + S.d + m] : side === 'N' ? [S.x - far, S.y - m, S.x + S.w + far, S.y - m] : side === 'E' ? [S.x + S.w + m, S.y - far, S.x + S.w + m, S.y + S.d + far] : [S.x - m, S.y - far, S.x - m, S.y + S.d + far];
+        under += `<line class="t-lane" x1="${ln[0]}" y1="${ln[1]}" x2="${ln[2]}" y2="${ln[3]}"/>`;
+        const lc = side === 'S' ? [S.x + S.w / 2, S.y + S.d + 450] : side === 'N' ? [S.x + S.w / 2, S.y - 680] : side === 'E' ? [S.x + S.w + 680, S.y + S.d / 2] : [S.x - 450, S.y + S.d / 2];
+        under += `<text class="t-stl" x="${lc[0]}" y="${lc[1]}" text-anchor="middle" style="font-size:${fz(12)}px">Gatvė</text>`;
+      }
+      if (sd.neighbors) {
+        const side = sd.street || 'S', cx = S.x + S.w / 2, cy = S.y + S.d / 2;
+        const spots = side === 'S' || side === 'N' ? [[S.x - 1100, cy, 'y'], [S.x + S.w + 1100, cy, 'y'], [cx, side === 'S' ? S.y - 1100 : S.y + S.d + 1100, 'x']] : [[cx, S.y - 1100, 'x'], [cx, S.y + S.d + 1100, 'x'], [side === 'E' ? S.x - 1100 : S.x + S.w + 1100, cy, 'y']];
+        spots.forEach(([x, y, ax]) => {
+          const w = ax === 'x' ? 1200 : 900, d = ax === 'x' ? 900 : 1200;
+          under += `<rect class="t-nb" x="${x - w / 2}" y="${y - d / 2}" width="${w}" height="${d}"/><text class="t-nbl" x="${x}" y="${y}" text-anchor="middle" style="font-size:${fz(11)}px">Kaimynų namas</text>`;
+        });
+      }
+      // horizontalės
+      const c = contoursOf(p);
+      if (c.step) {
+        const by = {};
+        c.segs.forEach(([a, b, lv]) => { (by[lv] = by[lv] || []).push([a, b]); });
+        Object.entries(by).forEach(([lv, segs]) => {
+          const maj = Math.round(+lv) % (c.step * 4) === 0;
+          under += `<path class="t-cont${maj ? ' maj' : ''}" d="${segs.map(([a, b]) => `M${a[0].toFixed(0)} ${a[1].toFixed(0)}L${b[0].toFixed(0)} ${b[1].toFixed(0)}`).join('')}"/>`;
+          // užrašas ties dešiniausia atkarpa
+          let best = segs[0];
+          segs.forEach((q) => { if (q[0][0] + q[1][0] > best[0][0] + best[1][0]) best = q; });
+          const mx = (best[0][0] + best[1][0]) / 2, my = (best[0][1] + best[1][1]) / 2;
+          under += `<text class="t-clab" x="${(mx - 8 / s).toFixed(0)}" y="${(my - 4 / s).toFixed(0)}" text-anchor="end" style="font-size:${fz(10)}px">${T.fmtZ(+lv)}</text>`;
+        });
+      }
+      // atraminės sienutės
+      T.retainingWalls(p).forEach((w) => { under += `<line class="t-ret" x1="${w.a[0].toFixed(0)}" y1="${w.a[1].toFixed(0)}" x2="${w.b[0].toFixed(0)}" y2="${w.b[1].toFixed(0)}"/>`; });
+      // aukščio taškai
+      ensureIds(p);
+      const sel = app.sel;
+      (sd.points || []).forEach((q) => {
+        const on = sel && sel.kind === 'epoint' && sel.id === q.id;
+        const r = 6 / s;
+        over += `<g class="t-ep${on ? ' on' : ''}" data-k="ep" data-id="${q.id}" transform="translate(${q.x} ${q.y})"><circle r="${r.toFixed(2)}"/><path d="M${(-r * 1.8).toFixed(2)} 0H${(r * 1.8).toFixed(2)}M0 ${(-r * 1.8).toFixed(2)}V${(r * 1.8).toFixed(2)}"/><text x="${(r * 1.9).toFixed(2)}" y="${(-r * 1.2).toFixed(2)}" style="font-size:${fz(11)}px">${T.fmtZ(q.z)}</text></g>`;
+      });
+    }
+    // stogo langai: 3 žingsnyje – aktyvūs; kitur – tik viršutiniame aukšte, punktyru
+    const wins = N.roofWindows(p);
+    const top = topLevel(p);
+    if (wins.length && (ext || pl.li === top)) {
+      const sel = app.sel;
+      const fit = N.getRoofPlanes(p);
+      wins.forEach((o) => {
+        const on = sel && sel.kind === 'roofwin' && sel.id === o.id;
+        const bad = !N.roofWinAllowed(p, (N.ROOF_WIN[o.preset] || {}).kind) || (fit && fit.fits && !fit.fits[o.id]);
+        over += rwSvg(p, o, (ext ? '' : 'ro ') + (on ? 'on ' : '') + (bad ? 'bad' : ''), s, ext ? ` data-k="rw" data-id="${o.id}"` : '');
+      });
+    }
+    if (ext && pl.tool === 'roofwin' && pl.cursor && !pl.drag) {
+      const key = app.curRwPreset(), d = N.ROOF_WIN[key];
+      const g = { id: '_ghost', x: pl.cursor[0], y: pl.cursor[1], preset: key, w: d.w, h: d.h };
+      const ok = N.roofWinAllowed(p, d.kind) && onRoof(p, g.x, g.y);
+      over += rwSvg(p, g, 'ghost' + (ok ? '' : ' bad'), s, '');
+    }
+    return { under, over };
+  }
+  wrap(P2, 'render', function (orig) {
+    orig.call(this);
+    if (!this.p) return;
+    let L;
+    try { L = layer(this); } catch (e) { console.error('siteui layer', e); return; }
+    if (!L.under && !L.over) return;
+    const g = this.svg.querySelector(':scope > g');
+    if (!g) return;
+    if (L.under) g.insertAdjacentHTML('afterbegin', L.under);
+    if (L.over) g.insertAdjacentHTML('beforeend', L.over);
+  });
+})();
