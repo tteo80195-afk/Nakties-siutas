@@ -4,7 +4,7 @@
   const N = window.N;
   const DXF = (N.DXF = {});
   const LAYERS = [
-    ['0', 7], ['SIENOS', 7], ['ANGOS', 4], ['MATMENYS', 3], ['TEKSTAS', 2], ['BALDAI', 8], ['FASADAI', 5], ['PJUVIAI', 1], ['APLINKA', 94],
+    ['0', 7], ['SIENOS', 7], ['ANGOS', 4], ['MATMENYS', 3], ['TEKSTAS', 2], ['BALDAI', 8], ['FASADAI', 5], ['PJUVIAI', 1], ['APLINKA', 94], ['UZPILDAS', 9],
   ];
   // Tekstas rašomas Baltic (Windows-1257) koduote – $DWGCODEPAGE ANSI_1257
   const CP = { 'Ą': 0xc0, 'ą': 0xe0, 'Č': 0xc8, 'č': 0xe8, 'Ę': 0xc6, 'ę': 0xe6, 'Ė': 0xcb, 'ė': 0xeb, 'Į': 0xc1, 'į': 0xe1, 'Š': 0xd0, 'š': 0xf0, 'Ų': 0xd8, 'ų': 0xf8, 'Ū': 0xdb, 'ū': 0xfb, 'Ž': 0xde, 'ž': 0xfe, '–': 0x96, '—': 0x97, '„': 0x84, '“': 0x93, '”': 0x94, '±': 0xb1, '²': 0xb2, '°': 0xb0, '×': 0xd7, '·': 0xb7, '…': 0x85, '’': 0x92, 'Ä': 0xc4, 'ä': 0xe4, 'Ö': 0xd6, 'ö': 0xf6, 'Ü': 0xdc, 'ü': 0xfc };
@@ -59,6 +59,17 @@
     function emit(out, dx, dy) {
       for (const e of out.a) {
         if (e.t === 'pl') {
+          if (e.noDxf) continue;
+          if (e.solid) {
+            // R12 neturi HATCH – sienų užpildas SOLID keturkampiais (sluoksnis UZPILDAS)
+            if (e.pts.length === 3 || e.pts.length === 4) {
+              const q = e.pts.map((v) => [v[0] + dx, v[1] + dy]);
+              const o = q.length === 4 ? [q[0], q[1], q[3], q[2]] : [q[0], q[1], q[2], q[2]];
+              put(0, 'SOLID', 8, e.L || 'UZPILDAS', 10, f(o[0][0]), 20, f(o[0][1]), 30, '0', 11, f(o[1][0]), 21, f(o[1][1]), 31, '0', 12, f(o[2][0]), 22, f(o[2][1]), 32, '0', 13, f(o[3][0]), 23, f(o[3][1]), 33, '0');
+              q.forEach((v) => grow(v[0], v[1]));
+            }
+            continue;
+          }
           if (e.st === 'none' && !e.c) continue;
           if (e.st === 'none' && e.pat === 'earth') continue;
           const L = e.L && e.L !== '0' ? e.L : 'FASADAI';

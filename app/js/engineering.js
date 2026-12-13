@@ -73,7 +73,7 @@
     const bl = new Map(edges.map((e) => [e, []]));
     its.forEach((it) => {
       const c = N.ITEMS[it.cat];
-      if (!c || c.ceiling || c.stairs || NOBLOCK.has(c.model)) return;
+      if (!c || c.ceiling || NOBLOCK.has(c.model)) return;
       const dm = N.itemDims(it);
       const fp = G.itemPts(it, dm.w, dm.d);
       edges.forEach((e) => {
@@ -139,7 +139,8 @@
     const g0 = levels.includes(0) ? 0 : levels.find((i) => i >= 0) != null ? levels.find((i) => i >= 0) : levels[0];
     const order = [0, -1, 1, -2, 2].filter((i) => levels.includes(i));
     const inside = (li, q) => (L[li] ? L[li].rooms.some((R) => G.inPoly(q, R.r.pts)) : false);
-    return { p, levels, L, U: utilities(p), g0, order, inside, outdoor: p.rooms.filter((r) => N.isOutdoor(r) && r.level === 0) };
+    const inExtWall = (li, q) => (L[li] ? L[li].g.raw.some((sg) => sg.ext && G.proj(sg.a, sg.b, q).d < p.settings.extWall / 2 - 1) : false);
+    return { p, levels, L, U: utilities(p), g0, order, inside, inExtWall, outdoor: p.rooms.filter((r) => N.isOutdoor(r) && r.level === 0) };
   }
   function pickRoom(C, prefs) {
     for (const t of prefs) for (const li of C.order) { const R = C.L[li].rooms.find((q) => q.type === t); if (R) return R; }
@@ -180,7 +181,7 @@
       const t = N.clamp(best.pr.t, 0, 1);
       const q = lerp(best.s.a, best.s.b, t);
       best.s.cuts.push({ t, q });
-      at[A.key] = { q, d: best.pr.d, pt: A.pt };
+      at[A.key] = { q, d: best.pr.d, pt: A.pt, ext: best.s.ext };
     });
     const nodes = new Map();
     const node = (q) => {
@@ -269,8 +270,20 @@
     const off = (t / 2 + base) * sign;
     const ext = Math.abs(off);
     const a = [E.a[0] - ux * ext + nx * off, E.a[1] - uy * ext + ny * off], b = [E.b[0] + ux * ext + nx * off, E.b[1] + uy * ext + ny * off];
-    // jei pratęsta už pastato ribų – nepratęsiame
-    return [C.inside(li, a) ? a : [E.a[0] + nx * off, E.a[1] + ny * off], C.inside(li, b) ? b : [E.b[0] + nx * off, E.b[1] + ny * off]];
+    // jei pratęsta į išorinę sieną ar už pastato – nepratęsiame
+    const ok = (q) => C.inside(li, q) && !C.inExtWall(li, q);
+    return [ok(a) ? a : [E.a[0] + nx * off, E.a[1] + ny * off], ok(b) ? b : [E.b[0] + nx * off, E.b[1] + ny * off]];
+  }
+  /** Atšaka nuo sienos paviršiaus iki taško (ne nuo sienos ašies); shift – poslinkis šonu. */
+  function stub(C, a, end, base, shift = 0) {
+    const S = C.p.settings;
+    const t = a.ext ? S.extWall : S.intWall;
+    const d = G.dist(a.q, end);
+    if (d < 1) return [a.q, end];
+    const dir = mulv(sub(end, a.q), 1 / d);
+    const sh = mulv([-dir[1], dir[0]], shift);
+    const k = Math.min(d, t / 2 + base);
+    return [add2(add2(a.q, mulv(dir, k)), sh), add2(end, sh)];
   }
   /** Sujungia kolinearias to paties tipo linijas į vientisas atkarpas. */
   function mergeLines(lines) {
@@ -569,8 +582,8 @@
     const gar = C.L[C.g0] && C.L[C.g0].rooms.find((R) => R.type === 'garage');
     if (gar) {
       const car = gar.its.find((i) => i.cat === 'car');
-      if (car) ded(gar, [car.x, car.y], 'ev', { z: 120 });
-      else { const sp = interiorSpot(gar); wallPt(gar, sp.e, sp.s, { t: 'ded', key: 'ev', z: 120 }); }
+      const sp = interiorSpot(gar, car ? [car.x, car.y] : null);
+      wallPt(gar, sp.e, sp.s, { t: 'ded', key: 'ev', z: 120 });
     } else {
       const dw = C.outdoor.find((z) => z.type === 'driveway');
       if (dw) {
@@ -704,11 +717,24 @@
     return { li: R.li, room: R.r.id, R, man: ePt(sp.e, sp.s, 6), dhw: ePt(sp.e, N.clamp(s2, 30, sp.e.len - 30), 30), ang: eAng(sp.e), e: sp.e };
   }
   /** Stovo vieta: drėgnos patalpos kampas virš/po šaltiniu, kuris yra pastato viduje visuose aukštuose. */
+  /** Vidiniai patalpų kampai (15 cm nuo sienų paviršių) – stovams ir šachtoms. */
+  function corners(R, off = 12) {
+    const out = [], E = R.edges, n = E.length;
+    for (let i = 0; i < n; i++) {
+      const e = E[i], e2 = E[(i + 1) % n];
+      if (G.dist(e.b, e2.a) > 2) continue;
+      const cr = e.u[0] * e2.u[1] - e.u[1] * e2.u[0];
+      if (cr <= 0.1) continue; // tik išgaubti kampai
+      out.push(add2(add2(e.b, mulv(e.n, e.t / 2 + off)), mulv(e2.n, e2.t / 2 + off)));
+    }
+    return out;
+  }
+  const insideStrict = (C, li, q) => indoor(C.p, li).some((r) => G.inPoly(q, r.pts));
   function stackSpot(C, from, lvls, near, fx) {
     const cand = [];
-    lvls.forEach((li) => C.L[li].rooms.filter((R) => R.T.wet || R.type === 'kitchen').forEach((R) => R.r.pts.forEach((v) => cand.push(v))));
+    lvls.forEach((li) => C.L[li].rooms.filter((R) => R.T.wet || R.type === 'kitchen').forEach((R) => corners(R).forEach((v) => cand.push(v))));
     if (!cand.length) return null;
-    const inside = (li, q) => indoor(C.p, li).some((r) => G.inPoly(q, r.pts) || r.pts.some((v, i) => G.proj(v, r.pts[(i + 1) % r.pts.length], q).d < 20));
+    const inside = (li, q) => insideStrict(C, li, q);
     const span = [];
     const lo = Math.min(from, ...lvls), hi = Math.max(from, ...lvls);
     C.levels.forEach((li) => { if (li >= lo && li <= hi) span.push(li); });
@@ -782,14 +808,18 @@
         const a = gr.at[x.key];
         if (!a) return;
         const end = x.f ? [x.f.x, x.f.y] : x.pt;
-        const from = x.direct ? T0.src.q : a.q;
-        const path = x.direct ? [from, [end[0], from[1]], end] : [from, end];
-        raw.push({ t: 'cold', d: x.n > 1 ? 20 : 16, level: li, pts: path });
-        if (x.hot) raw.push({ t: 'hot', d: 16, level: li, pts: path.map((q, i) => (i === path.length - 1 ? q : add2(q, [6, 6]))) });
+        if (x.direct) {
+          const from = T0.src.q, path = [from, [end[0], from[1]], end];
+          raw.push({ t: 'cold', d: x.n > 1 ? 20 : 16, level: li, pts: path });
+          if (x.hot) raw.push({ t: 'hot', d: 16, level: li, pts: path.map((q) => add2(q, [6, 6])) });
+          return;
+        }
+        raw.push({ t: 'cold', d: x.n > 1 ? 20 : 16, level: li, pts: stub(C, a, end, 3, x.hot ? -4 : 0) });
+        if (x.hot) raw.push({ t: 'hot', d: 16, level: li, pts: stub(C, a, end, 9, 4) });
       });
-      if (!isSrc && (li > src.li ? up : dn)) add({ t: 'riser', level: li, x: r1(srcPt[0] + 18), y: r1(srcPt[1] + 18), lab: 'St' });
-      if (isSrc && up) add({ t: 'riser', level: li, x: r1(up[0] + 18), y: r1(up[1] + 18), lab: 'St' });
-      if (isSrc && dn) add({ t: 'riser', level: li, x: r1(dn[0] + 18), y: r1(dn[1] + 18), lab: 'St' });
+      if (!isSrc && (li > src.li ? up : dn)) add({ t: 'riser', level: li, x: r1(srcPt[0]), y: r1(srcPt[1]), lab: 'St' });
+      if (isSrc && up) add({ t: 'riser', level: li, x: r1(up[0]), y: r1(up[1]), lab: 'St' });
+      if (isSrc && dn) add({ t: 'riser', level: li, x: r1(dn[0]), y: r1(dn[1]), lab: 'St' });
 
       // nuotekos
       const dtg = here.filter((f) => f.ft !== 'tap').map((f) => ({ key: 'd' + f.id, pt: [f.x, f.y], f, wc: f.ft === 'wc' }));
@@ -804,7 +834,7 @@
       dtg.forEach((x) => {
         const a = gd.at[x.key];
         if (!a) return;
-        const path = x.direct ? [TD.src.q, [x.pt[0], TD.src.q[1]], x.pt] : [a.q, x.pt];
+        const path = x.direct ? [TD.src.q, [x.pt[0], TD.src.q[1]], x.pt] : stub(C, a, x.pt, 5);
         raw.push({ t: 'sewer', d: x.wc ? 110 : 50, level: li, pts: path });
       });
       if (li < g0) add({ t: 'pump', level: li, x: r1(root[0] - 22), y: r1(root[1] - 22) });
@@ -932,10 +962,10 @@
     const pickShaft = (lv) => {
       if (!lv.length) return null;
       const cand = [];
-      lv.forEach((li) => L[li].rooms.filter((R) => ['storage', 'wardrobe', 'tech', 'wc', 'bath', 'laundry', 'corridor', 'hall'].includes(R.type)).forEach((R) => R.r.pts.forEach((v) => cand.push(v))));
+      lv.forEach((li) => L[li].rooms.filter((R) => ['storage', 'wardrobe', 'tech', 'wc', 'bath', 'laundry', 'corridor', 'hall'].includes(R.type)).forEach((R) => corners(R, 15).forEach((v) => cand.push(v))));
       const lo = Math.min(unit.li, ...lv), hi = Math.max(unit.li, ...lv);
       const span = C.levels.filter((li) => li >= lo && li <= hi);
-      const inside = (li, q) => indoor(C.p, li).some((r) => G.inPoly(q, r.pts) || r.pts.some((v, i) => G.proj(v, r.pts[(i + 1) % r.pts.length], q).d < 20));
+      const inside = (li, q) => insideStrict(C, li, q);
       let best = null;
       cand.forEach((q) => { if (!span.every((li) => inside(li, q))) return; const d = G.dist(q, unit.pt); if (!best || d < best.d) best = { q, d }; });
       return best ? best.q : null;
@@ -960,7 +990,7 @@
         tg.forEach((x) => {
           const a = gr.at[x.key];
           if (!a || x.key === 'up' || x.key === 'dn') return;
-          const path = x.direct ? [T0.src.q, [x.pt[0], T0.src.q[1]], x.pt] : [a.q, x.pt];
+          const path = x.direct ? [T0.src.q, [x.pt[0], T0.src.q[1]], x.pt] : stub(C, a, x.pt, 8);
           raw.push({ t, d: 125, level: li, pts: path });
         });
         raw.push({ t, d: 160, level: li, pts: [isU ? unit.pt : srcPt, T0.src.q] });
@@ -1051,7 +1081,7 @@
       const gr = buildGraph(L[li].g, [{ key: 'src', pt: man }, ...tg]);
       const T0 = routeTree(gr, 'src', tg);
       T0.edges.forEach((E) => raw.push({ t: 'heat', d: 16, level: li, pts: lane(C, li, E, 6, -1) }));
-      tg.forEach((x) => { const a = gr.at[x.key]; if (a && G.dist(a.q, x.pt) > 2) raw.push({ t: 'heat', d: 16, level: li, pts: [a.q, x.pt] }); });
+      tg.forEach((x) => { const a = gr.at[x.key]; if (a && G.dist(a.q, x.pt) > 2) raw.push({ t: 'heat', d: 16, level: li, pts: stub(C, a, x.pt, 6) }); });
       if (emit === 'ufh') {
         let nl = 0;
         rooms.forEach((R) => {
@@ -1347,7 +1377,8 @@
         } else if (q.t === 'stack') {
           out += grp(q, `<circle r="${f1(R * 0.75)}" fill="${COL.sewer}"/>`, false) + txt(q.x, q.y, 'S', '#fff', fz * 0.8, 'middle', 700).replace(halo, '') + txt(q.x + R * 1.1, q.y + R * 1.1, 'Ø110', COL.sewer, fz * 0.7, 'start');
         } else if (q.t === 'riser') {
-          out += grp(q, `<circle r="${f1(R * 0.6)}" fill="#fff" stroke="${COL.cold}" stroke-width="${sw}"/>`, false) + txt(q.x, q.y, 'St', COL.cold, fz * 0.62, 'middle', 700).replace(halo, '');
+          const rq = Object.assign({}, q, { x: q.x + R * 1.5 });
+          out += grp(rq, `<circle r="${f1(R * 0.6)}" fill="#fff" stroke="${COL.cold}" stroke-width="${sw}"/>`, false) + txt(rq.x, rq.y, 'St', COL.cold, fz * 0.62, 'middle', 700).replace(halo, '');
         } else if (q.t === 'pump') {
           out += grp(q, `<rect x="${f1(-R * 0.8)}" y="${f1(-R * 0.6)}" width="${f1(R * 1.6)}" height="${f1(R * 1.2)}" fill="${COL.sewer}"/>`, false) + txt(q.x, q.y, 'NS', '#fff', fz * 0.62, 'middle', 700).replace(halo, '');
         } else if (q.t === 'inlet' || q.t === 'sewer-out') {
@@ -1377,7 +1408,7 @@
         } else if (q.t === 'vshaft') {
           out += grp(q, `<rect x="${f1(-R * 0.7)}" y="${f1(-R * 0.7)}" width="${f1(R * 1.4)}" height="${f1(R * 1.4)}" fill="#fff" stroke="${COL.sup}" stroke-width="${sw}"/><path d="M${f1(-R * 0.7)} ${f1(-R * 0.7)}L${f1(R * 0.7)} ${f1(R * 0.7)}M${f1(R * 0.7)} ${f1(-R * 0.7)}L${f1(-R * 0.7)} ${f1(R * 0.7)}" stroke="${COL.sup}" stroke-width="${px(1)}"/>`, false);
         } else if (q.t === 'shaft') {
-          out += grp(q, `<rect x="${f1(-R * 0.75)}" y="${f1(-R * 0.75)}" width="${f1(R * 1.5)}" height="${f1(R * 1.5)}" fill="#fbf0d9" stroke="${COL.ext}" stroke-width="${sw}"/><path d="M${f1(-R * 0.75)} ${f1(R * 0.75)}L${f1(R * 0.75)} ${f1(-R * 0.75)}" stroke="${COL.ext}" stroke-width="${px(1)}"/>`, false) + txt(q.x, q.y + R * 1.4, 'VK', COL.ext, fz * 0.7);
+          out += grp(q, `<rect x="${f1(-R * 0.75)}" y="${f1(-R * 0.75)}" width="${f1(R * 1.5)}" height="${f1(R * 1.5)}" fill="#fbf0d9" stroke="${COL.ext}" stroke-width="${sw}"/><path d="M${f1(-R * 0.75)} ${f1(R * 0.75)}L${f1(R * 0.75)} ${f1(-R * 0.75)}" stroke="${COL.ext}" stroke-width="${px(1)}"/>`, false) + txt(q.x, q.y + R * 1.4, 'VŠ', COL.ext, fz * 0.7);
         } else if (q.t === 'inlet') {
           out += grp(q, `<path d="M0 ${f1(-R * 0.5)}L${f1(R * 0.9)} 0L0 ${f1(R * 0.5)}Z" fill="${COL.sup}"/>`);
           const t = away(q, R * 1.7);

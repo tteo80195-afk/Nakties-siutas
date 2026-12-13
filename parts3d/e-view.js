@@ -1204,7 +1204,7 @@
       return !!(r.capabilities.isWebGL2 && r.extensions.has('EXT_color_buffer_float'));
     }
     /** Dangaus aplinkos žemėlapis su saulės disku: saulės energija normuota, kad apšvieta sutaptų su rasteriu. */
-    _ptSky(PT, W = 1024, H = 512) {
+    _ptSky(PT, W = 1024, H = 512, noDisc = false) {
       const su = this.sky.material.uniforms;
       const U = { top: su.top.value, hor: su.hor.value, gnd: su.gnd.value, sunDir: su.sunDir.value, sunCol: su.sunCol.value, glow: su.glow.value, clouds: su.clouds.value, night: su.night.value };
       const tex = new PT.ProceduralEquirectTexture(W, H);
@@ -1222,7 +1222,7 @@
       const sunI = this.sun.intensity;
       const rad = 1.2 * D2R, cosR = Math.cos(rad);
       const sd = U.sunDir;
-      if (sunI > 0.001) {
+      if (sunI > 0.001 && !noDisc) {
         const cells = [];
         let solid = 0;
         for (let y = 0; y < H; y++) {
@@ -1280,7 +1280,8 @@
         // scena kelių spindulių sekimui: be rasterio pagalbinių šviesų ir dangaus sferos
         setTmp(this.sky, 'visible', false);
         setTmp(this.selGroup, 'visible', false);
-        setTmp(this.sun, 'visible', false);
+        const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight;
+        if (!sunLight) setTmp(this.sun, 'visible', false);
         setTmp(this.hemi, 'visible', false);
         setTmp(this.headLamp, 'visible', false);
         this.lampLights.forEach((L) => setTmp(L, 'visible', false));
@@ -1303,11 +1304,38 @@
             this.scene.add(L); temp.push(L);
           });
         }
+        // biblioteka (0.0.23) neteisingai indeksuoja medžiagų masyvus – tokius tinklus išskaidome pagal grupes
+        const multi = [];
+        this.scene.traverseVisible((m) => { if (m.isMesh && Array.isArray(m.material)) multi.push(m); });
+        for (const m of multi) {
+          m.updateMatrixWorld();
+          const g = m.geometry, idx = g.index;
+          const groups = g.groups.length ? g.groups : [{ start: 0, count: idx ? idx.count : g.attributes.position.count, materialIndex: 0 }];
+          for (const gr of groups) {
+            const mat = m.material[gr.materialIndex];
+            if (!mat || !mat.visible) continue;
+            const total = idx ? idx.count : g.attributes.position.count;
+            const end = Math.min(total, gr.start + gr.count);
+            if (end <= gr.start) continue;
+            const ids = [];
+            for (let i = gr.start; i < end; i++) ids.push(idx ? idx.getX(i) : i);
+            const sg = new T.BufferGeometry();
+            for (const k in g.attributes) sg.setAttribute(k, g.attributes[k]);
+            sg.setIndex(ids);
+            const sm = new T.Mesh(sg, mat);
+            sm.matrixAutoUpdate = false;
+            sm.matrix.copy(m.matrixWorld);
+            sm.matrixWorld.copy(m.matrixWorld);
+            sm.userData.ptTemp = true;
+            this.scene.add(sm); temp.push(sm);
+          }
+          setTmp(m, 'visible', false);
+        }
         // r158 dar neturi šių laukų – bibliotekai pakanka nulinio pasukimo
         if (!('backgroundRotation' in T.Scene.prototype)) { T.Scene.prototype.backgroundRotation = new T.Euler(); T.Scene.prototype.environmentRotation = new T.Euler(); }
         const oldBg = this.scene.background, oldEnv = this.scene.environment;
         restore.push([this.scene, 'background', oldBg], [this.scene, 'environment', oldEnv]);
-        sky = this._ptSky(PT);
+        sky = this._ptSky(PT, 1024, 512, sunLight);
         this.scene.background = sky;
         this.scene.environment = sky;
         if (o.onProgress) o.onProgress({ samples: 0, max: maxS, phase: 'scene' });
@@ -1384,7 +1412,7 @@
         r.setPixelRatio(oldPR);
         r.setSize(oldSize.x, oldSize.y, false);
         for (let i = restore.length - 1; i >= 0; i--) { const [obj, key, val] = restore[i]; obj[key] = val; }
-        temp.forEach((L) => { this.scene.remove(L); L.dispose(); });
+        temp.forEach((L) => { this.scene.remove(L); if (L.isMesh) L.geometry.dispose(); else L.dispose(); });
         try { if (pt) { pt._pathTracer.dispose(); pt._lowResPathTracer.dispose(); pt._quad.dispose(); pt._quad.material.dispose(); } } catch (e) {}
         if (sky) sky.dispose();
         if (denRT) denRT.dispose();

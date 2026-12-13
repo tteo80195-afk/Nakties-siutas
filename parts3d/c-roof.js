@@ -72,7 +72,7 @@
     const B = planeBasis(pts, n);
     const plan = pts.map((q) => [q.x * 100, q.z * 100]);
     const sloped = !!B.dH && B.tan > 0.05;
-    RWIN.planes.push({ poly: plan, dir: B.dH ? [B.dH.x, B.dH.z] : null });
+    RWIN.planes.push({ poly: plan, dir: B.dH ? [B.dH.x, B.dH.z] : null, z: pts.map((q) => q.y * 100) }); // z – stogo viršaus aukštis cm (šešėliams plane)
     const poly2 = pts.map(B.uv);
     const holes = [], boxes = [];
     for (const w of RWIN.list) {
@@ -621,8 +621,10 @@
     const step = Math.max(50, Math.max(S.w, S.d) / 140);
     const PR = r && TR.padRect(p);
     const ex = (lo, hi, plo, phi) => (r ? [plo - 1.5, plo, lo, hi, phi, phi + 1.5] : []);
-    const px = flat ? [S.x, S.x + S.w] : terrainTicks(S.x, S.x + S.w, step, r && ex(r.x0, r.x1, PR.x0, PR.x1));
-    const py = flat ? [S.y, S.y + S.d] : terrainTicks(S.y, S.y + S.d, step, r && ex(r.y0, r.y1, PR.y0, PR.y1));
+    const polyPlot = N.siteIsPoly && N.siteIsPoly(p);
+    const fine = flat && !polyPlot;
+    const px = fine ? [S.x, S.x + S.w] : terrainTicks(S.x, S.x + S.w, polyPlot && flat ? Math.max(40, Math.max(S.w, S.d) / 160) : step, r && ex(r.x0, r.x1, PR.x0, PR.x1));
+    const py = fine ? [S.y, S.y + S.d] : terrainTicks(S.y, S.y + S.d, polyPlot && flat ? Math.max(40, Math.max(S.w, S.d) / 160) : step, r && ex(r.y0, r.y1, PR.y0, PR.y1));
     const xs = outerTicks(S.x, S.x + S.w, px), ys = outerTicks(S.y, S.y + S.d, py);
     const nx = xs.length, ny = ys.length;
     const pos = new Float32Array(nx * ny * 3), uv = new Float32Array(nx * ny * 2);
@@ -632,7 +634,9 @@
       pos[k * 3] = M(x); pos[k * 3 + 1] = z; pos[k * 3 + 2] = M(y);
       uv[k * 2] = M(x); uv[k * 2 + 1] = -M(y);
     }
-    const inPlot = (i, j) => xs[i] >= S.x - 0.1 && xs[i + 1] <= S.x + S.w + 0.1 && ys[j] >= S.y - 0.1 && ys[j + 1] <= S.y + S.d + 0.1;
+    const SP = N.siteIsPoly && N.siteIsPoly(p) ? N.sitePolygon(p) : null;
+    const inPlot = (i, j) => xs[i] >= S.x - 0.1 && xs[i + 1] <= S.x + S.w + 0.1 && ys[j] >= S.y - 0.1 && ys[j + 1] <= S.y + S.d + 0.1 &&
+      (!SP || G.inPoly([(xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2], SP));
     const cut = r ? { x0: r.x0 - 60, x1: r.x1 + 60, y0: r.y0 - 60, y1: r.y1 + 60 } : null;
     const iPlot = [], iOut = [], iCut = [], iAll = [];
     for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -672,9 +676,8 @@
   function buildSite(ctx) {
     const { p, root } = ctx;
     const s = p.site || {};
-    const sx = s.x != null ? s.x : -900, sy = s.y != null ? s.y : -700, sw = s.w || 3000, sd = s.d || 2400;
-    const S = { x: sx, y: sy, w: sw, d: sd };
-    const plot = G.rectPts(sx, sy, sw, sd);
+    const S = N.Terrain ? N.Terrain.siteOf(p) : { x: s.x != null ? s.x : -900, y: s.y != null ? s.y : -700, w: s.w || 3000, d: s.d || 2400 };
+    const plot = N.sitePolygon ? N.sitePolygon(p) : G.rectPts(S.x, S.y, S.w, S.d);
     buildTerrain(ctx, S);
     const gy = (x, y) => GY(p, x, y);
 
@@ -716,8 +719,8 @@
     }
     // artimiausia kraštinė
     let best = null;
-    for (let i = 0; i < 4; i++) {
-      const a = plot[i], b = plot[(i + 1) % 4];
+    for (let i = 0; i < plot.length; i++) {
+      const a = plot[i], b = plot[(i + 1) % plot.length];
       const pr = G.proj(a, b, gate);
       if (!best || pr.d < best.d) best = { i, pr, d: pr.d };
     }
@@ -726,8 +729,9 @@
     const meta = { stage: 'landscape', level: 0, part: 'fence' };
     const postM = plain(F.color, { roughness: 0.5, metalness: F.style === 'wood' ? 0 : 0.4 });
     const panels = [];
-    for (let i = 0; i < 4; i++) {
-      const a = plot[i], c = plot[(i + 1) % 4];
+    for (let i = 0; i < plot.length; i++) {
+      const a = plot[i], c = plot[(i + 1) % plot.length];
+      if (G.dist(a, c) < 5) continue;
       const Lw = G.dist(a, c), u = [(c[0] - a[0]) / Lw, (c[1] - a[1]) / Lw], nn = [-u[1], u[0]];
       const at = (sx2) => [a[0] + u[0] * sx2, a[1] + u[1] * sx2];
       const spans = [];

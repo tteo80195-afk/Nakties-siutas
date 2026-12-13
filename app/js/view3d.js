@@ -1074,7 +1074,7 @@
     const B = planeBasis(pts, n);
     const plan = pts.map((q) => [q.x * 100, q.z * 100]);
     const sloped = !!B.dH && B.tan > 0.05;
-    RWIN.planes.push({ poly: plan, dir: B.dH ? [B.dH.x, B.dH.z] : null });
+    RWIN.planes.push({ poly: plan, dir: B.dH ? [B.dH.x, B.dH.z] : null, z: pts.map((q) => q.y * 100) }); // z – stogo viršaus aukštis cm (šešėliams plane)
     const poly2 = pts.map(B.uv);
     const holes = [], boxes = [];
     for (const w of RWIN.list) {
@@ -1623,8 +1623,10 @@
     const step = Math.max(50, Math.max(S.w, S.d) / 140);
     const PR = r && TR.padRect(p);
     const ex = (lo, hi, plo, phi) => (r ? [plo - 1.5, plo, lo, hi, phi, phi + 1.5] : []);
-    const px = flat ? [S.x, S.x + S.w] : terrainTicks(S.x, S.x + S.w, step, r && ex(r.x0, r.x1, PR.x0, PR.x1));
-    const py = flat ? [S.y, S.y + S.d] : terrainTicks(S.y, S.y + S.d, step, r && ex(r.y0, r.y1, PR.y0, PR.y1));
+    const polyPlot = N.siteIsPoly && N.siteIsPoly(p);
+    const fine = flat && !polyPlot;
+    const px = fine ? [S.x, S.x + S.w] : terrainTicks(S.x, S.x + S.w, polyPlot && flat ? Math.max(40, Math.max(S.w, S.d) / 160) : step, r && ex(r.x0, r.x1, PR.x0, PR.x1));
+    const py = fine ? [S.y, S.y + S.d] : terrainTicks(S.y, S.y + S.d, polyPlot && flat ? Math.max(40, Math.max(S.w, S.d) / 160) : step, r && ex(r.y0, r.y1, PR.y0, PR.y1));
     const xs = outerTicks(S.x, S.x + S.w, px), ys = outerTicks(S.y, S.y + S.d, py);
     const nx = xs.length, ny = ys.length;
     const pos = new Float32Array(nx * ny * 3), uv = new Float32Array(nx * ny * 2);
@@ -1634,7 +1636,9 @@
       pos[k * 3] = M(x); pos[k * 3 + 1] = z; pos[k * 3 + 2] = M(y);
       uv[k * 2] = M(x); uv[k * 2 + 1] = -M(y);
     }
-    const inPlot = (i, j) => xs[i] >= S.x - 0.1 && xs[i + 1] <= S.x + S.w + 0.1 && ys[j] >= S.y - 0.1 && ys[j + 1] <= S.y + S.d + 0.1;
+    const SP = N.siteIsPoly && N.siteIsPoly(p) ? N.sitePolygon(p) : null;
+    const inPlot = (i, j) => xs[i] >= S.x - 0.1 && xs[i + 1] <= S.x + S.w + 0.1 && ys[j] >= S.y - 0.1 && ys[j + 1] <= S.y + S.d + 0.1 &&
+      (!SP || G.inPoly([(xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2], SP));
     const cut = r ? { x0: r.x0 - 60, x1: r.x1 + 60, y0: r.y0 - 60, y1: r.y1 + 60 } : null;
     const iPlot = [], iOut = [], iCut = [], iAll = [];
     for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -1674,9 +1678,8 @@
   function buildSite(ctx) {
     const { p, root } = ctx;
     const s = p.site || {};
-    const sx = s.x != null ? s.x : -900, sy = s.y != null ? s.y : -700, sw = s.w || 3000, sd = s.d || 2400;
-    const S = { x: sx, y: sy, w: sw, d: sd };
-    const plot = G.rectPts(sx, sy, sw, sd);
+    const S = N.Terrain ? N.Terrain.siteOf(p) : { x: s.x != null ? s.x : -900, y: s.y != null ? s.y : -700, w: s.w || 3000, d: s.d || 2400 };
+    const plot = N.sitePolygon ? N.sitePolygon(p) : G.rectPts(S.x, S.y, S.w, S.d);
     buildTerrain(ctx, S);
     const gy = (x, y) => GY(p, x, y);
 
@@ -1718,8 +1721,8 @@
     }
     // artimiausia kraštinė
     let best = null;
-    for (let i = 0; i < 4; i++) {
-      const a = plot[i], b = plot[(i + 1) % 4];
+    for (let i = 0; i < plot.length; i++) {
+      const a = plot[i], b = plot[(i + 1) % plot.length];
       const pr = G.proj(a, b, gate);
       if (!best || pr.d < best.d) best = { i, pr, d: pr.d };
     }
@@ -1728,8 +1731,9 @@
     const meta = { stage: 'landscape', level: 0, part: 'fence' };
     const postM = plain(F.color, { roughness: 0.5, metalness: F.style === 'wood' ? 0 : 0.4 });
     const panels = [];
-    for (let i = 0; i < 4; i++) {
-      const a = plot[i], c = plot[(i + 1) % 4];
+    for (let i = 0; i < plot.length; i++) {
+      const a = plot[i], c = plot[(i + 1) % plot.length];
+      if (G.dist(a, c) < 5) continue;
       const Lw = G.dist(a, c), u = [(c[0] - a[0]) / Lw, (c[1] - a[1]) / Lw], nn = [-u[1], u[0]];
       const at = (sx2) => [a[0] + u[0] * sx2, a[1] + u[1] * sx2];
       const spans = [];
@@ -4443,7 +4447,7 @@
       return !!(r.capabilities.isWebGL2 && r.extensions.has('EXT_color_buffer_float'));
     }
     /** Dangaus aplinkos žemėlapis su saulės disku: saulės energija normuota, kad apšvieta sutaptų su rasteriu. */
-    _ptSky(PT, W = 1024, H = 512) {
+    _ptSky(PT, W = 1024, H = 512, noDisc = false) {
       const su = this.sky.material.uniforms;
       const U = { top: su.top.value, hor: su.hor.value, gnd: su.gnd.value, sunDir: su.sunDir.value, sunCol: su.sunCol.value, glow: su.glow.value, clouds: su.clouds.value, night: su.night.value };
       const tex = new PT.ProceduralEquirectTexture(W, H);
@@ -4461,7 +4465,7 @@
       const sunI = this.sun.intensity;
       const rad = 1.2 * D2R, cosR = Math.cos(rad);
       const sd = U.sunDir;
-      if (sunI > 0.001) {
+      if (sunI > 0.001 && !noDisc) {
         const cells = [];
         let solid = 0;
         for (let y = 0; y < H; y++) {
@@ -4519,7 +4523,8 @@
         // scena kelių spindulių sekimui: be rasterio pagalbinių šviesų ir dangaus sferos
         setTmp(this.sky, 'visible', false);
         setTmp(this.selGroup, 'visible', false);
-        setTmp(this.sun, 'visible', false);
+        const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight;
+        if (!sunLight) setTmp(this.sun, 'visible', false);
         setTmp(this.hemi, 'visible', false);
         setTmp(this.headLamp, 'visible', false);
         this.lampLights.forEach((L) => setTmp(L, 'visible', false));
@@ -4542,11 +4547,38 @@
             this.scene.add(L); temp.push(L);
           });
         }
+        // biblioteka (0.0.23) neteisingai indeksuoja medžiagų masyvus – tokius tinklus išskaidome pagal grupes
+        const multi = [];
+        this.scene.traverseVisible((m) => { if (m.isMesh && Array.isArray(m.material)) multi.push(m); });
+        for (const m of multi) {
+          m.updateMatrixWorld();
+          const g = m.geometry, idx = g.index;
+          const groups = g.groups.length ? g.groups : [{ start: 0, count: idx ? idx.count : g.attributes.position.count, materialIndex: 0 }];
+          for (const gr of groups) {
+            const mat = m.material[gr.materialIndex];
+            if (!mat || !mat.visible) continue;
+            const total = idx ? idx.count : g.attributes.position.count;
+            const end = Math.min(total, gr.start + gr.count);
+            if (end <= gr.start) continue;
+            const ids = [];
+            for (let i = gr.start; i < end; i++) ids.push(idx ? idx.getX(i) : i);
+            const sg = new T.BufferGeometry();
+            for (const k in g.attributes) sg.setAttribute(k, g.attributes[k]);
+            sg.setIndex(ids);
+            const sm = new T.Mesh(sg, mat);
+            sm.matrixAutoUpdate = false;
+            sm.matrix.copy(m.matrixWorld);
+            sm.matrixWorld.copy(m.matrixWorld);
+            sm.userData.ptTemp = true;
+            this.scene.add(sm); temp.push(sm);
+          }
+          setTmp(m, 'visible', false);
+        }
         // r158 dar neturi šių laukų – bibliotekai pakanka nulinio pasukimo
         if (!('backgroundRotation' in T.Scene.prototype)) { T.Scene.prototype.backgroundRotation = new T.Euler(); T.Scene.prototype.environmentRotation = new T.Euler(); }
         const oldBg = this.scene.background, oldEnv = this.scene.environment;
         restore.push([this.scene, 'background', oldBg], [this.scene, 'environment', oldEnv]);
-        sky = this._ptSky(PT);
+        sky = this._ptSky(PT, 1024, 512, sunLight);
         this.scene.background = sky;
         this.scene.environment = sky;
         if (o.onProgress) o.onProgress({ samples: 0, max: maxS, phase: 'scene' });
@@ -4623,7 +4655,7 @@
         r.setPixelRatio(oldPR);
         r.setSize(oldSize.x, oldSize.y, false);
         for (let i = restore.length - 1; i >= 0; i--) { const [obj, key, val] = restore[i]; obj[key] = val; }
-        temp.forEach((L) => { this.scene.remove(L); L.dispose(); });
+        temp.forEach((L) => { this.scene.remove(L); if (L.isMesh) L.geometry.dispose(); else L.dispose(); });
         try { if (pt) { pt._pathTracer.dispose(); pt._lowResPathTracer.dispose(); pt._quad.dispose(); pt._quad.material.dispose(); } } catch (e) {}
         if (sky) sky.dispose();
         if (denRT) denRT.dispose();

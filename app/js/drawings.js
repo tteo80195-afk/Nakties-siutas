@@ -207,6 +207,34 @@
     return res;
   }
 
+  /** Išorinių kontūrų poslinkiai: kiekvienam kontūrui – daugiakampiai, pastumti per d (cm, + į lauką). */
+  function loopOffsets(p, li, ds) {
+    const g = N.levelGeom(p, li);
+    const inRoom = (pt) => g.rooms.some((r) => G.inPoly(pt, r.pts));
+    const isect = (p1, d1, p2, d2) => {
+      const den = d1[0] * d2[1] - d1[1] * d2[0];
+      if (Math.abs(den) < 1e-6) return null;
+      const s = ((p2[0] - p1[0]) * d2[1] - (p2[1] - p1[1]) * d2[0]) / den;
+      return [p1[0] + d1[0] * s, p1[1] + d1[1] * s];
+    };
+    return g.loops.map((loop) => {
+      const E = [];
+      for (let i = 0; i < loop.length; i++) {
+        const a = loop[i], b = loop[(i + 1) % loop.length];
+        const L = G.dist(a, b);
+        if (L < 0.5) continue;
+        const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nn = [-u[1], u[0]];
+        const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        E.push({ a, u, o: inRoom([mid[0] + nn[0] * 12, mid[1] + nn[1] * 12]) ? [-nn[0], -nn[1]] : nn });
+      }
+      return ds.map((d) => E.map((e, i) => {
+        const pv = E[(i - 1 + E.length) % E.length];
+        const op = (x) => [x.a[0] + x.o[0] * d, x.a[1] + x.o[1] * d];
+        return isect(op(pv), pv.u, op(e), e.u) || op(e);
+      }));
+    });
+  }
+
   /* Langai/durys ant briaunos */
   function openingsOnEdge(p, li, e) {
     const g = N.levelGeom(p, li);
@@ -926,12 +954,11 @@
         if (!iv.length) continue;
         // kur linija kerta ašį
         const ci = cutInterval([w.a, w.b, [w.b[0] + n[0] * 0.01, w.b[1] + n[1] * 0.01], [w.a[0] + n[0] * 0.01, w.a[1] + n[1] * 0.01]], sec);
+        // atstumas išilgai sienos nuo a iki pjūvio linijos
         let sAlong = null;
         if (ci.length) {
-          const hc = (ci[0][0] + ci[0][1]) / 2;
-          // atstumas išilgai sienos nuo a
-          const pa = pr.h(w.a[0], w.a[1]), pb = pr.h(w.b[0], w.b[1]);
-          if (Math.abs(pb - pa) > 0.01) sAlong = ((hc - pa) / (pb - pa)) * Lw;
+          const k = sec.axis === 'x' ? 1 : 0;
+          if (Math.abs(u[k]) > 0.05) sAlong = (sec.pos - w.a[k]) / u[k];
         }
         const zTop = z0 + (w.ext ? Lv.height + Lv.slab : Lv.height);
         let op = null;
@@ -965,6 +992,17 @@
                 if (outer != null) out.rect(outerLeft ? outer - 5 : outer, z0 + sill - 4, outerLeft ? outer + 4 : outer + 5, z0 + sill, 'thin', { f: '#9aa0a6', L });
               }
             } else out.rect(h0 + w.t * 0.3, z0 + head - 3, h1 - w.t * 0.3, z0 + head, 'thin', { f: '#ffffff', L });
+            // angos apačios ir viršaus aukščio žymos lauko pusėje
+            if (w.ext && (outerLeft || outerRight)) {
+              const xo = outerLeft ? h0 : h1, dir = outerLeft ? -1 : 1, Lm = out.u(7.5);
+              const mk = (z, top) => {
+                out.ln([xo, z], [xo + dir * Lm, z], 'dim', { L: 'MATMENYS' });
+                out.ln([xo + dir * Lm * 0.82, z], [xo + dir * Lm * 0.82 - dir * out.u(0.9), z + out.u(0.9)], 'dim', { L: 'MATMENYS' });
+                out.tx(xo + dir * out.u(0.8), z + (top ? out.u(0.6) : -out.u(2.2)), lvTxt(z), { h: 1.7, a: dir > 0 ? 'start' : 'end', L: 'MATMENYS', halo: true });
+              };
+              if (op.kind === 'window' && sill > 5) mk(z0 + sill, false);
+              mk(z0 + head, true);
+            }
           }
           // pamatai po apatinio aukšto sienomis
           const overBase = lowest < 0 && li === 0 && inIv(mergeIv(lvlIv[lowest].map((v) => [v[0] - ext, v[1] + ext])), (h0 + h1) / 2);
@@ -1198,8 +1236,7 @@
       const ops = g.openings.filter((x) => x.wall === w).map((x) => [x.along - x.o.w / 2, x.along + x.o.w / 2, x]).sort((a, b) => a[0] - b[0]);
       W.push({ w, Lw, u, n, e, outer, P, rect, ops, full: rect(-e, Lw + e, -e, e) });
     });
-    const intW = W.filter((x) => !x.w.ext), extW = W.filter((x) => x.w.ext);
-    const allRects = W.map((x) => x.full);
+    const intW = W.filter((x) => !x.w.ext);
     // solid dalys (be angų)
     const solidSpans = (x) => {
       const sp = [];
@@ -1210,34 +1247,38 @@
     };
     const ist = part === 'SIE-06' ? { f: '#d6a99c', pat: 'hatch45' } : { f: '#e4e6ea', pat: null };
     const est = WALL_STYLE[struct] || WALL_STYLE['SIE-01'];
-    // 1. užpildai: pertvaros, tada išorinės sienos, tada šiltinimas
-    intW.forEach((x) => solidSpans(x).forEach(([a, b]) => out.pl(x.rect(a, b, -x.e, x.e).map(Y), 'none', { f: ist.f, pat: ist.pat, L: 'SIENOS', solid: true })));
-    const insRects = [];
-    extW.forEach((x) => solidSpans(x).forEach(([a, b]) => {
-      out.pl(x.rect(a, b, -x.e, x.e).map(Y), 'none', { f: est.f, pat: est.pat, L: 'SIENOS', solid: true });
-    }));
-    extW.forEach((x) => {
-      if (!insT || !x.outer) return;
-      const k0 = x.outer > 0 ? x.e - insT : -x.e, k1 = x.outer > 0 ? x.e : -x.e + insT;
-      x.insK = x.outer > 0 ? x.e - insT : -x.e + insT;
-      insRects.push(x.rect(-x.e, x.Lw + x.e, k0, k1));
-      solidSpans(x).forEach(([a, b]) => out.pl(x.rect(a, b, k0, k1).map(Y), 'none', { f: '#f3e9b5', pat: 'ins', L: 'SIENOS', noDxf: true }));
+    const e2 = ext / 2;
+    const rings = loopOffsets(p, li, [e2, e2 - insT, -e2]);
+    const opRects = W.filter((x) => x.w.ext).flatMap((x) => x.ops.map(([a, b]) => x.rect(a, b, -x.e - 2, x.e + 2)));
+    // 1. užpildai: pertvaros → mūras (žiedas) → šiltinimas (žiedas) → angų tarpai
+    intW.forEach((x) => solidSpans(x).forEach(([a, b]) => out.pl(x.rect(a, b, -x.e, x.e).map(Y), 'none', { f: ist.f, pat: ist.pat, L: 'UZPILDAS', solid: true })));
+    rings.forEach(([o, m, i]) => {
+      if (insT > 0) {
+        out.pl(o.map(Y), 'none', { f: '#f3e9b5', pat: 'ins', holes: [m.map(Y)], L: 'SIENOS', noDxf: true });
+        out.pl(m.map(Y), 'none', { f: est.f, pat: est.pat, holes: [i.map(Y)], L: 'SIENOS', noDxf: true });
+      } else out.pl(o.map(Y), 'none', { f: est.f, pat: est.pat, holes: [i.map(Y)], L: 'SIENOS', noDxf: true });
     });
-    // 2. kontūrai: šonai ir galai, nukirpti kitų sienų viduje
+    W.filter((x) => x.w.ext).forEach((x) => x.ops.forEach(([a, b]) => out.pl(x.rect(a, b, -x.e - 0.3, x.e + 0.3).map(Y), 'none', { f: '#ffffff', L: 'ANGOS', noDxf: true })));
+    W.filter((x) => x.w.ext).forEach((x) => solidSpans(x).forEach(([a, b]) => out.pl(x.rect(a, b, -x.e, x.e).map(Y), 'none', { L: 'UZPILDAS', solid: true, dxfOnly: true })));
+    // 2. kontūrai
     const lines = (p0, p1, polys, st, o) => visibleParts(p0, p1, polys).forEach(([a, b]) => out.ln(Y(a), Y(b), st, o));
-    W.forEach((x, i) => {
-      const others = allRects.filter((_, j) => j !== i);
+    const ringLines = (poly, st, extra) => poly.forEach((q, k) => lines(q, poly[(k + 1) % poly.length], opRects.concat(extra || []), st, { L: 'SIENOS' }));
+    const intRects = intW.map((x) => x.full);
+    rings.forEach(([o, m, i]) => { ringLines(o, 'cut'); ringLines(i, 'cut', intRects); if (insT > 0) ringLines(m, 'thin'); });
+    const extRects = W.filter((x) => x.w.ext).map((x) => x.full);
+    // angų staktų linijos išorinėse sienose
+    W.filter((x) => x.w.ext).forEach((x) => x.ops.forEach(([a, b]) => { [a, b].forEach((s0) => out.ln(Y(x.P(s0, -x.e)), Y(x.P(s0, x.e)), 'cut', { L: 'SIENOS' })); }));
+    intW.forEach((x, i) => {
+      const others = intRects.filter((_, j) => j !== i).concat(extRects);
+      const ws = part === 'SIE-06' ? 'cut' : 'view';
       solidSpans(x).forEach(([a, b]) => {
-        lines(x.P(a, -x.e), x.P(b, -x.e), others, 'cut', { L: 'SIENOS' });
-        lines(x.P(a, x.e), x.P(b, x.e), others, 'cut', { L: 'SIENOS' });
-        lines(x.P(a, -x.e), x.P(a, x.e), others, 'cut', { L: 'SIENOS' });
-        lines(x.P(b, -x.e), x.P(b, x.e), others, 'cut', { L: 'SIENOS' });
+        lines(x.P(a, -x.e), x.P(b, -x.e), others, ws, { L: 'SIENOS' });
+        lines(x.P(a, x.e), x.P(b, x.e), others, ws, { L: 'SIENOS' });
+        lines(x.P(a, -x.e), x.P(a, x.e), others, ws, { L: 'SIENOS' });
+        lines(x.P(b, -x.e), x.P(b, x.e), others, ws, { L: 'SIENOS' });
       });
-      if (x.insK != null) {
-        const oi = insRects.filter((q) => q !== insRects[extW.filter((y) => y.insK != null).indexOf(x)]);
-        solidSpans(x).forEach(([a, b]) => lines(x.P(a, x.insK), x.P(b, x.insK), oi.concat(intW.map((y) => y.full)), 'thin', { L: 'SIENOS' }));
-      }
     });
+    W.forEach((x) => { if (x.w.ext && insT > 0 && x.outer) x.insK = x.outer > 0 ? x.e - insT : -x.e + insT; });
     // 3. angos
     W.forEach((x) => x.ops.forEach(([s0, s1, at]) => {
       const o = at.o, t = x.w.t, e = x.e;
@@ -1251,12 +1292,11 @@
         out.ln(Y(x.P(s0, kc)), Y(x.P(s1, kc)), 'thin', { L: 'ANGOS', col: '#4f9de0' });
         const st = N.WIN_STYLES[o.style] || {};
         for (let i = 1; i < (st.cols || 1); i++) { const m = s0 + ((s1 - s0) * i) / st.cols; out.ln(Y(x.P(m, k0)), Y(x.P(m, k1)), 'thin', { L: 'ANGOS' }); }
-        // išorinė palangė (išsikiša 4 cm) ir vidinė palangė
-        if (x.w.ext && (o.sill || 0) > 5) {
-          out.pl(x.rect(s0 - 2, s1 + 2, k1 * (sg > 0 ? 1 : 1) + (sg > 0 ? 0 : 0), outerK + sg * 4).map(Y), 'thin', { L: 'ANGOS', f: '#ffffff' });
-          out.ln(Y(x.P(s0 - 2, -sg * (e + 3))), Y(x.P(s1 + 2, -sg * (e + 3))), 'thin', { L: 'ANGOS' });
-          out.ln(Y(x.P(s0 - 2, -sg * e)), Y(x.P(s0 - 2, -sg * (e + 3))), 'thin', { L: 'ANGOS' });
-          out.ln(Y(x.P(s1 + 2, -sg * e)), Y(x.P(s1 + 2, -sg * (e + 3))), 'thin', { L: 'ANGOS' });
+        // išorinė palangė (skarda, išsikiša 4 cm už fasado) ir vidinė palangė (2 cm į patalpą)
+        if (x.w.ext && x.outer && (o.sill || 0) > 5) {
+          const ko = x.outer * (e + 4), kf = kc + x.outer * 3.5, ki = kc - x.outer * 3.5, kin = -x.outer * (e + 2);
+          out.pl(x.rect(s0 - 3, s1 + 3, kf, ko).map(Y), 'thin', { L: 'ANGOS', f: '#ffffff' });
+          out.pl(x.rect(s0 - 2, s1 + 2, ki, kin).map(Y), 'thin', { L: 'ANGOS', f: '#ffffff' });
         }
         return;
       }
@@ -1305,7 +1345,9 @@
     if (geo) {
       // lauko zonos
       p.rooms.filter((r) => r.level === li && N.isOutdoor(r)).forEach((r) => out.pl(r.pts.map(Y), 'thin', { L: 'APLINKA', f: (N.ROOM_TYPES[r.type] || {}).c }));
-      planWalls(out, p, li, g, rooms);
+    }
+    if (geo || opts.walls) planWalls(out, p, li, g, rooms);
+    if (geo) {
       // daiktai
       p.items.filter((it) => it.level === li && N.ITEMS[it.cat]).forEach((it) => {
         const c = N.ITEMS[it.cat];
@@ -1418,6 +1460,8 @@ ${P('seam', 50, 50, '<path d="M49.5 0V50" stroke="rgba(255,255,255,.25)" stroke-
 ${P('conc', 30, 30, '<circle cx="6" cy="7" r="1.1" fill="rgba(0,0,0,.35)"/><circle cx="20" cy="18" r="1.4" fill="rgba(0,0,0,.3)"/><path d="M12 26l3-3" stroke="rgba(0,0,0,.35)"/>')}
 ${P('block', 25, 25, '<path d="M0 25L25 0" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/>')}
 ${P('ins', 20, 20, '<path d="M0 10Q5 0 10 10T20 10" stroke="rgba(120,90,20,.6)" stroke-width="1" fill="none"/>')}
+${P('hatch45', 12, 12, '<path d="M0 12L12 0M-3 3L3 -3M9 15L15 9" stroke="rgba(0,0,0,.45)" stroke-width="0.7"/>')}
+${P('dots', 14, 14, '<circle cx="3.5" cy="3.5" r="0.9" fill="rgba(0,0,0,.4)"/><circle cx="10.5" cy="10.5" r="0.9" fill="rgba(0,0,0,.4)"/>')}
 ${P('gravel', 20, 20, '<circle cx="5" cy="6" r="2" fill="none" stroke="rgba(0,0,0,.35)"/><circle cx="15" cy="15" r="2.5" fill="none" stroke="rgba(0,0,0,.35)"/>')}
 </defs>`;
   }
@@ -1441,6 +1485,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
     const S = out.S;
     let s = '';
     for (const e of out.a) {
+      if (e.dxfOnly) continue;
       if (e.t === 'pl') {
         const pts = e.pts.map((q) => r2(q[0]) + ',' + r2(-q[1])).join(' ');
         const fill = e.pat ? `url(#pat-${e.pat})` : e.f || 'none';
@@ -1449,6 +1494,13 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
         if (e.col) style += `stroke:${e.col};`;
         if (e.op != null) style += `fill-opacity:${e.op};`;
         if (e.dash === true) style += `stroke-dasharray:${r2(S * 0.15)} ${r2(S * 0.1)};`;
+        if (e.holes) {
+          const ring = (P) => 'M' + P.map((q) => r2(q[0]) + ' ' + r2(-q[1])).join('L') + 'Z';
+          const d = ring(e.pts) + e.holes.map(ring).join('');
+          if (e.pat && e.f) s += `<path d="${d}" fill="${e.f}" fill-rule="evenodd" stroke="none"/>`;
+          s += `<path d="${d}" ${st} fill="${fill}" fill-rule="evenodd"${style ? ` style="${style}"` : ''}/>`;
+          continue;
+        }
         const tag = e.c ? 'polygon' : 'polyline';
         if (e.pat && e.f) s += `<${tag} points="${pts}" fill="${e.f}" stroke="none"${e.op != null ? ` fill-opacity="${e.op}"` : ''}/>`;
         s += `<${tag} points="${pts}" ${st} fill="${e.c ? fill : 'none'}"${style ? ` style="${style}"` : ''}/>`;
@@ -1466,7 +1518,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   /* Plano CSS spaudai (drawLevel klasės). */
   const PLAN_CSS = (S) => {
     const w = (mm) => r2((mm * S) / 10);
-    return `.room{stroke:none;fill-opacity:.45}.zone{opacity:.55}.we{fill:#1b1d22}.wi{fill:#4b505a}.cut{fill:#fff}.ol{fill:none;stroke:#424955;stroke-width:${w(0.18)}}.lf{stroke-width:${w(0.3)}}.oa{fill:none;stroke:#424955;stroke-width:${w(0.13)};stroke-dasharray:${w(1.2)} ${w(0.8)}}.og2{stroke:#4f9de0;stroke-width:${w(0.2)}}.fs{fill:#fff;stroke:#424955;stroke-width:${w(0.13)}}.fl2{fill:none;stroke:#424955;stroke-width:${w(0.1)}}.gl2{stroke:#4f9de0;stroke-width:${w(0.25)}}.rug{fill:rgba(0,0,0,.04);stroke:#424955;stroke-width:${w(0.1)};stroke-dasharray:${w(0.8)} ${w(0.5)}}.tree{fill:rgba(79,138,58,.3);stroke:#4f8a3a}.tree2{fill:rgba(79,138,58,.2)}.tl{stroke:#4f8a3a;stroke-width:${w(0.1)}}.roofs{fill:rgba(90,90,90,.1);stroke:#424955}.el{fill:#fff;stroke:#ff5a1f;stroke-width:${w(0.13)}}.elw{stroke:#ff5a1f;stroke-width:${w(0.13)}}.lt{fill:rgba(255,200,60,.25);stroke:#c99a1c}.arr{fill:none;stroke:#111;stroke-width:${w(0.2)}}.void rect{fill:none;stroke:#424955;stroke-width:${w(0.13)};stroke-dasharray:${w(1.5)} ${w(1)}}.void line{stroke:#424955;stroke-width:${w(0.13)};stroke-dasharray:${w(1.5)} ${w(1)}}.ghost{display:none}.orph{fill:#d4351c}.it .fs,.it rect,.it path,.it circle,.it polygon,.it line{vector-effect:none}`;
+    return `.room{stroke:none;fill-opacity:.45}.zone{opacity:.55}.we{fill:#1b1d22}.wi{fill:#4b505a}.cut{fill:#fff}.ol{fill:none;stroke:#424955;stroke-width:${w(0.18)}}.lf{stroke-width:${w(0.3)}}.oa{fill:none;stroke:#424955;stroke-width:${w(0.13)};stroke-dasharray:${w(1.2)} ${w(0.8)}}.og2{stroke:#4f9de0;stroke-width:${w(0.2)}}.fs{fill:#fff;stroke:#424955;stroke-width:${w(0.13)}}.fl2{fill:none;stroke:#424955;stroke-width:${w(0.1)}}.gl2{stroke:#4f9de0;stroke-width:${w(0.25)}}.rug{fill:rgba(0,0,0,.04);stroke:#424955;stroke-width:${w(0.1)};stroke-dasharray:${w(0.8)} ${w(0.5)}}.tree{fill:rgba(79,138,58,.3);stroke:#4f8a3a}.tree2{fill:rgba(79,138,58,.2)}.tl{stroke:#4f8a3a;stroke-width:${w(0.1)}}.roofs{fill:rgba(90,90,90,.1);stroke:#424955}.el{fill:#fff;stroke:#ff5a1f;stroke-width:${w(0.13)}}.elw{stroke:#ff5a1f;stroke-width:${w(0.13)}}.lt{fill:rgba(255,200,60,.25);stroke:#c99a1c}.arr{fill:none;stroke:#111;stroke-width:${w(0.2)}}.void rect{fill:none;stroke:#424955;stroke-width:${w(0.13)};stroke-dasharray:${w(1.5)} ${w(1)}}.void line{stroke:#424955;stroke-width:${w(0.13)};stroke-dasharray:${w(1.5)} ${w(1)}}.ghost{display:none}.orph{display:none}.wl,.op,.lt{display:none}.it .fs,.it rect,.it path,.it circle,.it polygon,.it line{vector-effect:none}`;
   };
 
   let clipN = 0;
@@ -1483,7 +1535,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   function build(kind, p, arg, S) {
     if (kind === 'elev') return elevationOut(p, arg, S);
     if (kind === 'sect') return sectionOut(p, arg, S);
-    return planOut(p, arg, S, { geometry: false, sections: DR.sectionsFor(p) });
+    return planOut(p, arg, S, { geometry: false, walls: true, sections: DR.sectionsFor(p) });
   }
   function pickScale(kind, p, arg, area) {
     for (const S of SCALES) {

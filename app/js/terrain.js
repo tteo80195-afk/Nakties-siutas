@@ -57,9 +57,47 @@
   };
 
   /* ---------- Sklypas ---------- */
+  const polyOk = (q) => Array.isArray(q) && q.length >= 3 && q.every((v) => v && isFinite(v[0]) && isFinite(v[1]));
+  /** Sklypo stačiakampis; jei sklypas daugiakampis – jo gaubiantis stačiakampis. */
   const siteOf = (p) => {
     const s = p.site || {};
+    if (polyOk(s.poly)) { const b = G.bbox(s.poly); return { x: b.x0, y: b.y0, w: b.x1 - b.x0, d: b.y1 - b.y0 }; }
     return { x: s.x != null ? s.x : -900, y: s.y != null ? s.y : -700, w: s.w || 3000, d: s.d || 2400 };
+  };
+  /* ---------- Sklypo riba (p.site.poly – neprivaloma; be jos sklypas stačiakampis x,y,w,d) ---------- */
+  /** Sklypo ribos taškai (plano cm, laikrodžio rodyklės kryptimi arba prieš – nesvarbu). */
+  N.sitePolygon = (p) => {
+    const s = p.site || {};
+    if (polyOk(s.poly)) return s.poly.map((v) => [v[0], v[1]]);
+    const S = siteOf(p);
+    return G.rectPts(S.x, S.y, S.w, S.d);
+  };
+  N.siteIsPoly = (p) => polyOk((p.site || {}).poly);
+  /** Sklypo plotas, m². */
+  N.siteArea = (p) => G.absArea(N.sitePolygon(p)) / 1e4;
+  /** Po ribos keitimo: x, y, w, d = ribos gaubiantis stačiakampis (seni skaičiavimai lieka teisingi apytiksliai). */
+  N.siteSync = (p) => {
+    const s = p.site || {};
+    if (!polyOk(s.poly)) return;
+    const b = G.bbox(s.poly);
+    s.x = Math.round(b.x0); s.y = Math.round(b.y0); s.w = Math.round(b.x1 - b.x0); s.d = Math.round(b.y1 - b.y0);
+  };
+  /** Mažiausias atstumas nuo namo išorinio kontūro iki sklypo ribos, cm (neigiamas – namas išeina už ribos). null – namo nėra. */
+  N.siteBoundaryDist = (p) => {
+    const poly = N.sitePolygon(p);
+    const e = ((p.settings && p.settings.extWall) || 40) / 2;
+    const house = [];
+    p.levels.forEach((l) => N.levelPolys(p, l.idx).forEach((q) => house.push(q)));
+    if (!house.length) return null;
+    let best = Infinity;
+    const edgeD = (v) => { let d = Infinity; for (let i = 0; i < poly.length; i++) d = Math.min(d, G.proj(poly[i], poly[(i + 1) % poly.length], v).d); return d; };
+    house.forEach((q) => q.forEach((v) => {
+      const d = edgeD(v) - e;
+      best = Math.min(best, G.inPoly(v, poly) ? d : -Math.abs(d) - 2 * e);
+    }));
+    // įgaubti sklypo kampai, įlendantys į namą
+    poly.forEach((v) => { if (house.some((q) => G.inPoly(v, q))) best = Math.min(best, -1); });
+    return best;
   };
 
   /** Namo stačiakampis (išorinis sienų paviršius), įskaitant rūsius. */
@@ -269,6 +307,10 @@
         if (hits.length === 2) segs.push([hits[0], hits[1], lv]);
         else if (hits.length === 4) { segs.push([hits[0], hits[1], lv]); segs.push([hits[2], hits[3], lv]); }
       }
+    }
+    if (polyOk((p.site || {}).poly)) {
+      const poly = p.site.poly;
+      return { step, segs: segs.filter(([a, b]) => G.inPoly([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], poly)), zmin, zmax };
     }
     return { step, segs, zmin, zmax };
   }

@@ -19,12 +19,13 @@
     outdoor: { name: 'Augalai ir kt.', key: 'B', ic: '<circle cx="12" cy="9" r="6"/><path d="M12 15v6"/>' },
     roofwin: { name: 'Stoglangis', key: '', ic: '<path d="M3 14l9-9 9 9"/><path d="M9.5 9.5l5 0 1.5 4h-8z"/>' },
     epoint: { name: 'Aukščio taškas', key: '', ic: '<path d="M4 19c4-1 6-8 8-8s4 7 8 8"/><path d="M12 3v5M10 6l2 2 2-2"/>' },
+    road: { name: 'Įvažiavimas', key: '', ic: '<path d="M7 21L10 3M17 21L14 3"/><path d="M12 6v2M12 11v2M12 16v2"/>' },
     eng: { name: 'Inžinerija', key: 'I', ic: '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>' },
   };
   const STEP_TOOLS = {
     plan: ['select', '|', 'room', 'poly', 'wall', '|', 'door', 'window', 'stairs', 'furniture', '|', 'measure'],
     finish: ['select', '|', 'furniture', 'door', 'window', '|', 'eng'],
-    ext: ['select', '|', 'zone', 'zonepoly', 'outdoor', 'window', 'door', '|', 'roofwin', 'epoint', '|', 'eng'],
+    ext: ['select', '|', 'zone', 'zonepoly', 'road', 'outdoor', 'window', 'door', '|', 'roofwin', 'epoint', '|', 'eng'],
     cost: [],
     build: [],
   };
@@ -41,6 +42,7 @@
     measure: 'Vilkite atstumui išmatuoti.',
     calib: 'Nubrėžkite liniją ant žinomo ilgio sienos plano nuotraukoje.',
     roofwin: 'Spustelėkite ant stogo ten, kur norite stoglangio ar frontonėlio. Tipą pasirinkite dešinėje.',
+    road: 'Spustelėkite kelio taškus nuo gatvės iki namo. Dukart spustelėkite arba Enter – baigti, Esc – atšaukti.',
     epoint: 'Spustelėkite sklype – taškas gaus esamą žemės aukštį, jį galėsite pakeisti dešinėje.',
     eng: 'Inžinerija: rozetės, jungikliai, vamzdynai ir ortakiai. Taškus galima tempti, Delete – ištrinti.',
   };
@@ -461,6 +463,34 @@
       this.commit();
       this.select({ kind: this.sel.kind, id: c.id });
     },
+    // Ctrl+C / Ctrl+V: kopijuoja kambarį (su baldais), baldą ar pertvarą; galima įklijuoti kitame aukšte.
+    copySel() {
+      const o = this.selObj();
+      if (!o || !['room', 'item', 'fwall'].includes(this.sel.kind)) return;
+      const items = this.sel.kind === 'room' ? this.p.items.filter((it) => it.level === o.level && G.inPoly([it.x, it.y], o.pts)).map(N.clone) : [];
+      this.clip = { kind: this.sel.kind, o: N.clone(o), items, level: o.level, n: 0 };
+      this.toast(this.sel.kind === 'room' ? 'Nukopijuota: ' + (o.name || 'kambarys') + (items.length ? ' su baldais (' + items.length + ')' : '') + '. Ctrl+V – įklijuoti (galima kitame aukšte).' : 'Nukopijuota. Ctrl+V – įklijuoti.');
+    },
+    pasteClip() {
+      if (this.locked) return this.lockedToast();
+      const c = this.clip;
+      if (!c) return;
+      const same = c.level === this.level;
+      c.n = same ? c.n + 1 : 0;
+      const off = same ? 50 * c.n : 0;
+      const o = N.clone(c.o);
+      o.id = N.uid(c.kind[0]);
+      o.level = this.level;
+      if (c.kind === 'room') {
+        o.pts = o.pts.map((v) => [v[0] + off, v[1] + off]);
+        o.name = this.uniqueName(o.name, this.level);
+        this.p.rooms.push(o);
+        c.items.forEach((it) => { const q = N.clone(it); q.id = N.uid('i'); q.level = this.level; q.x += off; q.y += off; this.p.items.push(q); });
+      } else if (c.kind === 'item') { o.x += off || 0; o.y += off || 0; this.p.items.push(o); }
+      else if (c.kind === 'fwall') { o.a = [o.a[0] + off, o.a[1] + off]; o.b = [o.b[0] + off, o.b[1] + off]; this.p.walls.push(o); }
+      this.commit();
+      this.select({ kind: c.kind, id: o.id });
+    },
     rotateSel(deg = 90) {
       const s = this.sel;
       if (!s) return;
@@ -584,6 +614,26 @@
       if (s.kind === 'item') return this.panelItem(o);
       return '';
     },
+    // Stačiakampis kambarys, kurio kraštai lygiagretūs ašims – jam galima įvesti tikslius matmenis.
+    rectRoom(r) {
+      if (!r || r.pts.length !== 4) return false;
+      return r.pts.every((a, i) => { const b = r.pts[(i + 1) % 4]; return a[0] === b[0] || a[1] === b[1]; });
+    },
+    // Pakeičia stačiakampio kambario plotį (ax 'w') ar ilgį (ax 'h'), stumdamas dešinę / apatinę sieną kartu su kaimynais.
+    setRoomSize(r, ax, val) {
+      const bb = G.bbox(r.pts);
+      const delta = Math.round(val - (ax === 'w' ? bb.w : bb.h));
+      if (!delta) return;
+      const edge = ax === 'w' ? r.pts.filter((v) => v[0] === bb.x1) : r.pts.filter((v) => v[1] === bb.y1);
+      if (edge.length !== 2) return;
+      const p = this.p;
+      const d = { orig: N.clone(p.rooms), origO: N.clone(p.openings), origI: N.clone(p.items) };
+      const li = this.plan.li;
+      this.plan.li = r.level;
+      this.plan.moveSegment(d, edge[0], edge[1], ax === 'w' ? delta : 0, ax === 'h' ? delta : 0, { altKey: true });
+      this.plan.li = li;
+      this.commit();
+    },
     panelRoom(r) {
       const p = this.p;
       const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
@@ -593,7 +643,9 @@
       const bb = G.bbox(r.pts);
       let h = `<div><h2>${out ? 'Lauko zona' : 'Patalpa'}</h2><label class="f">Pavadinimas<input id="f-name" type="text" value="${esc(r.name || '')}"></label>
         <div class="kpi" style="margin-top:10px"><div class="hi"><b>${f1(net)} m²</b><span>${out ? 'plotas' : 'naudingas plotas'}</span></div><div><b>${f1(bb.w / 100)}×${f1(bb.h / 100)}</b><span>m (pagal sienų ašis)</span></div></div>
+        ${this.rectRoom(r) && !this.locked ? `<div class="g2" style="margin-top:10px"><label class="f">Plotis, cm<input id="f-rw" type="number" min="60" max="3000" step="5" value="${Math.round(bb.w)}"></label><label class="f">Ilgis, cm<input id="f-rh" type="number" min="60" max="3000" step="5" value="${Math.round(bb.h)}"></label></div><p class="mu">Keičiama dešinė arba apatinė siena; gretimi kambariai prisitaiko.</p>` : ''}
         <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`;
+      if (N.Norms && !out) h += N.Norms.ui.roomInfo(this, r); // šviesa, langų kryptys, aukštis po šlaitu
       h += this.finishBlock(r, this.step !== 'finish');
       h += `<div class="row"><button class="btn" data-act="dup">Kopijuoti</button><button class="btn danger" data-act="del">Ištrinti</button></div>`;
       return h;
@@ -1316,7 +1368,7 @@
       };
     },
     help() {
-      const k = [['V', 'Žymėti'], ['K', 'Kambarys'], ['P', 'Laisva forma'], ['W', 'Pertvara'], ['D / L', 'Durys / langas'], ['S / B', 'Laiptai / baldai'], ['M', 'Matuoti'], ['R', 'Pasukti baldą arba keisti durų pusę'], ['Delete', 'Ištrinti'], ['Ctrl+D', 'Kopijuoti'], ['Ctrl+Z / Ctrl+Y', 'Atšaukti / pakartoti'], ['F', 'Rodyti visą planą'], ['3', 'Didelis 3D vaizdas'], ['Tarpas + vilkti', 'Stumdyti planą'], ['Alt', 'Be prisitraukimo'], ['Shift', 'Piešiant – bet koks kampas']];
+      const k = [['V', 'Žymėti'], ['K', 'Kambarys'], ['P', 'Laisva forma'], ['W', 'Pertvara'], ['D / L', 'Durys / langas'], ['S / B', 'Laiptai / baldai'], ['M', 'Matuoti'], ['R', 'Pasukti baldą arba keisti durų pusę'], ['Delete', 'Ištrinti'], ['Ctrl+D', 'Kopijuoti'], ['Ctrl+C / Ctrl+V', 'Kopijuoti ir įklijuoti (ir į kitą aukštą)'], ['Rodyklės', 'Pastumti 1 cm (su Shift – 10 cm)'], ['Ctrl+Z / Ctrl+Y', 'Atšaukti / pakartoti'], ['F', 'Rodyti visą planą'], ['3', 'Didelis 3D vaizdas'], ['Tarpas + vilkti', 'Stumdyti planą'], ['Alt', 'Be prisitraukimo'], ['Shift', 'Piešiant – bet koks kampas']];
       this.dialog(`<h2>Spartieji klavišai</h2><div class="keys">${k.map(([a, b]) => `<kbd>${a}</kbd><span>${b}</span>`).join('')}</div><div class="row"><button class="btn pri" value="ok">Gerai</button></div>`);
     },
 
@@ -1580,6 +1632,7 @@
       if (id === 'f-over') { p.roof.overhang = v; const ov = $('#ov'); if (ov) ov.textContent = v + ' cm'; return this.changedQuiet(live); }
       if (live && el.type === 'number') return; // skaičius taikome po pakeitimo
       if (live && el.type === 'text' && id !== 'f-name') return;
+      if ((id === 'f-rw' || id === 'f-rh') && o && this.sel.kind === 'room') { if (!live && !this.locked) this.setRoomSize(o, id === 'f-rw' ? 'w' : 'h', N.clamp(v, 60, 3000)); return; }
       if (id === 'f-name' && o) { o.name = el.value; this.p._rev++; this.plan.render(); if (!live) this.commit(); return; }
       if (id === 'f-lh') { N.getLevel(p, this.level).height = N.clamp(v, 200, 450); return this.commit(); }
       if (id === 'f-ls') { N.getLevel(p, this.level).slab = N.clamp(v, 15, 60); return this.commit(); }
@@ -1619,6 +1672,8 @@
       if (mod && k === 'z') { e.preventDefault(); return e.shiftKey ? this.redo() : this.undo(); }
       if (mod && k === 'y') { e.preventDefault(); return this.redo(); }
       if (mod && k === 'd') { e.preventDefault(); return this.duplicateSel(); }
+      if (mod && k === 'c' && this.sel && !String(window.getSelection && window.getSelection()).length) { e.preventDefault(); return this.copySel(); }
+      if (mod && k === 'v' && this.clip) { e.preventDefault(); return this.pasteClip(); }
       if (mod) return;
       if (e.key === 'Escape' && this.plan.tool === 'place' && this.lastCat) { e.preventDefault(); return this.setTool(this.lastCat); }
       if (e.key === 'Escape' && this.catMode) { e.preventDefault(); return this.setTool('select'); }
