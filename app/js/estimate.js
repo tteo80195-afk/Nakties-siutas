@@ -167,9 +167,21 @@
     /* Stogas */
     const R = p.roof || {};
     const rt = N.ROOF_TYPES[R.type] || N.ROOF_TYPES.gable;
+    const RQ = N.RoofGeo ? N.RoofGeo.quantities(p) : null; // roofgeo.js – tas pats stogų modelis kaip 3D ir brėžiniuose
+    const MQ = RQ && RQ.main;
+    /* Stogo linijos: kraigai, briaunos, slėniai, apskardos, parapetų skarda, įlajos */
+    const roofLines = (q, sfx) => {
+      const r1 = (v) => +v.toFixed(1);
+      if (q.ridge + q.hip + q.top >= 0.5) add('roof', 'STD-21', r1(q.ridge + q.hip + q.top), { name: 'Kraigai ir briaunos' + sfx });
+      if (q.valley >= 0.3) add('roof', 'STD-20', r1(q.valley), { name: 'Slėnių latakai' + sfx });
+      if (q.flash >= 0.3) add('roof', 'STD-19', r1(q.flash), { name: 'Sandūros su aukštesne siena apskarda' + sfx });
+      if (q.rake >= 0.5) add('roof', 'STD-22', r1(q.rake), { name: 'Vėjalentės ir frontonų kraštų skarda' + sfx });
+      if (q.coping >= 0.3) add('roof', 'STD-18', r1(q.coping), { name: 'Parapeto skarda' + sfx });
+      if (q.drains) { add('roof', 'STD-16', q.drains, { name: 'Plokščio stogo įlajos' + sfx }); add('roof', 'STD-17', 1, { name: 'Avarinis persipylimas per parapetą' + sfx }); }
+    };
     if (ground.length) {
       const top = N.topLevel(p);
-      const rects = N.coverRects(N.levelPolys(p, top));
+      const rects = N.coverRects(N.RoofGeo ? N.RoofGeo.mainPolys(p) : N.levelPolys(p, top));
       const grow = S.extWall / 2 + (rt.pitched && R.type !== 'barn' ? R.overhang || 0 : 0);
       let plan = 0, per = 0;
       rects.forEach((r) => {
@@ -188,6 +200,8 @@
           surf += (2 * (w + d) - 4 * ins) * (h1 / s72) + ((w - 2 * ins) * (d - 2 * ins)) / c18;
         });
       }
+      if (MQ) { plan = MQ.plan; surf = MQ.area; if (rt.flat) per = MQ.coping || per; }
+      if (plan > 0.1) {
       add('roof', rt.price, +surf.toFixed(1), { mult: rt.mult || 1, name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() });
       const Ir = N.insulOf(p);
       if (Ir.roof !== Ir.roof0) add('roof', rt.flat ? 'SIL-05' : 'SIL-04', +(rt.flat ? plan : surf).toFixed(1), { mult: (Ir.roof - Ir.roof0) / 5, hmult: (Ir.roof - Ir.roof0) / 5, name: `Stogo šiltinimas ${Ir.roof0} → ${Ir.roof} cm` });
@@ -199,11 +213,34 @@
         add('roof', 'STD-08', +(plan * 0.85).toFixed(1));
         add('roof', 'STO-07', +per.toFixed(1));
       }
-      add('roof', 'STD-09', +(rt.pitched ? per * 0.6 : per * 0.3).toFixed(1));
+      add('roof', 'STD-09', +(MQ && MQ.pitched ? MQ.eave : rt.pitched ? per * 0.6 : per * 0.3).toFixed(1));
+      if (MQ) roofLines(MQ, '');
+      }
+      // Atskiri stogai (priestatas, garažas) – roofgeo.js
+      (RQ ? RQ.parts : []).forEach((q) => {
+        if (!(q.area > 0.3)) return;
+        const nm = ' (' + N.RoofGeo.partLabel(p, q.R).toLowerCase() + ')';
+        const price = q.flat ? (q.finish === 'terrace' ? 'STO-06' : 'STO-04') : q.type === 'shed' ? 'STO-03' : q.type === 'hip' ? 'STO-02' : 'STO-01';
+        add('roof', price, +q.area.toFixed(1), { name: 'Atskiras stogas' + nm });
+        const Ip = N.insulOf(p);
+        if (Ip.roof !== Ip.roof0) add('roof', q.flat ? 'SIL-05' : 'SIL-04', +q.plan.toFixed(1), { mult: (Ip.roof - Ip.roof0) / 5, hmult: (Ip.roof - Ip.roof0) / 5, name: `Stogo šiltinimas ${Ip.roof0} → ${Ip.roof} cm` + nm });
+        if (q.flat) {
+          if (q.finish === 'green') add('roof', 'STD-07', +q.area.toFixed(1), { name: 'Žalias stogas' + nm });
+          else if (q.finish === 'terrace') { add('roof', 'STD-08', +(q.area * 0.85).toFixed(1), { name: 'Terasos danga ant stogo' + nm }); add('roof', 'STO-07', +q.coping.toFixed(1)); }
+          else add('roof', 'STD-06', +q.area.toFixed(1), { name: 'PVC membrana' + nm });
+          add('roof', 'STD-09', +(q.coping * 0.3).toFixed(1), { name: 'Lietvamzdžiai' + nm });
+        } else {
+          let cv = N.MAT[(q.R && q.R.cover) || R.cover];
+          if (!cv || cv.flat) cv = N.MAT['roof-concrete-graphite'];
+          add('roof', cv.price, +q.area.toFixed(1), { mult: cv.mult, name: 'Stogo danga – ' + cv.short.toLowerCase() + nm });
+          if (q.eave >= 0.5) add('roof', 'STD-09', +q.eave.toFixed(1), { name: 'Latakai ir lietvamzdžiai' + nm });
+        }
+        roofLines(q, nm);
+      });
       // Atviros žemesnių aukštų dalys
       ground.forEach((i) => {
         if (i === top) return;
-        const ex2 = N.coverRects(N.levelPolys(p, i), N.levelPolys(p, i + 1));
+        const ex2 = N.coverRects(N.RoofGeo ? N.RoofGeo.freePolys(p, i) : N.levelPolys(p, i), N.levelPolys(p, i + 1));
         let a = 0, pp = 0;
         ex2.forEach((r) => { const w = (r[2] - r[0]) / 100, d = (r[3] - r[1]) / 100; a += w * d; pp += 2 * (w + d); });
         if (a < 0.5) return;
@@ -265,7 +302,8 @@
     if (ground.length) {
       const top = N.topLevel(p);
       let gable = 0;
-      if (['gable', 'barn'].includes(R.type)) {
+      if (RQ && (MQ || RQ.parts.length)) gable = ((MQ && MQ.gable) || 0) + RQ.parts.reduce((s2, q) => s2 + (q.gable || 0), 0);
+      if (!MQ && ['gable', 'barn'].includes(R.type)) {
         const rects = N.coverRects(N.levelPolys(p, top));
         const pitch = ((R.pitch || 35) * Math.PI) / 180;
         rects.forEach((r) => {

@@ -11,7 +11,7 @@
     if (dl) { await dl.save({ filename, data: bytes }); return true; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([bytes], { type: mime }));
-    a.download = filename; a.click();
+    a.download = filename; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     if (app) app.toast('Jei atsisiuntimas neprasidėjo, ši naršyklės vieta jo neleidžia.');
     return false;

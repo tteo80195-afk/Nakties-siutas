@@ -5454,6 +5454,27 @@
           }
           setTmp(m, 'visible', false);
         }
+        // biblioteka nepalaiko InstancedMesh (d-furn.js baldų kopijos) – laikinai išskleidžiame į paprastus tinklus,
+        // geometrija bendra, scena neperstatoma
+        const insts = [];
+        this.scene.traverseVisible((m) => { if (m.isInstancedMesh && m.count > 0) insts.push(m); });
+        const im4 = new T.Matrix4();
+        for (const m of insts) {
+          m.updateMatrixWorld();
+          const mats = Array.isArray(m.material) ? m.material : [m.material];
+          if (Array.isArray(m.material)) continue; // tokių d-furn.js nekuria
+          for (let i = 0; i < m.count; i++) {
+            m.getMatrixAt(i, im4);
+            const sm = new T.Mesh(m.geometry, mats[0]);
+            sm.matrixAutoUpdate = false;
+            sm.matrix.multiplyMatrices(m.matrixWorld, im4);
+            sm.matrixWorld.copy(sm.matrix);
+            sm.userData.ptTemp = true;
+            sm.userData.ptShared = true;
+            this.scene.add(sm); temp.push(sm);
+          }
+          setTmp(m, 'visible', false);
+        }
         // r158 dar neturi šių laukų – bibliotekai pakanka nulinio pasukimo
         if (!('backgroundRotation' in T.Scene.prototype)) { T.Scene.prototype.backgroundRotation = new T.Euler(); T.Scene.prototype.environmentRotation = new T.Euler(); }
         // laukiantis aplinkos atnaujinimas turi įvykti dabar, o ne kelių spindulių sekimo metu
@@ -5563,7 +5584,7 @@
         r.setPixelRatio(oldPR);
         r.setSize(oldSize.x, oldSize.y, false);
         for (let i = restore.length - 1; i >= 0; i--) { const [obj, key, val] = restore[i]; obj[key] = val; }
-        temp.forEach((L) => { this.scene.remove(L); if (L.isMesh) L.geometry.dispose(); else if (L.dispose) L.dispose(); });
+        temp.forEach((L) => { this.scene.remove(L); if (L.isMesh) { if (!L.userData.ptShared) L.geometry.dispose(); } else if (L.dispose) L.dispose(); });
         try { if (pt) { pt._pathTracer.dispose(); pt._lowResPathTracer.dispose(); pt._quad.dispose(); pt._quad.material.dispose(); } } catch (e) {}
         if (sky) sky.dispose();
         if (denRT) denRT.dispose();

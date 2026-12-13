@@ -813,6 +813,7 @@
       if (N.Norms) h += N.Norms.ui.extBlock(this); // šiltinimas, šildymas, saulės elektrinė, pamatų palyginimas
       h += `<div><h2>Sklypas</h2><div class="g2"><label class="f">Plotis, m<input id="f-sw" type="number" min="10" max="200" step="1" value="${S.w / 100}"></label><label class="f">Gylis, m<input id="f-sd" type="number" min="10" max="200" step="1" value="${S.d / 100}"></label></div>
         <p class="mu">Sklypo plotas ${f1((S.w * S.d) / 1e6)} a. Sklypo kraštą matote plane punktyru.</p>
+        <label class="f">Šiaurės kryptis: <b id="nv">${Math.round(+S.north || 0)}°</b> <span class="mu">(pagal laikrodžio rodyklę nuo plano viršaus – nuo jos priklauso saulė, šešėliai ir langų orientacija)</span><input id="f-north" type="range" min="0" max="355" step="5" value="${Math.round(+S.north || 0)}"></label>
         <h2 style="margin-top:12px">Tvora</h2><div class="chips">${Object.entries(N.FENCES).map(([k, v]) => `<button class="chip${S.fence === k ? ' on' : ''}" data-fence="${k}">${v.name}</button>`).join('')}</div>
         <div class="row"><button class="btn" data-act="tool-zone">Piešti terasą ar taką</button><button class="btn" data-act="tool-outdoor">Augalai ir lauko baldai</button></div></div>`;
       return h;
@@ -1254,7 +1255,8 @@
         let thumb = '', st = '';
         try {
           if (!t._p) t._p = N.normalize(t.build());
-          thumb = N.thumbSVG(t._p, 0);
+          const th3 = N.Photo && N.Photo.thumb3d ? N.Photo.thumb3d(t.id) : null; // 3D vaizdas, jei šablonas jau atidarytas
+          thumb = th3 ? `<img class="th3" src="${th3}" alt="">` : N.thumbSVG(t._p, 0);
           const s = N.templateStats ? N.templateStats(t._p) : null;
           if (s) st = `${f1(s.area)} m² · ${s.floors} aukšt. · ${s.bedrooms} miegam.`;
         } catch (e) { console.warn(t.id, e); }
@@ -1734,6 +1736,14 @@
       if (id === 'f-dimd') { this.dimDetail = el.checked; this.plan.render(); return; }
       if (id === 'f-bgop' && this.plan.bg) { this.plan.bg.opacity = N.clamp(+el.value / 100, 0.1, 1); this.plan.render(); if (!live) { try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) {} } return; }
       if (this.locked) { if (!live) this.lockedToast(); return; }
+      if (id === 'f-north') {
+        p.site.north = ((v % 360) + 360) % 360;
+        const nv = $('#nv'); if (nv) nv.textContent = p.site.north + '°';
+        if (this.v3 && this.v3.setDaylight) this.v3.setDaylight({ north: p.site.north });
+        if (this.plan) this.plan.render();
+        if (!live) { this.save(); if (N.Photo && N.Photo.syncIcon) N.Photo.syncIcon(); }
+        return;
+      }
       if (id === 'f-pitch') { p.roof.pitch = v; const pv = $('#pv'); if (pv) pv.textContent = v + '°'; return this.changedQuiet(live); }
       if (id === 'f-over') { p.roof.overhang = v; const ov = $('#ov'); if (ov) ov.textContent = v + ' cm'; return this.changedQuiet(live); }
       if (live && el.type === 'number') return; // skaičius taikome po pakeitimo

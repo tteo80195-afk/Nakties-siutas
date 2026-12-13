@@ -485,7 +485,7 @@
     const F = [];
     roofs.forEach((rf) => (rf.faces || []).forEach((f) => { f.P2 = f.pts.map((q) => [q[0], q[1]]); F.push(f); }));
     // g dengia tašką q (aukštis z), jei jis aukščiau ir q yra g stogo sienų stačiakampyje (t. y. g stogo tūrio viduje)
-    const hides = (g, q, z) => q[0] > g.wr[0] - 1 && q[0] < g.wr[2] + 1 && q[1] > g.wr[1] - 1 && q[1] < g.wr[3] + 1 && inConvex(g.P2, q) && Z(g.pl, q) > z + 2;
+    const hides = (g, q, z) => q[0] > g.wr[0] + 3 && q[0] < g.wr[2] - 3 && q[1] > g.wr[1] + 3 && q[1] < g.wr[3] - 3 && inConvex(g.P2, q) && Z(g.pl, q) > z + 2;
     // slėniai
     const valleys = [];
     for (let i = 0; i < F.length; i++)

@@ -37,6 +37,7 @@
   .v3prog.live .bx{pointer-events:auto;width:min(420px,92%)}
   .v3prog .row{display:flex;gap:8px;flex-wrap:wrap}
   .v3prog .num{font-variant-numeric:tabular-nums}
+  .tc .tv img.th3{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
   dialog .phres{width:100%;border-radius:10px;display:block;margin:4px 0 8px;background:#ddd}
   dialog:has(.phres){width:min(980px,94vw)}
   `;
@@ -80,6 +81,9 @@
       // įkėlus kitą projektą – jo paros laikas
       const orig = app.setProject;
       app.setProject = function (...a) { const r = orig.apply(this, a); try { P.syncIcon(); if (!P.pop.hidden) P.syncPop(); } catch (e) {} return r; };
+      // pradžios ekrano kortelėms – mažas 3D vaizdas, kai šablonas atidaromas redaktoriuje
+      const origTpl = app.newFromTemplate;
+      if (origTpl) app.newFromTemplate = function (id, ...a) { const r = origTpl.call(this, id, ...a); setTimeout(() => P.storeThumb(id), 1400); return r; };
     },
     v3() { return N.App && N.App.v3; },
     togglePop(on) {
@@ -138,6 +142,39 @@
       }
       for (let h = 17; h < 23.75; h += 0.25) if (N.solarPos(h, m).alt < -10) return Math.min(23.5, h + 0.5);
       return 23;
+    },
+
+    /* ---------- 3D miniatiūros pradžios ekranui ---------- */
+    thumb3d(id) { try { return localStorage.getItem('nk-th3d-' + id); } catch (e) { return null; } },
+    storeThumb(id) {
+      const app = N.App, v = this.v3();
+      if (!v || !app.p || v._busy || v.mode !== 'orbit' || !$('#start').hidden) return;
+      try {
+        const cut = v.cutaway;
+        if (cut) { v.cutaway = false; v._updateVisibility && v._updateVisibility(); }
+        const png = v.snapshot(400, 250);
+        if (cut) { v.cutaway = true; v._updateVisibility && v._updateVisibility(); }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = 400; c.height = 250;
+            c.getContext('2d').drawImage(img, 0, 0);
+            const url = c.toDataURL('image/jpeg', 0.7);
+            const IDX = 'nk-th3d-idx';
+            let idx = [];
+            try { idx = JSON.parse(localStorage.getItem(IDX) || '[]'); } catch (e) {}
+            idx = idx.filter((x) => x[0] !== id);
+            idx.push([id, url.length]);
+            // ne daugiau ~1 MB: seniausios išmetamos
+            let tot = idx.reduce((s, x) => s + x[1], 0);
+            while (tot > 1e6 && idx.length > 1) { const [old, n] = idx.shift(); tot -= n; localStorage.removeItem('nk-th3d-' + old); }
+            localStorage.setItem('nk-th3d-' + id, url);
+            localStorage.setItem(IDX, JSON.stringify(idx));
+          } catch (e) { console.warn('3D miniatiūra', e); }
+        };
+        img.src = png;
+      } catch (e) { console.warn('3D miniatiūra', e); }
     },
 
     /* ---------- Atsisiuntimas ---------- */

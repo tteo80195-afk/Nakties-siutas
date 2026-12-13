@@ -90,7 +90,7 @@
 
   const FLOOR_KEY = { living: 'day', kitchen: 'day', dining: 'day', corridor: 'day', room: 'day', bedroom: 'night', kids: 'night', office: 'night', wardrobe: 'night', gym: 'night', cinema: 'night', hall: 'hall', bath: 'wet', wc: 'wet', laundry: 'wet', sauna: null, tech: 'tech', storage: 'tech', garage: 'tech' };
   const WALL_KEY = { bedroom: 'bed', kids: 'kids', office: 'office' };
-  const KITCHEN_MODELS = new Set(['kitchen', 'kitchenLow', 'kitchenTall', 'island', 'islandSeat', 'kitchenL', 'kitchenUpper']);
+  const KITCHEN_MODELS = new Set(['kitchenCorner', 'kitchenCornerLow', 'kitchen', 'kitchenLow', 'kitchenTall', 'island', 'islandSeat', 'kitchenL', 'kitchenUpper']);
   const ACCENT_ROOMS = new Set(['living', 'bedroom']);
 
   /** Pritaiko stilių projektui (keičia p vietoje). Grąžina pakeitimų skaičių. */

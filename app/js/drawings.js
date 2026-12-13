@@ -314,7 +314,7 @@
           const L2 = G.dist(e.a2, e.b2);
           for (let s = 0; s <= L2; s += step) {
             const q = [e.a2[0] + e.u[0] * Math.min(s + step / 2, L2) - e.o[0] * (S.extWall + 15), e.a2[1] + e.u[1] * Math.min(s + step / 2, L2) - e.o[1] * (S.extWall + 15)];
-            const covered = above.some((poly) => G.inPoly(q, poly));
+            const covered = above.some((poly) => G.inPoly(q, poly)) || !!(N.RoofGeo && N.RoofGeo.inPart(p, li, q));
             if (!covered && run === null) run = s;
             if (covered && run !== null) flush(s);
           }
@@ -327,7 +327,7 @@
     // atvirų žemesnių stogų plokštės (pjūviams)
     for (const L of levels) {
       if (L >= top) continue;
-      const lo = N.levelPolys(p, L), up = N.levelPolys(p, L + 1);
+      const lo = N.RoofGeo ? N.RoofGeo.freePolys(p, L) : N.levelPolys(p, L), up = N.levelPolys(p, L + 1);
       if (!lo.length || !up.length) continue;
       for (const r of N.coverRects(lo, up)) {
         const z = zOf(p, L + 1);
@@ -339,8 +339,8 @@
 
   /* Stogas – ta pati logika kaip view3d.js (cm). */
   function roofFaces(p, F, slabs, { top, rtype }) {
-    const polys = N.levelPolys(p, top);
-    if (!polys.length) return;
+    const polys = N.RoofGeo ? N.RoofGeo.mainPolys(p) : N.levelPolys(p, top); // be atskirų stogų patalpų (roofgeo.js)
+    if (!polys.length && !(N.RoofGeo && N.RoofGeo.parts(p).length)) return;
     const Lt = LVL(p, top);
     const AKr = N.Attic && N.Attic.info(p); // pastogė: stogas nuleistas iki pusaukštės sienelės (attic.js, kaip 3D)
     const yb = AKr && AKr.li === top ? zOf(p, top) + AKr.base : zOf(p, top) + Lt.height + Lt.slab;
@@ -392,14 +392,17 @@
       }
     };
 
+    // N.RoofGeo: tas pats stogų modelis kaip 3D (kraštinės, atskiri stogai, parapetai); legacy – tik barnhouse / drugelis / mansarda
+    const RG = N.RoofGeo ? N.RoofGeo.drawInto(p, { F, slabs, slab, gab, roofFill, fm }) : false;
+    if (!polys.length) return;
     if (def.flat) {
       const slabTop = yb + 25;
       const rf = roofFill(type === 'green' ? 'roof-green' : 'roof-bitumen');
-      for (const r of rects) {
+      if (!RG) for (const r of rects) {
         const pts = G.rectPts(r[0] - ext / 2, r[1] - ext / 2, r[2] - r[0] + ext, r[3] - r[1] + ext).map((q) => [q[0], q[1], slabTop]);
         slabs.push({ pts, thick: 25, kind: 'flat', cover: rf.f });
       }
-      for (const e of outerEdges(p, top)) {
+      if (!RG) for (const e of outerEdges(p, top)) {
         if (type === 'terrace') {
           F.push({ P: [[e.a2[0], e.a2[1], yb], [e.b2[0], e.b2[1], yb], [e.b2[0], e.b2[1], slabTop + 15], [e.a2[0], e.a2[1], slabTop + 15]], n: [e.o[0], e.o[1], 0], kind: 'parapet', f: fm.f, pat: fm.pat, st: 'view', L: 'FASADAI' });
           F.push({ P: [[e.a2[0], e.a2[1], slabTop + 15], [e.b2[0], e.b2[1], slabTop + 15], [e.b2[0], e.b2[1], slabTop + 110], [e.a2[0], e.a2[1], slabTop + 110]], n: [e.o[0], e.o[1], 0], kind: 'rail', f: '#dce9f2', op: 0.55, st: 'view', L: 'FASADAI' });
@@ -418,6 +421,7 @@
       }
       return;
     }
+    if (RG) return;
 
     if (N.MAT[coverId] && N.MAT[coverId].flat) coverId = 'roof-concrete-graphite';
     const rf = roofFill(coverId);
@@ -1191,6 +1195,7 @@
     });
     // stogas
     const topHoles = terrTop ? mergeIv(p.items.filter((it) => it.level === top && isStairs(it)).flatMap((it) => cutInterval(itemFoot(it), sec)).map((v) => [v[0] - 15, v[1] + 15])) : [];
+    const roofSegs = [];
     ex.slabs.forEach((s) => {
       if (s.kind === 'exitwalls') {
         cutInterval(s.rect, sec).forEach((v) => [v[0], v[1]].forEach((hh) => out.rect(hh - 10, s.z0, hh + 10, s.z1, 'cut', { f: CUT_EXT, L })));
@@ -1223,9 +1228,30 @@
         });
         return;
       }
-      out.pl([A, B, [B[0], B[1] - th], [A[0], A[1] - th]], 'cut', { f: '#f1e6a6', pat: 'ins', L });
-      out.ln(A, B, 'gr', { L, col: s.cover || '#3b3f45' });
+      roofSegs.push({ A, B, th, cover: s.cover });
     });
+    // šlaitų pjūviai: rodoma tik viršutinė gaubtinė (L formos namo sparnų stogai susikerta slėnyje, o ne kryžmai)
+    {
+      const zAtS = (g, h) => g.A[1] + ((g.B[1] - g.A[1]) * (h - g.A[0])) / ((g.B[0] - g.A[0]) || 1);
+      roofSegs.forEach((g) => {
+        let vis = [[g.A[0], g.B[0]]];
+        roofSegs.forEach((o) => {
+          if (o === g) return;
+          const h0 = Math.max(g.A[0], o.A[0]), h1 = Math.min(g.B[0], o.B[0]);
+          if (h1 - h0 < 1) return;
+          const f0 = zAtS(g, h0) - zAtS(o, h0), f1 = zAtS(g, h1) - zAtS(o, h1), tol = -2;
+          if (f0 >= tol && f1 >= tol) return;
+          if (f0 < tol && f1 < tol) { vis = subIv(vis, [[h0, h1]]); return; }
+          const hx = h0 + ((h1 - h0) * (tol - f0)) / (f1 - f0);
+          vis = subIv(vis, [f0 < tol ? [h0, hx] : [hx, h1]]);
+        });
+        vis.forEach(([a, b]) => {
+          const A2 = [a, zAtS(g, a)], B2 = [b, zAtS(g, b)];
+          out.pl([A2, B2, [B2[0], B2[1] - g.th], [A2[0], A2[1] - g.th]], 'cut', { f: '#f1e6a6', pat: 'ins', L });
+          out.ln(A2, B2, 'gr', { L, col: g.cover || '#3b3f45' });
+        });
+      });
+    }
     // parapetai plokščiam stogui
     const rt = N.ROOF_TYPES[p.roof.type] || {};
     if (rt.flat) {
@@ -1692,12 +1718,28 @@
       // įlajos (lietaus vandens surinkimas) – 1 per ~150 m²
       const nIn = Math.max(2, Math.ceil(flats.reduce((s2, P) => s2 + G.absArea(P), 0) / 1.5e6));
       const bb = G.bbox(big);
-      for (let i = 0; i < nIn; i++) {
+      if (!N.RoofGeo) for (let i = 0; i < nIn; i++) {
         const q = [bb.x0 + (bb.w * (i + 1)) / (nIn + 1), (bb.y0 + bb.y1) / 2 + bb.h * 0.25];
         out.pl(circ(q, 8).map(Y), 'view', { f: '#ffffff', L: 'FASADAI' });
         out.ln(Y([q[0] - 5, q[1]]), Y([q[0] + 5, q[1]]), 'thin', { L: 'FASADAI' });
       }
     }
+    // plokščių stogų įlajos, nuolydžio kryptis ir atskirų stogų užrašai (roofgeo.js – kaip 3D)
+    if (N.RoofGeo) N.RoofGeo.model(p).roofs.forEach((r) => {
+      if (r.flat) {
+        (r.drains || []).forEach((q) => { out.pl(circ(q, 8).map(Y), 'view', { f: '#ffffff', L: 'FASADAI' }); out.ln(Y([q[0] - 5, q[1]]), Y([q[0] + 5, q[1]]), 'thin', { L: 'FASADAI' }); });
+        (r.arrows || []).forEach((a) => {
+          arrowPl(out, Y(a.a), Y(a.b), 'thin', { L: 'TEKSTAS', col: '#3a6fb0' });
+          out.tx((a.a[0] + a.b[0]) / 2 + out.u(1.6), -(a.a[1] + a.b[1]) / 2, N.RoofGeo.FALL_PCT + ' %', { h: 1.6, L: 'TEKSTAS', col: '#3a6fb0', halo: true });
+        });
+      }
+      if (r.part && (r.slabs || r.faces || []).length) {
+        const P = r.flat ? r.slabs[0].pts : r.faces[0].pts.map((q) => [q[0], q[1]]);
+        const c = G.centroid(P);
+        out.tx(c[0], -c[1] - out.u(3.6), r.flat ? N.RoofGeo.FINISHES[r.finish] || 'Plokščias stogas' : N.RoofGeo.PART_TYPES[r.type], { h: 1.8, L: 'TEKSTAS', halo: true, b: true });
+      }
+      ((r.lines && r.lines.flash) || []).forEach((L) => out.ln(Y(L.a), Y(L.b), 'cut', { L: 'FASADAI', col: '#6b7280' }));
+    });
     const roofs = ex.faces.filter((f) => f.kind === 'roof');
     // matomos stogo plokštumų dalys iš viršaus (kertasi slėniuose)
     const vis = roofVisible(roofs);

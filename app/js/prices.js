@@ -55,6 +55,14 @@
     'STD-10': E(650, 180, 5, 'vnt', 'Stoglangis'),
     // Plokščio stogo stoglangis (kupolas) ~100×100 su pakėlimo rėmu
     'STD-15': E(900, 250, 6, 'vnt', 'Plokščio stogo stoglangis (kupolas)'),
+    // Stogo linijos ir plokščio stogo detalės (kiekiai – iš N.RoofGeo modelio, roofgeo.js)
+    'STD-16': E(160, 70, 1.5, 'vnt', 'Plokščio stogo įlaja su šildymu'),
+    'STD-17': E(45, 35, 0.8, 'vnt', 'Avarinis persipylimas per parapetą'),
+    'STD-18': E(16, 11, 0.35, 'm', 'Parapeto skarda'),
+    'STD-19': E(14, 12, 0.4, 'm', 'Sandūros su siena apskarda'),
+    'STD-20': E(18, 14, 0.5, 'm', 'Slėnio latakas'),
+    'STD-21': E(14, 9, 0.3, 'm', 'Kraigo ir briaunų čerpės su vėdinama juosta'),
+    'STD-22': E(11, 8, 0.25, 'm', 'Vėjalentės ir kraštų skarda'),
     'FAS-01': E(38, 30, 1.0, 'm²', 'Tinkuojamas fasadas su šiltinimu'),
     'FAS-02': E(40, 25, 0.8, 'm²', 'Medinė dailylentė'),
     'FAS-03': E(70, 45, 1.5, 'm²', 'Klinkerio apdaila'),
