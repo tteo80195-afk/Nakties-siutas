@@ -2553,7 +2553,9 @@
       const a = r.pts[bi - 1], b = r.pts[bi], m = lerp(a, b, 0.5);
       const vert = Math.abs(b[0] - a[0]) < Math.abs(b[1] - a[1]);
       const lab = r.shared ? `${D.short} ${N.fmtN(r.cab, 1)} m (bendra tranšėja ${N.fmtN(r.Lshared, 1)} m)` : `${D.short} ${N.fmtN(r.L, 1)} m · ${N.fmtN(r.depth, 1)} m`;
-      h += vert ? `<g transform="translate(${m[0].toFixed(1)} ${m[1].toFixed(1)}) rotate(-90)">${tx(0, -px(5), lab, D.col)}</g>` : tx(m[0], m[1] - px(5), lab, D.col);
+      // bendros tranšėjos kabelio užrašas – kitoje linijos pusėje, kad nesidengtų su vandentiekio užrašu
+      const dy = r.shared ? px(5) + fz : -px(5);
+      h += vert ? `<g transform="translate(${m[0].toFixed(1)} ${m[1].toFixed(1)}) rotate(-90)">${tx(0, dy, lab, D.col)}</g>` : tx(m[0], m[1] + dy, lab, D.col);
       const k = r.end.kind + Math.round(r.end.x / 50) + ':' + Math.round(r.end.y / 50);
       if (!ends.has(k)) ends.set(k, r);
     });
@@ -2646,7 +2648,7 @@
     const rn = (id) => { const r = p.rooms.find((x) => x.id === id); return r ? r.name || RT(r).name : ''; };
     const C = d.circuits.map((c) => {
       const [load, dem] = cLoad(c, byId);
-      const rooms = [...new Set(c.pts.map((id) => (byId.get(id) || {}).room).filter(Boolean).map(rn).filter(Boolean))];
+      const rooms = [...new Set(c.pts.map((id) => byId.get(id) || {}).filter((q) => !q.out).map((q) => q.room).filter(Boolean).map(rn).filter(Boolean))];
       const out = c.pts.some((id) => (byId.get(id) || {}).out);
       const curve = ['hp', 'recup', 'ev'].includes(c.key) ? 'C' : 'B';
       return { c, load, dem, rooms: rooms.join(', ') + (out ? (rooms.length ? ', lauke' : 'Lauke') : ''), brk: (c.ph === 3 ? '3×' : '') + curve + c.a };
@@ -3066,7 +3068,7 @@
   /** PDF lapai: kiekvienam aukštui elektros, vandentiekio ir vėdinimo/šildymo planai, gale – kiekių lentelė. */
   Eng.pdfPages = async (doc, p, lt) => {
     const lt0 = lt || ((s) => s);
-    lt = (s) => lt0(String(s).replace(/≥/g, '>=').replace(/³/g, '3').replace(/·/g, '-').replace(/→/g, '->').replace(/–/g, '-'));
+    lt = (s) => lt0(String(s).replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/³/g, '3').replace(/·/g, '-').replace(/→/g, '->').replace(/–/g, '-'));
     const d = Eng.forEstimate(p);
     if (!d) return;
     const W = 297;
@@ -3270,7 +3272,7 @@
     }
     // elektros grupių lentelė
     if (B) {
-      const cols = [['Relė', 14, 'l'], ['Gr.', 40, 'l'], ['Pavadinimas', 52, 'l'], ['Patalpos', 128, 'l'], ['Jungiklis', 196, 'r'], ['Kabelis', 216, 'r'], ['Ilgis, m', 234, 'r'], ['Fazė', 250, 'r'], ['Galia, kW', 268, 'r'], ['Taškai', W - 14, 'r']];
+      const cols = [['Relė', 14, 'l'], ['Gr.', 51, 'l'], ['Pavadinimas', 62, 'l'], ['Patalpos', 134, 'l'], ['Jungiklis', 196, 'r'], ['Kabelis', 216, 'r'], ['Ilgis, m', 234, 'r'], ['Fazė', 250, 'r'], ['Galia, kW', 268, 'r'], ['Taškai', W - 14, 'r']];
       let y = 0;
       const head = (cont) => {
         doc.addPage();
@@ -3293,7 +3295,7 @@
           if (y > 196) head(true);
           const c = x.c;
           sumLen += c.len || 0;
-          const v = [i ? '' : `${g.id} ${g.poles}P ${g.a} A, ${g.type}`, 'C' + c.n, c.name.slice(0, 42), (x.rooms || '').slice(0, 40), x.brk, c.cab.replace('.', ','), String(c.len || 0), x.phase, N.fmtN(x.load, 1), String(c.pts.length + (c.extra || []).length)];
+          const v = [i ? '' : `${g.id} ${g.poles}P ${g.a} A, ${g.type} tipo`, 'C' + c.n, c.name.slice(0, 40), (x.rooms || '').slice(0, 34), x.brk, c.cab.replace('.', ','), String(c.len || 0), x.phase, N.fmtN(x.load, 1), String(c.pts.length + (c.extra || []).length)];
           cols.forEach(([, xx, al], k) => doc.text(lt(v[k]), xx, y, al === 'l' ? undefined : { align: 'right' }));
           y += 4.4;
         });
