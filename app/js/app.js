@@ -178,7 +178,7 @@
       if (this.locked && t !== 'select' && t !== 'measure') { this.lockedToast(); return; }
       if (t === 'furniture' || t === 'outdoor' || t === 'stairs') {
         this.catMode = t;
-        this.catGroup = t === 'stairs' ? 'Laiptai' : t === 'outdoor' ? 'Aplinka' : this.catGroup && !['Laiptai', 'Aplinka'].includes(this.catGroup) ? this.catGroup : 'Svetainė';
+        this.catGroup = t === 'stairs' ? 'Laiptai' : t === 'outdoor' ? 'Aplinka' : this.catGroup && !['Laiptai', 'Aplinka'].includes(this.catGroup) ? this.catGroup : N.CatUI ? '__pop' : 'Svetainė';
         this.sel = null;
         this.plan.tool = 'select';
         this.plan.toolOpt = {};
@@ -382,6 +382,7 @@
       const o = { id: N.uid('i'), level: this.level, cat: it.cat, x: it.x, y: it.y, rot: it.rot || 0 };
       if (c.outdoor && this.level !== 0) o.level = 0;
       if (c.colors) o.color = c.colors[0][0];
+      if (N.CatUI) N.CatUI.onAdd(o, c);
       this.p.items.push(o);
       this.commit();
       if (single) { this.setTool('select'); this.select({ kind: 'item', id: o.id }); }
@@ -517,6 +518,7 @@
       pb.scrollTop = st;
       if (foc) { const el = document.getElementById(foc); if (el) { el.focus(); if (el.setSelectionRange && el.type === 'text') { const L = el.value.length; el.setSelectionRange(L, L); } } }
       pb.querySelectorAll('canvas[data-sw]').forEach((c) => swatch(c, N.MAT[c.dataset.sw]));
+      if (N.CatUI) N.CatUI.after(pb);
       if (N.Norms) N.Norms.ui.badge(this);
     },
     panelLevel() {
@@ -593,7 +595,7 @@
         return `<div><h2>Apdaila</h2><div class="list"><button data-act="gofinish">Grindys<span>${esc(fm ? fm.short : '')}</span></button><button data-act="gofinish">Sienos<span>${esc(wm ? wm.short : '')}</span></button><button data-act="gofinish">Lubos<span>${esc(cm ? cm.short : '')}</span></button></div></div>`;
       }
       let h = `<div><h2>Grindys</h2>${sw('floor', r.floor || T.floor, 'setfloor')}</div>`;
-      h += `<div><h2>Sienos</h2>${sw('wall', r.wall || T.wall, 'setwall')}</div>`;
+      h += N.CatUI ? N.CatUI.wallBlock(this, r, sw) : `<div><h2>Sienos</h2>${sw('wall', r.wall || T.wall, 'setwall')}</div>`;
       if (T.wet) {
         const tile = r.tile || { mat: 'tile-white-big', h: 'full' };
         h += `<div><h2>Sienų plytelės</h2><div class="seg">${[['0', 'Be plytelių'], ['120', 'Iki 1,2 m'], ['210', 'Iki 2,1 m'], ['full', 'Iki lubų']].map(([v, t]) => `<button class="${String(tile.h) === v ? 'on' : ''}" data-tileh="${v}">${t}</button>`).join('')}</div>${sw('tile', tile.mat, 'settile')}</div>`;
@@ -640,15 +642,17 @@
       let q = 1;
       if (c.perM) q = dm.w / 100;
       if (c.perM2) q = (dm.w * dm.d) / 1e4;
-      const price = c.price ? N.unitPrice(c.price, c.mult).t * q : 0;
-      let h = `<div><h2>${esc(c.grp || 'Daiktas')}</h2><h3>${esc(c.name || '')}</h3><p class="mu">${price ? N.fmtT(price) : 'Be kainos'}${c.sockets ? ` · ${c.sockets} rozet${c.sockets === 1 ? 'ė' : 'ės'} šalia` : ''}</p></div>`;
+      const price = c.price ? N.unitPrice(c.price, N.itemMult ? N.itemMult(o) : c.mult).t * q : 0;
+      let h = `<div><h2>${esc(c.grp || 'Daiktas')}</h2><h3>${esc(N.itemName ? N.itemName(o) : c.name || '')}</h3><p class="mu">${price ? N.fmtT(price) : 'Be kainos'}${c.sockets ? ` · ${c.sockets} rozet${c.sockets === 1 ? 'ė' : 'ės'} šalia` : ''}</p></div>`;
       if (c.colors) h += `<div><h2>Spalva / medžiaga</h2><div class="cols">${c.colors.map(([col, n]) => `<button class="col${(o.color || c.colors[0][0]) === col ? ' on' : ''}" style="background:${col}" title="${n}" data-icolor="${col}"></button>`).join('')}</div></div>`;
+      if (N.CatUI) h += N.CatUI.itemExtra(this, o, c);
       if (!c.stairs || true) h += `<div><h2>Matmenys, cm</h2><div class="g3"><label class="f">Plotis<input id="f-iw" type="number" min="5" max="3000" step="5" value="${dm.w}"></label><label class="f">Gylis<input id="f-id" type="number" min="2" max="3000" step="5" value="${dm.d}"></label><label class="f">Aukštis<input id="f-ih" type="number" min="1" max="1500" step="5" value="${dm.h}" ${c.stairs ? 'disabled' : ''}></label></div></div>`;
       h += `<div class="row"><button class="btn" data-act="rot">Pasukti 90°</button><button class="btn" data-act="dup">Kopijuoti</button><button class="btn danger" data-act="del">Ištrinti</button></div>`;
       if (c.stairs) h += `<div class="note">Laiptai veda į aukštą virš šio („${N.levelName(o.level + 1)}“). Viršutiniame aukšte virš jų paliekama anga.</div>`;
       return h;
     },
     panelCatalog() {
+      if (N.CatUI) return N.CatUI.catalog(this);
       const mode = this.catMode;
       const groups = mode === 'stairs' ? ['Laiptai'] : mode === 'outdoor' ? ['Aplinka'] : N.ITEM_GROUPS.filter((g) => g !== 'Aplinka' && g !== 'Laiptai');
       const g = groups.includes(this.catGroup) ? this.catGroup : groups[0];
@@ -671,6 +675,7 @@
       const rooms = p.rooms.filter((r) => r.level === this.level && !N.isOutdoor(r));
       let h = `<div><h2>Vidaus apdaila</h2><h3>Pasirinkite patalpą</h3><p class="mu">Spustelėkite kambarį plane arba sąraše. Apdaila iš karto matosi 3D.</p><div class="list">` +
         rooms.map((r) => { const fm = N.MAT[r.floor || (N.ROOM_TYPES[r.type] || {}).floor]; return `<button data-selroom="${r.id}"><b style="font-weight:500">${esc(r.name)}</b><span>${esc(fm ? fm.short : '')}</span></button>`; }).join('') + '</div></div>';
+      if (N.CatUI) h += N.CatUI.styleBlock(this);
       h += `<div><h2>Visam aukštui</h2><p class="mu">Sienų spalva visoms sausoms patalpoms:</p><div class="cols">${N.matsOf('wall').filter((m) => m.id.startsWith('paint')).map((m) => `<button class="col" style="background:${m.color}" title="${esc(m.short)}" data-allwall="${m.id}"></button>`).join('')}</div>
         <p class="mu" style="margin-top:12px">Grindys visoms sausoms patalpoms:</p><div class="sw">${N.matsOf('floor').filter((m) => m.tex === 'wood' || m.tex === 'herring').slice(0, 12).map((m) => `<button class="swb" data-allfloor="${m.id}"><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('')}</div></div>`;
       return h;
@@ -1402,6 +1407,7 @@
     panelClick(e) {
       const b = e.target.closest('button'); if (!b) return;
       if (N.Norms && N.Norms.ui.click(this, b)) return;
+      if (N.CatUI && N.CatUI.click(this, b)) return;
       const d = b.dataset, p = this.p, o = this.selObj();
       if (d.act) {
         const a = d.act;
@@ -1488,6 +1494,7 @@
     panelInput(e, live) {
       const el = e.target, id = el.id, p = this.p, o = this.selObj();
       const v = el.type === 'number' || el.type === 'range' ? +el.value : el.value;
+      if (!live && N.CatUI && N.CatUI.input(this, el)) return;
       if (id === 'f-cq') { this.catQuery = el.value; clearTimeout(this._cq); this._cq = setTimeout(() => this.renderPanel(), 150); return; }
       if (id === 'f-dims') { this.showDims = el.checked; this.plan.render(); return this.renderPanel(); }
       if (id === 'f-dimd') { this.dimDetail = el.checked; this.plan.render(); return; }
@@ -1504,8 +1511,8 @@
       if (id === 'f-ow' && o) { o.w = N.clamp(v, 30, o.kind === 'window' ? N.WIN_MAX.w : 600); return this.commit(); }
       if (id === 'f-oh' && o) { o.h = N.clamp(v, 30, o.kind === 'window' ? N.WIN_MAX.h : 300); return this.commit(); }
       if (id === 'f-os' && o) { o.sill = N.clamp(v, 0, 250); return this.commit(); }
-      if (id === 'f-iw' && o) { o.w = v; return this.commit(); }
-      if (id === 'f-id' && o) { o.d = v; return this.commit(); }
+      if (id === 'f-iw' && o) { o.w = v; delete o.size; return this.commit(); }
+      if (id === 'f-id' && o) { o.d = v; delete o.size; return this.commit(); }
       if (id === 'f-ih' && o) { o.h = v; return this.commit(); }
       const U = (p.utilities = Object.assign({ water: 'city', sewer: 'city', solar: 0, recup: true }, p.utilities || {}));
       if (id === 'f-found') { p.exterior.foundation = v; return this.commit(); }

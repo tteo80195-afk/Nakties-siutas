@@ -79,7 +79,7 @@
           </div>
         </header>
         <div class="drw-bd"><aside class="drw-side" id="drw-side"></aside>
-          <section class="drw-view" id="drw-view"><div class="drw-sheet" id="drw-sheet"></div>
+          <section class="drw-main"><div class="drw-view" id="drw-view"><div class="drw-sheet" id="drw-sheet"></div></div>
             <div class="drw-zoom"><button data-z="in" aria-label="Priartinti" title="Priartinti">+</button><button data-z="out" aria-label="Nutolinti" title="Nutolinti">−</button><button data-z="fit" title="Rodyti visą lapą">Visas lapas</button></div>
           </section></div>`;
       this.bindPan();

@@ -1241,12 +1241,13 @@
         });
       });
     }
+    const clipBB = out.bbox();
     // šiaurės rodyklė
     const na = [bb.x1 + out.u(30), -bb.y0 + out.u(5)];
     const s = out.u(4);
     out.pl([[na[0], na[1] + s], [na[0] + s * 0.45, na[1] - s * 0.6], [na[0], na[1] - s * 0.25], [na[0] - s * 0.45, na[1] - s * 0.6]], 'thin', { f: '#111317', L: 'TEKSTAS' });
     out.tx(na[0], na[1] + s + out.u(1.5), 'Š', { h: TXT.m, b: true });
-    return { out, info: { table, bb } };
+    return { out, info: { table, bb, clip: clipBB } };
   }
 
   /* ================= SVG ================= */
@@ -1319,7 +1320,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   let clipN = 0;
   function planGroup(p, li, S, bb) {
     const id = 'pc' + ++clipN;
-    const pad = (S * 4) / 10;
+    const pad = 0;
     return `<clipPath id="${id}"><rect x="${r2(bb.x0 - pad)}" y="${r2(-bb.y1 - pad)}" width="${r2(bb.w + pad * 2)}" height="${r2(bb.h + pad * 2)}"/></clipPath><g class="plan" clip-path="url(#${id})"><style>${PLAN_CSS(S)}</style>${N.drawLevel(p, li, { scale: 1, labels: false, mono: true })}</g>`;
   }
 
@@ -1360,7 +1361,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
     let body = primsSVG(out);
     let bb = out.bbox();
     if (kind === 'plan') {
-      body = planGroup(p, arg, S, bb) + body;
+      body = planGroup(p, arg, S, r.info.clip || bb) + body;
     }
     const pad = (S * 6) / 10;
     const vb = [bb.x0 - pad, -bb.y1 - pad, bb.w + pad * 2, bb.h + pad * 2];
@@ -1379,7 +1380,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
     let body = primsSVG(out);
     let bb = out.bbox();
     if (kind === 'plan') {
-      body = planGroup(p, arg, S, bb) + body;
+      body = planGroup(p, arg, S, r.info.clip || bb) + body;
     }
     const k = 10 / S;
     const cx = (AREA.x0 + AREA.x1) / 2, cy = (AREA.y0 + AREA.y1) / 2;

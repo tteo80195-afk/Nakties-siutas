@@ -13,8 +13,8 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 2 | 2D planas | Kambariai-poligonai, sienos automatiškai, angos, magnetinis prisiklijavimas; bendri ir pasirinkto elemento matmenys; išsamios išorės matmenų grandinės (angos / sienų sankirtos / visas ilgis, 4 pusės); plotų lentelė pagal STR; PDF/DXF/JPG fonas | Sienos, angos, matmenys, prisiklijavimas, plotų lentelės | 8 | 8 |
 | 3 | Automatinis stogas | 9 stogų tipai, eksploatuojama terasa. Nėra stoglangių, mansardinių langų (frontonėlių), slėnių sudėtingiems kontūrams | Automatinis stogas su stoglangiais, mansardiniais langais, slėniais | 5 | 9 |
 | 4 | Pjūviai ir fasadai | Nėra | Automatiniai pjūviai ir fasadai su matmenimis | 0 | 8 |
-| 5 | 3D vaizdas | Medžiagos, šešėliai, pjūvio režimas, vaikščiojimas. Nėra paros laiko, dirbtinio apšvietimo | Medžiagos, apšvietimas, paros laikas | 5 | 8 |
-| 6 | Fotorealistiniai renderiai | Tik 3D momentinė nuotrauka | Fotorealistiniai renderiai per <5 min | 1 | 9 |
+| 5 | 3D vaizdas | Medžiagos, šešėliai, pjūvis, vaikščiojimas; paros laikas ir metų laikas pagal LT saulės padėtį, šiaurės kryptis, naktį šviečiantys langai ir šviestuvai. Silpna: naktis per tamsi, grindų tekstūros | Medžiagos, apšvietimas, paros laikas | 7 | 8 |
+| 6 | Fotorealistiniai renderiai | Kadrų kaupimas (AA, minkšti šešėliai, AO), iki 4K, 3 nustatymai, interjeras iš vaikščiojimo, į PDF. Nėra netiesioginio apšvietimo (GI) | Fotorealistiniai renderiai per <5 min | 5 | 9 |
 | 7 | Katalogas | ~90 baldų/daiktų, 139 medžiagos, 25 durų tipai, LT kainos prie kiekvieno | Tūkstančiai baldų ir medžiagų | 4 | 8 |
 | 8 | Elektros planas | Rozetės ir jungikliai kaip daiktai plane, skaičiuojami sąmatoje. Nėra atskiro sluoksnio, grandinių, šviestuvų plano | Elektros planas su simboliais | 3 | 7 |
 | 9 | PDF pristatymas | 6 psl.: viršelis su 3D, planai su plotais, sąmata | Planai, renderiai, specifikacija | 5 | 8 |
@@ -24,7 +24,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 13 | Sąmata ir medžiagų kiekiai | Pilna sąmata LT kainomis, etapai, darbo valandos; medžiagų žiniaraštis (blokeliai, betonas, armatūra, šiltinimas, klijai, čerpės… su pakuotėmis); eksportas į Excel (CSV su sąmata ir kiekiais). Ištaisyta mansardinio stogo ploto klaida (425 → 220 m²) | Nėra | 10 | 0 |
 | 14 | Pamatų ir reljefo variantai | Juostiniai, plokštė, poliai, rūsys (iki 2) | Silpni | 5 | 3 |
 | 15 | Vamzdynai ir vėdinimas | Tik sąmatos eilutės (šilumos siurblys, rekuperacija) | Nėra | 2 | 1 |
-| 16 | Video apžiūra | Vaikščiojimas realiu laiku, video įrašo nėra | Nėra (tik 360°) | 4 | 3 |
+| 16 | Video apžiūra | Automatinis skrydis aplink namą ir ėjimas per 1 aukštą, WebM atsisiuntimas | Nėra (tik 360°) | 7 | 3 |
 | 17 | Spalvų derinimas | Šablonai su suderintomis temomis | Nesiderinančios spalvos | 5 | 4 |
 | 18 | Brėžinių detalumas statybai | Planas su sienomis ir angomis | Per mažai detalūs | 3 | 4 |
 | 19 | Kaina | Nemokamas (tereriai) | 129 $/mėn. | 10 | 3 |

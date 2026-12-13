@@ -1,0 +1,193 @@
+/* Katalogo ir stiliaus skydelių dalys: paieška, filtrai, dažniausi, dydžiai, stalviršiai, dažų tonai, spalvų derinimas, stiliai.
+   Naudojama iš app.js per N.CatUI (siauri kabliai), kad nereikėtų perrašyti didelių app.js funkcijų. */
+(function () {
+  const N = (window.N = window.N || {});
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const RECENT_KEY = 'nk-recent-items';
+  const PRICE_F = [['', 'Visos kainos'], ['0-300', 'iki 300 T'], ['300-1000', '300–1000 T'], ['1000-3000', '1–3 tūkst. T'], ['3000-', 'virš 3 tūkst. T']];
+  const WIDTH_F = [['', 'Bet koks plotis'], ['0-60', 'iki 60 cm'], ['60-120', '60–120 cm'], ['120-200', '120–200 cm'], ['200-', 'virš 2 m']];
+  const inRange = (v, r) => { if (!r) return true; const [a, b] = r.split('-'); return v >= (+a || 0) && (b === '' || b == null || v <= +b); };
+
+  const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter((k) => N.ITEMS[k]); } catch (e) { return []; } };
+  const pushRecent = (k) => { try { const r = [k, ...recent().filter((x) => x !== k)].slice(0, 10); localStorage.setItem(RECENT_KEY, JSON.stringify(r)); } catch (e) {} };
+  const itemPrice = (it) => (it.price ? N.unitPrice(it.price, it.mult).t : 0);
+
+  // Stiliaus kainos skirtumai skaičiuojami vieną kartą projekto versijai.
+  let deltaCache = { rev: null, id: null, v: {} };
+  const styleDelta = (p, k) => {
+    if (deltaCache.rev !== p._rev || deltaCache.id !== p.id) deltaCache = { rev: p._rev, id: p.id, v: {} };
+    if (!(k in deltaCache.v)) deltaCache.v[k] = N.styleDelta ? N.styleDelta(p, k) : null;
+    return deltaCache.v[k];
+  };
+  const fmtDelta = (v) => (v == null ? '' : Math.abs(v) < 50 ? 'kaina beveik nesikeičia' : (v > 0 ? '+' : '−') + N.fmtT(Math.abs(v)).replace(/^[−-]/, ''));
+
+  const UI = {
+    /** Pridedant daiktą: įsimename paskutinius naudotus. */
+    onAdd(o, c) { pushRecent(o.cat); },
+
+    /** Visas katalogo skydelis (baldai, aplinka, laiptai). */
+    catalog(app) {
+      const mode = app.catMode;
+      const all = Object.values(N.ITEMS).filter((it) => !it.hidden && (mode === 'stairs' ? it.stairs : mode === 'outdoor' ? it.outdoor && !it.stairs : !it.outdoor && !it.stairs));
+      const base = mode === 'stairs' ? ['Laiptai'] : mode === 'outdoor' ? ['Aplinka'] : N.ITEM_GROUPS.filter((g) => g !== 'Aplinka' && g !== 'Laiptai' && all.some((it) => it.grp === g));
+      const groups = mode === 'stairs' ? base : ['__pop', ...base];
+      const g = groups.includes(app.catGroup) ? app.catGroup : groups[0];
+      const q = (app.catQuery || '').trim();
+      const pf = app.catPrice || '', wf = app.catWidth || '';
+      let items;
+      if (q) items = all.filter((it) => (N.itemMatches ? N.itemMatches(it, q) : it.name.toLowerCase().includes(q.toLowerCase())));
+      else if (g === '__pop') {
+        const rec = recent().map((k) => N.ITEMS[k]).filter((it) => all.includes(it));
+        const pop = all.filter((it) => it.pop && !rec.includes(it)).sort((a, b) => b.pop - a.pop);
+        items = [...rec, ...pop].slice(0, 24);
+        if (items.length < 12) items = [...items, ...all.filter((it) => !items.includes(it))].slice(0, 12);
+      } else items = all.filter((it) => it.grp === g).sort((a, b) => (b.pop || 0) - (a.pop || 0));
+      items = items.filter((it) => inRange(itemPrice(it), pf) && inRange(it.w || 0, wf));
+      const recSet = new Set(recent());
+      const title = mode === 'stairs' ? 'Laiptai' : mode === 'outdoor' ? 'Aplinka' : 'Baldai ir įranga';
+      let h = `<div><h2>${title}</h2><label class="f"><input id="f-cq" type="text" placeholder="${mode === 'outdoor' ? 'Ieškoti, pvz., kubilas' : 'Ieškoti, pvz., lova, spinta'}" value="${esc(app.catQuery || '')}"></label>`;
+      if (groups.length > 1 && !q) h += `<div class="chips">${groups.map((x) => `<button class="chip${x === g ? ' on' : ''}" data-cg="${x}">${x === '__pop' ? '★ Dažniausi' : x}</button>`).join('')}</div>`;
+      if (mode !== 'stairs') {
+        h += `<div class="cu-flt"><select data-cuf="price" aria-label="Kaina">${PRICE_F.map(([v, t]) => `<option value="${v}" ${pf === v ? 'selected' : ''}>${t}</option>`).join('')}</select><select data-cuf="width" aria-label="Plotis">${WIDTH_F.map(([v, t]) => `<option value="${v}" ${wf === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
+      }
+      if (q) h += `<p class="mu">Rasta: ${items.length}${items.length ? '' : '. Pabandykite kitą žodį, pvz., „spinta“, „kubilas“, „šviestuvas“.'}</p>`;
+      h += `<div class="cat">${items.map((it) => {
+        const pr = itemPrice(it);
+        const vb = Math.max(it.w, it.d) * 0.6 + 10;
+        const tag = it.sizes ? `<i class="cu-tag">${it.sizes.length} dydž.</i>` : recSet.has(it.id) && g === '__pop' && !q ? '<i class="cu-tag">neseniai</i>' : '';
+        return `<button class="ci${app.plan.toolOpt.cat === it.id ? ' on' : ''}" data-cat="${it.id}" title="${esc(it.name)}${it.w ? ` · ${it.w}×${it.d} cm` : ''}">${tag}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, it.w, it.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${it.id}" alt="">` : ''}</span>${esc(it.name)}<em>${pr ? (it.sizes ? 'nuo ' : '') + N.fmtT(it.sizes ? pr * Math.min(...it.sizes.map((s) => (s.mult != null ? s.mult : 1))) : pr) + (it.perM ? '/m' : it.perM2 ? '/m²' : '') : ''}</em></button>`;
+      }).join('')}</div></div>`;
+      if (mode === 'stairs') h += `<div class="note">Laiptai dedami apatiniame aukšte ir veda į aukštą virš jo. Viršuje automatiškai paliekama anga.</div>`;
+      else h += `<div class="note">Rozetės skaičiuojamos kartu su baldais: prie lovos, virtuvės, TV ir darbo stalo jos pridedamos automatiškai.</div>`;
+      return h;
+    },
+
+    /** Daikto skydelio priedai: dydžių šeima ir stalviršis. */
+    itemExtra(app, o, c) {
+      let h = '';
+      if (c.sizes) {
+        const cur = N.itemSize(o);
+        h += `<div><h2>Dydis</h2><div class="chips">${c.sizes.map((s) => {
+          const on = cur ? cur.k === s.k : s.w === (o.w || c.w) && s.d === (o.d || c.d);
+          const pr = c.price ? N.unitPrice(c.price, (c.mult || 1) * (s.mult != null ? s.mult : 1)).t : 0;
+          return `<button class="chip${on ? ' on' : ''}" data-isize="${esc(s.k)}" title="${s.w}×${s.d} cm">${esc(s.name)}${pr ? ` · ${N.fmtT(pr)}` : ''}</button>`;
+        }).join('')}</div></div>`;
+      }
+      if (c.worktop) {
+        const cur = o.top || '';
+        h += `<div><h2>Stalviršis</h2><div class="sw"><button class="swb${!cur ? ' on' : ''}" data-itop="-"><span class="cu-auto">Auto</span>Pagal fasadus<em style="font-style:normal;color:var(--mut)">įskaičiuota</em></button>${N.matsOf('worktop').map((m) => `<button class="swb${cur === m.id ? ' on' : ''}" data-itop="${m.id}" title="${esc(m.name)}"><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}<em style="font-style:normal;color:var(--mut)">+${N.fmtT(N.unitPrice(m.price, m.mult).t)}/m</em></button>`).join('')}</div></div>`;
+      }
+      return h;
+    },
+
+    /** Sienų blokas apdailos žingsnyje: dažai pagal tonus, kitos dangos, derančios spalvos, akcentinė siena. */
+    wallBlock(app, r, sw) {
+      const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
+      const cur = r.wall || T.wall;
+      const tone = app.cuTone || (N.MAT[cur] && N.MAT[cur].paint ? N.toneOf(N.MAT[cur].color) : 'balti');
+      const paints = N.matsOf('wall').filter((m) => m.paint);
+      const inTone = paints.filter((m) => N.toneOf(m.color) === tone);
+      const dot = (m, attr, on) => `<button class="col${on ? ' on' : ''}" style="background:${m.color}" title="${esc((m.code ? m.code + ' – ' : '') + m.short)}" data-${attr}="${m.id}"></button>`;
+      let h = `<div><h2>Sienos</h2><p class="mu">Dažai (${paints.length} spalvų, RAL ir dizainerių paletė):</p>`;
+      h += `<div class="chips cu-tones">${N.TONES.map((t) => { const n = paints.filter((m) => N.toneOf(m.color) === t).length; return n ? `<button class="chip${t === tone ? ' on' : ''}" data-cutone="${t}">${t} <span class="mu">${n}</span></button>` : ''; }).join('')}</div>`;
+      h += `<div class="cols">${inTone.map((m) => dot(m, 'setwall', cur === m.id)).join('')}</div>`;
+      const cm = N.MAT[cur];
+      if (cm) h += `<p class="mu" style="margin-top:6px">Pasirinkta: <b style="font-weight:500">${esc((cm.code ? cm.code + ' ' : '') + cm.name)}</b></p>`;
+      const harm = cm && cm.paint && N.harmony ? N.harmony(cur) : [];
+      if (harm.length) {
+        h += `<div class="cu-harm"><span class="mu">Derančios spalvos:</span>${harm.map((x) => `<button class="cu-hb" data-setwall="${x.mat.id}" title="Taikyti sienoms"><i style="background:${x.mat.color}"></i><b>${esc(x.label)}</b><span>${esc(x.mat.code || x.mat.short)}</span></button>`).join('')}</div>`;
+      }
+      const clash = N.colorClash ? N.colorClash(r.floor || T.floor, cur) : null;
+      if (clash) h += `<div class="warn">${esc(clash)}</div>`;
+      if (r.type === 'living' || r.type === 'bedroom' || r.type === 'kids' || r.type === 'office' || r.type === 'dining') {
+        const acc = r.accent || '';
+        const sugg = harm.find((x) => x.label.startsWith('Akcent'));
+        h += `<p class="mu" style="margin-top:10px">Akcentinė siena (ilgiausia siena be langų):</p><div class="cols"><button class="col cu-none${!acc ? ' on' : ''}" title="Be akcentinės sienos" data-accent="-">✕</button>${sugg ? dot(sugg.mat, 'accent', acc === sugg.mat.id) : ''}${inTone.slice(0, 10).filter((m) => m.id !== cur && (!sugg || m.id !== sugg.mat.id)).map((m) => dot(m, 'accent', acc === m.id)).join('')}${N.matsOf('wall').filter((m) => !m.paint && /^(wp-|deco-|wood-panel|acoustic|stone-panel|clinker)/.test(m.id)).slice(0, 8).map((m) => `<button class="col${acc === m.id ? ' on' : ''}" title="${esc(m.short)}" data-accent="${m.id}"><canvas data-sw="${m.id}" width="28" height="28" style="width:100%;height:100%;border-radius:50%"></canvas></button>`).join('')}</div>`;
+      }
+      h += `<p class="mu" style="margin-top:10px">Kitos sienų dangos:</p>${sw('wall', cur, 'setwall', (m) => !m.paint)}</div>`;
+      return h;
+    },
+
+    /** Stiliaus blokas apdailos žingsnyje. */
+    styleBlock(app) {
+      if (!N.STYLES) return '';
+      const p = app.p;
+      const cur = p.style;
+      let h = `<div><h2>Stilius</h2><p class="mu">Vienu paspaudimu pakeičia visų patalpų grindis, sienas, plyteles, virtuvę, duris, fasadą, langų rėmus ir stogą. Atšaukti – Ctrl+Z.</p><div class="cu-styles">`;
+      for (const [k, s] of Object.entries(N.STYLES)) {
+        const dv = styleDelta(p, k);
+        h += `<div class="cu-st${cur === k ? ' on' : ''}"><div class="cu-sws">${s.swatch.map((c) => `<i style="background:${c}"></i>`).join('')}</div><b>${esc(s.name)}</b><span class="mu">${esc(s.note || '')}</span><div class="cu-sr"><em class="${dv > 0 ? 'up' : dv < 0 ? 'dn' : ''}">${fmtDelta(dv)}</em><button class="btn sm${cur === k ? '' : ' pri'}" data-style="${k}">${cur === k ? 'Taikyti dar kartą' : 'Taikyti'}</button></div></div>`;
+      }
+      h += `</div></div>`;
+      return h;
+    },
+
+    /** Paspaudimai mūsų skydelio dalyse. Grąžina true, jei apdorota. */
+    click(app, b) {
+      const d = b.dataset, p = app.p;
+      const o = app.selObj && app.selObj();
+      if (d.cutone) { app.cuTone = d.cutone; app.renderPanel(); return true; }
+      if (d.style) {
+        if (app.locked) { app.lockedToast(); return true; }
+        const s = N.STYLES[d.style];
+        const dv = styleDelta(p, d.style);
+        N.applyStyle(p, d.style);
+        p._rev = (p._rev || 0) + 1;
+        app.toast(`Pritaikytas stilius „${s.name}“${dv != null && Math.abs(dv) >= 50 ? ', sąmata ' + fmtDelta(dv) : ''}.`);
+        app.commit();
+        return true;
+      }
+      if (o && app.sel && app.sel.kind === 'room' && d.accent) {
+        if (app.locked) { app.lockedToast(); return true; }
+        if (d.accent === '-') delete o.accent; else o.accent = d.accent;
+        app.commit();
+        return true;
+      }
+      if (o && app.sel && app.sel.kind === 'item') {
+        const c = N.ITEMS[o.cat] || {};
+        if (d.isize && c.sizes) {
+          if (app.locked) { app.lockedToast(); return true; }
+          const s = c.sizes.find((x) => x.k === d.isize);
+          if (s) { o.size = s.k; o.w = s.w; o.d = s.d; if (s.h) o.h = s.h; else delete o.h; app.commit(); }
+          return true;
+        }
+        if (d.itop && c.worktop) {
+          if (app.locked) { app.lockedToast(); return true; }
+          if (d.itop === '-') delete o.top; else o.top = d.itop;
+          app.commit();
+          return true;
+        }
+      }
+      return false;
+    },
+
+    /** Filtrų pasirinkimas (change įvykis). */
+    input(app, el) {
+      if (el.dataset && el.dataset.cuf) {
+        if (el.dataset.cuf === 'price') app.catPrice = el.value; else app.catWidth = el.value;
+        app.renderPanel();
+        return true;
+      }
+      return false;
+    },
+
+    /** Po skydelio atnaujinimo: miniatiūros pildomos po truputį, kad sąsaja neužstrigtų. */
+    after(pb) {
+      if (!N.itemThumb) return;
+      const imgs = [...pb.querySelectorAll('img[data-thumb]')];
+      let i = 0;
+      const step = () => {
+        const t0 = performance.now();
+        while (i < imgs.length && performance.now() - t0 < 12) {
+          const im = imgs[i++];
+          if (!im.isConnected) continue;
+          const url = N.itemThumb(im.dataset.thumb);
+          if (url) { im.src = url; im.parentNode.classList.add('has3d'); }
+        }
+        if (i < imgs.length) setTimeout(step, 16);
+      };
+      if (imgs.length) setTimeout(step, 30);
+    },
+  };
+  N.CatUI = UI;
+})();

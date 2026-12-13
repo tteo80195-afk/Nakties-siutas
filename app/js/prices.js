@@ -10,6 +10,8 @@
     'PAR-03': E(0, 500, 12, 'kompl.', 'Geodezinė nuotrauka ir nužymėjimas'),
     'PAR-04': E(0, 4, 0.05, 'm²', 'Augalinio grunto nukasimas'),
     'PAR-05': E(0, 800, 8, 'kompl.', 'Laikinas elektros pajungimas'),
+    // Reljefas: grunto užpylimas žemoje sklypo pusėje (kiekis – iš N.Terrain.earthworks)
+    'PAR-06': E(9, 7, 0.08, 'm³', 'Grunto užpylimas ir sutankinimas'),
     'PAM-01': E(110, 70, 3, 'm', 'Juostiniai pamatai'),
     'PAM-02': E(95, 45, 1.5, 'm²', 'Šiltinta pamatų plokštė'),
     'PAM-03': E(120, 80, 2.5, 'vnt', 'Poliniai pamatai'),
@@ -17,6 +19,8 @@
     'PAM-05': E(85, 65, 2.5, 'm²', 'Rūsio sienos'),
     'PAM-06': E(28, 18, 0.6, 'm²', 'Rūsio hidroizoliacija'),
     'PAM-07': E(55, 30, 1.2, 'm²', 'Rūsio grindų plokštė'),
+    // Šlaitiniam sklypui: atraminės sienutės ties namo aikštele (plotas = ilgis × aukštis)
+    'PAM-08': E(75, 55, 1.6, 'm²', 'Atraminė gelžbetonio sienutė'),
     'SIE-01': E(48, 30, 1.1, 'm²', 'Išorinės sienos – keraminiai blokeliai'),
     'SIE-02': E(42, 26, 0.9, 'm²', 'Išorinės sienos – akytasis betonas'),
     'SIE-03': E(30, 28, 1.0, 'm²', 'Išorinės sienos – silikatas'),
@@ -37,6 +41,8 @@
     'STO-05': E(68, 45, 1.8, 'm²', 'Mansardinis stogas'),
     'STO-06': E(110, 50, 2.0, 'm²', 'Eksploatuojamas plokščias stogas'),
     'STO-07': E(180, 40, 1.2, 'm', 'Stogo terasos turėklai'),
+    // Frontonėlis (stoglangis su sienele ir stogeliu): konstrukcija, apskarda, langas ~120×120
+    'STO-08': E(1400, 1300, 32, 'vnt', 'Mansardinis langas (frontonėlis)'),
     'STD-01': E(18, 14, 0.5, 'm²', 'Betoninės čerpės'),
     'STD-02': E(32, 16, 0.6, 'm²', 'Keraminės čerpės'),
     'STD-03': E(28, 22, 0.7, 'm²', 'Falcinė skarda'),
@@ -47,6 +53,8 @@
     'STD-08': E(75, 25, 0.8, 'm²', 'Terasos danga ant stogo'),
     'STD-09': E(22, 10, 0.3, 'm', 'Latakai ir lietvamzdžiai'),
     'STD-10': E(650, 180, 5, 'vnt', 'Stoglangis'),
+    // Plokščio stogo stoglangis (kupolas) ~100×100 su pakėlimo rėmu
+    'STD-15': E(900, 250, 6, 'vnt', 'Plokščio stogo stoglangis (kupolas)'),
     'FAS-01': E(38, 30, 1.0, 'm²', 'Tinkuojamas fasadas su šiltinimu'),
     'FAS-02': E(40, 25, 0.8, 'm²', 'Medinė dailylentė'),
     'FAS-03': E(70, 45, 1.5, 'm²', 'Klinkerio apdaila'),
@@ -188,6 +196,18 @@
     'APL-53': E(300, 0, 0.5, 'vnt', 'Šuns būda'), // įvertinimas – patikrinti
     'APL-54': E(2500, 400, 8, 'kompl.', 'Lauko virtuvė'), // įvertinimas – patikrinti
     'APL-55': E(7000, 500, 8, 'vnt', 'Pirtis-statinė'), // įvertinimas – patikrinti
+    // Šiltinimo storis ir šildymo variantai (agentas B) – įvertinimas – patikrinti kainų pokalbiu
+    'SIL-01': E(4.3, 0.6, 0.02, 'm²', 'Fasado grafitinis EPS, 5 cm sluoksnis'), // įvertinimas – patikrinti
+    'SIL-02': E(7.5, 0.9, 0.03, 'm²', 'Fasado akmens vata, 5 cm sluoksnis'), // įvertinimas – patikrinti
+    'SIL-03': E(12.5, 0.6, 0.02, 'm²', 'PIR plokštės, 5 cm sluoksnis'), // įvertinimas – patikrinti
+    'SIL-04': E(3.2, 0.8, 0.03, 'm²', 'Stogo mineralinė vata, 5 cm sluoksnis'), // įvertinimas – patikrinti
+    'SIL-05': E(2.8, 0.3, 0.01, 'm²', 'EPS 100 šiltinimas, 5 cm sluoksnis'), // įvertinimas – patikrinti
+    'SIL-06': E(3.8, 0.3, 0.01, 'm²', 'EPS 200 po pamatų plokšte, 5 cm sluoksnis'), // įvertinimas – patikrinti
+    'INZ-31': E(9500, 4500, 40, 'kompl.', 'Geoterminis šilumos siurblys su gręžiniais'), // įvertinimas – patikrinti
+    'INZ-32': E(3600, 1200, 24, 'kompl.', 'Šilumos siurbliai oras–oras (3–4 vidiniai blokai)'), // įvertinimas – patikrinti
+    'INZ-33': E(6500, 2000, 32, 'kompl.', 'Granulių katilas su bunkeriu, talpa ir dūmtraukiu'), // įvertinimas – patikrinti
+    'INZ-34': E(1200, 500, 8, 'kompl.', 'Elektrinis šildymo katilas'), // įvertinimas – patikrinti
+    'INZ-35': E(1200, 1300, 12, 'kompl.', 'Dujų įvadas ir dūmtraukis'), // įvertinimas – patikrinti
     'GAR-01': E(90, 50, 1.5, 'm²', 'Pastogė automobiliui'),
     'GAR-02': E(300, 200, 6, 'm²', 'Ūkinis pastatas'),
   };

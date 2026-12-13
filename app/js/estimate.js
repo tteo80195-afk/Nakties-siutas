@@ -13,6 +13,41 @@
   N.FOUNDATIONS = { 'PAM-01': 'Juostiniai pamatai', 'PAM-02': 'Šiltinta pamatų plokštė', 'PAM-03': 'Poliniai pamatai' };
   N.SLABS = { 'PER-01': 'Gelžbetoninė perdanga', 'PER-02': 'Medinė perdanga' };
 
+  /* Šiltinimas ir šildymas (agentas B). Numatytosios reikšmės = ankstesnis elgesys:
+     FAS-01 – EPS 20 cm, kiti fasadai – akmens vata 20 cm (FAS-05), stogas 30 cm, grindys 15 cm (ŠPP – 30 cm). */
+  N.INSUL_TYPES = {
+    eps: { name: 'Grafitinis EPS', lam: 0.031, price: 'SIL-01' },
+    wool: { name: 'Akmens vata', lam: 0.035, price: 'SIL-02' },
+    pir: { name: 'PIR plokštės', lam: 0.022, price: 'SIL-03' },
+  };
+  N.INSUL_WALL = [15, 20, 25, 30];
+  N.INSUL_ROOF = [25, 30, 35, 40];
+  N.INSUL_FLOOR = [15, 20, 30];
+  /** Šiltinimas: {wall, type, defType, types (leidžiami), roof, floor, *0 – numatytieji}. facPrice – lygio fasado kainos ID. */
+  N.insulOf = (p, facPrice) => {
+    const ex = p.exterior || {};
+    if (!facPrice) facPrice = (N.MAT[ex.facade] || {}).price || 'FAS-01';
+    const plaster = facPrice === 'FAS-01';
+    const types = plaster ? ['eps', 'wool', 'pir'] : ['wool', 'pir']; // ventiliuojamam fasadui EPS netinka (degumas)
+    if (ex.structure === 'SIE-04') types.splice(types.indexOf('pir'), 1); // karkasui – garams laidus šiltinimas
+    const defType = plaster ? 'eps' : 'wool';
+    const type = types.includes(ex.insType) ? ex.insType : defType;
+    const floor0 = (ex.foundation || 'PAM-01') === 'PAM-02' ? 30 : 15;
+    return { wall: +ex.insWall || 20, wall0: 20, type, defType, types, plaster, roof: +ex.insRoof || 30, roof0: 30, floor: +ex.insFloor || floor0, floor0 };
+  };
+  /** Šildymo sistemos (raktas – kainos ID). eff – sezoninis naudingumas šildymui, effW – karštam vandeniui. */
+  N.HEATING = {
+    'INZ-02': { name: 'Šilumos siurblys oras–vanduo', short: 'Oras–vanduo', eff: 3.3, effW: 2.6, fuel: 'el', ambient: true },
+    'INZ-31': { name: 'Geoterminis šilumos siurblys', short: 'Geoterminis', eff: 4.5, effW: 3.2, fuel: 'el', ambient: true },
+    'INZ-32': { name: 'Šilumos siurbliai oras–oras', short: 'Oras–oras', eff: 3.0, effW: 0.95, fuel: 'el', ambient: true, noFloor: true, extra: 'INZ-23', note: 'karštas vanduo – elektrinis boileris, be grindinio šildymo' },
+    'INZ-33': { name: 'Granulių katilas', short: 'Granulių katilas', eff: 0.85, effW: 0.8, fuel: 'pellet' },
+    'INZ-22': { name: 'Dujinis kondensacinis katilas', short: 'Dujinis katilas', eff: 0.97, effW: 0.9, fuel: 'gas', extra: 'INZ-35' },
+    'INZ-34': { name: 'Elektrinis katilas', short: 'Elektrinis', eff: 1, effW: 0.95, fuel: 'el' },
+  };
+  // kuro kaina €/kWh ir neatsinaujinančios pirminės energijos faktorius (prielaidos – patikrinti pagal STR 2.01.02)
+  N.FUELS = { el: { name: 'elektra', price: 0.25, fp: 2.5 }, gas: { name: 'dujos', price: 0.08, fp: 1.1 }, pellet: { name: 'granulės', price: 0.065, fp: 0.2, ren: true } };
+  N.PV_SIZES = [0, 3, 5, 8, 10];
+
   N.STAGES = [
     { key: 'prep', name: 'Paruošiamieji darbai', crew: 2 },
     { key: 'found', name: 'Pamatai ir rūsys', crew: 5 },
@@ -83,6 +118,12 @@
       if (fnd === 'PAM-01') add('found', 'PAM-01', +(per0 + intLen(g0) * 0.4).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)' });
       else if (fnd === 'PAM-02') add('found', 'PAM-02', +foot0.toFixed(1));
       else add('found', 'PAM-03', Math.ceil((per0 + intLen(g0) * 0.4) / 2.2), { name: 'Poliniai pamatai (kas ~2,2 m)' });
+      // grindų ant grunto šiltinimas (be rūsio): ŠPP kainoje 30 cm, grindų pagrinde 15 cm
+      const If = N.insulOf(p);
+      if (!basements.length && If.floor !== If.floor0) {
+        const fa = fnd === 'PAM-02' ? foot0 : p.rooms.filter((r) => r.level === g0 && !N.isOutdoor(r) && r.pts.length >= 3).reduce((s, r) => s + N.roomNetArea(p, r), 0);
+        add(fnd === 'PAM-02' ? 'found' : 'interior', fnd === 'PAM-02' ? 'SIL-06' : 'SIL-05', +fa.toFixed(1), { mult: (If.floor - If.floor0) / 5, name: `Grindų ant grunto šiltinimas ${If.floor0} → ${If.floor} cm`, level: g0 });
+      }
     }
     basements.forEach((i) => {
       const a = grossArea(i), L = lvl(i), per = extLen(i);
@@ -145,6 +186,8 @@
         });
       }
       add('roof', rt.price, +surf.toFixed(1), { mult: rt.mult || 1, name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() });
+      const Ir = N.insulOf(p);
+      if (Ir.roof !== Ir.roof0) add('roof', rt.flat ? 'SIL-05' : 'SIL-04', +(rt.flat ? plan : surf).toFixed(1), { mult: (Ir.roof - Ir.roof0) / 5, name: `Stogo šiltinimas ${Ir.roof0} → ${Ir.roof} cm` });
       let cover = N.MAT[R.cover] || N.MAT['roof-concrete-graphite'];
       if (rt.flat && !cover.flat) cover = N.MAT[rt.green ? 'roof-green' : 'roof-pvc-grey'];
       if (rt.green) cover = N.MAT['roof-green'];
@@ -216,6 +259,14 @@
         const m = i >= 1 && up ? up : fac;
         add('facade', m.price, +a.toFixed(1), { mult: m.mult, name: 'Fasadas: ' + m.name.toLowerCase() + ' – ' + N.levelName(i), level: i });
         if (m.price !== 'FAS-01') add('facade', 'FAS-05', +a.toFixed(1), { level: i });
+        // šiltinimo storis ir rūšis: FAS-01 / FAS-05 kainose – 20 cm; skirtumas – 5 cm sluoksniais
+        const I = N.insulOf(p, m.price), T = N.INSUL_TYPES;
+        if (I.type === I.defType) {
+          if (I.wall !== I.wall0) add('facade', T[I.type].price, +a.toFixed(1), { mult: (I.wall - I.wall0) / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall0} → ${I.wall} cm – ${N.levelName(i)}`, level: i });
+        } else {
+          add('facade', T[I.defType].price, +a.toFixed(1), { mult: -I.wall0 / 5, name: `Fasado šiltinimas: be ${T[I.defType].name.toLowerCase()} ${I.wall0} cm – ${N.levelName(i)}`, level: i });
+          add('facade', T[I.type].price, +a.toFixed(1), { mult: I.wall / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall} cm – ${N.levelName(i)}`, level: i });
+        }
       });
       add('facade', 'FAS-06', +(per0 * 0.5).toFixed(1));
     }
@@ -229,7 +280,7 @@
       const per = G.perimeter(r.pts) / 100;
       const nm = r.name || T.name;
       add('interior', 'GRI-01', +area.toFixed(1), { name: 'Grindų pagrindas – ' + nm, level: r.level });
-      if (!T.garage && r.type !== 'tech' && r.type !== 'storage') add('mep', 'GRI-02', +area.toFixed(1), { name: 'Grindinis šildymas – ' + nm, level: r.level });
+      if (!T.garage && r.type !== 'tech' && r.type !== 'storage' && !(N.HEATING[U.heat] || {}).noFloor) add('mep', 'GRI-02', +area.toFixed(1), { name: 'Grindinis šildymas – ' + nm, level: r.level });
       const fm = N.MAT[r.floor || T.floor];
       if (fm && fm.price) {
         add('interior', fm.price, +area.toFixed(1), { mult: fm.mult, name: fm.name + ' – ' + nm, level: r.level });
@@ -301,7 +352,9 @@
       add('interior', 'ELE-04', Math.round(lights), { name: 'Šviestuvai' });
       add('mep', 'ELE-05', 1);
       add('mep', 'INZ-01', +totalGross.toFixed(1));
-      add('mep', U.heat || 'INZ-02', 1);
+      const hs = N.HEATING[U.heat] || N.HEATING['INZ-02'];
+      add('mep', N.HEATING[U.heat] ? U.heat : 'INZ-02', 1, { name: hs.name });
+      if (hs.extra) add('mep', hs.extra, 1);
       if (U.recup) add('mep', 'INZ-03', 1);
       if (U.water === 'well') add('mep', 'INZ-04', 1);
       if (U.sewer === 'local') add('mep', 'INZ-05', 1);
