@@ -152,7 +152,7 @@
         // status nuožulnus lubų ruožas (mansarda) beveik lygiagretus šachtos sienelei – sienelės nereikia (mirgėtų)
         const gx = (ce.yAt(mid.x + 0.05, mid.z) - ce.yAt(mid.x - 0.05, mid.z)) / 0.1, gz = (ce.yAt(mid.x, mid.z + 0.05) - ce.yAt(mid.x, mid.z - 0.05)) / 0.1;
         const dx = Bq.x - A.x, dz = Bq.z - A.z, dl = Math.hypot(dx, dz) || 1;
-        if (window.__noShaft || Math.abs((dz * gx - dx * gz) / dl) / Math.hypot(gx, 1, gz) > 0.8) continue;
+        if (Math.abs((dz * gx - dx * gz) / dl) / Math.hypot(gx, 1, gz) > 0.8) continue;
       }
       ctx.batch.poly(meta, wm, [a0, b0, Bq, A], C.clone().sub(mid).setY(0));
     }

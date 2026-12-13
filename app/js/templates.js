@@ -685,38 +685,7 @@
     if (!L || !N.Attic || !N.Attic.eligible(P, top)) return;
     L.knee = knee;
     P._rev = (P._rev || 0) + 1;
-    const g = N.levelGeom(P, top), polys = N.levelPolys(P, top);
-    const mans = P.roof.type === 'mansard';
-    const sinP = Math.sin(((mans ? 70 : N.Attic.info(P).pitch) * Math.PI) / 180);
-    const drop = new Set(), add = [];
-    for (const o of P.openings) {
-      if (o.level !== top || o.kind !== 'window' || !N.Attic.windowClash(P, o)) continue;
-      const at = g.openings.find((x) => x.o === o);
-      if (!at || !at.wall) continue;
-      const w = at.wall, Lw = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
-      let n = [-u[1], u[0]];
-      const c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
-      if (!polys.some((q) => G.inPoly([c[0] + n[0] * (w.t / 2 + 20), c[1] + n[1] * (w.t / 2 + 20)], q))) n = [-n[0], -n[1]];
-      const room = P.rooms.find((r) => r.level === top && G.inPoly([c[0] + n[0] * (w.t / 2 + 20), c[1] + n[1] * (w.t / 2 + 20)], r.pts));
-      const preset = o.w >= 120 ? 'sky-78x140' : o.h <= 100 ? 'sky-78x118' : 'sky-78x140';
-      const def = N.ROOF_WIN[preset], cnt = o.w >= 120 ? 2 : 1;
-      const want = 110 + (def.h / 2) * sinP; // apatinis kraštas ~1,1 m nuo grindų (evakuacinis langas)
-      let dd = 0;
-      while (dd < 400 && N.Attic.ceilAt(P, c[0] + n[0] * (w.t / 2 + dd), c[1] + n[1] * (w.t / 2 + dd)) < want) dd += 5;
-      const bb = room ? G.bbox(room.pts) : null;
-      for (let k = 0; k < cnt; k++) {
-        const off = cnt > 1 ? (k - 0.5) * (def.w + 30) : 0;
-        let x = c[0] + n[0] * (w.t / 2 + dd) + u[0] * off, y = c[1] + n[1] * (w.t / 2 + dd) + u[1] * off;
-        if (bb && Math.abs(u[0]) > 0.7) x = N.clamp(x, bb.x0 + def.w / 2 + 15, bb.x1 - def.w / 2 - 15); // tik išilgai sienos
-        else if (bb) y = N.clamp(y, bb.y0 + def.w / 2 + 15, bb.y1 - def.w / 2 - 15);
-        add.push({ id: N.uid('w'), preset, x: Math.round(x), y: Math.round(y) });
-      }
-      drop.add(o);
-    }
-    if (!drop.size) return;
-    P.openings = P.openings.filter((o) => !drop.has(o));
-    P.roof.windows = (P.roof.windows || []).concat(add);
-    P._rev++;
+    if (N.Attic.convertWindows(P)) P._rev++;
   }
 
   function finish(o) {

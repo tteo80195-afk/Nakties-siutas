@@ -702,7 +702,7 @@
     const ceilSpot = (R) => {
       const free = (q) => G.inPoly(q, R.r.pts) && !pts.some((x) => x.level === R.li && (LIGHTT.has(x.t) || x.t === 'smoke') && G.dist([x.x, x.y], q) < 60);
       const c = R.lp;
-      for (const d of [[0, 0], [70, 0], [-70, 0], [0, 70], [0, -70], [100, 60], [-100, -60]]) { const q = add2(c, d); if (free(q)) return q; }
+      for (const d of [[120, 0], [-120, 0], [0, -80], [0, 80], [180, 0], [-180, 0], [0, 0]]) { const q = add2(c, d); if (free(q)) return q; }
       return c;
     };
     const det = (R, t) => { if (hasDet.has(R.r.id)) return; hasDet.add(R.r.id); const q = ceilSpot(R); add({ t, level: R.li, x: r1(q[0]), y: r1(q[1]), room: R.r.id, ang: 0 }); };
@@ -733,7 +733,7 @@
       const e = main.q.e, ds = doorSides(main.q.x);
       const sl = G.proj(e.a, e.b, ds.lock).t * e.len, sh = G.proj(e.a, e.b, ds.hinge).t * e.len;
       const dir = sl >= sh ? 1 : -1;
-      const s = N.clamp(sh - dir * 24, 15, e.len - 15);
+      const s = N.clamp(sl + dir * 70, 15, e.len - 15);
       const o = ePt(e, s, -e.t - 6);
       add({ t: 'bell', level: main.R.li, x: r1(o[0]), y: r1(o[1]), ang: (eAng(e) + 180) % 360, room: main.R.r.id, wall: true, out: true, z: 130 });
     }
@@ -936,7 +936,9 @@
     cand.forEach((q) => {
       if (!span.every((li) => inside(li, q))) return;
       const fxd = fx.length ? fx.reduce((s, f) => s + G.dist(q, [f.x, f.y]), 0) / fx.length : 0;
-      const sc = G.dist(q, near) + 0.6 * fxd;
+      // unitazai toliau kaip 4 m nuo stovo reikalautų antro stovo – baudžiame
+      const far = fx.filter((f) => f.ft === 'wc' && Math.abs(q[0] - f.x) + Math.abs(q[1] - f.y) > 400).length;
+      const sc = G.dist(q, near) + 0.6 * fxd + 1500 * far;
       if (!best || sc < best.sc) best = { q, sc };
     });
     return best ? best.q : cand[0];
@@ -975,6 +977,20 @@
     let main = up && src.li <= g0 ? up : wcG ? nearWallPt(g0, [wcG.x, wcG.y]) : groundFx.length ? nearWallPt(g0, [groundFx[0].x, groundFx[0].y]) : up;
     const topLv = Math.max(...C.levels);
     const fxCount = (lvls) => fx.filter((f) => lvls.includes(f.level)).reduce((s, f) => s + (f.n || 1), 0);
+    // papildomi stovai: viršutinio aukšto unitazas toliau kaip ~4 m nuo pagrindinio stovo (Ø110 su nuolydžiu per toli – per žemos lubos)
+    const extra = [];
+    const mainUp = up || main;
+    if (mainUp) fx.filter((f) => f.ft === 'wc' && f.level > g0).forEach((f) => {
+      const roots = [mainUp].concat(extra.filter((x) => x.top >= f.level).map((x) => x.q));
+      if (Math.min(...roots.map((q) => Math.abs(q[0] - f.x) + Math.abs(q[1] - f.y))) <= 400) return;
+      const R = L[f.level].rooms.find((x) => G.inPoly([f.x, f.y], x.r.pts));
+      if (!R) return;
+      const span = C.levels.filter((li) => li >= g0 && li <= f.level);
+      const cand = corners(R).filter((q) => span.every((li) => insideStrict(C, li, q))).sort((a, b) => G.dist(a, [f.x, f.y]) - G.dist(b, [f.x, f.y]));
+      if (!cand.length) { notes.push(`${R.r.name || R.T.name}: unitazas toli nuo stovo, o antram stovui po juo nėra vietos – reikia sprendimo (perkelti unitazą ar stovą).`); return; }
+      extra.push({ q: cand[0], top: f.level, lab: 'S' + (extra.length + 2), room: R.r.name || R.T.name });
+    });
+    const rootsAt = (li) => [{ q: li === g0 ? main : mainUp, lab: null }].concat(li > g0 ? extra.filter((x) => x.top >= li) : []);
 
     C.levels.forEach((li) => {
       const here = fx.filter((f) => f.level === li);
@@ -1018,18 +1034,28 @@
       // nuotekos
       const dtg = here.filter((f) => f.ft !== 'tap').map((f) => ({ key: 'd' + f.id, pt: [f.x, f.y], f, wc: f.ft === 'wc' }));
       if (!dtg.length) return;
-      let root = null;
-      if (li >= g0) root = li === g0 ? main : up || main;
-      else root = dn || [dtg[0].f.x, dtg[0].f.y];
-      if (!root) return;
-      const gd = buildGraph(L[li].g, [{ key: 'root', pt: root }, ...dtg]);
-      const TD = routeTree(gd, 'root', dtg);
-      TD.edges.forEach((E) => raw.push({ t: 'sewer', d: E.tg.some((x) => x.wc) ? 110 : 50, level: li, pts: lane(C, li, E, E.ext ? 15 : 5, -1) }));
-      dtg.forEach((x) => {
-        const a = gd.at[x.key];
-        if (!a) return;
-        const path = x.direct ? [TD.src.q, [x.pt[0], TD.src.q[1]], x.pt] : stub(C, a, x.pt, 5);
-        raw.push({ t: 'sewer', d: x.wc ? 110 : 50, level: li, pts: path });
+      let RT0 = [];
+      if (li >= g0) RT0 = rootsAt(li).filter((x) => x.q);
+      else RT0 = [{ q: dn || [dtg[0].f.x, dtg[0].f.y], lab: null }];
+      if (!RT0.length) return;
+      const root = RT0[0].q;
+      // prietaisai jungiami prie artimiausio stovo
+      const grpD = RT0.map(() => []);
+      dtg.forEach((x) => { let bi = 0; RT0.forEach((r, i) => { if (G.dist(r.q, x.pt) < G.dist(RT0[bi].q, x.pt)) bi = i; }); grpD[bi].push(x); });
+      RT0.forEach((rt, ri) => {
+        const dt = grpD[ri];
+        if (dt.length) {
+          const gd = buildGraph(L[li].g, [{ key: 'root', pt: rt.q }, ...dt]);
+          const TD = routeTree(gd, 'root', dt);
+          TD.edges.forEach((E) => raw.push({ t: 'sewer', d: E.tg.some((x) => x.wc) ? 110 : 50, level: li, pts: lane(C, li, E, E.ext ? 15 : 5, -1) }));
+          dt.forEach((x) => {
+            const a = gd.at[x.key];
+            if (!a) return;
+            const path = x.direct ? [TD.src.q, [x.pt[0], TD.src.q[1]], x.pt] : stub(C, a, x.pt, 5);
+            raw.push({ t: 'sewer', d: x.wc ? 110 : 50, level: li, pts: path });
+          });
+        }
+        if (ri) add({ t: 'stack', level: li, x: r1(rt.q[0]), y: r1(rt.q[1]), lab: rt.lab });
       });
       if (li < g0) add({ t: 'pump', level: li, x: r1(root[0] - 22), y: r1(root[1] - 22) });
       add({ t: 'stack', level: li, x: r1(root[0]), y: r1(root[1]) });
@@ -1042,12 +1068,21 @@
       }
     });
     // stovas eina per aukštus be prietaisų – pažymime
-    if (up) C.levels.filter((li) => li > src.li && li <= Math.max(...upL) && !items.some((q) => q.t === 'stack' && q.level === li)).forEach((li) => add({ t: 'stack', level: li, x: r1(up[0]), y: r1(up[1]) }));
+    if (up) C.levels.filter((li) => li > src.li && li <= Math.max(...upL) && !items.some((q) => q.t === 'stack' && !q.lab && q.level === li)).forEach((li) => add({ t: 'stack', level: li, x: r1(up[0]), y: r1(up[1]) }));
+    extra.forEach((x) => {
+      C.levels.filter((li) => li >= g0 && li <= x.top && !items.some((q) => q.t === 'stack' && q.lab === x.lab && q.level === li)).forEach((li) => add({ t: 'stack', level: li, x: r1(x.q[0]), y: r1(x.q[1]), lab: x.lab }));
+      const f = extFace(C, g0, x.q);
+      if (f) {
+        raw.push({ t: 'sewer', d: 110, level: g0, pts: [[r1(x.q[0]), r1(x.q[1])], [r1(f.wall[0]), r1(f.wall[1])], [r1(f.outside[0]), r1(f.outside[1])]] });
+        add({ t: 'sewer-out', level: g0, x: r1(f.outside[0]), y: r1(f.outside[1]), ang: (eAng(f.e) + 180) % 360, lab: 'Išvadas ' + x.lab });
+      }
+      notes.push(`Antras nuotekų stovas ${x.lab} (${x.room}) – unitazas toliau kaip 4 m nuo pagrindinio stovo.`);
+    });
     const lines = mergeLines(raw);
     // vertikalūs ilgiai
     const zTop = (L[topLv] ? L[topLv].z + L[topLv].H : 280) + 100;
     const zBot = Math.min(...fx.map((f) => (L[f.level] ? L[f.level].z : 0)));
-    const stackV = Math.max(0, zTop - zBot);
+    const stackV = Math.max(0, zTop - zBot) + extra.reduce((s2, x) => s2 + Math.max(0, zTop - (L[g0] ? L[g0].z : 0)) + 300, 0);
     let riserV = 0;
     if (up) riserV += (L[Math.max(...upL)].z - L[src.li].z + 60) * (fx.some((f) => f.level > src.li && f.hot) ? 2 : 1);
     if (dn) riserV += (L[src.li].z - L[Math.min(...dnL)].z + 60) * (fx.some((f) => f.level < src.li && f.hot) ? 2 : 1);
@@ -1056,7 +1091,7 @@
     if (fx.some((f) => f.ft === 'wc' && f.level > g0) && !up) notes.push('Viršutinio aukšto unitazui reikalingas atskiras stovas.');
     const sum = {
       fixtures: fx.filter((f) => f.ft !== 'tap').reduce((s, f) => s + (f.n || 1), 0), tap: fx.some((f) => f.ft === 'tap'),
-      stackV: Math.round(stackV), riserV: Math.round(riserV), pump: dnL.length > 0, stacks: 1, srcRoom: src.R.r.name || src.R.T.name,
+      stackV: Math.round(stackV), riserV: Math.round(riserV), pump: dnL.length > 0, stacks: 1 + extra.length, srcRoom: src.R.r.name || src.R.T.name,
     };
     return { items: items.concat(lines), sum, notes };
   }
@@ -1679,7 +1714,7 @@
     const on = (arr) => (arr || []).filter((q) => q.level === li);
     const sw = px(1.5);
     const showC = o.circuits || s > 0.7;
-    if (o.icon) return drawPt(o.icon, true);
+    if (o.icon) return drawPt(o.icon, true, true);
     let out = `<g class="engov" style="pointer-events:${live ? 'auto' : 'none'}"${d._transient && o.interactive ? ' opacity=".8"' : ''}>`;
 
     /* šildymas */
@@ -1725,7 +1760,7 @@
         } else if (q.t === 'dhw') {
           out += grp(q, `<circle r="${f1(R)}" fill="${COL.hot}"/>`, false) + txt(q.x, q.y, 'KV', '#fff', fz * 0.8, 'middle', 700).replace(halo, '');
         } else if (q.t === 'stack') {
-          out += grp(q, `<circle r="${f1(R * 0.75)}" fill="${COL.sewer}"/>`, false) + txt(q.x, q.y, 'S', '#fff', fz * 0.8, 'middle', 700).replace(halo, '') + txt(q.x + R * 1.1, q.y + R * 1.1, 'Ø110', COL.sewer, fz * 0.7, 'start');
+          out += grp(q, `<circle r="${f1(R * 0.75)}" fill="${COL.sewer}"/>`, false) + txt(q.x, q.y, q.lab || 'S', '#fff', fz * (q.lab ? 0.68 : 0.8), 'middle', 700).replace(halo, '') + txt(q.x + R * 1.1, q.y + R * 1.1, 'Ø110', COL.sewer, fz * 0.7, 'start');
         } else if (q.t === 'riser') {
           const rq = Object.assign({}, q, { x: q.x + R * 1.5 });
           out += grp(rq, `<circle r="${f1(R * 0.6)}" fill="#fff" stroke="${COL.cold}" stroke-width="${sw}"/>`, false) + txt(rq.x, rq.y, 'St', COL.cold, fz * 0.62, 'middle', 700).replace(halo, '');
@@ -1811,8 +1846,9 @@
     }
     return out + '</g>';
 
-    function drawPt(q, ghost) {
+    function drawPt(q, ghost, icon) {
       let o2 = '';
+      const tx = icon ? () => '' : txt;
       const G2 = ghost ? (qq, inner, rot = true) => `<g transform="translate(${qq.x} ${qq.y})${rot && qq.ang ? ` rotate(${qq.ang})` : ''}">${inner}</g>` : grp;
       const lvc = '#6b4fbb';
       const t = q.t;
@@ -1827,7 +1863,7 @@
         if (!fl) inner += `<path d="M${f1(-R * 0.75)} 0H${f1(-R * 0.1)}" stroke="${COL.elec}" stroke-width="${sw}"/>`;
         o2 += G2(q, inner);
         const lab = t === 'ded' ? (DED[q.key] || {}).l : t === 's400' ? '400 V' : q.n > 2 ? '×' + q.n : q.lab || (q.usb ? 'USB' : q.ip ? 'IP44' : '');
-        if (lab) { const tt = away(q, R * (t !== 'socket' ? 1.75 : 1.85)); o2 += txt(tt[0], tt[1], lab, COL.elec, fz * (lab.length > 3 ? 0.62 : 0.78)); }
+        if (lab) { const tt = away(q, R * (t !== 'socket' ? 1.75 : 1.85)); o2 += tx(tt[0], tt[1], lab, COL.elec, fz * (lab.length > 3 ? 0.62 : 0.78)); }
       } else if (SWT.has(t) && t !== 'pir') {
         const c = R * 0.35, e2 = [c + R * 0.72, -R * 0.72];
         let inner = `<path d="M${f1(c)} 0L${f1(e2[0])} ${f1(e2[1])}l${f1(R * 0.26)} ${f1(R * 0.26)}" fill="none" stroke="${COL.elec}" stroke-width="${sw}"/>`;
@@ -1839,14 +1875,14 @@
       } else if (t === 'pir') {
         const r = R * 0.6;
         o2 += G2(q, `<path d="M0 ${f1(-r)}A${f1(r)} ${f1(r)} 0 0 1 0 ${f1(r)}Z" fill="#fff" stroke="${COL.elec}" stroke-width="${sw}"/><path d="M${f1(r * 0.6)} ${f1(-r * 1.25)}A${f1(r * 1.4)} ${f1(r * 1.4)} 0 0 1 ${f1(r * 0.6)} ${f1(r * 1.25)}" fill="none" stroke="${COL.elec}" stroke-width="${px(1)}"/>`);
-        const tt = away(q, R * 1.85); o2 += txt(tt[0], tt[1], 'JJ', COL.elec, fz * 0.62);
+        const tt = away(q, R * 1.85); o2 += tx(tt[0], tt[1], 'JJ', COL.elec, fz * 0.62);
       } else if (t === 'light' || t === 'pendant' || t === 'light-out' || t === 'bollard') {
         const r = R * (t === 'bollard' ? 0.62 : 0.85), k = r * 0.7;
         let inner = `<circle r="${f1(r)}" fill="#fff" stroke="${COL.elec}" stroke-width="${sw}"${t === 'light-out' ? ` stroke-dasharray="${px(3)} ${px(2)}"` : ''}/><path d="M${f1(-k)} ${f1(-k)}L${f1(k)} ${f1(k)}M${f1(k)} ${f1(-k)}L${f1(-k)} ${f1(k)}" stroke="${COL.elec}" stroke-width="${sw}"/>`;
         if (t === 'pendant') inner += `<circle r="${f1(R * 0.24)}" fill="${COL.elec}"/>`;
         if (t === 'bollard') inner = `<circle r="${f1(R * 0.95)}" fill="none" stroke="${COL.elec}" stroke-width="${px(1)}"/>` + inner;
         o2 += G2(q, inner, false);
-        if (q.ip && t !== 'light-out' && t !== 'bollard') o2 += txt(q.x, q.y + R * 1.4, 'IP44', COL.elec, fz * 0.6);
+        if (q.ip && t !== 'light-out' && t !== 'bollard') o2 += tx(q.x, q.y + R * 1.4, 'IP44', COL.elec, fz * 0.6);
       } else if (t === 'spot') {
         o2 += G2(q, `<circle r="${f1(R * 0.45)}" fill="#fff" stroke="${COL.elec}" stroke-width="${sw}"/><circle r="${f1(R * 0.16)}" fill="${COL.elec}"/>`, false);
       } else if (t === 'lwall') {
@@ -1855,7 +1891,7 @@
       } else if (t === 'strip') {
         const hl = (q.len || 300) / 2;
         o2 += G2(q, `<rect x="${f1(-px(2))}" y="${f1(-hl)}" width="${f1(px(4))}" height="${f1(hl * 2)}" fill="${COL.elec}" opacity=".85"/><path d="M${f1(px(5))} ${f1(-hl)}V${f1(hl)}" stroke="${COL.elec}" stroke-width="${px(1)}" stroke-dasharray="${px(2)} ${px(3)}"/>`);
-        const tt = away(q, R * 1.2); o2 += txt(tt[0], tt[1], 'LED ' + N.fmtN((q.len || 300) / 100, 1) + ' m', COL.elec, fz * 0.62);
+        const tt = away(q, R * 1.2); o2 += tx(tt[0], tt[1], 'LED ' + N.fmtN((q.len || 300) / 100, 1) + ' m', COL.elec, fz * 0.62);
       } else if (t === 'smoke' || t === 'smokeco') {
         o2 += G2(q, `<circle r="${f1(R * 0.75)}" fill="#fff" stroke="#c62828" stroke-width="${sw}"/>`, false);
         o2 += txt(q.x, q.y, t === 'smoke' ? 'D' : 'CO', '#c62828', fz * (t === 'smoke' ? 0.8 : 0.6), 'middle', 700).replace(halo, '');
@@ -1871,7 +1907,7 @@
         const tt = away(q, R * 0.45);
         o2 += txt(tt[0], tt[1], 'ES', '#fff', fz * 0.8, 'middle', 700).replace(halo, '');
       }
-      if (!ghost && showC && q.c && t !== 'panel') o2 += txt(q.x - R * 1.05, q.y - R * 1.05, 'C' + q.c, '#8a8f98', fz * 0.55, 'middle', 500);
+      if (!ghost && showC && q.c && t !== 'panel') o2 += tx(q.x - R * 1.05, q.y - R * 1.05, 'C' + q.c, '#8a8f98', fz * 0.55, 'middle', 500);
       return o2;
     }
   };
@@ -1921,7 +1957,7 @@
     const t3 = take((x) => x.c.ph === 3);
     for (let i = 0; i < t3.length; i += 2) grp(t3.slice(i, i + 2), { type: 'A' });
     // apšvietimą ir rozetes paskirstome per skirtingas reles, kad suveikus vienai neliktų tamsu visame aukšte
-    const lt = take((x) => x.c.kind === 'light'), so = take(() => true);
+    const lt = take((x) => x.c.kind === 'light'), so = take((x) => x.c.kind !== 'light');
     const nG = Math.max(1, Math.ceil((lt.length + so.length) / 4));
     const bins = Array.from({ length: nG }, () => []);
     lt.forEach((x, i) => bins[i % nG].push(x));
@@ -1931,7 +1967,7 @@
       g.id = 'Q' + (i + 1);
       g.poles = g.list.some((x) => x.c.ph === 3) ? 4 : 2;
       const I = g.list.reduce((s, x) => s + (x.c.ph === 3 ? x.dem / 0.69 : x.dem / 0.23), 0);
-      g.a = I > 32 ? 63 : I > 20 ? 40 : 25;
+      g.a = I > 32 ? 63 : g.list.length >= 2 || I > 20 ? 40 : 25;
     });
     // bendras vienalaikiškumo koeficientas namui (ne visi galingi prietaisai veikia kartu; EV – su apkrovos valdymu)
     const KS = 0.6;
@@ -1944,7 +1980,7 @@
   Eng.boardSVG = (p, d, B) => {
     B = B || Eng.board(p, d);
     if (!B) return null;
-    const CW = 58, GAP = 18, X0 = 190, MAXW = 1240;
+    const CW = 62, GAP = 18, X0 = 190, MAXW = 1300;
     const ink = '#1f2329', mu = '#5d6573';
     const PHC = { L1: '#8a5a2b', L2: '#111317', L3: '#7d838c', 'L1–L3': '#2340ff' };
     const T = (x, y, s, o = {}) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-family="Inter,Arial,sans-serif" font-size="${o.fz || 11}" font-weight="${o.w || 400}" fill="${o.c || ink}" text-anchor="${o.a || 'middle'}"${o.rot ? ` transform="rotate(${o.rot} ${(+x).toFixed(1)} ${(+y).toFixed(1)})"` : ''}>${esc(s)}</text>`;
@@ -1978,8 +2014,8 @@
         // nuotėkio relė
         s += `<path d="M${mid} ${BY}V${BY + 22}" stroke="${ink}" stroke-width="1.6"/>`;
         s += `<rect x="${x + 4}" y="${BY + 22}" width="${w - 8}" height="40" rx="4" fill="#f4f6fb" stroke="#2340ff" stroke-width="1.4"/>`;
-        s += T(mid, BY + 38, `${g.id} · ${g.a} A ${g.poles}P`, { w: 700, fz: w > 70 ? 11 : 9.5 });
-        s += T(mid, BY + 53, w > 70 ? `30 mA, ${g.type} tipo${g.note && w > 150 ? ' – ' + g.note : ''}` : '30 mA', { c: mu, fz: 9.5 });
+        s += T(mid, BY + 38, w > 70 ? `${g.id} · ${g.a} A ${g.poles}P` : `${g.id} ${g.a} A`, { w: 700, fz: w > 70 ? 11 : 10 });
+        s += T(mid, BY + 53, w > 70 ? `30 mA, ${g.type} tipo${g.note && w > 190 ? ' – ' + g.note : ''}` : `${g.poles}P 30 mA`, { c: mu, fz: 9.5 });
         const sb = BY + 76;
         s += `<path d="M${mid} ${BY + 62}V${sb}M${x + CW / 2} ${sb}H${x + w - CW / 2}" stroke="${ink}" stroke-width="1.6"/>`;
         g.list.forEach((it, i) => {
@@ -2103,7 +2139,7 @@
     const cur = app.engPlace;
     let h = `<details class="engdet engpal"${cur ? ' open' : ''}><summary>Simbolių biblioteka – dėti rankiniu būdu</summary>`;
     SYM.forEach((g) => {
-      h += `<h4>${esc(g.g)}</h4><div class="engsyms">${g.items.map((S) => { const pr = symPrice(S); return `<button class="${cur === S.k ? 'on' : ''}" data-engsym="${S.k}" title="${esc(S.name)} – ${esc(N.fmtT(pr.t))}${pr.u}"><svg viewBox="-24 -24 48 48" width="30" height="30">${Eng.symIcon(S)}</svg><span>${esc(S.name)}</span><em>${esc(N.fmtT(pr.t))}${pr.u}</em></button>`; }).join('')}</div>`;
+      h += `<h4>${esc(g.g)}</h4><div class="engsyms">${g.items.map((S) => { const pr = symPrice(S); return `<button class="${cur === S.k ? 'on' : ''}" data-engsym="${S.k}" title="${esc(S.name)} – ${esc(N.fmtT(pr.t))}${pr.u}"><svg viewBox="-17 -17 34 34" width="30" height="30">${Eng.symIcon(S)}</svg><span>${esc(S.name)}</span><em>${esc(N.fmtT(pr.t))}${pr.u}</em></button>`; }).join('')}</div>`;
     });
     h += `<p class="mu" style="font-size:12px">${cur ? 'Spustelėkite plane – sieniniai simboliai prilimpa prie sienos (Alt – laisvai). Esc – baigti.' : 'Pasirinkite simbolį ir spustelėkite plane. Rankiniai taškai išlieka sugeneravus iš naujo.'}</p></details>`;
     return h;

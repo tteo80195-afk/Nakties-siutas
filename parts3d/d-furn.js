@@ -1370,18 +1370,19 @@
         const up = N.getLevel(p, li + 1);
         rise = M(up ? zOf(p, li + 1) - z0 : L.height + L.slab);
       } else if (def.ceiling) base = z0 + L.height - dims.h;
+      else if (it.z != null) base = z0 + it.z;
       else if (def.z != null) base = z0 + def.z;
       else if (def.outdoor) {
         const inRoom = p.rooms.find((r) => r.level === li && G.inPoly([it.x, it.y], r.pts));
         if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = inRoom && inRoom.type === 'terrace' ? terraceTopCm(p, inRoom) : groundCm(p, it.x, it.y);
       }
-      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || '', it.fx || '', it.pillows || ''].join('|');
+      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || '', it.fx || '', it.pillows || '', def.um && N.UserModels && N.UserModels.parsed.has(def.um) ? 'um' : ''].join('|');
       let parts = ITEM_CACHE.get(key);
       if (!parts) {
         const tmp = new T.Group();
         try {
           if (def.stairs) buildStairs(tmp, it, def, w, d, rise, col);
-          else (FURN[def.model] || FURN.table)(tmp, w, d, h, col, def, it);
+          else (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(tmp, w, d, h, col, def, it);
         } catch (e) { console.error('Baldas', it.cat, e); }
         parts = mergeByMaterial(tmp);
         ITEM_CACHE.set(key, parts);
@@ -1424,7 +1425,7 @@
       thumbR.setSize(px, px, false);
       const w = M(def.w || 50), d = M(def.d || 50), h = M(def.h || 50);
       const g = new T.Group();
-      (FURN[def.model] || FURN.table)(g, w, d, h, col, def, { cat, color: col });
+      (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(g, w, d, h, col, def, { cat, color: col });
       thumbS.add(g);
       const bb = new T.Box3().setFromObject(g);
       const ctr = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());

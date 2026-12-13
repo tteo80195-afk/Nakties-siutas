@@ -121,7 +121,7 @@
       if (app._cuAsk === r.id) {
         return `<div class="cu-ask"><b>Kambaryje jau yra ${baldai(user)}.</b><span class="mu">Pakeisti juos automatiniu rinkiniu ar tik papildyti trūkstamais?</span><div class="row"><button class="btn sm pri" data-furnish="add">Papildyti</button><button class="btn sm" data-furnish="replace">Pakeisti visus</button><button class="btn sm" data-furnish="cancel">Atšaukti</button></div></div>`;
       }
-      return `<div class="row"><button class="btn" data-furnish="room" title="Sustato baldus pagal patalpos tipą: palieka praėjimus prie durų, aukštų baldų nestato prieš langus">${auto ? 'Apstatyti iš naujo' : 'Apstatyti kambarį'}</button></div>${auto ? `<p class="mu">Automatiškai sudėti baldai (${auto}) bus perstatyti, jūsų sudėti – paliekami.</p>` : ''}`;
+      return `<label class="cu-chk"><input type="checkbox" class="cu-fdecor" ${app._cuDecor ? 'checked' : ''}> Dekoras: paveikslai, augalai, kilimai, užuolaidos, pagalvėlės</label>` + `<div class="row"><button class="btn" data-furnish="room" title="Sustato baldus pagal patalpos tipą: palieka praėjimus prie durų, aukštų baldų nestato prieš langus">${auto ? 'Apstatyti iš naujo' : 'Apstatyti kambarį'}</button></div>${auto ? `<p class="mu">Automatiškai sudėti baldai (${auto}) bus perstatyti, jūsų sudėti – paliekami.</p>` : ''}`;
     },
     /** „Apstatyti visą namą“ blokas apdailos žingsnyje. */
     houseBlock(app) {
@@ -133,6 +133,7 @@
       const useSt = app._cuFStyle !== false;
       let h = `<div><h2>Baldai</h2><p class="mu">Vienu paspaudimu sustato baldus visose patalpose pagal jų paskirtį: virtuvė, sofa prieš TV, lovos galvūgaliu į sieną, praėjimai prie durų lieka laisvi.${withUser ? ` ${withUser} ${plural(withUser, 'patalpoje', 'patalpose', 'patalpų')} jau yra jūsų sudėtų baldų – jos paliekamos, nebent pasirinksite „Viską iš naujo“.` : ''}</p>`;
       if (st) h += `<label class="cu-chk"><input type="checkbox" id="cu-fstyle" ${useSt ? 'checked' : ''}> Baldų spalvos pagal stilių „${esc(st.name)}“</label>`;
+      h += `<label class="cu-chk"><input type="checkbox" class="cu-fdecor" ${app._cuDecor ? 'checked' : ''}> Dekoras: paveikslai, augalai, kilimai, užuolaidos, pagalvėlės</label>`;
       h += `<div class="row"><button class="btn pri" data-furnish="house">Apstatyti visą namą</button>${withUser ? '<button class="btn" data-furnish="house-replace">Viską iš naujo</button>' : ''}</div></div>`;
       return h;
     },
@@ -162,7 +163,7 @@
         if (f === 'cancel') { app._cuAsk = null; app.renderPanel(); return true; }
         const style = p.style && app._cuFStyle !== false ? p.style : null;
         if (f === 'house' || f === 'house-replace') {
-          const r = N.furnishHouse(p, { userItems: f === 'house-replace' ? 'replace' : 'keep', style });
+          const r = N.furnishHouse(p, { userItems: f === 'house-replace' ? 'replace' : 'keep', style, decor: !!app._cuDecor });
           p._rev = (p._rev || 0) + 1;
           app.toast(r.added ? `Apstatyta patalpų: ${r.rooms}, sudėta: ${baldai(r.added)}.${missText(r.missing.map((m) => m.split(': ')[1]))}` : 'Nėra ką apstatyti: visose patalpose jau yra jūsų baldų.');
           app.commit();
@@ -173,7 +174,7 @@
         const user = N.roomItems(p, r).filter((it) => !it.auto).length;
         if (f === 'room' && user) { app._cuAsk = r.id; app.renderPanel(); return true; }
         app._cuAsk = null;
-        const res = N.furnishRoom(p, r, { mode: f === 'replace' ? 'replace' : f === 'add' ? 'add' : 'auto', style });
+        const res = N.furnishRoom(p, r, { mode: f === 'replace' ? 'replace' : f === 'add' ? 'add' : 'auto', style, decor: !!app._cuDecor });
         p._rev = (p._rev || 0) + 1;
         app.toast(res.added.length ? `Apstatyta: ${baldai(res.added.length)}.${missText(res.missing.map((m) => (N.ITEMS[m] || {}).name || m))} Atšaukti – Ctrl+Z.` : 'Naujiems baldams vietos nerasta.');
         app.commit();
@@ -216,6 +217,7 @@
     /** Filtrų pasirinkimas (change įvykis). */
     input(app, el) {
       if (el.id === 'cu-fstyle') { app._cuFStyle = el.checked; return true; }
+      if (el.classList && el.classList.contains('cu-fdecor')) { app._cuDecor = el.checked; return true; }
       if (el.dataset && el.dataset.cuf) {
         if (el.dataset.cuf === 'price') app.catPrice = el.value; else app.catWidth = el.value;
         app.renderPanel();

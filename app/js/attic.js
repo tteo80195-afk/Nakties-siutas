@@ -252,5 +252,88 @@
     return { z0: I.z0, knee: I.knee, H: I.H, pts: out };
   }
 
-  N.Attic = { eligible, kneeOf, info, under, ceilAt, inWall, wallProfile, profAt, extAreas, roomSurf, windowClash, section, mansardH1: (p, W) => { const I = info(p); return I ? Math.min(I.h1, Math.max(20, (W / 2 - 30) * T72)) / 100 : null; }, KNEE_MIN: 60, KNEE_MAX: 180, KNEE_DEF: 100 };
+  /* ---------- Skydelio valdikliai (app.js kabliukai) ---------- */
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ui = {
+    /** Aukšto skydelis: pastogės jungiklis ir sienelės aukštis (tik viršutiniam aukštui po šlaitiniu / mansardiniu stogu). */
+    levelBlock(app, L) {
+      const p = app.p;
+      if (!L || !eligible(p, L.idx)) return '';
+      const on = L.knee > 0;
+      let h = `<div class="attic-ctl"><label class="f"><span><input type="checkbox" id="f-knee-on" ${on ? 'checked' : ''}> Pastogė: pusiau aukštas su nuožulniomis lubomis</span></label>`;
+      if (on) {
+        h += `<label class="f">Pastogės sienelės aukštis (vidinis), cm<input id="f-knee" type="number" min="${ui.MIN}" max="${ui.MAX}" step="5" value="${L.knee}"></label>`;
+        const rooms = p.rooms.filter((r) => r.level === L.idx && !N.isOutdoor(r) && r.pts.length >= 3);
+        let low = 0, all = 0;
+        rooms.forEach((r) => { const s = roomSurf(p, r); if (s) { low += s.low; all += s.floor; } });
+        const I = info(p);
+        h += `<p class="mu">Stogas remiasi į ${L.knee} cm sienelę, lubos seka šlaitą iki ${(L.height / 100).toFixed(2).replace('.', ',')} m (sąvaros).${I && I.type === 'mansard' ? ' Mansardos apatinis šlaitas – beveik stačia siena.' : ''} Žemesnė nei 1,6 m grindų dalis – ~${(low).toFixed(1).replace('.', ',')} m² iš ${all.toFixed(1).replace('.', ',')} m² (į naudingą plotą neįskaičiuojama).</p>`;
+        const bad = p.openings.filter((o) => o.level === L.idx && o.kind === 'window' && windowClash(p, o)).length;
+        if (bad) h += `<div class="warn">${bad} lang. išorinėse sienose aukščiau už nuožulnias lubas. <button class="lnk" data-act="attic-fixwin">Pakeisti stoglangiais</button></div>`;
+      }
+      return h + '</div>';
+    },
+    /** Lango skydelis: perspėjimas, jei langas remiasi į nuožulnias lubas. */
+    windowNote(app, o) {
+      if (!o || o.kind !== 'window') return '';
+      const c = windowClash(app.p, o);
+      if (!c) return '';
+      return `<div class="warn">Langas siekia ${c.top} cm, o lubos ties šia siena tik ~${c.ceil} cm (pastogės sienelė ir šlaitas). Čia tinka stogo langas. <button class="lnk" data-act="attic-fixwin" data-oid="${esc(o.id)}">Pakeisti stoglangiu</button></div>`;
+    },
+    input(app, el, live) {
+      const p = app.p, L = N.getLevel(p, app.level);
+      if (el.id === 'f-knee-on') { if (live || !L) return true; if (el.checked) L.knee = ui.DEF; else delete L.knee; app.commit(); return true; }
+      if (el.id === 'f-knee') { if (live || !L) return true; L.knee = N.clamp(+el.value || ui.DEF, ui.MIN, Math.min(ui.MAX, L.height - 10)); app.commit(); return true; }
+      return false;
+    },
+    click(app, b) {
+      if (b.dataset.act !== 'attic-fixwin') return false;
+      if (app.locked) { app.lockedToast(); return true; }
+      const n = convertWindows(app.p, b.dataset.oid || null);
+      if (n && b.dataset.oid) app.sel = null;
+      app.commit();
+      if (app.toast) app.toast(n ? `Pakeista stoglangiais: ${n}` : 'Nėra ką keisti');
+      return true;
+    },
+    MIN: 60, MAX: 180, DEF: 100,
+  };
+  /** Langus, kurie remiasi į nuožulnias lubas, keičia stoglangiais (šablonuose – tas pats principas). Grąžina pakeistų skaičių. */
+  function convertWindows(p, onlyId) {
+    const I = info(p);
+    if (!I) return 0;
+    const top = I.li, g = I.geom, polys = N.levelPolys(p, top);
+    const sinP = Math.sin(((I.type === 'mansard' ? 70 : I.pitch) * Math.PI) / 180);
+    const drop = new Set(), add = [];
+    for (const o of p.openings) {
+      if (o.level !== top || o.kind !== 'window' || (onlyId && o.id !== onlyId) || !windowClash(p, o)) continue;
+      const at = g.openings.find((x) => x.o === o);
+      if (!at || !at.wall) continue;
+      const w = at.wall, Lw = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
+      let n = [-u[1], u[0]];
+      const c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
+      const inP = (k) => [c[0] + n[0] * (w.t / 2 + k), c[1] + n[1] * (w.t / 2 + k)];
+      if (!polys.some((q) => G.inPoly(inP(20), q))) n = [-n[0], -n[1]];
+      const room = p.rooms.find((r) => r.level === top && !N.isOutdoor(r) && G.inPoly(inP(20), r.pts));
+      const preset = o.w >= 120 || o.h > 100 ? 'sky-78x140' : 'sky-78x118';
+      const def = N.ROOF_WIN[preset], cnt = o.w >= 120 ? 2 : 1;
+      const want = 110 + (def.h / 2) * sinP; // apatinis kraštas ~1,1 m (evakuacinis langas)
+      let dd = 0;
+      while (dd < 400 && ceilAt(p, ...inP(dd)) < want) dd += 5;
+      const bb = room ? G.bbox(room.pts) : null;
+      for (let k = 0; k < cnt; k++) {
+        const off = cnt > 1 ? (k - 0.5) * (def.w + 30) : 0;
+        let x = inP(dd)[0] + u[0] * off, y = inP(dd)[1] + u[1] * off;
+        if (bb && Math.abs(u[0]) > 0.7) x = N.clamp(x, bb.x0 + def.w / 2 + 15, bb.x1 - def.w / 2 - 15);
+        else if (bb) y = N.clamp(y, bb.y0 + def.w / 2 + 15, bb.y1 - def.w / 2 - 15);
+        add.push({ id: N.uid('w'), preset, x: Math.round(x), y: Math.round(y) });
+      }
+      drop.add(o);
+    }
+    if (!drop.size) return 0;
+    p.openings = p.openings.filter((o) => !drop.has(o));
+    p.roof.windows = (Array.isArray(p.roof.windows) ? p.roof.windows : []).concat(add);
+    return drop.size;
+  }
+
+  N.Attic = { eligible, kneeOf, info, under, ceilAt, inWall, wallProfile, profAt, extAreas, roomSurf, windowClash, section, convertWindows, ui, mansardH1: (p, W) => { const I = info(p); return I ? Math.min(I.h1, Math.max(20, (W / 2 - 30) * T72)) / 100 : null; }, KNEE_MIN: 60, KNEE_MAX: 180, KNEE_DEF: 100 };
 })();

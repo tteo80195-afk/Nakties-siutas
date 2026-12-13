@@ -1720,7 +1720,7 @@
         // status nuožulnus lubų ruožas (mansarda) beveik lygiagretus šachtos sienelei – sienelės nereikia (mirgėtų)
         const gx = (ce.yAt(mid.x + 0.05, mid.z) - ce.yAt(mid.x - 0.05, mid.z)) / 0.1, gz = (ce.yAt(mid.x, mid.z + 0.05) - ce.yAt(mid.x, mid.z - 0.05)) / 0.1;
         const dx = Bq.x - A.x, dz = Bq.z - A.z, dl = Math.hypot(dx, dz) || 1;
-        if (window.__noShaft || Math.abs((dz * gx - dx * gz) / dl) / Math.hypot(gx, 1, gz) > 0.8) continue;
+        if (Math.abs((dz * gx - dx * gz) / dl) / Math.hypot(gx, 1, gz) > 0.8) continue;
       }
       ctx.batch.poly(meta, wm, [a0, b0, Bq, A], C.clone().sub(mid).setY(0));
     }
@@ -3841,18 +3841,19 @@
         const up = N.getLevel(p, li + 1);
         rise = M(up ? zOf(p, li + 1) - z0 : L.height + L.slab);
       } else if (def.ceiling) base = z0 + L.height - dims.h;
+      else if (it.z != null) base = z0 + it.z;
       else if (def.z != null) base = z0 + def.z;
       else if (def.outdoor) {
         const inRoom = p.rooms.find((r) => r.level === li && G.inPoly([it.x, it.y], r.pts));
         if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = inRoom && inRoom.type === 'terrace' ? terraceTopCm(p, inRoom) : groundCm(p, it.x, it.y);
       }
-      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || '', it.fx || '', it.pillows || ''].join('|');
+      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || '', it.fx || '', it.pillows || '', def.um && N.UserModels && N.UserModels.parsed.has(def.um) ? 'um' : ''].join('|');
       let parts = ITEM_CACHE.get(key);
       if (!parts) {
         const tmp = new T.Group();
         try {
           if (def.stairs) buildStairs(tmp, it, def, w, d, rise, col);
-          else (FURN[def.model] || FURN.table)(tmp, w, d, h, col, def, it);
+          else (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(tmp, w, d, h, col, def, it);
         } catch (e) { console.error('Baldas', it.cat, e); }
         parts = mergeByMaterial(tmp);
         ITEM_CACHE.set(key, parts);
@@ -3895,7 +3896,7 @@
       thumbR.setSize(px, px, false);
       const w = M(def.w || 50), d = M(def.d || 50), h = M(def.h || 50);
       const g = new T.Group();
-      (FURN[def.model] || FURN.table)(g, w, d, h, col, def, { cat, color: col });
+      (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(g, w, d, h, col, def, { cat, color: col });
       thumbS.add(g);
       const bb = new T.Box3().setFromObject(g);
       const ctr = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
@@ -4885,6 +4886,7 @@
       if (key === this._envKey) return;
       this._envKey = key;
       const gen = () => {
+        this._envT = 0;
         try {
           const es = new T.Scene();
           const em = skyMaterial();
@@ -5350,6 +5352,8 @@
         }
         // r158 dar neturi šių laukų – bibliotekai pakanka nulinio pasukimo
         if (!('backgroundRotation' in T.Scene.prototype)) { T.Scene.prototype.backgroundRotation = new T.Euler(); T.Scene.prototype.environmentRotation = new T.Euler(); }
+        // laukiantis aplinkos atnaujinimas turi įvykti dabar, o ne kelių spindulių sekimo metu
+        if (this._envT) { clearTimeout(this._envT); this._envT = 0; this._envKey = null; this._envFor(this.ls || lightState(40)); }
         const oldBg = this.scene.background, oldEnv = this.scene.environment;
         restore.push([this.scene, 'background', oldBg], [this.scene, 'environment', oldEnv]);
         sky = this._ptSky(PT, 1024, 512, sunLight);
@@ -5406,10 +5410,13 @@
         };
         let last = 0;
         const canvasSize = r.getSize(new T.Vector2());
+        const syncPx = new Float32Array(4);
         while (pt.samples < maxS && performance.now() - t0 < maxT) {
           if (o.signal && o.signal.aborted) throw new Error('abort');
           if (o.stopSignal && o.stopSignal.aborted && pt.samples >= 1) break;
           pt.renderSample();
+          // sinchronizuojame su vaizdo plokšte – kitaip komandos kaupiasi eilėje, laikas ir mėginiai matuojami klaidingai
+          try { r.readRenderTargetPixels(pt.target, 0, 0, 1, 1, syncPx); } catch (e) {}
           const now = performance.now();
           if (now - last > 700) {
             last = now;

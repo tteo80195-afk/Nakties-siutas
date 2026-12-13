@@ -957,6 +957,7 @@
       if (key === this._envKey) return;
       this._envKey = key;
       const gen = () => {
+        this._envT = 0;
         try {
           const es = new T.Scene();
           const em = skyMaterial();
@@ -1422,6 +1423,8 @@
         }
         // r158 dar neturi šių laukų – bibliotekai pakanka nulinio pasukimo
         if (!('backgroundRotation' in T.Scene.prototype)) { T.Scene.prototype.backgroundRotation = new T.Euler(); T.Scene.prototype.environmentRotation = new T.Euler(); }
+        // laukiantis aplinkos atnaujinimas turi įvykti dabar, o ne kelių spindulių sekimo metu
+        if (this._envT) { clearTimeout(this._envT); this._envT = 0; this._envKey = null; this._envFor(this.ls || lightState(40)); }
         const oldBg = this.scene.background, oldEnv = this.scene.environment;
         restore.push([this.scene, 'background', oldBg], [this.scene, 'environment', oldEnv]);
         sky = this._ptSky(PT, 1024, 512, sunLight);
@@ -1478,10 +1481,13 @@
         };
         let last = 0;
         const canvasSize = r.getSize(new T.Vector2());
+        const syncPx = new Float32Array(4);
         while (pt.samples < maxS && performance.now() - t0 < maxT) {
           if (o.signal && o.signal.aborted) throw new Error('abort');
           if (o.stopSignal && o.stopSignal.aborted && pt.samples >= 1) break;
           pt.renderSample();
+          // sinchronizuojame su vaizdo plokšte – kitaip komandos kaupiasi eilėje, laikas ir mėginiai matuojami klaidingai
+          try { r.readRenderTargetPixels(pt.target, 0, 0, 1, 1, syncPx); } catch (e) {}
           const now = performance.now();
           if (now - last > 700) {
             last = now;

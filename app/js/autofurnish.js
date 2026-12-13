@@ -79,7 +79,7 @@
     return { w: (over && over.w) || (s ? s.w : c.w), d: (over && over.d) || (s ? s.d : c.d), h: (s && s.h) || c.h };
   };
   const isFurniture = (it) => { const c = DEF(it.cat); return c && !c.stairs && !c.ceiling && !c.outdoor && c.grp !== 'Elektra'; };
-  const vRange = (cat, h) => { const c = DEF(cat) || {}; const z = c.z || 0; return [z, z + (h || c.h || 50)]; };
+  const vRange = (cat, h, zz) => { const c = DEF(cat) || {}; const z = zz != null ? zz : c.z || 0; return [z, z + (h || c.h || 50)]; };
   const vOver = (a, b) => a[0] < b[1] - 1 && b[0] < a[1] - 1;
 
   /* ---------- Kambario kontekstas ---------- */
@@ -167,7 +167,7 @@
         if (c.outdoor && !c.stairs) continue;
         const P = G.itemPts(it, dm.w, dm.d);
         if (!near(P)) continue;
-        obst.push({ id: it.id, cat: it.cat, poly: P, v: c.stairs ? [0, 999] : vRange(it.cat, dm.h) });
+        obst.push({ id: it.id, cat: it.cat, poly: P, v: c.stairs ? [0, 999] : vRange(it.cat, dm.h, it.z) });
         if (c.stairs) zones.push({ kind: 'stairs', poly: localRect(it, -dm.w / 2, -dm.d / 2 - 90, dm.w / 2, dm.d / 2 + 90) });
       } else if (c.stairs && it.level === r.level - 1) {
         const P = G.itemPts(it, dm.w, dm.d);
@@ -191,7 +191,7 @@
         const why = (k) => { if (R.why) R.why[k] = (R.why[k] || 0) + 1; return null; };
         if (!insidePoly(P, inner)) return why('inside');
         const c = DEF(o.cat);
-        const v = vRange(o.cat, h);
+        const v = vRange(o.cat, h, o.z);
         const rug = c.model === 'rug';
         const allow = opts.allow || new Set();
         for (const F of [...obst, ...R.placed]) {
@@ -202,7 +202,7 @@
         for (const Z of zones) {
           if (Z.owner && (allow.has(Z.owner) || Z.owner === opts.parent)) continue;
           if (Z.kind === 'door' || Z.kind === 'stairs') { if (!rug && overlap(P, Z.poly)) return why(Z.kind); }
-          else if (Z.kind === 'win') { if (!rug && vOver(v, Z.v) && overlap(P, Z.poly)) return why('win'); }
+          else if (Z.kind === 'win') { if (!rug && !opts.winOk && vOver(v, Z.v) && overlap(P, Z.poly)) return why('win'); }
           else if (!rug && overlap(P, Z.poly)) return why('zone');
         }
         const own = opts.zones ? opts.zones(o, w, d) : [];
@@ -318,7 +318,7 @@
     const runSizes = ['420', '360', '300', '240', '180'];
     const kz = frontZone(105);
     // naudingas stalviršio ilgis: iki tikslo vertinama pilnai, virš jo – mažiau (palieka vietos šaldytuvui, praėjimams)
-    const target = opt.target || (R.type === 'kitchen' ? N.clamp(R.area * 22, 330, 620) : 480);
+    const target = opt.target || (R.type === 'kitchen' ? N.clamp(R.area * 40, 420, 700) : 480);
     const fit = (len) => Math.min(len, target) * 0.6 - Math.max(0, len - target) * 0.15;
     const base = (c) => -R.edgeDoors(c.e) * 30 + (opt.preferFar ? R.doorDist([c.o.x, c.o.y]) * 0.02 : 0);
     const distinct = (list, n) => { const out = []; for (const c of list) { if (out.some((q) => q.e === c.e && Math.abs(q.s - c.s) < 25 && q.k === c.k)) continue; out.push(c); if (out.length >= n) break; } return out; };
@@ -411,7 +411,7 @@
     const ctr = add(add(P, bkA, -(CU / 2 + 0.6)), bkB, -(CU / 2 + 0.6));
     let rot = rotFromBack(bkA);
     if (dot(rightOf(rot), bkB) < 0.99) rot = rotFromBack(bkB);
-    const zones = (o) => [{ poly: localRect(o, -CU / 2 - 100, CU / 2 - 30, -CU / 2 + 30, CU / 2 + 100), door: false }];
+    const zones = (o) => [{ poly: localRect(o, -CU / 2 - 70, CU / 2 - 30, -CU / 2 + 30, CU / 2 + 70), door: false }];
     for (const cat of ['kit-corner-unit', 'kit-corner-unit-low']) {
       const c = R.try(cat, ctr[0], ctr[1], rot, null, { zones });
       if (c) return c;
@@ -783,6 +783,118 @@
   N.canFurnish = (r) => !!(r && r.type[0] !== '_' && PLANS[r.type] && !N.isOutdoor(r));
   /** Kambario daiktai: to paties aukšto, centras kambaryje. */
   N.roomItems = (p, r) => p.items.filter((it) => it.level === r.level && isFurniture(it) && G.inPoly([it.x, it.y], r.pts));
+  /* ---------- Dekoras (pasirinktinai): paveikslai, augalai, kilimai, užuolaidos, pagalvėlės ---------- */
+  const CURTAIN_T = new Set(['living', 'cinema', 'dining', 'bedroom', 'kids', 'office', 'gym']);
+  /** Daiktas nugara į vidinę sieną e, centras – atstumu s nuo e.a. */
+  function wallTry(R, cat, e, s, opts = {}) {
+    const dm = dimsOf(cat, opts.k || null, opts.over);
+    if (s - dm.w / 2 < -0.5 || s + dm.w / 2 > e.L + 0.5) return null;
+    const pt = add(add(e.a, e.u, s), e.n, dm.d / 2 + 0.6);
+    const c = R.try(cat, pt[0], pt[1], rotFromBack([-e.n[0], -e.n[1]]), opts.k || null, Object.assign({ optional: true }, opts));
+    if (c) { c.e = e; c.s = s; }
+    return c;
+  }
+  function wallNear(R, cats, e, s, opts) {
+    for (const cat of cats) for (const ds of [0, 15, -15, 30, -30, 50, -50]) { const c = wallTry(R, cat, e, s + ds, opts); if (c) return R.commit(c); }
+    return null;
+  }
+  /** Siena, į kurią atremtas daiktas (nugara), ir padėtis ant jos. */
+  function backWall(R, o) {
+    const dm = N.itemDims(o), bk = fwdOf(o.rot);
+    const bp = add([o.x, o.y], bk, -dm.d / 2);
+    for (const e of R.ie) {
+      if (dot(e.n, bk) < 0.99) continue;
+      const pr = G.proj(e.a, e.b, bp);
+      if (pr.d < 3 && pr.t > 0 && pr.t < 1) return { e, s: dot(sub(bp, e.a), e.u) };
+    }
+    return null;
+  }
+  /** Laisva sienos vieta (toliau nuo kitų dekoro daiktų, arčiau sienos vidurio). */
+  function freeWall(R, cats, opts = {}) {
+    const decor = () => R.placed.filter((F) => /^art|^shelf-deco|^mirror-floor/.test(F.cat)).map((F) => [F.o.x, F.o.y]);
+    for (const cat of cats) {
+      const ex = decor();
+      const c = R.wallCands(cat, Object.assign({ step: 15, optional: true, score: (c) => -Math.abs(c.s - c.e.L / 2) * 0.3 - c.e.items * 40 + Math.min(300, ...ex.map((q) => G.dist(q, [c.o.x, c.o.y])), 300) - (opts.near ? G.dist(opts.near, [c.o.x, c.o.y]) * 0.5 : 0) }, opts))[0];
+      if (c && (!opts.maxD || !opts.near || G.dist(opts.near, [c.o.x, c.o.y]) <= opts.maxD)) return R.commit(c);
+    }
+    return null;
+  }
+  const cornerPlant = (R, cats) => { for (const cat of cats) { const c = R.wallCands(cat, { step: 10, optional: true, score: cornerScore })[0]; if (c && cornerScore(c) > -25) return R.commit(c); } return null; };
+  function curtains(R) {
+    const lv = N.getLevel ? N.getLevel(R.p, R.r.level) : null;
+    const H = (lv && lv.height) || 270;
+    for (const w of R.wins) {
+      const cw = w.o.w + 40;
+      const top = Math.round(Math.min(H - 8, (w.o.sill || 0) + (w.o.h || 140) + 25));
+      if (top < 120) continue;
+      const { o, dm } = R.make('curtain', 0, 0, rotFromBack([-w.e.n[0], -w.e.n[1]]), null, { w: cw });
+      const pt = add(add(w.e.a, w.e.u, w.s), w.e.n, dm.d / 2 + 0.6);
+      o.x = Math.round(pt[0] * 10) / 10; o.y = Math.round(pt[1] * 10) / 10;
+      // ilgos iki grindų; jei po langu stovi baldas – trumpos, iki palangės
+      for (const z of [0, w.o.sill || 0]) {
+        if (z) o.z = z; else delete o.z;
+        o.h = top - z;
+        const chk = R.check(o, cw, dm.d, o.h, { winOk: true });
+        if (chk) { R.commit({ o, chk }); break; }
+      }
+    }
+  }
+  function decorRoom(R) {
+    const t = R.type;
+    const P = (cat) => R.placed.filter((F) => F.cat === cat).map((F) => F.o);
+    // pagalvėlės ant sofų
+    for (const F of R.placed) if ((DEF(F.cat) || {}).model === 'sofa') F.o.pillows = F.cat === 'sofa2' || F.cat === 'sofa-bed' ? 2 : 3;
+    if (CURTAIN_T.has(t)) curtains(R);
+    if (t === 'living' || t === 'cinema') {
+      for (const so of [...P('sofa3'), ...P('sofa2')]) { const bw = backWall(R, so); if (bw) wallNear(R, ['art-wide', 'art'], bw.e, bw.s, {}); }
+      const din = P('dining6')[0] || P('dining-round')[0];
+      if (din) freeWall(R, ['art-set', 'art'], { near: [din.x, din.y], maxD: 260 });
+      if (R.area >= 18) cornerPlant(R, ['plant-big', 'plant']);
+      if (R.area >= 30) cornerPlant(R, ['plant', 'plant-small']);
+    } else if (t === 'dining') {
+      freeWall(R, ['art-wide', 'art-set', 'art'], {});
+      cornerPlant(R, ['plant', 'plant-small']);
+    } else if (t === 'bedroom') {
+      for (const b of [...P('bed160'), ...P('bed90')]) {
+        const bw = backWall(R, b); if (bw) wallNear(R, b.cat === 'bed160' ? ['art-wide', 'art'] : ['art'], bw.e, bw.s, {});
+        const dm = N.itemDims(b), fw = fwdOf(b.rot);
+        for (const k of b.cat === 'bed160' ? ['m', 's'] : ['s']) {
+          const rd = dimsOf('rug', k);
+          const ctr = add([b.x, b.y], fw, dm.d / 2 - rd.w / 2 + 50);
+          const c = R.try('rug', ctr[0], ctr[1], (b.rot + 90) % 360, k, { rugOk: (F) => F.id === b.id || F.cat === 'nightstand', optional: true });
+          if (c) { R.commit(c); break; }
+        }
+      }
+      freeWall(R, ['mirror-floor'], {});
+      cornerPlant(R, ['plant', 'plant-small']);
+    } else if (t === 'kids') {
+      const c = R.centerCands('rug', { sizes: ['r', 's'], target: [R.bb.x0 + R.bb.w / 2, R.bb.y0 + R.bb.h / 2], step: 10, optional: true })[0];
+      if (c) R.commit(c);
+      for (const d of P('desk')) { const bw = backWall(R, d); if (bw) wallNear(R, ['shelf-deco'], bw.e, bw.s, {}); }
+      freeWall(R, ['art-set', 'art'], {});
+    } else if (t === 'office') {
+      for (const d of P('desk')) { const bw = backWall(R, d); if (bw) wallNear(R, ['shelf-deco', 'art'], bw.e, bw.s, {}); }
+      freeWall(R, ['art'], {});
+      cornerPlant(R, ['plant', 'plant-small']);
+    } else if (t === 'hall') {
+      freeWall(R, ['mirror-floor', 'art'], {});
+      if (R.area >= 6) cornerPlant(R, ['plant', 'plant-small']);
+    } else if (t === 'corridor') {
+      const n = Math.max(1, Math.min(3, Math.floor((R.longE ? R.longE.L : 0) / 300)));
+      for (let i = 0; i < n; i++) freeWall(R, ['art'], {});
+      const e = R.longE;
+      if (e && R.minSide >= 110) {
+        const rot = rotFromBack(e.u);
+        const c = R.centerCands('rug-runner', { rots: [rot], target: [R.bb.x0 + R.bb.w / 2, R.bb.y0 + R.bb.h / 2], step: 10, optional: true })[0];
+        if (c) R.commit(c);
+      }
+    } else if (t === 'bath') {
+      if (R.area >= 6) cornerPlant(R, ['plant-small']);
+    } else if (t === 'kitchen') {
+      freeWall(R, ['art'], {});
+    }
+  }
+
   function context(p, r) {
     const lv = p.rooms.filter((x) => !N.isOutdoor(x));
     return {
@@ -791,6 +903,27 @@
       hasLaundry: lv.some((x) => x.type === 'laundry'),
       livingKitchen: lv.some((x) => x.type === 'living' && x.level === r.level && /virtuv/i.test(x.name || '')),
     };
+  }
+  /**
+   * Šviestuvai: naujų nededame – inžinerija (N.Eng) pati sugeneruoja šviestuvų taškus patalpoms be katalogo šviestuvų
+   * (pakabinamus virš stalo ir salos), o patalpose su katalogo šviestuvais naudoja juos. Kad nebūtų neatitikimų,
+   * esamus pakabinamus šviestuvus perkeliame virš perstatyto valgomojo stalo / salos. Grąžina perkeltų skaičių.
+   */
+  function alignPendants(p, r) {
+    const inR = (it) => it.level === r.level && G.inPoly([it.x, it.y], r.pts);
+    const pend = p.items.filter((it) => inR(it) && /^(pendant|chandelier)$/.test((DEF(it.cat) || {}).model || ''));
+    if (!pend.length) return 0;
+    const tables = p.items.filter((it) => inR(it) && (/^dining/.test(it.cat) || /^kit-island/.test(it.cat))).sort((a, b) => (/^dining/.test(b.cat) ? 1 : 0) - (/^dining/.test(a.cat) ? 1 : 0));
+    const used = new Set();
+    let n = 0;
+    for (const t of tables) {
+      const over = pend.find((q) => !used.has(q.id) && G.dist([q.x, q.y], [t.x, t.y]) < 60);
+      if (over) { used.add(over.id); continue; }
+      const free = pend.filter((q) => !used.has(q.id) && !tables.some((t2) => G.dist([q.x, q.y], [t2.x, t2.y]) < 60)).sort((a, b) => G.dist([a.x, a.y], [t.x, t.y]) - G.dist([b.x, b.y], [t.x, t.y]))[0];
+      if (!free) continue;
+      free.x = t.x; free.y = t.y; used.add(free.id); n++;
+    }
+    return n;
   }
   /**
    * Apstato vieną kambarį. mode: 'auto' (pakeičia tik anksčiau automatiškai sudėtus), 'replace' (išmeta visus baldus), 'add' (papildo).
@@ -810,6 +943,7 @@
       const sc = -R1.missing.reduce((t, m) => t + (MISS_W[m] || 100), 0) + R1.placed.length + (R1.placed.some((F) => /island/.test(F.cat)) ? 3 : 0);
       if (sc > bestScore) { bestScore = sc; R = R1; }
     }
+    if (opt.decor) { try { decorRoom(R); } catch (e) { console.error('Dekoras', r.type, e); } }
     let items = R.placed.map((F) => F.o);
     if (mode === 'add') {
       // papildant – nekartojame jau esančių daiktų
@@ -819,7 +953,8 @@
     p.items = p.items.filter((it) => !dropIds.has(it.id));
     if (opt.style && N.styleItem) items.forEach((it) => N.styleItem(it, opt.style));
     p.items.push(...items);
-    return { added: items, removed: drop, missing: R.missing };
+    const moved = alignPendants(p, r);
+    return { added: items, removed: drop, missing: R.missing, moved };
   };
   /** Visas namas (vidaus patalpos). userItems: 'keep' – vartotojo baldai paliekami, 'replace' – pašalinami. */
   N.furnishHouse = (p, opt = {}) => {
@@ -828,11 +963,11 @@
     for (const r of rooms) {
       const has = N.roomItems(p, r).some((it) => !it.auto);
       if (has && opt.userItems !== 'replace') continue;
-      const x = N.furnishRoom(p, r, { mode: opt.userItems === 'replace' ? 'replace' : 'auto', style: opt.style });
+      const x = N.furnishRoom(p, r, { mode: opt.userItems === 'replace' ? 'replace' : 'auto', style: opt.style, decor: opt.decor });
       res.added += x.added.length; res.removed += x.removed.length; if (x.added.length) res.rooms++;
       x.missing.forEach((m) => res.missing.push(r.name + ': ' + ((DEF(m) || {}).name || m)));
     }
     return res;
   };
-  N._furnishDebug = { roomCtx, overlap, insidePoly, localRect, PLANS, kitchenSet, loungeSet, diningSet, context };
+  N._furnishDebug = { roomCtx, overlap, insidePoly, localRect, PLANS, kitchenSet, loungeSet, diningSet, context, compCands, cornersOf, cornerTry, legList, decorRoom, curtains };
 })();

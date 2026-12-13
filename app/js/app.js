@@ -71,6 +71,7 @@
       N.Store.init().then(async (mode) => {
         this.wallet = await N.Store.wallet();
         if (N.Pro) { try { await N.Pro.load(); } catch (e) { console.warn(e); } }
+        if (N.UserModels) { try { await N.UserModels.init(); } catch (e) { console.warn(e); } }
         this.renderWallet();
         $('#saved').textContent = mode === 'cloud' ? 'Saugoma paskyroje' : 'Saugoma naršyklėje';
         const last = N.Store.lastId();
@@ -609,6 +610,7 @@
       const est = this.est();
       let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi"><div class="hi"><b>${f1(net)} m²</b><span>naudingas plotas</span></div><div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
       h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="200" max="450" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
+      if (N.Attic) h += N.Attic.ui.levelBlock(this, L); // pastogė: pusaukštė sienelė, nuožulnios lubos
       h += `<p class="mu">Bendras plotas su sienomis ~${f1(gross)} m². Viso namo naudingas plotas ${f1(est.net)} m².</p></div>`;
       if (rooms.length) {
         h += `<div><h2>Patalpos</h2><div class="list">` + rooms.map((r) => `<button data-selroom="${r.id}"><b style="font-weight:500">${esc(r.name)}</b><span>${f1(N.roomNetArea(p, r))} m²</span></button>`).join('') + '</div></div>';
@@ -720,6 +722,7 @@
       h += `<div><h2>Matmenys</h2><div class="g3"><label class="f">Plotis<input id="f-ow" type="number" min="30" max="400" step="5" value="${o.w}"></label><label class="f">Aukštis<input id="f-oh" type="number" min="30" max="400" step="5" value="${o.h}"></label><label class="f">Palangė<input id="f-os" type="number" min="0" max="250" step="5" value="${o.sill}"></label></div>
         <div class="chips">${N.WIN_PRESETS.map((pr, i) => `<button class="chip" data-wpre="${i}">${pr.name}</button>`).join('')}</div>
         <p class="mu">Didžiausias lango dydis 4 × 4 m.</p>${sizes.size > 5 ? `<div class="warn">Name ${sizes.size} skirtingų dydžių langai. Rekomenduojama ne daugiau kaip 5 tipų langų angos.</div>` : ''}</div>`;
+      if (N.Attic) h += N.Attic.ui.windowNote(this, o); // langas virš pastogės sienelės
       h += `<div class="row"><button class="btn" data-act="dup">Kopijuoti</button><button class="btn danger" data-act="del">Ištrinti</button></div>`;
       return h;
     },
@@ -1487,6 +1490,7 @@
         if (m === 'pdf') this.pdf();
         if ((m === 'glb' || m === 'obj') && N.Model3D) N.Model3D.export(this, m);
         if (m === 'ifc' && N.IFC) N.IFC.export(this);
+        if (m === 'umodel' && N.UserModels) N.UserModels.pick(this);
         if (m === 'drawings') N.DrawingsUI.open(this);
         if (m === 'json') this.jsonDialog();
         if (m === 'versions') this.versionsDialog();
@@ -1626,6 +1630,7 @@
     panelClick(e) {
       const b = e.target.closest('button'); if (!b) return;
       if (N.Norms && N.Norms.ui.click(this, b)) return;
+      if (N.Attic && N.Attic.ui.click(this, b)) return;
       if (N.CatUI && N.CatUI.click(this, b)) return;
       if (N.Pro && b.dataset.act && N.Pro.click(this, b)) return;
       if (N.Eng && (this.engOn || (this.sel && this.sel.kind === 'eng')) && N.Eng.panelClick(this, b)) return;
@@ -1743,6 +1748,7 @@
       if (id === 'f-ih' && o) { o.h = v; return this.commit(); }
       const U = (p.utilities = Object.assign({ water: 'city', sewer: 'city', solar: 0, recup: true }, p.utilities || {}));
       if (N.Norms && N.Norms.ui.input(this, id, v, live)) return;
+      if (N.Attic && N.Attic.ui.input(this, el, live)) return;
       if (id === 'f-found') { p.exterior.foundation = v; return this.commit(); }
       if (id === 'f-struct') { p.exterior.structure = v; return this.commit(); }
       if (id === 'f-part') { p.exterior.partition = v; return this.commit(); }
