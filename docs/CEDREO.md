@@ -29,11 +29,11 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 18 | Brėžinių detalumas statybai | 3 išorinės matmenų grandinės, vidaus matmenys, patalpų numeriai, pjūvių linijos, sluoksniai, stogo planas su nuolydžiais ir kraigo aukščiu, spaudas (antraštė) su lapo numeriu; mastelis 1:50–1:200 automatiškai | Per mažai detalūs | 8 | 4 |
 | 19 | Kaina | Nemokamas (tereriai) | 129 $/mėn. | 10 | 3 |
 | 20 | A++ energinė patikra | STR 2.01.02 pagrindu: šiltinimo storis ir medžiaga (EPS, vata, PIR – pagal konstrukcijos taisykles), 6 šildymo sistemos su AEI dalimi ir kuro kainomis, saulės elektrinė 0–10 kW, saulės pritekėjimai pagal langų kryptį, C1, klasė A++…G; kiekvienas pasirinkimas keičia sąmatą ir medžiagų kiekius; 10 patobulinimų „Taikyti“ vienu paspaudimu | Nėra | 9 | 0 |
-| 21 | STR normų patikra | 27 taisyklės su nuoroda ir būsena: lubų aukštis, plotai, pločiai, šviesa 1:8, insoliacija pagal langų kryptį, vėdinimas, evakuacija, laiptai, prieinamumas (pakopos, pandusas), atstumai iki ribos pagal aukštį ir iki kaimynų, garažo atskyrimas, katilinė ir dūmtraukis, dūmų detektoriai, užstatymas; paspaudus – vieta plane; normų ataskaita (spausdinti, CSV, PDF) | Nėra | 9 | 0 |
+| 21 | STR normų patikra | 27 taisyklės su nuoroda ir būsena: lubų aukštis, plotai, pločiai, šviesa 1:8, insoliacija pagal langų kryptį, vėdinimas, evakuacija, laiptai, prieinamumas (pakopos, pandusas), atstumai iki ribos pagal aukštį ir iki kaimynų, garažo atskyrimas, katilinė ir dūmtraukis, dūmų detektoriai, užstatymas; paspaudus – vieta plane; normų ataskaita (spausdinti, CSV, PDF); gyva patikra plane (mediana ~11 ms, docs/reports/normos-greitis.md), plotų lentelė pagal LT terminus (docs/reports/plotai.md), palėpės aukštis pagal tikras stogo plokštumas, šablonuose 0 per stačių laiptų (buvo 14), baldų ir praėjimų patarimai; 59/59 automatinių testų | Nėra | 10 | 0 |
 | 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga; Ganto grafikas su tikromis datomis (be savaitgalių), pradžios mėnesio pasirinkimas, žiemos įtaka (lauko darbai ×1,4, betono priedai), mokėjimų grafikas pagal mėnesius, netikėtumai (lietus, tiekėjai, kainos) su žurnalu | Nėra | 10 | 0 |
 | 23 | Rangovo pasiūlymas (V2) | Statybininko režimas: savi įkainiai, antkainis, užsakovas, įmonės logotipas; savikaina ir kaina užsakovui sąmatoje, CSV ir PDF komerciniame pasiūlyme (savikaina užsakovui nerodoma) | Tik logotipas PDF, kainų nėra | 9 | 3 |
 
-Sumos: Mes 209 / Cedreo 117 (23 sritys).
+Sumos: Mes 210 / Cedreo 117 (23 sritys).
 
 ## Darbo eiga
 
