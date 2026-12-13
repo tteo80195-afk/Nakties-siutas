@@ -57,7 +57,7 @@ Atstumas iki artimiausio šviestuvo tikrinamas 25 cm tinkleliu. Patalpa tikrinam
 **„Pataisyti“** (`Eng.fixLux`):
 1. pirmiausia padidina lubinių šviestuvų srautą (iki 4000 lm);
 2. jei nepakanka arba > 4 m, prideda lubinį šviestuvą (2500 → 4000 lm) ten, kur labiausiai sumažėja didžiausias atstumas iki artimiausio šviestuvo. Laikomasi ≥ 80 cm nuo sienų ašių, ≥ 60 cm nuo kitų šviestuvų, ≥ 40 cm nuo difuzorių ir ≥ 55 cm nuo detektorių;
-3. kartoja, kol patalpa atitinka normą (iki 8 šviestuvų).
+3. kartoja, kol patalpa atitinka normą (iki 8 šviestuvų). Jei griežtų atstumų nepavyksta išlaikyti, jie sušvelninami iki 50 cm nuo sienų ašių ir 40 cm tarp šviestuvų.
 
 Nauji šviestuvai prijungiami prie patalpos jungiklio ir apšvietimo grandinės. Tai vienas atšaukimo žingsnis.
 
@@ -65,54 +65,54 @@ Nauji šviestuvai prijungiami prie patalpos jungiklio ir apšvietimo grandinės.
 
 ### 1. Tėvų miegamasis
 
-Ašimis 3,80 × 4,20 m, grynasis A = 14,47 m². Vienas katalogo lubinis šviestuvas (770; 217).
+Ašimis 3,80 × 4,20 m, grynasis A = 14,50 m² (`N.Norms.netArea`, kaip plotų lentelėje). Vienas katalogo lubinis šviestuvas (770; 217).
 
 | Žingsnis | Rankinis skaičiavimas | Programa |
 |---|---|---|
 | hm | 2,80 − 0,80 = 2,00 m | – |
-| k | 14,47 / (2,00 × (3,80 + 4,20)) = 0,904 | 0,90 |
-| UF | 0,42 + (0,48 − 0,42) × (0,904 − 0,8) / 0,2 = 0,451 | 0,451 |
-| Φ_reik | 100 × 14,47 / (0,451 × 0,8) = 4010 lm | 4008 |
+| k | 14,50 / (2,00 × (3,80 + 4,20)) = 0,906 | 0,906 |
+| UF | 0,42 + (0,48 − 0,42) × (0,906 − 0,8) / 0,2 = 0,452 | 0,452 |
+| Φ_reik | 100 × 14,50 / (0,452 × 0,8) = 4010 lm | 4011 |
 | Parinkta | 4010 > 4000, todėl didžiausias – 4000 lm | 4000 |
-| E | 4000 × 0,451 × 0,8 / 14,47 = 99,8 lx (≥ 99,5 – atitinka) | 100 lx, atitinka |
+| E | 4000 × 0,452 × 0,8 / 14,50 = 99,7 lx (≥ 99,5, t. y. apvalinant 100 – atitinka) | 99,7 → 100 lx, atitinka |
 | Iki šviestuvo | kampas (592,5; 12,5): √(177,5² + 204,5²) = 2,71 m ≤ 4 | 2,7 m |
 
 ### 2. Vonia
 
-Ašimis 2,80 × 3,90 m, A = 9,72 m², norma 75 lx.
+Ašimis 2,80 × 3,90 m, A = 9,76 m², norma 75 lx.
 
 | Žingsnis | Rankinis skaičiavimas | Programa |
 |---|---|---|
-| k | 9,72 / (2,00 × 6,70) = 0,726 | 0,73 |
-| UF | 0,35 + 0,07 × (0,726 − 0,6) / 0,2 = 0,394 | 0,394 |
-| Φ_reik | 75 × 9,72 / (0,394 × 0,8) = 2313 lm | 2314 |
+| k | 9,76 / (2,00 × 6,70) = 0,728 | 0,728 |
+| UF | 0,35 + 0,07 × (0,728 − 0,6) / 0,2 = 0,395 | 0,395 |
+| Φ_reik | 75 × 9,76 / (0,395 × 0,8) = 2316 lm | 2316 |
 | Parinkta | artimiausia didesnė pakopa – 2500 lm | 2500 |
-| E | 2500 × 0,394 × 0,8 / 9,72 = 81,1 lx | 81 lx, atitinka |
+| E | 2500 × 0,395 × 0,8 / 9,76 = 80,9 lx | 80,9 lx, atitinka |
 
 ### 3. Virtuvė su svetaine (per tamsi) ir „Pataisyti“
 
-Ašimis 5,80 × 9,60 m, A = 50,86 m², norma 150 lx. Šviestuvai: pakabinamas virš stalo (1000 lm) ir katalogo lubinis (263; 701).
+Ašimis 5,80 × 9,60 m, A = 50,97 m², norma 150 lx. Šviestuvai: pakabinamas virš stalo (1000 lm) ir katalogo lubinis (263; 701).
 
 | Žingsnis | Rankinis skaičiavimas | Programa |
 |---|---|---|
-| k | 50,86 / (2,00 × 15,40) = 1,651 | 1,65 |
-| UF | 0,57 + 0,05 × (1,651 − 1,5) / 0,5 = 0,585 | 0,585 |
-| Φ_reik | 150 × 50,86 / (0,585 × 0,8) = 16 300 lm | 16 299 |
+| k | 50,97 / (2,00 × 15,40) = 1,655 | 1,655 |
+| UF | 0,57 + 0,05 × (1,655 − 1,5) / 0,5 = 0,585 | 0,585 |
+| Φ_reik | 150 × 50,97 / (0,585 × 0,8) = 16 335 lm | 16 322 |
 | Yra | 1000 + 4000 (didžiausias) = 5000 lm | 5000 |
-| E | 5000 × 0,585 × 0,8 / 50,86 = 46,0 lx < 150 | 46 lx – per tamsu |
+| E | 5000 × 0,585 × 0,8 / 50,97 = 45,9 lx < 150 | 45,9 lx – per tamsu |
 | Iki šviestuvo | kampas (12,5; 12,5) iki (337; 327): √(324,5² + 314,5²) = 4,52 m > 4 | 4,5 m – > 4 m |
 
 „Pataisyti“ prideda šviestuvus po 4000 lm (programos rezultatas: pridėta 3, vietos (105; 105), (495; 105), (495; 855)):
 
 | Pridėta | Srautas | E | Atitinka? |
 |---|---|---|---|
-| 1 | 9000 lm | 82,8 lx | ne |
-| 2 | 13 000 lm | 119,6 lx | ne |
-| 3 | 17 000 lm | 156,4 lx | taip; atstumas 3,46 m |
+| 1 | 9000 lm | 82,7 lx | ne |
+| 2 | 13 000 lm | 119,5 lx | ne |
+| 3 | 17 000 lm | 156,2 lx | taip; atstumas 3,46 m |
 
-Programa: 156 lx, 3,5 m, atitinka. Prieš tai programa parodė įspėjimą „Virtuvė su svetaine: per tamsu – apšvieta ~46 lx, reikia ≥ 150 lx (STR 2.02.01 15 lentelė); iki artimiausio šviestuvo 4,5 m (≤ 4 m, 216.1 p.)“. Mygtukas „Pataisyti“ buvo ir skydelio lentelėje, ir „Elektros patikroje“. Atšaukus (Ctrl+Z) įspėjimas grįžta.
+Programa: 156,2 lx, 3,46 m, atitinka. Prieš tai programa parodė įspėjimą „Virtuvė su svetaine: per tamsu – apšvieta ~46 lx, reikia ≥ 150 lx (STR 2.02.01 15 lentelė); iki artimiausio šviestuvo 4,5 m (≤ 4 m, 216.1 p.)“. Mygtukas „Pataisyti“ buvo ir skydelio lentelėje, ir „Elektros patikroje“. Atšaukus (Ctrl+Z) įspėjimas grįžta.
 
-Visi rankiniai rezultatai sutampa su programa (skirtumai – tik apvalinimas, < 0,5 %).
+Visi rankiniai rezultatai sutampa su programa (skirtumai – tik apvalinimas, < 0,5 %). Plotas imamas `N.Norms.netArea` – tas pats kaip plotų lentelėje ir energiniame naudingume (agento B pataisa).
 
 ## Visi 28 šablonai
 

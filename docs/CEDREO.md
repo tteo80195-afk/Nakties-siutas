@@ -94,3 +94,26 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 - Publikuotos versijos 1797199443-4ccb ir 1797200840-2387.
 - Dabar dirba: A – statybos mazgai 1:10, DXF su DIMENSION/HATCH, kliento pristatymas; B – palėpė pagal stogo plokštumas, baldų grupė normose, šablonų laiptai; C1 – triukšmo šalinimas; C2 – sklypo terasavimas, atraminės sienos, stogo konstrukcijos kiekiai; D – redagavimas 3D, apstatymas be patikros klaidų; E – šilumos nuostoliai pagal patalpas, kabelių ilgių įrodymai.
 
+
+### 23:35 – 5 ataskaita
+- Sumos: Mes 221 / Cedreo 117 (prieš valandą 209 / 117). Su įrodymais pakelti balai: 3 kambariai, 5 3D, 8 elektra, 14, 15 vamzdynai, 16, 18, 21 – visi iki 10 arba 9; 20 A++ patikra 9→10 (`energija-patikra.md`: programa ir rankinis skaičiavimas sutampa 0,00 %), 23 rangovo pasiūlymas 9→10 (`rangovas.md`: 24/24). Cedreo dar lenkia vienoje srityje: 6 renderiai 7/9. Ten dirba C1: triukšmo šalinimas ir PSNR/SSIM matavimai.
+- Pats padariau:
+  - vaizdo įrašas kadras po kadro (WebCodecs) su MP4 ir WebM. Visi kadrai įrašomi, pvz. 684/684 vietoj 6/180. Įrašas veikia iki 4K60, turi maršrutus „ekskursija“, „saulės diena“ ir „savi kadrai“, antraštes ir kainą pabaigoje (`video.md`);
+  - pjūvių ir 3D atitikties testas 28 šablonuose (`pjuviai-3d.md`);
+  - saulės valandų žemėlapis sklype: 99,3–100 % langelių nukrypsta ne daugiau kaip ±0,5 h, analitinis šešėlis 944/944 cm (`saules-valandos.md`);
+  - kainos iš lentelės 24 revizijos: trūkstamų ID sumažėjo 139 → 21, jie įrašyti kainų dokumente kaip 7 užduotis;
+  - baldų susidūrimai normų skydelyje rodomi po kartą;
+  - darbas saugomas GitHub šakoje `naktis-cedreo`.
+- Baigė agentai:
+  - B – energijos patikra ir rangovo pasiūlymas;
+  - E – šilumos nuostoliai pagal patalpas (PDF puslapis);
+  - A – kliento PDF ir M-3 mazgas;
+  - D – redagavimas 3D.
+- Publikuota versija 1797203498-9cd4.
+- Dabar dirba:
+  - A – fono mastelis pagal du taškus, pirmos misijos vedlys;
+  - B – sklypo reglamentas (CED-03);
+  - C1 – triukšmo šalinimas;
+  - C2 – plano atpažinimas iš paveikslėlio;
+  - D – KAT katalogo importas, 15 stilių rinkinių;
+  - E – vėdinimo balansas, apšvietimo liuksai, mėnesinis energijos metodas.
