@@ -15,7 +15,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 4 | Pjūviai ir fasadai | 4 fasadai ir pjūviai A–A, B–B automatiškai: sienų sluoksniai, perdangos, pamatai pagal tipą, laiptai, stogo sluoksniai, aukščio žymos, matmenų grandinės; pjūvio linija keičiama slankikliu; A3 lapas su spaudu | Automatiniai pjūviai ir fasadai su matmenimis | 8 | 8 |
 | 5 | 3D vaizdas | Medžiagos, šešėliai, pjūvis, vaikščiojimas; paros laikas ir metų laikas pagal LT saulės padėtį, šiaurės kryptis, naktį šviečiantys langai ir šviestuvai. Silpna: naktis per tamsi, grindų tekstūros | Medžiagos, apšvietimas, paros laikas | 7 | 8 |
 | 6 | Fotorealistiniai renderiai | Kadrų kaupimas (AA, minkšti šešėliai, AO), iki 4K, 3 nustatymai, interjeras iš vaikščiojimo, į PDF. Nėra netiesioginio apšvietimo (GI) | Fotorealistiniai renderiai per <5 min | 5 | 9 |
-| 7 | Katalogas | ~90 baldų/daiktų, 139 medžiagos, 25 durų tipai, LT kainos prie kiekvieno | Tūkstančiai baldų ir medžiagų | 4 | 8 |
+| 7 | Baldų ir medžiagų katalogas | 184 baldai (23 su dydžių pasirinkimu), 411 medžiagų (146 dažai, 85 RAL), stalviršiai, rėmų ir durų spalvos; ~4 400 derinių; paieška su lietuviškomis galūnėmis, filtrai, 3D miniatiūros, „Dažniausi“ | Tūkstančiai baldų ir medžiagų | 7 | 8 |
 | 8 | Elektros planas | Rozetės ir jungikliai kaip daiktai plane, skaičiuojami sąmatoje. Nėra atskiro sluoksnio, grandinių, šviestuvų plano | Elektros planas su simboliais | 3 | 7 |
 | 9 | PDF pristatymas | Viršelis su 3D, planai su plotais, fasadai, pjūviai, sąmata; ~0,5 MB | Planai, renderiai, specifikacija | 7 | 8 |
 | 10 | Importas / eksportas | Fonas: JPG/PNG (kalibravimas), PDF (puslapio pasirinkimas, 1:100 + kalibravimas), DXF (mastelis iš failo, blokai, lankai, tekstas). Eksportas: PDF, JSON, DXF R12 (sluoksniai, lietuviškos raidės), SVG, PNG 300 dpi (A3 4961×3508), sąmata Excel (CSV) | JPG/PNG/PDF/DXF importas, 300 dpi JPG, DXF, PDF eksportas | 7 | 9 |
@@ -25,14 +25,14 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 14 | Pamatų ir reljefo variantai | Juostiniai, plokštė, poliai, rūsys (iki 2) | Silpni | 5 | 3 |
 | 15 | Vamzdynai ir vėdinimas | Tik sąmatos eilutės (šilumos siurblys, rekuperacija) | Nėra | 2 | 1 |
 | 16 | Video apžiūra | Automatinis skrydis aplink namą ir ėjimas per 1 aukštą, WebM atsisiuntimas | Nėra (tik 360°) | 7 | 3 |
-| 17 | Spalvų derinimas | Šablonai su suderintomis temomis | Nesiderinančios spalvos | 5 | 4 |
+| 17 | Spalvos ir stiliai | 9 stilių rinkiniai (vidus + išorė vienu paspaudimu, kainos pokytis iš anksto), spalvų harmonija (atspalviai, akcentinė siena, įspėjimas apie nederančias grindis ir sienas) | Spalvos nesuderintos | 8 | 4 |
 | 18 | Brėžinių detalumas statybai | Planai su 3 išorinėmis matmenų grandinėmis, vidaus matmenys, patalpų numeriai, pjūvių linijos; pjūviai su sluoksniais ir žymomis; mastelis 1:50–1:200 parenkamas automatiškai | Per mažai detalūs | 6 | 4 |
 | 19 | Kaina | Nemokamas (tereriai) | 129 $/mėn. | 10 | 3 |
 | 20 | A++ energinė patikra | Supaprastintas STR 2.01.02 skaičiavimas: nuostolių struktūra, C1, klasė A++…G, išlaidos per metus, 3 patobulinimai su kainos ir klasės pokyčiu. 23/28 šablonų A++ | Nėra | 7 | 0 |
 | 21 | STR normų patikra | Lubų aukštis, plotai, pločiai, šviesa 1:8, vėdinimas, evakuacija, laiptai, pasiekiamumas, atstumas iki ribos, aukštis, užstatymas ir kt.; paspaudus – vieta plane. Visi šablonai be klaidų | Nėra | 7 | 0 |
 | 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga; Ganto grafikas su tikromis datomis (be savaitgalių), pradžios mėnesio pasirinkimas, žiemos įtaka (lauko darbai ×1,4, betono priedai), mokėjimų grafikas pagal mėnesius, netikėtumai (lietus, tiekėjai, kainos) su žurnalu | Nėra | 10 | 0 |
 
-Sumos: Mes 145 / Cedreo 114 (22 sritys).
+Sumos: Mes 151 / Cedreo 114 (22 sritys).
 
 ## Darbo eiga
 

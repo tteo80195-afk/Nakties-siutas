@@ -709,7 +709,7 @@
     kitchenL: (g, w, d, h, c, def, it) => {
       const top = it && it.top;
       const a = new T.Group(); kitchenRun(a, w, 0.62, h, c, true, top); a.position.z = -d / 2 + 0.31; g.add(a);
-      const b = new T.Group(); kitchenRun(b, d - 0.62, 0.62, h, c, true, top); b.rotation.y = -Math.PI / 2; b.position.set(w / 2 - 0.31, 0, (0.62) / 2); g.add(b);
+      const b = new T.Group(); kitchenRun(b, d - 0.62, 0.62, h, c, true, top, true); b.rotation.y = -Math.PI / 2; b.position.set(w / 2 - 0.31, 0, (0.62) / 2); g.add(b);
     },
     kitchenUpper: (g, w, d, h, c) => {
       const m = plain(c, { roughness: 0.4 });
@@ -1073,7 +1073,7 @@
     if (tm) return tm.tex === 'wood' ? MATS.wood(tm.color) : tm.tex === 'seam' ? MATS.metal(tm.color) : plain(tm.color, { roughness: tm.tex === 'marble' || tm.tex === 'stone' ? 0.18 : 0.3 });
     return plain(fallback || (isLight(c) ? (c === '#f2f2ef' ? '#c9a27a' : '#3a3b3d') : '#ece9e2'), { roughness: 0.25 });
   }
-  function kitchenRun(g, w, d, h, c, upper, topId) {
+  function kitchenRun(g, w, d, h, c, upper, topId, bare) {
     const m = plain(c, { roughness: 0.4 });
     const topM = topMat(c, topId);
     const z0 = -d / 2, zb = -d / 2 + Math.min(0.6, d - 0.02);
@@ -1085,10 +1085,10 @@
     bx(g, topM, -w / 2, 0.86, z0, w / 2, 0.9, zb + 0.02);
     // kriauklė ir kaitlentė
     const sx = w > 1.2 ? w / 2 - 0.45 : 0;
-    bx(g, MATS.metal('#c7cacc'), sx - 0.25, 0.885, z0 + 0.12, sx + 0.25, 0.901, z0 + 0.5);
-    cy(g, MATS.chrome(), sx, 0.9, z0 + 0.07, 0.015, 0.28);
-    bx(g, MATS.chrome(), sx - 0.012, 1.15, z0 + 0.07, sx + 0.012, 1.17, z0 + 0.25);
-    if (w > 1.2) {
+    if (!bare) bx(g, MATS.metal('#c7cacc'), sx - 0.25, 0.885, z0 + 0.12, sx + 0.25, 0.901, z0 + 0.5);
+    if (!bare) cy(g, MATS.chrome(), sx, 0.9, z0 + 0.07, 0.015, 0.28);
+    if (!bare) bx(g, MATS.chrome(), sx - 0.012, 1.15, z0 + 0.07, sx + 0.012, 1.17, z0 + 0.25);
+    if (w > 1.2 && !bare) {
       const hx = -w / 2 + 0.6;
       bx(g, MATS.screen(), hx - 0.3, 0.9, z0 + 0.06, hx + 0.3, 0.905, z0 + 0.56);
       for (const [ox, oz, r] of [[-0.15, 0.17, 0.1], [0.15, 0.17, 0.08], [-0.15, 0.42, 0.08], [0.15, 0.42, 0.1]]) cy(g, plain('#3a3c40', { roughness: 0.3 }), hx + ox, 0.905, z0 + oz, r, 0.001, null, 24);
@@ -1096,7 +1096,7 @@
     }
     if (upper && h > 1.6) {
       bx(g, plain('#ecebe7', { roughness: 0.3 }), -w / 2, 0.9, z0, w / 2, 1.45, z0 + 0.01);
-      const ux0 = w > 1.2 ? -w / 2 + 0.9 : -w / 2;
+      const ux0 = w > 1.2 && !bare ? -w / 2 + 0.9 : -w / 2;
       bx(g, m, ux0, 1.45, z0, w / 2, h, z0 + 0.35);
       if (w > 1.2) bx(g, m, -w / 2, 1.75, z0, ux0, h, z0 + 0.35);
       cabinetFronts(g, ux0, w / 2, 1.45, h, z0 + 0.35, Math.max(1, Math.round((w / 2 - ux0) / 0.6)), hm, gap, false);

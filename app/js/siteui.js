@@ -199,7 +199,9 @@
       const ew = T.earthworks(p), rw = T.retainingWalls(p);
       const rwl = rw.reduce((a, w) => a + G.dist(w.a, w.b), 0) / 100;
       const c = T.contours(p);
-      h += `<div class="kpi" style="margin-top:10px"><div><b>${f1(ew.cut)} m³</b><span>iškasa</span></div><div><b>${f1(ew.fill)} m³</b><span>užpylimas</span></div>${rwl > 0.4 ? `<div><b>${f1(rwl)} m</b><span>atraminės sienutės</span></div>` : ''}${c.step ? `<div><b>${f1((c.zmax - c.zmin) / 100)} m</b><span>aukščių skirtumas</span></div>` : ''}</div>`;
+      const big = ew.cut >= 0.5 || ew.fill >= 0.5;
+      h += `<div class="kpi" style="margin-top:10px">${big ? `<div><b>${f1(ew.cut)} m³</b><span>iškasa</span></div><div><b>${f1(ew.fill)} m³</b><span>užpylimas</span></div>` : ''}${rwl > 0.4 ? `<div><b>${f1(rwl)} m</b><span>atraminės sienutės</span></div>` : ''}${c.step ? `<div><b>${f1((c.zmax - c.zmin) / 100)} m</b><span>aukščių skirtumas sklype</span></div>` : ''}</div>`;
+      if (!big) h += '<p class="mu">Nuolydis nedidelis – aikštelės lyginti beveik nereikia, žemoje pusėje tik aukštesnis cokolis.</p>';
       const fnd = (p.exterior || {}).foundation || 'PAM-01';
       const tip = hasBasement(p) ? (s.walkout ? 'Rūsys atidengtas žemoje pusėje – jį galima naudoti kaip pilną aukštą su langais ir durimis.' : 'Rūsys įkastas; žemoje pusėje matosi aukštesnis cokolis.')
         : fnd === 'PAM-03' ? 'Poliai: žemė po namu nekeičiama, mažiausiai žemės darbų šlaite.'

@@ -62,13 +62,77 @@
 
   /* ================= Dangus ================= */
   const SKY_TOP = new T.Color('#5d8fc9'), SKY_HOR = new T.Color('#dfe9f2'), SKY_GND = new T.Color('#a59a86');
+  const SKY_GLSL = `
+    uniform vec3 top; uniform vec3 hor; uniform vec3 gnd; uniform vec3 sunDir; uniform vec3 sunCol;
+    uniform float sunDisc; uniform float glow; uniform float clouds; uniform float night;
+    varying vec3 vP;
+    float h21(vec2 p){ p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
+    float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+    float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + vec2(17.1, 9.2); a *= 0.5; } return s; }
+    vec3 skyCol(vec3 d){
+      float h = d.y;
+      vec3 c = h > 0.0 ? mix(hor, top, pow(min(1.0, h * 1.6), 0.7)) : mix(hor, gnd, min(1.0, -h * 6.0));
+      float sd = max(0.0, dot(d, sunDir));
+      c += sunCol * glow * (0.22 * pow(sd, 8.0) + 0.5 * pow(sd, 64.0));
+      if (h > 0.0 && clouds > 0.0) {
+        vec2 q = d.xz / (h + 0.12) * 0.9;
+        float n = fbm(q + vec2(3.1, 1.7));
+        float cov = smoothstep(0.62 - 0.22 * clouds, 0.9, n) * smoothstep(0.0, 0.15, h);
+        vec3 cc = mix(hor, vec3(1.0), 0.5) * mix(1.0, 0.12, night) + sunCol * glow * 0.3 * pow(sd, 4.0);
+        c = mix(c, cc, cov * 0.8);
+      }
+      return c;
+    }`;
   function skyMaterial() {
     return new T.ShaderMaterial({
       side: T.BackSide, depthWrite: false, fog: false,
-      uniforms: { top: { value: SKY_TOP }, hor: { value: SKY_HOR }, gnd: { value: SKY_GND } },
+      uniforms: {
+        top: { value: SKY_TOP }, hor: { value: SKY_HOR }, gnd: { value: SKY_GND },
+        sunDir: { value: new T.Vector3(0, 1, 0) }, sunCol: { value: new T.Color('#fff3e2') },
+        sunDisc: { value: 0 }, glow: { value: 0 }, clouds: { value: 0 }, night: { value: 0 },
+      },
       vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 gnd; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(hor, top, pow(min(1.0, h * 1.6), 0.7)) : mix(hor, gnd, min(1.0, -h * 6.0)); gl_FragColor = vec4(c, 1.0); \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+      fragmentShader: SKY_GLSL + `
+      void main(){
+        vec3 d = normalize(vP);
+        vec3 c = skyCol(d);
+        float sd = dot(d, sunDir);
+        if (sunDisc > 0.0) c = mix(c, sunCol * sunDisc, smoothstep(0.99975, 0.99986, sd));
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
     });
+  }
+  /** Ta pati dangaus formulė JS'e (tiesinės spalvos) – kelių spindulių sekimo aplinkos žemėlapiui. */
+  function h21(x, y) { x = (x * 233.34) % 1; y = (y * 851.73) % 1; if (x < 0) x += 1; if (y < 0) y += 1; const d = x * (x + 23.45) + y * (y + 23.45); x += d; y += d; const r = (x * y) % 1; return r < 0 ? r + 1 : r; }
+  function vn(px, py) {
+    const ix = Math.floor(px), iy = Math.floor(py);
+    let fx = px - ix, fy = py - iy;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    const a = h21(ix, iy), b = h21(ix + 1, iy), c = h21(ix, iy + 1), d = h21(ix + 1, iy + 1);
+    return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
+  }
+  function fbm(x, y) { let a = 0.5, s = 0; for (let i = 0; i < 5; i++) { s += a * vn(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 9.2; a *= 0.5; } return s; }
+  function skyColJS(d, U, out) {
+    const h = d.y;
+    const mixc = (a, b, t) => [a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t];
+    let c = h > 0 ? mixc(U.hor, U.top, Math.pow(Math.min(1, h * 1.6), 0.7)) : mixc(U.hor, U.gnd, Math.min(1, -h * 6));
+    const sd = Math.max(0, d.x * U.sunDir.x + d.y * U.sunDir.y + d.z * U.sunDir.z);
+    const g = U.glow * (0.22 * Math.pow(sd, 8) + 0.5 * Math.pow(sd, 64));
+    c = [c[0] + U.sunCol.r * g, c[1] + U.sunCol.g * g, c[2] + U.sunCol.b * g];
+    if (h > 0 && U.clouds > 0) {
+      const k = 0.9 / (h + 0.12);
+      const n = fbm(d.x * k + 3.1, d.z * k + 1.7);
+      const ss = (a, b, x) => { const t = N.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+      const cov = ss(0.62 - 0.22 * U.clouds, 0.9, n) * ss(0, 0.15, h) * 0.8;
+      const dim = 1 + (0.12 - 1) * U.night, sg = U.glow * 0.3 * Math.pow(sd, 4);
+      const cc = [(U.hor.r + (1 - U.hor.r) * 0.5) * dim + U.sunCol.r * sg, (U.hor.g + (1 - U.hor.g) * 0.5) * dim + U.sunCol.g * sg, (U.hor.b + (1 - U.hor.b) * 0.5) * dim + U.sunCol.b * sg];
+      c = [c[0] + (cc[0] - c[0]) * cov, c[1] + (cc[1] - c[1]) * cov, c[2] + (cc[2] - c[2]) * cov];
+    }
+    out[0] = c[0]; out[1] = c[1]; out[2] = c[2];
+    return out;
   }
 
   /* ================= Saulė ir paros laikas ================= */
@@ -836,6 +900,12 @@
       this.sun.intensity = moon ? 0.4 * ls.night : ls.sunI;
       const u = this.sky.material.uniforms;
       u.top.value = ls.top; u.hor.value = ls.hor; u.gnd.value = ls.gnd;
+      u.sunDir.value.copy(this.sunDir);
+      u.sunCol.value.copy(moon ? new T.Color('#dfe6ff') : ls.sunC);
+      u.sunDisc.value = moon ? 2.5 * ls.night : 40 * smooth(-1.5, 1, sp.alt);
+      u.glow.value = moon ? 0.12 : (0.55 + 1.6 * ls.gold) * (1 - ls.night);
+      u.clouds.value = d.clouds != null ? d.clouds : 0.55;
+      u.night.value = ls.night;
       this.scene.fog.color.copy(ls.hor);
       this.scene.background.copy(ls.hor);
       this.hemi.color.copy(ls.hemiS);
@@ -883,13 +953,15 @@
     }
     /** Aplinkos atspindžiai (stiklas, metalas) – iš to paties dangaus. */
     _envFor(ls) {
-      const key = [ls.top, ls.hor, ls.gnd].map((c) => c.getHexString()).join('');
+      const key = [ls.top, ls.hor, ls.gnd].map((c) => c.getHexString()).join('') + this.sunDir.toArray().map((v) => v.toFixed(2)).join();
       if (key === this._envKey) return;
       this._envKey = key;
       const gen = () => {
         try {
           const es = new T.Scene();
           const em = skyMaterial();
+          const su = this.sky.material.uniforms;
+          for (const k of ['sunDir', 'sunCol', 'sunDisc', 'glow', 'clouds', 'night']) em.uniforms[k].value = su[k].value.clone ? su[k].value.clone() : su[k].value;
           em.uniforms.top.value = ls.top.clone().lerp(new T.Color('#c4ccd4'), 0.35 * (1 - ls.night));
           em.uniforms.hor.value = ls.hor.clone();
           em.uniforms.gnd.value = ls.gnd.clone();
@@ -1122,6 +1194,206 @@
         this._busy = false;
         if (o.preset) this.setDaylight(saved);
         else this._fitSun();
+        this.dirty = true;
+      }
+    }
+
+    /* ---------- Kelių spindulių sekimas (path tracing) ---------- */
+    canPathTrace() {
+      const r = this.renderer;
+      return !!(r.capabilities.isWebGL2 && r.extensions.has('EXT_color_buffer_float'));
+    }
+    /** Dangaus aplinkos žemėlapis su saulės disku: saulės energija normuota, kad apšvieta sutaptų su rasteriu. */
+    _ptSky(PT, W = 1024, H = 512) {
+      const su = this.sky.material.uniforms;
+      const U = { top: su.top.value, hor: su.hor.value, gnd: su.gnd.value, sunDir: su.sunDir.value, sunCol: su.sunCol.value, glow: su.glow.value, clouds: su.clouds.value, night: su.night.value };
+      const tex = new PT.ProceduralEquirectTexture(W, H);
+      const dir = new T.Vector3(), c = [0, 0, 0];
+      tex.generationCallback = (polar, uv, coord, color) => {
+        // tokia pati konvencija kaip bibliotekos equirectUvToDirection (x = sinφ·cosθ, z = sinφ·sinθ)
+        const sp = Math.sin(polar.phi);
+        dir.set(sp * Math.cos(polar.theta), Math.cos(polar.phi), sp * Math.sin(polar.theta));
+        skyColJS(dir, U, c);
+        color.setRGB(c[0], c[1], c[2]);
+      };
+      tex.update();
+      // saulės (mėnulio) diskas – ~1,2° spindulio; šviesumas parenkamas pagal tikrąją saulės apšvietą
+      const data = tex.image.data;
+      const sunI = this.sun.intensity;
+      const rad = 1.2 * D2R, cosR = Math.cos(rad);
+      const sd = U.sunDir;
+      if (sunI > 0.001) {
+        const cells = [];
+        let solid = 0;
+        for (let y = 0; y < H; y++) {
+          const phi = (1 - (y + 0.5) / H) * Math.PI;
+          const sinP = Math.sin(phi), cosP = Math.cos(phi);
+          if (Math.abs(cosP - sd.y) > Math.sin(rad) + 0.02) continue;
+          const dA = (2 * Math.PI / W) * (Math.PI / H) * sinP;
+          for (let x = 0; x < W; x++) {
+            const th = ((x + 0.5) / W - 0.5) * 2 * Math.PI;
+            const dx = sinP * Math.cos(th), dz = sinP * Math.sin(th);
+            if (dx * sd.x + cosP * sd.y + dz * sd.z >= cosR) { cells.push(y * W + x); solid += dA; }
+          }
+        }
+        if (cells.length && solid > 0) {
+          const L = sunI / solid;
+          const col = this.sun.color;
+          for (const i of cells) { data[i * 4] = col.r * L; data[i * 4 + 1] = col.g * L; data[i * 4 + 2] = col.b * L; }
+        }
+      }
+      tex.needsUpdate = true;
+      return tex;
+    }
+    /** Fotorealistinis vaizdas su netiesioginiu apšvietimu (GI). o: {w,h,maxSamples,maxSeconds,preset,onProgress({samples,max,preview}),signal,stopSignal}. */
+    async renderPathTraced(o = {}) {
+      if (this._busy) throw new Error('busy');
+      if (!this.canPathTrace()) throw new Error('nopt');
+      const PT = await N.View3D.loadPathTracer();
+      const r = this.renderer;
+      const W = Math.round(o.w || 1920), H = Math.round(o.h || 1080);
+      const maxS = o.maxSamples || 400, maxT = (o.maxSeconds || 180) * 1000;
+      this._busy = true;
+      const saved = Object.assign({}, this.daylight);
+      const restore = [];
+      const temp = [];
+      let pt = null, sky = null, qs = null, quad = null, finMat = null, denMat = null, denRT = null;
+      const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio();
+      const t0 = performance.now();
+      const setTmp = (obj, key, val) => { restore.push([obj, key, obj[key]]); obj[key] = val; };
+      try {
+        if (this.mode === 'walk') this._applyWalkCam(); else this._applyOrbit();
+        if (o.preset && N.PHOTO_PRESETS[o.preset]) {
+          const pr = N.PHOTO_PRESETS[o.preset];
+          this.setDaylight({ hour: pr.auto ? this.bestHour(pr.auto, pr.month) : pr.hour, month: pr.month });
+        }
+        const walk = this.mode === 'walk';
+        const cam = this.cam.clone();
+        cam.aspect = W / H;
+        cam.updateProjectionMatrix();
+        if (!walk) {
+          const fA = (a) => (a < 1 ? 1 / a : 1);
+          const k = fA(cam.aspect) / fA(Math.max(0.3, this.cam.aspect));
+          if (Math.abs(k - 1) > 0.02) cam.position.sub(this.orbit.target).multiplyScalar(k).add(this.orbit.target);
+        }
+        cam.updateMatrixWorld();
+        // scena kelių spindulių sekimui: be rasterio pagalbinių šviesų ir dangaus sferos
+        setTmp(this.sky, 'visible', false);
+        setTmp(this.selGroup, 'visible', false);
+        setTmp(this.sun, 'visible', false);
+        setTmp(this.hemi, 'visible', false);
+        setTmp(this.headLamp, 'visible', false);
+        this.lampLights.forEach((L) => setTmp(L, 'visible', false));
+        // stiklas: plona praleidžianti plėvelė, nemeta šešėlio (saulė patenka į kambarius)
+        const glass = MATS.glass();
+        for (const g of [glass, this._litGlass].filter(Boolean)) {
+          setTmp(g, 'transmission', 1); setTmp(g, 'ior', 1.5); setTmp(g, 'thickness', 0);
+          setTmp(g, 'roughness', 0.0); setTmp(g, 'metalness', 0); setTmp(g, 'opacity', 1);
+          setTmp(g, 'transparent', false); setTmp(g, 'castShadow', false); setTmp(g, 'emissiveIntensity', 0);
+          setTmp(g, 'color', new T.Color('#f4f8fa'));
+        }
+        // naktį – visi šviestuvai tikri (sienos jų nepraleidžia, todėl ir iš lauko langai šviečia teisingai)
+        const n = this._night || 0;
+        if (n > 0.05) {
+          const furnOk = !this.stage || (this.stage.done && this.stage.done.has('furniture'));
+          const cut = this.cutaway && !walk;
+          (furnOk ? this.lamps : []).filter((l) => !(cut && l.level > this.focus)).slice(0, 40).forEach((l) => {
+            const L = new T.PointLight('#ffcf98', l.power * n * 1.15, 0, 2);
+            L.position.set(l.x, l.y, l.z);
+            this.scene.add(L); temp.push(L);
+          });
+        }
+        // r158 dar neturi šių laukų – bibliotekai pakanka nulinio pasukimo
+        if (!('backgroundRotation' in T.Scene.prototype)) { T.Scene.prototype.backgroundRotation = new T.Euler(); T.Scene.prototype.environmentRotation = new T.Euler(); }
+        const oldBg = this.scene.background, oldEnv = this.scene.environment;
+        restore.push([this.scene, 'background', oldBg], [this.scene, 'environment', oldEnv]);
+        sky = this._ptSky(PT);
+        this.scene.background = sky;
+        this.scene.environment = sky;
+        if (o.onProgress) o.onProgress({ samples: 0, max: maxS, phase: 'scene' });
+        await sleep0();
+        pt = new PT.WebGLPathTracer(r);
+        pt.renderToCanvas = false;
+        pt.synchronizeRenderSize = false;
+        pt.rasterizeScene = false;
+        pt.renderDelay = 0; pt.minSamples = 0; pt.fadeDuration = 0;
+        pt.textureSize.set(512, 512);
+        pt.bounces = walk ? 6 : 4;
+        pt.transmissiveBounces = 6;
+        pt.filterGlossyFactor = 0.4;
+        pt.multipleImportanceSampling = true;
+        pt.tiles.set(W * H > 3e6 ? 3 : 2, W * H > 3e6 ? 3 : 2);
+        pt._pathTracer.setSize(W, H);
+        pt.setScene(this.scene, cam);
+        pt._pathTracer.setSize(W, H);
+        // galutinis apdorojimas: triukšmo mažinimas + tonai + vinjetė
+        qs = new T.Scene();
+        const qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        denRT = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false });
+        denMat = new PT.DenoiseMaterial({ map: null, blending: T.NoBlending });
+        denMat.toneMapped = false;
+        finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: denRT.texture }, vig: { value: 0.18 }, res: { value: new T.Vector2(W, H) } } });
+        quad = new T.Mesh(new T.PlaneGeometry(2, 2), finMat);
+        quad.frustumCulled = false;
+        qs.add(quad);
+        const post = (toCanvas, cw, ch) => {
+          const s = pt.samples;
+          denMat.map = pt.target.texture;
+          denMat.sigma = N.clamp(6 - s / 25, 1.5, 6);
+          denMat.threshold = N.clamp(0.08 - s / 2500, 0.012, 0.08);
+          denMat.opacity = 1;
+          quad.material = denMat;
+          r.setRenderTarget(denRT);
+          r.render(qs, qc);
+          quad.material = finMat;
+          r.setRenderTarget(null);
+          if (toCanvas) {
+            // peržiūra 3D lange, išlaikant kraštinių santykį
+            const k = Math.min(cw / W, ch / H), vw = Math.round(W * k), vh = Math.round(H * k);
+            r.setScissorTest(false);
+            r.setClearColor('#16181c', 1); r.clear();
+            r.setViewport((cw - vw) / 2, (ch - vh) / 2, vw, vh);
+            r.render(qs, qc);
+            r.setViewport(0, 0, cw, ch);
+          }
+        };
+        let last = 0;
+        const canvasSize = r.getSize(new T.Vector2());
+        while (pt.samples < maxS && performance.now() - t0 < maxT) {
+          if (o.signal && o.signal.aborted) throw new Error('abort');
+          if (o.stopSignal && o.stopSignal.aborted && pt.samples >= 1) break;
+          pt.renderSample();
+          const now = performance.now();
+          if (now - last > 700) {
+            last = now;
+            if (pt.samples >= 1) post(true, canvasSize.x, canvasSize.y);
+            if (o.onProgress) o.onProgress({ samples: Math.floor(pt.samples), max: maxS, phase: pt.isCompiling ? 'compile' : 'trace', seconds: (now - t0) / 1000 });
+          }
+          await sleep0();
+        }
+        // galutinis vaizdas
+        r.setPixelRatio(1);
+        r.setSize(W, H, false);
+        post(true, W, H);
+        const url = r.domElement.toDataURL('image/jpeg', o.quality || 0.93);
+        this.lastRenderMs = performance.now() - t0;
+        this.lastSamples = Math.floor(pt.samples);
+        return url;
+      } finally {
+        r.setRenderTarget(null);
+        r.setPixelRatio(oldPR);
+        r.setSize(oldSize.x, oldSize.y, false);
+        for (let i = restore.length - 1; i >= 0; i--) { const [obj, key, val] = restore[i]; obj[key] = val; }
+        temp.forEach((L) => { this.scene.remove(L); L.dispose(); });
+        try { if (pt) { pt._pathTracer.dispose(); pt._lowResPathTracer.dispose(); pt._quad.dispose(); pt._quad.material.dispose(); } } catch (e) {}
+        if (sky) sky.dispose();
+        if (denRT) denRT.dispose();
+        if (denMat) denMat.dispose();
+        if (finMat) finMat.dispose();
+        if (quad) quad.geometry.dispose();
+        MATS.glass().needsUpdate = true;
+        this._busy = false;
+        if (o.preset) this.setDaylight(saved);
         this.dirty = true;
       }
     }
@@ -1404,5 +1676,18 @@
       if (el.parentNode) el.parentNode.removeChild(el);
     }
   };
-  N.View3D.version = '1.0';
+  N.View3D.version = '1.1';
+  /** Kelių spindulių sekimo biblioteka kraunama tik prireikus (atidarius nuotraukos dialogą). */
+  let PT_LOADING = null;
+  N.View3D.loadPathTracer = () => {
+    if (window.THREE_PT) return Promise.resolve(window.THREE_PT);
+    if (!PT_LOADING) PT_LOADING = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'vendor/pathtracer.min.js';
+      s.onload = () => (window.THREE_PT ? res(window.THREE_PT) : rej(new Error('pt-load')));
+      s.onerror = () => { PT_LOADING = null; rej(new Error('pt-load')); };
+      document.head.appendChild(s);
+    });
+    return PT_LOADING;
+  };
 })();
