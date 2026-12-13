@@ -277,6 +277,8 @@
     'INZ-82': E(220, 130, 3, 'vnt', 'Nuotekų apžiūros šulinys Ø400'), // įvertinimas – patikrinti
     'INZ-83': E(8, 7, 0.12, 'm', 'Lauko dujotiekio vamzdis PE Ø32'), // įvertinimas – patikrinti
     'INZ-84': E(16, 8, 0.15, 'm³', 'Smėlio pagrindas ir apsauginis sluoksnis tranšėjose'), // įvertinimas – patikrinti
+    'INZ-85': E(1.3, 0.7, 0.02, 'm', 'Grindinio šildymo vamzdis PE-RT 16 (priedas)'), // įvertinimas – patikrinti
+    'INZ-86': E(420, 60, 1, 'kW', 'Šilumos siurblio galios priedas'), // įvertinimas – patikrinti
   });
   /** Kaina vienetui (€) su daugikliu. */
   N.unitPrice = (id, mult = 1) => {

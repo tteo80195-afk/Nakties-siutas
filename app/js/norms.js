@@ -891,7 +891,7 @@
     const Hfound = el.floor.ua + el.edge.ua;
     return {
       cls: cls[0], color: cls[2], C1, qh, qRef, Qh, Qdhw, elec, fuel, pv, renewShare, ep, Ah, V, Aenv, compact,
-      Htr, Hve, Hbridge, H, loss, gains, gSol, gInt, sol, el, uWall, uRoof, uFloor, recup: !!U.recup, hp, heat: heatId, heatName: HS.short,
+      Htr, Hve, Hbridge, H, loss, gains, gSol, gInt, sol, el, uWall, uRoof, uRoofLow, uFloor, fF, recup: !!U.recup, hp, heat: heatId, heatName: HS.short,
       found: { id: hasBase ? 'basement' : fnd, H: Hfound, kwh: kwhOf(Hfound), psi: el.edge.len ? el.edge.ua / el.edge.len : 0 },
       ins, passA: cls[0] === 'A++', blocks, costYear: netElec * N.FUELS.el.price + pvFee + fuel * F.price,
     };
@@ -1330,6 +1330,29 @@
   }
 
   /* ---------- UI ---------- */
+  /** Baldų patikros (furncheck.js) rezultatai – atskira grupė „Baldai ir praėjimai“, tik patarimai.
+      Plane jų nežymime: FurnCheck pats piešia savo kontūrus. */
+  const FC_KIND = { wall: 'Baldas kerta sieną', item: 'Baldai susiduria', door: 'Užstotos durys', pass: 'Siauras praėjimas', reach: 'Neprieinamas baldas' };
+  function furnItems(p) {
+    if (!N.FurnCheck || !N.FurnCheck.run) return [];
+    const out = [];
+    (p.levels || []).forEach((_, li) => { let r = []; try { r = N.FurnCheck.run(p, li) || []; } catch (e) { r = []; } r.forEach((x) => out.push(Object.assign({ li }, x))); });
+    return out;
+  }
+  function furnGroup(app) {
+    const L = furnItems(app.p);
+    app._nfc = L;
+    if (!N.FurnCheck) return '';
+    const pass = N.FurnCheck.PASS || 75, reach = N.FurnCheck.REACH || 60;
+    let h = `<p class="ngh">Baldai ir praėjimai</p>`;
+    if (!L.length) return h + `<p class="mu">Baldai nekerta sienų, durys neužstotos, praėjimai ≥ ${pass} cm, prie baldų prieinama (≥ ${reach} cm).</p>`;
+    h += '<div class="nlist">';
+    L.slice(0, 40).forEach((x, i) => {
+      h += `<button class="nf nk-t" data-nfc="${i}"><em>Patarimas</em><b>${esc(FC_KIND[x.kind] || 'Baldai')}${app.p.levels.length > 1 ? ' · ' + esc(N.levelName(x.li)) : ''}</b><span>${esc(x.msg)}</span><small>${x.id ? 'Patraukite ar pasukite baldą (Alt – laisvas statymas).' : 'Perstatykite baldus, kad liktų laisvas praėjimas.'}</small></button>`;
+    });
+    if (L.length > 40) h += `<p class="mu">… ir dar ${L.length - 40}</p>`;
+    return h + `</div><p class="mu" style="font-size:12px">Ergonominės rekomendacijos, ne STR reikalavimas: praėjimas tarp durų ≥ ${pass} cm, priėjimas prie baldų ≥ ${reach} cm, durų varstymo zona laisva. Plane tokie baldai apvesti raudonu punktyru.</p>`;
+  }
   const SEV = { klaida: ['Klaida', 'nk-e'], 'įspėjimas': ['Įspėjimas', 'nk-w'], patarimas: ['Patarimas', 'nk-t'] };
   const count = (list, s) => list.filter((x) => x.severity === s).length;
   const plural = (n, a, b, c) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
@@ -1512,6 +1535,7 @@
         h += '</div>';
       });
       if (!list.length) h += '<p class="mu">Klaidų nerasta.</p>';
+      h += furnGroup(app);
       const cl = checklist(p), ok = cl.filter((c) => c.status === 'Atitinka').length, app2 = cl.filter((c) => c.status !== 'Netaikoma').length;
       h += `</div><div><h2>Normų ataskaita</h2><p class="mu">Patikrinta ${app2} taisyklių, ${ok} atitinka. Ataskaitą su visų taisyklių būsena galite pridėti prie užklausos statybininkui ar architektui.</p><div class="row"><button class="btn" data-act="nrep-print">Spausdinti ataskaitą</button><button class="btn" data-act="nrep-csv">Atsisiųsti CSV</button></div>`;
       return h + '</div>';
@@ -1556,6 +1580,13 @@
         return true;
       }
       if (d.nfnd && !app.locked) { app.p.exterior.foundation = d.nfnd; app.commit(); return true; }
+      if (d.nfc != null && app._nfc) {
+        const x = app._nfc[+d.nfc];
+        if (!x) return true;
+        if (x.li !== app.level) app.setLevel(x.li);
+        if (x.id) app.select({ kind: 'item', id: x.id }); else if (x.room) app.select({ kind: 'room', id: x.room }); else app.renderPanel();
+        return true;
+      }
       if (d.nf != null && app._nf) {
         const f = app._nf[+d.nf];
         if (!f) return true;
@@ -1676,4 +1707,6 @@
 
   N.areaTable = areaRows;
   N.Norms = { areaTable: areaRows, planOverlay, liveIssues, roomChecks, applyFix, fixLabel, netArea, lowPart, RULE_LIST: CHECKS, areas, check, checklist, reportCSV, reportHTML, roomHeights, energy, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
+  // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
+  N.Norms.U = { win: U_WIN, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, nVent: 0.5, eta: 0.8, nInf: (recup) => (recup ? 0.6 / 20 : 3 / 20) };
 })();

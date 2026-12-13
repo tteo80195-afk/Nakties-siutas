@@ -93,15 +93,24 @@
           if (w.kind === 'fence') continue;
           const pr = G.proj(w.a, w.b, pt);
           if (pr.t < -0.02 || pr.t > 1.02) continue;
-          if (!best || pr.d < best.d) best = { d: pr.d, w };
+          if (!best || pr.d < best.d) best = { d: pr.d, w, pr };
         }
         if (!best || best.d > best.w.t / 2 + 25) return null;
         const w = best.w, Lw = G.dist(w.a, w.b);
         const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], wn = [-u[1], u[0]];
         const sg = n.x * wn[0] + n.z * wn[1] >= 0 ? 1 : -1;
-        const mid = [w.a[0] + u[0] * Lw / 2, w.a[1] + u[1] * Lw / 2], off = w.t / 2 + 15;
-        const room = roomAtPt(p, li, [mid[0] + wn[0] * off * sg, mid[1] + wn[1] * off * sg], false);
-        return { kind: 'wall', w, sg, li, room, ext: !room || N.isOutdoor(room) };
+        // kambarys ties spustelėjimo vieta (ilga siena gali ribotis su keliais kambariais)
+        const sAt = N.clamp(best.pr.t, 0, 1) * Lw, off = w.t / 2 + 15;
+        const at = [w.a[0] + u[0] * sAt, w.a[1] + u[1] * sAt];
+        const room = roomAtPt(p, li, [at[0] + wn[0] * off * sg, at[1] + wn[1] * off * sg], false);
+        let s0 = 0, s1 = Lw;
+        const idx = room ? N.roomSideIdx(room, w.a, w.b) : -1;
+        if (idx >= 0) {
+          const ea = room.pts[idx], eb = room.pts[(idx + 1) % room.pts.length];
+          const ta = (ea[0] - w.a[0]) * u[0] + (ea[1] - w.a[1]) * u[1], tb = (eb[0] - w.a[0]) * u[0] + (eb[1] - w.a[1]) * u[1];
+          s0 = Math.max(0, Math.min(ta, tb)); s1 = Math.min(Lw, Math.max(ta, tb));
+        }
+        return { kind: 'wall', w, sg, li, room, ext: !room || N.isOutdoor(room), s0, s1 };
       }
       return null;
     }
@@ -242,7 +251,7 @@
 
   /* ---------- 4. Paryškinimas po žymekliu ---------- */
   P._hoverSet = function (hit) {
-    const key = !hit ? '' : hit.kind === 'item' ? 'i' + hit.id : hit.kind === 'wall' ? 'w' + (hit.w.id || hit.w.a + hit.w.b) + hit.sg + hit.li : hit.kind + hit.room.id;
+    const key = !hit ? '' : hit.kind === 'item' ? 'i' + hit.id : hit.kind === 'wall' ? 'w' + (hit.w.id || hit.w.a + hit.w.b) + hit.sg + hit.li + (hit.room ? hit.room.id : '') : hit.kind + hit.room.id;
     const pm = this._paint && this._paint.mat;
     const k2 = key + '|' + (pm || '');
     if (k2 === this._hovKey) return;
@@ -278,14 +287,16 @@
       const L = N.getLevel(p, hit.li) || { height: 270, slab: 25 };
       const z0 = M(N.levelZ(p, hit.li)), z1 = z0 + M(hit.ext ? L.height + (L.slab || 0) : L.height);
       const k = w.t / 2 + 0.8;
-      const P0 = [w.a[0] + n[0] * k, w.a[1] + n[1] * k], P1 = [w.b[0] + n[0] * k, w.b[1] + n[1] * k];
+      const s0 = hit.s0 != null ? hit.s0 : 0, s1 = hit.s1 != null ? hit.s1 : Lw;
+      const P0 = [w.a[0] + u[0] * s0 + n[0] * k, w.a[1] + u[1] * s0 + n[1] * k], P1 = [w.a[0] + u[0] * s1 + n[0] * k, w.a[1] + u[1] * s1 + n[1] * k];
       const geo = new T.BufferGeometry();
       geo.setAttribute('position', new T.Float32BufferAttribute([M(P0[0]), z0, M(P0[1]), M(P1[0]), z0, M(P1[1]), M(P1[0]), z1, M(P1[1]), M(P0[0]), z1, M(P0[1])], 3));
       geo.setIndex([0, 1, 2, 0, 2, 3]);
       const m = new T.Mesh(geo, basic());
       m.userData.own = true;
       g.add(m);
-      const ln = new T.LineLoop(geo.clone(), new T.LineBasicMaterial({ color: colr }));
+      const lg = geo.clone(); lg.setIndex(null);
+      const ln = new T.LineLoop(lg, new T.LineBasicMaterial({ color: colr }));
       ln.userData.own = true;
       g.add(ln);
       return;

@@ -13,7 +13,14 @@
   const G = N.G;
   const BASE = -45; // natūralios žemės aukštis lygiame sklype
   const MARGIN = 120; // horizontali aikštelė aplink namą, cm
-  const RET = 100; // nuo tokio aukščių skirtumo statoma atraminė sienutė
+  const RET = 30; // CED-02: aukščių skirtumas > 30 cm → atraminė sienelė (p.site.talus – šlaitai iki 1 m)
+  const RET_TALUS = 100;
+  /* CED-02 pamatai ir įšalas. Įšalo gylis Lietuvoje 1,0–1,2 m (RSN 156-94 „Statybinė klimatologija“ – grunto įšalo gyliai;
+     pamato pado gylio reikalavimas – LST EN 1997-1 „Eurokodas 7“, 6.4 p.). TODO-patikrinti: konkretų įšalo gylį vietovei ir šildomo pastato mažinimą. */
+  const FROST_DEF = 120;
+  N.FROST_SRC = 'LT įšalo gylis 1,0–1,2 m (RSN 156-94 „Statybinė klimatologija“; pado gylis – LST EN 1997-1, 6.4 p.) – TODO-patikrinti';
+  const STEP_H = 30; // pakopinių pamatų pakopos aukštis, cm
+  const STEP_L = 100; // mažiausias pakopos ilgis, cm
   const WALKOUT = 450; // rūsio išėjimo kiemo gylis, cm
   const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
@@ -139,7 +146,9 @@
     const rect = houseRect(p);
     const basements = p.levels.filter((l) => l.idx < 0 && N.levelPolys(p, l.idx).length).map((l) => l.idx);
     const fnd = (p.exterior && p.exterior.foundation) || 'PAM-01';
-    const I = { rev: p._rev, pts, plane, res, site, rect, basements, fnd, flat: !pts.length, lowSide: null, zb: null };
+    const zones = (p.rooms || []).filter((r) => (r.level || 0) === 0 && isFinite(r.grade) && r.grade !== null && r.pts && r.pts.length >= 3 && N.isOutdoor && N.isOutdoor(r))
+      .map((r) => ({ id: r.id, name: r.name, pts: r.pts, z: +r.grade, bb: G.bbox(r.pts) }));
+    const I = { rev: p._rev, pts, plane, res, site, rect, basements, fnd, flat: !pts.length, lowSide: null, zb: null, zones, ret: s.talus ? RET_TALUS : RET };
     cache.set(p, I);
     if (rect && basements.length && s.walkout) {
       const lo = Math.min(...basements);
@@ -193,9 +202,35 @@
     return { x0: r.x0 - m.W, x1: r.x1 + m.E, y0: r.y0 - m.N, y1: r.y1 + m.S };
   }
 
-  /** Suformuota žemė (su aikštele aplink namą), cm. */
+  const inRect = (r, x, y) => r && x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1;
+  const inBB = (b, x, y, m) => x >= b.x0 - m && x <= b.x1 + m && y >= b.y0 - m && y <= b.y1 + m;
+  const polyDist = (pts, q) => { let d = Infinity; for (let i = 0; i < pts.length; i++) d = Math.min(d, G.proj(pts[i], pts[(i + 1) % pts.length], q).d); return d; };
+  /** Lyginta zona, kurioje yra taškas (ne po namu), arba null. */
+  function zoneAt(I, x, y) {
+    if (!I.zones.length || inRect(I.rect, x, y)) return null;
+    for (let k = I.zones.length - 1; k >= 0; k--) { const Z = I.zones[k]; if (inBB(Z.bb, x, y, 0) && G.inPoly([x, y], Z.pts)) return Z; }
+    return null;
+  }
+  /** Suformuota žemė su lygintomis zonomis (p.rooms[].grade): zonoje – jos lygis; prie krašto, kai skirtumas ≤ RET, – šlaitelis. */
   function ground(p, x, y) {
     const I = info(p);
+    if (!I.zones.length) return ground0(p, x, y, I);
+    const Z = zoneAt(I, x, y);
+    if (Z) return Z.z;
+    let g = ground0(p, x, y, I);
+    if (inRect(I.rect, x, y)) return g;
+    for (const Q of I.zones) {
+      const w0 = 60 + 1.6 * I.ret;
+      if (!inBB(Q.bb, x, y, w0)) continue;
+      const dz = g - Q.z;
+      if (Math.abs(dz) > I.ret || Math.abs(dz) < 0.5) continue;
+      const d = polyDist(Q.pts, [x, y]), w = 60 + 1.6 * Math.abs(dz);
+      if (d < w) g = Q.z + dz * smooth(d / w);
+    }
+    return g;
+  }
+  /** Žemė be zonų (natūrali + namo aikštelė), cm. */
+  function ground0(p, x, y, I) {
     const nat = natural(p, x, y, I);
     if (!I.rect) return nat;
     if (I.flat && I.zb == null) return nat; // lygus sklypas: −45 visur (aikštelė sutampa)
@@ -205,49 +240,205 @@
     if (d <= 0) return pl;
     const dz = nat - pl;
     if (Math.abs(dz) < 0.5) return nat;
-    if (dz > RET) return nat; // atraminė sienutė ties aikštelės kraštu
+    if (dz > I.ret || dz < -I.ret) return nat; // atraminė sienutė ties aikštelės kraštu
     const t = smooth(d / (60 + 1.6 * Math.abs(dz)));
     return pl + dz * t;
   }
 
-  /** Atraminės sienutės aikštelės kraštu: [{a, b, top:[za,zb], bot:[za,zb]}] (cm). */
+  /** Atraminės sienelės: aikštelės kraštu ir lygintų zonų kraštais, kur aukščių skirtumas > RET.
+      [{a, b, top:[za,zb], bot:[za,zb], n (į aukštesnę pusę), zone, h (vid. aukštis cm), L (cm)}] */
   function retainingWalls(p) {
     const I = info(p);
-    if (!I.rect || (I.flat && I.zb == null)) return [];
-    const P = I.pad || (I.pad = padRect(I));
-    const path = [];
-    const edge = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / 40)); for (let k = 0; k < n; k++) path.push([ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n]); };
-    edge(P.x1, P.y1, P.x0, P.y1); edge(P.x0, P.y1, P.x0, P.y0); edge(P.x0, P.y0, P.x1, P.y0); edge(P.x1, P.y0, P.x1, P.y1);
+    if (I.rw) return I.rw;
     const out = [];
-    const n = path.length;
-    // šiek tiek už krašto – ten jau natūrali žemė
-    const zs = path.map(([x, y]) => { const nat = natural(p, x, y, I); const xi = Math.max(P.x0, Math.min(P.x1, x)), yi = Math.max(P.y0, Math.min(P.y1, y)); return { nat, pl: platform(p, xi, yi, natural(p, xi, yi, I), I) }; });
-    for (let i = 0; i < n; i++) {
-      const a = path[i], b = path[(i + 1) % n], za = zs[i], zb = zs[(i + 1) % n];
-      if (za.nat - za.pl > RET || zb.nat - zb.pl > RET) out.push({ a, b, top: [za.nat, zb.nat], bot: [za.pl, zb.pl] });
-    }
-    return out;
-  }
-
-  /** Žemės darbai: iškasa ir užpylimas, m³ (be namo pėdsako). */
-  function earthworks(p) {
-    const I = info(p);
-    if (!I.rect || (I.flat && I.zb == null)) return { cut: 0, fill: 0 };
-    const S = I.site, st = 50;
-    let cut = 0, fill = 0;
-    const r = I.rect, R = MARGIN + 1000;
-    const x0 = Math.max(S.x, r.x0 - R), x1 = Math.min(S.x + S.w, r.x1 + R), y0 = Math.max(S.y, r.y0 - R), y1 = Math.min(S.y + S.d, r.y1 + R);
-    for (let x = x0 + st / 2; x < x1; x += st) {
-      for (let y = y0 + st / 2; y < y1; y += st) {
-        const inH = x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1;
-        // po namu: rūsio iškasa skaičiuojama atskirai (PAM-04); po plokšte žemė lyginama iki −45, po juostiniais/poliais – nekeičiama
-        if (inH && (I.basements.length || I.fnd !== 'PAM-02')) continue;
-        const d = (inH ? BASE : ground(p, x, y)) - natural(p, x, y, I);
-        if (d > 0) fill += d; else cut -= d;
+    const push = (a, b, za, zb, nIn) => {
+      const L = G.dist(a, b); if (L < 1) return;
+      const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+      let n = [-u[1], u[0]];
+      if (n[0] * nIn[0] + n[1] * nIn[1] < 0) n = [-n[0], -n[1]]; // n – į aukštesnę pusę
+      const top = [Math.max(za[0], za[1]), Math.max(zb[0], zb[1])], bot = [Math.min(za[0], za[1]), Math.min(zb[0], zb[1])];
+      out.push({ a, b, top, bot, n, zone: za[2] || null, h: (top[0] - bot[0] + top[1] - bot[1]) / 2, L });
+    };
+    if (I.rect && !(I.flat && I.zb == null)) {
+      const P = I.pad || (I.pad = padRect(I));
+      const cx = (P.x0 + P.x1) / 2, cy = (P.y0 + P.y1) / 2;
+      const path = [];
+      const edge = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / 40)); for (let k = 0; k < n; k++) path.push([ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n]); };
+      edge(P.x1, P.y1, P.x0, P.y1); edge(P.x0, P.y1, P.x0, P.y0); edge(P.x0, P.y0, P.x1, P.y0); edge(P.x1, P.y0, P.x1, P.y1);
+      const n = path.length;
+      const zs = path.map(([x, y]) => { const nat = natural(p, x, y, I); const xi = Math.max(P.x0, Math.min(P.x1, x)), yi = Math.max(P.y0, Math.min(P.y1, y)); return { nat, pl: platform(p, xi, yi, natural(p, xi, yi, I), I) }; });
+      for (let i = 0; i < n; i++) {
+        const a = path[i], b = path[(i + 1) % n], za = zs[i], zb = zs[(i + 1) % n];
+        if (Math.abs(za.nat - za.pl) > I.ret || Math.abs(zb.nat - zb.pl) > I.ret) {
+          const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], outw = [m[0] - cx, m[1] - cy];
+          const cutSide = za.nat + zb.nat > za.pl + zb.pl; // natūrali žemė aukščiau – laikoma išorė
+          push(a, b, [za.nat, za.pl], [zb.nat, zb.pl], cutSide ? outw : [-outw[0], -outw[1]]);
+        }
       }
     }
-    const k = (st * st) / 1e6; // cm³ → m³: (st² cm² · cm) / 1e6
-    return { cut: (cut * k), fill: (fill * k) };
+    // lygintų zonų kraštai
+    I.zones.forEach((Z) => {
+      const P = Z.pts, cw = G.area(P) > 0;
+      for (let i = 0; i < P.length; i++) {
+        const a0 = P[i], b0 = P[(i + 1) % P.length], L = G.dist(a0, b0); if (L < 5) continue;
+        const u = [(b0[0] - a0[0]) / L, (b0[1] - a0[1]) / L];
+        let no = [-u[1], u[0]];
+        const mq = [(a0[0] + b0[0]) / 2 + no[0] * 2, (a0[1] + b0[1]) / 2 + no[1] * 2];
+        if (G.inPoly(mq, P)) no = [-no[0], -no[1]];
+        const k = Math.max(1, Math.ceil(L / 40));
+        const pt = (t) => [a0[0] + u[0] * L * t, a0[1] + u[1] * L * t];
+        const outZ = (q) => { const qo = [q[0] + no[0] * 3, q[1] + no[1] * 3]; if (inRect(I.rect, qo[0], qo[1])) return null; const Zo = zoneAt(I, qo[0], qo[1]); return Zo ? Zo.z : ground0(p, qo[0], qo[1], I); };
+        for (let j = 0; j < k; j++) {
+          const a = pt(j / k), b = pt((j + 1) / k);
+          const ga = outZ(a), gb = outZ(b);
+          if (ga == null || gb == null) continue;
+          if (Math.abs(Z.z - ga) <= I.ret && Math.abs(Z.z - gb) <= I.ret) continue;
+          const hiIn = Z.z * 2 > ga + gb;
+          push(a, b, [Z.z, ga, Z.id], [Z.z, gb], hiIn ? [-no[0], -no[1]] : no);
+        }
+        void cw;
+      }
+    });
+    I.rw = out;
+    return out;
+  }
+  /** Atraminių sienelių suvestinė: ilgis m, plotas m² (su 30 cm pagrindu), didžiausias aukštis cm. */
+  function wallSummary(p) {
+    const rw = retainingWalls(p);
+    let L = 0, A = 0, hMax = 0;
+    rw.forEach((w) => { L += w.L / 100; A += (w.L / 100) * ((w.h + 30) / 100); hMax = Math.max(hMax, w.top[0] - w.bot[0], w.top[1] - w.bot[1]); });
+    return { n: rw.length, L, A, hMax, hAvg: L > 0 ? (A / L) * 100 - 30 : 0 };
+  }
+
+  /** Žemės darbai: iškasa ir užpylimas, m³ (be namo pėdsako).
+      Lygintos zonos integruojamos tiksliai (10 cm tinklelis zonos viduje), likusi dalis – 25 cm tinkleliu. */
+  function earthworks(p) {
+    const I = info(p);
+    if (I.ew) return I.ew;
+    const res = { cut: 0, fill: 0, zones: [], pad: { cut: 0, fill: 0 } };
+    I.ew = res;
+    if (!I.rect && !I.zones.length) return res;
+    const S = I.site;
+    // zonos
+    I.zones.forEach((Z) => {
+      const st = 10, b = Z.bb;
+      let c = 0, f = 0;
+      for (let x = Math.floor(b.x0 / st) * st + st / 2; x < b.x1; x += st) {
+        for (let y = Math.floor(b.y0 / st) * st + st / 2; y < b.y1; y += st) {
+          if (zoneAt(I, x, y) !== Z) continue;
+          const d = Z.z - natural(p, x, y, I);
+          if (d > 0) f += d; else c -= d;
+        }
+      }
+      const k = (st * st) / 1e6;
+      res.zones.push({ id: Z.id, name: Z.name, z: Z.z, cut: c * k, fill: f * k, area: G.absArea(Z.pts) / 1e4 });
+    });
+    // aikštelė ir perėjimai
+    const flatNoPad = I.flat && I.zb == null;
+    if (!(flatNoPad && !I.zones.length)) {
+      const st = I.zones.length ? 25 : 50;
+      let cut = 0, fill = 0;
+      const r = I.rect, R = MARGIN + 1000;
+      let x0 = S.x, x1 = S.x + S.w, y0 = S.y, y1 = S.y + S.d;
+      if (!I.zones.length && r) { x0 = Math.max(S.x, r.x0 - R); x1 = Math.min(S.x + S.w, r.x1 + R); y0 = Math.max(S.y, r.y0 - R); y1 = Math.min(S.y + S.d, r.y1 + R); }
+      for (let x = x0 + st / 2; x < x1; x += st) {
+        for (let y = y0 + st / 2; y < y1; y += st) {
+          if (zoneAt(I, x, y)) continue;
+          const inH = inRect(r, x, y);
+          // po namu: rūsio iškasa skaičiuojama atskirai (PAM-04); po plokšte žemė lyginama iki −45, po juostiniais/poliais – nekeičiama
+          if (inH && (I.basements.length || I.fnd !== 'PAM-02')) continue;
+          const nat = natural(p, x, y, I);
+          const d = (inH ? (flatNoPad ? nat : BASE) : ground(p, x, y)) - nat;
+          if (d > 0) fill += d; else cut -= d;
+        }
+      }
+      const k = (st * st) / 1e6; // cm³ → m³
+      res.pad = { cut: cut * k, fill: fill * k };
+    }
+    res.cut = res.pad.cut + res.zones.reduce((a, z) => a + z.cut, 0);
+    res.fill = res.pad.fill + res.zones.reduce((a, z) => a + z.fill, 0);
+    return res;
+  }
+
+  /** Pamatai pagal reljefą ir įšalo gylį (CED-02).
+      Taisyklė: pamato padas ≥ Hf žemiau žemiausios gretimos žemės (Hf – p.site.frost, numatyta 120 cm).
+      Juostiniai pamatai, kai natūrali žemė po namu skiriasi > 50 cm, – pakopiniai (pakopa 30 cm, ilgis ≥ 1 m). */
+  function foundation(p) {
+    const I = info(p);
+    if (I.fd) return I.fd;
+    const s = p.site || {};
+    const Hf = [100, 110, 120].includes(+s.frost) ? +s.frost : FROST_DEF;
+    const fnd = I.fnd;
+    const lo = I.basements.length ? Math.min(...I.basements) : 0;
+    const R = { fnd, Hf, lo, rule: `Pamato padas – ne mažiau kaip ${N.fmtN ? N.fmtN(Hf / 100, 1) : Hf / 100} m žemiau žemiausio gretimo žemės paviršiaus. ${N.FROST_SRC}.`, segs: [], profile: [], ok: true, msgs: [], stepped: false, steps: 0, natVar: 0, extraAvg: 0, concrete: 0, concreteFlat: 0, L: 0 };
+    I.fd = R;
+    if (!N.levelGeom || !N.levelPolys(p, lo).length) return R;
+    const g = N.levelGeom(p, lo);
+    const walls = g.walls.filter((w) => w.ext);
+    const zTop = lo < 0 ? N.levelZ(p, lo) - 25 : -20;
+    const base0 = lo < 0 ? N.levelZ(p, lo) - 65 : fnd === 'PAM-02' ? -80 : fnd === 'PAM-03' ? -450 : -150;
+    const width = ((p.settings && p.settings.extWall) || 40) / 100;
+    R.base0 = base0; R.zTop = zTop;
+    // gretima žemė prie kiekvienos išorinės sienos (kas ≤ 50 cm)
+    const c = I.rect ? [(I.rect.x0 + I.rect.x1) / 2, (I.rect.y0 + I.rect.y1) / 2] : [0, 0];
+    let natMin = Infinity, natMax = -Infinity, sAt = 0;
+    walls.forEach((w) => {
+      const L = G.dist(w.a, w.b); if (L < 10) return;
+      const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L];
+      let n = [-u[1], u[0]];
+      const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
+      if ((m[0] - c[0]) * n[0] + (m[1] - c[1]) * n[1] < 0) n = [-n[0], -n[1]];
+      const k = Math.max(1, Math.ceil(L / 50)), off = (w.t || 40) / 2 + 30;
+      for (let j = 0; j < k; j++) {
+        const t = (j + 0.5) / k, q = [w.a[0] + u[0] * L * t, w.a[1] + u[1] * L * t];
+        const qo = [q[0] + n[0] * off, q[1] + n[1] * off];
+        const gr = ground(p, qo[0], qo[1]), nat = natural(p, q[0], q[1], I);
+        natMin = Math.min(natMin, nat); natMax = Math.max(natMax, nat);
+        R.profile.push({ s: sAt + L * t, len: L / k, g: gr, nat, zr: gr - Hf, w: w.id });
+      }
+      sAt += L;
+    });
+    R.L = sAt / 100;
+    if (!R.profile.length) return R;
+    R.natVar = natMax - natMin;
+    const zrMin = Math.min(...R.profile.map((q) => q.zr));
+    if (fnd === 'PAM-03' && lo >= 0) {
+      R.profile.forEach((q) => (q.base = base0));
+      R.msgs.push('Poliai ~4,5 m – pado gylis gerokai žemiau įšalo; rostverkas virš žemės – su šiltinimu.');
+    } else if (fnd === 'PAM-02' && lo >= 0) {
+      R.profile.forEach((q) => (q.base = base0));
+      R.frostProtected = true;
+      R.msgs.push('Šiltinta plokštė – sekli, įšalo apsauga horizontaliu XPS sparnu aplink pastatą (LST EN ISO 13793 – TODO-patikrinti); gylio taisyklė netaikoma.');
+      if (R.natVar > 50) { R.ok = false; R.msgs.push(`Žemė po namu skiriasi ${N.fmtN(R.natVar / 100, 2)} m – plokštei reikės aukšto užpylimo. Šlaite tinkamesni juostiniai (pakopiniai) pamatai.`); }
+    } else {
+      // juostiniai arba rūsio sienų pamatai
+      R.stepped = R.natVar > 50;
+      if (!R.stepped) {
+        const b = Math.min(base0, Math.floor(zrMin / 10) * 10);
+        R.profile.forEach((q) => (q.base = b));
+      } else {
+        R.profile.forEach((q) => (q.base = Math.min(base0, Math.floor(q.zr / STEP_H) * STEP_H)));
+        // pakopa ne trumpesnė nei STEP_L: imame gilesnį lygį slankiajame lange
+        const P = R.profile, nP = P.length, win = Math.max(1, Math.round(STEP_L / 50 / 2));
+        const raw = P.map((q) => q.base);
+        P.forEach((q, i) => { let b = raw[i]; for (let d = -win; d <= win; d++) b = Math.min(b, raw[(i + d + nP) % nP]); q.base = b; });
+        // gretimų pakopų skirtumas ≤ STEP_H
+        for (let it = 0; it < 6; it++) P.forEach((q, i) => { const nb = P[(i + 1) % nP], pb = P[(i - 1 + nP) % nP]; q.base = Math.min(q.base, nb.base + STEP_H, pb.base + STEP_H); });
+      }
+      const P = R.profile;
+      R.steps = R.stepped ? P.reduce((a, q, i) => a + (q.base !== P[(i + 1) % P.length].base ? 1 : 0), 0) : 0;
+      if (lo < 0 && P.some((q) => q.base < base0)) R.msgs.push('Rūsio išėjimo pusėje pamatai pagilinti iki įšalo gylio.');
+    }
+    const P = R.profile;
+    P.forEach((q) => { q.ok = q.base <= q.zr + 0.5 || R.frostProtected || (fnd === 'PAM-03' && lo >= 0); });
+    if (P.some((q) => !q.ok)) R.ok = false;
+    R.baseMin = Math.min(...P.map((q) => q.base)); R.baseMax = Math.max(...P.map((q) => q.base));
+    const vol = (bf) => P.reduce((a, q) => a + (q.len / 100) * ((zTop - bf(q)) / 100) * width + (q.len / 100) * (width + 0.3) * 0.3, 0);
+    R.concrete = vol((q) => q.base);
+    R.concreteFlat = vol(() => R.baseMin);
+    R.concrete0 = vol(() => base0);
+    R.extraAvg = P.reduce((a, q) => a + (base0 - q.base) * q.len, 0) / (sAt || 1);
+    return R;
   }
 
   /** Šablonų taškai (3×3 tinklelis sklype). */
@@ -321,5 +512,5 @@
     return Math.abs(m) < 0.005 ? '±0,00' : s;
   };
 
-  N.Terrain = { BASE, MARGIN, info, padRect: (p) => { const I = info(p); return I.rect ? I.pad || (I.pad = padRect(I)) : null; }, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, earthworks, presetPoints, contours, fmtZ, siteOf, isFlat: (p) => info(p).flat && info(p).zb == null };
+  N.Terrain = { BASE, MARGIN, info, padRect: (p) => { const I = info(p); return I.rect ? I.pad || (I.pad = padRect(I)) : null; }, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, wallSummary, earthworks, foundation, zoneAt: (p, x, y) => zoneAt(info(p), x, y), presetPoints, contours, fmtZ, siteOf, RET, isFlat: (p) => info(p).flat && info(p).zb == null && !info(p).zones.length };
 })();

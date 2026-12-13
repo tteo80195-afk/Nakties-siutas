@@ -1344,15 +1344,192 @@
     }
     return out.length >= 3 && G.area(out) > 0 ? out : null;
   }
+  /* ================= ŠILUMOS NUOSTOLIAI PAGAL PATALPAS (EN 12831, supaprastintai) ================= */
+  // Projektinė lauko temperatūra: šalčiausių 5 parų vidurkis. TODO-patikrinti: RSN 156-94 „Statybinė klimatologija“ / STR 2.09.04:2008 (Vilnius ~−23 °C, Kaunas ~−22 °C, pajūris ~−18 °C).
+  Eng.HEAT_DESIGN = {
+    te: -23, teSrc: 'RSN 156-94 / STR 2.09.04:2008 (TODO-patikrinti)',
+    ti: { bath: 24, sauna: 24, tech: 15, storage: 15, garage: 5 }, // kitur 20 °C
+    tiDef: 20,
+    uInt: 1.0, // vidinė pertvara tarp skirtingos temperatūros patalpų, W/(m²·K) – TODO-patikrinti pagal konstrukciją
+    uGarage: 0.3, // šiltinta siena į garažą (kaip energiniame naudingume)
+    qMax: 100, // didžiausias grindų šilumos srautas, W/m² (gyv. patalpos 29 °C, vonia 33 °C paviršius; EN 1264)
+    dT: 5, // tiekimo ir grąžos skirtumas, K
+    flows: [35, 38, 40, 45],
+    // grindinio šildymo charakteristika K_H, W/(m²·K) (PE-RT 16 mm, 45 mm išlyginamasis sluoksnis) – TODO-patikrinti pagal gamintojo EN 1264 lenteles
+    KH: { tile: { 10: 6.7, 15: 5.8, 20: 5.0 }, wood: { 10: 4.9, 15: 4.4, 20: 3.9 } },
+    hpSizes: [4, 5, 6, 8, 10, 12, 14, 16, 20, 25, 30],
+    hpBase: 8, // kW, įskaičiuota į šildymo įrenginio kainą
+    reserve: 1.1, dhwPer: 0.25, // kW žmogui karštam vandeniui
+  };
+  const tiOf = (R) => { const H = Eng.HEAT_DESIGN; return R.T.garage ? H.ti.garage : H.ti[R.type] != null ? H.ti[R.type] : H.tiDef; };
+  const lmtd = (tv, tr, ti) => (tv - ti <= 0.1 || tr - ti <= 0.1 ? 0 : (tv - tr) / Math.log((tv - ti) / (tr - ti)));
+  const covOf = (R) => { const m = N.MAT[R.r.floor || R.T.floor] || {}; return /tile|marble|stone|concrete/.test(m.tex || '') || R.T.wet ? 'tile' : 'wood'; };
+  /** Patalpų šilumos nuostoliai: perdavimas per sienas, langus, duris, stogą ir grindis, šiluminiai tilteliai, vėdinimas. */
+  function heatLoss(C, vent) {
+    const { p, L, U } = C;
+    const H = Eng.HEAT_DESIGN;
+    const te = p.utilities && isFinite(+p.utilities.te) && p.utilities.te !== '' ? +p.utilities.te : H.te;
+    const E = N.Norms && N.Norms.energy ? N.Norms.energy(p) : null;
+    const T = (N.Norms && N.Norms.U) || {};
+    const ex = p.exterior || {};
+    const fnd = ex.foundation || 'PAM-01';
+    const uWall = E ? E.uWall : 0.125, uRoof = E ? E.uRoof : 0.12, uRoofLow = E ? E.uRoofLow || E.uRoof : 0.12, uFloorEq = E ? E.uFloor * (E.fF || 0.6) : 0.09;
+    const dtb = T.bridge != null ? T.bridge : 0.02;
+    const eta = U.recup ? (T.eta != null ? T.eta : 0.8) : 0;
+    const nInf = T.nInf ? T.nInf(!!U.recup) : U.recup ? 0.03 : 0.15;
+    const levels = C.levels;
+    const low = Math.min(...levels);
+    const top = N.topLevel(p);
+    const rt = N.ROOF_TYPES[p.roof && p.roof.type] || {};
+    const AK = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
+    const heatedPolys = (li) => (L[li] ? L[li].rooms.filter((R) => !R.T.garage).map((R) => R.r.pts) : []);
+    const VV = (vent || []).filter((q) => q.k !== 'ln');
+    const tiById = {};
+    levels.forEach((li) => L[li].rooms.forEach((R) => (tiById[R.r.id] = tiOf(R))));
+    const rws = N.roofWindows ? N.roofWindows(p) : [];
+    const out = [];
+    levels.forEach((li) => {
+      const Lv = L[li];
+      const lvObj = N.getLevel ? N.getLevel(p, li) : p.levels.find((l) => l.idx === li);
+      const h = ((lvObj.height || 270) + (lvObj.slab || 0)) / 100;
+      const hRoom = (lvObj.height || 270) / 100;
+      const below = li < 0;
+      let kAtt = 1;
+      if (AK && AK.li === li && N.Attic.extAreas) {
+        const extLenAll = Lv.g.walls.filter((w) => w.ext).reduce((s2, w) => s2 + G.dist(w.a, w.b) / 100, 0);
+        if (extLenAll > 0) kAtt = Math.min(1, N.Attic.extAreas(p, lvObj.height + lvObj.slab).wall / (extLenAll * h));
+      }
+      Lv.rooms.forEach((R) => {
+        if (R.T.garage) return;
+        const ti = tiById[R.r.id];
+        const dT = ti - te;
+        const parts = { wall: 0, win: 0, door: 0, roof: 0, floor: 0, tb: 0, adj: 0 };
+        const area = { wall: 0, win: 0, door: 0, roof: 0, floor: 0 };
+        let extLen = 0;
+        const uW = below ? 0.12 : uWall;
+        // išorinės sienos ir angos
+        R.edges.filter((e) => e.ext).forEach((e) => { extLen += e.len / 100; area.wall += (e.len / 100) * h * kAtt; });
+        R.ops.forEach(({ x, o, e }) => {
+          if (!(x.ext || e.ext)) return;
+          const a = (o.w * o.h) / 1e4;
+          area.wall -= a;
+          if (o.kind === 'window') { const st = N.WIN_STYLES[o.style] || {}; const u = ((T.win && T.win[o.frame]) || 0.9) + (st.price === 'LAN-05' ? 0.05 : 0) - (st.opens === 0 ? 0.05 : 0); area.win += a; parts.win += a * u * dT; }
+          else { const u = T.door ? T.door(o.type) : 1.0; area.door += a; parts.door += a * u * dT; }
+        });
+        area.wall = Math.max(0, area.wall);
+        parts.wall = area.wall * uW * dT;
+        // grindys
+        if (li === low) {
+          area.floor = G.absArea(R.r.pts) / 1e4; // ašimis, kaip energiniame naudingume
+          parts.floor = area.floor * (below ? 0.25 * 0.4 : uFloorEq) * dT;
+          const psi = below ? (T.psiFound && T.psiFound.basement) || 0.08 : (T.psiFound && T.psiFound[fnd]) || 0.1;
+          parts.tb += extLen * psi * dT;
+        } else {
+          const outR = N.coverRects([R.r.pts], heatedPolys(li - 1));
+          const a = outR.reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
+          if (a > 0.3) { area.floor = a; parts.floor = a * 0.15 * dT; }
+        }
+        // stogas / perdanga
+        if (li >= 0) {
+          const up = levels.includes(li + 1) ? heatedPolys(li + 1) : [];
+          const expR = N.coverRects([R.r.pts], up);
+          let a = expR.reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
+          if (a > 0.3) {
+            const pitched = rt.pitched && li === top;
+            const fRoof = AK && AK.li === li ? Math.min(1.6, 1 / Math.cos(((p.roof.type === 'mansard' ? 45 : AK.pitch) * Math.PI) / 180)) : 1.1;
+            a *= pitched ? fRoof : 1;
+            const ur = pitched ? uRoof : uRoofLow;
+            if (pitched) rws.filter((w) => G.inPoly([w.x, w.y], R.r.pts)).forEach((w) => { const d = N.ROOF_WIN[w.preset] || {}; const aw = ((+w.w || d.w || 78) * (+w.h || d.h || 118)) / 1e4; a -= aw; area.win += aw; parts.win += aw * 1.1 * dT; });
+            area.roof = Math.max(0, a);
+            parts.roof = area.roof * ur * dT;
+          }
+        }
+        // šiluminiai tilteliai (ΔU visam apvalkalui) ir pertvaros į vėsesnes patalpas
+        const Aenv = area.wall + area.win + area.door + area.roof + area.floor;
+        parts.tb += Aenv * dtb * dT;
+        R.edges.filter((e) => !e.ext).forEach((e) => {
+          const m = lerp(e.a, e.b, 0.5);
+          const nb = Lv.rooms.find((Q) => Q !== R && G.inPoly(add2(m, mulv(e.n, -(e.t / 2 + 10))), Q.r.pts));
+          if (!nb) return;
+          const tn = nb.T.garage ? H.ti.garage : tiById[nb.r.id];
+          if (tn >= ti - 0.5) return; // šiltesnė kaimynystė nuostolių nedidina (atsarga)
+          const u = nb.T.garage ? H.uGarage : H.uInt;
+          parts.adj += (e.len / 100) * hRoom * u * (ti - tn);
+        });
+        // vėdinimas
+        const V = R.area * hRoom;
+        const qs = VV.filter((q) => q.room === R.r.id && q.t === 'sup').reduce((s, q) => s + (+q.q || 0), 0);
+        const qe = VV.filter((q) => q.room === R.r.id && q.t === 'ext').reduce((s, q) => s + (+q.q || 0), 0);
+        let PhiV;
+        if (U.recup) PhiV = 0.34 * (qs * (1 - eta) * dT + qe * Math.max(0, ti - H.tiDef) + nInf * V * dT);
+        else PhiV = 0.34 * (Math.max(0.5 * V, qe) + nInf * V) * dT;
+        const PhiT = Object.values(parts).reduce((s, v) => s + v, 0);
+        out.push({ id: R.r.id, name: R.r.name || R.T.name, level: li, type: R.type, R, ti, te, A: R.area, V, area, parts, qs, qe, PhiT, PhiV, Phi: PhiT + PhiV, heated: !NOHEAT.has(R.type) });
+      });
+    });
+    const hr = out.filter((r) => r.heated); // nešildomos (techninė, sandėliukas) – tik per pertvaras iš šildomų
+    const total = hr.reduce((s, r) => s + r.Phi, 0);
+    return { te, rooms: out, PhiT: hr.reduce((s, r) => s + r.PhiT, 0), PhiV: hr.reduce((s, r) => s + r.PhiV, 0), total, kW: total / 1000, eta, nInf, u: { wall: uWall, roof: uRoof, roofLow: uRoofLow, floor: uFloorEq, bridge: dtb } };
+  }
+  /** Grindinio šildymo parinkimas: tiekimo temperatūra, žingsnis kiekvienai patalpai, trūkumas. */
+  function sizeUFH(HL, Lrooms) {
+    const H = Eng.HEAT_DESIGN;
+    const act = (r) => {
+      const R = r.R;
+      let fixed = 0;
+      R.its.forEach((it) => { if (/^(kit-|bath|shower|wardrobe|toilet|sauna|stairs)/.test(it.cat) || (N.ITEMS[it.cat] || {}).stairs) { const dm = N.itemDims(it); fixed += (dm.w * dm.d) / 1e4; } });
+      return Math.max(r.A * 0.5, r.A - fixed);
+    };
+    const rs = HL.rooms.filter((r) => r.heated && r.A > 1.5);
+    rs.forEach((r) => { r.Aact = act(r); r.cov = covOf(r.R); r.qNeed = r.Phi / Math.max(0.5, r.Aact); });
+    const cap = (r, tv) => Math.min(H.qMax, H.KH[r.cov][10] * lmtd(tv, tv - H.dT, r.ti));
+    // žemiausia tiekimo temperatūra, kuria patenkinamos visos patalpos, kurias apskritai įmanoma patenkinti grindimis
+    const can = rs.filter((r) => r.qNeed <= H.qMax);
+    let flow = H.flows[H.flows.length - 1];
+    for (const tv of H.flows) if (can.every((r) => cap(r, tv) >= r.qNeed - 0.5)) { flow = tv; break; }
+    rs.forEach((r) => {
+      const d = lmtd(flow, flow - H.dT, r.ti);
+      r.sp = 10;
+      for (const sp of [20, 15, 10]) if (Math.min(H.qMax, H.KH[r.cov][sp] * d) >= r.qNeed - 0.5) { r.sp = sp; break; }
+      r.qCap = cap(r, flow);
+      r.PhiFloor = Math.min(r.Phi, r.qCap * r.Aact);
+      r.short = Math.max(0, r.Phi - r.qCap * r.Aact);
+      r.glass = r.area.win / Math.max(1, r.A);
+    });
+    return flow;
+  }
+  /** Šilumos šaltinio galia: nuostoliai + karštas vanduo, su atsarga, suapvalinta iki standartinio dydžio. */
+  function sizeSource(HL, C) {
+    const H = Eng.HEAT_DESIGN;
+    const persons = Math.max(2, C.p.rooms.filter((r) => !N.isOutdoor(r) && ['bedroom', 'kids'].includes(r.type)).length + 1);
+    const need = (HL.kW + persons * H.dhwPer) * H.reserve;
+    const size = H.hpSizes.find((s) => s >= need) || Math.ceil(need);
+    return { persons, need, size, extra: Math.max(0, size - H.hpBase) };
+  }
+
+  /** Saugoma santrauka (be nuorodų į geometriją). */
+  function lossSum(HL, flow, src) {
+    const f1 = (v) => Math.round(v * 10) / 10;
+    const rooms = HL.rooms.map((r) => ({ id: r.id, name: r.name, level: r.level, type: r.type, ti: r.ti, A: f1(r.A), V: f1(r.V), heated: r.heated, area: Object.fromEntries(Object.entries(r.area).map(([k, v]) => [k, Math.round(v * 100) / 100])), parts: Object.fromEntries(Object.entries(r.parts).map(([k, v]) => [k, Math.round(v)])), qs: r.qs, qe: r.qe, PhiT: Math.round(r.PhiT), PhiV: Math.round(r.PhiV), Phi: Math.round(r.Phi), Aact: r.Aact != null ? f1(r.Aact) : undefined, sp: r.sp, cov: r.cov, qNeed: r.qNeed != null ? Math.round(r.qNeed) : undefined, qCap: r.qCap != null ? Math.round(r.qCap) : undefined, short: r.short != null ? Math.round(r.short) : 0 }));
+    const warn = [];
+    if (flow != null) rooms.filter((r) => r.short > 50).forEach((r) => warn.push({ room: r.id, level: r.level, W: r.short, msg: `${r.name}: grindinis šildymas atiduoda tik ~${Math.round(r.qCap * (r.Aact || r.A))} W iš ${r.Phi} W (reikia ${r.qNeed} W/m², grindys duoda ≤ ${r.qCap} W/m²) – daug stiklo ar mažas grindų plotas. Reikia papildomo radiatoriaus ~${Math.ceil(r.short / 50) * 50} W arba šiltesnių langų.` }));
+    return { te: HL.te, kW: f1(HL.kW), PhiT: Math.round(HL.PhiT), PhiV: Math.round(HL.PhiV), eta: HL.eta, nInf: HL.nInf, u: HL.u, flow, src, rooms, warn, extraRads: warn.length };
+  }
   function genHeat(C) {
     const { L, U } = C;
     const items = [], raw = [], notes = [];
     const add = (o) => { const q = Object.assign({ id: uid('h'), k: 'pt' }, o); items.push(q); return q; };
     if (((N.HEATING || {})[U.heat] || {}).noFloor) {
       notes.push('Pasirinkti šilumos siurbliai oras–oras: grindinio šildymo ir radiatorių nėra, karštam vandeniui – elektrinis vandens šildytuvas.');
-      return { items, sum: { emit: 'air', loops: 0, manifolds: 0, rads: 0, thermo: 0, kW: Math.round(C.levels.reduce((s, li) => s + L[li].rooms.filter((R) => !NOHEAT.has(R.type)).reduce((a, R) => a + R.area, 0), 0) * 0.045 * 10) / 10 }, notes };
+      const HLa = heatLoss(C, C.ventItems);
+      const srcA = sizeSource(HLa, C);
+      return { items, sum: { emit: 'air', loops: 0, manifolds: 0, rads: 0, thermo: 0, kW: Math.round(HLa.kW * 10) / 10, loss: lossSum(HLa, null, srcA) }, notes };
     }
     const emit = U.emit === 'rad' ? 'rad' : 'ufh';
+    const HL = heatLoss(C, C.ventItems);
+    const byRoom = new Map(HL.rooms.map((x) => [x.id, x]));
+    const flow = emit === 'ufh' ? sizeUFH(HL) : 45;
+    const src = sizeSource(HL, C);
     let loops = 0, loopLen = 0, heated = 0, mans = 0, rads = 0, radPipe = 0, thermo = 0, kn = 0;
     C.levels.forEach((li) => {
       const rooms = L[li].rooms.filter((R) => !NOHEAT.has(R.type) && R.area > 1.5);
@@ -1381,7 +1558,7 @@
           tg.push({ key: R.r.id, pt: entry, R });
         } else {
           const wins = R.ops.filter((q) => q.o.kind === 'window' && q.e.ext).sort((a, b) => b.o.w - a.o.w).slice(0, R.area > 25 ? 2 : 1);
-          const W = R.area * 50;
+          const W = Math.max(150, Math.round((byRoom.get(R.r.id) || {}).Phi || R.area * 50));
           const spots = wins.length ? wins.map((w) => ({ e: w.e, s: w.s })) : (() => { const e = (R.edges.filter((x) => x.ext).length ? R.edges.filter((x) => x.ext) : R.edges).slice().sort((a, b) => b.len - a.len)[0]; return [{ e, s: e.len / 2 }]; })();
           spots.forEach((sp, i) => {
             const len = N.clamp(Math.round(W / spots.length / 4.5 / 10) * 10, 40, 200);
@@ -1401,9 +1578,10 @@
       if (emit === 'ufh') {
         let nl = 0;
         rooms.forEach((R) => {
-          const sp = R.T.wet ? 0.1 : 0.15;
+          const hr = byRoom.get(R.r.id) || {};
+          const sp = (hr.sp || (R.T.wet ? 10 : 15)) / 100;
           const path = (T0.plen[R.r.id] || 0) / 100;
-          const len = R.area / sp + 2 * path;
+          const len = (hr.Aact || R.area) / sp + 2 * path;
           const n = Math.max(1, Math.ceil(len / 100));
           const ring = insetPoly(R, 18);
           const first = kn + 1;
@@ -1411,7 +1589,7 @@
           nl += n;
           loops += n;
           loopLen += len;
-          add({ t: 'loop', level: li, room: R.r.id, x: r1(R.lp[0]), y: r1(R.lp[1]), pts: ring, inner: insetPoly(R, 18 + Math.min(60, Math.sqrt(R.area) * 9)), len: Math.round(len), n, k0: first });
+          add({ t: 'loop', level: li, room: R.r.id, x: r1(R.lp[0]), y: r1(R.lp[1]), pts: ring, inner: insetPoly(R, 18 + Math.min(60, Math.sqrt(R.area) * 9)), len: Math.round(len), n, k0: first, sp: Math.round(sp * 100) });
         });
         hm.loops = nl;
       } else {
@@ -1421,10 +1599,12 @@
     });
     const lines = mergeLines(raw);
     if (emit === 'ufh') radPipe = 0;
-    const kW = Math.round(heated * 0.045 * 10) / 10;
-    notes.push(emit === 'ufh' ? 'Grindinio šildymo žiedas – ne ilgesnis kaip 100 m, vamzdžių žingsnis 15 cm (vonioje 10 cm). Kiekvienam kambariui – termostatas.' : 'Radiatoriai po langais, termostatinės galvos kiekviename radiatoriuje. Dydis parinktas žemos temperatūros (45/35 °C) šilumos siurbliui.');
-    notes.push(`Apytikslis šilumos poreikis ~${N.fmtN(kW, 1)} kW (A++ namas, ~45 W/m²).`);
-    return { items: items.concat(lines), sum: { emit, loops, loopLen: Math.round(loopLen), heated: Math.round(heated), manifolds: mans, rads, radPipe: Math.round(radPipe), thermo, kW }, notes };
+    const kW = Math.round(HL.kW * 10) / 10;
+    const LS = lossSum(HL, emit === 'ufh' ? flow : null, src);
+    notes.push(emit === 'ufh' ? `Grindinio šildymo žiedas – ne ilgesnis kaip 100 m, vamzdžių žingsnis 10–20 cm pagal patalpos nuostolius, tiekimo temperatūra ${flow}/${flow - Eng.HEAT_DESIGN.dT} °C. Kiekvienam kambariui – termostatas.` : 'Radiatoriai po langais, termostatinės galvos kiekviename radiatoriuje. Galia – pagal patalpos šilumos nuostolius, žemos temperatūros (45/35 °C) šilumos siurbliui.');
+    notes.push(`Šilumos nuostoliai pagal EN 12831 (supaprastintai): ${N.fmtN(kW, 1)} kW, kai lauke ${HL.te} °C. Šilumos šaltinis – ${src.size} kW (su karštu vandeniu ir 10 % atsarga).`);
+    LS.warn.forEach((w) => notes.push(w.msg));
+    return { items: items.concat(lines), sum: { emit, loops, loopLen: Math.round(loopLen), heated: Math.round(heated), manifolds: mans, rads, radPipe: Math.round(radPipe), thermo, kW, loss: LS }, notes };
   }
 
   /* ================= GENERAVIMAS ================= */
@@ -1453,6 +1633,7 @@
     const unit = C.U.recup ? ventUnit(C) : null;
     const plumb = genPlumb(C, src);
     const vent = genVent(C, unit);
+    C.ventItems = vent.items;
     const heat = genHeat(C);
     const elec = genElec(C, { src, unit, keep, vent: vent.items });
     return {
@@ -1596,6 +1777,17 @@
     } else {
       L('INZ-77', hs.manifolds || 0, 'Grindinio šildymo kolektoriai su siurblio grupe');
       L('INZ-78', hs.thermo || 0, 'Kambarių termostatai su pavaromis');
+    }
+    // pagal šilumos nuostolius: tankesnis grindinio šildymo žingsnis, papildomi radiatoriai, didesnis šilumos siurblys
+    const LS = hs.loss;
+    if (LS) {
+      if (hs.emit === 'ufh') {
+        const ext10 = LS.rooms.filter((r) => r.sp === 10).reduce((s2, r) => s2 + (r.Aact || r.A) * (1 / 0.1 - 1 / 0.15), 0);
+        L('INZ-85', ext10, 'Grindinio šildymo vamzdis – tankesnis žingsnis 10 cm (priedas)');
+        L('INZ-21', LS.extraRads || 0, 'Papildomi radiatoriai (grindys nepadengia nuostolių)');
+      }
+      const HSd = N.HEATING[utilities(p).heat] || {};
+      if (HSd.ambient && !HSd.noFloor && LS.src && LS.src.extra > 0) L('INZ-86', LS.src.extra, `Šilumos siurblio galios priedas (${LS.src.size} kW vietoj ${Eng.HEAT_DESIGN.hpBase} kW)`);
     }
     all.filter((a) => a.stage).forEach((a) => L(a.id, a.qty, a.name, { mult: a.mult, stage: a.stage }));
     // lauko tinklų tranšėjos (sklypas)
@@ -2345,6 +2537,25 @@
     return h + '</g>';
   };
   /** Skydelio santrauka. */
+  /** Šilumos nuostolių lentelė skydelyje (dabartinis aukštas). */
+  function lossHTML(app, hs) {
+    const LS = hs && hs.loss;
+    if (!LS) return '';
+    const HD = Eng.HEAT_DESIGN;
+    const src = LS.src || {};
+    const isHP = (N.HEATING[utilities(app.p).heat] || {}).ambient;
+    let h = `<details class="engdet" open><summary>Šilumos nuostoliai (EN 12831, supaprastintai)</summary>`;
+    h += `<div class="kpi"><div class="hi"><b>${N.fmtN(LS.kW, 1)} kW</b><span>nuostoliai, kai lauke ${LS.te} °C</span></div><div><b>${src.size || '—'} kW</b><span>${isHP ? 'šilumos siurblys' : 'šilumos šaltinis'}</span></div>${LS.flow ? `<div><b>${LS.flow}/${LS.flow - HD.dT} °C</b><span>grindinio tiekimas</span></div>` : ''}</div>`;
+    const rs = LS.rooms.filter((r) => r.level === app.level);
+    if (rs.length) {
+      h += `<table class="engtbl"><tr><th>Patalpa</th><th title="Vidaus temperatūra">°C</th><th title="Perdavimas per atitvaras">Perd.</th><th title="Vėdinimas ir infiltracija">Vėd.</th><th>W</th><th>W/m²</th>${LS.flow ? '<th title="Grindinio šildymo vamzdžių žingsnis">Žingsn.</th>' : ''}</tr>`;
+      rs.forEach((r) => { h += `<tr${r.short > 50 ? ' style="color:#c62828"' : ''}><td>${esc(r.name)}${r.heated ? '' : ' <span class="mu">(nešild.)</span>'}</td><td>${r.ti}</td><td>${r.PhiT}</td><td>${r.PhiV}</td><td><b>${r.Phi}</b></td><td>${Math.round(r.Phi / Math.max(0.5, r.A))}</td>${LS.flow ? `<td>${r.sp ? r.sp + ' cm' : ''}</td>` : ''}</tr>`; });
+      h += '</table>';
+    }
+    LS.warn.forEach((w) => { h += `<div class="warn" style="margin-top:6px">${esc(w.msg)}</div>`; });
+    h += `<p class="mu" style="font-size:12px">Perdavimas: sienos U ${N.fmtN(LS.u.wall, 3)}, stogas ${N.fmtN(LS.u.roof, 3)}, grindys ${N.fmtN(LS.u.floor, 3)} W/(m²·K) (kaip energiniame naudingume), langai pagal rėmą, šiluminiai tilteliai +${N.fmtN(LS.u.bridge, 2)} W/(m²·K). Vėdinimas ${LS.eta ? `su rekuperacija ${Math.round(LS.eta * 100)} %` : 'natūralus 0,5 1/h'}, infiltracija ${N.fmtN(LS.nInf, 2)} 1/h. Vidaus 20 °C, vonioje 24 °C. ${isHP ? 'Šilumos siurblio' : 'Šaltinio'} galia – nuostoliai ir karštas vanduo (${src.persons} žm. × ${N.fmtN(HD.dhwPer, 2)} kW) su 10 % atsarga.</p></details>`;
+    return h;
+  }
   function trenchHTML(app) {
     const T = Eng.trenches(app.p);
     if (!T || !T.routes.length) return '';
@@ -2579,6 +2790,9 @@
       const n = E.filter((q) => q.room === r.id && q.t === 'socket' && (q.z || 0) >= 90).reduce((s2, q) => s2 + (q.n || 1), 0);
       if (n < 4) out.push({ lvl: 'warn', msg: `${rn(r)}: virš stalviršio tik ${n} ${pl(n, 'lizdas', 'lizdai', 'lizdų')} (rekomenduojama ≥ 4).` });
     }));
+    // šildymas: grindys nepadengia nuostolių
+    const LSc = d.sum && d.sum.heat && d.sum.heat.loss;
+    if (LSc) LSc.warn.forEach((w) => out.push({ lvl: 'warn', msg: w.msg }));
     // lubų koordinavimas: šviestuvai, detektoriai ir difuzoriai
     levels.forEach((li) => Eng.ceilingConflicts(p, li, d).forEach((c) => out.push(c)));
     if (B) out.push({ lvl: 'info', msg: `Rekomenduojamas įvadas 3×${B.main} A (≈ ${N.fmtN(B.mainKW, 1)} kW), skaičiuojamoji galia ${N.fmtN(B.demand, 1)} kW.` });
@@ -2658,6 +2872,7 @@
     else h += `<div><h2>Natūrali ventiliacija</h2><p class="mu">Ventiliacijos kanalų drėgnose patalpose: ${vs.shafts || 0}, tiekimo vožtuvų languose: ${vs.inlets || 0}.</p><div class="warn">Be rekuperacijos sunku pasiekti A++. Įjunkite ją žingsnyje „Išorė ir aplinka“.</div></div>`;
     if (hs.emit === 'air') h += `<div><h2>Šildymas</h2><p class="mu">Šilumos siurbliai oras–oras šildo patalpas tiesiogiai – vamzdynų nėra. Šilumos poreikis ~${N.fmtN(hs.kW || 0, 1)} kW.</p></div>`;
     else h += `<div><h2>Šildymas</h2><div class="kpi"><div class="hi"><b>${hs.emit === 'rad' ? hs.rads || 0 : hs.loops || 0}</b><span>${hs.emit === 'rad' ? pl(hs.rads || 0, 'radiatorius', 'radiatoriai', 'radiatorių') : pl(hs.loops || 0, 'žiedas', 'žiedai', 'žiedų')}</span></div><div><b>${hs.manifolds || 0}</b><span>${pl(hs.manifolds || 0, 'kolektorius', 'kolektoriai', 'kolektorių')}</span></div><div><b>${N.fmtN(hs.kW || 0, 1)} kW</b><span>šilumos poreikis</span></div></div></div>`;
+    h += lossHTML(app, hs);
     // kambariai šiame aukšte
     const rooms = indoor(p, app.level);
     if (rooms.length) {

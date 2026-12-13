@@ -198,6 +198,7 @@
       z0: isFinite(v('sv-z0')) ? v('sv-z0') : null, north: !!(f.querySelector('#sv-n') || {}).checked,
     };
   }
+  let pendingGeo = null; // sklypo platuma/ilguma iš LKS-94 koordinačių (saulės padėčiai)
   function apply(app, S, o) {
     const p = app.p, s = (p.site = p.site || {});
     const R = build(app, S, o);
@@ -206,6 +207,7 @@
     s.slope = 'survey';
     if (R.poly && R.poly.length >= 3) { s.poly = R.poly; N.siteSync(p); }
     if (o.north) s.north = ((Math.round(o.rot) % 360) + 360) % 360;
+    if (pendingGeo) { s.geo = { lat: +pendingGeo.lat.toFixed(6), lon: +pendingGeo.lon.toFixed(6) }; pendingGeo = null; }
     app.commit();
     app.plan.fit();
     app.toast(`Importuota: ${R.pts.length} aukščio taškų${R.poly ? ', sklypas ' + N.fmtN(N.siteArea(p) / 100, 1) + ' a' : ''}.`);
@@ -268,7 +270,9 @@
     rows.forEach((r) => L.push('10', r.e.toFixed(3), '20', r.n.toFixed(3)));
     rows.filter((r) => r.z != null).forEach((r) => L.push('0', 'POINT', '8', 'TASKAI', '10', r.e.toFixed(3), '20', r.n.toFixed(3), '30', r.z.toFixed(3)));
     L.push('0', 'ENDSEC', '0', 'EOF');
-    return { dxf: L.join('\n'), n: rows.length, z: rows.filter((r) => r.z != null).length };
+    const cx = rows.reduce((t, r) => t + r.n, 0) / rows.length, cy = rows.reduce((t, r) => t + r.e, 0) / rows.length;
+    const geo = N.Sun && cx > 5.8e6 && cx < 6.3e6 && cy > 2e5 && cy < 7.5e5 ? N.Sun.lks2wgs(cx, cy) : null;
+    return { dxf: L.join('\n'), n: rows.length, z: rows.filter((r) => r.z != null).length, geo };
   };
   N.Survey.coords = (app) => {
     const ex = '1  6061234.56  581234.12\n2  6061260.10  581240.55\n3  6061252.33  581275.90\n4  6061226.80  581269.40';
@@ -279,6 +283,7 @@
       const t = f.querySelector('#lks-t').value;
       const R = N.Survey.coordsToDXF(t);
       if (!R) { app.toast('Reikia bent 3 taškų su X ir Y koordinatėmis.'); return; }
+      pendingGeo = R.geo;
       setTimeout(() => openText(app, R.dxf, `${R.n} ribų taškai (LKS-94)`), 50);
     });
   };

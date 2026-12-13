@@ -92,12 +92,13 @@
     ['fasadai', 'Fasadai'],
     ['pjuviai', 'Pjūviai ir pamatų planas'],
     ['isklotines', 'Virtuvės ir vonios išklotinės'],
+    ['mazgai', 'Statybiniai mazgai 1:10'],
     ['spalvoti', 'Spalvoti fasadai su šešėliais'],
     ['samata', 'Sąmata'],
     ['normos', 'Plotai, energija ir normos'],
     ['inzinerija', 'Inžinerinės sistemos'],
   ];
-  const DEF = { format: 'a4', galerija: true, planai: true, apdaila: true, fasadai: true, pjuviai: true, isklotines: true, spalvoti: false, samata: true, normos: true, inzinerija: true };
+  const DEF = { format: 'a4', galerija: true, planai: true, apdaila: true, fasadai: true, pjuviai: true, isklotines: true, mazgai: true, spalvoti: false, samata: true, normos: true, inzinerija: true };
   N.pdfOptions = () => { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem('pdfOpts') || '{}')); } catch (e) { return Object.assign({}, DEF); } };
   /** Parinkčių langas prieš eksportą. Grąžina parinktis arba null (atšaukta). */
   N.pdfDialog = (app) => new Promise((resolve) => {
@@ -586,7 +587,7 @@
       const D = N.Drawings, PXMM = A3 ? 4.6 : 5.5;
       const bw = box ? box.w : W - 2 * M, bh = box ? box.h : H - 40 * K;
       let S = 400;
-      for (const s of (kind === 'int' ? [20, 25, 50, 75] : []).concat([50, 100, 150, 200, 250, 300, 400])) {
+      for (const s of (kind === 'int' ? [20, 25, 50, 75] : kind === 'det' ? [10, 15, 20] : []).concat([50, 100, 150, 200, 250, 300, 400])) {
         const r = D.contentSVG(p, kind, arg, { S: s, pxPerCm: 1, padMm: 1, color: kind === 'elev' && opts.spalvoti, widthMm: bw - 4 });
         if ((r.w * 10) / s <= bw && (r.h * 10) / s <= bh) { S = s; break; }
       }
@@ -632,6 +633,19 @@
           first = false;
         }
       } catch (e) { console.error('Išklotinės PDF', e); }
+    }
+    if (N.Details && opts.mazgai && hasRooms) {
+      try {
+        let first = true;
+        for (const k of N.Details.list(p)) {
+          page(N.Details.title(p, k), 'Tipinis mazgas iš projekto konstrukcijų: sluoksniai ir storiai (mm), U vertės, šilumos tilteliai. Tikslinti konstruktoriui.', first ? 'Statybiniai mazgai' : null);
+          first = false;
+          await drawingPage('det', k, '', '', null, { x: M, y: 28 * K, w: W - 2 * M, h: H - 56 * K });
+          const DK = N.Drawings.kinds.det, notes = DK.notes(p, k, DK.build(p, k, 10).info);
+          let ny = H - 25 * K;
+          notes.forEach((t) => { const warn = t.startsWith('⚠'); setF(8, warn, warn ? [212, 53, 28] : MUT); doc.splitTextToSize(lt(t.replace('⚠ ', '! ').replace(/Ψ/g, 'psi').replace(/≈/g, '~').replace(/≤/g, '<=')), W - 2 * M).slice(0, 2).forEach((l) => { if (ny < H - 11 * K) { doc.text(l, M, ny); ny += 3.8 * FK; } }); });
+        }
+      } catch (e) { console.error('Mazgai PDF', e); }
     }
 
     /* 8. Sąmata */

@@ -935,6 +935,30 @@
     if (r.type === 'bath') return { mat: 'tile-white-big', h: 'full' };
     return { mat: 'tile-white-big', h: 120 };
   }
+  /** Sienos pusės atkarpos [s0, s1] padalijimas pagal gretimą kambarį (žingsnis 20 cm, ribos tikslinamos iki 0,5 cm). */
+  function finishSegs(rooms, w, u, n, sg, t, s0, s1, room0) {
+    const off = t / 2 + 15;
+    const at = (s) => roomAt(rooms, [w.a[0] + u[0] * s + n[0] * sg * off, w.a[1] + u[1] * s + n[1] * sg * off]);
+    const a = s0 + 1, b = s1 - 1;
+    if (b - a < 40) return [{ s0, s1, room: room0 }];
+    const out = [];
+    let cs = s0, cr = at(a), prevS = a;
+    const step = 20;
+    for (let s = a + step; ; s += step) {
+      const ss = Math.min(s, b);
+      const r = at(ss);
+      if (r !== cr) {
+        let lo = prevS, hi = ss;
+        while (hi - lo > 0.5) { const m = (lo + hi) / 2; if (at(m) === cr) lo = m; else hi = m; }
+        out.push({ s0: cs, s1: (lo + hi) / 2, room: cr });
+        cs = (lo + hi) / 2; cr = r;
+      }
+      prevS = ss;
+      if (ss >= b) break;
+    }
+    out.push({ s0: cs, s1, room: cr });
+    return out;
+  }
   function wallMatId(r) {
     if (r.wall) return r.wall;
     if (r.type === 'sauna') return 'ceil-wood-light';
@@ -1101,12 +1125,18 @@
           if (room) {
             const top = Math.min(pc.y1, L.height);
             const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
-            const tile = r_tile(room);
-            if (tile) {
-              const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
-              quad(pc.y0, Math.min(top, th), finMat(tile.mat), m2);
-              quad(Math.max(pc.y0, th), top, finMat(wallMatFor(room, w)), m2);
-            } else quad(pc.y0, top, finMat(wallMatFor(room, w)), m2);
+            // ilga siena gali ribotis su keliais kambariais – apdaila dalijama pagal kambarį kiekvienoje atkarpoje
+            for (const sgm of finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room)) {
+              const rm = sgm.room;
+              const qd = (yy0, yy1, mat, mm) => { const s0 = pc.s0, s1 = pc.s1; pc.s0 = sgm.s0; pc.s1 = sgm.s1; quad(yy0, yy1, mat, mm || m2); pc.s0 = s0; pc.s1 = s1; };
+              if (!rm) { if (w.ext && !basement) qd(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) }); continue; }
+              const tile = r_tile(rm);
+              if (tile) {
+                const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+                qd(pc.y0, Math.min(top, th), finMat(tile.mat));
+                qd(Math.max(pc.y0, th), top, finMat(wallMatFor(rm, w)));
+              } else qd(pc.y0, top, finMat(wallMatFor(rm, w)));
+            }
           } else if (w.ext && !basement) {
             quad(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
           } else if (w.ext && basement) {
@@ -4494,6 +4524,7 @@
   /** Saulės padėtis Lietuvoje (55° š. pl., 24° r. ilg.) pagal laikrodžio valandą (vasaros laikas IV–X). */
   function solarPos(hour, month, lat = 55) {
     const m = N.clamp(Math.round(month) || 6, 1, 12);
+    if (N.Sun) { const g = N.Sun.site(N.App && N.App.p); return N.Sun.pos(MID_DOY[m - 1], hour, g.lat, g.lon); } // tikslus (sun.js)
     const dec = 23.44 * Math.sin((2 * Math.PI * (284 + MID_DOY[m - 1])) / 365) * D2R;
     const solarHour = hour - (m >= 4 && m <= 10 ? 1.4 : 0.4);
     const H = (solarHour - 12) * 15 * D2R;
@@ -6340,15 +6371,24 @@
           if (w.kind === 'fence') continue;
           const pr = G.proj(w.a, w.b, pt);
           if (pr.t < -0.02 || pr.t > 1.02) continue;
-          if (!best || pr.d < best.d) best = { d: pr.d, w };
+          if (!best || pr.d < best.d) best = { d: pr.d, w, pr };
         }
         if (!best || best.d > best.w.t / 2 + 25) return null;
         const w = best.w, Lw = G.dist(w.a, w.b);
         const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], wn = [-u[1], u[0]];
         const sg = n.x * wn[0] + n.z * wn[1] >= 0 ? 1 : -1;
-        const mid = [w.a[0] + u[0] * Lw / 2, w.a[1] + u[1] * Lw / 2], off = w.t / 2 + 15;
-        const room = roomAtPt(p, li, [mid[0] + wn[0] * off * sg, mid[1] + wn[1] * off * sg], false);
-        return { kind: 'wall', w, sg, li, room, ext: !room || N.isOutdoor(room) };
+        // kambarys ties spustelėjimo vieta (ilga siena gali ribotis su keliais kambariais)
+        const sAt = N.clamp(best.pr.t, 0, 1) * Lw, off = w.t / 2 + 15;
+        const at = [w.a[0] + u[0] * sAt, w.a[1] + u[1] * sAt];
+        const room = roomAtPt(p, li, [at[0] + wn[0] * off * sg, at[1] + wn[1] * off * sg], false);
+        let s0 = 0, s1 = Lw;
+        const idx = room ? N.roomSideIdx(room, w.a, w.b) : -1;
+        if (idx >= 0) {
+          const ea = room.pts[idx], eb = room.pts[(idx + 1) % room.pts.length];
+          const ta = (ea[0] - w.a[0]) * u[0] + (ea[1] - w.a[1]) * u[1], tb = (eb[0] - w.a[0]) * u[0] + (eb[1] - w.a[1]) * u[1];
+          s0 = Math.max(0, Math.min(ta, tb)); s1 = Math.min(Lw, Math.max(ta, tb));
+        }
+        return { kind: 'wall', w, sg, li, room, ext: !room || N.isOutdoor(room), s0, s1 };
       }
       return null;
     }
@@ -6489,7 +6529,7 @@
 
   /* ---------- 4. Paryškinimas po žymekliu ---------- */
   P._hoverSet = function (hit) {
-    const key = !hit ? '' : hit.kind === 'item' ? 'i' + hit.id : hit.kind === 'wall' ? 'w' + (hit.w.id || hit.w.a + hit.w.b) + hit.sg + hit.li : hit.kind + hit.room.id;
+    const key = !hit ? '' : hit.kind === 'item' ? 'i' + hit.id : hit.kind === 'wall' ? 'w' + (hit.w.id || hit.w.a + hit.w.b) + hit.sg + hit.li + (hit.room ? hit.room.id : '') : hit.kind + hit.room.id;
     const pm = this._paint && this._paint.mat;
     const k2 = key + '|' + (pm || '');
     if (k2 === this._hovKey) return;
@@ -6525,14 +6565,16 @@
       const L = N.getLevel(p, hit.li) || { height: 270, slab: 25 };
       const z0 = M(N.levelZ(p, hit.li)), z1 = z0 + M(hit.ext ? L.height + (L.slab || 0) : L.height);
       const k = w.t / 2 + 0.8;
-      const P0 = [w.a[0] + n[0] * k, w.a[1] + n[1] * k], P1 = [w.b[0] + n[0] * k, w.b[1] + n[1] * k];
+      const s0 = hit.s0 != null ? hit.s0 : 0, s1 = hit.s1 != null ? hit.s1 : Lw;
+      const P0 = [w.a[0] + u[0] * s0 + n[0] * k, w.a[1] + u[1] * s0 + n[1] * k], P1 = [w.a[0] + u[0] * s1 + n[0] * k, w.a[1] + u[1] * s1 + n[1] * k];
       const geo = new T.BufferGeometry();
       geo.setAttribute('position', new T.Float32BufferAttribute([M(P0[0]), z0, M(P0[1]), M(P1[0]), z0, M(P1[1]), M(P1[0]), z1, M(P1[1]), M(P0[0]), z1, M(P0[1])], 3));
       geo.setIndex([0, 1, 2, 0, 2, 3]);
       const m = new T.Mesh(geo, basic());
       m.userData.own = true;
       g.add(m);
-      const ln = new T.LineLoop(geo.clone(), new T.LineBasicMaterial({ color: colr }));
+      const lg = geo.clone(); lg.setIndex(null);
+      const ln = new T.LineLoop(lg, new T.LineBasicMaterial({ color: colr }));
       ln.userData.own = true;
       g.add(ln);
       return;

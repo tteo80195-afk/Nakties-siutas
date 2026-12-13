@@ -141,6 +141,7 @@
   /** Saulės padėtis Lietuvoje (55° š. pl., 24° r. ilg.) pagal laikrodžio valandą (vasaros laikas IV–X). */
   function solarPos(hour, month, lat = 55) {
     const m = N.clamp(Math.round(month) || 6, 1, 12);
+    if (N.Sun) { const g = N.Sun.site(N.App && N.App.p); return N.Sun.pos(MID_DOY[m - 1], hour, g.lat, g.lon); } // tikslus (sun.js)
     const dec = 23.44 * Math.sin((2 * Math.PI * (284 + MID_DOY[m - 1])) / 365) * D2R;
     const solarHour = hour - (m >= 4 && m <= 10 ? 1.4 : 0.4);
     const H = (solarHour - 12) * 15 * D2R;

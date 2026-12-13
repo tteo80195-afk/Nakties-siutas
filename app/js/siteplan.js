@@ -43,6 +43,7 @@
   const SUN_DAYS = { mar: { doy: 80, name: 'kovo 21 d.', month: 3 }, jun: { doy: 172, name: 'birželio 21 d.', month: 6 }, dec: { doy: 355, name: 'gruodžio 21 d.', month: 12 } };
   /** Saulės padėtis Lietuvoje (vasaros laikas – kovo pabaiga–spalio pabaiga): {alt, az} laipsniais, az nuo šiaurės pagal laikrodį. */
   function sunAt(doy, hour, lat = 55) {
+    if (N.Sun) { const g = N.Sun.site(N.App && N.App.p); return N.Sun.pos(doy, hour, g.lat, g.lon); } // tikslus (sun.js)
     const dec = 23.44 * Math.sin((2 * Math.PI * (284 + doy)) / 365) * D2R;
     const dst = doy >= 87 && doy <= 300;
     const H = (hour - (dst ? 1.4 : 0.4) - 12) * 15 * D2R, phi = lat * D2R;

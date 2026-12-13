@@ -13,6 +13,30 @@
     if (r.type === 'bath') return { mat: 'tile-white-big', h: 'full' };
     return { mat: 'tile-white-big', h: 120 };
   }
+  /** Sienos pusės atkarpos [s0, s1] padalijimas pagal gretimą kambarį (žingsnis 20 cm, ribos tikslinamos iki 0,5 cm). */
+  function finishSegs(rooms, w, u, n, sg, t, s0, s1, room0) {
+    const off = t / 2 + 15;
+    const at = (s) => roomAt(rooms, [w.a[0] + u[0] * s + n[0] * sg * off, w.a[1] + u[1] * s + n[1] * sg * off]);
+    const a = s0 + 1, b = s1 - 1;
+    if (b - a < 40) return [{ s0, s1, room: room0 }];
+    const out = [];
+    let cs = s0, cr = at(a), prevS = a;
+    const step = 20;
+    for (let s = a + step; ; s += step) {
+      const ss = Math.min(s, b);
+      const r = at(ss);
+      if (r !== cr) {
+        let lo = prevS, hi = ss;
+        while (hi - lo > 0.5) { const m = (lo + hi) / 2; if (at(m) === cr) lo = m; else hi = m; }
+        out.push({ s0: cs, s1: (lo + hi) / 2, room: cr });
+        cs = (lo + hi) / 2; cr = r;
+      }
+      prevS = ss;
+      if (ss >= b) break;
+    }
+    out.push({ s0: cs, s1, room: cr });
+    return out;
+  }
   function wallMatId(r) {
     if (r.wall) return r.wall;
     if (r.type === 'sauna') return 'ceil-wood-light';
@@ -179,12 +203,18 @@
           if (room) {
             const top = Math.min(pc.y1, L.height);
             const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
-            const tile = r_tile(room);
-            if (tile) {
-              const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
-              quad(pc.y0, Math.min(top, th), finMat(tile.mat), m2);
-              quad(Math.max(pc.y0, th), top, finMat(wallMatFor(room, w)), m2);
-            } else quad(pc.y0, top, finMat(wallMatFor(room, w)), m2);
+            // ilga siena gali ribotis su keliais kambariais – apdaila dalijama pagal kambarį kiekvienoje atkarpoje
+            for (const sgm of finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room)) {
+              const rm = sgm.room;
+              const qd = (yy0, yy1, mat, mm) => { const s0 = pc.s0, s1 = pc.s1; pc.s0 = sgm.s0; pc.s1 = sgm.s1; quad(yy0, yy1, mat, mm || m2); pc.s0 = s0; pc.s1 = s1; };
+              if (!rm) { if (w.ext && !basement) qd(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) }); continue; }
+              const tile = r_tile(rm);
+              if (tile) {
+                const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
+                qd(pc.y0, Math.min(top, th), finMat(tile.mat));
+                qd(Math.max(pc.y0, th), top, finMat(wallMatFor(rm, w)));
+              } else qd(pc.y0, top, finMat(wallMatFor(rm, w)));
+            }
           } else if (w.ext && !basement) {
             quad(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
           } else if (w.ext && basement) {

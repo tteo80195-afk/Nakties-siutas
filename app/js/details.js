@@ -283,8 +283,10 @@
     // nuorodos
     wallCallout(out, c, zTop - 12, xL - 4);
     stackCallout(out, F.FL, F.fo, c.T + 62, 0, [c.T + 62 + 6, zTop + 4], 1);
-    callout(out, [[c.xI0 + (c.xS0 - c.xI0) / 2, (F.zXb + TER) / 2]], [xL - 4, (F.zXb + TER) / 2 + 8], ['Cokolio šiltinimas XPS ' + fmtMM(c.xS0 - c.xI0) + ' mm', 'iki ' + (F.fnd === 'PAM-02' ? 'plokštės apačios' : 'pamato pado')], -1);
-    callout(out, [[c.xS0, F.zW0]], [xL - 4, F.zW0 + 2], ['Horizontali ir vertikali', 'hidroizoliacija'], -1);
+    const zH = Math.min(F.zW0 + 2, zTop - 12 - c.W.length * out.u(3.1) - out.u(4));
+    if (F.fnd !== 'PAM-02') callout(out, [[c.xS0, F.zW0]], [xL - 4, zH], ['Horizontali ir vertikali', 'hidroizoliacija'], -1);
+    const zC = Math.min((F.zXb + TER) / 2 + 8, zH - out.u(F.fnd !== 'PAM-02' ? 12 : 0));
+    callout(out, [[c.xI0 + (c.xS0 - c.xI0) / 2, Math.min(TER - 10, zC)]], [xL - 4, zC], ['Cokolio šiltinimas XPS ' + fmtMM(c.xS0 - c.xI0) + ' mm', 'iki ' + (F.fnd === 'PAM-02' ? 'plokštės apačios' : 'pamato pado')], -1);
     // šilumos tiltelis
     const psi = PSI[F.fnd];
     if (F.fnd === 'PAM-01') {
@@ -302,7 +304,7 @@
     levelMark(out, xL + 8, TER, lvTxt(TER), true);
     F.marks.forEach((m) => levelMark(out, c.xS0 + F.fw + 26, m.z, lvTxt(m.z), true, m.t));
     const e = energyOf(p);
-    infoBox(out, c.T + 8, -95, ['Šilumos perdavimas', 'Siena U = ' + fU(e && e.uWall) + ' W/(m²·K)', 'Grindys U = ' + fU(e && e.uFloor) + ' W/(m²·K)', 'Pamato mazgas Ψ ≈ ' + (psi != null ? psi.toFixed(2).replace('.', ',') : '–') + ' W/(m·K)']);
+    infoBox(out, xL + 3, -84, ['Šilumos perdavimas', 'Siena U = ' + fU(e && e.uWall) + ' W/(m²·K)', 'Grindys U = ' + fU(e && e.uFloor) + ' W/(m²·K)', 'Pamato mazgas Ψ ≈ ' + (psi != null ? psi.toFixed(2).replace('.', ',') : '–') + ' W/(m·K)']);
     return { out, info: { warn, e, layers: { wall: c.W, floor: F.FL } } };
   }
 

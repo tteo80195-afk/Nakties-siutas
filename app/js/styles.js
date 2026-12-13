@@ -182,7 +182,10 @@
     for (let i = 0; i < n; i++) {
       const p = r.pts[i], q = r.pts[(i + 1) % n];
       const le = G.dist(p, q); if (le < 1) continue;
-      const pa = G.proj(p, q, a), pb = G.proj(p, q, b);
+      // statmenas atstumas iki kraštinės tiesės (siena gali būti ilgesnė už kraštinę – bendra keliems kambariams)
+      const ux = (q[0] - p[0]) / le, uy = (q[1] - p[1]) / le;
+      const lin = (v) => ({ d: Math.abs((v[0] - p[0]) * uy - (v[1] - p[1]) * ux), t: ((v[0] - p[0]) * ux + (v[1] - p[1]) * uy) / le });
+      const pa = lin(a), pb = lin(b);
       if (pa.d > 3 || pb.d > 3) continue;
       const t0 = Math.min(pa.t, pb.t) * le, t1 = Math.max(pa.t, pb.t) * le;
       const ov = Math.min(le, t1) - Math.max(0, t0);

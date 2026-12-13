@@ -68,7 +68,7 @@
   UI_DPI = { jfif300, png300 };
 
   const UI = (N.DrawingsUI = {
-    app: null, tab: 'elev', side: 'S', sec: 'A', lvl: 0, zoom: 1, cur: null, room: null,
+    app: null, tab: 'elev', side: 'S', sec: 'A', lvl: 0, zoom: 1, cur: null, room: null, det: 'found',
     color: (() => { try { return localStorage.getItem('drwColor') === '1'; } catch (e) { return false; } })(),
 
     state(p) {
@@ -102,7 +102,7 @@
       el.innerHTML = `<header class="drw-hd">
           <h2>Brėžiniai</h2>
           <div class="seg drw-tabs" role="tablist">
-            <button role="tab" data-tab="elev">Fasadai</button><button role="tab" data-tab="sect">Pjūviai</button><button role="tab" data-tab="plan">Planai su matmenimis</button><button role="tab" data-tab="int">Išklotinės</button>
+            <button role="tab" data-tab="elev">Fasadai</button><button role="tab" data-tab="sect">Pjūviai</button><button role="tab" data-tab="plan">Planai su matmenimis</button><button role="tab" data-tab="int">Išklotinės</button><button role="tab" data-tab="det">Mazgai</button>
           </div>
           <div class="drw-act">
             <button class="btn sm" data-dl="svg" title="Šis lapas vektoriniu formatu">Atsisiųsti SVG</button>
@@ -149,6 +149,13 @@
           if (!rooms.some((r) => r.id === this.room)) this.room = rooms[0].id;
           h += '<div class="drw-list">' + rooms.map((r) => `<button class="drw-card drw-lv${r.id === this.room ? ' on' : ''}" data-room="${esc(r.id)}"><span>${esc(r.name || 'Patalpa')}</span><small>${esc(N.levelName(r.level))} · ${N.roomNetArea(p, r).toFixed(1).replace('.', ',')} m²</small></button>`).join('') + '</div>';
         }
+      } else if (this.tab === 'det' && N.Details) {
+        const ks = N.Details.list(p);
+        if (!ks.includes(this.det)) this.det = ks[0];
+        h += '<h3>Statybiniai mazgai</h3><p class="mu">Tipiniai mazgai 1:10 iš jūsų konstrukcijų: sluoksniai su storiais, matmenys, U vertės ir šilumos tilteliai. Keičiasi pakeitus sienas, šiltinimą, pamatus ar stogą.</p>';
+        h += '<div class="drw-list">' + ks.map((k) => { const t = N.Details.title(p, k).split(': '); return `<button class="drw-card drw-lv${this.det === k ? ' on' : ''}" data-det="${k}"><span>${esc(t[1] || t[0])}</span><small>${esc(t[0])}</small></button>`; }).join('') + '</div>';
+        const W = N.Layers.wall(p, 0), e = N.Norms && N.Norms.energy ? N.Norms.energy(p) : null;
+        h += `<p class="mu" style="font-size:12px">Siena: ${W.filter((l) => l.t > 0).map((l) => esc(l.n.toLowerCase()) + ' ' + Math.round(l.t * 10)).join(' + ')} mm${e ? ` · U = ${e.uWall.toFixed(3).replace('.', ',')} W/(m²·K)` : ''}.</p>`;
       } else if (this.tab === 'sect' && D.userSections(p).length) {
         const us = D.userSections(p);
         if (!us.some((s) => s.name === this.sec)) this.sec = us[0].name;
@@ -175,7 +182,7 @@
         h += card('found', 'Pamatų planas', (N.FOUNDATIONS || {})[p.exterior.foundation] || 'Pamatai su ašimis');
         h += '</div>';
       }
-      h += `<div class="note">DXF faile – pamatų, aukštų ir stogo planai, keturi fasadai, pjūviai ir išklotinės (sluoksniai: sienos, užpildas, angos, matmenys, tekstas, baldai, fasadai, pjūviai). Atidaromas AutoCAD, BricsCAD, LibreCAD ir kitose programose.</div>`;
+      h += `<div class="note">DXF faile – pamatų, aukštų ir stogo planai, keturi fasadai, pjūviai, išklotinės ir mazgai (sluoksniai: sienos, užpildas, angos, matmenys, tekstas, baldai, fasadai, pjūviai). Atidaromas AutoCAD, BricsCAD, LibreCAD ir kitose programose.</div>`;
       side.innerHTML = h;
       this.renderSheet();
     },
@@ -197,6 +204,7 @@
     sheetArgs() {
       const p = this.app.p;
       if (this.tab === 'elev') return ['elev', this.side];
+      if (this.tab === 'det') return ['det', this.det || 'found'];
       if (this.tab === 'int') return ['int', this.room || ((N.Drawings.intRooms(p)[0] || {}).id)];
       if (this.tab === 'sect') {
         const us = N.Drawings.userSections(p);
@@ -281,6 +289,7 @@
       if (d.sec) { this.sec = d.sec; return this.render(); }
       if (d.usec) { this.sec = d.usec; this.zoom = 1; return this.render(); }
       if (d.room) { this.room = d.room; this.zoom = 1; return this.render(); }
+      if (d.det) { this.det = d.det; this.zoom = 1; return this.render(); }
       if (d.axis) {
         const st = this.state(p);
         st[this.sec] = N.Drawings.defaultSection(p, d.axis);

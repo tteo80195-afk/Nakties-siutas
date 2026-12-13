@@ -42,7 +42,7 @@ const srv = http.createServer((q, s) => {
   await pg.waitForTimeout(400);
   const st = await pg.evaluate(() => { const p = N.App.p, s = p.site; const g = N.levelGeom(p, 0);
     const P = N.sitePolygon(p), H = p.rooms.filter(r => r.level === 0 && !N.isOutdoor(r)).flatMap(r => r.pts);
-    return { area_a: +(N.siteArea(p) / 100).toFixed(1), poly: (s.poly || []).length, points: (s.points || []).length, slope: s.slope, fence: s.fence || s.fenceType || null, roads: (p.roads || p.site.roads || []).length, zones: p.rooms.filter(r => N.isOutdoor(r)).map(r => r.type), houseInside: H.every(q => N.G.inPoly(q, P)) };
+    return { area_a: +(N.siteArea(p) / 100).toFixed(1), poly: (s.poly || []).length, points: (s.points || []).length, slope: s.slope, fence: s.fence || s.fenceType || null, geo: s.geo, roads: (p.roads || p.site.roads || []).length, zones: p.rooms.filter(r => N.isOutdoor(r)).map(r => r.type), houseInside: H.every(q => N.G.inPoly(q, P)) };
   });
   await pg.screenshot({ path: process.env.SHOT || '/tmp/e2e-sklypas.png' });
   console.log('dialog:', dlgTxt.replace(/\n/g, ' | '));

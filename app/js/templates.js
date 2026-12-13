@@ -526,13 +526,19 @@
   }
 
   /** Laiptai: daiktas apatiniame aukšte, padėtis – viršutinio koridoriaus šiaurinėje pusėje rytiniame gale. */
-  function stairsAt(lowerLevel, upperCor, cat = 'stairs-straight', where = 'end') {
+  function stairsAt(lowerLevel, upperCor, cat = 'stairs-straight', where = 'end', gap = 5) {
     const F = frame(upperCor, 's', 'start');
     const d = N.ITEMS[cat];
     let it;
     if (cat === 'stairs-straight') {
-      const u = where === 'end' ? F.CW - d.d / 2 - 5 : d.d / 2 + 5;
-      it = put(F, cat, 'f', 0, { u, v: d.w / 2 + 2, rot: 90, level: lowerLevel });
+      // ilgis pagal aukštį: pakopa ≤ 20 cm, gylis ≥ 25 cm (STR 2.02.09:2005 47.4 p.; tikrina norms.js „steep“)
+      const L = N.getLevel(P, lowerLevel);
+      const steps = L ? Math.ceil((L.height + L.slab) / 20) : 0;
+      const len = Math.max(d.d, Math.ceil(((steps - 1) * 25) / 10) * 10);
+      const u = where === 'end' ? F.CW - len / 2 - gap : len / 2 + gap;
+      it = put(F, cat, 'f', 0, { u, v: d.w / 2 + 2, rot: 90, level: lowerLevel, d: len > d.d ? len : 0 });
+      const bb = G.bbox(G.itemPts(it, d.w, len));
+      return [bb.x0, bb.x1];
     } else {
       const u = where === 'end' ? F.CW - d.w / 2 - 5 : d.w / 2 + 5;
       it = put(F, cat, 'f', 0, { u, v: d.d / 2 + 2, rot: 0, level: lowerLevel });
@@ -587,7 +593,7 @@
       const bx0 = b.x0 != null ? b.x0 : Lw;
       bas = bands(-1, bx0, 0, W - bx0, Ht, Cw, Hb, b.top, b.bottom, { corName: 'Rūsio koridorius' });
       const fakeCor = { level: 0, _rect: g.cor._rect };
-      avoidB = stairsAt(-1, fakeCor, 'stairs-straight', 'start');
+      avoidB = stairsAt(-1, fakeCor, 'stairs-straight', 'start', 25); // rūsio išorinė siena storesnė už vidinę virš jos
     }
     // Garažo ir sparno patalpos (geometrija prieš langų išdėstymą)
     let gr = null;
