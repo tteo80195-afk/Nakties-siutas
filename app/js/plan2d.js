@@ -870,7 +870,73 @@
           rot = Math.round(rot * 100) / 100;
         }
       }
+      else if (!c.outdoor) {
+        const r = this.snapFree(it, x, y, dm);
+        x = r[0]; y = r[1];
+      }
       return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, rot };
+    }
+    /** Laisvai statomas baldas: prisiglaudžia prie artimos sienos (iki 25 cm), nekerta sienų, prilimpa prie kitų baldų kraštų. */
+    snapFree(it, x, y, dm) {
+      const g = N.levelGeom(this.p, this.li);
+      const a = ((it.rot || 0) * Math.PI) / 180;
+      const ux = [Math.cos(a), Math.sin(a)], uy = [-Math.sin(a), Math.cos(a)];
+      const hw = dm.w / 2, hd = dm.d / 2;
+      const ext = (n) => Math.abs(hw * (ux[0] * n[0] + ux[1] * n[1])) + Math.abs(hd * (uy[0] * n[0] + uy[1] * n[1]));
+      // prilipimas prie kitų baldų (tik tos pačios krypties, ašiniai)
+      const axis = Math.abs(Math.round((it.rot || 0) / 90) * 90 - (it.rot || 0)) < 0.5;
+      if (axis) {
+        const ex = ((it.rot || 0) / 90) % 2 ? [hd, hw] : [hw, hd];
+        let sx = null, sy = null;
+        for (const o of this.p.items) {
+          if (o === it || o.id === it.id || (o.level || 0) !== this.li) continue;
+          const oc = N.ITEMS[o.cat]; if (!oc || oc.ceiling || oc.outdoor) continue;
+          if (Math.abs(Math.round((o.rot || 0) / 90) * 90 - (o.rot || 0)) > 0.5) continue;
+          const od = N.itemDims(o), oe = ((o.rot || 0) / 90) % 2 ? [od.d / 2, od.w / 2] : [od.w / 2, od.d / 2];
+          const ovY = Math.min(y + ex[1], o.y + oe[1]) - Math.max(y - ex[1], o.y - oe[1]);
+          const ovX = Math.min(x + ex[0], o.x + oe[0]) - Math.max(x - ex[0], o.x - oe[0]);
+          if (ovY > 0) { // šalia vienas kito horizontaliai
+            for (const tx of [o.x + oe[0] + ex[0], o.x - oe[0] - ex[0]]) if (Math.abs(tx - x) < 12 && (!sx || Math.abs(tx - x) < Math.abs(sx - x))) sx = tx;
+          }
+          if (ovX > 0) {
+            for (const ty of [o.y + oe[1] + ex[1], o.y - oe[1] - ex[1]]) if (Math.abs(ty - y) < 12 && (!sy || Math.abs(ty - y) < Math.abs(sy - y))) sy = ty;
+          }
+          // lygiavimas pagal kraštą (šalia esantys baldai)
+          if (ovY > 0 || Math.abs(o.y - y) < oe[1] + ex[1] + 60) {
+            for (const tx of [o.x - oe[0] + ex[0], o.x + oe[0] - ex[0]]) if (sx == null && Math.abs(tx - x) < 6) sx = tx;
+          }
+          if (ovX > 0 || Math.abs(o.x - x) < oe[0] + ex[0] + 60) {
+            for (const ty of [o.y - oe[1] + ex[1], o.y + oe[1] - ex[1]]) if (sy == null && Math.abs(ty - y) < 6) sy = ty;
+          }
+        }
+        if (sx != null) x = sx;
+        if (sy != null) y = sy;
+      }
+      const used = [];
+      for (let pass = 0; pass < 2; pass++) {
+        let best = null;
+        for (const wl of g.walls) {
+          if (wl.kind === 'fence') continue;
+          const L = G.dist(wl.a, wl.b); if (L < 1) continue;
+          const u = [(wl.b[0] - wl.a[0]) / L, (wl.b[1] - wl.a[1]) / L];
+          if (used.some((v) => Math.abs(v[0] * u[0] + v[1] * u[1]) > 0.98)) continue; // ta pati kryptis jau pritraukta
+          const n = [-u[1], u[0]];
+          // tik lygiagrečiai pastatytam baldui (±3°)
+          const cs = Math.abs(ux[0] * u[0] + ux[1] * u[1]);
+          if (!(cs > 0.9986 || cs < 0.0523)) continue;
+          const rx = x - wl.a[0], ry = y - wl.a[1];
+          const along = rx * u[0] + ry * u[1], dist = rx * n[0] + ry * n[1];
+          const e = ext(n), ea = ext(u);
+          if (along + ea < 5 || along - ea > L - 5) continue; // baldas ne prie šios sienos atkarpos
+          const gap = Math.abs(dist) - wl.t / 2 - e;
+          if (gap > 25 || gap < -e) continue; // per toli arba centras už sienos
+          if (!best || Math.abs(gap) < Math.abs(best.gap)) best = { gap, n, u, sgn: dist >= 0 ? 1 : -1 };
+        }
+        if (!best) break;
+        x -= best.n[0] * best.sgn * best.gap; y -= best.n[1] * best.sgn * best.gap;
+        used.push(best.u);
+      }
+      return [x, y];
     }
     placeItem(w, e) {
       const cat = this.toolOpt.cat;
