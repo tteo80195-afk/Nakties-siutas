@@ -18,9 +18,9 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 7 | Katalogas | ~90 baldų/daiktų, 139 medžiagos, 25 durų tipai, LT kainos prie kiekvieno | Tūkstančiai baldų ir medžiagų | 4 | 8 |
 | 8 | Elektros planas | Rozetės ir jungikliai kaip daiktai plane, skaičiuojami sąmatoje. Nėra atskiro sluoksnio, grandinių, šviestuvų plano | Elektros planas su simboliais | 3 | 7 |
 | 9 | PDF pristatymas | 6 psl.: viršelis su 3D, planai su plotais, sąmata | Planai, renderiai, specifikacija | 5 | 8 |
-| 10 | Importas / eksportas | JPG/PNG fonas su kalibravimu, PDF, JSON. Nėra PDF/DXF fono, DXF ir 300 dpi JPG eksporto | JPG/PNG/PDF/DXF importas, 300 dpi JPG, DXF, PDF eksportas | 3 | 9 |
+| 10 | Importas / eksportas | Fonas: JPG/PNG (kalibravimas), PDF (puslapio pasirinkimas, 1:100 + kalibravimas), DXF (mastelis iš failo, blokai, lankai, tekstas). Eksportas: PDF, JSON. Nėra DXF ir 300 dpi JPG eksporto | JPG/PNG/PDF/DXF importas, 300 dpi JPG, DXF, PDF eksportas | 5 | 9 |
 | 11 | Naršyklė, autosave | Veikia naršyklėje, autosave į paskyrą (db), atšaukimas | Naršyklė, autosave | 8 | 9 |
-| 12 | Pirmas projektas | 28 šablonai, namas per ~10 min | 2–4 val. | 9 | 5 |
+| 12 | Pirmas projektas | 28 šablonai su kainomis; vedlys (miegamieji, aukštai, stogas, garažas, biudžetas) rikiuoja šablonus ir sugeneruoja 3 namus pagal norus, pritaikytus biudžetui. Namas per 1–10 min | 2–4 val. | 10 | 5 |
 | 13 | Sąmata ir medžiagų kiekiai | Pilna sąmata LT kainomis, etapai, darbo valandos | Nėra | 8 | 0 |
 | 14 | Pamatų ir reljefo variantai | Juostiniai, plokštė, poliai, rūsys (iki 2) | Silpni | 5 | 3 |
 | 15 | Vamzdynai ir vėdinimas | Tik sąmatos eilutės (šilumos siurblys, rekuperacija) | Nėra | 2 | 1 |
@@ -32,7 +32,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 21 | STR normų patikra | Nėra | Nėra | 0 | 0 |
 | 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga | Nėra | 8 | 0 |
 
-Sumos: Mes 97 / Cedreo 122 (22 sritys).
+Sumos: Mes 100 / Cedreo 122 (22 sritys).
 
 ## Darbo eiga
 

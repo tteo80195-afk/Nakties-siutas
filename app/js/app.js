@@ -1022,7 +1022,51 @@
       const el = $('#start');
       const tags = ['visi', ...new Set((N.TEMPLATES || []).flatMap((t) => t.tags || []))];
       const ft = this.tplTag || 'visi';
-      const tpls = (N.TEMPLATES || []).filter((t) => ft === 'visi' || (t.tags || []).includes(ft));
+      const wz = (this.wiz = this.wiz || { bed: 0, floors: 'any', budget: 0, roof: 'any', garage: false });
+      const wizOn = wz.bed || wz.floors !== 'any' || wz.budget || wz.roof !== 'any' || wz.garage;
+      let tpls = (N.TEMPLATES || []).filter((t) => ft === 'visi' || (t.tags || []).includes(ft));
+      // šablonų duomenys atitikimui: plotas, kaina, stogas
+      tpls.forEach((t) => {
+        try {
+          if (!t._p) t._p = N.normalize(t.build());
+          if (!t._s) {
+            const st = N.templateStats(t._p);
+            st.total = N.estimate(t._p).total;
+            st.flat = ['flat', 'terrace', 'green'].includes(t._p.roof.type);
+            st.basement = t._p.rooms.some((r) => r.level < 0);
+            st.garage = t._p.rooms.some((r) => r.type === 'garage');
+            t._s = st;
+          }
+        } catch (e) { console.warn(t.id, e); }
+      });
+      const fit = (t) => {
+        const s = t._s; if (!s) return -99;
+        let sc = 0;
+        if (wz.bed) sc -= Math.abs(s.bedrooms - wz.bed) * 3 + (s.bedrooms < wz.bed ? 2 : 0);
+        if (wz.floors === '1' && s.floors - (s.basement ? 1 : 0) > 1) sc -= 6;
+        if (wz.floors === '2' && s.floors - (s.basement ? 1 : 0) < 2) sc -= 6;
+        if (wz.floors === 'basement' && !s.basement) sc -= 6;
+        if (wz.budget) { const over = s.total / wz.budget - 1; if (over > 0) sc -= 4 + over * 20; else sc -= Math.max(0, -over - 0.35) * 6; }
+        if (wz.roof === 'flat' && !s.flat) sc -= 4;
+        if (wz.roof === 'pitched' && s.flat) sc -= 4;
+        if (wz.garage && !s.garage) sc -= 4;
+        return sc;
+      };
+      if (wizOn) tpls = tpls.map((t) => ((t._fit = fit(t)), t)).sort((a, b) => b._fit - a._fit);
+      // generuoti variantai pagal norus
+      let gcards = '';
+      if (wizOn && N.genHouse) {
+        const key = JSON.stringify(wz);
+        if (!this._gen || this._gen.key !== key) {
+          const list = [];
+          N.GEN_VARIANTS.forEach((v) => { try { list.push(N.genHouse(wz, v)); } catch (e) { console.warn('gen', v, e); } });
+          this._gen = { key, list };
+        }
+        gcards = this._gen.list.map((g, i) => {
+          const st = N.templateStats(g.p);
+          return `<button class="tc gen" data-gen="${i}"><div class="tv">${g.over ? `<span class="tf">Viršija biudžetą ~${N.fmtT(Math.ceil((g.total - wz.budget) / 1000) * 1000)}</span>` : '<span class="tf ok">Sukurta jums</span>'}${N.thumbSVG(g.p, 0)}</div><div class="tb"><b>${esc(g.name)}</b><span class="tp">~${N.fmtT(Math.round(g.total / 1000) * 1000)}</span><p>${f1(st.area)} m² · ${st.floors} aukšt. · ${st.bedrooms} miegam.<br>${esc(g.note)}</p></div></button>`;
+        }).join('');
+      }
       let projects = [];
       try { projects = N.Store.ready ? await N.Store.list() : []; } catch (e) {}
       this._projects = projects;
@@ -1039,12 +1083,22 @@
           const s = N.templateStats ? N.templateStats(t._p) : null;
           if (s) st = `${f1(s.area)} m² · ${s.floors} aukšt. · ${s.bedrooms} miegam.`;
         } catch (e) { console.warn(t.id, e); }
-        return `<button class="tc" data-tpl="${t.id}"><div class="tv">${thumb}</div><div class="tb"><b>${esc(t.name)}</b><p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
+        const price = t._s ? `<span class="tp">~${N.fmtT(Math.round(t._s.total / 1000) * 1000)}</span>` : '';
+        const badge = wizOn ? (t._fit >= -1 ? '<span class="tf ok">Tinka</span>' : t._fit >= -5 ? '<span class="tf">Beveik tinka</span>' : '') : '';
+        return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}" data-tpl="${t.id}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b>${price}<p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
       }).join('');
       el.innerHTML = `<div class="sh"><div class="in"><h1>Susikurkite savo namą</h1><p>Nusibraižykite planą arba pradėkite nuo šablono. 3D vaizdą matysite iš karto, galėsite vaikščioti po namą, rinktis apdailą ir matyti kainą.</p>
         <div class="row"><button class="btn acc" data-act="newblank">Tuščias projektas</button><button class="btn ghost" data-act="newtrace">Perpiešti savo plano nuotrauką</button>${this.p ? '<button class="btn ghost" data-act="closestart">Grįžti į projektą</button>' : ''}</div></div></div>
         <div class="sb"><div class="in">${projects.length ? `<h2>Mano projektai</h2><div class="tg">${pcards}</div>` : ''}
-        <h2>Šablonai</h2><div class="flt">${tags.map((t) => `<button class="chip${t === ft ? ' on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+        <h2>Šablonai</h2>
+        <div class="wiz card"><div><b>Padėsime išsirinkti</b><span class="mu">Pasirinkite, kas svarbu – tinkamiausi namai atsidurs pirmi.</span></div>
+          <div class="wq"><span>Miegamieji</span>${[0, 1, 2, 3, 4, 5].map((n) => `<button class="chip${wz.bed === n ? ' on' : ''}" data-wz="bed:${n}">${n ? (n === 5 ? '5+' : n) : 'Nesvarbu'}</button>`).join('')}</div>
+          <div class="wq"><span>Aukštai</span>${[['any', 'Nesvarbu'], ['1', 'Vieno aukšto'], ['2', 'Dviejų aukštų'], ['basement', 'Su rūsiu']].map(([k, n]) => `<button class="chip${wz.floors === k ? ' on' : ''}" data-wz="floors:${k}">${n}</button>`).join('')}</div>
+          <div class="wq"><span>Stogas</span>${[['any', 'Nesvarbu'], ['pitched', 'Šlaitinis'], ['flat', 'Plokščias']].map(([k, n]) => `<button class="chip${wz.roof === k ? ' on' : ''}" data-wz="roof:${k}">${n}</button>`).join('')}<button class="chip${wz.garage ? ' on' : ''}" data-wz="garage:${wz.garage ? 0 : 1}">Reikia garažo</button></div>
+          <div class="wq"><span>Biudžetas</span>${[0, 120000, 180000, 250000, 350000, 500000].map((n) => `<button class="chip${wz.budget === n ? ' on' : ''}" data-wz="budget:${n}">${n ? 'iki ' + N.fmtT(n) : 'Nesvarbu'}</button>`).join('')}</div>
+          ${wizOn ? '<div><button class="btn sm ghost" data-wz="reset:1">Išvalyti</button></div>' : ''}</div>
+        ${gcards ? `<h3 class="gh">Sukurta pagal jūsų norus</h3><div class="tg">${gcards}</div><h3 class="gh">Panašūs šablonai</h3>` : ''}
+        <div class="flt">${tags.map((t) => `<button class="chip${t === ft ? ' on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
         <div class="tg" style="margin-top:12px">${tcards || '<p class="mu">Šablonai kraunasi…</p>'}</div></div></div>`;
     },
     newFromTemplate(id) {
@@ -1170,7 +1224,26 @@
       on('#start', 'click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.tpl) return this.newFromTemplate(b.dataset.tpl);
+        if (b.dataset.gen && this._gen) {
+          const g = this._gen.list[+b.dataset.gen];
+          if (!g) return;
+          const p = N.normalize(JSON.parse(JSON.stringify(g.p)));
+          p.id = N.uid('p'); p.created = Date.now();
+          this.setProject(p, true);
+          this.showStart(false);
+          return this.toast('Namas sukurtas pagal jūsų norus. Keiskite kambarius, apdailą ir stogą, kaip patinka.');
+        }
         if (b.dataset.tag) { this.tplTag = b.dataset.tag; return this.renderStart(); }
+        if (b.dataset.wz) {
+          const [k, v] = b.dataset.wz.split(':');
+          const w = this.wiz;
+          if (k === 'reset') this.wiz = null;
+          else if (k === 'bed' || k === 'budget') w[k] = +v;
+          else if (k === 'garage') w.garage = v === '1';
+          else w[k] = v;
+          const y = $('#start').scrollTop;
+          return this.renderStart().then(() => { $('#start').scrollTop = y; });
+        }
         if (b.dataset.open) { N.Store.load(b.dataset.open).then((p) => { if (p) { this.setProject(p); this.showStart(false); } else this.toast('Projekto atidaryti nepavyko.'); }); return; }
         if (b.dataset.delp) {
           const id = b.dataset.delp;

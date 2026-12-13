@@ -289,3 +289,18 @@ dialog::backdrop{background:rgba(10,14,30,.45)}
 
 .f input[type=checkbox]{width:auto;min-height:0;margin:0 6px 0 0;vertical-align:-2px}
 .list button.on{background:var(--soft);font-weight:600}
+
+/* šablonų parinkimo vedlys */
+.wiz{display:flex;flex-direction:column;gap:10px;padding:16px 18px;margin:6px 0 14px;border-radius:16px}
+.wiz>div:first-child{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.wiz>div:first-child b{font-size:16px}
+.wq{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wq>span{width:92px;color:var(--mut);font-size:13px}
+.tc .tv{position:relative}
+.tc .tf{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--blue)}
+.tc .tf.ok{background:var(--acc);color:#fff}
+.tc .tp{float:right;font-weight:700;font-size:14px;color:var(--blue)}
+.tc.dim{opacity:.45}
+.tc.dim:hover{opacity:1}
+.gh{font-size:15px;margin:16px 0 10px}
+.tc.gen{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}

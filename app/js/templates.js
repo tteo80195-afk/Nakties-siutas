@@ -1208,6 +1208,8 @@
   );
 
   N.TEMPLATES = T;
+  // generatoriui (generator.js): universalus namo kūrėjas
+  N._house = (o) => N.normalize(house(o));
 
   /** Šablono statistika. */
   N.templateStats = (p) => {
