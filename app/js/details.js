@@ -368,12 +368,17 @@
       const zIt = zR - RL.slice(0, iS).filter((l) => l.k !== 'ins').reduce((q, l) => q + l.t, 0); // šiltinimo viršus
       box(out, c.xS1, zIt, c.xS1 + 10, zP, 'eps');
       box(out, c.xI0, zP, c.xS1 + 10, zP + capT, 'eps');
-      out.pl([[c.xS1 + 10, zR], [c.xS1 + 10, zP + capT]], 'cover', { c: false, L: LAY, col: '#1f4e9c' });
+      // hidroizoliacija: nuo šiltinimo viršaus nepertraukiamai užleidžiama ant parapeto šiltinimo iki skardos;
+      // garo izoliacija užleidžiama ant parapeto mūro vidinio paviršiaus virš šiltinimo (kaip statoma)
+      out.pl([[c.xS1 + 18, zIt], [c.xS1 + 10, zIt], [c.xS1 + 10, zP + capT]], 'cover', { c: false, L: LAY, col: '#1f4e9c' });
+      const iIn = RL.findIndex((l) => l.k === 'ins'), iVb = RL.findIndex((l, j) => j > iIn && l.k === 'mem');
+      const zVb = zIt - (iVb > 0 ? RL.slice(iIn, iVb).reduce((q, l) => q + l.t, 0) : 0); // garo izoliacijos lygis
+      out.pl([[c.xS1 + 8, zVb], [c.xS1 + 0.4, zVb], [c.xS1 + 0.4, zIt + 12]], 'cover', { c: false, L: LAY, col: '#1f4e9c', dash: true });
       out.pl([[-5, zP - 6], [-5, zP + capT + 1.5], [c.xS1 + 15, zP + capT + 3], [c.xS1 + 15, zP + capT - 4]], 'cut', { c: false, L: LAY, col: '#4b5059' });
       brk(out, [-6, zBot], [c.T + 4, zBot]); brk(out, [xE, zR + 6], [xE, zS0 - 6]);
       wallCallout(out, c, zBot + 18, -40);
       stackCallout(out, RL, ro, c.T + 60, zR, [c.T + 66, zP + 22], 1);
-      callout(out, [[c.xS1 + 5, zP - 8]], [c.T + 30, zP + 40], ['Parapeto šiltinimas iš vidaus ir viršaus EPS 100 / 50 mm', 'Parapeto skarda su lašeliais, nuolydis į stogą'], 1);
+      callout(out, [[c.xS1 + 5, zP - 8]], [c.T + 30, zP + 40], ['Parapeto šiltinimas iš vidaus ir viršaus EPS 100 / 50 mm', 'Hidroizoliacija nepertraukiamai užleista iki skardos', 'Garo izoliacija užleista ant mūro', 'Parapeto skarda su lašeliais, nuolydis į stogą'], 1);
       bridgeMark(out, [c.xS1 - 4, zR / 2], 16, ['! ŠILUMOS TILTELIS', 'Parapeto mūras kerta šiltinimo plokštumą,', 'Ψ ≈ 0,05–0,10 W/(m·K)'], -1);
       warn.push('Parapetas kerta stogo šiltinimo plokštumą: parapetą šiltinti iš vidaus ir viršaus (ne mažiau kaip 100 / 50 mm) arba mūryti iš šilto blokelio.');
       wallDims(out, c, zP + 14, zP + capT + 4);

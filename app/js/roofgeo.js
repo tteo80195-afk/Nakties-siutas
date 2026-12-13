@@ -212,11 +212,15 @@
       const span = (k) => (k === 0 || k === 2 ? [y0, y1] : [x0, x1]);
       const samp = (k, d) => [0.2, 0.5, 0.8].map((f) => (k === 0 ? [x0 - d, y0 + (y1 - y0) * f] : k === 1 ? [x0 + (x1 - x0) * f, y0 - d] : k === 2 ? [x1 + d, y0 + (y1 - y0) * f] : [x0 + (x1 - x0) * f, y1 + d]));
       const inn = [0, 1, 2, 3].map((k) => samp(k, 20).filter(inside).length >= 2);
-      const abK = [0, 1, 2, 3].map((k) => !inn[k] && samp(k, 20).filter(inAb).length >= 2);
+      // greta atskiro stogo: ≥ 2 iš 3 taškų, o pagrindiniam stogui (noov) – bet kuris tankus taškas (karnizas neuždengia atskiro stogo patalpos)
+      const sampD = (k, d) => { const W = (k === 0 || k === 2 ? y1 - y0 : x1 - x0), n = Math.max(3, Math.ceil(W / 60)); return Array.from({ length: n }, (_, i) => { const f = (i + 0.5) / n; return k === 0 ? [x0 - d, y0 + (y1 - y0) * f] : k === 1 ? [x0 + (x1 - x0) * f, y0 - d] : k === 2 ? [x1 + d, y0 + (y1 - y0) * f] : [x0 + (x1 - x0) * f, y1 + d]; }); };
+      const abK = [0, 1, 2, 3].map((k) => !inn[k] && (samp(k, 20).filter(inAb).length >= 2 || (o.abutMode === 'noov' && ab.length > 0 && sampD(k, 20).some(inAb))));
       const axI = (k) => inn[k] || (o.abutMode !== 'noov' && abK[k]);
       const iX = axI(0) || axI(2), iY = axI(1) || axI(3);
       const axis = iX && !iY ? 'x' : iY && !iX ? 'y' : x1 - x0 >= y1 - y0 ? 'x' : 'y';
       const isEnd = (k) => (axis === 'x' ? k === 0 || k === 2 : k === 1 || k === 3);
+      // tankiai per visą kraštinę (kas ≤ 60 cm), kad neliktų nepastebėtų atskiro stogo patalpų
+      const dense = (k) => { const W = span(k)[1] - span(k)[0], n = Math.max(3, Math.ceil(W / 60)); return Array.from({ length: n }, (_, i) => (i + 0.5) / n); };
       const depth = (k, fn, fr = [0.5]) => {
         const s = span(k);
         return Math.min(...fr.map((f) => {
@@ -235,13 +239,14 @@
       for (let k = 0; k < 4; k++) {
         const W0 = span(k)[1] - span(k)[0];
         if (inn[k]) {
-          if (isEnd(k)) { kind[k] = 'open'; wr[k] = L[k] + SGN[k] * Math.min(depth(k, inside), W0 / 2 + ext); }
+          // gilis – mažiausias per visą kraštinę: kampe esanti atskiro stogo patalpa neuždengiama
+          if (isEnd(k)) { kind[k] = 'open'; wr[k] = L[k] + SGN[k] * Math.min(depth(k, inside, dense(k)), W0 / 2 + ext); }
           else kind[k] = 'inner';
         } else if (abK[k]) {
           if (o.abutMode === 'noov') kind[k] = 'extNoOv';
           else if (o.abutMode === 'extend') {
             // įlenda į aukštesnį stogą tiek, kiek jis dengia visą kraštinę; kitaip – vertikali siena iki stogo
-            const dm = depth(k, inAb, [0.12, 0.5, 0.88]);
+            const dm = depth(k, inAb, dense(k));
             if (dm >= 60 && (isEnd(k) || o.type === 'shed')) { kind[k] = 'open'; wr[k] = L[k] + SGN[k] * Math.min(dm, W0 / 2 + ext); }
             else kind[k] = 'wallUp';
           }

@@ -770,6 +770,7 @@
     const polyA = (polys) => polys.reduce((s, q) => s + G.absArea(q), 0) / 1e4;
     const heatedPolys = (i) => heatedRooms.filter((r) => r.level === i).map((r) => r.pts);
     const sol = {}; let gSol = 0;
+    const solW = []; // [azimutas, efektyvus plotas g·F·Fsh·A] – mėnesiniam metodui (engineering.js)
     levels.forEach((i, k) => {
       const L = lvl(p, i);
       const g = N.levelGeom(p, i);
@@ -802,6 +803,7 @@
           // saulės pritekėjimas pagal lango kryptį: g 0,5 × rėmo dalis 0,7 × šešėliavimas 0,8 (rūsyje – 0,5)
           const az = windowAz(p, x), I = solarAt(az);
           const gs = a * 0.5 * 0.7 * (below ? 0.5 : 0.8) * I;
+          solW.push([az, a * 0.5 * 0.7 * (below ? 0.5 : 0.8)]);
           gSol += gs;
           const d = dirOf(az);
           sol[d] = sol[d] || { a: 0, kwh: 0 };
@@ -835,6 +837,7 @@
           el.roof.a -= aw; el.roof.ua -= aw * uRoof;
           put('windows', aw, 1.1);
           const az = windowAz(p, x), gs = aw * 0.5 * 0.7 * 0.9 * solarAt(az);
+          solW.push([az, aw * 0.5 * 0.7 * 0.9]);
           gSol += gs;
           const d = dirOf(az);
           sol[d] = sol[d] || { a: 0, kwh: 0 };
@@ -892,7 +895,7 @@
     const Hfound = el.floor.ua + el.edge.ua;
     return {
       cls: cls[0], color: cls[2], C1, qh, qRef, Qh, Qdhw, elec, fuel, pv, renewShare, ep, Ah, V, Aenv, compact,
-      Htr, Hve, Hbridge, H, loss, gains, gSol, gInt, sol, el, uWall, uRoof, uRoofLow, uFloor, fF, recup: !!U.recup, hp, heat: heatId, heatName: HS.short,
+      Htr, Hve, Hbridge, H, loss, gains, gSol, gInt, sol, solW, el, uWall, uRoof, uRoofLow, uFloor, fF, recup: !!U.recup, hp, heat: heatId, heatName: HS.short,
       found: { id: hasBase ? 'basement' : fnd, H: Hfound, kwh: kwhOf(Hfound), psi: el.edge.len ? el.edge.ua / el.edge.len : 0 },
       ins, passA: cls[0] === 'A++', blocks, costYear: netElec * N.FUELS.el.price + pvFee + fuel * F.price,
     };
@@ -1062,7 +1065,7 @@
       'Į kiekvieną patalpą turi būti galima nueiti nuo įėjimo pro duris ar angas.'],
     ['Išėjimas į terasą ant stogo', ['roofaccess', 'teraccess'], `${S12} 34 p., 52 p.`, (p) => !!(N.ROOF_TYPES[p.roof.type] || {}).terrace || p.roof.exposed === 'terrace',
       'Į naudojamą stogo terasą turi vesti laiptai ar durys.'],
-    ['Namas sklype', ['site'], 'Žemės sklypo ribos (kadastro duomenys)', (p) => !!p.site,
+    ['Namas sklype', ['site'], `${S12} 10 p. (statoma savo sklype, ≥ 3 m iki ribos be kaimyno sutikimo); sklypo ribos – Nekilnojamojo turto kadastro duomenys`, (p) => !!p.site,
       'Namas turi visas tilpti savo sklype.'],
     ['Atstumas iki sklypo ribos pagal aukštį', ['boundary'], `${S12} 10 p. (3 m; aukštesniems nei 8,5 m – +0,5 m kiekvienam metrui); STR 1.05.01:2017`, (p) => !!p.site,
       'Arčiau nei 3 m nuo kaimyno sklypo ribos statyti galima tik su jo raštišku sutikimu; aukštesniam nei 8,5 m namui atstumas didėja.'],
@@ -1715,5 +1718,5 @@
   N.areaTable = areaRows;
   N.Norms = { areaTable: areaRows, planOverlay, liveIssues, roomChecks, applyFix, fixLabel, netArea, lowPart, RULE_LIST: CHECKS, areas, check, checklist, reportCSV, reportHTML, roomHeights, energy, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
   // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
-  N.Norms.U = { win: U_WIN, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, nVent: 0.5, eta: 0.8, nInf: (recup) => (recup ? 0.6 / 20 : 3 / 20) };
+  N.Norms.U = { win: U_WIN, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, nVent: 0.5, eta: 0.8, nInf: (recup) => (recup ? 0.6 / 20 : 3 / 20), hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };
 })();

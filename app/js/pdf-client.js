@@ -10,7 +10,7 @@
   async function renders(p, v3, L, o) {
     let W = o.w || 1600, H = o.h || 1000;
     let frames = o.frames || 16;
-    const res = { day: null, golden: null, living: null };
+    const res = { cover: null, day: null, golden: null, living: null };
     const own = ((N.App && N.App.p === p && N.App.renders) || []).filter((r) => r.url && r.w && r.h);
     if (!v3) { // be 3D – naudotojo jau sukurti vaizdai
       if (own[0]) res.day = Object.assign({}, own[0]);
@@ -41,13 +41,16 @@
           const t0 = performance.now();
           try { await v3.renderPhoto({ w: W, h: H, frames: 2, quality: 0.5 }); } catch (e) {}
           const probe = performance.now() - t0, per = probe / 2;
-          const fit = (o.budget - probe) / 3 / Math.max(1, per);
+          const fit = (o.budget - probe) / 4 / Math.max(1, per); // 4 vaizdai: viršelis, diena, auksinė valanda, svetainė
           frames = Math.max(5, Math.min(24, Math.floor(fit)));
           // lėtas (programinis) WebGL: mažiau nei 5 kadrai būtų triukšminga – mažiname raišką (iki ½ ploto)
           if (fit < 5) { const k = Math.sqrt(Math.max(0.5, fit / 5)); W = Math.round(W * k); H = Math.round(H * k); }
         }
         res.frames = frames;
         res.day = await shot('diena');
+        // viršeliui – kitas kampas: žemesnis vaizdas iš kitos pusės, kaip žiūrint nuo gatvės
+        ob.theta = th0 + 0.62; ob.phi = 1.3; v3._applyOrbit();
+        res.cover = await shot('diena');
         ob.theta = th0 - 0.45; ob.phi = 1.24; v3._applyOrbit();
         res.golden = await shot('saulelydis');
       }
@@ -171,9 +174,9 @@
     };
 
     // vizualizacijos
-    const R = await renders(p, view3d, L, { w: A3 ? 1800 : 1600, h: A3 ? 1150 : 1000, frames: opts.frames, budget: opts.renderBudget || 16000 });
+    const R = await renders(p, view3d, L, { w: A3 ? 1800 : 1600, h: A3 ? 1150 : 1000, frames: opts.frames, budget: opts.renderBudget || 18000 });
     tm.renders = performance.now() - tm.start;
-    const hero = R.day || R.golden || R.living;
+    const hero = R.cover || R.day || R.golden || R.living;
 
     /* 1. Viršelis */
     doc.setFillColor(255, 255, 255); doc.rect(0, 0, W, H, 'F');

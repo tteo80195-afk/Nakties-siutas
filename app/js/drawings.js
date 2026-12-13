@@ -964,7 +964,13 @@
       return { out, info: {} };
     }
     // pamatų gylis
-    const zBottomFound = lowest < 0 ? zOf(p, lowest) - 25 - 40 : found === 'PAM-03' ? -450 : found === 'PAM-02' ? -80 : -150;
+    // CED-02 (C2): juostinių pamatų padas pagal reljefą ir įšalą – N.Terrain.foundation (pakopos po 30 cm)
+    let FD = null;
+    try { FD = lowest >= 0 && found === 'PAM-01' && N.Terrain && N.Terrain.foundation ? N.Terrain.foundation(p) : null; } catch (e) { FD = null; }
+    if (FD && !(FD.profile && FD.profile.length && FD.profile[0].base != null)) FD = null;
+    const fdNear = (x, y) => { let b = null, dm = Infinity; for (const q of FD.profile) { const d = (q.q[0] - x) ** 2 + (q.q[1] - y) ** 2; if (d < dm) { dm = d; b = q; } } return b; };
+    const planAt = (h) => [h * pr.hx[0] + dCut * pr.v[0], h * pr.hx[1] + dCut * pr.v[1]];
+    const zBottomFound = lowest < 0 ? zOf(p, lowest) - 25 - 40 : found === 'PAM-03' ? -450 : found === 'PAM-02' ? -80 : FD ? Math.min(-150, FD.baseMin) : -150;
 
     // 1. žemė
     const gx0 = hMin - out.u(16), gx1 = hMax + out.u(16);
@@ -1147,8 +1153,14 @@
             if (li < 0) {
               if (w.ext) hydroH.push(outerLeft ? h0 : outerRight ? h1 : null);
             } else if (found === 'PAM-01') {
-              out.rect(h0, -120, h1, z0 - (w.ext ? 0 : 15), 'cut', { f: CONC, pat: 'conc', L });
-              out.rect(h0 - 15, -150, h1 + 15, -120, 'cut', { f: CONC, pat: 'conc', L });
+              // pado gylis pjūvio vietoje: išorinė siena – artimiausias pamatų profilio taškas, vidinė – sekliausia pakopa
+              let zb = -150;
+              if (FD) {
+                const P = sAlong != null ? [w.a[0] + u[0] * sAlong, w.a[1] + u[1] * sAlong] : [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
+                zb = w.ext ? fdNear(P[0], P[1]).base : FD.baseMax;
+              }
+              out.rect(h0, zb + 30, h1, z0 - (w.ext ? 0 : 15), 'cut', { f: CONC, pat: 'conc', L });
+              out.rect(h0 - 15, zb, h1 + 15, zb + 30, 'cut', { f: CONC, pat: 'conc', L });
             } else if (found === 'PAM-03') {
               out.rect(h0, -90, h1, z0 - 15, 'cut', { f: CONC, pat: 'conc', L });
               const m = (h0 + h1) / 2;
@@ -1167,6 +1179,50 @@
         const left = !inIv(lvlIv[lowest], h - 12);
         out.rect(left ? h - 1.5 : h, zb, left ? h : h + 1.5, TER + 15, 'none', { f: '#111317', L });
       });
+    }
+    // pakopinis pamatų padas už pjūvio plokštumos (artimiausia lygiagreti išorinė siena) ir įšalo riba
+    if (FD) {
+      if (FD.stepped) {
+        let best = null;
+        FD.profile.forEach((q) => {
+          const d = pr.d(q.q[0], q.q[1]) - dCut;
+          if (d >= -2) return; // tik už pjūvio (žiūrima į -v)
+          (best = best || new Map());
+          const k = Math.round(d / 20);
+          if (!best.has(k)) best.set(k, []);
+          best.get(k).push(q);
+        });
+        if (best) {
+          // eilė, lygiagreti pjūviui, arčiausiai plokštumos ir apimanti didžiausią pločio dalį
+          const rng = (a) => Math.max(...a.map((q) => q.base)) - Math.min(...a.map((q) => q.base));
+          const cand = [...best.entries()].filter(([, a]) => a.length >= 3).sort((a, b) => rng(b[1]) - rng(a[1]) || b[0] - a[0])[0];
+          if (cand) {
+            const pts = cand[1].map((q) => ({ h: pr.h(q.q[0], q.q[1]), b: q.base, len: q.len })).sort((a, b) => a.h - b.h);
+            const line = [];
+            pts.forEach((q, i) => {
+              const h0 = i ? (pts[i - 1].h + q.h) / 2 : q.h - q.len / 2, h1 = i < pts.length - 1 ? (q.h + pts[i + 1].h) / 2 : q.h + q.len / 2;
+              if (line.length && line[line.length - 1][1] !== q.b) line.push([h0, q.b]); else if (!line.length) line.push([h0, q.b]);
+              line.push([h1, q.b]);
+            });
+            const cl = line.map((q) => [Math.max(gx0, Math.min(gx1, q[0])), q[1]]).filter((q, i, A) => !i || q[0] !== A[i - 1][0] || q[1] !== A[i - 1][1]);
+            out.pl(cl, 'hid', { c: false, L, dash: true, col: '#5d6573' });
+            // užrašas virš ilgiausios pakopos vidurio
+            let dp = null;
+            for (let i = 1; i < cl.length; i++) if (cl[i][1] === cl[i - 1][1] && (!dp || cl[i][0] - cl[i - 1][0] > dp[2])) dp = [(cl[i][0] + cl[i - 1][0]) / 2, cl[i][1], cl[i][0] - cl[i - 1][0]];
+            const lo = dp ? [dp[0], dp[1] + out.u(1.6)] : [(cl[0][0] + cl[cl.length - 1][0]) / 2, Math.min(...cl.map((q) => q[1])) - out.u(3.2)];
+            out.tx(lo[0], lo[1], 'Pakopinis pamatų padas (už pjūvio), pakopos po 300 mm', { h: 1.8, a: 'middle', L: 'MATMENYS', col: '#5d6573', halo: true });
+          }
+        }
+      }
+      // įšalo riba: Hf žemiau gretimos žemės, už namo kontūro
+      const seg = (ha, hb) => {
+        const n = Math.max(2, Math.ceil(Math.abs(hb - ha) / 50)), P = [];
+        for (let i = 0; i <= n; i++) { const h = ha + ((hb - ha) * i) / n, q = planAt(h); P.push([h, N.Terrain.ground(p, q[0], q[1]) - FD.Hf]); }
+        out.pl(P, 'thin', { c: false, L, dash: true, col: '#2a6fb0' });
+      };
+      seg(gx0, hMin - 5); seg(hMax + 5, gx1);
+      const zl = N.Terrain.ground(p, ...planAt(gx0)) - FD.Hf;
+      out.tx(gx0 - out.u(1), zl - out.u(0.6), 'įšalo riba (' + N.fmtN(FD.Hf / 100, 1) + ' m)', { h: 1.8, a: 'end', L: 'MATMENYS', col: '#2a6fb0', halo: true });
     }
     // laiptai
     const terrTop = p.roof.type === 'terrace';
@@ -1309,7 +1365,8 @@
     });
     const rz = ex.slabs.filter((s) => s.kind === 'roof' || s.kind === 'flat').flatMap((s) => s.pts.map((q) => q[2]));
     if (rz.length) marks.push({ z: Math.max(...rz), t: rt.flat ? 'Stogas' : 'Kraigas' });
-    if (lowest >= 0) marks.push({ z: found === 'PAM-03' ? -450 : found === 'PAM-02' ? -75 : -150, t: 'Pamatų padas' });
+    if (lowest >= 0 && FD) { marks.push({ z: FD.baseMin, t: 'Pamatų padas' + (FD.stepped ? ' (žemiausia pakopa)' : '') }); if (FD.stepped && FD.baseMax !== FD.baseMin) marks.push({ z: FD.baseMax, t: 'Aukščiausia pakopa' }); }
+    else if (lowest >= 0) marks.push({ z: found === 'PAM-03' ? -450 : found === 'PAM-02' ? -75 : -150, t: 'Pamatų padas' });
     else marks.push({ z: zOf(p, lowest) - 65, t: 'Pamatų padas' });
     marks.sort((a, b) => a.z - b.z);
     chain(out, marks.map((m) => m.z), { dir: 'v', at: hMin - out.u(9), from: hMin - out.u(3), side: 1 });

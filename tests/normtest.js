@@ -25,9 +25,18 @@ const ok = (c, name, extra) => { (c ? oks : fails).push(name + (extra ? ' ' + ex
     ok(T.rows > 3 && !T.bad && T.notes >= 4 && Math.abs(T.tot.bendrasis - T.tot.naudingasis - T.tot.negyvenamasis) < 0.02, `N.areaTable ${t}`);
   }
   // 2. Taisyklės: paaiškinimas ir šaltinis
-  const cov = await pg.evaluate(() => { const L = N.Norms.RULE_LIST; return { n: L.length, plain: L.filter((c) => c[4] && c[4].length > 30).length, src: L.filter((c) => /STR|reikalavim|planas|ribos/.test(c[2])).length }; });
+  // CED-33: 100 % taisyklių – paprastas paaiškinimas (verčiamas: yra en žodyne), šaltinis (dokumentas + punktas arba pažymėta „patikrinti“)
+  await pg.addScriptTag({ path: '/home/user/namas/app/js/i18n-en.js' });
+  const cov = await pg.evaluate(() => {
+    const L = N.Norms.RULE_LIST, en = (N.I18N && N.I18N.en) || {};
+    const doc = /STR \d|reikalavim|taisykl|[Dd]etalusis planas|kadastr/;
+    const pt = /\d+(\.\d+)* p\.|lentelė|priedas|patikrinti/;
+    const bad = L.filter((c) => !(c[4] && c[4].length > 30 && doc.test(c[2]) && pt.test(c[2]) && en[c[4]] && en[c[0]])).map((c) => c[0]);
+    const unver = L.filter((c) => /patikrinti/.test(c[2])).length;
+    return { n: L.length, plain: L.filter((c) => c[4] && c[4].length > 30).length, src: L.filter((c) => doc.test(c[2]) && pt.test(c[2])).length, en: L.filter((c) => en[c[4]] && en[c[0]]).length, unver, bad };
+  });
   info.cov = cov;
-  ok(cov.plain === cov.n && cov.src === cov.n, 'taisyklės su paaiškinimu ir šaltiniu', JSON.stringify(cov));
+  ok(cov.plain === cov.n && cov.src === cov.n && cov.en === cov.n, 'taisyklės: 100 % su paaiškinimu, šaltiniu ir vertimu (CED-33)', JSON.stringify(cov));
   // 2b. šablonų laiptai atitinka 47.4 p.; pastogė – iš RoofGeo plokštumų (dvišlaitis/keturšlaitis) = 3D stogo apačia
   const tpl = await pg.evaluate(() => {
     let steep = 0, rgN = 0, rgMax = 0;
@@ -122,6 +131,7 @@ const ok = (c, name, extra) => { (c ? oks : fails).push(name + (extra ? ' ' + ex
     const off = p.rooms.find((r) => r.type === 'office' && r.level === 0) || p.rooms.find((r) => r.type === 'bedroom');
     const doorOf = (r, q = app.p) => q.openings.find((o) => o.kind === 'door' && o.level === r.level && near(r, o) && !/^ext/.test(o.type || ''));
     const issues = (q, code, rid) => N.Norms.check(q).filter((f) => f.code === code && (!rid || f.roomId === rid));
+    tryFix('garažo durys EI 30', (q) => q.openings.filter((o) => o.type === 'int-fire').forEach((o) => (o.type = 'int-flat')), (f) => f.code === 'garage' && f.fx, (q) => !issues(q, 'garage').length);
     tryFix('laiptų statumas', (q) => q.items.filter((it) => it.cat === 'stairs-straight').forEach((it) => (it.d = 300)), (f) => f.code === 'steep', (q) => !issues(q, 'steep').length);
     tryFix('durys', (q) => (doorOf(off, q).w = 70), (f) => f.code === 'doorw' && f.roomId === off.id, (q) => !issues(q, 'doorw', off.id).length);
     tryFix('šviesa', (q) => q.openings.filter((o) => o.kind === 'window' && o.level === off.level && near(off, o)).forEach((o) => { o.w = 60; o.h = 80; }), (f) => f.code === 'light' && f.roomId === off.id, (q) => !issues(q, 'light', off.id).length);

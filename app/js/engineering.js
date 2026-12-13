@@ -448,6 +448,82 @@
   }
   Eng.priceOf = priceOf;
 
+  /* ---------- Apšvietimo patikra (šviesos srauto metodas) ---------- */
+  Eng.LUX = {
+    src: 'STR 2.02.01:2004 „Gyvenamieji pastatai“ 15 lentelė ir 216.1 p. (suvestinė redakcija nuo 2024-06-18)',
+    // minimali vidutinė apšvieta, lx (lentelės intervalo apatinė riba); * – pagal analogiją
+    req: { living: 150, bedroom: 100, kids: 100, kitchen: 100, dining: 100, office: 300, hall: 50, corridor: 50, laundry: 100, bath: 75, wc: 75, wardrobe: 100, storage: 50, sauna: 100, gym: 150, cinema: 100, tech: 100, room: 100 },
+    analog: { kids: 'miegamasis', cinema: 'miegamasis', tech: 'skalbykla', room: 'miegamasis' },
+    floor: new Set(['hall', 'corridor', 'wardrobe', 'storage', 'sauna', 'gym']), // normuojama grindų plokštumoje (H 0,0)
+    work: 0.8, maxDist: 400, MF: 0.8,
+    // naudingumo koeficientas pagal patalpos indeksą k (atspindžiai lubos 0,7 / sienos 0,5 / grindys 0,2; tiesioginė–išsklaidyta šviesa) – TODO-patikrinti
+    UF: [[0.6, 0.35], [0.8, 0.42], [1.0, 0.48], [1.25, 0.53], [1.5, 0.57], [2, 0.62], [2.5, 0.66], [3, 0.69], [4, 0.72], [5, 0.74]],
+    lm: { light: 1600, pendant: 1000, spot: 450, lwall: 500, strip: 800 },
+    steps: [800, 1100, 1600, 2000, 2500, 3000, 3500, 4000], lmMax: 4000, lmAdd: 2500,
+  };
+  const LUXT = new Set(['light', 'pendant', 'spot', 'strip', 'lwall']);
+  function ufOf(k) {
+    const T = Eng.LUX.UF;
+    if (k <= T[0][0]) return T[0][1];
+    for (let i = 1; i < T.length; i++) if (k <= T[i][0]) { const [k0, u0] = T[i - 1], [k1, u1] = T[i]; return u0 + ((u1 - u0) * (k - k0)) / (k1 - k0); }
+    return T[T.length - 1][1];
+  }
+  /** Patalpos rodikliai šviesos srauto metodui: reikalinga apšvieta, UF, reikalingas srautas. */
+  function luxNeed(type, A, perim, Hcm) {
+    const X = Eng.LUX, req = X.req[type];
+    if (!req || A < 0.5) return null;
+    const plane = X.floor.has(type) ? 0 : X.work;
+    const hm = Math.max(0.5, Hcm / 100 - plane);
+    const k = A / (hm * Math.max(0.5, perim / 2));
+    const UF = ufOf(k);
+    return { req, plane, hm, k, UF, need: (req * A) / (UF * X.MF) };
+  }
+  const lmOf = (q) => q.lm || Eng.LUX.lm[q.t] || 800;
+  const lmStep = (v) => Eng.LUX.steps.find((x) => x >= v - 1e-6) || Eng.LUX.lmMax;
+  /** Lubiniams šviestuvams (automatiniams ir katalogo) parenkamas srautas (lm), kad patalpa atitiktų normą; ne daugiau 4000 lm vienam. Grąžina parinktą katalogo lubinio šviestuvo srautą. */
+  function setAutoLm(R, lights, catLi, Hcm) {
+    const per = R.edges.reduce((s, e) => s + e.len, 0) / 100;
+    const nd = luxNeed(R.type, R.area, per, Hcm);
+    const L1 = lights.filter((q) => q.t === 'light');
+    const nCat = catLi.filter((it) => it.cat !== 'pendant').length;
+    lights.forEach((q) => { if (q.t !== 'light' && !q.lm) q.lm = Eng.LUX.lm[q.t] || 800; });
+    const n = L1.length + nCat;
+    if (!n) return 0;
+    let v = Eng.LUX.lm.light;
+    if (nd) {
+      const other = lights.filter((q) => q.t !== 'light').reduce((s, q) => s + lmOf(q), 0) + catLi.filter((it) => it.cat === 'pendant').length * Eng.LUX.lm.pendant;
+      v = Math.max(Eng.LUX.steps[0], lmStep(Math.max(0, nd.need - other) / n));
+    }
+    L1.forEach((q) => (q.lm = v));
+    return nCat ? v : 0;
+  }
+  /** Apšvietimo patikra visoms patalpoms: vidutinė apšvieta ir atstumas iki artimiausio šviestuvo (≤ 4 m). */
+  Eng.lux = (p, d) => {
+    d = d || Eng.view(p);
+    if (!d) return [];
+    const X = Eng.LUX, out = [];
+    p.levels.map((l) => l.idx).forEach((li) => indoor(p, li).forEach((r) => {
+      const A = N.roomNetArea ? N.roomNetArea(p, r) : G.absArea(r.pts) / 1e4;
+      const per = r.pts.reduce((s, v, i) => s + G.dist(v, r.pts[(i + 1) % r.pts.length]), 0) / 100;
+      const nd = luxNeed(r.type, A, per, lvl(p, li).height);
+      if (!nd) return;
+      const pts = (d.elec || []).filter((q) => q.level === li && q.room === r.id && LUXT.has(q.t) && !q.out).map((q) => ({ x: q.x, y: q.y, lm: lmOf(q), t: q.t, id: q.id }));
+      const cat = (d.sum && d.sum.elec && d.sum.elec.luxCat) || {};
+      itemsIn(p, r).filter((it) => (N.ITEMS[it.cat] || {}).price === 'ELE-04').forEach((it) => pts.push({ x: it.x, y: it.y, lm: it.cat === 'pendant' ? X.lm.pendant : cat[r.id] || X.lm.light, t: 'cat', id: it.id }));
+      const flux = pts.reduce((s, q) => s + q.lm, 0);
+      const E = (flux * nd.UF * X.MF) / A;
+      const bb = G.bbox(r.pts);
+      let dmax = 0, far = null;
+      for (let x = bb.x0 + 12.5; x < bb.x1; x += 25) for (let y = bb.y0 + 12.5; y < bb.y1; y += 25) {
+        if (!G.inPoly([x, y], r.pts)) continue;
+        const dd = pts.length ? Math.min(...pts.map((q) => Math.hypot(q.x - x, q.y - y))) : Infinity;
+        if (dd > dmax) { dmax = dd; far = [x, y]; }
+      }
+      const dark = E < nd.req - 0.5, farOk = dmax <= X.maxDist;
+      out.push({ room: r.id, level: li, name: r.name || RT(r).name, type: r.type, A, req: nd.req, plane: nd.plane, k: nd.k, UF: nd.UF, need: nd.need, n: pts.length, flux, E, dmax, far, ok: !dark && farOk, dark, farBad: !farOk, ids: pts.map((q) => q.id), eids: pts.filter((q) => q.t !== 'cat').map((q) => q.id) });
+    }));
+    return out;
+  };
   function lightSpots(R) {
     const pts = R.r.pts, bb = G.bbox(pts), a = R.area;
     const Lg = Math.max(bb.w, bb.h), Sh = Math.max(1, Math.min(bb.w, bb.h));
@@ -508,6 +584,7 @@
     const ded = (R, pt, key, o = {}) => atNearest(R, pt, Object.assign({ t: 'ded', key, z: 30 }, o), 120);
     const has = (key) => pts.some((q) => q.t === 'ded' && q.key === key);
     const ulights = [];
+    const luxCat = {}; // katalogo lubinių šviestuvų parinktas srautas pagal patalpą, lm
 
     levels.forEach((li) => {
       L[li].rooms.forEach((R) => {
@@ -532,6 +609,8 @@
             lightSpots(R).forEach((q) => { if (!lights.some((l) => G.dist([l.x, l.y], q) < 90)) lights.push(add({ t: 'light', level: li, x: r1(q[0]), y: r1(q[1]), room: r.id, ip: wet || undefined })); });
           }
         }
+        const vCat = setAutoLm(R, lights, userLi, L[li].H);
+        if (vCat) luxCat[r.id] = vCat;
         /* jungikliai */
         if (!userW && (lights.length || userL)) {
           const ctrl = lights.map((l) => l.id).concat(userLi.map((i) => i.id));
@@ -793,7 +872,7 @@
     all = all.concat(user);
     wireUser(all, ulights);
     const circuits = makeCircuits(C, all, panel, ulights);
-    return { pts: all, circuits, panelRoom: PR ? PR.r.name || PR.T.name : '' };
+    return { pts: all, circuits, panelRoom: PR ? PR.r.name || PR.T.name : '', luxCat };
   }
   /** Rankiniai jungikliai valdo savo kambario šviestuvus; rankiniai šviestuvai prijungiami prie kambario jungiklio. */
   function wireUser(all, ulights = []) {
@@ -1176,34 +1255,173 @@
     const s2 = N.clamp(sp.s + 160, 40, sp.e.len - 40);
     return { li: R.li, R, room: R.r.id, pt: ePt(sp.e, s2, 35), ang: eAng(sp.e), e: sp.e, s: s2 };
   }
+  /** Vėdinimo normos (gyvenamieji pastatai). m³/h; 1 l/s = 3,6 m³/h. */
+  Eng.VENT_NORM = {
+    src: 'STR 2.02.01:2004 „Gyvenamieji pastatai“ 257.3 p. ir 19 lentelė (suvestinė redakcija nuo 2024-06-18)',
+    supM2: 0.35 * 3.6, // ≥ 0,35 l/s vienam m² patalpos ploto
+    person: 7 * 3.6, // 7 l/s žmogui – EN 16798-1 II kategorija (TODO-patikrinti)
+    ext: { kitchen: 10 * 3.6, niche: 15 * 3.6, bathWin: 10 * 3.6, bath: 15 * 3.6, wc: 10 * 3.6, laundry: 10 * 3.6 },
+  };
+  /** Ortakių skaičiavimo prielaidos (supaprastintai; tikslinti pagal gamintojo duomenis). */
+  Eng.VENT_DUCT = {
+    sizes: [100, 125, 160, 200, 250], vBranch: 3, vMain: 5, rho: 1.2, nu: 1.5e-5, eps: 0.00015,
+    zBend: 0.4, zTee: 1.0, term: { sup: 30, ext: 25 }, grille: 20, silencer: 10,
+    units: [150, 200, 250, 300, 350, 400, 500, 600, 800], reserve: 1.25,
+  };
+  const persons = (R) => (R.type === 'bedroom' ? (R.area >= 11 ? 2 : 1) : R.type === 'kids' || R.type === 'office' ? 1 : 0);
+  const r5 = (v) => Math.ceil(v / 5 - 1e-9) * 5;
+  /** Kiekvienos patalpos reikalavimas pagal normą ir projektinis kiekis (≥ normos, ≥ komforto taisyklės). */
+  function ventReq(C) {
+    const { L } = C;
+    const VN = Eng.VENT_NORM;
+    const rows = [];
+    let vol = 0;
+    C.levels.forEach((li) => L[li].rooms.forEach((R) => {
+      const H = L[li].H / 100;
+      if (!R.T.garage) vol += R.area * H;
+      const v05 = Math.round(0.5 * R.area * H);
+      const row = { R, li, id: R.r.id, name: R.r.name || R.T.name, type: R.type, A: R.area, pers: 0, t: null, reqS: 0, reqE: 0, desS: 0, desE: 0, rule: '' };
+      if (SUP[R.type] != null) {
+        row.t = 'sup';
+        row.pers = persons(R);
+        const byA = VN.supM2 * R.area, byP = row.pers * VN.person;
+        row.reqS = Math.max(byA, byP);
+        row.rule = byP > byA ? `${row.pers} ${pl(row.pers, 'žmogus', 'žmonės', 'žmonių')} × 7 l/s` : '0,35 l/(s·m²)';
+        const rule = SUP[R.type];
+        const comfort = rule === 'living' ? Math.max(40, v05) : rule === 'bed' ? Math.max(R.area >= 11 ? 50 : 25, v05) : Math.max(rule, v05);
+        row.desS = r5(Math.max(row.reqS, comfort));
+      } else if (EXT[R.type] != null) {
+        row.t = 'ext';
+        const win = R.ops.some((x) => x.o.kind === 'window' && ((N.WIN_STYLES || {})[x.o.style] || {}).opens !== 0);
+        const k = R.type === 'kitchen' ? 'kitchen' : R.type === 'bath' ? (win ? 'bathWin' : 'bath') : R.type === 'wc' ? 'wc' : R.type === 'laundry' ? 'laundry' : null;
+        row.reqE = k ? VN.ext[k] : 0;
+        row.rule = k ? { kitchen: 'virtuvė 10 l/s', bathWin: 'vonia su atidaromu langu 10 l/s', bath: 'vonia be atidaromo lango 15 l/s', wc: 'tualetas 10 l/s', laundry: 'skalbykla 10 l/s' }[k] : 'norma nenustato';
+        row.desE = r5(Math.max(row.reqE, EXT[R.type]));
+      }
+      // virtuvė svetainėje (virtuvės niša): papildomas šalinimas virtuvės zonoje
+      if (row.t === 'sup' && R.type !== 'kitchen' && R.its.some((i) => /^kit-/.test(i.cat))) {
+        const kit = R.its.filter((i) => /^kit-/.test(i.cat)).sort((a, b) => N.itemDims(b).w - N.itemDims(a).w)[0];
+        let kp = lerp(R.lp, [kit.x, kit.y], 0.7);
+        if (!G.inPoly(kp, R.r.pts)) kp = R.lp;
+        row.reqE = VN.ext.niche;
+        row.kit = { q: r5(Math.max(VN.ext.niche, EXT.kitchen)), pt: kp };
+        row.desE = row.kit.q;
+        row.rule += '; virtuvės niša 15 l/s';
+      }
+      if (row.t) rows.push(row);
+    }));
+    const S = rows.reduce((s, r) => s + r.desS, 0), E = rows.reduce((s, r) => s + r.desE, 0);
+    return { rows, vol, S0: S, E0: E, S, E, k: 1, side: null };
+  }
+  /** Balansas: mažesnės pusės kiekius proporcingai didiname iki didesnės sumos; apvaliname po 5 m³/h didžiausių liekanų metodu, kad sumos sutaptų tiksliai. */
+  function ventBalance(B) {
+    const { rows } = B;
+    if (!B.S0 || !B.E0 || Math.abs(B.S0 - B.E0) < 1) return B;
+    const side = B.S0 < B.E0 ? 'sup' : 'ext';
+    const T = Math.max(B.S0, B.E0), k = side === 'sup' ? B.E0 / B.S0 : B.S0 / B.E0;
+    // dalys: tiekimas – patalpos; šalinimas – patalpos ir virtuvės nišos (atskiras difuzorius)
+    const parts = [];
+    rows.forEach((r) => {
+      if (side === 'sup' && r.desS) parts.push({ get: () => r.desS, set: (v) => (r.desS = v) });
+      if (side === 'ext' && r.desE) {
+        if (r.kit) {
+          const own = r.desE - r.kit.q;
+          parts.push({ get: () => r.kit.q, set: (v) => { r.desE += v - r.kit.q; r.kit.q = v; } });
+          if (own > 0) parts.push({ get: () => r.desE - r.kit.q, set: (v) => (r.desE = r.kit.q + v) });
+        } else parts.push({ get: () => r.desE, set: (v) => (r.desE = v) });
+      }
+    });
+    const tgt = parts.map((x) => { const v = (x.get() * k) / 5; return { x, f: Math.floor(v + 1e-9), rem: v - Math.floor(v + 1e-9) }; });
+    let left = Math.round(T / 5) - tgt.reduce((s, t) => s + t.f, 0);
+    tgt.slice().sort((a, b) => b.rem - a.rem).forEach((t) => { if (left > 0) { t.f++; left--; } });
+    tgt.forEach((t) => t.x.set(t.f * 5));
+    B.side = side; B.k = k;
+    B.S = rows.reduce((s, r) => s + r.desS, 0); B.E = rows.reduce((s, r) => s + r.desE, 0);
+    return B;
+  }
+  /** Rekuperatoriaus dydis: projektinis kiekis su 25 % atsarga, artimiausias standartinis. */
+  function unitOf(q) {
+    const D = Eng.VENT_DUCT, need = q * D.reserve;
+    return D.units.find((u) => u >= need) || Math.ceil(need / 100) * 100;
+  }
+  /** Ortakio skersmuo pagal greitį (atšakos ≤ 3 m/s, magistralės ≤ 5 m/s). */
+  function ductD(q, main) {
+    const D = Eng.VENT_DUCT, vmax = main ? D.vMain : D.vBranch;
+    return D.sizes.find((d) => q / 3600 / ((Math.PI * (d / 1000) ** 2) / 4) <= vmax + 1e-9) || D.sizes[D.sizes.length - 1];
+  }
+  Eng.ductD = ductD;
+  /** Slėgio nuostoliai ortakyje: trintis (Altšulio λ) ir vietiniai (ζ), Pa. */
+  function ductDP(q, d, len, zeta) {
+    const D = Eng.VENT_DUCT, dm = d / 1000;
+    const v = q / 3600 / ((Math.PI * dm * dm) / 4);
+    const pd = (D.rho * v * v) / 2;
+    const Re = (v * dm) / D.nu;
+    const lam = Re > 0 ? 0.11 * Math.pow(D.eps / dm + 68 / Re, 0.25) : 0;
+    const R = (lam / dm) * pd;
+    return { v, pd, R, fr: R * len, loc: zeta * pd };
+  }
+  Eng.ductDP = ductDP;
+  /** Slėgio nuostoliai iki kiekvieno difuzoriaus; grąžina toliausius (didžiausio nuostolio) abiem kryptimis ir išorinį slėgį. */
+  function ventPressure(items, segs, unit) {
+    const DU = Eng.VENT_DUCT;
+    const one = (s) => ductDP(s.q, s.d, s.len, s.bends * DU.zBend);
+    const paths = items.filter((q) => q.t === 'sup' || q.t === 'ext').map((dq) => {
+      const t = dq.t, li = dq.level;
+      let list = segs.filter((s) => s.t === t && s.li === li && s.shaft == null && s.keys.includes(dq.id));
+      if (li !== unit.li) {
+        const k = li > unit.li ? 'up' : 'dn';
+        list = list.concat(segs.filter((s) => s.t === t && s.shaft === li), segs.filter((s) => s.t === t && s.li === unit.li && s.shaft == null && s.keys.includes(k)));
+      }
+      let fr = 0, loc = 0, Lp = 0;
+      list.forEach((s) => { const r = one(s); fr += r.fr; loc += r.loc; Lp += s.len; });
+      const br = list.find((s) => s.keys.length === 1 && s.keys[0] === dq.id);
+      if (br) loc += DU.zTee * ductDP(br.q, br.d, 0, 0).pd;
+      const vmax = Math.max(0, ...list.map((s) => one(s).v));
+      return { id: dq.id, t, room: dq.room, level: li, q: dq.q, L: Lp, fr, loc, term: DU.term[t], dp: fr + loc + DU.term[t], vmax, n: list.length };
+    });
+    const far = (t) => paths.filter((x) => x.t === t).sort((a, b) => b.dp - a.dp)[0] || null;
+    const outside = (t) => { const s = segs.find((x) => x.t === t); if (!s) return null; const r = one(s); return { L: s.len, d: s.d, q: s.q, fr: r.fr, loc: r.loc, grille: DU.grille, dp: r.fr + r.loc + DU.grille }; };
+    const fs = far('sup'), fe = far('ext'), fi = outside('fresh'), fo = outside('exh');
+    const ps = (fs ? fs.dp : 0) + (fi ? fi.dp : 0) + DU.silencer, pe = (fe ? fe.dp : 0) + (fo ? fo.dp : 0) + DU.silencer;
+    return { paths, far: { sup: fs, ext: fe }, fresh: fi, exh: fo, pSup: ps, pExt: pe, pUnit: Math.max(ps, pe) };
+  }
+  /** Saugoma santrauka (be geometrijos nuorodų – p.eng išsaugomas projekte). */
+  function balSum(B, o) {
+    const rn = (x) => Math.round(x * 10) / 10;
+    const rows = B.rows.map((r) => ({ id: r.id, li: r.li, name: r.name, type: r.type, A: rn(r.A), pers: r.pers, t: r.t, rule: r.rule, reqS: Math.round(r.reqS), reqE: Math.round(r.reqE), desS: r.desS, desE: r.desE }));
+    const out = { rows, S0: B.S0, E0: B.E0, S: B.S, E: B.E, k: Math.round(B.k * 1000) / 1000, side: B.side, reqS: rows.reduce((s, r) => s + r.reqS, 0), reqE: rows.reduce((s, r) => s + r.reqE, 0), recup: o.recup, unit: o.unitSize || 0, ach: o.ach, src: Eng.VENT_NORM.src };
+    if (o.press) {
+      const P = o.press, rp = (x) => (x ? { room: x.room, level: x.level, q: x.q, L: rn(x.L), fr: rn(x.fr), loc: rn(x.loc), term: x.term, dp: Math.round(x.dp), vmax: rn(x.vmax) } : null);
+      const ro = (x) => (x ? { L: rn(x.L), d: x.d, q: x.q, fr: rn(x.fr), loc: rn(x.loc), grille: x.grille, dp: Math.round(x.dp) } : null);
+      out.press = { sup: rp(P.far.sup), ext: rp(P.far.ext), fresh: ro(P.fresh), exh: ro(P.exh), pSup: Math.round(P.pSup), pExt: Math.round(P.pExt), pUnit: Math.round(P.pUnit) };
+      const dl = {};
+      o.segs.filter((s) => s.shaft == null).forEach((s) => { dl[s.d] = (dl[s.d] || 0) + s.len; });
+      out.ducts = Object.keys(dl).map((d) => ({ d: +d, L: rn(dl[d]) })).sort((a, b) => a.d - b.d);
+      const vm = Math.max(0, ...o.segs.map((s) => ductDP(s.q, s.d, 0, 0).v));
+      out.vmax = rn(vm);
+    }
+    return out;
+  }
   function genVent(C, unit) {
     const { p, L, U } = C;
     const items = [], raw = [], notes = [];
     const add = (o) => { const q = Object.assign({ id: uid('v'), k: 'pt' }, o); items.push(q); return q; };
     let sup = 0, ext = 0, vol = 0;
     const diff = [];
-    C.levels.forEach((li) => L[li].rooms.forEach((R) => {
-      const H = L[li].H / 100;
-      if (!R.T.garage) vol += R.area * H;
-      const v05 = Math.round(0.5 * R.area * H);
-      let q = 0, t = null;
-      if (SUP[R.type] != null) {
-        t = 'sup';
-        const rule = SUP[R.type];
-        q = rule === 'living' ? Math.max(40, v05) : rule === 'bed' ? Math.max(R.area >= 11 ? 50 : 25, v05) : Math.max(rule, v05);
-      } else if (EXT[R.type] != null) { t = 'ext'; q = EXT[R.type]; }
-      if (!t) return;
-      // virtuvė su svetaine: be tiekimo dar ir šalinimas virtuvės zonoje
-      if (t === 'sup' && R.type !== 'kitchen' && R.its.some((i) => /^kit-/.test(i.cat))) {
-        const kq = EXT.kitchen;
-        ext += kq;
-        const kit = R.its.filter((i) => /^kit-/.test(i.cat)).sort((a, b) => N.itemDims(b).w - N.itemDims(a).w)[0];
-        let kp = lerp(R.lp, [kit.x, kit.y], 0.7);
-        if (!G.inPoly(kp, R.r.pts)) kp = R.lp;
-        if (U.recup) diff.push({ R, t: 'ext', q: kq, pt: kp });
-        else diff.push({ R, t: 'ext', q: kq });
+    // 1) poreikis kiekvienai patalpai (STR 2.02.01 257.3 p. ir 19 lentelė) ir projektinis kiekis
+    const BAL = ventReq(C);
+    vol = BAL.vol;
+    // 2) balansas: mažesnę pusę proporcingai padidiname iki didesnės (subalansuota sistema su rekuperatoriumi)
+    if (U.recup) ventBalance(BAL);
+    BAL.rows.forEach((b) => {
+      const R = b.R;
+      if (b.kit) {
+        ext += b.kit.q;
+        if (U.recup) diff.push({ R, t: 'ext', q: b.kit.q, pt: b.kit.pt });
+        else diff.push({ R, t: 'ext', q: b.kit.q });
       }
-      q = Math.round(q / 5) * 5;
+      const t = b.t, q = t === 'sup' ? b.desS : b.desE - (b.kit ? b.kit.q : 0);
+      if (!t || q <= 0) return;
       if (t === 'sup') sup += q; else ext += q;
       if (!U.recup) { diff.push({ R, t, q }); return; }
       let pos = R.lp;
@@ -1218,11 +1436,13 @@
       const split = q > 80 && R.area > 30;
       const bb = G.bbox(R.r.pts);
       const ps = split ? (bb.w >= bb.h ? [[bb.x0 + bb.w * 0.28, pos[1]], [bb.x0 + bb.w * 0.72, pos[1]]] : [[pos[0], bb.y0 + bb.h * 0.28], [pos[0], bb.y0 + bb.h * 0.72]]).map((x) => (G.inPoly(x, R.r.pts) ? x : pos)) : [pos];
-      ps.forEach((x) => diff.push({ R, t, q: Math.round(q / ps.length / 5) * 5, pt: x }));
-    }));
+      // padalijus kiekį tarp difuzorių suma išlieka tokia pati (paskutinis gauna likutį)
+      const per = Math.round(q / ps.length / 5) * 5;
+      ps.forEach((x, k) => diff.push({ R, t, q: k === ps.length - 1 ? q - per * (ps.length - 1) : per, pt: x }));
+    });
     const design = Math.max(sup, ext);
     const ach = Math.round(vol * 0.5);
-    const unitSize = Math.ceil((Math.max(design, ach) * 1.25) / 50) * 50;
+    const unitSize = unitOf(Math.max(design, ach));
     if (!U.recup) {
       // natūrali ventiliacija: kanalai drėgnose patalpose, tiekimo vožtuvai languose
       let shaftV = 0, inlets = 0;
@@ -1246,9 +1466,9 @@
         }
       });
       notes.push('Be rekuperacijos naujam namui sunku pasiekti A++ klasę: vėdinimo nuostoliai sudaro iki trečdalio šilumos poreikio.');
-      return { items, sum: { recup: false, sup, ext, design, ach, shaftV: Math.round(shaftV), shafts: items.filter((q) => q.t === 'shaft').length, inlets }, notes };
+      return { items, sum: { recup: false, sup, ext, design, ach, shaftV: Math.round(shaftV), shafts: items.filter((q) => q.t === 'shaft').length, inlets, bal: balSum(BAL, { recup: false, design, ach }) }, notes };
     }
-    if (!unit) return { items, sum: { recup: true, sup, ext, design, ach, unitSize }, notes };
+    if (!unit) return { items, sum: { recup: true, sup, ext, design, ach, unitSize, bal: balSum(BAL, { recup: true, unitSize, design, ach }) }, notes };
     const uq = mdel(modApply(C, 'v', { t: 'unit', level: unit.li, x: r1(unit.pt[0]), y: r1(unit.pt[1]), ang: unit.ang, room: unit.room }));
     unit.pt = [uq.x, uq.y];
     add(uq);
@@ -1287,6 +1507,9 @@
     const upS = pickShaft(others.filter((li) => li > unit.li));
     const dnS = pickShaft(others.filter((li) => li < unit.li));
     let shaftV = 0;
+    // ortakių atkarpos slėgio skaičiavimui: srautas, skersmuo, ilgis, posūkiai ir kuriuos difuzorius aptarnauja
+    const DU = Eng.VENT_DUCT, segs = [];
+    const seg = (t, li, q, main, pts, keys, o = {}) => { const d = ductD(q, main); segs.push(Object.assign({ t, li, q, d, len: polyLen(pts) / 100, bends: Math.max(0, pts.length - 2), keys }, o)); return d; };
     C.levels.forEach((li) => {
       const ds = items.filter((q) => (q.t === 'sup' || q.t === 'ext') && q.level === li);
       const isU = li === unit.li;
@@ -1300,14 +1523,22 @@
         if (!tg.length) return;
         const gr = buildGraph(L[li].g, [{ key: 'src', pt: srcPt }, ...tg]);
         const T0 = routeTree(gr, 'src', tg);
-        T0.edges.forEach((E) => { const f = E.tg.reduce((s, x) => s + x.q, 0); raw.push({ t, d: f > 100 ? 160 : 125, level: li, pts: t === 'sup' ? lane(C, li, E, 8, 1) : lane(C, li, E, E.ext ? 20 : 8, -1) }); });
+        T0.edges.forEach((E) => {
+          const f = E.tg.reduce((s, x) => s + x.q, 0), keys = E.tg.map((x) => x.key);
+          const pts = t === 'sup' ? lane(C, li, E, 8, 1) : lane(C, li, E, E.ext ? 20 : 8, -1);
+          raw.push({ t, d: seg(t, li, f, keys.length > 1 || keys.some((k) => k === 'up' || k === 'dn'), pts, keys), level: li, pts });
+        });
         tg.forEach((x) => {
           const a = gr.at[x.key];
           if (!a || x.key === 'up' || x.key === 'dn') return;
           const path = x.direct ? [T0.src.q, [x.pt[0], T0.src.q[1]], x.pt] : stub(C, a, x.pt, 8);
-          raw.push({ t, d: 125, level: li, pts: path });
+          raw.push({ t, d: seg(t, li, x.q, false, path, [x.key]), level: li, pts: path });
         });
-        if (T0.src) raw.push({ t, d: 160, level: li, pts: stub(C, T0.src, isU ? unit.pt : srcPt, t === 'sup' ? 8 : 20) });
+        if (T0.src) {
+          const pts = stub(C, T0.src, isU ? unit.pt : srcPt, t === 'sup' ? 8 : 20), f = tg.reduce((s, x) => s + x.q, 0);
+          raw.push({ t, d: seg(t, li, f, true, pts, tg.map((x) => x.key)), level: li, pts });
+        }
+        if (!isU && tg.length) { const f = tg.reduce((s, x) => s + x.q, 0); seg(t, li, f, true, [], [], { shaft: li, len: Math.abs(L[li].z - L[unit.li].z) / 100 }); }
       });
       if (!isU) { add({ t: 'vshaft', level: li, x: r1(srcPt[0]), y: r1(srcPt[1]) }); shaftV += 2 * Math.abs(L[li].z - L[unit.li].z); }
       else { if (upS) add({ t: 'vshaft', level: li, x: r1(upS[0]), y: r1(upS[1]) }); if (dnS) add({ t: 'vshaft', level: li, x: r1(dnS[0]), y: r1(dnS[1]) }); }
@@ -1318,14 +1549,17 @@
       const s1 = N.clamp(f.s - 60, 30, f.e.len - 30), s2 = N.clamp(f.s + 60, 30, f.e.len - 30);
       [[s1, 'sup', 'airin', 'Lauko oras'], [s2, 'ext', 'airout', 'Išmetamas oras']].forEach(([s, t, tt, lab]) => {
         const w = [f.e.a[0] + f.e.u[0] * s, f.e.a[1] + f.e.u[1] * s], o = ePt(f.e, s, -f.e.t - 14);
-        raw.push({ t: t === 'sup' ? 'fresh' : 'exh', d: 160, level: unit.li, pts: [[r1(unit.pt[0]), r1(unit.pt[1])], [r1(w[0]), r1(w[1])], [r1(o[0]), r1(o[1])]] });
+        const pts = [[r1(unit.pt[0]), r1(unit.pt[1])], [r1(w[0]), r1(w[1])], [r1(o[0]), r1(o[1])]];
+        raw.push({ t: t === 'sup' ? 'fresh' : 'exh', d: seg(t === 'sup' ? 'fresh' : 'exh', unit.li, t === 'sup' ? sup : ext, true, pts, [], { bends: 2 }), level: unit.li, pts });
         add({ t: tt, level: unit.li, x: r1(o[0]), y: r1(o[1]), ang: (eAng(f.e) + 180) % 360, lab });
       });
     }
+    const press = ventPressure(items, segs, unit);
     notes.push(`Tiekiama ${sup} m³/h, šalinama ${ext} m³/h. Pagal 0,5 karto per valandą oro kaitą reikia ~${ach} m³/h.`);
     if (Math.abs(sup - ext) > 0.15 * design) notes.push('Tiekiamo ir šalinamo oro kiekiai skiriasi – įrenginys subalansuos srautus, persiskirstymui palikite tarpus po durimis.');
     const lines = mergeLines(raw);
-    return { items: items.concat(lines), sum: { recup: true, sup, ext, design, ach, unitSize, shaftV: Math.round(shaftV), diffusers: items.filter((q) => q.t === 'sup' || q.t === 'ext').length, unitRoom: unit.R.r.name || unit.R.T.name }, notes };
+    const bal = balSum(BAL, { recup: true, unitSize, design, ach, press, segs });
+    return { items: items.concat(lines), sum: { recup: true, sup, ext, design, ach, unitSize, shaftV: Math.round(shaftV), diffusers: items.filter((q) => q.t === 'sup' || q.t === 'ext').length, unitRoom: unit.R.r.name || unit.R.T.name, bal }, notes };
   }
 
   /* ================= ŠILDYMAS ================= */
@@ -1639,7 +1873,7 @@
     return {
       v: 1, sig: Eng.sig(p), auto: true, edited: !!(keep && ((keep.user || []).length || keep.mods)), mods: (keep && keep.mods) || undefined,
       elec: elec.pts, circuits: elec.circuits, plumb: plumb.items, vent: vent.items, heat: heat.items,
-      sum: { elec: { panelRoom: elec.panelRoom }, plumb: plumb.sum, vent: vent.sum, heat: heat.sum },
+      sum: { elec: { panelRoom: elec.panelRoom, luxCat: elec.luxCat }, plumb: plumb.sum, vent: vent.sum, heat: heat.sum },
       notes: {
         elec: ['Rozetės drėgnose patalpose – IP44, ne arčiau kaip 60 cm nuo dušo ar vonios (HD 60364-7-701 2 zona).', 'Visos rozečių grandinės – per 30 mA nuotėkio relę; skalbimo mašinai, šilumos siurbliui ir elektromobiliui – A tipo.', 'Jungikliai – 110 cm aukštyje spynos pusėje, rozetės – 30 cm, virtuvės darbo zonoje – 110 cm.'],
         plumb: plumb.notes, vent: vent.notes, heat: heat.notes,
@@ -1658,7 +1892,7 @@
     const m = (p.eng.mods = p.eng.mods || { set: {}, removed: [] });
     m.set = m.set || {};
     const o = {};
-    ['x', 'y', 'ang', 'room', 'floor', 'wall', 'z', 'n', 'ip', 't', 'q'].forEach((k) => { if (q[k] !== undefined) o[k] = q[k]; });
+    ['x', 'y', 'ang', 'room', 'floor', 'wall', 'z', 'n', 'ip', 't', 'q', 'lm'].forEach((k) => { if (q[k] !== undefined) o[k] = q[k]; });
     m.set[q.key0] = o;
   }
   const tCache = new WeakMap();
@@ -1758,8 +1992,10 @@
     const vlen = (f) => V.filter(f).reduce((s, l) => s + (l.len || polyLen(l.pts)), 0) / 100;
     if (vs.recup) {
       L('INZ-70', 1, `Rekuperatorius su automatika (≥ ${vs.unitSize || 250} m³/h)`, { mult: (vs.unitSize || 250) <= 300 ? 1 : (vs.unitSize || 250) <= 400 ? 1.2 : 1.45 });
-      L('INZ-71', vlen((l) => l.d === 160) + (vs.shaftV || 0) / 100, 'Ortakiai Ø160 su izoliacija');
-      L('INZ-72', vlen((l) => l.d === 125), 'Ortakiai Ø125');
+      // skersmenys parinkti pagal greitį (vėdinimo balansas): Ø160 ir didesni – INZ-71, Ø100–125 – INZ-72
+      const big = V.some((l) => l.d > 160);
+      L('INZ-71', vlen((l) => (l.t === 'sup' || l.t === 'ext' || l.t === 'fresh' || l.t === 'exh') && l.d >= 160) + (vs.shaftV || 0) / 100, big ? 'Ortakiai Ø160–200 su izoliacija' : 'Ortakiai Ø160 su izoliacija');
+      L('INZ-72', vlen((l) => (l.t === 'sup' || l.t === 'ext') && l.d < 160), 'Ortakiai Ø100–125');
       L('INZ-73', vs.diffusers || 0, 'Difuzoriai su reguliavimo vožtuvais');
       L('INZ-74', 1, 'Lauko grotelės, paskirstymo dėžės, triukšmo slopintuvai');
     } else {
@@ -1970,6 +2206,61 @@
     pts.forEach((q) => delete q.c);
     p.eng.circuits = makeCircuits(C, pts, pts.find((q) => q.t === 'panel'), userLights(p));
     p.eng.edited = true;
+  };
+
+  /** „Pataisyti“ apšvietimą: pirmiausia didinamas lubinių šviestuvų srautas (iki 4000 lm), tada pridedami šviestuvai toliausiose vietose, kol patalpa atitinka normą ir 4 m taisyklę. */
+  Eng.fixLux = (p, roomId) => {
+    const r = p.rooms.find((x) => x.id === roomId);
+    if (!r) return null;
+    if (!p.eng || !p.eng.v) { const g = Eng.generate(p); if (!g) return null; p.eng = g; }
+    const X = Eng.LUX, d = p.eng, li = r.level;
+    const cur = () => Eng.lux(p, d).find((x) => x.room === roomId);
+    let st = cur();
+    if (!st || st.ok) return st ? { added: 0, raised: 0 } : null;
+    const L1 = () => d.elec.filter((q) => q.level === li && q.room === roomId && q.t === 'light' && !q.out);
+    const relm = () => {
+      // vienodas lubinių šviestuvų srautas, kad būtų pasiekta norma (ne daugiau kaip 4000 lm)
+      const ls = L1();
+      const sumE = (d.sum = d.sum || {}), se = (sumE.elec = sumE.elec || {}), cat = (se.luxCat = se.luxCat || {});
+      const nCat = itemsIn(p, r).filter((it) => (N.ITEMS[it.cat] || {}).price === 'ELE-04' && it.cat !== 'pendant').length;
+      if (!ls.length && !nCat) return 0;
+      const s0 = cur(), other = s0.flux - ls.reduce((s, q) => s + lmOf(q), 0) - nCat * (cat[roomId] || X.lm.light);
+      const v = Math.min(X.lmMax, lmStep(Math.max(0, s0.need - other) / (ls.length + nCat)));
+      let n = 0;
+      ls.forEach((q) => { if (lmOf(q) < v) { q.lm = v; n++; remember(p, q); } });
+      if (nCat && (cat[roomId] || X.lm.light) < v) { cat[roomId] = v; n += nCat; }
+      return n;
+    };
+    let raised = relm(), added = 0;
+    st = cur();
+    const vent = (d.vent || []).filter((v) => v.level === li && v.k !== 'ln' && (v.t === 'sup' || v.t === 'ext'));
+    const det = d.elec.filter((q) => q.level === li && (q.t === 'smoke' || q.t === 'smokeco'));
+    const wet = !!RT(r).wet;
+    while (st && !st.ok && added < 8) {
+      // nauja vieta – toliausias nuo esamų šviestuvų taškas, ne arčiau 40 cm nuo difuzorių ir 55 cm nuo detektorių bei 50 cm nuo sienų
+      const bb = G.bbox(r.pts);
+      const lp = d.elec.filter((q) => q.level === li && q.room === roomId && LUXT.has(q.t)).map((q) => [q.x, q.y]).concat(itemsIn(p, r).filter((it) => (N.ITEMS[it.cat] || {}).price === 'ELE-04').map((it) => [it.x, it.y]));
+      const wd = (pt) => Math.min(...r.pts.map((v, i) => G.proj(v, r.pts[(i + 1) % r.pts.length], pt).d));
+      let best = null;
+      for (let x = bb.x0 + 20; x < bb.x1; x += 20) for (let y = bb.y0 + 20; y < bb.y1; y += 20) {
+        const pt = [x, y];
+        if (!G.inPoly(pt, r.pts) || wd(pt) < 50) continue;
+        if (vent.some((v) => G.dist(pt, [v.x, v.y]) < 40) || det.some((q) => G.dist(pt, [q.x, q.y]) < 55)) continue;
+        const dd = lp.length ? Math.min(...lp.map((v) => G.dist(v, pt))) : 1e9;
+        if (!best || dd > best.dd) best = { pt, dd };
+      }
+      if (!best || best.dd < 60) break;
+      const q = { id: uid('e'), k: 'pt', t: 'light', level: li, x: r1(best.pt[0]), y: r1(best.pt[1]), room: roomId, user: true, lm: X.lmAdd };
+      if (wet) q.ip = true;
+      d.elec.push(q);
+      wireUser(d.elec, userLights(p));
+      attach(p, q);
+      added++;
+      raised += relm();
+      st = cur();
+    }
+    d.edited = true;
+    return { added, raised, ok: !!(st && st.ok) };
   };
 
   /* ================= BRAIŽYMAS ================= */
@@ -2595,6 +2886,47 @@
     h += `<p class="mu" style="font-size:12px">Perdavimas: sienos U ${N.fmtN(LS.u.wall, 3)}, stogas ${N.fmtN(LS.u.roof, 3)}, grindys ${N.fmtN(LS.u.floor, 3)} W/(m²·K) (kaip energiniame naudingume), langai pagal rėmą, šiluminiai tilteliai +${N.fmtN(LS.u.bridge, 2)} W/(m²·K). Vėdinimas ${LS.eta ? `su rekuperacija ${Math.round(LS.eta * 100)} %` : 'natūralus 0,5 1/h'}, infiltracija ${N.fmtN(LS.nInf, 2)} 1/h. Vidaus 20 °C, vonioje 24 °C. ${isHP ? 'Šilumos siurblio' : 'Šaltinio'} galia – nuostoliai ir karštas vanduo (${src.persons} žm. × ${N.fmtN(HD.dhwPer, 2)} kW) su 10 % atsarga.</p></details>`;
     return h;
   }
+  /** Apšvietimo patikra (dabartinis aukštas): norma, apskaičiuota apšvieta, šviestuvai ir atstumas iki artimiausio. */
+  function luxHTML(app, d) {
+    const LX = Eng.lux(app.p, d).filter((x) => x.level === app.level);
+    if (!LX.length) return '';
+    const nb = LX.filter((x) => !x.ok).length;
+    let h = `<details class="engdet"${nb ? ' open' : ''}><summary>Apšvietimas – ${nb ? nb + ' ' + pl(nb, 'patalpa per tamsi', 'patalpos per tamsios', 'patalpų per tamsių') : 'atitinka normą'}</summary>`;
+    h += `<table class="engtbl"><tr><th>Patalpa</th><th title="Normuojama apšvieta, lx">Norma</th><th title="Vidutinė apšvieta, lx (šviesos srauto metodas)">lx</th><th title="Šviestuvų skaičius ir bendras srautas">Šviestuvai</th><th title="Toliausias patalpos taškas iki artimiausio šviestuvo (≤ 4 m)">Iki šv.</th><th></th></tr>`;
+    LX.forEach((x) => {
+      h += `<tr${x.ok ? '' : ' style="color:#c62828"'}><td>${esc(x.name)}</td><td>${x.req}</td><td><b>${Math.round(x.E)}</b></td><td>${x.n} · ${N.fmtN(x.flux / 1000, 1)} klm</td><td>${x.n ? N.fmtN(x.dmax / 100, 1) + ' m' : '—'}</td><td>${x.ok ? '' : `<button class="btn sm" data-engfix="lux:${x.room}">Pataisyti</button>`}</td></tr>`;
+    });
+    h += '</table>';
+    const X = Eng.LUX;
+    h += `<p class="mu" style="font-size:12px">Šviesos srauto metodas: E = Φ · UF · MF / A, MF ${N.fmtN(X.MF, 2)}, UF pagal patalpos indeksą (lubos 0,7, sienos 0,5, grindys 0,2; TODO-patikrinti). Lubinių šviestuvų srautas parinktas iki ${X.lmMax} lm; pakabinamas – ${X.lm.pendant} lm. Norma: ${esc(X.src)} – apatinė intervalo riba; atstumas iki artimiausio šviestuvo ≤ 4 m. „Pataisyti“ pirmiausia padidina srautą, tada prideda šviestuvų.</p></details>`;
+    return h;
+  }
+  /** Vėdinimo oro balansas (dabartinis aukštas), rekuperatoriaus darbo taškas ir slėgis iki toliausio difuzoriaus. */
+  function balHTML(app, vs) {
+    const B = vs && vs.bal;
+    if (!B) return '';
+    const p = app.p, f1 = (v) => N.fmtN(v, 1);
+    const rn = (id) => { const r = p.rooms.find((x) => x.id === id); return r ? r.name || RT(r).name : '—'; };
+    let h = `<details class="engdet"><summary>Oro balansas – ${B.recup ? `tiekiama ${B.S}, šalinama ${B.E} m³/h` : `reikia ${B.reqS} / ${B.reqE} m³/h`}</summary>`;
+    const rs = B.rows.filter((r) => r.li === app.level);
+    if (rs.length) {
+      h += `<table class="engtbl"><tr><th>Patalpa</th><th title="Norma (STR 2.02.01), m³/h: tiekimas / šalinimas">Norma</th><th title="Projektinis tiekimas, m³/h">T</th><th title="Projektinis šalinimas, m³/h">Š</th></tr>`;
+      rs.forEach((r) => { h += `<tr title="${esc(r.rule)}"><td>${esc(r.name)}</td><td>${r.reqS ? 'T ' + r.reqS : ''}${r.reqS && r.reqE ? ' / ' : ''}${r.reqE ? 'Š ' + r.reqE : ''}${!r.reqS && !r.reqE ? '—' : ''}</td><td>${r.desS || ''}</td><td>${r.desE || ''}</td></tr>`; });
+      h += '</table>';
+    }
+    h += `<p class="mu" style="margin-top:6px">Visas namas: norma – tiekti ≥ ${B.reqS}, šalinti ≥ ${B.reqE} m³/h; komforto kiekiai ${B.S0} / ${B.E0} m³/h.`;
+    if (B.recup && B.side) h += ` Subalansuota: ${B.side === 'sup' ? 'tiekimas padidintas' : 'šalinimas padidintas'} ×${N.fmtN(B.k, 2)} iki ${B.S} m³/h.`;
+    h += ` 0,5 karto per valandą – ${B.ach} m³/h.</p>`;
+    const P = B.press;
+    if (B.recup && P) {
+      h += `<div class="kpi"><div class="hi"><b>${B.unit} m³/h</b><span>rekuperatorius (+25 %)</span></div><div><b>${B.S} m³/h · ${P.pUnit} Pa</b><span>darbo taškas</span></div><div><b>${f1(B.vmax)} m/s</b><span>didžiausias greitis</span></div></div>`;
+      const row = (lab, x, o) => (x ? `<tr><td>${lab}</td><td>${esc(rn(x.room))}</td><td>${f1(x.L)} m</td><td>${Math.round(x.fr + x.loc)}</td><td>${x.term}</td><td><b>${x.dp}</b></td></tr>` : '');
+      h += `<table class="engtbl"><tr><th>Toliausias</th><th>Patalpa</th><th>Ilgis</th><th title="Trintis ir vietiniai nuostoliai, Pa">Ortak.</th><th title="Difuzorius, Pa">Dif.</th><th>Pa</th></tr>${row('Tiekimas', P.sup)}${row('Šalinimas', P.ext)}</table>`;
+      h += `<p class="mu" style="font-size:12px">Išorinis slėgis: tiekimo pusė ${P.pSup} Pa (su lauko oro ortakiu ${P.fresh ? P.fresh.dp : 0} Pa ir slopintuvu ${Eng.VENT_DUCT.silencer} Pa), šalinimo – ${P.pExt} Pa. Ortakiai: ${(B.ducts || []).map((d) => `Ø${d.d} – ${f1(d.L)} m`).join(', ')}. Skersmuo parinktas pagal greitį: atšakos ≤ ${Eng.VENT_DUCT.vBranch} m/s, magistralės ≤ ${Eng.VENT_DUCT.vMain} m/s.</p>`;
+    }
+    h += `<p class="mu" style="font-size:12px">Norma: ${esc(B.src)} – tiekti ≥ 0,35 l/s m², šalinti: virtuvė 10 l/s, virtuvės niša 15 l/s, vonia 10 l/s (su atidaromu langu) arba 15 l/s, tualetas ir skalbykla 10 l/s. Miegamiesiems – 7 l/s žmogui (EN 16798-1, TODO-patikrinti).</p></details>`;
+    return h;
+  }
   function trenchHTML(app) {
     const T = Eng.trenches(app.p);
     if (!T || !T.routes.length) return '';
@@ -2833,6 +3165,13 @@
     // šildymas: grindys nepadengia nuostolių
     const LSc = d.sum && d.sum.heat && d.sum.heat.loss;
     if (LSc) LSc.warn.forEach((w) => out.push({ lvl: 'warn', msg: w.msg }));
+    // apšvieta (šviesos srauto metodas) ir atstumas iki artimiausio šviestuvo
+    Eng.lux(p, d).filter((x) => !x.ok).forEach((x) => {
+      const m = [];
+      if (x.dark) m.push(`apšvieta ~${Math.round(x.E)} lx, reikia ≥ ${x.req} lx (STR 2.02.01 15 lentelė)`);
+      if (x.farBad) m.push(`iki artimiausio šviestuvo ${x.n ? N.fmtN(x.dmax / 100, 1) + ' m' : '– šviestuvų nėra'} (≤ 4 m, 216.1 p.)`);
+      out.push({ lvl: 'warn', id: x.eids[0], fix: 'lux', room: x.room, msg: `${x.name}: per tamsu – ${m.join('; ')}.` });
+    });
     // lubų koordinavimas: šviestuvai, detektoriai ir difuzoriai
     levels.forEach((li) => Eng.ceilingConflicts(p, li, d).forEach((c) => out.push(c)));
     if (B) out.push({ lvl: 'info', msg: `Rekomenduojamas įvadas 3×${B.main} A (≈ ${N.fmtN(B.mainKW, 1)} kW), skaičiuojamoji galia ${N.fmtN(B.demand, 1)} kW.` });
@@ -2902,7 +3241,8 @@
     h += Eng.paletteHTML(app);
     const CH = Eng.checks(p, d);
     const nW2 = CH.filter((c) => c.lvl === 'warn').length;
-    h += `<details class="engdet"${nW2 ? ' open' : ''}><summary>Elektros patikra – ${nW2 ? nW2 + ' ' + pl(nW2, 'įspėjimas', 'įspėjimai', 'įspėjimų') : 'pažeidimų nerasta'}</summary><div class="engchk">${CH.map((c) => `<div class="${c.lvl}">${c.id ? `<button class="lnk" data-engsel="${c.id}">${esc(c.msg)}</button>` : esc(c.msg)}${c.fix === 'ip' && stored ? ` <button class="btn sm" data-engfix="ip:${c.id}">Pakeisti į IP44</button>` : ''}</div>`).join('')}</div></details>`;
+    h += `<details class="engdet"${nW2 ? ' open' : ''}><summary>Elektros patikra – ${nW2 ? nW2 + ' ' + pl(nW2, 'įspėjimas', 'įspėjimai', 'įspėjimų') : 'pažeidimų nerasta'}</summary><div class="engchk">${CH.map((c) => `<div class="${c.lvl}">${c.id ? `<button class="lnk" data-engsel="${c.id}">${esc(c.msg)}</button>` : esc(c.msg)}${c.fix === 'ip' && stored ? ` <button class="btn sm" data-engfix="ip:${c.id}">Pakeisti į IP44</button>` : ''}${c.fix === 'lux' ? ` <button class="btn sm" data-engfix="lux:${c.room}" title="Padidinamas šviestuvų srautas ir, jei reikia, pridedami šviestuvai (vienas atšaukimo žingsnis)">Pataisyti</button>` : ''}</div>`).join('')}</div></details>`;
+    h += luxHTML(app, d);
     const ps = S.plumb || {}, vs = S.vent || {}, hs = S.heat || {};
     const P = (d.plumb || []).filter((q) => q.k === 'ln');
     const plen = (f) => Math.round(P.filter(f).reduce((s2, l) => s2 + (l.len || polyLen(l.pts)), 0) / 100);
@@ -2910,6 +3250,7 @@
       <p class="mu">Įvadas ir kolektorius: ${esc(ps.srcRoom || '—')}.${ps.pump ? ' Rūsiui – perpumpavimo stotelė.' : ''}</p></div>`;
     if (vs.recup) h += `<div><h2>Vėdinimas su rekuperacija</h2><div class="kpi"><div class="hi"><b>${vs.unitSize || 0}</b><span>įrenginys, m³/h</span></div><div><b>${vs.sup || 0}</b><span>tiekiama, m³/h</span></div><div><b>${vs.ext || 0}</b><span>šalinama, m³/h</span></div><div><b>${vs.diffusers || 0}</b><span>${pl(vs.diffusers || 0, 'difuzorius', 'difuzoriai', 'difuzorių')}</span></div></div><p class="mu">Rekuperatorius: ${esc(vs.unitRoom || '—')}. 0,5 karto per valandą oro kaita – ${vs.ach || 0} m³/h.</p></div>`;
     else h += `<div><h2>Natūrali ventiliacija</h2><p class="mu">Ventiliacijos kanalų drėgnose patalpose: ${vs.shafts || 0}, tiekimo vožtuvų languose: ${vs.inlets || 0}.</p><div class="warn">Be rekuperacijos sunku pasiekti A++. Įjunkite ją žingsnyje „Išorė ir aplinka“.</div></div>`;
+    h += balHTML(app, vs);
     if (hs.emit === 'air') h += `<div><h2>Šildymas</h2><p class="mu">Šilumos siurbliai oras–oras šildo patalpas tiesiogiai – vamzdynų nėra. Šilumos poreikis ~${N.fmtN(hs.kW || 0, 1)} kW.</p></div>`;
     else h += `<div><h2>Šildymas</h2><div class="kpi"><div class="hi"><b>${hs.emit === 'rad' ? hs.rads || 0 : hs.loops || 0}</b><span>${hs.emit === 'rad' ? pl(hs.rads || 0, 'radiatorius', 'radiatoriai', 'radiatorių') : pl(hs.loops || 0, 'žiedas', 'žiedai', 'žiedų')}</span></div><div><b>${hs.manifolds || 0}</b><span>${pl(hs.manifolds || 0, 'kolektorius', 'kolektoriai', 'kolektorių')}</span></div><div><b>${N.fmtN(hs.kW || 0, 1)} kW</b><span>šilumos poreikis</span></div></div></div>`;
     h += lossHTML(app, hs);
@@ -3004,6 +3345,12 @@
     if (dd.engfix) {
       const [k, id] = dd.engfix.split(':');
       const q = Eng.find(p, id);
+      if (k === 'lux') {
+        const r = Eng.fixLux(p, id);
+        if (r) { app.commit(); app.toast(r.added ? `Pridėta ${r.added} ${pl(r.added, 'šviestuvas', 'šviestuvai', 'šviestuvų')}${r.raised ? ', padidintas šviestuvų srautas' : ''}.` : 'Padidintas šviestuvų šviesos srautas.'); }
+        else app.toast('Pataisyti nepavyko – patikrinkite patalpą.');
+        return true;
+      }
       if (q && k === 'ip') { q.ip = true; if (q.t === 'socket' && q.grp !== 'out') q.grp = q.grp === 'kitchen' ? 'kitchen' : 'wet'; p.eng.edited = true; remember(p, q); app.commit(); app.toast('Pakeista į IP44.'); }
       return true;
     }
@@ -3068,7 +3415,7 @@
   /** PDF lapai: kiekvienam aukštui elektros, vandentiekio ir vėdinimo/šildymo planai, gale – kiekių lentelė. */
   Eng.pdfPages = async (doc, p, lt) => {
     const lt0 = lt || ((s) => s);
-    lt = (s) => lt0(String(s).replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/³/g, '3').replace(/·/g, '-').replace(/→/g, '->').replace(/–/g, '-'));
+    lt = (s) => lt0(String(s).replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/³/g, '3').replace(/·/g, '-').replace(/→/g, '->').replace(/–/g, '-').replace(/λ/g, 'lambda').replace(/ζ/g, 'dzeta'));
     const d = Eng.forEstimate(p);
     if (!d) return;
     const W = 297;
@@ -3186,6 +3533,81 @@
         `Vėdinimas: ${LSp.eta ? `tiekiamas oras po rekuperatoriaus (${Math.round(LSp.eta * 100)} %), šalinimo patalpose – perteka iš kitų patalpų (20 °C)` : 'natūralus, 0,5 1/h'}; infiltracija ${N.fmtN(LSp.nInf, 2)} 1/h. Šaltinio galia = (nuostoliai + karštas vanduo ${src.persons} žm. × ${N.fmtN(HD.dhwPer, 2)} kW) × 1,1.`,
         `Projektinė lauko temperatūra – ${HD.teSrc}. Grindinio šildymo galia pagal EN 1264 charakteristiką (paviršius ≤ 29 °C, vonioje ≤ 33 °C, ≤ ${HD.qMax} W/m²).`,
       ].concat(LSp.warn.map((w) => '! ' + w.msg)).forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { if (y < 204) { doc.text(ln, 14, y); y += 3.5; } }));
+    }
+    // bendras lentelės lapas: antraštė, stulpeliai, eilutės (su aukštų antraštėmis), suvestinė ir pastabos
+    const tablePage = (title, sub, cols, rows, sumLines, notes) => {
+      let y = 0;
+      const head = (cont) => {
+        doc.addPage();
+        doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
+        doc.text(lt(title + (cont ? ' (tęsinys)' : '')), 14, 16);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(93, 101, 115);
+        doc.text(lt(sub), 14, 22);
+        y = 31;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(93, 101, 115);
+        cols.forEach(([t, x, al]) => doc.text(lt(t), x, y, al === 'l' ? undefined : { align: 'right' }));
+        doc.setDrawColor(200, 204, 210); doc.setLineWidth(0.3); doc.line(14, y + 1.8, W - 14, y + 1.8);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.4); doc.setTextColor(17, 19, 23);
+        y += 7;
+      };
+      head(false);
+      rows.forEach((r) => {
+        if (y > 186) head(true);
+        if (r.group) { doc.setFont('helvetica', 'bold'); doc.text(lt(r.group), 14, y); doc.setFont('helvetica', 'normal'); y += 5; return; }
+        if (r.red) doc.setTextColor(198, 40, 40);
+        cols.forEach(([, x, al], i) => doc.text(lt(String(r.v[i] == null ? '' : r.v[i])), x, y, al === 'l' ? undefined : { align: 'right' }));
+        doc.setTextColor(17, 19, 23);
+        y += 4.6;
+      });
+      if (y > 170) head(true);
+      y += 2;
+      doc.setDrawColor(200, 204, 210); doc.line(14, y - 3, W - 14, y - 3);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+      sumLines.forEach((t) => { doc.text(lt(t), 14, y); y += 5; });
+      y += 1;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(93, 101, 115);
+      notes.forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { if (y < 204) { doc.text(ln, 14, y); y += 3.5; } }));
+    };
+    // vėdinimo balansas
+    const VB = d.sum && d.sum.vent && d.sum.vent.bal;
+    if (VB && VB.rows.length) {
+      const rows = [];
+      let lastL = null;
+      VB.rows.slice().sort((a, b) => a.li - b.li).forEach((r) => {
+        if (r.li !== lastL) { rows.push({ group: N.levelName(r.li) }); lastL = r.li; }
+        rows.push({ v: [r.name.slice(0, 30), N.fmtN(r.A, 1), r.pers || '', r.rule.slice(0, 58), r.reqS || '', r.reqE || '', r.desS || '', r.desE || ''] });
+      });
+      const P = VB.press, f1 = (v) => N.fmtN(v, 1);
+      const rn = (id) => { const r = p.rooms.find((x) => x.id === id); return r ? r.name || RT(r).name : '-'; };
+      const sum = [`Iš viso: norma tiekti ${VB.reqS} / šalinti ${VB.reqE} m³/h; projektas ${VB.S} / ${VB.E} m³/h${VB.side ? ` (subalansuota, ${VB.side === 'sup' ? 'tiekimas' : 'šalinimas'} ×${N.fmtN(VB.k, 2)})` : ''}; 0,5 1/h – ${VB.ach} m³/h.`];
+      if (VB.recup && P) sum.push(`Rekuperatorius ${VB.unit} m³/h; darbo taškas ${VB.S} m³/h prie ${P.pUnit} Pa išorinio slėgio.`);
+      const notes = [];
+      if (VB.recup && P) {
+        const pr = (lab, x) => (x ? `${lab}: toliausias difuzorius – ${rn(x.room)} (${N.levelName(x.level)}), ${x.q} m³/h, kelias ${f1(x.L)} m: trintis ${f1(x.fr)} Pa + vietiniai ${f1(x.loc)} Pa + difuzorius ${x.term} Pa = ${x.dp} Pa.` : '');
+        notes.push(pr('Tiekimas', P.sup), pr('Šalinimas', P.ext));
+        if (P.fresh) notes.push(`Lauko oro ortakis Ø${P.fresh.d}, ${f1(P.fresh.L)} m: ${P.fresh.dp} Pa (su grotelėmis ${P.fresh.grille} Pa); išmetimo – ${P.exh ? P.exh.dp : 0} Pa; slopintuvas ${Eng.VENT_DUCT.silencer} Pa kiekvienoje pusėje. Išorinis slėgis: tiekimo ${P.pSup} Pa, šalinimo ${P.pExt} Pa.`);
+        notes.push(`Ortakiai: ${(VB.ducts || []).map((x) => `Ø${x.d} – ${f1(x.L)} m`).join(', ')}. Skersmuo pagal greitį: atšakos <= ${Eng.VENT_DUCT.vBranch} m/s, magistralės <= ${Eng.VENT_DUCT.vMain} m/s (didžiausias ${f1(VB.vmax)} m/s). Trintis – Altšulio λ (cinkuota skarda, k = 0,15 mm); posūkis ζ = ${Eng.VENT_DUCT.zBend}, atšaka ζ = ${Eng.VENT_DUCT.zTee}.`);
+      }
+      notes.push(`Norma: ${VB.src}: tiekti >= 0,35 l/s m²; šalinti – virtuvė 10 l/s, virtuvės niša 15 l/s, vonia 10 l/s (su atidaromu langu) arba 15 l/s, tualetas ir skalbykla 10 l/s. Miegamiesiems – 7 l/s žmogui (EN 16798-1, TODO-patikrinti). Projektiniai kiekiai ne mažesni už normą ir komforto taisykles.`);
+      tablePage('Vėdinimo balansas', `${VB.recup ? 'Mechaninis vėdinimas su rekuperacija' : 'Natūrali ventiliacija'}. Kiekiai m³/h (1 l/s = 3,6 m³/h).`,
+        [['Patalpa', 14, 'l'], ['A, m²', 84], ['Žm.', 96], ['Norma', 104, 'l'], ['Reikia T', 214], ['Reikia Š', 232], ['Projektas T', 256], ['Projektas Š', W - 14]], rows, sum, notes);
+    }
+    // apšvietimo patikra
+    const LXp = Eng.lux(p, d);
+    if (LXp.length) {
+      const rows = [];
+      let lastL = null;
+      LXp.slice().sort((a, b) => a.level - b.level).forEach((x) => {
+        if (x.level !== lastL) { rows.push({ group: N.levelName(x.level) }); lastL = x.level; }
+        rows.push({ red: !x.ok, v: [x.name.slice(0, 30), N.fmtN(x.A, 1), x.plane ? '0,8' : '0,0', N.fmtN(x.k, 2), N.fmtN(x.UF, 2), x.req, Math.round(x.need), x.n, Math.round(x.flux), Math.round(x.E), x.n ? N.fmtN(x.dmax / 100, 1) : '-', x.ok ? 'atitinka' : x.dark && x.farBad ? 'per tamsu, > 4 m' : x.dark ? 'per tamsu' : '> 4 m'] });
+      });
+      const nb = LXp.filter((x) => !x.ok).length, X = Eng.LUX;
+      tablePage('Apšvietimo patikra', 'Šviesos srauto metodas (EN 12464-1 principu, supaprastintai): E = Φ · UF · MF / A. Normos – STR 2.02.01:2004 15 lentelė.',
+        [['Patalpa', 14, 'l'], ['A, m²', 84], ['Plokšt., m', 102], ['k', 116], ['UF', 130], ['Norma, lx', 152], ['Reikia, lm', 174], ['Šv.', 186], ['Yra, lm', 206], ['E, lx', 222], ['Iki šv., m', 244], ['Išvada', 250, 'l']], rows,
+        [nb ? `Per tamsios ar per toli nuo šviestuvo: ${nb} ${pl(nb, 'patalpa', 'patalpos', 'patalpų')} – plane spauskite „Pataisyti“.` : 'Visos patalpos atitinka normą.'],
+        [`Normuojama apšvieta – lentelės intervalo apatinė riba (svetainė 150–300, miegamasis ir virtuvė 100–200 lx); vaikų kambarys, kino kambarys – kaip miegamasis, techninė patalpa – kaip skalbykla. Vonia ir tualetas – 75 lx (norma – vertikali plokštuma virš praustuvo; čia supaprastintai horizontali 0,8 m).`,
+          `UF – pagal patalpos indeksą k = A / (hm · (a + b)), atspindžiai lubos 0,7, sienos 0,5, grindys 0,2 (TODO-patikrinti pagal šviestuvo gamintojo lentelę); MF ${N.fmtN(X.MF, 2)}. Lubinių šviestuvų srautas parinktas iš eilės ${X.steps.join(', ')} lm (ne daugiau ${X.lmMax} lm vienam); pakabinamas ${X.lm.pendant} lm, taškinis ${X.lm.spot} lm.`,
+          `216.1 p.: atstumas nuo bet kurio patalpos taško iki artimiausio šviestuvo – ne daugiau kaip 4 m (tikrinama 25 cm tinkleliu).`]);
     }
     // lubų koordinavimo planai
     for (const li of levels) {
