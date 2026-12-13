@@ -2337,17 +2337,19 @@
     const flat = !TR || TR.isFlat(p);
     const step = Math.max(50, Math.max(S.w, S.d) / 140);
     const PR = r && TR.padRect(p);
-    const ex = (lo, hi, plo, phi) => (r ? [plo - 1.5, plo, lo, hi, phi, phi + 1.5] : []);
+    const ZS = (TR && TR.info(p).zones) || [];
+    const zt = (k) => { const o = []; ZS.forEach((Z) => Z.pts.forEach((v) => o.push(v[k] - 1.5, v[k], v[k] + 1.5))); return o; };
+    const ex = (lo, hi, plo, phi, k) => (r ? [plo - 1.5, plo, lo, hi, phi, phi + 1.5] : []).concat(zt(k));
     const polyPlot = N.siteIsPoly && N.siteIsPoly(p);
     const fine = flat && !polyPlot;
-    const px = fine ? [S.x, S.x + S.w] : terrainTicks(S.x, S.x + S.w, polyPlot && flat ? Math.max(40, Math.max(S.w, S.d) / 160) : step, r && ex(r.x0, r.x1, PR.x0, PR.x1));
-    const py = fine ? [S.y, S.y + S.d] : terrainTicks(S.y, S.y + S.d, polyPlot && flat ? Math.max(40, Math.max(S.w, S.d) / 160) : step, r && ex(r.y0, r.y1, PR.y0, PR.y1));
+    const px = fine ? [S.x, S.x + S.w] : terrainTicks(S.x, S.x + S.w, polyPlot && flat ? Math.max(40, Math.max(S.w, S.d) / 160) : step, (r || ZS.length) && ex(r && r.x0, r && r.x1, PR && PR.x0, PR && PR.x1, 0));
+    const py = fine ? [S.y, S.y + S.d] : terrainTicks(S.y, S.y + S.d, polyPlot && flat ? Math.max(40, Math.max(S.w, S.d) / 160) : step, (r || ZS.length) && ex(r && r.y0, r && r.y1, PR && PR.y0, PR && PR.y1, 1));
     const xs = outerTicks(S.x, S.x + S.w, px), ys = outerTicks(S.y, S.y + S.d, py);
     const nx = xs.length, ny = ys.length;
     const posA = [], uvA = [];
-    const addV = (x, y) => {
+    const addV = (x, y, zf) => {
       const k = posA.length / 3;
-      posA.push(M(x), flat ? TERRAIN_Y : M(TR.ground(p, x, y)), M(y));
+      posA.push(M(x), flat ? TERRAIN_Y : M(zf ? zf([x, y]) : TR.ground(p, x, y)), M(y));
       uvA.push(M(x), -M(y));
       return k;
     };
@@ -2361,6 +2363,15 @@
       const m = [(a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2], s2 = G.inPoly([m[0] + n[0], m[1] + n[1]], SP) ? 1 : -1;
       return { a: a2, b: b2, f: (q) => s2 * ((q[0] - a2[0]) * n[0] + (q[1] - a2[1]) * n[1]), x0: Math.min(a2[0], b2[0]), x1: Math.max(a2[0], b2[0]), y0: Math.min(a2[1], b2[1]), y1: Math.max(a2[1], b2[1]) };
     }) : [];
+    // lygintų zonų kraštai (CED-02): langelį perkerta viena kraštinė → dalijame, kraštinėje – laiptas (atraminė sienelė)
+    const ZE = [];
+    ZS.forEach((Z) => Z.pts.forEach((a2, k) => {
+      const b2 = Z.pts[(k + 1) % Z.pts.length], L = G.dist(a2, b2) || 1, n = [-(b2[1] - a2[1]) / L, (b2[0] - a2[0]) / L];
+      if (Math.abs(n[0]) < 1e-6 || Math.abs(n[1]) < 1e-6) return; // ašinės kraštinės sutampa su tinkleliu
+      const m = [(a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2], s2 = G.inPoly([m[0] + n[0], m[1] + n[1]], Z.pts) ? 1 : -1;
+      const f = (q) => s2 * ((q[0] - a2[0]) * n[0] + (q[1] - a2[1]) * n[1]);
+      ZE.push({ Z, f, no: [-s2 * n[0], -s2 * n[1]], x0: Math.min(a2[0], b2[0]), x1: Math.max(a2[0], b2[0]), y0: Math.min(a2[1], b2[1]), y1: Math.max(a2[1], b2[1]) });
+    }));
     const segHitsRect = (e, x0, y0, x1, y1) => {
       if (e.x1 < x0 || e.x0 > x1 || e.y1 < y0 || e.y0 > y1) return false;
       const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(e.f);
@@ -2375,9 +2386,9 @@
       }
       return o;
     };
-    const fan = (P0, out) => {
+    const fan = (P0, out, zf) => {
       if (P0.length < 3) return;
-      const ids = P0.map((v) => (v.k >= 0 ? v.k : addV(v.q[0], v.q[1])));
+      const ids = P0.map((v) => (v.k >= 0 ? v.k : addV(v.q[0], v.q[1], zf)));
       const cr = (P0[1].q[0] - P0[0].q[0]) * (P0[2].q[1] - P0[0].q[1]) - (P0[1].q[1] - P0[0].q[1]) * (P0[2].q[0] - P0[0].q[0]);
       for (let k = 1; k < P0.length - 1; k++) out.push(...(cr < 0 ? [ids[0], ids[k], ids[k + 1]] : [ids[0], ids[k + 1], ids[k]]));
     };
@@ -2388,6 +2399,18 @@
       const q = [a, c, b, b, c, d];
       const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
       const inCut = cut && cx > cut.x0 && cx < cut.x1 && cy > cut.y0 && cy < cut.y1;
+      if (ZE.length) {
+        const zh = ZE.filter((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1]));
+        if (zh.length === 1 && !(SP && SPE.some((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1])))) {
+          const e = zh[0], cell = [{ q: [xs[i], ys[j]], k: a }, { q: [xs[i + 1], ys[j]], k: b }, { q: [xs[i + 1], ys[j + 1]], k: d }, { q: [xs[i], ys[j + 1]], k: c }];
+          const tq = [];
+          fan(clipF(cell, e.f), tq, () => e.Z.z);
+          fan(clipF(cell, (qq) => -e.f(qq)), tq, (qq) => TR.ground(p, qq[0] + e.no[0] * 2, qq[1] + e.no[1] * 2));
+          iAll.push(...tq);
+          if (inPlot(i, j)) { iPlot.push(...tq); if (!inCut) iCut.push(...tq); } else iOut.push(...tq);
+          continue;
+        }
+      }
       if (SP && xs[i] >= S.x - 0.1 && xs[i + 1] <= S.x + S.w + 0.1 && ys[j] >= S.y - 0.1 && ys[j + 1] <= S.y + S.d + 0.1) {
         const hits = SPE.filter((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1]));
         if (hits.length === 1) {
@@ -2450,10 +2473,8 @@
           const L = G.dist(w.a, w.b); if (L < 1) continue;
           const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], n = [-u[1], u[0]];
           // išorė – toliau nuo namo
-          const r = N.Terrain.houseRect(p);
-          const c = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2];
-          const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
-          const sg = (m[0] - c[0]) * n[0] + (m[1] - c[1]) * n[1] > 0 ? 1 : -1;
+          // storis – aukštesnėje (laikomo grunto) pusėje
+          const sg = w.n ? (w.n[0] * n[0] + w.n[1] * n[1] > 0 ? 1 : -1) : 1;
           b.obox(meta, w.a, u, n, -1, L + 1, sg > 0 ? 0 : -22, sg > 0 ? 22 : 0, M(Math.min(...w.bot)) - 0.1, M(Math.max(...w.top)) + 0.08, { pn: cm, nn: cm, top: cm, end0: cm, end1: cm });
         }
         b.build(root);

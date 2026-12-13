@@ -360,6 +360,27 @@
     return res;
   }
 
+  /** Išorinių sienų ašių kilpos (eilės tvarka aplink namą). */
+  function extLoops(p, li) {
+    const segs = N.levelGeom(p, li).walls.filter((w) => w.ext && G.dist(w.a, w.b) > 1).map((w) => [w.a, w.b]);
+    const near = (u, v) => Math.abs(u[0] - v[0]) < 3 && Math.abs(u[1] - v[1]) < 3;
+    const used = new Array(segs.length).fill(false), loops = [];
+    for (let i0 = 0; i0 < segs.length; i0++) {
+      if (used[i0]) continue;
+      used[i0] = true;
+      const loop = [segs[i0][0]];
+      let end = segs[i0][1];
+      for (let guard = 0; guard < segs.length; guard++) {
+        if (near(end, loop[0])) break;
+        let k = -1, rev = false;
+        for (let j = 0; j < segs.length; j++) { if (used[j]) continue; if (near(segs[j][0], end)) { k = j; break; } if (near(segs[j][1], end)) { k = j; rev = true; break; } }
+        if (k < 0) break;
+        used[k] = true; loop.push(end); end = rev ? segs[k][0] : segs[k][1];
+      }
+      if (loop.length >= 3) loops.push(loop);
+    }
+    return loops;
+  }
   /** Pamatai pagal reljefą ir įšalo gylį (CED-02).
       Taisyklė: pamato padas ≥ Hf žemiau žemiausios gretimos žemės (Hf – p.site.frost, numatyta 120 cm).
       Juostiniai pamatai, kai natūrali žemė po namu skiriasi > 50 cm, – pakopiniai (pakopa 30 cm, ilgis ≥ 1 m). */
@@ -373,30 +394,29 @@
     const R = { fnd, Hf, lo, rule: `Pamato padas – ne mažiau kaip ${N.fmtN ? N.fmtN(Hf / 100, 1) : Hf / 100} m žemiau žemiausio gretimo žemės paviršiaus. ${N.FROST_SRC}.`, segs: [], profile: [], ok: true, msgs: [], stepped: false, steps: 0, natVar: 0, extraAvg: 0, concrete: 0, concreteFlat: 0, L: 0 };
     I.fd = R;
     if (!N.levelGeom || !N.levelPolys(p, lo).length) return R;
-    const g = N.levelGeom(p, lo);
-    const walls = g.walls.filter((w) => w.ext);
     const zTop = lo < 0 ? N.levelZ(p, lo) - 25 : -20;
     const base0 = lo < 0 ? N.levelZ(p, lo) - 65 : fnd === 'PAM-02' ? -80 : fnd === 'PAM-03' ? -450 : -150;
-    const width = ((p.settings && p.settings.extWall) || 40) / 100;
+    const ew = ((p.settings && p.settings.extWall) || 40), width = ew / 100;
     R.base0 = base0; R.zTop = zTop;
-    // gretima žemė prie kiekvienos išorinės sienos (kas ≤ 50 cm)
-    const c = I.rect ? [(I.rect.x0 + I.rect.x1) / 2, (I.rect.y0 + I.rect.y1) / 2] : [0, 0];
+    // gretima žemė prie išorinio kontūro (eilės tvarka aplink namą, kas ≤ 50 cm)
     let natMin = Infinity, natMax = -Infinity, sAt = 0;
-    walls.forEach((w) => {
-      const L = G.dist(w.a, w.b); if (L < 10) return;
-      const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L];
-      let n = [-u[1], u[0]];
-      const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
-      if ((m[0] - c[0]) * n[0] + (m[1] - c[1]) * n[1] < 0) n = [-n[0], -n[1]];
-      const k = Math.max(1, Math.ceil(L / 50)), off = (w.t || 40) / 2 + 30;
-      for (let j = 0; j < k; j++) {
-        const t = (j + 0.5) / k, q = [w.a[0] + u[0] * L * t, w.a[1] + u[1] * L * t];
-        const qo = [q[0] + n[0] * off, q[1] + n[1] * off];
-        const gr = ground(p, qo[0], qo[1]), nat = natural(p, q[0], q[1], I);
-        natMin = Math.min(natMin, nat); natMax = Math.max(natMax, nat);
-        R.profile.push({ s: sAt + L * t, len: L / k, g: gr, nat, zr: gr - Hf, w: w.id });
+    extLoops(p, lo).forEach((P) => {
+      for (let i = 0; i < P.length; i++) {
+        const a = P[i], b = P[(i + 1) % P.length], L = G.dist(a, b); if (L < 10) continue;
+        const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+        let n = [u[1], -u[0]];
+        const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        if (G.inPoly([m[0] + n[0] * 5, m[1] + n[1] * 5], P)) n = [-n[0], -n[1]];
+        const k = Math.max(1, Math.ceil(L / 50)), off = ew / 2 + 30;
+        for (let j = 0; j < k; j++) {
+          const t = (j + 0.5) / k, q = [a[0] + u[0] * L * t, a[1] + u[1] * L * t];
+          const qo = [q[0] + n[0] * off, q[1] + n[1] * off];
+          const gr = ground(p, qo[0], qo[1]), nat = natural(p, q[0], q[1], I);
+          natMin = Math.min(natMin, nat); natMax = Math.max(natMax, nat);
+          R.profile.push({ s: sAt + L * t, len: L / k, g: gr, nat, zr: gr - Hf, q });
+        }
+        sAt += L;
       }
-      sAt += L;
     });
     R.L = sAt / 100;
     if (!R.profile.length) return R;

@@ -1,10 +1,12 @@
 /* Savi 3D baldai: GLB (glTF 2.0) failo importas į katalogą „Mano modeliai“.
    Modeliai saugomi naršyklėje (IndexedDB) ir paskyroje (db, dalimis), projekte – tik nuoroda.
    Palaikoma: tinklai, mazgų transformacijos, spalvos, tekstūros (PNG/JPEG), indeksai.
+   OBJ (+ MTL ir tekstūros, pasirinkus kartu) paverčiamas GLB importo metu – toliau viskas vienodai.
    Nepalaikoma: Draco / meshopt suspaudimas (pranešama). */
 (function () {
   const N = window.N;
-  const MAX = 6 * 1024 * 1024; // 6 MB
+  const MAX = 20 * 1024 * 1024; // 20 MB
+  const CLOUD_MAX = 6 * 1024 * 1024; // didesni – tik šioje naršyklėje (paskyros vieta ribota)
   const CHUNK = 600 * 1024; // base64 simbolių vienam db dokumentui
   const parsed = new Map(); // id → {meshes, bbox}
   const raw = new Map(); // id → Uint8Array
@@ -91,6 +93,113 @@
     let tris = 0;
     meshes.forEach((me) => { for (let i = 0; i < me.pos.length; i += 3) bb.expandByPoint(v.set(me.pos[i], me.pos[i + 1], me.pos[i + 2]).applyMatrix4(me.m)); tris += (me.idx ? me.idx.length : me.pos.length / 3) / 3; });
     return { meshes, bb, tris: Math.round(tris) };
+  }
+
+  /* ---------- OBJ → GLB ---------- */
+  /** OBJ tekstas (+ MTL tekstas, + paveikslai {vardas: Uint8Array}) → GLB baitai. */
+  function objToGLB(objText, mtlText, imgs = {}) {
+    const V = [], VT = [], VN = [];
+    const groups = new Map(); // medžiaga → {p:[], t:[], n:[]}
+    let cur = '_default', g = null;
+    const grp = () => { if (!groups.has(cur)) groups.set(cur, { p: [], t: [], n: [] }); return groups.get(cur); };
+    g = grp();
+    const lines = objText.split(/\r?\n/);
+    for (let raw of lines) {
+      const l = raw.trim();
+      if (!l || l[0] === '#') continue;
+      const sp = l.split(/\s+/), k = sp[0];
+      if (k === 'v') V.push(+sp[1], +sp[2], +sp[3]);
+      else if (k === 'vt') VT.push(+sp[1], 1 - (+sp[2] || 0));
+      else if (k === 'vn') VN.push(+sp[1], +sp[2], +sp[3]);
+      else if (k === 'usemtl') { cur = sp.slice(1).join(' ') || '_default'; g = grp(); }
+      else if (k === 'f') {
+        const ref = sp.slice(1).map((w) => {
+          const [a, b, c] = w.split('/');
+          const ix = (x, n) => { if (!x) return -1; const i = parseInt(x, 10); return i < 0 ? n / (n === VT.length ? 2 : 3) + i : i - 1; };
+          return [ix(a, V.length), ix(b, VT.length), ix(c, VN.length)];
+        });
+        for (let i = 1; i + 1 < ref.length; i++) for (const r of [ref[0], ref[i], ref[i + 1]]) {
+          g.p.push(V[r[0] * 3], V[r[0] * 3 + 1], V[r[0] * 3 + 2]);
+          if (r[1] >= 0) g.t.push(VT[r[1] * 2], VT[r[1] * 2 + 1]); else g.t.push(NaN, NaN);
+          if (r[2] >= 0) g.n.push(VN[r[2] * 3], VN[r[2] * 3 + 1], VN[r[2] * 3 + 2]); else g.n.push(NaN, NaN, NaN);
+        }
+      }
+    }
+    // MTL
+    const mtl = {};
+    let m = null;
+    (mtlText || '').split(/\r?\n/).forEach((raw) => {
+      const l = raw.trim(), sp = l.split(/\s+/);
+      if (sp[0] === 'newmtl') { m = mtl[sp.slice(1).join(' ')] = { kd: [0.8, 0.8, 0.8], d: 1 }; }
+      else if (!m) return;
+      else if (sp[0] === 'Kd') m.kd = [+sp[1], +sp[2], +sp[3]];
+      else if (sp[0] === 'd') m.d = +sp[1];
+      else if (sp[0] === 'Tr') m.d = 1 - +sp[1];
+      else if (sp[0] === 'map_Kd') m.map = sp[sp.length - 1].split(/[\\/]/).pop();
+    });
+    // GLB
+    const chunks = [];
+    let blen = 0;
+    const push = (u8) => { const off = blen; chunks.push(u8); blen += u8.byteLength; const pad = (4 - (blen % 4)) % 4; if (pad) { chunks.push(new Uint8Array(pad)); blen += pad; } return off; };
+    const J = { asset: { version: '2.0', generator: 'Namo konfigūratorius OBJ' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [] }], accessors: [], bufferViews: [], materials: [], buffers: [] };
+    const imgIdx = {};
+    const addView = (u8) => { const o = push(u8); J.bufferViews.push({ buffer: 0, byteOffset: o, byteLength: u8.byteLength }); return J.bufferViews.length - 1; };
+    const addAcc = (f32, type, n, minmax) => {
+      const bv = addView(new Uint8Array(f32.buffer));
+      J.bufferViews[bv].target = 34962; // ARRAY_BUFFER
+      const a = { bufferView: bv, componentType: 5126, count: f32.length / n, type };
+      if (minmax) { const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < f32.length; i += 3) for (let j = 0; j < 3; j++) { mn[j] = Math.min(mn[j], f32[i + j]); mx[j] = Math.max(mx[j], f32[i + j]); } a.min = mn; a.max = mx; }
+      J.accessors.push(a); return J.accessors.length - 1;
+    };
+    for (const [name, G] of groups) {
+      if (!G.p.length) continue;
+      const pr = { attributes: { POSITION: addAcc(new Float32Array(G.p), 'VEC3', 3, true) }, mode: 4 };
+      if (G.n.length && !G.n.some((x) => isNaN(x))) pr.attributes.NORMAL = addAcc(new Float32Array(G.n), 'VEC3', 3);
+      const hasUV = G.t.length && !G.t.some((x) => isNaN(x));
+      if (hasUV) pr.attributes.TEXCOORD_0 = addAcc(new Float32Array(G.t), 'VEC2', 2);
+      const mm = mtl[name] || { kd: [0.8, 0.8, 0.8], d: 1 };
+      const mat = { name, pbrMetallicRoughness: { baseColorFactor: [...mm.kd, mm.d], metallicFactor: 0, roughnessFactor: 0.8 }, doubleSided: true };
+      if (mm.d < 1) mat.alphaMode = 'BLEND';
+      const im = mm.map && (imgs[mm.map] || imgs[mm.map.toLowerCase()]);
+      if (im && hasUV) {
+        if (imgIdx[mm.map] == null) {
+          J.images = J.images || []; J.textures = J.textures || [];
+          J.images.push({ bufferView: addView(im), mimeType: /\.jpe?g$/i.test(mm.map) ? 'image/jpeg' : 'image/png' });
+          J.textures.push({ source: J.images.length - 1 });
+          imgIdx[mm.map] = J.textures.length - 1;
+        }
+        mat.pbrMetallicRoughness.baseColorTexture = { index: imgIdx[mm.map] };
+        mat.pbrMetallicRoughness.baseColorFactor = [1, 1, 1, mm.d];
+      }
+      J.materials.push(mat);
+      pr.material = J.materials.length - 1;
+      J.meshes[0].primitives.push(pr);
+    }
+    if (!J.meshes[0].primitives.length) throw new Error('OBJ faile nerasta paviršių (f).');
+    J.buffers.push({ byteLength: blen });
+    let js = new TextEncoder().encode(JSON.stringify(J));
+    const jpad = (4 - (js.length % 4)) % 4;
+    const jsonChunk = new Uint8Array(js.length + jpad); jsonChunk.set(js); jsonChunk.fill(0x20, js.length);
+    const total = 12 + 8 + jsonChunk.length + 8 + blen;
+    const out = new Uint8Array(total), dv = new DataView(out.buffer);
+    dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+    dv.setUint32(12, jsonChunk.length, true); dv.setUint32(16, 0x4e4f534a, true); out.set(jsonChunk, 20);
+    let o = 20 + jsonChunk.length;
+    dv.setUint32(o, blen, true); dv.setUint32(o + 4, 0x004e4942, true); o += 8;
+    for (const c of chunks) { out.set(c, o); o += c.byteLength; }
+    return out;
+  }
+  /** Bet kuris palaikomas failas → {u8 (GLB), md}. files – File[] (OBJ kartu su MTL ir tekstūromis). */
+  async function fromFiles(files) {
+    const glb = files.find((f) => /\.glb$/i.test(f.name));
+    if (glb) { const u8 = new Uint8Array(await glb.arrayBuffer()); return { u8, md: parseGLB(u8), name: glb.name.replace(/\.glb$/i, '') }; }
+    const obj = files.find((f) => /\.obj$/i.test(f.name));
+    if (!obj) throw new Error('Pasirinkite .glb arba .obj failą.');
+    const mtlF = files.find((f) => /\.mtl$/i.test(f.name));
+    const imgs = {};
+    for (const f of files) if (/\.(png|jpe?g)$/i.test(f.name)) { const u = new Uint8Array(await f.arrayBuffer()); imgs[f.name] = u; imgs[f.name.toLowerCase()] = u; }
+    const u8 = objToGLB(await obj.text(), mtlF ? await mtlF.text() : '', imgs);
+    return { u8, md: parseGLB(u8), name: obj.name.replace(/\.obj$/i, '') };
   }
 
   /* ---------- 3D sukūrimas (kviečia view3d per N.FURN_EXT) ---------- */
@@ -213,15 +322,16 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function pick(app) {
     const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = '.glb,model/gltf-binary';
+    inp.type = 'file'; inp.multiple = true; inp.accept = '.glb,.obj,.mtl,.png,.jpg,.jpeg,model/gltf-binary';
     inp.onchange = async () => {
-      const f = inp.files && inp.files[0];
-      if (!f) return;
-      if (f.size > MAX) { app.toast(`Failas per didelis (${(f.size / 1048576).toFixed(1)} MB). Didžiausias – 6 MB.`); return; }
-      const u8 = new Uint8Array(await f.arrayBuffer());
-      let md;
-      try { md = parseGLB(u8); } catch (e) { app.toast(e.message); return; }
-      dialog(app, f.name.replace(/\.glb$/i, ''), u8, md);
+      const files = [...(inp.files || [])];
+      if (!files.length) return;
+      const big = files.find((f) => /\.(glb|obj)$/i.test(f.name) && f.size > MAX);
+      if (big) { app.toast(`Failas per didelis (${(big.size / 1048576).toFixed(1)} MB). Didžiausias – 20 MB.`); return; }
+      let r;
+      try { r = await fromFiles(files); } catch (e) { app.toast(e.message); return; }
+      if (r.u8.length > MAX) { app.toast('Modelis per didelis po konvertavimo (daugiau nei 20 MB).'); return; }
+      dialog(app, r.name, r.u8, r.md);
     };
     inp.click();
   }
@@ -239,7 +349,7 @@
       <div class="g2"><label class="f">Plotis, cm<input id="um-w" type="number" min="1" value="${cm(s.x)}"></label><label class="f">Gylis, cm<input id="um-d" type="number" min="1" value="${cm(s.z)}"></label></div>
       <div class="g2"><label class="f">Aukštis, cm<input id="um-h" type="number" min="1" value="${cm(s.y)}"></label><label class="f">Kaina sąmatai, € (nebūtina)<input id="um-p" type="number" min="0" value=""></label></div>
       <label class="f"><span><input type="checkbox" id="um-o"> Lauko daiktas (kiemui)</span></label>
-      <p class="mu">Matmenys apskaičiuoti iš modelio; pakeiskite, jei reikia. Modelis išsaugomas jūsų paskyroje ir rodomas kataloge „Mano modeliai“.</p>
+      <p class="mu">Matmenys apskaičiuoti iš modelio; pakeiskite, jei reikia. Modelis išsaugomas ${u8.length <= CLOUD_MAX ? 'jūsų paskyroje' : 'šioje naršyklėje (didesni nei 6 MB į paskyrą nekeliami)'} ir rodomas kataloge „Mano modeliai“.</p>
       <div class="row"><button class="btn pri" value="ok">Įkelti ir pastatyti</button><button class="btn" value="no">Atšaukti</button></div>`, async (v, f) => {
       if (v !== 'ok') return;
       const q = (sel) => f.querySelector(sel);
@@ -255,7 +365,7 @@
   async function store(m, u8, md) {
     parsed.set(m.id, md); raw.set(m.id, u8);
     await IDB.set(m.id, u8);
-    if (mcol()) {
+    if (mcol() && u8.length <= CLOUD_MAX) {
       try {
         const s = b64(u8), n = Math.ceil(s.length / CHUNK);
         for (let i = 0; i < n; i++) await mcol().doc(m.id + '_' + i).set({ d: s.slice(i * CHUNK, (i + 1) * CHUNK) });
@@ -287,5 +397,5 @@
     await saveList();
   }
 
-  N.UserModels = { parseGLB, init, load, pick, remove, store, list: () => list.slice(), parsed };
+  N.UserModels = { parseGLB, objToGLB, fromFiles, init, load, pick, remove, store, list: () => list.slice(), parsed };
 })();

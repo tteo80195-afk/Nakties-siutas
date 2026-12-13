@@ -96,11 +96,12 @@
     const L = 'MATMENYS', side = o.side || 1, at = o.at;
     const ext = out.u(2), tl = out.u(1.3), gap = out.u(1);
     const P = (a, b) => (o.dir === 'h' ? [a, b] : [b, a]);
-    out.ln(P(tk[0] - ext, at), P(tk[tk.length - 1] + ext, at), 'dim', { L });
-    const rowEnd = [-Infinity, -Infinity];
+    // DXF gauna tikrus DIMENSION objektus (prim. dim), todėl linijos ir tekstai DXF praleidžiami
+    out.ln(P(tk[0] - ext, at), P(tk[tk.length - 1] + ext, at), 'dim', { L, noDxf: true });
+    const rowEnd = [-Infinity, -Infinity], f0 = o.from != null ? o.from : at;
     tk.forEach((v, i) => {
-      if (o.from != null) out.ln(P(v, o.from), P(v, at + side * out.u(1.5)), 'dim', { L });
-      out.ln(P(v - tl / 2, at - tl / 2), P(v + tl / 2, at + tl / 2), 'dimk', { L });
+      if (o.from != null) out.ln(P(v, o.from), P(v, at + side * out.u(1.5)), 'dim', { L, noDxf: true });
+      out.ln(P(v - tl / 2, at - tl / 2), P(v + tl / 2, at + tl / 2), 'dimk', { L, noDxf: true });
       if (i === 0) return;
       const a = tk[i - 1], len = v - a, s = mmTxt(len);
       const tw = out.u(o.h || TXT.s) * 0.58 * s.length;
@@ -115,8 +116,12 @@
       const off = side * (gap + bump * out.u(3)) + (side < 0 ? -out.u(o.h || TXT.s) * 0.8 : 0);
       rowEnd[bump] = pos + tw / 2;
       const halo = pos < a || pos > v;
-      if (o.dir === 'h') out.tx(pos, at + off, s, { h: o.h || TXT.s, L, halo });
-      else out.tx(at - off, pos, s, { h: o.h || TXT.s, rot: 90, L, halo });
+      const th = out.u(o.h || TXT.s);
+      if (o.dir === 'h') out.tx(pos, at + off, s, { h: o.h || TXT.s, L, halo, noDxf: true });
+      else out.tx(at - off, pos, s, { h: o.h || TXT.s, rot: 90, L, halo, noDxf: true });
+      // taškai: 2 iškėlimo pradžios, 2 matmens linijos galai, teksto vidurys
+      const tp = o.dir === 'h' ? [pos, at + off + th * 0.36] : [at - off - th * 0.36, pos];
+      out.pl([P(a, f0), P(v, f0), P(a, at), P(v, at), tp], 'none', { c: false, L, dxfOnly: true, dim: { h: o.h || TXT.s, dir: o.dir, side, ext: o.from != null } });
     });
   }
 

@@ -39,6 +39,8 @@ Gatvės pusė imama iš `p.site.street`. Jei ji nenurodyta, nustatoma pagal įva
 
 Esami ELE-05 „Elektros įvadas“, INZ-06 „Prisijungimas prie miesto tinklų“ ir INZ-35 „Dujų įvadas“ lieka kaip prisijungimo mokesčiai ir įrenginiai, todėl kiekiai nesidubliuoja.
 
+> Toliau esančios 1 ir 2 šablono lentelės skaičiuotos **atskiromis tranšėjomis** (parinktis „Vanduo ir elektra – viena tranšėja“ išjungta). Nuo 4 užduoties numatyta bendra vandentiekio ir elektros tranšėja – jos perskaičiavimas pateiktas skyriuje „Bendra vandentiekio ir elektros tranšėja“.
+
 ## 1 šablonas: „Šeimos namas“ (seimos-100)
 
 Duomenys:
@@ -114,6 +116,45 @@ Sąmatoje:
 | INZ-83 | 16,4 m | 246 T |
 | **Iš viso** | | **≈ 4 955 T** |
 
+## Bendra vandentiekio ir elektros tranšėja (numatyta)
+
+Kai vanduo tiekiamas iš gatvės, elektros kabelis gali būti klojamas vandentiekio tranšėjoje:
+- kabelis apsauginiame vamzdyje klojamas 0,8 m gylyje ant užpilto grunto, kitoje tranšėjos pusėje;
+- horizontalus atstumas iki vandentiekio – ne mažiau kaip **0,25 m** (be apsauginio vamzdžio – 0,5 m). TODO-patikrinti: Elektros įrenginių įrengimo bendrosios taisyklės, kabelių linijų atstumai iki vandentiekio;
+- 0,6 m pločio tranšėjoje tai telpa, todėl bendrai daliai papildomai kasti nereikia;
+- nuo skydo iki vandentiekio trasos kasama tik trumpa elektros atšaka (0,4 × 0,8 m);
+- kabeliui bendroje dalyje skaičiuojamas smėlio apsauginis sluoksnis 0,3 × 0,3 m;
+- kabelio ilgis = atšaka + bendra dalis.
+
+Programa bendrą tranšėją pasirenka tik tada, kai ji pigesnė už atskirą elektros tranšėją. Lyginama iškasa, užpylimas, smėlis ir kabelis. Parinktį galima išjungti skydelyje mygtuku „Vanduo ir elektra – viena tranšėja“.
+
+### seimos-100
+
+| Dalis | Taškai (cm) | Rankinis skaičiavimas | Programa |
+|---|---|---|---|
+| Elektros atšaka | (1532; 620) → (1532; 992) → (1360; 992) – iki vandentiekio įvado | L = 3,72 + 1,72 = **5,44 m**; V = 5,44 × 0,4 × 0,8 = **1,741 m³** | 5,44 m; 1,741 m³ |
+| Bendra dalis | vandentiekio trasa (1360; 992) → (1360; 2450) | 14,58 m, papildomos iškasos nėra | 14,58 m |
+| Kabelis ELE-70 | | 5,44 + 14,58 = **20,02 m** | 20,0 m |
+| Smėlis (elektra) | | 5,44 × 0,4 × 0,3 + 14,58 × 0,09 = 0,653 + 1,312 = **1,965 m³** | 1,965 m³ |
+| Iškasa iš viso | | 15,746 (vanduo) + 10,804 (nuotekos) + 1,741 = **28,291 m³** | 28,292 m³ (0,0 %) |
+| Smėlis iš viso | | 2,624 + 2,804 + 1,965 = **7,394 m³** | 7,394 m³ |
+
+Lyginant su atskiromis tranšėjomis:
+- iškasama 32,567 − 28,292 = **4,28 m³** mažiau;
+- sąmatos tranšėjų eilutės sumažėja nuo ≈ 2 460 T iki **≈ 2 310 T**: 679 + 178 + 334 + 131 + 296 + 350 + 340.
+
+### vila-220 (gatvė E, dujos)
+
+| Dalis | Rankinis skaičiavimas | Programa |
+|---|---|---|
+| Elektros atšaka (1490; 1132) → (1574; 1132) | L = **0,84 m**; V = 0,84 × 0,4 × 0,8 = **0,269 m³** | 0,84 m; 0,269 m³ |
+| Kabelis | 0,84 + 15,26 = **16,10 m** | 16,1 m |
+| Iškasa iš viso | 64,467 − 5,312 + 0,269 = **59,424 m³** | 59,424 m³ (0,0 %) |
+
+Sąmatos tranšėjų eilutės: ≈ 4 955 T → **≈ 4 740 T**.
+
+Bendra tranšėja pasirinkta 26 šablonuose iš 28. Kai vandentiekio trasa apeina namą, o elektros skydas yra kitoje pusėje (erdvus-120 ir mini-barn-60), lieka atskira elektros tranšėja, nes taip pigiau.
+
 ## Išvada
 
 Abiejų šablonų rankinis skaičiavimas sutampa su programa: ilgiai, tūriai, smėlis, užpylimas ir šuliniai skiriasi 0,0 %. Tai patenka į reikalaujamą ±1 %.
@@ -123,7 +164,7 @@ Visų 28 šablonų trasos sugeneruojamos be klaidų. Gatvei esant S, iškasa yra
 Apribojimai:
 - Gatvės tinklų gylis ir prisijungimo vieta nežinomi, todėl trasa baigiama sklypo riboje.
 - Nuotekų gylis neįvertina reljefo; esant šlaitui, tikslinti pagal geodeziją.
-- Vandentiekis ir elektra skaičiuojami atskiromis tranšėjomis. Bendroje tranšėjoje iškasos būtų mažiau.
-- Naujų kainų eilutės (INZ-80…84, ELE-70) – įvertinimai, pažymėti „įvertinimas – patikrinti“.
+- Bendroje tranšėjoje klojami tik vandentiekis ir elektra. Nuotekos ir dujos – atskirai: dujoms reikia didesnių atstumų, o nuotekos klojamos su nuolydžiu.
+- Naujų kainų eilutės (INZ-80…86, ELE-70) – įvertinimai, pažymėti „įvertinimas – patikrinti“.
 
 Ekrano kopijos: `item2_site_seimos-100.png`, `item2_site_vila-220.png`, PDF lapas „Lauko inžineriniai tinklai ir tranšėjos“.

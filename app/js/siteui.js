@@ -20,6 +20,9 @@
   .t-nb{fill:light-dark(rgba(110,110,110,.16),rgba(200,200,200,.12));stroke:light-dark(#9a9a9a,#777);stroke-width:1px;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;pointer-events:none}
   .t-nbl,.t-stl{fill:light-dark(#7a7a7a,#aaa);pointer-events:none}
   .t-stl{fill:#fff}
+  .t-zg{fill:light-dark(#3d5f2a,#cfe6b8);font-weight:700;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+  .t-zgb{fill:none;stroke:light-dark(#4f7a3a,#9fcf7f);stroke-width:1.4px;stroke-dasharray:7 4;vector-effect:non-scaling-stroke;pointer-events:none}
+  .fd-prof{width:100%;height:auto;display:block;margin-top:6px;background:light-dark(#f6f7f8,#24272b);border-radius:8px}
   .t-ret{stroke:light-dark(#6d6d6d,#a3a3a3);stroke-width:4px;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
   .t-ep{cursor:move}
   .t-ep circle{fill:light-dark(#fff,#24272b);stroke:#a0522d;stroke-width:1.6px;vector-effect:non-scaling-stroke}
@@ -241,7 +244,7 @@
     h += `<h2 style="margin-top:12px">Gatvė</h2><div class="chips"><button class="chip${!s.street ? ' on' : ''}" data-sstreet="">Nerodyti</button>${Object.entries(N.STREET_SIDES).map(([k, v]) => `<button class="chip${s.street === k ? ' on' : ''}" data-sstreet="${k}">${esc(v)}</button>`).join('')}</div>`;
     h += `<label class="f"><span><input type="checkbox" id="f-snb" ${s.neighbors ? 'checked' : ''}> Rodyti kaimyninius namus</span></label>`;
     if (hasBasement(p)) h += `<label class="f"><span><input type="checkbox" id="f-swo" ${s.walkout ? 'checked' : ''} ${I.flat ? 'disabled' : ''}> Rūsio išėjimas į kiemą (žemoje pusėje)</span></label>${I.flat ? '<p class="mu">Išėjimui į kiemą reikia nuolydžio – pasirinkite šlaito šabloną.</p>' : ''}`;
-    if (!I.flat || I.zb != null) {
+    if (!I.flat || I.zb != null || I.zones.length) {
       const ew = T.earthworks(p), rw = T.retainingWalls(p);
       const rwl = rw.reduce((a, w) => a + G.dist(w.a, w.b), 0) / 100;
       const c = T.contours(p);
@@ -253,8 +256,9 @@
         : fnd === 'PAM-03' ? 'Poliai: žemė po namu nekeičiama, mažiausiai žemės darbų šlaite.'
         : fnd === 'PAM-02' ? 'Plokštė šlaite: aikštelė išlyginama, žemoje pusėje reikia daugiau užpylimo.'
         : 'Juostiniai pamatai: žemoje pusėje cokolis aukštesnis (cokolinis aukštas).';
-      h += `<p class="mu">${tip} Horizontalės kas ${c.step || 25} cm.</p>`;
+      h += `<p class="mu">${tip}${c.step ? ` Horizontalės kas ${c.step} cm.` : ''}</p>`;
     }
+    h += formingBlock(p);
     h += `<div class="row"><button class="btn" data-act="tool-epoint">Aukščio taškas</button></div></div>`;
     return h;
   }
@@ -463,6 +467,12 @@
       }
       // atraminės sienutės
       T.retainingWalls(p).forEach((w) => { under += `<line class="t-ret" x1="${w.a[0].toFixed(0)}" y1="${w.a[1].toFixed(0)}" x2="${w.b[0].toFixed(0)}" y2="${w.b[1].toFixed(0)}"/>`; });
+      // lygintos zonos (CED-02): kontūras ir lygio žymė
+      T.info(p).zones.forEach((Z) => {
+        const c = G.centroid(Z.pts);
+        under += `<path class="t-zgb" d="M${Z.pts.map((v) => v[0].toFixed(0) + ' ' + v[1].toFixed(0)).join('L')}Z"/>`;
+        over += `<text class="t-zg" x="${c[0].toFixed(0)}" y="${(c[1] + 16 / s).toFixed(0)}" text-anchor="middle" style="font-size:${fz(11)}px">▽ ${T.fmtZ(Z.z)}</text>`;
+      });
       // aukščio taškai
       ensureIds(p);
       const sel = app.sel;
@@ -502,5 +512,94 @@
     if (!g) return;
     if (L.under) g.insertAdjacentHTML('afterbegin', L.under);
     if (L.over) g.insertAdjacentHTML('beforeend', L.over);
+  });
+
+  /* ---------- CED-02: reljefo formavimas, atraminės sienelės, pamatai ir įšalas ---------- */
+  const eur = (v) => Math.round(v).toLocaleString('lt-LT') + ' €';
+  const priceOf = (id, q) => { const pr = N.PRICES[id]; return pr ? (pr.m + pr.d) * q : 0; };
+  function profileSvg(FD) {
+    const P = FD.profile; if (!P.length) return '';
+    const W = 300, H = 120, L = FD.L * 100;
+    const zs = P.flatMap((q) => [q.g, q.base, q.zr]).concat([FD.zTop]);
+    const z1 = Math.max(...zs) + 20, z0 = Math.min(...zs) - 20;
+    const X = (sv) => ((sv / L) * (W - 20) + 10).toFixed(1), Y = (z) => (((z1 - z) / (z1 - z0)) * (H - 20) + 6).toFixed(1);
+    const line = (key) => P.map((q, i) => `${i ? 'L' : 'M'}${X(q.s - q.len / 2)} ${Y(q[key])}L${X(q.s + q.len / 2)} ${Y(q[key])}`).join('');
+    const fill = `M${X(0)} ${Y(FD.zTop)}` + P.map((q) => `L${X(q.s - q.len / 2)} ${Y(q.base)}L${X(q.s + q.len / 2)} ${Y(q.base)}`).join('') + `L${X(L)} ${Y(FD.zTop)}Z`;
+    return `<svg class="fd-prof" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pamatų išklotinė">
+      <path d="${fill}" fill="rgba(140,140,140,.45)" stroke="#6d6d6d" stroke-width="1"/>
+      <path d="${line('g')}" fill="none" stroke="#4f7a3a" stroke-width="2"/>
+      <path d="${line('zr')}" fill="none" stroke="#2a6fb0" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="10" y="${H - 3}" font-size="9" fill="#4f7a3a">— žemė prie sienų</text><text x="105" y="${H - 3}" font-size="9" fill="#2a6fb0">- - įšalo riba</text><text x="190" y="${H - 3}" font-size="9" fill="#6d6d6d">▇ pamatai (išklotinė)</text></svg>`;
+  }
+  function formingBlock(p) {
+    const I = T.info(p), s = site(p), fnd = (p.exterior || {}).foundation || 'PAM-01';
+    let h = `<div><h2>Reljefo formavimas</h2>`;
+    h += `<p class="mu">Pažymėkite lauko zoną (veją, terasą, kiemelį) ir jos skydelyje pakelkite ar nuleiskite iki norimo lygio. Kur aukščių skirtumas didesnis nei ${I.ret} cm, automatiškai atsiranda atraminė sienelė.</p>`;
+    h += `<div class="chips"><button class="chip${!s.talus ? ' on' : ''}" data-stalus="0">Sienelės, kai > 30 cm</button><button class="chip${s.talus ? ' on' : ''}" data-stalus="1">Šlaitai, sienelės tik > 1 m</button></div>`;
+    const ws = T.wallSummary(p), ew = T.earthworks(p);
+    if (I.zones.length) h += '<div class="list">' + ew.zones.map((z) => `<button data-zsel="${z.id}"><b style="font-weight:500">${esc(z.name || 'Zona')} ${T.fmtZ(z.z)}</b><span>${z.fill >= 0.05 ? '+' + f1(z.fill) + ' m³' : ''}${z.cut >= 0.05 ? (z.fill >= 0.05 ? ' / ' : '') + '−' + f1(z.cut) + ' m³' : ''}</span></button>`).join('') + '</div>';
+    if (ws.n) h += `<div class="kpi" style="margin-top:8px"><div><b>${f1(ws.L)} m</b><span>atraminės sienelės</span></div><div><b>iki ${N.fmtN(ws.hMax / 100, 2)} m</b><span>aukštis (vid. ${N.fmtN(ws.hAvg / 100, 2)} m)</span></div><div><b>${eur(priceOf('PAM-08', ws.A))}</b><span>${f1(ws.A)} m² g/b sienelių</span></div></div>`;
+    if (I.zones.length || ew.cut >= 0.5 || ew.fill >= 0.5) h += `<p class="mu">Žemės balansas: iškasa ${f1(ew.cut)} m³, užpylimas ${f1(ew.fill)} m³ → ${ew.cut >= ew.fill ? 'išvežti ' + f1(ew.cut - ew.fill) : 'atvežti ' + f1(ew.fill - ew.cut)} m³.</p>`;
+    h += `</div>`;
+    // pamatai ir įšalas
+    const FD = T.foundation(p);
+    h += `<div><h2>Pamatai ir įšalas</h2><div class="chips">${[100, 110, 120].map((v) => `<button class="chip${FD.Hf === v ? ' on' : ''}" data-sfrost="${v}">Įšalas ${N.fmtN(v / 100, 1)} m</button>`).join('')}</div>`;
+    if (FD.profile.length) {
+      h += `<div class="kpi" style="margin-top:8px"><div><b>${FD.baseMin === FD.baseMax ? T.fmtZ(FD.baseMin) : T.fmtZ(FD.baseMax) + '…' + T.fmtZ(FD.baseMin)}</b><span>pamatų pado altitudė</span></div><div><b>${f1(FD.natVar / 100)} m</b><span>žemės skirtumas po namu</span></div>${FD.stepped ? `<div><b>${FD.steps}</b><span>pakopos (po ${30} cm)</span></div>` : ''}</div>`;
+      if (FD.stepped) h += `<p class="mu">Pakopiniai pamatai: ${f1(FD.concrete)} m³ betono vietoje ${f1(FD.concreteFlat)} m³, jei visas padas būtų giliausiame lygyje (−${f1(FD.concreteFlat - FD.concrete)} m³).</p>`;
+      h += profileSvg(FD);
+    }
+    h += `<div class="${FD.ok ? 'note' : 'warn'}" style="margin-top:8px">${FD.ok ? '✓ ' : '! '}${esc(FD.rule)}${FD.msgs.length ? '<br>' + FD.msgs.map(esc).join('<br>') : ''}</div>`;
+    if (fnd === 'PAM-01' && FD.extraAvg >= 5) h += `<p class="mu">Pamatai pagilinti vidutiniškai ${Math.round(FD.extraAvg)} cm – papildoma eilutė sąmatoje.</p>`;
+    return h + `</div>`;
+  }
+  function zoneBlock(app, r) {
+    const p = app.p, I = T.info(p);
+    const c = G.centroid(r.pts), nat = T.natural(p, c[0], c[1]);
+    const on = isFinite(r.grade) && r.grade !== null;
+    let h = `<div><h2>Reljefas zonoje</h2><div class="chips"><button class="chip${!on ? ' on' : ''}" data-zg="nat">Natūralus</button><button class="chip${on ? ' on' : ''}" data-zg="avg">Lyginti</button></div>`;
+    if (on) {
+      h += `<label class="f">Zonos lygis, m (±0,00 – 1 aukšto grindys)<input id="f-zgrade" type="number" step="0.05" value="${(r.grade / 100).toFixed(2)}"></label>`;
+      h += `<div class="chips"><button class="chip" data-zg="-30">−30 cm</button><button class="chip" data-zg="-10">−10 cm</button><button class="chip" data-zg="10">+10 cm</button><button class="chip" data-zg="30">+30 cm</button><button class="chip" data-zg="house">Prie namo (−0,15)</button></div>`;
+      const z = T.earthworks(p).zones.find((q) => q.id === r.id);
+      const rw = T.retainingWalls(p).filter((w) => w.zone === r.id);
+      const L = rw.reduce((a, w) => a + w.L, 0) / 100, A = rw.reduce((a, w) => a + (w.L / 100) * ((w.h + 30) / 100), 0), hm = rw.reduce((a, w) => Math.max(a, w.top[0] - w.bot[0], w.top[1] - w.bot[1]), 0);
+      if (z) h += `<div class="kpi"><div><b>${f1(z.fill)} m³</b><span>užpylimas</span></div><div><b>${f1(z.cut)} m³</b><span>iškasa</span></div>${L > 0.05 ? `<div><b>${f1(L)} m</b><span>sienelės iki ${N.fmtN(hm / 100, 2)} m · ${eur(priceOf('PAM-08', A))}</span></div>` : ''}</div>`;
+      h += `<p class="mu">Natūrali žemė zonos centre ${T.fmtZ(nat)}. ${L > 0.05 ? `Kraštuose, kur skirtumas > ${I.ret} cm, – atraminės sienelės.` : `Skirtumas ≤ ${I.ret} cm – kraštai išlyginami šlaitu.`}</p>`;
+    } else h += `<p class="mu">Natūrali žemė zonos centre ${T.fmtZ(nat)}. „Lyginti“ – zona tampa horizontali (terasa kieme).</p>`;
+    return h + '</div>';
+  }
+  wrap(A, 'panelSel', function (orig) {
+    let h = orig.call(this);
+    const s = this.sel;
+    if (s && s.kind === 'room' && this.step === 'ext') {
+      const r = this.selObj();
+      if (r && (r.level || 0) === 0 && N.isOutdoor(r) && r.type !== 'pool' && r.pts.length >= 3) h += zoneBlock(this, r);
+    }
+    return h;
+  });
+  wrap(A, 'panelClick', function (orig, e) {
+    const b = e.target.closest('button');
+    const d = b ? b.dataset : {};
+    if (!(d.stalus || d.sfrost || d.zg || d.zsel)) return orig.call(this, e);
+    if (d.zsel) return this.select({ kind: 'room', id: d.zsel });
+    if (this.locked) return this.lockedToast();
+    const p = this.p;
+    if (d.stalus) { site(p).talus = d.stalus === '1'; return this.commit(); }
+    if (d.sfrost) { site(p).frost = +d.sfrost; return this.commit(); }
+    const r = this.selObj();
+    if (!r) return;
+    if (d.zg === 'nat') delete r.grade;
+    else if (d.zg === 'avg') { let a = 0; r.pts.forEach((v) => (a += T.natural(p, v[0], v[1]))); r.grade = Math.round(a / r.pts.length / 5) * 5; }
+    else if (d.zg === 'house') r.grade = -15;
+    else r.grade = Math.round((isFinite(r.grade) ? r.grade : T.natural(p, ...G.centroid(r.pts))) + +d.zg);
+    return this.commit();
+  });
+  wrap(A, 'panelInput', function (orig, e, live) {
+    if (e.target.id !== 'f-zgrade') return orig.call(this, e, live);
+    if (live) return;
+    if (this.locked) return this.lockedToast();
+    const r = this.selObj(), v = parseFloat(String(e.target.value).replace(',', '.'));
+    if (r && isFinite(v)) { r.grade = Math.round(Math.max(-1500, Math.min(1500, v * 100))); this.commit(); }
   });
 })();

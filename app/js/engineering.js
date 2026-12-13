@@ -855,7 +855,7 @@
   function cLen(p, c, byId, panel) {
     const lz = (li) => (N.getLevel(p, li) ? N.levelZ(p, li) : 0);
     const ceilAbs = (li) => lz(li) + lvl(p, li).height;
-    const zAbs = (q) => lz(q.level) + (CEILT.has(q.t) ? lvl(p, q.level).height : q.z != null ? q.z : 30);
+    const zAbs = (q) => lz(q.level) + (CEILT.has(q.t) ? lvl(p, q.level).height : q.z != null ? q.z : q.t === 'light-out' || q.t === 'lwall' ? 200 : 30);
     const seg = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(zAbs(a) - ceilAbs(a.level)) + Math.abs(zAbs(b) - ceilAbs(b.level)) + Math.abs(ceilAbs(a.level) - ceilAbs(b.level));
     let cur = panel || byId.get(c.pts[0]);
     if (!cur) return 0;
@@ -2335,6 +2335,9 @@
     gas: { name: 'Dujotiekis', short: 'Dujos', depth: 1.0, w: 0.5, col: '#b8860b', why: 'PE vamzdis, užpylimas ≥ 0,8 m' },
   };
   Eng.TRENCH_SAND = 0.3; // smėlio pagrindas ir apsauginis sluoksnis, m
+  /** Bendra vandentiekio ir elektros tranšėja (numatyta): kabelis apsauginiame vamzdyje 0,8 m gylyje ant užpilto grunto, ne arčiau kaip 0,25 m horizontaliai nuo vandentiekio (be vamzdžio – 0,5 m). TODO-patikrinti: Elektros įrenginių įrengimo bendrosios taisyklės (kabelių linijos, atstumai iki vandentiekio). */
+  Eng.TRENCH_SEP = 0.25;
+  Eng.TRENCH_SHARED = (p) => !(p.site && p.site.trenchShared === false);
   /** Gatvės pusė: p.site.street; jei nenurodyta – pagal įvažiavimą (artimiausias sklypo kraštas), kitaip – apačia (S). */
   function streetSide(p) {
     const s = p.site && p.site.street;
@@ -2466,7 +2469,39 @@
     if (panel) {
       const li = C.L[panel.level] ? panel.level : C.levels.includes(0) ? 0 : C.levels[0];
       const f = extFace(C, li, [panel.x, panel.y]);
-      if (f) mk('elec', f.outside, null, 'Elektros skydas', 'Apskaitos spinta sklypo riboje', { kind: 'meter' });
+      const wr = routes.find((x) => x.t === 'water' && x.end.kind === 'street');
+      let done = false;
+      if (f && wr && Eng.TRENCH_SHARED(p)) {
+        // bendra tranšėja su vandentiekiu: atšaka iki vandentiekio trasos, toliau – ta pačia tranšėja
+        let best = null;
+        for (let j = 1; j < wr.pts.length; j++) {
+          const pr = G.proj(wr.pts[j - 1], wr.pts[j], f.outside);
+          const q = lerp(wr.pts[j - 1], wr.pts[j], N.clamp(pr.t, 0, 1));
+          const stubPts = route(toAB(f.outside), toAB(q), 0);
+          const Ls = plen(stubPts.map(toAB));
+          if (!best || Ls < best.Ls) best = { j, q, stubPts, Ls };
+        }
+        const common = best ? [best.q.map(Math.round)].concat(wr.pts.slice(best.j)) : [];
+        const Lc = plen(common.map(toAB)) / 100;
+        const own = plen(route(toAB(f.outside), null, LANE.elec).map(toAB)) / 100;
+        // pigiau? – lyginame iškasą, smėlį ir kabelį
+        const up = (id, dflt) => { try { const u = N.unitPrice(id, 1); return u && isFinite(u.t) ? u.t : dflt; } catch (e) { return dflt; } };
+        const cV = up('PAM-04', 20) + up('PAR-06', 16), cS = up('INZ-84', 24), cC = up('ELE-70', 17);
+        const De = Eng.TRENCH.elec;
+        const costSh = best ? (best.Ls / 100) * De.w * (De.depth * cV + Eng.TRENCH_SAND * cS) + Lc * 0.09 * cS + (best.Ls / 100 + Lc) * cC : Infinity;
+        const costOwn = own * De.w * (De.depth * cV + Eng.TRENCH_SAND * cS) + own * cC;
+        if (best && Lc > 1 && costSh < costOwn) {
+          const D = Eng.TRENCH.elec;
+          const Ls = best.Ls / 100;
+          const sh = Eng.TRENCH_SEP;
+          const vis = common.map((v) => [v[0] + sh * 100, v[1] + sh * 100]); // brėžinyje – greta vandentiekio
+          { const ab = toAB(vis[vis.length - 1]); vis[vis.length - 1] = fromAB(aSt, ab[1]); } // spinta – sklypo riboje
+          const last = vis[vis.length - 1];
+          routes.push({ t: 'elec', name: D.name, pts: best.stubPts.concat(vis), stub: best.stubPts, common: vis, L: Ls, cab: Ls + Lc, Lshared: Lc, shared: 'water', w: D.w, depth: D.depth, depthEnd: D.depth, V: Ls * D.w * D.depth, sand: Ls * D.w * Eng.TRENCH_SAND + Lc * 0.3 * 0.3, from: 'Elektros skydas', to: 'Apskaitos spinta sklypo riboje (kartu su vandentiekiu)', end: { x: last[0], y: last[1], kind: 'meter' } });
+          done = true;
+        }
+      }
+      if (f && !done) mk('elec', f.outside, null, 'Elektros skydas', 'Apskaitos spinta sklypo riboje', { kind: 'meter' });
     }
     // dujos – jei kūrenama dujomis
     const fuel = ((N.HEATING || {})[U.heat] || {}).fuel;
@@ -2478,10 +2513,11 @@
     }
     const sum = (k) => routes.reduce((s, r) => s + r[k], 0);
     const len = {};
-    Object.keys(Eng.TRENCH).forEach((t) => (len[t] = routes.filter((r) => r.t === t).reduce((s, r) => s + r.L, 0)));
+    Object.keys(Eng.TRENCH).forEach((t) => (len[t] = routes.filter((r) => r.t === t).reduce((s, r) => s + (r.cab != null ? r.cab : r.L), 0)));
     const V = sum('V'), sand = sum('sand');
     const wells = routes.filter((r) => r.t === 'sewer').reduce((s, r) => s + 1 + Math.floor(r.L / 30), 0);
-    return { side, guessed: st.guessed, routes, len, V, sand, back: Math.max(0, V - sand), wells };
+    const shared = routes.find((r) => r.shared);
+    return { side, guessed: st.guessed, routes, len, V, sand, back: Math.max(0, V - sand), wells, shared: shared ? { L: shared.Lshared, saved: shared.Lshared * Eng.TRENCH.elec.w * Eng.TRENCH.elec.depth } : null };
   }
   /** Tranšėjų sluoksnis sklypo planui (pasaulio koordinatės, cm). */
   Eng.trenchSVG = (p, s, o = {}) => {
@@ -2507,7 +2543,8 @@
     T.routes.forEach((r) => {
       const D = Eng.TRENCH[r.t];
       const pl = r.pts.map((v) => v.join(',')).join(' ');
-      h += `<polyline points="${pl}" fill="none" stroke="${D.col}" stroke-opacity=".16" stroke-width="${(r.w * 100).toFixed(0)}" stroke-linejoin="round"/>`;
+      const plB = (r.stub || r.pts).map((v) => v.join(',')).join(' ');
+      h += `<polyline points="${plB}" fill="none" stroke="${D.col}" stroke-opacity=".16" stroke-width="${(r.w * 100).toFixed(0)}" stroke-linejoin="round"/>`;
       h += `<polyline points="${pl}" fill="none" stroke="${D.col}" stroke-width="${px(2.4)}" stroke-dasharray="${px(9)} ${px(4)}" stroke-linejoin="round"/>`;
       h += `<circle cx="${r.pts[0][0]}" cy="${r.pts[0][1]}" r="${px(4)}" fill="${D.col}"/>`;
       // užrašas ant ilgiausios atkarpos
@@ -2515,7 +2552,7 @@
       for (let i = 1; i < r.pts.length; i++) { const l = G.dist(r.pts[i - 1], r.pts[i]); if (l > bl) { bl = l; bi = i; } }
       const a = r.pts[bi - 1], b = r.pts[bi], m = lerp(a, b, 0.5);
       const vert = Math.abs(b[0] - a[0]) < Math.abs(b[1] - a[1]);
-      const lab = `${D.short} ${N.fmtN(r.L, 1)} m · ${N.fmtN(r.depth, 1)} m`;
+      const lab = r.shared ? `${D.short} ${N.fmtN(r.cab, 1)} m (bendra tranšėja ${N.fmtN(r.Lshared, 1)} m)` : `${D.short} ${N.fmtN(r.L, 1)} m · ${N.fmtN(r.depth, 1)} m`;
       h += vert ? `<g transform="translate(${m[0].toFixed(1)} ${m[1].toFixed(1)}) rotate(-90)">${tx(0, -px(5), lab, D.col)}</g>` : tx(m[0], m[1] - px(5), lab, D.col);
       const k = r.end.kind + Math.round(r.end.x / 50) + ':' + Math.round(r.end.y / 50);
       if (!ends.has(k)) ends.set(k, r);
@@ -2560,9 +2597,10 @@
     const T = Eng.trenches(app.p);
     if (!T || !T.routes.length) return '';
     let h = `<div><h3>Lauko tinklai ir tranšėjos</h3><p class="mu">Nuo namo įvadų iki ${T.guessed ? 'gatvės (pusė numanoma – pasirinkite sklypo skiltyje „Gatvė“)' : 'gatvės'}. Rodoma sklypo plane (žingsnis „Aplinka“).</p><table class="engq">`;
-    T.routes.forEach((r) => { h += `<tr><td><b style="color:${Eng.TRENCH[r.t].col}">${esc(r.name)}</b><br><span class="mu">${esc(r.from)} → ${esc(r.to)}</span></td><td style="text-align:right;white-space:nowrap">${N.fmtN(r.L, 1)} m<br><span class="mu">${N.fmtN(r.t === 'sewer' ? r.depthEnd : r.depth, 1)} m · ${N.fmtN(r.V, 1)} m³</span></td></tr>`; });
+    T.routes.forEach((r) => { h += `<tr><td><b style="color:${Eng.TRENCH[r.t].col}">${esc(r.name)}</b><br><span class="mu">${esc(r.from)} → ${esc(r.to)}${r.shared ? `; ${N.fmtN(r.Lshared, 1)} m – vandentiekio tranšėjoje` : ''}</span></td><td style="text-align:right;white-space:nowrap">${N.fmtN(r.cab != null ? r.cab : r.L, 1)} m<br><span class="mu">${N.fmtN(r.t === 'sewer' ? r.depthEnd : r.depth, 1)} m · ${N.fmtN(r.V, 1)} m³</span></td></tr>`; });
     h += `<tr><td><b>Iš viso iškasti</b></td><td style="text-align:right"><b>${N.fmtN(T.V, 1)} m³</b></td></tr></table>`;
-    h += `<div class="chips"><button class="chip${app.trenchOn === false ? '' : ' on'}" data-eng="trtog">Rodyti sklypo plane</button></div></div>`;
+    if (T.shared) h += `<p class="mu" style="font-size:12px">Vandentiekis ir elektros kabelis – vienoje tranšėjoje (kabelis vamzdyje 0,8 m gylyje, ≥ ${N.fmtN(Eng.TRENCH_SEP, 2)} m nuo vandentiekio): iškasama ~${N.fmtN(T.shared.saved, 1)} m³ mažiau.</p>`;
+    h += `<div class="chips"><button class="chip${app.trenchOn === false ? '' : ' on'}" data-eng="trtog">Rodyti sklypo plane</button><button class="chip${Eng.TRENCH_SHARED(app.p) ? ' on' : ''}" data-eng="trshare" title="Elektros kabelis klojamas vandentiekio tranšėjoje">Vanduo ir elektra – viena tranšėja</button></div></div>`;
     return h;
   }
   Eng.trenchHTML = trenchHTML;
@@ -2940,6 +2978,7 @@
       }
       if (dd.eng === 'board') { Eng.showBoard(app); return true; }
       if (dd.eng === 'ceil') { Eng.showCeiling(app); return true; }
+      if (dd.eng === 'trshare') { const st = (app.p.site = app.p.site || {}); st.trenchShared = !Eng.TRENCH_SHARED(app.p); app.commit(); return true; }
       if (dd.eng === 'trtog') { app.trenchOn = app.trenchOn === false; app.renderPanel(); if (app.plan) app.plan.render(); return true; }
       if (dd.eng === 'clear') { p.eng = null; app.sel = null; app.commit(); return true; }
       if (dd.eng === 'back') { app.select(null); return true; }
@@ -3100,6 +3139,52 @@
         }
       }
     }
+    // šilumos nuostoliai pagal patalpas
+    const LSp = d.sum && d.sum.heat && d.sum.heat.loss;
+    if (LSp && LSp.rooms.length) {
+      const HD = Eng.HEAT_DESIGN;
+      const cols = [['Patalpa', 14, 'l'], ['°C', 74], ['A, m²', 88], ['Sienos', 106], ['Langai', 124], ['Durys', 140], ['Stogas', 158], ['Grindys', 176], ['Tilteliai', 194], ['Pertvaros', 214], ['Vėdin.', 232], ['Iš viso, W', 254], ['W/m²', 268], ['Žingsn.', W - 14]];
+      let y = 0;
+      const head = (cont) => {
+        doc.addPage();
+        doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
+        doc.text(lt('Šilumos nuostoliai pagal patalpas' + (cont ? ' (tęsinys)' : '')), 14, 16);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(93, 101, 115);
+        doc.text(lt(`EN 12831, supaprastintai. Lauke ${LSp.te} °C, viduje 20 °C (vonioje 24 °C). Nuostoliai vatais (W).`), 14, 22);
+        y = 31;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(93, 101, 115);
+        cols.forEach(([t, x, al]) => doc.text(lt(t), x, y, al === 'l' ? undefined : { align: 'right' }));
+        doc.setDrawColor(200, 204, 210); doc.setLineWidth(0.3); doc.line(14, y + 1.8, W - 14, y + 1.8);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.4); doc.setTextColor(17, 19, 23);
+        y += 7;
+      };
+      head(false);
+      let lastL = null;
+      const sorted = LSp.rooms.slice().sort((a, b) => a.level - b.level);
+      sorted.forEach((r) => {
+        if (y > 186) head(true);
+        if (r.level !== lastL) { doc.setFont('helvetica', 'bold'); doc.text(lt(N.levelName(r.level)), 14, y); doc.setFont('helvetica', 'normal'); y += 5; lastL = r.level; }
+        const P = r.parts;
+        const v = [r.name.slice(0, 30) + (r.heated ? '' : ' (nešild.)'), r.ti, N.fmtN(r.A, 1), P.wall, P.win, P.door, P.roof, P.floor, P.tb, P.adj, r.PhiV, r.Phi, Math.round(r.Phi / Math.max(0.5, r.A)), r.sp ? r.sp + ' cm' : ''];
+        if (r.short > 50) doc.setTextColor(198, 40, 40);
+        cols.forEach(([, x, al], i) => doc.text(lt(String(v[i])), x, y, al === 'l' ? undefined : { align: 'right' }));
+        doc.setTextColor(17, 19, 23);
+        y += 4.6;
+      });
+      if (y > 170) head(true);
+      y += 2;
+      doc.setDrawColor(200, 204, 210); doc.line(14, y - 3, W - 14, y - 3);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+      doc.text(lt(`Iš viso: ${N.fmtN(LSp.kW, 2)} kW (perdavimas ${N.fmtN(LSp.PhiT / 1000, 2)} kW, vėdinimas ${N.fmtN(LSp.PhiV / 1000, 2)} kW)`), 14, y);
+      const src = LSp.src || {};
+      doc.text(lt(`Šilumos šaltinis: ${src.size} kW${LSp.flow ? ` · grindinio šildymo tiekimas ${LSp.flow}/${LSp.flow - HD.dT} °C` : ''}`), W - 14, y, { align: 'right' });
+      y += 6;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(93, 101, 115);
+      [`U, W/(m²·K): sienos ${N.fmtN(LSp.u.wall, 3)}, stogas ${N.fmtN(LSp.u.roof, 3)}, grindys ant grunto ${N.fmtN(LSp.u.floor, 3)} (su grunto pataisa), langai pagal rėmą; šiluminiai tilteliai +${N.fmtN(LSp.u.bridge, 2)} W/(m²·K) ir pamatų mazgas; pertvaros į vėsesnes patalpas U ${N.fmtN(HD.uInt, 1)}, į garažą ${N.fmtN(HD.uGarage, 1)}.`,
+        `Vėdinimas: ${LSp.eta ? `tiekiamas oras po rekuperatoriaus (${Math.round(LSp.eta * 100)} %), šalinimo patalpose – perteka iš kitų patalpų (20 °C)` : 'natūralus, 0,5 1/h'}; infiltracija ${N.fmtN(LSp.nInf, 2)} 1/h. Šaltinio galia = (nuostoliai + karštas vanduo ${src.persons} žm. × ${N.fmtN(HD.dhwPer, 2)} kW) × 1,1.`,
+        `Projektinė lauko temperatūra – ${HD.teSrc}. Grindinio šildymo galia pagal EN 1264 charakteristiką (paviršius ≤ 29 °C, vonioje ≤ 33 °C, ≤ ${HD.qMax} W/m²).`,
+      ].concat(LSp.warn.map((w) => '! ' + w.msg)).forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { if (y < 204) { doc.text(ln, 14, y); y += 3.5; } }));
+    }
     // lubų koordinavimo planai
     for (const li of levels) {
       const pxW = 1500;
@@ -3154,9 +3239,10 @@
         const [r2, g2, b2] = hex(D.col);
         doc.setDrawColor(r2, g2, b2); doc.setLineWidth(0.8); doc.setLineDashPattern([1.6, 0.8], 0); doc.line(220, y - 1, 228, y - 1); doc.setLineDashPattern([], 0);
         doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23); doc.text(lt(r.name), 231, y);
-        doc.setFont('helvetica', 'normal'); doc.text(lt(N.fmtN(r.L, 1) + ' m'), W - 12, y, { align: 'right' }); y += 4.2;
+        doc.setFont('helvetica', 'normal'); doc.text(lt(N.fmtN(r.cab != null ? r.cab : r.L, 1) + ' m'), W - 12, y, { align: 'right' }); y += 4.2;
         doc.setFontSize(7.6); doc.setTextColor(93, 101, 115);
         doc.text(lt(`${r.to}`).slice(0, 52), 231, y); y += 3.6;
+        if (r.shared) { doc.text(lt(`${N.fmtN(r.Lshared, 1)} m – vandentiekio tranšėjoje, atšaka ${N.fmtN(r.L, 1)} m`), 231, y); y += 3.6; }
         doc.text(lt(`gylis ${r.t === 'sewer' ? N.fmtN(Eng.TRENCH.sewer.depth, 1) + '–' + N.fmtN(r.depthEnd, 2) : N.fmtN(r.depth, 1)} m, plotis ${N.fmtN(r.w, 1)} m, ${N.fmtN(r.V, 2)} m³`), 231, y); y += 5.4;
         doc.setFontSize(9);
       });
@@ -3181,6 +3267,46 @@
       const kk = Math.min(269 / BS.w, 176 / BS.h);
       const img = await svgToJpeg(BS.svg, Math.round(BS.w * 2), Math.round(BS.h * 2));
       if (img) doc.addImage(img, 'JPEG', 14, 27, BS.w * kk, BS.h * kk, undefined, 'FAST');
+    }
+    // elektros grupių lentelė
+    if (B) {
+      const cols = [['Relė', 14, 'l'], ['Gr.', 40, 'l'], ['Pavadinimas', 52, 'l'], ['Patalpos', 128, 'l'], ['Jungiklis', 196, 'r'], ['Kabelis', 216, 'r'], ['Ilgis, m', 234, 'r'], ['Fazė', 250, 'r'], ['Galia, kW', 268, 'r'], ['Taškai', W - 14, 'r']];
+      let y = 0;
+      const head = (cont) => {
+        doc.addPage();
+        doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
+        doc.text(lt('Elektros grupių lentelė' + (cont ? ' (tęsinys)' : '')), 14, 16);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(93, 101, 115);
+        doc.text(lt(`Įvadas 3×${B.main} A (~${N.fmtN(B.mainKW, 1)} kW), skaičiuojamoji galia ${N.fmtN(B.demand, 1)} kW. Visos grandinės – per 30 mA nuotėkio srovės reles.`), 14, 22);
+        y = 31;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(93, 101, 115);
+        cols.forEach(([t, x, al]) => doc.text(lt(t), x, y, al === 'l' ? undefined : { align: 'right' }));
+        doc.setDrawColor(200, 204, 210); doc.setLineWidth(0.3); doc.line(14, y + 1.8, W - 14, y + 1.8);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.2); doc.setTextColor(17, 19, 23);
+        y += 7;
+      };
+      head(false);
+      let sumLen = 0;
+      B.groups.forEach((g) => {
+        if (y > 190) head(true);
+        g.list.forEach((x, i) => {
+          if (y > 196) head(true);
+          const c = x.c;
+          sumLen += c.len || 0;
+          const v = [i ? '' : `${g.id} ${g.poles}P ${g.a} A, ${g.type}`, 'C' + c.n, c.name.slice(0, 42), (x.rooms || '').slice(0, 40), x.brk, c.cab.replace('.', ','), String(c.len || 0), x.phase, N.fmtN(x.load, 1), String(c.pts.length + (c.extra || []).length)];
+          cols.forEach(([, xx, al], k) => doc.text(lt(v[k]), xx, y, al === 'l' ? undefined : { align: 'right' }));
+          y += 4.4;
+        });
+        doc.setDrawColor(230, 232, 236); doc.line(14, y - 2.6, W - 14, y - 2.6);
+        y += 1.2;
+      });
+      if (y > 192) head(true);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+      doc.text(lt(`Grandinių: ${B.list.length}, nuotėkio relių: ${B.groups.length}, kabelių iš viso: ${Math.round(sumLen)} m`), 14, y + 2);
+      y += 7;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.4); doc.setTextColor(93, 101, 115);
+      ['Kabelio ilgis: nuo skydo iki artimiausio taško ir toliau iki kito artimiausio (stačiakampiai atstumai plane), su nuleidimais nuo lubų iki taško aukščio ir pakilimais tarp aukštų, + 1,5 m skyde, × 1,15 atsarga.',
+        'Vonios ir kitų drėgnų patalpų grandinės – per 30 mA nuotėkio srovės relę (HD 60364-7-701; TODO-patikrinti punktą). Rozečių grandinės iki 32 A – per 30 mA relę (HD 60364-4-41).'].forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { if (y < 204) { doc.text(ln, 14, y); y += 3.4; } }));
     }
     // kiekių lentelė
     const Q = Eng.quantities(p);

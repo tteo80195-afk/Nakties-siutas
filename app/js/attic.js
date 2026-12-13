@@ -99,7 +99,8 @@
     const knee = kneeOf(p, li);
     if (!knee) return null;
     const L = N.getLevel(p, li);
-    const polys = N.levelPolys(p, li);
+    // patalpos po atskirais stogais (p.roofs, roofgeo.js) – ne pastogė: jų lubos plokščios
+    const polys = N.RoofGeo ? N.RoofGeo.freePolys(p, li) : N.levelPolys(p, li);
     if (!polys.length) return null;
     const type = p.roof.type, ext = p.settings.extWall || 40;
     const H = L.height, g = Math.max(15, Math.min(40, L.slab || 25));
@@ -109,12 +110,38 @@
     let base, h1 = 0;
     if (type === 'mansard') { h1 = mansardH1(H, g, knee, ext); base = H + g + 12 - h1; }
     else base = knee + g - ext * tan - uOff;
-    return { li, knee, H, g, ext, type, pitch, tan, thick, uOff, base, h1, z0: N.levelZ(p, li), slab: L.slab || 0, rects: rectsOf(polys, ext), geom: N.levelGeom(p, li) };
+    return { p, li, knee, H, g, ext, type, pitch, tan, thick, uOff, base, h1, z0: N.levelZ(p, li), slab: L.slab || 0, rects: rectsOf(polys, ext), geom: N.levelGeom(p, li), rg: undefined };
+  }
+  /** Dvišlaitis / keturšlaitis: stogo plokštumos iš N.RoofGeo (tos pačios kaip 3D, brėžiniuose ir sąmatoje: kraštinių
+      režimai, savi nuolydžiai, pusvalmiai). Skaičiuojama tingiai – RoofGeo.model pats kviečia info() pagrindui (mainBase).
+      null – senasis kelias (barnhouse, mansarda, kiti). */
+  function rgRects(I) {
+    if (!N.RoofGeo || (I.type !== 'gable' && I.type !== 'hip')) return null;
+    const m = N.RoofGeo.model(I.p), M = m && m.main;
+    if (!M || M.legacy || !M.pitched || M.level !== I.li || !M.rects || !M.rects.length) return null;
+    const out = M.rects.map((rec) => {
+      const seen = new Set(), pl = [];
+      rec.faces.forEach((f) => { if (!seen.has(f.plane)) { seen.add(f.plane); pl.push({ a: f.pl.a, b: f.pl.b, c: f.pl.c - f.thick - I.z0 }); } });
+      return { wr: rec.wr, pl };
+    }).filter((r) => r.pl.length);
+    return out.length ? out : null;
   }
 
   /** Stogo konstrukcijos apačia (cm nuo grindų) plano taške; Infinity – ne po stogu. */
   function underI(I, x, y) {
     let best = -Infinity;
+    if (I.rg === undefined) I.rg = rgRects(I);
+    if (I.rg) {
+      // stogo apačia = žemiausia stačiakampio plokštuma − plokštės storis (vertikaliai, kaip view3d roofSlab)
+      for (const R of I.rg) {
+        const w = R.wr;
+        if (x < w[0] - 1 || x > w[2] + 1 || y < w[1] - 1 || y > w[3] + 1) continue;
+        let h = Infinity;
+        for (const q of R.pl) { const z = q.a * x + q.b * y + q.c; if (z < h) h = z; }
+        if (h > best) best = h;
+      }
+      return best === -Infinity ? Infinity : best;
+    }
     for (const R of I.rects) {
       const al = R.axis === 'x' ? x : y, ac = R.axis === 'x' ? y : x, wr = R.wr, A = R.A;
       if (al < wr.al0 - 1 || al > wr.al1 + 1 || ac < wr.ac0 - 1 || ac > wr.ac1 + 1) continue;

@@ -260,9 +260,11 @@
       const ew = N.Terrain.earthworks(p);
       if (ew.cut >= 0.5) add('prep', 'PAM-04', +ew.cut.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas' });
       if (ew.fill >= 0.5) add('prep', 'PAR-06', +ew.fill.toFixed(1));
-      const rw = N.Terrain.retainingWalls(p);
-      const rwa = rw.reduce((s, w) => s + (G.dist(w.a, w.b) / 100) * (((w.top[0] - w.bot[0]) + (w.top[1] - w.bot[1])) / 2 + 30) / 100, 0);
-      if (rwa >= 0.5) add('found', 'PAM-08', +rwa.toFixed(1));
+      const ws = N.Terrain.wallSummary(p);
+      if (ws.A >= 0.5) add('found', 'PAM-08', +ws.A.toFixed(1), { name: `Atraminės g/b sienelės (aukščių skirtumas > ${N.Terrain.info(p).ret} cm): ${N.fmtN(ws.L, 1)} m, vid. aukštis ${N.fmtN(ws.hAvg / 100, 2)} m, iki ${N.fmtN(ws.hMax / 100, 2)} m` });
+      // pamatų gilinimas iki įšalo gylio / pakopiniai pamatai (CED-02)
+      const FD = N.Terrain.foundation(p);
+      if ((fnd === 'PAM-01' || basements.length) && FD.extraAvg >= 5 && FD.L > 0) add('found', 'PAM-01', +FD.L.toFixed(1), { mult: +(FD.extraAvg / 130).toFixed(3), name: (FD.stepped ? `Pakopiniai pamatai (${FD.steps} pakopos)` : 'Pamatų gilinimas') + ` iki įšalo gylio ${N.fmtN(FD.Hf / 100, 1)} m – vid. +${Math.round(FD.extraAvg)} cm` });
     }
     if (N.roofWindows && ground.length) {
       const fit = N.getRoofPlanes && N.getRoofPlanes(p);
