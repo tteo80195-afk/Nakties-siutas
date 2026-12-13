@@ -22,7 +22,7 @@ Trasos nuo namo įvadų iki gatvės pusės sklypo ribos (arba iki gręžinio ar 
 - Užpylimas gruntu = V − smėlis.
 - Apžiūros šuliniai: kiekvienai nuotekų trasai 1, ir dar po 1 kas 30 m.
 
-Gatvės pusė imama iš `p.site.street`. Jei ji nenurodyta, nustatoma pagal įvažiavimą (artimiausias sklypo kraštas). Jei įvažiavimo nėra, imama apačia (S). Tada plane rodomas užrašas „Gatvės pusė (numanoma…)“.
+Gatvės pusė imama iš `p.site.street`. Jei ji nenurodyta, nustatoma pagal įvažiavimą (artimiausias sklypo kraštas). Jei įvažiavimo nėra, imama apačia (S). Tada plane rodomas užrašas „Gatvės pusė numanoma – pasirinkite sklypo skiltyje „Gatvė““.
 
 ### Sąmatos eilutės (etapas „Inžinerija“)
 

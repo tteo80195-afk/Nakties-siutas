@@ -393,7 +393,7 @@
     let h = `<div><h2>Sklypo riba</h2><div class="kpi"><div class="hi"><b>${f1(a / 100)} a</b><span>${Math.round(a).toLocaleString('lt-LT')} m²</span></div><div><b>${f1(per / 100)} m</b><span>perimetras</span></div><div><b>${poly.length}</b><span>kampai</span></div></div>`;
     h += distNote(p);
     h += `<p class="mu">Tempkite kampus. „+“ kraštinės viduryje – naujas kampas. Alt + spustelėti kampą arba Delete – pašalinti kampą.</p></div>`;
-    h += `<div class="row">${N.siteIsPoly(p) ? '<button class="btn" data-srect="1">Grąžinti stačiakampį</button>' : ''}<button class="btn" data-survey="1">Importuoti geodeziją (DXF)</button></div>`;
+    h += `<div class="row">${N.siteIsPoly(p) ? '<button class="btn" data-srect="1">Grąžinti stačiakampį</button>' : ''}<button class="btn" data-survey="1">Importuoti geodeziją (DXF)</button><button class="btn" data-lks="1">Ribų taškai LKS-94</button></div>`;
     return h;
   }
   function panelRoadTool(app) {
@@ -439,7 +439,7 @@
       h = h.replace(/<div class="g2"><label class="f">Plotis, m<input id="f-sw"[\s\S]*?<\/p>/, `<p class="mu">Laisvos formos sklypas: ${f1(N.siteArea(p) / 100)} a (${Math.round(N.siteArea(p)).toLocaleString('lt-LT')} m²), ${N.sitePolygon(p).length} kampai.</p>`);
     }
     // sklypo ribos veiksmai – po tvoros mygtukais
-    const extra = `<div class="row"><button class="btn" data-ssel="1">Keisti sklypo ribas</button><button class="btn" data-survey="1">Importuoti geodeziją (DXF)</button></div>${distNote(p)}`;
+    const extra = `<div class="row"><button class="btn" data-ssel="1">Keisti sklypo ribas</button><button class="btn" data-survey="1">Importuoti geodeziją (DXF)</button><button class="btn" data-lks="1">Ribų taškai LKS-94</button></div>${distNote(p)}`;
     const k = h.indexOf('<div class="row"><button class="btn" data-act="tool-zone">');
     h = k >= 0 ? h.slice(0, k) + extra + h.slice(k) : h + extra;
     return h + panelSun(this);

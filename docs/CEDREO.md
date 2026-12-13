@@ -56,6 +56,7 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 - Artefaktas publikuotas tik tau (privatus). Bendrinti ar viešinti nusprendi tu.
 - Pradinė piniginė – 1 000 000 T (kad simuliaciją būtų galima išbandyti). Prieš atidarant žmonėms verta nuspręsti, kiek tererių gauna naujas vartotojas.
 - Tyrimai su žmonėmis: kai kurių priimties kriterijų automatiškai nepatikrinsiu. Tai naujoko laikas braižant planą (≤ 30 min, CED-05; veiksmų skaičius jau patikrintas – 32 iš 60), sklypo planas per 10 min (CED-01) ir akla renderių palyginimo apklausa su 10 vertintojų (CED-16). Tam reikia 3–10 savanorių; aš galiu paruošti užduočių lapą ir anketą.
+- Kadastro numerio paieška (CED-01): sklypo ribas pagal kadastro numerį galima gauti tik per Registrų centro paslaugas (Regia / GeoPortal.lt), o tam reikia paskyros ir galbūt mokamos sutarties. Nekūriau. Dabar ribos įvedamos iš NTR išrašo koordinačių (LKS-94) arba DXF.
 - GPU matavimai: konteineryje nėra vaizdo plokštės, todėl fotorealistinio renderio laikas tikrame kompiuteryje (tikslas – 1920×1080 per ≤ 3 min) ir 3D kadrų dažnis su 1 000 baldų nepatikrinti. Patikrink savo kompiuteryje: nuotraukos dialogas → „Fotorealistinis“; laikas rodomas progreso juostoje.
 
 ## Ataskaitos

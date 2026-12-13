@@ -1639,6 +1639,7 @@
       if (N.Norms && N.Norms.ui.click(this, b)) return;
       if (N.Attic && N.Attic.ui.click(this, b)) return;
       if (N.FurnCheck && N.FurnCheck.click(this, b)) return;
+      if (b.dataset.lks && N.Survey && N.Survey.coords) return N.Survey.coords(this);
       if (N.CatUI && N.CatUI.click(this, b)) return;
       if (N.Pro && b.dataset.act && N.Pro.click(this, b)) return;
       if (N.Eng && (this.engOn || (this.sel && this.sel.kind === 'eng')) && N.Eng.panelClick(this, b)) return;

@@ -2307,7 +2307,7 @@
         const nv = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[sd];
         const m = [(ln[0] + ln[2]) / 2 + nv[0] * px(16), (ln[1] + ln[3]) / 2 + nv[1] * px(16)];
         h += `<line x1="${ln[0]}" y1="${ln[1]}" x2="${ln[2]}" y2="${ln[3]}" stroke="#8a8f98" stroke-width="${px(5)}" stroke-opacity=".35"/>`;
-        const lab = 'Gatvės pusė (numanoma – nurodykite sklypo nustatymuose)';
+        const lab = 'Gatvės pusė numanoma – pasirinkite sklypo skiltyje „Gatvė“';
         h += sd === 'E' || sd === 'W' ? `<g transform="translate(${m[0].toFixed(1)} ${m[1].toFixed(1)}) rotate(-90)">${tx(0, fz * 0.35, lab, '#6b707a', fz * 0.9, 'middle', 500)}</g>` : tx(m[0], m[1] + fz * 0.35, lab, '#6b707a', fz * 0.9, 'middle', 500);
       }
     }
@@ -2348,7 +2348,7 @@
   function trenchHTML(app) {
     const T = Eng.trenches(app.p);
     if (!T || !T.routes.length) return '';
-    let h = `<div><h3>Lauko tinklai ir tranšėjos</h3><p class="mu">Nuo namo įvadų iki ${T.guessed ? 'gatvės (pusė nustatyta pagal įvažiavimą – patikslinkite sklypo nustatymuose)' : 'gatvės'}. Rodoma sklypo plane (žingsnis „Aplinka“).</p><table class="engq">`;
+    let h = `<div><h3>Lauko tinklai ir tranšėjos</h3><p class="mu">Nuo namo įvadų iki ${T.guessed ? 'gatvės (pusė numanoma – pasirinkite sklypo skiltyje „Gatvė“)' : 'gatvės'}. Rodoma sklypo plane (žingsnis „Aplinka“).</p><table class="engq">`;
     T.routes.forEach((r) => { h += `<tr><td><b style="color:${Eng.TRENCH[r.t].col}">${esc(r.name)}</b><br><span class="mu">${esc(r.from)} → ${esc(r.to)}</span></td><td style="text-align:right;white-space:nowrap">${N.fmtN(r.L, 1)} m<br><span class="mu">${N.fmtN(r.t === 'sewer' ? r.depthEnd : r.depth, 1)} m · ${N.fmtN(r.V, 1)} m³</span></td></tr>`; });
     h += `<tr><td><b>Iš viso iškasti</b></td><td style="text-align:right"><b>${N.fmtN(T.V, 1)} m³</b></td></tr></table>`;
     h += `<div class="chips"><button class="chip${app.trenchOn === false ? '' : ' on'}" data-eng="trtog">Rodyti sklypo plane</button></div></div>`;
@@ -2952,7 +2952,7 @@
       doc.text(lt('Užpylimas gruntu'), 220, y); doc.text(lt(N.fmtN(TR.back, 1) + ' m³'), W - 12, y, { align: 'right' }); y += 4.6;
       if (TR.wells) { doc.text(lt('Apžiūros šuliniai'), 220, y); doc.text(lt(TR.wells + ' vnt.'), W - 12, y, { align: 'right' }); y += 4.6; }
       y += 2; doc.setFontSize(7.2); doc.setTextColor(93, 101, 115);
-      [`Gyliai: vandentiekis ${N.fmtN(Eng.TRENCH.water.depth, 1)} m (žemiau įšalo), nuotekos nuo ${N.fmtN(Eng.TRENCH.sewer.depth, 1)} m su 2 % nuolydžiu, elektros kabelis ${N.fmtN(Eng.TRENCH.elec.depth, 1)} m, dujotiekis ${N.fmtN(Eng.TRENCH.gas.depth, 1)} m.`, TR.guessed ? 'Gatvės pusė nenurodyta – nustatyta pagal įvažiavimą. Patikslinkite sklypo nustatymuose.' : ''].filter(Boolean).forEach((t) => doc.splitTextToSize(lt(t), 66).forEach((ln) => { if (y < 200) { doc.text(ln, 220, y); y += 3.4; } }));
+      [`Gyliai: vandentiekis ${N.fmtN(Eng.TRENCH.water.depth, 1)} m (žemiau įšalo), nuotekos nuo ${N.fmtN(Eng.TRENCH.sewer.depth, 1)} m su 2 % nuolydžiu, elektros kabelis ${N.fmtN(Eng.TRENCH.elec.depth, 1)} m, dujotiekis ${N.fmtN(Eng.TRENCH.gas.depth, 1)} m.`, TR.guessed ? 'Gatvės pusė nenurodyta – numanoma pagal įvažiavimą arba plano apačia. Pasirinkite ją sklypo skiltyje „Gatvė“.' : ''].filter(Boolean).forEach((t) => doc.splitTextToSize(lt(t), 66).forEach((ln) => { if (y < 200) { doc.text(ln, 220, y); y += 3.4; } }));
     }
     // skydo schema
     const B = Eng.board(p, d);

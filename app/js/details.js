@@ -112,7 +112,7 @@
   }
   /** Sluoksnių juosta: B – pradžia, u – išilgai, n – kryptis, į kurią krauna sluoksnius; rng(i) – [s0, s1] išilgai.
       Grąžina sluoksnių ribas (poslinkius nuo B išilgai n). meta – testui (sluoksnio storis matuojamas pagal n). */
-  function band(out, layers, B, u, n, rng, tag, o0 = 0) {
+  function band(out, layers, B, u, n, rng, tag, o0 = 0, imap) {
     const P = (s, k) => [B[0] + u[0] * s + n[0] * k, B[1] + u[1] * s + n[1] * k];
     const offs = [o0];
     layers.forEach((l, i) => {
@@ -122,7 +122,7 @@
       const [s0, s1] = r;
       if (l.k === 'mem') { out.ln(P(s0, o), P(s1, o), 'cover', { L: LAY, col: '#1f4e9c' }); return; }
       const s = ST[l.m] || ST.air;
-      out.pl([P(s0, o), P(s1, o), P(s1, o + l.t), P(s0, o + l.t)], l.k === 'str' ? 'cut' : 'thin', { f: s.f, pat: s.pat, L: LAY, meta: tag ? { a: tag, i, t: l.t, n } : undefined });
+      out.pl([P(s0, o), P(s1, o), P(s1, o + l.t), P(s0, o + l.t)], l.k === 'str' ? 'cut' : 'thin', { f: s.f, pat: s.pat, L: LAY, meta: tag ? { a: tag, i: imap ? imap(i) : i, t: l.t, n } : undefined });
     });
     return offs;
   }
@@ -318,9 +318,9 @@
     const edge = c.frame ? 0 : 5;
     // siena: laikantis sluoksnis nutrūksta ties perdanga
     drawWall(out, c, zBot, zTop, (i, l) => (i > c.iStrEnd ? (l ? [0, zTop] : null) : null));
-    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i < c.iStr ? [0, zTop - zBot] : i <= c.iStrEnd ? [0, zs0 - zBot] : null));
-    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i >= c.iStr && i <= c.iStrEnd ? [zs1 - zBot, zTop - zBot] : null));
-    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i > c.iStrEnd ? [0, -LS - zBot] : null));
+    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i < c.iStr ? [0, zTop - zBot] : i <= c.iStrEnd ? [0, zs0 - zBot] : null), 'wall');
+    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i >= c.iStr && i <= c.iStrEnd ? [zs1 - zBot, zTop - zBot] : null), 'wall');
+    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i > c.iStrEnd ? [0, -LS - zBot] : null), 'wall');
     // perdangos kraštas
     if (edge) box(out, c.xS0, zs0, c.xS0 + edge, zs1, 'eps');
     else box(out, c.xS0, zs0, c.xS0 + 5, zs1, 'wood', { st: 'cut' });
@@ -357,12 +357,13 @@
       const zP = zR + 30, xE = c.T + 100, zBot = zS0 - 70;
       const capT = 5;
       drawWall(out, c, zBot, zP, (i, l) => (i > c.iStrEnd ? [zBot, zS0 - RL[RL.length - 1].t] : null));
-      band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i < c.iStr ? [0, zP - zBot] : i <= c.iStrEnd ? [0, zS0 - zBot] : null));
-      band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i >= c.iStr && i <= c.iStrEnd ? [0 - zBot, zP - zBot] : null));
+      band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i < c.iStr ? [0, zP - zBot] : i <= c.iStrEnd ? [0, zS0 - zBot] : null), 'wall');
+      band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i >= c.iStr && i <= c.iStrEnd ? [0 - zBot, zP - zBot] : null), 'wall');
       box(out, c.xS0, zS0, c.xS0 + 5, 0, 'eps');
-      band(out, RL, [c.xS1, zR], [1, 0], [0, -1], (i, l) => (l.k === 'str' ? [c.xS0 + 5 - c.xS1, xE - c.xS1] : i > iS ? [0, xE - c.xS1] : [10, xE - c.xS1]), 'roof');
+      band(out, RL, [c.xS1, zR], [1, 0], [0, -1], (i, l) => (l.k === 'str' ? [c.xS0 + 5 - c.xS1, xE - c.xS1] : i > iS || l.k === 'ins' ? [0, xE - c.xS1] : [10, xE - c.xS1]), 'roof');
       // parapeto šiltinimas iš vidaus ir viršaus, skarda
-      box(out, c.xS1, zR, c.xS1 + 10, zP, 'eps');
+      const zIt = zR - RL.slice(0, iS).filter((l) => l.k !== 'ins').reduce((q, l) => q + l.t, 0); // šiltinimo viršus
+      box(out, c.xS1, zIt, c.xS1 + 10, zP, 'eps');
       box(out, c.xI0, zP, c.xS1 + 10, zP + capT, 'eps');
       out.pl([[c.xS1 + 10, zR], [c.xS1 + 10, zP + capT]], 'cover', { c: false, L: LAY, col: '#1f4e9c' });
       out.pl([[-5, zP - 6], [-5, zP + capT + 1.5], [c.xS1 + 15, zP + capT + 3], [c.xS1 + 15, zP + capT - 4]], 'cut', { c: false, L: LAY, col: '#4b5059' });
@@ -382,24 +383,25 @@
     // šlaitinis stogas
     const pitch = R.type === 'mansard' ? 72 : Math.max(5, Math.min(60, R.pitch || 35));
     const a = (pitch * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a), ta = Math.tan(a);
-    const ov = R.type === 'barn' ? 0 : Math.min(R.type === 'mansard' ? 25 : 120, R.overhang != null ? R.overhang : 50);
+    const steep = pitch > 50; // mansardos apatinis šlaitas – gegnės remiasi į išorinį sienos kraštą
+    const ov = R.type === 'barn' ? 0 : steep ? 10 : Math.min(120, R.overhang != null ? R.overhang : 50);
     const iR = RL.findIndex((l) => /^Gegnės/.test(l.n));
     const ringH = c.frame ? 4.5 : 25;
-    const mw = 15, xm0 = c.xS1 - 3 - mw, zM = 15; // murlatas
+    const mw = 15, xm0 = steep ? c.xS0 : c.xS1 - 3 - mw, zM = 15; // murlatas
     const zb = (x) => zM + (x - xm0) * ta; // gegnės apačia
     const u = [ca, sa], n = [-sa, ca];
     const B = [xm0, zM];
     const sAt = (x) => (x - xm0) / ca;
     const xEnd = -ov, xIn = c.T + 60;
-    const sEnd = sAt(xEnd), sIn = Math.min(sAt(xIn), 105), sFace = sAt(0), sIns = sAt(c.xS1);
+    const sEnd = sAt(xEnd), sIn = Math.min(sAt(xIn), steep ? 75 : 105), sFace = sAt(0), sIns = sAt(c.xS1);
     const LS = attic ? 0 : lvl(p, top).slab || 30;
-    const zBot = -LS - 55;
+    const zBot = Math.min(-LS - 55, zb(xEnd) - 30);
     // siena ir žiedinis rąstas / perdanga
     const zIns = (x) => zb(x); // sienos šiltinimas iki gegnių apačios
-    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i < c.iIns ? [0, zb(0) - 3 - zBot] : null));
+    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i < c.iIns ? [0, zb(0) - 3 - zBot] : null), 'wall');
     poly(out, [[c.xI0, zBot], [c.xS0, zBot], [c.xS0, zIns(c.xS0)], [c.xI0, zIns(c.xI0)]], c.W[c.iIns].m);
-    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i < c.iIns ? null : i === c.iIns ? [0, 0 - zBot] : null), 'wall');
-    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i >= c.iStr && i <= c.iStrEnd ? [0, -ringH - (attic ? 0 : 0) - zBot] : i > c.iStrEnd ? [0, (attic ? zb(c.T) - 6 : -LS) - zBot] : null));
+    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i < c.iIns ? null : i === c.iIns ? [0, Math.min(0, zb(c.xI0)) - zBot] : null), 'wall');
+    band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i >= c.iStr && i <= c.iStrEnd ? [0, -ringH - (attic ? 0 : 0) - zBot] : i > c.iStrEnd ? [0, (attic ? zb(c.T) - 6 : -LS) - zBot] : null), 'wall');
     box(out, c.xS0, -ringH, c.xS1, 0, c.frame ? 'wood' : 'rc', { st: 'cut' });
     if (!c.frame) out.tx((c.xS0 + c.xS1 - (attic ? 0 : 10)) / 2, -ringH / 2 - out.u(0.6), 'Žiedinis rąstas', { h: 1.3, L: 'TEKSTAS', halo: true });
     if (!attic) {
@@ -420,7 +422,7 @@
       if (i < iR) return [sEnd - (i === 0 ? 4 : 0), sIn];
       if (i === iR) return [sFace, sIn];
       return [sIns + 3, sIn];
-    }, 'roof', o0);
+    }, 'roof', o0, (j) => RL.length - 1 - j);
     const kR = offR[RL.length - 1 - iR]; // gegnės apačia
     // gegnės lauke
     const P = (s, k) => [B[0] + u[0] * s + n[0] * k, B[1] + u[1] * s + n[1] * k];
@@ -428,7 +430,7 @@
     // vėjalentė, pakalimas, latakas
     const zRB = P(sEnd, kR)[1];
     const zTopEnd = P(sEnd, kR + RL[iR].t)[1];
-    if (ov > 0) {
+    if (ov > 0 && !steep) {
       box(out, xEnd - 2.5, zRB - 6, xEnd, zTopEnd + 2, 'wood');
       box(out, xEnd, zRB - 2, -0.5, zRB, 'wood');
       out.tx((xEnd + 0) / 2, zRB - out.u(3.6), 'Pakalimas su vėdinimo grotelėmis', { h: 1.8, L: 'TEKSTAS' });
@@ -437,7 +439,7 @@
     }
     const gx = xEnd - 9;
     out.pl(Array.from({ length: 13 }, (_, i) => [gx + Math.cos(Math.PI + (i / 12) * Math.PI) * 6.5, zRB - 3 + Math.sin(Math.PI + (i / 12) * Math.PI) * 6.5]), 'cut', { c: false, L: LAY, col: '#4b5059' });
-    out.tx(gx, zRB - 14, 'Latakas Ø125', { h: 1.8, L: 'TEKSTAS', halo: true });
+    out.tx(gx - 8, zRB - 6, 'Latakas Ø125', { h: 1.8, a: 'end', L: 'TEKSTAS', halo: true });
     // lūžiai
     brk(out, P(sIn, o0 - 1), P(sIn, offR[offR.length - 1] + 1));
     brk(out, [-6, zBot], [c.T + 4, zBot]);
@@ -456,7 +458,7 @@
     out.ln(Q, [Q[0] + ar + 6, Q[1]], 'thin', { L: 'MATMENYS' });
     out.tx(Q[0] + ar + 3, Q[1] + 4, pitch + '°', { h: TXT.s, a: 'start', L: 'MATMENYS', b: true, halo: true });
     // matmenys
-    if (ov > 0) chain(out, [xEnd, 0], { dir: 'h', at: zRB - 26, from: zRB - 8, side: -1, h: 1.8 });
+    if (ov > 0 && !steep) chain(out, [xEnd, 0], { dir: 'h', at: zRB - 26, from: zRB - 8, side: -1, h: 1.8 });
     wallDims(out, c, zBot - 14, zBot);
     if (!attic) levelMark(out, c.T + 26, 0, lvTxt(zTopAbs), true, 'lubos / perdanga');
     infoBox(out, c.T + 8, zBot + 40, ['Šilumos perdavimas', 'Stogas U = ' + fU(e && e.uRoof) + ' W/(m²·K)', 'Siena U = ' + fU(e && e.uWall) + ' W/(m²·K)', 'Šiltinimas ištisinis per murlatą']);
@@ -498,7 +500,7 @@
     // viršutinė dalis
     const lin = 20;
     drawWall(out, c, H - 3, top, (i, l) => (i < c.iIns ? [H - 3, top] : i === c.iIns ? null : i <= c.iStrEnd ? [H + 2 + lin, top] : [H + 2, top]));
-    box(out, c.xI0, H + 2, c.xS0, top, c.W[c.iIns].m);
+    box(out, c.xI0, H + 2, c.xS0, top, c.W[c.iIns].m, { meta: { a: 'wall', i: c.iIns, t: c.W[c.iIns].t, n: [1, 0] } });
     box(out, c.xI0, H - 3, fx0, H + 2, c.W[c.iIns].m);
     box(out, c.xS0, H + 2, c.xS1, H + 2 + lin, 'rc', { st: 'cut' });
     out.tx((c.xS0 + c.xS1) / 2, H + 2 + lin / 2 - out.u(0.8), 'G/b sąrama', { h: 1.6, L: 'TEKSTAS', halo: true });

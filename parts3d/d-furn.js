@@ -564,12 +564,47 @@
       cy(g, plain(c), 0, h - 0.02, 0, 0.05, 0.02);
     },
     tree: (g, w, d, h, c, def, it) => {
+      // lapuotis: kamienas su šakomis ir sluoksniuoti netaisyklingi lapų kuokštai (viršus šviesesnis) – C1
       const R = rng(hashStr(it.id || 'tree'));
-      cy(g, MATS.bark(), 0, 0, 0, Math.max(0.06, w * 0.035), h * 0.5, Math.max(0.04, w * 0.025), 10);
-      const greens = ['#4e7d32', '#5a8a3a', '#46722c', '#6b9640'];
-      for (let i = 0; i < 7; i++) {
-        const a = R() * Math.PI * 2, rr = R() * w * 0.22;
-        sp(g, MATS.leaf(greens[Math.floor(R() * greens.length)]), Math.cos(a) * rr, h * (0.55 + R() * 0.3), Math.sin(a) * rr, w * (0.25 + R() * 0.12), 1, 0.85, 1, 1);
+      const tr = Math.max(0.06, w * 0.035);
+      cy(g, MATS.bark(), 0, 0, 0, tr, h * 0.56, Math.max(0.04, w * 0.022), 10);
+      const crownY = h * 0.66, crR = w * 0.42, crH = h * 0.34;
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + R() * 0.8, L = crR * (0.55 + R() * 0.3);
+        const b = new T.Mesh(cylGeo(tr * 0.32, tr * 0.55, L, 6), MATS.bark());
+        b.position.set(Math.cos(a) * L * 0.32, h * (0.44 + R() * 0.12) + L * 0.38, Math.sin(a) * L * 0.32);
+        b.rotation.set(Math.sin(a) * 0.85, 0, -Math.cos(a) * 0.85);
+        g.add(b);
+      }
+      const shades = ['#3f6b28', '#4a7a30', '#557f34', '#5f8c3a', '#6b9842'];
+      const n = 22;
+      for (let i = 0; i < n; i++) {
+        // taškai elipsoido paviršiuje ir šiek tiek viduje; apačia – rečiau
+        const u = R() * 2 - 1, a = R() * Math.PI * 2;
+        const yN = u * 0.8 + 0.12, rr = Math.sqrt(Math.max(0, 1 - yN * yN));
+        const k = 0.55 + R() * 0.4;
+        const x = Math.cos(a) * rr * crR * k, y = crownY + yN * crH * 0.7 * k, z = Math.sin(a) * rr * crR * k;
+        const top = N.clamp((yN + 1) / 2, 0, 1);
+        const col = shades[Math.min(shades.length - 1, Math.floor(top * shades.length * 0.85 + R() * 1.4))];
+        const s = w * (0.13 + R() * 0.09);
+        const vk = 'leafclump|' + Math.floor(R() * 4);
+        if (!GEO.has(vk)) {
+          const gg = new T.IcosahedronGeometry(1, 2), pa = gg.attributes.position, seed = hashStr(vk);
+          for (let j = 0; j < pa.count; j++) {
+            const vx = pa.getX(j), vy = pa.getY(j), vz = pa.getZ(j);
+            const nz = Math.sin(vx * 5.1 + seed % 7) * Math.cos(vy * 4.3 + seed % 5) * Math.sin(vz * 4.7 + seed % 3);
+            const f = 1 + 0.22 * nz + 0.08 * Math.sin((vx + vz) * 11 + vy * 7);
+            pa.setXYZ(j, vx * f, vy * f * 0.82, vz * f);
+          }
+          gg.computeVertexNormals();
+          GEO.set(vk, gg);
+        }
+        const o = new T.Mesh(GEO.get(vk), MATS.leaf(col));
+        o.position.set(x, y, z);
+        o.scale.setScalar(s);
+        o.rotation.set(R() * 3, R() * 3, R() * 3);
+        o.castShadow = true;
+        g.add(o);
       }
     },
     conifer: (g, w, d, h, c) => {

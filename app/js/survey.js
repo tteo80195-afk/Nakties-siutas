@@ -246,4 +246,40 @@
     },
     openText,
   };
+
+  /** Ribų taškų koordinatės (LKS-94, iš NTR išrašo ar kadastro plano) → DXF tekstas → tas pats importo dialogas.
+      Eilutė: [Nr.] X Y [Z]. LKS-94: X – šiaurė (~6 000 000), Y – rytai (~500 000); jei sukeista – atpažįstama. */
+  N.Survey.coordsToDXF = (txt) => {
+    const rows = [];
+    for (const line of String(txt).split(/\r?\n/)) {
+      const nums = (line.replace(/(\d),(\d)/g, '$1.$2').match(/[+-]?\d+(?:\.\d+)?/g) || []).map(Number);
+      const big = nums.filter((v) => Math.abs(v) > 1000);
+      if (big.length < 2) continue;
+      let a = big[0], b = big[1];
+      const iz = nums.indexOf(b) + 1;
+      const z = nums.length > iz && Math.abs(nums[iz]) < 1000 && nums.indexOf(b) === nums.length - 2 ? nums[iz] : null;
+      // a = X (šiaurė), b = Y (rytai), kai a > b (LKS-94 X ~ 5,9–6,3 mln.)
+      const north = a > b ? a : b, east = a > b ? b : a;
+      rows.push({ e: east, n: north, z });
+    }
+    if (rows.length < 3) return null;
+    const L = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '6', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
+    L.push('0', 'LWPOLYLINE', '8', 'RIBA', '90', String(rows.length), '70', '1');
+    rows.forEach((r) => L.push('10', r.e.toFixed(3), '20', r.n.toFixed(3)));
+    rows.filter((r) => r.z != null).forEach((r) => L.push('0', 'POINT', '8', 'TASKAI', '10', r.e.toFixed(3), '20', r.n.toFixed(3), '30', r.z.toFixed(3)));
+    L.push('0', 'ENDSEC', '0', 'EOF');
+    return { dxf: L.join('\n'), n: rows.length, z: rows.filter((r) => r.z != null).length };
+  };
+  N.Survey.coords = (app) => {
+    const ex = '1  6061234.56  581234.12\n2  6061260.10  581240.55\n3  6061252.33  581275.90\n4  6061226.80  581269.40';
+    app.dialog(`<h3>Sklypo ribų taškai (LKS-94)</h3><p class="mu">Įklijuokite ribų taškų koordinates iš Nekilnojamojo turto registro išrašo arba kadastro plano: viena eilutė – vienas taškas (Nr., X, Y; galima ir aukštis Z). Stulpelių tvarka atpažįstama automatiškai.</p>
+      <textarea id="lks-t" rows="9" style="width:100%;font-family:monospace" placeholder="${ex}"></textarea>
+      <div class="row"><button class="btn" value="cancel">Atšaukti</button><button class="btn pri" value="ok">Toliau</button></div>`, (v, f) => {
+      if (v !== 'ok') return;
+      const t = f.querySelector('#lks-t').value;
+      const R = N.Survey.coordsToDXF(t);
+      if (!R) { app.toast('Reikia bent 3 taškų su X ir Y koordinatėmis.'); return; }
+      setTimeout(() => openText(app, R.dxf, `${R.n} ribų taškai (LKS-94)`), 50);
+    });
+  };
 })();
