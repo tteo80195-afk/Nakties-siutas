@@ -15,68 +15,6 @@
   const P = N.View3D.prototype;
   const t_ = (s, v) => (N.t ? N.t(s, v) : s);
 
-  /* ---------- WebM (Matroska) rašymas ---------- */
-  const cat = (arrs) => {
-    let n = 0;
-    for (const a of arrs) n += a.length;
-    const o = new Uint8Array(n);
-    let k = 0;
-    for (const a of arrs) { o.set(a, k); k += a.length; }
-    return o;
-  };
-  const idB = (id) => { const b = []; while (id > 0) { b.unshift(id & 255); id = Math.floor(id / 256); } return new Uint8Array(b); };
-  const vint = (n) => {
-    let L = 1;
-    while (L < 8 && n >= 2 ** (7 * L) - 1) L++;
-    const b = new Uint8Array(L);
-    let v = n;
-    for (let i = L - 1; i >= 0; i--) { b[i] = v % 256; v = Math.floor(v / 256); }
-    b[0] |= 1 << (8 - L);
-    return b;
-  };
-  const uint = (n, fixed) => {
-    const b = [];
-    let v = Math.round(n);
-    do { b.unshift(v % 256); v = Math.floor(v / 256); } while (v > 0);
-    while (fixed && b.length < fixed) b.unshift(0);
-    return new Uint8Array(b);
-  };
-  const f64 = (x) => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, x); return b; };
-  const str = (s) => new TextEncoder().encode(s);
-  const el = (id, body) => { const d = Array.isArray(body) ? cat(body) : body; return cat([idB(id), vint(d.length), d]); };
-
-  /** frames: [{ts (ms), key, d: Uint8Array}] → WebM Blob (vienas vaizdo takelis, klasteris prie kiekvieno raktinio kadro, Cues paieškai). */
-  function webm(frames, o) {
-    const ebml = el(0x1a45dfa3, [el(0x4286, uint(1)), el(0x42f7, uint(1)), el(0x42f2, uint(4)), el(0x42f3, uint(8)), el(0x4282, str('webm')), el(0x4287, uint(4)), el(0x4285, uint(2))]);
-    const info = el(0x1549a966, [el(0x2ad7b1, uint(1e6)), el(0x4d80, str('Namo konfiguratorius')), el(0x5741, str('Namo konfiguratorius')), el(0x4489, f64(o.durMs))]);
-    const tracks = el(0x1654ae6b, el(0xae, [el(0xd7, uint(1)), el(0x73c5, uint(1)), el(0x9c, uint(0)), el(0x83, uint(1)), el(0x86, str(o.codecId)),
-      el(0x23e383, uint(Math.round(1e9 / o.fps))), el(0xe0, [el(0xb0, uint(o.w)), el(0xba, uint(o.h))])]));
-    // klasteriai
-    const groups = [];
-    for (const f of frames) {
-      if (!groups.length || f.key || f.ts - groups[groups.length - 1].ts > 30000) groups.push({ ts: f.ts, fr: [] });
-      groups[groups.length - 1].fr.push(f);
-    }
-    const clusters = groups.map((g) => el(0x1f43b675, [el(0xe7, uint(g.ts)), ...g.fr.map((f) => {
-      const rel = Math.round(f.ts - g.ts);
-      const h = new Uint8Array(4);
-      h[0] = 0x81; h[1] = (rel >> 8) & 255; h[2] = rel & 255; h[3] = f.key ? 0x80 : 0;
-      return el(0xa3, cat([h, f.d]));
-    })]));
-    // Cues su fiksuoto ilgio pozicijomis (dydis nepriklauso nuo pozicijų), dedami prieš klasterius
-    const cuesFor = (pos) => el(0x1c53bb6b, groups.map((g, i) => el(0xbb, [el(0xb3, uint(g.ts, 4)), el(0xb7, [el(0xf7, uint(1)), el(0xf1, uint(pos[i], 8))])])));
-    const head = info.length + tracks.length;
-    const cuesLen = cuesFor(groups.map(() => 0)).length;
-    const pos = [];
-    let at = head + cuesLen;
-    for (const c of clusters) { pos.push(at); at += c.length; }
-    const cues = cuesFor(pos);
-    const segLen = head + cues.length + clusters.reduce((s, c) => s + c.length, 0);
-    const seg = cat([idB(0x18538067), vint(segLen)]);
-    return new Blob([ebml, seg, info, tracks, cues, ...clusters], { type: 'video/webm' });
-  }
-  N.WebM = { build: webm };
-
   /* ---------- Maršrutai ---------- */
   const origShots = P._tourShots;
   const indoorLevels = (p) => p.levels.map((l) => l.idx)
@@ -194,10 +132,15 @@
 
   /* ---------- Įrašas kadras po kadro ---------- */
   const vp9Level = (w, h) => (w * h > 2.3e6 ? '51' : w * h > 1e6 ? '41' : '31');
-  async function pickCodec(W, H, fps, bitrate) {
+  const avcLevel = (w, h) => (w * h > 2.3e6 ? '33' : w * h > 1e6 ? '28' : '1f');
+  /** MP4 (H.264) – kai naršyklė jį koduoja (Chrome, Edge, Safari): tinka telefonams, PowerPoint, socialiniams tinklams. Kitaip WebM (VP9/VP8). */
+  async function pickCodec(W, H, fps, bitrate, want) {
     if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined' || !window.isSecureContext) return null;
-    for (const [codec, id] of [[`vp09.00.${vp9Level(W, H)}.08`, 'V_VP9'], ['vp8', 'V_VP8']]) {
-      const cfg = { codec, width: W, height: H, bitrate, framerate: fps, latencyMode: 'quality' };
+    const list = [];
+    if (want !== 'webm') list.push([`avc1.64${avcLevel(W, H)}`, 'mp4', { avc: { format: 'avc' }, latencyMode: 'realtime' }], [`avc1.4d${avcLevel(W, H)}`, 'mp4', { avc: { format: 'avc' }, latencyMode: 'realtime' }]);
+    list.push([`vp09.00.${vp9Level(W, H)}.08`, 'V_VP9', { latencyMode: 'quality' }], ['vp8', 'V_VP8', { latencyMode: 'quality' }]);
+    for (const [codec, id, extra] of list) {
+      const cfg = Object.assign({ codec, width: W, height: H, bitrate, framerate: fps }, extra);
       try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return { cfg, id }; } catch (e) {}
     }
     return null;
@@ -209,7 +152,7 @@
   P.recordVideo = async function (o = {}) {
     const W = (o.w || 1280) & ~1, H = (o.h || 720) & ~1, fps = o.fps || 30;
     const bitrate = o.bitrate || Math.round(Math.min(40e6, (W * H * fps) / (1920 * 1080 * 30) * 10e6));
-    const pick = o.realtime ? null : await pickCodec(W, H, fps, bitrate);
+    const pick = o.realtime ? null : await pickCodec(W, H, fps, bitrate, o.format);
     if (!pick) {
       if (W > 1920 || fps > 30) { o = Object.assign({}, o, { w: Math.min(W, 1920), h: Math.min(H, 1080), fps: 30 }); }
       return origRecord.call(this, o);
@@ -228,9 +171,12 @@
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d', { alpha: false });
     const chunks = [];
-    let err = null;
+    let err = null, avcC = null;
     const enc = new VideoEncoder({
-      output: (chunk) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); chunks.push({ ts: chunk.timestamp / 1000, key: chunk.type === 'key', d }); },
+      output: (chunk, meta) => {
+        if (meta && meta.decoderConfig && meta.decoderConfig.description && !avcC) { const ds = meta.decoderConfig.description; avcC = new Uint8Array(ds.buffer ? ds.buffer.slice(ds.byteOffset || 0, (ds.byteOffset || 0) + ds.byteLength) : ds); }
+        const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); chunks.push({ ts: chunk.timestamp / 1000, key: chunk.type === 'key', d });
+      },
       error: (e) => { err = e; },
     });
     const stats = { frames: 0, t0: performance.now() };
@@ -284,8 +230,9 @@
       }
       await enc.flush();
       if (err) throw err;
-      chunks.sort((a, b) => a.ts - b.ts);
-      const blob = webm(chunks, { w: W, h: H, fps, codecId: pick.id, durMs: total * 1000 });
+      let blob;
+      if (pick.id === 'mp4') blob = N.MP4.build(chunks, { w: W, h: H, fps, avcC }); // dekodavimo tvarka (be B kadrų – realtime režimas)
+      else { chunks.sort((a, b) => a.ts - b.ts); blob = N.WebM.build(chunks, { w: W, h: H, fps, codecId: pick.id, durMs: total * 1000 }); }
       stats.ms = performance.now() - stats.t0;
       this.lastVideoStats = Object.assign(stats, { w: W, h: H, fps, codec: pick.cfg.codec, seconds: total, bytes: blob.size, shots: shots.length });
       return blob;

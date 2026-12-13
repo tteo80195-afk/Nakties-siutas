@@ -42,8 +42,19 @@ Kadrai išgauti `ffmpeg` (darbinėje aplinkoje `vid/tour-grid.png`, `vid/sk-grid
 - „diena“: šešėliai sukasi, vakare tamsėja;
 - „mano maršrutas“: 4 skirtingi kampai sklandžiai.
 
+## MP4 (H.264)
+
+Kai naršyklė turi H.264 koduotuvą (Chrome ir Edge Windows/macOS, Safari), video išsaugomas kaip **MP4**: H.264 High, „faststart“ – moov prieš mdat. Jis tinka telefonams, PowerPoint, WhatsApp. Kitaip lieka WebM (VP9). Formatą galima pasirinkti dialoge.
+
+MP4 rašytuvas (`app/js/vmux.js`) patikrintas be naršyklės (`tests/mp4-mux.js`):
+- ffmpeg/libx264 1920×1080, 30 k/s, 4 s srautas paverstas į WebCodecs formą (AVCC kadrai + avcC) ir surinktas į MP4;
+- `ffprobe`: h264 High, 1920×1080, 30/1, **120/120 kadrų**, trukmė 4,000 s;
+- `ffmpeg` dekoduoja be klaidų; `moov` failo pradžioje.
+
+Šios aplinkos Chromium neturi H.264 koduotuvo, todėl visas kelias naršyklėje (WebCodecs avc1 → MP4) dar nepatikrintas. Reikia patikrinti tikrame Chrome – įrašyta skiltyje „Ryte savininkui“.
+
 ## Ribos
 
-- Formatas WebM (VP9). MP4 (H.264) Chromium atvirojo kodo versija nekoduoja; WebM atsidaro naršyklėse, VLC, Windows 11 „Media Player“, YouTube, Facebook. Tinkamumas iPhone galerijai – TODO-patikrinti.
+- WebM atsidaro naršyklėse, VLC, Windows 11 „Media Player“, YouTube, Facebook.
 - Muzikos ir balso nėra.
 - Ėjimas tarp aukštų – su perėjimu per juodą, ne laiptais.
