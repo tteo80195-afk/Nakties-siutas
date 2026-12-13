@@ -47,7 +47,7 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 
 ## Ryte savininkui
 
-- Git: projektas turi tik vietinę saugyklą (`/home/user/namas`, šaka `work`), nes nutolusios saugyklos nėra. Konteineris laikinas, todėl ilgalaikė kopija – kiekvienas artefakto publikavimas. Jei nori kodo GitHub'e, sukurk saugyklą ir pasakyk pavadinimą – įkelsiu.
+- Git: visas nakties darbas push'inamas į viešą repozitoriją tteo80195-afk/Nakties-siutas, šaka `naktis-cedreo` (bent kas valandą ir po kiekvieno didesnio etapo). Į `main` nepush'inu – sujungti (merge) nuspręsi tu. Prieš pirmą push'ą istorija patikrinta: slaptažodžių, raktų ir asmeninių duomenų nėra (autorius visur „Claude <noreply@anthropic.com>“). Trečiųjų šalių bibliotekos `app/vendor` – MIT/Apache (three.js, jsPDF, pdf.js, three-gpu-pathtracer), šriftas Work Sans – OFL; jas viešai platinti galima.
 
 - Kainų pokalbis: lentelė jau 20 versijos. Kainų pokalbis tikrina kainas (4 užduotis): 16 pataisų, 53 eilutės dabar „Užpildyta“; jos perkeltos į konfigūratorių (commit 220ccce). Naujų eilučių iš 3, 5 ir 6 užduočių (iš viso ~118 ID) lentelėje dar nėra, todėl jos naudoja preliminarias kainas („įvertinimas – patikrinti“). Kad kainų pokalbis jas pridėtų, parašyk jame „tęsk nuo 3 užduoties“.
 - DWG importas: nemokamos naršyklei tinkamos DWG bibliotekos yra GPL (LibreDWG) arba mokamos (ODA). Nesprendžiau pats – DXF importas ir eksportas veikia; DWG failą galima paversti DXF nemokama ODA File Converter programa. Jei DWG būtinas, reikia tavo sprendimo dėl licencijos.
