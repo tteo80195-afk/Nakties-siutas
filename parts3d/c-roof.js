@@ -717,29 +717,70 @@
     const py = fine ? [S.y, S.y + S.d] : terrainTicks(S.y, S.y + S.d, polyPlot && flat ? Math.max(40, Math.max(S.w, S.d) / 160) : step, r && ex(r.y0, r.y1, PR.y0, PR.y1));
     const xs = outerTicks(S.x, S.x + S.w, px), ys = outerTicks(S.y, S.y + S.d, py);
     const nx = xs.length, ny = ys.length;
-    const pos = new Float32Array(nx * ny * 3), uv = new Float32Array(nx * ny * 2);
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const k = j * nx + i, x = xs[i], y = ys[j];
-      const z = flat ? TERRAIN_Y : M(TR.ground(p, x, y));
-      pos[k * 3] = M(x); pos[k * 3 + 1] = z; pos[k * 3 + 2] = M(y);
-      uv[k * 2] = M(x); uv[k * 2 + 1] = -M(y);
-    }
+    const posA = [], uvA = [];
+    const addV = (x, y) => {
+      const k = posA.length / 3;
+      posA.push(M(x), flat ? TERRAIN_Y : M(TR.ground(p, x, y)), M(y));
+      uvA.push(M(x), -M(y));
+      return k;
+    };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) addV(xs[i], ys[j]);
     const SP = N.siteIsPoly && N.siteIsPoly(p) ? N.sitePolygon(p) : null;
     const inPlot = (i, j) => xs[i] >= S.x - 0.1 && xs[i + 1] <= S.x + S.w + 0.1 && ys[j] >= S.y - 0.1 && ys[j + 1] <= S.y + S.d + 0.1 &&
       (!SP || G.inPoly([(xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2], SP));
+    // įstrižos sklypo ribos: langelį perkerta viena kraštinė → dalijame tiesiai per ribą (be „laiptelių“)
+    const SPE = SP ? SP.map((a2, k) => {
+      const b2 = SP[(k + 1) % SP.length], L = G.dist(a2, b2) || 1, n = [-(b2[1] - a2[1]) / L, (b2[0] - a2[0]) / L];
+      const m = [(a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2], s2 = G.inPoly([m[0] + n[0], m[1] + n[1]], SP) ? 1 : -1;
+      return { a: a2, b: b2, f: (q) => s2 * ((q[0] - a2[0]) * n[0] + (q[1] - a2[1]) * n[1]), x0: Math.min(a2[0], b2[0]), x1: Math.max(a2[0], b2[0]), y0: Math.min(a2[1], b2[1]), y1: Math.max(a2[1], b2[1]) };
+    }) : [];
+    const segHitsRect = (e, x0, y0, x1, y1) => {
+      if (e.x1 < x0 || e.x0 > x1 || e.y1 < y0 || e.y0 > y1) return false;
+      const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(e.f);
+      return Math.min(...c) < -0.01 && Math.max(...c) > 0.01;
+    };
+    const clipF = (P0, f) => {
+      const o = [];
+      for (let k = 0; k < P0.length; k++) {
+        const A0 = P0[k], B0 = P0[(k + 1) % P0.length], fa = f(A0.q), fb = f(B0.q);
+        if (fa >= 0) o.push(A0);
+        if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb), q = [A0.q[0] + (B0.q[0] - A0.q[0]) * t, A0.q[1] + (B0.q[1] - A0.q[1]) * t]; o.push({ q, k: -1 }); }
+      }
+      return o;
+    };
+    const fan = (P0, out) => {
+      if (P0.length < 3) return;
+      const ids = P0.map((v) => (v.k >= 0 ? v.k : addV(v.q[0], v.q[1])));
+      const cr = (P0[1].q[0] - P0[0].q[0]) * (P0[2].q[1] - P0[0].q[1]) - (P0[1].q[1] - P0[0].q[1]) * (P0[2].q[0] - P0[0].q[0]);
+      for (let k = 1; k < P0.length - 1; k++) out.push(...(cr < 0 ? [ids[0], ids[k], ids[k + 1]] : [ids[0], ids[k + 1], ids[k]]));
+    };
     const cut = r ? { x0: r.x0 - 60, x1: r.x1 + 60, y0: r.y0 - 60, y1: r.y1 + 60 } : null;
     const iPlot = [], iOut = [], iCut = [], iAll = [];
     for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
       const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
       const q = [a, c, b, b, c, d];
+      const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
+      const inCut = cut && cx > cut.x0 && cx < cut.x1 && cy > cut.y0 && cy < cut.y1;
+      if (SP && xs[i] >= S.x - 0.1 && xs[i + 1] <= S.x + S.w + 0.1 && ys[j] >= S.y - 0.1 && ys[j + 1] <= S.y + S.d + 0.1) {
+        const hits = SPE.filter((e) => segHitsRect(e, xs[i], ys[j], xs[i + 1], ys[j + 1]));
+        if (hits.length === 1) {
+          const cell = [{ q: [xs[i], ys[j]], k: a }, { q: [xs[i + 1], ys[j]], k: b }, { q: [xs[i + 1], ys[j + 1]], k: d }, { q: [xs[i], ys[j + 1]], k: c }];
+          const tIn = [], tOut = [];
+          fan(clipF(cell, hits[0].f), tIn);
+          fan(clipF(cell, (qq) => -hits[0].f(qq)), tOut);
+          iAll.push(...tIn, ...tOut);
+          iPlot.push(...tIn); iOut.push(...tOut);
+          if (!inCut) iCut.push(...tIn);
+          continue;
+        }
+      }
       iAll.push(...q);
       if (inPlot(i, j)) {
         iPlot.push(...q);
-        const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
-        if (!cut || !(cx > cut.x0 && cx < cut.x1 && cy > cut.y0 && cy < cut.y1)) iCut.push(...q);
+        if (!inCut) iCut.push(...q);
       } else iOut.push(...q);
     }
-    const P = new T.BufferAttribute(pos, 3), UV = new T.BufferAttribute(uv, 2);
+    const P = new T.BufferAttribute(new Float32Array(posA), 3), UV = new T.BufferAttribute(new Float32Array(uvA), 2);
     const full = new T.BufferGeometry();
     full.setAttribute('position', P); full.setIndex(iAll); full.computeVertexNormals();
     const NOR = full.getAttribute('normal');

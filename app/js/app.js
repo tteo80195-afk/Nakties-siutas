@@ -629,6 +629,7 @@
       } else {
         h += `<div class="row"><button class="btn sm ghost" data-act="trace">Įkelti plano brėžinį (JPG, PNG, PDF, DXF)</button></div>`;
       }
+      if (N.FurnCheck && this.p.items.some((it) => it.level === this.level)) h += N.FurnCheck.levelBlock(this);
       return h;
     },
     panelSel() {
@@ -758,6 +759,7 @@
       if (!c.stairs || true) h += `<div><h2>Matmenys, cm</h2><div class="g3"><label class="f">Plotis<input id="f-iw" type="number" min="5" max="3000" step="5" value="${dm.w}"></label><label class="f">Gylis<input id="f-id" type="number" min="2" max="3000" step="5" value="${dm.d}"></label><label class="f">Aukštis<input id="f-ih" type="number" min="1" max="1500" step="5" value="${dm.h}" ${c.stairs ? 'disabled' : ''}></label></div></div>`;
       h += `<div class="row"><button class="btn" data-act="rot">Pasukti 90°</button><button class="btn" data-act="dup">Kopijuoti</button><button class="btn danger" data-act="del">Ištrinti</button></div>`;
       if (c.stairs) h += `<div class="note">Laiptai veda į aukštą virš šio („${N.levelName(o.level + 1)}“). Viršutiniame aukšte virš jų paliekama anga.</div>`;
+      if (N.FurnCheck) h += N.FurnCheck.itemBlock(this, o);
       return h;
     },
     panelCatalog() {
@@ -1636,6 +1638,7 @@
       const b = e.target.closest('button'); if (!b) return;
       if (N.Norms && N.Norms.ui.click(this, b)) return;
       if (N.Attic && N.Attic.ui.click(this, b)) return;
+      if (N.FurnCheck && N.FurnCheck.click(this, b)) return;
       if (N.CatUI && N.CatUI.click(this, b)) return;
       if (N.Pro && b.dataset.act && N.Pro.click(this, b)) return;
       if (N.Eng && (this.engOn || (this.sel && this.sel.kind === 'eng')) && N.Eng.panelClick(this, b)) return;

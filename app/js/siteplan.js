@@ -84,6 +84,34 @@
       const zr = N.levelZ(p, top) + L.height + (rt.pitched ? 280 : 40);
       N.levelPolys(p, top).forEach((q) => prism(q, zr));
     }
+    // medžiai ir lauko objektai (aukštis – nuo žemės ties objektu)
+    const mvr = (v, h) => [v[0] + (-sx * Math.max(0, h)) / t, v[1] + (-sy * Math.max(0, h)) / t];
+    const ring = (c, r, n = 10) => Array.from({ length: n }, (_, i) => [c[0] + Math.cos((i / n) * 2 * Math.PI) * r, c[1] + Math.sin((i / n) * 2 * Math.PI) * r]);
+    const lift = (poly, h0, h1) => {
+      const A = poly.map((v) => mvr(v, h0)), B = poly.map((v) => mvr(v, h1));
+      out.push(A, B);
+      for (let i = 0; i < poly.length; i++) { const j = (i + 1) % poly.length; out.push([A[i], A[j], B[j], B[i]]); }
+    };
+    (p.items || []).forEach((it) => {
+      const c = N.ITEMS[it.cat];
+      if (!c || !c.outdoor || (it.level || 0) !== 0) return;
+      const d = N.itemDims(it);
+      if (d.h < 35) return;
+      const ctr = [it.x, it.y], r = Math.max(d.w, d.d) / 2;
+      const model = c.model || '';
+      if (/^(tree|birch|pine)$/.test(model)) {
+        const hc = d.h * (model === 'pine' ? 0.5 : 0.38);
+        lift([[it.x - 12, it.y - 12], [it.x + 12, it.y - 12], [it.x + 12, it.y + 12], [it.x - 12, it.y + 12]], 0, hc);
+        lift(ring(ctr, r * 0.92), hc, d.h * 0.97);
+      } else if (/^(conifer|thuja)$/.test(model)) {
+        const base = ring(ctr, r * 0.95), b0 = base.map((v) => mvr(v, d.h * 0.08)), apex = mvr(ctr, d.h);
+        out.push(b0);
+        for (let i = 0; i < b0.length; i++) out.push([b0[i], b0[(i + 1) % b0.length], apex]);
+      } else {
+        const foot = G.itemPts ? G.itemPts(it, d.w, d.d) : G.rectPts(it.x - d.w / 2, it.y - d.d / 2, d.w, d.d);
+        lift(foot, 0, d.h);
+      }
+    });
     return out;
   }
 
@@ -112,7 +140,14 @@
         const dx = r.pts[0][0] - bf[0][0], dy = r.pts[0][1] - bf[0][1];
         const ok = bf.every((v, i) => Math.abs(v[0] + dx - r.pts[i][0]) < 3 && Math.abs(v[1] + dy - r.pts[i][1]) < 3);
         if (ok) { if (dx || dy) r.path = path = path.map((v) => [v[0] + dx, v[1] + dy]); }
-        else path = null;
+        else {
+          // pakeistas kampas: ašį atkuriame iš kontūro porų (i ↔ 2n−1−i), plotį – iš galų
+          const n = path.length, P = r.pts;
+          path = path.map((_, i) => [Math.round((P[i][0] + P[2 * n - 1 - i][0]) / 2), Math.round((P[i][1] + P[2 * n - 1 - i][1]) / 2)]);
+          const w = (G.dist(P[0], P[2 * n - 1]) + G.dist(P[n - 1], P[n])) / 2;
+          if (path.every((v, i) => i === 0 || G.dist(v, path[i - 1]) > 20) && w > 40) { r.path = path; r.pw = Math.round(w); }
+          else path = null;
+        }
       } else path = null;
     } else path = null;
     if (!path) {

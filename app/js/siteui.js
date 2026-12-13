@@ -75,18 +75,25 @@
       const at = [best.m[0] - best.u[0] * Math.min(best.L / 4, 150), best.m[1] - best.u[1] * Math.min(best.L / 4, 150)];
       const n0 = [-best.u[1], best.u[0]];
       const inside = [at[0] - best.n[0] * 50, at[1] - best.n[1] * 50];
-      p.openings.push({ id: N.uid('o'), level: lv, kind: 'door', type: t, x: Math.round(at[0]), y: Math.round(at[1]), w: Math.min(dt.w, best.L - 40), h: dt.h, sill: 0, hinge: 'l', flip: (inside[0] - at[0]) * n0[0] + (inside[1] - at[1]) * n0[1] < 0, color: '#2f3338', handle: 'lever' });
+      p.openings.push({ id: N.uid('o'), level: lv, kind: 'door', type: t, x: Math.round(at[0]), y: Math.round(at[1]), w: Math.min(dt.w, best.L - 40), h: dt.h, sill: 0, hinge: 'l', flip: (inside[0] - at[0]) * n0[0] + (inside[1] - at[1]) * n0[1] < 0, color: '#2f3338', handle: 'lever', auto: 'walkout' });
       added++;
     }
     if (best.L > 450 && !ops.some((o) => o.kind === 'window')) {
       const pr = N.WIN_PRESETS[1];
       const at = [best.m[0] + best.u[0] * Math.min(best.L / 4, 170), best.m[1] + best.u[1] * Math.min(best.L / 4, 170)];
-      p.openings.push({ id: N.uid('o'), level: lv, kind: 'window', x: Math.round(at[0]), y: Math.round(at[1]), w: pr.w, h: pr.h, sill: pr.sill, style: pr.style, frame: 'pvc' });
+      p.openings.push({ id: N.uid('o'), level: lv, kind: 'window', x: Math.round(at[0]), y: Math.round(at[1]), w: pr.w, h: pr.h, sill: pr.sill, style: pr.style, frame: 'pvc', auto: 'walkout' });
       added++;
     }
     return added;
   }
   N.addWalkoutOpenings = addWalkoutOpenings;
+  /** Išjungus rūsio išėjimą – pašalina tik automatiškai pridėtas angas (o.auto === 'walkout'). */
+  function removeWalkoutOpenings(p) {
+    const n0 = p.openings.length;
+    p.openings = p.openings.filter((o) => o.auto !== 'walkout');
+    return n0 - p.openings.length;
+  }
+  N.removeWalkoutOpenings = removeWalkoutOpenings;
 
   /* ---------- App: modelio veiksmai ---------- */
   A.rwPreset = null;
@@ -293,6 +300,7 @@
     if (id === 'f-swo') {
       site(p).walkout = el.checked;
       if (el.checked) { p._rev = (p._rev || 0) + 1; const n = addWalkoutOpenings(p); if (n) this.toast('Į rūsio sieną žemoje pusėje pridėtos lauko durys' + (n > 1 ? ' ir langas' : '') + ' – juos galite perkelti ar pakeisti.'); }
+      else { const n = removeWalkoutOpenings(p); if (n) { if (this.sel && this.sel.kind === 'opening' && !p.openings.some((o) => o.id === this.sel.id)) this.sel = null; this.toast(n > 1 ? 'Pašalintos automatiškai pridėtos rūsio durys ir langas.' : 'Pašalinta automatiškai pridėta rūsio anga.'); } }
       return this.commit();
     }
     const o = this.selObj();

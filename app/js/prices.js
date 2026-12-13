@@ -252,6 +252,8 @@
     'ELE-65': E(45, 5, 0.1, 'vnt', 'Dūmų ir CO detektorius'), // įvertinimas – patikrinti
     'ELE-66': E(0.6, 1.2, 0.02, 'm', 'Silpnų srovių kabelis (Cat6, koaksialinis, signalizacijos)'), // įvertinimas – patikrinti
     'ELE-67': E(250, 150, 3, 'kompl.', 'Apsaugos signalizacijos centralė su klaviatūra'), // įvertinimas – patikrinti
+    'ELE-68': E(60, 20, 0.3, 'vnt', 'Lubinis garsiakalbis su kabeliu'), // įvertinimas – patikrinti
+    'ELE-70': E(12, 5, 0.1, 'm', 'Įvado kabelis 4×16 mm² apsauginiame vamzdyje'), // įvertinimas – patikrinti
     'INZ-60': E(2.2, 3.5, 0.08, 'm', 'PEX 16 vamzdis su izoliacija'), // įvertinimas – patikrinti
     'INZ-61': E(3.5, 4, 0.1, 'm', 'PEX 20 vamzdis su izoliacija'), // įvertinimas – patikrinti
     'INZ-62': E(4, 6, 0.12, 'm', 'Nuotekų vamzdis PP Ø50'), // įvertinimas – patikrinti
@@ -270,6 +272,11 @@
     'INZ-76': E(25, 10, 0.3, 'vnt', 'Tiekimo vožtuvas lange'), // įvertinimas – patikrinti
     'INZ-77': E(300, 100, 3, 'vnt', 'Grindinio šildymo kolektorius su pavaromis'), // įvertinimas – patikrinti
     'INZ-78': E(70, 20, 0.5, 'vnt', 'Kambario termostatas'), // įvertinimas – patikrinti
+    'INZ-80': E(5, 4, 0.08, 'm', 'Lauko vandentiekio vamzdis PE Ø32 su signaline juosta'), // įvertinimas – patikrinti
+    'INZ-81': E(12, 7, 0.15, 'm', 'Lauko nuotekų vamzdis PVC Ø160'), // įvertinimas – patikrinti
+    'INZ-82': E(220, 130, 3, 'vnt', 'Nuotekų apžiūros šulinys Ø400'), // įvertinimas – patikrinti
+    'INZ-83': E(8, 7, 0.12, 'm', 'Lauko dujotiekio vamzdis PE Ø32'), // įvertinimas – patikrinti
+    'INZ-84': E(16, 8, 0.15, 'm³', 'Smėlio pagrindas ir apsauginis sluoksnis tranšėjose'), // įvertinimas – patikrinti
   });
   /** Kaina vienetui (€) su daugikliu. */
   N.unitPrice = (id, mult = 1) => {

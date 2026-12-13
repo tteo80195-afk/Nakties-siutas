@@ -108,7 +108,7 @@
         if (rm && rm.accent && N.MAT[rm.accent] && (!accentW.has(rm) || accentW.get(rm).s < sc)) accentW.set(rm, { w, s: sc });
       }
     }
-    const wallMatFor = (room, w) => (room.accent && accentW.has(room) && accentW.get(room).w === w ? room.accent : wallMatId(room));
+    const wallMatFor = (room, w) => (room.sideMat && N.roomSideMat && N.roomSideMat(room, w.a, w.b)) || (room.accent && accentW.has(room) && accentW.get(room).w === w ? room.accent : wallMatId(room)); // r.sideMat – atskirai nudažyta pusė
 
     for (const w of walls) {
       const Lw = G.dist(w.a, w.b);

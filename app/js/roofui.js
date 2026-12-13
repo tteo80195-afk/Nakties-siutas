@@ -62,8 +62,8 @@
   const chips = (list, cur, attr, extra = '') => `<div class="chips">${list.map(([k, v]) => `<button class="chip${String(cur) === String(k) ? ' on' : ''}" data-${attr}="${k}"${extra}>${esc(v)}</button>`).join('')}</div>`;
   function flatBlock(R, target) {
     const ph = RG.parapetH(R);
-    let h = `<h3 style="margin-top:10px">Parapetas</h3>${chips(PARAPETS.map((v) => [v, v ? v + ' cm' : 'Be parapeto']), ph, 'rpar', ` data-rt="${target}"`)}`;
-    h += `<h3 style="margin-top:8px">Nuolydis ${RG.FALL_PCT} % ir įlajos</h3>${chips(FALLS, R.fall && R.fall !== 'auto' ? R.fall : 'auto', 'rfall', ` data-rt="${target}"`)}`;
+    let h = `<h2 style="margin-top:10px">Parapetas</h2>${chips(PARAPETS.map((v) => [v, v ? v + ' cm' : 'Be parapeto']), ph, 'rpar', ` data-rt="${target}"`)}`;
+    h += `<h2 style="margin-top:8px">Nuolydis ${RG.FALL_PCT} % ir įlajos</h2>${chips(FALLS, R.fall && R.fall !== 'auto' ? R.fall : 'auto', 'rfall', ` data-rt="${target}"`)}`;
     h += `<p class="mu">Vidinės įlajos su šildymu, skaičius – pagal plotą (1 įlaja ~150 m²), ir avarinis persipylimas per parapetą. ${ph ? 'Parapetas uždengiamas skarda.' : 'Be parapeto – stogo kraštas su lašų skarda.'}</p>`;
     return h;
   }
@@ -113,14 +113,14 @@
     const lvl = q ? N.levelName(q.level) : '';
     const t = RG.PART_TYPES[R.type] ? R.type : 'flat';
     let h = `<div><h2>Atskiras stogas</h2><p class="mu">${esc(RG.partLabel(p, R))}${lvl ? ' · ' + esc(lvl) : ''}</p>`;
-    h += `<h3>Tipas</h3>${chips(Object.entries(RG.PART_TYPES), t, 'rptype')}`;
+    h += `<h2 style="margin-top:10px">Tipas</h2>${chips(Object.entries(RG.PART_TYPES), t, 'rptype')}`;
     if (t !== 'flat') {
       const pitch = Math.round(R.pitch || (t === 'shed' ? 10 : 30)), ov = R.overhang != null ? +R.overhang : 30;
       h += `<div class="g2"><label class="f">Nuolydis: <b id="rpp">${pitch}°</b><input id="f-rppitch" type="range" min="5" max="45" step="1" value="${pitch}"></label><label class="f">Karnizas: <b id="rpo">${ov} cm</b><input id="f-rpov" type="range" min="0" max="80" step="5" value="${ov}"></label></div>`;
-      if (t === 'shed') h += `<h3 style="margin-top:8px">Šlaitas žemėja</h3>${chips([['auto', 'Nuo namo'], ['N', 'Į viršų plane'], ['E', 'Į dešinę'], ['S', 'Į apačią'], ['W', 'Į kairę']], R.dir || 'auto', 'rpdir')}`;
+      if (t === 'shed') h += `<h2 style="margin-top:8px">Šlaitas žemėja</h2>${chips([['auto', 'Nuo namo'], ['N', 'Į viršų plane'], ['E', 'Į dešinę'], ['S', 'Į apačią'], ['W', 'Į kairę']], R.dir || 'auto', 'rpdir')}`;
       h += `<p class="mu">Kraštus galima keisti plane taip pat kaip pagrindinio stogo.</p>`;
     } else {
-      h += `<h3 style="margin-top:8px">Danga</h3>${chips(Object.entries(RG.FINISHES), R.finish || 'membrane', 'rpfin')}`;
+      h += `<h2 style="margin-top:8px">Danga</h2>${chips(Object.entries(RG.FINISHES), R.finish || 'membrane', 'rpfin')}`;
       h += flatBlock(R, R.id);
     }
     h += `<div class="row"><button class="btn" data-rprooms="1">Keisti patalpas</button><button class="btn danger" data-rpdel="1">Pašalinti</button></div></div>`;
@@ -144,7 +144,7 @@
     rooms.forEach((r) => { (byL[r.level] = byL[r.level] || []).push(r); });
     let h = `<h2>${R ? 'Atskiro stogo patalpos' : 'Atskiras stogas'}</h2><p class="mu">Pažymėkite vieno aukšto patalpas (pvz., garažą). Žemesniame aukšte – tik tos, virš kurių nėra kito aukšto.</p>`;
     Object.keys(byL).sort((a, b) => a - b).forEach((li) => {
-      h += `<h3 style="margin-top:8px">${esc(N.levelName(+li))}</h3>` + byL[li].map((r) => `<label class="f"><span><input type="checkbox" name="rr" value="${esc(r.id)}" ${cur.has(r.id) ? 'checked' : ''} ${taken.has(r.id) ? 'disabled' : ''}> ${esc(r.name || (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa')} <span class="mu">${f1(N.roomArea(r))} m²${taken.has(r.id) ? ' · jau kitame stoge' : ''}</span></span></label>`).join('');
+      h += `<h2 style="margin-top:8px">${esc(N.levelName(+li))}</h2>` + byL[li].map((r) => `<label class="f"><span><input type="checkbox" name="rr" value="${esc(r.id)}" ${cur.has(r.id) ? 'checked' : ''} ${taken.has(r.id) ? 'disabled' : ''}> ${esc(r.name || (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa')} <span class="mu">${f1(N.roomArea(r))} m²${taken.has(r.id) ? ' · jau kitame stoge' : ''}</span></span></label>`).join('');
     });
     if (!R) h += `<label class="f">Stogo tipas<select name="rt">${Object.entries(RG.PART_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>`;
     h += `<div class="row"><button class="btn primary" value="ok">${R ? 'Išsaugoti' : 'Sukurti'}</button><button class="btn" value="no">Atšaukti</button></div>`;
@@ -233,10 +233,12 @@
   function rotateRidge(app) {
     edgeOp(app, (e, R) => {
       const same = RG.edges(app.p).filter((x) => x.roof === e.roof && x.rect === e.rect);
-      const endMode = (same.find((x) => x.isEnd) || {}).mode || 'gable';
-      const sideMode = (same.find((x) => !x.isEnd) || {}).mode || 'slope';
-      if (endMode === sideMode) { app.toast('Visi kraštai vienodi – kraigo kryptis nesikeičia. Pakeiskite kurį nors kraštą į frontoną.'); return; }
-      same.forEach((x) => RG.setEdge(R, x, { mode: x.isEnd ? sideMode : endMode }));
+      // kraigas lygiagretus galams-frontonams → pasukus frontonai atsiduria kitose dviejose kraštinėse
+      const endsGable = same.some((x) => x.isEnd && x.mode !== 'slope');
+      const sidesGable = same.some((x) => !x.isEnd && x.mode !== 'slope');
+      if (!endsGable && !sidesGable) { app.toast('Visi kraštai – šlaitai, kraigo kryptis nesikeičia. Pakeiskite kurį nors kraštą į frontoną.'); return; }
+      const toSides = endsGable && !sidesGable;
+      same.forEach((x) => RG.setEdge(R, x, { mode: x.isEnd === toSides ? 'slope' : 'gable', pitch: null }));
     });
   }
   wrap(A, 'panelClick', function (orig, e) {

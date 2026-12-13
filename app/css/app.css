@@ -451,3 +451,30 @@ table.ovt th{position:sticky;top:0;background:var(--paper);text-align:left;paddi
 table.ovt td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 table.ovt td small{display:block;color:var(--mut);font-size:11px}
 table.ovt input{width:88px;padding:4px 6px}
+/* normos gyvai plane (norms.js planOverlay) ir paaiškinimai */
+.nlive .nlo{fill:none;stroke:var(--bad);stroke-linejoin:round;pointer-events:none;opacity:.9}
+.nlive:not(.e) .nlo{stroke:#e08a00}
+.nlive .nlb{fill:var(--bad);stroke:#fff;stroke-width:1.5px;vector-effect:non-scaling-stroke;cursor:pointer}
+.nlive:not(.e) .nlb{fill:#e08a00}
+.nlive .nlbt{fill:#fff;text-anchor:middle;font-weight:700;pointer-events:none}
+.nlive .nlbn{fill:var(--bad);font-weight:700;pointer-events:none}
+.nlive:hover .nlb{filter:brightness(1.15)}
+.nlow .nlowl{stroke:#8a6a4a;opacity:.55}
+.nlow .nlowf{stroke:none}
+.nlow .nlowc{fill:none;stroke:#8a4a1a;stroke-linecap:round}
+.nlow .nlowt{fill:#8a4a1a;text-anchor:middle;font-weight:600;paint-order:stroke;stroke:light-dark(#fff,#1b1d22);stroke-width:3px;stroke-linejoin:round}
+.nfx{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin:-2px 0 4px 4px}
+.nfx .nfix{border-color:var(--blue);color:var(--blue)}
+.nwhy{flex-basis:100%;font-size:12px;color:var(--mut)}
+.nwhy summary{cursor:pointer;color:var(--blue);font-size:12px}
+.nwhy p{margin:4px 0 2px;color:inherit;line-height:1.4}.nwhy small{display:block;font-size:11px}
+.arooms{margin-top:8px}.arooms summary{cursor:pointer;color:var(--blue);font-size:13px}
+.arooms table td.r,.arooms table th.r{text-align:right;white-space:nowrap}
+.arooms tr.ar-level td{font-weight:700;padding-top:10px}
+.arooms tr.ar-room td:first-child{padding-left:12px}
+.arooms tr.ar-sum td{font-weight:600;border-top:1px solid var(--line)}
+.arooms tr.ar-out td{color:var(--mut)}
+.anotes{margin:8px 0 0;padding-left:18px;font-size:11.5px;color:var(--mut);line-height:1.4}
+.note.warn{background:#fdecea;color:#8a1c1c}
+.fc-list{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto}
+.fc-row{justify-content:flex-start;text-align:left;white-space:normal;height:auto;padding:6px 8px;line-height:1.3}

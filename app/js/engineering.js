@@ -413,6 +413,7 @@
       { k: 'smoke', name: 'Dūmų detektorius', o: { t: 'smoke' }, at: 'ceil' },
       { k: 'smokeco', name: 'Dūmų ir CO detektorius', o: { t: 'smokeco' }, at: 'ceil' },
       { k: 'thermo', name: 'Kambario termostatas', o: { t: 'thermo', z: 150 }, at: 'wall' },
+      { k: 'speaker', name: 'Lubinis garsiakalbis', o: { t: 'speaker' }, at: 'ceil' },
     ] },
   ];
   const SYMK = {};
@@ -420,8 +421,8 @@
   Eng.SYM = SYM;
   const LIGHTT = new Set(['light', 'pendant', 'spot', 'strip', 'lwall', 'light-out', 'bollard']);
   const SWT = new Set(['switch', 'switchd', 'switch2', 'dimmer', 'pir']);
-  const LVT = new Set(['data', 'tv', 'bell', 'intercom', 'alarm', 'smoke', 'smokeco', 'thermo']);
-  const CEILT = new Set(['light', 'pendant', 'spot', 'smoke', 'smokeco']);
+  const LVT = new Set(['data', 'tv', 'bell', 'intercom', 'alarm', 'smoke', 'smokeco', 'thermo', 'speaker']);
+  const CEILT = new Set(['light', 'pendant', 'spot', 'smoke', 'smokeco', 'speaker']);
   Eng.isLight = (q) => LIGHTT.has(q.t);
   Eng.isSwitch = (q) => SWT.has(q.t);
   /** Taško kaina sąmatai: [kainos ID, daugiklis, kiekis, eilutės pavadinimas, etapas]. */
@@ -439,7 +440,7 @@
       light: ['ELE-04', 1, 'Šviestuvai', 'interior'], pendant: ['ELE-04', 1.6, 'Pakabinami šviestuvai', 'interior'], spot: ['ELE-50', 1, 'Įleidžiami taškiniai šviestuvai', 'interior'],
       lwall: ['ELE-52', 1, 'Sieniniai šviestuvai', 'interior'], 'light-out': ['ELE-53', 1, 'Lauko sieniniai šviestuvai IP44', 'interior'], bollard: ['ELE-54', 1, 'Sodo stulpeliniai šviestuvai', 'interior'],
       s400: ['ELE-59', 1, 'Trifazės rozetės 400 V'], data: ['ELE-60', 1, 'Duomenų lizdai RJ45'], tv: ['ELE-61', 1, 'TV lizdai'], bell: ['ELE-62', 1, 'Durų skambutis'],
-      intercom: ['ELE-63', 1, 'Vaizdo telefonspynė'], alarm: ['ELE-64', 1, 'Apsaugos signalizacijos jutikliai'], smoke: ['ELE-23', 1, 'Dūmų detektoriai'], smokeco: ['ELE-65', 1, 'Dūmų ir CO detektoriai'], thermo: ['INZ-78', 1, 'Papildomi kambarių termostatai'],
+      intercom: ['ELE-63', 1, 'Vaizdo telefonspynė'], alarm: ['ELE-64', 1, 'Apsaugos signalizacijos jutikliai'], smoke: ['ELE-23', 1, 'Dūmų detektoriai'], smokeco: ['ELE-65', 1, 'Dūmų ir CO detektoriai'], thermo: ['INZ-78', 1, 'Papildomi kambarių termostatai'], speaker: ['ELE-68', 1, 'Lubiniai garsiakalbiai', 'interior'],
     };
     if (t === 'strip') return ['ELE-51', 1, Math.max(0.5, (q.len || 300) / 100), 'LED juostos', 'interior'];
     const m = M[t];
@@ -773,6 +774,7 @@
       if (seen[k] > 1) k += '#' + seen[k];
       q.key0 = k;
     });
+    ceilCoord(pts, ctx.vent || [], L);
     const keep = ctx.keep || {};
     let all = pts;
     const mods = keep.mods;
@@ -880,6 +882,31 @@
 
   /* ---------- Automatinių taškų raktai ir rankiniai pakeitimai (p.eng.mods) ---------- */
   // raktas skaičiuojamas iš pradinės (sugeneruotos) vietos, todėl perkeltas taškas atpažįstamas ir kitą kartą
+  /** Lubų koordinavimas: automatinius šviestuvus ir detektorius patraukiame nuo difuzorių (≥ 30 / 50 cm) ir detektorius nuo sienų (≥ 50 cm). Raktai (key0) jau priskirti, todėl rankiniai pakeitimai išlieka. */
+  function ceilCoord(pts, vent, L) {
+    const RR = Eng.CEIL_RULES;
+    const isDet = (q) => q.t === 'smoke' || q.t === 'smokeco';
+    pts.filter((q) => CEILT.has(q.t) && q.t !== 'speaker').forEach((q) => {
+      const R = L[q.level] && L[q.level].rooms.find((x) => x.r.id === q.room);
+      if (!R) return;
+      const df = vent.filter((v) => v.level === q.level && v.k !== 'ln' && (v.t === 'sup' || v.t === 'ext'));
+      const need = isDet(q) ? RR.detDiff + 5 : RR.lightDiff + 5;
+      const wNeed = isDet(q) ? RR.detWall + 3 : 20;
+      const wd = (pt) => Math.min(...R.edges.map((e) => G.proj(e.a, e.b, pt).d - (e.t || 0) / 2));
+      const ok = (pt) => G.inPoly(pt, R.r.pts) && wd(pt) >= wNeed && df.every((v) => G.dist(pt, [v.x, v.y]) >= need) && !pts.some((x) => x !== q && x.level === q.level && CEILT.has(x.t) && G.dist([x.x, x.y], pt) < 30);
+      const o = [q.x, q.y];
+      const bad = df.some((v) => G.dist(o, [v.x, v.y]) < need - 5) || (isDet(q) && wd(o) < wNeed - 3);
+      if (!bad) return;
+      for (let rad = 10; rad <= 160; rad += 10) {
+        let best = null;
+        for (let a = 0; a < 16; a++) {
+          const pt = [o[0] + Math.cos((a * Math.PI) / 8) * rad, o[1] + Math.sin((a * Math.PI) / 8) * rad];
+          if (ok(pt)) { const sc = wd(pt); if (!best || sc > best.sc) best = { pt, sc }; }
+        }
+        if (best) { q.x = Math.round(best.pt[0]); q.y = Math.round(best.pt[1]); return; }
+      }
+    });
+  }
   function modKey(C, lay, q) {
     const base = [lay, q.t, q.ft || q.key || q.grp || '', q.room || '', Math.round(q.x / 20), Math.round(q.y / 20)].join('|');
     const S = (C._seen = C._seen || {});
@@ -1150,7 +1177,7 @@
     return { li: R.li, R, room: R.r.id, pt: ePt(sp.e, s2, 35), ang: eAng(sp.e), e: sp.e, s: s2 };
   }
   function genVent(C, unit) {
-    const { L, U } = C;
+    const { p, L, U } = C;
     const items = [], raw = [], notes = [];
     const add = (o) => { const q = Object.assign({ id: uid('v'), k: 'pt' }, o); items.push(q); return q; };
     let sup = 0, ext = 0, vol = 0;
@@ -1225,7 +1252,25 @@
     const uq = mdel(modApply(C, 'v', { t: 'unit', level: unit.li, x: r1(unit.pt[0]), y: r1(unit.pt[1]), ang: unit.ang, room: unit.room }));
     unit.pt = [uq.x, uq.y];
     add(uq);
-    diff.forEach((d) => { const dq = modApply(C, 'v', { t: d.t, q: d.q, level: d.R.li, x: r1(d.pt[0]), y: r1(d.pt[1]), room: d.R.r.id }); if (!dq._rm) add(dq); });
+    // lubų koordinavimas: difuzorius patraukiame nuo katalogo lubinių šviestuvų (≥ 30 cm) ir dūmų detektorių (≥ 50 cm)
+    const fixedCeil = p.items.map((it) => { const c = N.ITEMS[it.cat] || {}; return c.price === 'ELE-04' && c.ceiling ? { it, need: Eng.CEIL_RULES.lightDiff + 8 } : it.cat === 'smoke' ? { it, need: Eng.CEIL_RULES.detDiff + 8 } : null; }).filter(Boolean);
+    const placed = [];
+    const dodge = (d, xy) => {
+      const R = d.R;
+      const fx = fixedCeil.filter((f) => f.it.level === R.li && G.inPoly([f.it.x, f.it.y], R.r.pts));
+      const wd = (pt) => Math.min(...R.edges.map((e) => G.proj(e.a, e.b, pt).d - e.t / 2));
+      const ok = (pt) => G.inPoly(pt, R.r.pts) && wd(pt) >= 25 && fx.every((f) => G.dist(pt, [f.it.x, f.it.y]) >= f.need) && placed.every((q) => q.level !== R.li || G.dist(pt, [q.x, q.y]) >= 40);
+      if (!fx.some((f) => G.dist(xy, [f.it.x, f.it.y]) < f.need - 8)) return xy;
+      for (let rad = 10; rad <= 200; rad += 10) for (let a = 0; a < 16; a++) { const pt = [xy[0] + Math.cos((a * Math.PI) / 8) * rad, xy[1] + Math.sin((a * Math.PI) / 8) * rad]; if (ok(pt)) return pt; }
+      return xy;
+    };
+    diff.forEach((d) => {
+      const dq = modApply(C, 'v', { t: d.t, q: d.q, level: d.R.li, x: r1(d.pt[0]), y: r1(d.pt[1]), room: d.R.r.id });
+      if (dq._rm) return;
+      if (!(C.mods && C.mods.set && C.mods.set[dq.key0])) { const xy = dodge(d, [dq.x, dq.y]); dq.x = r1(xy[0]); dq.y = r1(xy[1]); }
+      placed.push(dq);
+      add(dq);
+    });
     // vertikalios šachtos
     const others = C.levels.filter((li) => li !== unit.li && items.some((q) => (q.t === 'sup' || q.t === 'ext') && q.level === li));
     const pickShaft = (lv) => {
@@ -1409,7 +1454,7 @@
     const plumb = genPlumb(C, src);
     const vent = genVent(C, unit);
     const heat = genHeat(C);
-    const elec = genElec(C, { src, unit, keep });
+    const elec = genElec(C, { src, unit, keep, vent: vent.items });
     return {
       v: 1, sig: Eng.sig(p), auto: true, edited: !!(keep && ((keep.user || []).length || keep.mods)), mods: (keep && keep.mods) || undefined,
       elec: elec.pts, circuits: elec.circuits, plumb: plumb.items, vent: vent.items, heat: heat.items,
@@ -1553,7 +1598,19 @@
       L('INZ-78', hs.thermo || 0, 'Kambarių termostatai su pavaromis');
     }
     all.filter((a) => a.stage).forEach((a) => L(a.id, a.qty, a.name, { mult: a.mult, stage: a.stage }));
-    return { lines, lights, sockets: nSock, switches: sw, circuits: nc, emit: hs.emit || 'ufh', data: d };
+    // lauko tinklų tranšėjos (sklypas)
+    const TR = Eng.trenches(p, d);
+    if (TR && TR.routes.length) {
+      L('PAM-04', TR.V, 'Lauko tinklų tranšėjų kasimas');
+      L('INZ-84', TR.sand, 'Smėlio pagrindas ir apsauginis sluoksnis tranšėjose');
+      L('PAR-06', TR.back, 'Tranšėjų užpylimas gruntu ir sutankinimas');
+      L('INZ-80', TR.len.water, 'Lauko vandentiekis PE Ø32 su signaline juosta');
+      L('INZ-81', TR.len.sewer, 'Lauko nuotekų vamzdynas PVC Ø160');
+      L('INZ-82', TR.wells, 'Nuotekų apžiūros šuliniai Ø400');
+      L('ELE-70', TR.len.elec, 'Įvado kabelis apsauginiame vamzdyje');
+      L('INZ-83', TR.len.gas, 'Lauko dujotiekis PE Ø32');
+    }
+    return { lines, lights, sockets: nSock, switches: sw, circuits: nc, emit: hs.emit || 'ufh', data: d, trenches: TR };
   };
 
   /* ================= REDAGAVIMAS ================= */
@@ -1726,7 +1783,7 @@
   /* ================= BRAIŽYMAS ================= */
   const TNAME = {
     socket: 'Rozetė', switch: 'Jungiklis', switch2: 'Perjungiamas jungiklis', switchd: 'Dvigubas jungiklis', dimmer: 'Šviesos reguliatorius', pir: 'Judesio jutiklis', light: 'Lubinis šviestuvas', pendant: 'Pakabinamas šviestuvas', 'light-out': 'Lauko sieninis šviestuvas', spot: 'Įleidžiamas taškinis šviestuvas', strip: 'LED juosta', lwall: 'Sieninis šviestuvas', bollard: 'Sodo stulpelinis šviestuvas', panel: 'Elektros skydas', ded: 'Galios išvadas', s400: 'Trifazė rozetė 400 V',
-    data: 'Duomenų lizdas RJ45', tv: 'TV lizdas', bell: 'Durų skambutis', intercom: 'Vaizdo telefonspynė', alarm: 'Signalizacijos jutiklis', smoke: 'Dūmų detektorius', smokeco: 'Dūmų ir CO detektorius', thermo: 'Kambario termostatas',
+    data: 'Duomenų lizdas RJ45', tv: 'TV lizdas', bell: 'Durų skambutis', intercom: 'Vaizdo telefonspynė', alarm: 'Signalizacijos jutiklis', smoke: 'Dūmų detektorius', smokeco: 'Dūmų ir CO detektorius', thermo: 'Kambario termostatas', speaker: 'Lubinis garsiakalbis',
     fix: 'Vandens taškas', wman: 'Vandens įvadas ir kolektorius', dhw: 'Karšto vandens talpykla', stack: 'Nuotekų stovas Ø110', riser: 'Vandentiekio stovas', inlet: 'Įvadas', 'sewer-out': 'Nuotekų išvadas', pump: 'Perpumpavimo stotelė',
     unit: 'Rekuperatorius', sup: 'Tiekimo difuzorius', ext: 'Šalinimo difuzorius', shaft: 'Ventiliacijos kanalas', vshaft: 'Ortakių šachta', airin: 'Lauko oro paėmimas', airout: 'Oro išmetimas',
     hman: 'Šildymo kolektorius', loop: 'Grindinio šildymo žiedas', rad: 'Radiatorius',
@@ -1939,6 +1996,8 @@
       } else if (t === 'smoke' || t === 'smokeco') {
         o2 += G2(q, `<circle r="${f1(R * 0.75)}" fill="#fff" stroke="#c62828" stroke-width="${sw}"/>`, false);
         o2 += txt(q.x, q.y, t === 'smoke' ? 'D' : 'CO', '#c62828', fz * (t === 'smoke' ? 0.8 : 0.6), 'middle', 700).replace(halo, '');
+      } else if (t === 'speaker') {
+        o2 += G2(q, `<circle r="${f1(R * 0.8)}" fill="#fff" stroke="#6a3fb5" stroke-width="${sw}"/><circle r="${f1(R * 0.38)}" fill="none" stroke="#6a3fb5" stroke-width="${sw}"/><circle r="${f1(R * 0.1)}" fill="#6a3fb5"/>`, false);
       } else if (LVT.has(t)) {
         const c = ghost || q.floor ? [q.x, q.y] : away(q, R * 0.55);
         const lab = { data: 'RJ', tv: 'TV', bell: 'SK', intercom: 'VT', alarm: 'AP', thermo: 'T' }[t] || '?';
@@ -1972,11 +2031,11 @@
       if (it.cat === 'smoke') dets.push({ id: it.id, t: 'smoke', x: it.x, y: it.y, cat: true });
     });
     const V = ((d && d.vent) || []).filter((q) => q.level === li);
-    const diffs = V.filter((q) => q.t === 'sup' || q.t === 'ext');
+    const diffs = V.filter((q) => q.k !== 'ln' && (q.t === 'sup' || q.t === 'ext'));
     // stoglangiai – viršutinio aukšto lubose
     const top = Math.max(...p.levels.map((l) => l.idx).filter((i) => indoor(p, i).length));
     const sky = li === top ? N.roofWindows ? N.roofWindows(p).filter((o) => { const k = (N.ROOF_WIN[o.preset] || {}).kind; return k === 'skylight' || k === 'flat-dome'; }).map((o) => ({ id: o.id, o, foot: skyFoot(p, o) })) : [] : [];
-    return { lights, dets, spk, diffs, ducts: V.filter((q) => q.k === 'ln'), shafts: V.filter((q) => q.t === 'vshaft' || q.t === 'shaft' || q.t === 'unit'), sky };
+    return { lights, dets, spk, diffs, ducts: V.filter((q) => q.k === 'ln'), shafts: V.filter((q) => q.k !== 'ln' && (q.t === 'vshaft' || q.t === 'shaft' || q.t === 'unit')), sky };
   }
   function skyFoot(p, o) {
     const fit = N.getRoofPlanes && N.getRoofPlanes(p);
@@ -2051,6 +2110,7 @@
       return Eng.symIcon({ o: { t: k } }).replace(/^<g[^>]*>/, '<g>');
     };
     const cols = 2, cw = (W - 40) / cols;
+    if (o.noLegend) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="background:#fff"><style>${PCSS}</style><g transform="scale(${sc}) translate(${-(bb.x0 - pad)} ${-(bb.y0 - pad)})">${N.drawLevel(p, li, { scale: sc * 0.9, noFurniture: true })}${ov}</g></svg>`;
     let lg = `<g transform="translate(0 ${H})"><rect width="${W}" height="${legH}" fill="#fff"/><text x="20" y="28" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="700" fill="#111317">Sąlyginiai ženklai</text>`;
     LG.forEach(([k, name], i) => {
       const x = 20 + (i % cols) * cw, y = 56 + Math.floor(i / cols) * 34;
@@ -2073,6 +2133,216 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     });
   };
+
+  /* ================= LAUKO TINKLŲ TRANŠĖJOS ================= */
+  /** Tranšėjų parametrai: gylis (m), plotis (m). Nuotekoms gylis didėja nuolydžiu 2 %. */
+  Eng.TRENCH = {
+    water: { name: 'Vandentiekis', short: 'Vanduo', depth: 1.8, w: 0.6, col: COL.cold, why: 'žemiau įšalo gylio' },
+    sewer: { name: 'Nuotekos', short: 'Nuotekos', depth: 1.0, slope: 0.02, w: 0.6, col: COL.sewer, why: 'pradžioje 1,0 m, toliau nuolydis 2 %' },
+    elec: { name: 'Elektros įvadas', short: 'Elektra', depth: 0.8, w: 0.4, col: COL.elec, why: 'kabelis vamzdyje 0,8 m gylyje' },
+    gas: { name: 'Dujotiekis', short: 'Dujos', depth: 1.0, w: 0.5, col: '#b8860b', why: 'PE vamzdis, užpylimas ≥ 0,8 m' },
+  };
+  Eng.TRENCH_SAND = 0.3; // smėlio pagrindas ir apsauginis sluoksnis, m
+  /** Gatvės pusė: p.site.street; jei nenurodyta – pagal įvažiavimą (artimiausias sklypo kraštas), kitaip – apačia (S). */
+  function streetSide(p) {
+    const s = p.site && p.site.street;
+    if (s && 'SNEW'.includes(s)) return { side: s, guessed: false };
+    const S = N.Terrain ? N.Terrain.siteOf(p) : { x: -900, y: -700, w: 3000, d: 2400 };
+    const dr = p.rooms.find((r) => r.level === 0 && r.type === 'driveway' && r.pts.length >= 3);
+    if (dr) {
+      let best = null;
+      (dr.path && dr.path.length ? [dr.path[0], dr.path[dr.path.length - 1]] : dr.pts).forEach((v) => {
+        [['N', v[1] - S.y], ['S', S.y + S.d - v[1]], ['W', v[0] - S.x], ['E', S.x + S.w - v[0]]].forEach(([k, dd]) => { if (!best || dd < best.d) best = { k, d: dd }; });
+      });
+      if (best) return { side: best.k, guessed: true };
+    }
+    return { side: 'S', guessed: true };
+  }
+  const trCache = new WeakMap();
+  /** Lauko tinklų trasos nuo namo įvadų iki gatvės (ar gręžinio / valymo įrenginių), ilgiai ir tūriai. */
+  Eng.trenches = (p, d) => {
+    d = d || Eng.forEstimate(p);
+    if (!d || !d.plumb) return null;
+    const ck = trCache.get(p);
+    const key = (p._rev || 0) + '|' + JSON.stringify([p.site || null, p.utilities || null]);
+    if (ck && ck.key === key && ck.d === d) return ck.res;
+    const res = trenchCalc(p, d);
+    trCache.set(p, { key, d, res });
+    return res;
+  };
+  function trenchCalc(p, d) {
+    const C = context(p);
+    if (!C.levels.length) return null;
+    const U = C.U;
+    const S = N.Terrain ? N.Terrain.siteOf(p) : { x: -900, y: -700, w: 3000, d: 2400 };
+    const st = streetSide(p);
+    const side = st.side;
+    // a – kryptis į gatvę, b – skersai
+    const toAB = (v) => (side === 'S' ? [v[1], v[0]] : side === 'N' ? [-v[1], v[0]] : side === 'E' ? [v[0], v[1]] : [-v[0], v[1]]);
+    const fromAB = (a, b) => (side === 'S' ? [b, a] : side === 'N' ? [b, -a] : side === 'E' ? [a, b] : [-a, b]);
+    const sc = toAB([S.x, S.y]), sc2 = toAB([S.x + S.w, S.y + S.d]);
+    const aMin = Math.min(sc[0], sc2[0]), aSt = Math.max(sc[0], sc2[0]);
+    const bMin = Math.min(sc[1], sc2[1]), bMax = Math.max(sc[1], sc2[1]);
+    // namo pėdsakas (0 ir požeminiai aukštai)
+    const foot = p.rooms.filter((r) => r.level <= 0 && !N.isOutdoor(r) && r.pts.length >= 3).map((r) => r.pts);
+    const fab = [];
+    foot.forEach((q) => q.forEach((v) => fab.push(toAB(v))));
+    if (!fab.length) return null;
+    const A0 = Math.min(...fab.map((v) => v[0])), A1 = Math.max(...fab.map((v) => v[0]));
+    const B0 = Math.min(...fab.map((v) => v[1])), B1 = Math.max(...fab.map((v) => v[1]));
+    const ext = (p.settings && p.settings.extWall) || 40;
+    const blocked = (pa, pb) => {
+      const a = fromAB(pa[0], pa[1]), b = fromAB(pb[0], pb[1]);
+      const n = Math.max(2, Math.ceil(G.dist(a, b) / 20));
+      for (let i = 1; i < n; i++) {
+        const q = lerp(a, b, i / n);
+        if (foot.some((poly) => G.inPoly(q, poly) || poly.some((v, j) => G.proj(v, poly[(j + 1) % poly.length], q).d < ext / 2 + 5))) return true;
+      }
+      return false;
+    };
+    const plen = (P) => P.reduce((s, v, i) => (i ? s + Math.abs(v[0] - P[i - 1][0]) + Math.abs(v[1] - P[i - 1][1]) : 0), 0);
+    const clean = (P) => P.filter((v, i) => !i || Math.abs(v[0] - P[i - 1][0]) + Math.abs(v[1] - P[i - 1][1]) > 1);
+    const clampB = (b) => N.clamp(b, bMin + 60, bMax - 60);
+    /** Stačiakampė trasa nuo P (a,b) iki taško T arba iki gatvės linijos (T = null). */
+    const route = (P, T) => {
+      const bt = [B0 - 100, B1 + 100].map(clampB);
+      const back = Math.max(aMin + 60, A0 - 100);
+      const cands = [];
+      if (!T) {
+        const b = clampB(P[1]);
+        cands.push([P, [P[0], b], [aSt, b]]);
+        bt.forEach((x) => { cands.push([P, [P[0], x], [aSt, x]]); cands.push([P, [back, P[1]], [back, x], [aSt, x]]); });
+      } else {
+        cands.push([P, [P[0], T[1]], T], [P, [T[0], P[1]], T]);
+        bt.forEach((x) => { cands.push([P, [P[0], x], [T[0], x], T], [P, [back, P[1]], [back, x], [T[0], x], T]); });
+      }
+      const ok = cands.map(clean).filter((c) => !c.some((v, i) => i && blocked(c[i - 1], v)));
+      const pick = (ok.length ? ok : cands.map(clean)).sort((x, y) => plen(x) - plen(y))[0];
+      return pick.map((v) => fromAB(v[0], v[1]).map((x) => Math.round(x)));
+    };
+    const routes = [];
+    const mk = (t, P, T, from, to, end) => {
+      const pts = route(toAB(P), T ? toAB(T) : null);
+      const L = plen(pts.map(toAB)) / 100;
+      const D = Eng.TRENCH[t];
+      const depth = t === 'sewer' ? D.depth + (D.slope * L) / 2 : D.depth;
+      const depthEnd = t === 'sewer' ? D.depth + D.slope * L : D.depth;
+      const V = L * D.w * depth;
+      const sand = L * D.w * Eng.TRENCH_SAND;
+      const last = pts[pts.length - 1];
+      routes.push({ t, name: D.name, pts, L, w: D.w, depth, depthEnd, V, sand, from, to, end: Object.assign({ x: last[0], y: last[1] }, end) });
+    };
+    const P = d.plumb || [];
+    const inl = P.find((q) => q.t === 'inlet');
+    const houseA = [A0, A1];
+    // vanduo
+    if (inl) {
+      if (U.water === 'well') {
+        const wa = Math.max(aMin + 300, Math.min(houseA[0] - 600, aSt - 300));
+        const wb = clampB(toAB([inl.x, inl.y])[1]);
+        mk('water', [inl.x, inl.y], fromAB(wa, wb), 'Vandentiekio įvadas', 'Gręžinys', { kind: 'well' });
+      } else mk('water', [inl.x, inl.y], null, 'Vandentiekio įvadas', 'Gatvės vandentiekis (sklypo riba)', { kind: 'street' });
+    }
+    // nuotekos – kiekvienas išvadas
+    const outs = P.filter((q) => q.t === 'sewer-out');
+    if (U.sewer === 'local') {
+      const o0 = outs[0];
+      if (o0) {
+        const pa = Math.min(aSt - 250, houseA[1] + 600);
+        const pb = clampB(toAB([o0.x, o0.y])[1]);
+        const plant = fromAB(Math.max(pa, houseA[1] + 300), pb);
+        outs.forEach((o, i) => mk('sewer', [o.x, o.y], plant, i ? o.lab || 'Nuotekų išvadas' : 'Nuotekų išvadas', 'Valymo įrenginiai', { kind: 'plant' }));
+      }
+    } else outs.forEach((o, i) => mk('sewer', [o.x, o.y], null, i ? o.lab || 'Nuotekų išvadas' : 'Nuotekų išvadas', 'Gatvės nuotekų tinklas (prisijungimo šulinys)', { kind: 'street' }));
+    // elektra – nuo skydo artimiausios išorinės sienos iki apskaitos spintos sklypo riboje
+    const panel = (d.elec || []).find((q) => q.t === 'panel');
+    if (panel) {
+      const li = C.L[panel.level] ? panel.level : C.levels.includes(0) ? 0 : C.levels[0];
+      const f = extFace(C, li, [panel.x, panel.y]);
+      if (f) mk('elec', f.outside, null, 'Elektros skydas', 'Apskaitos spinta sklypo riboje', { kind: 'meter' });
+    }
+    // dujos – jei kūrenama dujomis
+    const fuel = ((N.HEATING || {})[U.heat] || {}).fuel;
+    const wman = P.find((q) => q.t === 'wman');
+    if (fuel === 'gas' && wman) {
+      const li = C.L[wman.level] ? wman.level : C.levels[0];
+      const f = extFace(C, li, [wman.x, wman.y]);
+      if (f) { const s2 = N.clamp(f.s + 100 <= f.e.len - 40 ? f.s + 100 : f.s - 100, 40, f.e.len - 40); mk('gas', ePt(f.e, s2, -f.e.t - 12), null, 'Dujų įvadas', 'Dujų skirstymo spintelė sklypo riboje', { kind: 'gasbox' }); }
+    }
+    const sum = (k) => routes.reduce((s, r) => s + r[k], 0);
+    const len = {};
+    Object.keys(Eng.TRENCH).forEach((t) => (len[t] = routes.filter((r) => r.t === t).reduce((s, r) => s + r.L, 0)));
+    const V = sum('V'), sand = sum('sand');
+    const wells = routes.filter((r) => r.t === 'sewer').reduce((s, r) => s + 1 + Math.floor(r.L / 30), 0);
+    return { side, guessed: st.guessed, routes, len, V, sand, back: Math.max(0, V - sand), wells };
+  }
+  /** Tranšėjų sluoksnis sklypo planui (pasaulio koordinatės, cm). */
+  Eng.trenchSVG = (p, s, o = {}) => {
+    const T = Eng.trenches(p, o.data || Eng.view(p));
+    if (!T || !T.routes.length) return '';
+    const px = (v) => +(v / s).toFixed(2);
+    const fz = px(o.fz || 11);
+    const tx = (x, y, t, c, f = fz, anc = 'middle', wgt = 600) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Inter,Arial,sans-serif" font-size="${f}" font-weight="${wgt}" fill="${c}" text-anchor="${anc}" paint-order="stroke" stroke="#fff" stroke-width="${px(3)}" stroke-linejoin="round">${esc(t)}</text>`;
+    let h = '<g class="eng-trench" style="pointer-events:none">';
+    const ends = new Map();
+    T.routes.forEach((r) => {
+      const D = Eng.TRENCH[r.t];
+      const pl = r.pts.map((v) => v.join(',')).join(' ');
+      h += `<polyline points="${pl}" fill="none" stroke="${D.col}" stroke-opacity=".16" stroke-width="${(r.w * 100).toFixed(0)}" stroke-linejoin="round"/>`;
+      h += `<polyline points="${pl}" fill="none" stroke="${D.col}" stroke-width="${px(2.4)}" stroke-dasharray="${px(9)} ${px(4)}" stroke-linejoin="round"/>`;
+      h += `<circle cx="${r.pts[0][0]}" cy="${r.pts[0][1]}" r="${px(4)}" fill="${D.col}"/>`;
+      // užrašas ant ilgiausios atkarpos
+      let bi = 1, bl = 0;
+      for (let i = 1; i < r.pts.length; i++) { const l = G.dist(r.pts[i - 1], r.pts[i]); if (l > bl) { bl = l; bi = i; } }
+      const a = r.pts[bi - 1], b = r.pts[bi], m = lerp(a, b, 0.5);
+      const vert = Math.abs(b[0] - a[0]) < Math.abs(b[1] - a[1]);
+      const lab = `${D.short} ${N.fmtN(r.L, 1)} m · ${N.fmtN(r.depth, 1)} m`;
+      h += vert ? `<g transform="translate(${m[0].toFixed(1)} ${m[1].toFixed(1)}) rotate(-90)">${tx(0, -px(5), lab, D.col)}</g>` : tx(m[0], m[1] - px(5), lab, D.col);
+      const k = r.end.kind + Math.round(r.end.x / 50) + ':' + Math.round(r.end.y / 50);
+      if (!ends.has(k)) ends.set(k, r);
+    });
+    ends.forEach((r) => {
+      const e = r.end, D = Eng.TRENCH[r.t];
+      const sym = { meter: 'ES', gasbox: 'DS', well: 'Gr', plant: 'VĮ', street: r.t === 'sewer' ? 'Š' : '' }[e.kind];
+      if (e.kind === 'street' && r.t !== 'sewer') { h += `<circle cx="${e.x}" cy="${e.y}" r="${px(5)}" fill="#fff" stroke="${D.col}" stroke-width="${px(2)}"/>`; return; }
+      const R = px(e.kind === 'plant' ? 13 : e.kind === 'well' ? 11 : 9);
+      h += e.kind === 'meter' || e.kind === 'gasbox' ? `<rect x="${(e.x - R).toFixed(1)}" y="${(e.y - R * 0.75).toFixed(1)}" width="${(2 * R).toFixed(1)}" height="${(1.5 * R).toFixed(1)}" rx="${px(2)}" fill="#fff" stroke="${D.col}" stroke-width="${px(2)}"/>` : `<circle cx="${e.x}" cy="${e.y}" r="${R.toFixed(1)}" fill="#fff" stroke="${D.col}" stroke-width="${px(2)}"/>`;
+      h += tx(e.x, e.y + fz * 0.36, sym, D.col, fz * 0.85, 'middle', 700).replace(/ stroke="#fff"[^>]*?stroke-linejoin="round"/, '');
+    });
+    if (o.legend !== false && o.legendAt) {
+      const [lx, ly] = o.legendAt;
+      let y = ly;
+      h += tx(lx, y, 'Lauko tinklai', '#111317', fz, 'start', 700); y += fz * 1.5;
+      Object.keys(Eng.TRENCH).filter((t) => T.len[t] > 0).forEach((t) => { const D = Eng.TRENCH[t]; h += `<path d="M${lx} ${y - fz * 0.35}h${px(26)}" stroke="${D.col}" stroke-width="${px(2.4)}" stroke-dasharray="${px(6)} ${px(3)}"/>` + tx(lx + px(32), y, `${D.name}: ${N.fmtN(T.len[t], 1)} m, gylis ${N.fmtN(D.depth, 1)} m`, '#3c4048', fz * 0.9, 'start', 400); y += fz * 1.4; });
+    }
+    return h + '</g>';
+  };
+  /** Skydelio santrauka. */
+  function trenchHTML(app) {
+    const T = Eng.trenches(app.p);
+    if (!T || !T.routes.length) return '';
+    let h = `<div><h3>Lauko tinklai ir tranšėjos</h3><p class="mu">Nuo namo įvadų iki ${T.guessed ? 'gatvės (pusė nustatyta pagal įvažiavimą – patikslinkite sklypo nustatymuose)' : 'gatvės'}. Rodoma sklypo plane (žingsnis „Aplinka“).</p><table class="engq">`;
+    T.routes.forEach((r) => { h += `<tr><td><b style="color:${Eng.TRENCH[r.t].col}">${esc(r.name)}</b><br><span class="mu">${esc(r.from)} → ${esc(r.to)}</span></td><td style="text-align:right;white-space:nowrap">${N.fmtN(r.L, 1)} m<br><span class="mu">${N.fmtN(r.t === 'sewer' ? r.depthEnd : r.depth, 1)} m · ${N.fmtN(r.V, 1)} m³</span></td></tr>`; });
+    h += `<tr><td><b>Iš viso iškasti</b></td><td style="text-align:right"><b>${N.fmtN(T.V, 1)} m³</b></td></tr></table>`;
+    h += `<div class="chips"><button class="chip${app.trenchOn === false ? '' : ' on'}" data-eng="trtog">Rodyti sklypo plane</button></div></div>`;
+    return h;
+  }
+  Eng.trenchHTML = trenchHTML;
+  // sklypo plane (žingsnis „Aplinka“, 0 aukštas) – tranšėjų sluoksnis
+  if (N.Plan2D && N.Plan2D.prototype.render) {
+    const P2 = N.Plan2D.prototype, o0 = P2.render;
+    P2.render = function (...a) {
+      const r = o0.apply(this, a);
+      try {
+        if (this.p && this.li === 0 && this.app && this.app.step === 'ext' && this.app.trenchOn !== false) {
+          const g = this.svg && this.svg.querySelector(':scope > g');
+          const h = g && Eng.trenchSVG(this.p, this.view.s);
+          if (h) g.insertAdjacentHTML('beforeend', h);
+        }
+      } catch (e) { console.warn('Tranšėjų sluoksnis', e); }
+      return r;
+    };
+  }
 
   /* ================= SKYDO SCHEMA ================= */
   const LOADK = { hob: 7.4, oven: 3.5, dw: 2.2, washer: 2.3, dryer: 2.5, hp: 5, recup: 0.3, sauna: 9, ev: 11, s400: 6 };
@@ -2282,6 +2552,8 @@
       const n = E.filter((q) => q.room === r.id && q.t === 'socket' && (q.z || 0) >= 90).reduce((s2, q) => s2 + (q.n || 1), 0);
       if (n < 4) out.push({ lvl: 'warn', msg: `${rn(r)}: virš stalviršio tik ${n} ${pl(n, 'lizdas', 'lizdai', 'lizdų')} (rekomenduojama ≥ 4).` });
     }));
+    // lubų koordinavimas: šviestuvai, detektoriai ir difuzoriai
+    levels.forEach((li) => Eng.ceilingConflicts(p, li, d).forEach((c) => out.push(c)));
     if (B) out.push({ lvl: 'info', msg: `Rekomenduojamas įvadas 3×${B.main} A (≈ ${N.fmtN(B.mainKW, 1)} kW), skaičiuojamoji galia ${N.fmtN(B.demand, 1)} kW.` });
     return out;
   };
@@ -2343,7 +2615,7 @@
       <p class="mu">Kabelių ~${N.fmtN(cable, 0)} m, galios išvadų ${cnt(E, (q) => q.t === 'ded')}. Skydas: ${esc((S.elec && S.elec.panelRoom) || '—')}.</p>`;
     const nLV = cnt(E, (q) => LVT.has(q.t));
     if (nLV) h += `<p class="mu">Silpnų srovių ir saugos taškų: ${nLV} (duomenys, TV, skambutis, detektoriai).</p>`;
-    h += `<div class="row"><button class="btn w" data-eng="board">Skydo schema</button>${stored ? '<button class="btn" data-eng="recirc" title="Iš naujo suskirstyti visus taškus į grandines">Perskirstyti grandines</button>' : ''}</div>`;
+    h += `<div class="row"><button class="btn w" data-eng="board">Skydo schema</button><button class="btn" data-eng="ceil" title="Šviestuvai, detektoriai, difuzoriai ir stoglangiai viename brėžinyje">Lubų planas</button>${stored ? '<button class="btn" data-eng="recirc" title="Iš naujo suskirstyti visus taškus į grandines">Perskirstyti grandines</button>' : ''}</div>`;
     if ((d.circuits || []).length) h += `<details class="engdet"><summary>Grandinių sąrašas</summary><table class="engtbl c">${d.circuits.map((c) => `<tr><td>C${c.n}</td><td>${esc(c.name)}</td><td>${c.ph === 3 ? '3f ' : ''}B${c.a}</td><td>${c.cab.replace('x', '×').replace('.', ',')}</td><td>${c.len || 0} m</td></tr>`).join('')}</table></details>`;
     h += '</div>';
     h += Eng.paletteHTML(app);
@@ -2365,6 +2637,7 @@
       const pr = (arr, id, f) => (arr || []).filter((q) => q.room === id && f(q)).length;
       h += `<details class="engdet" open><summary>Patalpos – ${esc(N.levelName(app.level))}</summary><table class="engtbl"><tr><th></th><th title="Rozečių vietos">Roz.</th><th title="Jungikliai">Jung.</th><th title="Šviestuvai">Šv.</th><th title="Vandens taškai">Vand.</th><th title="Difuzoriai">Vėd.</th></tr>${rooms.map((r) => `<tr><td>${esc(r.name || RT(r).name)}</td><td>${pr(d.elec, r.id, (q) => q.t === 'socket') || ''}</td><td>${pr(d.elec, r.id, (q) => SWT.has(q.t)) || ''}</td><td>${pr(d.elec, r.id, (q) => LIGHTT.has(q.t) && !q.out) || ''}</td><td>${pr(d.plumb, r.id, (q) => q.t === 'fix') || ''}</td><td>${pr(d.vent, r.id, (q) => q.t === 'sup' || q.t === 'ext' || q.t === 'shaft') || ''}</td></tr>`).join('')}</table></details>`;
     }
+    h += trenchHTML(app);
     const est = app.est ? app.est() : null;
     if (est) {
       const mep = est.lines.filter((l) => l.stage === 'mep').reduce((s2, l) => s2 + l.t, 0);
@@ -2424,6 +2697,8 @@
         return true;
       }
       if (dd.eng === 'board') { Eng.showBoard(app); return true; }
+      if (dd.eng === 'ceil') { Eng.showCeiling(app); return true; }
+      if (dd.eng === 'trtog') { app.trenchOn = app.trenchOn === false; app.renderPanel(); if (app.plan) app.plan.render(); return true; }
       if (dd.eng === 'clear') { p.eng = null; app.sel = null; app.commit(); return true; }
       if (dd.eng === 'back') { app.select(null); return true; }
     }
@@ -2582,6 +2857,33 @@
           if (hs.kW) row('Silumos poreikis', N.fmtN(hs.kW, 1) + ' kW');
         }
       }
+    }
+    // lubų koordinavimo planai
+    for (const li of levels) {
+      const pxW = 1500;
+      const svg = Eng.ceilingPlan(p, li, { data: d, width: pxW, noLegend: true });
+      if (!svg) continue;
+      const m = svg.match(/height="(\d+)"/);
+      const pxH = m ? +m[1] : pxW;
+      doc.addPage();
+      doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
+      doc.text(lt('Lubų koordinavimo planas – ' + N.levelName(li)), 14, 16);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(93, 101, 115);
+      doc.text(lt('Šviestuvai, detektoriai, garsiakalbiai, vėdinimo difuzoriai ir ortakiai, stoglangių angos. Automatinis pasiūlymas, ne darbo projektas.'), 14, 22);
+      const k = Math.min(200 / pxW, 172 / pxH);
+      const img = await svgToJpeg(svg, pxW, pxH);
+      if (img) doc.addImage(img, 'JPEG', 14, 28, pxW * k, pxH * k, undefined, 'FAST');
+      let y = 34;
+      const sw = (c, k2) => { const [r2, g2, b2] = hex(c); doc.setDrawColor(r2, g2, b2); doc.setFillColor(r2, g2, b2); doc.setLineWidth(0.6); if (k2 === 'c') doc.circle(224, y - 1.2, 1.6, 'S'); else if (k2 === 'd') { doc.setLineDashPattern([1.2, 0.8], 0); doc.rect(221.5, y - 3, 5, 3.6, 'S'); doc.setLineDashPattern([], 0); } else doc.line(220, y - 0.8, 228, y - 0.8); };
+      doc.setFontSize(8.5);
+      [[COL.elec, 'c', 'Lubinis, pakabinamas, taškinis šviestuvas'], ['#c62828', 'c', 'D / CO – dūmų (ir CO) detektorius'], ['#6a3fb5', 'c', 'GS – lubinis garsiakalbis'], [COL.sup, 'c', 'T – tiekimo difuzorius, m³/h'], [COL.ext, 'c', 'Š – šalinimo difuzorius, m³/h'], [COL.sup, 'l', 'Ortakiai'], ['#2f6fb0', 'd', 'Stoglangio anga'], ['#d4351c', 'c', 'Konfliktas']].forEach(([c, k2, t]) => { sw(c, k2); doc.setTextColor(60, 64, 72); doc.text(lt(t), 231, y); y += 5; });
+      const CF = Eng.ceilingConflicts(p, li, d);
+      y += 3;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(17, 19, 23);
+      doc.text(lt(CF.length ? 'Konfliktai (' + CF.length + ')' : 'Konfliktų nerasta'), 220, y); y += 5;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.4); doc.setTextColor(60, 64, 72);
+      CF.forEach((c) => doc.splitTextToSize(lt(c.msg), 66).forEach((ln) => { if (y < 200) { doc.text(ln, 220, y); y += 3.6; } }));
+      if (y < 196) { y += 2; doc.splitTextToSize(lt(`Taisyklės: šviestuvas–difuzorius >= ${Eng.CEIL_RULES.lightDiff} cm; detektorius–difuzorius ir siena >= ${Eng.CEIL_RULES.detDiff} cm.`), 66).forEach((ln) => { doc.text(ln, 220, y); y += 3.6; }); }
     }
     // skydo schema
     const B = Eng.board(p, d);

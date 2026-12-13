@@ -217,15 +217,18 @@
       const iX = axI(0) || axI(2), iY = axI(1) || axI(3);
       const axis = iX && !iY ? 'x' : iY && !iX ? 'y' : x1 - x0 >= y1 - y0 ? 'x' : 'y';
       const isEnd = (k) => (axis === 'x' ? k === 0 || k === 2 : k === 1 || k === 3);
-      const depth = (k, fn) => {
-        const s = span(k), c = (s[0] + s[1]) / 2;
-        let d = 0;
-        while (d < 3000) {
-          const v = L[k] + SGN[k] * (d + 10);
-          if (!fn(k === 0 || k === 2 ? [v, c] : [c, v])) break;
-          d += 10;
-        }
-        return d;
+      const depth = (k, fn, fr = [0.5]) => {
+        const s = span(k);
+        return Math.min(...fr.map((f) => {
+          const c = s[0] + (s[1] - s[0]) * f;
+          let d = 0;
+          while (d < 3000) {
+            const v = L[k] + SGN[k] * (d + 10);
+            if (!fn(k === 0 || k === 2 ? [v, c] : [c, v])) break;
+            d += 10;
+          }
+          return d;
+        }));
       };
       const wr = L.map((v, k) => v + SGN[k] * e2);
       const kind = [];
@@ -236,7 +239,12 @@
           else kind[k] = 'inner';
         } else if (abK[k]) {
           if (o.abutMode === 'noov') kind[k] = 'extNoOv';
-          else if (o.abutMode === 'extend' && isEnd(k)) { kind[k] = 'open'; wr[k] = L[k] + SGN[k] * Math.min(depth(k, inAb), W0 / 2 + ext); }
+          else if (o.abutMode === 'extend') {
+            // įlenda į aukštesnį stogą tiek, kiek jis dengia visą kraštinę; kitaip – vertikali siena iki stogo
+            const dm = depth(k, inAb, [0.12, 0.5, 0.88]);
+            if (dm >= 60 && (isEnd(k) || o.type === 'shed')) { kind[k] = 'open'; wr[k] = L[k] + SGN[k] * Math.min(dm, W0 / 2 + ext); }
+            else kind[k] = 'wallUp';
+          }
           else { kind[k] = 'abut'; wr[k] = L[k] - SGN[k] * e2; }
         } else kind[k] = 'ext';
       }
@@ -257,6 +265,7 @@
             mode[k] = (c && EDGE_MODES[c.mode] && c.mode) || defMode(k);
             pk[k] = clampPitch(c && c.pitch, o.pitch);
           } else if (kind[k] === 'inner') { mode[k] = 'slope'; pk[k] = o.pitch; }
+          else if (kind[k] === 'wallUp') { mode[k] = o.type === 'shed' || isEnd(k) ? 'gable' : 'slope'; pk[k] = o.pitch; }
           else { mode[k] = 'none'; pk[k] = o.pitch; }
           if (o.type === 'shed' && mode[k] === 'half') mode[k] = 'gable';
         }
@@ -333,7 +342,7 @@
           } else {
             const k = +tag.slice(1);
             if (kind[k] === 'open' || kind[k] === 'inner') return;
-            if (kind[k] === 'abut') { res.lines.flash.push({ a, b, rect: ri, roof: o.id, o: [-NOUT[k][0], -NOUT[k][1]] }); return; }
+            if (kind[k] === 'abut' || kind[k] === 'wallUp') { res.lines.flash.push({ a, b, rect: ri, roof: o.id, o: [-NOUT[k][0], -NOUT[k][1]] }); return; }
             const zmin = Math.min(...f.pts.map((q) => q[2]));
             if (flat) (Math.abs(a[2] - zmin) < 1 ? res.lines.eave : res.lines.top).push({ a, b, rect: ri, roof: o.id });
             else res.lines.rake.push({ a, b, rect: ri, roof: o.id });

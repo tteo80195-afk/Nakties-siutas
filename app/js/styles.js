@@ -170,4 +170,32 @@
       return b - a;
     } catch (e) { console.warn(e); return null; }
   };
+
+  /* ================= Atskirai nudažytos sienos pusės (3D dažymas) =================
+     r.sideMat = { [kambario kraštinės indeksas]: medžiagos id } – viena kambario siena kita danga nei r.wall. */
+  /** Kambario kraštinės indeksas, ant kurios guli atkarpa a–b (sienos ašis), arba -1. */
+  N.roomSideIdx = (r, a, b) => {
+    const G = N.G, n = r.pts.length;
+    const L = G.dist(a, b);
+    if (L < 1) return -1;
+    let best = -1, bd = 1e9;
+    for (let i = 0; i < n; i++) {
+      const p = r.pts[i], q = r.pts[(i + 1) % n];
+      const le = G.dist(p, q); if (le < 1) continue;
+      const pa = G.proj(p, q, a), pb = G.proj(p, q, b);
+      if (pa.d > 3 || pb.d > 3) continue;
+      const t0 = Math.min(pa.t, pb.t) * le, t1 = Math.max(pa.t, pb.t) * le;
+      const ov = Math.min(le, t1) - Math.max(0, t0);
+      if (ov < Math.min(L, le) * 0.5) continue;
+      if (pa.d + pb.d < bd) { bd = pa.d + pb.d; best = i; }
+    }
+    return best;
+  };
+  /** Sienos pusės danga kambaryje (jei nudažyta atskirai), kitaip null. */
+  N.roomSideMat = (r, a, b) => {
+    if (!r || !r.sideMat) return null;
+    const i = N.roomSideIdx(r, a, b);
+    const m = i >= 0 ? r.sideMat[i] : null;
+    return m && N.MAT[m] ? m : null;
+  };
 })();

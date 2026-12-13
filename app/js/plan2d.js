@@ -276,6 +276,7 @@
       const sel = o.sel && o.sel.id === it.id ? ' seli' : '';
       out += `<g data-k="i" data-id="${it.id}" class="it${sel}${c.outdoor ? ' out' : ''}" transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})">${sym(c.sym, dm.w, dm.d, it)}</g>`;
     });
+    if (o.fcheck && N.FurnCheck) out += N.FurnCheck.svg(p, li); // baldų patikra (furncheck.js)
     // laiptai iš apačios (anga šiame aukšte)
     p.items.filter((it) => it.level === li - 1 && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs).forEach((it) => {
       const dm = N.itemDims(it);
@@ -968,7 +969,9 @@
       if (this.li === 0 && p.site) {
         world += `<rect class="site" x="${p.site.x}" y="${p.site.y}" width="${p.site.w}" height="${p.site.d}"/>`;
       }
-      world += N.drawLevel(p, this.li, { scale: s, sel, ghost: true, flag: this.flag });
+      world += N.drawLevel(p, this.li, { scale: s, sel, ghost: true, flag: this.flag, fcheck: true });
+      // normos gyvai: pažeidimų kontūrai ir ⚠, mansardoje – 1,6 m riba (norms.js)
+      if (N.Norms && N.Norms.planOverlay) try { world += N.Norms.planOverlay(p, this.li, s, { live: this.app.normsLive !== false }); } catch (e) { console.warn('Normų sluoksnis', e); }
       if (this.app.engOn && N.Eng) world += N.Eng.drawSVG(p, this.li, this.app.engLayers, { scale: s, sel, interactive: this.tool === 'select' && !this.app.engPlace, ghost: this.app.engPlace ? { k: this.app.engPlace, w: this.cursor } : null });
       // matmenys
       world += this.dims();

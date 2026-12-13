@@ -2321,7 +2321,10 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   const SCALES = [50, 100, 150, 200, 250, 300, 400];
   const AREA = { x0: 24, y0: 14, x1: 406, y1: 240 }; // A3 lapo braižymo zona (mm)
 
+  /* Papildomi lapų tipai iš kitų modulių (pvz. details.js – mazgai): DR.kinds[kind] = {build, title, num, notes, list, scales, sub} */
+  DR.kinds = DR.kinds || {};
   function build(kind, p, arg, S, o) {
+    if (DR.kinds[kind]) return DR.kinds[kind].build(p, arg, S, o || {});
     if (kind === 'elev') { COLOR = !!(o && o.color); try { return elevationOut(p, arg, S); } finally { COLOR = false; } }
     if (kind === 'int') return intElevOut(p, arg, S, o && o.widthMm);
     if (kind === 'sect') return sectionOut(p, arg, S);
@@ -2330,7 +2333,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
     return planOut(p, arg, S, { geometry: false, walls: true, sections: DR.sectionsFor(p) });
   }
   function pickScale(kind, p, arg, area, o) {
-    for (const S of kind === 'int' ? [20, 25, 50, 75].concat(SCALES.slice(1)) : SCALES) {
+    for (const S of DR.kinds[kind] ? DR.kinds[kind].scales || SCALES : kind === 'int' ? [20, 25, 50, 75].concat(SCALES.slice(1)) : SCALES) {
       const { out } = build(kind, p, arg, S, o);
       const bb = out.bbox();
       const k = 10 / S;
@@ -2350,6 +2353,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   };
 
   function titleOf(kind, p, arg) {
+    if (DR.kinds[kind]) return DR.kinds[kind].title(p, arg);
     if (kind === 'elev') return PROJ[arg].name;
     if (kind === 'sect') return 'Pjūvis ' + (arg.name || 'A') + '–' + (arg.name || 'A');
     if (kind === 'roof') return 'Stogo planas';
@@ -2393,7 +2397,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
     const bcx = (bb.x0 + bb.x1) / 2, bcy = -(bb.y0 + bb.y1) / 2;
     const tr = `translate(${r2(cx)} ${r2(cy)}) scale(${k}) translate(${r2(-bcx)} ${r2(-bcy)})`;
     const title = opts.title || titleOf(kind, p, arg);
-    const num = opts.num || (kind === 'found' ? 'B-10' : kind === 'roof' ? 'B-19' : kind === 'plan' ? 'B-1' + (arg + 1) : kind === 'elev' ? 'B-2' + (DR.SIDES.indexOf(arg) + 1) : kind === 'int' ? 'B-4' + (Math.max(0, DR.intRooms(p).findIndex((r) => r.id === arg)) + 1) : 'B-3' + (Math.max(0, DR.sectionsFor(p).findIndex((q) => q.name === arg.name)) + 1));
+    const num = opts.num || (DR.kinds[kind] ? DR.kinds[kind].num(p, arg) : kind === 'found' ? 'B-10' : kind === 'roof' ? 'B-19' : kind === 'plan' ? 'B-1' + (arg + 1) : kind === 'elev' ? 'B-2' + (DR.SIDES.indexOf(arg) + 1) : kind === 'int' ? 'B-4' + (Math.max(0, DR.intRooms(p).findIndex((r) => r.id === arg)) + 1) : 'B-3' + (Math.max(0, DR.sectionsFor(p).findIndex((q) => q.name === arg.name)) + 1));
     const date = new Date().toLocaleDateString(N.LOCALE);
     const notes = sheetNotes(p, kind, arg, r.info);
     const tb = titleBlock(p, title, S, date, num, kind);
@@ -2406,7 +2410,7 @@ ${notes}${tb}</svg>`;
   };
 
   function sheetNotes(p, kind, arg, info) {
-    const lines = [];
+    const lines = DR.kinds[kind] && DR.kinds[kind].notes ? DR.kinds[kind].notes(p, arg, info) : [];
     const fac = N.MAT[p.exterior.facade];
     const up = p.exterior.upper && N.MAT[p.exterior.upper];
     const cov = N.MAT[p.roof.cover];
@@ -2463,7 +2467,7 @@ ${notes}${tb}</svg>`;
 <rect x="${x}" y="${y}" width="5" height="10" fill="#2340ff"/><rect x="${x + 5}" y="${y}" width="2" height="10" fill="#ff5a1f"/>
 ${t(x + 10, y + 6.6, 'Namo konfigūratorius · ' + (p.name || 'Mano namas'), 3.4, true)}
 ${t(x + 4, y + 17, title, 4.4, true)}
-${t(x + 4, y + 23, kind === 'plan' ? 'Matmenys milimetrais, plotai m²' : 'Matmenys milimetrais, aukščiai metrais nuo ±0,000', 2.3, false, '#5d6573')}
+${t(x + 4, y + 23, DR.kinds[kind] && DR.kinds[kind].sub ? DR.kinds[kind].sub : kind === 'plan' ? 'Matmenys milimetrais, plotai m²' : 'Matmenys milimetrais, aukščiai metrais nuo ±0,000', 2.3, false, '#5d6573')}
 ${t(x + 4, y + 31, 'Projektas', 2, false, '#5d6573')}${t(x + 4, y + 36.5, (p.name || 'Mano namas').slice(0, 44), 2.9, true)}
 ${t(x + 118, y + 31, 'Mastelis', 2, false, '#5d6573')}${t(x + 118, y + 36.5, '1:' + S, 3.2, true)}
 ${t(x + 143, y + 31, 'Lapas', 2, false, '#5d6573')}${t(x + 143, y + 36.5, num, 3.2, true)}
@@ -2480,6 +2484,7 @@ ${t(x + w - 2, y + 6.6, date, 2.4, false, '#5d6573').replace('<text ', '<text te
     DR.SIDES.forEach((s) => L.push({ kind: 'elev', arg: s }));
     DR.sectionsFor(p).forEach((s) => L.push({ kind: 'sect', arg: s }));
     DR.intRooms(p).forEach((r) => L.push({ kind: 'int', arg: r.id }));
+    Object.keys(DR.kinds).forEach((k) => (DR.kinds[k].list ? DR.kinds[k].list(p) : []).forEach((a) => L.push({ kind: k, arg: a })));
     return L;
   };
 
@@ -2489,5 +2494,7 @@ ${t(x + w - 2, y + 6.6, date, 2.4, false, '#5d6573').replace('<text ', '<text te
     return build(kind, p, arg, S).out;
   };
   DR.titleOf = titleOf;
+  // bendri įrankiai kitiems brėžinių moduliams
+  DR.lib = { Out, chain, levelMark, mmTxt, lvTxt, mix, esc, TXT, LW, TER, AREA };
   DR._internal = { exteriorFaces, interiorFaces, outerEdges, cutInterval };
 })();

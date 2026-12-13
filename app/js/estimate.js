@@ -374,6 +374,17 @@
         wallA -= ta;
       }
       if (part === 'SIE-06' || true) add('interior', 'SAP-01', +(wallA * 0.5).toFixed(1), { name: 'Sienų tinkavimas – ' + nm, level: r.level });
+      // atskirai nudažytos sienos (r.sideMat, 3D dažymas): plotas proporcingas kraštinės ilgiui
+      if (r.sideMat && wallA > 0) {
+        const base = wallA;
+        Object.entries(r.sideMat).forEach(([i, mid]) => {
+          const sm = N.MAT[mid], a = r.pts[+i], b = r.pts[(+i + 1) % r.pts.length];
+          if (!sm || !a || !b) return;
+          const sa = Math.min(wallA, (base * G.dist(a, b)) / 100 / (per || 1));
+          if (sm.price && sa > 0) add('interior', sm.price, +sa.toFixed(1), { mult: sm.mult, name: sm.name + ' – ' + nm + ' (viena siena)', level: r.level });
+          wallA -= sa;
+        });
+      }
       const wm = N.MAT[r.wall || T.wall];
       if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: wm.name + ' – ' + nm, level: r.level });
       const cm = N.MAT[r.ceil || 'ceil-gk-white'];
