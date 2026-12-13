@@ -104,7 +104,7 @@
       const r = roomOf([it.x, it.y]);
       L.push({ it, c, dm, P, z, v: [z, z + dm.h], r });
     }
-    const add = (o, kind, msg) => out.push({ id: o.it.id, room: o.r ? o.r.id : null, kind, msg });
+    const add = (o, kind, msg, other) => out.push(Object.assign({ id: o.it.id, room: o.r ? o.r.id : null, kind, msg }, other ? { other } : {}));
     const name = (o) => o.it.name || o.c.name || o.it.cat;
 
     // 1. sienos
@@ -130,8 +130,8 @@
         if (!(A.v[0] < B.v[1] - 1 && B.v[0] < A.v[1] - 1)) continue;
         if (isCurtain(A.c) || isCurtain(B.c) || pairOk(A, B)) continue;
         if (!sat(A.P, B.P, TOL)) continue;
-        add(A, 'item', `${name(A)} persidengia su: ${name(B)}`);
-        add(B, 'item', `${name(B)} persidengia su: ${name(A)}`);
+        add(A, 'item', `${name(A)} persidengia su: ${name(B)}`, B.it.id);
+        add(B, 'item', `${name(B)} persidengia su: ${name(A)}`, A.it.id);
       }
     }
     // 3. durų varstymo zona
@@ -223,6 +223,8 @@
         const a = (o.it.rot || 0) * RAD;
         const f = [-Math.sin(a), Math.cos(a)], s = [Math.cos(a), Math.sin(a)];
         const dirs = [[f, o.dm.d], [[-f[0], -f[1]], o.dm.d], [s, o.dm.w], [[-s[0], -s[1]], o.dm.w]];
+        // kampinė virtuvės spintelė: abu šonai užstatyti gretimomis spintelėmis, prieinama įstrižai iš vidinio kampo
+        if (/kitchenCorner/.test(o.c.model || '')) for (const [a1, a2] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) dirs.push([[(f[0] * a1 + s[0] * a2) / Math.SQRT2, (f[1] * a1 + s[1] * a2) / Math.SQRT2], Math.hypot(o.dm.w, o.dm.d)]);
         const ok = dirs.some(([dv, sz]) => reach.has(g60([o.it.x + dv[0] * (sz / 2 + REACH / 2 + 3), o.it.y + dv[1] * (sz / 2 + REACH / 2 + 3)])));
         if (!ok) add(o, 'reach', `Prie baldo „${name(o)}“ neprieinama (laisvos vietos < ${REACH} cm)`);
       }

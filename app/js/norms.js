@@ -1336,7 +1336,11 @@
   function furnItems(p) {
     if (!N.FurnCheck || !N.FurnCheck.run) return [];
     const out = [];
-    (p.levels || []).forEach((_, li) => { let r = []; try { r = N.FurnCheck.run(p, li) || []; } catch (e) { r = []; } r.forEach((x) => out.push(Object.assign({ li }, x))); });
+    (p.levels || []).forEach((_, li) => { let r = []; try { r = N.FurnCheck.run(p, li) || []; } catch (e) { r = []; } const seen = new Set();
+      r.forEach((x) => { // susidūrimas rodomas abiejuose baldų skydeliuose, bet normų sąraše – vieną kartą
+        if (x.kind === 'item' && x.other) { const k = [x.id, x.other].sort().join('|'); if (seen.has(k)) return; seen.add(k); }
+        out.push(Object.assign({ li }, x));
+      }); });
     return out;
   }
   function furnGroup(app) {
