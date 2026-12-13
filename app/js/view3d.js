@@ -1031,6 +1031,7 @@
     const minF = steep ? 0.04 : 0.3, topM = steep ? 0.02 : 0.3;
     for (let it = 0; it < 120; it++) {
       const yf0 = B.at(uc, vc).y;
+      if (window.__dbgD && it % 20 === 0) console.log('DBG', it, JSON.stringify({ uc, vc, yf0, yb: RWIN.yb, ymax, tanP, poly2 }));
       if (yf0 < RWIN.yb + minF) { vc -= (RWIN.yb + minF - yf0) / sinP + 0.01; continue; }
       let hf = 1.45, rise = shed ? 0 : W / 2;
       const room = ymax - topM - yf0;
@@ -1042,7 +1043,8 @@
       const sR = shed ? sBack : (hf + rise) / tanP;
       const vBack = vc - sBack / cosP, vR = vc - sR / cosP;
       const m = 0.14;
-      const test = [[uc - W / 2 - m, vBack - 0.05], [uc + W / 2 + m, vBack - 0.05], [uc + W / 2 + m, vc + 0.05], [uc - W / 2 - m, vc + 0.05], [uc, vR - 0.05]];
+      const mb = steep ? -0.005 : 0.05; // status šlaitas: stogelis gali siekti pat lūžį
+      const test = [[uc - W / 2 - m, vBack - mb], [uc + W / 2 + m, vBack - mb], [uc + W / 2 + m, vc + 0.05], [uc - W / 2 - m, vc + 0.05], [uc, vR - mb]];
       if (test.every((q) => G.inPoly(q, poly2))) {
         const hole = [[uc - W / 2, vBack], [uc + W / 2, vBack], [uc + W / 2, vc], [uc - W / 2, vc]];
         const foot = shed ? hole.map(([u, v]) => B.at(u, v)) : [[uc - W / 2, vc], [uc + W / 2, vc], [uc + W / 2, vBack], [uc, vR], [uc - W / 2, vBack]].map(([u, v]) => B.at(u, v));
@@ -3937,11 +3939,34 @@
       if (!rooms.length) return null;
       const roomAt = (pt) => rooms.find((r) => G.inPoly(pt, r.pts));
       const area = (r) => Math.abs(G.area(r.pts));
-      const cen = new Map(rooms.map((r) => {
-        let c = N.labelPoint ? N.labelPoint(r.pts) : G.centroid(r.pts);
-        if (!G.inPoly(c, r.pts)) c = G.centroid(r.pts);
-        return [r.id, c];
-      }));
+      // taikinys kambaryje – laisviausia vieta (toliau nuo baldų ir sienų), ne centras, kur dažnai stovi lova ar stalas
+      const freePoint = (r) => {
+        let c0 = N.labelPoint ? N.labelPoint(r.pts) : G.centroid(r.pts);
+        if (!G.inPoly(c0, r.pts)) c0 = G.centroid(r.pts);
+        const its = p.items.filter((it) => {
+          const def = N.ITEMS[it.cat];
+          return it.level === li && def && !def.ceiling && it.cat !== 'rug' && G.inPoly([it.x, it.y], r.pts);
+        });
+        const b = G.bbox(r.pts);
+        let best = null;
+        for (let x = b.x0 + 35; x <= b.x1 - 35; x += 20) for (let y = b.y0 + 35; y <= b.y1 - 35; y += 20) {
+          const q = [x, y];
+          if (!G.inPoly(q, r.pts)) continue;
+          let clr = 1e9;
+          for (let i = 0; i < r.pts.length; i++) clr = Math.min(clr, G.proj(r.pts[i], r.pts[(i + 1) % r.pts.length], q).d);
+          for (const it of its) {
+            const def = N.ITEMS[it.cat];
+            const w = it.w || def.w, d = it.d || def.d, a = -((it.rot || 0) * Math.PI) / 180;
+            const dx0 = x - it.x, dy0 = y - it.y;
+            const lx = dx0 * Math.cos(a) - dy0 * Math.sin(a), ly = dx0 * Math.sin(a) + dy0 * Math.cos(a);
+            clr = Math.min(clr, Math.hypot(Math.max(0, Math.abs(lx) - w / 2), Math.max(0, Math.abs(ly) - d / 2)));
+          }
+          const score = Math.min(clr, 110) - 0.12 * G.dist(q, c0);
+          if (!best || score > best.s) best = { s: score, q };
+        }
+        return best ? best.q : c0;
+      };
+      const cen = new Map(rooms.map((r) => [r.id, freePoint(r)]));
       const adj = new Map(rooms.map((r) => [r.id, []]));
       let entry = null;
       for (const at of g.openings) {

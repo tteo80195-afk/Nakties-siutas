@@ -751,9 +751,9 @@
       if ((axis === 'x' && !runAlongY) || (axis === 'y' && runAlongY)) pos = axis === 'x' ? st.y : st.x;
     }
     // nekirsti išilgai sienos
-    const g = N.levelGeom(p, li0);
-    for (let k = 0; k < 8; k++) {
-      const hit = g.walls.some((w) => {
+    const allW = lv.flatMap((l) => N.levelGeom(p, l).walls);
+    for (let k = 0; k < 12; k++) {
+      const hit = allW.some((w) => {
         const par = axis === 'x' ? Math.abs(w.a[1] - w.b[1]) < 1 : Math.abs(w.a[0] - w.b[0]) < 1;
         const c = axis === 'x' ? w.a[1] : w.a[0];
         return par && Math.abs(c - pos) < w.t / 2 + 25;

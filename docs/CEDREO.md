@@ -10,7 +10,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | # | Sritis | Mūsų būklė | Cedreo lygis | Mes | Cedreo |
 |---|--------|-----------|--------------|-----|--------|
 | 1 | Sklypo planas | Stačiakampis sklypas, lauko zonos (terasa, kiemas, įvažiavimas, žvyras, veja, baseinas), medžiai, tvoros. Reljefo, aukščio taškų ir DWG/DXF nėra | Reljefas su aukščio taškais, privažiavimai, aplinka, DWG/DXF importas | 3 | 8 |
-| 2 | 2D planas | Kambariai-poligonai, sienos išvedamos automatiškai, angos, magnetinis prisiklijavimas, bendri matmenys, plotai. Nėra sienų matmenų grandinių, gyvenamojo ploto kategorijos | Sienos, angos, matmenys, prisiklijavimas, plotų lentelės (gyvenamasis/naudingas/bendras) | 6 | 8 |
+| 2 | 2D planas | Kambariai-poligonai, sienos automatiškai, angos, magnetinis prisiklijavimas, bendri ir pasirinkto elemento matmenys; plotų lentelė pagal STR (gyvenamasis/pagalbinis/naudingas/bendras/užstatymo). Nėra išorės matmenų grandinių | Sienos, angos, matmenys, prisiklijavimas, plotų lentelės | 7 | 8 |
 | 3 | Automatinis stogas | 9 stogų tipai, eksploatuojama terasa. Nėra stoglangių, mansardinių langų (frontonėlių), slėnių sudėtingiems kontūrams | Automatinis stogas su stoglangiais, mansardiniais langais, slėniais | 5 | 9 |
 | 4 | Pjūviai ir fasadai | Nėra | Automatiniai pjūviai ir fasadai su matmenimis | 0 | 8 |
 | 5 | 3D vaizdas | Medžiagos, šešėliai, pjūvio režimas, vaikščiojimas. Nėra paros laiko, dirbtinio apšvietimo | Medžiagos, apšvietimas, paros laikas | 5 | 8 |
@@ -28,8 +28,8 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 17 | Spalvų derinimas | Šablonai su suderintomis temomis | Nesiderinančios spalvos | 5 | 4 |
 | 18 | Brėžinių detalumas statybai | Planas su sienomis ir angomis | Per mažai detalūs | 3 | 4 |
 | 19 | Kaina | Nemokamas (tereriai) | 129 $/mėn. | 10 | 3 |
-| 20 | A++ energinė patikra | Nėra | Nėra | 0 | 0 |
-| 21 | STR normų patikra | Nėra | Nėra | 0 | 0 |
+| 20 | A++ energinė patikra | Supaprastintas STR 2.01.02 skaičiavimas: nuostolių struktūra, C1, klasė A++…G, išlaidos per metus, 3 patobulinimai su kainos ir klasės pokyčiu. 23/28 šablonų A++ | Nėra | 7 | 0 |
+| 21 | STR normų patikra | Lubų aukštis, plotai, pločiai, šviesa 1:8, vėdinimas, evakuacija, laiptai, pasiekiamumas, atstumas iki ribos, aukštis, užstatymas ir kt.; paspaudus – vieta plane. Visi šablonai be klaidų | Nėra | 7 | 0 |
 | 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga | Nėra | 8 | 0 |
 
 Sumos: Mes 100 / Cedreo 122 (22 sritys).

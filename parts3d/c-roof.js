@@ -43,6 +43,7 @@
     const minF = steep ? 0.04 : 0.3, topM = steep ? 0.02 : 0.3;
     for (let it = 0; it < 120; it++) {
       const yf0 = B.at(uc, vc).y;
+      if (window.__dbgD && it % 20 === 0) console.log('DBG', it, JSON.stringify({ uc, vc, yf0, yb: RWIN.yb, ymax, tanP, poly2 }));
       if (yf0 < RWIN.yb + minF) { vc -= (RWIN.yb + minF - yf0) / sinP + 0.01; continue; }
       let hf = 1.45, rise = shed ? 0 : W / 2;
       const room = ymax - topM - yf0;
@@ -54,7 +55,8 @@
       const sR = shed ? sBack : (hf + rise) / tanP;
       const vBack = vc - sBack / cosP, vR = vc - sR / cosP;
       const m = 0.14;
-      const test = [[uc - W / 2 - m, vBack - 0.05], [uc + W / 2 + m, vBack - 0.05], [uc + W / 2 + m, vc + 0.05], [uc - W / 2 - m, vc + 0.05], [uc, vR - 0.05]];
+      const mb = steep ? -0.005 : 0.05; // status šlaitas: stogelis gali siekti pat lūžį
+      const test = [[uc - W / 2 - m, vBack - mb], [uc + W / 2 + m, vBack - mb], [uc + W / 2 + m, vc + 0.05], [uc - W / 2 - m, vc + 0.05], [uc, vR - mb]];
       if (test.every((q) => G.inPoly(q, poly2))) {
         const hole = [[uc - W / 2, vBack], [uc + W / 2, vBack], [uc + W / 2, vc], [uc - W / 2, vc]];
         const foot = shed ? hole.map(([u, v]) => B.at(u, v)) : [[uc - W / 2, vc], [uc + W / 2, vc], [uc + W / 2, vBack], [uc, vR], [uc - W / 2, vBack]].map(([u, v]) => B.at(u, v));
