@@ -15,7 +15,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 4 | Pjūviai ir fasadai | 4 fasadai ir pjūviai A–A, B–B automatiškai: sienų sluoksniai, perdangos, pamatai pagal tipą, laiptai, stogo sluoksniai, aukščio žymos, matmenų grandinės; pjūvio linija keičiama slankikliu; A3 lapas su spaudu | Automatiniai pjūviai ir fasadai su matmenimis | 8 | 8 |
 | 5 | 3D vaizdas | Medžiagos, šešėliai, pjūvis, vaikščiojimas; paros laikas ir metų laikas pagal LT saulės padėtį, šiaurės kryptis, naktį šviečiantys langai ir šviestuvai. Silpna: naktis per tamsi, grindų tekstūros | Medžiagos, apšvietimas, paros laikas | 7 | 8 |
 | 6 | Fotorealistiniai renderiai | Kadrų kaupimas (AA, minkšti šešėliai, AO), iki 4K, 3 nustatymai, interjeras iš vaikščiojimo, į PDF. Nėra netiesioginio apšvietimo (GI) | Fotorealistiniai renderiai per <5 min | 5 | 9 |
-| 7 | Baldų ir medžiagų katalogas | 184 baldai (23 su dydžių pasirinkimu), 411 medžiagų (146 dažai, 85 RAL), stalviršiai, rėmų ir durų spalvos; ~4 400 derinių; paieška su lietuviškomis galūnėmis, filtrai, 3D miniatiūros, „Dažniausi“; automatinis apstatymas vienu mygtuku (kambarys arba visas namas, 28 šablonuose 1 385 baldai be susidūrimų) | Tūkstančiai baldų ir medžiagų | 8 | 8 |
+| 7 | Baldų ir medžiagų katalogas | 184 baldai (23 su dydžių pasirinkimu), 411 medžiagų (146 dažai, 85 RAL), stalviršiai, rėmų ir durų spalvos; ~4 400 derinių; paieška su lietuviškomis galūnėmis, filtrai, 3D miniatiūros, „Dažniausi“; automatinis apstatymas vienu mygtuku (kambarys arba visas namas, 28 šablonuose 1 385 baldai be susidūrimų); savi 3D modeliai (GLB su tekstūromis iš SketchUp, Blender) į „Mano modeliai“ su kaina sąmatoje | Tūkstančiai baldų ir medžiagų | 9 | 8 |
 | 8 | Elektros planas | Automatinis ir redaguojamas: rozetės, jungikliai, šviestuvai, IP44 drėgnose patalpose, galios išvadai (viryklė, skalbyklė, EV įkroviklis), grandinės, kabelių ilgiai ir kaina; taškus galima tempti ir trinti; PDF lapai | Elektros planas su simboliais | 7 | 7 |
 | 9 | PDF pristatymas | Viršelis su 3D ir KPI, turinys, planai su plotais, fasadai, pjūviai, stogo planas, sąmata; A4/A3; statybininkui – komercinis pasiūlymas su logotipu, kaina užsakovui, mokėjimo grafiku, galiojimu ir parašais, arba vidinė kalkuliacija | Planai, renderiai, specifikacija | 10 | 8 |
 | 10 | Importas / eksportas | Fonas: JPG/PNG, PDF, DXF; geodezija DXF. Eksportas: PDF, DXF R12, SVG, PNG 300 dpi, CSV sąmata, JSON, 3D modelis GLB/OBJ (Blender, SketchUp, Twinmotion), BIM IFC4 (Revit, ArchiCAD: sienos su angomis, langai, durys, perdangos, patalpos su plotais, stogas). Nėra DWG | JPG/PNG/PDF/DXF importas, 300 dpi JPG, DXF, PDF eksportas | 9 | 9 |
@@ -33,7 +33,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga; Ganto grafikas su tikromis datomis (be savaitgalių), pradžios mėnesio pasirinkimas, žiemos įtaka (lauko darbai ×1,4, betono priedai), mokėjimų grafikas pagal mėnesius, netikėtumai (lietus, tiekėjai, kainos) su žurnalu | Nėra | 10 | 0 |
 | 23 | Rangovo pasiūlymas (V2) | Statybininko režimas: savi įkainiai, antkainis, užsakovas, įmonės logotipas; savikaina ir kaina užsakovui sąmatoje, CSV ir PDF komerciniame pasiūlyme (savikaina užsakovui nerodoma) | Tik logotipas PDF, kainų nėra | 9 | 3 |
 
-Sumos: Mes 196 / Cedreo 117 (23 sritys).
+Sumos: Mes 197 / Cedreo 117 (23 sritys).
 
 ## Darbo eiga
 
