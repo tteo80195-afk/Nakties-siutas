@@ -407,9 +407,12 @@ svg.gantt,svg.cash{display:block;margin-top:6px;overflow:visible}
 .engchk .warn{background:light-dark(#fff4e5,#3a2a12);border-left:3px solid #e8710a}
 .engchk .info{background:light-dark(#f2f4f7,#22262d);border-left:3px solid #8a8f98}
 .engchk .btn.sm{margin-left:4px}
-#dlg:has(.engsld){width:min(1320px,96vw);max-width:96vw}
-.engsld{overflow:auto;max-height:70vh;border:1px solid light-dark(#e3e6ea,#2f343c);border-radius:8px;background:#fff}
+#dlg:has(.engsld){width:min(1320px,96vw);max-width:96vw;box-sizing:border-box;overflow:hidden}
+#dlg:has(.engsld) form{min-width:0;max-width:100%}
+.engsld{overflow:auto;max-width:100%;max-height:70vh;border:1px solid light-dark(#e3e6ea,#2f343c);border-radius:8px;background:#fff;overscroll-behavior:contain}
 .engsld svg{display:block;max-width:none}
+.engsld.fit{overflow-x:hidden}
+.engsld.fit svg{width:100%;height:auto}
 .engov text{pointer-events:none}
 /* Šiltinimas, šildymas, pamatų palyginimas (norms.js, eksterjero žingsnis) */
 .ftab{font-size:12.5px}.ftab td,.ftab th{padding:5px 3px}.ftab td:not(:first-child){text-align:right;white-space:nowrap}

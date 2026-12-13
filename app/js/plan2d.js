@@ -1205,4 +1205,6 @@
       return o;
     }
   };
+  /** Gryna baldo prisitraukimo funkcija (ta pati kaip 2D plane) – naudoja ir 3D redagavimas. Grąžina { x, y, rot|null }. */
+  N.snapItemAt = (p, li, it, pt, free) => N.Plan2D.prototype.snapItem.call({ p, li, snapFree: N.Plan2D.prototype.snapFree }, it, pt, free);
 })();

@@ -5416,14 +5416,14 @@
           const furnOk = !this.stage || (this.stage.done && this.stage.done.has('furniture'));
           const cut = this.cutaway && !walk;
           const cp = cam.position;
-          const k = dayIn ? 0.6 : n * 1.15;
+          const k = dayIn ? 0.45 : n * 1.15;
           // biblioteka šviestuvą kiekvienam mėginiui renkasi atsitiktinai – viduje paliekame tik šio kambario šviestuvus, lauke – artimiausius 12
           const camRoom = walk && this.p ? this.p.rooms.find((rm) => rm.level === this.walk.level && !N.isOutdoor(rm) && rm.pts.length >= 3 && G.inPoly([cp.x * 100, cp.z * 100], rm.pts)) : null;
           const inRoom = (l) => !camRoom || G.inPoly([l.x * 100, l.z * 100], camRoom.pts);
           this.lamps.filter((l) => (!walk || inRoom(l)) && (furnOk || l.kind === 'wall') && !(cut && l.level > this.focus) && (!dayIn || (l.level === this.walk.level && l.kind !== 'out' && l.kind !== 'wall')))
             .map((l) => ({ l, d: (l.x - cp.x) ** 2 + (l.y - cp.y) ** 2 + (l.z - cp.z) ** 2 + (walk && l.level !== this.walk.level ? 900 : 0) }))
             .sort((a, b) => a.d - b.d).slice(0, 12).map((e) => e.l).forEach((l) => {
-            const L = new T.PointLight('#ffcf98', l.power * k, 0, 2);
+            const L = new T.PointLight(dayIn ? '#fff3e4' : '#ffcf98', l.power * k, 0, 2);
             // šviesa po gaubtu, ne jo viduje – kitaip ji sklinda tik atspindžiais ir vaizdas grūdėtas
             L.position.set(l.x, l.y - (l.kind === 'ceil' ? 0.32 : l.kind === 'floor' ? 0.22 : l.kind === 'virt' ? 0.1 : 0), l.z);
             this.scene.add(L); temp.push(L);

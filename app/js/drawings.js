@@ -2181,14 +2181,14 @@
     if (tile && tH > 0 && W > out.u(40)) out.tx(X(out.u(2)), Z(Math.min(tH, pMin) - out.u(3.5)), 'Plytelės ' + ((tm && tm.short) || '').toLowerCase() + ', iki ' + mmTxt(tH), { h: 1.8, a: 'start', L: 'TEKSTAS', col: '#2f3236', halo: true });
     return { w: W + tl + tr, h: Hroom + slab + 12 };
   }
-  function intElevOut(p, rid, S) {
+  function intElevOut(p, rid, S, widthMm, limMm) {
     const out = new Out(S);
     const r = p.rooms.find((q) => q.id === rid) || DR.intRooms(p)[0];
     if (!r) { out.tx(0, 0, 'Nėra virtuvės ar vonios patalpų', { h: TXT.l }); return { out, info: {} }; }
     const Lv = LVL(p, r.level), Hroom = Lv.height, slab = Lv.slab;
     const { E, g } = roomInner(p, r);
     const walls = E.map((e, k) => ({ e, k })).filter((x) => x.e.W > 30);
-    const gapX = out.u(26), rowH = Hroom + slab + 12 + out.u(36);
+    const gapX = out.u(22), rowH = Hroom + slab + 12 + out.u(31);
 
     // schema
     const kp = r.pts;
@@ -2218,7 +2218,7 @@
     out.tx(kx0, ky0 - out.u(7), (r.name || 'Patalpa') + ' · ' + area.toFixed(1).replace('.', ',') + ' m²', { h: TXT.m, a: 'start', b: true, L: 'TEKSTAS' });
     out.tx(kx0, ky0 - out.u(11), 'Schema be mastelio · h = ' + (Hroom / 100).toFixed(2).replace('.', ',') + ' m', { h: 1.8, a: 'start', L: 'TEKSTAS', col: '#5d6573' });
     // sienos dedamos eilėmis, kol telpa į A3 braižymo plotį (schema – pirmos eilės kairėje)
-    const limit = out.u(325) - (bb.w * ks + out.u(24));
+    const limit = out.u(limMm || widthMm || 325) - (bb.w * ks + out.u(24));
     let x = 0, rr = 0;
     walls.forEach(({ e, k }) => {
       const w = e.W + e.prev.t + e.next.t + out.u(12);
@@ -2226,6 +2226,9 @@
       wallElev(out, p, r, e, k, x + e.prev.t, -rr * rowH, g, Hroom, slab);
       x += w + gapX;
     });
+    // jei matmenys/užrašai išlindo už lapo pločio – dėliojama siauriau
+    const lm = limMm || widthMm || 325;
+    if (widthMm && rr < walls.length - 1 && out.bbox().w > out.u(widthMm) && lm > 80) return intElevOut(p, rid, S, widthMm, lm - 12);
     return { out, info: { room: r } };
   }
 
@@ -2320,14 +2323,14 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
 
   function build(kind, p, arg, S, o) {
     if (kind === 'elev') { COLOR = !!(o && o.color); try { return elevationOut(p, arg, S); } finally { COLOR = false; } }
-    if (kind === 'int') return intElevOut(p, arg, S);
+    if (kind === 'int') return intElevOut(p, arg, S, o && o.widthMm);
     if (kind === 'sect') return sectionOut(p, arg, S);
     if (kind === 'roof') return roofPlanOut(p, S);
     if (kind === 'found') return foundPlanOut(p, S);
     return planOut(p, arg, S, { geometry: false, walls: true, sections: DR.sectionsFor(p) });
   }
   function pickScale(kind, p, arg, area, o) {
-    for (const S of kind === 'int' ? [20, 25].concat(SCALES) : SCALES) {
+    for (const S of kind === 'int' ? [20, 25, 50, 75].concat(SCALES.slice(1)) : SCALES) {
       const { out } = build(kind, p, arg, S, o);
       const bb = out.bbox();
       const k = 10 / S;
@@ -2376,6 +2379,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   /** A3 lapas su rėmeliu ir spaudu. Grąžina {svg, w:420, h:297 (mm), S}. */
   DR.sheetSVG = (p, kind, arg, opts = {}) => {
     const area = { w: AREA.x1 - AREA.x0, h: AREA.y1 - AREA.y0 };
+    if (kind === 'int' && !opts.widthMm) opts = Object.assign({}, opts, { widthMm: area.w - 4 });
     const S = opts.S || pickScale(kind, p, arg, area, opts);
     const r = build(kind, p, arg, S, opts);
     const out = r.out;

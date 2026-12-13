@@ -586,12 +586,12 @@
       const D = N.Drawings, PXMM = A3 ? 4.6 : 5.5;
       const bw = box ? box.w : W - 2 * M, bh = box ? box.h : H - 40 * K;
       let S = 400;
-      for (const s of (kind === 'int' ? [20, 25] : []).concat([50, 100, 150, 200, 250, 300, 400])) {
-        const r = D.contentSVG(p, kind, arg, { S: s, pxPerCm: 1, padMm: 1, color: kind === 'elev' && opts.spalvoti });
+      for (const s of (kind === 'int' ? [20, 25, 50, 75] : []).concat([50, 100, 150, 200, 250, 300, 400])) {
+        const r = D.contentSVG(p, kind, arg, { S: s, pxPerCm: 1, padMm: 1, color: kind === 'elev' && opts.spalvoti, widthMm: bw - 4 });
         if ((r.w * 10) / s <= bw && (r.h * 10) / s <= bh) { S = s; break; }
       }
       if (!box) page(title, sub, tocName);
-      const r = D.contentSVG(p, kind, arg, { S, pxPerCm: (10 / S) * PXMM, padMm: 1, color: kind === 'elev' && opts.spalvoti });
+      const r = D.contentSVG(p, kind, arg, { S, pxPerCm: (10 / S) * PXMM, padMm: 1, color: kind === 'elev' && opts.spalvoti, widthMm: bw - 4 });
       const iw = r.w / PXMM, ih = r.h / PXMM;
       const png = await svgToPng(r.svg, r.w, r.h, 0.8);
       const x = box ? box.x : M, y = box ? box.y : 28 * K;

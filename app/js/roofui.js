@@ -23,9 +23,9 @@
   .r-ln.hip{stroke:light-dark(#6b6f75,#a4a8ad);stroke-width:1.1px}
   .r-ln.valley{stroke:#2a6fb0;stroke-width:1.4px;stroke-dasharray:6 3}
   .r-ln.flash{stroke:#7a7f87;stroke-width:3px;stroke-linecap:round}
-  .r-part{fill:rgba(60,150,90,.07);stroke:#3c965a;stroke-width:1.6px;stroke-dasharray:7 4;vector-effect:non-scaling-stroke;cursor:pointer}
+  .r-part{fill:rgba(60,150,90,.07);stroke:#3c965a;stroke-width:1.6px;stroke-dasharray:7 4;vector-effect:non-scaling-stroke;pointer-events:none}
   .r-part.on{stroke:#2d7ff9;stroke-width:3px;fill:rgba(45,127,249,.08)}
-  .r-plab{fill:#2f7a49;font-weight:700;pointer-events:none;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round}
+  .r-plab{fill:#2f7a49;font-weight:700;cursor:pointer;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round}
   .r-drain{fill:light-dark(#fff,#24272b);stroke:#2a6fb0;stroke-width:1.4px;vector-effect:non-scaling-stroke;pointer-events:none}
   .r-fall{stroke:#2a6fb0;stroke-width:1.3px;fill:none;vector-effect:non-scaling-stroke;pointer-events:none}
   .r-fallh{fill:#2a6fb0;pointer-events:none}
@@ -44,7 +44,6 @@
   };
   const FALLS = [['auto', 'Į vidurį (įlajos viduryje)'], ['N', 'Į viršų plane'], ['E', 'Į dešinę'], ['S', 'Į apačią'], ['W', 'Į kairę']];
   const PARAPETS = [0, 30, 45, 60, 90];
-  const flatOf = (p) => !!(N.ROOF_TYPES[(p.roof || {}).type] || {}).flat;
   const roofRec = (p, id) => RG.model(p).roofs.find((r) => r.id === id);
   const fmtLen = (v) => f1(v) + ' m';
   function qSummary(q) {
@@ -320,7 +319,7 @@
     // atskirų stogų kontūrai
     RG.parts(p).forEach((q) => {
       const on = sel && sel.kind === 'roofpart' && sel.id === q.R.id;
-      q.rooms.forEach((r) => { out += `<polygon class="r-part${on ? ' on' : ''}" data-k="rp" data-id="${esc(q.R.id)}" points="${r.pts.map(P).join(' ')}"/>`; });
+      q.rooms.forEach((r) => { out += `<polygon class="r-part${on ? ' on' : ''}" points="${r.pts.map(P).join(' ')}"/>`; });
     });
     for (const r of m.roofs) {
       if (r.legacy) continue;
@@ -338,7 +337,7 @@
       });
       if (r.part) {
         const c = r.flat && r.slabs && r.slabs[0] ? G.centroid(r.slabs[0].pts) : r.faces && r.faces[0] ? G.centroid(r.faces[0].pts.map((q) => [q[0], q[1]])) : null;
-        if (c) out += `<text class="r-plab" x="${c[0].toFixed(1)}" y="${(c[1] + 22 / s).toFixed(1)}" text-anchor="middle" style="font-size:${fz(11)}px">${esc(r.flat ? RG.FINISHES[r.finish] || 'Plokščias' : RG.PART_TYPES[r.type] + ' ' + Math.round(r.R.pitch || 0) + '°')}</text>`;
+        if (c) out += `<text class="r-plab" data-k="rp" data-id="${esc(r.id)}" x="${c[0].toFixed(1)}" y="${(c[1] + 22 / s).toFixed(1)}" text-anchor="middle" style="font-size:${fz(11)}px">${esc(r.flat ? RG.FINISHES[r.finish] || 'Plokščias' : RG.PART_TYPES[r.type] + ' ' + Math.round(r.R.pitch || 0) + '°')}</text>`;
       }
       // kraštinės
       for (const e of r.edges || []) {
@@ -363,5 +362,4 @@
     const g = this.svg.querySelector(':scope > g');
     if (g) g.insertAdjacentHTML('beforeend', L);
   });
-  void flatOf;
 })();

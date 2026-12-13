@@ -1429,6 +1429,27 @@
     }
   }
 
+  /** Vieno daikto 3D modelis (be instancijavimo) – vilkimo 3D vaizde „vaiduokliui“. Kilmė – daikto centras ant grindų. */
+  N.item3D = (it) => {
+    const def = N.ITEMS[it.cat];
+    if (!def || def.stairs) return null;
+    const dims = N.itemDims(it);
+    const w = M(dims.w), d = M(dims.d), h = M(dims.h);
+    const col = it.color || (def.colors && def.colors[0][0]) || '#cccccc';
+    const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, '0.000', '', it.top || '', it.fx || '', it.pillows || '', ''].join('|');
+    let parts = ITEM_CACHE.get(key);
+    if (!parts) {
+      const tmp = new T.Group();
+      try { (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(tmp, w, d, h, col, def, it); } catch (e) { console.error('Baldas', it.cat, e); }
+      parts = mergeByMaterial(tmp);
+      ITEM_CACHE.set(key, parts);
+    }
+    const g = new T.Group();
+    for (const pt of parts) g.add(new T.Mesh(pt.geo, pt.mat));
+    g.userData.liftCm = def.ceiling ? null : it.z != null ? it.z : def.z || 0;
+    return g;
+  };
+
   /** Katalogo miniatiūra: daikto 3D modelis, nupieštas atskirame mažame WebGL kontekste (rezultatas laikomas atmintyje). */
   const THUMBS = new Map();
   let thumbR = null, thumbS = null, thumbC = null;
