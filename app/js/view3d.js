@@ -1879,7 +1879,7 @@
     const Lt = LVL(p, top);
     const facId = top >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
     RWIN = { ctx, list, jobs: [], planes: [], fits: {}, skipped: [], done: new Set(), holedPlanes: new Map(), yb: M(roofBaseCm(p, top, Lt)) };
-    try { buildRoofMain(ctx); } finally {
+    try { buildRoofMain(ctx); buildRoofParts(ctx); } finally {
       const R = RWIN;
       RWIN = null;
       const facM = matOf(facId);
@@ -1892,11 +1892,75 @@
     }
   }
 
+  /* Stogas iš N.RoofGeo modelio (roofgeo.js): šlaitai, frontonai, kepurės, apskardos, parapetai, įlajos. */
+  function renderRoofRec(ctx, r) {
+    const { p, batch } = ctx;
+    const top = N.topLevel(p);
+    const meta = { stage: r.level < 0 ? 'found' : 'roof', level: r.level, part: r.level < top ? 'exproof' : 'roof', baseY: M(r.yb) };
+    const facM = matOf(r.level >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade);
+    const under = matOf('roof-under');
+    const fascia = plain('#3a3d41', { roughness: 0.6 });
+    const metal = plain('#5b5f66', { metalness: 0.5, roughness: 0.4 });
+    const V3 = (q) => new T.Vector3(M(q[0]), M(q[2]), M(q[1]));
+    const strip = (L, z0, z1) => {
+      const o = L.o, A = [L.a[0] + o[0] * 1.5, L.a[1] + o[1] * 1.5], B = [L.b[0] + o[0] * 1.5, L.b[1] + o[1] * 1.5];
+      batch.poly(meta, metal, [[A[0], A[1], L.a[2] + z0], [B[0], B[1], L.b[2] + z0], [B[0], B[1], L.b[2] + z1], [A[0], A[1], L.a[2] + z1]].map(V3), new T.Vector3(o[0], 0, o[1]));
+    };
+    if (r.pitched) {
+      let cover = N.MAT[r.cover] || N.MAT['roof-concrete-graphite'];
+      if (cover.flat) cover = N.MAT['roof-concrete-graphite'];
+      const coverM = matOf(cover.id);
+      for (const f of r.faces) roofSlab(batch, meta, f.pts.map(V3), M(f.thick), coverM, under, fascia);
+      for (const w of r.walls) batch.poly(meta, facM, w.pts.map(V3), new T.Vector3(w.o[0], 0, w.o[1]));
+      for (const L of r.lines.ridge.concat(r.lines.hip)) {
+        const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);
+        if (l < 5) continue;
+        const n = [(-d[1] / l) * 12, (d[0] / l) * 12];
+        roofSlab(batch, meta, [[L.a[0] + n[0], L.a[1] + n[1], L.a[2] + 2], [L.b[0] + n[0], L.b[1] + n[1], L.b[2] + 2], [L.b[0] - n[0], L.b[1] - n[1], L.b[2] + 2], [L.a[0] - n[0], L.a[1] - n[1], L.a[2] + 2]].map(V3), 0.06, fascia, fascia, fascia);
+      }
+      for (const L of r.lines.flash) strip(L, -2, 16);
+      return;
+    }
+    if (!r.flat) return;
+    const topM = matOf(r.finish === 'terrace' ? 'out-deck-grey' : r.finish === 'green' ? 'roof-green' : 'roof-bitumen');
+    for (const s of r.slabs) roofSlab(batch, meta, s.pts.map((q) => V3([q[0], q[1], s.z])), M(s.thick), topM, matOf('raw-slab'), facM);
+    for (const s of r.parapets) {
+      const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]], e2 = s.t / 2;
+      batch.obox(meta, s.a, u, nn, -e2, s.L + e2, -e2, e2, M(s.z0), M(s.z1), { pn: facM, nn: facM, end0: facM, end1: facM });
+      // parapeto skarda
+      batch.obox(meta, s.a, u, nn, -e2 - 3, s.L + e2 + 3, -e2 - 4, e2 + 4, M(s.z1), M(s.z1 + 4), { pn: metal, nn: metal, end0: metal, end1: metal, top: metal, bot: metal });
+    }
+    for (const s of r.rails) {
+      const u = [(s.b[0] - s.a[0]) / s.L, (s.b[1] - s.a[1]) / s.L], nn = [-u[1], u[0]], e2 = (p.settings.extWall || 40) / 2;
+      const inn = nn[0] * -s.o[0] + nn[1] * -s.o[1] > 0 ? 1 : -1;
+      ctx.glassPanels.push({ a: s.a, u, nn, s0: -e2 + 5, s1: s.L + e2 - 5, h: inn * (e2 - 6), y0: M(s.z0 + 4), y1: M(s.z1), level: r.level, part: meta.part, stage: 'roof' });
+    }
+    for (const L of r.lines.flash) strip(L, 0, 18);
+    // įlajos
+    const dark = plain('#26292d', { roughness: 0.8 });
+    for (const d of r.drains) {
+      const ring = (rad, z) => Array.from({ length: 14 }, (_, i) => V3([d[0] + Math.cos((i / 14) * 2 * Math.PI) * rad, d[1] + Math.sin((i / 14) * 2 * Math.PI) * rad, z]));
+      batch.poly(meta, dark, ring(16, d[2] + 0.6), UP);
+      batch.poly(meta, metal, ring(9, d[2] + 1.2), UP);
+    }
+  }
+  function buildRoofParts(ctx) {
+    if (!N.RoofGeo) return;
+    for (const r of N.RoofGeo.model(ctx.p).roofs) {
+      if (!r.part) continue;
+      try { renderRoofRec(ctx, r); } catch (e) { console.error('3D: atskiras stogas', e); }
+    }
+  }
+
   function buildRoofMain(ctx) {
     const { p, batch } = ctx;
     const top = N.topLevel(p);
-    const polys = N.levelPolys(p, top);
+    const RG = N.RoofGeo;
+    const polys = RG ? RG.mainPolys(p) : N.levelPolys(p, top);
     if (!polys.length) return;
+    const RM = RG && RG.model(p).main;
+    const modelDone = !!(RM && !RM.legacy);
+    if (modelDone) renderRoofRec(ctx, RM);
     const Lt = LVL(p, top);
     const ybCm = roofBaseCm(p, top, Lt);
     const yb = M(ybCm);
@@ -1917,13 +1981,13 @@
       if (!cover.flat || type === 'green') cover = N.MAT[type === 'green' ? 'roof-green' : 'roof-bitumen'];
       const topM = matOf(type === 'terrace' ? 'out-deck-grey' : cover.id);
       const slabTop = yb + 0.25;
-      for (const r of rects) {
+      if (!modelDone) for (const r of rects) {
         const pts = G.rectPts(r[0] - ext / 2, r[1] - ext / 2, r[2] - r[0] + ext, r[3] - r[1] + ext);
         const P = pts.map((q) => new T.Vector3(M(q[0]), slabTop, M(q[1])));
         roofSlab(batch, meta, P, 0.25, topM, matOf('raw-slab'), facM);
       }
       // parapetas / turėklai išilgai išorės kontūro
-      const loops = N.levelGeom(p, top).loops;
+      const loops = modelDone ? [] : N.levelGeom(p, top).loops;
       for (const loop of loops) {
         const n = loop.length;
         for (let i = 0; i < n; i++) {
@@ -1958,6 +2022,7 @@
       }
       return;
     }
+    if (modelDone) return;
 
     if (cover.flat) cover = N.MAT['roof-concrete-graphite'];
     const coverM = matOf(cover.id);
@@ -2100,7 +2165,8 @@
     const ext = p.settings.extWall;
     for (const L of ids) {
       if (L >= top) continue;
-      const polysL = N.levelPolys(p, L);
+      const polysAll = N.levelPolys(p, L);
+      const polysL = N.RoofGeo ? N.RoofGeo.freePolys(p, L) : polysAll;
       if (!polysL.length) continue;
       const polysU = N.levelPolys(p, L + 1);
       if (!polysU.length) continue;
@@ -2112,7 +2178,7 @@
       const facM = matOf(L >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade);
       const ground = L < 0;
       const topM = matOf(ground ? 'out-paving' : terr ? 'out-deck' : 'roof-bitumen');
-      const inL = (pt) => polysL.some((q) => G.inPoly(pt, q));
+      const inL = (pt) => polysAll.some((q) => G.inPoly(pt, q));
       for (const r of rects) {
         const P = G.rectPts(r[0], r[1], r[2] - r[0], r[3] - r[1]);
         // išplečiame ties išorinėmis kraštinėmis
@@ -3826,6 +3892,8 @@
   const ITEM_CACHE = new Map();
   function buildItems(ctx) {
     const { p, root } = ctx;
+    // InstancedMesh: išjungiama kelių spindulių renderiui (N.View3D.noInstancing = true)
+    const inst = N.View3D && N.View3D.noInstancing ? null : new Map();
     for (const it of p.items) {
       const def = N.ITEMS[it.cat];
       if (!def) continue;
@@ -3859,17 +3927,42 @@
         ITEM_CACHE.set(key, parts);
       }
       const grp = new T.Group();
-      for (const pt of parts) {
-        const m = new T.Mesh(pt.geo, pt.mat);
-        m.castShadow = !def.z && it.cat !== 'rug'; m.receiveShadow = true;
-        grp.add(m);
-      }
+      const stage = def.stairs ? 'interior' : def.outdoor ? 'landscape' : 'furniture';
+      const cast = !def.z && it.cat !== 'rug';
       grp.position.set(M(it.x), M(base), M(it.y));
       grp.rotation.y = -((it.rot || 0) * Math.PI) / 180;
-      const stage = def.stairs ? 'interior' : def.outdoor ? 'landscape' : 'furniture';
       Object.assign(grp.userData, { stage, level: li, part: 'item', ceilingItem: !!def.ceiling, pick: { kind: 'item', id: it.id } });
+      if (inst) {
+        // vienodos dalys piešiamos vienu kvietimu (InstancedMesh); grupė lieka pažymėjimo rėmeliui
+        grp.updateMatrix();
+        for (const pt of parts) {
+          const k = pt.geo.uuid + '|' + pt.mat.uuid + '|' + stage + '|' + li + '|' + (def.ceiling ? 1 : 0) + '|' + (cast ? 1 : 0);
+          let b = inst.get(k);
+          if (!b) inst.set(k, (b = { geo: pt.geo, mat: pt.mat, ud: { stage, level: li, part: 'item', ceilingItem: !!def.ceiling }, cast, mats: [], ids: [] }));
+          b.mats.push(grp.matrix.clone()); b.ids.push(it.id);
+          const proxy = new T.Mesh(pt.geo); proxy.visible = false; grp.add(proxy);
+        }
+        ctx.pick.set(it.id, grp);
+        continue;
+      }
+      for (const pt of parts) {
+        const m = new T.Mesh(pt.geo, pt.mat);
+        m.castShadow = cast; m.receiveShadow = true;
+        grp.add(m);
+      }
       root.add(grp);
       ctx.pick.set(it.id, grp);
+    }
+    if (inst) {
+      for (const b of inst.values()) {
+        const m = new T.InstancedMesh(b.geo, b.mat, b.mats.length);
+        b.mats.forEach((mx, i) => m.setMatrixAt(i, mx));
+        m.instanceMatrix.needsUpdate = true;
+        m.computeBoundingSphere && m.computeBoundingSphere();
+        m.castShadow = b.cast; m.receiveShadow = true;
+        Object.assign(m.userData, b.ud, { instIds: b.ids, pick: { kind: 'item', id: b.ids[0] } });
+        root.add(m);
+      }
     }
   }
 
@@ -4751,6 +4844,7 @@
         if (mat && mat.transparent && mat.opacity < 0.35 && !pk) continue;
         if (!pk) { if (h.object.userData.stage === 'ground') { sel = null; break; } continue; }
         if (pk.kind === 'wallbatch') sel = this._wallAt(h, pk.level);
+        else if (h.object.isInstancedMesh && h.object.userData.instIds && h.instanceId != null) sel = { kind: 'item', id: h.object.userData.instIds[h.instanceId] };
         else sel = { kind: pk.kind, id: pk.id };
         if (sel) break;
       }
@@ -5328,7 +5422,8 @@
             .map((l) => ({ l, d: (l.x - cp.x) ** 2 + (l.y - cp.y) ** 2 + (l.z - cp.z) ** 2 + (walk && l.level !== this.walk.level ? 900 : 0) }))
             .sort((a, b) => a.d - b.d).slice(0, 12).map((e) => e.l).forEach((l) => {
             const L = new T.PointLight('#ffcf98', l.power * k, 0, 2);
-            L.position.set(l.x, l.y, l.z);
+            // šviesa po gaubtu, ne jo viduje – kitaip ji sklinda tik atspindžiais ir vaizdas grūdėtas
+            L.position.set(l.x, l.y - (l.kind === 'ceil' ? 0.32 : l.kind === 'floor' ? 0.22 : l.kind === 'virt' ? 0.1 : 0), l.z);
             this.scene.add(L); temp.push(L);
           });
         }

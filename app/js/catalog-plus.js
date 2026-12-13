@@ -290,6 +290,7 @@
   it('dressing-table', { name: 'Tualetinis staliukas', grp: 'Miegamasis', w: 100, d: 45, h: 140, model: 'dressingTable', sym: 'desk', price: 'BAL-35', colors: WOOD, sockets: 1, wall: true, kw: 'kosmetinis veidrodis' });
   it('wardrobe-corner', { name: 'Kampinė spinta', grp: 'Miegamasis', w: 200, d: 200, h: 240, model: 'wardrobeL', sym: 'deskL', price: 'BAL-03', mult: 3.4, colors: WOOD, wall: true });
   it('closet-system', { name: 'Drabužinės lentynų sistema', grp: 'Miegamasis', w: 200, d: 50, h: 230, model: 'closetSystem', sym: 'wardrobe', price: 'BAL-36', perM: true, colors: WOOD, wall: true, kw: 'drabuzine' });
+  it('wardrobe-knee', { name: 'Žema spinta pastogei', grp: 'Miegamasis', w: 160, d: 60, h: 110, model: 'wardrobe', sym: 'wardrobe', price: 'BAL-03', perM: true, mult: 0.55, colors: WOOD, wall: true, kw: 'pastogė nuožulna mansarda' });
   it('bed-chest', { name: 'Skrynia lovos gale', grp: 'Miegamasis', w: 120, d: 45, h: 48, model: 'dresser', sym: 'rect', price: 'BAL-10', mult: 0.6, colors: WOOD });
   // Prieškambaris
   it('coat-rack', { name: 'Pastatoma kabykla', grp: 'Prieškambaris', w: 50, d: 50, h: 180, model: 'coatRack', sym: 'circle', price: 'BAL-37', colors: METAL.concat([['#c9a27a', 'Ąžuolas']]) });
@@ -388,6 +389,7 @@
   S('kit-base-low', [120, 180, 240, 300].map((w) => ({ k: String(w), name: (w / 100).toString().replace('.', ',') + ' m', w, d: 62 })));
   S('kit-island', [{ k: 's', name: '160×90', w: 160, d: 90, mult: 0.8 }, { k: 'm', name: '200×100', w: 200, d: 100, mult: 1 }, { k: 'l', name: '260×110', w: 260, d: 110, mult: 1.3 }]);
   S('shelf', [80, 120, 160, 200].map((w) => ({ k: String(w), name: w + ' cm', w, d: 35, mult: w / 120 })));
+  S('wardrobe-knee', [100, 160, 240].map((w) => ({ k: String(w), name: w + ' cm', w, d: 60 })));
   S('rug', [{ k: 's', name: '160×230', w: 160, d: 230, mult: 0.7 }, { k: 'm', name: '200×290', w: 200, d: 290, mult: 1.1 }, { k: 'l', name: '250×350', w: 250, d: 350, mult: 1.6 }, { k: 'r', name: 'Ø200', w: 200, d: 200, mult: 0.9 }]);
   S('car', [{ k: 'city', name: 'Mažas', w: 175, d: 400 }, { k: 'sedan', name: 'Sedanas', w: 185, d: 470 }, { k: 'suv', name: 'Visureigis', w: 200, d: 490, h: 175 }]);
   S('shower', [{ k: '90', name: '90×90', w: 90, d: 90, mult: 0.85 }, { k: '120', name: '120×90', w: 120, d: 90, mult: 1 }, { k: '140', name: '140×90', w: 140, d: 90, mult: 1.1 }, { k: '160', name: '160×90', w: 160, d: 90, mult: 1.2 }]);

@@ -17,7 +17,8 @@
     return false;
   }
 
-  function svgToPngBytes(svg, W, H) {
+  let UI_DPI = null;
+  function svgToPngBytes(svg, W, H, type) {
     return new Promise((res, rej) => {
       const img = new Image();
       img.onload = () => {
@@ -27,7 +28,7 @@
           const x = c.getContext('2d');
           x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
           x.drawImage(img, 0, 0, W, H);
-          c.toBlob(async (b) => { if (!b) return rej(new Error('PNG')); res(new Uint8Array(await b.arrayBuffer())); }, 'image/png');
+          c.toBlob(async (b) => { if (!b) return rej(new Error('PNG')); res(new Uint8Array(await b.arrayBuffer())); }, type || 'image/png', 0.92);
         } catch (e) { rej(e); }
       };
       img.onerror = () => rej(new Error('SVG'));
@@ -35,8 +36,40 @@
     });
   }
 
+  /* 300 dpi žymė faile: JPEG – JFIF APP0 (vienetai – coliai, tankis 300×300), PNG – pHYs dalis. */
+  function jfif300(u8) {
+    if (u8[0] !== 0xff || u8[1] !== 0xd8) return u8;
+    const app0 = u8[2] === 0xff && u8[3] === 0xe0 && String.fromCharCode(u8[6], u8[7], u8[8], u8[9]) === 'JFIF' && u8[10] === 0;
+    if (app0) { const o = u8.slice(); o[13] = 1; o[14] = 0x01; o[15] = 0x2c; o[16] = 0x01; o[17] = 0x2c; return o; }
+    const seg = new Uint8Array([0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x01, 0x01, 0x2c, 0x01, 0x2c, 0x00, 0x00]);
+    const o = new Uint8Array(u8.length + seg.length);
+    o.set(u8.subarray(0, 2)); o.set(seg, 2); o.set(u8.subarray(2), 2 + seg.length);
+    return o;
+  }
+  let CRC = null;
+  const crc32 = (b) => {
+    if (!CRC) { CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } }
+    let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0;
+  };
+  function png300(u8) {
+    // pHYs: 11811 taškų metre (= 300 dpi), įterpiama po IHDR
+    if (u8[1] !== 0x50 || u8[2] !== 0x4e) return u8;
+    const ppm = 11811;
+    const body = new Uint8Array(13);
+    body.set([0x70, 0x48, 0x59, 0x73]);
+    const dv = new DataView(body.buffer); dv.setUint32(4, ppm); dv.setUint32(8, ppm); body[12] = 1;
+    const chunk = new Uint8Array(21);
+    const cv = new DataView(chunk.buffer); cv.setUint32(0, 9); chunk.set(body, 4); cv.setUint32(17, crc32(body));
+    const at = 8 + 25; // parašas + IHDR
+    const o = new Uint8Array(u8.length + 21);
+    o.set(u8.subarray(0, at)); o.set(chunk, at); o.set(u8.subarray(at), at + 21);
+    return o;
+  }
+  UI_DPI = { jfif300, png300 };
+
   const UI = (N.DrawingsUI = {
-    app: null, tab: 'elev', side: 'S', sec: 'A', lvl: 0, zoom: 1, cur: null,
+    app: null, tab: 'elev', side: 'S', sec: 'A', lvl: 0, zoom: 1, cur: null, room: null,
+    color: (() => { try { return localStorage.getItem('drwColor') === '1'; } catch (e) { return false; } })(),
 
     state(p) {
       const D = N.Drawings;
@@ -69,11 +102,12 @@
       el.innerHTML = `<header class="drw-hd">
           <h2>Brėžiniai</h2>
           <div class="seg drw-tabs" role="tablist">
-            <button role="tab" data-tab="elev">Fasadai</button><button role="tab" data-tab="sect">Pjūviai</button><button role="tab" data-tab="plan">Planai su matmenimis</button>
+            <button role="tab" data-tab="elev">Fasadai</button><button role="tab" data-tab="sect">Pjūviai</button><button role="tab" data-tab="plan">Planai su matmenimis</button><button role="tab" data-tab="int">Išklotinės</button>
           </div>
           <div class="drw-act">
             <button class="btn sm" data-dl="svg" title="Šis lapas vektoriniu formatu">Atsisiųsti SVG</button>
-            <button class="btn sm" data-dl="png" title="Šis lapas A3, 300 dpi">Atsisiųsti PNG 300 dpi</button>
+            <button class="btn sm" data-dl="png" title="Šis lapas A3, 300 dpi">PNG 300 dpi</button>
+            <button class="btn sm" data-dl="jpg" title="Šis lapas A3, 300 dpi, JPEG (mažesnis failas)">JPG 300 dpi</button>
             <button class="btn sm pri" data-dl="dxf" title="Visi planai, fasadai ir pjūviai AutoCAD formatu">Atsisiųsti DXF</button>
             <button class="drw-x" data-close aria-label="Uždaryti" title="Uždaryti (Esc)"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
@@ -106,6 +140,21 @@
           h += `<button class="drw-card${this.side === s ? ' on' : ''}" data-side="${s}"><img alt="" src="${uri(c.svg)}"><span>${esc(D.sideName(s))}</span></button>`;
         });
         h += '</div>';
+        h += `<label class="f" style="margin-top:10px"><span><input type="checkbox" id="drw-color" ${this.color ? 'checked' : ''}> Spalvoti fasadai: medžiagų spalvos ir šešėliai 45°</span></label>`;
+      } else if (this.tab === 'int') {
+        const rooms = D.intRooms(p);
+        h += '<h3>Sienų išklotinės</h3><p class="mu">Kiekvienos sienos vaizdas iš patalpos vidaus: baldai ir įranga, plytelių aukštis, langai, durys ir matmenys. Plytelių klojėjams ir baldų gamintojams.</p>';
+        if (!rooms.length) h += '<div class="note">Plane nėra virtuvės, vonios ar WC. Pažymėkite patalpos tipą arba įdėkite virtuvės ar vonios įrangą.</div>';
+        else {
+          if (!rooms.some((r) => r.id === this.room)) this.room = rooms[0].id;
+          h += '<div class="drw-list">' + rooms.map((r) => `<button class="drw-card drw-lv${r.id === this.room ? ' on' : ''}" data-room="${esc(r.id)}"><span>${esc(r.name || 'Patalpa')}</span><small>${esc(N.levelName(r.level))} · ${N.roomNetArea(p, r).toFixed(1).replace('.', ',')} m²</small></button>`).join('') + '</div>';
+        }
+      } else if (this.tab === 'sect' && D.userSections(p).length) {
+        const us = D.userSections(p);
+        if (!us.some((s) => s.name === this.sec)) this.sec = us[0].name;
+        h += `<h3>Pjūviai</h3><p class="mu">Jūsų nubrėžtos pjūvio linijos (plane – įrankis „Pjūvio linija“). Rodyklės rodo žiūrėjimo kryptį; ją galima apversti pažymėjus liniją plane.</p>
+          <div class="drw-list">${us.map((s) => `<button class="drw-card drw-lv${this.sec === s.name ? ' on' : ''}" data-usec="${esc(s.name)}"><span>Pjūvis ${esc(s.name)}–${esc(s.name)}</span><small>${esc(D.lookName(s))}</small></button>`).join('')}</div>
+          <div class="drw-mini" id="drw-mini">${this.miniPlan(p, us.find((s) => s.name === this.sec))}</div>`;
       } else if (this.tab === 'sect') {
         const st = this.state(p);
         const sec = st[this.sec];
@@ -115,7 +164,8 @@
           <div class="f"><label>Pjūvio linija</label><div class="seg"><button data-axis="x" class="${sec.axis === 'x' ? 'on' : ''}">Horizontali (žiūrima į šiaurę)</button><button data-axis="y" class="${sec.axis === 'y' ? 'on' : ''}">Vertikali (žiūrima į vakarus)</button></div></div>
           <div class="f"><label for="drw-pos">Padėtis plane: <b id="drw-posv">${(sec.pos / 100).toFixed(2).replace('.', ',')} m</b></label><input type="range" id="drw-pos" min="${rng[0]}" max="${rng[1]}" step="5" value="${Math.max(rng[0], Math.min(rng[1], sec.pos))}"></div>
           <div class="row"><button class="btn sm" data-secdef="1">Per laiptus / per vidurį</button></div>
-          <div class="drw-mini" id="drw-mini">${this.miniPlan(p, sec)}</div>`;
+          <div class="drw-mini" id="drw-mini">${this.miniPlan(p, sec)}</div>
+          <p class="mu" style="font-size:12px">Savo pjūvio linijas (bet kuria kryptimi, A–A, B–B, C–C…) nubrėžkite plane įrankiu „Pjūvio linija“.</p>`;
       } else {
         const lv = p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length).sort((a, b) => b - a);
         h += '<h3>Planai su matmenimis</h3><p class="mu">Trys matmenų grandinės išorėje, vidaus matmenys, patalpų numeriai ir eksplikacija; stogo ir pamatų planai.</p><div class="drw-list">';
@@ -125,7 +175,7 @@
         h += card('found', 'Pamatų planas', (N.FOUNDATIONS || {})[p.exterior.foundation] || 'Pamatai su ašimis');
         h += '</div>';
       }
-      h += `<div class="note">DXF faile – pamatų, aukštų ir stogo planai, keturi fasadai ir abu pjūviai (sluoksniai: sienos, užpildas, angos, matmenys, tekstas, baldai, fasadai, pjūviai). Atidaromas AutoCAD, BricsCAD, LibreCAD ir kitose programose.</div>`;
+      h += `<div class="note">DXF faile – pamatų, aukštų ir stogo planai, keturi fasadai, pjūviai ir išklotinės (sluoksniai: sienos, užpildas, angos, matmenys, tekstas, baldai, fasadai, pjūviai). Atidaromas AutoCAD, BricsCAD, LibreCAD ir kitose programose.</div>`;
       side.innerHTML = h;
       this.renderSheet();
     },
@@ -137,14 +187,22 @@
       const bb = N.G.bbox(pts);
       const pad = Math.max(bb.w, bb.h) * 0.1;
       const vb = [bb.x0 - pad, bb.y0 - pad, bb.w + pad * 2, bb.h + pad * 2];
-      const line = sec.axis === 'x' ? `<line x1="${vb[0]}" y1="${sec.pos}" x2="${vb[0] + vb[2]}" y2="${sec.pos}"/>` : `<line x1="${sec.pos}" y1="${vb[1]}" x2="${sec.pos}" y2="${vb[1] + vb[3]}"/>`;
+      const fr = N.Drawings.secFrame(sec), P0 = [fr.v[0] * fr.d0, fr.v[1] * fr.d0], big = vb[2] + vb[3];
+      const hc = (vb[0] + vb[2] / 2) * fr.hx[0] + (vb[1] + vb[3] / 2) * fr.hx[1];
+      const A = [P0[0] + fr.hx[0] * (hc - big), P0[1] + fr.hx[1] * (hc - big)], B = [P0[0] + fr.hx[0] * (hc + big), P0[1] + fr.hx[1] * (hc + big)];
+      const line = `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`;
       return `<svg viewBox="${vb.join(' ')}" class="thumb">${N.drawLevel(p, li, { scale: 260 / vb[2], labels: false, noFurniture: true })}<g class="drw-cutline" style="stroke-width:${vb[2] / 120}">${line}</g></svg>`;
     },
 
     sheetArgs() {
       const p = this.app.p;
       if (this.tab === 'elev') return ['elev', this.side];
-      if (this.tab === 'sect') { const st = this.state(p); return ['sect', Object.assign({ name: this.sec }, st[this.sec])]; }
+      if (this.tab === 'int') return ['int', this.room || ((N.Drawings.intRooms(p)[0] || {}).id)];
+      if (this.tab === 'sect') {
+        const us = N.Drawings.userSections(p);
+        if (us.length) return ['sect', us.find((s) => s.name === this.sec) || us[0]];
+        const st = this.state(p); return ['sect', Object.assign({ name: this.sec }, st[this.sec])];
+      }
       if (this.lvl === 'roof' || this.lvl === 'found') return [this.lvl, 0];
       return ['plan', this.lvl];
     },
@@ -153,7 +211,7 @@
       const p = this.app.p;
       const [kind, arg] = this.sheetArgs();
       let r;
-      try { r = N.Drawings.sheetSVG(p, kind, arg); } catch (e) { console.error(e); document.getElementById('drw-sheet').innerHTML = '<p class="mu">Brėžinio sudaryti nepavyko.</p>'; return; }
+      try { r = N.Drawings.sheetSVG(p, kind, arg, { color: kind === 'elev' && this.color }); } catch (e) { console.error(e); document.getElementById('drw-sheet').innerHTML = '<p class="mu">Brėžinio sudaryti nepavyko.</p>'; return; }
       this.cur = { kind, arg, r };
       const box = document.getElementById('drw-sheet');
       box.innerHTML = `<img id="drw-img" alt="${esc(r.title)}" src="${uri(r.svg)}" draggable="false">`;
@@ -197,6 +255,11 @@
     },
 
     onInput(e) {
+      if (e.target.id === 'drw-color') {
+        this.color = e.target.checked;
+        try { localStorage.setItem('drwColor', this.color ? '1' : '0'); } catch (er) {}
+        return this.renderSheet();
+      }
       if (e.target.id !== 'drw-pos') return;
       const st = this.state(this.app.p);
       st[this.sec].pos = +e.target.value;
@@ -216,6 +279,8 @@
       if (d.side) { this.side = d.side; this.zoom = 1; return this.render(); }
       if (d.lvl != null && d.lvl !== '') { this.lvl = d.lvl === 'roof' || d.lvl === 'found' ? d.lvl : +d.lvl; this.zoom = 1; return this.render(); }
       if (d.sec) { this.sec = d.sec; return this.render(); }
+      if (d.usec) { this.sec = d.usec; this.zoom = 1; return this.render(); }
+      if (d.room) { this.room = d.room; this.zoom = 1; return this.render(); }
       if (d.axis) {
         const st = this.state(p);
         st[this.sec] = N.Drawings.defaultSection(p, d.axis);
@@ -245,9 +310,14 @@
         if (kind === 'svg') {
           const ok = await saveFile(app, `${base} – ${title}.svg`, '<?xml version="1.0" encoding="UTF-8"?>\n' + cur.r.svg, 'image/svg+xml');
           if (ok) app.toast('SVG paruoštas.');
+        } else if (kind === 'jpg') {
+          app.toast('Ruošiamas JPG 300 dpi…');
+          const bytes = UI_DPI.jfif300(await svgToPngBytes(cur.r.svg, 4961, 3508, 'image/jpeg'));
+          const ok = await saveFile(app, `${base} – ${title}.jpg`, bytes, 'image/jpeg');
+          if (ok) app.toast('JPG paruoštas (A3, 300 dpi).');
         } else {
           app.toast('Ruošiamas PNG 300 dpi…');
-          const bytes = await svgToPngBytes(cur.r.svg, 4961, 3508);
+          const bytes = UI_DPI.png300(await svgToPngBytes(cur.r.svg, 4961, 3508));
           const ok = await saveFile(app, `${base} – ${title}.png`, bytes, 'image/png');
           if (ok) app.toast('PNG paruoštas (A3, 300 dpi).');
         }
@@ -258,4 +328,5 @@
     },
   });
   UI._svgToPngBytes = svgToPngBytes;
+  UI._dpi = UI_DPI;
 })();

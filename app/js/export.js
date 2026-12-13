@@ -91,11 +91,13 @@
     ['apdaila', 'Patalpos, apdaila ir medžiagos'],
     ['fasadai', 'Fasadai'],
     ['pjuviai', 'Pjūviai ir pamatų planas'],
+    ['isklotines', 'Virtuvės ir vonios išklotinės'],
+    ['spalvoti', 'Spalvoti fasadai su šešėliais'],
     ['samata', 'Sąmata'],
     ['normos', 'Plotai, energija ir normos'],
     ['inzinerija', 'Inžinerinės sistemos'],
   ];
-  const DEF = { format: 'a4', galerija: true, planai: true, apdaila: true, fasadai: true, pjuviai: true, samata: true, normos: true, inzinerija: true };
+  const DEF = { format: 'a4', galerija: true, planai: true, apdaila: true, fasadai: true, pjuviai: true, isklotines: true, spalvoti: false, samata: true, normos: true, inzinerija: true };
   N.pdfOptions = () => { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem('pdfOpts') || '{}')); } catch (e) { return Object.assign({}, DEF); } };
   /** Parinkčių langas prieš eksportą. Grąžina parinktis arba null (atšaukta). */
   N.pdfDialog = (app) => new Promise((resolve) => {
@@ -584,12 +586,12 @@
       const D = N.Drawings, PXMM = A3 ? 4.6 : 5.5;
       const bw = box ? box.w : W - 2 * M, bh = box ? box.h : H - 40 * K;
       let S = 400;
-      for (const s of [50, 100, 150, 200, 250, 300, 400]) {
-        const r = D.contentSVG(p, kind, arg, { S: s, pxPerCm: 1, padMm: 1 });
+      for (const s of (kind === 'int' ? [20, 25] : []).concat([50, 100, 150, 200, 250, 300, 400])) {
+        const r = D.contentSVG(p, kind, arg, { S: s, pxPerCm: 1, padMm: 1, color: kind === 'elev' && opts.spalvoti });
         if ((r.w * 10) / s <= bw && (r.h * 10) / s <= bh) { S = s; break; }
       }
       if (!box) page(title, sub, tocName);
-      const r = D.contentSVG(p, kind, arg, { S, pxPerCm: (10 / S) * PXMM, padMm: 1 });
+      const r = D.contentSVG(p, kind, arg, { S, pxPerCm: (10 / S) * PXMM, padMm: 1, color: kind === 'elev' && opts.spalvoti });
       const iw = r.w / PXMM, ih = r.h / PXMM;
       const png = await svgToPng(r.svg, r.w, r.h, 0.8);
       const x = box ? box.x : M, y = box ? box.y : 28 * K;
@@ -615,12 +617,21 @@
         if (opts.pjuviai) {
           let first = true;
           for (const sec of D.sectionsFor(p)) {
-            await drawingPage('sect', sec, 'Pjūvis ' + sec.name + '–' + sec.name + (sec.axis === 'x' ? ' (žiūrima į šiaurę)' : ' (žiūrima į vakarus)'), subD + ' Pjūvio linijos – aukštų planuose.', first ? 'Pjūviai' : null);
+            await drawingPage('sect', sec, 'Pjūvis ' + sec.name + '–' + sec.name + ' (' + (D.lookName ? D.lookName(sec) : '') + ')', subD + ' Pjūvio linijos – aukštų planuose.', first ? 'Pjūviai' : null);
             first = false;
           }
           await drawingPage('found', 0, 'Pamatų planas', ((N.FOUNDATIONS || {})[p.exterior.foundation] || 'Pamatai') + '. Ašys ir matmenys milimetrais.', 'Pamatų planas');
         }
       } catch (e) { console.error('Brėžiniai PDF', e); }
+    }
+    if (N.Drawings && N.Drawings.intRooms && opts.isklotines) {
+      try {
+        let first = true;
+        for (const r of N.Drawings.intRooms(p)) {
+          await drawingPage('int', r.id, 'Išklotinės – ' + (r.name || 'patalpa'), 'Sienų vaizdai iš patalpos vidaus: įranga, plytelės, angos. Matmenys milimetrais, aukščiai nuo švarių grindų.', first ? 'Virtuvės ir vonios išklotinės' : null);
+          first = false;
+        }
+      } catch (e) { console.error('Išklotinės PDF', e); }
     }
 
     /* 8. Sąmata */

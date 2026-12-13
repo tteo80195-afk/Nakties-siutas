@@ -181,7 +181,7 @@
     const ibb = G.bbox(inner);
     const longE = ie.slice().sort((a, b) => b.L - a.L)[0];
     const R = {
-      p, r, type: r.type, area, inner, ie, doors, wins, zones, obst, placed: [], bb: ibb, longE,
+      p, r, type: r.type, area, inner, ie, doors, wins, zones, obst, placed: [], bb: ibb, longE, attic: !!ceilAt,
       minSide: Math.min(ibb.w, ibb.h), maxSide: Math.max(ibb.w, ibb.h),
       doorDist(pt) { return doors.length ? Math.min(...doors.map((d) => G.dist(d.c, pt))) : 999; },
       edgeWins(e) { return e.ops.filter((x) => x.o.kind === 'window' && (x.o.sill || 0) >= 40).length; },
@@ -207,7 +207,7 @@
           if (Z.owner && (allow.has(Z.owner) || Z.owner === opts.parent)) continue;
           if (Z.kind === 'door' || Z.kind === 'stairs') { if (!rug && overlap(P, Z.poly)) return why(Z.kind); }
           else if (Z.kind === 'win') { if (!rug && !opts.winOk && vOver(v, Z.v) && overlap(P, Z.poly)) return why('win'); }
-          else if (!rug && overlap(P, Z.poly)) return why('zone');
+          else if (!rug && !opts.useOk && v[0] < 100 && overlap(P, Z.poly)) return why('zone'); // sieniniai daiktai aukščiau 1 m ir užuolaidos naudojimo zonų netrukdo
         }
         const own = opts.zones ? opts.zones(o, w, d) : [];
         for (const z of own) {
@@ -672,7 +672,8 @@
           if (c) R.commit(c);
         }
       }
-      R.wall('wardrobe', { sizes: areaSizes(a, [[16, ['300', '250', '200']], [11, ['250', '200', '150']], [0, ['200', '150', '100']]]), zones: frontZone(75), score: (c) => cornerScore(c) * 0.5 - R.edgeWins(c.e) * 30 + c.dm.w * 0.2, optional: a < 8 });
+      const wd = R.wall('wardrobe', { sizes: areaSizes(a, [[16, ['300', '250', '200']], [11, ['250', '200', '150']], [0, ['200', '150', '100']]]), zones: frontZone(75), score: (c) => cornerScore(c) * 0.5 - R.edgeWins(c.e) * 30 + c.dm.w * 0.2, optional: a < 8 });
+      if (!wd && R.attic) kneeWardrobe(R);
       if (a >= 14) R.wall('dresser', { zones: frontZone(60), score: (c) => -c.e.items * 30, optional: true });
     },
     kids(R) {
@@ -686,7 +687,7 @@
         }
       }
       deskSet(R, ['120', '140']);
-      R.wall('wardrobe', { sizes: ['150', '100'], zones: frontZone(70), score: (c) => cornerScore(c) * 0.5 - R.edgeWins(c.e) * 30, optional: true });
+      if (!R.wall('wardrobe', { sizes: ['150', '100'], zones: frontZone(70), score: (c) => cornerScore(c) * 0.5 - R.edgeWins(c.e) * 30, optional: true }) && R.attic) kneeWardrobe(R);
       R.wall('kids-shelf', { zones: frontZone(50), score: (c) => -c.e.items * 30, optional: true });
       if (R.area >= 12) R.wall('toy-box', { zones: frontZone(50), score: cornerScore, optional: true });
     },
@@ -769,6 +770,13 @@
       R.center('yoga-mat', { optional: true });
     },
   };
+  /** Pastogėje, kur aukšta spinta netelpa, – žema spinta po nuožulnia lubų dalimi. */
+  function kneeWardrobe(R) {
+    const c = R.wallCands('wardrobe-knee', { sizes: ['240', '160', '100'], zones: frontZone(70), score: (c) => c.dm.w * 0.3 - R.edgeWins(c.e) * 30 + cornerScore(c) * 0.2, optional: true })[0];
+    if (!c) return null;
+    R.missing = R.missing.filter((m) => m !== 'wardrobe');
+    return R.commit(c);
+  }
   function deskSet(R, sizes) {
     const desk = R.wall('desk', { sizes, zones: frontZone(95), score: (c) => (R.edgeWins(c.e) ? 40 : 0) + (R.winUnder(c.e, c.s) ? 30 : 0) - R.edgeDoors(c.e) * 30 + cornerScore(c) * 0.1, optional: true });
     if (desk) {
@@ -780,7 +788,7 @@
     return desk;
   }
 
-  const MISS_W = { toilet: 160, 'kit-base': 200, bed160: 150, bed90: 150, sofa3: 120, dining6: 110 };
+  const MISS_W = { toilet: 160, 'kit-base': 200, bed160: 150, bed90: 150, sofa3: 220, dining6: 110 };
 
   /* ---------- Viešoji sąsaja ---------- */
   N.FURNISH_TYPES = Object.keys(PLANS).filter((k) => k[0] !== '_');
@@ -838,7 +846,7 @@
       for (const z of [0, w.o.sill || 0]) {
         if (z) o.z = z; else delete o.z;
         o.h = top - z;
-        const chk = R.check(o, cw, dm.d, o.h, { winOk: true });
+        const chk = R.check(o, cw, dm.d, o.h, { winOk: true, useOk: true });
         if (chk) { R.commit({ o, chk }); break; }
       }
     }

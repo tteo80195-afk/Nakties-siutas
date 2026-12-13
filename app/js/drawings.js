@@ -159,14 +159,15 @@
     const id = li >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
     return N.MAT[id] || { color: '#eeeeee', tex: 'plaster', name: '' };
   }
+  let COLOR = false; // „Spalvoti fasadai“: tikros medžiagų spalvos, ryškesni raštai ir 45° šešėliai
   function facFill(m) {
-    const base = mix(m.color, lum(m.color) < 0.35 ? 0.15 : 0.08);
-    const pat = { brick: 'brick', sidingH: 'sidH', sidingV: 'sidV', panel: 'panel', stone: 'stone', wood: 'sidH', block: 'brick' }[m.tex];
+    const base = COLOR ? m.color : mix(m.color, lum(m.color) < 0.35 ? 0.15 : 0.08);
+    const pat = { brick: 'brick', sidingH: 'sidH', sidingV: 'sidV', panel: 'panel', stone: 'stone', wood: 'sidH', block: 'brick' }[m.tex] || (COLOR && m.tex === 'plaster' ? 'plaster' : COLOR && m.tex === 'concrete' ? 'conc' : undefined);
     return { f: base, pat };
   }
   function roofFill(id) {
     const m = N.MAT[id] || { color: '#3b3f45', tex: 'rooftile' };
-    return { f: mix(m.color, lum(m.color) < 0.25 ? 0.22 : 0.08), pat: m.tex === 'rooftile' ? 'tile' : m.tex === 'seam' ? 'seam' : null };
+    return { f: COLOR ? m.color : mix(m.color, lum(m.color) < 0.25 ? 0.22 : 0.08), pat: m.tex === 'rooftile' ? 'tile' : m.tex === 'seam' ? 'seam' : null };
   }
 
   /* Išorės kontūrų briaunos su išoriniu poslinkiu t/2. */
@@ -674,7 +675,10 @@
     if (P2.length < 3) return;
     if (f.kind === 'win' || f.kind === 'door') {
       const hs = P2.map((q) => q[0]), zs = P2.map((q) => q[1]);
-      drawOpening(out, f, Math.min(...hs), Math.max(...hs), Math.min(...zs), Math.max(...zs), L);
+      const h0 = Math.min(...hs), h1 = Math.max(...hs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+      drawOpening(out, f, h0, h1, z0, z1, L);
+      // angokraščio šešėlis (viršus ir kairė), kai fasadas spalvotas
+      if (COLOR && !f.inner && h1 - h0 > 20) { const r = 10; out.pl([[h0, z1], [h1, z1], [h1, z1 - r], [h0 + r, z1 - r], [h0 + r, z0], [h0, z0]], 'none', SHADOW); }
       return;
     }
     out.pl(P2, f.st || 'view', { f: f.f, pat: f.pat, op: f.op, L: L || f.L });
@@ -686,6 +690,68 @@
   }
 
   /* ================= FASADAS ================= */
+  /* Spalvotas fasadas: paviršiai piešiami nuo tolimiausio; kiekvienam vertikaliam paviršiui (siena, cokolis, parapetas)
+     – arčiau esančių paviršių šešėliai, pastumti 45° kampu žemyn į dešinę per gylių skirtumą (šviesa iš viršaus kairės). */
+  const SHADOW = { f: '#16202c', op: 0.24, noDxf: true, L: 'FASADAI' };
+  function convex2(P) {
+    let sg = 0;
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], b = P[(i + 1) % P.length], c = P[(i + 2) % P.length];
+      const cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      if (Math.abs(cr) < 1e-6) continue;
+      if (sg && Math.sign(cr) !== sg) return false;
+      sg = Math.sign(cr);
+    }
+    return true;
+  }
+  function clipConvex(P, C) {
+    // Sutherland–Hodgman: P apkerpamas iškiliuoju C
+    const ccw = area2s(C) > 0;
+    let res = P;
+    for (let i = 0; i < C.length && res.length; i++) {
+      const a = C[i], b = C[(i + 1) % C.length];
+      const inside = (q) => { const cr = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]); return ccw ? cr >= -1e-7 : cr <= 1e-7; };
+      const nx = [];
+      for (let j = 0; j < res.length; j++) {
+        const p0 = res[j], p1 = res[(j + 1) % res.length], i0 = inside(p0), i1 = inside(p1);
+        if (i0) nx.push(p0);
+        if (i0 !== i1) {
+          const dx = p1[0] - p0[0], dy = p1[1] - p0[1], ex = b[0] - a[0], ey = b[1] - a[1];
+          const den = dx * ey - dy * ex;
+          if (Math.abs(den) > 1e-12) { const t = ((a[0] - p0[0]) * ey - (a[1] - p0[1]) * ex) / den; nx.push([p0[0] + dx * t, p0[1] + dy * t]); }
+        }
+      }
+      res = nx;
+    }
+    return res;
+  }
+  const area2s = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+  function drawShadowed(out, list, pr) {
+    const items = list.map(({ f }) => {
+      const P2 = projFace(f, pr), ds = f.P.map((q) => pr.d(q[0], q[1]));
+      return { f, P2, d: ds.reduce((a, b) => a + b, 0) / ds.length, dMax: Math.max(...ds), flat: Math.max(...ds) - Math.min(...ds) < 1 };
+    });
+    const recv = (it) => it.flat && (it.f.kind === 'wall' || it.f.kind === 'plinth' || it.f.kind === 'parapet') && convex2(it.P2);
+    const casters = items.filter((it) => it.f.kind !== 'win' && it.f.kind !== 'door' && it.f.kind !== 'rail');
+    let pend = [];
+    const flush = () => {
+      pend.forEach((B) => {
+        casters.forEach((C) => {
+          const dl = C.dMax - B.d;
+          if (dl < 3 || C === B) return;
+          const sh = clipConvex(C.P2.map((q) => [q[0] + dl, q[1] - dl]), B.P2);
+          if (sh.length >= 3 && Math.abs(area2s(sh)) > 4) out.pl(sh, 'none', SHADOW);
+        });
+      });
+      pend = [];
+    };
+    for (const it of items) {
+      if (pend.length && it.d > pend[0].d + 1) flush();
+      drawFace(out, it.f, it.P2, 'FASADAI');
+      if (recv(it)) pend.push(it);
+    }
+    flush();
+  }
   function elevationOut(p, side, S) {
     const out = new Out(S);
     const pr = PROJ[side];
@@ -711,10 +777,12 @@
       const P2 = projFace(f, pr).map((q) => [q[0], Math.min(q[1], TER)]);
       out.pl(P2, 'hid', { L: 'FASADAI' });
     });
-    for (const { f } of vis) {
-      if (f.base) continue;
-      drawFace(out, f, projFace(f, pr), 'FASADAI');
-    }
+    if (!COLOR) {
+      for (const { f } of vis) {
+        if (f.base) continue;
+        drawFace(out, f, projFace(f, pr), 'FASADAI');
+      }
+    } else drawShadowed(out, vis.filter((x) => !x.f.base), pr);
     out.ln([gx0, TER], [gx1, TER], 'gr', { L: 'FASADAI' });
 
     /* --- matmenys --- */
@@ -929,7 +997,7 @@
     };
     // pastogė (attic.js): perdanga tik virš horizontalių lubų, nuožulnios lubos – linija, sienos – iki stogo / lubų
     const AKs = N.Attic && N.Attic.info(p);
-    const secPt = (h) => (sec.axis === 'x' ? [h, sec.pos] : [sec.pos, -h]);
+    const secPt = (h) => [pr.v[0] * pr.d0 + pr.hx[0] * h, pr.v[1] * pr.d0 + pr.hx[1] * h]; // plano taškas pjūvio linijoje
     const atticLow = (li) => {
       if (!AKs || AKs.li !== li || !lvlIv[li]) return [];
       const res = [];
@@ -1483,7 +1551,7 @@
         const nm = sec.name || (i ? 'B' : 'A');
         const ext2 = out.u(12);
         const fr = secFrame(sec);
-        const hs = [[bb.x0, bb.y0], [bb.x1, bb.y0], [bb.x1, bb.y1], [bb.x0, bb.y1]].concat(sec.a ? [sec.a, sec.b] : []).map((q) => q[0] * fr.hx[0] + q[1] * fr.hx[1]);
+        const hs = [[bb.x0, bb.y0], [bb.x1, bb.y0], [bb.x1, bb.y1], [bb.x0, bb.y1]].map((q) => q[0] * fr.hx[0] + q[1] * fr.hx[1]);
         const P0 = [fr.v[0] * fr.d0, fr.v[1] * fr.d0];
         const at = (hh) => Y([P0[0] + fr.hx[0] * hh, P0[1] + fr.hx[1] * hh]);
         const A = at(Math.min(...hs) - ext2), B = at(Math.max(...hs) + ext2);
@@ -1780,6 +1848,345 @@
     return { out, info: { found } };
   }
 
+  /* ================= SIENŲ IŠKLOTINĖS (virtuvė, vonia) ================= */
+  const WET_GRP = { 'Virtuvė': 1, 'Vonia': 1 };
+  const INT_TYPES = { kitchen: 1, bath: 1, wc: 1, laundry: 1, sauna: 1 };
+  /** Patalpos, kurioms verta braižyti išklotines: virtuvės, vonios, WC, skalbyklos ir patalpos su virtuvės ar vonios įranga. */
+  DR.intRooms = (p) => p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3 && (INT_TYPES[r.type] ||
+    p.items.some((it) => it.level === r.level && N.ITEMS[it.cat] && WET_GRP[N.ITEMS[it.cat].grp] && !N.ITEMS[it.cat].stairs && G.inPoly([it.x, it.y], r.pts))))
+    .sort((a, b) => a.level - b.level || (INT_TYPES[a.type] ? 0 : 1) - (INT_TYPES[b.type] ? 0 : 1));
+  const tileOf = (r) => {
+    const t = N.ROOM_TYPES[r.type] || {};
+    if (r.tile) return r.tile;
+    if (!t.wet || r.type === 'sauna') return null;
+    return r.type === 'bath' ? { mat: 'tile-white-big', h: 'full' } : { mat: 'tile-white-big', h: 120 };
+  };
+  const tileSize = (m) => {
+    const mm = /(\d+(?:[.,]\d+)?)\s*×\s*(\d+(?:[.,]\d+)?)/.exec((m && m.name) || '');
+    if (!mm) return [20, 20];
+    const a = parseFloat(mm[1].replace(',', '.')), b = parseFloat(mm[2].replace(',', '.'));
+    return [Math.max(a, b), Math.min(a, b)];
+  };
+  // Vidinis patalpos kontūras: kraštinės pastumtos į vidų per pusę sienos storio
+  function roomInner(p, r) {
+    const g = N.levelGeom(p, r.level);
+    const P = r.pts, n = P.length;
+    const E = P.map((a, i) => {
+      const b = P[(i + 1) % n], L = G.dist(a, b) || 1;
+      const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+      let nIn = [-u[1], u[0]];
+      const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (!G.inPoly([m[0] + nIn[0] * 3, m[1] + nIn[1] * 3], P)) nIn = [-nIn[0], -nIn[1]];
+      let w = null;
+      for (const q of g.walls) {
+        if (q.kind === 'fence') continue;
+        const pa = G.proj(q.a, q.b, a), pb = G.proj(q.a, q.b, b), pm = G.proj(q.a, q.b, m);
+        if (pm.d < 2 && pm.t > -0.01 && pm.t < 1.01 && pa.d < 3 && pb.d < 3) { w = q; break; }
+      }
+      const t = w ? w.t : p.settings.intWall;
+      return { a, b, u, nIn, L, t, w, ext: !!(w && w.ext), o: [a[0] + nIn[0] * t / 2, a[1] + nIn[1] * t / 2] };
+    });
+    const inter = (e1, e2) => {
+      const d = e1.u[0] * e2.u[1] - e1.u[1] * e2.u[0];
+      if (Math.abs(d) < 1e-6) return [e2.o[0], e2.o[1]];
+      const dx = e2.o[0] - e1.o[0], dy = e2.o[1] - e1.o[1];
+      const s = (dx * e2.u[1] - dy * e2.u[0]) / d;
+      return [e1.o[0] + e1.u[0] * s, e1.o[1] + e1.u[1] * s];
+    };
+    E.forEach((e, i) => { e.A = inter(E[(i - 1 + n) % n], e); });
+    E.forEach((e, i) => { e.B = E[(i + 1) % n].A; e.W = G.dist(e.A, e.B); e.prev = E[(i - 1 + n) % n]; e.next = E[(i + 1) % n]; });
+    return { E, g };
+  }
+  // Baldų ir įrangos priekiai: x0..x1 – plotis, zb – apačia, H – aukštis (cm nuo grindų)
+  function drawFront(out, it, c, x0, x1, side, Hroom) {
+    const L = 'BALDAI', W = x1 - x0, m = (x0 + x1) / 2;
+    const dm = N.itemDims(it);
+    const col = it.color && /^#/.test(it.color) ? mix(it.color, 0.55) : '#ffffff';
+    const R = (a, b, c2, d, o) => out.rect(a, b, c2, d, (o && o.st) || 'view', Object.assign({ f: col, L }, o || {}));
+    const doors = (a, b, z0, z1, hz) => {
+      const nn = Math.max(1, Math.round((b - a) / 60)), dw = (b - a) / nn;
+      for (let i = 0; i < nn; i++) {
+        const xa = a + i * dw, xb = xa + dw;
+        R(xa + 0.3, z0, xb - 0.3, z1, { st: 'thin' });
+        const hx = i % 2 ? xa + 4 : xb - 4;
+        if (hz != null) out.ln([xa + dw * 0.3, hz], [xb - dw * 0.3, hz], 'view', { L, col: '#6b7079' });
+        else out.ln([hx, (z0 + z1) / 2 - 8], [hx, (z0 + z1) / 2 + 8], 'view', { L, col: '#6b7079' });
+      }
+    };
+    const z = it.z != null ? it.z : c.z != null ? c.z : 0;
+    const top = (h) => Math.min(Hroom - 2, h);
+    if (side && c.model === 'shower') { out.rect(x0, 0, x1, 4, 'view', { f: '#e4e6ea', L }); out.rect(x0, 4, x1, 200, 'hid', { L }); return; }
+    if (side) { // šonas
+      const zb = c.model === 'mirror' ? (it.z || c.z || 110) : c.model === 'towel' ? 50 : z;
+      R(x0, zb, x1, top(zb + dm.h));
+      if (c.model === 'kitchen' || c.model === 'kitchenLow') { out.rect(x0, 86, x1, 90, 'thin', { f: '#d9d4c7', L }); if (c.model === 'kitchen') { out.rect(x0, 10, x1, 86, 'thin', { f: col, L }); out.rect(x1 - 35, 145, x1, top(215), 'view', { f: col, L }); } }
+      return;
+    }
+    switch (c.model) {
+      case 'kitchen': case 'kitchenLow': case 'island': {
+        out.rect(x0 + 5, 0, x1 - 5, 10, 'thin', { f: '#6b7079', L });
+        doors(x0, x1, 10, 86, 80);
+        out.rect(x0 - 1, 86, x1 + 1, 90, 'view', { f: '#d9d4c7', L });
+        if (c.model === 'kitchen') {
+          doors(x0, x1, 145, top(Math.min(dm.h, 215)), 150);
+          // gartraukis virš vidurio
+          if (W >= 120) { out.pl([[m - 30, 145], [m + 30, 145], [m + 12, 175], [m - 12, 175]], 'view', { f: '#c9ccd1', L }); out.rect(m - 30, 140, m + 30, 145, 'thin', { f: '#9aa0a6', L }); }
+        }
+        break;
+      }
+      case 'kitchenTall': {
+        const h = top(dm.h);
+        out.rect(x0 + 5, 0, x1 - 5, 10, 'thin', { f: '#6b7079', L });
+        const half = W > 90 ? m : x1;
+        R(x0, 10, half, h, { st: 'thin' }); out.ln([half - 4, 90], [half - 4, 120], 'view', { L, col: '#6b7079' });
+        if (half < x1) {
+          R(half, 10, x1, 85, { st: 'thin' });
+          out.rect(half, 85, x1, 145, 'view', { f: '#2f3236', L }); out.rect(half + 6, 92, x1 - 6, 132, 'thin', { f: '#4a4f57', L });
+          out.rect(half, 145, x1, 185, 'view', { f: '#2f3236', L }); out.rect(half + 6, 150, x1 - 14, 180, 'thin', { f: '#4a4f57', L });
+          R(half, 185, x1, h, { st: 'thin' });
+        }
+        break;
+      }
+      case 'fridge': {
+        const h = top(dm.h);
+        R(x0, 0, x1, h); out.ln([x0, h * 0.62], [x1, h * 0.62], 'thin', { L });
+        out.ln([x0 + 6, h * 0.62 + 12], [x0 + 6, h * 0.62 + 50], 'view', { L, col: '#6b7079' });
+        out.ln([x0 + 6, h * 0.62 - 12], [x0 + 6, h * 0.62 - 50], 'view', { L, col: '#6b7079' });
+        break;
+      }
+      case 'toilet': {
+        out.rect(m - 25, 0, m + 25, 112, 'hid', { L });
+        out.pl([[m - 18, 40], [m + 18, 40], [m + 15, 26], [m + 8, 18], [m - 8, 18], [m - 15, 26]], 'view', { f: '#ffffff', L });
+        out.rect(m - 19, 40, m + 19, 43, 'thin', { f: '#ffffff', L });
+        out.rect(m - 12, 100, m + 12, 115, 'thin', { f: '#e4e6ea', L }); out.ln([m, 102], [m, 113], 'thin', { L });
+        break;
+      }
+      case 'vanity': {
+        R(x0, 45, x1, 80, { st: 'view' }); out.ln([x0 + 5, 62], [x1 - 5, 62], 'thin', { L });
+        out.rect(x0 - 1, 80, x1 + 1, 86, 'view', { f: '#ffffff', L });
+        const nb = W > 110 ? 2 : 1;
+        for (let k = 0; k < nb; k++) { const cx = x0 + (W * (k + 0.5)) / nb; out.pl([[cx - 2, 86], [cx - 2, 100], [cx + 9, 100], [cx + 9, 97], [cx + 2, 97], [cx + 2, 86]], 'thin', { f: '#c9ccd1', L }); }
+        break;
+      }
+      case 'shower': {
+        out.rect(x0, 0, x1, 4, 'view', { f: '#e4e6ea', L });
+        out.rect(x0 + 2, 4, x1 - 2, 200, 'hid', { L });
+        out.ln([x0 + 18, 95], [x0 + 18, 205], 'view', { L, col: '#6b7079' });
+        out.pl([[x0 + 10, 205], [x0 + 36, 205], [x0 + 32, 210], [x0 + 14, 210]], 'thin', { f: '#c9ccd1', L });
+        out.rect(x0 + 14, 105, x0 + 22, 115, 'thin', { f: '#c9ccd1', L });
+        break;
+      }
+      case 'bathtub': case 'bathFree': {
+        const h = dm.h || 58;
+        if (c.model === 'bathFree') out.pl([[x0, h], [x1, h], [x1 - 8, 12], [x1 - 22, 4], [x0 + 22, 4], [x0 + 8, 12]], 'view', { f: '#ffffff', L });
+        else { R(x0, 0, x1, h, { f: '#ffffff' }); out.rect(x0, 0, x1, 8, 'thin', { f: '#e4e6ea', L }); out.rect(x0 - 1, h - 4, x1 + 1, h, 'thin', { f: '#ffffff', L }); }
+        out.pl([[m - 2, h], [m - 2, h + 14], [m + 10, h + 14], [m + 10, h + 11], [m + 2, h + 11], [m + 2, h]], 'thin', { f: '#c9ccd1', L });
+        break;
+      }
+      case 'washer': {
+        const h = top(dm.h);
+        R(x0, 0, x1, h, { f: '#ffffff' }); out.ln([x0, h - 12], [x1, h - 12], 'thin', { L });
+        out.pl(circ([m, (h - 12) / 2 + 4], Math.min(W, h) * 0.3, 24), 'thin', { f: '#e4e6ea', L });
+        out.rect(x0 + 4, h - 9, x0 + 16, h - 3, 'thin', { f: '#ffffff', L });
+        break;
+      }
+      case 'towel': {
+        out.ln([x0 + 3, 50], [x0 + 3, 160], 'view', { L }); out.ln([x1 - 3, 50], [x1 - 3, 160], 'view', { L });
+        for (let zz = 56; zz < 158; zz += 12) out.ln([x0 + 3, zz], [x1 - 3, zz], 'thin', { L });
+        break;
+      }
+      case 'mirror': {
+        const zb = it.z || c.z || 110, h = Math.min(dm.h, Hroom - zb - 5);
+        out.rect(x0, zb, x1, zb + h, 'view', { f: '#e8f1f8', L });
+        out.ln([x0 + W * 0.2, zb + h * 0.75], [x0 + W * 0.4, zb + h * 0.92], 'thin', { L, col: '#9bb5c9' });
+        break;
+      }
+      case 'socket': {
+        out.rect(m - 4, z - 4, m + 4, z + 4, 'thin', { f: '#ffffff', L: 'ANGOS' });
+        if (c.sym === 'switch') out.ln([m - 2, z + 2], [m + 2, z - 2], 'thin', { L: 'ANGOS' }); else out.pl(circ([m, z], 2.2, 12), 'thin', { f: 'none', L: 'ANGOS' });
+        break;
+      }
+      case 'wardrobe': case 'shelf': case 'dresser': case 'boiler': case 'desk': case 'nightstand': {
+        const h = top(z + dm.h);
+        if (c.model === 'desk') { out.rect(x0, 72, x1, 75, 'view', { f: col, L }); out.ln([x0 + 3, 0], [x0 + 3, 72], 'view', { L }); out.ln([x1 - 3, 0], [x1 - 3, 72], 'view', { L }); break; }
+        doors(x0, x1, z, h, null);
+        break;
+      }
+      default: {
+        const h = top(z + dm.h);
+        R(x0, z, x1, h, { st: 'thin' });
+      }
+    }
+  }
+  /** Vienos sienos išklotinė į out; ox – poslinkis. Grąžina {w, h}. */
+  function wallElev(out, p, r, e, k, ox, oy, g, Hroom, slab) {
+    const L = 'PJUVIAI';
+    const right = [e.nIn[1], -e.nIn[0]]; // žiūrint į sieną iš patalpos – dešinė
+    const hA = e.A[0] * right[0] + e.A[1] * right[1], hB = e.B[0] * right[0] + e.B[1] * right[1];
+    const h0 = Math.min(hA, hB), W = Math.abs(hB - hA);
+    const H = (q) => q[0] * right[0] + q[1] * right[1] - h0;
+    const X = (x) => ox + x, Z = (z) => oy + z;
+    const leftE = hA < hB ? e.prev : e.next, rightE = hA < hB ? e.next : e.prev;
+    const tile = tileOf(r), tm = tile && (N.MAT[tile.mat] || N.MAT['tile-white-big']);
+    const tH = tile ? (tile.h === 'full' ? Hroom : Math.min(Hroom, +tile.h || 0)) : 0;
+    // fonas
+    out.rect(X(0), Z(0), X(W), Z(Hroom), 'none', { f: '#ffffff', L });
+    // angos šioje sienoje
+    const ops = [];
+    g.openings.forEach((x) => {
+      if (!x.wall || x.wall !== e.w) return;
+      const fr = N.openingFrame(x);
+      const c = H(fr.c);
+      if (c < -x.o.w / 2 || c > W + x.o.w / 2) return;
+      const sill = Math.max(0, x.o.sill || 0);
+      ops.push({ o: x.o, a: Math.max(0, c - x.o.w / 2), b: Math.min(W, c + x.o.w / 2), z0: sill, z1: Math.min(Hroom, sill + x.o.h) });
+    });
+    // baldai prie sienos
+    const its = [];
+    p.items.forEach((it) => {
+      const c = N.ITEMS[it.cat];
+      if (!c || it.level !== r.level || c.stairs || c.ceiling || c.outdoor) return;
+      if (!G.inPoly([it.x, it.y], r.pts)) return;
+      const dm = N.itemDims(it);
+      const F = G.itemPts(it, dm.w, dm.d);
+      const dist = Math.min(...F.map((q) => (q[0] - e.A[0]) * e.nIn[0] + (q[1] - e.A[1]) * e.nIn[1]));
+      if (dist > 30) return;
+      const hs = F.map(H);
+      const a = Math.max(0, Math.min(...hs)), b = Math.min(W, Math.max(...hs));
+      if (b - a < 3) return;
+      const ang = ((it.rot || 0) * Math.PI) / 180, dax = [-Math.sin(ang), Math.cos(ang)];
+      const side = Math.abs(dax[0] * e.nIn[0] + dax[1] * e.nIn[1]) < 0.7;
+      its.push({ it, c, a, b, side, dist });
+    });
+    // plytelės
+    const tileIv = [];
+    if (tH > 0) tileIv.push([0, W, 0, tH, tm]);
+    its.forEach((x) => { if (!x.side && (x.c.model === 'kitchen' || x.c.model === 'kitchenLow')) tileIv.push([x.a, x.b, 90, x.c.model === 'kitchen' ? 145 : 150, N.MAT['tile-white-metro'] || tm, true]); });
+    tileIv.forEach(([a, b, z0, z1, m]) => {
+      const [tw, th] = tileSize(m);
+      out.rect(X(a), Z(z0), X(b), Z(z1), 'none', { f: mix((m && m.color) || '#f1f0ed', 0.35), L });
+      for (let zz = z0 + th; zz < z1 - 0.5; zz += th) out.ln([X(a), Z(zz)], [X(b), Z(zz)], 'thin', { L, col: '#b9bec5' });
+      let row = 0;
+      for (let zz = z0; zz < z1 - 0.5; zz += th, row++) {
+        const sh = row % 2 ? tw / 2 : 0;
+        for (let xx = a + sh + tw; xx < b - 0.5; xx += tw) out.ln([X(xx), Z(zz)], [X(xx), Z(Math.min(z1, zz + th))], 'thin', { L, col: '#b9bec5' });
+      }
+      if (z1 < Hroom - 1) out.ln([X(a), Z(z1)], [X(b), Z(z1)], 'view', { L });
+    });
+    // angos
+    ops.forEach((q) => {
+      out.rect(X(q.a), Z(q.z0), X(q.b), Z(q.z1), 'view', { f: '#ffffff', L: 'ANGOS' });
+      if (q.o.kind === 'window') {
+        out.rect(X(q.a + 5), Z(q.z0 + 5), X(q.b - 5), Z(q.z1 - 5), 'thin', { f: '#e8f1f8', L: 'ANGOS' });
+        if (q.z0 > 5) out.rect(X(q.a - 2), Z(q.z0 - 3), X(q.b + 2), Z(q.z0), 'thin', { f: '#ffffff', L: 'ANGOS' });
+      } else {
+        out.rect(X(q.a + 4), Z(q.z0), X(q.b - 4), Z(q.z1 - 4), 'thin', { f: mix(q.o.color || '#f5f5f2', 0.2), L: 'ANGOS' });
+        const hx = q.o.hinge === 'r' ? q.a + 10 : q.b - 10;
+        out.ln([X(hx), Z(100)], [X(hx + (hx > (q.a + q.b) / 2 ? -9 : 9)), Z(100)], 'view', { L: 'ANGOS' });
+      }
+    });
+    // baldai: šonai pirmiau, priekiai virš jų
+    its.sort((u, v) => (u.side ? 0 : 1) - (v.side ? 0 : 1) || v.dist - u.dist).forEach((x) => {
+      const sub = new Out(out.S);
+      drawFront(sub, x.it, x.c, x.a, x.b, x.side, Hroom);
+      sub.a.forEach((pr) => { if (pr.t === 'pl') pr.pts = pr.pts.map((q) => [X(q[0]), Z(q[1])]); else { pr.x = X(pr.x); pr.y = Z(pr.y); } out.a.push(pr); });
+    });
+    // kontūras: grindys, lubos, gretimos sienos (pjūvis)
+    const tl = leftE.t, tr = rightE.t;
+    const wallPat = (ee) => (ee.ext ? 'block' : (p.exterior.partition === 'SIE-06' ? 'hatch45' : null));
+    out.rect(X(-tl), Z(-12), X(0), Z(Hroom + slab), 'cut', { f: leftE.ext ? '#6b7079' : '#b3b7bd', pat: wallPat(leftE), L });
+    out.rect(X(W), Z(-12), X(W + tr), Z(Hroom + slab), 'cut', { f: rightE.ext ? '#6b7079' : '#b3b7bd', pat: wallPat(rightE), L });
+    out.rect(X(-tl), Z(-12), X(W + tr), Z(0), 'cut', { f: '#9ba0a8', pat: 'conc', L });
+    out.rect(X(-tl), Z(Hroom), X(W + tr), Z(Hroom + slab), 'cut', { f: '#9ba0a8', pat: 'conc', L });
+    out.rect(X(0), Z(0), X(W), Z(Hroom), 'view', { L });
+    // pastogė: virš nuožulnių lubų – stogo konstrukcija (attic.js profilis)
+    const AK = N.Attic && N.Attic.info(p);
+    let topMax = Hroom, pMin = Hroom;
+    if (AK && AK.li === r.level) {
+      const pf = N.Attic.wallProfile(p, e.A, e.B, 0, Hroom, 0, e.W, 'ceil').map((q) => [hA < hB ? q.s : e.W - q.s, q.top]).sort((u, v) => u[0] - v[0]);
+      if (pf.some((q) => q[1] < Hroom - 1)) {
+        const poly = pf.map((q) => [X(Math.max(0, Math.min(W, q[0]))), Z(q[1])]).concat([[X(W), Z(Hroom + slab)], [X(0), Z(Hroom + slab)]]);
+        out.pl(poly, 'none', { f: '#f1e6a6', pat: 'ins', L });
+        out.pl(pf.map((q) => [X(Math.max(0, Math.min(W, q[0]))), Z(q[1])]), 'cut', { c: false, L });
+        topMax = Math.max(...pf.map((q) => q[1])); pMin = Math.min(...pf.map((q) => q[1]));
+        out.tx(X(W / 2), Z(Math.min(Hroom, topMax) + out.u(2)), 'nuožulnios lubos', { h: 1.8, L: 'TEKSTAS', col: '#5d6573', halo: true });
+      }
+    }
+    // matmenys
+    const tkH = [0, W];
+    ops.forEach((q) => tkH.push(q.a, q.b));
+    const tkI = [0, W];
+    its.forEach((x) => { if (!x.side && x.c.model !== 'socket') tkI.push(x.a, x.b); });
+    if (tkI.length > 2) chain(out, tkI.map(X), { dir: 'h', at: Z(-12 - out.u(6)), from: Z(-12 - out.u(1)), side: -1 });
+    chain(out, tkH.map(X), { dir: 'h', at: Z(-12 - out.u(tkI.length > 2 ? 13 : 6)), from: Z(-12 - out.u(1)), side: -1 });
+    // vertikalios žymos pagal svarbą; per arti esančios praleidžiamos
+    const cand = [0, Hroom];
+    ops.forEach((q) => { if (q.z0 > 1) cand.push(q.z0); cand.push(q.z1); });
+    if (pMin < Hroom - 1) cand.push(pMin);
+    if (tH > 0 && tH < Math.min(Hroom, topMax) - 1) cand.push(tH);
+    if (its.some((x) => !x.side && /^kitchen|island/.test(x.c.model))) cand.push(90, ...(its.some((x) => !x.side && x.c.model === 'kitchen') ? [145] : []));
+    const tkV = [];
+    cand.forEach((z) => { if (!tkV.some((v) => Math.abs(v - z) < out.u(3.4))) tkV.push(z); });
+    chain(out, tkV.map(Z), { dir: 'v', at: X(W + tr + out.u(7)), from: X(W + tr + out.u(1)), side: 1 });
+    // pavadinimas ir pastabos
+    const f = [-e.nIn[0], -e.nIn[1]];
+    const ang = (Math.atan2(-f[1], f[0]) * 180) / Math.PI;
+    const wn = ['rytinė', 'šiaurės rytų', 'šiaurinė', 'šiaurės vakarų', 'vakarinė', 'pietvakarių', 'pietinė', 'pietryčių'][((Math.round(ang / 45) % 8) + 8) % 8];
+    const ty = Z(Hroom + slab + out.u(5));
+    out.pl(circ([X(out.u(3)), ty + out.u(1)], out.u(3), 18), 'view', { f: '#ffffff', L: 'TEKSTAS' });
+    out.tx(X(out.u(3)), ty, String(k + 1), { h: TXT.m, b: true });
+    out.tx(X(out.u(8)), ty, (e.ext ? 'Išorinė' : 'Vidinė') + ' siena · ' + wn + (e.ext ? '' : ''), { h: TXT.m, a: 'start', b: true, L: 'TEKSTAS' });
+    if (tile && tH > 0 && W > out.u(40)) out.tx(X(out.u(2)), Z(Math.min(tH, pMin) - out.u(3.5)), 'Plytelės ' + ((tm && tm.short) || '').toLowerCase() + ', iki ' + mmTxt(tH), { h: 1.8, a: 'start', L: 'TEKSTAS', col: '#2f3236', halo: true });
+    return { w: W + tl + tr, h: Hroom + slab + 12 };
+  }
+  function intElevOut(p, rid, S) {
+    const out = new Out(S);
+    const r = p.rooms.find((q) => q.id === rid) || DR.intRooms(p)[0];
+    if (!r) { out.tx(0, 0, 'Nėra virtuvės ar vonios patalpų', { h: TXT.l }); return { out, info: {} }; }
+    const Lv = LVL(p, r.level), Hroom = Lv.height, slab = Lv.slab;
+    const { E, g } = roomInner(p, r);
+    const walls = E.map((e, k) => ({ e, k })).filter((x) => x.e.W > 30);
+    const gapX = out.u(26), rowH = Hroom + slab + 12 + out.u(36);
+
+    // schema
+    const kp = r.pts;
+    const bb = G.bbox(kp);
+    const ks = Math.min(1, (Hroom * 0.9) / Math.max(bb.w, bb.h));
+    const kx0 = -(bb.w * ks) - out.u(24), ky0 = 0;
+    const KP = (q) => [kx0 + (q[0] - bb.x0) * ks, ky0 + (bb.y1 - q[1]) * ks];
+    out.pl(kp.map(KP), 'cut', { f: mix((N.ROOM_TYPES[r.type] || {}).c || '#eeeeee', 0.4), L: 'PJUVIAI' });
+    p.items.forEach((it) => {
+      const c = N.ITEMS[it.cat];
+      if (!c || it.level !== r.level || c.stairs || c.ceiling || c.outdoor || c.model === 'socket' || !G.inPoly([it.x, it.y], r.pts)) return;
+      const dm = N.itemDims(it);
+      out.pl(G.itemPts(it, dm.w, dm.d).map(KP), 'thin', { f: '#ffffff', L: 'BALDAI' });
+    });
+    walls.forEach(({ e, k }) => {
+      const m = [(e.A[0] + e.B[0]) / 2 + e.nIn[0] * 30 / ks, (e.A[1] + e.B[1]) / 2 + e.nIn[1] * 30 / ks];
+      const c = KP(m);
+      out.pl(circ(c, out.u(2.6), 16), 'view', { f: '#ffffff', L: 'TEKSTAS' });
+      out.tx(c[0], c[1] - out.u(0.9), String(k + 1), { h: TXT.s, b: true });
+      // žiūrėjimo rodyklė link sienos
+      const tip = KP([(e.A[0] + e.B[0]) / 2 + e.nIn[0] * 10 / ks, (e.A[1] + e.B[1]) / 2 + e.nIn[1] * 10 / ks]);
+      const dx = tip[0] - c[0], dy = tip[1] - c[1], dl = Math.hypot(dx, dy) || 1;
+      const ux = dx / dl, uy = dy / dl, s0 = out.u(2.6), s1 = Math.max(s0 + out.u(1.5), dl);
+      out.pl([[c[0] + ux * s1, c[1] + uy * s1], [c[0] + ux * s0 - uy * out.u(1.3), c[1] + uy * s0 + ux * out.u(1.3)], [c[0] + ux * s0 + uy * out.u(1.3), c[1] + uy * s0 - ux * out.u(1.3)]], 'thin', { f: '#111317', L: 'TEKSTAS' });
+    });
+    const area = N.roomNetArea(p, r);
+    out.tx(kx0, ky0 - out.u(7), (r.name || 'Patalpa') + ' · ' + area.toFixed(1).replace('.', ',') + ' m²', { h: TXT.m, a: 'start', b: true, L: 'TEKSTAS' });
+    out.tx(kx0, ky0 - out.u(11), 'Schema be mastelio · h = ' + (Hroom / 100).toFixed(2).replace('.', ',') + ' m', { h: 1.8, a: 'start', L: 'TEKSTAS', col: '#5d6573' });
+    // sienos dedamos eilėmis, kol telpa į A3 braižymo plotį (schema – pirmos eilės kairėje)
+    const limit = out.u(325) - (bb.w * ks + out.u(24));
+    let x = 0, rr = 0;
+    walls.forEach(({ e, k }) => {
+      const w = e.W + e.prev.t + e.next.t + out.u(12);
+      if (x > 0 && x + w > limit) { x = 0; rr++; }
+      wallElev(out, p, r, e, k, x + e.prev.t, -rr * rowH, g, Hroom, slab);
+      x += w + gapX;
+    });
+    return { out, info: { room: r } };
+  }
+
   /* ================= SVG ================= */
   function patDefs(S) {
     const k = S / 100; // tankumą laikome pastovų popieriuje
@@ -1798,6 +2205,7 @@ ${P('block', 25, 25, '<path d="M0 25L25 0" stroke="rgba(255,255,255,.35)" stroke
 ${P('ins', 20, 20, '<path d="M0 10Q5 0 10 10T20 10" stroke="rgba(120,90,20,.6)" stroke-width="1" fill="none"/>')}
 ${P('hatch45', 12, 12, '<path d="M0 12L12 0M-3 3L3 -3M9 15L15 9" stroke="rgba(0,0,0,.45)" stroke-width="0.7"/>')}
 ${P('dots', 14, 14, '<circle cx="3.5" cy="3.5" r="0.9" fill="rgba(0,0,0,.4)"/><circle cx="10.5" cy="10.5" r="0.9" fill="rgba(0,0,0,.4)"/>')}
+${P('plaster', 18, 18, '<circle cx="4" cy="5" r="0.7" fill="rgba(0,0,0,.18)"/><circle cx="13" cy="12" r="0.6" fill="rgba(0,0,0,.15)"/><circle cx="9" cy="16" r="0.5" fill="rgba(255,255,255,.35)"/>')}
 ${P('gravel', 20, 20, '<circle cx="5" cy="6" r="2" fill="none" stroke="rgba(0,0,0,.35)"/><circle cx="15" cy="15" r="2.5" fill="none" stroke="rgba(0,0,0,.35)"/>')}
 </defs>`;
   }
@@ -1868,16 +2276,17 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   const SCALES = [50, 100, 150, 200, 250, 300, 400];
   const AREA = { x0: 24, y0: 14, x1: 406, y1: 240 }; // A3 lapo braižymo zona (mm)
 
-  function build(kind, p, arg, S) {
-    if (kind === 'elev') return elevationOut(p, arg, S);
+  function build(kind, p, arg, S, o) {
+    if (kind === 'elev') { COLOR = !!(o && o.color); try { return elevationOut(p, arg, S); } finally { COLOR = false; } }
+    if (kind === 'int') return intElevOut(p, arg, S);
     if (kind === 'sect') return sectionOut(p, arg, S);
     if (kind === 'roof') return roofPlanOut(p, S);
     if (kind === 'found') return foundPlanOut(p, S);
     return planOut(p, arg, S, { geometry: false, walls: true, sections: DR.sectionsFor(p) });
   }
-  function pickScale(kind, p, arg, area) {
-    for (const S of SCALES) {
-      const { out } = build(kind, p, arg, S);
+  function pickScale(kind, p, arg, area, o) {
+    for (const S of kind === 'int' ? [20, 25].concat(SCALES) : SCALES) {
+      const { out } = build(kind, p, arg, S, o);
       const bb = out.bbox();
       const k = 10 / S;
       if (bb.w * k <= area.w && bb.h * k <= area.h) return S;
@@ -1900,13 +2309,14 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
     if (kind === 'sect') return 'Pjūvis ' + (arg.name || 'A') + '–' + (arg.name || 'A');
     if (kind === 'roof') return 'Stogo planas';
     if (kind === 'found') return 'Pamatų planas';
+    if (kind === 'int') { const r = p.rooms.find((q) => q.id === arg); return 'Sienų išklotinės – ' + ((r && r.name) || 'patalpa'); }
     return N.levelName(arg) + ' – planas su matmenimis';
   }
 
   /** Turinio SVG be lapo rėmelio (PDF, miniatiūros). */
   DR.contentSVG = (p, kind, arg, opts = {}) => {
     const S = opts.S || 100;
-    const r = build(kind, p, arg, S);
+    const r = build(kind, p, arg, S, opts);
     const out = r.out;
     let body = primsSVG(out);
     let bb = out.bbox();
@@ -1924,8 +2334,8 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   /** A3 lapas su rėmeliu ir spaudu. Grąžina {svg, w:420, h:297 (mm), S}. */
   DR.sheetSVG = (p, kind, arg, opts = {}) => {
     const area = { w: AREA.x1 - AREA.x0, h: AREA.y1 - AREA.y0 };
-    const S = opts.S || pickScale(kind, p, arg, area);
-    const r = build(kind, p, arg, S);
+    const S = opts.S || pickScale(kind, p, arg, area, opts);
+    const r = build(kind, p, arg, S, opts);
     const out = r.out;
     let body = primsSVG(out);
     let bb = out.bbox();
@@ -1967,6 +2377,13 @@ ${notes}${tb}</svg>`;
       lines.push('Stogas: ' + (rt ? rt.name : '') + (rt && !rt.flat ? ', nuolydis ' + p.roof.pitch + '°, iškyša ' + (p.roof.overhang != null ? p.roof.overhang : 50) + ' cm' : '') + '. Danga: ' + (rt && rt.flat ? (p.roof.type === 'green' ? 'žalias stogas' : 'bituminė membrana') : cov ? cov.name : ''));
       lines.push('Rodyklės – vandens nuotėkio kryptis. Punktyru – išorinių sienų kontūras po stogu.');
       lines.push('Lietvamzdžiai – kas ≤ 10 m karnizo; stoglangiai ir frontonėliai – pagal 3D modelį.');
+    } else if (kind === 'int' && info && info.room) {
+      const r = info.room, tl = tileOf(r), tm = tl && N.MAT[tl.mat];
+      const Lv = LVL(p, r.level);
+      lines.push('Patalpa: ' + (r.name || '') + ', ' + N.levelName(r.level).toLowerCase() + ', grindys–lubos ' + Lv.height * 10 + ' mm. Aukščiai – nuo švarių grindų.');
+      const kit = p.items.some((it) => it.level === r.level && N.ITEMS[it.cat] && /^kitchen/.test(N.ITEMS[it.cat].model || '') && G.inPoly([it.x, it.y], r.pts));
+      lines.push((tl ? 'Sienų plytelės: ' + (tm ? tm.name : '') + ', iki ' + (tl.h === 'full' ? 'lubų' : tl.h * 10 + ' mm') : 'Sienos: ' + ((N.MAT[r.wall || (N.ROOM_TYPES[r.type] || {}).wall] || {}).name || 'dažytos')) + (kit ? '; virtuvės prijuostė – plytelės 900…1450 mm.' : '.'));
+      lines.push('Baldai ir įranga – pagal planą; pastatoma vieta tikslinama baldų gamintojo. Rozetės ir jungikliai – pagal elektros planą.');
     } else if (kind === 'found') {
       const fd = p.exterior.foundation || 'PAM-01';
       lines.push('Pamatai: ' + ((N.FOUNDATIONS || {})[fd] || '') + (fd === 'PAM-01' ? ' – g/b juosta ' + p.settings.extWall * 10 + ' mm, padas +150 mm į abi puses (punktyru), pado altitudė −1,500' : fd === 'PAM-02' ? ' – g/b plokštė 100 mm ant 300 mm EPS, sustorinti kraštai po sienomis (punktyru), pagrindas – sutankinta skalda' : ' – poliai Ø300, ilgis ~4,5 m, žingsnis ≤ 2,5 m; g/b rostverkas po sienomis'));
@@ -2016,6 +2433,7 @@ ${t(x + w - 2, y + 6.6, date, 2.4, false, '#5d6573').replace('<text ', '<text te
     if (levelsWithRooms(p).some((li) => li >= 0)) L.push({ kind: 'roof', arg: 0 });
     DR.SIDES.forEach((s) => L.push({ kind: 'elev', arg: s }));
     DR.sectionsFor(p).forEach((s) => L.push({ kind: 'sect', arg: s }));
+    DR.intRooms(p).forEach((r) => L.push({ kind: 'int', arg: r.id }));
     return L;
   };
 

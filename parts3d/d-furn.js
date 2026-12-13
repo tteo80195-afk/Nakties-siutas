@@ -1355,6 +1355,8 @@
   const ITEM_CACHE = new Map();
   function buildItems(ctx) {
     const { p, root } = ctx;
+    // InstancedMesh: išjungiama kelių spindulių renderiui (N.View3D.noInstancing = true)
+    const inst = N.View3D && N.View3D.noInstancing ? null : new Map();
     for (const it of p.items) {
       const def = N.ITEMS[it.cat];
       if (!def) continue;
@@ -1388,17 +1390,42 @@
         ITEM_CACHE.set(key, parts);
       }
       const grp = new T.Group();
-      for (const pt of parts) {
-        const m = new T.Mesh(pt.geo, pt.mat);
-        m.castShadow = !def.z && it.cat !== 'rug'; m.receiveShadow = true;
-        grp.add(m);
-      }
+      const stage = def.stairs ? 'interior' : def.outdoor ? 'landscape' : 'furniture';
+      const cast = !def.z && it.cat !== 'rug';
       grp.position.set(M(it.x), M(base), M(it.y));
       grp.rotation.y = -((it.rot || 0) * Math.PI) / 180;
-      const stage = def.stairs ? 'interior' : def.outdoor ? 'landscape' : 'furniture';
       Object.assign(grp.userData, { stage, level: li, part: 'item', ceilingItem: !!def.ceiling, pick: { kind: 'item', id: it.id } });
+      if (inst) {
+        // vienodos dalys piešiamos vienu kvietimu (InstancedMesh); grupė lieka pažymėjimo rėmeliui
+        grp.updateMatrix();
+        for (const pt of parts) {
+          const k = pt.geo.uuid + '|' + pt.mat.uuid + '|' + stage + '|' + li + '|' + (def.ceiling ? 1 : 0) + '|' + (cast ? 1 : 0);
+          let b = inst.get(k);
+          if (!b) inst.set(k, (b = { geo: pt.geo, mat: pt.mat, ud: { stage, level: li, part: 'item', ceilingItem: !!def.ceiling }, cast, mats: [], ids: [] }));
+          b.mats.push(grp.matrix.clone()); b.ids.push(it.id);
+          const proxy = new T.Mesh(pt.geo); proxy.visible = false; grp.add(proxy);
+        }
+        ctx.pick.set(it.id, grp);
+        continue;
+      }
+      for (const pt of parts) {
+        const m = new T.Mesh(pt.geo, pt.mat);
+        m.castShadow = cast; m.receiveShadow = true;
+        grp.add(m);
+      }
       root.add(grp);
       ctx.pick.set(it.id, grp);
+    }
+    if (inst) {
+      for (const b of inst.values()) {
+        const m = new T.InstancedMesh(b.geo, b.mat, b.mats.length);
+        b.mats.forEach((mx, i) => m.setMatrixAt(i, mx));
+        m.instanceMatrix.needsUpdate = true;
+        m.computeBoundingSphere && m.computeBoundingSphere();
+        m.castShadow = b.cast; m.receiveShadow = true;
+        Object.assign(m.userData, b.ud, { instIds: b.ids, pick: { kind: 'item', id: b.ids[0] } });
+        root.add(m);
+      }
     }
   }
 

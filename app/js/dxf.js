@@ -27,13 +27,15 @@
     let ext = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
     const grow = (x, y) => { ext.x0 = Math.min(ext.x0, x); ext.y0 = Math.min(ext.y0, y); ext.x1 = Math.max(ext.x1, x); ext.y1 = Math.max(ext.y1, y); };
     const GAP = 600;
-    const rows = { plan: [], elev: [], sect: [] };
+    const rows = { plan: [], elev: [], sect: [], int: [] };
     sheets.forEach((s) => {
       const out = D.primsFor(p, s.kind, s.arg, 100);
-      rows[s.kind === 'found' || s.kind === 'roof' ? 'plan' : s.kind].push({ s, out, bb: out.bbox() });
+      const rk = s.kind === 'found' || s.kind === 'roof' ? 'plan' : s.kind;
+      if (!rows[rk]) return; // nežinomas lapo tipas – praleidžiamas
+      rows[rk].push({ s, out, bb: out.bbox() });
     });
     let yTop = 0;
-    const rowOrder = ['plan', 'elev', 'sect'];
+    const rowOrder = ['plan', 'elev', 'sect', 'int'];
     for (const rk of rowOrder) {
       const row = rows[rk];
       if (!row.length) continue;
