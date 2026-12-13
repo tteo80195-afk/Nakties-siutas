@@ -533,6 +533,14 @@
       h += `<div><h2>Kaina dabar</h2><div class="big"><b>${N.fmtT(est.total)}</b></div><p class="mu">~${N.fmtT(est.total / Math.max(1, est.net))} už m². Išsamiai – 4 žingsnyje „Sąmata“.</p></div>`;
       h += `<div class="note"><b>Patarimai.</b> Kambariai, nupiešti vienas prie kito, automatiškai gauna bendrą sieną. Sieną galima tempti – kambariai keičiasi kartu. Alt – be prisitraukimo, tarpas + vilkti – stumdyti planą.</div>`;
       h += `<label class="f"><span><input type="checkbox" id="f-dims" ${this.showDims ? 'checked' : ''}> Rodyti bendrus matmenis</span></label>`;
+      const bg = this.plan.bg;
+      if (bg) {
+        h += `<div><h2>Fono brėžinys</h2><p class="mu">${bg.level === this.level ? 'Rodomas po šiuo aukštu.' : 'Įkeltas kitam aukštui (' + esc(N.levelName(bg.level)) + ').'} Jis matomas tik jums ir neįeina į sąmatą.</p>
+          <label class="f">Ryškumas<input id="f-bgop" type="range" min="10" max="100" step="5" value="${Math.round(bg.opacity * 100)}"></label>
+          <div class="row"><button class="btn sm" data-act="bgcalib">Nustatyti mastelį</button>${bg.level !== this.level ? '<button class="btn sm" data-act="bghere">Perkelti į šį aukštą</button>' : ''}<button class="btn sm danger" data-act="bgdel">Pašalinti</button></div></div>`;
+      } else {
+        h += `<div class="row"><button class="btn sm ghost" data-act="trace">Įkelti plano brėžinį (JPG, PNG, PDF, DXF)</button></div>`;
+      }
       return h;
     },
     panelSel() {
@@ -898,6 +906,9 @@
       try { const b = N.LS.get('nk-bg-' + this.p.id); if (b) this.plan.bg = b; } catch (e) {}
     },
     traceImage(file) {
+      const name = (file.name || '').toLowerCase();
+      if (name.endsWith('.dxf')) return this.traceDXF(file);
+      if (file.type === 'application/pdf' || name.endsWith('.pdf')) return this.tracePDF(file);
       const rd = new FileReader();
       rd.onload = () => {
         const img = new Image();
@@ -918,6 +929,74 @@
         img.src = rd.result;
       };
       rd.readAsDataURL(file);
+    },
+    setBg(bg, calib) {
+      this.plan.bg = bg;
+      try { N.LS.set('nk-bg-' + this.p.id, bg); } catch (e) {}
+      this.renderEmpty();
+      this.plan.fit();
+      this.renderPanel();
+      if (calib) { this.setTool('calib'); this.toast('Nubrėžkite liniją ant sienos, kurios ilgį žinote.'); }
+    },
+    loadScript(src, test) {
+      this._scripts = this._scripts || {};
+      if (test()) return Promise.resolve();
+      return (this._scripts[src] = this._scripts[src] || new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = src; s.onload = res; s.onerror = () => rej(new Error('Nepavyko įkelti ' + src));
+        document.head.appendChild(s);
+      }));
+    },
+    async tracePDF(file, pageNo) {
+      try {
+        this.toast('Atidaromas PDF…');
+        await this.loadScript('vendor/pdf.min.js', () => window.pdfjsLib);
+        const lib = window.pdfjsLib;
+        lib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+        const data = new Uint8Array(await file.arrayBuffer());
+        const pdf = await lib.getDocument({ data, isEvalSupported: false }).promise;
+        if (!pageNo && pdf.numPages > 1) {
+          return this.dialog(`<h2>Kurį puslapį naudoti?</h2><p class="mu">PDF turi ${pdf.numPages} psl. Pasirinkite tą, kuriame yra aukšto planas.</p><label class="f">Puslapis<input id="d-pg" type="number" min="1" max="${pdf.numPages}" value="1" autofocus></label>
+            <div class="row"><button class="btn pri" value="ok">Įkelti</button><button class="btn" value="no">Atšaukti</button></div>`, (v, f) => {
+            if (v === 'ok') this.tracePDF(file, N.clamp(Math.round(+f.querySelector('#d-pg').value || 1), 1, pdf.numPages));
+          });
+        }
+        const page = await pdf.getPage(pageNo || 1);
+        const v1 = page.getViewport({ scale: 1 });
+        const k = Math.min(4, 2400 / Math.max(v1.width, v1.height));
+        const vp = page.getViewport({ scale: k });
+        const c = document.createElement('canvas');
+        c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+        const x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvasContext: x, viewport: vp }).promise;
+        // PDF taškas = 1/72 colio. Jei brėžinys 1:100, 1 pt popieriuje = 0,03528 cm × 100.
+        const cmPerPx = (2.54 / 72 / k) * 100;
+        this.setBg({ url: c.toDataURL('image/jpeg', 0.85), x: 0, y: 0, w: c.width, h: c.height, cmPerPx, opacity: 0.5, level: this.level, src: 'pdf' }, true);
+        this.toast('PDF įkeltas kaip 1:100. Patikslinkite mastelį: nubrėžkite liniją ant žinomo ilgio sienos.');
+      } catch (e) {
+        console.warn(e);
+        this.toast('Nepavyko atidaryti PDF: ' + (e.message || e));
+      }
+    },
+    async traceDXF(file) {
+      try {
+        const txt = await file.text();
+        const d = N.parseDXF(txt);
+        if (!d.count) return this.toast('DXF faile neradau linijų (palaikomos LINE, POLYLINE, LWPOLYLINE, CIRCLE, ARC, TEXT).');
+        const pad = Math.max(d.w, d.h) * 0.02;
+        const W = d.w + 2 * pad, H = d.h + 2 * pad;
+        const sw = Math.max(W, H) / 800;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${d.x0 - pad} ${-d.y1 - pad} ${W} ${H}" width="${W}" height="${H}"><g fill="none" stroke="#1b1d22" stroke-width="${sw}" stroke-linecap="round">${d.svg}</g></svg>`;
+        const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        const u = d.cmPerUnit;
+        this.setBg({ url, x: 0, y: 0, w: W, h: H, cmPerPx: u, opacity: 0.6, level: this.level, src: 'dxf' }, false);
+        this.setTool('room');
+        this.toast(`DXF įkeltas: ${d.count} elementai, mastelis paimtas iš failo (${d.unitName}). Perpieškite kambarius ant jo.`);
+      } catch (e) {
+        console.warn(e);
+        this.toast('Nepavyko perskaityti DXF: ' + (e.message || e));
+      }
     },
     calibrate(a, b) {
       const meas = G.dist(a, b);
@@ -1165,6 +1244,9 @@
         if (a === 'newtrace') { this.setProject(N.newProject(), true); this.showStart(false); }
         return $('#file').click();
       }
+      if (a === 'bgcalib' && this.plan.bg) { this.plan.bg.level = this.level; this.setTool('calib'); return this.toast('Nubrėžkite liniją ant sienos, kurios ilgį žinote.'); }
+      if (a === 'bghere' && this.plan.bg) { this.plan.bg.level = this.level; try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) {} this.plan.render(); return this.renderPanel(); }
+      if (a === 'bgdel') { this.plan.bg = null; try { N.LS.del ? N.LS.del('nk-bg-' + this.p.id) : N.LS.set('nk-bg-' + this.p.id, null); } catch (e) {} this.plan.render(); this.renderEmpty(); return this.renderPanel(); }
       if (a === 'newblank') { this.setProject(N.newProject(), true); this.showStart(false); return; }
       if (a === 'closestart') return this.showStart(false);
       if (a === 'copyoutline') { const from = this.level > 0 ? this.level - 1 : this.level + 1; this.copyOutline(from, this.level); this.commit(); this.plan.fit(); return; }
@@ -1258,6 +1340,7 @@
       const v = el.type === 'number' || el.type === 'range' ? +el.value : el.value;
       if (id === 'f-cq') { this.catQuery = el.value; clearTimeout(this._cq); this._cq = setTimeout(() => this.renderPanel(), 150); return; }
       if (id === 'f-dims') { this.showDims = el.checked; this.plan.render(); return; }
+      if (id === 'f-bgop' && this.plan.bg) { this.plan.bg.opacity = N.clamp(+el.value / 100, 0.1, 1); this.plan.render(); if (!live) { try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) {} } return; }
       if (this.locked) { if (!live) this.lockedToast(); return; }
       if (id === 'f-pitch') { p.roof.pitch = v; const pv = $('#pv'); if (pv) pv.textContent = v + '°'; return this.changedQuiet(live); }
       if (id === 'f-over') { p.roof.overhang = v; const ov = $('#ov'); if (ov) ov.textContent = v + ' cm'; return this.changedQuiet(live); }
