@@ -1158,7 +1158,7 @@
       p.items.filter((it) => it.level === li && N.ITEMS[it.cat]).forEach((it) => {
         const c = N.ITEMS[it.cat];
         const fp = itemFoot(it).map(Y);
-        out.pl(fp, 'thin', { L: 'BALDAI' });
+        out.pl(fp, 'thin', { L: c.outdoor ? 'APLINKA' : 'BALDAI' });
         if (c.stairs) {
           out.ln(fp[0], fp[2], 'thin', { L: 'BALDAI' });
         }

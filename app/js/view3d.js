@@ -565,6 +565,20 @@
       return false;
     };
 
+    // akcentinė siena (r.accent): ilgiausia kambario siena, pirmenybė be angų
+    const accentW = new Map();
+    if (rooms.some((r) => r.accent)) for (const w of walls) {
+      const Lw = G.dist(w.a, w.b);
+      if (Lw < 2) continue;
+      const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]];
+      const mid = [w.a[0] + u[0] * Lw / 2, w.a[1] + u[1] * Lw / 2], off = w.t / 2 + 15;
+      const sc = Lw * ((byWall.get(w) || []).length ? 0.3 : 1);
+      for (const rm of [roomAt(rooms, [mid[0] + n[0] * off, mid[1] + n[1] * off]), roomAt(rooms, [mid[0] - n[0] * off, mid[1] - n[1] * off])]) {
+        if (rm && rm.accent && N.MAT[rm.accent] && (!accentW.has(rm) || accentW.get(rm).s < sc)) accentW.set(rm, { w, s: sc });
+      }
+    }
+    const wallMatFor = (room, w) => (room.accent && accentW.has(room) && accentW.get(room).w === w ? room.accent : wallMatId(room));
+
     for (const w of walls) {
       const Lw = G.dist(w.a, w.b);
       if (Lw < 2) continue;
@@ -623,8 +637,8 @@
             if (tile) {
               const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
               quad(pc.y0, Math.min(top, th), matOf(tile.mat, { overlay: true }), m2);
-              quad(Math.max(pc.y0, th), top, matOf(wallMatId(room), { overlay: true }), m2);
-            } else quad(pc.y0, top, matOf(wallMatId(room), { overlay: true }), m2);
+              quad(Math.max(pc.y0, th), top, matOf(wallMatFor(room, w), { overlay: true }), m2);
+            } else quad(pc.y0, top, matOf(wallMatFor(room, w), { overlay: true }), m2);
           } else if (w.ext && !basement) {
             quad(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
           } else if (w.ext && basement) {
@@ -1607,10 +1621,10 @@
     const r = TR ? TR.houseRect(p) : null;
     const flat = !TR || TR.isFlat(p);
     const step = Math.max(50, Math.max(S.w, S.d) / 140);
-    const mg = TR ? TR.MARGIN : 120;
-    const ex = (lo, hi) => (r ? [lo - mg - 1.5, lo - mg, lo, hi, hi + mg, hi + mg + 1.5] : []);
-    const px = flat ? [S.x, S.x + S.w] : terrainTicks(S.x, S.x + S.w, step, r && ex(r.x0, r.x1));
-    const py = flat ? [S.y, S.y + S.d] : terrainTicks(S.y, S.y + S.d, step, r && ex(r.y0, r.y1));
+    const PR = r && TR.padRect(p);
+    const ex = (lo, hi, plo, phi) => (r ? [plo - 1.5, plo, lo, hi, phi, phi + 1.5] : []);
+    const px = flat ? [S.x, S.x + S.w] : terrainTicks(S.x, S.x + S.w, step, r && ex(r.x0, r.x1, PR.x0, PR.x1));
+    const py = flat ? [S.y, S.y + S.d] : terrainTicks(S.y, S.y + S.d, step, r && ex(r.y0, r.y1, PR.y0, PR.y1));
     const xs = outerTicks(S.x, S.x + S.w, px), ys = outerTicks(S.y, S.y + S.d, py);
     const nx = xs.length, ny = ys.length;
     const pos = new Float32Array(nx * ny * 3), uv = new Float32Array(nx * ny * 2);
@@ -3169,6 +3183,46 @@
     }
   }
 
+  /** Katalogo miniatiūra: daikto 3D modelis, nupieštas atskirame mažame WebGL kontekste (rezultatas laikomas atmintyje). */
+  const THUMBS = new Map();
+  let thumbR = null, thumbS = null, thumbC = null;
+  N.itemThumb = (cat, color, px = 112) => {
+    const def = N.ITEMS[cat];
+    if (!def || def.stairs) return null;
+    const col = color || (def.colors && def.colors[0][0]) || '#cccccc';
+    const key = cat + '|' + col + '|' + px;
+    if (THUMBS.has(key)) return THUMBS.get(key);
+    let url = null;
+    try {
+      if (!thumbR) {
+        const cv = document.createElement('canvas');
+        thumbR = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+        thumbR.setPixelRatio(1);
+        thumbS = new T.Scene();
+        thumbS.add(new T.HemisphereLight(0xffffff, 0x8a8478, 1.15));
+        const dl = new T.DirectionalLight(0xffffff, 1.3); dl.position.set(3, 6, 4); thumbS.add(dl);
+        thumbC = new T.PerspectiveCamera(30, 1, 0.01, 200);
+      }
+      thumbR.setSize(px, px, false);
+      const w = M(def.w || 50), d = M(def.d || 50), h = M(def.h || 50);
+      const g = new T.Group();
+      (FURN[def.model] || FURN.table)(g, w, d, h, col, def, { cat, color: col });
+      thumbS.add(g);
+      const bb = new T.Box3().setFromObject(g);
+      const ctr = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
+      const r = Math.max(sz.x, sz.y, sz.z, 0.1);
+      thumbC.position.set(ctr.x + r * 1.35, ctr.y + r * 1.05, ctr.z + r * 1.9);
+      thumbC.lookAt(ctr);
+      thumbR.render(thumbS, thumbC);
+      url = thumbR.domElement.toDataURL('image/png');
+      thumbS.remove(g);
+      const shared = new Set(GEO.values());
+      g.traverse((m) => { if (m.isMesh && m.geometry && !shared.has(m.geometry)) m.geometry.dispose(); });
+    } catch (e) { url = null; }
+    THUMBS.set(key, url);
+    return url;
+  };
+
   /** Durys stogo išėjimo paviljone. */
   function buildRoofDoors(ctx) {
     for (const rd of ctx.roofDoors) {
@@ -3292,8 +3346,9 @@
   const LAMP_MODELS = { ceilingLight: 'ceil', pendant: 'ceil', floorLamp: 'floor', gardenLamp: 'out' };
   const MAX_LAMPS = 10;
   N.PHOTO_PRESETS = {
-    diena: { name: 'Diena', hour: 13, month: 6 },
-    saulelydis: { name: 'Saulėlydis', hour: 19.6, month: 8 },
+    // auto: valanda parenkama taip, kad saulė apšviestų kameros matomą pusę (tikra šiaurės kryptis nekeičiama)
+    diena: { name: 'Saulėta diena', auto: 'day', month: 6 },
+    saulelydis: { name: 'Auksinė valanda', auto: 'golden', month: 7 },
     vakaras: { name: 'Vakaras', hour: 22.4, month: 10 },
   };
   function halton(i, b) { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
@@ -4031,6 +4086,32 @@
       this.dirty = true;
       return { alt: sp.alt, az: sp.az, night: ls.night };
     }
+    /** Kryptis į saulę (3D) duotam laikui, nekeičiant scenos. */
+    sunVector(hour, month, north = this.daylight.north) {
+      const sp = solarPos(hour, month);
+      const beta = (sp.az + north) * D2R, a = sp.alt * D2R;
+      return { alt: sp.alt, az: sp.az, v: new T.Vector3(Math.cos(a) * Math.sin(beta), Math.sin(a), -Math.cos(a) * Math.cos(beta)) };
+    }
+    /** Geriausia valanda nuotraukai: 'day' – saulė aukštai, 'golden' – žemai (rytas arba vakaras); saulė iš kameros pusės, ~40° kampu. */
+    bestHour(kind, month) {
+      const c = this.cam.position;
+      const t = this.mode === 'walk' ? c.clone().add(new T.Vector3(0, 0, -1).applyQuaternion(this.cam.quaternion)) : this.orbit.target;
+      const back = new T.Vector2(c.x - t.x, c.z - t.z);
+      if (back.lengthSq() < 1e-6) back.set(0, 1);
+      back.normalize();
+      let best = null;
+      for (let h = 4; h <= 23.5; h += 0.25) {
+        const sv = this.sunVector(h, month);
+        const ok = kind === 'golden' ? sv.alt > 5 && sv.alt < 15 : sv.alt > 28;
+        if (!ok) continue;
+        const sh = new T.Vector2(sv.v.x, sv.v.z).normalize();
+        const ang = Math.acos(N.clamp(sh.dot(back), -1, 1));
+        const score = Math.cos(Math.abs(ang - 40 * D2R)) + (kind === 'golden' ? -Math.abs(sv.alt - 9) * 0.01 : sv.alt * 0.002);
+        if (!best || score > best.s) best = { s: score, h };
+      }
+      if (best) return best.h;
+      return kind === 'golden' ? 19.5 : 13;
+    }
     getDaylight() { return Object.assign({}, this.daylight, this.sunPos || {}, { night: this.ls ? this.ls.night : 0 }); }
     _applyLight() {
       const ls = this.ls || lightState(40);
@@ -4193,8 +4274,11 @@
       const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio();
       const t0 = performance.now();
       try {
-        if (o.preset && N.PHOTO_PRESETS[o.preset]) { const pr = N.PHOTO_PRESETS[o.preset]; this.setDaylight({ hour: pr.hour, month: pr.month }); }
         if (this.mode === 'walk') this._applyWalkCam(); else this._applyOrbit();
+        if (o.preset && N.PHOTO_PRESETS[o.preset]) {
+          const pr = N.PHOTO_PRESETS[o.preset];
+          this.setDaylight({ hour: pr.auto ? this.bestHour(pr.auto, pr.month) : pr.hour, month: pr.month });
+        }
         const cam = this.cam.clone();
         cam.aspect = W / H;
         cam.updateProjectionMatrix();

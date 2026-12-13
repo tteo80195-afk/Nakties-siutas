@@ -107,8 +107,9 @@
   const LAMP_MODELS = { ceilingLight: 'ceil', pendant: 'ceil', floorLamp: 'floor', gardenLamp: 'out' };
   const MAX_LAMPS = 10;
   N.PHOTO_PRESETS = {
-    diena: { name: 'Diena', hour: 13, month: 6 },
-    saulelydis: { name: 'Saulėlydis', hour: 19.6, month: 8 },
+    // auto: valanda parenkama taip, kad saulė apšviestų kameros matomą pusę (tikra šiaurės kryptis nekeičiama)
+    diena: { name: 'Saulėta diena', auto: 'day', month: 6 },
+    saulelydis: { name: 'Auksinė valanda', auto: 'golden', month: 7 },
     vakaras: { name: 'Vakaras', hour: 22.4, month: 10 },
   };
   function halton(i, b) { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
@@ -846,6 +847,32 @@
       this.dirty = true;
       return { alt: sp.alt, az: sp.az, night: ls.night };
     }
+    /** Kryptis į saulę (3D) duotam laikui, nekeičiant scenos. */
+    sunVector(hour, month, north = this.daylight.north) {
+      const sp = solarPos(hour, month);
+      const beta = (sp.az + north) * D2R, a = sp.alt * D2R;
+      return { alt: sp.alt, az: sp.az, v: new T.Vector3(Math.cos(a) * Math.sin(beta), Math.sin(a), -Math.cos(a) * Math.cos(beta)) };
+    }
+    /** Geriausia valanda nuotraukai: 'day' – saulė aukštai, 'golden' – žemai (rytas arba vakaras); saulė iš kameros pusės, ~40° kampu. */
+    bestHour(kind, month) {
+      const c = this.cam.position;
+      const t = this.mode === 'walk' ? c.clone().add(new T.Vector3(0, 0, -1).applyQuaternion(this.cam.quaternion)) : this.orbit.target;
+      const back = new T.Vector2(c.x - t.x, c.z - t.z);
+      if (back.lengthSq() < 1e-6) back.set(0, 1);
+      back.normalize();
+      let best = null;
+      for (let h = 4; h <= 23.5; h += 0.25) {
+        const sv = this.sunVector(h, month);
+        const ok = kind === 'golden' ? sv.alt > 5 && sv.alt < 15 : sv.alt > 28;
+        if (!ok) continue;
+        const sh = new T.Vector2(sv.v.x, sv.v.z).normalize();
+        const ang = Math.acos(N.clamp(sh.dot(back), -1, 1));
+        const score = Math.cos(Math.abs(ang - 40 * D2R)) + (kind === 'golden' ? -Math.abs(sv.alt - 9) * 0.01 : sv.alt * 0.002);
+        if (!best || score > best.s) best = { s: score, h };
+      }
+      if (best) return best.h;
+      return kind === 'golden' ? 19.5 : 13;
+    }
     getDaylight() { return Object.assign({}, this.daylight, this.sunPos || {}, { night: this.ls ? this.ls.night : 0 }); }
     _applyLight() {
       const ls = this.ls || lightState(40);
@@ -1008,8 +1035,11 @@
       const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio();
       const t0 = performance.now();
       try {
-        if (o.preset && N.PHOTO_PRESETS[o.preset]) { const pr = N.PHOTO_PRESETS[o.preset]; this.setDaylight({ hour: pr.hour, month: pr.month }); }
         if (this.mode === 'walk') this._applyWalkCam(); else this._applyOrbit();
+        if (o.preset && N.PHOTO_PRESETS[o.preset]) {
+          const pr = N.PHOTO_PRESETS[o.preset];
+          this.setDaylight({ hour: pr.auto ? this.bestHour(pr.auto, pr.month) : pr.hour, month: pr.month });
+        }
         const cam = this.cam.clone();
         cam.aspect = W / H;
         cam.updateProjectionMatrix();

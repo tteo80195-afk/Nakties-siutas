@@ -619,10 +619,10 @@
     const r = TR ? TR.houseRect(p) : null;
     const flat = !TR || TR.isFlat(p);
     const step = Math.max(50, Math.max(S.w, S.d) / 140);
-    const mg = TR ? TR.MARGIN : 120;
-    const ex = (lo, hi) => (r ? [lo - mg - 1.5, lo - mg, lo, hi, hi + mg, hi + mg + 1.5] : []);
-    const px = flat ? [S.x, S.x + S.w] : terrainTicks(S.x, S.x + S.w, step, r && ex(r.x0, r.x1));
-    const py = flat ? [S.y, S.y + S.d] : terrainTicks(S.y, S.y + S.d, step, r && ex(r.y0, r.y1));
+    const PR = r && TR.padRect(p);
+    const ex = (lo, hi, plo, phi) => (r ? [plo - 1.5, plo, lo, hi, phi, phi + 1.5] : []);
+    const px = flat ? [S.x, S.x + S.w] : terrainTicks(S.x, S.x + S.w, step, r && ex(r.x0, r.x1, PR.x0, PR.x1));
+    const py = flat ? [S.y, S.y + S.d] : terrainTicks(S.y, S.y + S.d, step, r && ex(r.y0, r.y1, PR.y0, PR.y1));
     const xs = outerTicks(S.x, S.x + S.w, px), ys = outerTicks(S.y, S.y + S.d, py);
     const nx = xs.length, ny = ys.length;
     const pos = new Float32Array(nx * ny * 3), uv = new Float32Array(nx * ny * 2);

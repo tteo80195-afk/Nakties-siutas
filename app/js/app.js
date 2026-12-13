@@ -535,6 +535,7 @@
       h += `<div><h2>Kaina dabar</h2><div class="big"><b>${N.fmtT(est.total)}</b></div><p class="mu">~${N.fmtT(est.total / Math.max(1, est.net))} už m². Išsamiai – 4 žingsnyje „Sąmata“.</p></div>`;
       h += `<div class="note"><b>Patarimai.</b> Kambariai, nupiešti vienas prie kito, automatiškai gauna bendrą sieną. Sieną galima tempti – kambariai keičiasi kartu. Alt – be prisitraukimo, tarpas + vilkti – stumdyti planą.</div>`;
       h += `<label class="f"><span><input type="checkbox" id="f-dims" ${this.showDims ? 'checked' : ''}> Rodyti bendrus matmenis</span></label>`;
+      if (this.showDims) h += `<label class="f"><span><input type="checkbox" id="f-dimd" ${this.dimDetail ? 'checked' : ''}> Išsamios matmenų grandinės (angos, sienos)</span></label>`;
       const bg = this.plan.bg;
       if (bg) {
         h += `<div><h2>Fono brėžinys</h2><p class="mu">${bg.level === this.level ? 'Rodomas po šiuo aukštu.' : 'Įkeltas kitam aukštui (' + esc(N.levelName(bg.level)) + ').'} Jis matomas tik jums ir neįeina į sąmatą.</p>
@@ -729,6 +730,7 @@
       const can = this.wallet.balance >= e.total;
       h += `<div><h2>Statyba</h2><p class="mu">Jūsų tererių: <b>${N.fmtT(this.wallet.balance)}</b>. ${can ? 'Užtenka visam namui.' : 'Visam namui neužtenka: trūksta ' + N.fmtT(e.total - this.wallet.balance) + '.'}</p>
         <div class="row"><button class="btn acc w" data-act="gobuild">Pradėti statybas</button><button class="btn w" data-act="pdf">Atsisiųsti PDF</button></div>
+        <div class="row"><button class="btn w" data-act="drawings">Brėžiniai: fasadai, pjūviai, DXF</button></div>
         <div class="row"><button class="btn w" data-act="bom">Medžiagų kiekiai</button><button class="btn w" data-act="csv">Sąmata Excel</button></div></div>`;
       return h;
     },
@@ -1262,6 +1264,7 @@
         if (m === 'dup') { const c = N.clone(this.p); c.id = N.uid('p'); c.name += ' (kopija)'; c.sim = null; this.setProject(c, true); this.toast('Sukurta projekto kopija.'); }
         if (m === 'trace') $('#file').click();
         if (m === 'pdf') this.pdf();
+        if (m === 'drawings') N.DrawingsUI.open(this);
         if (m === 'json') this.jsonDialog();
         if (m === 'versions') this.versionsDialog();
       });
@@ -1416,6 +1419,7 @@
         }
         if (a === 'gobuild') return this.setStep('build');
         if (a === 'pdf') return this.pdf();
+        if (a === 'drawings') return N.DrawingsUI.open(this);
         if (a === 'simstart') return this.simStart();
         if (a === 'simtoggle') { p.sim.status = p.sim.status === 'running' ? 'paused' : 'running'; p.sim.blocked = null; this.save(); return this.renderPanel(); }
         if (a === 'simreset') return this.simReset();
@@ -1485,7 +1489,8 @@
       const el = e.target, id = el.id, p = this.p, o = this.selObj();
       const v = el.type === 'number' || el.type === 'range' ? +el.value : el.value;
       if (id === 'f-cq') { this.catQuery = el.value; clearTimeout(this._cq); this._cq = setTimeout(() => this.renderPanel(), 150); return; }
-      if (id === 'f-dims') { this.showDims = el.checked; this.plan.render(); return; }
+      if (id === 'f-dims') { this.showDims = el.checked; this.plan.render(); return this.renderPanel(); }
+      if (id === 'f-dimd') { this.dimDetail = el.checked; this.plan.render(); return; }
       if (id === 'f-bgop' && this.plan.bg) { this.plan.bg.opacity = N.clamp(+el.value / 100, 0.1, 1); this.plan.render(); if (!live) { try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) {} } return; }
       if (this.locked) { if (!live) this.lockedToast(); return; }
       if (id === 'f-pitch') { p.roof.pitch = v; const pv = $('#pv'); if (pv) pv.textContent = v + '°'; return this.changedQuiet(live); }

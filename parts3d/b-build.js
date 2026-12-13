@@ -96,6 +96,20 @@
       return false;
     };
 
+    // akcentinė siena (r.accent): ilgiausia kambario siena, pirmenybė be angų
+    const accentW = new Map();
+    if (rooms.some((r) => r.accent)) for (const w of walls) {
+      const Lw = G.dist(w.a, w.b);
+      if (Lw < 2) continue;
+      const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]];
+      const mid = [w.a[0] + u[0] * Lw / 2, w.a[1] + u[1] * Lw / 2], off = w.t / 2 + 15;
+      const sc = Lw * ((byWall.get(w) || []).length ? 0.3 : 1);
+      for (const rm of [roomAt(rooms, [mid[0] + n[0] * off, mid[1] + n[1] * off]), roomAt(rooms, [mid[0] - n[0] * off, mid[1] - n[1] * off])]) {
+        if (rm && rm.accent && N.MAT[rm.accent] && (!accentW.has(rm) || accentW.get(rm).s < sc)) accentW.set(rm, { w, s: sc });
+      }
+    }
+    const wallMatFor = (room, w) => (room.accent && accentW.has(room) && accentW.get(room).w === w ? room.accent : wallMatId(room));
+
     for (const w of walls) {
       const Lw = G.dist(w.a, w.b);
       if (Lw < 2) continue;
@@ -154,8 +168,8 @@
             if (tile) {
               const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
               quad(pc.y0, Math.min(top, th), matOf(tile.mat, { overlay: true }), m2);
-              quad(Math.max(pc.y0, th), top, matOf(wallMatId(room), { overlay: true }), m2);
-            } else quad(pc.y0, top, matOf(wallMatId(room), { overlay: true }), m2);
+              quad(Math.max(pc.y0, th), top, matOf(wallMatFor(room, w), { overlay: true }), m2);
+            } else quad(pc.y0, top, matOf(wallMatFor(room, w), { overlay: true }), m2);
           } else if (w.ext && !basement) {
             quad(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
           } else if (w.ext && basement) {

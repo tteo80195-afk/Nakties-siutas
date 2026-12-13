@@ -14,6 +14,7 @@
   const BASE = -45; // natūralios žemės aukštis lygiame sklype
   const MARGIN = 120; // horizontali aikštelė aplink namą, cm
   const RET = 100; // nuo tokio aukščių skirtumo statoma atraminė sienutė
+  const WALKOUT = 450; // rūsio išėjimo kiemo gylis, cm
   const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
   N.SLOPE_PRESETS = {
@@ -139,12 +140,19 @@
   /** Aikštelės aukštis prie namo, kai natūrali žemė – nat. */
   function platform(p, x, y, nat, I) {
     if (I.zb != null && I.lowSide) {
-      const r = I.rect, ext = MARGIN + 400;
+      const r = I.rect, ext = MARGIN;
       const onLow = { S: y > r.y1 && x > r.x0 - ext && x < r.x1 + ext, N: y < r.y0 && x > r.x0 - ext && x < r.x1 + ext, W: x < r.x0 && y > r.y0 - ext && y < r.y1 + ext, E: x > r.x1 && y > r.y0 - ext && y < r.y1 + ext }[I.lowSide];
       if (onLow) return Math.min(nat, I.zb);
     }
     if (I.fnd === 'PAM-02' && !I.basements.length) return Math.max(-45, Math.min(nat, -15));
     return Math.min(nat, -15);
+  }
+
+  /** Aikštelės stačiakampis: namas + paraštės (žemoje pusėje su rūsio išėjimu – platesnis kiemas). */
+  function padRect(I) {
+    const r = I.rect, m = { S: MARGIN, N: MARGIN, W: MARGIN, E: MARGIN };
+    if (I.zb != null && I.lowSide) m[I.lowSide] = WALKOUT;
+    return { x0: r.x0 - m.W, x1: r.x1 + m.E, y0: r.y0 - m.N, y1: r.y1 + m.S };
   }
 
   /** Suformuota žemė (su aikštele aplink namą), cm. */
@@ -153,32 +161,29 @@
     const nat = natural(p, x, y, I);
     if (!I.rect) return nat;
     if (I.flat && I.zb == null) return nat; // lygus sklypas: −45 visur (aikštelė sutampa)
-    const d = distRect(I.rect, x, y);
+    const P = I.pad || (I.pad = padRect(I));
+    const d = distRect(P, x, y);
     const pl = platform(p, x, y, nat, I);
-    if (d <= MARGIN) return pl;
+    if (d <= 0) return pl;
     const dz = nat - pl;
     if (Math.abs(dz) < 0.5) return nat;
     if (dz > RET) return nat; // atraminė sienutė ties aikštelės kraštu
-    const t = smooth((d - MARGIN) / (60 + 1.6 * Math.abs(dz)));
+    const t = smooth(d / (60 + 1.6 * Math.abs(dz)));
     return pl + dz * t;
   }
 
-  /** Atraminės sienutės: [{a, b, top:[za,zb], bot:[za,zb]}] (cm). */
+  /** Atraminės sienutės aikštelės kraštu: [{a, b, top:[za,zb], bot:[za,zb]}] (cm). */
   function retainingWalls(p) {
     const I = info(p);
     if (!I.rect || (I.flat && I.zb == null)) return [];
-    const r = I.rect, B = MARGIN;
-    // aikštelės kraštas: stačiakampis + suapvalinti kampai
+    const P = I.pad || (I.pad = padRect(I));
     const path = [];
-    const arc = (cx, cy, a0) => { for (let k = 0; k <= 6; k++) { const a = a0 + (k / 6) * (Math.PI / 2); path.push([cx + Math.cos(a) * B, cy + Math.sin(a) * B]); } };
-    const edge = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / 40)); for (let k = 1; k < n; k++) path.push([ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n]); };
-    arc(r.x1, r.y1, 0); edge(r.x1, r.y1 + B, r.x0, r.y1 + B);
-    arc(r.x0, r.y1, Math.PI / 2); edge(r.x0 - B, r.y1, r.x0 - B, r.y0);
-    arc(r.x0, r.y0, Math.PI); edge(r.x0, r.y0 - B, r.x1, r.y0 - B);
-    arc(r.x1, r.y0, (3 * Math.PI) / 2); edge(r.x1 + B, r.y0, r.x1 + B, r.y1);
+    const edge = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / 40)); for (let k = 0; k < n; k++) path.push([ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n]); };
+    edge(P.x1, P.y1, P.x0, P.y1); edge(P.x0, P.y1, P.x0, P.y0); edge(P.x0, P.y0, P.x1, P.y0); edge(P.x1, P.y0, P.x1, P.y1);
     const out = [];
     const n = path.length;
-    const zs = path.map(([x, y]) => { const nat = natural(p, x, y, I); return { nat, pl: platform(p, x, y, nat, I) }; });
+    // šiek tiek už krašto – ten jau natūrali žemė
+    const zs = path.map(([x, y]) => { const nat = natural(p, x, y, I); const xi = Math.max(P.x0, Math.min(P.x1, x)), yi = Math.max(P.y0, Math.min(P.y1, y)); return { nat, pl: platform(p, xi, yi, natural(p, xi, yi, I), I) }; });
     for (let i = 0; i < n; i++) {
       const a = path[i], b = path[(i + 1) % n], za = zs[i], zb = zs[(i + 1) % n];
       if (za.nat - za.pl > RET || zb.nat - zb.pl > RET) out.push({ a, b, top: [za.nat, zb.nat], bot: [za.pl, zb.pl] });
@@ -272,5 +277,5 @@
     return Math.abs(m) < 0.005 ? '±0,00' : s;
   };
 
-  N.Terrain = { BASE, MARGIN, info, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, earthworks, presetPoints, contours, fmtZ, siteOf, isFlat: (p) => info(p).flat && info(p).zb == null };
+  N.Terrain = { BASE, MARGIN, info, padRect: (p) => { const I = info(p); return I.rect ? I.pad || (I.pad = padRect(I)) : null; }, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, earthworks, presetPoints, contours, fmtZ, siteOf, isFlat: (p) => info(p).flat && info(p).zb == null };
 })();

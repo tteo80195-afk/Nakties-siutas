@@ -10,7 +10,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | # | Sritis | Mūsų būklė | Cedreo lygis | Mes | Cedreo |
 |---|--------|-----------|--------------|-----|--------|
 | 1 | Sklypo planas | Stačiakampis sklypas, lauko zonos (terasa, kiemas, įvažiavimas, žvyras, veja, baseinas), medžiai, tvoros. Reljefo, aukščio taškų ir DWG/DXF nėra | Reljefas su aukščio taškais, privažiavimai, aplinka, DWG/DXF importas | 3 | 8 |
-| 2 | 2D planas | Kambariai-poligonai, sienos automatiškai, angos, magnetinis prisiklijavimas, bendri ir pasirinkto elemento matmenys; plotų lentelė pagal STR (gyvenamasis/pagalbinis/naudingas/bendras/užstatymo). Nėra išorės matmenų grandinių | Sienos, angos, matmenys, prisiklijavimas, plotų lentelės | 7 | 8 |
+| 2 | 2D planas | Kambariai-poligonai, sienos automatiškai, angos, magnetinis prisiklijavimas; bendri ir pasirinkto elemento matmenys; išsamios išorės matmenų grandinės (angos / sienų sankirtos / visas ilgis, 4 pusės); plotų lentelė pagal STR; PDF/DXF/JPG fonas | Sienos, angos, matmenys, prisiklijavimas, plotų lentelės | 8 | 8 |
 | 3 | Automatinis stogas | 9 stogų tipai, eksploatuojama terasa. Nėra stoglangių, mansardinių langų (frontonėlių), slėnių sudėtingiems kontūrams | Automatinis stogas su stoglangiais, mansardiniais langais, slėniais | 5 | 9 |
 | 4 | Pjūviai ir fasadai | Nėra | Automatiniai pjūviai ir fasadai su matmenimis | 0 | 8 |
 | 5 | 3D vaizdas | Medžiagos, šešėliai, pjūvio režimas, vaikščiojimas. Nėra paros laiko, dirbtinio apšvietimo | Medžiagos, apšvietimas, paros laikas | 5 | 8 |

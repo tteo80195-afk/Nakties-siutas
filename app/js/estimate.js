@@ -237,8 +237,12 @@
       }
       // sienos
       let openings = 0;
-      geo[r.level].openings.forEach(({ o, wall }) => {
-        if (wall && (wall.rooms || []).includes(r.id)) openings += (o.w * o.h) / 1e4;
+      // sujungtos kolinearios sienos turi kaimynų sąrašą – tikriname, ar angos centras ant šio kambario kraštinės
+      geo[r.level].openings.forEach(({ o, wall, along }) => {
+        if (!wall || !(wall.rooms || []).includes(r.id)) return;
+        const L = G.dist(wall.a, wall.b) || 1, t = (along || 0) / L;
+        const q = [wall.a[0] + (wall.b[0] - wall.a[0]) * t, wall.a[1] + (wall.b[1] - wall.a[1]) * t];
+        if (r.pts.some((a, k) => G.proj(a, r.pts[(k + 1) % r.pts.length], q).d < 2)) openings += (o.w * o.h) / 1e4;
       });
       let wallA = Math.max(0, per * (L.height / 100) - openings);
       if (T.wet) {

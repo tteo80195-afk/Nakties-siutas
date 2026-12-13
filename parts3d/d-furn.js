@@ -1306,6 +1306,46 @@
     }
   }
 
+  /** Katalogo miniatiūra: daikto 3D modelis, nupieštas atskirame mažame WebGL kontekste (rezultatas laikomas atmintyje). */
+  const THUMBS = new Map();
+  let thumbR = null, thumbS = null, thumbC = null;
+  N.itemThumb = (cat, color, px = 112) => {
+    const def = N.ITEMS[cat];
+    if (!def || def.stairs) return null;
+    const col = color || (def.colors && def.colors[0][0]) || '#cccccc';
+    const key = cat + '|' + col + '|' + px;
+    if (THUMBS.has(key)) return THUMBS.get(key);
+    let url = null;
+    try {
+      if (!thumbR) {
+        const cv = document.createElement('canvas');
+        thumbR = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+        thumbR.setPixelRatio(1);
+        thumbS = new T.Scene();
+        thumbS.add(new T.HemisphereLight(0xffffff, 0x8a8478, 1.15));
+        const dl = new T.DirectionalLight(0xffffff, 1.3); dl.position.set(3, 6, 4); thumbS.add(dl);
+        thumbC = new T.PerspectiveCamera(30, 1, 0.01, 200);
+      }
+      thumbR.setSize(px, px, false);
+      const w = M(def.w || 50), d = M(def.d || 50), h = M(def.h || 50);
+      const g = new T.Group();
+      (FURN[def.model] || FURN.table)(g, w, d, h, col, def, { cat, color: col });
+      thumbS.add(g);
+      const bb = new T.Box3().setFromObject(g);
+      const ctr = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
+      const r = Math.max(sz.x, sz.y, sz.z, 0.1);
+      thumbC.position.set(ctr.x + r * 1.35, ctr.y + r * 1.05, ctr.z + r * 1.9);
+      thumbC.lookAt(ctr);
+      thumbR.render(thumbS, thumbC);
+      url = thumbR.domElement.toDataURL('image/png');
+      thumbS.remove(g);
+      const shared = new Set(GEO.values());
+      g.traverse((m) => { if (m.isMesh && m.geometry && !shared.has(m.geometry)) m.geometry.dispose(); });
+    } catch (e) { url = null; }
+    THUMBS.set(key, url);
+    return url;
+  };
+
   /** Durys stogo išėjimo paviljone. */
   function buildRoofDoors(ctx) {
     for (const rd of ctx.roofDoors) {

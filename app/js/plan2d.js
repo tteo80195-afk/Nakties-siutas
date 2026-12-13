@@ -107,6 +107,19 @@
       case 'light': return C(0, 0, Math.max(8, m * 0.35), 'lt') + L(-m * 0.25, -m * 0.25, m * 0.25, m * 0.25, 'fl2') + L(m * 0.25, -m * 0.25, -m * 0.25, m * 0.25, 'fl2');
       case 'circle': return C(0, 0, m / 2);
       case 'gazebo': case 'carport': case 'shed': return R(x0, y0, w, d, 2, 'roofs') + L(x0, y0, w / 2, d / 2) + L(w / 2, y0, x0, d / 2);
+      case 'kitchenL': { const k = Math.min(62, d * 0.6); return `<path class="fs" d="M${x0} ${d / 2}V${y0}H${w / 2}V${y0 + k}H${x0 + k}V${d / 2}Z"/>` + L(x0 + k - 4, y0 + k - 4, w / 2, y0 + k - 4) + L(x0 + k - 4, y0 + k - 4, x0 + k - 4, d / 2) + R(w / 2 - 75, y0 + 10, 45, k - 22, 6, 'fl2') + C(x0 + k / 2, d / 2 - 40, 8, 'fl2') + C(x0 + k / 2, d / 2 - 64, 6, 'fl2'); }
+      case 'tent': return `<path class="fs" d="M0 ${y0}L${w / 2} ${d / 2}H${x0}Z"/>` + L(0, y0, 0, d / 2);
+      case 'bathCorner': return `<path class="fs" d="M${x0} ${y0}H${w / 2}V${y0 + d * 0.35}Q${w / 2} ${d / 2} ${x0 + w * 0.35} ${d / 2}H${x0}Z"/>` + `<path class="fl2" d="M${x0 + 8} ${y0 + 8}H${w / 2 - 8}V${y0 + d * 0.33}Q${w / 2 - 8} ${d / 2 - 8} ${x0 + w * 0.33} ${d / 2 - 8}H${x0 + 8}Z"/>`;
+      case 'hottub': return (Math.abs(w - d) < 5 ? C(0, 0, m / 2) + C(0, 0, m / 2 - 9, 'fl2') : R(x0, y0, w, d, 14) + R(x0 + 9, y0 + 9, w - 18, d - 18, 10, 'fl2'));
+      case 'treadmill': return R(x0, y0, w, d, 6) + R(x0 + w * 0.15, y0 + 18, w * 0.7, d - 26, 3, 'fl2') + L(x0, y0 + 10, w / 2, y0 + 10);
+      case 'bikes': { const n = Math.max(1, Math.round(w / 55)); let s = R(x0, y0, w, d, 4, 'fl2'); for (let i = 0; i < n; i++) { const x = x0 + (w / n) * (i + 0.5); s += L(x, y0 + 6, x, d / 2 - 6, 'fs') + C(x, y0 + 30, 4) + C(x, d / 2 - 30, 4); } return s; }
+      case 'smoke': return C(0, 0, 6, 'el') + C(0, 0, 2.5, 'elw');
+      case 'greenhouse': { let s = R(x0, y0, w, d, 2) + R(x0 + 3, y0 + 3, w - 6, d - 6, 2, 'fl2'); for (let i = 1; i < Math.round(w / 60); i++) s += L(x0 + (w / Math.round(w / 60)) * i, y0, x0 + (w / Math.round(w / 60)) * i, d / 2); return s + L(x0, 0, w / 2, 0, 'fs'); }
+      case 'boulder': return `<path class="fs" d="M${x0 * 0.9} ${y0 * 0.3}Q${x0 * 0.6} ${y0} 0 ${y0 * 0.95}Q${w * 0.45} ${y0 * 0.8} ${w / 2} 0Q${w * 0.4} ${d / 2} 0 ${d * 0.45}Q${x0} ${d / 2} ${x0 * 0.9} ${y0 * 0.3}Z"/>`;
+      case 'pergola': { let s = R(x0, y0, w, d, 0, 'fl2'); const n = Math.max(3, Math.round(w / 40)); for (let i = 0; i <= n; i++) s += L(x0 + (w / n) * i, y0, x0 + (w / n) * i, d / 2); return s + R(x0, y0, 10, 10) + R(w / 2 - 10, y0, 10, 10) + R(x0, d / 2 - 10, 10, 10) + R(w / 2 - 10, d / 2 - 10, 10, 10); }
+      case 'firepit': return C(0, 0, m / 2) + C(0, 0, m * 0.3, 'fl2') + L(-m * 0.15, 0, m * 0.15, 0) + L(0, -m * 0.15, 0, m * 0.15);
+      case 'parasol': { let s = C(0, 0, m / 2, 'fl2'); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; s += L(0, 0, Math.cos(a) * m / 2, Math.sin(a) * m / 2); } return s + C(0, 0, 4); }
+      case 'pond': return `<path class="fs" d="M${x0} 0Q${x0} ${y0} ${-w * 0.1} ${y0}Q${w / 2} ${y0 * 1.05} ${w / 2} ${d * 0.1}Q${w * 0.45} ${d / 2} 0 ${d / 2}Q${x0} ${d / 2} ${x0} 0Z"/>` + C(-w * 0.15, -d * 0.1, m * 0.08, 'fl2');
       default: return R(x0, y0, w, d, 3) + L(x0 + 3, y0 + 5, w / 2 - 3, y0 + 5);
     }
   }
@@ -905,6 +918,62 @@
       const steps = [10, 20, 50, 100, 200, 500, 1000];
       return steps.find((q) => q * s >= 14) || 1000;
     }
+    /** Išorės matmenų grandinės (kaip darbo brėžiniuose): angos, sienų sankirtos, visas ilgis – visose 4 pusėse. */
+    dimChains(g, bb, e, dimLine) {
+      const p = this.p, s = this.view.s;
+      const rooms = new Map(g.rooms.map((r) => [r.id, r]));
+      const sides = { N: [], S: [], W: [], E: [] };
+      g.raw.filter((w) => w.ext).forEach((w) => {
+        const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1];
+        const L = Math.hypot(dx, dy);
+        if (L < 1) return;
+        const hor = Math.abs(dy) < 0.5, ver = Math.abs(dx) < 0.5;
+        if (!hor && !ver) return;
+        const r = rooms.get(w.rooms[0]);
+        if (!r) return;
+        const n = [-dy / L, dx / L];
+        const m = [(w.a[0] + w.b[0]) / 2 + n[0] * 5, (w.a[1] + w.b[1]) / 2 + n[1] * 5];
+        const inside = G.inPoly(m, r.pts);
+        const out = inside ? [-n[0], -n[1]] : n;
+        const side = hor ? (out[1] < 0 ? 'N' : 'S') : out[0] < 0 ? 'W' : 'E';
+        sides[side].push(w);
+      });
+      // angos išorinėse sienose
+      const ops = { N: [], S: [], W: [], E: [] };
+      g.openings.forEach((x) => {
+        if (!x.wall || !x.wall.ext) return;
+        const fr = N.openingFrame(x);
+        const hor = Math.abs(fr.u[1]) < 0.01, ver = Math.abs(fr.u[0]) < 0.01;
+        if (!hor && !ver) return;
+        const c = fr.c, h = x.o.w / 2;
+        for (const sd of hor ? ['N', 'S'] : ['W', 'E']) {
+          if (sides[sd].some((w) => G.proj(w.a, w.b, c).d < x.wall.t / 2 + 2)) ops[sd].push(hor ? [c[0] - h, c[0] + h] : [c[1] - h, c[1] + h]);
+        }
+      });
+      let o = '';
+      const uniq = (arr) => arr.sort((a, b) => a - b).filter((v, i, a) => i === 0 || v - a[i - 1] > 1);
+      const lab = (a, b) => String(Math.round(Math.abs(b - a)));
+      const chain = (sd, vals, off) => {
+        const v = uniq(vals);
+        for (let i = 0; i < v.length - 1; i++) {
+          const a = v[i], b = v[i + 1];
+          if (sd === 'N') o += dimLine([a, bb.y0 - e], [b, bb.y0 - e], off, 'dla', lab(a, b));
+          if (sd === 'S') o += dimLine([b, bb.y1 + e], [a, bb.y1 + e], off, 'dla', lab(a, b));
+          if (sd === 'W') o += dimLine([bb.x0 - e, b], [bb.x0 - e, a], off, 'dla', lab(a, b));
+          if (sd === 'E') o += dimLine([bb.x1 + e, a], [bb.x1 + e, b], off, 'dla', lab(a, b));
+        }
+      };
+      for (const sd of ['N', 'S', 'W', 'E']) {
+        if (!sides[sd].length) continue;
+        const hor = sd === 'N' || sd === 'S';
+        const lo = hor ? bb.x0 - e : bb.y0 - e, hi = hor ? bb.x1 + e : bb.y1 + e;
+        const walls = [lo, hi];
+        sides[sd].forEach((w) => { const a = hor ? w.a[0] : w.a[1], b = hor ? w.b[0] : w.b[1]; if (a > lo + e + 1 && a < hi - e - 1) walls.push(a); if (b > lo + e + 1 && b < hi - e - 1) walls.push(b); });
+        chain(sd, walls, -(46 / s));
+        if (ops[sd].length) chain(sd, [lo, hi, ...ops[sd].flat()], -(22 / s));
+      }
+      return o;
+    }
     dims() {
       const p = this.p, s = this.view.s;
       const fs = (px) => (px / s).toFixed(2);
@@ -928,8 +997,11 @@
       if (this.app.showDims && g.loops.length) {
         const bb = G.bbox(g.loops[0]);
         const e = p.settings.extWall / 2;
-        o += dimLine([bb.x0 - e, bb.y0 - e], [bb.x1 + e, bb.y0 - e], -(26 / s), 'dl', f1((bb.w + 2 * e) / 100) + ' m');
-        o += dimLine([bb.x0 - e, bb.y1 + e], [bb.x0 - e, bb.y0 - e], -(26 / s), 'dl', f1((bb.h + 2 * e) / 100) + ' m');
+        const det = !!this.app.dimDetail;
+        const oo = det ? -(70 / s) : -(26 / s);
+        o += dimLine([bb.x0 - e, bb.y0 - e], [bb.x1 + e, bb.y0 - e], oo, 'dl', f1((bb.w + 2 * e) / 100) + ' m');
+        o += dimLine([bb.x0 - e, bb.y1 + e], [bb.x0 - e, bb.y0 - e], oo, 'dl', f1((bb.h + 2 * e) / 100) + ' m');
+        if (det) o += this.dimChains(g, bb, e, dimLine);
       }
       const sel = this.app.sel;
       if (sel && sel.kind === 'room') {
