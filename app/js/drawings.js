@@ -1457,6 +1457,83 @@
     out.pl([[x, y + s], [x + s * 0.45, y - s * 0.6], [x, y - s * 0.25], [x - s * 0.45, y - s * 0.6]], 'thin', { f: '#111317', L: 'TEKSTAS' });
     out.tx(x, y + s + out.u(1.5), 'Š', { h: TXT.m, b: true });
   }
+  // plokštuma z = a·x + b·y + c per tris taškus
+  function planeOf(P) {
+    const [p0, p1, p2] = [P[0], P[1], P.find((q, i) => i > 1 && Math.abs((P[1][0] - P[0][0]) * (q[1] - P[0][1]) - (P[1][1] - P[0][1]) * (q[0] - P[0][0])) > 1) || P[2]];
+    const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    if (Math.abs(nz) < 1e-6) return null;
+    const a = -nx / nz, b = -ny / nz;
+    return { a, b, c: p0[2] - a * p0[0] - b * p0[1] };
+  }
+  const zAt = (pl, q) => pl.a * q[0] + pl.b * q[1] + pl.c;
+  function clipHalf(P, fn) {
+    const res = [];
+    for (let i = 0; i < P.length; i++) {
+      const A = P[i], B = P[(i + 1) % P.length], fa = fn(A), fb = fn(B);
+      if (fa >= 0) res.push(A);
+      if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); res.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); }
+    }
+    return res;
+  }
+  const area2 = (P) => (P.length < 3 ? 0 : G.absArea(P));
+  function convexHalfs(C) {
+    const cen = C.reduce((s, q) => [s[0] + q[0] / C.length, s[1] + q[1] / C.length], [0, 0]);
+    return C.map((a, i) => {
+      const b = C[(i + 1) % C.length];
+      let n = [-(b[1] - a[1]), b[0] - a[0]];
+      const l = Math.hypot(n[0], n[1]) || 1; n = [n[0] / l, n[1] / l];
+      if (n[0] * (cen[0] - a[0]) + n[1] * (cen[1] - a[1]) < 0) n = [-n[0], -n[1]];
+      return (q) => n[0] * (q[0] - a[0]) + n[1] * (q[1] - a[1]);
+    });
+  }
+  /** Stogo plokštumų matomos dalys ir linijos plane. */
+  function roofVisible(roofs) {
+    const F = roofs.map((f) => ({ f, P2: f.P.map((q) => [q[0], q[1]]), pl: planeOf(f.P) })).filter((x) => x.pl && area2(x.P2) > 1);
+    const EPS = 0.8;
+    return F.map((A) => {
+      let pieces = [A.P2];
+      const covers = [];
+      F.forEach((B) => {
+        if (B === A) return;
+        if (Math.abs(B.pl.a - A.pl.a) < 1e-4 && Math.abs(B.pl.b - A.pl.b) < 1e-4 && Math.abs(B.pl.c - A.pl.c) < 0.5) return;
+        const C = clipHalf(B.P2, (q) => zAt(B.pl, q) - zAt(A.pl, q) - EPS);
+        if (area2(C) < 4) return;
+        covers.push(C);
+        const H = convexHalfs(C);
+        pieces = pieces.flatMap((P) => {
+          const res = [];
+          let cur = P;
+          for (const h of H) {
+            const o = clipHalf(cur, (q) => -h(q));
+            if (area2(o) > 1) res.push(o);
+            cur = clipHalf(cur, h);
+            if (area2(cur) < 1) break;
+          }
+          return res;
+        });
+      });
+      const lines = [];
+      A.P2.forEach((a, i) => visibleParts(a, A.P2[(i + 1) % A.P2.length], covers, 0.3).forEach((s2) => lines.push(s2)));
+      // slėniai: plokštumų sankirta abiejų daugiakampių viduje
+      F.forEach((B) => {
+        if (B === A) return;
+        const da = A.pl.a - B.pl.a, db = A.pl.b - B.pl.b, dc = A.pl.c - B.pl.c;
+        if (Math.hypot(da, db) < 1e-4) return;
+        let seg = clipHalf(A.P2, (q) => 1).length ? null : null;
+        // tiesė da·x + db·y + dc = 0, apkerpama abiem daugiakampiais
+        const nrm = Math.hypot(da, db), dir = [-db / nrm, da / nrm], q0 = [(-dc * da) / (nrm * nrm), (-dc * db) / (nrm * nrm)];
+        const far = 1e5, p0 = [q0[0] - dir[0] * far, q0[1] - dir[1] * far], p1 = [q0[0] + dir[0] * far, q0[1] + dir[1] * far];
+        const ia = segIn(p0, p1, A.P2, -0.3), ib = segIn(p0, p1, B.P2, -0.3);
+        if (!ia || !ib) return;
+        const t0 = Math.max(ia[0], ib[0]), t1 = Math.min(ia[1], ib[1]);
+        if ((t1 - t0) * 2 * far < 5) return;
+        seg = [[p0[0] + (p1[0] - p0[0]) * t0, p0[1] + (p1[1] - p0[1]) * t0], [p0[0] + (p1[0] - p0[0]) * t1, p0[1] + (p1[1] - p0[1]) * t1]];
+        lines.push(seg);
+      });
+      return { f: A.f, pieces, lines };
+    });
+  }
   function roofPlanOut(p, S) {
     const out = new Out(S);
     const levels = levelsWithRooms(p).filter((li) => li >= 0);
@@ -1476,7 +1553,10 @@
     });
     ex.slabs.filter((sl) => sl.kind === 'flat').forEach((sl) => { const P2 = sl.pts.map((q) => Y(q)); all.push(...P2); out.pl(P2, 'view', { f: p.roof.type === 'green' ? '#cfe3c0' : '#e6e6e4', L: 'FASADAI' }); });
     const roofs = ex.faces.filter((f) => f.kind === 'roof');
-    roofs.forEach((f) => { const P2 = f.P.map((q) => Y(q)); all.push(...P2); out.pl(P2, 'view', { f: mix(f.f || '#999999', 0.62), pat: f.pat, L: 'FASADAI' }); });
+    // matomos stogo plokštumų dalys iš viršaus (kertasi slėniuose)
+    const vis = roofVisible(roofs);
+    vis.forEach(({ f, pieces }) => { all.push(...f.P.map((q) => Y(q))); pieces.forEach((pc) => out.pl(pc.map(Y), 'none', { f: mix(f.f || '#999999', 0.62), pat: f.pat, L: 'FASADAI', noDxf: true })); });
+    vis.forEach(({ lines }) => lines.forEach(([a, b]) => out.ln(Y(a), Y(b), 'view', { L: 'FASADAI' })));
     ex.faces.filter((f) => f.kind === 'parapet').forEach((f) => out.ln(Y(f.P[0]), Y(f.P[1]), 'cut', { L: 'FASADAI' }));
     ex.faces.filter((f) => f.kind === 'rail').forEach((f) => out.ln(Y(f.P[0]), Y(f.P[1]), 'view', { L: 'FASADAI', col: '#4f9de0' }));
     // nuolydžio rodyklės ir užrašai

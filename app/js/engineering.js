@@ -14,6 +14,9 @@
 
   /* ---------- Pagalbinės ---------- */
   const uid = (p) => p + Math.random().toString(36).slice(2, 9);
+  /** Lietuviška daugiskaita: 1 (21, 31…) – a, 2–9 – b, 10–20 ir kt. – c. */
+  const pl = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
+  Eng.pl = pl;
   const r1 = (v) => Math.round(v);
   const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
@@ -1445,7 +1448,12 @@
         }
       });
       const showC = o.circuits || s > 0.7;
-      E.forEach((q) => {
+      // PDF lape baldai nerodomi – vartotojo įdėtus šviestuvus ir rozetes pažymime patys
+      const EE = o.userItems ? E.concat(p.items.filter((it) => it.level === li && ['ELE-02', 'ELE-03', 'ELE-04'].includes((N.ITEMS[it.cat] || {}).price)).map((it) => {
+        const pr = N.ITEMS[it.cat].price;
+        return { id: it.id, x: it.x, y: it.y, ang: ((it.rot || 0) + 90) % 360, t: pr === 'ELE-04' ? (N.ITEMS[it.cat].model === 'pendant' ? 'pendant' : 'light') : pr === 'ELE-03' ? 'switch' : 'socket', n: 1 };
+      })) : E;
+      EE.forEach((q) => {
         if (q.t === 'socket' || q.t === 'ded') {
           const r = R * 0.62;
           const Dp = (rr) => `M${f1(-R * 0.1)} ${f1(-rr)}A${f1(rr)} ${f1(rr)} 0 0 1 ${f1(-R * 0.1)} ${f1(rr)}`;
@@ -1510,19 +1518,21 @@
     const cnt = (arr, f) => arr.filter(f).length;
     const S = d.sum || {};
     const cable = (d.circuits || []).reduce((s, c) => s + (c.len || 0), 0);
-    h += `<div><h2>Elektra</h2><div class="kpi"><div class="hi"><b>${(d.circuits || []).length}</b><span>grandinės</span></div><div><b>${cnt(E, (q) => q.t === 'socket')}</b><span>rozečių vietos</span></div><div><b>${cnt(E, (q) => q.t === 'switch' || q.t === 'switch2')}</b><span>jungikliai</span></div><div><b>${cnt(E, (q) => ['light', 'pendant', 'light-out'].includes(q.t))}</b><span>šviestuvai</span></div></div>
+    const nC = (d.circuits || []).length, nS = cnt(E, (q) => q.t === 'socket'), nW = cnt(E, (q) => q.t === 'switch' || q.t === 'switch2');
+    const nL = cnt(E, (q) => ['light', 'pendant', 'light-out'].includes(q.t)) + p.items.filter((it) => (N.ITEMS[it.cat] || {}).price === 'ELE-04').length;
+    h += `<div><h2>Elektra</h2><div class="kpi"><div class="hi"><b>${nC}</b><span>${pl(nC, 'grandinė', 'grandinės', 'grandinių')}</span></div><div><b>${nS}</b><span>${pl(nS, 'rozetė', 'rozetės', 'rozečių')}</span></div><div><b>${nW}</b><span>${pl(nW, 'jungiklis', 'jungikliai', 'jungiklių')}</span></div><div><b>${nL}</b><span>${pl(nL, 'šviestuvas', 'šviestuvai', 'šviestuvų')}</span></div></div>
       <p class="mu">Kabelių ~${N.fmtN(cable, 0)} m, galios išvadų ${cnt(E, (q) => q.t === 'ded')}. Skydas: ${esc((S.elec && S.elec.panelRoom) || '—')}.</p>`;
     if ((d.circuits || []).length) h += `<details class="engdet"><summary>Grandinių sąrašas</summary><table class="engtbl c">${d.circuits.map((c) => `<tr><td>C${c.n}</td><td>${esc(c.name)}</td><td>${c.ph === 3 ? '3f ' : ''}B${c.a}</td><td>${c.cab.replace('x', '×').replace('.', ',')}</td><td>${c.len || 0} m</td></tr>`).join('')}</table></details>`;
     h += '</div>';
     const ps = S.plumb || {}, vs = S.vent || {}, hs = S.heat || {};
     const P = (d.plumb || []).filter((q) => q.k === 'ln');
     const plen = (f) => Math.round(P.filter(f).reduce((s2, l) => s2 + (l.len || polyLen(l.pts)), 0) / 100);
-    h += `<div><h2>Vanduo ir kanalizacija</h2><div class="kpi"><div class="hi"><b>${ps.fixtures || 0}</b><span>vandens taškai</span></div><div><b>${plen((l) => l.t === 'cold' || l.t === 'hot')} m</b><span>vandentiekis</span></div><div><b>${plen((l) => l.t === 'sewer') + Math.round((ps.stackV || 0) / 100)} m</b><span>nuotekos</span></div></div>
+    h += `<div><h2>Vanduo ir kanalizacija</h2><div class="kpi"><div class="hi"><b>${ps.fixtures || 0}</b><span>${pl(ps.fixtures || 0, 'vandens taškas', 'vandens taškai', 'vandens taškų')}</span></div><div><b>${plen((l) => l.t === 'cold' || l.t === 'hot')} m</b><span>vandentiekis</span></div><div><b>${plen((l) => l.t === 'sewer') + Math.round((ps.stackV || 0) / 100)} m</b><span>nuotekos</span></div></div>
       <p class="mu">Įvadas ir kolektorius: ${esc(ps.srcRoom || '—')}.${ps.pump ? ' Rūsiui – perpumpavimo stotelė.' : ''}</p></div>`;
-    if (vs.recup) h += `<div><h2>Vėdinimas su rekuperacija</h2><div class="kpi"><div class="hi"><b>${vs.unitSize || 0}</b><span>įrenginys, m³/h</span></div><div><b>${vs.sup || 0}</b><span>tiekiama, m³/h</span></div><div><b>${vs.ext || 0}</b><span>šalinama, m³/h</span></div><div><b>${vs.diffusers || 0}</b><span>difuzoriai</span></div></div><p class="mu">Rekuperatorius: ${esc(vs.unitRoom || '—')}. 0,5 karto per valandą oro kaita – ${vs.ach || 0} m³/h.</p></div>`;
-    else h += `<div><h2>Natūrali ventiliacija</h2><p class="mu">${vs.shafts || 0} ventiliacijos kanalai drėgnose patalpose, ${vs.inlets || 0} tiekimo vožtuvai languose.</p><div class="warn">Be rekuperacijos sunku pasiekti A++. Įjunkite ją žingsnyje „Išorė ir aplinka“.</div></div>`;
+    if (vs.recup) h += `<div><h2>Vėdinimas su rekuperacija</h2><div class="kpi"><div class="hi"><b>${vs.unitSize || 0}</b><span>įrenginys, m³/h</span></div><div><b>${vs.sup || 0}</b><span>tiekiama, m³/h</span></div><div><b>${vs.ext || 0}</b><span>šalinama, m³/h</span></div><div><b>${vs.diffusers || 0}</b><span>${pl(vs.diffusers || 0, 'difuzorius', 'difuzoriai', 'difuzorių')}</span></div></div><p class="mu">Rekuperatorius: ${esc(vs.unitRoom || '—')}. 0,5 karto per valandą oro kaita – ${vs.ach || 0} m³/h.</p></div>`;
+    else h += `<div><h2>Natūrali ventiliacija</h2><p class="mu">Ventiliacijos kanalų drėgnose patalpose: ${vs.shafts || 0}, tiekimo vožtuvų languose: ${vs.inlets || 0}.</p><div class="warn">Be rekuperacijos sunku pasiekti A++. Įjunkite ją žingsnyje „Išorė ir aplinka“.</div></div>`;
     if (hs.emit === 'air') h += `<div><h2>Šildymas</h2><p class="mu">Šilumos siurbliai oras–oras šildo patalpas tiesiogiai – vamzdynų nėra. Šilumos poreikis ~${N.fmtN(hs.kW || 0, 1)} kW.</p></div>`;
-    else h += `<div><h2>Šildymas</h2><div class="kpi"><div class="hi"><b>${hs.emit === 'rad' ? hs.rads || 0 : hs.loops || 0}</b><span>${hs.emit === 'rad' ? 'radiatoriai' : 'žiedai'}</span></div><div><b>${hs.manifolds || 0}</b><span>kolektoriai</span></div><div><b>${N.fmtN(hs.kW || 0, 1)} kW</b><span>šilumos poreikis</span></div></div></div>`;
+    else h += `<div><h2>Šildymas</h2><div class="kpi"><div class="hi"><b>${hs.emit === 'rad' ? hs.rads || 0 : hs.loops || 0}</b><span>${hs.emit === 'rad' ? pl(hs.rads || 0, 'radiatorius', 'radiatoriai', 'radiatorių') : pl(hs.loops || 0, 'žiedas', 'žiedai', 'žiedų')}</span></div><div><b>${hs.manifolds || 0}</b><span>${pl(hs.manifolds || 0, 'kolektorius', 'kolektoriai', 'kolektorių')}</span></div><div><b>${N.fmtN(hs.kW || 0, 1)} kW</b><span>šilumos poreikis</span></div></div></div>`;
     // kambariai šiame aukšte
     const rooms = indoor(p, app.level);
     if (rooms.length) {
@@ -1571,7 +1581,7 @@
         p.eng = g;
         app.sel = null;
         app.commit();
-        app.toast('Inžinerija sugeneruota: ' + g.elec.length + ' elektros taškai, ' + g.circuits.length + ' grandinės.');
+        app.toast(`Inžinerija sugeneruota: ${g.elec.length} ${pl(g.elec.length, 'elektros taškas', 'elektros taškai', 'elektros taškų')}, ${g.circuits.length} ${pl(g.circuits.length, 'grandinė', 'grandinės', 'grandinių')}.`);
         return true;
       }
       if (dd.eng === 'clear') { p.eng = null; app.sel = null; app.commit(); return true; }
@@ -1681,7 +1691,7 @@
         const k = Math.min(200 / vbW, 172 / vbH);
         const pxW = Math.round(vbW * k * 6), pxH = Math.round(vbH * k * 6);
         const sc = pxW / vbW;
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x0 - pad} ${bb.y0 - pad} ${vbW} ${vbH}" width="${pxW}" height="${pxH}"><style>${PCSS}</style><g>${N.drawLevel(p, li, { scale: sc * 0.9, noFurniture: sh.noFurniture })}</g>${Eng.drawSVG(p, li, sh.layers, { scale: sc, data: d, circuits: !!sh.layers.elec })}</svg>`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x0 - pad} ${bb.y0 - pad} ${vbW} ${vbH}" width="${pxW}" height="${pxH}"><style>${PCSS}</style><g>${N.drawLevel(p, li, { scale: sc * 0.9, noFurniture: sh.noFurniture })}</g>${Eng.drawSVG(p, li, sh.layers, { scale: sc, data: d, circuits: !!sh.layers.elec, userItems: true })}</svg>`;
         const img = await svgToJpeg(svg, pxW, pxH);
         if (img) doc.addImage(img, 'JPEG', 14, 28, vbW * k, vbH * k, undefined, 'FAST');
         let y = legend(34, sh.layers) + 4;
@@ -1691,7 +1701,7 @@
           doc.setFont('helvetica', 'bold'); row('Grandines', ''); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6);
           (d.circuits || []).forEach((c) => {
             const here = (d.elec || []).some((q) => q.c === c.n && q.level === li);
-            if (here) row(`C${c.n} ${c.name}`.slice(0, 44), `${c.ph === 3 ? '3f ' : ''}B${c.a} ${c.cab.replace('x', 'x').replace('.', ',')} ${c.len || 0} m`);
+            if (here) row(`C${c.n} ${c.name.replace(' – ' + N.levelName(li), '')}`.slice(0, 34), `${c.ph === 3 ? '3f ' : ''}B${c.a} ${c.cab.replace('.', ',')} ${c.len || 0} m`);
           });
         }
         if (sh.layers.plumb) {

@@ -334,7 +334,9 @@
     const pad = Math.max(bb.w, bb.h) * 0.12;
     const vb = [bb.x0 - pad, bb.y0 - pad, bb.w + 2 * pad, bb.h + 2 * pad];
     const sc = size / Math.max(vb[2], vb[3]);
-    return `<svg class="thumb" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet">${N.drawLevel(p, li, { scale: sc, labels: false, noFurniture: false })}</svg>`;
+    // Apkarpoma iki viewBox, kad sklypo medžiai ir tvoros nelįstų į kortelės kraštus.
+    const cid = 'thc' + (N._thc = (N._thc || 0) + 1);
+    return `<svg class="thumb" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="${cid}"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}"/></clipPath></defs><g clip-path="url(#${cid})">${N.drawLevel(p, li, { scale: sc, labels: false, noFurniture: false })}</g></svg>`;
   };
 
   /* ---------- Redaktorius ---------- */

@@ -294,8 +294,11 @@
     // --- insoliacija: bent vienas gyvenamasis kambarys su langu į PR–PV ---
     const SUNT = ['living', 'dining', 'bedroom', 'kids'];
     const sunR = rooms.filter((r) => SUNT.includes(r.type) && r.level >= 0);
-    if (sunR.length && !sunR.some((r) => roomOpenings(p, r).some((x) => x.o.kind === 'window' && x.ext && sunny(windowAz(p, x))))) {
-      add('įspėjimas', 'sun', 'Nėra tiesioginės saulės', 'Nė vienas gyvenamasis kambarys ar miegamasis neturi lango į pietryčius–pietvakarius. Gyvenamosiose patalpose rekomenduojama tiesioginė saulė (insoliacija, STR 2.02.01).',
+    const sunWins = sunR.flatMap((r) => roomOpenings(p, r).filter((x) => x.o.kind === 'window' && x.ext).map((x) => ((windowAz(p, x) % 360) + 360) % 360));
+    if (sunR.length && !sunWins.some((az) => sunny(az))) {
+      const ew = sunWins.some((az) => az >= 67.5 && az <= 292.5); // rytų ar vakarų saulė yra
+      add(ew ? 'patarimas' : 'įspėjimas', 'sun', ew ? 'Tik rytų ar vakarų saulė' : 'Nėra tiesioginės saulės',
+        (ew ? 'Gyvenamųjų kambarių ir miegamųjų langai žiūri tik į rytus ar vakarus – saulė bus tik rytais ar vakarais.' : 'Nė vienas gyvenamasis kambarys ar miegamasis neturi lango į pietų pusę.') + ' Bent vienoje gyvenamojoje patalpoje rekomenduojama tiesioginė saulė iš pietryčių–pietvakarių (insoliacija, STR 2.02.01).',
         `Pridėkite langą pietų pusėje svetainėje ar miegamajame${(p.site && +p.site.north) ? '' : ' arba nurodykite tikrąją šiaurės kryptį (dabar laikoma, kad šiaurė – plano viršus)'}.`, sunR[0].level, sunR[0].id);
     }
 
