@@ -1136,6 +1136,164 @@
 
   /* ================= PLANAS SU MATMENIMIS ================= */
   // y – plano koordinatė; brėžinyje naudojame Y = -y
+
+  /* ================= Plano sienos su sluoksniais ================= */
+  // atkarpos p0→p1 parametrų intervalas iškiliojo daugiakampio viduje (Cyrus–Beck); eps – įtrauka cm
+  function segIn(p0, p1, poly, eps) {
+    let t0 = 0, t1 = 1;
+    const d = [p1[0] - p0[0], p1[1] - p0[1]];
+    const cen = poly.reduce((a, q) => [a[0] + q[0] / poly.length, a[1] + q[1] / poly.length], [0, 0]);
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const el = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      let n = [-(b[1] - a[1]) / el, (b[0] - a[0]) / el];
+      if (n[0] * (cen[0] - a[0]) + n[1] * (cen[1] - a[1]) < 0) n = [-n[0], -n[1]];
+      const num = n[0] * (p0[0] - a[0]) + n[1] * (p0[1] - a[1]) - eps, den = n[0] * d[0] + n[1] * d[1];
+      if (Math.abs(den) < 1e-9) { if (num <= 0) return null; continue; }
+      const t = -num / den;
+      if (den > 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+      if (t0 >= t1) return null;
+    }
+    return [t0, t1];
+  }
+  // atkarpos dalys, nepatenkančios į kitus daugiakampius
+  function visibleParts(p0, p1, polys, eps = 0.4) {
+    const cut = [];
+    polys.forEach((q) => { const iv = segIn(p0, p1, q, eps); if (iv) cut.push(iv); });
+    cut.sort((a, b) => a[0] - b[0]);
+    const res = [];
+    let t = 0;
+    for (const [a, b] of cut) { if (a > t + 1e-4) res.push([t, a]); t = Math.max(t, b); }
+    if (t < 1 - 1e-4) res.push([t, 1]);
+    const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+    return res.filter(([a, b]) => (b - a) * L > 0.3).map(([a, b]) => [[p0[0] + (p1[0] - p0[0]) * a, p0[1] + (p1[1] - p0[1]) * a], [p0[0] + (p1[0] - p0[0]) * b, p0[1] + (p1[1] - p0[1]) * b]]);
+  }
+  const WALL_STYLE = {
+    'SIE-01': { f: '#c9897a', pat: 'hatch45' }, // keraminiai blokeliai
+    'SIE-02': { f: '#d9d4c7', pat: 'dots' }, // akytasis betonas
+    'SIE-03': { f: '#d7d9dc', pat: 'hatch45' }, // silikatas
+    'SIE-04': { f: '#e9d6a8', pat: 'ins' }, // medinis karkasas
+  };
+  /** Sienos (sluoksniai: mūras + šiltinimas), angos su staktomis, palangėmis ir durų varčių lankais. Plano koordinatės (y žemyn). */
+  function planWalls(out, p, li, g, rooms) {
+    const struct = p.exterior.structure || 'SIE-01';
+    const part = p.exterior.partition || 'SIE-05';
+    const ext = p.settings.extWall;
+    const insT = struct === 'SIE-04' ? 0 : Math.max(0, Math.min(ext - 15, ext - 27 > 0 ? ext - 27 : 0));
+    const inside = (q) => rooms.some((r) => G.inPoly(q, r.pts));
+    const W = [];
+    g.walls.forEach((w) => {
+      const Lw = G.dist(w.a, w.b); if (Lw < 1) return;
+      const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
+      let n = [-u[1], u[0]];
+      const e = w.t / 2;
+      let outer = 0;
+      if (w.ext) {
+        const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
+        const pIn = inside([m[0] + n[0] * (e + 8), m[1] + n[1] * (e + 8)]), mIn = inside([m[0] - n[0] * (e + 8), m[1] - n[1] * (e + 8)]);
+        outer = pIn && !mIn ? -1 : !pIn && mIn ? 1 : 0; // n kryptis į lauką = outer
+      }
+      const P = (s, k) => [w.a[0] + u[0] * s + n[0] * k, w.a[1] + u[1] * s + n[1] * k];
+      const rect = (s0, s1, k0, k1) => [P(s0, k0), P(s1, k0), P(s1, k1), P(s0, k1)];
+      const ops = g.openings.filter((x) => x.wall === w).map((x) => [x.along - x.o.w / 2, x.along + x.o.w / 2, x]).sort((a, b) => a[0] - b[0]);
+      W.push({ w, Lw, u, n, e, outer, P, rect, ops, full: rect(-e, Lw + e, -e, e) });
+    });
+    const intW = W.filter((x) => !x.w.ext), extW = W.filter((x) => x.w.ext);
+    const allRects = W.map((x) => x.full);
+    // solid dalys (be angų)
+    const solidSpans = (x) => {
+      const sp = [];
+      let s0 = -x.e;
+      x.ops.forEach(([a, b]) => { if (a > s0 + 0.5) sp.push([s0, a]); s0 = Math.max(s0, b); });
+      if (x.Lw + x.e > s0 + 0.5) sp.push([s0, x.Lw + x.e]);
+      return sp;
+    };
+    const ist = part === 'SIE-06' ? { f: '#d6a99c', pat: 'hatch45' } : { f: '#e4e6ea', pat: null };
+    const est = WALL_STYLE[struct] || WALL_STYLE['SIE-01'];
+    // 1. užpildai: pertvaros, tada išorinės sienos, tada šiltinimas
+    intW.forEach((x) => solidSpans(x).forEach(([a, b]) => out.pl(x.rect(a, b, -x.e, x.e).map(Y), 'none', { f: ist.f, pat: ist.pat, L: 'SIENOS', solid: true })));
+    const insRects = [];
+    extW.forEach((x) => solidSpans(x).forEach(([a, b]) => {
+      out.pl(x.rect(a, b, -x.e, x.e).map(Y), 'none', { f: est.f, pat: est.pat, L: 'SIENOS', solid: true });
+    }));
+    extW.forEach((x) => {
+      if (!insT || !x.outer) return;
+      const k0 = x.outer > 0 ? x.e - insT : -x.e, k1 = x.outer > 0 ? x.e : -x.e + insT;
+      x.insK = x.outer > 0 ? x.e - insT : -x.e + insT;
+      insRects.push(x.rect(-x.e, x.Lw + x.e, k0, k1));
+      solidSpans(x).forEach(([a, b]) => out.pl(x.rect(a, b, k0, k1).map(Y), 'none', { f: '#f3e9b5', pat: 'ins', L: 'SIENOS', noDxf: true }));
+    });
+    // 2. kontūrai: šonai ir galai, nukirpti kitų sienų viduje
+    const lines = (p0, p1, polys, st, o) => visibleParts(p0, p1, polys).forEach(([a, b]) => out.ln(Y(a), Y(b), st, o));
+    W.forEach((x, i) => {
+      const others = allRects.filter((_, j) => j !== i);
+      solidSpans(x).forEach(([a, b]) => {
+        lines(x.P(a, -x.e), x.P(b, -x.e), others, 'cut', { L: 'SIENOS' });
+        lines(x.P(a, x.e), x.P(b, x.e), others, 'cut', { L: 'SIENOS' });
+        lines(x.P(a, -x.e), x.P(a, x.e), others, 'cut', { L: 'SIENOS' });
+        lines(x.P(b, -x.e), x.P(b, x.e), others, 'cut', { L: 'SIENOS' });
+      });
+      if (x.insK != null) {
+        const oi = insRects.filter((q) => q !== insRects[extW.filter((y) => y.insK != null).indexOf(x)]);
+        solidSpans(x).forEach(([a, b]) => lines(x.P(a, x.insK), x.P(b, x.insK), oi.concat(intW.map((y) => y.full)), 'thin', { L: 'SIENOS' }));
+      }
+    });
+    // 3. angos
+    W.forEach((x) => x.ops.forEach(([s0, s1, at]) => {
+      const o = at.o, t = x.w.t, e = x.e;
+      const outerK = x.outer ? x.outer * e : e; // lauko pusės paviršius
+      const sg = x.outer || 1;
+      if (o.kind === 'window') {
+        // stakta (rėmas 7 cm) ties šiltinimo riba
+        const kc = x.insK != null ? x.insK - sg * 5 : 0;
+        const k0 = kc - 3.5, k1 = kc + 3.5;
+        out.pl(x.rect(s0, s1, k0, k1).map(Y), 'view', { f: '#ffffff', L: 'ANGOS' });
+        out.ln(Y(x.P(s0, kc)), Y(x.P(s1, kc)), 'thin', { L: 'ANGOS', col: '#4f9de0' });
+        const st = N.WIN_STYLES[o.style] || {};
+        for (let i = 1; i < (st.cols || 1); i++) { const m = s0 + ((s1 - s0) * i) / st.cols; out.ln(Y(x.P(m, k0)), Y(x.P(m, k1)), 'thin', { L: 'ANGOS' }); }
+        // išorinė palangė (išsikiša 4 cm) ir vidinė palangė
+        if (x.w.ext && (o.sill || 0) > 5) {
+          out.pl(x.rect(s0 - 2, s1 + 2, k1 * (sg > 0 ? 1 : 1) + (sg > 0 ? 0 : 0), outerK + sg * 4).map(Y), 'thin', { L: 'ANGOS', f: '#ffffff' });
+          out.ln(Y(x.P(s0 - 2, -sg * (e + 3))), Y(x.P(s1 + 2, -sg * (e + 3))), 'thin', { L: 'ANGOS' });
+          out.ln(Y(x.P(s0 - 2, -sg * e)), Y(x.P(s0 - 2, -sg * (e + 3))), 'thin', { L: 'ANGOS' });
+          out.ln(Y(x.P(s1 + 2, -sg * e)), Y(x.P(s1 + 2, -sg * (e + 3))), 'thin', { L: 'ANGOS' });
+        }
+        return;
+      }
+      const dt = N.DOOR_TYPES[o.type] || {};
+      const kc = x.w.ext && x.insK != null ? x.insK - sg * 5 : 0;
+      // slenkstis / stakta
+      out.ln(Y(x.P(s0, kc)), Y(x.P(s1, kc)), 'thin', { L: 'ANGOS', dash: dt.style === 'opening' || dt.style === 'garage' });
+      if (dt.style === 'opening') return;
+      const sd = o.flip ? -1 : 1; // varčia atsidaro į n*sd pusę
+      const hingeS = o.hinge === 'r' ? (sd > 0 ? s0 : s1) : (sd > 0 ? s1 : s0);
+      const otherS = hingeS === s0 ? s1 : s0;
+      const ow = s1 - s0;
+      if (dt.style === 'sliding') {
+        out.pl(x.rect(s0 - ow * 0.05, s0 + ow * 0.55, kc, kc + sd * 4).map(Y), 'view', { L: 'ANGOS', f: '#fff' });
+        out.pl(x.rect(s0 + ow * 0.45, s1 + ow * 0.05, kc - sd * 4, kc).map(Y), 'view', { L: 'ANGOS', f: '#fff' });
+        return;
+      }
+      if (dt.style === 'garage') {
+        out.ln(Y(x.P(s0, kc + sd * 6)), Y(x.P(s1, kc + sd * 6)), 'hid', { L: 'ANGOS', dash: true });
+        return;
+      }
+      const leaf = (hs, os, L2) => {
+        const k = kc + (sd > 0 ? e - kc : -e - kc) * 0; // varčia nuo staktos
+        const hp = x.P(hs, kc), tip = [hp[0] + x.n[0] * sd * L2, hp[1] + x.n[1] * sd * L2];
+        out.pl([hp, tip, [tip[0] + x.u[0] * (os > hs ? 4 : -4), tip[1] + x.u[1] * (os > hs ? 4 : -4)], [hp[0] + x.u[0] * (os > hs ? 4 : -4), hp[1] + x.u[1] * (os > hs ? 4 : -4)]].map(Y), 'view', { L: 'ANGOS', f: '#ffffff' });
+        const a0 = Math.atan2(tip[1] - hp[1], tip[0] - hp[0]);
+        const op = x.P(hs + (os > hs ? L2 : -L2), kc);
+        let d = Math.atan2(op[1] - hp[1], op[0] - hp[0]) - a0;
+        while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+        const arc = [];
+        for (let i = 0; i <= 16; i++) { const an = a0 + (d * i) / 16; arc.push(Y([hp[0] + Math.cos(an) * L2, hp[1] + Math.sin(an) * L2])); }
+        out.pl(arc, 'thin', { c: false, L: 'ANGOS' });
+      };
+      if (dt.style === 'double') { leaf(s0, s1, ow / 2); leaf(s1, s0, ow / 2); }
+      else leaf(hingeS, otherS, ow);
+    }));
+  }
   const Y = (pt) => [pt[0], -pt[1]];
   function planOut(p, li, S, opts = {}) {
     const out = new Out(S);
@@ -1147,44 +1305,7 @@
     if (geo) {
       // lauko zonos
       p.rooms.filter((r) => r.level === li && N.isOutdoor(r)).forEach((r) => out.pl(r.pts.map(Y), 'thin', { L: 'APLINKA', f: (N.ROOM_TYPES[r.type] || {}).c }));
-      // sienos
-      g.walls.forEach((w) => {
-        const Lw = G.dist(w.a, w.b); if (Lw < 1) return;
-        const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]];
-        const e = w.t / 2;
-        const a = [w.a[0] - u[0] * e, w.a[1] - u[1] * e], b = [w.b[0] + u[0] * e, w.b[1] + u[1] * e];
-        out.pl([[a[0] + n[0] * e, a[1] + n[1] * e], [b[0] + n[0] * e, b[1] + n[1] * e], [b[0] - n[0] * e, b[1] - n[1] * e], [a[0] - n[0] * e, a[1] - n[1] * e]].map(Y), 'cut', { f: w.ext ? '#1b1d22' : '#4b505a', L: 'SIENOS' });
-      });
-      // angos
-      g.openings.forEach((x) => {
-        if (!x.wall) return;
-        const { u, n, c, t } = N.openingFrame(x);
-        const ow = x.o.w, h = t / 2 + 0.6;
-        const a = [c[0] - u[0] * ow / 2, c[1] - u[1] * ow / 2], b = [c[0] + u[0] * ow / 2, c[1] + u[1] * ow / 2];
-        const cut = [[a[0] + n[0] * h, a[1] + n[1] * h], [b[0] + n[0] * h, b[1] + n[1] * h], [b[0] - n[0] * h, b[1] - n[1] * h], [a[0] - n[0] * h, a[1] - n[1] * h]];
-        out.pl(cut.map(Y), 'thin', { f: '#ffffff', L: 'ANGOS' });
-        if (x.o.kind === 'window') {
-          const q = t * 0.18;
-          out.ln(Y([a[0] + n[0] * q, a[1] + n[1] * q]), Y([b[0] + n[0] * q, b[1] + n[1] * q]), 'thin', { L: 'ANGOS', col: '#4f9de0' });
-          out.ln(Y([a[0] - n[0] * q, a[1] - n[1] * q]), Y([b[0] - n[0] * q, b[1] - n[1] * q]), 'thin', { L: 'ANGOS', col: '#4f9de0' });
-        } else {
-          const s = x.o.flip ? -1 : 1;
-          const sv = [n[0] * s, n[1] * s];
-          const f = [-sv[0], -sv[1]];
-          const right = [-f[1], f[0]], left = [f[1], -f[0]];
-          const hv = x.o.hinge === 'r' ? right : left;
-          const hinge = [c[0] + hv[0] * ow / 2, c[1] + hv[1] * ow / 2];
-          const tip = [hinge[0] + sv[0] * ow, hinge[1] + sv[1] * ow];
-          out.ln(Y(hinge), Y(tip), 'view', { L: 'ANGOS' });
-          const a0 = Math.atan2(tip[1] - hinge[1], tip[0] - hinge[0]);
-          const other = [c[0] - hv[0] * ow / 2, c[1] - hv[1] * ow / 2];
-          let a1 = Math.atan2(other[1] - hinge[1], other[0] - hinge[0]);
-          let d = a1 - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-          const arc = [];
-          for (let i = 0; i <= 12; i++) { const an = a0 + (d * i) / 12; arc.push(Y([hinge[0] + Math.cos(an) * ow, hinge[1] + Math.sin(an) * ow])); }
-          out.pl(arc, 'thin', { c: false, L: 'ANGOS', dash: true });
-        }
-      });
+      planWalls(out, p, li, g, rooms);
       // daiktai
       p.items.filter((it) => it.level === li && N.ITEMS[it.cat]).forEach((it) => {
         const c = N.ITEMS[it.cat];
@@ -1419,7 +1540,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
     const tr = `translate(${r2(cx)} ${r2(cy)}) scale(${k}) translate(${r2(-bcx)} ${r2(-bcy)})`;
     const title = opts.title || titleOf(kind, p, arg);
     const num = opts.num || (kind === 'plan' ? 'B-1' + (arg + 1) : kind === 'elev' ? 'B-2' + (DR.SIDES.indexOf(arg) + 1) : 'B-3' + (arg.name === 'B' ? 2 : 1));
-    const date = new Date().toLocaleDateString('lt-LT');
+    const date = new Date().toLocaleDateString(N.LOCALE);
     const notes = sheetNotes(p, kind, arg, r.info);
     const tb = titleBlock(p, title, S, date, num, kind);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" width="420mm" height="297mm">${patDefs(S).replace(/<pattern /g, '<pattern ')}

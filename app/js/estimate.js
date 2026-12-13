@@ -438,7 +438,7 @@
 
   /* ---------- Tereriai ---------- */
   N.TER = { start: 1000000, per10eur: 1000000 };
-  N.fmtT = (v) => Math.round(v).toLocaleString('lt-LT').replace(/ /g, ' ') + ' T';
-  N.fmtE = (v) => Math.round(v).toLocaleString('lt-LT').replace(/ /g, ' ') + ' €';
-  N.fmtN = (v, d = 1) => Number(v).toLocaleString('lt-LT', { maximumFractionDigits: d }).replace(/ /g, ' ');
+  N.fmtT = (v) => Math.round(v).toLocaleString(N.LOCALE).replace(/ /g, ' ') + ' T';
+  N.fmtE = (v) => Math.round(v).toLocaleString(N.LOCALE).replace(/ /g, ' ') + ' €';
+  N.fmtN = (v, d = 1) => Number(v).toLocaleString(N.LOCALE, { maximumFractionDigits: d }).replace(/ /g, ' ');
 })();

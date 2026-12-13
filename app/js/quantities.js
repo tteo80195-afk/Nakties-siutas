@@ -150,7 +150,7 @@
     const est = N.estimate(p);
     const L = [];
     L.push(row(['Projektas', p.name || 'Mano namas']));
-    L.push(row(['Data', new Date().toLocaleDateString('lt-LT')]));
+    L.push(row(['Data', new Date().toLocaleDateString(N.LOCALE)]));
     L.push(row(['Naudingas plotas, m²', est.net]));
     L.push(row(['Bendras plotas, m²', est.gross]));
     L.push(row(['Iš viso, € (1 T = 1 €)', Math.round(est.total)]));

@@ -738,7 +738,7 @@
       const max = Math.max(1, ...e.stages.map((s) => s.cost));
       const days = e.stages.reduce((s, x) => s + x.days, 0);
       let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtT(e.total)}</b></div><p class="mu">Rinkos kaina: 1 T = 1 €. ${N.fmtT(e.total / Math.max(1, e.net))} už naudingo ploto m².</p></div>`;
-      h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingas plotas</span></div><div><b>${f1(e.gross)} m²</b><span>bendras plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div><div><b>${days} d. d.</b><span>statybos trukmė</span></div><div><b>${Math.round(e.hours).toLocaleString('lt-LT')} val.</b><span>darbo valandų</span></div></div>`;
+      h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingas plotas</span></div><div><b>${f1(e.gross)} m²</b><span>bendras plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div><div><b>${days} d. d.</b><span>statybos trukmė</span></div><div><b>${Math.round(e.hours).toLocaleString(N.LOCALE)} val.</b><span>darbo valandų</span></div></div>`;
       if (e.estShare > 0.02) h += `<div class="note">${Math.round(e.estShare * 100)} % sumos – preliminarios kainos. Kainų katalogas pildomas ir sąmata atsinaujins.</div>`;
       if (N.Norms) h += N.Norms.ui.block(this);
       h += `<div><h2>Pagal etapus</h2>` + e.stages.map((s) => {
@@ -770,7 +770,7 @@
         const prev = { startDate: start, stages: pl.stages };
         const cf = S.cash(prev);
         const wint = pl.stages.filter((s) => s.winter);
-        const fmt = (d) => new Date(d).toLocaleDateString('lt-LT', { year: 'numeric', month: 'long', day: 'numeric' });
+        const fmt = (d) => new Date(d).toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' });
         const now = new Date();
         const chips = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => {
           const d = new Date(now.getFullYear(), now.getMonth() + k, 1);
@@ -778,7 +778,7 @@
           return `<button class="btn sm${(this.simMon || 0) === k ? ' pri' : ''}" data-simmon="${k}">${lab}</button>`;
         }).join('');
         return `<div><h2>Statybų simuliacija</h2><h3>Pastatykite savo namą</h3><p class="mu">Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.</p></div>
-          <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${((end - start) / 864e5 / 30.4).toLocaleString('lt-LT', { maximumFractionDigits: 1 })} mėn. kalendoriuje</span></div><div><b>${N.fmtT(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
+          <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${((end - start) / 864e5 / 30.4).toLocaleString(N.LOCALE, { maximumFractionDigits: 1 })} mėn. kalendoriuje</span></div><div><b>${N.fmtT(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
           <div class="f"><span>Statybų pradžia</span><div class="chips">${chips}</div></div>
           <p class="mu">Pradžia ${fmt(start)} → pabaiga apie ${fmt(end)}.</p>
           ${wint.length ? `<div class="warn">Žiema: ${wint.map((s) => esc(s.name.toLowerCase())).join(', ')} – lėčiau (×1,4)${wint.some((s) => s.extra) ? `, šildymas ir priedai betonui +${N.fmtT(wint.reduce((a, s) => a + s.extra, 0))}` : ''}. Pradėkite kovą–gegužę, kad dėžė būtų uždaryta iki šalnų.</div>` : ''}
@@ -790,7 +790,7 @@
       }
       const st = this.simInfo();
       const date = N.Schedule.wdDate(sim.startDate, sim.day);
-      let h = `<div><h2>${sim.status === 'done' ? 'Namas pastatytas' : 'Statybos vyksta'}</h2><div class="clock">${Math.floor(sim.day)} diena</div><p class="mu simdate">${date.toLocaleDateString('lt-LT', { year: 'numeric', month: 'long', day: 'numeric' })} · išleista ${N.fmtT(sim.spent)}</p></div>`;
+      let h = `<div><h2>${sim.status === 'done' ? 'Namas pastatytas' : 'Statybos vyksta'}</h2><div class="clock">${Math.floor(sim.day)} diena</div><p class="mu simdate">${date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' })} · išleista ${N.fmtT(sim.spent)}</p></div>`;
       if (sim.status !== 'done') {
         h += `<div class="row"><button class="btn ${sim.status === 'running' ? '' : 'acc'}" data-act="simtoggle">${sim.status === 'running' ? 'Pauzė' : 'Tęsti'}</button>${[1, 5, 20].map((s) => `<button class="btn sm${sim.speed === s ? ' pri' : ''}" data-simspeed="${s}">×${s}</button>`).join('')}</div>`;
         if (sim.blocked) h += `<div class="warn">Trūksta tererių etapui „${esc(sim.blocked)}“. Papildykite piniginę.</div>`;
@@ -903,7 +903,7 @@
       const d = root.querySelector('.simdate');
       const gw = root.querySelector('.ganttw');
       if (gw && Math.floor(sim.day) !== this._gDay) { this._gDay = Math.floor(sim.day); gw.innerHTML = N.Schedule.gantt(sim, sim.day); }
-      if (d) d.textContent = date.toLocaleDateString('lt-LT', { year: 'numeric', month: 'long', day: 'numeric' }) + ' · išleista ' + N.fmtT(sim.spent);
+      if (d) d.textContent = date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' }) + ' · išleista ' + N.fmtT(sim.spent);
       const pr = Math.round(st.prog * 100);
       const cur = root.querySelector('.tl .st.cur');
       if (cur) { cur.style.setProperty('--p', pr); const b = cur.querySelector('.pg b'); if (b) b.style.width = pr + '%'; }
@@ -1156,7 +1156,7 @@
       const pcards = projects.map((pr) => {
         let thumb = '';
         try { const pj = pr.json ? JSON.parse(pr.json) : N.LS.get('nk-p-' + pr.id); if (pj) thumb = N.thumbSVG(N.normalize(pj), 0); } catch (e) {}
-        return `<div class="tc"><button class="tc" style="border:0;border-radius:0" data-open="${pr.id}"><div class="tv">${thumb}</div><div class="tb"><b>${esc(pr.name || 'Be pavadinimo')}</b><p>Keista ${new Date(pr.updated).toLocaleDateString('lt-LT')}</p></div></button><button class="del" data-delp="${pr.id}">Ištrinti</button></div>`;
+        return `<div class="tc"><button class="tc" style="border:0;border-radius:0" data-open="${pr.id}"><div class="tv">${thumb}</div><div class="tb"><b>${esc(pr.name || 'Be pavadinimo')}</b><p>Keista ${new Date(pr.updated).toLocaleDateString(N.LOCALE)}</p></div></button><button class="del" data-delp="${pr.id}">Ištrinti</button></div>`;
       }).join('');
       const tcards = tpls.map((t) => {
         let thumb = '', st = '';
@@ -1209,14 +1209,14 @@
       const p = this.p;
       let list = [];
       try { list = await N.Store.listVersions(p.id); } catch (e) { console.warn(e); }
-      const fmt = (t) => new Date(t).toLocaleString('lt-LT', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const fmt = (t) => new Date(t).toLocaleString(N.LOCALE, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
       const rows = list.map((v) => `<div class="vr"><div><b>${esc(v.label || (v.auto ? 'Automatinė kopija' : 'Versija'))}</b><span class="mu">${fmt(v.at)}${v.area ? ' · ' + f1(v.area) + ' m²' : ''}</span></div><button class="btn sm" value="r:${esc(v.id)}">Atkurti</button></div>`).join('');
       this.dialog(`<h2>Versijų istorija</h2><p class="mu">Kopija daroma automatiškai kas 20 min. redagavimo. Svarbią būseną išsaugokite su pavadinimu, pvz., „Prieš keičiant stogą“.</p>
         <div class="row"><input id="d-vl" type="text" placeholder="Versijos pavadinimas" style="flex:1"><button class="btn pri" value="save">Išsaugoti versiją</button></div>
         <div class="vl">${rows || '<p class="mu">Versijų dar nėra.</p>'}</div>
         <div class="row"><button class="btn" value="no">Uždaryti</button></div>`, async (v, f) => {
         if (v === 'save') {
-          const label = (f.querySelector('#d-vl').value || '').trim() || 'Versija ' + new Date().toLocaleDateString('lt-LT');
+          const label = (f.querySelector('#d-vl').value || '').trim() || 'Versija ' + new Date().toLocaleDateString(N.LOCALE);
           await N.Store.saveVersion(this.p, label, false);
           this.toast('Versija „' + label + '“ išsaugota.');
           return;
@@ -1273,7 +1273,7 @@
       let g = '';
       const rows = bom.map((b) => {
         const head = b.group !== g ? `<tr class="gh"><td colspan="3">${esc((g = b.group))}</td></tr>` : '';
-        return head + `<tr><td>${esc(b.name)}</td><td class="n">${b.qty.toLocaleString('lt-LT')} ${esc(b.unit)}</td><td class="mu">${esc(b.pack)}</td></tr>`;
+        return head + `<tr><td>${esc(b.name)}</td><td class="n">${b.qty.toLocaleString(N.LOCALE)} ${esc(b.unit)}</td><td class="mu">${esc(b.pack)}</td></tr>`;
       }).join('');
       this.dialog(`<h2>Medžiagų kiekiai</h2><p class="mu">Apskaičiuota iš plano pagal tipines sąnaudų normas, su atsarga atraižoms. Tikslius kiekius patikslina darbo projektas.</p>
         <div class="bomw"><table class="bom"><tbody>${rows}</tbody></table></div>

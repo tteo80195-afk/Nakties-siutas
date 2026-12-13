@@ -145,11 +145,11 @@
   }
   function panelPoint(app, o) {
     const p = app.p;
-    const nat = T.ground(p, o.x, o.y);
+    const nat = T.ground(p, o.x, o.y), nat0 = T.natural(p, o.x, o.y);
     let h = `<div><h2>Aukščio taškas</h2><h3>${esc(fmtM(o.z))}</h3>`;
     h += `<label class="f">Žemės aukštis, m (±0,00 – 1 aukšto grindys)<input id="f-epz" type="number" step="0.05" min="-20" max="20" value="${(o.z / 100).toFixed(2)}"></label>`;
     h += `<div class="chips">${[-50, -10, 10, 50].map((d) => `<button class="chip" data-epdz="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)} cm</button>`).join('')}</div>`;
-    if (Math.abs(nat - o.z) > 4) h += `<p class="mu">Po žemės darbų čia bus ${esc(fmtM(nat))}.</p>`;
+    if (Math.abs(nat - nat0) > 4) h += `<p class="mu">Po žemės darbų čia bus ${esc(fmtM(nat))}.</p>`;
     h += `</div><div class="row"><button class="btn danger" data-act="del">Ištrinti tašką</button></div>`;
     h += `<p class="mu">Taškus galima tempti. Tarp taškų žemė išlyginama tolygiai, plane rodomos horizontalės.</p>`;
     return h;

@@ -60,7 +60,7 @@
     doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
     doc.text(lt(p.name || 'Mano namas'), 14, 17);
     doc.setFontSize(10); doc.setFont('helvetica', 'normal');
-    doc.text(lt('Namo konfigūratorius · ' + new Date().toLocaleDateString('lt-LT')), W - 14, 17, { align: 'right' });
+    doc.text(lt('Namo konfigūratorius · ' + new Date().toLocaleDateString(N.LOCALE)), W - 14, 17, { align: 'right' });
     let shot = null;
     // fotorealistinė vizualizacija (jei sukurta) – viršelyje, kitaip 3D momentinė nuotrauka
     const renders = (N.App && N.App.p === p && N.App.renders) || [];

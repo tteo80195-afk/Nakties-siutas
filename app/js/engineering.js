@@ -300,7 +300,46 @@
       flush();
     });
     lines.filter((l) => l.pts.length > 2).forEach((l) => out.push(Object.assign({ id: uid('l'), k: 'ln' }, l)));
+    joinEnds(out);
     return out;
+  }
+  /** Sujungia linijų galus kampuose ir sankryžose, kad vamzdis ar ortakis būtų vientisas. */
+  function joinEnds(out) {
+    const R = 34;
+    const segs = out.filter((l) => l.pts.length === 2);
+    const touches = (q, self) => segs.some((o) => o !== self && o.t === self.t && o.level === self.level && G.proj(o.pts[0], o.pts[1], q).d < 2 && G.proj(o.pts[0], o.pts[1], q).t > -0.01 && G.proj(o.pts[0], o.pts[1], q).t < 1.01);
+    segs.forEach((A) => {
+      [0, 1].forEach((ei) => {
+        const e = A.pts[ei];
+        if (touches(e, A)) return;
+        const ua = sub(A.pts[1], A.pts[0]), La = Math.hypot(ua[0], ua[1]) || 1;
+        let best = null;
+        segs.forEach((B) => {
+          if (B === A || B.t !== A.t || B.level !== A.level) return;
+          const ub = sub(B.pts[1], B.pts[0]), Lb = Math.hypot(ub[0], ub[1]) || 1;
+          const dot = (ua[0] * ub[0] + ua[1] * ub[1]) / La / Lb;
+          if (Math.abs(dot) < 0.1) {
+            const den = ua[0] * ub[1] - ua[1] * ub[0];
+            const t = ((B.pts[0][0] - A.pts[0][0]) * ub[1] - (B.pts[0][1] - A.pts[0][1]) * ub[0]) / den;
+            const X = [A.pts[0][0] + ua[0] * t, A.pts[0][1] + ua[1] * t];
+            const dA = G.dist(X, e);
+            const pb = G.proj(B.pts[0], B.pts[1], X);
+            const over = pb.t < 0 ? -pb.t * Lb : pb.t > 1 ? (pb.t - 1) * Lb : 0;
+            if (dA < R && over < R && (!best || dA + over < best.sc)) best = { X, B, sc: dA + over, bi: pb.t < 0 ? 0 : pb.t > 1 ? 1 : -1 };
+          } else if (Math.abs(dot) > 0.99) {
+            [0, 1].forEach((bj) => {
+              const f = B.pts[bj];
+              const d = G.dist(e, f);
+              if (d > 1 && d < R && !touches(f, B) && (!best || d < best.sc)) best = { jog: f, B, sc: d };
+            });
+          }
+        });
+        if (!best) return;
+        if (best.jog) { out.push({ id: uid('l'), k: 'ln', t: A.t, d: A.d, level: A.level, pts: [e.slice(), best.jog.slice()], len: 0 }); return; }
+        A.pts[ei] = [r1(best.X[0]), r1(best.X[1])];
+        if (best.bi >= 0) best.B.pts[best.bi] = [r1(best.X[0]), r1(best.X[1])];
+      });
+    });
   }
   function polyLen(pts) { let s = 0; for (let i = 1; i < pts.length; i++) s += G.dist(pts[i - 1], pts[i]); return s; }
 
@@ -830,6 +869,16 @@
         q = rule === 'living' ? Math.max(40, v05) : rule === 'bed' ? Math.max(R.area >= 11 ? 50 : 25, v05) : Math.max(rule, v05);
       } else if (EXT[R.type] != null) { t = 'ext'; q = EXT[R.type]; }
       if (!t) return;
+      // virtuvė su svetaine: be tiekimo dar ir šalinimas virtuvės zonoje
+      if (t === 'sup' && R.type !== 'kitchen' && R.its.some((i) => /^kit-/.test(i.cat))) {
+        const kq = EXT.kitchen;
+        ext += kq;
+        const kit = R.its.filter((i) => /^kit-/.test(i.cat)).sort((a, b) => N.itemDims(b).w - N.itemDims(a).w)[0];
+        let kp = lerp(R.lp, [kit.x, kit.y], 0.7);
+        if (!G.inPoly(kp, R.r.pts)) kp = R.lp;
+        if (U.recup) diff.push({ R, t: 'ext', q: kq, pt: kp });
+        else diff.push({ R, t: 'ext', q: kq });
+      }
       q = Math.round(q / 5) * 5;
       if (t === 'sup') sup += q; else ext += q;
       if (!U.recup) { diff.push({ R, t, q }); return; }
