@@ -802,8 +802,18 @@
       const ul = ulights.filter((q) => q.level === li);
       const nl = lt.filter((q) => LIGHTT.has(q.t)).length + ul.length;
       const all = lt.concat(ul);
-      const per = nl > 10 ? Math.ceil(all.length / Math.ceil(nl / 10)) : all.length || 1;
-      chunk(all, per, (a, i) => { if (a.length) mk({ name: 'Apšvietimas – ' + ln + (i ? ' (' + (i + 1) + ')' : ''), kind: 'light', grp: 'light', level: li, a: 10, cab: '3x1.5', ph: 1, rcd: true, pts: a.filter((q) => !ul.includes(q)).map((q) => q.id), extra: a.filter((q) => ul.includes(q)).map((q) => ({ x: q.x, y: q.y, level: q.level, t: 'light' })) }); });
+      // kambariai sudedami į grandines po ≤ 10 šviestuvų (kambarys neskaidomas)
+      const rid = (q) => q.room || (roomAt(C.p, li, [q.x, q.y]) || {}).id || '_';
+      const byRoom = new Map();
+      all.forEach((q) => { const k = rid(q); if (!byRoom.has(k)) byRoom.set(k, []); byRoom.get(k).push(q); });
+      const packs = [];
+      const nLights = (a) => a.filter((q) => LIGHTT.has(q.t) || ul.includes(q)).length;
+      [...byRoom.values()].forEach((a) => {
+        const k = nLights(a);
+        const pk = nl > 10 ? packs.find((x) => x.n + k <= 10) : packs[0];
+        if (pk) { pk.a.push(...a); pk.n += k; } else packs.push({ a: a.slice(), n: k });
+      });
+      packs.forEach(({ a }, i) => mk({ name: 'Apšvietimas – ' + ln + (i ? ' (' + (i + 1) + ')' : ''), kind: 'light', grp: 'light', level: li, a: 10, cab: '3x1.5', ph: 1, rcd: true, pts: a.filter((q) => !ul.includes(q)).map((q) => q.id), extra: a.filter((q) => ul.includes(q)).map((q) => ({ x: q.x, y: q.y, level: q.level, t: 'light' })) }));
       const kit = pts.filter((q) => q.level === li && q.t === 'socket' && q.grp === 'kitchen');
       chunk(kit, 4, (a, i) => mk({ name: 'Virtuvės rozetės – ' + ln + (i ? ' (' + (i + 1) + ')' : ''), kind: 'socket', grp: 'kitchen', level: li, a: 16, cab: '3x2.5', ph: 1, rcd: true, pts: a.map((q) => q.id) }));
       const wet = pts.filter((q) => q.level === li && q.t === 'socket' && q.grp === 'wet');
@@ -1923,8 +1933,10 @@
       const I = g.list.reduce((s, x) => s + (x.c.ph === 3 ? x.dem / 0.69 : x.dem / 0.23), 0);
       g.a = I > 32 ? 63 : I > 20 ? 40 : 25;
     });
-    const total = C.reduce((s, x) => s + x.load, 0), demand = ph.reduce((s, v) => s + v, 0);
-    const Imax = Math.max(...ph) / 0.23;
+    // bendras vienalaikiškumo koeficientas namui (ne visi galingi prietaisai veikia kartu; EV – su apkrovos valdymu)
+    const KS = 0.6;
+    const total = C.reduce((s, x) => s + x.load, 0), demand = ph.reduce((s, v) => s + v, 0) * KS;
+    const Imax = (Math.max(...ph) * KS) / 0.23;
     const main = MAINS.find((a) => a >= Imax * 1.05) || 63;
     return { list: C, groups, ph, total, demand, main, mainKW: Math.round(0.69 * main * 10) / 10 };
   };
