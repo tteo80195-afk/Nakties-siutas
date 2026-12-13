@@ -148,7 +148,9 @@
     const zoneRect = (e, s0, s1, depth) => [add(e.a, e.u, s0), add(e.a, e.u, s1), add(add(e.a, e.u, s1), e.n, depth), add(add(e.a, e.u, s0), e.n, depth)];
     const zones = [];
     for (const d of doors) {
-      const depth = d.garage ? 120 : Math.max(d.o.w + 10, 100);
+      const dt = d.o.kind === 'door' ? N.DOOR_TYPES[d.o.type] || {} : {};
+      const leaf = d.o.kind !== 'door' || d.o.type === 'opening' || /sliding|garage|hst|opening/.test(dt.style || '') ? 0 : /double/.test(dt.style || '') ? d.o.w / 2 : d.o.w;
+      const depth = d.garage ? 120 : Math.max(Math.min(leaf, 120) + 10, 100);
       zones.push({ kind: 'door', poly: zoneRect(d.e, d.s0 - 10, d.s1 + 10, depth) });
     }
     for (const w of wins) zones.push({ kind: 'win', poly: zoneRect(w.e, w.s0 - 5, w.s1 + 5, 55), v: [w.o.sill || 0, (w.o.sill || 0) + w.o.h] });
@@ -448,6 +450,7 @@
           if (!best || total > best.total) best = { sofa: c, tv: t, total };
         }
       }
+      if (R.dbg) { R.dbg.push({ tv: [Math.round(t.o.x), Math.round(t.o.y), t.o.rot, t.k], wallD: Math.round(wallD), why: R.why }); R.why = {}; }
       R.remove(t.o);
       if (t.e) t.e.items--;
     }

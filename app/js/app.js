@@ -1418,9 +1418,11 @@
         <div class="row"><button class="btn pri" value="csv">Atsisiųsti su sąmata (Excel)</button><button class="btn" value="no">Uždaryti</button></div>`, (v) => { if (v === 'csv') this.csv(); });
     },
     async pdf() {
+      const opts = N.pdfDialog ? await N.pdfDialog(this) : null;
+      if (N.pdfDialog && !opts) return;
       this.toast('Ruošiamas PDF…');
       try {
-        const blob = await N.exportPDF(this.p, this.v3);
+        const blob = await N.exportPDF(this.p, this.v3, opts);
         const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
         const name = (this.p.name || 'namas').replace(/[^\w\-ąčęėįšųūžĄČĘĖĮŠŲŪŽ ]+/g, '').trim() + '.pdf';
         if (dl) {

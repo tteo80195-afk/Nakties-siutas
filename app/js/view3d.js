@@ -1244,6 +1244,18 @@
       roofSlab(b, meta, [wpt(-W / 2 - ov, -0.15, ye), wpt(0, -0.15, yr), wpt(0, sR, yr), wpt(-W / 2 - ov, sE, ye)], 0.08, coverM, under, fascia);
       roofSlab(b, meta, [wpt(W / 2 + ov, -0.15, ye), wpt(0, -0.15, yr), wpt(0, sR, yr), wpt(W / 2 + ov, sE, ye)], 0.08, coverM, under, fascia);
     }
+    // vidus: priekinės sienos vidinė pusė ir šviesos šachta iki kambario lubų
+    const wi = plain('#f3f2ee', { roughness: 0.9 });
+    const im = { stage: 'interior', level: top, part: 'finish', shadow: false };
+    const d = 0.14;
+    const iface = (e0, e1, y0, y1) => { if (e1 - e0 > 0.005 && y1 - y0 > 0.005) b.poly(im, wi, [wpt(e1, d, y0), wpt(e0, d, y0), wpt(e0, d, y1), wpt(e1, d, y1)], inn); };
+    const yIn = yf0 - job.thick;
+    iface(-W / 2, W / 2, yIn, wy0);
+    iface(-W / 2, W / 2, wy1, yf1);
+    iface(-W / 2, -ww / 2, wy0, wy1);
+    iface(ww / 2, W / 2, wy0, wy1);
+    if (!shed) b.poly(im, wi, [wpt(W / 2, d, yf1), wpt(-W / 2, d, yf1), wpt(0, d, yr - 0.08)], inn);
+    lightWell(ctx, job, top);
   }
 
   /* ================= Stogas ================= */

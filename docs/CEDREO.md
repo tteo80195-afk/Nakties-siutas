@@ -16,14 +16,14 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 5 | 3D vaizdas | Medžiagos, šešėliai, pjūvis, vaikščiojimas; paros laikas ir metų laikas pagal LT saulės padėtį, šiaurės kryptis, naktį šviečiantys langai ir šviestuvai. Silpna: naktis per tamsi, grindų tekstūros | Medžiagos, apšvietimas, paros laikas | 7 | 8 |
 | 6 | Fotorealistiniai renderiai | Kadrų kaupimas (AA, minkšti šešėliai, AO), iki 4K, 3 nustatymai, interjeras iš vaikščiojimo, į PDF. Nėra netiesioginio apšvietimo (GI) | Fotorealistiniai renderiai per <5 min | 5 | 9 |
 | 7 | Baldų ir medžiagų katalogas | 184 baldai (23 su dydžių pasirinkimu), 411 medžiagų (146 dažai, 85 RAL), stalviršiai, rėmų ir durų spalvos; ~4 400 derinių; paieška su lietuviškomis galūnėmis, filtrai, 3D miniatiūros, „Dažniausi“ | Tūkstančiai baldų ir medžiagų | 7 | 8 |
-| 8 | Elektros planas | Rozetės ir jungikliai kaip daiktai plane, skaičiuojami sąmatoje. Nėra atskiro sluoksnio, grandinių, šviestuvų plano | Elektros planas su simboliais | 3 | 7 |
+| 8 | Elektros planas | Automatinis ir redaguojamas: rozetės, jungikliai, šviestuvai, IP44 drėgnose patalpose, galios išvadai (viryklė, skalbyklė, EV įkroviklis), grandinės, kabelių ilgiai ir kaina; taškus galima tempti ir trinti; PDF lapai | Elektros planas su simboliais | 7 | 7 |
 | 9 | PDF pristatymas | Viršelis su 3D, planai su plotais, fasadai, pjūviai, sąmata; ~0,5 MB | Planai, renderiai, specifikacija | 7 | 8 |
 | 10 | Importas / eksportas | Fonas: JPG/PNG (kalibravimas), PDF (puslapio pasirinkimas, 1:100 + kalibravimas), DXF (mastelis iš failo, blokai, lankai, tekstas). Eksportas: PDF, JSON, DXF R12 (sluoksniai, lietuviškos raidės), SVG, PNG 300 dpi (A3 4961×3508), sąmata Excel (CSV) | JPG/PNG/PDF/DXF importas, 300 dpi JPG, DXF, PDF eksportas | 7 | 9 |
 | 11 | Naršyklė, autosave | Veikia naršyklėje, autosave į paskyrą (db), atšaukimas, versijų istorija (automatinė kopija kas 20 min, rankinės versijos su pavadinimu, atkūrimas be praradimo) | Naršyklė, autosave | 9 | 9 |
 | 12 | Pirmas projektas | 28 šablonai su kainomis; vedlys (miegamieji, aukštai, stogas, garažas, biudžetas) rikiuoja šablonus ir sugeneruoja 3 namus pagal norus, pritaikytus biudžetui. Namas per 1–10 min | 2–4 val. | 10 | 5 |
 | 13 | Sąmata ir medžiagų kiekiai | Pilna sąmata LT kainomis, etapai, darbo valandos; medžiagų žiniaraštis (blokeliai, betonas, armatūra, šiltinimas, klijai, čerpės… su pakuotėmis); eksportas į Excel (CSV su sąmata ir kiekiais). Ištaisyta mansardinio stogo ploto klaida (425 → 220 m²) | Nėra | 10 | 0 |
 | 14 | Pamatų ir reljefo variantai | Juostiniai, plokštė, poliai, rūsys (iki 2); pamatų palyginimas: kaina, šilumos nuostoliai per metus, tinkamumas pagal sklypo nuolydį, perjungimas vienu paspaudimu; pamato krašto šilumos tiltelis | Silpni | 8 | 3 |
-| 15 | Vamzdynai ir vėdinimas | Tik sąmatos eilutės (šilumos siurblys, rekuperacija) | Nėra | 2 | 1 |
+| 15 | Vamzdynai ir vėdinimas | Automatiniai vandentiekio ir nuotekų vamzdžiai (PEX, PP Ø50/Ø110, stovas, įvadas), rekuperacijos ortakiai ir difuzoriai, grindinis šildymas arba radiatoriai, kolektoriai; kiekiai ir kaina sąmatoje; PDF lapai | Nėra | 8 | 1 |
 | 16 | Video apžiūra | Automatinis skrydis aplink namą ir ėjimas per 1 aukštą, WebM atsisiuntimas | Nėra (tik 360°) | 7 | 3 |
 | 17 | Spalvos ir stiliai | 9 stilių rinkiniai (vidus + išorė vienu paspaudimu, kainos pokytis iš anksto), spalvų harmonija (atspalviai, akcentinė siena, įspėjimas apie nederančias grindis ir sienas) | Spalvos nesuderintos | 8 | 4 |
 | 18 | Brėžinių detalumas statybai | Planai su 3 išorinėmis matmenų grandinėmis, vidaus matmenys, patalpų numeriai, pjūvių linijos; pjūviai su sluoksniais ir žymomis; mastelis 1:50–1:200 parenkamas automatiškai | Per mažai detalūs | 6 | 4 |
@@ -32,7 +32,7 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 21 | STR normų patikra | 27 taisyklės su nuoroda ir būsena: lubų aukštis, plotai, pločiai, šviesa 1:8, insoliacija pagal langų kryptį, vėdinimas, evakuacija, laiptai, prieinamumas (pakopos, pandusas), atstumai iki ribos pagal aukštį ir iki kaimynų, garažo atskyrimas, katilinė ir dūmtraukis, dūmų detektoriai, užstatymas; paspaudus – vieta plane; normų ataskaita (spausdinti, CSV, PDF) | Nėra | 8 | 0 |
 | 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga; Ganto grafikas su tikromis datomis (be savaitgalių), pradžios mėnesio pasirinkimas, žiemos įtaka (lauko darbai ×1,4, betono priedai), mokėjimų grafikas pagal mėnesius, netikėtumai (lietus, tiekėjai, kainos) su žurnalu | Nėra | 10 | 0 |
 
-Sumos: Mes 165 / Cedreo 114 (22 sritys).
+Sumos: Mes 175 / Cedreo 114 (22 sritys).
 
 ## Darbo eiga
 
@@ -51,6 +51,7 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 - Kainų pokalbis: lentelė vis dar 18 versijos, 3 ir 4 užduotys „Laukia“, įrašyta 5 užduotis (77 naujos eilutės). Kad jis tęstų, parašyk tame pokalbyje „tęsk“. Kol eilučių nėra, konfigūratorius naudoja preliminarias kainas (pažymėtas „įvertinimas – patikrinti“).
 - DWG importas: nemokamos naršyklei tinkamos DWG bibliotekos yra GPL (LibreDWG) arba mokamos (ODA). Nesprendžiau pats – DXF importas ir eksportas veikia; DWG failą galima paversti DXF nemokama ODA File Converter programa. Jei DWG būtinas, reikia tavo sprendimo dėl licencijos.
 - Energijos skaičiavimo prielaidos (pirminės energijos koeficientai: elektra 2,5, dujos 1,1, granulės 0,2; kuro kainos) – supaprastintos, verta, kad patikrintų energinio naudingumo ekspertas.
+- Inžinerijos sąmata dabar skaičiuojama iš kiekių (kabeliai, taškai, vamzdžiai, ortakiai) – etapas pigesnis 10–30 %, nes ELE-01 lentelėje 70 €/m², o kiekiais gaunasi ~48 €/m². Naujų inžinerijos eilučių kainos – įvertinimai (5 užduotis kainų pokalbiui).
 - Artefaktas publikuotas tik tau (privatus). Bendrinti ar viešinti nusprendi tu.
 - Pradinė piniginė – 1 000 000 T (kad simuliaciją būtų galima išbandyti). Prieš atidarant žmonėms verta nuspręsti, kiek tererių gauna naujas vartotojas.
 
