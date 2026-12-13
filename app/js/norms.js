@@ -891,7 +891,7 @@
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
-  const fileBase = (p) => 'normu-ataskaita-' + String(p.name || 'projektas').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const fileBase = (p) => 'normu-ataskaita-' + String(p.name || 'projektas').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
   /* ---------- UI ---------- */
   const SEV = { klaida: ['Klaida', 'nk-e'], 'įspėjimas': ['Įspėjimas', 'nk-w'], patarimas: ['Patarimas', 'nk-t'] };

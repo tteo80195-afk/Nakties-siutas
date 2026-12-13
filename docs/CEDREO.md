@@ -29,10 +29,10 @@ Artefaktas: https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM (privatus, savinin
 | 18 | Brėžinių detalumas statybai | Planai su 3 išorinėmis matmenų grandinėmis, vidaus matmenys, patalpų numeriai, pjūvių linijos; pjūviai su sluoksniais ir žymomis; mastelis 1:50–1:200 parenkamas automatiškai | Per mažai detalūs | 6 | 4 |
 | 19 | Kaina | Nemokamas (tereriai) | 129 $/mėn. | 10 | 3 |
 | 20 | A++ energinė patikra | STR 2.01.02 pagrindu: šiltinimo storis ir medžiaga (EPS, vata, PIR – pagal konstrukcijos taisykles), 6 šildymo sistemos su AEI dalimi ir kuro kainomis, saulės elektrinė 0–10 kW, saulės pritekėjimai pagal langų kryptį, C1, klasė A++…G; kiekvienas pasirinkimas keičia sąmatą ir medžiagų kiekius; 10 patobulinimų „Taikyti“ vienu paspaudimu | Nėra | 9 | 0 |
-| 21 | STR normų patikra | Lubų aukštis, plotai, pločiai, šviesa 1:8, vėdinimas, evakuacija, laiptai, pasiekiamumas, atstumas iki ribos, aukštis, užstatymas ir kt.; paspaudus – vieta plane. Visi šablonai be klaidų | Nėra | 7 | 0 |
+| 21 | STR normų patikra | 27 taisyklės su nuoroda ir būsena: lubų aukštis, plotai, pločiai, šviesa 1:8, insoliacija pagal langų kryptį, vėdinimas, evakuacija, laiptai, prieinamumas (pakopos, pandusas), atstumai iki ribos pagal aukštį ir iki kaimynų, garažo atskyrimas, katilinė ir dūmtraukis, dūmų detektoriai, užstatymas; paspaudus – vieta plane; normų ataskaita (spausdinti, CSV, PDF) | Nėra | 8 | 0 |
 | 22 | Statybų simuliacija su biudžetu | Etapai, greitėjantis laikas, mokėjimai tereriais, 3D eiga; Ganto grafikas su tikromis datomis (be savaitgalių), pradžios mėnesio pasirinkimas, žiemos įtaka (lauko darbai ×1,4, betono priedai), mokėjimų grafikas pagal mėnesius, netikėtumai (lietus, tiekėjai, kainos) su žurnalu | Nėra | 10 | 0 |
 
-Sumos: Mes 164 / Cedreo 114 (22 sritys).
+Sumos: Mes 165 / Cedreo 114 (22 sritys).
 
 ## Darbo eiga
 
@@ -47,6 +47,12 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 ## Ryte savininkui
 
 - Git: projektas turi tik vietinę saugyklą (`/home/user/namas`, šaka `work`), nes nutolusios saugyklos nėra. Konteineris laikinas, todėl ilgalaikė kopija – kiekvienas artefakto publikavimas. Jei nori kodo GitHub'e, sukurk saugyklą ir pasakyk pavadinimą – įkelsiu.
+
+- Kainų pokalbis: lentelė vis dar 18 versijos, 3 ir 4 užduotys „Laukia“, įrašyta 5 užduotis (77 naujos eilutės). Kad jis tęstų, parašyk tame pokalbyje „tęsk“. Kol eilučių nėra, konfigūratorius naudoja preliminarias kainas (pažymėtas „įvertinimas – patikrinti“).
+- DWG importas: nemokamos naršyklei tinkamos DWG bibliotekos yra GPL (LibreDWG) arba mokamos (ODA). Nesprendžiau pats – DXF importas ir eksportas veikia; DWG failą galima paversti DXF nemokama ODA File Converter programa. Jei DWG būtinas, reikia tavo sprendimo dėl licencijos.
+- Energijos skaičiavimo prielaidos (pirminės energijos koeficientai: elektra 2,5, dujos 1,1, granulės 0,2; kuro kainos) – supaprastintos, verta, kad patikrintų energinio naudingumo ekspertas.
+- Artefaktas publikuotas tik tau (privatus). Bendrinti ar viešinti nusprendi tu.
+- Pradinė piniginė – 1 000 000 T (kad simuliaciją būtų galima išbandyti). Prieš atidarant žmonėms verta nuspręsti, kiek tererių gauna naujas vartotojas.
 
 ## Ataskaitos
 

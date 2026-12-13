@@ -1293,7 +1293,7 @@
       let list = [];
       try { list = await N.Store.listVersions(p.id); } catch (e) { console.warn(e); }
       const fmt = (t) => new Date(t).toLocaleString(N.LOCALE, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      const rows = list.map((v) => `<div class="vr"><div><b>${esc(v.label || (v.auto ? 'Automatinė kopija' : 'Versija'))}</b><span class="mu">${fmt(v.at)}${v.area ? ' · ' + f1(v.area) + ' m²' : ''}</span></div><button class="btn sm" value="r:${esc(v.id)}">Atkurti</button></div>`).join('');
+      const rows = list.map((v) => `<div class="vr"><div><b>${esc(v.label || (v.auto ? 'Automatinė kopija' : 'Versija'))}</b><span class="mu">${fmt(v.at)}${v.area ? ' · ' + f1(v.area) + ' m²' : ''}</span></div><span class="row" style="margin:0;gap:6px"><button class="btn sm" value="c:${esc(v.id)}">Palyginti</button><button class="btn sm" value="r:${esc(v.id)}">Atkurti</button></span></div>`).join('');
       this.dialog(`<h2>Versijų istorija</h2><p class="mu">Kopija daroma automatiškai kas 20 min. redagavimo. Svarbią būseną išsaugokite su pavadinimu, pvz., „Prieš keičiant stogą“.</p>
         <div class="row"><input id="d-vl" type="text" placeholder="Versijos pavadinimas" style="flex:1"><button class="btn pri" value="save">Išsaugoti versiją</button></div>
         <div class="vl">${rows || '<p class="mu">Versijų dar nėra.</p>'}</div>
@@ -1304,17 +1304,72 @@
           this.toast('Versija „' + label + '“ išsaugota.');
           return;
         }
+        if (v && v.startsWith('c:')) {
+          const ver = list.find((x) => x.id === v.slice(2));
+          if (ver) setTimeout(() => this.compareDialog(ver, fmt), 0);
+          return;
+        }
         if (v && v.startsWith('r:')) {
           const ver = list.find((x) => x.id === v.slice(2));
-          if (!ver) return;
-          // prieš atkuriant – dabartinės būsenos kopija, kad nieko neprarastumėte
-          await N.Store.saveVersion(this.p, 'Prieš atkuriant ' + fmt(ver.at), false);
-          const np = N.normalize(JSON.parse(ver.json));
-          np.id = this.p.id;
-          this.setProject(np, true);
-          this.commit();
-          this.toast('Atkurta versija iš ' + fmt(ver.at) + '. Ankstesnė būsena irgi išsaugota istorijoje.');
+          if (ver) await this.restoreVersion(ver, fmt);
         }
+      });
+    },
+    async restoreVersion(ver, fmt) {
+      // prieš atkuriant – dabartinės būsenos kopija, kad nieko neprarastumėte
+      await N.Store.saveVersion(this.p, 'Prieš atkuriant ' + fmt(ver.at), false);
+      const np = N.normalize(JSON.parse(ver.json));
+      np.id = this.p.id;
+      this.setProject(np, true);
+      this.commit();
+      this.toast('Atkurta versija iš ' + fmt(ver.at) + '. Ankstesnė būsena irgi išsaugota istorijoje.');
+    },
+    // Projekto rodikliai palyginimui (kaina, plotai, energija, trukmė, etapai).
+    projStats(p) {
+      const e = N.estimate(p);
+      const indoor = p.rooms.filter((r) => !N.isOutdoor(r));
+      let en = null;
+      try { en = N.Norms && N.Norms.energy(p); } catch (x) {}
+      const stages = {};
+      e.stages.forEach((s) => { stages[s.key] = { name: s.name, cost: s.cost, days: s.days }; });
+      return {
+        total: e.total, net: e.net, days: e.stages.reduce((a, s) => a + s.days, 0),
+        rooms: indoor.length, bed: indoor.filter((r) => r.type === 'bedroom' || r.type === 'kids').length,
+        floors: new Set(indoor.filter((r) => r.level >= 0).map((r) => r.level)).size,
+        cls: en ? en.cls || en.class : '–', yearly: en ? en.costYear || en.yearCost || en.cost : null,
+        stages,
+      };
+    },
+    compareDialog(ver, fmt) {
+      let A;
+      try { A = this.projStats(N.normalize(JSON.parse(ver.json))); } catch (e) { return this.toast('Šios versijos atidaryti nepavyko.'); }
+      const B = this.projStats(this.p);
+      const d = (a, b, money, inv) => {
+        if (a == null || b == null || typeof a !== 'number') return '';
+        const x = b - a;
+        if (Math.abs(x) < (money ? 1 : 0.05)) return '<span class="mu">–</span>';
+        const good = inv ? x > 0 : x < 0;
+        return `<span class="${good ? 'dpos' : 'dneg'}">${x > 0 ? '+' : '−'}${money ? N.fmtT(Math.abs(x)) : f1(Math.abs(x))}</span>`;
+      };
+      const row = (n, a, b, fa, money, inv) => `<tr><td>${n}</td><td>${fa(a)}</td><td>${fa(b)}</td><td>${d(a, b, money, inv)}</td></tr>`;
+      const T = (v) => (v == null ? '–' : N.fmtT(v)), M = (v) => f1(v) + ' m²', I = (v) => String(v), D = (v) => v + ' d. d.';
+      const keys = [...new Set([...Object.keys(A.stages), ...Object.keys(B.stages)])];
+      const name = esc(ver.label || (ver.auto ? 'Automatinė kopija' : 'Versija'));
+      this.dialog(`<h2>Palyginimas</h2><p class="mu">„${name}“ (${fmt(ver.at)}) ir dabartinis projektas. Žalia – pigiau arba geriau.</p>
+        <table class="cmp"><thead><tr><th></th><th>Versija</th><th>Dabar</th><th>Skirtumas</th></tr></thead><tbody>
+        ${row('<b>Kaina</b>', A.total, B.total, (v) => `<b>${T(v)}</b>`, true)}
+        ${row('Naudingas plotas', A.net, B.net, M, false, true)}
+        ${row('Kaina už m²', A.total / Math.max(1, A.net), B.total / Math.max(1, B.net), T, true)}
+        ${row('Patalpos', A.rooms, B.rooms, I, false, true)}
+        ${row('Miegamieji', A.bed, B.bed, I, false, true)}
+        ${row('Statybų trukmė', A.days, B.days, D)}
+        <tr><td>Energinė klasė</td><td>${esc(A.cls)}</td><td>${esc(B.cls)}</td><td></td></tr>
+        ${A.yearly != null && B.yearly != null ? row('Šildymas per metus', A.yearly, B.yearly, (v) => Math.round(v) + ' €') : ''}
+        <tr><th colspan="4">Etapai</th></tr>
+        ${keys.map((k) => { const a = A.stages[k], b = B.stages[k]; return row(esc((a || b).name), a ? a.cost : 0, b ? b.cost : 0, T, true); }).join('')}
+        </tbody></table>
+        <div class="row"><button class="btn" value="r">Atkurti šią versiją</button><button class="btn pri" value="no">Uždaryti</button></div>`, async (v) => {
+        if (v === 'r') await this.restoreVersion(ver, fmt);
       });
     },
     dialog(html, cb) {

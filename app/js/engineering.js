@@ -996,7 +996,7 @@
           const path = x.direct ? [T0.src.q, [x.pt[0], T0.src.q[1]], x.pt] : stub(C, a, x.pt, 8);
           raw.push({ t, d: 125, level: li, pts: path });
         });
-        raw.push({ t, d: 160, level: li, pts: [isU ? unit.pt : srcPt, T0.src.q] });
+        if (T0.src) raw.push({ t, d: 160, level: li, pts: stub(C, T0.src, isU ? unit.pt : srcPt, t === 'sup' ? 8 : 20) });
       });
       if (!isU) { add({ t: 'vshaft', level: li, x: r1(srcPt[0]), y: r1(srcPt[1]) }); shaftV += 2 * Math.abs(L[li].z - L[unit.li].z); }
       else { if (upS) add({ t: 'vshaft', level: li, x: r1(upS[0]), y: r1(upS[1]) }); if (dnS) add({ t: 'vshaft', level: li, x: r1(dnS[0]), y: r1(dnS[1]) }); }
@@ -1388,8 +1388,11 @@
         } else if (q.t === 'inlet' || q.t === 'sewer-out') {
           const col = q.t === 'inlet' ? COL.cold : COL.sewer;
           out += grp(q, `<path d="M0 ${f1(-R * 0.6)}L${f1(R * 1.1)} 0L0 ${f1(R * 0.6)}Z" fill="${col}"/>`);
+          // įvado ir išvado užrašai – į skirtingas puses, kad nesusilietų
+          const a0 = ((q.ang || 0) * Math.PI) / 180, sg = q.t === 'inlet' ? -1 : 1;
+          const k = (q.lab || '').length * fz * 0.75 * 0.3 + R * 0.4;
           const t = away(q, R * 2.2);
-          out += txt(t[0], t[1], q.lab || '', col, fz * 0.75);
+          out += txt(t[0] - Math.sin(a0) * k * sg, t[1] + Math.cos(a0) * k * sg, q.lab || '', col, fz * 0.75);
         }
       });
     }
@@ -1701,7 +1704,7 @@
           doc.setFont('helvetica', 'bold'); row('Grandines', ''); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6);
           (d.circuits || []).forEach((c) => {
             const here = (d.elec || []).some((q) => q.c === c.n && q.level === li);
-            if (here) row(`C${c.n} ${c.name.replace(' – ' + N.levelName(li), '')}`.slice(0, 34), `${c.ph === 3 ? '3f ' : ''}B${c.a} ${c.cab.replace('.', ',')} ${c.len || 0} m`);
+            if (here) row(`C${c.n} ${c.name.replace(' – ' + N.levelName(li), '')}`.slice(0, 30), `${c.ph === 3 ? '3f ' : ''}B${c.a} ${c.cab.replace('.', ',')} ${c.len || 0} m`);
           });
         }
         if (sh.layers.plumb) {

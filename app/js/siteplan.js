@@ -260,7 +260,9 @@
     if (ext && app.sun.on) {
       const D = SUN_DAYS[app.sun.day];
       const sh = shadowShapes(p, sunAt(D.doy, app.sun.hour));
-      if (sh.length) under += `<g class="sh-g" opacity="0.26"><path d="${sh.map((q) => 'M' + q.map((v) => v[0].toFixed(0) + ' ' + v[1].toFixed(0)).join('L') + 'Z').join('')}"/></g>`;
+      // visi kontūrai viena kryptimi – „nonzero“ užpildas tada sujungia juos be skylių
+      sh.forEach((q) => { let a = 0; for (let i = 0; i < q.length; i++) { const u = q[i], w = q[(i + 1) % q.length]; a += u[0] * w[1] - w[0] * u[1]; } if (a < 0) q.reverse(); });
+      if (sh.length) under += `<g class="sh-g" opacity="0.26"><path fill-rule="nonzero" d="${sh.map((q) => 'M' + q.map((v) => v[0].toFixed(0) + ' ' + v[1].toFixed(0)).join('L') + 'Z').join('')}"/></g>`;
     }
     if (N.siteIsPoly(p)) under += `<polygon class="site" points="${pstr(poly)}"/>`;
     if (ext) {

@@ -49,7 +49,7 @@
       const p = app.p;
       const lv = p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length).sort((a, b) => a - b);
       if (!lv.length) { app.toast('Pirmiausia nubraižykite bent vieną patalpą.'); return; }
-      if (!lv.includes(this.lvl)) this.lvl = lv.includes(0) ? 0 : lv[0];
+      if (!lv.includes(this.lvl) && this.lvl !== 'roof' && this.lvl !== 'found') this.lvl = lv.includes(0) ? 0 : lv[0];
       if (tab) this.tab = tab;
       this.state(p);
       let el = document.getElementById('drw');
@@ -118,11 +118,14 @@
           <div class="drw-mini" id="drw-mini">${this.miniPlan(p, sec)}</div>`;
       } else {
         const lv = p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length).sort((a, b) => b - a);
-        h += '<h3>Planai su matmenimis</h3><p class="mu">Trys matmenų grandinės išorėje, vidaus matmenys, patalpų numeriai ir eksplikacija.</p><div class="drw-list">';
-        lv.forEach((li) => { h += `<button class="drw-card drw-lv${this.lvl === li ? ' on' : ''}" data-lvl="${li}"><span>${esc(N.levelName(li))}</span></button>`; });
+        h += '<h3>Planai su matmenimis</h3><p class="mu">Trys matmenų grandinės išorėje, vidaus matmenys, patalpų numeriai ir eksplikacija; stogo ir pamatų planai.</p><div class="drw-list">';
+        const card = (k, t, sub) => `<button class="drw-card drw-lv${String(this.lvl) === String(k) ? ' on' : ''}" data-lvl="${k}"><span>${esc(t)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+        if (lv.some((li) => li >= 0)) h += card('roof', 'Stogo planas', 'Nuolydžiai, kraigas, slėniai, stoglangiai');
+        lv.forEach((li) => { h += card(li, N.levelName(li), 'Sienų sluoksniai, angos, matmenys'); });
+        h += card('found', 'Pamatų planas', (N.FOUNDATIONS || {})[p.exterior.foundation] || 'Pamatai su ašimis');
         h += '</div>';
       }
-      h += `<div class="note">DXF faile – visi aukštų planai, keturi fasadai ir abu pjūviai (sluoksniai: sienos, angos, matmenys, tekstas, baldai, fasadai, pjūviai). Atidaromas AutoCAD, BricsCAD, LibreCAD ir kitose programose.</div>`;
+      h += `<div class="note">DXF faile – pamatų, aukštų ir stogo planai, keturi fasadai ir abu pjūviai (sluoksniai: sienos, užpildas, angos, matmenys, tekstas, baldai, fasadai, pjūviai). Atidaromas AutoCAD, BricsCAD, LibreCAD ir kitose programose.</div>`;
       side.innerHTML = h;
       this.renderSheet();
     },
@@ -142,6 +145,7 @@
       const p = this.app.p;
       if (this.tab === 'elev') return ['elev', this.side];
       if (this.tab === 'sect') { const st = this.state(p); return ['sect', Object.assign({ name: this.sec }, st[this.sec])]; }
+      if (this.lvl === 'roof' || this.lvl === 'found') return [this.lvl, 0];
       return ['plan', this.lvl];
     },
 
@@ -210,7 +214,7 @@
       if ('close' in d) return this.close();
       if (d.tab) { this.tab = d.tab; this.zoom = 1; return this.render(); }
       if (d.side) { this.side = d.side; this.zoom = 1; return this.render(); }
-      if (d.lvl != null && d.lvl !== '') { this.lvl = +d.lvl; this.zoom = 1; return this.render(); }
+      if (d.lvl != null && d.lvl !== '') { this.lvl = d.lvl === 'roof' || d.lvl === 'found' ? d.lvl : +d.lvl; this.zoom = 1; return this.render(); }
       if (d.sec) { this.sec = d.sec; return this.render(); }
       if (d.axis) {
         const st = this.state(p);

@@ -1551,7 +1551,23 @@
       out.tx(c[0], -c[1] + out.u(0.8), sl.terr ? 'Terasa ant stogo' : 'Plokščias stogas', { h: 1.9, L: 'TEKSTAS', halo: true });
       out.tx(c[0], -c[1] - out.u(2.2), 'nuolydis ≥ 2 %', { h: 1.7, L: 'TEKSTAS', col: '#5d6573', halo: true });
     });
-    ex.slabs.filter((sl) => sl.kind === 'flat').forEach((sl) => { const P2 = sl.pts.map((q) => Y(q)); all.push(...P2); out.pl(P2, 'view', { f: p.roof.type === 'green' ? '#cfe3c0' : '#e6e6e4', L: 'FASADAI' }); });
+    const flats = ex.slabs.filter((sl) => sl.kind === 'flat').map((sl) => sl.pts.map((q) => [q[0], q[1]]));
+    flats.forEach((P) => { all.push(...P.map(Y)); out.pl(P.map(Y), 'none', { f: p.roof.type === 'green' ? '#cfe3c0' : '#e6e6e4', pat: p.roof.type === 'green' ? 'gravel' : null, L: 'FASADAI', noDxf: true }); });
+    flats.forEach((P, i) => { const others = flats.filter((_, j) => j !== i); P.forEach((q, k) => visibleParts(q, P[(k + 1) % P.length], others).forEach(([a, b]) => out.ln(Y(a), Y(b), 'view', { L: 'FASADAI' }))); });
+    if (flats.length) {
+      const big = flats.slice().sort((a, b) => G.absArea(b) - G.absArea(a))[0];
+      const c = G.centroid(big);
+      out.tx(c[0], -c[1] + out.u(3), p.roof.type === 'terrace' ? 'Eksploatuojamas stogas (terasa)' : p.roof.type === 'green' ? 'Žalias stogas' : 'Plokščias stogas', { h: 2.2, L: 'TEKSTAS', b: true, halo: true });
+      out.tx(c[0], -c[1] - out.u(0.5), 'nuolydis ≥ 2 % į vidinius įlajus', { h: 1.8, L: 'TEKSTAS', col: '#5d6573', halo: true });
+      // įlajos (lietaus vandens surinkimas) – 1 per ~150 m²
+      const nIn = Math.max(2, Math.ceil(flats.reduce((s2, P) => s2 + G.absArea(P), 0) / 1.5e6));
+      const bb = G.bbox(big);
+      for (let i = 0; i < nIn; i++) {
+        const q = [bb.x0 + (bb.w * (i + 1)) / (nIn + 1), (bb.y0 + bb.y1) / 2 + bb.h * 0.25];
+        out.pl(circ(q, 8).map(Y), 'view', { f: '#ffffff', L: 'FASADAI' });
+        out.ln(Y([q[0] - 5, q[1]]), Y([q[0] + 5, q[1]]), 'thin', { L: 'FASADAI' });
+      }
+    }
     const roofs = ex.faces.filter((f) => f.kind === 'roof');
     // matomos stogo plokštumų dalys iš viršaus (kertasi slėniuose)
     const vis = roofVisible(roofs);
@@ -1666,7 +1682,7 @@
     // ašys ir matmenų grandinės
     const ext = R.filter((r) => r.w.ext);
     const bbAll = G.bbox(R.flatMap((r) => r.rect(r.w.t / 2 + (found === 'PAM-01' ? 15 : 0), r.w.t / 2 + (found === 'PAM-01' ? 15 : 0))));
-    const uniq = (arr) => arr.sort((a, b) => a - b).filter((v, i, A) => !i || v - A[i - 1] > 5);
+    const uniq = (arr) => { const A = arr.sort((a, b) => a - b), r = []; A.forEach((v) => { if (!r.length || v - r[r.length - 1] > 60) r.push(v); }); return r; };
     const xs = uniq(R.filter((r) => Math.abs(r.u[0]) < 0.05 && r.Lw > 100).map((r) => r.w.a[0]));
     const ys = uniq(R.filter((r) => Math.abs(r.u[1]) < 0.05 && r.Lw > 100).map((r) => r.w.a[1]));
     const top = -bbAll.y0, left = bbAll.x0;

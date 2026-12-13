@@ -314,57 +314,52 @@
   /** Virtuvė: kampinė L arba tiesi, šaldytuvo kolona šalia, sala dideliame kambaryje. */
   function kitchenSet(R, opt = {}) {
     const runSizes = ['420', '360', '300', '240', '180'];
-    const runScore = (c) => c.dm.w * 0.6 - R.edgeWins(c.e) * 40 - R.edgeDoors(c.e) * 30 + c.e.L * 0.05 + (opt.preferFar ? R.doorDist([c.o.x, c.o.y]) * 0.02 : 0);
     const kz = frontZone(105);
-    let best = null;
+    const base = (c) => -R.edgeDoors(c.e) * 30 + (opt.preferFar ? R.doorDist([c.o.x, c.o.y]) * 0.02 : 0);
+    const distinct = (list, n) => { const out = []; for (const c of list) { if (out.some((q) => q.e === c.e && Math.abs(q.s - c.s) < 25 && q.k === c.k)) continue; out.push(c); if (out.length >= n) break; } return out; };
+    let cands = [];
     // tiesi su viršutinėmis spintelėmis (ne prieš langus)
-    const a = R.wallCands('kit-base', { sizes: runSizes, allSizes: true, zones: kz, score: runScore })[0];
-    if (a) best = Object.assign(a, { len: a.dm.w });
+    for (const c of distinct(R.wallCands('kit-base', { sizes: runSizes, allSizes: true, zones: kz, score: (c) => c.dm.w * 0.6 - R.edgeWins(c.e) * 40 + base(c) }), 30)) cands.push(Object.assign(c, { len: c.dm.w }));
     // be viršutinių: kriauklė po langu
-    const b = R.wallCands('kit-base-low', { sizes: ['300', '240', '180'], allSizes: true, zones: kz, score: (c) => runScore(c) + (R.winUnder(c.e, c.s + c.dm.w / 2 - 45) ? 90 : -1000) })[0];
-    if (b && b.score > 0 && (!best || b.dm.w >= best.len - 60)) best = Object.assign(b, { len: b.dm.w, sinkWin: true });
+    for (const c of distinct(R.wallCands('kit-base-low', { sizes: ['300', '240', '180'], allSizes: true, zones: kz, score: (c) => (R.winUnder(c.e, c.s + c.dm.w / 2 - 45) ? c.dm.w * 0.6 + 60 + base(c) : -1e4) }), 12)) if (c.score > -1e4) cands.push(Object.assign(c, { len: c.dm.w, sinkWin: true }));
     // kampinė L
-    if (opt.allowL !== false) {
-      const L = lCands(R)[0];
-      if (L && (!best || L.len > best.len + 60)) best = L;
+    if (opt.allowL !== false) for (const c of lCands(R).slice(0, 12)) { c.score = c.len * 0.6 - R.edgeWins(c.e) * 20 + base(c); cands.push(c); }
+    if (!cands.length) return R.miss('kit-base', {});
+    // šaldytuvo / orkaitės kolona prie bėgimo galo
+    const tallTry = (run, dm, isL, cat, sign) => {
+      const td = dimsOf(cat), rg = rightOf(run.rot), bk = fwdOf(run.rot);
+      let q;
+      if (isL) q = add(add([run.x, run.y], rg, -(dm.w / 2 + td.w / 2 + 0.6)), bk, -(dm.d / 2 - td.d / 2));
+      else q = add(add([run.x, run.y], rg, sign * (dm.w / 2 + td.w / 2 + 0.6)), bk, (td.d - dm.d) / 2);
+      return R.try(cat, q[0], q[1], run.rot, null, { zones: frontZone(95) });
+    };
+    const tallFor = (c) => {
+      const isL = c.o.cat === 'kit-corner';
+      for (const cat of ['kit-tall', 'fridge']) for (const sg of isL ? [-1] : [-1, 1]) { const t = tallTry(c.o, c.dm, isL, cat, sg); if (t) return t; }
+      return null;
+    };
+    let best = null;
+    for (const c of cands.sort((a, b) => b.score - a.score).slice(0, 40)) {
+      R.commit(c);
+      const t = tallFor(c);
+      R.remove(c.o); if (c.e) c.e.items--;
+      const total = c.score + (t ? 120 : 0);
+      if (!best || total > best.total) best = { c, total };
     }
-    if (!best) return R.miss('kit-base', {});
+    best = best.c;
     const run = R.commit(best);
     const dm = best.dm;
     const out = { run, L: run.cat === 'kit-corner' };
-    // šaldytuvo / orkaitės kolona prie bėgimo galo
-    const rg = rightOf(run.rot);
-    const sideW = out.L ? dm.w : dm.w;
-    const tallTry = (cat, sign) => {
-      const td = dimsOf(cat);
-      let x, y;
-      if (out.L) {
-        // kampinėje: kairėje nugaros dalies pusėje
-        const q = add([run.x, run.y], rg, -(dm.w / 2 + td.w / 2 + 0.6));
-        const bk = fwdOf(run.rot);
-        const q2 = add(q, bk, -(dm.d / 2 - td.d / 2));
-        x = q2[0]; y = q2[1];
-      } else {
-        const q = add([run.x, run.y], rg, sign * (sideW / 2 + td.w / 2 + 0.6));
-        const bk = fwdOf(run.rot);
-        const q2 = add(q, bk, (td.d - dm.d) / 2);
-        x = q2[0]; y = q2[1];
-      }
-      return R.try(cat, x, y, run.rot, null, { zones: frontZone(95) });
-    };
-    let tall = null;
-    for (const cat of ['kit-tall', 'fridge']) {
-      for (const sg of out.L ? [-1] : [-1, 1]) { tall = tallTry(cat, sg); if (tall) break; }
-      if (tall) break;
-    }
+    const tall = tallFor(best);
     if (tall) out.tall = R.commit(tall);
     else R.miss('fridge', { optional: true });
     // be viršutinių spintelių – dar orkaitės kolona kitame gale
     if (best.sinkWin && out.tall) {
-      const sg = dot(sub([out.tall.x, out.tall.y], [run.x, run.y]), rg) > 0 ? -1 : 1;
-      const c2 = tallTry('pantry', sg);
+      const sg = dot(sub([out.tall.x, out.tall.y], [run.x, run.y]), rightOf(run.rot)) > 0 ? -1 : 1;
+      const c2 = tallTry(run, dm, false, 'pantry', sg);
       if (c2) R.commit(c2);
     }
+    const rg = rightOf(run.rot);
     // sala
     if (opt.island) {
       const fw = fwdOf(run.rot);
@@ -414,38 +409,64 @@
   function loungeSet(R, opt = {}) {
     const sofaCat = opt.sofa || 'sofa3';
     const sizes = sofaCat === 'sofa3' ? areaSizes(opt.area || R.area, [[24, ['4', '3', '2']], [14, ['3', '2']], [0, ['2']]]) : [null];
-    const busy = new Set(R.placed.map((F) => F.id));
-    const sofaScore = (c) => c.e.L * 0.08 - c.e.items * 120 - (R.doorDist([c.o.x, c.o.y]) < 150 ? 60 : 0) + centerScore(c) * 0.15 + (opt.sofaScore ? opt.sofaScore(c) : 0);
-    const cands = R.wallCands(sofaCat, { sizes, allSizes: true, zones: frontZone(90), score: sofaScore, step: 10 });
+    const tvCat = opt.tv || 'tv';
+    const avoid = opt.avoid || null; // taškas (pvz., virtuvė), nuo kurio poilsio zona tolinama
+    // 1) TV vieta: siena be langų, toliau nuo durų ir virtuvės
+    const tvs = R.wallCands(tvCat, {
+      sizes: tvCat === 'tv-wall' ? [null] : ['240', '200', '160'], allSizes: true, step: 10,
+      score: (t) => -R.edgeWins(t.e) * 60 - t.e.items * 80 - (R.doorDist([t.o.x, t.o.y]) < 160 ? 80 : 0) + (avoid ? G.dist([t.o.x, t.o.y], avoid) * 0.15 : centerScore(t) * 0.1) + t.dm.w * 0.1,
+    });
     let best = null;
     const tried = [];
-    for (const c of cands) {
-      if (tried.some((t) => t.e === c.e && Math.abs(t.s - c.s) < 30 && t.k === c.k)) continue;
-      tried.push(c);
-      if (tried.length > 40) break;
-      R.commit(c);
-      const sf = fwdOf(c.o.rot), sr = rightOf(c.o.rot);
-      const tv = R.wallCands(opt.tv || 'tv', {
-        sizes: opt.tv === 'tv-wall' ? [null] : ['240', '200', '160'], allSizes: true, step: 10,
-        score: (t) => {
-          if (dot(t.e.n, sf) > -0.98) return -1e4;
-          const dd = dot(sub([t.o.x, t.o.y], [c.o.x, c.o.y]), sf);
-          const lat = Math.abs(dot(sub([t.o.x, t.o.y], [c.o.x, c.o.y]), sr));
-          return -lat * 2 - Math.abs(dd - 340) * 0.6 + (dd < 200 || dd > 600 ? -400 : 0) + t.dm.w * 0.2;
-        },
-      })[0];
-      R.remove(c.o);
-      if (c.e) c.e.items--;
-      const total = c.score + (tv && tv.score > -1e4 ? 300 + tv.score : -500);
-      if (!best || total > best.total) best = { sofa: c, tv: tv && tv.score > -1e4 ? tv : null, total };
+    for (const t of tvs) {
+      if (tried.some((q) => q.e === t.e && Math.abs(q.s - t.s) < 40)) continue;
+      tried.push(t);
+      if (tried.length > 24) break;
+      R.commit(t);
+      const n = t.e.n;
+      const front = add([t.o.x, t.o.y], n, t.dm.d / 2);
+      // atstumas iki priešingos sienos (spindulys iš TV)
+      let wallD = Infinity;
+      const far = add(front, n, 5000);
+      for (let i = 0; i < R.inner.length; i++) { const x = G.segInter(add(front, n, 1), far, R.inner[i], R.inner[(i + 1) % R.inner.length]); if (x) wallD = Math.min(wallD, G.dist(front, x)); }
+      for (const k of sizes) {
+        const sd = dimsOf(sofaCat, k);
+        const ds = [];
+        for (let dd = 250; dd <= 400; dd += 25) ds.push([dd, false]);
+        const snap = wallD - sd.d - 0.8;
+        if (snap >= 220 && snap <= 480) ds.push([snap, true]);
+        for (const [dd, snapped] of ds) {
+          if (dd + sd.d > wallD - 0.5) continue;
+          const q = add(front, n, dd + sd.d / 2);
+          const rot = rotFromFwd([-n[0], -n[1]]);
+          const vw = Math.min(sd.w, t.dm.w) / 2;
+          const zf = (o, w, d) => [{ poly: localRect(o, -w / 2, d / 2, w / 2, d / 2 + 85) }, { poly: localRect(o, -vw, d / 2, vw, d / 2 + dd - 1), keep: false, allowTv: true }, ...(snapped ? [] : [{ poly: localRect(o, -w / 2 - 10, -d / 2 - 70, w / 2 + 10, -d / 2), must: false }])];
+          const c = R.try(sofaCat, q[0], q[1], rot, k, { zones: zf });
+          if (!c) continue;
+          c.k = k; c.zf = zf;
+          const total = t.score + (snapped ? 50 : 0) - Math.abs(dd - 320) * 0.3 + sd.w * 0.15 + (opt.sofaScore ? opt.sofaScore(c) : 0);
+          if (!best || total > best.total) best = { sofa: c, tv: t, total };
+        }
+      }
+      R.remove(t.o);
+      if (t.e) t.e.items--;
     }
-    if (!best) return R.miss(sofaCat, {});
+    if (best) {
+      const chk = R.check(best.tv.o, best.tv.dm.w, best.tv.dm.d, best.tv.dm.h, {});
+      if (chk) { best.tv.chk = chk; best.tvO = R.commit(best.tv); }
+      const sc = R.check(best.sofa.o, best.sofa.dm.w, best.sofa.dm.d, best.sofa.dm.h, { zones: best.sofa.zf });
+      if (sc) best.sofa.chk = sc; else best = null;
+    }
+    if (!best) {
+      // be TV: sofa prie sienos
+      const c = R.wallCands(sofaCat, { sizes, allSizes: true, zones: frontZone(90), score: (c) => c.e.L * 0.08 - c.e.items * 120 + centerScore(c) * 0.15, step: 10 })[0];
+      if (!c) return R.miss(sofaCat, {});
+      best = { sofa: c, tv: null };
+      R.miss(tvCat, {});
+    }
     const sofa = R.commit(best.sofa);
     const out = { sofa };
-    if (best.tv) {
-      const chk = R.check(best.tv.o, best.tv.dm.w, best.tv.dm.d, best.tv.dm.h, {});
-      if (chk) { best.tv.chk = chk; out.tv = R.commit(best.tv); }
-    }
+    if (best.tvO) out.tv = best.tvO;
     const sd = best.sofa.dm, sf = fwdOf(sofa.rot), sr = rightOf(sofa.rot);
     // vaizdo zona tarp sofos ir TV
     if (out.tv) {
@@ -460,6 +481,7 @@
       const c = R.try(cat, q[0], q[1], sofa.rot, null, { parent: sofa.id });
       if (c) { out.coffee = R.commit(c); break; }
     }
+    if (!out.coffee) R.miss('coffee', { optional: !!opt.noCoffee });
     // kilimas
     for (const k of ['m', 's']) {
       const rd = dimsOf('rug', k);
@@ -504,7 +526,7 @@
         dinTarget = add([k.run.x, k.run.y], fw, k.island ? 380 : 260);
       }
       const wantDining = kitchenHere || (!ctx.hasDining && R.area >= 26);
-      const lounge = () => loungeSet(R, { area: kitchenHere ? R.area - 14 : R.area, sofaScore: (c) => (k && k.run ? G.dist([c.o.x, c.o.y], [k.run.x, k.run.y]) * 0.08 : 0) });
+      const lounge = () => loungeSet(R, { area: kitchenHere ? R.area - 14 : R.area, avoid: k && k.run ? [k.run.x, k.run.y] : null });
       const dining = () => wantDining && diningSet(R, { target: dinTarget, area: R.area - 16, optional: false });
       if (V.diningFirst) { dining(); lounge(); } else { lounge(); dining(); }
       R.wall('plant', { score: cornerScore, optional: true });

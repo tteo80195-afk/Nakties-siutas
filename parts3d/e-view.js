@@ -230,14 +230,14 @@
       gl_FragColor = vec4(mix(prev, col * ao, weight), 1.0);
     }`;
   const FINAL_FS = `
-    uniform sampler2D tAcc; uniform float vig; uniform vec2 res;
+    uniform sampler2D tAcc; uniform float vig; uniform vec2 res; uniform float sharp;
     varying vec2 vUv;
     void main(){
       vec2 px = 1.0 / res;
       vec3 c = texture2D(tAcc, vUv).rgb;
       // švelnus ryškinimas – kaupimas šiek tiek suminkština kraštus
       vec3 bl = (texture2D(tAcc, vUv + vec2(px.x, 0.0)).rgb + texture2D(tAcc, vUv - vec2(px.x, 0.0)).rgb + texture2D(tAcc, vUv + vec2(0.0, px.y)).rgb + texture2D(tAcc, vUv - vec2(0.0, px.y)).rgb) * 0.25;
-      c = max(vec3(0.0), c + (c - bl) * 0.35);
+      c = max(vec3(0.0), c + (c - bl) * sharp);
       vec2 q = vUv - 0.5;
       c *= 1.0 - vig * pow(length(q) * 1.35, 2.6);
       gl_FragColor = vec4(c, 1.0);
@@ -1173,7 +1173,7 @@
         r.setRenderTarget(null);
         finMat = new T.ShaderMaterial({
           vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false,
-          uniforms: { tAcc: { value: acc[0].texture }, vig: { value: o.vignette != null ? o.vignette : 0.2 }, res: { value: new T.Vector2(W, H) } },
+          uniforms: { tAcc: { value: acc[0].texture }, vig: { value: o.vignette != null ? o.vignette : 0.2 }, sharp: { value: 0.35 }, res: { value: new T.Vector2(W, H) } },
         });
         quad.material = finMat;
         r.setPixelRatio(1);
@@ -1350,6 +1350,7 @@
         pt.transmissiveBounces = 6;
         pt.filterGlossyFactor = 0.4;
         pt.multipleImportanceSampling = true;
+        if (o.randomType != null || N.View3D.ptRandomType != null) { const m = pt._pathTracer.material; m.setDefine ? m.setDefine("RANDOM_TYPE", o.randomType != null ? o.randomType : N.View3D.ptRandomType) : 0; }
         pt.tiles.set(W * H > 3e6 ? 3 : 2, W * H > 3e6 ? 3 : 2);
         pt._pathTracer.setSize(W, H);
         pt.setScene(this.scene, cam);
@@ -1360,7 +1361,7 @@
         denRT = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false });
         denMat = new PT.DenoiseMaterial({ map: null, blending: T.NoBlending });
         denMat.toneMapped = false;
-        finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: denRT.texture }, vig: { value: 0.18 }, res: { value: new T.Vector2(W, H) } } });
+        finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: denRT.texture }, vig: { value: 0.18 }, sharp: { value: o.sharp != null ? o.sharp : 0.0 }, res: { value: new T.Vector2(W, H) } } });
         quad = new T.Mesh(new T.PlaneGeometry(2, 2), finMat);
         quad.frustumCulled = false;
         qs.add(quad);
@@ -1369,7 +1370,7 @@
           denMat.map = pt.target.texture;
           denMat.sigma = N.clamp(6 - s / 25, 1.5, 6);
           denMat.threshold = N.clamp(0.08 - s / 2500, 0.012, 0.08);
-          denMat.opacity = 1;
+          denMat.opacity = o.denoise === false ? 0 : 1;
           quad.material = denMat;
           r.setRenderTarget(denRT);
           r.render(qs, qc);

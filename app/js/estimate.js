@@ -350,6 +350,8 @@
       }
       sockets += c.sockets || 0;
       if (!c.price) return;
+      // įrenginys jau įskaičiuotas inžinerinių sistemų eilutėje (rekuperatorius, šilumos siurblys) – nedubliuojame
+      if ((it.cat === 'recup' && U.recup) || (it.cat === 'heatpump-in' && (!U.heat || U.heat === 'INZ-02' || U.heat === 'INZ-31'))) return;
       let q = 1;
       if (c.perM) q = dm.w / 100;
       if (c.perM2) q = (dm.w * dm.d) / 1e4;

@@ -49,6 +49,45 @@
   const ensureIds = (p) => (site(p).points || []).forEach((q) => { if (!q.id) q.id = N.uid('e'); });
   const fmtM = (z) => T.fmtZ(z) + ' m';
 
+  /** Rūsio išėjimas: lauko durys (ir langas) į žemos pusės rūsio sieną, jei jų dar nėra. Grąžina pridėtų angų skaičių. */
+  function addWalkoutOpenings(p) {
+    const I = T.info(p);
+    if (I.zb == null || !I.lowSide || !I.rect) return 0;
+    const lv = Math.min(...I.basements);
+    const g = N.levelGeom(p, lv);
+    const low = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[I.lowSide];
+    const c = [(I.rect.x0 + I.rect.x1) / 2, (I.rect.y0 + I.rect.y1) / 2];
+    let best = null;
+    g.walls.filter((w) => w.ext).forEach((w) => {
+      const L = G.dist(w.a, w.b); if (L < 150) return;
+      const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L];
+      let n = [-u[1], u[0]];
+      const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
+      if ((m[0] - c[0]) * n[0] + (m[1] - c[1]) * n[1] < 0) n = [-n[0], -n[1]];
+      if (n[0] * low[0] + n[1] * low[1] > 0.9 && (!best || L > best.L)) best = { w, L, u, n, m };
+    });
+    if (!best) return 0;
+    const onWall = (o) => G.proj(best.w.a, best.w.b, [o.x, o.y]).d < (best.w.t || 30);
+    const ops = p.openings.filter((o) => o.level === lv && onWall(o));
+    let added = 0;
+    if (!ops.some((o) => o.kind === 'door' && (N.DOOR_TYPES[o.type] || {}).ext)) {
+      const t = N.DOOR_TYPES['ext-glass'] ? 'ext-glass' : 'ext-classic', dt = N.DOOR_TYPES[t];
+      const at = [best.m[0] - best.u[0] * Math.min(best.L / 4, 150), best.m[1] - best.u[1] * Math.min(best.L / 4, 150)];
+      const n0 = [-best.u[1], best.u[0]];
+      const inside = [at[0] - best.n[0] * 50, at[1] - best.n[1] * 50];
+      p.openings.push({ id: N.uid('o'), level: lv, kind: 'door', type: t, x: Math.round(at[0]), y: Math.round(at[1]), w: Math.min(dt.w, best.L - 40), h: dt.h, sill: 0, hinge: 'l', flip: (inside[0] - at[0]) * n0[0] + (inside[1] - at[1]) * n0[1] < 0, color: '#2f3338', handle: 'lever' });
+      added++;
+    }
+    if (best.L > 450 && !ops.some((o) => o.kind === 'window')) {
+      const pr = N.WIN_PRESETS[1];
+      const at = [best.m[0] + best.u[0] * Math.min(best.L / 4, 170), best.m[1] + best.u[1] * Math.min(best.L / 4, 170)];
+      p.openings.push({ id: N.uid('o'), level: lv, kind: 'window', x: Math.round(at[0]), y: Math.round(at[1]), w: pr.w, h: pr.h, sill: pr.sill, style: pr.style, frame: 'pvc' });
+      added++;
+    }
+    return added;
+  }
+  N.addWalkoutOpenings = addWalkoutOpenings;
+
   /* ---------- App: modelio veiksmai ---------- */
   A.rwPreset = null;
   A.curRwPreset = function () {
@@ -178,7 +217,7 @@
     const s = site(app.p);
     const cur = s.points && s.points.length ? s.slope || 'custom' : 'flat';
     return `<div class="chips">${Object.entries(N.SLOPE_PRESETS).map(([k, v]) => `<button class="chip${cur === k ? ' on' : ''}" data-sslope="${k}">${esc(v.name)}</button>`).join('')}</div>` +
-      (cur === 'custom' ? '<p class="mu">Reljefas pakeistas rankiniu būdu (aukščio taškais).</p>' : '');
+      (cur === 'survey' ? '<p class="mu">Reljefas iš geodezinės nuotraukos.</p>' : !N.SLOPE_PRESETS[cur] ? '<p class="mu">Reljefas pakeistas rankiniu būdu (aukščio taškais).</p>' : '');
   }
   const presetBlock = (app) => `<div><h2>Reljefo šablonas</h2>${presetChips2(app)}</div>`;
   function sitePanel(app) {
@@ -251,7 +290,11 @@
     if (live && id === 'f-epz') return;
     if (this.locked) return this.lockedToast();
     if (id === 'f-snb') { site(p).neighbors = el.checked; return this.commit(); }
-    if (id === 'f-swo') { site(p).walkout = el.checked; return this.commit(); }
+    if (id === 'f-swo') {
+      site(p).walkout = el.checked;
+      if (el.checked) { p._rev = (p._rev || 0) + 1; const n = addWalkoutOpenings(p); if (n) this.toast('Į rūsio sieną žemoje pusėje pridėtos lauko durys' + (n > 1 ? ' ir langas' : '') + ' – juos galite perkelti ar pakeisti.'); }
+      return this.commit();
+    }
     const o = this.selObj();
     const v = parseFloat(String(el.value).replace(',', '.'));
     if (o && isFinite(v)) { o.z = Math.round(Math.max(-2000, Math.min(2000, v * 100))); site(p).slope = 'custom'; this.commit(); }
