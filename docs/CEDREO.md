@@ -49,7 +49,7 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 
 - Git: projektas turi tik vietinę saugyklą (`/home/user/namas`, šaka `work`), nes nutolusios saugyklos nėra. Konteineris laikinas, todėl ilgalaikė kopija – kiekvienas artefakto publikavimas. Jei nori kodo GitHub'e, sukurk saugyklą ir pasakyk pavadinimą – įkelsiu.
 
-- Kainų pokalbis: lentelė vis dar 18 versijos, 3 ir 4 užduotys „Laukia“, įrašyta 5 užduotis (77 naujos eilutės). Kad jis tęstų, parašyk tame pokalbyje „tęsk“. Kol eilučių nėra, konfigūratorius naudoja preliminarias kainas (pažymėtas „įvertinimas – patikrinti“).
+- Kainų pokalbis: lentelė jau 20 versijos. Kainų pokalbis tikrina kainas (4 užduotis): 16 pataisų, 53 eilutės dabar „Užpildyta“; jos perkeltos į konfigūratorių (commit 220ccce). Naujų eilučių iš 3, 5 ir 6 užduočių (iš viso ~118 ID) lentelėje dar nėra, todėl jos naudoja preliminarias kainas („įvertinimas – patikrinti“). Kad kainų pokalbis jas pridėtų, parašyk jame „tęsk nuo 3 užduoties“.
 - DWG importas: nemokamos naršyklei tinkamos DWG bibliotekos yra GPL (LibreDWG) arba mokamos (ODA). Nesprendžiau pats – DXF importas ir eksportas veikia; DWG failą galima paversti DXF nemokama ODA File Converter programa. Jei DWG būtinas, reikia tavo sprendimo dėl licencijos.
 - Energijos skaičiavimo prielaidos (pirminės energijos koeficientai: elektra 2,5, dujos 1,1, granulės 0,2; kuro kainos) – supaprastintos, verta, kad patikrintų energinio naudingumo ekspertas.
 - Inžinerijos sąmata dabar skaičiuojama iš kiekių (kabeliai, taškai, vamzdžiai, ortakiai) – etapas pigesnis 10–30 %, nes ELE-01 lentelėje 70 €/m², o kiekiais gaunasi ~48 €/m². Naujų inžinerijos eilučių kainos – įvertinimai (5 užduotis kainų pokalbiui).

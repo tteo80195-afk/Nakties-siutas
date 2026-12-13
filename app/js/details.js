@@ -380,9 +380,9 @@
       return { out, info: { warn, e, layers: { wall: c.W, roof: RL } } };
     }
     // šlaitinis stogas
-    const pitch = R.type === 'mansard' ? 60 : Math.max(5, Math.min(60, R.pitch || 35));
+    const pitch = R.type === 'mansard' ? 72 : Math.max(5, Math.min(60, R.pitch || 35));
     const a = (pitch * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a), ta = Math.tan(a);
-    const ov = R.type === 'barn' ? 0 : R.overhang != null ? R.overhang : 50;
+    const ov = R.type === 'barn' ? 0 : Math.min(R.type === 'mansard' ? 25 : 120, R.overhang != null ? R.overhang : 50);
     const iR = RL.findIndex((l) => /^Gegnės/.test(l.n));
     const ringH = c.frame ? 4.5 : 25;
     const mw = 15, xm0 = c.xS1 - 3 - mw, zM = 15; // murlatas
@@ -391,7 +391,7 @@
     const B = [xm0, zM];
     const sAt = (x) => (x - xm0) / ca;
     const xEnd = -ov, xIn = c.T + 60;
-    const sEnd = sAt(xEnd), sIn = sAt(xIn), sFace = sAt(0), sIns = sAt(c.xS1);
+    const sEnd = sAt(xEnd), sIn = Math.min(sAt(xIn), 105), sFace = sAt(0), sIns = sAt(c.xS1);
     const LS = attic ? 0 : lvl(p, top).slab || 30;
     const zBot = -LS - 55;
     // siena ir žiedinis rąstas / perdanga
@@ -458,7 +458,7 @@
     // matmenys
     if (ov > 0) chain(out, [xEnd, 0], { dir: 'h', at: zRB - 26, from: zRB - 8, side: -1, h: 1.8 });
     wallDims(out, c, zBot - 14, zBot);
-    levelMark(out, c.T + 26, attic ? zb(c.T) - 6 : 0, lvTxt(zTopAbs + (attic ? 0 : 0)), true, attic ? 'pastogė' : 'lubos / perdanga');
+    if (!attic) levelMark(out, c.T + 26, 0, lvTxt(zTopAbs), true, 'lubos / perdanga');
     infoBox(out, c.T + 8, zBot + 40, ['Šilumos perdavimas', 'Stogas U = ' + fU(e && e.uRoof) + ' W/(m²·K)', 'Siena U = ' + fU(e && e.uWall) + ' W/(m²·K)', 'Šiltinimas ištisinis per murlatą']);
     if (I0(p).wall < 10) warn.push('Plonas sienos šiltinimas – mazge šiltinimą tęsti iki gegnių.');
     return { out, info: { warn, e, layers: { wall: c.W, roof: RL } } };
