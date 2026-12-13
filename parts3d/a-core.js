@@ -301,6 +301,8 @@
   function getTexture(mat) {
     const key = mat.tex + '|' + mat.color + '|' + (mat.tile || '') + '|' + (mat.group === 'wall' ? mat.id : '');
     if (TEX_CACHE.has(key)) return TEX_CACHE.get(key);
+    const pb = typeof pbrSet === 'function' && !(mat.group === 'wall' && mat.tex === 'panel') ? pbrSet(mat) : null; // a-pbr.js
+    if (pb) { TEX_CACHE.set(key, pb.map); return pb.map; }
     const S = mat.tex === 'grass' || mat.tex === 'gravel' || mat.tex === 'carpet' ? 512 : 512;
     const c = makeCanvas(S);
     const ctx = c.getContext('2d');
@@ -334,9 +336,14 @@
         roughness: ROUGH[m.tex] != null ? ROUGH[m.tex] : 0.8,
         metalness: m.tex === 'seam' ? 0.45 : 0,
       };
-      if (BUMP[m.tex]) { o.bumpMap = map; o.bumpScale = BUMP[m.tex]; }
+      const pb = typeof pbrSet === 'function' ? pbrSet(m) : null; // a-pbr.js: normalės + šiurkštumas
+      if (pb && pb.map === map) { o.normalMap = pb.normalMap; o.roughnessMap = pb.roughnessMap; o.roughness = 1; }
+      else if (BUMP[m.tex]) { o.bumpMap = map; o.bumpScale = BUMP[m.tex]; }
+      if (m.tex === 'grass' && typeof pbrGrassMacro === 'function') o.__grass = true;
       if (m.tex === 'water') { o.roughness = 0.05; o.metalness = 0.1; o.transparent = true; o.opacity = 0.88; }
+      const grass = o.__grass; delete o.__grass;
       const mat = new T.MeshStandardMaterial(o);
+      if (grass) pbrGrassMacro(mat);
       if (opts.overlay) { mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2; }
       if (opts.side) mat.side = opts.side;
       return mat;

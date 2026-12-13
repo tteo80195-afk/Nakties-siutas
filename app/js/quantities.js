@@ -154,11 +154,21 @@
     L.push(row(['Naudingas plotas, m²', est.net]));
     L.push(row(['Bendras plotas, m²', est.gross]));
     L.push(row(['Iš viso, € (1 T = 1 €)', Math.round(est.total)]));
+    const Pro = N.Pro && N.Pro.on ? N.Pro : null;
+    if (Pro) {
+      const mk = +Pro.s.markup || 0, c = p.client || {};
+      if (Pro.s.company) L.push(row(['Rangovas', Pro.s.company + (Pro.s.code ? ', įm. k. ' + Pro.s.code : ''), Pro.s.contacts || '']));
+      if (c.name) L.push(row(['Užsakovas', c.name, c.contact || '']));
+      if (c.address) L.push(row(['Statybos vieta', c.address]));
+      L.push(row(['Antkainis, %', mk]));
+      L.push(row(['Kaina užsakovui, €', Math.round(Pro.client(est.total))]));
+      L.push(row(['Pasiūlymas galioja, d.', Pro.s.validity]));
+    }
     L.push('');
     L.push(row(['SĄMATA']));
     L.push(row(['Etapas', 'Kodas', 'Darbas / medžiaga', 'Kiekis', 'Vnt.', 'Medžiagos €', 'Darbas €', 'Iš viso €', 'Darbo val.', 'Kainos šaltinis']));
     const stageName = (s) => ((N.STAGES || []).find((x) => x.key === s) || {}).name || (N.GROUP_NAMES && N.GROUP_NAMES[s]) || s;
-    est.lines.forEach((l) => L.push(row([stageName(l.stage), l.id, l.name, l.qty, l.unit, l.m, l.d, l.t, l.h, l.src === 'sheet' ? 'rinkos kaina' : 'įvertinimas'])));
+    est.lines.forEach((l) => L.push(row([stageName(l.stage), l.id, l.name, l.qty, l.unit, l.m, l.d, l.t, l.h, l.src === 'sheet' ? 'rinkos kaina' : l.src === 'own' ? 'savas įkainis' : 'įvertinimas'])));
     L.push(row(['', '', 'IŠ VISO', '', '', est.lines.reduce((s, l) => s + l.m, 0), est.lines.reduce((s, l) => s + l.d, 0), est.total, est.lines.reduce((s, l) => s + l.h, 0), '']));
     L.push('');
     L.push(row(['MEDŽIAGŲ KIEKIAI (apytiksliai, su atsarga atraižoms)']));

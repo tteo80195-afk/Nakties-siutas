@@ -164,7 +164,7 @@
         if (f === 'house' || f === 'house-replace') {
           const r = N.furnishHouse(p, { userItems: f === 'house-replace' ? 'replace' : 'keep', style });
           p._rev = (p._rev || 0) + 1;
-          app.toast(r.added ? `Apstatyta ${r.rooms} ${plural(r.rooms, 'patalpa', 'patalpos', 'patalpų')}: ${baldai(r.added)}.${missText(r.missing.map((m) => m.split(': ')[1]))}` : 'Nėra ką apstatyti: visose patalpose jau yra jūsų baldų.');
+          app.toast(r.added ? `Apstatyta patalpų: ${r.rooms}, sudėta: ${baldai(r.added)}.${missText(r.missing.map((m) => m.split(': ')[1]))}` : 'Nėra ką apstatyti: visose patalpose jau yra jūsų baldų.');
           app.commit();
           return true;
         }

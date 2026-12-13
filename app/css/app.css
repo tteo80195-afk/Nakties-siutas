@@ -426,3 +426,10 @@ table.cmp tbody th{text-align:left;padding-top:12px;font-size:12px;color:var(--m
 .vb span{white-space:nowrap}
 .v3bar{right:8px;flex-wrap:wrap;pointer-events:none}.v3bar>*{pointer-events:auto}
 @media (max-width:1439px){#main:not(.big) .vb span{display:none}}
+/* Statybininko režimas */
+.ovw{max-height:52vh;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+table.ovt{width:100%;border-collapse:collapse;font-size:12.5px}
+table.ovt th{position:sticky;top:0;background:var(--paper);text-align:left;padding:6px;font-weight:600;border-bottom:1px solid var(--line)}
+table.ovt td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.ovt td small{display:block;color:var(--mut);font-size:11px}
+table.ovt input{width:88px;padding:4px 6px}

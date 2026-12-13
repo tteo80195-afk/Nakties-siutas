@@ -301,6 +301,8 @@
   function getTexture(mat) {
     const key = mat.tex + '|' + mat.color + '|' + (mat.tile || '') + '|' + (mat.group === 'wall' ? mat.id : '');
     if (TEX_CACHE.has(key)) return TEX_CACHE.get(key);
+    const pb = typeof pbrSet === 'function' && !(mat.group === 'wall' && mat.tex === 'panel') ? pbrSet(mat) : null; // a-pbr.js
+    if (pb) { TEX_CACHE.set(key, pb.map); return pb.map; }
     const S = mat.tex === 'grass' || mat.tex === 'gravel' || mat.tex === 'carpet' ? 512 : 512;
     const c = makeCanvas(S);
     const ctx = c.getContext('2d');
@@ -334,9 +336,14 @@
         roughness: ROUGH[m.tex] != null ? ROUGH[m.tex] : 0.8,
         metalness: m.tex === 'seam' ? 0.45 : 0,
       };
-      if (BUMP[m.tex]) { o.bumpMap = map; o.bumpScale = BUMP[m.tex]; }
+      const pb = typeof pbrSet === 'function' ? pbrSet(m) : null; // a-pbr.js: normalės + šiurkštumas
+      if (pb && pb.map === map) { o.normalMap = pb.normalMap; o.roughnessMap = pb.roughnessMap; o.roughness = 1; }
+      else if (BUMP[m.tex]) { o.bumpMap = map; o.bumpScale = BUMP[m.tex]; }
+      if (m.tex === 'grass' && typeof pbrGrassMacro === 'function') o.__grass = true;
       if (m.tex === 'water') { o.roughness = 0.05; o.metalness = 0.1; o.transparent = true; o.opacity = 0.88; }
+      const grass = o.__grass; delete o.__grass;
       const mat = new T.MeshStandardMaterial(o);
+      if (grass) pbrGrassMacro(mat);
       if (opts.overlay) { mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2; }
       if (opts.side) mat.side = opts.side;
       return mat;
@@ -467,6 +474,432 @@
     g.translate(0, y0, 0);
     return g;
   }
+
+  /* ================= PBR procedūrinės tekstūros: spalva + normalės + šiurkštumas =================
+     Kiekvienam paviršiaus tipui sugeneruojamas besiūlis „detalių“ laukas (šviesumo daugiklis, siūlių kaukė,
+     atspalvio poslinkis, aukštis, šiurkštumas). Normalių ir šiurkštumo žemėlapiai bendri visoms spalvoms,
+     spalvos žemėlapis perskaičiuojamas pigiai pagal medžiagos spalvą. Visa tai kešuojama. */
+  const PBR_FIELDS = new Map();
+  const PBR_SETS = new Map();
+  function ph2(x, y, s) {
+    let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1440662683)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  // besiūlis vertės triukšmas: periodas Px × Py gardelės langelių
+  function pn(x, y, Px, Py, s) {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const x0 = ((xi % Px) + Px) % Px, x1 = (x0 + 1) % Px, y0 = ((yi % Py) + Py) % Py, y1 = (y0 + 1) % Py;
+    const a = ph2(x0, y0, s), b = ph2(x1, y0, s), c = ph2(x0, y1, s), d = ph2(x1, y1, s);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  }
+  // fbm u,v ∈ [0,1): bazinis dažnis Px × Py (sveikieji – kad tekstūra būtų besiūlė)
+  function pf(u, v, Px, Py, oct, s) {
+    let a = 0.5, f = 1, t = 0, n = 0;
+    for (let i = 0; i < oct; i++) { t += a * pn(u * Px * f, v * Py * f, Px * f, Py * f, s + i * 31); n += a; a *= 0.5; f *= 2; }
+    return t / n;
+  }
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const fract = (x) => x - Math.floor(x);
+
+  /* Lentos (grindys, terasa): eilės išilgai u, kiekvienoje 1–2 sandūros; atspalvis ir rievės skiriasi kiekvienai lentai. */
+  function plankRows(rows, seed, minParts, maxParts) {
+    const r = rng(seed), out = [];
+    for (let i = 0; i < rows; i++) {
+      const n = minParts + Math.floor(r() * (maxParts - minParts + 1));
+      const off = r();
+      const cuts = [];
+      for (let k = 0; k < n; k++) cuts.push(fract(off + k / n + (k ? (r() - 0.5) * 0.18 / n : 0)));
+      cuts.sort((a, b) => a - b);
+      out.push(cuts);
+    }
+    return out;
+  }
+  function woodGrain(o, along, across, seed, strength) {
+    // rievės: banguojančios linijos išilgai lentos + smulkūs pluoštai
+    const w = pf(along * 0.3, across * 0.6, 2, 1, 3, seed);
+    const f = across * 11 + w * 2.4 + (seed % 13);
+    const ring = 0.5 + 0.5 * Math.sin(f * Math.PI * 2);
+    const late = Math.pow(ring, 8) * (0.6 + 0.4 * pn(along * 3, across * 4, 3, 4, seed + 2));
+    const fib = pn(along * 260, across * 34, 260, 34, seed + 7) - 0.5;
+    const knot = 0;
+    o.m *= 1 - late * 0.13 * strength + fib * 0.07 * strength + knot;
+    o.h += -late * 0.25 + fib * 0.35;
+    o.r += late * 0.06 + fib * 0.05;
+  }
+  const PBR_GEN = {
+    planks(spec) {
+      const { rows, minParts, maxParts, gapPx, seed, groove, strength } = spec;
+      const R = plankRows(rows, seed, minParts, maxParts);
+      return (u, v, o, S) => {
+        const rv = v * rows, row = Math.floor(rv), lv = rv - row;
+        const cuts = R[row % rows];
+        let idx = 0;
+        while (idx < cuts.length && u >= cuts[idx]) idx++;
+        const start = idx === 0 ? cuts[cuts.length - 1] - 1 : cuts[idx - 1];
+        const end = idx === cuts.length ? cuts[0] + 1 : cuts[idx];
+        const pid = ph2(row, Math.round(fract(start) * 997), seed);
+        const along = (u - start) * 3.1 + pid * 17;
+        o.m = 1 + (pid - 0.5) * 0.17;
+        o.hs = (ph2(row, Math.round(fract(start) * 997), seed + 1) - 0.5) * 1.6;
+        o.h = 0.8; o.r = 0;
+        woodGrain(o, along, lv + pid * 3, (pid * 1e4) | 0, strength);
+        // siūlės
+        const ph = S / rows;
+        const dEdge = Math.min(lv, 1 - lv) * ph;
+        const dEnd = Math.min(u - start, end - u) * S;
+        const d = Math.min(dEdge, dEnd);
+        const g = gapPx * 0.5;
+        const e = sstep(g, g + 1.6, d);
+        o.h = o.h * e + (1 - e) * (groove ? -1.2 : 0.1);
+        o.m *= groove ? 0.18 + 0.82 * e : 0.62 + 0.38 * e;
+        o.r += (1 - e) * 0.25;
+      };
+    },
+    herring(spec) {
+      // eglutė: lentos L×W (L = 4W), tinklelio vektoriai (1,1) ir (L,−L); tekstūra = 8W
+      const L = 4, P = 8, seed = spec.seed;
+      return (u, v, o, S) => {
+        const x = u * P, y = v * P;
+        const m0 = Math.floor((x - y) / (2 * L));
+        let found = null;
+        for (let dm = -1; dm <= 2 && !found; dm++) {
+          const m = m0 + dm, xp = x - m * L, yp = y + m * L;
+          let k = Math.floor(yp);
+          if (xp >= k && xp < k + L) { found = { hz: true, a: xp - k, b: yp - k, cx: k + L / 2 + m * L, cy: k + 0.5 - m * L }; break; }
+          k = Math.floor(xp - L);
+          if (yp >= k - L + 1 && yp < k + 1) { found = { hz: false, a: yp - (k - L + 1), b: xp - (k + L), cx: k + L + 0.5 + m * L, cy: k - L / 2 + 1 - m * L }; break; }
+        }
+        if (!found) { o.m = 1; o.h = 0.8; o.r = 0; o.hs = 0; return; }
+        const cx = ((found.cx % P) + P) % P, cy = ((found.cy % P) + P) % P;
+        const pid = ph2(Math.round(cx * 2), Math.round(cy * 2), seed);
+        o.m = 1 + (pid - 0.5) * 0.18;
+        o.hs = (ph2(Math.round(cx * 2), Math.round(cy * 2), seed + 3) - 0.5) * 1.6;
+        o.h = 0.8; o.r = 0;
+        woodGrain(o, found.a * 0.8 + pid * 9, found.b + pid * 5, (pid * 1e4) | 0, 1);
+        const wpx = S / P;
+        const d = Math.min(found.b, 1 - found.b, found.a, L - found.a) * wpx;
+        const e = sstep(0.4, 1.8, d);
+        o.h = o.h * e;
+        o.m *= 0.6 + 0.4 * e;
+        o.r += (1 - e) * 0.2;
+      };
+    },
+    woodfine(spec) {
+      const seed = spec.seed;
+      return (u, v, o) => {
+        o.m = 1; o.hs = (pf(u, v, 2, 2, 2, seed + 5) - 0.5) * 0.8; o.h = 0.5; o.r = 0;
+        woodGrain(o, u * 2.2, v * 3, seed, 0.85);
+      };
+    },
+    tiles(spec) {
+      const { n, groutMM, tileMM, marble, seed } = spec;
+      return (u, v, o, S) => {
+        const cu = u * n, cv = v * n, iu = Math.floor(cu), iv = Math.floor(cv);
+        const fu = cu - iu, fv = cv - iv;
+        const pxmm = (tileMM * n) / S;
+        const d = Math.min(fu, 1 - fu, fv, 1 - fv) * tileMM; // mm iki plytelės krašto
+        const g = groutMM / 2;
+        const body = sstep(g, g + Math.max(0.8, pxmm * 1.2), d);
+        const bev = sstep(g, g + 1.5 + pxmm, d);
+        const tid = ph2(iu % n, iv % n, seed);
+        o.m = 1 + (tid - 0.5) * (marble ? 0.04 : 0.05) + (pn(u * 96, v * 96, 96, 96, seed + 2) - 0.5) * 0.025;
+        o.hs = 0; o.r = 0;
+        if (marble) {
+          const t = pf(u, v, 3, 3, 5, seed + 9) * 7;
+          const vein = Math.pow(1 - Math.abs(Math.sin((u * 2 + v * 1.3 + tid) * Math.PI * 2 + t)), 10);
+          const vein2 = Math.pow(1 - Math.abs(Math.sin((u * 5 - v * 3.1) * Math.PI * 2 + t * 1.7)), 24);
+          o.m *= 1 - vein * 0.28 - vein2 * 0.12;
+          o.m += (pf(u, v, 6, 6, 3, seed + 4) - 0.5) * 0.06;
+        }
+        o.k = 1 - body;
+        o.h = bev * (0.85 + 0.15 * pn(u * 40, v * 40, 40, 40, seed + 5)) - (1 - body) * 0.3;
+        o.r = (1 - body) * 0.65;
+      };
+    },
+    bricks(spec) {
+      const { block, seed, mortarPx } = spec;
+      const cols = 4, bw = 1 / cols, bh0 = block ? bw / 2 : bw / 3.3;
+      const rows = Math.round(1 / bh0), bh = 1 / rows;
+      return (u, v, o, S) => {
+        const row = Math.floor(v / bh), lv = v / bh - row;
+        const off = (row % 2) * 0.5;
+        const cu = u / bw + off, col = Math.floor(cu), lu = cu - col;
+        const dpx = Math.min(lu * bw * S, (1 - lu) * bw * S, lv * bh * S, (1 - lv) * bh * S);
+        const g = mortarPx / 2;
+        const body = sstep(g, g + 1.5, dpx);
+        const bid = ph2(((col % cols) + cols) % cols, row % rows, seed);
+        const sp = pn(u * 180, v * 180, 180, 180, seed + 3);
+        o.m = 1 + (bid - 0.5) * (block ? 0.06 : 0.3) + (sp - 0.5) * (block ? 0.06 : 0.12);
+        o.hs = block ? 0 : (ph2(col, row, seed + 1) - 0.5) * 1.2;
+        // kraštai šiek tiek tamsesni (degimas), paviršius su įdubimais
+        o.m *= block ? 1 : 0.92 + 0.08 * sstep(0, 6, dpx - g);
+        const rough = pf(u, v, 24, 24, 3, seed + 11);
+        o.h = body * (0.75 + 0.25 * sstep(g, g + 3, dpx)) + body * (rough - 0.5) * 0.35 + (1 - body) * (sp - 0.5) * 0.2;
+        o.k = 1 - body;
+        o.r = (1 - body) * 0.08 + (sp - 0.5) * 0.05;
+      };
+    },
+    plaster(spec) {
+      const { concrete, seed } = spec;
+      return (u, v, o) => {
+        const lo = pf(u, v, 3, 3, 3, seed);
+        const mid = pf(u, v, 16, 16, 2, seed + 4);
+        const gr = pn(u * 220, v * 220, 220, 220, seed + 8);
+        const gr2 = pn(u * 110, v * 110, 110, 110, seed + 9);
+        o.hs = 0;
+        if (concrete) {
+          o.m = 1 + (lo - 0.5) * 0.12 + (mid - 0.5) * 0.06 + (gr - 0.5) * 0.06;
+          const cell = ph2(Math.floor(u * 256), Math.floor(v * 256), seed + 12);
+          const pore = cell < 0.025 ? 0.6 + 8 * (0.025 - cell) : 0;
+          o.m *= 1 - pore * 0.2;
+          o.h = (mid - 0.5) * 0.3 + (gr - 0.5) * 0.4 - pore * 0.8;
+          o.r = (gr - 0.5) * 0.08 + pore * 0.1;
+        } else {
+          // smulkus tinko grūdėtumas
+          o.m = 1 + (lo - 0.5) * 0.025 + (gr - 0.5) * 0.03;
+          o.h = (gr - 0.5) * 0.7 + (gr2 - 0.5) * 0.5 + (mid - 0.5) * 0.25;
+          o.r = (gr - 0.5) * 0.06;
+        }
+      };
+    },
+    siding(spec) {
+      const { vertical, seed } = spec;
+      const n = 8;
+      return (u0, v0, o, S) => {
+        const u = vertical ? v0 : u0, v = vertical ? 1 - u0 : v0;
+        const row = Math.floor(v * n), lv = v * n - row;
+        const bid = ph2(row, 3, seed);
+        o.m = 1 + (bid - 0.5) * 0.1;
+        o.hs = (bid - 0.5) * 0.6;
+        o.h = 0; o.r = 0;
+        woodGrain(o, u * 3 + bid * 7, lv * 0.9 + bid, (bid * 1e4) | 0, 0.5);
+        // perdengimas: lenta storėja žemyn, apačioje – šešėlio pakopa
+        const hpx = S / n;
+        const step = sstep(1 - 2.5 / hpx, 1, lv);
+        o.h += lv * 2.2 * (1 - step) + 0.0;
+        o.m *= (0.82 + 0.18 * sstep(0, 0.3, lv)) * (1 - step * 0.55);
+        o.r += step * 0.1;
+      };
+    },
+    rooftile(spec) {
+      const { seed } = spec;
+      const cols = 4, rows = 4;
+      return (u, v, o, S) => {
+        const cu = u * cols, cv = v * rows, ic = Math.floor(cu), ir = Math.floor(cv);
+        const lx = cu - ic, ly = cv - ir;
+        const tid = ph2(ic % cols, ir % rows, seed);
+        const wave = Math.pow(Math.sin(Math.PI * lx), 0.8);
+        const hpx = S / rows;
+        const drop = sstep(1 - 3 / hpx, 1, ly);
+        o.h = (wave * 1.4 + ly * 1.6) * (1 - drop);
+        o.m = (1 + (tid - 0.5) * 0.12) * (0.78 + 0.22 * wave) * (1 - drop * 0.5) * (0.93 + 0.07 * sstep(0, 0.2, ly));
+        o.m *= 1 + (pf(u, v, 8, 8, 3, seed + 3) - 0.5) * 0.1;
+        o.hs = (tid - 0.5) * 0.8;
+        o.r = (1 - wave) * 0.08 + (pn(u * 120, v * 120, 120, 120, seed + 5) - 0.5) * 0.06;
+      };
+    },
+    seam(spec) {
+      const { seed } = spec;
+      const n = 2;
+      return (u, v, o, S) => {
+        const cu = u * n, lx = cu - Math.floor(cu);
+        const wpx = S / n;
+        const xpx = lx * wpx;
+        const rib = Math.max(0, 1 - Math.abs(xpx - 5) / 5);
+        const minor = Math.max(0, 1 - Math.abs(lx - 0.33) * wpx / 2) + Math.max(0, 1 - Math.abs(lx - 0.66) * wpx / 2);
+        const streak = pn(u * 64, v * 3, 64, 3, seed);
+        o.h = Math.sqrt(rib) * 3 + minor * 0.12;
+        o.m = 1 + (streak - 0.5) * 0.05 - rib * 0.06;
+        o.hs = 0;
+        o.r = (streak - 0.5) * 0.12;
+      };
+    },
+    grass(spec) {
+      const { seed } = spec;
+      return (u, v, o) => {
+        const lo = pf(u, v, 3, 3, 4, seed);
+        const mid = pf(u, v, 14, 14, 2, seed + 3);
+        const bl = pn(u * 300, v * 300, 300, 300, seed + 6);
+        const bl2 = pn(u * 520, v * 170, 520, 170, seed + 7);
+        const dry = sstep(0.6, 0.8, mid) * 0.5;
+        o.m = 1 + (mid - 0.5) * 0.14 + (bl - 0.5) * 0.2 + (bl2 - 0.5) * 0.1 + (lo - 0.5) * 0.03;
+        o.hs = dry * 1.2 - 0.1;
+        o.h = bl * 0.8 + bl2 * 0.4;
+        o.r = 0;
+      };
+    },
+    paving(spec) {
+      const { seed } = spec;
+      const w = 1 / 5, h = 1 / 10;
+      return (u, v, o, S) => {
+        const row = Math.floor(v / h), lv = v / h - row;
+        const cu = u / w + (row % 2) * 0.5, col = Math.floor(cu), lu = cu - col;
+        const dpx = Math.min(lu * w * S, (1 - lu) * w * S, lv * h * S, (1 - lv) * h * S);
+        const body = sstep(1.5, 3, dpx), bev = sstep(1.5, 6, dpx);
+        const pid = ph2(((col % 5) + 5) % 5, row % 10, seed);
+        const sp = pn(u * 200, v * 200, 200, 200, seed + 2);
+        o.m = (1 + (pid - 0.5) * 0.18 + (sp - 0.5) * 0.14) * (0.45 + 0.55 * body);
+        o.hs = (pid - 0.5) * 0.5;
+        o.h = bev + body * (sp - 0.5) * 0.2;
+        o.k = 0;
+        o.r = (1 - body) * 0.1;
+      };
+    },
+    gravel(spec) {
+      const { seed } = spec;
+      const P = 36;
+      return (u, v, o) => {
+        const x = u * P, y = v * P, ix = Math.floor(x), iy = Math.floor(y);
+        let d1 = 9, d2 = 9, id = 0;
+        for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+          const cx = ix + i, cy = iy + j, wx = ((cx % P) + P) % P, wy = ((cy % P) + P) % P;
+          const px = cx + ph2(wx, wy, seed), py = cy + ph2(wx, wy, seed + 1);
+          const d = Math.hypot(px - x, py - y);
+          if (d < d1) { d2 = d1; d1 = d; id = ph2(wx, wy, seed + 2); } else if (d < d2) d2 = d;
+        }
+        const edge = d2 - d1;
+        const stone = sstep(0.02, 0.18, edge);
+        o.h = stone * (0.6 + 0.4 * Math.sqrt(Math.max(0, 1 - d1 * d1)));
+        o.m = (1 + (id - 0.5) * 0.55) * (0.35 + 0.65 * stone);
+        o.hs = (ph2(ix, iy, seed + 5) - 0.5) * 0.8;
+        o.r = (1 - stone) * 0.05;
+      };
+    },
+  };
+
+  // tipas → generatorius, pasaulio dydis (m), raiška, reljefo gylis (mm), bazinis šiurkštumas
+  function pbrSpec(mat) {
+    const t = mat.tex;
+    const tileCm = mat.tile || 60;
+    switch (t) {
+      case 'wood': return { gen: 'planks', world: 2.4, S: 1024, depth: 0.5, rough: 0.5, rows: 12, minParts: 1, maxParts: 2, gapPx: 1.2, strength: 1 };
+      case 'deck': return { gen: 'planks', world: 1.4, S: 512, depth: 2.2, rough: 0.72, rows: 10, minParts: 1, maxParts: 1, gapPx: 3, groove: true, strength: 1.4 };
+      case 'woodfine': return { gen: 'woodfine', world: 0.8, S: 512, depth: 0.25, rough: 0.5 };
+      case 'herring': return { gen: 'herring', world: 1.2, S: 1024, depth: 0.5, rough: 0.5 };
+      case 'tile': return { gen: 'tiles', world: (4 * tileCm) / 100, S: 512, depth: 1.6, rough: 0.28, n: 4, groutMM: 3, tileMM: tileCm * 10 };
+      case 'marble': return { gen: 'tiles', world: (2 * tileCm) / 100, S: 1024, depth: 1.2, rough: 0.14, n: 2, groutMM: 2, tileMM: tileCm * 10, marble: true };
+      case 'brick': return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
+      case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
+      case 'plaster': return { gen: 'plaster', world: 1.0, S: 512, depth: 0.35, rough: 0.92 };
+      case 'concrete': return { gen: 'plaster', world: 2.0, S: 512, depth: 0.8, rough: 0.82, concrete: true };
+      case 'sidingH': return { gen: 'siding', world: 1.2, S: 512, depth: 6, rough: 0.72 };
+      case 'sidingV': return { gen: 'siding', world: 1.2, S: 512, depth: 6, rough: 0.72, vertical: true };
+      case 'rooftile': return { gen: 'rooftile', world: 1.2, S: 512, depth: 14, rough: 0.62 };
+      case 'seam': return { gen: 'seam', world: 1.0, S: 512, depth: 9, rough: 0.38 };
+      case 'grass': return { gen: 'grass', world: 3.0, S: 1024, depth: 3, rough: 0.96 };
+      case 'paving': return { gen: 'paving', world: 1.0, S: 512, depth: 5, rough: 0.86 };
+      case 'gravel': return { gen: 'gravel', world: 1.0, S: 512, depth: 9, rough: 0.95 };
+      default: return null;
+    }
+  }
+  function pbrField(mat, sp) {
+    const key = mat.tex + '|' + (mat.tile || '');
+    if (PBR_FIELDS.has(key)) return PBR_FIELDS.get(key);
+    const S = sp.S, n = S * S;
+    const spec = Object.assign({ seed: hashStr('pbr' + key) % 100000 }, sp);
+    const fn = PBR_GEN[sp.gen](spec);
+    const m = new Float32Array(n), k = new Float32Array(n), hs = new Float32Array(n), h = new Float32Array(n), ro = new Float32Array(n);
+    const o = { m: 1, k: 0, hs: 0, h: 0, r: 0 };
+    for (let y = 0; y < S; y++) {
+      const v = (y + 0.5) / S;
+      for (let x = 0; x < S; x++) {
+        o.m = 1; o.k = 0; o.hs = 0; o.h = 0; o.r = 0;
+        fn((x + 0.5) / S, v, o, S);
+        const i = y * S + x;
+        m[i] = o.m; k[i] = o.k; hs[i] = o.hs; h[i] = o.h; ro[i] = o.r;
+      }
+    }
+    // normalės (drobės y žemyn = tekstūros v žemyn)
+    const nc = makeCanvas(S), nctx = nc.getContext('2d'), nimg = nctx.createImageData(S, S), nd = nimg.data;
+    const rc = makeCanvas(S), rctx = rc.getContext('2d'), rimg = rctx.createImageData(S, S), rd = rimg.data;
+    const pxmm = (sp.world * 1000) / S;
+    const kk = sp.depth / pxmm / 2;
+    for (let y = 0; y < S; y++) {
+      const yu = ((y - 1 + S) % S) * S, yd = ((y + 1) % S) * S, yr = y * S;
+      for (let x = 0; x < S; x++) {
+        const xl = (x - 1 + S) % S, xr = (x + 1) % S;
+        const dx = (h[yr + xr] - h[yr + xl]) * kk;
+        const dy = (h[yd + x] - h[yu + x]) * kk;
+        const nx = -dx, ny = dy, inv = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+        const j = (yr + x) * 4;
+        nd[j] = (nx * inv * 0.5 + 0.5) * 255; nd[j + 1] = (ny * inv * 0.5 + 0.5) * 255; nd[j + 2] = (inv * 0.5 + 0.5) * 255; nd[j + 3] = 255;
+        const r = Math.min(1, Math.max(0.03, sp.rough + ro[yr + x])) * 255;
+        rd[j] = r; rd[j + 1] = r; rd[j + 2] = r; rd[j + 3] = 255;
+      }
+    }
+    nctx.putImageData(nimg, 0, 0);
+    rctx.putImageData(rimg, 0, 0);
+    const mk = (c) => {
+      const t = new T.CanvasTexture(c);
+      t.wrapS = t.wrapT = T.RepeatWrapping;
+      t.colorSpace = T.NoColorSpace;
+      t.anisotropy = 8;
+      t.repeat.set(1 / sp.world, 1 / sp.world);
+      return t;
+    };
+    const f = { S, m, k, hs, normal: mk(nc), rough: mk(rc), world: sp.world };
+    PBR_FIELDS.set(key, f);
+    return f;
+  }
+  function jointColor(mat) {
+    const col = mat.color || '#999999';
+    switch (mat.tex) {
+      case 'tile': case 'marble': return lum(col) > 0.45 ? shade(col, -0.18) : shade(col, 0.35);
+      case 'brick': return lum(col) > 0.6 ? shade(col, -0.2) : shade(col, 0.45);
+      case 'block': return shade(col, -0.12);
+      default: return shade(col, -0.35);
+    }
+  }
+  function rgbOf(css) {
+    if (css[0] === '#') return hexToRgb(css);
+    const m = css.match(/\d+/g);
+    return m ? m.slice(0, 3).map(Number) : [128, 128, 128];
+  }
+  /** Grąžina {map, normalMap, roughnessMap} arba null (tada naudojama paprasta tekstūra). */
+  function pbrSet(mat) {
+    if (N.View3D && N.View3D.noPBR) return null;
+    const sp = pbrSpec(mat);
+    if (!sp) return null;
+    const key = mat.tex + '|' + mat.color + '|' + (mat.tile || '');
+    if (PBR_SETS.has(key)) return PBR_SETS.get(key);
+    const f = pbrField(mat, sp);
+    const S = f.S, c = makeCanvas(S), ctx = c.getContext('2d'), img = ctx.createImageData(S, S), d = img.data;
+    const [br, bg, bb] = hexToRgb(mat.color || '#999999');
+    const [jr, jg, jb] = rgbOf(jointColor(mat));
+    for (let i = 0, n = S * S; i < n; i++) {
+      const m = f.m[i], hs = f.hs[i], k = f.k[i];
+      let r = br * m * (1 + hs * 0.05), g = bg * m * (1 + hs * 0.012), b = bb * m * (1 - hs * 0.07);
+      if (k > 0) { const jm = 0.9 + 0.2 * (m - 1) + 0.1; r = r * (1 - k) + jr * jm * k; g = g * (1 - k) + jg * jm * k; b = b * (1 - k) + jb * jm * k; }
+      const j = i * 4;
+      d[j] = r; d[j + 1] = g; d[j + 2] = b; d[j + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    const map = new T.CanvasTexture(c);
+    map.wrapS = map.wrapT = T.RepeatWrapping;
+    map.colorSpace = T.SRGBColorSpace;
+    map.anisotropy = 8;
+    map.repeat.set(1 / f.world, 1 / f.world);
+    const set = { map, normalMap: f.normal, roughnessMap: f.rough };
+    PBR_SETS.set(key, set);
+    return set;
+  }
+  /** Žolė: didelio mastelio dėmės be pasikartojančio raštelio (ta pati tekstūra, dvigubai atrinkta kitu masteliu). */
+  function pbrGrassMacro(mat) {
+    mat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        #ifdef USE_MAP
+          vec3 gm1 = texture2D(map, vMapUv * 0.093 + vec2(0.31, 0.17)).rgb;
+          vec3 gm2 = texture2D(map, vMapUv * 0.027 + vec2(0.71, 0.43)).rgb;
+          float gv = (gm1.g - gm2.g) / max(0.02, gm2.g);
+          diffuseColor.rgb *= 1.0 + clamp(gv, -0.5, 0.5) * 0.55;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.06, 0.62), smoothstep(0.03, 0.12, (gm2.g - gm1.g) / max(0.02, gm2.g)) * 0.22);
+        #endif`);
+    };
+    mat.customProgramCacheKey = () => 'grassMacro';
+  }
+  N.pbrSet = pbrSet;
 
   /* ================= Pastato statyba iš modelio ================= */
   const LVL = (p, idx) => N.getLevel(p, idx) || { idx, height: 280, slab: 30 };
@@ -614,13 +1047,24 @@
 
       for (const pc of pieces) {
         const y0 = M(z0 + pc.y0), y1 = M(z0 + pc.y1);
+        const in0 = pc.s0 > -e0 + 0.5, in1 = pc.s1 < Lw + e1 - 0.5; // galas ne sienos gale (prie angos) – vidinis, nematomas
+        const j0 = pc.kind === 'solid' && in0, j1 = pc.kind === 'solid' && in1;
         batch.obox(meta, w.a, u, n, pc.s0, pc.s1, -t / 2, t / 2, y0, y1, {
           pn: raw, nn: raw,
-          end0: pc.kind === 'solid' && pc.s0 > -e0 + 0.5 ? reveal : raw,
-          end1: pc.kind === 'solid' && pc.s1 < Lw + e1 - 0.5 ? reveal : raw,
+          end0: in0 ? null : raw,
+          end1: in1 ? null : raw,
           top: pc.kind === 'below' ? reveal : raw,
           bot: pc.kind === 'above' ? reveal : null,
         });
+        // angokraštis tik angos aukštyje – kitaip iš toli fasade matosi plona balta linija per visą sienos aukštį
+        for (const [on, sAt, sg] of [[j0, pc.s0, 1], [j1, pc.s1, -1]]) {
+          if (!on) continue;
+          const op = ops.find((q) => Math.abs((sg > 0 ? q.s1 : q.s0) - sAt) < 0.6) || { y0: 0, y1: pc.y1 };
+          const ya = M(z0 + op.y0), yb = M(z0 + op.y1);
+          const Q = (k, y) => new T.Vector3(M(w.a[0] + u[0] * sAt + n[0] * k), y, M(w.a[1] + u[1] * sAt + n[1] * k));
+          const k0 = -t / 2 - 0.25, k1 = t / 2 + 0.25; // iki apdailos plokštumų – be plyšių kampuose
+          batch.poly(meta, reveal, [Q(k0, ya), Q(k1, ya), Q(k1, yb), Q(k0, yb)], new T.Vector3(-u[0] * sg, 0, -u[1] * sg));
+        }
         // apdailos sluoksniai (abi pusės)
         for (const sg of [1, -1]) {
           const room = sg > 0 ? rPos : rNeg;

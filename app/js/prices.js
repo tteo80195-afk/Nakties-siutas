@@ -222,6 +222,24 @@
     'ELE-46': E(450, 350, 8, 'kompl.', 'Elektros skydas, įžeminimas, viršįtampių apsauga'), // įvertinimas – patikrinti
     'ELE-47': E(15, 30, 0.6, 'vnt', 'Galios išvadas prietaisui'), // įvertinimas – patikrinti
     'ELE-48': E(8, 30, 0.8, 'vnt', 'Elektros taško montavimas (dėžutė, gofra, frezavimas)'), // įvertinimas – patikrinti
+    'ELE-50': E(25, 15, 0.3, 'vnt', 'Įleidžiamas taškinis šviestuvas'), // įvertinimas – patikrinti
+    'ELE-51': E(18, 10, 0.25, 'm', 'LED juosta su profiliu ir maitinimo bloku'), // įvertinimas – patikrinti
+    'ELE-52': E(55, 15, 0.4, 'vnt', 'Sieninis šviestuvas'), // įvertinimas – patikrinti
+    'ELE-53': E(60, 20, 0.5, 'vnt', 'Lauko sieninis šviestuvas IP44'), // įvertinimas – patikrinti
+    'ELE-54': E(90, 45, 1, 'vnt', 'Sodo stulpelinis šviestuvas su kabeliu žemėje'), // įvertinimas – patikrinti
+    'ELE-55': E(35, 10, 0.3, 'vnt', 'Šviesos reguliatorius (dimeris)'), // įvertinimas – patikrinti
+    'ELE-56': E(30, 12, 0.3, 'vnt', 'Judesio jutiklis'), // įvertinimas – patikrinti
+    'ELE-57': E(25, 10, 0.3, 'vnt', 'Rozetė su USB lizdais'), // įvertinimas – patikrinti
+    'ELE-58': E(70, 30, 0.6, 'vnt', 'Grindų rozečių dėžutė'), // įvertinimas – patikrinti
+    'ELE-59': E(35, 25, 0.5, 'vnt', 'Trifazė rozetė 400 V'), // įvertinimas – patikrinti
+    'ELE-60': E(15, 12, 0.3, 'vnt', 'Duomenų lizdas RJ45 (Cat6)'), // įvertinimas – patikrinti
+    'ELE-61': E(10, 10, 0.3, 'vnt', 'TV lizdas'), // įvertinimas – patikrinti
+    'ELE-62': E(40, 20, 0.5, 'vnt', 'Durų skambutis'), // įvertinimas – patikrinti
+    'ELE-63': E(280, 80, 2, 'kompl.', 'Vaizdo telefonspynė (lauko ir vidaus blokai)'), // įvertinimas – patikrinti
+    'ELE-64': E(35, 20, 0.5, 'vnt', 'Apsaugos signalizacijos jutiklis'), // įvertinimas – patikrinti
+    'ELE-65': E(45, 5, 0.1, 'vnt', 'Dūmų ir CO detektorius'), // įvertinimas – patikrinti
+    'ELE-66': E(0.6, 1.2, 0.02, 'm', 'Silpnų srovių kabelis (Cat6, koaksialinis, signalizacijos)'), // įvertinimas – patikrinti
+    'ELE-67': E(250, 150, 3, 'kompl.', 'Apsaugos signalizacijos centralė su klaviatūra'), // įvertinimas – patikrinti
     'INZ-60': E(2.2, 3.5, 0.08, 'm', 'PEX 16 vamzdis su izoliacija'), // įvertinimas – patikrinti
     'INZ-61': E(3.5, 4, 0.1, 'm', 'PEX 20 vamzdis su izoliacija'), // įvertinimas – patikrinti
     'INZ-62': E(4, 6, 0.12, 'm', 'Nuotekų vamzdis PP Ø50'), // įvertinimas – patikrinti

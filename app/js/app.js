@@ -70,6 +70,7 @@
       this.showStart(true);
       N.Store.init().then(async (mode) => {
         this.wallet = await N.Store.wallet();
+        if (N.Pro) { try { await N.Pro.load(); } catch (e) { console.warn(e); } }
         this.renderWallet();
         $('#saved').textContent = mode === 'cloud' ? 'Saugoma paskyroje' : 'Saugoma naršyklėje';
         const last = N.Store.lastId();
@@ -824,6 +825,7 @@
       let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtT(e.total)}</b></div><p class="mu">Rinkos kaina: 1 T = 1 €. ${N.fmtT(e.total / Math.max(1, e.net))} už naudingo ploto m².</p></div>`;
       h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingas plotas</span></div><div><b>${f1(e.gross)} m²</b><span>bendras plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div><div><b>${days} d. d.</b><span>statybos trukmė</span></div><div><b>${Math.round(e.hours).toLocaleString(N.LOCALE)} val.</b><span>darbo valandų</span></div></div>`;
       if (e.estShare > 0.02) h += `<div class="note">${Math.round(e.estShare * 100)} % sumos – preliminarios kainos. Kainų katalogas pildomas ir sąmata atsinaujins.</div>`;
+      if (N.Pro) h += N.Pro.costBlock(this, e);
       if (N.Norms) h += N.Norms.ui.block(this);
       h += `<div><h2>Pagal etapus</h2>` + e.stages.map((s) => {
         const open = this.openStage === s.key;
@@ -1485,6 +1487,7 @@
         if (m === 'drawings') N.DrawingsUI.open(this);
         if (m === 'json') this.jsonDialog();
         if (m === 'versions') this.versionsDialog();
+        if (m === 'pro' && N.Pro) N.Pro.dialog(this);
       });
       on('#file', 'change', (e) => { const f = e.target.files[0]; if (f) this.traceImage(f); e.target.value = ''; });
       on('#flist', 'click', (e) => { const b = e.target.closest('[data-lv]'); if (b) this.setLevel(+b.dataset.lv); });
@@ -1621,6 +1624,7 @@
       const b = e.target.closest('button'); if (!b) return;
       if (N.Norms && N.Norms.ui.click(this, b)) return;
       if (N.CatUI && N.CatUI.click(this, b)) return;
+      if (N.Pro && b.dataset.act && N.Pro.click(this, b)) return;
       if (N.Eng && (this.engOn || (this.sel && this.sel.kind === 'eng')) && N.Eng.panelClick(this, b)) return;
       const d = b.dataset, p = this.p, o = this.selObj();
       if (d.act) {
@@ -1711,6 +1715,7 @@
       const el = e.target, id = el.id, p = this.p, o = this.selObj();
       const v = el.type === 'number' || el.type === 'range' ? +el.value : el.value;
       if (!live && N.CatUI && N.CatUI.input(this, el)) return;
+      if (N.Pro && el.id && el.id.startsWith('f-pc') && N.Pro.input(this, el)) return;
       if (N.Eng && N.Eng.panelInput(this, el, live)) return;
       if (id === 'f-cq') { this.catQuery = el.value; clearTimeout(this._cq); this._cq = setTimeout(() => this.renderPanel(), 150); return; }
       if (id === 'f-dims') { this.showDims = el.checked; this.plan.render(); return this.renderPanel(); }

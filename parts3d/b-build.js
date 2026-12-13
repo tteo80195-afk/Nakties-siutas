@@ -145,13 +145,24 @@
 
       for (const pc of pieces) {
         const y0 = M(z0 + pc.y0), y1 = M(z0 + pc.y1);
+        const in0 = pc.s0 > -e0 + 0.5, in1 = pc.s1 < Lw + e1 - 0.5; // galas ne sienos gale (prie angos) – vidinis, nematomas
+        const j0 = pc.kind === 'solid' && in0, j1 = pc.kind === 'solid' && in1;
         batch.obox(meta, w.a, u, n, pc.s0, pc.s1, -t / 2, t / 2, y0, y1, {
           pn: raw, nn: raw,
-          end0: pc.kind === 'solid' && pc.s0 > -e0 + 0.5 ? reveal : raw,
-          end1: pc.kind === 'solid' && pc.s1 < Lw + e1 - 0.5 ? reveal : raw,
+          end0: in0 ? null : raw,
+          end1: in1 ? null : raw,
           top: pc.kind === 'below' ? reveal : raw,
           bot: pc.kind === 'above' ? reveal : null,
         });
+        // angokraštis tik angos aukštyje – kitaip iš toli fasade matosi plona balta linija per visą sienos aukštį
+        for (const [on, sAt, sg] of [[j0, pc.s0, 1], [j1, pc.s1, -1]]) {
+          if (!on) continue;
+          const op = ops.find((q) => Math.abs((sg > 0 ? q.s1 : q.s0) - sAt) < 0.6) || { y0: 0, y1: pc.y1 };
+          const ya = M(z0 + op.y0), yb = M(z0 + op.y1);
+          const Q = (k, y) => new T.Vector3(M(w.a[0] + u[0] * sAt + n[0] * k), y, M(w.a[1] + u[1] * sAt + n[1] * k));
+          const k0 = -t / 2 - 0.25, k1 = t / 2 + 0.25; // iki apdailos plokštumų – be plyšių kampuose
+          batch.poly(meta, reveal, [Q(k0, ya), Q(k1, ya), Q(k1, yb), Q(k0, yb)], new T.Vector3(-u[0] * sg, 0, -u[1] * sg));
+        }
         // apdailos sluoksniai (abi pusės)
         for (const sg of [1, -1]) {
           const room = sg > 0 ? rPos : rNeg;

@@ -144,8 +144,9 @@
     const C = new T.Vector3(cen[0] / 100, yc, cen[1] / 100);
     for (let i = 0; i < 4; i++) {
       const A = foot[i], Bq = foot[(i + 1) % 4];
-      if (Math.min(A.y, Bq.y) <= yc + 0.01) continue;
-      const a0 = new T.Vector3(A.x, yc, A.z), b0 = new T.Vector3(Bq.x, yc, Bq.z);
+      const ya = ce.yAt ? ce.yAt(A.x, A.z) : yc, yq = ce.yAt ? ce.yAt(Bq.x, Bq.z) : yc; // pastogė: nuožulnios lubos
+      if (Math.min(A.y - ya, Bq.y - yq) <= 0.01) continue;
+      const a0 = new T.Vector3(A.x, ya, A.z), b0 = new T.Vector3(Bq.x, yq, Bq.z);
       const mid = a0.clone().add(b0).multiplyScalar(0.5);
       ctx.batch.poly(meta, wm, [a0, b0, Bq, A], C.clone().sub(mid).setY(0));
     }
@@ -278,6 +279,11 @@
     }
   }
 
+  /** Stogo pagrindo aukštis (cm) ties išoriniu sienos paviršiumi; pastogės aukšte – nuleistas iki pastogės sienelės (N.Attic). */
+  function roofBaseCm(p, top, Lt) {
+    const I = N.Attic && N.Attic.info(p);
+    return I && I.li === top ? zOf(p, top) + I.base : zOf(p, top) + Lt.height + Lt.slab;
+  }
   function buildRoof(ctx) {
     const p = ctx.p;
     const top = N.topLevel(p);
@@ -298,7 +304,7 @@
     }
     const Lt = LVL(p, top);
     const facId = top >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
-    RWIN = { ctx, list, jobs: [], planes: [], fits: {}, skipped: [], done: new Set(), holedPlanes: new Map(), yb: M(zOf(p, top) + Lt.height + Lt.slab) };
+    RWIN = { ctx, list, jobs: [], planes: [], fits: {}, skipped: [], done: new Set(), holedPlanes: new Map(), yb: M(roofBaseCm(p, top, Lt)) };
     try { buildRoofMain(ctx); } finally {
       const R = RWIN;
       RWIN = null;
@@ -307,7 +313,7 @@
         try { if (job.kind === 'dormer') buildDormer(ctx, job, top, facM); else buildSkylight(ctx, job, top); }
         catch (e) { console.error('3D: stogo langas', e); }
       }
-      for (const ce of ctx.ceils || []) if (ce.dirty) { ce.mesh.geometry.dispose(); ce.mesh.geometry = flatGeo(ce.room.pts, ce.y, ce.holes); ce.dirty = false; }
+      for (const ce of ctx.ceils || []) if (ce.dirty) { ce.mesh.geometry.dispose(); ce.mesh.geometry = ce.geo ? ce.geo(ce.holes) : flatGeo(ce.room.pts, ce.y, ce.holes); ce.dirty = false; }
       if (N.setRoofPlanes) N.setRoofPlanes(p, { planes: R.planes, fits: R.fits, skipped: R.skipped });
     }
   }
@@ -318,7 +324,7 @@
     const polys = N.levelPolys(p, top);
     if (!polys.length) return;
     const Lt = LVL(p, top);
-    const ybCm = zOf(p, top) + Lt.height + Lt.slab;
+    const ybCm = roofBaseCm(p, top, Lt);
     const yb = M(ybCm);
     const R = p.roof || {};
     const type = N.ROOF_TYPES[R.type] ? R.type : 'gable';
@@ -482,7 +488,7 @@
         if (!A.s1) batch.poly(meta, facM, [V(wr.al0, wr.ac1, ybOuter), V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP), V(wr.al0, wr.ac1, yHiW - thick / cosP)], null);
       } else if (type === 'mansard') {
         const steep = Math.tan((72 * Math.PI) / 180);
-        const h1 = Math.min(1.7, M(W / 2) * steep * 0.6);
+        const h1 = (N.Attic && N.Attic.info(p) && N.Attic.mansardH1(p, W)) || Math.min(1.7, M(W / 2) * steep * 0.6);
         const ins = (h1 / steep) * 100; // cm
         const lo = { al0: wr.al0 - (A.e0 ? 0 : 15), al1: wr.al1 + (A.e1 ? 0 : 15), ac0: wr.ac0 - (A.s0 ? 0 : 15), ac1: wr.ac1 + (A.s1 ? 0 : 15) };
         const hi = { al0: A.e0 ? lo.al0 : lo.al0 + ins + 15, al1: A.e1 ? lo.al1 : lo.al1 - ins - 15, ac0: A.s0 ? lo.ac0 : lo.ac0 + ins + 15, ac1: A.s1 ? lo.ac1 : lo.ac1 - ins - 15 };
