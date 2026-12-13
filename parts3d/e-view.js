@@ -1261,7 +1261,9 @@
           if (!entry || /hall|entry/.test(rm.type)) entry = { room: rm, inPt: r1 ? q1 : q2 };
         }
       }
-      const small = (r) => area(r) < 5e4 || ['wardrobe', 'storage', 'tech', 'wc'].includes(r.type);
+      const small = (r) => area(r) < 5e4 || ['wardrobe', 'storage', 'tech', 'wc', 'hall', 'corridor', 'laundry', 'garage'].includes(r.type);
+      const PRI = { living: 3, kitchen: 2.4, dining: 2.2, bedroom: 1.3, kids: 1.2, office: 1.1 };
+      const want = (r) => area(r) * (PRI[r.type] || 1);
       let cur = entry ? entry.room : rooms.reduce((a, b) => (area(b) > area(a) ? b : a));
       const route = [];
       if (entry) route.push(entry.inPt);
@@ -1282,7 +1284,7 @@
             next.push(e.to);
             if (!visited.has(e.to.id)) cands.push(e.to);
           }
-          if (cands.length) found = cands.reduce((a, b) => (area(b) > area(a) ? b : a));
+          if (cands.length) found = cands.reduce((a, b) => (want(b) > want(a) ? b : a));
           layer = next;
         }
         if (!found) break;

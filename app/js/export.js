@@ -62,9 +62,17 @@
     doc.setFontSize(10); doc.setFont('helvetica', 'normal');
     doc.text(lt('Namo konfigūratorius · ' + new Date().toLocaleDateString('lt-LT')), W - 14, 17, { align: 'right' });
     let shot = null;
-    try { shot = view3d && view3d.snapshot(1600, 1000); } catch (e) {}
-    if (shot) shot = await toJpeg(shot);
-    if (shot) doc.addImage(shot, 'JPEG', 14, 34, 168, 105, undefined, 'FAST');
+    // fotorealistinė vizualizacija (jei sukurta) – viršelyje, kitaip 3D momentinė nuotrauka
+    const renders = (N.App && N.App.p === p && N.App.renders) || [];
+    const cover = renders[0];
+    if (cover && cover.w && cover.h) {
+      const ch = Math.min(105, (168 * cover.h) / cover.w), cw = (ch * cover.w) / cover.h;
+      doc.addImage(cover.url, 'JPEG', 14 + (168 - cw) / 2, 34 + (105 - ch) / 2, cw, ch, undefined, 'FAST');
+    } else {
+      try { shot = view3d && view3d.snapshot(1600, 1000); } catch (e) {}
+      if (shot) shot = await toJpeg(shot);
+      if (shot) doc.addImage(shot, 'JPEG', 14, 34, 168, 105, undefined, 'FAST');
+    }
     doc.setTextColor(17, 19, 23);
     const kx = 192;
     const kpi = [
@@ -85,6 +93,16 @@
     const R = N.ROOF_TYPES[p.roof.type];
     const fac = N.MAT[p.exterior.facade];
     doc.text(lt(`Stogas: ${R ? R.name : ''}, ${p.roof.pitch}°. Fasadas: ${fac ? fac.name : ''}.`), 14, 156);
+    // vizualizacijos (photo.js: N.App.renders) – po vieną per puslapį
+    renders.forEach((rd, i) => {
+      if (!rd.w || !rd.h) return;
+      doc.addPage();
+      doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
+      doc.text(lt('Vizualizacija' + (renders.length > 1 ? ' ' + (i + 1) : '') + (rd.label && rd.label !== 'Vizualizacija' ? ' – ' + rd.label : '')), 14, 16);
+      const bw = W - 28, bh = H - 34;
+      const k = Math.min(bw / rd.w, bh / rd.h);
+      doc.addImage(rd.url, 'JPEG', 14 + (bw - rd.w * k) / 2, 24 + (bh - rd.h * k) / 2, rd.w * k, rd.h * k, undefined, 'FAST');
+    });
     // planai
     const levels = p.levels.map((l) => l.idx).filter((i) => p.rooms.some((r) => r.level === i)).sort((a, b) => a - b);
     for (const li of levels) {

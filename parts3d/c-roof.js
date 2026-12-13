@@ -43,7 +43,6 @@
     const minF = steep ? 0.04 : 0.3, topM = steep ? 0.02 : 0.3;
     for (let it = 0; it < 120; it++) {
       const yf0 = B.at(uc, vc).y;
-      if (window.__dbgD && it % 20 === 0) console.log('DBG', it, JSON.stringify({ uc, vc, yf0, yb: RWIN.yb, ymax, tanP, poly2 }));
       if (yf0 < RWIN.yb + minF) { vc -= (RWIN.yb + minF - yf0) / sinP + 0.01; continue; }
       let hf = 1.45, rise = shed ? 0 : W / 2;
       const room = ymax - topM - yf0;
@@ -270,7 +269,21 @@
   function buildRoof(ctx) {
     const p = ctx.p;
     const top = N.topLevel(p);
-    const list = N.roofWindows ? N.roofWindows(p) : [];
+    let list = N.roofWindows ? N.roofWindows(p) : [];
+    if ((p.roof || {}).type === 'mansard') {
+      // mansardos status šlaitas plane siauras: frontonėlį pritraukiame prie artimiausios sienos linijos
+      const tp = [];
+      N.levelPolys(p, top).forEach((q) => q.forEach((v) => tp.push(v)));
+      if (tp.length) {
+        const bb = G.bbox(tp);
+        list = list.map((w) => {
+          const d = N.ROOF_WIN[w.preset] || {};
+          if ((d.kind || w.kind) !== 'dormer') return w;
+          const ds = [[Math.abs(w.x - bb.x0), 'x', bb.x0], [Math.abs(w.x - bb.x1), 'x', bb.x1], [Math.abs(w.y - bb.y0), 'y', bb.y0], [Math.abs(w.y - bb.y1), 'y', bb.y1]].sort((a, b) => a[0] - b[0]);
+          return Object.assign({}, w, { [ds[0][1]]: ds[0][2] });
+        });
+      }
+    }
     const Lt = LVL(p, top);
     const facId = top >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
     RWIN = { ctx, list, jobs: [], planes: [], fits: {}, skipped: [], done: new Set(), holedPlanes: new Map(), yb: M(zOf(p, top) + Lt.height + Lt.slab) };

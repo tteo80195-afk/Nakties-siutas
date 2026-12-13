@@ -92,6 +92,8 @@ main.nopanel .cv{right:0}main.nopanel .v3{right:12px}main.nopanel.big .v3{right:
 .bottom>*{pointer-events:auto;max-width:100%}
 #hint{pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;padding:6px 14px;border-radius:999px;text-align:center;max-width:100%}
 #hint:empty{display:none}
+#hint{transition:opacity .6s}
+#hint.fade{opacity:0}
 #opts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;padding:6px;border-radius:18px;max-height:180px;overflow:auto}
 #opts:empty{display:none}
 .lab{font-size:13px;color:var(--mut);margin:0 4px 0 8px;white-space:nowrap}

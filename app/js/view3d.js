@@ -1031,7 +1031,6 @@
     const minF = steep ? 0.04 : 0.3, topM = steep ? 0.02 : 0.3;
     for (let it = 0; it < 120; it++) {
       const yf0 = B.at(uc, vc).y;
-      if (window.__dbgD && it % 20 === 0) console.log('DBG', it, JSON.stringify({ uc, vc, yf0, yb: RWIN.yb, ymax, tanP, poly2 }));
       if (yf0 < RWIN.yb + minF) { vc -= (RWIN.yb + minF - yf0) / sinP + 0.01; continue; }
       let hf = 1.45, rise = shed ? 0 : W / 2;
       const room = ymax - topM - yf0;
@@ -1258,7 +1257,21 @@
   function buildRoof(ctx) {
     const p = ctx.p;
     const top = N.topLevel(p);
-    const list = N.roofWindows ? N.roofWindows(p) : [];
+    let list = N.roofWindows ? N.roofWindows(p) : [];
+    if ((p.roof || {}).type === 'mansard') {
+      // mansardos status šlaitas plane siauras: frontonėlį pritraukiame prie artimiausios sienos linijos
+      const tp = [];
+      N.levelPolys(p, top).forEach((q) => q.forEach((v) => tp.push(v)));
+      if (tp.length) {
+        const bb = G.bbox(tp);
+        list = list.map((w) => {
+          const d = N.ROOF_WIN[w.preset] || {};
+          if ((d.kind || w.kind) !== 'dormer') return w;
+          const ds = [[Math.abs(w.x - bb.x0), 'x', bb.x0], [Math.abs(w.x - bb.x1), 'x', bb.x1], [Math.abs(w.y - bb.y0), 'y', bb.y0], [Math.abs(w.y - bb.y1), 'y', bb.y1]].sort((a, b) => a[0] - b[0]);
+          return Object.assign({}, w, { [ds[0][1]]: ds[0][2] });
+        });
+      }
+    }
     const Lt = LVL(p, top);
     const facId = top >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
     RWIN = { ctx, list, jobs: [], planes: [], fits: {}, skipped: [], done: new Set(), holedPlanes: new Map(), yb: M(zOf(p, top) + Lt.height + Lt.slab) };
@@ -2119,8 +2132,8 @@
       }
     },
     chair: (g, w, d, h, c) => chairInto(g, MATS.wood(c), 0, 0, Math.PI, MATS.fabric('#d8d0c4')),
-    kitchen: (g, w, d, h, c) => kitchenRun(g, w, d, h, c, true),
-    kitchenLow: (g, w, d, h, c) => kitchenRun(g, w, d, h, c, false),
+    kitchen: (g, w, d, h, c, def, it) => kitchenRun(g, w, d, h, c, true, it && it.top),
+    kitchenLow: (g, w, d, h, c, def, it) => kitchenRun(g, w, d, h, c, false, it && it.top),
     kitchenTall: (g, w, d, h, c) => {
       const m = plain(c, { roughness: 0.4 });
       const z0 = -d / 2, z1 = -d / 2 + Math.min(0.6, d);
@@ -2134,13 +2147,13 @@
       bx(g, MATS.metal('#c0c4c8'), -w / 2 + 0.06, 1.38, z1 + 0.01, -w / 2 + mw - 0.06, 1.41, z1 + 0.03);
       bx(g, MATS.screen(), -w / 2 + 0.04, 1.5, z1, -w / 2 + mw - 0.04, 1.88, z1 + 0.01);
     },
-    island: (g, w, d, h, c) => {
+    island: (g, w, d, h, c, def, it) => {
       const m = plain(c, { roughness: 0.4 });
-      const top = isLight(c) ? '#3a3b3d' : '#ece9e2';
+      const topM = topMat(c, it && it.top, isLight(c) ? '#3a3b3d' : '#ece9e2');
       bx(g, m, -w / 2 + 0.05, 0.1, -d / 2 + 0.05, w / 2 - 0.05, h - 0.04, d / 2 - 0.25);
       bx(g, plain('#1d1d1f'), -w / 2 + 0.08, 0, -d / 2 + 0.08, w / 2 - 0.08, 0.1, d / 2 - 0.3);
       cabinetFronts(g, -w / 2 + 0.05, w / 2 - 0.05, 0.1, h - 0.04, -d / 2 + 0.05 - 0.004, Math.max(2, Math.round(w / 0.6)), MATS.metal('#9aa0a6'), plain('#1d1d1f'), false);
-      bx(g, plain(top, { roughness: 0.25 }), -w / 2, h - 0.04, -d / 2, w / 2, h, d / 2);
+      bx(g, topM, -w / 2, h - 0.04, -d / 2, w / 2, h, d / 2);
       bx(g, MATS.screen(), -0.35, h, -d / 2 + 0.12, 0.35, h + 0.005, -d / 2 + 0.6);
       for (let i = 0; i < Math.max(1, Math.floor(w / 0.6)); i++) {
         const x = -w / 2 + (w * (i + 0.5)) / Math.max(1, Math.floor(w / 0.6));
@@ -2475,17 +2488,464 @@
       bx(g, MATS.black(), -w / 2, 0, -d / 2 + 0.05, -w / 2 + 0.05, 0.1, d / 2 - 0.05); bx(g, MATS.black(), w / 2 - 0.05, 0, -d / 2 + 0.05, w / 2, 0.1, d / 2 - 0.05);
     },
     mailbox: (g, w, d, h, c) => { cy(g, MATS.black(), 0, 0, 0, 0.03, h - 0.3); rb(g, plain('#2f3338', { roughness: 0.4 }), -w / 2, h - 0.32, -d / 2, w / 2, h, d / 2, 0.05); },
+    /* ---- Katalogo išplėtimas (agentas D) ---- */
+    pouf: (g, w, d, h, c) => { const o = cy(g, MATS.fabric(c), 0, 0, 0, w / 2, h, w / 2 * 0.95, 28); o.scale.z = d / w; },
+    tvWall: (g, w, d, h, c) => {
+      const m = MATS.wood(c), dk = plain('#2a2b2d', { roughness: 0.5 });
+      bx(g, m, -w / 2, 0.15, -d / 2, w / 2, 0.6, d / 2);
+      cabinetFronts(g, -w / 2, w / 2, 0.15, 0.6, d / 2, Math.max(2, Math.round(w / 0.6)), MATS.black(), plain('#1d1d1f'), false);
+      bx(g, dk, -w * 0.3, 0.6, -d / 2, w * 0.3, h, -d / 2 + 0.03);
+      const tw = Math.min(1.65, w * 0.5), th = tw * 0.575;
+      bx(g, MATS.black(), -tw / 2, 1.05, -d / 2 + 0.03, tw / 2, 1.05 + th, -d / 2 + 0.06);
+      bx(g, MATS.screen(), -tw / 2 + 0.01, 1.06, -d / 2 + 0.06, tw / 2 - 0.01, 1.04 + th, -d / 2 + 0.065);
+      for (const sx of [-1, 1]) {
+        const x0 = sx > 0 ? w * 0.3 : -w / 2, x1 = sx > 0 ? w / 2 : -w * 0.3;
+        bx(g, m, x0, 0.6, -d / 2, x1, h, -d / 2 + 0.02);
+        for (let i = 0; i < 4; i++) bx(g, m, x0, 0.95 + i * 0.4, -d / 2, x1, 0.975 + i * 0.4, d / 2 - 0.05);
+        for (let i = 0; i < 3; i++) { const R = rng(hashStr('tvw' + i + sx)); bx(g, plain(['#7a2a22', '#1f3a5f', '#d9b26a', '#e9e6df'][Math.floor(R() * 4)], { roughness: 0.8 }), x0 + 0.08, 0.975 + i * 0.4, -d / 2 + 0.04, x0 + 0.08 + 0.2 + R() * 0.15, 0.975 + i * 0.4 + 0.24, d / 2 - 0.1); }
+      }
+      bx(g, MATS.glow('#fff1d6'), -w * 0.3, h - 0.02, -d / 2 + 0.03, w * 0.3, h, -d / 2 + 0.08);
+    },
+    fireplaceModern: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.85 });
+      bx(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2);
+      bx(g, MATS.black(), -w * 0.42, 0.45, d / 2 - 0.3, w * 0.42, 1.0, d / 2 + 0.005);
+      bx(g, MATS.glow('#ff9a3c'), -w * 0.35, 0.5, d / 2 - 0.22, w * 0.35, 0.6, d / 2 - 0.12);
+      for (let i = 0; i < 5; i++) bx(g, MATS.glow('#ffb35c'), -w * 0.3 + i * w * 0.15, 0.6, d / 2 - 0.18, -w * 0.3 + i * w * 0.15 + 0.06, 0.72 + (i % 2) * 0.08, d / 2 - 0.16);
+      bx(g, MATS.glass(), -w * 0.42, 0.45, d / 2 + 0.006, w * 0.42, 1.0, d / 2 + 0.012);
+      bx(g, MATS.wood('#3e3530'), -w / 2, 0, d / 2, w / 2 + 0.8, 0.42, d / 2 + 0.35);
+    },
+    stoveFire: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.5, metalness: 0.3 });
+      cy(g, MATS.black(), 0, 0, 0, w * 0.35, 0.03, null, 24);
+      rb(g, m, -w / 2, 0.03, -d / 2, w / 2, h, d / 2, 0.04);
+      bx(g, MATS.black(), -w * 0.35, 0.25, d / 2, w * 0.35, 0.75, d / 2 + 0.01);
+      bx(g, MATS.glow('#ff9a3c'), -w * 0.25, 0.3, d / 2 - 0.02, w * 0.25, 0.45, d / 2 + 0.012);
+      cy(g, MATS.black(), 0, h, -d * 0.1, 0.075, 2.7 - h, null, 16);
+    },
+    radiator: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.4 });
+      const n = Math.max(4, Math.round(w / 0.05));
+      for (let i = 0; i < n; i++) { const x = -w / 2 + (w * (i + 0.5)) / n; bx(g, m, x - w / n * 0.38, 0, -d / 2, x + w / n * 0.38, h, d / 2); }
+      bx(g, m, -w / 2, h - 0.03, -d / 2, w / 2, h, d / 2);
+      cy(g, MATS.chrome(), w / 2 + 0.03, 0, 0, 0.012, h * 0.5);
+    },
+    tableLamp: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.5 });
+      sph(g, m, 0, h * 0.25, 0, w * 0.32, 1, 0.9, 1);
+      cy(g, MATS.metal('#9aa0a6'), 0, h * 0.45, 0, 0.008, h * 0.2);
+      cy(g, MATS.glow('#fff1d6'), 0, h * 0.62, 0, w * 0.38, h * 0.36, w * 0.5, 24);
+    },
+    loungeChair: (g, w, d, h, c) => {
+      const f = MATS.fabric(c), wd = MATS.wood('#6e4a32');
+      const ch = new T.Group();
+      rb(ch, f, -w / 2 + 0.06, 0.38, -0.35, w / 2 - 0.06, 0.48, 0.25, 0.04);
+      const bk = rb(ch, f, -w / 2 + 0.06, 0.4, -0.45, w / 2 - 0.06, 1.0, -0.33, 0.05); bk.rotation.x = -0.25;
+      for (const sx of [-1, 1]) bx(ch, wd, sx * (w / 2 - 0.03) - 0.03, 0.2, -0.4, sx * (w / 2 - 0.03) + 0.03, 0.6, 0.25);
+      ch.position.z = -d / 2 + 0.45; g.add(ch);
+      rb(g, f, -0.25, 0.25, d / 2 - 0.45, 0.25, 0.38, d / 2 - 0.05, 0.04);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) cy(g, wd, sx * 0.2, 0, d / 2 - 0.25 + sz * 0.15, 0.015, 0.25, 0.012, 8);
+    },
+    diningBench: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      rb(g, m, -w / 2, h - 0.04, -d / 2, w / 2, h, d / 2, 0.01);
+      for (const sx of [-1, 1]) bx(g, m, sx * (w / 2 - 0.1) - 0.03, 0, -d / 2 + 0.05, sx * (w / 2 - 0.1) + 0.03, h - 0.04, d / 2 - 0.05);
+    },
+    glassCabinet: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      bx(g, m, -w / 2, 0.08, -d / 2, w / 2, 0.85, d / 2);
+      cabinetFronts(g, -w / 2, w / 2, 0.08, 0.85, d / 2, 2, MATS.metal('#d9b26a'), plain('#1d1d1f'), true);
+      bx(g, m, -w / 2, 0.85, -d / 2, w / 2, h, -d / 2 + 0.02);
+      for (const sx of [-1, 1]) bx(g, m, sx * w / 2 - (sx > 0 ? 0.02 : 0), 0.85, -d / 2, sx * w / 2 + (sx > 0 ? 0 : 0.02), h, d / 2);
+      bx(g, m, -w / 2, h - 0.03, -d / 2, w / 2, h, d / 2);
+      for (let i = 1; i < 3; i++) bx(g, MATS.glass(), -w / 2 + 0.02, 0.85 + i * (h - 0.85) / 3, -d / 2, w / 2 - 0.02, 0.86 + i * (h - 0.85) / 3, d / 2 - 0.03);
+      bx(g, MATS.glass(), -w / 2 + 0.02, 0.86, d / 2 - 0.02, w / 2 - 0.02, h - 0.03, d / 2 - 0.01);
+      for (let i = 0; i < 6; i++) cy(g, MATS.ceramic(), -w / 2 + 0.15 + (i % 3) * (w - 0.3) / 2, 0.86 + Math.floor(i / 3) * (h - 0.85) / 3, -0.02, 0.06, 0.02, 0.07, 16);
+      legs4(g, MATS.black(), w, d, 0.08, 0.05, 0.012);
+    },
+    islandSeat: (g, w, d, h, c, def, it) => {
+      FURN.island(g, w, d * 0.75, h, c, def, it);
+      g.children.forEach((o) => { o.position.z -= d * 0.125; });
+      const tm = topMat(c, it && it.top);
+      bx(g, tm, -w / 2, h - 0.04, d / 2 - d * 0.25 - 0.02, w / 2, h, d / 2);
+    },
+    kitchenL: (g, w, d, h, c, def, it) => {
+      const top = it && it.top;
+      const a = new T.Group(); kitchenRun(a, w, 0.62, h, c, true, top); a.position.z = -d / 2 + 0.31; g.add(a);
+      const b = new T.Group(); kitchenRun(b, d - 0.62, 0.62, h, c, true, top); b.rotation.y = -Math.PI / 2; b.position.set(w / 2 - 0.31, 0, (0.62) / 2); g.add(b);
+    },
+    kitchenUpper: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.4 });
+      bx(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2);
+      cabinetFronts(g, -w / 2, w / 2, 0, h, d / 2, Math.max(1, Math.round(w / 0.6)), MATS.metal('#9aa0a6'), plain('#1d1d1f'), false);
+      bx(g, MATS.glow('#fff4dc'), -w / 2 + 0.02, -0.005, -d / 2 + 0.05, w / 2 - 0.02, 0, d / 2 - 0.05);
+    },
+    bedCont: (g, w, d, h, c) => {
+      const f = MATS.fabric(c), bl = MATS.fabric(darkOf(c));
+      rb(g, f, -w / 2, 0.06, -d / 2 + 0.1, w / 2, 0.42, d / 2, 0.03);
+      rb(g, plain('#f3f1ec', { roughness: 0.9 }), -w / 2 + 0.02, 0.42, -d / 2 + 0.12, w / 2 - 0.02, 0.65, d / 2 - 0.02, 0.05);
+      rb(g, bl, -w / 2 + 0.02, 0.6, -d / 2 + 0.6, w / 2 - 0.02, 0.68, d / 2 - 0.01, 0.04);
+      rb(g, f, -w / 2 - 0.02, 0.06, -d / 2, w / 2 + 0.02, h, -d / 2 + 0.1, 0.03);
+      for (const sx of [-1, 1]) rb(g, plain('#f6f5f0', { roughness: 0.9 }), sx * w / 4 - w * 0.2, 0.65, -d / 2 + 0.14, sx * w / 4 + w * 0.2, 0.8, -d / 2 + 0.5, 0.06);
+      legs4(g, MATS.black(), w, d - 0.1, 0.06, 0.08, 0.02);
+    },
+    bedCanopy: (g, w, d, h, c) => {
+      FURN.bed(g, w, d, 1.0, c);
+      const m = MATS.wood(c);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, m, sx * w / 2 - 0.025, 0, sz * d / 2 - 0.025, sx * w / 2 + 0.025, h, sz * d / 2 + 0.025);
+      for (const sz of [-1, 1]) bx(g, m, -w / 2, h - 0.05, sz * d / 2 - 0.025, w / 2, h, sz * d / 2 + 0.025);
+      for (const sx of [-1, 1]) bx(g, m, sx * w / 2 - 0.025, h - 0.05, -d / 2, sx * w / 2 + 0.025, h, d / 2);
+    },
+    dressingTable: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      rb(g, m, -w / 2, 0.72, -d / 2, w / 2, 0.76, d / 2, 0.01);
+      bx(g, m, -w / 2, 0.58, -d / 2, w / 2, 0.72, d / 2 - 0.02);
+      legs4(g, m, w, d, 0.58, 0.04, 0.018);
+      const mr = cy(g, MATS.mirror(), 0, 0.85, -d / 2 + 0.03, 0.3, 0.01, null, 32); mr.rotation.x = Math.PI / 2; mr.position.set(0, 1.12, -d / 2 + 0.03);
+      const fr = cy(g, MATS.metal('#d9b26a'), 0, 0, 0, 0.32, 0.008, null, 32); fr.rotation.x = Math.PI / 2; fr.position.set(0, 1.12, -d / 2 + 0.02);
+      chairInto(g, m, 0, d / 2 + 0.15, Math.PI, MATS.fabric('#e5cfc7'));
+    },
+    wardrobeL: (g, w, d, h, c) => {
+      const a = new T.Group(); FURN.wardrobe(a, w, 0.6, h, c); a.position.z = -d / 2 + 0.3; g.add(a);
+      const b = new T.Group(); FURN.wardrobe(b, d - 0.6, 0.6, h, c); b.rotation.y = -Math.PI / 2; b.position.set(w / 2 - 0.3, 0, 0.3); g.add(b);
+    },
+    closetSystem: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      const n = Math.max(2, Math.round(w / 0.8));
+      for (let i = 0; i <= n; i++) { const x = -w / 2 + (w * i) / n; bx(g, m, x - 0.01, 0, -d / 2, x + 0.01, h, d / 2); }
+      bx(g, m, -w / 2, h - 0.02, -d / 2, w / 2, h, d / 2);
+      const cols = ['#e9e6df', '#3e4a5c', '#8c8f94', '#d8d0c4', '#2d2e30', '#b0623f'];
+      for (let i = 0; i < n; i++) {
+        const x0 = -w / 2 + (w * i) / n + 0.02, x1 = -w / 2 + (w * (i + 1)) / n - 0.02;
+        if (i % 2 === 0) {
+          cy(g, MATS.chrome(), 0, 0, 0, 0.01, x1 - x0, null, 8).rotation.z = Math.PI / 2;
+          g.children[g.children.length - 1].position.set((x0 + x1) / 2, 1.9, 0);
+          const R = rng(hashStr('cl' + i));
+          for (let k = 0; k < 7; k++) { const x = x0 + 0.05 + ((x1 - x0 - 0.1) * k) / 6; bx(g, plain(cols[Math.floor(R() * cols.length)], { roughness: 0.95 }), x - 0.012, 1.0 + R() * 0.2, -d / 2 + 0.08, x + 0.012, 1.88, d / 2 - 0.06); }
+        } else {
+          for (let k = 0; k < 6; k++) bx(g, m, x0, 0.1 + k * 0.35, -d / 2, x1, 0.12 + k * 0.35, d / 2);
+          for (let k = 0; k < 5; k++) bx(g, plain(cols[k % cols.length], { roughness: 0.95 }), x0 + 0.05, 0.12 + k * 0.35, -d / 2 + 0.05, x1 - 0.05, 0.22 + k * 0.35, d / 2 - 0.05);
+        }
+      }
+    },
+    coatRack: (g, w, d, h, c) => {
+      const m = c === '#c9a27a' ? MATS.wood(c) : MATS.metal(c);
+      cy(g, m, 0, 0, 0, w * 0.4, 0.02, null, 24);
+      cy(g, m, 0, 0.02, 0, 0.015, h - 0.02);
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; const k = bx(g, m, -0.008, -0.008, 0, 0.008, 0.008, 0.14); const pv = new T.Group(); pv.add(k); pv.position.y = h - 0.12 - (i % 2) * 0.1; pv.rotation.set(-0.5, a, 0); g.add(pv); }
+      const R = rng(hashStr('coat'));
+      for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + 0.3; rb(g, MATS.fabric(['#3e4a5c', '#b0623f', '#8c8f94'][i]), Math.sin(a) * 0.12 - 0.12, h - 0.95, Math.cos(a) * 0.12 - 0.05, Math.sin(a) * 0.12 + 0.12, h - 0.15 - R() * 0.1, Math.cos(a) * 0.12 + 0.05, 0.04); }
+    },
+    wallShelf: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      bx(g, m, -w / 2, h - 0.03, -d / 2, w / 2, h, d / 2);
+      for (let i = 0; i < Math.max(2, Math.round(w / 0.2)); i++) { const x = -w / 2 + 0.08 + i * 0.2; if (x > w / 2 - 0.05) break; cy(g, MATS.black(), x, 0.0, -d / 2 + 0.03, 0.008, 0.08).rotation.x = 0.6; }
+    },
+    bedHouse: (g, w, d, h, c) => {
+      FURN.bed(g, w, d, 0.5, '#e9e6df');
+      const m = MATS.wood(c);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, m, sx * w / 2 - 0.025, 0, sz * d / 2 - 0.025, sx * w / 2 + 0.025, h * 0.65, sz * d / 2 + 0.025);
+      for (const sz of [-1, 1]) for (const sx of [-1, 1]) { const r = bx(g, m, -0.025, 0, -0.025, 0.025, w * 0.62, 0.025); r.position.set(sx * w / 4, h * 0.65 + w * 0.18, sz * d / 2); r.rotation.z = sx * 0.95; }
+      bx(g, m, -0.03, h - 0.05, -d / 2, 0.03, h, d / 2);
+    },
+    loftBed: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, m, sx * w / 2 - 0.03, 0, sz * d / 2 - 0.03, sx * w / 2 + 0.03, h, sz * d / 2 + 0.03);
+      bx(g, m, -w / 2, h - 0.5, -d / 2, w / 2, h - 0.42, d / 2);
+      rb(g, plain('#f3f1ec', { roughness: 0.9 }), -w / 2 + 0.03, h - 0.42, -d / 2 + 0.03, w / 2 - 0.03, h - 0.28, d / 2 - 0.03, 0.04);
+      for (const sx of [-1, 1]) bx(g, m, sx * w / 2 - 0.02, h - 0.28, -d / 2, sx * w / 2 + 0.02, h - 0.1, d / 2);
+      rb(g, m, -w / 2 + 0.04, 0.72, -d / 2 + 0.05, w / 2 - 0.04, 0.75, d / 2 - 0.5, 0.01);
+      for (let i = 0; i < 5; i++) bx(g, m, w / 2 - 0.02, 0.3 + i * (h - 0.6) / 5, d / 2 - 0.45, w / 2 + 0.06, 0.33 + i * (h - 0.6) / 5, d / 2 - 0.05);
+      chairInto(g, m, 0, -d / 2 + 0.8, 0, MATS.fabric('#9cc3e6'));
+    },
+    tent: (g, w, d, h, c) => {
+      const k = 'tent|' + w.toFixed(2) + '|' + h.toFixed(2);
+      if (!GEO.has(k)) GEO.set(k, new T.ConeGeometry(w / 2, h, 4, 1, true));
+      const o = new T.Mesh(GEO.get(k), plain(c, { roughness: 0.95, side: T.DoubleSide })); o.rotation.y = Math.PI / 4; o.position.y = h / 2; o.scale.z = d / w; g.add(o);
+      cy(g, MATS.fabric('#e9e6df'), 0, 0, 0, w * 0.4, 0.04, null, 24);
+    },
+    bathCorner: (g, w, d, h, c) => {
+      const s = new T.Shape();
+      s.moveTo(-w / 2, -d / 2); s.lineTo(w / 2, -d / 2); s.lineTo(w / 2, -d / 2 + 0.5); s.quadraticCurveTo(w / 2 - 0.1, d / 2 - 0.1, -w / 2 + 0.5, d / 2); s.lineTo(-w / 2, d / 2); s.lineTo(-w / 2, -d / 2);
+      const k = 'bc|' + w.toFixed(2) + '|' + d.toFixed(2) + '|' + h.toFixed(2);
+      if (!GEO.has(k)) { const eg = new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 16 }); eg.rotateX(-Math.PI / 2); eg.computeVertexNormals(); GEO.set(k, eg); }
+      const o = new T.Mesh(GEO.get(k), MATS.ceramic()); o.scale.z = -1; g.add(o);
+      bx(g, plain('#bfe0ee', { roughness: 0.1, transparent: true, opacity: 0.6 }), -w / 2 + 0.12, h - 0.12, -d / 2 + 0.12, w / 2 - 0.35, h - 0.11, d / 2 - 0.35);
+      cy(g, MATS.chrome(), -w / 2 + 0.25, h, -d / 2 + 0.08, 0.015, 0.2);
+    },
+    washerColumn: (g, w, d, h, c) => {
+      const a = new T.Group(); FURN.washer(a, w - 0.04, d - 0.04, 0.85, c); a.position.y = 0.05; g.add(a);
+      const b = new T.Group(); FURN.washer(b, w - 0.04, d - 0.04, 0.85, c); b.position.y = 0.95; g.add(b);
+      bx(g, plain('#ecebe7', { roughness: 0.4 }), -w / 2, 0.9, -d / 2, w / 2, 0.95, d / 2);
+      for (const sx of [-1, 1]) bx(g, plain('#ecebe7', { roughness: 0.4 }), sx * w / 2 - 0.02, 0, -d / 2, sx * w / 2, h, d / 2);
+    },
+    saunaBenchL: (g, w, d, h, c) => {
+      const a = new T.Group(); FURN.saunaBench(a, w, Math.min(1.2, d / 2), h, c); a.position.z = -d / 2 + Math.min(1.2, d / 2) / 2; g.add(a);
+      const b = new T.Group(); FURN.saunaBench(b, d - Math.min(1.2, d / 2), 0.6, 0.45, c); b.rotation.y = -Math.PI / 2; b.position.set(w / 2 - 0.3, 0, Math.min(1.2, d / 2) / 2); g.add(b);
+    },
+    irCabin: (g, w, d, h, c) => {
+      const m = MATS.wood('#d9bf98');
+      bx(g, m, -w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.05);
+      for (const sx of [-1, 1]) bx(g, m, sx * w / 2 - (sx > 0 ? 0.05 : 0), 0, -d / 2, sx * w / 2 + (sx > 0 ? 0 : 0.05), h, d / 2);
+      bx(g, m, -w / 2, h - 0.05, -d / 2, w / 2, h, d / 2);
+      bx(g, MATS.glass(), -w / 2 + 0.05, 0.05, d / 2 - 0.02, w / 2 - 0.05, h - 0.05, d / 2);
+      bx(g, m, -w / 2 + 0.05, 0.42, -d / 2 + 0.05, w / 2 - 0.05, 0.46, -d / 2 + 0.5);
+      bx(g, MATS.glow('#ff7a4a'), -w / 2 + 0.1, 0.8, -d / 2 + 0.051, w / 2 - 0.1, 1.6, -d / 2 + 0.06);
+    },
+    treadmill: (g, w, d, h, c) => {
+      const bk = MATS.black();
+      rb(g, bk, -w / 2 + 0.05, 0.03, -d / 2 + 0.25, w / 2 - 0.05, 0.2, d / 2, 0.03);
+      bx(g, plain('#2a2b2d', { roughness: 0.9 }), -w / 2 + 0.12, 0.2, -d / 2 + 0.3, w / 2 - 0.12, 0.21, d / 2 - 0.05);
+      for (const sx of [-1, 1]) { const o = bx(g, MATS.metal('#9aa0a6'), -0.025, 0, -0.025, 0.025, h, 0.025); o.position.set(sx * (w / 2 - 0.06), h / 2, -d / 2 + 0.28); o.rotation.x = -0.12; }
+      rb(g, bk, -w / 2 + 0.04, h - 0.18, -d / 2 + 0.05, w / 2 - 0.04, h, -d / 2 + 0.3, 0.03);
+      bx(g, MATS.screen(), -0.15, h - 0.05, -d / 2 + 0.1, 0.15, h + 0.005, -d / 2 + 0.25);
+    },
+    exBike: (g, w, d, h, c) => {
+      const bk = MATS.black(), mt = MATS.metal('#9aa0a6');
+      bx(g, bk, -w / 2, 0, -d / 2 + 0.05, w / 2, 0.05, -d / 2 + 0.12); bx(g, bk, -w / 2, 0, d / 2 - 0.12, w / 2, 0.05, d / 2 - 0.05);
+      const fr = bx(g, mt, -0.03, 0, -0.03, 0.03, 1.0, 0.03); fr.position.set(0, 0.55, 0); fr.rotation.x = 0.45;
+      const wh = cy(g, bk, 0, 0, 0, 0.25, 0.06, null, 28); wh.rotation.z = Math.PI / 2; wh.position.set(0, 0.35, -d / 2 + 0.25);
+      rb(g, bk, -0.12, 0.85, d / 2 - 0.35, 0.12, 0.9, d / 2 - 0.1, 0.03);
+      bx(g, mt, -0.25, h - 0.05, -d / 2 + 0.15, 0.25, h, -d / 2 + 0.2);
+    },
+    weightRack: (g, w, d, h, c) => {
+      const mt = MATS.black(), ch = MATS.chrome();
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, mt, sx * (w / 2 - 0.05) - 0.03, 0, sz * (d / 2 - 0.05) - 0.03, sx * (w / 2 - 0.05) + 0.03, h, sz * (d / 2 - 0.05) + 0.03);
+      for (const sz of [-1, 1]) bx(g, mt, -w / 2, h - 0.05, sz * (d / 2 - 0.05) - 0.03, w / 2, h, sz * (d / 2 - 0.05) + 0.03);
+      const bar = cy(g, ch, 0, 0, 0, 0.015, w + 0.4, null, 10); bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.4, -d / 2 + 0.1);
+      for (const sx of [-1, 1]) { const pl = cy(g, mt, 0, 0, 0, 0.22, 0.05, null, 28); pl.rotation.z = Math.PI / 2; pl.position.set(sx * (w / 2 + 0.12), 1.4, -d / 2 + 0.1); }
+      bx(g, MATS.fabric('#2d2e30'), -0.15, 0.4, -0.5, 0.15, 0.48, 0.6);
+    },
+    rowing: (g, w, d, h, c) => {
+      const bk = MATS.black();
+      bx(g, MATS.metal('#9aa0a6'), -0.04, 0.2, -d / 2 + 0.4, 0.04, 0.26, d / 2);
+      cy(g, bk, 0, 0, -d / 2 + 0.25, 0.25, 0.5, 0.25, 24).rotation.x = 0;
+      rb(g, bk, -0.15, 0.27, 0, 0.15, 0.33, 0.3, 0.03);
+      bx(g, bk, -0.12, 0.05, d / 2 - 0.1, 0.12, 0.2, d / 2);
+    },
+    boilerWall: (g, w, d, h, c) => {
+      rb(g, plain('#f4f4f2', { roughness: 0.35 }), -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.02);
+      bx(g, MATS.screen(), -0.08, h * 0.25, d / 2, 0.08, h * 0.25 + 0.06, d / 2 + 0.003);
+      for (let i = 0; i < 4; i++) cy(g, MATS.metal('#b87333'), -w / 2 + 0.08 + i * 0.09, -0.4, 0, 0.012, 0.4);
+      cy(g, plain('#d9dadb'), 0, h, 0, 0.05, 0.3);
+    },
+    waterHeater: (g, w, d, h, c) => {
+      const r = Math.min(w, d) / 2;
+      cy(g, plain('#f4f4f2', { roughness: 0.35 }), 0, 0.06, 0, r, h - 0.06, r, 28);
+      sph(g, plain('#f4f4f2', { roughness: 0.35 }), 0, h, 0, r, 1, 0.25, 1);
+      for (const a of [0, 2.1, 4.2]) cy(g, MATS.black(), Math.sin(a) * r * 0.7, 0, Math.cos(a) * r * 0.7, 0.02, 0.06);
+      cy(g, MATS.metal('#b87333'), 0, h + 0.05, 0, 0.012, 0.3);
+    },
+    waterFilter: (g, w, d, h, c) => {
+      for (let i = 0; i < 3; i++) { const x = -w / 2 + 0.13 + i * (w - 0.26) / 2; cy(g, plain(i === 2 ? '#3e6fa8' : '#e9eaec', { roughness: 0.3 }), x, 0.1, 0, 0.1, h - 0.4, 0.1, 20); cy(g, MATS.black(), x, h - 0.3, 0, 0.11, 0.06, null, 20); }
+      cy(g, MATS.metal('#9aa0a6'), 0, h - 0.18, 0, 0.015, w, null, 8).rotation.z = Math.PI / 2;
+    },
+    panelBox: (g, w, d, h, c) => {
+      bx(g, plain('#ecebe7', { roughness: 0.4 }), -w / 2, 0, -d / 2, w / 2, h, d / 2);
+      bx(g, plain('#d9d9d6', { roughness: 0.4 }), -w / 2 + 0.02, 0.02, d / 2, w / 2 - 0.02, h - 0.02, d / 2 + 0.005);
+      bx(g, MATS.black(), w / 2 - 0.06, h / 2 - 0.03, d / 2 + 0.005, w / 2 - 0.04, h / 2 + 0.03, d / 2 + 0.02);
+    },
+    metalShelf: (g, w, d, h, c) => {
+      const m = MATS.metal('#7d8288');
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, m, sx * w / 2 - (sx > 0 ? 0.03 : 0), 0, sz * d / 2 - (sz > 0 ? 0.03 : 0), sx * w / 2 + (sx > 0 ? 0 : 0.03), h, sz * d / 2 + (sz > 0 ? 0 : 0.03));
+      const n = 5, R = rng(hashStr('ms' + w));
+      for (let i = 0; i < n; i++) {
+        const y = 0.1 + i * (h - 0.15) / (n - 1);
+        bx(g, plain('#9aa0a6', { roughness: 0.5 }), -w / 2, y, -d / 2, w / 2, y + 0.02, d / 2);
+        if (i < n - 1) for (let k = 0; k < 3; k++) if (R() > 0.3) { const x = -w / 2 + 0.05 + k * (w - 0.1) / 3; bx(g, plain(['#c8b48f', '#3e6fa8', '#d9d9d6', '#b0623f'][Math.floor(R() * 4)], { roughness: 0.9 }), x, y + 0.02, -d / 2 + 0.05, x + (w - 0.1) / 3 - 0.04, y + 0.02 + 0.15 + R() * 0.15, d / 2 - 0.05); }
+      }
+    },
+    toolWall: (g, w, d, h, c) => {
+      bx(g, plain('#7d8288', { roughness: 0.6 }), -w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.02);
+      const R = rng(hashStr('tw'));
+      for (let i = 0; i < 14; i++) { const x = -w / 2 + 0.1 + R() * (w - 0.2), y = 0.1 + R() * (h - 0.3); bx(g, plain(['#c43d2e', '#1d1e20', '#d9b26a', '#2f6db5'][i % 4], { roughness: 0.5 }), x - 0.015, y, -d / 2 + 0.02, x + 0.015, y + 0.15 + R() * 0.15, -d / 2 + 0.05); }
+    },
+    evCharger: (g, w, d, h, c) => {
+      rb(g, plain('#f4f4f2', { roughness: 0.35 }), -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.03);
+      bx(g, MATS.glow('#57c26a'), -w * 0.3, h * 0.7, d / 2, w * 0.3, h * 0.75, d / 2 + 0.005);
+      cy(g, MATS.black(), w / 2 + 0.03, -0.6, 0, 0.012, 0.8);
+    },
+    bikes: (g, w, d, h, c) => {
+      const fr = plain(c, { roughness: 0.4, metalness: 0.4 }), bk = MATS.black();
+      const one = (x) => {
+        for (const z of [-d / 2 + 0.33, d / 2 - 0.33]) { const t = new T.Mesh(new T.TorusGeometry(0.32, 0.025, 6, 24), bk); t.rotation.y = Math.PI / 2; t.position.set(x, 0.34, z); g.add(t); }
+        const a = bx(g, fr, -0.015, -0.015, -0.4, 0.015, 0.015, 0.4); a.position.set(x, 0.6, 0); a.rotation.x = 0.15;
+        const b2 = bx(g, fr, -0.015, -0.3, -0.015, 0.015, 0.3, 0.015); b2.position.set(x, 0.55, -d / 2 + 0.45); b2.rotation.x = 0.3;
+        rb(g, bk, x - 0.06, h - 0.1, 0.25, x + 0.06, h - 0.06, 0.45, 0.02);
+        bx(g, bk, x - 0.25, h - 0.05, -d / 2 + 0.35, x + 0.25, h - 0.03, -d / 2 + 0.38);
+      };
+      if (w > 0.6) { one(-w / 4); one(w / 4); } else one(0);
+    },
+    spot: (g, w, d, h, c) => { cy(g, MATS.chrome(), 0, h - 0.01, 0, w / 2, 0.01, null, 20); cy(g, MATS.glow('#fff4dc'), 0, h - 0.012, 0, w * 0.35, 0.004, null, 20); },
+    wallLight: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.4 });
+      bx(g, m, -0.05, h * 0.3, -d / 2, 0.05, h * 0.7, -d / 2 + 0.02);
+      cy(g, MATS.glow('#fff1d6'), 0, h * 0.2, -d / 2 + 0.07, w * 0.35, h * 0.6, w * 0.45, 20);
+    },
+    trackLight: (g, w, d, h, c) => {
+      const m = plain(c, { roughness: 0.4 });
+      bx(g, m, -w / 2, h - 0.03, -d / 2, w / 2, h, d / 2);
+      const n = Math.max(2, Math.round(w / 0.5));
+      for (let i = 0; i < n; i++) { const x = -w / 2 + (w * (i + 0.5)) / n; cy(g, m, x, 0.0, 0, 0.035, h - 0.04, 0.03, 16); cy(g, MATS.glow('#fff4dc'), x, -0.002, 0, 0.025, 0.004); }
+    },
+    smoke: (g, w, d, h, c) => { cy(g, plain('#f4f4f2', { roughness: 0.3 }), 0, 0, 0, w / 2, h, w / 2.2, 20); cy(g, MATS.glow('#e04040'), w * 0.2, -0.002, 0, 0.004, 0.003, null, 8); },
+    chandelier: (g, w, d, h, c) => {
+      const m = MATS.metal(c);
+      cy(g, m, 0, h - 0.02, 0, 0.06, 0.02);
+      cy(g, m, 0, h * 0.4, 0, 0.008, h * 0.6);
+      const ring = new T.Mesh(new T.TorusGeometry(w * 0.4, 0.012, 6, 32), m); ring.rotation.x = Math.PI / 2; ring.position.y = h * 0.4; g.add(ring);
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; sph(g, MATS.glow('#fff1d6'), Math.cos(a) * w * 0.4, h * 0.4 + 0.06, Math.sin(a) * w * 0.4, 0.045); }
+    },
+    hotTub: (g, w, d, h, c) => {
+      const round = Math.abs(w - d) < 0.05 && w < 2.1;
+      const m = c === '#6e4a32' ? MATS.wood(c) : plain(c, { roughness: 0.6 });
+      if (round) {
+        cy(g, m, 0, 0, 0, w / 2, h, w / 2, 32);
+        cy(g, plain('#4fb3d9', { roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.85 }), 0, h - 0.12, 0, w / 2 - 0.08, 0.03, null, 32);
+      } else {
+        rb(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.06);
+        bx(g, plain('#4fb3d9', { roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.85 }), -w / 2 + 0.1, h - 0.12, -d / 2 + 0.1, w / 2 - 0.1, h - 0.09, d / 2 - 0.1);
+      }
+      bx(g, m, -0.3, 0, d / 2, 0.3, 0.3, d / 2 + 0.35);
+    },
+    greenhouse: (g, w, d, h, c) => {
+      const fr = MATS.metal('#e9eaec'), gl = MATS.glass();
+      const wallH = h * 0.6;
+      bx(g, gl, -w / 2, 0.1, -d / 2, w / 2, wallH, -d / 2 + 0.01); bx(g, gl, -w / 2, 0.1, d / 2 - 0.01, w / 2, wallH, d / 2);
+      for (const sx of [-1, 1]) bx(g, gl, sx * w / 2 - 0.005, 0.1, -d / 2, sx * w / 2 + 0.005, wallH, d / 2);
+      for (const sx of [-1, 1]) { const r = bx(g, gl, -w * 0.29, -0.005, -d / 2, w * 0.29, 0.005, d / 2); r.position.set(sx * w / 4, wallH + (h - wallH) / 2, 0); r.rotation.z = -sx * Math.atan2(h - wallH, w / 2); }
+      const n = Math.max(2, Math.round(d / 0.6));
+      for (let i = 0; i <= n; i++) { const z = -d / 2 + (d * i) / n; for (const sx of [-1, 1]) bx(g, fr, sx * w / 2 - 0.02, 0, z - 0.02, sx * w / 2 + 0.02, wallH, z + 0.02); }
+      bx(g, fr, -0.02, h - 0.02, -d / 2, 0.02, h, d / 2);
+      bx(g, MATS.soil(), -w / 2 + 0.1, 0, -d / 2 + 0.1, -0.3, 0.25, d / 2 - 0.1); bx(g, MATS.soil(), 0.3, 0, -d / 2 + 0.1, w / 2 - 0.1, 0.25, d / 2 - 0.1);
+      for (let i = 0; i < 10; i++) sp(g, MATS.leaf('#5f9a3c'), (i % 2 ? 1 : -1) * w * 0.3, 0.4, -d / 2 + 0.3 + Math.floor(i / 2) * (d - 0.6) / 4, 0.14, 1, 1.2, 1, 0);
+    },
+    playground: (g, w, d, h, c) => {
+      const m = MATS.wood(c);
+      const tw = 1.4;
+      for (const sx of [0, 1]) for (const sz of [-1, 1]) bx(g, m, -w / 2 + sx * tw - 0.05, 0, sz * tw / 2 - 0.05, -w / 2 + sx * tw + 0.05, h - 0.6, sz * tw / 2 + 0.05);
+      bx(g, m, -w / 2, 1.3, -tw / 2, -w / 2 + tw, 1.38, tw / 2);
+      const k = 'pgr|' + tw;
+      if (!GEO.has(k)) GEO.set(k, new T.ConeGeometry(tw * 0.78, 0.7, 4, 1));
+      const rf = new T.Mesh(GEO.get(k), plain('#3d6b3a', { flatShading: true })); rf.rotation.y = Math.PI / 4; rf.position.set(-w / 2 + tw / 2, h - 0.25, 0); g.add(rf);
+      const sl = bx(g, plain('#2f6db5', { roughness: 0.4 }), 0, -0.02, -0.25, 2.2, 0.02, 0.25); sl.position.set(-w / 2 + tw + 0.05, 1.32, 0); sl.rotation.z = -0.55;
+      const sw = new T.Group(); const sww = Math.max(1.2, Math.min(2.4, w - tw - 0.4)); FURN.swing(sw, sww, Math.min(1.5, d), 2.2, c); sw.position.set(-w / 2 + tw + 0.3 + sww / 2, 0, -d / 2 + 0.8); g.add(sw);
+    },
+    sandbox: (g, w, d, h, c) => {
+      const m = MATS.wood('#c9a27a');
+      for (const sz of [-1, 1]) bx(g, m, -w / 2, 0, sz * d / 2 - 0.05, w / 2, h, sz * d / 2 + 0.05);
+      for (const sx of [-1, 1]) bx(g, m, sx * w / 2 - 0.05, 0, -d / 2, sx * w / 2 + 0.05, h, d / 2);
+      bx(g, plain('#e6d3a3', { roughness: 1 }), -w / 2 + 0.05, 0, -d / 2 + 0.05, w / 2 - 0.05, h - 0.08, d / 2 - 0.05);
+    },
+    bikeShelter: (g, w, d, h, c) => {
+      const m = c === '#c9a27a' ? MATS.wood(c) : plain(c, { roughness: 0.5 });
+      for (const sx of [-1, 1]) bx(g, m, sx * w / 2 - 0.04, 0, -d / 2, sx * w / 2 + 0.04, h, -d / 2 + 0.08);
+      bx(g, m, -w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.03);
+      const rf = bx(g, plain('#cfe4f2', { roughness: 0.1, transparent: true, opacity: 0.5 }), -w / 2 - 0.05, -0.01, -d / 2, w / 2 + 0.05, 0.01, d / 2 + 0.1); rf.position.y = h; rf.rotation.x = 0.12;
+      const bk = new T.Group(); FURN.bikes(bk, 0.7, 1.8, 1.05, '#2f6db5'); bk.rotation.y = Math.PI / 2; bk.position.z = 0.1; g.add(bk);
+    },
+    raisedBed: (g, w, d, h, c) => {
+      const m = MATS.wood('#a77a50');
+      for (const sz of [-1, 1]) bx(g, m, -w / 2, 0, sz * d / 2 - 0.03, w / 2, h, sz * d / 2 + 0.03);
+      for (const sx of [-1, 1]) bx(g, m, sx * w / 2 - 0.03, 0, -d / 2, sx * w / 2 + 0.03, h, d / 2);
+      bx(g, MATS.soil(), -w / 2 + 0.03, 0, -d / 2 + 0.03, w / 2 - 0.03, h - 0.04, d / 2 - 0.03);
+      const R = rng(hashStr('rb' + w));
+      for (let i = 0; i < 8; i++) sp(g, MATS.leaf(R() > 0.5 ? '#5f9a3c' : '#7aa84a'), -w / 2 + 0.15 + (i % 4) * (w - 0.3) / 3, h + 0.08, (i < 4 ? -1 : 1) * d * 0.22, 0.1 + R() * 0.05, 1, 0.8, 1, 0);
+    },
+    boulder: (g, w, d, h, c, def, it) => {
+      const R = rng(hashStr('bd' + (it ? it.id : '') + w));
+      const o = sp(g, plain('#8f8b84', { roughness: 0.95, flatShading: true }), 0, h * 0.35, 0, 1, w / 2, h * 0.65, d / 2, 1);
+      o.rotation.y = R() * 6;
+      sp(g, plain('#7c7872', { roughness: 0.95, flatShading: true }), w * 0.35, h * 0.15, d * 0.2, 1, w * 0.18, h * 0.25, d * 0.18, 0);
+    },
+    birch: (g, w, d, h, c, def, it) => {
+      const R = rng(hashStr('br' + (it ? it.id : '')));
+      cy(g, plain('#ece9e2', { roughness: 0.8 }), 0, 0, 0, 0.12, h * 0.75, 0.07, 10);
+      for (let i = 0; i < 6; i++) bx(g, MATS.black(), -0.125, 0.4 + R() * h * 0.6, -0.02, -0.11, 0.45 + R() * h * 0.6, 0.02);
+      for (let i = 0; i < 6; i++) { const a = R() * 6.28, rr = R() * w * 0.2; sp(g, MATS.leaf(R() > 0.5 ? '#7aa84a' : '#6a9a3e'), Math.cos(a) * rr, h * (0.55 + R() * 0.35), Math.sin(a) * rr, w * (0.18 + R() * 0.08), 1, 1.3, 1, 1); }
+    },
+    pine: (g, w, d, h, c, def, it) => {
+      const R = rng(hashStr('pn' + (it ? it.id : '')));
+      cy(g, plain('#8a5a3a', { roughness: 1 }), 0, 0, 0, 0.2, h * 0.8, 0.1, 10);
+      for (let i = 0; i < 5; i++) { const a = R() * 6.28, rr = R() * w * 0.15; sp(g, MATS.leaf('#2f5a2e'), Math.cos(a) * rr, h * (0.7 + R() * 0.25), Math.sin(a) * rr, w * (0.2 + R() * 0.08), 1, 0.55, 1, 1); }
+    },
+    pergola: (g, w, d, h, c) => {
+      const m = c === '#c9a27a' ? MATS.wood(c) : plain(c, { roughness: 0.5 });
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, m, sx * (w / 2 - 0.06) - 0.06, 0, sz * (d / 2 - 0.06) - 0.06, sx * (w / 2 - 0.06) + 0.06, h, sz * (d / 2 - 0.06) + 0.06);
+      for (const sz of [-1, 1]) bx(g, m, -w / 2, h - 0.2, sz * (d / 2 - 0.06) - 0.04, w / 2, h, sz * (d / 2 - 0.06) + 0.04);
+      const n = Math.max(4, Math.round(w / 0.25));
+      for (let i = 0; i <= n; i++) { const x = -w / 2 + 0.05 + ((w - 0.1) * i) / n; bx(g, m, x - 0.02, h - 0.15, -d / 2, x + 0.02, h, d / 2); }
+    },
+    firepit: (g, w, d, h, c) => {
+      const r = Math.min(w, d) / 2;
+      cy(g, plain('#6b6e72', { roughness: 0.95 }), 0, 0, 0, r, h, r, 20);
+      cy(g, MATS.black(), 0, h - 0.05, 0, r - 0.12, 0.06, null, 20);
+      for (let i = 0; i < 4; i++) { const o = bx(g, MATS.bark(), -0.25, -0.04, -0.04, 0.25, 0.04, 0.04); o.position.y = h + 0.03; o.rotation.y = i * 0.8; }
+      sp(g, MATS.glow('#ff8a2c'), 0, h + 0.12, 0, 0.12, 1, 1.6, 1, 0);
+      for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.4; const b = new T.Group(); FURN.bench(b, 1.2, 0.45, 0.45, '#a77a50'); b.position.set(Math.cos(a) * (r + 0.9), 0, Math.sin(a) * (r + 0.9)); b.rotation.y = -a - Math.PI / 2; g.add(b); }
+    },
+    parasol: (g, w, d, h, c) => {
+      cy(g, MATS.black(), 0, 0, 0, 0.25, 0.08, null, 20);
+      cy(g, MATS.metal('#9aa0a6'), 0, 0, 0, 0.02, h);
+      const k = 'para|' + w.toFixed(2);
+      if (!GEO.has(k)) GEO.set(k, new T.ConeGeometry(w / 2, 0.45, 8, 1, true));
+      const o = new T.Mesh(GEO.get(k), plain(c, { roughness: 0.95, side: T.DoubleSide })); o.position.y = h - 0.15; g.add(o);
+    },
+    rainTank: (g, w, d, h, c) => { rb(g, plain('#3e6fa8', { roughness: 0.6 }), -0.3, 0, -0.3, 0.3, 0.12, 0.3, 0.03); cy(g, MATS.black(), 0, 0.12, 0, 0.25, 0.02, null, 20); },
+    bins: (g, w, d, h, c) => {
+      const m = MATS.wood('#8e8a83');
+      bx(g, m, -w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.03);
+      for (const sx of [-1, 1]) bx(g, m, sx * w / 2 - 0.02, 0, -d / 2, sx * w / 2 + 0.02, h, d / 2);
+      bx(g, plain('#3b3f45'), -w / 2, h, -d / 2, w / 2, h + 0.03, d / 2);
+      ['#2f6db5', '#5f9a3c', '#3b3f45'].forEach((col, i) => { const x = -w / 2 + 0.12 + i * (w - 0.24) / 3 + 0.27; rb(g, plain(col, { roughness: 0.6 }), x - 0.28, 0, -d / 2 + 0.08, x + 0.28, h - 0.15, d / 2 - 0.05, 0.03); });
+    },
+    pond: (g, w, d, h, c) => {
+      const o = cy(g, plain('#9a948a', { roughness: 0.95 }), 0, 0, 0, w / 2, 0.06, w / 2, 32); o.scale.z = d / w;
+      const wt = cy(g, plain('#3f8db5', { roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.9 }), 0, 0.03, 0, w / 2 - 0.2, 0.04, w / 2 - 0.2, 32); wt.scale.z = (d - 0.4) / (w - 0.4);
+      for (let i = 0; i < 3; i++) { const lp = cy(g, MATS.leaf('#5f9a3c'), -w * 0.2 + i * 0.3, 0.075, d * 0.1 - i * 0.2, 0.12, 0.005, null, 12); lp.scale.z = 0.9; }
+    },
+    doghouse: (g, w, d, h, c) => {
+      const m = c === '#b88a5a' ? MATS.wood(c) : plain(c, { roughness: 0.8 });
+      const wh = h * 0.6;
+      bx(g, m, -w / 2, 0.05, -d / 2, w / 2, wh, d / 2);
+      for (const sx of [-1, 1]) { const r = bx(g, plain('#3b3f45', { roughness: 0.7 }), -w * 0.36, -0.015, -d / 2 - 0.05, w * 0.36, 0.015, d / 2 + 0.05); r.position.set(sx * w / 4, wh + (h - wh) / 2, 0); r.rotation.z = -sx * 0.7; }
+      bx(g, MATS.black(), -0.15, 0.05, d / 2, 0.15, 0.4, d / 2 + 0.005);
+    },
+    hammock: (g, w, d, h, c) => {
+      const m = MATS.wood('#a77a50');
+      bx(g, m, -0.05, 0, -d / 2, 0.05, 0.08, d / 2);
+      for (const sz of [-1, 1]) { const o = bx(g, m, -0.04, 0, -0.04, 0.04, h + 0.1, 0.04); o.position.set(0, h / 2, sz * (d / 2 - 0.25)); o.rotation.x = sz * 0.35; }
+      const k = 'ham|' + d.toFixed(2);
+      if (!GEO.has(k)) { const c2 = new T.QuadraticBezierCurve3(new T.Vector3(0, h, -d / 2 + 0.3), new T.Vector3(0, 0.1, 0), new T.Vector3(0, h, d / 2 - 0.3)); GEO.set(k, new T.TubeGeometry(c2, 20, 0.35, 8, false)); }
+      const o = new T.Mesh(GEO.get(k), plain('#e9d8b8', { roughness: 1, side: T.DoubleSide })); o.scale.set(1, 1, 1); g.add(o);
+    },
+    barrelSauna: (g, w, d, h, c) => {
+      const m = MATS.wood('#b88a5a');
+      const k = 'brl|' + w.toFixed(2) + '|' + d.toFixed(2);
+      if (!GEO.has(k)) { const cg = new T.CylinderGeometry(w / 2, w / 2, d, 24, 1, false); cg.rotateX(Math.PI / 2); GEO.set(k, cg); }
+      const o = new T.Mesh(GEO.get(k), m); o.position.y = w / 2 + 0.1; g.add(o);
+      for (const z of [-d / 2 + 0.3, d / 2 - 0.3]) { const t = new T.Mesh(new T.TorusGeometry(w / 2 + 0.01, 0.02, 6, 28), MATS.black()); t.position.set(0, w / 2 + 0.1, z); g.add(t); }
+      bx(g, MATS.glass(), -0.3, 0.2, d / 2 + 0.005, 0.3, 1.8, d / 2 + 0.01);
+      cy(g, MATS.black(), w * 0.2, w + 0.05, -d / 4, 0.07, 0.6);
+      for (const z of [-d / 2 + 0.5, d / 2 - 0.5]) bx(g, m, -w / 2 + 0.1, 0, z - 0.06, w / 2 - 0.1, 0.25, z + 0.06);
+    },
   };
-  function kitchenRun(g, w, d, h, c, upper) {
+  /** Stalviršio medžiaga: pasirinkta (it.top) arba parinkta pagal fasadų spalvą. */
+  function topMat(c, topId, fallback) {
+    const tm = topId && N.MAT[topId];
+    if (tm) return tm.tex === 'wood' ? MATS.wood(tm.color) : tm.tex === 'seam' ? MATS.metal(tm.color) : plain(tm.color, { roughness: tm.tex === 'marble' || tm.tex === 'stone' ? 0.18 : 0.3 });
+    return plain(fallback || (isLight(c) ? (c === '#f2f2ef' ? '#c9a27a' : '#3a3b3d') : '#ece9e2'), { roughness: 0.25 });
+  }
+  function kitchenRun(g, w, d, h, c, upper, topId) {
     const m = plain(c, { roughness: 0.4 });
-    const topC = isLight(c) ? (c === '#f2f2ef' ? '#c9a27a' : '#3a3b3d') : '#ece9e2';
+    const topM = topMat(c, topId);
     const z0 = -d / 2, zb = -d / 2 + Math.min(0.6, d - 0.02);
     const gap = plain('#1d1d1f'), hm = MATS.metal('#9aa0a6');
     bx(g, m, -w / 2, 0.1, z0, w / 2, 0.86, zb);
     bx(g, gap, -w / 2 + 0.01, 0, z0, w / 2 - 0.01, 0.1, zb - 0.05);
     const n = Math.max(1, Math.round(w / 0.6));
     cabinetFronts(g, -w / 2, w / 2, 0.1, 0.86, zb, n, hm, gap, false);
-    bx(g, plain(topC, { roughness: 0.25 }), -w / 2, 0.86, z0, w / 2, 0.9, zb + 0.02);
+    bx(g, topM, -w / 2, 0.86, z0, w / 2, 0.9, zb + 0.02);
     // kriauklė ir kaitlentė
     const sx = w > 1.2 ? w / 2 - 0.45 : 0;
     bx(g, MATS.metal('#c7cacc'), sx - 0.25, 0.885, z0 + 0.12, sx + 0.25, 0.901, z0 + 0.5);
@@ -2683,7 +3143,7 @@
         const inRoom = p.rooms.find((r) => r.level === li && G.inPoly([it.x, it.y], r.pts));
         if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = inRoom && inRoom.type === 'terrace' ? terraceTopCm(p, inRoom) : groundCm(p, it.x, it.y);
       }
-      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed/.test(def.model) ? it.id : ''].join('|');
+      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || ''].join('|');
       let parts = ITEM_CACHE.get(key);
       if (!parts) {
         const tmp = new T.Group();
@@ -3986,7 +4446,9 @@
           if (!entry || /hall|entry/.test(rm.type)) entry = { room: rm, inPt: r1 ? q1 : q2 };
         }
       }
-      const small = (r) => area(r) < 5e4 || ['wardrobe', 'storage', 'tech', 'wc'].includes(r.type);
+      const small = (r) => area(r) < 5e4 || ['wardrobe', 'storage', 'tech', 'wc', 'hall', 'corridor', 'laundry', 'garage'].includes(r.type);
+      const PRI = { living: 3, kitchen: 2.4, dining: 2.2, bedroom: 1.3, kids: 1.2, office: 1.1 };
+      const want = (r) => area(r) * (PRI[r.type] || 1);
       let cur = entry ? entry.room : rooms.reduce((a, b) => (area(b) > area(a) ? b : a));
       const route = [];
       if (entry) route.push(entry.inPt);
@@ -4007,7 +4469,7 @@
             next.push(e.to);
             if (!visited.has(e.to.id)) cands.push(e.to);
           }
-          if (cands.length) found = cands.reduce((a, b) => (area(b) > area(a) ? b : a));
+          if (cands.length) found = cands.reduce((a, b) => (want(b) > want(a) ? b : a));
           layer = next;
         }
         if (!found) break;

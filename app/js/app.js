@@ -197,7 +197,7 @@
       if (t === 'window') Object.assign(this.plan.toolOpt, this.winOpt());
       if (t === 'wall') this.plan.toolOpt.wallKind = 'wall';
       this.renderDock(); this.renderOpts(); this.renderPanel(); this.plan.render();
-      $('#hint').textContent = HINTS[t] || '';
+      this.setHint(HINTS[t] || '', t === 'select');
     },
     doorOpt() {
       const t = this.doorType === 'auto' ? 'int-flat' : this.doorType;
@@ -388,7 +388,7 @@
     },
     startPlace(cat) {
       this.setTool('place', { cat, rot: 0 });
-      $('#hint').textContent = HINTS.place;
+      this.setHint(HINTS.place, false);
     },
 
     /* ---------- Žymėjimas ---------- */
@@ -1117,6 +1117,14 @@
     },
 
     /* ---------- Dialogai, pranešimai ---------- */
+    /** Apatinė užuomina: žymėjimo įrankio – trumpam, piešimo – kol įrankis aktyvus. */
+    setHint(txt, brief) {
+      const h = $('#hint');
+      h.textContent = txt;
+      h.classList.remove('fade');
+      clearTimeout(this._ht);
+      if (brief && txt) this._ht = setTimeout(() => h.classList.add('fade'), 6000);
+    },
     /* ---------- Versijų istorija ---------- */
     async versionsDialog() {
       const p = this.p;
