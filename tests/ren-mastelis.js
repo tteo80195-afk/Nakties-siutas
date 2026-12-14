@@ -1,6 +1,8 @@
 // REN-04: tikras tekstūrų mastelis – 60×120 plytelė 3D vaizde yra 600×1200 mm ±1 % (procedūrinė ir skenuota ambientCG tekstūra).
 // Matuojama atvaizduotame kadre: plokštuma 4,8 × 4,8 m iš viršaus (ortografinė kamera, 960 px → 5 mm/px), siūlių periodas
 // randamas iš eilučių / stulpelių šviesumo autokoreliacijos. Taip pat tikrinama, kad skenuotos medžiagos įkeliamos tik prireikus.
+// E7 (agentas MM): plytelė MAT-FLR-TILE-60 – 60 ± 1 cm, lenta MAT-FLR-OAK-1S – 180 ± 3 mm (taip pat laminatas 190, terasa 140);
+// laukiami dydžiai imami iš medžiagų įrašų (N.Core.materials.pbr(id).pattern), N.MAT id – iš legacyId.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
@@ -48,6 +50,44 @@ const srv = http.createServer((q, s) => { got.push(q.url); let p = path.join(roo
     }
     return out;
   }, [ids, scan]);
+  // E7 (agentas MM): lentos plotis – tas pats kadras, bet plokštuma 2,4 m (2,5 mm/px); lentos eina išilgai u, todėl matuojamas eilučių
+  // šviesumo pokyčio |ΔL| (siūlės) periodas: pirmas maksimumas 100–300 mm intervale, patikslintas 3-iuoju periodu (parabolė).
+  const boards = (ids, scan) => pg.evaluate(async ([ids, scan]) => {
+    const T = THREE, v = window.V, r = v.renderer, N = window.N;
+    if (scan) await N.scanPBR(); else N._pbrFlush();
+    const PX = 960, SZ = 2.4, mmpx = (SZ * 1000) / PX, out = {};
+    for (const id of ids) {
+      const mat = N._matOf(id);
+      const g = new T.PlaneGeometry(SZ, SZ, 1, 1), pos = g.attributes.position, uv = g.attributes.uv;
+      for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) + 10, pos.getY(i) + 10);
+      const sc = new T.Scene(); sc.add(new T.Mesh(g, mat)); sc.add(new T.AmbientLight(0xffffff, 1.5));
+      const dl = new T.DirectionalLight(0xffffff, 2.5); dl.position.set(0, 1, 0.35); sc.add(dl); // žema šviesa – matosi normalių siūlės
+      const cam = new T.OrthographicCamera(-SZ / 2, SZ / 2, SZ / 2, -SZ / 2, 0.1, 10); cam.position.z = 5;
+      const rt = new T.WebGLRenderTarget(PX, PX);
+      r.setRenderTarget(rt); r.render(sc, cam);
+      const px = new Uint8Array(PX * PX * 4); r.readRenderTargetPixels(rt, 0, 0, PX, PX, px);
+      r.setRenderTarget(null); rt.dispose(); g.dispose();
+      const row = new Float64Array(PX);
+      for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) { const i = (y * PX + x) * 4; row[y] += px[i] + px[i + 1] + px[i + 2]; }
+      const a = Array.from({ length: PX - 1 }, (_, i) => Math.abs(row[i + 1] - row[i]));
+      const n = a.length, m = a.reduce((s, x) => s + x, 0) / n, d = a.map((x) => x - m);
+      const A = []; for (let k = 0; k < 400; k++) { let s = 0; for (let i = 0; i + k < n; i++) s += d[i] * d[i + k]; A.push(s / (n - k)); }
+      const lo = Math.round(100 / mmpx), hi = Math.round(300 / mmpx);
+      let k1 = lo; for (let k = lo; k <= hi; k++) if (A[k] > A[k1]) k1 = k;
+      let k3 = 3 * k1 - 4; for (let k = 3 * k1 - 4; k <= 3 * k1 + 4; k++) if (A[k] > A[k3]) k3 = k;
+      const y0 = A[k3 - 1], y1 = A[k3], y2 = A[k3 + 1], sub = k3 + (0.5 * (y0 - y2)) / (y0 - 2 * y1 + y2);
+      out[id] = { name: N.MAT[id].name, w: +((sub / 3) * mmpx).toFixed(1), q: +(A[k1] / A[0]).toFixed(2), scan: !!(mat.map && mat.map.userData.scan) };
+    }
+    return out;
+  }, [ids, scan]);
+  // medžiagų įrašai (core/materials.js): N.MAT id ir laukiamas dydis – iš rašto, ne iš testo
+  const E7 = await pg.evaluate(() => {
+    const M = N.Core && N.Core.materials;
+    if (!M) return null;
+    const o = {};
+    for (const id of ['MAT-FLR-TILE-60', 'MAT-FLR-OAK-1S', 'MAT-FLR-LAM-OAK', 'MAT-DECK-COMP']) { const p = M.pbr(id); o[id] = { legacy: M.legacyOf(id), pattern: p && p.pattern }; }
+    return o;
+  });
   const ids = ['fl-tile-beige', 'tile-anth-big', 'fl-tile-light'];
   const want = { 'fl-tile-beige': [600, 1200], 'tile-anth-big': [600, 1200], 'fl-tile-light': [600, 600] };
   const proc = await measure(ids, false);
@@ -59,9 +99,30 @@ const srv = http.createServer((q, s) => { got.push(q.url); let p = path.join(roo
     if (!(Math.abs(g[0] - w[0]) / w[0] <= 0.01 && Math.abs(g[1] - w[1]) / w[1] <= 0.01)) fails.push(`${k} ${id}: ${m.u}×${m.v} mm ≠ ${w.join('×')}`);
     if (k === 'skenuota' && !m.scan) fails.push(`${id}: skenuota tekstūra nepritaikyta`);
   }
+  // E7: plytelė 60×60 – 60 ± 1 cm, lenta 180 mm – 180 ± 3 mm (procedūrinė ir skenuota); dydžiai iš data/materials
+  let e7 = '';
+  if (!E7) fails.push('E7: N.Core.materials neįkeltas (core/materials.js)');
+  else {
+    const t60 = E7['MAT-FLR-TILE-60'], b180 = E7['MAT-FLR-OAK-1S'];
+    if (!(t60.pattern && t60.pattern.w === 600 && t60.pattern.h === 600)) fails.push('E7: MAT-FLR-TILE-60 raštas ≠ 600×600');
+    if (!(b180.pattern && b180.pattern.w === 180)) fails.push('E7: MAT-FLR-OAK-1S lentos plotis ≠ 180');
+    for (const [k, res] of [['procedūrinė', proc], ['skenuota', scan]]) {
+      const m = res[t60.legacy];
+      if (!m || Math.abs(m.u - 600) > 10 || Math.abs(m.v - 600) > 10) fails.push(`E7 ${k} MAT-FLR-TILE-60 (${t60.legacy}): ${m && m.u}×${m && m.v} mm ≠ 600×600 ± 10`);
+    }
+    const bIds = ['MAT-FLR-OAK-1S', 'MAT-FLR-LAM-OAK', 'MAT-DECK-COMP'].map((id) => [id, E7[id].legacy, E7[id].pattern.w]);
+    const bp = await boards(bIds.map((x) => x[1]), false), bs = await boards(bIds.map((x) => x[1]), true);
+    for (const [k, res] of [['procedūrinė', bp], ['skenuota', bs]]) for (const [id, leg, w] of bIds) {
+      const m = res[leg];
+      if (!m || Math.abs(m.w - w) > 3) fails.push(`E7 ${k} ${id} (${leg}): lenta ${m && m.w} mm ≠ ${w} ± 3`);
+      if (k === 'skenuota' && !m.scan) fails.push(`E7 ${id}: skenuota tekstūra nepritaikyta`);
+    }
+    e7 = ` · E7 plytelė 60×60: ${proc[t60.legacy].u}×${proc[t60.legacy].v} / ${scan[t60.legacy].u}×${scan[t60.legacy].v} mm; lentos (proc. / skenuota): ` +
+      bIds.map(([id, leg, w]) => `${id} ${w}: ${bp[leg].w} / ${bs[leg].w} mm`).join(', ');
+  }
   if (errs.length) fails.push(...errs.slice(0, 3));
   const fmt = (res) => ids.map((id) => `${res[id].name}: ${res[id].u}×${res[id].v} mm`).join(', ');
-  console.log(fails.length ? 'REN-04 NEPAVYKO: ' + fails.join('; ') : `REN-04 OK – procedūrinė: ${fmt(proc)} · skenuota (ambientCG): ${fmt(scan)} · iki nuotraukos įkelta 0 skenuotų failų`);
+  console.log(fails.length ? 'REN-04 NEPAVYKO: ' + fails.join('; ') : `REN-04 OK – procedūrinė: ${fmt(proc)} · skenuota (ambientCG): ${fmt(scan)} · iki nuotraukos įkelta 0 skenuotų failų${e7}`);
   await b.close(); srv.close();
   process.exit(fails.length ? 1 : 0);
 })();

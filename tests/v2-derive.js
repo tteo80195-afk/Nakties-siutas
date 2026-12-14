@@ -52,8 +52,8 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
       if (Object.keys(D.rooms).length !== rooms.length) bad.push(t.id + ': D.rooms kiekis');
       const wk = N.Core.walls.keys(p), cov = new Set(Object.values(D.walls).flatMap((w) => w.keys));
       S.walls += wk.length; if (wk.some((k) => !cov.has(k))) bad.push(`${t.id}: D.walls be ${wk.filter((k) => !cov.has(k)).slice(0, 2)}`);
-      const sl = N.Core.Structure.slabs(p); S.slabs += sl.length;
-      if (D.slabs.length !== sl.length || D.slabs.some((s, i) => s.li !== sl[i].li || s.type !== sl[i].type)) bad.push(t.id + ': D.slabs');
+      const sl = (N.Core.Structure.slabsD || N.Core.Structure.slabs)(p); S.slabs += sl.length; // V2-E5: perdangos su kiekiais (slabsD)
+      if (D.slabs.length !== sl.length || D.slabs.some((s, i) => s.li !== sl[i].li || s.type !== (sl[i].code || sl[i].type) || (sl[i].area != null && Math.abs(s.area - sl[i].area) > 1e-9))) bad.push(t.id + ': D.slabs');
       if (JSON.stringify(D.struct.map((f) => f.code || f.title)) !== JSON.stringify(N.Core.Structure.findings(p).map((f) => f.code || f.title))) bad.push(t.id + ': D.struct');
       const tk = N.Core.takeoff(p); S.take += tk.length;
       if (D.takeoff.src !== 'core/takeoff' || D.takeoff.lines.length !== tk.length) bad.push(t.id + ': D.takeoff');

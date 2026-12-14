@@ -24,14 +24,15 @@ const OUT = path.join(root, 'app/js/core/materials-data.js');
 const CHECK = process.argv.includes('--check');
 
 /* ---------- programos duomenys (N.MAT, N.PRICES, N.STYLES) be naršyklės ---------- */
-function loadApp() {
+/** Programos JS failai vm kontekste (be naršyklės). extra – papildomi app/js failai po jų (pvz. core/materials-data.js, core/materials.js). */
+function loadApp(extra = []) {
   const ctx = { console: { log() {}, warn() {}, error() {}, info() {} }, setTimeout, clearTimeout };
   ctx.window = ctx;
   ctx.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
   vm.createContext(ctx);
   const JS = path.join(root, 'app/js');
   for (const f of ['i18n.js', 'core/structure.js', 'core/format.js', 'core/pricebook.js', 'model.js', 'catalog.js', 'catalog-plus.js', 'styles.js',
-    'prices-sheet.js', 'prices.js', 'prices-site.js', 'site-prices.js', 'kat-data.js', 'kat-import.js']) {
+    'prices-sheet.js', 'prices.js', 'prices-site.js', 'site-prices.js', 'kat-data.js', 'kat-import.js'].concat(extra)) {
     vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), ctx, { filename: f });
   }
   return ctx.N;

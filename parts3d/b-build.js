@@ -144,6 +144,7 @@
       const facW = fz ? (fz.mat !== facadeId ? fz.mat : null) : w.ext && N.wallFacade ? N.wallFacade(p, li, w.a, w.b) : null; // atskirai nudažyta išorinė siena (3D dažymas)
       const facM = facW ? matOf(facW, { overlay: true }) : facM0;
       const zRole = fz ? fz.role : 'main';
+      const fSpan = w.ext && FZ && li >= 0 ? FZ.faceSpan(p, li, w) : null;
       const PZ = FZ && li === 0 && w.ext ? FZ.plinthInfo(p, fz ? fz.mat : facadeId) : null;
       const plExt = PZ && PZ.ext > 0 ? PZ.ext : 0; // cokolis virš grindų (cm)
       const plM = PZ ? (PZ.mat ? matOf(PZ.mat, { overlay: true }) : plain(PZ.color, { roughness: 0.85 })) : null;
@@ -211,9 +212,16 @@
             batch.poly(m2, mat, [P(pc.s0 - g, yy0 - g), P(pc.s1 + g, yy0 - g), P(pc.s1 + g, yy1 + g), P(pc.s0 - g, yy1 + g)], new T.Vector3(n[0] * sg, 0, n[1] * sg));
           };
           // Modulis C: fasado zona; pirmame aukšte cokolis gali užeiti ant sienos (plinthH > 45 cm)
-          const facQ = (qf, y0, y1) => {
-            if (plExt > 0) { qf(y0, Math.min(y1, plExt), plM, { stage: 'found', level: 0, part: 'plinth', baseY: M(z0), zone: 'plinth' }); y0 = Math.max(y0, plExt); }
-            if (y1 > y0) qf(y0, y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0), zone: zRole });
+          const facQ = (qf, y0, y1, sa, sb) => {
+            // matoma fasado dalis (N.Core.facade.faceSpan): zona neužeina ant gretimos sienos ir į vidinius kampus
+            const s0 = pc.s0, s1 = pc.s1;
+            if (sa != null) { pc.s0 = sa; pc.s1 = sb; }
+            if (fSpan) { pc.s0 = Math.max(pc.s0, fSpan.s0); pc.s1 = Math.min(pc.s1, fSpan.s1); }
+            if (pc.s1 - pc.s0 > 0.3) {
+              if (plExt > 0) { qf(y0, Math.min(y1, plExt), plM, { stage: 'found', level: 0, part: 'plinth', baseY: M(z0), zone: 'plinth' }); y0 = Math.max(y0, plExt); }
+              if (y1 > y0) qf(y0, y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0), zone: zRole });
+            }
+            pc.s0 = s0; pc.s1 = s1;
           };
           if (room) {
             const top = Math.min(pc.y1, L.height);
@@ -222,7 +230,7 @@
             for (const sgm of finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room)) {
               const rm = sgm.room;
               const qd = (yy0, yy1, mat, mm) => { const s0 = pc.s0, s1 = pc.s1; pc.s0 = sgm.s0; pc.s1 = sgm.s1; quad(yy0, yy1, mat, mm || m2); pc.s0 = s0; pc.s1 = s1; };
-              if (!rm) { if (w.ext && !basement) facQ(qd, pc.y0, pc.y1); continue; }
+              if (!rm) { if (w.ext && !basement) facQ(quad, pc.y0, pc.y1, sgm.s0, sgm.s1); continue; }
               const tile = r_tile(rm);
               if (tile) {
                 const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);

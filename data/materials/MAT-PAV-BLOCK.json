@@ -25,7 +25,7 @@
  "hatch": "paving",
  "build": {
   "price": {
-   "code": "APL-03",
+   "code": "DNG-01",
    "mult": 1
   },
   "unit": "m²",
@@ -33,7 +33,7 @@
   "thicknessMM": 60,
   "density": 2300,
   "fireClass": "A1fl",
-  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+  "note": "Kodas – kainų lentelės lapas „Aplinka“ (V2-E8, app/js/site-prices.js), kaip N.MAT out-paving; dokumento lentelėje – APL-03 (lapas „Katalogas“, rev 42). prielaida – tikslinama pagal gamintojo deklaraciją"
  },
  "source": {
   "license": "CC0",

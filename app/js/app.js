@@ -915,11 +915,12 @@
       if (rt.pitched) h += `<div class="g2"><label class="f">Nuolydis: <b id="pv">${pEff}°</b><input id="f-pitch" type="range" min="${RGp ? RGp.min : 10}" max="${RGp ? RGp.max : 55}" step="1" value="${pEff}"></label><label class="f">Karnizas: <b id="ov">${R.overhang} cm</b><input id="f-over" type="range" min="0" max="100" step="5" value="${R.overhang}"></label></div>`;
       const pw = rt.pitched && N.RoofGeo && N.RoofGeo.pitchWarn ? N.RoofGeo.pitchWarn(R) : null;
       if (pw) h += `<div class="warn" id="pitchwarn">Per mažas nuolydis dangai „${esc(pw.name)}“: reikia ne mažiau kaip ${pw.min}°, dabar ${pw.pitch}°. Toks stogas gali pratekėti. Padidinkite nuolydį arba rinkitės kitą dangą${pw.verify ? ' (riba: prielaida – tikslinama)' : ''}.${N.RoofGeo.pitchRange(R.type).max >= pw.min ? ` <button class="btn sm" data-act="pitchmin">Nustatyti ${pw.min}°</button>` : ''}</div>`;
-      h += `<h2 style="margin-top:14px">Danga</h2><div class="sw">${N.matsOf('roof').filter((m) => (rt.flat ? m.flat : !m.flat)).map((m) => `<button class="swb${R.cover === m.id ? ' on' : ''}" data-cover="${m.id}"><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('')}</div>`;
+      h += `<h2 style="margin-top:14px">Danga</h2><div class="sw">${N.matsOf('roof').filter((m) => (rt.flat ? m.flat : !m.flat)).map((m) => `<button class="swb${R.cover === m.id ? ' on' : ''}" data-cover="${m.id}"${N.FacadeUI ? N.FacadeUI.coverAttr(p, m.id) : ''}><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('')}</div>`;
+      if (N.FacadeUI) h += N.FacadeUI.coverWarn(this); // Modulis C: R-ROOF-PITCH – pasiūlymas tinkamai dangai
       h += `<h2 style="margin-top:14px">Atviros žemesnių aukštų dalys</h2><div class="seg"><button class="${R.exposed !== 'terrace' ? 'on' : ''}" data-exposed="flat">Plokščias stogas</button><button class="${R.exposed === 'terrace' ? 'on' : ''}" data-exposed="terrace">Terasa ant stogo</button></div></div>`;
       h += `<div><h2>Fasadas</h2>${swF(ex.facade, 'facade')}<h2 style="margin-top:14px">Viršutinių aukštų fasadas</h2><div class="chips"><button class="chip${!ex.upper ? ' on' : ''}" data-upper="">Toks pat</button></div>${swF(ex.upper, 'upper')}
         <h2 style="margin-top:14px">Langų rėmų spalva</h2><div class="cols">${N.FRAME_COLORS.map(([c, n]) => `<button class="col${ex.frame === c ? ' on' : ''}" style="background:${c}" title="${n}" data-frame="${c}"></button>`).join('')}</div>
-        <h2 style="margin-top:14px">Cokolis</h2><div class="cols">${['#55595f', '#2f3338', '#8d8a84', '#b5ada0', '#6b4535'].map((c) => `<button class="col${ex.plinth === c ? ' on' : ''}" style="background:${c}" data-plinth="${c}"></button>`).join('')}</div></div>`;
+        <h2 style="margin-top:14px">Cokolis</h2><div class="cols">${['#55595f', '#2f3338', '#8d8a84', '#b5ada0', '#6b4535'].map((c) => `<button class="col${ex.plinth === c ? ' on' : ''}" style="background:${c}" data-plinth="${c}"></button>`).join('')}</div>${N.FacadeUI ? N.FacadeUI.block(this) : ''}</div>`;
       h += `<div><h2>Konstrukcija</h2>
         <label class="f">Pamatai<select id="f-found">${Object.entries(N.FOUNDATIONS).map(([k, v]) => `<option value="${k}" ${ex.foundation === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label class="f">Išorinės sienos<select id="f-struct">${Object.entries(N.STRUCTURES).map(([k, v]) => `<option value="${k}" ${(ex.structure || 'SIE-01') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -1922,7 +1923,8 @@
       }
       // išorė
       if (d.roof) { const prev = p.roof.type; p.roof.type = d.roof; const rt = N.ROOF_TYPES[d.roof]; const cv = N.MAT[p.roof.cover]; if (rt.flat && !(cv && cv.flat)) p.roof.cover = rt.green ? 'roof-green' : 'roof-pvc-grey'; if (rt.pitched && cv && cv.flat) p.roof.cover = 'roof-concrete-graphite'; if (d.roof === 'barn' && p.roof.pitch < 40) p.roof.pitch = 45; if (rt.pitched && N.RoofGeo && N.RoofGeo.fitPitch) p.roof.pitch = N.RoofGeo.fitPitch(p.roof, prev); return this.commit(); } // T24: iš plokščio – tipo nuolydis, ne 2°
-      if (d.cover) { p.roof.cover = d.cover; return this.commit(); }
+      if (N.FacadeUI && N.FacadeUI.click(this, d)) return; // Modulis C: akcentai, cokolis
+      if (d.cover) { if (N.FacadeUI && !N.FacadeUI.canCover(this, d.cover)) return; p.roof.cover = d.cover; return this.commit(); } // R-ROOF-PITCH (block)
       if (d.exposed) { p.roof.exposed = d.exposed; return this.commit(); }
       if (d.facade) { p.exterior.facade = d.facade; return this.commit(); }
       if (d.upper != null && 'upper' in d) { p.exterior.upper = d.upper || null; return this.commit(); }
@@ -1969,6 +1971,7 @@
       const U = (p.utilities = Object.assign({ water: 'city', sewer: 'city', solar: 0, recup: true }, p.utilities || {}));
       if (N.Norms && N.Norms.ui.input(this, id, v, live)) return;
       if (N.Attic && N.Attic.ui.input(this, el, live)) return;
+      if (!live && N.FacadeUI && N.FacadeUI.change(this, id, el)) return; // Modulis C: visų langų profilis
       if (id === 'f-found') { p.exterior.foundation = v; return this.commit(); }
       if (id === 'f-struct') { p.exterior.structure = v; return this.commit(); }
       if (id === 'f-part') { p.exterior.partition = v; return this.commit(); }

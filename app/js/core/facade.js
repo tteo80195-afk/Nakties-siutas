@@ -181,6 +181,50 @@
     return res.length ? res : [{ s0: 0, s1: e.L, mat: lm, role: 'main' }];
   }
 
+  /** Išorės kontūrų kraštinės su išoriniu poslinkiu t/2 (kaip drawings.js outerEdges): [{a, b, u, o, L, a2, b2, sA, sB}]. */
+  function edgesOf(p, li) {
+    return cached(p, 'edges' + li, () => {
+      const G = N.G, g = N.levelGeom(p, li), t = (p.settings && p.settings.extWall) || 40;
+      const inRoom = (pt) => g.rooms.some((r) => G.inPoly(pt, r.pts));
+      const isect = (p1, d1, p2, d2) => { const den = d1[0] * d2[1] - d1[1] * d2[0]; if (Math.abs(den) < 1e-6) return null; const s = ((p2[0] - p1[0]) * d2[1] - (p2[1] - p1[1]) * d2[0]) / den; return [p1[0] + d1[0] * s, p1[1] + d1[1] * s]; };
+      const res = [];
+      for (const loop of g.loops || []) {
+        const E = [];
+        for (let i = 0; i < loop.length; i++) {
+          const a = loop[i], b = loop[(i + 1) % loop.length], L = G.dist(a, b);
+          if (L < 0.5) continue;
+          const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nn = [-u[1], u[0]], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          E.push({ a, b, u, L, o: inRoom([mid[0] + nn[0] * 12, mid[1] + nn[1] * 12]) ? [-nn[0], -nn[1]] : nn });
+        }
+        const off = (e) => [e.a[0] + (e.o[0] * t) / 2, e.a[1] + (e.o[1] * t) / 2];
+        const V = E.map((e, i) => { const pv = E[(i - 1 + E.length) % E.length]; return isect(off(pv), pv.u, off(e), e.u) || off(e); });
+        E.forEach((e, i) => {
+          const a2 = V[i], b2 = V[(i + 1) % E.length];
+          res.push(Object.assign(e, { a2, b2, sA: (a2[0] - e.a[0]) * e.u[0] + (a2[1] - e.a[1]) * e.u[1], sB: (b2[0] - e.a[0]) * e.u[0] + (b2[1] - e.a[1]) * e.u[1] }));
+        });
+      }
+      return res;
+    });
+  }
+  /** Matoma fasado dalis išilgai sienos (cm nuo w.a): kontūro kampuose – iki išorinių paviršių sankirtos, kraštinės viduryje – iki sienos galo.
+      3D (b-build.js) fasado apdailą karpo pagal ją, kad zona neužeitų ant gretimos sienos (kaip fasadų brėžinyje). null – nežinoma. */
+  function faceSpan(p, li, w) {
+    const G = N.G, Lw = G.dist(w.a, w.b);
+    if (Lw < 1) return null;
+    for (const e of edgesOf(p, li)) {
+      const pa = G.proj(e.a, e.b, w.a), pb = G.proj(e.a, e.b, w.b);
+      if (pa.d > 2 || pb.d > 2) continue;
+      const ta = pa.t * e.L, tb = pb.t * e.L; // sienos galų padėtis kraštinėje
+      if (Math.max(ta, tb) < 1 || Math.min(ta, tb) > e.L - 1) continue;
+      const map = (te) => (te < 1 ? e.sA : te > e.L - 1 ? e.sB : te); // kraštinės koordinatė
+      const fa = map(ta), fb = map(tb);
+      const dirSame = ta <= tb;
+      // atgal į sienos koordinatę s (nuo w.a)
+      return dirSame ? { s0: fa - ta, s1: Lw + (fb - tb) } : { s0: ta - fa, s1: Lw + (tb - fb) };
+    }
+    return null;
+  }
+
   /* ---------- Zonos ---------- */
   function atticGross(p, AK, w) {
     const G = N.G, Lw = G.dist(w.a, w.b);
@@ -578,7 +622,7 @@
 
   C.facade = {
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
-    cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, zones, gableList, entrance, placement, isClinker, isWood,
+    cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, zones, gableList, entrance, placement, isClinker, isWood,
     takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check,
   };
