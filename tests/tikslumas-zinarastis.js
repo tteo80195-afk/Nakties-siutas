@@ -8,7 +8,7 @@
            Lygus sklypas, 10 × 10 m ašimis, sienos 40 cm: padas −170 (−45 − 120 įšalas → −165 → −170), L = 40 m,
            0,40 × 1,20 + 0,21 = 0,69 m³/m → 27,6 m³. Etalonas l-istriza: 42,243 × 0,69 = 29,15 m³.
    TK-106  Medžiagų žiniaraščio „Betonas C25/30“ juostiniams pamatams = pamatų modelio betonas (ne norma 0,36 m³/m): 27,6 ir 29,15 m³;
-           su 20 cm laikančia vidine siena 10 m (tipinis skerspjūvis, padas −150, plotis 0,20, padas 0,50): + 10 × (0,20 × 1,00 + 0,15) = +3,5 m³.
+           su 20 cm laikančia vidine siena 10 m (tipinis skerspjūvis, padas −150, plotis 0,20, padas 0,50): + laisvas ilgis 9,6 m (10 − 2 × 0,20 – TK-101: tarp išorinių sienų paviršių) × (0,20 × 1,00 + 0,15) = +3,36 m³.
    TK-260  Likusio sklypo veja = sklypas 750 − užstatymas (išorinis kontūras 10,4 × 8,4 = 87,36) − dangos 106 = 556,64 m² (programa – sveikais m²).
    TK-261  Iškasa šlaite be namo pėdsako (etalonas sklypas, analitiškai): 1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai = 14,738 m³.
    TK-262  Po namu su juostiniais pamatais žemė virš grindų pagrindo −45 cm nukasama: 10,4 × ∫₋₂₀⁸²⁰ (81 − 0,06·y) dy = 49,795 m³;
@@ -95,7 +95,7 @@ chk(!/\bkat:\s*'\d+'/.test(kSrc), 'TK-258: kitchen.js moduliuose nėra „kat:�
   chk(near(fd.a.L, 40, 0.01) && fd.a.base === -170, 'TK-107: 10 × 10 m lygiame sklype – L = 40 m, padas −170', fd.a);
   chk(near(fd.a.conc, 27.6, 0.01), 'TK-107: pamatų modelio betonas 40 × (0,40 × 1,20 + 0,70 × 0,30) = 27,6 m³ (buvo 32,4 – padas du kartus)', fd.a.conc);
   chk(near(fd.a.bom, 27.6, 0.01), 'TK-106: žiniaraščio betonas = pamatų modelio 27,6 m³ (buvo 0,36 × 46,2 = 16,6)', fd.a.bom);
-  chk(near(fd.b.bom - fd.a.bom, 3.5, 0.02), 'TK-106: + 10 m laikanti 20 cm vidinė siena – tipinis skerspjūvis 10 × (0,20 × 1,00 + 0,50 × 0,30) = +3,5 m³', { su: fd.b.bom, be: fd.a.bom, pam: fd.b.pam });
+  chk(near(fd.b.bom - fd.a.bom, 3.36, 0.02), 'TK-106: + 10 m (ašimis) laikanti 20 cm vidinė siena – laisvas ilgis 9,6 m (TK-101) × (0,20 × 1,00 + 0,50 × 0,30) = +3,36 m³', { su: fd.b.bom, be: fd.a.bom, pam: fd.b.pam });
 
   const li = await pg.evaluate((json) => {
     N.App.setProject(N.normalize(json), true);
