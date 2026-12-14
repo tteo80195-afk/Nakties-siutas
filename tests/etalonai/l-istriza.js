@@ -109,7 +109,7 @@ module.exports = {
   id: 'l-istriza', order: 1, title: 'L formos vienaukštis su įstriža siena',
   notes: [
     'Kontūras pagal ašis – L raidė 12 × 10 m su nukirstu 3 × 3 m kampu (įstriža siena 45°, 4,24 m). Sienos 40 cm, pertvaros 12 cm, aukštas 2,80 m. Stogas – keturšlaitis 30°, karnizas 50 cm; juostiniai pamatai.',
-    'Grynasis kontūras sudarytas rankomis: kiekviena kraštinės atkarpa pastumta per pusę TOS atkarpos sienos storio. Svetainės pietinė kraštinė yra dalinai pertvara (12 cm), dalinai išorinė siena (40 cm) – todėl grynajame kontūre yra laiptelis ties x = 680 (T65 – programa visai kraštinei taiko vieną storį pagal vidurio tašką).',
+    'Grynasis kontūras sudarytas rankomis: kiekviena kraštinės atkarpa pastumta per pusę TOS atkarpos sienos storio. Svetainės pietinė kraštinė yra dalinai pertvara (12 cm), dalinai išorinė siena (40 cm) – todėl grynajame kontūre yra laiptelis ties x = 680 (T65 ištaisyta: programa kraštinę dalija į atkarpas pagal tikras sienas; anksčiau visai kraštinei imdavo vieną storį pagal vidurio tašką – 31,45 m²).',
     'Pertvarų ir apdailos plotai – pagal laisvą sienos ilgį / grynąjį perimetrą (tarp sienų paviršių). Išorinės sienos mūras – ašių metodu (kampai vieną kartą), fasadas ir cokolis – išorinio paviršiaus perimetru.',
     'Programos deklaruotos prielaidos, naudotos ta pačia konstanta: PAR-04 = plotas iki ašių × 1,6; viršutinio aukšto sienų aukštis + 25 cm; sąramos = angos plotis + 0,5 m; tinkuojama 0,5 dažomų sienų (T71); stogo konstrukcijos eilutėje – 75 % STO kainos (CED-11); šiltinimo storiai – mažiausi, kuriems U ≤ U(A++).',
     'Energijoje atitvarų plotai – programos konvencija (sienų ašys × (aukštas + perdanga), grindys ir šalto stogo perdanga × 1,1 – ašių plotas). C1, C2, Kers – STR 2.01.02:2016 2 priedo mėnesinis balansas, perrašytas nepriklausomai; vidinių išsiskyrimų ir sistemų prielaidos – kaip programos (žr. _ranka-b.js).',
@@ -124,7 +124,7 @@ module.exports = {
     { k: 'gyv', label: 'Gyvenamasis plotas', v: gyv, unit: 'm²', get: 'A.gyv', f: 'svetainė + miegamasis' },
     { k: 'pag', label: 'Pagalbinis plotas', v: pag, unit: 'm²', get: 'A.pag', f: 'virtuvė + koridorius + vonia' },
     { k: 'r-k1', label: 'Virtuvė – grynasis plotas', v: NET.k1.a, unit: 'm²', get: rm('k1'), f: '3,74 × 4,74' },
-    { k: 'r-k2', label: 'Svetainė (su įstriža siena) – grynasis plotas', v: NET.k2.a, unit: 'm²', get: rm('k2'), known: 'T65', f: `7,74 × 4,60 − 2,883²/2 + laiptelis 2,74 × 0,14; jei visa pietinė kraštinė išorinė – ${k2prog.toFixed(3)}` },
+    { k: 'r-k2', label: 'Svetainė (su įstriža siena) – grynasis plotas', v: NET.k2.a, unit: 'm²', get: rm('k2'), f: `7,74 × 4,60 − 2,883²/2 + laiptelis 2,74 × 0,14; jei visa pietinė kraštinė išorinė – ${k2prog.toFixed(3)}` },
     { k: 'r-k3', label: 'Koridorius – grynasis plotas', v: NET.k3.a, unit: 'm²', get: rm('k3'), f: '6,60 × 1,38' },
     { k: 'r-k4', label: 'Miegamasis – grynasis plotas', v: NET.k4.a, unit: 'm²', get: rm('k4'), f: '3,74 × 3,24' },
     { k: 'r-k5', label: 'Vonia – grynasis plotas', v: NET.k5.a, unit: 'm²', get: rm('k5'), f: '2,74 × 3,24' },

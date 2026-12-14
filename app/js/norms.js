@@ -55,9 +55,26 @@
   // T32 / V2-E2: statybinis plotas (levelGross) – core/areas.js
   /** Grynasis kambario plotis, cm (T68): trumpiausia grynojo kontūro (vidiniai sienų paviršiai – core/areas.js netPolygon;
    *  išorinė siena atimama per pusę išorinės, vidinė – per pusę vidinės storio) gabarito kraštinė. Išsigimusiam kontūrui – kaip anksčiau. */
+  /** T65: grynojo kontūro vidinio ilgio mediana kertant jį 41 linija statmenai ašiai ax (0 – ilgis x kryptimi). Kontūre su
+   *  laipteliu (kraštinė dalinai prie storesnės sienos) gabaritas būtų platesnis už daugumą patalpos – mediana rodo tikrąjį plotį. */
+  function scanMedian(q, b, ax) {
+    const lo = ax ? b.x0 : b.y0, span = ax ? b.w : b.h, L = [];
+    for (let k = 1; k <= 41; k++) {
+      const c = lo + (span * k) / 42, xs = [];
+      q.forEach((A, i) => {
+        const B = q[(i + 1) % q.length], a = ax ? A[0] : A[1], bb = ax ? B[0] : B[1];
+        if ((a <= c) !== (bb <= c)) { const t = (c - a) / (bb - a); xs.push(ax ? A[1] + (B[1] - A[1]) * t : A[0] + (B[0] - A[0]) * t); }
+      });
+      xs.sort((u, v) => u - v);
+      let s = 0; for (let j = 0; j + 1 < xs.length; j += 2) s += xs[j + 1] - xs[j];
+      L.push(s);
+    }
+    L.sort((u, v) => u - v);
+    return L[20];
+  }
   function netWidth(p, r) {
     const q = CA.netPolygon ? CA.netPolygon(p, r) : null;
-    if (q && q.length >= 3) { const bq = G.bbox(q); return Math.min(bq.w, bq.h); }
+    if (q && q.length >= 3) { const bq = G.bbox(q); return q.length > 4 ? Math.min(scanMedian(q, bq, 0), scanMedian(q, bq, 1)) : Math.min(bq.w, bq.h); }
     const b = G.bbox(r.pts);
     return Math.min(b.w, b.h) - (p.settings.intWall || 12);
   }

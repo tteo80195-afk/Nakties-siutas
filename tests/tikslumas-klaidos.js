@@ -4,6 +4,8 @@
 //      view3d.js = cat parts3d/*.js (perkurtas).
 //  T76 funkcinis: 29 šablonai – sąmata, plotai, normos, energija, konstrukcijos, PDF (pilnas, klientui, PP) – N.errors tuščias;
 //      N.reportError kaupia įrašą.
+//  T65: laiptų anga kertama su kiekvieno kambario grynuoju kontūru; kambario kraštinė dalijama į atkarpas pagal tikras sienas;
+//      normų grynasis plotis kontūrui su laipteliu – pagal daugumą kontūro (rankiniai atsakymai – žemiau prie P1…P4).
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -98,7 +100,58 @@ function emptyCatches() {
   chk(res.fails.length === 0, 'be išimčių / PDF sugeneruoti' + (res.fails.length ? ': ' + res.fails.slice(0, 5).join('; ') : ''));
   chk(res.errors.length === 0, `N.errors po 29 šablonų, sąmatos, normų ir PDF tuščias (${res.errors.length})${res.errors.length ? ': ' + res.errors.slice(0, 5).join('; ') : ''}`);
 
-  /* T65_PLACEHOLDER */
+  /* ---------- T65: laiptų anga ir kraštinės atkarpos (core/areas.js) ----------
+     Rankiniai atsakymai (ašys, cm; išorinės sienos 40 cm – pusė 20, pertvaros 12 cm – pusė 6):
+     P1 2 aukštai, kambariai 0…600 ir 600…1200 × 0…600 abiejuose; tiesūs laiptai 1,00 × 3,60 m 1 a., pasukti 90°,
+        centras (630, 150) → anga x 450…810, y 100…200. 2 a. grynieji kontūrai: kairysis x 20…594, dešinysis x 606…1180, y 20…580
+        → be angos 5,74 × 5,60 = 32,144 m². Anga kertama su kiekvieno grynuoju kontūru: kairysis (594 − 450) × 100 = 1,44 m²,
+        dešinysis (810 − 606) × 100 = 2,04 m² → 30,704 ir 30,104 m² (buvo 32,144 ir 28,544 – visa 3,6 m² iš to, kur centras).
+        Suma 60,808 = 60,688 + 0,12: angos dalis po 12 cm pertvara (0,12 × 1,00) nė vieno kambario grynajam plotui nepriklausė.
+     P2 tas pats, laiptai nepasukti, centras ant ribos (600, 300) → anga x 550…650, y 120…480: abiem (594 − 550) × 360 =
+        1,584 m² → po 30,560 m².
+     P3 L forma: svetainė 0…1000 × 0…500, kambarys 0…600 × 500…900. Svetainės pietinė kraštinė y = 500: x 0…600 – pertvara (6),
+        x 600…1000 – išorinė siena (20). Laiptelis ties x = 580 (išorinės sienos x = 600 vidinis paviršius) →
+        grynasis kontūras (20,20) (980,20) (980,480) (580,480) (580,494) (20,494): 9,60 × 4,74 − 4,00 × 0,14 = 44,944 m²
+        (buvo 45,504 – visa kraštinė pertvara pagal vidurio tašką x = 500). Kambarys: 5,60 × 3,74 = 20,944 m² (nesikeičia).
+        Tas pats su atvirkštine svetainės viršūnių tvarka.
+     P4 miegamasis 0…280 × 0…600, rytinė kraštinė: y 0…400 išorinė, y 400…600 – pertvara su kambariu 280…700 × 400…600.
+        Grynasis plotis 280 − 20 − 20 = 2,40 m (laiptelis iki x = 274 tik ties pertvara) – normų „plotis ~2,4 m“, ne gabaritas 2,54. */
+  console.log('T65 – laiptų anga ant patalpų ribos ir kraštinės atkarpos');
+  const t65 = await pg.evaluate(() => {
+    const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const mk = (levels, rooms, more) => {
+      const p = N.newProject('T65');
+      p.levels = levels.map((l) => ({ idx: l, height: 280, slab: 30 }));
+      rooms.forEach(([id, level, type, pts]) => p.rooms.push({ id, level, type, name: id, pts }));
+      p.settings.extWall = 40; p.settings.intWall = 12;
+      if (more) more(p);
+      return N.normalize(p);
+    };
+    const net = (p, id) => N.Core.areas.netArea(p, p.rooms.find((r) => r.id === id));
+    const two = (st) => mk([0, 1], [['a', 0, 'living', R(0, 0, 600, 600)], ['b', 0, 'kitchen', R(600, 0, 1200, 600)], ['c', 1, 'bedroom', R(0, 0, 600, 600)], ['d', 1, 'bedroom', R(600, 0, 1200, 600)]],
+      (p) => p.items.push(Object.assign({ id: 'st0', level: 0, cat: 'stairs-straight', color: '#c9a27a' }, st)));
+    const p1 = two({ x: 630, y: 150, rot: 90 }), p2 = two({ x: 600, y: 300, rot: 0 }), p0 = two({ x: 300, y: 300, rot: 0 });
+    const L = (rev) => mk([0], [['k', 0, 'living', rev ? R(0, 0, 1000, 500).reverse() : R(0, 0, 1000, 500)], ['m', 0, 'bedroom', R(0, 500, 600, 900)]]);
+    const p3 = L(false), p3r = L(true);
+    const p4 = mk([0], [['n', 0, 'bedroom', R(0, 0, 280, 600)], ['o', 0, 'office', R(280, 400, 700, 600)]]);
+    const w4 = (N.Norms.check(p4) || []).find((x) => x.code === 'width' && x.roomId === 'n');
+    return {
+      p1: [net(p1, 'c'), net(p1, 'd')], p2: [net(p2, 'c'), net(p2, 'd')], p0: [net(p0, 'c'), net(p0, 'd')],
+      p3: [net(p3, 'k'), net(p3, 'm')], p3r: net(p3r, 'k'),
+      q3: N.Core.areas.netPolygon(p3, p3.rooms.find((r) => r.id === 'k')).length,
+      q4: N.Core.areas.netPolygon(p4, p4.rooms.find((r) => r.id === 'n')).length, w4: w4 ? w4.text || w4.title : null,
+    };
+  });
+  const f3 = (v) => (Number.isFinite(v) ? v.toFixed(3) : String(v));
+  chk(near(t65.p1[0], 30.704, 0.006) && near(t65.p1[1], 30.104, 0.006), `P1 anga 1 × 3,6 m ant ribos (60 % dešinėje): ${f3(t65.p1[0])} / ${f3(t65.p1[1])} m² (laukta 30,704 / 30,104; buvo 32,144 / 28,544)`);
+  chk(near(t65.p1[0] + t65.p1[1], 60.808, 0.01), `P1 suma ${f3(t65.p1[0] + t65.p1[1])} m² = 2 × 32,144 − 3,6 + 0,12 (dalis po pertvara)`);
+  chk(near(t65.p2[0], 30.56, 0.006) && near(t65.p2[1], 30.56, 0.006), `P2 anga centre ant ribos: ${f3(t65.p2[0])} / ${f3(t65.p2[1])} m² (laukta po 30,560)`);
+  chk(near(t65.p0[0], 32.144 - 3.6, 0.006) && near(t65.p0[1], 32.144, 0.006), `anga visa viename kambaryje: ${f3(t65.p0[0])} / ${f3(t65.p0[1])} m² (laukta 28,544 / 32,144 – kaip anksčiau)`);
+  chk(near(t65.p3[0], 44.944, 0.006), `P3 svetainė su kraštine pertvara + išorinė siena: ${f3(t65.p3[0])} m² (laukta 44,944; buvo 45,504)`);
+  chk(t65.q3 === 6, `P3 grynajame kontūre laiptelis (6 viršūnės): ${t65.q3}`);
+  chk(near(t65.p3r, 44.944, 0.006), `P3 atvirkštinė viršūnių tvarka: ${f3(t65.p3r)} m² (laukta 44,944)`);
+  chk(t65.q4 === 6 && /~2,4 m/.test(t65.w4 || ''), `P4 siauro miegamojo plotis pagal daugumą kontūro, ne gabaritą: ${t65.w4} (kontūro viršūnių ${t65.q4})`);
+  chk(near(t65.p3[1], 20.944, 0.006), `P3 gretimas kambarys nesikeičia: ${f3(t65.p3[1])} m² (laukta 20,944)`);
 
   chk(perr.length === 0, `puslapio klaidų nėra (${perr.length})${perr.length ? ': ' + perr.slice(0, 3).join('; ') : ''}`);
   await b.close(); srv.close();
