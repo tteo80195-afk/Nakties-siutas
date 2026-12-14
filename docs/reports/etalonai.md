@@ -1,6 +1,6 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 11:18 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 11:30 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
 **Suvestinė:** 236 sutampa, 61 žinomų radinių (laukia taisymo), 0 naujų nukrypimų.
 

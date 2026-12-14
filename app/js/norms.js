@@ -787,7 +787,7 @@
     Cm: 165, // kJ/(m²·K) – šiluminė talpa (pavyzdinis skaičiavimas kainų pokalbio dokumente; STR lentelė nepatikrinta)
     light: 3, // kWh/(m²·metai) apšvietimas (kainų pokalbio pavyzdys; STR 36 p. formulė nepatikrinta)
     // atskaitinis (norminis) pastatas C1 vardikliui: 3 lentelė, C klasė, gyvenamieji (kainų pokalbio „Teisės aktų patikra“), ΔU_tb 0,05, n50 2,0 (10 lent.), be rekuperacijos;
-    // šildymo energija × fN.PRn 1,3 (2.18 lent. 54 eil.) / ηN 0,90 (prielaida – kaip karšto vandens 2.20 lent.), apšvietimas × 2,3
+    // šildymo energija × fN.PRn 1,3 (2.18 lent. 54 eil.) / ηN.hs 0,90 (2 priedo 2.48 lentelės 1 eil., vienbučiai; 71 p. (2.567)); norminis pastatas – U(C,B) iš 3 lentelės (2 priedo 6 p.), apšvietimas × 2,3
     refC: { wall: 0.20, roof: 0.16, floor: 0.25, win: 1.6, door: 1.6, dU: 0.05, n50: 2.0, eta: 0.90 },
     n50Model: { recup: 0.6, natural: 1.0 }, // programos prielaida: su rekuperacija – sandarus namas, be jos – natūralus vėdinimas
   };
@@ -1143,6 +1143,8 @@
       gridK += (eH + eW + eF) * (1 - sh); pvK += (eH + eW + eF) * sh;
     });
     // C1 = Q_PRn(H+V+L) / Q_N.PRn(H+V+L) (2 priedo 81 p.)
+    // TK-501: 81 p. (2.600)–(2.604) – santykis su norminiu pastatu galioja tik kai jis ≤ 1 (A++…B); C1 > 1 STR skaičiuoja per atskaitinį
+    // pastatą (2 lentelės U_R, ηR.hs 0,80, fR.PRn.H 1,2 – 2.48 lentelė): C1 = 1 + (Q − Q_N) / (Q_R.H − Q_N.H). Programoje – tas pats santykis (prielaida – tikslinama).
     const QPRn = pHVL + (isEl ? 0 : (Qh / HS.eff) * fpF);
     const QNPRn = (BR.Q / RC.eta) * STR_A.fp.norm + lightE * STR_A.fp.el;
     const C1 = QPRn / Math.max(1e-6, QNPRn);
@@ -1150,6 +1152,8 @@
     // C2 = Q_PRn(karštas vanduo) / Q_N.PRn(karštas vanduo) (82 p., 2.132: norminė įranga η 0,90, f 1,3)
     const C2 = (pW + (isEl ? 0 : (QhwS / HS.effW) * fpF)) / ((QhwS / STR_A.hwRef.eta) * STR_A.hwRef.fp);
     // Kers (89 p., 2.613 – paveikslas; apytiksliai): atsinaujinanti / neatsinaujinanti pirminė energija šildymui, karštam vandeniui ir ventiliatoriams
+    // TK-502: (2.613) vardiklis – tik šildymo ΣQ_PRn.H, vėdinimo elektros (be AEI dalies) ir vėsinimo neatsinaujinanti energija; karšto vandens
+    // čia neturėtų būti, o skaitiklis mažinamas „nenaudingai“ sunaudota AEI Q_PRr(H) (2.614). Programoje vardiklyje yra ir karštas vanduo – Kers mažesnis (atsargu).
     const fuK = isEl ? 0 : Qh / HS.eff + QhwS / HS.effW;
     const ambK = hp ? Qh * (1 - 1 / HS.eff) + (HS.effW > 1 ? QhwS * (1 - 1 / HS.effW) : 0) : 0;
     const renP = ambK + gridK * STR_A.fpr.el + pvK * STR_A.fpr.pv + fuK * frF;
