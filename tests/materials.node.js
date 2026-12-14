@@ -263,6 +263,14 @@ for (const [id, slots] of TABLE) {
   if ((r.pbr.set || proc) && scale) docPbr++;
 }
 
+/* ---------- dažų spalvų paletė (data/materials/paint-colours.json) ir atspalviai „<id>~rrggbb“ ---------- */
+const PC = readJson(path.join(MDIR, 'paint-colours.json'));
+chk(JSON.stringify(PC.colours) === JSON.stringify(canon(MD.paints)), 'paint-colours.json = materials-data.js paletė');
+chk(PC.colours.length >= 55 && PC.colours.length <= 65 && new Set(PC.colours.map((c) => c.hex)).size === PC.colours.length && PC.colours.every((c) => /^≈ (NCS|RAL) /.test(c.ref)) && PC.license === 'own', '~60 spalvų, HEX unikalūs, NCS / RAL pažymėti „≈“ (apytiksliai), licencija own', PC.colours.length);
+const tid = M.tintId('paint-white~123456', '#A1B2C3'), tr = M.ofLegacy(tid), tb = M.ofLegacy('paint-white');
+chk(tid === 'paint-white~a1b2c3' && tr && tr.color === '#a1b2c3' && tr.build.price.code === tb.build.price.code && M.pricePerM2(tr.id) === M.pricePerM2(tb.id) && M.tintBase(tid) === 'paint-white', 'atspalvis: ta pati medžiaga ir kaina, kita spalva', tr && { id: tr.id, color: tr.color });
+chk(!M.all().some((r) => /~/.test(r.id)) && M.coverage().extra.length === 0, 'atspalviai į katalogą (all) nepatenka');
+
 /* ---------- PBR / tikras mastelis (duomenys; renderyje – tests/ren-mastelis.js) ---------- */
 chk(JSON.stringify(M.tileMM({ id: 'fl-tile-light', tex: 'tile' })) === '[600,600]', 'MAT-FLR-TILE-60 (fl-tile-light): plytelė 600×600 mm');
 chk(M.boardMM({ id: 'fl-oak-1strip', tex: 'wood' }) === 180, 'MAT-FLR-OAK-1S (fl-oak-1strip): lenta 180 mm');

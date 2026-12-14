@@ -166,7 +166,9 @@
     let h = btn ? `<div class="row mp-bulk" data-mp-bulk="${attr}">${btn}</div>` : '';
     if (pending && pending.attr === attr && pending.room === r0.id) {
       const m = N.MAT[pending.id], d = pending.delta;
-      h += `<div class="mp-confirm" data-mp-confirm="${attr}"><p>${esc(t('Pritaikyti „{m}“ {n} patalpoms?', { m: m ? m.short || m.name : pending.id, n: pending.rooms.length }))} <b class="mp-delta">${esc(t('Sąmatos pokytis: {d}', { d: (d > 0.5 ? '+' : d < -0.5 ? '−' : '±') + money(Math.abs(d)) }))}</b></p>` +
+      const n = pending.rooms.length, F = ['Pritaikyti „{m}“ {n} patalpai?', 'Pritaikyti „{m}“ {n} patalpoms?', 'Pritaikyti „{m}“ {n} patalpų?'];
+      const q = N.tp ? N.tp(n, F, { m: m ? m.short || m.name : pending.id, n }) : t(F[1], { m: m ? m.short || m.name : pending.id, n });
+      h += `<div class="mp-confirm" data-mp-confirm="${attr}"><p>${esc(q)} <b class="mp-delta">${esc(t('Sąmatos pokytis: {d}', { d: (d > 0.5 ? '+' : d < -0.5 ? '−' : '±') + money(Math.abs(d)) }))}</b></p>` +
         `<div class="row"><button class="btn sm pri" data-mpbulkok="1">${esc(t('Taikyti'))}</button><button class="btn sm" data-mpbulkno="1">${esc(t('Atšaukti'))}</button></div></div>`;
     }
     return h;
@@ -183,7 +185,8 @@
       const f = FIELD[pending.attr], ids = new Set(pending.rooms), n = pending.rooms.length;
       A.p.rooms.forEach((r) => { if (ids.has(r.id)) setOf(r, f, pending.id); });
       pending = null;
-      if (A.toast) A.toast(t('Pritaikyta {n} patalpoms. Atšaukti – Ctrl+Z.', { n }));
+      const F = ['Pritaikyta {n} patalpai. Atšaukti – Ctrl+Z.', 'Pritaikyta {n} patalpoms. Atšaukti – Ctrl+Z.', 'Pritaikyta {n} patalpų. Atšaukti – Ctrl+Z.'];
+      if (A.toast) A.toast(N.tp ? N.tp(n, F, { n }) : t(F[1], { n }));
       return A.commit();
     }
     if (!r0 || A.locked) return;

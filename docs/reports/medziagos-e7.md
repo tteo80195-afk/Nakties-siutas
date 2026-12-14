@@ -65,3 +65,16 @@
   - golden 29/29.
 
 ![Parduotuvės apdaila parinkiklyje](medziagos-e7-parduotuve.png)
+
+## Taikyti visiems, dažų spalvos (4 dalis)
+- **Taikyti visiems.** Po grindų, sienų, plytelių ir lubų parinkikliu yra mygtukai: „Visiems kambariams (n)“, „Visiems „<tipas>“ (n)“ (rodomas, kai yra kitų to tipo patalpų) ir „Visoms šlapioms patalpoms (n)“ (ne lubos).
+  - Paspaudus rodomas patvirtinimas su **sąmatos pokyčiu**, apskaičiuotu iš klono (`N.Core.derive(q).cost`). „Taikyti“ visas patalpas pakeičia vienu `N.App.commit()` – vienas Ctrl+Z.
+  - Testas (seimos-100, grindys): parodytas pokytis 145 € = tikras pokytis; vienas atšaukimas atstato visas patalpas.
+- **Dažų spalva** (lizdai wall.in ir ceiling):
+  - 60 spalvų paletė `data/materials/paint-colours.json` (projekto duomenys, own), NCS / RAL atitikmenys pažymėti „≈“ ir „apytiksliai – prielaida, tikslinama“;
+  - savas HEX ir „Naudotos neseniai“ (8, localStorage).
+  - Spalva saugoma kaip atspalvis „<medžiaga>~rrggbb“: ta pati medžiaga, kodas ir kaina, kita spalva. Sąmata nepasikeičia (testas: suma ta pati), 3D – nauja spalva.
+  - Įkeliant projektą ir atšaukiant atspalviai atkuriami į N.MAT (`N.MatPicker.ensure`); kataloguose atskirai nerodomi.
+- **Ženkliukas.** „parduotuvė“ – bendras `N.UI.badge('shop')` (.bdg-shop); savas spalvos taisyklės pašalintos, liko tik išdėstymas.
+
+![Dažų spalvos ir „Taikyti visiems“](medziagos-e7-dazai.png)

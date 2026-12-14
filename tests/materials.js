@@ -194,8 +194,10 @@ const srv = http.createServer((q, s) => {
   await pg.click('[data-step="finish"]').catch(() => {});
   await pg.waitForTimeout(600);
   const bk0 = await pg.evaluate(() => {
-    const A = N.App, rs = A.p.rooms.filter((r) => r.type === 'bedroom' || r.type === 'kids');
-    const r = A.p.rooms.find((q) => q.type === 'bedroom') || rs[0];
+    const A = N.App, cnt = {};
+    A.p.rooms.filter((q) => !N.isOutdoor(q)).forEach((q) => (cnt[q.type] = (cnt[q.type] || 0) + 1));
+    const ty = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || (a === 'bedroom' ? -1 : 1))[0]; // tipas su daugiausia patalpų (pvz. miegamieji)
+    const r = A.p.rooms.find((q) => q.type === ty);
     A.select({ kind: 'room', id: r.id });
     return { room: r.id, type: r.type, n: A.p.rooms.filter((q) => q.type === r.type).length, undo: A.hist.u.length };
   });
@@ -241,10 +243,10 @@ const srv = http.createServer((q, s) => {
     const A = N.App, r = A.p.rooms.find((q) => q.id === rid), m = N.MAT[r.wall], M = N.Core.materials;
     let in3d = false;
     if (A.v3) { A.v3.rebuild(); A.v3.root.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.map && o.material.map === N._matOf(r.wall).map) in3d = true; }); }
-    return { wall: r.wall, color: m && m.color, base: M.tintBase(r.wall), total: N.estimate(A.p).total, rec: !!M.ofLegacy(r.wall), price: m && m.price, in3d, recent: N.MatPicker.recent()[0] };
+    return { wall: r.wall, color: m && m.color, base: M.tintBase(r.wall), total: N.estimate(A.p).total, rec: !!M.ofLegacy(r.wall), price: m && m.price, in3d, v3: !!A.v3, recent: N.MatPicker.recent()[0] };
   }, [pc0.room, sage.hex]);
   U(pc1.color === sage.hex && pc1.base === pc0.wall && pc1.rec && Math.abs(pc1.total - pc0.total) < 0.01 && pc1.recent === sage.hex, `paletės spalva „${sage.name}“ → siena: ta pati medžiaga (${pc0.wall}), kaina nepasikeitė, naudotos neseniai`, pc1);
-  U(!pc1.v3 && true || pc1.in3d, '3D: sienos su nauja spalva');
+  U(!pc1.v3 || pc1.in3d, '3D: sienos su nauja spalva', pc1);
   // savas HEX lubos
   await pg.fill('#panel [data-mphexin="setceil"]', '#A1B2C3');
   await pg.click('#panel [data-mphex="setceil"]');
