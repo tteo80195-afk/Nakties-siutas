@@ -4,6 +4,40 @@ Rašo „Tikslumo darbininkas“ (antra Code sesija), šaka `tikslumas` (iš `na
 Principas: kiekvienas skaičius įrodomas nepriklausomu rankiniu skaičiavimu arba invariantu; nukrypimas > 1 % – klaida;
 kiekvienam radiniui – regresijos testas.
 
+## Santrauka savininkui (2026-12-14 ~14:20 UTC)
+
+**Kas patikrinta (visi testai – `tests/check.sh`, žali):**
+- **6 rankiniai etalonai** (L forma su įstriža siena, du aukštai su poslinkiu, rūsys, mansarda, L virtuvė su sala, sklypas su tvora, baseinu ir šlaitu) –
+  nepriklausomas skaičiavimas be programos kodo: STR plotai, sienos, perdangos, stogas, pamatai, betonas ir armatūra, apdaila, langai ir durys, visa sąmata,
+  energija (C1, C2, Kers, šilumos nuostoliai). **483 patikros sutampa, 0 žinomų radinių, 0 nukrypimų > 1 %.**
+- **Invariantai** 29 šablonuose + 9 projektuose + 50 generatoriaus variantų: viena kaina (UI, PDF, XLSX, CSV, simuliacija), vienas plotas (UI, PDF, XLSX, IFC, DXF),
+  plano kiekiai = sąmata (poliai, rozetės, šviestuvai, langai, laiptai), joks kodas be kainos nedingsta, normų 3 būsenos, balansas, determinizmas, lokalumas, geometrija –
+  **0 pažeidimų**, visos tyčinės klaidos pagaunamos (9/9 ir 13/13).
+- **Konstrukcijos:** 7 kontroliniai namai su rankiniais tarpatramių, sijų, kolonų ir pamatų skaičiavimais (134 sutampa); tarpatramiai visuose aukštuose.
+- **Vienetai, PVM, apvalinimas** – visi dokumentai „su PVM“, pakuotės aukštyn be slankiojo kablelio klaidų, eilučių sumos = „Iš viso“.
+
+**Kas ištaisyta:** visi patvirtinti kainų pokalbio radiniai T42–T76 ir ~60 naujų tikslumo radinių (TK-1xx…7xx) – lentelės žemiau. Svarbiausi:
+dvigubi pamatai rūsio name (40 → 18 m), frontonai mūre, pertvaros ir apdaila pagal tikrus paviršius, virtuvės spintelė 475 → 154 €, stogo plotas be dvigubo L kampo,
+mansardos gegnės, sąmata nebepriklauso nuo patalpų tvarkos, „be PVM“ dokumentuose (klientas galėjo pridėti 21 % antrą kartą), kolonos ir sijos pagal apkrovą.
+
+**Suma nuo E0: +7,05 %** (29 šablonai): +4,87 % – grafiko priedai įtraukti į sąmatą (ne kiekių augimas, dubliavimo nėra), +4,35 % – g/b lubų perdanga
+po šlaitiniu stogu (Jūsų sprendimas T77), +0,43 % – HST rėmo kaina (prielaida), −2,61 % – kiekių tikslumo korekcijos.
+
+**Likusios prielaidos (tikslinti kainų pokalbyje):**
+| Kas | Dabar | Pastaba |
+|---|---|---|
+| TK-311 – aliuminio / medžio–aliuminio HST | LAN-05 (610 €/m²) × min(rėmų santykis; 1,6 / 1,5) | rinkos duomenys (UK) 1,5–2 × PVC; reikia LT gamintojų kainos |
+| APL-ZEM-01 – grunto kasimas, tranšėjos | 24 €/m³ (prices.js įvertis) | reikia kainų lapo eilutės; siauros tranšėjos €/m³ – atskirai |
+| GRF-SIL – laikinas šildymas | 0,3 €/(m²·d) × plotas × šildymo dienos (grafikas, kai < +5 °C ir namas uždarytas) | vid. ~4 300 €/namui (iki 11 440 € su-kabinetu-garazu, kai statyba per dvi žiemas); kalendorinė diena skaičiuojama vieną kartą; parametras `data/schedule/lt-vienbutis.json` temporaryHeating |
+| GRF-BRA – medžiagų brangimas | 0,3 %/mėn. × medžiagos × mėnesiai nuo pradžios iki etapo | vid. ~3 630 €/namui; 3,7 %/m. – kaimynų indeksai PL 3,8–6,2 %, LV ~2 %, EE 1,5–1,7 %; LT indekso (VDA) nerasta; parametras priceDrift.monthlyPct |
+| Konstrukcijų apkrovos, S355, ribų lentelės | `data/rules/structure/lt-konstrukcijos.json` | patvirtinti konstruktoriui (TK-606…611) |
+| Energija – A++ riba C1 < 0,30, TK-501…503 | STR 2.01.02 suvestinė 2026-01-01 | patvirtinti energetikos auditoriui (visų C1 ≤ 0,12 – klasė nekinta) |
+
+Priedų pradžios data – projekto grafiko pradžia arba fiksuota duomenų data (ne „šiandien“), todėl suma nepriklauso nuo atidarymo dienos (architekto B7).
+
+**Sprendimai savininkui:** **D3** – augalinis gruntas po namu šlaite: A (−218 € etalone) arba B (−419…−629 €, augalinio sluoksnio storis 0,2–0,3 m); šablonams 0 €.
+Išsamiai – skyrius „Sprendimas savininkui: D3“.
+
 ## Būsena (atnaujinama, 2026-12-14 ~13:40 UTC)
 
 | Sritis | Testas | Būsena |
