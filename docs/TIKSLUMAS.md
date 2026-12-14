@@ -8,8 +8,8 @@ kiekvienam radiniui – regresijos testas.
 
 | Sritis | Testas | Būsena |
 |---|---|---|
-| 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6**, 479 patikros: **471 sutampa**, 8 žinomi radiniai, 0 naujų nukrypimų (pradžioje 204 / 79); energija (C1, C2, Kers, H) visiems 6, betonas ir armatūra, visa sąmata (inžinerija, šviestuvai, turėklai – tik aritmetinė patikra) |
-| 2. Invariantai | `tests/tikslumas-invariantai.js` (38 projektai, 7 invariantai, 9/9 mutacijų), `tests/tikslumas-invariantai-2.js` (88 projektai: 29 šablonai + 9 projektai + 50 generatoriaus sėklų; I8 lokalumas, I9 geometrija; 13/13 mutacijų) | žali; TK-303 (determinizmas) – taisoma, TK-311 (HST lango profilis nekeičia kainos) – atviras |
+| 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6**, 479 patikros: **479 sutampa**, 0 žinomų radinių, 0 naujų nukrypimų (TK-701, 703–706 ištaisyti 2026-12-14) (pradžioje 204 / 79); energija (C1, C2, Kers, H) visiems 6, betonas ir armatūra, visa sąmata (inžinerija, šviestuvai, turėklai – tik aritmetinė patikra) |
+| 2. Invariantai | `tests/tikslumas-invariantai.js` (38 projektai, 7 invariantai, 9/9 mutacijų), `tests/tikslumas-invariantai-2.js` (88 projektai: 29 šablonai + 9 projektai + 50 generatoriaus sėklų; I8 lokalumas, I9 geometrija; 13/13 mutacijų) | žali; TK-303 (determinizmas) – taisoma, TK-311 (HST lango profilis nekeičia kainos) – ištaisyta (LAN-05 – PVC bazė × rėmų kainų santykis, prielaida – tikslinama; tests/tikslumas-likutis.js) |
 | 3. Radiniai T42–T76 | žr. lentelę „T42–T76 būsena“ | 36 ištaisyti (visi patvirtinti; šioje šakoje arba pagrindinio darbininko) |
 | 4. Konstrukcijos | `tests/tikslumas-konstrukcijos.js` (17/17), `tests/tikslumas-konstrukcijos-etalonai.js` (7 namai, 133 patikros: 119 sutampa, 14 žinomų), `tests/t34-tarpatramis.js` (22/22) | T44, T46, T67, T68, T69, T70, T75, TK-601, TK-602 ištaisyti; TK-603…611 – konstruktoriui |
 | 5. Vienetai ir apvalinimas | `tests/tikslumas-vienetai.js` (34/34) | TK-401…407 ištaisyti, TK-408…417 aprašyti |
@@ -110,6 +110,12 @@ balansas parašytas iš naujo). Iš `app/` nieko neimama.
 | TK-261 | Žemės darbai 50 cm tinkleliu | 17,93 → 14,735 m³ (25 cm suderintas tinklelis) | 14,738 | `tikslumas-zinarastis.js` |
 | TK-262 | Po namu su juostiniais pamatais žemė nenukasama iki grindų pagrindo | 0 → 49,795 m³; PAM-04 17,9 → 64,5 m³ | 64,53 | `tikslumas-zinarastis.js` |
 | TK-263 | Atraminių sienelių slenkstis atkarpų galuose | 23,2 → 22,6 m | 22,6 | `tikslumas-zinarastis.js` |
+| TK-706 | Tinkavimas – mūrinių kraštinių ilgio dalis × visas sienų plotas be visų angų | mansarda 63,0 → 60,4; l-virtuve 44,1 → 43,5; l-istriza 42,6 → 42,1 m² | 60,39 / 43,47 / 42,14 | `tikslumas-likutis.js` |
+| TK-705 | Rūsio g/b išorinės sienos tinkuojamos, mūrinės vidinės SIE-06 – ne | rusys 75,2 → 80,3 m² | 80,33 | `tikslumas-likutis.js` |
+| TK-704 | Dalinio rūsio juostinių pamatų gilinimo betonas žiniaraštyje 0 | rusys 10,98 → 12,42 m³ | 12,42 | `tikslumas-likutis.js` |
+| TK-703 | Monolitinės plokštės betonas 0,20 m³/m² (lentelė), ne D.slabs storis | 0,20 → 0,22 m³/m²; du-aukstai-poslinkis 31,8 → 32,36 m³ | 32,36 | `tikslumas-likutis.js` |
+| TK-701 | Uždaras keturšlaičio karnizas skaidytas į 3 ruožus | l-istriza STD-23 6 → 5 vnt. | 5 | `tikslumas-likutis.js` |
+| TK-311 | HST lango rėmas nekeitė kainos | du-aukstai-poslinkis HST aliuminis 4 623 → 10 765,86 € (PVC – 4 623 €); prielaida – LAN-05 PVC bazė × rėmų kainų santykis | – | `tikslumas-likutis.js` |
 | TK-112 | Dalinis rūsys: dalis be rūsio – „grindys virš lauko“, trūko Ψ | Henv 56,48 → 54,80; Kers 2,08 → 2,10 | 54,8 / 2,11 | `tikslumas-energija.js` |
 | TK-104 | Energijoje stogas iš coverRects (įstrižas kampas) | stogo U·A 8,57 → 9,02 W/K | 9,02 | `tikslumas-energija.js` |
 | TK-256 | Pastogės stogo gaubtas = planas / cos α | 110,95 → 89,89 m² (tinklelis 20 cm, −0,4 %) | 90,24 | `tikslumas-energija.js` |
@@ -146,12 +152,12 @@ Visų kiekių geometrijos taisymų bendras poveikis šablonų sąmatai: −0,80�
 | ID | Kas | Skaičiai | Būsena |
 |---|---|---|---|
 | TK-303 | Sąmata priklauso nuo patalpų ir daiktų tvarkos (inžinerija) | su-garazu-180 −2 049 € (−0,67 %) | taisoma |
-| TK-701 | l-istriza: lietvamzdžių išvadai (STD-23): rankinis 5 vnt, programa 6 vnt | +20 % (stogo etapas +0,2 %) | atviras – uždaras keturšlaičio karnizas 47,6 m skaidomas į 3 atvirus ruožus, ⌈ruožas ÷ 10⌉ kiekvienam (core/facade.js:417–431) |
+| TK-701 | l-istriza: lietvamzdžių išvadai (STD-23): rankinis 5 vnt, programa 6 vnt | +20 % → 0 | ištaisyta – uždaras karnizas (be frontonų, viršutinių kraštų ir sandūrų su siena) – vienas latako ruožas, ilgis = karnizų ilgis kaip STD-09 (core/facade.js gutters); 6 → 5 vnt. |
 | TK-702 | du-aukstai-poslinkis: g/b plokštė virš 1 a. dalies be 2 a.: rankinis 28 m², programa 14 m² | −50 % (sienų etapas −4,2 %) | ištaisyta (TK-310) – plotas = 1 a. − 2 a. (70 − 56), neatsižvelgiant, kad 14 m² 2 a. – konsolė už 1 a. ribų (core/structure.js:653–662) |
-| TK-703 | du-aukstai-poslinkis: monolitinės plokštės betonas žiniaraštyje: rankinis 0,22 m³/m², programa 0,20 m³/m² | −9 % | atviras – quantities.js:31 PER-01-MONO norma „~200 mm“, o D.slabs storis 300 − 80 = 220 mm |
-| TK-704 | rusys: juostinių pamatų betonas su rūsiu: rankinis 12,42 m³, programa 10,98 m³ | −11,6 % | atviras – su rūsiu – tipinis −1,50 skerspjūvis, gilinimo eilutės betonas 0, nors sąmatoje gilinama +20 cm (quantities.js:145–148) |
-| TK-705 | rusys: rūsio sienų tinkavimas: rankinis 80,33 m², programa 75,2 m² | −6,4 % | atviras – rūsio g/b išorinės sienos laikomos SIE-01 (tinkuojamos), vidinės – GK (netinkuojamos), nors sąmatoje SIE-06 (core/takeoff.js:507–512) |
-| TK-706 | mansarda, l-virtuve: tinkavimo plotas (T71): rankinis 60,39 / 43,47 m², programa 63,0 / 44,1 m² | +4,3 / +1,45 % | atviras – mūrinė dalis – kraštinių ilgio santykis × visas sienų plotas be VISŲ angų; pastogėje 1,2 m sienelės ir aukštos pertvaros sveriamos vienodai (core/takeoff.js:563–564) |
+| TK-703 | du-aukstai-poslinkis: monolitinės plokštės betonas žiniaraštyje: rankinis 0,22 m³/m², programa 0,20 m³/m² | −9 % → 0 | ištaisyta – betonas ir armatūra iš D.slabs (storis − grindų sluoksniai; quantities.js monoSlab): 31,8 → 32,36 m³, armatūra 1 604 → 1 654 kg |
+| TK-704 | rusys: juostinių pamatų betonas su rūsiu: rankinis 12,42 m³, programa 10,98 m³ | −11,6 % → 0 | ištaisyta – dalinio rūsio gilinimo eilutė (tag 'strip') – tipinis skerspjūvis iki gilinto pado − iki −1,50: +18 × 0,08 m³ |
+| TK-705 | rusys: rūsio sienų tinkavimas: rankinis 80,33 m², programa 75,2 m² | −6,4 % → 0 | ištaisyta – rūsyje išorinės sienos PAM-05 g/b (netinkuojamos), vidinės SIE-06 (tinkuojamos) (core/takeoff.js wallCode) |
+| TK-706 | mansarda, l-virtuve, l-istriza: tinkavimo plotas (T71): rankinis 60,39 / 43,47 / 42,14 m², programa 63,0 / 44,1 / 42,6 m² | +4,3 / +1,45 / +1,09 % → < 1 % | ištaisyta – Σ per grynojo kontūro kraštines prie mūrinių sienų (ilgis × aukštis, pastogėje iki nuožulnių lubų) − angos TOSE sienose × 0,5 (core/takeoff.js plasterOf) |
 | T71 / V2-E5 / TK-105 etalonuose | Rankinis skaičiavimas derinamas prie priimtų taisyklių (tinkavimas pagal medžiagą, lubų perdanga po stogu, lietvamzdžių išvadai) | – | etalonų agentas |
 
 ### Konstrukcijų rankiniai etalonai (TK-6xx)
