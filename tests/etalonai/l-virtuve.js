@@ -118,14 +118,14 @@ module.exports = {
     // --- virtuvė ir baldai ---
     { k: 'k-top', label: 'Stalviršių ilgis (L + sala)', v: (topL + topI) / 100, unit: 'm', get: `E.lines.filter(l=>l.id==='VIR-02').reduce((s,l)=>s+l.qty*l.mult,0)`, f: '(360 + 330 − 62) + 244 cm' },
     { k: 'k-mods', label: 'Virtuvės modulių skaičius', v: Object.values(mods).reduce((s, n) => s + n, 0), unit: 'vnt', get: `p.items.filter(it=>it.kg==='v0kit'&&it.km!=='stool'&&it.km!=='top').length`, f: '13 apatinių/aukštų + 5 viršutinės + 4 salos' },
-    { k: 'k-sum', label: 'Virtuvės kaina (planuotojas)', v: kitchen, unit: '€', get: `N.Kitchen.summary(p, ${KIT}).sum`, known: 'TK-258', f: 'Σ modulių (KAT dalys + montavimas) + stalviršiai 8,72 m × 150' },
-    { k: 'k-est', label: 'Virtuvės kaina sąmatoje (eilutės su virtuvės daiktais)', v: kitchen, unit: '€', get: `(()=>{const ids=${kitIds};return E.lines.filter(l=>l.stage==='furniture'&&l.b&&l.b.el.some(e=>ids.has(e.id))).reduce((s,l)=>s+l.t,0)})()`, known: 'TK-258', f: 'ta pati suma' },
+    { k: 'k-sum', label: 'Virtuvės kaina (planuotojas)', v: kitchen, unit: '€', get: `N.Kitchen.summary(p, ${KIT}).sum`, f: 'Σ modulių (KAT dalys + montavimas) + stalviršiai 8,72 m × 150' },
+    { k: 'k-est', label: 'Virtuvės kaina sąmatoje (eilutės su virtuvės daiktais)', v: kitchen, unit: '€', get: `(()=>{const ids=${kitIds};return E.lines.filter(l=>l.stage==='furniture'&&l.b&&l.b.el.some(e=>ids.has(e.id))).reduce((s,l)=>s+l.t,0)})()`, f: 'ta pati suma' },
     { k: 'k-one', label: 'Viena kaina: planuotojas − sąmata', v: 0, abs: 0.01, unit: '€', get: `(()=>{const ids=${kitIds};return N.Kitchen.summary(p, ${KIT}).sum - E.lines.filter(l=>l.stage==='furniture'&&l.b&&l.b.el.some(e=>ids.has(e.id))).reduce((s,l)=>s+l.t,0)})()`, f: '0' },
-    { k: 'k-b90', label: 'Salos 90 cm apatinė spintelė', v: KM.B90, unit: '€', get: `LT['KM-B90']`, known: 'TK-258', f: 'KAT-VIR-009 115 × 1,12 ≈ 129 + 25' },
+    { k: 'k-b90', label: 'Salos 90 cm apatinė spintelė', v: KM.B90, unit: '€', get: `LT['KM-B90']`, f: 'KAT-VIR-009 115 × 1,12 ≈ 129 + 25' },
     { k: 'k-app', label: 'Buitinė technika ir plautuvė (moduliai)', v: KM.H60D + KM.W60 + KM.S60 + KM.TO60 + KM.TF60 + KM.HD60, unit: '€', get: `['KM-H60D','KM-W60','KM-S60','KM-TO60','KM-TF60','KM-HD60'].reduce((s,k)=>s+(LT[k]||0),0)`, f: 'kaitlentė, indaplovė, plautuvė, orkaitė + MW, šaldytuvas, gartraukis' },
     { k: 'wardrobe', label: 'Spintos (BAL-03)', v: wardrobes, unit: '€', get: `LT['BAL-03']`, f: '2 m × 310 + 2,5 m × 310 × 1,25' },
     { k: 'stools', label: 'Baro kėdės', v: stools, unit: '€', get: `LT['BAL-25']`, f: '4 × 69' },
-    { k: 'c-furn', label: 'Sąmata: baldai ir įranga', v: furniture, unit: '€', get: stage('furniture'), known: 'TK-258', f: 'virtuvė + kėdės + spintos' },
+    { k: 'c-furn', label: 'Sąmata: baldai ir įranga', v: furniture, unit: '€', get: stage('furniture'), f: 'virtuvė + kėdės + spintos' },
     // --- elektra: planas = sąmata ---
     { k: 'el-sock', label: 'Rozetės: plane (pasiūlymas + 3 įdėtos) − sąmatoje', v: 0, abs: 0, unit: 'vnt', get: `(()=>{const E2=(N.Eng.view(p).elec||[]);return E2.filter(q=>q.t==='socket').length+p.items.filter(it=>(N.ITEMS[it.cat]||{}).price==='ELE-02').length-${ln('ELE-02')}})()`, f: '0' },
     { k: 'el-user', label: 'Vartotojo rozetės ir šviestuvai plane', v: 5, unit: 'vnt', get: `p.items.filter(it=>['ELE-02','ELE-04'].includes((N.ITEMS[it.cat]||{}).price)).length`, f: '3 rozetės + 2 pakabinami' },

@@ -264,8 +264,10 @@
     if (N.Terrain && ground.length) {
       const ew = N.Terrain.earthworks(p);
       const tB = B('žemės darbų tūris iš sklypo reljefo (aukščio taškai) ir grindų altitudės – Terrain.earthworks', [{ k: 'site' }, { k: 'level', li: g0 }]);
-      if (ew.cut >= 0.5) add('prep', 'PAM-04', +ew.cut.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas', b: tB });
-      if (ew.fill >= 0.5) add('prep', 'PAR-06', +ew.fill.toFixed(1), { b: tB });
+      // TK-262: kartu su žeme po namu (grindų pagrindas −45 cm; ew.house) – ew.cutAll / ew.fillAll
+      const eC = ew.cutAll != null ? ew.cutAll : ew.cut, eF = ew.fillAll != null ? ew.fillAll : ew.fill;
+      if (eC >= 0.5) add('prep', 'PAM-04', +eC.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas', b: tB });
+      if (eF >= 0.5) add('prep', 'PAR-06', +eF.toFixed(1), { b: tB });
       const ws = N.Terrain.wallSummary(p);
       if (ws.A >= 0.5) add('found', 'PAM-08', +ws.A.toFixed(1), { b: B(`atraminių sienelių ilgis ${nf(ws.L, 1)} m × vid. aukštis ${nf(ws.hAvg / 100)} m`, [{ k: 'site' }]), name: `Atraminės g/b sienelės (aukščių skirtumas > ${N.Terrain.info(p).ret} cm): ${N.fmtN(ws.L, 1)} m, vid. aukštis ${N.fmtN(ws.hAvg / 100, 2)} m, iki ${N.fmtN(ws.hMax / 100, 2)} m` });
       // pamatų gilinimas iki įšalo gylio / pakopiniai pamatai (CED-02)
