@@ -12,6 +12,14 @@
   N.PARTITIONS = { 'SIE-05': 'Gipso kartono pertvaros', 'SIE-06': 'Mūrinės pertvaros' };
   N.FOUNDATIONS = { 'PAM-01': 'Juostiniai pamatai', 'PAM-02': 'Šiltinta pamatų plokštė', 'PAM-03': 'Poliniai pamatai' };
   N.SLABS = { 'PER-01': 'Gelžbetoninė perdanga', 'PER-02': 'Medinė perdanga' };
+  /* T71: sąmatos prielaidos – vienoje vietoje. */
+  N.EST_RULES = {
+    // tinkuojama mūrinių sienų vidinio paviršiaus dalis – prielaida – tikslinama (buvo įrašyta formulėje „× 0,5“)
+    plasterShare: 0.5,
+    // vidinis paviršius tinkuojamas: mūrinės išorinės sienos (SIE-01…03) ir mūrinės pertvaros (SIE-06). GK pertvaros (SIE-05) ir medinis
+    // karkasas (SIE-04) netinkuojami – glaistomi; glaistymas jau sienų apdailos eilutėje (SAP-02 „Glaistymas ir dažymas“)
+    plastered: ['SIE-01', 'SIE-02', 'SIE-03', 'SIE-06'],
+  };
 
   /* Šiltinimas ir šildymas (agentas B). Numatytosios reikšmės = ankstesnis elgesys:
      FAS-01 – EPS 20 cm, kiti fasadai – akmens vata 20 cm (FAS-05), stogas 30 cm, grindys 15 cm (ŠPP – 30 cm). */
@@ -416,6 +424,31 @@
 
     /* Vidaus apdaila */
     const indoorRooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3);
+    // T71: kambario kraštinių ilgis, kurio siena tinkuojama (N.EST_RULES.plastered) – pagal levelGeom sienas su šiuo kambariu (rooms):
+    // išorinė – jos rinkinio konstrukcija (numatyta exterior.structure), vidinė laikanti – jos rinkinys arba SIE-06, pertvara – exterior.partition
+    const CWs = N.Core && N.Core.walls;
+    const wallCode = (w) => {
+      const A = CWs && w.asm ? CWs.asm(w.asm) : null;
+      if (w.ext) return (A && A.structure) || struct;
+      if (!N.isBearingWall(w)) return part;
+      return (A && A.bearing && (A.partition || A.structure)) || 'SIE-06';
+    };
+    const plasterOf = (r) => {
+      const n = r.pts.length, g = geo[r.level] || N.levelGeom(p, r.level);
+      let pl = 0, all = 0;
+      g.walls.forEach((w) => {
+        if (!bldg(w) || !(w.rooms || []).includes(r.id)) return;
+        const ok = N.EST_RULES.plastered.includes(wallCode(w));
+        for (let k = 0; k < n; k++) {
+          const A = r.pts[k], Bp = r.pts[(k + 1) % n], L = G.dist(A, Bp);
+          if (L < 1 || G.lineDist(A, Bp, w.a) > 1 || G.lineDist(A, Bp, w.b) > 1) continue;
+          const u = [(Bp[0] - A[0]) / L, (Bp[1] - A[1]) / L], sv = (v) => (v[0] - A[0]) * u[0] + (v[1] - A[1]) * u[1];
+          const ov = Math.min(Math.max(sv(w.a), sv(w.b)), L) - Math.max(Math.min(sv(w.a), sv(w.b)), 0);
+          if (ov > 0) { all += ov; if (ok) pl += ov; }
+        }
+      });
+      return { pl: pl / 100, all: all / 100, frac: all > 0 ? Math.min(1, pl / all) : 0 };
+    };
     indoorRooms.forEach((r) => {
       const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
       const L = lvl(r.level);
@@ -457,7 +490,8 @@
         add('interior', 'VON-06', +(area + per * 0.3).toFixed(1), { name: 'Hidroizoliacija – ' + nm, level: r.level, b: B(`${nm}: grindų plotas ${nf(area)} m² + perimetras ${nf(per)} m × 0,3 m užlaida ant sienų`, rEl) });
         wallA -= ta;
       }
-      if (part === 'SIE-06' || true) add('interior', 'SAP-01', +(wallA * 0.5).toFixed(1), { name: 'Sienų tinkavimas – ' + nm, level: r.level, b: B(`${nm}: (${wallTxt}${T.wet ? ' − plytelės' : ''}) × 0,5 (tinkuojama apie pusę sienų – prielaida, tikslinama)`, rEl) });
+      { const PL = plasterOf(r), PS = N.EST_RULES.plasterShare;
+        add('interior', 'SAP-01', +(wallA * PL.frac * PS).toFixed(1), { name: 'Sienų tinkavimas – ' + nm, level: r.level, b: B(`${nm}: (${wallTxt}${T.wet ? ' − plytelės' : ''}) × mūrinių sienų dalis ${nf(PL.frac)} (mūrinės ${nf(PL.pl)} m iš ${nf(PL.all)} m kraštinių; GK pertvaros ir medinis karkasas netinkuojami) × tinkuojama dalis ${nf(PS)} (prielaida – tikslinama)`, rEl) }); }
       // atskirai nudažytos sienos (r.sideMat, 3D dažymas): plotas proporcingas kraštinės ilgiui
       if (r.sideMat && wallA > 0) {
         const base = wallA;
