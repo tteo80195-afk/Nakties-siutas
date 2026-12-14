@@ -50,8 +50,20 @@ Regresija: viena-kaina 5/5, virtuve 30 virtuvių OK, virtuve-inzinerija 38/38 (0
 - UI: patalpos skydelis → „Gamintojų šeimos“ → šeima → 3–5 variantai su kaina → „Dėti“ → daikto skydelis (fasadai / durys, aukščiai, vidus su kainos pokyčiu, block variantai išjungti, taisyklės ir kainos eilutės).
 - IKEA komplektų patikra (be montavimo): PAX/BERGSBO 100×60×236 – IKEA 241 €, mūsų 213 € (−11,6 %); PAX/FLISBERGET 200×60×236 – 653 € / 466 € (−28,6 %). ±5 % nepasiekiama, kol lape nėra vidaus detalių (skersinių, lentynų) kainų – testas tai rodo kaip informaciją.
 
+## Papildymas: ENHET, vietinė rinka, gamyba pagal užsakymą; gyva peržiūra; METOD eilė ranka
+
+- Naujos šeimos (tas pats formatas, `data/products/*.json` → `products-data.js`, 123 skaičiai sutikrinti su lapu):
+  `ikea-enhet` (PS-02.1, linija), `vietine-vento` (Halmar VENTO, PS-03.1/03.2, linija), `gamyba-uzsakymu` (PS-03.3, €/m, „Reikia patikrinti“ → src `est`).
+  Kurių kainų lape nėra (ENHET 40/80 grindinės, durys ir rankenėlės; VENTO pakabinamos; MDF koeficientas) – eilutės „Trūksta kainos“ (0 €, src `missing`), sąmatoje nedingsta. Linijos pildymas pirmenybę teikia pločiams, kurių kaina lape yra.
+- Sofos, stalai ir kėdės (PS-05…07) – ne šeimos: S5 juos įkėlė kaip tikras katalogo prekes (`data/catalog/kat-papildymas.json`), antros kainų kopijos nedarau.
+- Gyva 3D peržiūra: `N.itemPreview(it, px)` (parts3d/d-furn.js, tas pats modelis ir matmenys kaip plane, be talpyklos) – šeimos bloke (mygtukas „Peržiūra“ prie kiekvieno varianto) ir daikto skydelyje; view3d.js perkurtas.
+- METOD modulių eilė ranka: daikto skydelyje „Modulių eilė“ – tempimas (HTML5 drag & drop) arba ◀ ▶; `core/runs.js move`, suma nesikeičia, kaina ta pati, rankinė eilė išlieka keičiant fasadus ar sieninių aukštį (keičiant ilgį / aukštą spintą – perskaičiuojama).
+- `tests/modulis-a.js` – 24/24; `viena-kaina` 5/5; `golden.js --check` 29/29.
+
+![METOD skydelis](modulis-a-metod.png)
+
 ### Likęs atotrūkis (silpniausi kriterijai)
 
-- **Interjero katalogas (3)**: šeimų tik 2 (METOD, PAX) iš 7 lape esančių; sofos (KIVIK, VIMLE), stalai (SKÅLSTA), kėdės ir ENHET / vietinės virtuvės dar neperkeltos į šeimas; nėra produktų nuotraukų ir tikrų 3D modelių (naudojami parametriniai „kitchen“ ir „wardrobe“).
-- **Produkto konfigūratorius (4)**: parametrai, variantai, taisyklės ir kaina veikia, bet gyvos 3D peržiūros konfigūratoriaus lange nėra (3D – tik pastačius plane); METOD modulių eilės ranka keisti negalima (keičiasi visa linija); stalčių, kampinių spintelių ir vidaus detalių kainų lape nėra.
+- **Interjero katalogas (3)**: šeimos – METOD, PAX, ENHET, VENTO, gamyba pagal užsakymą; sofos / stalai / kėdės – katalogo prekės (S5), be parametrinio konfigūratoriaus (KIVIK forma × audinys galėtų skaityti tas pačias KAT eilutes); nėra produktų nuotraukų ir tikrų 3D modelių (parametriniai „kitchen“, „wardrobe“).
+- **Produkto konfigūratorius (4)**: parametrai, variantai, taisyklės, kaina, gyva 3D peržiūra ir modulių eilė ranka veikia; peržiūra – statinis vaizdas (nesukama pele); stalčių, kampinių spintelių ir vidaus detalių kainų lape nėra; ENHET / VENTO dalies kainų nėra („Trūksta kainos“).
 - **Spintos (4)**: PAX stumdomų durų kainos lape nėra (rodoma „pagal užklausą“), vidaus detalės (skersinis, lentyna) – prielaidos; FLISBERGET komplekto patikra nesutampa (IKEA kaina su vidumi); kampinės PAX nėra.
