@@ -40,7 +40,7 @@ Rezultatas: sutampa 119, žinomi radiniai 14, klaidos 0 (iš 133).
 - Krovinio plotis – pusė gretimų laukų iš abiejų sijos pusių (tarp gretimų atramų AŠIŲ); daugiatarpatramė sija ant kolonų skaičiuojama kaip laisvai atremta (momentas ir įlinkis – atsargiai).
 - Kolona □100×100×5 (EN 10210-2, karštai formuotas: A = 18,7 cm², i = 3,86 cm), S235, klupumo kreivė a (α = 0,21), Lcr = 3,10 m (aukštas + perdanga, lankstiniai galai); apkrova – sijos atramos reakcija (tolydžios sijos vidurinės atramos koeficientas 1,25 / 1,10 / 1,143 esant 1 / 2 / 3 kolonoms) + kolonos virš jos + savasis svoris.
 - Perduodančioji sija po viršutinio aukšto laikančia siena: siena 12 cm mūras × 18 kN/m³ × 2,80 m + jos nešama viršutinė perdanga (pusė gretimų laukų) + apatinė perdanga, jei pagal programos trumpesnės krypties prielaidą ji remiasi į siją.
-- Pamatų PAM-01 ilgis – sienų ašimis (išorinių sienų ašinis perimetras + laikančių vidinių sienų ašinis ilgis; ašių metodas – sankirtos su išoriniais pamatais neatimamos).
+- Pamatų PAM-01 ilgis – išorinių sienų ašinis perimetras + laikančių vidinių sienų LAISVAS ilgis tarp išorinių sienų paviršių (sprendimas TK-101, docs/TIKSLUMAS.md: vidinė juosta remiasi į išorinę, sankirta neskaičiuojama dukart).
 - Sąramos SIE-07: ilgis = angos plotis + 0,5 m (≥ 25 cm atramos kiekvienoje pusėje, kai anga > 3 m – lt-konstrukcijos.json lintel.minBearing). Didelė anga – > 2,4 m.
 
 ## Namai
@@ -64,7 +64,7 @@ Rezultatas: sutampa 119, žinomi radiniai 14, klaidos 0 (iš 133).
 | k1 | lubų perdanga virš 1 a.: „Nepatikrinta: klojimo kryptis“ (trumpesnė ≤ ribos, kita > ribos) | true | true |  | sutampa |  |  |
 | k1 | 1 a.: išorinių (laikančių) sienų ilgis ašimis | 36 m | 36 m | 0 | sutampa |  | išorinės 2 × (10 + 8) = 36,0 m (visos laikančios) + vidinė 20,5 cm ≥ 15 cm – 8,0 m |
 | k1 | 1 a.: laikančių vidinių sienų ilgis | 8 m | 8 m | 0 | sutampa |  | išorinės 2 × (10 + 8) = 36,0 m (visos laikančios) + vidinė 20,5 cm ≥ 15 cm – 8,0 m |
-| k1 | PAM-01 juostiniai pamatai | 44 m | 44 m | 0 | sutampa |  | išorinis ašinis perimetras 2 × (10 + 8) = 36,0 m + laikanti vidinė 8,0 m = 44,0 m |
+| k1 | PAM-01 juostiniai pamatai | 43,6 m | 43,6 m | 0 | sutampa |  | išorinis ašinis perimetras 2 × (10 + 8) = 36,0 m + laikanti vidinė laisvas ilgis 8,0 − 2 × 0,20 = 7,6 m (TK-101) = 43,6 m |
 | k1 | SIE-07 sąramos Σ (anga + 0,5 m) | 8 m | 8 m | 0 | sutampa |  | (3,00 + 0,5) + (1,00 + 0,5) + vidinė laikanti (2,50 + 0,5) = 8,0 m |
 | k1 | anga 3 m – išorinė y = 8 m (lygiagreti perdangos klojimui – perdanga į ją nesiremia; ant jos remiasi gegnės): programa siūlo stipresnę sąramą ar siją | taip (M = 22,6 kNm, plieninė ≥ HEB120 / IPE160) | ne – SIE-07 kaip ir kitoms |  | žinomas radinys | TK-605 | stogas 35°: g = 1,0 kN/m² šlaito / cos 35° × (4,0 + 0,5 karnizas) = 5,49 kN/m + mūras virš angos 0,55 m × 1,0 kN/m² = 0,55; sniegas 1,28 × 4,5 = 5,76 kN/m; L = 3,00 + 0,25 = 3,25 m; Wreq = 96 cm³, Ireq = 642 cm⁴ |
 | k1 | anga 2,5 m – vidinė laikanti x = 5 m (į ją remiasi lubų perdanga, krovinio plotis 5,0 m): programa siūlo stipresnę sąramą ar siją | taip (M = 52,6 kNm, plieninė ≥ HEB140 / IPE220) | ne – SIE-07 kaip ir kitoms |  | žinomas radinys | TK-605 | lubų perdanga 5,0 m × (4,7 g + 2,8 q) + mūras virš angos 0,50 × 0,205 × 18 = 1,85 kN/m; L = 2,50 + 0,25 = 2,75 m; Wreq = 224 cm³, Ireq = 1 279 cm⁴ |
@@ -155,7 +155,7 @@ Rezultatas: sutampa 119, žinomi radiniai 14, klaidos 0 (iš 133).
 | k6 | lubų perdanga virš 1 a.: „Nepatikrinta: klojimo kryptis“ (trumpesnė ≤ ribos, kita > ribos) | false | false |  | sutampa |  |  |
 | k6 | 1 a.: išorinių (laikančių) sienų ilgis ašimis | 30 m | 30 m | 0 | sutampa |  | išorinės 30,0 m + senas p.bearing → wallProps 6,0 m (12 cm siena laikoma laikančia) |
 | k6 | 1 a.: laikančių vidinių sienų ilgis | 6 m | 6 m | 0 | sutampa |  | išorinės 30,0 m + senas p.bearing → wallProps 6,0 m (12 cm siena laikoma laikančia) |
-| k6 | PAM-01 juostiniai pamatai | 36 m | 36 m | 0 | sutampa |  | 2 × (9 + 6) = 30,0 + laikanti vidinė 6,0 = 36,0 m |
+| k6 | PAM-01 juostiniai pamatai | 35,6 m | 35,6 m | 0 | sutampa |  | 2 × (9 + 6) = 30,0 + laikanti vidinė laisvas ilgis 6,0 − 2 × 0,20 = 5,6 m (TK-101) = 35,6 m |
 | k6 | b) sija 1: sija HEB200 (laisvas 4,24 m, L = 4,44 m, krovinio plotis 3 m) – ar ne silpnesnė už rankinį HEB | HEB140 (33,7 kg/m) | HEB200 (61,3 kg/m) |  | sutampa | TK-602 | qd = 16,1 kN/m, M = 39,7 kNm, Wreq = 169 cm³ (HEB200 – 26 %), Ireq(L/250) = 1 506 cm⁴ (26 %); lengviausias tinkamas – IPE200; S355 – tinka (min. HEB140) |
 | k6 | c) sija su kolonomis 1: sija HEB160 (laisvas 5,6 m, L = 2,9 m, krovinio plotis 2,25 m) – ar ne silpnesnė už rankinį HEB | HEB100 (20,4 kg/m) | HEB160 (42,6 kg/m) |  | sutampa | TK-602 | qd = 12 kN/m, M = 12,7 kNm, Wreq = 54 cm³ (HEB160 – 15 %), Ireq(L/250) = 314 cm⁴ (13 %); lengviausias tinkamas – IPE160; S355 – tinka (min. HEB100) |
 | k6 | c) sija su kolonomis 1: kolona 1 (□100×100×5) – N_Ed ≤ N_b,Rd | ≤ 335 kN | 44,2 kN |  | sutampa | TK-603 | reakcija 1,25 × qd × vid. tarpatramis + savasis 0,6 kN; S235 λ̄ = 0,855, χ = 0,763 |

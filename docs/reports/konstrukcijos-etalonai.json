@@ -88,13 +88,13 @@
    "h": "k1",
    "k": "pam",
    "label": "PAM-01 juostiniai pamatai",
-   "hand": 44,
-   "prog": 44,
+   "hand": 43.6,
+   "prog": 43.6,
    "unit": "m",
    "dev": 0,
    "st": "ok",
    "tk": "",
-   "f": "išorinis ašinis perimetras 2 × (10 + 8) = 36,0 m + laikanti vidinė 8,0 m = 44,0 m"
+   "f": "išorinis ašinis perimetras 2 × (10 + 8) = 36,0 m + laikanti vidinė laisvas ilgis 8,0 − 2 × 0,20 = 7,6 m (TK-101) = 43,6 m"
   },
   {
    "h": "k1",
@@ -1180,13 +1180,13 @@
    "h": "k6",
    "k": "pam",
    "label": "PAM-01 juostiniai pamatai",
-   "hand": 36,
-   "prog": 36,
+   "hand": 35.6,
+   "prog": 35.6,
    "unit": "m",
    "dev": 0,
    "st": "ok",
    "tk": "",
-   "f": "2 × (9 + 6) = 30,0 + laikanti vidinė 6,0 = 36,0 m"
+   "f": "2 × (9 + 6) = 30,0 + laikanti vidinė laisvas ilgis 6,0 − 2 × 0,20 = 5,6 m (TK-101) = 35,6 m"
   },
   {
    "h": "k6",
@@ -2054,7 +2054,7 @@
   "Krovinio plotis – pusė gretimų laukų iš abiejų sijos pusių (tarp gretimų atramų AŠIŲ); daugiatarpatramė sija ant kolonų skaičiuojama kaip laisvai atremta (momentas ir įlinkis – atsargiai).",
   "Kolona □100×100×5 (EN 10210-2, karštai formuotas: A = 18,7 cm², i = 3,86 cm), S235, klupumo kreivė a (α = 0,21), Lcr = 3,10 m (aukštas + perdanga, lankstiniai galai); apkrova – sijos atramos reakcija (tolydžios sijos vidurinės atramos koeficientas 1,25 / 1,10 / 1,143 esant 1 / 2 / 3 kolonoms) + kolonos virš jos + savasis svoris.",
   "Perduodančioji sija po viršutinio aukšto laikančia siena: siena 12 cm mūras × 18 kN/m³ × 2,80 m + jos nešama viršutinė perdanga (pusė gretimų laukų) + apatinė perdanga, jei pagal programos trumpesnės krypties prielaidą ji remiasi į siją.",
-  "Pamatų PAM-01 ilgis – sienų ašimis (išorinių sienų ašinis perimetras + laikančių vidinių sienų ašinis ilgis; ašių metodas – sankirtos su išoriniais pamatais neatimamos).",
+  "Pamatų PAM-01 ilgis – išorinių sienų ašinis perimetras + laikančių vidinių sienų LAISVAS ilgis tarp išorinių sienų paviršių (sprendimas TK-101, docs/TIKSLUMAS.md: vidinė juosta remiasi į išorinę, sankirta neskaičiuojama dukart).",
   "Sąramos SIE-07: ilgis = angos plotis + 0,5 m (≥ 25 cm atramos kiekvienoje pusėje, kai anga > 3 m – lt-konstrukcijos.json lintel.minBearing). Didelė anga – > 2,4 m."
  ]
 }

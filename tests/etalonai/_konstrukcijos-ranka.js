@@ -75,7 +75,7 @@ const PRIELAIDOS = [
   'Krovinio plotis – pusė gretimų laukų iš abiejų sijos pusių (tarp gretimų atramų AŠIŲ); daugiatarpatramė sija ant kolonų skaičiuojama kaip laisvai atremta (momentas ir įlinkis – atsargiai).',
   'Kolona □100×100×5 (EN 10210-2, karštai formuotas: A = 18,7 cm², i = 3,86 cm), S235, klupumo kreivė a (α = 0,21), Lcr = 3,10 m (aukštas + perdanga, lankstiniai galai); apkrova – sijos atramos reakcija (tolydžios sijos vidurinės atramos koeficientas 1,25 / 1,10 / 1,143 esant 1 / 2 / 3 kolonoms) + kolonos virš jos + savasis svoris.',
   'Perduodančioji sija po viršutinio aukšto laikančia siena: siena 12 cm mūras × 18 kN/m³ × 2,80 m + jos nešama viršutinė perdanga (pusė gretimų laukų) + apatinė perdanga, jei pagal programos trumpesnės krypties prielaidą ji remiasi į siją.',
-  'Pamatų PAM-01 ilgis – sienų ašimis (išorinių sienų ašinis perimetras + laikančių vidinių sienų ašinis ilgis; ašių metodas – sankirtos su išoriniais pamatais neatimamos).',
+  'Pamatų PAM-01 ilgis – išorinių sienų ašinis perimetras + laikančių vidinių sienų LAISVAS ilgis tarp išorinių sienų paviršių (sprendimas TK-101, docs/TIKSLUMAS.md: vidinė juosta remiasi į išorinę, sankirta neskaičiuojama dukart).',
   'Sąramos SIE-07: ilgis = angos plotis + 0,5 m (≥ 25 cm atramos kiekvienoje pusėje, kai anga > 3 m – lt-konstrukcijos.json lintel.minBearing). Didelė anga – > 2,4 m.',
 ];
 
@@ -162,7 +162,7 @@ const HOUSES = [
         slabs: [{ li: 0, kind: 'top', type: 'PER-01', lim: lim220, max: clear, bays: 0, dir: true, other: 800 - 40,
           f: `lubų perdanga: kairysis ir dešinysis laukai 500 − 20 − 20,5/2 = ${String(r2(clear)).replace('.', ',')} cm (x kryptimi), kita kryptis 800 − 40 = 760 cm; ${String(r2(clear)).replace('.', ',')} ≤ ${lim220} → radinio nėra; 760 > 720 → „Nepatikrinta: klojimo kryptis“` }],
         bearing: { 0: { ext: per(1000, 800), int: 8.0, f: 'išorinės 2 × (10 + 8) = 36,0 m (visos laikančios) + vidinė 20,5 cm ≥ 15 cm – 8,0 m' } },
-        pam: per(1000, 800) + 8.0, pamF: 'išorinis ašinis perimetras 2 × (10 + 8) = 36,0 m + laikanti vidinė 8,0 m = 44,0 m',
+        pam: per(1000, 800) + 7.6, pamF: 'išorinis ašinis perimetras 2 × (10 + 8) = 36,0 m + laikanti vidinė laisvas ilgis 8,0 − 2 × 0,20 = 7,6 m (TK-101) = 43,6 m',
         sie07: (300 + 50 + 100 + 50 + 250 + 50) / 100, sie07F: '(3,00 + 0,5) + (1,00 + 0,5) + vidinė laikanti (2,50 + 0,5) = 8,0 m',
         // didelės angos laikančiose sienose (> 2,4 m): apkrova sąramai
         big: [
@@ -237,7 +237,7 @@ const HOUSES = [
     hand: {
       slabs: [{ li: 0, kind: 'top', type: 'PER-02', lim: limT, max: 450 - 20 - 6, bays: 2, dir: false, other: 600 - 40,
         f: `PER-02, konstrukcinis 300 − 80 = 220 mm → eilutė 200 mm, riba ${limT} cm; kairysis ir dešinysis laukai 450 − 20 − 6 = 424 > 400 → 2 laukai (atskirti laikančia siena)` }],
-      bearing: { 0: { ext: per(900, 600), int: 6.0, f: 'išorinės 30,0 m + senas p.bearing → wallProps 6,0 m (12 cm siena laikoma laikančia)' } }, pam: per(900, 600) + 6.0, pamF: '2 × (9 + 6) = 30,0 + laikanti vidinė 6,0 = 36,0 m', sie07: 0, big: [],
+      bearing: { 0: { ext: per(900, 600), int: 6.0, f: 'išorinės 30,0 m + senas p.bearing → wallProps 6,0 m (12 cm siena laikoma laikančia)' } }, pam: per(900, 600) + 5.6, pamF: '2 × (9 + 6) = 30,0 + laikanti vidinė laisvas ilgis 6,0 − 2 × 0,20 = 5,6 m (TK-101) = 35,6 m', sie07: 0, big: [],
     },
     lines: { 0: { x: [[0, 0, 600], [450, 0, 600], [900, 0, 600]], y: [[0, 0, 900], [600, 0, 900]] } },
   },
