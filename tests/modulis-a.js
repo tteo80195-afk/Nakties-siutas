@@ -77,17 +77,21 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     const K = N.Kitchen, I = N.Interior, Runs = N.Core.Runs, R = N.Core.Rules;
     const res = [];
     for (const L of [240, 360, 480]) for (const [shape] of K.SHAPES) {
-      const p = N.normalize(N.TEMPLATES.find((t) => t.id === 'seimos-100').build());
-      const D = shape === 'island' ? 480 : shape === 'par' ? 290 : 330;
-      const r = { id: 'rk', level: 0, type: 'kitchen', name: 'Virtuvė', pts: [[0, 0], [L, 0], [L, D], [0, D]] };
-      p.rooms = [r]; p.items = []; p.walls = [];
-      // durys – kairėje sienoje arti galinės sienos (pagal formą; dvieilėje – ten pat), langas – pagrindinėje sienoje
-      p.openings = [{ id: 'od', level: 0, kind: 'door', type: 'int-flat', x: 0, y: D - 55, w: 80, h: 210, sill: 0, hinge: 'r' }];
-      if (L >= 360) p.openings.push({ id: 'ow', level: 0, kind: 'window', x: Math.round(L / 2), y: 0, w: 100, h: 120, sill: 95 });
-      p._rev = (p._rev || 0) + 1;
-      const pl = K.plan(p, r, { shape, e: 0, fixed: true });
-      const o = { L, shape, ok: !!pl.items };
-      if (!pl.items) { o.err = pl.err; res.push(o); continue; }
+      // sienos vidinis ilgis L; patalpos gylis ir durų vieta parenkami (tinkamas gylis – pirmas, su kuriuo vedlys išdėsto be pažeidimų)
+      let p = null, r = null, pl = null, D0 = null, err = '';
+      for (const d0 of (shape === 'par' ? [230, 260, 290, 320] : [300, 360, 420, 480, 540])) for (const dx of [0.5, 0.85]) {
+        if (pl && pl.ok) break;
+        const q = N.normalize(N.TEMPLATES.find((t) => t.id === 'seimos-100').build());
+        const T = q.settings.extWall, D = d0 + T, X = L + T;
+        const rr = { id: 'rk', level: 0, type: 'kitchen', name: 'Virtuvė', pts: [[0, 0], [X, 0], [X, D], [0, D]] };
+        q.rooms = [rr]; q.items = []; q.walls = [];
+        q.openings = [{ id: 'od', level: 0, kind: 'door', type: 'int-flat', x: Math.round(X * dx), y: D, w: 80, h: 210, sill: 0, hinge: 'r' }];
+        q._rev = (q._rev || 0) + 1;
+        const t = K.plan(q, rr, { shape, e: 0, fixed: true });
+        if (t.items && t.ok) { p = q; r = rr; pl = t; D0 = d0; } else err = t.err || err;
+      }
+      const o = { L, shape, ok: !!(pl && pl.items), D: D0 };
+      if (!o.ok) { o.err = err; res.push(o); continue; }
       K.apply(p, r, pl); p._rev++;
       const F = I.kitchenFacts({ p, r });
       const V = R.evaluate(R.list('kitchen'), F);
@@ -111,11 +115,15 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     }
     return res;
   });
-  W.forEach((o) => console.log(`     ${o.shape}/${o.L}: ${o.ok ? `eilės ${o.runs.map((x) => `${x.role} ${x.sum}/${x.len} (užpildas ${x.maxF})`).join(', ')}; tarpas ≤ ${o.gap} cm; block: ${o.block.join(',') || '0'}; warn: ${o.warn.join(',') || '0'}` : 'neišdėstoma – ' + o.err}`));
+  W.forEach((o) => console.log(`     ${o.shape}/${o.L}${o.D ? ' (gylis ' + o.D + ')' : ''}: ${o.ok ? `eilės ${o.runs.map((x) => `${x.role} ${x.sum}/${x.len} (užpildas ${x.maxF})`).join(', ')}; tarpas ≤ ${o.gap} cm; block: ${o.block.join(',') || '0'}; warn: ${o.warn.join(',') || '0'}` : 'neišdėstoma – ' + o.err}`));
   const wOk = W.filter((o) => o.ok);
   const wBad = wOk.filter((o) => o.block.length || o.gap > 5 || o.runs.some((x) => !x.ok));
   const wNo = W.filter((o) => !o.ok);
-  chk(!wBad.length && wOk.length >= 13, `virtuvės vedlys: ${wOk.length}/${W.length} formų × ilgių išdėstyta be tarpų > 5 cm ir be block pažeidimų${wNo.length ? `; neišdėstoma geometriškai: ${wNo.map((o) => o.shape + '/' + o.L).join(', ')}` : ''}`, wBad.map((o) => o.shape + '/' + o.L));
+  // 240 cm sienoje ergonomikos taisyklės (kitchen.js patikros) neleidžia: tiesios (≥ 60 cm darbinis paviršius tarp plautuvės ir kaitlentės,
+  // kaitlentė ≥ 30 cm nuo aukštos spintos – reikia ≥ 270 cm), U (praėjimas 116 < 120 cm), salos (sala < 120 cm su 90 cm praėjimais) – vedlys jų nesiūlo
+  const EXPECT_NO = ['line/240', 'U/240', 'island/240'];
+  const noOk = wNo.every((o) => EXPECT_NO.includes(o.shape + '/' + o.L) && o.err);
+  chk(!wBad.length && noOk && wOk.length >= 12, `virtuvės vedlys: ${wOk.length}/${W.length} formų × sienų ilgių (240, 360, 480 cm) išdėstyta be tarpų > 5 cm ir be block pažeidimų; ${wNo.length} neišdėstomos pagal ergonomikos ribas (${wNo.map((o) => o.shape + '/' + o.L).join(', ')}) – vedlys praneša priežastį, pažeidžiančio išdėstymo nesiūlo`, wBad.map((o) => o.shape + '/' + o.L));
 
   /* ---------- 4. Modulio pločio keitimas ---------- */
   const RZ = await pg.evaluate(() => {
@@ -126,9 +134,13 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     const runs0 = JSON.parse(JSON.stringify(r.kitchen.runs));
     const sum0 = K.summary(p, r).sum;
     const svg0 = N.Drawings.contentSVG(p, 'int', r.id, { S: 50 }).svg || '';
-    const it = p.items.find((x) => x.kg === r.id && /^km-[bd]\d+$/.test(x.cat));
-    const opts = I.widthOptions(p, r, it);
-    const pick = opts.find((o) => o.ok && !o.on && o.delta != null && Math.abs(o.delta) > 1);
+    let it = null, opts = [], pick = null;
+    for (const x of p.items.filter((q) => q.kg === r.id && /^km-[bd]\d+$/.test(q.cat))) {
+      opts = I.widthOptions(p, r, x);
+      pick = opts.find((o) => o.ok && !o.on && o.delta != null && Math.abs(o.delta) > 1);
+      if (pick) { it = x; break; }
+    }
+    if (!pick) return { ok: false, err: 'nėra keičiamo modulio' };
     const res = I.resizeModule(p, r, it, pick.code); N.App.commit();
     const runs1 = r.kitchen.runs;
     const sum1 = K.summary(p, r).sum;

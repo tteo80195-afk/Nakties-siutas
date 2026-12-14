@@ -253,6 +253,129 @@
      }
     ],
     "note": "Σ 205 mm (≥ 15 cm – laikanti, N.BEARING_T). Priskiriama sienai per wallProps. Kai projekto pertvaros v1 tipas SIE-06, numatytoji pertvara naudoja šį rinkinį, bet storis derinamas prie settings.intWall (fit), kad kiekiai nesikeistų."
+   },
+   "ASM-ROOF-FLAT": {
+    "id": "ASM-ROOF-FLAT",
+    "name": "Plokščias stogas – PVC membrana, EPS / PIR su nuolydžiu, g/b perdanga",
+    "kind": "roof",
+    "role": "roof",
+    "types": [
+     "flat",
+     "green",
+     "terrace",
+     "exposed"
+    ],
+    "bearing": true,
+    "fit": "ins",
+    "layers": [
+     {
+      "id": "cover",
+      "name": "PVC membrana",
+      "t": 0,
+      "mat": "mem",
+      "k": "mem"
+     },
+     {
+      "id": "ins",
+      "name": "EPS / PIR šiltinimas su nuolydžiu",
+      "t": 300,
+      "mat": "eps",
+      "k": "ins",
+      "lambda": 0.031
+     },
+     {
+      "id": "vcl",
+      "name": "Garo izoliacija",
+      "t": 0,
+      "mat": "mem",
+      "k": "mem"
+     },
+     {
+      "id": "core",
+      "name": "Gelžbetoninė perdanga",
+      "t": 200,
+      "mat": "rc",
+      "k": "str"
+     },
+     {
+      "id": "fin-in",
+      "name": "Lubų glaistas",
+      "t": 10,
+      "mat": "plaster",
+      "k": "fin"
+     }
+    ],
+    "note": "Kaip details.js N.Layers.roof (plokščias). Žalias stogas ir terasa – ta pati konstrukcija su apdaila pagal finish (substratas, plytelės ant atramų). Atviros žemesnių aukštų dalys (exposed) – šis rinkinys."
+   },
+   "ASM-ROOF-PITCHED": {
+    "id": "ASM-ROOF-PITCHED",
+    "name": "Šlaitinis stogas – čerpės ant grebėstų, gegnės su mineraline vata",
+    "kind": "roof",
+    "role": "roof",
+    "types": [
+     "gable",
+     "hip",
+     "shed",
+     "barn",
+     "mansard",
+     "butterfly"
+    ],
+    "bearing": false,
+    "fit": "ins",
+    "layers": [
+     {
+      "id": "cover",
+      "name": "Stogo danga (čerpės)",
+      "t": 25,
+      "mat": "tile",
+      "k": "fin"
+     },
+     {
+      "id": "battens",
+      "name": "Grebėstai 40×50",
+      "t": 40,
+      "mat": "air",
+      "k": "air"
+     },
+     {
+      "id": "counter",
+      "name": "Kontragrebėstai 25×50 (vėdinamas tarpas)",
+      "t": 25,
+      "mat": "air",
+      "k": "air"
+     },
+     {
+      "id": "wrb",
+      "name": "Difuzinė plėvelė",
+      "t": 0,
+      "mat": "mem",
+      "k": "mem"
+     },
+     {
+      "id": "core",
+      "name": "Gegnės 50×200 su mineraline vata",
+      "t": 200,
+      "mat": "wool",
+      "k": "ins",
+      "lambda": 0.035
+     },
+     {
+      "id": "ins",
+      "name": "Papildomas šiltinimas – mineralinė vata",
+      "t": 100,
+      "mat": "wool",
+      "k": "ins",
+      "lambda": 0.035
+     },
+     {
+      "id": "vcl",
+      "name": "Garo izoliacinė plėvelė",
+      "t": 0,
+      "mat": "mem",
+      "k": "mem"
+     }
+    ],
+    "note": "Kaip details.js N.Layers.roof (šlaitinis, šiltinimas 30 cm – N.insulOf numatytasis). Stogo geometrijai storis nenaudojamas (RoofGeo THICK); sluoksniai – brėžiniams, U ir kiekiams vėlesniuose etapuose."
    }
   };
 })();

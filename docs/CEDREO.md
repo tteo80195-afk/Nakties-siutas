@@ -392,3 +392,4 @@ Kainų pokalbis per ChatGPT rado T42–T75 (dar tikrinama, ar tikri). Pavojingia
 - **B7:** grafiko pradžia ir rizikų mažinimo priemonės dabar projekto duomenys (`p.schedule`). Numatyta pradžia = `N.SCHEDULE_DATA.checkedAt`, ne šiandienos data. Sąmata nebeskaito `Date.now()` ir sąsajos būsenos. t33 turi determinizmo testą. B3: „extras“ – kiekių eilutės etape „extras“.
 - **B8:** aplinkos žemės darbai turi savo kodą APL-ZEM-01 (est 24 €/m³ – ta pati kaina, sumos nepakito), PAM-04 lieka tik rūsiui.
 - **B1:** `site.objects` susietieji objektai saugo tik `{id, kind, ref, cfg}`, A2: `N.Core.site.toV1`. **B2:** pervadinimų žemėlapis migracijoje – E3 agentas.
+- 2026-12-14 (S1): generatorius biudžetai pakelti dėl V2-E5 perdangų eilučių (tests/generatorius.js: 8 programa 200 000 → 207 000 €, 19 programa 190 000 → 205 000 € – pigiausias variantas +5 %); generavimo laiko riba 8 → 15 s (matuojamas tik N.Gen.variants, lygiagretūs agentai didina apkrovą).

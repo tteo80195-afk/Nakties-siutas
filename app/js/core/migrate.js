@@ -48,6 +48,16 @@
         note('walls[' + i + '] be id → „' + id + '“');
       });
     }
+    // V2-E9: atskirų stogų id (N.Core.roofs, roofui pasirinkimas pagal id)
+    if (Array.isArray(p.roofs)) {
+      const rids = new Set(p.roofs.map((R) => R && R.id).filter((x) => x != null));
+      p.roofs.forEach((R, i) => {
+        if (!isObj(R) || (R.id != null && R.id !== 'main')) return;
+        let id = 'rf' + i;
+        while (rids.has(id)) id += 'x';
+        rids.add(id); note('roofs[' + i + '].id „' + R.id + '“ → „' + id + '“'); R.id = id;
+      });
+    }
     // V2-E8 kablys (agentas S4): aplinkos objektai p.site.objects iš v1 tvoros, lauko zonų ir lauko daiktų (core/site.js)
     if (Core.site && Core.site.migrate) Core.site.migrate(p, note);
     if (!isObj(p.wallProps)) { if (p.wallProps != null) note('wallProps nebuvo objektas – išvalyta'); p.wallProps = {}; }

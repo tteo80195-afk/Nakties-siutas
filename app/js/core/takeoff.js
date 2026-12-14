@@ -235,9 +235,13 @@
       // Atviros žemesnių aukštų dalys
       ground.forEach((i) => {
         if (i === top) return;
-        const ex2 = N.coverRects(N.RoofGeo ? N.RoofGeo.freePolys(p, i) : N.levelPolys(p, i), N.levelPolys(p, i + 1));
+        // E9: atviros dalies įrašas iš stogų modelio (N.RoofGeo.exposed – tas pats kaip 3D buildExposed ir covers); be jo – senas skaičiavimas
         let a = 0, pp = 0;
-        ex2.forEach((r) => { const w = (r[2] - r[0]) / 100, d = (r[3] - r[1]) / 100; a += w * d; pp += 2 * (w + d); });
+        if (N.RoofGeo && N.RoofGeo.exposed) { const E = N.RoofGeo.exposed(p, i)[0]; if (E) { a = E.area; pp = E.per; } }
+        else {
+          const ex2 = N.coverRects(N.RoofGeo ? N.RoofGeo.freePolys(p, i) : N.levelPolys(p, i), N.levelPolys(p, i + 1));
+          ex2.forEach((r) => { const w = (r[2] - r[0]) / 100, d = (r[3] - r[1]) / 100; a += w * d; pp += 2 * (w + d); });
+        }
         if (a < 0.5) return;
         const xB = B(`${N.levelName(i)}: neuždengta viršutiniu aukštu dalis ${nf(a)} m²`, [{ k: 'level', li: i }]);
         if (R.exposed === 'terrace') {

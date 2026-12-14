@@ -2824,50 +2824,27 @@ vec3 NamasAgX( vec3 color ) {
     }
   }
 
-  /** Plokšti stogai / terasos virš žemesnių aukštų dalių, neuždengtų aukštesniu aukštu. */
+  /** Plokšti stogai / terasos virš žemesnių aukštų dalių, neuždengtų aukštesniu aukštu.
+   *  V2-E9: geometrija – N.RoofGeo.exposed(p) (tas pats įrašas, iš kurio sąmata ir stogo dengimo patikra). */
   function buildExposed(ctx) {
     const { p, batch } = ctx;
-    const ids = p.levels.map((l) => l.idx).sort((a, b) => a - b);
-    const top = N.topLevel(p);
+    if (!N.RoofGeo || !N.RoofGeo.exposed) return;
     const terr = p.roof && p.roof.exposed === 'terrace';
     const ext = p.settings.extWall;
-    for (const L of ids) {
-      if (L >= top) continue;
-      const polysAll = N.levelPolys(p, L);
-      const polysL = N.RoofGeo ? N.RoofGeo.freePolys(p, L) : polysAll;
-      if (!polysL.length) continue;
-      const polysU = N.levelPolys(p, L + 1);
-      if (!polysU.length) continue;
-      const rects = N.coverRects(polysL, polysU);
-      if (!rects.length) continue;
-      const yb = M(zOf(p, L + 1));
-      const Lv = LVL(p, L);
+    for (const E of N.RoofGeo.exposed(p)) {
+      const L = E.level;
+      const yb = M(E.z);
       const meta = { stage: L < 0 ? 'found' : 'roof', level: L, part: 'exproof', baseY: yb };
       const facM = matOf(L >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade);
-      const ground = L < 0;
+      const ground = E.ground;
       const topM = matOf(ground ? 'out-paving' : terr ? 'out-deck' : 'roof-bitumen');
-      const inL = (pt) => polysAll.some((q) => G.inPoly(pt, q));
-      for (const r of rects) {
-        const P = G.rectPts(r[0], r[1], r[2] - r[0], r[3] - r[1]);
-        // išplečiame ties išorinėmis kraštinėmis
-        const ex = [0, 0, 0, 0]; // x0,y0,x1,y1
-        const mx = (r[0] + r[2]) / 2, my = (r[1] + r[3]) / 2;
-        if (!inL([r[0] - 20, my])) ex[0] = ext / 2;
-        if (!inL([mx, r[1] - 20])) ex[1] = ext / 2;
-        if (!inL([r[2] + 20, my])) ex[2] = ext / 2;
-        if (!inL([mx, r[3] + 20])) ex[3] = ext / 2;
-        const pts = G.rectPts(r[0] - ex[0], r[1] - ex[1], r[2] - r[0] + ex[0] + ex[2], r[3] - r[1] + ex[1] + ex[3]);
+      for (const X of E.rects) {
         const ytop = yb + (terr && !ground ? 0.06 : 0.02);
-        roofSlab(batch, meta, pts.map((q) => new T.Vector3(M(q[0]), ytop, M(q[1]))), M(Lv.slab || 30) + (ytop - yb), topM, matOf('raw-slab'), facM);
+        roofSlab(batch, meta, X.pts.map((q) => new T.Vector3(M(q[0]), ytop, M(q[1]))), M(E.slab) + (ytop - yb), topM, matOf('raw-slab'), facM);
         if (ground) continue;
         // parapetai / turėklai ties išorinėmis kraštinėmis
-        for (let i = 0; i < 4; i++) {
-          const a = P[i], b = P[(i + 1) % 4];
-          const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-          const Lw = G.dist(a, b), u = [(b[0] - a[0]) / Lw, (b[1] - a[1]) / Lw], nn = [-u[1], u[0]];
-          const outSide = !inL([m[0] + nn[0] * 25, m[1] + nn[1] * 25]) ? 1 : !inL([m[0] - nn[0] * 25, m[1] - nn[1] * 25]) ? -1 : 0;
-          if (!outSide) continue;
-          if (polysU.some((q) => G.inPoly([m[0] - nn[0] * outSide * 25, m[1] - nn[1] * outSide * 25], q))) continue;
+        for (const ed of X.edges) {
+          const { a, u, nn } = ed, Lw = ed.L;
           if (terr) {
             batch.obox(meta, a, u, nn, -ext / 2, Lw + ext / 2, -ext / 2, ext / 2, yb, ytop + 0.12, { pn: facM, nn: facM, top: plain('#5b5f66', { metalness: 0.5, roughness: 0.4 }), end0: facM, end1: facM });
             ctx.glassPanels.push({ a, u, nn, s0: -ext / 2 + 5, s1: Lw + ext / 2 - 5, h: 0, y0: ytop + 0.12, y1: ytop + 1.1, level: L, part: 'exproof', stage: 'roof' });
