@@ -108,8 +108,8 @@
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const html = `<h2>PDF pristatymas</h2><p class="mu">Klientui skirtas dokumentas su viršeliu, santrauka ir pasirinktomis dalimis.</p>
       <div class="f"><label>Lapo formatas</label><div class="seg" id="pdf-fmt"><button type="button" data-f="a4" class="${o.format === 'a4' ? 'on' : ''}">A4 gulsčias</button><button type="button" data-f="a3" class="${o.format === 'a3' ? 'on' : ''}">A3 gulsčias (didesni brėžiniai)</button></div></div>
-      <div class="f"><label>Dokumentas</label><div class="seg" id="pdf-kind"><button type="button" data-k="full" class="${o.kind !== 'client' ? 'on' : ''}">Pilnas paketas (statybai)</button><button type="button" data-k="client" class="${o.kind === 'client' ? 'on' : ''}">Pristatymas klientui (iki 12 psl.)</button></div></div>
-      <div class="f" id="pdf-secs-f"${o.kind === 'client' ? ' style="display:none"' : ''}><label>Ką įtraukti</label><div class="pdf-secs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px">${SECTIONS.map(([k, t]) => `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="${k}"${o[k] ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div></div>
+      <div class="f"><label>Dokumentas</label><div class="seg" id="pdf-kind"><button type="button" data-k="full" class="${o.kind !== 'client' ? 'on' : ''}">Pilnas paketas (statybai)</button><button type="button" data-k="client" class="${o.kind === 'client' ? 'on' : ''}">Pristatymas klientui (iki 12 psl.)</button><button type="button" data-k="pp" class="${o.kind === 'pp' ? 'on' : ''}" title="Projektiniai pasiūlymai statybos leidimui – juodraštis, kurį peržiūri ir pasirašo architektas">Projektiniai pasiūlymai (PP)</button></div></div>
+      <div class="f" id="pdf-secs-f"${o.kind === 'client' || o.kind === 'pp' ? ' style="display:none"' : ''}><label>Ką įtraukti</label><div class="pdf-secs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px">${SECTIONS.map(([k, t]) => `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="${k}"${o[k] ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div></div>
       ${N.Pro && N.Pro.on ? `<div class="f"><label>Kainos</label><div style="display:grid;gap:6px;margin-top:6px"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" style="width:auto;min-height:0;margin:0;flex:none" name="pdf-offer" value="client" checked> Komercinis pasiūlymas (kainos užsakovui)</label><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" style="width:auto;min-height:0;margin:0;flex:none" name="pdf-offer" value="cost"> Vidinis (savikaina) – tik jūsų įmonei</label></div></div>` : ''}
       <p class="mu" style="font-size:12px">Viršelis ir projekto santrauka įtraukiami visada. Galerijai kuriami keli 3D vaizdai – tai užtrunka kelias sekundes.</p>
       <div class="row"><button class="btn acc" value="ok">Kurti PDF</button><button class="btn" value="no">Atšaukti</button></div>`;
@@ -118,7 +118,7 @@
       if (v !== 'ok') return resolve(null);
       const r = { format: (f.querySelector('#pdf-fmt .on') || {}).dataset ? f.querySelector('#pdf-fmt .on').dataset.f : 'a4' };
       SECTIONS.forEach(([k]) => { r[k] = !!f.querySelector(`input[name="${k}"]`).checked; });
-      const kb = f.querySelector('#pdf-kind .on'); r.kind = kb && kb.dataset.k === 'client' ? 'client' : 'full';
+      const kb = f.querySelector('#pdf-kind .on'); r.kind = kb && (kb.dataset.k === 'client' || kb.dataset.k === 'pp') ? kb.dataset.k : 'full';
       try { localStorage.setItem('pdfOpts', JSON.stringify(r)); } catch (e) {}
       // kainų režimas neįsimenamas: kiekvieną kartą numatytasis – pasiūlymas užsakovui
       const of = f.querySelector('input[name="pdf-offer"]:checked');
@@ -128,7 +128,7 @@
     const seg = document.querySelector('#pdf-fmt');
     if (seg) seg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); };
     const kseg = document.querySelector('#pdf-kind'), secs = document.querySelector('#pdf-secs-f');
-    if (kseg) kseg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; kseg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (secs) secs.style.display = b.dataset.k === 'client' ? 'none' : ''; };
+    if (kseg) kseg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; kseg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (secs) secs.style.display = b.dataset.k === 'client' || b.dataset.k === 'pp' ? 'none' : ''; };
   });
 
   /* ---------- 3D vaizdai galerijai ---------- */
@@ -172,6 +172,7 @@
   N.exportPDF = async (p, view3d, opts) => {
     opts = Object.assign({}, DEF, opts || {});
     if (opts.kind === 'client' && N.exportClientPDF) return N.exportClientPDF(p, view3d, opts); // trumpas pristatymas (pdf-client.js)
+    if (opts.kind === 'pp' && N.exportPPPDF) return N.exportPPPDF(p, view3d, opts); // projektiniai pasiūlymai statybos leidimui (pdf-pp.js)
     await loadPdf();
     const { jsPDF } = window.jspdf;
     const A3 = opts.format === 'a3';

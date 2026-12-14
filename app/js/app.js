@@ -1513,7 +1513,7 @@
       try {
         const blob = await N.exportPDF(this.p, this.v3, opts);
         const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
-        const name = (this.p.name || 'namas').replace(/[^\w\-ąčęėįšųūžĄČĘĖĮŠŲŪŽ ]+/g, '').trim() + (opts && opts.kind === 'client' ? ' – ' + N.t('pristatymas') : '') + '.pdf';
+        const name = (this.p.name || 'namas').replace(/[^\w\-ąčęėįšųūžĄČĘĖĮŠŲŪŽ ]+/g, '').trim() + (opts && opts.kind === 'client' ? ' – ' + N.t('pristatymas') : opts && opts.kind === 'pp' ? ' – ' + N.t('projektiniai pasiūlymai') : '') + '.pdf';
         if (dl) {
           const buf = new Uint8Array(await blob.arrayBuffer());
           await dl.save({ filename: name, data: buf });

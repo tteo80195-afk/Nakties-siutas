@@ -3571,8 +3571,8 @@
           if (w.ext && !atTerm) return; // per išorinę sieną ne prie grotelių – trasos klaida (kolizija)
           const D = Math.round(q.r * 20), ang = (Math.atan2(q.b[1] - q.a[1], q.b[0] - q.a[0]) * 180) / Math.PI;
           if (pens.some((o) => o.li === q.li && o.s === q.s && Math.hypot(o.x - x[0], o.y - x[1]) < 5)) return;
-          pens.push({ li: q.li, s: q.s, x: x[0], y: x[1], z: q.a[2], D, size: D + 5, ext: !!w.ext, up: !!w.up, t: w.t || 12, wid: w.id, ang });
-          B('pen', [x[0], x[1], q.a[2]], (w.t || 12) + 2, D + 5, D + 5, ang, { li: q.li, id: q.id });
+          pens.push({ li: q.li, s: q.s, x: x[0], y: x[1], z: q.a[2], D, size: D + 50, ext: !!w.ext, up: !!w.up, t: w.t || 12, wid: w.id, ang });
+          B('pen', [x[0], x[1], q.a[2]], (w.t || 12) + 2, q.r * 2 + 5, q.r * 2 + 5, ang, { li: q.li, id: q.id });
         });
       });
       const dV = segs.filter((q) => DUCT.has(q.s)).map(obstOf).filter((q) => q._v);

@@ -1,0 +1,158 @@
+/* T7: „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra 5 šablonuose.
+   Tikrinama: (1) puslapių skaičius = lapų sąrašas ir sudėtis (titulinis, žiniaraštis, rodikliai, aiškinamasis raštas,
+   sklypo planas, kiekvieno aukšto planas, stogas, 4 fasadai, pjūviai, pjūvio perspektyva, 2–3 vizualizacijos);
+   (2) TEP reikšmės = N.Norms reikšmės (perskaičiuotos iš naujo), 0 skirtumų, ir tos pačios reikšmės yra PDF tekste;
+   (3) aiškinamajame rašte yra kiekvienas reglamento / atstumų radinys (pavadinimas ir tekstas, iš PDF teksto);
+   (4) kiekviename puslapyje yra spaudas: „Stadija“ „PP“, lapo žymuo, „Projekto vadovas (PV)“, mastelis.
+   Ekrano nuotraukos: docs/reports/pp-paketas-*.png. Ataskaita: docs/reports/pp-paketas.md.
+   Paleidimas: node tests/pp-paketas.js (prievadas 8137; reikia pdftotext, pdfinfo, pdftoppm). */
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
+const { execFileSync } = require('child_process');
+const root = path.join(__dirname, '..', 'app');
+const PORT = 8137;
+const REP = path.join(__dirname, '..', 'docs', 'reports');
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-'));
+const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'text/html' }); s.end(d); }); }).listen(PORT);
+
+// reglamentas: dalis šablonų su ribomis, kurias namas pažeidžia (kad radinių būtų ką tikrinti)
+const CASES = [
+  ['seimos-100', { cover: 10, hRidge: 5 }],
+  ['su-garazu-120', { dist: 6, green: 85, line: 9 }],
+  ['kubas-160', { floors: 1, intens: 0.1, pitchMin: 30 }],
+  ['mansarda-130', null],
+  ['su-rusiu', { hEave: 2.5 }],
+];
+const pdftext = (f, a, b) => execFileSync('pdftotext', ['-f', String(a), '-l', String(b), '-enc', 'UTF-8', f, '-'], { encoding: 'utf8', maxBuffer: 64 << 20 });
+// tas pats keitimas kaip pdf-pp.js clean() ir _pdfLib.uni (simboliai, kurių šrifte nėra)
+const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/−/g, '-').replace(/–/g, '-').replace(/„|“/g, '"').replace(/³/g, '3').replace(/[✓✔]/g, '+').replace(/[  ]/g, ' ').replace(/\s+/g, '');
+
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  const errs = [];
+  pg.on('pageerror', (e) => errs.push('PAGEERR: ' + e.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errs.push('ERR ' + m.text()); });
+  await pg.goto(`http://localhost:${PORT}/`);
+  await pg.evaluate(() => localStorage.clear());
+  await pg.reload(); await pg.waitForTimeout(1500);
+  const R = [];
+  let shotsDone = false;
+  for (const [id, reg] of CASES) {
+    await pg.evaluate((t) => { const tp = N.TEMPLATES.find((x) => x.id === t); N.App.setProject(N.normalize(tp.build()), true); N.App.showStart(false); }, id);
+    await pg.waitForTimeout(1200);
+    const t0 = Date.now();
+    const r = await pg.evaluate(async (reg) => {
+      const p = N.App.p;
+      if (reg) { p.site.reg = Object.assign({}, p.site.reg || {}, reg); p._rev = (p._rev || 0) + 1; }
+      const blob = await N.exportPDF(p, N.App.v3, { kind: 'pp', frames: 2, renderW: 1100 });
+      const last = N.PP.last;
+      // N.Norms iš naujo (nauja revizija – be talpyklos)
+      p._rev = (p._rev || 0) + 1;
+      const SR = N.Norms.siteReg(p), A = N.Norms.areas(p), E = N.Norms.energy(p);
+      const src = { siteReg: SR, areas: A, energy: E };
+      const val = (s) => { if (s === 'siteReg.cover*100') return SR.cover * 100; const [o, k] = s.split('.'); return src[o] ? src[o][k] : undefined; };
+      const tep = last.tep.map((x) => ({ key: x.key, label: x.label, src: x.src, txt: x.txt, pdf: x.value, norms: x.src === 'calc' ? null : val(x.src) }));
+      const reg = N.Norms.check(p).filter((f) => N.PP.REG_CODES.includes(f.code)).map((f) => ({ code: f.code, sev: f.severity, title: f.title, text: f.text }));
+      const levels = A.levels.filter((l) => l.all > 0).length;
+      const secs = N.Drawings.sectionsFor(p).length;
+      return { bytes: Array.from(new Uint8Array(await blob.arrayBuffer())), last, tep, reg, levels, secs, v3: !!N.App.v3 };
+    }, reg);
+    const ms = Date.now() - t0;
+    const f = path.join(TMP, id + '.pdf');
+    fs.writeFileSync(f, Buffer.from(r.bytes));
+    const L = r.last;
+    const pages = +execFileSync('pdfinfo', [f], { encoding: 'utf8' }).match(/Pages:\s+(\d+)/)[1];
+    const size = execFileSync('pdfinfo', [f], { encoding: 'utf8' }).match(/Page size:\s+([^\n]+)/)[1];
+    const kinds = L.pages.map((x) => x.kind);
+    const cnt = (k) => kinds.filter((x) => x === k).length;
+    const arPages = cnt('text');
+    const expect = 3 + arPages + 1 + r.levels + 1 + 4 + r.secs + (r.v3 ? 1 : 0) + Math.min(3, L.shots);
+    const compOk = pages === L.n && L.pages.length === pages && pages === expect && cnt('title') === 1 && cnt('list') === 1 && cnt('tep') === 1 && cnt('site') === 1 && cnt('plan') === r.levels && cnt('roof') === 1 && cnt('elev') === 4 && cnt('sect') === r.secs && cnt('vis') >= 2;
+    // TEP: skaičiai ir tekstas
+    const tepTxt = norm(pdftext(f, L.pages.find((x) => x.kind === 'tep').page, L.pages.find((x) => x.kind === 'tep').page));
+    const tepDiff = r.tep.filter((x) => x.norms !== null && !(typeof x.pdf === 'string' ? x.pdf === x.norms : Math.abs(x.pdf - x.norms) < 1e-9));
+    const tepMissing = r.tep.filter((x) => !tepTxt.includes(norm(x.txt)));
+    // radiniai aiškinamajame rašte
+    const ar = L.pages.filter((x) => x.kind === 'text').map((x) => x.page);
+    const arTxt = norm(pdftext(f, Math.min(...ar), Math.max(...ar)));
+    const regMissing = r.reg.filter((x) => !arTxt.includes(norm(x.title)) || !arTxt.includes(norm(x.text)));
+    const noneOk = r.reg.length || arTxt.includes(norm('Reglamento ir atstumų pažeidimų nenustatyta.'));
+    // spaudas kiekviename puslapyje
+    const noStamp = [];
+    for (let i = 1; i <= pages; i++) {
+      const tx = pdftext(f, i, i), pgInfo = L.pages.find((x) => x.page === i);
+      const ok = pgInfo && /Stadija/.test(tx) && /\bPP\b/.test(tx) && tx.includes(pgInfo.num) && /Projekto vadovas \(PV\)/.test(tx) && /Mastelis/.test(tx) && /Laida 0/.test(tx);
+      if (!ok) noStamp.push(i);
+    }
+    const all = pdftext(f, 1, pages);
+    const check = (all.match(/patikrinti/g) || []).length;
+    const pass = compOk && !tepDiff.length && !tepMissing.length && !regMissing.length && noneOk && !noStamp.length;
+    R.push({ id, reg, pages, size, expect, kinds: L.pages.map((x) => x.num + ' ' + x.title + (x.scale ? ' (1:' + x.scale + ')' : '')), compOk, tep: r.tep, tepDiff, tepMissing, regN: r.reg.length, reg: r.reg, regMissing, noStamp, check, ms, pass, shots: L.shots });
+    console.log(`${pass ? 'OK  ' : 'FAIL'} ${id}: ${pages} psl. (laukta ${expect}), TEP skirtumų ${tepDiff.length}, TEP nėra tekste ${tepMissing.length}, radinių ${r.reg.length} (trūksta ${regMissing.length}), be spaudo ${noStamp.length}, „patikrinti“ ×${check}, ${(ms / 1000).toFixed(1)} s`);
+    if (!shotsDone) {
+      shotsDone = true;
+      // visų lapų miniatiūros ir pagrindiniai lapai
+      execFileSync('pdftoppm', ['-r', '28', '-png', f, path.join(TMP, 'm')]);
+      const want = { title: 'titulinis', tep: 'rodikliai', text: 'aiskinamasis', site: 'sklypo-planas', plan: 'planas', elev: 'fasadas', persp: 'pjuvio-perspektyva' };
+      const used = new Set();
+      for (const x of L.pages) {
+        const k = want[x.kind]; if (!k || used.has(k)) continue; used.add(k);
+        execFileSync('pdftoppm', ['-r', '60', '-png', '-singlefile', '-f', String(x.page), '-l', String(x.page), f, path.join(REP, 'pp-paketas-' + k)]);
+      }
+      R.thumbs = fs.readdirSync(TMP).filter((n) => /^m-\d+\.png$/.test(n)).sort().map((n) => path.join(TMP, n));
+    }
+  }
+  // miniatiūrų lapas (Playwright – be papildomų bibliotekų)
+  if (R.thumbs && R.thumbs.length) {
+    const imgs = R.thumbs.map((p) => 'data:image/png;base64,' + fs.readFileSync(p).toString('base64'));
+    const tp = await b.newPage({ viewport: { width: 1200, height: 800 } });
+    await tp.setContent(`<body style="margin:0;background:#e9ebef;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px">${imgs.map((u) => `<img src="${u}" style="width:100%;box-shadow:0 1px 3px rgba(0,0,0,.25)">`).join('')}</body>`);
+    await tp.waitForTimeout(300);
+    await tp.screenshot({ path: path.join(REP, 'pp-paketas-visi-lapai.png'), fullPage: true });
+  }
+  await b.close(); srv.close();
+
+  const pass = R.filter((x) => x.pass).length;
+  const r0 = R[0];
+  const md = [`# „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra`, '',
+    `Sugeneruota: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · \`node tests/pp-paketas.js\` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).`, '',
+    `**Rezultatas: ${pass}/${R.length} šablonų be klaidų${errs.length ? `, konsolės klaidų ${errs.length}` : ', konsolės klaidų 0'}.**`, '',
+    'PP paketas – atskiras PDF (meniu „Projektas“ → „Atsisiųsti PDF“ → „Projektiniai pasiūlymai (PP)“). Visi lapai A3 gulsti; kiekviename – tas pats spaudas kaip brėžiniuose su stadija **PP**, laida 0, lapo žymeniu (PP-BD, PP-AR, PP-SP, PP-A) ir **tuščiu projekto vadovo langeliu** – programa už architektą nepasirašo. Tituliniame lape PV ir architekto laukai tušti, o didelis įspėjimas sako: „Tai projektinių pasiūlymų juodraštis. Jį turi peržiūrėti ir pasirašyti atestuotas projekto vadovas.“', '',
+    '## Rezultatai', '',
+    '| Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | „patikrinti“ | Laikas |', '|---|---|---|---|---|---|---|---|---|---|',
+    ...R.map((x) => `| ${x.id} | ${x.reg ? Object.entries(x.reg).map(([k, v]) => k + ' ' + v).join(', ') : '—'} | ${x.pages} (laukta ${x.expect}) | ${x.compOk ? 'OK' : '**NE**'} | ${x.tepDiff.length ? '**' + x.tepDiff.length + ' skirt.**' : '0 skirtumų'} | ${x.tepMissing.length ? '**trūksta ' + x.tepMissing.length + '**' : 'visi ' + x.tep.length} | ${x.regN ? x.regN - x.regMissing.length + '/' + x.regN : '0 (įrašyta „pažeidimų nenustatyta“)'} | ${x.noStamp.length ? '**be spaudo: ' + x.noStamp.join(', ') + '**' : x.pages + '/' + x.pages} | ${x.check} | ${(x.ms / 1000).toFixed(0)} s |`), '',
+    `## Lapų sudėtis (${r0.id})`, '', ...r0.kinds.map((k) => '- ' + k), '',
+    `## Bendrieji statinio rodikliai (${r0.id}): PDF vs N.Norms`, '',
+    '| Rodiklis | PDF | N.Norms (perskaičiuota) | Šaltinis |', '|---|---|---|---|',
+    ...r0.tep.map((x) => `| ${x.label} | ${x.txt} | ${x.norms === null ? '— (PP įvertis)' : typeof x.norms === 'number' ? +x.norms.toFixed(4) : x.norms} | ${x.src} |`), '',
+    'Eilutės „calc“ (išorinis tūris, požeminiai aukštai, butų skaičius) – PP modulio įverčiai, N.Norms jų neskaičiuoja; tūris pažymėtas „apytiksliai … (patikrinti)“.', '',
+    '## Reglamento radiniai aiškinamajame rašte', '',
+    ...R.flatMap((x) => [`**${x.id}**: ` + (x.regN ? '' : 'radinių nėra – rašte „Reglamento ir atstumų pažeidimų nenustatyta.“'), ...x.reg.map((f) => `- ${f.sev}: ${f.title} – ${f.text}${x.regMissing.includes(f) ? ' **(NĖRA PDF)**' : ''}`), '']),
+    '## Sudėtis pagal STR 1.04.04:2017 8 priedą (patikrinti)', '',
+    '- 2.1 Bendroji dalis: titulinis lapas (PP-BD-01), dokumentų sudėties žiniaraštis (PP-BD-02), bendrieji statinio rodikliai pagal 5 priedą (PP-BD-03), aiškinamasis raštas (PP-AR-xx; skyriai: bendrieji duomenys, sklypas ir reglamentas, architektūra, konstrukcijos, inžinerija, energinis naudingumas, gaisrinė sauga, prieinamumas, visuomenės sveikata, sklypo sutvarkymas, ką dar turi atlikti architektas). Punktų 2.1.3.1–14 numeracija – **patikrinti**.',
+    '- 2.2 Sklypas: sklypo planas M 1:500 (didesniam – 1:1000) su ribomis ir taškų numeriais, šiaurės rodykle, atstumais nuo labiausiai išsikišusių sienų iki kiekvienos ribos, statybos linija, dangomis, želdiniais, automobilių vietomis (P), žemės paviršiaus žymėmis ir ±0,000, gatvės puse, užstatymo rodiklių lentele. Vertikalusis ir sutvarkymo planai sujungti su sklypo planu (8 priedo 4 p. – mažiems projektams, **patikrinti**). Situacijos schema (M 1:1000–1:20 000) **negeneruojama** – žiniaraštyje „trūksta“.',
+    '- 2.3 Architektūra: aukštų planai M 1:100 (netelpa – 1:200) su ašimis, matmenimis, pjūvių žymomis ir vektorine patalpų eksplikacija (Nr., pavadinimas, paskirtis, plotas); stogo planas; 4 spalvoti fasadai su apdailos medžiagomis ir spalvomis (spalvų pavyzdžiai, kodai), ±0,000 ir vidutine statinio zonos žemės altitude; pjūviai; pjūvio perspektyva; 3 vizualizacijos (gatvės pusė, kiemas, iš viršaus).',
+    '- Absoliutūs aukščiai LAS-07: modelis jų neturi, kol nėra įvesto ±0,000 aukščio (`p.site.z0`); tada rašoma „±0,000 = … m LAS-07“, kitaip – santykinės žymės ir „pagal topografinę nuotrauką (patikrinti)“.', '',
+    '## Ką dar turi atlikti architektas (to programa nedaro)', '',
+    '1. **Parašas ir atsakomybė:** peržiūrėti visus sprendinius, pataisyti, pasirašyti kaip projekto vadovas (kvalifikacinis atestatas, civilinės atsakomybės draudimas) ir įkelti į IS „Infostatyba“. Spaude ir tituliniame lape PV / architekto laukai palikti tušti.',
+    '2. **Topografinė nuotrauka** (geodezininkas, LKS-94 / LAS-07): sklypo ribų koordinatės, esamas reljefas, ±0,000 absoliutinis aukštis, esami tinklai ir medžiai. Be jos sklypo plano atstumai ir žemės žymės – iš modelio, ne iš matavimų.',
+    '3. **Situacijos schema** (REGIA / Geoportal) ir **sklypo dokumentai**: NTR išrašas, kadastro duomenys, detalusis planas ar PP rengimo užduotis, specialiosios žemės naudojimo sąlygos, paveldo apribojimai.',
+    '4. **Reglamento patikra:** programos reglamento ribos – tai, ką įvedė naudotojas; architektas sutikrina su galiojančiu detaliuoju planu.',
+    '5. **Sutikimai:** gretimo sklypo savininko (jei atstumas mažesnis už normatyvinį), bendraturčių (jei sklypas bendrosios nuosavybės).',
+    '6. **Prisijungimo sąlygos:** ESO, vandens tiekėjas arba gręžinys ir vietiniai valymo įrenginiai.',
+    '7. **Tyrimai ir TDP:** geologiniai tyrimai, konstrukcijų skaičiavimai, gaisrinės saugos, energinio naudingumo ir inžinerinių sistemų dalys – techninio darbo projekto etape; **ekspertizė** – kai privaloma pagal statinio kategoriją.',
+    '8. **Visi punktai „patikrinti“** (STR 1.04.04:2017 8 priedo redakcija ir punktų numeracija, statinio kategorija, automobilių vietų norma, hidrantai, lietaus vanduo ir kt.) – sutikrinti pateikimo dieną.', '',
+    '## Ekrano nuotraukos', '',
+    '- `pp-paketas-visi-lapai.png` – visi pirmo šablono lapai;',
+    '- `pp-paketas-titulinis.png`, `pp-paketas-rodikliai.png`, `pp-paketas-aiskinamasis.png`, `pp-paketas-sklypo-planas.png`, `pp-paketas-planas.png`, `pp-paketas-fasadas.png`, `pp-paketas-pjuvio-perspektyva.png`.', '',
+    '## Šaltiniai', '',
+    '- STR 1.04.04:2017 „Statinio projektavimas, projekto ekspertizė“ su 2024 m. pakeitimu (įsakymas D1-231, 2024-07-10): https://e-seimas.lrs.lt/rs/legalact/TAD/25ec49c2a58311e68987e8320e9a5185/ ir https://e-seimas.lrs.lt/rs/legalact/TAD/5ab4fb403ef311efb121d2fe3a0eff27/',
+    '- 8 priedo turinys – iš kainų dokumento (patikrinta e-seime, koordinatoriaus nuoroda); 5 priedas – bendrųjų rodiklių lentelė (forma – patikrinti).',
+    '- Statybos įstatymo 27 str. 5 d. (SLD dokumentai) – per kainų dokumentą.', '',
+    errs.length ? '## Konsolės klaidos\n\n' + errs.map((e) => '- ' + e).join('\n') : ''];
+  fs.writeFileSync(path.join(REP, 'pp-paketas.md'), md.join('\n') + '\n');
+  console.log(`\n${pass}/${R.length}` + (errs.length ? '\n' + errs.join('\n') : ''));
+  process.exit(pass === R.length && !errs.length ? 0 : 1);
+})();

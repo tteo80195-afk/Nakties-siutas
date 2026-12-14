@@ -1,0 +1,640 @@
+/* Namo konfigūratorius — „Projektiniai pasiūlymai“ (PP) statybos leidimui: JUODRAŠTIS architektui.
+   Sudėtis – pagal STR 1.04.04:2017 8 priedą (bendroji dalis, sklypas, architektūra; patikrinti) ir 5 priedą (bendrieji rodikliai).
+   Visi lapai A3 gulsti, kiekviename – tas pats spaudas kaip brėžiniuose, su stadija „PP“, laida „0“ ir lapo žymeniu.
+   Projekto vadovo ir architekto laukai paliekami tušti – programa už juos nepasirašo.
+   Skaičiai imami tiesiai iš N.Norms (siteReg, areas, energy, check, checklist), todėl sutampa su plotų ir normų ataskaitomis.
+   API: N.exportPPPDF(p, view3d, opts) → Blob; N.PP.last – lapų sąrašas, TEP eilutės ir reglamento radiniai (testams). */
+(function () {
+  const N = (window.N = window.N || {});
+  const t = (s, v) => (N.t ? N.t(s, v) : s);
+  const PP = (N.PP = N.PP || { last: null });
+  const nf = (v, d) => (v == null || !isFinite(v) ? '—' : N.fmtN(v, d));
+  const REG_CODES = ['site', 'boundary', 'fire', 'height8', 'cover', 'reg-intens', 'reg-height', 'reg-floors', 'reg-dist', 'reg-line', 'reg-pitch', 'reg-green'];
+  const FIRE_CODES = ['escape', 'garage', 'fire', 'smoke', 'chimney', 'boiler', 'firedoor'];
+  const ACCESS_CODES = ['access', 'doorw'];
+  const DIRN = { N: 'šiaurės', E: 'rytų', S: 'pietų', W: 'vakarų' };
+  PP.REG_CODES = REG_CODES;
+
+  /* ================= Sklypo planas (DR.kinds.site) ================= */
+  const OUT_COL = { terrace: '#e9d4b2', patio: '#dcd7cd', driveway: '#cbccce', gravel: '#e3dccb', lawn: '#d6ebc8', pool: '#b5dbf0' };
+  const TREES = ['tree', 'tree-small', 'conifer', 'thuja', 'bush', 'hedge'];
+  /** Išorinio sienos paviršiaus kontūras: viršūnės pastumiamos per e·(n1+n2)/(1+n1·n2) (kaip N.Norms.siteReg). */
+  function outerPoly(q, e) {
+    const G = N.G, sg = G.area(q) > 0 ? 1 : -1;
+    const nrm = (u, w) => { const l = G.dist(u, w) || 1; return [(sg * (w[1] - u[1])) / l, (-sg * (w[0] - u[0])) / l]; };
+    return q.map((v, k) => {
+      const w = q[(k + 1) % q.length], u = q[(k + q.length - 1) % q.length];
+      const n1 = nrm(u, v), n2 = nrm(v, w), k12 = 1 + n1[0] * n2[0] + n1[1] * n2[1];
+      return k12 > 0.2 ? [v[0] + (e * (n1[0] + n2[0])) / k12, v[1] + (e * (n1[1] + n2[1])) / k12] : v.slice();
+    });
+  }
+  const groundOf = (p, x, y) => { try { const g = N.Terrain && N.Terrain.ground ? N.Terrain.ground(p, x, y) : 0; return isFinite(g) ? g : 0; } catch (e) { return 0; } };
+  const lvTxt = (cm) => (Math.abs(cm) < 0.5 ? '±0,000' : (cm > 0 ? '+' : '−') + (Math.abs(cm) / 100).toFixed(3).replace('.', ','));
+  /** Pastato kontūrai (išorinis sienų paviršius) antžeminiuose aukštuose. */
+  function footPolys(p) {
+    const e = (p.settings.extWall || 40) / 2;
+    const lv = N.groundLevels(p);
+    return lv.flatMap((li) => N.levelPolys(p, li).map((q) => ({ li, q: outerPoly(q, e) })));
+  }
+  /** Automobilių vietos: garaže (automobiliai garaže arba ~18 m² vietai), sklype (pastogės, automobiliai, įvažiavimas ~12,5 m² vietai). */
+  function parking(p) {
+    const G = N.G, inR = (it, r) => G.inPoly([it.x, it.y], r.pts);
+    const gar = p.rooms.filter((r) => r.type === 'garage' && r.level <= 0 && r.pts.length >= 3);
+    const drv = p.rooms.filter((r) => r.type === 'driveway' && r.level <= 0 && r.pts.length >= 3);
+    const cars = p.items.filter((it) => it.cat === 'car' && it.level <= 0);
+    const ports = p.items.filter((it) => it.cat === 'carport');
+    let inG = 0;
+    gar.forEach((r) => { const c = cars.filter((it) => inR(it, r)).length; inG += c || Math.max(1, Math.floor(G.absArea(r.pts) / 1e4 / 18)); });
+    let out = ports.length;
+    drv.forEach((r) => { const c = cars.filter((it) => inR(it, r)).length; out += c || Math.floor(G.absArea(r.pts) / 1e4 / 12.5); });
+    out += cars.filter((it) => !gar.some((r) => inR(it, r)) && !drv.some((r) => inR(it, r))).length;
+    return { garage: inG, outside: out, drv, gar, ports };
+  }
+  PP.parking = parking;
+
+  function siteOut(p, S) {
+    const D = N.Drawings, G = N.G, { Out, TXT } = D.lib;
+    const out = new Out(S);
+    const Y = (q) => [q[0], -q[1]];
+    const u = (mm) => out.u(mm);
+    const site = N.sitePolygon ? N.sitePolygon(p) : G.rectPts(p.site.x, p.site.y, p.site.w, p.site.d);
+    const SR = N.Norms.siteReg(p);
+    // aplinka: dangos, veja, baseinas
+    p.rooms.filter((r) => N.isOutdoor(r) && r.level <= 0 && r.pts.length >= 3).forEach((r) => {
+      out.pl(r.pts.map(Y), 'thin', { f: OUT_COL[r.type] || '#eeeeee', L: 'APLINKA' });
+      const c = N.labelPoint ? N.labelPoint(r.pts) : G.centroid(r.pts), bb = G.bbox(r.pts);
+      if (Math.min(bb.w, bb.h) > u(6)) {
+        out.tx(c[0], -c[1] + u(0.6), r.name || (N.ROOM_TYPES[r.type] || {}).name || '', { h: 1.8, L: 'TEKSTAS', halo: true });
+        out.tx(c[0], -c[1] - u(1.8), nf(G.absArea(r.pts) / 1e4, 1) + ' m²', { h: 1.6, L: 'TEKSTAS', col: '#5d6573', halo: true });
+      }
+    });
+    // želdiniai
+    p.items.filter((it) => TREES.includes(it.cat)).forEach((it) => {
+      const r = Math.max(30, (it.w || 200) / 2), n = 18, pts = [];
+      for (let k = 0; k < n; k++) pts.push([it.x + r * Math.cos((k / n) * 2 * Math.PI), -(it.y + r * Math.sin((k / n) * 2 * Math.PI))]);
+      out.pl(pts, 'thin', { f: '#bcdcae', L: 'ZELDINIAI' });
+    });
+    // pastatas: užstatymo kontūras (užpildytas) ir stogo planas
+    const fp = footPolys(p);
+    // užpildas be kontūro (kambarių ribos nematomos); kontūrą duoda stogo plano linijos
+    fp.filter((x) => x.li === 0 || N.groundLevels(p)[0] === x.li).forEach(({ q }) => out.pl(q.map(Y), 'thin', { f: '#d5d9df', col: '#d5d9df', L: 'PASTATAS' }));
+    try {
+      D.primsFor(p, 'roof', 0, S).a.forEach((e) => { if (e.t === 'pl' && e.L !== 'MATMENYS' && !/^dim/.test(e.st) && !e.dxfOnly) out.a.push(Object.assign({}, e, { L: 'STOGAS', f: undefined, pat: undefined, st: 'thin' })); });
+    } catch (e) { /* be stogo plano */ }
+    // sklypo riba
+    out.pl(site.map(Y), 'cut', { L: 'SKLYPAS', col: '#c62828' });
+    site.forEach((v, i) => { const pts = []; for (let k = 0; k < 8; k++) pts.push([v[0] + u(0.7) * Math.cos(k * Math.PI / 4), -(v[1] + u(0.7) * Math.sin(k * Math.PI / 4))]); out.pl(pts, 'thin', { f: '#c62828', L: 'SKLYPAS' }); out.tx(v[0] + u(1.6), -v[1] + u(1.2), String(i + 1), { h: 1.8, L: 'TEKSTAS', col: '#c62828', a: 'start', halo: true }); });
+    // atstumai iki ribų (nuo artimiausio išorinio sienos taško)
+    const verts = fp.flatMap((x) => x.q);
+    SR.edges.forEach((ed) => {
+      if (ed.d == null || ed.d < 0 || !verts.length) return;
+      const a = site[ed.i], b = site[(ed.i + 1) % site.length];
+      let best = null;
+      verts.forEach((v) => { const pr = G.proj(a, b, v); if (pr.t >= 0 && pr.t <= 1 && (!best || pr.d < best.pr.d)) best = { v, pr }; });
+      if (!best) return;
+      const A = best.v, B = best.pr.q;
+      out.ln(Y(A), Y(B), 'dim', { L: 'MATMENYS', noDxf: false });
+      const ang = Math.atan2(B[1] - A[1], B[0] - A[0]);
+      [A, B].forEach((P, k) => { const s = k ? -1 : 1, al = u(1.6); out.pl([Y(P), Y([P[0] + s * al * Math.cos(ang + 0.3), P[1] + s * al * Math.sin(ang + 0.3)]), Y([P[0] + s * al * Math.cos(ang - 0.3), P[1] + s * al * Math.sin(ang - 0.3)])], 'thin', { f: '#22252a', L: 'MATMENYS' }); });
+      let rot = (-ang * 180) / Math.PI; if (rot > 90) rot -= 180; if (rot < -90) rot += 180;
+      const m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+      out.tx(m[0], -m[1] + u(0.8), nf(ed.d, 2), { h: 2.2, L: 'MATMENYS', b: true, rot, halo: true });
+    });
+    // statybos linija
+    const L = SR.lim;
+    if (L.line) {
+      const se = SR.edges.find((x) => x.street);
+      if (se) {
+        const a = site[se.i], b = site[(se.i + 1) % site.length], len = G.dist(a, b) || 1;
+        let n = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
+        const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        if (!G.inPoly([mid[0] + n[0] * 50, mid[1] + n[1] * 50], site)) n = [-n[0], -n[1]];
+        const d = L.line.v * 100;
+        const A2 = [a[0] + n[0] * d, a[1] + n[1] * d], B2 = [b[0] + n[0] * d, b[1] + n[1] * d];
+        out.ln(Y(A2), Y(B2), 'view', { L: 'LINIJOS', col: '#2340ff', dash: true });
+        out.tx((A2[0] + B2[0]) / 2, -((A2[1] + B2[1]) / 2) - u(2.6), t('Statybos linija') + ' ' + nf(L.line.v, 2) + ' m' + (L.line.fix ? ' (' + t('privaloma') + ')' : ''), { h: 2, L: 'TEKSTAS', col: '#2340ff', halo: true });
+      }
+    }
+    // automobilių vietos
+    const pk = parking(p);
+    pk.drv.forEach((r) => { const c = G.centroid(r.pts); out.tx(c[0], -c[1] - u(4.5), 'P', { h: 4, L: 'TEKSTAS', b: true, col: '#2340ff', halo: true }); });
+    pk.gar.forEach((r) => { const c = G.centroid(r.pts); out.tx(c[0], -c[1] - u(4.5), 'P', { h: 4, L: 'TEKSTAS', b: true, col: '#2340ff', halo: true }); });
+    // žemės paviršiaus žymės (santykinės nuo ±0,000): sklypo kampai ir pastato kampai
+    const mark = (v, txt, col) => {
+      out.ln(Y([v[0] - u(0.8), v[1]]), Y([v[0] + u(0.8), v[1]]), 'thin', { L: 'AUKSCIAI' });
+      out.ln(Y([v[0], v[1] - u(0.8)]), Y([v[0], v[1] + u(0.8)]), 'thin', { L: 'AUKSCIAI' });
+      out.tx(v[0] + u(1.2), -v[1] - u(2.2), txt, { h: 1.7, L: 'AUKSCIAI', a: 'start', col: col || '#5d6573', halo: true });
+    };
+    site.forEach((v) => { const c = G.centroid(site), k = 1 - u(4) / Math.max(1, G.dist(v, c)); const w = [c[0] + (v[0] - c[0]) * k, c[1] + (v[1] - c[1]) * k]; mark(w, lvTxt(groundOf(p, w[0], w[1]))); });
+    const fb = verts.length ? G.bbox(verts) : G.bbox(site);
+    if (verts.length) [[fb.x0, fb.y0], [fb.x1, fb.y0], [fb.x1, fb.y1], [fb.x0, fb.y1]].forEach((c) => { const v = verts.reduce((b, q) => (G.dist(q, c) < G.dist(b, c) ? q : b), verts[0]); mark(v, lvTxt(groundOf(p, v[0], v[1]))); });
+    const z0 = p.site && isFinite(+p.site.z0) && p.site.z0 !== '' && p.site.z0 != null ? +p.site.z0 : null;
+    out.tx((fb.x0 + fb.x1) / 2, -(fb.y0 + fb.y1) / 2, '±0,000' + (z0 != null ? ' = ' + nf(z0, 2) + ' (LAS-07)' : ''), { h: 2.4, L: 'AUKSCIAI', b: true, halo: true });
+    // šiaurės rodyklė
+    const sb = G.bbox(site), ar = u(7), cx = sb.x1 + u(14), cy = sb.y0 + u(8);
+    const a = (((p.site && +p.site.north) || 0) * Math.PI) / 180, dir = [Math.sin(a), -Math.cos(a)], nn = [-dir[1], dir[0]];
+    const tip = [cx + dir[0] * ar, cy + dir[1] * ar], tail = [cx - dir[0] * ar, cy - dir[1] * ar];
+    out.pl([Y(tip), Y([tail[0] + nn[0] * ar * 0.38, tail[1] + nn[1] * ar * 0.38]), Y([cx, cy]), Y([tail[0] - nn[0] * ar * 0.38, tail[1] - nn[1] * ar * 0.38])], 'view', { f: '#111317', L: 'TEKSTAS' });
+    out.tx(tip[0] + dir[0] * u(3), -(tip[1] + dir[1] * u(3)) - u(1.2), 'Š', { h: 3.2, L: 'TEKSTAS', b: true });
+    // gatvė
+    const se = SR.edges.find((x) => x.street);
+    if (se) {
+      const A = site[se.i], B = site[(se.i + 1) % site.length], mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], c = G.centroid(site);
+      const dd = G.dist(mid, c) || 1, o = [mid[0] + ((mid[0] - c[0]) / dd) * u(7), mid[1] + ((mid[1] - c[1]) / dd) * u(7)];
+      out.tx(o[0], -o[1], t('Gatvė') + (SR.street && SR.street.guessed ? ' (' + t('pagal įvažiavimą – patikrinti') + ')' : ''), { h: 2.4, L: 'TEKSTAS', col: '#5d6573', halo: true });
+    }
+    return { out, info: { parking: pk, ground: SR.ground, z0 } };
+  }
+
+  function siteNotes(p) {
+    const SR = N.Norms.siteReg(p), pk = parking(p), L = SR.lim;
+    const z0 = p.site && p.site.z0 != null && p.site.z0 !== '' && isFinite(+p.site.z0) ? +p.site.z0 : null;
+    const fence = (N.FENCES || {})[(p.site || {}).fence] || null;
+    return [
+      `Sklypas ${nf(SR.plot, 1)} m², užstatymo plotas ${nf(SR.foot, 1)} m² (tankis ${nf(SR.cover * 100, 1)} %), intensyvumas ${nf(SR.intens, 2)}, želdynai ${nf(SR.greenShare * 100, 1)} %.`,
+      `Atstumai (m) – nuo labiausiai išsikišusio išorinio sienos paviršiaus iki sklypo ribos${L.line ? `; statybos linija ${nf(L.line.v, 2)} m nuo gatvės ribos` : ''}. Sklypo ribų taškų koordinatės LKS-94 – iš kadastro duomenų (patikrinti).`,
+      `±0,000 – 1 aukšto švarių grindų lygis${z0 != null ? ` = ${nf(z0, 2)} m (LAS-07)` : '; absoliutinis aukštis LAS-07 – pagal topografinę nuotrauką (patikrinti)'}. Žemės žymės – santykinės, iš reljefo modelio.`,
+      `Automobilių vietos: garaže ${pk.garage}, sklype ${pk.outside}. Įvažiavimas iš ${DIRN[SR.street.side] || ''} pusės. Tvora: ${fence ? fence.name.toLowerCase() : 'nenumatyta'}.`,
+      'Gaisrinių automobilių privažiavimas – iš gatvės per įvažiavimą; artimiausias hidrantas – pagal inžinerinių tinklų planą (patikrinti).',
+      'Lietaus vanduo nuo stogo – lietvamzdžiais į infiltracinę sistemą sklype arba lietaus nuotekų tinklus (sprendžiama TDP; patikrinti).',
+      'Planas sujungtas su vertikaliuoju ir sklypo sutvarkymo planu (8 priedo 4 p. – mažiems projektams; patikrinti).',
+    ];
+  }
+
+  function register() {
+    const D = N.Drawings;
+    if (!D || !D.kinds || D.kinds.site) return;
+    D.kinds.site = {
+      build: (p, arg, S) => siteOut(p, S),
+      title: () => 'Sklypo planas',
+      num: () => 'PP-SP-01',
+      notes: (p) => siteNotes(p),
+      list: () => [], // tik PP pakete (brėžinių komplektas ir DXF nekeičiami)
+      scales: [500, 1000],
+      sub: 'Atstumai metrais, aukščiai metrais nuo ±0,000',
+    };
+  }
+  PP.register = register;
+  if (N.Drawings) register(); else document.addEventListener('DOMContentLoaded', register);
+
+  /* ================= Duomenys iš modelio ================= */
+  const MAT = (id) => (id && N.MAT && N.MAT[id]) || null;
+  const matTxt = (id) => { const m = MAT(id); return m ? m.name + (m.code ? ' (' + m.code + ')' : '') + (m.color ? ', ' + String(m.color).toUpperCase() : '') : '—'; };
+  function grossVolume(p, A) {
+    // išorinis tūris: Σ aukšto bendrasis plotas su sienomis × (aukštis + perdanga) + ½ · užstatymas · (kraigas − karnizas)
+    let v = 0;
+    A.levels.forEach((l) => { const L = N.getLevel(p, l.li); if (L && l.gross) v += l.gross * ((L.height || 280) + (L.slab || 30)) / 100; });
+    const SR = N.Norms.siteReg(p), rt = N.ROOF_TYPES[p.roof.type] || {};
+    if (!rt.flat) v += 0.5 * A.footprint * Math.max(0, SR.ridge - SR.eave);
+    return v;
+  }
+  /** Bendrieji statinio rodikliai (5 priedas). src – kelias N.Norms rezultate (testas palygina), 'calc' – PP modulio įvertis. */
+  function tepRows(p) {
+    const C = N.Norms.cached || N.Norms, A = C.areas(p), E = C.energy(p), SR = N.Norms.siteReg(p);
+    const under = A.levels.filter((l) => l.li < 0 && l.all > 0).length;
+    const R = (key, label, unit, value, digits, src) => ({ key, label, unit, value, digits, src, txt: typeof value === 'number' ? nf(value, digits) : String(value) });
+    return [
+      R('plot', 'Sklypo plotas', 'm²', SR.plot, 1, 'siteReg.plot'),
+      R('foot', 'Užstatymo plotas', 'm²', SR.foot, 1, 'siteReg.foot'),
+      R('cover', 'Užstatymo tankis', '%', SR.cover * 100, 1, 'siteReg.cover*100'),
+      R('intens', 'Užstatymo intensyvumas', '–', SR.intens, 2, 'siteReg.intens'),
+      R('green', 'Priklausomųjų želdynų plotas', 'm²', SR.green, 1, 'siteReg.green'),
+      R('bend', 'Bendrasis plotas', 'm²', A.bend, 1, 'areas.bend'),
+      R('naud', 'Naudingasis plotas', 'm²', A.naud, 1, 'areas.naud'),
+      R('gyv', 'Gyvenamasis plotas', 'm²', A.gyv, 1, 'areas.gyv'),
+      R('neg', 'Negyvenamųjų patalpų plotas', 'm²', A.neg, 1, 'areas.neg'),
+      R('Ah', 'Šildomas plotas', 'm²', E ? E.Ah : null, 1, 'energy.Ah'),
+      R('V', 'Šildomas vidaus tūris', 'm³', E ? E.V : null, 0, 'energy.V'),
+      R('vol', 'Pastato tūris (išorinis, apytiksliai)', 'm³', grossVolume(p, A), 0, 'calc'),
+      R('floors', 'Antžeminių aukštų skaičius', 'vnt.', SR.floors, 0, 'siteReg.floors'),
+      R('under', 'Požeminių aukštų skaičius', 'vnt.', under, 0, 'calc'),
+      R('ridge', 'Pastato aukštis (iki kraigo nuo žemiausios žemės)', 'm', SR.ridge, 2, 'siteReg.ridge'),
+      R('eave', 'Aukštis iki karnizo', 'm', SR.eave, 2, 'siteReg.eave'),
+      R('flats', 'Butų skaičius', 'vnt.', 1, 0, 'calc'),
+      R('cls', 'Energinio naudingumo klasė (projektinė)', '–', E ? E.cls : '—', 0, 'energy.cls'),
+    ];
+  }
+  PP.tepRows = tepRows;
+
+  /* ================= Dokumentas ================= */
+  N.exportPPPDF = async (p, view3d, opts = {}) => {
+    register();
+    const L = N._pdfLib, D = N.Drawings;
+    const t0 = performance.now();
+    await L.loadPdf();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a3', orientation: 'landscape', compress: true });
+    const W = 420, H = 297;
+    let FN = 'helvetica', lt = L.ascii;
+    try {
+      const f = await L.loadFont();
+      doc.addFileToVFS('WorkSans-Regular.ttf', f.reg); doc.addFont('WorkSans-Regular.ttf', 'WorkSans', 'normal');
+      doc.addFileToVFS('WorkSans-Bold.ttf', f.bold); doc.addFont('WorkSans-Bold.ttf', 'WorkSans', 'bold');
+      FN = 'WorkSans'; lt = L.uni;
+    } catch (e) { console.warn('PDF šriftas', e); }
+    const clean = (s) => lt(String(s).replace(/≈/g, '~').replace(/Ψ/g, 'psi').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/−/g, '-').replace(/–/g, '-').replace(/„|“/g, '"'));
+    const PT = 2.835; // pt viename mm
+    const setF = (mm, bold, col) => { doc.setFont(FN, bold ? 'bold' : 'normal'); doc.setFontSize(mm * PT); doc.setTextColor(...(col || INK)); };
+    const T = (s, x, y, o) => doc.text(clean(s), x, y, o);
+    const INK = [17, 19, 23], MUT = [93, 101, 115], BLUE = [35, 64, 255], ACC = [255, 90, 31], LINE = [205, 209, 216], RED = [198, 40, 40], GREEN = [27, 138, 58];
+    const pname = p.name || t('Mano namas');
+    const date = new Date().toLocaleDateString(N.LOCALE || 'lt-LT');
+    const C = N.Norms.cached || N.Norms;
+    const A = C.areas(p), E = C.energy(p), SR = N.Norms.siteReg(p), checks = C.check(p), CL = N.Norms.checklist(p);
+    const addr = (p.client && p.client.address) || '';
+    const pages = []; // {num, title, kind, page}
+    let first = true;
+    const newPage = () => { if (first) first = false; else doc.addPage('a3', 'landscape'); return doc.internal.getNumberOfPages(); };
+    const frame = () => { doc.setDrawColor(...INK); doc.setLineWidth(0.5); doc.rect(20, 10, 390, 277); };
+
+    /* --- spaudas: tas pats kaip brėžiniuose (drawings.js titleBlock), su stadija PP, laida 0 ir PV/architekto langeliu --- */
+    function stamp(title, sub, num, scale) {
+      const x = 245, y = 247, w = 165, h = 40;
+      doc.setFillColor(255, 255, 255); doc.setDrawColor(...INK); doc.setLineWidth(0.5); doc.rect(x, y, w, h, 'FD');
+      doc.setLineWidth(0.25);
+      doc.line(x, y + 10, x + w, y + 10); doc.line(x, y + 26, x + w, y + 26);
+      [62, 100, 115, 140].forEach((dx) => doc.line(x + dx, y + 26, x + dx, y + h));
+      doc.setFillColor(...BLUE); doc.rect(x, y, 5, 10, 'F'); doc.setFillColor(...ACC); doc.rect(x + 5, y, 2, 10, 'F');
+      setF(3.4, true); T((t('Namo konfigūratorius') + ' · ' + pname).slice(0, 60), x + 10, y + 6.6);
+      setF(2.4, false, MUT); T(date, x + w - 2, y + 6.6, { align: 'right' });
+      setF(title.length > 46 ? 3.6 : 4.4, true); T(title.slice(0, 64), x + 4, y + 17);
+      setF(2.3, false, MUT); T(sub || t('Projektiniai pasiūlymai – juodraštis architektui'), x + 4, y + 23);
+      const cell = (dx, lab, val, sz, b) => { setF(2, false, MUT); T(lab, x + dx + 3, y + 31); setF(sz || 3.2, b !== false); T(val, x + dx + 3, y + 36.5); };
+      cell(0, t('Projektas'), pname.slice(0, 30), 2.9);
+      setF(2, false, MUT); T(t('Projekto vadovas (PV)'), x + 65, y + 31); doc.setDrawColor(...MUT); doc.line(x + 65, y + 37, x + 97, y + 37);
+      cell(100, t('Stadija'), 'PP', 3.2);
+      cell(115, t('Mastelis'), scale ? '1:' + scale : '—', 3.2);
+      cell(140, t('Lapas'), num, 3, true);
+      setF(1.8, false, MUT); T(t('Laida') + ' 0', x + 162, y + 39, { align: 'right' });
+    }
+    const addPage = (num, title, kind, scale, sub) => { const pg = newPage(); frame(); pages.push({ num, title, kind, page: pg, scale: scale || null }); return { pg, stamp: () => stamp(title, sub, num, scale) }; };
+
+    /* --- teksto rašytojas stulpeliais (aiškinamasis raštas) --- */
+    function Writer(numBase, title) {
+      const COLS = [24, 154, 284], CW = 122, Y0 = 30, Y1 = 240, LH = 3.7;
+      let col = 0, y = Y0, n = 0, cur = null;
+      const open = () => { n++; cur = addPage(numBase + '-' + String(n).padStart(2, '0'), title + (n > 1 ? ' (tęsinys)' : ''), 'text'); setF(5, true); T(title + (n > 1 ? ' (tęsinys)' : ''), 24, 21); cur.stamp(); col = 0; y = Y0; };
+      const need = (h) => { if (y + h <= Y1) return; if (col < 2) { col++; y = Y0; } else open(); };
+      const W = {
+        h(s) { need(LH * 3); y += 2; setF(3.3, true, BLUE); T(s, COLS[col], y); y += LH + 0.8; },
+        p(s, o = {}) {
+          setF(o.size || 2.75, !!o.b, o.col);
+          const lines = doc.splitTextToSize(clean(s), CW - (o.ind || 0));
+          lines.forEach((ln) => { need(LH); doc.text(ln, COLS[col] + (o.ind || 0), y); y += LH; });
+          y += o.gap != null ? o.gap : 1;
+        },
+        kv(k, v) { setF(2.75, false, MUT); const kl = doc.splitTextToSize(clean(k), 44), vl = doc.splitTextToSize(clean(v), CW - 47); const hh = Math.max(kl.length, vl.length) * LH; need(hh); kl.forEach((s, i) => doc.text(s, COLS[col], y + i * LH)); setF(2.75, false, INK); vl.forEach((s, i) => doc.text(s, COLS[col] + 47, y + i * LH)); y += hh + 0.6; },
+        table(head, rows, ws, o = {}) {
+          const row = (r, b) => {
+            const cells = r.map((c, i) => doc.splitTextToSize(clean(c == null ? '' : c), ws[i] - 1.5));
+            const hh = Math.max(...cells.map((c) => c.length)) * (LH - 0.3) + 1;
+            need(hh);
+            let xx = COLS[col];
+            cells.forEach((c, i) => { setF(2.5, b, b ? MUT : (o.color && o.color(r, i)) || INK); c.forEach((s, k) => doc.text(s, xx + (i && o.right && o.right.includes(i) ? ws[i] - 1.5 : 0), y + k * (LH - 0.3), i && o.right && o.right.includes(i) ? { align: 'right' } : undefined)); xx += ws[i]; });
+            y += hh; doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.line(COLS[col], y - (LH - 0.3) + 0.6, COLS[col] + CW, y - (LH - 0.3) + 0.6);
+          };
+          row(head, true); rows.forEach((r) => row(r)); y += 1.5;
+        },
+        space(h) { y += h; },
+        get page() { return n; },
+      };
+      open();
+      return W;
+    }
+
+    /* --- brėžinio lapas (drawings.js) su vektoriniu spaudu --- */
+    const PXMM = opts.pxPerMm || 4.4;
+    function fitScale(kind, arg, list) {
+      for (const S of list) {
+        // tas pats turinys kaip lape (contentSVG be paraščių, 1 px = 1 cm) → mm popieriuje
+        try { const r = D.contentSVG(p, kind, arg, { S, pxPerCm: 1, padMm: 0, color: false }); if ((r.w * 10) / S <= 380 && (r.h * 10) / S <= 224) return S; } catch (e) { return list[0]; }
+      }
+      return list[list.length - 1];
+    }
+    async function sheet(kind, arg, num, title, scales, extra) {
+      const S = fitScale(kind, arg, scales);
+      const own = kind === 'plan' || kind === 'elev'; // šių lapų pastabas (eksplikaciją, apdailą) piešiame vektoriškai
+      const r = D.sheetSVG(p, kind, arg, { S, num, title, noTitleBlock: true, noNotes: own, color: kind === 'elev' });
+      const png = await L.svgToPng(r.svg, Math.round(W * PXMM), Math.round(H * PXMM), 0.86);
+      const pg = addPage(num, title, kind, S, kind === 'site' ? t('Atstumai metrais, aukščiai metrais nuo ±0,000') : kind === 'plan' ? t('Matmenys milimetrais, plotai m²') : t('Matmenys milimetrais, aukščiai metrais nuo ±0,000'));
+      if (png) doc.addImage(png, 'JPEG', 0, 0, W, H, undefined, 'FAST');
+      frame();
+      if (extra) extra(r);
+      pg.stamp();
+      return r;
+    }
+
+    /* --- 3D vaizdai --- */
+    const shots = [];
+    async function renders() {
+      const v3 = view3d;
+      if (!v3 || !v3.orbit || N._pdfFast) {
+        const own = ((N.App && N.App.p === p && N.App.renders) || []).filter((r) => r.url && r.w && r.h).slice(0, 3);
+        for (const r of own) shots.push(Object.assign({}, r, { cap: r.label || t('Vizualizacija') }));
+        return;
+      }
+      const ob = v3.orbit, saved = { theta: ob.theta, phi: ob.phi, radius: ob.radius, target: ob.target && ob.target.clone ? ob.target.clone() : null };
+      const wasWalk = v3.mode === 'walk';
+      const fr = opts.frames || 10, Wp = opts.renderW || 1800, Hp = Math.round(Wp * 0.6);
+      const side = { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 }[SR.street.side] || 0;
+      const views = [
+        [side + 0.55, 1.22, 'diena', t('Vaizdas iš gatvės pusės')],
+        [side + Math.PI - 0.6, 1.25, 'saulelydis', t('Vaizdas iš kiemo pusės')],
+        [side - 0.7, 0.95, 'diena', t('Vaizdas iš viršaus – sklypas')],
+      ].slice(0, opts.views || 3);
+      try {
+        if (wasWalk) v3.setMode('orbit');
+        if (v3.fitView) v3.fitView();
+        const r0 = ob.radius;
+        for (const [th, ph, preset, cap] of views) {
+          ob.theta = th; ob.phi = ph; ob.radius = r0 * (ph < 1.1 ? 1.25 : 1); v3._applyOrbit();
+          let url = null;
+          try { url = v3.renderPhoto && !v3._busy ? await v3.renderPhoto({ w: Wp, h: Hp, frames: fr, quality: 0.86, preset, ao: fr >= 10 ? undefined : false }) : null; } catch (e) { url = null; }
+          if (!url) { try { url = v3.snapshot(Wp, Hp); } catch (e) { url = null; } }
+          const j = url ? await L.toJpeg(url, Wp, 0.85) : null;
+          if (j) shots.push(Object.assign(j, { cap }));
+        }
+      } finally {
+        if (saved.target) { ob.theta = saved.theta; ob.phi = saved.phi; ob.radius = saved.radius; ob.target.copy(saved.target); v3._applyOrbit && v3._applyOrbit(); }
+        if (wasWalk) v3.setMode('walk');
+        v3.dirty = true;
+      }
+    }
+    await renders();
+    const tR = performance.now();
+
+    /* ===== 1. Titulinis lapas ===== */
+    {
+      const pg = addPage('PP-BD-01', t('Titulinis lapas'), 'title');
+      setF(3, true, ACC); T(t('PROJEKTINIAI PASIŪLYMAI (PP) · JUODRAŠTIS ARCHITEKTUI'), 30, 30);
+      setF(8.2, true); doc.text(doc.splitTextToSize(clean(t('Vienbučio gyvenamojo namo') + ', ' + (addr || '______________________') + ', ' + t('statybos projektas')), 190), 30, 44);
+      const cat = A.gross <= 80 && SR.ridge <= 8.5 && A.levels.filter((l) => l.li < 0 && l.all > 0).length <= 1 ? t('nesudėtingasis statinys (supaprastintas projektas; patikrinti)') : t('neypatingasis statinys (patikrinti)');
+      const rows = [
+        [t('Statinio paskirtis'), t('Gyvenamasis (vieno buto pastatas)')],
+        [t('Statinio kategorija'), cat],
+        [t('Statybos rūšis'), t('Nauja statyba')],
+        [t('Adresas'), addr || '________________________________'],
+        [t('Žemės sklypo kadastro Nr.'), (p.site && p.site.cadastre) || '________________________________'],
+        [t('Statytojas (užsakovas)'), '________________________________'],
+        [t('Projekto vadovas (PV), atestato Nr.'), '________________________________'],
+        [t('Architektas, atestato Nr.'), '________________________________'],
+        [t('Projekto stadija, laida'), 'PP, 0'],
+        [t('Data'), date],
+      ];
+      let y = 80;
+      rows.forEach(([k, v]) => { setF(2.8, false, MUT); T(k, 30, y); setF(3.4, true); T(v, 98, y); doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.line(30, y + 2.4, 222, y + 2.4); y += 10; });
+      doc.setFillColor(255, 243, 236); doc.setDrawColor(...ACC); doc.roundedRect(30, y + 2, 192, 30, 2, 2, 'FD');
+      setF(3.2, true, [150, 50, 10]); doc.text(doc.splitTextToSize(clean(t('Tai projektinių pasiūlymų juodraštis. Jį turi peržiūrėti ir pasirašyti atestuotas projekto vadovas.')), 184), 34, y + 9);
+      setF(2.5, false, MUT); doc.text(doc.splitTextToSize(clean(t('Sugeneruota iš 3D modelio programa „Namo konfigūratorius“. Programa nepasirašo už projektuotoją; skaičiavimai – projektiniai įverčiai. Žr. aiškinamojo rašto skyrių „Ką dar turi atlikti architektas“.')), 184), 34, y + 21);
+      const hero = shots[0];
+      if (hero) { const c = (await L.cropJpeg(hero.url, 170 / 200)) || hero; doc.addImage(c.url, 'JPEG', 232, 20, 170, 200, 'pp-hero', 'FAST'); }
+      pg.stamp();
+    }
+    /* ===== 2. Dokumentų sudėties žiniaraštis (užpildomas pabaigoje) ===== */
+    const listPg = addPage('PP-BD-02', t('Dokumentų sudėties žiniaraštis'), 'list');
+
+    /* ===== 3. Bendrieji statinio rodikliai ===== */
+    const tep = tepRows(p);
+    {
+      const pg = addPage('PP-BD-03', t('Bendrieji statinio rodikliai'), 'tep');
+      setF(5, true); T(t('Bendrieji statinio rodikliai'), 24, 21);
+      setF(2.6, false, MUT); T(t('STR 1.04.04:2017 5 priedas (lentelės forma – patikrinti). Reikšmės – iš modelio (N.Norms), tos pačios kaip plotų ir normų ataskaitose.'), 24, 27);
+      let y = 38;
+      const cx = [24, 36, 150, 168, 200];
+      setF(2.7, true, MUT); [['Nr.', 0], [t('Rodiklis'), 1], [t('Mato vnt.'), 2], [t('Kiekis'), 3], [t('Pastaba'), 4]].forEach(([s, i]) => T(s, cx[i], y));
+      y += 2; doc.setDrawColor(...INK); doc.setLineWidth(0.3); doc.line(24, y, 300, y); y += 6;
+      tep.forEach((r, i) => {
+        setF(3, false); T(String(i + 1), cx[0], y); T(t(r.label), cx[1], y); T(r.unit, cx[2], y);
+        setF(3.2, true); T(r.txt, cx[3] + 24, y, { align: 'right' });
+        setF(2.5, false, MUT); T(r.src === 'calc' ? (r.key === 'vol' ? t('apytiksliai: aukštų plotas × aukštis + stogo tūris (patikrinti)') : r.key === 'flats' ? t('vieno buto pastatas') : t('iš modelio')) : r.key === 'cls' ? t('projektinis įvertis, ne sertifikatas') : r.key === 'ridge' ? t('nuo žemiausios žemės prie namo') : '', cx[4], y);
+        doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.line(24, y + 2.6, 300, y + 2.6);
+        y += 9.6;
+      });
+      setF(2.5, false, MUT);
+      doc.text(doc.splitTextToSize(clean(t('Plotai – pagal STR 2.02.01 skaičiavimo taisykles (patalpų dalys žemesnės nei 1,6 m neįskaičiuojamos). Užstatymo tankis ir intensyvumas – kaip normų patikroje. Kadastriniai matavimai po statybos gali skirtis.')), 270), 24, y + 6);
+      pg.stamp();
+    }
+
+    /* ===== 4. Aiškinamasis raštas ===== */
+    const regF = checks.filter((f) => REG_CODES.includes(f.code));
+    const printed = [];
+    {
+      const w = Writer('PP-AR', t('Aiškinamasis raštas'));
+      w.p(t('Struktūra – pagal STR 1.04.04:2017 8 priedo 2.1.3 punktą (aiškinamojo rašto turinys, punktų numeracija – patikrinti). Tekstas sugeneruotas iš modelio; architektas jį peržiūri ir papildo.'), { col: MUT, size: 2.5 });
+      w.h('1. ' + t('Bendrieji duomenys'));
+      w.kv(t('Objektas'), t('Vienbučio gyvenamojo namo statyba') + (addr ? ', ' + addr : ''));
+      w.kv(t('Statybos rūšis'), t('Nauja statyba'));
+      w.kv(t('Statinio paskirtis'), t('Gyvenamasis (vieno buto pastatas)'));
+      w.kv(t('Projekto vadovas, atestato Nr.'), '__________________ (' + t('pildo PV') + ')');
+      w.kv(t('Projektavimo pagrindas'), t('Žemės sklypo dokumentai, detalusis planas ar PP rengimo užduotis (jei išduota), topografinė nuotrauka – pridedama (architektas, patikrinti).'));
+      w.p(t('Normatyviniai dokumentai') + ':', { b: true, gap: 0.4 });
+      const refs = [...new Set(CL.filter((c) => c.status !== 'Netaikoma').flatMap((c) => [...String(c.ref).matchAll(/STR [0-9.]+:[0-9]{4}|Gaisrinės saugos pagrindiniai reikalavimai[^;)]*\)?|Bendrosios gaisrinės saugos taisyklės/g)].map((m) => m[0].trim())))].sort();
+      ['Statybos įstatymas', 'STR 1.04.04:2017 „Statinio projektavimas, projekto ekspertizė“ (8 ir 5 priedai – patikrinti)'].concat(refs).filter((v, i, a) => a.indexOf(v) === i).forEach((r) => w.p('• ' + r, { gap: 0.2 }));
+      w.space(1);
+
+      w.h('2. ' + t('Žemės sklypas ir jo rodikliai'));
+      w.p(t('Sklypo plotas {a} m². Gatvės pusė – {s}{g}. Žemiausia žemė prie namo – {z} m nuo ±0,000.', { a: nf(SR.plot, 1), s: DIRN[SR.street.side] || '', g: SR.street.guessed ? ' (' + t('nustatyta pagal įvažiavimą, patikrinti') + ')' : '', z: nf(SR.ground / 100, 2) }));
+      const rows = N.Norms.siteInfoRows(p, (s) => '(' + s + ')').map((r) => [r[0], r[1], r[2], r[3] == null ? '–' : r[3] ? t('atitinka') : t('NEATITINKA')]);
+      w.table([t('Rodiklis'), t('Projekte'), t('Riba (reglamentas / STR)'), t('Būsena')], rows, [38, 26, 38, 20], { color: (r, i) => (i === 3 && r[3] === t('NEATITINKA') ? RED : null) });
+      w.p(t('Sklypo reglamento ir bendrųjų normų patikra') + ':', { b: true, gap: 0.4 });
+      if (!regF.length) { const s = t('Reglamento ir atstumų pažeidimų nenustatyta.'); w.p(s); printed.push(s); }
+      regF.forEach((f) => {
+        const s = (f.severity === 'klaida' ? t('Klaida') : f.severity === 'įspėjimas' ? t('Įspėjimas') : t('Patarimas')) + '. ' + f.title + ': ' + f.text;
+        w.p('• ' + s, { col: f.severity === 'klaida' ? RED : INK, gap: 0.3 });
+        if (f.fix) w.p(t('Siūloma') + ': ' + f.fix, { ind: 3, col: MUT, size: 2.5 });
+        printed.push({ code: f.code, title: f.title, text: f.text });
+      });
+      const pk = parking(p);
+      w.p(t('Automobilių stovėjimo vietos: garaže {g}, sklype {o} (normatyvinis skaičius – pagal savivaldybės reikalavimus, patikrinti).', { g: pk.garage, o: pk.outside }));
+      const near = SR.edges.filter((x) => x.d != null && x.d < 3 && x.d >= 0);
+      if (near.length) w.p(t('Arčiau nei 3 m nuo sklypo ribos – reikalingas gretimo sklypo savininko rašytinis sutikimas (Statybos įstatymo 27 str. 5 d. 6 p.; patikrinti).'), { col: RED });
+
+      w.h('3. ' + t('Architektūriniai sprendiniai'));
+      const rt = N.ROOF_TYPES[p.roof.type] || {};
+      const ex = p.exterior || {};
+      w.p(t('Vieno buto gyvenamasis namas, antžeminių aukštų – {f}, požeminių – {u}. Aukštis iki kraigo ~{r} m, iki karnizo ~{e} m (nuo žemiausios žemės prie namo).', { f: SR.floors, u: tep.find((r) => r.key === 'under').value, r: nf(SR.ridge, 2), e: nf(SR.eave, 2) }));
+      A.levels.filter((l) => l.all > 0).forEach((l) => w.p(`• ${l.name}: ${t('patalpų')} ${l.rooms.length}, ${t('naudingasis plotas')} ${nf(l.naud, 1)} m², ${t('aukštis')} ${N.getLevel(p, l.li).height} cm`, { gap: 0.2 }));
+      w.kv(t('Stogas'), (rt.name || '') + (rt.flat ? '' : ', ' + t('nuolydis') + ' ' + p.roof.pitch + '°') + '; ' + t('danga') + ': ' + (rt.flat ? (p.roof.type === 'green' ? t('žalias stogas') : t('PVC / bituminė membrana')) : matTxt(p.roof.cover)));
+      w.kv(t('Fasado apdaila'), matTxt(ex.facade) + (ex.upper ? '; ' + t('viršutinė dalis') + ': ' + matTxt(ex.upper) : '') + (ex.accent && MAT(ex.accent) ? '; ' + t('akcentai') + ': ' + matTxt(ex.accent) : ''));
+      w.kv(t('Cokolis'), t('spalva') + ' ' + String(ex.plinth || '#55595f').toUpperCase());
+      const win = p.openings.filter((o) => o.kind === 'window');
+      w.kv(t('Langai'), `${win.length} ${t('vnt.')}, ${nf(win.reduce((s, o) => s + (o.w * o.h) / 1e4, 0), 1)} m²; ${t('rėmų spalva')} ${String(ex.frame || '#2f3338').toUpperCase()}`);
+      w.kv(t('Lauko durys'), p.openings.filter((o) => o.kind === 'door' && (N.DOOR_TYPES[o.type] || {}).ext).length + ' ' + t('vnt.'));
+      if (A.terrace) w.kv(t('Terasos'), nf(A.terrace, 1) + ' m²');
+
+      w.h('4. ' + t('Konstrukciniai sprendiniai'));
+      w.kv(t('Pamatai'), (N.FOUNDATIONS || {})[ex.foundation || 'PAM-01'] || '—');
+      const lay = (arr) => arr.filter((x) => x.t > 0 || x.k === 'mem').map((x) => x.n + (x.t ? ' ' + nf(x.t * 10, 0) + ' mm' : '')).join('; ');
+      try { w.kv(t('Išorinė siena (iš lauko)'), lay(N.Layers.wall(p, 0))); } catch (e) { w.kv(t('Išorinė siena'), (N.STRUCTURES || {})[ex.structure] || '—'); }
+      try { w.kv(t('Grindys ant grunto'), lay(N.Layers.floor(p))); } catch (e) {}
+      if (A.levels.filter((l) => l.li >= 0 && l.all > 0).length > 1) { try { w.kv(t('Perdanga'), lay(N.Layers.slab(p, 0))); } catch (e) { w.kv(t('Perdanga'), (N.SLABS || {})[ex.slabType] || '—'); } }
+      try { w.kv(t('Stogas (iš viršaus)'), lay(N.Layers.roof(p))); } catch (e) {}
+      w.kv(t('Pertvaros'), ((N.PARTITIONS || {})[ex.partition] || t('Gipso kartono pertvaros')) + ' (' + p.settings.intWall + ' cm)');
+      w.p(t('Konstrukcijų skaičiavimai, geologiniai tyrimai ir mazgai – TDP etape (patikrinti).'), { col: MUT, size: 2.5 });
+
+      w.h('5. ' + t('Inžineriniai sprendiniai'));
+      const U = Object.assign({ water: 'city', sewer: 'city', solar: 0, recup: true }, p.utilities || {});
+      const heat = (N.HEATING || {})[U.heat || 'INZ-02'];
+      w.kv(t('Šildymas'), heat ? heat.name : '—');
+      w.kv(t('Vėdinimas'), U.recup === false ? t('natūralus vėdinimas') : t('mechaninis su šilumos atgavimu (rekuperacija)'));
+      w.kv(t('Vandentiekis'), U.water === 'well' ? t('vietinis gręžinys') : t('prisijungimas prie miesto tinklų (pagal prisijungimo sąlygas)'));
+      w.kv(t('Nuotekos'), U.sewer === 'local' || U.sewer === 'septic' ? t('vietiniai nuotekų valymo įrenginiai') : t('prisijungimas prie miesto tinklų (pagal prisijungimo sąlygas)'));
+      w.kv(t('Elektra'), t('pagal ESO prisijungimo sąlygas') + (+U.solar ? '; ' + t('saulės elektrinė') + ' ' + nf(+U.solar, 1) + ' kW' : ''));
+      w.kv(t('Lietaus vanduo'), t('nuo stogo lietvamzdžiais į infiltracinę sistemą sklype ar tinklus (TDP; patikrinti)'));
+
+      w.h('6. ' + t('Energinis naudingumas'));
+      if (E) w.p(t('Projektinė energinio naudingumo klasė {c} (C1 = {c1}; atsinaujinančios energijos dalis {r} %; šildomas plotas {a} m²). Tai projektinis įvertis pagal STR 2.01.02:2016 supaprastintą metodą; sertifikatą išduoda sertifikavimo ekspertas baigus statybą.', { c: E.cls, c1: nf(E.C1, 2), r: nf((E.renewShare || 0) * 100, 0), a: nf(E.Ah, 1) }));
+      const en = CL.find((c) => c.codes.includes('energy'));
+      if (en) w.p(`${en.name}: ${en.status}` + (en.items.length ? ' – ' + en.items.map((f) => f.title).join('; ') : ''));
+
+      const section = (n, title, codes, extra) => {
+        w.h(n + '. ' + title);
+        const rows = CL.filter((c) => c.codes.some((k) => codes.includes(k)) && c.status !== 'Netaikoma');
+        if (!rows.length) w.p(t('Šiam projektui taikomų reikalavimų modelyje nenustatyta (patikrinti).'));
+        rows.forEach((c) => {
+          w.p(`• ${c.name} – ${c.status}`, { b: true, gap: 0.2, col: c.sev === 'klaida' ? RED : INK });
+          w.p(c.ref, { ind: 3, size: 2.4, col: MUT, gap: 0.2 });
+          c.items.forEach((f) => w.p(f.title + ': ' + f.text, { ind: 3, size: 2.5, gap: 0.3 }));
+        });
+        if (extra) extra();
+      };
+      section('7', t('Gaisrinė sauga'), FIRE_CODES, () => w.p(t('Atsparumo ugniai laipsnis, gaisrinis skyrius ir evakuacija – tikslinami TDP gaisrinės saugos dalyje (patikrinti).'), { col: MUT, size: 2.5 }));
+      section('8', t('Prieinamumas'), ACCESS_CODES, () => w.p(t('Vienbučiam namui specialiųjų prieinamumo reikalavimų paprastai netaikoma, jei užsakovas nenurodo kitaip (STR 2.03.01:2019 taikymo sritis – patikrinti).'), { col: MUT, size: 2.5 }));
+      const used = new Set([...REG_CODES, ...FIRE_CODES, ...ACCESS_CODES, 'energy']);
+      w.h('9. ' + t('Visuomenės sveikatos saugos ir kiti reikalavimai'));
+      CL.filter((c) => !c.codes.some((k) => used.has(k)) && c.status !== 'Netaikoma').forEach((c) => {
+        w.p(`• ${c.name} – ${c.status}` + (c.items.length ? ': ' + c.items.map((f) => f.title).join('; ') : ''), { gap: 0.3, col: c.sev === 'klaida' ? RED : INK, size: 2.6 });
+      });
+      w.h('10. ' + t('Sklypo sutvarkymas ir želdynai'));
+      const cover = {};
+      p.rooms.filter((r) => N.isOutdoor(r) && r.level <= 0 && r.pts.length >= 3).forEach((r) => { const k = (N.ROOM_TYPES[r.type] || {}).name || r.type; cover[k] = (cover[k] || 0) + N.G.absArea(r.pts) / 1e4; });
+      w.p(Object.keys(cover).length ? Object.entries(cover).map(([k, v]) => `${k} ${nf(v, 1)} m²`).join('; ') + '.' : t('Dangų modelyje nėra.'));
+      w.p(t('Želdynai {g} m² ({s} % sklypo). Medžių ir krūmų modelyje: {n}. Tvora: {f}.', { g: nf(SR.green, 1), s: nf(SR.greenShare * 100, 1), n: p.items.filter((it) => TREES.includes(it.cat)).length, f: ((N.FENCES || {})[(p.site || {}).fence] || { name: '—' }).name.toLowerCase() }));
+      w.h('11. ' + t('Ką dar turi atlikti architektas'));
+      [
+        t('Peržiūrėti ir pataisyti visus sprendinius, pasirašyti kaip projekto vadovas (kvalifikacinis atestatas) ir įkelti į IS „Infostatyba“.'),
+        t('Gauti topografinę nuotrauką (geodezininkas, LKS-94 / LAS-07): sklypo ribų koordinatės, esamas reljefas, ±0,000 absoliutinis aukštis, esami tinklai ir želdiniai.'),
+        t('Situacijos schemą (M 1:1000–1:20 000) parengti iš REGIA / Geoportal ar topografinės nuotraukos.'),
+        t('Patikrinti sklypo reglamentą pagal galiojantį detalųjį planą ar PP rengimo užduotį; specialiąsias žemės naudojimo sąlygas, paveldo apribojimus.'),
+        t('Gauti prisijungimo sąlygas (ESO, vandens tiekėjas) arba spręsti gręžinį ir vietinius valymo įrenginius.'),
+        t('Jei atstumas iki ribos mažesnis už normatyvinį – gauti gretimo sklypo savininko sutikimą; jei sklypas bendrosios nuosavybės – bendraturčių sutikimą.'),
+        t('Geologiniai tyrimai, konstrukcijų skaičiavimai, gaisrinė sauga, energinis naudingumas – TDP dalyse; ekspertizė – kai privaloma pagal statinio kategoriją.'),
+        t('Patikrinti visus punktus, pažymėtus „patikrinti“, ir STR 1.04.04:2017 8 priedo redakciją pateikimo dieną.'),
+      ].forEach((s, i) => w.p(`${i + 1}. ${s}`, { gap: 0.6 }));
+    }
+
+    /* ===== 5. Sklypo planas ===== */
+    if (D) {
+      await sheet('site', 0, 'PP-SP-01', t('Sklypo planas'), [500, 1000], () => {
+        // užstatymo rodiklių lentelė (tie patys skaičiai kaip normų patikroje)
+        const rows = N.Norms.siteInfoRows(p, (s) => '(' + s + ')');
+        let y = 24; const x = 292;
+        setF(3, true); T(t('Sklypo ir užstatymo rodikliai'), x, y); y += 5;
+        setF(2.2, true, MUT); T(t('Rodiklis'), x, y); T(t('Projekte'), x + 46, y); T(t('Riba'), x + 74, y); y += 1.5;
+        doc.setDrawColor(...INK); doc.setLineWidth(0.25); doc.line(x, y, x + 114, y); y += 3.8;
+        rows.forEach((r) => {
+          setF(2.3, false); T(String(r[0]).slice(0, 30), x, y); setF(2.3, true, r[3] === false ? RED : INK); T(String(r[1]), x + 46, y);
+          setF(2.1, false, MUT); T(String(r[2]).slice(0, 26), x + 74, y);
+          if (r[3] != null) { setF(2.3, true, r[3] ? GREEN : RED); T(r[3] ? '+' : 'x', x + 112, y, { align: 'right' }); }
+          doc.setDrawColor(...LINE); doc.setLineWidth(0.12); doc.line(x, y + 1.4, x + 114, y + 1.4); y += 4.4;
+        });
+      });
+      /* ===== 6. Architektūra: planai, stogas, fasadai, pjūviai ===== */
+      let k = 0;
+      const nA = () => 'PP-A-' + String(++k).padStart(2, '0');
+      const lvls = A.levels.filter((l) => l.all > 0).map((l) => l.li).sort((a, b) => a - b);
+      const purpose = { gyv: t('gyvenamoji'), pag: t('pagalbinė'), neg: t('negyvenamoji') };
+      for (const li of lvls) {
+        const lv = A.levels.find((l) => l.li === li);
+        await sheet('plan', li, nA(), N.levelName(li) + ' – ' + t('planas'), [100, 200], (r) => {
+          const tab = (r.info && r.info.table) || [];
+          const clsOf = (id) => { const q = lv.rooms.find((x) => x.id === id); return q ? q : null; };
+          const n = tab.length, cols = 3, per = Math.max(1, Math.ceil(n / cols)), lh = Math.min(3.6, 31 / per), cw = 72;
+          setF(3, true); T(t('Patalpų eksplikacija') + ` – ${t('naudingasis plotas')} ${nf(lv.naud, 2)} m², ${t('bendrasis')} ${nf(lv.all, 2)} m²`, 24, 251);
+          tab.forEach((x, i) => {
+            const c = Math.floor(i / per), rr = i % per, x0 = 24 + c * cw, y0 = 256 + rr * lh, q = clsOf(x.id);
+            setF(Math.min(2.4, lh * 0.7), true, BLUE); T(x.nr, x0, y0);
+            setF(Math.min(2.4, lh * 0.7), false); T(String(x.name).slice(0, 22), x0 + 9, y0);
+            setF(Math.min(2.2, lh * 0.65), false, MUT); T(q ? purpose[q.cls] || '' : '', x0 + 44, y0);
+            setF(Math.min(2.4, lh * 0.7), true); T(nf(x.area, 2), x0 + cw - 4, y0, { align: 'right' });
+          });
+        });
+      }
+      await sheet('roof', 0, nA(), t('Stogo planas'), [100, 200]);
+      const fac = (r, side) => {
+        const ex = p.exterior || {};
+        const items = [[t('Fasadas'), MAT(ex.facade)], ex.upper ? [t('Viršutinė dalis'), MAT(ex.upper)] : null, ex.accent && MAT(ex.accent) ? [t('Akcentai'), MAT(ex.accent)] : null,
+          [t('Cokolis'), { name: t('dažytas cokolis / klinkeris'), color: ex.plinth || '#55595f' }], [t('Stogo danga'), (N.ROOF_TYPES[p.roof.type] || {}).flat ? { name: t('membrana'), color: '#4b4f55' } : MAT(p.roof.cover)],
+          [t('Langų ir durų rėmai'), { name: t('rėmai'), color: ex.frame || '#2f3338' }]].filter((x) => x && x[1]);
+        setF(3, true); T(t('Apdaila ir spalvos'), 24, 251);
+        items.forEach(([lab, m], i) => {
+          const c = Math.floor(i / 4), rr = i % 4, x0 = 24 + c * 110, y0 = 255 + rr * 6;
+          try { doc.setFillColor(m.color || '#cccccc'); } catch (e) { doc.setFillColor(200, 200, 200); }
+          doc.setDrawColor(...INK); doc.setLineWidth(0.15); doc.rect(x0, y0 - 3, 8, 4, 'FD');
+          setF(2.4, false, MUT); T(lab + ':', x0 + 10, y0);
+          setF(2.4, false); T(`${m.name}${m.code ? ' (' + m.code + ')' : ''} ${String(m.color || '').toUpperCase()}`.slice(0, 52), x0 + 38, y0);
+        });
+        const gz = footPolys(p).flatMap((x) => x.q), gm = gz.length ? gz.reduce((s, v) => s + groundOf(p, v[0], v[1]), 0) / gz.length : SR.ground;
+        const z0 = p.site && p.site.z0 != null && p.site.z0 !== '' && isFinite(+p.site.z0) ? +p.site.z0 : null;
+        setF(2.3, false, MUT);
+        T(`±0,000 = ${t('1 aukšto švarių grindų lygis')}${z0 != null ? ' = ' + nf(z0, 2) + ' m LAS-07' : ' (' + t('absoliutinis aukštis – pagal topografinę nuotrauką, patikrinti') + ')'}. ${t('Vidutinė statinio zonos žemės altitudė')}: ${z0 != null ? nf(z0 + gm / 100, 2) + ' m LAS-07' : lvTxt(gm) + ' (' + t('santykinė') + ')'}.`, 24, 281);
+        T(t('Esamas ir projektinis žemės paviršius – pagal reljefo modelį; esamo paviršiaus linija – pagal topografinę nuotrauką (patikrinti).'), 24, 285);
+      };
+      for (const s of D.SIDES) await sheet('elev', s, nA(), (D.sideName ? D.sideName(s) : s), [100, 200], (r) => fac(r, s));
+      for (const sec of D.sectionsFor(p)) await sheet('sect', sec, nA(), t('Pjūvis') + ' ' + sec.name + '–' + sec.name, [100, 200]);
+      // pjūvio perspektyva
+      if (view3d && N.PerspSection && !N._pdfFast && opts.persp !== false) {
+        try {
+          const ps = await N.PerspSection.render(view3d, p, { w: opts.renderW || 1800, h: Math.round((opts.renderW || 1800) * 0.6), frames: opts.frames || 10, ao: (opts.frames || 10) >= 10 ? undefined : false });
+          const j = ps && ps.url ? await L.toJpeg(ps.url, opts.renderW || 1800, 0.86) : null;
+          if (j) {
+            const num = nA(), cap = N.PerspSection.caption(p);
+            const pg = addPage(num, cap, 'persp', null, t('Vaizdas informacinis, be mastelio'));
+            setF(5, true); T(cap, 24, 21);
+            const bw = 382, bh = 208, ar = j.w / j.h; let iw = bw, ih = bw / ar; if (ih > bh) { ih = bh; iw = bh * ar; }
+            doc.addImage(j.url, 'JPEG', 24 + (bw - iw) / 2, 27 + (bh - ih) / 2, iw, ih, undefined, 'FAST');
+            setF(2.6, false, MUT); T(t('Pjūvio plokštuma – brėžinio pjūvio linijoje. Pjūvio spalvos ir brūkšniuotė – pagal brėžinių legendą; žmonių figūros – masteliui.'), 24, 251);
+            pg.stamp();
+          }
+        } catch (e) { console.warn('PP pjūvio perspektyva', e); }
+      }
+      // vizualizacijos
+      for (const s of shots.slice(0, 3)) {
+        const num = nA();
+        const pg = addPage(num, t('Vizualizacija') + ' – ' + s.cap, 'vis', null, t('Vaizdas informacinis, be mastelio'));
+        setF(5, true); T(t('Vizualizacija') + ' – ' + s.cap, 24, 21);
+        const c = (await L.cropJpeg(s.url, 382 / 214)) || s;
+        doc.addImage(c.url, 'JPEG', 24, 26, 382, 214, undefined, 'FAST');
+        setF(2.6, false, MUT); T(t('Vizualizacija – informacinio pobūdžio; galutinės medžiagos ir spalvos – pagal apdailos žiniaraštį.'), 24, 251);
+        pg.stamp();
+      }
+    }
+
+    /* ===== Dokumentų sudėties žiniaraštis ===== */
+    doc.setPage(listPg.pg);
+    setF(5, true); T(t('Dokumentų sudėties žiniaraštis'), 24, 21);
+    setF(2.6, false, MUT); T(t('Projektinių pasiūlymų sudėtis – pagal STR 1.04.04:2017 8 priedą (bendroji dalis, sklypas, architektūra; patikrinti).'), 24, 27);
+    {
+      let y = 38, x = 24;
+      const head = () => { setF(2.6, true, MUT); T(t('Žymuo'), x, y); T(t('Pavadinimas'), x + 26, y); T(t('Mastelis'), x + 150, y); T(t('Psl.'), x + 172, y); y += 2; doc.setDrawColor(...INK); doc.setLineWidth(0.25); doc.line(x, y, x + 180, y); y += 5; };
+      head();
+      const all = pages.map((g) => [g.num, g.title, g.scale ? '1:' + g.scale : '—', String(g.page)]).concat([
+        ['—', t('Situacijos schema M 1:1000–1:20 000 – pridedama (architektas, REGIA / Geoportal)'), '', t('trūksta')],
+        ['—', t('Topografinė nuotrauka, NTR išrašas, sklypo planas su koordinatėmis'), '', t('trūksta')],
+        ['—', t('Vertikalusis ir sklypo sutvarkymo planai – sujungti su sklypo planu (8 priedo 4 p.; patikrinti)'), '', 'PP-SP-01'],
+        ['—', t('Detalusis planas / PP rengimo užduotis (jei yra)'), '', t('trūksta')],
+      ]);
+      all.forEach((r) => {
+        if (y > 238) { x = 214; y = 38; head(); }
+        setF(2.8, r[0] !== '—'); T(r[0], x, y); setF(2.8, false, r[0] === '—' ? MUT : INK); T(doc.splitTextToSize(clean(r[1]), 120)[0], x + 26, y); T(r[2], x + 150, y); T(r[3], x + 172, y);
+        doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.line(x, y + 2, x + 180, y + 2); y += 6.4;
+      });
+    }
+    listPg.stamp();
+
+    const n = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); setF(2.2, false, MUT); T(`${i} / ${n}`, 410, 293, { align: 'right' }); }
+    PP.last = { pages: pages.map((g) => ({ num: g.num, title: g.title, kind: g.kind, page: g.page, scale: g.scale })), n, tep: tep.map((r) => ({ key: r.key, label: r.label, unit: r.unit, value: r.value, txt: r.txt, src: r.src })), findings: printed, regCount: regF.length, ms: Math.round(performance.now() - t0), rendersMs: Math.round(tR - t0), shots: shots.length };
+    return doc.output('blob');
+  };
+})();
