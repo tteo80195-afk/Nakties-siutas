@@ -29,7 +29,7 @@ Rezultatai:
 
 ## SCN-08: mažas namas nuo nulio
 
-**Namas:** 8,6 × 6,8 m, 1 aukštas. Bendrasis plotas 58,5 m², naudingasis 50,5 m²: svetainė 19,4, miegamasis 11,0, virtuvė 8,5, prieškambaris 7,9, WC 3,3 m². Naujokas atliko 38 veiksmus.
+**Namas:** 8,6 × 6,8 m, 1 aukštas. Bendrasis plotas 58,5 m², naudingasis 50,5 m²: svetainė 19,4, miegamasis 11,0, virtuvė 8,5, prieškambaris 7,9, WC 3,3 m². Naujokas atliko 37 veiksmus (virtuvė dabar atspėjama automatiškai, žr. 7 punktą).
 
 **Normos.** Pranešimai suprantami, su skaičiais ir patarimu, ir dingsta pataisius:
 
@@ -81,14 +81,21 @@ Plūduriuojančios kortelės, plano sluoksnis, 3D, skydelis, pranešimas ir skyd
    - Dabar „Miegamasis: plotas turi būti ne mažesnis kaip 9 m²“. Taip pat pataisytas pranešimas apie plotį.
    - Failas `norms.js` (agento B) – keistos tik dvi eilutės su tekstu.
 
+7. **Tipas „Pagal dydį“ niekada neatspėdavo virtuvės.** 10 m² patalpa prie svetainės tapdavo „Patalpa“.
+   - Dabar virtuvė atspėjama, kai name jos dar nėra, patalpa ~7–13,5 m² ir ribojasi su svetaine arba turi išorinę sieną (≥ 1 m kraštinė, kurios ≥ 50 % nesiriboja su kitomis patalpomis).
+   - 7–8 m² patalpa laikoma virtuve tik prie svetainės, kitaip tai vonia. 14 m² ir didesnė lieka miegamuoju (kaip T14).
+   - Antroji virtuvė neatspėjama. Antrame aukšte be svetainės virtuvė neatspėjama.
+   - Taisymas: `app.js` `guessRoomType()` (agento C2 kodas, siauras pakeitimas) ir pagalbinė funkcija `sharedEdge()`.
+   - Testas: `tests/radiniai-c.js` – T14 papildymas su 7 atvejais. Atspėjimas naudojamas tik braižant ranka, generatorius ir šablonai jo nenaudoja.
+
 **Kitų failai, kuriuos teko keisti:**
 - `app/js/norms.js` (agento B): 6 punktas;
-- bendri `app/js/app.js` ir `app/css/app.css`: siauri pakeitimai su komentarais „SCN-08/10“.
+- bendri `app/js/app.js` ir `app/css/app.css`: siauri pakeitimai su komentarais „SCN-08/10“;
+- `app/js/app.js` `guessRoomType()` ir `tests/radiniai-c.js` (agento C2): 7 punktas.
 
 Po pakeitimų `tests/misija.js` (T8) vis dar praeina, klaidų 0.
 
 ## Pastebėta, bet nekeista
 
-- **Tipas „Pagal dydį“ niekada neatspėja virtuvės.** 8–10 m² patalpa tampa „Patalpa“, o 3,5 × 2,6 m prieškambaris – irgi „Patalpa“. Naujokas pataiso tipą skydelyje vienu paspaudimu, ir tai yra numatytas kelias. Atspėjimo logikos nekeičiau, nes ji paveiktų generatorių ir šablonų testus.
 - **„Nėra vonios“ patarimas siūlo tik „Pridėkite vonios kambarį“.** Mažam namui užtenka dušo WC, kurį normų patikra ir priima. Tekstą verta papildyti: „…arba dušą WC“. Tai agento B failas, palikta jam.
 - **Piešimas be įrašo į istoriją papildo projektą lauku `sections: []`.** Taip daro pjūvio linijų modulis. Dabar tai nekenkia (žr. 2 punktą), bet geriau būtų, kad `normalize` turėtų šį numatytą lauką.

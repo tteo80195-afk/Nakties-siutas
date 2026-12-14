@@ -202,7 +202,11 @@
   /** Grynasis patalpos plotas pagal vidinius sienų paviršius, m². */
   function netArea(p, r) {
     const q = netPoly(p, r);
-    return q ? G.absArea(q) / 1e4 : N.roomNetArea(p, r);
+    if (!q) return N.roomNetArea(p, r); // ten laiptų anga jau atimta
+    // laiptų anga perdangoje (laiptai iš žemesnio aukšto) į patalpos plotą neįskaičiuojama (scenarijus SCN-04)
+    let hole = 0;
+    (p.items || []).forEach((it) => { if ((it.level || 0) === r.level - 1 && (N.ITEMS[it.cat] || {}).stairs && G.inPoly([it.x, it.y], r.pts)) { const dm = N.itemDims(it); hole += dm.w * dm.d; } });
+    return Math.max(0, G.absArea(q) - hole) / 1e4;
   }
 
   /* Lubų aukščio tinklelis mansardoje (kas 20 cm) ir „kvadratėlių“ (marching squares) metodas:

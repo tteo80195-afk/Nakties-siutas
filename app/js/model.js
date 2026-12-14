@@ -311,6 +311,12 @@
       const t = seg && seg.ext ? S.extWall : S.intWall;
       a -= (G.dist(A, B) * t) / 2;
     }
+    // laiptų anga perdangoje (laiptai iš žemesnio aukšto) į patalpos plotą neįskaičiuojama (SCN-04)
+    (p.items || []).forEach((it) => {
+      if ((it.level || 0) !== r.level - 1 || !(N.ITEMS[it.cat] || {}).stairs || !G.inPoly([it.x, it.y], r.pts)) return;
+      const dm = N.itemDims(it);
+      a -= dm.w * dm.d;
+    });
     return Math.max(0, a) / 1e4;
   };
   N.roomArea = (r) => G.absArea(r.pts) / 1e4;

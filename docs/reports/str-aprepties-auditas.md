@@ -37,7 +37,7 @@ Programa jau rodo abu reglamentus: kur reikalavimas sutampa – šaltinyje nurod
 | Atidaromas langas su palange < 0,9 m, lauke > 1,5 m žemiau – aptvaras ≥ 0,9 m | STR 2.02.12 35.1 p.; STR 2.02.09 47.2 p. | įgyvendinta (`winguard`) – **nauja** |
 | Aukštesnės nei 1,5 m zonos (terasos ant stogo) aptvertos | STR 2.02.12 35.2 p.; STR 2.02.09 47.3 p. | dalinai – tikrinamas tik patekimas į terasą (`roofaccess`, `teraccess`); parapetas / aptvaras rodomas 3D, bet aukštis netikrinamas |
 | Laiptų pakopa ≤ 0,20 m, gylis ≥ 0,25 m | STR 2.02.09 47.4 p. | įgyvendinta (`steep`, `stairrule`, `stairspiral`, `stairw`) |
-| Laiptai ir pandusai ≥ 0,9 m aukščio – su turėklu ≥ 0,9 m | STR 2.02.12 35.3, 71.1 p.; STR 2.02.09 47.6 p. | nėra – laiptų modelis neturi turėklo savybės (siūloma agentui D) |
+| Laiptai ir pandusai ≥ 0,9 m aukščio – su turėklu ≥ 0,9 m, atviri šonai aptverti | STR 2.02.12 35.3, 71.1 p.; STR 2.02.09 47.6 p. | įgyvendinta (`stairrail`) – turėklų duomenys iš `N.stairGeom(item).rail` (agentas D) |
 | Išorės laiptai ≥ 0,9 m – su aptvarais (1,2 m) | STR 2.02.12 71.2, 73 p.; STR 2.02.09 47.5 p. (pakopa ≤ 0,15, gylis ≥ 0,30) | dalinai (`access` – įėjimo pakopos ir pandusas) |
 | Slenkstis ≤ 0,025 m | STR 2.02.09 47.7 p. | dalinai – `access` rodo įėjimo aukštį virš žemės ir pandusą (patarimas); durų slenksčio aukštis nemodeliuojamas |
 | Bekliūtis durų plotis ≥ 0,85 m | STR 2.02.12 35.6 p.; STR 2.02.09 47.12 p. | įgyvendinta (`doorw`) |
@@ -99,12 +99,13 @@ STR 2.02.12 22 p.: pritaikymas asmenims su negalia numatomas, „jei tai privalo
    - Šablonų viršutinių aukštų langai dabar turi 90 cm palangę; langai iki grindų pažymėti aptvaru (prancūzišku balkonu).
 2. `doorh` – lauko durų aukštis ≥ 2 m (STR 2.02.12 35.6 p.).
 3. `garagegate` – garažo vartai ≥ 2,3 m (STR 2.02.12 59 p.).
+4. `stairrail` – laiptai be turėklo arba neaptverta atvira pusė, turėklas < 90 cm (STR 2.02.12 35.3, 71.1 p.; STR 2.02.09 47.6 p.); pataisymas – turėklas 90 cm atvirose pusėse.
+   - Ribų skaitymas: agento D `need` = daugiau kaip 3 pakopos. STR 2.02.12 35.3 p. turėklo reikalauja laiptams, kurių aukštis ≥ 0,9 m; STR 2.02.09 47.6 p. (galioja iki 2026-12-31) – visiems laiptams. Tarp aukštų laiptai visada > 0,9 m, todėl rezultatas tas pats; skiriasi tik trumpi 4 pakopų (~0,6–0,8 m) laiptai – D riba čia griežtesnė už 35.3 p. Turėklo aukštis 90 cm atitinka 71.1 p.
 
 Testas: `tests/str-auditas.js`. Šablonuose šių radinių nėra; kiekviena taisyklė suveikia sugadintame projekte; pataisymas ją pašalina; lentelės kodai sutampa su `RULE_LIST`.
 
 ## Liko (nebrangu, bet reikia kito modulio ar šaltinio)
 
-- Turėklas laiptams (STR 2.02.12 35.3, 71.1 p.) – reikia laiptų savybės (agentas D).
 - Vėdinimo angų atstumas ≥ 1,5 m (STR 2.09.02 36.3.2 p.) – `engineering.js`.
 - Gaisrinės saugos šaltiniai – patikrinti e-seime (TODO-patikrinti).
 - STR 2.03.01:2019 taikymas vienbučiams – TODO-patikrinti.

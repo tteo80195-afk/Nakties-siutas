@@ -595,7 +595,8 @@
     renderMini() {
       const m = $('#mini');
       const s = this.sel;
-      if (!s || !['item', 'opening', 'room'].includes(s.kind) || this.step === 'cost' || this.step === 'build' || $('#main').classList.contains('big')) { m.hidden = true; return; }
+      // dedant duris, langus ar braižant – juosta neuždengia sienos, kurioje dedama kita anga (scenarijai SCN-01)
+      if (!s || !['item', 'opening', 'room'].includes(s.kind) || this.step === 'cost' || this.step === 'build' || $('#main').classList.contains('big') || (this.plan && !['select', 'measure'].includes(this.plan.tool))) { m.hidden = true; return; }
       const o = this.selObj();
       if (!o) { m.hidden = true; return; }
       let pts;

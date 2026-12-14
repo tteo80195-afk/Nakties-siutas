@@ -63,6 +63,23 @@ const CODES = [...new Set(MD.split('\n').filter((l) => l.startsWith('|')).flatMa
     const low = [];
     N.TEMPLATES.forEach((T) => { const p = N.normalize(T.build()); p.openings.filter((o) => o.kind === 'window' && o.level >= 1 && (N.WIN_STYLES[o.style] || {}).opens && o.sill < 90 && !o.guard).forEach((o) => low.push(T.id + ' ' + o.sill)); });
     chk(!low.length, 'šablonuose viršutinių aukštų atidaromi langai – palangė ≥ 90 cm arba aptvaras', low.slice(0, 5).join(', '));
+    // 6. stairrail (STR 2.02.12 35.3, 71.1 p.): laiptai be turėklų / žemas turėklas → klaida; pataisymas – turėklas 90 cm atvirose pusėse
+    const tr = N.TEMPLATES.filter((T) => N.Norms.check(N.normalize(T.build())).some((x) => x.code === 'stairrail')).map((T) => T.id);
+    chk(!tr.length, 'šablonų laiptai su turėklais (be „stairrail“)', tr.join(', '));
+    const p6 = tpl('kompaktiskas-110'), s6 = p6.items.find((it) => (N.ITEMS[it.cat] || {}).stairs);
+    chk(s6 && N.stairGeom(s6, p6).rail && N.stairGeom(s6, p6).rail.ok, 'kompaktiskas-110 laiptai: rail.ok', s6 && JSON.stringify(N.stairGeom(s6, p6).rail));
+    s6.rail = { sides: 'none' }; p6._rev = 1;
+    const f6 = N.Norms.check(p6).find((x) => x.code === 'stairrail');
+    chk(f6 && f6.severity === 'klaida' && f6.fx && f6.fx.k === 'rail', 'be turėklų → raudona klaida „Laiptai be turėklo“', f6 && f6.text);
+    if (f6) { N.Norms.applyFix(app(p6), f6); chk(N.stairGeom(s6, p6).rail.ok && !N.Norms.check(p6).some((x) => x.code === 'stairrail'), 'pataisymas: turėklas atvirose pusėse, 90 cm', JSON.stringify(s6.rail)); }
+    s6.rail = { sides: 'both', h: 80 }; p6._rev = 9;
+    const f7 = N.Norms.check(p6).find((x) => x.code === 'stairrail');
+    chk(f7 && /80 cm/.test(f7.text), 'turėklas 80 cm → klaida su aukščiu', f7 && f7.val);
+    if (f7) { N.Norms.applyFix(app(p6), f7); chk(s6.rail.sides === 'both' && s6.rail.h === 90 && !N.Norms.check(p6).some((x) => x.code === 'stairrail'), 'pataisymas pakelia turėklą iki 90 cm (abu šonai lieka)'); }
+    // 7. „Nėra vonios“ – patarimas mini dušą WC
+    const p8 = tpl('cabin-40'); p8.rooms = p8.rooms.filter((r) => r.type !== 'bath'); p8.items = p8.items.filter((it) => !['shower', 'shower-sq', 'bathtub'].includes(it.cat));
+    const f8 = N.Norms.check(p8).find((x) => x.code === 'bath' && x.title === 'Nėra vonios');
+    chk(f8 && /dušą WC/.test(f8.fix), '„Nėra vonios“ – „…arba dušą WC“', f8 && f8.fix);
     return out;
   }, CODES);
   R.forEach((c) => console.log((c.ok ? 'OK   ' : 'FAIL ') + c.name + (c.info ? ' – ' + c.info : '')));

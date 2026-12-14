@@ -2616,6 +2616,7 @@
   "Greitai džiūstantis išlyginamasis sluoksnis": "Fast-drying floor screed",
   "Lyginamasis sluoksnis paruoštas dangai per ~2 sav., nepriklausomai nuo storio": "Screed ready for floor covering in ~2 weeks, regardless of thickness",
   "Su greitai džiūstančiu mišiniu – ~{w} sav.": "With a fast-drying mix – ~{w} weeks.",
+  "Ruošiamas 3D vaizdas…": "Preparing the 3D view…",
   "Lauko durų aukštis ir garažo vartai": "Entrance door height and garage gate",
   "Pro duris turi būti galima praeiti nepasilenkus – bent 2 m aukščio. Garažo vartai – bent 2,3 m pločio, kad automobilis įvažiuotų saugiai.": "Doors must let people pass without stooping – at least 2 m high. Garage gates must be at least 2.3 m wide so a car can drive in safely.",
   "Aptvarai prie žemų palangių": "Guards at low window sills",

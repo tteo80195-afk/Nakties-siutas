@@ -1,6 +1,6 @@
 # Testuotojo scenarijai SCN-08 „Mažas namas“ ir SCN-10 „Atšaukimas (50 žingsnių)“
 
-Sugeneruota: 2026-12-14 02:55 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
+Sugeneruota: 2026-12-14 03:05 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
 Veiksmai atliekami tikrais pelės paspaudimais, tempimais ir klaviatūra; N.* naudojama tik būsenai perskaityti ir plano vaizdo masteliui nustatyti (vartotojas tą padarytų ratuku).
 
 **Rezultatas: SCN-10 – OK, SCN-08 – OK.**
@@ -22,7 +22,7 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | „Atšaukti“ neaktyvus po 50 atšaukimų | taip |
 | Garažas sukūrė atskirą stogą tame pačiame žingsnyje, atšaukimas pašalina abu | taip (stogų 0 → 1) |
 | Klaidų konsolėje | 0 |
-| Laikas | 50 žingsnių 141 s, viskas 294 s |
+| Laikas | 50 žingsnių 147 s, viskas 290 s |
 
 | # | Žingsnis | Įrašų istorijoje | Aukštų | Stogų | Sąmata, T |
 |---|---|---|---|---|---|
@@ -53,27 +53,27 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | 25 | Langas – pertempti | 1 | 1 | 0 | 117 038 |
 | 26 | Garažas 4×6 m (automatinis garažo stogas) | 1 | 1 | 1 | 134 622 |
 | 27 | Garažo vartai | 1 | 1 | 1 | 135 354 |
-| 28 | + aukštas (kopijuoti kontūrą) | 1 | 2 | 1 | 188 560 |
-| 29 | 2 aukšte padalinti patalpą | 1 | 2 | 1 | 191 561 |
-| 30 | Laiptai 1 aukšte (koridoriuje) | 1 | 2 | 1 | 197 166 |
-| 31 | Stogas: keturšlaitis | 1 | 2 | 1 | 193 991 |
-| 32 | Stogas: mansardinis | 1 | 2 | 1 | 205 894 |
-| 33 | Stogo nuolydis (→ klavišas) | 1 | 2 | 1 | 205 894 |
-| 34 | Stogo danga | 1 | 2 | 1 | 205 894 |
-| 35 | Fasadas | 1 | 2 | 1 | 205 894 |
-| 36 | Langų rėmų spalva | 1 | 2 | 1 | 205 894 |
-| 37 | Cokolio spalva | 1 | 2 | 1 | 205 894 |
-| 38 | Pamatai (sąrašas) | 1 | 2 | 1 | 210 088 |
-| 39 | Sklypo plotis 32 m | 1 | 2 | 1 | 210 456 |
-| 40 | Sklypo gylis 36 m | 1 | 2 | 1 | 214 602 |
-| 41 | Tvora | 1 | 2 | 1 | 205 002 |
-| 42 | Šiaurės kryptis (→ klavišas) | 1 | 2 | 1 | 205 002 |
-| 43 | Terasa (zona tempiant) | 1 | 2 | 1 | 206 508 |
-| 44 | Grindys svetainėje | 1 | 2 | 1 | 206 571 |
-| 45 | Sienų spalva visam aukštui | 1 | 2 | 1 | 206 571 |
-| 46 | Vonios plytelės iki 1,2 m | 1 | 2 | 1 | 206 268 |
-| 47 | + rūsys (pradėti tuščią) | 1 | 3 | 1 | 206 268 |
-| 48 | Ištrinti tuščią rūsį (dešinysis pelės klavišas) | 1 | 2 | 1 | 206 268 |
+| 28 | + aukštas (kopijuoti kontūrą) | 1 | 2 | 1 | 188 552 |
+| 29 | 2 aukšte padalinti patalpą | 1 | 2 | 1 | 191 553 |
+| 30 | Laiptai 1 aukšte (koridoriuje) | 1 | 2 | 1 | 197 158 |
+| 31 | Stogas: keturšlaitis | 1 | 2 | 1 | 193 983 |
+| 32 | Stogas: mansardinis | 1 | 2 | 1 | 205 886 |
+| 33 | Stogo nuolydis (→ klavišas) | 1 | 2 | 1 | 205 886 |
+| 34 | Stogo danga | 1 | 2 | 1 | 205 886 |
+| 35 | Fasadas | 1 | 2 | 1 | 205 886 |
+| 36 | Langų rėmų spalva | 1 | 2 | 1 | 205 886 |
+| 37 | Cokolio spalva | 1 | 2 | 1 | 205 886 |
+| 38 | Pamatai (sąrašas) | 1 | 2 | 1 | 210 080 |
+| 39 | Sklypo plotis 32 m | 1 | 2 | 1 | 210 448 |
+| 40 | Sklypo gylis 36 m | 1 | 2 | 1 | 214 594 |
+| 41 | Tvora | 1 | 2 | 1 | 204 994 |
+| 42 | Šiaurės kryptis (→ klavišas) | 1 | 2 | 1 | 204 994 |
+| 43 | Terasa (zona tempiant) | 1 | 2 | 1 | 206 500 |
+| 44 | Grindys svetainėje | 1 | 2 | 1 | 206 563 |
+| 45 | Sienų spalva visam aukštui | 1 | 2 | 1 | 206 563 |
+| 46 | Vonios plytelės iki 1,2 m | 1 | 2 | 1 | 206 260 |
+| 47 | + rūsys (pradėti tuščią) | 1 | 3 | 1 | 206 260 |
+| 48 | Ištrinti tuščią rūsį (dešinysis pelės klavišas) | 1 | 2 | 1 | 206 260 |
 | 49 | Ištrinti 2 aukštą (dialogas „Ištrinti“) | 1 | 1 | 1 | 151 682 |
 | 50 | Kambarys: WC prie garažo | 1 | 1 | 1 | 161 572 |
 
@@ -81,20 +81,20 @@ Ekrano nuotraukos: scn10-galutine.png (po 50 žingsnių), scn10-po-pakartojimu.p
 
 ## SCN-08: mažas namas nuo nulio (naujokas)
 
-Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **38 veiksmai**, 88 s.
+Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **37 veiksmai**, 100 s.
 
 | Patalpa | Atspėtas tipas | Reikėjo |
 |---|---|---|
 | Svetainė 5,2×4,2 m | living („Svetainė“) | living ✓ |
-| Virtuvė 3,4×3 m | bedroom („Miegamasis“) | kitchen – pataisyta skydelyje |
-| Miegamasis 3,4×2,6 m (per mažas) | kitchen („Virtuvė 2“) | bedroom – pataisyta skydelyje |
+| Virtuvė 3,4×3 m | kitchen („Virtuvė“) | kitchen ✓ |
+| Miegamasis 3,4×2,6 m (per mažas) | room („Patalpa“) | bedroom – pataisyta skydelyje |
 | WC 1,7×2,6 m | bedroom („Miegamasis 2“) | wc – pataisyta skydelyje |
 | Prieškambaris 3,5×2,6 m | wc („WC 2“) | hall – pataisyta skydelyje |
 
 | Patikra | Būsena | Duomenys |
 |---|---|---|
 | Normos: „Nėra lango“ svetainei, virtuvei, miegamajam | OK | Nėra lango: Svetainė; Nėra lango: Virtuvė; Nėra lango: Miegamasis |
-| Normos: „Nėra vonios“ (tik WC be dušo) | OK | Pridėkite vonios kambarį. |
+| Normos: „Nėra vonios“ (tik WC be dušo) | OK | Pridėkite vonios kambarį arba dušą WC. |
 | Normos: maža patalpa – miegamasis < 9 m² | OK | Miegamasis: plotas turi būti ne mažesnis kaip 9 m², dabar 7,3 m². |
 | Normos: WC (4,4 m²) ir virtuvė (10,2 m²) – ne per maži | OK |  |
 | Kambario skydelyje – normų pranešimas apie plotą | OK | 7,3 m² / 0 m² langų / 7,3 m² grindų · reikia ≥ 1:8 |
@@ -126,9 +126,9 @@ UI dengimosi patikra (plūduriuojančios kortelės, plano sluoksnis, 3D, skydeli
 | Būsena | Elementų | Dengiasi |
 |---|---|---|
 | tuščias planas | 10 | — |
-| kambarys pažymėtas | 10 | — |
+| kambarys pažymėtas | 9 | — |
 | miegamasis pažymėtas, normų pranešimai | 10 | — |
-| durų įrankis | 10 | — |
+| durų įrankis | 9 | — |
 | baldų katalogas | 9 | — |
 | sąmata | 7 | — |
 | normų skydelis | 7 | — |
