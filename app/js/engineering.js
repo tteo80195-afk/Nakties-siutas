@@ -846,7 +846,7 @@
         });
         its.filter((i) => i.cat === 'fridge').forEach((it) => sock(itemBack(it).p, { n: 1, grp: 'kitchen' }));
         /* virtuvės planuotojo moduliai (kitchen.js, km-*): galios išvadai prie prietaisų, rozetės virš stalviršio */
-        const kms = its.filter((i) => kmOf(i));
+        const kms = its.filter((i) => kmOf(i)).concat(N.Core && N.Core.Points && N.Core.Points.virtualModules ? N.Core.Points.virtualModules(its) : []); // T78: gamintojų virtuvių moduliai
         if (kms.length && N.Core && N.Core.Points) {
           // Modulis A: taškai iš produktų (N.Core.Points.room – D.points): prietaisų išvadai ir rozetės, stalviršio rozetės (2 lizdai kas 120 cm,
           // ≥ 60 cm nuo plautuvės krašto arba IP44), salos grindų rozetė. Ištrynus modulį – jo taškų nebėra.
@@ -1280,7 +1280,8 @@
       });
       const kb = R.its.filter((i) => i.cat === 'kit-base' || i.cat === 'kit-base-low').sort((a, b) => (a.fx === 'hob' || a.fx === 'none') - (b.fx === 'hob' || b.fx === 'none') || N.itemDims(b).w - N.itemDims(a).w)[0]; // plautuvė – ant „sink“ dalies (fx)
       const isl = R.its.find((i) => i.cat === 'kit-island');
-      const kmS = R.its.filter((i) => kmOf(i) === 'sink'), kmD = R.its.filter((i) => kmOf(i) === 'dish');
+      const vMods = N.Core && N.Core.Points && N.Core.Points.virtualModules ? N.Core.Points.virtualModules(R.its) : []; // T78: gamintojų virtuvės (pf-*)
+      const kmS = R.its.filter((i) => kmOf(i) === 'sink').concat(vMods.filter((i) => i.km === 'sink')), kmD = R.its.filter((i) => kmOf(i) === 'dish').concat(vMods.filter((i) => i.km === 'dish'));
       if ((kmS.length || kmD.length) && N.Core && N.Core.Points) {
         // Modulis A: vandens taškai iš produktų (plautuvė – šaltas, karštas vanduo, nuotekos DN50; indaplovė – šaltas vanduo, nuotekos)
         N.Core.Points.fixtures(N.Core.Points.room(C.p, R.r, kmS.concat(kmD))).forEach((f) => F(R, f.fix, [f.x, f.y]));

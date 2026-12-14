@@ -230,6 +230,16 @@
     if (!f.ok) return { sku: 'PF-' + pre, name: F.name, dims: { w: 0, d: 60, h: 80 }, parts, lines, points: [], cfg: c, modules: [], layoutOk: false, why: f.why, facts: { family: id, L: c.L, len: 0, modules: [] } };
     f.widths.forEach((w) => mods.push({ t: 'base', w }));
     if (f.filler > 0.05) mods.push({ t: 'filler', w: f.filler });
+    // T78: prietaisų vietos linijoje (inžineriniams taškams; kaina nesikeičia – spintelės tos pačios): plautuvė, greta indaplovė, kaitlentė toliau
+    const bi = mods.map((m, i) => (m.t === 'base' && m.w >= 45 ? i : -1)).filter((i) => i >= 0);
+    if (bi.length) {
+      const si = bi[Math.min(1, bi.length - 1)];
+      mods[si].role = 'sink';
+      const di = bi.find((i) => i === si + 1);
+      if (di != null && bi.length > 2) mods[di].role = 'dw';
+      const hi = bi.slice().reverse().find((i) => Math.abs(i - si) >= 2 && !mods[i].role);
+      if (hi != null) mods[hi].role = 'hob';
+    }
     // kodas registruojamas tik tada, kai lape yra kaina; kitaip – PriceBook.missing (sąmatoje „Trūksta kainos“)
     const priced = (key, w, map, name, qty) => {
       const has = map && map[w] != null;

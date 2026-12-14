@@ -278,6 +278,42 @@
     });
     return out;
   }
+  /** T78: gamintojų virtuvės (METOD, ENHET, VENTO, gamyba pagal užsakymą) – virtualūs modulio daiktai toje pačioje linijos vietoje
+      (plautuvė, indaplovė, kaitlentė su orkaite, spintelės), kad D.points ir engineering.js juos tvarkytų kaip planuotojo km modulius.
+      Daikto vietinė x ašis – linijos kryptis, modulių nugara – daikto nugaroje. */
+  const KM_CAT = { sink: (w) => (w >= 80 ? 'km-s80' : 'km-s60'), dw: (w) => (w <= 45 ? 'km-w45' : 'km-w60'), hob: () => 'km-h60', tall: () => 'km-ts60', base: (w) => ('km-b' + ([30, 40, 45, 60, 80, 90].includes(w) ? w : 60)), filler: () => 'km-f' };
+  const KM_OF = { sink: 'sink', dw: 'dish', hob: 'hob', tall: 'tall', base: 'base', filler: 'filler', corner: 'corner' };
+  function familyModules(it) {
+    const c = N.ITEMS && N.ITEMS[it.cat];
+    const F = c && c.family && FAM[c.family];
+    const kind = c && c.family && N.PRODUCT_FAMILIES && N.PRODUCT_FAMILIES[c.family] && N.PRODUCT_FAMILIES[c.family].kind;
+    if (!F || !F.cfgOf || !['kitchen', 'run', 'perMeter'].includes(kind)) return [];
+    let mods;
+    try { mods = resolve(c.family, F.cfgOf(it)).modules || []; } catch (e) { return []; }
+    if (kind === 'perMeter') { // be modulių: plautuvė ¼ ilgio, greta indaplovė, kaitlentė ~¾ (prielaida)
+      const L = mods.reduce((a, m) => a + m.w, 0) || N.itemDims(it).w;
+      const q = Math.max(0, Math.round((L * 0.25 - 30) / 5) * 5), h = Math.max(q + 180, Math.round((L * 0.72 - 30) / 5) * 5);
+      mods = [{ t: 'base', w: q }, { t: 'sink', w: 60 }, { t: 'dw', w: 60 }, { t: 'base', w: Math.max(0, h - q - 120) }, { t: 'hob', w: 60 }, { t: 'base', w: Math.max(0, L - h - 60) }].filter((m) => m.w > 0);
+    }
+    const dm = N.itemDims(it), a = ((it.rot || 0) * Math.PI) / 180;
+    const dir = N.G.rot([1, 0], a), fwd = N.G.rot([0, 1], a);
+    const len = mods.reduce((s2, m) => s2 + m.w, 0) || 1, k = dm.w / len;
+    const back = [it.x - fwd[0] * dm.d / 2, it.y - fwd[1] * dm.d / 2];
+    let x = -dm.w / 2;
+    const out = [];
+    mods.forEach((m, i) => {
+      const w = m.w * k, cx = x + w / 2; x += w;
+      const t = m.role || m.t;
+      if (t === 'filler' || !KM_OF[t]) return;
+      const cat = (KM_CAT[t] || KM_CAT.base)(Math.round(m.w));
+      if (!N.ITEMS[cat]) return;
+      const pos = [back[0] + dir[0] * cx + fwd[0] * 30, back[1] + dir[1] * cx + fwd[1] * 30];
+      out.push({ id: it.id + '#' + i, cat, km: KM_OF[t], w, d: 60, x: pos[0], y: pos[1], rot: it.rot || 0, level: it.level, kr: 'pf' + it.id, virtual: true, src: it.id });
+    });
+    return out;
+  }
+  /** Patalpos (ar bet kurio daiktų sąrašo) gamintojų virtuvių virtualūs moduliai. */
+  const virtualModules = (items) => (items || []).reduce((a, it) => a.concat(familyModules(it)), []);
   /** Patalpos virtuvės taškai: modulių taškai (modulių tvarka), stalviršio rozetės, salos grindų rozetė. */
   function roomPoints(p, r, mods0) {
     const mods = (mods0 || p.items.filter((it) => it.kg === r.id && kmOf(it))).filter(kmOf);
@@ -293,7 +329,11 @@
   /** D.points: visi projekto taškai iš produktų (virtuvės modulių). */
   function points(p) {
     const out = [];
-    (p.rooms || []).forEach((r) => { if (p.items.some((it) => it.kg === r.id && kmOf(it))) roomPoints(p, r).forEach((q) => out.push(q)); });
+    (p.rooms || []).forEach((r) => {
+      const fam = virtualModules((p.items || []).filter((it) => it.level === r.level && !it.kg && N.G.inPoly([it.x, it.y], r.pts)));
+      const km = p.items.filter((it) => it.kg === r.id && kmOf(it));
+      if (km.length || fam.length) roomPoints(p, r, km.concat(fam)).forEach((q) => out.push(q));
+    });
     return out;
   }
   /** Vandens taškų grupės → inžinerijos prietaisai (ksink, dw): [{fix, x, y, item, n}] */
@@ -305,6 +345,6 @@
 
   C.Products = { families: FAM, register, resolve, WR, wrCfg, wardrobeCfg, wardrobeItem, defineWardrobeItems, priceLine, WR_CAT };
   C.resolve = resolve;
-  C.Points = { module: modulePoints, room: roomPoints, all: points, fixtures, worktop: worktopSockets, WET_MIN, PER_SOCK, TEMPLATES: PT };
+  C.Points = { familyModules, virtualModules, module: modulePoints, room: roomPoints, all: points, fixtures, worktop: worktopSockets, WET_MIN, PER_SOCK, TEMPLATES: PT };
   C.points = points;
 })();
