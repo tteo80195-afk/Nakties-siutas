@@ -16,7 +16,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const b = await chromium.launch();
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = [];
-  pg.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
+  pg.on('pageerror', (e) => errs.push('PAGEERR ' + e.message + ' @ ' + String(e.stack || '').split('\n').slice(1, 3).join(' | ')));
   pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForTimeout(1500);
 

@@ -66,7 +66,7 @@ for (const id of TPL) {
   const W = D.walls, wk = N.Core.walls ? N.Core.walls.keys(p) : [];
   const covered = wk.filter((k) => Object.values(W).some((w) => w.keys.includes(k))).length;
   if (wk.length && covered !== wk.length) bad.push(`D.walls aprėpia ${covered}/${wk.length} raktų`);
-  const slabsN = N.Core.Structure ? N.Core.Structure.slabs(p).length : 0;
+  const slabsN = N.Core.Structure ? (N.Core.Structure.slabsD || N.Core.Structure.slabs)(p).length : 0;
   if (D.slabs.length !== slabsN) bad.push(`D.slabs ${D.slabs.length} ≠ ${slabsN}`);
   if (D.takeoff.src !== 'core/takeoff' || !D.takeoff.lines.length) bad.push(`D.takeoff ${D.takeoff.src} ${D.takeoff.lines.length}`);
   // sąmata, normos, energija: turi būti suskaičiuojami ir sutapti su seniais keliais (N.estimate, N.Norms); su naršykle lygina tests/v2-derive.js (--json)

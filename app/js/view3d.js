@@ -409,7 +409,7 @@
   class Batch {
     constructor() { this.b = new Map(); }
     bucket(meta, material) {
-      const k = meta.stage + '|' + meta.level + '|' + (meta.part || '') + '|' + material.uuid + '|' + (meta.shadow === false ? 0 : 1);
+      const k = meta.stage + '|' + meta.level + '|' + (meta.part || '') + '|' + (meta.zone || '') + '|' + material.uuid + '|' + (meta.shadow === false ? 0 : 1); // zone – Modulis C fasado zona (userData.zone)
       let bk = this.b.get(k);
       if (!bk) { bk = { meta, material, pos: [], nor: [], uv: [] }; this.b.set(k, bk); }
       return bk;
@@ -1561,7 +1561,7 @@ vec3 NamasAgX( vec3 color ) {
     const walls = g.walls.filter((w) => w.kind !== 'fence');
     const basement = li < 0;
     let pileCtx = null; // S5: poliai (PAM-03)
-    const facadeId = li >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
+    const facadeId = N.Core && N.Core.facade ? N.Core.facade.levelMat(p, li) : li >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
     const facM0 = matOf(facadeId, { overlay: true });
     const reveal = matOf('reveal');
 
@@ -1598,8 +1598,15 @@ vec3 NamasAgX( vec3 color ) {
     for (const w of walls) {
       const Lw = G.dist(w.a, w.b);
       if (Lw < 2) continue;
-      const facW = w.ext && N.wallFacade ? N.wallFacade(p, li, w.a, w.b) : null; // atskirai nudažyta išorinė siena (3D dažymas)
+      // Modulis C: sienos fasado zona (N.Core.facade.wallMat – akcentai, wallProps.fac, 3D dažymas ex.wallFac); be modulio – kaip anksčiau
+      const FZ = N.Core && N.Core.facade;
+      const fz = w.ext && FZ ? FZ.wallMat(p, li, w) : null;
+      const facW = fz ? (fz.mat !== facadeId ? fz.mat : null) : w.ext && N.wallFacade ? N.wallFacade(p, li, w.a, w.b) : null; // atskirai nudažyta išorinė siena (3D dažymas)
       const facM = facW ? matOf(facW, { overlay: true }) : facM0;
+      const zRole = fz ? fz.role : 'main';
+      const PZ = FZ && li === 0 && w.ext ? FZ.plinthInfo(p, fz ? fz.mat : facadeId) : null;
+      const plExt = PZ && PZ.ext > 0 ? PZ.ext : 0; // cokolis virš grindų (cm)
+      const plM = PZ ? (PZ.mat ? matOf(PZ.mat, { overlay: true }) : plain(PZ.color, { roughness: 0.85 })) : null;
       const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
       const n = [-u[1], u[0]];
       const t = w.t;
@@ -1663,6 +1670,11 @@ vec3 NamasAgX( vec3 color ) {
             const g = m2.part === 'facade' ? 0.6 : 0;
             batch.poly(m2, mat, [P(pc.s0 - g, yy0 - g), P(pc.s1 + g, yy0 - g), P(pc.s1 + g, yy1 + g), P(pc.s0 - g, yy1 + g)], new T.Vector3(n[0] * sg, 0, n[1] * sg));
           };
+          // Modulis C: fasado zona; pirmame aukšte cokolis gali užeiti ant sienos (plinthH > 45 cm)
+          const facQ = (qf, y0, y1) => {
+            if (plExt > 0) { qf(y0, Math.min(y1, plExt), plM, { stage: 'found', level: 0, part: 'plinth', baseY: M(z0), zone: 'plinth' }); y0 = Math.max(y0, plExt); }
+            if (y1 > y0) qf(y0, y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0), zone: zRole });
+          };
           if (room) {
             const top = Math.min(pc.y1, L.height);
             const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
@@ -1670,7 +1682,7 @@ vec3 NamasAgX( vec3 color ) {
             for (const sgm of finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room)) {
               const rm = sgm.room;
               const qd = (yy0, yy1, mat, mm) => { const s0 = pc.s0, s1 = pc.s1; pc.s0 = sgm.s0; pc.s1 = sgm.s1; quad(yy0, yy1, mat, mm || m2); pc.s0 = s0; pc.s1 = s1; };
-              if (!rm) { if (w.ext && !basement) qd(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) }); continue; }
+              if (!rm) { if (w.ext && !basement) facQ(qd, pc.y0, pc.y1); continue; }
               const tile = r_tile(rm);
               if (tile) {
                 const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
@@ -1679,7 +1691,7 @@ vec3 NamasAgX( vec3 color ) {
               } else qd(pc.y0, top, finMat(wallMatFor(rm, w)));
             }
           } else if (w.ext && !basement) {
-            quad(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
+            facQ(quad, pc.y0, pc.y1);
           } else if (w.ext && basement) {
             // cokolinis aukštas: atidengta rūsio siena šlaite
             const bm = p.site && p.site.walkout ? facM : plain(p.exterior.plinth || '#55595f', { roughness: 0.85 });
@@ -1690,8 +1702,8 @@ vec3 NamasAgX( vec3 color ) {
       // cokolis (iki žemės – šlaite žemoje pusėje matosi aukštesnis)
       if (li === 0 && w.ext) {
         const outSg = rPos ? -1 : 1;
-        const pm = { stage: 'found', level: 0, part: 'plinth', baseY: 0 };
-        const pl = plain(p.exterior.plinth || '#55595f', { roughness: 0.85 });
+        const pm = { stage: 'found', level: 0, part: 'plinth', baseY: 0, zone: 'plinth' };
+        const pl = plM || plain(p.exterior.plinth || '#55595f', { roughness: 0.85 }); // Modulis C: cokolio medžiaga (N.Core.facade.plinthInfo)
         const hasBase = p.levels.some((l) => l.idx < 0 && N.levelPolys(p, l.idx).length);
         let gmin = TERRAIN_Y;
         const samples = [];
@@ -2543,7 +2555,10 @@ vec3 NamasAgX( vec3 color ) {
       if (cover.flat) cover = N.MAT['roof-concrete-graphite'];
       const coverM = matOf(cover.id);
       for (const f of r.faces) roofSlab(batch, meta, f.pts.map(V3), M(f.thick), coverM, r.type === 'barn' ? fascia : under, fascia);
-      for (const w of r.walls) batch.poly(meta, facM, w.pts.map(V3), new T.Vector3(w.o[0], 0, w.o[1]));
+      // Modulis C: frontono zona (N.Core.facade.gableMat – akcentas ant frontonų; tas pats brėžiniuose ir sąmatoje)
+      const gz = N.Core && N.Core.facade ? N.Core.facade.gableMat(p, r.level) : null;
+      const gM = gz ? matOf(gz.mat) : facM, gMeta = gz ? Object.assign({}, meta, { zone: 'gable' }) : meta;
+      for (const w of r.walls) batch.poly(gMeta, gM, w.pts.map(V3), new T.Vector3(w.o[0], 0, w.o[1]));
       const hipSet = new Set(r.lines.hip);
       for (const L0 of r.lines.ridge.concat(r.lines.hip)) {
         let L = L0;
@@ -2727,7 +2742,9 @@ vec3 NamasAgX( vec3 color ) {
       const slope = (d) => M(d) * tan; // aukščio prieaugis nuo atstumo (cm)
       const yEave0 = yb - slope(wr.ac0 - rr.ac0), yEave1 = yb - slope(rr.ac1 - wr.ac1);
       const yR = yb + slope(W / 2);
-      const gab = (al, pts) => batch.poly(meta, facM, pts, null);
+      const gz = (type === 'gable' || type === 'barn') && N.Core && N.Core.facade ? N.Core.facade.gableMat(p, top) : null; // Modulis C: frontonų zona
+      const gM = gz ? matOf(gz.mat) : facM, gMeta = gz ? Object.assign({}, meta, { zone: 'gable' }) : meta;
+      const gab = (al, pts) => batch.poly(gMeta, gM, pts, null);
 
       if (type === 'gable' || type === 'barn') {
         roofSlab(batch, meta, [V(rr.al0, rr.ac0, yEave0), V(rr.al1, rr.ac0, yEave0), V(rr.al1, mid, yR), V(rr.al0, mid, yR)], thick, coverM, type === 'barn' ? fascia : under, fascia);

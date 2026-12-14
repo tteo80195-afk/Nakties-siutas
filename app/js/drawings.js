@@ -537,20 +537,20 @@
       } else if (type === 'shed') {
         const yHiW = ybR + slope(W);
         sl([V(rr.al0, rr.ac0, ybR - slope(wr.ac0 - rr.ac0)), V(rr.al1, rr.ac0, ybR - slope(wr.ac0 - rr.ac0)), V(rr.al1, rr.ac1, ybR + slope(rr.ac1 - wr.ac0)), V(rr.al0, rr.ac1, ybR + slope(rr.ac1 - wr.ac0))]);
-        if (!A.e0) gab([V(wr.al0, wr.ac0, ybOuter), V(wr.al0, wr.ac1, ybOuter), V(wr.al0, wr.ac1, yHiW - thick / cosP)]);
-        if (!A.e1) gab([V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac0, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP)]);
-        if (!A.s1) gab([V(wr.al0, wr.ac1, ybOuter), V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP), V(wr.al0, wr.ac1, yHiW - thick / cosP)]);
+        if (!A.e0) gab([V(wr.al0, wr.ac0, ybOuter), V(wr.al0, wr.ac1, ybOuter), V(wr.al0, wr.ac1, yHiW - thick / cosP)], null, true);
+        if (!A.e1) gab([V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac0, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP)], null, true);
+        if (!A.s1) gab([V(wr.al0, wr.ac1, ybOuter), V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP), V(wr.al0, wr.ac1, yHiW - thick / cosP)], null, true);
       } else if (type === 'butterfly') {
         const yHiW = ybR + slope(W / 2);
         sl([V(rr.al0, rr.ac0, ybR + slope(mid - rr.ac0)), V(rr.al1, rr.ac0, ybR + slope(mid - rr.ac0)), V(rr.al1, mid, ybR), V(rr.al0, mid, ybR)]);
         sl([V(rr.al1, rr.ac1, ybR + slope(rr.ac1 - mid)), V(rr.al0, rr.ac1, ybR + slope(rr.ac1 - mid)), V(rr.al0, mid, ybR), V(rr.al1, mid, ybR)]);
         for (const [al, e] of [[wr.al0, A.e0], [wr.al1, A.e1]]) {
           if (e) continue;
-          gab([V(al, wr.ac0, ybOuter), V(al, mid, ybOuter), V(al, wr.ac0, yHiW - thick / cosP)]);
-          gab([V(al, mid, ybOuter), V(al, wr.ac1, ybOuter), V(al, wr.ac1, yHiW - thick / cosP)]);
+          gab([V(al, wr.ac0, ybOuter), V(al, mid, ybOuter), V(al, wr.ac0, yHiW - thick / cosP)], null, true);
+          gab([V(al, mid, ybOuter), V(al, wr.ac1, ybOuter), V(al, wr.ac1, yHiW - thick / cosP)], null, true);
         }
-        if (!A.s0) gab([V(wr.al0, wr.ac0, ybOuter), V(wr.al1, wr.ac0, ybOuter), V(wr.al1, wr.ac0, yHiW - thick / cosP), V(wr.al0, wr.ac0, yHiW - thick / cosP)]);
-        if (!A.s1) gab([V(wr.al0, wr.ac1, ybOuter), V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP), V(wr.al0, wr.ac1, yHiW - thick / cosP)]);
+        if (!A.s0) gab([V(wr.al0, wr.ac0, ybOuter), V(wr.al1, wr.ac0, ybOuter), V(wr.al1, wr.ac0, yHiW - thick / cosP), V(wr.al0, wr.ac0, yHiW - thick / cosP)], null, true);
+        if (!A.s1) gab([V(wr.al0, wr.ac1, ybOuter), V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP), V(wr.al0, wr.ac1, yHiW - thick / cosP)], null, true);
       } else if (type === 'mansard') {
         const steep = Math.tan((72 * Math.PI) / 180);
         const h1 = (AKr && AKr.li === top ? N.Attic.mansardH1(p, W) * 100 : 0) || Math.min(170, (W / 2) * steep * 0.6);

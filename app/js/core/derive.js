@@ -6,7 +6,7 @@
                   „plotas pagal sienų ašis“, build – „statybinis plotas“, bendr – STR „bendrasis plotas“.
      D.rooms    – { [id]: { id, level, name, type, strCategory (gyv|pag|neg), heated, netPts, netArea, area (be < 1,6 m), low, perimeterNet } }
      D.walls    – { [raktas]: { key, keys, level, a, b, t, ext, kind, bearing, props, layers } } (N.levelGeom + core/walls.js raktai ir wallProps)
-     D.slabs    – [{ li, kind, type, tMm, row, supports: [...] }] (core/structure.js), D.supports – p.supports, D.struct – radiniai (bays → findings)
+     D.slabs    – [{ id, li, kind: mid|top|roof|part, type/code, area, tMm, concrete, rebarKg, timberM3, maxSpan, limit, ok, bays, supports: [...] }] (core/structure.js slabsD), D.supports – p.supports, D.struct – radiniai (bays → findings)
      D.takeoff  – { src: 'core/takeoff' | 'estimate', lines } (konstrukcinių dalių kiekiai; kai core/takeoff.js nėra – sąmatos eilutės)
      D.cost     – N.estimate(p) (sąmata: lines, total, stages, net, gross …); D.price – N.Core.Price.summary(p, {est: D.cost}) (priedai, P50/P90)
      D.norms    – { list (N.Norms.check), furn (baldų patikra), counts (N.Norms.summaryCounts), rules (checklist), ruleCounts (stateCounts) }
@@ -56,6 +56,8 @@
     },
     slabs: (p) => {
       const S = Core.Structure;
+      // V2-E5 (S1): perdangos su kiekiais (plotas, storis, betonas, armatūra) ir tarpatramio būsena – N.Core.Structure.slabsD
+      if (has(S, 'slabsD')) return S.slabsD(p).map((s) => Object.assign({ type: s.code }, s, { supports: has(S, 'supports') ? S.supports(p, s.li) : [] }));
       if (!has(S, 'slabs')) return [];
       return S.slabs(p).map((s) => Object.assign({}, s, { supports: has(S, 'supports') ? S.supports(p, s.li) : [] }));
     },
