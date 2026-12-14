@@ -79,7 +79,7 @@
     // užpildas be kontūro (kambarių ribos nematomos); kontūrą duoda stogo plano linijos
     fp.filter((x) => x.li === 0 || N.groundLevels(p)[0] === x.li).forEach(({ q }) => out.pl(q.map(Y), 'thin', { f: '#d5d9df', col: '#d5d9df', L: 'PASTATAS' }));
     try {
-      D.primsFor(p, 'roof', 0, S).a.forEach((e) => { if (e.t === 'pl' && e.L !== 'MATMENYS' && e.L !== 'TEKSTAS' && !/^dim/.test(e.st) && !e.dxfOnly) out.a.push(Object.assign({}, e, { L: 'STOGAS', f: undefined, pat: undefined, st: 'thin' })); });
+      D.primsFor(p, 'roof', 0, S).a.forEach((e) => { if (e.t === 'pl' && e.L !== 'MATMENYS' && !/^dim/.test(e.st) && !e.dxfOnly) out.a.push(Object.assign({}, e, { L: 'STOGAS', f: undefined, pat: undefined, st: 'thin' })); });
     } catch (e) { /* be stogo plano */ }
     // sklypo riba
     out.pl(site.map(Y), 'cut', { L: 'SKLYPAS', col: '#c62828' });
@@ -157,150 +157,7 @@
       `Automobilių vietos: garaže ${pk.garage}, sklype ${pk.outside}. Įvažiavimas iš ${DIRN[SR.street.side] || ''} pusės. Tvora: ${fence ? fence.name.toLowerCase() : 'nenumatyta'}.`,
       'Gaisrinių automobilių privažiavimas – iš gatvės per įvažiavimą; artimiausias hidrantas – pagal inžinerinių tinklų planą (patikrinti).',
       'Lietaus vanduo nuo stogo – lietvamzdžiais į infiltracinę sistemą sklype arba lietaus nuotekų tinklus (sprendžiama TDP; patikrinti).',
-      'Vertikalusis planas – PP-SP-02, sklypo sutvarkymo planas – PP-SP-03.',
-    ];
-  }
-
-  /* ===== Vertikalusis planas ir sklypo sutvarkymo planas (8 priedo 2.2) ===== */
-  const z0Of = (p) => (p.site && p.site.z0 != null && p.site.z0 !== '' && isFinite(+p.site.z0) ? +p.site.z0 : null);
-  const natOf = (p, x, y) => { try { const g = N.Terrain && N.Terrain.natural ? N.Terrain.natural(p, x, y) : 0; return isFinite(g) ? g : 0; } catch (e) { return 0; } };
-  /** Aukščio užrašas: absoliutus (LAS-07), kai žinomas ±0,000, kitaip santykinis. */
-  const hTxt = (p, cm) => { const z0 = z0Of(p); return z0 != null ? nf(z0 + cm / 100, 2) : lvTxt(cm); };
-  /** Bendras pagrindas: sklypo riba, pastatas, dangos (op – permatomumas), želdiniai. */
-  function baseOut(p, S, o) {
-    const D = N.Drawings, G = N.G, { Out } = D.lib;
-    const out = new Out(S), Y = (q) => [q[0], -q[1]], u = (mm) => out.u(mm);
-    const site = N.sitePolygon ? N.sitePolygon(p) : G.rectPts(p.site.x, p.site.y, p.site.w, p.site.d);
-    const zones = p.rooms.filter((r) => N.isOutdoor(r) && r.level <= 0 && r.pts.length >= 3);
-    if (o.lawn) out.pl(site.map(Y), 'thin', { f: '#e6f2dc', col: '#e6f2dc', L: 'ZELDINIAI' }); // veja – visa neužstatyta sklypo dalis
-    zones.forEach((r) => out.pl(r.pts.map(Y), 'thin', Object.assign({ f: OUT_COL[r.type] || '#eeeeee', L: 'APLINKA' }, o.op != null ? { op: o.op } : {})));
-    const trees = p.items.filter((it) => TREES.includes(it.cat));
-    if (o.trees) trees.forEach((it) => {
-      const r = Math.max(30, (it.w || 200) / 2), pts = [];
-      for (let k = 0; k < 18; k++) pts.push([it.x + r * Math.cos((k / 18) * 2 * Math.PI), -(it.y + r * Math.sin((k / 18) * 2 * Math.PI))]);
-      out.pl(pts, 'thin', { f: '#bcdcae', L: 'ZELDINIAI' });
-    });
-    const fp = footPolys(p);
-    fp.filter((x) => x.li === 0 || N.groundLevels(p)[0] === x.li).forEach(({ q }) => out.pl(q.map(Y), 'thin', { f: '#d5d9df', col: '#d5d9df', L: 'PASTATAS' }));
-    try { D.primsFor(p, 'roof', 0, S).a.forEach((e) => { if (e.t === 'pl' && e.L !== 'MATMENYS' && e.L !== 'TEKSTAS' && !/^dim/.test(e.st) && !e.dxfOnly) out.a.push(Object.assign({}, e, { L: 'STOGAS', f: undefined, pat: undefined, st: 'thin' })); }); } catch (e) { /* be stogo plano */ }
-    out.pl(site.map(Y), 'cut', { L: 'SKLYPAS', col: '#c62828' });
-    // šiaurės rodyklė
-    const sb = G.bbox(site), ar = u(7), cx = sb.x1 + u(14), cy = sb.y0 + u(8);
-    const a = (((p.site && +p.site.north) || 0) * Math.PI) / 180, dir = [Math.sin(a), -Math.cos(a)], nn = [-dir[1], dir[0]];
-    const tip = [cx + dir[0] * ar, cy + dir[1] * ar], tail = [cx - dir[0] * ar, cy - dir[1] * ar];
-    out.pl([Y(tip), Y([tail[0] + nn[0] * ar * 0.38, tail[1] + nn[1] * ar * 0.38]), Y([cx, cy]), Y([tail[0] - nn[0] * ar * 0.38, tail[1] - nn[1] * ar * 0.38])], 'view', { f: '#111317', L: 'TEKSTAS' });
-    out.tx(tip[0] + dir[0] * u(3), -(tip[1] + dir[1] * u(3)) - u(1.2), 'Š', { h: 3.2, L: 'TEKSTAS', b: true });
-    return { out, Y, u, site, zones, trees, fp, G };
-  }
-
-  /** Vertikalusis planas: esamo reljefo horizontalės, projektinės / esamos žemės žymės, nuolydžiai, atraminės sienutės, ±0,000. */
-  function vertOut(p, S) {
-    const B = baseOut(p, S, { op: 0.35, trees: false }), { out, Y, u, site, fp, G } = B;
-    const T = N.Terrain;
-    // esamo reljefo horizontalės
-    let cont = { step: 0, segs: [] };
-    try { cont = T && T.contours ? T.contours(p) : cont; } catch (e) { /* lygus */ }
-    const labeled = new Set();
-    cont.segs.forEach(([a, b, lv]) => {
-      out.ln(Y(a), Y(b), 'thin', { L: 'RELJEFAS', col: '#a0794f', dash: true });
-      if (!labeled.has(lv) && G.dist(a, b) > 20) {
-        labeled.add(lv);
-        const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-        out.tx(m[0], -m[1] + u(0.6), hTxt(p, lv), { h: 1.5, L: 'RELJEFAS', col: '#a0794f', halo: true });
-      }
-    });
-    // žymių tinklelis: projektinė (viršuje, juoda) / esama (apačioje, pilka)
-    const sb = G.bbox(site), hr = T && T.houseRect ? T.houseRect(p) : null;
-    const nx = Math.max(3, Math.min(7, Math.round(sb.w / 600))), ny = Math.max(3, Math.min(7, Math.round(sb.h / 600)));
-    const spot = (q) => {
-      const ng = groundOf(p, q[0], q[1]), ne = natOf(p, q[0], q[1]);
-      out.ln(Y([q[0] - u(0.8), q[1]]), Y([q[0] + u(0.8), q[1]]), 'thin', { L: 'AUKSCIAI' });
-      out.ln(Y([q[0], q[1] - u(0.8)]), Y([q[0], q[1] + u(0.8)]), 'thin', { L: 'AUKSCIAI' });
-      out.tx(q[0] + u(1.1), -q[1] + u(0.5), hTxt(p, ng), { h: 1.6, L: 'AUKSCIAI', a: 'start', b: true, halo: true });
-      out.ln(Y([q[0] + u(1.1), q[1] + u(0.25)]), Y([q[0] + u(8.6), q[1] + u(0.25)]), 'thin', { L: 'AUKSCIAI' });
-      out.tx(q[0] + u(1.1), -q[1] - u(2.3), hTxt(p, ne), { h: 1.6, L: 'AUKSCIAI', a: 'start', col: '#6b7280', halo: true });
-    };
-    let nSpots = 0;
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const q = [sb.x0 + ((i + 0.5) * sb.w) / nx, sb.y0 + ((j + 0.5) * sb.h) / ny];
-      if (!G.inPoly(q, site)) continue;
-      if (hr && q[0] > hr.x0 - 150 && q[0] < hr.x1 + 150 && q[1] > hr.y0 - 150 && q[1] < hr.y1 + 150) continue;
-      spot(q); nSpots++;
-    }
-    // pastato kampai
-    const verts = fp.flatMap((x) => x.q), fb = verts.length ? G.bbox(verts) : sb;
-    if (verts.length) [[fb.x0, fb.y0], [fb.x1, fb.y0], [fb.x1, fb.y1], [fb.x0, fb.y1]].forEach((c) => { const v = verts.reduce((b, q) => (G.dist(q, c) < G.dist(b, c) ? q : b), verts[0]); const d = [Math.sign(v[0] - (fb.x0 + fb.x1) / 2), Math.sign(v[1] - (fb.y0 + fb.y1) / 2)]; spot([v[0] + d[0] * 60, v[1] + d[1] * 60]); nSpots++; });
-    // nuolydžiai nuo pastato: projektinė žemė 0,6 m ir 3,6 m nuo sienos kiekvienoje pusėje
-    const slopes = [];
-    if (verts.length) {
-      const cxm = (fb.x0 + fb.x1) / 2, cym = (fb.y0 + fb.y1) / 2;
-      [[[cxm, fb.y1], [0, 1]], [[cxm, fb.y0], [0, -1]], [[fb.x1, cym], [1, 0]], [[fb.x0, cym], [-1, 0]]].forEach(([c, d]) => {
-        const A = [c[0] + d[0] * 60, c[1] + d[1] * 60], Bq = [c[0] + d[0] * 360, c[1] + d[1] * 360];
-        if (!G.inPoly(Bq, site)) return;
-        const za = groundOf(p, A[0], A[1]), zb = groundOf(p, Bq[0], Bq[1]), i = ((za - zb) / 300) * 100;
-        slopes.push(i);
-        const down = i >= 0 ? [A, Bq] : [Bq, A], ang = Math.atan2(down[1][1] - down[0][1], down[1][0] - down[0][0]), al = u(1.6);
-        out.ln(Y(down[0]), Y(down[1]), 'thin', { L: 'NUOLYDZIAI', col: '#2340ff' });
-        const P = down[1];
-        out.pl([Y(P), Y([P[0] - al * Math.cos(ang + 0.35), P[1] - al * Math.sin(ang + 0.35)]), Y([P[0] - al * Math.cos(ang - 0.35), P[1] - al * Math.sin(ang - 0.35)])], 'thin', { f: '#2340ff', L: 'NUOLYDZIAI' });
-        const m = [(A[0] + Bq[0]) / 2 + Math.abs(d[1]) * u(2.5), (A[1] + Bq[1]) / 2 + Math.abs(d[0]) * u(2.5)];
-        out.tx(m[0], -m[1], 'i = ' + nf(Math.abs(i), 1) + ' %', { h: 1.6, L: 'NUOLYDZIAI', col: '#2340ff', halo: true, a: 'start' });
-      });
-    }
-    // atraminės sienutės
-    let rw = [];
-    try { rw = T && T.retainingWalls ? T.retainingWalls(p) || [] : []; } catch (e) { rw = []; }
-    rw = rw.filter((w) => w.a && w.b);
-    rw.forEach((w) => out.ln(Y(w.a), Y(w.b), 'cut', { L: 'ATRAMINES', col: '#5d4037' }));
-    const rwLen = rw.reduce((s2, w) => s2 + (w.L || G.dist(w.a, w.b)), 0) / 100, rwH = rw.reduce((m, w) => Math.max(m, w.h || 0), 0) / 100;
-    if (rw.length) { const w = rw.reduce((a2, b2) => ((b2.h || 0) > (a2.h || 0) ? b2 : a2)); out.tx((w.a[0] + w.b[0]) / 2, -((w.a[1] + w.b[1]) / 2) + u(1.6), 'atraminė sienutė, h iki ' + nf(rwH, 2) + ' m', { h: 1.6, L: 'TEKSTAS', col: '#5d4037', halo: true }); }
-    const z0 = z0Of(p);
-    out.tx((fb.x0 + fb.x1) / 2, -(fb.y0 + fb.y1) / 2 + u(1), '±0,000', { h: 2.6, L: 'AUKSCIAI', b: true, halo: true });
-    out.tx((fb.x0 + fb.x1) / 2, -(fb.y0 + fb.y1) / 2 - u(2.6), z0 != null ? '= ' + nf(z0, 2) + ' (LAS-07)' : '(absoliutinis – pagal topo nuotrauką)', { h: 1.7, L: 'AUKSCIAI', col: '#5d6573', halo: true });
-    let ew = null;
-    try { ew = T && T.earthworks ? T.earthworks(p) : null; } catch (e) { ew = null; }
-    return { out, info: { spots: nSpots, contours: cont.segs.length, step: cont.step, slopes, retaining: rw.length, rwLen, rwH, ew, z0 } };
-  }
-  function vertNotes(p, info) {
-    const z0 = z0Of(p), I = info || {}, ew = I.ew;
-    return [
-      `Žymės: viršuje – projektinis žemės paviršius (juoda), apačioje – esamas (pilka); ${z0 != null ? 'absoliutiniai aukščiai LAS-07, ±0,000 = ' + nf(z0, 2) + ' m' : 'santykiniai aukščiai nuo ±0,000 (absoliutinis aukštis – pagal topografinę nuotrauką, patikrinti)'}.`,
-      I.contours ? `Esamo reljefo horizontalės kas ${nf((I.step || 0) / 100, 2)} m (rudas punktyras) – iš reljefo modelio taškų; tikslios – pagal topografinę nuotrauką (patikrinti).` : 'Sklypas modelyje lygus – horizontalių nėra; esamas reljefas – pagal topografinę nuotrauką (patikrinti).',
-      `Nuolydžiai nuo pastato (mėlyna rodyklė – vandens nuotėkio kryptis): ${(I.slopes || []).length ? (I.slopes || []).map((v) => nf(Math.abs(v), 1) + ' %').join(', ') : '—'}; rekomenduojama ne mažiau kaip 2 % nuo pastato (patikrinti).`,
-      `Atraminės sienutės: ${I.retaining ? 'ilgis ~' + nf(I.rwLen || 0, 1) + ' m, aukštis iki ' + nf(I.rwH || 0, 2) + ' m' : 'nėra'}.${ew ? ` Žemės darbai (apytiksliai): iškasa ${nf(ew.cut || 0, 1)} m³, pylimas ${nf(ew.fill || 0, 1)} m³ (patikrinti).` : ''}`,
-      'Lietaus vanduo – paviršiumi nuo pastato į vejas / infiltraciją sklype; ant kaimyninių sklypų nenukreipiamas (sprendžiama TDP; patikrinti).',
-    ];
-  }
-
-  /** Sklypo sutvarkymo (želdinimo) planas: dangos, vejos, želdiniai su kiekių suvestine. */
-  function landOut(p, S) {
-    const B = baseOut(p, S, { trees: true, lawn: true }), { out, u, zones, trees, G } = B;
-    const sum = {};
-    zones.forEach((r) => {
-      const nm = (N.ROOM_TYPES[r.type] || {}).name || r.name || r.type, a = G.absArea(r.pts) / 1e4;
-      sum[nm] = (sum[nm] || 0) + a;
-      const c = N.labelPoint ? N.labelPoint(r.pts) : G.centroid(r.pts), bb = G.bbox(r.pts);
-      if (Math.min(bb.w, bb.h) > u(6)) {
-        out.tx(c[0], -c[1] + u(0.6), r.name || nm, { h: 1.8, L: 'TEKSTAS', halo: true });
-        out.tx(c[0], -c[1] - u(1.8), nf(a, 1) + ' m²', { h: 1.6, L: 'TEKSTAS', col: '#5d6573', halo: true });
-      }
-    });
-    const cnt = {};
-    trees.forEach((it) => { const nm = (N.ITEMS[it.cat] || {}).name || it.cat; cnt[nm] = (cnt[nm] || 0) + 1; });
-    trees.forEach((it, i) => out.tx(it.x, -it.y - u(0.8), 'Ž' + (i + 1), { h: 1.4, L: 'TEKSTAS', col: '#2e6b2e', halo: true }));
-    const SR = N.Norms.siteReg(p);
-    return { out, info: { zones: sum, plants: cnt, green: SR.green, greenShare: SR.greenShare } };
-  }
-  function landNotes(p, info) {
-    const I = info || {}, fence = (N.FENCES || {})[(p.site || {}).fence] || null;
-    const z = Object.entries(I.zones || {}).map(([k, v]) => k + ' ' + nf(v, 1) + ' m²').join(', ');
-    const pl = Object.entries(I.plants || {}).map(([k, v]) => k + ' ' + v + ' vnt.').join(', ');
-    return [
-      `Dangos ir aikštelės: ${z || '—'}.`,
-      `Želdynai ${nf(I.green || 0, 1)} m² (${nf((I.greenShare || 0) * 100, 1)} % sklypo): veja ir želdiniai; ${pl ? 'želdiniai (Ž1…): ' + pl : 'naujų želdinių modelyje nėra'}`.replace(/\.?$/, '.'),
-      `Tvora: ${fence ? fence.name.toLowerCase() : 'nenumatyta'}; vartai ir varteliai – įvažiavimo vietoje (patikrinti).`,
-      'Esami medžiai, jų kirtimas ar persodinimas – pagal topografinę nuotrauką ir savivaldybės leidimą (patikrinti).',
-      'Želdinių rūšys, dangų konstrukcijos ir mažoji architektūra – sprendžiama TDP (patikrinti).',
+      'Planas sujungtas su vertikaliuoju ir sklypo sutvarkymo planu (8 priedo 4 p. – mažiems projektams; patikrinti).',
     ];
   }
 
@@ -316,8 +173,6 @@
       scales: [500, 1000],
       sub: 'Atstumai metrais, aukščiai metrais nuo ±0,000',
     };
-    D.kinds.vert = { build: (p, arg, S) => vertOut(p, S), title: () => 'Vertikalusis planas', num: () => 'PP-SP-02', notes: (p, a, info) => vertNotes(p, info), list: () => [], scales: [200, 500, 1000], sub: 'Aukščiai metrais' };
-    D.kinds.land = { build: (p, arg, S) => landOut(p, S), title: () => 'Sklypo sutvarkymo planas', num: () => 'PP-SP-03', notes: (p, a, info) => landNotes(p, info), list: () => [], scales: [200, 500], sub: 'Plotai m²' };
   }
   PP.register = register;
   if (N.Drawings) register(); else document.addEventListener('DOMContentLoaded', register);
@@ -368,7 +223,6 @@
     const by = (k) => pages.filter((g) => g.kind === k).map((g) => g.num);
     const ref = (...k) => k.flatMap(by);
     const z0 = p.site && p.site.z0 !== '' && p.site.z0 != null && isFinite(+p.site.z0);
-    const flat = !N.Terrain || !N.Terrain.isFlat || N.Terrain.isFlat(p);
     const it = (pt, name, st, r, why) => ({ pt, name, st: r && !r.length && st !== 'trūksta' ? 'trūksta' : st, ref: r || [], why: why || '' });
     return [
       it('2.1', 'Dokumentų sudėties žiniaraštis', 'yra', ref('list')),
@@ -376,13 +230,13 @@
       it('2.1.3', 'Aiškinamasis raštas (2.1.3.1–14)', 'dalinai', ref('text'), 'punktų numeracija ir dalis duomenų – patikrinti'),
       it('2.2', 'Situacijos schema M 1:1000–1:20 000', 'trūksta', null, 'architektas (REGIA / Geoportal)'),
       it('2.2', 'Sklypo planas M 1:500–1:1000: ribos, šiaurė, atstumai, P, tvoros', 'dalinai', ref('site'), 'koordinatės – iš topografinės nuotraukos'),
-      it('2.2', 'Vertikalusis planas M 1:200–1:1000', z0 && !flat ? 'yra' : 'dalinai', ref('vert'), z0 ? (flat ? 'esamas reljefas – pagal topografinę nuotrauką' : '') : 'absoliutiniai aukščiai – kai įvestas ±0,000 aukštis'),
-      it('2.2', 'Sklypo sutvarkymo (želdinimo) planas M 1:200–1:500', 'yra', ref('land'), 'rūšys ir dangų konstrukcijos – TDP'),
+      it('2.2', 'Vertikalusis planas M 1:200–1:1000', 'dalinai', ref('site'), 'žemės žymės sklypo plane (4 p. sujungimas)'),
+      it('2.2', 'Sklypo sutvarkymo (želdinimo) planas M 1:200–1:500', 'dalinai', ref('site'), 'dangos ir želdiniai sklypo plane (4 p.)'),
       it('2.2', 'Gaisrinių automobilių privažiavimas, hidrantai', 'dalinai', ref('text'), 'tik tekstas – hidrantai pagal tinklų planą'),
       it('2.2', 'Lietaus vandens tvarkymo principai', 'dalinai', ref('text'), 'tik tekstas'),
-      it('2.3', 'Aukštų planai M 1:100–1:200: ašys, eksplikacija, pjūvių žymos', 'yra', ref('plan')),
+      it('2.3', 'Aukštų planai M 1:100–1:200, eksplikacija, pjūvių žymos', 'dalinai', ref('plan'), 'konstrukcijų ašys – tik pamatų plane (TDP)'),
       it('2.3', 'Pjūviai', 'yra', ref('sect', 'persp')),
-      it('2.3', 'Fasadai: apdaila, spalvos, aukščiai, esama / nauja žemė, vid. altitudė, ±0,000', z0 ? 'yra' : 'dalinai', ref('elev'), z0 ? '' : 'altitudė LAS-07 – kai įvestas ±0,000 aukštis'),
+      it('2.3', 'Fasadai: apdaila, spalvos, aukščiai, žemės kontūras, ±0,000', z0 ? 'yra' : 'dalinai', ref('elev'), z0 ? '' : 'altitudė LAS-07 – kai įvestas ±0,000 aukštis'),
       it('2.3', 'Stogo planas su nuolydžiais', 'yra', ref('roof')),
       it('2.3', 'Vizualizacijos', 'yra', ref('vis')),
     ];
@@ -475,27 +329,23 @@
 
     /* --- brėžinio lapas (drawings.js) su vektoriniu spaudu --- */
     const PXMM = opts.pxPerMm || 4.4;
-    const XO = (kind) => (kind === 'plan' ? { axes: true } : kind === 'elev' ? { groundProfile: true } : {}); // PP: ašys planuose, žemės paviršius fasaduose
     function fitScale(kind, arg, list) {
       for (const S of list) {
         // tas pats turinys kaip lape (contentSVG be paraščių, 1 px = 1 cm) → mm popieriuje
-        try { const r = D.contentSVG(p, kind, arg, Object.assign({ S, pxPerCm: 1, padMm: 0, color: false }, XO(kind))); if ((r.w * 10) / S <= 380 && (r.h * 10) / S <= 224) return S; } catch (e) { return list[0]; }
+        try { const r = D.contentSVG(p, kind, arg, { S, pxPerCm: 1, padMm: 0, color: false }); if ((r.w * 10) / S <= 380 && (r.h * 10) / S <= 224) return S; } catch (e) { return list[0]; }
       }
       return list[list.length - 1];
     }
     async function sheet(kind, arg, num, title, scales, extra) {
       const S = fitScale(kind, arg, scales);
       const own = kind === 'plan' || kind === 'elev'; // šių lapų pastabas (eksplikaciją, apdailą) piešiame vektoriškai
-      const r = D.sheetSVG(p, kind, arg, Object.assign({ S, num, title, noTitleBlock: true, noNotes: own, color: kind === 'elev' }, XO(kind)));
+      const r = D.sheetSVG(p, kind, arg, { S, num, title, noTitleBlock: true, noNotes: own, color: kind === 'elev' });
       const png = await L.svgToPng(r.svg, Math.round(W * PXMM), Math.round(H * PXMM), 0.86);
-      const pg = addPage(num, title, kind, S, kind === 'site' ? t('Atstumai metrais, aukščiai metrais nuo ±0,000') : kind === 'vert' ? (p.site && p.site.z0 != null && p.site.z0 !== '' ? t('Aukščiai metrais LAS-07') : t('Aukščiai metrais nuo ±0,000')) : kind === 'land' ? t('Plotai m²') : kind === 'plan' ? t('Matmenys milimetrais, plotai m²') : t('Matmenys milimetrais, aukščiai metrais nuo ±0,000'));
+      const pg = addPage(num, title, kind, S, kind === 'site' ? t('Atstumai metrais, aukščiai metrais nuo ±0,000') : kind === 'plan' ? t('Matmenys milimetrais, plotai m²') : t('Matmenys milimetrais, aukščiai metrais nuo ±0,000'));
       if (png) doc.addImage(png, 'JPEG', 0, 0, W, H, undefined, 'FAST');
       frame();
       if (extra) extra(r);
       pg.stamp();
-      // testams: santrauka, kas nubraižyta (ašys, žymės, žemės profilis)
-      const I = r.info || {};
-      pages[pages.length - 1].info = { axes: I.axes || null, spots: I.spots, contours: I.contours, zones: I.zones ? Object.keys(I.zones).length : undefined, gMean: I.gMean != null ? Math.round(I.gMean * 10) / 10 : undefined };
       return r;
     }
 
@@ -714,8 +564,6 @@
           doc.setDrawColor(...LINE); doc.setLineWidth(0.12); doc.line(x, y + 1.4, x + 114, y + 1.4); y += 4.4;
         });
       });
-      await sheet('vert', 0, 'PP-SP-02', t('Vertikalusis planas'), [200, 500, 1000]);
-      await sheet('land', 0, 'PP-SP-03', t('Sklypo sutvarkymo planas'), [200, 500]);
       /* ===== 6. Architektūra: planai, stogas, fasadai, pjūviai ===== */
       let k = 0;
       const nA = () => 'PP-A-' + String(++k).padStart(2, '0');
@@ -798,6 +646,7 @@
       const all = pages.map((g) => [g.num, g.title, g.scale ? '1:' + g.scale : '—', String(g.page)]).concat([
         ['—', t('Situacijos schema M 1:1000–1:20 000 – pridedama (architektas, REGIA / Geoportal)'), '', t('trūksta')],
         ['—', t('Topografinė nuotrauka, NTR išrašas, sklypo planas su koordinatėmis'), '', t('trūksta')],
+        ['—', t('Vertikalusis ir sklypo sutvarkymo planai – sujungti su sklypo planu (8 priedo 4 p.; patikrinti)'), '', 'PP-SP-01'],
         ['—', t('Detalusis planas / PP rengimo užduotis (jei yra)'), '', t('trūksta')],
       ]);
       all.forEach((r) => {
@@ -829,7 +678,7 @@
 
     const n = doc.internal.getNumberOfPages();
     for (let i = 1; i <= n; i++) { doc.setPage(i); setF(2.2, false, MUT); T(`${i} / ${n}`, 410, 293, { align: 'right' }); }
-    PP.last = { pages: pages.map((g) => ({ num: g.num, title: g.title, kind: g.kind, page: g.page, scale: g.scale, info: g.info || null })), n, tep: tep.map((r) => ({ key: r.key, label: r.label, unit: r.unit, value: r.value, txt: r.txt, src: r.src })), findings: printed, regCount: regF.length, annex, ms: Math.round(performance.now() - t0), rendersMs: Math.round(tR - t0), shots: shots.length };
+    PP.last = { pages: pages.map((g) => ({ num: g.num, title: g.title, kind: g.kind, page: g.page, scale: g.scale })), n, tep: tep.map((r) => ({ key: r.key, label: r.label, unit: r.unit, value: r.value, txt: r.txt, src: r.src })), findings: printed, regCount: regF.length, annex, ms: Math.round(performance.now() - t0), rendersMs: Math.round(tR - t0), shots: shots.length };
     return doc.output('blob');
   };
 })();
