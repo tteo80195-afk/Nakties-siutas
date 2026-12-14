@@ -182,7 +182,8 @@
           o.r = (gr - 0.5) * 0.08 + pore * 0.1;
         } else {
           // smulkus tinko grūdėtumas
-          o.m = 1 + (lo - 0.5) * 0.025 + (gr - 0.5) * 0.03;
+          // smulkus grūdėtumas + švelnūs dideli atspalvių netolygumai (tikras fasadas nėra vienspalvis)
+          o.m = 1 + (lo - 0.5) * 0.05 + (mid - 0.5) * 0.025 + (gr - 0.5) * 0.04;
           o.h = (gr - 0.5) * 0.7 + (gr2 - 0.5) * 0.5 + (mid - 0.5) * 0.25;
           o.r = (gr - 0.5) * 0.06;
         }
@@ -306,7 +307,7 @@
       case 'marble': return { gen: 'tiles', world: (2 * tileCm) / 100, S: 1024, depth: 1.2, rough: 0.14, n: 2, groutMM: 2, tileMM: tileCm * 10, marble: true };
       case 'brick': return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
-      case 'plaster': return { gen: 'plaster', world: 1.0, S: 512, depth: 0.35, rough: 0.92 };
+      case 'plaster': return { gen: 'plaster', world: 1.0, S: 512, depth: 0.7, rough: 0.92 };
       case 'concrete': return { gen: 'plaster', world: 2.0, S: 512, depth: 0.8, rough: 0.82, concrete: true };
       case 'sidingH': return { gen: 'siding', world: 1.2, S: 512, depth: 6, rough: 0.72 };
       case 'sidingV': return { gen: 'siding', world: 1.2, S: 512, depth: 6, rough: 0.72, vertical: true };

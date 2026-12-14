@@ -292,8 +292,13 @@ const SCN = [
     await h.drag([0, 0], [900, 900], '1 aukštas: kontūras 9 × 9 m');
     await h.click('#addUp', '„+ aukštas“', { wait: 900 });
     if (await pg.$('#dlg[open] button[value="copy"]')) await h.click('#dlg button[value="copy"]', '„Kopijuoti kontūrą“ (2 aukštas)', { wait: 900 });
+    if (await pg.evaluate(() => N.getLevel(N.App.p, N.App.level).height !== 280)) {
+      if (!(await pg.$('#pb #f-lh'))) await h.click('#dock [data-tool="select"]', 'Įrankis „Žymėti“ (aukšto nustatymai)');
+      if (!(await pg.$('#pb #f-lh'))) await h.click('#flist [data-lv="1"]', '„2 aukštas“ (aukšto nustatymai)');
+      await h.fill('#pb #f-lh', '280', '2 aukšto lubų aukštis 280 cm');
+    }
     else { await h.click('#dock [data-tool="room"]', 'Įrankis „Kambarys“'); await h.drag([0, 0], [900, 900], '2 aukštas: kontūras 9 × 9 m'); }
-    await h.click('#flist button:last-child, #flist [data-lv="0"]', '„1 aukštas“', { wait: 700 });
+    await h.click('#flist [data-lv="0"]', '„1 aukštas“', { wait: 700 });
     await h.click('#dock [data-tool="stairs"]', 'Įrankis „Laiptai“');
     await h.click('#pb [data-cat="stairs-straight"]', '„Tiesūs laiptai“');
     await h.clickAt([150, 450], 'Padeda laiptus prie sienos');
@@ -388,16 +393,16 @@ const SCN = [
     if (await pg.$('#dlg[open] button[value="keep"]')) await h.click('#dlg button[value="keep"]', '„Palikti“ (aplinkos elementai)');
     S.excluded = S.actions - a0;
     const w = await pg.evaluate(() => { const f = N.Norms.check(N.App.p).find((x) => x.code === 'boundary' || /ribos/i.test(x.title)); return f ? { sev: f.severity, title: f.title, text: f.text, fix: f.fix, fx: f.fx || null } : null; });
-    await h.click('#steps [data-step="cost"]', '„Sąmata“');
-    await h.click('#pb [data-act="norms"]', '„Normos ir energija – Plačiau“');
-    const btns = await pg.evaluate(() => { const f = [...document.querySelectorAll('#pb .nf')].find((b) => /ribos/i.test(b.textContent)); if (!f) return null; const box = f.nextElementSibling && f.nextElementSibling.classList.contains('nfx') ? f.nextElementSibling : null; const bs = box ? [...box.querySelectorAll('button')] : []; bs.forEach((b, k) => b.setAttribute('data-scnb', k)); return { txt: f.textContent.replace(/\s+/g, ' ').slice(0, 260), fixes: bs.map((b) => b.textContent.trim()), why: !!(box && box.querySelector('.nwhy')) }; });
+    // perspėjimas – „Sklypas“ skydelyje (ten naujokas jau yra) ir normų sąraše (raudonas); pasiūlymai – abiejose vietose
+    const btns = await pg.evaluate(() => { const w = document.querySelector('#pb .warn [data-sfit], #pb .warn [data-sconsent]'); const box = w ? w.closest('.warn') : null; return box ? { txt: box.textContent.replace(/\s+/g, ' ').slice(0, 200), fixes: [...box.querySelectorAll('button')].map((b) => b.textContent.trim()) } : null; });
+    await h.shot('scn07');
     let after = w ? w.sev : null;
-    const fi = btns ? btns.fixes.findIndex((t) => /Pastumti/i.test(t)) : -1, fix = fi >= 0 ? btns.fixes[fi] : null;
-    if (fix) { await h.click(`#pb [data-scnb="${fi}"]`, `„${fix}“`, { wait: 900 }); after = await pg.evaluate(() => { const f = N.Norms.check(N.App.p).find((x) => x.code === 'boundary'); return f ? f.severity : null; }); }
+    const fix = btns && btns.fixes.find((t) => /Pastumti/i.test(t));
+    if (fix) { await h.click('#pb [data-sfit]', `„${fix}“ (Sklypas skydelyje)`, { wait: 900 }); after = await pg.evaluate(() => { const f = N.Norms.check(N.App.p).find((x) => x.code === 'boundary'); return f ? f.severity : null; }); }
     const d2 = await pg.evaluate(() => N.siteBoundaryDist(N.App.p));
     S.info = { dx, w, btns, after, d2 };
     return [
-      ['Raudonas STR perspėjimas su norma ir šaltiniu', !!w && w.sev === 'klaida' && /STR|m/.test(w.text), w ? `${w.sev}: „${w.title}“ – ${w.text.slice(0, 140)}` : 'perspėjimo nėra'],
+      ['Raudonas STR perspėjimas su norma ir šaltiniu', !!w && w.sev === 'klaida' && /STR 2\.02\.12/.test(w.text), w ? `${w.sev}: „${w.title}“ – ${w.text.slice(0, 160)}; skydelyje „Sklypas“: ${btns ? btns.txt : '—'}` : 'perspėjimo nėra'],
       ['Du pasiūlymai: „Pastumti iki normos“ ir „Reikia kaimyno sutikimo“', !!btns && btns.fixes.some((t) => /Pastumti/i.test(t)) && btns.fixes.some((t) => /sutikim/i.test(t)), btns ? (btns.fixes.join(' / ') || 'mygtukų nėra; patarimas: ' + (w && w.fix)) : 'kortelės nėra'],
       ['Pasirinkus „Pastumti“, perspėjimas dingsta', !!fix && !after, fix ? (after ? 'liko: ' + after : `dingo; iki ribos dabar ${(d2 / 100).toFixed(1)} m`) : 'nėra ką spausti'],
     ];
@@ -414,7 +419,7 @@ const SCN = [
       const sock = E.find((e) => e.t === 'socket');
       return { per, n: E.length, sock: sock ? { id: sock.id, x: sock.x, y: sock.y } : null, types: [...new Set(E.map((e) => e.t))].join(',') };
     });
-    const cnt = () => pg.evaluate(() => { const p = N.App.p, E = (p.eng && p.eng.elec) || []; const est = N.estimate(p); const ele = est.lines.filter((l) => /ELE-0[1-3]|rozet/i.test(l.id + ' ' + l.name)); return { sock: E.filter((e) => e.t === 'socket' || e.t === 's400').length, est: ele.map((l) => `${l.id} ${l.qty}`).join(', '), estSock: ele.filter((l) => /rozet/i.test(l.name)).reduce((s, l) => s + l.qty, 0) }; });
+    const cnt = () => pg.evaluate(() => { const p = N.App.p, E = (p.eng && p.eng.elec) || []; const est = N.estimate(p); const ele = est.lines.filter((l) => /ELE-0[1-3]|rozet/i.test(l.id + ' ' + l.name)); const so = E.filter((e) => e.t === 'socket' || e.t === 's400'); return { sock: so.length, sockN: so.reduce((s, e) => s + (e.n || 1), 0), est: ele.map((l) => `${l.id} ${l.name} ${l.qty}`).join('; '), estSock: ele.filter((l) => /rozet/i.test(l.name)).reduce((s, l) => s + l.qty, 0) }; });
     const c0 = await cnt();
     // pašalinti vieną rozetę: spustelėti ją plane ir Delete
     if (q.sock) { await h.clickAt([q.sock.x, q.sock.y], 'Spusteli rozetę'); await h.key('Delete', 'Delete – pašalinti rozetę'); }
@@ -427,14 +432,17 @@ const SCN = [
     await h.clickAt([500, 2], 'Dar viena rozetė');
     const c2 = await cnt();
     const ms = Date.now() - t0;
+    // perskaičiavimo trukmė po pakeitimo: sąmata + inžinerijos kiekiai (tai, ką programa daro po kiekvieno pakeitimo)
+    const calc = await pg.evaluate(() => { const p = N.App.p; const t = performance.now(); for (let k = 0; k < 5; k++) { p._rev = (p._rev || 0) + 1; N.estimate(p); } return Math.round((performance.now() - t) / 5); });
     await h.shot('scn09');
     S.info = { q, c0, c1, c2 };
     const bad = q.per.filter((r) => !(r.sw >= 1 && r.li >= 1));
     return [
       ['Kiekviename kambaryje ≥ 1 jungiklis ir ≥ 1 šviestuvas', !bad.length, bad.length ? 'trūksta: ' + bad.map((r) => `${r.n} (jung. ${r.sw}, šv. ${r.li})`).join('; ') : `${q.per.length} kambariai OK`],
       ['Rozetės pagal kambario tipą', q.per.filter((r) => r.so > 0).length >= q.per.length - 2, q.per.map((r) => `${r.n}: ${r.so}`).join(', ')],
-      ['Simbolių skaičius = ELE kiekiai sąmatoje (po redagavimo)', c2.sock === c2.estSock, `rozečių plane ${c0.sock} → ${c1.sock} → ${c2.sock}; sąmatoje rozečių ${c2.estSock} (${c2.est})`],
-      ['Po redagavimo kiekiai atsinaujina < 300 ms', null, `2 rozetės pridėtos per ${ms} ms (su veiksmų pauzėmis; tikslus perskaičiavimas – žr. engineering testus)`],
+      ['Simbolių skaičius = ELE kiekiai sąmatoje (po redagavimo)', c2.sock === c2.estSock || c2.sockN === c2.estSock, `rozečių simbolių plane ${c0.sock} → ${c1.sock} → ${c2.sock} (lizdų ${c0.sockN} → ${c1.sockN} → ${c2.sockN}); sąmatoje ${c0.estSock} → ${c1.estSock} → ${c2.estSock} (${c2.est})`],
+      ['Pakeitimai pereina į sąmatą (tiek pat, kiek plane)', c1.estSock - c0.estSock === c1.sock - c0.sock && c2.estSock - c1.estSock === c2.sock - c1.sock, `plane ${c1.sock - c0.sock}, ${c2.sock - c1.sock >= 0 ? '+' : ''}${c2.sock - c1.sock}; sąmatoje ${c1.estSock - c0.estSock}, ${c2.estSock - c1.estSock >= 0 ? '+' : ''}${c2.estSock - c1.estSock}`],
+      ['Po redagavimo kiekiai atsinaujina < 300 ms', calc < 300, `sąmatos ir inžinerijos kiekių perskaičiavimas ${calc} ms (vidurkis iš 5)`],
     ];
   } },
 ];

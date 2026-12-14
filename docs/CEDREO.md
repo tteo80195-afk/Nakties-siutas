@@ -204,3 +204,6 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 - C klasė:
   - C2 – šablono baldų perspėjimas, spintelės ant langų;
   - E – žodžių formos ir persidengimai.
+
+### 03:20 – sprendimas dėl licencijų
+- Savininkas leido CC0 (Poly Haven, ambientCG), MIT (three-gpu-pathtracer) ir Zlib (pmndrs/postprocessing). Taisyklė įrašyta naujame `CLAUDE.md` (QUESTIONS.md ir CLAUDE.md repozitorijoje anksčiau nebuvo). Kiekvienas išteklius bus registruojamas `docs/licencijos.md`. C1 juos naudos renderių realizmui.

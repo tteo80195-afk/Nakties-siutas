@@ -173,6 +173,58 @@
     return { cls: '', pr: 0 };
   }
 
+  /** Kodėl dabar niekas nevyksta (laukiama leidimo, šilumos, kietėjimo, brigados) – ir ką galima padaryti. */
+  function waitInfo(sim) {
+    const d = sim.day;
+    if (sim.stages.some((s) => d >= s.start && d < s.end)) return null;
+    const next = sim.stages.filter((s) => s.start > d).sort((a, b) => a.start - b.start)[0];
+    if (!next) return null;
+    const until = fmtD(S.wdDate(sim.startDate, next.start));
+    if (sim.notice && d < sim.notice) return { k: 'permit', text: t('Laukiama leidimo: pranešimas apie statybos pradžią ir laukimas iki darbų (~10 d. d.), darbai prasidės {d}.', { d: until }), next };
+    const curing = sim.stages.find((s) => d >= s.end && d < (s.release || 0));
+    if (curing && next.ready > d) {
+      const what = curing.waitKind === 'concrete' ? t('sukietės betonas') : curing.waitKind === 'screed' ? t('išdžius grindų lyginamasis sluoksnis') : t('išdžius tinkas');
+      return { k: 'cure', text: t('Laukiama, kol {w} ({s}); kitas etapas – {d}.', { w: what, s: t(curing.name), d: until }), next };
+    }
+    if (next.rule === 'wet-outdoor' || next.rule === 'ground' || next.rule === 'wet-indoor') {
+      return { k: 'cold', text: t('Laukiama šilumos: šlapieji darbai galimi, kai dienos vidurkis ≥ +5 °C („{s}“ – nuo {d}).', { s: t(next.name), d: until }), next, canWinter: next.rule === 'wet-outdoor' && !(sim.opts && sim.opts.mit && sim.opts.mit.winter) };
+    }
+    return { k: 'crew', text: t('Laukiama brigados ar tiekėjo („{s}“ – nuo {d}).', { s: t(next.name), d: until }), next };
+  }
+  function waitHTML(sim) {
+    const w = waitInfo(sim);
+    if (!w) return '';
+    return `<div class="warn simwait" data-wait="${w.k}">${esc(w.text)}<div class="row" style="margin-top:6px">${w.canWinter ? `<button class="btn sm acc" data-simwinter="1">${t('Įjungti žiemos priemones')}</button>` : ''}<button class="btn sm" data-simskip="1">${t('Praleisti laukimą')}</button></div></div>`;
+  }
+  /** Žiemos priemonės statybų eigoje: likęs grafikas perskaičiuojamas (tie patys orai ir įvykiai), padaryta lieka. */
+  A.simWinterOn = function () {
+    const sim = this.p.sim;
+    if (!isM2(sim)) return;
+    const o = this.simOpts();
+    o.mit = Object.assign({}, o.mit, { winter: true });
+    this.simOptsSave();
+    const e = this.est();
+    const ctx = S.prepare(this.p, e, optArgs(o));
+    const ns = S.simulate(this.p, e, sim.startDate, { ctx, events: this.simEvents !== false, seed: this.p.id });
+    const doneEv = new Set((sim.log || []).map((l) => l.risk + '|' + l.text));
+    ns.events.forEach((ev) => { if (ev.day <= sim.day || doneEv.has(ev.risk + '|' + ev.text)) ev.done = true; });
+    sim.stages = ns.stages; sim.events = ns.events; sim.total = ns.total; sim.notice = ns.notice;
+    sim.opts = { mit: Object.assign({}, ctx.mit), screedCm: ctx.screedCm };
+    (sim.log = sim.log || []).push({ day: sim.day, text: t('Įjungtos žiemos priemonės – likę darbai perplanuoti.') });
+    this._simSig = null;
+    this.save();
+    this.renderPanel();
+  };
+  /** Praleisti laukimą: laikrodis peršoka į kito etapo pradžią. */
+  A.simSkipWait = function () {
+    const sim = this.p.sim;
+    const w = isM2(sim) && waitInfo(sim);
+    if (!w) return;
+    sim.day = Math.min(sim.total, w.next.start + 0.01);
+    this._simSig = null;
+    if (sim.status === 'running') this.tick(); else this.renderPanel();
+  };
+
   function runPanel(app) {
     const sim = app.p.sim;
     const date = S.wdDate(sim.startDate, sim.day);
@@ -184,6 +236,7 @@
       h += `<div class="note">${t('Statybos baigtos per {d} darbo dienas. Pasivaikščiokite po savo namą!', { d: Math.ceil(sim.day) })}</div><div class="row"><button class="btn acc" data-act="walk">${t('Vaikščioti po namą')}</button></div>`;
     }
     if (sim.mc) h += `<p class="mu simmcs">${t('Prognozė pradedant: P50 {a}, P90 {b}', { a: fmtM(sim.mc.p50.date), b: fmtM(sim.mc.p90.date) })}</p>`;
+    if (sim.status !== 'done') h += `<div class="simwaitw">${waitHTML(sim)}</div>`;
     h += `<div class="tl">${sim.stages.map((s) => {
       const z = stageState(sim, s);
       return `<div class="st ${z.cls}" data-k="${esc(s.key)}" style="--p:${z.pr}"><span class="d"></span><span>${esc(t(s.name))}${s.winter ? ` <i class="wn" title="${esc(t('Žiema – lėčiau'))}">❄</i>` : ''}</span><em>${N.fmtN(s.days, 0)} ${t('d.')} · ${T(s.cost)}</em>${z.cls === 'cur' ? `<span class="pg"><b style="width:${z.pr}%"></b></span>` : ''}</div>`;
@@ -229,7 +282,7 @@
     const p = this.p;
     const sim = p && p.sim;
     if (!isM2(sim)) return orig.tick.call(this);
-    if (sim.status !== 'running') return;
+    if (sim.status !== 'running') { this._simT = null; return; }
     // apmokami visi prasidėję etapai (lygiagretūs – kiekvienas savo pradžioje)
     for (const s of sim.stages) {
       if (s.start > sim.day + 1e-9 || sim.paid[s.key]) continue;
@@ -249,9 +302,14 @@
       sim.status = 'done'; this.locked = false; this.save(); this.applyStage(); this.renderPanel(); this.renderFloors(); this.toast(t('Namas pastatytas!'));
       return;
     }
-    sim.day = Math.min(sim.total, sim.day + 0.1 * sim.speed);
+    // laikas pagal tikrą laiką, ne pagal žingsnių skaičių: ×1 – 1 darbo diena per sekundę, net kai kadrai lėti
+    const now0 = performance.now();
+    const dt = this._simT ? Math.min(2, (now0 - this._simT) / 1000) : 0.1;
+    this._simT = now0;
+    sim.day = Math.min(sim.total, sim.day + dt * sim.speed);
     if (sim.events) this.simEvents_(sim);
-    this.applyStage();
+    // 3D atnaujinamas ne dažniau kaip kas 250 ms (programiniame GPU kadras ilgas – kitaip stabdytų laikrodį)
+    if (!this._simV3 || now0 - this._simV3 > 250) { this._simV3 = now0; this.applyStage(); }
     if (this.step === 'build') {
       const now = Date.now();
       if (!this._lastPanel || now - this._lastPanel > 400) { this._lastPanel = now; this.simPatch(); }
@@ -282,7 +340,8 @@
     const sim = this.p.sim;
     if (!isM2(sim)) return orig.simPatch.call(this);
     const cur = sim.stages.filter((s) => sim.day >= s.start && sim.day < s.end).map((s) => s.key).join(',');
-    const sig = [sim.status, cur, sim.blocked || '', sim.speed, (sim.log || []).length].join('|');
+    const wi = waitInfo(sim);
+    const sig = [sim.status, cur, sim.blocked || '', sim.speed, (sim.log || []).length, wi ? wi.k + wi.next.key : ''].join('|');
     const root = document.getElementById('panel');
     const clock = root && root.querySelector('.clock');
     if (sig !== this._simSig || !clock) { this._simSig = sig; return this.renderPanel(); }
@@ -326,7 +385,7 @@
     const pb = document.getElementById('pb');
     if (!pb || pb._simui) return;
     pb._simui = true;
-    const mine = (e) => e.target && e.target.closest && e.target.closest('[data-simmit],[data-simscreed]');
+    const mine = (e) => e.target && e.target.closest && e.target.closest('[data-simmit],[data-simscreed],[data-simwinter],[data-simskip]');
     pb.addEventListener('change', (e) => {
       const el = mine(e);
       if (!el || !el.dataset.simmit) return;
@@ -341,6 +400,8 @@
       const el = mine(e);
       if (!el) return;
       e.stopPropagation();
+      if (el.dataset.simwinter) return A.simWinterOn();
+      if (el.dataset.simskip) return A.simSkipWait();
       if (el.dataset.simscreed != null) {
         const o = A.simOpts();
         o.screedCm = +el.dataset.simscreed;

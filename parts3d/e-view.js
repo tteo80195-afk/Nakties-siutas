@@ -1452,6 +1452,8 @@
         // dieną viduje – įjungti kambario šviestuvai (kaip interjero fotografijose), kitaip kambarys būna per tamsus ir grūdėtas
         const n = this._night || 0;
         const dayIn = walk && n <= 0.05;
+        // įjungtų šviestuvų gaubtai / lemputės – matomai švytintys paviršiai (emiteriai), ne tik nematomi taškiniai šaltiniai
+        if (n > 0.05 || dayIn) for (const [key, m] of MAT_CACHE) if (key.startsWith("glow|") && m.emissive) setTmp(m, 'emissiveIntensity', dayIn ? 2.5 : 2.5 + 3 * n);
         if (n > 0.05 || dayIn) {
           const furnOk = !this.stage || (this.stage.done && this.stage.done.has('furniture'));
           const cut = this.cutaway && !walk;

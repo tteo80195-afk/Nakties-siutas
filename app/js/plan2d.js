@@ -991,6 +991,7 @@
       const cat = this.toolOpt.cat;
       if (!cat) return;
       const it = { cat, x: w[0], y: w[1], rot: this.toolOpt.rot || 0 };
+      if (N.applyVariant && (this.toolOpt.size || this.toolOpt.color)) N.applyVariant(it, this.toolOpt); // katalogo variantas
       const r = this.snapItem(it, w, e.altKey);
       it.x = r.x; it.y = r.y; if (r.rot != null) it.rot = r.rot;
       this.app.addItem(it, !e.shiftKey);
@@ -1324,6 +1325,7 @@
       }
       if (this.tool === 'place' && this.toolOpt.cat && !d) {
         const it = { cat: this.toolOpt.cat, x: this.cursor[0], y: this.cursor[1], rot: this.toolOpt.rot || 0, level: this.li };
+        if (N.applyVariant && (this.toolOpt.size || this.toolOpt.color)) N.applyVariant(it, this.toolOpt);
         const r = this.snapItem(it, this.cursor, false);
         const c = N.ITEMS[it.cat];
         const dm = N.itemDims(it);

@@ -111,6 +111,7 @@
       <div class="f"><label>Dokumentas</label><div class="seg" id="pdf-kind"><button type="button" data-k="full" class="${o.kind !== 'client' && o.kind !== 'pp' ? 'on' : ''}">Pilnas paketas (statybai)</button><button type="button" data-k="client" class="${o.kind === 'client' ? 'on' : ''}">Pristatymas klientui (iki 12 psl.)</button><button type="button" data-k="pp" class="${o.kind === 'pp' ? 'on' : ''}" title="Projektiniai pasiūlymai statybos leidimui pagal STR 1.04.04 8 priedą su kontroliniu sąrašu – juodraštis, kurį peržiūri ir pasirašo architektas">Statybos leidimo paketas (PP)</button></div></div>
       <div class="f" id="pdf-secs-f"${o.kind === 'client' || o.kind === 'pp' ? ' style="display:none"' : ''}><label>Ką įtraukti</label><div class="pdf-secs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px">${SECTIONS.map(([k, t]) => `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="${k}"${o[k] ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div></div>
       ${N.Pro && N.Pro.on ? `<div class="f"><label>Kainos</label><div style="display:grid;gap:6px;margin-top:6px"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" style="width:auto;min-height:0;margin:0;flex:none" name="pdf-offer" value="client" checked> Komercinis pasiūlymas (kainos užsakovui)</label><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" style="width:auto;min-height:0;margin:0;flex:none" name="pdf-offer" value="cost"> Vidinis (savikaina) – tik jūsų įmonei</label></div></div>` : ''}
+      <label class="f" id="pdf-url-f"${o.kind === 'client' ? '' : ' style="display:none"'}>3D peržiūros nuoroda – QR kodui klientui (neprivaloma)<input id="pdf-url" type="url" placeholder="https://…" value="${esc((app && app.p && app.p.viewerUrl) || '')}"></label>
       <p class="mu" style="font-size:12px">Viršelis ir projekto santrauka įtraukiami visada. Galerijai kuriami keli 3D vaizdai – tai užtrunka kelias sekundes.</p>
       <div class="row"><button class="btn acc" value="ok">Kurti PDF</button><button class="btn" value="no">Atšaukti</button></div>`;
     if (!app || !app.dialog) return resolve(o);
@@ -121,6 +122,8 @@
       const kb = f.querySelector('#pdf-kind .on'); r.kind = kb && (kb.dataset.k === 'client' || kb.dataset.k === 'pp') ? kb.dataset.k : 'full';
       try { localStorage.setItem('pdfOpts', JSON.stringify(r)); } catch (e) {}
       // kainų režimas neįsimenamas: kiekvieną kartą numatytasis – pasiūlymas užsakovui
+      const ui = f.querySelector('#pdf-url'), url = ui ? ui.value.trim() : '';
+      if (r.kind === 'client' && app.p) { r.viewerUrl = /^https?:\/\//i.test(url) ? url : ''; if ((app.p.viewerUrl || '') !== r.viewerUrl) { app.p.viewerUrl = r.viewerUrl || undefined; if (app.save) app.save(); } } // QR kodui (pdf-client.js)
       const of = f.querySelector('input[name="pdf-offer"]:checked');
       if (of) r.offer = of.value;
       resolve(r);
@@ -128,7 +131,7 @@
     const seg = document.querySelector('#pdf-fmt');
     if (seg) seg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); };
     const kseg = document.querySelector('#pdf-kind'), secs = document.querySelector('#pdf-secs-f');
-    if (kseg) kseg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; kseg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (secs) secs.style.display = b.dataset.k === 'client' || b.dataset.k === 'pp' ? 'none' : ''; };
+    if (kseg) kseg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; kseg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (secs) secs.style.display = b.dataset.k === 'client' || b.dataset.k === 'pp' ? 'none' : ''; const uf = document.querySelector('#pdf-url-f'); if (uf) uf.style.display = b.dataset.k === 'client' ? '' : 'none'; };
   });
 
   /* ---------- 3D vaizdai galerijai ---------- */
@@ -309,8 +312,8 @@
       let ry = 34 * K;
       setF(11, true, INK); T(isC ? 'Kaina ir mokėjimo grafikas' : 'Kalkuliacija pagal etapus', rx, ry); ry += 7 * FK;
       const cols = isC
-        ? [['Nr.', 0, 'l'], ['Statybos etapas', 0.07, 'l'], ['Trukmė', 0.56, 'r'], ['Kaina', 0.76, 'r'], ['Mokama', 0.89, 'r'], ['Sukaupta', 1, 'r']]
-        : [['Nr.', 0, 'l'], ['Statybos etapas', 0.07, 'l'], ['Trukmė', 0.5, 'r'], ['Savikaina', 0.66, 'r'], ['Antkainis', 0.82, 'r'], ['Užsakovui', 1, 'r']];
+        ? [['Nr.', 0, 'l'], ['Statybos etapas', 0.07, 'l'], ['Darbo val.', 0.56, 'r'], ['Kaina', 0.76, 'r'], ['Mokama', 0.89, 'r'], ['Sukaupta', 1, 'r']]
+        : [['Nr.', 0, 'l'], ['Statybos etapas', 0.07, 'l'], ['Darbo val.', 0.5, 'r'], ['Savikaina', 0.66, 'r'], ['Antkainis', 0.82, 'r'], ['Užsakovui', 1, 'r']];
       const cell = (vals, bold, col) => { setF(8.5, bold, col || INK); vals.forEach((v, i) => { const [, fx, al] = cols[i]; if (v !== '') T(v, rx + rw * fx, ry, al === 'r' ? { align: 'right' } : undefined); }); };
       cell(cols.map((c) => c[0]), true, MUT);
       doc.setDrawColor(...INK); doc.setLineWidth(0.3); doc.line(rx, ry + 1.8, rx + rw, ry + 1.8); ry += 6 * FK;
@@ -325,8 +328,8 @@
         cum = Math.round((cum + pct[i]) * 10) / 10;
         const nm = s.name.length > 34 ? s.name.slice(0, 33) + '…' : s.name;
         cell(isC
-          ? [String(i + 1), nm, s.days + ' d. d.', N.fmtT(cp(s.cost)), pc(pct[i]), pc(cum)]
-          : [String(i + 1), nm, s.days + ' d. d.', N.fmtT(s.cost), N.fmtT(s.cost * mk / 100), N.fmtT(pro.client(s.cost))]);
+          ? [String(i + 1), nm, Math.round(s.hours) + ' val.', N.fmtT(cp(s.cost)), pc(pct[i]), pc(cum)]
+          : [String(i + 1), nm, Math.round(s.hours) + ' val.', N.fmtT(s.cost), N.fmtT(s.cost * mk / 100), N.fmtT(pro.client(s.cost))]);
         ry += 5.4 * FK;
       });
       doc.setDrawColor(...INK); doc.setLineWidth(0.4); doc.line(rx, ry - 3.4 * FK, rx + rw, ry - 3.4 * FK); ry += 1.5 * FK;
@@ -688,7 +691,7 @@
         y += (bold ? 7 : 4.8) * FK;
       };
       est.stages.forEach((st) => {
-        row(st.name, N.fmtT(cp(st.cost)), st.days + ' d. d.', true, true);
+        row(st.name, N.fmtT(cp(st.cost)), Math.round(st.hours) + ' darbo val.', true, true); // darbo apimtis, ne trukmė (trukmė – P50)
         const agg = {};
         st.lines.forEach((l) => { const k2 = l.id + '|' + l.name.split(' – ')[0]; if (!agg[k2]) agg[k2] = { name: l.name.split(' – ')[0], q: 0, u: l.unit, t: 0 }; agg[k2].q += l.qty; agg[k2].t += l.t; });
         Object.values(agg).sort((a, b) => b.t - a.t).forEach((a) => row('   ' + a.name, N.fmtT(cp(a.t)), N.fmtN(a.q, 1) + ' ' + (a.u || '')));

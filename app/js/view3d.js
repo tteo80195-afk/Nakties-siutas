@@ -374,7 +374,7 @@
     screen: () => plain('#0c0d10', { roughness: 0.15, metalness: 0.3 }),
     glass: () => cached('glass', () => { const g = new T.MeshStandardMaterial({ color: '#cfe4f2', roughness: 0.04, metalness: 0.15, transparent: true, opacity: 0.28, depthWrite: false, envMapIntensity: 1.6 }); if (typeof pbrGlass === 'function') pbrGlass(g); return g; }),
     mirror: () => plain('#dfe5ea', { roughness: 0.02, metalness: 1 }),
-    leaf: (c = '#4f7f35') => cached('leaf|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true })),
+    leaf: (c = '#4f7f35') => cached('leaf|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.9 })),
     bark: () => plain('#5a4330', { roughness: 1 }),
     glow: (c = '#fff3d6') => cached('glow|' + c, () => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9, roughness: 0.5 })),
     soil: () => plain('#4a3a2c', { roughness: 1 }),
@@ -658,7 +658,8 @@
           o.r = (gr - 0.5) * 0.08 + pore * 0.1;
         } else {
           // smulkus tinko grūdėtumas
-          o.m = 1 + (lo - 0.5) * 0.025 + (gr - 0.5) * 0.03;
+          // smulkus grūdėtumas + švelnūs dideli atspalvių netolygumai (tikras fasadas nėra vienspalvis)
+          o.m = 1 + (lo - 0.5) * 0.05 + (mid - 0.5) * 0.025 + (gr - 0.5) * 0.04;
           o.h = (gr - 0.5) * 0.7 + (gr2 - 0.5) * 0.5 + (mid - 0.5) * 0.25;
           o.r = (gr - 0.5) * 0.06;
         }
@@ -782,7 +783,7 @@
       case 'marble': return { gen: 'tiles', world: (2 * tileCm) / 100, S: 1024, depth: 1.2, rough: 0.14, n: 2, groutMM: 2, tileMM: tileCm * 10, marble: true };
       case 'brick': return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
-      case 'plaster': return { gen: 'plaster', world: 1.0, S: 512, depth: 0.35, rough: 0.92 };
+      case 'plaster': return { gen: 'plaster', world: 1.0, S: 512, depth: 0.7, rough: 0.92 };
       case 'concrete': return { gen: 'plaster', world: 2.0, S: 512, depth: 0.8, rough: 0.82, concrete: true };
       case 'sidingH': return { gen: 'siding', world: 1.2, S: 512, depth: 6, rough: 0.72 };
       case 'sidingV': return { gen: 'siding', world: 1.2, S: 512, depth: 6, rough: 0.72, vertical: true };
@@ -3555,18 +3556,26 @@
     },
     conifer: (g, w, d, h, c) => {
       cy(g, MATS.bark(), 0, 0, 0, Math.max(0.05, w * 0.04), h * 0.2, null, 8);
-      const m = MATS.leaf('#2f5a2e');
+      const m = leafSmooth('#26482a');
       for (let i = 0; i < 4; i++) {
-        const y0 = h * (0.12 + i * 0.2), r = (w / 2) * (1 - i * 0.2);
+        const y0 = h * (0.12 + i * 0.2), r = (w / 2) * (1 - i * 0.2) * 0.86;
         const k = 'cone|' + r.toFixed(2) + '|' + (h * 0.38).toFixed(2);
-        if (!GEO.has(k)) GEO.set(k, new T.ConeGeometry(r, h * 0.38, 9));
-        const o = new T.Mesh(GEO.get(k), m); o.position.y = y0 + h * 0.19; g.add(o);
+        if (!GEO.has(k)) GEO.set(k, new T.ConeGeometry(r, h * 0.38, 12));
+        const o = new T.Mesh(GEO.get(k), m); o.position.y = y0 + h * 0.19; o.castShadow = true; g.add(o);
       }
+      // spyglių šakelių sluoksnis – kontūras netaisyklingas, ne lygus kūgis (C1)
+      g.add(coneCards(rng(hashStr('cf' + w.toFixed(2) + h.toFixed(2))), h * 0.12, h * 0.98, w / 2 * 0.92, w * 0.22, 210, '#3a6a36'));
     },
-    thuja: (g, w, d, h, c) => { cy(g, MATS.bark(), 0, 0, 0, 0.04, 0.3); sp(g, MATS.leaf('#2f5a2e'), 0, h * 0.52, 0, w / 2, 1, (h * 0.5) / (w / 2), 1, 1); },
+    thuja: (g, w, d, h, c) => {
+      cy(g, MATS.bark(), 0, 0, 0, 0.04, 0.3);
+      sp(g, leafSmooth('#26482a'), 0, h * 0.52, 0, w / 2 * 0.82, 1, (h * 0.5) / (w / 2), 1, 1);
+      // žvynuotų šakelių sluoksnis (C1)
+      g.add(leafCards(rng(hashStr('th' + w.toFixed(2) + h.toFixed(2))), 0, h * 0.52, 0, w / 2 * 0.86, h * 0.45, w * 0.24, 230, '#355f30', true));
+    },
     bush: (g, w, d, h, c, def, it) => {
       const R = rng(hashStr(it.id || 'bush'));
-      for (let i = 0; i < 3; i++) sp(g, MATS.leaf(i % 2 ? '#4f7f35' : '#5c8e3d'), (R() - 0.5) * w * 0.4, h * 0.45, (R() - 0.5) * d * 0.4, Math.min(w, d) * 0.38, 1, h / Math.min(w, d) * 1.1, 1, 1);
+      for (let i = 0; i < 3; i++) sp(g, leafSmooth(i % 2 ? '#456f2f' : '#4f7f35'), (R() - 0.5) * w * 0.4, h * 0.45, (R() - 0.5) * d * 0.4, Math.min(w, d) * 0.34, 1, h / Math.min(w, d) * 1.1, 1, 1);
+      g.add(leafCards(R, 0, h * 0.48, 0, Math.min(w, d) * 0.5, h * 0.46, Math.min(w, d) * 0.3, 70, '#5a8a38'));
     },
     hedge: (g, w, d, h, c) => rb(g, MATS.leaf('#4a7a36'), -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.12),
     flowerbed: (g, w, d, h, c, def, it) => {
@@ -4031,12 +4040,14 @@
       const R = rng(hashStr('br' + (it ? it.id : '')));
       cy(g, plain('#ece9e2', { roughness: 0.8 }), 0, 0, 0, 0.12, h * 0.75, 0.07, 10);
       for (let i = 0; i < 6; i++) bx(g, MATS.black(), -0.125, 0.4 + R() * h * 0.6, -0.02, -0.11, 0.45 + R() * h * 0.6, 0.02);
-      for (let i = 0; i < 6; i++) { const a = R() * 6.28, rr = R() * w * 0.2; sp(g, MATS.leaf(R() > 0.5 ? '#7aa84a' : '#6a9a3e'), Math.cos(a) * rr, h * (0.55 + R() * 0.35), Math.sin(a) * rr, w * (0.18 + R() * 0.08), 1, 1.3, 1, 1); }
+      for (let i = 0; i < 6; i++) { const a = R() * 6.28, rr = R() * w * 0.2; sp(g, leafSmooth(R() > 0.5 ? '#6a9a3e' : '#5f8c38'), Math.cos(a) * rr, h * (0.55 + R() * 0.35), Math.sin(a) * rr, w * (0.15 + R() * 0.07), 1, 1.3, 1, 1); }
+      g.add(leafCards(R, 0, h * 0.72, 0, w * 0.36, h * 0.24, w * 0.16, 110, '#7aa84a'));
     },
     pine: (g, w, d, h, c, def, it) => {
       const R = rng(hashStr('pn' + (it ? it.id : '')));
       cy(g, plain('#8a5a3a', { roughness: 1 }), 0, 0, 0, 0.2, h * 0.8, 0.1, 10);
-      for (let i = 0; i < 5; i++) { const a = R() * 6.28, rr = R() * w * 0.15; sp(g, MATS.leaf('#2f5a2e'), Math.cos(a) * rr, h * (0.7 + R() * 0.25), Math.sin(a) * rr, w * (0.2 + R() * 0.08), 1, 0.55, 1, 1); }
+      for (let i = 0; i < 5; i++) { const a = R() * 6.28, rr = R() * w * 0.15; sp(g, leafSmooth('#26482a'), Math.cos(a) * rr, h * (0.7 + R() * 0.25), Math.sin(a) * rr, w * (0.18 + R() * 0.07), 1, 0.55, 1, 1); }
+      g.add(leafCards(R, 0, h * 0.82, 0, w * 0.34, h * 0.14, w * 0.18, 110, '#355f30', true));
     },
     pergola: (g, w, d, h, c) => {
       const m = c === '#c9a27a' ? MATS.wood(c) : plain(c, { roughness: 0.5 });
@@ -4524,19 +4535,33 @@
   function leafSmooth(c) {
     return cached('leafS|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.85 }));
   }
-  function leafCardMat(c) {
-    return cached('leafCard|' + c, () => new T.MeshStandardMaterial({ color: c, map: leafTex(), alphaTest: 0.5, side: T.DoubleSide, roughness: 0.8 }));
+  function leafCardMat(c, needle) {
+    return cached('leafCard|' + c + (needle ? '|n' : ''), () => new T.MeshStandardMaterial({ color: c, map: needle ? needleTex() : leafTex(), alphaTest: 0.5, side: T.DoubleSide, roughness: 0.8 }));
   }
   /** n kortelių elipsoido (rx, ry) paviršiuje aplink (cx, cy, cz); viena geometrija – pigu piešti. */
-  function leafCards(R, cx, cy, cz, rx, ry, size, n, col) {
-    const pos = [], nor = [], uv = [], idx = [];
-    const v = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), nn = new T.Vector3();
-    for (let i = 0; i < n; i++) {
+  function leafCards(R, cx, cy, cz, rx, ry, size, n, col, needle) {
+    return leafCardsAt(R, n, size, col, needle, (v, nn) => {
       const u = R() * 2 - 1, ph = R() * Math.PI * 2, yN = u * 0.85 + 0.1, rr = Math.sqrt(Math.max(0, 1 - yN * yN));
       // netaisyklingas (gumbuotas) lajos kontūras
       const k = (0.9 + R() * 0.24) * (1 + 0.16 * Math.sin(ph * 3 + rx * 7) * Math.cos(yN * 4 + ry * 5) + 0.08 * Math.sin(ph * 5 + yN * 3));
       nn.set(Math.cos(ph) * rr, yN, Math.sin(ph) * rr).normalize();
       v.set(cx + nn.x * rx * k, cy + nn.y * ry * k, cz + nn.z * rx * k);
+    });
+  }
+  /** Kūgio (spygliuočio) paviršiuje: pagrindo spindulys r0 aukštyje y0, viršūnė aukštyje y1. */
+  function coneCards(R, y0, y1, r0, size, n, col) {
+    return leafCardsAt(R, n, size, col, true, (v, nn) => {
+      const t = Math.pow(R(), 0.8), ph = R() * Math.PI * 2, y = y0 + (y1 - y0) * t;
+      const rr = r0 * (1 - t) * (0.85 + R() * 0.3) * (1 + 0.12 * Math.sin(ph * 4 + t * 9));
+      nn.set(Math.cos(ph), r0 / (y1 - y0), Math.sin(ph)).normalize();
+      v.set(Math.cos(ph) * rr, y, Math.sin(ph) * rr);
+    });
+  }
+  function leafCardsAt(R, n, size, col, needle, place) {
+    const pos = [], nor = [], uv = [], idx = [];
+    const v = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), nn = new T.Vector3();
+    for (let i = 0; i < n; i++) {
+      place(v, nn);
       // kortelė pasukta atsitiktinai, bet maždaug statmenai paviršiaus normalei
       a.set(R() - 0.5, R() - 0.5, R() - 0.5).cross(nn).normalize();
       b.copy(nn).cross(a).normalize();
@@ -4554,9 +4579,34 @@
     gg.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
     gg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
     gg.setIndex(idx);
-    const m = new T.Mesh(gg, leafCardMat(col));
+    const m = new T.Mesh(gg, leafCardMat(col, needle));
     m.castShadow = true;
     return m;
+  }
+  function needleTex() {
+    return cached('needleTex', () => {
+      const S = 256, cv = document.createElement('canvas');
+      cv.width = cv.height = S;
+      const x = cv.getContext('2d'), R = rng(11);
+      x.lineCap = 'round';
+      // šakelės su trumpais spygliais / žvynais
+      for (let i = 0; i < 26; i++) {
+        const cx = S * (0.18 + R() * 0.64), cy = S * (0.18 + R() * 0.64), a = R() * Math.PI * 2, L = S * (0.2 + R() * 0.16);
+        const dx = Math.cos(a), dy = Math.sin(a);
+        const v = Math.round(160 + R() * 95);
+        x.strokeStyle = `rgb(${v},${v},${Math.round(v * 0.9)})`;
+        x.lineWidth = 3.2; x.beginPath(); x.moveTo(cx - dx * L / 2, cy - dy * L / 2); x.lineTo(cx + dx * L / 2, cy + dy * L / 2); x.stroke();
+        x.lineWidth = 2.6;
+        for (let k = 0; k < 26; k++) {
+          const t = k / 21 - 0.5, px = cx + dx * L * t, py = cy + dy * L * t, sd = k % 2 ? 1 : -1, nl = S * (0.045 + R() * 0.035) * (1.1 - Math.abs(t));
+          x.beginPath(); x.moveTo(px, py); x.lineTo(px + (-dy * sd + dx * 0.5) * nl, py + (dx * sd + dy * 0.5) * nl); x.stroke();
+        }
+      }
+      const t = new T.CanvasTexture(cv);
+      t.colorSpace = T.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
+    });
   }
   /* ================= Kainų katalogo (KAT-…) parametriniai modeliai =================
      Daiktai, kuriems nėra artimo esamo modelio: kaitlentė, orkaitė, gartraukis, plautuvė, maišytuvas,
@@ -5630,15 +5680,21 @@
     float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + vec2(17.1, 9.2); a *= 0.5; } return s; }
     vec3 skyCol(vec3 d){
       float h = d.y;
-      vec3 c = h > 0.0 ? mix(hor, top, pow(min(1.0, h * 1.6), 0.7)) : mix(hor, gnd, min(1.0, -h * 6.0));
+      vec3 c = h > 0.0 ? mix(hor, top, pow(min(1.0, h * 2.4), 0.5)) : mix(hor, gnd, min(1.0, -h * 6.0));
       float sd = max(0.0, dot(d, sunDir));
       c += sunCol * glow * (0.22 * pow(sd, 8.0) + 0.5 * pow(sd, 64.0));
       if (h > 0.0 && clouds > 0.0) {
+        // kamuoliniai debesys: iškreipta fbm forma, šviesesni iš saulės pusės, pilkšvi pagrindai (C1)
         vec2 q = d.xz / (h + 0.12) * 0.9;
-        float n = fbm(q + vec2(3.1, 1.7));
-        float cov = smoothstep(0.62 - 0.22 * clouds, 0.9, n) * smoothstep(0.0, 0.15, h);
-        vec3 cc = mix(hor, vec3(1.0), 0.5) * mix(1.0, 0.12, night) + sunCol * glow * 0.3 * pow(sd, 4.0);
-        c = mix(c, cc, cov * 0.8);
+        float wp = fbm(q * 0.5 + vec2(7.3, 2.9));
+        vec2 qw = q + vec2(3.1, 1.7) + 1.5 * wp;
+        float n = fbm(qw);
+        float n2 = fbm(qw + sunDir.xz * 0.25);
+        float cov = smoothstep(0.5 - 0.25 * clouds, 0.72, n) * smoothstep(0.0, 0.12, h);
+        float lit = clamp((n - n2) * 4.0 + 0.55, 0.0, 1.0);
+        vec3 base = mix(hor, vec3(1.0), 0.5);
+        vec3 cc = mix(base * 0.72, vec3(1.08), lit) * mix(1.0, 0.12, night) + sunCol * glow * (0.12 + 0.3 * lit) * pow(sd, 4.0);
+        c = mix(c, cc, cov * 0.95);
       }
       return c;
     }`;
@@ -5676,17 +5732,22 @@
   function skyColJS(d, U, out) {
     const h = d.y;
     const mixc = (a, b, t) => [a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t];
-    let c = h > 0 ? mixc(U.hor, U.top, Math.pow(Math.min(1, h * 1.6), 0.7)) : mixc(U.hor, U.gnd, Math.min(1, -h * 6));
+    let c = h > 0 ? mixc(U.hor, U.top, Math.pow(Math.min(1, h * 2.4), 0.5)) : mixc(U.hor, U.gnd, Math.min(1, -h * 6));
     const sd = Math.max(0, d.x * U.sunDir.x + d.y * U.sunDir.y + d.z * U.sunDir.z);
     const g = U.glow * (0.22 * Math.pow(sd, 8) + 0.5 * Math.pow(sd, 64));
     c = [c[0] + U.sunCol.r * g, c[1] + U.sunCol.g * g, c[2] + U.sunCol.b * g];
     if (h > 0 && U.clouds > 0) {
-      const k = 0.9 / (h + 0.12);
-      const n = fbm(d.x * k + 3.1, d.z * k + 1.7);
+      // tas pats debesų modelis kaip SKY_GLSL
+      const k = 0.9 / (h + 0.12), qx = d.x * k, qz = d.z * k;
+      const wp = fbm(qx * 0.5 + 7.3, qz * 0.5 + 2.9);
+      const wx = qx + 3.1 + 1.5 * wp, wz = qz + 1.7 + 1.5 * wp;
+      const n = fbm(wx, wz), n2 = fbm(wx + U.sunDir.x * 0.25, wz + U.sunDir.z * 0.25);
       const ss = (a, b, x) => { const t = N.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-      const cov = ss(0.62 - 0.22 * U.clouds, 0.9, n) * ss(0, 0.15, h) * 0.8;
-      const dim = 1 + (0.12 - 1) * U.night, sg = U.glow * 0.3 * Math.pow(sd, 4);
-      const cc = [(U.hor.r + (1 - U.hor.r) * 0.5) * dim + U.sunCol.r * sg, (U.hor.g + (1 - U.hor.g) * 0.5) * dim + U.sunCol.g * sg, (U.hor.b + (1 - U.hor.b) * 0.5) * dim + U.sunCol.b * sg];
+      const cov = ss(0.5 - 0.25 * U.clouds, 0.72, n) * ss(0, 0.12, h) * 0.95;
+      const lit = N.clamp((n - n2) * 4 + 0.55, 0, 1);
+      const dim = 1 + (0.12 - 1) * U.night, sg = U.glow * (0.12 + 0.3 * lit) * Math.pow(sd, 4);
+      const cl = (hc) => ((hc + (1 - hc) * 0.5) * 0.72 * (1 - lit) + 1.08 * lit) * dim;
+      const cc = [cl(U.hor.r) + U.sunCol.r * sg, cl(U.hor.g) + U.sunCol.g * sg, cl(U.hor.b) + U.sunCol.b * sg];
       c = [c[0] + (cc[0] - c[0]) * cov, c[1] + (cc[1] - c[1]) * cov, c[2] + (cc[2] - c[2]) * cov];
     }
     out[0] = c[0]; out[1] = c[1]; out[2] = c[2];
@@ -6724,6 +6785,48 @@
       if (sh.map) { sh.map.dispose(); sh.map = null; }
       sh.needsUpdate = true;
     }
+    /** Greitas spartos matas: vidutinė vieno 640×360 kadro trukmė (ms) su dabartine scena, laukiant vaizdo plokštės. */
+    benchRaster() {
+      const r = this.renderer, W = 640, H = 360;
+      const rt = new T.WebGLRenderTarget(W, H);
+      const asp = this.cam.aspect, px = new Uint8Array(4);
+      try {
+        this.cam.aspect = W / H; this.cam.updateProjectionMatrix();
+        r.setRenderTarget(rt);
+        r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px);
+        const t0 = performance.now();
+        for (let i = 0; i < 2; i++) { r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px); }
+        this._rasterMs = (performance.now() - t0) / 2;
+      } finally {
+        r.setRenderTarget(null); rt.dispose();
+        this.cam.aspect = asp; this.cam.updateProjectionMatrix();
+        this.dirty = true;
+      }
+      return this._rasterMs;
+    }
+    static perf() { try { return JSON.parse(localStorage.getItem('namas.v3perf') || '{}') || {}; } catch (e) { return {}; } }
+    /** Laiko įvertis (s) nuotraukai šiame kompiuteryje. kind 'pt' | 'fast'; o: {w,h,spp|frames,budget,minS}. Be matavimų – pagal benchRaster ir kalibravimą (docs/reports/renderis.md). */
+    estimatePhoto(kind, o) {
+      const P = N.View3D.perf()[kind], rm = this._rasterMs || this.benchRaster();
+      // kalibravimas iš šio kompiuterio matavimų (SwiftShader, seimos-100): pikselių·mėginių/s × rastro ms ir paruošimo ms / rastro ms
+      const K = { pt: { k: 4.7e6, prep: 22 }, fast: { k: 4.3e7, prep: 2 } }[kind];
+      const sc = P && P.raster ? rm / P.raster : 1;
+      const pxps = P ? P.pxps / sc : K.k / rm;
+      // paruošimas (BVH, scena) daugiausia CPU darbas – bent ~3 s spindulių sekimui
+      const prep = (P && P.prepMs != null ? P.prepMs * sc : Math.max(kind === 'pt' ? 3000 : 300, K.prep * rm)) / 1000;
+      const n = kind === 'pt' ? o.spp : o.frames;
+      let t = (n * o.w * o.h) / pxps;
+      if (kind === 'pt' && o.budget) t = Math.min(t, Math.max(o.budget, Math.min(3 * o.budget, ((o.minS || 0) * o.w * o.h) / pxps)));
+      return { seconds: prep + t, measured: !!P, spp: kind === 'pt' ? Math.min(n, Math.floor((t * pxps) / (o.w * o.h))) : n };
+    }
+    /** Išmatuota sparta (pikselių·mėginių per sekundę) – saugoma naršyklėje, kad nuotraukos lange būtų tikras laiko įvertis. */
+    _perfSave(kind, x) {
+      try {
+        const all = N.View3D.perf();
+        all[kind] = Object.assign(x, { raster: this._rasterMs || null, at: Date.now() });
+        localStorage.setItem('namas.v3perf', JSON.stringify(all));
+      } catch (e) {}
+    }
     _fitSunAt(center, R) {
       const sun = this.sun, sc = sun.shadow.camera;
       sun.target.position.copy(center);
@@ -6825,6 +6928,7 @@
         r.render(qs, qc);
         const url = r.domElement.toDataURL('image/jpeg', o.quality || 0.92);
         this.lastRenderMs = performance.now() - t0;
+        this._perfSave('fast', { pxps: (frames * W * H) / Math.max(0.05, this.lastRenderMs / 1000) });
         return url;
       } finally {
         r.setRenderTarget(null);
@@ -6956,6 +7060,8 @@
         // dieną viduje – įjungti kambario šviestuvai (kaip interjero fotografijose), kitaip kambarys būna per tamsus ir grūdėtas
         const n = this._night || 0;
         const dayIn = walk && n <= 0.05;
+        // įjungtų šviestuvų gaubtai / lemputės – matomai švytintys paviršiai (emiteriai), ne tik nematomi taškiniai šaltiniai
+        if (n > 0.05 || dayIn) for (const [key, m] of MAT_CACHE) if (key.startsWith("glow|") && m.emissive) setTmp(m, 'emissiveIntensity', dayIn ? 2.5 : 2.5 + 3 * n);
         if (n > 0.05 || dayIn) {
           const furnOk = !this.stage || (this.stage.done && this.stage.done.has('furniture'));
           const cut = this.cutaway && !walk;
@@ -7107,6 +7213,7 @@
         // minSamples: interjerui ne mažiau kaip 32 mėginiai (su triukšmo šalinimu tada nebelieka dėmių), net jei viršytas laiko biudžetas
         // (bet ne ilgiau kaip 3× biudžeto; „Baigti dabar“ sustabdo visada)
         const minS = Math.min(maxS, o.minSamples || 0);
+        const tLoop = performance.now();
         while (pt.samples < maxS && (performance.now() - t0 < maxT || (pt.samples < minS && performance.now() - t0 < maxT * 3))) {
           if (o.signal && o.signal.aborted) throw new Error('abort');
           if (o.stopSignal && o.stopSignal.aborted && pt.samples >= 1) break;
@@ -7140,6 +7247,7 @@
         const url = r.domElement.toDataURL('image/jpeg', o.quality || 0.93);
         this.lastRenderMs = performance.now() - t0;
         this.lastSamples = Math.floor(pt.samples);
+        if (pt.samples >= 2) this._perfSave('pt', { pxps: (pt.samples * W * H) / Math.max(0.05, (performance.now() - tLoop) / 1000), prepMs: tLoop - t0 });
         this.lastExposure = r.toneMappingExposure;
         return url;
       } finally {

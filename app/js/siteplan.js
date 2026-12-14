@@ -386,7 +386,13 @@
     const d = N.siteBoundaryDist(p);
     if (d == null) return '';
     if (d < 0) return `<div class="warn">Namas išeina už sklypo ribos.</div>`;
-    if (d < 300) return `<div class="warn">Iki sklypo ribos tik ${f1(d / 100)} m. Arčiau nei 3 m reikia kaimyno sutikimo.</div>`;
+    if (d < 300) {
+      // SCN-07: tie patys du pasiūlymai, kaip normų skydelyje – vienu paspaudimu
+      const f = N.Norms && N.Norms.check(p).find((x) => x.code === 'boundary');
+      const can = f && f.fx && N.Norms.fixLabel(p, f);
+      if (f && f.severity !== 'klaida') return `<div class="note">Iki sklypo ribos ${f1(d / 100)} m – kaimyno sutikimas pažymėtas.</div>`;
+      return `<div class="warn">Iki sklypo ribos tik ${f1(d / 100)} m. Arčiau nei 3 m reikia kaimyno sutikimo (STR 2.02.12:2026 10 p.).${f ? `<div class="row" style="margin-top:8px">${can ? '<button class="btn sm acc" data-sfit="1">Pastumti iki normos</button>' : ''}<button class="btn sm" data-sconsent="1">Bus kaimyno sutikimas</button></div>` : ''}</div>`;
+    }
     return `<p class="mu">Mažiausias atstumas nuo namo iki ribos – ${f1(d / 100)} m.</p>`;
   }
   function panelSite(app) {
@@ -450,6 +456,12 @@
   wrap(A, 'panelClick', function (orig, e) {
     const b = e.target.closest('button');
     const d = b ? b.dataset : {};
+    if (d.sfit || d.sconsent) {
+      if (this.locked) return this.lockedToast();
+      const f = N.Norms.check(this.p).find((x) => x.code === 'boundary');
+      if (f) N.Norms.applyFix(this, d.sfit ? f : Object.assign({}, f, { fx: f.fx2 }));
+      return;
+    }
     if (!(d.ssel || d.srect || d.survey || d.rdk || d.rdw || d.rdend || d.sunday || d.sunh)) return orig.call(this, e);
     const p = this.p;
     if (d.sunday || d.sunh) {

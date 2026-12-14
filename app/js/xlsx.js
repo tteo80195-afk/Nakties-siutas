@@ -163,10 +163,11 @@
       E.push(['', '', { v: 'Iš viso', s: 6 }, '', d(mc.p50.date), d(mc.p90.date), '', { f: `SUM(H2:H${n})`, s: 3 }]);
       E.push([]);
       E.push(['', '', `Pradžia ${d(t0)}. ${ctx.system === 'frame' ? 'Karkasinis' : 'Mūrinis'} namas, ${Math.round(ctx.area)} m². Monte Karlo: ${mc.n} scenarijų (PERT trukmės, oras ±3 °C, rizikos R1–R12).`]);
+      { const fc = N.buildForecast && N.buildForecast(p, est); if (fc) E.push(['', '', 'Statybos trukmė ' + N.durText(fc, true) + '.']); }
       E.push(['', '', `Visa kaina: P50 ${Math.round(mc.p50.cost)} €, P90 ${Math.round(mc.p90.cost)} € (sąmata + sertifikatai, priemonės, žiemos darbai, kainų kilimas, rizikos).`]);
       const on = N.SCHEDULE_DATA.mitigations.filter((m) => ctx.mit[m.id]).map((m) => m.name_i18n_key.toLowerCase());
       E.push(['', '', 'Pasirinktos priemonės: ' + (on.join(', ') || 'nėra') + `. Lyginamasis sluoksnis: ${ctx.screedCm ? ctx.screedCm + ' cm' : 'nėra'}.`]);
-      E.push(['', '', 'Suma – deterministinio grafiko etapo kaina; datos – kiekvieno etapo P50 / P90 per visus scenarijus. Prielaidos: data/schedule/lt-vienbutis.json (TODO-patikrinti).']);
+      E.push(['', '', 'Suma – deterministinio grafiko etapo kaina; datos – kiekvieno etapo P50 / P90 per visus scenarijus. Dalis skaičių – prielaidos, tikslinamos (data/schedule/lt-vienbutis.json).']);
       eCols = [6, 8, 46, 14, 14, 14, 12, 14];
     } catch (e2) {
       E.length = 0;

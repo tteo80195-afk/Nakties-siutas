@@ -227,8 +227,8 @@ function dataChecks() {
   const fin = await pg.evaluate(async () => {
     const A = N.App;
     let k = 0;
-    while (A.p.sim.status === 'running' && k < 20000) { A.tick(); k++; if (k % 200 === 0) await new Promise((r) => setTimeout(r, 0)); }
-    if (A.p.sim.status === 'paused') { A.wallet.balance += 1e7; A.p.sim.status = 'running'; while (A.p.sim.status === 'running' && k < 40000) { A.tick(); k++; } }
+    while (A.p.sim.status === 'running' && k < 20000) { A._simT = performance.now() - 100; A.tick(); k++; if (k % 200 === 0) await new Promise((r) => setTimeout(r, 0)); }
+    if (A.p.sim.status === 'paused') { A.wallet.balance += 1e7; A.p.sim.status = 'running'; while (A.p.sim.status === 'running' && k < 40000) { A._simT = performance.now() - 100; A.tick(); k++; } }
     const sim = A.p.sim;
     return { st: sim.status, ticks: k, day: sim.day, total: sim.total, spent: Math.round(sim.spent), log: sim.log.length, paid: Object.keys(sim.paid).length, n: sim.stages.length, h2: (document.querySelector('#pb h2') || {}).textContent, locked: A.locked, wallet: A.wallet.balance, cost: sim.cost };
   });
@@ -254,6 +254,69 @@ function dataChecks() {
   // karkasinis namas sąsajoje
   const fr = await pg.evaluate(() => { const A = N.App; A.p.exterior.structure = 'SIE-04'; A.changed(); A.renderPanel(); const M = A.simModel(A.simStartDate()); return { sys: M.ctx.system, n: M.plan.stages.length, first: M.plan.stages[0].key, txt: document.getElementById('pb').textContent.includes('Karkasinis namas') }; });
   chk(fr.sys === 'frame' && fr.first === 'K01' && fr.txt, `karkasinis namas: ${fr.n} etapai nuo ${fr.first}`);
+  // --- 4. Vienas trukmės šaltinis (auditas A): sąmata, „Statybos“, PDF (pilnas ir trumpas), Excel – ta pati P50 reikšmė ---
+  console.log('4. Vienas trukmės šaltinis, prielaidų žymės, laukimo priežastis');
+  await pg.evaluate(() => { const A = N.App; A.p.exterior.structure = 'SIE-01'; A.changed(); A.simMon = (11 - new Date().getMonth() + 12) % 12; A.simOptsSave(); });
+  await pg.click('#steps li[data-step="cost"]'); await pg.waitForTimeout(800);
+  const dCost = await pg.evaluate(() => (document.querySelector('#pb .kpi-dur b') || {}).textContent || '');
+  await pg.click('#steps li[data-step="build"]'); await pg.waitForTimeout(800);
+  const one = await pg.evaluate(async () => {
+    const A = N.App, p = A.p, f = N.buildForecast(p), m50 = N.fmtMonths(f.m50);
+    const fmtD = (d) => new Date(d).toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' });
+    const build = (document.querySelector('#pb .kpi-dur b') || {}).textContent || '', endTxt = (document.querySelector('#pb .simend') || {}).textContent || '';
+    const pbHTML = document.getElementById('pb').innerHTML;
+    const xl = new TextDecoder().decode(N.XLSX.build(p));
+    // PDF tekstas: jsPDF text() perimamas
+    await N._pdfLib.loadPdf();
+    const API = window.jspdf.jsPDF.API, origText = API.text, got = [];
+    API.text = function (txt, ...a) { got.push([].concat(txt).join(' ')); return origText.call(this, txt, ...a); };
+    let full = '', client = '';
+    try {
+      await N.exportPDF(p, null, { galerija: false, planai: false, apdaila: false, fasadai: false, pjuviai: false, isklotines: false, mazgai: false, samata: true, normos: false, inzinerija: false });
+      full = got.splice(0).join('\n');
+      await N.exportClientPDF(p, null, {});
+      client = got.splice(0).join('\n');
+    } catch (e) { full = full || 'KLAIDA ' + e.message; } finally { API.text = origText; }
+    return { m50, m90: N.fmtMonths(f.m90), p50: fmtD(f.p50.date), build, endTxt, xl: xl.includes(N.durText(f, true)), full: full.includes(m50 + ' m'), fullN: (full.match(new RegExp(m50.replace(',', '[,.]') + ' m', 'g')) || []).length, client: client.includes(m50), old91: /≈ \d+ mėn\.\)?$/.test(full), todo: /TODO/.test(pbHTML), prl: (pbHTML.match(/prielaida – tikslinama/g) || []).length };
+  });
+  chk(dCost.includes(one.m50) && one.build.includes(one.m50) && one.endTxt.includes(one.p50), `trukmė vienoda: sąmata „${dCost}“, „Statybos“ „${one.build}“, pabaiga apie ${one.p50} = P50`);
+  chk(one.full && one.client && one.xl, `PDF (pilnas – ${one.fullN} vietose, trumpas) ir Excel rodo tą pačią P50 trukmę ${one.m50} mėn. (P90 ${one.m90} mėn.)`);
+  chk(!one.todo && one.prl > 5, `sąsajoje nėra „TODO“, prielaidos – „prielaida – tikslinama“ (${one.prl} žymės)`);
+  // gruodžio pradžia be žiemos priemonių: matoma laukimo priežastis, galima įjungti žiemos priemones ir praleisti laukimą
+  const wt = await pg.evaluate(async () => {
+    const A = N.App, o = A.simOpts();
+    o.mit = Object.assign({}, o.mit, { winter: false }); A.simOptsSave();
+    A.wallet.balance += 1e7;
+    A.simStart();
+    const sim = A.p.sim, k0 = sim.stages.find((s) => s.key === 'M02');
+    // iki leidimo pabaigos – „Laukiama leidimo“
+    A._simT = performance.now() - 100; A.tick(); A.simPatch(); A.renderPanel();
+    const permit = (document.querySelector('.simwait') || {}).dataset ? document.querySelector('.simwait').dataset.wait : null;
+    // po paruošiamųjų – laukiama šilumos
+    sim.day = sim.stages.find((s) => s.key === 'M01').end + 1; A._simSig = null; A.renderPanel();
+    const cold = document.querySelector('.simwait') && document.querySelector('.simwait').dataset.wait;
+    const txt = (document.querySelector('.simwait') || {}).textContent || '';
+    const btn = !!document.querySelector('[data-simwinter]');
+    document.querySelector('[data-simwinter]').click();
+    const k1 = A.p.sim.stages.find((s) => s.key === 'M02');
+    const winterOn = !!(A.p.sim.opts.mit.winter);
+    // greitis: ×1 – darbo diena per ≤ 1 s (laikas pagal tikrą laiką)
+    A.p.sim.speed = 1; const d0 = A.p.sim.day; A._simT = performance.now() - 1000; A.tick();
+    const perSec = A.p.sim.day - d0;
+    // praleisti laukimą
+    let skip = null;
+    A._simSig = null; A.renderPanel();
+    const sb = document.querySelector('[data-simskip]');
+    if (sb) { const dd = A.p.sim.day; sb.click(); skip = A.p.sim.day - dd; }
+    return { permit, cold, txt, btn, before: k0.start, after: k1.start, winterOn, perSec, skip };
+  });
+  chk(wt.permit === 'permit' && wt.cold === 'cold' && /≥ \+5 °C/.test(wt.txt) && wt.btn, `gruodžio pradžia: „${wt.txt.split('.')[0]}“, mygtukas „Įjungti žiemos priemones“`);
+  chk(wt.winterOn && wt.after < wt.before, `įjungus žiemos priemones statybų eigoje pamatai prasideda anksčiau: ${Math.round(wt.before)} → ${Math.round(wt.after)} d. d.`);
+  chk(wt.perSec >= 0.99, `×1: ${wt.perSec.toFixed(2)} darbo d. per sekundę (laikas pagal tikrą laiką)`);
+  chk(wt.skip == null || wt.skip > 0, `„Praleisti laukimą“ perkelia laikrodį (+${wt.skip == null ? 0 : Math.round(wt.skip)} d. d.)`);
+  await pg.click('[data-act="simreset"]'); await pg.waitForTimeout(300);
+  await pg.click('dialog [value="yes"]').catch(() => {}); await pg.waitForTimeout(300);
+  res.one = one; res.wait = wt; res.dCost = dCost;
   chk(!errs.length, 'konsolėje klaidų nėra ' + errs.slice(0, 5).join(' | '));
 
   res.ui = { ui1, before, after, run1, fin, leg };

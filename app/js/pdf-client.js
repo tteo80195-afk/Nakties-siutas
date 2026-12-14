@@ -231,7 +231,8 @@
     });
 
     /* 2–4. Vizualizacijos */
-    const vis = [[R.day, t('Vaizdas iš kiemo – diena')], [R.golden, t('Auksinė valanda')], [R.living, t('Svetainė') + (R.living && R.living.room && R.living.room !== t('Svetainė') ? ' – ' + R.living.room : '')], [R.sect, R.sect && R.sect.caption]].filter((v) => v[0]);
+    // kliento šablonas: 2 vizualizacijos – lauko (diena) ir vidaus (svetainė); trūkstamą pakeičia auksinė valanda ar pjūvio vaizdas
+    const vis = [[R.day, t('Vaizdas iš kiemo – diena')], [R.living, t('Svetainė') + (R.living && R.living.room && R.living.room !== t('Svetainė') ? ' – ' + R.living.room : '')], [R.golden, t('Auksinė valanda')], [R.sect, R.sect && R.sect.caption]].filter((v) => v[0]).slice(0, 2);
     const visImgs = [];
     vis.forEach(([img, cap], i) => {
       doc.addPage(A3 ? 'a3' : 'a4', 'landscape');
@@ -245,7 +246,7 @@
     doc.setPage(doc.internal.getNumberOfPages());
 
     /* Planai (balti, su patalpų plotais) */
-    const reserve = 2; // plotų lentelė + specifikacija
+    const reserve = 3; // fasadai + plotų lentelė + specifikacija
     const planLv = levels.slice(0, Math.max(1, MAX_PAGES - doc.internal.getNumberOfPages() - reserve));
     for (const li of planLv) {
       const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
@@ -280,6 +281,25 @@
       doc.line(lx, y - 3, W - M, y - 3);
       setF(9.5, true, INK); T(t('Iš viso'), lx + 4.5 * FK, y + 1.6); T(N.fmtN(area, 1), W - M, y + 1.6, { align: 'right' });
       setF(7.5, false, MUT); T(t('Brėžinys – informacinis, be mastelio.'), lx, H - 12 * K);
+    }
+
+    /* Fasadai: gatvės ir kiemo (spalvoti, su apdaila) */
+    if (N.Drawings && N.Drawings.contentSVG) {
+      let side = 'S';
+      try { side = (N.Norms.siteReg(p).street || {}).side || 'S'; } catch (e) { /* pietūs */ }
+      const opp = { S: 'N', N: 'S', E: 'W', W: 'E' }[side] || 'N';
+      page(t('Fasadai'), t('Gatvės ir kiemo fasadai su apdaila ir spalvomis; brėžinys informacinis.'));
+      const slots = [[side, t('Gatvės fasadas')], [opp, t('Kiemo fasadas')]], gw = (W - 2 * M - 10 * K) / 2, gh = H - 52 * K;
+      for (let i = 0; i < 2; i++) {
+        const [sd, cap] = slots[i];
+        try {
+          const r = N.Drawings.contentSVG(p, 'elev', sd, { S: 100, pxPerCm: 1, padMm: 2, color: true });
+          const k = Math.min(gw / r.w, gh / r.h), w = r.w * k, h = r.h * k, x = M + i * (gw + 10 * K) + (gw - w) / 2, y = 30 * K + (gh - h) / 2;
+          const png = await L.svgToPng(r.svg, Math.round(w * 6), Math.round(h * 6), 0.86);
+          if (png) doc.addImage(png, 'JPEG', x, y, w, h, undefined, 'FAST');
+        } catch (e) { console.warn('fasadas', e); }
+        setF(10, true, INK); T(cap + ' – ' + (N.Drawings.sideName ? N.Drawings.sideName(sd) : sd).toLowerCase(), M + i * (gw + 10 * K), H - 16 * K);
+      }
     }
 
     /* Plotų lentelė (STR 2.02.09 / RSV) */
@@ -352,6 +372,25 @@
     setF(8, false, MUT);
     doc.splitTextToSize(clean(t('Kaina apima statybos darbus ir medžiagas iki pasirinktos baigtumo stadijos pagal dabartinius projekto pasirinkimus. Sklypo paruošimas, prisijungimai prie tinklų ir baldai įvertinami atskirai. Tiksli kaina – pagal sąmatą.')), bw).forEach((s, i) => doc.text(s, bx, by + bh + 7 * K + i * 4.2 * FK));
 
+    // 3D peržiūros QR kodas (kai nuoroda žinoma), kitaip – vieta su paaiškinimu
+    {
+      const url = String(opts.viewerUrl || p.viewerUrl || '').trim();
+      const qy = by + bh + 40 * K, qs = 34 * K;
+      const qr = /^https?:\/\//i.test(url) && N.QR ? N.QR.svg(url, 600) : null;
+      doc.setDrawColor(...LINE); doc.setLineWidth(0.3);
+      if (qr) {
+        const png = await L.svgToPng(qr, 600, 600, 0.95);
+        if (png) doc.addImage(png, 'JPEG', bx, qy, qs, qs, 'qr', 'FAST');
+      } else {
+        doc.setFillColor(...SOFT); doc.roundedRect(bx, qy, qs, qs, 1.5 * K, 1.5 * K, 'FD');
+        setF(18, true, LINE); T('QR', bx + qs / 2, qy + qs / 2 + 3 * K, { align: 'center' });
+      }
+      setF(9.5, true, INK); T(t('3D peržiūra'), bx + qs + 5 * K, qy + 5 * K);
+      setF(8, false, MUT);
+      doc.splitTextToSize(clean(qr ? t('Nuskenuokite kodą telefonu – atsidarys interaktyvi namo 3D peržiūra.') + ' ' + url : t('Nuorodos į 3D peržiūrą dar nėra: paskelbkite 3D peržiūrą ir įrašykite nuorodą PDF lange – čia atsiras QR kodas. 3D peržiūrą galima atsisiųsti ir kaip HTML failą (meniu → Atsisiųsti 3D peržiūrą).')), bw - qs - 5 * K).slice(0, 7).forEach((s2, i) => doc.text(s2, bx + qs + 5 * K, qy + 11 * K + i * 3.9 * FK));
+      N.exportClientPDF.qr = { url: qr ? url : null, placeholder: !qr };
+    }
+
     // poraštė
     const n = doc.internal.getNumberOfPages();
     for (let i = 2; i <= n; i++) {
@@ -361,7 +400,7 @@
       T(i + ' / ' + n, W - M, H - 4 * K, { align: 'right' });
     }
     tm.total = performance.now() - tm.start;
-    N.exportClientPDF.last = { pages: n, ms: Math.round(tm.total), rendersMs: Math.round(tm.renders), frames: R.frames || null };
+    N.exportClientPDF.last = { pages: n, ms: Math.round(tm.total), rendersMs: Math.round(tm.renders), frames: R.frames || null, vis: vis.length, qr: N.exportClientPDF.qr };
     return doc.output('blob');
   };
 })();

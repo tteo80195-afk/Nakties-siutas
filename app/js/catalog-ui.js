@@ -96,6 +96,18 @@
       if (mode !== 'stairs') {
         h += `<div class="cu-flt"><select data-cuf="price" aria-label="Kaina">${PRICE_F.map(([v, t]) => `<option value="${v}" ${pf === v ? 'selected' : ''}>${t}</option>`).join('')}</select><select data-cuf="width" aria-label="Plotis">${WIDTH_F.map(([v, t]) => `<option value="${v}" ${wf === v ? 'selected' : ''}>${t}</option>`).join('')}</select>${N.KAT ? `<select data-cuf="src" aria-label="Šaltinis">${[['', 'Visi baldai'], ['kat', 'Kainų katalogas (LT kainos)'], ['own', 'Be kainų katalogo']].map(([v, t]) => `<option value="${v}" ${sf === v ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}</div>`;
       }
+      // paieška – per visus katalogo variantus (daiktas × dydis arba KAT spalva), catalog-variants.js
+      if (q && N.catalogEntries) {
+        const allSet = new Set(all.map((it) => it.id));
+        const ents = N.catalogEntries().filter((e) => allSet.has(e.cat) && N.entryMatches(e, q) && inRange(e.price, pf) && inRange(e.w || 0, wf) && (!sf || (sf === 'kat') === (e.src === 'kat')));
+        const MAXE = 120;
+        h += `<p class="mu">Rasta: ${ents.length} ${ents.length % 10 === 1 && ents.length % 100 !== 11 ? 'variantas' : ents.length % 10 >= 2 && ents.length % 10 <= 9 && (ents.length % 100 < 12 || ents.length % 100 > 19) ? 'variantai' : 'variantų'}${ents.length > MAXE ? ` – rodoma ${MAXE}, patikslinkite paiešką (pvz., „lova 140“)` : ''}${ents.length ? '' : '. Pabandykite kitą žodį, pvz., „spinta“, „kubilas“, „šviestuvas“.'}</p>`;
+        h += `<div class="cat">${ents.slice(0, MAXE).map((e) => {
+          const it = N.ITEMS[e.cat], vb = Math.max(e.w, e.d) * 0.6 + 10;
+          return `<button class="ci" data-cat="${e.cat}"${e.size ? ` data-isz="${esc(e.size)}"` : ''}${e.color ? ` data-icol="${esc(e.color)}"` : ''} title="${esc(e.name)} · ${e.w}×${e.d} cm · ${esc(e.srcName)}">${e.color ? `<i class="cu-tag" style="background:${esc(e.color)};color:transparent;width:12px;height:12px;padding:0;border:1px solid #0003">·</i>` : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, e.w, e.d)}</svg></span>${esc(e.name)}<em>${e.price ? N.fmtT(e.price) : ''}</em></button>`;
+        }).join('')}</div></div>`;
+        return h + `<div class="note">Kataloge ${N.catalogStats().entries} variantų: dydžiai ir spalvos – to paties baldo variantai, kainos iš kainų lentelės ir baldų katalogo (LT kainos).</div>`;
+      }
       if (q) h += `<p class="mu">Rasta: ${items.length}${items.length ? '' : '. Pabandykite kitą žodį, pvz., „spinta“, „kubilas“, „šviestuvas“.'}</p>`;
       h += `<div class="cat">${items.map((it) => {
         const pr = itemPrice(it);
@@ -104,7 +116,7 @@
         return `<button class="ci${app.plan.toolOpt.cat === it.id ? ' on' : ''}" data-cat="${it.id}" title="${esc(it.name)}${it.w ? ` · ${it.w}×${it.d} cm` : ''}${it.kat && N.KAT ? esc(N.KAT.cardTitle(it)) : ''}">${tag}${it.kat && N.KAT ? N.KAT.cardExtra(it) : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, it.w, it.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${it.id}" alt="">` : ''}</span>${esc(it.name)}<em>${pr ? (it.sizes ? 'nuo ' : '') + N.fmtT(it.sizes ? pr * Math.min(...it.sizes.map((s) => (s.mult != null ? s.mult : 1))) : pr) + (it.perM ? '/m' : it.perM2 ? '/m²' : '') : ''}</em></button>`;
       }).join('')}</div></div>`;
       if (mode === 'stairs') h += `<div class="note">Laiptai dedami apatiniame aukšte ir veda į aukštą virš jo. Viršuje automatiškai paliekama anga.</div>`;
-      else h += `<div class="note">Rozetės skaičiuojamos kartu su baldais: prie lovos, virtuvės, TV ir darbo stalo jos pridedamos automatiškai.</div>`;
+      else h += (N.catalogStats ? `<p class="mu" style="margin-top:6px">Kataloge ${N.catalogStats().entries} variantų (dydžiai ir spalvos). Paieška ieško visuose, pvz., „lova 140“.</p>` : '') + `<div class="note">Rozetės skaičiuojamos kartu su baldais: prie lovos, virtuvės, TV ir darbo stalo jos pridedamos automatiškai.</div>`;
       return h;
     },
 

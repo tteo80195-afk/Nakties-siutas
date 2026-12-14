@@ -37,13 +37,18 @@
       status: r.status, source: r.src, date: r.date, range: r.range, kat: r.price, katUnit: r.unit,
     };
   }
+  /** Nuorodos į parduotuves (catalog-variants.js N.shopLinks) – tik jei šaltinyje nurodyta žinoma LT parduotuvė. */
+  const shopHTML = (inf, r) => {
+    const L = N.shopLinks && r ? N.shopLinks(r.src, r.name, r.note) : [];
+    return L.length ? `<p class="mu kat-shops">Parduotuvėse: ${L.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)} ↗</a>`).join(' · ')}</p>` : '';
+  };
   const labour = (id) => { const p = P[id]; return p ? { d: p.d, h: p.h } : { d: 0, h: 0 }; };
 
   const map = {}; // KAT ID → { kind, ref }
   const mark = (r, kind, ref) => (map[r.id] = { kind, ref });
 
   /* ================= Baldai ir įranga ================= */
-  const GRP = { SVE: 'Svetainė', VAL: 'Valgomasis', MIE: 'Miegamasis', VAI: 'Vaikų kambarys', DRB: 'Kabinetas', PRK: 'Prieškambaris', VIR: 'Virtuvė', SKL: 'Vonia', VON: 'Vonia', SVS: 'Elektra', LAU: 'Aplinka' };
+  const GRP = { SVE: 'Svetainė', VAL: 'Valgomasis', MIE: 'Miegamasis', VAI: 'Vaikų kambarys', DRB: 'Kabinetas', PRK: 'Prieškambaris', VIR: 'Virtuvė', SKL: 'Vonia', VON: 'Vonia', SVS: 'Elektra', LAU: 'Aplinka', DEK: 'Dekoras' };
   const KLOW = { t: 'kit-base-low', model: 'katKitLow', fx: 'none', h: 92, worktop: true };
   // [prefiksas, pavadinimo šablonas, mūsų daiktas arba modelis ir pakeitimai]
   const RULES = [
@@ -95,6 +100,12 @@
     ['LAU', /poilsio komplektas/, { t: 'out-sofa' }], ['LAU', /^Gultas/, { t: 'lounger' }], ['LAU', /^Skėtis/, { t: 'parasol' }], ['LAU', /^Grilis/, { t: 'grill' }],
     ['LAU', /^Pergolė/, { t: 'pergola' }], ['LAU', /sandėliukas/, { t: 'shed' }], ['LAU', /smėlio/, { t: 'sandbox' }],
     ['LAU', /^Kompostinė/, { model: 'katBox', sym: 'rect', outdoor: true }],
+    ['SVS', /pakabinamas|sietynas/i, { t: 'pendant' }],
+    ['SVE', /sofa 3 vietų/i, { t: 'sofa3' }], ['SVE', /fotelis/i, { t: 'armchair' }], ['SVE', /lentyna/i, { t: 'shelf' }], ['SVE', /kavos staliukas/i, { t: 'coffee' }],
+    ['VAL', /stalas 6/i, { t: 'dining6' }], ['VAL', /kėdė/i, { t: 'chair' }],
+    ['VIR', /^Virtuvės baldai/, { t: 'kit-base', perM: true }],
+    ['DEK', /užuolaidos/i, { t: 'curtain', perM: false }], ['DEK', /^Karnizas/, { model: 'katStrip', sym: 'thin', wall: true, z: 250, light: false }],
+    ['DEK', /kilimas/i, { t: 'rug' }], ['DEK', /augalas/i, { t: 'plant-big' }],
   ];
   const COPY = ['model', 'sym', 'grp', 'wall', 'z', 'ceiling', 'outdoor', 'seats', 'sockets', 'worktop', 'kw'];
 
@@ -151,6 +162,8 @@
     ['GRD', /marmuro/, 'floor', () => M['fl-tile-marble'], 'GRI-07'],
     ['GRD', /medžio imitacija/, 'floor', () => Object.assign({}, M['fl-tile-grey'], { tex: 'wood' }), 'GRI-07'],
     ['GRD', /^Akmens masės/, 'floor', () => M['fl-tile-grey'], 'GRI-07'],
+    ['GRD', /^Teraco|^Travertino/, 'floor', () => M['fl-tile-marble'] || M['fl-tile-grey'], 'GRI-07'],
+    ['GRD', /parketas eglute/i, 'floor', () => M['fl-vinyl-herring'] || M['fl-lam-herring'], 'GRI-05'],
     ['GRD', /^Mikrocementas/, 'floor', () => M['fl-micro-light'], null],
     ['GRD', /^Epoksidinės/, 'floor', () => M['fl-epoxy-grey'], null],
     ['SNA', /dažai/i, 'wall', () => M['paint-white'], 'SAP-02'],
@@ -315,7 +328,7 @@
       if (!c || !c.kat) return '';
       const v = variant(c, o) || c.kat.vars[0], inf = info(v.id);
       return `<div class="kat-info"><h2>Kainų katalogas</h2><p>${badge(inf)} <b>${esc(v.id)}</b> · ${N.fmtT(inf.price)}${c.perM ? '/m' : ''} su PVM</p>
-        <p class="mu">Šaltinis: ${esc(srcLine(inf))}${inf.range ? ` · intervalas ${esc(inf.range)} €` : ''}</p>${inf.note ? `<p class="mu">${esc(inf.note)}</p>` : ''}</div>`;
+        <p class="mu">Šaltinis: ${esc(srcLine(inf))}${inf.range ? ` · intervalas ${esc(inf.range)} €` : ''}</p>${inf.note ? `<p class="mu">${esc(inf.note)}</p>` : ''}${shopHTML(inf, byId[v.id])}</div>`;
     },
     /** Grindjuosčių pasirinkimas apdailos skydelyje. */
     skirtBlock(r) {

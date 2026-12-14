@@ -278,7 +278,8 @@
       let h = '';
       if (t === 'place') {
         const c = N.ITEMS[this.plan.toolOpt.cat];
-        h = `<span class="lab">Dedama:</span><b style="font-size:14px">${esc(c ? c.name : '')}</b><button class="chip" data-act="rotplace">Pasukti 90° (R)</button><button class="chip" data-act="endplace">Baigti (Esc)</button>`;
+        const vs = c && c.sizes && this.plan.toolOpt.size ? c.sizes.find((x) => x.k === this.plan.toolOpt.size) : null;
+        h = `<span class="lab">Dedama:</span><b style="font-size:14px">${esc(c ? c.name : '')}${vs ? ' – ' + esc(vs.name) : ''}</b><button class="chip" data-act="rotplace">Pasukti 90° (R)</button><button class="chip" data-act="endplace">Baigti (Esc)</button>`;
       }
       $('#opts').innerHTML = h;
       this.renderEmpty();
@@ -462,6 +463,8 @@
       const o = { id: N.uid('i'), level: this.level, cat: it.cat, x: it.x, y: it.y, rot: it.rot || 0 };
       if (c.outdoor && this.level !== 0) o.level = 0;
       if (c.colors) o.color = c.colors[0][0];
+      if (it.size) { o.size = it.size; o.w = it.w; o.d = it.d; if (it.h) o.h = it.h; } // katalogo variantas (dydis, spalva)
+      if (it.color) o.color = it.color;
       if (c.stairs && c.stairs !== 'spiral' && N.stairFit) o.d = it.d || N.stairFit(o, this.p).d; // ilgis pagal aukštį (stairs.js, 2h + b)
       if (N.CatUI) N.CatUI.onAdd(o, c);
       this.p.items.push(o);
@@ -1809,7 +1812,7 @@
         return;
       }
       if (d.selroom) { this.select({ kind: 'room', id: d.selroom }); return; }
-      if (d.cat) { this.lastCat = this.catMode; this.startPlace(d.cat); return; }
+      if (d.cat) { this.lastCat = this.catMode; this.startPlace(d.cat); if (d.isz || d.icol) { if (d.isz) this.plan.toolOpt.size = d.isz; if (d.icol) this.plan.toolOpt.color = d.icol; this.renderOpts(); } return; } // katalogo variantas: dydis / spalva (catalog-variants.js)
       if (d.cg) { this.catGroup = d.cg; this.catQuery = ''; return this.renderPanel(); }
       if (d.ost) { this.openStage = this.openStage === d.ost ? null : d.ost; return this.renderPanel(); }
       if (d.simspeed) { p.sim.speed = +d.simspeed; return this.renderPanel(); }

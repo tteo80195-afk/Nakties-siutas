@@ -25,29 +25,34 @@ srv.listen(0, async () => {
   const st = await pg.evaluate(() => ({ range: N.RoofGeo.PITCH_RANGE, cmin: N.RoofGeo.COVER_MIN }));
   const read = () => pg.evaluate(() => {
     const p = N.App.p, sl = document.querySelector('#f-pitch'), pv = document.querySelector('#pv');
-    const labs = [...document.querySelectorAll('#svg text.r-elab')].map((t) => t.textContent).filter((x) => /^(Šlaitas|Pusvalmis) \d+°$/.test(x)).map((x) => +x.match(/(\d+)°/)[1]);
+    const labs = [...document.querySelectorAll('#svg text.r-elab')].filter((t) => { const e = t.previousElementSibling; return !e || !e.dataset || !e.dataset.roof || e.dataset.roof === 'main'; }).map((t) => t.textContent).filter((x) => /^(Šlaitas|Pusvalmis) \d+°$/.test(x)).map((x) => +x.match(/(\d+)°/)[1]);
     const cm = N.RoofGeo.coverMin(p.roof.cover), rg = N.RoofGeo.pitchRange(p.roof.type);
     const e = N.estimate(p), roof = e.stages.find((s) => s.key === 'roof');
     return { type: p.roof.type, pitch: p.roof.pitch, cover: p.roof.cover, slider: sl ? +sl.value : null, pv: pv ? +pv.textContent.replace(/\D/g, '') : null, labs, edgesCfg: (p.roof.edges || []).some((x) => x.pitch != null),
       min: cm ? cm.min : 0, max: rg ? rg.max : 90, warn: !!document.querySelector('#pitchwarn'), roofCost: roof ? Math.round(roof.cost) : 0 };
   });
+  // 3D šiai patikrai nereikalingas: kad 29 šablonai × 6 tipai užtruktų minutes, o ne pusvalandį, 3D vaizdas atjungiamas (plane, skydelyje ir sąmatoje – tas pats kodas)
+  if (!process.env.WITH3D) await pg.evaluate(() => { N.App._v3off = N.App.v3; N.App.v3 = null; });
   let n = 0, t0 = Date.now();
-  const rows = [];
+  const rows = [], flatT = [];
   for (const tpl of tpls) {
-    await pg.evaluate((t) => { N.App.newFromTemplate(t); }, tpl);
+    if (await pg.evaluate((t) => { N.App.newFromTemplate(t); return N.App.p.roof.type === 'flat' || (N.ROOF_TYPES[N.App.p.roof.type] || {}).flat; }, tpl)) flatT.push(tpl);
     await pg.waitForTimeout(900);
     await pg.click('#steps [data-step="ext"]'); await pg.waitForTimeout(400);
     if (await pg.isVisible('#pb [data-extab="roof"]')) await pg.click('#pb [data-extab="roof"]');
     await pg.waitForTimeout(200);
     for (const type of types) {
-      await pg.click('#pb [data-roof="flat"]'); await pg.waitForTimeout(120);
-      await pg.click(`#pb [data-roof="${type}"]`); await pg.waitForTimeout(250);
+      await pg.click('#pb [data-roof="flat"]'); await pg.waitForTimeout(60);
+      await pg.click(`#pb [data-roof="${type}"]`); await pg.waitForTimeout(120);
       const r = await read();
       n++;
       const okMin = r.slider >= r.min || (r.max < r.min && r.warn);
       ok(okMin, `${tpl} plokščias → ${type}: nuolydis ${r.slider}° < dangos ${r.cover} minimumo ${r.min}°${r.warn ? ' (įspėjimas yra)' : ''}`);
       ok(r.slider === r.pv && r.slider === Math.round(Math.max(st.range[type][0], Math.min(st.range[type][1], r.pitch))), `${tpl} → ${type}: slankiklis ${r.slider}°, užrašas ${r.pv}°, projekte ${r.pitch}°`);
       if (!r.edgesCfg) ok(r.labs.every((x) => x === r.slider), `${tpl} → ${type}: plano užrašai ${r.labs.join(', ')}° ≠ slankiklis ${r.slider}°`);
+      // iš plokščio: tipo numatytasis nuolydis (keturšlaitis 30°), bet ne mažiau dangos minimumo
+      const [lo, hi, def] = st.range[type], exp = Math.max(lo, Math.min(hi, Math.max(def, r.min)));
+      ok(r.slider === exp, `${tpl} plokščias → ${type}: ${r.slider}° (laukta ${exp}°)`);
       ok(r.warn === (r.slider < r.min), `${tpl} → ${type}: įspėjimas ${r.warn ? 'rodomas' : 'nerodomas'}, nuolydis ${r.slider}°, minimumas ${r.min}°`);
       if (tpl === tpls[0] || type === 'hip') rows.push(`${tpl.padEnd(18)} ${type.padEnd(10)} ${String(r.slider).padStart(2)}° (min ${r.min}°, ${r.cover}) užrašai [${[...new Set(r.labs)].join(',')}] stogas ${r.roofCost} T`);
     }
@@ -65,24 +70,10 @@ srv.listen(0, async () => {
   await pg.click('#pitchwarn [data-act="pitchmin"]'); await pg.waitForTimeout(300);
   const fixed = await read();
   ok(fixed.slider === fixed.min && !fixed.warn, `„Nustatyti ${low.min}°“ → ${fixed.slider}°, įspėjimo nebėra`);
-  // T24 scenarijus: plokščio stogo šablonas → keturšlaitis
-  const flatTpl = await pg.evaluate(() => (N.TEMPLATES.find((t) => { try { const p = t.make ? t.make() : t.build ? t.build() : null; return p && p.roof && p.roof.type === 'flat'; } catch (e) { return false; } }) || {}).id);
-  const ff = [];
-  for (const tpl of tpls) {
-    const isFlat = await pg.evaluate((t) => { N.App.newFromTemplate(t); return N.App.p.roof.type === 'flat' || N.App.p.roof.pitch < 5; }, tpl);
-    if (!isFlat) continue;
-    await pg.waitForTimeout(800);
-    await pg.click('#steps [data-step="ext"]'); await pg.waitForTimeout(300);
-    if (await pg.isVisible('#pb [data-extab="roof"]')) await pg.click('#pb [data-extab="roof"]');
-    await pg.click('#pb [data-roof="hip"]'); await pg.waitForTimeout(250);
-    const r = await read();
-    ff.push(`${tpl}: hip ${r.slider}°, užrašai ${[...new Set(r.labs)].join(',')}°`);
-    ok(r.slider === 30 && r.labs.every((x) => x === 30), `${tpl} (plokščias šablonas) → keturšlaitis: ${r.slider}° (laukta 30°)`);
-  }
   const real = errs;
   ok(!real.length, 'konsolėje klaidų nėra: ' + real.slice(0, 3).join(' | '));
   console.log(rows.join('\n'));
-  console.log('Plokščio stogo šablonai → keturšlaitis: ' + (ff.join('; ') || '—') + (flatTpl ? '' : ''));
+  console.log('Plokščio stogo šablonai (T24 scenarijus): ' + (flatT.join(', ') || '—'));
   console.log('Įspėjimas: ' + wtxt.trim());
   console.log(`Patikrinta ${n} perjungimų (${tpls.length} šablonų × ${types.length} tipų), ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   console.log(fails.length ? `STOGO NUOLYDIS: ${fails.length} KLAIDOS` : `STOGO NUOLYDIS: OK (${n} perjungimų)`);

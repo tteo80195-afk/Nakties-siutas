@@ -1586,16 +1586,26 @@
   function siteFitPlan(p, need) {
     const s = p.site;
     if (!s || !N.siteBoundaryDist) return null;
-    const d0 = N.siteBoundaryDist(p);
+    // tas pats atstumas, kaip tikrinant (laisvos formos sklypui – iki kiekvienos kraštinės, siteReg)
+    const dist = () => { if (N.siteIsPoly && N.siteIsPoly(p)) { memo.delete(p); const sr = siteReg(p); memo.delete(p); if (sr.dmin != null) return sr.dmin * 100; } return N.siteBoundaryDist(p); }; // be atmintinės – sklypas laikinai pastumtas
+    const d0 = dist();
     if (d0 == null || d0 < 0) return null;
     if (d0 >= need) return null;
     const save = s.poly ? s.poly : null, sx = s.x, sy = s.y;
-    const at = (dx, dy) => { if (save) s.poly = save.map((v) => [v[0] + dx, v[1] + dy]); else { s.x = sx + dx; s.y = sy + dy; } const d = N.siteBoundaryDist(p); if (save) s.poly = save; else { s.x = sx; s.y = sy; } return d; };
-    const R = Math.ceil((need - d0) / 10) * 10 + 400;
-    for (let r = 10; r <= R; r += 10) {
+    const at = (dx, dy) => { if (save) s.poly = save.map((v) => [v[0] + dx, v[1] + dy]); else { s.x = sx + dx; s.y = sy + dy; } const d = dist(); if (save) s.poly = save; else { s.x = sx; s.y = sy; } return d; };
+    // pirmiausia – nuo artimiausios kraštinės (statmenai), tada – žiedinė paieška
+    const poly = N.sitePolygon(p), hp = []; p.levels.forEach((l) => N.levelPolys(p, l.idx).forEach((q) => hp.push(...q)));
+    let near = null;
+    for (let i = 0; i < poly.length; i++) { const A0 = poly[i], B0 = poly[(i + 1) % poly.length]; hp.forEach((v) => { const pr = G.proj(A0, B0, v); if (!near || pr.d < near.d) near = { d: pr.d, v, q: pr.q }; }); }
+    if (near && near.d > 1) {
+      const ux = (near.q[0] - near.v[0]) / near.d, uy = (near.q[1] - near.v[1]) / near.d;
+      for (const add of [5, 20, 50]) { const r = need - d0 + add, dx = Math.round(ux * r), dy = Math.round(uy * r); const d = at(dx, dy); if (d != null && d >= need - 0.5) return [dx, dy, d]; }
+    }
+    const R = Math.ceil((need - d0) / 20) * 20 + 200;
+    for (let r = 20; r <= R; r += 20) {
       let best = null;
-      for (let k = 0; k < 32; k++) {
-        const a = (k / 32) * Math.PI * 2, dx = Math.round(Math.cos(a) * r), dy = Math.round(Math.sin(a) * r);
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2, dx = Math.round(Math.cos(a) * r), dy = Math.round(Math.sin(a) * r);
         const d = at(dx, dy);
         if (d != null && d >= need - 0.5 && (!best || d > best[2])) best = [dx, dy, d];
       }
@@ -2230,7 +2240,7 @@
   }
 
   N.areaTable = areaRows;
-  N.Norms = { siteReg: (p) => siteReg(p), REG_FIELDS, coverSTR, siteInfoHTML: (p) => siteInfoHTML(p), siteInfoRows: (p, sm) => siteInfoRows(p, sm || ((t) => t)), areaTable: areaRows, planOverlay, liveIssues, roomChecks, applyFix, fixLabel, netArea, lowPart, RULE_LIST: CHECKS, areas, check, checklist, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
+  N.Norms = { siteFit: { plan: (p, need) => siteFitPlan(p, need), shift: shiftSite }, siteReg: (p) => siteReg(p), REG_FIELDS, coverSTR, siteInfoHTML: (p) => siteInfoHTML(p), siteInfoRows: (p, sm) => siteInfoRows(p, sm || ((t) => t)), areaTable: areaRows, planOverlay, liveIssues, roomChecks, applyFix, fixLabel, netArea, lowPart, RULE_LIST: CHECKS, areas, check, checklist, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
   // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
   N.Norms.U = { win: U_WIN, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, vo: STR_A.vo, fanW: STR_A.fanModel, eta: 0.8, nInf: (recup) => (recup ? STR_A.n50Model.recup : STR_A.n50Model.natural) / 20, str: STR_A, hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };
 })();

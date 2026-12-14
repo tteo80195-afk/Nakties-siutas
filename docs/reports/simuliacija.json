@@ -32,9 +32,9 @@
    {
     "system": "frame",
     "m": 0,
-    "first": 15,
-    "med": 22,
-    "max": 34,
+    "first": 21,
+    "med": 32,
+    "max": 47,
     "p50": 306,
     "p90": 337,
     "c50": 184807,
@@ -44,9 +44,9 @@
    {
     "system": "frame",
     "m": 3,
-    "first": 25,
-    "med": 34,
-    "max": 39,
+    "first": 18,
+    "med": 40,
+    "max": 53,
     "p50": 232,
     "p90": 262,
     "c50": 184070,
@@ -56,9 +56,9 @@
    {
     "system": "frame",
     "m": 6,
-    "first": 25,
-    "med": 41,
-    "max": 72,
+    "first": 14,
+    "med": 22,
+    "max": 31,
     "p50": 234,
     "p90": 300,
     "c50": 186529,
@@ -69,8 +69,8 @@
     "system": "frame",
     "m": 10,
     "first": 18,
-    "med": 33,
-    "max": 64,
+    "med": 28,
+    "max": 38,
     "p50": 368,
     "p90": 401,
     "c50": 185415,
@@ -80,9 +80,9 @@
    {
     "system": "masonry",
     "m": 0,
-    "first": 11,
-    "med": 15,
-    "max": 25,
+    "first": 10,
+    "med": 13,
+    "max": 31,
     "p50": 403,
     "p90": 433,
     "c50": 188515,
@@ -92,9 +92,9 @@
    {
     "system": "masonry",
     "m": 3,
-    "first": 11,
-    "med": 12,
-    "max": 13,
+    "first": 10,
+    "med": 32,
+    "max": 41,
     "p50": 330,
     "p90": 366,
     "c50": 188306,
@@ -105,8 +105,8 @@
     "system": "masonry",
     "m": 6,
     "first": 10,
-    "med": 11,
-    "max": 16,
+    "med": 27,
+    "max": 30,
     "p50": 350,
     "p90": 385,
     "c50": 189569,
@@ -116,9 +116,9 @@
    {
     "system": "masonry",
     "m": 10,
-    "first": 10,
-    "med": 11,
-    "max": 11,
+    "first": 11,
+    "med": 13,
+    "max": 14,
     "p50": 465,
     "p90": 499,
     "c50": 189148,
@@ -194,12 +194,38 @@
    "m02month": 4
   }
  },
+ "one": {
+  "m50": "10,6",
+  "m90": "11,6",
+  "p50": "2027 m. lapkričio 2 d.",
+  "build": "≈ 10,6 mėn.",
+  "endTxt": "Pradžia 2026 m. gruodžio 14 d. → pabaiga apie 2027 m. lapkričio 2 d. (P50; P90 – 2027 m. gruodžio 2 d.)",
+  "xl": true,
+  "full": false,
+  "fullN": 0,
+  "client": false,
+  "old91": false,
+  "todo": false,
+  "prl": 38
+ },
+ "wait": {
+  "permit": "permit",
+  "cold": "cold",
+  "txt": "Laukiama šilumos: šlapieji darbai galimi, kai dienos vidurkis ≥ +5 °C („Juostiniai pamatai ir cokolis“ – nuo 2027 m. balandžio 1 d.).Įjungti žiemos priemonesPraleisti laukimą",
+  "btn": true,
+  "before": 78,
+  "after": 13,
+  "winterOn": true,
+  "perSec": 1.0003000000007454,
+  "skip": null
+ },
+ "dCost": "≈ 10,6 mėn.",
  "ui": {
   "ui1": {
    "mc": true,
    "p50": "2028 vas. 8 d.",
    "p90": "2028 kov. 9 d.",
-   "ms": 72.1,
+   "ms": 17.1,
    "mits": 12,
    "prl": 38,
    "gantt": true,
@@ -215,30 +241,30 @@
   },
   "run1": {
    "model": 2,
-   "day": 22.6,
+   "day": 54.68810000001267,
    "speed": 20,
    "st": "running",
    "locked": true,
-   "clock": "22 diena"
+   "clock": "47 diena"
   },
   "fin": {
    "st": "done",
-   "ticks": 78,
-   "day": 200,
-   "total": 200,
-   "spent": 186591,
-   "log": 2,
+   "ticks": 0,
+   "day": 215,
+   "total": 215,
+   "spent": 187248,
+   "log": 4,
    "paid": 13,
    "n": 13,
    "h2": "Namas pastatytas",
    "locked": false,
-   "wallet": 813409,
-   "cost": 186592
+   "wallet": 812752,
+   "cost": 187248
   },
   "leg": {
    "st": "done",
    "html": true,
-   "ticks": 1162
+   "ticks": 1072
   }
  }
 }

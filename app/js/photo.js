@@ -269,11 +269,11 @@
       if (maxTex >= 4096) sizes.push([fit(3840), `4K – ${fit(3840).replace('x', '×')} (spaudai, 300 dpi)`], ['3508x2480', 'A4 spaudai – 3508×2480, 300 dpi']);
       app.dialog(`<h2>Fotorealistinis vaizdas</h2>
         <p class="mu">Vaizdas kuriamas iš dabartinio 3D kampo${walking ? ' – iš vietos, kurioje stovite' : ''}. ${walking ? '' : 'Norėdami nufotografuoti kambarį, pirmiau įjunkite „Vaikščioti“.'}</p>
-        <label class="f">Kokybė<select id="d-m">${gi ? '<option value="pt" selected>Fotorealistinis – tikras šviesos atspindėjimas (1–3 min.)</option>' : ''}<option value="fast">Greitas – švelnūs šešėliai (apie 20 s)</option></select></label>
+        <label class="f">Kokybė<select id="d-m">${gi ? '<option value="pt" selected>Fotorealistinis – tikras šviesos atspindėjimas (trukmė skaičiuojama…)</option>' : ''}<option value="fast">Greitas – švelnūs šešėliai (trukmė skaičiuojama…)</option></select></label>
         ${gi ? '' : '<p class="note">Šioje naršyklėje ar kompiuteryje fotorealistinis režimas negalimas (reikia WebGL2) – bus naudojamas greitas.</p>'}
         <label class="f">Apšvietimas<select id="d-pre"><option value="">Kaip dabar (${fmtH(d.hour)})</option>${Object.entries(N.PHOTO_PRESETS).map(([k, x]) => `<option value="${k}">${esc(x.name)}</option>`).join('')}</select></label>
         <label class="f">Dydis<select id="d-q">${sizes.map(([k, t, sel]) => `<option value="${k}"${sel ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-        ${gi ? '<label class="f"><span><input type="checkbox" id="d-dn" checked> Triukšmo šalinimas (švarus vaizdas jau po kelių sekundžių)</span></label>' : ''}
+        ${gi ? '<label class="f"><span><input type="checkbox" id="d-dn" checked> Triukšmo šalinimas (švarus vaizdas jau po keliolikos mėginių)</span></label>' : ''}
         <p class="note">Fotorealistinio vaizdo kūrimą galite bet kada užbaigti mygtuku „Baigti dabar“ – liks jau sukurtas vaizdas.</p>
         <div class="row"><button class="btn acc" value="go">Kurti vaizdą</button><button class="btn" value="no">Atšaukti</button></div>`, (val, f) => {
         if (val !== 'go') return;
@@ -283,13 +283,22 @@
         const o = { w, h, preset: f.querySelector('#d-pre').value || null, denoise: dn ? dn.checked : true };
         if (mode === 'pt') this.runPathTraced(o); else this.runPhoto(o);
       });
+      // trukmė – iš išmatuotos spartos (anksčiau sukurtų vaizdų arba greito 2 kadrų bandymo), atnaujinama keičiant dydį
+      const upd = () => {
+        const q = document.querySelector('#d-q'), m = document.querySelector('#d-m');
+        if (!q || !m) return;
+        const [w, h] = q.value.split('x').map(Number);
+        for (const op of m.options) {
+          const base = op.value === 'pt' ? 'Fotorealistinis – tikras šviesos atspindėjimas' : 'Greitas – švelnūs šešėliai';
+          try { op.textContent = `${base} (${this.estimateText(op.value, w, h)})`; } catch (e) { op.textContent = base; }
+        }
+      };
+      setTimeout(() => { upd(); const q = document.querySelector('#d-q'); if (q) q.addEventListener('change', upd); }, 60);
     },
     async runPathTraced(o) {
       const app = N.App, v = this.v3();
       const px = o.w * o.h;
-      const maxSeconds = px > 6e6 ? 300 : px > 3e6 ? 240 : px > 1.5e6 ? 150 : 75;
-      // tikslinis mėginių skaičius: su triukšmo šalinimu 48 (lauke) / 64 (interjere) – vaizdas švarus (docs/reports/renderis.md)
-      const target = v.mode === 'walk' ? 64 : 48;
+      const { budget: maxSeconds, target } = this.ptPlan(o.w, o.h);
       const pr = this.progress('Kuriamas fotorealistinis vaizdas…', 'Ruošiama scena', true);
       const t0 = performance.now();
       let url, tr0 = 0, n0 = 0;
@@ -310,6 +319,22 @@
       const secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
       this.lastPhoto = { url, w: o.w, h: o.h, preset: o.preset };
       this.resultDialog(url, `${o.w}×${o.h} · fotorealistinis (${v.lastSamples} mėginiai) · sukurta per ${secs} s`);
+    },
+    /** Spindulių sekimo planas: tikslinis mėginių skaičius (su triukšmo šalinimu 48 lauke / 64 interjere – vaizdas švarus,
+        docs/reports/renderis.md), laiko biudžetas ir minimumas. */
+    ptPlan(w, h) {
+      const v = this.v3(), px = w * h, walk = v && v.mode === 'walk';
+      return { target: walk ? 64 : 48, budget: px > 6e6 ? 300 : px > 3e6 ? 240 : px > 1.5e6 ? 150 : 75, minS: walk ? 32 : 16 };
+    },
+    /** Trukmės tekstas pagal šiame kompiuteryje išmatuotą spartą (be pažadų iš anksto). */
+    estimateText(kind, w, h) {
+      const v = this.v3();
+      if (!v || !v.estimatePhoto) return '';
+      const pl = this.ptPlan(w, h);
+      const e = kind === 'pt' ? v.estimatePhoto('pt', { w, h, spp: pl.target, budget: pl.budget, minS: pl.minS }) : v.estimatePhoto('fast', { w, h, frames: w * h > 4e6 ? 40 : 64 });
+      const s = e.seconds;
+      const t = s < 90 ? `apie ${Math.max(5, Math.round(s / 5) * 5)} s` : `apie ${(s / 60).toFixed(s < 600 ? 1 : 0).replace('.', ',')} min.`;
+      return `${t} šiame kompiuteryje${kind === 'pt' && e.spp < pl.target ? `, ≈ ${Math.max(1, e.spp)} mėginių` : ''}`;
     },
     /** Eigos juostos dalis ir tekstas: mėginiai n/tikslas ir likęs laikas (pagal tikrąjį greitį). mem – pirmojo mėginio laikas. */
     ptProgress(q, target, budget, mem) {
