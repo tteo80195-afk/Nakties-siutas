@@ -1,8 +1,8 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 11:06 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 11:16 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 217 sutampa, 80 žinomų radinių (laukia taisymo), 0 naujų nukrypimų.
+**Suvestinė:** 230 sutampa, 67 žinomų radinių (laukia taisymo), 0 naujų nukrypimų.
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
@@ -63,17 +63,17 @@ Sugeneruota 2026-12-14 11:06 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Etapas: vidaus apdaila be elektros, € | 19 056,53 € | 18 566 € | −2,57 % | žinomas radinys TK-103 | grindys, sienos, lubos, plytelės, durys, palangės, SIL-05 |
 | Šildomas plotas Ah | 79,66 m² | 79,28 m² | −0,48 % | sutampa | Σ grynųjų plotų |
 | Sienų U·A | 12,43 W/K | 12,43 W/K | 0 % | sutampa | (42,243 × 3,10 − 11,49) × 0,1040 |
-| Stogo (perdangos) U·A | 9,02 W/K | 8,57 W/K | −4,97 % | žinomas radinys TK-104 | 90,5 × 1,1 × 0,0906 |
+| Stogo (perdangos) U·A | 9,02 W/K | 9,02 W/K | 0 % | sutampa | 90,5 × 1,1 × 0,0906 |
 | Grindų ant grunto U·A | 5,7 W/K | 5,7 W/K | 0 % | sutampa | 90,5 × 0,105 × 0,6 |
 | Langų U·A | 8,45 W/K | 8,45 W/K | 0 % | sutampa | 9,39 × 0,9 |
 | Lauko durų U·A | 2,1 W/K | 2,1 W/K | 0 % | sutampa | 2,1 × 1,0 |
 | Pamatų mazgo Ψ·l | 4,22 W/K | 4,22 W/K | 0 % | sutampa | 42,243 × 0,10 |
-| Henv (atitvarų šilumos perdavimas) | 43,71 W/K | 43,27 W/K | −1,03 % | žinomas radinys TK-104 | Σ U·A + Ψ·l + angų perimetras 35,8 × 0,05 |
-| Henv(A++) norminis | 45,66 W/K | 45,16 W/K | −1,08 % | žinomas radinys TK-104 | tie patys plotai su U(A++), Ψ(A++) |
-| Bendras šilumos perdavimo koef. H | 54,41 W/K | 53,83 W/K | −1,06 % | žinomas radinys TK-104 | Htr (+0,02·Aenv) + Hve |
-| C1 (energinio naudingumo rodiklis) | 0,1  | 0,1  | −0,57 % | sutampa | mėnesinis balansas: QPRn / QN.PRn |
-| C2 (karštas vanduo) | 0,15  | 0,15  | −0,8 % | sutampa | mėnesinis PV paskirstymas |
-| Kers (atsinaujinanti / neatsinaujinanti) | 2,59  | 2,61  | 0,57 % | sutampa | aplinkos šiluma + PV / tinklo elektra |
+| Henv (atitvarų šilumos perdavimas) | 43,71 W/K | 43,71 W/K | 0 % | sutampa | Σ U·A + Ψ·l + angų perimetras 35,8 × 0,05 |
+| Henv(A++) norminis | 45,66 W/K | 45,66 W/K | 0 % | sutampa | tie patys plotai su U(A++), Ψ(A++) |
+| Bendras šilumos perdavimo koef. H | 54,41 W/K | 54,38 W/K | −0,05 % | sutampa | Htr (+0,02·Aenv) + Hve |
+| C1 (energinio naudingumo rodiklis) | 0,1  | 0,1  | −0,01 % | sutampa | mėnesinis balansas: QPRn / QN.PRn |
+| C2 (karštas vanduo) | 0,15  | 0,15  | −0,07 % | sutampa | mėnesinis PV paskirstymas |
+| Kers (atsinaujinanti / neatsinaujinanti) | 2,59  | 2,6  | 0,07 % | sutampa | aplinkos šiluma + PV / tinklo elektra |
 
 ## Dviaukštis su pasislinkusiu antru aukštu (`du-aukstai-poslinkis`)
 
@@ -139,9 +139,9 @@ Sugeneruota 2026-12-14 11:06 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Lauko durų U·A | 3,99 W/K | 3,99 W/K | 0 % | sutampa | (2,1 + 1,89) × 1,0 |
 | Henv | 65,51 W/K | 65,51 W/K | 0 % | sutampa | Σ U·A + Ψ·l + 72 × 0,05 |
 | Henv(A++) | 65,6 W/K | 65,6 W/K | 0 % | sutampa | tie patys plotai su U(A++) |
-| H (Htr + Hve) | 77,37 W/K | 77,44 W/K | 0,08 % | sutampa | Htr (+0,02·Aenv) + Hve |
-| C1 | 0,12  | 0,12  | 0,03 % | sutampa | mėnesinis balansas |
-| Kers | 2,06  | 2,06  | −0,12 % | sutampa | aplinkos šiluma + PV / tinklo elektra |
+| H (Htr + Hve) | 77,37 W/K | 77,54 W/K | 0,22 % | sutampa | Htr (+0,02·Aenv) + Hve |
+| C1 | 0,12  | 0,12  | −0 % | sutampa | mėnesinis balansas |
+| Kers | 2,06  | 2,06  | −0,2 % | sutampa | aplinkos šiluma + PV / tinklo elektra |
 
 ## Vienaukštis su daliniu rūsiu (`rusys`)
 
@@ -197,17 +197,17 @@ Sugeneruota 2026-12-14 11:06 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Etapas: langai ir lauko durys, € | 3 936,95 € | 3 936,95 € | 0 % | sutampa | LAN-01 + LAN-06 + DUR-01 |
 | Etapas: vidaus apdaila be elektros ir turėklų, € | 31 109,17 € | 29 887,15 € | −3,93 % | žinomas radinys TK-103 | grindys, sienos, lubos, plytelės, durys, palangės, laiptai |
 | Šildomas plotas Ah | 129,38 m² | 129,38 m² | 0 % | sutampa | Σ grynųjų plotų |
-| Šildomas tūris V | 347,86 m³ | 347,86 m³ | −0 % | sutampa | rūsys × 2,5 + 1 a. × 2,8 |
+| Šildomas tūris V | 357,94 m³ | 357,94 m³ | 0 % | sutampa | rūsys × 2,5 + 1 a. (su laiptų anga 3,6) × 2,8; STR 2.01.02:2016 7 priedo 4 p. – pagal vidinius patalpų matmenis (patikslinta TK-257, buvo 347,86) |
 | Sienų U·A (rūsys + 1 a.) | 17,18 W/K | 17,18 W/K | 0 % | sutampa | 83,5 × 0,072 + 107,35 × 0,104 |
 | Stogo U·A | 9,57 W/K | 9,57 W/K | 0 % | sutampa | 96 × 1,1 × 0,0906 |
-| Grindų U·A (rūsys + 1 a. ant grunto) | 5,21 W/K | 8,69 W/K | 66,82 % | žinomas radinys TK-112 | 56 × 0,048 + 40 × 0,105 × 0,6 |
-| Pamatų mazgų Ψ·l | 4,2 W/K | 2,4 W/K | −42,86 % | žinomas radinys TK-112 | 30 × 0,08 + 18 × 0,10 |
+| Grindų U·A (rūsys + 1 a. ant grunto) | 5,21 W/K | 5,21 W/K | 0 % | sutampa | 56 × 0,048 + 40 × 0,105 × 0,6 |
+| Pamatų mazgų Ψ·l | 4,2 W/K | 4,2 W/K | 0 % | sutampa | 30 × 0,08 + 18 × 0,10 |
 | Langų U·A | 13,55 W/K | 13,55 W/K | 0 % | sutampa | 15,05 × 0,9 |
-| Henv | 54,8 W/K | 56,48 W/K | 3,07 % | žinomas radinys TK-112 | Σ U·A + Ψ·l + 51,6 × 0,05 |
-| Henv(A++) | 55,89 W/K | 56,01 W/K | 0,21 % | sutampa | tie patys plotai su U(A++) |
-| H (Htr + Hve) | 70,12 W/K | 71,8 W/K | 2,4 % | žinomas radinys TK-112 | Htr (+0,02·Aenv) + Hve |
-| C1 | 0,12  | 0,12  | 0,81 % | sutampa | mėnesinis balansas |
-| Kers | 2,11  | 2,08  | −1,32 % | žinomas radinys TK-112 | aplinkos šiluma + PV / tinklo elektra |
+| Henv | 54,8 W/K | 54,8 W/K | 0 % | sutampa | Σ U·A + Ψ·l + 51,6 × 0,05 |
+| Henv(A++) | 55,89 W/K | 55,89 W/K | 0 % | sutampa | tie patys plotai su U(A++) |
+| H (Htr + Hve) | 70,22 W/K | 70,22 W/K | 0 % | sutampa | Htr (+0,02·Aenv) + Hve |
+| C1 | 0,12  | 0,12  | 0 % | sutampa | mėnesinis balansas |
+| Kers | 2,1  | 2,1  | 0 % | sutampa | aplinkos šiluma + PV / tinklo elektra |
 
 ## 4. Namas su mansarda (pastogės sienelė 120 cm, dvišlaitis 45°) (`mansarda`)
 
@@ -265,11 +265,11 @@ Sugeneruota 2026-12-14 11:06 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Sienos U (25 cm EPS) | 0,1 W/(m²K) | 0,1 W/(m²K) | 0 % | sutampa | 1 / (1/0,125 − 0,20/0,031 + 0,25/0,031) |
 | Stogo U (40 cm) | 0,09 W/(m²K) | 0,09 W/(m²K) | 0 % | sutampa | 1 / (1/0,12 − 0,30/0,037 + 0,40/0,037) |
 | Gaublys: sienos | 160,28 m² | 160,28 m² | −0 % | sutampa | 1 a. 101,04 + pastogė (22 + frontonai iki 2,8 m − 3,06) |
-| Gaublys: pastogės stogas (nuožulnos + sąvaros) | 90,24 m² | 110,95 m² | 22,95 % | žinomas radinys TK-256 | 10 × (2 × 1,5 × √2 + 5,0) − stoglangiai 2,18 |
+| Gaublys: pastogės stogas (nuožulnos + sąvaros) | 90,24 m² | 89,89 m² | −0,39 % | sutampa | 10 × (2 × 1,5 × √2 + 5,0) − stoglangiai 2,18 |
 | Gaublys: langai ir stoglangiai | 13,7 m² | 13,7 m² | 0 % | sutampa | 11,52 + 2,18 |
-| Henv = Σ U·A + Ψ | 49,09 W/K | 50,97 W/K | 3,82 % | žinomas radinys TK-256 | sienos, stogas, grindys × 0,6, langai 0,75, stoglangiai 1,1, durys 1,0, pamatai 36 × 0,10, angos × 0,05 |
-| Šildomas plotas Ap (be < 1,6 m) | 130,75 m² | 138,24 m² | 5,73 % | žinomas radinys TK-257 | naudingasis plotas (STR 2.01.02 – šildomų patalpų naudingasis plotas) |
-| Šildomas tūris (pastogėje – po nuožulnomis) | 360,12 m³ | 366,94 m³ | 1,89 % | žinomas radinys TK-257 | 1 a. 71,15 × 2,8 + pastogė ∫ lubų aukščio × ilgio |
+| Henv = Σ U·A + Ψ | 49,09 W/K | 49,06 W/K | −0,07 % | sutampa | sienos, stogas, grindys × 0,6, langai 0,75, stoglangiai 1,1, durys 1,0, pamatai 36 × 0,10, angos × 0,05 |
+| Šildomas plotas Ap (su dalimis žemiau 1,6 m) | 138,24 m² | 138,24 m² | 0 % | sutampa | Σ grynųjų plotų (be laiptų angos) su < 1,6 m dalimis: STR 2.01.02:2016 7 priedo 3 p. – „apskaičiuojamas pagal vidinius pastato matmenis … visų šildomų pastato patalpų grindų plotų suma“, 1,6 m ribos nėra (patikslinta TK-257, buvo 130,75 – naudingasis plotas) |
+| Šildomas tūris (pastogėje – po nuožulnomis) | 360,12 m³ | 360,03 m³ | −0,03 % | sutampa | 1 a. 71,15 × 2,8 + pastogė ∫ lubų aukščio × ilgio |
 | Energinė klasė (tikslas) | "A++"  | "A++"  | – | sutampa | U ≤ U(A++), rekuperacija, šilumos siurblys, 3 kW SE |
 
 ## 5. Vieno aukšto namas su L virtuve, sala ir spintomis (`l-virtuve`)

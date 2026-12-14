@@ -544,11 +544,11 @@
     "label": "Stogo (perdangos) U·A",
     "unit": "W/K",
     "hand": 9.020448979591837,
-    "prog": 8.571918367346939,
-    "dev": -0.049723756906077374,
-    "st": "known",
+    "prog": 9.020448979591837,
+    "dev": 0,
+    "st": "ok",
     "f": "90,5 × 1,1 × 0,0906",
-    "known": "TK-104"
+    "known": ""
    },
    {
     "k": "ua-floor",
@@ -599,41 +599,41 @@
     "label": "Henv (atitvarų šilumos perdavimas)",
     "unit": "W/K",
     "hand": 43.71448744438485,
-    "prog": 43.265956832139956,
-    "dev": -0.010260456852331427,
-    "st": "known",
+    "prog": 43.71448744438485,
+    "dev": 0,
+    "st": "ok",
     "f": "Σ U·A + Ψ·l + angų perimetras 35,8 × 0,05",
-    "known": "TK-104"
+    "known": ""
    },
    {
     "k": "HenvA",
     "label": "Henv(A++) norminis",
     "unit": "W/K",
     "hand": 45.65810454301961,
-    "prog": 45.16310454301961,
-    "dev": -0.010841448740685449,
-    "st": "known",
+    "prog": 45.65810454301961,
+    "dev": 0,
+    "st": "ok",
     "f": "tie patys plotai su U(A++), Ψ(A++)",
-    "known": "TK-104"
+    "known": ""
    },
    {
     "k": "H",
     "label": "Bendras šilumos perdavimo koef. H",
     "unit": "W/K",
     "hand": 54.411665928432875,
-    "prog": 53.83492034018798,
-    "dev": -0.010599667891137258,
-    "st": "known",
+    "prog": 54.382450952432876,
+    "dev": -0.0005369248579601448,
+    "st": "ok",
     "f": "Htr (+0,02·Aenv) + Hve",
-    "known": "TK-104"
+    "known": ""
    },
    {
     "k": "C1",
     "label": "C1 (energinio naudingumo rodiklis)",
     "unit": "",
     "hand": 0.10210368146097097,
-    "prog": 0.10152090665729055,
-    "dev": -0.005707676700209748,
+    "prog": 0.10208985417116721,
+    "dev": -0.00013542400828165854,
     "st": "ok",
     "f": "mėnesinis balansas: QPRn / QN.PRn",
     "known": ""
@@ -643,8 +643,8 @@
     "label": "C2 (karštas vanduo)",
     "unit": "",
     "hand": 0.14927098424780727,
-    "prog": 0.1480785991798718,
-    "dev": -0.007988056580078432,
+    "prog": 0.14916811948474745,
+    "dev": -0.0006891142547104153,
     "st": "ok",
     "f": "mėnesinis PV paskirstymas",
     "known": ""
@@ -654,8 +654,8 @@
     "label": "Kers (atsinaujinanti / neatsinaujinanti)",
     "unit": "",
     "hand": 2.5933906733709695,
-    "prog": 2.6080744500374236,
-    "dev": 0.005661999488633778,
+    "prog": 2.5953318657684203,
+    "dev": 0.0007485152227094303,
     "st": "ok",
     "f": "aplinkos šiluma + PV / tinklo elektra",
     "known": ""
@@ -1262,8 +1262,8 @@
     "label": "H (Htr + Hve)",
     "unit": "W/K",
     "hand": 77.37381224363565,
-    "prog": 77.43856347563568,
-    "dev": 0.0008368623714200716,
+    "prog": 77.54137947563568,
+    "dev": 0.00216568406210084,
     "st": "ok",
     "f": "Htr (+0,02·Aenv) + Hve",
     "known": ""
@@ -1273,8 +1273,8 @@
     "label": "C1",
     "unit": "",
     "hand": 0.11942841863600559,
-    "prog": 0.1194598883144564,
-    "dev": 0.0002635024294069322,
+    "prog": 0.11942640878759453,
+    "dev": -0.00001682889578557104,
     "st": "ok",
     "f": "mėnesinis balansas",
     "known": ""
@@ -1284,8 +1284,8 @@
     "label": "Kers",
     "unit": "",
     "hand": 2.0595744614592992,
-    "prog": 2.057181840278967,
-    "dev": -0.0011617065685679232,
+    "prog": 2.0555513137430235,
+    "dev": -0.0019533878437321406,
     "st": "ok",
     "f": "aplinkos šiluma + PV / tinklo elektra",
     "known": ""
@@ -1781,11 +1781,11 @@
     "k": "V",
     "label": "Šildomas tūris V",
     "unit": "m³",
-    "hand": 347.86184000000003,
-    "prog": 347.86184,
-    "dev": -1.63408032513161e-16,
+    "hand": 357.94184,
+    "prog": 357.94184,
+    "dev": 0,
     "st": "ok",
-    "f": "rūsys × 2,5 + 1 a. × 2,8",
+    "f": "rūsys × 2,5 + 1 a. (su laiptų anga 3,6) × 2,8; STR 2.01.02:2016 7 priedo 4 p. – pagal vidinius patalpų matmenis (patikslinta TK-257, buvo 347,86)",
     "known": ""
    },
    {
@@ -1815,22 +1815,22 @@
     "label": "Grindų U·A (rūsys + 1 a. ant grunto)",
     "unit": "W/K",
     "hand": 5.208,
-    "prog": 8.688,
-    "dev": 0.6682027649769586,
-    "st": "known",
+    "prog": 5.208,
+    "dev": 0,
+    "st": "ok",
     "f": "56 × 0,048 + 40 × 0,105 × 0,6",
-    "known": "TK-112"
+    "known": ""
    },
    {
     "k": "ua-edge",
     "label": "Pamatų mazgų Ψ·l",
     "unit": "W/K",
     "hand": 4.2,
-    "prog": 2.4,
-    "dev": -0.4285714285714286,
-    "st": "known",
+    "prog": 4.200000000000012,
+    "dev": 2.749123680024197e-15,
+    "st": "ok",
     "f": "30 × 0,08 + 18 × 0,10",
-    "known": "TK-112"
+    "known": ""
    },
    {
     "k": "ua-win",
@@ -1848,55 +1848,55 @@
     "label": "Henv",
     "unit": "W/K",
     "hand": 54.800934940419125,
-    "prog": 56.480934940419125,
-    "dev": 0.030656411278868426,
-    "st": "known",
+    "prog": 54.80093494041913,
+    "dev": 1.2965887106353552e-16,
+    "st": "ok",
     "f": "Σ U·A + Ψ·l + 51,6 × 0,05",
-    "known": "TK-112"
+    "known": ""
    },
    {
     "k": "HenvA",
     "label": "Henv(A++)",
     "unit": "W/K",
     "hand": 55.88850000000001,
-    "prog": 56.0085,
-    "dev": 0.002147132236506443,
+    "prog": 55.88850000000001,
+    "dev": 0,
     "st": "ok",
     "f": "tie patys plotai su U(A++)",
-    "known": "TK-112"
+    "known": ""
    },
    {
     "k": "H",
     "label": "H (Htr + Hve)",
     "unit": "W/K",
-    "hand": 70.11961370841912,
-    "prog": 71.79961370841913,
-    "dev": 0.02395905954339695,
-    "st": "known",
+    "hand": 70.22242970841913,
+    "prog": 70.22242970841913,
+    "dev": 0,
+    "st": "ok",
     "f": "Htr (+0,02·Aenv) + Hve",
-    "known": "TK-112"
+    "known": ""
    },
    {
     "k": "C1",
     "label": "C1",
     "unit": "",
-    "hand": 0.11766076054515749,
-    "prog": 0.11861945233617176,
-    "dev": 0.008147931277788447,
+    "hand": 0.11762625857365648,
+    "prog": 0.11762625857365648,
+    "dev": 0,
     "st": "ok",
     "f": "mėnesinis balansas",
-    "known": "TK-112"
+    "known": ""
    },
    {
     "k": "Kers",
     "label": "Kers",
     "unit": "",
-    "hand": 2.10587648570568,
-    "prog": 2.078128719936555,
-    "dev": -0.013176350064912235,
-    "st": "known",
+    "hand": 2.1041113741182875,
+    "prog": 2.1041113741182875,
+    "dev": 0,
+    "st": "ok",
     "f": "aplinkos šiluma + PV / tinklo elektra",
-    "known": "TK-112"
+    "known": ""
    }
   ]
  },
@@ -2412,11 +2412,11 @@
     "label": "Gaublys: pastogės stogas (nuožulnos + sąvaros)",
     "unit": "m²",
     "hand": 90.24240687119286,
-    "prog": 110.9530849898476,
-    "dev": 0.22950050687606377,
-    "st": "known",
+    "prog": 89.88611570144059,
+    "dev": -0.003948156771359376,
+    "st": "ok",
     "f": "10 × (2 × 1,5 × √2 + 5,0) − stoglangiai 2,18",
-    "known": "TK-256"
+    "known": ""
    },
    {
     "k": "en-win",
@@ -2434,33 +2434,33 @@
     "label": "Henv = Σ U·A + Ψ",
     "unit": "W/K",
     "hand": 49.08888989038576,
-    "prog": 50.9655309280761,
-    "dev": 0.03822944543828211,
-    "st": "known",
+    "prog": 49.05660554765718,
+    "dev": -0.0006576710697811766,
+    "st": "ok",
     "f": "sienos, stogas, grindys × 0,6, langai 0,75, stoglangiai 1,1, durys 1,0, pamatai 36 × 0,10, angos × 0,05",
-    "known": "TK-256"
+    "known": ""
    },
    {
     "k": "en-Ah",
-    "label": "Šildomas plotas Ap (be < 1,6 m)",
+    "label": "Šildomas plotas Ap (su dalimis žemiau 1,6 m)",
     "unit": "m²",
-    "hand": 130.7496,
+    "hand": 138.2376,
     "prog": 138.2376,
-    "dev": 0.05726977367425981,
-    "st": "known",
-    "f": "naudingasis plotas (STR 2.01.02 – šildomų patalpų naudingasis plotas)",
-    "known": "TK-257"
+    "dev": 0,
+    "st": "ok",
+    "f": "Σ grynųjų plotų (be laiptų angos) su < 1,6 m dalimis: STR 2.01.02:2016 7 priedo 3 p. – „apskaičiuojamas pagal vidinius pastato matmenis … visų šildomų pastato patalpų grindų plotų suma“, 1,6 m ribos nėra (patikslinta TK-257, buvo 130,75 – naudingasis plotas)",
+    "known": ""
    },
    {
     "k": "en-V",
     "label": "Šildomas tūris (pastogėje – po nuožulnomis)",
     "unit": "m³",
     "hand": 360.12072,
-    "prog": 366.93912,
-    "dev": 0.01893365091572625,
-    "st": "known",
+    "prog": 360.02870509695396,
+    "dev": -0.00025551127145932983,
+    "st": "ok",
     "f": "1 a. 71,15 × 2,8 + pastogė ∫ lubų aukščio × ilgio",
-    "known": "TK-257"
+    "known": ""
    },
    {
     "k": "cls",
