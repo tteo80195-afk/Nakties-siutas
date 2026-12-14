@@ -175,6 +175,33 @@ const shotArg = process.argv.indexOf('--shot');
     await pg.screenshot({ path: process.argv[shotArg + 1] || 'katgfx-plyteles.png', fullPage: true });
   }
   await pg.evaluate(() => window._keep && window._keep.dispose());
+
+  // Vizualinė patikra (pavyzdinio katalogo prekės): laminato sandūros, „akmens masė“ su medžio imitacija, mikrocementas, kamštis, šešiakampės, penny
+  const vq = await pg.evaluate(() => {
+    const K = N.KatGfx, T = K.TileGfx, lum = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+    const it = (cat, sub, name, dims, color, material) => K.normalize({ id: 'VQ-' + name, cat, sub, name, dims, color, material });
+    const lam = it('grindys', 'laminatas', 'Laminatas „Natūralus ąžuolas“ 8 mm AC4', '1380×193×8', '#b8925c', 'laminatas, ąžuolo imitacija, matinis');
+    // kiekviena lentų eilės išilginė sandūra matoma: eilučių vid. šviesumo įdubos (≥ 3) ties kas 193 mm
+    const S = 256, d = pix(lam, S), row = []; for (let y = 0; y < S; y++) { let m = 0; for (let x = 0; x < S; x++) m += lum(d, (y * S + x) * 4); row.push(m / S); }
+    // sandūros eilutė: ≥ 60 % pločio pikselių tamsesni už pikselius 2 px aukščiau ir žemiau (gretimos eilutės sujungiamos)
+    let dips = 0, prev = false; for (let y = 2; y < S - 2; y++) { let c = 0; for (let x = 0; x < S; x++) { const l = lum(d, (y * S + x) * 4); if (l < lum(d, ((y - 2) * S + x) * 4) - 5 && l < lum(d, ((y + 2) * S + x) * 4) - 5) c++; } const on = c / S >= 0.6; if (on && !prev) dips++; prev = on; }
+    // galų sandūros ne tamsesnės už išilgines (nėra pavienių tamsių brūkšnių): tamsiausias pikselis viso vaizdo ≥ tamsiausio išilginės sandūros eilutėje − 25
+    const expectRows = Math.floor(1200 / 193);
+    const tiles = [it('plytelės', 'grindų plytelės', 'Plytelė „Ąžuolo lenta“ 20×120', '200×1200×9', '#b8925c', 'akmens masė, medžio imitacija, struktūrinė, siūlė 2 mm ruda'),
+      it('grindys', 'mikrocementas', 'Mikrocemento grindų sistema „Šviesiai pilka“', '1000×1000×3', '#bdb8b0', 'mikrocementas, matinis, lakuotas'),
+      it('grindys', 'kamštinė danga', 'Kamštinė grindų danga „Natūrali“', '905×295×10', '#c49a6c', 'kamštis, lakuotas'),
+      it('plytelės', 'šešiakampės', 'Šešiakampė plytelė „Korys“ balta 20×23', '200×230×9', '#f0eee8', 'akmens masė, matinė, šešiakampis, siūlė 3 mm pilka'),
+      it('plytelės', 'mozaika', 'Mozaika keraminė „Penny“ apskrita', '300×300×6', '#e8e3d8', 'keramika, matinė, mozaika apskritimai ø20, siūlė 2 mm pilka')].map((x) => { const P = T.params(x); return { name: x.name, kind: P.kind, surface: P.surface, pattern: P.pattern, joint: P.joint, type: P.type }; });
+    // mikrocementas: nėra tiesių siūlių – stulpelių ir eilučių vid. šviesumo šuoliai maži
+    const mc = pix(K.normalize({ id: 'VQ-mc', cat: 'grindys', sub: 'mikrocementas', name: 'Mikrocemento grindys', dims: '1000×1000×3', color: '#bdb8b0', material: 'mikrocementas' }), S);
+    let jump = 0; const col = []; for (let x = 0; x < S; x++) { let m = 0; for (let y = 0; y < S; y++) m += lum(mc, (y * S + x) * 4); col.push(m / S); } for (let x = 1; x < S; x++) jump = Math.max(jump, Math.abs(col[x] - col[x - 1]));
+    return { dips, expectRows, tiles, jump };
+  });
+  chk(vq.dips >= vq.expectRows - 1, `laminatas: matomos visos išilginės lentų sandūros (${vq.dips} įdubos, tikėtina ≈ ${vq.expectRows})`, vq);
+  chk(vq.tiles[0].kind === 'wood' && vq.tiles[0].surface === 'wood', '„akmens masė, medžio imitacija“ – medžio paviršius (ne akmuo)', vq.tiles[0]);
+  chk(vq.tiles[1].type === 'seamless' && vq.tiles[1].surface === 'concrete' && vq.tiles[1].joint === 0 && vq.jump < 4, `mikrocementas – vientisa danga be siūlių (didž. stulpelių šuolis ${vq.jump.toFixed(1)})`, vq.tiles[1]);
+  chk(vq.tiles[2].type === 'cork' && vq.tiles[2].surface === 'cork' && vq.tiles[2].kind !== 'wood', 'kamštinė danga – kamščio tekstūra, ne medžio lentos', vq.tiles[2]);
+  chk(vq.tiles[3].pattern === 'hex' && vq.tiles[4].pattern === 'penny', 'šešiakampės ir „penny“ mozaika – atitinkamas raštas', vq.tiles.slice(3));
   chk(errs.length === 0, 'naršyklės klaidų nėra', errs.slice(0, 5));
   await b.close(); srv.close();
   console.log(`\nKatGfx plytelės ir grindys: ${ok} ✓, ${bad} ✗`);

@@ -167,6 +167,40 @@ const VARIANTS = [
     c128.getContext('2d').getImageData(0, 0, 1, 1);
     res.ms = (performance.now() - t1) / (rounds * all.length);
     res.perCat = Object.fromEntries(Object.entries(per).map(([k, v]) => [k, +(v.reduce((a, x) => a + x, 0) / v.length).toFixed(2)]));
+    // ---- Vizualinė patikra (pavyzdinio katalogo prekės)
+    const L8 = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+    const px = (it, S = 128) => draw(it, S).getContext('2d').getImageData(0, 0, S, S).data;
+    { // praustuvas su anga maišytuvui: matomas ne tik maišytuvas – plataus kontūro / šešėlio linija su kontrastu fonui
+      const it = mk({ id: 'SAN-005', cat: 'Santechnika', sub: 'praustuvas', name: 'Praustuvas 600 su anga maišytuvui', dims: '600×170×460', color: '#f4f4f1', material: 'keramika, balta' });
+      const d = px(it); let ext = 0, minD = 0;
+      for (let y = 8; y < 77; y++) { const bg = L8(d, (y * 128 + 2) * 4); let x0 = 999, x1 = -1; for (let x = 4; x < 124; x++) { const dl = bg - L8(d, (y * 128 + x) * 4); if (dl > 25) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } minD = Math.max(minD, dl); } if (x1 > x0) ext = Math.max(ext, x1 - x0); }
+      res.basin = { ext, minD: Math.round(minD) };
+    }
+    { // virtuvinė plautuvė: metalo spalvos (neutralūs vidutinio šviesumo) pikseliai, ne balta keramika
+      const it = mk({ id: 'SAN-020', cat: 'Santechnika', sub: 'plautuvė', name: 'Virtuvinė plautuvė 780×500 nerūdijantis plienas', dims: '780×200×500', color: '#c9ccd1', material: 'nerūdijantis plienas, šlifuotas' });
+      const d = px(it); let met = 0; for (let i = 0; i < d.length; i += 4) { const l = L8(d, i), sat = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); if (l > 70 && l < 200 && sat < 18) met++; }
+      const wall = mk(Object.assign({}, { id: 'SAN-020', cat: 'Santechnika', sub: 'praustuvas', name: 'Praustuvas', dims: '780×200×500', color: '#c9ccd1', material: 'nerūdijantis plienas, šlifuotas' }));
+      res.sink = { metalFrac: +(met / (128 * 128)).toFixed(3), differsFromBasin: hashOf(draw(it)) !== hashOf(draw(wall)) };
+    }
+    { // chromuotas žalvaris – chromo (neutrali) spalva, ne žalvario geltona
+      const it = mk({ id: 'SAN-012', cat: 'Santechnika', sub: 'maišytuvas', name: 'Praustuvo maišytuvas chromas', dims: '50×160×120', color: '#c9ccd1', material: 'žalvaris, chromuotas' });
+      const d = px(it); let rb = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (L8(d, i) < 190) { rb += d[i] - d[i + 2]; n++; } res.chrome = { rMinusB: +(rb / Math.max(1, n)).toFixed(1), n };
+    }
+    // baldai: matmenys P×A×G (kaip pavyzdiniame kataloge) – aukšta spinta / lentyna / kėdė stovi, o ne guli
+    const bbox = (it) => { const d = px(it), bg = (y) => L8(d, (y * 128 + 1) * 4); let x0 = 128, x1 = 0, y0 = 128, y1 = 0; for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const i = (y * 128 + x) * 4; if (Math.abs(L8(d, i) - bg(y)) > 45) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } } return { w: x1 - x0, h: y1 - y0 }; };
+    res.furn = [
+      ['BAL-017', 'lentyna', 'Lentyna „Kopėčios“ 5 lentynos', '800×1800×350', '#1d1d1f', 'metalas, juodas'],
+      ['BAL-007', 'kėdė', 'Valgomojo kėdė minkšta „Aksomas“ terakota', '500×830×560', '#b5653f', 'aksomas, metalinės kojos'],
+      ['BAL-008', 'kėdė', 'Baro kėdė „Aukšta“ juoda', '420×1000×450', '#1d1d1f', 'metalas, juodas matinis'],
+      ['T-SP', 'spintos', 'Spinta', '1000×600×2100', '#5a4a3a', 'MDF'], // P×G×A tvarka taip pat atpažįstama
+    ].map(([id, sub, name, dims, color, material]) => Object.assign({ id }, bbox(mk({ id, cat: 'Baldai', sub, name, dims, color, material }))));
+    { // sodas: pavėsinė – ne vazonas (be augalo žalumos); terasos lentos – visas laukas lentų spalvos
+      const pg2 = mk({ id: 'SOD-006', cat: 'Sodas', sub: 'pavėsinė', name: 'Pavėsinė „Pergolė“ 3000×3000', dims: '3000×2400×3000', color: '#383e42', material: 'aliuminis, antracitas, lamelės' });
+      const d = px(pg2); let green = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 1] > d[i] + 25 && d[i + 1] > d[i + 2] + 10) green++;
+      const dk = mk({ id: 'SOD-007', cat: 'Sodas', sub: 'terasos lentos', name: 'Kompozitinės terasos lentos 145×22', dims: '4000×145×22', color: '#7d5b3e', material: 'kompozitas, ruda, rievėta' });
+      const a = avg(draw(dk), 0, 0, 128, 128), e = K.hexToRgb(dk.hex);
+      res.garden = { pergolaGreen: green, deck: a.map(Math.round), deckD: Math.max(...a.map((v, i) => Math.abs(v - e[i]))) };
+    }
     res.errors = errors;
     return res;
   }, VARIANTS);
@@ -195,6 +229,11 @@ const VARIANTS = [
   chk(r.det.every((d) => d.diffColor), 'Kita spalva → kitas vaizdas', r.det);
   chk(r.det.filter((d) => d.diffId).length >= 3, 'Kitas ID → kitokia variacija (bent dalyje šablonų)', r.det);
   chk(r.ms <= 4, `Greitis: ${r.ms.toFixed(2)} ms / miniatiūra 128 px (≤ 4)`, r.perCat);
+  chk(r.basin.ext >= 40 && r.basin.minD >= 40, `Praustuvas „su anga maišytuvui“ – matomas praustuvo kontūras (plotis ${r.basin.ext} px, kontrastas ${r.basin.minD})`, r.basin);
+  chk(r.sink.metalFrac >= 0.06 && r.sink.differsFromBasin, `Virtuvinė plautuvė – metalo spalvos dubuo stalviršyje (${(r.sink.metalFrac * 100).toFixed(1)} % metalo pikselių)`, r.sink);
+  chk(r.chrome.n > 30 && r.chrome.rMinusB < 12, `Chromuotas maišytuvas – chromo, ne žalvario spalvos (R−B ${r.chrome.rMinusB})`, r.chrome);
+  chk(r.furn.every((f) => f.h > f.w * 0.95), 'Lentyna, kėdės, spinta – aukštesnės nei platesnės (matmenys P×A×G ir P×G×A)', r.furn);
+  chk(r.garden.pergolaGreen < 20 && r.garden.deckD <= 40, `Pavėsinė be vazono augalo (${r.garden.pergolaGreen} žalių px); terasos lentos – lentų spalva (±${r.garden.deckD.toFixed(0)})`, r.garden);
   chk(r.errors.length === 0 && errs.length === 0, 'Be klaidų konsolėje', { e: r.errors, p: errs });
   console.log('Kategorijų vid. ms:', JSON.stringify(r.perCat), '· kambario peržiūra:', r.detailMs.toFixed(0), 'ms');
   for (const o of out) console.log((o.ok ? '  ✓ ' : '  ✗ KLAIDA: ') + o.name + (o.ok ? '' : ' ' + o.info));

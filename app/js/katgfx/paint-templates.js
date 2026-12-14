@@ -48,6 +48,7 @@
   const metalOf = (it, def) => {
     const t = txt(it);
     if (/juod|black|matt?inė juod|grafit/.test(t)) return { base: '#2b2b2e', hi: '#5a5a60', lo: '#141416' };
+    if (/chrom/.test(t)) return { base: '#bfc3c8', hi: '#ffffff', lo: '#6d7178' }; // chromuotas žalvaris – chromo spalvos
     if (/žalvar|brass|aukso|auksin|gold|bronz/.test(t)) return { base: '#b8924a', hi: '#f0d896', lo: '#7a5a22' };
     if (/vari|copper/.test(t)) return { base: '#b06f48', hi: '#eab08a', lo: '#6e3d22' };
     if (/nerūd|šlifuot|brushed|inox/.test(t)) return { base: '#a8abb0', hi: '#d9dbde', lo: '#75787d' };
@@ -275,10 +276,24 @@
     studio(ctx, s, R);
     const t = txt(it), D0 = dimsOf(it), m = metalOf(it), cer = col(it, CERAMIC);
     const isMetalItem = /maišytuv|čiaup|faucet|mixer|džiovintuv|rankšluosč/.test(t);
-    if (/maišytuv|čiaup|faucet|mixer|dušo sistem|dušo kompl/.test(t)) {
+    const basinItem = /praustuv|plautuv|kriaukl|basin|sink/.test(it.sub + ' ' + it.name.split(/\s+su\s+/)[0].toLowerCase()) && !/maišytuv/.test(it.sub);
+    if (/plautuv|kriaukl|kitchen sink/.test(t) && basinItem) return kitchenSink(ctx, it, s, R, m);
+    if (!basinItem && /maišytuv|čiaup|faucet|mixer|dušo sistem|dušo kompl/.test(t)) {
       const kind = /virtuv|kitchen|aukšt/.test(t) ? 'high' : /dušo|vonios|sienin|potinkin/.test(t) ? 'wall' : 'basin';
       const H = dv(D0.h, kind === 'high' ? 380 : kind === 'wall' ? 220 : 170), W = dv(D0.w, kind === 'wall' ? 300 : 150);
       const F = fitFront(s, Math.max(W, H * 0.6), H, 0.7);
+      if (kind === 'wall' && /lietaus|stov|kolon|rain/.test(t)) { // dušo stovas: vamzdis, lietaus galva viršuje, termostatinis maišytuvas apačioje
+        wallTile(ctx, s, s * 0.95);
+        const Hc = Math.max(dv(D0.h !== D0.w ? D0.h : 0, 1100), 900), Dh = dv(D0.w, 250), Fc = fitFront(s, Math.max(Dh * 1.6, Hc * 0.5), Hc * 1.12, 0.82, 0.92), kc = Fc.k, cx = s * 0.42, by = Fc.y0, top = by - Hc * kc, pw = Math.max(2, 22 * kc);
+        ctx.fillStyle = metalGrad(ctx, m, cx - pw, 0, cx + pw, 0); ctx.fillRect(cx - pw / 2, top, pw, Hc * kc); // vamzdis
+        ctx.fillRect(cx, top, Dh * kc * 0.75, pw); // gembė
+        const hx = cx + Dh * kc * 0.75; ctx.fillStyle = metalGrad(ctx, m, hx - Dh * kc / 2, 0, hx + Dh * kc / 2, 0); ctx.beginPath(); ell(ctx, hx, top + pw * 1.6, Dh * kc / 2, Math.max(2, Dh * kc * 0.09), 0, 0, 6.3); ctx.fill(); // lietaus galva
+        ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(hx - Dh * kc / 2, top + pw * 1.6, Dh * kc, Math.max(1, pw * 0.3));
+        const my = by - Hc * kc * 0.12; ctx.fillStyle = metalGrad(ctx, m, 0, my - pw, 0, my + pw); rrect(ctx, cx - Dh * kc * 0.55, my - pw * 1.1, Dh * kc * 1.1, pw * 2.2, pw); ctx.fill(); // termostatas
+        ctx.fillStyle = m.lo; [-0.42, 0.42].forEach((f) => { ctx.beginPath(); arc(ctx, cx + Dh * kc * f, my, pw * 1.3, 0, 6.3); ctx.fill(); });
+        ctx.fillStyle = metalGrad(ctx, m, 0, 0, pw * 3, 0); rrect(ctx, cx + pw * 1.5, by - Hc * kc * 0.62, pw * 1.3, Hc * kc * 0.2, pw * 0.6); ctx.fill(); // rankinis dušas
+        return;
+      }
       if (kind === 'wall') {
         wallTile(ctx, s, s * 0.95);
         const cx = s / 2, cy = s * 0.5, r = Math.max(4, W * F.k * 0.35);
@@ -329,7 +344,7 @@
       if (!panel) { const hd = P(W * 0.55, 0, z0 + ht * 0.5); ctx.fillStyle = m.base; ctx.fillRect(hd[0], hd[1] - 150 * P.k, Math.max(1.5, 14 * P.k), 300 * P.k); }
       return;
     }
-    if (/vonia|vonios|bath/.test(t)) {
+    if (/vonia|vonios|bath/.test(t) && !/spintel|bald|vanity|praustuv/.test(t)) {
       const free = /laisvai|ovali|freestand|pastatom/.test(t);
       const W = dv(D0.w, free ? 1700 : 1700), H = dv(D0.h, free ? 600 : 560), Dd = dv(D0.d, 750);
       if (free) {
@@ -412,10 +427,40 @@
     ctx.fillStyle = m.base; ctx.fillRect(cx - Math.max(1.5, 16 * k), top + Hb * k, Math.max(3, 32 * k), 260 * k); ctx.fillRect(cx - 60 * k, top + Hb * k + 250 * k, 60 * k, Math.max(2, 24 * k));
     shadow(ctx, cx, top + Hb * k + 4, w * 0.5, Math.max(2, s * 0.025), 0.15);
     ctx.beginPath(); ctx.moveTo(cx - w / 2, top); ctx.lineTo(cx + w / 2, top); ctx.bezierCurveTo(cx + w / 2, top + Hb * k * 0.8, cx + w * 0.3, top + Hb * k, cx, top + Hb * k); ctx.bezierCurveTo(cx - w * 0.3, top + Hb * k, cx - w / 2, top + Hb * k * 0.8, cx - w / 2, top); ctx.closePath();
-    ctx.fillStyle = ceramicFill(ctx, cer, cx - w / 2, top, w, Hb * k); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.15)'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = K.shade(cer, 0.2); ctx.fillRect(cx - w / 2 - 2, top - 3, w + 4, 4);
+    // šviesus praustuvas ant šviesaus fono: šešėlis ant sienos ir aiškus kontūras, kad forma matytųsi
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = Math.max(2, s * 0.03); ctx.shadowOffsetY = Math.max(1, s * 0.012);
+    ctx.fillStyle = ceramicFill(ctx, cer, cx - w / 2, top, w, Hb * k); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = K.lum(cer) > 0.6 ? 'rgba(60,62,66,0.55)' : 'rgba(0,0,0,0.3)'; ctx.lineWidth = Math.max(1, s / 200); ctx.stroke();
+    ctx.fillStyle = K.shade(cer, 0.2); ctx.fillRect(cx - w / 2 - 2, top - 3, w + 4, 4); ctx.strokeRect(cx - w / 2 - 2, top - 3, w + 4, 4);
     faucetShape(ctx, cx, top - 2, 160 * k, k, m, 'basin');
     void wallh; void isMetalItem;
+  }
+  /** Virtuvinė plautuvė: įleista į stalviršį (vaizdas iš viršaus kampu), metalo arba granito spalvos dubuo, aukštas maišytuvas. */
+  function kitchenSink(ctx, it, s, R, m) {
+    const t = txt(it), D0 = dimsOf(it), W = dv(D0.w, 780), Dd = dv(D0.d || (D0.h > 300 ? D0.h : 0), 500), depth = dv(D0.d ? D0.h : 0, 200);
+    const metal = /nerūd|plien|inox|steel|metal/.test(t) || R.matClass(it.material) === 'metal';
+    const sm = metal ? (given(it) ? { base: it.hex, hi: K.shade(it.hex, 0.55), lo: K.shade(it.hex, -0.4) } : { base: '#a8abb0', hi: '#e2e4e7', lo: '#6f7277' }) : { base: col(it, '#3a3a3c'), hi: K.shade(col(it, '#3a3a3c'), 0.25), lo: K.shade(col(it, '#3a3a3c'), -0.3) };
+    const CW = W * 1.4, CD = Math.max(Dd * 1.2, 600), P = projFor(s, CW, CD, 380, 0.9), x0 = (CW - W) / 2, y0 = (CD - Dd) / 2 - 40, TH = 40;
+    // stalviršis (šviesus akmuo / laminatas) ir spintelės priekis
+    box(ctx, P, R, 0, 0, 0, CW, CD, 340, { hex: '#d8d3ca', kind: 'matt' });
+    box(ctx, P, R, 0, 0, 340, CW, CD, TH, { hex: '#efece6', kind: 'stone' });
+    const Z = 340 + TH, q = (x, y) => P(x, y, Z);
+    // plautuvės rėmas (metalas) ir dubuo
+    poly(ctx, [q(x0, y0), q(x0 + W, y0), q(x0 + W, y0 + Dd), q(x0, y0 + Dd)]);
+    const a = q(x0, y0 + Dd), b = q(x0 + W, y0);
+    ctx.fillStyle = metalGrad(ctx, sm, a[0], a[1], b[0], b[1]); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+    const bw = W * (/dviej|2 dub|double/.test(t) ? 0.42 : 0.6), bx = x0 + 50, by0 = y0 + 50, bd = Dd - 100, ins = Math.min(depth, 220) * 0.55;
+    poly(ctx, [q(bx, by0), q(bx + bw, by0), q(bx + bw, by0 + bd), q(bx, by0 + bd)]);
+    const g = ctx.createLinearGradient(q(bx, by0 + bd)[0], q(bx, by0 + bd)[1] - ins * P.k, q(bx + bw, by0)[0], q(bx + bw, by0)[1]);
+    g.addColorStop(0, K.shade(sm.base, -0.35)); g.addColorStop(0.55, sm.base); g.addColorStop(1, K.shade(sm.base, -0.15)); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.stroke();
+    // vidinė galinė sienelė (gylis)
+    const p1 = q(bx, by0 + bd), p2 = q(bx + bw, by0 + bd); ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(p1[0], p1[1], p2[0] - p1[0], Math.max(2, ins * P.k * 0.5));
+    const dr = q(bx + bw / 2, by0 + bd / 2); ctx.fillStyle = sm.lo; ctx.beginPath(); ell(ctx, dr[0], dr[1] + ins * P.k * 0.2, Math.max(2, 32 * P.k), Math.max(1, 14 * P.k), 0, 0, 6.3); ctx.fill();
+    // nuvarvėjimo zona – grioveliai
+    if (!/dviej|double/.test(t)) { ctx.strokeStyle = sm.lo; ctx.lineWidth = Math.max(0.6, s / 300); for (let i = 1; i < 6; i++) { const xx = bx + bw + 30 + (i * (W - bw - 110)) / 6, c1 = q(xx, by0 + 30), c2 = q(xx, by0 + bd - 30); ctx.beginPath(); ctx.moveTo(c1[0], c1[1]); ctx.lineTo(c2[0], c2[1]); ctx.stroke(); } }
+    // maišytuvas už dubens
+    const fm = /juod|black/.test(t) ? metalOf(it) : { base: '#bfc3c8', hi: '#ffffff', lo: '#6d7178' }, fb = q(bx + bw / 2, y0 + Dd - 25);
+    faucetShape(ctx, fb[0] - 0.22 * 300 * P.k, fb[1], 300 * P.k, P.k, fm, 'high');
   }
   function mirror(ctx, it, s, R, led) {
     const D0 = dimsOf(it), W = dv(D0.w, 600), H = dv(D0.h, D0.round ? W : 800), F = fitFront(s, W, H, 0.74, 0.5 + (H / Math.max(W, H)) * 0.37);
@@ -502,8 +547,11 @@
     if (type === 'lounger') return lounger(ctx, it, s, R);
     studio(ctx, s, R);
     const def = DEF[type] || DEF.dresser, D0 = dimsOf(it);
-    // dims: w × d × h (baldams įprasta P×G×A); jei pateikti tik du – w × h
-    const W = dv(D0.w, def[0]), Dd = D0.d ? dv(D0.h, def[1]) : D0.round && D0.w ? D0.w : def[1], H = D0.d ? D0.d : dv(D0.h !== D0.w ? D0.h : 0, def[2]);
+    // dims: trys skaičiai gali būti P×G×A arba P×A×G (katalogai rašo abiem būdais) – parenkama tvarka, artimesnė tipo įprastiems matmenims;
+    // jei pateikti tik du – w × h
+    const W = dv(D0.w, def[0]);
+    let Dd = D0.d ? dv(D0.h, def[1]) : D0.round && D0.w ? D0.w : def[1], H = D0.d ? D0.d : dv(D0.h !== D0.w ? D0.h : 0, def[2]);
+    if (D0.d && D0.h) { const L = Math.log, eA = Math.abs(L(D0.h / def[1])) + Math.abs(L(D0.d / def[2])), eB = Math.abs(L(D0.d / def[1])) + Math.abs(L(D0.h / def[2])); if (eB < eA) { Dd = D0.d; H = D0.h; } }
     const t = txt(it), mc = R.matClass(it.material);
     const defCol = { sofa: '#8a8f94', armchair: '#b7a48a', chair: '#c9b28c', table: '#b8925c', desk: '#e9e6df', wardrobe: '#efede8', dresser: '#d9cdb8', bed: '#9aa3a8', shelf: '#b8925c', tv: '#3b3c3f', lounger: '#a88b64', bench: '#a88b64' }[type];
     const sf = surf(it, defc(it, defCol)), legCol = /juod|metal|plien/.test(t) ? DARK : mc === 'wood' || sf.kind === 'wood' ? K.shade(sf.hex, -0.3) : '#6b5a46';
@@ -759,12 +807,14 @@
   function garden(ctx, it, s, R) {
     const t = txt(it), D0 = dimsOf(it), r = R.rng, mc = R.matClass(it.material);
     if (/trinkel|grindini|plytel|plokšt.*(takui|tak)|paving/.test(t)) return paving(ctx, it, s, R);
+    if (/teras\S* lent|terasin|deck/.test(t)) return decking(ctx, it, s, R);
     if (/gult|šezlong|lounger/.test(t)) return lounger(ctx, it, s, R);
     if (/kėdė|kede|fotel|chair/.test(t)) return furnitureDraw(ctx, it, s, R, /fotel/.test(t) ? 'armchair' : 'chair');
     if (/suol|bench/.test(t)) return furnitureDraw(ctx, it, s, R, 'bench');
     if (/stal|table/.test(t)) return furnitureDraw(ctx, it, s, R, 'table');
     if (/sofa|baldų kompl|komplekt/.test(t)) return furnitureDraw(ctx, it, s, R, 'sofa');
     studio(ctx, s, R, '#eef2ee', '#dfe5dc');
+    if (/pavėsin|pergol|gazebo/.test(t)) return pergola(ctx, it, s, R);
     if (/šiltnam|greenhouse/.test(t)) {
       const W = dv(D0.w, 3000), Dd = dv(D0.h !== D0.w ? D0.h : 0, 2000), H = dv(D0.d, 2200), P = projFor(s, W, Dd, H * 1.0, 0.8), wall = H * 0.62;
       shadowUnder(ctx, P, R, 0.2);
@@ -835,12 +885,44 @@
     const W = dv(D0.w, 500), H = dv(D0.h !== D0.w ? D0.h : 0, 450), F = fitFront(s, W * 1.3, H * 1.6, 0.8, 0.9), k = F.k, cx = s / 2, by = F.y0, hex = col(it, mc === 'concrete' ? '#a3a19c' : '#b5643f');
     shadow(ctx, cx, by, W * k * 0.7, s * 0.035, 0.32);
     plant(ctx, R, cx, by - H * k * 0.95, W * k * 1.3, H * k * 0.7, null, 'bush');
-    if (/kvadrat|stačiakamp|square|lovel/.test(t)) { const P = projFor(s, W, W * 0.8, H, 0.6); box(ctx, P, R, 0, 0, 0, W, W * 0.8, H, { hex, kind: mc === 'wood' ? 'wood' : 'matt' }); }
+    if (/kvadrat|stačiakamp|square|lovel|kub|cube/.test(t)) { const P = projFor(s, W, /kub|cube/.test(t) ? W : W * 0.8, H, 0.6); box(ctx, P, R, 0, 0, 0, W, W * 0.8, H, { hex, kind: mc === 'wood' ? 'wood' : 'matt' }); }
     else lathe(ctx, cx, by, W * k, H * k, [[0, 0.7], [0.88, 1], [1, 1.04]], hex, mc === 'gloss' ? 'gloss' : 'concrete');
+  }
+  /** Terasos lentos: lentų eilės su grioveliais (vaizdas iš viršaus), ilgis – išilgai. */
+  function decking(ctx, it, s, R) {
+    const t = txt(it), D0 = dimsOf(it), hex = defc(it, '#7d5b3e'), r = R.rng, ds = [D0.w, D0.h, D0.d].filter((v) => v > 0).sort((a, b) => b - a);
+    const L = ds[0] || 4000, Wb = ds.length >= 2 ? (ds.length === 3 ? ds[1] : ds[1]) : 145, k = s / 1400, bw = Math.max(4, Wb * k), gap = Math.max(1, 6 * k), grooved = /rievėt|griovel|rievė/.test(t);
+    ctx.fillStyle = K.shade(hex, -0.6); ctx.fillRect(0, 0, s, s);
+    for (let y = 0, row = 0; y < s; y += bw + gap, row++) {
+      let x = -r() * L * k;
+      while (x < s) { const len = L * k; ctx.save(); ctx.beginPath(); ctx.rect(x, y, len - gap, bw); ctx.clip();
+        if (/kompoz|wpc|plastik/.test(t)) { ctx.fillStyle = K.shade(hex, (r() - 0.5) * 0.12); ctx.fillRect(x, y, len, bw); } else R.wood(ctx, x, y, len, bw, K.shade(hex, (r() - 0.5) * 0.12), r, 0.5);
+        if (grooved) { ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = Math.max(0.5, s / 400); for (let g = 1; g < 6; g++) { const yy = y + (g * bw) / 6; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + len, yy); ctx.stroke(); } }
+        ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(x, y, len, Math.max(1, bw * 0.12)); ctx.restore(); x += len; }
+    }
+    const g = ctx.createLinearGradient(0, 0, s, s); g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(1, 'rgba(0,0,0,0.14)'); ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+  }
+  /** Pavėsinė / pergolė: keturi stulpai, rėmas ir stogo lamelės (įstrižinė projekcija). */
+  function pergola(ctx, it, s, R) {
+    const D0 = dimsOf(it), W = dv(D0.w, 3000), H = dv(D0.d ? D0.h : 0, 2500), Dd = dv(D0.d || (D0.h !== D0.w ? D0.h : 0), 3000), hex = col(it, '#3a3d42');
+    const P = projFor(s, W, Dd, H, 0.8), sf = { hex, kind: R.matClass(it.material) === 'wood' ? 'wood' : 'metal' }, pw = Math.max(90, W * 0.035), bh = Math.max(150, H * 0.08);
+    shadowUnder(ctx, P, R, 0.22);
+    const post = (x, y) => box(ctx, P, R, x, y, 0, pw, pw, H - bh, sf, { noGrain: true });
+    post(0, Dd - pw); post(W - pw, Dd - pw);
+    box(ctx, P, R, 0, Dd - pw, H - bh, W, pw, bh, sf, { noGrain: true }); // galinė sija
+    box(ctx, P, R, 0, 0, H - bh, pw, Dd, bh, sf, { noGrain: true }); // kairė sija
+    const n = Math.max(6, Math.round(Dd / 220)), lw = (Dd - 2 * pw) / n;
+    for (let i = 0; i < n; i++) box(ctx, P, R, pw, Dd - pw - (i + 1) * lw + lw * 0.2, H - bh * 0.7, W - 2 * pw, lw * 0.6, bh * 0.45, { hex: K.shade(hex, 0.12), kind: sf.kind }, { noGrain: true }); // lamelės
+    box(ctx, P, R, W - pw, 0, H - bh, pw, Dd, bh, sf, { noGrain: true }); // dešinė sija
+    post(0, 0); post(W - pw, 0);
+    box(ctx, P, R, 0, 0, H - bh, W, pw, bh, sf, { noGrain: true }); // priekinė sija
   }
   function lounger(ctx, it, s, R) { // gultas: žema rėmo plokštuma su pakeltu atlošu
     studio(ctx, s, R);
-    const D0 = dimsOf(it), W = dv(D0.w, 700), L = dv(D0.h !== D0.w ? D0.h : 0, 1900), H = dv(D0.d, 400), sf = surf(it, col(it, '#a88b64'));
+    const D0 = dimsOf(it), sf = surf(it, col(it, '#a88b64'));
+    // ilgiausias matmuo – ilgis, trumpiausias – aukštis (gulto matmenys rašomi įvairia tvarka)
+    const ds = [D0.w, D0.h !== D0.w ? D0.h : 0, D0.d].filter((v) => v > 0).sort((a, b) => b - a);
+    const L = ds.length >= 2 ? ds[0] : dv(ds[0], 1900), W = ds.length === 3 ? ds[1] : 700, H = ds.length === 3 ? Math.min(ds[2], 500) : 400;
     const P = projFor(s, L, W, H + 500); shadowUnder(ctx, P, R);
     leg(ctx, P, R, 60, W - 100, H - 60, 50, K.shade(sf.hex, -0.3)); leg(ctx, P, R, L - 110, W - 100, H - 60, 50, K.shade(sf.hex, -0.3));
     box(ctx, P, R, L * 0.3, 0, H - 60, L * 0.7, W, 60, sf);
