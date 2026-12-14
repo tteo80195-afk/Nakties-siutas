@@ -4,7 +4,10 @@
 //  3. Kiekvieno įrašo €/m² = N.Core.PriceBook (m + d) × mult programoje; kodai yra kainyne.
 //  4. 3D: skenuotas rinkinys ir pakartojimas imami iš medžiagos įrašo (pavyzdinės medžiagos): userData.scan = pbr.set, worldMM = repeatMM.
 //  5. 15 stilių per paletes: N.applyStyle su styleOf(paletė) duoda tą patį projektą kaip N.applyStyle(stilius) – 3 šablonai.
-//  6. R-MAT-COMPLEX-INSUL programoje: šablono išorės rinkinys + FAS-01 apdaila → block; API fasadui ir produktams.
+//  6. R-MAT-COMPLEX-INSUL programoje (N.Core.Rules): šablono išorės rinkinys + FAS-01 apdaila → block; API fasadui ir produktams.
+//  7. UI: savybių skydelio medžiagų parinkiklis (app/js/mat-picker.js) – variantai pagal lizdą, tikras dydis, €/m² = PriceBook, licencija;
+//     pasirinkimas atnaujina projektą, sąmatą ir 3D.
+//  8. EN kalba: parinkiklio užrašai iš app/js/i18n-en.js (be lietuviškų likučių).
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
@@ -94,11 +97,98 @@ const srv = http.createServer((q, s) => {
     chk(pd && pd.top && N.MAT[pd.top.legacyId] && pd.front && pd.front.color, 'product.defaults(PAL-japandi)', pd && Object.keys(pd));
     return { fails, n: M.count, mat: Object.keys(N.MAT).length, priced, scanOk, samples: samples.length, styleRuns, tpls: tpls.length, zones };
   });
-  const fails = res.fails.concat(errs.slice(0, 5));
+  // 7. UI: medžiagų parinkiklis savybių skydelyje (grindys, sienos, lubos, fasadas, stogas) – variantai pagal lizdą, dydis, €/m², licencija;
+  //    paspaudus – projektas, sąmata ir 3D atnaujinami (tas pats N.App.commit kelias)
+  const ui = { fails: [] };
+  const U = (ok, msg, x) => { if (!ok) ui.fails.push(msg + (x !== undefined ? ' – ' + JSON.stringify(x).slice(0, 240) : '')); };
+  await pg.evaluate(() => { N.App.newFromTemplate(N.TEMPLATES.find((t) => t.id === 'seimos-100') ? 'seimos-100' : N.TEMPLATES[0].id); });
+  await pg.waitForTimeout(1500);
+  await pg.click('[data-step="finish"]').catch(() => {});
+  await pg.waitForTimeout(800);
+  const pick = await pg.evaluate(() => {
+    const A = N.App, M = N.Core.materials, r = A.p.rooms.find((q) => !N.isOutdoor(q) && (N.ROOM_TYPES[q.type] || {}).wet) || A.p.rooms.find((q) => !N.isOutdoor(q));
+    A.select({ kind: 'room', id: r.id });
+    const q = (sel) => [...document.querySelectorAll(sel)];
+    const grp = {};
+    for (const [attr, slot] of [['setfloor', 'floor'], ['setwall', 'wall.in'], ['setceil', 'ceiling'], ['settile', 'wall.in']]) {
+      const B = q(`#panel .mp [data-${attr}]`);
+      grp[attr] = { n: B.length, slotOk: B.every((b) => { const rec = M.ofLegacy(b.dataset[attr]); return rec && rec.slots.includes(slot) && b.dataset.mpId === rec.id; }) };
+    }
+    const b = q('#panel .mp [data-setfloor="fl-tile-light"]')[0];
+    const card = b ? { text: b.innerText, title: b.title } : null;
+    const priceOk = q('#panel .mp [data-setfloor]').every((x) => { const rec = M.ofLegacy(x.dataset.setfloor), v = M.pricePerM2(rec.id); return v == null || x.innerText.includes(N.fmtMoney(v)); });
+    return { room: r.id, grp, card, priceOk, want: N.fmtMoney(M.pricePerM2('MAT-FLR-TILE-60')) };
+  });
+  for (const [k, g] of Object.entries(pick.grp)) if (k !== 'settile' || g.n) U(g.n > 0 && g.slotOk, `parinkiklis ${k}: variantai iš N.Core.materials pagal lizdą`, g);
+  U(pick.card && /60×60 cm, siūlė 2 mm/.test(pick.card.text) && /CC0 · ambientCG/.test(pick.card.text) && pick.card.text.includes(pick.want), 'MAT-FLR-TILE-60 kortelė: 60×60 cm, siūlė 2 mm, CC0, €/m² = PriceBook', pick.card);
+  U(pick.card && /GRI-07/.test(pick.card.title) && /Tiles107/.test(pick.card.title), 'kortelės paaiškinimas: kodas ir šaltinis', pick.card && pick.card.title);
+  U(pick.priceOk, 'visų grindų kortelių €/m² = PriceBook');
+  // pasirinkimas: grindys → plytelės 60×60
+  const before = await pg.evaluate((rid) => {
+    const p = N.App.p, r = p.rooms.find((x) => x.id === rid), M = N.Core.materials, cur = r.floor || (N.ROOM_TYPES[r.type] || {}).floor;
+    const pc = (id) => { const x = M.ofLegacy(id); return x ? M.pricePerM2(x.id) : null; };
+    const target = ['fl-tile-light', 'fl-oak-1strip', 'fl-tile-xl-light'].find((id) => id !== cur && Math.abs((pc(id) || 0) - (pc(cur) || 0)) > 1); // kita kaina – suma turi keistis
+    return { floor: cur, target, total: N.estimate(p).total };
+  }, pick.room);
+  const target = before.target;
+  await pg.click(`#panel .mp [data-setfloor="${target}"]`);
+  await pg.waitForTimeout(1200);
+  const after = await pg.evaluate(([rid, target]) => {
+    const A = N.App, p = A.p, r = p.rooms.find((x) => x.id === rid), e = N.estimate(p), code = N.Core.materials.ofLegacy(target).build.price.code;
+    let in3d = false;
+    if (A.v3) { A.v3.rebuild(); const tex = N._matOf(target).map; A.v3.root.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.map === tex) in3d = true; }); }
+    return { floor: r.floor, total: e.total, line: e.lines.some((l) => l.id === code && l.qty > 0), v3: !!A.v3, in3d, on: !!document.querySelector(`#panel .mp [data-setfloor="${target}"].on`) };
+  }, [pick.room, target]);
+  U(after.floor === target && after.on, `paspaudus grindys = ${target} (pažymėta)`, after);
+  U(after.line && Math.abs(after.total - before.total) > 0.5, 'sąmata atnaujinta: eilutė su medžiagos kodu, suma pasikeitė', [before.total, after.total, after.line]);
+  U(!after.v3 || after.in3d, '3D: grindų paviršius su pasirinktos medžiagos tekstūra', after);
+  // fasadas ir stogas (Išorė)
+  await pg.click('[data-step="ext"]').catch(() => {});
+  await pg.waitForTimeout(1000);
+  const ext = await pg.evaluate(() => {
+    const M = N.Core.materials, q = (sel) => [...document.querySelectorAll(sel)];
+    const F = q('#panel .mp [data-facade]'), R = q('#panel .mp [data-cover]');
+    const larch = F.find((b) => b.dataset.facade === 'fac-larch-grey');
+    return { nf: F.length, nr: R.length, fOk: F.every((b) => M.ofLegacy(b.dataset.facade).slots.includes('facade')), rOk: R.every((b) => M.ofLegacy(b.dataset.cover).slots.includes('roof.cover')),
+      larch: larch ? larch.innerText : null, cur: N.App.p.exterior.facade, total: N.estimate(N.App.p).total,
+      det: ['facade', 'roof'].map((k) => { const d = document.getElementById('mp-' + k); return d ? { open: d.open, sum: d.querySelector('summary').innerText } : null; }),
+      curShort: { facade: (N.MAT[N.App.p.exterior.facade] || {}).short, roof: (N.MAT[N.App.p.roof.cover] || {}).short } };
+  });
+  U(ext.nf > 0 && ext.fOk && ext.nr > 0 && ext.rOk, 'fasado ir stogo parinkikliai: lizdai facade / roof.cover', ext);
+  U(ext.det.every((d) => d && !d.open) && ext.det[0].sum.includes(ext.curShort.facade) && ext.det[1].sum.includes(ext.curShort.roof), 'fasado ir dangos parinkikliai suskleisti (<details>), santraukoje – dabartinis pasirinkimas', ext.det);
+  U(ext.larch && /dailylentė 12 cm/.test(ext.larch) && /CC0/.test(ext.larch), 'MAT-LARCH-GREY kortelė: dailylentė 12 cm, CC0', ext.larch);
+  if (ext.cur !== 'fac-larch-grey' && ext.larch) {
+    await pg.click('[data-extab="fac"]').catch(() => {}); // Išorės kortelė „Fasadai“
+    await pg.waitForTimeout(800);
+    await pg.click('#mp-facade summary', { timeout: 10000 });
+    await pg.waitForTimeout(300);
+    await pg.click('#panel .mp [data-facade="fac-larch-grey"]', { timeout: 10000 });
+    await pg.waitForTimeout(1200);
+    const fx = await pg.evaluate(() => ({ open: !!(document.getElementById('mp-facade') || {}).open, cur: N.App.p.exterior.facade, line: N.estimate(N.App.p).lines.some((l) => l.id === 'FAS-09' && l.qty > 0), total: N.estimate(N.App.p).total }));
+    U(fx.open, 'po pasirinkimo fasado parinkiklis lieka atvertas (būsena prisimenama)', fx);
+    U(fx.cur === 'fac-larch-grey' && fx.line && Math.abs(fx.total - ext.total) > 0.5, 'fasadas → maumedis: sąmatoje FAS-09, suma pasikeitė', fx);
+  }
+  ui.summary = `grindys ${pick.grp.setfloor.n}, sienos ${pick.grp.setwall.n}, lubos ${pick.grp.setceil.n}, fasadas ${ext.nf}, stogas ${ext.nr} variantų; ${before.floor} → ${target}: sąmata ${Math.round(before.total)} → ${Math.round(after.total)} €, 3D ${after.in3d ? 'atnaujintas' : '–'}`;
+  // 8. EN: parinkiklio užrašai išversti (app/js/i18n-en.js)
+  const pe = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  await pe.addInitScript(() => { try { localStorage.setItem('nk-lang', 'en'); } catch (e) {} });
+  await pe.goto('http://localhost:' + srv.address().port + '/');
+  await pe.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.MatPicker, null, { timeout: 90000 });
+  const en = await pe.evaluate(() => {
+    N.App.newFromTemplate('seimos-100');
+    const r = N.App.p.rooms.find((q) => !N.isOutdoor(q));
+    N.App.step = 'finish'; N.App.select({ kind: 'room', id: r.id });
+    const h = N.MatPicker.html('floor', null, 'setfloor') + N.MatPicker.details('roof', 'Danga', 'roof', N.App.p.roof.cover, 'cover');
+    return { lang: N.LANG, tile: /60×60 cm, 2 mm joint/.test(h), board: /board 18×180 cm/.test(h), own: /own pattern/.test(h), lic: /Licence: CC0/.test(h), lt: /siūlė|lenta |savas raštas|Licencija/.test(h), sum: /<b>Covering<\/b>/.test(h) };
+  });
+  ui.fails.push(...(en.lang === 'en' && en.tile && en.board && en.own && en.lic && en.sum && !en.lt ? [] : ['EN parinkiklis neišverstas – ' + JSON.stringify(en)]));
+  await pe.close();
+  ui.summary += en.lang === 'en' && !en.lt ? '; EN užrašai išversti' : '';
+  const fails = res.fails.concat(ui.fails, errs.slice(0, 5));
   console.log(fails.length ? 'MEDŽIAGOS (naršyklė) NEPAVYKO: ' + fails.slice(0, 15).join('; ') :
     `MEDŽIAGOS (naršyklė) OK – ${res.n} įrašai, programos N.MAT ${res.mat}/${res.mat} su atitikmeniu; €/m² = PriceBook ${res.priced}/${res.priced}; ` +
     `3D rinkinys ir pakartojimas iš įrašo ${res.scanOk}/${res.samples} pavyzdinių; 15 stilių per paletes = N.applyStyle ${res.styleRuns} (${res.tpls} šablonai × 15); ` +
-    `R-MAT-COMPLEX-INSUL block; fasado zonos ${res.zones.map(([z, n]) => z + ' ' + n).join(', ')}`);
+    `R-MAT-COMPLEX-INSUL block; fasado zonos ${res.zones.map(([z, n]) => z + ' ' + n).join(', ')}; UI parinkiklis: ${ui.summary}`);
   await b.close(); srv.close();
   process.exit(fails.length ? 1 : 0);
 })();

@@ -347,45 +347,57 @@
   };
   F['int.moveFurniture'] = ({ p, r }) => {
     const cnt = () => Rules.facts.room({ p, r }).passIssues;
-    const n0 = cnt();
-    if (!n0) return false;
-    const inRoom = (it) => it.level === r.level && G.inPoly([it.x, it.y], r.pts);
-    const own = N.FurnCheck.compute(p, r.level).filter((x) => x.room === r.id && x.kind === 'reach').map((x) => x.id);
+    if (!cnt()) return false;
+    // durų taškai patalpoje; arčiausiai durų stovintys baldai perkeliami pirmiausia
+    const g = N.levelGeom(p, r.level);
+    const doors = g.openings.filter((x) => x.wall && x.o.kind !== 'window' && (x.wall.rooms || []).includes(r.id)).map((x) => N.openingFrame(x).c);
+    const dDoor = (it) => (doors.length ? Math.min(...doors.map((c) => G.dist(c, [it.x, it.y]))) : 0);
+    const reach = N.FurnCheck.compute(p, r.level).filter((x) => x.room === r.id && x.kind === 'reach').map((x) => x.id);
     const cands = p.items.filter((it) => {
-      if (!inRoom(it) || it.kg) return false;
+      if (it.level !== r.level || !G.inPoly([it.x, it.y], r.pts) || it.kg) return false;
       const c = N.ITEMS[it.cat] || {}, dm = N.itemDims(it);
       return !c.ceiling && !c.outdoor && dm.h > 15 && (it.z || c.z || 0) < 60 && dm.d > 6;
-    }).sort((a, b) => (own.includes(b.id) - own.includes(a.id)) || N.itemDims(b).w * N.itemDims(b).d - N.itemDims(a).w * N.itemDims(a).d).slice(0, 8);
-    const cen = r.pts.reduce((s, q) => [s[0] + q[0] / r.pts.length, s[1] + q[1] / r.pts.length], [0, 0]);
-    const dirs = [];
-    for (let k = 0; k < 8; k++) dirs.push([Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4)]);
+    }).sort((a, b) => (reach.includes(b.id) - reach.includes(a.id)) || dDoor(a) - dDoor(b)).slice(0, 4);
+    const bb = G.bbox(r.pts);
     for (const it of cands) {
-      const x0 = it.x, y0 = it.y;
-      const toC = [cen[0] - x0, cen[1] - y0], L = Math.hypot(toC[0], toC[1]) || 1;
-      const ds = dirs.slice().sort((a, b) => dot(b, toC) / L - dot(a, toC) / L);
-      for (const step of [20, 40, 60, 80, 100, 130, 160]) {
-        for (const d of ds) {
-          it.x = r1(x0 + d[0] * step); it.y = r1(y0 + d[1] * step);
-          const dm = N.itemDims(it);
-          if (!G.itemPts(it, dm.w, dm.d).every((q) => G.inPoly(q, r.pts))) continue;
-          const iss = N.FurnCheck.compute(p, r.level);
-          if (iss.some((x) => x.id === it.id && (x.kind === 'wall' || x.kind === 'item' || x.kind === 'door'))) continue;
-          if (iss.filter((x) => x.room === r.id && (x.kind === 'pass' || x.kind === 'reach')).length === 0) return true;
-        }
+      const x0 = it.x, y0 = it.y, rot0 = it.rot || 0;
+      // vietų tinklelis 20 cm žingsniu (artimiausios pirmos), du pasukimai
+      const spots = [];
+      for (let x = bb.x0 + 10; x < bb.x1; x += 20) for (let y = bb.y0 + 10; y < bb.y1; y += 20) spots.push([x, y, Math.hypot(x - x0, y - y0)]);
+      spots.sort((a, b) => a[2] - b[2]);
+      for (const [x, y] of spots) for (const rot of [rot0, (rot0 + 90) % 360]) {
+        it.x = r1(x); it.y = r1(y); it.rot = rot;
+        const dm = N.itemDims(it);
+        if (!G.itemPts(it, dm.w, dm.d).every((q) => G.inPoly(q, r.pts))) continue;
+        const iss = N.FurnCheck.compute(p, r.level);
+        if (iss.some((q) => q.id === it.id && (q.kind === 'wall' || q.kind === 'item' || q.kind === 'door'))) continue;
+        if (!iss.some((q) => q.room === r.id && (q.kind === 'pass' || q.kind === 'reach'))) return true;
       }
-      it.x = x0; it.y = y0;
+      it.x = x0; it.y = y0; it.rot = rot0;
     }
     return false;
   };
 
   /* ================= Paletės (patalpos apdaila) ================= */
   /** Paletė patalpai pagal stilių (tos pačios taisyklės kaip N.applyStyle: grindys pagal paskirtį, sienos, lubos). */
+  const palCache = new Map();
+  let stub = null;
   function paletteFor(p, r, key) {
     if (!N.STYLES || !N.STYLES[key] || !N.applyStyle) return null;
-    const q = Object.assign(clone(Object.assign({}, p, { rooms: [], items: [], openings: [], changes: [], revisions: [] })), { rooms: [clone(r)], items: [], openings: [] });
-    N.applyStyle(q, key, { accent: false });
-    const x = q.rooms[0], pal = {};
-    ['floor', 'wall', 'ceil'].forEach((k) => { if (x[k] && x[k] !== r[k]) pal[k] = x[k]; });
+    const ck = key + '|' + r.type;
+    if (!palCache.has(ck)) {
+      // stiliaus taisyklės priklauso tik nuo patalpos paskirties – skaičiuojama vieną kartą mažame projekte (be vartotojo projekto kopijos)
+      if (!stub) stub = JSON.stringify(N.normalize(N.TEMPLATES[0].build()));
+      const q = JSON.parse(stub);
+      q.rooms = [{ id: 'pal', level: 0, type: r.type, name: 'pal', pts: [[0, 0], [300, 0], [300, 300], [0, 300]] }];
+      q.items = []; q.openings = [];
+      try { N.applyStyle(q, key, { accent: false }); } catch (e) { console.warn('palette', e); }
+      const x = q.rooms[0], v = {};
+      ['floor', 'wall', 'ceil'].forEach((k) => { if (x[k]) v[k] = x[k]; });
+      palCache.set(ck, v);
+    }
+    const v = palCache.get(ck), pal = {};
+    Object.keys(v).forEach((k) => { if (v[k] !== r[k]) pal[k] = v[k]; });
     return pal;
   }
   /** Visos paletės su iš anksto apskaičiuotu sąmatos pokyčiu: [{key, name, pal, delta, swatch}] */

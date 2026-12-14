@@ -448,8 +448,9 @@
     if (p.roof.exposed === 'terrace') {
       N.groundLevels(p).forEach((i) => {
         if (i === top) return;
-        const ex = N.coverRects(N.levelPolys(p, i), N.levelPolys(p, i + 1));
-        const a = ex.reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
+        // V2-E9: terasos plotas – ta pati atvira dalis kaip 3D ir sąmatoje (N.RoofGeo.exposed; be patalpų po atskirais stogais)
+        const E = N.RoofGeo && N.RoofGeo.exposed ? N.RoofGeo.exposed(p, i)[0] : null;
+        const a = E ? E.area : N.coverRects(N.levelPolys(p, i), N.levelPolys(p, i + 1)).reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
         if (a < 2) return;
         const exit = levelOpenings(p, i + 1).some((x) => x.ext && (x.o.kind === 'door' || (N.WIN_STYLES[x.o.style] || {}).floor));
         if (!exit) add('įspėjimas', 'teraccess', 'Į terasą nėra išėjimo', `Ant ${N.levelName(i).toLowerCase()} stogo yra ${f1(a)} m² terasa, bet iš ${N.levelName(i + 1).toLowerCase()} į ją neišeinama.`, 'Pridėkite lauko duris ar langą iki grindų (pvz., HST) į terasos pusę.', i + 1);
@@ -1288,7 +1289,7 @@
       'Dujiniam ar granulių katilui reikia pakankamai erdvios patalpos prie išorinės sienos – orui įtekėti ir dūmtraukiui.'],
     ['Dūmtraukis ir kuras', ['chimney'], `${GSPR} 38.3 p. (židiniai, krosnys, jų dūmtraukiai ir šildymo prietaisai neturi kelti gaisro pavojaus); išsamiau – Bendrosios gaisrinės saugos taisyklės`, (p) => ['INZ-22', 'INZ-33'].includes((p.utilities || {}).heat),
       'Katilui reikia tinkamo dūmtraukio, o granulėms – vietos kurui laikyti.'],
-    ['Konstrukcijos – patikrinti konstruktoriui', ['str-lintel', 'str-span', 'str-offset'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1992-1-1, LST EN 1995-1-1, LST EN 1996-1-1, LST EN 845-2, LST EN 1168; ribos – data/rules/structure (prielaida, tikslinama)', () => true,
+    ['Konstrukcijos – patikrinti konstruktoriui', ['str-lintel', 'str-span', 'str-offset', 'str-beam'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1992-1-1, LST EN 1995-1-1, LST EN 1996-1-1, LST EN 845-2, LST EN 1168; ribos – data/rules/structure (prielaida, tikslinama)', () => true,
       'Paprasta patikra, ne skaičiavimas: ar sąramos turi pakankamai atramos, ar perdangos tarpatramis neviršija tipinio jos tipui ir storiui, ar viršutinė laikanti siena remiasi į apatinę ir ar vamzdžiai nekerta sijų ar sąramų. Kiekvieną radinį turi įvertinti konstruktorius.'],
     ['Vamzdžiai ir ortakiai per sijas ir sąramas', ['str-mep'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1995-1-1 (medinių sijų susilpninimas), LST EN 845-2 (sąramos); ribos – data/rules/structure (prielaida, tikslinama)', () => true,
       'Vamzdis ar ortakis, prakirstas per medinę siją ar sąramą, ją susilpnina. Tikriname inžinerinių tinklų trasas, kai inžineriniai planai sugeneruoti; kiekvieną susikirtimą turi įvertinti konstruktorius.'],
@@ -1302,16 +1303,33 @@
   const STATE = { atitinka: 'Atitinka', neatitinka: 'Neatitinka', nepatikrinta: 'Nepatikrinta', netaikoma: 'Netaikoma' };
   const MISS = 'trūksta duomenų: ';
   const SITE_DEF = { w: 3000, d: 2400 }; // numatytasis sklypas (model.js newProject) – ne naudotojo duomenys
-  /** Ar sklypo duomenys įvesti (ne numatytasis 30 × 24 m stačiakampis): laisvos formos riba, kitas dydis, reglamentas ar matavimai. */
+  /** Ar sklypo duomenys įvesti (ne numatytasis 30 × 24 m stačiakampis): laisvos formos riba, kitas dydis, reglamentas ar matavimai.
+   *  Schema 2: sklypo duomenys įvesti (N.Core.migrate.siteEntered – ta pati taisyklė, iš kurios migrate nustato p.site.confirmed)
+   *  arba autorius patvirtino numatytąjį sklypą („Numatytasis tinka“: confirmed true, confirmedBy 'user'). Migracijos nustatytas
+   *  confirmed: true be confirmedBy reiškia „duomenys buvo įvesti“ – grąžinus sklypą į numatytąjį jis nebegalioja. */
   function siteKnown(p) {
     const S = p.site;
     if (!S) return false;
+    if (S.confirmed === true && S.confirmedBy === 'user') return true;
+    if (N.Core && N.Core.migrate && N.Core.migrate.siteEntered) return N.Core.migrate.siteEntered(p);
     if (N.siteIsPoly && N.siteIsPoly(p)) return true;
     if (+S.w !== SITE_DEF.w || +S.d !== SITE_DEF.d) return true;
     if (Array.isArray(S.points) && S.points.length) return true;
     return Object.values(regOf(p)).some((v) => regNum(v) != null);
   }
   const SITE_MISS = 'sklypo dydis ir ribos neįvesti (naudojamas numatytasis 30 × 24 m sklypas)';
+  const NORTH_MISS = 'nenurodyta šiaurės kryptis';
+  /** „Nepatikrinta“ eilutės veiksmai (schema 2): trūkstama šiaurė – „Nurodyti šiaurę“ (atidaro lauką) / „Šiaurė – plano viršus“;
+   *  sklypo duomenys – „Patvirtinti sklypą“ (atidaro sklypo matmenis) / „Numatytasis tinka“ (p.site.confirmed = true). */
+  function uncAct(c, shown) {
+    const r = String(c.reason || ''), k = r.includes(NORTH_MISS) ? 'north' : r.includes(SITE_MISS) ? 'site' : null;
+    if (!k || (shown && shown.has(k))) return '';
+    if (shown) shown.add(k);
+    const btn = (k, t, title) => `<button class="btn sm" data-ngo="${k}"${title ? ` title="${esc(tr(title))}"` : ''}>${esc(tr(t))}</button>`;
+    if (r.includes(NORTH_MISS)) return `<div class="row">${btn('north', 'Nurodyti šiaurę')}${btn('north0', 'Šiaurė – plano viršus', 'Šiaurės kryptis 0° – plano viršus')}</div>`;
+    if (r.includes(SITE_MISS)) return `<div class="row">${btn('site', 'Patvirtinti sklypą')}${btn('site-ok', 'Numatytasis tinka', 'Sklypas 30 × 24 m atitinka tikrąjį – patvirtinti')}</div>`;
+    return '';
+  }
   /** Taisyklių kontekstas: patalpos, angos, durys (vieną kartą kiekvienai projekto versijai). */
   function ruleCtx(p) {
     return cached(p, 'rx', () => {
@@ -2245,7 +2263,8 @@
       if (!list.length) h += `<p class="mu">${unc.length ? 'Klaidų nerasta, bet dalis taisyklių nepatikrinta (žr. žemiau).' : 'Klaidų nerasta.'}</p>`;
       if (unc.length) { // N1: trūksta duomenų – „Nepatikrinta“, ne „Atitinka“
         h += `<p class="ngh">${esc(tr('Nepatikrinta – trūksta duomenų'))}</p><div class="nlist">`;
-        unc.forEach((c) => { h += `<div class="nf nk-u" data-nunc="${esc(c.codes[0])}"><em>${esc(tr('Nepatikrinta'))}</em><b>${esc(c.name)}</b><span>${esc(c.reason)}</span></div>`; });
+        const shown = new Set(); // veiksmų mygtukai – tik pirmoje tos rūšies eilutėje
+        unc.forEach((c) => { h += `<div class="nf nk-u" data-nunc="${esc(c.codes[0])}"><em>${esc(tr('Nepatikrinta'))}</em><b>${esc(c.name)}</b><span>${esc(c.reason)}</span>${uncAct(c, shown)}</div>`; });
         h += '</div>';
       }
       h += furnGroup(app, furn);
@@ -2282,6 +2301,16 @@
       if (d.act === 'normsback') { app.normsOpen = false; app.renderPanel(); return true; }
       if (d.nimp) { applyImprove(app, d.nimp); return true; }
       if (d.act === 'nfixall') { applyAll(app); return true; }
+      if (d.ngo) { // schema 2: šiaurė ir sklypo patvirtinimas – „Išorė ir aplinka“ skydelio laukas arba tiesioginis patvirtinimas
+        const S = app.p.site = app.p.site || {};
+        if (d.ngo === 'north0') { S.north = 0; app.commit(); return true; }
+        if (d.ngo === 'site-ok') { S.confirmed = true; S.confirmedBy = 'user'; app.commit(); return true; }
+        const id = d.ngo === 'north' ? 'f-north' : 'f-sw';
+        app.normsOpen = false;
+        if (app.step !== 'ext') app.setStep('ext'); else app.renderPanel();
+        setTimeout(() => { const el = document.getElementById(id); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 80);
+        return true;
+      }
       if (d.act === 'nfixall-undo') { app._fixAll = null; if (app.undo) app.undo(); return true; }
       if (d.nfix != null) { if (app._nf) applyFix(app, app._nf[+d.nfix]); return true; }
       if (d['nfix-2'] != null || d.nfix2 != null) { const f = app._nf && app._nf[+(d.nfix2 != null ? d.nfix2 : d['nfix-2'])]; if (f && f.fx2) applyFix(app, Object.assign({}, f, { fx: f.fx2 })); return true; }

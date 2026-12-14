@@ -2,7 +2,8 @@
 // Matuojama atvaizduotame kadre: plokštuma 4,8 × 4,8 m iš viršaus (ortografinė kamera, 960 px → 5 mm/px), siūlių periodas
 // randamas iš eilučių / stulpelių šviesumo autokoreliacijos. Taip pat tikrinama, kad skenuotos medžiagos įkeliamos tik prireikus.
 // E7 (agentas MM): plytelė MAT-FLR-TILE-60 – 60 ± 1 cm, lenta MAT-FLR-OAK-1S – 180 ± 3 mm (taip pat laminatas 190, terasa 140);
-// laukiami dydžiai imami iš medžiagų įrašų (N.Core.materials.pbr(id).pattern), N.MAT id – iš legacyId.
+// laukiami dydžiai imami iš medžiagų įrašų (N.Core.materials.pbr(id).pattern), N.MAT id – iš legacyId. Eglutė MAT-FLR-OAK-HB 110×660 mm
+// (±3 / ±7 mm), siūlė – 2 mm iš įrašo (tikrinama tekstūros kūrimo parametras: 2 mm 1K tekstūroje yra mažiau nei tekselis).
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
@@ -80,12 +81,42 @@ const srv = http.createServer((q, s) => { got.push(q.url); let p = path.join(roo
     }
     return out;
   }, [ids, scan]);
+  // E7: eglutė – 2,4 m plokštuma (2,5 mm/px), vaizdo autokoreliacija įstrižainėmis (1, ±1): lentos plotis W – pirmas maksimumas
+  // 75–250 mm intervale (tinklelio vektorius W·(1,1)), ilgis L – didžiausias maksimumas tarp 2,5·W ir 820 mm (vektorius L·(1,±1)).
+  const herring = (ids) => pg.evaluate(async (ids) => {
+    const T = THREE, v = window.V, r = v.renderer, N = window.N;
+    N._pbrFlush();
+    const PX = 960, SZ = 2.4, mmpx = (SZ * 1000) / PX, out = {};
+    for (const id of ids) {
+      const mat = N._matOf(id);
+      N._pbrFlush();
+      const g = new T.PlaneGeometry(SZ, SZ, 1, 1), pos = g.attributes.position, uv = g.attributes.uv;
+      for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) + 10, pos.getY(i) + 10);
+      const sc = new T.Scene(); sc.add(new T.Mesh(g, mat)); sc.add(new T.AmbientLight(0xffffff, 3));
+      const cam = new T.OrthographicCamera(-SZ / 2, SZ / 2, SZ / 2, -SZ / 2, 0.1, 10); cam.position.z = 5;
+      const rt = new T.WebGLRenderTarget(PX, PX);
+      r.setRenderTarget(rt); r.render(sc, cam);
+      const px = new Uint8Array(PX * PX * 4); r.readRenderTargetPixels(rt, 0, 0, PX, PX, px);
+      r.setRenderTarget(null); rt.dispose(); g.dispose();
+      const L = new Float32Array(PX * PX); let m = 0;
+      for (let i = 0; i < PX * PX; i++) { L[i] = px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2]; m += L[i]; }
+      m /= PX * PX;
+      const ac = (k, sg) => { let s = 0, n = 0; for (let y = 0; y < PX; y += 2) { const yy = y + sg * k; if (yy < 0 || yy >= PX) continue; for (let x = 0; x + k < PX; x += 2) { s += (L[y * PX + x] - m) * (L[yy * PX + x + k] - m); n++; } } return s / n; };
+      const K = Math.round(820 / mmpx) + 2, D = [1, -1].map((sg) => { const a = []; for (let k = 0; k <= K; k++) a.push(ac(k, sg)); return a; });
+      const A = D[0].map((x, k) => Math.max(x, D[1][k]));
+      const peak = (lo, hi) => { let b = -1; for (let k = Math.max(2, lo); k <= Math.min(hi, K - 1); k++) if (A[k] > A[k - 1] && A[k] >= A[k + 1] && (b < 0 || A[k] > A[b])) b = k; if (b < 0) return 0; const y0 = A[b - 1], y1 = A[b], y2 = A[b + 1]; return b + (0.5 * (y0 - y2)) / (y0 - 2 * y1 + y2); };
+      const w = peak(Math.round(75 / mmpx), Math.round(250 / mmpx)) * mmpx;
+      const l = peak(Math.round((2.5 * w) / mmpx), Math.round(820 / mmpx)) * mmpx;
+      out[id] = { name: N.MAT[id].name, w: +w.toFixed(1), l: +l.toFixed(1) };
+    }
+    return out;
+  }, ids);
   // medžiagų įrašai (core/materials.js): N.MAT id ir laukiamas dydis – iš rašto, ne iš testo
   const E7 = await pg.evaluate(() => {
     const M = N.Core && N.Core.materials;
     if (!M) return null;
     const o = {};
-    for (const id of ['MAT-FLR-TILE-60', 'MAT-FLR-OAK-1S', 'MAT-FLR-LAM-OAK', 'MAT-DECK-COMP']) { const p = M.pbr(id); o[id] = { legacy: M.legacyOf(id), pattern: p && p.pattern }; }
+    for (const id of ['MAT-FLR-TILE-60', 'MAT-FLR-OAK-1S', 'MAT-FLR-LAM-OAK', 'MAT-DECK-COMP', 'MAT-FLR-OAK-HB', 'MAT-TILE-WALL-30x60']) { const p = M.pbr(id); o[id] = { legacy: M.legacyOf(id), pattern: p && p.pattern }; }
     return o;
   });
   const ids = ['fl-tile-beige', 'tile-anth-big', 'fl-tile-light'];
@@ -117,8 +148,21 @@ const srv = http.createServer((q, s) => { got.push(q.url); let p = path.join(roo
       if (!m || Math.abs(m.w - w) > 3) fails.push(`E7 ${k} ${id} (${leg}): lenta ${m && m.w} mm ≠ ${w} ± 3`);
       if (k === 'skenuota' && !m.scan) fails.push(`E7 ${id}: skenuota tekstūra nepritaikyta`);
     }
+    // siūlė: 2 mm iš įrašo (1K tekstūroje 2,4 m plote – mažiau nei vienas tekselis, todėl tikrinama, su kokia siūle tekstūra sukurta:
+    // procedūrinė – pbrSpec, skenuota – userData.groutMM); be įrašo – numatytoji 3 mm
+    const G = await pg.evaluate(async (ids) => { ids.forEach((id) => N._matOf(id)); await N.scanPBR(); return ids.map((id) => { const m = N.MAT[id], t = N._matOf(id).map; return [id, N._pbrSpec(m).groutMM, t.userData.groutMM, N._pbrSpec(Object.assign({}, m, { id: 'be-iraso' })).groutMM]; }); }, [t60.legacy, E7['MAT-TILE-WALL-30x60'].legacy]);
+    for (const [leg, gp, gs, g0] of G) {
+      const want = leg === t60.legacy ? t60.pattern.joint : E7['MAT-TILE-WALL-30x60'].pattern.joint;
+      if (gp !== want || gs !== want) fails.push(`E7 siūlė ${leg}: procedūrinė ${gp}, skenuota ${gs} mm ≠ ${want} (įrašas)`);
+      if (g0 !== 3) fails.push(`E7 siūlė be įrašo ${g0} ≠ 3`);
+    }
+    // eglutė 110×660 (MAT-FLR-OAK-HB)
+    const hbRec = E7['MAT-FLR-OAK-HB'], hb = await herring([hbRec.legacy]);
+    const hm = hb[hbRec.legacy];
+    if (Math.abs(hm.w - hbRec.pattern.w) > 3 || Math.abs(hm.l - hbRec.pattern.h) > 7) fails.push(`E7 eglutė ${hbRec.legacy}: ${hm.w}×${hm.l} mm ≠ ${hbRec.pattern.w}×${hbRec.pattern.h} (±3 / ±7)`);
     e7 = ` · E7 plytelė 60×60: ${proc[t60.legacy].u}×${proc[t60.legacy].v} / ${scan[t60.legacy].u}×${scan[t60.legacy].v} mm; lentos (proc. / skenuota): ` +
-      bIds.map(([id, leg, w]) => `${id} ${w}: ${bp[leg].w} / ${bs[leg].w} mm`).join(', ');
+      bIds.map(([id, leg, w]) => `${id} ${w}: ${bp[leg].w} / ${bs[leg].w} mm`).join(', ') +
+      `; eglutė MAT-FLR-OAK-HB 110×660: ${hm.w}×${hm.l} mm; siūlė iš įrašo ${G.map((g) => g[0] + ' ' + g[1] + '/' + g[2] + ' mm').join(', ')}`;
   }
   if (errs.length) fails.push(...errs.slice(0, 3));
   const fmt = (res) => ids.map((id) => `${res[id].name}: ${res[id].u}×${res[id].v} mm`).join(', ');

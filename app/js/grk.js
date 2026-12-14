@@ -254,7 +254,8 @@
       return (pick === 'last' ? c[c.length - 1] : c[0]) || pi.stages[0];
     };
     const map = new Map();
-    est.lines.forEach((l) => {
+    // S5 (E4): kiekiai – N.BOM_LINES (konstrukcinės eilutės iš N.Core.takeoff / D.takeoff, kitos – jų core moduliai), ne perskaičiuojami
+    N.BOM_LINES(p, est).forEach((l) => {
       if (!(l.m > 0.005)) return;
       const g = groupOf(l.id), st = stageFor(l.stage, l.id, g.stagePick), id = g.id + '|' + l.stage + (st ? '|' + st.key : '');
       let o = map.get(id);

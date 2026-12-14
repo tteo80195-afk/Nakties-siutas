@@ -268,7 +268,8 @@
       if (rt.terrace) roofTer += N.levelPolys(p, top).reduce((s, q) => s + G.absArea(q), 0) / 1e4 * 0.85;
       if (p.roof.exposed === 'terrace') ground.forEach((i) => {
         if (i === top) return;
-        N.coverRects(N.levelPolys(p, i), N.levelPolys(p, i + 1)).forEach((q) => (roofTer += ((q[2] - q[0]) * (q[3] - q[1])) / 1e4));
+        // E3: atviros žemesnio aukšto dalies plotas – tas pats kaip 3D, takeoff STO-06 ir normų terasos patikroje (N.RoofGeo.exposed); be RoofGeo – senas kelias
+        { const E = N.RoofGeo && N.RoofGeo.exposed ? N.RoofGeo.exposed(p, i)[0] : null; if (E) roofTer += E.area; else N.coverRects(N.levelPolys(p, i), N.levelPolys(p, i + 1)).forEach((q) => (roofTer += ((q[2] - q[0]) * (q[3] - q[1])) / 1e4)); }
       });
     }
     const site = p.site ? (N.siteArea ? N.siteArea(p) : (p.site.w * p.site.d) / 1e4) : 0;

@@ -31,13 +31,13 @@ function dataChecks() {
   const w = {};
   new Function('window', fs.readFileSync(path.join(APP, 'js/core/assemblies-data.js'), 'utf8'))(w);
   chk(JSON.stringify(canon(json)) === JSON.stringify(canon(w.N.Core.ASSEMBLIES)), 'data/assemblies/*.json ir app/js/core/assemblies-data.js identiški (node tools/assemblies-gen.js)');
-  const ids = Object.keys(json).sort();
-  chk(ids.join() === 'ASM-EXT-SIE01,ASM-EXT-SIE02,ASM-EXT-SIE03,ASM-EXT-SIE04,ASM-INT-GK100,ASM-INT-SIL175', 'pradiniai 6 rinkiniai: ' + ids.join(', '));
+  const all = Object.keys(json).sort(), ids = all.filter((i) => json[i].kind === 'wall'); // E9 prideda stogų rinkinius (ASM-ROOF-*, tests/v2-stogai.js)
+  chk(ids.join() === 'ASM-EXT-SIE01,ASM-EXT-SIE02,ASM-EXT-SIE03,ASM-EXT-SIE04,ASM-INT-GK100,ASM-INT-SIL175', 'pradiniai 6 sienų rinkiniai: ' + ids.join(', ') + (all.length > ids.length ? ` (+ kiti: ${all.filter((i) => !ids.includes(i)).join(', ')})` : ''));
   const sum = (a) => a.layers.reduce((s, l) => s + l.t, 0);
   const sums = ids.map((id) => id + ' ' + sum(json[id]) + ' mm');
   chk(ids.filter((i) => /EXT/.test(i)).every((i) => sum(json[i]) === 400) && sum(json['ASM-INT-GK100']) === 120 && sum(json['ASM-INT-SIL175']) === 205, 'Σ sluoksnių: ' + sums.join(', '));
   chk(['SIE-01', 'SIE-02', 'SIE-03', 'SIE-04'].every((s) => ids.some((i) => json[i].role === 'ext' && json[i].structure === s)), 'išorinės – po vieną kiekvienai N.STRUCTURES konstrukcijai (SIE-01…04)');
-  chk(ids.every((i) => json[i].fit && json[i].layers.some((l) => l.id === json[i].fit) && json[i].layers.every((l) => l.id && l.name && typeof l.t === 'number')), 'kiekvienas rinkinys turi fit sluoksnį, sluoksniai – id, name, t (mm)');
+  chk(all.every((i) => json[i].fit && json[i].layers.some((l) => l.id === json[i].fit) && json[i].layers.every((l) => l.id && l.name && typeof l.t === 'number')), 'kiekvienas rinkinys turi fit sluoksnį, sluoksniai – id, name, t (mm)');
   const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8'), at = (s) => html.indexOf(s);
   const order = ['js/core/assemblies-data.js', 'js/core/schema.js', 'js/core/walls.js', 'js/core/migrate.js'];
   chk(order.every((s) => at(s) > 0 && at(s) < at('js/model.js')), 'index.html: ' + order.map((s) => s.slice(8)).join(', ') + ' įkeliami prieš model.js');
@@ -271,6 +271,57 @@ function dataChecks() {
   chk(RN.dK != null && RN.kRen && RN.donorKeeps && RN.kg && RN.into, `pasikartojantis virtuvės id: virtuvė pervadinta, virtuvės moduliai (kg) ir durys (_into) nurodo naują id (${RN.log}) ${JSON.stringify([RN.ki, RN.dK, RN.kRen, RN.donorKeeps, RN.kg, RN.into])}`);
   chk(RN.dT != null && RN.site, 'pasikartojantis lauko zonos id: site.objects ref room:<id> nurodo pervadintą zoną, autoriaus cfg išliko');
   chk(RN.uniq && RN.valid && RN.idem, 'po pervadinimo id unikalūs, validate ok, migracija idempotentiška');
+
+  // Sklypo patvirtinimas (N1 → schema 2): p.site.confirmed iš tos pačios taisyklės kaip norms.js; šiaurė – p.site.north
+  console.log('5b. Sklypas: site.confirmed ir site.north');
+  const SC = await pg.evaluate(() => {
+    const C = N.Core, rule = C.migrate.siteEntered, out = [];
+    const states = (p) => { const m = {}; N.Norms.checklist(p).forEach((c) => (m[c.codes[0]] = c.state + '|' + c.reason)); return m; };
+    for (const t of N.TEMPLATES) {
+      const raw = t.build(), want = rule(raw);
+      const m = C.migrate(N.clone(raw)); m._rev = 11;
+      const q = N.clone(m); delete q.site.confirmed; q._rev = 12; // be lauko – senoji taisyklė
+      out.push({ id: t.id, want, got: m.site.confirmed, same: JSON.stringify(states(m)) === JSON.stringify(states(q)) });
+    }
+    // sintetiniai: numatytasis sklypas ir sklypas su riba / kitu dydžiu
+    const d0 = N.normalize(N.newProject('numatytasis')); d0.rooms.push({ id: 'r1', level: 0, type: 'living', pts: [[0, 0], [500, 0], [500, 400], [0, 400]] }); d0._rev = 21;
+    const s1 = N.clone(d0); delete s1.site.confirmed; s1.site.poly = [[-500, -500], [2000, -500], [2000, 1500], [-500, 1500]]; s1.site.w = 2500; s1.site.d = 2000;
+    const m1 = C.migrate(s1); m1._rev = 22;
+    const siteRows = (p) => N.Norms.checklist(p).filter((c) => /sklypo dydis ir ribos neįvesti/.test(c.reason)).length;
+    // autoriaus patvirtinimas išlieka ir pašalina „Nepatikrinta“ dėl sklypo
+    const d1 = N.clone(d0); d1.site.confirmed = true; d1.site.confirmedBy = 'user'; d1._rev = 23;
+    // migracijos nustatytas confirmed (duomenys buvo) nebegalioja, sklypą grąžinus į numatytąjį (normu-busenos.js atvejis)
+    const d2 = N.clone(m1); Object.assign(d2.site, { w: 3000, d: 2400, poly: null }); d2._rev = 24;
+    const d1m = C.migrate(N.clone(d1));
+    return { list: out, d0: d0.site.confirmed, d0rows: siteRows(d0), m1: m1.site.confirmed, m1rows: siteRows(m1), d1keep: d1m.site.confirmed === true && d1m.site.confirmedBy === 'user', d1rows: siteRows(d1), d2rows: siteRows(d2), valid: C.validate(d0).ok && C.validate(m1).ok,
+      badNorth: C.validate(Object.assign(N.clone(d0), { site: Object.assign({}, d0.site, { north: 400 }) })).ok, back: !('confirmed' in C.migrate.toV1(m1).site) };
+  });
+  const scBad = SC.list.filter((o) => o.got !== o.want || !o.same);
+  chk(SC.list.length === 29 && !scBad.length, `29 šablonai: site.confirmed = sklypo taisyklė (true ${SC.list.filter((o) => o.got).length}, false ${SC.list.filter((o) => !o.got).length}), normų būsenos su lauku ir be jo tos pačios ` + scBad.map((o) => o.id).join(', '));
+  chk(SC.d0 === false && SC.d0rows > 0 && SC.m1 === true && SC.m1rows === 0 && SC.valid, `sintetiniai: numatytasis 30 × 24 m – confirmed false (${SC.d0rows} sklypo taisyklės „Nepatikrinta“); su riba 25 × 20 m – true (0)`);
+  chk(SC.d1keep && SC.d1rows === 0 && SC.d2rows > 0 && !SC.badNorth && SC.back, `autoriaus patvirtinimas (confirmedBy user) išlieka per migrate ir pašalina „Nepatikrinta“; migracijos confirmed grąžinus numatytąjį sklypą negalioja (${SC.d2rows}); north 400° – validate klaida; v1 vaizde confirmed nėra`);
+  // normų skydelio veiksmai: „Nurodyti šiaurę“ / „Patvirtinti sklypą“ atidaro lauką, antrieji mygtukai nustato reikšmę
+  const UI = await pg.evaluate(async () => {
+    const A = N.App, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    // šablonas be šiaurės ir su numatytuoju (nepatvirtintu) sklypu – abi „Nepatikrinta“ priežastys
+    const p = N.normalize(N.TEMPLATES.find((x) => x.id === 'seimos-100').build());
+    delete p.site.north; Object.assign(p.site, { w: 3000, d: 2400, confirmed: false }); delete p.site.poly; delete p.site.points; p.site.reg = {};
+    A.setProject(p); A.showStart(false);
+    const openN = () => { if (A.step !== 'cost') A.setStep('cost'); A.normsOpen = true; A.renderPanel(); }; // normų skydelis – „Sąmata“ žingsnyje
+    openN();
+    const btns = [...document.querySelectorAll('#pb [data-ngo]')].map((b) => b.dataset.ngo + ':' + b.textContent);
+    const click = async (k) => { const b = document.querySelector('#pb [data-ngo="' + k + '"]'); if (!b) return null; b.click(); await wait(250); return document.activeElement && document.activeElement.id; };
+    const r = { btns };
+    r.north = await click('north'); r.step = A.step;
+    openN(); r.site = await click('site');
+    openN(); await click('north0'); r.northVal = A.p.site.north;
+    openN(); await click('site-ok'); r.conf = A.p.site.confirmed && A.p.site.confirmedBy === 'user';
+    openN(); r.left = [...document.querySelectorAll('#pb [data-ngo]')].length;
+    A.normsOpen = false;
+    return r;
+  });
+  chk(UI.btns.filter((b) => /^north:/.test(b)).length === 1 && UI.btns.filter((b) => /^site:/.test(b)).length === 1 && UI.north === 'f-north' && UI.step === 'ext' && UI.site === 'f-sw', `normų skydelis: ${UI.btns.join(', ')}; „Nurodyti šiaurę“ → „Išorė ir aplinka“, laukas ${UI.north}; „Patvirtinti sklypą“ → laukas ${UI.site}`);
+  chk(UI.northVal === 0 && UI.conf === true && UI.left === 0, `„Šiaurė – plano viršus“ → north ${UI.northVal}°, „Numatytasis tinka“ → confirmed ${UI.conf}; mygtukų neliko`);
 
   /* ---------- 6. Kiekiai su core/walls.js ir be jo ---------- */
   console.log('6. Kiekiai nepasikeitė (A/B: be core/walls.js ir su juo)');

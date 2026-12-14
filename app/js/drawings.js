@@ -355,15 +355,14 @@
     }
     const slabs = [];
     roofFaces(p, F, slabs, { top, rtype, rdef });
-    // atvirų žemesnių stogų plokštės (pjūviams)
-    for (const L of levels) {
+    // atvirų žemesnių stogų plokštės (pjūviams, fasadams, stogo planui) – V2-E9: tie patys įrašai kaip 3D ir sąmatoje (N.RoofGeo.exposed)
+    const pushEx = (L, r) => { const z = zOf(p, L + 1); slabs.push({ pts: G.rectPts(r[0], r[1], r[2] - r[0], r[3] - r[1]).map((q) => [q[0], q[1], z + (terr ? 8 : 4)]), thick: terr ? 8 : 4, kind: 'exposed', terr, level: L }); };
+    if (N.RoofGeo && N.RoofGeo.exposed) N.RoofGeo.exposed(p).forEach((E) => { if (levels.includes(E.level)) E.rects.forEach((X) => pushEx(E.level, X.r)); });
+    else for (const L of levels) {
       if (L >= top) continue;
-      const lo = N.RoofGeo ? N.RoofGeo.freePolys(p, L) : N.levelPolys(p, L), up = N.levelPolys(p, L + 1);
+      const lo = N.levelPolys(p, L), up = N.levelPolys(p, L + 1);
       if (!lo.length || !up.length) continue;
-      for (const r of N.coverRects(lo, up)) {
-        const z = zOf(p, L + 1);
-        slabs.push({ pts: G.rectPts(r[0], r[1], r[2] - r[0], r[3] - r[1]).map((q) => [q[0], q[1], z + (terr ? 8 : 4)]), thick: terr ? 8 : 4, kind: 'exposed', terr });
-      }
+      for (const r of N.coverRects(lo, up)) pushEx(L, r);
     }
     return { faces: F, slabs, levels, top };
   }
@@ -1435,7 +1434,13 @@
         });
       });
     }
-    // atvirų stogų parapetai
+    // atvirų stogų parapetai – tik ten, kur pjūvis kerta atvirą dalį (N.RoofGeo.exposed, kaip 3D: ne po atskiru stogu, ne rūsio danga)
+    const EXP = N.RoofGeo && N.RoofGeo.exposed ? N.RoofGeo.exposed(p) : null;
+    const onExposed = (li, hh, inward) => {
+      if (!EXP) return true;
+      const h2 = hh + inward * 5, q = [pr.hx[0] * h2 + pr.v[0] * dCut, pr.hx[1] * h2 + pr.v[1] * dCut];
+      return EXP.some((E) => E.level === li && !E.ground && E.rects.some((X) => q[0] >= X.r[0] - 1 && q[0] <= X.r[2] + 1 && q[1] >= X.r[1] - 1 && q[1] <= X.r[3] + 1));
+    };
     levels.forEach((li) => {
       if (li >= top) return;
       const ivU = lvlIv[li + 1] || [];
@@ -1443,6 +1448,7 @@
       const terr = p.roof.exposed === 'terrace';
       lvlIv[li].forEach((v) => [v[0], v[1]].forEach((hh) => {
         if (inIv(mergeIv(ivU.map((q) => [q[0] - ext, q[1] + ext])), hh)) return;
+        if (!onExposed(li, hh, hh === v[0] ? 1 : -1)) return;
         out.rect(hh - ext / 2, z, hh + ext / 2, z + (terr ? 18 : 35), 'cut', { f: CUT_EXT, L });
         if (terr) out.ln([hh, z + 18], [hh, z + 110], 'cover', { L, col: '#5b5f66' });
       }));

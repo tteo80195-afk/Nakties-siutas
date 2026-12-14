@@ -448,3 +448,19 @@ Testas: `tests/s5-poliai-laikancios.js` (įtrauktas į `tests/check.sh`).
   - **Fasadas:** `facade` per MC kabliuką ima `N.Core.facade.takeoff(p, X)` (core/facade.js), o `roof` gale prideda `N.Core.facade.roofLines(p)`.
   - **estimate.js:** ~230 eil., tik kainos ir core modulių sujungimas.
   - **Testas:** `tests/v2-takeoff.js` praneša, iš kur ateina sąmatos suma. 29 šablonų suma: N.Core.takeoff 75,8 %, angos 6,3 %, baldai 7,4 %, aplinka 6,0 %, priedai 4,5 %, ne core – 0,00 %.
+
+### 11.3 „Vienas kiekis visur“: žiniaraštis, užsakymai, rangovų paketai (S5)
+
+- **`N.BOM_LINES(p, est)` (quantities.js).** Bazinės kiekių eilutės sąmatos tvarka. Eilutės su `origin: 'takeoff'` (estimate.js `addT` jas pažymi) imamos iš `N.Core.derive(p).takeoff.lines` (D.takeoff) ir įkainojamos `N.Core.takeoff.priced(l)` – ta pati formulė kaip sąmatos `add()`. Kitos eilutės (angos, baldai, aplinka, priedai) ateina iš jų core modulių. Σ t = sąmatos suma.
+- **Kas skaito tik iš jos.**
+  - `N.BOM` (medžiagų žiniaraštis, CSV, XLSX): kiekis = eilutės kiekis × sąnaudos × daugiklis; pakuotės = ⌈kiekis ÷ pakuotė⌉.
+  - `N.Orders` (grk.js, užsakymai tiekėjams).
+  - `N.Trades` (rangovų paketų CSV).
+  Kiekių pačios nebeperskaičiuoja.
+- **S1 sijų, kolonų ir monolitinės perdangos išskaidymai** (SIJ-01/02, KOL-01, PER-01-MONO) nepakeisti: jų bazė – takeoff eilutės kiekis, `tag` ir daugiklis.
+- **Testas `tests/v2-bom.js`**, 29 šablonai:
+  - takeoff eilutės = D.takeoff (kodas, kiekis, tvarka);
+  - Σ = sąmata ±0,05 €;
+  - kiekvienos medžiagos bazinis kiekis = Σ kiekis × sąnaudos, pakuotės = ⌈÷⌉;
+  - užsakymų kiekiai = `N.BOM_LINES`.
+  Auksiniai vaizdai 29/29 (kiekiai nepakito).

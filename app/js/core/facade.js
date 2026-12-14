@@ -594,14 +594,15 @@
     (p.openings || []).forEach((o) => {
       if (o.kind !== 'window') return;
       let ch = false;
+      const old = C.openingLines(o).map((x) => x.stage + '|' + x.id); // senos šios angos sąmatos eilutės (ne sąramos ir kt.)
       Object.keys(patch || {}).forEach((k) => { const v = patch[k]; if (v === undefined) return; if (v === null) { if (k in o) { delete o[k]; ch = true; } } else if (o[k] !== v) { o[k] = v; ch = true; } });
-      if (ch) changed.set(o.id, o);
+      if (ch) changed.set(o.id, { o, old: new Set(old) });
     });
     p._rev = (p._rev || 0) + 1;
-    const isCh = (l) => l.b && (l.b.el || []).some((e) => e.k === 'opening' && changed.has(e.id));
+    const isCh = (l) => l.b && (l.b.el || []).some((e) => e.k === 'opening' && changed.has(e.id) && changed.get(e.id).old.has(l.stage + '|' + l.id));
     const lines = est0.lines.filter((l) => l.stage !== 'extras' && !isCh(l));
     const lvOf = new Map(est0.lines.filter(isCh).map((l) => [l.b.el.find((e) => e.k === 'opening').id, l.level]));
-    changed.forEach((o, id) => pricedOpening(o, lvOf.has(id) ? lvOf.get(id) : o.level).forEach((l) => lines.push(l)));
+    changed.forEach(({ o }, id) => pricedOpening(o, lvOf.has(id) ? lvOf.get(id) : o.level).forEach((l) => lines.push(l)));
     const sum = (ls, k) => ls.reduce((s, l) => s + l[k], 0);
     const base = { lines: lines.slice(), total: sum(lines, 't'), totalM: sum(lines, 'm'), totalD: sum(lines, 'd'), net: est0.net, gross: est0.gross };
     base.stages = N.STAGES.map((st) => { const sl = lines.filter((l) => l.stage === st.key); const h = sum(sl, 'h'); return Object.assign({}, st, { lines: sl, hours: h, cost: sum(sl, 't'), days: sl.length ? Math.max(1, Math.ceil(h / (st.crew * 8))) : 0 }); }).filter((x) => x.lines.length);
@@ -648,7 +649,7 @@
 
   C.facade = {
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
-    cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, zones, gableList, entrance, placement, isClinker, isWood,
+    cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
     takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check,
     /** N.Core.derive(p).facade (core/derive.js): zonos, latakai, lietvamzdžiai, palangės, taisyklių radiniai. */

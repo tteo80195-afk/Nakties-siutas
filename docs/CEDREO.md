@@ -128,6 +128,8 @@ Cedreo lenkia arba lygus 10 srityse: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11. Mes aiškia
   - mūrinio namo vidaus apdailos mokėjimo dalis 6 %, karkasinio – 17 %, tikėtina klaida duomenyse (paprašyta kainų pokalbio patikrinti);
   - etapai be sąmatos eilutės (galutinis n50, sertifikatas, deklaracija) dabar kainuoja dalį nuo viso biudžeto (pvz., ~1 900 T) – geriau fiksuotos kainos iš kainų lentelės;
   - ESO prijungimo vėlavimas (R6) modeliuojamas +20–40 d. prieš paskutinį etapą ir generatorius 300–600 T.
+- **Normų patikra – sklypas ir šiaurė.** Insoliacija rodoma „Nepatikrinta“, kol nenurodyta šiaurė (šablonuose jos nėra). Sklypas laikomas įvestu, kai jis ne numatytasis 30 × 24 m arba turi ribą, reglamentą ar matavimus; patikimiau būtų aiškus požymis „sklypas patvirtintas“. Kaimynų namų tūriai – tik vietos žymės.
+- **Lauko dangų kainos.** Lapas „Aplinka“ ir architekto dokumentas skiriasi (pvz. trinkelės 27 ir 65 €/m², kompozitinė terasa 67 ir 95 €/m²). Naudojamas lapas „Aplinka“ – verta patikrinti jo kainas.
 
 ## Ataskaitos
 
@@ -393,3 +395,14 @@ Kainų pokalbis per ChatGPT rado T42–T75 (dar tikrinama, ar tikri). Pavojingia
 - **B8:** aplinkos žemės darbai turi savo kodą APL-ZEM-01 (est 24 €/m³ – ta pati kaina, sumos nepakito), PAM-04 lieka tik rūsiui.
 - **B1:** `site.objects` susietieji objektai saugo tik `{id, kind, ref, cfg}`, A2: `N.Core.site.toV1`. **B2:** pervadinimų žemėlapis migracijoje – E3 agentas.
 - 2026-12-14 (S1): generatorius biudžetai pakelti dėl V2-E5 perdangų eilučių (tests/generatorius.js: 8 programa 200 000 → 207 000 €, 19 programa 190 000 → 205 000 € – pigiausias variantas +5 %); generavimo laiko riba 8 → 15 s (matuojamas tik N.Gen.variants, lygiagretūs agentai didina apkrovą).
+
+### V2-E4, E5, E7, E9 ir normų būsenos (~11:30 UTC)
+- **E4 baigtas:** visa sąmatos suma ateina iš core modulių (`core/takeoff.js` 75,8 %, angos 6,3 %, baldai 7,4 %, aplinka 6,0 %, priedai 4,5 %, ne iš core 0,00 %). Medžiagų žiniaraštis, tiekėjų užsakymai ir rangovų paketai kiekius ima tik iš takeoff (`N.BOM_LINES`, testas v2-bom 5/5).
+- **E5:** sijas ir kolonas galima pažymėti plane ir 3D, profilis keičiamas panelyje (3D ir sąmata atsinaujina), per silpnas profilis – radinys `str-beam`. Dalinė perdanga skiriama pagal stogo dalį. Generatoriaus testo biudžetai pakelti dėl perdangų eilučių.
+- **E7 (medžiagos):** 39 pavyzdžiai, 474 įrašai iš N.MAT (509/509 padengta), 15 stilių ir 8 paketų paletės, `N.Core.materials`. **Sprendimas:** lauko dangų kainų šaltinis – kainų lentelės lapas „Aplinka“ (S4 `site-prices.js`, pvz. trinkelės DNG-01 27 €/m²), o architekto dokumento APL lentelė (trinkelės APL-03 65 €/m²) – tik pavyzdys. Kainos skiriasi iki 2,4 karto; savininkui verta patikrinti lapą „Aplinka“.
+- **E9 (keli stogai):** SCN-01 priežastis buvo testo matavimas (garažo centras ant kraigo linijos), ne stogo modelis. Tikra spraga: 4 šablonuose garažas be aukšto virš jo neturėjo stogo įrašo. Dabar `RoofGeo.model(p).exposed` ir `N.Core.roofs.list(p)`; 3D, sąmata ir patikra skaito tą patį. Nukrypimai nuo dokumento:
+  1. `p.roof` lieka pagrindinio stogo saugykla ir nekopijuojamas į `p.roofs` (~210 naudojimų, dvi kopijos išsiskirtų). Vienas sąrašas – `N.Core.roofs.list(p)`, viena geometrija – `RoofGeo.model`.
+  2. Atviros žemesnio aukšto dalys – išvestiniai stogų įrašai, nesaugomi.
+  3. `asm` migracija nerašo – numatytasis pagal stogo tipą (kaip sienoms).
+  4. Brėžiniai (drawings.js) dar patys skaičiuoja atviras perdangas – perkeliama į RoofGeo.exposed (E3).
+- **Normos:** kiekviena taisyklė turi būseną atitinka / neatitinka / nepatikrinta / netaikoma; „nepatikrinta“ niekada neskaičiuojama kaip atitinka (39 taisyklės, testas normu-busenos 31/31). Antro aukšto miegamasis be langų – klaida „Nėra evakuacinio lango“ su „Pataisyti“.

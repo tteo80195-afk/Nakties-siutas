@@ -55,8 +55,32 @@ Dokumente minimi, bet dar nenaudojami (nėra modelio dalies) – siūlomi kodai:
 
 ## Rezultatai
 
-REZULTATAI
+`node tests/modulis-c.js` (2026-12-14): **MODULIS C: visi kriterijai įvykdyti**.
+
+| Kriterijus | Rezultatas |
+|---|---|
+| Zonų suma = bendrasis − angos (±0,01 m²) | 29/29 šablonų × 3 konfigūracijos (numatyta; akcentas ant įėjimo sienos + klinkerio cokolis 80 cm; akcentas ant frontonų + fasadas iki žemės) = 678 sienų / frontonų, didžiausias skirtumas 1,4·10⁻¹⁴ m²; nepriklausomas patikrinimas aukštui (ilgis × aukštis + 0,5 m cokolis + frontonai − angos) ir sąmatos fasado eilučių suma = zonų suma |
+| Fasadai = 3D ±2 cm su zonomis | 39/39 (29 šablonai + 10 su priverstiniu akcentu ir 80 cm klinkerio cokoliu), didžiausias skirtumas 0,6 cm (akcentų, frontonų ir cokolio ribos x, y, z); `tests/pjuviai-3d.js` 29/29 (0,6 cm) |
+| Masinis langų profilio keitimas ≤ 50 ms | seimos-100 10,3 ms, dviaukstis-180 11,9 ms, vila-220 16,3 ms (mediana; maks. 26 ms); suma = pilnas perskaičiavimas, Uw ir klasė = N.Norms.energy (A++ → A+ su PVC 2 stiklų) |
+| Palangės, latakai, lietvamzdžiai | 29 šablonai: LAN-08 Σ 320,4 m = Σ (plotis + 10 cm); latakai 902,3 m = karnizų ilgis (STD-09); lietvamzdžių 115 = Σ ⌈ruožas ÷ 10 m⌉ (STD-23); visos eilutės su pagrindimu |
+| Klinkeris → pamato atrama | jaukus-80: 0 → klinkerio cokolis: PAM-09 44 m (= perimetras, etapas „Pamatai“) → pašalinus 0 → klinkerio fasadas 1 eil. → tinkas 0 |
+| Danga už nuolydžio ribų | keraminės čerpės 35° – leidžiama, 15° – mygtukas išjungtas, `canCover` atmeta, pasiūlymas „Plieninės čerpės – raudonos“ (pasirinkus – leidžiama); stilius „Klasikinis“ prie 12° dangos ribos nepažeidžia |
+| Lietvamzdžiai Moduliui B | 125 taškai (lietvamzdžiai + plokščių stogų įlajos) 29 šablonuose; `N.Core.site.water(p).downpipesFrom = 'facade'` 29/29 |
+| 15 stilių paletės, pokytis = tikras | 15 × 3 šablonai = 45: `N.styleDelta` ir `N.Core.facade.paletteDelta` = tikras pokytis (didžiausias skirtumas 0,000 €); akcentas ir pagrindinė medžiaga – zonose |
+
+Kiti: `tests/s5-vienas-saltinis.js` 20 ✓ (angų žiniaraštis = sąmata), `tests/v2-takeoff.js` 6 ✓, `node tests/golden.js --check` 29/29 (etalonas 663ccc1 jau su Modulio C eilutėmis, įrašai – docs/golden-changes.md „Modulis C (MC)“), `N.Core.derive(p).facade` ≠ null.
+
+Ekrano vaizdai: `modulis-c-danga.png` (išjungtos netinkamos dangos, pasiūlymas, klinkerio cokolis 3D), `modulis-c-isore.png` (fasado skydelis).
 
 ## Nukrypimai ir atviri klausimai
 
-NUKRYPIMAI
+1. **Dangų minimumai** – palikti T24 (`N.RoofGeo.COVER_MIN`, su gamintojų šaltiniais): STD-01 16°, STD-03 8°, STD-04 10°; dokumento lentelėje 22°, 5°, 14°. Savininko sprendimas: kurią reikšmę laikyti teisinga. Maksimumai – iš dokumento.
+2. **Akcentai šablonuose** – `exterior.accent` (8 šablonai) iki šiol buvo tik PDF tekste. Dabar `auto` vieta: frontonai, jei jų yra, kitaip įėjimo siena (pirmos lauko durys, ne garažo vartai). Sąmatos pokytis +0,5–4,3 tūkst. € (su-garazu-180 akmuo), drugelis-110 −1,6 tūkst. € (mediena pigesnė už fibrocementą). Įrašyta golden-changes.
+3. **Stiliaus paletė** – `facade.accent` = stiliaus `upper` (viršutiniai aukštai, kaip anksčiau) ir dabar ir `exterior.accent` (vieno aukšto namui – frontonai / įėjimas). Stilius be `upper` akcentą pašalina.
+4. **FAS-05** dabar skaičiuojamas zonoms, kurių apdaila be šiltinimo (ne FAS-01 / FAS-12); anksčiau – visam aukštui pagal aukšto medžiagą (FAS-12 gaudavo FAS-05 dukart; atskirai dažytos medinės sienos ant tinko – be šiltinimo). Šablonų pokyčiai – tik ten, kur akcentai.
+5. **Klinkerio atrama** – tik pirmame aukšte (pamate). Viršutinių aukštų klinkeriui (su-kabinetu-garazu) reikėtų atraminio kampuočio ties perdanga – neįtraukta (nėra kodo).
+6. **Lietvamzdžiai** – latakai = karnizai iš stogo modelio; senieji tipai be modelio (mansarda, drugelis) – apytiksliai pagal stačiakampius (drugelis – slėnio galuose). STD-09 kiekis nekeistas; STD-23 – tik išvadai (vamzdžiai jau STD-09 kainoje).
+7. **U ir A++** – šiltinimo tipas ir U skaičiuojami pagal aukšto pagrindinę medžiagą (norms.js), akcentų zonos U neįtakoja.
+8. **3D** – fasado apdaila karpoma iki matomos dalies (`faceSpan`): zona nebeužeina ant gretimos sienos ir į vidinius kampus. Paslėptos persidengiančios dalys pašalintos, matomas vaizdas tas pats (pjuviai-3d 29/29).
+9. **Masinis langų keitimas** – kaina be pilno perskaičiavimo: dabartinės sąmatos eilutės su pakeistų langų eilutėmis (N.Core.openingLines) + priedai pagal grafiką (N.Core.extrasLines). Testas tikrina, kad suma lygi pilnam `N.estimate`.
+10. Neįgyvendinta: R-FAC-COMBO, R-ROOF-SNOW, R-WIN-HST-WALL; zonų PDF / DXF lapai; žaliuzės ir angokraščiai (LAN-09 lieka esamas).

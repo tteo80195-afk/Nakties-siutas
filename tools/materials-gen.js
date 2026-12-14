@@ -237,7 +237,15 @@ function main() {
   }
   for (const p of B.pals) files.set(path.join(PDIR, p.id + '.json'), JSON.stringify(p, null, 1) + '\n');
   const RDIR = path.join(root, 'data/rules/materials');
-  const rules = [].concat(...fs.readdirSync(RDIR).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(path.join(RDIR, f)).rules));
+  const rules = [].concat(...fs.readdirSync(RDIR).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(path.join(RDIR, f)).rules.map((r) => Object.assign({}, r, { file: 'data/rules/materials/' + f }))));
+  // id unikalūs tarp visų N.Core.Rules taisyklių (data/rules/interior – tools/rules-gen.js)
+  const IDIR = path.join(root, 'data/rules/interior'), seen = new Set();
+  if (fs.existsSync(IDIR)) for (const f of fs.readdirSync(IDIR).filter((x) => x.endsWith('.json'))) for (const r of readJson(path.join(IDIR, f)).rules || []) seen.add(r.id);
+  for (const r of rules) { if (seen.has(r.id)) { console.error('Taisyklės id kartojasi: ' + r.id); process.exit(1); } seen.add(r.id); }
+  for (const r of rules) { // N.Core.Rules formatas (core/rules.js, tools/rules-gen.js)
+    const bad = [!/^R-[A-Z]+-[A-Z-]+$/.test(r.id) && 'id', !['block', 'warn', 'auto'].includes(r.level) && 'level', !r.scope && 'scope', !r.assert && 'assert', !(r.fix && r.fix.action) && 'fix.action'].filter(Boolean);
+    if (bad.length) { console.error('Taisyklė ' + r.id + ': ' + bad.join(', ')); process.exit(1); }
+  }
   const data = { sets: readJson(path.join(MDIR, 'sets.json')).sets, slots: B.slots, materials: B.all, palettes: B.pals, rules };
   const js = `/* Sugeneruota iš data/materials/*.json, data/materials/legacy/*.json ir data/palettes/*.json (node tools/materials-gen.js) – rankomis neredaguoti.
    ${B.all.length} medžiagos (${B.hand.length} rankinės, ${B.all.length - B.hand.length} sugeneruotos iš N.MAT), ${B.pals.length} paletės. API – core/materials.js (N.Core.materials). */
@@ -255,6 +263,9 @@ ${data.palettes.map((r) => '   ' + JSON.stringify(r)).join(',\n')}
   ],
   "rules": ${JSON.stringify(data.rules)}
   };
+  // N.Core.Rules (core/rules.js): tik medžiagų skyrius – kitų skyrių (interior – tools/rules-gen.js) neliečiame
+  N.RULES_DATA = N.RULES_DATA || {};
+  N.RULES_DATA.materials = N.Core.MATERIALS_DATA.rules;
 })();
 `;
   files.set(OUT, js);

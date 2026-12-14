@@ -83,11 +83,12 @@
     return c;
   }
   /** Plytelių išdėstymas tikru dydžiu (REN-04): kiekviena plytelė – skenuoto langelio vidus, ištemptas iki plytelės dydžio,
-      siūlė groutMM pločio. Grąžina {color, normal, rough, mean, wx, wy} (drobės ir pasaulio dydis m). */
+      siūlė groutMM pločio (E7: iš medžiagos rašto, numatyta 3 mm). Grąžina {color, normal, rough, mean, wx, wy} (drobės ir pasaulio dydis m). */
   function scanTiles(a, mat) {
-    const td = tileDims(mat) || [60, 60], g = tileGrid(td, 4), groutMM = 3;
+    const td = tileDims(mat) || [60, 60], g = tileGrid(td, 4), groutMM = matHook('jointMM', mat) || 3; // E7: siūlė iš medžiagos rašto
     const wx = (g[0] * td[0]) / 100, wy = (g[1] * td[1]) / 100;
-    const CW = 1024, CH = Math.max(256, Math.min(2048, Math.round((CW * wy) / wx)));
+    // E7: siūlė turi būti bent 1 tekselis – plona siūlė (2 mm, medžiagos raštas) → 2K drobė (lod.render), kitaip 1K (3 mm, kaip anksčiau)
+    const CW = (wx * 1000) / 1024 > groutMM ? 2048 : 1024, CH = Math.max(256, Math.min(2 * CW, Math.round((CW * wy) / wx)));
     const ppx = CW / (wx * 1000), ppy = CH / (wy * 1000); // px/mm
     const S = SCAN_TILE_SRC, R = rng(hashStr('scanTiles' + td.join('x')));
     const cells = [];
@@ -123,7 +124,7 @@
     const d = mx.getImageData(0, 0, 64, 64).data, mean = [0, 0, 0];
     for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) mean[k] += scanLin(d[i + k]);
     for (let k = 0; k < 3; k++) mean[k] /= d.length / 4;
-    return { color, normal, rough, mean, wx, wy };
+    return { color, normal, rough, mean, wx, wy, groutMM };
   }
   /** Pakeičia visų naudojamų medžiagų procedūrines tekstūras skenuotomis. Grąžina pakeistų rinkinių skaičių.
       Procedūriniai foniniai darbai nebelaukiami: pbrSwap (a-pbr.js) praleidžia tekstūras su userData.scan. */
@@ -148,7 +149,7 @@
           if (!a.tiles) a.tiles = new Map();
           if (!a.tiles.has(tk)) a.tiles.set(tk, scanTiles(a, m));
           const tl = a.tiles.get(tk);
-          src = { color: tl.color, normal: tl.normal, rough: tl.rough, mean: tl.mean };
+          src = { color: tl.color, normal: tl.normal, rough: tl.rough, mean: tl.mean, groutMM: tl.groutMM };
           wx = tl.wx; wy = tl.wy; tag = sp[0] + '|' + tk;
         }
         if (rot) [wx, wy] = [wy, wx];
@@ -156,6 +157,7 @@
         set.map.repeat.set(1 / wx, 1 / wy);
         set.map.userData.scan = tag;
         set.map.userData.worldMM = [wx * 1000, wy * 1000];
+        if (src.groutMM != null) set.map.userData.groutMM = src.groutMM; // E7: siūlė, su kuria sudėtos plytelės (testams)
         set.map.dispose(); // kitas dydis nei pakaitalas (4 px) – GPU tekstūra kuriama iš naujo (kitaip WebGL2 texStorage – juostos)
         set.map.needsUpdate = true;
         for (const [t, im] of [[set.normalMap, src.normal], [set.roughnessMap, src.rough]]) {
@@ -182,4 +184,4 @@
     return p;
   }
   N.scanPBR = scanPBR;
-  N._matOf = matOf; N._pbrFlush = pbrFlush; // testams (REN-04 mastelis)
+  N._matOf = matOf; N._pbrFlush = pbrFlush; N._pbrSpec = pbrSpec; // testams (REN-04 mastelis, E7 siūlė ir eglutė)

@@ -532,6 +532,7 @@
       if (k === 'w') return { kind: 'wall', key: el.dataset.key };
       if (k === 'h') return { kind: 'handle', h: el.dataset.h, i: +el.dataset.i };
       if (k === 'e') return { kind: 'eng', id: el.dataset.id };
+      if (k === 'sup') return { kind: 'support', id: el.dataset.id }; // V2-E5: sija ar kolona (tarpatramis.js)
       return { kind: { r: 'room', i: 'item', o: 'opening' }[k], id: el.dataset.id };
     }
     down(e) {
