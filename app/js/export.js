@@ -181,8 +181,10 @@
     } finally {
       if (saved && o) { o.theta = saved.theta; o.phi = saved.phi; o.radius = saved.radius; if (saved.target) o.target.copy(saved.target); v3._applyOrbit && v3._applyOrbit(); v3.dirty = true; }
     }
+    galleryTune = { frames, k: W / 1500, shadow }; // tie patys nustatymai pjūvio perspektyvai
     return res;
   }
+  let galleryTune = null;
 
   /* ---------- Pagrindinis eksportas ---------- */
   N.exportPDF = async (p, view3d, opts) => {
@@ -653,7 +655,8 @@
           // pjūvio perspektyva A–A (persp-section.js): 3D vaizdas, nupjautas ta pačia plokštuma kaip brėžinys
           if (view3d && N.PerspSection && !N._pdfFast) {
             try {
-              const ps = await N.PerspSection.render(view3d, p, { w: 1800, h: 1100, frames: opts.frames || 12 });
+              const tn = galleryTune || { frames: 12, k: 1 };
+              const ps = await N.PerspSection.render(view3d, p, { w: Math.round(1800 * tn.k), h: Math.round(1100 * tn.k), frames: opts.frames || tn.frames, ao: (opts.frames || tn.frames) >= 10 ? undefined : false, shadow: tn.shadow });
               const j = ps && ps.url ? await toJpeg(ps.url, 1800, 0.86) : null;
               if (j) {
                 page(N.PerspSection.caption(p), 'Pjūvio plokštuma – A–A linijoje, kaip brėžinyje. Pjūvio spalvos ir brūkšniuotė – pagal brėžinių legendą; žmonių figūros – masteliui.', 'Pjūvio perspektyva');
