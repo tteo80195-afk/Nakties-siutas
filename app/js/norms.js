@@ -2333,7 +2333,7 @@
     let y = 32;
     head('Plotai', 14, y);
     y += 7; doc.setFontSize(9.5); doc.setTextColor(17, 19, 23);
-    const ar = areaRows(p).rows.filter((r) => r.kind === 'total').map((r) => [r.cells[0].replace(' (išorinis kontūras)', '').replace(' (atskirai)', ''), r.area]).concat([['Užstatymo plotas', A.footprint]]);
+    const ar = areaRows(p).rows.filter((r) => r.kind === 'total').map((r) => [r.cells[0].replace(' (išorinis kontūras)', '').replace(' (atskirai)', ''), r.raw != null ? r.raw : r.area]).concat /* TK-302: neapvalinta reikšmė – apvalinama tik rodant (buvo 103,548 → 103,55 → „103,6“) */([['Užstatymo plotas', A.footprint]]);
     ar.forEach(([n, v]) => { doc.text(lt(n), 14, y); doc.text(lt(N.fmtN(v, 1) + ' m²'), 92, y, { align: 'right' }); y += 5.6; });
     y += 2; doc.setFontSize(8.5); doc.setTextColor(93, 101, 115);
     A.levels.forEach((l) => { y = para(l.name + ': naudingasis ' + N.fmtN(l.naud, 1) + ' m², bendrasis ' + N.fmtN(l.bend, 1) + ' m²', 14, y, 78); });

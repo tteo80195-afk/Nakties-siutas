@@ -309,7 +309,7 @@
     const totals = { gyvenamasis: r2(A.gyv), pagalbinis: r2(A.pag), naudingasis: r2(A.naud), negyvenamasis: r2(A.neg), bendrasis: r2(A.bend), neiskaiciuota: r2(A.excluded), terasos: r2(A.terGround), balkonai: r2(A.balcony), statybinis: r2(A.gross) };
     [['Gyvenamasis plotas', A.gyv], ['Pagalbinis plotas', A.pag], ['Naudingasis plotas', A.naud], ...(A.neg > 0.005 ? [['Negyvenamųjų patalpų plotas', A.neg]] : []), ['Bendrasis plotas', A.bend],
       ...(A.excluded > 0.005 ? [['Neįskaičiuota (žemiau 1,6 m)', A.excluded]] : []), ...(A.terGround > 0.005 ? [['Terasos (atskirai)', A.terGround]] : []), ...(A.balcony > 0.005 ? [['Balkonai ir stogo terasos (atskirai)', A.balcony]] : []),
-      ['Statybinis plotas (išorinis kontūras)', A.gross]].forEach(([n, v]) => rows.push({ kind: 'total', area: r2(v), cells: [n, '', fm(v), ''] }));
+      ['Statybinis plotas (išorinis kontūras)', A.gross]].forEach(([n, v]) => rows.push({ kind: 'total', area: r2(v), raw: v, cells: [n, '', fm(v), ''] }) /* TK-302: raw – neapvalintas (vienas apvalinimas rodant) */);
     return { cols: ['Patalpa', 'Paskirtis', 'Plotas, m²', 'Neįskaičiuota < 1,6 m, m²'], rows, totals, notes: AREA_NOTES.slice() };
   }
   /** Santrauka (sąmatos skydeliui) arba visa lentelė (normų skydeliui). */
