@@ -148,6 +148,13 @@
       const sim = this.p.sim;
       this.p = N.normalize(Object.assign(s, { sim, id: this.p.id }));
       this.sel = null;
+      // SCN-10: atšaukus aukšto pridėjimą (ar pakartojus jo trynimą) rodomas aukštas gali išnykti – pereinama į artimiausią esamą
+      if (!this.p.levels.some((l) => l.idx === this.level)) {
+        const ids = this.p.levels.map((l) => l.idx);
+        this.level = ids.includes(0) ? 0 : ids.reduce((a, b) => (Math.abs(b - this.level) < Math.abs(a - this.level) ? b : a), ids[0]);
+        this.plan.draft = null;
+        if (this.v3) this.v3.setFocusLevel(this.level);
+      }
       this.renderAll();
       if (this.v3) this.v3.setProject(this.p);
       this.save();

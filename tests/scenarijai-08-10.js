@@ -161,7 +161,7 @@ async function scn10(b) {
   await step('Langų rėmų spalva', async () => { const f = await pg.evaluate(() => [...document.querySelectorAll('#pb [data-frame]')].map((b) => b.dataset.frame).find((x) => x !== N.App.p.exterior.frame)); await H.click(`#pb [data-frame="${f}"]`); });
   await step('Cokolio spalva', async () => { const f = await pg.evaluate(() => [...document.querySelectorAll('#pb [data-plinth]')].map((b) => b.dataset.plinth).find((x) => x !== N.App.p.exterior.plinth)); await H.click(`#pb [data-plinth="${f}"]`); });
   await step('Pamatai (sąrašas)', async () => { const v = await pg.evaluate(() => [...document.querySelectorAll('#f-found option')].map((o) => o.value).find((x) => x !== N.App.p.exterior.foundation)); await pg.selectOption('#f-found', v); await pg.waitForTimeout(150); await H.esc(); });
-  await step('Sklypo plotis 30 m', async () => { await tab('site'); await H.fill('#f-sw', 30); await H.esc(); });
+  await step('Sklypo plotis 32 m', async () => { await tab('site'); await H.fill('#f-sw', 32); await H.esc(); });
   await step('Sklypo gylis 36 m', async () => { await H.fill('#f-sd', 36); await H.esc(); });
   await step('Tvora', async () => { const f = await pg.evaluate(() => [...document.querySelectorAll('#pb [data-fence]')].map((b) => b.dataset.fence).find((x) => x !== N.App.p.site.fence)); await H.click(`#pb [data-fence="${f}"]`); });
   await step('Šiaurės kryptis (→ klavišas)', async () => { await pg.focus('#f-north'); await pg.keyboard.press('ArrowRight'); await H.esc(); });

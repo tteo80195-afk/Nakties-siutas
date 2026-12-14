@@ -11,16 +11,16 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | Mazgas | Konstrukcija | Nr. | Sluoksnis | Turi būti, mm | Nubraižyta, mm | N.Layers | ✓ |
 |---|---|---|---|---|---|---|---|
 | found | wall | 1 | Plonasluoksnis tinkas su armuotu klijų sluoksniu | 10.0 | 10.0 | taip | ✓ |
-| found | wall | 2 | Grafitinis EPS fasadui | 200.0 | 200.0 | taip | ✓ |
+| found | wall | 2 | Grafitinis EPS fasadui | 250.0 | 250.0 | taip | ✓ |
 | found | wall | 3 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | found | wall | 4 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | found | floor | 1 | Grindų danga (parketas / plytelės) | 15.0 | 15.0 | taip | ✓ |
 | found | floor | 2 | Cementinis išlyginamasis sluoksnis su grindiniu šildymu | 65.0 | 65.0 | taip | ✓ |
-| found | floor | 4 | EPS 100 šiltinimas | 150.0 | 150.0 | taip | ✓ |
+| found | floor | 4 | EPS 100 šiltinimas | 250.0 | 250.0 | taip | ✓ |
 | found | floor | 6 | Betono pagrindas C16/20 | 100.0 | 100.0 | taip | ✓ |
 | found | floor | 7 | Sutankinta skalda 16/32 | 150.0 | 150.0 | taip | ✓ |
 | slab | wall | 1 | Plonasluoksnis tinkas su armuotu klijų sluoksniu | 10.0 | 10.0 | taip | ✓ |
-| slab | wall | 2 | Grafitinis EPS fasadui | 200.0 | 200.0 | taip | ✓ |
+| slab | wall | 2 | Grafitinis EPS fasadui | 250.0 | 250.0 | taip | ✓ |
 | slab | wall | 3 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | slab | wall | 4 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | slab | slab | 1 | Grindų danga | 15.0 | 15.0 | taip | ✓ |
@@ -29,21 +29,21 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | slab | slab | 4 | Gelžbetoninė perdanga | 195.0 | 195.0 | taip | ✓ |
 | slab | slab | 5 | Lubų glaistas | 10.0 | 10.0 | taip | ✓ |
 | eave | wall | 1 | Plonasluoksnis tinkas su armuotu klijų sluoksniu | 10.0 | 10.0 | taip | ✓ |
-| eave | wall | 2 | Grafitinis EPS fasadui | 200.0 | 200.0 | taip | ✓ |
+| eave | wall | 2 | Grafitinis EPS fasadui | 250.0 | 250.0 | taip | ✓ |
 | eave | wall | 3 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | eave | wall | 4 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | eave | roof | 1 | Betoninės čerpės – rudos | 25.0 | 25.0 | taip | ✓ |
 | eave | roof | 2 | Grebėstai 40×50 | 40.0 | 40.0 | taip | ✓ |
 | eave | roof | 3 | Kontragrebėstai 25×50 (vėdinamas tarpas) | 25.0 | 25.0 | taip | ✓ |
 | eave | roof | 5 | Gegnės 50×200 su mineraline vata | 200.0 | 200.0 | taip | ✓ |
-| eave | roof | 6 | Papildomas šiltinimas – mineralinė vata | 100.0 | 100.0 | taip | ✓ |
+| eave | roof | 6 | Papildomas šiltinimas – mineralinė vata | 200.0 | 200.0 | taip | ✓ |
 | window | wall | 1 | Plonasluoksnis tinkas su armuotu klijų sluoksniu | 10.0 | 10.0 | taip | ✓ |
-| window | wall | 2 | Grafitinis EPS fasadui | 200.0 | 200.0 | taip | ✓ |
+| window | wall | 2 | Grafitinis EPS fasadui | 250.0 | 250.0 | taip | ✓ |
 | window | wall | 3 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | window | wall | 4 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | door | floor | 1 | Grindų danga (parketas / plytelės) | 15.0 | 15.0 | taip | ✓ |
 | door | floor | 2 | Cementinis išlyginamasis sluoksnis su grindiniu šildymu | 65.0 | 65.0 | taip | ✓ |
-| door | floor | 4 | EPS 100 šiltinimas | 150.0 | 150.0 | taip | ✓ |
+| door | floor | 4 | EPS 100 šiltinimas | 250.0 | 250.0 | taip | ✓ |
 | door | floor | 6 | Betono pagrindas C16/20 | 100.0 | 100.0 | taip | ✓ |
 | door | floor | 7 | Sutankinta skalda 16/32 | 150.0 | 150.0 | taip | ✓ |
 
@@ -52,17 +52,17 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | Mazgas | Konstrukcija | Nr. | Sluoksnis | Turi būti, mm | Nubraižyta, mm | N.Layers | ✓ |
 |---|---|---|---|---|---|---|---|
 | found | wall | 1 | Plonasluoksnis tinkas su armuotu klijų sluoksniu | 10.0 | 10.0 | taip | ✓ |
-| found | wall | 2 | Grafitinis EPS fasadui | 200.0 | 200.0 | taip | ✓ |
+| found | wall | 2 | Grafitinis EPS fasadui | 300.0 | 300.0 | taip | ✓ |
 | found | wall | 3 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | found | wall | 4 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | found | floor | 1 | Grindų danga (parketas / plytelės) | 15.0 | 15.0 | taip | ✓ |
 | found | floor | 2 | Cementinis išlyginamasis sluoksnis su grindiniu šildymu | 65.0 | 65.0 | taip | ✓ |
-| found | floor | 4 | EPS 100 šiltinimas | 150.0 | 150.0 | taip | ✓ |
+| found | floor | 4 | EPS 100 šiltinimas | 300.0 | 300.0 | taip | ✓ |
 | found | floor | 6 | Betono pagrindas C16/20 | 100.0 | 100.0 | taip | ✓ |
 | found | floor | 7 | Sutankinta skalda 16/32 | 150.0 | 150.0 | taip | ✓ |
 | slab | wall | 1 | Fibrocementinės plokštės | 10.0 | 10.0 | taip | ✓ |
 | slab | wall | 2 | Vėdinamas tarpas, tašai 25×50 | 25.0 | 25.0 | taip | ✓ |
-| slab | wall | 4 | Akmens vata fasadui (vėdinamam) | 200.0 | 200.0 | taip | ✓ |
+| slab | wall | 4 | Akmens vata fasadui (vėdinamam) | 300.0 | 300.0 | taip | ✓ |
 | slab | wall | 5 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | slab | wall | 6 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | slab | slab | 1 | Grindų danga | 15.0 | 15.0 | taip | ✓ |
@@ -72,20 +72,20 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | slab | slab | 5 | Lubų glaistas | 10.0 | 10.0 | taip | ✓ |
 | eave | wall | 1 | Fibrocementinės plokštės | 10.0 | 10.0 | taip | ✓ |
 | eave | wall | 2 | Vėdinamas tarpas, tašai 25×50 | 25.0 | 25.0 | taip | ✓ |
-| eave | wall | 4 | Akmens vata fasadui (vėdinamam) | 200.0 | 200.0 | taip | ✓ |
+| eave | wall | 4 | Akmens vata fasadui (vėdinamam) | 300.0 | 300.0 | taip | ✓ |
 | eave | wall | 5 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | eave | wall | 6 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | eave | roof | 1 | Terasos plytelės ant atramų | 60.0 | 60.0 | taip | ✓ |
-| eave | roof | 3 | EPS / PIR šiltinimas su nuolydžiu | 300.0 | 300.0 | taip | ✓ |
+| eave | roof | 3 | EPS / PIR šiltinimas su nuolydžiu | 400.0 | 400.0 | taip | ✓ |
 | eave | roof | 5 | Gelžbetoninė perdanga | 200.0 | 200.0 | taip | ✓ |
 | eave | roof | 6 | Lubų glaistas | 10.0 | 10.0 | taip | ✓ |
 | window | wall | 1 | Plonasluoksnis tinkas su armuotu klijų sluoksniu | 10.0 | 10.0 | taip | ✓ |
-| window | wall | 2 | Grafitinis EPS fasadui | 200.0 | 200.0 | taip | ✓ |
+| window | wall | 2 | Grafitinis EPS fasadui | 300.0 | 300.0 | taip | ✓ |
 | window | wall | 3 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | window | wall | 4 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | door | floor | 1 | Grindų danga (parketas / plytelės) | 15.0 | 15.0 | taip | ✓ |
 | door | floor | 2 | Cementinis išlyginamasis sluoksnis su grindiniu šildymu | 65.0 | 65.0 | taip | ✓ |
-| door | floor | 4 | EPS 100 šiltinimas | 150.0 | 150.0 | taip | ✓ |
+| door | floor | 4 | EPS 100 šiltinimas | 300.0 | 300.0 | taip | ✓ |
 | door | floor | 6 | Betono pagrindas C16/20 | 100.0 | 100.0 | taip | ✓ |
 | door | floor | 7 | Sutankinta skalda 16/32 | 150.0 | 150.0 | taip | ✓ |
 
@@ -94,16 +94,16 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | Mazgas | Konstrukcija | Nr. | Sluoksnis | Turi būti, mm | Nubraižyta, mm | N.Layers | ✓ |
 |---|---|---|---|---|---|---|---|
 | found | wall | 1 | Plonasluoksnis tinkas su armuotu klijų sluoksniu | 10.0 | 10.0 | taip | ✓ |
-| found | wall | 2 | Grafitinis EPS fasadui | 200.0 | 200.0 | taip | ✓ |
+| found | wall | 2 | Grafitinis EPS fasadui | 250.0 | 250.0 | taip | ✓ |
 | found | wall | 3 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | found | wall | 4 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | found | floor | 1 | Grindų danga (parketas / plytelės) | 15.0 | 15.0 | taip | ✓ |
 | found | floor | 2 | Cementinis išlyginamasis sluoksnis su grindiniu šildymu | 65.0 | 65.0 | taip | ✓ |
-| found | floor | 4 | EPS 100 šiltinimas | 150.0 | 150.0 | taip | ✓ |
+| found | floor | 4 | EPS 100 šiltinimas | 300.0 | 300.0 | taip | ✓ |
 | found | floor | 6 | Betono pagrindas C16/20 | 100.0 | 100.0 | taip | ✓ |
 | found | floor | 7 | Sutankinta skalda 16/32 | 150.0 | 150.0 | taip | ✓ |
 | slab | wall | 1 | Plonasluoksnis tinkas su armuotu klijų sluoksniu | 10.0 | 10.0 | taip | ✓ |
-| slab | wall | 2 | Grafitinis EPS fasadui | 200.0 | 200.0 | taip | ✓ |
+| slab | wall | 2 | Grafitinis EPS fasadui | 250.0 | 250.0 | taip | ✓ |
 | slab | wall | 3 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | slab | wall | 4 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | slab | slab | 1 | Grindų danga | 15.0 | 15.0 | taip | ✓ |
@@ -112,23 +112,23 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | slab | slab | 4 | Gelžbetoninė perdanga | 195.0 | 195.0 | taip | ✓ |
 | slab | slab | 5 | Lubų glaistas | 10.0 | 10.0 | taip | ✓ |
 | eave | wall | 1 | Plonasluoksnis tinkas su armuotu klijų sluoksniu | 10.0 | 10.0 | taip | ✓ |
-| eave | wall | 2 | Grafitinis EPS fasadui | 200.0 | 200.0 | taip | ✓ |
+| eave | wall | 2 | Grafitinis EPS fasadui | 250.0 | 250.0 | taip | ✓ |
 | eave | wall | 3 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | eave | wall | 4 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | eave | roof | 1 | Keraminės čerpės – raudonos | 25.0 | 25.0 | taip | ✓ |
 | eave | roof | 2 | Grebėstai 40×50 | 40.0 | 40.0 | taip | ✓ |
 | eave | roof | 3 | Kontragrebėstai 25×50 (vėdinamas tarpas) | 25.0 | 25.0 | taip | ✓ |
 | eave | roof | 5 | Gegnės 50×200 su mineraline vata | 200.0 | 200.0 | taip | ✓ |
-| eave | roof | 6 | Papildomas šiltinimas – mineralinė vata | 100.0 | 100.0 | taip | ✓ |
+| eave | roof | 6 | Papildomas šiltinimas – mineralinė vata | 200.0 | 200.0 | taip | ✓ |
 | eave | roof | 8 | Tašai 25×50 (instaliacinis tarpas) | 25.0 | 25.0 | taip | ✓ |
 | eave | roof | 9 | Gipso kartono plokštė | 12.5 | 12.5 | taip | ✓ |
 | window | wall | 1 | Plonasluoksnis tinkas su armuotu klijų sluoksniu | 10.0 | 10.0 | taip | ✓ |
-| window | wall | 2 | Grafitinis EPS fasadui | 200.0 | 200.0 | taip | ✓ |
+| window | wall | 2 | Grafitinis EPS fasadui | 250.0 | 250.0 | taip | ✓ |
 | window | wall | 3 | Keraminiai blokeliai | 250.0 | 250.0 | taip | ✓ |
 | window | wall | 4 | Vidinis kalkių-cementinis tinkas | 15.0 | 15.0 | taip | ✓ |
 | door | floor | 1 | Grindų danga (parketas / plytelės) | 15.0 | 15.0 | taip | ✓ |
 | door | floor | 2 | Cementinis išlyginamasis sluoksnis su grindiniu šildymu | 65.0 | 65.0 | taip | ✓ |
-| door | floor | 4 | EPS 100 šiltinimas | 150.0 | 150.0 | taip | ✓ |
+| door | floor | 4 | EPS 100 šiltinimas | 300.0 | 300.0 | taip | ✓ |
 | door | floor | 6 | Betono pagrindas C16/20 | 100.0 | 100.0 | taip | ✓ |
 | door | floor | 7 | Sutankinta skalda 16/32 | 150.0 | 150.0 | taip | ✓ |
 
@@ -170,7 +170,7 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | eave | roof | 2 | Ištisinis lentų paklotas | 25.0 | 25.0 | taip | ✓ |
 | eave | roof | 3 | Kontragrebėstai 25×50 (vėdinamas tarpas) | 25.0 | 25.0 | taip | ✓ |
 | eave | roof | 5 | Gegnės 50×200 su mineraline vata | 200.0 | 200.0 | taip | ✓ |
-| eave | roof | 6 | Papildomas šiltinimas – mineralinė vata | 100.0 | 100.0 | taip | ✓ |
+| eave | roof | 6 | Papildomas šiltinimas – mineralinė vata | 200.0 | 200.0 | taip | ✓ |
 | window | wall | 1 | Medinė dailylentė | 20.0 | 20.0 | taip | ✓ |
 | window | wall | 2 | Vėdinamas tarpas, tašai 25×50 | 25.0 | 25.0 | taip | ✓ |
 | window | wall | 4 | Akmens vata fasadui (vėdinamam) | 250.0 | 250.0 | taip | ✓ |
