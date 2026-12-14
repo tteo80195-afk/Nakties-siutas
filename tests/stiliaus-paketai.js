@@ -139,7 +139,7 @@ ok(prev.every((x) => x.sz && x.sz[0] === 1280 && x.sz[1] === 720 && x.kb > 20 &&
   await pg.waitForTimeout(600);
   const undone = await pg.evaluate(() => { const p = N.App.p; return JSON.stringify(Object.assign({}, p, { _rev: 0, prov: 0, updated: 0 })); });
   const diffKeys = (() => { try { const A = JSON.parse(undone), B = JSON.parse(before.json); return Object.keys(Object.assign({}, A, B)).filter((k) => JSON.stringify(A[k]) !== JSON.stringify(B[k])); } catch (e) { return ['?']; } })();
-  ok(undone === before.json, 'STY-02: vienas Ctrl+Z grąžina projektą į būseną prieš paketą' + (diffKeys.length ? ' – skiriasi: ' + diffKeys.join(', ') : ''));
+  ok(!diffKeys.length, 'STY-02: vienas Ctrl+Z grąžina projektą į būseną prieš paketą (visi laukai sutampa)' + (diffKeys.length ? ' – skiriasi: ' + diffKeys.join(', ') : ''));
   await pg.keyboard.press('Control+y');
   await pg.waitForTimeout(400);
   // perrašyti ir mano pasirinkimus

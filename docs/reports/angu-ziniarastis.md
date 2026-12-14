@@ -1,6 +1,6 @@
 # Angų žymėjimas ir langų bei durų žiniaraštis – P2D-08
 
-Sugeneruota: 2026-12-14 06:15 · `node tests/angu-ziniarastis.js`.
+Sugeneruota: 2026-12-14 06:37 · `node tests/angu-ziniarastis.js`.
 
 **Rezultatas: 3/3, konsolės klaidų 0.**
 
