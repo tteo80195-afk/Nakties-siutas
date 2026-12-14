@@ -1,27 +1,27 @@
 {
  "local": {
-  "ms": 940,
+  "ms": 1107,
   "during": "Saugoma…",
   "after": "Išsaugota naršyklėje",
-  "id": "p65xjl20"
+  "id": "psb3gli5"
  },
  "conflictLocal": {
   "toast": "Projektą tuo metu pakeitė kita kortelė ar įrenginys – jų variantas išsaugotas versijų istorijoje (Projektas → Versijos).",
-  "conflictVer": "Kitos kortelės ar įrenginio pakeitimai 10:40",
+  "conflictVer": "Kitos kortelės ar įrenginio pakeitimai 13:04",
   "theirs": "Pirmos kortelės pakeitimas",
   "finalR0": "Auto 2",
   "finalR1": "Antros kortelės pakeitimas"
  },
  "errsLocal": [],
  "cloud": {
-  "ms": 1144,
+  "ms": 1255,
   "during": "Saugoma…",
   "after": "Išsaugota paskyroje",
-  "id": "pi4u006r"
+  "id": "p4n0yi6k"
  },
  "conflictCloud": {
   "toast": "Projektą tuo metu pakeitė kita kortelė ar įrenginys – jų variantas išsaugotas versijų istorijoje (Projektas → Versijos).",
-  "ver": "Kitos kortelės ar įrenginio pakeitimai 10:40",
+  "ver": "Kitos kortelės ar įrenginio pakeitimai 13:05",
   "theirs": "Kito įrenginio pakeitimas",
   "ops": 10
  },
