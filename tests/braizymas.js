@@ -149,6 +149,32 @@ const typeStr = (s) => { klm.add('H'); klm.add('K', s.length + 1); klm.add('H');
   await pg.mouse.up();
   const rr = await pg.evaluate(() => { const r = N.App.p.rooms[N.App.p.rooms.length - 1]; return { n: N.App.p.rooms.length, bb: N.G.bbox(r.pts) }; });
   chk(rr.n === 8 && rr.bb.x0 === 600 && rr.bb.y0 === 1400 && rr.bb.w === 300 && rr.bb.h === 200, `tempiant įrašytas dydis 3×2 m į tempimo pusę: ${JSON.stringify(rr.bb)}`);
+  // mažas mastelis: prisitraukimo spindulys – ekrano taškais, ne daugiau 30 cm; tikslūs matmenys laimi
+  const lowZoom = await pg.evaluate(() => {
+    const P = N.App.plan, A = N.App, r = P.svg.getBoundingClientRect();
+    const v0 = Object.assign({}, P.view);
+    P.view.s = 0.17; P.view.x = 260; P.view.y = 120; P.render(); // ~70 cm – 12 px
+    A.setTool('room');
+    // orientyras: kambarys, kurio kampas (1600, 2100) – 50 cm nuo 3,5 m kambario galo
+    A.addRoom(N.G.rectPts(1600, 1800, 300, 300), false);
+    A.setTool('room');
+    const tol = Math.min(9 / P.view.s, 30);
+    const a = P.snap([1250, 1800], { draw: true });
+    const bq = P.snap([1550, 2100], { draw: true }); // 3,5 m nuo x = 1200: turi likti 1550, ne prilipti prie 1600
+    const res = { tol, a, b: bq, k: P.snapInfo && P.snapInfo.k };
+    Object.assign(P.view, v0); P.render();
+    return res;
+  });
+  chk(lowZoom.tol <= 30 && lowZoom.b[0] === 1550, `mažas mastelis (0,17 px/cm): spindulys ${lowZoom.tol.toFixed(0)} cm (buvo ~70), 50 cm nuo kampo – neprilimpa (${lowZoom.b[0]})`);
+  const exact = await pg.evaluate(async () => {
+    const P = N.App.plan, A = N.App;
+    P.view.s = 0.17; P.render();
+    A.setTool('room');
+    P.cursor = [1250, 1800]; P.typed = '3,5x3'; P.applyTyped();
+    const r = A.p.rooms[A.p.rooms.length - 1], bb = N.G.bbox(r.pts);
+    return { w: bb.w, h: bb.h };
+  });
+  chk(exact.w === 350 && exact.h === 300, `įrašytas dydis laimi prieš prisitraukimą: ${exact.w} × ${exact.h} cm (garažas 3,5 m – ne 4 m)`);
   await pg.screenshot({ path: path.join(OUT, 'braizymas-zymekliai.png') });
   chk(!errs.length, 'konsolėje klaidų nėra ' + errs.slice(0, 3).join(' | '));
   fs.writeFileSync(path.join(OUT, 'braizymas.json'), JSON.stringify({ klm: klm.ops, tKLM: klm.t, sim, wall, rooms, ops, marks, poly, ang }, null, 1));
