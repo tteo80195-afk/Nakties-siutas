@@ -2,39 +2,39 @@
  "sums": [
   {
    "tpl": "seimos-100",
-   "orders": 25,
+   "orders": 26,
    "groups": 14,
-   "lines": 238,
-   "mlines": 238,
-   "sum": 110221.96399999999,
-   "mat": 110221.96399999999,
-   "est": 110221.96399999999,
-   "rnd": 427.90165284963103,
-   "kita": 6968.45
+   "lines": 239,
+   "mlines": 239,
+   "sum": 111621.661,
+   "mat": 111621.661,
+   "est": 111621.661,
+   "rnd": 431.347806695785,
+   "kita": 7406.825
   },
   {
    "tpl": "kubas-160",
-   "orders": 26,
+   "orders": 27,
    "groups": 14,
-   "lines": 300,
-   "mlines": 300,
-   "sum": 174406.10000000003,
-   "mat": 174406.09999999998,
-   "est": 174406.09999999998,
-   "rnd": 211.2037996548277,
-   "kita": 10346.349999999999
+   "lines": 302,
+   "mlines": 302,
+   "sum": 181419.988,
+   "mat": 181419.98799999992,
+   "est": 181419.98799999992,
+   "rnd": 209.69610734713535,
+   "kita": 11340.474999999999
   },
   {
    "tpl": "mansarda-130",
-   "orders": 27,
+   "orders": 28,
    "groups": 14,
-   "lines": 274,
-   "mlines": 274,
-   "sum": 140708.54799999998,
-   "mat": 140708.54800000004,
-   "est": 140708.54800000004,
-   "rnd": 550.9702369316395,
-   "kita": 5046.450000000001
+   "lines": 275,
+   "mlines": 275,
+   "sum": 141991.595,
+   "mat": 141991.59500000006,
+   "est": 141991.59500000006,
+   "rnd": 554.8471600085626,
+   "kita": 5484.825000000001
   }
  ],
  "dd": {
@@ -48,7 +48,7 @@
  "g": {
   "u": 1,
   "p": 1,
-  "l": 25,
-  "legend": "laukia užsakymo: 25 užsakyta: 1 pristatyta: 1 ◆ – pristatymo data (Sąmata → Užsakymai tiekėjams)"
+  "l": 26,
+  "legend": "laukia užsakymo: 26 užsakyta: 1 pristatyta: 1 ◆ – pristatymo data (Sąmata → Užsakymai tiekėjams)"
  }
 }
