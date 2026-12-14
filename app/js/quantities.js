@@ -209,6 +209,8 @@
     L.push(row(['Data', new Date().toLocaleDateString(N.LOCALE)]));
     L.push(row(['Naudingasis plotas, m²', est.net]));
     L.push(row(['Statybinis plotas (pagal išorinį sienų kontūrą), m²', est.gross]));
+    // TK-301: du skaičiai kaip skydelyje, PDF ir XLSX – tarpinė suma (sąmata be grafiko priedų) ir statybos kaina (su priedų eilutėmis „extras“)
+    if (est.base && Math.abs(est.base.total - est.total) >= 0.005) L.push(row(['Tarpinė suma (sąmata be priedų), € (su PVM)', est.base.total]));
     L.push(row(['Iš viso, € (su PVM)', est.total])); // TK-403: ta pati suma kaip eilučių „IŠ VISO“ (2 skaitmenys po kablelio, ne sveiki eurai)
     L.push(row(['Kainos su PVM, eurais.']));
     const Pro = N.Pro && N.Pro.on ? N.Pro : null;

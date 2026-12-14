@@ -152,7 +152,7 @@ function pageLib() {
     const X = want('I-KAINA') || want('I-PLOTAS') ? INV.xlsx(p) : null;
     const xFind = (sheet, label) => { const rows = (X && X[sheet]) || []; for (const r of rows) if (r && r[0] && typeof r[0].v === 'string' && norm(r[0].v) === norm(label)) return r; return null; };
     const csv = want('I-KAINA') || want('I-PLOTAS') ? csvParse(N.estimateCSV(p)) : null;
-    const cFind = (label, col = 0) => (csv || []).find((r) => norm(r[col]) === label);
+    const cFind = (label, col = 0) => (csv || []).find((r) => norm(r[col]) === label || norm(r[col]).replace(/ \(su PVM\)$/, '') === label); // TK-401: etiketės „… (su PVM)“
 
     /* ===== I-KAINA ===== */
     // ARCHITEKTURA-v2 E1: priedai pagal grafiką – sąmatos etapo „extras“ eilutės; bazė (tarpinė suma) = Σ ne-extras = E.base.total; statybos kaina = E.total
@@ -227,7 +227,7 @@ function pageLib() {
       }
       // CSV
       { const r = cFind('Iš viso, €'); const tr = (csv || []).find((x) => x[2] === 'IŠ VISO');
-        put('I-KAINA', 'kaina.csv.suma', r && csvNum(r[1]) === Math.round(E.total) && tr && near(csvNum(tr[7]), E.total, 0.006), `CSV „Iš viso, €“ ${r && r[1]}, IŠ VISO ${tr && tr[7]} ≠ ${f2(E.total)}`);
+        put('I-KAINA', 'kaina.csv.suma', r && Math.abs(csvNum(r[1]) - E.total) <= 0.5 && tr && near(csvNum(tr[7]), E.total, 0.006), `CSV „Iš viso, €“ ${r && r[1]}, IŠ VISO ${tr && tr[7]} ≠ ${f2(E.total)}`);
         const h0 = (csv || []).findIndex((x) => x[0] === 'Etapas');
         const lines = (csv || []).slice(h0 + 1, (csv || []).indexOf(tr));
         const s = lines.reduce((a, x) => a + csvNum(x[7]), 0);
@@ -260,9 +260,9 @@ function pageLib() {
           const s = P2.base + P2.adds.reduce((a, x) => a + x.amount, 0);
           const bad = P2.adds.filter((a) => !norm(a.name));
           put('I-KAINA', 'kaina.pro.baze', near(P2.base, cp(base), 0.01) && near(P2.total, cp(E.total), 0.01) && near(s, P2.total, 0.01) && !bad.length, `antkainio režime tarpinė ${f2(P2.base)} (laukta ${f2(cp(base))}), iš viso ${f2(P2.total)} (laukta ${f2(cp(E.total))}), bazė + priedai ${f2(s)}, neįvardytų priedų ${bad.length}`);
-          const c2 = csvParse(N.estimateCSV(p)); const rc = c2.find((r) => r[0] === 'Kaina užsakovui, €');
+          const c2 = csvParse(N.estimateCSV(p)); const rc = c2.find((r) => /^Kaina užsakovui, €/.test(r[0] || '')); // TK-401/403: „… (su PVM)“, centais
           const X2 = INV.xlsx(p); const rx = (X2['Santrauka'] || []).find((r) => r && r[0] && r[0].v === 'Statybos kaina užsakovui (su antkainiu), €');
-          put('I-KAINA', 'kaina.pro.eksportai', rc && csvNum(rc[1]) === Math.round(cp(E.total)) && rx && near(rx[1].v, P2.total, 0.5), `antkainio režime CSV „Kaina užsakovui“ ${rc && rc[1]} (laukta ${Math.round(cp(E.total))}), XLSX statybos kaina užsakovui ${rx && rx[1].v} (laukta ${f2(P2.total)})`);
+          put('I-KAINA', 'kaina.pro.eksportai', rc && Math.abs(csvNum(rc[1]) - cp(E.total)) <= 0.5 && rx && near(rx[1].v, P2.total, 0.5), `antkainio režime CSV „Kaina užsakovui“ ${rc && rc[1]} (laukta ${Math.round(cp(E.total))}), XLSX statybos kaina užsakovui ${rx && rx[1].v} (laukta ${f2(P2.total)})`);
         } finally { N.Pro.s.on = was; }
       }
     }
