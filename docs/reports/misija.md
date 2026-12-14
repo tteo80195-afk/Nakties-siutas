@@ -1,6 +1,6 @@
 # „Pastatyk savo pirmą namą“ – vedlio patikra (CED-32)
 
-Sugeneruota: 2026-12-14 11:04 · `node tests/misija.js`
+Sugeneruota: 2026-12-14 11:40 · `node tests/misija.js`
 
 Vedlys (pirmo paleidimo gidas): 10 žingsnių paprasta kalba (sveiki → nuo ko pradėti → sklypas → sienos → kambariai → langai ir durys → stogas ir 3D → perspėjimai → kaina ir statyba → paketas statybininkui), be taškų ir lygių. 4–6 žingsniai laukia veiksmo (yra „Parodyk už mane“).
 Kiekvieno žingsnio atlikimas atpažįstamas iš projekto būsenos (tikrinama kas 0,6 s), reikiamas mygtukas paryškinamas pulsuojančiu rėmeliu. Galima praleisti, grįžti, užverti („×“ – tęsti vėliau);
@@ -8,7 +8,7 @@ būsena saugoma localStorage („nk-mission“). Pasiūlymas – pradžios ekran
 
 ## Automatinis naujoko perėjimas
 
-Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **132.9 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
+Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **144.4 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
 Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | # | Veiksmas | Spaudžiama | Tuo metu paryškinta |
@@ -19,7 +19,7 @@ Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 | 4 | Sklypo plotis 25 m | `#f-sw = 25` | – |
 | 5 | Nubrėžia kambarį (4 sienos) | `tempimas plane` | tool room |
 | 6 | „Toliau“ (sienos nubrėžtos) | `#mission [data-ms="ok"]:not([disabled])` | tool room |
-| 7 | Spustelėja kambarį | `plane` | – |
+| 7 | Spustelėja kambarį | `plane` | types |
 | 8 | „Toliau“ (kambarys pasirinktas) | `#mission [data-ms="ok"]:not([disabled])` | types |
 | 9 | „Parodyk už mane“ (langas) | `#mission [data-ms="demo"]` | tool window |
 | 10 | „Toliau“ (langas įdėtas) | `#mission [data-ms="ok"]:not([disabled])` | tool window |
@@ -32,16 +32,16 @@ Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | Etapas | Laikas nuo pradžios, s | Veiksmų | Dabartinis žingsnis (0–10) |
 |---|---|---|---|
-| pradėta | 5.1 | 1 | 0 |
-| 2 pasirinktas šablonas | 9.7 | 3 | 2 |
-| 3 sklypas | 13.5 | 4 | 3 |
-| 4 sienos | 20.3 | 6 | 4 |
-| 5 kambariai | 25.6 | 8 | 5 |
-| 6 langai ir durys | 32.8 | 10 | 6 |
-| 7 stogas | 36.7 | 11 | 7 |
-| 8 perspėjimai | 39.0 | 12 | 8 |
-| 9 kaina | 40.1 | 13 | 9 |
-| 10 PDF | 132.6 | 16 | 10 |
+| pradėta | 4.8 | 1 | 0 |
+| 2 pasirinktas šablonas | 10.7 | 3 | 2 |
+| 3 sklypas | 14.9 | 4 | 3 |
+| 4 sienos | 22.2 | 6 | 4 |
+| 5 kambariai | 27.6 | 8 | 5 |
+| 6 langai ir durys | 35.2 | 10 | 6 |
+| 7 stogas | 42.7 | 11 | 7 |
+| 8 perspėjimai | 46.8 | 12 | 8 |
+| 9 kaina | 49.0 | 13 | 9 |
+| 10 PDF | 144.2 | 16 | 10 |
 
 Paskutinė kortelė: „Pirmo paleidimo gidas / × / Jūsų pirmasis namas paruoštas! / Per 1 min. susikūrėte namą, pamatėte jo kainą ir sužinojote, kaip atsisiųsti paketą statybininkui. Viską galite keisti toliau – kaina ir brėžiniai atsinaujins patys. / Baigti“
 

@@ -1319,8 +1319,10 @@
   const NORTH_MISS = 'nenurodyta šiaurės kryptis';
   /** „Nepatikrinta“ eilutės veiksmai (schema 2): trūkstama šiaurė – „Nurodyti šiaurę“ (atidaro lauką) / „Šiaurė – plano viršus“;
    *  sklypo duomenys – „Patvirtinti sklypą“ (atidaro sklypo matmenis) / „Numatytasis tinka“ (p.site.confirmed = true). */
-  function uncAct(c) {
-    const r = String(c.reason || '');
+  function uncAct(c, shown) {
+    const r = String(c.reason || ''), k = r.includes(NORTH_MISS) ? 'north' : r.includes(SITE_MISS) ? 'site' : null;
+    if (!k || (shown && shown.has(k))) return '';
+    if (shown) shown.add(k);
     const btn = (k, t, title) => `<button class="btn sm" data-ngo="${k}"${title ? ` title="${esc(tr(title))}"` : ''}>${esc(tr(t))}</button>`;
     if (r.includes(NORTH_MISS)) return `<div class="row">${btn('north', 'Nurodyti šiaurę')}${btn('north0', 'Šiaurė – plano viršus', 'Šiaurės kryptis 0° – plano viršus')}</div>`;
     if (r.includes(SITE_MISS)) return `<div class="row">${btn('site', 'Patvirtinti sklypą')}${btn('site-ok', 'Numatytasis tinka', 'Sklypas 30 × 24 m atitinka tikrąjį – patvirtinti')}</div>`;
@@ -2259,7 +2261,8 @@
       if (!list.length) h += `<p class="mu">${unc.length ? 'Klaidų nerasta, bet dalis taisyklių nepatikrinta (žr. žemiau).' : 'Klaidų nerasta.'}</p>`;
       if (unc.length) { // N1: trūksta duomenų – „Nepatikrinta“, ne „Atitinka“
         h += `<p class="ngh">${esc(tr('Nepatikrinta – trūksta duomenų'))}</p><div class="nlist">`;
-        unc.forEach((c) => { h += `<div class="nf nk-u" data-nunc="${esc(c.codes[0])}"><em>${esc(tr('Nepatikrinta'))}</em><b>${esc(c.name)}</b><span>${esc(c.reason)}</span>${uncAct(c)}</div>`; });
+        const shown = new Set(); // veiksmų mygtukai – tik pirmoje tos rūšies eilutėje
+        unc.forEach((c) => { h += `<div class="nf nk-u" data-nunc="${esc(c.codes[0])}"><em>${esc(tr('Nepatikrinta'))}</em><b>${esc(c.name)}</b><span>${esc(c.reason)}</span>${uncAct(c, shown)}</div>`; });
         h += '</div>';
       }
       h += furnGroup(app, furn);

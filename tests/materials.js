@@ -7,6 +7,7 @@
 //  6. R-MAT-COMPLEX-INSUL programoje (N.Core.Rules): šablono išorės rinkinys + FAS-01 apdaila → block; API fasadui ir produktams.
 //  7. UI: savybių skydelio medžiagų parinkiklis (app/js/mat-picker.js) – variantai pagal lizdą, tikras dydis, €/m² = PriceBook, licencija;
 //     pasirinkimas atnaujina projektą, sąmatą ir 3D.
+//  8. EN kalba: parinkiklio užrašai iš app/js/i18n-en.js (be lietuviškų likučių).
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
@@ -168,6 +169,21 @@ const srv = http.createServer((q, s) => {
     U(fx.cur === 'fac-larch-grey' && fx.line && Math.abs(fx.total - ext.total) > 0.5, 'fasadas → maumedis: sąmatoje FAS-09, suma pasikeitė', fx);
   }
   ui.summary = `grindys ${pick.grp.setfloor.n}, sienos ${pick.grp.setwall.n}, lubos ${pick.grp.setceil.n}, fasadas ${ext.nf}, stogas ${ext.nr} variantų; ${before.floor} → ${target}: sąmata ${Math.round(before.total)} → ${Math.round(after.total)} €, 3D ${after.in3d ? 'atnaujintas' : '–'}`;
+  // 8. EN: parinkiklio užrašai išversti (app/js/i18n-en.js)
+  const pe = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  await pe.addInitScript(() => { try { localStorage.setItem('nk-lang', 'en'); } catch (e) {} });
+  await pe.goto('http://localhost:' + srv.address().port + '/');
+  await pe.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.MatPicker, null, { timeout: 90000 });
+  const en = await pe.evaluate(() => {
+    N.App.newFromTemplate('seimos-100');
+    const r = N.App.p.rooms.find((q) => !N.isOutdoor(q));
+    N.App.step = 'finish'; N.App.select({ kind: 'room', id: r.id });
+    const h = N.MatPicker.html('floor', null, 'setfloor') + N.MatPicker.details('roof', 'Danga', 'roof', N.App.p.roof.cover, 'cover');
+    return { lang: N.LANG, tile: /60×60 cm, 2 mm joint/.test(h), board: /board 18×180 cm/.test(h), own: /own pattern/.test(h), lic: /Licence: CC0/.test(h), lt: /siūlė|lenta |savas raštas|Licencija/.test(h), sum: /<b>Covering<\/b>/.test(h) };
+  });
+  ui.fails.push(...(en.lang === 'en' && en.tile && en.board && en.own && en.lic && en.sum && !en.lt ? [] : ['EN parinkiklis neišverstas – ' + JSON.stringify(en)]));
+  await pe.close();
+  ui.summary += en.lang === 'en' && !en.lt ? '; EN užrašai išversti' : '';
   const fails = res.fails.concat(ui.fails, errs.slice(0, 5));
   console.log(fails.length ? 'MEDŽIAGOS (naršyklė) NEPAVYKO: ' + fails.slice(0, 15).join('; ') :
     `MEDŽIAGOS (naršyklė) OK – ${res.n} įrašai, programos N.MAT ${res.mat}/${res.mat} su atitikmeniu; €/m² = PriceBook ${res.priced}/${res.priced}; ` +

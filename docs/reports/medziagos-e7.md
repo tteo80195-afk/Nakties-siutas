@@ -28,7 +28,7 @@
 - **Taisyklės:** R-MAT-COMPLEX-INSUL dabar užrašyta N.Core.Rules formatu (`each` / `assert` / `msg` / `fix`, sritis „assembly“) ir vertinama `N.Core.Rules.evaluate`.
   - `materials.js` paliko tik faktus (`assemblyFacts`) ir ploną kvietimą (`checkAssembly`).
   - „Pataisyti“ – `Rules.fixes['mat.splitComplex']`: FAS-01 → FAS-10 (MAT-PLASTER-EXT-W), šiltinimas lieka sluoksniu.
-  - Taisyklė **neįdėta** į bendrą `N.RULES_DATA` / `Rules.list()`, nes `tests/modulis-a.js` tikrina visas sąrašo taisykles savo atvejais. Klausimas MA: įtraukti su sričių filtru ar su atveju jų teste?
+  - Su MA suderinta (variantas a): `tests/modulis-a.js` tikrina tik `N.RULES_DATA.interior`. Medžiagų taisyklės registruojamos `N.RULES_DATA.materials` (`core/materials-data.js`, kiti skyriai neliečiami). `checkAssembly` = `Rules.check('assembly', {asm, finish})`. Generatorius tikrina, kad id būtų unikalūs ir tarp interior taisyklių.
 - **Siūlė iš įrašo:** 2 mm (procedūrinė `pbrSpec.groutMM`, skenuota `scanTiles`); `mat.tileJoint` (produkto konfigūracija) turi pirmenybę prieš įrašą.
   - Skenuotoms plytelėms su siūle, plonesne už tekselį, drobė 2K (`lod.render`), kitaip lieka 1K.
   - 2 mm siūlės pločio 1K tekstūroje (2,3–4,7 mm/tekselis) išmatuoti neįmanoma, todėl testas tikrina, su kokia siūle tekstūra sukurta.
@@ -40,3 +40,4 @@
   - Pasirinkimas eina per esamus `data-*` veiksmus → `N.App.commit()`. Testas: grindys pakeistos, sąmata 193 535 → 193 654 €, 3D paviršius su nauja tekstūra; fasadas → maumedis, sąmatoje FAS-09.
 
 ![Medžiagų parinkiklis](medziagos-e7-parinkiklis.png)
+- **EN:** 12 parinkiklio užrašų įrašyti į `app/js/i18n-en.js` ranka, tuo pačiu formatu. `tools/i18n-extract.js` perrašytų visą failą (−1693 / +3189 eilučių), todėl nenaudotas. `tests/materials.js` tikrina EN parinkiklį.

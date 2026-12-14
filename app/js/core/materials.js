@@ -8,7 +8,7 @@
                            atvaizdavimo kabliukai (parts3d/a-core.js, a-pbr.js, a-scan.js) gauna N.MAT objektą:
                            tileMM(mat), boardMM(mat), jointMM(mat), herringMM(mat), scanOf(mat), keyExtra(mat)
    Statyba ir kaina:       build(id), pricePerM2(id, {thicknessMM}), priceLines(id, plotas m², {thicknessMM, basis}),
-                           layers(asm), assemblyFacts({asm, finish}), checkAssembly(asm, {finish}) – plonas N.Core.Rules.evaluate
+                           layers(asm), assemblyFacts({asm, finish}), checkAssembly(asm, {finish}) – plonas N.Core.Rules.check('assembly')
                            kvietimas; taisyklė R-MAT-COMPLEX-INSUL (data/rules/materials), „Pataisyti“ – Rules.fixes['mat.splitComplex']
    Paletės:                palettes(kind), palette(id), paletteForStyle(key), paletteForPack(id), resolve(palId, role),
                            styleOf(palId) (N.STYLES pavidalu), packOf(palId) (data/styles pavidalu)
@@ -157,8 +157,7 @@
   }
   /* --- taisyklės (data/rules/materials/*.json): N.Core.Rules formatas; vertina core/rules.js, čia – tik faktai ir plonas kvietimas --- */
   const RULES = D.rules || [];
-  // N.RULES_DATA.materials neregistruojama: Modulio A testas (tests/modulis-a.js) tikrina VISAS Rules.list() taisykles savo atvejais.
-  // Kol tai nesuderinta su MA, vertinama Rules.evaluate(RULES, faktai) – tas pats vertintojas, tik be bendro sąrašo.
+  // Taisyklės registruojamos N.RULES_DATA.materials (core/materials-data.js) – Rules.list('assembly') / check / allowed jas mato.
   /** Rinkinio faktai taisyklėms (sritis „assembly“). target = {asm, finish}: finish – išorės apdaila, pakeičia „fin-out“ sluoksnį. */
   function assemblyFacts(target) {
     const asm = (target && target.asm) || target || {}, fin = target && target.finish;
@@ -193,13 +192,12 @@
     return R;
   }
   registerRules();
-  /** Rinkinio patikra – N.Core.Rules.evaluate(medžiagų taisyklės, assemblyFacts({asm, finish})). Grąžina {ok, level, violations: [{rule, level, text, a, b, material, fix}]};
+  /** Rinkinio patikra – N.Core.Rules.check('assembly', {asm, finish}). Grąžina {ok, level, violations: [{rule, level, text, a, b, material, fix}]};
       level 'block' – konfigūratorius neleidžia pasirinkti. Be core/rules.js – {ok: null, unavailable: true}. */
   function checkAssembly(asm, opts = {}) {
     const R = registerRules();
     if (!R) return { ok: null, level: null, violations: [], unavailable: true };
-    const F = assemblyFacts({ asm, finish: opts.finish || null });
-    const res = { facts: F, violations: R.evaluate(RULES.filter((r) => r.scope === 'assembly'), F) };
+    const res = R.check('assembly', { asm, finish: opts.finish || null });
     const V = res.violations.map((v) => ({
       rule: v.id, level: v.level, text: v.msg, a: v.el && v.el.id, material: v.el && v.el.material, fix: v.fix,
       b: res.facts.layers.filter((l) => l.k === 'ins' && l.id !== (v.el && v.el.id)).map((l) => l.id),

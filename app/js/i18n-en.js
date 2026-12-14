@@ -3712,6 +3712,19 @@
   "Sijos S-{n} profilis per silpnas – patikrinti konstruktoriui": "Beam S-{n} profile too weak – to be checked by a structural engineer",
   "{s}: tarpatramis ~{l} m, o profilio tipinis tarpatramis – iki {m} m ({src}).": "{s}: span ~{l} m, while the typical span of the profile is up to {m} m ({src}).",
   "pažymėkite siją plane ar 3D ir parinkite stipresnį profilį arba pridėkite koloną.": "select the beam in the plan or 3D and choose a stronger profile or add a column.",
+  // E7 medžiagų parinkiklis (agentas MM, app/js/mat-picker.js)
+  "{w}×{h} cm, siūlė {j} mm": "{w}×{h} cm, {j} mm joint",
+  "lenta {w}×{h} cm": "board {w}×{h} cm",
+  "lenta {w} cm": "board {w} cm",
+  "dailylentė {w} cm": "cladding board {w} cm",
+  "eglutė {w}×{h} cm": "herringbone {w}×{h} cm",
+  "plyta {w}×{h} cm": "brick {w}×{h} cm",
+  "čerpė {w}×{h} cm": "roof tile {w}×{h} cm",
+  "plokštė {w}×{h} cm": "panel {w}×{h} cm",
+  "žingsnis {w} cm": "pitch {w} cm",
+  "tekstūra {w}×{h} m": "texture {w}×{h} m",
+  "savas raštas": "own pattern",
+  "Licencija: {l}": "Licence: {l}",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

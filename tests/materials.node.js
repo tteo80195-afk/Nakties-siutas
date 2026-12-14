@@ -80,7 +80,7 @@ const sortById = (a) => a.slice().sort((x, y) => (x.id < y.id ? -1 : 1));
 chk(JSON.stringify(sortById(pals)) === JSON.stringify(sortById(canon(MD.palettes))), 'data/palettes/*.json = materials-data.js paletės');
 chk(JSON.stringify(readJson(path.join(MDIR, 'sets.json')).sets) === JSON.stringify(canon(MD.sets)), 'sets.json = materials-data.js');
 chk(JSON.stringify(readJson(path.join(MDIR, 'slots.json'))) === JSON.stringify(canon(MD.slots)), 'slots.json = materials-data.js');
-const rules = readJson(path.join(root, 'data/rules/materials/lt-medziagos.json')).rules;
+const rules = readJson(path.join(root, 'data/rules/materials/lt-medziagos.json')).rules.map((r) => Object.assign({}, r, { file: 'data/rules/materials/lt-medziagos.json' }));
 chk(JSON.stringify(rules) === JSON.stringify(canon(MD.rules)), 'data/rules/materials = materials-data.js taisyklės');
 const g = cp.spawnSync(process.execPath, [path.join(root, 'tools/materials-gen.js'), '--check'], { encoding: 'utf8' });
 chk(g.status === 0, 'tools/materials-gen.js --check: sugeneruoti failai atnaujinti (N.MAT ir N.STYLES nepasikeitė)', (g.stdout + g.stderr).trim());
@@ -172,7 +172,7 @@ chk(!cc.ok && cc.level === 'block' && cc.violations[0].a === 'fin-out' && cc.vio
 chk(M.checkAssembly({ layers: [custom.layers[0], custom.layers[2]] }).ok, 'kompleksinė be atskiro šiltinimo – leidžiama');
 chk(M.checkAssembly({ layers: [{ id: 'fin-out', material: 'MAT-PLASTER-EXT-W', k: 'fin' }, custom.layers[1], custom.layers[2]] }).ok, 'FAS-10 + SIL-* sluoksnis – leidžiama (kaina nesidubliuoja)');
 chk(M.facade.check(ASM['ASM-EXT-SIE01'], 'MAT-N-FAC-WOOL-WHITE').level === 'block', 'FAS-12 (tinkas ant vatos) + rinkinio šiltinimas → block');
-// taisyklę vertina core/rules.js (N.Core.Rules.evaluate), „Pataisyti“ – Rules.fix (registras fixes['mat.splitComplex'])
+// taisyklę vertina core/rules.js (N.Core.Rules: evaluate, check, allowed), „Pataisyti“ – Rules.fix (registras fixes['mat.splitComplex'])
 const RL = N.Core.Rules, MR = MD.rules.filter((r) => r.scope === 'assembly');
 chk(RL && MR.length === 1 && MR[0].id === 'R-MAT-COMPLEX-INSUL' && MR[0].assert && MR[0].fix.action === 'mat.splitComplex', 'R-MAT-COMPLEX-INSUL – N.Core.Rules formatas (assert, fix.action)');
 const tgt = { asm: ASM['ASM-EXT-SIE01'], finish: 'MAT-PLASTER-EPS' };
@@ -181,7 +181,13 @@ chk(v0 && v0.id === 'R-MAT-COMPLEX-INSUL' && v0.level === 'block' && /FAS-01/.te
 chk(v0 && RL.fix(v0, tgt) && tgt.finish === 'MAT-PLASTER-EXT-W' && !RL.evaluate(MR, M.assemblyFacts(tgt)).length, '„Pataisyti“: FAS-01 → FAS-10 (MAT-PLASTER-EXT-W), rinkinys leidžiamas', tgt.finish);
 const tg2 = { asm: JSON.parse(JSON.stringify(custom)) }, v2 = RL.evaluate(MR, M.assemblyFacts(tg2))[0];
 chk(v2 && RL.fix(v2, tg2) && M.checkAssembly(tg2.asm).ok, '„Pataisyti“ sluoksnyje: kompleksinė → FAS-10');
-chk(!RL.list().some((r) => r.id === 'R-MAT-COMPLEX-INSUL'), 'medžiagų taisyklė neįdėta į bendrą Rules.list() (laukia MA sutikimo, tests/modulis-a.js)');
+chk(N.RULES_DATA && N.RULES_DATA.materials === MD.rules && RL.list('assembly').some((r) => r.id === 'R-MAT-COMPLEX-INSUL'), 'N.RULES_DATA.materials registruota; Rules.list(assembly) mato taisyklę');
+const ids = RL.list().map((r) => r.id);
+chk(new Set(ids).size === ids.length, 'taisyklių id unikalūs visame Rules.list()', ids.length);
+const tg3 = { asm: ASM['ASM-EXT-SIE01'], finish: 'MAT-PLASTER-EPS' };
+chk(RL.allowed('assembly', tg3) === false && RL.check('assembly', tg3).violations[0].id === 'R-MAT-COMPLEX-INSUL', 'Rules.allowed / check(assembly): block');
+const ra = RL.check('assembly', tg3, { auto: true });
+chk(ra.violations.length === 1 && !ra.log.length, 'block lygis automatiškai netaisomas', ra.log);
 
 /* ---------- 7. lizdai ir paletės ---------- */
 const SL = M.slots().map((s) => s.id);
