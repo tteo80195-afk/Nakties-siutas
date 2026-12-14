@@ -63,6 +63,7 @@ srv.listen(0, async () => {
   await pg.click('#steps [data-step="ext"]'); await pg.waitForTimeout(400);
   if (await pg.isVisible('#pb [data-extab="roof"]')) await pg.click('#pb [data-extab="roof"]');
   await pg.click('#pb [data-roof="gable"]'); await pg.waitForTimeout(200);
+  await pg.evaluate(() => document.querySelectorAll('#pb details').forEach((d) => { if (d.querySelector('[data-cover]')) d.open = true; })); // E7: dangos sąrašas suskleistas (MatPicker)
   await pg.click('#pb [data-cover="roof-concrete-graphite"]'); await pg.waitForTimeout(200);
   await pg.focus('#f-pitch'); await pg.keyboard.press('Home'); await pg.waitForTimeout(300);
   const low = await read();
