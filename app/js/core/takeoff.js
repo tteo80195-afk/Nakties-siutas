@@ -4,7 +4,7 @@
      shell   – išorinės sienos SIE-01…04, pertvaros SIE-05/06, laikančios vidinės sienos pagal rinkinį (N.Core.walls), perdangos PER-*,
                sijos ir kolonos (N.Core.Structure.estLines), sąramos SIE-07;
      roof    – stogas (STO/STK/STD, SIL-04/05) iš N.RoofGeo: pagrindinis, atskiri stogai, atviros žemesnių aukštų dalys;
-     terrain – reljefas: iškasa PAM-04, užpylimas PAR-06, atraminės sienelės PAM-08, pamatų gilinimas PAM-01 (N.Terrain);
+     terrain – reljefas: iškasa APL-ZEM-01 (B8: ne rūsio PAM-04), užpylimas PAR-06, atraminės sienelės PAM-08, pamatų gilinimas PAM-01 (N.Terrain);
      facade  – fasadas FAS-*, fasado šiltinimas SIL-01…03, cokolis FAS-06 (kai atsiras core/facade.js zonos – kiekiai iš N.Core.facade).
    Atskiros dalys: N.Core.takeoff.found/shell/roof/terrain/facade(p[, X]); X = N.Core.takeoff.ctx(p) – bendri pagalbiniai dydžiai (vieną kartą sąmatai).
    Eilutės be kainų: kainą prideda estimate.js per N.Core.PriceBook (add(stage, code, qty, opts)); opts – tie patys parametrai (daugikliai, pavadinimas, pagrindimas).
@@ -362,7 +362,8 @@
       const tB = B('žemės darbų tūris iš sklypo reljefo (aukščio taškai) ir grindų altitudės – Terrain.earthworks', [{ k: 'site' }, { k: 'level', li: g0 }]);
       // TK-262: kartu su žeme po namu (grindų pagrindas −45 cm; ew.house) – ew.cutAll / ew.fillAll
       const eC = ew.cutAll != null ? ew.cutAll : ew.cut, eF = ew.fillAll != null ? ew.fillAll : ew.fill;
-      if (eC >= 0.5) add('prep', 'PAM-04', +eC.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas', b: tB });
+      // B8: PAM-04 – tik rūsio iškasa (found); reljefo žemės darbai – APL-ZEM-01 (iškasa ir grunto išvežimas)
+      if (eC >= 0.5) add('prep', 'APL-ZEM-01', +eC.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas', b: tB });
       if (eF >= 0.5) add('prep', 'PAR-06', +eF.toFixed(1), { b: tB });
       const ws = N.Terrain.wallSummary(p);
       if (ws.A >= 0.5) add('found', 'PAM-08', +ws.A.toFixed(1), { b: B(`atraminių sienelių ilgis ${nf(ws.L, 1)} m × vid. aukštis ${nf(ws.hAvg / 100)} m`, [{ k: 'site' }]), name: `Atraminės g/b sienelės (aukščių skirtumas > ${N.Terrain.info(p).ret} cm): ${N.fmtN(ws.L, 1)} m, vid. aukštis ${N.fmtN(ws.hAvg / 100, 2)} m, iki ${N.fmtN(ws.hMax / 100, 2)} m` });

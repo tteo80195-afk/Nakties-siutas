@@ -94,7 +94,7 @@ const facadeCost = RB.cost([['FAS-01', facade], ['SIL-01', facade], ['FAS-06', 3
 // (kainodaros sprendimas, prielaida – tikslinama; anksčiau rėmas HST kainos nekeitė – rankinis sekė seną programos taisyklę)
 const hstK = RB.PR['LAN-11'][0] / RB.PR['LAN-01'][0];
 const openCost = RB.cost([['DUR-02', 1], ['LAN-05', winHst], ['LAN-11', winPvc], ['LAN-06', winA]]) + winHst * RB.PR['LAN-05'][0] * (hstK - 1) + RB.HANDLE.minimal;
-const prepCost = RB.cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(80 * 1.6)], ['PAR-05', 1], ['PAM-04', cut + houseCut]]);
+const prepCost = RB.cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(80 * 1.6)], ['PAR-05', 1], ['PAM-04', cut + houseCut]]); // B8: sąmatoje kodas APL-ZEM-01; rankinėje kainų lentelėje _ranka-b jo nėra, kaina ta pati 24 €/m³ (lapo PAM-04)
 const foundCost = RB.cost([['PAM-01', 36]]) + wallA * 130; // atraminės g/b sienelės PAM-08 – 70 + 60 €/m² (kainų lapas)
 // vidaus apdaila: svetainė [20…594]×[20…780], miegamasis [606…980]×[20…444], vonia [606…794]×[456…780], prieškambaris [806…980]×[456…780]
 const per = (k) => (2 * (net[k][0] + net[k][1])) / 100, ar = (k) => (net[k][0] * net[k][1]) / 1e4;
@@ -166,7 +166,7 @@ module.exports = {
     { k: 'c-land', label: 'Sąmata: aplinka', v: landCost, unit: '€', get: stage('landscape'), f: 'tvora 105 × 20,5 + vartai 2090 + varteliai 200 + terasa 21 × 67 + poliai 20 × 10 + trinkelės 53 × (27 + 25) + bortai 43 × 15 + iškasa 77,39 × 24 + medis 80 + mulčias + veja × 3,5 + betoninis baseinas 25 000 (TK-264; iki 2026-12-14 rankinis klaidingai ėmė kompozitinio 20 000)' },
     // žemės darbai
     { k: 'cut', label: 'Iškasa šlaite (aikštelė be namo pėdsako)', v: cut, unit: 'm³', get: 'N.Terrain.earthworks(p).cut', f: '1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai 2 × 0,345' },
-    { k: 'cut-l', label: 'Iškasa sąmatoje (PAM-04, paruošiamieji)', v: cut + houseCut, unit: 'm³', get: `E.lines.filter(l=>l.stage==='prep'&&l.id==='PAM-04').reduce((s,l)=>s+l.qty,0)`, f: 'aikštelė 14,74 + po namu iki −45 cm 49,80' },
+    { k: 'cut-l', label: 'Iškasa sąmatoje (APL-ZEM-01, paruošiamieji; B8 – PAM-04 tik rūsiui)', v: cut + houseCut, unit: 'm³', get: `E.lines.filter(l=>l.stage==='prep'&&l.id==='APL-ZEM-01').reduce((s,l)=>s+l.qty,0)`, f: 'aikštelė 14,74 + po namu iki −45 cm 49,80' },
     { k: 'fill', label: 'Užpylimas', v: 0, abs: 0.05, unit: 'm³', get: 'N.Terrain.earthworks(p).fill', f: 'aikštelė tik žeminama' },
     { k: 'rw-L', label: 'Atraminių sienelių ilgis', v: wallL, unit: 'm', get: 'N.Terrain.wallSummary(p).L', f: '12,8 + 2 × 4,9 (kol dz > 30 cm)' },
     { k: 'rw-A', label: 'Atraminių sienelių plotas (su 0,3 m pagrindu)', v: wallA, unit: 'm²', get: ln('PAM-08'), f: '12,8 × 0,894 + 2 × ∫₋₁₄₀³⁵⁰ (dz + 30) dy' },
@@ -189,7 +189,7 @@ module.exports = {
     { k: 'SAP-02', label: 'Sienų dažymas', v: paintSum, unit: 'm²', get: ln('SAP-02'), f: 'Σ (grynasis perimetras × 2,8 − angos), be vonios' },
     { k: 'SAP-01', label: 'Sienų tinkavimas (T71)', v: plasterSum, unit: 'm²', get: ln('SAP-01'), f: '0,5 × išorinių mūrinių sienų vidinis paviršius be angų' },
     { k: 'SAP-04', label: 'Vonios sienų plytelės', v: tileBat, unit: 'm²', get: ln('SAP-04'), f: '10,24 × 2,8 − langas 0,36 − 3 durys' },
-    { k: 'c-prep', label: 'Sąmata: paruošiamieji (su žemės darbais šlaite)', v: prepCost, unit: '€', get: stage('prep'), f: 'PAR-01…05 + PAM-04 (14,74 + 49,80) × 24' },
+    { k: 'c-prep', label: 'Sąmata: paruošiamieji (su žemės darbais šlaite)', v: prepCost, unit: '€', get: stage('prep'), f: 'PAR-01…05 + APL-ZEM-01 (14,74 + 49,80) × 24 (B8: kodas pakeistas iš PAM-04, kaina ta pati 24 €/m³)' },
     { k: 'c-found', label: 'Sąmata: pamatai ir atraminės sienelės', v: foundCost, unit: '€', get: stage('found'), f: 'PAM-01 36 × 168 (gilinti nereikia) + PAM-08 18,8 × 130' },
     { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), f: 'SIE-01 su frontonais × 55 + SIE-05 × 40 + SIE-07 × 54 + lubų perdanga 80 × 75' },
     { k: 'c-roof', label: 'Sąmata: stogas', v: roofCost, unit: '€', get: stage('roof'), f: 'STO-01 × 0,75 + SIL-04 × 2 + STD-01 + latakai + kraigas + vėjalentės + STD-23 4 + STK' },

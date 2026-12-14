@@ -6243,7 +6243,7 @@
    },
    {
     "k": "cut-l",
-    "label": "Iškasa sąmatoje (PAM-04, paruošiamieji)",
+    "label": "Iškasa sąmatoje (APL-ZEM-01, paruošiamieji; B8 – PAM-04 tik rūsiui)",
     "unit": "m³",
     "hand": 64.53384,
     "prog": 64.5,
@@ -6543,7 +6543,7 @@
     "prog": 8798,
     "dev": -0.00009230336836733815,
     "st": "ok",
-    "f": "PAR-01…05 + PAM-04 (14,74 + 49,80) × 24",
+    "f": "PAR-01…05 + APL-ZEM-01 (14,74 + 49,80) × 24 (B8: kodas pakeistas iš PAM-04, kaina ta pati 24 €/m³)",
     "known": "",
     "owner": "",
     "eur": null,

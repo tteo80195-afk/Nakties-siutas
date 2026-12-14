@@ -2465,7 +2465,7 @@
     // lauko tinklų tranšėjos (sklypas)
     const TR = Eng.trenches(p, d);
     if (TR && TR.routes.length) {
-      L('PAM-04', TR.V, 'Lauko tinklų tranšėjų kasimas');
+      L('APL-ZEM-01', TR.V, 'Lauko tinklų tranšėjų kasimas ir grunto išvežimas'); // B8: tranšėjų kodo lape nėra; PAM-04 – tik rūsio iškasa
       L('INZ-84', TR.sand, 'Smėlio pagrindas ir apsauginis sluoksnis tranšėjose');
       L('PAR-06', TR.back, 'Tranšėjų užpylimas gruntu ir sutankinimas');
       L('INZ-80', TR.len.water, 'Lauko vandentiekis PE Ø32 su signaline juosta');
@@ -3270,7 +3270,7 @@
         const own = plen(route(toAB(f.outside), null, LANE.elec).map(toAB)) / 100;
         // pigiau? – lyginame iškasą, smėlį ir kabelį
         const up = (id, dflt) => { try { const u = N.unitPrice(id, 1); return u && isFinite(u.t) ? u.t : dflt; } catch (e) { return dflt; } };
-        const cV = up('PAM-04', 20) + up('PAR-06', 16), cS = up('INZ-84', 24), cC = up('ELE-70', 17);
+        const cV = up('APL-ZEM-01', 20) + up('PAR-06', 16), cS = up('INZ-84', 24), cC = up('ELE-70', 17);
         const De = Eng.TRENCH.elec;
         const costSh = best ? (best.Ls / 100) * De.w * (De.depth * cV + Eng.TRENCH_SAND * cS) + Lc * 0.09 * cS + (best.Ls / 100 + Lc) * cC : Infinity;
         const costOwn = own * De.w * (De.depth * cV + Eng.TRENCH_SAND * cS) + own * cC;
