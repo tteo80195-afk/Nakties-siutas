@@ -137,6 +137,25 @@ const LIB = `
   chk(t70.up.length === 1 && t70.up[0].sev === 'klaida' && t70.up[0].title === 'Nėra įėjimo į namą' && /lauko durys yra tik 2 aukšte – jos nėra įėjimas į namą/.test(t70.up[0].text), 'T70: lauko durys tik 2 aukšte → klaida „Nėra įėjimo į namą“ (buvo – laikoma įėjimu)', t70);
   chk(t70.ground.length === 0, 'T70: tos pačios durys 1 aukšte – įėjimas yra', t70);
 
+  /* ---------- T69: viena pastato aukščio funkcija (stogo geometrija + reljefas) ---------- */
+  const t69 = await pg.evaluate(() => {
+    const HB = (p) => N.Norms.buildingHeight(p) / 100, SR = (p) => N.Norms.siteReg(p).ridge;
+    const barn = TK.mk(1310, 1310, { roof: { type: 'barn', pitch: 45 } });
+    const shed = () => TK.mk(1000, 800, { roof: { type: 'shed', pitch: 10, overhang: 0 } });
+    const s0 = shed(), s1 = shed();
+    const eN = N.RoofGeo.edges(s1).find((e) => e.dir === 'N'); // žemoji (šlaito) kraštinė
+    N.RoofGeo.setEdge(s1.roof, eN, { mode: 'slope', pitch: 60 }); TK.bump(s1);
+    let top = -Infinity; N.RoofGeo.model(s1).roofs.forEach((r) => (r.faces || []).forEach((f) => f.pts.forEach((q) => { top = Math.max(top, q[2]); })));
+    return { barnHB: HB(barn), barnSR: SR(barn), s0HB: HB(s0), s0SR: SR(s0), s1HB: HB(s1), s1SR: SR(s1), s1top: (top + 45) / 100,
+      height8: N.Norms.check(s1).filter((f) => f.code === 'height8').map((f) => f.text) };
+  });
+  // rankinis: barnhouse – grindys ±0, aukštas 2,80 + perdanga 0,30 = 3,10 m; stogo sluoksnis 0,10 / cos 45° = 0,141 m;
+  // kraigas virš sienos išorės: (13,1 / 2 + 0,20) · tan 45° = 6,75 m; žemė −0,45 m (numatytasis reljefas) → 10,44 m
+  chk(near(t69.barnHB, 3.10 + 0.10 / Math.cos(Math.PI / 4) + 6.75 + 0.45) && near(t69.barnSR, t69.barnHB, 0.001),
+    'T69: barnhouse 13,1 m, 45° – buildingHeight = siteReg().ridge = 10,44 m (buvo 10,20 ir 10,44 m)', t69);
+  chk(near(t69.s0HB, t69.s0SR, 0.001) && near(t69.s1HB, t69.s1SR, 0.001) && near(t69.s1HB, t69.s1top, 0.001) && t69.s1HB > t69.s0HB + 10 && t69.height8.length === 1 && /18,5 m/.test(t69.height8[0]),
+    'T69: vienšlaitis 10°, šlaito kraštinė 10° → 60° – aukštis keičiasi (5,21 → 18,46 m), abu skaičiai sutampa su stogo geometrija; „Aukštas namas“ – 18,5 m', t69);
+
   await b.close(); srv.close();
   const bad = out.filter((x) => !x.ok);
   out.forEach((x) => console.log((x.ok ? 'OK   ' : 'FAIL ') + x.name + (x.ok ? '' : '\n      ' + x.info)));

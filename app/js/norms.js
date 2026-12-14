@@ -549,8 +549,15 @@
     return out;
   }
 
-  /** Apytikslis namo aukštis nuo žemės iki kraigo, cm. */
+  /** T69: pastato aukštis nuo žemiausios žemės prie namo iki aukščiausio stogo taško, cm – viena funkcija normoms (atstumas iki
+   *  sklypo ribos, „Aukštas namas“) ir sklypo reglamentui (siteReg().ridge): stogo geometrija N.RoofGeo (roofZ) ir reljefas (heightOf). */
   function buildingHeight(p) {
+    if (!N.groundLevels(p).length) return 0;
+    const H = heightOf(p);
+    return H.ridge - H.ground;
+  }
+  /** Apytikslis namo aukštis nuo −0,30 iki kraigo, cm – tik stogams be geometrijos modelio (mansardinis, drugelio: roofZ atsarginis kelias). */
+  function approxHeight(p) {
     const ground = N.groundLevels(p);
     if (!ground.length) return 0;
     let h = 30;
@@ -619,7 +626,7 @@
       });
     } catch (e) { ridge = null; }
     const top = N.topLevel(p), L = lvl(p, top), rt = (p.roof && p.roof.type) || '';
-    if (ridge == null) ridge = buildingHeight(p) - 30; // senieji stogai (mansardinis, drugelio): buildingHeight skaičiuoja nuo −0,30
+    if (ridge == null) ridge = approxHeight(p) - 30; // senieji stogai (mansardinis, drugelio): approxHeight skaičiuoja nuo −0,30
     if (eave == null) eave = rt === 'butterfly' ? ridge : N.levelZ(p, top) + (rt === 'mansard' ? 30 : L.height + 30);
     return { ridge, eave: Math.min(eave, ridge) };
   }
@@ -636,18 +643,12 @@
     }
     return { side: 'S', guessed: true };
   }
-  /** Sklypo rodikliai ir taikomos ribos. Plotai m², aukščiai ir atstumai m. */
-  function siteReg(p) {
-    return cached(p, 'sreg', () => {
-      const R0 = regOf(p), A = C.areas(p), num = (k) => regNum(R0[k]);
-      const plot = N.siteArea ? N.siteArea(p) : A.site;
-      const foot = A.footprint;
-      const gfa = A.levels.filter((l) => l.li >= 0).reduce((s, l) => s + l.bend, 0);
-      const floors = N.groundLevels(p).length;
-      // aukštis: nuo žemiausios žemės prie namo (8 taškai 1 m nuo kontūro)
-      const lv = N.groundLevels(p), pts = [];
-      lv.forEach((li) => N.levelPolys(p, li).forEach((q) => q.forEach((v) => pts.push(v))));
-      const e = (p.settings.extWall || 40) / 2;
+  /** T69: žemiausia žemė prie namo (8 taškai 1 m nuo kontūro, terrain.js) ir stogo aukščiai (roofZ), cm nuo ±0,00. */
+  function heightOf(p) {
+    return cached(p, 'hgt', () => {
+      const pts = [];
+      N.groundLevels(p).forEach((li) => N.levelPolys(p, li).forEach((q) => q.forEach((v) => pts.push(v))));
+      const e = ((p.settings && p.settings.extWall) || 40) / 2;
       let gmin = -45;
       if (pts.length) {
         const b = G.bbox(pts), m = e + 100, xs = [b.x0 - m, (b.x0 + b.x1) / 2, b.x1 + m], ys = [b.y0 - m, (b.y0 + b.y1) / 2, b.y1 + m];
@@ -657,7 +658,21 @@
         if (!isFinite(gmin)) gmin = -45;
       }
       const z = roofZ(p);
-      const ridge = (z.ridge - gmin) / 100, eave = (z.eave - gmin) / 100;
+      return { ground: gmin, ridge: z.ridge, eave: z.eave };
+    });
+  }
+  /** Sklypo rodikliai ir taikomos ribos. Plotai m², aukščiai ir atstumai m. */
+  function siteReg(p) {
+    return cached(p, 'sreg', () => {
+      const R0 = regOf(p), A = C.areas(p), num = (k) => regNum(R0[k]);
+      const plot = N.siteArea ? N.siteArea(p) : A.site;
+      const foot = A.footprint;
+      const gfa = A.levels.filter((l) => l.li >= 0).reduce((s, l) => s + l.bend, 0);
+      const floors = N.groundLevels(p).length;
+      const lv = N.groundLevels(p), e = (p.settings.extWall || 40) / 2;
+      // aukštis (T69 – ta pati funkcija kaip buildingHeight): nuo žemiausios žemės prie namo iki stogo geometrijos viršaus
+      const H = heightOf(p), gmin = H.ground;
+      const ridge = (H.ridge - gmin) / 100, eave = (H.eave - gmin) / 100;
       // atstumai iki kiekvienos sklypo kraštinės (iki sienos išorinio paviršiaus)
       const site = N.sitePolygon ? N.sitePolygon(p) : G.rectPts(p.site.x, p.site.y, p.site.w, p.site.d);
       const cw = G.area(site) > 0; // y žemyn: teigiamas plotas – pagal laikrodžio rodyklę ekrane
