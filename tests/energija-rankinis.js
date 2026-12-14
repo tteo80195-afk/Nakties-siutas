@@ -21,7 +21,7 @@ for (const P of D) {
   const lv = P.levels.slice().sort((a, b) => a.idx - b.idx);
   const bbox = (rs) => { const xs = rs.flatMap((r) => r.pts.map((q) => q[0])), ys = rs.flatMap((r) => r.pts.map((q) => q[1])); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
   const R = {}; const rows = [];
-  let Ah = 0, V = 0, Awall = 0, UAwall = 0, Awin = 0, UAwin = 0, Adoor = 0, UAdoor = 0, Aroof = 0, UAroof = 0, Afloor = 0, UAfloor = 0, edge = 0, gSol = 0;
+  let perOp = 0, Ah = 0, V = 0, Awall = 0, UAwall = 0, Awin = 0, UAwin = 0, Adoor = 0, UAdoor = 0, Aroof = 0, UAroof = 0, Afloor = 0, UAfloor = 0, edge = 0, gSol = 0;
   lv.forEach((L, k) => {
     const rs = P.rooms.filter((r) => r.level === L.idx);
     const [x0, y0, x1, y1] = bbox(rs);
@@ -44,9 +44,9 @@ for (const P of D) {
       if (o.kind === 'window') {
         const st = P.winStyles[o.style] || {};
         const u = (U_WIN[o.frame] || 0.9) + (st.price === 'LAN-05' ? 0.05 : 0) - (st.opens === 0 ? 0.05 : 0);
-        Awin += a; UAwin += a * u;
+        Awin += a; UAwin += a * u; perOp += (2 * (o.w + o.h)) / 100;
         gSol += a * 0.5 * 0.7 * 0.8 * SOLAR[on(o.x, o.y)];
-      } else { Adoor += a; UAdoor += a * (U_DOOR[o.type] || 1.0); }
+      } else { Adoor += a; UAdoor += a * (U_DOOR[o.type] || 1.0); perOp += (2 * (o.w + o.h)) / 100; }
     });
     Awall += aw; UAwall += uaw;
     R['uWall L' + L.idx] = uW;
@@ -61,19 +61,25 @@ for (const P of D) {
   const Aenv = Awall + Awin + Adoor + Aroof + Afloor;
   const Hbr = 0.02 * Aenv;
   const Htr = UAwall + UAwin + UAdoor + UAroof + UAfloor + UAedge + Hbr;
-  const Hve = 0.34 * (0.5 * (1 - 0.8) + 0.6 / 20) * V;
+  // vėdinimas 0,7 m³/(h·m²) (STR 2.01.02 2.4 lentelė), rekuperacija 80 %, infiltracija n50 0,6 / 20
+  const qv = 0.7 * Ah, Hve = 0.34 * (qv * (1 - 0.8) + (0.6 / 20) * V);
   const H = Htr + Hve, loss = (H * HDD * 24) / 1000;
   const gInt = (2.5 * Ah * SEASON_H) / 1000, gains = gInt + gSol, gam = gains / loss;
   const util = (1 - gam ** 4) / (1 - gam ** 5);
   const Qh = loss - util * gains, qh = Qh / Ah, compact = Aenv / Ah, qRef = 60 + 40 * compact, C1 = qh / qRef;
   const persons = Math.max(2, P.rooms.filter((r) => r.type === 'bedroom' || r.type === 'kids').length + 1), Qdhw = persons * 800;
-  const aux = 0.45 * V, delivered = Qh / 3.3 + Qdhw / 2.6, elec = delivered + aux, ep = (elec * 2.5) / Ah;
+  const aux = (0.45 * qv * 8760) / 1000, delivered = Qh / 3.3 + Qdhw / 2.6, elec = delivered + aux, ep = (elec * 2.3) / Ah; // ventiliatoriai 0,45 Wh/m³; fPRn elektrai 2,3 (2.18 lentelė)
+  // Henv ir Henv(A++): U(A++) 6 lentelė (sienos 0,11, langai 0,8, durys 1,2, stogas 0,10, grindys 0,12 × 0,6), Ψ(A++) 7 lentelė (pamatai 0,10, angos 0,05)
+  const Henv = UAwall + UAwin + UAdoor + UAroof + UAfloor + UAedge + perOp * 0.05;
+  // Kers (apytiksliai, 2.613): atsinaujinanti / neatsinaujinanti pirminė energija; karštas vanduo ψhw 10 kWh/m² (2.4 lentelė); fPRr elektrai 0,2
+  const QhwS = 10 * Ah, elK = Qh / 3.3 + QhwS / 2.6 + aux, Kers = (Qh * (1 - 1 / 3.3) + QhwS * (1 - 1 / 2.6) + elK * 0.2) / (elK * 2.3);
+  const HenvA = Awall * 0.11 + Awin * 0.8 + Adoor * 1.2 + Aroof * 0.1 + Afloor * 0.12 * 0.6 + edge * 0.1 + perOp * 0.05;
   const renew = Qh * (1 - 1 / 3.3) + Qdhw * (1 - 1 / 2.6), share = renew / (Qh + Qdhw + aux);
   // STR 2.01.02:2016 15 p.: A++ C1 < 0,30 ir C2 ≤ 0,70; A+ C1 < 0,50 ir C2 ≤ 0,80; A++ – AEI > 50 % (2 priedo 89 p.)
   const C2 = (2.3 / 2.6) / (1.3 / 0.9);
   const CL = [['A++', 0.30, 0.70], ['A+', 0.50, 0.80], ['A', 0.70, 0.85], ['B', 1.00, 0.99], ['C', 1.5, 9], ['D', 2.0, 9]];
-  const cls = CL.find((c) => C1 < c[1] && C2 <= c[2] && (c[0] !== 'A++' || share > 0.5))[0];
-  Object.assign(R, { Ah, V, Awall, UAwall, Awin, UAwin, Adoor, UAdoor, Aroof, UAroof, Afloor, UAfloor, edge, UAedge, Aenv, Hbr, Htr, Hve, H, loss, gInt, gSol, gains, util, Qh, qh, compact, qRef, C1, Qdhw, elec, ep, share, cls });
+  const cls = CL.find((c) => C1 < c[1] && C2 <= c[2] && (c[0] !== 'A++' || (share > 0.5 && Henv <= HenvA)))[0];
+  Object.assign(R, { Ah, V, Awall, UAwall, Awin, UAwin, Adoor, UAdoor, Aroof, UAroof, Afloor, UAfloor, edge, UAedge, Aenv, Hbr, Htr, Hve, H, loss, gInt, gSol, gains, util, Qh, qh, compact, qRef, C1, Qdhw, elec, ep, share, cls, Henv, HenvA, Kers });
   out[P.id] = R;
 }
 fs.writeFileSync(OUT + '/hand.json', JSON.stringify(out, null, 1));
@@ -83,7 +89,7 @@ const MAP = [['Ah', 'Ah', 'Šildomas plotas Ah, m²'], ['V', 'V', 'Šildomas tū
   ['Aroof', (e) => e.el.roof.a, 'Stogo (perdangos) plotas, m²'], ['UAroof', (e) => e.el.roof.ua, 'Stogo H, W/K'], ['Afloor', (e) => e.el.floor.a, 'Grindų ant grunto plotas, m²'], ['UAfloor', (e) => e.el.floor.ua, 'Grindų H, W/K'],
   ['edge', (e) => e.el.edge.len, 'Pamatų mazgo ilgis, m'], ['UAedge', (e) => e.el.edge.ua, 'Pamatų mazgo H, W/K'], ['Aenv', 'Aenv', 'Atitvarų plotas, m²'], ['Hbr', 'Hbridge', 'Šiluminiai tilteliai, W/K'],
   ['Htr', 'Htr', 'Htr, W/K'], ['Hve', 'Hve', 'Hve, W/K'], ['H', 'H', 'H iš viso, W/K'], ['loss', 'loss', 'Nuostoliai per sezoną, kWh'], ['gInt', 'gInt', 'Vidinės šilumos pritekėjimas, kWh'], ['gSol', 'gSol', 'Saulės pritekėjimas, kWh'],
-  ['util', null, 'Pritekėjimo panaudojimo koef. η'], ['Qh', 'Qh', 'Šildymo poreikis Qh, kWh'], ['qh', 'qh', 'qh, kWh/m²'], ['compact', 'compact', 'Kompaktiškumas Aenv/Ah'], ['qRef', 'qRef', 'Palyginamasis poreikis, kWh/m²'], ['C1', 'C1', 'C1'],
+  ['util', null, 'Pritekėjimo panaudojimo koef. η'], ['Qh', 'Qh', 'Šildymo poreikis Qh, kWh'], ['qh', 'qh', 'qh, kWh/m²'], ['compact', 'compact', 'Kompaktiškumas Aenv/Ah'], ['qRef', 'qRef', 'Palyginamasis poreikis, kWh/m²'], ['C1', 'C1', 'C1'], ['Henv', 'Henv', 'Henv, W/K'], ['HenvA', 'HenvA', 'Henv(A++), W/K'], ['Kers', 'Kers', 'Kers (apytiksliai)'],
   ['Qdhw', 'Qdhw', 'Karštas vanduo, kWh'], ['elec', 'elec', 'Elektra (šildymas, vanduo, ventiliatoriai), kWh'], ['ep', 'ep', 'Neatsinaujinanti pirminė energija, kWh/m²'], ['share', 'renewShare', 'Atsinaujinanti dalis']];
 const md = [];
 for (const P of D) {

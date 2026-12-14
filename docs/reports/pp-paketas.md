@@ -1,8 +1,8 @@
 # „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra
 
-Sugeneruota: 2026-12-14 01:08 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
+Sugeneruota: 2026-12-14 01:11 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
 
-**Rezultatas: 4/5 šablonų be klaidų, konsolės klaidų 0.**
+**Rezultatas: 5/5 šablonų be klaidų, konsolės klaidų 0.**
 
 PP paketas – atskiras PDF (meniu „Projektas“ → „Atsisiųsti PDF“ → „Projektiniai pasiūlymai (PP)“). Visi lapai A3 gulsti; kiekviename – tas pats spaudas kaip brėžiniuose su stadija **PP**, laida 0, lapo žymeniu (PP-BD, PP-AR, PP-SP, PP-A) ir **tuščiu projekto vadovo langeliu** – programa už architektą nepasirašo. Tituliniame lape PV ir architekto laukai tušti, o didelis įspėjimas sako: „Tai projektinių pasiūlymų juodraštis. Jį turi peržiūrėti ir pasirašyti atestuotas projekto vadovas.“
 
@@ -10,11 +10,11 @@ PP paketas – atskiras PDF (meniu „Projektas“ → „Atsisiųsti PDF“ →
 
 | Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | „patikrinti“ | Laikas |
 |---|---|---|---|---|---|---|---|---|---|
-| seimos-100 | cover 10, hRidge 5 | 17 (laukta 17) | OK | 0 skirtumų | visi 18 | 2/2 | 17/17 | 23 | 19 s |
-| su-garazu-120 | dist 6, green 85, line 9 | 17 (laukta 17) | OK | 0 skirtumų | visi 18 | 0/1 | 17/17 | 24 | 16 s |
-| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 3/3 | 19/19 | 24 | 19 s |
-| mansarda-130 | — | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 1/1 | 19/19 | 24 | 16 s |
-| su-rusiu | hEave 2.5 | 18 (laukta 18) | OK | 0 skirtumų | visi 18 | 1/1 | 18/18 | 23 | 16 s |
+| seimos-100 | cover 10, hRidge 5 | 17 (laukta 17) | OK | 0 skirtumų | visi 18 | 2/2 | 17/17 | 23 | 22 s |
+| su-garazu-120 | dist 12, green 85, line 20 | 18 (laukta 18) | OK | 0 skirtumų | visi 18 | 5/5 | 18/18 | 24 | 17 s |
+| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 3/3 | 19/19 | 24 | 17 s |
+| mansarda-130 | — | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 1/1 | 19/19 | 24 | 17 s |
+| su-rusiu | hEave 2.5 | 18 (laukta 18) | OK | 0 skirtumų | visi 18 | 1/1 | 18/18 | 23 | 15 s |
 
 ## Lapų sudėtis (seimos-100)
 
@@ -57,7 +57,7 @@ PP paketas – atskiras PDF (meniu „Projektas“ → „Atsisiųsti PDF“ →
 | Pastato aukštis (iki kraigo nuo žemiausios žemės) | 6,64 | 6.6446 | siteReg.ridge |
 | Aukštis iki karnizo | 3,41 | 3.4114 | siteReg.eave |
 | Butų skaičius | 1 | — (PP įvertis) | calc |
-| Energinio naudingumo klasė (projektinė) | A++ | A++ | energy.cls |
+| Energinio naudingumo klasė (projektinė) | A+ | A+ | energy.cls |
 
 Eilutės „calc“ (išorinis tūris, požeminiai aukštai, butų skaičius) – PP modulio įverčiai, N.Norms jų neskaičiuoja; tūris pažymėtas „apytiksliai … (patikrinti)“.
 
@@ -68,7 +68,11 @@ Eilutės „calc“ (išorinis tūris, požeminiai aukštai, butų skaičius) �
 - klaida: Viršytas leistinas aukštis – Namo aukštis iki kraigo ~6,64 m (nuo žemiausios žemės prie namo), o reglamentas leidžia ne daugiau kaip 5 m.
 
 **su-garazu-120**: 
-- klaida: Per mažai želdynų – Želdynų plotas 79,7 % sklypo (907,7 m²: sklypas 1 139 − užstatymas 173,2 − kietosios dangos 58,1 m²), o reglamentas reikalauja ne mažiau kaip 85 %. **(NĖRA PDF)**
+- klaida: Arti šiaurės sklypo ribos – Iki šiaurės ribos 8,8 m, o reglamentas reikalauja ne mažiau kaip 12 m.
+- klaida: Arti rytų sklypo ribos – Iki rytų ribos 7,6 m, o reglamentas reikalauja ne mažiau kaip 12 m.
+- klaida: Arti vakarų sklypo ribos – Iki vakarų ribos 7,8 m, o reglamentas reikalauja ne mažiau kaip 12 m.
+- klaida: Namas peržengia statybos liniją – Iki gatvės ribos 14,7 m, o statybos linija nustatyta 20 m atstumu (gatvės pusė nustatyta pagal įvažiavimą – patikrinkite).
+- klaida: Per mažai želdynų – Želdynų plotas 79,7 % sklypo (907,7 m²: sklypas 1 139 − užstatymas 173,2 − kietosios dangos 58,1 m²), o reglamentas reikalauja ne mažiau kaip 85 %.
 
 **kubas-160**: 
 - klaida: Viršytas užstatymo intensyvumas – Užstatymo intensyvumas 0,22 (antžeminių aukštų bendrasis plotas 195,9 m² / sklypas 904,5 m²), o sklypo reglamentas leidžia ne daugiau kaip 0,1.

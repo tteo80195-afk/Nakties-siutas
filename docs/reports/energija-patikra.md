@@ -1,6 +1,6 @@
 # Energijos skaičiavimo rankinis patikrinimas (sritis 20)
 
-Tikslas – įrodyti, kad programos metinis energijos balansas (`N.Norms.energy()`, `app/js/norms.js`) skaičiuoja tai, ką deklaruoja metodika, ir rasti skaičiavimo klaidas. Patikrinti du šablonai: **seimos-100** (1 aukštas, dvišlaitis 30°, PVC A langai) ir **kompaktiskas-110** (2 aukštai, dvišlaitis 40°, PVC langai, viršutinio aukšto fasadas – mediena, todėl izoliacija vata ×1,06).
+Tikslas – įrodyti, kad programos metinis energijos balansas (`N.Norms.energy()`, `app/js/norms.js`) skaičiuoja tai, ką deklaruoja metodika, ir rasti skaičiavimo klaidas. Patikrinti du šablonai (po T3 / T6 / e-seimo pakeitimų – programa = rankinis 0,00 %, įskaitant Henv, Henv(A++) ir Kers): **seimos-100** (1 aukštas, dvišlaitis 30°, PVC A langai) ir **kompaktiskas-110** (2 aukštai, dvišlaitis 40°, PVC langai, viršutinio aukšto fasadas – mediena, todėl izoliacija vata ×1,06).
 
 ## Metodas
 
@@ -19,22 +19,24 @@ node tests/energija-patikra.js barn-90    # bet kuris šablonas, jei kontūras s
 |---|---|
 | Šildomas plotas Ah | šildomų patalpų grynasis plotas tarp sienų paviršių |
 | Tūris V | Σ Ai·hi (aukšto aukštis be perdangos) |
-| Sienos | U pagal konstrukciją (SIE-01 0,125; SIE-02 0,105; SIE-03 0,15; SIE-04 0,09), ×1,06 jei vata (ne tinkas); plotas = perimetras × (h + perdanga) − angos |
+| Sienos | bazinis U pagal konstrukciją 20 cm šiltinimui (SIE-01 0,125; SIE-02 0,105; SIE-03 0,15; SIE-04 0,09), ×1,06 jei vata (ne tinkas); numatytasis storis – mažiausias iš 20 / 25 / 30 cm, kuriam U ≤ 0,11 (EPS 25 cm → 0,104; vata 30 cm → 0,096); plotas = perimetras × (h + perdanga) − angos |
 | Langai | U pagal rėmą (PVC 0,9; PVC A 0,75; Alu 1,0; …), +0,05 LAN-05, −0,05 nevarstomas |
 | Lauko durys | U 1,0 (plieninės 1,2; pivot / alu / antracitas 0,85) |
-| Grindys ant grunto | U 0,15 × grunto koef. 0,6 |
-| Stogas | U 0,12 (žalias 0,11, mansarda 0,13); šalta pastogė – perdangos plotas ×1,1 |
+| Grindys ant grunto | U 0,15 (15 cm) → numatytasis 25 cm: 0,105 × grunto koef. 0,6; šildomo rūsio sienos ir grindys – U 0,12 |
+| Stogas | U 0,12 (30 cm) → numatytasis 40 cm: 0,091 (mansarda 0,096); šalta pastogė – perdangos plotas ×1,1 |
 | Pamatų mazgas | Ψ 0,10 W/(m·K) × perimetras |
 | Kiti šiluminiai tilteliai | 0,02 W/(m²·K) × atitvarų plotas |
-| Vėdinimas | Hve = 0,34 · (0,5·(1−0,8) + 0,6/20) · V (rekuperacija 80 %, infiltracija n50 0,6) |
+| Vėdinimas | Hve = 0,34 · (0,7·Ah·(1−0,8) + n50/20 · V); vo = 0,7 m³/(h·m²) (STR 2.4 lentelė), rekuperacija 80 %, n50 0,6 (be rekuperacijos – 1,0) |
 | Nuostoliai | Q = H · 4000 K·d · 24 / 1000 |
 | Vidiniai pritekėjimai | 2,5 W/m² · 5400 h |
 | Saulė | A·0,5·0,7·0,8·I(azimutas); I = 100 / 230 / 380 / 230 kWh/m² (Š / R / P / V) |
 | Panaudojimo koef. | γ = pritekėjimai / nuostoliai, η = (1−γ⁴)/(1−γ⁵) |
 | Šildymo poreikis | Qh = Q − η · pritekėjimai; qh = Qh / Ah |
-| Klasė | C1 = qh / (60 + 40·Aenv/Ah); A++ ≤ 0,25; A+ ≤ 0,375; A ≤ 0,5; B ≤ 0,75 … (A++ papildomai reikalauja ≥ 50 % atsinaujinančios energijos ir rekuperacijos) |
-| Karštas vanduo | 800 kWh/asm. (asmenų = max(2, miegamieji + 1)) |
-| Elektra ir pirminė | šilumos siurblys COP 3,3 (vandeniui 2,6), ventiliatoriai 0,45·V kWh; pirminės energijos koef. elektrai 2,5 |
+| Klasė | C1 = qh / (60 + 40·Aenv/Ah); aukščiausia klasė, kurios visi reikalavimai tenkinami (STR 2.01.02:2016 15 p., 1 ir 10 lentelės): A++ – C1 < 0,30, C2 ≤ 0,70, n50 ≤ 0,6, rekuperatorius ≥ 0,80, ventiliatoriai ≤ 0,45 Wh/m³, Henv ≤ Henv(A++), AEI > 50 %; A+ – C1 < 0,50, C2 ≤ 0,80; A – C1 < 0,70, C2 ≤ 0,85; B – C1 < 1,00, C2 ≤ 0,99; toliau tik C1 |
+| Karštas vanduo | sąnaudoms – 800 kWh/asm. (asmenų = max(2, miegamieji + 1)); Kers – ψhw 10 kWh/(m²·metai) (2.4 lentelė); C2 = (fPRn / ηvandens) / (1,3 / 0,90) |
+| Elektra ir pirminė | šilumos siurblys COP 3,3 (vandeniui 2,6), ventiliatoriai 0,45 Wh/m³ · 0,7·Ah · 8760 h; fPRn / fPRr (2.18 lentelė): elektra 2,3 / 0,2, saulės elektrinė 0,01 / 1, biokuras 0,2 / 1, dujos 1,1 / 0 |
+| Henv ir Henv(A++) | Σ U·A (sienos, stogas, grindys × grunto koef., langai, durys) + Ψ pamatų × perimetras + 0,05 × angų perimetras; norma – tos pačios atitvaros su U(A++) 0,11 / 0,10 / 0,12 / 0,8 / 1,2 ir Ψ(A++) 0,10 / 0,05 (6–7 lentelės); garažo pertvara neįskaičiuojama |
+| Kers (rodiklis) | (aplinkos šiluma + elektra·0,2 + saulės el.·1 + biokuras·1) / (elektra·2,3 + saulės el.·0,01 + kuras·fPRn) šildymui, karštam vandeniui ir ventiliatoriams – apytiksliai |
 
 ## Rasta ir pataisyta klaida
 
@@ -53,8 +55,7 @@ Pirmasis palyginimas parodė sistemingą **−0,33 % (seimos-100) ir −0,43 % (
 
 **Poveikis visiems 28 šablonams:** qh pakito nuo −0,1 % iki −0,55 % (didžiausias – cabin-40), **nė vieno šablono klasė nepasikeitė** (23 – A++, 5 – A+).
 
-## Rezultatai po pataisymo (programa vs rankinis)
-
+## Rezultatai (programa vs rankinis, po T3 / T6 / e-seimo pakeitimų)
 
 ### seimos-100
 
@@ -63,35 +64,38 @@ Pirmasis palyginimas parodė sistemingą **−0,33 % (seimos-100) ir −0,43 % (
 | Šildomas plotas Ah, m² | 129 | 129 | +0.00 % |
 | Šildomas tūris V, m³ | 361 | 361 | +0.00 % |
 | Sienų plotas (be angų), m² | 130 | 130 | +0.00 % |
-| Sienų H, W/K | 16.24 | 16.24 | +0.00 % |
+| Sienų H, W/K | 13.51 | 13.51 | -0.00 % |
 | Langų plotas, m² | 20.51 | 20.51 | +0.00 % |
 | Langų H, W/K | 15.69 | 15.69 | +0.00 % |
 | Lauko durų plotas, m² | 2.10 | 2.10 | +0.00 % |
 | Durų H, W/K | 2.10 | 2.10 | +0.00 % |
 | Stogo (perdangos) plotas, m² | 158 | 158 | +0.00 % |
-| Stogo H, W/K | 19.01 | 19.01 | +0.00 % |
+| Stogo H, W/K | 14.35 | 14.35 | +0.00 % |
 | Grindų ant grunto plotas, m² | 144 | 144 | +0.00 % |
-| Grindų H, W/K | 12.96 | 12.96 | +0.00 % |
+| Grindų H, W/K | 9.07 | 9.07 | +0.00 % |
 | Pamatų mazgo ilgis, m | 49.20 | 49.20 | -0.00 % |
 | Pamatų mazgo H, W/K | 4.92 | 4.92 | -0.00 % |
 | Atitvarų plotas, m² | 455 | 455 | +0.00 % |
 | Šiluminiai tilteliai, W/K | 9.10 | 9.10 | +0.00 % |
-| Htr, W/K | 80.01 | 80.01 | +0.00 % |
-| Hve, W/K | 15.94 | 15.94 | +0.00 % |
-| H iš viso, W/K | 95.95 | 95.95 | +0.00 % |
-| Nuostoliai per sezoną, kWh | 9212 | 9212 | +0.00 % |
+| Htr, W/K | 68.75 | 68.75 | +0.00 % |
+| Hve, W/K | 9.81 | 9.81 | +0.00 % |
+| H iš viso, W/K | 78.56 | 78.56 | +0.00 % |
+| Nuostoliai per sezoną, kWh | 7541 | 7541 | +0.00 % |
 | Vidinės šilumos pritekėjimas, kWh | 1739 | 1739 | +0.00 % |
 | Saulės pritekėjimas, kWh | 1349 | 1349 | +0.00 % |
-| Pritekėjimo panaudojimo koef. η | 0.992 | 0.992 | +0.00 % |
-| Šildymo poreikis Qh, kWh | 6150 | 6150 | +0.00 % |
-| qh, kWh/m² | 47.74 | 47.74 | +0.00 % |
+| Pritekėjimo panaudojimo koef. η | 0.983 | 0.983 | +0.00 % |
+| Šildymo poreikis Qh, kWh | 4505 | 4505 | +0.00 % |
+| qh, kWh/m² | 34.97 | 34.97 | +0.00 % |
 | Kompaktiškumas Aenv/Ah | 3.53 | 3.53 | +0.00 % |
 | Palyginamasis poreikis, kWh/m² | 201 | 201 | +0.00 % |
-| C1 | 0.237 | 0.237 | -0.00 % |
+| C1 | 0.174 | 0.174 | -0.00 % |
+| Henv, W/K | 62.69 | 62.69 | +0.00 % |
+| Henv(A++), W/K | 67.39 | 67.39 | +0.00 % |
+| Kers (apytiksliai) | 0.859 | 0.859 | +0.00 % |
 | Karštas vanduo, kWh | 3200 | 3200 | +0.00 % |
-| Elektra (šildymas, vanduo, ventiliatoriai), kWh | 3257 | 3257 | +0.00 % |
-| Neatsinaujinanti pirminė energija, kWh/m² | 63.20 | 63.20 | +0.00 % |
-| Atsinaujinanti dalis | 0.658 | 0.658 | +0.00 % |
+| Elektra (šildymas, vanduo, ventiliatoriai), kWh | 2951 | 2951 | +0.00 % |
+| Neatsinaujinanti pirminė energija, kWh/m² | 52.70 | 52.70 | +0.00 % |
+| Atsinaujinanti dalis | 0.634 | 0.634 | +0.00 % |
 | Klasė | A++ | A++ | sutampa |
 
 ### kompaktiskas-110
@@ -101,36 +105,72 @@ Pirmasis palyginimas parodė sistemingą **−0,33 % (seimos-100) ir −0,43 % (
 | Šildomas plotas Ah, m² | 146 | 146 | +0.00 % |
 | Šildomas tūris V, m³ | 400 | 400 | +0.00 % |
 | Sienų plotas (be angų), m² | 200 | 200 | +0.00 % |
-| Sienų H, W/K | 25.81 | 25.81 | +0.00 % |
+| Sienų H, W/K | 20.03 | 20.03 | +0.00 % |
 | Langų plotas, m² | 19.61 | 19.61 | +0.00 % |
 | Langų H, W/K | 17.95 | 17.95 | +0.00 % |
 | Lauko durų plotas, m² | 2.10 | 2.10 | +0.00 % |
 | Durų H, W/K | 2.10 | 2.10 | +0.00 % |
 | Stogo (perdangos) plotas, m² | 90.82 | 90.82 | +0.00 % |
-| Stogo H, W/K | 10.90 | 10.90 | +0.00 % |
+| Stogo H, W/K | 8.23 | 8.23 | +0.00 % |
 | Grindų ant grunto plotas, m² | 82.56 | 82.56 | +0.00 % |
-| Grindų H, W/K | 7.43 | 7.43 | +0.00 % |
+| Grindų H, W/K | 5.20 | 5.20 | +0.00 % |
 | Pamatų mazgo ilgis, m | 36.40 | 36.40 | +0.00 % |
 | Pamatų mazgo H, W/K | 3.64 | 3.64 | +0.00 % |
 | Atitvarų plotas, m² | 395 | 395 | +0.00 % |
 | Šiluminiai tilteliai, W/K | 7.91 | 7.91 | +0.00 % |
-| Htr, W/K | 75.74 | 75.74 | +0.00 % |
-| Hve, W/K | 17.69 | 17.69 | +0.00 % |
-| H iš viso, W/K | 93.43 | 93.43 | +0.00 % |
-| Nuostoliai per sezoną, kWh | 8969 | 8969 | +0.00 % |
+| Htr, W/K | 65.07 | 65.07 | +0.00 % |
+| Hve, W/K | 11.01 | 11.01 | +0.00 % |
+| H iš viso, W/K | 76.08 | 76.08 | +0.00 % |
+| Nuostoliai per sezoną, kWh | 7303 | 7303 | +0.00 % |
 | Vidinės šilumos pritekėjimas, kWh | 1965 | 1965 | +0.00 % |
 | Saulės pritekėjimas, kWh | 1606 | 1606 | +0.00 % |
-| Pritekėjimo panaudojimo koef. η | 0.985 | 0.985 | +0.00 % |
-| Šildymo poreikis Qh, kWh | 5453 | 5453 | +0.00 % |
-| qh, kWh/m² | 37.47 | 37.47 | +0.00 % |
+| Pritekėjimo panaudojimo koef. η | 0.970 | 0.970 | +0.00 % |
+| Šildymo poreikis Qh, kWh | 3840 | 3840 | +0.00 % |
+| qh, kWh/m² | 26.38 | 26.38 | +0.00 % |
 | Kompaktiškumas Aenv/Ah | 2.72 | 2.72 | +0.00 % |
 | Palyginamasis poreikis, kWh/m² | 169 | 169 | +0.00 % |
-| C1 | 0.222 | 0.222 | +0.00 % |
+| C1 | 0.156 | 0.156 | +0.00 % |
+| Henv, W/K | 60.01 | 60.01 | +0.00 % |
+| Henv(A++), W/K | 61.76 | 61.76 | +0.00 % |
+| Kers (apytiksliai) | 0.818 | 0.818 | +0.00 % |
 | Karštas vanduo, kWh | 3200 | 3200 | +0.00 % |
-| Elektra (šildymas, vanduo, ventiliatoriai), kWh | 3063 | 3063 | +0.00 % |
-| Neatsinaujinanti pirminė energija, kWh/m² | 52.62 | 52.62 | +0.00 % |
-| Atsinaujinanti dalis | 0.653 | 0.653 | +0.00 % |
+| Elektra (šildymas, vanduo, ventiliatoriai), kWh | 2796 | 2796 | +0.00 % |
+| Neatsinaujinanti pirminė energija, kWh/m² | 44.18 | 44.18 | +0.00 % |
+| Atsinaujinanti dalis | 0.624 | 0.624 | +0.00 % |
 | Klasė | A++ | A++ | sutampa |
+
+## STR 2.01.02:2016 A++ reikalavimai (T3, T6, e-seimo patikra)
+
+Šaltinis – STR 2.01.02:2016 suvestinė redakcija nuo 2026-01-01 (e-seimas). Programoje ribos – konstantoje `STR_A` (`norms.js`, taip pat `N.STR_ENERGY`), klasė – `N.Norms.classify`.
+
+| Reikalavimas | Šaltinis | Programoje |
+|---|---|---|
+| C1 < 0,30; C2 ≤ 0,70 (A+ 0,50 / 0,80; A 0,70 / 0,85; B 1,00 / 0,99) | 15 p. | patikrinta tekste; C1 – programos aproksimacija (qh / palyginamasis poreikis), C2 – karšto vandens fPRn / η prieš normines 1,3 / 0,90 |
+| n50 ≤ 0,60 h⁻¹ (A+, A++) | 38 p., 10 lentelė | su rekuperacija 0,6; be jos laikoma 1,0 → ne aukščiau A |
+| Rekuperatorius η ≥ 0,80 (atskirų srautų ≥ 0,68), ventiliatoriai ≤ 0,45 Wh/m³ | 1 lentelės 7.3 p. | η 0,80, ventiliatoriai 0,45 Wh/m³ (galima keisti `utilities.fanW`) |
+| Henv ≤ Henv(A++) | 2 priedo 83, 88 p.; 6–7 lentelės | U(A++) sienos 0,11, stogas 0,10, grindys 0,12, langai 0,8, durys 1,2; Ψ pamatai 0,10, angos 0,05; tilteliai laikomi atitinkančiais 7 lentelę |
+| Vėdinimas 0,7 m³/(h·m²), θiH 20 °C, ψhw 10 kWh/(m²·metai), ψE 20 kWh/(m²·metai), 60 m² ir 70 W žmogui, 12 h | 2.4 lentelė (vienbučiai) | vėdinimas ir ψhw – taikoma; vidaus pritekėjimai lieka 2,5 W/m² (žmonės + prietaisai), ψE nenaudojama |
+| fPRn / fPRr: elektra 2,3 / 0,2; saulės el. 0,01 / 1; biokuras 0,2 / 1; dujos 1,1 / 0; šilumos tinklai (vidurkis) 0,62 / 0,63; norminis 1,3 / 0,26 | 2.18 lentelė | taikoma pirminei energijai, C2 ir Kers (anksčiau elektra 2,5) |
+| A++: didžioji energijos dalis – atsinaujinanti, Kers > 1 | 2 priedo 89 p., 2.613–2.616 formulės | **nepatikrinta:** formulės e-seime – paveikslai. Kers skaičiuojamas apytiksliai ir rodomas kaip rodiklis; A++ tikrinama AEI > 50 % |
+| Mėnesio temperatūros θe −5,1 … −2,4 °C | 2.6 lentelė | neįdiegta: metinis balansas (4000 K·d) paliktas; mėnesinis metodas – `engineering.js` (LHMT Vilniaus norma) |
+
+**Kers.** Šablonuose su šilumos siurbliu oras–vanduo be saulės elektrinės Kers ≈ 0.77–0.90 (< 1); su 3 kW saulės elektrine (metinis balansas) Kers > 1. Skydelyje rodoma „Kers ≈ … (apytiksliai)“ ir patarimas „su ~3 kW saulės elektrine Kers > 1“. Jei bus patvirtinta, kad 2.613 vardiklyje yra ir prietaisų elektra (QE.EP), saulės elektrinės prireiks daugeliui namų; tada A++ sąlygą galima perjungti `STR_A.kersGate = true`.
+
+**Šablonai.** Visi 29 – A++ (testas `tests/regresija-t3.js`). Numatytasis šiltinimas parenkamas pagal U(A++) (T6). Henv(A++) neviršyti 7 šablonams prireikė papildomų pakeitimų (pigiausias variantas pagal sąmatą, kainos – iš kainų lapo):
+
+| Šablonas | Pakeitimas | Kainos pokytis |
+|---|---|---|
+| barn-90 | grindų šiltinimas 30 cm | +686 € |
+| mansarda-130 | langai PVC laminuotas → PVC A++ (LAN-11, Uw ≤ 0,8) + grindys 30 cm | +561 € |
+| klasika-mansarda | langai PVC → PVC A++ (LAN-11) | +402 € |
+| kubas-160 | sienos 30 cm + grindys 30 cm | +1 241 € |
+| vila-220 | sienos 30 cm + grindys 30 cm | +2 332 € |
+| mini-barn-60 | grindų šiltinimas 30 cm | +462 € |
+| pusantro-160 | langai PVC → PVC A++ (LAN-11) | +394 € |
+
+Aliuminio rėmų šablonuose langai nekeisti (nėra kainų lapo A++ aliuminio varianto) – Henv kompensuota šiltinimu. Šildomo rūsio sienų ir grindų U pakeistas iš 0,20 / 0,25 į 0,12 (U(A++) gruntui; šiltinimas – rūsio sprendinio kainoje).
+
+**Kainos poveikis (T6 + Henv, palyginti su ankstesniais numatytaisiais 20 / 30 / 15 cm ir rėmais):** min +3 538 €, mediana +5 942 €, max +10 019 € (1,5 / 2,5 / 3,7 %).
 
 ## Supaprastinimai, kuriuos reikia žinoti
 
@@ -139,8 +179,9 @@ Tai – projektavimo eskizo įvertinimas, ne energinio naudingumo sertifikatas (
 - **Palyginamasis poreikis** (60 + 40·Aenv/Ah) – kompaktiškumu pagrįstas aproksimavimas, ne STR priedo norminės vertės skaičiavimas pagal etaloninį pastatą.
 - **Klimatas** – pastovūs 4000 K·d ir 225 d. sezonas visai Lietuvai (STR naudoja mėnesinius meteorologinius duomenis pagal vietovę). Mėnesinį metodą lygiagrečiai kuria agentas E.
 - **Langų g ir šešėliai** – fiksuoti (g 0,5, rėmas 0,7, šešėliai 0,8), saulės energija – 8 krypčių lentelė be pasvirimo.
-- **Klasė** – iš C1 su A++ blokavimu (atsinaujinanti dalis, rekuperacija); C2 (pirminės energijos) rodiklis rodomas, bet klasės nelemia.
-- **Pirminės energijos koeficientai** ir šilumos siurblio COP – prielaidos, pažymėtos programoje „prielaidos – patikrinti“.
+- **Klasė** – pagal STR 15 p. ir 1, 10 lentelių reikalavimus (C1, C2, n50, rekuperatorius, ventiliatoriai, A++ – Henv ir AEI > 50 %); C1 – programos aproksimacija, ne STR etaloninio pastato skaičiavimas.
+- **Pirminės energijos koeficientai** – iš STR 2.18 lentelės; šilumos siurblio COP (3,3 / 2,6) – prielaida (STR 2.17 lentelė nenaudota).
+- **Kers** – apytiksliai (2.613 formulė – paveikslas), saulės elektrinė – metinis, ne mėnesinis balansas.
 
 ## Normų šaltiniai „punktas – patikrinti“
 

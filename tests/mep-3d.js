@@ -1,12 +1,16 @@
-// Inžinerija 3D ir kolizijos (agentas E): visi šablonai – geometrija, kolizijos, piešimo kvietimai, kadro laikas,
-// nepriklausomas vamzdžių × ortakių susikirtimų patikrinimas taškų tinkleliu, „nuskristi į koliziją“, PDF puslapis.
+// Inžinerija 3D ir kolizijos (agentas E): visi šablonai – po trasų derinimo 0 kolizijų (T11), geometrija, piešimo kvietimai,
+// kadro laikas, nepriklausomas vamzdžių × ortakių susikirtimų patikrinimas taškų tinkleliu (derintoje ir nederintoje geometrijoje),
+// „nuskristi į koliziją“, generatoriaus variantai (tests/generatorius.js programos) be kolizijų, PDF puslapis.
 // Naudojimas: node tests/mep-3d.js [šablonai]; OUT=katalogas (numatyta /tmp/mep-3d). Ataskaita: docs/reports/mep-3d.md
 const OUT = process.env.OUT || '/tmp/mep-3d'; require('fs').mkdirSync(OUT, { recursive: true });
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '../app');
 const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); }); }).listen(0);
-const SHOTS = { 'seimos-100': 'overview', 'dviaukstis-180': 'fly', 'mansarda-130': 'roof' };
+const SHOTS = { 'seimos-100': 'overview', 'dviaukstis-180': 'fly', 'mansarda-130': 'overview' };
+const GSRC = fs.readFileSync(path.join(__dirname, 'generatorius.js'), 'utf8');
+const PROGS = GSRC.slice(GSRC.indexOf('const PROGS = ['), GSRC.indexOf('];', GSRC.indexOf('const PROGS = [')) + 2);
+const GBASE = GSRC.match(/const BASE = `([\s\S]*?)`;/)[1];
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const pg = await b.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
@@ -44,8 +48,10 @@ const SHOTS = { 'seimos-100': 'overview', 'dviaukstis-180': 'fly', 'mansarda-130
       const xray = frame();
       const S = v.mep, st = S.stats;
       const d = N.Eng.view(p), geo = N.Eng.mep3d(p, d), R = N.Eng.clashes(p, d, geo);
+      const geoRaw = N.Eng.mep3d(p, d, { raw: true }), RR = N.Eng.clashes(p, d, geoRaw);
       // nepriklausomas patikrinimas: vamzdžių ir ortakių taškai kas 2 cm 10 cm tinklelyje
       const PIPE = new Set(['cold', 'hot', 'sewer', 'stack']), DUCT = new Set(['sup', 'ext', 'fresh', 'exh', 'nat']);
+      const indep = (geo, R) => {
       const grid = new Map(), cell = 10;
       const pts = (s) => { const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2]), n = Math.max(1, Math.ceil(L / 2)), o = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push([s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t, s.a[2] + (s.b[2] - s.a[2]) * t]); } return o; };
       geo.segs.filter((s) => DUCT.has(s.s)).forEach((s) => pts(s).forEach((q) => { const k = q.map((x) => Math.floor(x / cell)).join(','); if (!grid.has(k)) grid.set(k, []); grid.get(k).push({ q, s }); }));
@@ -69,13 +75,18 @@ const SHOTS = { 'seimos-100': 'overview', 'dviaukstis-180': 'fly', 'mansarda-130
         const sa = geo.segs.filter((s) => PIPE.has(s.s) && c.ids.includes(s.id)), sb = geo.segs.filter((s) => DUCT.has(s.s) && c.ids.includes(s.id));
         return !sa.some((a) => sb.some((x) => sampled(a, x) < a.r + x.r + N.Eng.MEP3D.clear + 1.5));
       }).length;
-      const bad = R.list.filter((c) => !c.at.every(Number.isFinite) || !p.levels.some((l) => l.idx === c.li) || !c.msg).length;
-      return { base, mep, xray, buildMs, st, n: R.list.length, raw: R.raw, cnt: N.Eng.clashCount(R.list), geoMs: geo.ms, clashMs: R.ms, found: found.size, missed: missed.length, falsePos, bad, first: R.list[0] || null, segs: geo.segs.length };
+      return { found: found.size, missed: missed.length, falsePos };
+      };
+      const I = indep(geo, R), IR = indep(geoRaw, RR);
+      const bad = R.list.concat(RR.list).filter((c) => !c.at.every(Number.isFinite) || !p.levels.some((l) => l.idx === c.li) || !c.msg).length;
+      return { base, mep, xray, buildMs, st, n: R.list.length, list: R.list.map((c) => c.kind + ': ' + c.msg), cnt: N.Eng.clashCount(R.list), geoMs: geo.ms, clashMs: R.ms, found: I.found, missed: I.missed, falsePos: I.falsePos,
+        rawN: RR.list.length, rawCnt: N.Eng.clashCount(RR.list), rawFound: IR.found, rawMissed: IR.missed, rawFalsePos: IR.falsePos, bad, route: geo.route, pens: (geo.pens || []).length, first: RR.list[0] || null, segs: geo.segs.length };
     });
     // nuskristi į pirmą koliziją
     let fly = null;
     if (r.first) {
-      await pg.evaluate(() => { const v = N.App.v3; v._flyC = v.mep.clashes[0]; N.Eng.focusClash(N.App, v._flyC); });
+      // derintoje geometrijoje kolizijų nėra – skrydis tikrinamas su nederintos geometrijos kolizija
+      await pg.evaluate(() => { const A = N.App, v = A.v3, p = A.p, d = N.Eng.view(p); v.mep.clashes = N.Eng.clashes(p, d, N.Eng.mep3d(p, d, { raw: true })).list; v._mepUI(); v._flyC = v.mep.clashes[0]; N.Eng.focusClash(A, v._flyC); });
       await pg.waitForTimeout(2200);
       fly = await pg.evaluate(() => { const v = N.App.v3, o = v.orbit.target, c = v._flyC; return { d: Math.hypot(o.x - c.at[0] / 100, o.y - c.at[2] / 100, o.z - c.at[1] / 100), hl: !!(v.mep.hl && v.mep.hl.children.length), pop: !!document.querySelector('.v3mep .v3mep-c.on') }; });
     }
@@ -84,20 +95,21 @@ const SHOTS = { 'seimos-100': 'overview', 'dviaukstis-180': 'fly', 'mansarda-130
     const row = Object.assign({ id, fly, wood }, r);
     rows.push(row);
     const why = [];
-    if (r.missed) why.push('nepranešti susikirtimai ' + r.missed);
-    if (r.falsePos) why.push('klaidingos kolizijos ' + r.falsePos);
+    if (r.n) why.push(r.n + ' kolizijų: ' + r.list.slice(0, 3).join(' | '));
+    if (r.found) why.push('derintoje geometrijoje vamzdis liečia ortakį ' + r.found);
+    if (r.missed || r.rawMissed) why.push('nepranešti susikirtimai ' + (r.missed + r.rawMissed));
+    if (r.falsePos || r.rawFalsePos) why.push('klaidingos kolizijos ' + (r.falsePos + r.rawFalsePos));
     if (r.bad) why.push('netinkami kolizijų duomenys ' + r.bad);
     if (r.first && !(fly && fly.d < 0.02 && fly.hl && fly.pop)) why.push('nuskridimas ' + JSON.stringify(fly));
     if (r.st && r.st.meshes > 40) why.push('per daug piešimo kvietimų ' + r.st.meshes);
     if (why.length) fails.push(id + ': ' + why.join('; '));
-    console.log(`${id}: ${r.n} kol. (${Object.entries(r.cnt).filter(([, v]) => v).map(([k, v]) => k + ' ' + v).join(', ')}), segm. ${r.segs}, +${r.mep.calls - r.base.calls} kvietimų, kadras ${r.base.ms.toFixed(1)}→${r.mep.ms.toFixed(1)} ms (rentgenas ${r.xray.ms.toFixed(1)} ms, ${r.xray.calls} kv.), PER-02 ${wood.n}`);
+    console.log(`${id}: ${r.n} kol. (be derinimo ${r.rawN}: ${Object.entries(r.rawCnt).filter(([, v]) => v).map(([k, v]) => k + ' ' + v).join(', ') || '–'}), apvadų ${r.route.dips}, apėjimų ${r.route.jogs}, angų ${r.pens}, segm. ${r.segs}, geometrija ${Math.round(r.geoMs)} ms, +${r.mep.calls - r.base.calls} kvietimų, kadras ${r.base.ms.toFixed(1)}→${r.mep.ms.toFixed(1)} ms, PER-02 ${wood.n}`);
     if (SHOTS[id]) {
       const kind = SHOTS[id];
       await pg.evaluate((kind) => {
         const A = N.App, v = A.v3;
         if (!A.big && A.toggleBig) A.toggleBig();
         if (kind === 'overview') { A.cutaway = false; v.setCutaway(false); v.mepSet({ on: true }); v._mepHL(null); v.mep.min = true; v._mepUI(); v.fitView(); }
-        if (kind === 'roof') { const c = v.mep.clashes.find((x) => x.k === 'roof'); if (c) N.Eng.focusClash(A, c); }
         if (kind === 'fly') { const c = v.mep.clashes.find((x) => x.k === 'pipe') || v.mep.clashes[0]; if (c) N.Eng.focusClash(A, c); }
       }, kind);
       await pg.waitForTimeout(1500);
@@ -105,6 +117,15 @@ const SHOTS = { 'seimos-100': 'overview', 'dviaukstis-180': 'fly', 'mansarda-130
       await pg.evaluate(() => { const A = N.App; if (A.big && A.toggleBig) A.toggleBig(); });
     }
   }
+  // generatoriaus variantai (tos pačios programos kaip tests/generatorius.js)
+  const gen = await pg.evaluate(({ PROGS, GBASE }) => {
+    const PR = new Function(PROGS + '; return PROGS;')(), out = [];
+    PR.forEach((pr) => N.Gen.variants(pr, eval(GBASE)).forEach((v) => { const p = v.p; p._rev = 1; p.eng = N.Eng.generate(p); const R = N.Eng.clashes(p, p.eng); out.push({ name: v.name, n: R.list.length, first: R.list[0] ? R.list[0].kind + ': ' + R.list[0].msg : '' }); }));
+    return out;
+  }, { PROGS, GBASE });
+  const genBad = gen.filter((g) => g.n);
+  console.log(`generatoriaus variantai: ${gen.length - genBad.length}/${gen.length} be kolizijų`);
+  if (genBad.length) fails.push('generatoriaus variantai su kolizijomis: ' + genBad.slice(0, 3).map((g) => g.name + ' (' + g.n + ': ' + g.first + ')').join(' | '));
   // PDF puslapis
   const pdf = await pg.evaluate(async () => {
     if (!window.jspdf) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/jspdf.umd.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
@@ -118,9 +139,10 @@ const SHOTS = { 'seimos-100': 'overview', 'dviaukstis-180': 'fly', 'mansarda-130
   if (!pdf) fails.push('PDF: nėra puslapio „Inžinerinių sistemų kolizijos“');
   if (errs.length) fails.push('konsolės klaidos: ' + errs.slice(0, 3).join(' | '));
   fs.writeFileSync(path.join(OUT, 'mep-3d.json'), JSON.stringify(rows, null, 1));
-  const tot = rows.reduce((s, r) => s + r.n, 0), maxCalls = Math.max(...rows.map((r) => r.mep.calls - r.base.calls));
+  const tot = rows.reduce((s, r) => s + r.n, 0), rawTot = rows.reduce((s, r) => s + r.rawN, 0), maxCalls = Math.max(...rows.map((r) => r.mep.calls - r.base.calls));
   const maxBuild = Math.max(...rows.map((r) => r.buildMs));
-  console.log(fails.length ? 'MEP 3D KLAIDA: ' + fails.join(' / ') : `MEP 3D OK (${rows.length}/${rows.length}) · ${tot} kolizijų, iki +${maxCalls} piešimo kvietimų, sluoksnis iki ${Math.round(maxBuild)} ms, PDF puslapis yra`);
+  if (!rawTot) fails.push('nederintoje geometrijoje nerasta nė vienos kolizijos – paieška neveikia?');
+  console.log(fails.length ? 'MEP 3D KLAIDA: ' + fails.join(' / ') : `MEP 3D OK (${rows.length}/${rows.length}) · ${tot} kolizijų po trasų derinimo (be derinimo – ${rawTot}, visos rastos), generatoriaus variantai ${gen.length}/${gen.length} be kolizijų, iki +${maxCalls} piešimo kvietimų, sluoksnis iki ${Math.round(maxBuild)} ms, PDF puslapis yra`);
   await b.close(); srv.close();
   process.exit(fails.length ? 1 : 0);
 })();

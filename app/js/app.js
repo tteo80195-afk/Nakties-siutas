@@ -213,6 +213,8 @@
         return;
       }
       this.catMode = null;
+      // SCN-10/08: braižymo įrankio skydelyje – jo parinktys (patalpos, durų tipas, lango dydis), ne anksčiau pažymėto objekto
+      if (t !== 'select' && t !== 'measure' && this.sel) { this.sel = null; if (this.renderMini) this.renderMini(); }
       this.toolUi = t;
       this.plan.tool = t;
       this.plan.draft = null;

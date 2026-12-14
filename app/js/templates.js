@@ -980,7 +980,7 @@
       dayFurn: { noIsland: true },
       theme: { day: 'fl-ash-grey', night: 'fl-ash-grey', bed: 'paint-light-grey', fabric: '#8c8f94', wood: '#2b2b2c', kitchen: '#3b3f45', tile: 'tile-black', wet: 'fl-tile-dark', frameColor: '#111214', frame: 'alu', extDoorColor: '#111214', bigWin: 'Iki grindų', ceil: 'ceil-wood-light' },
       roof: { type: 'barn', pitch: 45, overhang: 0, cover: 'roof-seam-black' },
-      exterior: { facade: 'fac-wood-black', plinth: '#2b2b2b' }, fence: 'fence-slat',
+      exterior: { facade: 'fac-wood-black', plinth: '#2b2b2b', insFloor: 30 }, fence: 'fence-slat',
     })
   );
 
@@ -1004,10 +1004,10 @@
       top: [['bedroom', 'Svečių kambarys', 380], ['wc', 'WC', '*', { win: 'Mažas' }]],
       bottom: [['hall', 'Prieškambaris', 260, { ext: {} }], ['tech', 'Techninė patalpa', '*']],
       upper: { height: 250, top: [['bedroom', 'Miegamasis', 440], ['bath', 'Vonia', 280], ['kids', 'Vaikų kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 400], ['office', 'Kabinetas', 340], ['storage', 'Sandėliukas', '*', { win: false }]] },
-      theme: { day: 'fl-oak-natural', night: 'fl-lam-oak', bed: 'paint-blush', kids: 'paint-mint', fabric: '#d8d0c4', wood: '#c9a27a', kitchen: '#d8cbb6', tile: 'tile-sand', frameColor: '#6b4a33', frame: 'pvcl', extDoorColor: '#6b4a33' },
+      theme: { day: 'fl-oak-natural', night: 'fl-lam-oak', bed: 'paint-blush', kids: 'paint-mint', fabric: '#d8d0c4', wood: '#c9a27a', kitchen: '#d8cbb6', tile: 'tile-sand', frameColor: '#6b4a33', frame: 'pvcA', extDoorColor: '#6b4a33' },
       knee: 100,
       roof: { type: 'mansard', pitch: 60, overhang: 50, cover: 'roof-ceramic-red' },
-      exterior: { facade: 'fac-plaster-cream', upper: 'fac-plaster-cream', plinth: '#6b4535' }, fence: 'fence-wood',
+      exterior: { facade: 'fac-plaster-cream', upper: 'fac-plaster-cream', plinth: '#6b4535', insFloor: 30 }, fence: 'fence-wood',
     })
   );
 
@@ -1017,7 +1017,7 @@
       top: [['office', 'Kabinetas', 340], ['wc', 'WC', 170, { win: 'Mažas' }], ['storage', 'Sandėliukas', '*', { win: false }]],
       bottom: [['hall', 'Prieškambaris', 280, { ext: { type: 'ext-classic' } }], ['tech', 'Techninė patalpa', '*']],
       upper: { height: 250, top: [['bedroom', 'Miegamasis', 420], ['wardrobe', 'Drabužinė', 180, { via: 'prev', win: false }], ['bath', 'Vonia', 280], ['storage', 'Sandėliukas', '*', { win: false }]], bottom: [['kids', 'Vaikų kambarys', 400], ['kids', 'Vaikų kambarys', 400], ['bedroom', 'Svečių kambarys', '*']] },
-      theme: { day: 'fl-herring-light', night: 'fl-oak-white', bed: 'paint-blue-mist', kids: 'paint-blush', fabric: '#e9e6df', wood: '#e4d6c2', kitchen: '#f2f2ef', tile: 'tile-white-metro', wet: 'fl-tile-hex', frameColor: '#ffffff', intDoor: 'int-panel', extDoor: 'ext-classic', extDoorColor: '#1f3a5f' },
+      theme: { day: 'fl-herring-light', night: 'fl-oak-white', bed: 'paint-blue-mist', kids: 'paint-blush', fabric: '#e9e6df', wood: '#e4d6c2', kitchen: '#f2f2ef', tile: 'tile-white-metro', wet: 'fl-tile-hex', frameColor: '#ffffff', frame: 'pvcA', intDoor: 'int-panel', extDoor: 'ext-classic', extDoorColor: '#1f3a5f' },
       knee: 100,
       roof: { type: 'gable', pitch: 45, overhang: 50, cover: 'roof-ceramic-engobe' },
       exterior: { facade: 'fac-plaster-white', upper: 'fac-plaster-white', plinth: '#55595f' }, fence: 'fence-wood',
@@ -1033,7 +1033,7 @@
       dayFurn: { noIsland: true },
       theme: { day: 'fl-micro-light', night: 'fl-oak-natural', bed: 'paint-light-grey', kids: 'paint-sky', fabric: '#2d2e30', wood: '#2b2b2c', kitchen: '#f2f2ef', tile: 'tile-grey-big', wet: 'fl-micro-grey', frameColor: '#111214', frame: 'alu', extDoor: 'ext-pivot', extDoorColor: '#111214', bedWin: 'Iki grindų', bigWin: 'Panoraminis' },
       roof: { type: 'terrace', pitch: 2, overhang: 0, cover: 'roof-pvc-grey' }, roofStairs: 'stairs-spiral',
-      exterior: { facade: 'fac-plaster-white', upper: 'fac-fc-dark', plinth: '#2b2b2b' }, fence: 'fence-slat',
+      exterior: { facade: 'fac-plaster-white', upper: 'fac-fc-dark', plinth: '#2b2b2b', insWall: 30, insFloor: 30 }, fence: 'fence-slat',
     })
   );
 
@@ -1113,7 +1113,7 @@
       upper: { height: 290, top: [['bedroom', 'Šeimininkų miegamasis', 520, { fo: { dresser: true } }], ['wardrobe', 'Drabužinė', 220, { via: 'prev', win: false }], ['bath', 'Šeimininkų vonia', 320, { via: 'prev', fo: { free: true } }], ['kids', 'Vaikų kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 420], ['bath', 'Vonia', 300], ['cinema', 'Kino kambarys', 400, { win: false }], ['office', 'Biblioteka', '*']] },
       theme: { day: 'fl-tile-marble', night: 'fl-walnut', bed: 'paint-graphite', kids: 'paint-sky', office: 'paint-forest', fabric: '#e9e6df', wood: '#6e4a32', kitchen: '#2d2e30', tile: 'tile-marble', wet: 'fl-tile-marble', frameColor: '#111214', frame: 'alu', extDoor: 'ext-pivot', extDoorColor: '#111214', intDoor: 'int-hidden', bedWin: 'Iki grindų', bigWin: 'Panoraminis', ceil: 'ceil-stretch' },
       roof: { type: 'flat', pitch: 2, overhang: 60, cover: 'roof-pvc-white' },
-      exterior: { facade: 'fac-plaster-white', upper: 'fac-wood-thermo', plinth: '#2b2b2b' }, pool: true, fence: 'fence-slat',
+      exterior: { facade: 'fac-plaster-white', upper: 'fac-wood-thermo', plinth: '#2b2b2b', insWall: 30, insFloor: 30 }, pool: true, fence: 'fence-slat',
       dayFurn: { fireplace: true },
     })
   );
@@ -1232,7 +1232,7 @@
       dayFurn: { noIsland: true, kitchenLen: 240 }, hstW: 240,
       theme: { day: 'fl-oak-white', night: 'fl-oak-white', bed: 'paint-light-grey', kids: 'paint-sage', fabric: '#d8d0c4', wood: '#e4d6c2', kitchen: '#f2f2ef', tile: 'tile-white-metro', wet: 'fl-tile-light', frameColor: '#111214', frame: 'alu', extDoorColor: '#111214' },
       roof: { type: 'barn', pitch: 45, overhang: 0, cover: 'roof-seam-grey' },
-      exterior: { facade: 'fac-wood-grey', plinth: '#2b2b2b' }, fence: 'fence-wood', margins: [700, 600, 900, 600], garden: 'min',
+      exterior: { facade: 'fac-wood-grey', plinth: '#2b2b2b', insFloor: 30 }, fence: 'fence-wood', margins: [700, 600, 900, 600], garden: 'min',
     })
   );
 
@@ -1243,7 +1243,7 @@
       bottom: [['hall', 'Prieškambaris', 280, { ext: {} }], ['tech', 'Techninė patalpa', '*']],
       wing: { w: 400, rooms: [['garage', 'Garažas', 620, { cars: 1 }]] },
       upper: { height: 250, top: [['bedroom', 'Miegamasis', 440], ['wardrobe', 'Drabužinė', 180, { via: 'prev', win: false }], ['bath', 'Vonia', 280, { via: 'prev' }], ['kids', 'Vaikų kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 420], ['bath', 'Vonia', 260], ['kids', 'Vaikų kambarys', 420], ['storage', 'Sandėliukas', '*', { win: false }]] },
-      theme: { day: 'fl-herring-oak', night: 'fl-lam-oak', bed: 'paint-blush', kids: 'paint-mint', fabric: '#b0623f', wood: '#c9a27a', kitchen: '#f2f2ef', tile: 'tile-white-big', frameColor: '#ffffff', intDoor: 'int-panel' },
+      theme: { day: 'fl-herring-oak', night: 'fl-lam-oak', bed: 'paint-blush', kids: 'paint-mint', fabric: '#b0623f', wood: '#c9a27a', kitchen: '#f2f2ef', tile: 'tile-white-big', frameColor: '#ffffff', frame: 'pvcA', intDoor: 'int-panel' },
       knee: 100,
       roof: { type: 'gable', pitch: 42, overhang: 50, cover: 'roof-concrete-brown' },
       exterior: { facade: 'fac-plaster-sand', upper: 'fac-plaster-sand', plinth: '#6b4535' },

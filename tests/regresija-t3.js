@@ -1,4 +1,4 @@
-// Regresija T3 + T6 + T4 (agentas B): energinės klasės pagal STR 2.01.02:2016 (redakcija nuo 2019-02-01, suvestinė nuo 2026-01-01).
+// Regresija T3 + T6 + T4 + e-seimas (Henv, Kers, vėdinimas) (agentas B): energinės klasės pagal STR 2.01.02:2016 (redakcija nuo 2019-02-01, suvestinė nuo 2026-01-01).
 //  T3: A++ – C1 < 0,30 ir C2 ≤ 0,70 (15 p.), n50 ≤ 0,6 (10 lentelė), rekuperatorius η ≥ 0,80 (1 lentelės 7.3 p.), AEI > 50 % (2 priedo 89 p.).
 //      Namas su C1 ≈ 0,25 ir AEI 66 % – A++ (anksčiau A+); granulių katilas (AEI ~98 %) – A++; kortelėje nebėra „A++ ≤ 0,25“.
 //  T6: visi šablonai pagal nutylėjimą A++, o sienų / stogo / grindų U ≤ U(A++) (6 lentelė: 0,11 / 0,10 / 0,12).
@@ -28,23 +28,28 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     // 1. T3: namas su C1 ≈ 0,25 ir AEI ~66 % (oras–vanduo) – A++
     const base = tpl('seimos-100');
     const tries = [];
-    for (const w of [15, 20, 25]) for (const r of [25, 30, 35]) for (const f of [15, 20]) {
-      const q = JSON.parse(JSON.stringify(base)); Object.assign(q.exterior, { insWall: w, insRoof: r, insFloor: f });
-      const e = E(q); tries.push({ w, r, f, e, q });
+    // C1 ≈ 0,25 kitais rodikliais atitinkant A++ (Henv ≤ Henv(A++)): plonesnis šiltinimas + A++ langai, pasukta šiaurė (mažiau saulės)
+    for (const tid of ['seimos-100', 'cabin-40', 'mini-barn-60']) for (const w of [20, 25, 30]) for (const r of [30, 35, 40]) for (const f of [15, 20, 25, 30]) for (const nr of [0, 180]) {
+      const q = tpl(tid); Object.assign(q.exterior, { insWall: w, insRoof: r, insFloor: f });
+      q.openings.forEach((o) => { if (o.kind === 'window') o.frame = 'pvcA'; }); q.site = Object.assign({}, q.site, { north: nr });
+      const e = E(q); tries.push({ tid, w, r, f, nr, e, q });
     }
-    tries.sort((a, b) => Math.abs(a.e.C1 - 0.25) - Math.abs(b.e.C1 - 0.25));
+    tries.sort((a, b) => (b.e.Henv <= b.e.HenvA) - (a.e.Henv <= a.e.HenvA) || Math.abs(a.e.C1 - 0.25) - Math.abs(b.e.C1 - 0.25));
     const t = tries[0];
-    out.c025 = { ins: [t.w, t.r, t.f], C1: t.e.C1, C2: t.e.C2, ren: t.e.renewShare, cls: t.e.cls, blocks: t.e.blocks };
-    chk(Math.abs(t.e.C1 - 0.25) < 0.02, 'rastas namas su C1 ≈ 0,25', f3(t.e.C1) + ` (šiltinimas ${t.w}/${t.r}/${t.f} cm)`);
+    out.c025 = { tid: t.tid, ins: [t.w, t.r, t.f], C1: t.e.C1, C2: t.e.C2, ren: t.e.renewShare, cls: t.e.cls, blocks: t.e.blocks };
+    // a) klasifikavimas (N.Norms.classify – ta pati funkcija, kurią naudoja energy()): testuotojo atvejis C1 0,25 + AEI 66 %
+    const K = (m) => N.Norms.classify(Object.assign({ C1: 0.25, C2: 0.61, n50: 0.6, etaRec: 0.8, fanW: 0.45, renewShare: 0.66, Kers: 0.85, Henv: 60, HenvA: 67 }, m));
+    chk(K({}).cls === 'A++', 'C1 0,25 + AEI 66 % (kiti rodikliai atitinka) → A++', JSON.stringify(K({})));
+    chk(K({ C1: 0.29 }).cls === 'A++' && K({ C1: 0.30 }).cls === 'A+', 'riba C1 < 0,30: 0,29 → A++, 0,30 → A+ (STR 15.1 p.)');
+    chk(K({ renewShare: 0.98, C2: 0.17 }).cls === 'A++', 'granulės: AEI 98 %, C2 0,17 → A++');
+    chk(K({ C2: 0.85 }).cls === 'A' && K({ renewShare: 0.5 }).cls === 'A+' && K({ n50: 1.0 }).cls === 'A' && K({ etaRec: 0.7 }).cls === 'A' && K({ Henv: 68 }).cls === 'A+',
+      'C2 0,85 → A; AEI 50 % → A+; n50 1,0 → A; η 0,70 → A; Henv > norma → A+');
+    // b) tikras namas: didžiausias C1, kai Henv ≤ Henv(A++) – A++ ir be energijos klaidos
+    chk(t.e.C1 > 0.2 && t.e.Henv <= t.e.HenvA, 'tikras namas su aukščiausiu C1, kai Henv ≤ Henv(A++)', f3(t.e.C1) + ` (${t.tid}, šiltinimas ${t.w}/${t.r}/${t.f} cm, šiaurė ${t.nr}°, Henv ${Math.round(t.e.Henv)}/${Math.round(t.e.HenvA)})`);
     chk(Math.abs(t.e.renewShare - 0.66) < 0.03, 'jo AEI ≈ 66 %', Math.round(t.e.renewShare * 100) + ' %');
-    chk(t.e.cls === 'A++' && t.e.passA && !t.e.blocks.length, 'C1 0,25 + AEI 66 % → A++', t.e.cls + ' ' + t.e.blocks.join('; '));
+    chk(t.e.cls === 'A++' && t.e.passA && !t.e.blocks.length, 'tikras namas → A++', t.e.cls + ' ' + t.e.blocks.join('; '));
     const fe = N.Norms.check(t.q).filter((x) => x.code === 'energy');
     chk(!fe.length, 'normų patikroje nėra „Energinė klasė … – reikia A++“', fe.map((x) => x.title).join('; '));
-    // namas tarp senos (0,25) ir naujos (0,30) ribos – A++
-    const mid = tries.filter((x) => x.e.C1 > 0.25 && x.e.C1 < 0.3)[0];
-    if (mid) chk(mid.e.cls === 'A++', 'C1 tarp 0,25 ir 0,30 → A++ (seną ribą pakeitė STR 15.1 p.)', f3(mid.e.C1) + ' ' + mid.e.cls);
-    const over = tries.filter((x) => x.e.C1 >= 0.3)[0];
-    if (over) chk(over.e.cls === 'A+', 'C1 ≥ 0,30 → A+', f3(over.e.C1) + ' ' + over.e.cls);
 
     // 2. visi šildymo variantai tam pačiam namui (C1 ≈ 0,25)
     const heat = {};
@@ -89,6 +94,25 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     const est = N.estimate(tpl('seimos-100'));
     const lines = (est.lines || est.items || []).filter((l) => /šiltinimas/i.test(l.name || '') && /→/.test(l.name || ''));
     chk(lines.length >= 2, 'sąmatoje – šiltinimo storio eilutės (A++ kaina)', lines.map((l) => l.name).slice(0, 3).join(' | '));
+    // 4b. e-seimas: Henv(A++), Kers (rodiklis), vėdinimas 0,7 m³/(h·m²), ventiliatoriai ≤ 0,45 Wh/m³, fPR – 2.18 lentelė
+    chk(S.vo === 0.7 && S.psiHw === 10 && S.fp.el === 2.3 && S.fpr.el === 0.2 && S.fp.pv === 0.01 && S.fpr.pellet === 1 && S.fanMax['A++'] === 0.45 && S.psi.fw === 0.1 && S.psi.op === 0.05 && S.U.win === 0.8 && S.U.door === 1.2, 'STR konstantos: vo 0,7, ψhw 10, fPRn/fPRr (2.18), ventiliatoriai 0,45, Ψ 0,10 / 0,05, U langų 0,8, durų 1,2');
+    chk(N.FUELS.el.fp === 2.3, 'elektros fPRn pirminei energijai = 2,3 (2.18 lentelė)', N.FUELS.el.fp);
+    const badH = out.tpl.filter((x) => { const e = E(tpl(x.id)); return !(e.Henv <= e.HenvA + 1e-6); });
+    chk(!badH.length, 'visų šablonų Henv ≤ Henv(A++)', badH.map((x) => x.id).join(', '));
+    const e0 = E(base);
+    chk(Math.abs(e0.qv - 0.7 * e0.Ah) < 1e-6 && Math.abs(e0.fanW - 0.45) < 1e-9, 'vėdinimo debitas 0,7 m³/(h·m²), ventiliatoriai 0,45 Wh/m³', Math.round(e0.qv) + ' m³/h');
+    chk(e0.Kers > 0 && e0.Kers < 5 && e0.renP > 0 && e0.nrenP > 0, 'Kers apskaičiuotas (rodiklis)', e0.Kers.toFixed(2));
+    const qf = JSON.parse(JSON.stringify(base)); qf.utilities = Object.assign({}, qf.utilities, { fanW: 0.6 });
+    const ef = E(qf); chk(ef.cls !== 'A++' && ef.failA.includes('fan'), 'ventiliatoriai 0,6 Wh/m³ → ne A++', ef.cls);
+    const qw = JSON.parse(JSON.stringify(base)); qw.openings.forEach((o) => { if (o.kind === 'window') o.frame = 'pvc2'; });
+    const ew = E(qw); chk(ew.cls !== 'A++' && ew.failA.includes('henv') && /Henv/.test(ew.blocks.join()), 'langai U 1,2 → Henv viršija A++ normą, ne A++', Math.round(ew.Henv) + '/' + Math.round(ew.HenvA) + ' ' + ew.cls);
+    const pk = N.Norms.ui.panel({ p: base });
+    chk(/Kers ≈/.test(pk) && /apytiksliai/.test(pk) && /paveikslu/.test(pk) && (e0.Kers >= 1 || /su ~3 kW saulės elektrine Kers &gt; 1|su ~3 kW saulės elektrine Kers > 1/.test(pk)), 'skydelyje Kers ≈ … (apytiksliai, formulė – paveikslas) ir patarimas „su ~3 kW saulės elektrine Kers > 1“');
+    chk(/Henv = /.test(pk), 'skydelyje Henv ir A++ norma');
+    const q3 = JSON.parse(JSON.stringify(base)); q3.utilities = Object.assign({}, q3.utilities, { solar: 3 });
+    chk(E(q3).Kers > 1, 'su 3 kW saulės elektrine Kers > 1', E(q3).Kers.toFixed(2));
+    chk(E(tpl('su-rusiu')).passA, 'šildomas rūsys (U 0,12) – A++');
+
     // 5. T4: laiptų norma (N.stairGeom: aukštis = aukštas + perdanga; h ≤ 20, b ≥ 25 – STR 2.02.09:2005 47.4 p.; 2h + b 60–65 – rekomendacija)
     const qs = tpl('kompaktiskas-110'), st = qs.items.find((it) => (N.ITEMS[it.cat] || {}).stairs === 'straight');
     chk(st && typeof N.stairGeom === 'function', 'šablone yra tiesūs laiptai ir N.stairGeom');
@@ -107,7 +131,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   });
   const ok = R.checks.every((c) => c.ok) && !errs.length;
   R.checks.forEach((c) => console.log((c.ok ? 'OK   ' : 'FAIL ') + c.name + (c.info ? ' – ' + c.info : '')));
-  console.log('\nŠildymo variantai (namas C1 ≈ 0,25):');
+  console.log('\nŠildymo variantai (namas C1 ≈ ' + R.c025.C1.toFixed(3) + ': ' + R.c025.tid + '):');
   R.rows.forEach((r) => console.log('  ' + r.name.padEnd(18), 'C1', r.C1.toFixed(3), 'C2', r.C2.toFixed(2), 'AEI', String(Math.round(r.ren * 100)).padStart(3) + ' %', r.cls.padEnd(4), r.blocks));
   if (errs.length) console.log('Konsolės klaidos:', errs.join(' | '));
   console.log(ok ? 'REGRESIJA T3/T6: OK ' + R.checks.length + '/' + R.checks.length : 'REGRESIJA T3/T6: KLAIDA ' + R.checks.filter((c) => !c.ok).length + '/' + R.checks.length);
