@@ -1,14 +1,14 @@
 {
- "total": 289880.23,
+ "total": 296168.12,
  "stages": {
-  "extras": 12824.43,
+  "extras": 13064.05,
   "facade": 27233.38,
   "found": 8142.62,
   "furniture": 16428.8,
-  "interior": 57857.2,
+  "interior": 57762.6,
   "landscape": 18116.06,
   "mep": 37433.9,
-  "openings": 23824.84,
+  "openings": 29967.7,
   "prep": 7370,
   "roof": 44543.5,
   "shell": 36105.5
@@ -60,7 +60,7 @@
   "interior:LAI-04": 10.2,
   "interior:LAN-07": 11.2,
   "interior:LUB-01": 191.9,
-  "interior:SAP-01": 81.8,
+  "interior:SAP-01": 77.4,
   "interior:SAP-02": 414.5,
   "interior:SAP-04": 78,
   "interior:SIL-05": 98.5,

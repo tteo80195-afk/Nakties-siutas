@@ -1,11 +1,11 @@
 {
- "total": 233189.14,
+ "total": 233114.07,
  "stages": {
-  "extras": 9084.2,
+  "extras": 9082.22,
   "facade": 11509.17,
   "found": 10546.64,
   "furniture": 18807.3,
-  "interior": 41044.78,
+  "interior": 40971.68,
   "landscape": 14125.56,
   "mep": 34592.5,
   "openings": 9633.14,
@@ -56,7 +56,7 @@
   "interior:GRI-09": 105.9,
   "interior:LAN-07": 10,
   "interior:LUB-01": 157.9,
-  "interior:SAP-01": 59.4,
+  "interior:SAP-01": 56,
   "interior:SAP-02": 332.6,
   "interior:SAP-04": 48,
   "interior:SIL-05": 157.8,

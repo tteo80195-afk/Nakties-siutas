@@ -1,8 +1,8 @@
 # Tikslumo invariantai, 2 dalis: generatoriaus sėklos, lokalumas, geometrija
 
-Sugeneruota 2026-12-14 12:49 UTC (`node tests/tikslumas-invariantai-2.js`), 265 s. Projektai: 88 (29 šablonai, 9 auksiniai projektai, 50 generatoriaus sėklų).
+Sugeneruota 2026-12-14 12:59 UTC (`node tests/tikslumas-invariantai-2.js`), 231 s. Projektai: 88 (29 šablonai, 9 auksiniai projektai, 50 generatoriaus sėklų).
 
-**Suvestinė:** patikrinimų 3306: 3207 ok, 10 netaikoma, 89 žinomi radiniai (TK-303 determ.tvarka – 88, TK-311 lokal.langas – 1), 0 radiniai TK-31x, 0 nauji neužregistruoti pažeidimai. Mutacijų pagauta 13/13.
+**Suvestinė:** patikrinimų 3306: 3296 ok, 10 netaikoma, 0 žinomi radiniai (nėra), 0 radiniai TK-31x, 0 nauji neužregistruoti pažeidimai. Mutacijų pagauta 13/13.
 
 Papildo `tests/tikslumas-invariantai.js` (7 invariantai su DOM, PDF, XLSX, CSV, IFC, DXF). Čia – modelio lygmuo (be DOM eksporto). Tolerancijos: sumos ±0,01 €; plotai ±0,01 m²; sąmatos kiekiai (apvalinami iki 0,1) – ±0,05 m² vienai eilutei; neuždengta žemesnio aukšto dalis (gardelė 5 cm) – ±0,15 m².
 
@@ -15,102 +15,102 @@ Papildo `tests/tikslumas-invariantai.js` (7 invariantai su DOM, PDF, XLSX, CSV, 
 | I-KIEKIS | 616 | 616 | 0 | 0 | 0 | 0 | 88/88 |
 | I-BEKAINOS | 264 | 264 | 0 | 0 | 0 | 0 | 88/88 |
 | I-NORMOS | 176 | 176 | 0 | 0 | 0 | 0 | 88/88 |
-| I-DETERM | 314 | 226 | 0 | 88 | 0 | 0 | 0/88 |
-| I8-LOKAL | 528 | 517 | 10 | 1 | 0 | 0 | 87/88 |
+| I-DETERM | 314 | 314 | 0 | 0 | 0 | 0 | 88/88 |
+| I8-LOKAL | 528 | 518 | 10 | 0 | 0 | 0 | 88/88 |
 | I9-GEOM | 616 | 616 | 0 | 0 | 0 | 0 | 88/88 |
 
 ## Invariantai × projektai
 
 | Projektas | I-KAINA | I-PLOTAS | I-KIEKIS | I-BEKAINOS | I-NORMOS | I-DETERM | I8-LOKAL | I9-GEOM |
 |---|---|---|---|---|---|---|---|---|
-| cabin-40 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| jaukus-80 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| seimos-100 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| su-garazu-120 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| erdvus-120 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| l-150 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| su-garazu-180 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| atriumas-170 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| barn-90 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| barn-15 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| mansarda-130 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| klasika-mansarda | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| kubas-160 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| dviaukstis-terasa | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| su-rusiu | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| miesto-3 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| dvibutis | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| vila-220 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| keturslaitis-140 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| drugelis-110 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| vienslaitis-100 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| zalias-130 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| skandinaviskas-120 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| dviaukstis-180 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| kompaktiskas-110 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| sodyba-pirtis | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| su-kabinetu-garazu | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| mini-barn-60 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| pusantro-160 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| projektas:du-aukstai-poslinkis | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| projektas:l-istriza | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| projektas:l-virtuve | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| projektas:mansarda-130 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| projektas:mansarda | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| projektas:rusys | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| projektas:seimos-100 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| projektas:sklypas | ok | ok | ok | ok | ok | žinomas | žinomas | ok |
-| projektas:su-rusiu | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-01 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-02 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-03 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-04 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-05 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-06 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-07 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-08 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-09 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-10 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-11 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-12 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-13 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-14 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-15 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-16 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-17 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-18 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-19 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-20 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-21 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-22 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-23 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-24 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-25 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-26 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-27 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-28 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-29 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-30 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-31 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-32 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-33 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-34 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-35 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-36 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-37 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-38 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-39 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-40 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-41 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-42 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-43 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-44 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-45 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-46 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-47 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-48 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-49 | ok | ok | ok | ok | ok | žinomas | ok | ok |
-| gen-50 | ok | ok | ok | ok | ok | žinomas | ok | ok |
+| cabin-40 | ok | ok | ok | ok | ok | ok | ok | ok |
+| jaukus-80 | ok | ok | ok | ok | ok | ok | ok | ok |
+| seimos-100 | ok | ok | ok | ok | ok | ok | ok | ok |
+| su-garazu-120 | ok | ok | ok | ok | ok | ok | ok | ok |
+| erdvus-120 | ok | ok | ok | ok | ok | ok | ok | ok |
+| l-150 | ok | ok | ok | ok | ok | ok | ok | ok |
+| su-garazu-180 | ok | ok | ok | ok | ok | ok | ok | ok |
+| atriumas-170 | ok | ok | ok | ok | ok | ok | ok | ok |
+| barn-90 | ok | ok | ok | ok | ok | ok | ok | ok |
+| barn-15 | ok | ok | ok | ok | ok | ok | ok | ok |
+| mansarda-130 | ok | ok | ok | ok | ok | ok | ok | ok |
+| klasika-mansarda | ok | ok | ok | ok | ok | ok | ok | ok |
+| kubas-160 | ok | ok | ok | ok | ok | ok | ok | ok |
+| dviaukstis-terasa | ok | ok | ok | ok | ok | ok | ok | ok |
+| su-rusiu | ok | ok | ok | ok | ok | ok | ok | ok |
+| miesto-3 | ok | ok | ok | ok | ok | ok | ok | ok |
+| dvibutis | ok | ok | ok | ok | ok | ok | ok | ok |
+| vila-220 | ok | ok | ok | ok | ok | ok | ok | ok |
+| keturslaitis-140 | ok | ok | ok | ok | ok | ok | ok | ok |
+| drugelis-110 | ok | ok | ok | ok | ok | ok | ok | ok |
+| vienslaitis-100 | ok | ok | ok | ok | ok | ok | ok | ok |
+| zalias-130 | ok | ok | ok | ok | ok | ok | ok | ok |
+| skandinaviskas-120 | ok | ok | ok | ok | ok | ok | ok | ok |
+| dviaukstis-180 | ok | ok | ok | ok | ok | ok | ok | ok |
+| kompaktiskas-110 | ok | ok | ok | ok | ok | ok | ok | ok |
+| sodyba-pirtis | ok | ok | ok | ok | ok | ok | ok | ok |
+| su-kabinetu-garazu | ok | ok | ok | ok | ok | ok | ok | ok |
+| mini-barn-60 | ok | ok | ok | ok | ok | ok | ok | ok |
+| pusantro-160 | ok | ok | ok | ok | ok | ok | ok | ok |
+| projektas:du-aukstai-poslinkis | ok | ok | ok | ok | ok | ok | ok | ok |
+| projektas:l-istriza | ok | ok | ok | ok | ok | ok | ok | ok |
+| projektas:l-virtuve | ok | ok | ok | ok | ok | ok | ok | ok |
+| projektas:mansarda-130 | ok | ok | ok | ok | ok | ok | ok | ok |
+| projektas:mansarda | ok | ok | ok | ok | ok | ok | ok | ok |
+| projektas:rusys | ok | ok | ok | ok | ok | ok | ok | ok |
+| projektas:seimos-100 | ok | ok | ok | ok | ok | ok | ok | ok |
+| projektas:sklypas | ok | ok | ok | ok | ok | ok | ok | ok |
+| projektas:su-rusiu | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-01 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-02 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-03 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-04 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-05 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-06 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-07 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-08 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-09 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-10 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-11 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-12 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-13 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-14 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-15 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-16 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-17 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-18 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-19 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-20 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-21 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-22 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-23 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-24 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-25 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-26 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-27 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-28 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-29 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-30 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-31 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-32 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-33 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-34 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-35 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-36 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-37 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-38 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-39 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-40 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-41 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-42 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-43 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-44 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-45 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-46 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-47 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-48 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-49 | ok | ok | ok | ok | ok | ok | ok | ok |
+| gen-50 | ok | ok | ok | ok | ok | ok | ok | ok |
 
 Žymėjimas: ok – visi patikrinimai sutampa; žinomas – tik žinomi radiniai (TK-303, TK-103); TK – šio testo radinys (žr. žemiau); KLAIDA – naujas neužregistruotas pažeidimas; – – netaikoma.
 
@@ -120,56 +120,56 @@ Programa iš sėklos s (LCG, `program(s)` šiame faile), variantas (s − 1) mod
 
 | Sėkla | Programa | Variantas | Plotas, m² | Aukštai | Sąmata, € | Normų klaidos generatoriuje |
 |---|---|---|---:|---:|---:|---|
-| 1 | 103–133 m², 2 mieg., 1 vonios, aukštai 1.5, garažas 0, kabinetas, atskira virtuvė, classic | Kompaktiškas su mansarda (compact, 1.5) | 134,56 | 2 | 202528,09 | – |
-| 2 | 101–130 m², 2 mieg., 1 vonios, aukštai 2, garažas 0, atvira virtuvė, barn, sklypas 32×42 m | Dviejų aukštų L formos (L, 2) | 122,6 | 2 | 210299,67 | – |
-| 3 | 123–151 m², 2 mieg., 2 vonios, aukštai 2, garažas 0, atvira virtuvė, scandi | Dviejų aukštų, vienaukštė dienos zona (split, 2) | 142,16 | 2 | 211970,48 | – |
-| 4 | 121–148 m², 2 mieg., 1 vonios, aukštai any, garažas 0, atskira virtuvė, classic | Kompaktiškas vieno aukšto (compact, 1) | 134,58 | 1 | 225870,89 | – |
-| 5 | 119–145 m², 2 mieg., 2 vonios, aukštai any, garažas 0, atvira virtuvė, modern, sklypas 31×31 m | L formos vieno aukšto (L, 1) | 133,25 | 1 | 204817,52 | – |
-| 6 | 116–141 m², 2 mieg., 1 vonios, aukštai 1, garažas 0, kabinetas, atvira virtuvė, scandi | Visi kambariai į pietus (row, 1) | 126,88 | 1 | 226617,72 | – |
-| 7 | 114–138 m², 2 mieg., 2 vonios, aukštai 1, garažas 2, atskira virtuvė, classic | Kompaktiškas vieno aukšto (compact, 1) | 125,86 | 1 | 248499,76 | – |
-| 8 | 134–157 m², 3 mieg., 2 vonios, aukštai 1, garažas 0, atvira virtuvė, modern, sklypas 29×36 m | L formos vieno aukšto (L, 1) | 145,56 | 1 | 220300,78 | – |
-| 9 | 131–153 m², 3 mieg., 2 vonios, aukštai 1.5, garažas 2, atvira virtuvė, barn | Su mansarda ir sparnu (wing, 1.5) | 178,25 | 2 | 270221,66 | – |
-| 10 | 129–150 m², 3 mieg., 2 vonios, aukštai 1.5, garažas 0, kabinetas, atvira virtuvė, scandi | Kompaktiškas su mansarda (compact, 1.5) | 141,98 | 2 | 217810,68 | – |
-| 11 | 127–147 m², 3 mieg., 2 vonios, aukštai 2, garažas 2, kabinetas, atvira virtuvė, modern | Dviejų aukštų L formos (L, 2) | 138,39 | 2 | 241560,68 | – |
-| 12 | 124–143 m², 3 mieg., 2 vonios, aukštai any, garažas 0, atvira virtuvė, barn | Dviejų aukštų (compact, 2) | 136,15 | 2 | 221506,31 | – |
-| 13 | 122–140 m², 3 mieg., 2 vonios, aukštai any, garažas 2, atvira virtuvė, scandi, sklypas 26×43 m | Kompaktiškas vieno aukšto (compact, 1) | 131,3 | 1 | 264356,59 | – |
-| 14 | 145–162 m², 3 mieg., 2 vonios, aukštai 1, garažas 0, atskira virtuvė, classic | L formos vieno aukšto (L, 1) | 152,29 | 1 | 255794,4 | – |
-| 15 | 142–158 m², 3 mieg., 2 vonios, aukštai 1, garažas 2, kabinetas, atvira virtuvė, barn | Vieno aukšto su sparnu (wing, 1) | 152,87 | 1 | 303814,22 | – |
-| 16 | 140–155 m², 3 mieg., 2 vonios, aukštai 1, garažas 0, kabinetas, atvira virtuvė, scandi, sklypas 24×33 m | Kompaktiškas vieno aukšto (compact, 1) | 135,22 | 1 | 229718,42 | – |
-| 17 | 160–194 m², 4 mieg., 3 vonios, aukštai 1, garažas 2, atskira virtuvė, classic | L formos vieno aukšto (L, 1) | 179,2 | 1 | 318214,42 | – |
-| 18 | 157–190 m², 4 mieg., 2 vonios, aukštai 1.5, garažas 0, atvira virtuvė, modern | Su mansarda ir sparnu (wing, 1.5) | 180,83 | 2 | 252131,69 | – |
-| 19 | 155–187 m², 4 mieg., 3 vonios, aukštai 2, garažas 1, atvira virtuvė, barn, sklypas 23×37 m | Dviejų aukštų (compact, 2) | 171,48 | 2 | 280692,52 | – |
-| 20 | 153–184 m², 4 mieg., 3 vonios, aukštai 2, garažas 0, kabinetas, atskira virtuvė, classic | Dviejų aukštų L formos (L, 2) | 178,59 | 2 | 254670,91 | – |
-| 21 | 150–180 m², 4 mieg., 2 vonios, aukštai any, garažas 1, kabinetas, atvira virtuvė, modern | Dviejų aukštų (compact, 2) | 164,8 | 2 | 267220,71 | – |
-| 22 | 148–177 m², 4 mieg., 3 vonios, aukštai any, garažas 0, atvira virtuvė, barn, sklypas 37×42 m | Kompaktiškas vieno aukšto (compact, 1) | 164,82 | 1 | 277615,06 | – |
-| 23 | 146–174 m², 4 mieg., 2 vonios, aukštai 1, garažas 1, atvira virtuvė, scandi | L formos vieno aukšto (L, 1) | 162,08 | 1 | 283904,38 | – |
-| 24 | 143–170 m², 4 mieg., 3 vonios, aukštai 1, garažas 0, atvira virtuvė, modern | Vieno aukšto su sparnu (wing, 1) | 159,29 | 1 | 246523,4 | – |
-| 25 | 166–193 m², 4 mieg., 2 vonios, aukštai 1, garažas 1, kabinetas, atvira virtuvė, barn, sklypas 35×32 m | Kompaktiškas vieno aukšto (compact, 1) | 180,69 | 1 | 306031,17 | – |
-| 26 | 186–212 m², 5 mieg., 3 vonios, aukštai 1.5, garažas 0, kabinetas, atvira virtuvė, scandi | L formos su mansarda (L, 1.5) | 197,34 | 2 | 271385,34 | – |
-| 27 | 183–208 m², 5 mieg., 3 vonios, aukštai 1.5, garažas 1, atskira virtuvė, classic | Su mansarda ir sparnu (wing, 1.5) | 199,31 | 2 | 290126,19 | – |
-| 28 | 181–205 m², 5 mieg., 3 vonios, aukštai 2, garažas 0, atvira virtuvė, modern, sklypas 34×36 m | Dviejų aukštų (compact, 2) | 192,5 | 2 | 263707,61 | – |
-| 29 | 179–202 m², 5 mieg., 3 vonios, aukštai any, garažas 1, atvira virtuvė, scandi | L formos vieno aukšto (L, 1) | 190,41 | 1 | 318566,96 | – |
-| 30 | 176–198 m², 5 mieg., 3 vonios, aukštai any, garažas 0, kabinetas, atskira virtuvė, classic | Dviejų aukštų (compact, 2) | 186,53 | 2 | 270013,5 | – |
-| 31 | 174–195 m², 5 mieg., 3 vonios, aukštai 1, garažas 0, atvira virtuvė, modern | Kompaktiškas vieno aukšto (compact, 1) | 184,91 | 1 | 255616,55 | – |
-| 32 | 172–192 m², 5 mieg., 3 vonios, aukštai 1, garažas 0, atvira virtuvė, barn | L formos vieno aukšto (L, 1) | 183,8 | 1 | 300079,75 | – |
-| 33 | 169–188 m², 5 mieg., 3 vonios, aukštai 1, garažas 0, atskira virtuvė, classic, sklypas 31×44 m | Vieno aukšto su sparnu (wing, 1) | 178,38 | 1 | 310558,79 | – |
-| 34 | 167–185 m², 5 mieg., 3 vonios, aukštai 1.5, garažas 0, atvira virtuvė, modern | Kompaktiškas su mansarda (compact, 1.5) | 174,89 | 2 | 250100,76 | – |
-| 35 | 77–94 m², 1 mieg., 1 vonios, aukštai 1.5, garažas 0, kabinetas, atvira virtuvė, barn | L formos su mansarda (L, 1.5) | 131,16 | 2 | 195563,13 | – |
-| 36 | 99–115 m², 1 mieg., 1 vonios, aukštai 2, garažas 2, atvira virtuvė, scandi, sklypas 29×33 m | Dviejų aukštų su sparnu (wing, 2) | 175,03 | 2 | 278086,96 | – |
-| 37 | 97–112 m², 1 mieg., 1 vonios, aukštai 2, garažas 0, atvira virtuvė, modern | Dviejų aukštų (compact, 2) | 106,47 | 2 | 188041,35 | – |
-| 38 | 95–129 m², 1 mieg., 1 vonios, aukštai any, garažas 2, atvira virtuvė, barn | L formos vieno aukšto (L, 1) | 110,8 | 1 | 229982,3 | – |
-| 39 | 92–125 m², 1 mieg., 1 vonios, aukštai 1, garažas 0, atvira virtuvė, scandi, sklypas 28×38 m | Visi kambariai į pietus (row, 1) | 109,08 | 1 | 203361,19 | – |
-| 40 | 90–122 m², 1 mieg., 1 vonios, aukštai 1, garažas 2, kabinetas, atskira virtuvė, classic | Kompaktiškas vieno aukšto (compact, 1) | 108,66 | 1 | 230454,32 | – |
-| 41 | 88–119 m², 1 mieg., 1 vonios, aukštai 1, garažas 0, atvira virtuvė, modern | L formos vieno aukšto (L, 1) | 103,64 | 1 | 168398,08 | – |
-| 42 | 85–115 m², 1 mieg., 1 vonios, aukštai 1, garažas 2, atvira virtuvė, scandi, sklypas 26×42 m | Visi kambariai į pietus (row, 1) | 79,78 | 1 | 209822,61 | boundary |
-| 43 | 83–112 m², 1 mieg., 1 vonios, aukštai 1.5, garažas 0, atskira virtuvė, classic | Kompaktiškas su mansarda (compact, 1.5) | 114,51 | 2 | 187168,59 | – |
-| 44 | 81–109 m², 1 mieg., 1 vonios, aukštai 2, garažas 2, atvira virtuvė, modern | Dviejų aukštų L formos (L, 2) | 130,59 | 2 | 229717,78 | – |
-| 45 | 100–127 m², 2 mieg., 1 vonios, aukštai 2, garažas 0, kabinetas, atvira virtuvė, barn, sklypas 24×32 m | Dviejų aukštų su sparnu (wing, 2) | 173,91 | 2 | 259171,32 | – |
-| 46 | 123–149 m², 2 mieg., 2 vonios, aukštai any, garažas 2, atskira virtuvė, classic | Kompaktiškas vieno aukšto (compact, 1) | 135,79 | 1 | 259989,76 | – |
-| 47 | 121–146 m², 2 mieg., 1 vonios, aukštai any, garažas 0, atvira virtuvė, modern | L formos vieno aukšto (L, 1) | 132,14 | 1 | 200791,51 | – |
-| 48 | 118–142 m², 2 mieg., 2 vonios, aukštai 1, garažas 1, atvira virtuvė, barn, sklypas 23×36 m | Vieno aukšto su sparnu (wing, 1) | 130,54 | 1 | 243841,72 | – |
-| 49 | 116–139 m², 2 mieg., 2 vonios, aukštai 1, garažas 0, kabinetas, atvira virtuvė, scandi | Kompaktiškas vieno aukšto (compact, 1) | 128,63 | 1 | 221860,92 | – |
-| 50 | 114–136 m², 2 mieg., 1 vonios, aukštai 1, garažas 1, kabinetas, atvira virtuvė, classic | L formos vieno aukšto (L, 1) | 127,02 | 1 | 244677,25 | – |
+| 1 | 103–133 m², 2 mieg., 1 vonios, aukštai 1.5, garažas 0, kabinetas, atskira virtuvė, classic | Kompaktiškas su mansarda (compact, 1.5) | 134,56 | 2 | 202391,51 | – |
+| 2 | 101–130 m², 2 mieg., 1 vonios, aukštai 2, garažas 0, atvira virtuvė, barn, sklypas 32×42 m | Dviejų aukštų L formos (L, 2) | 122,6 | 2 | 214974,81 | – |
+| 3 | 123–151 m², 2 mieg., 2 vonios, aukštai 2, garažas 0, atvira virtuvė, scandi | Dviejų aukštų, vienaukštė dienos zona (split, 2) | 142,16 | 2 | 211970,01 | – |
+| 4 | 121–148 m², 2 mieg., 1 vonios, aukštai any, garažas 0, atskira virtuvė, classic | Kompaktiškas vieno aukšto (compact, 1) | 134,58 | 1 | 225924,51 | – |
+| 5 | 119–145 m², 2 mieg., 2 vonios, aukštai any, garažas 0, atvira virtuvė, modern, sklypas 31×31 m | L formos vieno aukšto (L, 1) | 133,25 | 1 | 210750,31 | – |
+| 6 | 116–141 m², 2 mieg., 1 vonios, aukštai 1, garažas 0, kabinetas, atvira virtuvė, scandi | Visi kambariai į pietus (row, 1) | 126,88 | 1 | 226794,7 | – |
+| 7 | 114–138 m², 2 mieg., 2 vonios, aukštai 1, garažas 2, atskira virtuvė, classic | Kompaktiškas vieno aukšto (compact, 1) | 125,86 | 1 | 248457,13 | – |
+| 8 | 134–157 m², 3 mieg., 2 vonios, aukštai 1, garažas 0, atvira virtuvė, modern, sklypas 29×36 m | L formos vieno aukšto (L, 1) | 145,56 | 1 | 226259,28 | – |
+| 9 | 131–153 m², 3 mieg., 2 vonios, aukštai 1.5, garažas 2, atvira virtuvė, barn | Su mansarda ir sparnu (wing, 1.5) | 178,25 | 2 | 275681,68 | – |
+| 10 | 129–150 m², 3 mieg., 2 vonios, aukštai 1.5, garažas 0, kabinetas, atvira virtuvė, scandi | Kompaktiškas su mansarda (compact, 1.5) | 141,98 | 2 | 217759,17 | – |
+| 11 | 127–147 m², 3 mieg., 2 vonios, aukštai 2, garažas 2, kabinetas, atvira virtuvė, modern | Dviejų aukštų L formos (L, 2) | 138,39 | 2 | 246469,53 | – |
+| 12 | 124–143 m², 3 mieg., 2 vonios, aukštai any, garažas 0, atvira virtuvė, barn | Dviejų aukštų (compact, 2) | 136,15 | 2 | 227873,81 | – |
+| 13 | 122–140 m², 3 mieg., 2 vonios, aukštai any, garažas 2, atvira virtuvė, scandi, sklypas 26×43 m | Kompaktiškas vieno aukšto (compact, 1) | 131,3 | 1 | 264272,03 | – |
+| 14 | 145–162 m², 3 mieg., 2 vonios, aukštai 1, garažas 0, atskira virtuvė, classic | L formos vieno aukšto (L, 1) | 152,29 | 1 | 255781,12 | – |
+| 15 | 142–158 m², 3 mieg., 2 vonios, aukštai 1, garažas 2, kabinetas, atvira virtuvė, barn | Vieno aukšto su sparnu (wing, 1) | 152,87 | 1 | 309293,21 | – |
+| 16 | 140–155 m², 3 mieg., 2 vonios, aukštai 1, garažas 0, kabinetas, atvira virtuvė, scandi, sklypas 24×33 m | Kompaktiškas vieno aukšto (compact, 1) | 135,22 | 1 | 229747,92 | – |
+| 17 | 160–194 m², 4 mieg., 3 vonios, aukštai 1, garažas 2, atskira virtuvė, classic | L formos vieno aukšto (L, 1) | 179,2 | 1 | 318209,91 | – |
+| 18 | 157–190 m², 4 mieg., 2 vonios, aukštai 1.5, garažas 0, atvira virtuvė, modern | Su mansarda ir sparnu (wing, 1.5) | 180,83 | 2 | 257546,02 | – |
+| 19 | 155–187 m², 4 mieg., 3 vonios, aukštai 2, garažas 1, atvira virtuvė, barn, sklypas 23×37 m | Dviejų aukštų (compact, 2) | 171,48 | 2 | 287266,06 | – |
+| 20 | 153–184 m², 4 mieg., 3 vonios, aukštai 2, garažas 0, kabinetas, atskira virtuvė, classic | Dviejų aukštų L formos (L, 2) | 178,59 | 2 | 254632,2 | – |
+| 21 | 150–180 m², 4 mieg., 2 vonios, aukštai any, garažas 1, kabinetas, atvira virtuvė, modern | Dviejų aukštų (compact, 2) | 164,8 | 2 | 273580,2 | – |
+| 22 | 148–177 m², 4 mieg., 3 vonios, aukštai any, garažas 0, atvira virtuvė, barn, sklypas 37×42 m | Kompaktiškas vieno aukšto (compact, 1) | 164,82 | 1 | 283966,92 | – |
+| 23 | 146–174 m², 4 mieg., 2 vonios, aukštai 1, garažas 1, atvira virtuvė, scandi | L formos vieno aukšto (L, 1) | 162,08 | 1 | 283909,92 | – |
+| 24 | 143–170 m², 4 mieg., 3 vonios, aukštai 1, garažas 0, atvira virtuvė, modern | Vieno aukšto su sparnu (wing, 1) | 159,29 | 1 | 252291,9 | – |
+| 25 | 166–193 m², 4 mieg., 2 vonios, aukštai 1, garažas 1, kabinetas, atvira virtuvė, barn, sklypas 35×32 m | Kompaktiškas vieno aukšto (compact, 1) | 180,69 | 1 | 312524,42 | – |
+| 26 | 186–212 m², 5 mieg., 3 vonios, aukštai 1.5, garažas 0, kabinetas, atvira virtuvė, scandi | L formos su mansarda (L, 1.5) | 197,34 | 2 | 271326,29 | – |
+| 27 | 183–208 m², 5 mieg., 3 vonios, aukštai 1.5, garažas 1, atskira virtuvė, classic | Su mansarda ir sparnu (wing, 1.5) | 199,31 | 2 | 289996,03 | – |
+| 28 | 181–205 m², 5 mieg., 3 vonios, aukštai 2, garažas 0, atvira virtuvė, modern, sklypas 34×36 m | Dviejų aukštų (compact, 2) | 192,5 | 2 | 270130,26 | – |
+| 29 | 179–202 m², 5 mieg., 3 vonios, aukštai any, garažas 1, atvira virtuvė, scandi | L formos vieno aukšto (L, 1) | 190,41 | 1 | 318544,04 | – |
+| 30 | 176–198 m², 5 mieg., 3 vonios, aukštai any, garažas 0, kabinetas, atskira virtuvė, classic | Dviejų aukštų (compact, 2) | 186,53 | 2 | 269933,79 | – |
+| 31 | 174–195 m², 5 mieg., 3 vonios, aukštai 1, garažas 0, atvira virtuvė, modern | Kompaktiškas vieno aukšto (compact, 1) | 184,91 | 1 | 261927,12 | – |
+| 32 | 172–192 m², 5 mieg., 3 vonios, aukštai 1, garažas 0, atvira virtuvė, barn | L formos vieno aukšto (L, 1) | 183,8 | 1 | 306197,71 | – |
+| 33 | 169–188 m², 5 mieg., 3 vonios, aukštai 1, garažas 0, atskira virtuvė, classic, sklypas 31×44 m | Vieno aukšto su sparnu (wing, 1) | 178,38 | 1 | 310486,66 | – |
+| 34 | 167–185 m², 5 mieg., 3 vonios, aukštai 1.5, garažas 0, atvira virtuvė, modern | Kompaktiškas su mansarda (compact, 1.5) | 174,89 | 2 | 251034,84 | – |
+| 35 | 77–94 m², 1 mieg., 1 vonios, aukštai 1.5, garažas 0, kabinetas, atvira virtuvė, barn | L formos su mansarda (L, 1.5) | 131,16 | 2 | 196259,24 | – |
+| 36 | 99–115 m², 1 mieg., 1 vonios, aukštai 2, garažas 2, atvira virtuvė, scandi, sklypas 29×33 m | Dviejų aukštų su sparnu (wing, 2) | 175,03 | 2 | 278007,07 | – |
+| 37 | 97–112 m², 1 mieg., 1 vonios, aukštai 2, garažas 0, atvira virtuvė, modern | Dviejų aukštų (compact, 2) | 106,47 | 2 | 194442,26 | – |
+| 38 | 95–129 m², 1 mieg., 1 vonios, aukštai any, garažas 2, atvira virtuvė, barn | L formos vieno aukšto (L, 1) | 110,8 | 1 | 235997,29 | – |
+| 39 | 92–125 m², 1 mieg., 1 vonios, aukštai 1, garažas 0, atvira virtuvė, scandi, sklypas 28×38 m | Visi kambariai į pietus (row, 1) | 109,08 | 1 | 203364,19 | – |
+| 40 | 90–122 m², 1 mieg., 1 vonios, aukštai 1, garažas 2, kabinetas, atskira virtuvė, classic | Kompaktiškas vieno aukšto (compact, 1) | 108,66 | 1 | 230367,34 | – |
+| 41 | 88–119 m², 1 mieg., 1 vonios, aukštai 1, garažas 0, atvira virtuvė, modern | L formos vieno aukšto (L, 1) | 103,64 | 1 | 174127,11 | – |
+| 42 | 85–115 m², 1 mieg., 1 vonios, aukštai 1, garažas 2, atvira virtuvė, scandi, sklypas 26×42 m | Visi kambariai į pietus (row, 1) | 79,78 | 1 | 209902,6 | boundary |
+| 43 | 83–112 m², 1 mieg., 1 vonios, aukštai 1.5, garažas 0, atskira virtuvė, classic | Kompaktiškas su mansarda (compact, 1.5) | 114,51 | 2 | 187072,41 | – |
+| 44 | 81–109 m², 1 mieg., 1 vonios, aukštai 2, garažas 2, atvira virtuvė, modern | Dviejų aukštų L formos (L, 2) | 130,59 | 2 | 234382,64 | – |
+| 45 | 100–127 m², 2 mieg., 1 vonios, aukštai 2, garažas 0, kabinetas, atvira virtuvė, barn, sklypas 24×32 m | Dviejų aukštų su sparnu (wing, 2) | 173,91 | 2 | 264595,75 | – |
+| 46 | 123–149 m², 2 mieg., 2 vonios, aukštai any, garažas 2, atskira virtuvė, classic | Kompaktiškas vieno aukšto (compact, 1) | 135,79 | 1 | 259980,8 | – |
+| 47 | 121–146 m², 2 mieg., 1 vonios, aukštai any, garažas 0, atvira virtuvė, modern | L formos vieno aukšto (L, 1) | 132,14 | 1 | 206980,99 | – |
+| 48 | 118–142 m², 2 mieg., 2 vonios, aukštai 1, garažas 1, atvira virtuvė, barn, sklypas 23×36 m | Vieno aukšto su sparnu (wing, 1) | 130,54 | 1 | 250220,14 | – |
+| 49 | 116–139 m², 2 mieg., 2 vonios, aukštai 1, garažas 0, kabinetas, atvira virtuvė, scandi | Kompaktiškas vieno aukšto (compact, 1) | 128,63 | 1 | 221843,96 | – |
+| 50 | 114–136 m², 2 mieg., 1 vonios, aukštai 1, garažas 1, kabinetas, atvira virtuvė, classic | L formos vieno aukšto (L, 1) | 127,02 | 1 | 244710,23 | – |
 
 ## Kas tikrinama
 
@@ -186,13 +186,13 @@ Programa iš sėklos s (LCG, `program(s)` šiame faile), variantas (s − 1) mod
 
 | Invariantas | Projektas | Tyčinis gedimas | Pagauta | Kuo |
 |---|---|---|---|---|
-| I-KAINA | gen-01 | N.estimate: pirmo etapo suma +5 € (eilutės nepakeistos) | taip | kaina.balansas, kaina.baze: Σ eilučių 202528.09, Σ etapų 202533.09, Σ m + Σ d 202528.09, total 202528.09 |
+| I-KAINA | gen-01 | N.estimate: pirmo etapo suma +5 € (eilutės nepakeistos) | taip | kaina.balansas, kaina.baze: Σ eilučių 202391.51, Σ etapų 202396.51, Σ m + Σ d 202391.51, total 202391.51 |
 | I-PLOTAS | gen-01 | N.Core.areas: naudingasis plotas +0,3 m² (nebeatitinka Σ patalpų) | taip | plotas.naud, plotas.aukstai: naudingasis 134.86 ≠ Σ patalpų roomArea (gyv + pag) 134.56; bendrasis 134.56 vs Σ visų 134.56 |
 | I-KIEKIS | gen-01 | N.Eng.quantities: ELE-02 kiekis −1 (dingsta rozetė) | taip | kiekis.rozetės: rozetės: plane 29 vnt. (iš jų baldų sąraše 0), sąmatoje (ELE-02, ELE-57, ELE-58) 28 vnt. |
 | I-BEKAINOS | gen-01 | PAR-01 be kainos ir N.estimate išmeta eilutes be kainos (T49 regresas) | taip | bekainos.add: kodai be kainos, eilutė tyliai dingo: PAR-01 |
 | I-NORMOS | gen-01 | N.Norms.checklist: pirmos taisyklės būsena „gerai“ (ne iš 4 leidžiamų) | taip | normos.busenos: 1 iš 39 taisyklių būsena ne iš {atitinka, neatitinka, nepatikrinta, netaikoma}: Patalpų aukštis (gerai) |
-| I-DETERM | gen-01 | N.estimate: kiekvienas kvietimas – vis kita suma (+0,05 €) | taip | determ.kartojimas: du N.estimate kvietimai: 202528.14 ≠ 202528.19 arba skiriasi eilutės |
-| I-DETERM | gen-01 | N.Gen.variants: kiekvienas kvietimas paslenka pirmą patalpą +10 cm (generatorius nedeterministinis) | taip | determ.generatorius: ta pati programa antrą kartą: kitas planas, suma 202528.09 → 211057.95 |
+| I-DETERM | gen-01 | N.estimate: kiekvienas kvietimas – vis kita suma (+0,05 €) | taip | determ.kartojimas: du N.estimate kvietimai: 202391.56 ≠ 202391.61 arba skiriasi eilutės |
+| I-DETERM | gen-01 | N.Gen.variants: kiekvienas kvietimas paslenka pirmą patalpą +10 cm (generatorius nedeterministinis) | taip | determ.generatorius: ta pati programa antrą kartą: kitas planas, suma 202391.51 → 210956.01 |
 | I8-LOKAL | dviaukstis-180 | grindjuostės GRI-09 visose patalpose + 0,1 m × plytelėmis išklotų patalpų skaičius (vieno kambario grindys keičia kitų kiekius) | taip | lokal.grindys: patalpa „Virtuvė su svetaine“: grindys fl-oak-natural → tile-grey-big: pasikeitė nesusietos eilutės (7): interior:GRI-09 „Grindjuostės – Kabinetas“ 18.8 → 18.9, 169.20 → 170.10 €; interior:GRI-09 „Gri |
 | I8-LOKAL | dviaukstis-180 | N.Core.itemLines: daikto kaina priklauso nuo visų daiktų dydžių (vieno daikto dydis keičia kitų daiktų kainas) | taip | lokal.daiktas-dydis: daiktas sofaL: dydis numatytas → 170x170: pasikeitė nesusietos eilutės (89): furniture:VON-01 „Pakabinamas unitazas“ 1 → 1, 458.92 → 466.24 €; furniture:VON-02 „Praustuvas su spintele“ 1 → 1, 315.63 → |
 | I9-GEOM | dviaukstis-180 | N.Core.areas.roomNetArea vienai patalpai +0,3 m² (grindų kiekis ≠ grynasis plotas) | taip | geom.grindys, geom.grindys.danga: GRI-01 ≠ grynasis plotas (1/17): Virtuvė su svetaine GRI-01 62.9 ≠ 62.63 m² |
@@ -209,9 +209,8 @@ Programa iš sėklos s (LCG, `program(s)` šiame faile), variantas (s − 1) mod
 
 ### TK-311. HST (pakeliamas-stumdomas) lango profilis nekeičia kainos: stiliaus kodas LAN-05 (670 €/m²) užgožia rėmo kodą – PVC A++ ir aliuminis kainuoja tiek pat
 
-- Paveikti projektai: 1 (projektas:sklypas).
-- Pavyzdys (projektas:sklypas): langas s0w1 240×230: profilis pvcA → alu: pakeitimas nepakeitė nė vienos elemento eilutės (b.el opening s0w1); suma 150773.74 → 150773.74 €
-- Hipotezė: app/js/core/openings.js:31 (openingLines): `id: st.price || fr.price` – stiliui su savo kodu (N.WIN_STYLES.hst.price = LAN-05) rėmo (N.WIN_FRAMES) kaina ignoruojama, nors pavadinimas („Aliuminis langas, stumdomas terasos (HST)“) ir Uw (C.winU) imami iš rėmo. sklypas s0w1 240×230: pvcA → alu – sąmata 144 386,65 € nepakito. Šablonuose HST stiliaus langų 28 iš 344. Taisymas: HST kainą skaičiuoti kaip rėmo kainą × HST daugiklį (LAN-05 / LAN-01 ≈ 3,6 – prielaida) arba LAN-05 laikyti PVC baze ir taikyti rėmų santykį (fr.price kaina / LAN-01). Kainodaros sprendimas – kainų agentui; nepataisyta.
+- Paveikti projektai: šiame paleidime nepasikartojo.
+- Hipotezė: app/js/core/openings.js:31 (openingLines): `id: st.price || fr.price` – stiliui su savo kodu (N.WIN_STYLES.hst.price = LAN-05) rėmo (N.WIN_FRAMES) kaina ignoruojama, nors pavadinimas („Aliuminis langas, stumdomas terasos (HST)“) ir Uw (C.winU) imami iš rėmo. sklypas s0w1 240×230: pvcA → alu – sąmata 144 386,65 € nepakito. Šablonuose HST stiliaus langų 28 iš 344. Taisymas: HST kainą skaičiuoti kaip rėmo kainą × HST daugiklį (LAN-05 / LAN-01 ≈ 3,6 – prielaida) arba LAN-05 laikyti PVC baze ir taikyti rėmų santykį (fr.price kaina / LAN-01). Kainodaros sprendimas – kainų agentui. IŠTAISYTA 2026-12-14: LAN-05 – PVC bazė, kitam rėmui medžiagų dalis × rėmų kainų santykis (prielaida – tikslinama; tests/tikslumas-likutis.js), sklypas s0w1 pvcA → alu: HST eilutė +4 095 € (5,52 × 610 × (455 − 230) ÷ 185), suma +4 233 €.
 
 ## Patikrinta, ne defektas
 
@@ -225,7 +224,7 @@ Sėkla 42: {plotas 85–115 m², 1 miegamasis, 1 vonia, 1 aukštas, 2 vietų gar
 
 ## Žinomi radiniai (taiso kiti agentai)
 
-- **TK-303** – sąmata priklauso nuo p.rooms / p.items tvarkos (inžinerinių trasų pradžia – pirmoji tinkamo tipo patalpa; tests/tikslumas-invariantai.js). Pasikartoja: 88 proj.; pvz. cabin-40: sumaišius patalpas ir daiktus: suma 129573.24 → 129625.39; kiekiai mep:ELE-41 130 → 127; mep:ELE-42 24 → 21; mep:INZ-60 17.9 → 15.5; mep:INZ-61 11 → 8.6; mep:INZ-63 14.1 → 11.7 …
+- **TK-303** – sąmata priklauso nuo p.rooms / p.items tvarkos (inžinerinių trasų pradžia – pirmoji tinkamo tipo patalpa; tests/tikslumas-invariantai.js). Pasikartoja: 0 proj.
 
 ### Fasadas: sąmata vs geometrija (Σ visų aukštų)
 
@@ -258,7 +257,7 @@ Sėkla 42: {plotas 85–115 m², 1 miegamasis, 1 vonia, 1 aukštas, 2 vietų gar
 | kompaktiskas-110 | 242,4 | 242,4 | 0 |
 | sodyba-pirtis | 181,9 | 181,89 | 0,01 |
 | su-kabinetu-garazu | 322,7 | 322,69 | 0,01 |
-| mini-barn-60 | 131,8 | 131,85 | -0,05 |
+| mini-barn-60 | 131,9 | 131,85 | 0,05 |
 | pusantro-160 | 262,9 | 264,46 | -1,56 |
 | projektas:du-aukstai-poslinkis | 197,6 | 197,65 | -0,05 |
 | projektas:l-istriza | 122 | 122,02 | -0,02 |
@@ -312,7 +311,7 @@ Sėkla 42: {plotas 85–115 m², 1 miegamasis, 1 vonia, 1 aukštas, 2 vietų gar
 | gen-41 | 128,1 | 128,12 | -0,02 |
 | gen-42 | 170,9 | 170,86 | 0,04 |
 | gen-43 | 161 | 162,55 | -1,55 |
-| gen-44 | 235,6 | 235,65 | -0,05 |
+| gen-44 | 235,7 | 235,65 | 0,05 |
 | gen-45 | 289 | 288,98 | 0,02 |
 | gen-46 | 191,9 | 191,92 | -0,02 |
 | gen-47 | 144,3 | 144,28 | 0,02 |
@@ -418,11 +417,11 @@ Sėkla 42: {plotas 85–115 m², 1 miegamasis, 1 vonia, 1 aukštas, 2 vietų gar
 | Pakeitimas | Patikrinta projektų | ok | Pasikeitę leidžiami agregatai (kodai, visi projektai) | Vidutinis sumos pokytis, € |
 |---|---:|---:|---|---:|
 | grindys | 88 | 88 | GRF-BRA, GRF-MIT, GRF-NIE | 493,24 |
-| sienos | 88 | 88 | GRF-BRA, GRF-MIT, GRF-NIE | -126,99 |
-| langas | 88 | 87 | GRF-BRA, GRF-MIT, GRF-NIE | 250,99 |
-| durys | 88 | 88 | GRF-BRA, GRF-MIT, GRF-NIE | 109,12 |
+| sienos | 88 | 88 | GRF-BRA, GRF-MIT, GRF-NIE | -127 |
+| langas | 88 | 88 | GRF-BRA, GRF-MIT, GRF-NIE | 299,09 |
+| durys | 88 | 88 | GRF-BRA, GRF-MIT, GRF-NIE | 109,13 |
 | daiktas-spalva | 83 | 83 | – | 0 |
-| daiktas-dydis | 83 | 83 | ELE-40, ELE-41, ELE-66, ELE-70, GRF-BRA, GRF-MIT, GRF-NIE, INZ-72, INZ-84, PAM-04, PAR-06 | -236,78 |
+| daiktas-dydis | 83 | 83 | ELE-40, ELE-41, ELE-66, ELE-70, GRF-BRA, GRF-MIT, GRF-NIE, INZ-72, INZ-84, PAM-04, PAR-06 | -237,81 |
 
 ## Nauji neužregistruoti pažeidimai
 
