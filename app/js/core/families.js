@@ -27,6 +27,17 @@
   }
   const line = (c, qty, name, f) => C.Products.priceLine({ code: c, qty, unit: (PR[c] && PR[c].u) || 'vnt', name: name || (PR[c] && PR[c].name), f });
 
+  /** Tos pačios eilutės (kodas, pavadinimas, daugiklis) sujungiamos – kiekis sumuojamas. */
+  const merge = (ls) => {
+    const out = [], idx = new Map();
+    ls.forEach((l) => {
+      const k = l.code + '|' + l.name + '|' + l.mult;
+      if (idx.has(k)) { const o = out[idx.get(k)]; out[idx.get(k)] = C.Products.priceLine({ code: o.code, qty: o.qty + l.qty, unit: o.unit, name: o.name, mult: o.mult, f: o.f }); }
+      else { idx.set(k, out.length); out.push(l); }
+    });
+    return out;
+  };
+
   /* ================= METOD ================= */
   const fsize = (F, ln, w, h) => {
     // fasado kaina: 60×80 – linijos kaina; lapo dydžio priedai VEDDINGE (pigios linijos) / VOXTORP (brangios) – santykinai; kitaip pagal plotą (prielaida)
@@ -116,7 +127,7 @@
     if (top > 0 && A.worktop) add(C.Products.priceLine({ code: A.worktop, qty: top, unit: 'm', name: 'Stalviršis', f: `ilgis ${top} m` }));
     const len = mods.reduce((s, m) => s + m.w, 0);
     const worktopZ = 80 + 10 + 3; // korpusas 80 + kojelės ~10 + stalviršis 3
-    return { sku: 'IKEA-METOD-' + ln, name: `IKEA METOD virtuvė, ${ln}`, dims: { w: len, d: 62, h: c.wallH ? c.wallZ + c.wallH : 93 }, parts, lines, points: [], cfg: c, modules: mods, layoutOk: lay.ok, why: lay.why,
+    return { sku: 'IKEA-METOD-' + ln, name: `IKEA METOD virtuvė, ${ln}`, dims: { w: len, d: 62, h: c.wallH ? c.wallZ + c.wallH : 93 }, parts, lines: merge(lines), points: [], cfg: c, modules: mods, layoutOk: lay.ok, why: lay.why,
       facts: { family: 'ikea-metod', L: c.L, len, modules: mods.filter((m) => m.t !== 'filler').map((m) => ({ t: m.t, w: m.w, d: m.d, allowed: m.t === 'sink' || m.t === 'hob' ? F.params.applianceWidths.values : m.t === 'tall' ? [60] : F.params.baseWidths.values, appliance: ['sink', 'hob', 'dw'].includes(m.t) })), wallGap: c.wallH ? c.wallZ - worktopZ : 99, ceil: c.ceil, top: c.wallH ? c.wallZ + c.wallH : 93, layoutOk: lay.ok } };
   }
 
@@ -172,7 +183,7 @@
     if (frames.length) add(line(code('PF-MONT-PAX-K', 0, A.labor.frame, 'PAX karkaso surinkimas ir tvirtinimas', 'est'), frames.length));
     if (nDoor) add(line(code('PF-MONT-PAX-D', 0, A.labor.door, 'PAX durų montavimas', 'est'), nDoor));
     const len = frames.reduce((s, w) => s + w, 0);
-    return { sku: 'IKEA-PAX-' + c.door, name: `IKEA PAX spinta, ${c.door === 'sliding' ? 'stumdomos durys' : c.door === 'open' ? 'atvira' : c.door}`, dims: { w: len, d: c.depth + (c.door === 'sliding' ? 8 : 2), h: c.height }, parts, lines, points: [], cfg: c, modules: frames.map((w) => ({ t: 'frame', w })),
+    return { sku: 'IKEA-PAX-' + c.door, name: `IKEA PAX spinta, ${c.door === 'sliding' ? 'stumdomos durys' : c.door === 'open' ? 'atvira' : c.door}`, dims: { w: len, d: c.depth + (c.door === 'sliding' ? 8 : 2), h: c.height }, parts, lines: merge(lines), points: [], cfg: c, modules: frames.map((w) => ({ t: 'frame', w })),
       facts: { family: 'ikea-pax', L: c.L, len, door: c.door, ceil: c.ceil, height: c.height, depth: c.depth, frames: frames.map((w) => ({ w, allowed: F.params.frameWidths.values })), slidingMin: F.params.slidingCeilingMin.value } };
   }
 
@@ -209,7 +220,7 @@
       if (blk.length || r.layoutOk === false || !r.modules.length) return;
       out.push({ key: v.key, label: v.label, cfg: r.cfg, price: r.price, len: r.facts.len, warn: r.violations.length, missing: r.lines.some((l) => l.src === 'missing'), res: r });
     });
-    return out.sort((a, b) => a.price - b.price).slice(0, 5);
+    return out.sort((a, b) => (a.missing - b.missing) || a.price - b.price).slice(0, 5); // kaina pagal užklausą – gale
   }
 
   /** Plano daiktai: pf-metod (virtuvės linija, 3D – modelis „kitchen“) ir pf-pax (spinta, 3D – „wardrobe“); konfigūracija it.pf, ilgis – it.w. */
