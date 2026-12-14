@@ -37,6 +37,7 @@
     extDoorW: 100, // cm, nominalus įėjimo durų plotis (~0,9 m laisvas)
     intDoorW: 80, // cm, gyvenamųjų kambarių durys
     stairW: 90, stairWErr: 80, stairRise: 20, stairGoing: 25, // cm; pakopa ≤ 20 cm, gylis ≥ 25 cm (STR 2.02.09:2005 47.4 p.)
+    stairRailH: 90, // STR 2.02.12:2026 71.1 p.
     doorH: 200, garageGateW: 230, guardSill: 90, guardDrop: 150, // STR 2.02.12:2026 35.6, 59, 35.1 p.
     stairStep: [60, 65], // cm, 2h + b – patogaus žingsnio taisyklė (STR 2.02.01:2004 11 lentelė: p = 0,65 − 2h; vienbučiams – rekomendacija)
     siteDist: 300, siteDistK: 0.5, // cm iki sklypo ribos be kaimyno sutikimo; aukštesniems nei 8,5 m – +0,5 m kiekvienam metrui (STR 2.02.12:2026 10 p.)
@@ -509,7 +510,7 @@
     const has = (t) => rooms.some((r) => r.type === t);
     const kitchenItems = p.items.some((it) => (N.ITEMS[it.cat] || {}).grp === 'Virtuvė');
     if (!has('kitchen') && !kitchenItems) add('klaida', 'kitchen', 'Nėra virtuvės', 'Gyvenamajame name turi būti virtuvė ar virtuvės zona.', 'Pridėkite virtuvę arba įdėkite virtuvės spinteles į svetainę.');
-    if (!has('bath') && !p.items.some((it) => ['shower', 'shower-sq', 'bathtub'].includes(it.cat))) add('klaida', 'bath', 'Nėra vonios', 'Name turi būti vonia ar dušas.', 'Pridėkite vonios kambarį.');
+    if (!has('bath') && !p.items.some((it) => ['shower', 'shower-sq', 'bathtub'].includes(it.cat))) add('klaida', 'bath', 'Nėra vonios', 'Name turi būti vonia ar dušas.', 'Pridėkite vonios kambarį arba dušą WC.');
     const beds = rooms.filter((r) => SLEEP.includes(r.type)).length;
     const baths = rooms.filter((r) => r.type === 'bath').length;
     if (beds >= 4 && baths < 2) add('patarimas', 'baths', 'Viena vonia daugeliui miegamųjų', `Name ${beds} miegamieji, bet ${baths} vonia. Patogumui rekomenduojama antra vonia ar dušas.`, 'Pridėkite antrą vonią arba WC su dušu.');
@@ -580,6 +581,13 @@
           add('įspėjimas', 'stairrule', 'Nepatogus laiptų žingsnis', `${geo}; 2h + b = ${n1(sg.rule)} cm. Patogu, kai 2h + b = 60–65 cm (vidutinis žmogaus žingsnis) – kitaip ${sg.rule < R.stairStep[0] ? 'žingsnis per trumpas, lengva užkliūti' : 'pakopos per ilgos, žingsnis nepatogus'}.`,
             fitOk ? `Pakeiskite laiptų ilgį į ~${sg.fitD} cm.` : 'Keiskite laiptų formą ar matmenis.', s.level, null,
             Object.assign({ val: `2h + b = ${n1(sg.rule)} cm`, lim: '60–65 cm' }, fx));
+        }
+        // turėklai: STR 2.02.12:2026 35.3 p. (laiptai ≥ 0,9 m aukščio – su turėklu), 71.1 p. (≥ 0,90 m); STR 2.02.09:2005 47.6 p.
+        const RL = sg.rail;
+        if (RL && RL.need && !RL.ok) {
+          const why = [!RL.rails.length ? 'turėklų nėra' : '', RL.rails.length && RL.h < RL.hMin - 0.5 ? `turėklo aukštis ${RL.h} cm` : '', !RL.guardOk ? 'atvira pusė neaptverta' : ''].filter(Boolean).join(', ');
+          add('klaida', 'stairrail', 'Laiptai be turėklo', `${geo}; ${why}. Laiptai turi turėti turėklą, ne žemesnį kaip 0,9 m, o atviri šonai – aptvarą.`,
+            'Įrenkite turėklą (atvirose pusėse) ir aptvarą, ne žemesnį kaip 90 cm.', s.level, null, { val: why, lim: 'turėklas ≥ 90 cm, atviri šonai aptverti', fx: { k: 'rail', id: s.id } });
         }
       } else if (c.stairs === 'straight') {
         const steps = Math.ceil(H / R.stairRise);
@@ -1416,7 +1424,7 @@
       'Garaže gali kilti gaisras, kaupiasi išmetamosios dujos. Durys į namą turi būti priešgaisrinės ir sandarios, o miegamasis neturi jungtis tiesiai su garažu.'],
     ['Laiptai tarp aukštų', ['stairs'], `${S12} 34 p. (patekimas)`, (p) => allLevels(p).length > 1,
       'Į kiekvieną aukštą turi vesti laiptai.'],
-    ['Laiptų plotis ir statumas', ['stairw', 'steep', 'stairrule', 'stairspiral'], `${S09} 47.4 p. (vidaus laiptų pakopa ≤ 0,20 m, gylis ≥ 0,25 m); STR 2.02.01:2004 11 lentelė (p = 0,65 − 2h, t. y. 2h + b ≈ 0,60–0,65 m – patogumo rekomendacija); plotis ≥ 0,8–0,9 m – rekomendacija`, (p) => p.items.some((it) => (N.ITEMS[it.cat] || {}).stairs),
+    ['Laiptų plotis ir statumas', ['stairw', 'steep', 'stairrule', 'stairspiral', 'stairrail'], `${S09} 47.4 p. (vidaus laiptų pakopa ≤ 0,20 m, gylis ≥ 0,25 m), 47.6 p. (turėklas ≥ 0,9 m); ${S12} 35.3 p., 71.1 p. (laiptai ≥ 0,9 m aukščio – turėklas ≥ 0,90 m); STR 2.02.01:2004 11 lentelė (p = 0,65 − 2h, t. y. 2h + b ≈ 0,60–0,65 m – patogumo rekomendacija); plotis ≥ 0,8–0,9 m – rekomendacija`, (p) => p.items.some((it) => (N.ITEMS[it.cat] || {}).stairs),
       'Per statūs ar siauri laiptai pavojingi. Pakopa turi būti ne aukštesnė kaip 20 cm ir ne siauresnė kaip 25 cm, laiptai – bent 80–90 cm pločio.'],
     ['Patekimas į visas patalpas', ['door', 'reach'], `${S12} 34 p. (patekimas)`, () => true,
       'Į kiekvieną patalpą turi būti galima nueiti nuo įėjimo pro duris ar angas.'],
@@ -1562,6 +1570,7 @@
     if (x.k === 'recup') return 'Įjungti rekuperaciją';
     if (x.k === 'stairw') return `Praplatinti laiptus iki ${x.w} cm`;
     if (x.k === 'steep') return `Pailginti laiptus iki ${x.d} cm`;
+    if (x.k === 'rail') return p.items.some((it) => it.id === x.id) ? 'Įrengti turėklą 90 cm atvirose pusėse' : null;
     if (x.k === 'stairfit') return `Laiptų ilgis ${x.d} cm (2h + b ≈ 62 cm)`;
     if (x.k === 'improve') return improveCands(p).some((c) => c[0] === x.key) ? 'Taikyti: ' + x.name : null;
     if (x.k === 'firedoor') return opById(p, x.id) && N.DOOR_TYPES['int-fire'] ? 'Pakeisti į EI 30 duris' : null;
@@ -1583,6 +1592,7 @@
     else if (x.k === 'roofwin') x.ids.forEach((id) => N.Attic.convertWindows(p, id));
     else if (x.k === 'escape') { const q = escapePlan(p, x.id); Object.assign(q.o, { style: q.style, w: q.w, h: q.h, sill: q.sill }); }
     else if (x.k === 'recup') p.utilities = Object.assign({}, p.utilities || {}, { recup: true });
+    else if (x.k === 'rail') { const s = p.items.find((it) => it.id === x.id); if (!s) return false; const R0 = s.rail || {}; s.rail = Object.assign({}, R0, { sides: !R0.sides || R0.sides === 'none' ? 'open' : R0.sides, h: Math.max(R.stairRailH, +R0.h || 0) }); }
     else if (x.k === 'stairw' || x.k === 'steep' || x.k === 'stairfit') { const s = p.items.find((it) => it.id === x.id); if (!s) return false; if (x.k === 'stairw') s.w = x.w; else s.d = x.d; }
     else if (x.k === 'firedoor') opById(p, x.id).type = 'int-fire';
     else if (x.k === 'regpitch') {

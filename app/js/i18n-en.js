@@ -1403,7 +1403,7 @@
   "Pridėkite lauko duris ar langą iki grindų (pvz., HST) į terasos pusę.": "",
   "Pridėkite stoglangių ar frontonėlį – palėpė bus šviesesnė.": "",
   "Pridėkite virtuvę arba įdėkite virtuvės spinteles į svetainę.": "",
-  "Pridėkite vonios kambarį.": "",
+  "Pridėkite vonios kambarį arba dušą WC.": "Add a bathroom or a shower in the WC.",
   "pridėtas": "",
   "Pridėti duris": "",
   "Pridėti langą": "",
@@ -2922,6 +2922,8 @@
   "Nepavyko išvengti visų pažeidimų – žr. patikras.": "Not all violations could be avoided – see the checks.",
   "Šioje patalpoje virtuvei nėra tinkamos sienos.": "This room has no suitable wall for a kitchen.",
   "Pilki matiniai (KAT)": "Matt grey (KAT)",
+  "Laiptai be turėklo": "Stairs without a handrail",
+  "Įrenkite turėklą (atvirose pusėse) ir aptvarą, ne žemesnį kaip 90 cm.": "Fit a handrail (on open sides) and a guard at least 90 cm high.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
