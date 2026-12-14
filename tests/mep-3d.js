@@ -1,6 +1,6 @@
 // Inžinerija 3D ir kolizijos (agentas E): visi šablonai – po trasų derinimo 0 kolizijų (T11), geometrija, piešimo kvietimai,
 // kadro laikas, nepriklausomas vamzdžių × ortakių susikirtimų patikrinimas taškų tinkleliu (derintoje ir nederintoje geometrijoje),
-// „nuskristi į koliziją“, medinės perdangos (PER-02) variantas be kolizijų, generatoriaus variantai (tests/generatorius.js programos) be kolizijų, PDF puslapis.
+// „nuskristi į koliziją“, medinės perdangos (PER-02) variantas be kolizijų, generatoriaus variantai (tests/generatorius.js programos) be kolizijų, vėdinimo normos (STR 2.09.02 11 priedas, 36.3.2 p.), pastogės ortakiai virš sąvarų lubų, apėjimai plane, PDF puslapis.
 // Naudojimas: node tests/mep-3d.js [šablonai]; OUT=katalogas (numatyta /tmp/mep-3d). Ataskaita: docs/reports/mep-3d.md
 const OUT = process.env.OUT || '/tmp/mep-3d'; require('fs').mkdirSync(OUT, { recursive: true });
 const { chromium } = require('playwright');
@@ -125,7 +125,24 @@ const GBASE = GSRC.match(/const BASE = `([\s\S]*?)`;/)[1];
       });
       return { jogs: g.route.jogs, changed, drawn };
     });
-    const row = Object.assign({ id, fly, wood, att, plan }, r);
+    // vėdinimo normos (STR 2.09.02 11 priedas, B kategorija) ir 36.3.2 p.: paėmimas–išmetimas ≥ 1,5 m; inžinerijos klaidų 0
+    const vn = await pg.evaluate(() => {
+      const p = N.App.p, d = N.Eng.view(p), VN = N.Eng.VENT_NORM, B = d.sum && d.sum.vent && d.sum.vent.bal, bad = [];
+      const ls = (x) => Math.round((x / 3.6) * 100) / 100;
+      if (!/STR 2\.09\.02/.test(VN.src) || ls(VN.supM2) !== 0.28 || ls(VN.ext.kitchen) !== 10 || ls(VN.ext.bath) !== 8 || ls(VN.ext.wc) !== 8 || VN.airGap !== 150) bad.push('VENT_NORM ne pagal STR 2.09.02 11 priedą');
+      (B ? B.rows : []).forEach((r) => {
+        if (r.t === 'sup' && r.desS + 0.5 < VN.supM2 * r.A) bad.push(`${r.name}: tiekiama ${r.desS} < ${Math.round(VN.supM2 * r.A)} m³/h`);
+        const k = r.type === 'kitchen' ? 'kitchen' : r.type === 'bath' ? 'bath' : r.type === 'wc' ? 'wc' : r.type === 'laundry' ? 'laundry' : null;
+        if (r.t === 'ext' && k && r.desE + 0.5 < VN.ext[k]) bad.push(`${r.name}: šalinama ${r.desE} < ${VN.ext[k]} m³/h`);
+      });
+      const ain = (d.vent || []).filter((q) => q.t === 'airin'), aout = (d.vent || []).filter((q) => q.t === 'airout');
+      const gap = ain.length && aout.length ? Math.min(...ain.map((a) => Math.min(...aout.map((b) => Math.hypot(a.x - b.x, a.y - b.y))))) : null;
+      if (gap != null && gap < VN.airGap - 0.5) bad.push('paėmimas–išmetimas ' + Math.round(gap) + ' cm');
+      const err = N.Eng.checks(p, d).filter((c) => c.lvl === 'err');
+      err.forEach((c) => bad.push('klaida: ' + c.msg));
+      return { bad, gap: gap != null ? Math.round(gap) : null };
+    });
+    const row = Object.assign({ id, fly, wood, att, plan, vn }, r);
     rows.push(row);
     const why = [];
     if (r.n) why.push(r.n + ' kolizijų: ' + r.list.slice(0, 3).join(' | '));
@@ -136,11 +153,12 @@ const GBASE = GSRC.match(/const BASE = `([\s\S]*?)`;/)[1];
     if (r.first && !(fly && fly.d < 0.02 && fly.hl && fly.pop)) why.push('nuskridimas ' + JSON.stringify(fly));
     if (r.st && r.st.meshes > 40) why.push('per daug piešimo kvietimų ' + r.st.meshes);
     if (att && att.n && (!att.above || att.low || att.slope)) why.push(`pastogė: ${att.low} ortakio ruožų žemiau lubų (${att.lowEx.join(', ')}), ${att.slope} difuzorių po šlaitu${att.above ? '' : ', ortakiai ne virš lubų'}`);
+    if (vn.bad.length) why.push('vėdinimas: ' + vn.bad.slice(0, 3).join(' | '));
     if (plan.jogs && (!plan.changed || plan.drawn < plan.changed)) why.push(`plane neparodyti apėjimai (${plan.jogs} apėjimų, pakeistų linijų ${plan.changed}, nubrėžta ${plan.drawn})`);
     if (wood.n) why.push('PER-02 variante ' + wood.n + ' kolizijų: ' + wood.list.join(' | '));
     if (wood.thru) why.push('PER-02: ' + wood.thru + ' nuotekų Ø110 ruožai sijų zonoje');
     if (why.length) fails.push(id + ': ' + why.join('; '));
-    console.log(`${id}: ${r.n} kol. (be derinimo ${r.rawN}: ${Object.entries(r.rawCnt).filter(([, v]) => v).map(([k, v]) => k + ' ' + v).join(', ') || '–'}), apvadų ${r.route.dips}, apėjimų ${r.route.jogs}, angų ${r.pens}, segm. ${r.segs}, geometrija ${Math.round(r.geoMs)} ms, +${r.mep.calls - r.base.calls} kvietimų, kadras ${r.base.ms.toFixed(1)}→${r.mep.ms.toFixed(1)} ms, PER-02 ${wood.n} kol. (sijų ${wood.joists}, pakaitų ${wood.trims}), plane su apėjimais ${plan.drawn} ${plan.drawn % 10 === 1 && plan.drawn % 100 !== 11 ? 'linija' : plan.drawn % 10 >= 2 && (plan.drawn % 100 < 10 || plan.drawn % 100 >= 20) ? 'linijos' : 'linijų'}${att ? `, pastogė: ${att.n} ortakio ruožų virš sąvarų lubų, žemiau – ${att.low}, difuzorių po šlaitu ${att.slope}` : ''}`);
+    console.log(`${id}: ${r.n} kol. (be derinimo ${r.rawN}: ${Object.entries(r.rawCnt).filter(([, v]) => v).map(([k, v]) => k + ' ' + v).join(', ') || '–'}), apvadų ${r.route.dips}, apėjimų ${r.route.jogs}, angų ${r.pens}, segm. ${r.segs}, geometrija ${Math.round(r.geoMs)} ms, +${r.mep.calls - r.base.calls} kvietimų, kadras ${r.base.ms.toFixed(1)}→${r.mep.ms.toFixed(1)} ms, PER-02 ${wood.n} kol. (sijų ${wood.joists}, pakaitų ${wood.trims}), paėmimas–išmetimas ${vn.gap != null ? vn.gap + ' cm' : '–'}, plane su apėjimais ${plan.drawn} ${plan.drawn % 10 === 1 && plan.drawn % 100 !== 11 ? 'linija' : plan.drawn % 10 >= 2 && (plan.drawn % 100 < 10 || plan.drawn % 100 >= 20) ? 'linijos' : 'linijų'}${att ? `, pastogė: ${att.n} ortakio ruožų virš sąvarų lubų, žemiau – ${att.low}, difuzorių po šlaitu ${att.slope}` : ''}`);
     if (SHOTS[id]) {
       const kind = SHOTS[id];
       await pg.evaluate((kind) => {
@@ -179,7 +197,7 @@ const GBASE = GSRC.match(/const BASE = `([\s\S]*?)`;/)[1];
   const tot = rows.reduce((s, r) => s + r.n, 0), rawTot = rows.reduce((s, r) => s + r.rawN, 0), maxCalls = Math.max(...rows.map((r) => r.mep.calls - r.base.calls));
   const maxBuild = Math.max(...rows.map((r) => r.buildMs));
   if (!rawTot) fails.push('nederintoje geometrijoje nerasta nė vienos kolizijos – paieška neveikia?');
-  console.log(fails.length ? 'MEP 3D KLAIDA: ' + fails.join(' / ') : `MEP 3D OK (${rows.length}/${rows.length}) · ${tot} kolizijų po trasų derinimo (be derinimo – ${rawTot}, visos rastos), generatoriaus variantai ${gen.length}/${gen.length} be kolizijų, medinės perdangos (PER-02) variantas ${rows.filter((r) => r.wood.joists).length} daugiaaukščių šablonų – 0 kolizijų (pakaitų ${rows.reduce((s2, r) => s2 + r.wood.trims, 0)}), pastogėse (${rows.filter((r) => r.att).length}) ortakiai virš sąvarų lubų, iki +${maxCalls} piešimo kvietimų, sluoksnis iki ${Math.round(maxBuild)} ms, PDF puslapis yra`);
+  console.log(fails.length ? 'MEP 3D KLAIDA: ' + fails.join(' / ') : `MEP 3D OK (${rows.length}/${rows.length}) · ${tot} kolizijų po trasų derinimo (be derinimo – ${rawTot}, visos rastos), generatoriaus variantai ${gen.length}/${gen.length} be kolizijų, medinės perdangos (PER-02) variantas ${rows.filter((r) => r.wood.joists).length} daugiaaukščių šablonų – 0 kolizijų (pakaitų ${rows.reduce((s2, r) => s2 + r.wood.trims, 0)}), pastogėse (${rows.filter((r) => r.att).length}) ortakiai virš sąvarų lubų, vėdinimas pagal STR 2.09.02 11 priedą (B), paėmimas–išmetimas ≥ 1,5 m, 0 inžinerijos klaidų, plane su 3D apėjimais, iki +${maxCalls} piešimo kvietimų, sluoksnis iki ${Math.round(maxBuild)} ms, PDF puslapis yra`);
   await b.close(); srv.close();
   process.exit(fails.length ? 1 : 0);
 })();
