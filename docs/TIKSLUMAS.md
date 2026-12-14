@@ -9,10 +9,10 @@ kiekvienam radiniui – regresijos testas.
 | Sritis | Testas | Būsena |
 |---|---|---|
 | 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6 projektų**, 297 patikros: 217 sutampa, 80 žinomų radinių (taisoma), 0 naujų nukrypimų; įtraukta į `tests/check.sh` |
-| 2. Invariantai (viena kaina, vienas plotas, kiekiai = sąmata, be kainos, 3 būsenos) | `tests/tikslumas-invariantai.js` | vyksta |
+| 2. Invariantai (viena kaina, vienas plotas, kiekiai = sąmata, be kainos, 3 būsenos) | `tests/tikslumas-invariantai.js` | 7 invariantai × 29 šablonai, 9/9 tyčinių gedimų pagauti; TK-301…303; derinama prie naujo kainos modelio (priedai – eilutės „extras“) |
 | 3. Radiniai T42–T76 (patvirtinti) | `tests/tikslumas-samata.js` (21/21), `tests/tikslumas-konstrukcijos.js`, `tests/tikslumas-stogai.js` | T47 (sąramos), T48, T50, T52, T54, T71 ištaisyti; konstrukcijos ir stogai – vyksta |
 | 4. Konstrukcijų tikslumas | `tests/tikslumas-konstrukcijos.js` | vyksta |
-| 5. Vienetai ir apvalinimas | `tests/tikslumas-vienetai.js`, `docs/reports/tikslumas-vienetai.md` | vyksta |
+| 5. Vienetai ir apvalinimas | `tests/tikslumas-vienetai.js` (34/34), `docs/reports/tikslumas-vienetai.md` | TK-401…407 ištaisyti, TK-408…417 aprašyti |
 
 ## Darbo pasidalijimas su pagrindiniu darbininku
 
@@ -91,6 +91,43 @@ Sutampa (≤ 1 %): STR plotų formulės ir < 1,6 m dalis, išorinės sienos aši
 plotas, kraigai, latakai, vėjalentės, frontonai fasade, U·A sienoms ir langams, du-aukstai-poslinkis Henv ir C1, virtuvės viena kaina
 (planuotojas = sąmata), rozetės plane = sąmatoje (24), tvora 105 m ir 46 stulpai, dangų sluoksniai, baseinas.
 
+
+### Ištaisyta (vienetai, PVM, apvalinimas)
+
+| ID | Kas | Buvo → tapo |
+|---|---|---|
+| TK-401 (A) | Rangovų paketas, angų žiniaraštis, pakeitimų aktas rašė „be PVM“, nors visos kainos su 21 % PVM | „su PVM“ (EN „incl. VAT“); pvz. dviaukstis-180 elektros paketas 17 892 € – klientas galėjo pridėti dar 3 757 € |
+| TK-402 | Kliento PDF, savikainos PDF, užsakymų PDF/CSV, sąmatos CSV be PVM žymos | visur „Kainos su PVM, eurais“ |
+| TK-403 | Dokumentų eilutės apvalintos iki euro – suma ≠ „Iš viso“ (iki 7 €) | eilutės centais (`N.Core.money2`), sutampa ±0,005 € |
+| TK-404 | `N.Packs.count`: 2,0000001 pakuotės → 3; dydis 0 → Infinity | 2; 0 (santykinė tolerancija 1e-6) |
+| TK-405 | Žiniaraštis `Math.ceil` be epsilon: 7540,000000000001 → 7541 plyta (21 atvejis šablonuose) | 7540 |
+| TK-406 | Statybininko XLSX `ROUND(…;0)` eilutėse – iki 19 € skirtumas su santrauka | `ROUND(…;2)`, `#,##0.00 €` |
+| TK-407 | Kraigai, slėniai, vėjalentės (m) žiniaraštyje virsdavo „m²“ × 1,12 (22,5 m → „25,3 m²“) | metrais × 1,05 → 23,7 m (prielaida – tikslinama) |
+| PDF plotai | PDF patalpų žiniaraščio „Iš viso“ – suapvalintų eilučių suma (19 šablonų ±0,01–0,03 m²) | nesuapvalintų plotų suma = bendrasis plotas (invariantų agentas) |
+
+### Atviri (invariantai)
+
+| ID | Kas | Skaičiai | Priežastis |
+|---|---|---|---|
+| TK-301 | CSV „Iš viso“ – tik bazinė sąmata, be priedų | cabin-40: CSV 122 254 €, kitur 125 402 € | `quantities.js` `N.estimateCSV` nenaudoja kainos suvestinės (S2 sritis) |
+| TK-302 | PDF normų lape plotas apvalinamas dukart | 103,548 → 103,55 → „103,6“, santraukoje „103,5“ | `norms.js` ima jau suapvalintą reikšmę (N1 sritis) |
+| TK-303 | Sąmata priklauso nuo patalpų ir daiktų tvarkos masyve | su-garazu-180 −2 049 € (−0,67 %), l-150 −1 384 € | `engineering.js` `pickRoom()` ima pirmą tinkamą patalpą; godus taškų jungimas |
+
+### Aprašyta, netaisoma (vienetai)
+
+- TK-408: kiekis apvalinamas `toFixed(1)` prieš dauginant iš kainos – grynasis poveikis −34,67…+28,14 € šablonui (≤ 0,012 %), ženklas kinta, sisteminio poslinkio nėra.
+- TK-409: atsarginiame kelyje be inžinerijos plano šviestuvų kainos daugiklis sumuojamas kaip vienetai (šablonai šio kelio nenaudoja).
+- TK-410/411: statybos kaina = suapvalintų etapų suma (±3 €), pilno PDF etapai sveikais eurais – T33 sprendimas (kaina = žaidimo mokėjimai).
+- TK-413…417: virtuvės modulio kaina iki euro, kabelių ilgiai iki artimiausio metro (ne aukštyn), senas `Schedule.plan` apvalina tarpinius, „vnt“ be taško, užsakymų dialogo sumos sveikais eurais.
+
+### Sprendimai (vienetai)
+
+- **TK-412 – centai ar sveiki eurai.** Užduotis „€ su 2 skaitmenimis“ prieštarauja T33 (santraukos sveikais eurais, `t33-viena-kaina.js` tikrina „115 €“).
+  Sprendimas: eilučių lentelės dokumentuose – centais (kad eilučių suma sutaptų su „Iš viso“), santraukos – sveikais eurais (T33).
+  Jei savininkas norės centų ir santraukose – `N.Core.money(v, { dec: 2 })` tai palaiko, keičiamas tik T33 testas.
+- Visos programos kainos laikomos su 21 % PVM (`N.VAT_RATE`, prices.js). Kainų šaltinių citatos „… be PVM“ (`src`) – šaltinio kaina; įkainis jau perskaičiuotas su PVM.
+- Pakuočių ir žiniaraščio kiekių apvalinimas aukštyn – su santykine tolerancija 1e-6.
+- Auksiniai vaizdai po sulyjimo su A1 perrašyti tik dėl T48 (13 šablonų PER-01) ir T71 (29 šablonai SAP-01); kitų skirtumų – 0 (`golden.js --check` 29/29).
 
 ## Laukia eksperto
 
