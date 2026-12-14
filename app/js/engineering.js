@@ -3600,13 +3600,18 @@
     const wPaths = [], dPaths = [], pens = [], trims = [], route = { jogs: 0, dips: 0, deep: 0, roofMoves: 0 };
     /** Stovas / kanalas per stogą: jei kerta gegnę – 45° alkūnėmis perkeliamas į tarpą tarp gegnių. */
     const roofPass = (s, x, y, r, z0, zTop, o) => {
-      const hitAt = (q) => RI.rafters.find((rf) => { const pr = G.proj(rf.a, rf.b, q); return pr.t >= 0 && pr.t <= 1 && pr.d < r + rf.bw / 2 + MZ.clear + 0.5; });
+      const hitAt = (q, m) => RI.rafters.find((rf) => { const pr = G.proj(rf.a, rf.b, q); return pr.t >= 0 && pr.t <= 1 && pr.d < r + rf.bw / 2 + m; });
       let q = [x, y];
-      const hit = hitAt(q);
+      const hit = hitAt(q, MZ.clear + 0.5);
+      // gegnių tarpas: naujoji vieta – ≥ 5 cm nuo gegnės krašto (ir ne mažiau kaip MZ.clear); po stogu – stogo plokštuma, o jei stogo
+      // modelis plokštumų neturi (pvz. mansardos legacy stogas – gegnės yra, plokštumų nėra) – viršutinio aukšto kontūras, kaip ir pradinė vieta
+      const BAY = Math.max(5, MZ.clear + 0.5);
+      const noFaces = roofTopAt(RI, q) === -Infinity;
+      const underRoof = (c) => roofTopAt(RI, c) > -Infinity || (noFaces && N.levelPolys(p, topLi).some((P) => G.inPoly(c, P)));
       if (hit && !RAW) {
         const L = G.dist(hit.a, hit.b) || 1, n = [-(hit.b[1] - hit.a[1]) / L, (hit.b[0] - hit.a[0]) / L];
         let best = null;
-        for (let dl = 2; dl <= 90 && !best; dl += 2) [1, -1].forEach((sg) => { const c = [x + n[0] * dl * sg, y + n[1] * dl * sg]; if (!best && !hitAt(c) && roofTopAt(RI, c) > -Infinity) best = { c, dl }; });
+        for (let dl = 2; dl <= 90 && !best; dl += 2) [1, -1].forEach((sg) => { const c = [x + n[0] * dl * sg, y + n[1] * dl * sg]; if (!best && !hitAt(c, BAY) && underRoof(c)) best = { c, dl }; });
         if (best) {
           const zb = z0 + 10;
           S(s, [x, y, z0], [x, y, zb], r, Object.assign({ vert: true }, o));
