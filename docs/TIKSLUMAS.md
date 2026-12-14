@@ -8,7 +8,7 @@ kiekvienam radiniui – regresijos testas.
 
 | Sritis | Testas | Būsena |
 |---|---|---|
-| 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6 projektų**, 293 patikros: 204 sutampa, 79 žinomi radiniai (taisoma), 10 sklypo patikrų – aplinkos kodų pervadinimas V2-E8 (derinama) |
+| 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6 projektų**, 297 patikros: 217 sutampa, 80 žinomų radinių (taisoma), 0 naujų nukrypimų; įtraukta į `tests/check.sh` |
 | 2. Invariantai (viena kaina, vienas plotas, kiekiai = sąmata, be kainos, 3 būsenos) | `tests/tikslumas-invariantai.js` | vyksta |
 | 3. Radiniai T42–T76 (patvirtinti) | `tests/tikslumas-samata.js` (21/21), `tests/tikslumas-konstrukcijos.js`, `tests/tikslumas-stogai.js` | T47 (sąramos), T48, T50, T52, T54, T71 ištaisyti; konstrukcijos ir stogai – vyksta |
 | 4. Konstrukcijų tikslumas | `tests/tikslumas-konstrukcijos.js` | vyksta |
@@ -84,6 +84,7 @@ balansas parašytas iš naujo). Iš `app/` nieko neimama.
 | TK-261 | sklypas: iškasa šlaite | 14,74 m³ | 17,93 m³ | +21,6 % | 50 cm tinklelis nesuderintas su kraštais |
 | TK-262 | sklypas: iškasa po namu (PAM-04) | 64,53 m³ | 17,9 m³ | −72 % | su juostiniais pamatais žemė virš grindų pagrindo nenukasama (interpretacija) |
 | TK-263 | sklypas: atraminių sienelių ilgis | 22,6 m | 23,2 m | +2,7 % | slenkstis tikrinamas atkarpos galuose |
+| TK-264 | sklypas: baseino tipas | betoninis | kompozitinis (BAS-01) | – | V2-E8 aplinkoje `cfg.type` nebeturi įtakos (core/site.js) |
 
 Taip pat etalonai patvirtino žinomus T47, T48 ir T65 (laiptų anga ir sienos storis pagal kraštinės vidurio tašką).
 Sutampa (≤ 1 %): STR plotų formulės ir < 1,6 m dalis, išorinės sienos ašimis, langai ir durys (kiekiai ir kainos), dvišlaičio stogo
