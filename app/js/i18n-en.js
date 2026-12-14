@@ -3666,6 +3666,7 @@
   "Normų taisyklių suvestinė: taikoma {n}, atitinka {a}, neatitinka {b}, nepatikrinta (trūksta duomenų) {u}.": "Rule summary: applicable {n}, comply {a}, do not comply {b}, not checked (missing data) {u}.",
   // Modulis C (MC): fasado zonos, dangos ribos, langai
   "Akcentai": "Accents",
+  "Fasado zonos: akcentai ir cokolis": "Facade zones: accents and plinth",
   "Be akcentų": "No accents",
   "Frontonai": "Gables",
   "Įėjimo siena": "Entrance wall",
@@ -3687,6 +3688,25 @@
   "nežinoma danga": "unknown roofing",
   "Medinė dailylentė leidžiasi iki žemės: reikia ne mažesnio kaip 30 cm cokolio iš nedegios, drėgmei atsparios medžiagos (prielaida – tikslinama).": "Timber cladding reaches the ground: a plinth of at least 30 cm in a non-combustible, moisture-resistant material is needed (assumption – to be verified).",
   "Fasade {n} skirtingos medžiagos – rekomenduojama ne daugiau kaip 3 (estetika, prielaida).": "The facade has {n} different materials – no more than 3 recommended (aesthetics, assumption).",
+  // V2-E5 sijos ir kolonos (agentas S1)
+  "iki {m} m": "up to {m} m",
+  "Sija {n}": "Beam {n}",
+  "Kolona {n}": "Column {n}",
+  "Profilis": "Profile",
+  "Ilgis (tarp sienų ašių)": "Length (between wall axes)",
+  "Laisvas tarpatramis": "Clear span",
+  "tarp kolonų {s} m": "between columns {s} m",
+  "Plienas": "Steel",
+  "Mediena": "Timber",
+  "Kaina (sąmata, {c})": "Price (estimate, {c})",
+  "Profilio tipinis tarpatramis {m} m mažesnis už sijos {s} m – rinkitės stipresnį profilį (patikrinti konstruktoriui).": "The typical span of the profile {m} m is shorter than the beam span {s} m – choose a stronger profile (to be checked by a structural engineer).",
+  "Profilis ir ribos – prielaida, tikslina konstruktorius. Keičiant profilį atsinaujina 3D, pjūviai ir sąmata.": "Profile and limits are an assumption to be refined by a structural engineer. Changing the profile updates 3D, sections and the estimate.",
+  "Pašalinti siją (su jos kolonomis)": "Remove the beam (with its columns)",
+  "Pašalinti koloną": "Remove the column",
+  "Pašalinta. Atšaukti – Ctrl+Z.": "Removed. Undo – Ctrl+Z.",
+  "Sijos S-{n} profilis per silpnas – patikrinti konstruktoriui": "Beam S-{n} profile too weak – to be checked by a structural engineer",
+  "{s}: tarpatramis ~{l} m, o profilio tipinis tarpatramis – iki {m} m ({src}).": "{s}: span ~{l} m, while the typical span of the profile is up to {m} m ({src}).",
+  "pažymėkite siją plane ar 3D ir parinkite stipresnį profilį arba pridėkite koloną.": "select the beam in the plan or 3D and choose a stronger profile or add a column.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

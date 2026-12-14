@@ -172,7 +172,9 @@ const state = (pg) => pg.evaluate(() => {
   const grossHeated = ((bb.w + 2 * e) * (bb.h + 2 * e)) / 1e4;
   const gar = p.rooms.find((r) => (N.ROOM_TYPES[r.type] || {}).garage);
   const M = N.RoofGeo.model(p);
-  const inRoof = (pt) => M.roofs.some((rf) => (rf.faces || []).some((f) => { const P = (f.pts || []).map((q) => [q[0], q[1]]); return P.length > 2 && G.inPoly(pt, P); }));
+  // V2-E9: dengimo patikra – N.RoofGeo.covers (šlaitai, plokšti stogai ir atviros žemesnių aukštų dalys; taškas ant kraigo linijos – uždengtas).
+  // Anksčiau tikrinta tik šlaitų vidus, todėl garažo centras ant atskiro dvišlaičio stogo kraigo rodė „virš garažo: ne“.
+  const inRoof = (pt) => (N.RoofGeo.covers ? N.RoofGeo.covers(p, pt) : M.roofs.some((rf) => (rf.faces || []).some((f) => { const P = (f.pts || []).map((q) => [q[0], q[1]]); return P.length > 2 && G.inPoly(pt, P); })));
   const est = N.estimate(p);
   return {
     ops: p.openings.map((o) => o.kind[0] + Math.round(o.x) + ',' + Math.round(o.y)).join(' '), rooms: p.rooms.filter((r) => !N.isOutdoor(r)).map((r) => r.type), grossHeated: +grossHeated.toFixed(1), stats: N.templateStats(p),

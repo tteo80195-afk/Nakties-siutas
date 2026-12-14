@@ -4,7 +4,8 @@
       aukštesnio aukšto; pastogės lubos (sąvaržos) – be perdangos eilutės; kiekis = plotas iki sienų ašių (core/areas.js); kaina – PriceBook;
       betono, armatūros (medienos) kiekiai ir tarpatramio būsena;
    2) sijos ir kolonos 3D (parts3d/b2-struct.js) ir medžiagų žiniaraštyje (SIJ-01 – plieno kg pagal profilį, KOL-01 – vamzdis, padinis pamatas);
-      plokščio stogo plokštė – monolito medžiagos (betonas, armatūra, klojiniai);
+      plokščio stogo plokštė – monolito medžiagos (betonas, armatūra, klojiniai); perdanga pagal stogo dalį (šlaitinis – lubos, plokščias – monolitas);
+      sija / kolona pasirenkama plane ir 3D, savybių skydelis (profilis, ilgis, kg, kaina iš PriceBook), profilio keitimas → 3D ir sąmata, šalinimas;
    3) generatorius: dviejų aukštų variantai be „Laikanti siena be atramos apačioje“ ir be „Tarpatramis > …“ (N.Core.Structure.auto),
       palyginimui – tie patys variantai be auto turi tokių radinių.
    Paleidimas: node tests/v2-perdangos.js */
@@ -81,6 +82,68 @@ const PROGS2 = [
   chk(Math.abs(s3.kg - s3.kgExp) < 0.5 && Math.abs(s3.tube - 2.9 * s3.nc) < 0.01 && s3.padC > 0, `medžiagų žiniaraštis: plienas HEB ${s3.kg.toFixed(1)} kg = Σ ilgis × kg/m ${s3.kgExp.toFixed(1)}; vamzdis ${s3.tube.toFixed(1)} m (${s3.nc} kol.), padinių pamatų betonas ${s3.padC.toFixed(2)} m³`);
   const mono = await pg.evaluate(() => { const p = N.normalize(N.TEMPLATES.find((t) => t.id === 'zalias-130').build()); const e = N.estimate(p), l = e.lines.find((x) => x.id === 'PER-01' && x.tag === 'mono'); const bom = N.BOM(p, e); const row = bom.find((x) => x.name === 'Kanalinės perdangos plokštės'); return { line: !!l, qty: l && l.qty, hollow: row ? row.raw : 0, conc: (bom.find((x) => x.name === 'Betonas C25/30') || {}).from || '' }; });
   chk(mono.line && mono.hollow === 0 && /PER-01/.test(mono.conc), 'plokščio stogo plokštė – monolitas: žiniaraštyje betonas, armatūra, klojiniai (ne kanalinės plokštės)', mono);
+
+  // 2b. perdanga pagal stogo dalį: žemesnio aukšto dalis po atskiru šlaitiniu stogu – lubų perdanga (projekto tipas), po plokščiu – PER-01 monolitas
+  const RP = await pg.evaluate(() => {
+    const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const mk = (type, slabType) => {
+      const p = N.newProject('Dalis');
+      p.levels.push({ idx: 1, height: 270, slab: 30 });
+      p.rooms.push({ id: 'a', level: 0, type: 'living', name: 'Svetainė', pts: R(0, 0, 900, 700) }, { id: 'g', level: 0, type: 'garage', name: 'Garažas', pts: R(900, 0, 1500, 700) }, { id: 'b', level: 1, type: 'bedroom', name: 'Miegamasis', pts: R(0, 0, 900, 700) });
+      if (type) p.roofs = [{ id: 'rg', type, pitch: type === 'flat' ? 2 : 30, rooms: ['g'] }];
+      if (slabType) p.exterior.slabType = slabType;
+      const q = N.normalize(p), D = N.Core.Structure.derive(q).slabs.filter((d) => d.kind === 'part'), e = N.estimate(q);
+      return { parts: D.map((d) => ({ cover: d.cover, code: d.code, mono: d.mono, area: +d.area.toFixed(1) })), lines: e.lines.filter((l) => /dalis be aukštesnio/.test(l.name)).map((l) => ({ id: l.id, qty: l.qty, tag: l.tag, name: l.name })) };
+    };
+    const tpl = N.normalize(N.TEMPLATES.find((t) => t.id === 'su-garazu-120').build()), Dt = N.Core.Structure.derive(tpl).slabs;
+    return { pitched: mk('gable', 'PER-02'), flat: mk('flat', 'PER-02'), none: mk(null, 'PER-02'), tpl: Dt.map((d) => d.kind + ':' + d.code + ':' + d.area.toFixed(1)) };
+  });
+  const pp = RP.pitched.parts, fp = RP.flat.parts, np = RP.none.parts;
+  chk(pp.length === 1 && pp[0].cover === 'pitched' && pp[0].code === 'PER-02' && Math.abs(pp[0].area - 42) < 0.2 && RP.pitched.lines.length === 1 && RP.pitched.lines[0].id === 'PER-02' && !RP.pitched.lines[0].tag,
+    'žemesnio aukšto dalis po atskiru šlaitiniu stogu – lubų perdanga projekto tipo (PER-02), be monolito žymos', RP.pitched);
+  chk(fp.length === 1 && fp[0].cover === 'flat' && fp[0].code === 'PER-01' && fp[0].mono && RP.flat.lines[0].tag === 'mono' && /plokščiu stogu/.test(RP.flat.lines[0].name),
+    'po atskiru plokščiu stogu – PER-01 monolitinė plokštė (žiniaraštyje – monolitas)', RP.flat);
+  chk(np.length === 1 && np[0].cover === 'flat' && np[0].code === 'PER-01', 'atvira dalis be atskiro stogo (plokščias stogas ar terasa, N.RoofGeo.exposed) – PER-01 monolitas', RP.none);
+  chk(RP.tpl.length === 1 && /^top:PER-01/.test(RP.tpl[0]), 'su-garazu-120: garažo atskiras dvišlaitis – lubų perdanga kartu su pagrindiniu stogu (kiekis nepakito, auksiniai vaizdai 29/29)', RP.tpl);
+
+  // 2c. sija ir kolona – pasirenkamos plane ir 3D, savybių skydelis, profilio keitimas (3D ir sąmata), šalinimas
+  await pg.evaluate(async () => { const A = N.App; A.setStep('plan'); A.select(null); await new Promise((r) => setTimeout(r, 300)); });
+  const pt = await pg.evaluate(() => {
+    const el = document.querySelector('#svg line[data-k="sup"]');
+    if (!el) return null;
+    const M = el.getScreenCTM(), x1 = +el.getAttribute('x1'), y1 = +el.getAttribute('y1'), x2 = +el.getAttribute('x2'), y2 = +el.getAttribute('y2');
+    const x = x1 + (x2 - x1) * 0.13, y = y1 + (y2 - y1) * 0.13;
+    return { x: M.a * x + M.c * y + M.e, y: M.b * x + M.d * y + M.f, id: el.dataset.id, n: document.querySelectorAll('#svg [data-k="sup"]').length };
+  });
+  if (pt) { await pg.mouse.click(pt.x, pt.y); await pg.waitForTimeout(400); }
+  const sp = await pg.evaluate(async (id) => {
+    const A = N.App, S = N.Core.Structure, x = A.p.supports.find((q) => q.id === id);
+    const panel = (document.getElementById('pb') || {}).innerText || '';
+    const I = N.Span.supInfo(A.p, x), u = N.Core.PriceBook.unit(I.code, I.mult);
+    const r = { sel: A.sel, panelOk: /Sija S-1/.test(panel) && /Profilis/.test(panel) && /Ilgis/.test(panel) && /kg/.test(panel) && /Kaina/.test(panel) && !!document.getElementById('f-supprod'), price: I.price, priceExp: u.t * I.qty };
+    const line0 = A.est().lines.filter((l) => l.id === 'SIJ-01').reduce((s, l) => s + l.t, 0), u0 = A.hist.u.length, t0 = A.est().total;
+    const selEl = document.getElementById('f-supprod'); selEl.value = 'HEB300'; selEl.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((res) => setTimeout(res, 1500));
+    let h3 = null, pick = null; if (A.v3 && A.v3.root) A.v3.root.traverse((o) => { if (o.userData && o.userData.pick && o.userData.pick.id === id) { h3 = o.geometry.parameters.height; pick = o.userData.pick; } });
+    const line1 = A.est().lines.filter((l) => l.id === 'SIJ-01').reduce((s, l) => s + l.t, 0);
+    Object.assign(r, { prod: A.p.supports.find((q) => q.id === id).product, steps: A.hist.u.length - u0, dLine: Math.round(line1 - line0), dTot: Math.round(A.est().total - t0), h3, pick, has3d: !!A.v3 });
+    // per silpnas profilis → GRK-14 radinys str-beam
+    const sel2 = document.getElementById('f-supprod'); sel2.value = 'HEB160'; sel2.dispatchEvent(new Event('change', { bubbles: true })); // skydelis perpieštas – naujas elementas await new Promise((res) => setTimeout(res, 300));
+    r.weak = N.Norms.check(A.p).filter((f) => f.code === 'str-beam').map((f) => f.title);
+    A.undo(); await new Promise((res) => setTimeout(res, 300));
+    // 3D pasirinkimas (kaip spustelėjus 3D vaizde): A.pick3d → pažymėta ir aukštas
+    A.select(null); A.pick3d({ kind: 'support', id });
+    r.pick3d = A.sel && A.sel.kind === 'support' && A.sel.id === id && (!A.v3 || (A.v3.sel && A.v3.sel.id === id));
+    // šalinimas: sija su kolonomis, vienas žingsnis
+    const nb = S.allBeams(A.p).length, nc = S.allCols(A.p).length, u1 = A.hist.u.length;
+    A.deleteSel(); await new Promise((res) => setTimeout(res, 200));
+    r.del = { beams: nb - S.allBeams(A.p).length, cols: nc - S.allCols(A.p).length, steps: A.hist.u.length - u1, est: A.est().lines.filter((l) => /^(SIJ|KOL)/.test(l.id)).length };
+    return r;
+  }, pt && pt.id);
+  chk(pt && sp.sel && sp.sel.kind === 'support' && sp.sel.id === pt.id && sp.panelOk && Math.abs(sp.price - sp.priceExp) < 0.01, `plane spustelėjus siją – pažymėta, skydelyje profilis, ilgis, tarpatramis, kg ir kaina (PriceBook ${Math.round(sp.price)} €)`, { sel: sp.sel, panelOk: sp.panelOk });
+  chk(sp.prod === 'HEB300' && sp.steps === 1 && sp.dLine > 0 && sp.dTot >= sp.dLine && (!sp.has3d || Math.abs(sp.h3 - 0.3) < 1e-6), `profilio keitimas HEB 200 → HEB 300: 1 atšaukimo žingsnis, SIJ-01 +${sp.dLine} € (iš viso su priedais +${sp.dTot} €), 3D sijos aukštis ${sp.h3} m`, sp);
+  chk(sp.weak.length === 1 && (!sp.has3d || (sp.pick && sp.pick.kind === 'support')) && sp.pick3d, 'per silpnas profilis (HEB 160) – radinys „Sijos S-1 profilis per silpnas“; 3D tinklelis pasirenkamas (pick: support), A.pick3d pažymi', { weak: sp.weak, pick: sp.pick, pick3d: sp.pick3d });
+  chk(sp.del.beams === 1 && sp.del.cols >= 1 && sp.del.steps === 1 && sp.del.est === 0, `šalinimas: sija ir ${sp.del.cols} jos kolonos – vienas žingsnis, sąmatoje SIJ/KOL neliko`, sp.del);
 
   // 3. generatorius: dviejų aukštų variantai be str-offset ir str-span
   const GV = [];

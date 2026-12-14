@@ -19,9 +19,10 @@
     const p = app.p, ex = p.exterior || {}, c = FZ.cfg(p);
     const Z = FZ.zones(p);
     const sw = N.matsOf('facade').map((m) => `<button class="swb${c.accent === m.id ? ' on' : ''}" data-faccent="${m.id}"><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('');
-    let h = `<h2 style="margin-top:14px">${t('Akcentai')}</h2><div class="chips"><button class="chip${!c.accent ? ' on' : ''}" data-faccent="none">${t('Be akcentų')}</button>${ACC_ON.filter((x) => x[0] !== 'none').map(([k, n]) => `<button class="chip${c.accent && c.accentOn === k ? ' on' : ''}" data-faccon="${k}">${t(n)}</button>`).join('')}</div><div class="sw">${sw}</div>`;
+    // akcentų ir cokolio valdikliai – suskleidžiami (T14: skydelio aukštis); atidarymo būsena išlieka perpiešiant skydelį
+    let h = `<details id="fac-zones-ui" style="margin-top:14px"${UI.open ? ' open' : ''} ontoggle="N.FacadeUI.open=this.open"><summary><b>${t('Fasado zonos: akcentai ir cokolis')}</b></summary><h2 style="margin-top:10px">${t('Akcentai')}</h2><div class="chips"><button class="chip${!c.accent ? ' on' : ''}" data-faccent="none">${t('Be akcentų')}</button>${ACC_ON.filter((x) => x[0] !== 'none').map(([k, n]) => `<button class="chip${c.accent && c.accentOn === k ? ' on' : ''}" data-faccon="${k}">${t(n)}</button>`).join('')}</div><div class="sw">${sw}</div>`;
     h += `<h2 style="margin-top:14px">${t('Cokolio medžiaga ir aukštis')}</h2><div class="chips">${PLINTH_MATS.map(([k, n]) => `<button class="chip${(ex.plinthMat || null) === k ? ' on' : ''}" data-fplmat="${k || 'paint'}">${t(n)}</button>`).join('')}</div>`;
-    h += `<div class="chips">${PLINTH_H.map((v) => `<button class="chip${c.plinthH === v ? ' on' : ''}" data-fplh="${v}">${v} cm</button>`).join('')}</div>`;
+    h += `<div class="chips">${PLINTH_H.map((v) => `<button class="chip${c.plinthH === v ? ' on' : ''}" data-fplh="${v}">${v} cm</button>`).join('')}</div></details>`;
     // zonų santrauka
     const roles = { main: 0, accent: 0, gable: 0, plinth: 0 };
     Z.walls.concat(Z.gables).forEach((w) => w.zones.forEach((z) => { roles[z.role] = (roles[z.role] || 0) + z.area; }));

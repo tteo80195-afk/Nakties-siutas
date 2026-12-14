@@ -183,7 +183,27 @@
     label: (pack) => (pack ? `${pack.name} ${String(pack.size).replace('.', ',')} ${pack.unit}` : ''),
   };
 
-  /** Medžiagų žiniaraštis: [{group, name, unit, qty, pack, packs, from}] */
+  /** Eilutės sąnaudų įrašas [[medžiaga, vnt., kiekis 1 vienetui]] ir daugiklis (šiltinimo sluoksniams, sijų profiliams) – testams (tests/v2-bom.js). */
+  N.BOM_REC = (l) => ({ rec: recOf(l), scale: scaleOf(l) });
+
+  /** S5 (E4, „vienas kiekis visur“): bazinės kiekių eilutės medžiagų žiniaraščiui, užsakymams ir rangovų paketams.
+      Konstrukcinės, apdailos ir inžinerijos eilutės – iš N.Core.takeoff (D.takeoff), įkainotos ta pačia formule kaip sąmata (N.Core.takeoff.priced);
+      angos, baldai, aplinka ir priedai – sąmatos eilutės, kurias sukūrė jų core moduliai (core/openings.js, core/takeoff-items.js, core/site.js,
+      core/price-summary.js). Tvarka – sąmatos; Σ t = sąmatos suma. Jei takeoff ir sąmata išsiskirtų (neturėtų), eilutė pažymima mismatch. */
+  N.BOM_LINES = (p, est) => {
+    est = est || N.estimate(p);
+    const D = N.Core && N.Core.derive ? N.Core.derive(p) : null;
+    const TL = D && D.takeoff && D.takeoff.src === 'core/takeoff' ? D.takeoff.lines : N.Core && N.Core.takeoff ? N.Core.takeoff(p) : [];
+    let k = 0;
+    return est.lines.map((l) => {
+      if (l.origin !== 'takeoff') return l;
+      const tl = TL[k++];
+      if (!tl || tl.code !== l.id || Math.abs(tl.qty - l.qty) > 1e-9) return Object.assign({}, l, { mismatch: true });
+      return N.Core.takeoff.priced(tl);
+    });
+  };
+
+  /** Medžiagų žiniaraštis: [{group, name, unit, qty, raw, pack, packs, from}] – kiekiai tik iš N.BOM_LINES (takeoff), × sąnaudos, pakuotės – ⌈kiekis ÷ pakuotė⌉. */
   N.BOM = (p, est) => {
     est = est || N.estimate(p);
     const out = new Map();
@@ -191,7 +211,7 @@
     // T54: ŠPP (PAM-02) normos grindinio šildymo vamzdis – tik kai šildoma grindimis (ne oras–oras noFloor, ne radiatoriai) ir inžinerijos grupėje
     const U = Object.assign({ heat: 'INZ-02' }, p.utilities || {});
     const ufh = !((N.HEATING || {})[U.heat] || {}).noFloor && U.emit !== 'rad';
-    est.lines.forEach((l) => {
+    N.BOM_LINES(p, est).forEach((l) => {
       const rec = recOf(l);
       if (!rec) {
         // vienetiniai gaminiai (langai, durys, santechnika, baldai) – kaip yra

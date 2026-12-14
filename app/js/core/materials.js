@@ -6,9 +6,10 @@
    Duomenys ir paieška:   all(), get(id), ofLegacy(N.MAT id), legacyOf(id), forSlot(slot, opts), slots(), roles(kind), coverage()
    Vaizdas (3D, renderis): pbr(id) → {tex, set, realSizeMM, repeatMM, pattern, tint, color, rotate, lod, license};
                            atvaizdavimo kabliukai (parts3d/a-core.js, a-pbr.js, a-scan.js) gauna N.MAT objektą:
-                           tileMM(mat), boardMM(mat), scanOf(mat), keyExtra(mat)
+                           tileMM(mat), boardMM(mat), jointMM(mat), herringMM(mat), scanOf(mat), keyExtra(mat)
    Statyba ir kaina:       build(id), pricePerM2(id, {thicknessMM}), priceLines(id, plotas m², {thicknessMM, basis}),
-                           layers(asm), checkAssembly(asm, {finish}) – taisyklė R-MAT-COMPLEX-INSUL (data/rules/materials)
+                           layers(asm), assemblyFacts({asm, finish}), checkAssembly(asm, {finish}) – plonas N.Core.Rules.evaluate
+                           kvietimas; taisyklė R-MAT-COMPLEX-INSUL (data/rules/materials), „Pataisyti“ – Rules.fixes['mat.splitComplex']
    Paletės:                palettes(kind), palette(id), paletteForStyle(key), paletteForPack(id), resolve(palId, role),
                            styleOf(palId) (N.STYLES pavidalu), packOf(palId) (data/styles pavidalu)
    Moduliams:              facade.*  – fasado zonoms (agentas MC, core/facade.js): zones, zoneSlot, options, finish, palette
@@ -97,6 +98,16 @@
   const tileMM = (m) => tileOfRec(recOfMat(m)) || undefined;
   /** Lentos / dailylentės plotis mm (a-pbr.js pbrSpec, a-scan.js) arba 0. */
   const boardMM = (m) => boardOfRec(recOfMat(m));
+  /** Plytelių siūlė mm iš rašto (a-pbr.js tiles, a-scan.js scanTiles) arba undefined. */
+  const isTileTex = (m) => !!m && (m.tex === 'tile' || m.tex === 'marble');
+  const jointMM = (m) => {
+    if (isTileTex(m) && m.tileJoint != null) return +m.tileJoint; // produkto konfigūracija (kaip tileWH) – pirmenybė prieš raštą
+    const r = recOfMat(m);
+    return tileOfRec(r) && r.pattern.joint != null ? r.pattern.joint : undefined;
+  };
+  /** Eglutės lenta [plotis, ilgis] mm (a-pbr.js herring) arba undefined. */
+  const herringOfRec = (r) => (r && r.pattern && r.pattern.type === 'herringbone' && r.pattern.w && r.pattern.h && r.pbr.tex === 'herring' ? [r.pattern.w, r.pattern.h] : null);
+  const herringMM = (m) => herringOfRec(recOfMat(m)) || undefined;
   /** Skenuotas rinkinys: undefined – įrašo nėra (a-scan.js SCAN_PBR), null – tik procedūrinė, {set, tiles} arba {set, wx, wy, rot} (m). */
   function scanOf(m) {
     const r = recOfMat(m);
@@ -109,10 +120,12 @@
   }
   /** Tekstūrų podėlio rakto priedas (a-core.js tileKey): lentos plotis ir rinkinys, jei jis kitoks nei numatytasis pagal tex. */
   function keyExtra(m) {
+    const jm = isTileTex(m) ? jointMM(m) : undefined;
+    const j = jm != null && jm !== (m.tex === 'marble' ? 2 : 3) ? 'j' + jm : '';
     const r = recOfMat(m);
-    if (!r) return '';
-    const bw = boardOfRec(r);
-    return (bw ? 'b' + bw : '') + (r.pbr.set !== (DEFAULT_SET[r.pbr.tex] || null) ? '@' + (r.pbr.set || '-') : '');
+    if (!r) return j;
+    const bw = boardOfRec(r), hb = herringOfRec(r);
+    return (bw ? 'b' + bw : '') + (hb ? 'h' + hb[0] + 'x' + hb[1] : '') + j + (r.pbr.set !== (DEFAULT_SET[r.pbr.tex] || null) ? '@' + (r.pbr.set || '-') : '');
   }
 
   /* ================= Statyba ir kaina ================= */
@@ -142,31 +155,56 @@
   function layers(asm) {
     return ((asm && asm.layers) || []).map((L) => ({ layer: L, material: (L.material && byId.get(L.material)) || byLayer.get(L.mat) || null }));
   }
-  /* --- taisyklės (data/rules/materials/*.json): JSON duomenys, vertinami čia; core/rules.js gali skaityti tą patį formatą --- */
+  /* --- taisyklės (data/rules/materials/*.json): N.Core.Rules formatas; vertina core/rules.js, čia – tik faktai ir plonas kvietimas --- */
   const RULES = D.rules || [];
-  const pathGet = (o, p) => p.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o);
-  const matches = (cond, ctx) => Object.entries(cond || {}).every(([k, v]) => pathGet(ctx, k) === v);
-  /** Rinkinio patikra. opts.finish – išorės apdailos medžiaga (fasado zona), pakeičia „fin-out“ sluoksnį.
-      Grąžina {ok, level, violations: [{rule, level, text, a, b}]}; level 'block' – konfigūratorius neleidžia pasirinkti. */
+  // N.RULES_DATA.materials neregistruojama: Modulio A testas (tests/modulis-a.js) tikrina VISAS Rules.list() taisykles savo atvejais.
+  // Kol tai nesuderinta su MA, vertinama Rules.evaluate(RULES, faktai) – tas pats vertintojas, tik be bendro sąrašo.
+  /** Rinkinio faktai taisyklėms (sritis „assembly“). target = {asm, finish}: finish – išorės apdaila, pakeičia „fin-out“ sluoksnį. */
+  function assemblyFacts(target) {
+    const asm = (target && target.asm) || target || {}, fin = target && target.finish;
+    const L = layers(asm);
+    if (fin) {
+      const f = recOf(fin), i = L.findIndex((x) => x.layer.id === 'fin-out');
+      const e = { layer: { id: 'fin-out', name: f ? f.name : String(fin), k: 'fin', material: f ? f.id : null }, material: f };
+      if (i >= 0) L[i] = e; else L.unshift(e);
+    }
+    return {
+      id: asm.id || null, finish: fin || null,
+      layers: L.map(({ layer, material: m }) => ({
+        id: layer.id, name: layer.name || (m && m.name) || layer.id, k: layer.k || null, t: layer.t != null ? layer.t : null, material: m ? m.id : null,
+        code: m && m.build.price ? m.build.price.code : null, complex: !!(m && m.build.complex), insulation: layer.k === 'ins' || !!(m && m.build.insulation),
+      })),
+    };
+  }
+  /** „Pataisyti“: kompleksinė apdaila → dekoratyvinis tinkas (FAS-10), šiltinimas lieka sluoksniu (kaina nesidubliuoja). */
+  const SPLIT = 'MAT-PLASTER-EXT-W';
+  function fixSplit(target, v) {
+    if (!target) return false;
+    if (target.finish && (recOf(target.finish) || {}).build && recOf(target.finish).build.complex) { target.finish = SPLIT; return true; }
+    const L = target.asm && target.asm.layers, i = L ? L.findIndex((l) => l.id === (v && v.el && v.el.id)) : -1;
+    if (i >= 0) { L[i] = Object.assign({}, L[i], { material: SPLIT }); return true; }
+    return false;
+  }
+  function registerRules() {
+    const R = C.Rules;
+    if (!R || R.facts.assembly === assemblyFacts) return R || null;
+    R.facts.assembly = assemblyFacts;
+    R.fixes['mat.splitComplex'] = fixSplit;
+    return R;
+  }
+  registerRules();
+  /** Rinkinio patikra – N.Core.Rules.evaluate(medžiagų taisyklės, assemblyFacts({asm, finish})). Grąžina {ok, level, violations: [{rule, level, text, a, b, material, fix}]};
+      level 'block' – konfigūratorius neleidžia pasirinkti. Be core/rules.js – {ok: null, unavailable: true}. */
   function checkAssembly(asm, opts = {}) {
-    const L = layers(asm).map(({ layer, material }) => ({ layer, material }));
-    if (opts.finish) {
-      const f = recOf(opts.finish), i = L.findIndex((x) => x.layer.id === 'fin-out');
-      const entry = { layer: { id: 'fin-out', name: f ? f.name : String(opts.finish), k: 'fin', material: f ? f.id : null }, material: f };
-      if (i >= 0) L[i] = entry; else L.unshift(entry);
-    }
-    const ctx = (x) => Object.assign({}, x.layer, { build: (x.material && x.material.build) || {}, material: x.material ? x.material.id : null });
-    const violations = [];
-    for (const R of RULES) {
-      if (R.scope !== 'assembly' || R.kind !== 'excludes') continue;
-      const A = L.filter((x) => matches(R.if.layer, ctx(x)));
-      for (const a of A) {
-        const B = L.filter((x) => x !== a && matches(R.excludes.layer, ctx(x)));
-        if (B.length) violations.push({ rule: R.id, level: R.level, text: R.text, a: a.layer.id, b: B.map((x) => x.layer.id), material: a.material && a.material.id, fix: R.fix || null });
-      }
-    }
-    const level = violations.some((v) => v.level === 'block') ? 'block' : violations.length ? 'warn' : null;
-    return { ok: !violations.length, level, violations };
+    const R = registerRules();
+    if (!R) return { ok: null, level: null, violations: [], unavailable: true };
+    const F = assemblyFacts({ asm, finish: opts.finish || null });
+    const res = { facts: F, violations: R.evaluate(RULES.filter((r) => r.scope === 'assembly'), F) };
+    const V = res.violations.map((v) => ({
+      rule: v.id, level: v.level, text: v.msg, a: v.el && v.el.id, material: v.el && v.el.material, fix: v.fix,
+      b: res.facts.layers.filter((l) => l.k === 'ins' && l.id !== (v.el && v.el.id)).map((l) => l.id),
+    }));
+    return { ok: !V.length, level: V.some((v) => v.level === 'block') ? 'block' : V.length ? 'warn' : null, violations: V };
   }
 
   /* ================= Paletės ================= */
@@ -268,8 +306,8 @@
   C.materials = {
     count: D.materials.length, sets: D.sets, rules: RULES,
     all, get, ofLegacy, legacyOf, forSlot, slots: slotList, roles, coverage,
-    pbr, tileMM, boardMM, scanOf, keyExtra,
-    build, pricePerM2, priceLines, layers, checkAssembly,
+    pbr, tileMM, boardMM, jointMM, herringMM, scanOf, keyExtra,
+    build, pricePerM2, priceLines, layers, checkAssembly, assemblyFacts,
     palettes, palette, paletteForStyle, paletteForPack, resolve, styleOf, packOf,
     facade, product,
   };

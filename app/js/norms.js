@@ -448,8 +448,9 @@
     if (p.roof.exposed === 'terrace') {
       N.groundLevels(p).forEach((i) => {
         if (i === top) return;
-        const ex = N.coverRects(N.levelPolys(p, i), N.levelPolys(p, i + 1));
-        const a = ex.reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
+        // V2-E9: terasos plotas – ta pati atvira dalis kaip 3D ir sąmatoje (N.RoofGeo.exposed; be patalpų po atskirais stogais)
+        const E = N.RoofGeo && N.RoofGeo.exposed ? N.RoofGeo.exposed(p, i)[0] : null;
+        const a = E ? E.area : N.coverRects(N.levelPolys(p, i), N.levelPolys(p, i + 1)).reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
         if (a < 2) return;
         const exit = levelOpenings(p, i + 1).some((x) => x.ext && (x.o.kind === 'door' || (N.WIN_STYLES[x.o.style] || {}).floor));
         if (!exit) add('įspėjimas', 'teraccess', 'Į terasą nėra išėjimo', `Ant ${N.levelName(i).toLowerCase()} stogo yra ${f1(a)} m² terasa, bet iš ${N.levelName(i + 1).toLowerCase()} į ją neišeinama.`, 'Pridėkite lauko duris ar langą iki grindų (pvz., HST) į terasos pusę.', i + 1);
@@ -1383,7 +1384,7 @@
       'Dujiniam ar granulių katilui reikia pakankamai erdvios patalpos prie išorinės sienos – orui įtekėti ir dūmtraukiui.'],
     ['Dūmtraukis ir kuras', ['chimney'], `${GSPR} 38.3 p. (židiniai, krosnys, jų dūmtraukiai ir šildymo prietaisai neturi kelti gaisro pavojaus); išsamiau – Bendrosios gaisrinės saugos taisyklės`, (p) => ['INZ-22', 'INZ-33'].includes((p.utilities || {}).heat),
       'Katilui reikia tinkamo dūmtraukio, o granulėms – vietos kurui laikyti.'],
-    ['Konstrukcijos – patikrinti konstruktoriui', ['str-lintel', 'str-span', 'str-offset'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1992-1-1, LST EN 1995-1-1, LST EN 1996-1-1, LST EN 845-2, LST EN 1168; ribos – data/rules/structure (prielaida, tikslinama)', () => true,
+    ['Konstrukcijos – patikrinti konstruktoriui', ['str-lintel', 'str-span', 'str-offset', 'str-beam'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1992-1-1, LST EN 1995-1-1, LST EN 1996-1-1, LST EN 845-2, LST EN 1168; ribos – data/rules/structure (prielaida, tikslinama)', () => true,
       'Paprasta patikra, ne skaičiavimas: ar sąramos turi pakankamai atramos, ar perdangos tarpatramis neviršija tipinio jos tipui ir storiui, ar viršutinė laikanti siena remiasi į apatinę ir ar vamzdžiai nekerta sijų ar sąramų. Kiekvieną radinį turi įvertinti konstruktorius.'],
     ['Vamzdžiai ir ortakiai per sijas ir sąramas', ['str-mep'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1995-1-1 (medinių sijų susilpninimas), LST EN 845-2 (sąramos); ribos – data/rules/structure (prielaida, tikslinama)', () => true,
       'Vamzdis ar ortakis, prakirstas per medinę siją ar sąramą, ją susilpnina. Tikriname inžinerinių tinklų trasas, kai inžineriniai planai sugeneruoti; kiekvieną susikirtimą turi įvertinti konstruktorius.'],

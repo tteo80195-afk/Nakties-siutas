@@ -49,3 +49,35 @@ D.slabs, D.takeoff, D.cost / D.energy / D.norms suskaičiuojami, tingumas ir tal
 - Architekto tikslas „pilnas derive ≤ 150 ms“: vidurkis 107 ms, bet mansarda-130 – 460 ms (sąmata + normos + inžinerija); greitinti E4 metu (kiekiai iš takeoff, be pilno estimate).
 - `D.rooms.volume` neįtrauktas (tūriui reikia lubų aukščio po šlaitu – kai bus vienas šaltinis, energy/roomHeights).
 - `D.facade` – kai MC įkels `N.Core.facade`.
+
+## E4 greitis (S3, 2026-12-14 popietė)
+
+**Kur eina laikas** (mansarda-130, Chrome profiliuotojas, be įterpimo – `--no-turbo-inlining`): ~70 % – `D.takeoff` → `mep` →
+`Eng.quantities` → `Eng.generate` (laikinas inžinerijos planas sąmatai: ortakių trasos pastogėje `atticTree`, apšvietimo „Pataisyti“
+`luxRoomFix`), likusi dalis – normos (`roomChecks` / `roomHeights`), plotai (dalis < 1,6 m), `slabBays` (core/structure.js).
+Sąmata dukart neskaičiuojama: `Eng.generate` – vieną kartą (laikina talpykla pagal `Eng.sig`), `levelGeom` ir `areas` – jau atsimenami pagal `_rev`.
+Pasikartojantis darbas buvo smulkesniu lygiu:
+
+| Vieta | Buvo | Dabar |
+|---|---|---|
+| `N.topLevel` (model.js) | kiekvienam kvietimui – `levelPolys` visiems aukštams (masyvai); kviečiama ~50 000 kartų (`N.Attic.info` → `keyOf` kiekviename `ceilAt` / `under` taške) | vienas praėjimas su `some`, be masyvų – tas pats rezultatas |
+| `atticTree` (engineering.js) | bazinis kainų tinklelis (patalpos, pertvaros, tarpas iki šlaito; ~25 000 langelių × `inPoly` + `Attic.under`) – du kartus (tiekiamo ir šalinamo oro medžiai) | vieną kartą vienam generavimui, kitų trasų priedai – kopijai |
+| `luxRoomFix` → `cur()` | `Eng.lux(p, d)` visoms patalpoms, tada `find` – kiekvienam pridėtam šviestuvui | `luxOne` tik tai patalpai (Eng.lux – tie patys objektai) |
+| `luxRoomFix` → `pick` | kiekvienai vietai – visi tikrinimo taškai | ribojimas: kai `round(worst/20)·1e4 − 402 > best.sc`, vieta laimėti nebegali – nutraukiama (rezultatas tas pats) |
+| `N.fmtN` (estimate.js) | `Number.toLocaleString` kiekvienam kvietimui (naujas formatuotojas; tūkstančiai kiekių pagrindų) | `Intl.NumberFormat` atsimenamas pagal kalbą ir skaitmenis – tas pats tekstas |
+
+**Laikai** (pilnas D be P50/P90, kiekvienam šablonui mažiausias iš 3 šviežių kopijų; tas pats kodas, tik 3 failai grąžinti „prieš“
+kopijoje, paleista pakaitomis; mašinos apkrova 20–25 / 4 branduoliai – kiti agentai):
+
+| | 29 šablonų vidurkis | ilgiausias | mansarda-130 |
+|---|---|---|---|
+| Prieš | 143–182 ms | 354–520 ms | 281–362 ms |
+| Po | 78–117 ms | 148–313 ms | 148–234 ms |
+
+v2-derive.js laiko patikra (vid. ≤ 150 ms, ilgiausias ≤ 300 ms, apkrovos daugiklis 1–3 iš kalibravimo ciklo): vid. 78 ms, ilgiausias 148 ms (pusantro-160), daugiklis 1,34.
+
+**Kiekiai nepasikeitė:** `golden.js --check` 29/29 be skirtumų (ir „prieš“ kopijai – 29/29); papildomai visų 29 šablonų
+`Eng.generate` rezultatas, `Eng.lux`, `N.topLevel` ir visos sąmatos eilutės su pagrindimo tekstais (md5, deterministinis `Math.random`) – identiški prieš ir po.
+
+**Toliau (ne mano failai):** `slabBays` (core/structure.js, S1) – ~10 % mansardoje; `nf` / `B()` pagrindimo tekstų kūrimas core/takeoff.js (S5) –
+juos galima kurti tingiai; `N.Attic.info` → `keyOf` (attic.js) kiekviename taške kuria eilutę – pakaktų kartą vienam `Eng.generate` / `roomHeights` iškvietimui.

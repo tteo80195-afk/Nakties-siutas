@@ -13,6 +13,7 @@
      D.energy   – N.Norms.energy(p)
      D.site     – N.Core.site.derive(p, { foot0, built }) – tie patys įėjimai kaip sąmatoje (core/site.js)
      D.points   – N.Core.points(p): virtuvės modulių inžineriniai taškai (plautuvė – šaltas, karštas vanduo, nuotekos; core/products.js)
+     D.roofs    – N.Core.roofs.list(p): stogų įrašai { id, kind, level, … } (core/roofs.js, E3)
      D.facade   – N.Core.facade(p), jei modulis įkeltas (kitaip null)
    D.refresh(k?) – pamiršta dalį k (ar visas), pvz. kai kainos ar 3D stogo langai pasikeitė nedidinant _rev.
    N.Core.derive.invalidate(p) – pamiršta visą p D. Taisyklė: naujas UI kodas plotų, kiekių, kainų ir normų nebeskaičiuoja – skaito D.
@@ -83,6 +84,7 @@
       return Core.site.derive(p, { foot0: l0 ? l0.axis : 0, built: A.axis > 0 });
     },
     points: (p) => (typeof Core.points === 'function' ? Core.points(p) : []), // Modulis A: inžineriniai taškai iš produktų (core/products.js N.Core.points)
+    roofs: (p) => (Core.roofs && has(Core.roofs, 'list') ? Core.roofs.list(p) : []), // E3: stogai (core/roofs.js N.Core.roofs.list)
     facade: (p) => (typeof Core.facade === 'function' ? Core.facade(p) : Core.facade && has(Core.facade, 'derive') ? Core.facade.derive(p) : null),
   };
 

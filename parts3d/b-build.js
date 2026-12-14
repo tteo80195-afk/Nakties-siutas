@@ -150,6 +150,7 @@
       const plM = PZ ? (PZ.mat ? matOf(PZ.mat, { overlay: true }) : plain(PZ.color, { roughness: 0.85 })) : null;
       const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
       const n = [-u[1], u[0]];
+      const oN = fSpan ? FZ.outward(p, li, w) : null, sgOut = oN ? (oN[0] * n[0] + oN[1] * n[1] > 0 ? 1 : -1) : 0; // išorinė pusė
       const t = w.t;
       const hcm = w.ext ? L.height + L.slab : L.height;
       const mid = [w.a[0] + u[0] * Lw / 2, w.a[1] + u[1] * Lw / 2];
@@ -216,7 +217,8 @@
             // matoma fasado dalis (N.Core.facade.faceSpan): zona neužeina ant gretimos sienos ir į vidinius kampus
             const s0 = pc.s0, s1 = pc.s1;
             if (sa != null) { pc.s0 = sa; pc.s1 = sb; }
-            if (fSpan) { pc.s0 = Math.max(pc.s0, fSpan.s0); pc.s1 = Math.min(pc.s1, fSpan.s1); }
+            const sp = fSpan && (sg === sgOut ? fSpan : { s0: 0, s1: Lw }); // vidinė pusė be patalpos (niša, terasa) – tik iki sienos galų
+            if (sp) { pc.s0 = Math.max(pc.s0, sp.s0); pc.s1 = Math.min(pc.s1, sp.s1); }
             if (pc.s1 - pc.s0 > 0.3) {
               if (plExt > 0) { qf(y0, Math.min(y1, plExt), plM, { stage: 'found', level: 0, part: 'plinth', baseY: M(z0), zone: 'plinth' }); y0 = Math.max(y0, plExt); }
               if (y1 > y0) qf(y0, y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0), zone: zRole });

@@ -31,13 +31,13 @@ function dataChecks() {
   const w = {};
   new Function('window', fs.readFileSync(path.join(APP, 'js/core/assemblies-data.js'), 'utf8'))(w);
   chk(JSON.stringify(canon(json)) === JSON.stringify(canon(w.N.Core.ASSEMBLIES)), 'data/assemblies/*.json ir app/js/core/assemblies-data.js identiški (node tools/assemblies-gen.js)');
-  const ids = Object.keys(json).sort();
-  chk(ids.join() === 'ASM-EXT-SIE01,ASM-EXT-SIE02,ASM-EXT-SIE03,ASM-EXT-SIE04,ASM-INT-GK100,ASM-INT-SIL175', 'pradiniai 6 rinkiniai: ' + ids.join(', '));
+  const all = Object.keys(json).sort(), ids = all.filter((i) => json[i].kind === 'wall'); // E9 prideda stogų rinkinius (ASM-ROOF-*, tests/v2-stogai.js)
+  chk(ids.join() === 'ASM-EXT-SIE01,ASM-EXT-SIE02,ASM-EXT-SIE03,ASM-EXT-SIE04,ASM-INT-GK100,ASM-INT-SIL175', 'pradiniai 6 sienų rinkiniai: ' + ids.join(', ') + (all.length > ids.length ? ` (+ kiti: ${all.filter((i) => !ids.includes(i)).join(', ')})` : ''));
   const sum = (a) => a.layers.reduce((s, l) => s + l.t, 0);
   const sums = ids.map((id) => id + ' ' + sum(json[id]) + ' mm');
   chk(ids.filter((i) => /EXT/.test(i)).every((i) => sum(json[i]) === 400) && sum(json['ASM-INT-GK100']) === 120 && sum(json['ASM-INT-SIL175']) === 205, 'Σ sluoksnių: ' + sums.join(', '));
   chk(['SIE-01', 'SIE-02', 'SIE-03', 'SIE-04'].every((s) => ids.some((i) => json[i].role === 'ext' && json[i].structure === s)), 'išorinės – po vieną kiekvienai N.STRUCTURES konstrukcijai (SIE-01…04)');
-  chk(ids.every((i) => json[i].fit && json[i].layers.some((l) => l.id === json[i].fit) && json[i].layers.every((l) => l.id && l.name && typeof l.t === 'number')), 'kiekvienas rinkinys turi fit sluoksnį, sluoksniai – id, name, t (mm)');
+  chk(all.every((i) => json[i].fit && json[i].layers.some((l) => l.id === json[i].fit) && json[i].layers.every((l) => l.id && l.name && typeof l.t === 'number')), 'kiekvienas rinkinys turi fit sluoksnį, sluoksniai – id, name, t (mm)');
   const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8'), at = (s) => html.indexOf(s);
   const order = ['js/core/assemblies-data.js', 'js/core/schema.js', 'js/core/walls.js', 'js/core/migrate.js'];
   chk(order.every((s) => at(s) > 0 && at(s) < at('js/model.js')), 'index.html: ' + order.map((s) => s.slice(8)).join(', ') + ' įkeliami prieš model.js');

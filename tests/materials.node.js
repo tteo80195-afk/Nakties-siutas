@@ -34,9 +34,11 @@ const TABLE = [
   // nevizualinės: €/m² už 5 cm
   ['MAT-EPS-031', 'layer', null, 'SIL-01', 6.3], ['MAT-WOOL-035', 'layer', null, 'SIL-02', 9.0], ['MAT-PIR-022', 'layer', null, 'SIL-03', 11.0],
 ];
-// V2-E8 (agentas S4, app/js/site-prices.js) lauko dangas perkėlė į kainų lentelės lapą „Aplinka“; medžiaga naudoja tą patį kodą kaip N.MAT
-// (viena kaina sąmatoje). Dokumento kodas (lapas „Katalogas“) ir jo €/m² tikrinami toliau – lentelė lieka teisinga.
-const E8 = { 'MAT-PAV-BLOCK': ['DNG-01', 27], 'MAT-GRAVEL': ['DNG-04', 16], 'MAT-LAWN': ['AUG-05', 3.5], 'MAT-DECK-COMP': ['TER-01', 67] };
+// Lauko dangos: vienintelis šaltinis – kainų lentelės lapas „Aplinka“ (V2-E8, app/js/site-prices.js; koordinatoriaus sprendimas,
+// CEDREO.md). Dokumento APL-* lentelė – tik pavyzdys: jos kodai tikrinami tik kaip „nukrypimas įrašytas“ (build.note), nekrenta.
+// Medžiagos kodas = N.MAT kodas (lapo „Aplinka“), €/m² = PriceBook to kodo.
+const E8 = new Set(['MAT-PAV-BLOCK', 'MAT-GRAVEL', 'MAT-LAWN', 'MAT-DECK-COMP']);
+const e8info = [];
 // mastelis ir raštas, mm (dokumento stulpeliai „Mastelis“, „Raštas“)
 const SCALE = {
   'MAT-FLR-OAK-1S': [[1800, 1800], { type: 'boards', w: 180, h: 1800 }], 'MAT-FLR-OAK-HB': [null, { type: 'herringbone', w: 110, h: 660 }], 'MAT-FLR-OAK-6S': [[1800, 1800], { w: 180, h: 1092 }],
@@ -69,7 +71,7 @@ for (const [id] of TABLE) chk(byId.has(id) && byId.get(id).sample === true && !b
 chk(validate(schema, Object.assign({}, hand[0], { slots: ['nėra'], source: { license: 'GPL', name: 'x' } })).length >= 2, 'schemos tikrintuvas atmeta blogą lizdą ir licenciją');
 
 /* ---------- 2. JSON = JS kopija ---------- */
-const N = gen.loadApp(['core/materials-data.js', 'core/materials.js']);
+const N = gen.loadApp(['core/rules.js', 'core/materials-data.js', 'core/materials.js']);
 const MD = N.Core.MATERIALS_DATA, M = N.Core.materials;
 const canon = (o) => JSON.parse(JSON.stringify(o));
 chk(JSON.stringify(canon(recs)) === JSON.stringify(canon(MD.materials)), 'data/materials/*.json + legacy/*.json = app/js/core/materials-data.js (node tools/materials-gen.js)');
@@ -109,13 +111,21 @@ for (const [id, slots, set, code, eur] of TABLE) {
   const r = byId.get(id);
   if (!r) continue;
   const u = PB.unit(code, 1).t, got = M.pricePerM2(id);
-  const [rc, re] = E8[id] || [code, eur];
-  chk(r.build.price && r.build.price.code === rc, id + ': kodas ' + rc + (E8[id] ? ` (V2-E8; dokumente ${code})` : ''), r.build.price);
-  chk(Math.abs(u - eur) < 0.005, `${id}: kainų lentelė ${code} (m + d) = ${eur} €/m² (dokumentas)`, u);
-  chk(got != null && Math.abs(got - re) < 0.005 && Math.abs(got - PB.unit(rc, 1).t) < 1e-9, `${id}: pricePerM2 = PriceBook ${rc} = ${re}`, got);
+  if (E8.has(id)) {
+    const m = N.MAT[r.legacyId], rc = r.build.price && r.build.price.code;
+    chk(m && rc === m.price && /^(DNG|TER|AUG)-/.test(rc), `${id}: kodas = N.MAT ${r.legacyId} (lapas „Aplinka“)`, [rc, m && m.price]);
+    chk(got != null && Math.abs(got - PB.unit(rc, r.build.price.mult).t) < 1e-9, `${id}: pricePerM2 = PriceBook ${rc}`, got);
+    chk(new RegExp('dokumento lentelėje – ' + code).test(r.build.note || ''), `${id}: nukrypimas nuo dokumento kodo ${code} įrašytas build.note`, r.build.note);
+    e8info.push(`${id} ${rc} ${Math.round(got * 100) / 100} (dok. ${code} ${eur})`);
+    if (got != null) tableOk++;
+  } else {
+    chk(r.build.price && r.build.price.code === code, id + ': kodas ' + code, r.build.price);
+    chk(Math.abs(u - eur) < 0.005, `${id}: kainų lentelė ${code} (m + d) = ${eur} €/m² (dokumentas)`, u);
+    chk(got != null && Math.abs(got - eur) < 0.005 && Math.abs(got - u) < 1e-9, `${id}: pricePerM2 = PriceBook = ${eur}`, got);
+    if (Math.abs(got - eur) < 0.005 && Math.abs(u - eur) < 0.005) tableOk++;
+  }
   chk(JSON.stringify(r.slots) === JSON.stringify(slots.split(',')), id + ': lizdai ' + slots, r.slots);
   chk(r.pbr.set === set, id + ': PBR rinkinys ' + (set || 'proced.'), r.pbr.set);
-  if (Math.abs(got - re) < 0.005 && Math.abs(u - eur) < 0.005) tableOk++;
   const sc = SCALE[id];
   if (sc) {
     chk(JSON.stringify(r.pbr.realSize) === JSON.stringify(sc[0]), id + ': mastelis ' + JSON.stringify(sc[0]) + ' mm', r.pbr.realSize);
@@ -162,6 +172,16 @@ chk(!cc.ok && cc.level === 'block' && cc.violations[0].a === 'fin-out' && cc.vio
 chk(M.checkAssembly({ layers: [custom.layers[0], custom.layers[2]] }).ok, 'kompleksinė be atskiro šiltinimo – leidžiama');
 chk(M.checkAssembly({ layers: [{ id: 'fin-out', material: 'MAT-PLASTER-EXT-W', k: 'fin' }, custom.layers[1], custom.layers[2]] }).ok, 'FAS-10 + SIL-* sluoksnis – leidžiama (kaina nesidubliuoja)');
 chk(M.facade.check(ASM['ASM-EXT-SIE01'], 'MAT-N-FAC-WOOL-WHITE').level === 'block', 'FAS-12 (tinkas ant vatos) + rinkinio šiltinimas → block');
+// taisyklę vertina core/rules.js (N.Core.Rules.evaluate), „Pataisyti“ – Rules.fix (registras fixes['mat.splitComplex'])
+const RL = N.Core.Rules, MR = MD.rules.filter((r) => r.scope === 'assembly');
+chk(RL && MR.length === 1 && MR[0].id === 'R-MAT-COMPLEX-INSUL' && MR[0].assert && MR[0].fix.action === 'mat.splitComplex', 'R-MAT-COMPLEX-INSUL – N.Core.Rules formatas (assert, fix.action)');
+const tgt = { asm: ASM['ASM-EXT-SIE01'], finish: 'MAT-PLASTER-EPS' };
+const v0 = RL.evaluate(MR, M.assemblyFacts(tgt))[0];
+chk(v0 && v0.id === 'R-MAT-COMPLEX-INSUL' && v0.level === 'block' && /FAS-01/.test(v0.msg), 'Rules.evaluate: pažeidimas su pranešimu', v0);
+chk(v0 && RL.fix(v0, tgt) && tgt.finish === 'MAT-PLASTER-EXT-W' && !RL.evaluate(MR, M.assemblyFacts(tgt)).length, '„Pataisyti“: FAS-01 → FAS-10 (MAT-PLASTER-EXT-W), rinkinys leidžiamas', tgt.finish);
+const tg2 = { asm: JSON.parse(JSON.stringify(custom)) }, v2 = RL.evaluate(MR, M.assemblyFacts(tg2))[0];
+chk(v2 && RL.fix(v2, tg2) && M.checkAssembly(tg2.asm).ok, '„Pataisyti“ sluoksnyje: kompleksinė → FAS-10');
+chk(!RL.list().some((r) => r.id === 'R-MAT-COMPLEX-INSUL'), 'medžiagų taisyklė neįdėta į bendrą Rules.list() (laukia MA sutikimo, tests/modulis-a.js)');
 
 /* ---------- 7. lizdai ir paletės ---------- */
 const SL = M.slots().map((s) => s.id);
@@ -212,7 +232,7 @@ for (const r of generated) if (r.pattern && r.pattern.type === 'tiles') { const 
 
 const nGen = generated.length, nHand = hand.length;
 const summary = `${recs.length} medžiagos (${nHand} rankinės: ${TABLE.length} pavyzdinės + ${nHand - TABLE.length} produktų apdailos; ${nGen} sugeneruotos iš N.MAT), schemos klaidų ${schemaErrs}; ` +
-  `N.MAT ${mat.length}/${mat.length} su atitikmeniu (trūksta ${cov.missing.length}), kaina = N.MAT ${consist}; €/m² lentelė ${tableOk}/${TABLE.length} = PriceBook (${Object.keys(E8).length} lauko dangos – lapo „Aplinka“ kodai, V2-E8), visi ${allPriced} kodai kainyne; ` +
+  `N.MAT ${mat.length}/${mat.length} su atitikmeniu (trūksta ${cov.missing.length}), kaina = N.MAT ${consist}; €/m² lentelė ${tableOk}/${TABLE.length} = PriceBook (lauko dangos – lapo „Aplinka“ kodai: ${e8info.join(', ')}), visi ${allPriced} kodai kainyne; ` +
   `licencijos ${Object.entries(lic).map(([k, v]) => k + ' ' + v).join(', ')}; R-MAT-COMPLEX-INSUL atmesta ${rejected}, leista ${accepted}; ${styles.length} stilių + ${packs.length} paketų paletės; ${checks} patikrų`;
 console.log(fails.length ? `MEDŽIAGOS (node) NEPAVYKO ${fails.length}/${checks}:\n  ` + fails.slice(0, 25).join('\n  ') + '\n' + summary : 'MEDŽIAGOS (node) OK – ' + summary);
 process.exit(fails.length ? 1 : 0);

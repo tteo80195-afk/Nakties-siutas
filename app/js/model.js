@@ -383,8 +383,13 @@
 
   /** Aukščiausias aukštas, turintis patalpų. */
   N.topLevel = (p) => {
-    const ids = p.levels.map((l) => l.idx).filter((i) => i >= 0 && N.levelPolys(p, i).length).sort((a, b) => b - a);
-    return ids.length ? ids[0] : 0;
+    // E4 (S3): tas pats rezultatas be masyvų kūrimo (kviečiama dešimtis tūkstančių kartų: N.Attic.info → keyOf kiekviename taške)
+    let best = null;
+    for (const l of p.levels) {
+      const i = l.idx;
+      if (i >= 0 && (best == null || i > best) && p.rooms.some((r) => r.level === i && !N.isOutdoor(r) && r.pts.length >= 3)) best = i;
+    }
+    return best == null ? 0 : best;
   };
   N.groundLevels = (p) => p.levels.map((l) => l.idx).filter((i) => i >= 0 && N.levelPolys(p, i).length).sort((a, b) => a - b);
 

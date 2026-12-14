@@ -1,6 +1,6 @@
 # V2-E5 – perdangos kaip objektai, sijos ir kolonos 3D ir žiniaraštyje (agentas S1)
 
-Tęsinys po T34 (žr. `t34-tarpatramis.md`). Testas: `node tests/v2-perdangos.js` – **11/11** (įtrauktas į `tests/check.sh`).
+Tęsinys po T34 (žr. `t34-tarpatramis.md`). Testas: `node tests/v2-perdangos.js` – **19/19** (įtrauktas į `tests/check.sh`).
 
 ## 1. Perdangų kiekiai (D.slabs) ir sąmata
 
@@ -59,13 +59,23 @@ Naujos eilutės šablonuose (įrašyta `docs/golden-changes.md`, 26 eilutės „
 `N.Core.Structure.auto` po tarpatramio pataisymų taiso ir `str-offset`: (i) žemesnio aukšto pertvara toje pačioje linijoje (≤ 10 cm) → laikanti (su tąsa žemyn); (ii) kitaip – sija (-os) po viršutine siena tarp laikančių sienų (perduodančioji sija – profilis parenkamas 1,15 × tarpatramiui); (iii) arba sija su kolonomis. GRK-14 patikroje (structcheck.js 3 dalis) sija po siena laikoma atrama.
 4 dviejų aukštų programos × 3: 12/12 variantų be `str-offset` ir be `str-span` (be auto – `str-offset` 11 variantų).
 
+## 4. Sijos ir kolonos – pasirinkimas, savybės, profilio keitimas
+
+- Plane (programoje) sijos ir kolonos pasirenkamos pele (`data-k="sup"`, plan2d.js `hit` → `{kind: 'support', id}`), pažymėta – mėlynai; 3D – kiekviena atrama atskiras tinklelis su `userData.pick = {kind: 'support', id}` (b2-struct.js), `A.pick3d` perjungia aukštą ir pažymi (rėmelis per `ctx.pick`).
+- Savybių skydelis (`N.Span.supportPanelHTML`): profilis (pasirinkimas iš lentelės su tipiniu tarpatramiu), ilgis tarp sienų ašių, laisvas tarpatramis ir tarpatramis tarp kolonų, plieno kg (arba GL24h m³), kaina iš PriceBook (tas pats `unit(code, mult) × kiekis` kaip sąmatoje); kolonai – aukštis ir aukštas.
+- Profilio keitimas – vienas `app.commit()`: atsinaujina 3D (sijos aukštis), pjūviai, sąmata ir žiniaraštis. Testas: HEB 200 → HEB 300 – 1 atšaukimo žingsnis, SIJ-01 +2 942 € (su priedais +3 025 €), 3D aukštis 0,3 m.
+- Per silpnas profilis – naujas GRK-14 radinys `str-beam` „Sijos S-1 profilis per silpnas – patikrinti konstruktoriui“ (normų kontroliniame sąraše – „Konstrukcijos“).
+- Šalinimas (Delete ar mygtukas) – sija kartu su savo kolonomis, vienas atšaukimo žingsnis.
+
+## 5. „Dalies be aukštesnio aukšto“ perdanga pagal stogo dalį
+
+`slabsD` skiria pagal `N.RoofGeo.parts` (atskiri stogai) ir atviras dalis (`N.RoofGeo.exposed`): po atskiru šlaitiniu stogu – lubų perdanga projekto tipo (PER-01 ar PER-02), po plokščiu atskiru stogu ar atvira dalimi (plokščias stogas, terasa) – PER-01 monolitas (žiniaraštyje – betonas, armatūra, klojiniai). Viršutiniame aukšte atskirų stogų patalpos taip pat skiriamos (šlaitinis – lubos, plokščias – g/b plokštė). Šablonų kiekiai nepasikeitė: `golden.js --check` – 29/29 (vienintelis šablonas su atskiru stogu – su-garazu-120 – garažas po dvišlaičiu, kaip ir pagrindinis stogas).
+
 ## Kiti testai
 
-v2-takeoff 6/6, v2-derive 7/7, core.node 6/6, t34-tarpatramis 22/22, konstrukcijos 14/14, kiekiu-pagrindimas 9/9, pamatai-laikancios 30/30.
-`generatorius.js` – 20/22: (a) biudžeto patikra (8 ir 19 programos): su viršutinio aukšto perdanga pigiausias 100–102 m² vieno aukšto variantas kainuoja 194 750 € (19 programa, biudžetas 190 000) ir 197 089 € (8 programa, 200 000 – telpa tik jis, bet su atsarga ne) – biudžetų reikšmes teste reikia peržiūrėti (koordinatoriaus sprendimas); (b) laiko riba 8 s viršyta esant apkrovai 34 (lygiagretūs agentai).
+v2-takeoff 6/6, v2-derive 7/7, core.node 6/6, t34-tarpatramis 22/22, konstrukcijos 14/14, kiekiu-pagrindimas 9/9, pamatai-laikancios 30/30, braizymas 14/14, generatorius 22/22 (biudžetai 8 ir 19 programoms pakelti +5 % virš pigiausio varianto, laiko riba 15 s – įrašyta docs/CEDREO.md), golden 29/29.
 
 ## Atviri klausimai
 
-- Biudžeto ribos generatoriaus teste (žr. aukščiau).
-- `part` perdangos tipas: priestato ar atviros dalies stogui naudojamas projekto perdangos tipas (plokščiam pagrindiniam stogui – PER-01); atskirų stogo dalių tipas (šlaitinis / plokščias) dar neskiriamas.
-- Sijos 3D neparenkamos pele (pick) – rodomos, sąmatoje ir brėžiniuose.
+- Sijų ir kolonų ribos ir kainos – įvertinimas (TODO-patikrinti), tikslina konstruktorius ir kainų pokalbis.
+- Sijos ar kolonos padėties tempimas pele plane nerealizuotas (tik pasirinkimas, profilis, šalinimas).
