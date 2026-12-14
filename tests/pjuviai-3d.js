@@ -5,7 +5,7 @@ const srv = http.createServer((q, s) => {
   let p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
   if (p.endsWith('/')) p += 'index.html';
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); });
-}).listen(8156);
+}).listen(0);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
@@ -13,7 +13,7 @@ const srv = http.createServer((q, s) => {
   pg.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
   pg.on('pageerror', (e) => errs.push('PAGEERR: ' + e.message + '\n' + e.stack));
   // Fasadų ir pjūvių brėžiniai (drawings.js) prieš 3D modelį (parts3d) – du nepriklausomi geometrijos keliai.
-  await pg.goto('http://localhost:8156/');
+  await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.waitForTimeout(2500);
   const ids = await pg.evaluate(() => N.TEMPLATES.map((t) => t.id));
   const rows = [];

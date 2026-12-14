@@ -9,13 +9,13 @@ const srv = http.createServer((q, s) => {
   if (p.endsWith('/')) p += 'index.html';
   if (alt && p.endsWith('js/view3d.js')) { s.writeHead(200, { 'Content-Type': 'text/javascript' }); return s.end(alt); }
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); });
-}).listen(8163);
+}).listen(0);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const pg = await b.newPage({ viewport: { width: 1200, height: 800 } });
   const errs = [];
   pg.on('pageerror', (e) => errs.push(e.message));
-  await pg.goto('http://localhost:8163/');
+  await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.waitForTimeout(2500);
   const r = await pg.evaluate(async () => {
     const G = N.G, out = [];

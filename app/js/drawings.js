@@ -2355,7 +2355,7 @@
     if (pMin < Hroom - 1) cand.push(pMin);
     if (tH > 0 && tH < Math.min(Hroom, topMax) - 1) cand.push(tH);
     if (its.some((x) => !x.side && /^kitchen|island/.test(x.c.model))) cand.push(90, ...(its.some((x) => !x.side && x.c.model === 'kitchen') ? [145] : []));
-    if (its.some((x) => !x.side && x.c.km === 'top')) cand.push(...its.filter((x) => !x.side && x.c.km === 'top').map((x) => (x.it.z != null ? x.it.z : x.c.z || 87) + (N.itemDims(x.it).h || 3)));
+    if (its.some((x) => !x.side && ['base', 'drawer', 'sink', 'dish', 'hob', 'corner'].includes(x.c.km))) cand.push(90); // stalviršio viršus (kitchen.js: 87 + 3)
     its.filter((x) => !x.side && x.c.km === 'upper').slice(0, 1).forEach((x) => { const zz = x.it.z != null ? x.it.z : x.c.z; cand.push(zz, zz + N.itemDims(x.it).h); });
     const tkV = [];
     cand.forEach((z) => { if (!tkV.some((v) => Math.abs(v - z) < out.u(3.4))) tkV.push(z); });

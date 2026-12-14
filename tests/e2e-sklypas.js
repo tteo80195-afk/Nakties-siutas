@@ -5,14 +5,14 @@ const srv = http.createServer((q, s) => {
   let p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
   if (p.endsWith('/')) p += 'index.html';
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); });
-}).listen(8142);
+}).listen(0);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = [];
   pg.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
   pg.on('pageerror', (e) => errs.push('PAGEERR: ' + e.message + '\n' + e.stack));
-  await pg.goto('http://localhost:8142/');
+  await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.waitForTimeout(1500);
   let actions = 0; const log = [];
   const act = (w) => { actions++; log.push(w); };

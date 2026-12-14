@@ -6,13 +6,13 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
 const REP = path.join(__dirname, '..', 'docs', 'reports');
-const PORT = 8134;
+let PORT = +(process.env.PORT || 0); // 0 – laisvas prievadas (lygiagretūs testai nesusiduria)
 const TPLS = (process.argv[2] || 'seimos-100,kubas-160,l-150').split(',');
 const srv = http.createServer((q, s) => {
   let p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
   if (p.endsWith('/')) p += 'index.html';
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); });
-}).listen(PORT);
+}).listen(PORT, () => { PORT = srv.address().port; });
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });

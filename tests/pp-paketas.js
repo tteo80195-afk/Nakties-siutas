@@ -5,16 +5,16 @@
    (3) aiškinamajame rašte yra kiekvienas reglamento / atstumų radinys (pavadinimas ir tekstas, iš PDF teksto);
    (4) kiekviename puslapyje yra spaudas: „Stadija“ „PP“, lapo žymuo, „Projekto vadovas (PV)“, mastelis.
    Ekrano nuotraukos: docs/reports/pp-paketas-*.png. Ataskaita: docs/reports/pp-paketas.md.
-   Paleidimas: node tests/pp-paketas.js (prievadas 8137; reikia pdftotext, pdfinfo, pdftoppm). */
+   Paleidimas: node tests/pp-paketas.js (laisvas prievadas; reikia pdftotext, pdfinfo, pdftoppm). */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..', 'app');
-const PORT = 8137;
+let PORT = +(process.env.PORT || 0); // 0 – laisvas prievadas (lygiagretūs testai nesusiduria)
 const REP = path.join(__dirname, '..', 'docs', 'reports');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-'));
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
-const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'text/html' }); s.end(d); }); }).listen(PORT);
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'text/html' }); s.end(d); }); }).listen(PORT, () => { PORT = srv.address().port; });
 
 // reglamentas: dalis šablonų su ribomis, kurias namas pažeidžia (kad radinių būtų ką tikrinti)
 const CASES = [

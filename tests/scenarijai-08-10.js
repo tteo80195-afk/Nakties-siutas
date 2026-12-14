@@ -8,10 +8,10 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
-const PORT = 8178;
+let PORT = +(process.env.PORT || 0); // 0 – laisvas prievadas (lygiagretūs testai nesusiduria)
 const OUT = process.env.OUT || path.join(__dirname, '..', 'docs', 'reports');
 const PHASES = (process.env.PHASES || '10,08').split(',');
-const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); }); }).listen(PORT);
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); }); }).listen(PORT, () => { PORT = srv.address().port; });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const REPORT = { scn10: null, scn08: null };
 
@@ -427,7 +427,7 @@ function writeReport() {
   const gar = A.steps.findIndex((s) => /Garažas/.test(s.name));
   const L = [
     '# Testuotojo scenarijai SCN-08 „Mažas namas“ ir SCN-10 „Atšaukimas (50 žingsnių)“', '',
-    `Sugeneruota: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · \`node tests/scenarijai-08-10.js\` (Playwright, programinis WebGL, prievadas 8178).`,
+    `Sugeneruota: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · \`node tests/scenarijai-08-10.js\` (Playwright, programinis WebGL, laisvas prievadas).`,
     'Veiksmai atliekami tikrais pelės paspaudimais, tempimais ir klaviatūra; N.* naudojama tik būsenai perskaityti ir plano vaizdo masteliui nustatyti (vartotojas tą padarytų ratuku).', '',
     `**Rezultatas: SCN-10 – ${A.ok ? 'OK' : 'NEPAVYKO'}, SCN-08 – ${B.ok ? 'OK' : 'NEPAVYKO'}.**`, '',
     '## SCN-10: 50 mišrių žingsnių → 50 × Ctrl+Z → 50 × Ctrl+Y / Ctrl+Shift+Z', '',

@@ -10,14 +10,14 @@ const http = require('http'), fs = require('fs'), path = require('path'), cp = r
 const root = path.join(__dirname, '..', 'app');
 const OUT = process.env.OUT || path.join(__dirname, 'out-panorama');
 fs.mkdirSync(OUT, { recursive: true });
-const PORT = +(process.env.PORT || 8175);
+let PORT = +(process.env.PORT || 0); // 0 – laisvas prievadas (lygiagretūs testai nesusiduria)
 const PHASES = (process.env.PHASES || 'seam,big,pt,tour').split(',');
 const TPLS = (process.env.TPLS || 'seimos-100,dviaukstis-180,vila-220').split(',');
 const srv = http.createServer((q, s) => {
   let p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
   if (p.endsWith('/')) p += 'index.html';
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); });
-}).listen(PORT);
+}).listen(PORT, () => { PORT = srv.address().port; });
 const fails = [];
 const ok = (cond, msg) => { console.log((cond ? 'OK   ' : 'FAIL ') + msg); if (!cond) fails.push(msg); };
 const save = (name, url) => { const f = path.join(OUT, name); fs.writeFileSync(f, Buffer.from(url.split(',')[1], 'base64')); return f; };

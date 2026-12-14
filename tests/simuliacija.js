@@ -7,7 +7,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const APP = path.join(ROOT, 'app');
 const OUT = process.env.OUT || path.join(ROOT, 'docs/reports');
-const PORT = 8179;
+let PORT = +(process.env.PORT || 0); // 0 – laisvas prievadas (lygiagretūs testai nesusiduria)
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, s) => {
   let p = path.join(APP, decodeURIComponent(q.url.split('?')[0]));
@@ -59,7 +59,7 @@ function dataChecks() {
 
 (async () => {
   const res = { data: dataChecks() };
-  await new Promise((r) => srv.listen(PORT, r));
+  await new Promise((r) => srv.listen(PORT, () => { PORT = srv.address().port; r(); }));
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const errs = [];

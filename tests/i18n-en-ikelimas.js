@@ -1,10 +1,10 @@
 // Programa anglų kalba (nk-lang = en): įkeliama neužstringant, atidaromi 3 šablonai ir pagrindinės skiltys, konsolėje klaidų nėra.
 // Anksčiau EN užstrigdavo: i18n.js MutationObserver tapatų vertimą („m²“ → „m²“) rašydavo iš naujo ir sukeldavo begalinį mutacijų ciklą.
-// Naudojimas: node tests/i18n-en-ikelimas.js   (prievadas 8193)
+// Naudojimas: node tests/i18n-en-ikelimas.js   (laisvas prievadas)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const APP = path.join(__dirname, '..', 'app');
-const PORT = 8193;
+let PORT = +(process.env.PORT || 0); // 0 – laisvas prievadas (lygiagretūs testai nesusiduria)
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, s) => {
   let p = path.join(APP, decodeURIComponent(q.url.split('?')[0]));
@@ -19,7 +19,7 @@ const TPL = ['seimos-100', 'barn-90', 'kubas-160'];
 const STEPS = ['plan', 'finish', 'ext', 'cost', 'build'];
 
 (async () => {
-  await new Promise((r) => srv.listen(PORT, r));
+  await new Promise((r) => srv.listen(PORT, () => { PORT = srv.address().port; r(); }));
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
   await pg.addInitScript(() => { try { localStorage.setItem('nk-lang', 'en'); } catch (e) {} });
@@ -67,15 +67,15 @@ const STEPS = ['plan', 'finish', 'ext', 'cost', 'build'];
       mo.observe(el, { childList: true, subtree: true, characterData: true, attributes: true });
       el.innerHTML = '<span title="m²">m²</span><span>PDF</span><span>Pauzė</span>';
       await new Promise((r) => setTimeout(r, 300));
-      const after = n;
+      const after = n, txt0 = el.textContent;
       el.lastChild.firstChild.nodeValue = 'Tęsti';
       await new Promise((r) => setTimeout(r, 300));
       mo.disconnect();
-      const out = { n: after, n2: n, txt: el.textContent };
+      const out = { n: after, n2: n, txt0, txt: el.textContent };
       el.remove();
       return out;
     }), 5000, 'mutacijų ciklas');
-    chk(loop.n < 20 && /Pause/.test(loop.txt) && /Continue/.test(loop.txt), `tapatūs vertimai ciklo nesukelia (${loop.n} mutacijos), pakeistas tekstas išverstas: „${loop.txt}“`);
+    chk(loop.n < 20 && loop.n2 < 20 && /Pause/.test(loop.txt0) && /Continue/.test(loop.txt), `tapatūs vertimai ciklo nesukelia (${loop.n} / ${loop.n2} mutacijos); „${loop.txt0}“, pakeitus tekstą – „${loop.txt}“`);
   } catch (e) {
     chk(false, e.message);
   }

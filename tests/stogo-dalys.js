@@ -9,13 +9,13 @@ const srv = http.createServer((q, s) => {
   let p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
   if (p.endsWith('/')) p += 'index.html';
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); });
-}).listen(8143);
+}).listen(0);
 (async () => {
   const b = await chromium.launch();
   const pg = await b.newPage();
   const errs = [];
   pg.on('pageerror', (e) => errs.push('PAGEERR: ' + e.message));
-  await pg.goto('http://localhost:8143/');
+  await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.waitForTimeout(1200);
   const res = await pg.evaluate(() => {
     const A = N.App, G = N.G, RG = N.RoofGeo, bad = [];

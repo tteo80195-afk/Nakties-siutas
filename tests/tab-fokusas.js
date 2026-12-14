@@ -4,14 +4,14 @@
    T15: kopijavimo / trynimo juosta rodoma tik kai kas nors pažymėta (atidarius šabloną – paslėpta).
    T18: pranešimas („✓ Langai“) neuždengia 3D mygtukų („Vaikščioti“) ir įrankių; mygtukas nerašo „Pataisyti: Taikyti: …“.
    T19: pridėjus aukštą (ir rūsį) įrankių juosta lieka toje pačioje vietoje.
-   Paleidimas: node tests/tab-fokusas.js (prievadas 8133). Išvestis: docs/reports/tab-fokusas.md */
+   Paleidimas: node tests/tab-fokusas.js (laisvas prievadas). Išvestis: docs/reports/tab-fokusas.md */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
-const PORT = 8133;
+let PORT = +(process.env.PORT || 0); // 0 – laisvas prievadas (lygiagretūs testai nesusiduria)
 const REP = path.join(__dirname, '..', 'docs', 'reports');
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
-const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'text/html' }); s.end(d); }); }).listen(PORT);
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'text/html' }); s.end(d); }); }).listen(PORT, () => { PORT = srv.address().port; });
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });

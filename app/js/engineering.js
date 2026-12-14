@@ -3752,7 +3752,22 @@
   /** Medinių sijų išdėstymas (tik PER-02): kas joist.step trumpesne aukščiau esančio aukšto kryptimi. Sijų žingsnio pradžia
    *  (numanoma) parenkama taip, kad stovai, vandentiekio stovai ir ortakiai, einantys per perdangą, patektų tarp sijų. */
   const JV = new Set(['stack', 'cold', 'hot', 'sup', 'ext']);
-  const joistVerts = (segs, J, li) => (segs || []).filter((s) => s.vert && !s.conn && JV.has(s.s) && Math.min(s.a[2], s.b[2]) < J.z[0] && Math.max(s.a[2], s.b[2]) > J.z[1] && J.rooms.some((r) => G.inPoly([s.a[0], s.a[1]], r.pts)));
+  const joistVerts = (segs, J, li) => {
+    const inUp = (q) => J.rooms.some((r) => G.inPoly(q, r.pts));
+    const out = (segs || []).filter((s) => s.vert && !s.conn && JV.has(s.s) && Math.min(s.a[2], s.b[2]) < J.z[0] && Math.max(s.a[2], s.b[2]) > J.z[1] && inUp([s.a[0], s.a[1]]));
+    // prietaisų Ø110 nuleidimai per perdangą (unitazas): vieta sijų zonos viduryje, spindulys + poslinkis per sijų aukštį
+    (segs || []).forEach((s) => {
+      if (s.s !== 'sewer' || !s.conn || s.li !== li || s.r * 2 <= Eng.MEP3D.joist.hole * Eng.MEP3D.joist.h) return;
+      const zl = Math.min(s.a[2], s.b[2]), zh = Math.max(s.a[2], s.b[2]);
+      if (!(zl < J.z[0] && zh > J.z[1])) return;
+      const at = (z) => { const t = (z - s.a[2]) / (s.b[2] - s.a[2]); return [s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t]; };
+      const q0 = at(J.z[0]), q1 = at(J.z[1]), c = [(q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2];
+      if (!inUp(c)) return;
+      const k = J.alongY ? 0 : 1;
+      out.push({ s: 'sewer', id: s.id + '@' + Math.round(c[0]) + ',' + Math.round(c[1]), a: [c[0], c[1], (J.z[0] + J.z[1]) / 2], r: s.r + Math.abs(q1[k] - q0[k]) / 2, drop: true });
+    });
+    return out;
+  };
   function joistsOf(p, LV, li, segs) {
     const L = LV[li];
     if (!L || !L.wood) return null;
@@ -3874,9 +3889,8 @@
         if (n) add('joist', L.li, first, `Nuotekų vamzdis ${dia(s)} kerta ${n} ${pl(n, 'medinę siją', 'medines sijas', 'medinių sijų')} ${JJ.b * 10}×${JJ.h * 10} – kiaurymė didesnė nei ${JJ.hole}·h; vesti lygiagrečiai sijoms arba pakabinamose lubose`, { key: s.id, ids: [s.id], r: 30 });
       });
       // vertikalūs elementai per medinę perdangą
-      geo.segs.filter((s) => s.vert && !s.conn && Math.min(s.a[2], s.b[2]) < J.z[0] && Math.max(s.a[2], s.b[2]) > J.z[1] && ['stack', 'cold', 'hot', 'sup', 'ext'].includes(s.s)).forEach((s) => {
+      joistVerts(geo.segs, J, L.li).forEach((s) => {
         const q = [s.a[0], s.a[1]];
-        if (!inUp(q)) return;
         const off = ((coord(q) - J.o) % J.step + J.step) % J.step, dj = Math.min(off, J.step - off);
         if (dj >= s.r + JJ.b / 2 + MZ.clear) return;
         if ((geo.trims || []).some((t) => t.id === s.id && t.li === L.li)) return; // anga su pakaitais numatyta

@@ -9,12 +9,12 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
 const OUT = process.env.OUT || '/tmp/virtuve';
 fs.mkdirSync(OUT, { recursive: true });
-const PORT = 8169;
+let PORT = +(process.env.PORT || 0); // 0 – laisvas prievadas (lygiagretūs testai nesusiduria)
 const srv = http.createServer((q, s) => {
   let p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
   if (p.endsWith('/')) p += 'index.html';
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); });
-}).listen(PORT);
+}).listen(PORT, () => { PORT = srv.address().port; });
 const SHOTS = ['seimos-100', 'erdvus-120', 'su-rusiu', 'dvibutis', 'mini-barn-60'];
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });

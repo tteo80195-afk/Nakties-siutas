@@ -6,11 +6,11 @@ const srv = http.createServer((q, s) => {
   const k = Object.keys(roots).find((r) => u.startsWith(r));
   let p = path.join(roots[k], u.slice(k.length)); if (p.endsWith('/')) p += 'index.html';
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); s.end(d); });
-}).listen(8143);
+}).listen(0);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const pg = await b.newPage({ viewport: { width: 1200, height: 800 } });
-  await pg.goto('http://localhost:8143/'); await pg.waitForTimeout(1200);
+  await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForTimeout(1200);
   const files = fs.readdirSync((process.env.MODELS || path.join(__dirname, 'models'))).filter((f) => /\.(glb|obj)$/i.test(f));
   const res = [];
   for (const f of files) {

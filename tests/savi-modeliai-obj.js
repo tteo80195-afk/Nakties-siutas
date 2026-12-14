@@ -5,10 +5,10 @@ const srv = http.createServer((q, s) => {
   const u = decodeURIComponent(q.url.split('?')[0]); const k = Object.keys(roots).find((r) => u.startsWith(r));
   let p = path.join(roots[k], u.slice(k.length)); if (p.endsWith('/')) p += 'index.html';
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); s.end(d); });
-}).listen(8144);
+}).listen(0);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader'] });
-  const pg = await b.newPage(); await pg.goto('http://localhost:8144/'); await pg.waitForTimeout(1200);
+  const pg = await b.newPage(); await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForTimeout(1200);
   const dirs = fs.readdirSync((process.env.OBJS || path.join(__dirname, 'objs')));
   let ok = 0;
   for (const d of dirs) {
