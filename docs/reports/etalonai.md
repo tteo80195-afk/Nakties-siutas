@@ -1,8 +1,8 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 11:12 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 204 sutampa, 79 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
+**Suvestinė:** 206 sutampa, 76 žinomų radinių (laukia taisymo), 11 naujų nukrypimų.
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
@@ -98,7 +98,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Prieškambaris (prie laikančios sienos) | 11,91 m² | 12,12 m² | 1,77 % | žinomas radinys TK-108 | 3,675 × 3,24 |
 | 2 a. koridorius be laiptų angos | 6,89 m² | 6,89 m² | 0 % | sutampa | 7,60 × 1,38 − 1,0 × 3,6 |
 | 2 a. kabinetas (konsolėje) | 8,25 m² | 8,25 m² | 0 % | sutampa | 4,74 × 1,74 |
-| Išorinės sienos (SIE-01), abu aukštai | 168,64 m² | 168,7 m² | 0,04 % | sutampa | 34 × 3,10 − 17,55 + 30 × 3,05 − 10,71 |
+| Išorinės sienos (SIE-01), abu aukštai | 187,81 m² | 187,9 m² | 0,05 % | sutampa | 34 × 3,10 − 17,55 + 30 × 3,05 − 10,71 + frontonai 2 × ½ × 7,4 × 3,7 × tg 35° (TK-251: frontonai – mūras; ankstesnis rankinis be jų) |
 | Laikanti vidinė siena (SIE-06) | 16,59 m² | 17,7 m² | 6,69 % | žinomas radinys TK-101 | 6,60 × 2,80 − 1,89 |
 | Pertvaros (SIE-05), abu aukštai | 58,39 m² | 63 m² | 7,89 % | žinomas radinys TK-101 | 3,675 × 2,8 − 1,68 + 20,18 × 2,8 − 4 × 1,68 |
 | Sąramos (SIE-07) | 24,6 m | 24,6 m | 0 % | sutampa | Σ (plotis + 0,5) per 12 išorinių angų + laikančios sienos durys 0,9 + 0,5 |
@@ -127,7 +127,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Grindų šiltinimas (SIL-05) | 61,27 m² | 62,1 m² | 1,36 % | žinomas radinys TK-108 | 1 a. grindų plotas |
 | Etapas: paruošiamieji, € | 7 210 € | 7 210 € | 0 % | sutampa | PAR-01…05 |
 | Etapas: pamatai, € | 7 699,57 € | 7 767,65 € | 0,88 % | sutampa | PAM-01 (40,6 m) + gilinimas 34 m × 20/130 |
-| Etapas: sienos ir perdangos, € | 17 433,42 € | 22 908,7 € | 31,41 % | žinomas radinys TK-101 | SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01 |
+| Etapas: sienos ir perdangos, € | 18 487,86 € | 23 964,7 € | 29,62 % | žinomas radinys TK-101 | SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01 |
 | Etapas: stogas be STK, € | 17 330,68 € | 17 239,14 € | −0,53 % | sutampa | STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06 |
 | Etapas: langai ir lauko durys, € | 10 394,03 € | 10 394,03 € | −0 % | sutampa | LAN-01 + LAN-05 + LAN-06 + DUR-02 + DUR-02 × 1,15 |
 | Etapas: vidaus apdaila be elektros ir turėklų, € | 28 003,84 € | 27 863,2 € | −0,5 % | sutampa | grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05 |
@@ -171,7 +171,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Rūsio grindų plokštė (PAM-07) | 56 m² | 56 m² | 0 % | sutampa | 7 × 8 (ašimis) |
 | Rūsio vidinės sienos (SIE-06) | 39,81 m² | 42,5 m² | 6,76 % | žinomas radinys TK-101 | (7,6 + 2,74 + 7,6) × 2,5 − 3 × 1,68 |
 | Perdanga virš rūsio (PER-01) | 52,4 m² | 52,4 m² | 0 % | sutampa | 56 − laiptų anga 3,6 |
-| Išorinės sienos (SIE-01) | 105,35 m² | 105,3 m² | −0,05 % | sutampa | 40 × 3,05 − 16,65 |
+| Išorinės sienos (SIE-01) | 134,95 m² | 135 m² | 0,03 % | sutampa | 40 × 3,05 − 16,65 + frontonai 2 × ½ × 8,4 × 4,2 × tg 40° (TK-251: frontonai – mūras; ankstesnis rankinis be jų, nors fasade jie įskaičiuoti) |
 | Pertvaros (SIE-05) | 65,97 m² | 70 m² | 6,11 % | žinomas radinys TK-101 | 26,56 × 2,80 − 5 × 1,68 (ašimis 28 m) |
 | Sąramos (SIE-07) | 16 m | 16 m | 0 % | sutampa | Σ (plotis + 0,5) per 9 1 a. angas |
 | Augalinio grunto nukasimas (PAR-04) | 154 m² | 154 m² | 0 % | sutampa | round(96 × 1,6) |
@@ -192,7 +192,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Sienų plytelės (SAP-04) | 29,25 m² | 31,4 m² | 7,34 % | žinomas radinys TK-103 | vonia 11,24 × 2,80 − 2,22 |
 | Etapas: paruošiamieji, € | 7 315 € | 7 315 € | 0 % | sutampa | PAR-01…05 |
 | Etapas: pamatai ir rūsys, € | 35 993,06 € | 38 683,8 € | 7,48 % | žinomas radinys TK-110 | PAM-01 (+gilinimas) + PAM-04…07 + SIE-06 + PER-01 |
-| Etapas: sienos, € | 9 296,97 € | 16 655,5 € | 79,15 % | žinomas radinys TK-101 | SIE-01 + SIE-05 + SIE-07 |
+| Etapas: sienos, € | 10 925,16 € | 18 289 € | 67,4 % | žinomas radinys TK-101 | SIE-01 + SIE-05 + SIE-07 |
 | Etapas: stogas be STK, € | 23 442,65 € | 23 617,94 € | 0,75 % | sutampa | STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 |
 | Etapas: langai ir lauko durys, € | 3 936,95 € | 3 936,95 € | 0 % | sutampa | LAN-01 + LAN-06 + DUR-01 |
 | Etapas: vidaus apdaila be elektros ir turėklų, € | 31 109,17 € | 29 887,15 € | −3,93 % | žinomas radinys TK-103 | grindys, sienos, lubos, plytelės, durys, palangės, laiptai |
@@ -233,8 +233,8 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Bendrasis plotas | 130,75 m² | 130,75 m² | 0 % | sutampa | = naudingasis (negyvenamųjų patalpų nėra) |
 | Statybinis plotas | 174,72 m² | 174,72 m² | 0 % | sutampa | 2 × 10,4 × 8,4 (pastogė – visu kontūru) |
 | 1 a. išorinės sienos (mūras) | 101,04 m² | 101 m² | −0,04 % | sutampa | 36 m × 3,1 m − angos 10,56 m² |
-| Pastogės sienos iki 2,75 m (sienelės + frontonų apačia) | 58,74 m² | 58,7 m² | −0,06 % | sutampa | karnizinės 2 × 10 × 1,10 + frontonai iki 2,75 m (∫ min(275, 130 + y) dy) − angos |
-| Pastogės išorinės sienos su pilnais frontonais | 71,74 m² | 58,7 m² | −18,18 % | žinomas radinys TK-251 | 2 × 10 × 1,10 + 2 frontonai × 2 × ∫₀⁴⁰⁰ (130 + y) dy − angos 3,06 |
+| Pastogės sienų profilis iki 2,75 m (Attic.extAreas, sienelės + frontonų apačia) | 58,74 m² | 58,74 m² | 0 % | sutampa | karnizinės 2 × 10 × 1,10 + frontonai iki 2,75 m (∫ min(275, 130 + y) dy) − angos |
+| Pastogės išorinės sienos su pilnais frontonais | 71,74 m² | 71,7 m² | −0,06 % | sutampa | 2 × 10 × 1,10 + 2 frontonai × 2 × ∫₀⁴⁰⁰ (130 + y) dy − angos 3,06 |
 | 1 a. pertvaros | 39,55 m² | 39,5 m² | −0,13 % | sutampa | 16 m × 2,8 − durys 5,25 |
 | Pastogės pertvaros (iki nuožulnių lubų) | 40,46 m² | 45 m² | 11,22 % | žinomas radinys TK-252 | 2 × ∫₀⁸⁰⁰ min(250, 100 + y) dy + 4 × 2,5 − durys 5,04 |
 | Perdanga po pastoge be laiptų angos | 76,4 m² | 76,4 m² | 0 % | sutampa | 10 × 8 − 1,0 × 3,6 |
@@ -261,7 +261,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Vidaus durys | 6 vnt | 6 vnt | 0 % | sutampa | 3 + 3 |
 | Sąmata: langai ir lauko durys | 3 891,68 € | 3 891,68 € | 0 % | sutampa | 580 + rankena 40 + 11,52 × (230 + 54) |
 | Sąmata: stogas | 25 450,2 € | 25 626,06 € | 0,69 % | sutampa | Σ kiekis × kaina (STO-01 × 0,75, SIL-04 ×2, STD, STK, stoglangiai) |
-| Sąmata: sienos ir perdangos | 19 173,1 € | 18 633,3 € | −2,82 % | žinomas radinys TK-251, TK-252, T48 | SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54 |
+| Sąmata: sienos ir perdangos | 19 173,1 € | 19 348,3 € | 0,91 % | sutampa | SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54 |
 | Sienos U (25 cm EPS) | 0,1 W/(m²K) | 0,1 W/(m²K) | 0 % | sutampa | 1 / (1/0,125 − 0,20/0,031 + 0,25/0,031) |
 | Stogo U (40 cm) | 0,09 W/(m²K) | 0,09 W/(m²K) | 0 % | sutampa | 1 / (1/0,12 − 0,30/0,037 + 0,40/0,037) |
 | Gaublys: sienos | 160,28 m² | 160,28 m² | −0 % | sutampa | 1 a. 101,04 + pastogė (22 + frontonai iki 2,8 m − 3,06) |
@@ -289,8 +289,8 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Gyvenamasis plotas | 55,18 m² | 55,18 m² | 0 % | sutampa | svetainė + 2 miegamieji |
 | Pagalbinis plotas | 41,04 m² | 41,04 m² | 0 % | sutampa | virtuvė, drabužinė, vonia, prieškambaris |
 | Statybinis plotas | 116,56 m² | 116,56 m² | 0 % | sutampa | 12,4 × 9,4 |
-| Išorinės sienos (be frontonų) | 108,78 m² | 108,8 m² | 0,02 % | sutampa | 42 × 2,95 − angos 15,12 |
-| Išorinės sienos su frontonais | 139,72 m² | 108,8 m² | −22,13 % | žinomas radinys TK-251 | + 2 × 4,7² × tg 35° |
+| Išorinės sienos be frontonų (SIE-01 − frontonų plotas) | 108,78 m² | 108,76 m² | −0,01 % | sutampa | 42 × 2,95 − angos 15,12 (TK-251 ištaisius SIE-01 su frontonais – tikrinama dalis be jų) |
+| Išorinės sienos su frontonais | 139,72 m² | 139,7 m² | −0,01 % | sutampa | + 2 × 4,7² × tg 35° |
 | Pertvaros | 73,41 m² | 73,4 m² | −0,01 % | sutampa | 31 m × 2,7 − durys 10,29 |
 | Sąramos | 13,5 m | 13,5 m | 0 % | sutampa | Σ (plotis + 0,5) |
 | Juostiniai pamatai | 42 m | 42 m | 0 % | sutampa | perimetras ašimis |
@@ -316,7 +316,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Elektros taškai: plane − sąmatoje (ELE-48) | 0 vnt | 0 vnt | 0 % | sutampa | 0 |
 | Pakabinami šviestuvai (ELE-04 × 1,6) | 288 € | 288 € | 0 % | sutampa | 2 × 90 × 1,6 |
 | Sąmata: langai ir lauko durys | 4 317,68 € | 4 317,68 € | 0 % | sutampa | 580 + 40 + 13,02 × 284 |
-| Sąmata: sienos ir perdangos | 11 349,73 € | 17 749 € | 56,38 % | žinomas radinys TK-251 | (108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54 |
+| Sąmata: sienos ir perdangos | 11 349,73 € | 19 448,5 € | 71,36 % | žinomas radinys TK-251 | (108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54 |
 | Gaublys: sienos | 110,88 m² | 110,88 m² | 0 % | sutampa | 42 × 3,0 − 15,12 |
 | Gaublys: perdanga po šaltu stogu | 118,8 m² | 118,8 m² | 0 % | sutampa | 108 × 1,1 |
 | Henv = Σ U·A + Ψ | 47,24 W/K | 47,24 W/K | 0 % | sutampa | sienos 0,104, stogas 0,0906, grindys 0,105 × 0,6, langai 0,75, durys 1,0, Ψ |
@@ -337,7 +337,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Užstatymo plotas | 87,36 m² | 87,36 m² | 0 % | sutampa | 10,4 × 8,4 |
 | Sklypo plotas | 750 m² | 750 m² | 0 % | sutampa | 25 × 30 |
 | Terasa (atskirai) | 21 m² | 21 m² | 0 % | sutampa | 6 × 3,5 |
-| Išorinės sienos (be frontonų) | 95,07 m² | 95,1 m² | 0,03 % | sutampa | 36 × 3,05 − 14,73 |
+| Išorinės sienos (be frontonų) | 95,07 m² | 119,8 m² | 26,01 % | **KLAIDA** | 36 × 3,05 − 14,73 |
 | Langų plotas | 12,63 m² | 12,63 m² | 0 % | sutampa | HST 5,52 + 3 × 2,25 + 0,36 |
 | Tvora be vartų | 105 m | 0 m | −100 % | **KLAIDA** | 110 − 4 − 1 |
 | Tvoros stulpai | 46 vnt | 46 vnt | 0 % | sutampa | (6+12+10+12+2) + 1 + 2 + 1 |

@@ -40,7 +40,8 @@ const lintels = Object.keys(O).reduce((s, k) => s + O[k][0] + 0.5, 0); // 16,0 m
 const sills = Object.keys(O).filter((k) => k[0] === 'w').reduce((s, k) => s + O[k][0], 0) + v1[0];
 
 /* Sienos (1 a. – vienintelis antžeminis, todėl viršutinis: aukštas + 25 cm) */
-const sie01 = P0 * (H0 + 0.25) - ext0;
+// TK-251: frontonų trikampiai virš 1 a. sienų – mūras iki stogo (kaip l-virtuve ir mansarda; anksčiau čia buvo praleisti, nors fasade įskaičiuoti)
+const sie01Wall = P0 * (H0 + 0.25) - ext0;
 const sie05 = (4.74 + 4.74 + 2.74 + 11.6 + 2.74) * H0 - 5 * d80; // laisvi ilgiai: x=300 (y 20…494), x=500 (y 20…494 ir 506…780), y=500 (x 20…1180), x=800 (y 506…780)
 const sie06b = (7.6 + 2.74 + 7.6) * Hb - 3 * d80; // rūsio vidinės: x=300, y=400 (x 20…294), x=450
 
@@ -61,6 +62,8 @@ const pitch = (40 * Math.PI) / 180;
 const Lr = 12 + 2 * d + 1.0, Wr = 8 + 2 * d + 1.0; // 13,4 × 9,4
 const roofArea = (Lr * Wr) / Math.cos(pitch), eave = 2 * Lr, ridge = Lr, rake = 4 * (Wr / 2) / Math.cos(pitch);
 const gable = (8 + 2 * d) * ((8 + 2 * d) / 2) * Math.tan(pitch); // 2 × ½ × 8,4 × 4,2 × tg 40°
+
+const sie01 = sie01Wall + gable;
 
 /* Fasadas */
 const facade = (P0 + 8 * d) * (H0 + 0.25) - ext0 + gable;
@@ -140,7 +143,7 @@ module.exports = {
     { k: 'PAM-07', label: 'Rūsio grindų plokštė (PAM-07)', v: pam07, unit: 'm²', abs: q, get: "L['PAM-07']", f: '7 × 8 (ašimis)' },
     { k: 'SIE-06b', label: 'Rūsio vidinės sienos (SIE-06)', v: sie06b, unit: 'm²', get: "LS['found:SIE-06']", known: 'TK-101', f: '(7,6 + 2,74 + 7,6) × 2,5 − 3 × 1,68' },
     { k: 'PER-01', label: 'Perdanga virš rūsio (PER-01)', v: perB, unit: 'm²', abs: q, get: "LS['found:PER-01']", known: 'T48', f: '56 − laiptų anga 3,6' },
-    { k: 'SIE-01', label: 'Išorinės sienos (SIE-01)', v: sie01, unit: 'm²', abs: q, get: "L['SIE-01']", f: '40 × 3,05 − 16,65' },
+    { k: 'SIE-01', label: 'Išorinės sienos (SIE-01)', v: sie01, unit: 'm²', abs: q, get: "L['SIE-01']", f: '40 × 3,05 − 16,65 + frontonai 2 × ½ × 8,4 × 4,2 × tg 40° (TK-251: frontonai – mūras; ankstesnis rankinis be jų, nors fasade jie įskaičiuoti)' },
     { k: 'SIE-05', label: 'Pertvaros (SIE-05)', v: sie05, unit: 'm²', get: "L['SIE-05']", known: 'TK-101', f: '26,56 × 2,80 − 5 × 1,68 (ašimis 28 m)' },
     { k: 'SIE-07', label: 'Sąramos (SIE-07)', v: lintels, unit: 'm', abs: q, get: "L['SIE-07']", f: 'Σ (plotis + 0,5) per 9 1 a. angas' },
     { k: 'PAR-04', label: 'Augalinio grunto nukasimas (PAR-04)', v: Math.round(A0 * 1.6), unit: 'm²', get: "L['PAR-04']", f: 'round(96 × 1,6)' },

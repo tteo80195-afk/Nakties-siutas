@@ -48,7 +48,7 @@ const d80 = 0.8 * 2.1;
 
 /* Sienos */
 const ext0 = P0 * (H + 0.3) - extOpen(0); // ne viršutinis aukštas: aukštas + perdanga
-const ext1 = P1 * (H + 0.25) - extOpen(1); // viršutinis: + 25 cm (programos prielaida)
+const ext1w = P1 * (H + 0.25) - extOpen(1); // viršutinis: + 25 cm (programos prielaida)
 // laikanti siena x = 600: laisvas ilgis tarp išorinių sienų paviršių y 20…680 = 6,60 m; durys 90×210
 const bear = 6.6 * H - a('d3');
 // pertvaros: 1 a. y = 350 nuo laikančios sienos paviršiaus (612,5) iki išorinės (980) = 3,675 m; 2 a. y = 350 ir y = 500 po 7,60, x = 800 3,24, x = 700 1,74
@@ -61,6 +61,8 @@ const Lr = 8 + 2 * d + 1.0, Wr = 7 + 2 * d + 1.0; // 9,4 × 8,4 m plane
 const roofArea = (Lr * Wr) / Math.cos(pitch);
 const eave = 2 * Lr, ridge = Lr, rake = 4 * (Wr / 2) / Math.cos(pitch);
 const gable = 2 * 0.5 * (7 + 2 * d) * ((7 + 2 * d) / 2) * Math.tan(pitch); // frontonai išoriniame paviršiuje: pagrindas 7,4 m
+// TK-251: frontonų trikampiai – mūras iki stogo (tas pats plotas kaip fasade; kaip l-virtuve ir mansarda – anksčiau čia praleisti)
+const ext1 = ext1w + gable;
 // plokščias stogas virš 1 a.: nuo 1 a. vakarinės sienos išorės (x = −20) iki 2 a. vakarinės sienos išorės (x = 380), y −20…720
 const flat = (4.0 * (7 + 2 * d));
 
@@ -141,7 +143,7 @@ module.exports = {
     { k: 'r-a3', label: 'Prieškambaris (prie laikančios sienos)', v: NET.a3.a, unit: 'm²', get: rm('a3'), known: 'TK-108', f: '3,675 × 3,24' },
     { k: 'r-b3', label: '2 a. koridorius be laiptų angos', v: NET.b3.a, unit: 'm²', get: rm('b3'), f: '7,60 × 1,38 − 1,0 × 3,6' },
     { k: 'r-b5', label: '2 a. kabinetas (konsolėje)', v: NET.b5.a, unit: 'm²', get: rm('b5'), f: '4,74 × 1,74' },
-    { k: 'SIE-01', label: 'Išorinės sienos (SIE-01), abu aukštai', v: ext0 + ext1, unit: 'm²', abs: 0.1, get: "L['SIE-01']", f: '34 × 3,10 − 17,55 + 30 × 3,05 − 10,71' },
+    { k: 'SIE-01', label: 'Išorinės sienos (SIE-01), abu aukštai', v: ext0 + ext1, unit: 'm²', abs: 0.1, get: "L['SIE-01']", f: '34 × 3,10 − 17,55 + 30 × 3,05 − 10,71 + frontonai 2 × ½ × 7,4 × 3,7 × tg 35° (TK-251: frontonai – mūras; ankstesnis rankinis be jų)' },
     { k: 'SIE-06', label: 'Laikanti vidinė siena (SIE-06)', v: bear, unit: 'm²', get: "L['SIE-06']", known: 'TK-101', f: '6,60 × 2,80 − 1,89' },
     { k: 'SIE-05', label: 'Pertvaros (SIE-05), abu aukštai', v: part0 + part1, unit: 'm²', get: "L['SIE-05']", known: 'TK-101', f: '3,675 × 2,8 − 1,68 + 20,18 × 2,8 − 4 × 1,68' },
     { k: 'SIE-07', label: 'Sąramos (SIE-07)', v: lintels, unit: 'm', abs: q, get: "L['SIE-07']", known: 'T47', f: 'Σ (plotis + 0,5) per 12 išorinių angų + laikančios sienos durys 0,9 + 0,5' },

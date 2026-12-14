@@ -91,13 +91,16 @@
     ground.forEach((i, k) => {
       const L = lvl(i);
       const h = (L.height + (k < ground.length - 1 ? L.slab : 25)) / 100;
-      // pastogės aukštas: išorinės sienos tik iki stogo (pusaukštė sienelė + frontono dalis iki h) – attic.js
+      // TK-251 (TIKSLUMAS): frontonai – mūras iki stogo, tas pats plotas kaip fasade. Pastogės aukštas: sienelė + pilni frontonai iki stogo
+      // (Attic.extAreas, išorinio paviršiaus profilis); kitas aukštas: ilgis × aukštis + frontonų trikampiai virš jo (N.Core.facade.gableList, RoofGeo)
       const AKs = N.Attic && N.Attic.info(p);
-      const grossE = AKs && AKs.li === i ? N.Attic.extAreas(p, h * 100).wall : extLen(i) * h;
+      const atticI = !!(AKs && AKs.li === i);
+      const gbl = !atticI && C.facade && C.facade.gableList ? C.facade.gableList(p).filter((g) => g.li === i).reduce((s, g) => s + g.area, 0) : 0;
+      const grossE = atticI ? N.Attic.extAreas(p, 99999).wall : extLen(i) * h + gbl;
       const ea = Math.max(0, grossE - openArea(i, true));
       extWallArea += grossE - openArea(i, true);
       add('shell', struct, +ea.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.STRUCTURES[struct] || 'Išorinės sienos') + ' – ' + N.levelName(i),
-        b: B(AKs && AKs.li === i ? `pastogės išorinės sienos iki stogo (pusaukštė sienelė + frontonai) ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²` : `išorinių sienų ilgis ${nf(extLen(i))} m × aukštis ${nf(h)} m (aukštas + perdanga) = ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²`, [{ k: 'walls', li: i, ext: true }]) });
+        b: B(atticI ? `pastogės išorinės sienos iki stogo (pusaukštė sienelė + pilni frontonai) ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²` : `išorinių sienų ilgis ${nf(extLen(i))} m × aukštis ${nf(h)} m (aukštas + perdanga)${gbl > 0 ? ` + frontonai iki stogo ${nf(gbl)} m²` : ''} = ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²`, [{ k: 'walls', li: i, ext: true }]) });
       // T34: laikančios vidinės sienos (N.isBearingWall – ≥ 15 cm arba pažymėtos laikančiomis, p.struct.bear) – mūrinės (SIE-06), likusios – pertvaros
       const bIL = bearIntLen(i), pIL = Math.max(0, intLen(i) - bIL);
       const opI = (bear) => geo[i].openings.filter((x) => bldg(x.wall) && !x.wall.ext && N.isBearingWall(x.wall) === bear).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);

@@ -101,8 +101,8 @@ module.exports = {
     { k: 'gyv', label: 'Gyvenamasis plotas', v: gyv, unit: 'm²', get: 'A.gyv', f: 'svetainė + 2 miegamieji' },
     { k: 'pag', label: 'Pagalbinis plotas', v: naud - gyv, unit: 'm²', get: 'A.pag', f: 'virtuvė, drabužinė, vonia, prieškambaris' },
     { k: 'build', label: 'Statybinis plotas', v: build, unit: 'm²', get: 'A.build', f: '12,4 × 9,4' },
-    { k: 'sie', label: 'Išorinės sienos (be frontonų)', v: sieExt, unit: 'm²', get: ln('SIE-01'), f: '42 × 2,95 − angos 15,12' },
-    { k: 'sie-g', label: 'Išorinės sienos su frontonais', v: sieExt + gables, unit: 'm²', get: ln('SIE-01'), known: 'TK-251', f: '+ 2 × 4,7² × tg 35°' },
+    { k: 'sie', label: 'Išorinės sienos be frontonų (SIE-01 − frontonų plotas)', v: sieExt, unit: 'm²', get: ln('SIE-01') + ' - N.Core.facade.gableList(p).reduce((s,g)=>s+g.area,0)', f: '42 × 2,95 − angos 15,12 (TK-251 ištaisius SIE-01 su frontonais – tikrinama dalis be jų)' },
+    { k: 'sie-g', label: 'Išorinės sienos su frontonais', v: sieExt + gables, unit: 'm²', get: ln('SIE-01'), f: '+ 2 × 4,7² × tg 35°' },
     { k: 'part', label: 'Pertvaros', v: part, unit: 'm²', get: ln('SIE-05'), f: '31 m × 2,7 − durys 10,29' },
     { k: 'lint', label: 'Sąramos', v: lintels, unit: 'm', get: ln('SIE-07'), f: 'Σ (plotis + 0,5)' },
     { k: 'pam', label: 'Juostiniai pamatai', v: extLen, unit: 'm', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult===1).reduce((s,l)=>s+l.qty,0)`, f: 'perimetras ašimis' },
@@ -131,7 +131,7 @@ module.exports = {
     { k: 'el-pend', label: 'Pakabinami šviestuvai (ELE-04 × 1,6)', v: 2 * 90 * 1.6, unit: '€', get: `E.lines.filter(l=>l.id==='ELE-04'&&l.mult===1.6).reduce((s,l)=>s+l.t,0)`, f: '2 × 90 × 1,6' },
     // --- sąmata ---
     { k: 'c-open', label: 'Sąmata: langai ir lauko durys', v: openCost, unit: '€', get: stage('openings'), f: '580 + 40 + 13,02 × 284' },
-    { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), known: 'TK-251', f: '(108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54' },
+    { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), known: 'V2-E5', f: '(108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 108 m² – V2-E5, rankiniame jos nėra)' },
     // --- energija ---
     { k: 'en-wall', label: 'Gaublys: sienos', v: wallEnv, unit: 'm²', get: 'En.el.walls.a', f: '42 × 3,0 − 15,12' },
     { k: 'en-roof', label: 'Gaublys: perdanga po šaltu stogu', v: roofEnv, unit: 'm²', get: 'En.el.roof.a', f: '108 × 1,1' },
