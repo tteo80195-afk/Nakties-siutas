@@ -17,9 +17,9 @@
     const roof = /stogo|mansard|stoglang/.test(sub + ' ' + name);
     // rėmas
     let frame = 'pvc';
-    if (/medi\S*\s*[-–—/+ ]\s*alium|wood\s*[-–/ ]?\s*alu|medis-alu|mediena-alu/.test(t)) frame = 'woodalu';
+    if (/med(?:i|ž)\S*\s*[-–—/+ ]\s*alium|wood\s*[-–/ ]?\s*alu|medis-alu|mediena-alu/.test(t)) frame = 'woodalu';
     else if (/alium|alu\b|aluminum|aluminium/.test(t)) frame = 'alu';
-    else if (/medi|ąžuol|pušie|pušis|eglė|maumed|wood|klijuoto|sosn/.test(t)) frame = 'wood';
+    else if (/medi|medž|ąžuol|pušie|pušis|eglė|maumed|wood|klijuoto|sosn/.test(t)) frame = 'wood';
     else if (/pvc|plast/.test(t)) frame = 'pvc';
     // stiklo paketas
     let glass = 2;
@@ -232,7 +232,7 @@
     }
     // palangės (rėmo pločio – modelio gabaritas lieka lygus prekės matmenims)
     if (P.sillIn && !P.roof) { const s = box(win, W, 0.02, 0.25, 0, 0.01, -D / 2 - 0.125, M({ color: '#f1efea', roughness: 0.5 }), 'palange-vidine'); s.userData.sill = 'in'; }
-    if (P.sillOut && !P.roof) { const s = box(win, W, 0.012, 0.2, 0, 0.006, D / 2 + 0.1, aluMat, 'palange-isorine'); s.rotation.x = 0.06; s.userData.sill = 'out'; }
+    if (P.sillOut && !P.roof) { const s = box(win, W, 0.012, 0.2, 0, 0.006, D / 2 + 0.1, aluMat, 'palange-isorine'); s.userData.sill = 'out'; }
     if (!P.roof) { root.add(win); }
     else {
       // stogo langas: pasvirusi plokštuma su apskarda; lango pagrindas ant y = 0
