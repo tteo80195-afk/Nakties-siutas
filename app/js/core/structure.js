@@ -144,17 +144,35 @@
   function scan(p) {
     const m = memo.get(p);
     if (m && m.rev === (p._rev || 0)) return m;
-    const v = [], ns = [];
+    const v = [], ns = [], dir = [];
     slabs(p).forEach((sl) => {
       const R = slabBays(p, sl);
       R.bays.forEach((b) => v.push(b));
       if (R.free.length) ns.push({ li: sl.li, kind: sl.kind, type: sl.type, none: !supports(p, sl.li).length, pts: R.free, n: R.free.length, all: R.free.length + R.cells.length });
+      // T67: klojimo kryptis modelyje nenurodoma – priimama trumpesnė; kur ilgesnė kryptis viršija ribą, o trumpesnė – ne, tai prielaida
+      const lim = sl.row.maxSpanCm + 0.5, as = R.cells.filter((c) => c.span <= lim && c.other > lim);
+      if (as.length) {
+        const w = as.reduce((a, c) => (c.span > a.span + 1 || (Math.abs(c.span - a.span) <= 1 && c.other > a.other) ? c : a));
+        dir.push({ li: sl.li, kind: sl.kind, type: sl.type, row: sl.row, span: w.span, other: w.other, at: w.pt, A: w.A, B: w.B, n: as.length });
+      }
     });
-    const o = { rev: p._rev || 0, v, ns };
+    const o = { rev: p._rev || 0, v, ns, dir };
     memo.set(p, o);
     return o;
   }
   const bays = (p) => scan(p).v;
+  /** T67: informacinis radinys (unverified: true) – perdangos klojimo kryptis nenurodyta, priimta trumpesnė, o ilgesnė viršija ribą.
+   *  Normų būsena „Nepatikrinta“ – pagal lauką unverified (norms.js). */
+  function dirFindings(p) {
+    return scan(p).dir.map((d) => ({
+      severity: 'patarimas', code: 'str-dir', str: true, unverified: true, level: d.li, roomId: null,
+      title: t('Nepatikrinta: perdangos klojimo kryptis nenurodyta – priimta trumpesnė ({s} m)', { s: f1(d.span / 100) }),
+      text: t('Nepatikrinta: {sl} – klojimo kryptis modelyje nenurodyta, todėl tarpatramis tikrintas trumpesne kryptimi (~{s} m ≤ {m} m). Kita kryptimi tarpatramis ~{o} m viršija ribą {m} m ({n}, {th} mm): jei plokštės ar sijos klojamos ilgesne kryptimi, reikia papildomų atramų.', { sl: slabName(d).toLowerCase(), s: f1(d.span / 100), o: isFinite(d.other) ? f1(d.other / 100) : '–', m: f1(d.row.maxSpanCm / 100), n: t(d.row.name).toLowerCase(), th: Math.round(d.row.tMm) }),
+      fix: t('Patikrinti konstruktoriui') + ': ' + t('nurodykite perdangos klojimo kryptį (plokštės ar sijos – trumpesne kryptimi) perdangos plane.'),
+      val: t('priimta {s} m', { s: f1(d.span / 100) }), lim: '≤ ' + f1(d.row.maxSpanCm / 100) + ' m', at: d.at,
+      els: [{ k: 'pt', li: d.li, x: d.at[0], y: d.at[1] }, { k: 'seg', li: d.li, a: d.A, b: d.B, t: 8 }],
+    }));
+  }
   /** T75: perdangos (ar jų dalys), kurių taškams nėra atramų nė viena kryptimi – radinys „Perdanga neturi atramų“, ne tylus praleidimas. */
   function noSupportFindings(p) {
     return scan(p).ns.map((s) => {
@@ -188,7 +206,7 @@
 
   /** Radiniai normų formatu (structcheck.js kviečia vietoj senosios vienos perdangos patikros). */
   function findings(p) {
-    return thinFindings(p).concat(noSupportFindings(p), bays(p).map((b) => {
+    return thinFindings(p).concat(noSupportFindings(p), dirFindings(p), bays(p).map((b) => {
       // patalpa nurodoma, jei laukas – vienoje patalpoje (kitaip – visas aukštas)
       const inR = p.rooms.filter((r) => { if (r.level !== b.li || N.isOutdoor(r) || r.pts.length < 3) return false; const q = G.bbox(r.pts); return q.x0 < b.rect.x1 - 30 && q.x1 > b.rect.x0 + 30 && q.y0 < b.rect.y1 - 30 && q.y1 > b.rect.y0 + 30; });
       const room = inR.length === 1 ? inR[0] : null;
@@ -222,7 +240,7 @@
     const r = b.rect, R = slabBays(c, sl);
     return R.cells.filter((x) => x.pt[0] >= r.x0 && x.pt[0] <= r.x1 && x.pt[1] >= r.y0 && x.pt[1] <= r.y1).reduce((m, x) => Math.max(m, x.span), 0);
   }
-  const strCount = (L) => { const m = {}; L.forEach((f) => { if (f.str && f.code !== 'str-span') m[f.code] = (m[f.code] || 0) + 1; }); return m; };
+  const strCount = (L) => { const m = {}; L.forEach((f) => { if (f.str && !f.unverified && f.code !== 'str-span') m[f.code] = (m[f.code] || 0) + 1; }); return m; }; // T67: informaciniai (unverified) – ne pablogėjimas
   /** Lengva bandomoji kopija: nauji tik atramų masyvai ir objektas (levelGeom ir patikrų talpyklos – pagal objektą); be inžinerijos
    *  (vamzdžių kolizijos atramų pasiūlymams neaktualios, o jų skaičiavimas brangus). Patalpos, sienos ir angos – tik skaitomos. */
   const light = (p) => Object.assign({}, p, { eng: null, wallProps: Object.assign({}, p.wallProps || {}), supports: (p.supports || []).slice(), _rev: (p._rev || 0) + 1 });

@@ -69,6 +69,23 @@ const LIB = `
   chk(t75.bw0 === 4 && t75.ext0 === 4, 'T75: išorinės sienos visada laikančios (N.isBearingWall: ext) – 10 × 7 m aukšte 4 atramos', t75);
   chk(t75.n === 1 && t75.f[0].sev === 'klaida' && /^Perdanga neturi atramų/.test(t75.f[0].title) && t75.back === 0, 'T75: be jokių laikančių sienų → 1 klaida „Perdanga neturi atramų“ (ne tylus praleidimas); su sienomis – 0', t75);
 
+  /* ---------- T67: klojimo kryptis nenurodyta – priimta trumpesnė ---------- */
+  const t67 = await pg.evaluate(() => {
+    const p = TK.mk(1660, 700);
+    const F = N.Struct.check(p), D = F.filter((f) => f.code === 'str-dir');
+    const q = TK.mk(1000, 700); // 9,6 ir 6,6 m: ilgesnė 9,6 > 7,2 – taip pat prielaida
+    const s = TK.mk(700, 700); // 6,6 × 6,6 m – abi kryptys ≤ 7,2 → radinio nėra
+    const big = TK.mk(1660, 1000); // trumpesnė 9,6 > 7,2 → tarpatramio įspėjimas (ne prielaida)
+    const Fb = N.Struct.check(big);
+    return { n: D.length, all: F.map((f) => f.code), title: D[0] && D[0].title, text: D[0] && D[0].text, unv: D[0] && D[0].unverified, sev: D[0] && D[0].severity,
+      q: N.Struct.check(q).filter((f) => f.code === 'str-dir').map((f) => f.title), s: N.Struct.check(s).length, big: Fb.map((f) => f.code),
+      norms: N.Norms.check(p).filter((f) => f.code === 'str-dir').length, warn: F.filter((f) => f.severity !== 'patarimas').length };
+  });
+  chk(t67.n === 1 && t67.title === 'Nepatikrinta: perdangos klojimo kryptis nenurodyta – priimta trumpesnė (6,6 m)' && t67.unv === true && t67.sev === 'patarimas' && /16,2 m/.test(t67.text) && t67.warn === 0,
+    'T67: 16,6 × 7 m – „Nepatikrinta: … priimta trumpesnė (6,6 m)“ (unverified, kita kryptimi 16,2 m > 7,2 m), įspėjimų 0', t67);
+  chk(t67.q.length === 1 && /\(6,6 m\)$/.test(t67.q[0]) && t67.s === 0 && t67.big.includes('str-span') && !t67.big.includes('str-dir') && t67.norms === 1,
+    'T67: 10 × 7 m – prielaida; 7 × 7 m – nieko; 16,6 × 10 m – tik tarpatramio įspėjimas; radinys normų sąraše', t67);
+
   await b.close(); srv.close();
   const bad = out.filter((x) => !x.ok);
   out.forEach((x) => console.log((x.ok ? 'OK   ' : 'FAIL ') + x.name + (x.ok ? '' : '\n      ' + x.info)));
