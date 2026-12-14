@@ -473,3 +473,7 @@ Publikavimo taisyklė (B13): prieš `publish` – `npm test` EXIT 0 ant to patie
 ### Savininko sprendimas T77 (2026-12-14 ~13:15 UTC)
 - Viršutinio aukšto lubų perdanga **pagal nutylėjimą lieka gelžbetoninė plokštė, ir po dvišlaičiu stogu** (V2-E5 eilutė „Perdanga – lubos virš … (po stogu)“ nekeičiama). Šablonai nekeičiami, etalonas nesikeičia.
 - Medinės lubos (medinės sijos su šiltinimu) – tik pasirenkamas variantas: lubų tipo pasirinkimas su kainos pokyčiu šalia (S1, `core/structure.js` + savybių panelis). Pasirinkus – keičiasi sąmatos eilutė, 3D ir pjūviai.
+
+### Artefakto versija 1797254616-eceb (2026-12-14 13:23 UTC, commit ccc1be1)
+- Nauja: T77 lubų tipo pasirinkimas (g/b numatyta, medinės – su kainos pokyčiu), zonų skaitikliai ir filtras, tuščių zonų būsenos, sodo objektų redagavimas, katalogo paieška ir filtrai, akcentinė siena, šeimų virtuvių išklotinė, kampinės PAX vidus 3D, trečias tikslumas suliejimas (TK-603…605, TK-703, T57).
+- Patikra prieš skelbiant: etalonas 29/29, įkėlimas be klaidų, v2-perdangos 30/30, v2-bom 5/5, pjuviai-3d 29/29, ui-zonos 27/27, scenarijai-08-10 OK, tab-fokusas 18/18, misija 0 klaidų, radiniai-c OK, dūmų testas be klaidų.
