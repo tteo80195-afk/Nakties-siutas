@@ -43,8 +43,9 @@
   const MODS = {};
   const MISSING = [];
   function mod(code, o) {
-    // o.kat – būsima KAT-VIR eilutė (kainų užduotis 8): kai ji atsiras kataloge, įvertinimas o.est nebenaudojamas
-    if (o.kat && katRow(o.kat)) o = Object.assign({}, o, { parts: (o.parts || []).concat([o.kat]), est: null });
+    // TK-258: moduliams be KAT eilutės kaina – parametrinis įvertis o.est. „Būsimų“ KAT-VIR numerių (068–073) neberezervuojame:
+    // tie numeriai kataloge jau užimti kitų prekių (pvz. KAT-VIR-068 – fasadai 450 €/m), todėl B90 kainuodavo 475 € vietoj ~154 €.
+    // Kai KAT atsiras tikra modulio eilutė, ją įrašyti į o.parts (tests/tikslumas-zinarastis.js tikrina, kad dalys – tos pačios rūšies prekės).
     let m = 0;
     const ids = [], miss = [];
     (o.parts || []).forEach((n) => { const r = katRow(n); if (r) { m += r.price; ids.push(r.id); } else miss.push('KAT-VIR-' + n); });
@@ -59,12 +60,12 @@
   }
   const B = { km: 'base', d: DEP, h: BASEH, model: 'kmBase' };
   [[30, '001'], [40, '003'], [45, '005'], [60, '007'], [80, '009']].forEach(([w, n]) => mod('B' + w, Object.assign({}, B, { w, parts: [n], name: `Apatinė spintelė ${w} cm su durelėmis` })));
-  mod('B90', Object.assign({}, B, { w: 90, name: 'Apatinė spintelė 90 cm su durelėmis', kat: '068', est: [['Apatinė spintelė 90 cm su durelėmis (KAT nėra)', Math.round(KP('009') * 1.12)]] }));
+  mod('B90', Object.assign({}, B, { w: 90, name: 'Apatinė spintelė 90 cm su durelėmis', est: [['Apatinė spintelė 90 cm su durelėmis (KAT nėra)', Math.round(KP('009') * 1.12)]] }));
   [[40, '011'], [60, '012'], [80, '013']].forEach(([w, n]) => mod('D' + w, Object.assign({}, B, { km: 'drawer', model: 'kmDrawer', w, parts: [n], name: `Apatinė stalčių spintelė ${w} cm` })));
   mod('S60', Object.assign({}, B, { km: 'sink', model: 'kmSink', w: 60, parts: ['014', '064', '066'], name: 'Plautuvės spintelė 60 cm su plautuve ir maišytuvu', lab: 75, hrs: 2 }));
   mod('S80', Object.assign({}, B, { km: 'sink', model: 'kmSink', w: 80, parts: ['015', '065', '066'], name: 'Plautuvės spintelė 80 cm su 1,5 dubens plautuve ir maišytuvu', lab: 75, hrs: 2 }));
   mod('W60', Object.assign({}, B, { km: 'dish', model: 'kmDish', w: 60, parts: ['019', '039'], name: 'Integruota indaplovė 60 cm su fasadu', lab: 45, hrs: 1.2, sockets: 1 }));
-  mod('W45', Object.assign({}, B, { km: 'dish', model: 'kmDish', w: 45, parts: ['040'], name: 'Integruota indaplovė 45 cm su fasadu', lab: 45, hrs: 1.2, sockets: 1, kat: '069', est: [['Indaplovės fasadas 45 cm (KAT nėra)', Math.round(KP('019') * 0.85)]] }));
+  mod('W45', Object.assign({}, B, { km: 'dish', model: 'kmDish', w: 45, parts: ['040'], name: 'Integruota indaplovė 45 cm su fasadu', lab: 45, hrs: 1.2, sockets: 1, est: [['Indaplovės fasadas 45 cm (KAT nėra)', Math.round(KP('019') * 0.85)]] }));
   mod('H60', Object.assign({}, B, { km: 'hob', sub: 'oven', model: 'kmHob', w: 60, parts: ['018', '049', '052'], name: 'Kaitlentė 60 cm su orkaite apatinėje spintelėje', lab: 45, hrs: 1.5, sockets: 1 }));
   mod('H60D', Object.assign({}, B, { km: 'hob', sub: 'drawer', model: 'kmHob', w: 60, parts: ['012', '049'], name: 'Kaitlentė 60 cm ant stalčių spintelės', lab: 35, hrs: 1.2, sockets: 1 }));
   mod('H80D', Object.assign({}, B, { km: 'hob', sub: 'drawer', model: 'kmHob', w: 80, parts: ['013', '050'], name: 'Kaitlentė 80 cm ant stalčių spintelės', lab: 35, hrs: 1.2, sockets: 1 }));
@@ -76,13 +77,13 @@
   mod('TS40', Object.assign({}, TL, { sub: 'store', w: 40, parts: ['029'], name: 'Aukšta sandėliavimo spintelė 40 cm' }));
   const UP = { km: 'upper', d: UPD, h: UPH, z: UPZ, model: 'kmUpper' };
   [[40, '020'], [60, '022'], [80, '024']].forEach(([w, n]) => mod('U' + w, Object.assign({}, UP, { w, parts: [n], name: `Viršutinė spintelė ${w} cm` })));
-  mod('U30', Object.assign({}, UP, { w: 30, name: 'Viršutinė spintelė 30 cm', kat: '070', est: [['Viršutinė spintelė 30 cm (KAT nėra)', Math.round(KP('020') * 0.85)]] }));
-  mod('U45', Object.assign({}, UP, { w: 45, name: 'Viršutinė spintelė 45 cm', kat: '071', est: [['Viršutinė spintelė 45 cm (KAT nėra)', Math.round((KP('020') + KP('022')) / 2)]] }));
-  mod('U90', Object.assign({}, UP, { w: 90, name: 'Viršutinė spintelė 90 cm', kat: '072', est: [['Viršutinė spintelė 90 cm (KAT nėra)', Math.round(KP('024') * 1.12)]] }));
+  mod('U30', Object.assign({}, UP, { w: 30, name: 'Viršutinė spintelė 30 cm', est: [['Viršutinė spintelė 30 cm (KAT nėra)', Math.round(KP('020') * 0.85)]] }));
+  mod('U45', Object.assign({}, UP, { w: 45, name: 'Viršutinė spintelė 45 cm', est: [['Viršutinė spintelė 45 cm (KAT nėra)', Math.round((KP('020') + KP('022')) / 2)]] }));
+  mod('U90', Object.assign({}, UP, { w: 90, name: 'Viršutinė spintelė 90 cm', est: [['Viršutinė spintelė 90 cm (KAT nėra)', Math.round(KP('024') * 1.12)]] }));
   mod('HD60', { km: 'hood', sub: 'built', model: 'kmHood', w: 60, d: UPD, h: UPH, z: UPZ, parts: ['058', '022'], name: 'Įmontuojamas gartraukis 60 cm su viršutine spintele', lab: 40, hrs: 1, sockets: 1 });
   mod('HW90', { km: 'hood', sub: 'wall', model: 'kmHood', w: 90, d: 50, h: 100, z: 155, parts: ['060'], name: 'Sieninis gartraukis 90 cm', lab: 40, hrs: 1, sockets: 1 });
   mod('HI90', { km: 'hood', sub: 'island', model: 'kmHood', w: 90, d: 60, h: 100, z: 165, parts: ['062'], name: 'Salos gartraukis 90 cm', lab: 60, hrs: 1.5, sockets: 1 });
-  mod('F', { km: 'filler', model: 'kmFiller', w: 3, d: DEP, h: BASEH, name: 'Užpildas (iki 5 cm)', lab: 10, hrs: 0.3, kat: '073', est: [['Užpildas iki 5 cm × 87 cm (KAT nėra)', 18]] });
+  mod('F', { km: 'filler', model: 'kmFiller', w: 3, d: DEP, h: BASEH, name: 'Užpildas (iki 5 cm)', lab: 10, hrs: 0.3, est: [['Užpildas iki 5 cm × 87 cm (KAT nėra)', 18]] });
   // stalviršiai: kategorija pagal medžiagą (kaina – medžiagos €/m, tikras ilgis per N.itemMult)
   const topCat = (mid) => {
     const m = mid && N.MAT[mid];
