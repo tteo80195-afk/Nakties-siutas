@@ -1,6 +1,6 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 13:14 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 13:42 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
 **Suvestinė:** 483 sutampa, 0 žinomų radinių (laukia taisymo; riba 0), 0 naujų nukrypimų.
 
@@ -520,7 +520,7 @@ Sugeneruota 2026-12-14 13:14 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Mulčias aplink medį | 1,13 m² | 1,13 m² | −0,09 % | sutampa | π × 0,6² |
 | Sąmata: aplinka | 38 341,75 € | 38 343,01 € | 0 % | sutampa | tvora 105 × 20,5 + vartai 2090 + varteliai 200 + terasa 21 × 67 + poliai 20 × 10 + trinkelės 53 × (27 + 25) + bortai 43 × 15 + iškasa 77,39 × 24 + medis 80 + mulčias + veja × 3,5 + betoninis baseinas 25 000 (TK-264; iki 2026-12-14 rankinis klaidingai ėmė kompozitinio 20 000) |
 | Iškasa šlaite (aikštelė be namo pėdsako) | 14,74 m³ | 14,74 m³ | −0,02 % | sutampa | 1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai 2 × 0,345 |
-| Iškasa sąmatoje (PAM-04, paruošiamieji) | 64,53 m³ | 64,5 m³ | −0,05 % | sutampa | aikštelė 14,74 + po namu iki −45 cm 49,80 |
+| Iškasa sąmatoje (APL-ZEM-01, paruošiamieji; B8 – PAM-04 tik rūsiui) | 64,53 m³ | 64,5 m³ | −0,05 % | sutampa | aikštelė 14,74 + po namu iki −45 cm 49,80 |
 | Užpylimas | 0 m³ | 0 m³ | 0 % | sutampa | aikštelė tik žeminama |
 | Atraminių sienelių ilgis | 22,6 m | 22,6 m | −0 % | sutampa | 12,8 + 2 × 4,9 (kol dz > 30 cm) |
 | Atraminių sienelių plotas (su 0,3 m pagrindu) | 18,76 m² | 18,8 m² | 0,19 % | sutampa | 12,8 × 0,894 + 2 × ∫₋₁₄₀³⁵⁰ (dz + 30) dy |
@@ -541,7 +541,7 @@ Sugeneruota 2026-12-14 13:14 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Sienų dažymas | 124,3 m² | 124,3 m² | 0 % | sutampa | Σ (grynasis perimetras × 2,8 − angos), be vonios |
 | Sienų tinkavimas (T71) | 37,67 m² | 37,6 m² | −0,19 % | sutampa | 0,5 × išorinių mūrinių sienų vidinis paviršius be angų |
 | Vonios sienų plytelės | 23,06 m² | 23,1 m² | 0,16 % | sutampa | 10,24 × 2,8 − langas 0,36 − 3 durys |
-| Sąmata: paruošiamieji (su žemės darbais šlaite) | 8 798,81 € | 8 798 € | −0,01 % | sutampa | PAR-01…05 + PAM-04 (14,74 + 49,80) × 24 |
+| Sąmata: paruošiamieji (su žemės darbais šlaite) | 8 798,81 € | 8 798 € | −0,01 % | sutampa | PAR-01…05 + APL-ZEM-01 (14,74 + 49,80) × 24 (B8: kodas pakeistas iš PAM-04, kaina ta pati 24 €/m³) |
 | Sąmata: pamatai ir atraminės sienelės | 8 487,29 € | 8 492 € | 0,06 % | sutampa | PAM-01 36 × 168 (gilinti nereikia) + PAM-08 18,8 × 130 |
 | Sąmata: sienos ir perdangos | 14 564,29 € | 14 566 € | 0,01 % | sutampa | SIE-01 su frontonais × 55 + SIE-05 × 40 + SIE-07 × 54 + lubų perdanga 80 × 75 |
 | Sąmata: stogas | 21 202,81 € | 21 203,75 € | 0 % | sutampa | STO-01 × 0,75 + SIL-04 × 2 + STD-01 + latakai + kraigas + vėjalentės + STD-23 4 + STK |

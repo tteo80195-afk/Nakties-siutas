@@ -12,7 +12,7 @@
    TK-260  Likusio sklypo veja = sklypas 750 − užstatymas (išorinis kontūras 10,4 × 8,4 = 87,36) − dangos 106 = 556,64 m² (programa – sveikais m²).
    TK-261  Iškasa šlaite be namo pėdsako (etalonas sklypas, analitiškai): 1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai = 14,738 m³.
    TK-262  Po namu su juostiniais pamatais žemė virš grindų pagrindo −45 cm nukasama: 10,4 × ∫₋₂₀⁸²⁰ (81 − 0,06·y) dy = 49,795 m³;
-           PAM-04 (paruošiamieji) = 14,738 + 49,795 = 64,53 m³; poliams (PAM-03) žemė po namu nekeičiama – 0.
+           APL-ZEM-01 (paruošiamieji; B8 – buvo PAM-04) = 14,738 + 49,795 = 64,53 m³; poliams (PAM-03) žemė po namu nekeičiama – 0.
    TK-263  Atraminių sienelių ilgis iki interpoliuoto slenksčio (dz = 30 cm ties y = 350): 12,8 + 2 × 4,9 = 22,6 m;
            plotas su 0,3 m pagrindu 12,8 × 0,894 + 2 × ∫₋₁₄₀³⁵⁰ (dz + 30) dy = 18,76 m².
    Greitis: žemės darbų skaičiavimas (≤ 25 cm langeliai) etalone sklypas < 250 ms.
@@ -114,7 +114,7 @@ chk(!/\bkat:\s*'\d+'/.test(kSrc), 'TK-258: kitchen.js moduliuose nėra „kat:�
     const E = N.estimate(p), ws = N.Terrain.wallSummary(p);
     const lawn = N.Core.site.derive(p).objs.find((o) => o.ref === 'lawn-rest');
     const lawnL = E.lines.filter((l) => l.name === 'Likusio sklypo veja' && l.unit === 'm²').reduce((s, l) => s + l.qty, 0);
-    const pam04 = E.lines.filter((l) => l.stage === 'prep' && l.id === 'PAM-04').reduce((s, l) => s + l.qty, 0);
+    const pam04 = E.lines.filter((l) => l.stage === 'prep' && l.id === 'APL-ZEM-01').reduce((s, l) => s + l.qty, 0);
     // poliai: žemė po namu nekeičiama
     const q = JSON.parse(JSON.stringify(json)); q.exterior = Object.assign({}, q.exterior, { foundation: 'PAM-03' });
     const p3 = N.normalize(q); const ew3 = N.Terrain.earthworks(p3);
@@ -124,7 +124,7 @@ chk(!/\bkat:\s*'\d+'/.test(kSrc), 'TK-258: kitchen.js moduliuose nėra „kat:�
   chk(rel(sk.cut, 14.738, 0.005), 'TK-261: iškasa šlaite be namo pėdsako = 14,738 m³ analitiškai (buvo 17,93 – 50 cm tinklelis)', sk.cut);
   chk(near(sk.fill, 0, 0.05), 'TK-261: užpylimo nėra (aikštelė tik žeminama)', sk.fill);
   chk(rel(sk.house.cut, 49.795, 0.002) && near(sk.house.fill, 0, 0.01), 'TK-262: po namu (juostiniai) nukasama iki −45 cm: 10,4 × ∫(81 − 0,06y) = 49,795 m³ (buvo 0)', sk.house);
-  chk(rel(sk.pam04, 64.53, 0.005), 'TK-261/262: PAM-04 paruošiamuosiuose = 14,74 + 49,80 = 64,53 m³ (buvo 17,9)', sk.pam04);
+  chk(rel(sk.pam04, 64.53, 0.005), 'TK-261/262 (B8: kodas APL-ZEM-01, ne rūsio PAM-04): iškasa paruošiamuosiuose = 14,74 + 49,80 = 64,53 m³ (buvo 17,9)', sk.pam04);
   chk(near(sk.house3.cut, 0, 0.001) && rel(sk.cut3, 14.738, 0.005), 'TK-262: poliams (PAM-03) žemė po namu nekeičiama – 0 m³', { house: sk.house3, cut: sk.cut3 });
   chk(near(sk.L, 22.6, 0.05), 'TK-263: atraminių sienelių ilgis 12,8 + 2 × 4,9 = 22,6 m (buvo 23,2)', sk.L);
   chk(rel(sk.A, 18.764, 0.005), 'TK-263: atraminių sienelių plotas 18,76 m² (buvo 19,1)', sk.A);

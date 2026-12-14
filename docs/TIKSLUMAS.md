@@ -42,6 +42,20 @@ normų 3 būsenos ir T45 (N1). Šių temų čia netaisau, tik rašau testus, kur
   gatvė – `p.site.street`, kitaip pagal įvažiavimą, kitaip pietūs (prielaida, ta pati kaip tranšėjoms).
 - **Radinių numeracija:** T42–T76 – kainų pokalbio sąrašas; TK-1xx/2xx – rankiniai etalonai, TK-3xx – invariantai, TK-4xx – vienetai ir apvalinimas.
 
+## Suma nuo E0 (+7,49 %) – kiek pagrįsta
+
+Išsamiai – `docs/golden-changes.md` skyrius „Suma nuo E0 – išskaidymas pagal priežastį“ (29 šablonai × priežastis; duomenys `docs/reports/suma-nuo-e0.json`).
+
+| Dalis | % nuo E0 | Vertinimas |
+|---|---:|---|
+| Grafiko priedai GRF-* įtraukti į sąmatos sumą (V2-E1 / T53) | +4,87 | apskaitos pakeitimas (anksčiau tik simuliacijoje); dubliavimo nėra; dydžiai GRF-SIL (~4 300 €/namui) ir GRF-BRA (~3 650 €) – įtartini, tikrinti kainų pokalbiui |
+| G/b lubų perdanga po šlaitiniu stogu (T77) | +4,35 | pagrįsta – savininko sprendimas |
+| TK-311 HST rėmo kainos santykis | +0,87 | įtartina – prielaida |
+| Kiekių tikslumo korekcijos (aplinka, tinkavimas, apdaila, fasadas, sienos, sijos) | −2,61 | pagrįsta – etalonais įrodyti realūs kiekiai |
+
+**Santrauka:** sąmata be priedų +2,61 %, iš jos pagrįsta +1,74 % (T77 − korekcijos), įtartina +0,87 % (TK-311). Priedai +4,87 % – ne kiekių augimas.
+B8 (PAM-04 ne rūsiui) ištaisyta, dvigubo skaičiavimo nerasta (išskyrus D3 – ~218 € šlaito projekte, ekspertui).
+
 ## T42–T76 būsena (kainų pokalbio sąrašas, tyrėjo verdiktai „patvirtinta“)
 
 | ID | Kas | Būsena | Kur / testas |
