@@ -1219,6 +1219,7 @@
       world += N.drawLevel(p, this.li, { scale: s, sel, ghost: true, flag: this.flag, fcheck: !this.drag });
       // normos gyvai: pažeidimų kontūrai ir ⚠, mansardoje – 1,6 m riba (norms.js)
       if (N.Norms && N.Norms.planOverlay) try { world += N.Norms.planOverlay(p, this.li, s, { live: this.app.normsLive !== false }); } catch (e) { console.warn('Normų sluoksnis', e); }
+      if (N.Span && N.Span.planOverlay) try { world += N.Span.planOverlay(p, this.li, s); } catch (e) { console.warn('T34 sluoksnis', e); } // laikančios vidinės sienos, sijos, kolonos, paryškintas laukas
       if (this.app.engOn && N.Eng) world += N.Eng.drawSVG(p, this.li, this.app.engLayers, { scale: s, sel, interactive: this.tool === 'select' && !this.app.engPlace, ghost: this.app.engPlace ? { k: this.app.engPlace, w: this.cursor } : null });
       // matmenys
       world += this.dims();

@@ -262,7 +262,7 @@
     const lv = lvls(p), beams = [], cols = [];
     const pos = beamPositions(b, 20);
     for (const q of pos) {
-      const ln = beamLine(p, b.li, [q[0] + (b.axis ? 0 : 0), q[1]], b.axis);
+      const ln = beamLine(p, b.li, q, b.axis);
       if (!ln || ln.clear < 50) return null;
       if (!withCols) {
         const sec = pickSec('steel', ln.clear);
@@ -295,9 +295,8 @@
     const sec = beamRow(beams[0]);
     const Ltxt = f1(beams.reduce((s, x) => s + x.clear, 0) / 100 / beams.length);
     const nc = cols.filter((c) => c.level === b.li).length;
-    const label = withCols
-      ? t('{sec} su {n} {k} ({c})', { sec: (beams.length > 1 ? beams.length + ' × ' : '') + t(sec.name).replace(/^Plieninė sija /, t('Sija ')), n: nc, k: N.plural ? N.plural(nc, 'kolona', 'kolonomis', 'kolonų').replace(/^\d+\s*/, '') : t('kolonomis'), c: money(T.cost) }).replace(/ su 1 kolonomis/, ' ' + t('su 1 kolona'))
-      : t('{n}{sec}, L = {l} m ({c})', { n: beams.length > 1 ? beams.length + ' × ' : '', sec: t(sec.name), l: Ltxt, c: money(T.cost) });
+    const nm = (beams.length > 1 ? beams.length + ' × ' : '') + t(sec.name);
+    const label = withCols ? t('{sec} su kolonomis: {n} vnt. ({c})', { sec: nm, n: nc, c: money(T.cost) }) : t('{sec}, L = {l} m ({c})', { sec: nm, l: Ltxt, c: money(T.cost) });
     return { k: withCols ? 'col' : 'beam', ops, cost: T.cost, label };
   }
 
@@ -505,5 +504,26 @@
     return true;
   }
 
-  N.Span = { slabs, supports, bays, findings, proposals, apply, applyOps, autoSupport, estLines, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, slabRow, hi: null };
+  /* ---------- Sienos skydelis: laikanti siena / pertvara ranka ---------- */
+  function wallPanelHTML(app, w) {
+    if (!w || w.ext || w.kind === 'fence') return '';
+    const li = app.level, cur = N.levelGeom(app.p, li).walls.find((v) => G.dist(v.a, w.a) < 1 && G.dist(v.b, w.b) < 1) || w;
+    const ov = (SD(app.p).bear || []).some((q) => q.level === li && onLine(q, cur));
+    const bear = N.isBearingWall(cur);
+    if (bear && !ov) return `<p class="mu">${esc(t('Laikanti siena (storis ≥ 15 cm) – po ja juostinis pamatas.'))}</p>`;
+    return `<p class="mu">${esc(bear ? t('Laikanti siena (mūrinė) – po ja juostinis pamatas; remia perdangą.') : t('Pertvara – perdangos nelaiko, stovi ant grindų plokštės.'))}</p><div class="row"><button class="btn sm" data-spanbear="1">${esc(bear ? t('Padaryti pertvara (nelaikanti)') : t('Padaryti laikančia siena'))}</button></div>`;
+  }
+  function toggleBear(app, w) {
+    if (!w || app.locked) return true;
+    const p = app.p, li = app.level, cur = N.levelGeom(p, li).walls.find((v) => G.dist(v.a, w.a) < 1 && G.dist(v.b, w.b) < 1) || w;
+    const S = (p.struct = Object.assign({ bear: [], beams: [], cols: [] }, p.struct || {}));
+    const has = (S.bear || []).filter((q) => q.level === li && onLine(q, cur));
+    if (has.length) S.bear = S.bear.filter((q) => !has.includes(q));
+    else S.bear = (S.bear || []).concat([{ level: li, a: cur.a.slice(), b: cur.b.slice() }]);
+    app.commit();
+    if (app.toast) app.toast(has.length ? t('Siena – pertvara (nelaikanti). Atšaukti – Ctrl+Z.') : t('Siena – laikanti (mūrinė, su pamatu). Atšaukti – Ctrl+Z.'));
+    return true;
+  }
+
+  N.Span = { wallPanelHTML, toggleBear, slabs, supports, bays, findings, proposals, apply, applyOps, autoSupport, estLines, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, slabRow, hi: null };
 })();

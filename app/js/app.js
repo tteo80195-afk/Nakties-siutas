@@ -746,7 +746,7 @@
         const w = s.wall;
         const L = G.dist(w.a, w.b);
         return `<div><h2>${w.ext ? 'Išorinė siena' : 'Vidinė siena'}</h2><h3>${f1(L / 100)} m</h3><p class="mu">Storis ${w.t} cm. Siena susidaro iš kambarių kraštų: tempkite ją pele, kad pakeistumėte kambarių dydį.</p>
-          <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div></div>
+          <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div>${N.Span && N.Span.wallPanelHTML ? N.Span.wallPanelHTML(this, w) : ''}</div>
           <div class="note">Išorinių sienų storis ${p.settings.extWall} cm, vidinių ${p.settings.intWall} cm. Konstrukciją galima pasirinkti 3 žingsnyje.</div>`;
       }
       if (!o) return this.panelLevel();
@@ -1827,6 +1827,7 @@
     panelClick(e) {
       const b = e.target.closest('button'); if (!b) return;
       if (N.Norms && N.Norms.ui.click(this, b)) return;
+      if (b.dataset.spanbear != null && N.Span && this.sel && this.sel.wall) return N.Span.toggleBear(this, this.sel.wall); // T34: laikanti siena / pertvara
       if (N.QBasis && N.QBasis.click(this, b)) return;
       if (N.Attic && N.Attic.ui.click(this, b)) return;
       if (N.FurnCheck && N.FurnCheck.click(this, b)) return;
