@@ -141,7 +141,7 @@
   }
 
   function shell(p, X) {
-    const { G, ex, bldg, ground, basements, geo, lvl, grossArea, extLen, intLen, bearIntLen, openArea, nf, B, freeLen } = X;
+    const { G, ex, bldg, ground, basements, geo, lvl, grossArea, extLen, intLen, bearIntLen, openArea, nf, B, freeLen, freeOf } = X;
     const { out, add } = collector();
     const struct = ex.structure || 'SIE-01';
     const part = ex.partition || 'SIE-05';
@@ -163,9 +163,18 @@
       // T34: laikančios vidinės sienos (N.isBearingWall – ≥ 15 cm arba pažymėtos laikančiomis, p.struct.bear) – mūrinės (SIE-06), likusios – pertvaros
       const bIL = bearIntLen(i), pIL = Math.max(0, intLen(i) - bIL);
       const opI = (bear) => geo[i].openings.filter((x) => bldg(x.wall) && !x.wall.ext && N.isBearingWall(x.wall) === bear).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
-      const ia = Math.max(0, pIL * (L.height / 100) - (bIL > 0 ? opI(false) : openArea(i, false)));
+      // TK-252 (TIKSLUMAS): pastogėje vidinės sienos – tik iki nuožulnių lubų (lubų aukštis sienos ašies linijoje, Attic.wallProfile 'ceil')
+      const wSurf = (w) => {
+        const fr = freeOf(i, w);
+        if (!atticI) return (fr.len / 100) * (L.height / 100);
+        let a = 0;
+        fr.parts.forEach(([s0, s1]) => { const pr = N.Attic.wallProfile(p, w.a, w.b, 0, L.height, s0, s1, 'ceil'); for (let k = 1; k < pr.length; k++) a += ((pr[k].top + pr[k - 1].top) / 2) * (pr[k].s - pr[k - 1].s); });
+        return a / 1e4;
+      };
+      const pA = atticI ? geo[i].walls.filter((w) => bldg(w) && !w.ext && !N.isBearingWall(w)).reduce((s, w) => s + wSurf(w), 0) : pIL * (L.height / 100);
+      const ia = Math.max(0, pA - (bIL > 0 ? opI(false) : openArea(i, false)));
       add('shell', part, +ia.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.PARTITIONS[part] || 'Pertvaros') + ' – ' + N.levelName(i),
-        b: B(`vidinių ${bIL > 0 ? 'nelaikančių ' : ''}sienų laisvas ilgis (tarp sienų paviršių) ${nf(pIL)} m × aukštis ${nf(L.height / 100)} m = ${nf(pIL * (L.height / 100))} m² − vidaus angos ${nf(bIL > 0 ? opI(false) : openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
+        b: B(`vidinių ${bIL > 0 ? 'nelaikančių ' : ''}sienų laisvas ilgis (tarp sienų paviršių) ${nf(pIL)} m × ${atticI ? `aukštis iki nuožulnių lubų (≤ ${nf(L.height / 100)} m)` : `aukštis ${nf(L.height / 100)} m`} = ${nf(pA)} m² − vidaus angos ${nf(bIL > 0 ? opI(false) : openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
       // S5: laikančios vidinės sienos įkainojamos pagal sienos tipą (rinkinį, N.Core.walls): laikantis rinkinys – jo kodas (ASM-INT-SIL175 → SIE-06,
       // išorinis rinkinys vidinei sienai → SIE-01…04); nelaikantis rinkinys (GK), bet siena laikanti (≥ 15 cm ar pažymėta) – ASM-INT-SIL175 (SIE-06)
       if (bIL > 0) {
@@ -173,14 +182,15 @@
         const codeOf = (w) => asmCode(CW && w.asm ? CW.asm(w.asm) : null) || asmCode(CW ? CW.asm('ASM-INT-SIL175') : null) || 'SIE-06';
         const byCode = new Map();
         geo[i].walls.filter((w) => bldg(w) && !w.ext && N.isBearingWall(w)).forEach((w) => {
-          const c = codeOf(w), o = byCode.get(c) || { len: 0, op: 0 };
+          const c = codeOf(w), o = byCode.get(c) || { len: 0, op: 0, a: 0 };
           o.len += freeLen(i, w) / 100; // TK-101: laisvas ilgis
+          o.a += wSurf(w); // TK-252: pastogėje – iki nuožulnių lubų
           o.op += geo[i].openings.filter((x) => x.wall === w).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
           byCode.set(c, o);
         });
-        byCode.forEach((o, c) => add('shell', c, +Math.max(0, o.len * (L.height / 100) - o.op).toFixed(1), { sub: 'shell:' + i, level: i,
+        byCode.forEach((o, c) => add('shell', c, +Math.max(0, o.a - o.op).toFixed(1), { sub: 'shell:' + i, level: i,
           name: 'Vidinės laikančios sienos – ' + (c === 'SIE-06' ? 'mūrinės' : String(N.STRUCTURES[c] || c).toLowerCase()) + ' – ' + N.levelName(i),
-          b: B(`laikančių vidinių sienų (${c}) laisvas ilgis ${nf(o.len)} m × aukštis ${nf(L.height / 100)} m − angos jose ${nf(o.op)} m² (pamatai po jomis – pamatų eilutėje)`, [{ k: 'walls', li: i, bear: true }]) }));
+          b: B(`laikančių vidinių sienų (${c}) laisvas ilgis ${nf(o.len)} m × ${atticI ? 'aukštis iki nuožulnių lubų' : `aukštis ${nf(L.height / 100)} m`} = ${nf(o.a)} m² − angos jose ${nf(o.op)} m² (pamatai po jomis – pamatų eilutėje)`, [{ k: 'walls', li: i, bear: true }]) }));
       }
       geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; else if (bldg(x.wall) && N.isBearingWall(x.wall)) { lintI += (x.o.w + 50) / 100; nLintI++; } });
     });

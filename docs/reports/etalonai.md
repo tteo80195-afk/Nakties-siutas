@@ -2,7 +2,7 @@
 
 Sugeneruota 2026-12-14 11:50 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 237 sutampa, 46 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
+**Suvestinė:** 238 sutampa, 45 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
@@ -236,7 +236,7 @@ Sugeneruota 2026-12-14 11:50 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Pastogės sienų profilis iki 2,75 m (Attic.extAreas, sienelės + frontonų apačia) | 58,74 m² | 58,74 m² | 0 % | sutampa | karnizinės 2 × 10 × 1,10 + frontonai iki 2,75 m (∫ min(275, 130 + y) dy) − angos |
 | Pastogės išorinės sienos su pilnais frontonais | 71,74 m² | 71,7 m² | −0,06 % | sutampa | 2 × 10 × 1,10 + 2 frontonai × 2 × ∫₀⁴⁰⁰ (130 + y) dy − angos 3,06 |
 | 1 a. pertvaros | 36,97 m² | 37 m² | 0,07 % | sutampa | laisvas ilgis 15,08 m × 2,8 − durys 5,25 (TK-101; ašimis 16 m) |
-| Pastogės pertvaros (iki nuožulnių lubų) | 38,93 m² | 42,3 m² | 8,66 % | žinomas radinys TK-252 | 2 × ∫₂₀⁷⁸⁰ min(250, 100 + y) dy + 3,74 × 2,5 − durys 5,04 (laisvas ilgis – TK-101) |
+| Pastogės pertvaros (iki nuožulnių lubų) | 38,93 m² | 38,9 m² | −0,08 % | sutampa | 2 × ∫₂₀⁷⁸⁰ min(250, 100 + y) dy + 3,74 × 2,5 − durys 5,04 (laisvas ilgis – TK-101) |
 | Perdanga po pastoge be laiptų angos | 76,4 m² | 76,4 m² | 0 % | sutampa | 10 × 8 − 1,0 × 3,6 |
 | Sąramos | 13,7 m | 13,7 m | 0 % | sutampa | Σ (plotis + 0,5) per 8 išorines angas |
 | Juostiniai pamatai | 36 m | 36 m | 0 % | sutampa | išorinių sienų perimetras ašimis (laikančių vidinių nėra) |
@@ -261,7 +261,7 @@ Sugeneruota 2026-12-14 11:50 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Vidaus durys | 6 vnt | 6 vnt | 0 % | sutampa | 3 + 3 |
 | Sąmata: langai ir lauko durys | 3 891,68 € | 3 891,68 € | 0 % | sutampa | 580 + rankena 40 + 11,52 × (230 + 54) |
 | Sąmata: stogas | 25 450,2 € | 25 626,06 € | 0,69 % | sutampa | Σ kiekis × kaina (STO-01 × 0,75, SIL-04 ×2, STD, STK, stoglangiai) |
-| Sąmata: sienos ir perdangos | 19 008,86 € | 19 140,3 € | 0,69 % | sutampa | SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54 |
+| Sąmata: sienos ir perdangos | 19 008,86 € | 19 004,3 € | −0,02 % | sutampa | SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54 |
 | Sienos U (25 cm EPS) | 0,1 W/(m²K) | 0,1 W/(m²K) | 0 % | sutampa | 1 / (1/0,125 − 0,20/0,031 + 0,25/0,031) |
 | Stogo U (40 cm) | 0,09 W/(m²K) | 0,09 W/(m²K) | 0 % | sutampa | 1 / (1/0,12 − 0,30/0,037 + 0,40/0,037) |
 | Gaublys: sienos | 160,28 m² | 160,28 m² | −0 % | sutampa | 1 a. 101,04 + pastogė (22 + frontonai iki 2,8 m − 3,06) |

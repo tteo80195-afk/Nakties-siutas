@@ -134,6 +134,20 @@ const HELP = `
   chk(near(tk109.sto04, 29.6) && near(tk109.std06, 29.6), 'TK-109: plokščias stogas virš 1 a. = 4,0 × 7,4 = 29,6 m² (STO-04 ir STD-06; ašimis 28)', tk109);
   chk(near(tk109.pam04, 7.4 * 8.4 * 3.2, 0.06), 'TK-111: rūsio iškasa PAM-04 = 7,4 × 8,4 × 3,2 = 198,91 m³ (ašimis 179,2)', tk109.pam04);
 
+  /* ---------- TK-252: pastogės pertvaros skersai karnizų – iki nuožulnių lubų ----------
+     Etalono projektas tests/golden/projects/mansarda.json: pastogės sienelė 120 cm (prie išorinės sienos vidinio paviršiaus), 45°, lubos 250 cm.
+     Pertvaros x = 400 ir x = 600 – laisvas ilgis y 20…780, lubų aukštis ašies linijoje 100 + y (≤ 250):
+     2 × ∫₂₀¹⁵⁰ (100 + y) dy + 250 × 500 = 17,31 m² kiekvienai; y = 400 pertvara (x 606…980) po plokščiomis lubomis – 3,74 × 2,5;
+     durys 3 × 0,8 × 2,1 → SIE-05 pastogėje = 2 × 17,31 + 9,35 − 5,04 = 38,93 m² (visu aukščiu ir ašimis būtų 45 m²). */
+  const MANS = JSON.parse(fs.readFileSync(path.join(__dirname, 'golden', 'projects', 'mansarda.json'), 'utf8'));
+  const tk252 = await pg.evaluate(({ HELP, json }) => {
+    eval(HELP);
+    const p = N.normalize(json), e = N.estimate(p);
+    return { part1: qty(e, 'SIE-05', (l) => l.level === 1), part0: qty(e, 'SIE-05', (l) => l.level === 0) };
+  }, { HELP, json: MANS });
+  const cross = (2 * (100 * 130 + (150 * 150 - 20 * 20) / 2) + 250 * 500) / 1e4;
+  chk(near(tk252.part1, 2 * cross + 3.74 * 2.5 - 3 * 0.8 * 2.1, 0.06), `TK-252: pastogės pertvaros iki nuožulnių lubų = 2 × ${cross.toFixed(2)} + 3,74 × 2,5 − 5,04 = ${(2 * cross + 3.74 * 2.5 - 5.04).toFixed(2)} m²`, tk252);
+
   await b.close(); srv.close();
   chk(!errs.length, 'puslapyje be klaidų', errs.slice(0, 3));
   out.forEach((r) => console.log((r.ok ? 'OK   ' : 'KLAIDA ') + r.name + (r.info ? ' — ' + r.info : '')));

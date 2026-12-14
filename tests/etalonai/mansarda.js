@@ -165,7 +165,7 @@ module.exports = {
     { k: 'sie1-knee', label: 'Pastogės sienų profilis iki 2,75 m (Attic.extAreas, sienelės + frontonų apačia)', v: eaveWall + gableTo(275) - ext1, unit: 'm²', get: `N.Attic.extAreas(p, 275).wall - ${ext1}`, f: 'karnizinės 2 × 10 × 1,10 + frontonai iki 2,75 m (∫ min(275, 130 + y) dy) − angos' },
     { k: 'sie1', label: 'Pastogės išorinės sienos su pilnais frontonais', v: sie1, unit: 'm²', get: ln('SIE-01', 1), f: '2 × 10 × 1,10 + 2 frontonai × 2 × ∫₀⁴⁰⁰ (130 + y) dy − angos 3,06' },
     { k: 'part0', label: '1 a. pertvaros', v: part0, unit: 'm²', get: ln('SIE-05', 0), f: 'laisvas ilgis 15,08 m × 2,8 − durys 5,25 (TK-101; ašimis 16 m)' },
-    { k: 'part1', label: 'Pastogės pertvaros (iki nuožulnių lubų)', v: part1, unit: 'm²', get: ln('SIE-05', 1), known: 'TK-252', f: '2 × ∫₂₀⁷⁸⁰ min(250, 100 + y) dy + 3,74 × 2,5 − durys 5,04 (laisvas ilgis – TK-101)' },
+    { k: 'part1', label: 'Pastogės pertvaros (iki nuožulnių lubų)', v: part1, unit: 'm²', get: ln('SIE-05', 1), f: '2 × ∫₂₀⁷⁸⁰ min(250, 100 + y) dy + 3,74 × 2,5 − durys 5,04 (laisvas ilgis – TK-101)' },
     { k: 'per', label: 'Perdanga po pastoge be laiptų angos', v: 80 - hole, unit: 'm²', get: ln('PER-01'), known: 'T48', f: '10 × 8 − 1,0 × 3,6' },
     { k: 'lint', label: 'Sąramos', v: lintels, unit: 'm', get: ln('SIE-07'), f: 'Σ (plotis + 0,5) per 8 išorines angas' },
     { k: 'pam', label: 'Juostiniai pamatai', v: extLen, unit: 'm', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult===1).reduce((s,l)=>s+l.qty,0)`, f: 'išorinių sienų perimetras ašimis (laikančių vidinių nėra)' },

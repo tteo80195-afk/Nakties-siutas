@@ -2093,11 +2093,11 @@
     "label": "Pastogės pertvaros (iki nuožulnių lubų)",
     "unit": "m²",
     "hand": 38.93,
-    "prog": 42.3,
-    "dev": 0.08656563061905978,
-    "st": "known",
+    "prog": 38.9,
+    "dev": -0.0007706139224248944,
+    "st": "ok",
     "f": "2 × ∫₂₀⁷⁸⁰ min(250, 100 + y) dy + 3,74 × 2,5 − durys 5,04 (laisvas ilgis – TK-101)",
-    "known": "TK-252"
+    "known": ""
    },
    {
     "k": "per",
@@ -2368,8 +2368,8 @@
     "label": "Sąmata: sienos ir perdangos",
     "unit": "€",
     "hand": 19008.859999999997,
-    "prog": 19140.3,
-    "dev": 0.006914670316894456,
+    "prog": 19004.3,
+    "dev": -0.0002398881363741788,
     "st": "ok",
     "f": "SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54",
     "known": "TK-252, T48"
