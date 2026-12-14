@@ -68,6 +68,28 @@ Regresija: viena-kaina 5/5, virtuve 30 virtuvių OK, virtuve-inzinerija 38/38 (0
 - Kampinė PAX (L): lape kampinės nėra, todėl parametrinė – abi kraštinės užpildomos PAX karkasais (lapo kainos), kampe – karkasas 100 + kampinė jungtis 40 € (eilutė „prielaida – tikslinama“), kampe 1 durys (prielaida). 3D – modelis „wardrobeL“, plane – prie sienos kampo; tarp PAX variantų, kai patalpoje yra kampas su ≥ 150 cm siena.
 - `tests/modulis-a.js` – 27/27; `viena-kaina` 5/5; `golden.js --check` 29/29.
 
+## Papildymas 3: virtuvės planuotojas su taisyklėmis
+
+Kainų pokalbio dokumente („Kainų pokalbiui – nurodymai“, naujausia versija 2026-12-14) virtuvės taisyklių JSON dar nėra – naudotos koordinatoriaus nurodytos reikšmės, šaltinis „prielaida – tikslinama“.
+
+| Taisyklė | Lygis | Riba |
+|---|---|---|
+| R-KIT-TRIANGLE | warn | kraštinių suma 4–7,9 m, kiekviena kraštinė 1,2–2,7 m (planuotojo paieška ir patikra skaito tuos pačius parametrus) |
+| R-KIT-PASSAGE | warn | praėjimas prieš spinteles ≥ 120 cm (planuotojo patikra „pass“ skaito parametrą) |
+| R-KIT-BETWEEN | warn | tarp priešingų eilių / iki salos ≥ 120 cm |
+| R-KIT-SINK-SIDE | warn | šalia plautuvės bent vienoje pusėje ≥ 45 cm stalviršio |
+| R-KIT-SINK-DRAIN | warn | plautuvė ≤ 8 m nuo drėgnos patalpos (nuotekų stovo vietos) |
+| R-KIT-DW-NEAR-SINK | warn | indaplovė greta plautuvės (be tarpinio modulio) |
+| R-KIT-HOB-HOOD | warn | virš kaitlentės gartraukis |
+| R-KIT-HOB-POWER | warn | kaitlentės galios išvadas ≤ 1 m (D.points) |
+| R-KIT-FRIDGE-OVEN | warn | šaldytuvas ne greta orkaitės ar kaitlentės |
+
+- Plane (pasirinkus virtuvę ar jos modulį): darbo trikampis plautuvė–kaitlentė–šaldytuvas su kraštinių ilgiais ir suma, žalia / raudona pagal ribas; piešiama kiekvieno perpiešimo metu, todėl tempiant modulį matosi iškart. Skydelyje – visų 24 taisyklių būsena su „Pataisyti“.
+- 29 šablonų virtuvės: trikampis visur 4,8–6,05 m; 6 šablonų virtuvės > 8 m nuo drėgnų patalpų (perspėjimas – geometrija), barn-90 – praėjimą siaurina kavos staliukas („Patraukti baldus“ sutvarko; tests/virtuve.js tai daro).
+- `tests/modulis-a.js` 28/28 (24 taisyklės su teigiamu, neigiamu atveju ir „Pataisyti“; trikampis plane su 3 kraštinėmis ir suma, keičiasi pastūmus modulį), `virtuve` OK, `virtuve-isklotine` 3/3, `viena-kaina` 5/5, `golden` 29/29. `virtuve-inzinerija` 37/38: mansarda-130 stovo ir gegnės kolizija yra ir šablone be virtuvės (stogo konstrukcijos pakeitimas, ne virtuvės).
+
+![Darbo trikampis plane](modulis-a-trikampis.png)
+
 ### Likęs atotrūkis (silpniausi kriterijai)
 
 - **Interjero katalogas (3)**: šeimos – METOD, PAX, ENHET, VENTO, gamyba pagal užsakymą; sofos / stalai / kėdės – katalogo prekės (S5), be parametrinio konfigūratoriaus (KIVIK forma × audinys galėtų skaityti tas pačias KAT eilutes); nėra produktų nuotraukų ir tikrų 3D modelių (parametriniai „kitchen“, „wardrobe“).
