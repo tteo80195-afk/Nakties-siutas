@@ -125,4 +125,10 @@ Registras: `N.KatGfx.register3d(raktas, { label, params(it), build(it, THREE) })
 | `g3d-dangos.js` | floor (3D), roofing | parketas: eglutė, ševronas, kvadratai, tiesus; 6 medžio rūšys (procedūrinė PBR), apdaila → šiurkštumas; stogų dangos: keraminės / betoninės čerpės, plieno moduliai, klotinė skarda (siūlių žingsnis), bituminės; kraigas, latakai, lietvamzdis | `katgfx-3d-dangos.js` 43/43 |
 | `g3d-baldai.js` | furniture (3D) | sofos (moduliai, kampinė, su gulimuoju), lovos (čiužinys 1400/1600/1800), stalai, kėdės, spintos (durų sk.), komodos (stalčių sk.), lentynos | `katgfx-3d-baldai.js` 65/65 (su puslapiu) |
 
-Žinomi trūkumai: eglutės kraštuose matosi pagrindo trikampiai; tamsios bituminės čerpelės sunkiai įžiūrimos; laiptų aikštelės geometrija tiesiems laiptams su dideliu ilgiu – supaprastinta; baldų matmenų tvarka (P×G×A / P×A×G) spėjama pagal tipą.
+Ištaisyta po pirmos versijos: eglutės ir ševrono kraštai – lentelės klojamos su atsarga ir nukerpamos ties plokštumos kraštu (pjovimo plokštumos su šešėliais;
+peržiūrai `renderer.localClippingEnabled = true`); tamsios bituminės čerpelės – storesni liežuvėliai, 12 mm tarpai, granulių tekstūra; tiesių laiptų sijos
+nebeuždengia pakopų (viršutinė briauna per pakopų galinius apatinius kampus); U laiptų plotis matmenyse – bendras abiejų maršų (buvo 4,1 m vietoj 2,0 m).
+
+Likę apribojimai: baldų matmenų tvarka (P×G×A ar P×A×G) parenkama pagal tipą (artimesnė įprastiems matmenims) – rinkėjams rekomenduojama
+vienoda tvarka „plotis × gylis × aukštis“; baldų modelis ištempiamas iki tikslių išorinių matmenų (detalės gali šiek tiek išsikraipyti);
+sraigtinių laiptų planas ~5 % mažesnis už Ø (pakopos neapeina pilno rato); 3D modeliai rodomi tik detalėje (tinklelyje – 2D miniatiūros).

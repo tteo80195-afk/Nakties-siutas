@@ -65,6 +65,7 @@ window.KAT3D_READY = Promise.all(window.KAT3D_GEN.map((n) => new Promise((res) =
 
   /* ---------- three.js scena ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.localClippingEnabled = true; // parketo eglutės / ševrono kraštų nukirpimas (g3d-dangos.js)
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
   if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;

@@ -104,15 +104,15 @@
         const pieces = [{ x: ox + L / 2, z: oz + W / 2, a: 0 }, { x: ox + W / 2, z: oz + W + L / 2, a: Math.PI / 2 }];
         for (const p of pieces) {
           const X = (p.x - p.z) * c, Z = (p.x + p.z) * c; // pasukimas 45°
-          if (inside(X, Z, W * 0.8)) out.push({ x: X, z: Z, l: L, w: W, a: p.a + Math.PI / 4 });
+          if (inside(X, Z, L * 0.75)) out.push({ x: X, z: Z, l: L, w: W, a: p.a + Math.PI / 4 }); // su atsarga – kraštai nukerpami (clip), kaip ties siena
         }
       }
     } else { // ševronas: stulpeliai lentelių ±45°, sandūros vienoje linijoje
       const ang = Math.PI / 4, colW = L * Math.cos(ang), step = W / Math.sin(ang);
-      const cols = Math.ceil(S / colW) + 1, rows = Math.ceil(S / step) + 2;
-      for (let ci = 0; ci < cols; ci++) for (let r = 0; r < rows; r++) {
+      const cols = Math.ceil(S / colW) + 3, rows = Math.ceil(S / step) + 6;
+      for (let ci = -1; ci < cols; ci++) for (let r = -3; r < rows; r++) {
         const sgn = ci % 2 ? 1 : -1, x = -H + (ci + 0.5) * colW, z = -H + r * step;
-        if (inside(x, z, step * 0.5)) out.push({ x, z, l: L, w: W, a: 0, chev: sgn, cw: colW, step });
+        if (inside(x, z, colW)) out.push({ x, z, l: L, w: W, a: 0, chev: sgn, cw: colW, step });
       }
     }
     return out;
@@ -123,7 +123,11 @@
     const sp = SPECIES.find((s) => s.key === P.species);
     const planks = layoutPlanks(P, rng), T = P.T / 1000;
     const tex = woodTexture(THREE, P.hex, sp.ring, rng);
-    const mat = new THREE.MeshStandardMaterial({ map: tex, color: 0xffffff, roughness: P.roughness, metalness: 0 });
+    // eglutė ir ševronas klojami su atsarga ir nukerpami ties plokštumos kraštais (kaip prie sienos) – be tarpų kampuose;
+    // peržiūrai reikia renderer.localClippingEnabled = true (katalogas-3d.html), Box3 – nukirpta sritis (boundingBox)
+    const H2 = P.size / 2, clip = P.pattern === 'eglute' || P.pattern === 'sevronas';
+    const planes = clip ? [new THREE.Plane(new THREE.Vector3(1, 0, 0), H2), new THREE.Plane(new THREE.Vector3(-1, 0, 0), H2), new THREE.Plane(new THREE.Vector3(0, 0, 1), H2), new THREE.Plane(new THREE.Vector3(0, 0, -1), H2)] : null;
+    const mat = new THREE.MeshStandardMaterial({ map: tex, color: 0xffffff, roughness: P.roughness, metalness: 0, clippingPlanes: planes, clipShadows: !!planes });
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
     const gap = 0.0008;
     const chev = P.pattern === 'sevronas';
@@ -147,6 +151,7 @@
       });
       mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.computeBoundingBox && mesh.computeBoundingBox();
+      if (clip && mesh.boundingBox) mesh.boundingBox.set(new THREE.Vector3(-H2, 0, -H2), new THREE.Vector3(H2, T, H2)); // matoma (nukirpta) sritis
       return mesh;
     });
     const grp = new THREE.Group(); grp.name = 'grindys';
@@ -154,7 +159,9 @@
     const base = new THREE.Mesh(new THREE.BoxGeometry(P.size, 0.001, P.size), new THREE.MeshStandardMaterial({ color: K.shade(P.hex, -0.55), roughness: 0.9 }));
     base.position.y = 0.0005; base.name = 'pagrindas';
     grp.add(base, ...meshes);
-    grp.userData = { pattern: P.pattern, count: planks.length, area: Math.round(planks.reduce((a, p) => a + p.l * p.w, 0) * 1000) / 1000, rows: Math.ceil(P.size / (P.W / 1000)), perM2: P.perM2, species: P.species, size: P.size, thickness: T };
+    // matomų lentelių skaičius: nukirptų dalių plotas lygiavertis – skaičiuojamos lentelės, kurių centras plote (instances – visos su atsarga)
+    const vis = clip ? planks.filter((p) => Math.abs(p.x) <= H2 && Math.abs(p.z) <= H2).length : planks.length;
+    grp.userData = { clipped: !!clip, pattern: P.pattern, count: vis, instances: planks.length, area: Math.round(planks.reduce((a, p) => a + p.l * p.w, 0) * 1000) / 1000, rows: Math.ceil(P.size / (P.W / 1000)), perM2: P.perM2, species: P.species, size: P.size, thickness: T };
     return grp;
   };
 
@@ -246,16 +253,22 @@
         cover.userData.rows = P.rows;
       } else { // bituminės čerpelės
         const step = P.row / 1000, tw = 0.333, rows = P.rows, n = Math.ceil(W / tw) + 1;
-        const geo = P.shape === 'sesiakampes' ? new THREE.CylinderGeometry(tw * 0.55, tw * 0.55, 0.004, 6) : new THREE.BoxGeometry(tw - 0.006, 0.004, step * 1.6);
+        // tamsios čerpelės turi būti įžiūrimos: storesnės lakštų briaunos (šešėlis eilės apačioje), 12 mm tarpai tarp liežuvėlių ir granulių tekstūra
+        const geo = P.shape === 'sesiakampes' ? new THREE.CylinderGeometry(tw * 0.52, tw * 0.52, 0.01, 6) : new THREE.BoxGeometry(tw - 0.012, 0.01, step * 1.6);
         if (P.shape === 'sesiakampes') geo.rotateY(Math.PI / 6);
-        const im = new THREE.InstancedMesh(geo, mat, n * rows); im.name = 'čerpelės';
+        const gc = document.createElement('canvas'); gc.width = gc.height = 128; const gx = gc.getContext('2d'), gr = K.rng(String(it.id) + 'gran');
+        gx.fillStyle = '#b4b4b4'; gx.fillRect(0, 0, 128, 128);
+        for (let j = 0; j < 2600; j++) { const v = 70 + gr() * 185 | 0; gx.fillStyle = `rgb(${v},${v},${v})`; gx.fillRect(gr() * 128, gr() * 128, 1 + gr() * 1.5, 1 + gr() * 1.5); }
+        const gt = new THREE.CanvasTexture(gc); gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.repeat.set(3, 3); if ('colorSpace' in gt) gt.colorSpace = THREE.SRGBColorSpace;
+        const bmat = mat.clone(); bmat.map = gt; bmat.roughness = 0.78; bmat.metalness = 0.05; // granulės šiek tiek blizgina – tamsios čerpelės įžiūrimos šviesoje bmat.needsUpdate = true;
+        const im = new THREE.InstancedMesh(geo, bmat, n * rows); im.name = 'čerpelės';
         const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(P.hex), c2 = new THREE.Color();
         let i = 0;
         for (let r = 0; r < rows; r++) for (let k = 0; k < n; k++) {
           let x = -W / 2 + (k + (r % 2 ? 0.5 : 0)) * tw; x = Math.max(-W / 2 + tw / 2, Math.min(W / 2 - tw / 2, x));
           const u0 = P.shape === 'sesiakampes' ? Math.max(step * 0.8, tw * 0.55) : step * 0.8, u = Math.min(S - u0, r * step + u0);
-          m4.compose(new THREE.Vector3(x, 0.003 + (rows - r) * 0.0006, -u), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m4);
-          c2.copy(col).multiplyScalar(0.82 + rng() * 0.3); im.setColorAt(i, c2); i++;
+          m4.compose(new THREE.Vector3(x, 0.006 + (rows - r) * 0.0035, -u), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m4);
+          c2.copy(col).multiplyScalar(0.78 + rng() * 0.4 + (r % 2 ? 0.06 : 0)); im.setColorAt(i, c2); i++;
         }
         im.userData.rows = rows; cover.add(im);
       }

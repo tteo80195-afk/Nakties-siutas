@@ -115,7 +115,10 @@
     if (P.material !== 'concrete' && cnt > 0) { // dvi sijos (kosoūrai) – nuožulnios plokštės iki paskutinės pakopos apačios
       const run = cnt * b, rise = cnt * h - t;
       for (const s of [-1, 1]) {
-        const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(Math.min(b, run), 0); sh.lineTo(run, rise - 0.15); sh.lineTo(run, rise); sh.lineTo(0, Math.min(h, rise)); sh.closePath();
+        // sijos viršutinė briauna eina per pakopų galinius apatinius kampus (y = x·h/b − t), todėl pakopos remiasi ant sijos, o ne yra jos uždengtos;
+        // sijos aukštis d (statmenai ~ 0,2 m), apačia nukirpta ties grindimis
+        const d = 0.22, xd = Math.min(run, ((t + d) * b) / h);
+        const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(run, rise); sh.lineTo(run, Math.max(0, rise - d)); sh.lineTo(xd, 0); sh.closePath();
         const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false });
         const o = new THREE.Mesh(geo, m);
         // shape x → kryptis, y → aukštis; extrude z → skersai
@@ -160,10 +163,12 @@
       }
       flight(THREE, g, P, m, n2, e.y + nw * h, W / 2, cz, 'x', W);
     } else { // U
-      const n1 = Math.ceil((P.n - 1) / 2), n2 = P.n - 1 - n1, gap = 0.1;
-      const e = flight(THREE, g, P, m, n1, 0, 0, 0, 'z', W);
-      slab(2 * W + gap, W, e.y + h, (W + gap) / 2, e.z + W / 2);
-      flight(THREE, g, P, m, n2, e.y + h, W + gap, e.z, '-z', W);
+      // U laiptų plotis matmenyse – bendras abiejų maršų (su tarpu); jei pateiktas siauras (≤ 1,2 m) – tai vieno maršo plotis
+      const gap = 0.1, Wf = W > 1.2 ? (W - gap) / 2 : W;
+      const n1 = Math.ceil((P.n - 1) / 2), n2 = P.n - 1 - n1;
+      const e = flight(THREE, g, P, m, n1, 0, 0, 0, 'z', Wf);
+      slab(2 * Wf + gap, Wf, e.y + h, (Wf + gap) / 2, e.z + Wf / 2);
+      flight(THREE, g, P, m, n2, e.y + h, Wf + gap, e.z, '-z', Wf);
     }
     // centravimas: pagrindas y = 0, centras x = z = 0
     const bb = new THREE.Box3().setFromObject(g, true), c = bb.getCenter(new THREE.Vector3());

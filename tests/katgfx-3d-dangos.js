@@ -53,7 +53,7 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
     // WebGL renderis
     const render = (obj) => {
       const cv = document.createElement('canvas'); cv.width = cv.height = 256;
-      const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: true });
+      const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: true }); ren.localClippingEnabled = true;
       ren.setSize(256, 256, false); ren.setClearColor(0x000000, 1);
       const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2)); const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(2, 4, 3); sc.add(dl); sc.add(obj);
       const cam = new THREE.PerspectiveCamera(45, 1, 0.05, 50); cam.position.set(2.2, 3.2, 3.6); cam.lookAt(0, 0.4, 0);
@@ -76,7 +76,7 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
   // grindų build
   for (const [k, o] of Object.entries(r.fb)) {
     const exp = 4 * p[k].perM2;
-    chk(o.count === o.inst && o.count > exp * 0.8 && o.count < exp * 1.45 + (p[k].pattern === 'tiesus' ? o.rows : 0), `Grindys ${k}: lentelių skaičius pagal dydį (${o.count} ≈ 4 m² × ${p[k].perM2})`, { count: o.count, exp });
+    chk(o.instances === o.inst && o.count <= o.inst && o.count > exp * 0.8 && o.count < exp * 1.45 + (p[k].pattern === 'tiesus' ? o.rows : 0), `Grindys ${k}: lentelių skaičius pagal dydį (${o.count} ≈ 4 m² × ${p[k].perM2})`, { count: o.count, exp });
     chk(o.x >= 2 * 0.98 && o.z >= 2 * 0.98 && o.x <= 2 + p[k].L / 1000 * 1.1 && o.z <= 2 + p[k].L / 1000 * 1.1 && near(o.y, p[k].T / 1000) && Math.abs(o.minY) < 1e-6 && Math.abs(o.cx) < 0.15 && Math.abs(o.cz) < 0.15, `Grindys ${k}: Box3 ~2×2 m, aukštis = storis ${p[k].T} mm (±2 %)`, o);
   }
   chk(Math.abs(r.fb.tie.area - 4) < 0.04 && r.fb.tie.x <= 2.0001 && r.fb.tie.z <= 2.0001 + 0.2, 'Tiesus raštas nupjautas ties 2 m kraštu, lentelių plotas = 4 m²', r.fb.tie);
