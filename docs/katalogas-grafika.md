@@ -132,3 +132,9 @@ nebeuždengia pakopų (viršutinė briauna per pakopų galinius apatinius kampus
 Likę apribojimai: baldų matmenų tvarka (P×G×A ar P×A×G) parenkama pagal tipą (artimesnė įprastiems matmenims) – rinkėjams rekomenduojama
 vienoda tvarka „plotis × gylis × aukštis“; baldų modelis ištempiamas iki tikslių išorinių matmenų (detalės gali šiek tiek išsikraipyti);
 sraigtinių laiptų planas ~5 % mažesnis už Ø (pakopos neapeina pilno rato); 3D modeliai rodomi tik detalėje (tinklelyje – 2D miniatiūros).
+
+## Savininko sprendimas (2026-12-14)
+
+Savininkas patvirtino visas šiame dokumente ir ataskaitoje įvardytas prielaidas: turėklų aukščio ribos (900 mm laiptams, 1000 mm aikštelėms ir balkonams),
+strypų tarpas ≤ 100 mm, laiptų taisyklė 2h + b ≈ 600–650 mm (h 150–190 mm), baldų matmenų tvarkos parinkimas pagal tipą ir rekomenduojama tvarka
+renkamiems duomenims „plotis × gylis × aukštis“ (apvaliems – „Ø × aukštis“). Sulieti į naktis-cedreo ir integruoti į pagrindinę programą – savininkas spręs atskirai.
