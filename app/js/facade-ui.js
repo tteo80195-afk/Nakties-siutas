@@ -77,7 +77,7 @@
     if (id !== 'f-winframe' || !el || !el.value || !F()) return false;
     const r = F().massWindows(app.p, { frame: el.value });
     app.commit();
-    if (app.toast) app.toast(t('Pakeista langų: {n}. Uw {u}, klasė {c}, sąmata {s} ({ms} ms).', { n: r.n ? app.p.openings.filter((o) => o.kind === 'window').length : 0, u: N.fmtN(r.Uw, 2), c: r.cls || '—', s: eur(r.total), ms: Math.round(r.ms) }));
+    if (app.toast) app.toast(t('Pakeista langų: {n}. Uw {u}, klasė {c}, sąmata {s} ({ms} ms).', { n: r.n, u: N.fmtN(r.Uw, 2), c: r.cls || '—', s: eur(r.total), ms: Math.round(r.ms) }));
     return true;
   };
 })();

@@ -1,0 +1,17 @@
+{
+ "id": "ASM-ROOF-FLAT",
+ "name": "Plokščias stogas – PVC membrana, EPS / PIR su nuolydžiu, g/b perdanga",
+ "kind": "roof",
+ "role": "roof",
+ "types": ["flat", "green", "terrace", "exposed"],
+ "bearing": true,
+ "fit": "ins",
+ "layers": [
+  { "id": "cover", "name": "PVC membrana", "t": 0, "mat": "mem", "k": "mem" },
+  { "id": "ins", "name": "EPS / PIR šiltinimas su nuolydžiu", "t": 300, "mat": "eps", "k": "ins", "lambda": 0.031 },
+  { "id": "vcl", "name": "Garo izoliacija", "t": 0, "mat": "mem", "k": "mem" },
+  { "id": "core", "name": "Gelžbetoninė perdanga", "t": 200, "mat": "rc", "k": "str" },
+  { "id": "fin-in", "name": "Lubų glaistas", "t": 10, "mat": "plaster", "k": "fin" }
+ ],
+ "note": "Kaip details.js N.Layers.roof (plokščias). Žalias stogas ir terasa – ta pati konstrukcija su apdaila pagal finish (substratas, plytelės ant atramų). Atviros žemesnių aukštų dalys (exposed) – šis rinkinys."
+}

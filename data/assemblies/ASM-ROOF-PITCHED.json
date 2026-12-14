@@ -1,0 +1,19 @@
+{
+ "id": "ASM-ROOF-PITCHED",
+ "name": "Šlaitinis stogas – čerpės ant grebėstų, gegnės su mineraline vata",
+ "kind": "roof",
+ "role": "roof",
+ "types": ["gable", "hip", "shed", "barn", "mansard", "butterfly"],
+ "bearing": false,
+ "fit": "ins",
+ "layers": [
+  { "id": "cover", "name": "Stogo danga (čerpės)", "t": 25, "mat": "tile", "k": "fin" },
+  { "id": "battens", "name": "Grebėstai 40×50", "t": 40, "mat": "air", "k": "air" },
+  { "id": "counter", "name": "Kontragrebėstai 25×50 (vėdinamas tarpas)", "t": 25, "mat": "air", "k": "air" },
+  { "id": "wrb", "name": "Difuzinė plėvelė", "t": 0, "mat": "mem", "k": "mem" },
+  { "id": "core", "name": "Gegnės 50×200 su mineraline vata", "t": 200, "mat": "wool", "k": "ins", "lambda": 0.035 },
+  { "id": "ins", "name": "Papildomas šiltinimas – mineralinė vata", "t": 100, "mat": "wool", "k": "ins", "lambda": 0.035 },
+  { "id": "vcl", "name": "Garo izoliacinė plėvelė", "t": 0, "mat": "mem", "k": "mem" }
+ ],
+ "note": "Kaip details.js N.Layers.roof (šlaitinis, šiltinimas 30 cm – N.insulOf numatytasis). Stogo geometrijai storis nenaudojamas (RoofGeo THICK); sluoksniai – brėžiniams, U ir kiekiams vėlesniuose etapuose."
+}

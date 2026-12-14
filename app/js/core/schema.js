@@ -25,7 +25,7 @@
       openings: { type: 'array', def: [], note: '{ id, level, kind, x, y, w, h }; išvestas sienos raktas – levelGeom(p, li).openings[].key' },
       items: { type: 'array', def: [] },
       roof: { type: 'object' },
-      roofs: { type: 'array' },
+      roofs: { type: 'array', note: 'V2-E9: atskiri stogai { id, rooms, type, pitch, overhang, finish, auto?, asm? }; visų stogų sąrašas – N.Core.roofs.list(p) (main + part + exposed)' },
       exterior: { type: 'object', note: 'structure (SIE-01…04) → ASM-EXT-*, partition (SIE-05/06) → ASM-INT-*' },
       site: { type: 'object' },
       wallProps: { type: 'object', def: {}, since: 2, note: 'raktas w:<A>|<B|ext>:<n> arba m:<sienos id> → { asm?, set?: { sluoksnis: mm }, bearing?: true }' },
@@ -90,11 +90,26 @@
     else Object.entries(p.wallProps || {}).forEach(([k, v]) => {
       if (!KEY_RE.test(k)) E('wallProps raktas „' + k + '“ netinkamo formato');
       if (!isObj(v)) return E('wallProps[' + k + '] nėra objektas');
-      if (v.asm != null && !LIB[v.asm]) E('wallProps[' + k + '].asm „' + v.asm + '“ nėra bibliotekoje');
+      if (v.asm != null && !(LIB[v.asm] && LIB[v.asm].kind === 'wall')) E('wallProps[' + k + '].asm „' + v.asm + '“ nėra sienų rinkinių bibliotekoje');
       if (v.bearing != null && typeof v.bearing !== 'boolean') E('wallProps[' + k + '].bearing nėra true/false');
       if (v.set != null && (!isObj(v.set) || !Object.values(v.set).every((t) => isNum(t) && t >= 0))) E('wallProps[' + k + '].set – reikia { sluoksnis: mm ≥ 0 }');
       if (k.startsWith('w:')) { const ids = k.slice(2, k.lastIndexOf(':')).split('|').filter((x) => x !== 'ext'); if (ids.some((x) => !rid.has(x))) W('wallProps[' + k + '] – kambario nebėra (siena išnyko)'); }
     });
+    // V2-E9: stogai – p.roof (pagrindinis) ir p.roofs[] (atskiri: { id, rooms: [kambario id], type, asm? }); asm – stogo rinkinys
+    const roofAsm = (R, at) => { if (R && R.asm != null && !(LIB[R.asm] && LIB[R.asm].kind === 'roof')) E(at + '.asm „' + R.asm + '“ nėra stogų rinkinių bibliotekoje'); };
+    if (p.roof != null && !isObj(p.roof)) E('roof nėra objektas'); else roofAsm(p.roof, 'roof');
+    if (p.roofs != null) {
+      if (!Array.isArray(p.roofs)) E('roofs nėra masyvas');
+      else { const ids = new Set(); p.roofs.forEach((R, i) => {
+        const at = 'roofs[' + i + ']';
+        if (!isObj(R)) return E(at + ' nėra objektas');
+        if (R.id == null || ids.has(R.id) || R.id === 'main' || /^exp-?\d+$/.test(R.id)) E(at + '.id „' + R.id + '“ – reikia unikalaus (ne main / exp<aukštas>)');
+        ids.add(R.id);
+        if (!Array.isArray(R.rooms)) E(at + '.rooms nėra masyvas');
+        else if (R.rooms.some((x) => !rid.has(x))) W(at + ' – dalies patalpų nebėra');
+        roofAsm(R, at);
+      }); }
+    }
     if (p.supports != null) {
       if (!Array.isArray(p.supports)) E('supports nėra masyvas');
       else p.supports.forEach((s, i) => { if (!isObj(s) || !['beam', 'column'].includes(s.kind)) E('supports[' + i + '].kind – beam arba column'); });
