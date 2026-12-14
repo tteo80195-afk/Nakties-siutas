@@ -463,9 +463,9 @@
       "level": "warn",
       "scope": "kitchen",
       "title": "Plautuvė arti nuotekų stovo",
-      "text": "Plautuvė ne toliau kaip 6 m nuo nuotekų stovo arba drėgnos patalpos (prielaida)",
+      "text": "Plautuvė ne toliau kaip 8 m nuo nuotekų stovo arba drėgnos patalpos (prielaida)",
       "params": {
-        "max": 600
+        "max": 800
       },
       "when": {
         "and": [

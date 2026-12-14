@@ -370,7 +370,7 @@
      apvalinta iki 0,5 m³; mulčias – 50 l maišais (5 cm sluoksnis); tvora – 2,5 m segmentai ir stulpai (kiekis – iš stulpų skaičiavimo); terasos lentos ir
      sijos +10 %; vejos sėklos – 30 g/m²; gyvatvorė AUG-03 – 2 sodinukai/m (lapo „Aplinka“ parametrai). „Trūksta kainos“ – kai lape eilutės nėra (est) arba kaina 0. */
   const SHOP_CAT = [
-    [/^(AUG-[TSKV]\d|AUG-0[1-4])/, 'Augalai ir sodinukai'], [/^AUG-0[56]/, 'Veja'], [/^(DNG-0[1-4]|APL-PGR|APL-ZEM)/, 'Dangos ir pagrindas'],
+    [/^(AUG-[TSKV]\d|AUG-0[1-4]|APL-07|APL-08|APL-SOD)/, 'Augalai ir sodinukai'], [/^AUG-0[56]/, 'Veja'], [/^(DNG-0[1-4]|APL-PGR|APL-ZEM)/, 'Dangos ir pagrindas'],
     [/^(DNG-05|DNG-06)/, 'Bortai ir dekoratyvinė skalda'], [/^(TVR|APL-01|APL-02)/, 'Tvoros ir vartai'], [/^(TER|APL-06|APL-TER)/, 'Terasos'],
     [/^(PAR-06|APL-MUL|APL-GLN|APL-AUG)/, 'Gruntas, mulčias, gėlynai'], [/^(BAS|APL-11|APL-BAS)/, 'Baseinai ir tvenkiniai'], [/^(LAP|ELE-41|APL-09)/, 'Lauko apšvietimas'],
     [/^(PAM-08|APL-SNT)/, 'Atraminės sienutės'], [/./, 'Lauko baldai ir kita'],
@@ -389,6 +389,7 @@
     if (c === 'AUG-05') return { buy: Math.ceil(q * 0.03 * 10) / 10, unit: 'kg sėklų', note: '30 g/m²' };
     if (c === 'AUG-06') return { buy: Math.ceil(q * 1.05 - 1e-9), unit: 'm² rulonų', note: '+5 %' };
     if (c === 'AUG-03') return { buy: Math.ceil(q * 2 - 1e-9), unit: 'sodinukai', note: '2 vnt./m' };
+    if (c === 'BAS-01' && (l.mult || 1) < 1) return { buy: 1, unit: 'kompl.', note: `baseino zona ${nf(q, 1)} m²` };
     if (/^TER-0[123]$/.test(c)) return { buy: Math.ceil(q * 1.1 - 1e-9), unit: 'm² terasinių lentų', note: '+10 %' };
     if (c === 'APL-TER-01') return { buy: Math.ceil(q * 1.1 - 1e-9), unit: 'm sijų', note: '+10 %' };
     if (/^(TVR-01|TVR-02)$/.test(c)) return { buy: Math.ceil(q / 2.5 - 1e-9), unit: 'segmentai po 2,5 m' };

@@ -2,7 +2,9 @@
    kiekius ima tik iš N.Core.takeoff (D.takeoff) per N.BOM_LINES, neperskaičiuoja. 29 šablonai:
    1) kiekviena N.BOM_LINES eilutė, kilusi iš takeoff, turi tą patį kodą ir kiekį kaip D.takeoff eilutė (ta pati tvarka), neatitikimų nėra;
    2) Σ N.BOM_LINES = sąmatos suma (±0,05 €);
-   3) žiniaraščio kiekvienos medžiagos bazinis kiekis = Σ (eilutės kiekis × sąnaudos 1 vienetui × daugiklis), pakuotės = ⌈kiekis ÷ pakuotė⌉;
+   3) žiniaraščio kiekvienos medžiagos bazinis kiekis = Σ (eilutės kiekis × sąnaudos 1 vienetui × daugiklis), išskyrus du žinomus receptus
+      (N.BOM_LINE_MATS): PAM-01 betonas – iš pamatų modelio (TK-106, tas pats skerspjūvis kaip pjūviuose), PAM-02 vamzdis – tik su grindiniu šildymu (T54);
+      pakuotės = ⌈kiekis ÷ pakuotė⌉;
       vienetiniai gaminiai – Σ eilučių kiekių;
    4) užsakymų eilučių kiekiai = N.BOM_LINES kiekiai, užsakymų suma = sąmatos medžiagos.
    Paleidimas: node tests/v2-bom.js   (serveris listen(0)) */
@@ -38,10 +40,19 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
       const sum = BL.reduce((a, l) => a + l.t, 0);
       // 3) žiniaraštis: lūkesčiai iš eilučių
       const exp = new Map();
+      // receptai (ne „kiekis × norma“): PAM-01 betonas iš pamatų modelio (TK-106), PAM-02 grindinio vamzdis tik su grindiniu šildymu (T54)
+      let recipes = 0, foreign = [];
       BL.forEach((l) => {
         const { rec, scale } = N.BOM_REC(l);
         if (!rec) { if (UNIT_RE.test(l.id) && !['ELE-01', 'INZ-01'].includes(l.id)) { const k = l.name + '|' + l.unit; exp.set(k, (exp.get(k) || 0) + l.qty); } return; }
-        rec.forEach(([name, unit, per]) => { const k = name + '|' + unit; exp.set(k, (exp.get(k) || 0) + per * l.qty * scale); });
+        const mats = N.BOM_LINE_MATS(p, l);
+        rec.forEach(([name, unit, per]) => {
+          const m = mats.find((x) => x.name === name && x.unit === unit);
+          if (!m) { if (!(l.id === 'PAM-02' && /vamzdis/.test(name))) foreign.push(l.id + ':' + name + ' (praleista)'); return; }
+          if (Math.abs(m.norm - per * l.qty * scale) > 1e-9) foreign.push(l.id + ':' + name + ' (norma)');
+          if (Math.abs(m.qty - m.norm) > 1e-9) { if (m.rule === 'strip' && l.id === 'PAM-01') recipes++; else foreign.push(l.id + ':' + name + ' (' + m.rule + ')'); }
+          const k = name + '|' + unit; exp.set(k, (exp.get(k) || 0) + m.qty);
+        });
       });
       const bom = N.BOM(p, est);
       let qBad = [], pBad = [];
@@ -57,7 +68,7 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
       const blq = BL.filter((l) => l.m > 0.005).map((l) => [l.id, l.qty]);
       const oBad = oq.length !== blq.length || oq.some(([c, q]) => !blq.some(([c2, q2]) => c2 === c && Math.abs(q2 - q) < 1e-12));
       const oSum = O.list.reduce((a, o) => a + o.sum, 0);
-      out.push({ id: t.id, nT: fromT.length, nTL: TL.length, seqBad, mism, sum, total: est.total, rows: bom.length, qBad: qBad.slice(0, 3), nQ: qBad.length, pBad: pBad.slice(0, 3), missing: missing.slice(0, 3), packed: bom.filter((r) => r.packs).length, oBad, oSum, mat: O.materials });
+      out.push({ id: t.id, recipes, foreign: foreign.slice(0, 4), nT: fromT.length, nTL: TL.length, seqBad, mism, sum, total: est.total, rows: bom.length, qBad: qBad.slice(0, 3), nQ: qBad.length, pBad: pBad.slice(0, 3), missing: missing.slice(0, 3), packed: bom.filter((r) => r.packs).length, oBad, oSum, mat: O.materials });
     });
     return out;
   });
@@ -66,8 +77,8 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
   chk(s1.length === res.length && res.length >= 29, `N.BOM_LINES: takeoff eilutės = D.takeoff (kodas, kiekis, tvarka) ${s1.length}/${res.length} (pvz. ${r0.id}: ${r0.nT} = ${r0.nTL} eil.)`, res.filter((r) => !s1.includes(r)).slice(0, 3));
   const s2 = res.filter((r) => Math.abs(r.sum - r.total) <= 0.05);
   chk(s2.length === res.length, `Σ N.BOM_LINES = sąmatos suma ±0,05 € ${s2.length}/${res.length} (pvz. ${r0.id}: ${r0.sum.toFixed(2)} = ${r0.total.toFixed(2)} €)`, res.filter((r) => !s2.includes(r)).map((r) => [r.id, r.sum, r.total]).slice(0, 3));
-  const s3 = res.filter((r) => !r.nQ && !r.pBad.length && !r.missing.length && r.packed > 5);
-  chk(s3.length === res.length, `žiniaraštis: bazinis kiekis = Σ takeoff kiekis × sąnaudos × daugiklis, pakuotės = ⌈kiekis ÷ pakuotė⌉ ${s3.length}/${res.length} (pvz. ${r0.id}: ${r0.rows} medžiagų, ${r0.packed} su pakuotėmis)`, res.filter((r) => !s3.includes(r)).slice(0, 3));
+  const s3 = res.filter((r) => !r.nQ && !r.pBad.length && !r.missing.length && r.packed > 5 && !r.foreign.length);
+  chk(s3.length === res.length, `žiniaraštis: bazinis kiekis = Σ takeoff kiekis × sąnaudos × daugiklis (receptai – tik PAM-01 betonas iš pamatų modelio TK-106 ir PAM-02 vamzdis su grindiniu šildymu T54), pakuotės = ⌈kiekis ÷ pakuotė⌉ ${s3.length}/${res.length} (pvz. ${r0.id}: ${r0.rows} medžiagų, ${r0.packed} su pakuotėmis, receptų ${r0.recipes})`, res.filter((r) => !s3.includes(r)).slice(0, 3));
   const s4 = res.filter((r) => !r.oBad && Math.abs(r.oSum - r.mat) < 0.01);
   chk(s4.length === res.length, `užsakymai tiekėjams: eilučių kiekiai = N.BOM_LINES, suma = sąmatos medžiagos ${s4.length}/${res.length}`, res.filter((r) => !s4.includes(r)).slice(0, 3));
   chk(!errs.length, 'be JS klaidų', errs.slice(0, 5));

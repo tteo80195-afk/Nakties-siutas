@@ -109,7 +109,7 @@ module.exports = {
     { k: 'piles', label: 'Terasos poliai', v: piles, unit: 'vnt', get: ln('TER-04'), f: '(⌈6 / 1,5⌉ + 1)(⌈3,5 / 1,5⌉ + 1) = 5 × 4' },
     // baseinas
     { k: 'pool', label: 'Baseinas', v: 1, unit: 'kompl.', get: ln('BAS-01'), f: '1' },
-    { k: 'pool-type', label: 'Baseino gaminys pagal pasirinktą tipą (betoninis)', v: 'betoninis', get: `(N.Core.PriceBook.get('BAS-01').name||'').toLowerCase().includes('kompozit')&&LS['landscape:BAS-01']?'kompozitinis':'betoninis'`, known: 'TK-264', f: 'cfg.type = concrete' },
+    { k: 'pool-type', label: 'Baseino gaminys pagal pasirinktą tipą (betoninis)', v: 'betoninis', get: `(N.Core.PriceBook.get('BAS-01').name||'').toLowerCase().includes('kompozit')&&LS['landscape:BAS-01']?'kompozitinis':'betoninis'`, known: 'TK-264', owner: 'S4', f: 'cfg.type = concrete' },
     { k: 'pool-sh', label: 'Baseino vonia (dugnas + sienos)', v: pool + poolPer * dep, unit: 'm²', get: ln('APL-BAS-01'), f: '32 + 24 × 1,5' },
     { k: 'pool-ed', label: 'Baseino kraštas', v: poolPer, unit: 'm', get: ln('APL-BAS-02'), f: '2 × (8 + 4)' },
     // veja, augalai

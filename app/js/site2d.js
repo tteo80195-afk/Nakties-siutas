@@ -60,6 +60,8 @@
     // GRK-27: augalų įspėjimai (brandi laja prie namo / ribos, šaknys prie pamato)
     const PF = S.plantFindings ? S.plantFindings(p) : [];
     if (PF.length) h += `<ul class="site-wf site-pf">${PF.slice(0, 6).map((f, i) => `<li><b>${esc(f.text)}</b> <button class="btn sm" data-siteplant="${i}">Pataisyti: perkelti toliau</button></li>`).join('')}</ul>${PF.length > 6 ? `<p class="mu">Ir dar ${PF.length - 6}.</p>` : ''}`;
+    h += `<div class="row"><button class="btn sm" data-siteshop="1">${app.siteShop ? 'Slėpti pirkinių sąrašą' : 'Pirkinių sąrašas'}</button></div>`;
+    if (app.siteShop) h += shopHTML(app);
     h += `<label class="f"><span><input type="checkbox" id="f-sitewater" ${app.siteWater ? 'checked' : ''}> Rodyti vandens nubėgimą ir balas</span></label>`;
     if (app.siteWater) {
       const R = waterOf(p);
@@ -69,6 +71,77 @@
     }
     return h + '</div>';
   }
+  /* ---------- GRK-27: aplinkos pirkinių sąrašas (kiekiai – N.Core.site.derive, kainos – lapai „Aplinka“ ir „Augalų augimas“) ---------- */
+  const money = (v) => (N.fmtT ? N.fmtT(v) : Math.round(v) + ' €');
+  const shopOf = (app) => N.Core.site.shopping(app.p, siteD(app.p));
+  function shopHTML(app) {
+    const L = shopOf(app);
+    let h = `<div class="site-shop"><p class="mu">Kiekiai – tie patys kaip sąmatoje; pirkimo vienetai – prielaida, tikslinama. Medžiagos ${money(L.materials)}, su darbu ${money(L.total)}.${L.missing.length ? ` <b class="site-miss">Trūksta kainos: ${L.missing.length}</b>` : ''}</p>`;
+    L.groups.forEach((g) => {
+      h += `<table class="atab sm site-shop-t"><thead><tr><th>${esc(g.cat)}</th><th>Pirkti</th><th>Šaltinis</th><th>€</th></tr></thead><tbody>${g.rows.map((r) => `<tr${r.missing ? ' class="miss"' : ''}><td>${esc(r.name)}${r.note ? `<br><span class="mu">${esc(r.note)}</span>` : ''}</td><td>${esc(String(N.fmtN ? N.fmtN(r.buy, r.buy % 1 ? 1 : 0) : r.buy))} ${esc(r.buyUnit)}</td><td>${esc(r.shop)}</td><td>${r.missing ? `<b class="site-miss">Trūksta kainos</b>${r.cost ? `<br><span class="mu">≈ ${money(r.cost)}</span>` : ''}` : r.incl ? '—' : money(r.cost)}</td></tr>`).join('')}</tbody></table>`;
+    });
+    h += `<div class="row"><button class="btn sm" data-siteexp="csv">CSV</button><button class="btn sm" data-siteexp="xlsx">Excel</button><button class="btn sm" data-siteexp="pdf">PDF</button></div></div>`;
+    return h;
+  }
+  const HEAD = ['Grupė', 'Kodas', 'Prekė', 'Kiekis sąmatoje', 'Vnt.', 'Pirkti', 'Pirkimo vnt.', 'Šaltinis', 'Data', 'Medžiagos €', 'Darbas €', 'Iš viso €', 'Pastaba'];
+  const rowsOf = (L) => L.groups.flatMap((g) => g.rows.map((r) => [g.cat, r.code, r.name, r.qty, r.unit, r.buy, r.buyUnit, r.shop, r.date, r.incl ? 0 : Math.round(r.m * 100) / 100, r.incl ? 0 : Math.round(r.d * 100) / 100, r.incl ? 0 : Math.round(r.cost * 100) / 100, r.missing ? 'Trūksta kainos' + (r.note ? '; ' + r.note : '') : r.note]));
+  function shopCSV(L) {
+    const q = (v) => { const t = typeof v === 'number' ? String(v).replace('.', ',') : String(v == null ? '' : v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    return '﻿' + [HEAD].concat(rowsOf(L), [[], ['Iš viso', '', '', '', '', '', '', '', '', Math.round(L.materials * 100) / 100, Math.round((L.total - L.materials) * 100) / 100, Math.round(L.total * 100) / 100, L.missing.length ? 'Trūksta kainos: ' + L.missing.length : '']]).map((r) => r.map(q).join(';')).join('\r\n');
+  }
+  function shopXLSX(L) {
+    const xe = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const col = (i) => String.fromCharCode(65 + i);
+    const cell = (v, r, c) => (typeof v === 'number' ? `<c r="${col(c)}${r}"><v>${v}</v></c>` : `<c r="${col(c)}${r}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`);
+    const all = [HEAD].concat(rowsOf(L), [['Iš viso', '', '', '', '', '', '', '', '', Math.round(L.materials * 100) / 100, Math.round((L.total - L.materials) * 100) / 100, Math.round(L.total * 100) / 100, L.missing.length ? 'Trūksta kainos: ' + L.missing.length : '']]);
+    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${all.map((r, i) => `<row r="${i + 1}">${r.map((v, c) => cell(v, i + 1, c)).join('')}</row>`).join('')}</sheetData></worksheet>`;
+    const files = [
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Pirkiniai" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+      ['xl/worksheets/sheet1.xml', sheet],
+    ];
+    return N.XLSX.zip(files);
+  }
+  async function shopPDF(app, L) {
+    const lib = N._pdfLib;
+    await lib.loadPdf();
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    let FN = 'helvetica', lt = lib.ascii;
+    try { const f = await lib.loadFont(); doc.addFileToVFS('WorkSans-Regular.ttf', f.reg); doc.addFont('WorkSans-Regular.ttf', 'WorkSans', 'normal'); doc.addFileToVFS('WorkSans-Bold.ttf', f.bold); doc.addFont('WorkSans-Bold.ttf', 'WorkSans', 'bold'); FN = 'WorkSans'; lt = lib.uni; } catch (e) { /* be šrifto */ }
+    const T = (t, x, y, o) => doc.text(lt(String(t).replace(/≈/g, '~')), x, y, o);
+    let y = 16;
+    doc.setFont(FN, 'bold'); doc.setFontSize(14); T('Aplinkos pirkinių sąrašas – ' + (app.p.name || 'projektas'), 14, y); y += 6;
+    doc.setFont(FN, 'normal'); doc.setFontSize(8.5); T(`Kiekiai – kaip sąmatoje (etapas „Aplinka“); kainos – lentelės lapai „Aplinka“ ir „Augalų augimas“; pirkimo vienetai – prielaida, tikslinama.`, 14, y); y += 7;
+    const fit = (t, w) => { let s = lt(String(t)); while (s.length > 3 && doc.getTextWidth(s) > w) s = s.slice(0, -2); return s; };
+    L.groups.forEach((g) => {
+      if (y > 270) { doc.addPage(); y = 16; }
+      doc.setFont(FN, 'bold'); doc.setFontSize(10); T(g.cat, 14, y); T(money(g.cost), 196, y, { align: 'right' }); y += 5;
+      doc.setFont(FN, 'normal'); doc.setFontSize(8.5);
+      g.rows.forEach((r) => {
+        if (y > 282) { doc.addPage(); y = 16; }
+        doc.text(fit(r.name, 88), 16, y); doc.text(fit(`${N.fmtN ? N.fmtN(r.buy, r.buy % 1 ? 1 : 0) : r.buy} ${r.buyUnit}`, 40), 106, y); doc.text(fit(r.shop, 30), 148, y);
+        doc.text(lt(r.missing ? 'Trūksta kainos' : r.incl ? '—' : money(r.cost)), 196, y, { align: 'right' }); y += 4.4;
+      });
+      y += 2;
+    });
+    doc.setFont(FN, 'bold'); doc.setFontSize(10); T(`Iš viso: medžiagos ${money(L.materials)}, su darbu ${money(L.total)}${L.missing.length ? ` · Trūksta kainos: ${L.missing.length}` : ''}`, 14, Math.min(y + 4, 290));
+    return doc.output('arraybuffer');
+  }
+  async function exportShop(app, kind) {
+    const L = shopOf(app), base = (app.fileBase ? app.fileBase() : 'namas') + ' – aplinkos pirkiniai';
+    try {
+      let blob;
+      if (kind === 'csv') blob = new Blob([shopCSV(L)], { type: 'text/csv;charset=utf-8' });
+      else if (kind === 'xlsx') blob = new Blob([shopXLSX(L)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      else blob = new Blob([await shopPDF(app, L)], { type: 'application/pdf' });
+      N.Site2D.lastExport = { kind, size: blob.size, rows: L.rows.length };
+      const ok = app.saveBlob ? await app.saveBlob(blob, base + '.' + (kind === 'xlsx' ? 'xlsx' : kind)) : true;
+      app.toast && app.toast(ok ? `Pirkinių sąrašas atsisiųstas (${kind.toUpperCase()}).` : 'Jei atsisiuntimas neprasidėjo, ši naršyklės vieta jo neleidžia.');
+    } catch (e) { console.error('Pirkinių sąrašas', e); app.toast && app.toast('Pirkinių sąrašo sukurti nepavyko.'); }
+  }
+
   /* ---------- Sodo objektų braižymas (įrankis „Sodo objektai“): takas / danga, terasa, gyvatvorė, gėlynas, augalų grupė ----------
      Spustelėjimai – taškai; Enter, dvigubas spustelėjimas arba pirmasis taškas – baigti; vienas objektas = vienas atšaukimas (commit). */
   const DRAW = {
@@ -103,7 +176,22 @@
     h += `<div class="chips">${Object.entries(DRAW).map(([k, v]) => `<button class="chip${d.kind === k ? ' on' : ''}" data-sitedraw="${k}">${esc(v.name)}</button>`).join('')}</div>`;
     if (d.kind === 'paving') h += `<label class="f">Danga<select id="f-sitemat">${(N.matsOf ? N.matsOf('out') : []).filter((m) => m.price && !/water|grass/.test(m.id)).map((m) => `<option value="${esc(m.id)}" ${d.mat === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`;
     if (d.kind === 'plants' || d.kind === 'hedge') {
-      const list = sheetPlants().filter((r) => d.kind === 'plants' || /gyvatvor|bordiūr/i.test((r.group || '') + ' ' + (r.spacing || '')));
+      // GRK-26: filtrai pagal lapo „Augalų augimas“ duomenis
+      const PF = (app.plantF = app.plantF || {});
+      const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, t]) => `<option value="${k}" ${String(v == null ? '' : v) === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+      h += `<div class="site-pf-f"><p class="mu" style="margin:6px 0 2px"><b>Augalų filtrai</b> (lapas „Augalų augimas“)</p>`;
+      h += `<div class="g3"><label class="f">Aukštis suaugus${sel('f-pf-h', [['', 'bet koks'], ['0-1', 'iki 1 m'], ['1-3', '1–3 m'], ['3-8', '3–8 m'], ['8-', 'virš 8 m']], PF.h)}</label>`;
+      h += `<label class="f">Šviesa${sel('f-pf-light', [['', 'bet kokia'], ['sun', 'saulė'], ['half', 'pusiau pavėsis'], ['shade', 'pavėsis']], PF.light)}</label>`;
+      h += `<label class="f">Dirvožemis${sel('f-pf-soil', [['', 'bet koks'], ['normal', 'įprastas'], ['acid', 'rūgštus']], PF.soil)}</label>`;
+      h += `<label class="f">Atšiaurumo zona${sel('f-pf-zone', [['', 'bet kokia'], ['3', 'iki 3 (šalčiausios vietos)'], ['4', 'iki 4'], ['5', 'iki 5 (Lietuva)']], PF.zone)}</label>`;
+      h += `<label class="f">Lapija${sel('f-pf-leaf', [['', 'visi'], ['evergreen', 'visžaliai'], ['deciduous', 'lapuočiai']], PF.leaf)}</label>`;
+      h += `<label class="f">Kaina iki${sel('f-pf-price', [['', 'bet kokia'], ['10', '10 €'], ['20', '20 €'], ['50', '50 €'], ['100', '100 €']], PF.price)}</label></div>`;
+      h += `<label class="f"><span><input type="checkbox" id="f-pf-flow" ${PF.flow ? 'checked' : ''}> Tik žydintys (žydėjimo mėnesių lape nėra)</span></label></div>`;
+      const [hMin, hMax] = (PF.h || '').split('-').map((x) => (x === '' || x == null ? null : +x));
+      const allowed = new Set(N.Core.site.plantFilter({ hMin, hMax: PF.h ? hMax : null, light: PF.light || null, soil: PF.soil || null, zoneMax: PF.zone ? +PF.zone : null, leaf: PF.leaf || null, flowering: !!PF.flow, priceMax: PF.price ? +PF.price : null }).map((r) => r.id));
+      const list = sheetPlants().filter((r) => allowed.has(r.id) && (d.kind === 'plants' || /gyvatvor|bordiūr/i.test((r.group || '') + ' ' + (r.spacing || ''))));
+      h += `<p class="mu site-pf-n">Tinka ${list.length} iš ${sheetPlants().length} rūšių.</p>`;
+      if (list.length && !list.some((r) => r.id === (d.kind === 'hedge' ? d.hedgeSpecies : d.species))) { if (d.kind === 'hedge') d.hedgeSpecies = list[0].id; else d.species = list[0].id; }
       const cur = d.kind === 'hedge' ? d.hedgeSpecies : d.species;
       h += `<label class="f">Rūšis (lapas „Augalų augimas“)<select id="f-sitesp">${list.map((r) => `<option value="${esc(r.id)}" ${cur === r.id ? 'selected' : ''}>${esc(r.name)} – ${esc(r.id)}</option>`).join('')}</select></label>`;
       if (d.kind === 'plants') h += `<p class="mu">Augalai sodinami kas ${N.fmtN ? N.fmtN(spacingOf(cur) / 100, 2) : spacingOf(cur) / 100} m (lapo „Sodinimo atstumas“).</p>`;
@@ -141,6 +229,7 @@
   if (A) {
     wrap(A, 'panelExt', function (orig) { if (this.plan && this.plan.tool === 'siteobj') return drawPanel(this); const h = orig.call(this); if (this.plan && this.plan.tool === 'road') return h; return h + panel(this); });
     wrap(A, 'panelInput', function (orig, e, live) {
+      if (/^f-pf-/.test(e.target.id || '')) { const k = e.target.id.slice(5); this.plantF = Object.assign({}, this.plantF || {}, { [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); if (!live || e.target.type === 'checkbox') this.renderPanel(); return; }
       if (e.target.id === 'f-sitesp' || e.target.id === 'f-sitemat') { const cur = Object.assign({}, DRAW_DEF, this.siteDraw || {}); this.siteDraw = Object.assign(cur, e.target.id === 'f-sitemat' ? { mat: e.target.value } : cur.kind === 'hedge' ? { hedgeSpecies: e.target.value } : { species: e.target.value }); this.renderPanel(); return; }
       if (e.target.id !== 'f-sitewater') return orig.call(this, e, live);
       this.siteWater = e.target.checked; this.renderPanel(); this.plan.render();
@@ -148,6 +237,8 @@
     wrap(A, 'panelClick', function (orig, e) {
       const b = e.target.closest && e.target.closest('button');
       const d = b ? b.dataset : {};
+      if (b && d.siteshop) { this.siteShop = !this.siteShop; this.renderPanel(); return; }
+      if (b && d.siteexp) return exportShop(this, d.siteexp);
       if (b && d.sitedraw) { this.siteDraw = Object.assign({}, DRAW_DEF, this.siteDraw || {}, { kind: d.sitedraw }); if (this.plan) this.plan.siteDraft = null; this.renderPanel(); this.plan.render(); return; }
       if (b && 'sitey' in d) return setTime(this, { year: d.sitey === '' ? null : +d.sitey });
       if (b && d.sites) return setTime(this, { season: d.sites });
@@ -183,7 +274,8 @@
       return orig.call(this, e);
     });
   }
-  N.Site2D = { svg, waterSvg, water: waterOf, panel };
+  N.Site2D = { svg, waterSvg, water: waterOf, panel, shopCSV, shopXLSX, shopPDF, exportShop };
+  if (typeof document !== 'undefined' && document.head) { const st = document.createElement('style'); st.textContent = '.site-miss{color:#c62828}.site-shop-t tr.miss td{background:#fff4f4}.site-shop-t td:last-child,.site-shop-t th:last-child{text-align:right;white-space:nowrap}'; document.head.appendChild(st); }
   if (!P2) return;
   const o0 = P2.render;
   P2.render = function (...a) {

@@ -264,6 +264,8 @@
     const isl = ctx.items.find((it) => /^kit-island/.test(it.cat) || (it.kg === r.id && it.kr === 'i'));
     ctx.hadIsland = !!isl;
     ctx.islandAt = isl ? [isl.x, isl.y] : null;
+    // Modulis A (R-KIT-SINK-DRAIN): drėgnos patalpos (nuotekų stovo vieta) – plautuvė planuojama arčiau jų
+    ctx.wet = p.rooms.filter((q) => q.id !== r.id && ['bath', 'wc', 'laundry'].includes(q.type) && q.pts && q.pts.length >= 3);
     return ctx;
   }
 
@@ -483,6 +485,7 @@
           const t = tri(S, H, T);
           if (!t.ok) continue;
           cost += S.wd != null ? S.wd * 10 : winAny ? 150 : 0;
+          if (ctx.wet && ctx.wet.length) { const sp = R[S.ri].pt((S.a + 6) * 5); cost += 0.03 * Math.min(...ctx.wet.map((q) => (G.inPoly(sp, q.pts) ? 0 : Math.min(...q.pts.map((a, i) => G.proj(a, q.pts[(i + 1) % q.pts.length], sp).d))))); }
           cost += Math.abs(t.sum - 560) * 0.08;
           if (hr === S.ri && (side > 0) !== (ha > S.a)) cost += 25; // indaplovė ne tarp plautuvės ir kaitlentės
           if (T.comp.length < 2) cost += 12;
@@ -1239,8 +1242,33 @@
       this.app.commit();
       if (!res.ok) this.app.toast(tt(res.err));
     });
+    /** Modulis A: darbo trikampis plane (plautuvė–kaitlentė–šaldytuvas) su kraštinių ilgiais; žalia – normoje, raudona – ne (ribos iš taisyklės R-KIT-TRIANGLE).
+        Piešiama iš esamų daiktų padėčių, todėl atsinaujina kiekvieno modulio tempimo metu. */
+    const triSvg = (pl, r) => {
+      const its = pl.p.items.filter((it) => it.kg === r.id && it.level === pl.li);
+      const S = its.find((it) => it.km === 'sink'), H = its.find((it) => it.km === 'hob'), Fr = its.find((it) => it.cat === 'km-tf60');
+      if (!S || !H || !Fr) return '';
+      const L = TRI(), sc = pl.view && pl.view.s ? pl.view.s : 1, fs = 12 / sc, lw = 2 / sc;
+      const P = [S, H, Fr].map((it) => [it.x, it.y]);
+      const sides = [[0, 1], [1, 2], [2, 0]].map(([i, j]) => ({ a: P[i], b: P[j], d: G.dist(P[i], P[j]) }));
+      const sum = sides.reduce((x, q) => x + q.d, 0), okSum = sum >= L.min - 0.5 && sum <= L.max + 0.5;
+      let h = `<g class="km-tri" pointer-events="none">`;
+      h += `<polygon points="${PS(P)}" style="fill:${okSum ? 'rgba(47,138,79,.08)' : 'rgba(192,57,43,.10)'};stroke:none"/>`;
+      sides.forEach((q) => {
+        const ok = q.d >= L.sMin - 0.5 && q.d <= L.sMax + 0.5, col = ok ? '#2f8a4f' : '#c0392b';
+        const m = [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2];
+        h += `<line x1="${r1(q.a[0])}" y1="${r1(q.a[1])}" x2="${r1(q.b[0])}" y2="${r1(q.b[1])}" style="stroke:${col};stroke-width:${lw};stroke-dasharray:${6 / sc} ${4 / sc}"/>`;
+        h += `<text x="${r1(m[0])}" y="${r1(m[1])}" data-kmtri="${f1(q.d / 100)}" text-anchor="middle" style="font-size:${fs}px;fill:${col};stroke:#fff;stroke-width:${3 / sc}px;paint-order:stroke;font-weight:600">${f1(q.d / 100)} m</text>`;
+      });
+      const c = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+      h += `<text x="${r1(c[0])}" y="${r1(c[1])}" data-kmtrisum="${f1(sum / 100)}" text-anchor="middle" style="font-size:${fs * 1.1}px;fill:${okSum ? '#2f8a4f' : '#c0392b'};stroke:#fff;stroke-width:${3 / sc}px;paint-order:stroke;font-weight:700">Σ ${f1(sum / 100)} m</text>`;
+      return h + '</g>';
+    };
+    const kmRoomOf = (pl) => { const a = pl.app; if (!a || !a.sel) return null; if (a.sel.kind === 'room') { const r = a.selObj(); return r && r.kitchen && r.level === pl.li ? r : null; } if (a.sel.kind === 'item') { const it = a.selObj(); const r = it && it.kg && pl.p.rooms.find((x) => x.id === it.kg); return r && r.level === pl.li ? r : null; } return null; };
     wrap(P2, 'render', function (orig) {
       orig.call(this);
+      const tr = kmRoomOf(this);
+      if (tr) { try { const t = triSvg(this, tr); const g0 = t && this.svg && (this.svg.querySelector('g.world') || this.svg.querySelector(':scope > g')); if (g0) g0.insertAdjacentHTML('beforeend', t); } catch (e) { console.error('kitchen triangle', e); } }
       const r = selRoom(this);
       if (!r) return;
       let h = '';
