@@ -712,16 +712,19 @@
       const L = N.getLevel(p, this.level);
       const rooms = p.rooms.filter((r) => r.level === this.level && !N.isOutdoor(r));
       const isGar = (r) => !!(N.ROOM_TYPES[r.type] || {}).garage;
-      const net = N.Core.areas.levelArea(p, this.level).naud;
-      const gar = rooms.filter(isGar).reduce((s, r) => s + N.Core.areas.roomArea(p, r), 0);
-      const gross = N.Core.areas.levelArea(p, this.level).gross; // T32: statybinis plotas – iš N.Core.areas
+      // V2 (S3): aukšto rodikliai – iš išvesties objekto D (N.Core.derive): D.areas (core/areas.js), D.rooms
+      const D = N.Core.derive(p), LA = D.areas.levels.find((l) => l.li === this.level) || { naud: 0, gross: 0, axis: 0 };
+      const rArea = (r) => (D.rooms[r.id] ? D.rooms[r.id].area : N.Core.areas.roomArea(p, r));
+      const net = LA.naud;
+      const gar = rooms.filter(isGar).reduce((s, r) => s + rArea(r), 0);
+      const gross = LA.gross; // T32: statybinis plotas
       const est = this.est();
       let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi"><div class="hi"><b>${f1(net)} m²</b><span>naudingasis plotas</span></div>${gar > 0.05 ? `<div><b>${f1(gar)} m²</b><span>garažas (negyvenamoji)</span></div>` : ''}<div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
       h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="200" max="450" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
       if (N.Attic) h += N.Attic.ui.levelBlock(this, L); // pastogė: pusaukštė sienelė, nuožulnios lubos
-      h += `<p class="mu">Aukšto statybinis plotas (pagal išorinį sienų kontūrą) ${f1(gross)} m², plotas pagal sienų ašis ${f1(N.Core.areas.levelArea(p, this.level).axis)} m². Viso namo naudingasis plotas ${f1(est.net)} m²${est.garage > 0.05 ? ` (be garažo ${f1(est.garage)} m²)` : ''}.</p></div>`;
+      h += `<p class="mu">Aukšto statybinis plotas (pagal išorinį sienų kontūrą) ${f1(gross)} m², plotas pagal sienų ašis ${f1(LA.axis)} m². Viso namo naudingasis plotas ${f1(est.net)} m²${est.garage > 0.05 ? ` (be garažo ${f1(est.garage)} m²)` : ''}.</p></div>`;
       if (rooms.length) {
-        h += `<div><h2>Patalpos</h2><div class="list">` + rooms.map((r) => `<button data-selroom="${r.id}"><b style="font-weight:500">${esc(r.name)}</b><span>${f1(N.Core.areas.roomArea(p, r))} m²</span></button>`).join('') + '</div></div>';
+        h += `<div><h2>Patalpos</h2><div class="list">` + rooms.map((r) => `<button data-selroom="${r.id}"><b style="font-weight:500">${esc(r.name)}</b><span>${f1(rArea(r))} m²</span></button>`).join('') + '</div></div>';
       }
       // T33 / V2-E1: sąmatos suma (su priedais pagal statybų grafiką) – tas pats skaičius kaip sąmatos skydelyje
       h += `<div><h2>Kaina dabar</h2><div class="big"><b>${N.fmtMoney(est.total)}</b></div><p class="mu">~${N.fmtMoney(est.total / Math.max(1, est.net))} už m². Išsamiai – 4 žingsnyje „Sąmata“.</p></div>`;
@@ -938,10 +941,10 @@
     est() {
       // atmintinė – pagal projektą ir jo versiją (kito projekto _rev gali sutapti – tada būtų rodomi seno projekto plotai ir kaina)
       // + kainų versija (N.PRICES_REV): statybininko įkainiai (Pro.apply) keičia N.PRICES vietoje, nedidindami _rev
-      const xk = N.Core && N.Core.Price ? N.Core.Price.optsKey() : ''; // priedai pagal grafiką priklauso nuo pradžios ir priemonių
-      if (this._estRev === this.p._rev && this._estP === this.p && this._estPv === (N.PRICES_REV || 0) && this._estXk === xk && this._est) return this._est;
-      this._est = N.estimate(this.p);
-      this._estRev = this.p._rev; this._estP = this.p; this._estPv = N.PRICES_REV || 0; this._estXk = xk;
+      // V2 (S3): sąmata – iš išvesties objekto D (N.Core.derive; raktas – _rev, N.PRICES_REV, priedų nustatymai, kalba)
+      const D = N.Core.derive(this.p);
+      if (this._est === null && this._estD === D) { D.refresh('cost'); D.refresh('price'); } // siteui.js: stogo langai pasikeitė nedidinant _rev
+      this._estD = D; this._est = D.cost;
       return this._est;
     },
     panelCost() {

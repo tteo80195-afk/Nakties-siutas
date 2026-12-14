@@ -106,8 +106,12 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     p = tp('cabin-40'); p.utilities = Object.assign({}, p.utilities, { heat: 'INZ-22' }); o.chim = st(p, 'chimney');
     // laiptai: 2 aukštai be laiptų → laiptai neatitinka, jų geometrija nepatikrinta
     p = tp('dviaukstis-180'); p.items = p.items.filter((it) => !(N.ITEMS[it.cat] || {}).stairs); o.stairs = st(p, 'stairs').state; o.stairw = st(p, 'stairw');
-    // garažo durys be EI 30 (patarimas) – neatitinka
-    p = tp('su-garazu-180'); o.gar = st(p, 'garage');
+    // garažo durys be EI 30 (patarimas) – neatitinka: durys tarp garažo ir namo pakeičiamos paprastomis vidaus durimis
+    p = tp('su-garazu-180');
+    const plain = Object.keys(N.DOOR_TYPES).find((k) => { const d = N.DOOR_TYPES[k]; return !d.fire && !/^ext|garage/.test(k) && !['garage', 'opening'].includes(d.style); });
+    const gar = p.rooms.find((r) => r.type === 'garage');
+    N.levelGeom(p, gar.level).openings.forEach((x) => { if (x.o.kind === 'door' && x.wall && !x.wall.ext && (x.wall.rooms || []).includes(gar.id)) x.o.type = plain; });
+    o.gar = st(p, 'garage'); o.plain = plain;
     return o;
   });
   chk(T.light0 === 'neatitinka', 'šviesa su 0 langų – „neatitinka“', T.light0);
@@ -119,7 +123,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(T.siteDef.every((s) => s === 'nepatikrinta') && T.siteSet.every((s) => s !== 'nepatikrinta'), 'sklypas: numatytasis 30 × 24 m – „nepatikrinta“; įvedus dydį – patikrinta (' + T.siteSet.join(',') + ')', T.siteDef.join(','));
   chk(T.chim.state === 'nepatikrinta', 'dūmtraukis (modelyje nebraižomas) – „nepatikrinta“', T.chim.state + ' ' + T.chim.reason);
   chk(T.stairs === 'neatitinka' && T.stairw.state === 'nepatikrinta', '2 aukštai be laiptų: laiptai „neatitinka“, jų geometrija „nepatikrinta“', T.stairs + ' / ' + T.stairw.state);
-  chk(!T.gar.items.length || T.gar.state === 'neatitinka', 'garažo durys be EI 30 – „neatitinka“ (' + T.gar.items.length + ' radiniai)', T.gar.state);
+  chk(T.gar.items.length >= 1 && T.gar.state === 'neatitinka', 'garažo durys be EI 30 (patarimas) – „neatitinka“, ne „atitinka“ (' + T.gar.items.length + ' radiniai, durys ' + T.plain + ')', T.gar.state);
 
   // ---------- 5. 29 šablonai: būsenų sąrašas ir invariantai ----------
   const TP = await pg.evaluate(() => N.TEMPLATES.map((t) => {
@@ -185,14 +189,16 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     let J = null;
     try {
       if (!window.jspdf) return { skip: 'nėra jsPDF' };
-      J = window.jspdf.jsPDF.API.text;
-      window.jspdf.jsPDF.API.text = function (t, ...r) { texts.push(Array.isArray(t) ? t.join(' ') : String(t)); return J.call(this, t, ...r); };
-      await N.exportPDF(A.p, A.v3, { kind: 'pp', frames: 1, renderW: 500, noSave: true, preview: true });
-    } catch (e) { return { err: e.message, n: texts.length }; } finally { if (J) window.jspdf.jsPDF.API.text = J; }
+      J = window.jspdf.jsPDF;
+      const Wrap = function (...a) { const d = new J(...a); const t0 = d.text.bind(d); d.text = (t, ...r) => { texts.push(Array.isArray(t) ? t.join(' ') : String(t)); return t0(t, ...r); }; return d; };
+      Object.assign(Wrap, J); Wrap.API = J.API;
+      window.jspdf.jsPDF = Wrap;
+      await N.exportPDF(A.p, A.v3, { kind: 'pp', frames: 1, renderW: 500 });
+    } catch (e) { return { err: e.message, n: texts.length }; } finally { if (J) window.jspdf.jsPDF = J; }
     const all = texts.join(' ').replace(/\s+/g, ' ');
     const k = N.Norms.stateCounts(N.Norms.checklist(A.p));
-    const m = /taikoma (\d+), atitinka (\d+), neatitinka (\d+), nepatikrinta \(trūksta duomenų\) (\d+)/.exec(all);
-    return { n: texts.length, m: m && m.slice(1).map(Number), k, nep: (all.match(/– Nepatikrinta/g) || []).length };
+    const m = /taikoma (\d+), atitinka (\d+), neatitinka (\d+), nepatikrinta \(tr.ksta duomen.\) (\d+)/.exec(all);
+    return { n: texts.length, m: m && m.slice(1).map(Number), k, nep: (all.match(/[–-] ?Nepatikrinta/g) || []).length, any: (all.match(/Nepatikrinta/g) || []).length, ctx: (/.{60}Nepatikrinta.{60}/.exec(all) || [''])[0] };
   });
   if (pp.skip) console.log('     PP praleista: ' + pp.skip);
   else chk(pp.m && pp.m[3] === pp.k.nepatikrinta && pp.m[1] === pp.k.atitinka && pp.m[2] === pp.k.neatitinka && pp.nep >= 1, `PP paketas: suvestinė „taikoma ${pp.m && pp.m[0]}, atitinka ${pp.m && pp.m[1]}, neatitinka ${pp.m && pp.m[2]}, nepatikrinta ${pp.m && pp.m[3]}“ = N.Norms; „– Nepatikrinta“ eilučių ${pp.nep}`, JSON.stringify(pp));

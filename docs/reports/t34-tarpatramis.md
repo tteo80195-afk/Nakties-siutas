@@ -35,13 +35,13 @@ Paspaudus radinį – laukas paryškinamas plane (punktyrinis stačiakampis, tar
 
 ## Testuotojo atvejis (16,6 × 10,0 m, laukas 16,2 × 9,6 m)
 
-| Pasiūlymas | Kiekių pokytis | Sąmata |
+| Pasiūlymas | Kiekių pokytis | Sąmata (paskutinio paleidimo; bazė keičiasi kartu su kitų agentų kainų darbais) |
 |---|---|---|
-| Laikanti siena vietoj pertvaros (16,6 m) | PAM-01 53,2 → 69,8 m; SIE-05 140,6 → 94,1 m²; SIE-06 0 → 46,5 m² | 154 774 → 157 284 € (+2 510) |
-| 2 × HEB 400, L = 9,6 m | SIJ-01 20 m | → 164 637 € (+9 863) |
-| HEB 200 su 3 kolonomis | SIJ-01 16,6 m, KOL-01 3 vnt. | → 159 931 € (+5 157) |
+| Laikanti siena vietoj pertvaros (16,6 m) | PAM-01 53,2 → 69,8 m; SIE-05 140,6 → 94,1 m²; SIE-06 0 → 46,5 m² | 160 979 → 163 547 € (+2 568) |
+| 2 × HEB 400, L = 9,6 m | SIJ-01 20 m | → 171 122 € (+10 143) |
+| HEB 200 su 3 kolonomis | SIJ-01 16,6 m, KOL-01 3 vnt. | → 166 275 € (+5 296) |
 
-Kvadratinis 16,6 × 16,6 m namas: „Tarpatramis 16,2 m > 7,2 m“, pasiūlymas – 2 × HEB 200 su 6 kolonomis (+10 314 €).
+Kvadratinis 16,6 × 16,6 m namas: „Tarpatramis 16,2 m > 7,2 m“, pasiūlymas – 2 × HEB 200 su 6 kolonomis (+10 605 €).
 
 ![Radinys normų sąraše, laukas plane, pasiūlymai](t34/t34-tarpatramis-1-planas.png)
 ![„Rodyti pjūvyje“: pjūvis per lauką su paryškinta perdanga](t34/t34-tarpatramis-2-pjuvis.png)
@@ -55,39 +55,39 @@ Kvadratinis 16,6 × 16,6 m namas: „Tarpatramis 16,2 m > 7,2 m“, pasiūlymas 
 
 | Šablonas | Aukštas | Perdanga | Tarpatramis | Riba | Pasiūlymai (kainos pokytis) |
 |---|---|---|---|---|---|
-| jaukus-80 | 1 aukštas | lubų (po stogu) | 8,4 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (16,4 m, +2 510 €)<br>Plieninė sija HEB 360, L = 8,4 m (+3 974 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 854 €) |
-| seimos-100 | 1 aukštas | lubų (po stogu) | 9,2 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (18,8 m, +2 883 €)<br>2 × Plieninė sija HEB 400, L = 9,2 m (+9 469 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 845 €) |
-| su-garazu-120 | 1 aukštas | lubų (po stogu) | 9,2 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (18 m, +2 762 €)<br>2 × Plieninė sija HEB 400, L = 9,2 m (+9 469 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 469 €) |
-| erdvus-120 | 1 aukštas | lubų (po stogu) | 10 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (21 m, +3 226 €)<br>2 × Plieninė sija HEB 450, L = 10 m (+11 316 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 196 €) |
-| l-150 | 1 aukštas | lubų (po stogu) | 13,8 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (22,6 m, +3 478 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+9 863 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 508 €) |
-| su-garazu-180 | 1 aukštas | lubų (po stogu) | 10,8 m | ≤ 7,2 m | 3 × Plieninė sija HEB 450, L = 9,2 m (+14 569 €)<br>Plieninė sija HEB 200 su kolonomis: 5 vnt. (+8 504 €) |
-| atriumas-170 | 1 aukštas | plokščio stogo | 16 m | ≤ 7,2 m | 3 vidinės sienos – laikančios (27,8 m, +4 264 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+9 863 €)<br>2 × Plieninė sija HEB 160 su kolonomis: 4 vnt. (+5 270 €) |
-| barn-15 | 1 aukštas | tarpaukštinė | 7,8 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (16,7 m, +2 560 €)<br>Plieninė sija HEB 360, L = 7,8 m (+3 703 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 748 €) |
-| mansarda-130 | 1 aukštas | tarpaukštinė | 9,2 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (9,6 m, +1 466 €)<br>Plieninė sija HEB 400, L = 9,2 m (+4 734 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 737 €) |
-| klasika-mansarda | 1 aukštas | tarpaukštinė | 9,6 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (10 m, +1 527 €)<br>Plieninė sija HEB 400, L = 9,6 m (+4 932 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 620 €) |
-| kubas-160 | 1 aukštas | tarpaukštinė | 9,6 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (10 m, +1 525 €)<br>Plieninė sija HEB 400, L = 9,6 m (+4 932 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 425 €) |
-| kubas-160 | 2 aukštas | plokščio stogo | 9,6 m | ≤ 7,2 m | Plieninė sija HEB 400, L = 9,6 m (+4 932 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+4 705 €) |
-| dviaukstis-terasa | 1 aukštas | tarpaukštinė | 9,6 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (18,6 m, +2 848 €)<br>Plieninė sija HEB 400, L = 9,6 m (+4 932 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 767 €) |
-| dviaukstis-terasa | 2 aukštas | lubų (po stogu) | 8,2 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (8,6 m, +1 196 €)<br>Plieninė sija HEB 360, L = 8,2 m (+3 884 €)<br>Plieninė sija HEB 160 su kolonomis: 2 vnt. (+3 915 €) |
-| su-rusiu | Rūsys | tarpaukštinė | 9,6 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (10 m, +0 €)<br>Plieninė sija HEB 400, L = 9,6 m (+4 932 €)<br>Plieninė sija HEB 160 su kolonomis: 2 vnt. (+2 717 €) |
-| su-rusiu | 1 aukštas | lubų (po stogu) | 10,2 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (20,6 m, +3 159 €)<br>2 × Plieninė sija HEB 450, L = 10,2 m (+11 534 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+6 320 €) |
-| dvibutis | 1 aukštas | tarpaukštinė | 9,6 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (18 m, +2 742 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+9 863 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 430 €) |
-| dvibutis | 2 aukštas | lubų (po stogu) | 9,6 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (18 m, +2 491 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+9 863 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+7 350 €) |
-| vila-220 | 1 aukštas | tarpaukštinė | 10,6 m | ≤ 7,2 m | 3 × Plieninė sija HEB 450, L = 9,3 m (+14 575 €)<br>Plieninė sija HEB 200 su kolonomis: 5 vnt. (+7 724 €) |
-| vila-220 | 2 aukštas | plokščio stogo | 10,6 m | ≤ 7,2 m | 2 × Plieninė sija HEB 450, L = 10,6 m (+11 969 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+7 155 €) |
-| keturslaitis-140 | 1 aukštas | lubų (po stogu) | 10,4 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (22,4 m, +3 448 €)<br>2 × Plieninė sija HEB 450, L = 10,4 m (+11 751 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 430 €) |
-| drugelis-110 | 1 aukštas | lubų (po stogu) | 9 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (19,2 m, +2 933 €)<br>2 × Plieninė sija HEB 400, L = 9 m (+9 271 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 040 €) |
-| vienslaitis-100 | 1 aukštas | lubų (po stogu) | 9 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (18,6 m, +2 856 €)<br>2 × Plieninė sija HEB 400, L = 9 m (+9 271 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 845 €) |
-| zalias-130 | 1 aukštas | plokščio stogo | 9,6 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (21 m, +3 209 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+9 863 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 274 €) |
-| skandinaviskas-120 | 1 aukštas | lubų (po stogu) | 13,4 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (20 m, +3 064 €)<br>2 × Plieninė sija HEB 400, L = 9,2 m (+9 469 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 118 €) |
-| dviaukstis-180 | 1 aukštas | tarpaukštinė | 10,2 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (18,2 m, +2 787 €)<br>2 × Plieninė sija HEB 450, L = 10,2 m (+11 534 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 430 €) |
-| dviaukstis-180 | 2 aukštas | lubų (po stogu) | 10,2 m | ≤ 7,2 m | Plieninė sija HEB 450, L = 10,2 m (+5 767 €)<br>Plieninė sija HEB 160 su kolonomis: 3 vnt. (+5 737 €) |
-| kompaktiskas-110 | 1 aukštas | tarpaukštinė | 8,2 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (8,6 m, +1 323 €)<br>Plieninė sija HEB 360, L = 8,2 m (+3 884 €)<br>Plieninė sija HEB 160 su kolonomis: 2 vnt. (+2 581 €) |
-| kompaktiskas-110 | 2 aukštas | lubų (po stogu) | 8,2 m | ≤ 7,2 m | Plieninė sija HEB 360, L = 8,2 m (+3 884 €)<br>Plieninė sija HEB 160 su kolonomis: 2 vnt. (+3 861 €) |
-| sodyba-pirtis | 1 aukštas | lubų (po stogu) | 9,4 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (20,4 m, +3 125 €)<br>2 × Plieninė sija HEB 400, L = 9,4 m (+9 666 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 235 €) |
-| su-kabinetu-garazu | 1 aukštas | tarpaukštinė | 10 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (19,4 m, +2 982 €)<br>2 × Plieninė sija HEB 450, L = 10 m (+11 316 €)<br>Plieninė sija HEB 200 su kolonomis: 4 vnt. (+6 811 €) |
-| su-kabinetu-garazu | 2 aukštas | lubų (po stogu) | 10 m | ≤ 7,2 m | 2 × Plieninė sija HEB 450, L = 10 m (+11 316 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+6 882 €) |
-| pusantro-160 | 1 aukštas | tarpaukštinė | 13,4 m | ≤ 7,2 m | 3 vidinės sienos – laikančios (21,2 m, +3 241 €)<br>Plieninė sija HEB 400, L = 9,6 m (+4 932 €)<br>Plieninė sija HEB 160 su kolonomis: 2 vnt. (+2 635 €) |
+| jaukus-80 | 1 aukštas | lubų (po stogu) | 8,4 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (16,4 m, +2 567 €)<br>Plieninė sija HEB 360, L = 8,4 m (+4 084 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 956 €) |
+| seimos-100 | 1 aukštas | lubų (po stogu) | 9,2 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (18,8 m, +2 949 €)<br>2 × Plieninė sija HEB 400, L = 9,2 m (+9 731 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 972 €) |
+| su-garazu-120 | 1 aukštas | lubų (po stogu) | 9,2 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (18 m, +2 825 €)<br>2 × Plieninė sija HEB 400, L = 9,2 m (+9 731 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 613 €) |
+| erdvus-120 | 1 aukštas | lubų (po stogu) | 10 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (21 m, +3 299 €)<br>2 × Plieninė sija HEB 450, L = 10 m (+11 639 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 337 €) |
+| l-150 | 1 aukštas | lubų (po stogu) | 13,8 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (22,6 m, +3 557 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+10 146 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 658 €) |
+| su-garazu-180 | 1 aukštas | lubų (po stogu) | 10,8 m | ≤ 7,2 m | 3 × Plieninė sija HEB 450, L = 9,2 m (+14 998 €)<br>Plieninė sija HEB 200 su kolonomis: 5 vnt. (+8 740 €) |
+| atriumas-170 | 1 aukštas | plokščio stogo | 16 m | ≤ 7,2 m | 3 vidinės sienos – laikančios (27,8 m, +4 361 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+10 148 €)<br>2 × Plieninė sija HEB 160 su kolonomis: 4 vnt. (+5 412 €) |
+| barn-15 | 1 aukštas | tarpaukštinė | 7,8 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (16,7 m, +2 619 €)<br>Plieninė sija HEB 360, L = 7,8 m (+3 811 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 877 €) |
+| mansarda-130 | 1 aukštas | tarpaukštinė | 9,2 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (9,6 m, +1 500 €)<br>Plieninė sija HEB 400, L = 9,2 m (+4 871 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 840 €) |
+| klasika-mansarda | 1 aukštas | tarpaukštinė | 9,6 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (10 m, +1 562 €)<br>Plieninė sija HEB 400, L = 9,6 m (+5 074 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 719 €) |
+| kubas-160 | 1 aukštas | tarpaukštinė | 9,6 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (10 m, +1 559 €)<br>Plieninė sija HEB 400, L = 9,6 m (+5 073 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 518 €) |
+| kubas-160 | 2 aukštas | plokščio stogo | 9,6 m | ≤ 7,2 m | Plieninė sija HEB 400, L = 9,6 m (+5 073 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+4 829 €) |
+| dviaukstis-terasa | 1 aukštas | tarpaukštinė | 9,6 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (18,6 m, +2 912 €)<br>Plieninė sija HEB 400, L = 9,6 m (+5 074 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 896 €) |
+| dviaukstis-terasa | 2 aukštas | lubų (po stogu) | 8,2 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (8,6 m, +1 224 €)<br>Plieninė sija HEB 360, L = 8,2 m (+3 996 €)<br>Plieninė sija HEB 160 su kolonomis: 2 vnt. (+4 017 €) |
+| su-rusiu | Rūsys | tarpaukštinė | 9,6 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (10 m, +0 €)<br>Plieninė sija HEB 400, L = 9,6 m (+5 078 €)<br>Plieninė sija HEB 160 su kolonomis: 2 vnt. (+2 791 €) |
+| su-rusiu | 1 aukštas | lubų (po stogu) | 10,2 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (20,6 m, +3 232 €)<br>2 × Plieninė sija HEB 450, L = 10,2 m (+11 875 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+6 493 €) |
+| dvibutis | 1 aukštas | tarpaukštinė | 9,6 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (18 m, +2 806 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+10 171 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 589 €) |
+| dvibutis | 2 aukštas | lubų (po stogu) | 9,6 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (18 m, +2 549 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+10 171 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+7 559 €) |
+| vila-220 | 1 aukštas | tarpaukštinė | 10,6 m | ≤ 7,2 m | 3 × Plieninė sija HEB 450, L = 9,3 m (+15 029 €)<br>Plieninė sija HEB 200 su kolonomis: 5 vnt. (+7 946 €) |
+| vila-220 | 2 aukštas | plokščio stogo | 10,6 m | ≤ 7,2 m | 2 × Plieninė sija HEB 450, L = 10,6 m (+12 342 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+7 356 €) |
+| keturslaitis-140 | 1 aukštas | lubų (po stogu) | 10,4 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (22,4 m, +3 526 €)<br>2 × Plieninė sija HEB 450, L = 10,4 m (+12 087 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 577 €) |
+| drugelis-110 | 1 aukštas | lubų (po stogu) | 9 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (19,2 m, +3 000 €)<br>2 × Plieninė sija HEB 400, L = 9 m (+9 529 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 173 €) |
+| vienslaitis-100 | 1 aukštas | lubų (po stogu) | 9 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (18,6 m, +2 921 €)<br>2 × Plieninė sija HEB 400, L = 9 m (+9 527 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 972 €) |
+| zalias-130 | 1 aukštas | plokščio stogo | 9,6 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (21 m, +3 281 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+10 142 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 416 €) |
+| skandinaviskas-120 | 1 aukštas | lubų (po stogu) | 13,4 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (20 m, +3 133 €)<br>2 × Plieninė sija HEB 400, L = 9,2 m (+9 738 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 256 €) |
+| dviaukstis-180 | 1 aukštas | tarpaukštinė | 10,2 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (18,2 m, +2 851 €)<br>2 × Plieninė sija HEB 450, L = 10,2 m (+11 881 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 584 €) |
+| dviaukstis-180 | 2 aukštas | lubų (po stogu) | 10,2 m | ≤ 7,2 m | Plieninė sija HEB 450, L = 10,2 m (+5 941 €)<br>Plieninė sija HEB 160 su kolonomis: 3 vnt. (+5 892 €) |
+| kompaktiskas-110 | 1 aukštas | tarpaukštinė | 8,2 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (8,6 m, +1 353 €)<br>Plieninė sija HEB 360, L = 8,2 m (+3 992 €)<br>Plieninė sija HEB 160 su kolonomis: 2 vnt. (+2 648 €) |
+| kompaktiskas-110 | 2 aukštas | lubų (po stogu) | 8,2 m | ≤ 7,2 m | Plieninė sija HEB 360, L = 8,2 m (+3 992 €)<br>Plieninė sija HEB 160 su kolonomis: 2 vnt. (+3 959 €) |
+| sodyba-pirtis | 1 aukštas | lubų (po stogu) | 9,4 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (20,4 m, +3 196 €)<br>2 × Plieninė sija HEB 400, L = 9,4 m (+9 939 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 375 €) |
+| su-kabinetu-garazu | 1 aukštas | tarpaukštinė | 10 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (19,4 m, +3 051 €)<br>2 × Plieninė sija HEB 450, L = 10 m (+11 666 €)<br>Plieninė sija HEB 200 su kolonomis: 4 vnt. (+7 009 €) |
+| su-kabinetu-garazu | 2 aukštas | lubų (po stogu) | 10 m | ≤ 7,2 m | 2 × Plieninė sija HEB 450, L = 10 m (+11 666 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+7 075 €) |
+| pusantro-160 | 1 aukštas | tarpaukštinė | 13,4 m | ≤ 7,2 m | 3 vidinės sienos – laikančios (21,2 m, +3 315 €)<br>Plieninė sija HEB 400, L = 9,6 m (+5 078 €)<br>Plieninė sija HEB 160 su kolonomis: 2 vnt. (+2 708 €) |
 
 ## Generatorius: 10 programų × 3 variantai
 

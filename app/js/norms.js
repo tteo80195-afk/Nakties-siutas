@@ -2225,7 +2225,9 @@
       }
       h += `<div><h2>Plotai</h2>${areaTable(A, false, p)}</div>`;
       if (p.site) h += `<div><h2>Sklypo rodikliai</h2>${siteInfoHTML(p)}</div>`;
-      const furn = furnItems(p), sc = summaryCounts(p, list, furn);
+      // V2 (S3): suvestinė ir baldų radiniai – iš išvesties objekto D (N.Core.derive → D.norms: tas pats check, furnItems, summaryCounts)
+      const DN = N.Core && N.Core.derive ? N.Core.derive(p).norms : null;
+      const furn = DN ? DN.furn : furnItems(p), sc = DN ? DN.counts : summaryCounts(p, list, furn);
       h += `<div><h2>Normų patikra</h2><p class="mu" data-nsum="${sc.shown}">${sumTxt(sc, ['klaida', 'įspėjimas', 'patarimas'])}${sc.nepatikrinta ? ', ' + sumTxt(sc, ['nepatikrinta']) : ''}. Spustelėkite eilutę – parodysime vietą plane.</p>` + fixAllHTML(app, list);
       const groups = new Map();
       list.forEach((f, i) => { const k = f.level == null ? 'all' : f.level; if (!groups.has(k)) groups.set(k, []); groups.get(k).push([f, i]); });
@@ -2418,8 +2420,9 @@
     doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
     doc.text(lt('Normų ataskaita'), 14, 16);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(93, 101, 115);
-    doc.text(lt(`${stateSumTxt(stateCounts(cl))}. „Nepatikrinta“ – trūksta duomenų (nelaikoma atitinkančia). Supaprastinta patikra pagal STR, ne oficiali ekspertizė.`), 14, 22);
-    let y = 30;
+    doc.text(lt(`${stateSumTxt(stateCounts(cl))}.`), 14, 22);
+    doc.text(lt('„Nepatikrinta“ – trūksta duomenų, taisyklė nelaikoma atitinkančia. Supaprastinta patikra pagal STR, ne oficiali ekspertizė.'), 14, 26);
+    let y = 33;
     doc.setFontSize(8); doc.setTextColor(93, 101, 115);
     doc.text('Nr.', 14, y); doc.text(lt('Taisyklė'), 22, y); doc.text(lt('Būsena'), 104, y); doc.text(lt('Pastabos'), 128, y);
     y += 2; doc.setDrawColor(223, 226, 230); doc.line(14, y, 283, y); y += 4.5;
@@ -2447,7 +2450,7 @@
     /** Rodomas patalpos plotas (be žemesnių nei 1,6 m dalių) – sumos sutampa su naudinguoju / bendruoju plotu. */
     roomArea: CA.roomArea,
     /** Aukšto plotai iš N.Norms.areas: {naud, bend, gyv, pag, neg, gross}. */
-    summaryCounts,
+    summaryCounts, furnItems, // furnItems – baldų patikros radiniai normų skydeliui (N.Core.derive → D.norms.furn)
     levelArea: CA.levelArea, check, checklist, stateCounts, STATES: STATE, siteKnown, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
   // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
   N.Norms.U = { win: U_WIN, winOf: U_WIN_OF, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, vo: STR_A.vo, fanW: STR_A.fanModel, eta: 0.8, nInf: (recup) => (recup ? STR_A.n50Model.recup : STR_A.n50Model.natural) / 20, str: STR_A, hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };
