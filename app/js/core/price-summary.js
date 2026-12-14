@@ -8,7 +8,7 @@
    Apvalinama tik rodant (N.Core.money); čia visos sumos – pilnu tikslumu.
    API: N.Core.Price.summary(p, {cp, est}) → {base (tarpinė suma), adds: [{key, name, amount}], addSum, total (= est.total), p50, p90, n, unc, sim}
         (cp – kainos perskaičiavimas, pvz. statybininko kaina užsakovui); eqText, rangeText, uncText, addLines, html, xlsxRows;
-        N.Core.extrasLines(p, base) – priedų eilutės; N.Core.Price.optsKey() – grafiko nustatymų raktas (sąmatos talpykla).
+        N.Core.extrasLines(p, base) – priedų eilutės; N.Core.Price.optsKey(p) – grafiko nustatymų raktas (sąmatos talpykla); scheduleOf / startOf / argsOf – p.schedule (B7).
    N.Price – tas pats objektas (senam UI kodui). */
 (function () {
   const N = (window.N = window.N || {});
@@ -20,22 +20,23 @@
   const memo = new WeakMap(), xmemo = new WeakMap();
   const on = () => !!(N.Schedule && N.Schedule.prepare && N.SCHEDULE_DATA);
 
-  // grafiko nustatymai: projekto pradžios mėnuo ir pasirinktos priemonės (A.simOpts) – tie patys kaip „Statybos“ skiltyje
-  function opts() {
-    const A = N.App;
-    const o = A && A.p && A.simOpts ? A.simOpts() : { mit: {}, screedCm: null };
-    const start = A && A.simStartDate ? A.simStartDate() : new Date(new Date().setHours(0, 0, 0, 0)).getTime();
-    return { o, start, args: { mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm, order: o.order || undefined } };
-  }
-  const optsKey = () => { if (!on()) return ''; const { o, start } = opts(); return [start, JSON.stringify(o.mit), o.screedCm, (o.order || []).join(',')].join('|'); };
+  /* B7: grafiko nustatymai – PROJEKTO DUOMENYS p.schedule = {start: 'YYYY-MM-DD' | null, mit: {id: bool}, screedCm, order}
+     (nustatomi „Statybos“ skiltyje, saugomi su projektu). Sąmata neskaito Date.now() ir UI būsenos: kai pradžia nenurodyta –
+     numatytoji = grafiko duomenų data (N.SCHEDULE_DATA.checkedAt), todėl tas pats projektas duoda tą pačią sumą bet kurią dieną. */
+  const scheduleOf = (p) => Object.assign({ start: null, mit: {}, screedCm: null, order: null }, (p && p.schedule) || {});
+  const ymd = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : null; };
+  const startOf = (p) => ymd(scheduleOf(p).start) || ymd(N.SCHEDULE_DATA && N.SCHEDULE_DATA.checkedAt) || new Date(2026, 11, 13).getTime();
+  const argsOf = (p) => { const o = scheduleOf(p); return { mit: o.mit || {}, screedCm: o.screedCm == null ? undefined : o.screedCm, order: o.order || undefined }; };
+  function opts(p) { return { o: scheduleOf(p), start: startOf(p), args: argsOf(p) }; }
+  const optsKey = (p) => { if (!on()) return ''; const o = scheduleOf(p); return [startOf(p), JSON.stringify(o.mit || {}), o.screedCm, (o.order || []).join(',')].join('|'); };
 
   /** Priedų eilutės etapui „extras“. base – sąmata be priedų ({lines, total, totalM, totalD, stages}). */
   function extrasLines(p, base) {
     if (!on() || !(base.total > 0)) return [];
-    const key = [p._rev || 0, base.total, N.PRICES_REV || 0, optsKey()].join('|');
+    const key = [p._rev || 0, base.total, N.PRICES_REV || 0, optsKey(p)].join('|');
     const c = xmemo.get(p);
     if (c && c.key === key) return c.lines.map((l) => Object.assign({}, l));
-    const S = N.Schedule, { start, args } = opts();
+    const S = N.Schedule, { start, args } = opts(p);
     const ctx = S.prepare(p, base, args);
     const x = S.simulate(p, base, start, { ctx, events: false }).detail;
     const D = ctx.D, out = [];
@@ -75,8 +76,8 @@
     if (!on()) return null;
     try {
       if (A && A.p === p && A.simModel && A.simStartDate) return A.simModel(A.simStartDate());
-      const S = N.Schedule, { start, args } = opts();
-      const key = [p._rev || 0, est.total, N.PRICES_REV || 0, optsKey()].join('|');
+      const S = N.Schedule, { start, args } = opts(p);
+      const key = [p._rev || 0, est.total, N.PRICES_REV || 0, optsKey(p)].join('|');
       const c = memo.get(p);
       if (c && c.key === key) return c.M;
       const ctx = S.prepare(p, est, args);
@@ -153,7 +154,7 @@
   }
 
   // ARCHITEKTURA-v2: N.Core.Price; N.Price – tas pats objektas senam UI ir dokumentų kodui
-  N.Price = N.Core.Price = { summary, eqText, rangeText, uncText, addLines, html, xlsxRows, optsKey, extrasLines };
+  N.Price = N.Core.Price = { summary, eqText, rangeText, uncText, addLines, html, xlsxRows, optsKey, extrasLines, scheduleOf, startOf, argsOf };
   N.Core.priceSummary = summary;
   N.Core.extrasLines = extrasLines;
 })();

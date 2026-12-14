@@ -20,7 +20,7 @@
   const N = (window.N = window.N || {});
   const Core = (N.Core = N.Core || {});
   const memo = new WeakMap();
-  const keyOf = (p) => [p._rev || 0, N.PRICES_REV || 0, (Core.Price && Core.Price.optsKey && Core.Price.optsKey()) || '', N.LANG || ''].join('|');
+  const keyOf = (p) => [p._rev || 0, N.PRICES_REV || 0, (Core.Price && Core.Price.optsKey && Core.Price.optsKey(p)) || '', N.LANG || ''].join('|');
   const has = (o, k) => !!(o && typeof o[k] === 'function');
 
   const PARTS = {

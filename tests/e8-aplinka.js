@@ -83,7 +83,7 @@ srv.listen(0, async () => {
     A.p._rev++; A.commit && A.commit();
     return {
       mig, fence: F.q, fenceLines: { TVR01: lineOf(F, 'TVR-01'), TVR04: lineOf(F, 'TVR-04'), TVR05: lineOf(F, 'TVR-05'), TVR06: lineOf(F, 'TVR-06') },
-      path: W.q, pathLines: { DNG01: lineOf(W, 'DNG-01'), DNG02: lineOf(W, 'DNG-02'), PAM04: lineOf(W, 'PAM-04'), DNG05: lineOf(W, 'DNG-05') },
+      path: W.q, pathLines: { DNG01: lineOf(W, 'DNG-01'), DNG02: lineOf(W, 'DNG-02'), ZEM: lineOf(W, 'APL-ZEM-01'), DNG05: lineOf(W, 'DNG-05') },
       mism, nLand: Object.keys(eL).length, kinds, objs: allIds.length, notDrawn: allIds.filter((id) => !drawn.has(id)), notesQty: notes.find((t) => /^Kiekiai/.test(t)) || '', postsSum, ppPosts,
       estCodes, sheetSite: sheetSite.length, estButInSheet, rev: window.SHEET_SITE_PRICES_META.rev,
       card, treeLine: treeLine ? N.PRICES[treeLine.code] && (N.PRICES[treeLine.code].m + N.PRICES[treeLine.code].d) * (treeLine.mult || 1) * treeLine.qty : null, treeCode: treeLine && treeLine.code,
@@ -96,7 +96,7 @@ srv.listen(0, async () => {
     ok(r.fence.posts === 14 && Math.abs(r.fence.fence - 26) < 0.01 && Math.abs(r.fence.len - 30) < 0.01 && r.fence.gates === 1, `30 m tvora, žingsnis 2,5 m, vartai 4 m: stulpų ${r.fence.posts} (= 2 × (⌈13 ÷ 2,5⌉ + 1)), tvoros ${r.fence.fence} m, vartų ${r.fence.gates}`);
     ok(Math.abs(r.fenceLines.TVR01 - 26) < 0.01 && r.fenceLines.TVR04 === 1 && r.fenceLines.TVR05 === 1 && r.fenceLines.TVR06 === 1, `tvoros eilutės: TVR-01 ${r.fenceLines.TVR01} m, vartai TVR-04 ${r.fenceLines.TVR04}, pamatas TVR-05 ${r.fenceLines.TVR05}, automatika TVR-06 ${r.fenceLines.TVR06}`);
     ok(r.path.area === 20 && r.path.gravel === 4 && r.path.sand === 1 && Math.abs(r.path.excavation - 6.2) < 0.001 && r.path.border === 18, `20 m² takas: skalda ${r.path.gravel} m³ (20 × 0,20), smėlis ${r.path.sand} m³ (20 × 0,05), iškasa ${r.path.excavation} m³ (20 × 0,31), bortai ${r.path.border} m`);
-    ok(r.pathLines.DNG01 === 20 && r.pathLines.DNG02 === 20 && Math.abs(r.pathLines.PAM04 - 6.2) < 0.001 && r.pathLines.DNG05 === 18, `tako eilutės: trinkelės DNG-01 ${r.pathLines.DNG01} m², pagrindas DNG-02 ${r.pathLines.DNG02} m², iškasa PAM-04 ${r.pathLines.PAM04} m³, bortai DNG-05 ${r.pathLines.DNG05} m`);
+    ok(r.pathLines.DNG01 === 20 && r.pathLines.DNG02 === 20 && Math.abs(r.pathLines.ZEM - 6.2) < 0.001 && r.pathLines.DNG05 === 18, `tako eilutės: trinkelės DNG-01 ${r.pathLines.DNG01} m², pagrindas DNG-02 ${r.pathLines.DNG02} m², iškasa APL-ZEM-01 ${r.pathLines.ZEM} m³, bortai DNG-05 ${r.pathLines.DNG05} m`);
     ok(r.kinds.length === 11, `visos rūšys išvestos: ${r.kinds.join(', ')}`);
     ok(r.mism.length === 0 && r.nLand >= 10, `sąmatos aplinkos eilutės = išvesti kiekiai (${r.nLand} kodų)${r.mism.length ? ': ' + r.mism.slice(0, 5).join('; ') : ''}`);
     ok(r.notDrawn.length === 0 && r.objs >= 16 && r.ppPosts === r.postsSum && new RegExp('tvoros stulpai, vnt\\. ' + r.postsSum).test(r.notesQty), `sklypo sutvarkymo planas PP-SP-04 piešia visus ${r.objs} objektus; kiekių eilutė: „${r.notesQty.slice(0, 160)}…“${r.notDrawn.length ? ' | nenupiešta: ' + r.notDrawn.join(', ') : ''}`);

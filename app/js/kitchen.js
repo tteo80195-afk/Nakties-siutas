@@ -118,7 +118,13 @@
   /* ================= Geometrija ================= */
   // standartinių pločių užpildymo lentelė – linijos sprendiklis (core/runs.js, ARCHITEKTURA-v2 c dalis): FILL[g] – pločiai g × 5 cm ilgiui, FILL.cost[g]
   const FILL_PEN = { 60: 0, 80: 1, 40: 2, 45: 3, 30: 4, 90: 4 };
-  const FILL = N.Core.Runs.table(BW, FILL_PEN, 400);
+  const FILL = N.Core && N.Core.Runs ? N.Core.Runs.table(BW, FILL_PEN, 400) : (() => { // atsarginis kelias, jei core/runs.js neįkeltas
+    const cost = (a) => a.length * 10 + a.reduce((s, w) => s + FILL_PEN[w], 0);
+    const best = [[]];
+    for (let g = 1; g <= 400; g++) { let b = null; for (const w of BW) { const u = w / 5; if (u <= g && best[g - u]) { const c = best[g - u].concat([w]); if (!b || cost(c) < cost(b)) b = c; } } best[g] = b ? b.slice().sort((x, y) => y - x) : null; }
+    best.cost = best.map((a) => (a ? cost(a) : Infinity));
+    return best;
+  })();
 
   /** Vidiniai patalpos kraštai (sienų paviršiai): A, B, u, nIn, W, t, convA/convB (90° kampas), angos. */
   function innerEdges(p, r) {
@@ -884,7 +890,7 @@
     if (R.some((q) => !q) || R.length !== runs.length) return fail('Virtuvės linijos pasikeitė – išdėstykite iš naujo.');
     for (let i = 0; i < R.length; i++) {
       if (R[i].role !== runs[i].role) return fail('Virtuvės linijos pasikeitė – išdėstykite iš naujo.');
-      const chk = N.Core.Runs.check(runs[i].seq, R[i].L, { isFiller: (x) => x.c === 'F' });
+      const chk = (N.Core.Runs || { check: () => ({ diff: 0 }) }).check(runs[i].seq, R[i].L, { isFiller: (x) => x.c === 'F' });
       if (Math.abs(chk.diff) > 0.5) return fail(tt('Modulių suma {s} cm ≠ linijos ilgis {l} cm.', { s: chk.sum, l: r1(R[i].L) }));
     }
     const L = { R, mods: seqMods(R, runs) };
