@@ -146,6 +146,31 @@ Daugiausia pokytį lėmė lapo kainos:
   - vila-220 sezonai: 21 lapų dalis (ruduo / žiema / vasara).
 - Ekrano nuotrauka: `b-sodo-braizymas.png`.
 
+## Nubraižytų objektų redagavimas
+
+- **Veiksmai** (įrankis „Žymėti“, žingsnis „Aplinka“, `site2d.js`):
+  - spustelėjus laisvą aplinkos objektą jis pažymimas – kontūras ir viršūnių rankenėlės;
+  - galima tempti viršūnę arba visą objektą (pritraukiama kas 10 cm, Alt – laisvai);
+  - Delete arba mygtukas „Ištrinti“ – ištrina.
+- **Skydelis „Aplinkos objektas“:**
+  - kiekiai ir objekto kaina sąmatoje;
+  - rūšies keitimas tarp tos pačios geometrijos rūšių (danga / terasa / gėlynas / veja / baseinas; gyvatvorė / tvora / sienutė; augalas / šviestuvas / baldas);
+  - dangos pasirinkimas (danga, terasa);
+  - augalo rūšis iš lapo „Augalų augimas“ (augalas, gyvatvorė).
+- **Atšaukimas ir atnaujinimas:** kiekvienas veiksmas – vienas commit (vienas Ctrl+Z); 3D ir sąmata atsinaujina.
+- **Pirkinių sąrašo suma** visada matoma sodo skydelyje: „Pirkinių sąrašas: medžiagos X €, su darbu Y € · trūksta kainos: N“.
+- **Testas** `node tests/b-sodo-redagavimas.js` – OK 14/14:
+  - pažymėjimas;
+  - viršūnė +1 m: 8 → 9 m², ir atšaukimas;
+  - perkėlimas 2 m: plotas nepakinta, ir atšaukimas;
+  - danga → terasa: TER-01 +8 m², ir atšaukimas;
+  - danga → granitas: DNG-03;
+  - hortenzija → šilauogė: AUG-V01;
+  - Delete ir atšaukimas;
+  - 3D objektų skaičius;
+  - pirkinių suma skydelyje.
+- Ekrano nuotrauka: `b-sodo-redagavimas.png`.
+
 ## GRK-26 augalų filtrai ir GRK-27 aplinkos pirkinių sąrašas
 
 - **Filtrai** – įrankis „Sodo objektai“ → „Augalų grupė“ / „Gyvatvorė“. Duomenys iš lapo „Augalų augimas“; funkcijos `N.Core.site.plantFacets` ir `plantFilter`. Galima filtruoti pagal:
