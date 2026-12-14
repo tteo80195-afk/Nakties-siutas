@@ -87,6 +87,21 @@ const HELP = `
   chk(near(tAt.Ah2, 180.72, 0.02), 'TK-257: dviaukštis su laiptais – Ah = 92,16 + 88,56 = 180,72 m²', tAt.Ah2);
   chk(near(tAt.V2, 516.1, 0.05), 'TK-257: dviaukštis su laiptais – V = 2 × 92,16 × 2,8 = 516,10 m³ (anga tūrio nemažina)', tAt.V2);
 
+  /* ---------- TK-108: grynasis kontūras prie storesnės vidinės sienos ---------- */
+  const t108 = await pg.evaluate(({ HELP, du }) => {
+    eval(HELP);
+    const p = mk('TK-108', [0], [['a', 0, 'living', R(0, 0, 600, 700)], ['b', 0, 'bedroom', R(600, 0, 1000, 700)]], (q) => { q.wallProps = { 'w:a|b:0': { asm: 'ASM-INT-SIL175', set: { core: 220 } } }; });
+    const w = N.levelGeom(p, 0).walls.find((x) => !x.ext && x.derived);
+    const CA = N.Core.areas, r = (id) => CA.netArea(p, p.rooms.find((x) => x.id === id));
+    const q = load(du), rr = (id) => CA.netArea(q, q.rooms.find((x) => x.id === id));
+    const p12 = mk('TK-108b', [0], [['a', 0, 'living', R(0, 0, 600, 700)], ['b', 0, 'bedroom', R(600, 0, 1000, 700)]]);
+    return { t: w && w.t, a: r('a'), b: r('b'), a12: CA.netArea(p12, p12.rooms[0]), du1: rr('a1'), du2: rr('a2'), du3: rr('a3') };
+  }, { HELP, du: proj('du-aukstai-poslinkis') });
+  chk(near(t108.t, 25, 0.01), 'TK-108: vidinės sienos storis iš wallProps = 25 cm', t108.t);
+  chk(near(t108.a, 37.455, 0.002) && near(t108.b, 24.255, 0.002), 'TK-108: 25 cm siena – 5,675 × 6,60 = 37,455 m² ir 3,675 × 6,60 = 24,255 m²', [t108.a, t108.b]);
+  chk(near(t108.a12, 5.74 * 6.6, 0.002), 'TK-108: be wallProps (12 cm) – 5,74 × 6,60 = 37,884 m² (nepakito)', t108.a12);
+  chk(near(t108.du1, 37.455, 0.002) && near(t108.du2, 11.907, 0.002) && near(t108.du3, 11.907, 0.002), 'TK-108: etalonas du-aukstai-poslinkis – 37,455 / 11,907 / 11,907 m² (buvo 37,884 / 12,118)', [t108.du1, t108.du2, t108.du3]);
+
   await b.close(); srv.close();
   chk(!errs.length, 'puslapyje be klaidų', errs.slice(0, 3));
   out.forEach((r) => console.log((r.ok ? 'OK   ' : 'KLAIDA ') + r.name + (r.info ? ' — ' + r.info : '')));

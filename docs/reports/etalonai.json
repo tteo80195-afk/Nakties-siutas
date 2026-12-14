@@ -701,8 +701,8 @@
     "label": "Naudingasis plotas",
     "unit": "m²",
     "hand": 105.4074,
-    "prog": 106.2576,
-    "dev": 0.00806584736934979,
+    "prog": 105.4074,
+    "dev": 0,
     "st": "ok",
     "f": "Σ grynųjų plotų − laiptų anga 3,6",
     "known": ""
@@ -712,11 +712,11 @@
     "label": "1 aukšto naudingasis plotas",
     "unit": "m²",
     "hand": 61.26899999999999,
-    "prog": 62.1192,
-    "dev": 0.013876511775939026,
-    "st": "known",
+    "prog": 61.269,
+    "dev": 1.1597100258860114e-16,
+    "st": "ok",
     "f": "37,455 + 11,907 + 11,907",
-    "known": "TK-108"
+    "known": ""
    },
    {
     "k": "naud1",
@@ -734,8 +734,8 @@
     "label": "Gyvenamasis plotas",
     "unit": "m²",
     "hand": 69.9378,
-    "prog": 70.3668,
-    "dev": 0.0061340219452142054,
+    "prog": 69.9378,
+    "dev": 0,
     "st": "ok",
     "f": "svetainė + 2 miegamieji + kabinetas",
     "known": ""
@@ -745,44 +745,44 @@
     "label": "Pagalbinis plotas",
     "unit": "m²",
     "hand": 35.4696,
-    "prog": 35.8908,
-    "dev": 0.011874957710264533,
-    "st": "known",
+    "prog": 35.4696,
+    "dev": 0,
+    "st": "ok",
     "f": "virtuvė + prieškambaris + koridorius + vonia",
-    "known": "TK-108"
+    "known": ""
    },
    {
     "k": "r-a1",
     "label": "Svetainė (prie laikančios sienos)",
     "unit": "m²",
     "hand": 37.455,
-    "prog": 37.884,
-    "dev": 0.011453744493392126,
-    "st": "known",
+    "prog": 37.455,
+    "dev": 0,
+    "st": "ok",
     "f": "5,675 × 6,60 (jei siena 12 cm – 37.884)",
-    "known": "TK-108"
+    "known": ""
    },
    {
     "k": "r-a2",
     "label": "Virtuvė (prie laikančios sienos)",
     "unit": "m²",
     "hand": 11.907,
-    "prog": 12.1176,
-    "dev": 0.017687074829931926,
-    "st": "known",
+    "prog": 11.907,
+    "dev": 0,
+    "st": "ok",
     "f": "3,675 × 3,24",
-    "known": "TK-108"
+    "known": ""
    },
    {
     "k": "r-a3",
     "label": "Prieškambaris (prie laikančios sienos)",
     "unit": "m²",
     "hand": 11.907,
-    "prog": 12.1176,
-    "dev": 0.017687074829931926,
-    "st": "known",
+    "prog": 11.907,
+    "dev": 0,
+    "st": "ok",
     "f": "3,675 × 3,24",
-    "known": "TK-108"
+    "known": ""
    },
    {
     "k": "r-b3",
@@ -1042,8 +1042,8 @@
     "label": "Grindų pagrindas (GRI-01)",
     "unit": "m²",
     "hand": 105.4074,
-    "prog": 106.2,
-    "dev": 0.007519396171426364,
+    "prog": 105.39999999999999,
+    "dev": -0.00007020379973326418,
     "st": "ok",
     "f": "Σ grynųjų plotų",
     "known": ""
@@ -1053,8 +1053,8 @@
     "label": "GK lubos (LUB-01)",
     "unit": "m²",
     "hand": 105.4074,
-    "prog": 106.2,
-    "dev": 0.007519396171426364,
+    "prog": 105.39999999999999,
+    "dev": -0.00007020379973326418,
     "st": "ok",
     "f": "Σ grindų plotų (anga – 1 a. lubose, ne 2 a.)",
     "known": ""
@@ -1097,11 +1097,11 @@
     "label": "Grindų šiltinimas (SIL-05)",
     "unit": "m²",
     "hand": 61.26899999999999,
-    "prog": 62.1,
-    "dev": 0.013563139597512777,
-    "st": "known",
+    "prog": 61.3,
+    "dev": 0.0005059654964175344,
+    "st": "ok",
     "f": "1 a. grindų plotas",
-    "known": "TK-108"
+    "known": ""
    },
    {
     "k": "st-prep",
@@ -1163,8 +1163,8 @@
     "label": "Etapas: vidaus apdaila be elektros ir turėklų, €",
     "unit": "€",
     "hand": 28003.839799999998,
-    "prog": 27863.2,
-    "dev": -0.005022161282325191,
+    "prog": 27756,
+    "dev": -0.008850207749010118,
     "st": "ok",
     "f": "grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05",
     "known": "TK-103"
@@ -1174,8 +1174,8 @@
     "label": "Šildomas plotas Ah",
     "unit": "m²",
     "hand": 105.4074,
-    "prog": 106.2576,
-    "dev": 0.00806584736934979,
+    "prog": 105.4074,
+    "dev": 0,
     "st": "ok",
     "f": "Σ grynųjų plotų",
     "known": ""
@@ -1262,8 +1262,8 @@
     "label": "H (Htr + Hve)",
     "unit": "W/K",
     "hand": 77.37381224363565,
-    "prog": 77.54137947563568,
-    "dev": 0.00216568406210084,
+    "prog": 77.47662824363567,
+    "dev": 0.0013288216906809517,
     "st": "ok",
     "f": "Htr (+0,02·Aenv) + Hve",
     "known": ""
@@ -1273,8 +1273,8 @@
     "label": "C1",
     "unit": "",
     "hand": 0.11942841863600559,
-    "prog": 0.11942640878759453,
-    "dev": -0.00001682889578557104,
+    "prog": 0.11939501300845735,
+    "dev": -0.00027971255024358685,
     "st": "ok",
     "f": "mėnesinis balansas",
     "known": ""
@@ -1284,8 +1284,8 @@
     "label": "Kers",
     "unit": "",
     "hand": 2.0595744614592992,
-    "prog": 2.0555513137430235,
-    "dev": -0.0019533878437321406,
+    "prog": 2.0579363818463863,
+    "dev": -0.0007953485749441201,
     "st": "ok",
     "f": "aplinkos šiluma + PV / tinklo elektra",
     "known": ""

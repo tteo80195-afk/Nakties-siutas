@@ -1,8 +1,8 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 11:16 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 11:18 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 230 sutampa, 67 žinomų radinių (laukia taisymo), 0 naujų nukrypimų.
+**Suvestinė:** 236 sutampa, 61 žinomų radinių (laukia taisymo), 0 naujų nukrypimų.
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
@@ -88,14 +88,14 @@ Sugeneruota 2026-12-14 11:16 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 |---|---:|---:|---:|---|---|
 | Plotas iki sienų ašių | 126 m² | 126 m² | 0 % | sutampa | 70 + 56 |
 | Statybinis plotas | 139,12 m² | 139,12 m² | 0 % | sutampa | (70 + 34·0,2 + 0,16) + (56 + 30·0,2 + 0,16) |
-| Naudingasis plotas | 105,41 m² | 106,26 m² | 0,81 % | sutampa | Σ grynųjų plotų − laiptų anga 3,6 |
-| 1 aukšto naudingasis plotas | 61,27 m² | 62,12 m² | 1,39 % | žinomas radinys TK-108 | 37,455 + 11,907 + 11,907 |
+| Naudingasis plotas | 105,41 m² | 105,41 m² | 0 % | sutampa | Σ grynųjų plotų − laiptų anga 3,6 |
+| 1 aukšto naudingasis plotas | 61,27 m² | 61,27 m² | 0 % | sutampa | 37,455 + 11,907 + 11,907 |
 | 2 aukšto naudingasis plotas | 44,14 m² | 44,14 m² | 0 % | sutampa | 2 × 12,118 + (10,488 − 3,6) + 4,768 + 8,248 |
-| Gyvenamasis plotas | 69,94 m² | 70,37 m² | 0,61 % | sutampa | svetainė + 2 miegamieji + kabinetas |
-| Pagalbinis plotas | 35,47 m² | 35,89 m² | 1,19 % | žinomas radinys TK-108 | virtuvė + prieškambaris + koridorius + vonia |
-| Svetainė (prie laikančios sienos) | 37,46 m² | 37,88 m² | 1,15 % | žinomas radinys TK-108 | 5,675 × 6,60 (jei siena 12 cm – 37.884) |
-| Virtuvė (prie laikančios sienos) | 11,91 m² | 12,12 m² | 1,77 % | žinomas radinys TK-108 | 3,675 × 3,24 |
-| Prieškambaris (prie laikančios sienos) | 11,91 m² | 12,12 m² | 1,77 % | žinomas radinys TK-108 | 3,675 × 3,24 |
+| Gyvenamasis plotas | 69,94 m² | 69,94 m² | 0 % | sutampa | svetainė + 2 miegamieji + kabinetas |
+| Pagalbinis plotas | 35,47 m² | 35,47 m² | 0 % | sutampa | virtuvė + prieškambaris + koridorius + vonia |
+| Svetainė (prie laikančios sienos) | 37,46 m² | 37,46 m² | 0 % | sutampa | 5,675 × 6,60 (jei siena 12 cm – 37.884) |
+| Virtuvė (prie laikančios sienos) | 11,91 m² | 11,91 m² | 0 % | sutampa | 3,675 × 3,24 |
+| Prieškambaris (prie laikančios sienos) | 11,91 m² | 11,91 m² | 0 % | sutampa | 3,675 × 3,24 |
 | 2 a. koridorius be laiptų angos | 6,89 m² | 6,89 m² | 0 % | sutampa | 7,60 × 1,38 − 1,0 × 3,6 |
 | 2 a. kabinetas (konsolėje) | 8,25 m² | 8,25 m² | 0 % | sutampa | 4,74 × 1,74 |
 | Išorinės sienos (SIE-01), abu aukštai | 168,64 m² | 168,7 m² | 0,04 % | sutampa | 34 × 3,10 − 17,55 + 30 × 3,05 − 10,71 |
@@ -119,19 +119,19 @@ Sugeneruota 2026-12-14 11:16 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Vidaus palangės (LAN-07) | 12,3 m | 12,3 m | 0 % | sutampa | Σ langų su palange pločių |
 | Vidaus durys (DUR-04) | 6 vnt | 6 vnt | 0 % | sutampa | 2 + 4 |
 | Mediniai laiptai (LAI-01) | 1 kompl. | 1 kompl. | 0 % | sutampa | 1 |
-| Grindų pagrindas (GRI-01) | 105,41 m² | 106,2 m² | 0,75 % | sutampa | Σ grynųjų plotų |
-| GK lubos (LUB-01) | 105,41 m² | 106,2 m² | 0,75 % | sutampa | Σ grindų plotų (anga – 1 a. lubose, ne 2 a.) |
+| Grindų pagrindas (GRI-01) | 105,41 m² | 105,4 m² | −0,01 % | sutampa | Σ grynųjų plotų |
+| GK lubos (LUB-01) | 105,41 m² | 105,4 m² | −0,01 % | sutampa | Σ grindų plotų (anga – 1 a. lubose, ne 2 a.) |
 | Sienų dažymas (SAP-02) | 264,32 m² | 286,6 m² | 8,43 % | žinomas radinys TK-103 | Σ (grynasis perimetras × 2,80 − angos), be vonios |
 | Sienų plytelės (SAP-04) | 22,87 m² | 25,8 m² | 12,82 % | žinomas radinys TK-103 | vonia 8,96 × 2,80 − 2,22 |
 | Grindjuostės (GRI-09) | 75,99 m | 89 m | 17,12 % | žinomas radinys TK-103 | grynieji perimetrai − durų pločiai |
-| Grindų šiltinimas (SIL-05) | 61,27 m² | 62,1 m² | 1,36 % | žinomas radinys TK-108 | 1 a. grindų plotas |
+| Grindų šiltinimas (SIL-05) | 61,27 m² | 61,3 m² | 0,05 % | sutampa | 1 a. grindų plotas |
 | Etapas: paruošiamieji, € | 7 210 € | 7 210 € | 0 % | sutampa | PAR-01…05 |
 | Etapas: pamatai, € | 7 699,57 € | 7 767,65 € | 0,88 % | sutampa | PAM-01 (40,6 m) + gilinimas 34 m × 20/130 |
 | Etapas: sienos ir perdangos, € | 17 433,42 € | 22 908,7 € | 31,41 % | žinomas radinys TK-101 | SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01 |
 | Etapas: stogas be STK, € | 17 330,68 € | 17 239,14 € | −0,53 % | sutampa | STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06 |
 | Etapas: langai ir lauko durys, € | 10 394,03 € | 10 394,03 € | −0 % | sutampa | LAN-01 + LAN-05 + LAN-06 + DUR-02 + DUR-02 × 1,15 |
-| Etapas: vidaus apdaila be elektros ir turėklų, € | 28 003,84 € | 27 863,2 € | −0,5 % | sutampa | grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05 |
-| Šildomas plotas Ah | 105,41 m² | 106,26 m² | 0,81 % | sutampa | Σ grynųjų plotų |
+| Etapas: vidaus apdaila be elektros ir turėklų, € | 28 003,84 € | 27 756 € | −0,89 % | sutampa | grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05 |
+| Šildomas plotas Ah | 105,41 m² | 105,41 m² | 0 % | sutampa | Σ grynųjų plotų |
 | Sienų U·A | 17,7 W/K | 17,7 W/K | 0 % | sutampa | (34 + 30) × 3,10 − 28,26 |
 | Stogų U·A (plokščias + šaltas) | 8,12 W/K | 8,12 W/K | 0 % | sutampa | (28 + 56 × 1,1) × 0,0906 |
 | Grindų U·A (gruntas + konsolė) | 6,51 W/K | 6,51 W/K | 0 % | sutampa | 70 × 0,105 × 0,6 + 14 × 0,15 |
@@ -139,9 +139,9 @@ Sugeneruota 2026-12-14 11:16 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Lauko durų U·A | 3,99 W/K | 3,99 W/K | 0 % | sutampa | (2,1 + 1,89) × 1,0 |
 | Henv | 65,51 W/K | 65,51 W/K | 0 % | sutampa | Σ U·A + Ψ·l + 72 × 0,05 |
 | Henv(A++) | 65,6 W/K | 65,6 W/K | 0 % | sutampa | tie patys plotai su U(A++) |
-| H (Htr + Hve) | 77,37 W/K | 77,54 W/K | 0,22 % | sutampa | Htr (+0,02·Aenv) + Hve |
-| C1 | 0,12  | 0,12  | −0 % | sutampa | mėnesinis balansas |
-| Kers | 2,06  | 2,06  | −0,2 % | sutampa | aplinkos šiluma + PV / tinklo elektra |
+| H (Htr + Hve) | 77,37 W/K | 77,48 W/K | 0,13 % | sutampa | Htr (+0,02·Aenv) + Hve |
+| C1 | 0,12  | 0,12  | −0,03 % | sutampa | mėnesinis balansas |
+| Kers | 2,06  | 2,06  | −0,08 % | sutampa | aplinkos šiluma + PV / tinklo elektra |
 
 ## Vienaukštis su daliniu rūsiu (`rusys`)
 
