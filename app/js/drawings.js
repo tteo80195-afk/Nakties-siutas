@@ -2474,6 +2474,8 @@
       const side = Math.abs(dax[0] * e.nIn[0] + dax[1] * e.nIn[1]) < 0.7;
       its.push({ it, c, a, b, side, dist });
     });
+    // Modulis A: gamintojų virtuvės linija (pf-metod, ENHET, VENTO) – kiekvienas modulis atskirai: fasadai, matmenys, stalviršis, sieninės
+    if (N.Interior && N.Interior.elevModules) for (let i = its.length - 1; i >= 0; i--) { const x = its[i]; if (x.side) continue; const sub = N.Interior.elevModules(x.it, x.a, x.b, right); if (sub) its.splice(i, 1, ...sub.map((q) => Object.assign({ side: false, dist: x.dist }, q))); }
     // plytelės
     const tileIv = [];
     if (tH > 0) tileIv.push([0, W, 0, tH, tm]);

@@ -38,6 +38,12 @@
   // N1 zonos (ui-kit.js N.UI.ZONES): „Išorė ir aplinka“ žingsnyje kiekviena zona turi savo įrankius; kitos zonos įrankiai – po skyrikliu, pritemdyti
   const ZONE_TOOLS = { out: ['window', 'door', 'roofwin'], site: ['zone', 'zonepoly', 'road', 'outdoor', 'siteobj', 'epoint'] };
   const OUT_TABS = ['roof', 'fac', 'eng'], SITE_TABS = ['site', 'relief'];
+  // N1: zonų skaitikliai – sąmatos etapai ir normų taisyklės (pirmas kodas) priskiriami zonoms
+  const STAGE_ZONE = { prep: 'plan', found: 'plan', shell: 'plan', roof: 'out', openings: 'out', facade: 'out', mep: 'in', interior: 'in', furniture: 'in', landscape: 'site', extras: 'cost' };
+  const NORM_ZONE = { height: 'plan', attic: 'plan', area: 'plan', width: 'plan', kitchen: 'plan', bath: 'plan', entrance: 'plan', stairs: 'plan', stairw: 'plan', door: 'plan', roofaccess: 'plan',
+    vent: 'in', lux: 'in', smoke: 'in', doorw: 'in', garage: 'in', boiler: 'in', chimney: 'in', 'str-mep': 'in',
+    light: 'out', sun: 'out', escape: 'out', winguard: 'out', doorh: 'out', energy: 'out', 'str-lintel': 'out', height8: 'out',
+    site: 'site', boundary: 'site', fire: 'site', cover: 'site', 'reg-intens': 'site', 'reg-height': 'site', 'reg-floors': 'site', 'reg-dist': 'site', 'reg-line': 'site', 'reg-pitch': 'site', 'reg-green': 'site', access: 'site' };
   /** Ženkliukas sąmatos eilutėje (N.UI.badge; klasė est – suderinamumui su ankstesniu žymėjimu). */
   const BDG = (k, tx) => (N.UI ? N.UI.badge(k, tx, 'est') : `<span class="est">${tx}</span>`);
   /** Bendros kraštinių atkarpos ilgis (cm) tarp daugiakampių a ir b (kolinearios kraštinės, ≤ 3 cm atstumu); open – a yra atkarpa, ne daugiakampis. */
@@ -208,6 +214,7 @@
     /* ---------- Žingsniai ---------- */
     setStep(s) {
       if (this.walking) this.stopWalk();
+      this.zoneFilter = null;
       // N1 zonos: „Išorė“ ir „Aplinka“ – tas pats žingsnis ext, skiriasi skirtukas (extnav.js); paskutinis zonos skirtukas prisimenamas
       if (s === 'out') { this.extTab = OUT_TABS.includes(this._outTab) ? this._outTab : 'roof'; s = 'ext'; }
       else if (s === 'site') { this.extTab = SITE_TABS.includes(this._siteTab) ? this._siteTab : 'site'; s = 'ext'; }
@@ -242,7 +249,65 @@
         if (on) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
       });
       document.body.dataset.zone = z;
+      this.renderZoneCounts();
       return z;
+    },
+    /** N1: kiekvienos zonos „Trūksta kainos“ (sąmatos eilutės be kainos) ir „Nepatikrinta“ (normų taisyklės) – iš D.cost ir normų būsenų. */
+    zoneIssues() {
+      const p = this.p;
+      if (!p) return {};
+      if (this._zi && this._zi.rev === p._rev && this._zi.p === p && this._zi.pr === N.PRICES_REV) return this._zi.v;
+      const v = {};
+      const z = (k) => (v[k] = v[k] || { price: [], norm: [] });
+      if (!p.rooms.some((r) => !N.isOutdoor(r) && r.pts.length >= 3)) { this._zi = { rev: p._rev, p, pr: N.PRICES_REV, v }; return v; } // tuščias projektas – vietoj skaitiklių tuščios zonos kortelė
+      try {
+        const D = N.Core && N.Core.derive ? N.Core.derive(p) : null, cost = D ? D.cost : N.estimate ? N.estimate(p) : null;
+        ((cost && cost.lines) || []).forEach((l) => { if (l.src === 'missing' || (N.PriceUnc && N.PriceUnc.status(l) === 'missing')) z(STAGE_ZONE[l.stage] || 'cost').price.push(l); });
+      } catch (e) { /* be sąmatos */ }
+      try { (N.Norms ? N.Norms.checklist(p) : []).filter((c) => c.state === 'nepatikrinta').forEach((c) => z(NORM_ZONE[c.codes[0]] || 'cost').norm.push(c)); } catch (e) { /* be normų */ }
+      this._zi = { rev: p._rev, p, pr: N.PRICES_REV, v };
+      return v;
+    },
+    renderZoneCounts() {
+      const v = this.zoneIssues();
+      document.querySelectorAll('#steps li[data-zone]').forEach((li) => {
+        const k = li.dataset.zone, x = v[k] || { price: [], norm: [] };
+        let b = li.querySelector('.zc');
+        const n = x.price.length + x.norm.length;
+        if (!n) { if (b) b.remove(); return; }
+        if (!b) { b = document.createElement('b'); b.className = 'zc'; li.appendChild(b); }
+        b.dataset.zc = k;
+        b.className = 'zc' + (x.price.length ? ' zc-p' : ' zc-u');
+        b.textContent = n;
+        const T = (s, o) => (N.t ? N.t(s, o) : s.replace(/\{(\w+)\}/g, (m, q) => o[q]));
+        b.title = [x.price.length ? T('Trūksta kainos: {n}', { n: x.price.length }) : '', x.norm.length ? T('Nepatikrinta: {n}', { n: x.norm.length }) : ''].filter(Boolean).join(' · ') + ' – ' + T('spustelėkite, kad matytumėte sąrašą');
+      });
+    },
+    /** Zonos trūkumų sąrašas (filtras pagal zoną): eilutės be kainos ir nepatikrintos taisyklės. */
+    panelZoneIssues() {
+      const k = this.zoneFilter, x = this.zoneIssues()[k] || { price: [], norm: [] };
+      const Z = (N.UI ? N.UI.ZONES : []).find((q) => q.id === k) || { name: k };
+      const B = (kind, tx) => (N.UI ? N.UI.badge(kind, tx) : esc(tx || ''));
+      let h = `<div><button class="btn sm" data-zfilter="">← ${esc(N.t ? N.t('Visi') : 'Visi')}</button><h2 style="margin-top:12px">${esc(Z.name)}: ${esc('trūkumai')}</h2><p class="mu" data-zfn="${x.price.length + x.norm.length}">Rodoma tik ši zona: ${x.price.length} be kainos, ${x.norm.length} nepatikrintų taisyklių.</p></div>`;
+      if (x.price.length) h += `<div><h2>Trūksta kainos</h2><div class="nlist">${x.price.map((l) => `<div class="nf zi-p">${B('noprice')}<b>${esc(l.name || l.id)}</b><span>${esc(l.id)} · ${f1(l.qty)} ${esc(l.unit || '')} – į sumą įtraukta 0 €</span></div>`).join('')}</div></div>`;
+      if (x.norm.length) h += `<div><h2>Nepatikrinta</h2><div class="nlist">${x.norm.map((c) => `<div class="nf nk-u zi-u">${B('unchecked')}<b>${esc(c.name)}</b><span>${esc(c.reason)}</span></div>`).join('')}</div></div>`;
+      if (!x.price.length && !x.norm.length) h += '<p class="mu">Šioje zonoje trūkumų nėra.</p>';
+      h += `<div class="row"><button class="btn w" data-zgo="${esc(Z.id === 'out' ? 'out' : Z.id === 'site' ? 'site' : Z.step || k)}">Atidaryti zoną „${esc(Z.name)}“</button>${x.price.length ? '<button class="btn w" data-zgo="cost">Sąmata</button>' : ''}</div>`;
+      return h;
+    },
+    /** N1: tuščia zona – ką daryti pirmiausia (1–2 mygtukai); rodoma virš skydelio, turinio nepakeičia. */
+    zoneEmpty() {
+      const p = this.p, z = this.zone(), hasRooms = p.rooms.some((r) => !N.isOutdoor(r) && r.pts.length >= 3);
+      const card = (t, txt, bs) => `<div class="zempty" data-zempty="${z}"><b>${esc(t)}</b><p class="mu">${esc(txt)}</p><div class="row">${bs.join('')}</div></div>`;
+      const go = (k, t, pri) => `<button class="btn${pri ? ' pri' : ''}" data-zgo="${k}">${esc(t)}</button>`;
+      const tpl = '<button class="btn" data-docm="templates">Pasirinkti šabloną</button>';
+      if (!hasRooms && z === 'in') return card('Vidus dar tuščias', 'Apdaila, baldai ir inžinerija atsiras, kai plane bus patalpos.', [go('plan', 'Braižyti patalpas', true), tpl]);
+      if (!hasRooms && z === 'out') return card('Išorė dar tuščia', 'Stogas ir fasadas kuriami pagal namo kontūrą – pirmiausia nubraižykite patalpas.', [go('plan', 'Braižyti planą', true), tpl]);
+      if (!hasRooms && z === 'cost') return card('Sąmata dar tuščia', 'Kaina skaičiuojama iš plano: nubraižykite patalpas arba pradėkite nuo šablono.', [go('plan', 'Braižyti planą', true), tpl]);
+      if (!hasRooms && z === 'docs') return card('Dokumentų dar nėra', 'Brėžiniai, sąmata ir leidimo paketas sudaromi iš plano.', [go('plan', 'Braižyti planą', true), tpl]);
+      if (z === 'site' && !p.rooms.some((r) => N.isOutdoor(r)) && !(N.Norms && N.Norms.siteKnown && N.Norms.siteKnown(p)))
+        return card('Aplinka dar neaprašyta', 'Įveskite tikrąjį sklypo dydį ar ribas, tada pieškite terasas, takus ir įvažiavimą.', ['<button class="btn pri" data-zfocus="f-sw">Įvesti sklypo dydį</button>', '<button class="btn" data-act="tool-zone">Piešti terasą ar taką</button>']);
+      return '';
     },
     renderAll() {
       this.renderDock();
@@ -719,7 +784,8 @@
       const tab = this._tabTo && performance.now() - this._tabTo.t < 800 ? this._tabTo : null;
       this._tabTo = null;
       let h = '';
-      if (this.catMode) h = this.panelCatalog();
+      if (this.zoneFilter && !this.catMode) h = this.panelZoneIssues();
+      else if (this.catMode) h = this.panelCatalog();
       else if (this.step === 'cost') h = this.normsOpen && N.Norms ? N.Norms.ui.panel(this) : this.panelCost();
       else if (this.step === 'build') h = this.panelBuild();
       else if (this.step === 'docs') h = this.panelDocs();
@@ -729,6 +795,7 @@
       else if (this.step === 'finish') h = this.panelFinishOverview();
       else if (this.step === 'ext') h = this.panelExt();
       else h = this.panelLevel();
+      if (!this.zoneFilter && !this.catMode && !this.sel && (this.step !== 'cost' || !this.normsOpen) && ['finish', 'ext', 'cost', 'docs'].includes(this.step)) h = this.zoneEmpty() + h; // N1 tuščios zonos
       const st = pb.scrollTop;
       let foc = document.activeElement && pb.contains(document.activeElement) ? document.activeElement.id : null;
       pb.innerHTML = h;
@@ -833,7 +900,7 @@
         const w = s.wall;
         const L = G.dist(w.a, w.b);
         return `<div><h2>${w.ext ? 'Išorinė siena' : 'Vidinė siena'}</h2><h3>${f1(L / 100)} m</h3><p class="mu">Storis ${w.t} cm. Siena susidaro iš kambarių kraštų: tempkite ją pele, kad pakeistumėte kambarių dydį.</p>
-          <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div>${N.Span && N.Span.wallPanelHTML ? N.Span.wallPanelHTML(this, w) : ''}</div>
+          <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div>${N.Span && N.Span.wallPanelHTML ? N.Span.wallPanelHTML(this, w) : ''}${N.MatPicker && N.MatPicker.sideBlock ? N.MatPicker.sideBlock(this, w) : ''}</div>
           <div class="note">Išorinių sienų storis ${p.settings.extWall} cm, vidinių ${p.settings.intWall} cm. Konstrukciją galima pasirinkti 3 žingsnyje.</div>`;
       }
       if (s.kind === 'support' && N.Span) { const h = N.Span.supportPanelHTML(this, s.id); if (h) return h; } // V2-E5: sijos / kolonos savybės
@@ -1749,7 +1816,11 @@
     /* ---------- UI įvykiai ---------- */
     bindUI() {
       const on = (sel, ev, fn) => document.querySelector(sel).addEventListener(ev, fn);
-      on('#steps', 'click', (e) => { const li = e.target.closest('li'); if (li) this.setStep(li.dataset.zone === 'site' ? 'site' : li.dataset.step); });
+      on('#steps', 'click', (e) => {
+        const zc = e.target.closest('.zc');
+        if (zc) { e.stopPropagation(); this.zoneFilter = zc.dataset.zc; this.normsOpen = false; this.renderPanel(); const pb = $('#pb'); if (pb) pb.scrollTop = 0; return; } // N1: zonos trūkumų filtras
+        const li = e.target.closest('li'); if (li) { this.zoneFilter = null; this.setStep(li.dataset.zone === 'site' ? 'site' : li.dataset.step); }
+      });
       on('#undo', 'click', () => this.undo());
       on('#redo', 'click', () => this.redo());
       on('#help', 'click', () => this.help());
@@ -1924,6 +1995,9 @@
     },
     panelClick(e) {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.zfilter != null) { this.zoneFilter = b.dataset.zfilter || null; return this.renderPanel(); }
+      if (b.dataset.zgo) { this.zoneFilter = null; return this.setStep(b.dataset.zgo); }
+      if (b.dataset.zfocus) { this.zoneFilter = null; if (this.step !== 'ext') this.setStep('site'); this.extTab = 'site'; this.renderPanel(); const el = document.getElementById(b.dataset.zfocus); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); if (el.select) el.select(); } return; }
       if (b.dataset.docm) { const m = document.querySelector(`#menu [data-m="${b.dataset.docm}"]`); if (m) m.click(); return; } // N1 „Dokumentai“
       if (N.Norms && N.Norms.ui.click(this, b)) return;
       if (b.dataset.spanbear != null && N.Span && this.sel && this.sel.wall) return N.Span.toggleBear(this, this.sel.wall); // T34: laikanti siena / pertvara

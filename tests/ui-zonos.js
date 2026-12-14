@@ -9,6 +9,7 @@ const REP = path.join(__dirname, '..', 'docs', 'reports', 'ui-zonos');
 fs.mkdirSync(REP, { recursive: true });
 const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); }); }).listen(0);
 let okN = 0, failN = 0;
+const N_ok = (E) => ['in', 'out', 'site', 'cost', 'docs'].every((z) => E[z] && E[z].z === z && E[z].b >= 1 && E[z].b <= 2);
 const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? 'OK   ' : 'KLAIDA ') + name + (extra ? ' – ' + String(extra).slice(0, 300) : '')); };
 (async () => {
   const b = await chromium.launch();
@@ -24,7 +25,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const shot = (n) => pg.screenshot({ path: path.join(REP, n + '.png') });
 
   // 1. Juosta
-  const nav = await pg.evaluate(() => [...document.querySelectorAll('#steps li')].map((li) => li.dataset.zone + ':' + li.textContent.trim()));
+  const nav = await pg.evaluate(() => [...document.querySelectorAll('#steps li')].map((li) => li.dataset.zone + ':' + [...li.childNodes].filter((n) => !(n.classList && (n.classList.contains('zc') || n.classList.contains('nbad')))).map((n) => n.textContent).join('').trim()));
   chk(nav.join(',') === 'plan:1Planas,in:2Vidus,out:3Išorė,site:4Aplinka,cost:5Sąmata,build:6Statyba,docs:7Dokumentai', 'viršutinė juosta: Planas, Vidus, Išorė, Aplinka, Sąmata, Statyba, Dokumentai', nav.join(', '));
   let s = await st();
   chk(s.step === 'plan' && s.on.join() === 'plan' && s.zone === 'plan', 'pradžioje aktyvi zona „Planas“', JSON.stringify(s));
@@ -98,6 +99,38 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.waitForTimeout(300); await shot('8-normos-nepatikrinta');
   await pg.evaluate(() => { N.App.normsOpen = false; N.App.renderPanel(); });
 
+  // 6b. Zonų skaitikliai „Trūksta kainos“ / „Nepatikrinta“ ir filtras
+  await pg.evaluate(() => { N.App.setStep('plan'); });
+  await pg.waitForTimeout(300);
+  const zc = await pg.evaluate(() => {
+    const v = N.App.zoneIssues(), cl = N.Norms.checklist(N.App.p), D = N.Core.derive(N.App.p);
+    const miss = (D.cost.lines || []).filter((l) => l.src === 'missing' || N.PriceUnc.status(l) === 'missing').length;
+    const shown = {}; document.querySelectorAll('#steps .zc').forEach((b) => { shown[b.dataset.zc] = +b.textContent; });
+    const tot = Object.values(v).reduce((a, x) => a + x.price.length + x.norm.length, 0);
+    return { shown, tot, want: cl.filter((c) => c.state === 'nepatikrinta').length + miss, sum: Object.values(shown).reduce((a, n) => a + n, 0) };
+  });
+  chk(zc.sum >= 1 && zc.sum === zc.tot && zc.tot === zc.want, `zonų skaitikliai: ${JSON.stringify(zc.shown)} – suma ${zc.sum} = nepatikrintos taisyklės + eilutės be kainos (${zc.want})`);
+  const zk = Object.keys(zc.shown)[0];
+  await click(`#steps .zc[data-zc="${zk}"]`, 500);
+  const zf = await pg.evaluate(() => ({ step: N.App.step, n: +((document.querySelector('#pb [data-zfn]') || {}).dataset || {}).zfn, rows: document.querySelectorAll('#pb .zi-p, #pb .zi-u').length, f: N.App.zoneFilter }));
+  chk(zf.f === zk && zf.n === zc.shown[zk] && zf.rows === zf.n && zf.step === 'plan', `spustelėjus skaitiklį „${zk}“ – sąrašas filtruojamas pagal zoną (${zf.rows} eil.), žingsnis nekeičiamas`, JSON.stringify(zf));
+  await shot('9-zonos-filtras');
+  await click('#pb [data-zfilter]', 400);
+  chk(await pg.evaluate(() => !N.App.zoneFilter && !document.querySelector('#pb [data-zfn]')), '„← Visi“ – filtras nuimamas');
+  // 6c. Tuščios zonos
+  await pg.evaluate(() => { const b = document.querySelector('#menu [data-m="new"]'); b.click(); });
+  await pg.waitForTimeout(600);
+  await pg.evaluate(() => { const d = document.getElementById('dlg'); if (d && d.open) { const ok = d.querySelector('button[value="ok"], .pri'); if (ok) ok.click(); } });
+  await pg.waitForTimeout(600);
+  const E = {};
+  for (const z of ['in', 'out', 'site', 'cost', 'docs']) {
+    await click(`#steps [data-zone="${z}"]`, 400);
+    E[z] = await pg.evaluate(() => { const e = document.querySelector('#pb .zempty'); return e ? { z: e.dataset.zempty, b: e.querySelectorAll('button').length } : null; });
+  }
+  chk(N_ok(E), 'tuščias projektas: kiekviena zona rodo, ką daryti pirmiausia (1–2 mygtukai)', JSON.stringify(E));
+  await click('#steps [data-zone="out"]', 400); await shot('10-tuscia-isore');
+  await click('#pb .zempty [data-zgo="plan"]', 500);
+  chk(await pg.evaluate(() => N.App.step === 'plan'), 'tuščios zonos mygtukas „Braižyti planą“ → Planas');
   // 7. Žetonai
   const tok = await pg.evaluate(() => { const cs = getComputedStyle(document.documentElement); return ['--sp-1', '--sp-3', '--sp-5', '--fs-xs', '--fs-md', '--fs-xl', '--r-md', '--r-pill', '--warn', '--zone-in', '--zone-out', '--zone-site'].map((k) => k + '=' + cs.getPropertyValue(k).trim()); });
   chk(tok.every((x) => /=\S/.test(x)), 'dizaino žetonai CSS kintamuosiuose (tarpai, šriftai, spinduliai, būsenų ir zonų spalvos)', tok.join(' '));

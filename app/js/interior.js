@@ -426,7 +426,7 @@
   };
   F['fam.snapWidths'] = (T) => famPatch(T, (c) => { delete c.modules; delete c.frames; });
   F['fam.depth60'] = (T) => famPatch(T, (c) => { if (c.modules) c.modules.forEach((m) => { if (['sink', 'hob', 'dw'].includes(m.t)) m.d = 60; }); c.depth = c.depth === 37 && !c.modules ? 60 : c.depth; });
-  F['fam.wallGap'] = (T) => famPatch(T, (c) => { const min = (Rules.byId('R-METOD-WALLGAP').params || {}).min || 50; c.wallZ = 93 + min; });
+  F['fam.wallGap'] = (T) => famPatch(T, (c) => { const min = (Rules.byId('R-METOD-WALLGAP').params || {}).min || 50; c.wallZ = 90 + min; });
   F['fam.hinged'] = (T) => famPatch(T, (c) => { c.door = 'FORSAND'; delete c.frames; });
   F['fam.no75'] = (T) => famPatch(T, (c) => { delete c.frames; });
   F['fam.lowFrame'] = (T) => famPatch(T, (c) => { c.height = 201; });
@@ -484,10 +484,8 @@
   const mat3 = (hex, o) => { const k = hex + JSON.stringify(o || {}); if (!MATC.has(k)) MATC.set(k, new (T3().MeshStandardMaterial)(Object.assign({ color: hex, roughness: 0.7, metalness: 0 }, o || {}))); return MATC.get(k); };
   const box3 = (g, m, x0, y0, z0, x1, y1, z1) => { const T = T3(); const me = new T.Mesh(new T.BoxGeometry(Math.max(0.002, x1 - x0), Math.max(0.002, y1 - y0), Math.max(0.002, z1 - z0)), m); me.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); me.castShadow = true; me.receiveShadow = true; g.add(me); return me; };
   N.FURN_EXT = N.FURN_EXT || {};
-  N.FURN_EXT.paxSystem = (g, w, d, h, col, def, it) => {
-    const c = it && it.pf ? famCfg(Object.assign({}, it, { cat: 'pf-pax' })) : { family: 'ikea-pax', L: w * 100 };
-    const r = C.resolve('ikea-pax', c);
-    const frames = r.sections && r.sections.length ? r.sections : [{ w: w * 100, fill: 'rail' }];
+  /** PAX karkasų eilė 3D: frames [{w (cm), fill}], w – visas plotis (m); open – be durų (peržiūroje matosi vidus). */
+  function paxRun3d(g, frames, w, d, h, col, open) {
     const tot = frames.reduce((a, f) => a + f.w, 0) || 1, k = w / (tot / 100);
     const body = mat3('#f2f1ec'), inner = mat3('#e8e5de'), metal = mat3('#a7abb0', { metalness: 0.6, roughness: 0.35 }), wire = mat3('#8d9196', { metalness: 0.5, roughness: 0.4 }), dr = mat3('#f6f5f1');
     const t = 0.018, z0 = -d / 2, z1 = d / 2 - 0.02;
@@ -499,7 +497,8 @@
       box3(g, body, xa, 0, z0, xb, 0.1, z1); box3(g, body, xa, h - t, z0, xb, h, z1); // cokolis, viršus
       const S = (N.Core.Families.PAX_FILL || {})[f.fill] || {};
       const ia = xa + t, ib = xb - t;
-      let yTop = h - t, yBot = 0.1;
+      const yTop = h - t;
+      let yBot = 0.1;
       // stalčiai ir krepšiai – apačioje, lentynos – viršuje, skersiniai – tarp jų
       for (let i = 0; i < (S.drawers || 0); i++) { const y = yBot + i * 0.2; box3(g, dr, ia + 0.004, y + 0.01, z1 - 0.03, ib - 0.004, y + 0.19, z1 - 0.012); box3(g, metal, (ia + ib) / 2 - 0.06, y + 0.12, z1 - 0.012, (ia + ib) / 2 + 0.06, y + 0.13, z1); }
       yBot += (S.drawers || 0) * 0.2;
@@ -508,18 +507,31 @@
       const nSh = S.shelves || 0;
       for (let i = 0; i < nSh; i++) { const y = yTop - 0.32 - i * (nSh > 2 ? 0.34 : 0.4); if (y > yBot + 0.05) box3(g, body, ia, y, z0 + 0.01, ib, y + t, z1 - 0.01); }
       const nR = S.rails || 0;
-      for (let i = 0; i < nR; i++) {
-        const y = nR > 1 ? (i ? h - 0.42 : 1.0) : h - 0.42;
-        if (y > yBot + 0.05) box3(g, metal, ia, y - 0.012, -0.012, ib, y + 0.012, 0.012);
-      }
+      for (let i = 0; i < nR; i++) { const y = nR > 1 ? (i ? h - 0.42 : 1.0) : h - 0.42; if (y > yBot + 0.05) box3(g, metal, ia, y - 0.012, -0.012, ib, y + 0.012, 0.012); }
       x = xb;
     });
-    // durys: plane uždarytos, peržiūroje (it.__open) – nerodomos, kad matytųsi vidus
-    if (!(it && it.__open) && c.door !== 'open') {
+    // durys: plane uždarytos, peržiūroje (open) – nerodomos, kad matytųsi vidus
+    if (!open) {
       const doorM = mat3(col || '#f4f3ef');
       const n = Math.max(1, Math.round((tot / 100) / 0.5));
       for (let i = 0; i < n; i++) { const xa = -w / 2 + (w * i) / n, xb = -w / 2 + (w * (i + 1)) / n; box3(g, doorM, xa + 0.002, 0.02, d / 2 - 0.02, xb - 0.002, h - 0.01, d / 2); box3(g, metal, (i % 2 ? xa + 0.04 : xb - 0.05), h * 0.45, d / 2, (i % 2 ? xa + 0.05 : xb - 0.04), h * 0.6, d / 2 + 0.02); }
     }
+  }
+  const paxRes = (it, cat) => C.resolve('ikea-pax', it && it.pf ? famCfg(Object.assign({}, it, { cat })) : { family: 'ikea-pax' });
+  N.FURN_EXT.paxSystem = (g, w, d, h, col, def, it) => {
+    const r = paxRes(it, 'pf-pax');
+    const frames = r.sections && r.sections.length ? r.sections : [{ w: w * 100, fill: 'rail' }];
+    paxRun3d(g, frames, w, d, h, col, (it && it.__open) || r.cfg.door === 'open');
+  };
+  /** Kampinė PAX (L) 3D: kraštinė A palei galinę sieną (su kampiniu moduliu), kraštinė B – dešinėje, pasukta (kaip „wardrobeL“). */
+  N.FURN_EXT.paxSystemL = (g, w, d, h, col, def, it) => {
+    const r = paxRes(it, 'pf-pax-l');
+    const T = T3(), dep = ((r.cfg.depth || 58) + 2) / 100;
+    const nA = (r.legs && r.legs.A.length) || 0, S = r.sections || [];
+    const fa = [{ w: dep * 100, fill: 'shelves' }].concat(S.slice(0, nA)), fb = S.slice(nA);
+    const open = (it && it.__open) || r.cfg.door === 'open';
+    const ga = new T.Group(); paxRun3d(ga, fa, w, dep, h, col, open); ga.position.z = -d / 2 + dep / 2; g.add(ga);
+    if (fb.length) { const lb = d - dep; const gb = new T.Group(); paxRun3d(gb, fb, lb, dep, h, col, open); gb.rotation.y = -Math.PI / 2; gb.position.set(w / 2 - dep / 2, 0, -d / 2 + dep + lb / 2); g.add(gb); }
   };
   /* ---------- KAT serijų konfigūratorius (S5 katalogo eilutės, be antros kainų kopijos): forma × audinys ---------- */
   const SERIES = [
@@ -638,6 +650,35 @@
       const from = dragFrom; dragFrom = null;
       if (it && !A0.locked && reorderFamily(it, from, to)) A0.commit();
     });
+  }
+
+  /** Išklotinė (drawings.js): gamintojų virtuvės daiktas → atskiri moduliai (kitchen.js modulių fasadų piešimas, matmenų grandinės).
+      a–b – daikto intervalas sienos išklotinėje; right – išklotinės x kryptis plane. Grąžina [{it, c, a, b}] arba null. */
+  function elevModules(it, a, b, right) {
+    const c0 = N.ITEMS[it.cat];
+    if (!c0 || !c0.family || !P.families[c0.family]) return null;
+    const kind = (N.PRODUCT_FAMILIES[c0.family] || {}).kind;
+    if (kind !== 'kitchen' && kind !== 'run') return null;
+    const c = famCfg(it), r = C.resolve(c.family, c);
+    const mods = r.modules.filter((m) => m.w > 0);
+    const len = mods.reduce((s2, m) => s2 + m.w, 0);
+    if (!len) return null;
+    const dir = G.rot([1, 0], ((it.rot || 0) * Math.PI) / 180), rev = dot(dir, right) < 0;
+    const seq = rev ? mods.slice().reverse() : mods.slice();
+    const k = (b - a) / len, wallZ = c.wallZ || 145, wallH = c.wallH === 0 ? 0 : c.wallH || (c.wall ? 72 : 0);
+    const out = [];
+    const mk = (km, sub, x0, x1, z, h, model) => ({ it: { id: it.id + '§' + out.length, cat: it.cat, w: x1 - x0, d: 60, h, z, color: it.color, level: it.level }, c: { model: model || 'kmBase', km, sub, z, name: c0.name }, a: x0, b: x1 });
+    let x = a, top0 = null, top1 = null;
+    seq.forEach((m) => {
+      const x0 = x, x1 = x + m.w * k; x = x1;
+      const KM = { base: 'base', sink: 'sink', hob: 'hob', dw: 'dish', filler: 'filler', tall: 'tall' }[m.t] || 'base';
+      out.push(mk(KM, m.t === 'hob' ? 'oven' : m.t === 'tall' ? 'store' : null, x0, x1, 0, m.t === 'tall' ? (c.tallH || 220) : 87));
+      if (m.t !== 'tall') { top0 = top0 == null ? x0 : Math.min(top0, x0); top1 = top1 == null ? x1 : Math.max(top1, x1); }
+      if (wallH && m.t === 'hob') out.push(mk('hood', 'wall', x0, x1, wallZ + 10, Math.max(40, wallH - 10), 'kmHood'));
+      else if (wallH && m.t !== 'tall' && m.t !== 'filler') out.push(mk('upper', null, x0, x1, wallZ, wallH, 'kmUpper'));
+    });
+    if (top0 != null) out.push(mk('top', null, top0, top1, 87, 3, 'kmTop'));
+    return out;
   }
 
   /* ================= Patalpa: praėjimai ================= */
@@ -897,5 +938,5 @@
     });
   }
 
-  N.Interior = { mountViewer, SERIES, seriesForms, seriesVariants, placeSeries, seriesPanel, reorderFamily, familyVariants, placeFamily, familyContext, familyPanel, familyBlock, famCfg, kitchenFacts, kitchenRules, resizeModule, widthOptions, placeWardrobe, setWardrobe, wardrobeOptions, palettes, paletteFor, applyPalette, kitchenPanel, modulePanel, wardrobePanel, paletteBlock, runOpts, withState };
+  N.Interior = { elevModules, mountViewer, SERIES, seriesForms, seriesVariants, placeSeries, seriesPanel, reorderFamily, familyVariants, placeFamily, familyContext, familyPanel, familyBlock, famCfg, kitchenFacts, kitchenRules, resizeModule, widthOptions, placeWardrobe, setWardrobe, wardrobeOptions, palettes, paletteFor, applyPalette, kitchenPanel, modulePanel, wardrobePanel, paletteBlock, runOpts, withState };
 })();
