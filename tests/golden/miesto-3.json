@@ -1,16 +1,16 @@
 {
- "total": 252416.01,
+ "total": 247984.43,
  "stages": {
   "facade": 41985.4,
   "found": 7444.68,
   "furniture": 14240.4,
-  "interior": 74126.04,
+  "interior": 70933.29,
   "landscape": 5780,
   "mep": 36337.7,
   "openings": 12701.61,
   "prep": 7282.5,
   "roof": 13166.28,
-  "shell": 39351.4
+  "shell": 38226.4
  },
  "lines": {
   "facade:FAS-03": 329.8,
@@ -53,7 +53,7 @@
   "interior:LAI-04": 11.4,
   "interior:LAN-07": 11.5,
   "interior:LUB-01": 219.4,
-  "interior:SAP-01": 274.4,
+  "interior:SAP-01": 125.9,
   "interior:SAP-02": 548.6,
   "interior:SAP-04": 83.9,
   "interior:SIL-05": 78,
@@ -122,7 +122,7 @@
   "roof:STD-17": 1,
   "roof:STD-18": 38.4,
   "roof:STO-04": 88.2,
-  "shell:PER-01": 176.4,
+  "shell:PER-01": 161.4,
   "shell:SIE-01": 329.8,
   "shell:SIE-05": 167.7,
   "shell:SIE-07": 23.6

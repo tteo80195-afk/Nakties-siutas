@@ -12,6 +12,14 @@
   N.PARTITIONS = { 'SIE-05': 'Gipso kartono pertvaros', 'SIE-06': 'Mūrinės pertvaros' };
   N.FOUNDATIONS = { 'PAM-01': 'Juostiniai pamatai', 'PAM-02': 'Šiltinta pamatų plokštė', 'PAM-03': 'Poliniai pamatai' };
   N.SLABS = { 'PER-01': 'Gelžbetoninė perdanga', 'PER-02': 'Medinė perdanga' };
+  /* T71: sąmatos prielaidos – vienoje vietoje. */
+  N.EST_RULES = {
+    // tinkuojama mūrinių sienų vidinio paviršiaus dalis – prielaida – tikslinama (buvo įrašyta formulėje „× 0,5“)
+    plasterShare: 0.5,
+    // vidinis paviršius tinkuojamas: mūrinės išorinės sienos (SIE-01…03) ir mūrinės pertvaros (SIE-06). GK pertvaros (SIE-05) ir medinis
+    // karkasas (SIE-04) netinkuojami – glaistomi; glaistymas jau sienų apdailos eilutėje (SAP-02 „Glaistymas ir dažymas“)
+    plastered: ['SIE-01', 'SIE-02', 'SIE-03', 'SIE-06'],
+  };
 
   /* Šiltinimas ir šildymas (agentas B). Numatytosios reikšmės = ankstesnis elgesys:
      FAS-01 – EPS 20 cm, kiti fasadai – akmens vata 20 cm (FAS-05), stogas 30 cm, grindys 15 cm (ŠPP – 30 cm). */
@@ -104,12 +112,18 @@
     allLevels.forEach((i) => (geo[i] = N.levelGeom(p, i)));
     const lvl = (i) => N.getLevel(p, i) || { height: 280, slab: 30 };
     const grossArea = (i) => N.Core.areas.levelArea(p, i).axis; // patalpų poligonai iki sienų ašių (core/areas.js)
-    const extLen = (i) => geo[i].walls.filter((w) => w.ext).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
-    const intLen = (i) => geo[i].walls.filter((w) => !w.ext).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
+    // T50: tvoros ir turėklai (p.walls kind 'fence' / 'rail') – ne pastato sienos: į sienų, angų ir fasado kiekius neįtraukiami
+    const bldg = (w) => !!w && w.kind !== 'fence' && w.kind !== 'rail';
+    const extLen = (i) => geo[i].walls.filter((w) => bldg(w) && w.ext).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
+    const intLen = (i) => geo[i].walls.filter((w) => bldg(w) && !w.ext).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
     // T26: pamatai tik po laikančiomis sienomis (išorinės + laikančios vidinės ≥ 15 cm); lengvos pertvaros – ant grindų plokštės
-    const bearIntLen = (i) => geo[i].walls.filter((w) => !w.ext && N.isBearingWall(w)).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
+    const bearIntLen = (i) => geo[i].walls.filter((w) => bldg(w) && !w.ext && N.isBearingWall(w)).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
+    // T48: laiptų anga perdangoje virš aukšto i − 1 (laiptai aukšte i − 1, centras aukšto i patalpoje) – kaip core/areas.js netArea, m²
+    const stairHole = (i) => p.items.filter((it) => (it.level || 0) === i - 1 && (N.ITEMS[it.cat] || {}).stairs && N.levelPolys(p, i).some((P) => G.inPoly([it.x, it.y], P)))
+      .reduce((s, it) => { const dm = N.itemDims(it); return s + (dm.w * dm.d) / 1e4; }, 0);
+    const holeTxt = (h) => (h > 0 ? ` − laiptų anga ${nf(h)} m²` : '');
     const openArea = (i, ext) =>
-      geo[i].openings.filter((x) => x.wall && !!x.wall.ext === ext).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
+      geo[i].openings.filter((x) => bldg(x.wall) && !!x.wall.ext === ext).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
 
     const g0 = ground.length ? ground[0] : 0;
     // GRK-13: kiekio pagrindimas (formulė ir elementai, iš kurių skaičiuota)
@@ -159,7 +173,7 @@
     const struct = ex.structure || 'SIE-01';
     const part = ex.partition || 'SIE-05';
     const slab = ex.slabType || 'PER-01';
-    let extWallArea = 0, lintels = 0;
+    let extWallArea = 0, lintels = 0, lintI = 0, nLintI = 0; // T47: lintI – sąramos angoms laikančiose vidinėse sienose
     ground.forEach((i, k) => {
       const L = lvl(i);
       const h = (L.height + (k < ground.length - 1 ? L.slab : 25)) / 100;
@@ -172,7 +186,7 @@
         b: B(AKs && AKs.li === i ? `pastogės išorinės sienos iki stogo (pusaukštė sienelė + frontonai) ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²` : `išorinių sienų ilgis ${nf(extLen(i))} m × aukštis ${nf(h)} m (aukštas + perdanga) = ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²`, [{ k: 'walls', li: i, ext: true }]) });
       // T34: laikančios vidinės sienos (N.isBearingWall – ≥ 15 cm arba pažymėtos laikančiomis, p.struct.bear) – mūrinės (SIE-06), likusios – pertvaros
       const bIL = bearIntLen(i), pIL = Math.max(0, intLen(i) - bIL);
-      const opI = (bear) => geo[i].openings.filter((x) => x.wall && !x.wall.ext && N.isBearingWall(x.wall) === bear).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
+      const opI = (bear) => geo[i].openings.filter((x) => bldg(x.wall) && !x.wall.ext && N.isBearingWall(x.wall) === bear).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
       const ia = Math.max(0, pIL * (L.height / 100) - (bIL > 0 ? opI(false) : openArea(i, false)));
       add('shell', part, +ia.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.PARTITIONS[part] || 'Pertvaros') + ' – ' + N.levelName(i),
         b: B(`vidinių ${bIL > 0 ? 'nelaikančių ' : ''}sienų ilgis ${nf(pIL)} m × aukštis ${nf(L.height / 100)} m = ${nf(pIL * (L.height / 100))} m² − vidaus angos ${nf(bIL > 0 ? opI(false) : openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
@@ -192,14 +206,15 @@
           name: 'Vidinės laikančios sienos – ' + (c === 'SIE-06' ? 'mūrinės' : String(N.STRUCTURES[c] || c).toLowerCase()) + ' – ' + N.levelName(i),
           b: B(`laikančių vidinių sienų (${c}) ilgis ${nf(o.len)} m × aukštis ${nf(L.height / 100)} m − angos jose ${nf(o.op)} m² (pamatai po jomis – pamatų eilutėje)`, [{ k: 'walls', li: i, bear: true }]) }));
       }
-      geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; });
-      if (i > 0) add('shell', slab, +grossArea(i).toFixed(1), { sub: 'slab:' + i, level: i, name: (N.SLABS[slab] || 'Perdanga') + ' po ' + N.levelName(i).toLowerCase(), b: B(`${N.levelName(i)} – plotas iki sienų ašių ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) });
+      geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; else if (bldg(x.wall) && N.isBearingWall(x.wall)) { lintI += (x.o.w + 50) / 100; nLintI++; } });
+      if (i > 0) add('shell', slab, +Math.max(0, grossArea(i) - stairHole(i)).toFixed(1), { sub: 'slab:' + i, level: i, name: (N.SLABS[slab] || 'Perdanga') + ' po ' + N.levelName(i).toLowerCase(), b: B(`${N.levelName(i)} – plotas iki sienų ašių ${nf(grossArea(i))} m²${holeTxt(stairHole(i))}`, [{ k: 'level', li: i }]) });
     });
-    basements.forEach((i) => { if (ground.length && i === -1) add('found', slab, +grossArea(i).toFixed(1), { name: 'Perdanga virš rūsio', level: i, b: B(`rūsio plotas iki sienų ašių ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) }); });
+    basements.forEach((i) => { if (ground.length && i === -1) add('found', slab, +Math.max(0, grossArea(i) - stairHole(0)).toFixed(1), { name: 'Perdanga virš rūsio', level: i, b: B(`rūsio plotas iki sienų ašių ${nf(grossArea(i))} m²${holeTxt(stairHole(0))}`, [{ k: 'level', li: i }]) }); });
     // T34: sijos ir kolonos (tarpatramio pasiūlymai, tarpatramis.js)
     if (N.Core && N.Core.Structure && (p.supports || []).length) N.Core.Structure.estLines(p, add, B);
     { const lo = []; ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lo.push({ k: 'opening', id: x.o.id }); }));
-      add('shell', 'SIE-07', +lintels.toFixed(1), { b: B(`Σ (angos plotis + 0,5 m atramoms) per ${lo.length} išorines angas`, lo) }); }
+      ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && !x.wall.ext && bldg(x.wall) && N.isBearingWall(x.wall)) lo.push({ k: 'opening', id: x.o.id }); }));
+      add('shell', 'SIE-07', +(lintels + lintI).toFixed(1), { b: B(`Σ (angos plotis + 0,5 m atramoms): ${lo.length - nLintI} išorinės angos ${nf(lintels, 1)} m${nLintI ? ` + ${nLintI} angos laikančiose vidinėse sienose ${nf(lintI, 1)} m` : ''}`, lo) }); }
 
     // Laiptai
     p.items.forEach((it) => {
@@ -409,6 +424,31 @@
 
     /* Vidaus apdaila */
     const indoorRooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3);
+    // T71: kambario kraštinių ilgis, kurio siena tinkuojama (N.EST_RULES.plastered) – pagal levelGeom sienas su šiuo kambariu (rooms):
+    // išorinė – jos rinkinio konstrukcija (numatyta exterior.structure), vidinė laikanti – jos rinkinys arba SIE-06, pertvara – exterior.partition
+    const CWs = N.Core && N.Core.walls;
+    const wallCode = (w) => {
+      const A = CWs && w.asm ? CWs.asm(w.asm) : null;
+      if (w.ext) return (A && A.structure) || struct;
+      if (!N.isBearingWall(w)) return part;
+      return (A && A.bearing && (A.partition || A.structure)) || 'SIE-06';
+    };
+    const plasterOf = (r) => {
+      const n = r.pts.length, g = geo[r.level] || N.levelGeom(p, r.level);
+      let pl = 0, all = 0;
+      g.walls.forEach((w) => {
+        if (!bldg(w) || !(w.rooms || []).includes(r.id)) return;
+        const ok = N.EST_RULES.plastered.includes(wallCode(w));
+        for (let k = 0; k < n; k++) {
+          const A = r.pts[k], Bp = r.pts[(k + 1) % n], L = G.dist(A, Bp);
+          if (L < 1 || G.lineDist(A, Bp, w.a) > 1 || G.lineDist(A, Bp, w.b) > 1) continue;
+          const u = [(Bp[0] - A[0]) / L, (Bp[1] - A[1]) / L], sv = (v) => (v[0] - A[0]) * u[0] + (v[1] - A[1]) * u[1];
+          const ov = Math.min(Math.max(sv(w.a), sv(w.b)), L) - Math.max(Math.min(sv(w.a), sv(w.b)), 0);
+          if (ov > 0) { all += ov; if (ok) pl += ov; }
+        }
+      });
+      return { pl: pl / 100, all: all / 100, frac: all > 0 ? Math.min(1, pl / all) : 0 };
+    };
     indoorRooms.forEach((r) => {
       const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
       const L = lvl(r.level);
@@ -450,7 +490,8 @@
         add('interior', 'VON-06', +(area + per * 0.3).toFixed(1), { name: 'Hidroizoliacija – ' + nm, level: r.level, b: B(`${nm}: grindų plotas ${nf(area)} m² + perimetras ${nf(per)} m × 0,3 m užlaida ant sienų`, rEl) });
         wallA -= ta;
       }
-      if (part === 'SIE-06' || true) add('interior', 'SAP-01', +(wallA * 0.5).toFixed(1), { name: 'Sienų tinkavimas – ' + nm, level: r.level, b: B(`${nm}: (${wallTxt}${T.wet ? ' − plytelės' : ''}) × 0,5 (tinkuojama apie pusę sienų – prielaida, tikslinama)`, rEl) });
+      { const PL = plasterOf(r), PS = N.EST_RULES.plasterShare;
+        add('interior', 'SAP-01', +(wallA * PL.frac * PS).toFixed(1), { name: 'Sienų tinkavimas – ' + nm, level: r.level, b: B(`${nm}: (${wallTxt}${T.wet ? ' − plytelės' : ''}) × mūrinių sienų dalis ${nf(PL.frac)} (mūrinės ${nf(PL.pl)} m iš ${nf(PL.all)} m kraštinių; GK pertvaros ir medinis karkasas netinkuojami) × tinkuojama dalis ${nf(PS)} (prielaida – tikslinama)`, rEl) }); }
       // atskirai nudažytos sienos (r.sideMat, 3D dažymas): plotas proporcingas kraštinės ilgiui
       if (r.sideMat && wallA > 0) {
         const base = wallA;
@@ -553,13 +594,14 @@
     const garageArea = indoorRooms.filter(isGar).reduce((s, r) => s + N.Core.areas.roomNetArea(p, r), 0);
     const heated = indoorRooms.filter((r) => !isGar(r)).reduce((s, r) => s + N.Core.areas.roomNetArea(p, r), 0);
     // naudingasis plotas – kaip normų lentelėje (be žemesnių nei 1,6 m pastogės dalių ir be garažo), kad sąmata ir normos rodytų tą patį skaičių
-    let netArea = heated;
-    try { const A = N.Core.areas(p); if (A && A.naud > 0) netArea = A.naud; } catch (e) {}
+    // T52: teisingas 0 m² (pvz. visos patalpos žemesnės nei 1,6 m) nepakeičiamas; plotų klaida registruojama ir grąžinama (netErr)
+    let netArea = heated, netErr = null;
+    try { const A = N.Core.areas(p); if (A && Number.isFinite(A.naud)) netArea = A.naud; } catch (e) { netErr = String((e && e.message) || e); console.error('Sąmata: naudingojo ploto (N.Core.areas) klaida – naudojamas šildomų patalpų plotas', e); }
     // preliminarių kainų dalis – viena taisyklė su GRK-06 (N.PriceUnc.status = 'est'): ne katalogo ir ne savas įkainis
     const est = lines.filter((l) => l.src !== 'sheet' && l.src !== 'own').reduce((s, l) => s + l.t, 0);
     // T32: gross – statybinis plotas iš N.Core.areas (vienas šaltinis); totalGross (iki sienų ašių) – tik kiekiams
     const gross = N.Core.areas(p).build;
-    return { lines, total, subtotal: base.total, base: { total: base.total, totalM: base.totalM, totalD: base.totalD }, totalM, totalD, hours, stages, gross, net: netArea, heated, garage: garageArea, estShare: total ? est / total : 1 };
+    return { lines, total, subtotal: base.total, base: { total: base.total, totalM: base.totalM, totalD: base.totalD }, totalM, totalD, hours, stages, gross, net: netArea, netErr, heated, garage: garageArea, estShare: total ? est / total : 1 };
   };
 
   /** Simuliacijos etapų raktai 3D vaizdui. */
