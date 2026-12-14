@@ -1,0 +1,41 @@
+ID;kategorija;subkategorija;pavadinimas;gamintojas;parduotuvė;kaina €;vnt.;matmenys mm;spalva HEX/NCS;medžiaga/paviršius;nuoroda;data
+LNG-001;Langai;varstomas;Plastikinis langas varstomas 1200×1500;Gamintojas Rėmas;Parduotuvė A;289,00;vnt.;1200×1500×82;#f4f4f1;PVC, baltas, 3 stiklai;https://example.com/katalogas-3d/lng-001;2026-12-14
+LNG-002;Langai;dvivėris;Medinis langas dvivėris 1500×1500;Gamintojas Medis;Parduotuvė B;649,00;vnt.;1500×1500×78;#b8925c;pušies mediena, lakuota, 3 stiklai;https://example.com/katalogas-3d/lng-002;2026-12-14
+LNG-003;Langai;fiksuotas;Aliumininis langas fiksuotas 2400×2000;Gamintojas Profilis;Parduotuvė C;990,00;vnt.;2400×2000×90;#383e42;aliuminis, antracitas;https://example.com/katalogas-3d/lng-003;2026-12-14
+LNG-004;Langai;balkono durys;Balkono durys su langu 900×2200;Gamintojas Rėmas;Parduotuvė D;459,00;vnt.;900×2200×82;#f4f4f1;PVC, baltas;https://example.com/katalogas-3d/lng-004;2026-12-14
+LNG-005;Langai;varstomas-verčiamas;Langas varstomas-verčiamas 900×1200 antracitas;Gamintojas Profilis;Parduotuvė E;319,00;vnt.;900×1200×82;#383e42;PVC, antracitas iš lauko;https://example.com/katalogas-3d/lng-005;2026-12-14
+LNG-006;Langai;stogo langai;Stogo langas verčiamas 780×1180;Gamintojas Stoglangis;Parduotuvė A;379,00;vnt.;780×1180;#b8925c;pušis, lakuota, aliuminio apskarda;https://example.com/katalogas-3d/lng-006;2026-12-14
+LNG-007;Langai;stogo langai;Stogo langas pakeliamas 660×1180 baltas;Gamintojas Stoglangis;Parduotuvė B;449,00;vnt.;660×1180;#f4f4f1;poliuretanas, baltas;https://example.com/katalogas-3d/lng-007;2026-12-14
+LNG-008;Langai;stogo langai;Plokščio stogo langas 900×900;Gamintojas Šviesa;Parduotuvė C;690,00;vnt.;900×900;#e6e6e6;PVC, kupolas;https://example.com/katalogas-3d/lng-008;2026-12-14
+LPT-001;Laiptai;tiesūs;Mediniai tiesūs laiptai 14 pakopų;Gamintojas Pakopa;Parduotuvė D;1890,00;vnt.;900×2800×3600;#b8925c;ąžuolas, alyvuotas;https://example.com/katalogas-3d/lpt-001;2026-12-14
+LPT-002;Laiptai;pasukti;Laiptai su posūkiu 90° ąžuolas;Gamintojas Pakopa;Parduotuvė E;2690,00;vnt.;900×2800×2700;#b8925c;ąžuolo masyvas;https://example.com/katalogas-3d/lpt-002;2026-12-14
+LPT-003;Laiptai;sraigtiniai;Sraigtiniai laiptai Ø1600 metalas;Gamintojas Spiralė;Parduotuvė A;1490,00;vnt.;Ø1600×2900;#1d1d1f;plienas, juodas, ąžuolo pakopos;https://example.com/katalogas-3d/lpt-003;2026-12-14
+LPT-004;Laiptai;ant sijos;Laiptai ant centrinės sijos;Gamintojas Spiralė;Parduotuvė B;2190,00;vnt.;1000×2750×3400;#383e42;metalinė sija, uosio pakopos;https://example.com/katalogas-3d/lpt-004;2026-12-14
+LPT-005;Laiptai;U formos;U formos laiptai su aikštele;Gamintojas Pakopa;Parduotuvė C;3290,00;vnt.;2000×2900×2600;#d9cfbf;beržo mediena, balinta;https://example.com/katalogas-3d/lpt-005;2026-12-14
+TRK-001;Turėklai;stiklo;Stiklinis turėklas 1000 mm;Gamintojas Turėklas;Parduotuvė D;189,00;m;1000×1000×40;#cfe3e6;grūdintas stiklas, nerūdijantis plienas;https://example.com/katalogas-3d/trk-001;2026-12-14
+TRK-002;Turėklai;metaliniai;Metalinis turėklas su vertikaliais strypais;Gamintojas Turėklas;Parduotuvė E;129,00;m;1000×900×40;#1d1d1f;plienas, juodas, milteliniai dažai;https://example.com/katalogas-3d/trk-002;2026-12-14
+TRK-003;Turėklai;mediniai;Medinis turėklas su baliasinomis;Gamintojas Medis;Parduotuvė A;99,00;m;1000×900×50;#b8925c;ąžuolas;https://example.com/katalogas-3d/trk-003;2026-12-14
+TRK-004;Turėklai;trosų;Nerūdijančio plieno turėklas su trosais;Gamintojas Spiralė;Parduotuvė B;149,00;m;1000×1000×42;#b0b3b6;nerūdijantis plienas;https://example.com/katalogas-3d/trk-004;2026-12-14
+PRK-001;Grindys;parketas;Ąžuolo parketlentė eglutė natūrali;Gamintojas Grindys;Parduotuvė C;49,90;m²;600×100×14;#b8925c;ąžuolas, alyvuotas;https://example.com/katalogas-3d/prk-001;2026-12-14
+PRK-002;Grindys;parketas;Uosio trisluoksnė parketlentė balinta;Gamintojas Grindys;Parduotuvė D;39,90;m²;2200×190×14;#d9cfbf;uosis, balintas, lakuotas;https://example.com/katalogas-3d/prk-002;2026-12-14
+PRK-003;Grindys;laminatas;Laminatas „Pilkas ąžuolas“ 8 mm;Gamintojas Danga;Parduotuvė E;12,90;m²;1380×193×8;#a39e95;laminatas, AC4;https://example.com/katalogas-3d/prk-003;2026-12-14
+PRK-004;Grindys;parketas;Riešuto parketas kvadratais;Gamintojas Medis;Parduotuvė A;69,00;m²;400×400×15;#6b4a32;riešutas, matinis lakas;https://example.com/katalogas-3d/prk-004;2026-12-14
+STG-001;Stogų dangos;čerpės;Molio čerpė raudona;Gamintojas Čerpė;Parduotuvė B;24,90;m²;420×260×20;#a5452f;molis, angobuota;https://example.com/katalogas-3d/stg-001;2026-12-14
+STG-002;Stogų dangos;betoninės čerpės;Betoninė čerpė antracitas;Gamintojas Čerpė;Parduotuvė C;14,90;m²;420×330×25;#383e42;betonas, dažytas;https://example.com/katalogas-3d/stg-002;2026-12-14
+STG-003;Stogų dangos;skardinė;Plieninė stogų danga su stačia siūle;Gamintojas Skarda;Parduotuvė D;19,90;m²;530×6000×25;#2b2c2e;plienas, matinis poliesteris;https://example.com/katalogas-3d/stg-003;2026-12-14
+STG-004;Stogų dangos;bituminės;Bituminės čerpelės stačiakampės;Gamintojas Danga;Parduotuvė E;11,50;m²;1000×333×3;#5a3d32;bitumas, granulės;https://example.com/katalogas-3d/stg-004;2026-12-14
+STG-005;Stogų dangos;trapecinė;Trapecinio profilio skarda žalia;Gamintojas Skarda;Parduotuvė A;8,90;m²;1100×4000×20;#2f5d4e;plienas, poliesteris;https://example.com/katalogas-3d/stg-005;2026-12-14
+BL3-001;Baldai;sofa;Sofa dvivietė „Kubas“;Gamintojas Minkštas;Parduotuvė B;799,00;vnt.;1600×820×900;#6c7a89;audinys, mėlynai pilkas;https://example.com/katalogas-3d/bl3-001;2026-12-14
+BL3-002;Baldai;sofa;Sofa trivietė „Oda“;Gamintojas Minkštas;Parduotuvė C;1690,00;vnt.;2200×800×950;#7a5537;oda, konjako ruda;https://example.com/katalogas-3d/bl3-002;2026-12-14
+BL3-003;Baldai;sofa;Kampinė sofa L „Lanka“;Gamintojas Forma;Parduotuvė D;1890,00;vnt.;2900×850×1900;#c9c3b8;audinys, boucle, šviesus;https://example.com/katalogas-3d/bl3-003;2026-12-14
+BL3-004;Baldai;sofa;Sofa su gulimuoju moduliu „Poilsis“;Gamintojas Forma;Parduotuvė E;1390,00;vnt.;2600×830×1600;#8d9096;audinys, pilkas;https://example.com/katalogas-3d/bl3-004;2026-12-14
+BL3-005;Baldai;lova;Lova 1400×2000 „Rytas“;Gamintojas Miegas;Parduotuvė A;590,00;vnt.;1560×1000×2120;#d9cfbf;ąžuolo faneruotė, balinta;https://example.com/katalogas-3d/bl3-005;2026-12-14
+BL3-006;Baldai;lova;Lova 1800×2000 minkšta;Gamintojas Miegas;Parduotuvė B;990,00;vnt.;1960×1200×2180;#a39e95;audinys, pilkas;https://example.com/katalogas-3d/bl3-006;2026-12-14
+BL3-007;Baldai;valgomojo stalas;Stalas stačiakampis 2000×1000 metalinės kojos;Gamintojas Stalius;Parduotuvė C;890,00;vnt.;2000×750×1000;#6b4a32;riešuto faneruotė, metalinės kojos;https://example.com/katalogas-3d/bl3-007;2026-12-14
+BL3-008;Baldai;valgomojo stalas;Apvalus stalas Ø1000;Gamintojas Stalius;Parduotuvė D;490,00;vnt.;Ø1000×750;#b8925c;ąžuolas;https://example.com/katalogas-3d/bl3-008;2026-12-14
+BL3-009;Baldai;kėdė;Kėdė minkšta audiniu;Gamintojas Stalius;Parduotuvė E;129,00;vnt.;480×840×540;#5d6b4f;audinys, ąžuolo kojos;https://example.com/katalogas-3d/bl3-009;2026-12-14
+BL3-010;Baldai;spinta;Spinta varstomomis durimis 1500;Gamintojas Spintos;Parduotuvė A;690,00;vnt.;1500×2200×600;#efede8;MDP, baltas;https://example.com/katalogas-3d/bl3-010;2026-12-14
+BL3-011;Baldai;spinta;Spinta stumdomomis durimis 2400;Gamintojas Spintos;Parduotuvė B;990,00;vnt.;2400×2400×650;#383e42;MDF, antracitas;https://example.com/katalogas-3d/bl3-011;2026-12-14
+BL3-012;Baldai;komoda;Komoda aukšta 600;Gamintojas Spintos;Parduotuvė C;349,00;vnt.;600×1200×450;#b8925c;ąžuolo faneruotė;https://example.com/katalogas-3d/bl3-012;2026-12-14
+BL3-013;Baldai;komoda;Komoda žema plati;Gamintojas Spintos;Parduotuvė D;449,00;vnt.;1600×750×450;#f4f4f1;MDF, baltas matinis;https://example.com/katalogas-3d/bl3-013;2026-12-14
+BL3-014;Baldai;fotelis;Fotelis „Ausys“;Gamintojas Minkštas;Parduotuvė E;459,00;vnt.;850×1000×880;#2f5d4e;aksomas, žalias;https://example.com/katalogas-3d/bl3-014;2026-12-14
