@@ -31,6 +31,23 @@
     cost: [],
     build: [],
   };
+  /** Bendros kraštinių atkarpos ilgis (cm) tarp daugiakampių a ir b (kolinearios kraštinės, ≤ 3 cm atstumu); open – a yra atkarpa, ne daugiakampis. */
+  function sharedEdge(a, b, open) {
+    let tot = 0;
+    const ea = open ? [[a[0], a[1]]] : a.map((p, i) => [p, a[(i + 1) % a.length]]);
+    ea.forEach(([p, q]) => {
+      const L = G.dist(p, q); if (L < 1) return;
+      const u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
+      b.forEach((r, j) => {
+        const s = b[(j + 1) % b.length];
+        const d1 = Math.abs((r[0] - p[0]) * u[1] - (r[1] - p[1]) * u[0]), d2 = Math.abs((s[0] - p[0]) * u[1] - (s[1] - p[1]) * u[0]);
+        if (d1 > 3 || d2 > 3) return;
+        const t1 = (r[0] - p[0]) * u[0] + (r[1] - p[1]) * u[1], t2 = (s[0] - p[0]) * u[0] + (s[1] - p[1]) * u[1];
+        tot += Math.max(0, Math.min(L, Math.max(t1, t2)) - Math.max(0, Math.min(t1, t2)));
+      });
+    });
+    return tot;
+  }
   const HINTS = {
     secline: 'Spustelėkite pjūvio linijos pradžią ir pabaigą. Rodyklės rodo žiūrėjimo kryptį.',
     select: 'Spustelėkite kambarį, sieną, duris ar baldą. Sienas galima tempti.',
@@ -375,7 +392,7 @@
       this.commit();
       this.select({ kind: 'room', id: r.id });
     },
-    /** T14: naujos patalpos tipas pagal dydį, formą ir tai, kas aukšte jau yra; neaišku – „Patalpa“. */
+    /** T14: naujos patalpos tipas pagal dydį, formą, kaimynus ir tai, kas aukšte jau yra; neaišku – „Patalpa“. */
     guessRoomType(pts, level) {
       const A = Math.abs(G.area(pts)) / 1e4, bb = G.bbox(pts);
       const mn = Math.min(bb.w, bb.h) / 100, mx = Math.max(bb.w, bb.h) / 100;
@@ -385,6 +402,13 @@
       if (A < 2.5) return 'storage';
       if (level < 0) return A >= 6 ? 'tech' : 'storage';
       if (A < 4.5) return has('wc', 'bath') ? 'storage' : 'wc';
+      // virtuvė: name jos dar nėra, ~7–13,5 m², ribojasi su svetaine arba turi išorinę sieną (7–8 m² – tik prie svetainės, kitaip tai vonia)
+      if (A >= 7 && A <= 13.5 && level >= 0 && !this.p.rooms.some((r) => r.type === 'kitchen')) {
+        const others = this.p.rooms.filter((r) => r.level === level && !N.isOutdoor(r) && r.pts && r.pts.length >= 3);
+        const nextLiv = others.some((r) => r.type === 'living' && sharedEdge(pts, r.pts) >= 50);
+        const P = pts.length, ext = pts.some((a, i) => { const b = pts[(i + 1) % P], L = G.dist(a, b); return L >= 100 && others.reduce((s, r) => s + sharedEdge([a, b], r.pts, true), 0) < L * 0.5; });
+        if (nextLiv || (A >= 8 && ext && (level === 0 || has('living')))) return 'kitchen';
+      }
       if (A < 8) return has('bath') ? 'room' : 'bath';
       if (A >= 25) return has('living') ? 'room' : 'living';
       if (A >= 9 && (has('living') || level > 0)) return 'bedroom';

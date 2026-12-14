@@ -1868,15 +1868,31 @@
     // lauko oras ir išmetimas
     const f = extFace(C, unit.li, unit.pt);
     if (f) {
-      // STR 2.09.02 36.3.2 p.: paėmimas ir išmetimas ne arčiau kaip 1,5 m (imame 1,6 m)
-      const half = (Eng.VENT_NORM.airGap + 10) / 2;
-      const c = f.e.len - 60 >= 2 * half ? N.clamp(f.s, 30 + half, f.e.len - 30 - half) : f.e.len / 2;
-      const s1 = N.clamp(c - half, 30, f.e.len - 30), s2 = N.clamp(c + half, 30, f.e.len - 30);
-      [[s1, 'sup', 'airin', 'Lauko oras'], [s2, 'ext', 'airout', 'Išmetamas oras']].forEach(([s, t, tt, lab]) => {
-        const w = [f.e.a[0] + f.e.u[0] * s, f.e.a[1] + f.e.u[1] * s], o = ePt(f.e, s, -f.e.t - 14);
+      // STR 2.09.02 36.3.2 p.: paėmimas ir išmetimas ne arčiau kaip 1,5 m (imame 1,6 m). Toje pačioje sienoje, jei telpa;
+      // kitaip išmetimas – kitoje išorinėje sienoje (už kampo), arčiausiai įrenginio, bet ne arčiau 1,6 m nuo paėmimo
+      const gap = Eng.VENT_NORM.airGap + 10, half = gap / 2;
+      const c = f.e.len - 60 >= gap ? N.clamp(f.s, 30 + half, f.e.len - 30 - half) : f.e.len / 2;
+      const s1 = N.clamp(c - half, 30, f.e.len - 30);
+      const oIn = ePt(f.e, s1, -f.e.t - 14);
+      let out2 = null;
+      if (f.e.len - 60 >= gap) out2 = { e: f.e, s: N.clamp(c + half, 30, f.e.len - 30) };
+      else {
+        let best = null;
+        C.L[unit.li].rooms.forEach((R) => R.edges.filter((e) => e.ext).forEach((e) => {
+          for (let s3 = 30; s3 <= e.len - 30; s3 += 10) {
+            const o3 = ePt(e, s3, -e.t - 14);
+            if (G.dist(o3, oIn) < gap) continue;
+            const w3 = [e.a[0] + e.u[0] * s3, e.a[1] + e.u[1] * s3], dd = G.dist(w3, unit.pt);
+            if (!best || dd < best.dd) best = { e, s: s3, dd };
+          }
+        }));
+        out2 = best || { e: f.e, s: N.clamp(c + half, 30, f.e.len - 30) };
+      }
+      [[f.e, s1, 'sup', 'airin', 'Lauko oras'], [out2.e, out2.s, 'ext', 'airout', 'Išmetamas oras']].forEach(([e, s, t, tt, lab]) => {
+        const w = [e.a[0] + e.u[0] * s, e.a[1] + e.u[1] * s], o = ePt(e, s, -e.t - 14);
         const pts = [[r1(unit.pt[0]), r1(unit.pt[1])], [r1(w[0]), r1(w[1])], [r1(o[0]), r1(o[1])]];
         raw.push({ t: t === 'sup' ? 'fresh' : 'exh', d: seg(t === 'sup' ? 'fresh' : 'exh', unit.li, t === 'sup' ? sup : ext, true, pts, [], { bends: 2 }), level: unit.li, pts });
-        add({ t: tt, level: unit.li, x: r1(o[0]), y: r1(o[1]), ang: (eAng(f.e) + 180) % 360, lab });
+        add({ t: tt, level: unit.li, x: r1(o[0]), y: r1(o[1]), ang: (eAng(e) + 180) % 360, lab });
       });
     }
     const press = ventPressure(items, segs, unit);

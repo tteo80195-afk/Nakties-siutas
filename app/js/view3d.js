@@ -883,7 +883,7 @@
     const warmStep = () => {
       if (v._pbrTok !== tok) return;
       const end = pbrNow() + 40;
-      const gl = r.getContext(), sm = r.shadowMap, smNeeds = sm.needsUpdate;
+      const gl = r.getContext(), sm = r.shadowMap, smNeeds = sm.needsUpdate, smAuto = sm.autoUpdate;
       const sc = new T.Vector4(), vp = new T.Vector4();
       r.getScissor(sc); r.getViewport(vp);
       const scT = r.getScissorTest();
@@ -894,6 +894,7 @@
           const o = reps[w++], ts = pbrNow(), fc = o.frustumCulled;
           o.frustumCulled = false;
           warm.children = lights.concat([o]);
+          sm.autoUpdate = false; sm.needsUpdate = false; // šešėlių žemėlapis – tik galutiniame kadre (programinis GPU jį piešia ilgai)
           PBR_LOOP = true; // ne eksportas – tekstūrų neužbaiginėti
           try { r.render(warm, v.cam); } finally { PBR_LOOP = false; o.frustumCulled = fc; }
           gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
@@ -903,7 +904,7 @@
       } catch (e) { w = reps.length; }
       warm.children = [];
       r.setScissorTest(scT); r.setScissor(sc); r.setViewport(vp);
-      sm.needsUpdate = smNeeds || sm.needsUpdate;
+      sm.autoUpdate = smAuto; sm.needsUpdate = smNeeds;
       if (w < reps.length) { pbrProgress(v, 0.5 + (0.5 * w) / reps.length); setTimeout(warmStep, 0); } else { sm.needsUpdate = true; finish(); }
     };
     const startWarm = () => {

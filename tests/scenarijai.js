@@ -134,7 +134,7 @@ async function drawHouse(pg, h, withGuide) {
   await h.clickAt(ENTRANCE, 'Lauko durys');
 }
 // vidaus durys: kiekviena patalpa – su durimis į gretimą (sienų viduriai), garažui – lauko durys
-const DOORS = [[700, 475], [800, 400], [200, 550], [550, 550], [970, 550], [970, 740], [1450, 350]];
+const DOORS = [[1450, 350], [200, 550], [1100, 400], [550, 550], [970, 740], [700, 475], [970, 550]];
 /** Naujokas taiso normų klaidas: „Sąmata“ → „Normos ir energija“ → „Padidinti langus“ prie kiekvienos patalpos, tada vidaus durys. */
 async function fixNorms(pg, h) {
   await h.click('#steps [data-step="cost"]', '„Sąmata“');
@@ -146,7 +146,7 @@ async function fixNorms(pg, h) {
   }
   await h.click('#steps [data-step="plan"]', '„Planas“');
   await h.click('#dock [data-tool="door"]', 'Įrankis „Durys“');
-  for (const [k, w] of DOORS.entries()) await h.clickAt(w, k === DOORS.length - 1 ? 'Garažo lauko durys' : `Vidaus durys ${k + 1}`);
+  for (const [k, w] of DOORS.entries()) { await h.clickAt(w, w[0] > 1200 ? 'Garažo lauko durys' : `Vidaus durys ${k + 1}`); if (process.env.SCN_DEBUG) console.log('   durys', w, await pg.evaluate(() => { const o = N.App.p.openings[N.App.p.openings.length - 1]; return [N.App.p.openings.length, Math.round(o.x), Math.round(o.y), N.App.plan.view.s.toFixed(3)]; })); }
 }
 const state = (pg) => pg.evaluate(() => {
   const A = N.App, p = A.p, G = N.G, ch = N.Norms.check(p);
