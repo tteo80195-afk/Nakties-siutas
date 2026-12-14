@@ -148,6 +148,9 @@ async function scn10(b) {
   await step('Kopijuoti sofą (Ctrl+D)', async () => { await sel(350, 380); await pg.keyboard.press('Control+d'); });
   await step('Lango plotis 160 cm (skydelyje)', async () => { await sel(800, 0); await H.fill('#f-ow', 160); await H.esc(); });
   await step('Langas – pertempti', async () => { await H.tool('select'); await H.drag([330, 0], [250, 0]); });
+  // --- Garažas (automatinis atskiras stogas; vieno aukšto name – garažas viršutiniame aukšte)
+  await step('Garažas 4×6 m (automatinis garažo stogas)', () => room('garage', [1000, 0], [1400, 600]));
+  await step('Garažo vartai', async () => { await H.tool('door'); await H.click('#pb [data-dt="garage"]'); await H.clickAt(1200, 600); await H.esc(); });
   // --- Aukštas
   await step('+ aukštas (kopijuoti kontūrą)', async () => { await H.click('#addUp'); await H.click('#dlg button[value="copy"]'); await pg.waitForTimeout(300); });
   await step('2 aukšte padalinti patalpą', async () => { await sel(300, 300); await H.click('#pb [data-act="splitv"]'); });
@@ -155,9 +158,6 @@ async function scn10(b) {
     await pg.click('#flist [data-lv="0"]'); await pg.waitForTimeout(300); await H.fitView(-100, -100, 1500, 1300);
     await H.tool('stairs'); await H.click('#pb [data-cat="stairs-straight"]'); await H.clickAt(600, 700); await pg.waitForTimeout(200); await H.esc(2);
   });
-  // --- Garažas (automatinis atskiras stogas)
-  await step('Garažas 4×6 m (automatinis garažo stogas)', () => room('garage', [1000, 0], [1400, 600]));
-  await step('Garažo vartai', async () => { await H.tool('door'); await H.click('#pb [data-dt="garage"]'); await H.clickAt(1200, 600); await H.esc(); });
   // --- Išorė ir aplinka
   await step('Stogas: keturšlaitis', async () => { await H.click('#steps [data-step="ext"]'); await pg.waitForTimeout(400); await tab('roof'); await H.click('#pb [data-roof="hip"]'); });
   await step('Stogas: mansardinis', () => H.click('#pb [data-roof="mansard"]'));

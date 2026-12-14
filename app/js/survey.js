@@ -206,6 +206,7 @@
     s.points = R.pts;
     s.slope = 'survey';
     if (R.poly && R.poly.length >= 3) { s.poly = R.poly; N.siteSync(p); }
+    if (R.pts.length && isFinite(R.z0)) s.z0 = Math.round(R.z0) / 100; // ±0,000 absoliutinis aukštis, m (brėžiniai, PP)
     // LKS-94 ribų taškų koordinatės (situacijos planui PP pakete): plano taškas ↔ X (šiaurė), Y (rytai), m
     const B = o.bi >= 0 ? S.polys[o.bi] : null;
     if (R.poly && B && B.pts.length === R.poly.length) {
@@ -350,18 +351,27 @@
       rows.push({ e: east, n: north, z });
     }
     if (rows.length < 3) return null;
+    // ribos taškai – iškilojo apvalkalo viršūnės (įvedimo tvarka); taškai su Z viduje – tik aukščio taškai (pvz., 4 kampai + 6 aukščiai)
+    const cr = (o, a, b) => (a.e - o.e) * (b.n - o.n) - (a.n - o.n) * (b.e - o.e);
+    const S = rows.slice().sort((a, b) => a.e - b.e || a.n - b.n), lo = [], up = [];
+    S.forEach((q) => { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 1e-6) lo.pop(); lo.push(q); });
+    S.slice().reverse().forEach((q) => { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 1e-6) up.pop(); up.push(q); });
+    const hullSet = new Set(lo.slice(0, -1).concat(up.slice(0, -1)));
+    const edge = (q) => { const H = [...hullSet]; return H.some((a) => H.some((b) => a !== b && Math.abs(cr(a, b, q)) < 1e-3 * Math.hypot(b.e - a.e, b.n - a.n) && (q.e - a.e) * (q.e - b.e) + (q.n - a.n) * (q.n - b.n) <= 0)); };
+    const bnd = rows.filter((r) => hullSet.has(r) || r.z == null || edge(r));
+    const ring = bnd.length >= 3 ? bnd : rows;
     const L = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '6', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
-    L.push('0', 'LWPOLYLINE', '8', 'RIBA', '90', String(rows.length), '70', '1');
-    rows.forEach((r) => L.push('10', r.e.toFixed(3), '20', r.n.toFixed(3)));
+    L.push('0', 'LWPOLYLINE', '8', 'RIBA', '90', String(ring.length), '70', '1');
+    ring.forEach((r) => L.push('10', r.e.toFixed(3), '20', r.n.toFixed(3)));
     rows.filter((r) => r.z != null).forEach((r) => L.push('0', 'POINT', '8', 'TASKAI', '10', r.e.toFixed(3), '20', r.n.toFixed(3), '30', r.z.toFixed(3)));
     L.push('0', 'ENDSEC', '0', 'EOF');
     const cx = rows.reduce((t, r) => t + r.n, 0) / rows.length, cy = rows.reduce((t, r) => t + r.e, 0) / rows.length;
     const geo = N.Sun && cx > 5.8e6 && cx < 6.3e6 && cy > 2e5 && cy < 7.5e5 ? N.Sun.lks2wgs(cx, cy) : null;
-    return { dxf: L.join('\n'), n: rows.length, z: rows.filter((r) => r.z != null).length, geo };
+    return { dxf: L.join('\n'), n: ring.length, z: rows.filter((r) => r.z != null).length, geo };
   };
   N.Survey.coords = (app) => {
     const ex = '1  6061234.56  581234.12\n2  6061260.10  581240.55\n3  6061252.33  581275.90\n4  6061226.80  581269.40';
-    app.dialog(`<h3>Sklypo ribų taškai (LKS-94)</h3><p class="mu">Įklijuokite ribų taškų koordinates iš Nekilnojamojo turto registro išrašo arba kadastro plano: viena eilutė – vienas taškas (Nr., X, Y; galima ir aukštis Z). Stulpelių tvarka atpažįstama automatiškai.</p>
+    app.dialog(`<h3>Sklypo ribų taškai (LKS-94)</h3><p class="mu">Įklijuokite ribų taškų koordinates iš Nekilnojamojo turto registro išrašo arba kadastro plano: viena eilutė – vienas taškas (Nr., X, Y; galima ir aukštis Z). Stulpelių tvarka atpažįstama automatiškai. Taškai su aukščiu Z sklypo viduje laikomi aukščio taškais, ne ribos kampais.</p>
       <textarea id="lks-t" rows="9" style="width:100%;font-family:monospace" placeholder="${ex}"></textarea>
       <div class="row"><button class="btn" value="cancel">Atšaukti</button><button class="btn pri" value="ok">Toliau</button></div>`, (v, f) => {
       if (v !== 'ok') return;

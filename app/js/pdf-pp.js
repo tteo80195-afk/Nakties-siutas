@@ -155,10 +155,131 @@
       `Atstumai (m) – nuo labiausiai išsikišusio išorinio sienos paviršiaus iki sklypo ribos${L.line ? `; statybos linija ${nf(L.line.v, 2)} m nuo gatvės ribos` : ''}. Sklypo ribų taškų koordinatės LKS-94 – iš kadastro duomenų (patikrinti).`,
       `±0,000 – 1 aukšto švarių grindų lygis${z0 != null ? ` = ${nf(z0, 2)} m (LAS-07)` : '; absoliutinis aukštis LAS-07 – pagal topografinę nuotrauką (patikrinti)'}. Žemės žymės – santykinės, iš reljefo modelio.`,
       `Automobilių vietos: garaže ${pk.garage}, sklype ${pk.outside}. Įvažiavimas iš ${DIRN[SR.street.side] || ''} pusės. Tvora: ${fence ? fence.name.toLowerCase() : 'nenumatyta'}.`,
-      'Gaisrinių automobilių privažiavimas – iš gatvės per įvažiavimą; artimiausias hidrantas – pagal inžinerinių tinklų planą (patikrinti).',
+      (() => { const F = fireAccess(p); return F.street ? `Gaisrų gesinimo automobilių privažiavimas – iš gatvės: iki pastato ${nf(F.dBuild, 1)} m${F.dEntr != null ? ', iki įėjimo ' + nf(F.dEntr, 1) + ' m' : ''} (${F.ok === false ? 'NEATITINKA – > 25 m, reikalingas privažiavimas sklype' : 'leidžiama ≤ 25 m'}, GSPR 148.2 p.); hidrantas – pagal inžinerinių tinklų planą (patikrinti).` : 'Gaisrų gesinimo automobilių privažiavimas – gatvės pusė nenustatyta (TODO-patikrinti).'; })(),
       'Lietaus vanduo nuo stogo – lietvamzdžiais į infiltracinę sistemą sklype arba lietaus nuotekų tinklus (sprendžiama TDP; patikrinti).',
-      'Vertikalusis planas – PP-SP-02, sklypo sutvarkymo planas – PP-SP-03.',
+      'Situacijos planas – PP-SP-01, vertikalusis planas – PP-SP-03, sklypo sutvarkymo planas – PP-SP-04.',
     ];
+  }
+
+  /* ===== Gaisrų gesinimo automobilių privažiavimas (8 priedo 2.2.6) =====
+     Gaisrinės saugos pagrindiniai reikalavimai (PAGD direktoriaus 2010-12-07 įsak. Nr. 1-338), 148.2 p.: kelias privažiuoti prie pastatų,
+     kurių aukščiausio aukšto grindų altitudė ≤ 15 m, gali būti ne toliau kaip 25 m nuo pastato; 148.6 p. – kelio plotis ≥ 3,5 m, aukštis ≥ 4,5 m;
+     148.7 p. – aklakelis baigiasi ≥ 12×12 m aikštele. Tikrinta 2011–2014 m. suvestinėje redakcijoje (e-seimas); galiojanti redakcija – TODO-patikrinti. */
+  const FIRE_LIM = { road: 25, width: 3.5, turn: 12, hMax: 15 };
+  function fireAccess(p) {
+    const G = N.G, SR = N.Norms.siteReg(p), site = N.sitePolygon(p);
+    const se = SR.edges.find((x) => x.street);
+    const res = { street: !!se, guessed: !!(SR.street && SR.street.guessed), lim: FIRE_LIM, dBuild: null, dEntr: null, door: null, ok: null, hTop: null, drvW: null };
+    if (!se) return res;
+    const a = site[se.i], b = site[(se.i + 1) % site.length];
+    const verts = footPolys(p).flatMap((x) => x.q);
+    if (verts.length) res.dBuild = Math.min(...verts.map((v) => G.proj(a, b, v).d)) / 100;
+    // įėjimas: lauko durys pirmame aukšte, artimiausios gatvei
+    try {
+      const g = N.levelGeom(p, 0);
+      g.openings.filter((x) => x.o && x.o.kind === 'door' && (N.DOOR_TYPES[x.o.type] || {}).ext).forEach((x) => {
+        const c = N.openingFrame(x).c, d = G.proj(a, b, c).d / 100;
+        if (res.dEntr == null || d < res.dEntr) { res.dEntr = d; res.door = { x: c[0], y: c[1], name: (N.DOOR_TYPES[x.o.type] || {}).name || 'durys' }; }
+      });
+    } catch (e) { /* be durų */ }
+    const lv = N.groundLevels(p), top = lv.length ? Math.max(...lv) : 0;
+    res.hTop = N.levelZ(p, top) / 100; // aukščiausio aukšto grindys nuo ±0,000 (≈ nuo privažiavimo, patikrinti)
+    const drv = p.rooms.filter((r) => r.type === 'driveway' && r.level <= 0 && r.pts.length >= 3);
+    if (drv.length) res.drvW = Math.min(...drv.map((r) => (r.pw ? r.pw : Math.min(G.bbox(r.pts).w, G.bbox(r.pts).h)) / 100));
+    res.ok = res.dBuild == null ? null : res.hTop <= FIRE_LIM.hMax ? res.dBuild <= FIRE_LIM.road : null;
+    return res;
+  }
+  PP.fireAccess = fireAccess;
+  function fireText(p) {
+    const F = fireAccess(p);
+    if (!F.street) return { F, lines: ['Gatvės pusė nenustatyta – gaisrų gesinimo automobilių privažiavimo atstumo apskaičiuoti negalima (TODO-patikrinti).'], bad: false };
+    const L = [];
+    L.push(`Gaisrų gesinimo ir gelbėjimo automobiliai privažiuoja gatve${F.guessed ? ' (gatvės pusė nustatyta pagal įvažiavimą)' : ''}: atstumas nuo gatvės sklypo ribos iki pastato ${nf(F.dBuild, 1)} m${F.dEntr != null ? `, iki įėjimo (${String(F.door.name).toLowerCase()}) ${nf(F.dEntr, 1)} m` : ''}.`);
+    const bad = F.ok === false;
+    if (F.ok === true) L.push(`Atitinka: pastatui, kurio aukščiausio aukšto grindys ${nf(F.hTop, 2)} m ≤ 15 m, kelias gali būti ne toliau kaip 25 m nuo pastato (Gaisrinės saugos pagrindiniai reikalavimai, 148.2 p.).`);
+    else if (bad) L.push(`NEATITINKA: ${nf(F.dBuild, 1)} m > 25 m (Gaisrinės saugos pagrindiniai reikalavimai, 148.2 p.) – sklype reikalingas privažiavimas gaisrų gesinimo automobiliams: ne siauresnis kaip 3,5 m, aukštis ne mažesnis kaip 4,5 m (148.6 p.), aklakelio gale – ne mažesnė kaip 12×12 m aikštelė (148.7 p.)${F.drvW != null ? `; įvažiavimo plotis modelyje ~${nf(F.drvW, 1)} m${F.drvW < 3.5 ? ' – per siauras' : ''}` : ''}.`);
+    else L.push('Aukščiausio aukšto grindys > 15 m – privažiavimo reikalavimai pagal 148.3–148.8 p. (TODO-patikrinti).');
+    L.push('Taikyta Gaisrinės saugos pagrindinių reikalavimų (PAGD 2010-12-07 įsak. Nr. 1-338) 148 p. redakcija – galiojanti redakcija TODO-patikrinti; artimiausias hidrantas – pagal inžinerinių tinklų planą (patikrinti).');
+    return { F, lines: L, bad };
+  }
+  PP.fireText = fireText;
+
+  /* ===== Situacijos planas (8 priedo 2.2.1, M 1:1000–1:20 000) – schema be topografinio pagrindo ===== */
+  function lksOf(p) {
+    const L = p.site && p.site.lks && Array.isArray(p.site.lks.pts) ? p.site.lks.pts : null;
+    if (!L) return null;
+    const site = N.sitePolygon(p);
+    const m = site.map((v) => { const q = L.reduce((b2, x) => { const d = Math.hypot(x.x - v[0], x.y - v[1]); return !b2 || d < b2.d ? { d, x } : b2; }, null); return q && q.d < 5 ? q.x : null; });
+    return m.some((x) => !x) ? null : m;
+  }
+  PP.lksOf = lksOf;
+  function situOut(p, S) {
+    const D = N.Drawings, G = N.G, { Out } = D.lib;
+    const out = new Out(S), Y = (q) => [q[0], -q[1]], u = (mm) => out.u(mm);
+    const site = N.sitePolygon(p), sb = G.bbox(site), c = [(sb.x0 + sb.x1) / 2, (sb.y0 + sb.y1) / 2];
+    const SR = N.Norms.siteReg(p);
+    const R = 12000; // ~120 m aplink sklypą
+    // gretimi sklypai – sklypo ribų tęsiniai (sąlyginai)
+    site.forEach((v, i) => {
+      const w = site[(i + 1) % site.length], L = G.dist(v, w) || 1, d = [(w[0] - v[0]) / L, (w[1] - v[1]) / L];
+      out.ln(Y([w[0], w[1]]), Y([w[0] + d[0] * R * 0.5, w[1] + d[1] * R * 0.5]), 'thin', { L: 'SKLYPAI', col: '#9aa0a8', dash: true });
+      out.ln(Y([v[0], v[1]]), Y([v[0] - d[0] * R * 0.5, v[1] - d[1] * R * 0.5]), 'thin', { L: 'SKLYPAI', col: '#9aa0a8', dash: true });
+    });
+    // gatvė – juosta už gatvės ribos
+    const se = SR.edges.find((x) => x.street);
+    if (se) {
+      const a = site[se.i], b = site[(se.i + 1) % site.length], L = G.dist(a, b) || 1, d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+      let n = [-d[1], d[0]]; const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (G.inPoly([mid[0] + n[0] * 50, mid[1] + n[1] * 50], site)) n = [-n[0], -n[1]];
+      const W = 1200, A0 = [mid[0] - d[0] * R, mid[1] - d[1] * R], B0 = [mid[0] + d[0] * R, mid[1] + d[1] * R];
+      const off = (q, k) => [q[0] + n[0] * k, q[1] + n[1] * k];
+      out.pl([A0, B0, off(B0, W), off(A0, W)].map(Y), 'thin', { f: '#e3e5e8', col: '#9aa0a8', L: 'GATVE' });
+      out.ln(Y(off(A0, W / 2)), Y(off(B0, W / 2)), 'thin', { L: 'GATVE', col: '#ffffff', dash: true });
+      const ang = Math.atan2(d[1], d[0]); let rot = (-ang * 180) / Math.PI; if (rot > 90) rot -= 180; if (rot < -90) rot += 180;
+      const tp = off([mid[0] + d[0] * R * 0.55, mid[1] + d[1] * R * 0.55], W / 2);
+      out.tx(tp[0], -tp[1] - u(1), 'Gatvė', { h: 2.4, L: 'TEKSTAS', col: '#5d6573', rot, halo: true });
+    }
+    // kaimyniniai pastatai – sąlyginai (kaip 3D kontekste), kai įjungti
+    if (p.site && p.site.neighbors && N.Terrain && N.Terrain.siteOf) {
+      const S0 = N.Terrain.siteOf(p), side = p.site.street || 'S', cx = S0.x + S0.w / 2, cy = S0.y + S0.d / 2, sp = [];
+      if (side === 'S' || side === 'N') sp.push([S0.x - 1100, cy, 'y'], [S0.x + S0.w + 1100, cy, 'y'], [cx, side === 'S' ? S0.y - 1100 : S0.y + S0.d + 1100, 'x']);
+      else sp.push([cx, S0.y - 1100, 'x'], [cx, S0.y + S0.d + 1100, 'x'], [side === 'E' ? S0.x - 1100 : S0.x + S0.w + 1100, cy, 'y']);
+      sp.forEach(([x, y, ax]) => { const w = ax === 'x' ? 1200 : 900, d = ax === 'x' ? 900 : 1200; out.pl(G.rectPts(x - w / 2, y - d / 2, w, d).map(Y), 'thin', { f: '#c9c6bf', col: '#8a8f97', L: 'KAIMYNAI' }); });
+    }
+    // sklypas ir projektuojamas pastatas
+    out.pl(site.map(Y), 'thin', { f: '#fbe3e1', col: '#fbe3e1', L: 'SKLYPAS' });
+    footPolys(p).filter((x) => x.li === 0 || N.groundLevels(p)[0] === x.li).forEach(({ q }) => out.pl(q.map(Y), 'thin', { f: '#2f3236', col: '#2f3236', L: 'PASTATAS' }));
+    out.pl(site.map(Y), 'cut', { L: 'SKLYPAS', col: '#c62828' });
+    const lks = lksOf(p);
+    site.forEach((v, i) => {
+      const k = 1 + u(3) / Math.max(1, G.dist(v, c)), w = [c[0] + (v[0] - c[0]) * k, c[1] + (v[1] - c[1]) * k];
+      out.tx(w[0], -w[1] - u(0.8), String(i + 1), { h: 2, L: 'TEKSTAS', col: '#c62828', b: true, halo: true });
+    });
+    out.ln(Y([sb.x1, c[1]]), Y([sb.x1 + 2200, c[1] - 600]), 'thin', { L: 'TEKSTAS' });
+    out.tx(sb.x1 + 2300, -(c[1] - 600) - u(0.7), 'Projektuojamas sklypas', { h: 2.2, L: 'TEKSTAS', b: true, a: 'start', halo: true });
+    // šiaurės rodyklė
+    const ar = u(7), nx = sb.x1 + R * 0.35, ny = sb.y0 - R * 0.2;
+    const an = (((p.site && +p.site.north) || 0) * Math.PI) / 180, dir = [Math.sin(an), -Math.cos(an)], nn = [-dir[1], dir[0]];
+    const tip = [nx + dir[0] * ar, ny + dir[1] * ar], tail = [nx - dir[0] * ar, ny - dir[1] * ar];
+    out.pl([Y(tip), Y([tail[0] + nn[0] * ar * 0.38, tail[1] + nn[1] * ar * 0.38]), Y([nx, ny]), Y([tail[0] - nn[0] * ar * 0.38, tail[1] - nn[1] * ar * 0.38])], 'view', { f: '#111317', L: 'TEKSTAS' });
+    out.tx(tip[0] + dir[0] * u(3), -(tip[1] + dir[1] * u(3)) - u(1.2), 'Š', { h: 3.2, L: 'TEKSTAS', b: true });
+    // mastelio liniuotė 0–20–40 m
+    const bx = sb.x0 - R * 0.35, by = sb.y1 + R * 0.3;
+    [0, 1, 2, 3, 4].forEach((k) => { if (k < 4) out.rect(bx + k * 1000, -(by), bx + (k + 1) * 1000, -(by) - u(1.2), 'thin', { f: k % 2 ? '#ffffff' : '#111317', L: 'TEKSTAS' }); out.tx(bx + k * 1000, -by + u(1.2), String(k * 10), { h: 1.8, L: 'TEKSTAS' }); });
+    out.tx(bx + 4000 + u(4), -by - u(0.6), 'm', { h: 1.8, L: 'TEKSTAS', a: 'start' });
+    // be topografinio pagrindo – įspėjimas
+    out.tx(c[0], -(sb.y1 + R * 0.42), 'Be topografinio pagrindo – papildyti iš REGIA / Geoportal', { h: 3, L: 'TEKSTAS', col: '#c62828', b: true, halo: true });
+    return { out, info: { lks: lks ? lks.map((q) => [q.X, q.Y]) : null, n: site.length } };
+  }
+  function situNotes(p, info) {
+    const I = info || {}, SR = N.Norms.siteReg(p);
+    const lines = [
+      'Situacijos planas – schema be topografinio pagrindo: papildyti iš REGIA / Geoportal (ortofotografinis ar topografinis pagrindas, gatvių pavadinimai, gretimi sklypai ir pastatai).',
+      `Sklypo plotas ${nf(SR.plot, 1)} m²; gatvė – ${DIRN[SR.street.side] || '—'} pusėje${SR.street.guessed ? ' (nustatyta pagal įvažiavimą)' : ''}; gretimų sklypų ribos ir pastatai pavaizduoti sąlyginai.`,
+    ];
+    if (I.lks) lines.push('Sklypo ribų taškai LKS-94 (X – šiaurė, Y – rytai, m): ' + I.lks.map((q, i) => `${i + 1}: ${q[0].toFixed(2)}; ${q[1].toFixed(2)}`).join(' · ') + '.');
+    else lines.push('LKS-94 koordinačių nėra – importuokite sklypo ribų taškus (Sklypas → Ribų taškai LKS-94) arba papildykite iš kadastro duomenų.');
+    return lines;
   }
 
   /* ===== Vertikalusis planas ir sklypo sutvarkymo planas (8 priedo 2.2) ===== */
@@ -310,14 +431,15 @@
     D.kinds.site = {
       build: (p, arg, S) => siteOut(p, S),
       title: () => 'Sklypo planas',
-      num: () => 'PP-SP-01',
+      num: () => 'PP-SP-02',
       notes: (p) => siteNotes(p),
       list: () => [], // tik PP pakete (brėžinių komplektas ir DXF nekeičiami)
       scales: [500, 1000],
       sub: 'Atstumai metrais, aukščiai metrais nuo ±0,000',
     };
-    D.kinds.vert = { build: (p, arg, S) => vertOut(p, S), title: () => 'Vertikalusis planas', num: () => 'PP-SP-02', notes: (p, a, info) => vertNotes(p, info), list: () => [], scales: [200, 500, 1000], sub: 'Aukščiai metrais' };
-    D.kinds.land = { build: (p, arg, S) => landOut(p, S), title: () => 'Sklypo sutvarkymo planas', num: () => 'PP-SP-03', notes: (p, a, info) => landNotes(p, info), list: () => [], scales: [200, 500], sub: 'Plotai m²' };
+    D.kinds.situ = { build: (p, arg, S) => situOut(p, S), title: () => 'Situacijos planas', num: () => 'PP-SP-01', notes: (p, a, info) => situNotes(p, info), list: () => [], scales: [2000], sub: 'Schema be topografinio pagrindo' };
+    D.kinds.vert = { build: (p, arg, S) => vertOut(p, S), title: () => 'Vertikalusis planas', num: () => 'PP-SP-03', notes: (p, a, info) => vertNotes(p, info), list: () => [], scales: [200, 500, 1000], sub: 'Aukščiai metrais' };
+    D.kinds.land = { build: (p, arg, S) => landOut(p, S), title: () => 'Sklypo sutvarkymo planas', num: () => 'PP-SP-04', notes: (p, a, info) => landNotes(p, info), list: () => [], scales: [200, 500], sub: 'Plotai m²' };
   }
   PP.register = register;
   if (N.Drawings) register(); else document.addEventListener('DOMContentLoaded', register);
@@ -370,21 +492,24 @@
     const z0 = p.site && p.site.z0 !== '' && p.site.z0 != null && isFinite(+p.site.z0);
     const flat = !N.Terrain || !N.Terrain.isFlat || N.Terrain.isFlat(p);
     const it = (pt, name, st, r, why) => ({ pt, name, st: r && !r.length && st !== 'trūksta' ? 'trūksta' : st, ref: r || [], why: why || '' });
+    const lks = !!lksOf(p), F = fireAccess(p);
     return [
-      it('2.1', 'Dokumentų sudėties žiniaraštis', 'yra', ref('list')),
-      it('2.1', 'Bendrieji statinio rodikliai (TEP)', 'yra', ref('tep')),
-      it('2.1.3', 'Aiškinamasis raštas (2.1.3.1–14)', 'dalinai', ref('text'), 'punktų numeracija ir dalis duomenų – patikrinti'),
-      it('2.2', 'Situacijos schema M 1:1000–1:20 000', 'trūksta', null, 'architektas (REGIA / Geoportal)'),
-      it('2.2', 'Sklypo planas M 1:500–1:1000: ribos, šiaurė, atstumai, P, tvoros', 'dalinai', ref('site'), 'koordinatės – iš topografinės nuotraukos'),
-      it('2.2', 'Vertikalusis planas M 1:200–1:1000', z0 && !flat ? 'yra' : 'dalinai', ref('vert'), z0 ? (flat ? 'esamas reljefas – pagal topografinę nuotrauką' : '') : 'absoliutiniai aukščiai – kai įvestas ±0,000 aukštis'),
-      it('2.2', 'Sklypo sutvarkymo (želdinimo) planas M 1:200–1:500', 'yra', ref('land'), 'rūšys ir dangų konstrukcijos – TDP'),
-      it('2.2', 'Gaisrinių automobilių privažiavimas, hidrantai', 'dalinai', ref('text'), 'tik tekstas – hidrantai pagal tinklų planą'),
-      it('2.2', 'Lietaus vandens tvarkymo principai', 'dalinai', ref('text'), 'tik tekstas'),
-      it('2.3', 'Aukštų planai M 1:100–1:200: ašys, eksplikacija, pjūvių žymos', 'yra', ref('plan')),
-      it('2.3', 'Pjūviai', 'yra', ref('sect', 'persp')),
-      it('2.3', 'Fasadai: apdaila, spalvos, aukščiai, esama / nauja žemė, vid. altitudė, ±0,000', z0 ? 'yra' : 'dalinai', ref('elev'), z0 ? '' : 'altitudė LAS-07 – kai įvestas ±0,000 aukštis'),
-      it('2.3', 'Stogo planas su nuolydžiais', 'yra', ref('roof')),
-      it('2.3', 'Vizualizacijos', 'yra', ref('vis')),
+      it('2.1.1', 'Dokumentų sudėties žiniaraštis', 'yra', ref('list')),
+      it('2.1.2', 'Bendrieji statinio rodikliai (TEP)', 'yra', ref('tep'), '5 priedo lentelės forma – patikrinti'),
+      it('2.1.3', 'Bendrasis aiškinamasis raštas (2.1.3.1–2.1.3.14)', 'dalinai', ref('text'), 'kategorijos pagrindimas, TPD Nr. (2.1.3.14) – pildo PV'),
+      it('2.1.4–6', 'Viešinimas, pritarimai, prisijungimo sąlygos', 'trūksta', null, 'IS „Infostatyba“ duomenys – PV'),
+      it('2.2.1', 'Situacijos planas M 1:1000–1:20 000', 'dalinai', ref('situ'), 'schema M 1:2000 be topografinio pagrindo' + (lks ? '' : ', be LKS-94')),
+      it('2.2.2', 'Sklypo planas M 1:500–1:1000: ribos, šiaurė, atstumai, P, tvoros', 'dalinai', ref('site'), 'topografinis pagrindas ir koordinatės – geodezininkas'),
+      it('2.2.3', 'Vertikalusis planas M 1:200–1:1000', z0 && !flat ? 'yra' : 'dalinai', ref('vert'), z0 ? (flat ? 'esamas reljefas – pagal topografinę nuotrauką' : '') : 'absoliutiniai aukščiai – kai įvestas ±0,000 aukštis'),
+      it('2.2.4', 'Sklypo sutvarkymo (želdinimo) planas M 1:200–1:500', 'yra', ref('land'), 'rūšys ir dangų konstrukcijos – TDP'),
+      it('2.2.5', 'Specialiųjų žemės naudojimo sąlygų planas', 'trūksta', null, 'pagal NTR / TPDRIS – PV'),
+      it('2.2.6', 'Gaisrų gesinimo automobilių privažiavimas, hidrantai', F.ok === false ? 'dalinai' : 'dalinai', ref('text', 'site'), F.street ? 'atstumas ' + nf(F.dBuild, 1) + ' m' + (F.ok === false ? ' > 25 m – NEATITINKA' : ' ≤ 25 m') + '; hidrantai – tinklų planas' : 'gatvė nenustatyta'),
+      it('2.2.7', 'Lietaus vandens tvarkymo principai', 'dalinai', ref('text', 'vert'), 'principas tekste ir nuolydžiai vert. plane'),
+      it('2.3.1.1', 'Aukštų planai M 1:100–1:200: ašys, eksplikacija, pjūvių žymos', 'yra', ref('plan')),
+      it('2.3.1.11', 'Architektūriniai pjūviai', 'yra', ref('sect', 'persp')),
+      it('2.3.1.12', 'Fasadai: apdaila, spalvos, aukščiai, esama / nauja žemė, vid. altitudė, ±0,000', z0 ? 'yra' : 'dalinai', ref('elev'), z0 ? '' : 'altitudė LAS-07 – kai įvestas ±0,000 aukštis'),
+      it('2.3.1.13', 'Stogo planas su nuolydžiais', 'yra', ref('roof')),
+      it('2.3.1.14', 'Vizualizacijos', 'yra', ref('vis')),
     ];
   };
 
@@ -488,14 +613,14 @@
       const own = kind === 'plan' || kind === 'elev'; // šių lapų pastabas (eksplikaciją, apdailą) piešiame vektoriškai
       const r = D.sheetSVG(p, kind, arg, Object.assign({ S, num, title, noTitleBlock: true, noNotes: own, color: kind === 'elev' }, XO(kind)));
       const png = await L.svgToPng(r.svg, Math.round(W * PXMM), Math.round(H * PXMM), 0.86);
-      const pg = addPage(num, title, kind, S, kind === 'site' ? t('Atstumai metrais, aukščiai metrais nuo ±0,000') : kind === 'vert' ? (p.site && p.site.z0 != null && p.site.z0 !== '' ? t('Aukščiai metrais LAS-07') : t('Aukščiai metrais nuo ±0,000')) : kind === 'land' ? t('Plotai m²') : kind === 'plan' ? t('Matmenys milimetrais, plotai m²') : t('Matmenys milimetrais, aukščiai metrais nuo ±0,000'));
+      const pg = addPage(num, title, kind, S, kind === 'site' ? t('Atstumai metrais, aukščiai metrais nuo ±0,000') : kind === 'situ' ? t('Schema be topografinio pagrindo') : kind === 'vert' ? (p.site && p.site.z0 != null && p.site.z0 !== '' ? t('Aukščiai metrais LAS-07') : t('Aukščiai metrais nuo ±0,000')) : kind === 'land' ? t('Plotai m²') : kind === 'plan' ? t('Matmenys milimetrais, plotai m²') : t('Matmenys milimetrais, aukščiai metrais nuo ±0,000'));
       if (png) doc.addImage(png, 'JPEG', 0, 0, W, H, undefined, 'FAST');
       frame();
       if (extra) extra(r);
       pg.stamp();
       // testams: santrauka, kas nubraižyta (ašys, žymės, žemės profilis)
       const I = r.info || {};
-      pages[pages.length - 1].info = { axes: I.axes || null, spots: I.spots, contours: I.contours, zones: I.zones ? Object.keys(I.zones).length : undefined, gMean: I.gMean != null ? Math.round(I.gMean * 10) / 10 : undefined };
+      pages[pages.length - 1].info = { axes: I.axes || null, spots: I.spots, contours: I.contours, zones: I.zones ? Object.keys(I.zones).length : undefined, lks: I.lks ? I.lks.length : undefined, gMean: I.gMean != null ? Math.round(I.gMean * 10) / 10 : undefined };
       return r;
     }
 
@@ -595,19 +720,21 @@
     const printed = [];
     {
       const w = Writer('PP-AR', t('Aiškinamasis raštas'));
-      w.p(t('Struktūra – pagal STR 1.04.04:2017 8 priedo 2.1.3 punktą (aiškinamojo rašto turinys, punktų numeracija – patikrinti). Tekstas sugeneruotas iš modelio; architektas jį peržiūri ir papildo.'), { col: MUT, size: 2.5 });
-      w.h('1. ' + t('Bendrieji duomenys'));
+      w.p(t('Struktūra – pagal STR 1.04.04:2017 8 priedo 2.1.3 punktą (bendrasis aiškinamasis raštas; redakcija pagal 2024-07-10 įsak. Nr. D1-231, galioja nuo 2024-11-01). Skliausteliuose – 8 priedo punktai. Tekstas sugeneruotas iš modelio; architektas jį peržiūri ir papildo.'), { col: MUT, size: 2.5 });
+      w.h('1. ' + t('Statybos vieta, rūšis, paskirtis, kategorija') + ' (2.1.3.1)');
       w.kv(t('Objektas'), t('Vienbučio gyvenamojo namo statyba') + (addr ? ', ' + addr : ''));
       w.kv(t('Statybos rūšis'), t('Nauja statyba'));
       w.kv(t('Statinio paskirtis'), t('Gyvenamasis (vieno buto pastatas)'));
+      w.kv(t('Statinio kategorija'), t('neypatingasis arba nesudėtingasis – pagal STR 1.01.03:2017 kriterijus (plotas, aukštis); pagrindimą pateikia PV (patikrinti)'));
       w.kv(t('Projekto vadovas, atestato Nr.'), '__________________ (' + t('pildo PV') + ')');
       w.kv(t('Projektavimo pagrindas'), t('Žemės sklypo dokumentai, detalusis planas ar PP rengimo užduotis (jei išduota), topografinė nuotrauka – pridedama (architektas, patikrinti).'));
       w.p(t('Normatyviniai dokumentai') + ':', { b: true, gap: 0.4 });
       const refs = [...new Set(CL.filter((c) => c.status !== 'Netaikoma').flatMap((c) => [...String(c.ref).matchAll(/STR [0-9.]+:[0-9]{4}|Gaisrinės saugos pagrindiniai reikalavimai[^;)]*\)?|Bendrosios gaisrinės saugos taisyklės/g)].map((m) => m[0].trim())))].sort();
-      ['Statybos įstatymas', 'STR 1.04.04:2017 „Statinio projektavimas, projekto ekspertizė“ (8 ir 5 priedai – patikrinti)'].concat(refs).filter((v, i, a) => a.indexOf(v) === i).forEach((r) => w.p('• ' + r, { gap: 0.2 }));
+      ['Statybos įstatymas', 'STR 1.04.04:2017 „Statinio projektavimas, projekto ekspertizė“ (8 priedas; 5 priedo lentelės forma – patikrinti)', 'Gaisrinės saugos pagrindiniai reikalavimai (PAGD 2010-12-07 įsak. Nr. 1-338)'].concat(refs).filter((v, i, a) => a.indexOf(v) === i).forEach((r) => w.p('• ' + r, { gap: 0.2 }));
       w.space(1);
 
-      w.h('2. ' + t('Žemės sklypas ir jo rodikliai'));
+      w.p(t('Netaikoma vienbučiam naujai statomam namui: 2.1.3.3 (rekonstrukcija, remontas), 2.1.3.4 (keli statiniai), 2.1.3.11 (poveikio aplinkai vertinimas – neatliekamas); 2.1.3.10 – griaunamų statinių sklype nenumatyta (jei yra – papildo PV).'), { col: MUT, size: 2.5 });
+      w.h('2. ' + t('Statybos sklypas ir atitiktis teritorijų planavimo dokumentams') + ' (2.1.3.2, 2.1.3.13, 2.1.3.14)');
       w.p(t('Sklypo plotas {a} m². Gatvės pusė – {s}{g}. Žemiausia žemė prie namo – {z} m nuo ±0,000.', { a: nf(SR.plot, 1), s: DIRN[SR.street.side] || '', g: SR.street.guessed ? ' (' + t('nustatyta pagal įvažiavimą, patikrinti') + ')' : '', z: nf(SR.ground / 100, 2) }));
       const rows = N.Norms.siteInfoRows(p, (s) => '(' + s + ')').map((r) => [r[0], r[1], r[2], r[3] == null ? '–' : r[3] ? t('atitinka') : t('NEATITINKA')]);
       w.table([t('Rodiklis'), t('Projekte'), t('Riba (reglamentas / STR)'), t('Būsena')], rows, [38, 26, 38, 20], { color: (r, i) => (i === 3 && r[3] === t('NEATITINKA') ? RED : null) });
@@ -623,8 +750,9 @@
       w.p(t('Automobilių stovėjimo vietos: garaže {g}, sklype {o} (normatyvinis skaičius – pagal savivaldybės reikalavimus, patikrinti).', { g: pk.garage, o: pk.outside }));
       const near = SR.edges.filter((x) => x.d != null && x.d < 3 && x.d >= 0);
       if (near.length) w.p(t('Arčiau nei 3 m nuo sklypo ribos – reikalingas gretimo sklypo savininko rašytinis sutikimas (Statybos įstatymo 27 str. 5 d. 6 p.; patikrinti).'), { col: RED });
+      w.kv(t('Teritorijų planavimo dokumentas'), '__________________ (' + t('TPDRIS registracijos Nr. ir data – pildo PV') + ')');
 
-      w.h('3. ' + t('Architektūriniai sprendiniai'));
+      w.h('3. ' + t('Architektūriniai sprendiniai') + ' (2.1.3.7)');
       const rt = N.ROOF_TYPES[p.roof.type] || {};
       const ex = p.exterior || {};
       w.p(t('Vieno buto gyvenamasis namas, antžeminių aukštų – {f}, požeminių – {u}. Aukštis iki kraigo ~{r} m, iki karnizo ~{e} m (nuo žemiausios žemės prie namo).', { f: SR.floors, u: tep.find((r) => r.key === 'under').value, r: nf(SR.ridge, 2), e: nf(SR.eave, 2) }));
@@ -637,7 +765,7 @@
       w.kv(t('Lauko durys'), p.openings.filter((o) => o.kind === 'door' && (N.DOOR_TYPES[o.type] || {}).ext).length + ' ' + t('vnt.'));
       if (A.terrace) w.kv(t('Terasos'), nf(A.terrace, 1) + ' m²');
 
-      w.h('4. ' + t('Konstrukciniai sprendiniai'));
+      w.h('4. ' + t('Atitvarų tipai ir medžiagos') + ' (2.1.3.7.4)');
       w.kv(t('Pamatai'), (N.FOUNDATIONS || {})[ex.foundation || 'PAM-01'] || '—');
       const lay = (arr) => arr.filter((x) => x.t > 0 || x.k === 'mem').map((x) => x.n + (x.t ? ' ' + nf(x.t * 10, 0) + ' mm' : '')).join('; ');
       try { w.kv(t('Išorinė siena (iš lauko)'), lay(N.Layers.wall(p, 0))); } catch (e) { w.kv(t('Išorinė siena'), (N.STRUCTURES || {})[ex.structure] || '—'); }
@@ -647,7 +775,7 @@
       w.kv(t('Pertvaros'), ((N.PARTITIONS || {})[ex.partition] || t('Gipso kartono pertvaros')) + ' (' + p.settings.intWall + ' cm)');
       w.p(t('Konstrukcijų skaičiavimai, geologiniai tyrimai ir mazgai – TDP etape (patikrinti).'), { col: MUT, size: 2.5 });
 
-      w.h('5. ' + t('Inžineriniai sprendiniai'));
+      w.h('5. ' + t('Energinis aprūpinimas, vanduo, nuotekos') + ' (2.1.3.5)');
       const U = Object.assign({ water: 'city', sewer: 'city', solar: 0, recup: true }, p.utilities || {});
       const heat = (N.HEATING || {})[U.heat || 'INZ-02'];
       w.kv(t('Šildymas'), heat ? heat.name : '—');
@@ -657,11 +785,15 @@
       w.kv(t('Elektra'), t('pagal ESO prisijungimo sąlygas') + (+U.solar ? '; ' + t('saulės elektrinė') + ' ' + nf(+U.solar, 1) + ' kW' : ''));
       w.kv(t('Lietaus vanduo'), t('nuo stogo lietvamzdžiais į infiltracinę sistemą sklype ar tinklus (TDP; patikrinti)'));
 
-      w.h('6. ' + t('Energinis naudingumas'));
+      w.h('6. ' + t('Energinis naudingumas ir atsinaujinantys ištekliai') + ' (2.1.3.5)');
       if (E) w.p(t('Projektinė energinio naudingumo klasė {c} (C1 = {c1}; atsinaujinančios energijos dalis {r} %; šildomas plotas {a} m²). Tai projektinis įvertis pagal STR 2.01.02:2016 supaprastintą metodą; sertifikatą išduoda sertifikavimo ekspertas baigus statybą.', { c: E.cls, c1: nf(E.C1, 2), r: nf((E.renewShare || 0) * 100, 0), a: nf(E.Ah, 1) }));
       const en = CL.find((c) => c.codes.includes('energy'));
       if (en) w.p(`${en.name}: ${en.status}` + (en.items.length ? ' – ' + en.items.map((f) => f.title).join('; ') : ''));
 
+      w.h('7. ' + t('Susisiekimas ir gaisrų gesinimo automobilių privažiavimas') + ' (2.1.3.6, 2.2.6)');
+      const pk2 = parking(p), FT = fireText(p);
+      w.p(t('Įvažiavimas į sklypą – iš gatvės ({s} pusė); automobilių vietos: garaže {g}, sklype {o}. Pėsčiųjų takas – nuo gatvės iki pagrindinio įėjimo.', { s: DIRN[SR.street.side] || '—', g: pk2.garage, o: pk2.outside }));
+      FT.lines.forEach((s2, i) => w.p(s2, { col: i === 1 && FT.bad ? RED : i === 2 ? MUT : INK, size: i === 2 ? 2.5 : undefined }));
       const section = (n, title, codes, extra) => {
         w.h(n + '. ' + title);
         const rows = CL.filter((c) => c.codes.some((k) => codes.includes(k)) && c.status !== 'Netaikoma');
@@ -673,34 +805,35 @@
         });
         if (extra) extra();
       };
-      section('7', t('Gaisrinė sauga'), FIRE_CODES, () => w.p(t('Atsparumo ugniai laipsnis, gaisrinis skyrius ir evakuacija – tikslinami TDP gaisrinės saugos dalyje (patikrinti).'), { col: MUT, size: 2.5 }));
-      section('8', t('Prieinamumas'), ACCESS_CODES, () => w.p(t('Vienbučiam namui specialiųjų prieinamumo reikalavimų paprastai netaikoma, jei užsakovas nenurodo kitaip (STR 2.03.01:2019 taikymo sritis – patikrinti).'), { col: MUT, size: 2.5 }));
+      section('8', t('Gaisrinė sauga') + ' (2.1.3.8)', FIRE_CODES, () => w.p(t('Atsparumo ugniai laipsnis, gaisrinis skyrius ir evakuacija – tikslinami TDP gaisrinės saugos dalyje (patikrinti).'), { col: MUT, size: 2.5 }));
+      section('9', t('Universalus dizainas ir prieinamumas') + ' (2.1.3.9)', ACCESS_CODES, () => w.p(t('Vienbučiam namui specialiųjų prieinamumo reikalavimų paprastai netaikoma, jei užsakovas nenurodo kitaip (STR 2.03.01:2019 taikymo sritis – patikrinti).'), { col: MUT, size: 2.5 }));
       const used = new Set([...REG_CODES, ...FIRE_CODES, ...ACCESS_CODES, 'energy']);
-      w.h('9. ' + t('Visuomenės sveikatos saugos ir kiti reikalavimai'));
+      w.h('10. ' + t('Visuomenės sveikatos saugos reikalavimai') + ' (2.1.3.12)');
       CL.filter((c) => !c.codes.some((k) => used.has(k)) && c.status !== 'Netaikoma').forEach((c) => {
         w.p(`• ${c.name} – ${c.status}` + (c.items.length ? ': ' + c.items.map((f) => f.title).join('; ') : ''), { gap: 0.3, col: c.sev === 'klaida' ? RED : INK, size: 2.6 });
       });
-      w.h('10. ' + t('Sklypo sutvarkymas ir želdynai'));
+      w.h('11. ' + t('Sklypo sutvarkymas ir želdynai') + ' (2.2.4)');
       const cover = {};
       p.rooms.filter((r) => N.isOutdoor(r) && r.level <= 0 && r.pts.length >= 3).forEach((r) => { const k = (N.ROOM_TYPES[r.type] || {}).name || r.type; cover[k] = (cover[k] || 0) + N.G.absArea(r.pts) / 1e4; });
       w.p(Object.keys(cover).length ? Object.entries(cover).map(([k, v]) => `${k} ${nf(v, 1)} m²`).join('; ') + '.' : t('Dangų modelyje nėra.'));
       w.p(t('Želdynai {g} m² ({s} % sklypo). Medžių ir krūmų modelyje: {n}. Tvora: {f}.', { g: nf(SR.green, 1), s: nf(SR.greenShare * 100, 1), n: p.items.filter((it) => TREES.includes(it.cat)).length, f: ((N.FENCES || {})[(p.site || {}).fence] || { name: '—' }).name.toLowerCase() }));
-      w.h('11. ' + t('Ką dar turi atlikti architektas'));
+      w.h('12. ' + t('Ką dar turi atlikti architektas'));
       [
         t('Peržiūrėti ir pataisyti visus sprendinius, pasirašyti kaip projekto vadovas (kvalifikacinis atestatas) ir įkelti į IS „Infostatyba“.'),
         t('Gauti topografinę nuotrauką (geodezininkas, LKS-94 / LAS-07): sklypo ribų koordinatės, esamas reljefas, ±0,000 absoliutinis aukštis, esami tinklai ir želdiniai.'),
-        t('Situacijos schemą (M 1:1000–1:20 000) parengti iš REGIA / Geoportal ar topografinės nuotraukos.'),
+        t('Situacijos planą (PP-SP-01, schema M 1:2000) papildyti topografiniu pagrindu iš REGIA / Geoportal; sklypo planą pateikti ant ne senesnio kaip 3 metų topografinio plano (8 priedo 2.2.2).'),
         t('Patikrinti sklypo reglamentą pagal galiojantį detalųjį planą ar PP rengimo užduotį; specialiąsias žemės naudojimo sąlygas, paveldo apribojimus.'),
         t('Gauti prisijungimo sąlygas (ESO, vandens tiekėjas) arba spręsti gręžinį ir vietinius valymo įrenginius.'),
         t('Jei atstumas iki ribos mažesnis už normatyvinį – gauti gretimo sklypo savininko sutikimą; jei sklypas bendrosios nuosavybės – bendraturčių sutikimą.'),
         t('Geologiniai tyrimai, konstrukcijų skaičiavimai, gaisrinė sauga, energinis naudingumas – TDP dalyse; ekspertizė – kai privaloma pagal statinio kategoriją.'),
-        t('Patikrinti visus punktus, pažymėtus „patikrinti“, ir STR 1.04.04:2017 8 priedo redakciją pateikimo dieną.'),
+        t('Užpildyti 2.1.3.14 (teritorijų planavimo dokumentas), 2.1.4–2.1.6 (viešinimas, pritarimai, prisijungimo sąlygos) ir statinio kategorijos pagrindimą; patikrinti visus punktus, pažymėtus „patikrinti“.'),
       ].forEach((s, i) => w.p(`${i + 1}. ${s}`, { gap: 0.6 }));
     }
 
     /* ===== 5. Sklypo planas ===== */
     if (D) {
-      await sheet('site', 0, 'PP-SP-01', t('Sklypo planas'), [500, 1000], () => {
+      await sheet('situ', 0, 'PP-SP-01', t('Situacijos planas'), [2000]);
+      await sheet('site', 0, 'PP-SP-02', t('Sklypo planas'), [500, 1000], () => {
         // užstatymo rodiklių lentelė (tie patys skaičiai kaip normų patikroje)
         const rows = N.Norms.siteInfoRows(p, (s) => '(' + s + ')');
         let y = 24; const x = 292;
@@ -714,8 +847,8 @@
           doc.setDrawColor(...LINE); doc.setLineWidth(0.12); doc.line(x, y + 1.4, x + 114, y + 1.4); y += 4.4;
         });
       });
-      await sheet('vert', 0, 'PP-SP-02', t('Vertikalusis planas'), [200, 500, 1000]);
-      await sheet('land', 0, 'PP-SP-03', t('Sklypo sutvarkymo planas'), [200, 500]);
+      await sheet('vert', 0, 'PP-SP-03', t('Vertikalusis planas'), [200, 500, 1000]);
+      await sheet('land', 0, 'PP-SP-04', t('Sklypo sutvarkymo planas'), [200, 500]);
       /* ===== 6. Architektūra: planai, stogas, fasadai, pjūviai ===== */
       let k = 0;
       const nA = () => 'PP-A-' + String(++k).padStart(2, '0');
@@ -796,8 +929,7 @@
       const head = () => { setF(2.6, true, MUT); T(t('Žymuo'), x, y); T(t('Pavadinimas'), x + 26, y); T(t('Mastelis'), x + 150, y); T(t('Psl.'), x + 172, y); y += 2; doc.setDrawColor(...INK); doc.setLineWidth(0.25); doc.line(x, y, x + 180, y); y += 5; };
       head();
       const all = pages.map((g) => [g.num, g.title, g.scale ? '1:' + g.scale : '—', String(g.page)]).concat([
-        ['—', t('Situacijos schema M 1:1000–1:20 000 – pridedama (architektas, REGIA / Geoportal)'), '', t('trūksta')],
-        ['—', t('Topografinė nuotrauka, NTR išrašas, sklypo planas su koordinatėmis'), '', t('trūksta')],
+        ['—', t('Topografinis planas (≤ 3 m.), NTR išrašas, sklypo ribų koordinatės'), '', t('trūksta')],
         ['—', t('Detalusis planas / PP rengimo užduotis (jei yra)'), '', t('trūksta')],
       ]);
       all.forEach((r) => {

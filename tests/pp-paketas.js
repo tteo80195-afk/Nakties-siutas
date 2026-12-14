@@ -20,7 +20,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
 const CASES = [
   ['seimos-100', { cover: 10, hRidge: 5 }],
   ['su-garazu-120', { dist: 12, green: 85, line: 20 }],
-  ['kubas-160', { floors: 1, intens: 0.1, pitchMin: 30 }],
+  ['kubas-160', { floors: 1, intens: 0.1, pitchMin: 30 }, { far: 3000, lks: true }], // namas > 25 m nuo gatvės (gaisrinių privažiavimas) + LKS-94 ribų taškai
   ['mansarda-130', null, { slope: 'slope10', z0: 112.4 }], // nuolaidus sklypas su žinomu ±0,000 (LAS-07): vertikalusis planas ir fasadų žemės profilis
   ['su-rusiu', { hEave: 2.5 }, { slope: 'street' }],
 ];
@@ -49,6 +49,12 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     const r = await pg.evaluate(async ([cfg, sc]) => {
       const p = N.App.p;
       if (cfg) { p.site.reg = Object.assign({}, p.site.reg || {}, cfg); p._rev = (p._rev || 0) + 1; }
+      if (sc && sc.far) { // sklypas pailginamas gatvės link – namas toliau nuo gatvės
+        const side = N.Norms.siteReg(p).street.side; p.site.poly = null; const s = p.site, k = sc.far;
+        if (side === 'S') s.d += k; else if (side === 'N') { s.y -= k; s.d += k; } else if (side === 'E') s.w += k; else { s.x -= k; s.w += k; }
+        p._rev = (p._rev || 0) + 1;
+      }
+      if (sc && sc.lks) { const sp = N.sitePolygon(p); p.site.lks = { pts: sp.map((v) => ({ x: v[0], y: v[1], X: +(6061200 - v[1] / 100).toFixed(2), Y: +(581200 + v[0] / 100).toFixed(2) })) }; p._rev = (p._rev || 0) + 1; }
       if (sc) { if (sc.slope) { p.site.slope = sc.slope; p.site.points = N.Terrain.presetPoints(p, sc.slope); } if (sc.z0 != null) p.site.z0 = sc.z0; p._rev = (p._rev || 0) + 1; }
       const blob = await N.exportPDF(p, N.App.v3, { kind: 'pp', frames: 2, renderW: 1100 });
       const last = N.PP.last;
@@ -61,7 +67,9 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
       const reg = N.Norms.check(p).filter((f) => N.PP.REG_CODES.includes(f.code)).map((f) => ({ code: f.code, sev: f.severity, title: f.title, text: f.text }));
       const levels = A.levels.filter((l) => l.all > 0).length;
       const secs = N.Drawings.sectionsFor(p).length;
-      return { bytes: Array.from(new Uint8Array(await blob.arrayBuffer())), last, tep, reg, levels, secs, v3: !!N.App.v3 };
+      const FT = N.PP.fireText(p), sv = N.Drawings.sheetSVG(p, 'situ', 0, {}).svg, lk = N.PP.lksOf(p);
+      const situ = { label: sv.includes('Be topografinio pagrindo – papildyti iš REGIA / Geoportal'), north: />Š</.test(sv), street: sv.includes('>Gatvė<'), scale: sv.includes('1:2000'), lks: lk ? lk.length : 0, lksTxt: lk ? sv.includes(lk[0].X.toFixed(2)) : null };
+      return { bytes: Array.from(new Uint8Array(await blob.arrayBuffer())), last, tep, reg, levels, secs, v3: !!N.App.v3, fire: { lines: FT.lines, bad: FT.bad, d: FT.F.dBuild, e: FT.F.dEntr }, situ };
     }, [reg, siteCfg || null]);
     const ms = Date.now() - t0;
     const f = path.join(TMP, id + '.pdf');
@@ -72,8 +80,8 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     const kinds = L.pages.map((x) => x.kind);
     const cnt = (k) => kinds.filter((x) => x === k).length;
     const arPages = cnt('text');
-    const expect = 3 + arPages + 3 + r.levels + 1 + 4 + r.secs + (r.v3 ? 1 : 0) + Math.min(3, L.shots);
-    const compOk = pages === L.n && L.pages.length === pages && pages === expect && cnt('title') === 1 && cnt('list') === 1 && cnt('tep') === 1 && cnt('site') === 1 && cnt('vert') === 1 && cnt('land') === 1 && cnt('plan') === r.levels && cnt('roof') === 1 && cnt('elev') === 4 && cnt('sect') === r.secs && cnt('vis') >= 2;
+    const expect = 3 + arPages + 4 + r.levels + 1 + 4 + r.secs + (r.v3 ? 1 : 0) + Math.min(3, L.shots);
+    const compOk = pages === L.n && L.pages.length === pages && pages === expect && cnt('title') === 1 && cnt('list') === 1 && cnt('tep') === 1 && cnt('site') === 1 && cnt('situ') === 1 && cnt('vert') === 1 && cnt('land') === 1 && cnt('plan') === r.levels && cnt('roof') === 1 && cnt('elev') === 4 && cnt('sect') === r.secs && cnt('vis') >= 2;
     // TEP: skaičiai ir tekstas
     const tepTxt = norm(pdftext(f, L.pages.find((x) => x.kind === 'tep').page, L.pages.find((x) => x.kind === 'tep').page));
     const tepDiff = r.tep.filter((x) => x.norms !== null && !(typeof x.pdf === 'string' ? x.pdf === x.norms : Math.abs(x.pdf - x.norms) < 1e-9));
@@ -107,11 +115,15 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
       elev: P('elev').every((x) => x.info && x.info.gMean != null),
       annex: (L.annex || []).filter((a) => /^Aukštų planai/.test(a.name) || /^Sklypo sutvarkymo/.test(a.name)).every((a) => a.st === 'yra') && (!(siteCfg && siteCfg.z0 != null && sloped) || (L.annex || []).filter((a) => /^Vertikalusis|^Fasadai/.test(a.name)).every((a) => a.st === 'yra')),
     };
+    // 8 priedo 2.1.3 numeracija (patikrinta e-seimas, D1-231 redakcija), situacijos planas, gaisrinių privažiavimas
+    drawn.numbering = ['(2.1.3.1)', '(2.1.3.2, 2.1.3.13, 2.1.3.14)', '(2.1.3.5)', '(2.1.3.6, 2.2.6)', '(2.1.3.7)', '(2.1.3.8)', '(2.1.3.9)', '(2.1.3.12)'].every((h) => arTxt.includes(nd(h))) && !arTxt.includes(nd('punktų numeracija – patikrinti'));
+    drawn.situ = r.situ.label && r.situ.north && r.situ.street && r.situ.scale && P('situ').every((x) => x.scale === 2000) && (!(siteCfg && siteCfg.lks) || (r.situ.lks >= 3 && r.situ.lksTxt)) && (L.annex || []).some((a) => a.pt === '2.2.1' && a.st === 'dalinai');
+    drawn.fire = r.fire.lines.slice(0, 2).every((l) => arTxt.includes(nd(l))) && (!(siteCfg && siteCfg.far) || (r.fire.bad && r.fire.d > 25 && (L.annex || []).some((a) => a.pt === '2.2.6' && /NEATITINKA/.test(a.why)))) && (siteCfg && siteCfg.far ? true : !r.fire.bad);
     const drawnOk = Object.values(drawn).every(Boolean);
     const all = pdftext(f, 1, pages);
     const check = (all.match(/patikrinti/g) || []).length;
     const pass = compOk && !tepDiff.length && !tepMissing.length && !regMissing.length && noneOk && !noStamp.length && annexOk && menuOk && drawnOk;
-    R.push({ id, regCfg: reg, pages, size, expect, kinds: L.pages.map((x) => x.num + ' ' + x.title + (x.scale ? ' (1:' + x.scale + ')' : '')), compOk, tep: r.tep, tepDiff, tepMissing, regN: r.reg.length, reg: r.reg, regMissing, noStamp, check, ms, pass, shots: L.shots, annex: L.annex || [], annexOk, annexBad, drawn, drawnOk, siteCfg, axes: P('plan').map((x) => x.info && x.info.axes ? x.info.axes.x + '×' + x.info.axes.y : '—').join(', '), vert: P('vert').map((x) => x.info ? x.info.spots + ' žymių, ' + x.info.contours + ' horiz. atkarpų' : '—').join(''), gMean: P('elev').map((x) => x.info ? x.info.gMean : '—').join(' / ') });
+    R.push({ id, regCfg: reg, pages, size, expect, kinds: L.pages.map((x) => x.num + ' ' + x.title + (x.scale ? ' (1:' + x.scale + ')' : '')), compOk, tep: r.tep, tepDiff, tepMissing, regN: r.reg.length, reg: r.reg, regMissing, noStamp, check, ms, pass, shots: L.shots, annex: L.annex || [], annexOk, annexBad, drawn, drawnOk, siteCfg, fire: r.fire, situ: r.situ, axes: P('plan').map((x) => x.info && x.info.axes ? x.info.axes.x + '×' + x.info.axes.y : '—').join(', '), vert: P('vert').map((x) => x.info ? x.info.spots + ' žymių, ' + x.info.contours + ' horiz. atkarpų' : '—').join(''), gMean: P('elev').map((x) => x.info ? x.info.gMean : '—').join(' / ') });
     console.log(`${pass ? 'OK  ' : 'FAIL'} ${id}: ${pages} psl. (laukta ${expect}), TEP skirtumų ${tepDiff.length}, TEP nėra tekste ${tepMissing.length}, radinių ${r.reg.length} (trūksta ${regMissing.length}), be spaudo ${noStamp.length}, 8 priedas ${annexOk ? 'OK' : 'NE (' + annexBad.map((a) => a.name).join('; ') + ')'}, brėžiniai ${drawnOk ? 'OK' : 'NE ' + JSON.stringify(drawn)}, „patikrinti“ ×${check}, ${(ms / 1000).toFixed(1)} s`);
     if (!shotsDone && id === 'mansarda-130') { // nuolaidus sklypas su LAS-07 – rodo vertikalųjį planą ir žemės profilį
       shotsDone = true;
