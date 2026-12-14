@@ -14,6 +14,7 @@ Nepriklausomame vertinime 2 sritis (braižymas) – 7 balai, Cedreo – 8. Trūk
 | Skaičių taisyklė | Iki 30 – metrai, nuo 30 – centimetrai, su kableliu – metrai (`4,5` = `450`). `x`, `×`, `*` – dydžio skirtukas. Backspace taiso, **Esc atšaukia tik įvestį** (antras Esc – piešinį, kaip anksčiau). |
 | **Prisitraukimas** | Pirmenybė: kampai / galai → sienos ar kambario kraštinės **vidurys** → **statmuo** iš paskutinio taško į sieną → kraštinė → lygiavimas su kitais kampais (punktyrinės gairės) → tinklelis. Vidurys ir statmuo – tik braižant (kambarys, forma, pertvara, matavimas), kad sienų ir kampų tempimas nepasikeistų. |
 | **Žymekliai** | Prie žymeklio: kampas – kvadratas, vidurys – trikampis, statmuo – stačiojo kampo ženklas, kraštinė – kryžiukas, Shift kampas – apskritimas su laipsniais, lygiavimas – taškas. Rodoma ir prieš pirmą spustelėjimą. |
+| **Spindulys** | Prisitraukimo spindulys – ~9 px ekrane, bet **ne daugiau 30 cm** (anksčiau 12 px – mažame mastelyje ~70 cm: 3,5 m garažas „prilipdavo“ prie 4 m). Įrašyti dydžiai visada tikslūs (prisitraukia tik pradžios taškas). |
 | **Shift – kampas** | Kampas kas 15° nuo paskutinio taško (0°, 15°, 30°, 45°…), ilgis – tinkleliu. Anksčiau Shift tik išjungdavo ortogonalumą; laisvas taškas – kaip ir anksčiau, su Alt. |
 | Užuominos | `app.js` užuominos (kambarys, forma, pertvara) mini įrašymą ir Shift; EN vertimai – `i18n-en.js`. |
 
@@ -37,7 +38,7 @@ Modelis neskaičiuoja programos mokymosi (pirmo karto) laiko.
 
 ## Testai
 
-`node tests/braizymas.js` – **12/12**:
+`node tests/braizymas.js` – **14/14**:
 
 - 7 kambariai įrašytais dydžiais, 100,0 m²; durys 7/7, langai 8/8;
 - naujoko laikas 2,3 min < 15 min;
@@ -45,6 +46,7 @@ Modelis neskaičiuoja programos mokymosi (pirmo karto) laiko.
 - Shift: žymeklis 40° kryptimi → taškas 45°, rodomas laipsnių žymeklis;
 - žymekliai: kampas – `end`, kambario sienos vidurys – `mid`, statmuo į sieną – `perp` (300, 1000);
 - laisva siena ilgiu „2“ žymeklio kryptimi; tempiant įrašytas „3x2“ – kambarys į tempimo pusę;
+- mažas mastelis (0,17 px/cm): spindulys 30 cm, taškas 50 cm nuo kampo neprilimpa; įrašytas „3,5x3“ – tiksliai 350 × 300 cm;
 - konsolėje klaidų nėra.
 
 Ekrano kopijos: `braizymas-planas.png`, `braizymas-zymekliai.png`; skaičiai – `braizymas.json`.

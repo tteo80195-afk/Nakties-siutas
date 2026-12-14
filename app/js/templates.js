@@ -239,6 +239,20 @@
       light(F.r);
     },
     kids(F) {
+      if (F.CW < 300 && F.CH >= 360) {
+        // siauras kambarys (< 3 m): lova šiaurės rytų kampe, stalas pietų rytuose – prie durų (pietvakariai) lieka ≥ 60 cm
+        // laisvos vietos (baldų patikra „už durų“; durų varstymo zona ir priėjimas)
+        put(F, 'bed90', 'e', 'start');
+        const dw = Math.min(120, Math.floor((F.CW - 100) / 10) * 10);
+        if (dw >= 80) {
+          put(F, 'desk', 's', 'end', { w: dw, d: 60 });
+          put(F, 'office-chair', 'f', 0, { u: F.CW - dw / 2, v: F.CH - 95, rot: 0 });
+        }
+        const kl = Math.min(200, Math.floor((F.CH - 110 - 140) / 10) * 10);
+        if (kl >= 100) put(F, 'kids-set', 'w', 110, { w: kl, d: 45 });
+        light(F.r);
+        return;
+      }
       // lova galvūgaliu į rytinę sieną pietiniame kampe, stalas prie lango
       put(F, 'bed90', 'e', F.CH >= 330 ? 'end' : 'start');
       const setW = F.CH - 125 >= 150;
@@ -457,6 +471,15 @@
     return { top: T, cor, bottom: B };
   }
   /** Durys, langai ir baldai juostoms. avoid: [x0,x1] – koridoriaus šiaurinės pusės ruožas (laiptai). */
+  /** Laisva durų vieta kambario sienoje prie koridoriaus (absoliuti x), kai galai užimti laiptų; null – nėra. */
+  function doorFree(r, avs) {
+    const { x, w } = r._rect, dw = N.DOOR_TYPES[(r._spec && r._spec.door) || TH.intDoor].w;
+    let segs = [[x + 22, x + w - 22]];
+    avs.forEach((a) => { segs = segs.flatMap(([s0, s1]) => [[s0, Math.min(s1, a[0] - 10)], [Math.max(s0, a[1] + 10), s1]]).filter(([s0, s1]) => s1 - s0 >= dw); });
+    if (!segs.length) return null;
+    const sg = segs[0];
+    return sg[0] + dw / 2; // arčiausiai kambario pradžios
+  }
   function dressBands(b, o = {}) {
     const doW = (r) => N.DOOR_TYPES[r._spec.door || TH.intDoor].w;
     const pick = (r, isTop) => {
@@ -470,6 +493,8 @@
       const ok = (k) => avs.every((a) => iv[k][1] < a[0] - 10 || iv[k][0] > a[1] + 10);
       if (ok('start')) return 'start';
       if (ok('end')) return 'end';
+      const fx = doorFree(r, avs);
+      if (fx != null) { r._doorX = fx; return 'start'; } // durys tarp laiptų ir kambario kampo
       return 'start';
     };
     const rows = [[b.top, true], [b.bottom, false]];
@@ -495,7 +520,7 @@
           const dw = doW(r);
           // durys tame pačiame gale kaip ir rėmas
           const relStart = (isTop ? r._rect.x : r._rect.x) - s[0][0];
-          const at = end === 'start' ? relStart + 22 + dw / 2 : relStart + r._rect.w - 22 - dw / 2;
+          const at = r._doorX != null ? r._doorX - s[0][0] : end === 'start' ? relStart + 22 + dw / 2 : relStart + r._rect.w - 22 - dw / 2;
           door(b.cor, r, { at: N.clamp(at, dw / 2 + 10, L - dw / 2 - 10), type: sp.door, w: sp.doorW });
           F = frame(r, isTop ? 's' : 'n', end);
         } else F = frame(r, isTop ? 's' : 'n', 'start');
@@ -537,10 +562,12 @@
     const toX = (u) => { const a = F.pt(u - len / 2, 0)[0], b = F.pt(u + len / 2, 0)[0]; return [Math.min(a, b), Math.max(a, b)]; };
     const doorIv = (r) => { const { x, w } = r._rect, dw = N.DOOR_TYPES[(r._spec && r._spec.door) || TH.intDoor].w; return [[x + 22, x + 22 + dw], [x + w - 22 - dw, x + w - 22]]; };
     const free = (iv, sx) => iv[1] < sx[0] - 10 || iv[0] > sx[1] + 10;
+    // durys gali būti bet kur sienos dalyje šalia laiptų (dressBands: doorFree)
+    const roomOk = (r, sx) => doorFree(r, [sx]) != null;
     const ok = (u) => {
       const sx = toX(u);
       if (rooms.cor) { const { x, w } = rooms.cor._rect; if (sx[0] < x + 5 || sx[1] > x + w - 5) return false; } // laiptai – apatinio aukšto hole
-      if (!rooms.top.filter((r) => !(r._spec && (r._spec.noDoor || r._spec.via))).every((r) => doorIv(r).some((iv) => free(iv, sx)))) return false;
+      if (!rooms.top.filter((r) => !(r._spec && (r._spec.noDoor || r._spec.via))).every((r) => roomOk(r, sx))) return false;
       // platūs (sraigtiniai) laiptai užima beveik visą koridoriaus plotį – už jų neturi likti durų
       if (wide) { const ivs = rooms.all.filter((r) => !(r._spec && (r._spec.noDoor || r._spec.via))).map((r) => doorIv(r)); return ivs.every((two) => two.some((iv) => free(iv, sx) && (iv[1] < sx[0] ? true : true))) && ivs.every((two) => two.some((iv) => free(iv, sx))); }
       return true;
@@ -564,6 +591,8 @@
       const cands = N.stairFit && N.stairMinLen ? [N.stairFit(probe, P).d, N.stairMinLen(probe, P)].map((x) => Math.max(d.d, x)) : [];
       let len = old, u = null;
       for (const c of cands) { if (c > F.CW - 2 * gap) continue; const uu = stairsU(F, rooms, c, where === 'end' ? F.CW - c / 2 - gap : c / 2 + gap, false, true); if (uu != null) { len = c; u = uu; break; } }
+      // durims laisvos vietos nėra nė vienam ilgiui – kaip ir anksčiau, koridoriaus gale, bet bent trumpiausio tinkamo ilgio
+      if (u == null && cands[1] && cands[1] <= F.CW - 2 * gap) len = cands[1];
       if (u == null) u = stairsU(F, rooms, len, where === 'end' ? F.CW - len / 2 - gap : len / 2 + gap, false);
       it = put(F, cat, 'f', 0, { u, v: d.w / 2 + 2, rot: 90, level: lowerLevel, d: len > d.d ? len : 0 });
       const bb = G.bbox(G.itemPts(it, d.w, len));

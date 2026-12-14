@@ -2978,6 +2978,17 @@
   "Nuskenuokite kodą telefonu – atsidarys interaktyvi namo 3D peržiūra.": "Scan the code with a phone to open the interactive 3D view of the house.",
   "Nuorodos į 3D peržiūrą dar nėra: paskelbkite 3D peržiūrą ir įrašykite nuorodą PDF lange – čia atsiras QR kodas. 3D peržiūrą galima atsisiųsti ir kaip HTML failą (meniu → Atsisiųsti 3D peržiūrą).": "There is no 3D viewer link yet: publish the 3D viewer and enter its link in the PDF dialog – a QR code will appear here. The 3D viewer can also be downloaded as an HTML file (menu → Download 3D viewer).",
   "3D peržiūros nuoroda – QR kodui klientui (neprivaloma)": "3D viewer link – for the client QR code (optional)",
+  // Statybos leidimo paketas (ZIP) – permit-zip.js
+  "Statybos leidimo paketas (ZIP)": "Building permit package (ZIP)",
+  "Vienas ZIP: projektiniai pasiūlymai (PDF), DXF brėžiniai, IFC modelis, sąmata (Excel) ir README su kontroliniu sąrašu": "One ZIP: design proposals (PDF), DXF drawings, IFC model, estimate (Excel) and a README with the checklist",
+  "Ruošiamas statybos leidimo paketas (ZIP)…": "Preparing the building permit package (ZIP)…",
+  "Statybos leidimo paketas (ZIP) paruoštas.": "The building permit package (ZIP) is ready.",
+  "Paketo sukurti nepavyko.": "The package could not be created.",
+  "Projektiniai pasiūlymai (PDF)…": "Design proposals (PDF)…",
+  "DXF brėžiniai…": "DXF drawings…",
+  "IFC modelis…": "IFC model…",
+  "Sąmata (Excel)…": "Estimate (Excel)…",
+  "Glaudinama…": "Compressing…",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

@@ -1647,7 +1647,8 @@
         if (m === 'dup') { const c = N.clone(this.p); c.id = N.uid('p'); c.name += ' (kopija)'; c.sim = null; this.setProject(c, true); this.toast('Sukurta projekto kopija.'); }
         if (m === 'trace') $('#file').click();
         if (m === 'pdf') this.pdf();
-        if (m === 'pp') this.pdf({ kind: 'pp' }); // statybos leidimo paketas pagal STR 1.04.04 8 priedą (pdf-pp.js)
+        if (m === 'pp') this.pdf({ kind: 'pp' });
+        if (m === 'ppzip' && N.PermitZip) N.PermitZip.export(this); // SCN-05: PDF + DXF + IFC + XLSX + README (permit-zip.js) // statybos leidimo paketas pagal STR 1.04.04 8 priedą (pdf-pp.js)
         if ((m === 'glb' || m === 'obj') && N.Model3D) N.Model3D.export(this, m);
         if (m === 'viewer3d' && N.Viewer3D) N.Viewer3D.export(this); // vienas HTML failas su 3D peržiūra be interneto (viewer3d.js)
         if (m === 'ifc' && N.IFC) N.IFC.export(this);
