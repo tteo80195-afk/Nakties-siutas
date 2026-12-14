@@ -144,6 +144,17 @@
     for (let g = Math.floor((Lx == null ? c.L : Lx) / 5); g >= 10; g--) if (T[g]) return T[g].slice();
     return [];
   }
+  // PAX vidaus užpildymo tipai sekcijai (kiekiai – prielaida pagal IKEA PAX planuoklio tipinius rinkinius)
+  const PAX_FILL = {
+    rail: { name: 'skersinis + lentyna', rails: 1, shelves: 1 },
+    rail2: { name: 'du skersiniai', rails: 2, shelves: 1 },
+    shelves: { name: 'lentynos', shelves: 4 },
+    drawers: { name: 'stalčiai + skersinis', drawers: 3, rails: 1 },
+    baskets: { name: 'ištraukiami krepšiai', baskets: 3, shelves: 1 },
+    mixed: { name: 'skersinis, lentynos, krepšiai', rails: 1, shelves: 2, baskets: 2 },
+  };
+  const INT_DEF = { rail: 'rail', shelves: 'shelves', baskets: 'baskets' };
+  const paxSections = (c, frames) => frames.map((w, i) => (c.sections && PAX_FILL[c.sections[i]] ? c.sections[i] : INT_DEF[c.interior] || 'rail'));
   // Kampinė PAX (L): lape kampinės nėra – parametrinė: kampe karkasas 100 + kampinė jungtis (prielaida, tikslinama), abi kraštinės – PAX karkasai
   const PAX_CORNER_FIT = 40; // kampinės jungties ir užpildo kaina, € (prielaida – tikslinama)
   function paxResolve(c0) {
@@ -183,19 +194,25 @@
       add(C.Products.priceLine({ code: 'PF-PAX-SLIDE', qty: Math.max(2, Math.round(len / 100)), unit: 'vnt', name: 'Stumdomos durys – kaina pagal užklausą' }));
       parts.push({ code: 'PF-PAX-SLIDE', name: 'Stumdomos durys (pagal užklausą)', qty: Math.max(2, Math.round(len / 100)) });
     }
-    // vidus: skersinis + lentyna kiekviename karkase, krepšiai – pagal pasirinkimą
-    frames.forEach((w) => {
-      if (c.interior === 'baskets' && P.basket[w] != null) add(line(code('PF-PAX-B' + w, P.basket[w], 0, `KOMPLEMENT krepšys ${w}×58`, 'kat'), 2));
-      else if (c.interior === 'baskets') add(line(code('PF-PAX-B' + w, (P.basket[50] * w) / 50, 0, `KOMPLEMENT krepšys ${w}×58`, 'est'), 2));
-      add(line(code('PF-PAX-RAIL', A.rail.value, 0, 'KOMPLEMENT drabužių skersinis', 'est'), 1));
-      add(line(code('PF-PAX-SH', A.shelf.value, 0, 'KOMPLEMENT lentyna', 'est'), c.interior === 'shelves' ? 3 : 1));
+    // vidaus organizatorius kiekvienam karkasui (sekcijai): lentynos, skersiniai, stalčiai, ištraukiami krepšiai
+    const secs = paxSections(c, frames);
+    frames.forEach((w, i) => {
+      const S = PAX_FILL[secs[i]] || PAX_FILL.rail;
+      if (S.baskets) {
+        if (P.basket[w] != null) add(line(code('PF-PAX-B' + w, P.basket[w], 0, `KOMPLEMENT ištraukiamas krepšys ${w}×58`, 'kat'), S.baskets));
+        else add(line(code('PF-PAX-B' + w, (P.basket[50] * w) / 50, 0, `KOMPLEMENT ištraukiamas krepšys ${w}×58 (kaina pagal 50 cm)`, 'est'), S.baskets));
+      }
+      if (S.rails) add(line(code('PF-PAX-RAIL', A.rail.value, 0, 'KOMPLEMENT drabužių skersinis', 'est'), S.rails));
+      if (S.shelves) add(line(code('PF-PAX-SH', A.shelf.value, 0, 'KOMPLEMENT lentyna', 'est'), S.shelves));
+      if (S.drawers) add(C.Products.priceLine({ code: 'PF-PAX-DRAWER' + w, qty: S.drawers, unit: 'vnt', name: `KOMPLEMENT stalčius ${w}×58 – trūksta kainos (lape nėra)` }));
     });
     if (frames.length) add(line(code('PF-MONT-PAX-K', 0, A.labor.frame, 'PAX karkaso surinkimas ir tvirtinimas', 'est'), frames.length));
     if (nDoor) add(line(code('PF-MONT-PAX-D', 0, A.labor.door, 'PAX durų montavimas', 'est'), nDoor));
     if (corner && frames.length) add(line(code('PF-MONT-PAX-K', 0, A.labor.frame, 'PAX karkaso surinkimas ir tvirtinimas', 'est'), 1));
     const len = frames.reduce((s, w) => s + w, 0) + (corner ? dep : 0);
     const dims = corner ? { w: legA.reduce((a, w) => a + w, 0) + dep, d: legB.reduce((a, w) => a + w, 0) + dep, h: c.height, dep } : { w: len, d: c.depth + (c.door === 'sliding' ? 8 : 2), h: c.height };
-    return { sku: 'IKEA-PAX-' + (corner ? 'L-' : '') + c.door, name: `IKEA PAX ${corner ? 'kampinė ' : ''}spinta, ${c.door === 'sliding' ? 'stumdomos durys' : c.door === 'open' ? 'atvira' : c.door}`, dims, parts, lines: merge(lines), points: [], cfg: c, modules: (corner ? [{ t: 'corner', w: dep }] : []).concat(frames.map((w) => ({ t: 'frame', w }))), legs: corner ? { A: legA, B: legB } : null,
+    c.sections = secs.slice();
+    return { sections: frames.map((w, i) => ({ w, fill: secs[i], name: (PAX_FILL[secs[i]] || {}).name })), sku: 'IKEA-PAX-' + (corner ? 'L-' : '') + c.door, name: `IKEA PAX ${corner ? 'kampinė ' : ''}spinta, ${c.door === 'sliding' ? 'stumdomos durys' : c.door === 'open' ? 'atvira' : c.door}`, dims, parts, lines: merge(lines), points: [], cfg: c, modules: (corner ? [{ t: 'corner', w: dep }] : []).concat(frames.map((w) => ({ t: 'frame', w }))), legs: corner ? { A: legA, B: legB } : null,
       facts: { family: 'ikea-pax', L: c.L, len, door: c.door, ceil: c.ceil, height: c.height, depth: c.depth, frames: frames.map((w) => ({ w, allowed: F.params.frameWidths.values })), slidingMin: F.params.slidingCeilingMin.value } };
   }
 
@@ -318,7 +335,7 @@
     });
     if (F['ikea-metod']) N.ITEMS['pf-metod'] = { name: 'IKEA METOD virtuvė (konfigūruojama)', grp: 'Virtuvė', w: 300, d: 62, h: 225, model: 'kitchen', sym: 'kitchen', price: 'PF-METOD-B60x60', family: 'ikea-metod', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-metod'].params.frontColors).map(([k, v]) => [v, k]) };
     if (F['ikea-pax']) N.ITEMS['pf-pax-l'] = { name: 'IKEA PAX kampinė spinta (konfigūruojama)', grp: 'Miegamasis', w: 240, d: 200, h: 236, model: 'wardrobeL', sym: 'deskL', price: 'PF-PAX-K100x58x236', family: 'ikea-pax', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-pax'].params.doorColors).map(([k, v]) => [v, k]) };
-    if (F['ikea-pax']) N.ITEMS['pf-pax'] = { name: 'IKEA PAX spinta (konfigūruojama)', grp: 'Miegamasis', w: 200, d: 60, h: 236, model: 'wardrobe', sym: 'wardrobe', price: 'PF-PAX-K100x58x236', family: 'ikea-pax', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-pax'].params.doorColors).map(([k, v]) => [v, k]) };
+    if (F['ikea-pax']) N.ITEMS['pf-pax'] = { name: 'IKEA PAX spinta (konfigūruojama)', grp: 'Miegamasis', w: 200, d: 60, h: 236, model: 'paxSystem', sym: 'wardrobe', price: 'PF-PAX-K100x58x236', family: 'ikea-pax', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-pax'].params.doorColors).map(([k, v]) => [v, k]) };
   }
   /** Variantas → plano daiktas (matmenys iš resolve). */
   function itemFor(id, cfg, base) {
@@ -333,5 +350,5 @@
     return it;
   }
 
-  C.Families = { variants, register, ensurePrices, codes: PR, defineItems, itemFor };
+  C.Families = { variants, register, ensurePrices, codes: PR, defineItems, itemFor, PAX_FILL };
 })();
