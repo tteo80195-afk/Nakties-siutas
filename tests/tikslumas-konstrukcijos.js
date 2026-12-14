@@ -121,6 +121,22 @@ const LIB = `
   chk(t68.lim === 260 && near(t68.aw, 240, 0.5) && t68.a.length === 1 && t68.a[0] === '~2,4 m', 'T68: miegamasis 2,80 m ašimis tarp 40 cm išorinių sienų – grynasis 2,40 m < 2,6 m → „Siaura patalpa“ (buvo 2,68 m, be įspėjimo)', t68);
   chk(near(t68.bw, 268, 0.5) && t68.b.length === 0 && near(t68.cw, 254, 0.5) && t68.c.length === 1 && t68.c[0] === '~2,5 m', 'T68: tarp pertvarų 2,68 m – gerai; išorinė + pertvara 2,54 m – įspėjimas', t68);
 
+  /* ---------- T70: įėjimas – lauko durys, pasiekiamos nuo žemės ---------- */
+  const t70 = await pg.evaluate(() => {
+    const two = (doorLevel) => {
+      const p = N.newProject('T70');
+      p.levels.push({ idx: 1, height: 270, slab: 30 });
+      p.rooms.push({ id: 'h', level: 0, type: 'hall', name: 'Prieškambaris', pts: TK.R(0, 0, 1000, 800) });
+      p.rooms.push({ id: 'm', level: 1, type: 'bedroom', name: 'Miegamasis', pts: TK.R(0, 0, 1000, 800) });
+      p.openings.push({ id: 'd1', level: doorLevel, kind: 'door', type: 'ext-steel', x: 500, y: 800, w: 100, h: 210, sill: 0, hinge: 'l', flip: false });
+      return N.normalize(p);
+    };
+    const E = (p) => N.Norms.check(p).filter((f) => f.code === 'entrance').map((f) => ({ sev: f.severity, title: f.title, text: f.text }));
+    return { up: E(two(1)), ground: E(two(0)) };
+  });
+  chk(t70.up.length === 1 && t70.up[0].sev === 'klaida' && t70.up[0].title === 'Nėra įėjimo į namą' && /lauko durys yra tik 2 aukšte – jos nėra įėjimas į namą/.test(t70.up[0].text), 'T70: lauko durys tik 2 aukšte → klaida „Nėra įėjimo į namą“ (buvo – laikoma įėjimu)', t70);
+  chk(t70.ground.length === 0, 'T70: tos pačios durys 1 aukšte – įėjimas yra', t70);
+
   await b.close(); srv.close();
   const bad = out.filter((x) => !x.ok);
   out.forEach((x) => console.log((x.ok ? 'OK   ' : 'FAIL ') + x.name + (x.ok ? '' : '\n      ' + x.info)));

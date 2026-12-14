@@ -344,8 +344,12 @@
         }
       });
     });
-    const mainEntrance = extDoors.some(({ r }) => r.level >= 0 && r.type !== 'garage');
-    const mainDoor = extDoors.find(({ r }) => r.level === 0 && r.type !== 'garage') || extDoors.find(({ r }) => r.level >= 0 && r.type !== 'garage');
+    // T70: įėjimas – lauko durys, pasiekiamos nuo žemės: 1 aukšte (level 0) arba kitame aukšte, kai žemė prie durų ≤ 60 cm nuo grindų
+    // (rūsys su išėjimu į šlaitą); antro aukšto lauko durys (balkonas, terasa) – ne įėjimas
+    const fromGround = ({ x, r }) => r.type !== 'garage' && (r.level === 0 || Math.abs(entranceStep(p, x)) <= 60);
+    const entries = extDoors.filter(fromGround);
+    const mainEntrance = entries.length > 0;
+    const mainDoor = entries.find(({ r }) => r.level === 0) || entries[0];
     if (mainDoor) {
       const step = entranceStep(p, mainDoor.x);
       if (step > 2) {
@@ -354,7 +358,8 @@
           step > 30 ? `Planuokite ~${f1(ramp)} m pandusą arba žemesnį cokolį (šiltinta pamatų plokštė leidžia ~15–20 cm).` : 'Žemas slenkstis – užtenka nuožulnaus tako ar vienos pakopos.', mainDoor.r.level, mainDoor.r.id);
       }
     }
-    if (!mainEntrance) add('klaida', 'entrance', 'Nėra įėjimo į namą', 'Name nėra lauko durų į gyvenamąją dalį.', 'Įrankiu „Durys“ pridėkite lauko duris išorinėje sienoje, geriausia prieškambaryje.', 0, null, { fx: { k: 'doors' } });
+    const upDoors = extDoors.filter(({ r }) => r.type !== 'garage'); // be įėjimo – visos jos ne 1 aukšte ir nepasiekiamos nuo žemės
+    if (!mainEntrance) add('klaida', 'entrance', 'Nėra įėjimo į namą', upDoors.length ? `Name nėra lauko durų, pasiekiamų nuo žemės: lauko durys yra tik ${[...new Set(upDoors.map(({ r }) => (r.level < 0 ? 'rūsyje' : r.level + 1 + ' aukšte')))].join(', ')} – jos nėra įėjimas į namą.` : 'Name nėra lauko durų į gyvenamąją dalį.', 'Įrankiu „Durys“ pridėkite lauko duris išorinėje sienoje, geriausia prieškambaryje.', 0, null, { fx: { k: 'doors' } });
 
     // --- laiptai ir pasiekiamumas ---
     const stairs = p.items.filter((it) => (N.ITEMS[it.cat] || {}).stairs);
