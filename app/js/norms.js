@@ -448,8 +448,9 @@
     if (p.roof.exposed === 'terrace') {
       N.groundLevels(p).forEach((i) => {
         if (i === top) return;
-        const ex = N.coverRects(N.levelPolys(p, i), N.levelPolys(p, i + 1));
-        const a = ex.reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
+        // V2-E9: terasos plotas – ta pati atvira dalis kaip 3D ir sąmatoje (N.RoofGeo.exposed; be patalpų po atskirais stogais)
+        const E = N.RoofGeo && N.RoofGeo.exposed ? N.RoofGeo.exposed(p, i)[0] : null;
+        const a = E ? E.area : N.coverRects(N.levelPolys(p, i), N.levelPolys(p, i + 1)).reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
         if (a < 2) return;
         const exit = levelOpenings(p, i + 1).some((x) => x.ext && (x.o.kind === 'door' || (N.WIN_STYLES[x.o.style] || {}).floor));
         if (!exit) add('įspėjimas', 'teraccess', 'Į terasą nėra išėjimo', `Ant ${N.levelName(i).toLowerCase()} stogo yra ${f1(a)} m² terasa, bet iš ${N.levelName(i + 1).toLowerCase()} į ją neišeinama.`, 'Pridėkite lauko duris ar langą iki grindų (pvz., HST) į terasos pusę.', i + 1);
