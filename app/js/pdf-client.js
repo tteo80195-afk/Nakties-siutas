@@ -199,8 +199,8 @@
     let A = null; try { A = N.Core.areas(p); } catch (e) {}
     const levels = p.levels.map((l) => l.idx).filter((i) => p.rooms.some((r) => r.level === i && !N.isOutdoor(r) && r.pts.length >= 3)).sort((a, b) => a - b);
     // T33: vienas kainos šaltinis – bazinė kaina (sąmata) + pavadinti priedai = statybos kaina; P50 / P90 – simuliacija (core/price-summary.js)
-    const PS = N.Price ? N.Price.summary(p, pro && opts.offer !== 'cost' ? { est, cp } : { est }) : { base: Math.round(cp(est.total)), adds: [], addSum: 0, total: Math.round(cp(est.total)), p50: null, p90: null, unc: null };
-    const E = (v) => N.fmtMoney(v);
+    const PS = N.Price ? N.Price.summary(p, pro && opts.offer !== 'cost' ? { est, cp } : { est }) : { base: cp(est.total), adds: [], addSum: 0, total: cp(est.total), p50: null, p90: null, unc: null };
+    const E = (v) => N.Core.money(v, 'doc');
     const naud = A ? A.naud : est.net;
     const nRooms = p.rooms.filter((r) => !N.isOutdoor(r) && ['living', 'bedroom', 'kids', 'office'].includes(r.type)).length;
     const page = (title, sub) => {
@@ -372,7 +372,7 @@
       N.Price ? N.Price.eqText(PS) : '',
       PS.p50 != null ? t('Su rizikomis ({n} scenarijų):', { n: PS.n }) : '',
       PS.p50 != null ? 'P50 ' + E(PS.p50) + ' · P90 ' + E(PS.p90) : '',
-      t('Bazinė kaina ≈ {k} €/m² naudingojo ploto', { k: N.fmtN(Math.round(PS.base / Math.max(1, naud) / 10) * 10, 0) }),
+      t('≈ {k} €/m² naudingojo ploto', { k: N.fmtN(Math.round(PS.total / Math.max(1, naud) / 10) * 10, 0) }),
       // trukmė – tas pats šaltinis kaip sąmatoje ir „Statybos“ skiltyje (Monte Karlo P50 / P90, simui.js)
       ((fc) => (fc ? t('Trukmė {d}', { d: N.durText(fc, true) }) : t('Trukmė ≈ {m} mėn.', { m: N.fmtMonths(est.stages.reduce((s, x) => s + x.days, 0) / 21) })))(N.buildForecast && N.buildForecast(p, est)),
     ].filter(Boolean);
@@ -381,7 +381,7 @@
     setF(8, false, MUT);
     let ny = by + bh + 7 * K;
     const para = (s) => { doc.splitTextToSize(clean(s), bw).forEach((ln) => { doc.text(ln, bx, ny); ny += 4.2 * FK; }); ny += 1.2 * K; };
-    if (PS.adds.length) para(t('Priedai prie bazinės kainos:') + ' ' + PS.adds.map((a) => (a.amount < 0 ? '− ' : '+ ') + a.name + ' ' + E(Math.abs(a.amount))).join('; ') + '.');
+    if (PS.adds.length) para(t('Priedai pagal statybų grafiką (sąmatos etapas):') + ' ' + PS.adds.map((a) => (a.amount < 0 ? '− ' : '+ ') + a.name + ' ' + E(Math.abs(a.amount))).join('; ') + '.');
     if (N.Price && PS.unc) para(N.Price.uncText(PS) + '.');
     para(t('Kaina apima statybos darbus ir medžiagas iki pasirinktos baigtumo stadijos pagal dabartinius projekto pasirinkimus. Sklypo paruošimas, prisijungimai prie tinklų ir baldai įvertinami atskirai. Tiksli kaina – pagal sąmatą.'));
 
