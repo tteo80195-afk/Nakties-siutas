@@ -272,6 +272,7 @@ function dataChecks() {
     N.LS.set('nk-p-' + v1.id, v1);
     N.LS.set('nk-index', [{ id: v1.id, name: v1.name, updated: v1.updated, json: null }]);
     N.LS.set('nk-last', v1.id);
+    localStorage.setItem('__v1', JSON.stringify(v1)); // atskaitai po perkrovimo (tas pats kodas – lygiagretūs agentai keičia failus)
     return { est, rooms: v1.rooms.length, hasSchema: 'schema' in v1 || 'wallProps' in v1 };
   });
   errs.length = 0;
@@ -280,11 +281,12 @@ function dataChecks() {
   await pg.waitForTimeout(800);
   const opened = await pg.evaluate(() => {
     const p = N.App.p, ids = p.rooms.map((r) => r.id);
-    return { id: p.id, schema: p.schema, wp: typeof p.wallProps, rooms: p.rooms.length, uniq: new Set(ids).size === ids.length && ids.every(Boolean), est: N.estimate(p).total, valid: N.Core.validate(p).ok, keys: N.Core.walls.keys(p).length };
+    const ref = N.estimate(N.normalize(JSON.parse(localStorage.getItem('__v1')))).total;
+    return { id: p.id, schema: p.schema, wp: typeof p.wallProps, rooms: p.rooms.length, uniq: new Set(ids).size === ids.length && ids.every(Boolean), est: N.estimate(p).total, ref, valid: N.Core.validate(p).ok, keys: N.Core.walls.keys(p).length };
   });
   chk(!prep.hasSchema && opened.id === 'p-senas-v1' && opened.rooms === prep.rooms && opened.valid, `v1 projektas (be schema, be wallProps) atsidarė: ${opened.rooms} patalpos, schema ${opened.schema}, validate ok, ${opened.keys} sienų raktai`);
   chk(opened.uniq, 'kambarys be id ir pasikartojantis id gavo unikalius id');
-  chk(Math.abs(opened.est - prep.est) < 0.005, `sąmata tokia pati kaip v1: ${prep.est.toFixed(2)} → ${opened.est.toFixed(2)} €`);
+  chk(Math.abs(opened.est - opened.ref) < 0.005, `sąmata tokia pati kaip v1 projekto: ${opened.ref.toFixed(2)} → ${opened.est.toFixed(2)} € (prieš perkrovimą ${prep.est.toFixed(2)} €)`);
   const saved = await pg.evaluate(async () => {
     const A = N.App, id = A.p.id;
     A.p.rooms[0].name = 'Po migracijos'; A.commit();

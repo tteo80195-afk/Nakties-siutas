@@ -45,7 +45,6 @@
 
   /** Generatoriai pagal rūšį: (p, o, D) → THREE.Object3D. D – išvesti kiekiai (core/site.js derive). */
   const GEN = {
-    plant: (p, o) => item(p, o, o.cfg.cat || 'tree'),
     light: (p, o) => item(p, o, o.cfg.cat || 'lamp-out'),
     furniture: (p, o) => item(p, o, o.cfg.cat || 'bench'),
     lawn: (p, o) => flat(p, o, 0.02, mat(COL.lawn)),
@@ -102,13 +101,96 @@
     return g;
   }
 
+  /* ---- Augalai: InstancedMesh pagal rūšį ir spalvą; laiko slankiklis keičia tik matricas (Modulis B: 200 augalų ≤ 100 ms) ---- */
+  const LEAF = (m) => { const c = m.color; return c && c.g > c.r * 1.05 && c.g > c.b * 1.05; };
+  const SEASON = { spring: 0x9ccc65, summer: null, autumn: 0xd08a2e, winter: null };
+  /** Laisvų augalų grupės: viena InstancedMesh kiekvienai šablono daliai; plants[i] – { o, x, y, rot, H, W } (brandus dydis). */
+  function buildPlants(view, D) {
+    const p = view.p, groups = new Map(), out = [];
+    D.objs.filter((o) => !o.linked && o.kind === 'plant').forEach((o) => {
+      const cat = o.cfg.cat || 'tree', col = o.cfg.color || '';
+      const k = cat + '|' + col;
+      if (!groups.has(k)) groups.set(k, { cat, col, list: [] });
+      groups.get(k).list.push(o);
+    });
+    groups.forEach((g) => {
+      const c = (N.ITEMS || {})[g.cat] || {};
+      const tw = c.w || 200, th = c.h || 300;
+      const tpl = N.item3D ? N.item3D({ id: 'tpl-' + g.cat, cat: g.cat, w: tw, d: tw, h: th, color: g.col || undefined }) : null;
+      if (!tpl) return;
+      tpl.updateMatrixWorld(true);
+      const parts = [];
+      tpl.traverse((m) => { if (m.isMesh) parts.push(m); });
+      const n = g.list.length;
+      const meshes = parts.map((m) => {
+        const mat = m.material.clone(); mat.userData.cached = true; mat.userData.leaf = LEAF(m.material); mat.userData.baseColor = m.material.color ? m.material.color.getHex() : null;
+        const im = new T.InstancedMesh(m.geometry, mat, n);
+        im.castShadow = true; im.receiveShadow = true;
+        im.userData.local = m.matrixWorld.clone();
+        Object.assign(im.userData, { stage: 'landscape', level: 0, part: 'siteobj', sitePlants: true });
+        view.root.add(im);
+        return im;
+      });
+      const plants = g.list.map((o) => ({ o, x: o.geom.pts[0][0], y: o.geom.pts[0][1], rot: o.cfg.rot || 0, deciduous: !!(N.Core.site.plantSpec(o).species || {}).deciduous, gz: M(ground(p, o.geom.pts[0][0], o.geom.pts[0][1])) }));
+      out.push({ tw, th, meshes, plants });
+    });
+    view._sitePlants = out;
+    return out.reduce((t, g) => t + g.plants.length, 0);
+  }
+  const _m = new T.Matrix4(), _q = new T.Quaternion(), _s = new T.Vector3(), _p = new T.Vector3(), _y = new T.Vector3(0, 1, 0);
+  /** Laiko slankiklis: augalų dydžiai pagal p.site.time.year (laisvi – InstancedMesh matricos, susieti v1 daiktai – mastelis) ir sezonas. */
+  function setTime(view) {
+    const p = view.p;
+    if (!p || !N.Core || !N.Core.site) return 0;
+    const S = N.Core.site, t0 = performance.now(), season = S.seasonOf(p);
+    let n = 0;
+    (view._sitePlants || []).forEach((g) => {
+      const winterHide = season === 'winter';
+      g.plants.forEach((pl, i) => {
+        const d = S.plantDims(p, pl.o);
+        _s.set(d.w / g.tw, d.h / g.th, d.w / g.tw);
+        _p.set(M(pl.x), pl.gz, M(pl.y));
+        _q.setFromAxisAngle(_y, -(pl.rot * Math.PI) / 180);
+        _m.compose(_p, _q, _s);
+        g.meshes.forEach((im) => { const mm = _m.clone().multiply(im.userData.local); if (winterHide && pl.deciduous && im.material.userData.leaf) mm.scale(_s.set(0, 0, 0)); im.setMatrixAt(i, mm); });
+        n++;
+      });
+      g.meshes.forEach((im) => {
+        im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere && im.computeBoundingSphere();
+        const mt = im.material;
+        if (mt.userData.leaf && mt.color) { const sc = SEASON[season]; mt.color.setHex(sc != null ? sc : mt.userData.baseColor); }
+      });
+    });
+    // susieti v1 augalai (d-furn.js): grupė arba InstancedMesh matrica mastelyje (nubraižytas dydis = brandus)
+    const ctx = view.ctx || {};
+    if (ctx.pick) {
+      const idx = view._instIdx || (view._instIdx = (() => { const m = new Map(); view.root.children.forEach((o) => { if (o.isInstancedMesh && o.userData.instIds) o.userData.instIds.forEach((id, k) => { if (!m.has(id)) m.set(id, []); m.get(id).push([o, k]); }); }); return m; })());
+      S.objects(p).filter((o) => o.linked && o.kind === 'plant' && o.item).forEach((o) => {
+        const sc = S.plantDims(p, o).scale, grp = ctx.pick.get(o.item.id);
+        const ims = idx.get(o.item.id);
+        if (ims && ims.length) ims.forEach(([im, k]) => {
+          if (!im.userData.orig) im.userData.orig = [];
+          if (!im.userData.orig[k]) { const b = new T.Matrix4(); im.getMatrixAt(k, b); im.userData.orig[k] = b; }
+          im.setMatrixAt(k, im.userData.orig[k].clone().multiply(_m.makeScale(sc, sc, sc)));
+          im.instanceMatrix.needsUpdate = true;
+        });
+        else if (grp) grp.scale.setScalar(sc);
+        n++;
+      });
+    }
+    view.dirty = true;
+    view.siteTimeMs = performance.now() - t0;
+    return n;
+  }
+
   /** Laisvi aplinkos objektai į sceną. Grąžina sukurtų objektų skaičių (testams). */
   function buildSiteObjects(view) {
     const p = view.p;
+    view._instIdx = null; view._sitePlants = [];
     if (!p || !N.Core || !N.Core.site) return 0;
     const D = N.Core.site.derive(p);
-    let n = 0;
-    D.objs.filter((o) => !o.linked).forEach((o) => {
+    let n = buildPlants(view, D);
+    D.objs.filter((o) => !o.linked && o.kind !== 'plant').forEach((o) => {
       const fn = GEN[o.kind];
       if (!fn) return;
       try {
@@ -125,8 +207,13 @@
   }
   P.rebuild = function (...a) {
     const r = _rebuild.apply(this, a);
-    try { if (buildSiteObjects(this)) { this._updateVisibility(); this.dirty = true; } } catch (e) { console.error('3D aplinka', e); }
+    try {
+      const n = buildSiteObjects(this);
+      if (n || N.Core.site.yearOf(this.p) != null) setTime(this);
+      if (n) this._updateVisibility();
+      this.dirty = true;
+    } catch (e) { console.error('3D aplinka', e); }
     return r;
   };
-  N.Site3D = { GEN, build: buildSiteObjects };
+  N.Site3D = { GEN, build: buildSiteObjects, setTime };
 })();

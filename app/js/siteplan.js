@@ -94,10 +94,18 @@
       out.push(A, B);
       for (let i = 0; i < poly.length; i++) { const j = (i + 1) % poly.length; out.push([A[i], A[j], B[j], B[i]]); }
     };
-    (p.items || []).forEach((it) => {
+    // V2-E8 (Modulis B): augalų šešėliai pagal rodomus metus (core/site.js plantDims); laisvi augalai (p.site.objects) – kaip daiktai
+    const SITE = N.Core && N.Core.site;
+    const plantObjs = SITE ? SITE.objects(p).filter((o) => o.kind === 'plant') : [];
+    const byItem = new Map(plantObjs.filter((o) => o.item).map((o) => [o.item.id, o]));
+    const casters = (p.items || []).slice();
+    plantObjs.filter((o) => !o.linked).forEach((o) => casters.push({ id: o.id, cat: o.cfg.cat || 'tree', x: o.geom.pts[0][0], y: o.geom.pts[0][1], level: 0, _site: o }));
+    casters.forEach((it) => {
       const c = N.ITEMS[it.cat];
       if (!c || !c.outdoor || (it.level || 0) !== 0) return;
-      const d = N.itemDims(it);
+      let d = N.itemDims(it);
+      const so = it._site || byItem.get(it.id);
+      if (so && SITE) { const g = SITE.plantDims(p, so); d = { w: g.w, d: g.w, h: g.h }; }
       if (d.h < 35) return;
       const ctr = [it.x, it.y], r = Math.max(d.w, d.d) / 2;
       const model = c.model || '';

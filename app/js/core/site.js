@@ -183,6 +183,185 @@
     return res;
   }
 
+  /** Objekto pėdsakas (poligonas cm): poligonai – patys, baldai ir kiti taškiniai – katalogo stačiakampis, linijos – juosta. */
+  function footprint(o) {
+    if (o.geom.t === 'polygon') return o.geom.pts;
+    const c = (N.ITEMS || {})[o.item ? o.item.cat : o.cfg.cat] || {};
+    if (o.geom.t === 'point') {
+      const it = o.item || { x: o.geom.pts[0][0], y: o.geom.pts[0][1], rot: o.cfg.rot || 0 }, dm = o.dm || { w: o.cfg.w || c.w || 50, d: o.cfg.d || c.d || 50 };
+      return itemRect(it, dm).poly;
+    }
+    const a = o.geom.pts[0], b = o.geom.pts[o.geom.pts.length - 1], L2 = G().dist(a, b) || 1, w = o.kind === 'hedge' ? 70 : 20;
+    const n = [(-(b[1] - a[1]) / L2) * (w / 2), ((b[0] - a[0]) / L2) * (w / 2)];
+    return [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]];
+  }
+  /** Dviejų poligonų sankirtos plotas, m² (taškų tinklelis ≤ 10 cm; kraštinės, lygiuotos su 10 cm tinkleliu, skaičiuojamos tiksliai). */
+  function overlap(A, B) {
+    const ba = G().bbox(A), bb = G().bbox(B);
+    const x0 = Math.max(ba.x0, bb.x0), x1 = Math.min(ba.x1, bb.x1), y0 = Math.max(ba.y0, bb.y0), y1 = Math.min(ba.y1, bb.y1);
+    if (x1 <= x0 || y1 <= y0) return 0;
+    let st = 10;
+    while (((x1 - x0) / st) * ((y1 - y0) / st) > 60000) st *= 2;
+    let n = 0;
+    for (let x = x0 + st / 2; x < x1; x += st) for (let y = y0 + st / 2; y < y1; y += st) if (G().inPoly([x, y], A) && G().inPoly([x, y], B)) n++;
+    return (n * st * st) / 1e4;
+  }
+
+  /* ---------- Augalų biblioteka ir augimas (Modulis B) ----------
+     Aukštis po t metų – logistinė kreivė h(t) = H / (1 + (H / h0 − 1) · e^(−r·t)), r = ln((H / h0 − 1) / (1 / 0,95 − 1)) / Y:
+     h(0) = h0 (sodinimo aukštis), h(Y) = 0,95 · H (subrendęs), monotoniška. Lajos plotis auga proporcingai aukščiui: w(t) = W · h(t) / H.
+     Dydžiai cm; Y – metai iki 95 % brandos; crown – brandaus lajos pločio ir aukščio santykis (prielaida – tikslinama). */
+  const PLANTS = {
+    liepa: { name: 'Liepa', cat: 'tree', plantH: 220, matureH: 2000, crown: 0.6, years: 40, deciduous: true },
+    klevas: { name: 'Klevas', cat: 'tree', plantH: 200, matureH: 1500, crown: 0.7, years: 30, deciduous: true },
+    berzas: { name: 'Beržas', cat: 'birch', plantH: 250, matureH: 1800, crown: 0.4, years: 25, deciduous: true },
+    pusis: { name: 'Pušis', cat: 'pine', plantH: 300, matureH: 2000, crown: 0.4, years: 40 },
+    egle: { name: 'Eglė', cat: 'conifer', plantH: 150, matureH: 2500, crown: 0.35, years: 40 },
+    tuja: { name: 'Tuja „Smaragd“', cat: 'thuja', plantH: 120, matureH: 400, crown: 0.3, years: 15 },
+    obelis: { name: 'Obelis', cat: 'tree-small', plantH: 180, matureH: 500, crown: 0.9, years: 15, deciduous: true },
+    alyva: { name: 'Alyva', cat: 'lilac', plantH: 80, matureH: 350, crown: 0.8, years: 10, deciduous: true },
+    hortenzija: { name: 'Šluotelinė hortenzija', cat: 'bush', plantH: 40, matureH: 180, crown: 1.0, years: 5, deciduous: true },
+    gyvatvore: { name: 'Gyvatvorė (tujos)', cat: 'hedge', plantH: 110, matureH: 200, crown: 0.35, years: 8 },
+  };
+  const SPECIES_OF_CAT = { tree: 'liepa', 'tree-small': 'obelis', birch: 'berzas', pine: 'pusis', conifer: 'egle', thuja: 'tuja', lilac: 'alyva', bush: 'hortenzija', hedge: 'gyvatvore', 'flowerpot-out': 'hortenzija' };
+  /** Aukštis (cm) po t metų. */
+  function growH(h0, H, Y, t) {
+    if (!(H > 0)) return h0;
+    if (!(h0 > 0) || h0 >= 0.95 * H) { const a = Math.min(h0 || 0, H); return t <= 0 ? a : Math.max(a, 0.95 * H); }
+    const r = Math.log((H / h0 - 1) / (1 / 0.95 - 1)) / Math.max(0.1, Y);
+    return H / (1 + (H / h0 - 1) * Math.exp(-r * Math.max(0, t)));
+  }
+  /** Projekto rodomi metai: p.site.time.year (0–20) arba null – „kaip nubraižyta“ (brandūs augalai). */
+  const yearOf = (p) => { const t = p && p.site && p.site.time; return t && t.year != null && isFinite(+t.year) ? +t.year : null; };
+  const seasonOf = (p) => (p && p.site && p.site.time && p.site.time.season) || 'summer';
+  /** Augalo parametrai: { species, h0, H, W, Y }. o – aplinkos objektas (susietas su daiktu arba laisvas). Susieto daikto nubraižytas dydis – brandus. */
+  function plantSpec(o) {
+    const cat = o.item ? o.item.cat : o.cfg.cat;
+    const sp = PLANTS[(o.cfg && o.cfg.species) || SPECIES_OF_CAT[cat]] || null;
+    if (o.item) {
+      const dm = o.dm || (N.itemDims ? N.itemDims(o.item) : { w: o.item.w, h: o.item.h });
+      const H = dm.h || (sp ? sp.matureH : 300);
+      return { species: sp, H, W: dm.w || H * 0.6, h0: Math.min(sp ? sp.plantH : H * 0.3, H * 0.9), Y: sp ? sp.years : 15 };
+    }
+    const c = (N.ITEMS || {})[cat] || {}, H = o.cfg.matureH || (sp ? sp.matureH : c.h || 300);
+    return { species: sp, H, W: o.cfg.matureW || (sp ? sp.crown * H : c.w || H * 0.6), h0: o.cfg.plantH || (sp ? sp.plantH : H * 0.3), Y: o.cfg.years || (sp ? sp.years : 15) };
+  }
+  /** Augalo dydis rodomais (arba nurodytais) metais: { h, w, scale } – scale santykis su nubraižytu (brandžiu) dydžiu. */
+  function plantDims(p, o, year) {
+    const S = plantSpec(o), y = year !== undefined ? year : yearOf(p);
+    const h = y == null ? S.H : growH(S.h0, S.H, S.Y, y);
+    return { h, w: (S.W * h) / S.H, scale: h / S.H, species: S.species };
+  }
+
+  /* ---------- Nuolydžiai ir vandens nubėgimas (Modulis B) ----------
+     Tinklelis 50 cm (didelio sklypo – stambesnis, ≤ 40 000 langelių), aukštis – N.Terrain.ground (arba opt.h(x, y) cm sintetiniams reljefams).
+     Kryptis D8: stačiausio nuolydžio kaimynas; lokalūs minimumai, kurių sritis neliečia sklypo krašto, – balos; langelis ≤ 1 m nuo namo,
+     kurio srautas artėja prie sienos (arba stovi prie jos), – „srautas į pamatą“. Kiekis – racionalusis metodas Q = C · i · A
+     (i – projektinis lietaus intensyvumas, l/(s·ha), numatyta 130 – prielaida; C pagal dangą). Lietvamzdžiai – N.Core.facade.downpipes(p) (Modulis C), jei yra. */
+  const RUNOFF_C = { roof: 0.9, paving: 0.8, gravel: 0.5, deck: 0.7, lawn: 0.15, bed: 0.2, pool: 1.0 };
+  const RAIN_I = 130;
+  function water(p, opt) {
+    opt = opt || {};
+    const site = opt.poly || (N.sitePolygon ? N.sitePolygon(p) : G().rectPts(p.site.x, p.site.y, p.site.w, p.site.d));
+    const bb = G().bbox(site);
+    let cell = opt.cell || 50;
+    while ((bb.w / cell) * (bb.h / cell) > 40000) cell *= 2;
+    const cols = Math.max(2, Math.ceil(bb.w / cell)), rows = Math.max(2, Math.ceil(bb.h / cell));
+    const hf = opt.h || ((x, y) => { try { const g = N.Terrain.ground(p, x, y); return isFinite(g) ? g : 0; } catch (e) { return 0; } });
+    const house = opt.house !== undefined ? opt.house : (p.rooms || []).filter((r) => (r.level || 0) === (N.groundLevels ? N.groundLevels(p)[0] || 0 : 0) && !N.isOutdoor(r) && r.pts && r.pts.length >= 3).map((r) => r.pts);
+    const n = cols * rows, z = new Float32Array(n), st = new Uint8Array(n); // st: 0 – laisvas, 1 – už sklypo, 2 – namas
+    const cx = (i) => bb.x0 + ((i % cols) + 0.5) * cell, cy = (i) => bb.y0 + (Math.floor(i / cols) + 0.5) * cell;
+    const distHouse = (q) => {
+      let d = Infinity;
+      for (const P of house) { if (G().inPoly(q, P)) return -1; for (let k = 0; k < P.length; k++) d = Math.min(d, G().proj(P[k], P[(k + 1) % P.length], q).d); }
+      return d;
+    };
+    const dH = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const q = [cx(i), cy(i)];
+      if (!G().inPoly(q, site)) { st[i] = 1; z[i] = NaN; dH[i] = Infinity; continue; }
+      const d = house.length ? distHouse(q) : Infinity;
+      dH[i] = d;
+      if (d < 0) { st[i] = 2; z[i] = NaN; continue; }
+      z[i] = hf(q[0], q[1]);
+    }
+    const NB = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    const dir = new Int32Array(n).fill(-1), edge = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (st[i]) continue;
+      const c = i % cols, r = Math.floor(i / cols);
+      let best = -1, bs = 0;
+      NB.forEach(([dx, dy]) => {
+        const c2 = c + dx, r2_ = r + dy;
+        if (c2 < 0 || r2_ < 0 || c2 >= cols || r2_ >= rows) { edge[i] = 1; return; }
+        const j = r2_ * cols + c2;
+        if (st[j] === 1) { edge[i] = 1; return; }
+        if (st[j] === 2) return;
+        const s2 = (z[i] - z[j]) / (Math.hypot(dx, dy) * cell);
+        if (s2 > bs + 1e-9) { bs = s2; best = j; }
+      });
+      dir[i] = best;
+    }
+    // balos: minimumų sritys (vienodas aukštis ±0,5 cm), neliečiančios sklypo krašto
+    const seen = new Uint8Array(n), ponds = [];
+    for (let i = 0; i < n; i++) {
+      if (st[i] || dir[i] >= 0 || seen[i]) continue;
+      const comp = [i], zi = z[i];
+      seen[i] = 1;
+      let touches = false;
+      for (let k = 0; k < comp.length; k++) {
+        const a = comp[k], c = a % cols, r = Math.floor(a / cols);
+        if (edge[a]) touches = true;
+        NB.forEach(([dx, dy]) => { const c2 = c + dx, r2_ = r + dy; if (c2 < 0 || r2_ < 0 || c2 >= cols || r2_ >= rows) return; const j = r2_ * cols + c2; if (!st[j] && !seen[j] && dir[j] < 0 && Math.abs(z[j] - zi) <= 0.5) { seen[j] = 1; comp.push(j); } });
+      }
+      if (touches) continue;
+      const x = comp.reduce((t, a) => t + cx(a), 0) / comp.length, y = comp.reduce((t, a) => t + cy(a), 0) / comp.length;
+      ponds.push({ x, y, cells: comp.length, area: r2((comp.length * cell * cell) / 1e4), z: zi, nearHouse: comp.some((a) => dH[a] <= 100) });
+    }
+    // srautas į pamatą: 1 m juostos langeliai, kurių srautas artėja prie namo arba stovi prie sienos
+    const band = [], toHouse = [];
+    if (house.length) for (let i = 0; i < n; i++) {
+      if (st[i] || !(dH[i] <= 100)) continue;
+      band.push(i);
+      const j = dir[i];
+      if (j >= 0 ? dH[j] < dH[i] - 1 : !edge[i] && dH[i] <= cell * 1.5) toHouse.push(i);
+    }
+    const findings = [];
+    ponds.forEach((pd) => findings.push({ code: 'pond', text: `Galima bala ~${nf(pd.area, 1)} m²${pd.nearHouse ? ' prie pamato' : ''}`, at: [pd.x, pd.y], fixes: ['nuolydis (pakelti gruntą)', 'drenažas arba įgilinimas', 'lietaus talpa (APL-50)'] }));
+    if (toHouse.length >= 3) {
+      const x = toHouse.reduce((t, a) => t + cx(a), 0) / toHouse.length, y = toHouse.reduce((t, a) => t + cy(a), 0) / toHouse.length;
+      findings.push({ code: 'foundation', text: `srautas į pamatą: ${toHouse.length} iš ${band.length} langelių 1 m juostoje nuteka link sienos`, at: [x, y], cells: toHouse.length, fixes: ['nuolydis ≥ 2 % nuo pamato 1,5 m ruože', 'linijinis latakas', 'lietaus talpa (APL-50)'] });
+    }
+    // rodyklės (retinamos iki ~600)
+    const every = Math.max(1, Math.round(Math.sqrt(n / 600))), arrows = [];
+    for (let r = 0; r < rows; r += every) for (let c = 0; c < cols; c += every) {
+      const i = r * cols + c, j = dir[i];
+      if (j < 0) continue;
+      const a = [cx(i), cy(i)], b = [cx(j), cy(j)];
+      arrows.push({ a, b: [a[0] + (b[0] - a[0]) * 0.8, a[1] + (b[1] - a[1]) * 0.8], dz: z[j] - z[i] });
+    }
+    // baseinai ir srautas Q = C · i · A
+    const i_ = opt.i || RAIN_I, catchments = [];
+    const Q = (C, A) => (C * i_ * A) / 1e4;
+    const roofA = house.reduce((t, P) => t + G().absArea(P) / 1e4, 0);
+    if (roofA > 0) catchments.push({ id: 'roof', kind: 'roof', name: 'Stogas', C: RUNOFF_C.roof, A: r2(roofA), Q: Q(RUNOFF_C.roof, roofA) });
+    let objs = [];
+    try { objs = opt.objs || derive(p).objs; } catch (e) { objs = []; }
+    objs.filter((o) => o.geom.t === 'polygon' && o.q).forEach((o) => {
+      const gravel = o.kind === 'paving' && (o.cfg.base === 'gravel');
+      const C = o.cfg.C != null ? o.cfg.C : gravel ? RUNOFF_C.gravel : RUNOFF_C[o.kind] != null ? RUNOFF_C[o.kind] : 0.5;
+      const A = o.q.area || 0;
+      if (A > 0) catchments.push({ id: o.id, kind: gravel ? 'gravel' : o.kind, name: o.room ? o.room.name || (N.ROOM_TYPES[o.room.type] || {}).name : (o.cfg && o.cfg.rest ? 'Likusi veja' : (KINDS[o.kind] || {}).name), C, A, Q: Q(C, A) });
+    });
+    let dps = [];
+    try { const F = C.facade && C.facade.downpipes ? C.facade.downpipes(p) : null; if (Array.isArray(F)) dps = F.map((d) => (Array.isArray(d) ? { x: d[0], y: d[1] } : { x: d.x, y: d.y, id: d.id })).filter((d) => isFinite(d.x) && isFinite(d.y)); } catch (e) { dps = []; }
+    const dpFrom = dps.length ? 'facade' : 'corners';
+    if (!dps.length && house.length) { const hb = G().bbox(house.flat()); dps = [[hb.x0, hb.y0], [hb.x1, hb.y0], [hb.x1, hb.y1], [hb.x0, hb.y1]].map((v) => ({ x: v[0], y: v[1] })); }
+    const roofQ = catchments.find((c) => c.kind === 'roof');
+    dps.forEach((d) => (d.Q = roofQ ? roofQ.Q / dps.length : 0));
+    return { cell, cols, rows, x0: bb.x0, y0: bb.y0, z, dir, st, ponds, findings, arrows, band: band.length, toHouse: toHouse.length, catchments, Qtotal: catchments.reduce((t, c) => t + c.Q, 0), i: i_, downpipes: dps, downpipesFrom: dpFrom };
+  }
+
   /* ---------- Kiekiai ---------- */
   const PRICE = (code) => (C.PriceBook ? C.PriceBook.get(code) : (N.PRICES || {})[code]);
   /** Projekto kontekstas (kaip estimate.js): pirmo aukšto plotas iki sienų ašių ir ar namas yra. */
@@ -241,9 +420,15 @@
           const a = Math.max(0, plot - ctx.foot0 - ctx.others);
           q.area = +a.toFixed(0);
           L((PRICE('AUG-05') ? 'AUG-05' : 'APL-05'), q.area, 'm²', 'Likusio sklypo veja', `sklypo plotas ${nf(plot, 1)} m² − pirmo aukšto plotas iki sienų ašių ${nf(ctx.foot0, 1)} m² − kietosios dangos ${nf(ctx.others, 1)} m²`, { el: [{ k: 'site' }] });
+        } else if (o.room) {
+          q.area = r2(A); surface();
         } else {
-          q.area = r2(A);
-          if (o.room) surface(); else L(cfg.type === 'roll' ? 'AUG-06' : 'AUG-05', q.area, 'm²', zoneName + (cfg.type === 'roll' ? ': ritininė veja' : ': sėjama veja'), `plotas ${nf(A)} m²`);
+          // veja = poligono plotas − joje esančių objektų plotai (dangos, terasos, gėlynai, baseinai, lauko baldų pėdsakai)
+          const sub = (ctx.objs || []).filter((x) => x !== o && !(x.cfg && x.cfg.rest) && x.kind !== 'lawn' && x.kind !== 'plant' && x.kind !== 'light')
+            .map((x) => [x, overlap(pts, footprint(x))]).filter(([, a]) => a > 0.005);
+          const cut = sub.reduce((t, [, a]) => t + a, 0);
+          q.gross = r2(A); q.cut = r2(cut); q.area = r2(Math.max(0, A - cut));
+          L(cfg.type === 'roll' ? 'AUG-06' : 'AUG-05', q.area, 'm²', zoneName + (cfg.type === 'roll' ? ': ritininė veja' : ': sėjama veja'), `poligono plotas ${nf(A)} m²${sub.length ? ' − objektai ' + sub.map(([x, a]) => ((KINDS[x.kind] || {}).name || x.kind).toLowerCase() + ' ' + nf(a)).join(', ') + ' m²' : ''}`);
         }
         q.topsoil = r2((q.area * (cfg.topsoil || 0)) / 100);
         L('PAR-06', q.topsoil, 'm³', (cfg.rest ? 'Likusio sklypo veja' : zoneName) + ': augalinis gruntas', `plotas ${nf(q.area)} m² × ${cfg.topsoil || 0} cm`);
@@ -315,6 +500,7 @@
         const md = cfg.mulchD && o.ref == null ? cfg.mulchD : Math.max(40, Math.min(120, Math.round(w * 0.6)));
         lines.push(...itemLines(it));
         q.count = 1; q.pit = r2((side * side * dep) / 1e6); q.mulch = r2(Math.PI * Math.pow(md / 200, 2));
+        const PS = plantSpec(o); q.species = PS.species ? PS.species.name : null; q.plantH = Math.round(PS.h0); q.matureH = Math.round(PS.H);
         const sys = (lines[0] && lines[0].code) || 'AUG-01';
         inc('APL-SOD-01', q.pit, 'm³', 'Sodinimo duobės', `${c.name || 'augalas'}: ${side} × ${side} × ${dep} cm`, sys, { agg: true });
         L('APL-MUL-01', q.mulch, 'm²', 'Mulčias aplink augalus', `${c.name || 'augalas'}: π × (${nf(md / 200)} m)²`, { agg: true });
@@ -342,6 +528,7 @@
     const objs = objects(p);
     // likusi veja: atimamos visos poligonų zonos (v1 lauko zonos ir laisvi poligonai, išskyrus pačią likusią veją)
     X.others = objs.filter((o) => o.geom.t === 'polygon' && !(o.cfg && o.cfg.rest) && !o.item).reduce((s, o) => s + area(o.geom.pts), 0);
+    X.objs = objs;
     const res = objs.map((o) => Object.assign(o, deriveOne(p, o, X)));
     // smulkių komponentų eilutės (agg: duobės, mulčias, kabelis) sąmatoje sujungiamos pagal kodą ir pavadinimą; objekto eilutės lieka objs[i].lines
     const lines = [], agg = new Map();
@@ -404,5 +591,5 @@
     return S.objects.length < n;
   }
 
-  C.site = { KINDS, DEF, BASE, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen };
+  C.site = { KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, yearOf, seasonOf, water, overlap, footprint };
 })();

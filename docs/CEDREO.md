@@ -91,6 +91,9 @@ Cedreo lenkia arba lygus 10 srityse: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11. Mes aiškia
 12. **Sujungimas:** šaka `naktis-cedreo` → `main` – tavo sprendimas (aš main neliečiau).
 13. **Grindys ant šiltintos pamatų plokštės (PAM-02):** sąmata dar prideda GRI-01 (šiltinimas + išlyginamasis sluoksnis 39 €/m²), nors plokštė jau šiltinta – galimas dvigubas šiltinimas; grindinis šildymas (GRI-02) ant PAM-02 jau ištaisytas (S5). Patikrinti PAM-02 įkainio sudėtį su kainų pokalbiu.
 14. **Pakuočių dydžiai** (vinilas 2,0 m², parketlentės 1,9 m², gipsinis tinkas 30 kg / 13 kg/m²) – prielaidos, patikrinti.
+15. **Statybinio ploto apibrėžimas:** STR šaltinio nerasta e-seime – žymima „prielaida – tikslinama“; patvirtink šaltinį.
+16. **Kiekių bazė:** PAM-02, PAR-04, APL-05 skaičiuojami iki sienų ašių (kaip ARCHITEKTURA-v2 „axis“); matuojant pagal išorinį kontūrą sąmata būtų +0,3–1 %. Palikta ašims (mano sprendimas, atitinka dokumentą).
+17. **PP „nesudėtingasis statinys“** lyginamas su statybiniu plotu ≤ 80 m² – gal turėtų būti STR „bendrasis plotas“; patikrinti.
 
 
 - Git: visas nakties darbas push'inamas į viešą repozitoriją tteo80195-afk/Nakties-siutas, šaka `naktis-cedreo` (bent kas valandą ir po kiekvieno didesnio etapo). Į `main` nepush'inu – sujungti (merge) nuspręsi tu. Prieš pirmą push'ą istorija patikrinta: slaptažodžių, raktų ir asmeninių duomenų nėra (autorius visur „Claude <noreply@anthropic.com>“). Trečiųjų šalių bibliotekos `app/vendor` – MIT/Apache (three.js, jsPDF, pdf.js, three-gpu-pathtracer), šriftas Work Sans – OFL; jas viešai platinti galima.

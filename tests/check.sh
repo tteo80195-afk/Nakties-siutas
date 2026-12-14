@@ -3,6 +3,8 @@
 R="${R:-$(cd "$(dirname "$0")/.." && pwd)}"
 OUT="${OUT:-${TMPDIR:-/tmp}/namas-test-out}"
 mkdir -p "$OUT"
+# poaplankiai, kuriuos naudoja eilutės su OUT=$OUT/...
+for d in $(grep -o 'OUT=\$OUT/[A-Za-z0-9_/]*' "$0" | sed 's/OUT=\$OUT\///' | sort -u); do mkdir -p "$OUT/$d"; done
 # Sintaksė + programos paleidimas be klaidų
 cd $R/app/js || exit 1
 bad=0

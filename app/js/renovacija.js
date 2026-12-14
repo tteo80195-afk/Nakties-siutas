@@ -185,8 +185,8 @@
   if (N.STAGES && !N.STAGES.some((s) => s.key === 'demo')) N.STAGES.unshift({ key: 'demo', name: 'Griovimas ir išvežimas', crew: 3 }, { key: 'new', name: 'Nauja', crew: 3 });
   if (N.GROUP_NAMES) Object.assign(N.GROUP_NAMES, { demo: 'Griovimas ir išvežimas', new: 'Nauja' });
   const baseEstimate = N.estimate;
-  if (baseEstimate) N.estimate = (p) => {
-    const base = baseEstimate(p);
+  if (baseEstimate) N.estimate = (p, eo) => {
+    const base = baseEstimate(p, eo); // eo – sąmatos parinktys (pvz. {extras: false}, core/price-summary.js)
     if (!on(p)) return base;
     const Q = REN.quantities(p), lines = [];
     const add = (stage, id, qty, o = {}) => {
