@@ -3971,6 +3971,9 @@
     const sgm = N.stairGeom && N.App && N.App.p ? N.stairGeom(it, N.App.p) : null;
     const n = sgm && Math.abs(sgm.H - rise * 100) < 1 ? sgm.n : Math.max(3, Math.round(rise / 0.175));
     const r = rise / n;
+    // turėklai pagal N.stairGeom(...).rail: kuriuose šonuose ir kokio aukščio (stairs.js)
+    const RL = sgm && sgm.rail, RH = RL ? RL.h / 100 : 0.9;
+    const railOn = (id) => (RL ? RL.rails.includes(id) : id === 'right' || id === 'outer' || id === 'inner');
     const path = stairLocalPath(def, w * 100, d * 100).map((q) => [q[0] / 100, q[1] / 100]);
     if (def.stairs === 'spiral') {
       const R = Math.min(w, d) / 2;
@@ -3992,7 +3995,7 @@
         tr.rotation.y = -a;
         g.add(tr);
         const px = Math.cos(a) * (R - 0.04), pz = Math.sin(a) * (R - 0.04);
-        cy(g, rail, px, (i + 1) * r, pz, 0.01, 0.9, null, 6);
+        if (railOn('outer')) cy(g, rail, px, (i + 1) * r, pz, 0.01, RH, null, 6);
       }
       return;
     }
@@ -4021,11 +4024,15 @@
       // kryptis: vietinis −z žiūri į kelio kryptį
       tg.rotation.y = Math.atan2(dir[0], dir[1]) + Math.PI;
       g.add(tg);
-      // turėklas atviroje pusėje
+      // turėklų stovai: tiesiems – pasirinktuose šonuose, L ir U – vidinėje (atviroje) pusėje
       if (i % 2 === 0) {
-        const side = def.stairs === 'U' ? -1 : 1;
-        const nx = -dir[1] * side, nz = dir[0] * side;
-        cy(g, rail, mid.p[0] + nx * (fw / 2 - 0.04), y, mid.p[1] + nz * (fw / 2 - 0.04), 0.012, 0.9, null, 6);
+        if (def.stairs === 'straight') {
+          for (const [id, sx] of [['left', -1], ['right', 1]]) if (railOn(id)) cy(g, rail, sx * (fw / 2 - 0.04), y, mid.p[1], 0.012, RH, null, 6);
+        } else if (railOn('inner') || (RL && RL.rails.length)) {
+          const side = def.stairs === 'U' ? -1 : 1;
+          const nx = -dir[1] * side, nz = dir[0] * side;
+          cy(g, rail, mid.p[0] + nx * (fw / 2 - 0.04), y, mid.p[1] + nz * (fw / 2 - 0.04), 0.012, RH, null, 6);
+        }
       }
     }
     // šoninės sijos tiesiems laiptams
@@ -4036,8 +4043,12 @@
         o.position.set(sx * (w / 2 - 0.025), rise / 2, 0);
         o.rotation.x = Math.atan2(rise, d);
       }
-      const hr = bx(g, rail, -0.02, -0.02, -Lr / 2, 0.02, 0.02, Lr / 2);
-      hr.position.set(w / 2 - 0.04, rise / 2 + 0.9, 0); hr.rotation.x = Math.atan2(rise, d);
+      for (const [id, sx] of [['left', -1], ['right', 1]]) {
+        if (!railOn(id)) continue;
+        const hr = bx(g, rail, -0.02, -0.02, -Lr / 2, 0.02, 0.02, Lr / 2);
+        hr.position.set(sx * (w / 2 - 0.04), rise / 2 + RH, 0); hr.rotation.x = Math.atan2(rise, d);
+        hr.userData.rail = id;
+      }
     }
   }
 
@@ -5199,7 +5210,8 @@
         const walk = view.mode === 'walk';
         const iters = (ov && ov.iters) || (walk ? (spp < 48 ? 7 : spp < 96 ? 5 : 4) : spp >= 48 ? 4 : 5);
         mRe.uniforms.edgeBlur.value = walk ? 1 : Math.min(1, Math.max(0, (64 - spp) / 32));
-        mAt.uniforms.sigL.value = (ov && ov.sig) || Math.max(2, 4 * Math.sqrt(8 / Math.max(1, spp)));
+        const sig0 = (ov && ov.sig) || Math.max(2, 4 * Math.sqrt(8 / Math.max(1, spp)));
+        const grow = (ov && ov.grow) || 1;
         const sc = r.getScissorTest();
         r.setScissorTest(false);
         mDemod.uniforms.tColor.value = src;
@@ -5208,6 +5220,7 @@
         for (let i = 0; i < iters; i++) {
           mAt.uniforms.tIn.value = ping[cur].texture;
           mAt.uniforms.stepW.value = 1 << i;
+          mAt.uniforms.sigL.value = sig0 * Math.pow(grow, i);
           pass(mAt, ping[1 - cur]);
           cur = 1 - cur;
         }
@@ -6649,8 +6662,9 @@
         setTmp(this.sky, 'visible', false);
         setTmp(this.selGroup, 'visible', false);
         // saulė – tolimas plokščias šviestuvas su ~0,6° kampiniu spinduliu: švelnūs šešėlių kraštai, mažai triukšmo
-        // mėnulis lieka dangaus žemėlapyje: kitaip jis konkuruotų su daugybe šviestuvų ir vaizdas būtų grūdėtas
-        const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight !== false && !this._moon;
+        // mėnulis – taip pat tikras šviestuvas (tiesioginis mėginių ėmimas): vejos triukšmas naktį ~5 dB mažesnis nei
+        // su mėnuliu dangaus žemėlapyje (šviestuvai naktį parenkami pagal galią ÷ atstumą², todėl lempos neprarandamos)
+        const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight !== false;
         setTmp(this.sun, 'visible', false);
         if (sunLight && this.sun.intensity > 0.001) {
           const D = 2000, ctr = this.orbit.target.clone();

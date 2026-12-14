@@ -54,3 +54,24 @@ Kodas: `app/js/stairs.js` (naujas), kviečiamas iš `plan2d.js` (dėjimas ir še
 - Kainų tvarka ir sąmatos turėklai – OK, konsolėje klaidų nėra.
 
 Ekrano nuotrauka: `laiptai-skydelis.png`.
+
+## Turėklai (B STR auditas: STR 2.02.12 35.3 p., STR 2.02.09 71.1 p.)
+
+`N.stairGeom(item).rail` – duomenys normų taisyklei (taisyklę normose rašo agentas B):
+
+| Laukas | Reikšmė |
+|---|---|
+| `need` | `true`, kai pakopų n ≥ `minSteps` (= 4, t. y. daugiau kaip 3) |
+| `h`, `hMin` | turėklo aukštis cm (`item.rail.h`, numatyta 90) ir riba 90 cm |
+| `sides` | `[{id, name, open}]` – šonai: tiesiems `left`/`right` (lipant aukštyn), L – `left`, `back`, `inner`, U – `left`, `right`, `back`, `inner` (laiptų akis), sraigtiniams – `outer`. `open` – šonas ne prie sienos (≥ 60 % taškų 6 cm už kraštinės nėra prie sienos) |
+| `open`, `rails` | atvirų šonų ir šonų su turėklu ID |
+| `mode` | `item.rail.sides`: `open` (numatyta: turėklas ir aptvaras atvirose pusėse; jei visos pusės prie sienų – turėklas prie sienos), `both`, `none` |
+| `guardOk` | visi atviri šonai aptverti |
+| `ok` | `!need` arba (≥ 1 turėklas, `h ≥ hMin`, `guardOk`) |
+| `len` | turėklų ilgis, m (nuolydžio ilgis × šonų su turėklu skaičius) – iš jo sąmatos eilutė LAI-04 |
+
+Ribos – `N.STAIR_RAIL = {minSteps: 4, hMin: 90}`. B taisyklė gali tiesiog naudoti `g.rail.ok`, o pranešimui – `need`, `h`, `open` ir `rails`.
+Skydelyje (laiptai pažymėti) – blokas „Turėklai“: kur turėklas, kurie šonai atviri ar prie sienos, ar atitinka (jei ne – kodėl), mygtukai „Atvirose pusėse / Abiejose pusėse / Be turėklų“ ir laukas „Turėklo aukštis, cm“.
+3D: turėklų stovai ir porankis – tik pasirinktuose šonuose ir pasirinkto aukščio.
+
+Testas (`tests/laiptai.js`): 4 šablonuose laiptai prie sienos – vienas šonas atviras ir aptvertas, 90 cm, `ok`. Paspaudus „Be turėklų“ – neatitinka, LAI-04 = 0 m; aukštis 80 cm – neatitinka; 90 cm – atitinka; „Abiejose pusėse“ – LAI-04 5,6 → 11,3 m. Laisvai patalpos viduryje stovintys laiptai – abu šonai atviri ir aptverti.

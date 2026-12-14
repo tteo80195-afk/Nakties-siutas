@@ -2369,7 +2369,7 @@
     out.tx(X(out.u(3)), ty, String(k + 1), { h: TXT.m, b: true });
     out.tx(X(out.u(8)), ty, (e.ext ? 'Išorinė' : 'Vidinė') + ' siena · ' + wn + (e.ext ? '' : ''), { h: TXT.m, a: 'start', b: true, L: 'TEKSTAS' });
     if (tile && tH > 0 && W > out.u(40)) out.tx(X(out.u(2)), Z(Math.min(tH, pMin) - out.u(3.5)), 'Plytelės ' + ((tm && tm.short) || '').toLowerCase() + ', iki ' + mmTxt(tH), { h: 1.8, a: 'start', L: 'TEKSTAS', col: '#2f3236', halo: true });
-    return { w: W + tl + tr, h: Hroom + slab + 12 };
+    return { w: W + tl + tr, h: Hroom + slab + 12, up: upChain ? new Set(tkU.map((v) => Math.round(v))).size - 1 : 0 };
   }
   function intElevOut(p, rid, S, widthMm, limMm) {
     const out = new Out(S);
@@ -2411,16 +2411,18 @@
     // sienos dedamos eilėmis, kol telpa į A3 braižymo plotį (schema – pirmos eilės kairėje)
     const limit = out.u(limMm || widthMm || 325) - (bb.w * ks + out.u(24));
     let x = 0, rr = 0;
+    const upDims = []; // viršutinių spintelių matmenų linijos (testams)
     walls.forEach(({ e, k }) => {
       const w = e.W + e.prev.t + e.next.t + out.u(12);
       if (x > 0 && x + w > limit) { x = 0; rr++; }
-      wallElev(out, p, r, e, k, x + e.prev.t, -rr * rowH, g, Hroom, slab);
+      const we = wallElev(out, p, r, e, k, x + e.prev.t, -rr * rowH, g, Hroom, slab);
+      if (we.up) upDims.push(we.up);
       x += w + gapX;
     });
     // jei matmenys/užrašai išlindo už lapo pločio – dėliojama siauriau
     const lm = limMm || widthMm || 325;
     if (widthMm && rr < walls.length - 1 && out.bbox().w > out.u(widthMm) && lm > 80) return intElevOut(p, rid, S, widthMm, lm - 12);
-    return { out, info: { room: r } };
+    return { out, info: { room: r, upDims } };
   }
 
   /* ================= SVG ================= */

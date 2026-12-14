@@ -3727,7 +3727,7 @@
           if (g0 > from + 1) B('joist', P(x, (from + g0) / 2), g0 - from, JJ.h, JJ.b, J.alongY ? 90 : 0, { li: L.li });
           from = Math.max(from, g1);
           [g0 + JJ.b / 2, g1 - JJ.b / 2].forEach((b2) => B('joist', P(x, b2), 2 * J.step, JJ.h, JJ.b, J.alongY ? 0 : 90, { li: L.li, trim: true }));
-          if (!trims.some((t) => t.id === q.id)) trims.push({ li: L.li, s: q.s, id: q.id, x: q.a[0], y: q.a[1], z: zc, D: Math.round(q.r * 20), w: Math.round(2 * (q.r + MZ.clear) + 2) });
+          if (!trims.some((t) => t.id === q.id)) trims.push({ li: L.li, s: q.s, id: q.id, drop: !!q.drop, x: q.a[0], y: q.a[1], z: zc, D: Math.round((q.r0 || q.r) * 20), w: Math.round(2 * (q.r + MZ.clear) + 2) });
         });
         if (hi > from + 1) B('joist', P(x, (from + hi) / 2), hi - from, JJ.h, JJ.b, J.alongY ? 90 : 0, { li: L.li });
       }
@@ -3764,7 +3764,7 @@
       const q0 = at(J.z[0]), q1 = at(J.z[1]), c = [(q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2];
       if (!inUp(c)) return;
       const k = J.alongY ? 0 : 1;
-      out.push({ s: 'sewer', id: s.id + '@' + Math.round(c[0]) + ',' + Math.round(c[1]), a: [c[0], c[1], (J.z[0] + J.z[1]) / 2], r: s.r + Math.abs(q1[k] - q0[k]) / 2, drop: true });
+      out.push({ s: 'sewer', id: s.id + '@' + Math.round(c[0]) + ',' + Math.round(c[1]), a: [c[0], c[1], (J.z[0] + J.z[1]) / 2], r: s.r + Math.abs(q1[k] - q0[k]) / 2, r0: s.r, sid: s.id, drop: true });
     });
     return out;
   };
@@ -3894,7 +3894,7 @@
         const off = ((coord(q) - J.o) % J.step + J.step) % J.step, dj = Math.min(off, J.step - off);
         if (dj >= s.r + JJ.b / 2 + MZ.clear) return;
         if ((geo.trims || []).some((t) => t.id === s.id && t.li === L.li)) return; // anga su pakaitais numatyta
-        add('joist', L.li, [q[0], q[1], (J.z[0] + J.z[1]) / 2], `${cap(subName(s.s))} ${dia(s)} kerta medinę siją – reikia pakaito (angos rėmo) perdangoje`, { key: s.id + s.s, ids: [s.id], r: 30 });
+        add('joist', L.li, [q[0], q[1], (J.z[0] + J.z[1]) / 2], `${s.drop ? 'Prietaiso nuotekų nuleidimas' : cap(subName(s.s))} ${dia({ r: s.r0 || s.r })} kerta medinę siją – reikia pakaito (angos rėmo) perdangoje`, { key: s.id + s.s, ids: [s.sid || s.id], r: 30 });
       });
     });
     // 6) nuotekos: nuolydis ir atšakų ilgis
@@ -4806,7 +4806,7 @@
         const trims = (geo && geo.trims) || [];
         [...new Set(trims.map((o) => o.li))].sort((a, b) => a - b).forEach((li) => {
           rows2.push({ group: N.levelName(li) + ' – angos su pakaitais medinėje perdangoje' });
-          trims.filter((o) => o.li === li).forEach((o) => rows2.push({ v: [++no, 'Pakaitas', `${cap(subName(o.s))} Ø${o.D} – sija nutraukiama, anga ${o.w} cm įrėminama dviem pakaitais ${Eng.MEP3D.joist.b * 10}×${Eng.MEP3D.joist.h * 10}`, `${f2(o.x)}; ${f2(o.y)}; ${f2(o.z)}`] }));
+          trims.filter((o) => o.li === li).forEach((o) => rows2.push({ v: [++no, 'Pakaitas', `${o.drop ? 'Prietaiso nuotekų nuleidimas' : cap(subName(o.s))} Ø${o.D} – sija nutraukiama, anga ${o.w} cm įrėminama dviem pakaitais ${Eng.MEP3D.joist.b * 10}×${Eng.MEP3D.joist.h * 10}`, `${f2(o.x)}; ${f2(o.y)}; ${f2(o.z)}`] }));
         });
         const cnt = Eng.clashCount(CR.list);
         const MZ = Eng.MEP3D;

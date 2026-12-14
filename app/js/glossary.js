@@ -102,7 +102,7 @@
     ["G85", "Autopilotas", "Programos pasiūlymas, kurį galite priimti, pakeisti arba atmesti.", []],
     ["G86", "Statybininko paketas", "Brėžiniai, kiekiai ir paaiškinimai, kuriuos atiduodate statybininkui (PDF, DXF, IFC).", [PDF, DRW]],
   ];
-  const fmt = (v, d) => (N.fmtN ? N.fmtN(v, d) : String(v).replace('.', ','));
+  const fmt = (v, d) => (+v).toLocaleString(N.LOCALE || 'lt-LT', { minimumFractionDigits: d, maximumFractionDigits: d });
   const VALS = () => {
     const E = N.STR_ENERGY || {};
     return { c1: fmt((E.C1 || {})['A++'], 2), c2: fmt((E.C2 || {})['A++'], 2), n50: fmt((E.n50 || {})['A++'], 1), vat: Math.round(N.VAT_RATE * 100) };
@@ -144,7 +144,7 @@
 .gterms{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:10px 0 4px;font-size:12.5px;color:var(--ink2,#4a4f57)}.gterms>b{font-weight:600;color:var(--mut,#7a808a)}.gterms span{display:inline-flex;align-items:center;white-space:nowrap}
 #gtip{position:fixed;z-index:10000;max-width:300px;padding:8px 10px;border-radius:8px;background:#1d2026;color:#fff;font-size:13px;line-height:1.4;box-shadow:0 6px 24px rgba(0,0,0,.25);pointer-events:none}#gtip b{display:block;margin-bottom:2px}
 #gdlg{width:min(640px,calc(100vw - 24px));max-height:min(80vh,760px);padding:0;border:0;border-radius:16px;overflow:hidden}#gdlg[open]{display:flex;flex-direction:column}#gdlg::backdrop{background:rgba(0,0,0,.35)}
-#gdlg header{display:flex;gap:10px;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--line,#e3e5e8)}#gdlg header h2{margin:0;font-size:18px;flex:1}
+#gdlg .gh{display:flex;gap:10px;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--line,#e3e5e8)}#gdlg .gh h2{margin:0;font-size:18px;flex:1}
 #gdlg input{width:100%;box-sizing:border-box;padding:9px 12px;font:inherit;border:1px solid var(--line,#d5d8dd);border-radius:10px}
 #gdlg .gl{overflow:auto;padding:4px 16px 14px}#gdlg dl{margin:0}#gdlg .gi{padding:9px 0;border-bottom:1px solid var(--line,#eceef1)}#gdlg .gi.hit{background:light-dark(#fff3ec,#2a1d17);border-radius:8px;padding-left:8px}
 #gdlg dt{font-weight:600}#gdlg dd{margin:2px 0 0;color:var(--ink2,#4a4f57)}#gdlg .gw{font-size:12px;color:var(--mut,#7a808a);margin-top:3px}#gdlg .gw button{font:inherit;color:var(--acc,#ff5a1f);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
@@ -248,7 +248,7 @@
     let d = $('#gdlg');
     if (!d) {
       d = document.createElement('dialog'); d.id = 'gdlg'; d.className = 'card'; d.setAttribute('aria-labelledby', 'gdlg-h');
-      d.innerHTML = `<header><h2 id="gdlg-h"></h2><button type="button" class="btn sm" data-gclose>${esc(t('Uždaryti'))}</button></header><div style="padding:10px 16px 6px"><input type="search" id="gq" autocomplete="off" aria-controls="gl"></div><div class="gl" id="gl" aria-live="polite"></div>`;
+      d.innerHTML = `<div class="gh"><h2 id="gdlg-h"></h2><button type="button" class="btn sm" data-gclose>${esc(t('Uždaryti'))}</button></div><div style="padding:10px 16px 6px"><input type="search" id="gq" autocomplete="off" aria-controls="gl"></div><div class="gl" id="gl" aria-live="polite"></div>`;
       document.body.appendChild(d);
       d.addEventListener('input', (e) => { if (e.target.id === 'gq') $('#gl', d).innerHTML = listHTML(e.target.value); });
       d.addEventListener('click', (e) => {

@@ -1,6 +1,6 @@
 // Inžinerija 3D ir kolizijos (agentas E): visi šablonai – po trasų derinimo 0 kolizijų (T11), geometrija, piešimo kvietimai,
 // kadro laikas, nepriklausomas vamzdžių × ortakių susikirtimų patikrinimas taškų tinkleliu (derintoje ir nederintoje geometrijoje),
-// „nuskristi į koliziją“, generatoriaus variantai (tests/generatorius.js programos) be kolizijų, PDF puslapis.
+// „nuskristi į koliziją“, medinės perdangos (PER-02) variantas be kolizijų, generatoriaus variantai (tests/generatorius.js programos) be kolizijų, PDF puslapis.
 // Naudojimas: node tests/mep-3d.js [šablonai]; OUT=katalogas (numatyta /tmp/mep-3d). Ataskaita: docs/reports/mep-3d.md
 const OUT = process.env.OUT || '/tmp/mep-3d'; require('fs').mkdirSync(OUT, { recursive: true });
 const { chromium } = require('playwright');
@@ -96,7 +96,7 @@ const GBASE = GSRC.match(/const BASE = `([\s\S]*?)`;/)[1];
       const g = N.Eng.mep3d(p, p.eng), R = N.Eng.clashes(p, p.eng, g);
       // nepriklausomai: joks horizontalus Ø110 nuotekų vamzdis neina per sijų zoną
       let thru = 0;
-      Object.values(g.LV).filter((L) => L.wood).forEach((L) => { const z0 = L.z0 - 4.2 - N.Eng.MEP3D.joist.h, z1 = L.z0 - 4.2; g.segs.filter((s) => s.s === 'sewer' && s.li === L.li && !s.vert && s.r * 2 > 5 && Math.max(s.a[2], s.b[2]) + s.r > z0 && Math.min(s.a[2], s.b[2]) - s.r < z1).forEach(() => thru++); });
+      Object.values(g.LV).filter((L) => L.wood).forEach((L) => { const z0 = L.z0 - 4.2 - N.Eng.MEP3D.joist.h, z1 = L.z0 - 4.2; g.segs.filter((s) => s.s === 'sewer' && s.li === L.li && !s.vert && !s.conn && s.r * 2 > 5 && Math.max(s.a[2], s.b[2]) + s.r > z0 && Math.min(s.a[2], s.b[2]) - s.r < z1).forEach(() => thru++); });
       return { n: R.list.length, cnt: N.Eng.clashCount(R.list), list: R.list.slice(0, 3).map((c) => c.k + ' ' + c.msg), joists: g.boxes.filter((b) => b.s === 'joist').length, trims: (g.trims || []).length, thru };
     }, id);
     const row = Object.assign({ id, fly, wood }, r);

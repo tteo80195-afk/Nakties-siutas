@@ -1743,6 +1743,7 @@
       if (N.Pro && b.dataset.act && N.Pro.click(this, b)) return;
       if (N.Eng && (this.engOn || (this.sel && this.sel.kind === 'eng')) && N.Eng.panelClick(this, b)) return;
       const d = b.dataset, p = this.p, o = this.selObj();
+      if (d.railsides && o) { o.rail = Object.assign({}, o.rail, { sides: d.railsides }); return this.commit(); } // laiptų turėklai (stairs.js)
       if (d.act) {
         const a = d.act;
         if (a.startsWith('tool-')) return this.setTool(a.slice(5));
@@ -1858,6 +1859,7 @@
       if (id === 'f-lh') { N.getLevel(p, this.level).height = N.clamp(v, 200, 450); return this.commit(); }
       if (id === 'f-ls') { N.getLevel(p, this.level).slab = N.clamp(v, 15, 60); return this.commit(); }
       if (id === 'f-wt' && o) { o.t = +v; return this.commit(); }
+      if (id === 'f-railh' && o) { o.rail = Object.assign({}, o.rail, { h: N.clamp(Math.round(v), 70, 120) }); return this.commit(); }
       if (id === 'f-ow' && o) { o.w = N.clamp(v, 30, o.kind === 'window' ? N.WIN_MAX.w : 600); return this.commit(); }
       if (id === 'f-oh' && o) { o.h = N.clamp(v, 30, o.kind === 'window' ? N.WIN_MAX.h : 300); return this.commit(); }
       if (id === 'f-os' && o) { o.sill = N.clamp(v, 0, 250); return this.commit(); }

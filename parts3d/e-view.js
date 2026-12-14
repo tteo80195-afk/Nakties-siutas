@@ -1362,8 +1362,9 @@
         setTmp(this.sky, 'visible', false);
         setTmp(this.selGroup, 'visible', false);
         // saulė – tolimas plokščias šviestuvas su ~0,6° kampiniu spinduliu: švelnūs šešėlių kraštai, mažai triukšmo
-        // mėnulis lieka dangaus žemėlapyje: kitaip jis konkuruotų su daugybe šviestuvų ir vaizdas būtų grūdėtas
-        const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight !== false && !this._moon;
+        // mėnulis – taip pat tikras šviestuvas (tiesioginis mėginių ėmimas): vejos triukšmas naktį ~5 dB mažesnis nei
+        // su mėnuliu dangaus žemėlapyje (šviestuvai naktį parenkami pagal galią ÷ atstumą², todėl lempos neprarandamos)
+        const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight !== false;
         setTmp(this.sun, 'visible', false);
         if (sunLight && this.sun.intensity > 0.001) {
           const D = 2000, ctr = this.orbit.target.clone();

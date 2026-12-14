@@ -4,12 +4,55 @@
      rule = 2h + b. Tinkama, kai 60 ≤ 2h + b ≤ 65, h ≤ 18,5 (norma ≤ 20) ir b ≥ 25.
    N.stairFit(item[, p]) → rekomenduojami matmenys {d} (tiesiems – ilgis, kad h ≈ 17,5 ir 2h + b ≈ 62).
    N.stairPlace(p, li, it, pt[, rot]) → {x, y, rot, d, clash} – laiptai išilgai laisviausios krypties, šonu prie sienos, nekertant sienų ir kitų patalpų.
-   N.stairPrice(it) → {id, mult} – kainos eilutė pagal medžiagą (spalvą), daugiklis pagal formos sudėtingumą. */
+   N.stairPrice(it) → {id, mult} – kainos eilutė pagal medžiagą (spalvą), daugiklis pagal formos sudėtingumą.
+   stairGeom(...).rail – turėklai ir aptvarai (STR 2.02.12 35.3 p., STR 2.02.09 71.1 p.; taisyklę normose tikrina agentas B):
+     {need, minSteps, h, hMin, mode, sides:[{id, name, open}], open:[id], rails:[id], guardOk, ok, len (m)} – need: laiptai turi
+     ≥ minSteps pakopų (daugiau kaip 3); h: turėklo aukštis (it.rail.h, numatyta 90 cm, ≥ hMin); open: šonai, kurie nėra prie sienos
+     (juose privalomas aptvaras su turėklu); rails: šonai su turėklu pagal it.rail.sides ('open' – atvirose pusėse, prie sienos tik jei
+     atvirų nėra; 'both' – visose; 'none' – be turėklų); guardOk: visi atviri šonai aptverti; ok = !need || (rails ≥ 1 && h ≥ hMin && guardOk). */
 (function () {
   const N = window.N;
   const G = N.G;
   const RULE = { min: 60, max: 65, target: 62, hMax: 18.5, hMin: 15, hTarget: 17.5, bMin: 25 };
   N.STAIR_RULE = RULE;
+  // Turėklai: privalomi laiptams, turintiems daugiau kaip 3 pakopas; aukštis ≥ 0,9 m; atvirose pusėse – aptvaras (STR 2.02.12 35.3 p., STR 2.02.09 71.1 p.)
+  const RAIL = { minSteps: 4, hMin: 90, hDef: 90 };
+  N.STAIR_RAIL = RAIL;
+  const SIDE_NAME = { left: 'kairėje', right: 'dešinėje', back: 'gale', inner: 'viduryje (laiptų akis)', outer: 'išorėje' };
+  /** Laiptų šonai vietinėmis koordinatėmis (cm): kraštinės su išorine normale. Kairė / dešinė – lipant aukštyn (kelias eina −y kryptimi). */
+  function sideEdges(kind, w, d) {
+    const E = (id, a, b, n) => ({ id, a, b, n });
+    if (kind === 'L') { const fw = Math.min(110, w / 2); return [E('left', [-w / 2, d / 2], [-w / 2, -d / 2], [-1, 0]), E('back', [-w / 2, -d / 2], [w / 2, -d / 2], [0, -1]), E('inner', [-w / 2 + fw, d / 2], [-w / 2 + fw, -d / 2 + fw], [1, 0]), E('inner', [-w / 2 + fw, -d / 2 + fw], [w / 2, -d / 2 + fw], [0, 1])]; }
+    if (kind === 'U') { const fw = (w - 10) / 2, ld = Math.min(100, d * 0.35); return [E('left', [-w / 2, d / 2], [-w / 2, -d / 2], [-1, 0]), E('right', [w / 2, d / 2], [w / 2, -d / 2], [1, 0]), E('back', [-w / 2, -d / 2], [w / 2, -d / 2], [0, -1]), E('inner', [-w / 2 + fw, d / 2], [-w / 2 + fw, -d / 2 + ld], [1, 0]), E('inner', [w / 2 - fw, d / 2], [w / 2 - fw, -d / 2 + ld], [-1, 0])]; }
+    if (kind === 'spiral') { const R = Math.min(w, d) / 2, out = []; for (let i = 0; i < 12; i++) { const a0 = (i / 12) * Math.PI * 2, a1 = ((i + 1) / 12) * Math.PI * 2, am = (a0 + a1) / 2; out.push(E('outer', [Math.cos(a0) * R, Math.sin(a0) * R], [Math.cos(a1) * R, Math.sin(a1) * R], [Math.cos(am), Math.sin(am)])); } return out; }
+    return [E('left', [-w / 2, d / 2], [-w / 2, -d / 2], [-1, 0]), E('right', [w / 2, d / 2], [w / 2, -d / 2], [1, 0])];
+  }
+  /** Kurie šonai atviri (ne prie sienos): taškai 6 cm už kraštinės, ≥ 60 % jų prie sienos – šonas prie sienos. */
+  function railInfo(p, it, kind, dm, g) {
+    const walls = N.levelGeom(p, it.level || 0).walls.filter((wl) => wl.kind !== 'fence');
+    const a = ((it.rot || 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const W = (q) => [it.x + q[0] * ca - q[1] * sa, it.y + q[0] * sa + q[1] * ca];
+    const acc = {};
+    sideEdges(kind, dm.w, dm.d).forEach((e) => {
+      const L = G.dist(e.a, e.b), k = Math.max(2, Math.ceil(L / 25));
+      const s = acc[e.id] || (acc[e.id] = { tot: 0, wall: 0 });
+      for (let i = 0; i <= k; i++) {
+        const f = 0.1 + (0.8 * i) / k;
+        const q = W([e.a[0] + (e.b[0] - e.a[0]) * f + e.n[0] * 6, e.a[1] + (e.b[1] - e.a[1]) * f + e.n[1] * 6]);
+        s.tot++;
+        if (walls.some((wl) => G.proj(wl.a, wl.b, q).d < (wl.t || 20) / 2 + 15)) s.wall++;
+      }
+    });
+    const sides = Object.entries(acc).map(([id, s]) => ({ id, name: SIDE_NAME[id] || id, open: s.wall / s.tot < 0.6 }));
+    const R = Object.assign({ sides: 'open' }, it.rail || {});
+    const h = R.h != null ? +R.h : RAIL.hDef;
+    const open = sides.filter((x) => x.open).map((x) => x.id);
+    let rails = R.sides === 'none' ? [] : R.sides === 'both' ? sides.map((x) => x.id) : open.slice();
+    if (R.sides === 'open' && !rails.length && sides.length) rails = [sides[0].id]; // visi šonai prie sienų – turėklas prie sienos
+    const need = g.n >= RAIL.minSteps;
+    const guardOk = open.every((x) => rails.includes(x));
+    return { need, minSteps: RAIL.minSteps, h, hMin: RAIL.hMin, mode: R.sides, sides, open, rails, guardOk, ok: !need || (rails.length >= 1 && h >= RAIL.hMin - 0.5 && guardOk), len: Math.round((Math.hypot(g.L, g.H) / 100) * Math.max(1, rails.length) * 10) / 10 };
+  }
   const r1 = (v) => Math.round(v * 10) / 10;
 
   /** Aukštis, kurį laiptai įveikia: nuo šio aukšto grindų iki aukšto virš jo grindų. */
@@ -47,11 +90,13 @@
     const ru = runOf(kind, dm.w, dm.d);
     const bn = bestN(H, ru.run, ru.land);
     const fit = N.stairFit(it, p);
-    return {
+    const g = {
       kind, n: bn.n, h: r1(bn.h), b: r1(bn.b), rule: r1(bn.rule), L: Math.round(ru.run), H: Math.round(H), W: Math.round(kind === 'spiral' ? Math.min(dm.w, dm.d) / 2 : ru.fw),
       ok: bn.rule >= RULE.min - 0.05 && bn.rule <= RULE.max + 0.05 && bn.h <= RULE.hMax + 0.05 && bn.b >= RULE.bMin - 0.05,
       fitD: fit.d, upper: !!N.getLevel(p, (it.level || 0) + 1),
     };
+    try { g.rail = railInfo(p, it, kind, dm, g); } catch (e) { g.rail = null; }
+    return g;
   };
   N.stairFit = (it, p) => {
     p = p || (N.App && N.App.p);
@@ -195,12 +240,23 @@
     let h = `<div><h2>Pakopos</h2><p class="mu" style="margin:0 0 4px"><b>${g.n} ${plural(g.n, 'pakopa', 'pakopos', 'pakopų')}</b> · aukštis h = ${fmt(g.h)} cm · gylis b = ${fmt(g.b)} cm</p>`;
     h += `<p class="mu" style="margin:0">2h + b = ${fmt(g.rule)} cm ${okTxt} (rekomenduojama 60–65 cm, h ≈ 17–18,5 cm, b ≥ 25 cm). Įveikiamas aukštis ${g.H} cm${g.upper ? ' – aukštas ir perdanga' : ' – virš šio aukšto aukšto dar nėra'}.</p>`;
     if (g.kind !== 'spiral' && (!g.ok || Math.abs(g.fitD - (g.kind === 'straight' ? g.L : g.fitD)) > 10)) h += `<div class="row" style="margin-top:6px"><button class="btn sm" data-act="stairfit">Pritaikyti ilgį pagal aukštį (${g.fitD} cm)</button></div>`;
-    return h + '</div>';
+    h += '</div>';
+    const R = g.rail;
+    if (R) {
+      const nm = (ids) => ids.map((id) => (R.sides.find((x) => x.id === id) || {}).name || id).join(', ');
+      const wall = R.sides.filter((x) => !x.open).map((x) => x.id);
+      h += `<div><h2>Turėklai</h2><p class="mu" style="margin:0 0 6px">${R.rails.length ? 'Turėklas ' + nm(R.rails) : 'Be turėklų'}${R.open.length ? ` · atvira ${nm(R.open)}` : ''}${wall.length ? ` · prie sienos ${nm(wall)}` : ''}. ${R.ok ? '<b style="color:var(--ok,#2b8a3e)">✓ atitinka</b>' : '<b style="color:var(--bad,#c92a2a)">neatitinka</b>'}</p>`;
+      if (!R.ok) h += `<p class="mu" style="margin:0 0 6px">${R.need ? `Laiptams, turintiems daugiau kaip ${R.minSteps - 1} pakopas, reikia turėklų ne žemesnių kaip ${fmt(R.hMin / 100)} m, o atvirose pusėse – aptvaro.` : ''}${R.h < R.hMin ? ` Dabar turėklo aukštis ${R.h} cm.` : ''}${!R.guardOk ? ` Neaptverta: ${nm(R.open.filter((x) => !R.rails.includes(x)))}.` : ''}</p>`;
+      h += `<div class="chips">${[['open', 'Atvirose pusėse'], ['both', 'Abiejose pusėse'], ['none', 'Be turėklų']].map(([k, t]) => `<button class="chip${R.mode === k ? ' on' : ''}" data-railsides="${k}">${t}</button>`).join('')}</div>`;
+      h += `<label class="f" style="margin-top:6px">Turėklo aukštis, cm<input id="f-railh" type="number" min="70" max="120" step="5" value="${R.h}"></label></div>`;
+    }
+    return h;
   };
   /** Turėklų ilgis (m) pagal laiptų nuolydį. */
   N.stairRail = (it, p) => {
     const g = N.stairGeom(it, p);
     if (!g) return 4;
+    if (g.rail) return g.rail.rails.length ? Math.max(1, g.rail.len) : 0; // kiekvienam šonui su turėklu
     const len = Math.hypot(g.L, g.H) / 100;
     return Math.max(1, Math.round(len * 10) / 10);
   };

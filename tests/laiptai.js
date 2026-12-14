@@ -76,6 +76,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails.p
     app.select({ kind: 'item', id: it.id });
     return {
       tpl, g, H, Lh: L0.height + L0.slab, it: { x: it.x, y: it.y, rot: it.rot, w: dm.w, d: dm.d }, clash, room: inRoom && inRoom.type, corLong, runDir,
+      railPanel: /Turėklai/.test(document.querySelector('#panel').innerText),
       panel: /pakop/.test(panel) && /2h \+ b/.test(panel), ih: ih ? +ih.value : null, holeHit: hitAt(it.x, it.y), ctrlHit: ctrl ? hitAt(ctrl[0], ctrl[1]) : null, up: !!up, slabs: slabs.length, price,
     };
   }, { tpl, addFloor, cat });
@@ -89,11 +90,37 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails.p
     ok(r.panel && r.ih === g.H, `${tpl}: skydelyje – pakopos, h, b, 2h + b; „Aukštis“ = ${r.ih} cm (ne 50)`);
     ok(r.clash.bad === 0, `${tpl}: laiptai nekerta sienų, kitų patalpų ir baldų (T12)`);
     ok(r.runDir === r.corLong || r.room !== 'corridor', `${tpl}: laiptai išilgai ${r.room === 'corridor' ? 'koridoriaus' : 'patalpos'} (ilgis ${r.runDir}, koridorius ${r.corLong})`);
+    // turėklai (STR 2.02.12 35.3 p., STR 2.02.09 71.1 p.): privalomi > 3 pakopoms, ≥ 0,9 m, atviri šonai aptverti
+    const R = g.rail;
+    ok(R && R.need && R.h >= 90 && R.rails.length >= 1 && R.guardOk && R.ok && r.railPanel, `${tpl}: turėklai – reikia (${g.n} pak. ≥ ${R && R.minSteps}), ${R && R.h} cm, šonai ${R && R.sides.map((x) => x.id + (x.open ? ' atviras' : ' prie sienos')).join(', ')}, turėklas: ${R && R.rails.join(', ')}; skydelyje „Turėklai“`);
     if (r.up) ok(!r.holeHit && r.ctrlHit === true, `${tpl}: viršutinėje perdangoje virš laiptų – anga (kitur perdanga yra)`);
     else console.log(`  ${tpl}: virš laiptų 2 aukšte kambario nėra – perdangos ten nėra`);
   }
   // ekrano nuotrauka: skydelis ir planas
   await pg.screenshot({ path: path.join(OUT, 'laiptai-skydelis.png') });
+
+  // Turėklai skydelyje (tikri paspaudimai ant pažymėtų laiptų): be turėklų → neatitinka; 80 cm → neatitinka; atvirose pusėse 90 cm → atitinka
+  const rs = async () => { await pg.waitForTimeout(300); return pg.evaluate(() => { const it = N.App.selObj(); const R = N.stairGeom(it, N.App.p).rail; const e = N.estimate(N.App.p); const l = e.lines.filter((x) => x.id === 'LAI-04').reduce((s, x) => s + x.qty, 0); return { ok: R.ok, h: R.h, rails: R.rails.join(','), open: R.open.join(','), mode: R.mode, txt: /neatitinka/.test(document.querySelector('#panel').innerText), lai04: Math.round(l * 10) / 10 }; }); };
+  const r0 = await rs();
+  await pg.click('#pb [data-railsides="none"]'); const rNone = await rs();
+  ok(!rNone.ok && rNone.txt && rNone.lai04 === 0, `turėklai: „Be turėklų“ → neatitinka (skydelyje „neatitinka“), sąmatoje turėklų 0 m (buvo ${r0.lai04} m)`);
+  await pg.click('#pb [data-railsides="open"]'); await pg.waitForTimeout(200);
+  await pg.fill('#f-railh', '80'); await pg.press('#f-railh', 'Tab'); const r80 = await rs();
+  ok(!r80.ok && r80.h === 80, `turėklai: aukštis 80 cm < 90 cm → neatitinka`);
+  await pg.fill('#f-railh', '90'); await pg.press('#f-railh', 'Tab'); const r90 = await rs();
+  ok(r90.ok && r90.h === 90 && r90.rails === r0.rails, `turėklai: 90 cm atvirose pusėse (${r90.rails}) → atitinka`);
+  await pg.click('#pb [data-railsides="both"]'); const rBoth = await rs();
+  ok(rBoth.ok && rBoth.rails.split(',').length >= 2 && rBoth.lai04 > r90.lai04, `turėklai: abiejose pusėse (${rBoth.rails}) → sąmatoje ${rBoth.lai04} m (> ${r90.lai04} m)`);
+  // laisvai stovintys tiesūs laiptai patalpos viduryje: abu šonai atviri, abu aptverti; laiptai prie sienos – vienas
+  const free = await pg.evaluate(() => {
+    const p = N.App.p, G = N.G, it = N.App.selObj();
+    const big = p.rooms.filter((r) => r.level === 0 && !N.isOutdoor(r)).sort((a, b) => Math.abs(G.area(b.pts)) - Math.abs(G.area(a.pts)))[0];
+    const c = N.labelPoint ? N.labelPoint(big.pts) : G.centroid(big.pts);
+    const R = N.stairGeom(Object.assign({}, it, { x: c[0], y: c[1], rot: 0, rail: undefined }), p).rail;
+    return { open: R.open.join(','), rails: R.rails.join(','), ok: R.ok, room: big.name, minSteps: N.STAIR_RAIL.minSteps, hMin: N.STAIR_RAIL.hMin };
+  });
+  ok(free.open === 'left,right' && free.rails === 'left,right' && free.ok && free.minSteps === 4 && free.hMin === 90, `turėklai: laisvai stovintys laiptai („${free.room}“ viduryje) – atviri ${free.open}, aptverti ${free.rails}; riba > 3 pakopos, ≥ 90 cm`);
+  await pg.click('#pb [data-railsides="open"]'); await pg.waitForTimeout(300);
 
   // T17: kainų tvarka
   const pr = await pg.evaluate(() => {
