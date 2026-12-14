@@ -1,0 +1,3 @@
+{"name":"Bandymas","settings":{"extWall":40,"intWall":12},"levels":[{"idx":0,"height":280,"slab":30}],
+ "rooms":[{"id":"r1","level":0,"type":"living","pts":[[0,0],[1000,0],[1000,800],[0,800]],"floor":"fl-oak-natural","wall":"paint-white","ceil":"ceil-gk-white"}],
+ "openings":[],"items":[],"roof":{"type":"gable","pitch":35,"overhang":50,"cover":"roof-concrete-graphite"},"exterior":{"facade":"fac-plaster-white","foundation":"PAM-01"}}
