@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katalogo grafika – prekių peržiūra</title>
+<style>
+  :root { --bg: #f6f5f2; --pn: #fff; --ln: #e3e0da; --tx: #22252a; --mu: #6c7077; --ac: #2f6f63; --ach: #245a50; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tx); background: var(--bg); display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: 260px 1fr; grid-template-areas: "hd hd" "sd mn" "ft ft"; }
+  header { grid-area: hd; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--pn); border-bottom: 1px solid var(--ln); flex-wrap: wrap; }
+  header h1 { font-size: 17px; font-weight: 600; margin: 0 12px 0 0; }
+  header .sp { flex: 1; }
+  button, .btn { font: inherit; border: 1px solid var(--ln); background: var(--pn); color: var(--tx); padding: 6px 12px; border-radius: 7px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button:hover, .btn:hover { border-color: #c9c5bd; background: #faf9f7; }
+  button.pr, .btn.pr { background: var(--ac); border-color: var(--ac); color: #fff; }
+  button.pr:hover, .btn.pr:hover { background: var(--ach); }
+  #kg-status { color: var(--mu); font-size: 13px; }
+  aside { grid-area: sd; background: var(--pn); border-right: 1px solid var(--ln); padding: 14px 16px; overflow: auto; }
+  aside label { display: block; font-size: 12px; color: var(--mu); margin: 12px 0 4px; }
+  aside select, aside input[type=text], aside input[type=number], aside input[type=search] { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ln); border-radius: 6px; background: #fff; }
+  aside .row { display: flex; gap: 8px; align-items: center; }
+  aside .row > * { flex: 1; min-width: 0; }
+  aside input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid var(--ln); border-radius: 6px; flex: 0 0 44px; }
+  aside input[type=range] { width: 100%; }
+  aside .chk { display: flex; gap: 6px; align-items: center; color: var(--tx); font-size: 13px; margin: 0; }
+  #f-reset { margin-top: 16px; width: 100%; }
+  main { grid-area: mn; display: flex; flex-direction: column; min-height: 0; }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--ln); background: #fbfaf8; }
+  #kg-count { font-weight: 600; }
+  #kg-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; min-height: 0; }
+  #kg-sizer { position: relative; width: 100%; }
+  .kg-cell { position: absolute; left: 0; top: 0; width: 164px; height: 212px; background: var(--pn); border: 1px solid var(--ln); border-radius: 10px; padding: 8px; cursor: pointer; will-change: transform; contain: strict; }
+  .kg-cell:hover, .kg-cell:focus { border-color: var(--ac); outline: none; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .kg-cell canvas { display: block; width: 128px; height: 128px; margin: 8px auto 10px; border-radius: 6px; background: #efeee9; image-rendering: auto; }
+  .kg-n { font-size: 12px; margin-top: 6px; line-height: 1.25; height: 30px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .kg-p { font-size: 12px; color: var(--ac); font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  footer { grid-area: ft; padding: 6px 16px; font-size: 12px; color: var(--mu); background: var(--pn); border-top: 1px solid var(--ln); }
+  #kg-detail { position: fixed; inset: 0; background: rgba(20,22,25,.45); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  #kg-detail[hidden] { display: none; }
+  .kg-card { background: var(--pn); border-radius: 14px; width: min(920px, 94vw); max-height: 92vh; overflow: auto; display: grid; grid-template-columns: minmax(280px, 420px) 1fr; gap: 20px; padding: 20px; position: relative; }
+  #kg-dview { min-height: 300px; display: flex; align-items: center; justify-content: center; background: #f3f2ef; border-radius: 10px; overflow: hidden; }
+  #kg-dview > * { max-width: 100%; }
+  .kg-big { width: 384px; height: 384px; max-width: 100%; height: auto; display: block; }
+  .kg-card h2 { font-size: 18px; margin: 0 32px 10px 0; }
+  .kg-card table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .kg-card th { text-align: left; color: var(--mu); font-weight: 500; padding: 5px 12px 5px 0; vertical-align: top; white-space: nowrap; }
+  .kg-card td { padding: 5px 0; border-bottom: 1px solid #f0eee9; }
+  .kg-sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); vertical-align: -2px; margin-right: 6px; }
+  .mu { color: var(--mu); }
+  #kg-dclose { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 18px; line-height: 1; }
+  #kg-dlink { margin-top: 14px; }
+  @media (max-width: 760px) { body { grid-template-columns: 1fr; grid-template-areas: "hd" "sd" "mn" "ft"; grid-template-rows: auto auto 1fr auto; } aside { max-height: 38vh; border-right: 0; border-bottom: 1px solid var(--ln); } .kg-card { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Katalogo grafika</h1>
+  <button id="b-sample" type="button">Pavyzdinis rinkinys</button>
+  <button id="b-file" type="button">Įkelti CSV</button>
+  <input id="in-file" type="file" accept=".csv,text/csv,text/plain" hidden>
+  <button id="b-gen" class="pr" type="button">Sugeneruoti 100 000 bandomųjų prekių</button>
+  <span class="sp"></span>
+  <span id="kg-status" role="status" aria-live="polite">Įkeliama…</span>
+</header>
+<aside aria-label="Filtrai">
+  <label for="f-q">Paieška (pavadinimas, gamintojas)</label>
+  <input id="f-q" type="search" placeholder="pvz. ąžuolas, eglutė" autocomplete="off">
+  <label for="f-cat">Kategorija</label>
+  <select id="f-cat"></select>
+  <label for="f-sub">Subkategorija</label>
+  <select id="f-sub"></select>
+  <label>Kaina, €</label>
+  <div class="row"><input id="f-pmin" type="number" min="0" step="any" placeholder="nuo" aria-label="Kaina nuo"><input id="f-pmax" type="number" min="0" step="any" placeholder="iki" aria-label="Kaina iki"></div>
+  <label>Spalvos artumas</label>
+  <div class="row"><input id="f-col" type="color" value="#b8925c" aria-label="Spalva"><label class="chk"><input id="f-con" type="checkbox"> pagal spalvą</label></div>
+  <label for="f-dist">Leistinas skirtumas: <span id="f-distv">60</span></label>
+  <input id="f-dist" type="range" min="5" max="200" step="1" value="60">
+  <label for="f-sort">Rūšiavimas</label>
+  <select id="f-sort">
+    <option value="">Kaip faile</option>
+    <option value="price-asc">Kaina: pigiausios pirma</option>
+    <option value="price-desc">Kaina: brangiausios pirma</option>
+    <option value="name">Pavadinimas A–Ž</option>
+  </select>
+  <button id="f-reset" type="button">Išvalyti filtrus</button>
+</aside>
+<main>
+  <div class="bar"><span id="kg-count">Rodoma 0 iš 0</span><span class="mu">Paspauskite prekę – atsivers detali kortelė.</span></div>
+  <div id="kg-scroll" tabindex="-1"><div id="kg-sizer"></div></div>
+</main>
+<footer id="kg-stats">Talpykla: –</footer>
+
+<div id="kg-detail" hidden role="dialog" aria-modal="true" aria-labelledby="kg-dtitle">
+  <div class="kg-card">
+    <div id="kg-dview"></div>
+    <div>
+      <h2 id="kg-dtitle"></h2>
+      <table><tbody id="kg-dparams"></tbody></table>
+      <a id="kg-dlink" class="btn pr" target="_blank" rel="noopener noreferrer">Parduotuvėje</a>
+    </div>
+    <button id="kg-dclose" type="button" aria-label="Uždaryti">×</button>
+  </div>
+</div>
+
+<script>
+  window.N = window.N || {};
+  N.errors = N.errors || [];
+  N.reportError = N.reportError || function (where, e) { N.errors.push({ where: where, msg: String(e && e.message || e) }); console.error(where, e); };
+  window.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') return; N.errors.push({ where: 'window', msg: String(e.message) }); });
+</script>
+<script src="vendor/three.min.js"></script>
+<script src="js/katgfx/core.js"></script>
+<script src="js/katgfx/draw.js"></script>
+<!-- Kategorijų generatoriai: jei failo nėra, naudojamas core.js atsarginis generatorius -->
+<script src="js/katgfx/tiles.js" onerror="this.remove()"></script>
+<script src="js/katgfx/lights-art.js" onerror="this.remove()"></script>
+<script src="js/katgfx/paint-templates.js" onerror="this.remove()"></script>
+<script src="js/katgfx/grid.js"></script>
+</body>
+</html>
