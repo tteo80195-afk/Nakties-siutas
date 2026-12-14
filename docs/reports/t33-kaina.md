@@ -31,7 +31,10 @@ P50 213 904, PDF – „205 000 € ±10 %“ ir „184–225 tūkst. €“. Pr
 - `N.Core.Price.summary(p, {cp})` (`N.Price` – tas pats objektas) grąžina pilno tikslumo sumas: `base` = tarpinė suma, `adds` = priedų eilutės sugrupuotos pagal rūšį, `total` = `est.total`,
   `p50/p90` (MC), `unc` (GRK-06). Apvalinama tik rodant – per `N.Core.money`.
 - Rezervas dėl nepatikrintų kainų (GRK-06) į sumą neįskaičiuotas. Jis rodomas atskirai: „siūlomas rezervas N % (X €) – į sumą neįskaičiuotas“ (žr. savininko klausimus).
-- `A.est()` talpyklos rakte yra grafiko nustatymai (`N.Core.Price.optsKey()`: pradžia, priemonės, sluoksnis, darbų tvarka) ir `N.PRICES_REV`.
+- **B7 – sąmata deterministinė.** Grafiko pradžia ir priemonės yra projekto duomenys `p.schedule = {start: 'YYYY-MM-DD' | null, mit, screedCm, order}`. Jie saugomi su projektu,
+  o „Statybos“ skiltis juos nustato (mygtukai „Dabar“ / mėnesiai rašo `p.schedule.start`). Sąmata neskaito `Date.now()` ir UI būsenos.
+  Kai pradžia nenurodyta, imama grafiko duomenų data (`N.SCHEDULE_DATA.checkedAt`, 2026-12-13). Kešo raktas – `N.Core.Price.optsKey(p)`.
+  Anksčiau nustatymai buvo naršyklėje (`nk-simopts-<id>`); į projektą jie neperkeliami, kad suma nepriklausytų nuo naršyklės.
 
 Pavyzdys (seimos-100, pradžia 2026-12-14): tarpinė suma 175 861 € + darbai ne sąmatoje 1 759 € + n50 bandymas 879 € + brangimas 2 150 € + šildymas 889 €
 (2 962,7 m²·d) = **181 538 €**. P50 – 183 629 €, P90 – 189 825 €. Rezervas 9 % (16 338 €) į sumą neįskaičiuotas.
@@ -72,33 +75,32 @@ Pavyzdys (seimos-100, pradžia 2026-12-14): tarpinė suma 175 861 € + darbai n
 
 ## Testai
 
-- `tests/t33-viena-kaina.js` – **OK 61/61**. Tikrinami 3 šablonai (seimos-100, su-garazu-120, kubas-160):
+- `tests/t33-viena-kaina.js` – **OK 63/63**. Tikrinami 3 šablonai (seimos-100, su-garazu-120, kubas-160):
   - `est.total` = tarpinė suma + priedų eilutės (kiekis × kaina, pagrindimas) iki 1e-6; = „Statybos“ etapų suma ≤ etapų × 0,5 €; P50/P90 = MC;
   - DOM: suma, eilutė „Sąmata be priedų … + priedai pagal grafiką … = …“, rodomų eilučių ir etapų (su priedų etapu) suma ≤ n × 0,5 € nuo rodomos sumos;
   - „Statybos“ skydelis; kliento PDF (visos € sumos iš N.Core.Price, be „±10 %“ ir „tūkst. €“); pilnas PDF (tarpinė suma, priedų etapas, iš viso, P50); XLSX (GRF-* eilutės);
   - nėra „ T“ valiutos; piniginė rodoma T; T41.
   
   Papildomai: pradžia lapkritį su žiemos priemonėmis, statybininko kaina užsakovui (skydelis, komercinis PDF, vidinė kalkuliacija, XLSX), antkainis kaip aiškus parametras,
-  `Pro.apply` be `_rev`, `estShare` = GRK-06.
+  `Pro.apply` be `_rev`, `estShare` = GRK-06; B7: ta pati suma prieš ir po „Statybos“ skydelio ir „po 200 dienų“ (pakeistas `Date`), pradžios mygtukas rašo `p.schedule.start`.
 - `tests/viena-kaina.js` – **OK 5/5**: 1124 deriniai (daiktas × dydis × su stalviršiu ir be). Kortelė = itemQuote = Σ sąmatos eilučių to daikto kodais (b.el); 51 virtuvės modulis – ir = virtuvės eilutė.
   Didžiausias skirtumas 0,0000 €. PriceBook: 809 kodai (PRICES / SHEET / KAT), vienas N.itemMult, core failų tvarka.
   Lauko daiktams S4 core/site.js prideda atskirus aplinkos darbus (mulčias, sodinimo duobė, kabelis – 54 deriniai); jie į kortelės kainą neįeina.
-- `tests/kaina-nedingsta.js` – **OK 8/8**:
+- `tests/kaina-nedingsta.js` – **OK 9/9** (renovacija.js eilutės irgi per `PriceBook.missing`):
   - 29 šablonuose kiekvienas daiktas (1964), patalpa (346) ir anga (672) turi sąmatos eilutę, Σ eilučių = suma;
   - netikras kodas (daiktas FAKE-99, grindų danga FAKE-98): eilutės lieka su kiekiu ir 0 €, sąmata be priedų = ankstesnė be tos kainos;
   - perspėjimas skydelyje, GRK-06, statybininko PDF prielaidos ir XLSX.
 - Pakeisti kitų testų lūkesčiai:
   - `scenarijai-08-10.js`: kaina už m² su „€“;
   - `generatorius.js:150`: kortelės kaina su „€“;
+  - `simuliacija.js`: „mokėjimai = 100 % sąmatos“ skaičiuojama nuo `subtotal`;
   - `kainu-neapibreztumas.js`: scenarijus „visos katalogo kainos patikrintos“ skaičiuojamas su `N.estimate(p, {extras: false})`. Priedai yra grafiko prielaidos, ne katalogo kainos.
 - `kainu-neapibreztumas.js` patikra „eilučių būsena iš katalogo“ dabar krenta dėl TVR-* / TER-* eilučių (aplinkos objektai, ne S2): `checked`, bet be lentelės būsenos „Užpildyta“.
 
 ## Auksiniai vaizdai
 
-- docs/golden-changes.md: 29 įrašai „V2-E1 (S2, T33)“ – etapas `extras` (pvz. seimos-100: 5 676,95 €, pusantro-160: 15 224,33 €) įeina į `total`.
-- `node tests/golden.js --write` **nepaleistas**: `--check` rodo ir S4 aplinkos (landscape) skirtumų, kurių įrašų dar nėra. Juos įrašius, perrašyti turi koordinatorius.
-- Svarbu: priedai priklauso nuo statybų pradžios (šiandien arba pasirinktas mėnuo), todėl auksinė suma keisis su data.
-  golden.js reikėtų užfiksuoti laiką (pvz. Playwright `page.clock.setFixedTime('2026-12-14')`) arba įrašyti `subtotal` atskirai.
+- docs/golden-changes.md: 29 įrašai „V2-E1 (S2, T33)“ (etapas `extras`, `total`, tarpinė suma; pvz. cabin-40: + 3 242,20 €).
+- Koordinatorius bazę perrašė (commit 663ccc1) su `extras` ir `p.schedule`; `node tests/golden.js --check` – 29/29 be skirtumų (po E4 elektros skaitiklių pašalinimo – taip pat).
 
 ## Atviri klausimai savininkui
 
