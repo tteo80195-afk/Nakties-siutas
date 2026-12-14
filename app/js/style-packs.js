@@ -322,6 +322,25 @@
     }
     return cache.v[id];
   }
+  /** Viso namo pokyčiai skaičiuojami po vieną fone (kiekvienas – visa sąmata), kad apdailos skydelis nestrigtų po kiekvieno pakeitimo. */
+  let timer = null;
+  function fillDeltas(p) {
+    if (timer) return;
+    const step = () => {
+      timer = null;
+      const app = N.App;
+      if (!app || app.p !== p || !document.querySelector('.sp-card')) return;
+      const k = (p.id || '') + '|' + p._rev;
+      if (cache.k !== k) cache = { k, v: {}, base: null };
+      const id = D.order.find((x) => !(x in cache.v));
+      if (!id) return;
+      deltaCached(p, id);
+      const el = document.querySelector(`.sp-card[data-pack-card="${id}"] .sp-delta`);
+      if (el) { const dv = cache.v[id]; el.className = 'sp-delta ' + (dv > 0 ? 'up' : dv < 0 ? 'dn' : ''); el.dataset.packDelta = dv == null ? '' : r0(dv); el.textContent = tr('Visas namas') + ': ' + fmtD(dv); }
+      timer = setTimeout(step, 20);
+    };
+    timer = setTimeout(step, 30);
+  }
   const fmtT = (v) => (N.fmtT ? N.fmtT(v) : r0(v) + ' T');
   const fmtD = (v) => (v == null ? '—' : Math.abs(v) < 1 ? tr('kaina nesikeičia') : (v > 0 ? '+' : '−') + fmtT(Math.abs(v)).replace(/^[−-]/, ''));
   const CSS = `.sp-cards{display:grid;grid-template-columns:1fr;gap:10px}.sp-card{border:1px solid var(--line,#e2e2e2);border-radius:10px;padding:8px;background:var(--card,#fff)}
@@ -332,14 +351,15 @@
 .sp-alts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sp-alts button{display:flex;align-items:center;gap:6px}.sp-alts i{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.15)}`;
   function injectCss() { if (document.getElementById('sp-css')) return; const s = document.createElement('style'); s.id = 'sp-css'; s.textContent = CSS; document.head.appendChild(s); }
   function card(p, id) {
-    const S = get(id), rp = roomPrices(id), dv = deltaCached(p, id), th = N.STYLE_THUMBS && N.STYLE_THUMBS[id];
+    const k = (p.id || '') + '|' + p._rev, known = cache.k === k && id in cache.v;
+    const S = get(id), rp = roomPrices(id), dv = known ? cache.v[id] : undefined, th = N.STYLE_THUMBS && N.STYLE_THUMBS[id];
     const on = p.stylePack === id;
     let h = `<div class="sp-card${on ? ' on' : ''}" data-pack-card="${id}">`;
     if (th) h += `<img class="sp-img" src="${th}" alt="${esc(tr('Programos renderis: {n}', { n: S.name }))}">`;
     h += `<div class="sp-pal" title="${esc(tr('Paletė'))}">${palette(id).map((x) => `<i style="background:${x.hex}" title="${esc(x.role + ' · ' + x.hex.toUpperCase() + ' · ' + x.id)}"></i>`).join('')}</div>`;
     h += `<div class="sp-head"><b>${esc(S.name)}</b>${rp.todo ? `<i class="sp-badge" title="${esc(tr('{n} iš {m} elementų kainos – rinkos įvertis, dar tikslinamos', { n: rp.todo, m: rp.items }))}">${tr('preliminari kaina')}</i>` : ''}</div>`;
     h += `<p class="mu" style="margin:2px 0">${esc(S.note)}</p>`;
-    h += `<div class="sp-delta ${dv > 0 ? 'up' : dv < 0 ? 'dn' : ''}" data-pack-delta="${dv == null ? '' : r0(dv)}">${tr('Visas namas')}: ${fmtD(dv)}</div>`;
+    h += dv === undefined ? `<div class="sp-delta" data-pack-wait="1">${tr('Visas namas')}: ${tr('skaičiuojama…')}</div>` : `<div class="sp-delta ${dv > 0 ? 'up' : dv < 0 ? 'dn' : ''}" data-pack-delta="${dv == null ? '' : r0(dv)}">${tr('Visas namas')}: ${fmtD(dv)}</div>`;
     h += `<table class="sp-rooms">${ROOM_LABEL.map(([k, nm]) => `<tr><td>${tr(nm)}</td><td data-pack-room="${k}">${fmtT(rp[k].t)}</td></tr>`).join('')}</table>`;
     h += `<button class="btn sm${on ? '' : ' pri'}" data-pack="${id}">${on ? tr('Pritaikytas ✓ – taikyti dar kartą') : tr('Taikyti')}</button></div>`;
     return h;
@@ -351,6 +371,7 @@
     h += `<label class="cu-chk"><input type="checkbox" id="sp-over"${app._spOver ? ' checked' : ''}> ${tr('Perrašyti ir mano pasirinkimus')}</label>`;
     h += `<p class="mu" style="margin:4px 0">${tr('Patalpų kainos – etaloninės patalpos (medžiagos ir baldai + darbai, su PVM), viso namo pokytis – pagal šio projekto sąmatą.')}</p>`;
     h += `<div class="sp-cards">${D.order.map((id) => card(p, id)).join('')}</div></div>`;
+    fillDeltas(p);
     return h;
   }
   /** Spalvų patikros blokas daikto skydelyje. */

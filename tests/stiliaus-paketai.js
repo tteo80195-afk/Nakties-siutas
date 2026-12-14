@@ -98,6 +98,9 @@ ok(prev.every((x) => x.sz && x.sz[0] === 1280 && x.sz[1] === 720 && x.kb > 20 &&
     return { sofa: sofa.id, kid: kid.id, json: JSON.stringify(Object.assign({}, p, { _rev: 0, prov: 0, updated: 0 })), est: N.estimate(p).total };
   });
   await pg.waitForTimeout(500);
+  // viso namo pokyčiai skaičiuojami fone – laukiama, kol visos kortelės užsipildys
+  await pg.waitForFunction(() => document.querySelectorAll('.sp-card [data-pack-delta]').length === 8, null, { timeout: 60000 });
+  await pg.evaluate(() => document.querySelector('.sp-block').scrollIntoView());
   // STY-03: kortelės
   const cards = await pg.evaluate(() => [...document.querySelectorAll('.sp-card')].map((c) => ({ id: c.dataset.packCard, pal: c.querySelectorAll('.sp-pal i').length, img: !!c.querySelector('img.sp-img') && c.querySelector('img.sp-img').naturalWidth, delta: c.querySelector('[data-pack-delta]').dataset.packDelta, rooms: [...c.querySelectorAll('[data-pack-room]')].map((x) => x.textContent), badge: !!c.querySelector('.sp-badge'), btn: !!c.querySelector('[data-pack]') })));
   ok(cards.length === 8 && cards.every((c) => c.pal === 6 && c.rooms.length === 4 && c.btn), `STY-03: apdailos žingsnyje 8 kortelės, kiekvienoje 6 spalvų juosta, 4 patalpų kainos ir „Taikyti“`);

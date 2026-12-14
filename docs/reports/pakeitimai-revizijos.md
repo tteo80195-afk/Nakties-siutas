@@ -1,6 +1,6 @@
 # Pakeitimų žurnalas, revizijos ir Δ sąmata – GRK-10, GRK-02
 
-Sugeneruota: 2026-12-14 06:24 · `node tests/pakeitimai-revizijos.js` (šablonas seimos-100).
+Sugeneruota: 2026-12-14 06:37 · `node tests/pakeitimai-revizijos.js` (šablonas seimos-100).
 
 **Rezultatas: OK – 10/10 patikrų, konsolės klaidų 0.**
 
@@ -21,7 +21,7 @@ Savybių testas A→B→A (kiekvienam pakeitimui: Δ(A→A) = 0 eilučių ir 0 �
 | šiltinimas | 2 | 985 | ✓ |
 | šildymas | 1 | 4800 | ✓ |
 
-Langas 1200 → 1500 mm: 11 eilutės per 55 ms (< 300 ms), Δ 97 €, šilumos nuostolių ΔH 0.29 W/K.
+Langas 1200 → 1500 mm: 11 eilutės per 95 ms (< 300 ms), Δ 97 €, šilumos nuostolių ΔH 0.29 W/K.
 
 | Eilutė | Δ kiekis | Δ € |
 |---|---|---|
@@ -40,7 +40,7 @@ Langas 1200 → 1500 mm: 11 eilutės per 55 ms (< 300 ms), Δ 97 €, šilumos n
 ## GRK-10: pakeitimas Nr. 1 per sąsają
 
 - pasiūlyta: įrašyta būsena „prieš“, versija 0;
-- modelyje langas +300 mm → patvirtinta: elementai openings:ogkoken1; Δ 98.48 €, -0.5 darbo val.;
+- modelyje langas +300 mm → patvirtinta: elementai openings:obkcmw0h; Δ 98.48 €, -0.5 darbo val.;
 - „Prieš / po“: 2 planai, pažymėta 2 vietos, Δ lentelėje 11 eilutės;
 - įtraukta → Rev A; 13 lapai – visuose revizijų lentelė virš spaudo; debesėlis plane: 1, fasaduose: N; kituose aukštuose debesėlių nėra; DXF REVIZIJOS objektų: 25;
 - PDF „Pakeitimų nurodymas“: 1 psl., 11 Δ eilučių, vietos parašams (užsakovas, rangovas, projektuotojas);

@@ -328,18 +328,18 @@
   }
 
   /* ---- Fotografiniai dangūs (HDRI, Poly Haven, CC0 – docs/licencijos.md) spindulių sekimui (REN-03) ----
-     Šeši 2k dangūs (kiekvienas ≤ 5,5 MB), įkeliami tik kuriant fotorealistinį vaizdą (ne 3D peržiūrai, ne pradiniam kodui).
+     Šeši 2k dangūs (RGBE PNG, kiekvienas ≤ 2,3 MB; šaltiniai .hdr – tools/hdri/), įkeliami tik kuriant fotorealistinį vaizdą (ne 3D peržiūrai, ne pradiniam kodui).
      Saulės diskas iš HDRI pašalinamas – saulė lieka mūsų tikras šviestuvas pagal paros laiką, metų laiką ir projekto šiaurę;
      dangus pasukamas taip, kad HDRI saulė (šviesiausias taškas, randamas įkeliant) sutaptų su mūsų saulės azimutu, ir
      pritaikomas prie procedūrinio dangaus šviesumo (× skyK). Debesuotuose dangūse tiesioginė saulė silpnesnė (sunK).
      minAlt – žemiausias saulės aukštis (°), kuriam dangus tinka. */
   const PT_HDRIS = {
-    partly: { file: 'kloofendal_48d_partly_cloudy_puresky_2k.hdr', name: 'Saulėta su debesėliais', sunK: 1, skyK: 1, minAlt: 8 },
-    clear: { file: 'kloofendal_43d_clear_puresky_2k.hdr', name: 'Giedra', sunK: 1, skyK: 1, minAlt: 8 },
-    overcast: { file: 'kloofendal_overcast_puresky_2k.hdr', name: 'Debesuota', sunK: 0.12, skyK: 2.2, minAlt: 2 },
-    golden: { file: 'qwantani_sunset_puresky_2k.hdr', name: 'Auksinė valanda', sunK: 1, skyK: 1, minAlt: 0 },
-    dusk: { file: 'qwantani_dusk_2_puresky_2k.hdr', name: 'Prieblanda', sunK: 0.3, skyK: 1.2, minAlt: -6 },
-    winter: { file: 'snow_field_puresky_2k.hdr', name: 'Žiemos debesuota', sunK: 0.25, skyK: 1.8, minAlt: 2 },
+    partly: { file: 'kloofendal_48d_partly_cloudy_puresky_2k.rgbe.png', name: 'Saulėta su debesėliais', sunK: 1, skyK: 1, minAlt: 8 },
+    clear: { file: 'kloofendal_43d_clear_puresky_2k.rgbe.png', name: 'Giedra', sunK: 1, skyK: 1, minAlt: 8 },
+    overcast: { file: 'kloofendal_overcast_puresky_2k.rgbe.png', name: 'Debesuota', sunK: 0.12, skyK: 2.2, minAlt: 2 },
+    golden: { file: 'qwantani_sunset_puresky_2k.rgbe.png', name: 'Auksinė valanda', sunK: 1, skyK: 1, minAlt: 0 },
+    dusk: { file: 'qwantani_dusk_2_puresky_2k.rgbe.png', name: 'Prieblanda', sunK: 0.3, skyK: 1.2, minAlt: -6 },
+    winter: { file: 'snow_field_puresky_2k.rgbe.png', name: 'Žiemos debesuota', sunK: 0.25, skyK: 1.8, minAlt: 2 },
   };
   for (const k in PT_HDRIS) Object.assign(PT_HDRIS[k], { url: 'assets/hdri/' + PT_HDRIS[k].file, sunU: 0.5, data: null, W: 0, H: 0, p: null });
   N.PT_HDRIS = PT_HDRIS;
@@ -350,33 +350,42 @@
     if (!k) k = alt < 2 ? 'dusk' : m === 12 || m <= 2 ? 'winter' : alt < 14 ? 'golden' : 'partly';
     return alt >= PT_HDRIS[k].minAlt ? k : alt >= PT_HDRIS.dusk.minAlt ? 'dusk' : null;
   }
-  /** RGBE (.hdr, RLE) iškodavimas į Float32 RGB. */
-  function ptParseHdr(buf) {
-    const b = new Uint8Array(buf);
-    let pos = 0;
-    const line = () => { let s = ''; while (pos < b.length && b[pos] !== 10) s += String.fromCharCode(b[pos++]); pos++; return s; };
-    if (!/^#\?/.test(line())) throw new Error('ne HDR');
-    let l;
-    while ((l = line()) !== '') if (/FORMAT=/.test(l) && !/32-bit_rle_rgbe/.test(l)) throw new Error('HDR formatas');
-    const m = /-Y (\d+) \+X (\d+)/.exec(line());
-    if (!m) throw new Error('HDR matmenys');
-    const H = +m[1], W = +m[2];
-    const out = new Float32Array(W * H * 3), sc = new Uint8Array(W * 4);
-    for (let y = 0; y < H; y++) {
-      if (b[pos] !== 2 || b[pos + 1] !== 2) throw new Error('HDR be RLE');
-      pos += 4;
-      for (let c = 0; c < 4; c++) {
-        let x = 0;
-        while (x < W) {
-          let n = b[pos++];
-          if (n > 128) { n -= 128; const v = b[pos++]; for (let k = 0; k < n; k++) sc[(x + k) * 4 + c] = v; } else { for (let k = 0; k < n; k++) sc[(x + k) * 4 + c] = b[pos++]; }
-          x += n;
-        }
+  /** RGBE PNG (*.rgbe.png: R, G, B, E baitai PNG RGBA kanaluose, be nuostolių – tools/hdri-rgbe-png.py) → Float32 RGB.
+      PNG iškoduojamas čia (DecompressionStream + eilučių filtrai), ne per drobę: drobė dalintų iš alfa (E) ir prarastų tikslumą. */
+  async function ptDecodeRgbePng(buf) {
+    const b = new Uint8Array(buf), dv = new DataView(buf);
+    if (b[0] !== 137 || b[1] !== 80 || b[2] !== 78 || b[3] !== 71) throw new Error('ne PNG');
+    let pos = 8, W = 0, H = 0;
+    const idat = [];
+    while (pos + 8 <= b.length) {
+      const len = dv.getUint32(pos), type = String.fromCharCode(b[pos + 4], b[pos + 5], b[pos + 6], b[pos + 7]);
+      if (type === 'IHDR') {
+        W = dv.getUint32(pos + 8); H = dv.getUint32(pos + 12);
+        if (b[pos + 16] !== 8 || b[pos + 17] !== 6 || b[pos + 20] !== 0) throw new Error('RGBE PNG turi būti 8 bitų RGBA be persipynimo');
+      } else if (type === 'IDAT') idat.push(b.subarray(pos + 8, pos + 8 + len));
+      else if (type === 'IEND') break;
+      pos += 12 + len;
+    }
+    if (!W || !idat.length || typeof DecompressionStream !== 'function') throw new Error('RGBE PNG neiškoduojamas');
+    const raw = new Uint8Array(await new Response(new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+    const st = W * 4, px = new Uint8Array(st * H);
+    if (raw.length < (st + 1) * H) throw new Error('RGBE PNG per trumpas');
+    for (let y = 0, p = 0; y < H; y++) {
+      const f = raw[p++], o = y * st, u = o - st;
+      for (let x = 0; x < st; x++, p++) {
+        const a = x >= 4 ? px[o + x - 4] : 0, up = y ? px[u + x] : 0, c = y && x >= 4 ? px[u + x - 4] : 0;
+        let v = raw[p];
+        if (f === 1) v += a;
+        else if (f === 2) v += up;
+        else if (f === 3) v += (a + up) >> 1;
+        else if (f === 4) { const q = a + up - c, pa = Math.abs(q - a), pb = Math.abs(q - up), pc = Math.abs(q - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? up : c; }
+        px[o + x] = v;
       }
-      for (let x = 0; x < W; x++) {
-        const e = sc[x * 4 + 3], f = e ? Math.pow(2, e - 136) : 0, o = (y * W + x) * 3;
-        out[o] = sc[x * 4] * f; out[o + 1] = sc[x * 4 + 1] * f; out[o + 2] = sc[x * 4 + 2] * f;
-      }
+    }
+    const out = new Float32Array(W * H * 3);
+    for (let i = 0, n = W * H; i < n; i++) {
+      const e = px[i * 4 + 3], k = e ? Math.pow(2, e - 136) : 0;
+      out[i * 3] = px[i * 4] * k; out[i * 3 + 1] = px[i * 4 + 1] * k; out[i * 3 + 2] = px[i * 4 + 2] * k;
     }
     return { data: out, W, H };
   }
@@ -385,8 +394,7 @@
     if (!PT_HDRI) return Promise.resolve(false);
     if (PT_HDRI.data) return Promise.resolve(true);
     if (!PT_HDRI.p) {
-      PT_HDRI.p = fetch(PT_HDRI.url).then((r) => { if (!r.ok) throw new Error('HDRI ' + r.status); return r.arrayBuffer(); }).then((buf) => {
-        const h = ptParseHdr(buf);
+      PT_HDRI.p = fetch(PT_HDRI.url).then((r) => { if (!r.ok) throw new Error('HDRI ' + r.status); return r.arrayBuffer(); }).then(ptDecodeRgbePng).then((h) => {
         // HDRI saulės vieta (šviesiausias viršutinio pusrutulio taškas) – pagal ją dangus pasukamas į mūsų saulės azimutą
         // (šviesumu svertinis pikselių, šviesesnių nei pusė maksimumo, centras; u – apskritiminis vidurkis): diskas arba,
         // debesuotame danguje, šviesiausia dangaus vieta
@@ -408,7 +416,7 @@
         }
         Object.assign(PT_HDRI, h);
         return true;
-      }).catch((e) => { console.warn('HDRI dangus neįkeltas', e); PT_HDRI.p = null; return false; });
+      }).catch((e) => { console.warn('HDRI dangus neįkeltas – naudojamas procedūrinis', e); PT_HDRI.p = null; return false; });
     }
     return PT_HDRI.p;
   }
@@ -457,4 +465,4 @@
     tex.needsUpdate = true;
     return tex;
   }
-  N._ptHdri = { pick: ptHdriPick, load: ptLoadHdri, sky: ptHdriSky, parse: ptParseHdr }; // testams (REN-03)
+  N._ptHdri = { pick: ptHdriPick, load: ptLoadHdri, sky: ptHdriSky, decode: ptDecodeRgbePng }; // testams (REN-03)

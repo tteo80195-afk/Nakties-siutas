@@ -37,7 +37,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       ['langas +300 mm', (q) => { const o = q.openings.find((x) => x.kind === 'window'); o.w += 30; }],
       ['durų tipas', (q) => { const o = q.openings.find((x) => x.kind === 'door'); o.type = 'int-oak'; }],
       ['stogo nuolydis', (q) => { q.roof.pitch = (q.roof.pitch || 30) + 5; }],
-      ['fasadas', (q) => { q.exterior.facade = 'fac-wood'; }],
+      ['fasadas (klinkeris)', (q) => { q.exterior.facade = 'fac-brick-red'; }],
       ['patalpos tipas', (q) => { const r = q.rooms.find((x) => x.type === 'bedroom' || x.type === 'kids'); if (r) r.type = 'office'; }],
       ['daiktas pašalintas', (q) => { q.items.splice(0, 1); }],
       ['šiltinimas', (q) => { q.exterior.insWall = 30; }],
