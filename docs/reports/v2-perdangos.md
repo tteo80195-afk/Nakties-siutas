@@ -1,6 +1,6 @@
 # V2-E5 – perdangos kaip objektai, sijos ir kolonos 3D ir žiniaraštyje (agentas S1)
 
-Tęsinys po T34 (žr. `t34-tarpatramis.md`). Testas: `node tests/v2-perdangos.js` – **19/19** (įtrauktas į `tests/check.sh`).
+Tęsinys po T34 (žr. `t34-tarpatramis.md`). Testas: `node tests/v2-perdangos.js` – **22/22** (įtrauktas į `tests/check.sh`).
 
 ## 1. Perdangų kiekiai (D.slabs) ir sąmata
 
@@ -71,6 +71,29 @@ Naujos eilutės šablonuose (įrašyta `docs/golden-changes.md`, 26 eilutės „
 
 `slabsD` skiria pagal `N.RoofGeo.parts` (atskiri stogai) ir atviras dalis (`N.RoofGeo.exposed`): po atskiru šlaitiniu stogu – lubų perdanga projekto tipo (PER-01 ar PER-02), po plokščiu atskiru stogu ar atvira dalimi (plokščias stogas, terasa) – PER-01 monolitas (žiniaraštyje – betonas, armatūra, klojiniai). Viršutiniame aukšte atskirų stogų patalpos taip pat skiriamos (šlaitinis – lubos, plokščias – g/b plokštė). Šablonų kiekiai nepasikeitė: `golden.js --check` – 29/29 (vienintelis šablonas su atskiru stogu – su-garazu-120 – garažas po dvišlaičiu, kaip ir pagrindinis stogas).
 
+## 6. Kriterijus I8 „Konstrukcinė logika“ (KONKURENTAI, Išorė)
+
+Inkarai (ARCHITEKTURA-v2 / instrukcijų dokumento lentelė): **0** – nėra, **5** – perspėjimai, **10** – laikančios sienos, perdangos atramos, pamatai iš modelio. Savininko įvertis – 5.
+
+Ko reikia aukštesniam balui: konstrukcija turi būti **modelio dalis, ne tik perspėjimas** – laikančios sienos, perdangų atramos (sienos, sijos, kolonos) ir pamatai išvedami iš to paties modelio, matomi ir redaguojami plane, pjūviuose, 3D, brėžiniuose ir sąmatoje, o pakeitimas atsinaujina visur (9–10 – tik su P įrodymu).
+
+Buvo (po T34 / E5): laikančios sienos (wallProps), sijos ir kolonos `p.supports`, pamatai po laikančiomis sienomis (T26), perdangos su kiekiais ir tarpatramio būsena, pasiūlymai. Didžiausios spragos ir kas padaryta:
+
+1. **Atramų negalima redaguoti vietoje** → sija ir kolona tempiamos plane: sija slenka statmenai savo ašiai (kartu su kolonomis), paleidus galai vėl atsiremia į laikančias sienas (`N.Core.Structure.refitBeam`), tarpatramis perskaičiuojamas; kolona slenka išilgai savo sijos (kartu su kolonomis po ja). Vienas atšaukimo žingsnis; jei sijos neįmanoma atremti – grąžinama.
+2. **Kolonų pamatai nebuvo modelyje** → padiniai pamatai (`N.Core.Structure.pads`, 800×800×600 mm, lentelėje `column.rows padCm/padDepthCm`) po kiekviena apatine kolona – pamatų plane (PP-n su matmenimis), pjūviuose ir 3D (kaina – KOL-01 eilutėje, kaip iki šiol).
+3. **Nebuvo konstrukcinio brėžinio** → naujas lapas „Konstrukcijų schema – N aukštas“ (`DR.kinds.struct`, K-1n; Brėžiniai → Planai, DXF): laikančios sienos užpildytos, pertvaros punktyru, perdangos virš aukšto kryptis ir tarpatramis kiekvienoje patalpoje (rodyklė, `L = … m`, raudona – virš ribos), laukai virš ribos, sijos ir kolonos su žymenimis. Lapas sudaromas visuose 29 šablonuose.
+
+![Konstrukcijų schema](t34/v2-struct-schema.png)
+
+Testai (v2-perdangos 20–22): tempimas – 1 žingsnis, galai ant laikančių sienų, kolonos ant sijos, be įspėjimo; padai – pamatų planas = 3D = apatinių kolonų skaičius, pjūvyje betonas; schema – 29/29 šablonų. Kiekiai nepasikeitė: `golden.js --check` 29/29; `dxf-audit` – 0 klaidų.
+
+Kas lieka iki 10:
+- įrankis „Pridėti siją / koloną“ plane (dabar – per pasiūlymus); perdangos (plokščių) krypties pasirinkimas ranka (dabar – trumpesnė kryptis);
+- apkrovų kelias (load takedown) ir laikančių sienų storis pagal apkrovą – dabar storis = plano storis, ribos – lentelės prielaidos (TODO-patikrinti);
+- šablonai lieka su įspėjimais (savininko sprendimas) – vertinant pagal scenarijų (120 m² vieno aukšto) įspėjimas matomas, kol vartotojas nepaspaudžia „Pataisyti“;
+- sukrautų kolonų (virš kitos kolonos) KOL-01 kaina vis dar su padiniu pamatu – nedidelis permokėjimas; sprendžiant – atskira eilutė padui (kiekio pokytis → golden);
+- P įrodymui – vaizdo įrašas ar ekrano nuotraukos iš naudojimo (koordinatorius / vertinimas).
+
 ## Kiti testai
 
 v2-takeoff 6/6, v2-derive 7/7, core.node 6/6, t34-tarpatramis 22/22, konstrukcijos 14/14, kiekiu-pagrindimas 9/9, pamatai-laikancios 30/30, braizymas 14/14, generatorius 22/22 (biudžetai 8 ir 19 programoms pakelti +5 % virš pigiausio varianto, laiko riba 15 s – įrašyta docs/CEDREO.md), golden 29/29.
@@ -78,4 +101,3 @@ v2-takeoff 6/6, v2-derive 7/7, core.node 6/6, t34-tarpatramis 22/22, konstrukcij
 ## Atviri klausimai
 
 - Sijų ir kolonų ribos ir kainos – įvertinimas (TODO-patikrinti), tikslina konstruktorius ir kainų pokalbis.
-- Sijos ar kolonos padėties tempimas pele plane nerealizuotas (tik pasirinkimas, profilis, šalinimas).

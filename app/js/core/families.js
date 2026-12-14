@@ -188,7 +188,7 @@
   }
 
   /* ================= registracija ================= */
-  const famDef = (id, resolveFn) => ({ scope: 'family', facts: (r) => r.facts, resolve: resolveFn, cfgOf: (it) => Object.assign({}, it.pf || {}, { L: it.pfL || (it.pf && it.pf.L) || it.w }) });
+  const famDef = (id, resolveFn) => ({ scope: 'family', facts: (r) => r.facts, resolve: resolveFn, cfgOf: (it) => Object.assign({}, it.pf || {}, { L: it.pfL || (it.pf && it.pf.L) || (N.itemDims ? N.itemDims(it).w : it.w) || 300 }) });
   function register() {
     if (!C.Products || !N.PRODUCT_FAMILIES) return;
     if (D()['ikea-metod']) C.Products.register('ikea-metod', famDef('ikea-metod', metodResolve));

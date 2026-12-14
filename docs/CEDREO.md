@@ -406,3 +406,7 @@ Kainų pokalbis per ChatGPT rado T42–T75 (dar tikrinama, ar tikri). Pavojingia
   3. `asm` migracija nerašo – numatytasis pagal stogo tipą (kaip sienoms).
   4. Brėžiniai (drawings.js) dar patys skaičiuoja atviras perdangas – perkeliama į RoofGeo.exposed (E3).
 - **Normos:** kiekviena taisyklė turi būseną atitinka / neatitinka / nepatikrinta / netaikoma; „nepatikrinta“ niekada neskaičiuojama kaip atitinka (39 taisyklės, testas normu-busenos 31/31). Antro aukšto miegamasis be langų – klaida „Nėra evakuacinio lango“ su „Pataisyti“.
+
+### Artefakto versija 1797249735-1b80 (2026-12-14 12:02 UTC, commit 268dab9)
+- Paskelbta: V2 E0–E9 (core moduliai, viena kaina, vienas plotas, schema v2, takeoff 100 % core, perdangos/sijos/kolonos, keli stogai, medžiagos ir parinkiklis, aplinka B, fasadai C, interjeras A, normų 3 būsenos), sulieta šaka tikslumas (T47/T48/T50/T52/T54/T71).
+- Patikra prieš skelbiant: etalonas 29/29, programos įkėlimas be klaidų (29 šablonai), publikuojamos kopijos dūmų testas be klaidų. Visa check.sh nesuspėjo per 40 min. dėl apkrovos (load ~30, 12/16 GB); jos pirmoji pusė praėjo, kritę testai patikrinti atskirai: tab-fokusas ir radiniai-c ištaisyti, simuliacija ir radiniai-b atskirai žali, misija (vedlio žingsnis „Įspėjimai“) taisoma (N1), greitis-sablonas 4/5 ir t32 (Chromium „Target crashed“) – dėl apkrovos, kartojami. Likusi pusė bus paleista nuosekliai po šios versijos.

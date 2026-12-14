@@ -3593,6 +3593,7 @@
   "Pataisyti: lietaus talpa": "Fix: rainwater tank",
   "Paviršius": "Surface",
   "Galima bala": "Possible pond",
+  "Pataisyti: perkelti toliau": "Fix: move further away",
   // T34 tarpatramis (agentas S1)
   " (kita kryptimi – {l} m)": " (in the other direction – {l} m)",
   "Kolonos – {lv}": "Columns – {lv}",

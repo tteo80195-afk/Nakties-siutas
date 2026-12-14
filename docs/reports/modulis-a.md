@@ -39,3 +39,19 @@ Regresija: viena-kaina 5/5, virtuve 30 virtuvių OK, virtuve-inzinerija 38/38 (0
 - **Kaina realiu laiku**: gyvas pokytis – tiesioginių sąmatos eilučių (tarpinės sumos) pokytis; grafiko priedai (etapas „extras“) ir inžinerijos trasų ilgiai perskaičiuojami po pakeitimo (pilna sąmata). Paletės peržiūra lyginama su tikru tarpinės sumos pokyčiu.
 - **Kampinė spinta**: plane ir 3D – esamas modelis `wardrobeL` (gylis 3D – 60 cm), kaina ir moduliai – pagal konfigūraciją.
 - Kainos daugikliai spintai (stumdomos durys × 1,25 kaip katalogo „Spinta su stumdomomis durimis“, užpildymų BAL-36 daugikliai, niša 0,92, kampas 1,4) – prielaidos, tikslinamos.
+
+## Gamintojų šeimos: IKEA METOD ir IKEA PAX (GRK-25/26)
+
+- Šaltinis: Claude Sheet „Baldų ir medžiagų katalogas“, lapas „Produktų šeimos“ (rev 12, 21 eilutė PS-01.1…PS-07.1). Eksportas – `data/products/src/produktu-seimos-rev12.json`.
+- Šeimų aprašai `data/products/ikea-metod.json`, `data/products/ikea-pax.json`: leistinos reikšmės (pločiai, gyliai, aukščiai, fasadų ir durų linijos), kainos su nuoroda į lapo eilutę (`src`), prielaidos (`assume`) atskirai.
+- `node tools/products-gen.js` → `app/js/core/products-data.js`; kiekvienas skaičius su `src` tikrinamas: jis turi būti tos lapo eilutės tekste (88 skaičiai), kitaip generavimas krenta (`--check` – sutapimo patikra).
+- `app/js/core/families.js`: `N.Core.resolve('ikea-metod' | 'ikea-pax', cfg)` – linija užpildoma moduliais (core/runs.js), kaina iš lapo per PriceBook (kodai PF-…, src `kat` – lapo kaina, `est` – prielaida), montavimas atskiromis PF-MONT eilutėmis, stalviršis – VIR-02. `N.Core.Families.variants(id, {L, ceil})` – 3–5 variantai be block pažeidimų. Plane – daiktai `pf-metod` (3D modelis „kitchen“) ir `pf-pax` („wardrobe“), sąmatos eilutės – iš resolve.
+- 6 naujos taisyklės `data/rules/interior/seimos.json` (visos block): R-METOD-WIDTH, R-METOD-SHALLOW, R-METOD-WALLGAP, R-PAX-SLIDING (lubos ≥ 240 cm), R-PAX-75 (75 cm karkasas – tik stumdomoms ar atviram), R-PAX-HEIGHT.
+- UI: patalpos skydelis → „Gamintojų šeimos“ → šeima → 3–5 variantai su kaina → „Dėti“ → daikto skydelis (fasadai / durys, aukščiai, vidus su kainos pokyčiu, block variantai išjungti, taisyklės ir kainos eilutės).
+- IKEA komplektų patikra (be montavimo): PAX/BERGSBO 100×60×236 – IKEA 241 €, mūsų 213 € (−11,6 %); PAX/FLISBERGET 200×60×236 – 653 € / 466 € (−28,6 %). ±5 % nepasiekiama, kol lape nėra vidaus detalių (skersinių, lentynų) kainų – testas tai rodo kaip informaciją.
+
+### Likęs atotrūkis (silpniausi kriterijai)
+
+- **Interjero katalogas (3)**: šeimų tik 2 (METOD, PAX) iš 7 lape esančių; sofos (KIVIK, VIMLE), stalai (SKÅLSTA), kėdės ir ENHET / vietinės virtuvės dar neperkeltos į šeimas; nėra produktų nuotraukų ir tikrų 3D modelių (naudojami parametriniai „kitchen“ ir „wardrobe“).
+- **Produkto konfigūratorius (4)**: parametrai, variantai, taisyklės ir kaina veikia, bet gyvos 3D peržiūros konfigūratoriaus lange nėra (3D – tik pastačius plane); METOD modulių eilės ranka keisti negalima (keičiasi visa linija); stalčių, kampinių spintelių ir vidaus detalių kainų lape nėra.
+- **Spintos (4)**: PAX stumdomų durų kainos lape nėra (rodoma „pagal užklausą“), vidaus detalės (skersinis, lentyna) – prielaidos; FLISBERGET komplekto patikra nesutampa (IKEA kaina su vidumi); kampinės PAX nėra.
