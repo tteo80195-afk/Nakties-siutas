@@ -18,6 +18,7 @@ const T = (process.argv[2] || 'seimos-100,kompaktiskas-110').split(',');
       levels: p.levels, rooms: p.rooms.filter((r) => !N.isOutdoor(r)).map((r) => ({ id: r.id, type: r.type, level: r.level, pts: r.pts })),
       openings: p.openings.map((o) => ({ id: o.id, kind: o.kind, type: o.type, level: o.level, x: o.x, y: o.y, w: o.w, h: o.h, frame: o.frame, style: o.style })),
       roofWindows: (p.roof.windows || []).length,
+      stairs: p.items.filter((it) => (N.ITEMS[it.cat] || {}).stairs).map((it) => { const dm = N.itemDims(it); return { level: it.level || 0, x: it.x, y: it.y, w: dm.w, d: dm.d }; }),
       winStyles: Object.fromEntries(Object.entries(N.WIN_STYLES).map(([k, v]) => [k, { price: v.price, opens: v.opens }])),
       app: strip(e),
     };

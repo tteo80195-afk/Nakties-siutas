@@ -33,6 +33,8 @@
       let c = 0; for (let x = b.x0 + 1; x < b.x1; x += 2) for (let y = b.y0 + 1; y < b.y1; y += 2) if (inside(x, y)) c++;
       net = (c * 4) / 1e4; ras++;
     }
+    // laiptų anga perdangoje (laiptai iš žemesnio aukšto) į plotą neįskaičiuojama (SCN-04)
+    (p.items || []).forEach((it) => { if ((it.level || 0) === r.level - 1 && (N.ITEMS[it.cat] || {}).stairs && G.inPoly([it.x, it.y], r.pts)) { const dm = N.itemDims(it); net -= (dm.w * dm.d) / 1e4; } });
     let low = 0, nr = null;
     if (isRect) {
       // grynasis stačiakampis: kiekviena kraštinė pastumta per pusę savo sienos

@@ -151,7 +151,7 @@
       const pitch = Math.round(R.pitch || (t === 'shed' ? 10 : 30)), ov = R.overhang != null ? +R.overhang : 30;
       h += `<div class="g2"><label class="f">Nuolydis: <b id="rpp">${pitch}°</b><input id="f-rppitch" type="range" min="5" max="45" step="1" value="${pitch}"></label><label class="f">Karnizas: <b id="rpo">${ov} cm</b><input id="f-rpov" type="range" min="0" max="80" step="5" value="${ov}"></label></div>`;
       const cm = RG.coverMin ? RG.coverMin(R.cover || p.roof.cover) : null;
-      if (cm && pitch < cm.min) h += `<div class="warn">Per mažas nuolydis dangai „${esc(cm.name)}“: reikia ne mažiau kaip ${cm.min}°, dabar ${pitch}°. Toks stogas gali pratekėti${cm.verify ? ' (riba tikslintina pagal gamintojo instrukciją)' : ''}.</div>`;
+      if (cm && pitch < cm.min) h += `<div class="warn">Per mažas nuolydis dangai „${esc(cm.name)}“: reikia ne mažiau kaip ${cm.min}°, dabar ${pitch}°. Toks stogas gali pratekėti${cm.verify ? ' (riba: prielaida – tikslinama)' : ''}.</div>`;
       if (t === 'shed') h += `<h2 style="margin-top:8px">Šlaitas žemėja</h2>${chips([['auto', 'Nuo namo'], ['N', 'Į viršų plane'], ['E', 'Į dešinę'], ['S', 'Į apačią'], ['W', 'Į kairę']], R.dir || 'auto', 'rpdir')}`;
       h += `<p class="mu">Kraštus galima keisti plane taip pat kaip pagrindinio stogo.</p>`;
     } else {

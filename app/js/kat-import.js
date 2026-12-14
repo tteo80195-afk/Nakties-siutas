@@ -300,7 +300,8 @@
   const SKIRT = rows.filter((r) => map[r.id] && map[r.id].kind === 'skirting');
 
   /** Kortelės ženklelis: „Orientacinė“ (yra šaltinis ir data) arba „TODO-patikrinti“. */
-  const badge = (inf) => (!inf ? '' : inf.todo ? '<i class="kat-b todo" title="Kaina – rinkos įvertis, dar nepatikrinta">TODO-patikrinti</i>' : `<i class="kat-b ok" title="${inf.status}">${inf.status}</i>`);
+  const stTxt = (s) => (/^TODO/i.test(s || '') ? 'prielaida – tikslinama' : s); // vartotojui – be kūrėjų žymų (CLAUDE.md)
+  const badge = (inf) => (!inf ? '' : inf.todo ? '<i class="kat-b todo" title="Kaina – rinkos įvertis, dar nepatikrinta">prielaida – tikslinama</i>' : `<i class="kat-b ok" title="${esc(stTxt(inf.status))}">${esc(stTxt(inf.status))}</i>`);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const srcLine = (inf) => (!inf ? '' : inf.src ? `${inf.src}${inf.date ? ' · ' + inf.date : ''}` : 'šaltinis nenurodytas');
 
@@ -321,7 +322,7 @@
     cardTitle(def) {
       if (!def || !def.kat) return '';
       const inf = info(def.id);
-      return ` · ${def.id} · ${inf.status} · ${srcLine(inf)}${inf.range ? ' · intervalas ' + inf.range + ' €' : ''}`;
+      return ` · ${def.id} · ${stTxt(inf.status)} · ${srcLine(inf)}${inf.range ? ' · intervalas ' + inf.range + ' €' : ''}`;
     },
     /** Daikto skydelio blokas: KAT ID, kaina, šaltinis, data, būsena. */
     itemBlock(o, c) {

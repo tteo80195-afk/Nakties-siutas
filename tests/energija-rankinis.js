@@ -37,7 +37,11 @@ for (const P of D) {
       const [a0, b0, a1, b1] = bbox([r]);
       const tL = Math.abs(a0 - x0) < 1 ? ext : int, tR = Math.abs(a1 - x1) < 1 ? ext : int, tT = Math.abs(b0 - y0) < 1 ? ext : int, tB = Math.abs(b1 - y1) < 1 ? ext : int;
       const a = ((a1 - a0 - tL / 2 - tR / 2) * (b1 - b0 - tT / 2 - tB / 2)) / 1e4;
-      Ah += a; V += (a * L.height) / 100;
+      // laiptų anga perdangoje (laiptai iš žemesnio aukšto) – neįskaičiuojama (SCN-04)
+      const inR = (x, y) => x > a0 && x < a1 && y > b0 && y < b1;
+      const hole = (P.stairs || []).filter((st) => st.level === L.idx - 1 && inR(st.x, st.y)).reduce((s2, st) => s2 + (st.w * st.d) / 1e4, 0);
+      const an = Math.max(0, a - hole);
+      Ah += an; V += (an * L.height) / 100;
     });
     const h = (L.height + L.slab) / 100, per = (2 * (x1 - x0 + y1 - y0)) / 100;
     const fac = L.idx >= 1 && P.exterior.upper ? P.exterior.upper : P.exterior.facade;

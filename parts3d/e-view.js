@@ -1525,7 +1525,10 @@
         if (this._envT) { clearTimeout(this._envT); this._envT = 0; this._envKey = null; this._envFor(this.ls || lightState(40)); }
         const oldBg = this.scene.background, oldEnv = this.scene.environment;
         restore.push([this.scene, 'background', oldBg], [this.scene, 'environment', oldEnv]);
-        sky = this._ptSky(PT, 1024, 512, sunLight);
+        // dieną – fotografinis HDRI dangus (įkeliamas tik dabar), kitaip / jei nepavyko – procedūrinis
+        const useHdri = o.hdri !== false && sunLight && (this._night || 0) <= 0.05;
+        if (useHdri) await ptLoadHdri();
+        sky = (useHdri && ptHdriSky(this, PT, 2048, 1024)) || this._ptSky(PT, 1024, 512, sunLight);
         this.scene.background = sky;
         this.scene.environment = sky;
         if (o.onProgress) o.onProgress({ samples: 0, max: maxS, phase: 'scene' });
