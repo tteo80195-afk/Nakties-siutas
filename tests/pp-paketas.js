@@ -19,7 +19,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
 // reglamentas: dalis šablonų su ribomis, kurias namas pažeidžia (kad radinių būtų ką tikrinti)
 const CASES = [
   ['seimos-100', { cover: 10, hRidge: 5 }],
-  ['su-garazu-120', { dist: 6, green: 85, line: 9 }],
+  ['su-garazu-120', { dist: 12, green: 85, line: 20 }],
   ['kubas-160', { floors: 1, intens: 0.1, pitchMin: 30 }],
   ['mansarda-130', null],
   ['su-rusiu', { hEave: 2.5 }],
@@ -76,9 +76,11 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     const tepMissing = r.tep.filter((x) => !tepTxt.includes(norm(x.txt)));
     // radiniai aiškinamajame rašte
     const ar = L.pages.filter((x) => x.kind === 'text').map((x) => x.page);
-    const arTxt = norm(pdftext(f, Math.min(...ar), Math.max(...ar)));
-    const regMissing = r.reg.filter((x) => !arTxt.includes(norm(x.title)) || !arTxt.includes(norm(x.text)));
-    const noneOk = r.reg.length || arTxt.includes(norm('Reglamento ir atstumų pažeidimų nenustatyta.'));
+    // pdftotext eilutės gale esantį „-“ laiko kėlimo ženklu ir jį išmeta – todėl brūkšniai lyginant nepaisomi
+    const nd = (s) => norm(s).replace(/-/g, '');
+    const arTxt = nd(pdftext(f, Math.min(...ar), Math.max(...ar)));
+    const regMissing = r.reg.filter((x) => !arTxt.includes(nd(x.title)) || !arTxt.includes(nd(x.text)));
+    const noneOk = r.reg.length || arTxt.includes(nd('Reglamento ir atstumų pažeidimų nenustatyta.'));
     // spaudas kiekviename puslapyje
     const noStamp = [];
     for (let i = 1; i <= pages; i++) {

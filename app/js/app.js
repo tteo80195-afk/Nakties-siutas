@@ -855,7 +855,8 @@
       h += `<div><h2>Inžinerija</h2>
         <label class="f">Vanduo<select id="f-water"><option value="city" ${U.water === 'city' ? 'selected' : ''}>Miesto vandentiekis</option><option value="well" ${U.water === 'well' ? 'selected' : ''}>Gręžinys</option></select></label>
         <label class="f">Nuotekos<select id="f-sewer"><option value="city" ${U.sewer === 'city' ? 'selected' : ''}>Miesto kanalizacija</option><option value="local" ${U.sewer === 'local' ? 'selected' : ''}>Vietiniai valymo įrenginiai</option></select></label>
-        <label class="f">Rekuperacija<select id="f-recup"><option value="1" ${U.recup ? 'selected' : ''}>Taip</option><option value="0" ${!U.recup ? 'selected' : ''}>Ne</option></select></label></div>`;
+        <label class="f">Rekuperacija<select id="f-recup"><option value="1" ${U.recup ? 'selected' : ''}>Taip</option><option value="0" ${!U.recup ? 'selected' : ''}>Ne</option></select></label>
+        <div class="row"><button class="btn" data-act="tool-eng">Elektros, vandens ir vėdinimo planai</button></div></div>`;
       if (N.Norms) h += N.Norms.ui.extBlock(this); // šiltinimas, šildymas, saulės elektrinė, pamatų palyginimas
       h += `<div><h2>Sklypas</h2><div class="g2"><label class="f">Plotis, m<input id="f-sw" type="number" min="10" max="200" step="1" value="${S.w / 100}"></label><label class="f">Gylis, m<input id="f-sd" type="number" min="10" max="200" step="1" value="${S.d / 100}"></label></div>
         <p class="mu">Sklypo plotas ${f1((S.w * S.d) / 1e6)} a. Sklypo kraštą matote plane punktyru.</p>

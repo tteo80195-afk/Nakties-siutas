@@ -4921,7 +4921,7 @@
     // Ištisinis stalviršis: it.poly (cm, vietinės), it.cut = [[tipas, cx, cy, w, d, rot]] – 'sink' / 'hob'
     kmTop: (g, w, d, h, c, def, it) => {
       const pts = it && it.poly;
-      const topM = topMat(c, it && it.top, def && def.topColor);
+      const topM = topMat(c, it && it.tmat, def && def.topColor); // ne it.top – kitaip sąmata stalviršį skaičiuotų dukart
       if (!pts || pts.length < 3) { bx(g, topM, -w / 2, 0, -d / 2, w / 2, h, d / 2); return; }
       const sh = new T.Shape(pts.map((q) => new T.Vector2(q[0] / 100, -q[1] / 100)));
       const cuts = (it.cut || []).map(([t, cx, cy0, cw, cd, rot]) => {

@@ -922,6 +922,7 @@
     fanMax: { 'A++': 0.45, 'A+': 0.55, A: 0.75 }, fanModel: 0.45, // Wh/m³ (1 lentelės 5.3, 6.3, 7.3 p.)
     psi: { fw: 0.10, op: 0.05 }, // 7 lentelė Ψ(A++): pamatai–sienos, aplink langų ir durų angas, W/(m·K)
     kers: 1, // 2 priedo 89 p.: Kers > 1
+    kersGate: false, // 2.613 formulė paskelbta paveikslu – kol nepatikrinta, A++ tikrinama AEI > 50 %, Kers rodomas kaip rodiklis
     n50Model: { recup: 0.6, natural: 1.0 }, // programos prielaida: su rekuperacija – sandarus namas, be jos – natūralus vėdinimas
   };
   const CLASSES = [
@@ -1087,7 +1088,8 @@
     const Hbridge = Aenv * DT_BRIDGE;
     const Htr = Object.values(el).reduce((s, e) => s + e.ua, 0) + Hbridge;
     // Henv ir Henv(A++) (2 priedo 83, 88 p.): tos pačios atitvaros su U(A++) ir Ψ(A++); pertvara su garažu – abiejose pusėse neįskaičiuojama
-    const Henv = Htr - el.garage.ua;
+    // šiluminiai tilteliai: projektuojant A++ mazgus laikoma Ψ = Ψ(A++) (7 lentelė), todėl abiejose pusėse – angų perimetras × 0,05 ir pamatų mazgas
+    const Henv = ['walls', 'roof', 'floor', 'windows', 'doors'].reduce((s, k) => s + el[k].ua, 0) + el.edge.ua + perOp * STR_A.psi.op;
     const HenvA = ['walls', 'roof', 'floor', 'windows', 'doors'].reduce((s, k) => s + (el[k].ur || 0), 0) + el.edge.len * STR_A.psi.fw + perOp * STR_A.psi.op;
     // vėdinimas: oro kaita 0,5 1/h; su rekuperacija grąžinama 80 % šilumos; infiltracija pagal sandarumą
     const n50 = +U.n50 > 0 ? +U.n50 : U.recup ? STR_A.n50Model.recup : STR_A.n50Model.natural;
@@ -1148,7 +1150,7 @@
       if (STR_A.n50[k] != null && n50 > STR_A.n50[k] + 1e-9) r.push('n50');
       if (etaRec != null && STR_A.etaRec[k] != null && etaRec < STR_A.etaRec[k] - 1e-9) r.push('eta');
       if (fanW && STR_A.fanMax[k] != null && fanW > STR_A.fanMax[k] + 1e-9) r.push('fan');
-      if (k === 'A++' && !(Kers > STR_A.kers)) r.push('aei');
+      if (k === 'A++' && !(STR_A.kersGate ? Kers > STR_A.kers : renewShare > STR_A.renewA)) r.push('aei');
       if (k === 'A++' && Henv > HenvA + 1e-6) r.push('henv');
       return r;
     };
@@ -1158,7 +1160,7 @@
     if (!failA.includes('c1')) {
       const f2 = (v) => v.toFixed(2).replace('.', ',');
       if (failA.includes('c2')) blocks.push(`karštam vandeniui ruošti sunaudojama per daug neatsinaujinančios energijos: C2 = ${f2(C2)}, o A++ reikia ≤ ${f2(STR_A.C2['A++'])}` + (HS.effW < 1 && HS.fuel === 'el' ? ' (elektrinis boileris)' : HS.fuel === 'gas' ? ' (dujinis katilas)' : ''));
-      if (failA.includes('aei')) blocks.push(`atsinaujinančios energijos per mažai: Kers = ${f2(Math.min(Kers, 9.99))}, o A++ reikia daugiau nei 1 (atsinaujinanti pirminė energija turi viršyti neatsinaujinančią)` + (HS.fuel === 'gas' ? ' (dujinis katilas)' : hp ? ' – padėtų saulės elektrinė' : ''));
+      if (failA.includes('aei')) blocks.push(STR_A.kersGate ? `atsinaujinančios energijos per mažai: Kers = ${f2(Math.min(Kers, 9.99))}, o A++ reikia daugiau nei 1 (atsinaujinanti pirminė energija turi viršyti neatsinaujinančią)` + (HS.fuel === 'gas' ? ' (dujinis katilas)' : hp ? ' – padėtų saulės elektrinė' : '') : 'atsinaujinanti energija sudaro ne daugiau kaip 50 %' + (HS.fuel === 'gas' ? ' (dujinis katilas)' : ''));
       if (failA.includes('henv')) blocks.push(`atitvarų šilumos nuostoliai Henv = ${Math.round(Henv)} W/K viršija A++ normą ${Math.round(HenvA)} W/K (U(A++): sienos 0,11, stogas 0,10, grindys 0,12, langai 0,8, durys 1,2)`);
       if (failA.includes('fan')) blocks.push(`rekuperatoriaus ventiliatoriai naudoja ${N.fmtN(fanW, 2)} Wh/m³, o A++ leidžia ≤ 0,45`);
       if (failA.includes('n50')) blocks.push(U.recup ? `sandarumas n50 = ${N.fmtN(n50, 1)} 1/h, o A++ reikia ≤ ${N.fmtN(STR_A.n50['A++'], 1)}` : 'nėra rekuperacijos: be mechaninio vėdinimo su šilumos atgavimu laikome sandarumą n50 ≈ 1,0 1/h, o A++ reikia ≤ 0,6');

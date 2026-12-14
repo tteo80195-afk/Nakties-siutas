@@ -4286,10 +4286,10 @@
     const U = utilities(p);
     let h = `<div><h2>Inžinerija</h2><h3>Elektra, vanduo, vėdinimas, šildymas</h3><p class="mu">Automatinis pasiūlymas pagal planą ir baldus: rozetės, jungikliai, šviestuvai, vamzdynai, ortakiai ir šildymas su kiekiais sąmatoje.</p></div>`;
     if (Eng.stale(p)) h += `<div class="warn">Planas pasikeitė – atnaujinti inžineriją?<div class="row" style="margin-top:8px"><button class="btn sm acc" data-eng="gen">Atnaujinti</button></div></div>`;
-    else if (!stored) h += `<div class="note">Rodomas automatinis pasiūlymas. Paspauskite „Sugeneruoti automatiškai“ – tada taškus galėsite tempti ir trinti.</div>`;
+    else if (!stored) h += `<div class="note">Rodomas automatinis pasiūlymas. Paspauskite „Generuoti elektros, vandens ir vėdinimo planus“ – tada taškus galėsite tempti ir trinti.</div>`;
     const nUser = stored ? (p.eng.elec || []).filter((q) => q.user).length : 0;
     const nMod = stored && p.eng.mods ? (p.eng.mods.removed || []).length + Object.keys(p.eng.mods.set || {}).length : 0;
-    h += `<div class="row"><button class="btn acc w" data-eng="gen">${stored ? 'Sugeneruoti iš naujo' : 'Sugeneruoti automatiškai'}</button>${stored ? '<button class="btn" data-eng="clear" title="Pašalinti išsaugotą inžineriją">Išvalyti</button>' : ''}</div>`;
+    h += `<div class="row"><button class="btn acc w" data-eng="gen" title="Elektros (rozetės, jungikliai, šviestuvai, grandinės), vandentiekio, nuotekų, vėdinimo ir šildymo planai pagal planą ir baldus">${stored ? 'Sugeneruoti iš naujo' : 'Generuoti elektros, vandens ir vėdinimo planus'}</button>${stored ? '<button class="btn" data-eng="clear" title="Pašalinti išsaugotą inžineriją">Išvalyti</button>' : ''}</div>`;
     if (nUser || nMod) h += `<p class="mu" style="font-size:12px">Sugeneravus iš naujo išliks ${nUser} ${pl(nUser, 'rankinis taškas', 'rankiniai taškai', 'rankinių taškų')} ir ${nMod} ${pl(nMod, 'pakeitimas', 'pakeitimai', 'pakeitimų')}. <button class="lnk" data-eng="genfresh">Atkurti visiškai automatinį</button></p>`;
     h += `<div><h2>Sluoksniai</h2><div class="chips">${Object.entries(Eng.LAYERS).map(([k, v]) => `<button class="chip${Ly[k] ? ' on' : ''}" data-englayer="${k}"><i class="engdot" style="background:${{ elec: COL.elec, plumb: COL.cold, vent: COL.sup, heat: COL.heat }[k]}"></i>${v}</button>`).join('')}<button class="chip" data-englayer="all">Visi</button></div>${Eng.legendHTML(Ly)}</div>`;
     if (!((N.HEATING || {})[U.heat] || {}).noFloor) h += `<div><h2>Šildymo prietaisai</h2><div class="seg"><button class="${U.emit !== 'rad' ? 'on' : ''}" data-engemit="ufh">Grindinis šildymas</button><button class="${U.emit === 'rad' ? 'on' : ''}" data-engemit="rad">Radiatoriai</button></div></div>`;
@@ -4415,7 +4415,7 @@
       const q = Eng.find(p, dd.engsel) || (Eng.view(p).elec || []).find((x) => x.id === dd.engsel);
       if (q && q.level !== app.level) app.setLevel(q.level);
       if (q && p.eng && p.eng.v) app.select({ kind: 'eng', id: q.id });
-      else if (q) { app.plan.render(); app.toast('Paspauskite „Sugeneruoti automatiškai“, kad galėtumėte taisyti taškus.'); }
+      else if (q) { app.plan.render(); app.toast('Paspauskite „Generuoti elektros, vandens ir vėdinimo planus“, kad galėtumėte taisyti taškus.'); }
       return true;
     }
     if (dd.engfix) {
