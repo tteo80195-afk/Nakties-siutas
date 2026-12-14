@@ -103,17 +103,18 @@
     }`;
   // pabaiga: vėl padauginame iš albedo
   const PTD_REMOD = PTD_COMMON + `
-    uniform sampler2D tIn; uniform sampler2D tColor; uniform float edgeMix;
+    uniform sampler2D tIn; uniform sampler2D tColor; uniform float edgeMix; uniform float edgeBlur;
     void main(){
       vec4 a = albAt(vUv);
       vec3 f = texture2D(tIn, vUv).rgb;
       vec3 raw = texture2D(tColor, vUv).rgb;
       float e = a.a < 0.5 ? 0.0 : edgeAt(vUv) * edgeMix;
-      if (e > 0.0) {
-        // kraštuose – ne nefiltruota spalva, o švelnus 3×3 vidurkis (≈ kraštų glotninimas, triukšmas ~2,5 karto mažesnis)
+      if (e > 0.0 && edgeBlur > 0.0) {
+        // kraštuose – ne nefiltruota spalva, o švelnus 3×3 vidurkis (≈ kraštų glotninimas, triukšmas ~2,5 karto mažesnis);
+        // kai mėginių daug, kraštai jau švarūs – tada vidurkis tik suliestų smulkmenas (edgeBlur → 0)
         vec3 b = vec3(0.0);
         for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) b += texture2D(tColor, vUv + vec2(float(x), float(y)) * px).rgb * (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0);
-        raw = b / 16.0;
+        raw = mix(raw, b / 16.0, edgeBlur);
       }
       gl_FragColor = vec4(a.a < 0.5 ? texture2D(tColor, vUv).rgb : mix(f * max(a.rgb, vec3(0.03)), raw, e), 1.0);
     }`;
@@ -219,7 +220,7 @@
     };
     const mDemod = mk(PTD_DEMOD, { tColor: { value: null } });
     const mAt = mk(PTD_ATROUS, { tIn: { value: null }, stepW: { value: 1 }, sigL: { value: 4 } });
-    const mRe = mk(PTD_REMOD, { tIn: { value: null }, tColor: { value: null }, edgeMix: { value: 1 } });
+    const mRe = mk(PTD_REMOD, { tIn: { value: null }, tColor: { value: null }, edgeMix: { value: 1 }, edgeBlur: { value: 1 } });
     const qs = new T3.Scene(), qc = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const quad = new T3.Mesh(new T3.PlaneGeometry(2, 2), mDemod);
     quad.frustumCulled = false;
@@ -234,6 +235,7 @@
         // interjere (lėtai konverguoja, didelės vienspalvės sienos) – daugiau žingsnių (iki 64 px), kad neliktų dėmių
         const walk = view.mode === 'walk';
         const iters = (ov && ov.iters) || (walk ? (spp < 48 ? 7 : spp < 96 ? 5 : 4) : spp >= 48 ? 4 : 5);
+        mRe.uniforms.edgeBlur.value = walk ? 1 : Math.min(1, Math.max(0, (64 - spp) / 32));
         mAt.uniforms.sigL.value = (ov && ov.sig) || Math.max(2, 4 * Math.sqrt(8 / Math.max(1, spp)));
         const sc = r.getScissorTest();
         r.setScissorTest(false);

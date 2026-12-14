@@ -219,12 +219,12 @@
       if (!reach.size) continue;
       // ar prie kiekvieno baldo galima prieiti (priekis baldams prie sienos, bet kuri pusė kitiems)
       for (const o of L) {
-        if (o.r !== r || o.z >= 60 || o.dm.h < 30 || isCurtain(o.c)) continue;
+        if (o.r !== r || o.z >= 60 || o.dm.h < 30 || isCurtain(o.c) || o.c.km === 'filler') continue; // virtuvės užpildas – ne spintelė
         const a = (o.it.rot || 0) * RAD;
         const f = [-Math.sin(a), Math.cos(a)], s = [Math.cos(a), Math.sin(a)];
         const dirs = [[f, o.dm.d], [[-f[0], -f[1]], o.dm.d], [s, o.dm.w], [[-s[0], -s[1]], o.dm.w]];
         // kampinė virtuvės spintelė: abu šonai užstatyti gretimomis spintelėmis, prieinama įstrižai iš vidinio kampo
-        if (/kitchenCorner/.test(o.c.model || '')) for (const [a1, a2] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) dirs.push([[(f[0] * a1 + s[0] * a2) / Math.SQRT2, (f[1] * a1 + s[1] * a2) / Math.SQRT2], Math.hypot(o.dm.w, o.dm.d)]);
+        if (/kitchenCorner/.test(o.c.model || '') || o.c.km === 'corner') for (const [a1, a2] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) dirs.push([[(f[0] * a1 + s[0] * a2) / Math.SQRT2, (f[1] * a1 + s[1] * a2) / Math.SQRT2], Math.hypot(o.dm.w, o.dm.d)]);
         const ok = dirs.some(([dv, sz]) => reach.has(g60([o.it.x + dv[0] * (sz / 2 + REACH / 2 + 3), o.it.y + dv[1] * (sz / 2 + REACH / 2 + 3)])));
         if (!ok) add(o, 'reach', `Prie baldo „${name(o)}“ neprieinama (laisvos vietos < ${REACH} cm)`);
       }

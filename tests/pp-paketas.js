@@ -43,9 +43,9 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     await pg.evaluate((t) => { const tp = N.TEMPLATES.find((x) => x.id === t); N.App.setProject(N.normalize(tp.build()), true); N.App.showStart(false); }, id);
     await pg.waitForTimeout(1200);
     const t0 = Date.now();
-    const r = await pg.evaluate(async (reg) => {
+    const r = await pg.evaluate(async (cfg) => {
       const p = N.App.p;
-      if (reg) { p.site.reg = Object.assign({}, p.site.reg || {}, reg); p._rev = (p._rev || 0) + 1; }
+      if (cfg) { p.site.reg = Object.assign({}, p.site.reg || {}, cfg); p._rev = (p._rev || 0) + 1; }
       const blob = await N.exportPDF(p, N.App.v3, { kind: 'pp', frames: 2, renderW: 1100 });
       const last = N.PP.last;
       // N.Norms iš naujo (nauja revizija – be talpyklos)
@@ -89,7 +89,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     const all = pdftext(f, 1, pages);
     const check = (all.match(/patikrinti/g) || []).length;
     const pass = compOk && !tepDiff.length && !tepMissing.length && !regMissing.length && noneOk && !noStamp.length;
-    R.push({ id, reg, pages, size, expect, kinds: L.pages.map((x) => x.num + ' ' + x.title + (x.scale ? ' (1:' + x.scale + ')' : '')), compOk, tep: r.tep, tepDiff, tepMissing, regN: r.reg.length, reg: r.reg, regMissing, noStamp, check, ms, pass, shots: L.shots });
+    R.push({ id, regCfg: reg, pages, size, expect, kinds: L.pages.map((x) => x.num + ' ' + x.title + (x.scale ? ' (1:' + x.scale + ')' : '')), compOk, tep: r.tep, tepDiff, tepMissing, regN: r.reg.length, reg: r.reg, regMissing, noStamp, check, ms, pass, shots: L.shots });
     console.log(`${pass ? 'OK  ' : 'FAIL'} ${id}: ${pages} psl. (laukta ${expect}), TEP skirtumų ${tepDiff.length}, TEP nėra tekste ${tepMissing.length}, radinių ${r.reg.length} (trūksta ${regMissing.length}), be spaudo ${noStamp.length}, „patikrinti“ ×${check}, ${(ms / 1000).toFixed(1)} s`);
     if (!shotsDone) {
       shotsDone = true;
@@ -122,7 +122,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     'PP paketas – atskiras PDF (meniu „Projektas“ → „Atsisiųsti PDF“ → „Projektiniai pasiūlymai (PP)“). Visi lapai A3 gulsti; kiekviename – tas pats spaudas kaip brėžiniuose su stadija **PP**, laida 0, lapo žymeniu (PP-BD, PP-AR, PP-SP, PP-A) ir **tuščiu projekto vadovo langeliu** – programa už architektą nepasirašo. Tituliniame lape PV ir architekto laukai tušti, o didelis įspėjimas sako: „Tai projektinių pasiūlymų juodraštis. Jį turi peržiūrėti ir pasirašyti atestuotas projekto vadovas.“', '',
     '## Rezultatai', '',
     '| Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | „patikrinti“ | Laikas |', '|---|---|---|---|---|---|---|---|---|---|',
-    ...R.map((x) => `| ${x.id} | ${x.reg ? Object.entries(x.reg).map(([k, v]) => k + ' ' + v).join(', ') : '—'} | ${x.pages} (laukta ${x.expect}) | ${x.compOk ? 'OK' : '**NE**'} | ${x.tepDiff.length ? '**' + x.tepDiff.length + ' skirt.**' : '0 skirtumų'} | ${x.tepMissing.length ? '**trūksta ' + x.tepMissing.length + '**' : 'visi ' + x.tep.length} | ${x.regN ? x.regN - x.regMissing.length + '/' + x.regN : '0 (įrašyta „pažeidimų nenustatyta“)'} | ${x.noStamp.length ? '**be spaudo: ' + x.noStamp.join(', ') + '**' : x.pages + '/' + x.pages} | ${x.check} | ${(x.ms / 1000).toFixed(0)} s |`), '',
+    ...R.map((x) => `| ${x.id} | ${x.regCfg ? Object.entries(x.regCfg).map(([k, v]) => k + ' ' + v).join(', ') : '—'} | ${x.pages} (laukta ${x.expect}) | ${x.compOk ? 'OK' : '**NE**'} | ${x.tepDiff.length ? '**' + x.tepDiff.length + ' skirt.**' : '0 skirtumų'} | ${x.tepMissing.length ? '**trūksta ' + x.tepMissing.length + '**' : 'visi ' + x.tep.length} | ${x.regN ? x.regN - x.regMissing.length + '/' + x.regN : '0 (įrašyta „pažeidimų nenustatyta“)'} | ${x.noStamp.length ? '**be spaudo: ' + x.noStamp.join(', ') + '**' : x.pages + '/' + x.pages} | ${x.check} | ${(x.ms / 1000).toFixed(0)} s |`), '',
     `## Lapų sudėtis (${r0.id})`, '', ...r0.kinds.map((k) => '- ' + k), '',
     `## Bendrieji statinio rodikliai (${r0.id}): PDF vs N.Norms`, '',
     '| Rodiklis | PDF | N.Norms (perskaičiuota) | Šaltinis |', '|---|---|---|---|',

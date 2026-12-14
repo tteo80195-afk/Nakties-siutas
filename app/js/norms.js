@@ -915,8 +915,13 @@
     etaRec: { 'A++': 0.80, 'A+': 0.75, A: 0.65 },
     renewA: 0.5,
     U: { wall: 0.11, roof: 0.10, floor: 0.12, win: 0.8, door: 1.2 },
-    fp: { el: 2.3, gas: 1.1, pellet: 0.2 },
+    fp: { el: 2.3, gas: 1.1, pellet: 0.2, pv: 0.01, dh: 0.62, norm: 1.3 }, // 2.18 lentelė fPRn (10, 8, 7, 11 eil.; šilumos tinklai – vidurkis; 54 eil.)
+    fpr: { el: 0.2, gas: 0, pellet: 1, pv: 1, dh: 0.63, norm: 0.26 }, // 2.18 lentelė fPRr
     hwRef: { eta: 0.90, fp: 1.3 },
+    vo: 0.7, psiHw: 10, // 2.4 lentelė (vienbučiai): išorės oro kiekis m³/(h·m²), karšto vandens poreikis kWh/(m²·metai)
+    fanMax: { 'A++': 0.45, 'A+': 0.55, A: 0.75 }, fanModel: 0.45, // Wh/m³ (1 lentelės 5.3, 6.3, 7.3 p.)
+    psi: { fw: 0.10, op: 0.05 }, // 7 lentelė Ψ(A++): pamatai–sienos, aplink langų ir durų angas, W/(m·K)
+    kers: 1, // 2 priedo 89 p.: Kers > 1
     n50Model: { recup: 0.6, natural: 1.0 }, // programos prielaida: su rekuperacija – sandarus namas, be jos – natūralus vėdinimas
   };
   const CLASSES = [
@@ -994,7 +999,9 @@
     const uFloor = scaleU(U_FLOOR[fnd] || 0.15, ins.floor0, ins.floor, LAM_FLOOR), fF = FLOOR_F[fnd] || 0.6;
 
     const el = { walls: { a: 0, ua: 0 }, roof: { a: 0, ua: 0 }, floor: { a: 0, ua: 0 }, edge: { a: 0, ua: 0, len: 0 }, windows: { a: 0, ua: 0 }, doors: { a: 0, ua: 0 }, garage: { a: 0, ua: 0 } };
-    const put = (k, a, u) => { el[k].a += a; el[k].ua += a * u; };
+    // ur – norminis U(A++) tai pačiai atitvarai (STR 2.01.02:2016 6 lentelė) Henv(A++) palyginimui (2 priedo 88 p.)
+    const put = (k, a, u, ur) => { el[k].a += a; el[k].ua += a * u; el[k].ur = (el[k].ur || 0) + a * (ur == null ? u : ur); };
+    let perOp = 0; // langų ir durų angų perimetras, m – Ψ(A++) 0,05 (7 lentelė)
     const polyA = (polys) => polys.reduce((s, q) => s + G.absArea(q), 0) / 1e4;
     const heatedPolys = (i) => heatedRooms.filter((r) => r.level === i).map((r) => r.pts);
     const sol = {}; let gSol = 0;
@@ -1014,7 +1021,7 @@
         const rs = w.rooms || [];
         if (w.ext) {
           if (garageIds.has(rs[0])) return;
-          put('walls', len * h * kAtt, uW);
+          put('walls', len * h * kAtt, uW, below ? STR_A.U.floor * 0.6 : STR_A.U.wall);
           if (k === 0) el.edge.len += len;
         } else if (rs.length === 2 && garageIds.has(rs[0]) !== garageIds.has(rs[1])) {
           put('garage', len * (L.height / 100), 0.3 * 0.5);
@@ -1025,9 +1032,11 @@
         const a = (x.o.w * x.o.h) / 1e4;
         el.walls.a -= a;
         el.walls.ua -= a * uW;
+        el.walls.ur -= a * (below ? STR_A.U.floor * 0.6 : STR_A.U.wall);
+        perOp += (2 * (x.o.w + x.o.h)) / 100;
         if (x.o.kind === 'window') {
           const st = N.WIN_STYLES[x.o.style] || {};
-          put('windows', a, (U_WIN[x.o.frame] || 0.9) + (st.price === 'LAN-05' ? 0.05 : 0) - (st.opens === 0 ? 0.05 : 0));
+          put('windows', a, (U_WIN[x.o.frame] || 0.9) + (st.price === 'LAN-05' ? 0.05 : 0) - (st.opens === 0 ? 0.05 : 0), STR_A.U.win);
           // saulės pritekėjimas pagal lango kryptį: g 0,5 × rėmo dalis 0,7 × šešėliavimas 0,8 (rūsyje – 0,5)
           const az = windowAz(p, x), I = solarAt(az);
           const gs = a * 0.5 * 0.7 * (below ? 0.5 : 0.8) * I;
@@ -1036,11 +1045,11 @@
           const d = dirOf(az);
           sol[d] = sol[d] || { a: 0, kwh: 0 };
           sol[d].a += a; sol[d].kwh += gs;
-        } else put('doors', a, U_DOOR(x.o.type));
+        } else put('doors', a, U_DOOR(x.o.type), STR_A.U.door);
       });
       // grindys žemiausiame aukšte + pamatų mazgas
       if (k === 0) {
-        put('floor', polyA(heatedPolys(i)), below ? 0.25 * 0.4 : uFloor * fF);
+        put('floor', polyA(heatedPolys(i)), below ? 0.25 * 0.4 : uFloor * fF, STR_A.U.floor * (below ? 0.4 : fF));
         el.edge.ua = el.edge.len * (below ? PSI_FOUND.basement : PSI_FOUND[fnd] || 0.1);
       } else {
         // virš nešildomo garažo ar lauko esančios grindys
@@ -1048,7 +1057,7 @@
         if (prev === i - 1) {
           const out = N.coverRects(heatedPolys(i), heatedPolys(prev));
           const a = out.reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
-          if (a > 0.3) put('floor', a, 0.15);
+          if (a > 0.3) put('floor', a, 0.15, STR_A.U.floor);
         }
       }
       // stogas: dalis, virš kurios nėra šildomo aukšto
@@ -1058,12 +1067,13 @@
         const a = exp.reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
         // pastogėje šiltinamas šlaitas (didesnis plotas), kitaip – perdanga po šaltu stogu (~1,1)
         const fRoof = AKn && AKn.li === i ? Math.min(1.6, 1 / Math.cos(((p.roof.type === 'mansard' ? 45 : AKn.pitch) * Math.PI) / 180)) : 1.1;
-        if (a > 0.3) put('roof', a * (rt.pitched && i === N.topLevel(p) ? fRoof : 1), rt.pitched && i === N.topLevel(p) ? uRoof : uRoofLow);
+        if (a > 0.3) put('roof', a * (rt.pitched && i === N.topLevel(p) ? fRoof : 1), rt.pitched && i === N.topLevel(p) ? uRoof : uRoofLow, STR_A.U.roof);
         // stoglangiai: langų šilumos nuostoliai ir saulės pritekėjimas (Uw ~1,1)
         if (i === N.topLevel(p) && rt.pitched) heatedRooms.filter((r) => r.level === i).forEach((r) => roofWins(p, r).forEach((x) => {
           const aw = (x.o.w * x.o.h) / 1e4;
-          el.roof.a -= aw; el.roof.ua -= aw * uRoof;
-          put('windows', aw, 1.1);
+          el.roof.a -= aw; el.roof.ua -= aw * uRoof; el.roof.ur -= aw * STR_A.U.roof;
+          perOp += (2 * (x.o.w + x.o.h)) / 100;
+          put('windows', aw, 1.1, STR_A.U.win);
           const az = windowAz(p, x), gs = aw * 0.5 * 0.7 * 0.9 * solarAt(az);
           solW.push([az, aw * 0.5 * 0.7 * 0.9]);
           gSol += gs;
@@ -1076,10 +1086,14 @@
     const Aenv = Object.values(el).reduce((s, e) => s + e.a, 0);
     const Hbridge = Aenv * DT_BRIDGE;
     const Htr = Object.values(el).reduce((s, e) => s + e.ua, 0) + Hbridge;
+    // Henv ir Henv(A++) (2 priedo 83, 88 p.): tos pačios atitvaros su U(A++) ir Ψ(A++); pertvara su garažu – abiejose pusėse neįskaičiuojama
+    const Henv = Htr - el.garage.ua;
+    const HenvA = ['walls', 'roof', 'floor', 'windows', 'doors'].reduce((s, k) => s + (el[k].ur || 0), 0) + el.edge.len * STR_A.psi.fw + perOp * STR_A.psi.op;
     // vėdinimas: oro kaita 0,5 1/h; su rekuperacija grąžinama 80 % šilumos; infiltracija pagal sandarumą
     const n50 = +U.n50 > 0 ? +U.n50 : U.recup ? STR_A.n50Model.recup : STR_A.n50Model.natural;
-    const nVent = 0.5, eta = U.recup ? 0.8 : 0, nInf = n50 / 20;
-    const Hve = 0.34 * (nVent * (1 - eta) + nInf) * V;
+    // vėdinimas: išorės oro kiekis vo = 0,7 m³/(h·m²) (2.4 lentelė); su rekuperacija grąžinama 80 % šilumos; infiltracija n50 / 20
+    const qv = STR_A.vo * Ah, eta = U.recup ? 0.8 : 0, nInf = n50 / 20;
+    const Hve = 0.34 * (qv * (1 - eta) + nInf * V);
     const H = Htr + Hve;
     const kwhOf = (h) => (h * HDD * 24) / 1000;
     const loss = kwhOf(H); // kWh
@@ -1100,7 +1114,8 @@
     const heatId = N.HEATING[U.heat] ? U.heat : 'INZ-02';
     const HS = N.HEATING[heatId], F = N.FUELS[HS.fuel];
     const hp = !!HS.ambient;
-    const aux = U.recup ? 0.45 * V : 0; // ventiliatorių elektra, kWh
+    const fanW = U.recup ? (+U.fanW > 0 ? +U.fanW : STR_A.fanModel) : 0; // Wh/m³
+    const aux = (fanW * qv * 8760) / 1000; // ventiliatorių elektra, kWh per metus
     const delivered = Qh / HS.eff + Qdhw / HS.effW;
     const fuel = HS.fuel === 'el' ? 0 : delivered; // dujos ar granulės, kWh
     const elec = (HS.fuel === 'el' ? delivered : 0.02 * delivered) + aux;
@@ -1116,6 +1131,15 @@
     const fpW = HS.fuel === 'el' ? STR_A.fp.el * (1 - pvShare) : STR_A.fp[HS.fuel] != null ? STR_A.fp[HS.fuel] : F.fp;
     const C2 = fpW / HS.effW / (STR_A.hwRef.fp / STR_A.hwRef.eta);
     const etaRec = U.recup ? eta : null;
+    // Kers (2 priedo 89 p., 2.613 formulė – paskelbta paveikslu; čia supaprastinta: atsinaujinanti / neatsinaujinanti pirminė energija
+    // šildymui, karštam vandeniui (ψhw = 10 kWh/m², 2.4 lentelė) ir ventiliatoriams; faktoriai – 2.18 lentelė; saulės elektrinė – metinis balansas)
+    const QhwS = STR_A.psiHw * Ah, Eh = Qh / HS.eff, Ew = QhwS / HS.effW;
+    const elK = (HS.fuel === 'el' ? Eh + Ew : 0.02 * (Eh + Ew)) + aux, fuK = HS.fuel === 'el' ? 0 : Eh + Ew;
+    const ambK = hp ? Qh * (1 - 1 / HS.eff) + (HS.effW > 1 ? QhwS * (1 - 1 / HS.effW) : 0) : 0;
+    const pvK = Math.min(pv, elK), gridK = elK - pvK;
+    const renP = ambK + gridK * STR_A.fpr.el + pvK * STR_A.fpr.pv + fuK * (STR_A.fpr[HS.fuel] || 0);
+    const nrenP = gridK * STR_A.fp.el + pvK * STR_A.fp.pv + fuK * (STR_A.fp[HS.fuel] != null ? STR_A.fp[HS.fuel] : F.fp);
+    const Kers = nrenP > 1e-6 ? renP / nrenP : 99;
     // klasė – aukščiausia, kurios visi reikalavimai tenkinami (C1, C2, n50, rekuperatorius; A++ – ir AEI)
     const fails = (c) => {
       const k = c[0], r = [];
@@ -1123,7 +1147,9 @@
       if (STR_A.C2[k] != null && C2 > STR_A.C2[k] + 1e-9) r.push('c2');
       if (STR_A.n50[k] != null && n50 > STR_A.n50[k] + 1e-9) r.push('n50');
       if (etaRec != null && STR_A.etaRec[k] != null && etaRec < STR_A.etaRec[k] - 1e-9) r.push('eta');
-      if (k === 'A++' && !(renewShare > STR_A.renewA)) r.push('aei');
+      if (fanW && STR_A.fanMax[k] != null && fanW > STR_A.fanMax[k] + 1e-9) r.push('fan');
+      if (k === 'A++' && !(Kers > STR_A.kers)) r.push('aei');
+      if (k === 'A++' && Henv > HenvA + 1e-6) r.push('henv');
       return r;
     };
     const cls = CLASSES.find((c) => !fails(c).length);
@@ -1132,7 +1158,9 @@
     if (!failA.includes('c1')) {
       const f2 = (v) => v.toFixed(2).replace('.', ',');
       if (failA.includes('c2')) blocks.push(`karštam vandeniui ruošti sunaudojama per daug neatsinaujinančios energijos: C2 = ${f2(C2)}, o A++ reikia ≤ ${f2(STR_A.C2['A++'])}` + (HS.effW < 1 && HS.fuel === 'el' ? ' (elektrinis boileris)' : HS.fuel === 'gas' ? ' (dujinis katilas)' : ''));
-      if (failA.includes('aei')) blocks.push('atsinaujinanti energija sudaro ne daugiau kaip 50 %' + (HS.fuel === 'gas' ? ' (dujinis katilas)' : ''));
+      if (failA.includes('aei')) blocks.push(`atsinaujinančios energijos per mažai: Kers = ${f2(Math.min(Kers, 9.99))}, o A++ reikia daugiau nei 1 (atsinaujinanti pirminė energija turi viršyti neatsinaujinančią)` + (HS.fuel === 'gas' ? ' (dujinis katilas)' : hp ? ' – padėtų saulės elektrinė' : ''));
+      if (failA.includes('henv')) blocks.push(`atitvarų šilumos nuostoliai Henv = ${Math.round(Henv)} W/K viršija A++ normą ${Math.round(HenvA)} W/K (U(A++): sienos 0,11, stogas 0,10, grindys 0,12, langai 0,8, durys 1,2)`);
+      if (failA.includes('fan')) blocks.push(`rekuperatoriaus ventiliatoriai naudoja ${N.fmtN(fanW, 2)} Wh/m³, o A++ leidžia ≤ 0,45`);
       if (failA.includes('n50')) blocks.push(U.recup ? `sandarumas n50 = ${N.fmtN(n50, 1)} 1/h, o A++ reikia ≤ ${N.fmtN(STR_A.n50['A++'], 1)}` : 'nėra rekuperacijos: be mechaninio vėdinimo su šilumos atgavimu laikome sandarumą n50 ≈ 1,0 1/h, o A++ reikia ≤ 0,6');
       if (failA.includes('eta')) blocks.push(`rekuperatoriaus naudingumo koeficientas ${N.fmtN(etaRec, 2)}, o A++ reikia ≥ ${N.fmtN(STR_A.etaRec['A++'], 2)}`);
     }
@@ -1145,7 +1173,7 @@
       cls: cls[0], color: cls[2], C1, qh, qRef, Qh, Qdhw, elec, fuel, pv, renewShare, ep, Ah, V, Aenv, compact,
       Htr, Hve, Hbridge, H, loss, gains, gSol, gInt, sol, solW, el, uWall, uRoof, uRoofLow, uFloor, fF, recup: !!U.recup, hp, heat: heatId, heatName: HS.short,
       found: { id: hasBase ? 'basement' : fnd, H: Hfound, kwh: kwhOf(Hfound), psi: el.edge.len ? el.edge.ua / el.edge.len : 0 },
-      ins, passA: cls[0] === 'A++', blocks, C2, n50, etaRec, failA, uA, uOk, costYear: netElec * N.FUELS.el.price + pvFee + fuel * F.price,
+      ins, passA: cls[0] === 'A++', blocks, C2, n50, etaRec, failA, uA, uOk, Kers, renP, nrenP, Henv, HenvA, qv, fanW, QhwS, costYear: netElec * N.FUELS.el.price + pvFee + fuel * F.price,
     };
   }
 
@@ -2038,5 +2066,5 @@
   N.areaTable = areaRows;
   N.Norms = { siteReg: (p) => siteReg(p), REG_FIELDS, coverSTR, siteInfoHTML: (p) => siteInfoHTML(p), siteInfoRows: (p, sm) => siteInfoRows(p, sm || ((t) => t)), areaTable: areaRows, planOverlay, liveIssues, roomChecks, applyFix, fixLabel, netArea, lowPart, RULE_LIST: CHECKS, areas, check, checklist, reportCSV, reportHTML, roomHeights, energy, insulAuto, STR_ENERGY: STR_A, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
   // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
-  N.Norms.U = { win: U_WIN, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, nVent: 0.5, eta: 0.8, nInf: (recup) => (recup ? STR_A.n50Model.recup : STR_A.n50Model.natural) / 20, str: STR_A, hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };
+  N.Norms.U = { win: U_WIN, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, vo: STR_A.vo, fanW: STR_A.fanModel, eta: 0.8, nInf: (recup) => (recup ? STR_A.n50Model.recup : STR_A.n50Model.natural) / 20, str: STR_A, hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };
 })();

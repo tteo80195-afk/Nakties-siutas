@@ -3263,6 +3263,7 @@
         const s = (k * tot) / ns, q = at(s), zz = zAt(s);
         let nd = Infinity;
         if (o.ceil) { const c = o.ceil(q); if (zz + r > c + 0.01) nd = Math.min(nd, c - r - M); }
+        (o.pins || []).forEach((pn) => { if (G.dist(q, pn.q) <= r + 3 && zz > pn.z + 0.5) nd = Math.min(nd, pn.z); });
         Hn.forEach((h) => {
           if (skip(q, h)) return;
           const pr = G.proj([h.a[0], h.a[1]], [h.b[0], h.b[1]], q);
@@ -3308,11 +3309,13 @@
     if (!out.length) out.push([P[0][0], P[0][1], z]);
     return { pts: out, jogs, dips: iv.length };
   }
-  Eng.mep3d = (p, d) => {
+  /** o.raw – be trasų derinimo (generatoriaus trasos tiesiai, kaip plane): testams, kad kolizijų paieška matytų tikrus susikirtimus. */
+  Eng.mep3d = (p, d, o = {}) => {
     d = d || Eng.view(p);
     if (!d) return null;
+    const RAW = !!o.raw;
     const ck = mepCache.get(d);
-    if (ck && ck.rev === (p._rev || 0) && ck.slab === (p.exterior || {}).slabType) return ck.v;
+    if (!RAW && ck && ck.rev === (p._rev || 0) && ck.slab === (p.exterior || {}).slabType) return ck.v;
     const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
     const LV = mepLevels(p), MZ = Eng.MEP3D;
     const segs = [], boxes = [], sewerInfo = [];
@@ -3331,7 +3334,7 @@
       const hitAt = (q) => RI.rafters.find((rf) => { const pr = G.proj(rf.a, rf.b, q); return pr.t >= 0 && pr.t <= 1 && pr.d < r + rf.bw / 2 + MZ.clear + 0.5; });
       let q = [x, y];
       const hit = hitAt(q);
-      if (hit) {
+      if (hit && !RAW) {
         const L = G.dist(hit.a, hit.b) || 1, n = [-(hit.b[1] - hit.a[1]) / L, (hit.b[0] - hit.a[0]) / L];
         let best = null;
         for (let dl = 2; dl <= 90 && !best; dl += 2) [1, -1].forEach((sg) => { const c = [x + n[0] * dl * sg, y + n[1] * dl * sg]; if (!best && !hitAt(c) && roofTopAt(RI, c) > -Infinity) best = { c, dl }; });
@@ -3389,7 +3392,7 @@
       const KO = keep.map((k) => obstOf({ a: [k.c[0], k.c[1], -1e5], b: [k.c[0], k.c[1], 1e5], r: k.R, s: 'keep' }));
       const raw = [];
       raw0.forEach((sg) => {
-        if (!KO.length || L.ground) { raw.push(sg); return; }
+        if (RAW || !KO.length || L.ground) { raw.push(sg); return; }
         const rr = mepRoute({ r: sg.dd / 20, z: 0, pts: [sg.a, sg.b] }, KO, { dips: false });
         for (let i = 1; i < rr.pts.length; i++) raw.push(Object.assign({}, sg, { a: [rr.pts[i - 1][0], rr.pts[i - 1][1]], b: [rr.pts[i][0], rr.pts[i][1]] }));
       });
@@ -3482,7 +3485,7 @@
         }
       };
       // trasų mazgai (šakų sandūros) ant stovo ar vandentiekio stovo – visas mazgas pastumiamas nuo vamzdžio
-      {
+      if (!RAW) {
         const pV = segs.filter((q) => PIPE.has(q.s)).map(obstOf).filter((q) => q._v);
         const groups = new Map();
         dPaths.forEach((P) => [0, P.pts.length - 1].forEach((k) => {
@@ -3521,38 +3524,57 @@
       const skip = (q, ob) => DUCT.has(ob.s) && nearU(q);
       // šakos galo aukštis: kita tos pačios sistemos trasa, prie kurios jungiamasi
       const endOn = (P, E) => {
-        let best = null;
+        const c = [];
         dPaths.forEach((Q) => {
           if (Q === P || Q.s !== P.s || Q.li !== P.li || !Q.out) return;
           for (let i = 1; i < Q.out.length; i++) {
             const a = Q.out[i - 1], b = Q.out[i];
             if (Math.abs(a[2] - b[2]) > 0.05) continue;
-            if (G.proj(a, b, E).d <= 3 && (best === null || a[2] < best)) best = a[2];
+            const pr = G.proj(a, b, E);
+            if (pr.d <= 3) c.push({ z: a[2], inner: pr.t > 0.02 && pr.t < 0.98 });
           }
         });
-        return best;
+        if (!c.length) return null;
+        // jei magistralė čia keičia aukštį – imamas jos aukštis, kurio atkarpos viduryje yra sandūra
+        const pick = c.filter((x) => x.inner).length ? c.filter((x) => x.inner) : c;
+        return Math.min(...pick.map((x) => x.z));
       };
       // 3 kartai: magistralės ir šakos derinasi tarpusavyje (šaka nusileidžia ten, kur nuleista magistralė)
-      for (let round = 0; round < 3; round++) {
+      for (let round = 0, sig0 = ''; round < (RAW ? 1 : 6); round++) {
         dPaths.forEach((P) => {
           const L = LV[P.li];
           const endZ = round ? { s: endOn(P, P.pts[0]), e: endOn(P, P.pts[P.pts.length - 1]) } : null;
+          // kitos šakos galas šios trasos viduryje nuleistas – ir ši trasa ten nusileidžia
+          const pins = [];
+          if (round) dPaths.forEach((Q) => {
+            if (Q === P || Q.s !== P.s || Q.li !== P.li || !Q.out) return;
+            [Q.out[0], Q.out[Q.out.length - 1]].forEach((E) => {
+              if (E[2] >= P.z - 0.5) return;
+              for (let i = 1; i < P.pts.length; i++) { const pr = G.proj(P.pts[i - 1], P.pts[i], E); if (pr.d <= 3) { pins.push({ q: [E[0], E[1]], z: E[2] }); return; } }
+            });
+          });
           const obst = fixedO.filter((q) => !(DUCT.has(q.s) && q.s === P.s)).concat(...dPaths.filter((Q) => Q !== P && Q.s !== P.s && Q.pc).map((Q) => Q.pc));
           const ceil = AI && AI.li === P.li ? (q) => { const c = N.Attic.ceilAt(p, q[0], q[1]); return isFinite(c) ? L.z0 + c : Infinity; } : null;
-          const res = mepRoute(P, obst, { skip, walls: wallsOf(P.li), ceil, endZ });
+          const res = RAW ? { pts: P.pts.map((v) => [v[0], v[1], P.z]), jogs: 0, dips: 0 } : mepRoute(P, obst, { skip, walls: wallsOf(P.li), ceil, endZ, pins });
           P.out = res.pts; P.res = res;
           P.pc = [];
           for (let i = 1; i < res.pts.length; i++) P.pc.push(obstOf({ s: P.s, a: res.pts[i - 1], b: res.pts[i], r: P.r, li: P.li }));
         });
+        const sig = dPaths.map((P) => P.out.map((v) => v.map(Math.round).join(',')).join(';')).join('|');
+        if (round && sig === sig0) break;
+        sig0 = sig;
       }
       dPaths.forEach((P) => {
         const L = LV[P.li];
         route.jogs += P.res.jogs; route.dips += P.res.dips;
-        if (P.out.some((v) => v[2] + P.r < L.z0 + L.H - MZ.voidMax - 0.5)) route.deep++;
+        if (!(AI && AI.li === P.li) && P.out.some((v) => v[2] + P.r < L.z0 + L.H - MZ.voidMax - 0.5)) route.deep++;
         emit(P, P.out);
       });
       // likusios sandūros (jei šaka nesuderinta) – vertikalus jungtukas
+      const hz = (q) => !q.vert && Math.abs(q.a[2] - q.b[2]) <= 0.05;
       dPaths.forEach((P) => [P.out[0], P.out[P.out.length - 1]].forEach((E) => {
+        // jau sujungta: tos pačios sistemos trasa šiame taške tame pačiame aukštyje
+        if (segs.some((q) => q.s === P.s && q.id !== P.id && q.li === P.li && hz(q) && Math.abs(q.a[2] - E[2]) < 2 && G.proj([q.a[0], q.a[1]], [q.b[0], q.b[1]], E).d <= 3)) return;
         segs.forEach((q) => {
           if (q.s !== P.s || q.id === P.id || q.li !== P.li || q.vert || Math.abs(q.a[2] - q.b[2]) > 0.05) return;
           const pr = G.proj([q.a[0], q.a[1]], [q.b[0], q.b[1]], E);
@@ -3563,7 +3585,7 @@
       }));
       // angos su įvorėmis: ortakis kerta laikančią sieną – anga numatoma (sąraše, PDF ir 3D); išorinė siena – tik ties lauko / išmetamo oro grotelėmis
       const terms = (d.vent || []).filter((q) => q.t === 'airin' || q.t === 'airout');
-      segs.filter((q) => DUCT.has(q.s) && q.s !== 'nat' && !q.vert && Math.abs(q.a[2] - q.b[2]) < 0.05).forEach((q) => {
+      if (!RAW) segs.filter((q) => DUCT.has(q.s) && q.s !== 'nat' && !q.vert && Math.abs(q.a[2] - q.b[2]) < 0.05).forEach((q) => {
         wallsOf(q.li).forEach((w) => {
           const x = segX2([q.a[0], q.a[1]], [q.b[0], q.b[1]], w.a, w.b);
           if (!x) return;
@@ -3577,7 +3599,7 @@
       });
       const dV = segs.filter((q) => DUCT.has(q.s)).map(obstOf).filter((q) => q._v);
       wPaths.forEach((P) => {
-        const res = mepRoute(P, dV, { dips: false });
+        const res = RAW ? { pts: P.pts.map((v) => [v[0], v[1], P.z]), jogs: 0 } : mepRoute(P, dV, { dips: false });
         route.jogs += res.jogs;
         emit(P, res.pts);
       });
@@ -3649,7 +3671,7 @@
       for (let x = J.o; x <= (J.alongY ? bb.x1 : bb.y1) + 0.1; x += J.step) B('joist', J.alongY ? [x, c2, (J.z[0] + J.z[1]) / 2] : [c2, x, (J.z[0] + J.z[1]) / 2], span, JJ.h, JJ.b, J.alongY ? 90 : 0, { li: L.li });
     });
     const v = { segs, boxes, LV, RI, sewer: sewerInfo, route, pens, ms: (typeof performance !== 'undefined' ? performance : Date).now() - t0 };
-    mepCache.set(d, { rev: p._rev || 0, slab: (p.exterior || {}).slabType, v });
+    if (!RAW) mepCache.set(d, { rev: p._rev || 0, slab: (p.exterior || {}).slabType, v });
     return v;
   };
 

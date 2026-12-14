@@ -23,7 +23,7 @@
   const DEP = 60, TOPD = 62, TOPZ = 87, TOPT = 3, BASEH = 87, TALLH = 220, UPZ = 145, UPH = 72, UPD = 35;
   const ISL_F = TOPD + 122, ISL_C = ISL_F + DEP / 2, ISL_T0 = TOPD + 120, ISL_T1 = ISL_F + DEP + 30; // salos fasadas, centras, stalviršio ribos (nuo sienos)
   const BW = [30, 40, 45, 60, 80, 90];
-  const SHAPES = [['line', 'Tiesi'], ['L', 'L formos'], ['U', 'U formos'], ['island', 'Su sala'], ['par', 'Dvieilė']];
+  const SHAPES = [['line', 'Tiesi'], ['L', 'L forma'], ['U', 'U forma'], ['island', 'Su sala'], ['par', 'Dvieilė']];
   const SHAPE_NAME = Object.fromEntries(SHAPES);
 
   /* ================= Moduliai, kategorijos ir kainos ================= */
@@ -368,7 +368,7 @@
     const cA = ea === 'corner' ? 90 : 0, cB = eb === 'corner' ? 90 : 0;
     const x0 = cA + fA, n = Math.round((L - cA - cB - fA - fB) / 5);
     if (n < 0) return null;
-    const q = Object.assign({}, ru, { s0, s1, L, fA, fB, cA, cB, x0, n, tA: ea === 'corner' ? 'corner' : ea, tB: eb === 'corner' ? 'corner' : eb });
+    const q = Object.assign({}, ru, { s0, s1, L, fA, fB, cA, cB, x0, n, o0: ru.s0, o1: ru.s1, tA: ea === 'corner' ? 'corner' : ea, tB: eb === 'corner' ? 'corner' : eb });
     q.front = ru.isl ? [-e.nIn[0], -e.nIn[1]] : e.nIn;
     q.dc = ru.isl ? ISL_C : DEP / 2;
     const bl = blocks(ctx, e);
@@ -805,6 +805,7 @@
       for (const e of edges) {
         for (const side of shape === 'L' ? (k0.side === 'B' ? ['B', 'A'] : ['A', 'B']) : [null]) {
           const kk = Object.assign({}, k0, { shape });
+          delete kk.auto; delete kk.old;
           if (e.i !== k0.e || opt.auto) Object.assign(kk, { s0: null, s1: null, la: null, lb: null, io: null, il: null });
           const runs = buildRuns(ctx, e, shape, kk.s0 != null ? kk : null, side);
           if (!runs) continue;
@@ -947,7 +948,7 @@
 
   /* ================= Skydelis ================= */
   const KCSS = `
-  .kmp .seg button{min-width:0}
+  .kmp .seg{display:flex;flex-wrap:nowrap}.kmp .seg button{min-width:0;flex:1 1 auto;white-space:nowrap;font-size:12px;padding-left:4px;padding-right:4px}
   .kmp .kmsw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
   .kmp .kmsw button{border:1px solid var(--line,#d5d8dd);background:none;border-radius:8px;padding:3px;cursor:pointer;font-size:11px;width:62px;text-align:center;color:inherit}
   .kmp .kmsw button.on{border-color:#2d7ff9;box-shadow:0 0 0 2px rgba(45,127,249,.25)}
@@ -972,7 +973,7 @@
       if (!pr) return;
       const dm = N.itemDims(it);
       const q = c.perM ? dm.w / 100 : 1;
-      const v = (pr.m + pr.d) * q * N.itemMult(it);
+      const v = N.unitPrice ? N.unitPrice(c.price, N.itemMult(it)).t * q : (pr.m + pr.d) * q * N.itemMult(it);
       sum += v;
       rows.push({ it, name: N.itemName(it), w: c.km === 'top' ? it.len : dm.w, v, est: pr.src === 'est' });
     });
@@ -1040,10 +1041,10 @@
         if (!res.items) { this.toast(res.err || 'Nepavyko suplanuoti virtuvės.'); return false; }
         apply(p, r, res);
         this.commit();
-        if (!res.ok) this.toast(res.err); else if (msgOk) this.toast(msgOk);
+        if (!res.ok) this.toast(res.err); else if (msgOk) this.toast(typeof msgOk === 'function' ? msgOk(res) : msgOk);
         return true;
       };
-      if (d.kmgo) return regen(d.kmgo === 'auto' ? { auto: true } : {}, d.kmgo === 'auto' ? 'Virtuvė suplanuota: ' + SHAPE_NAME[(r.kitchen || {}).shape || 'line'].toLowerCase() + '.' : null);
+      if (d.kmgo) return regen(d.kmgo === 'auto' ? { auto: true } : {}, d.kmgo === 'auto' ? (res) => { const n = SHAPE_NAME[res.shape] || ''; return 'Virtuvė suplanuota: ' + (/^[LU] /.test(n) ? n : n.toLowerCase()) + '.'; } : null);
       if (d.kmshape) return regen({ shape: d.kmshape });
       if (d.kmfront) { r.kitchen.front = d.kmfront; p.items.forEach((it) => { if (it.kg === r.id && it.km !== 'stool' && it.km !== 'hood') it.color = d.kmfront; }); return this.commit(); }
       if (d.kmtop) { r.kitchen.top = d.kmtop; const cat = topCat(d.kmtop); p.items.forEach((it) => { if (it.kg === r.id && it.km === 'top') { it.cat = cat; it.top = d.kmtop; } }); return this.commit(); }

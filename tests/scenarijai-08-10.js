@@ -30,10 +30,11 @@ async function openApp(b, vp) {
 /* ---------- bendri pagalbininkai (pg) ---------- */
 function helpers(pg) {
   const H = {};
-  H.fitView = (x0, y0, x1, y1) => pg.evaluate(([x0, y0, x1, y1]) => { // vaizdo mastelis (vartotojas priartintų ratuku)
-    const pl = N.App.plan, r = pl.svg.getBoundingClientRect();
-    const s = Math.min((r.width - 160) / (x1 - x0), (r.height - 160) / (y1 - y0));
-    pl.view.s = s; pl.view.x = (r.width - (x1 - x0) * s) / 2 - x0 * s + 40; pl.view.y = (r.height - (y1 - y0) * s) / 2 - y0 * s; pl.render();
+  H.fitView = (x0, y0, x1, y1) => pg.evaluate(([x0, y0, x1, y1]) => { // vaizdo mastelis (vartotojas priartintų ratuku): laisva plano dalis tarp aukštų stulpelio ir mastelio mygtukų
+    const pl = N.App.plan, r = pl.svg.getBoundingClientRect(), lc = document.querySelector('.lcol').getBoundingClientRect();
+    const L = Math.max(r.left, lc.right) + 30, R = r.right - 80, T = r.top + 90, B = r.bottom - 120;
+    const s = Math.min((R - L) / (x1 - x0), (B - T) / (y1 - y0));
+    pl.view.s = s; pl.view.x = L - r.left + ((R - L) - (x1 - x0) * s) / 2 - x0 * s; pl.view.y = T - r.top + ((B - T) - (y1 - y0) * s) / 2 - y0 * s; pl.render();
   }, [x0, y0, x1, y1]);
   H.scr = (x, y) => pg.evaluate(([x, y]) => { const pl = N.App.plan, r = pl.svg.getBoundingClientRect(); return [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; }, [x, y]);
   H.drag = async (a, b) => { const p = await H.scr(...a), q = await H.scr(...b); await pg.mouse.move(p[0], p[1]); await pg.mouse.down(); await pg.mouse.move(q[0], q[1], { steps: 8 }); await pg.mouse.up(); };
@@ -81,7 +82,7 @@ const SIG_FN = () => {
 
 /* ================= SCN-10 ================= */
 async function scn10(b) {
-  const { ctx, pg, errs } = await openApp(b);
+  const { ctx, pg, errs } = await openApp(b, { width: 1920, height: 1080 });
   const H = helpers(pg);
   const t0 = Date.now();
   await H.click('#start [data-act="newblank"]');
@@ -93,6 +94,7 @@ async function scn10(b) {
   const step = async (name, fn) => {
     const u0 = (await pg.evaluate(() => N.App.hist.u.length));
     let err = null;
+    await H.fitView(-100, -100, 1500, 1300);
     try { await fn(); } catch (e) { err = e.message.split('\n')[0]; }
     await pg.waitForTimeout(150);
     const s = await sig();
@@ -135,12 +137,13 @@ async function scn10(b) {
   await step('Kambario tipas: miegamasis → vaikų', async () => { await sel(850, 850); await H.click('#pb [data-settype="kids"]'); });
   await step('Patraukti sieną tarp svetainės ir virtuvės', async () => { await H.tool('select'); await H.drag([600, 420], [630, 420]); });
   await step('Kopijuoti sofą (Ctrl+D)', async () => { await sel(350, 380); await pg.keyboard.press('Control+d'); });
+  await step('Lango plotis 160 cm (skydelyje)', async () => { await sel(800, 0); await H.fill('#f-ow', 160); await H.esc(); });
   await step('Langas – pertempti', async () => { await H.tool('select'); await H.drag([330, 0], [250, 0]); });
   // --- Aukštas
   await step('+ aukštas (kopijuoti kontūrą)', async () => { await H.click('#addUp'); await H.click('#dlg button[value="copy"]'); await pg.waitForTimeout(300); });
   await step('2 aukšte padalinti patalpą', async () => { await sel(300, 300); await H.click('#pb [data-act="splitv"]'); });
   await step('Laiptai 1 aukšte (koridoriuje)', async () => {
-    await pg.click('#flist [data-lv="0"]'); await pg.waitForTimeout(300);
+    await pg.click('#flist [data-lv="0"]'); await pg.waitForTimeout(300); await H.fitView(-100, -100, 1500, 1300);
     await H.tool('stairs'); await H.click('#pb [data-cat="stairs-straight"]'); await H.clickAt(600, 700); await pg.waitForTimeout(200); await H.esc(2);
   });
   // --- Garažas (automatinis atskiras stogas)

@@ -2484,6 +2484,10 @@
   "Atidaryti 3D pasivaikščiojimą": "Open 3D walk",
   "Atidaryti PDF meniu": "Open the PDF menu",
   "Taikyti:": "Apply:",
+  // PP paketas (T7): mygtukas ir failo vardas; pats PP dokumentas – lietuviškai (teikiamas LT institucijoms)
+  "Projektiniai pasiūlymai (PP)": "Design proposals (PP, LT building permit)",
+  "projektiniai pasiūlymai": "design proposals",
+  "Projektiniai pasiūlymai statybos leidimui – juodraštis, kurį peržiūri ir pasirašo architektas": "Design proposals for the Lithuanian building permit – a draft that an architect reviews and signs",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

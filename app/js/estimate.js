@@ -48,8 +48,8 @@
     'INZ-22': { name: 'Dujinis kondensacinis katilas', short: 'Dujinis katilas', eff: 0.97, effW: 0.9, fuel: 'gas', extra: 'INZ-35' },
     'INZ-34': { name: 'Elektrinis katilas', short: 'Elektrinis', eff: 1, effW: 0.95, fuel: 'el' },
   };
-  // kuro kaina €/kWh ir neatsinaujinančios pirminės energijos faktorius (prielaidos – patikrinti pagal STR 2.01.02)
-  N.FUELS = { el: { name: 'elektra', price: 0.25, fp: 2.5 }, gas: { name: 'dujos', price: 0.08, fp: 1.1 }, pellet: { name: 'granulės', price: 0.065, fp: 0.2, ren: true } };
+  // kuro kaina €/kWh ir neatsinaujinančios pirminės energijos faktorius fPRn (STR 2.01.02:2016 2 priedo 2.18 lentelė)
+  N.FUELS = { el: { name: 'elektra', price: 0.25, fp: 2.3 }, gas: { name: 'dujos', price: 0.08, fp: 1.1 }, pellet: { name: 'granulės', price: 0.065, fp: 0.2, ren: true } };
   N.PV_SIZES = [0, 3, 5, 8, 10];
 
   N.STAGES = [
