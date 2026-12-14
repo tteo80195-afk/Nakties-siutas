@@ -49,11 +49,13 @@ const LIB = `
     const q = TK.mk(400, 400); // 30 cm − 80 mm = 220 mm – tinkama
     const min = N.STRUCT_RULES.slab.rows.filter((r) => r.type === 'PER-01').sort((a, b) => a.tMm - b.tMm)[0].tMm;
     return { n: F.length, codes: F.map((f) => f.code), sev: F[0] && F[0].severity, title: F[0] && F[0].title, val: F[0] && F[0].val, lim: F[0] && F[0].lim, min, ok: N.Struct.check(q).length,
+      sd: (N.Core.Structure.slabsD ? N.Core.Structure.slabsD(p) : []).filter((d) => d.kind === 'top').map((d) => ({ ok: d.ok, thin: d.thin, tMm: d.tMm })),
       norms: N.Norms.check(p).filter((f) => f.code === 'str-thick').length, row: N.Core.Structure.slabRow('PER-01', 70), auto: (() => { try { return N.Core.Structure.auto(p).length; } catch (e) { return 'klaida: ' + e.message; } })() };
   });
   chk(t44.min === 150 && t44.n === 1 && t44.codes[0] === 'str-thick' && t44.sev === 'klaida' && /^Netinkamas konstrukcinis storis/.test(t44.title) && t44.val === '70 mm' && t44.lim === '≥ 150 mm',
     'T44: 4 × 4 m, perdanga 15 cm − 80 mm = 70 mm < 150 mm → 1 klaida „Netinkamas konstrukcinis storis“', t44);
-  chk(t44.ok === 0 && t44.norms === 1 && t44.row === null && t44.auto === 0, 'T44: 30 cm perdanga – 0 radinių; radinys normų sąraše; slabRow(70 mm) = null; generatoriaus auto() nelūžta', t44);
+  chk(t44.ok === 0 && t44.norms === 1 && t44.row === null && t44.auto === 0 && t44.sd.length === 1 && t44.sd[0].ok === false && t44.sd[0].thin === true && t44.sd[0].tMm === 70,
+    'T44: 30 cm perdanga – 0 radinių; radinys normų sąraše; slabRow(70 mm) = null; slabsD – ok: false (thin); generatoriaus auto() nelūžta', t44);
 
   /* ---------- T75: perdanga be atramų ---------- */
   const t75 = await pg.evaluate(() => {
