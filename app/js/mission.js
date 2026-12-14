@@ -1,7 +1,7 @@
 /* Namo konfigūratorius — CED-32 „Pastatyk savo pirmą namą“ + pirmo paleidimo gidas (10 žingsnių, kainų pokalbio tekstai):
    sveiki → nuo ko pradėti → sklypas → sienos → kambariai → langai ir durys → stogas ir 3D → perspėjimai → kaina ir statyba → paketas.
    Įėjus į žingsnį skiltis atsidaro pati (T8); 4–6 žingsniai laukia veiksmo („Parodyk už mane“ – animuotai atlieka programa).
-   Enter – toliau, Esc – praleisti gidą; antraštė ir tekstas – aria-live. „Nebeberodyti“ – localStorage „nk-mission-off“.
+   Enter – toliau, Esc – praleisti gidą; antraštė ir tekstas – aria-live. „Neberodyti“ – localStorage „nk-mission-off“.
    Kiekvieno žingsnio atlikimas atpažįstamas iš projekto būsenos; paryškinamas reikiamas mygtukas.
    Galima praleisti, užverti ir tęsti vėliau – būsena localStorage („nk-mission“). Taškų ir lygių nėra. */
 (function () {
@@ -25,7 +25,7 @@
   const show = (sel, focus) => setTimeout(() => { const e = $(sel); if (!e) return; e.scrollIntoView({ block: 'center' }); if (focus && e.focus) { e.focus({ preventScroll: true }); if (e.select) e.select(); } tick(); place(); }, 80);
   const tool = (t) => { if (A().p && $('#start') && !$('#start').hidden) A().showStart(false); go('plan'); if (A().plan && A().plan.tool !== t) A().setTool(t); setTimeout(tick, 50); };
 
-  const OFF = 'nk-mission-off'; // „Nebeberodyti“ – pasiūlymas pradžios ekrane nebe rodomas (gidą galima paleisti iš „Pagalba“)
+  const OFF = 'nk-mission-off'; // „Neberodyti“ – pasiūlymas pradžios ekrane nebe rodomas (gidą galima paleisti iš „Pagalba“)
   const isOff = () => { try { return localStorage.getItem(OFF) === '1'; } catch (e) { return false; } };
   const setOff = (v) => { try { if (v) localStorage.setItem(OFF, '1'); else localStorage.removeItem(OFF); } catch (e) {} };
   const startVisible = () => !!($('#start') && !$('#start').hidden);
@@ -132,9 +132,9 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
   M.resume = () => { st = load(); if (!st) return M.start(true); M.start(false); };
   M.pause = () => { if (!st) return; st.on = false; save(st); stopUi(); if (A()) A().toast(t('Gidas sustabdytas. Tęsti galite meniu „Pagalba“ → „Pirmo paleidimo gidas“.')); };
   M.stop = () => { st = null; try { localStorage.removeItem(KEY); } catch (e) {} stopUi(); };
-  /** „Praleisti gidą“ (Esc): gidas baigiamas; „Nebeberodyti“ – ir pasiūlymas pradžios ekrane nebe rodomas. */
+  /** „Praleisti gidą“ (Esc): gidas baigiamas; „Neberodyti“ – ir pasiūlymas pradžios ekrane nebe rodomas. */
   M.quit = () => { const off = el && el.querySelector('#ms-off'); if (off && off.checked) setOff(true); M.stop(); if (A()) A().toast(t('Gidas praleistas. Vėl paleisti galite meniu „Pagalba“ → „Pirmo paleidimo gidas“.')); };
-  /** Iš naujo iš „Pagalba“ – ir tada, kai pažymėta „Nebeberodyti“. */
+  /** Iš naujo iš „Pagalba“ – ir tada, kai pažymėta „Neberodyti“. */
   M.rerun = () => { setOff(false); M.stop(); M.start(true); };
   M.isOff = isOff;
   M.state = () => st;

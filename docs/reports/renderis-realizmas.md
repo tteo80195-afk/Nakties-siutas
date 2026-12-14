@@ -37,6 +37,7 @@ PBR žemėlapiai (albedo, normalės, šiurkštumas) pagrindiniams paviršiams ja
 - **Eiga.** Nuotraukos lange rodoma „Šviesos mėginiai: n/48 · liko ~X s“. Interjere tikslas yra 64. Likęs laikas skaičiuojamas pagal tikrąjį mėginių greitį. Juosta juda pagal mėginius, kurie skaičiuojami su trupmenomis, nes biblioteka kaupia dalimis.
   - Ankstesnė „0 %“ priežastis: kol `isCompiling`, juosta stovėjo ties 2 %, o mėginių skaičius buvo apvalinamas žemyn.
   - Be to, biblioteka kompiliavimo metu piešdavo rastro pakaitalą (`dynamicLowRes`). Jis išjungtas.
+- **Klaida konsolėje.** Fone vykstantis šešėliuoklių „pašildymas“ (`a-pbr.js`) piešdavo objektus ir spindulių sekimo metu, kai stiklas laikinai turi „transmission“: rastrui tai šešėliuoklės klaida, be to, gaišo procesoriaus laikas. Dabar, kol 3D vaizdas užimtas (nuotrauka, PT, video), pašildymas laukia.
 - **Kadras.** Dydžiai skaičiuojami pagal 3D lango proporcijas (pvz. „Full HD – 1920×1080 (kaip 3D lange)“, plotis išlaikomas), todėl kadras sutampa su tuo, kas matyta ekrane. A4 spaudai lieka 3508×2480.
 - **Trukmė be pažadų.** Vietoj kietai įrašytų „1–3 min.“ ir „apie 20 s“ rodoma „apie X šiame kompiuteryje“:
   - jei šiame kompiuteryje jau kurtas vaizdas, naudojamas jo išmatuotas greitis (pikselių × mėginių per sekundę, saugomas naršyklėje);

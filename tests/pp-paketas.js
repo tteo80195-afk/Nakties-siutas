@@ -78,7 +78,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
       const secs = N.Drawings.sectionsFor(p).length;
       const FT = N.PP.fireText(p), sv = N.Drawings.sheetSVG(p, 'situ', 0, {}).svg, lk = N.PP.lksOf(p);
       const situ = { label: sv.includes('Be topografinio pagrindo – papildyti iš REGIA / Geoportal'), north: />Š</.test(sv), street: sv.includes('>Gatvė<'), scale: sv.includes('1:2000'), lks: lk ? lk.length : 0, lksTxt: lk ? sv.includes(lk[0].X.toFixed(2)) : null };
-      return { bytes: Array.from(new Uint8Array(await blob.arrayBuffer())), last, tep, reg, levels, secs, v3: !!N.App.v3, fire: { lines: FT.lines, bad: FT.bad, d: FT.F.dBuild, e: FT.F.dEntr }, situ };
+      return { bytes: Array.from(new Uint8Array(await blob.arrayBuffer())), last, tep, reg, levels, secs, stairsN: N.Drawings.kinds.stairs ? N.Drawings.kinds.stairs.list(p).length : 0, v3: !!N.App.v3, fire: { lines: FT.lines, bad: FT.bad, d: FT.F.dBuild, e: FT.F.dEntr }, situ };
     }, [reg, siteCfg || null]);
     const ms = Date.now() - t0;
     const f = path.join(TMP, id + '.pdf');
@@ -89,8 +89,8 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     const kinds = L.pages.map((x) => x.kind);
     const cnt = (k) => kinds.filter((x) => x === k).length;
     const arPages = cnt('text');
-    const expect = 3 + arPages + 4 + r.levels + 1 + 4 + r.secs + (r.v3 ? 1 : 0) + Math.min(3, L.shots);
-    const compOk = pages === L.n && L.pages.length === pages && pages === expect && cnt('title') === 1 && cnt('list') === 1 && cnt('tep') === 1 && cnt('site') === 1 && cnt('situ') === 1 && cnt('vert') === 1 && cnt('land') === 1 && cnt('plan') === r.levels && cnt('roof') === 1 && cnt('elev') === 4 && cnt('sect') === r.secs && cnt('vis') >= 2;
+    const expect = 3 + arPages + 4 + r.levels + 1 + 4 + r.secs + r.stairsN + (r.v3 ? 1 : 0) + Math.min(3, L.shots);
+    const compOk = pages === L.n && L.pages.length === pages && pages === expect && cnt('title') === 1 && cnt('list') === 1 && cnt('tep') === 1 && cnt('site') === 1 && cnt('situ') === 1 && cnt('vert') === 1 && cnt('land') === 1 && cnt('plan') === r.levels && cnt('roof') === 1 && cnt('elev') === 4 && cnt('sect') === r.secs && cnt('stairs') === r.stairsN && cnt('vis') >= 2;
     // TEP: skaičiai ir tekstas
     const tepTxt = norm(pdftext(f, L.pages.find((x) => x.kind === 'tep').page, L.pages.find((x) => x.kind === 'tep').page));
     const tepDiff = r.tep.filter((x) => x.norms !== null && !(typeof x.pdf === 'string' ? x.pdf === x.norms : Math.abs(x.pdf - x.norms) < 1e-9));

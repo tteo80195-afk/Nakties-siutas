@@ -5,7 +5,7 @@
    – paaiškinimas užvedus pelę ir sufokusavus klaviatūra;
    – „Pagalba“ → „Žodynas“: paieška be lietuviškų raidžių („uzstatymo“ → „Užstatymo …“);
    – gidas tik klaviatūra: Enter – toliau, kiekvienas žingsnis pats atidaro savo skiltį, 4–6 žingsniuose
-     „Toliau“ neaktyvus iki veiksmo, „Parodyk už mane“ veiksmą atlieka; aria-live; Esc – praleisti; „Nebeberodyti“ išsaugoma;
+     „Toliau“ neaktyvus iki veiksmo, „Parodyk už mane“ veiksmą atlieka; aria-live; Esc – praleisti; „Neberodyti“ išsaugoma;
    – konsolės klaidų nėra.
    Paleidimas: node tests/zodynas-gidas.js  (OUT=katalogas – nuotraukos; numatyta /tmp/zodynas-gidas) */
 const { chromium } = require('playwright');
@@ -187,7 +187,7 @@ const srv = http.createServer((q, s) => {
   await press('Enter', 300);
   ok(!(await p2.$('#mission')), 'Enter paskutinėje kortelėje ją uždaro');
 
-  // Esc ir „Nebeberodyti“: iš naujo per „Pagalba“, pažymima varnelė, Esc
+  // Esc ir „Neberodyti“: iš naujo per „Pagalba“, pažymima varnelė, Esc
   await p2.evaluate(() => document.activeElement && document.activeElement.blur());
   await press('Shift+Slash', 300);
   await p2.focus('#dlg [data-help="guide"]'); await press('Enter', 900);
@@ -199,13 +199,13 @@ const srv = http.createServer((q, s) => {
   await press('Space', 200);
   await press('Escape', 400);
   const off = await p2.evaluate(() => ({ card: !!document.querySelector('#mission'), st: N.Mission.state(), off: localStorage.getItem('nk-mission-off') }));
-  ok(!off.card && !off.st && off.off === '1', 'Esc – gidas praleistas, „Nebeberodyti“ išsaugota (nk-mission-off)');
+  ok(!off.card && !off.st && off.off === '1', 'Esc – gidas praleistas, „Neberodyti“ išsaugota (nk-mission-off)');
   await p2.reload(); await p2.waitForTimeout(1500);
   const offer = await p2.evaluate(() => !!document.querySelector('#start .ms-offer'));
   ok(!offer, 'po perkrovimo pasiūlymas pradžios ekrane nebe rodomas');
   await p2.evaluate(() => N.Mission.rerun()); await p2.waitForTimeout(500);
   const rr = await p2.evaluate(() => ({ on: !!(N.Mission.state() && N.Mission.state().on), off: localStorage.getItem('nk-mission-off') }));
-  ok(rr.on && rr.off === null, 'paleidus iš „Pagalba“ žymė „Nebeberodyti“ panaikinama');
+  ok(rr.on && rr.off === null, 'paleidus iš „Pagalba“ žymė „Neberodyti“ panaikinama');
 
   // EN: žodynas, gido ir virtuvės tekstai i18n-en.js
   const ctx3 = await b.newContext({ viewport: { width: 1440, height: 900 } });

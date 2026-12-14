@@ -1,0 +1,217 @@
+[
+ {
+  "id": "SCN-01",
+  "ok": false,
+  "actions": 43,
+  "excluded": 0,
+  "limit": 25,
+  "sec": 65.94,
+  "errs": [],
+  "overlaps": [],
+  "checks": [
+   [
+    "Šildomas bendrasis plotas 120 m² ± 3 %",
+    true,
+    "120 m² (naudingasis 100 m², miegamųjų 3)"
+   ],
+   [
+    "Garažas – nešildoma zona, į šildomą plotą neįskaičiuojamas",
+    true,
+    "garažo klasė „neg“, naudingasis plotas be garažo 100 m²"
+   ],
+   [
+    "Stogas automatiškai per abu tūrius",
+    true,
+    "virš namo: taip, virš garažo: taip"
+   ],
+   [
+    "0 kritinių STR klaidų",
+    true,
+    "0 klaidų, įspėjimų 1"
+   ],
+   [
+    "Sąmata sugeneruota (> 0 eilučių, suma su PVM)",
+    true,
+    "153 eilučių, 146 670 T"
+   ],
+   [
+    "Energinės klasės kortelė rodo C1",
+    true,
+    "yra"
+   ]
+  ],
+  "info": {
+   "ops": "w350,0 w930,0 w0,755 w590,960 d970,960 d1450,400 d200,550 d1100,400 d550,550 d970,740 d700,475 d970,550",
+   "rooms": [
+    "kitchen",
+    "bedroom",
+    "corridor",
+    "bedroom",
+    "bedroom",
+    "bath",
+    "hall",
+    "garage"
+   ],
+   "grossHeated": 120,
+   "stats": {
+    "area": 100,
+    "floors": 1,
+    "bedrooms": 3,
+    "baths": 1
+   },
+   "garageCls": "neg",
+   "garageInStats": 100,
+   "roofHouse": true,
+   "roofGarage": true,
+   "errors": [],
+   "warnings": [
+    "Energinė klasė A+ – reikia A++"
+   ],
+   "estLines": 153,
+   "estTotal": 146670,
+   "c1card": true
+  }
+ },
+ {
+  "id": "SCN-02",
+  "ok": true,
+  "actions": 9,
+  "excluded": 26,
+  "limit": 15,
+  "sec": 53.019,
+  "errs": [],
+  "overlaps": [],
+  "checks": [
+   [
+    "Sklypas nubrėžtas tiksliai (kampai ± 10 mm)",
+    true,
+    "4 kampai, 30 × 40 m (laukta 30 × 40 m)"
+   ],
+   [
+    "Šiaurė teisinga",
+    true,
+    "šiaurės kryptis 0° (LKS-94 X ašis – plano viršus)"
+   ],
+   [
+    "±0,000 susietas su absoliutine altitude",
+    true,
+    "±0,000 = 100.93 m; aukščio taškų 10"
+   ],
+   [
+    "Cokolio aukštis matomas pjūvyje",
+    true,
+    "pjūvio žymės: 4021 · ±0,000 · 1 a. grindys · −0,450 · Žemė"
+   ],
+   [
+    "Žemės darbų kiekis (m³) sąmatoje",
+    true,
+    "Žemės darbai šlaite – iškasa ir išvežimas 35.5 m³; Lauko tinklų tranšėjų kasimas 37.7 m³; Tranšėjų užpylimas gruntu ir sutankinimas 28.6 m³"
+   ],
+   [
+    "Atstumų iki ribų linijos rodomos",
+    true,
+    "plane 4 linijos (15,0 m, 15,0 m, 6,1 m, 6,1 m); skydelyje „Sklypas“ mažiausias atstumas 6.1 m"
+   ]
+  ],
+  "info": {
+   "n": 4,
+   "w": 3000,
+   "d": 4000,
+   "north": 0,
+   "z0": 100.93,
+   "pts": 10,
+   "slope": "survey",
+   "earth": [
+    "Žemės darbai šlaite – iškasa ir išvežimas 35.5 m³",
+    "Lauko tinklų tranšėjų kasimas 37.7 m³",
+    "Tranšėjų užpylimas gruntu ir sutankinimas 28.6 m³"
+   ],
+   "plinth": true,
+   "marks": "4021 · ±0,000 · 1 a. grindys · −0,450 · Žemė",
+   "z0txt": false,
+   "bdist": 610,
+   "dist": true,
+   "lines": [
+    "15,0 m",
+    "15,0 m",
+    "6,1 m",
+    "6,1 m"
+   ]
+  }
+ },
+ {
+  "id": "SCN-03",
+  "ok": false,
+  "actions": 4,
+  "excluded": 0,
+  "limit": 6,
+  "sec": 43.155,
+  "errs": [],
+  "overlaps": [],
+  "checks": [
+   [
+    "PDF sukurtas ≤ 20 MB",
+    true,
+    "0.4 MB, 7 psl., 6 paveikslai (client)"
+   ],
+   [
+    "Lapai: titulinis, planas su eksplikacija, 4 fasadai, ≥ 2 renderiai, kaina su PVM ir data",
+    true,
+    "puslapių 7, paveikslų 6 (dalių sąrašo eksportas nepateikia)"
+   ],
+   [
+    "Nėra i18n raktų tekste",
+    true,
+    "nerasta"
+   ],
+   [
+    "Generavimas < 30 s",
+    false,
+    "42.4 s"
+   ]
+  ],
+  "info": {
+   "size": 399496,
+   "pages": 7,
+   "imgs": 6,
+   "name": "client",
+   "keys": [],
+   "sec": 42.411,
+   "parts": null
+  }
+ },
+ {
+  "id": "SCN-05",
+  "ok": false,
+  "actions": 2,
+  "excluded": 0,
+  "limit": 5,
+  "sec": 102.966,
+  "errs": [],
+  "overlaps": [],
+  "checks": [
+   [
+    "ZIP su PP/ (B1–B11), DXF/, IFC/, Kontrolinis-sarasas.pdf",
+    false,
+    "sukurtas pp (application/pdf, 2.2 MB, 21 psl.) – ZIP paketo funkcijos programoje nėra; DXF ir IFC – atskiri meniu punktai"
+   ],
+   [
+    "Antraštinės lentelės su tuščiais PV laukais, užrašas „juodraštis, pasirašo projekto vadovas“",
+    null,
+    "neautomatizuota šiame teste (tikrina tests/pp-paketas.js, agentas A)"
+   ],
+   [
+    "IFC atsidaro IfcOpenShell",
+    null,
+    "neautomatizuota (IfcOpenShell aplinkoje nėra)"
+   ]
+  ],
+  "info": {
+   "type": "application/pdf",
+   "size": 2357341,
+   "name": "pp",
+   "pages": 21,
+   "zipMenu": false
+  }
+ }
+]

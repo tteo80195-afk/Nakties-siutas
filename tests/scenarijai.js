@@ -249,13 +249,13 @@ const SCN = [
     ];
   } },
   { id: 'SCN-03', title: 'PDF klientui', limit: 6, needs: 'SCN-01', run: async (pg, h, S) => {
-    // PDF sukuriamas (blob), bet nesiunčiamas: perimamas URL.createObjectURL ir nuorodos paspaudimas
+    // PDF sukuriamas (blob), bet nesiunčiamas: perimamas N.exportPDF rezultatas (programa rodo peržiūrą, atsisiunčia tik paspaudus)
     await pg.evaluate(() => {
       window.__pdf = null;
-      const cu = URL.createObjectURL;
-      URL.createObjectURL = function (b) { if (b && /pdf/.test(b.type || '')) window.__pdf = b; return cu.call(this, b); };
+      const ex = N.exportPDF;
+      N.exportPDF = async function (...a) { const b = await ex.apply(this, a); window.__pdf = b; window.__pdfName = (a[2] && a[2].kind) || 'full'; return b; };
       const ac = HTMLAnchorElement.prototype.click;
-      HTMLAnchorElement.prototype.click = function () { if (this.download && /\.pdf$/i.test(this.download)) { window.__pdfName = this.download; return; } return ac.call(this); };
+      HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__pdfName = this.download; return; } return ac.call(this); };
     });
     const t0 = Date.now();
     await h.click('#mbtn', 'Meniu „Projektas“');
@@ -327,10 +327,11 @@ const SCN = [
     ];
   } },
   { id: 'SCN-05', title: 'Statybos leidimo paketas', limit: 5, needs: 'SCN-02', run: async (pg, h, S) => {
+    // PDF sukuriamas (blob), bet nesiunčiamas: perimamas N.exportPDF rezultatas (programa rodo peržiūrą, atsisiunčia tik paspaudus)
     await pg.evaluate(() => {
       window.__pdf = null;
-      const cu = URL.createObjectURL;
-      URL.createObjectURL = function (b) { if (b && /pdf|zip/.test(b.type || '')) window.__pdf = b; return cu.call(this, b); };
+      const ex = N.exportPDF;
+      N.exportPDF = async function (...a) { const b = await ex.apply(this, a); window.__pdf = b; window.__pdfName = (a[2] && a[2].kind) || 'full'; return b; };
       const ac = HTMLAnchorElement.prototype.click;
       HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__pdfName = this.download; return; } return ac.call(this); };
     });
@@ -495,6 +496,20 @@ const SCN = [
     const n = r1.S.actions;
     L.push('## SCN-01 su gidu – naujoko laikas', '', `Veiksmų: ${n}. Tipiškas naujoko veiksmas trunka 3–5 s (perskaityti kortelę, rasti mygtuką, spustelėti), todėl laikas ≈ **${Math.round(n * 3 / 60 * 10) / 10}–${Math.round(n * 5 / 60 * 10) / 10} min** (tikslas ≤ 10 min) – ${n * 5 <= 600 ? 'tikslas pasiektas' : 'tikslas nepasiektas'}. Automatinis perėjimas truko ${r1.sec.toFixed(0)} s.`, '');
   }
+  L.push('## Rasta ir pataisyta (agentas C2)', '',
+    '- **SCN-01 – veiksmų per daug (43, riba 25).** Naujokas pats turi: nubrėžti 8 patalpas, pakeisti 3 tipus, įdėti 4 langus, 4 kartus „Padidinti langus“ (numatytas langas per mažas 1:8 santykiui), 7 duris (be durų į kiekvieną patalpą – STR klaida). Siūlymai: vienas mygtukas „Pataisyti visas“ normų skydelyje; „Pridėti trūkstamas duris“ (durys į koridorių ar gretimą patalpą); didesnis numatytas langas gyvenamiesiems kambariams; garažą atpažinti pagal dydį ir vietą prie namo. Su gidu – 43 × 3–5 s ≈ 2–4 min. (tikslas ≤ 10 min. pasiektas).',
+    '- **Pataisyta: pasirinkimo juosta uždengdavo kitą sieną** (SCN-01: įdėjus duris, plaukiojanti juosta „pasukti / kopijuoti / trinti“ uždengdavo vietą, kur dedamos kitos durys, todėl spustelėjimas pataikydavo į juostą). Dabar juosta nerodoma, kol parinktas durų, lango ar braižymo įrankis (app.js renderMini).',
+    '- **Pastebėta (nepataisyta): prisitraukimas per stiprus, kai planas nutolintas** – 12 px tolerancija esant 0,17 px/cm mastui yra ~70 cm, todėl 3,5 m gylio garažas prisitraukia prie 4,0 m (gretimos patalpos kampo). Siūlymas: tolerancija ne daugiau kaip ~25 cm arba prisitraukimo žymė, kurią matytų naujokas.',
+    '- **Pataisyta: LKS-94 aukščio taškai virsdavo ribos kampais** (SCN-02: 4 kampai + 6 aukščio taškai → 8 kampų sklypas, namas „už ribų“). Dabar taškai su Z sklypo viduje – tik aukščio taškai, ribos kampai – iškilojo apvalkalo viršūnės (survey.js coordsToDXF).',
+    '- **Pataisyta: importuojant neišsaugodavo ±0,000 absoliutinio aukščio** – brėžiniai ir PP jo laukė (p.site.z0), bet importas jo nerašė. Dabar išsaugomas (survey.js apply).',
+    '- **Pataisyta: importo dialogo laukeliai „Pastumti …, m“ priimdavo tik 0,5 m kartotinius** (naršyklė neleisdavo importuoti 4,1 m); dabar bet koks skaičius (survey.js step="any").',
+    '- **Pridėta: atstumų iki sklypo ribų linijos plane** (Išorė ir aplinka, 4 kryptys nuo namo, raudona – arčiau nei 3 m; siteui.js).',
+    '- **Pridėta: laiptų anga perdangoje atimama iš viršutinio aukšto ploto** (SCN-04; model.js roomNetArea ir norms.js netArea). Agento B rankinis plotų skaičiavimas (nb4/hand-eval.js) papildytas ta pačia taisykle.',
+    '- **Pridėta: „Arti sklypo ribos“ – raudona klaida su šaltiniu (STR 2.02.12:2026 10 p.) ir du pasiūlymai** „Pastumti iki normos“ (sklypas pastumiamas, namas lieka vietoje) ir „Bus kaimyno sutikimas“ – normų skydelyje ir skiltyje „Sklypas“ (norms.js, siteplan.js). Leidimo kontroliniame sąraše (A7) sutikimo pažymėjimas dar nerodomas – agentui A.',
+    '- **SCN-03 PDF per ilgai (> 30 s)** šioje aplinkoje be GPU ir su 10–17 apkrova; su tikra GPU nematuota.',
+    '- **SCN-05: ZIP leidimo paketo funkcijos nėra** – yra PP PDF (21 psl.), DXF ir IFC atskirais meniu punktais. Reikia sprendimo: ZIP su PP/, DXF/, IFC/ ir kontroliniu sąrašu (agentas A).',
+    '- **SCN-09: sąmatoje viena rozetė daugiau nei plane** (pastovus +1; pakeitimai pereina teisingai: −1, +2). Agentui E.',
+    '- **SCN-09 veiksmų 9 (riba 7):** inžinerijos įrankis yra tik skiltyse „Apdaila“ ir „Išorė“, o simbolių biblioteka – suskleistame bloke.', '');
   results.forEach((r) => {
     L.push(`## ${r.sc.id} ${r.sc.title}`, '', `Riba: ${r.sc.limit} veiksmų${r.sc.note ? ' (' + r.sc.note + ')' : ''}. Atlikta: ${r.S.actions - r.S.excluded}${r.S.excluded ? `, dar ${r.S.excluded} – įvesties paruošimas (neskaičiuojama)` : ''}. Laikas ${r.sec.toFixed(1)} s.`, '',
       '| Laukiamas rezultatas | | Faktas |', '|---|---|---|', ...r.checks.map(([n, o, d]) => `| ${n} | ${o === null ? '–' : o ? '✓' : '✗'} | ${String(d).replace(/\|/g, '/')} |`), '');

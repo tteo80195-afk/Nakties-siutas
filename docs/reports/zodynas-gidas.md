@@ -89,7 +89,7 @@ Iš viso „?“ yra prie **85 iš 86** terminų.
 
 **Prieinamumas.** Antraštė ir tekstas yra `aria-live="polite"` srityje. Kortelė turi `role="dialog"` ir `aria-describedby`.
 
-**„Nebeberodyti“.**
+**„Neberodyti“.**
 - Varnelė 1 žingsnyje, išsaugoma `localStorage["nk-mission-off"]`.
 - Pažymėjus pasiūlymas pradžios ekrane nebe rodomas.
 - „Pagalba“ → „Pirmo paleidimo gidas“ ir meniu „Projektas“ → „Pirmo paleidimo gidas“ paleidžia gidą iš naujo ir žymę panaikina.
@@ -124,5 +124,5 @@ Iš viso „?“ yra prie **85 iš 86** terminų.
   - Visi 10 žingsnių patys atidarė savo skiltį.
   - 4–6 žingsniuose „Toliau“ neaktyvus, kol veiksmas neatliktas; „Parodyk už mane“ jį atlieka.
   - aria-live yra; paskutinę kortelę Enter uždaro.
-- Gidas paleidžiamas iš „Pagalba“. Esc jį praleidžia, „Nebeberodyti“ išsaugoma, po perkrovimo pasiūlymo nėra.
+- Gidas paleidžiamas iš „Pagalba“. Esc jį praleidžia, „Neberodyti“ išsaugoma, po perkrovimo pasiūlymo nėra.
 - Konsolės klaidų – 0.

@@ -475,6 +475,9 @@
     };
     const warmStep = () => {
       if (v._pbrTok !== tok) return;
+      // kol kuriamas vaizdas (spindulių sekimas, nuotrauka, video) – palaukti: medžiagos tuo metu laikinai pakeistos
+      // (pvz. stiklas su „transmission“ rastrui nesikompiliuoja), be to, neatimame procesoriaus laiko (C1)
+      if (v._busy) { setTimeout(warmStep, 250); return; }
       if (w >= reps.length) { if (syncRT) syncRT.dispose(); r.shadowMap.needsUpdate = true; return finish(); }
       const o = reps[w++], ts = pbrNow();
       try { drawOne(o); [].concat(o.material).forEach((m) => PBR_WARM.add(m)); } catch (e) { w = reps.length; }
@@ -485,6 +488,8 @@
     };
     // paskutinis žingsnis: visa scena su šešėlių žemėlapiu į 1 tašką – šešėlių šešėliuoklės ir viršūnių darbas atskirai nuo pirmo kadro
     const fullWarm = () => {
+      if (v._pbrTok !== tok) return;
+      if (v._busy) { setTimeout(fullWarm, 250); return; }
       const ts = pbrNow(), sc = new T.Vector4(), vp = new T.Vector4(), scT = r.getScissorTest();
       r.getScissor(sc); r.getViewport(vp);
       try {

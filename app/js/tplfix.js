@@ -242,6 +242,27 @@
         if (!progressed) break;
       }
     });
+    // 2d) jei niekas nepadėjo – pašalinamas vienas ar du nebūtini baldai (lovos, sofos, stalai, virtuvė ir santechnika lieka)
+    const ESSENTIAL = /^(bed|sofa|dining|kit-|km-|bath|shower|toilet|wc|sink|vanity|washer|stairs|boiler|recup|heatpump|car)/;
+    p.levels.forEach((L) => {
+      for (let guard = 0; guard < 6; guard++) {
+        const iss = issuesOf(p, L.idx);
+        if (!iss.length) break;
+        const n0 = iss.length;
+        let progressed = false;
+        for (const x of iss) {
+          const it0 = x.id && p.items.find((q) => q.id === x.id);
+          const r = p.rooms.find((q) => q.id === x.room) || (it0 && roomOf(p, it0));
+          if (!r) continue;
+          const cands = p.items.filter((it) => it.level === L.idx && orig.has(it) && G.inPoly([it.x, it.y], r.pts) && !ESSENTIAL.test(it.cat) && !DEF(it.cat).ceiling && !DEF(it.cat).stairs);
+          const tryDel = (list) => { const keep = p.items; p.items = p.items.filter((q) => !list.includes(q)); if (issuesOf(p, L.idx).length < n0) { list.forEach((q) => ops.push(Object.assign({ op: 'del' }, orig.get(q)))); return true; } p.items = keep; return false; };
+          for (const it of cands) if (tryDel([it])) { progressed = true; break; }
+          if (!progressed) outer: for (let a2 = 0; a2 < cands.length; a2++) for (let b2 = a2 + 1; b2 < cands.length; b2++) if (tryDel([cands[a2], cands[b2]])) { progressed = true; break outer; }
+          if (progressed) break;
+        }
+        if (!progressed) break;
+      }
+    });
     // 2c) paskutinė priemonė: didelis patalpos baldas perstatomas kitur toje pačioje patalpoje (tinklelis 20 cm, 4 kryptys)
     p.levels.forEach((L) => {
       for (let guard = 0; guard < 6; guard++) {

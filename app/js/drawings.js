@@ -884,7 +884,7 @@
       if (t2.length <= 2) return;
       const at = zMax + out.u(9 + 7 * k);
       chain(out, t2, { dir: 'h', at, from: zMax + out.u(2), side: 1, h: chainCrowded(out, t2) ? 1.6 : TXT.s });
-      upRows.push({ li, ticks: [...new Set(t2.map((v) => Math.round(v)))].length });
+      upRows.push({ li, ticks: [...new Set(t2.map((v) => Math.round(v)))] });
     });
     // angų aukščiai (palangės ir sąramos) – atskira vertikali grandinė kairėje
     const zOp = [TER];
@@ -893,6 +893,7 @@
       const zs = f.P.map((q) => q[2]), z0 = Math.min(...zs), z1 = Math.max(...zs), zf = zOf(p, f.li);
       zOp.push(zf, z1); if (z0 - zf > 1) zOp.push(z0);
     });
+    const opsInfo = vis.filter(({ f }) => !f.base && (f.kind === 'win' || f.kind === 'door')).map(({ f }) => { const P2 = projFace(f, pr), zs = f.P.map((q) => q[2]); return { li: f.li, h0: Math.round(Math.min(...P2.map((q) => q[0]))), h1: Math.round(Math.max(...P2.map((q) => q[0]))), z0: Math.round(Math.min(...zs)), z1: Math.round(Math.max(...zs)), zf: Math.round(zOf(p, f.li)) }; }).filter((o) => o.h0 >= hMin - 1 && o.h1 <= hMax + 1);
     const zOpU = [];
     zOp.map((v) => Math.round(v)).sort((a2, b2) => a2 - b2).forEach((v) => { if (!zOpU.length || v - zOpU[zOpU.length - 1] > 6) zOpU.push(v); }); // artimesni nei 6 cm – viena žyma
     if (zOpU.length > 2) chain(out, zOpU, { dir: 'v', at: hMin - out.u(18), from: hMin - out.u(12), side: 1, h: 1.8 });
@@ -902,7 +903,7 @@
     if (zLow < TER) zLow -= out.u(2);
     chain(out, tk, { dir: 'h', at: zLow - out.u(9), from: zLow - out.u(1.5), side: -1, h: tkH });
     chain(out, [hMin, hMax], { dir: 'h', at: zLow - out.u(16), from: zLow - out.u(1.5), side: -1, h: TXT.m });
-    return { out, info: { hMin, hMax, zMax, eave, ridge, gMean, openChains: { lv0, bottom: [...new Set(tk.map((v) => Math.round(v)))], up: upRows, vert: zOpU } } };
+    return { out, info: { hMin, hMax, zMax, eave, ridge, gMean, openChains: { lv0, bottom: [...new Set(tk.map((v) => Math.round(v)))], up: upRows, vert: zOpU, ops: opsInfo } } };
   }
 
   /* ================= PJŪVIS ================= */
@@ -1306,7 +1307,8 @@
         const rot = (((it.rot || 0) % 180) + 180) % 180;
         const runAlongY = rot < 45 || rot > 135;
         const parallel = Math.abs(runAlongY ? pr.hx[1] : pr.hx[0]) > 0.7;
-        if (!parallel || N.ITEMS[it.cat].stairs !== 'straight') {
+        const kindS = N.ITEMS[it.cat].stairs, flight = sec.stairs === it.id && (kindS === 'L' || kindS === 'U'); // laiptų pjūvis per pirmą L / U maršą
+        if (!flight && (!parallel || kindS !== 'straight')) {
           out.rect(h0, z0, h1, z1, 'hid', { L });
           out.ln([h0, z0], [h1, z1], 'hid', { L });
           return;
@@ -1319,15 +1321,25 @@
         const nS = sgm ? sgm.n : n, rh = rise / nS, run = sgm ? sgm.b : (h1 - h0) / nS;
         const hb = Math.max(h0, Math.min(h1, hBot)) === hBot ? hBot : dirH > 0 ? h0 : h1;
         const X = (k) => hb + dirH * k;
+        // L / U: pjūvyje matomas pirmas maršas (kiek telpa iki aikštelės / posūkio), likusi dalis – punktyru
+        const nV = flight ? Math.max(2, Math.min(nS, Math.floor((h1 - h0 - 10) / Math.max(1, run)) + 1)) : nS;
         const pts = [[X(0), z0]];
-        for (let i = 0; i < nS; i++) { pts.push([X(i * run), z0 + (i + 1) * rh]); if (i < nS - 1) pts.push([X((i + 1) * run), z0 + (i + 1) * rh]); }
+        for (let i = 0; i < nV; i++) { pts.push([X(i * run), z0 + (i + 1) * rh]); if (i < nV - 1) pts.push([X((i + 1) * run), z0 + (i + 1) * rh]); }
         const span = (nS - 1) * run, waist = 15 / Math.cos(Math.atan2(rise, Math.max(1, span)));
-        pts.push([X(span + 8), z1]); pts.push([X(span + 8), z1 - waist]); pts.push([X(run), z0 - waist + rh * 0.2]);
-        out.pl(pts, 'cut', { f: CUT_INT, L });
+        if (nV < nS) {
+          const sV = (nV - 1) * run, zV = z0 + nV * rh;
+          pts.push([X(sV + 10), zV]); pts.push([X(sV + 10), zV - waist]); pts.push([X(run), z0 - waist + rh * 0.2]);
+          out.pl(pts, 'cut', { f: CUT_INT, L });
+          out.ln([X(sV + 10), zV], [X(sV + 10), z1], 'hid', { L }); out.tx(X(sV + 14), (zV + z1) / 2, 'posūkis / aikštelė', { h: 1.6, a: dirH > 0 ? 'start' : 'end', L: 'TEKSTAS', col: '#5d6573', halo: true });
+        } else {
+          pts.push([X(span + 8), z1]); pts.push([X(span + 8), z1 - waist]); pts.push([X(run), z0 - waist + rh * 0.2]);
+          out.pl(pts, 'cut', { f: CUT_INT, L });
+        }
         // turėklas (stairGeom().rail.h, numatyta 90 cm) – virš pakopų briaunų linijos
         const railH = sgm && sgm.rail && sgm.rail.h ? sgm.rail.h : 90;
-        out.ln([X(run / 2), z0 + rh + railH], [X(span - run / 2), z1 - rh + railH], 'view', { L });
-        stairCut.push({ it, sg: sgm, li, z0, z1, rh, run, n: nS, X, dirH, hb, span, railH });
+        const spanV = (nV - 1) * run, zTopV = z0 + nV * rh;
+        out.ln([X(run / 2), z0 + rh + railH], [X(Math.max(run / 2, spanV - run / 2)), zTopV - rh + railH], 'view', { L });
+        stairCut.push({ it, sg: sgm, li, z0, z1: nV < nS ? zTopV : z1, rise, rh, run, n: nS, nV, X, dirH, hb, span: spanV, railH });
       });
     });
     // stogas
@@ -1463,8 +1475,9 @@
     chain(out, [hMin, hMax], { dir: 'h', at: zDim - out.u(7), from: zBottomFound - out.u(1), side: -1, h: TXT.m });
     // laiptų pjūvis: pakopos, h/b, prošvaisa virš laiptų ir turėklo aukštis (N.stairGeom)
     let stairInfo = null;
-    if (sec.stairs && stairCut.length) {
-      const S0 = stairCut.find((x) => x.it.id === sec.stairs) || stairCut[0];
+    const stS = sec.stairs ? null : stairCut.length ? DR.stairSection(p) : null;
+    if ((sec.stairs || (stS && stS.existing && stS.existing === sec.name)) && stairCut.length) {
+      const S0 = stairCut.find((x) => x.it.id === (sec.stairs || (stS && stS.stairs))) || stairCut[0];
       const { sg, li, z0, z1, rh, run, n, X, span, railH } = S0;
       const Lv = LVL(p, li), zUnder = z0 + Lv.height; // perdangos virš laiptų apačia
       const holes = stairsHoles(li).map((v) => [v[0] - 0.5, v[1] + 0.5]);
@@ -1472,7 +1485,7 @@
       // prošvaisa: vertikalus atstumas nuo pakopų briaunų linijos iki perdangos (angoje – iki aukštesnio aukšto lubų)
       let head = Infinity, hAtMin = null;
       for (let k = 0; k <= 40; k++) {
-        const t = k / 40, hh = X(t * span), zNose = z0 + rh + t * (z1 - rh - z0 - rh) + rh * 0; // briaunų linija
+        const t = k / 40, hh = X(t * span), zNose = z0 + rh + t * (z1 - rh - z0 - rh); // briaunų linija
         const zObs = inIv(holes, hh) ? nextCeil : zUnder;
         const d = zObs - zNose;
         if (d < head) { head = d; hAtMin = { h: hh, z: zNose, zObs }; }
@@ -1483,19 +1496,19 @@
         out.tx(hAtMin.h + out.u(1.2), (hAtMin.z + hAtMin.zObs) / 2, 'prošvaisa ' + mmTxt(head), { h: TXT.s, a: 'start', L: 'MATMENYS', b: true, col: head < HEAD_MIN ? '#d4351c' : '#111317', halo: true });
       }
       // turėklo aukščio matmuo (vidurinė pakopa)
-      const km = Math.floor(n / 2), hm = X(km * run + run / 2), zm = z0 + (km + 1) * rh;
+      const nVis = S0.nV || n, km = Math.floor(nVis / 2), hm = X(km * run + run / 2), zm = z0 + (km + 1) * rh;
       out.ln([hm, zm], [hm, zm + railH], 'dim', { L: 'MATMENYS' });
       out.tx(hm - out.u(1.2), zm + railH / 2, 'turėklas ' + mmTxt(railH), { h: TXT.s, a: 'end', L: 'MATMENYS', halo: true });
       // pakopų grandinė (vertikali) ir užrašas
-      const ticks = []; for (let i = 0; i <= n; i++) ticks.push(z0 + i * rh);
+      const ticks = []; for (let i = 0; i <= nVis; i++) ticks.push(z0 + i * rh);
       chain(out, ticks, { dir: 'v', at: X(-out.u(10)), from: X(-out.u(2)), side: 1, h: 1.6 });
       const f1v = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
       const lines = [
         `Laiptai: ${n} pakopų, h × b = ${f1v(sg ? sg.h : rh)} × ${f1v(sg ? sg.b : run)} cm, 2h + b = ${f1v(sg ? sg.rule : 2 * rh + run)} cm` + (sg && !sg.ok ? ' – NETINKA (60–65 cm)' : ''),
-        `Įveikiamas aukštis ${mmTxt(z1 - z0)} (aukštas + perdanga); turėklas ${mmTxt(railH)}` + (sg && sg.rail && railH < sg.rail.hMin ? ' – per žemas' : ' (≥ 900)'),
+        `Įveikiamas aukštis ${mmTxt(S0.rise || z1 - z0)} (aukštas + perdanga); turėklas ${mmTxt(railH)}` + (sg && sg.rail && railH < sg.rail.hMin ? ' – per žemas' : ' (≥ 900)'),
         `Prošvaisa virš laiptų ${mmTxt(head)} – ${head >= HEAD_MIN ? 'ne mažiau kaip 2000' : 'MAŽIAU NEI 2000'} (prielaida – tikslinama)`,
       ];
-      stairInfo = { lines, id: S0.it.id, n, h: sg ? sg.h : rh, b: sg ? sg.b : run, rule: sg ? sg.rule : null, ok: sg ? sg.ok : null, rail: railH, railMin: sg && sg.rail ? sg.rail.hMin : 90, head: Math.round(head), headMin: HEAD_MIN, rise: z1 - z0 };
+      stairInfo = { lines, id: S0.it.id, n, h: sg ? sg.h : rh, b: sg ? sg.b : run, rule: sg ? sg.rule : null, ok: sg ? sg.ok : null, rail: railH, railMin: sg && sg.rail ? sg.rail.hMin : 90, head: Math.round(head), headMin: HEAD_MIN, rise: S0.rise || z1 - z0 };
     }
     return { out, info: { hMin, hMax, stairs: stairInfo } };
   }
@@ -1507,11 +1520,13 @@
     const ux = [Math.cos(a), Math.sin(a)], uy = [-Math.sin(a), Math.cos(a)];
     const fw = Math.min(110, dm.w / 2), off = kind === 'L' || kind === 'U' ? -dm.w / 2 + fw / 2 : 0;
     const c = [it.x + ux[0] * off, it.y + ux[1] * off], R = 3000;
-    return { a: [c[0] - uy[0] * R, c[1] - uy[1] * R], b: [c[0] + uy[0] * R, c[1] + uy[1] * R], dir: 1, name: 'L', stairs: it.id };
+    // jei esamas pjūvis (A–A / B–B / naudotojo) jau eina išilgai šių laiptų – laiptų duomenys žymimi jame, atskiro L–L nėra
+    const ex = DR.sectionsFor(p).find((sc) => { const fr = secFrame(sc); return Math.abs(fr.hx[0] * uy[0] + fr.hx[1] * uy[1]) > 0.95 && Math.abs(fr.d(c[0], c[1]) - fr.d0) < Math.min(fw, dm.w) / 2; });
+    return { a: [c[0] - uy[0] * R, c[1] - uy[1] * R], b: [c[0] + uy[0] * R, c[1] + uy[1] * R], dir: 1, name: 'L', stairs: it.id, existing: ex ? ex.name : null };
   };
   DR.kinds = DR.kinds || {};
   DR.kinds.stairs = {
-    list: (p) => (DR.stairSection(p) ? [0] : []),
+    list: (p) => { const s2 = DR.stairSection(p); return s2 && !s2.existing ? [0] : []; },
     title: () => 'Laiptų pjūvis L–L',
     num: () => 'B-39',
     scales: [50, 75, 100],
@@ -2618,7 +2633,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
     if (kind === 'sect') return sectionOut(p, arg, S);
     if (kind === 'roof') return roofPlanOut(p, S);
     if (kind === 'found') return foundPlanOut(p, S);
-    return planOut(p, arg, S, { geometry: false, walls: true, sections: DR.sectionsFor(p), axes: !!(o && o.axes) }); // axes – PP paketui (pdf-pp.js)
+    return planOut(p, arg, S, { geometry: false, walls: true, sections: DR.sectionsFor(p).concat([DR.stairSection(p)].filter((x) => x && !x.existing)), axes: !!(o && o.axes) }); // axes – PP paketui (pdf-pp.js)
   }
   function pickScale(kind, p, arg, area, o) {
     for (const S of DR.kinds[kind] ? DR.kinds[kind].scales || SCALES : kind === 'int' ? [20, 25, 50, 75].concat(SCALES.slice(1)) : SCALES) {
@@ -2712,6 +2727,7 @@ ${opts.noNotes ? '' : notes}${opts.noTitleBlock ? '' : tb}</svg>`;
       lines.push('Sienos: ' + ((N.STRUCTURES || {})[p.exterior.structure] || 'Keraminiai blokeliai') + ', su šiltinimu (' + p.settings.extWall + ' cm)');
       lines.push('Pamatai: ' + ((N.FOUNDATIONS || {})[p.exterior.foundation] || 'Juostiniai pamatai') + '. Perdangos: ' + ((N.SLABS || {})[p.exterior.slabType] || 'Gelžbetoninė perdanga'));
       lines.push('Pertvaros: ' + ((N.PARTITIONS || {})[p.exterior.partition] || 'Gipso kartono pertvaros') + ' (' + p.settings.intWall + ' cm)');
+      if (info && info.stairs) lines.push(...info.stairs.lines.slice(0, 2)); // pjūvis eina per laiptus – pakopos, h/b, turėklas
     } else if (kind === 'roof') {
       lines.push('Stogas: ' + (rt ? rt.name : '') + (rt && !rt.flat ? ', nuolydis ' + p.roof.pitch + '°, iškyša ' + (p.roof.overhang != null ? p.roof.overhang : 50) + ' cm' : '') + '. Danga: ' + (rt && rt.flat ? (p.roof.type === 'green' ? 'žalias stogas' : 'bituminė membrana') : cov ? cov.name : ''));
       lines.push('Rodyklės – vandens nuotėkio kryptis. Punktyru – išorinių sienų kontūras po stogu.');
@@ -2780,7 +2796,7 @@ ${t(x + w - 2, y + 6.6, date, 2.4, false, '#5d6573').replace('<text ', '<text te
 
   /* Primityvai DXF (planams su geometrija). */
   DR.primsFor = (p, kind, arg, S = 100) => {
-    if (kind === 'plan') return planOut(p, arg, S, { geometry: true, sections: DR.sectionsFor(p) }).out;
+    if (kind === 'plan') return planOut(p, arg, S, { geometry: true, sections: DR.sectionsFor(p).concat([DR.stairSection(p)].filter((x) => x && !x.existing)) }).out;
     return build(kind, p, arg, S).out;
   };
   DR.titleOf = titleOf;

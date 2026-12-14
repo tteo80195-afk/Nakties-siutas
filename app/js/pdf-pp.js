@@ -506,7 +506,7 @@
       it('2.2.6', 'Gaisrų gesinimo automobilių privažiavimas, hidrantai', F.ok === false ? 'dalinai' : 'dalinai', ref('text', 'site'), F.street ? 'atstumas ' + nf(F.dBuild, 1) + ' m' + (F.ok === false ? ' > 25 m – NEATITINKA' : ' ≤ 25 m') + '; hidrantai – tinklų planas' : 'gatvė nenustatyta'),
       it('2.2.7', 'Lietaus vandens tvarkymo principai', 'dalinai', ref('text', 'vert'), 'principas tekste ir nuolydžiai vert. plane'),
       it('2.3.1.1', 'Aukštų planai M 1:100–1:200: ašys, eksplikacija, pjūvių žymos', 'yra', ref('plan')),
-      it('2.3.1.11', 'Architektūriniai pjūviai', 'yra', ref('sect', 'persp')),
+      it('2.3.1.11', 'Architektūriniai pjūviai', 'yra', ref('sect', 'stairs', 'persp')),
       it('2.3.1.12', 'Fasadai: apdaila, spalvos, aukščiai, esama / nauja žemė, vid. altitudė, ±0,000', z0 ? 'yra' : 'dalinai', ref('elev'), z0 ? '' : 'altitudė LAS-07 – kai įvestas ±0,000 aukštis'),
       it('2.3.1.13', 'Stogo planas su nuolydžiais', 'yra', ref('roof')),
       it('2.3.1.14', 'Vizualizacijos', 'yra', ref('vis')),
@@ -893,6 +893,7 @@
       };
       for (const s of D.SIDES) await sheet('elev', s, nA(), (D.sideName ? D.sideName(s) : s), [100, 200], (r) => fac(r, s));
       for (const sec of D.sectionsFor(p)) await sheet('sect', sec, nA(), t('Pjūvis') + ' ' + sec.name + '–' + sec.name, [100, 200]);
+      if (D.kinds.stairs && D.kinds.stairs.list(p).length) await sheet('stairs', 0, nA(), t('Laiptų pjūvis L–L'), [50, 75, 100]); // pakopos, h/b, prošvaisa, turėklas
       // pjūvio perspektyva
       if (view3d && N.PerspSection && !N._pdfFast && opts.persp !== false) {
         try {
