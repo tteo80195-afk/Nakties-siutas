@@ -404,6 +404,15 @@
     }
     return pts[0];
   }
+  /** TK-701: taškas uždaro karnizo atkarpų sekoje atstumu s (cm) – tik ant karnizo atkarpų (tarpai tarp jų praleidžiami). */
+  function atParts(parts, s) {
+    for (let i = 0; i < parts.length; i++) {
+      const l = parts[i].len * 100;
+      if (s <= l + 1e-6 || i === parts.length - 1) return atLen(parts[i].pts, Math.min(s, l));
+      s -= l;
+    }
+    return parts[0].pts[0];
+  }
   /** Latakai (= karnizų ilgis, tie patys stogo modelio karnizai kaip STD-09) ir lietvamzdžiai pagal R-GUT-DOWNPIPE; plokščių stogų įlajos – taškai 'drain'. */
   function gutters(p) {
     return cached(p, 'gutters', () => {
@@ -418,7 +427,15 @@
         const plan = r.q.plan || 0;
         const li = r.level == null ? N.topLevel(p) : r.level;
         if (r.pitched) {
-          const rr = chains((r.lines && r.lines.eave) || []).filter((x) => x.len > 0.05);
+          let rr = chains((r.lines && r.lines.eave) || []).filter((x) => x.len > 0.05);
+          // TK-701 (TIKSLUMAS): stogas be frontonų, viršutinių kraštų ir sandūrų su siena (keturšlaitis) – karnizas uždaras kontūras, vienas latako
+          // ruožas, kurio ilgis = karnizų ilgis (tas pats kaip latakų STD-09). Stogo modelio karnizų atkarpos ties L kampais ir įstrižomis
+          // kraštinėmis ne visada susijungia (l-istriza: 47,6 m → 3 ruožai 15,8 + 8 + 23,4 m → 2 + 1 + 3 = 6 lietvamzdžiai vietoj ⌈47,6 ÷ 10⌉ = 5)
+          const q = r.q, loop = q && (q.eave || 0) > 0.05 && (q.rake || 0) < 0.05 && (q.top || 0) < 0.05 && (q.flash || 0) < 0.05;
+          if (loop && rr.length && !(rr.length === 1 && rr[0].closed && Math.abs(rr[0].len - q.eave) < 0.05)) {
+            const parts = rr.slice();
+            rr = [{ pts: parts.flatMap((x) => x.pts), len: q.eave, closed: true, parts }];
+          }
           const pts = [];
           rr.forEach((run) => {
             const n = Math.max(1, Math.ceil(run.len / PIPE_MAX - 1e-9));
@@ -426,7 +443,7 @@
             const L = run.len * 100;
             for (let i = 0; i < n; i++) {
               const s = run.closed ? (L * i) / n : n === 1 ? L : (L * i) / (n - 1);
-              const q = atLen(run.pts, s);
+              const q = run.parts ? atParts(run.parts, (s * run.parts.reduce((a, x) => a + x.len, 0)) / run.len) : atLen(run.pts, s);
               pts.push({ x: q[0], y: q[1], z: q[2] || 0, kind: 'pipe', roof: r.id, li, run: res.runs.length });
             }
             res.runs.push(run);
