@@ -66,10 +66,11 @@ const perNet = (k) => (2 * (net[k][0] + net[k][1])) / 100;
 const kitWall = perNet('v0kit') * (H / 100) - (120 * 110 + 90 * 210 + 80 * 210) / 1e4;
 
 /* ---------- Sąmata ---------- */
-const PRICE = { 'SIE-01': 55, 'SIE-05': 40, 'SIE-07': 54, 'DUR-02': 580, 'LAN-11': 230, 'LAN-06': 54 };
+const PRICE = { 'SIE-01': 55, 'SIE-05': 40, 'SIE-07': 54, 'PER-01': 75, 'DUR-02': 580, 'LAN-11': 230, 'LAN-06': 54 };
 const HANDLE = 40; // N.HANDLES.minimal.add
 const openCost = PRICE['DUR-02'] + HANDLE + winA * (PRICE['LAN-11'] + PRICE['LAN-06']);
-const shellCost = (sieExt + gables) * PRICE['SIE-01'] + part * PRICE['SIE-05'] + lintels * PRICE['SIE-07'];
+// lubų perdanga virš vienintelio aukšto (po šaltu stogu): reikalinga laikanti konstrukcija, projekte – g/b (PER-01), plotas ašimis 12 × 9
+const shellCost = (sieExt + gables) * PRICE['SIE-01'] + part * PRICE['SIE-05'] + lintels * PRICE['SIE-07'] + axis * PRICE['PER-01'];
 
 /* ---------- Energija ---------- */
 const uWall = 1 / (1 / 0.125 - 0.2 / 0.031 + 0.25 / 0.031), uRoof = 1 / (1 / 0.12 - 0.3 / 0.037 + 0.4 / 0.037), uFloor = 1 / (1 / 0.15 - 0.15 / 0.035 + 0.25 / 0.035);
@@ -104,6 +105,7 @@ module.exports = {
     { k: 'sie', label: 'Išorinės sienos (be frontonų)', v: sieExt, unit: 'm²', get: ln('SIE-01'), f: '42 × 2,95 − angos 15,12' },
     { k: 'sie-g', label: 'Išorinės sienos su frontonais', v: sieExt + gables, unit: 'm²', get: ln('SIE-01'), known: 'TK-251', f: '+ 2 × 4,7² × tg 35°' },
     { k: 'part', label: 'Pertvaros', v: part, unit: 'm²', get: ln('SIE-05'), f: '31 m × 2,7 − durys 10,29' },
+    { k: 'per', label: 'Lubų perdanga po šaltu stogu', v: axis, unit: 'm²', get: ln('PER-01'), f: '12 × 9 (ašimis)' },
     { k: 'lint', label: 'Sąramos', v: lintels, unit: 'm', get: ln('SIE-07'), f: 'Σ (plotis + 0,5)' },
     { k: 'pam', label: 'Juostiniai pamatai', v: extLen, unit: 'm', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult===1).reduce((s,l)=>s+l.qty,0)`, f: 'perimetras ašimis' },
     { k: 'roof', label: 'Stogo šlaitų plotas', v: roofA, unit: 'm²', get: ln('STD-01'), f: '13,4 × 10,4 / cos 35°' },
@@ -131,7 +133,7 @@ module.exports = {
     { k: 'el-pend', label: 'Pakabinami šviestuvai (ELE-04 × 1,6)', v: 2 * 90 * 1.6, unit: '€', get: `E.lines.filter(l=>l.id==='ELE-04'&&l.mult===1.6).reduce((s,l)=>s+l.t,0)`, f: '2 × 90 × 1,6' },
     // --- sąmata ---
     { k: 'c-open', label: 'Sąmata: langai ir lauko durys', v: openCost, unit: '€', get: stage('openings'), f: '580 + 40 + 13,02 × 284' },
-    { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), known: 'TK-251', f: '(108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54' },
+    { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), known: 'TK-251', f: '(108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54 + perdanga 108 × 75' },
     // --- energija ---
     { k: 'en-wall', label: 'Gaublys: sienos', v: wallEnv, unit: 'm²', get: 'En.el.walls.a', f: '42 × 3,0 − 15,12' },
     { k: 'en-roof', label: 'Gaublys: perdanga po šaltu stogu', v: roofEnv, unit: 'm²', get: 'En.el.roof.a', f: '108 × 1,1' },
