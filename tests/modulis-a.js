@@ -666,6 +666,8 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     const per = {};
     Object.keys(PF).forEach((f) => { const r = C.resolve('ikea-pax', Object.assign({ sections: [f, 'rail', 'rail'] }, base)); per[f] = { d: Math.round(r.price - r0.price), missing: r.lines.filter((l) => l.src === 'missing').map((l) => l.name), kat: r.lines.filter((l) => /krepšys/.test(l.name)).map((l) => l.src) }; });
     out.per = per;
+    const r50 = C.resolve('ikea-pax', Object.assign({ sections: ['rail', 'rail', 'baskets'] }, base)); // 3-ia sekcija – 50 cm: krepšio kaina lape yra
+    out.basket50 = r50.lines.filter((l) => /krepšys 50/.test(l.name)).map((l) => l.src).join(',');
     const prv = (sec) => N.itemPreview(Object.assign(C.Families.itemFor('ikea-pax', Object.assign({ sections: sec }, base)), { __open: true }), 180);
     out.prevDiff = prv(['rail', 'rail', 'rail']) !== prv(['drawers', 'baskets', 'shelves']);
     out.model = N.ITEMS['pf-pax'].model + ' / ' + typeof (N.FURN_EXT || {}).paxSystem;
@@ -680,7 +682,7 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     out.itemId = it.id;
     return out;
   });
-  chk(PX.types.length === 6 && PX.per.drawers.missing.length > 0 && PX.per.baskets.kat.every((x) => x === 'kat') && PX.per.baskets.d !== 0 && PX.prevDiff && PX.estEq && PX.estMissing.length > 0 && /^paxSystem/.test(PX.model), `PAX vidus pagal sekcijas (${PX.types.length} tipai: ${PX.types.join(', ')}); pokytis 1 sekcijai: ${Object.entries(PX.per).map(([k, v]) => k + ' ' + (v.d >= 0 ? '+' : '') + v.d + ' €').join(', ')}; krepšiai – lapo kaina (PS-04.3), stalčiai – „Trūksta kainos“ (sąmatoje: ${PX.estMissing.join('; ')}); 3D „${PX.model}“ rodo vidų, peržiūra keičiasi`);
+  chk(PX.types.length === 6 && PX.per.drawers.missing.length > 0 && PX.basket50 === 'kat' && PX.per.baskets.kat.every((x) => x === 'est') && PX.per.baskets.d !== 0 && PX.prevDiff && PX.estEq && PX.estMissing.length > 0 && /^paxSystem/.test(PX.model), `PAX vidus pagal sekcijas (${PX.types.length} tipai: ${PX.types.join(', ')}); pokytis 1 sekcijai: ${Object.entries(PX.per).map(([k, v]) => k + ' ' + (v.d >= 0 ? '+' : '') + v.d + ' €').join(', ')}; krepšiai 50 / 75 cm – lapo kaina (PS-04.3), 100 cm – prielaida pagal 50 cm, stalčiai – „Trūksta kainos“ (sąmatoje: ${PX.estMissing.join('; ')}); 3D „${PX.model}“ rodo vidų, peržiūra keičiasi`);
   await pg.waitForTimeout(400);
   const VWs = {};
   VWs.s0 = await pg.evaluate(() => N.itemViewer.state());
