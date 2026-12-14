@@ -130,6 +130,7 @@ Cedreo lenkia arba lygus 10 srityse: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11. Mes aiškia
   - ESO prijungimo vėlavimas (R6) modeliuojamas +20–40 d. prieš paskutinį etapą ir generatorius 300–600 T.
 - **Normų patikra – sklypas ir šiaurė.** Insoliacija rodoma „Nepatikrinta“, kol nenurodyta šiaurė (šablonuose jos nėra). Sklypas laikomas įvestu, kai jis ne numatytasis 30 × 24 m arba turi ribą, reglamentą ar matavimus; patikimiau būtų aiškus požymis „sklypas patvirtintas“. Kaimynų namų tūriai – tik vietos žymės.
 - **Lauko dangų kainos.** Lapas „Aplinka“ ir architekto dokumentas skiriasi (pvz. trinkelės 27 ir 65 €/m², kompozitinė terasa 67 ir 95 €/m²). Naudojamas lapas „Aplinka“ – verta patikrinti jo kainas.
+- **Sąmatos suma ir rezervas (S2, V2-E1).** Bendra suma = tarpinė suma + grafiko priedai (žiemos priemonės, laikinas šildymas, kainų augimas ir kt. – atskiros eilutės etape „Priedai pagal statybų grafiką“). GRK-06 rezervas ir P50/P90 rizikos į sumą neįeina, rodomi atskirai; Architektas rezervą laiko priedu – jei norite, jis taps dar viena eilute. Rangovo antkainis taikomas ir priedams. Šablonų ir generatoriaus kortelės rodo „~“ sumą, suapvalintą iki tūkstančio.
 
 ## Ataskaitos
 
