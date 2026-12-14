@@ -61,7 +61,8 @@ const SIG_FN = () => {
     r: p.rooms.filter((r) => r.level === li).map((r) => r.id).sort().join(','),
     o: p.openings.filter((o) => o.level === li).map((o) => o.id).sort().join(','),
   };
-  const d2 = { r: ids('r') === want.r, o: ids('o') === want.o, items: [...svg.querySelectorAll('[data-k="i"]')].length, rooms: svg.querySelectorAll('[data-k="r"]').length };
+  const diff = (a, b) => { const A = a ? a.split(',') : [], B = b ? b.split(',') : []; return A.filter((x) => !B.includes(x)).concat(B.filter((x) => !A.includes(x)).map((x) => '+' + x)).join(' '); };
+  const d2 = { r: ids('r') === want.r, o: ids('o') === want.o, dr: diff(want.r, ids('r')), do: diff(want.o, ids('o')), items: [...svg.querySelectorAll('[data-k="i"]')].length, rooms: svg.querySelectorAll('[data-k="r"]').length };
   // 3D
   let d3 = null;
   const v = A.v3;
@@ -100,7 +101,8 @@ async function scn10(b) {
     const s = await sig();
     steps.push({ i: steps.length + 1, name, commits: s.u - u0, err });
     S.push(s);
-    if (err || s.u - u0 !== 1) console.log('  ŽINGSNIS', steps.length, name, 'įrašų:', s.u - u0, err || '');
+    if (err || s.u - u0 !== 1) { console.log('  ŽINGSNIS', steps.length, name, 'įrašų:', s.u - u0, err || ''); await pg.screenshot({ path: path.join(OUT, 'scn10-klaida-' + steps.length + '.png') }); }
+    if (!s.d2.r || !s.d2.o) console.log('  2D≠projektas po žingsnio', steps.length, s.d2.dr, '|', s.d2.do);
   };
   const room = async (type, a, c) => { await H.tool('room'); await H.click(`#pb [data-rt="${type}"]`); await H.drag(a, c); await pg.waitForTimeout(150); };
   const place = async (grp, cat, at) => {
@@ -148,7 +150,7 @@ async function scn10(b) {
   });
   // --- Garažas (automatinis atskiras stogas)
   await step('Garažas 4×6 m (automatinis garažo stogas)', () => room('garage', [1000, 0], [1400, 600]));
-  await step('Garažo vartai', async () => { await H.tool('door'); await H.click('#pb [data-dt="garage"]'); await H.clickAt(1200, 600); await H.click('#pb [data-dt="auto"]'); await H.esc(); });
+  await step('Garažo vartai', async () => { await H.tool('door'); await H.click('#pb [data-dt="garage"]'); await H.clickAt(1200, 600); await H.esc(); });
   // --- Išorė ir aplinka
   await step('Stogas: keturšlaitis', async () => { await H.click('#steps [data-step="ext"]'); await pg.waitForTimeout(400); await H.click('#pb [data-roof="hip"]'); });
   await step('Stogas: mansardinis', () => H.click('#pb [data-roof="mansard"]'));

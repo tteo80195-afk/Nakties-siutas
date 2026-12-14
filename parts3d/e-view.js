@@ -1482,6 +1482,7 @@
         pt._pathTracer.material.setDefine('RANDOM_TYPE', o.randomType != null ? o.randomType : 0);
         // vieno mėginio spinduliuotės riba – pavieniai labai šviesūs taškai nebeatsiranda (e-pt.js)
         ptPatchClamp(pt, o.maxRadiance != null ? o.maxRadiance : walk || n > 0.3 ? 6 : 40);
+        if (o.lightPick !== false) ptPatchLightPick(pt);
         pt.tiles.set(W * H > 3e6 ? 3 : 2, W * H > 3e6 ? 3 : 2);
         pt._pathTracer.setSize(W, H);
         pt.setScene(this.scene, cam);
