@@ -917,8 +917,11 @@
       let h = `<div><h2>Stogas</h2><div class="rt">${Object.entries(N.ROOF_TYPES).map(([k, v]) => `<button class="${R.type === k ? 'on' : ''}" data-roof="${k}">${roofIcon(k)}${v.name}</button>`).join('')}</div>`;
       const RGp = N.RoofGeo && N.RoofGeo.pitchRange ? N.RoofGeo.pitchRange(R.type) : null, pEff = RGp ? Math.round(N.RoofGeo.effPitch(R)) : R.pitch; // T24: slankiklis = geometrijos nuolydis (tipo ribos)
       if (rt.pitched) h += `<div class="g2"><label class="f">Nuolydis: <b id="pv">${pEff}°</b><input id="f-pitch" type="range" min="${RGp ? RGp.min : 10}" max="${RGp ? RGp.max : 55}" step="1" value="${pEff}"></label><label class="f">Karnizas: <b id="ov">${R.overhang} cm</b><input id="f-over" type="range" min="0" max="100" step="5" value="${R.overhang}"></label></div>`;
-      const pw = rt.pitched && N.RoofGeo && N.RoofGeo.pitchWarn ? N.RoofGeo.pitchWarn(R) : null;
-      if (pw) h += `<div class="warn" id="pitchwarn">Per mažas nuolydis dangai „${esc(pw.name)}“: reikia ne mažiau kaip ${pw.min}°, dabar ${pw.pitch}°. Toks stogas gali pratekėti. Padidinkite nuolydį arba rinkitės kitą dangą${pw.verify ? ' (riba: prielaida – tikslinama)' : ''}.${N.RoofGeo.pitchRange(R.type).max >= pw.min ? ` <button class="btn sm" data-act="pitchmin">Nustatyti ${pw.min}°</button>` : ''}</div>`;
+      // T62: tikrinamas kiekvienas sugeneruotas šlaitas (savo nuolydžio kraštinės, mansardos viršus 18°, atskiri stogai)
+      const pw = rt.pitched && N.RoofGeo && N.RoofGeo.pitchWarn ? N.RoofGeo.pitchWarn(R, p) : null;
+      const pwTxt = (w) => `Per mažas nuolydis dangai „${esc(w.name)}“: reikia ne mažiau kaip ${w.min}°, ${w.all > 1 && w.n < w.all ? `${w.n} iš ${w.all} šlaitų – ${w.pitch}°` : `dabar ${w.pitch}°`}. Toks stogas gali pratekėti. ${w.fixed ? 'Mansardos viršutinio šlaito nuolydis (18°) nekeičiamas – rinkitės kitą dangą' : 'Padidinkite nuolydį arba rinkitės kitą dangą'}${w.verify ? ' (riba: prielaida – tikslinama)' : ''}.`;
+      if (pw) h += `<div class="warn" id="pitchwarn">${pwTxt(pw)}${!pw.fixed && N.RoofGeo.pitchRange(R.type).max >= pw.min ? ` <button class="btn sm" data-act="pitchmin">Nustatyti ${pw.min}°</button>` : ''}</div>`;
+      if (N.RoofGeo && N.RoofGeo.pitchWarns) N.RoofGeo.pitchWarns(p).filter((w) => w.roof !== 'main').forEach((w) => { h += `<div class="warn pitchwarn-part">${esc(w.label)}: ${pwTxt(w)}</div>`; });
       if (N.MatPicker) h += N.MatPicker.details('roof', 'Danga', 'roof', R.cover, 'cover', (m) => (rt.flat ? m.flat : !m.flat), (m) => (N.FacadeUI ? N.FacadeUI.coverAttr(p, m.id) : '')); // E7: suskleista, santraukoje – dabartinė
       else h += `<h2 style="margin-top:14px">Danga</h2><div class="sw">${N.matsOf('roof').filter((m) => (rt.flat ? m.flat : !m.flat)).map((m) => `<button class="swb${R.cover === m.id ? ' on' : ''}" data-cover="${m.id}"${N.FacadeUI ? N.FacadeUI.coverAttr(p, m.id) : ''}><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('')}</div>`;
       if (N.FacadeUI) h += N.FacadeUI.coverWarn(this); // Modulis C: R-ROOF-PITCH – pasiūlymas tinkamai dangai
@@ -1856,7 +1859,7 @@
         if (a === 'dup') return this.duplicateSel();
         if (a === 'splitv' || a === 'splith') return this.splitRoom(this.selObj(), a === 'splitv' ? 'x' : 'y');
         if (a === 'rot') return this.rotateSel(90);
-        if (a === 'pitchmin' && N.RoofGeo) { const w = N.RoofGeo.pitchWarn(p.roof); if (w) { p.roof.pitch = w.min; return this.commit(); } return; }
+        if (a === 'pitchmin' && N.RoofGeo) { const w = N.RoofGeo.pitchWarn(p.roof, p); if (w) { p.roof.pitch = Math.max(+p.roof.pitch || 0, w.min); (p.roof.edges || []).forEach((c) => { if (c.pitch != null && c.pitch < w.min) c.pitch = w.min; }); return this.commit(); } return; } // T62: ir savo nuolydžio kraštinės
         if (a === 'stairfit' && o && N.stairFit) { const f = N.stairFit(o, p); o.d = f.d; return this.commit(); }
         if (a === 'gofinish') { const s = this.sel; this.setStep('finish'); this.select(s); return; }
         if (a === 'hinge' && o) { o.hinge = o.hinge === 'r' ? 'l' : 'r'; return this.commit(); }

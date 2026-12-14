@@ -70,9 +70,37 @@
     if (cm && v < cm.min) v = cm.min;
     return Math.round(Math.max(r.min, Math.min(r.max, v)));
   }
-  /** Įspėjimas, jei nuolydis mažesnis už dangos minimumą: {pitch, min, name, src, verify} arba null. */
-  function pitchWarn(R) {
+  /** T62: visų sugeneruotų šlaitų patikra – kiekvienas stogas (pagrindinis ir atskiri), kiekvienas šlaitas (ir savo nuolydžio kraštinės,
+      mansardos viršutinis 18° šlaitas): [{roof, label, pitch (žemiausias), n (šlaitų žemiau minimumo), all, cover, fixed (nuolydžio slankiklis nepadeda), min, name, src, verify}]. */
+  function pitchWarns(p) {
+    if (!p || !Array.isArray(p.rooms)) return [];
+    const m = model(p), out = [];
+    m.roofs.forEach((r) => {
+      const R = r.R || {};
+      const cover = r.id === 'main' ? (p.roof || {}).cover : R.cover || (p.roof || {}).cover;
+      const cm = coverMin(cover);
+      if (!cm) return;
+      let pitches = [], fixed = [];
+      if (r.pitched && (r.faces || []).length) pitches = r.faces.map((f) => f.pitch);
+      else if (r.legacy) {
+        const LG = legacyFaces(p);
+        if (LG && LG.faces.length) { pitches = LG.faces.map((f) => f.pitch); fixed = LG.type === 'mansard' ? pitches : []; }
+        else if (pitchRange(R.type)) pitches = [effPitch(R)];
+      } else if (r.pitched && pitchRange(r.type)) pitches = [effPitch(R, r.part)];
+      const low = pitches.filter((v) => v < cm.min - 0.01);
+      if (!low.length) return;
+      out.push(Object.assign({ roof: r.id, label: r.id === 'main' ? 'Pagrindinis stogas' : partLabel(p, R), pitch: Math.round(Math.min(...low)), n: low.length, all: pitches.length, cover, fixed: low.every((v) => fixed.includes(v)) }, cm));
+    });
+    return out;
+  }
+  /** Įspėjimas, jei nuolydis mažesnis už dangos minimumą: {pitch, min, name, src, verify} arba null.
+      T62: su projektu p – tikrinami visi to stogo šlaitai (savo nuolydžio kraštinės, atskiri stogai), ne tik bendras nuolydis. */
+  function pitchWarn(R, p) {
     if (!R || !pitchRange(R.type)) return null;
+    if (p && Array.isArray(p.rooms)) {
+      const id = R === p.roof ? 'main' : R.id, rec = model(p).roofs.find((r) => r.id === id);
+      if (rec && ((rec.faces || []).length || rec.legacy)) return pitchWarns(p).find((w) => w.roof === id) || null;
+    }
     const cm = coverMin(R.cover), v = effPitch(R);
     return cm && v < cm.min - 0.01 ? Object.assign({ pitch: Math.round(v) }, cm) : null;
   }
@@ -1143,7 +1171,7 @@
 
   N.RoofGeo = {
     MODEL_TYPES, PART_TYPES, FINISHES, EDGE_MODES, DIRS: SIDE_DIR, FALL_PCT, PARAPET_DEF,
-    PITCH_RANGE, COVER_MIN, pitchRange, coverMin, effPitch, fitPitch, pitchWarn,
+    PITCH_RANGE, COVER_MIN, pitchRange, coverMin, effPitch, fitPitch, pitchWarn, pitchWarns,
     model, parts, autoGarage, exposed, exposedRecs, covers, unionOutline, offsetLoop, approxPlan, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, legacyFaces, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
     /** Brėžiniams (drawings.js roofFaces): įrašo stogų paviršius per pateiktas funkcijas. Grąžina true, jei pagrindinis stogas nubraižytas. */
     drawInto(p, h) {

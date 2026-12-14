@@ -211,6 +211,41 @@ srv.listen(0, async () => {
   near('T64', 'drugelis: sąmatos STO-03, m²', r64.butterfly.sto, B_AREA, 0.05);
   near('T64', 'drugelis: plėvelė STK-04 = 1,10 × plotas, m²', r64.butterfly.stk4, 1.1 * B_AREA, 0.06);
 
+  /* T62: dangos minimalus nuolydis tikrinamas kiekvienam šlaitui. Betoninės čerpės (N.MAT['roof-concrete-graphite'] → STD-01) – min 16° (RoofGeo.COVER_MIN) */
+  const r62 = await pg.evaluate(() => {
+    const RG = N.RoofGeo, out = { min: RG.coverMin('roof-concrete-graphite').min };
+    // dvišlaitis 22°, vienas šlaitas (kraštinė) 10°
+    const p = __mk([[[0, 0], [1200, 0], [1200, 800], [0, 800]]], { type: 'gable', pitch: 22, overhang: 50, cover: 'roof-concrete-graphite' });
+    out.before = RG.pitchWarn(p.roof, p);
+    const e = RG.edges(p).find((x) => x.mode === 'slope');
+    RG.setEdge(p.roof, e, { pitch: 10 }); p._rev++;
+    out.faces = RG.model(p).main.faces.map((f) => f.pitch).sort((a, b) => a - b);
+    out.w = RG.pitchWarn(p.roof, p);
+    // atskiras stogas (vienšlaitis 10°) su betoninėmis čerpėmis, pagrindinis – 35°
+    const p2 = __mk([[[0, 0], [1000, 0], [1000, 1000], [0, 1000]], [[1000, 0], [1600, 0], [1600, 600], [1000, 600]]], { type: 'gable', pitch: 35, overhang: 50, cover: 'roof-concrete-graphite' }, { roofs: [{ id: 'rfS', rooms: ['k1'], type: 'shed', pitch: 10, overhang: 30 }] });
+    out.ws = RG.pitchWarns(p2);
+    // mansarda su keraminėmis čerpėmis (STD-02, 22°): viršutinis šlaitas 18° – nuolydis nekeičiamas
+    const p3 = __mk([__sq(1000)], { type: 'mansard', pitch: 60, overhang: 50, cover: 'roof-ceramic-red' });
+    out.wm = RG.pitchWarn(p3.roof, p3);
+    out.minCer = RG.coverMin('roof-ceramic-red').min;
+    return out;
+  });
+  near('T62', 'betoninių čerpių mažiausias nuolydis (COVER_MIN STD-01), °', r62.min, 16, 0);
+  truthy('T62', 'dvišlaitis 22° su betoninėmis čerpėmis – įspėjimo nėra', !r62.before, r62.before);
+  truthy('T62', 'kraštinė 10°: šlaitų nuolydžiai 10° ir 22°', JSON.stringify(r62.faces) === '[10,22]', r62.faces);
+  truthy('T62', 'dvišlaitis 22°, vienas šlaitas 10°: pitchWarn(R, p) – įspėjimas 10° < 16° (buvo null)', r62.w && r62.w.pitch === 10 && r62.w.min === 16 && r62.w.n === 1 && r62.w.all === 2, r62.w && { pitch: r62.w.pitch, n: r62.w.n, all: r62.w.all });
+  truthy('T62', 'atskiras vienšlaitis 10° (pagrindinis 35°): pitchWarns – įspėjimas atskiram stogui', r62.ws.length === 1 && r62.ws[0].roof === 'rfS' && r62.ws[0].pitch === 10, r62.ws.map((w) => w.roof + ' ' + w.pitch + '°'));
+  truthy('T62', `mansarda + keraminės čerpės (${r62.minCer}°): viršutinis šlaitas 18° – įspėjimas, slankiklis nepadeda`, r62.wm && r62.wm.pitch === 18 && r62.wm.fixed, r62.wm && { pitch: r62.wm.pitch, fixed: r62.wm.fixed });
+  // UI: skydelis „Išorė“ → „Stogas“ rodo įspėjimą ir dvišlaičiui su 10° kraštine
+  await pg.evaluate(() => { const p = __mk([[[0, 0], [1200, 0], [1200, 800], [0, 800]]], { type: 'gable', pitch: 22, overhang: 50, cover: 'roof-concrete-graphite' }); const e = N.RoofGeo.edges(p).find((x) => x.mode === 'slope'); N.RoofGeo.setEdge(p.roof, e, { pitch: 10 }); N.App.commit(); });
+  await pg.click('#steps [data-step="ext"]'); await pg.waitForTimeout(300);
+  if (await pg.isVisible('#pb [data-extab="roof"]')) { await pg.click('#pb [data-extab="roof"]'); await pg.waitForTimeout(200); }
+  const wtxt = await pg.evaluate(() => { const w = document.querySelector('#pitchwarn'); return w ? w.textContent : null; });
+  truthy('T62', 'skydelyje rodomas įspėjimas „1 iš 2 šlaitų – 10°“', wtxt && /1 iš 2 šlaitų – 10°/.test(wtxt), wtxt);
+  await pg.click('#pitchwarn [data-act="pitchmin"]'); await pg.waitForTimeout(200);
+  const fixd = await pg.evaluate(() => ({ faces: N.RoofGeo.model(N.App.p).main.faces.map((f) => f.pitch).sort((a, b) => a - b), warn: !!document.querySelector('#pitchwarn') }));
+  truthy('T62', '„Nustatyti 16°“ pakelia ir savo nuolydžio kraštinę: šlaitai 16° ir 22°, įspėjimo nebėra', JSON.stringify(fixd.faces) === '[16,22]' && !fixd.warn, fixd);
+
   /* ---------- Ataskaita ---------- */
   let bad = 0;
   for (const c of checks) {
