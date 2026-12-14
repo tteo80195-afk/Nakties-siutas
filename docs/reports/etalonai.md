@@ -1,8 +1,8 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 11:50 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 11:52 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 238 sutampa, 45 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
+**Suvestinė:** 240 sutampa, 43 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
@@ -250,8 +250,8 @@ Sugeneruota 2026-12-14 11:50 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Cokolis | 18,8 m² | 18,8 m² | 0 % | sutampa | išorinis perimetras 37,6 × 0,5 (TK-102; anksčiau ašimis 36 m) |
 | Pastogės grindų pagrindas (ir žemose dalyse) | 67,09 m² | 67,1 m² | 0,02 % | sutampa | Σ grynųjų plotų (grindys įrengiamos ir žemiau 1,6 m) |
 | Miegamasis 1: lubos su nuožulnomis | 32,45 m² | 32,5 m² | 0,15 % | sutampa | 3,74 × (2 × 1,30 × √2 + 5,0) – nuožulnos nuo vidinio sienos paviršiaus |
-| Koridorius: lubos (anga – grindyse) | 16,31 m² | 12,2 m² | −25,21 % | žinomas radinys TK-254 | 1,88 × 8,677 |
-| Svetainė: lubos be laiptų angos | 40,02 m² | 43,6 m² | 8,93 % | žinomas radinys TK-254 | 43,62 − 3,6 |
+| Koridorius: lubos (anga – grindyse) | 16,31 m² | 16,3 m² | −0,08 % | sutampa | 1,88 × 8,677 |
+| Svetainė: lubos be laiptų angos | 40,02 m² | 40 m² | −0,06 % | sutampa | 43,62 − 3,6 |
 | Miegamasis 1: sienų dažymas iki nuožulnių lubų | 40,48 m² | 40,5 m² | 0,06 % | sutampa | 2 × 2 × ∫₀³⁸⁰ min(250, 120 + s) ds + 2 × 3,74 × 1,2 − angos 3,12 |
 | Vonia 2: sienų plytelės iki lubų | 28,63 m² | 28,6 m² | −0,1 % | sutampa | 2 × ∫₀³⁷⁴ min(250, 120 + s) ds + 3,74 × 1,2 + 3,74 × 2,5 − angos 2,22 |
 | Svetainė: sienų dažymas | 65,28 m² | 65,3 m² | 0,02 % | sutampa | vidinis perimetras 26,68 × 2,8 − angos 9,42 |

@@ -1053,8 +1053,8 @@
     "label": "GK lubos (LUB-01)",
     "unit": "m²",
     "hand": 105.4074,
-    "prog": 106.2,
-    "dev": 0.007519396171426364,
+    "prog": 106.19999999999999,
+    "dev": 0.007519396171426229,
     "st": "ok",
     "f": "Σ grindų plotų (anga – 1 a. lubose, ne 2 a.)",
     "known": ""
@@ -1760,8 +1760,8 @@
     "label": "Etapas: vidaus apdaila be elektros ir turėklų, €",
     "unit": "€",
     "hand": 31109.171099999996,
-    "prog": 29071.099999999995,
-    "dev": -0.06551351347320217,
+    "prog": 29071.1,
+    "dev": -0.06551351347320204,
     "st": "known",
     "f": "grindys, sienos, lubos, plytelės, durys, palangės, laiptai (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71)",
     "known": "T71"
@@ -2247,22 +2247,22 @@
     "label": "Koridorius: lubos (anga – grindyse)",
     "unit": "m²",
     "hand": 16.31267589287969,
-    "prog": 12.2,
-    "dev": -0.25211534391330787,
-    "st": "known",
+    "prog": 16.3,
+    "dev": -0.0007770578513866674,
+    "st": "ok",
     "f": "1,88 × 8,677",
-    "known": "TK-254"
+    "known": ""
    },
    {
     "k": "ceil-liv",
     "label": "Svetainė: lubos be laiptų angos",
     "unit": "m²",
     "hand": 40.024,
-    "prog": 43.6,
-    "dev": 0.0893463921647012,
-    "st": "known",
+    "prog": 40,
+    "dev": -0.0005996402158705004,
+    "st": "ok",
     "f": "43,62 − 3,6",
-    "known": "TK-254"
+    "known": ""
    },
    {
     "k": "wall-be1",

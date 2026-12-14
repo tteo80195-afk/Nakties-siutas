@@ -148,6 +148,25 @@ const HELP = `
   const cross = (2 * (100 * 130 + (150 * 150 - 20 * 20) / 2) + 250 * 500) / 1e4;
   chk(near(tk252.part1, 2 * cross + 3.74 * 2.5 - 3 * 0.8 * 2.1, 0.06), `TK-252: pastogės pertvaros iki nuožulnių lubų = 2 × ${cross.toFixed(2)} + 3,74 × 2,5 − 5,04 = ${(2 * cross + 3.74 * 2.5 - 5.04).toFixed(2)} m²`, tk252);
 
+  /* ---------- TK-254: laiptų anga – viršutinio kambario grindyse, apatinio kambario lubose ----------
+     Sprendimas: anga yra perdangoje; viršutinio kambario grindų (ir naudingojo) plotas be angos (STR 2.02.01 – anga nėra grindys), o jo lubos
+     ištisinės; lubų apdailos neturi tas kambarys, kuriame stovi laiptai. 10 × 10 m, 2 aukštai, laiptai 1,00 × 3,60 m kambaryje a (1 a.):
+     a ir c (virš a) grynasis plotas 4,74 × 9,60 = 45,504 m² → a lubos 45,504 − 3,6 = 41,904; c grindys 41,904, c lubos 45,504.
+     mansarda.json: koridoriaus lubos 1,88 × 8,677 = 16,31 m² (anga – grindyse), svetainės lubos 43,624 − 3,6 = 40,02 m². */
+  const tk254 = await pg.evaluate(({ HELP, json }) => {
+    eval(HELP);
+    const p = mk('TK-254', [0, 1], [['a', 0, 'living', R(0, 0, 500, 1000)], ['b', 0, 'kitchen', R(500, 0, 1000, 1000)], ['c', 1, 'bedroom', R(0, 0, 500, 1000)], ['d', 1, 'bedroom', R(500, 0, 1000, 1000)]],
+      (p) => p.items.push({ id: 'st0', level: 0, cat: 'stairs-straight', x: 250, y: 500, rot: 0, color: '#c9a27a' }));
+    const e = N.estimate(p), rl = (e, id, room) => qty(e, id, (l) => l.b && l.b.el.some((x) => x.id === room));
+    const m = N.normalize(json), em = N.estimate(m);
+    return { ceilA: rl(e, 'LUB-01', 'a'), floorC: rl(e, 'GRI-01', 'c'), ceilC: rl(e, 'LUB-01', 'c'), cor: rl(em, 'LUB-01', 'm1cor'), liv: rl(em, 'LUB-01', 'm0liv') };
+  }, { HELP, json: MANS });
+  chk(near(tk254.ceilA, 41.9) && near(tk254.floorC, 41.9) && near(tk254.ceilC, 45.5), 'TK-254: anga – a lubose (41,9) ir c grindyse (41,9), c lubos ištisinės (45,5 m²)', tk254);
+  chk(near(tk254.cor, 1.88 * 8.677, 0.06) && near(tk254.liv, 43.624 - 3.6, 0.06), 'TK-254: mansarda – koridoriaus lubos 16,31 m², svetainės lubos 40,02 m²', tk254);
+  // TK-253: nuožulnių lubų plotas – vidiniu paviršiumi (grynasis kontūras): miegamasis 1 – 3,74 × (2 × 1,30 × √2 + 5,0) = 32,45 m²
+  const tk253 = await pg.evaluate(({ HELP, json }) => { eval(HELP); const m = N.normalize(json), em = N.estimate(m); return qty(em, 'LUB-01', (l) => l.b && l.b.el.some((x) => x.id === 'm1be1')); }, { HELP, json: MANS });
+  chk(near(tk253, 3.74 * (2 * 1.3 * Math.SQRT2 + 5.0), 0.15), 'TK-253: pastogės miegamojo lubos su nuožulnomis = 3,74 × (2 × 1,30 × √2 + 5,0) = 32,45 m² (± 0,15 – tinklelis 20 cm)', tk253);
+
   await b.close(); srv.close();
   chk(!errs.length, 'puslapyje be klaidų', errs.slice(0, 3));
   out.forEach((r) => console.log((r.ok ? 'OK   ' : 'KLAIDA ') + r.name + (r.info ? ' — ' + r.info : '')));

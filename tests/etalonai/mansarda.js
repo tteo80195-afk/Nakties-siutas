@@ -182,8 +182,8 @@ module.exports = {
     // --- Apdaila ---
     { k: 'fl1', label: 'Pastogės grindų pagrindas (ir žemose dalyse)', v: L1, unit: 'm²', get: ln('GRI-01', 1), f: 'Σ grynųjų plotų (grindys įrengiamos ir žemiau 1,6 m)' },
     { k: 'ceil-be1', label: 'Miegamasis 1: lubos su nuožulnomis', v: ceilBe1, unit: 'm²', get: lnRoom('LUB-01', 'm1be1'), f: '3,74 × (2 × 1,30 × √2 + 5,0) – nuožulnos nuo vidinio sienos paviršiaus' },
-    { k: 'ceil-cor', label: 'Koridorius: lubos (anga – grindyse)', v: ceilCor, unit: 'm²', get: lnRoom('LUB-01', 'm1cor'), known: 'TK-254', f: '1,88 × 8,677' },
-    { k: 'ceil-liv', label: 'Svetainė: lubos be laiptų angos', v: ceilLiv, unit: 'm²', get: lnRoom('LUB-01', 'm0liv'), known: 'TK-254', f: '43,62 − 3,6' },
+    { k: 'ceil-cor', label: 'Koridorius: lubos (anga – grindyse)', v: ceilCor, unit: 'm²', get: lnRoom('LUB-01', 'm1cor'), f: '1,88 × 8,677' },
+    { k: 'ceil-liv', label: 'Svetainė: lubos be laiptų angos', v: ceilLiv, unit: 'm²', get: lnRoom('LUB-01', 'm0liv'), f: '43,62 − 3,6' },
     { k: 'wall-be1', label: 'Miegamasis 1: sienų dažymas iki nuožulnių lubų', v: be1Wall, unit: 'm²', get: lnRoom('SAP-02', 'm1be1'), f: '2 × 2 × ∫₀³⁸⁰ min(250, 120 + s) ds + 2 × 3,74 × 1,2 − angos 3,12' },
     { k: 'tile-bat2', label: 'Vonia 2: sienų plytelės iki lubų', v: bat2Wall, unit: 'm²', get: lnRoom('SAP-04', 'm1bat'), f: '2 × ∫₀³⁷⁴ min(250, 120 + s) ds + 3,74 × 1,2 + 3,74 × 2,5 − angos 2,22' },
     { k: 'wall-liv', label: 'Svetainė: sienų dažymas', v: livWall, unit: 'm²', get: lnRoom('SAP-02', 'm0liv'), f: 'vidinis perimetras 26,68 × 2,8 − angos 9,42' },

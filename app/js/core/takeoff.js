@@ -556,8 +556,14 @@
       const wm = N.MAT[r.wall || T.wall];
       if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: wm.name + ' – ' + nm, level: r.level, b: B(`${nm}: ${wallTxt}${T.wet ? ' − plytelės' : ''}${r.sideMat ? ' − atskirai dažytos sienos' : ''} = ${nf(wallA)} m²`, rEl) });
       const cm = N.MAT[r.ceil || 'ceil-gk-white'];
-      const ceilA = AS && AS.floor > 0 ? area * (AS.ceil / AS.floor) : area;
-      if (cm && cm.price && !T.garage) add('interior', cm.price, +ceilA.toFixed(1), { mult: cm.mult, name: cm.name + (AS && ceilA > area * 1.02 ? ' (su nuožulniomis)' : '') + ' – ' + nm, level: r.level, b: B(AS && AS.floor > 0 ? `${nm}: grindų plotas ${nf(area)} m² × nuožulnių lubų santykis ${nf(AS.ceil / AS.floor, 3)}` : `${nm}: lubų plotas = grindų plotas ${nf(area)} m²`, rEl) });
+      // TK-254 (TIKSLUMAS): laiptų anga perdangoje – viršutinio kambario GRINDYSE (jau atimta iš grindų / naudingojo ploto), ne jo lubose;
+      // lubose ji yra tame kambaryje, kuriame stovi laiptai (jei virš jo yra aukštas)
+      const holeIn = (lv) => (p.items || []).filter((it) => (it.level || 0) === lv && (N.ITEMS[it.cat] || {}).stairs && G.inPoly([it.x, it.y], r.pts)).reduce((s, it) => { const dm = N.itemDims(it); return s + (dm.w * dm.d) / 1e4; }, 0);
+      const holeF = holeIn(r.level - 1), holeC = N.levelPolys(p, r.level + 1).length ? holeIn(r.level) : 0;
+      const ceil0 = area + holeF;
+      const ceilA = Math.max(0, (AS && AS.floor > 0 ? ceil0 * (AS.ceil / AS.floor) : ceil0) - holeC);
+      const cTxt = `${AS && AS.floor > 0 ? `${nm}: kambario plotas ${nf(ceil0)} m² × nuožulnių lubų santykis ${nf(AS.ceil / AS.floor, 3)}` : `${nm}: lubų plotas = kambario plotas ${nf(ceil0)} m²`}${holeF > 0 ? ` (laiptų anga ${nf(holeF)} m² – grindyse, ne lubose)` : ''}${holeC > 0 ? ` − laiptų anga lubose ${nf(holeC)} m²` : ''}`;
+      if (cm && cm.price && !T.garage) add('interior', cm.price, +ceilA.toFixed(1), { mult: cm.mult, name: cm.name + (AS && ceilA > area * 1.02 ? ' (su nuožulniomis)' : '') + ' – ' + nm, level: r.level, b: B(cTxt, rEl) });
     });
     return out;
   }
