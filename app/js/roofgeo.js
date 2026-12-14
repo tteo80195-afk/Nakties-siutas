@@ -811,7 +811,8 @@
     if (!(h0 - hFlat > 30)) { p.roofs.splice(p.roofs.indexOf(R), 1); if (!p.roofs.length) delete p.roofs; return null; } // garažas stogo nekelia – lieka po pagrindiniu
     // dvišlaitis (kaip pagrindinis, tik žemesnis), kitaip vienšlaitis 10°, kitaip plokščias
     const main = p.roof;
-    for (const [t, pitch] of [['gable', Math.min(45, Math.max(20, +main.pitch || 30))], ['shed', 10]]) {
+    const cmin = (coverMin(main.cover) || {}).min || 0; // T24: ne žemiau dangos minimumo
+    for (const [t, pitch] of [['gable', Math.min(45, Math.max(20, cmin, +main.pitch || 30))], ['shed', Math.max(10, cmin)]]) {
       R.type = t; R.pitch = pitch; R.cover = main.cover; R.finish = undefined;
       if (roofTop(p) <= hFlat + 1) return R;
     }

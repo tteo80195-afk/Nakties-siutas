@@ -549,3 +549,6 @@ details.sreg>summary{cursor:pointer;list-style-position:inside}details.sreg labe
 .gnv .btn{margin-top:auto}
 @media (max-width:820px){.gnf{grid-template-columns:repeat(2,minmax(0,1fr))}.gnvs{grid-template-columns:1fr}}
 .gnf [hidden]{display:none!important}
+
+/* T31: SVG „.ghost“ (pointer-events:none) neturi išjungti mygtukų „.btn.ghost“ (pradžios ekranas: „Namas pagal norus“, „Perpiešti…“, „Grįžti į projektą“) */
+.btn.ghost{pointer-events:auto}

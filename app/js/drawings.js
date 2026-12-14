@@ -2638,6 +2638,7 @@ ${opts.noNotes ? '' : notes}${opts.noTitleBlock ? '' : tb}</svg>`;
       const fd = p.exterior.foundation || 'PAM-01';
       lines.push('Pamatai: ' + ((N.FOUNDATIONS || {})[fd] || '') + (fd === 'PAM-01' ? ' – g/b juosta ' + p.settings.extWall * 10 + ' mm, padas +150 mm į abi puses (punktyru), pado altitudė −1,500' : fd === 'PAM-02' ? ' – g/b plokštė 100 mm ant 300 mm EPS, sustorinti kraštai po sienomis (punktyru), pagrindas – sutankinta skalda' : ' – poliai Ø300, ilgis ~4,5 m, žingsnis ≤ 2,5 m; g/b rostverkas po sienomis'));
       lines.push('Betonas C25/30, armatūra B500B. Hidroizoliacija – bituminė; drenažas pagal geologinius tyrimus.');
+      lines.push('Pamatai – tik po laikančiomis sienomis (išorinės ir vidinės ≥ 15 cm); lengvos pertvaros statomos ant grindų plokštės.');
       lines.push('Ašys: 1, 2, 3… – vertikalios, A, B, C… – horizontalios. Matmenys tarp ašių – sienų ašimis.');
     } else if (info && info.table) {
       const tot = info.table.reduce((s, x) => s + x.area, 0);

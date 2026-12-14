@@ -150,6 +150,8 @@
     if (t !== 'flat') {
       const pitch = Math.round(R.pitch || (t === 'shed' ? 10 : 30)), ov = R.overhang != null ? +R.overhang : 30;
       h += `<div class="g2"><label class="f">Nuolydis: <b id="rpp">${pitch}°</b><input id="f-rppitch" type="range" min="5" max="45" step="1" value="${pitch}"></label><label class="f">Karnizas: <b id="rpo">${ov} cm</b><input id="f-rpov" type="range" min="0" max="80" step="5" value="${ov}"></label></div>`;
+      const cm = RG.coverMin ? RG.coverMin(R.cover || p.roof.cover) : null;
+      if (cm && pitch < cm.min) h += `<div class="warn">Per mažas nuolydis dangai „${esc(cm.name)}“: reikia ne mažiau kaip ${cm.min}°, dabar ${pitch}°. Toks stogas gali pratekėti${cm.verify ? ' (riba tikslintina pagal gamintojo instrukciją)' : ''}.</div>`;
       if (t === 'shed') h += `<h2 style="margin-top:8px">Šlaitas žemėja</h2>${chips([['auto', 'Nuo namo'], ['N', 'Į viršų plane'], ['E', 'Į dešinę'], ['S', 'Į apačią'], ['W', 'Į kairę']], R.dir || 'auto', 'rpdir')}`;
       h += `<p class="mu">Kraštus galima keisti plane taip pat kaip pagrindinio stogo.</p>`;
     } else {
@@ -313,7 +315,7 @@
     if (!R) return;
     if (d.rprooms) return this.roofPartDialog(R);
     if (d.rpdel) { p.roofs = (p.roofs || []).filter((r) => r !== R); this.sel = null; return this.commit(); }
-    if (d.rptype) { R.type = d.rptype; if (d.rptype !== 'flat' && !R.pitch) R.pitch = d.rptype === 'shed' ? 10 : 30; if (d.rptype === 'shed' && R.pitch > 25) R.pitch = 10; R.edges = []; return this.commit(); }
+    if (d.rptype) { const was = R.type; R.type = d.rptype; if (d.rptype !== 'flat' && (!R.pitch || was === 'flat')) R.pitch = d.rptype === 'shed' ? 10 : 30; if (d.rptype === 'shed' && R.pitch > 25) R.pitch = 10; const cm = d.rptype !== 'flat' && RG.coverMin ? RG.coverMin(R.cover || p.roof.cover) : null; if (cm && R.pitch < cm.min) R.pitch = Math.min(45, cm.min); R.edges = []; return this.commit(); } // T24: ne mažiau nei dangos minimumas
     if (d.rpdir) { R.dir = d.rpdir === 'auto' ? undefined : d.rpdir; if (!R.dir) delete R.dir; return this.commit(); }
     if (d.rpfin) { R.finish = d.rpfin; return this.commit(); }
   });

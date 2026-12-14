@@ -209,7 +209,7 @@
         const w = (r[2] - r[0] + 2 * grow) / 100, d = (r[3] - r[1] + 2 * grow) / 100;
         plan += w * d; per += 2 * (w + d);
       });
-      const pitch = ((R.pitch || 35) * Math.PI) / 180;
+      const pitch = ((N.RoofGeo && N.RoofGeo.effPitch ? N.RoofGeo.effPitch(R) : R.pitch || 35) * Math.PI) / 180; // T24: tas pats nuolydis kaip geometrijoje
       let surf = rt.pitched ? plan / Math.cos(pitch) : plan;
       if (R.type === 'mansard') {
         // kaip 3D: apatinis šlaitas 72° iki ~1,7 m, viršuje 18° keturšlaitis
@@ -334,7 +334,7 @@
       if (RQ && (MQ || RQ.parts.length)) gable = ((MQ && MQ.gable) || 0) + RQ.parts.reduce((s2, q) => s2 + (q.gable || 0), 0);
       if (!MQ && ['gable', 'barn'].includes(R.type)) {
         const rects = N.coverRects(N.levelPolys(p, top));
-        const pitch = ((R.pitch || 35) * Math.PI) / 180;
+        const pitch = ((N.RoofGeo && N.RoofGeo.effPitch ? N.RoofGeo.effPitch(R) : R.pitch || 35) * Math.PI) / 180;
         rects.forEach((r) => {
           const s = Math.min(r[2] - r[0], r[3] - r[1]) / 100;
           gable += 2 * ((s / 2) * (s / 2) * Math.tan(pitch));

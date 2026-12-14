@@ -226,6 +226,8 @@
         if (app.locked) { app.lockedToast(); return true; }
         const s = N.STYLES[d.style];
         const dv = styleDelta(p, d.style);
+        // T30: prieš stilių – versija „Prieš stilių“ (atkurti galima skiltyje „Versijos“)
+        if (N.Store && N.Store.saveVersion) { try { N.Store.saveVersion(p, 'Prieš stilių „' + s.name + '“', false); } catch (e) { console.warn(e); } }
         N.applyStyle(p, d.style);
         p._rev = (p._rev || 0) + 1;
         app.toast(`Pritaikytas stilius „${s.name}“${dv != null && Math.abs(dv) >= 50 ? ', sąmata ' + fmtDelta(dv) : ''}.`);

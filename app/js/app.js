@@ -877,7 +877,10 @@
       const swF = (cur, attr) => `<div class="sw">${N.matsOf('facade').map((m) => `<button class="swb${cur === m.id ? ' on' : ''}" data-${attr}="${m.id}"><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('')}</div>`;
       const rt = N.ROOF_TYPES[R.type] || {};
       let h = `<div><h2>Stogas</h2><div class="rt">${Object.entries(N.ROOF_TYPES).map(([k, v]) => `<button class="${R.type === k ? 'on' : ''}" data-roof="${k}">${roofIcon(k)}${v.name}</button>`).join('')}</div>`;
-      if (rt.pitched) h += `<div class="g2"><label class="f">Nuolydis: <b id="pv">${R.pitch}°</b><input id="f-pitch" type="range" min="10" max="55" step="1" value="${R.pitch}"></label><label class="f">Karnizas: <b id="ov">${R.overhang} cm</b><input id="f-over" type="range" min="0" max="100" step="5" value="${R.overhang}"></label></div>`;
+      const RGp = N.RoofGeo && N.RoofGeo.pitchRange ? N.RoofGeo.pitchRange(R.type) : null, pEff = RGp ? Math.round(N.RoofGeo.effPitch(R)) : R.pitch; // T24: slankiklis = geometrijos nuolydis (tipo ribos)
+      if (rt.pitched) h += `<div class="g2"><label class="f">Nuolydis: <b id="pv">${pEff}°</b><input id="f-pitch" type="range" min="${RGp ? RGp.min : 10}" max="${RGp ? RGp.max : 55}" step="1" value="${pEff}"></label><label class="f">Karnizas: <b id="ov">${R.overhang} cm</b><input id="f-over" type="range" min="0" max="100" step="5" value="${R.overhang}"></label></div>`;
+      const pw = rt.pitched && N.RoofGeo && N.RoofGeo.pitchWarn ? N.RoofGeo.pitchWarn(R) : null;
+      if (pw) h += `<div class="warn" id="pitchwarn">Per mažas nuolydis dangai „${esc(pw.name)}“: reikia ne mažiau kaip ${pw.min}°, dabar ${pw.pitch}°. Toks stogas gali pratekėti. Padidinkite nuolydį arba rinkitės kitą dangą${pw.verify ? ' (riba tikslintina pagal gamintojo instrukciją)' : ''}.${N.RoofGeo.pitchRange(R.type).max >= pw.min ? ` <button class="btn sm" data-act="pitchmin">Nustatyti ${pw.min}°</button>` : ''}</div>`;
       h += `<h2 style="margin-top:14px">Danga</h2><div class="sw">${N.matsOf('roof').filter((m) => (rt.flat ? m.flat : !m.flat)).map((m) => `<button class="swb${R.cover === m.id ? ' on' : ''}" data-cover="${m.id}"><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('')}</div>`;
       h += `<h2 style="margin-top:14px">Atviros žemesnių aukštų dalys</h2><div class="seg"><button class="${R.exposed !== 'terrace' ? 'on' : ''}" data-exposed="flat">Plokščias stogas</button><button class="${R.exposed === 'terrace' ? 'on' : ''}" data-exposed="terrace">Terasa ant stogo</button></div></div>`;
       h += `<div><h2>Fasadas</h2>${swF(ex.facade, 'facade')}<h2 style="margin-top:14px">Viršutinių aukštų fasadas</h2><div class="chips"><button class="chip${!ex.upper ? ' on' : ''}" data-upper="">Toks pat</button></div>${swF(ex.upper, 'upper')}
@@ -1776,6 +1779,7 @@
         if (a === 'dup') return this.duplicateSel();
         if (a === 'splitv' || a === 'splith') return this.splitRoom(this.selObj(), a === 'splitv' ? 'x' : 'y');
         if (a === 'rot') return this.rotateSel(90);
+        if (a === 'pitchmin' && N.RoofGeo) { const w = N.RoofGeo.pitchWarn(p.roof); if (w) { p.roof.pitch = w.min; return this.commit(); } return; }
         if (a === 'stairfit' && o && N.stairFit) { const f = N.stairFit(o, p); o.d = f.d; return this.commit(); }
         if (a === 'gofinish') { const s = this.sel; this.setStep('finish'); this.select(s); return; }
         if (a === 'hinge' && o) { o.hinge = o.hinge === 'r' ? 'l' : 'r'; return this.commit(); }
@@ -1846,7 +1850,7 @@
         return this.commit();
       }
       // išorė
-      if (d.roof) { p.roof.type = d.roof; const rt = N.ROOF_TYPES[d.roof]; const cv = N.MAT[p.roof.cover]; if (rt.flat && !(cv && cv.flat)) p.roof.cover = rt.green ? 'roof-green' : 'roof-pvc-grey'; if (rt.pitched && cv && cv.flat) p.roof.cover = 'roof-concrete-graphite'; if (d.roof === 'barn' && p.roof.pitch < 40) p.roof.pitch = 45; return this.commit(); }
+      if (d.roof) { const prev = p.roof.type; p.roof.type = d.roof; const rt = N.ROOF_TYPES[d.roof]; const cv = N.MAT[p.roof.cover]; if (rt.flat && !(cv && cv.flat)) p.roof.cover = rt.green ? 'roof-green' : 'roof-pvc-grey'; if (rt.pitched && cv && cv.flat) p.roof.cover = 'roof-concrete-graphite'; if (d.roof === 'barn' && p.roof.pitch < 40) p.roof.pitch = 45; if (rt.pitched && N.RoofGeo && N.RoofGeo.fitPitch) p.roof.pitch = N.RoofGeo.fitPitch(p.roof, prev); return this.commit(); } // T24: iš plokščio – tipo nuolydis, ne 2°
       if (d.cover) { p.roof.cover = d.cover; return this.commit(); }
       if (d.exposed) { p.roof.exposed = d.exposed; return this.commit(); }
       if (d.facade) { p.exterior.facade = d.facade; return this.commit(); }

@@ -24,8 +24,15 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   const R = await pg.evaluate(() => {
     const G = N.G, out = [];
     const inPolyD = (q, P) => G.inPoly(q, P);
-    for (const tp of N.TEMPLATES) {
-      const p = N.normalize(tp.build());
+    // + kontrolinis atvejis: seimos-100 su nupiešta 20 cm laikančia vidine siena (pamatas po ja turi atsirasti)
+    const CASES = N.TEMPLATES.map((tp) => ({ id: tp.id, build: () => N.normalize(tp.build()) })).concat([{ id: 'seimos-100 + laikanti 20 cm', bear: true, build: () => {
+      const p = N.normalize(N.TEMPLATES.find((x) => x.id === 'seimos-100').build());
+      const bb = G.bbox(N.levelPolys(p, 0).flat()), x = Math.round((bb.x0 + bb.x1) / 2 / 10) * 10;
+      p.walls = (p.walls || []).concat([{ id: N.uid('w'), level: 0, a: [x, bb.y0 + 100], b: [x, bb.y1 - 100], t: 20, ext: false }]);
+      return p;
+    } }]);
+    for (const tp of CASES) {
+      const p = tp.build();
       p.exterior.foundation = 'PAM-01'; p._rev = (p._rev || 0) + 1; // visi šablonai – su juostiniais pamatais
       const lv = p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length).sort((a, b) => a - b);
       const lo = lv[0], g = N.levelGeom(p, lo);
@@ -67,7 +74,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       const formExp = 2.2 * ((base ? base.qty : 0) + extra.reduce((s, l) => s + l.qty * (l.mult || 1), 0));
       const old = per + allInt * 0.4 + extra.reduce((s, l) => s + l.qty, 0); // senoji formulė (prieš T26): perimetras + 40 % visų vidinių + gilinimo priedas be daugiklio
       out.push({
-        id: tp.id, lo, per: +per.toFixed(2), bearInt: +bearInt.toFixed(2), allInt: +allInt.toFixed(2), parts: parts.length,
+        id: tp.id, bearCase: !!tp.bear, lo, per: +per.toFixed(2), bearInt: +bearInt.toFixed(2), allInt: +allInt.toFixed(2), parts: parts.length,
         fLen: +(fInfo.len || 0).toFixed(2), fMinT: fInfo.minT, underPart: underPart.length, secChecked, secUnder,
         pam: base ? base.qty : null, form: bom ? +bom.qty.toFixed(1) : 0, formAll: bomAll ? +bomAll.qty.toFixed(1) : 0, formExp: +formExp.toFixed(1), formOld: +(2.2 * old).toFixed(1),
       });
@@ -76,7 +83,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   });
   await b.close(); srv.close();
   R.forEach((x) => {
-    x.ok = x.fLen <= x.per + x.bearInt + 0.05 && x.underPart === 0 && x.secUnder === 0 && (x.lo < 0 || (x.pam != null && Math.abs(x.pam - (x.per + x.bearInt)) < 0.2)) && Math.abs(x.form - x.formExp) < 0.5 && (x.fMinT == null || x.fMinT >= 15);
+    x.ok = (!x.bearCase || (x.bearInt > 5 && x.fLen > x.per + 5)) && x.fLen <= x.per + x.bearInt + 0.05 && x.underPart === 0 && x.secUnder === 0 && (x.lo < 0 || (x.pam != null && Math.abs(x.pam - (x.per + x.bearInt)) < 0.2)) && Math.abs(x.form - x.formExp) <= Math.max(1, x.formExp * 0.01) /* žiniaraštis apvalina */ && (x.fMinT == null || x.fMinT >= 15);
     console.log(`${x.ok ? 'OK  ' : 'FAIL'} ${x.id}: pamatai ${x.fLen} m ≤ ${x.per} + ${x.bearInt} m; po pertvaromis plane ${x.underPart}, pjūviuose ${x.secUnder}/${x.secChecked}; PAM-01 ${x.pam}; klojiniai ${x.form} m² (buvo ~${x.formOld})`);
   });
   const pass = R.filter((x) => x.ok).length, fine = pass === R.length && !errs.length;

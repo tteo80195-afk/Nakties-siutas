@@ -799,6 +799,8 @@
      o tikras vaizdas skaičiuojamas fone ~12 ms gabalais. Baigus vaizdas pakeičiamas ir PBR_V padidinamas – View3D perpiešia.
      Ne pagrindinio ciklo atvaizdavimas (nuotrauka, PDF, vaizdo įrašas, spindulių sekimas, miniatiūros) prieš piešdamas
      užbaigia visus darbus (pbrFlush), todėl eksportuojama visada su pilnomis tekstūromis. N.View3D.pbrSync = true – senas būdas. */
+  // programinė 2D drobė: įkeliant į WebGL nereikia laukti GPU (su GPU drobe texImage2D lauktų visų GPU darbų)
+  const PBR_2D = { willReadFrequently: true };
   let PBR_V = 0, PBR_LOOP = false, PBR_MAIN = null, pbrTimer = 0;
   const PBR_Q = [];
   const pbrNow = () => performance.now();
@@ -818,13 +820,40 @@
     t.image = canvas;
     t.dispose(); // kitas dydis – GPU tekstūra kuriama iš naujo
     t.needsUpdate = true;
-    // perpiešti ne po kiekvienos tekstūros, o kartą per ~0,5 s (programinis GPU vieną kadrą piešia šimtus ms)
-    if (!pbrBumpT) pbrBumpT = setTimeout(() => { pbrBumpT = 0; PBR_V++; }, PBR_Q.length > 1 ? 500 : 0);
+    PBR_UP.push(t);
+    pbrUpload();
   }
-  let pbrBumpT = 0;
+  // Baigtos tekstūros įkeliamos į GPU atskirame žingsnyje ir palaukiama (be blokavimo), kol GPU baigs (su mipmap'ais);
+  // tik tada vaizdas perpiešiamas – kitaip kadras lauktų visų įkėlimų (programiniame GPU – sekundės).
+  const PBR_UP = [];
+  let pbrUpBusy = false;
+  function pbrUpload() {
+    if (pbrUpBusy || !PBR_UP.length) return;
+    const r = PBR_MAIN;
+    if (!r || PBR_LOOP) { PBR_UP.length = 0; PBR_V++; return; }
+    pbrUpBusy = true;
+    setTimeout(() => {
+      const list = PBR_UP.splice(0);
+      try { list.forEach((t) => r.initTexture(t)); } catch (e) {}
+      pbrFence(r, () => { pbrUpBusy = false; PBR_V++; pbrUpload(); });
+    }, 0);
+  }
+  /** GPU laukiama be blokavimo: WebGL2 fenceSync + getSyncParameter (tikrinama kas 16 ms); WebGL1 – iškart. */
+  function pbrFence(r, next, alive) {
+    const gl = r.getContext();
+    if (!gl.fenceSync) return setTimeout(next, 0);
+    const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    const t0 = pbrNow();
+    const poll = () => {
+      if (alive && !alive()) { gl.deleteSync(f); return; }
+      if (gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED || pbrNow() - t0 > 20000) { gl.deleteSync(f); next(); } else setTimeout(poll, 16);
+    };
+    setTimeout(poll, 16);
+  }
   /** Ar 3D vaizdas dar ruošiamas (foninės tekstūros ar šešėliuoklės) – kad miniatiūros ir pan. palauktų. */
   N.v3Preparing = (v) => PBR_Q.length > 0 || !!(v && v._compiling);
-  function pbrPlaceholder(css) { const c = makeCanvas(4), x = c.getContext('2d'); x.fillStyle = css; x.fillRect(0, 0, 4, 4); return c; }
+  function pbrPlaceholder(css) { const c = makeCanvas(4), x = c.getContext('2d', PBR_2D); x.fillStyle = css; x.fillRect(0, 0, 4, 4); return c; }
   /** Atvaizduoklio apgaubimas: ne pagrindinio ciklo render() prieš piešdamas užbaigia tekstūras. main – pagrindinis vaizdas. */
   function pbrHookRenderer(r, main) {
     if (!r || r._pbrHook) return r;
@@ -839,6 +868,7 @@
       const res = orig.call(this, scene, cam);
       const t2 = pbrNow();
       if (t2 - t0 > 50) pbrLog({ k: 'render', ms: Math.round(t2 - t0), flush: Math.round(t1 - t0), loop: PBR_LOOP, main: !!main, rt: !!this.getRenderTarget() });
+      if (N.v3DbgFrames > 0 && PBR_LOOP && main) { N.v3DbgFrames--; const tf = pbrNow(); pbrFence(this, () => pbrLog({ k: 'gpu', ms: Math.round(pbrNow() - tf) })); }
       return res;
     };
     return r;
@@ -886,16 +916,8 @@
     let syncRT = null;
     const gpuWait = (next) => {
       const gl = r.getContext();
-      if (gl.fenceSync) {
-        const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-        gl.flush();
-        const t0 = pbrNow();
-        const poll = () => {
-          if (v._pbrTok !== tok) { gl.deleteSync(f); return; }
-          if (gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED || pbrNow() - t0 > 20000) { gl.deleteSync(f); next(); } else setTimeout(poll, 16);
-        };
-        setTimeout(poll, 16);
-      } else {
+      if (gl.fenceSync) pbrFence(r, next, () => v._pbrTok === tok);
+      else {
         if (!syncRT) { syncRT = new T.WebGLRenderTarget(1, 1, { depthBuffer: false }); r.setRenderTarget(syncRT); r.clear(); r.setRenderTarget(null); }
         r.readRenderTargetPixels(syncRT, 0, 0, 1, 1, px);
         setTimeout(next, 0);
@@ -1024,8 +1046,8 @@
         }
         if (phase === 0) {
           phase = 1; y = 0;
-          nc = makeCanvas(S); nctx = nc.getContext('2d'); nimg = nctx.createImageData(S, S); nd = nimg.data;
-          rc = makeCanvas(S); rctx = rc.getContext('2d'); rimg = rctx.createImageData(S, S); rd = rimg.data;
+          nc = makeCanvas(S); nctx = nc.getContext('2d', PBR_2D); nimg = nctx.createImageData(S, S); nd = nimg.data;
+          rc = makeCanvas(S); rctx = rc.getContext('2d', PBR_2D); rimg = rctx.createImageData(S, S); rd = rimg.data;
         }
         // 2) normalės (drobės y žemyn = tekstūros v žemyn) ir šiurkštumas
         while (y < S) {
@@ -1089,7 +1111,7 @@
       step(end) {
         if (job.done) return true;
         if (!f.ready && !f.job.step(end)) return false;
-        const S = f.S, c = makeCanvas(S), ctx = c.getContext('2d'), img = ctx.createImageData(S, S), d = img.data;
+        const S = f.S, c = makeCanvas(S), ctx = c.getContext('2d', PBR_2D), img = ctx.createImageData(S, S), d = img.data;
         const [br, bg, bb] = hexToRgb(mat.color || '#999999');
         const [jr, jg, jb] = rgbOf(jointColor(mat));
         for (let i = 0, n = S * S; i < n; i++) {

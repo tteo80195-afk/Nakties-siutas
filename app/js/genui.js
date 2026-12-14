@@ -66,7 +66,11 @@
         p.id = N.uid('p'); p.created = Date.now();
         A.setProject(p, true);
         A.showStart(false);
-      } else N.Gen.apply(A, v);
+      } else {
+        // T30: prieš pakeičiant esamą projektą – versija „Prieš variantą“ (tuščiam projektui nereikia)
+        if (A.p.rooms && A.p.rooms.length && N.Store && N.Store.saveVersion) { try { N.Store.saveVersion(A.p, 'Prieš variantą', false); } catch (e) { console.warn(e); } }
+        N.Gen.apply(A, v);
+      }
       A.toast('Projektas sukurtas pagal jūsų norus: ' + v.name.toLowerCase() + '. Atšaukti – Ctrl+Z.');
     });
     const f = document.getElementById('dlgf');
@@ -96,7 +100,11 @@
   // Įėjimai: meniu ir pradžios ekranas
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-m="gen"],[data-act="genwish"]');
-    if (b) { e.preventDefault(); open(); }
+    if (!b) return;
+    e.preventDefault();
+    // T31: pradžios ekrano mygtukas – naujas projektas ir iškart generatoriaus dialogas
+    if (b.dataset.act === 'genwish' && startOpen()) { A.setProject(N.newProject(), true); A.showStart(false); }
+    open();
   });
   const inject = () => {
     const row = document.querySelector('#start .sh .row');

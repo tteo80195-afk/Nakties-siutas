@@ -121,7 +121,10 @@ async function guideToBlank(pg, h) {
 }
 /** SCN-01 namas. withGuide – gido žingsniai (sienos → kambariai → langai); kitaip – įrankiai patys. */
 async function drawHouse(pg, h, withGuide) {
-  if (!withGuide) await h.click('#dock [data-tool="room"]', 'Įrankis „Kambarys“');
+  if (!withGuide) {
+    if (await pg.evaluate(() => N.App.step !== 'plan')) await h.click('#steps [data-step="plan"]', '„Planas“');
+    await h.click('#dock [data-tool="room"]', 'Įrankis „Kambarys“');
+  }
   await h.fitView([-100, -100, 1840, 1060]);
   for (const [k, [a, b]] of HOUSE.entries()) await h.drag(a, b, `Nubrėžia kambarį ${k + 1} (${(b[0] - a[0]) / 100}×${(b[1] - a[1]) / 100} m)`);
   await h.drag(GARAGE[0], GARAGE[1], 'Nubrėžia garažą 5,8×3,5 m prie namo');
@@ -243,12 +246,7 @@ const SCN = [
       ['Atstumai iki ribų rodomi', s.dist, s.dist ? 'skydelyje „Mažiausias atstumas nuo namo iki ribos …“' + (s.distLines ? ', plane – linijos' : '') : 'nerodoma'],
     ];
   } },
-  { id: 'SCN-03', title: 'PDF klientui', limit: 6, run: async (pg, h, S) => {
-    await guideToBlank(pg, h);
-    const a0 = S.actions;
-    await drawHouse(pg, h, true);
-    await h.click('#mission [data-ms="quit"]', 'Gidas: „Praleisti gidą“');
-    S.excluded = S.actions - a0;
+  { id: 'SCN-03', title: 'PDF klientui', limit: 6, needs: 'SCN-01', run: async (pg, h, S) => {
     // PDF sukuriamas (blob), bet nesiunčiamas: perimamas URL.createObjectURL ir nuorodos paspaudimas
     await pg.evaluate(() => {
       window.__pdf = null;
@@ -286,6 +284,7 @@ const SCN = [
     await h.click('#mission [data-ms="ok"]', 'Gidas: „Toliau“');
     await h.click('#mission [data-ms="btn"]', 'Gidas: „Tuščias lapas“', { wait: 900 });
     await h.click('#mission [data-ms="quit"]', 'Gidas: „Praleisti gidą“');
+    await h.click('#steps [data-step="plan"]', '„Planas“');
     await h.click('#dock [data-tool="room"]', 'Įrankis „Kambarys“');
     await h.fitView([-100, -100, 1000, 1000]);
     await h.drag([0, 0], [900, 900], '1 aukštas: kontūras 9 × 9 m');
@@ -321,9 +320,6 @@ const SCN = [
     ];
   } },
   { id: 'SCN-05', title: 'Statybos leidimo paketas', limit: 5, needs: 'SCN-02', run: async (pg, h, S) => {
-    await h.click('#mbtn', 'Meniu „Projektas“');
-    const zip = await pg.$('#menu [data-m="ppzip"], #menu [data-m="permit"]');
-    await h.click('#menu [data-m="pp"]', '„Statybos leidimo paketas (PP)“');
     await pg.evaluate(() => {
       window.__pdf = null;
       const cu = URL.createObjectURL;
@@ -331,7 +327,10 @@ const SCN = [
       const ac = HTMLAnchorElement.prototype.click;
       HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__pdfName = this.download; return; } return ac.call(this); };
     });
-    await h.click('#dlg button[value="ok"]', '„Kurti PDF“', { wait: 300 });
+    await h.click('#mbtn', 'Meniu „Projektas“');
+    const zip = await pg.$('#menu [data-m="ppzip"], #menu [data-m="permit"]');
+    await h.click('#menu [data-m="pp"]', '„Statybos leidimo paketas (PP)“', { wait: 1200 });
+    if (await pg.$('#dlg[open] button[value="ok"]')) await h.click('#dlg button[value="ok"]', '„Kurti PDF“', { wait: 300 });
     await pg.waitForFunction(() => !!window.__pdf, null, { timeout: 180000 });
     const s = await pg.evaluate(async () => {
       const b = window.__pdf, buf = new Uint8Array(await b.arrayBuffer());
@@ -362,7 +361,7 @@ const SCN = [
     const s = await pg.evaluate(() => {
       const p = N.App.p, ch = N.Norms.check(p), en = ch.find((x) => /A\+\+|energ/i.test(x.title));
       const est = N.estimate(p);
-      return { solar: (p.utilities || {}).solar, enErr: en ? en.severity + ': ' + en.title : null, pv: est.lines.filter((l) => /saul|PV|fotovolt/i.test(l.name)).map((l) => `${l.name} ${Math.round(l.t)} T`) };
+      return { solar: (p.utilities || {}).solar, enErr: en ? en.severity + ': ' + en.title : null, pv: est.lines.filter((l) => /saulės elektrin|fotovolt|\bPV\b/i.test(l.name)).map((l) => `${l.name} ${Math.round(l.t)} T`) };
     });
     S.info = Object.assign(s, { before, card, fixSel });
     return [
@@ -399,7 +398,8 @@ const SCN = [
       ['Pasirinkus „Pastumti“, perspėjimas dingsta', !!fix && !after, fix ? (after ? 'liko: ' + after : 'dingo') : 'nėra ką spausti'],
     ];
   } },
-  { id: 'SCN-09', title: 'Elektros planas ir kaina', limit: 7, needs: 'SCN-01', run: async (pg, h, S) => {
+  { id: 'SCN-09', title: 'Elektros planas ir kaina', limit: 7, limitNote: '1 generavimas + 2 × 3 pakeitimai', needs: 'SCN-01', run: async (pg, h, S) => {
+    await h.click('#steps [data-step="finish"]', '„Apdaila“');
     await h.click('#dock [data-tool="eng"]', 'Įrankis „Inžinerija“', { wait: 800 });
     await h.click('#pb [data-eng="gen"]', '„Generuoti elektros, vandens ir vėdinimo planus“', { wait: 1500 });
     const q = await pg.evaluate(() => {
