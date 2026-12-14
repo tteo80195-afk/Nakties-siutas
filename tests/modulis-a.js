@@ -655,6 +655,45 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
   chk(SR.kivik.n === 21 && SR.kivik.exact === 21 && SR.noCopy && SR.vk.length >= 3 && SR.vv.length >= 3 && SR.place.ok && SR.place.prevDiff, `KIVIK konfigūratorius: ${SR.kivik.forms} – ${SR.kivik.exact}/${SR.kivik.n} derinių kaina = katalogo eilutė (KAT, S5), kainų kopijos šeimose nėra; variantai KIVIK: ${SR.vk.join('; ')}; VIMLE: ${SR.vv.join('; ')}; plane audinys → oda: sąmata „${SR.place.cat0}“ → „${SR.place.cat1}“, peržiūra pasikeičia`);
   chk(SR.corner.blk === 0 && SR.corner.est && SR.corner.model === 'wardrobeL' && SR.corner.estEq && SR.corner.inVariants, `kampinė PAX (L, parametrinė): ${SR.corner.dims} cm, karkasai ${SR.corner.legs}, ${SR.corner.price} €; kampinis modulis – „prielaida – tikslinama“ (lape kampinės nėra); 3D „${SR.corner.model}“; sąmata = itemQuote; tarp ${SR.corner.n} variantų`);
 
+  /* ---------- 9e. PAX vidaus organizatorius pagal sekcijas; sukama 3D peržiūra (vienas WebGL kontekstas, be nutekėjimo) ---------- */
+  const PX = await pg.evaluate(() => {
+    const C = N.Core, I = N.Interior, out = {};
+    const PF = C.Families.PAX_FILL;
+    out.types = Object.keys(PF);
+    const base = { L: 250, door: 'FORSAND' };
+    const r0 = C.resolve('ikea-pax', base);
+    out.secs0 = r0.sections.map((x) => x.w + ':' + x.fill).join(' ');
+    const per = {};
+    Object.keys(PF).forEach((f) => { const r = C.resolve('ikea-pax', Object.assign({ sections: [f, 'rail', 'rail'] }, base)); per[f] = { d: Math.round(r.price - r0.price), missing: r.lines.filter((l) => l.src === 'missing').map((l) => l.name), kat: r.lines.filter((l) => /krepšys/.test(l.name)).map((l) => l.src) }; });
+    out.per = per;
+    const prv = (sec) => N.itemPreview(Object.assign(C.Families.itemFor('ikea-pax', Object.assign({ sections: sec }, base)), { __open: true }), 180);
+    out.prevDiff = prv(['rail', 'rail', 'rail']) !== prv(['drawers', 'baskets', 'shelves']);
+    out.model = N.ITEMS['pf-pax'].model + ' / ' + typeof (N.FURN_EXT || {}).paxSystem;
+    // sąmata = itemQuote su sekcijomis (trūkstamos kainos eilutė lieka)
+    N.App.newFromTemplate('seimos-100'); N.App.showStart && N.App.showStart(false);
+    const p = N.App.p, br = p.rooms.find((q) => q.type === 'bedroom');
+    const it = I.placeFamily(p, br, 'ikea-pax', Object.assign({ sections: ['drawers', 'baskets', 'mixed'] }, base)); N.App.commit();
+    const e = N.estimate(p).lines.filter((l) => l.b && (l.b.el || []).some((x) => x.id === it.id));
+    out.estEq = Math.abs(e.reduce((a, l) => a + l.t, 0) - C.itemQuote(p, it)) < 0.01;
+    out.estMissing = e.filter((l) => l.src === 'missing').map((l) => l.name + ' × ' + l.qty);
+    N.App.select({ kind: 'item', id: it.id });
+    out.itemId = it.id;
+    return out;
+  });
+  chk(PX.types.length === 6 && PX.per.drawers.missing.length > 0 && PX.per.baskets.kat.every((x) => x === 'kat') && PX.per.baskets.d !== 0 && PX.prevDiff && PX.estEq && PX.estMissing.length > 0 && /^paxSystem/.test(PX.model), `PAX vidus pagal sekcijas (${PX.types.length} tipai: ${PX.types.join(', ')}); pokytis 1 sekcijai: ${Object.entries(PX.per).map(([k, v]) => k + ' ' + (v.d >= 0 ? '+' : '') + v.d + ' €').join(', ')}; krepšiai – lapo kaina (PS-04.3), stalčiai – „Trūksta kainos“ (sąmatoje: ${PX.estMissing.join('; ')}); 3D „${PX.model}“ rodo vidų, peržiūra keičiasi`);
+  await pg.waitForTimeout(400);
+  const VWs = {};
+  VWs.s0 = await pg.evaluate(() => N.itemViewer.state());
+  const cvBox = await pg.locator('#pb canvas.ma-viewer-cv').boundingBox().catch(() => null);
+  if (cvBox) { await pg.mouse.move(cvBox.x + cvBox.width / 2, cvBox.y + cvBox.height / 2); await pg.mouse.down(); await pg.mouse.move(cvBox.x + cvBox.width / 2 + 90, cvBox.y + cvBox.height / 2 + 20, { steps: 6 }); await pg.mouse.up(); }
+  VWs.s1 = await pg.evaluate(() => N.itemViewer.state());
+  VWs.geo = await pg.evaluate(async () => { const out = []; for (let i = 0; i < 12; i++) { const b = [...document.querySelectorAll('#pb [data-mapsec]')].filter((x) => !x.classList.contains('on'))[i % 5]; if (b) b.click(); await new Promise((s) => setTimeout(s, 60)); out.push(N.itemViewer.state().geometries); } return out; });
+  VWs.dq = await pg.evaluate(() => N.Core.itemQuote(N.App.p, N.App.selObj()));
+  await pg.evaluate(() => N.App.select(null)); await pg.waitForTimeout(250);
+  VWs.s2 = await pg.evaluate(() => N.itemViewer.state());
+  const gMax = Math.max(...VWs.geo), gMin = Math.min(...VWs.geo);
+  chk(cvBox && VWs.s0.active && Math.abs(VWs.s1.yaw - VWs.s0.yaw) > 0.3 && gMax - gMin <= 15 && !VWs.s2.active, `sukama 3D peržiūra: tempiant pele posūkis ${VWs.s0.yaw.toFixed(2)} → ${VWs.s1.yaw.toFixed(2)} rad; 12 perpiešimų – geometrijų ${gMin}–${gMax} (nenuteka, vienas bendras kontekstas); uždarius skydelį – kontekstas atlaisvintas`, VWs);
+
   /* ---------- 10. UI ---------- */
   const UI = await pg.evaluate(async () => {
     const A = N.App, K = N.Kitchen;
