@@ -92,6 +92,9 @@ Sumos:
 
 ## Dabartinė būsena
 
+**3 zonų vertinimas (kainų pokalbis, „KONKURENTAI – 3 zonos × 10 kriterijų“, po V2 etapo):** mes **197**, Cedreo 147, Homestyler 142, HomeByMe 113 (prieš etapą: 189 / 147 / 142 / 113). Vidus buvo vienintelė pralaimima zona (56 prieš Homestyler 64) – šį etapą jai skirta daugiausia: METOD/PAX/ENHET/VENTO šeimos, KIVIK/VIMLE konfigūratorius, virtuvės taisyklės, PAX vidus, katalogo paieška, medžiagų parinkiklis, dažai, akcentinė siena.
+
+
 Cedreo lenkia arba lygus 10 srityse: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11. Mes aiškiai lenkiame statybai ir LT svarbiose srityse (8, 13–15, 18–23). Didžiausi atsilikimai: 6 renderiai, 7 katalogas, 9 PDF (kol nepatikrintas turinys).
 
 ## Ryte savininkui
@@ -156,6 +159,7 @@ Cedreo lenkia arba lygus 10 srityse: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11. Mes aiškia
 - **Augalai (S4, GRK-27).** Lapas „Augalų augimas“ (31 rūšis) importuotas; 3D, planas, sklypo planas ir insoliacija rodo dydį pagal pasirinktus metus (sodinimas, 3, 5, 10, 20 m.), įspėjimai dėl lajos ir šaknų prie namo. Prielaidos: sodinimo darbas ~20 € medžiui ir ~3 € kitam augalui (iš lapo „Aplinka“ pastabų), valandos = darbo € ÷ 30 €/h. Ar 31 rūšį (su parduotuvės šaltiniu ir data) skaičiuoti tikrais produktais – dabar jos skaičiuojamos kaip parametrinės.
 - **D3 – augalinis gruntas po namu šlaite (Tikslumas).** Šlaito projektuose augalinio grunto sluoksnis po namu dabar skaičiuojamas dvigubai (PAR-04 ir kasimas po namu); lygiame sklype (visi 29 šablonai) poveikio nėra. Variantai: A – PAR-04 mažinti pėdsaku (−218 € etalone „sklypas“); B – kasimo tūrį mažinti augalinio sluoksnio tūriu (t = 0,2 m −419 €, 0,3 m −629 €). Rekomendacija B su t = 0,25 m (prielaida). Išsamiau – `docs/TIKSLUMAS.md`.
 - **HST langų rėmo kaina ir APL-ZEM-01.** Tikslumas apribojo HST (pakeliamų-stumdomų) rėmo daugiklį rinkos duomenimis (aliuminis ≤ ×1,6; 9 šablonai −0,9…−1,8 %, suma nuo E0 +7,49 → +7,05 %). Abiem reikia eilučių kainų lape.
+- **Kainų prielaidos (kainų pokalbis, LT rinka) – įgyvendinta kaip parametrai su „≈“:** APL-ZEM-01 24 → ≈ 16,5 €/m³ (kasimas + išvežimas 11–16, siūloma 15–18); PER-03 medinės lubos 33 → ≈ 42 €/m² (40–45); laikinas šildymas – tik šildymo sezono mėnesiais pagal grafiką (spal.–bal.; seimos-100 889 €, mansarda-130 5 107 €, vila-220 12 072 €, cabin-40 0 €); medžiagų brangimas = medžiagos × ≈ 3,5 %/m. × pusė statybos trukmės (seimos-100 2 048 €, mansarda-130 3 068 €, vila-220 6 693 €); HST ×2,46 – patvirtinta. Suma nuo E0 dabar +6,67 %. Galima keisti: `schedule-data.js` (`temporaryHeating.heatMonths`, `priceDrift.annualPct`), `prices.js`. Didelių namų (vila-220) laikinas šildymas > 4 300 € – dėl ilgo žiemos džiūvimo; jei norite viršutinės ribos, tai būtų dar vienas parametras.
 
 ## Ataskaitos
 
