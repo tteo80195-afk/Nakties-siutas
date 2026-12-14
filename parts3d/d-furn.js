@@ -1552,6 +1552,35 @@
     return url;
   };
 
+  /** Modulis A: gyva konfigūratoriaus peržiūra – daiktas su SAVO matmenimis ir spalva (N.itemDims), tas pats modelis kaip plane ir 3D.
+      Nekešuojama (parametrai keičiasi); grąžina PNG data URL arba null. */
+  N.itemPreview = (it, px = 220) => {
+    const def = it && N.ITEMS[it.cat];
+    if (!def || def.stairs) return null;
+    if (!N.itemThumb(it.cat, it.color, 16)) return null; // paruošia bendrą mažą WebGL kontekstą
+    try {
+      const col = it.color || (def.colors && def.colors[0][0]) || '#cccccc';
+      const dm = N.itemDims(it);
+      thumbR.setSize(px, Math.round(px * 0.7), false);
+      thumbC.aspect = 1 / 0.7; thumbC.updateProjectionMatrix();
+      const g = new T.Group();
+      (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(g, M(dm.w), M(dm.d), M(dm.h), col, def, it);
+      thumbS.add(g);
+      const bb = new T.Box3().setFromObject(g);
+      const ctr = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
+      const r = Math.max(sz.x * 0.8, sz.y, sz.z, 0.1);
+      thumbC.position.set(ctr.x + r * 0.9, ctr.y + r * 0.75, ctr.z + r * 1.9);
+      thumbC.lookAt(ctr);
+      thumbR.render(thumbS, thumbC);
+      const url = thumbR.domElement.toDataURL('image/png');
+      thumbS.remove(g);
+      thumbC.aspect = 1; thumbC.updateProjectionMatrix();
+      const shared = new Set(GEO.values());
+      g.traverse((m) => { if (m.isMesh && m.geometry && !shared.has(m.geometry)) m.geometry.dispose(); });
+      return url;
+    } catch (e) { console.warn('itemPreview', e); return null; }
+  };
+
   /** Durys stogo išėjimo paviljone. */
   function buildRoofDoors(ctx) {
     for (const rd of ctx.roofDoors) {
