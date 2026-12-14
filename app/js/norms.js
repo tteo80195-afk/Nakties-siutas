@@ -1822,7 +1822,7 @@
   function kersHTML(p, e) {
     if (!e || e.Kers == null) return '';
     const okH = e.Henv <= e.HenvA + 1e-6;
-    let h = `<p class="mu" style="font-size:12.5px;margin-top:8px">Atitvarų šilumos nuostoliai Henv = <b>${Math.round(e.Henv)} W/K</b> (A++ norma ${Math.round(e.HenvA)} W/K – ${okH ? 'atitinka' : 'viršija'}; STR 2.01.02:2016 2 priedo 88 p., 6–7 lentelės). `;
+    let h = `<p class="mu" style="font-size:12.5px;margin-top:8px">Sandarumas n50 = ${N.fmtN(e.n50, 1)} 1/h (A++ ≤ 0,6), rekuperatorius η = ${e.etaRec != null ? N.fmtN(e.etaRec, 2) : '—'} (A++ ≥ 0,80). Atitvarų šilumos nuostoliai Henv = <b>${Math.round(e.Henv)} W/K</b> (A++ norma ${Math.round(e.HenvA)} W/K – ${okH ? 'atitinka' : 'viršija'}; STR 2.01.02:2016 2 priedo 88 p., 6–7 lentelės). `;
     h += `Atsinaujinančios energijos rodiklis Kers ≈ <b>${N.fmtN(Math.min(e.Kers, 9.99), 2)}</b> (A++ reikia > 1 – ${e.Kers > 1 ? 'atitinka' : 'neatitinka'}; skaičiuota apytiksliai, nes 2.613 formulė e-seime paskelbta paveikslu)`;
     if (e.Kers <= 1 && !(p.utilities && +p.utilities.solar >= 3)) {
       const e3 = energy(variant(p, (q) => { q.utilities = Object.assign({}, q.utilities || {}, { solar: 3 }); }));
@@ -1918,7 +1918,7 @@
       app._nf = list;
       let h = `<div><button class="btn sm" data-act="normsback">← Sąmata</button><h2 style="margin-top:12px">Normos ir energija</h2><p class="mu">Supaprastinta patikra pagal Lietuvos statybos reglamentus (STR). Tai ne oficiali ekspertizė – prieš statant projektą tikrina architektas.</p></div>`;
       if (e) {
-        h += `<div><h2>Energinis naudingumas</h2><div class="erow">${badgeHTML(e)}<div><b>Klasė ${e.cls}</b><span>${e.passA ? 'Atitinka naujų namų reikalavimą (nuo 2021 m. – A++).' : 'Nuo 2021 m. nauji namai Lietuvoje turi būti A++ klasės. Šis projektas dar neatitinka.'}</span></div></div>`;
+        h += `<div><h2>Energinis naudingumas</h2><div class="erow">${badgeHTML(e)}<div><b>Klasė ${e.cls} (projektinis įvertis)</b><span>${e.passA ? 'Atitinka naujų namų reikalavimą (nuo 2021 m. – A++).' : 'Nuo 2021 m. nauji namai Lietuvoje turi būti A++ klasės. Šis projektas dar neatitinka.'}</span></div></div>`;
         if (e.blocks.length) h += `<div class="warn">Šilumos poreikis atitiktų A++, bet ${e.blocks.join('; ')}.</div>`;
         h += `<div class="kpi"><div class="hi"><b>${Math.round(e.qh)} kWh/m²</b><span>šildymo poreikis per metus</span></div><div><b>${N.fmtE(e.costYear)}</b><span>per metus šildymui ir karštam vandeniui</span></div><div><b>${Math.round(e.renewShare * 100)} %</b><span>atsinaujinanti energija</span></div><div><b>${N.fmtN(e.C1, 2)} / ${N.fmtN(e.C2, 2)}</b><span>C1 / C2 rodikliai (A++: C1 < 0,30, C2 ≤ 0,70)</span></div></div>`;
         h += kersHTML(p, e);
