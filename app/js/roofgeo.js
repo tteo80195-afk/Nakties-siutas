@@ -147,6 +147,51 @@
   }
   const polyA = (P) => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
   const len3 = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  /** Dvi šlaitų plokštumos sutampa (tas pats nuolydis, kryptis ir aukštis ±2 cm). */
+  const coplanar = (f, g) => Math.abs(f.pl.a - g.pl.a) < 1e-6 && Math.abs(f.pl.b - g.pl.b) < 1e-6 && Math.abs(f.pl.c - g.pl.c) < 2;
+  /** Daugiakampio dalis, kurioje fn(q) ≤ 0 (fn – tiesinė). */
+  function clipHalf(P, fn) {
+    const out = [], n = P.length;
+    for (let i = 0; i < n; i++) {
+      const a = P[i], b = P[(i + 1) % n], fa = fn(a), fb = fn(b);
+      if (fa <= 0) out.push(a);
+      if ((fa <= 0) !== (fb <= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    }
+    // be pasikartojančių viršūnių (nulinio ilgio kraštinė duotų neapibrėžtą pusplokštumą)
+    return out.filter((q, i) => { const r = out[(i + 1) % out.length]; return out.length < 2 || Math.abs(q[0] - r[0]) > 1e-9 || Math.abs(q[1] - r[1]) > 1e-9; });
+  }
+  /** Iškilų daugiakampių sankirta (C – iškilas, bet kokios krypties). */
+  function clipConvexPoly(P, C) {
+    const sg = polyA(C) >= 0 ? 1 : -1;
+    for (let i = 0; i < C.length && P.length >= 3; i++) {
+      const a = C[i], b = C[(i + 1) % C.length];
+      P = clipHalf(P, (q) => -sg * ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])));
+    }
+    return P;
+  }
+  /** Iškilų daugiakampių sąjungos plotas: kiekvienas naujas atimamas iš ankstesnių (lieka nesikertančios iškilos dalys). */
+  function unionArea(list) {
+    const U = [];
+    for (const C of list) {
+      let pieces = [C];
+      for (const D of U) {
+        const sg = polyA(D) >= 0 ? 1 : -1, next = [];
+        for (let Q of pieces) {
+          for (let i = 0; i < D.length && Q.length >= 3; i++) {
+            const a = D[i], b = D[(i + 1) % D.length];
+            const fn = (q) => -sg * ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]));
+            const outP = clipHalf(Q, (q) => -fn(q));
+            if (outP.length >= 3 && Math.abs(polyA(outP)) > 1e-6) next.push(outP);
+            Q = clipHalf(Q, fn);
+          }
+        }
+        pieces = next;
+        if (!pieces.length) break;
+      }
+      pieces.forEach((Q) => U.push(Q));
+    }
+    return U.reduce((s, Q) => s + Math.abs(polyA(Q)), 0);
+  }
   function inConvex(P, q) {
     let sg = 0;
     for (let i = 0; i < P.length; i++) {
@@ -667,22 +712,34 @@
         if (rf && rf.lines) rf.lines.valley.push(L);
       });
     });
-    // matomi šlaitų plotai (rastru)
-    if (F.length) {
-      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      F.forEach((f) => f.P2.forEach((q) => { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }));
-      const st = Math.max(10, Math.sqrt(((x1 - x0) * (y1 - y0)) / 60000));
-      F.forEach((f) => { f.vis = 0; f.bb = f.P2.reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])], [1e9, 1e9, -1e9, -1e9]); });
-      for (let y = y0 + st / 2; y < y1; y += st)
-        for (let x = x0 + st / 2; x < x1; x += st) {
-          const C = [];
-          for (const f of F) if (!(x < f.bb[0] || x > f.bb[2] || y < f.bb[1] || y > f.bb[3]) && inConvex(f.P2, [x, y])) C.push(f);
-          for (const f of C) {
-            const z = Z(f.pl, [x, y]);
-            if (!C.some((g) => g !== f && !(g.roof === f.roof && g.rect === f.rect) && hides(g, [x, y], z))) f.vis += st * st;
+    // T72: matomi šlaitų plotai – analitiškai (buvo rastras 10 cm: 10,01 × 10,01 m dvišlaitis su 50 cm karnizu – 129,96 vietoj 130,19 m²).
+    // Šlaitas f plane – iškilas daugiakampis; jį dengianti kito šlaito g dalis (ta pati sąlyga kaip hides) – irgi iškila:
+    // f ∩ g ∩ (g sienų stačiakampis, 3 cm į vidų) ∩ {Z_g − Z_f > 2 cm}. Matomas plotas = |f| − |∪ dengiamų dalių|.
+    // Sutampančios plokštumos (pvz. L formos namo du stačiakampiai su tuo pačiu vakariniu šlaitu) – tas pats paviršius:
+    // persidengimas skaičiuojamas vieną kartą (anksčiau abu matomi – L 12×6 + 6×6 m keturšlaitis +9,2 m² plane).
+    // Kito stačiakampio šlaitas dengia, kai yra aukščiau (be 2 cm leistinos paklaidos, kad slėnio juosta nebūtų skaičiuojama dukart);
+    // to paties stogo – visur (vienas stogo paviršius), kito stogo – tik jo sienų stačiakampyje (kaip structure()).
+    F.forEach((f, i) => { f._fi = i; });
+    F.forEach((f) => {
+      const bb = bbox2(f.P2);
+      const H = [];
+      for (const g of F) {
+        if (g === f || (g.roof === f.roof && g.rect === f.rect)) continue;
+        const gb = g._bb || (g._bb = bbox2(g.P2));
+        if (gb[0] >= bb[2] || gb[2] <= bb[0] || gb[1] >= bb[3] || gb[3] <= bb[1]) continue;
+        let P = clipConvexPoly(f.P2, g.P2);
+        if (coplanar(f, g)) { if (g._fi > f._fi) continue; }
+        else {
+          if (g.roof !== f.roof) { // kito stogo karnizo apačioje esantis žemesnis stogas lieka matomas (kaip structure)
+            P = clipHalf(P, (q) => g.wr[0] + 3 - q[0]); P = clipHalf(P, (q) => q[0] - (g.wr[2] - 3));
+            P = clipHalf(P, (q) => g.wr[1] + 3 - q[1]); P = clipHalf(P, (q) => q[1] - (g.wr[3] - 3));
           }
+          P = clipHalf(P, (q) => f.pl.a * q[0] + f.pl.b * q[1] + f.pl.c - (g.pl.a * q[0] + g.pl.b * q[1] + g.pl.c));
         }
-    }
+        if (P.length >= 3 && Math.abs(polyA(P)) > 1e-6) H.push(P);
+      }
+      f.vis = Math.max(0, Math.abs(polyA(f.P2)) - unionArea(H));
+    });
     roofs.forEach((rf) => {
       const sumL = (k) => ((rf.lines && rf.lines[k]) || []).reduce((s, L) => s + len3(L.a, L.b), 0) / 100;
       const q = { ridge: sumL('ridge'), hip: sumL('hip'), valley: sumL('valley'), eave: sumL('eave'), rake: sumL('rake'), top: sumL('top'), flash: sumL('flash'), coping: sumL('coping') };
@@ -754,8 +811,8 @@
     const step = rafterStep(p);
     const F = [];
     m.roofs.forEach((r) => (r.faces || []).forEach((f) => { if (!f.P2) f.P2 = f.pts.map((q) => [q[0], q[1]]); F.push(f); }));
-    // uždengta: po kito šlaito (to paties stogo – visada; kito stogo – kai skirtumas < 50 cm arba jo sienų viduje; žemesnis stogas po karnizu lieka)
-    const hides = (g, q, z, f) => { if (!inConvex(g.P2, q)) return false; const dz = Z(g.pl, q) - z; if (dz <= 2) return false; return g.roof === f.roof || dz < 50 || (q[0] > g.wr[0] + 3 && q[0] < g.wr[2] - 3 && q[1] > g.wr[1] + 3 && q[1] < g.wr[3] - 3); };
+    // uždengta: po kito šlaito (to paties stogo – visada; kito stogo – kai skirtumas < 50 cm arba jo sienų viduje; žemesnis stogas po karnizu lieka; sutampanti plokštuma – skaičiuojama vieną kartą)
+    const hides = (g, q, z, f) => { if (!inConvex(g.P2, q)) return false; if (coplanar(f, g)) return g._fi < f._fi; const dz = Z(g.pl, q) - z; if (dz <= 2) return false; return g.roof === f.roof || dz < 50 || (q[0] > g.wr[0] + 3 && q[0] < g.wr[2] - 3 && q[1] > g.wr[1] + 3 && q[1] < g.wr[3] - 3); };
     const out = { step, roofs: [], total: null };
     m.roofs.forEach((r) => {
       if (!r.pitched || r.legacy || !(r.faces || []).length) return;
