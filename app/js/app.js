@@ -674,6 +674,10 @@
     renderPanel() {
       const pb = $('#pb');
       if (!this.p) return;
+      // Tab / Shift+Tab: „change“ perpiešia skydelį anksčiau, nei naršyklė perkelia fokusą – kitas laukas būtų jau ištrintas.
+      // Tikrinama prieš kuriant skydelio HTML (jo kūrimas gali užtrukti), laikas – nuo „change“ įvykio (žr. pb 'change').
+      const tab = this._tabTo && performance.now() - this._tabTo.t < 800 ? this._tabTo : null;
+      this._tabTo = null;
       let h = '';
       if (this.catMode) h = this.panelCatalog();
       else if (this.step === 'cost') h = this.normsOpen && N.Norms ? N.Norms.ui.panel(this) : this.panelCost();
@@ -686,9 +690,6 @@
       else h = this.panelLevel();
       const st = pb.scrollTop;
       let foc = document.activeElement && pb.contains(document.activeElement) ? document.activeElement.id : null;
-      // Tab / Shift+Tab: „change“ perpiešia skydelį anksčiau, nei naršyklė perkelia fokusą – kitas laukas būtų jau ištrintas
-      const tab = this._tabTo && performance.now() - this._tabTo.t < 800 ? this._tabTo : null;
-      this._tabTo = null;
       pb.innerHTML = h;
       pb.scrollTop = st;
       if (tab) {
@@ -922,7 +923,7 @@
       else h += `<h2 style="margin-top:14px">Danga</h2><div class="sw">${N.matsOf('roof').filter((m) => (rt.flat ? m.flat : !m.flat)).map((m) => `<button class="swb${R.cover === m.id ? ' on' : ''}" data-cover="${m.id}"${N.FacadeUI ? N.FacadeUI.coverAttr(p, m.id) : ''}><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('')}</div>`;
       if (N.FacadeUI) h += N.FacadeUI.coverWarn(this); // Modulis C: R-ROOF-PITCH – pasiūlymas tinkamai dangai
       h += `<h2 style="margin-top:14px">Atviros žemesnių aukštų dalys</h2><div class="seg"><button class="${R.exposed !== 'terrace' ? 'on' : ''}" data-exposed="flat">Plokščias stogas</button><button class="${R.exposed === 'terrace' ? 'on' : ''}" data-exposed="terrace">Terasa ant stogo</button></div></div>`;
-      h += `<div><h2>Fasadas</h2>${swF(ex.facade, 'facade')}<h2 style="margin-top:14px">Viršutinių aukštų fasadas</h2><div class="chips"><button class="chip${!ex.upper ? ' on' : ''}" data-upper="">Toks pat</button></div>${swF(ex.upper, 'upper')}
+      h += `<div><h2>Fasadas</h2>${swF(ex.facade, 'facade')}<details id="fac-upper"${N.FacadeUI && N.FacadeUI.openUp ? ' open' : ''} ontoggle="if (N.FacadeUI) N.FacadeUI.openUp = this.open" style="margin-top:14px"><summary><b>Viršutinių aukštų fasadas</b>: ${esc(ex.upper && N.MAT[ex.upper] ? N.MAT[ex.upper].short : 'toks pat')}</summary><div class="chips"><button class="chip${!ex.upper ? ' on' : ''}" data-upper="">Toks pat</button></div>${swF(ex.upper, 'upper')}</details>
         <h2 style="margin-top:14px">Langų rėmų spalva</h2><div class="cols">${N.FRAME_COLORS.map(([c, n]) => `<button class="col${ex.frame === c ? ' on' : ''}" style="background:${c}" title="${n}" data-frame="${c}"></button>`).join('')}</div>
         <h2 style="margin-top:14px">Cokolis</h2><div class="cols">${['#55595f', '#2f3338', '#8d8a84', '#b5ada0', '#6b4535'].map((c) => `<button class="col${ex.plinth === c ? ' on' : ''}" style="background:${c}" data-plinth="${c}"></button>`).join('')}</div>${N.FacadeUI ? N.FacadeUI.block(this) : ''}</div>`;
       h += `<div><h2>Konstrukcija</h2>
@@ -1764,7 +1765,7 @@
       const pb = $('#pb');
       pb.addEventListener('click', (e) => this.panelClick(e));
       pb.addEventListener('input', (e) => { this._selAll = null; this.panelInput(e, true); });
-      pb.addEventListener('change', (e) => this.panelInput(e, false));
+      pb.addEventListener('change', (e) => { if (this._tabTo) this._tabTo.t = performance.now(); this.panelInput(e, false); }); // Tab langas – nuo pakeitimo
       // Tab iš lauko: įsimenamas kitas laukas (renderPanel jį sufokusuos, jei „change“ perpieš skydelį)
       pb.addEventListener('keydown', (e) => {
         if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return; // Enter – naršyklė pati siunčia „change“ (reikšmė išsaugoma, fokusas lieka)

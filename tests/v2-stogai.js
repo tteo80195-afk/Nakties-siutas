@@ -2,7 +2,8 @@
 // žemesnių aukštų dalys), geometrija N.RoofGeo.model(p) (roofs + exposed), dengimo patikra N.RoofGeo.covers(p, pt, li).
 //  1. Duomenys: stogų rinkiniai ASM-ROOF-* (data/assemblies = core/assemblies-data.js), core/roofs.js prieš model.js, view3d.js = parts3d.
 //  2. 29 šablonai: kiekviena patalpa (ne po aukštesniu aukštu) uždengta stogu; šablonai su garažu – garažas uždengtas (7/7).
-//  3. Atvirų dalių sąmatos eilutės (STO-04 / STO-06) = RoofGeo.exposed plotai (vienas šaltinis su 3D).
+//  3. Atvirų dalių sąmatos eilutės (STO-04 / STO-06) ir brėžinių (planas, fasadai, pjūviai) plokštės = RoofGeo.exposed (vienas šaltinis su 3D);
+//     atskiras stogas žemesniame aukšte pašalina atvirą dalį visur.
 //  4. SCN-01 namas: T2 automatinis garažo stogas – įprastas p.roofs įrašas, uždengia garažą (ir jo kraigo liniją).
 //  5. validate / migrate: stogų id, rinkiniai.
 // Naudojimas: node tests/v2-stogai.js   (serveris listen(0))
@@ -86,6 +87,31 @@ function dataChecks() {
   const G = T.filter((o) => o.garages.length);
   chk(G.length >= 7 && G.every((o) => o.garages.every((g) => g.ok)), `šablonai su garažu – garažas po stogu ${G.filter((o) => o.garages.every((g) => g.ok)).length}/${G.length}: ` + G.map((o) => o.id + ' (' + o.garages.map((g) => g.roof).join(',') + ')').join(', '));
   chk(!F((o) => Math.abs(o.estA - o.expA) > 0.051).length, `atvirų dalių sąmata (STO-04 / STO-06) = RoofGeo.exposed plotai: ${T.filter((o) => o.expA > 0).map((o) => o.id + ' ' + o.estA + ' m²').join(', ')} ` + T.filter((o) => Math.abs(o.estA - o.expA) > 0.051).map((o) => o.id + ' ' + o.estA + '≠' + o.expA).join('; '));
+
+  console.log('2b. Brėžiniai (planas, fasadai, pjūviai) rodo tas pačias atviras dalis kaip 3D ir sąmata');
+  const D = await pg.evaluate(() => {
+    const RG = N.RoofGeo, X = N.Drawings && N.Drawings._internal, out = [];
+    const key = (L, r) => L + ':' + r.map((v) => Math.round(v)).join(',');
+    for (const t of N.TEMPLATES) {
+      const p = N.normalize(t.build());
+      const a = RG.exposed(p).flatMap((E) => E.rects.map((x) => key(E.level, x.r))).sort();
+      const b = X.exteriorFaces(p).slabs.filter((s) => s.kind === 'exposed').map((s) => { const xs = s.pts.map((q) => q[0]), ys = s.pts.map((q) => q[1]); return key(s.level, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]); }).sort();
+      out.push({ id: t.id, same: a.join('|') === b.join('|'), n: a.length, a: a.slice(0, 2), b: b.slice(0, 2) });
+    }
+    // atskiras stogas žemesniame aukšte: garažas prie dviaukščio namo gauna savo dvišlaitį – atviros dalies nebelieka nei 3D, nei brėžiniuose, nei sąmatoje
+    const p = N.normalize(N.TEMPLATES.find((x) => x.id === 'dviaukstis-180').build());
+    const g = p.rooms.find((r) => r.type === 'garage');
+    const e0 = RG.exposed(p, g.level).reduce((s, E) => s + E.area, 0);
+    p.roofs = [{ id: 'rf-g', rooms: [g.id], type: 'gable', pitch: 25, overhang: 30 }]; p._rev++;
+    const c = N.G.centroid(g.pts);
+    const inEx = RG.exposed(p, g.level).some((E) => E.rects.some((x) => c[0] >= x.r[0] && c[0] <= x.r[2] && c[1] >= x.r[1] && c[1] <= x.r[3]));
+    const slabG = X.exteriorFaces(p).slabs.some((s) => s.kind === 'exposed' && N.G.inPoly(c, s.pts.map((q) => [q[0], q[1]])));
+    const of = (N.Core.roofs.ofRoom(p, g.id) || {}).kind;
+    const est = N.estimate(p), sto = est.lines.filter((l) => l.id === 'STO-04' && l.b && /neuždengta/.test(l.b.f || '')).reduce((s, l) => s + l.qty, 0);
+    return { list: out, part: { e0: +e0.toFixed(1), inEx, slabG, of, covered: RG.covers(p, c, g.level), sto: +sto.toFixed(1), e1: +RG.exposed(p, g.level).reduce((s, E) => s + E.area, 0).toFixed(1) } };
+  });
+  chk(D.list.length === 29 && D.list.every((o) => o.same), `brėžinių atviros plokštės = RoofGeo.exposed 29/29 (stačiakampių iš viso ${D.list.reduce((s, o) => s + o.n, 0)}) ` + D.list.filter((o) => !o.same).map((o) => o.id + ' ' + JSON.stringify([o.a, o.b])).join('; '));
+  chk(!D.part.inEx && !D.part.slabG && D.part.of === 'part' && D.part.covered && Math.abs(D.part.sto - D.part.e1) < 0.051, `dviaukstis-180: garažui atskiras dvišlaitis – atvira dalis ${D.part.e0} → ${D.part.e1} m², garažo nėra nei brėžinių plokštėse, nei sąmatoje (STO-04 ${D.part.sto} m²), dengia „${D.part.of}“`);
 
   console.log('3. SCN-01 namas: T2 garažo stogas – įprastas p.roofs įrašas');
   const S = await pg.evaluate(() => {

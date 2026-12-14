@@ -1,6 +1,6 @@
 # Pjūviai ir fasadai: laiptų pjūvis, angų grandinės, mazgas „Stogas–lubos“
 
-Sugeneruota: 2026-12-14 10:41 · `node tests/pjuviai-fasadai-mazgai.js` · visi 29 šablonai.
+Sugeneruota: 2026-12-14 11:30 · `node tests/pjuviai-fasadai-mazgai.js` · visi 29 šablonai.
 
 **Rezultatas: laiptų pjūviai 13/13, fasadų angų grandinės 116/116, M-6 5/5, konsolės klaidų 0.**
 
