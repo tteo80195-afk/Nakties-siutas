@@ -21,11 +21,13 @@
   const memo = new WeakMap();
 
   function needBearing(w) { const L = RU().lintel.minBearing; return (L.find((x) => w <= x.spanMax) || L[L.length - 1]).cm; }
-  /** Perdangos lentelės eilutė pagal tipą ir konstrukcinį storį (mm): didžiausia, kurios storis ≤ turimo; plonesnei – mažiausia. */
+  /** Perdangos lentelės eilutė pagal tipą ir konstrukcinį storį (mm): didžiausia, kurios storis ≤ turimo; plonesnei už lentelės
+   *  minimumą – null (T44: radinys „Netinkamas konstrukcinis storis“, core/structure.js). */
   function slabRow(type, tMm) {
+    const CS = N.Core && N.Core.Structure;
+    if (CS && CS.slabRow) return CS.slabRow(type, tMm);
     const rows = (RU().slab.rows || []).filter((r) => r.type === type).sort((a, b) => a.tMm - b.tMm);
-    if (!rows.length) return null;
-    return rows.filter((r) => r.tMm <= tMm + 0.5).pop() || rows[0];
+    return rows.filter((r) => r.tMm <= tMm + 0.5).pop() || null;
   }
 
   function check(p) {

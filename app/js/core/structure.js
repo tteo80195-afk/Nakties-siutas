@@ -37,15 +37,21 @@
   const colRow = (c) => (((RU().column || {}).rows || []).find((r) => r.id === c.product)) || { id: c.product, name: c.product, bMm: 100, price: 'KOL-01' };
   const lvls = (p) => p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length).sort((a, b) => a - b);
 
-  /** Perdangos lentelės eilutė pagal tipą ir konstrukcinį storį (mm): didžiausia, kurios storis ≤ turimo; plonesnei – mažiausia. */
+  /** Perdangos lentelės eilutė pagal tipą ir konstrukcinį storį (mm): didžiausia, kurios storis ≤ turimo.
+   *  T44: plonesnei už lentelės minimumą – null (tarpatramio riba nežinoma; radinys „Netinkamas konstrukcinis storis“, ne mažiausia eilutė). */
   function slabRow(type, tMm) {
     const rows = ((RU().slab || {}).rows || []).filter((r) => r.type === type).sort((a, b) => a.tMm - b.tMm);
     if (!rows.length) return null;
-    return rows.filter((r) => r.tMm <= tMm + 0.5).pop() || rows[0];
+    return rows.filter((r) => r.tMm <= tMm + 0.5).pop() || null;
   }
+  /** T44: mažiausia lentelės eilutė tipui (null – tipui lentelės nėra). */
+  const slabMinRow = (type) => ((RU().slab || {}).rows || []).filter((r) => r.type === type).sort((a, b) => a.tMm - b.tMm)[0] || null;
 
   /** Tikrinamos perdangos: [{li, kind: 'mid'|'top'|'roof', type, tMm, row}] – li: aukštas, virš kurio perdanga. */
-  function slabs(p) {
+  const slabs = (p) => slabList(p).filter((s) => s.row);
+  /** T44: perdangos, kurių konstrukcinis storis mažesnis už lentelės minimumą: [{li, kind, type, tMm, row: null, min}]. */
+  const thinSlabs = (p) => slabList(p).filter((s) => !s.row && s.min);
+  function slabList(p) {
     const lv = lvls(p), att = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
     const rt = (N.ROOF_TYPES || {})[(p.roof || {}).type] || {};
     const fin = (RU().slab || {}).finishMm || 80;
@@ -56,8 +62,8 @@
       const type = kind === 'roof' ? 'PER-01' : (p.exterior && p.exterior.slabType) || 'PER-01';
       const L = N.getLevel(p, li) || { slab: 30 };
       const tMm = (L.slab || 30) * 10 - fin;
-      const row = slabRow(type, tMm);
-      if (row) out.push({ li, kind, type, tMm, row, terr: !!rt.terrace });
+      const row = slabRow(type, tMm), min = row ? null : slabMinRow(type);
+      if (row || min) out.push({ li, kind, type, tMm, row, min, terr: !!rt.terrace });
     });
     return out;
   }
@@ -89,7 +95,7 @@
   /** Vienos perdangos tinklelis ir laukai, kuriuose tarpatramis viršija ribą. */
   function slabBays(p, sl) {
     const li = sl.li, SP = supports(p, li), polys = N.levelPolys(p, li);
-    const res = { sl, bays: [], max: 0, cells: [] };
+    const res = { sl, bays: [], max: 0, cells: [], free: [] };
     if (!polys.length) return res;
     const holes = sl.kind === 'mid' || (sl.kind === 'roof' && sl.terr) ? stairHoles(p, li) : [];
     const step = (RU().span || {}).gridCm || 40;
@@ -101,7 +107,7 @@
       if (!polys.some((q) => G.inPoly(pt, q)) || holes.some((q) => G.inPoly(pt, q))) continue;
       if (SP.some((s) => G.proj(s.a, s.b, pt).d <= s.half + 0.5)) continue; // taškas ant atramos (sienos ar sijos)
       const rx = ray(SP, pt, 0), ry = ray(SP, pt, 1), g = rx.span <= ry.span ? Object.assign({ axis: 0 }, rx) : Object.assign({ axis: 1 }, ry);
-      if (!isFinite(g.span)) continue;
+      if (!isFinite(g.span)) { res.free.push(pt); continue; } // T75: nė viena kryptimi nėra atramų abiejose pusėse
       const c = { i, j, pt, span: g.span, axis: g.axis, A: g.A, B: g.B, other: g.axis ? rx.span : ry.span };
       grid.set(i + ',' + j, c);
       res.cells.push(c);
@@ -134,22 +140,55 @@
   }
 
   const memo = new WeakMap();
-  /** Visų perdangų laukai, kuriuose tarpatramis viršija ribą. */
-  function bays(p) {
+  /** Visų perdangų laukai, kuriuose tarpatramis viršija ribą (ir T75 – perdangos ar jų dalys be atramų: ns). */
+  function scan(p) {
     const m = memo.get(p);
-    if (m && m.rev === (p._rev || 0)) return m.v;
-    const v = [];
-    slabs(p).forEach((sl) => slabBays(p, sl).bays.forEach((b) => v.push(b)));
-    memo.set(p, { rev: p._rev || 0, v });
-    return v;
+    if (m && m.rev === (p._rev || 0)) return m;
+    const v = [], ns = [];
+    slabs(p).forEach((sl) => {
+      const R = slabBays(p, sl);
+      R.bays.forEach((b) => v.push(b));
+      if (R.free.length) ns.push({ li: sl.li, kind: sl.kind, type: sl.type, none: !supports(p, sl.li).length, pts: R.free, n: R.free.length, all: R.free.length + R.cells.length });
+    });
+    const o = { rev: p._rev || 0, v, ns };
+    memo.set(p, o);
+    return o;
+  }
+  const bays = (p) => scan(p).v;
+  /** T75: perdangos (ar jų dalys), kurių taškams nėra atramų nė viena kryptimi – radinys „Perdanga neturi atramų“, ne tylus praleidimas. */
+  function noSupportFindings(p) {
+    return scan(p).ns.map((s) => {
+      const xs = s.pts.map((q) => q[0]), ys = s.pts.map((q) => q[1]), c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+      const share = Math.round((s.n / Math.max(1, s.all)) * 100);
+      return {
+        severity: 'klaida', code: 'str-nosupport', str: true, level: s.li, roomId: null,
+        title: t('Perdanga neturi atramų: {sl} (patikrinti konstruktoriui)', { sl: slabName(s).toLowerCase() }),
+        text: s.none ? t('{sl}: aukšte nėra nė vienos laikančios sienos ar sijos, į kurią remtųsi perdanga – tarpatramio patikrinti negalima.', { sl: slabName(s) })
+          : t('{sl}: ~{k} % perdangos ploto nė viena kryptimi neturi atramų abiejose pusėse – tarpatramio patikrinti negalima.', { sl: slabName(s), k: share }),
+        fix: t('Patikrinti konstruktoriui') + ': ' + t('numatykite laikančias sienas (išorinės sienos, vidinės ≥ 15 cm) arba sijas, į kurias remiasi perdanga.'),
+        val: s.none ? t('0 atramų') : share + ' %', lim: t('atramos abiejose pusėse'), at: c, els: [{ k: 'pt', li: s.li, x: c[0], y: c[1] }],
+      };
+    });
   }
   const rectPts = (r) => [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]];
   const lvGen = (i) => (i < 0 ? t('rūsio') : t('{n} aukšto', { n: i + 1 }));
   const slabName = (b) => (b.kind === 'mid' ? t('Perdanga virš {lv}', { lv: lvGen(b.li) }) : b.kind === 'roof' ? t('Plokščio stogo g/b plokštė virš {lv}', { lv: lvGen(b.li) }) : t('Lubų perdanga virš {lv} (po stogu)', { lv: lvGen(b.li) }));
 
+  /** T44: konstrukcinis storis mažesnis už lentelės minimumą – klaida (tarpatramio patikra tai perdangai negalima). */
+  function thinFindings(p) {
+    const fin = (RU().slab || {}).finishMm || 80;
+    return thinSlabs(p).map((s) => ({
+      severity: 'klaida', code: 'str-thick', str: true, level: s.li, roomId: null,
+      title: t('Netinkamas konstrukcinis storis: {sl} {th} mm < {m} mm (patikrinti konstruktoriui)', { sl: slabName(s).toLowerCase(), th: Math.round(s.tMm), m: s.min.tMm }),
+      text: t('{sl}: konstrukcinis storis {th} mm (perdangos storis {d} cm − {f} mm grindų sluoksniai) mažesnis už mažiausią lentelės storį ({n} – {m} mm, iki {s} m; {src}). Tarpatramio patikrinti negalima.', { sl: slabName(s), th: Math.round(s.tMm), d: f1((s.tMm + fin) / 10), f: fin, n: t(s.min.name).toLowerCase(), m: s.min.tMm, s: f1(s.min.maxSpanCm / 100), src: vis(s.min.src).split(':')[0] }),
+      fix: t('Patikrinti konstruktoriui') + ': ' + t('padidinkite perdangos storį aukšto nustatymuose iki ne mažiau kaip {c} cm (konstrukcija {m} mm + {f} mm grindų sluoksniai) arba pasirinkite kitą perdangos tipą.', { c: Math.ceil((s.min.tMm + fin) / 10), m: s.min.tMm, f: fin }),
+      val: Math.round(s.tMm) + ' mm', lim: '≥ ' + s.min.tMm + ' mm', els: [],
+    }));
+  }
+
   /** Radiniai normų formatu (structcheck.js kviečia vietoj senosios vienos perdangos patikros). */
   function findings(p) {
-    return bays(p).map((b) => {
+    return thinFindings(p).concat(noSupportFindings(p), bays(p).map((b) => {
       // patalpa nurodoma, jei laukas – vienoje patalpoje (kitaip – visas aukštas)
       const inR = p.rooms.filter((r) => { if (r.level !== b.li || N.isOutdoor(r) || r.pts.length < 3) return false; const q = G.bbox(r.pts); return q.x0 < b.rect.x1 - 30 && q.x1 > b.rect.x0 + 30 && q.y0 < b.rect.y1 - 30 && q.y1 > b.rect.y0 + 30; });
       const room = inR.length === 1 ? inR[0] : null;
@@ -163,7 +202,7 @@
         val: f1(b.span / 100) + ' m', lim: '≤ ' + f1(b.row.maxSpanCm / 100) + ' m', at: b.pt, bay: b,
         els: [{ k: 'pt', li: b.li, x: b.pt[0], y: b.pt[1] }, { k: 'seg', li: b.li, a: b.A, b: b.B, t: 8 }].concat(inR.map((r) => ({ k: 'room', id: r.id }))), // lauko patalpos – plane ir 3D
       };
-    });
+    }));
   }
 
   /* ---------- Pasiūlymai ---------- */
@@ -444,7 +483,7 @@
     const done = [];
     for (let i = 0; i < max; i++) {
       p._rev = (p._rev || 0) + 1;
-      const F = findings(p);
+      const F = findings(p).filter((f) => f.bay); // T44: storio radinys – be lauko ir pasiūlymų
       if (!F.length) break;
       let ok = false;
       for (const f of F) {
@@ -511,9 +550,10 @@
       else push(rt.flat ? 'roof' : 'top', li, rt.flat ? 'PER-01' : type, A(li));
     });
     // tarpatramio būsena: laukai virš ribos (bays) tai pačiai perdangai (aukštas li; tarpaukštinė, lubų ar plokščio stogo)
-    const SL = slabs(p);
+    const SL = slabs(p), TH = thinSlabs(p);
     out.forEach((d) => {
       const sl = SL.find((x) => x.li === d.li && (d.kind === 'part' ? x.kind === 'mid' : x.kind === d.kind));
+      if (!sl && TH.some((x) => x.li === d.li && (d.kind === 'part' ? x.kind === 'mid' : x.kind === d.kind))) { d.ok = false; d.thin = true; d.bays = 0; return; } // T44: plonesnė už lentelės minimumą
       if (!sl) { d.ok = true; d.bays = 0; return; }
       const R = slabBays(p, sl);
       Object.assign(d, { limit: sl.row.maxSpanCm, maxSpan: Math.round(R.max), bays: R.bays.length, ok: !R.bays.length, row: sl.row.name });
@@ -565,5 +605,5 @@
     }
   }
 
-  N.Core.Structure = { offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
+  N.Core.Structure = { offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, thinSlabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
 })();

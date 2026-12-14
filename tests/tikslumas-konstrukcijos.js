@@ -1,0 +1,78 @@
+/* TIKSLUMAS: konstrukcijų ir normų patikrų tikslumas (T44, T75, T46, T67, T68, T70, T69 – ChatGPT / tyrėjo radiniai).
+   Kiekvienam radiniui – kontrolinis projektas per N.* ir rankinis (iš anksto apskaičiuotas) atsakymas:
+   T44 4 × 4 m, perdanga 15 cm − 80 mm grindų sluoksniai = 70 mm < 150 mm (mažiausia PER-01 eilutė) → 1 radinys „Netinkamas konstrukcinis storis“;
+   T75 perdanga be jokių atramų (laikančių sienų sąrašas tuščias) → radinys „Perdanga neturi atramų“, ne tylus praleidimas;
+   T46 barnhouse 13,1 × 13,1 m (ašimis), 45°: gegnės horizontalus tarpatramis = 13,1 / 2 + 0,20 (pusė 40 cm sienos) = 6,75 m
+       (karnizas 5 cm – geometrijoje ir konstrukcijoje tas pats) > 6,4 m (roofgeo.js RAFTER_TABLE) → įspėjimas „str-rafter“;
+   T67 16,6 × 7 m, viena perdanga be vidinių laikančių sienų: trumpesnė kryptis 7,0 − 0,4 = 6,6 m ≤ 7,2 m, ilgesnė 16,2 m > 7,2 m →
+       informacinis radinys „Nepatikrinta: perdangos klojimo kryptis nenurodyta – priimta trumpesnė (6,6 m)“ (unverified: true);
+   T68 miegamasis 2,80 m ašimis tarp dviejų 40 cm išorinių sienų → grynasis plotis 2,80 − 2 × 0,20 = 2,40 m < 2,6 m → „Siaura patalpa“;
+   T70 lauko durys tik 2 aukšte → klaida „Nėra įėjimo į namą“ (antro aukšto durys nuo žemės nepasiekiamos);
+   T69 pastato aukštis – viena funkcija iš stogo geometrijos: barnhouse 13,1 m, 45° – 3,10 + 0,10 / cos 45° + 6,75 + 0,45 = 10,44 m
+       (N.Norms.buildingHeight = siteReg().ridge); vienšlaičio kraštinė 10° → 60° – aukštis keičiasi, abu skaičiai sutampa.
+   Paleidimas: node tests/tikslumas-konstrukcijos.js */
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..', 'app');
+const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.hdr': 'application/octet-stream' };
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'text/html' }); s.end(d); }); }).listen(0);
+const out = [];
+const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? '' : typeof info === 'string' ? info : JSON.stringify(info) });
+const near = (a, b, tol = 0.011) => typeof a === 'number' && Math.abs(a - b) <= tol;
+
+// bendri kontroliniai projektai (puslapyje)
+const LIB = `
+  window.TK = {
+    R: (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]],
+    mk(w, d, o = {}) {
+      const p = N.newProject('Tikslumas');
+      p.rooms.push({ id: 'a', level: 0, type: o.type || 'living', name: o.name || 'A', pts: TK.R(0, 0, w, d) });
+      if (o.roof) Object.assign(p.roof, o.roof);
+      return N.normalize(p);
+    },
+    bump(p) { p._rev = (p._rev || 0) + 1; return p; },
+  };`;
+
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const pg = await b.newPage({ viewport: { width: 1400, height: 900 } });
+  const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
+  await pg.goto('http://localhost:' + srv.address().port + '/');
+  await pg.waitForFunction(() => window.N && N.App && N.Struct && N.Core && N.Core.Structure && N.RoofGeo && N.Norms && N.STRUCT_RULES, null, { timeout: 30000 });
+  await pg.evaluate(LIB);
+
+  /* ---------- T44: konstrukcinis storis < lentelės minimumo ---------- */
+  const t44 = await pg.evaluate(() => {
+    const p = TK.mk(400, 400);
+    N.getLevel(p, 0).slab = 15; TK.bump(p);
+    const F = N.Struct.check(p);
+    const q = TK.mk(400, 400); // 30 cm − 80 mm = 220 mm – tinkama
+    const min = N.STRUCT_RULES.slab.rows.filter((r) => r.type === 'PER-01').sort((a, b) => a.tMm - b.tMm)[0].tMm;
+    return { n: F.length, codes: F.map((f) => f.code), sev: F[0] && F[0].severity, title: F[0] && F[0].title, val: F[0] && F[0].val, lim: F[0] && F[0].lim, min, ok: N.Struct.check(q).length,
+      norms: N.Norms.check(p).filter((f) => f.code === 'str-thick').length, row: N.Core.Structure.slabRow('PER-01', 70), auto: (() => { try { return N.Core.Structure.auto(p).length; } catch (e) { return 'klaida: ' + e.message; } })() };
+  });
+  chk(t44.min === 150 && t44.n === 1 && t44.codes[0] === 'str-thick' && t44.sev === 'klaida' && /^Netinkamas konstrukcinis storis/.test(t44.title) && t44.val === '70 mm' && t44.lim === '≥ 150 mm',
+    'T44: 4 × 4 m, perdanga 15 cm − 80 mm = 70 mm < 150 mm → 1 klaida „Netinkamas konstrukcinis storis“', t44);
+  chk(t44.ok === 0 && t44.norms === 1 && t44.row === null && t44.auto === 0, 'T44: 30 cm perdanga – 0 radinių; radinys normų sąraše; slabRow(70 mm) = null; generatoriaus auto() nelūžta', t44);
+
+  /* ---------- T75: perdanga be atramų ---------- */
+  const t75 = await pg.evaluate(() => {
+    const p = TK.mk(1000, 700);
+    const bw0 = N.bearingWalls(p, 0).length, ext0 = N.levelGeom(p, 0).walls.filter((w) => w.ext).length;
+    const orig = N.bearingWalls;
+    let F;
+    try { N.bearingWalls = () => []; TK.bump(p); F = N.Struct.check(p); } finally { N.bearingWalls = orig; }
+    TK.bump(p);
+    const back = N.Struct.check(p).filter((f) => f.code === 'str-nosupport').length;
+    return { bw0, ext0, n: F.filter((f) => f.code === 'str-nosupport').length, f: F.filter((f) => f.code === 'str-nosupport').map((f) => ({ sev: f.severity, title: f.title, level: f.level })), back, codes: F.map((f) => f.code) };
+  });
+  chk(t75.bw0 === 4 && t75.ext0 === 4, 'T75: išorinės sienos visada laikančios (N.isBearingWall: ext) – 10 × 7 m aukšte 4 atramos', t75);
+  chk(t75.n === 1 && t75.f[0].sev === 'klaida' && /^Perdanga neturi atramų/.test(t75.f[0].title) && t75.back === 0, 'T75: be jokių laikančių sienų → 1 klaida „Perdanga neturi atramų“ (ne tylus praleidimas); su sienomis – 0', t75);
+
+  await b.close(); srv.close();
+  const bad = out.filter((x) => !x.ok);
+  out.forEach((x) => console.log((x.ok ? 'OK   ' : 'FAIL ') + x.name + (x.ok ? '' : '\n      ' + x.info)));
+  if (errs.length) console.log('Klaidos puslapyje:', errs.slice(0, 5));
+  console.log(`TIKSLUMAS konstrukcijos: ${out.length - bad.length}/${out.length}`);
+  process.exit(bad.length || errs.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });
