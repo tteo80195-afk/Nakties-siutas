@@ -3885,7 +3885,7 @@
     });
     // 6) nuotekos: nuolydis ir atšakų ilgis
     (geo.sewer || []).forEach((W) => {
-      if (W.need > W.avail + 0.5) add('sewdep', W.li, W.far, `Nuotekoms su nuolydžiu reikia ${Math.round(W.need)} cm aukščio, o ${W.wood ? 'medinės perdangos sijų zonoje' : 'pakabinamose lubose po perdanga'} yra ${Math.round(W.avail)} cm – trumpinti vamzdyną arba pridėti stovą`, { key: 'dep' + W.li, r: 45 });
+      if (W.need > W.avail + 0.5) add('sewdep', W.li, W.far, `Nuotekoms su nuolydžiu reikia ${Math.round(W.need)} cm aukščio, o ${W.wood ? 'pakabinamose lubose po medine perdanga' : 'pakabinamose lubose po perdanga'} yra ${Math.round(W.avail)} cm – trumpinti vamzdyną arba pridėti stovą`, { key: 'dep' + W.li, r: 45 });
       W.runs.forEach((x) => {
         const nm = FIXNAME[x.f.ft] || 'Prietaisas';
         if (x.l50 > MZ.branchMax) add('sewlen', W.li, [x.f.x, x.f.y, x.z], `${nm}: nevėdinama Ø50 atšaka ${N.fmtN(x.l50 / 100, 1)} m – daugiau nei ${MZ.branchMax / 100} m (reikia oro vožtuvo arba Ø110)`, { key: x.f.id, ids: [x.f.id], r: 30 });
@@ -3936,8 +3936,8 @@
     let h = `<details class="engdet"${L.length ? ' open' : ''}><summary>Kolizijos 3D – ${L.length ? L.length + ' ' + pl(L.length, 'susikirtimas', 'susikirtimai', 'susikirtimų') : 'nerasta'}</summary>`;
     h += `<p class="mu" style="font-size:12px">Tikrinama erdvėje: vamzdžiai × ortakiai, ortakiai tarpusavyje, stovai per stogą × gegnės, ortakiai po nuožulniomis lubomis, medinės sijos, nuotekų nuolydis ir atšakų ilgis, ortakiai per laikančias sienas. Paspaudus – 3D vaizdas nuskrenda į vietą.</p>`;
     if (L.length) h += `<div class="engchk">${sortL.map((c) => `<div class="warn"><button class="lnk" data-engclash="${c.id}">${esc(N.levelName(c.li))} · ${esc(c.kind)}: ${esc(c.msg)}</button></div>`).join('')}</div>`;
-    const g = Eng.mep3d(app.p, d), RT = (g && g.route) || {}, np = ((g && g.pens) || []).length;
-    if (g) h += `<p class="mu" style="font-size:12px">Trasos suderintos automatiškai: ${RT.dips || 0} ${pl(RT.dips || 0, 'apvadas', 'apvadai', 'apvadų')} po kliūtimis, ${RT.jogs || 0} ${pl(RT.jogs || 0, 'apėjimas', 'apėjimai', 'apėjimų')} aplink stovus, ${np} ${pl(np, 'anga', 'angos', 'angų')} su įvorėmis laikančiose sienose (sąrašas – PDF).${RT.deep ? ` ${RT.deep} ${pl(RT.deep, 'trasoje', 'trasose', 'trasų')} apvadas žemiau ${Eng.MEP3D.voidMax} cm lubų tarpo – ten reikės nuleistų lubų ruožo.` : ''}</p>`;
+    const g = Eng.mep3d(app.p, d), RT = (g && g.route) || {}, np = ((g && g.pens) || []).length, nt = ((g && g.trims) || []).length;
+    if (g) h += `<p class="mu" style="font-size:12px">Trasos suderintos automatiškai: ${RT.dips || 0} ${pl(RT.dips || 0, 'apvadas', 'apvadai', 'apvadų')} po kliūtimis, ${RT.jogs || 0} ${pl(RT.jogs || 0, 'apėjimas', 'apėjimai', 'apėjimų')} aplink stovus, ${np} ${pl(np, 'anga', 'angos', 'angų')} su įvorėmis laikančiose sienose${nt ? `, ${nt} ${pl(nt, 'anga', 'angos', 'angų')} su pakaitais medinėje perdangoje` : ''} (sąrašas – PDF).${RT.deep ? ` ${RT.deep} ${pl(RT.deep, 'trasoje', 'trasose', 'trasų')} apvadas žemiau ${Eng.MEP3D.voidMax} cm lubų tarpo – ten reikės nuleistų lubų ruožo.` : ''}</p>`;
     h += `<div class="row" style="margin-top:8px"><button class="btn sm" data-eng="mep3d">Rodyti 3D</button></div></details>`;
     return h;
   }
@@ -4788,13 +4788,19 @@
           rows2.push({ group: N.levelName(li) + ' – angos laikančiose sienose' });
           pens.filter((o) => o.li === li).forEach((o) => rows2.push({ v: [++no, 'Anga', `${cap(subName(o.s))} Ø${o.D} – anga Ø${o.size} su įvore ${o.ext ? 'išorinėje sienoje (prie grotelių)' : 'vidinėje laikančioje sienoje'} (${o.t} cm)${o.up ? ', ant sienos remiasi viršutinio aukšto siena' : ''}`, `${f2(o.x)}; ${f2(o.y)}; ${f2(o.z)}`] }));
         });
+        // stovai per medinę perdangą, kurių nepavyko išvesti tarp sijų – anga su pakaitais
+        const trims = (geo && geo.trims) || [];
+        [...new Set(trims.map((o) => o.li))].sort((a, b) => a - b).forEach((li) => {
+          rows2.push({ group: N.levelName(li) + ' – angos su pakaitais medinėje perdangoje' });
+          trims.filter((o) => o.li === li).forEach((o) => rows2.push({ v: [++no, 'Pakaitas', `${cap(subName(o.s))} Ø${o.D} – sija nutraukiama, anga ${o.w} cm įrėminama dviem pakaitais ${Eng.MEP3D.joist.b * 10}×${Eng.MEP3D.joist.h * 10}`, `${f2(o.x)}; ${f2(o.y)}; ${f2(o.z)}`] }));
+        });
         const cnt = Eng.clashCount(CR.list);
         const MZ = Eng.MEP3D;
         tablePage('Inžinerinių sistemų kolizijos', 'Erdvinė patikra (BIM principu) iš to paties inžinerijos modelio: vamzdžiai, ortakiai, stovai, konstrukcijos. Vieta – plano x; y ir aukštis z nuo 1 aukšto grindų, m.',
           [['Nr.', 14, 'l'], ['Tipas', 22, 'l'], ['Aprašymas', 58, 'l', 190], ['Vieta x; y; z, m', 283]], rows2.length ? rows2 : [{ v: ['', '', 'Kolizijų nerasta.', ''] }],
           [(CR.list.length ? `Iš viso ${CR.list.length} ${pl(CR.list.length, 'kolizija', 'kolizijos', 'kolizijų')}: ` + Object.entries(cnt).filter(([, n]) => n).map(([k, n]) => `${KIND[k].toLowerCase()} ${n}`).join(', ') + '.' : 'Kolizijų nerasta.')
-            + ` Trasų derinimas: ${RT.dips || 0} ${pl(RT.dips || 0, 'apvadas', 'apvadai', 'apvadų')} po kliūtimis, ${RT.jogs || 0} ${pl(RT.jogs || 0, 'apėjimas', 'apėjimai', 'apėjimų')} aplink stovus, ${pens.length} ${pl(pens.length, 'anga', 'angos', 'angų')} laikančiose sienose${RT.deep ? `; ${RT.deep} ${pl(RT.deep, 'trasoje', 'trasose', 'trasų')} apvadas žemiau ${MZ.voidMax} cm lubų tarpo, ten reikės nuleistų lubų ruožo` : ''}.`],
-          [`Aukščiai: ortakiai – po lubomis (viršus lubų lygyje), viršutinio aukšto nuotekos – pakabinamose lubose po perdanga (iki ${MZ.voidMax} cm; medinėje perdangoje – tarp sijų), pirmo aukšto nuotekos – po grindų plokšte, vandentiekis – grindų šiltinimo sluoksnyje, grindinis šildymas – išlyginamajame sluoksnyje, kabeliai – lubose.`,
+            + ` Trasų derinimas: ${RT.dips || 0} ${pl(RT.dips || 0, 'apvadas', 'apvadai', 'apvadų')} po kliūtimis, ${RT.jogs || 0} ${pl(RT.jogs || 0, 'apėjimas', 'apėjimai', 'apėjimų')} aplink stovus, ${pens.length} ${pl(pens.length, 'anga', 'angos', 'angų')} laikančiose sienose${trims.length ? `, ${trims.length} ${pl(trims.length, 'anga', 'angos', 'angų')} su pakaitais medinėje perdangoje` : ''}${RT.deep ? `; ${RT.deep} ${pl(RT.deep, 'trasoje', 'trasose', 'trasų')} apvadas žemiau ${MZ.voidMax} cm lubų tarpo, ten reikės nuleistų lubų ruožo` : ''}.`],
+          [`Aukščiai: ortakiai – po lubomis (viršus lubų lygyje), viršutinio aukšto nuotekos – pakabinamose lubose po perdanga (iki ${MZ.voidMax} cm; medinėje perdangoje – po sijomis, ne per jas), pirmo aukšto nuotekos – po grindų plokšte, vandentiekis – grindų šiltinimo sluoksnyje, grindinis šildymas – išlyginamajame sluoksnyje, kabeliai – lubose.`,
             `Nuolydžiai: Ø50 – ${MZ.slope[50] * 100} %, Ø110 – ${N.fmtN(MZ.slope[110] * 100, 1)} %. Nevėdinama Ø50 atšaka – ne ilgesnė kaip ${MZ.branchMax / 100} m. Laikančios sienos – išorinės, ne plonesnės kaip ${MZ.bearingT} cm ir vidinės, ant kurių remiasi viršutinio aukšto išorinė siena. Medinės sijos ${MZ.joist.b * 10}×${MZ.joist.h * 10} kas ${MZ.joist.step} cm (numanomas išdėstymas).`,
             MZ.src]);
       }

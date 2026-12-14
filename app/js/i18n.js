@@ -30,17 +30,32 @@
 
   // --- Automatinis sąsajos vertimas, kai kalba ne lietuvių ---
   const ATTRS = ['title', 'placeholder', 'aria-label'];
+  // Rašome tik tada, kai reikšmė keičiasi, ir atsimename, ką įrašėme: kitaip tapatus vertimas
+  // („m²“ → „m²“) ar vertimas, kuriame yra raktas, sukelia naują mutaciją ir begalinį ciklą (EN užstrigdavo).
+  const doneT = new WeakMap(), doneA = new WeakMap();
   function trText(node) {
     const raw = node.nodeValue;
+    if (doneT.get(node) === raw) return;
     const s = raw.trim();
     if (!s) return;
     const tr = dict()[s];
-    if (tr) node.nodeValue = raw.replace(s, tr);
+    if (!tr || tr === s) return;
+    const nv = raw.replace(s, tr);
+    doneT.set(node, nv);
+    if (nv !== raw) node.nodeValue = nv;
   }
   function trEl(el) {
+    if (!el.getAttribute) return;
     for (const a of ATTRS) {
-      const v = el.getAttribute && el.getAttribute(a);
-      if (v && dict()[v]) el.setAttribute(a, dict()[v]);
+      const v = el.getAttribute(a);
+      if (!v) continue;
+      let m = doneA.get(el);
+      if (m && m[a] === v) continue;
+      const tr = dict()[v];
+      if (!tr || tr === v) continue;
+      if (!m) doneA.set(el, (m = {}));
+      m[a] = tr;
+      el.setAttribute(a, tr);
     }
   }
   function walk(root) {
