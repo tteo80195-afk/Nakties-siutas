@@ -90,7 +90,10 @@ const roofA = (11.4 * 9.4) / cos35, STK = RB.stkGable(11.4, 9.4, 35, [0.05, 0.2]
 const roofCost = RB.cost([['STO-01', roofA, 0.75], ['SIL-04', roofA, 2], ['STD-01', roofA], ['STD-09', 22.8], ['STD-21', 11.4], ['STD-22', (4 * 4.7) / cos35], ['STD-23', 4]]) + STK.cost;
 const facade = 37.6 * 3.05 - extA + gables;
 const facadeCost = RB.cost([['FAS-01', facade], ['SIL-01', facade], ['FAS-06', 37.6 * 0.5], ['LAN-08', sills + 0.4]]);
-const openCost = RB.cost([['DUR-02', 1], ['LAN-05', winHst], ['LAN-11', winPvc], ['LAN-06', winA]]) + RB.HANDLE.minimal;
+// TK-311 (2026-12-14): HST (LAN-05) kainų lape be profilio – PVC gaminio kaina; PVC A++ rėmui medžiagų dalis × LAN-11 ÷ LAN-01 = 230 ÷ 185
+// (kainodaros sprendimas, prielaida – tikslinama; anksčiau rėmas HST kainos nekeitė – rankinis sekė seną programos taisyklę)
+const hstK = RB.PR['LAN-11'][0] / RB.PR['LAN-01'][0];
+const openCost = RB.cost([['DUR-02', 1], ['LAN-05', winHst], ['LAN-11', winPvc], ['LAN-06', winA]]) + winHst * RB.PR['LAN-05'][0] * (hstK - 1) + RB.HANDLE.minimal;
 const prepCost = RB.cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(80 * 1.6)], ['PAR-05', 1], ['PAM-04', cut + houseCut]]);
 const foundCost = RB.cost([['PAM-01', 36]]) + wallA * 130; // atraminės g/b sienelės PAM-08 – 70 + 60 €/m² (kainų lapas)
 // vidaus apdaila: svetainė [20…594]×[20…780], miegamasis [606…980]×[20…444], vonia [606…794]×[456…780], prieškambaris [806…980]×[456…780]
@@ -190,7 +193,7 @@ module.exports = {
     { k: 'c-found', label: 'Sąmata: pamatai ir atraminės sienelės', v: foundCost, unit: '€', get: stage('found'), f: 'PAM-01 36 × 168 (gilinti nereikia) + PAM-08 18,8 × 130' },
     { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), f: 'SIE-01 su frontonais × 55 + SIE-05 × 40 + SIE-07 × 54 + lubų perdanga 80 × 75' },
     { k: 'c-roof', label: 'Sąmata: stogas', v: roofCost, unit: '€', get: stage('roof'), f: 'STO-01 × 0,75 + SIL-04 × 2 + STD-01 + latakai + kraigas + vėjalentės + STD-23 4 + STK' },
-    { k: 'c-open', label: 'Sąmata: langai ir lauko durys', v: openCost, unit: '€', get: stage('openings'), f: 'DUR-02 + rankena 40 + HST 5,52 × 670 + PVC A++ 7,11 × 230 + montavimas 12,63 × 54' },
+    { k: 'c-open', label: 'Sąmata: langai ir lauko durys', v: openCost, unit: '€', get: stage('openings'), f: 'DUR-02 + rankena 40 + HST 5,52 × (610 × 230 ÷ 185 + 60) + PVC A++ 7,11 × 230 + montavimas 12,63 × 54 (TK-311: HST PVC A++ profilis – medžiagos × rėmų kainų santykis; buvo 5,52 × 670 – 6 635,72 €)' },
     { k: 'c-fac', label: 'Sąmata: fasadas', v: facadeCost, unit: '€', get: stage('facade'), f: 'FAS-01 + SIL-01 + cokolis 18,8 + išorinės palangės 5,5 m' },
     { k: 'c-int', label: 'Sąmata: vidaus apdaila be elektros', v: interiorCost, unit: '€', get: "E.lines.filter(l=>l.stage==='interior'&&!/^ELE/.test(l.id)).reduce((s,l)=>s+l.t,0)", f: 'grindys, sienos, tinkas, lubos, plytelės, SIL-05, palangės, durys + rankenos' },
     // betonas ir armatūra
