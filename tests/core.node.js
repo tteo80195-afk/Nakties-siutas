@@ -26,7 +26,7 @@ sb.window = sb; sb.self = sb; sb.globalThis = sb;
 vm.createContext(sb);
 const order = [...fs.readFileSync(path.join(APP, 'index.html'), 'utf8').matchAll(/src="(js\/[^"]+)"/g)].map((m) => m[1]);
 // minimalus modelis: branduolys + modelis, katalogas, kainos, pastogė, sąmata, reljefas, stogas, normos (be UI / 3D / PDF)
-const WANT = new Set(['js/i18n.js', 'js/model.js', 'js/catalog.js', 'js/catalog-plus.js', 'js/stairs.js', 'js/styles.js', 'js/prices-sheet.js', 'js/prices.js', 'js/prices-site.js', 'js/site-prices.js', 'js/kat-data.js', 'js/kat-import.js', 'js/catalog-variants.js', 'js/attic.js', 'js/estimate.js', 'js/terrain.js', 'js/roofgeo.js', 'js/norms.js', 'js/furncheck.js', 'js/struct-data.js', 'js/tarpatramis.js', 'js/structcheck.js', 'js/engineering.js', 'js/schedule-data.js', 'js/grk-data.js', 'js/schedule.js', 'js/templates.js', 'js/generator.js', 'js/price-unc.js', 'js/pro.js', 'js/renovacija.js', 'js/kitchen.js']);
+const WANT = new Set(['js/i18n.js', 'js/model.js', 'js/catalog.js', 'js/catalog-plus.js', 'js/stairs.js', 'js/styles.js', 'js/prices-sheet.js', 'js/prices.js', 'js/prices-site.js', 'js/site-prices.js', 'js/kat-data.js', 'js/kat-import.js', 'js/catalog-variants.js', 'js/attic.js', 'js/estimate.js', 'js/terrain.js', 'js/roofgeo.js', 'js/norms.js', 'js/furncheck.js', 'js/struct-data.js', 'js/tarpatramis.js', 'js/structcheck.js', 'js/schedule-data.js', 'js/grk-data.js', 'js/schedule.js', 'js/templates.js', 'js/generator.js', 'js/price-unc.js', 'js/pro.js', 'js/renovacija.js', 'js/kitchen.js']);
 const loaded = [], failed = [];
 for (const f of order) {
   if (!f.startsWith('js/core/') && !WANT.has(f)) continue;
@@ -71,6 +71,7 @@ for (const id of TPL) {
   if (D.slabs.length !== slabsN) bad.push(`D.slabs ${D.slabs.length} ≠ ${slabsN}`);
   if (D.takeoff.src !== 'core/takeoff' || !D.takeoff.lines.length) bad.push(`D.takeoff ${D.takeoff.src} ${D.takeoff.lines.length}`);
   let extra = '';
+  if (process.env.DBG) console.log(id, JSON.stringify(Object.fromEntries(D.cost.stages.map((s) => [s.key, Math.round(s.cost)]))));
   if (hasCost) { const tot = D.cost.total; if (!near(tot, G.total, 0.02)) bad.push(`D.cost.total ${tot} ≠ auksinė ${G.total}`); extra += ` sąmata ${Math.round(tot)} €`; }
   if (hasNorms) { const e = D.energy; if (G.cls && (!e || e.cls !== G.cls)) bad.push(`D.energy ${e && e.cls} ≠ ${G.cls}`); if (!D.norms || !Array.isArray(D.norms.list)) bad.push('D.norms'); extra += `, klasė ${e && e.cls}, normų radinių ${D.norms.list.length}`; }
   const same = N.Core.derive(p) === D;
