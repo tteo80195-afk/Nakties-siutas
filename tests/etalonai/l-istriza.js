@@ -139,8 +139,8 @@ module.exports = {
     { k: 'beton-bom', label: 'Betonas C25/30 medžiagų žiniaraštyje', v: concrete, unit: 'm³', get: "N.BOM(p, E).find((b) => b.name === 'Betonas C25/30').raw", f: 'tas pats pamatų tūris kaip pamatų modelyje (0,69 m³/m)' },
     { k: 'PAR-04', label: 'Augalinio grunto nukasimas (PAR-04)', v: Math.round(Aax * 1.6), unit: 'm²', get: "L['PAR-04']", f: 'round(90,5 × 1,6) – programos prielaida' },
     // Stogas
-    { k: 'STO-02', label: 'Stogo šlaitų plotas (STO-02)', v: roofArea, unit: 'm²', abs: q, get: "L['STO-02']", known: 'TK-105', f: '(A + P·0,7 + 0,7²·3,828) / cos 30°' },
-    { k: 'STD-01', label: 'Stogo danga (STD-01)', v: roofArea, unit: 'm²', abs: q, get: "L['STD-01']", known: 'TK-105', f: '= šlaitų plotas' },
+    { k: 'STO-02', label: 'Stogo šlaitų plotas (STO-02)', v: roofArea, unit: 'm²', abs: q, get: "L['STO-02']", f: '(A + P·0,7 + 0,7²·3,828) / cos 30°' },
+    { k: 'STD-01', label: 'Stogo danga (STD-01)', v: roofArea, unit: 'm²', abs: q, get: "L['STD-01']", f: '= šlaitų plotas' },
     { k: 'STD-09', label: 'Latakai (STD-09)', v: eave, unit: 'm', abs: q, get: "L['STD-09']", f: 'karnizo linija: P + 2·0,7·3,828' },
     // Fasadas
     { k: 'FAS-01', label: 'Fasado tinkas (FAS-01)', v: facade, unit: 'm²', get: "L['FAS-01']", known: 'TK-102', f: 'išorinis perimetras 43,774 × 3,05 − angos 11,49' },

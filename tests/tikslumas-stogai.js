@@ -111,7 +111,8 @@ srv.listen(0, async () => {
     }
     const p = __mk([[[0, 0], [1000, 0], [1000, 600], [0, 600]], [[0, 600], [1000, 600], [0, 1000]]], { type: 'hip', pitch: 30, overhang: 50 });
     const q = N.RoofGeo.quantities(p).main;
-    out.mixed = { plan: q.plan, area: q.area, approx: q.approx };
+    const E = N.estimate(p), L = (id) => E.lines.filter((l) => l.id === id).reduce((a, l) => a + l.qty, 0);
+    out.mixed = { plan: q.plan, area: q.area, approx: q.approx, stk4: L('STK-04'), sto: E.lines.find((l) => l.id === 'STO-02') };
     return out;
   });
   near('T61', 'trikampis (0,0)-(10,0)-(0,10) m, plokščias: plotas pagal ašis ½·10² m² (buvo 0)', r61.flat.plan, 50, 0.001);
@@ -125,6 +126,8 @@ srv.listen(0, async () => {
   ['flat', 'hip', 'gable', 'butterfly'].forEach((t) => truthy('T61', `trikampis ${t}: kiekis pažymėtas „apytiksliai … prielaida – tikslinama“`, r61[t].approx && /apytiksliai.*prielaida – tikslinama/.test(r61[t].stoName), r61[t].stoName));
   near('T61', 'stačiakampis 10×6 + trikampis (0,6)-(10,6)-(0,10), keturšlaitis 30°: plotas plane', r61.mixed.plan, MIX_PLAN, 0.001);
   near('T61', 'stačiakampis + trikampis: šlaitų plotas', r61.mixed.area, MIX_PLAN / Math.cos(30 * DEG), 0.001);
+  near('T61', 'stačiakampis + trikampis: difuzinė plėvelė STK-04 = 1,10 × šlaitų plotas (gegnės – proporcingai plotui)', r61.mixed.stk4, 1.1 * MIX_PLAN / Math.cos(30 * DEG), 0.06);
+  truthy('T61', 'stačiakampis + trikampis: STO-02 – 75 % kainos (konstrukcija atskiromis STK eilutėmis)', r61.mixed.sto && r61.mixed.sto.tag === 'stk', r61.mixed.sto && r61.mixed.sto.tag);
 
   /* T63: nuolydžio ribos vienoje vietoje (RoofGeo.PITCH_RANGE) – atskiram vienšlaičiui ta pati riba kaip pagrindiniam, effPitch = geometrija */
   const r63 = await pg.evaluate(() => {

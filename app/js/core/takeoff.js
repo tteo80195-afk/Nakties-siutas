@@ -153,6 +153,7 @@
       const r = stOf(id);
       if (!r || !r.rafters.n) return;
       const fm = (v, d) => N.fmtN(v, d);
+      if (r.approx) sfx += ' – apytiksliai: įstrižas kontūras, kiekis pagal stogo plotą (prielaida – tikslinama)'; // T61
       const rb = RB(`stogo konstrukcijos modelis (RoofGeo.structure): ${r.rafters.n} gegnės ${r.sec.name}, bendras ilgis ${fm(r.rafters.len, 1)} m, žingsnis ${r.step} cm`);
       add('roof', 'STK-01', +r.m3.toFixed(2), { b: rb, name: `Gegnės ${r.sec.name} kas ${r.step} cm – ${r.rafters.n} vnt, ${fm(r.rafters.len, 0)} m` + (r.hips.n || r.valleys.n ? '; ' + [r.hips.n ? `briaunų ${r.hips.n}` : '', r.valleys.n ? `slėnių ${r.valleys.n}` : ''].filter(Boolean).join(' ir ') + ` sijos ${r.hsec.name}, ${fm(r.hips.len + r.valleys.len, 1)} m` : '') + sfx });
       add('roof', 'STK-02', +r.battens.toFixed(0), { b: RB(`lotos: šlaitų plotas ÷ lotų žingsnis ${Math.round(r.battenStep * 100)} cm`), name: `Lotos 25×50 kas ${Math.round(r.battenStep * 100)} cm` + sfx });
@@ -199,7 +200,7 @@
       }
       const ax = (MQ && MQ.approx) || LA ? ' – apytiksliai: įstrižas kontūras, plotas iš daugiakampio (prielaida – tikslinama)' : '';
       if (plan > 0.1) {
-      const stM = MQ && MQ.pitched && !MQ.approx && stOf('main');
+      const stM = MQ && MQ.pitched && stOf('main');
       const rB = B(`stogo šlaitų plotas ${nf(surf)} m² (plane ${nf(plan)} m², nuolydis ${Math.round(((N.RoofGeo && N.RoofGeo.effPitch ? N.RoofGeo.effPitch(R) : R.pitch) || 0) * 10) / 10}°, su karnizais) – iš to paties stogo modelio kaip 3D ir brėžiniuose${ax}`, [{ k: 'roof' }]);
       add('roof', rt.price, +surf.toFixed(1), { mult: (rt.mult || 1) * (stM ? STK_REM : 1), tag: stM ? 'stk' : null, name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() + (stM ? ' (murlotai, garo izoliacija, tvirtinimai, montavimas)' : '') + ax, b: rB });
       const Ir = N.insulOf(p);
@@ -221,7 +222,7 @@
         if (!(q.area > 0.3)) return;
         const nm = ' (' + N.RoofGeo.partLabel(p, q.R).toLowerCase() + ')';
         const price = q.flat ? (q.finish === 'terrace' ? 'STO-06' : 'STO-04') : q.type === 'shed' ? 'STO-03' : q.type === 'hip' ? 'STO-02' : 'STO-01';
-        const stP = !q.flat && !q.approx && stOf(q.id);
+        const stP = !q.flat && stOf(q.id);
         const axP = q.approx ? ' – apytiksliai: įstrižas kontūras, plotas iš daugiakampio (prielaida – tikslinama)' : '';
         add('roof', price, +q.area.toFixed(1), { mult: stP ? STK_REM : 1, tag: stP ? 'stk' : null, name: 'Atskiras stogas' + nm + axP, b: B(`atskiro stogo plotas ${nf(q.area)} m² (plane ${nf(q.plan)} m²) – iš stogo modelio${axP}`, [{ k: 'roof' }]) });
         const Ip = N.insulOf(p);

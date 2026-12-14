@@ -860,6 +860,7 @@
       const A = rf.approx;
       if (A && (rf.pitched || rf.flat)) {
         if (rf.pitched) {
+          q.areaFaces = q.area; // modelio (stačiakampių) šlaitų plotas – structure() perskaičiuoja gegnes pagal tikrą plotą
           q.plan = A.plan;
           q.area = A.plan / Math.cos((rf.basePitch || 35) * DEG); // visi šlaitai vieno nuolydžio: plotas = plotas plane / cos α
           q.eave = A.perOffExt * (rf.type === 'hip' ? 1 : 0.5); // prielaida: keturšlaitis – karnizai visu perimetru, kiti – pusė perimetro
@@ -1015,6 +1016,13 @@
         cover: ck, tiles: ck === 'tile' ? Math.ceil(area * 10.5) : 0, sheets: ck === 'sheet' ? area * 1.07 : 0,
         ridgeVent: (q.ridge || 0) + (q.hip || 0),
       };
+      if (q.approx && q.areaFaces > 0) {
+        // T61: įstrižas kontūras – modelis dengia tik stačiakampę dalį; gegnės, kontrlotos ir briaunos perskaičiuojamos proporcingai tikram plotui (prielaida – tikslinama)
+        const k = area / q.areaFaces;
+        res.rafters.n = Math.round(res.rafters.n * k); res.rafters.len *= k; res.rafters.m3 *= k; res.counter *= k;
+        res.hips.len *= k; res.hips.m3 *= k; res.valleys.len *= k; res.valleys.m3 *= k;
+        res.approx = k;
+      }
       res.m3 = res.rafters.m3 + res.hips.m3 + res.valleys.m3;
       out.roofs.push(res);
     });
