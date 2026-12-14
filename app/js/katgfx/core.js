@@ -24,6 +24,10 @@
     textile: { name: 'Tekstilė', alias: ['tekstilė', 'tekstile', 'textile', 'kilimai', 'užuolaidos'] },
     decor: { name: 'Dekoras', alias: ['dekoras', 'decor', 'dekoracijos'] },
     garden: { name: 'Sodas', alias: ['sodas', 'garden', 'lauko baldai', 'aplinka'] },
+    windows: { name: 'Langai', alias: ['langai', 'langas', 'windows', 'window', 'stogo langai', 'stoglangiai'] },
+    stairs: { name: 'Laiptai', alias: ['laiptai', 'stairs', 'staircase'] },
+    railings: { name: 'Turėklai', alias: ['turėklai', 'tureklai', 'railings', 'railing'] },
+    roofing: { name: 'Stogų dangos', alias: ['stogų dangos', 'stogo danga', 'stogai', 'čerpės', 'roofing', 'roof'] },
   };
   const ALIAS = {};
   Object.entries(K.CATS).forEach(([k, c]) => { ALIAS[k] = k; c.alias.forEach((a) => (ALIAS[a.toLowerCase()] = k)); });
@@ -115,6 +119,13 @@
   K.register = (cat, gen) => { REG[cat] = gen; };
   K.generator = (it) => REG[it.cat] || REG.fallback;
   K.registered = () => Object.keys(REG);
+  /* ---------- 3D generatoriai (parametriniai modeliai detaliai peržiūrai) ----------
+     K.register3d(raktas, { label, params(it) → {...} (išparsuoti parametrai, testams), build(it, THREE) → THREE.Object3D })
+     Vienetai – metrai, y aukštyn, pagrindas ant y = 0, centras x = z = 0. Miniatiūros tinklelyje lieka 2D (thumb) – 3D tik detalėje. */
+  const REG3 = {};
+  K.register3d = (cat, gen) => { REG3[cat] = gen; };
+  K.gen3d = (it) => REG3[it.cat] || null;
+  K.registered3d = () => Object.keys(REG3);
 
   /** Sinchroniškai nupiešia miniatiūrą į canvas (size × size). Grąžina canvas. */
   K.drawThumb = (it, size = 128, canvas) => {
