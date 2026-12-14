@@ -178,7 +178,7 @@ function dataChecks() {
   console.log('3. Sąsaja');
   await pg.click('#steps li[data-step="build"]');
   await pg.waitForTimeout(1000);
-  const ui1 = await pg.evaluate(() => ({ mc: !!document.querySelector('.simmc'), p50: (document.querySelector('.mc-p50') || {}).textContent, p90: (document.querySelector('.mc-p90') || {}).textContent, ms: +(document.querySelector('.simmc') || { dataset: {} }).dataset.mcMs, mits: document.querySelectorAll('[data-simmit]').length, prl: document.querySelectorAll('.prl').length, gantt: !!document.querySelector('svg.gantt.g2'), cash: !!document.querySelector('svg.cash'), screed: document.querySelectorAll('[data-simscreed]').length }));
+  const ui1 = await pg.evaluate(() => ({ mc: !!document.querySelector('.simmc'), p50: (document.querySelector('.mc-p50') || {}).textContent, p90: (document.querySelector('.mc-p90') || {}).textContent, ms: +(document.querySelector('.simmc') || { dataset: {} }).dataset.mcMs, mits: document.querySelectorAll('[data-simmit]').length, prl: document.querySelectorAll('.prl').length, gantt: !!document.querySelector('svg.gantt.gantt2'), cash: !!document.querySelector('svg.cash'), screed: document.querySelectorAll('[data-simscreed]').length }));
   chk(ui1.mc && ui1.p50 && ui1.p90, `P50 ${ui1.p50}, P90 ${ui1.p90} (skydelyje MC ${ui1.ms} ms)`);
   chk(ui1.mits === 11 && ui1.prl > 5, `priemonių jungikliai su kaina: ${ui1.mits}; pilkų žymių „prielaida“: ${ui1.prl}`);
   chk(ui1.gantt && ui1.cash, 'Ganto diagrama ir mokėjimai pagal mėnesius rodomi');
@@ -195,7 +195,6 @@ function dataChecks() {
   await pg.click('[data-simscreed="4"]');
   await pg.waitForTimeout(300);
   chk(await pg.evaluate(() => N.App.simOpts().screedCm === 4 && document.querySelector('[data-simscreed="4"]').classList.contains('pri')), 'lyginamojo sluoksnio storis keičiamas (4 cm)');
-  await pg.screenshot({ path: path.join(OUT, 'simuliacija-lapkritis.png') });
   const w0 = await pg.evaluate(() => N.App.wallet.balance);
   await pg.click('[data-act="simstart"]');
   await pg.waitForTimeout(300);
@@ -203,7 +202,7 @@ function dataChecks() {
   await pg.waitForTimeout(3000);
   const run1 = await pg.evaluate(() => ({ model: N.App.p.sim.model, day: N.App.p.sim.day, speed: N.App.p.sim.speed, st: N.App.p.sim.status, locked: N.App.locked, clock: (document.querySelector('.clock') || {}).textContent }));
   chk(run1.model === 2 && run1.speed === 20 && run1.day > 0 && run1.st === 'running' && run1.locked, `simuliacija vyksta ×20: ${run1.clock}`);
-  await pg.screenshot({ path: path.join(OUT, 'simuliacija-vyksta.png') });
+  await (await pg.$('#panel')).screenshot({ path: path.join(OUT, 'simuliacija-vyksta.png') });
   // pagreitintas laikas: swiftshader lėtina setInterval, todėl likusį laiką „prasukame“ tais pačiais tick()
   const fin = await pg.evaluate(async () => {
     const A = N.App;

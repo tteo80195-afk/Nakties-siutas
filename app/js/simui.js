@@ -99,7 +99,7 @@
     // priemonės
     h += `<h3>${t('Rizikų mažinimas')}</h3><div class="mitl">` + D.mitigations.map((m) => {
       const v = ctx.mit[m.id];
-      return `<label class="mit"><input type="checkbox" data-simmit="${m.id}" ${v ? 'checked' : ''}><span><b>${esc(t(m.name_i18n_key))}</b> <em>${mitPrice(m, ctx, plan)}</em>${mitTodo(m) ? ' ' + PRL() : ''}<small>${esc(t(m.effect_i18n_key))}</small></span></label>`;
+      return `<label class="smit"><input type="checkbox" data-simmit="${m.id}" ${v ? 'checked' : ''}><span><b>${esc(t(m.name_i18n_key))}</b> <em>${mitPrice(m, ctx, plan)}</em>${mitTodo(m) ? ' ' + PRL() : ''}<small>${esc(t(m.effect_i18n_key))}</small></span></label>`;
     }).join('') + '</div>';
     // lyginamasis sluoksnis
     const cm = ctx.screedCm;
@@ -321,12 +321,12 @@
 .simmc em{font-style:normal;font-size:12.5px;color:var(--ink2)}
 .simmc p{grid-column:1/-1;margin:0;font-size:12px;color:var(--mut)}
 .mitl{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.mit{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}
-.mit input{margin-top:3px;flex:none}
-.mit em{font-style:normal;font-weight:600;color:var(--ink2);font-size:12px}
-.mit small{display:block;color:var(--mut);font-size:12px}
-.gantt .gi{stroke:light-dark(#9aa0aa,#6b7280);stroke-width:1.2;stroke-dasharray:1.5 2.5}
-.gantt .gq{fill:light-dark(#e3d3a8,#5a4a23)}
+.smit{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}
+.smit input{margin-top:3px;flex:none}
+.smit em{font-style:normal;font-weight:600;color:var(--ink2);font-size:12px}
+.smit small{display:block;color:var(--mut);font-size:12px}
+.gantt .gidl{stroke:light-dark(#9aa0aa,#6b7280);stroke-width:1.2;stroke-dasharray:1.5 2.5}
+.gantt .gwt{fill:light-dark(#e3d3a8,#5a4a23)}
 .gantt .gtw{fill:#5aa9e6}
 .glg span{white-space:nowrap;margin-right:8px}
 .glg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin:0 3px 0 0;vertical-align:0}

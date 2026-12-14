@@ -561,14 +561,14 @@
     const x = (wd) => L + ((wdDate(sim.startDate, wd) - d0) / DAY / span) * (W - L - 4);
     const esc = N.esc || ((s) => s);
     const tr = N.t || ((s) => s);
-    let o = `<svg class="gantt g2" viewBox="0 0 ${W} ${H2}" width="100%" role="img" aria-label="Statybų grafikas">`;
+    let o = `<svg class="gantt gantt2" viewBox="0 0 ${W} ${H2}" width="100%" role="img" aria-label="Statybų grafikas">`;
     const m = new Date(d0.getFullYear(), d0.getMonth() + 1, 1);
     const every = Math.max(1, Math.ceil(span / 30.4 / 7)); // ne daugiau ~7 mėnesių užrašų
     for (let k = 0; m <= d1; m.setMonth(m.getMonth() + 1), k++) {
       const xx = L + ((m - d0) / DAY / span) * (W - L - 4);
       const wm = [10, 11, 0, 1, 2].includes(m.getMonth());
       o += `<line x1="${xx}" y1="0" x2="${xx}" y2="${H2 - 16}" class="gm"/>`;
-      if (k % every === 0) o += `<text x="${xx + 2}" y="${H2 - 4}" class="gt${wm ? ' gtw' : ''}">${MONTHS[m.getMonth()]}${m.getMonth() === 0 ? ' ' + String(m.getFullYear()).slice(2) : ''}</text>`;
+      if (k % every === 0) o += `<text x="${xx + 2}" y="${H2 - 4}" class="gt${wm ? ' gtw' : ''}">${MONTHS[m.getMonth()]}</text>`;
     }
     st.forEach((s, i) => {
       const y = i * rowH + 2;
@@ -576,10 +576,10 @@
       const lab = full.length > 24 ? full.slice(0, 23) + '…' : full;
       const cls = cur == null ? 'gf' : cur >= s.end ? 'gd' : cur >= s.start ? 'gc' : 'gf';
       o += `<g><title>${esc(full)}</title><text x="0" y="${y + 10}" class="gl">${esc(lab)}</text>`;
-      if (s.ready < s.start - 0.5) o += `<line x1="${x(s.ready)}" y1="${y + 6.5}" x2="${x(s.start)}" y2="${y + 6.5}" class="gi"/>`;
+      if (s.ready < s.start - 0.5) o += `<line x1="${x(s.ready)}" y1="${y + 6.5}" x2="${x(s.start)}" y2="${y + 6.5}" class="gidl"/>`;
       o += `<rect x="${x(s.start)}" y="${y + 2}" width="${Math.max(2, x(s.end) - x(s.start))}" height="${rowH - 5}" rx="2.5" class="${cls}${s.winter ? ' gw' : ''}"/>`;
       if (cls === 'gc' && cur != null) o += `<rect x="${x(s.start)}" y="${y + 2}" width="${Math.max(1, x(Math.min(cur, s.end)) - x(s.start))}" height="${rowH - 5}" rx="2.5" class="gp"/>`;
-      if (s.release > s.end + 0.5) o += `<rect x="${x(s.end)}" y="${y + 5}" width="${Math.max(1, x(s.release) - x(s.end))}" height="${rowH - 11}" rx="1.5" class="gq"/>`;
+      if (s.release > s.end + 0.5) o += `<rect x="${x(s.end)}" y="${y + 5}" width="${Math.max(1, x(s.release) - x(s.end))}" height="${rowH - 11}" rx="1.5" class="gwt"/>`;
       o += '</g>';
     });
     if (cur != null) { const xc = x(Math.min(cur, end)); o += `<line x1="${xc}" y1="0" x2="${xc}" y2="${H2 - 16}" class="gn"/>`; }

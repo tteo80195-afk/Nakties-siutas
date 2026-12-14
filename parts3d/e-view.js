@@ -1539,7 +1539,10 @@
         const canvasSize = r.getSize(new T.Vector2());
         const syncPx = new Float32Array(4);
         const captured = new Set();
-        while (pt.samples < maxS && performance.now() - t0 < maxT) {
+        // minSamples: interjerui ne mažiau kaip 32 mėginiai (su triukšmo šalinimu tada nebelieka dėmių), net jei viršytas laiko biudžetas
+        // (bet ne ilgiau kaip 3× biudžeto; „Baigti dabar“ sustabdo visada)
+        const minS = Math.min(maxS, o.minSamples || 0);
+        while (pt.samples < maxS && (performance.now() - t0 < maxT || (pt.samples < minS && performance.now() - t0 < maxT * 3))) {
           if (o.signal && o.signal.aborted) throw new Error('abort');
           if (o.stopSignal && o.stopSignal.aborted && pt.samples >= 1) break;
           pt.renderSample();

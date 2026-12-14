@@ -243,8 +243,182 @@ async function scn10(b) {
 }
 
 /* ================= SCN-08 ================= */
+const OVERLAP_FN = () => {
+  const vis = (e) => { if (!e || e.hidden || e.closest('[hidden]')) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return null; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 ? r : null; };
+  const els = [
+    ['aukštai', '#floors'], ['įrankiai', '#dock'], ['mastelis', '.zoomw .zoom'], ['užuomina', '#hint'], ['parinktys', '#opts'], ['mini juosta', '#mini'], ['tuščio plano kortelė', '#empty'],
+    ['3D mygtukai', '#v3 .v3bar'], ['3D', '#v3'], ['planas', '#cv'], ['skydelis', '#panel'], ['pranešimas', '#toast.on'], ['gidas', '#mission'], ['antraštė', '#hdr'],
+  ].map(([n, q]) => { const e = document.querySelector(q); const r = vis(e); return r && (q !== '#hint' || e.textContent.trim()) && (q !== '#opts' || e.innerHTML.trim()) ? { n, q, e, r } : null; }).filter(Boolean);
+  const ov = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  const bad = [];
+  for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
+    const A = els[i], B = els[j];
+    if (A.e.contains(B.e) || B.e.contains(A.e)) continue;
+    // plano elementai yra plano sluoksnyje (#cv) – jie turi būti jo viduje, bet ne ant 3D ar skydelio
+    const inCv = (x) => x.e.closest('#cv') && x.q !== '#cv';
+    if ((inCv(A) && B.q === '#cv') || (inCv(B) && A.q === '#cv')) continue;
+    // pranešimas dedamas plano viršuje (placeToast) – plane jis leistinas, bet ne ant mygtukų ar kortelių
+    if ([A.q, B.q].includes('#toast.on') && [A.q, B.q].includes('#cv')) continue;
+    if ((A.q === '#v3' && B.q === '#v3 .v3bar') || (B.q === '#v3' && A.q === '#v3 .v3bar')) continue;
+    const a = ov(A.r, B.r);
+    if (a > 4) bad.push(`${A.n} ∩ ${B.n} (${Math.round(a)} px²)`);
+  }
+  // plano sluoksnio kortelės – ne už plano ribų (neįlenda po 3D ar skydeliu)
+  const cv = document.querySelector('#cv').getBoundingClientRect();
+  els.filter((x) => x.e.closest('#cv') && x.q !== '#cv').forEach((x) => { if (x.r.right > cv.right + 1 || x.r.left < cv.left - 1 || x.r.bottom > cv.bottom + 1) bad.push(`${x.n} išlenda už plano ribų`); });
+  // skydelio turinys netelpa horizontaliai, viewport'as slenka
+  const pb = document.querySelector('#pb');
+  if (pb.scrollWidth > pb.clientWidth + 2) bad.push(`skydelio turinys platesnis už skydelį (${pb.scrollWidth} > ${pb.clientWidth})`);
+  if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('puslapis slenka horizontaliai');
+  // mygtukai skydelyje neužlenda vienas ant kito
+  const btns = [...pb.querySelectorAll('button')].map((e) => ({ e, r: vis(e) })).filter((x) => x.r && x.r.bottom > 0 && x.r.top < innerHeight);
+  let bb = 0;
+  for (let i = 0; i < btns.length && bb < 3; i++) for (let j = i + 1; j < btns.length; j++) { if (btns[i].e.contains(btns[j].e) || btns[j].e.contains(btns[i].e)) continue; if (ov(btns[i].r, btns[j].r) > 6) { bad.push(`skydelio mygtukai dengiasi: „${btns[i].e.textContent.trim().slice(0, 24)}“ ir „${btns[j].e.textContent.trim().slice(0, 24)}“`); bb++; break; } }
+  return { n: els.length, bad };
+};
+
 async function scn08(b) {
-  // implemented below
+  const VP = { width: 1440, height: 900 };
+  const { ctx, pg, errs } = await openApp(b, VP);
+  const H = helpers(pg);
+  const t0 = Date.now();
+  let actions = 0;
+  const log = [], ui = [], checks = [];
+  const act = (w) => { actions++; log.push(w); };
+  const chk = (name, ok, info) => { checks.push({ name, ok: !!ok, info }); console.log('  ' + (ok ? 'OK ' : 'NE ') + name + (info ? ' – ' + info : '')); };
+  const overlap = async (where) => { await pg.waitForTimeout(250); const r = await pg.evaluate(OVERLAP_FN); ui.push({ where, n: r.n, bad: r.bad }); if (r.bad.length) console.log('  UI dengiasi (' + where + '):', r.bad.join('; ')); };
+  const norms = () => pg.evaluate(() => N.Norms.check(N.App.p).map((f) => ({ sev: f.severity, k: f.kind || f.cat || f.id, title: f.title, text: f.text, fix: f.fix, room: f.roomId ? (N.App.p.rooms.find((r) => r.id === f.roomId) || {}).name : null })));
+  const V = [-150, -150, 1010, 830];
+  const room = async (a, c, fixType) => {
+    await H.fitView(...V); await H.tool('room'); act('Įrankis „Kambarys“'); await H.drag(a, c); act('Kambarys tempiant'); await pg.waitForTimeout(250);
+    const got = await pg.evaluate(() => { const r = N.App.selObj(); return r ? { id: r.id, type: r.type, name: r.name } : null; });
+    if (fixType && got && got.type !== fixType) { await H.click(`#pb [data-settype="${fixType}"]`); act(`Tipas „${fixType}“ (atspėta: ${got.type})`); }
+    return got;
+  };
+
+  await H.click('#start [data-act="newblank"]'); act('Tuščias projektas'); await pg.waitForTimeout(600);
+  await overlap('tuščias planas');
+  // 1. Kambariai („Pagal dydį“ – tipas parenkamas automatiškai; naujokas pataiso, jei atspėta ne taip)
+  const guesses = [];
+  guesses.push(['Svetainė 5,2×4,2 m', await room([0, 0], [520, 420], 'living')]);
+  await overlap('kambarys pažymėtas');
+  guesses.push(['Virtuvė 3,4×3 m', await room([520, 0], [860, 300], 'kitchen')]);
+  guesses.push(['Miegamasis 3,4×2,6 m (per mažas)', await room([520, 300], [860, 560], 'bedroom')]);
+  guesses.push(['WC 1,7×2,6 m', await room([0, 420], [170, 680], 'wc')]);
+  guesses.push(['Prieškambaris 3,5×2,6 m', await room([170, 420], [520, 680], 'hall')]);
+  let nf = await norms();
+  const has = (list, re, room) => list.find((f) => re.test(f.title) && (!room || f.room === room));
+  chk('Normos: „Nėra lango“ svetainei, virtuvei, miegamajam', ['Svetainė', 'Virtuvė', 'Miegamasis'].every((r) => has(nf, /^Nėra lango/, r)), nf.filter((f) => /^Nėra lango/.test(f.title)).map((f) => f.title).join('; '));
+  chk('Normos: „Nėra vonios“ (tik WC be dušo)', has(nf, /^Nėra vonios/), (has(nf, /^Nėra vonios/) || {}).fix);
+  const small = has(nf, /^Maža patalpa/, 'Miegamasis');
+  chk('Normos: maža patalpa – miegamasis < 9 m²', small && /9 m²/.test(small.text), small && small.text);
+  chk('Normos: WC (4,4 m²) ir virtuvė (10,2 m²) – ne per maži', !has(nf, /^Maža patalpa/, 'WC') && !has(nf, /^Maža patalpa/, 'Virtuvė'));
+  // pranešimas matomas ir pažymėto kambario skydelyje
+  await H.tool('select'); await H.clickAt(690, 430); act('Pažymi miegamąjį');
+  const roomInfo = await pg.evaluate(() => document.querySelector('#pb').innerText);
+  chk('Kambario skydelyje – normų pranešimas apie plotą', /9 m²|9,0 m²/.test(roomInfo) || /Maža/.test(roomInfo), roomInfo.split('\n').filter((l) => /m²/.test(l)).slice(0, 3).join(' / '));
+  await pg.screenshot({ path: path.join(OUT, 'scn08-1-normos-kambarys.png') });
+  await overlap('miegamasis pažymėtas, normų pranešimai');
+  // pataiso dydį skydelyje
+  await H.fill('#f-rh', 380); act('Miegamojo ilgis 380 cm (skydelyje)'); await H.esc();
+  nf = await norms();
+  chk('Padidinus miegamąjį (3,4×3,8 m) įspėjimo nebelieka', !has(nf, /^Maža patalpa/, 'Miegamasis'));
+  // 2. Durys ir langai
+  await H.fitView(...V); await H.tool('door'); act('Įrankis „Durys“');
+  for (const [x, y, w] of [[345, 680, 'lauko'], [345, 420, 'svetainė'], [170, 550, 'WC'], [520, 560, 'miegamasis'], [520, 150, 'virtuvė']]) { await H.clickAt(x, y); act('Durys: ' + w); await pg.waitForTimeout(150); }
+  await overlap('durų įrankis');
+  await H.tool('window'); act('Įrankis „Langas“');
+  for (const [x, y, w] of [[260, 0, 'svetainė'], [690, 0, 'virtuvė'], [860, 500, 'miegamasis']]) { await H.clickAt(x, y); act('Langas: ' + w); await pg.waitForTimeout(150); }
+  nf = await norms();
+  const light1 = nf.filter((f) => /šviesos/.test(f.title));
+  chk('Normos: langų ir grindų santykis – svetainei vieno lango per mažai', has(nf, /šviesos/, 'Svetainė'), light1.map((f) => f.title + ': ' + f.text + ' → ' + f.fix).join(' | '));
+  await pg.screenshot({ path: path.join(OUT, 'scn08-2-langai.png') });
+  // naujokas daro, ką sako patarimas: antras langas svetainėje, platesnis miegamojo langas
+  await H.fitView(...V); await H.clickAt(0, 210); act('Antras langas svetainėje');
+  await H.esc(); await H.tool('select'); await H.clickAt(860, 500); act('Pažymi miegamojo langą');
+  if (await pg.isVisible('#f-ow')) { await H.fill('#f-ow', 150); act('Lango plotis 150 cm'); await H.esc(); }
+  nf = await norms();
+  chk('Pataisius langus šviesos pranešimų nebelieka', !nf.some((f) => /šviesos|Nėra lango/.test(f.title)), nf.filter((f) => /šviesos|lango/.test(f.title)).map((f) => f.title).join('; '));
+  // 3. Dušas WC
+  await H.fitView(...V); await H.tool('furniture'); act('Įrankis „Baldai“');
+  if (!(await pg.isVisible('#pb [data-cat="shower"]'))) { await H.click('#pb [data-cg="Vonia"]'); act('Grupė „Vonia“'); }
+  await H.click('#pb [data-cat="shower"]'); act("Dušo zona"); await H.clickAt(85, 620); act('Padeda WC'); await H.esc(2);
+  nf = await norms();
+  chk('Pridėjus dušą „Nėra vonios“ nebelieka', !has(nf, /^Nėra vonios/), (has(nf, /^Nėra vonios/) || {}).title);
+  await overlap('baldų katalogas');
+  // 4. Plotai, stogas, sąmata
+  const st = await pg.evaluate(() => {
+    const p = N.App.p, e = N.estimate(p), A = N.Norms.areas(p);
+    let roofMeshes = 0; N.App.v3.root.traverse((o) => { if (o.isMesh && o.userData && o.userData.part === 'roof') roofMeshes++; });
+    const roofSt = e.stages.find((s) => s.key === 'roof');
+    return { rooms: p.rooms.map((r) => r.type + ' ' + (N.roomNetArea(p, r)).toFixed(1)), net: e.net, gross: e.gross, total: e.total, perM2: e.total / e.net, roof: p.roof.type, roofCost: roofSt ? roofSt.cost : 0, roofMeshes, levels: p.levels.length, lines: e.lines.length };
+  });
+  chk('Namas ~50–60 m², 1 aukštas, 2 kambariai + WC + virtuvė', st.levels === 1 && st.gross >= 50 && st.gross <= 66 && st.net >= 45, `naudingasis ${st.net.toFixed(1)} m², bendras ${st.gross.toFixed(1)} m²; ${st.rooms.join(', ')}`);
+  chk('Stogas sukurtas automatiškai (3D ir sąmatoje)', st.roofMeshes > 0 && st.roofCost > 0, `tipas ${st.roof}, ${st.roofMeshes} 3D dalys, stogas ${Math.round(st.roofCost)} T`);
+  await H.click('#steps [data-step="cost"]'); act('Atidaro „Sąmata“'); await pg.waitForTimeout(800);
+  const costUi = await pg.evaluate(() => { const t = document.querySelector('#pb').innerText; const m = t.match(/([\d  ]+)\s*T už naudingojo ploto m²/); return { perM2: m ? +m[1].replace(/\D/g, '') : null, cls: (t.match(/Energinė klasė ([A-G+]+)/) || [])[1], txt: t.slice(0, 400) }; });
+  chk('Sąmata už m² – protinga (1 100–3 500 T/m²)', st.perM2 >= 1100 && st.perM2 <= 3500 && costUi.perM2 && Math.abs(costUi.perM2 - st.perM2) < 2, `${Math.round(st.total).toLocaleString('lt')} T / ${st.net.toFixed(1)} m² = ${Math.round(st.perM2)} T/m² (skydelyje ${costUi.perM2})`);
+  await pg.screenshot({ path: path.join(OUT, 'scn08-3-samata.png') });
+  await overlap('sąmata');
+  // 5. A++
+  const en0 = await pg.evaluate(() => { const e = N.Norms.energy(N.App.p); return { cls: e.cls, passA: e.passA, blocks: e.blocks }; });
+  nf = await norms();
+  const enF = has(nf, /^Energinė klasė/);
+  chk('A++ patikra: klasė rodoma, jei ne A++ – klaida su paaiškinimu', costUi.cls === en0.cls && (en0.passA ? !enF : enF && /A\+\+/.test(enF.text)), `klasė ${en0.cls}${enF ? ': ' + enF.text.slice(0, 160) : ''}`);
+  await H.click('#pb [data-act="norms"]'); act('„Normos ir energija“ → Plačiau'); await pg.waitForTimeout(500);
+  await overlap('normų skydelis');
+  await pg.screenshot({ path: path.join(OUT, 'scn08-4-normos.png') });
+  const applied = [];
+  for (let i = 0; i < 8; i++) {
+    const e = await pg.evaluate(() => N.Norms.energy(N.App.p));
+    if (e.passA) break;
+    const b1 = await pg.evaluate(() => { const bs = [...document.querySelectorAll('#pb [data-nimp]')]; const imp = N.Norms.improve(N.App.p); const best = imp.find((x) => x.to === 'A++') || imp.find((x) => x.gain > 0) || imp[0]; return best ? { key: best.key, name: best.name, vis: bs.some((b) => b.dataset.nimp === best.key) } : null; });
+    if (!b1 || !b1.vis) break;
+    await pg.click(`#pb [data-nimp="${b1.key}"]`); act('Taikyti: ' + b1.name); applied.push(b1.name); await pg.waitForTimeout(500);
+  }
+  const en1 = await pg.evaluate(() => { const e = N.Norms.energy(N.App.p); return { cls: e.cls, passA: e.passA }; });
+  nf = await norms();
+  chk('A++ pasiekiama mygtukais „Taikyti“, klaida dingsta', en1.passA && !has(nf, /^Energinė klasė/), `${en0.cls} → ${en1.cls} (${applied.join('; ') || 'nieko netaikyta'})`);
+  const st2 = await pg.evaluate(() => { const e = N.estimate(N.App.p); return { total: e.total, perM2: e.total / e.net }; });
+  chk('Po A++ patobulinimų sąmata už m² vis dar protinga', st2.perM2 >= 1100 && st2.perM2 <= 3800, `${Math.round(st2.perM2)} T/m² (+${Math.round(st2.total - st.total).toLocaleString('lt')} T)`);
+  const rest = nf.filter((f) => f.sev === 'klaida');
+  chk('Galutiniame projekte normų klaidų nėra', !rest.length, rest.map((f) => f.title).join('; '));
+  const allMsgs = nf.map((f) => `[${f.sev}] ${f.title} — ${f.text} → ${f.fix}`);
+  // Pranešimai: lietuviški, su skaičiais ir patarimu
+  const sensible = (await pg.evaluate(() => N.Norms.check(N.App.p))).every((f) => f.title && f.text && f.fix && !/undefined|NaN|null/.test(f.title + f.text + f.fix));
+  chk('Visi normų pranešimai turi pavadinimą, paaiškinimą ir patarimą (be undefined/NaN)', sensible);
+  await H.click('#pb [data-act="normsback"]'); await pg.waitForTimeout(300);
+  // 6. kiti skirsniai – UI dengimasis
+  await H.click('#steps [data-step="ext"]'); act('„Išorė ir aplinka“'); await pg.waitForTimeout(600);
+  await overlap('išorė – sklypas');
+  if (await pg.isVisible('#pb [data-extab="roof"]')) { await H.click('#pb [data-extab="roof"]'); await overlap('išorė – stogas'); }
+  await H.click('#steps [data-step="finish"]'); act('„Apdaila“'); await pg.waitForTimeout(600);
+  await overlap('apdaila');
+  await H.click('#steps [data-step="plan"]'); await pg.waitForTimeout(600);
+  await pg.screenshot({ path: path.join(OUT, 'scn08-5-planas.png') });
+  await overlap('planas (pabaiga)');
+  for (const vp of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
+    await pg.setViewportSize(vp); await pg.waitForTimeout(700);
+    await overlap(`planas ${vp.width}×${vp.height}`);
+    await H.click('#steps [data-step="cost"]'); await pg.waitForTimeout(600);
+    await overlap(`sąmata ${vp.width}×${vp.height}`);
+    if (vp.width === 1280) await pg.screenshot({ path: path.join(OUT, 'scn08-6-1280.png') });
+    await H.click('#steps [data-step="plan"]'); await pg.waitForTimeout(400);
+  }
+  await ctx.close();
+  for (const vp of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) { // tuščias planas mažesniame ekrane: kortelė „Nubraižykite pirmą kambarį“ ir įrankiai
+    const o = await openApp(b, vp);
+    await o.pg.click('#start [data-act="newblank"]'); await o.pg.waitForTimeout(900);
+    const r = await o.pg.evaluate(OVERLAP_FN); ui.push({ where: `tuščias planas ${vp.width}×${vp.height}`, n: r.n, bad: r.bad }); if (r.bad.length) console.log('  UI dengiasi (tuščias planas ' + vp.width + '):', r.bad.join('; '));
+    if (vp.width === 1280) await o.pg.screenshot({ path: path.join(OUT, 'scn08-7-tuscias-1280.png') });
+    errs.push(...o.errs); await o.ctx.close();
+  }
+  const uiBad = ui.filter((u) => u.bad.length);
+  chk('UI elementai nesidengia (' + ui.length + ' būsenos)', !uiBad.length, uiBad.map((u) => u.where + ': ' + u.bad.join(', ')).join(' | '));
+  chk('Konsolėje klaidų nėra', !errs.length, errs.slice(0, 3).join(' | '));
+  const res = { ok: checks.every((c) => c.ok), checks, ui, guesses, actions, log, est: st, est2: st2, energy: [en0, en1], applied, msgs: allMsgs, light1, errs: errs.slice(), ms: Date.now() - t0 };
+  REPORT.scn08 = res;
+  console.log('SCN-08:', res.ok ? 'OK' : 'NEPAVYKO', `${actions} veiksmai, ${checks.filter((c) => c.ok).length}/${checks.length} patikrų, ${(res.ms / 1000).toFixed(0)} s`);
 }
 
 (async () => {

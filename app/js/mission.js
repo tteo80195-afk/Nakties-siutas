@@ -116,7 +116,7 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
     try {
       if (s.id === 'start') { if (!st.chosen) A().showStart(true, 'templates'); }
       else if (s.auto) s.auto();
-      else if (s.open && s.id !== 'pdf') s.open[1]();
+      else if (s.open) s.open[1]();
     } catch (e) { console.error('mission', e); }
     setTimeout(() => { tick(); place(); }, 120);
   }

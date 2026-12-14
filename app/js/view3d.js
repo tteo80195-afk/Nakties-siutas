@@ -5236,6 +5236,55 @@
       .replace(key, '{ float mx = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)); if (mx > ptMaxRad) gl_FragColor.rgb *= ptMaxRad / mx; }\n' + key);
     m.needsUpdate = true;
   }
+  /** Šviesos šaltinio parinkimas pagal galią ÷ atstumą² (pusė tikimybės – tolygiai, kad nė vienas šaltinis neliktų nepaimtas),
+      vietoje bibliotekos tolygaus parinkimo. Daug silpnų lempų naktį → kur kas mažiau triukšmo. Iki 16 šaltinių. */
+  function ptPatchLightPick(pt) {
+    const m = pt._pathTracer && pt._pathTracer.material;
+    if (!m || !m.fragmentShader || m.fragmentShader.includes('randomLightSampleU')) return false;
+    let fs = m.fragmentShader;
+    const head = 'LightRecord randomLightSample( sampler2D lights, sampler2DArray iesProfiles, uint lightCount, vec3 rayOrigin, vec3 ruv ) {';
+    const pick = /uint l = uint\( ruv\.x \* float\( lightCount \) \);/;
+    const i0 = fs.indexOf(head);
+    if (i0 < 0 || !pick.test(fs.slice(i0, i0 + 400))) return false;
+    const iArea = fs.indexOf('result = randomAreaLightSample', i0);
+    const iRet = fs.indexOf('return result;', iArea);
+    const iEnd = fs.indexOf('}', iRet) + 1;
+    if (iArea < 0 || iRet < 0 || iEnd <= 0) return false;
+    let fn = fs.slice(i0, iEnd);
+    fn = fn.replace(head, 'LightRecord randomLightSampleU( sampler2D lights, sampler2DArray iesProfiles, uint lightCount, vec3 rayOrigin, vec3 ruv, uint ptL ) {').replace(pick, 'uint l = ptL;');
+    const add = `
+	LightRecord randomLightSample( sampler2D lights, sampler2DArray iesProfiles, uint lightCount, vec3 rayOrigin, vec3 ruv ) {
+		uint l = min( uint( ruv.x * float( lightCount ) ), lightCount - 1u );
+		float pSel = 1.0 / float( lightCount );
+		if ( lightCount > 1u && lightCount <= 16u ) {
+			float w[ 16 ]; float sum = 0.0;
+			for ( uint k = 0u; k < 16u; k ++ ) {
+				if ( k >= lightCount ) break;
+				Light lk = readLightInfo( lights, k );
+				vec3 dd = lk.position - rayOrigin;
+				float wk = lk.intensity * dot( lk.color, vec3( 0.2126, 0.7152, 0.0722 ) ) / ( lk.type == DIR_LIGHT_TYPE ? 1.0 : max( dot( dd, dd ), 0.25 ) );
+				w[ int( k ) ] = wk; sum += wk;
+			}
+			if ( sum > 0.0 ) {
+				float acc = 0.0; float u = 1.0 / float( lightCount );
+				for ( uint k = 0u; k < 16u; k ++ ) {
+					if ( k >= lightCount ) break;
+					float pk = 0.5 * u + 0.5 * w[ int( k ) ] / sum;
+					l = k; pSel = pk; acc += pk;
+					if ( ruv.x < acc ) break;
+				}
+			}
+		}
+		LightRecord r = randomLightSampleU( lights, iesProfiles, lightCount, rayOrigin, ruv, l );
+		// biblioteka daro prielaidą, kad tikimybė = 1 / šaltinių skaičius – pataisome
+		r.pdf *= pSel * float( lightCount );
+		return r;
+	}
+`;
+    m.fragmentShader = fs.slice(0, i0) + fn + add + fs.slice(iEnd);
+    m.needsUpdate = true;
+    return true;
+  }
 
   /* ================= Scenos surinkimas ================= */
   function safe(fn, what) { try { fn(); } catch (e) { console.error('3D: ' + what, e); } }
@@ -6720,6 +6769,7 @@
         pt._pathTracer.material.setDefine('RANDOM_TYPE', o.randomType != null ? o.randomType : 0);
         // vieno mėginio spinduliuotės riba – pavieniai labai šviesūs taškai nebeatsiranda (e-pt.js)
         ptPatchClamp(pt, o.maxRadiance != null ? o.maxRadiance : walk || n > 0.3 ? 6 : 40);
+        if (o.lightPick !== false) ptPatchLightPick(pt);
         pt.tiles.set(W * H > 3e6 ? 3 : 2, W * H > 3e6 ? 3 : 2);
         pt._pathTracer.setSize(W, H);
         pt.setScene(this.scene, cam);
@@ -6776,7 +6826,10 @@
         const canvasSize = r.getSize(new T.Vector2());
         const syncPx = new Float32Array(4);
         const captured = new Set();
-        while (pt.samples < maxS && performance.now() - t0 < maxT) {
+        // minSamples: interjerui ne mažiau kaip 32 mėginiai (su triukšmo šalinimu tada nebelieka dėmių), net jei viršytas laiko biudžetas
+        // (bet ne ilgiau kaip 3× biudžeto; „Baigti dabar“ sustabdo visada)
+        const minS = Math.min(maxS, o.minSamples || 0);
+        while (pt.samples < maxS && (performance.now() - t0 < maxT || (pt.samples < minS && performance.now() - t0 < maxT * 3))) {
           if (o.signal && o.signal.aborted) throw new Error('abort');
           if (o.stopSignal && o.stopSignal.aborted && pt.samples >= 1) break;
           pt.renderSample();

@@ -1,0 +1,217 @@
+{
+ "data": {
+  "todo": 98
+ },
+ "P": {
+  "curing": {
+   "cases": 1152,
+   "viol": [],
+   "nviol": 0
+  },
+  "screed": {
+   "cases": 144,
+   "viol": 0,
+   "d4": 28,
+   "d5": 42,
+   "d6": 56
+  },
+  "novApr": {
+   "cases": 402,
+   "viol": [],
+   "nviol": 0,
+   "meanApr": 412,
+   "meanNov": 546
+  },
+  "winter": {
+   "no": 422,
+   "yes": 293,
+   "costNo": 194446,
+   "costYes": 195110
+  },
+  "mc": [
+   {
+    "system": "frame",
+    "m": 0,
+    "first": 13,
+    "med": 31,
+    "max": 38,
+    "p50": 306,
+    "p90": 337,
+    "c50": 191933,
+    "c90": 199519,
+    "ok": true
+   },
+   {
+    "system": "frame",
+    "m": 3,
+    "first": 16,
+    "med": 25,
+    "max": 35,
+    "p50": 232,
+    "p90": 262,
+    "c50": 191154,
+    "c90": 193280,
+    "ok": true
+   },
+   {
+    "system": "frame",
+    "m": 6,
+    "first": 9,
+    "med": 21,
+    "max": 29,
+    "p50": 234,
+    "p90": 300,
+    "c50": 193630,
+    "c90": 195650,
+    "ok": true
+   },
+   {
+    "system": "frame",
+    "m": 10,
+    "first": 22,
+    "med": 32,
+    "max": 37,
+    "p50": 368,
+    "p90": 401,
+    "c50": 192581,
+    "c90": 198530,
+    "ok": true
+   },
+   {
+    "system": "masonry",
+    "m": 0,
+    "first": 13,
+    "med": 15,
+    "max": 42,
+    "p50": 403,
+    "p90": 433,
+    "c50": 195708,
+    "c90": 204019,
+    "ok": true
+   },
+   {
+    "system": "masonry",
+    "m": 3,
+    "first": 13,
+    "med": 16,
+    "max": 19,
+    "p50": 330,
+    "p90": 366,
+    "c50": 195482,
+    "c90": 197973,
+    "ok": true
+   },
+   {
+    "system": "masonry",
+    "m": 6,
+    "first": 18,
+    "med": 21,
+    "max": 23,
+    "p50": 350,
+    "p90": 385,
+    "c50": 196735,
+    "c90": 199534,
+    "ok": true
+   },
+   {
+    "system": "masonry",
+    "m": 10,
+    "first": 16,
+    "med": 18,
+    "max": 24,
+    "p50": 465,
+    "p90": 499,
+    "c50": 196407,
+    "c90": 204121,
+    "ok": true
+   }
+  ],
+  "pay": [
+   {
+    "system": "frame",
+    "mapped": 187772,
+    "total": 187772,
+    "pct": 99.99999999999996,
+    "shares": 100,
+    "extraNotInEst": 1878
+   },
+   {
+    "system": "masonry",
+    "mapped": 187772,
+    "total": 187772,
+    "pct": 99.99999999999993,
+    "shares": 100,
+    "extraNotInEst": 1878
+   }
+  ],
+  "sys": {
+   "frame": "frame:K01",
+   "masonry": "masonry:M01",
+   "scale260": 1.7411011265922482,
+   "scale130": 1,
+   "k10_260": 52.23303379776745
+  },
+  "legacy": {
+   "n": 10,
+   "total": 91,
+   "keys": "prep,found,shell,roof,openings,mep,facade,interior,furniture,landscape",
+   "shape": true,
+   "gantt": true,
+   "cash": true,
+   "sumCost": 187773,
+   "estTotal": 187772
+  },
+  "season": {
+   "coldStarts": 0,
+   "m02start": 156,
+   "m02month": 4
+  }
+ },
+ "ui": {
+  "ui1": {
+   "mc": true,
+   "p50": "2028 vas. 8 d.",
+   "p90": "2028 kov. 9 d.",
+   "ms": 72.4,
+   "mits": 11,
+   "prl": 37,
+   "gantt": true,
+   "cash": true,
+   "screed": 5
+  },
+  "before": 421,
+  "after": {
+   "p50": 337,
+   "on": true,
+   "checked": true,
+   "rev": 6
+  },
+  "run1": {
+   "model": 2,
+   "day": 12.6,
+   "speed": 20,
+   "st": "running",
+   "locked": true,
+   "clock": "12 diena"
+  },
+  "fin": {
+   "st": "done",
+   "ticks": 94,
+   "day": 225,
+   "total": 225,
+   "spent": 194862,
+   "log": 6,
+   "paid": 13,
+   "n": 13,
+   "h2": "Namas pastatytas",
+   "locked": false,
+   "wallet": 805138,
+   "cost": 194862
+  },
+  "leg": {
+   "st": "done",
+   "html": true,
+   "ticks": 1162
+  }
+ }
+}

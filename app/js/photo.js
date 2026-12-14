@@ -283,7 +283,7 @@
       try {
         await sleep(30);
         url = await v.renderPathTraced({
-          w: o.w, h: o.h, preset: o.preset, maxSamples: 1200, maxSeconds, denoise: o.denoise !== false, signal: pr.signal, stopSignal: pr.stopSignal,
+          w: o.w, h: o.h, preset: o.preset, maxSamples: 1200, maxSeconds, minSamples: v.mode === 'walk' ? 32 : 16, denoise: o.denoise !== false, signal: pr.signal, stopSignal: pr.stopSignal,
           onProgress: (q) => {
             const t = Math.round(q.seconds || 0);
             if (q.phase === 'scene' || q.phase === 'compile' || !q.samples) return pr.set(0.02, q.phase === 'scene' ? 'Ruošiama scena' : 'Ruošiami šešėliai ir atspindžiai…');

@@ -75,7 +75,7 @@ const srv = http.createServer((q, s) => {
   fs.writeFileSync(path.join(OUT, 'zenklai.json'), JSON.stringify(per, null, 1));
 
   /* ---------- 3. Paaiškinimas ---------- */
-  await pg.evaluate(() => { const d = document.querySelector('#dlg'); if (d.open) d.close(); N.Glossary.SECTIONS['Išorė ir aplinka › Sklypas'].open(); });
+  await pg.evaluate(() => { const d = document.querySelector('#dlg'); if (d.open) d.close(); const w = document.querySelector('#drw'); if (w && !w.hidden) N.DrawingsUI.close(); N.Glossary.SECTIONS['Išorė ir aplinka › Sklypas'].open(); });
   await W(700);
   const q = await pg.$('#pb .gq[data-g="G01"]');
   await q.scrollIntoViewIfNeeded(); await q.hover(); await W(150);
@@ -148,32 +148,35 @@ const srv = http.createServer((q, s) => {
   };
   const rows = [];
   let live = true;
+  // laukiama būsenos (kompiuteris gali būti apkrautas): iki 8 s
+  const until = async (pred) => { let g = await G(); for (let n = 0; n < 40 && !pred(g); n++) { await p2.waitForTimeout(200); g = await G(); } return g; };
   for (let k = 0; k < 10; k++) {
-    await p2.waitForTimeout(400);
-    const g = await G();
+    let g = await until((x) => x.i !== k - 1 || x.i == null);
+    g = await until((x) => x.i !== k || (OPEN[x.id] && OPEN[x.id](x) && x.focus !== 'BODY'));
     live = live && g.live;
     const row = { k: k + 1, id: g.id, title: g.title, opened: !!(OPEN[g.id] && OPEN[g.id](g)), focus: g.focus };
     if (g.i !== k) { rows.push(Object.assign(row, { err: `žingsnis ${g.i}, laukta ${k}` })); break; }
     if (k === 0) await p2.screenshot({ path: path.join(OUT, 'gidas-1.png') });
-    if (g.id === 'start') { // pasirinkimas: „Tuščias lapas“
+    if (g.id === 'start') { // pasirinkimas: „Tuščias lapas“ (fokusas – ant jo)
       row.wait = g.okDis === true;
-      await press('Enter', 1400); // fokusas – ant „Tuščias lapas“
+      await press('Enter', 200);
     } else if (['walls', 'rooms', 'openings'].includes(g.id)) {
       row.wait = g.okDis === true && g.focus === 'demo';
       const before = { rooms: g.rooms, ops: g.ops };
-      await press('Enter', 1900); // „Parodyk už mane“
-      const g2 = await G();
+      await press('Enter', 200); // „Parodyk už mane“
+      const g2 = await until((x) => x.okDis === false && x.focus === 'ok');
       row.demo = g.id === 'walls' ? g2.rooms > before.rooms : g.id === 'rooms' ? g2.sel === 'room' : g2.ops > before.ops;
       row.enabled = g2.okDis === false && g2.focus === 'ok';
       if (g.id === 'walls') await p2.screenshot({ path: path.join(OUT, 'gidas-4-parodyk.png') });
-      await press('Enter', 700);
+      await press('Enter', 200);
     } else {
       if (g.id === 'roof') await p2.screenshot({ path: path.join(OUT, 'gidas-7.png') });
-      await press('Enter', 700);
+      await press('Enter', 200);
     }
     rows.push(row);
   }
-  rows.forEach((r) => console.log(`     ${r.k}. ${r.id} „${r.title}“ – skiltis atidaryta: ${r.opened ? 'taip' : 'NE'}${r.wait != null ? `, laukia veiksmo: ${r.wait ? 'taip' : 'NE'}` : ''}${r.demo != null ? `, „Parodyk už mane“: ${r.demo ? 'atliko' : 'NE'}, „Toliau“ aktyvus: ${r.enabled ? 'taip' : 'NE'}` : ''}${r.err ? ' – ' + r.err : ''}`));
+  await until((x) => x.i == null || x.i >= 10);
+  rows.forEach((r) => console.log(`     ${r.k}. ${r.id} „${r.title}“ – skiltis atidaryta: ${r.opened ? "taip" : "NE"} [${r.focus}]${r.wait != null ? `, laukia veiksmo: ${r.wait ? 'taip' : 'NE'}` : ''}${r.demo != null ? `, „Parodyk už mane“: ${r.demo ? 'atliko' : 'NE'}, „Toliau“ aktyvus: ${r.enabled ? 'taip' : 'NE'}` : ''}${r.err ? ' – ' + r.err : ''}`));
   ok(rows.length === 10 && rows.every((r) => r.opened && !r.err), 'kiekvienas iš 10 žingsnių pats atidarė savo skiltį');
   const dm = rows.filter((r) => r.demo != null);
   ok(dm.length === 3 && dm.every((r) => r.wait && r.demo && r.enabled), '4–6 žingsniai laukia veiksmo, „Parodyk už mane“ jį atlieka, tada „Toliau“ aktyvus');

@@ -147,6 +147,9 @@
     const [a, b] = sideSeg(r, side);
     const pt = alongPt(a, b, o.at != null ? o.at : 'c', w, 45);
     const op = { id: N.uid('o'), level: r.level, kind: 'window', x: pt[0], y: pt[1], w, h, sill: o.sill != null ? o.sill : pr.sill, style: o.style || pr.style, frame: o.frame || TH.frame, color: o.color || TH.frameColor };
+    // STR 2.02.12:2026 35.1 p.: viršutiniuose aukštuose palangė ≥ 0,9 m, o langams iki grindų – aptvaras (prancūziškas balkonas)
+    if (r.level >= 1 && o.sill == null && op.sill > 0 && op.sill < 90) { op.h -= 90 - op.sill; op.sill = 90; }
+    if (r.level >= 1 && op.sill < 50) op.guard = true;
     P.openings.push(op);
     return op;
   }

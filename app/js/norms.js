@@ -37,6 +37,7 @@
     extDoorW: 100, // cm, nominalus įėjimo durų plotis (~0,9 m laisvas)
     intDoorW: 80, // cm, gyvenamųjų kambarių durys
     stairW: 90, stairWErr: 80, stairRise: 20, stairGoing: 25, // cm; pakopa ≤ 20 cm, gylis ≥ 25 cm (STR 2.02.09:2005 47.4 p.)
+    doorH: 200, garageGateW: 230, guardSill: 90, guardDrop: 150, // STR 2.02.12:2026 35.6, 59, 35.1 p.
     stairStep: [60, 65], // cm, 2h + b – patogaus žingsnio taisyklė (STR 2.02.01:2004 11 lentelė: p = 0,65 − 2h; vienbučiams – rekomendacija)
     siteDist: 300, siteDistK: 0.5, // cm iki sklypo ribos be kaimyno sutikimo; aukštesniems nei 8,5 m – +0,5 m kiekvienam metrui (STR 2.02.12:2026 10 p.)
     heightTip: 850, // cm, dažna detaliųjų planų riba
@@ -399,11 +400,11 @@
         const cnt = a - low;
         // STR 2.02.12:2026 1 lentelė mansardiniam aukštui netaikoma
         if (minA && !(attic && strRoom) && cnt < minA - 0.05) add('įspėjimas', 'area', 'Maža patalpa: ' + roomName(r),
-          `${tnm} ${strRoom ? 'turi būti' : 'rekomenduojama'} ne mažesnė kaip ${f1(minA)} m², dabar ${f1(cnt)} m²${low > 0.005 ? ' (be dalies, žemesnės nei 1,6 m)' : ''}.`,
+          `${tnm}: plotas ${strRoom ? 'turi būti' : 'rekomenduojamas'} ne mažesnis kaip ${f1(minA)} m², dabar ${f1(cnt)} m²${low > 0.005 ? ' (be dalies, žemesnės nei 1,6 m)' : ''}.`,
           'Padidinkite patalpą: patraukite sieną pele.', r.level, r.id, { val: f1(cnt) + ' m²', lim: '≥ ' + f1(minA) + ' m²' });
         const minW = R.minWidth[r.type];
         if (minW && !(attic && strRoom) && w < minW - 2) add('įspėjimas', 'width', 'Siaura patalpa: ' + roomName(r),
-          `${tnm} ${strRoom ? 'turi būti' : 'rekomenduojama'} ne siauresnė kaip ${f1(minW / 100)} m, dabar ~${f1(w / 100)} m.`,
+          `${tnm}: plotis ${strRoom ? 'turi būti' : 'rekomenduojamas'} ne mažesnis kaip ${f1(minW / 100)} m, dabar ~${f1(w / 100)} m.`,
           'Patraukite sieną, kad patalpa būtų platesnė.', r.level, r.id, { val: '~' + f1(w / 100) + ' m', lim: '≥ ' + f1(minW / 100) + ' m' });
         // natūrali šviesa
         const ops = roomOpenings(p, r);
@@ -451,6 +452,11 @@
         const dt = N.DOOR_TYPES[x.o.type] || {};
         const rs = x.rooms;
         if (x.ext && rs[0]) {
+          // STR 2.02.12:2026 35.6 p. (STR 2.02.09:2005 47.12 p.): bekliūtis durų aukštis ≥ 2 m; 59 p.: garažo vartai ≥ 2,3 m pločio
+          if (dt.style !== 'garage' && x.o.h < R.doorH) add('įspėjimas', 'doorh', 'Per žemos lauko durys: ' + roomName(rs[0]), `Lauko durų aukštis ${x.o.h} cm. Bekliūtis durų aukštis turi būti ne mažesnis kaip 2 m.`, `Padidinkite durų aukštį iki ${R.doorH + 10} cm.`, li, rs[0].id,
+            { val: x.o.h + ' cm', lim: '≥ ' + R.doorH + ' cm', fx: { k: 'doorh', id: x.o.id, h: R.doorH + 10 } });
+          if (dt.style === 'garage' && x.o.w < R.garageGateW) add('įspėjimas', 'garagegate', 'Siauri garažo vartai', `Garažo vartų plotis ${x.o.w} cm, o turi būti ne mažesnis kaip 2,3 m.`, `Padidinkite vartų plotį iki ${R.garageGateW + 20} cm.`, li, rs[0].id,
+            { val: x.o.w + ' cm', lim: '≥ ' + R.garageGateW + ' cm', fx: { k: 'doorw', id: x.o.id, w: R.garageGateW + 20 } });
           if (dt.style !== 'garage' && rs[0].type !== 'garage' && x.o.w < R.extDoorW && li === 0 && classOf(rs[0]) !== 'neg') {
             const clear = x.o.w - 10, bad = clear < 85;
             add(bad ? 'įspėjimas' : 'patarimas', 'doorw', 'Siauros lauko durys: ' + roomName(rs[0]), `Lauko durų plotis ${x.o.w} cm – laisvas praėjimas apie ${clear} cm. ${bad ? 'Bekliūtis durų plotis turi būti ne mažesnis kaip 0,85 m.' : 'Rekomenduojama ~0,9 m laisvo pločio (baldams įnešti, prieinamumui).'}`, `Padidinkite durų plotį iki ${R.extDoorW} cm.`, li, rs[0].id,
@@ -461,6 +467,16 @@
           if (liv && dt.style !== 'opening' && x.o.w < R.intDoorW) add('patarimas', 'doorw', 'Siauros durys: ' + roomName(liv), `Durys į gyvenamąjį kambarį ${x.o.w} cm. Rekomenduojama ne siauresnės kaip ${R.intDoorW} cm.`, `Padidinkite durų plotį iki ${R.intDoorW} cm.`, li, liv.id,
             { val: x.o.w + ' cm', lim: '≥ ' + R.intDoorW + ' cm', fx: { k: 'doorw', id: x.o.id, w: R.intDoorW } });
         }
+      });
+      // STR 2.02.12:2026 35.1 p. (STR 2.02.09:2005 47.2 p.): atidaromas langas, kurio palangė < 0,9 m, o lauke paviršius > 1,5 m žemiau grindų – reikia aptvaro ≥ 0,9 m
+      const zUp = N.levelZ(p, li) - N.levelZ(p, 0);
+      if (zUp > R.guardDrop) levelOpenings(p, li).forEach((x) => {
+        if (x.o.kind !== 'window' || !x.ext) return;
+        const st = N.WIN_STYLES[x.o.style] || {};
+        if (!st.opens || !((+x.o.sill || 0) < R.guardSill) || x.o.guard) return;
+        const r0 = x.rooms[0];
+        add('įspėjimas', 'winguard', 'Žema palangė be aptvaro: ' + (r0 ? roomName(r0) : N.levelName(li)), `Atidaromo lango palangė ${Math.round(+x.o.sill || 0)} cm virš grindų, o lauke paviršius ~${f1(zUp / 100)} m žemiau. Toks langas privalo turėti įtvirtintą aptvarą (turėklą), ne žemesnį kaip 0,9 m nuo rėmo apačios.`,
+          'Numatykite aptvarą (prancūzišką balkoną), pakelkite palangę iki 90 cm arba rinkitės neatidaromą langą.', li, r0 ? r0.id : null, { val: Math.round(+x.o.sill || 0) + ' cm', lim: 'palangė ≥ 90 cm arba aptvaras', fx: (+x.o.sill || 0) >= 50 ? { k: 'sill', id: x.o.id, sill: R.guardSill } : { k: 'guard', id: x.o.id } });
       });
       return out;
     });
@@ -1390,6 +1406,10 @@
       'Į gyvenamąją namo dalį turi vesti lauko durys.'],
     ['Įėjimo prieinamumas (slenkstis, pandusas)', ['access'], `${S12} 70 p. → STR 2.03.01:2019 (pandusai); ${S09} 47.7 p. (slenkstis ≤ 2,5 cm); rekomendacija`, () => true,
       'Aukštas cokolis reiškia laiptelius prie įėjimo. Vežimėliui ar riedančiam lagaminui patogiau, kai įėjimas žemas arba yra pandusas.'],
+    ['Lauko durų aukštis ir garažo vartai', ['doorh', 'garagegate'], `${S12} 35.6 p. (bekliūtis durų aukštis ≥ 2 m); ${S12} 59 p. (garažo vartai ≥ 2,3 m); ${S09} 47.12 p.`, () => true,
+      'Pro duris turi būti galima praeiti nepasilenkus – bent 2 m aukščio. Garažo vartai – bent 2,3 m pločio, kad automobilis įvažiuotų saugiai.'],
+    ['Aptvarai prie žemų palangių', ['winguard'], `${S12} 35.1 p. (palangė < 0,9 m, lauke > 1,5 m žemiau – aptvaras ≥ 0,9 m); ${S09} 47.2 p.`, () => true,
+      'Antrame aukšte ar mansardoje pro žemą atidaromą langą galima iškristi. Toks langas turi turėti tvirtą aptvarą (prancūzišką balkoną) arba aukštesnę palangę.'],
     ['Durų pločiai', ['doorw'], `${S12} 35.6 p. (bekliūtis durų plotis ≥ 0,85 m); ${S09} 47.12 p.; kambarių durims 80 cm – rekomendacija`, () => true,
       'Pro siauras duris sunku įnešti baldus ir pravažiuoti vežimėliu. Lauko durų laisvas praėjimas turi būti bent 0,85 m (durys ~95–100 cm), kambarių durys – bent 80 cm.'],
     ['Garažo atskyrimas (EI 30 durys)', ['garage'], `${S12} 56–57 p. (garažas gyvenamajame pastate, vėdinimas); ${GSPR}; EI 30 durys ir REI 30 siena – Gyvenamųjų pastatų gaisrinės saugos taisyklės (PAGD 2011-02-22 Nr. 1-64; punktas – patikrinti)`, (p) => has3(p, 'garage'),
@@ -1533,6 +1553,9 @@
     if (!x) return null;
     if (x.k === 'height') return `Pakelti lubas iki ${f1(x.cm / 100)} m`;
     if (x.k === 'doorw') { const o = opById(p, x.id); return o && freeWidth(p, o) >= x.w ? `Praplatinti duris iki ${x.w} cm` : null; }
+    if (x.k === 'doorh') return opById(p, x.id) ? `Durų aukštis ${x.h} cm` : null;
+    if (x.k === 'guard') return opById(p, x.id) ? 'Įrengti aptvarą (prancūzišką balkoną)' : null;
+    if (x.k === 'sill') { const o = opById(p, x.id); return o && o.sill + o.h > x.sill + 30 ? `Pakelti palangę iki ${x.sill} cm` : null; }
     if (x.k === 'light') return lightPlan(p, x.room, x.m2) ? `Padidinti langus iki ${f1(x.m2)} m²` : null;
     if (x.k === 'roofwin') return N.Attic && N.Attic.convertWindows ? (x.ids.length > 1 ? 'Paversti langus stoglangiais' : 'Paversti langą stoglangiu') : null;
     if (x.k === 'escape') return escapePlan(p, x.id) ? 'Padaryti langą evakuaciniu' : null;
@@ -1553,6 +1576,9 @@
     if (x.k === 'improve') return applyImprove(app, x.key);
     if (x.k === 'height') { const L = N.getLevel(p, x.li); if (!L) return false; L.height = x.cm; }
     else if (x.k === 'doorw') opById(p, x.id).w = x.w;
+    else if (x.k === 'doorh') opById(p, x.id).h = x.h;
+    else if (x.k === 'guard') opById(p, x.id).guard = true;
+    else if (x.k === 'sill') { const o = opById(p, x.id); const top = o.sill + o.h; o.sill = x.sill; o.h = Math.max(30, top - x.sill); }
     else if (x.k === 'light') lightPlan(p, x.room, x.m2).forEach((q) => { q.o.w = q.w; q.o.h = q.h; });
     else if (x.k === 'roofwin') x.ids.forEach((id) => N.Attic.convertWindows(p, id));
     else if (x.k === 'escape') { const q = escapePlan(p, x.id); Object.assign(q.o, { style: q.style, w: q.w, h: q.h, sill: q.sill }); }

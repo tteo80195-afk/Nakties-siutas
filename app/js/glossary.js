@@ -165,6 +165,8 @@
     conts.forEach((c) => {
       $$(INLINE, c).forEach((el) => {
         if (el.closest('button,select,option,.gterms,#mission,textarea')) return;
+        const det = el.closest('details:not([open])');
+        if (det && !(el.tagName === 'SUMMARY' && el.parentNode === det)) return; // užskleistame bloke nematytų
         const txt = ownText(el);
         if (!txt.trim()) return;
         terms.forEach((g) => {
@@ -221,7 +223,12 @@
   document.addEventListener('mouseout', (e) => { const b = e.target.closest && e.target.closest('.gq'); if (b && !b.contains(e.relatedTarget)) hideTip(b); });
   document.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('.gq'); if (b) showTip(b); });
   document.addEventListener('focusout', (e) => { const b = e.target.closest && e.target.closest('.gq'); if (b) hideTip(b); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tip && !tip.hidden) hideTip(); }, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (tip && !tip.hidden) hideTip();
+    const d = document.getElementById('gdlg');
+    if (d && d.open) { e.preventDefault(); e.stopPropagation(); d.close(); }
+  }, true);
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('.gq');
     if (!b) return;

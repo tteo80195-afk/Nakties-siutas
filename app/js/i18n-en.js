@@ -2613,6 +2613,12 @@
   "Silpno grunto rizika 25 % → 10 %": "Weak soil risk 25 % → 10 %",
   "Tvora ir kamera aikštelėje": "Site fence and camera",
   "Vagystės tikimybė 5 % → 1 %": "Theft probability 5 % → 1 %",
+  "Lauko durų aukštis ir garažo vartai": "Entrance door height and garage gate",
+  "Pro duris turi būti galima praeiti nepasilenkus – bent 2 m aukščio. Garažo vartai – bent 2,3 m pločio, kad automobilis įvažiuotų saugiai.": "Doors must let people pass without stooping – at least 2 m high. Garage gates must be at least 2.3 m wide so a car can drive in safely.",
+  "Aptvarai prie žemų palangių": "Guards at low window sills",
+  "Antrame aukšte ar mansardoje pro žemą atidaromą langą galima iškristi. Toks langas turi turėti tvirtą aptvarą (prancūzišką balkoną) arba aukštesnę palangę.": "On an upper floor or in an attic a person can fall out of a low opening window. Such a window needs a fixed guard (French balcony) or a higher sill.",
+  "Siauri garažo vartai": "Narrow garage gate",
+  "Numatykite aptvarą (prancūzišką balkoną), pakelkite palangę iki 90 cm arba rinkitės neatidaromą langą.": "Add a guard (French balcony), raise the sill to 90 cm or choose a fixed window.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
