@@ -40,7 +40,10 @@ const SHOTS = ['seimos-100', 'erdvus-120', 'su-rusiu', 'dvibutis', 'mini-barn-60
         const o = { id: t.id, room: r.name, ms: Math.round(ms), ok: !!res.ok, err: res.err || null, shape: res.shape };
         if (!res.items) { out.push(o); continue; }
         const its = p.items.filter((i) => i.kg === r.id);
-        const ch = K.checks(p, r);
+        let ch = K.checks(p, r);
+        // Modulis A: praėjimas ≥ 120 cm (R-KIT-PASSAGE) – jei trukdo tik ne virtuvės baldai, „Patraukti baldus“ (fixPassage) turi jį sutvarkyti
+        const pc = ch.find((c) => c.code === 'pass');
+        if (pc && !pc.ok && pc.fix === 'pass' && ch.filter((c) => !c.ok).length === 1 && K.fixPassage(p, r)) { o.passFixed = true; ch = K.checks(p, r); }
         o.bad = ch.filter((c) => !c.ok).map((c) => c.code + ': ' + c.msg);
         o.tri = (ch.find((c) => c.code === 'tri') || {}).ok;
         o.open = (ch.find((c) => c.code === 'open') || {}).ok;

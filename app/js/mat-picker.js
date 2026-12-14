@@ -1,7 +1,7 @@
 /* V2-E7 (agentas MM): medžiagų parinkiklis savybių skydelyje (grindys, sienos, plytelės, lubos, fasadas, stogas, lauko dangos).
    Variantai imami pagal lizdą iš N.Core.materials (core/materials.js): kiekvienam – peržiūra (N.swatch drobė data-sw), tikras dydis
    iš medžiagos rašto (plytelė, lenta, dailylentė, eglutė…), €/m² iš kainyno (N.Core.materials.pricePerM2 → PriceBook) ir licencija
-   (CC0 – ambientCG, savas – procedūrinė). Mygtukai turi tuos pačius data-* atributus kaip anksčiau (setfloor, setwall, settile, setceil,
+   (CC0 – ambientCG, savas – procedūrinė). Parduotuvės apdaila (MAT-APD-*, lapas „Apdaila“) – ženkliukas „parduotuvė“, šaltinis ir pakuotė. Mygtukai turi tuos pačius data-* atributus kaip anksčiau (setfloor, setwall, settile, setceil,
    facade, upper, cover), todėl pasirinkimas eina per tą patį app.js veiksmą → N.App.commit() → 3D ir sąmata atnaujinami.
    N.MatPicker.html(group, cur, attr, filter, extraAttr) – vietoje app.js sw() / swF() / dangos sąrašo (app.js kviečia, jei modulis yra);
    N.MatPicker.details(key, pavadinimas, …) – tas pats, suskleistas į <details> (Išorė: fasadas ir stogo danga – skirtuko aukštis, T14). */
@@ -49,7 +49,7 @@
     const C = M(), rec = C && C.ofLegacy(m.id);
     if (!rec) return { rec: null, size: '', lic: '', price: m.price ? N.unitPrice(m.price, m.mult).t : null, unit: 'm²', code: m.price || null };
     const p = C.pbr(rec.id), pb = rec.build.price && N.Core.PriceBook && N.Core.PriceBook.get(rec.build.price.code);
-    return { rec, pbr: p, size: sizeLabel(p), lic: licLabel(p), price: C.pricePerM2(rec.id), unit: (pb && pb.u) || rec.build.unit || 'm²', code: rec.build.price ? rec.build.price.code : null, mult: rec.build.price ? rec.build.price.mult : 1 };
+    return { rec, pbr: p, size: sizeLabel(p), lic: licLabel(p), price: C.pricePerM2(rec.id), unit: (pb && pb.u) || rec.build.unit || 'm²', code: rec.build.price ? rec.build.price.code : null, mult: rec.build.price ? rec.build.price.mult : 1, shop: rec.shop || null };
   }
   const money = (v) => (N.fmtMoney ? N.fmtMoney(v) : Math.round(v) + ' €');
   /** Mygtukų tinklelis (tas pats .sw / .swb išdėstymas ir data-* atributai kaip anksčiau). */
@@ -59,9 +59,13 @@
     return `<div class="sw mp" data-mp-group="${esc(group)}">${list.map((m) => {
       const I = info(m);
       const price = I.price != null ? money(I.price) + '/' + I.unit : '';
-      const tip = [m.name, I.size, I.code ? `${price} (${I.code}${I.mult && I.mult !== 1 ? ' × ' + String(I.mult).replace('.', ',') : ''})` : '', I.lic ? t('Licencija: {l}', { l: I.rec && I.rec.source ? I.rec.source.license + ' – ' + I.rec.source.name : I.lic }) : ''].filter(Boolean).join('\n');
+      const S = I.shop, dec = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
+      const shopTip = S ? [t('Parduotuvėje: {p} €/{u}', { p: dec(S.price), u: S.unit }) + (S.loyalty ? ' (' + t('lojalumo {p} €', { p: dec(S.loyalty) }) + ')' : ''),
+        S.pack && S.pack.m2 ? t('Pakuotė: {m} m²', { m: dec(S.pack.m2) }) + (S.pack.unit === 'l' ? ' (' + dec(S.pack.qty) + ' l)' : '') : '', t('Šaltinis: {s}, {d}', { s: S.source, d: S.date }) + (S.assumption ? ' – ' + t('prielaida – tikslinama') : '')].filter(Boolean) : [];
+      const tip = [m.name, I.size, I.code ? `${price} (${I.code}${I.mult && I.mult !== 1 ? ' × ' + String(I.mult).replace('.', ',') : ''})` : '', ...shopTip, I.lic ? t('Licencija: {l}', { l: I.rec && I.rec.source ? I.rec.source.license + ' – ' + I.rec.source.name : I.lic }) : ''].filter(Boolean).join('\n');
+      const shopLine = S ? `<small class="mp-i mp-src">${esc(S.source.split('/')[0] + (S.pack && S.pack.m2 ? ' · ' + t('pak. {m} m²', { m: dec(S.pack.m2) }) : ''))}</small>` : '';
       return `<button class="swb mp-b${cur === m.id ? ' on' : ''}" data-${attr}="${esc(m.id)}"${extraAttr ? extraAttr(m) : ''} title="${esc(tip)}" data-mp-id="${esc(I.rec ? I.rec.id : '')}"><canvas data-sw="${esc(m.id)}" width="80" height="44"></canvas>${esc(m.short)}` +
-        `<em style="font-style:normal;color:var(--mut)">${esc(price)}</em>${I.size || I.lic ? `<small class="mp-i">${esc([I.size, I.lic].filter(Boolean).join(' · '))}</small>` : ''}</button>`;
+        `<em style="font-style:normal;color:var(--mut)">${esc(price)}</em>${S ? (N.UI ? N.UI.badge('shop', null, 'mp-shop') : `<span class="mp-shop">${esc(t('parduotuvė'))}</span>`) : ''}${N.UI && I.price == null ? N.UI.badge('noprice') : ''}${I.size || I.lic ? `<small class="mp-i">${esc([I.size, I.lic].filter(Boolean).join(' · '))}</small>` : ''}${shopLine}</button>`;
     }).join('')}</div>`;
   }
   let cssDone = false;
@@ -69,7 +73,8 @@
     if (cssDone || typeof document === 'undefined') return;
     cssDone = true;
     const s = document.createElement('style');
-    s.textContent = '.mp .mp-i{display:block;font-size:10px;line-height:1.25;color:var(--mut)}.mp .swb{min-height:96px}';
+    s.textContent = '.mp .mp-i{display:block;font-size:10px;line-height:1.25;color:var(--mut)}.mp .swb{min-height:96px}' +
+      '.mp .mp-shop{align-self:flex-start;font-size:9.5px;line-height:1;padding:2px 5px;border-radius:6px;background:var(--acc);color:#fff;font-weight:600;letter-spacing:.02em}';
     document.head.appendChild(s);
   }
   /** Suskleidžiamas parinkiklis (kaip Modulio C „Viršutinių aukštų fasadas“): <details> numatytai uždarytas, santraukoje – dabartinis

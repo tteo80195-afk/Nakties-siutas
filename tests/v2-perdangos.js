@@ -69,7 +69,7 @@ const PROGS2 = [
   // 2. sijos ir kolonos: 3D ir medžiagų žiniaraštis
   await pg.evaluate(async (CASE) => { const A = N.App; A.setProject(eval(CASE), true); if (A.showStart) A.showStart(false); await new Promise((r) => setTimeout(r, 400)); }, CASE);
   const s3 = await pg.evaluate(async () => {
-    const A = N.App, S = N.Core.Structure, f = S.findings(A.p)[0];
+    const A = N.App, S = N.Core.Structure, f = S.findings(A.p).find((x) => x.code === 'str-span');
     const pr = S.proposals(A.p, f).find((x) => x.k === 'col');
     S.applyOps(A.p, pr.ops); S.last3d = null; A.commit();
     await new Promise((r) => setTimeout(r, 1800));
@@ -151,7 +151,7 @@ const PROGS2 = [
   await pg.evaluate(async (CASE) => {
     const A = N.App; A.setProject(eval(CASE), true); if (A.showStart) A.showStart(false); A.setStep('plan');
     await new Promise((r) => setTimeout(r, 300));
-    const S = N.Core.Structure, f = S.findings(A.p)[0], pr = S.proposals(A.p, f).find((x) => x.k === 'col');
+    const S = N.Core.Structure, f = S.findings(A.p).find((x) => x.code === 'str-span'), pr = S.proposals(A.p, f).find((x) => x.k === 'col');
     S.applyOps(A.p, pr.ops); S.last3d = null; A.commit(); await new Promise((r) => setTimeout(r, 1500));
   }, CASE);
   const dr0 = await pg.evaluate(() => {
@@ -172,7 +172,7 @@ const PROGS2 = [
     const K = N.Drawings.kinds.struct, list = K.list(A.p), sh = N.Drawings.sheetSVG(A.p, 'struct', 0, {});
     const tpl = N.TEMPLATES.map((t) => { const p = N.normalize(t.build()); try { return K.list(p).every((li) => N.Drawings.sheetSVG(p, 'struct', li, {}).info.struct.arrows > 0); } catch (e) { return false; } });
     const sheets = N.Drawings.sheetList(A.p).filter((x) => x.kind === 'struct').length;
-    return { moved: b.a[1] - b0, steps: A.hist.u.length, span: S.findings(A.p).length, onBeam, ends, pads: pads.length, fp, cols: C.filter((c) => !C.some((d) => d !== c && d.level < c.level && d.x === c.x && d.y === c.y)).length, secPad: (sec.match(/pat-conc/g) || []).length, pad3, has3d: !!A.v3,
+    return { moved: b.a[1] - b0, steps: A.hist.u.length, span: S.findings(A.p).filter((x) => x.code === 'str-span').length, dirInfo: S.findings(A.p).filter((x) => x.code === 'str-dir').length, onBeam, ends, pads: pads.length, fp, cols: C.filter((c) => !C.some((d) => d !== c && d.level < c.level && d.x === c.x && d.y === c.y)).length, secPad: (sec.match(/pat-conc/g) || []).length, pad3, has3d: !!A.v3,
       list, info: sh.info.struct, sheetLbl: /S-1 HEB/.test(sh.svg) && /L = /.test(sh.svg), tplOk: tpl.filter(Boolean).length, sheets };
   }, dr0.b0);
   chk(dr.moved !== 0 && dr.steps - dr0.u0 === 1 && dr.ends && dr.onBeam && dr.span === 0, `sija tempiama plane: pastumta ${dr.moved} cm, galai vėl ant laikančių sienų, kolonos ant sijos, vienas atšaukimo žingsnis, tarpatramio įspėjimo nėra`, dr);
@@ -194,20 +194,21 @@ const PROGS2 = [
   // plokščių kryptis: visos patalpos „išilgai x“ → tarpatramis matuojamas ilgąja kryptimi (16,2 m); atgal „automatiškai“ – 9,6 m
   const sd = await pg.evaluate(async () => {
     const A = N.App, S = N.Core.Structure; A.p.supports = []; A.commit();
-    const v0 = S.findings(A.p).map((f) => f.val);
+    const sp = () => S.findings(A.p).filter((f) => f.code === 'str-span').map((f) => f.val); // TIKSLUMAS T44/T67/T75: findings() grąžina ir str-thick, str-dir, str-nosupport
+    const v0 = sp();
     const r = A.p.rooms.find((x) => x.id === 'r4'); A.setTool('select'); A.select({ kind: 'room', id: r.id });
     await new Promise((res) => setTimeout(res, 200));
     const sel = document.getElementById('f-slabdir'), opts = sel ? [...sel.options].map((o) => o.value) : [];
     A.p.rooms.forEach((q) => { q.slabDir = 'x'; }); A.commit();
-    const v1 = S.findings(A.p).map((f) => f.val), arrows = N.Drawings.sheetSVG(A.p, 'struct', 0, {}).svg.match(/L = 16,2 m/g);
+    const v1 = sp(), arrows = N.Drawings.sheetSVG(A.p, 'struct', 0, {}).svg.match(/L = 16,2 m/g);
     A.p.rooms.forEach((q) => { delete q.slabDir; }); A.commit();
-    return { v0, v1, v2: S.findings(A.p).map((f) => f.val), opts, arrows: arrows ? arrows.length : 0 };
+    return { v0, v1, v2: sp(), opts, arrows: arrows ? arrows.length : 0 };
   });
   chk(sd.v0[0] === '9,6 m' && sd.v1[0] === '16,2 m' && sd.v2[0] === '9,6 m' && sd.opts.join() === 'auto,x,y' && sd.arrows > 0, 'plokščių kryptis patalpoje (skydelis „Perdanga virš patalpos“): „išilgai x“ – tarpatramis 16,2 m ir schemoje rodyklės išilgai, „automatiškai“ – 9,6 m', sd);
   // sukrautos kolonos: dviejų aukštų šablone kolonos virš aukšto – iki pamato; KOL-02 tik po apatinėmis
   const st = await pg.evaluate(() => {
     const p = N.normalize(N.TEMPLATES.find((t) => t.id === 'kompaktiskas-110').build()), S = N.Core.Structure;
-    const f = S.findings(p).find((x) => x.level === 1), pr = f && S.proposals(p, f).find((x) => x.k === 'col');
+    const f = S.findings(p).find((x) => x.level === 1 && x.code === 'str-span'), pr = f && S.proposals(p, f).find((x) => x.k === 'col');
     if (!pr) return { none: true };
     S.applyOps(p, pr.ops);
     const e = N.estimate(p), q = (id) => e.lines.filter((l) => l.id === id).reduce((s, l) => s + l.qty, 0), C = S.allCols(p);

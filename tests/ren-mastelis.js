@@ -111,12 +111,38 @@ const srv = http.createServer((q, s) => { got.push(q.url); let p = path.join(roo
     }
     return out;
   }, ids);
+  // E7: plytelių siūlių periodas abiem kryptimis iš |ΔL| (siūlės), kai plytelių atspalviai skiriasi (didelio formato): 2,4 m, 2,5 mm/px;
+  // periodas – mažiausias vietinis maksimumas ≥ 0,6 × didžiausio 100–1500 mm intervale, patikslintas parabole
+  const joints = (id, scan) => pg.evaluate(async ([id, scan]) => {
+    const T = THREE, v = window.V, r = v.renderer, N = window.N;
+    const mat = N._matOf(id);
+    if (scan) await N.scanPBR(); else N._pbrFlush();
+    const PX = 960, SZ = 2.4, mmpx = (SZ * 1000) / PX;
+    const g = new T.PlaneGeometry(SZ, SZ, 1, 1), pos = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) + 10, pos.getY(i) + 10);
+    const sc = new T.Scene(); sc.add(new T.Mesh(g, mat)); sc.add(new T.AmbientLight(0xffffff, 3));
+    const cam = new T.OrthographicCamera(-SZ / 2, SZ / 2, SZ / 2, -SZ / 2, 0.1, 10); cam.position.z = 5;
+    const rt = new T.WebGLRenderTarget(PX, PX);
+    r.setRenderTarget(rt); r.render(sc, cam);
+    const px = new Uint8Array(PX * PX * 4); r.readRenderTargetPixels(rt, 0, 0, PX, PX, px);
+    r.setRenderTarget(null); rt.dispose(); g.dispose();
+    const col = new Float64Array(PX), row = new Float64Array(PX);
+    for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) { const i = (y * PX + x) * 4, L = px[i] + px[i + 1] + px[i + 2]; col[x] += L; row[y] += L; }
+    const per = (p) => {
+      const a = Array.from({ length: PX - 1 }, (_, i) => Math.abs(p[i + 1] - p[i])), n = a.length, m = a.reduce((s, x) => s + x, 0) / n, d = a.map((x) => x - m);
+      const K = Math.round(1500 / mmpx) + 2, A = []; for (let k = 0; k <= K; k++) { let s = 0; for (let i = 0; i + k < n; i++) s += d[i] * d[i + k]; A.push(s / (n - k)); }
+      const lo = Math.round(100 / mmpx); let mx = -Infinity; for (let k = lo; k < K; k++) mx = Math.max(mx, A[k]);
+      for (let k = lo; k < K; k++) if (A[k] > A[k - 1] && A[k] >= A[k + 1] && A[k] >= 0.6 * mx) { const y0 = A[k - 1], y1 = A[k], y2 = A[k + 1]; return (k + (0.5 * (y0 - y2)) / (y0 - 2 * y1 + y2)) * mmpx; }
+      return 0;
+    };
+    return { u: +per(col).toFixed(1), v: +per(row).toFixed(1), scan: !!(mat.map && mat.map.userData.scan) };
+  }, [id, scan]);
   // medžiagų įrašai (core/materials.js): N.MAT id ir laukiamas dydis – iš rašto, ne iš testo
   const E7 = await pg.evaluate(() => {
     const M = N.Core && N.Core.materials;
     if (!M) return null;
     const o = {};
-    for (const id of ['MAT-FLR-TILE-60', 'MAT-FLR-OAK-1S', 'MAT-FLR-LAM-OAK', 'MAT-DECK-COMP', 'MAT-FLR-OAK-HB', 'MAT-TILE-WALL-30x60']) { const p = M.pbr(id); o[id] = { legacy: M.legacyOf(id), pattern: p && p.pattern }; }
+    for (const id of ['MAT-FLR-TILE-60', 'MAT-FLR-OAK-1S', 'MAT-FLR-LAM-OAK', 'MAT-DECK-COMP', 'MAT-FLR-OAK-HB', 'MAT-TILE-WALL-30x60', 'MAT-APD-P02', 'MAT-APD-G01']) { const p = M.pbr(id); o[id] = { legacy: M.legacyOf(id), pattern: p && p.pattern }; }
     return o;
   });
   const ids = ['fl-tile-beige', 'tile-anth-big', 'fl-tile-light'];
@@ -160,9 +186,20 @@ const srv = http.createServer((q, s) => { got.push(q.url); let p = path.join(roo
     const hbRec = E7['MAT-FLR-OAK-HB'], hb = await herring([hbRec.legacy]);
     const hm = hb[hbRec.legacy];
     if (Math.abs(hm.w - hbRec.pattern.w) > 3 || Math.abs(hm.l - hbRec.pattern.h) > 7) fails.push(`E7 eglutė ${hbRec.legacy}: ${hm.w}×${hm.l} mm ≠ ${hbRec.pattern.w}×${hbRec.pattern.h} (±3 / ±7)`);
+    // parduotuvės apdaila (lapas „Apdaila“): plytelė 1198×598 (±1 %), laminatas 188 mm (±3 mm) – dydžiai iš lentelės
+    const ap = E7['MAT-APD-P02'], ag = E7['MAT-APD-G01'];
+    // test3d.html katalogo (kat-import.js) neįkelia – N.MAT įrašas sudaromas iš medžiagos įrašo (tas pats id, tex, spalva)
+    await pg.evaluate((ids) => { const M = N.Core.materials; for (const id of ids) { const r = M.get(id); if (!N.MAT[r.legacyId]) N.MAT[r.legacyId] = { id: r.legacyId, group: r.group, tex: r.pbr.tex, color: r.color, name: r.name, short: r.short }; } }, ['MAT-APD-P02', 'MAT-APD-G01']);
+    const apP = await joints(ap.legacy, false), apS = await joints(ap.legacy, true);
+    for (const [k, mm] of [['procedūrinė', apP], ['skenuota', apS]]) {
+      const g = [mm.u, mm.v].sort((a, b) => a - b), w = [ap.pattern.h, ap.pattern.w];
+      if (!(Math.abs(g[0] - w[0]) / w[0] <= 0.01 && Math.abs(g[1] - w[1]) / w[1] <= 0.01)) fails.push(`E7 ${k} MAT-APD-P02: ${mm.u}×${mm.v} mm ≠ ${ap.pattern.w}×${ap.pattern.h}`);
+    }
+    const agP = (await boards([ag.legacy], false))[ag.legacy], agS = (await boards([ag.legacy], true))[ag.legacy];
+    if (Math.abs(agP.w - ag.pattern.w) > 3 || Math.abs(agS.w - ag.pattern.w) > 3 || !agS.scan) fails.push(`E7 MAT-APD-G01: lenta ${agP.w} / ${agS.w} mm ≠ ${ag.pattern.w} ± 3`);
     e7 = ` · E7 plytelė 60×60: ${proc[t60.legacy].u}×${proc[t60.legacy].v} / ${scan[t60.legacy].u}×${scan[t60.legacy].v} mm; lentos (proc. / skenuota): ` +
       bIds.map(([id, leg, w]) => `${id} ${w}: ${bp[leg].w} / ${bs[leg].w} mm`).join(', ') +
-      `; eglutė MAT-FLR-OAK-HB 110×660: ${hm.w}×${hm.l} mm; siūlė iš įrašo ${G.map((g) => g[0] + ' ' + g[1] + '/' + g[2] + ' mm').join(', ')}`;
+      `; eglutė MAT-FLR-OAK-HB 110×660: ${hm.w}×${hm.l} mm; siūlė iš įrašo ${G.map((g) => g[0] + ' ' + g[1] + '/' + g[2] + ' mm').join(', ')}; parduotuvės MAT-APD-P02 ${ap.pattern.w}×${ap.pattern.h}: ${apP.u}×${apP.v} / ${apS.u}×${apS.v} mm, MAT-APD-G01 ${ag.pattern.w}: ${agP.w} / ${agS.w} mm`;
   }
   if (errs.length) fails.push(...errs.slice(0, 3));
   const fmt = (res) => ids.map((id) => `${res[id].name}: ${res[id].u}×${res[id].v} mm`).join(', ');

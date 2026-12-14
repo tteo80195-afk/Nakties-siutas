@@ -3,6 +3,12 @@
 --line:light-dark(#e4e6eb,#2c3038);--soft:light-dark(#eef1ff,#1e2440);--soft2:light-dark(#f5f6f8,#171a1f);--grid1:light-dark(#f0f2f5,#181b20);--grid2:light-dark(#e2e5ea,#22262d);
 --wall:light-dark(#1b1d22,#e6e9ee);--wall2:light-dark(#4b505a,#a7aeb8);--furn:light-dark(#ffffff,#1b1e24);--glass:light-dark(#bfe0ff,#29507a);
 --blue:#2340ff;--blue2:#1a30d1;--acc:#ff5a1f;--good:#0f9d58;--bad:#d4351c;--earth:light-dark(#8a6a4a,#a5835f);--shadow:light-dark(rgba(16,24,64,.14),rgba(0,0,0,.5))}
+/* N1 dizaino žetonai: tarpai, šriftų dydžiai, spinduliai, būsenų spalvos (naudoja ženkliukai, zonos, skirtukai) */
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+--fs-xs:11px;--fs-sm:12.5px;--fs-md:14px;--fs-lg:16px;--fs-xl:20px;--fs-2xl:28px;
+--r-sm:6px;--r-md:10px;--r-lg:16px;--r-pill:999px;
+--warn:#c27400;--warn-bg:light-dark(#fff4d6,#3a2e10);--bad-bg:light-dark(#fde8e4,#3d1a14);--neutral-bg:light-dark(#eef0f3,#262a31);--info-bg:light-dark(#e6ecff,#1c2547);
+--zone-in:#7c4dff;--zone-out:#ff5a1f;--zone-site:#2e9d4f;--zone-plan:#2340ff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -579,3 +585,33 @@ details.sreg>summary{cursor:pointer;list-style-position:inside}details.sreg labe
 .price1 .pr-eq{margin:0 0 6px;font-weight:600}.price1 .pr-l>div{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
 .price1 .pr-a span{color:var(--mut)}.price1 .pr-l b{white-space:nowrap;flex-shrink:0}.price1 .pr-t{border-top:1px solid var(--line,#dde1e6);margin-top:3px;padding-top:3px!important;font-weight:700}
 .price1 .pr-r,.price1 .pr-u{margin:5px 0 0;font-size:12px}
+
+/* ---------- N1: zonos (viršutinė navigacija), ženkliukai, dokumentai ---------- */
+.steps li.zn span{border-style:dashed}
+.steps li[data-zone=in].on span{background:var(--zone-in);border-color:var(--zone-in)}
+.steps li[data-zone=out].on span{background:var(--zone-out);border-color:var(--zone-out)}
+.steps li[data-zone=site].on span{background:var(--zone-site);border-color:var(--zone-site)}
+.steps li.on{box-shadow:0 2px 0 0 var(--acc)}
+body[data-zone=in] #dock{box-shadow:inset 0 3px 0 var(--zone-in)}
+body[data-zone=out] #dock{box-shadow:inset 0 3px 0 var(--zone-out)}
+body[data-zone=site] #dock{box-shadow:inset 0 3px 0 var(--zone-site)}
+#dock button.oz{opacity:.45}#dock button.oz:hover,#dock button.oz.on{opacity:1}
+.extnav .zlab{flex:none;align-self:center;font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);padding:0 var(--sp-1) 0 var(--sp-2)}
+.extnav .zlab:first-child{padding-left:0}
+.extnav[data-zone=site] .zlab[data-zlab=site]{color:var(--zone-site)}.extnav[data-zone=out] .zlab[data-zlab=out]{color:var(--zone-out)}
+.extnav[data-zone=site] button.on{background:var(--zone-site);border-color:var(--zone-site)}
+.extnav[data-zone=out] button.on{background:var(--zone-out);border-color:var(--zone-out)}
+.extnav[data-zone=site] button[data-zone=out]:not(.on),.extnav[data-zone=out] button[data-zone=site]:not(.on){opacity:.6}
+/* ženkliukas: N.UI.badge(kind, text) */
+.bdg{display:inline-flex;align-items:center;gap:3px;padding:1px var(--sp-2);border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:600;line-height:1.5;white-space:nowrap;vertical-align:middle;border:1px solid transparent;font-style:normal}
+.bdg-noprice{background:var(--bad-bg);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.bdg-assume{background:var(--neutral-bg);color:var(--mut);border-color:var(--line)}
+.bdg-unchecked{background:var(--warn-bg);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.bdg-shop{background:var(--info-bg);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 30%,transparent)}
+.lines .bdg.est{color:inherit}.lines .bdg-noprice.est{color:var(--bad)}.lines .bdg-unchecked.est{color:var(--warn)}.lines .bdg-assume.est{color:var(--mut)}
+.nf .bdg{margin-bottom:2px}
+/* „Dokumentai“ */
+.docs{display:flex;flex-direction:column;gap:var(--sp-2)}
+.doc-b{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:var(--sp-2) var(--sp-3);height:auto;min-height:44px}
+.doc-b b{font-size:var(--fs-md);font-weight:600}.doc-b small{font-size:var(--fs-sm);color:var(--mut);font-weight:400}
+.doc-st{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin:var(--sp-2) 0 0}

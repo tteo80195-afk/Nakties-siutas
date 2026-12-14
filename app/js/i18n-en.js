@@ -3722,6 +3722,12 @@
   "{s}: tarpatramis ~{l} m, o profilio tipinis tarpatramis – iki {m} m ({src}).": "{s}: span ~{l} m, while the typical span of the profile is up to {m} m ({src}).",
   "pažymėkite siją plane ar 3D ir parinkite stipresnį profilį arba pridėkite koloną.": "select the beam in the plan or 3D and choose a stronger profile or add a column.",
   // E7 medžiagų parinkiklis (agentas MM, app/js/mat-picker.js)
+  "parduotuvė": "shop",
+  "Parduotuvėje: {p} €/{u}": "In shop: {p} €/{u}",
+  "lojalumo {p} €": "loyalty {p} €",
+  "Pakuotė: {m} m²": "Pack: {m} m²",
+  "pak. {m} m²": "pack {m} m²",
+  "Šaltinis: {s}, {d}": "Source: {s}, {d}",
   "{w}×{h} cm, siūlė {j} mm": "{w}×{h} cm, {j} mm joint",
   "lenta {w}×{h} cm": "board {w}×{h} cm",
   "lenta {w} cm": "board {w} cm",
@@ -3764,6 +3770,20 @@
   "Plieninė kolona □100×100×5 su padu ir inkarais": "Steel column □100×100×5 with base plate and anchors",
   "Plieninė kolona su padu ir inkarais": "Steel column with base plate and anchors",
   "Padinis pamatas po kolona 0,8×0,8×0,6 m": "Pad footing under a column 0.8×0.8×0.6 m",
+  "Vidus": "Interior",
+  "Išorė": "Exterior",
+  "Dokumentai": "Documents",
+  "trūksta kainos": "price missing",
+  "kaina nepatikrinta": "price not verified",
+  "kaina – prielaida": "price – assumption",
+  "Kainos nėra – į sumą įtraukta 0 €, kainą būtina nurodyti": "No price – 0 € included in the total, the price must be entered",
+  "Reikšmė ar šaltinis – prielaida, tikslinama": "Value or source is an assumption, to be verified",
+  "Nepatikrinta – trūksta duomenų arba šaltinis nepatvirtintas": "Not checked – data missing or source not confirmed",
+  "Kaina iš parduotuvės (tikra prekė)": "Price from a store (real product)",
+  "Brėžiniai ir PDF": "Drawings and PDF",
+  "Sąmata ir kiekiai": "Estimate and quantities",
+  "3D ir BIM": "3D and BIM",
+  "Visi projekto dokumentai vienoje vietoje. Brėžiniai, sąmata ir normų ataskaita sudaromi iš to paties modelio.": "All project documents in one place. Drawings, estimate and the regulations report come from the same model.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

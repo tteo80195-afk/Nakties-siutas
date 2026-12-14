@@ -136,3 +136,105 @@
     return true;
   };
 })();
+
+/* Modulis C: lapas „Fasadų zonos“ (brėžiniai, PDF, DXF) – keturi fasadai, zonos nuspalvintos medžiagų spalvomis, lentelė: medžiaga, zona, m² pagal fasadą, kaina.
+   Geometrija – tie patys fasadų paviršiai kaip fasadų brėžiniuose (N.Drawings._internal.exteriorFaces, zonos – N.Core.facade). */
+(function () {
+  const N = window.N, DR = N.Drawings;
+  if (!DR || !DR.lib || !DR._internal) return;
+  const t = (s, v) => (N.t ? N.t(s, v) : s);
+  const { Out } = DR.lib;
+  const SIDES = ['S', 'E', 'N', 'W'];
+  const SN = { S: 'Pietų', E: 'Rytų', N: 'Šiaurės', W: 'Vakarų' };
+  const PRJ = { S: (q) => [q[0], q[1]], N: (q) => [-q[0], -q[1]], E: (q) => [-q[1], q[0]], W: (q) => [q[1], -q[0]] }; // [h, gylis]
+  const VIS = { S: (n) => n[1] > 0.02, N: (n) => n[1] < -0.02, E: (n) => n[0] > 0.02, W: (n) => n[0] < -0.02 };
+  const n2 = (v, d = 1) => (+v).toFixed(d).replace('.', ',');
+  const eur = (v) => Math.round(v).toLocaleString('lt-LT').replace(/ /g, ' ');
+  const unitOf = (code, mult) => (N.Core.PriceBook ? N.Core.PriceBook.unit(code, mult || 1).t : 0);
+
+  /** Zonų lentelė: [{key, role, mat, code, name, color, bySide: {S, E, N, W} m², area, unit, cost}] + iš viso. */
+  function table(p) {
+    const F = N.Core.facade, Z = F.zones(p);
+    const rows = new Map();
+    Z.walls.concat(Z.gables).forEach((w) => w.zones.forEach((z) => {
+      if (!(z.area > 0.005)) return;
+      const k = z.role + '|' + (z.mat || z.code);
+      const m = N.MAT[z.mat];
+      const r = rows.get(k) || { key: k, role: z.role, mat: z.mat, code: z.code, mult: z.mult, name: m ? m.name : t('Cokolio apdaila (dažyta / dekoratyvinis tinkas)'), color: m ? m.color : F.plinthInfo(p).color, bySide: { S: 0, E: 0, N: 0, W: 0 }, area: 0 };
+      if (w.dir) r.bySide[w.dir] += z.area;
+      r.area += z.area;
+      rows.set(k, r);
+    }));
+    const L = [...rows.values()].sort((a, b) => ['main', 'accent', 'gable', 'plinth'].indexOf(a.role) - ['main', 'accent', 'gable', 'plinth'].indexOf(b.role) || b.area - a.area);
+    L.forEach((r) => { r.unit = unitOf(r.code, r.mult); r.cost = r.unit * r.area; });
+    return { rows: L, area: L.reduce((s, r) => s + r.area, 0), cost: L.reduce((s, r) => s + r.cost, 0) };
+  }
+
+  function build(p, arg, S) {
+    const out = new Out(S);
+    const F = N.Core.facade;
+    if (!F || !N.groundLevels(p).length) { out.tx(0, 0, t('Plane dar nėra patalpų'), { h: 3.5 }); return { out, info: {} }; }
+    const { faces } = DR._internal.exteriorFaces(p);
+    const colOf = (f) => {
+      if (f.kind === 'win' || f.kind === 'door') return f.kind === 'win' ? '#bcd3e3' : '#8a6a4f';
+      if (f.zone && f.mat && N.MAT[f.mat]) return N.MAT[f.mat].color;
+      if (f.zone === 'plinth') return F.plinthInfo(p).color;
+      return f.f || '#dddddd';
+    };
+    const cells = SIDES.map((s) => {
+      const vis = faces.filter((f) => !f.base && f.kind !== 'roofbot' && VIS[s](f.n)).map((f) => {
+        const P = f.P.map((q) => { const r = PRJ[s](q); return [r[0], q[2], r[1]]; });
+        return { f, P, d: P.reduce((a, q) => a + q[2], 0) / P.length + (f.kind === 'win' || f.kind === 'door' ? 0.5 : 0) };
+      }).sort((a, b) => a.d - b.d);
+      let h0 = Infinity, h1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      vis.forEach((v) => v.P.forEach((q) => { h0 = Math.min(h0, q[0]); h1 = Math.max(h1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }));
+      return { s, vis, h0, h1, z0, z1 };
+    });
+    const gap = out.u(18);
+    const cw = Math.max(...cells.map((c) => c.h1 - c.h0)), ch = Math.max(...cells.map((c) => c.z1 - c.z0));
+    cells.forEach((c, i) => {
+      const ox = (i % 2) * (cw + gap) - c.h0, oy = -Math.floor(i / 2) * (ch + gap + out.u(8)) - c.z0;
+      c.vis.forEach(({ f, P }) => out.pl(P.map((q) => [ox + q[0], oy + q[1]]), 'thin', { f: colOf(f), L: 'FASADAI' }));
+      out.ln([ox + c.h0 - out.u(3), oy + c.z0], [ox + c.h1 + out.u(3), oy + c.z0], 'view', { L: 'FASADAI' });
+      out.tx(ox + (c.h0 + c.h1) / 2, oy + c.z0 - out.u(6), t(SN[c.s] + ' fasadas'), { h: 2.8, b: true, L: 'TEKSTAS' });
+    });
+    // lentelė
+    const T = table(p);
+    const yT = -2 * (ch + gap + out.u(8)) + out.u(4);
+    const COLS = [8, 92, 26, 18, 18, 18, 18, 22, 24, 26]; // mm
+    const head = ['', t('Medžiaga'), t('Zona'), 'P, m²', 'R, m²', 'Š, m²', 'V, m²', t('Iš viso, m²'), t('Kaina, €/m²'), t('Suma, €')];
+    const RH = 6;
+    const W = COLS.reduce((a, b) => a + b, 0);
+    const row = (j, vals, o = {}) => {
+      const y = yT - out.u(RH * j);
+      let x = 0;
+      vals.forEach((v, i) => {
+        const cwm = COLS[i];
+        if (i === 0 && o.color) out.rect(out.u(x + 1.5), y - out.u(1), out.u(x + cwm - 1.5), y - out.u(RH - 1), 'thin', { f: o.color, L: 'TEKSTAS' });
+        else if (v !== '') { const right = i >= 3; out.tx(out.u(right ? x + cwm - 1.5 : x + 1.5), y - out.u(RH / 2 + 0.9), String(v), { h: 2.2, a: right ? 'end' : 'start', b: !!o.b, L: 'TEKSTAS' }); }
+        x += cwm;
+      });
+      out.ln([0, y - out.u(RH)], [out.u(W), y - out.u(RH)], 'thin', { L: 'TEKSTAS' });
+    };
+    const RN = { main: t('pagrindinė'), accent: t('akcentai'), gable: t('frontonai'), plinth: t('cokolis') };
+    row(0, head, { b: true });
+    T.rows.forEach((r, j) => row(j + 1, ['', r.name, RN[r.role] || r.role, n2(r.bySide.S), n2(r.bySide.E), n2(r.bySide.N), n2(r.bySide.W), n2(r.area), eur(r.unit), eur(r.cost)], { color: r.color }));
+    row(T.rows.length + 1, ['', t('Iš viso fasado apdaila'), '', '', '', '', '', n2(T.area), '', eur(T.cost)], { b: true });
+    return { out, info: { fzones: { rows: T.rows.length, area: T.area, cost: T.cost, sides: cells.map((c) => ({ s: c.s, faces: c.vis.length })) } } };
+  }
+
+  DR.kinds.fzones = {
+    scales: [100, 150, 200, 250, 300],
+    sub: t('Fasado zonos: medžiagos, plotai be angų ir apdailos kaina (be šiltinimo)'),
+    list: (p) => (N.Core && N.Core.facade && N.groundLevels(p).length ? [0] : []),
+    title: () => t('Fasadų zonos'),
+    num: () => 'A-F0',
+    build: (p, arg, S) => build(p, arg, S || 100),
+    notes: () => [
+      t('Zonos ir plotai – iš to paties fasado modelio kaip sąmata ir 3D (N.Core.facade): pagrindinė dalis, akcentai, frontonai, cokolis; plotai be langų ir durų.'),
+      t('Kaina – apdailos sąmatos eilutės vieneto kaina (medžiagos + darbas) × plotas; šiltinimas (FAS-05, SIL-*) – atskiromis sąmatos eilutėmis.'),
+      t('Spalvos – medžiagų spalvos; tikslų atspalvį derinti su gamintojo pavyzdžiais.'),
+    ],
+  };
+  N.FacadeSheet = { table, build };
+})();

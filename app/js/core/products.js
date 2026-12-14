@@ -78,7 +78,7 @@
       if (q.floor || (isl && q.t !== 'socket')) pos = [it.x, it.y];
       else if (q.fix) pos = isl ? [it.x, it.y] : [b.p[0] + b.fwd[0] * 6, b.p[1] + b.fwd[1] * 6];
       else { const f = q.f || 0; pos = [b.p[0] + b.dir[0] * f * b.dm.w, b.p[1] + b.dir[1] * f * b.dm.w]; }
-      return Object.assign({ key: it.id + ':' + i, item: it.id, km, grp: 'kitchen', level: it.level, isl, x: pos[0], y: pos[1] }, q);
+      return Object.assign({ item: it.id, km, grp: 'kitchen', level: it.level, isl, x: pos[0], y: pos[1] }, q, { pid: it.id + ':' + i }); // pid – taško raktas (pov), key – išvado rūšis
     });
   }
   register('kitchen-module', {
@@ -273,7 +273,7 @@
       chosen.forEach((x, k) => {
         const key = 'top:' + role + ':' + k;
         const o = (ov && ov[key]) || {};
-        out.push({ key, t: 'socket', n: 2, z: 110, grp: 'kitchen', lab: null, top: true, role, x: o.x != null ? o.x : x.q[0], y: o.y != null ? o.y : x.q[1], ip: !!(o.ip || x.ip) });
+        out.push({ key, pid: key, t: 'socket', n: 2, z: 110, grp: 'kitchen', lab: null, top: true, role, x: o.x != null ? o.x : x.q[0], y: o.y != null ? o.y : x.q[1], ip: !!(o.ip || x.ip) });
       });
     });
     return out;
@@ -283,10 +283,10 @@
     const mods = (mods0 || p.items.filter((it) => it.kg === r.id && kmOf(it))).filter(kmOf);
     const k = r.kitchen || {}, ov = k.pov || {};
     const out = [];
-    mods.forEach((it) => modulePoints(it).forEach((q) => { const o = ov[q.key]; out.push(o ? Object.assign(q, o) : q); }));
+    mods.forEach((it) => modulePoints(it).forEach((q) => { const o = ov[q.pid]; out.push(o ? Object.assign(q, o) : q); }));
     worktopSockets(mods, ov).forEach((q) => out.push(q));
     const ii = mods.filter((it) => it.kr === 'i');
-    if (ii.length) out.push({ key: 'isl:floor', t: 'socket', n: 2, z: 30, grp: 'kitchen', floor: true, x: ii.reduce((a, it) => a + it.x, 0) / ii.length, y: ii.reduce((a, it) => a + it.y, 0) / ii.length });
+    if (ii.length) out.push({ key: 'isl:floor', pid: 'isl:floor', t: 'socket', n: 2, z: 30, grp: 'kitchen', floor: true, x: ii.reduce((a, it) => a + it.x, 0) / ii.length, y: ii.reduce((a, it) => a + it.y, 0) / ii.length });
     out.forEach((q) => { q.room = r.id; q.level = r.level; });
     return out;
   }

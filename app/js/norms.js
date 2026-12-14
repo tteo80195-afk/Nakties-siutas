@@ -2384,7 +2384,7 @@
       if (unc.length) { // N1: trūksta duomenų – „Nepatikrinta“, ne „Atitinka“
         h += `<p class="ngh">${esc(tr('Nepatikrinta – trūksta duomenų'))}</p><div class="nlist">`;
         const shown = new Set(); // veiksmų mygtukai – tik pirmoje tos rūšies eilutėje
-        unc.forEach((c) => { h += `<div class="nf nk-u" data-nunc="${esc(c.codes[0])}"><em>${esc(tr('Nepatikrinta'))}</em><b>${esc(c.name)}</b><span>${esc(c.reason)}</span>${uncAct(c, shown)}</div>`; });
+        unc.forEach((c) => { h += `<div class="nf nk-u" data-nunc="${esc(c.codes[0])}">${N.UI ? N.UI.badge('unchecked') + (/patikrinti|prielaida|tikslinam/i.test(c.ref) ? ' ' + N.UI.badge('assume') : '') : `<em>${esc(tr('Nepatikrinta'))}</em>`}<b>${esc(c.name)}</b><span>${esc(c.reason)}</span>${uncAct(c, shown)}</div>`; });
         h += '</div>';
       }
       h += furnGroup(app, furn);

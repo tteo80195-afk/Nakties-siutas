@@ -272,7 +272,7 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-WET-SOCKET').length;
       const sink = p.items.find((it) => it.kg === r.id && it.km === 'sink');
       const top = C.Points.room(p, r).find((q) => q.top);
-      r.kitchen.pov = { [top.key]: { x: sink.x, y: sink.y } }; p._rev++;
+      r.kitchen.pov = { [top.pid]: { x: sink.x, y: sink.y } }; p._rev++;
       const pos = viol(p, r, 'R-KIT-WET-SOCKET').length > 0;
       rec('R-KIT-WET-SOCKET', neg, pos, fixIt(p, r, 'R-KIT-WET-SOCKET'), r.kitchen.pov); }
     // R-KIT-PASSAGE: baldas prieš spinteles (< 120 cm)
@@ -300,18 +300,23 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
       const pos = viol(p, r, 'R-KIT-SINK-SIDE').length > 0;
       rec('R-KIT-SINK-SIDE', neg, pos, fixIt(p, r, 'R-KIT-SINK-SIDE'), I.kitchenFacts({ p, r }).sinkSide); }
     // R-KIT-SINK-DRAIN: plautuvė nustumta į tolimesnį eilės galą; riba – tarp buvusio ir naujo atstumo (taisyklės parametras laikinai)
-    { const { p, r } = fresh('seimos-100', 'line'); const R0 = Rules.byId('R-KIT-SINK-DRAIN'), max0 = R0.params.max;
-      const d0 = I.kitchenFacts({ p, r }).sinkDrain;
-      const runs = JSON.parse(JSON.stringify(r.kitchen.runs)); const S = idxOf(r, (e) => MOD(e.c).km === 'sink');
-      let far = null;
-      for (const to of [0, runs[S.ri].seq.length - 1]) { const R2 = JSON.parse(JSON.stringify(runs)); R2[S.ri].seq = Runs.move(R2[S.ri].seq, S.i, to); const res = K.plan(p, r, { useSeq: true, runs: R2 }); if (!res.items) continue; const d = I.withState(p, r, res, () => I.kitchenFacts({ p, r }).sinkDrain); if (!far || d > far.d) far = { d, R2 }; }
+    { const R0 = Rules.byId('R-KIT-SINK-DRAIN'), max0 = R0.params.max;
+      // šablonas, kuriame plautuvės perkėlimas į eilės galą labiausiai keičia atstumą iki drėgnos patalpos
+      let best = null;
+      for (const tid of ['seimos-100', 'erdvus-120', 'kubas-160', 'mansarda-130', 'miesto-3', 'cabin-40', 'mini-barn-60']) {
+        const F0 = fresh(tid, 'line'); if (!F0.res || !F0.res.items) continue;
+        const d0 = I.kitchenFacts({ p: F0.p, r: F0.r }).sinkDrain; if (d0 == null) continue;
+        const runs = JSON.parse(JSON.stringify(F0.r.kitchen.runs)); const S = idxOf(F0.r, (e) => MOD(e.c).km === 'sink');
+        for (const to of [0, runs[S.ri].seq.length - 1]) { const R2 = JSON.parse(JSON.stringify(runs)); R2[S.ri].seq = Runs.move(R2[S.ri].seq, S.i, to); const res = K.plan(F0.p, F0.r, { useSeq: true, runs: R2 }); if (!res.items) continue; const d = I.withState(F0.p, F0.r, res, () => I.kitchenFacts({ p: F0.p, r: F0.r }).sinkDrain); if (!best || d - d0 > best.far.d - best.d0) best = { p: F0.p, r: F0.r, d0, far: { d, R2 }, tid }; }
+      }
+      const { p, r, d0, far } = best;
       R0.params.max = Math.round((d0 + far.d) / 2);
       const neg = !viol(p, r, 'R-KIT-SINK-DRAIN').length;
       K.rebuild(p, r, far.R2); p._rev++;
       const pos = viol(p, r, 'R-KIT-SINK-DRAIN').length > 0;
       const fx = fixIt(p, r, 'R-KIT-SINK-DRAIN');
       R0.params.max = max0;
-      rec('R-KIT-SINK-DRAIN', neg, pos, fx, { d0, far: far.d, limit: Math.round((d0 + far.d) / 2) }); }
+      rec('R-KIT-SINK-DRAIN', neg, pos, fx, { tpl: best.tid, d0, far: far.d, limit: Math.round((d0 + far.d) / 2) }); }
     // R-KIT-HOB-HOOD: gartraukis pašalintas
     { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-HOB-HOOD').length;
       p.items = p.items.filter((it) => !(it.kg === r.id && it.km === 'hood')); p._rev++;
@@ -320,7 +325,7 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     // R-KIT-HOB-POWER: kaitlentės išvadas perkeltas 2 m
     { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-HOB-POWER').length;
       const q = C.Points.room(p, r).find((x) => x.t === 'ded' && x.key === 'hob');
-      r.kitchen.pov = { [q.key]: { x: q.x + 200, y: q.y } }; p._rev++;
+      r.kitchen.pov = { [q.pid]: { x: q.x + 200, y: q.y } }; p._rev++;
       const pos = viol(p, r, 'R-KIT-HOB-POWER').length > 0;
       rec('R-KIT-HOB-POWER', neg, pos, fixIt(p, r, 'R-KIT-HOB-POWER')); }
     // R-WR-DEPTH (block) ir R-WR-RAIL – spintos konfigūracija

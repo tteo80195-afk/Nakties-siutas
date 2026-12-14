@@ -54,7 +54,7 @@ srv.listen(0, async () => {
   ok(L.missing.length >= 1 && L.ui.miss >= L.missing.length && L.ui.tables === L.groups.length, `„Trūksta kainos“ matomas: ${L.missing.join(', ')} (skydelyje žymų ${L.ui.miss})`);
   await pg.screenshot({ path: path.join(OUT, 'b-pirkiniai.png') });
 
-  // 3. Eksportas: CSV, Excel, PDF – atsisiuntimai
+  // 3. Eksportas: CSV, Excel, PDF – atsisiuntimai (be naršyklės langų headless Chromium blob failo vardą rodo kaip „download“ – tikrinamas turinys)
   const dl = async (kind) => {
     const [d] = await Promise.all([pg.waitForEvent('download', { timeout: 30000 }), pg.click(`#pb [data-siteexp="${kind}"]`)]);
     const f = await d.path();
@@ -62,9 +62,9 @@ srv.listen(0, async () => {
   };
   const csv = await dl('csv'), xlsx = await dl('xlsx'), pdf = await dl('pdf');
   const csvT = csv.buf.toString('utf8');
-  ok(/aplinkos pirkiniai\.csv$/.test(csv.name) && /Grupė;Kodas;Prekė/.test(csvT) && /Trūksta kainos/.test(csvT) && /TVR-STULP/.test(csvT) && csvT.split('\r\n').length > 20, `CSV „${csv.name}“: ${csvT.split('\r\n').length} eilučių, su „Trūksta kainos“`);
-  ok(/\.xlsx$/.test(xlsx.name) && xlsx.buf.slice(0, 2).toString() === 'PK' && xlsx.buf.includes(Buffer.from('xl/worksheets/sheet1.xml')) && xlsx.buf.includes(Buffer.from('Pirkiniai')), `Excel „${xlsx.name}“: ZIP (${xlsx.buf.length} B), lapas „Pirkiniai“`);
-  ok(/\.pdf$/.test(pdf.name) && pdf.buf.slice(0, 5).toString() === '%PDF-' && pdf.buf.length > 3000, `PDF „${pdf.name}“: ${pdf.buf.length} B`);
+  ok(/Grupė;Kodas;Prekė/.test(csvT) && /Trūksta kainos/.test(csvT) && /TVR-STULP/.test(csvT) && csvT.split('\r\n').length > 20, `CSV „${csv.name}“: ${csvT.split('\r\n').length} eilučių, su „Trūksta kainos“`);
+  ok(xlsx.buf.slice(0, 2).toString() === 'PK' && xlsx.buf.includes(Buffer.from('xl/worksheets/sheet1.xml')) && xlsx.buf.includes(Buffer.from('Pirkiniai')), `Excel „${xlsx.name}“: ZIP (${xlsx.buf.length} B), lapas „Pirkiniai“`);
+  ok(pdf.buf.slice(0, 5).toString() === '%PDF-' && pdf.buf.length > 3000, `PDF „${pdf.name}“: ${pdf.buf.length} B`);
   ok(!errs.length, 'konsolėje klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   console.log(fails.length ? `PIRKINIAI IR FILTRAI: ${fails.length} KLAIDOS` : 'PIRKINIAI IR FILTRAI: OK (filtrai, sąrašas = sąmata, pirkimo vienetai, „Trūksta kainos“, CSV / Excel / PDF)');
   await b.close(); srv.close();

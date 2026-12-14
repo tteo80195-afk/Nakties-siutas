@@ -83,7 +83,7 @@
       if (e.ops.some((o) => o.win && o.a < s + hw - 1 && s - hw < o.b - 1 && o.sill < 217 && o.top > 145)) hobWin = true;
     });
     const sinks = its.filter((it) => kmOf(it) === 'sink');
-    const wet = its.length ? C.Points.room(p, r).filter((q) => q.top).map((q) => ({ key: q.key, role: q.role, x: q.x, y: q.y, ip: !!q.ip, dist: r1(sinkDist(sinks, [q.x, q.y])) })) : [];
+    const wet = its.length ? C.Points.room(p, r).filter((q) => q.top).map((q) => ({ key: q.pid, role: q.role, x: q.x, y: q.y, ip: !!q.ip, dist: r1(sinkDist(sinks, [q.x, q.y])) })) : [];
     const shape = k.shape || null;
     // stalviršis šalia plautuvės (kairėje / dešinėje iki aukštos spintos, kaitlentės ar eilės galo)
     let sinkSide = 0;
@@ -280,7 +280,7 @@
     if (!q || !r.kitchen) return false;
     const its = p.items.filter((it) => it.kg === r.id);
     const sinks = its.filter((it) => kmOf(it) === 'sink');
-    const others = C.Points.room(p, r).filter((x) => x.top && x.key !== q.key);
+    const others = C.Points.room(p, r).filter((x) => x.top && x.pid !== q.key);
     const cand = [];
     its.filter((it) => ['base', 'drawer', 'corner', 'dish'].includes(kmOf(it)) && it.kr === q.role).forEach((it) => {
       const b = backOf(it);

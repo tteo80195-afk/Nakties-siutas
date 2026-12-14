@@ -49,7 +49,7 @@ const srv = http.createServer((q, s) => {
       priced++;
     }
     // 4. 3D – rinkinys ir pakartojimas iš įrašo
-    const samples = M.all().filter((r) => r.sample && r.legacyId);
+    const samples = M.all().filter((r) => (r.sample || r.shop) && r.legacyId); // pavyzdinės + parduotuvės apdaila (MAT-APD-*)
     const mats = samples.map((r) => [r, N._matOf(r.legacyId)]);
     await N.scanPBR();
     let scanOk = 0;
@@ -63,6 +63,19 @@ const srv = http.createServer((q, s) => {
         chk(Math.abs(w[0] - p.repeatMM[0]) < 0.5 && Math.abs(w[1] - p.repeatMM[1]) < 0.5, `${r.id}: pakartojimas ${p.repeatMM.join('×')} mm`, w);
       }
       if (okSet) scanOk++;
+    }
+    // 4b. dokumento lentelės medžiagos: PBR žemėlapis (normalės / šiurkštumas – skenuotas arba procedūrinis) ir mastelis = įrašas
+    N._pbrFlush();
+    let docOk = 0, docN = 0;
+    for (const r of M.all().filter((x) => x.sample && x.visual !== false)) {
+      docN++;
+      const m = r.legacyId ? N._matOf(r.legacyId) : N._matOf({ id: 'mm-' + r.id, tex: r.pbr.tex, color: r.color, name: r.name });
+      const sp = N._pbrSpec(r.legacyId ? N.MAT[r.legacyId] : { tex: r.pbr.tex, color: r.color });
+      const has = !!(m.normalMap || m.roughnessMap || m.bumpMap) && !!sp;
+      const p = M.pbr(r.id), rs = !p.set && p.realSizeMM ? p.realSizeMM[0] : null;
+      const scaleOk = rs ? Math.abs(sp.world * 1000 - rs) < 0.5 : !!(p.realSizeMM || (p.pattern && p.pattern.w));
+      chk(has && scaleOk, `${r.id}: 3D PBR žemėlapis ir mastelis iš įrašo`, { has, world: sp && sp.world, rs, pattern: p.pattern });
+      if (has && scaleOk) docOk++;
     }
     // 5. stiliai per paletes
     const tpls = N.TEMPLATES.slice(0, 3).map((t) => t.id);
@@ -95,7 +108,7 @@ const srv = http.createServer((q, s) => {
     chk(zones.every(([, n]) => n > 0), 'fasado zonos turi medžiagų', zones);
     const pd = M.product.defaults('PAL-japandi');
     chk(pd && pd.top && N.MAT[pd.top.legacyId] && pd.front && pd.front.color, 'product.defaults(PAL-japandi)', pd && Object.keys(pd));
-    return { fails, n: M.count, mat: Object.keys(N.MAT).length, priced, scanOk, samples: samples.length, styleRuns, tpls: tpls.length, zones };
+    return { fails, n: M.count, mat: Object.keys(N.MAT).length, priced, scanOk, samples: samples.length, styleRuns, tpls: tpls.length, zones, docOk, docN };
   });
   // 7. UI: medžiagų parinkiklis savybių skydelyje (grindys, sienos, lubos, fasadas, stogas) – variantai pagal lizdą, dydis, €/m², licencija;
   //    paspaudus – projektas, sąmata ir 3D atnaujinami (tas pats N.App.commit kelias)
@@ -117,12 +130,16 @@ const srv = http.createServer((q, s) => {
     const b = q('#panel .mp [data-setfloor="fl-tile-light"]')[0];
     const card = b ? { text: b.innerText, title: b.title } : null;
     const priceOk = q('#panel .mp [data-setfloor]').every((x) => { const rec = M.ofLegacy(x.dataset.setfloor), v = M.pricePerM2(rec.id); return v == null || x.innerText.includes(N.fmtMoney(v)); });
-    return { room: r.id, grp, card, priceOk, want: N.fmtMoney(M.pricePerM2('MAT-FLR-TILE-60')) };
+    const ab = q('#panel .mp [data-setfloor="KAT-GRD-201"]')[0];
+    const apdN = q('#panel .mp [data-setfloor]').filter((x) => x.querySelector('.mp-shop')).length;
+    return { room: r.id, grp, card, priceOk, want: N.fmtMoney(M.pricePerM2('MAT-FLR-TILE-60')), apd: ab ? { text: ab.innerText, title: ab.title } : null, apdN };
   });
   for (const [k, g] of Object.entries(pick.grp)) if (k !== 'settile' || g.n) U(g.n > 0 && g.slotOk, `parinkiklis ${k}: variantai iš N.Core.materials pagal lizdą`, g);
   U(pick.card && /60×60 cm, siūlė 2 mm/.test(pick.card.text) && /CC0 · ambientCG/.test(pick.card.text) && pick.card.text.includes(pick.want), 'MAT-FLR-TILE-60 kortelė: 60×60 cm, siūlė 2 mm, CC0, €/m² = PriceBook', pick.card);
   U(pick.card && /GRI-07/.test(pick.card.title) && /Tiles107/.test(pick.card.title), 'kortelės paaiškinimas: kodas ir šaltinis', pick.card && pick.card.title);
   U(pick.priceOk, 'visų grindų kortelių €/m² = PriceBook');
+  U(pick.apd && /parduotuvė/.test(pick.apd.text) && /senukai\.lt/.test(pick.apd.text) && /pak\. 1,44 m²/.test(pick.apd.text) && /60×60 cm, siūlė 2 mm/.test(pick.apd.text) && /Parduotuvėje: 14,89 €\/m²/.test(pick.apd.title) && pick.apdN >= 12,
+    'parduotuvės apdaila (MAT-APD-*) parinkiklyje: ženkliukas „parduotuvė“, šaltinis, pakuotė, tikras dydis', pick.apd);
   // pasirinkimas: grindys → plytelės 60×60
   const before = await pg.evaluate((rid) => {
     const p = N.App.p, r = p.rooms.find((x) => x.id === rid), M = N.Core.materials, cur = r.floor || (N.ROOM_TYPES[r.type] || {}).floor;
@@ -168,7 +185,7 @@ const srv = http.createServer((q, s) => {
     U(fx.open, 'po pasirinkimo fasado parinkiklis lieka atvertas (būsena prisimenama)', fx);
     U(fx.cur === 'fac-larch-grey' && fx.line && Math.abs(fx.total - ext.total) > 0.5, 'fasadas → maumedis: sąmatoje FAS-09, suma pasikeitė', fx);
   }
-  ui.summary = `grindys ${pick.grp.setfloor.n}, sienos ${pick.grp.setwall.n}, lubos ${pick.grp.setceil.n}, fasadas ${ext.nf}, stogas ${ext.nr} variantų; ${before.floor} → ${target}: sąmata ${Math.round(before.total)} → ${Math.round(after.total)} €, 3D ${after.in3d ? 'atnaujintas' : '–'}`;
+  ui.summary = `parduotuvės grindų ${pick.apdN}; grindys ${pick.grp.setfloor.n}, sienos ${pick.grp.setwall.n}, lubos ${pick.grp.setceil.n}, fasadas ${ext.nf}, stogas ${ext.nr} variantų; ${before.floor} → ${target}: sąmata ${Math.round(before.total)} → ${Math.round(after.total)} €, 3D ${after.in3d ? 'atnaujintas' : '–'}`;
   // 8. EN: parinkiklio užrašai išversti (app/js/i18n-en.js)
   const pe = await b.newPage({ viewport: { width: 1440, height: 900 } });
   await pe.addInitScript(() => { try { localStorage.setItem('nk-lang', 'en'); } catch (e) {} });
@@ -187,7 +204,7 @@ const srv = http.createServer((q, s) => {
   const fails = res.fails.concat(ui.fails, errs.slice(0, 5));
   console.log(fails.length ? 'MEDŽIAGOS (naršyklė) NEPAVYKO: ' + fails.slice(0, 15).join('; ') :
     `MEDŽIAGOS (naršyklė) OK – ${res.n} įrašai, programos N.MAT ${res.mat}/${res.mat} su atitikmeniu; €/m² = PriceBook ${res.priced}/${res.priced}; ` +
-    `3D rinkinys ir pakartojimas iš įrašo ${res.scanOk}/${res.samples} pavyzdinių; 15 stilių per paletes = N.applyStyle ${res.styleRuns} (${res.tpls} šablonai × 15); ` +
+    `3D rinkinys ir pakartojimas iš įrašo ${res.scanOk}/${res.samples} (pavyzdinės + APD); dokumento lentelė 3D PBR + mastelis ${res.docOk}/${res.docN}; 15 stilių per paletes = N.applyStyle ${res.styleRuns} (${res.tpls} šablonai × 15); ` +
     `R-MAT-COMPLEX-INSUL block; fasado zonos ${res.zones.map(([z, n]) => z + ' ' + n).join(', ')}; UI parinkiklis: ${ui.summary}`);
   await b.close(); srv.close();
   process.exit(fails.length ? 1 : 0);
