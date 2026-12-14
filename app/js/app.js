@@ -508,7 +508,7 @@
     pick3d(sel) {
       if (!sel) { this.select(null); return; }
       const lvOf = (arr) => { const o = this.p[arr].find((x) => x.id === sel.id); return o ? o.level : null; };
-      const lv = sel.kind === 'room' ? lvOf('rooms') : sel.kind === 'item' ? lvOf('items') : sel.kind === 'opening' ? lvOf('openings') : null;
+      const lv = sel.kind === 'room' ? lvOf('rooms') : sel.kind === 'item' ? lvOf('items') : sel.kind === 'opening' ? lvOf('openings') : sel.kind === 'support' ? ((this.p.supports || []).find((x) => x.id === sel.id) || {}).level : null; // V2-E5: sija / kolona
       if (lv != null && lv !== this.level) this.setLevel(lv);
       this.select(sel);
     },
@@ -528,6 +528,7 @@
       const map = { room: 'rooms', item: 'items', opening: 'openings', fwall: 'walls' };
       if (s.kind === 'eng' && N.Eng) { N.Eng.remove(this.p, s.id); this.sel = null; this.commit(); return; }
       if (s.kind === 'wall') { this.toast('Ši siena susidaro iš kambarių kraštų. Ištrinkite arba pakeiskite kambarį.'); return; }
+      if (s.kind === 'support' && N.Span) { N.Span.removeSupport(this, s.id); return; } // V2-E5
       const k = map[s.kind];
       if (!k) return;
       this.p[k] = this.p[k].filter((x) => x.id !== s.id);
@@ -752,6 +753,7 @@
           <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div>${N.Span && N.Span.wallPanelHTML ? N.Span.wallPanelHTML(this, w) : ''}</div>
           <div class="note">Išorinių sienų storis ${p.settings.extWall} cm, vidinių ${p.settings.intWall} cm. Konstrukciją galima pasirinkti 3 žingsnyje.</div>`;
       }
+      if (s.kind === 'support' && N.Span) { const h = N.Span.supportPanelHTML(this, s.id); if (h) return h; } // V2-E5: sijos / kolonos savybės
       if (!o) return this.panelLevel();
       if (s.kind === 'fwall') {
         return `<div><h2>Pertvara</h2><h3>${f1(G.dist(o.a, o.b) / 100)} m</h3><label class="f">Storis, cm<select id="f-wt">${[10, 12, 20, 25].map((t) => `<option ${o.t === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label><div class="row"><button class="btn danger" data-act="del">Ištrinti</button></div></div>`;
@@ -1961,6 +1963,7 @@
       if (id === 'f-lh') { N.getLevel(p, this.level).height = N.clamp(v, 200, 450); return this.commit(); }
       if (id === 'f-ls') { N.getLevel(p, this.level).slab = N.clamp(v, 15, 60); return this.commit(); }
       if (id === 'f-wt' && o) { o.t = +v; return this.commit(); }
+      if (id === 'f-supprod' && N.Span) return N.Span.setProduct(this, v); // V2-E5: sijos / kolonos profilis
       if (id === 'f-railh' && o) { o.rail = Object.assign({}, o.rail, { h: N.clamp(Math.round(v), 70, 120) }); return this.commit(); }
       if (id === 'f-ow' && o) { o.w = N.clamp(v, 30, o.kind === 'window' ? N.WIN_MAX.w : 600); return this.commit(); }
       if (id === 'f-oh' && o) { o.h = N.clamp(v, 30, o.kind === 'window' ? N.WIN_MAX.h : 300); return this.commit(); }

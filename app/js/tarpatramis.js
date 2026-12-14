@@ -45,7 +45,79 @@
     CS.colsOf(p, li).forEach((c) => { const hw = (CS.colRow(c).bMm || 100) / 20 + 2; h += `<rect x="${c.x - hw}" y="${c.y - hw}" width="${2 * hw}" height="${2 * hw}" fill="#111317"/>`; });
     const H = N.Span.hi;
     if (H && H.p === p && H.li === li) h += `<polygon points="${rectPts(H.rect).map((v) => v.join(',')).join(' ')}" fill="${COL}" fill-opacity="0.14" stroke="${COL}" stroke-width="${px(2.5)}" stroke-dasharray="${px(9)} ${px(5)}"/><line x1="${H.A[0]}" y1="${H.A[1]}" x2="${H.B[0]}" y2="${H.B[1]}" stroke="${COL}" stroke-width="${px(2.5)}"/>`;
-    return h + '</g>';
+    h += '</g>';
+    // V2-E5: pasirenkamos sijos ir kolonos (data-k="sup" – plan2d.js hit); pažymėta – mėlynai
+    const sel = N.App && N.App.sel && N.App.sel.kind === 'support' ? N.App.sel.id : null;
+    let hs = '<g class="t34s">';
+    CS.beamsOf(p, li).forEach((b) => {
+      const hw = (CS.beamRow(b).bMm || 200) / 20, on = b.id === sel;
+      hs += `<line data-k="sup" data-id="${esc(b.id)}" x1="${b.a[0]}" y1="${b.a[1]}" x2="${b.b[0]}" y2="${b.b[1]}" stroke="${on ? '#2d7ff9' : '#000'}" stroke-opacity="${on ? 0.45 : 0}" stroke-width="${Math.max(+px(12), 2 * hw + 6).toFixed(1)}" style="cursor:pointer;pointer-events:stroke"/>`;
+    });
+    CS.colsOf(p, li).forEach((c) => {
+      const hw = (CS.colRow(c).bMm || 100) / 20 + 6, on = c.id === sel;
+      hs += `<rect data-k="sup" data-id="${esc(c.id)}" x="${c.x - hw}" y="${c.y - hw}" width="${2 * hw}" height="${2 * hw}" fill="${on ? '#2d7ff9' : '#000'}" fill-opacity="${on ? 0.45 : 0}" style="cursor:pointer;pointer-events:all"/>`;
+    });
+    return h + hs + '</g>';
+  }
+
+  /* ---------- V2-E5: sijos ar kolonos savybės (skydelis), profilio keitimas, šalinimas ---------- */
+  const supOf = (p, id) => (p.supports || []).find((x) => x.id === id) || null;
+  /** Atramos kiekiai ir kaina (PriceBook): {name, label, len, clear, kg, m3, code, mult, qty, price, okSpan, maxSpan, cols} */
+  function supInfo(p, x) {
+    const PB = N.Core.PriceBook, beam = x.kind === 'beam';
+    if (beam) {
+      const R = CS.beamRow(x), L = G.dist(x.a, x.b) / 100, mult = R.price === 'SIJ-02' ? (R.m3m || 0.0504) / 0.0504 : (R.kgm || 61.3) / 61.3;
+      const u = PB.unit(R.price || 'SIJ-01', mult), n = CS.allBeams(p).indexOf(x) + 1;
+      // tarpatramis tarp kolonų (jei jos ant sijos) – profilio patikrai
+      const nc = CS.allCols(p).filter((c) => c.beam === x.id).length, span = (x.clear || L * 100) / (nc + 1);
+      return { label: 'S-' + n, name: t(R.name), R, len: L, clear: (x.clear || 0) / 100, span: span / 100, kg: R.kgm ? R.kgm * L : 0, m3: R.m3m ? R.m3m * L : 0, code: R.price || 'SIJ-01', mult, qty: L, price: u.t * L, maxSpan: R.maxSpanCm / 100, okSpan: span <= R.maxSpanCm + 0.5, cols: nc };
+    }
+    const R = CS.colRow(x), u = PB.unit(R.price || 'KOL-01', 1), n = CS.allCols(p).indexOf(x) + 1;
+    const top = N.levelZ(p, x.level) + (N.getLevel(p, x.level) || { height: 280 }).height, bm = CS.allBeams(p).find((b) => b.id === x.beam);
+    const hgt = (top - N.levelZ(p, x.level) - (bm && bm.level === x.level ? (CS.beamRow(bm).hMm || 200) / 10 : 0)) / 100;
+    return { label: 'K-' + n, name: t(R.name), R, height: hgt, code: R.price || 'KOL-01', mult: 1, qty: 1, price: u.t, okSpan: true };
+  }
+  function supportPanelHTML(app, id) {
+    const p = app.p, x = supOf(p, id);
+    if (!x) return '';
+    const I = supInfo(p, x), money = (v) => (N.fmtE ? N.fmtE(Math.round(v)) : Math.round(v) + ' €'), nf = (v, d) => N.fmtN(v, d);
+    const rows = x.kind === 'beam' ? ((N.STRUCT_RULES || {}).beam || {}).rows || [] : ((N.STRUCT_RULES || {}).column || {}).rows || [];
+    const opts = rows.map((r) => `<option value="${esc(r.id)}"${r.id === x.product ? ' selected' : ''}>${esc(t(r.name))}${r.maxSpanCm ? ' – ' + esc(t('iki {m} m', { m: nf(r.maxSpanCm / 100, 1) })) : ''}</option>`).join('');
+    let h = `<div><h2>${esc(x.kind === 'beam' ? t('Sija {n}', { n: I.label }) : t('Kolona {n}', { n: I.label }))}</h2><h3>${esc(I.name)}</h3>`;
+    h += `<label class="f">${esc(t('Profilis'))}<select id="f-supprod">${opts}</select></label><div class="nroom">`;
+    const kv = (k, v) => `<div class="nri"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+    if (x.kind === 'beam') {
+      h += kv(t('Ilgis (tarp sienų ašių)'), nf(I.len, 2) + ' m') + kv(t('Laisvas tarpatramis'), nf(I.clear, 2) + ' m' + (I.cols ? ' · ' + t('tarp kolonų {s} m', { s: nf(I.span, 2) }) : ''));
+      h += I.kg ? kv(t('Plienas'), nf(I.kg, 0) + ' kg (' + nf(I.R.kgm, 1) + ' kg/m)') : kv(t('Mediena'), nf(I.m3, 3) + ' m³');
+    } else h += kv(t('Aukštis'), nf(I.height, 2) + ' m') + kv(t('Aukštas'), N.levelName(x.level));
+    h += kv(t('Kaina (sąmata, {c})', { c: I.code }), money(I.price)) + '</div>';
+    if (!I.okSpan) h += `<div class="note warn">${esc(t('Profilio tipinis tarpatramis {m} m mažesnis už sijos {s} m – rinkitės stipresnį profilį (patikrinti konstruktoriui).', { m: nf(I.maxSpan, 1), s: nf(I.span, 1) }))}</div>`;
+    h += `<p class="mu">${esc(t('Profilis ir ribos – prielaida, tikslina konstruktorius. Keičiant profilį atsinaujina 3D, pjūviai ir sąmata.'))}</p>`;
+    h += `<div class="row"><button class="btn danger" data-act="del">${esc(x.kind === 'beam' ? t('Pašalinti siją (su jos kolonomis)') : t('Pašalinti koloną'))}</button></div></div>`;
+    return h;
+  }
+  /** Profilio keitimas: vienas app.commit(). */
+  function setProduct(app, val) {
+    const x = app.sel && supOf(app.p, app.sel.id);
+    if (!x || app.locked) return true;
+    const rows = x.kind === 'beam' ? ((N.STRUCT_RULES || {}).beam || {}).rows || [] : ((N.STRUCT_RULES || {}).column || {}).rows || [];
+    const r = rows.find((q) => q.id === val);
+    if (!r) return true;
+    x.product = r.id; if (r.mat) x.mat = r.mat;
+    app.commit();
+    return true;
+  }
+  /** Šalinimas: sija – kartu su jos kolonomis (ir kolonomis po jomis žemesniuose aukštuose). */
+  function removeSupport(app, id) {
+    const p = app.p, x = supOf(p, id);
+    if (!x || app.locked) return true;
+    const drop = new Set([id]);
+    if (x.kind === 'beam') (p.supports || []).forEach((c) => { if (c.kind === 'column' && (c.beam === id || c.under === id)) drop.add(c.id); });
+    p.supports = (p.supports || []).filter((q) => !drop.has(q.id));
+    app.sel = null;
+    app.commit();
+    if (app.toast) app.toast(t('Pašalinta. Atšaukti – Ctrl+Z.'));
+    return true;
   }
 
   /* ---------- Brėžiniai: plano lapas ir pjūviai ---------- */
@@ -177,5 +249,5 @@
   }
 
   // N.Span – UI ir suderinamumas: branduolio funkcijos (N.Core.Structure) + plano, pjūvio ir normų sąrašo dalis
-  N.Span = Object.assign({}, CS, { wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
+  N.Span = Object.assign({}, CS, { supInfo, supportPanelHTML, setProduct, removeSupport, wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
 })();

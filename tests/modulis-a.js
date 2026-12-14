@@ -128,9 +128,16 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
   /* ---------- 4. Modulio pločio keitimas ---------- */
   const RZ = await pg.evaluate(() => {
     const K = N.Kitchen, I = N.Interior, Runs = N.Core.Runs;
-    N.App.newFromTemplate('erdvus-120');
-    const p = N.App.p, r = p.rooms.find((q) => K.eligible(p, q));
-    K.generate(p, r, { auto: true, shape: 'line' }); N.App.commit();
+    // pirmas šablonas ir forma, kur yra modulis su keičiamu pločiu (gretimi lankstūs moduliai)
+    let p = null, r = null;
+    outer: for (const tid of ['erdvus-120', 'seimos-100', 'vila-220', 'su-rusiu', 'l-150']) for (const shape of ['line', 'L', 'U', 'island']) {
+      N.App.newFromTemplate(tid);
+      p = N.App.p; r = p.rooms.find((q) => K.eligible(p, q));
+      const g = K.generate(p, r, { auto: true, shape });
+      if (!g.items) continue;
+      N.App.commit();
+      if (p.items.some((x) => x.kg === r.id && /^km-[bd]\d+$/.test(x.cat) && I.widthOptions(p, r, x).some((o) => o.ok && !o.on && o.delta != null && Math.abs(o.delta) > 1))) break outer;
+    }
     const runs0 = JSON.parse(JSON.stringify(r.kitchen.runs));
     const sum0 = K.summary(p, r).sum;
     const svg0 = N.Drawings.contentSVG(p, 'int', r.id, { S: 50 }).svg || '';
@@ -296,10 +303,20 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
           const fr = N.openingFrame(door);
           let n = fr.n; const inn = [fr.c[0] + n[0] * 60, fr.c[1] + n[1] * 60];
           if (!N.G.inPoly(inn, r.pts)) n = [-n[0], -n[1]];
-          const c = [fr.c[0] + n[0] * 75, fr.c[1] + n[1] * 75];
-          const it = { id: 'blk', level: r.level, cat: 'dresser', x: Math.round(c[0]), y: Math.round(c[1]), rot: 0 };
-          p.items.push(it); p._rev++;
-          if (!Rules.check('room', { p, r }).violations.length) { p.items.pop(); continue; }
+          // baldas prieš duris (≤ 30 cm nuo staktos): be susikirtimo su siena, bet už durų lieka < 60 cm
+          let it = null;
+          for (const cat of ['dresser', 'desk', 'armchair', 'sofa']) for (const off of [0, -30, 30, -60, 60]) {
+            if (it || !N.ITEMS[cat]) continue;
+            const dd = N.itemDims({ cat }).d;
+            const k = fr.t / 2 + dd / 2 + 30;
+            const c = [fr.c[0] + n[0] * k + fr.u[0] * off, fr.c[1] + n[1] * k + fr.u[1] * off];
+            const cand = { id: 'blk', level: r.level, cat, x: Math.round(c[0]), y: Math.round(c[1]), rot: Math.round((Math.atan2(fr.u[1], fr.u[0]) * 180) / Math.PI) };
+            p.items.push(cand); p._rev++;
+            const iss = N.FurnCheck.compute(p, r.level);
+            if (!iss.some((x) => x.id === 'blk' && (x.kind === 'wall' || x.kind === 'item')) && Rules.check('room', { p, r }).violations.length) it = cand;
+            else p.items.pop();
+          }
+          if (!it) continue;
           const v = Rules.check('room', { p, r }).violations[0];
           const fixed = Rules.fix(v, { p, r }) && !Rules.check('room', { p, r }).violations.length;
           ok = { neg: true, pos: true, fix: { fixed, label: v.fix.label }, info: tid + '/' + r.name + ': ' + v.msg + (fixed ? ` → perkelta į (${it.x}, ${it.y})` : '') };
@@ -308,8 +325,9 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
         if (ok) break;
       }
       rec('R-INT-PASSAGE', ok && ok.neg, ok && ok.pos, ok ? ok.fix : { fixed: false }, ok && ok.info); }
-    const levels = {}; Rules.list().forEach((r) => (levels[r.id] = r.level));
-    return { T, levels, all: Rules.list().map((r) => r.id) };
+    const mine = N.RULES_DATA.interior; // Modulio A taisyklės (kiti moduliai savo taisykles deda į kitus N.RULES_DATA skyrius)
+    const levels = {}; mine.forEach((r) => (levels[r.id] = r.level));
+    return { T, levels, all: mine.map((r) => r.id) };
   });
   let rulesOk = 0;
   RU.all.forEach((id) => {
@@ -446,14 +464,19 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
   /* ---------- 10. UI ---------- */
   const UI = await pg.evaluate(async () => {
     const A = N.App, K = N.Kitchen;
-    A.newFromTemplate('erdvus-120'); A.showStart && A.showStart(false);
-    const p = A.p, r = p.rooms.find((q) => K.eligible(p, q));
-    K.generate(p, r, { auto: true, shape: 'line' }); A.commit();
+    let p = null, r = null;
+    outer: for (const tid of ['erdvus-120', 'seimos-100', 'vila-220', 'su-rusiu']) for (const shape of ['line', 'L', 'U', 'island']) {
+      A.newFromTemplate(tid); A.showStart && A.showStart(false);
+      p = A.p; r = p.rooms.find((q) => K.eligible(p, q));
+      if (!K.generate(p, r, { auto: true, shape }).items) continue;
+      A.commit();
+      if (p.items.some((x) => x.kg === r.id && /^km-b\d/.test(x.cat) && N.Interior.widthOptions(p, r, x).some((o) => o.ok && !o.on))) break outer;
+    }
     A.select({ kind: 'room', id: r.id });
     await new Promise((s) => setTimeout(s, 200));
     const pb = document.getElementById('pb');
-    const rulesH = !!pb.querySelector('.ma-rules'), pal = pb.querySelectorAll('[data-mapal]').length, wrBtn = !!pb.querySelector('[data-mawradd]');
-    const it = p.items.find((x) => x.kg === r.id && /^km-b\d/.test(x.cat));
+    const rulesH = !!pb.querySelector('.ma-rules'), pal = pb.querySelectorAll('[data-mapal]').length;
+    const it = p.items.find((x) => x.kg === r.id && /^km-b\d/.test(x.cat) && N.Interior.widthOptions(p, r, x).some((o) => o.ok && !o.on));
     A.select({ kind: 'item', id: it.id });
     await new Promise((s) => setTimeout(s, 150));
     const modBtns = pb.querySelectorAll('[data-mamod]').length;
@@ -468,6 +491,7 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     A.select({ kind: 'room', id: br.id });
     await new Promise((s) => setTimeout(s, 150));
     const add = pb.querySelector('[data-mawradd]');
+    const wrBtn = !!add;
     if (add) add.click();
     await new Promise((s) => setTimeout(s, 200));
     const wrPanel = !!pb.querySelector('[data-mawr="door"]');

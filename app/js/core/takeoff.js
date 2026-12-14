@@ -511,6 +511,17 @@
   const takeoff = (p, X) => { X = X || ctx(p); return [].concat(...Object.values(SECTIONS).map((f) => f(p, X))); };
   Object.keys(SECTIONS).forEach((k) => { takeoff[k] = (p, X) => SECTIONS[k](p, X || ctx(p)); });
   takeoff.ctx = ctx;
+  /** Takeoff eilutės kaina – ta pati formulė kaip estimate.js add(): (m + d) × daugiklis × kiekis + priedas × kiekis (N.Core.PriceBook);
+      be kainos – 0 € (src 'missing'). Grąžina sąmatos formos eilutę {stage, id, code, name, qty, unit, m, d, t, h, src, level, mult, tag, b, origin}. */
+  takeoff.priced = (l) => {
+    const PB = C.PriceBook, o = l.opts || {};
+    const pr = (PB && (PB.get(l.code) || (PB.missing && PB.missing(l.code, o.name)))) || { m: 0, d: 0, h: 0, src: 'missing' };
+    const mult = o.mult == null ? 1 : o.mult;
+    const m = pr.m * mult * l.qty, d = pr.d * mult * l.qty;
+    const extra = pr.src === 'missing' ? 0 : (o.add || 0) * l.qty;
+    return { stage: l.stage, sub: o.sub || null, id: l.code || pr.code, code: l.code || pr.code, name: o.name || pr.name, qty: l.qty, unit: o.unit || pr.u,
+      m: m + extra, d, t: m + d + extra, h: (pr.h || 0) * l.qty * (o.hmult == null ? 1 : o.hmult), src: pr.src, level: o.level, mult, tag: o.tag || null, b: o.b || null, origin: 'takeoff' };
+  };
   takeoff.SECTIONS = Object.keys(SECTIONS);
   C.takeoff = takeoff;
 })();

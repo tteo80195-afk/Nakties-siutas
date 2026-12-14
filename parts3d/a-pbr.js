@@ -82,8 +82,9 @@
       };
     },
     herring(spec) {
-      // eglutė: lentos L×W (L = 4W), tinklelio vektoriai (1,1) ir (L,−L); tekstūra = 8W
-      const L = 4, P = 8, seed = spec.seed;
+      // eglutė: lentos L×W (L = spec.L·W, numatyta 4; E7 – iš medžiagos rašto, pvz. 110×660 → L = 6), tinklelio vektoriai (1,1) ir (L,−L);
+      // tekstūra = P·W, P = 2L (mažiausias periodas išilgai u ir v)
+      const L = spec.L || 4, P = 2 * L, seed = spec.seed;
       return (u, v, o, S) => {
         const x = u * P, y = v * P;
         const m0 = Math.floor((x - y) / (2 * L));
@@ -305,11 +306,15 @@
       case 'wood': return { gen: 'planks', world: boardMM(mat) ? (12 * boardMM(mat)) / 1000 : 2.4, S: 1024, depth: 0.5, rough: 0.5, rows: 12, minParts: 1, maxParts: 2, gapPx: 1.2, strength: 1 };
       case 'deck': return { gen: 'planks', world: boardMM(mat) ? (10 * boardMM(mat)) / 1000 : 1.4, S: 512, depth: 2.2, rough: 0.72, rows: 10, minParts: 1, maxParts: 1, gapPx: 3, groove: true, strength: 1.4 };
       case 'woodfine': return { gen: 'woodfine', world: 0.8, S: 512, depth: 0.25, rough: 0.5 };
-      case 'herring': return { gen: 'herring', world: 1.2, S: 1024, depth: 0.5, rough: 0.5 };
+      case 'herring': {
+        const hb = matHook('herringMM', mat); // E7: lentos plotis × ilgis mm iš medžiagos rašto, kitaip 150 × 600
+        const L = hb ? Math.max(2, Math.round(hb[1] / hb[0])) : 4;
+        return { gen: 'herring', world: hb ? (2 * L * hb[0]) / 1000 : 1.2, S: 1024, depth: 0.5, rough: 0.5, L };
+      }
       case 'tile': case 'marble': {
         // tikras plytelės dydis (REN-04): 60×120 → 4×2 plytelių tekstūroje, 2,4 × 2,4 m
         const td = tileDims(mat), mb = t === 'marble', g = tileGrid(td, mb ? 2 : 4);
-        return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: mb ? 1024 : 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.28, n: g, groutMM: mb ? 2 : 3, tileMM: [td[0] * 10, td[1] * 10], marble: mb };
+        return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: mb ? 1024 : 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.28, n: g, groutMM: matHook('jointMM', mat) || (mb ? 2 : 3), tileMM: [td[0] * 10, td[1] * 10], marble: mb };
       }
       case 'brick': return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };

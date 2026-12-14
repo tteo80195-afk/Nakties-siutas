@@ -582,8 +582,9 @@
       };
     },
     herring(spec) {
-      // eglutė: lentos L×W (L = 4W), tinklelio vektoriai (1,1) ir (L,−L); tekstūra = 8W
-      const L = 4, P = 8, seed = spec.seed;
+      // eglutė: lentos L×W (L = spec.L·W, numatyta 4; E7 – iš medžiagos rašto, pvz. 110×660 → L = 6), tinklelio vektoriai (1,1) ir (L,−L);
+      // tekstūra = P·W, P = 2L (mažiausias periodas išilgai u ir v)
+      const L = spec.L || 4, P = 2 * L, seed = spec.seed;
       return (u, v, o, S) => {
         const x = u * P, y = v * P;
         const m0 = Math.floor((x - y) / (2 * L));
@@ -805,11 +806,15 @@
       case 'wood': return { gen: 'planks', world: boardMM(mat) ? (12 * boardMM(mat)) / 1000 : 2.4, S: 1024, depth: 0.5, rough: 0.5, rows: 12, minParts: 1, maxParts: 2, gapPx: 1.2, strength: 1 };
       case 'deck': return { gen: 'planks', world: boardMM(mat) ? (10 * boardMM(mat)) / 1000 : 1.4, S: 512, depth: 2.2, rough: 0.72, rows: 10, minParts: 1, maxParts: 1, gapPx: 3, groove: true, strength: 1.4 };
       case 'woodfine': return { gen: 'woodfine', world: 0.8, S: 512, depth: 0.25, rough: 0.5 };
-      case 'herring': return { gen: 'herring', world: 1.2, S: 1024, depth: 0.5, rough: 0.5 };
+      case 'herring': {
+        const hb = matHook('herringMM', mat); // E7: lentos plotis × ilgis mm iš medžiagos rašto, kitaip 150 × 600
+        const L = hb ? Math.max(2, Math.round(hb[1] / hb[0])) : 4;
+        return { gen: 'herring', world: hb ? (2 * L * hb[0]) / 1000 : 1.2, S: 1024, depth: 0.5, rough: 0.5, L };
+      }
       case 'tile': case 'marble': {
         // tikras plytelės dydis (REN-04): 60×120 → 4×2 plytelių tekstūroje, 2,4 × 2,4 m
         const td = tileDims(mat), mb = t === 'marble', g = tileGrid(td, mb ? 2 : 4);
-        return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: mb ? 1024 : 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.28, n: g, groutMM: mb ? 2 : 3, tileMM: [td[0] * 10, td[1] * 10], marble: mb };
+        return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: mb ? 1024 : 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.28, n: g, groutMM: matHook('jointMM', mat) || (mb ? 2 : 3), tileMM: [td[0] * 10, td[1] * 10], marble: mb };
       }
       case 'brick': return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
@@ -1297,9 +1302,9 @@
     return c;
   }
   /** Plytelių išdėstymas tikru dydžiu (REN-04): kiekviena plytelė – skenuoto langelio vidus, ištemptas iki plytelės dydžio,
-      siūlė groutMM pločio. Grąžina {color, normal, rough, mean, wx, wy} (drobės ir pasaulio dydis m). */
+      siūlė groutMM pločio (E7: iš medžiagos rašto, numatyta 3 mm). Grąžina {color, normal, rough, mean, wx, wy} (drobės ir pasaulio dydis m). */
   function scanTiles(a, mat) {
-    const td = tileDims(mat) || [60, 60], g = tileGrid(td, 4), groutMM = 3;
+    const td = tileDims(mat) || [60, 60], g = tileGrid(td, 4), groutMM = matHook('jointMM', mat) || 3; // E7: siūlė iš medžiagos rašto
     const wx = (g[0] * td[0]) / 100, wy = (g[1] * td[1]) / 100;
     const CW = 1024, CH = Math.max(256, Math.min(2048, Math.round((CW * wy) / wx)));
     const ppx = CW / (wx * 1000), ppy = CH / (wy * 1000); // px/mm
@@ -1610,6 +1615,7 @@ vec3 NamasAgX( vec3 color ) {
       const plM = PZ ? (PZ.mat ? matOf(PZ.mat, { overlay: true }) : plain(PZ.color, { roughness: 0.85 })) : null;
       const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
       const n = [-u[1], u[0]];
+      const oN = fSpan ? FZ.outward(p, li, w) : null, sgOut = oN ? (oN[0] * n[0] + oN[1] * n[1] > 0 ? 1 : -1) : 0; // išorinė pusė
       const t = w.t;
       const hcm = w.ext ? L.height + L.slab : L.height;
       const mid = [w.a[0] + u[0] * Lw / 2, w.a[1] + u[1] * Lw / 2];
@@ -1676,7 +1682,8 @@ vec3 NamasAgX( vec3 color ) {
             // matoma fasado dalis (N.Core.facade.faceSpan): zona neužeina ant gretimos sienos ir į vidinius kampus
             const s0 = pc.s0, s1 = pc.s1;
             if (sa != null) { pc.s0 = sa; pc.s1 = sb; }
-            if (fSpan) { pc.s0 = Math.max(pc.s0, fSpan.s0); pc.s1 = Math.min(pc.s1, fSpan.s1); }
+            const sp = fSpan && (sg === sgOut ? fSpan : { s0: 0, s1: Lw }); // vidinė pusė be patalpos (niša, terasa) – tik iki sienos galų
+            if (sp) { pc.s0 = Math.max(pc.s0, sp.s0); pc.s1 = Math.min(pc.s1, sp.s1); }
             if (pc.s1 - pc.s0 > 0.3) {
               if (plExt > 0) { qf(y0, Math.min(y1, plExt), plM, { stage: 'found', level: 0, part: 'plinth', baseY: M(z0), zone: 'plinth' }); y0 = Math.max(y0, plExt); }
               if (y1 > y0) qf(y0, y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0), zone: zRole });
@@ -2188,31 +2195,39 @@ vec3 NamasAgX( vec3 color ) {
   }
   /* ---------- V2-E5 (agentas S1): sijos ir kolonos (p.supports, N.Core.Structure) ---------- */
   /** Sija – po perdanga virš savo aukšto (apačia = lubos − profilio aukštis), kolona – nuo aukšto grindų iki sijos apačios.
-   *  Matmenys – iš lentelės (beam.rows / column.rows: bMm, hMm); medžiaga: plienas – tamsiai pilkas metalas, GL24h – mediena. */
+   *  Matmenys – iš lentelės (beam.rows / column.rows: bMm, hMm); medžiaga: plienas – tamsiai pilkas metalas, GL24h – mediena.
+   *  Kiekviena atrama – atskiras tinklelis su userData.pick {kind: 'support', id} (pasirenkama pele; ctx.pick – pažymėjimo rėmeliui). */
   function buildSupports(ctx) {
-    const { p, batch } = ctx, S = N.Core && N.Core.Structure;
+    const { p, root } = ctx, S = N.Core && N.Core.Structure;
     if (!S || !(p.supports || []).length) { if (S) S.last3d = { beams: 0, cols: 0 }; return; }
     const lv = new Set(p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length));
     const steel = plain('#5d636b', { metalness: 0.6, roughness: 0.45 }), wood = plain('#c99a62', { roughness: 0.7 });
     const top = (li) => zOf(p, li) + LVL(p, li).height; // cm – lubų (perdangos apačios) aukštis
+    const add = (geo, mat, x, y, z, rotY, ud) => {
+      const m = new T.Mesh(geo, mat);
+      m.position.set(x, y, z); m.rotation.y = rotY || 0;
+      m.castShadow = true; m.receiveShadow = true;
+      Object.assign(m.userData, ud, { disposable: true });
+      root.add(m); ctx.pick.set(ud.pick.id, m);
+      return m;
+    };
     let nb = 0, nc = 0;
     S.allBeams(p).forEach((b) => {
       if (!lv.has(b.level)) return;
       const R = S.beamRow(b), L = G.dist(b.a, b.b);
       if (L < 1) return;
-      const u = [(b.b[0] - b.a[0]) / L, (b.b[1] - b.a[1]) / L], n = [-u[1], u[0]], hw = (R.bMm || 200) / 20;
-      const y1 = M(top(b.level)) - 0.004, y0 = M(top(b.level) - (R.hMm || 200) / 10);
-      const m = R.mat === 'glulam' ? wood : steel, mats = { pn: m, nn: m, end0: m, end1: m, bot: m };
-      batch.obox({ stage: 'shell', level: b.level, part: 'beam' }, b.a, u, n, 0, L, -hw, hw, y0, y1, mats);
+      const u = [(b.b[0] - b.a[0]) / L, (b.b[1] - b.a[1]) / L], h = M((R.hMm || 200) / 10), w = M((R.bMm || 200) / 10);
+      const y1 = M(top(b.level)) - 0.004;
+      add(new T.BoxGeometry(M(L), h, w), R.mat === 'glulam' ? wood : steel, M((b.a[0] + b.b[0]) / 2), y1 - h / 2, M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
+        { stage: 'shell', level: b.level, part: 'beam', pick: { kind: 'support', id: b.id } });
       nb++;
     });
     S.allCols(p).forEach((c) => {
       if (!lv.has(c.level)) return;
-      const R = S.colRow(c), hw = (R.bMm || 100) / 20;
+      const R = S.colRow(c), w = M((R.bMm || 100) / 10);
       const bm = S.allBeams(p).find((b) => b.id === c.beam);
-      const zt = top(c.level) - (bm && bm.level === c.level ? (S.beamRow(bm).hMm || 200) / 10 : 0);
-      const mats = { pn: steel, nn: steel, end0: steel, end1: steel, top: steel };
-      batch.obox({ stage: 'shell', level: c.level, part: 'column' }, [c.x, c.y], [1, 0], [0, 1], -hw, hw, -hw, hw, M(zOf(p, c.level)), M(zt), mats);
+      const zt = top(c.level) - (bm && bm.level === c.level ? (S.beamRow(bm).hMm || 200) / 10 : 0), z0 = zOf(p, c.level), h = M(zt - z0);
+      add(new T.BoxGeometry(w, h, w), steel, M(c.x), M(z0) + h / 2, M(c.y), 0, { stage: 'shell', level: c.level, part: 'column', pick: { kind: 'support', id: c.id } });
       nc++;
     });
     S.last3d = { beams: nb, cols: nc };

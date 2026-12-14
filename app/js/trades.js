@@ -86,7 +86,7 @@
   function lines(p, tr) {
     const e = N.estimate(p);
     const f = tr.filter || ((l) => tr.stages.includes(l.stage));
-    return e.lines.filter(f);
+    return (N.BOM_LINES ? N.BOM_LINES(p, e) : e.lines).filter(f); // S5 (E4): kiekiai iš N.Core.takeoff (D.takeoff) per N.BOM_LINES
   }
   const csvCell = (v) => { const x = String(v == null ? '' : v); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
 

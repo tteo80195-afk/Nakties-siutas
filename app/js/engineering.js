@@ -647,13 +647,19 @@
   Eng.lux = (p, d) => {
     d = d || Eng.view(p);
     if (!d) return [];
-    const X = Eng.LUX, out = [];
-    p.levels.map((l) => l.idx).forEach((li) => indoor(p, li).forEach((r) => {
+    const out = [];
+    p.levels.map((l) => l.idx).forEach((li) => indoor(p, li).forEach((r) => { const o = luxOne(p, d, li, r); if (o) out.push(o); }));
+    return out;
+  };
+  /** E4 (S3): vienos patalpos apšvieta (tas pats kaip Eng.lux elementas) – „Pataisyti“ ciklui nereikia skaičiuoti visų patalpų. */
+  function luxOne(p, d, li, r) {
+    const X = Eng.LUX;
+    {
       // grynasis plotas – kaip plotų lentelėje ir energiniame naudingume (vidiniai sienų paviršiai)
       const A = N.Norms && N.Norms.netArea ? N.Norms.netArea(p, r) : N.roomNetArea ? N.roomNetArea(p, r) : G.absArea(r.pts) / 1e4;
       const per = r.pts.reduce((s, v, i) => s + G.dist(v, r.pts[(i + 1) % r.pts.length]), 0) / 100;
       const nd = luxNeed(r.type, A, per, lvl(p, li).height);
-      if (!nd) return;
+      if (!nd) return null;
       const pts = (d.elec || []).filter((q) => q.level === li && q.room === r.id && LUXT.has(q.t) && !q.out).map((q) => ({ x: q.x, y: q.y, lm: lmOf(q), t: q.t, id: q.id }));
       const cat = (d.sum && d.sum.elec && d.sum.elec.luxCat) || {};
       itemsIn(p, r).filter((it) => (N.ITEMS[it.cat] || {}).price === 'ELE-04').forEach((it) => pts.push({ x: it.x, y: it.y, lm: it.cat === 'pendant' ? X.lm.pendant : cat[r.id] || X.lm.light, t: 'cat', id: it.id }));
@@ -667,10 +673,9 @@
         if (dd > dmax) { dmax = dd; far = [x, y]; }
       }
       const dark = E < nd.req - 0.5, farOk = dmax <= X.maxDist;
-      out.push({ room: r.id, level: li, name: r.name || RT(r).name, type: r.type, A, req: nd.req, plane: nd.plane, k: nd.k, UF: nd.UF, need: nd.need, n: pts.length, flux, E, dmax, far, ok: !dark && farOk, dark, farBad: !farOk, ids: pts.map((q) => q.id), eids: pts.filter((q) => q.t !== 'cat').map((q) => q.id) });
-    }));
-    return out;
-  };
+      return { room: r.id, level: li, name: r.name || RT(r).name, type: r.type, A, req: nd.req, plane: nd.plane, k: nd.k, UF: nd.UF, need: nd.need, n: pts.length, flux, E, dmax, far, ok: !dark && farOk, dark, farBad: !farOk, ids: pts.map((q) => q.id), eids: pts.filter((q) => q.t !== 'cat').map((q) => q.id) };
+    }
+  }
   function lightSpots(R) {
     const pts = R.r.pts, bb = G.bbox(pts), a = R.area;
     const Lg = Math.max(bb.w, bb.h), Sh = Math.max(1, Math.min(bb.w, bb.h));
@@ -1651,12 +1656,19 @@
     const bb = G.bbox(all);
     const nx = Math.ceil(bb.w / ST) + 1, ny = Math.ceil(bb.h / ST) + 1, N4 = nx * ny;
     const X = (c) => bb.x0 + (c % nx) * ST, Y = (c) => bb.y0 + Math.floor(c / nx) * ST;
-    const cost = new Float32Array(N4);
-    for (let c = 0; c < N4; c++) {
-      const q = [X(c), Y(c)];
-      const inside = rooms.some((r) => G.inPoly(q, r.pts)) || iw.some((w) => G.proj(w.a, w.b, q).d <= w.t / 2 + 1);
-      cost[c] = !inside ? Infinity : atticVoid(p, AI, q) >= need ? 1 : 12;
+    // E4 (S3): bazinis kainų tinklelis (patalpos, pertvaros, tarpas iki šlaito) priklauso tik nuo aukšto ir need – vieną kartą
+    // vienam generavimui (tiekiamo ir šalinamo oro medžiams tas pats); kitų trasų („used“) priedai – kopijai
+    const gk = li + '|' + need, GC = (C._attGrid = C._attGrid || {});
+    if (!GC[gk]) {
+      const base = new Float32Array(N4);
+      for (let c = 0; c < N4; c++) {
+        const q = [X(c), Y(c)];
+        const inside = rooms.some((r) => G.inPoly(q, r.pts)) || iw.some((w) => G.proj(w.a, w.b, q).d <= w.t / 2 + 1);
+        base[c] = !inside ? Infinity : atticVoid(p, AI, q) >= need ? 1 : 12;
+      }
+      GC[gk] = base;
     }
+    const cost = GC[gk].slice();
     // kitos sistemos (tiekiamo / šalinamo oro) ortakiai – šalia jų brangiau, kad trasos eitų lygiagrečiai ≥ 20 cm, o ne viena virš kitos
     // kirsti kitą trasą galima tik ten, kur virš lubų telpa abu ortakiai vienas virš kito (tarpas ≥ 2·need), išskyrus prie šaltinio
     if (used && used.size) used.forEach((q) => { const i0 = Math.round((q[0] - bb.x0) / ST), j0 = Math.round((q[1] - bb.y0) / ST); for (let j = j0 - 2; j <= j0 + 2; j++) for (let i = i0 - 2; i <= i0 + 2; i++) { if (i < 0 || j < 0 || i >= nx || j >= ny) continue; const c = j * nx + i; if (!isFinite(cost[c])) continue; const dd = Math.abs(i - i0) + Math.abs(j - j0); if (dd === 0 && atticVoid(p, AI, [X(c), Y(c)]) < 2 * need + 4 && G.dist([X(c), Y(c)], src) > 40) cost[c] = Infinity; else cost[c] += dd <= 1 ? 4 : 1.5; } });
@@ -2589,7 +2601,8 @@
    *  o.mk(q) – naujo šviestuvo įtraukimas, o.raise(q) – po srauto padidinimo. Grąžina { added, raised, ok }. */
   function luxRoomFix(p, d, r, o = {}) {
     const X = Eng.LUX, li = r.level, roomId = r.id;
-    const cur = () => Eng.lux(p, d).find((x) => x.room === roomId);
+    // E4 (S3): tik šios patalpos apšvieta (buvo Eng.lux visoms patalpoms ir find) – rezultatas tas pats
+    const cur = () => { if (!p.levels.some((l) => l.idx === li)) return undefined; const r0 = indoor(p, li).find((q) => q.id === roomId); return (r0 && luxOne(p, d, li, r0)) || undefined; };
     let st = cur();
     if (!st || st.ok) return st ? { added: 0, raised: 0, ok: true } : null;
     const L1 = () => d.elec.filter((q) => q.level === li && q.room === roomId && q.t === 'light' && !q.out);
@@ -2628,8 +2641,12 @@
           if (vent.some((v) => G.dist(pt, [v.x, v.y]) < 40) || det.some((q) => G.dist(pt, [q.x, q.y]) < 55)) continue;
           const dd = lp.length ? Math.min(...lp.map((v) => G.dist(v, pt))) : 1e9;
           if (dd < gMin) continue;
-          let worst = 0;
-          for (const sm of samp) { const m = Math.min(sm[2], Math.hypot(sm[0] - x, sm[1] - y)); if (m > worst) worst = m; }
+          let worst = 0, cut = false;
+          // E4 (S3): ribojimas – worst tik didėja, o likusi įvertinimo dalis ≥ −402, todėl kai Math.round(worst / 20) · 1e4 − 402 > best.sc,
+          // vieta laimėti nebegali (rezultatas tas pats, tik be nereikalingų atstumų)
+          const lim = best ? best.sc + 402 : Infinity;
+          for (const sm of samp) { const m = Math.min(sm[2], Math.hypot(sm[0] - x, sm[1] - y)); if (m > worst) { worst = m; if (Math.round(worst / 20) * 1e4 > lim) { cut = true; break; } } }
+          if (cut) continue;
           // pirmiausia – mažiausias didžiausias atstumas (20 cm tikslumu), tada – kuo toliau nuo esamų šviestuvų ir sienų
           const sc = Math.round(worst / 20) * 1e4 - Math.min(dd, 400) - 0.01 * Math.min(wd(pt), 200);
           if (!best || sc < best.sc) best = { pt, dd, sc };

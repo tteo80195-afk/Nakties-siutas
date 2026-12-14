@@ -90,6 +90,7 @@
       lines.push({
         stage, sub: opts.sub || null, id, name: opts.name || pr.name, qty, unit: opts.unit || pr.u,
         m: m + extra, d, t: m + d + extra, h: pr.h * qty * (opts.hmult == null ? 1 : opts.hmult), src: pr.src, level: opts.level, mult,
+        origin: opts.origin || null, // S5 (E4): 'takeoff' – kiekis iš N.Core.takeoff (D.takeoff); medžiagų žiniaraštis ir užsakymai ima kiekį iš ten
         tag: opts.tag || null, // S5: 'stk' – stogo konstrukcijos eilutė, kurios gegnės, lotos ir plėvelė – atskiromis STK eilutėmis (quantities.js N.BOM)
         b: opts.b || null, // GRK-13 kiekių pagrindimas: {f: formulė, el: [{k: 'room'|'opening'|'item'|'walls'|'level'|'roof'|'site', …}]}
       });
@@ -98,7 +99,7 @@
     /* V2-E4: visi kiekiai, išskyrus angas (core/openings.js), baldus (core/takeoff-items.js), aplinką (core/site.js) ir priedus
        (core/price-summary.js), – core/takeoff.js (N.Core.takeoff); čia tik kainos (N.Core.PriceBook per add), eilučių tvarka ta pati */
     const TK = N.Core.takeoff, TX = TK.ctx(p);
-    const addT = (l) => add(l.stage, l.code, l.qty, l.opts);
+    const addT = (l) => add(l.stage, l.code, l.qty, Object.assign({ origin: 'takeoff' }, l.opts));
     const { allLevels, geo, foot0, totalGross, indoorRooms } = TX; // plotai iki sienų ašių (core/areas.js), T32
     const B = (f, el) => ({ f, el: el || [] }); // GRK-13 kiekio pagrindimas
 
@@ -206,7 +207,9 @@
   N.fmtE = (v) => N.fmtMoney(v);
   /** T41: viena trukmės apvalinimo taisyklė – mėnesiai visada su 1 skaitmeniu po kablelio („14,0 mėn.“, ne „14 mėn.“). */
   N.fmtMonths = (m) => N.Core.months(m);
-  N.fmtN = (v, d = 1) => Number(v).toLocaleString(N.LOCALE, { maximumFractionDigits: d }).replace(/ /g, ' ');
+  // E4 (S3): Intl.NumberFormat atsimenamas (Number.toLocaleString kiekvieną kartą kuria naują – tūkstančiai kvietimų kiekių pagrinduose); rezultatas tas pats
+  const NF = new Map();
+  N.fmtN = (v, d = 1) => { const k = N.LOCALE + '|' + d; let f = NF.get(k); if (!f) { f = new Intl.NumberFormat(N.LOCALE, { maximumFractionDigits: d }); NF.set(k, f); } return f.format(Number(v)).replace(/ /g, ' ');; };
   /** Lietuviška daiktavardžio forma po skaičiaus: 1, 21, 31… – one; 2–9, 22–29… – few; 0, 10–20, 30… – many. */
   N.plural = N.plural || ((n, one, few, many) => { n = Math.abs(Math.round(n)); return n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && (n % 100 < 10 || n % 100 >= 20) ? few : many; });
 })();

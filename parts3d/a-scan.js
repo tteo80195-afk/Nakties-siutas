@@ -83,9 +83,9 @@
     return c;
   }
   /** Plytelių išdėstymas tikru dydžiu (REN-04): kiekviena plytelė – skenuoto langelio vidus, ištemptas iki plytelės dydžio,
-      siūlė groutMM pločio. Grąžina {color, normal, rough, mean, wx, wy} (drobės ir pasaulio dydis m). */
+      siūlė groutMM pločio (E7: iš medžiagos rašto, numatyta 3 mm). Grąžina {color, normal, rough, mean, wx, wy} (drobės ir pasaulio dydis m). */
   function scanTiles(a, mat) {
-    const td = tileDims(mat) || [60, 60], g = tileGrid(td, 4), groutMM = 3;
+    const td = tileDims(mat) || [60, 60], g = tileGrid(td, 4), groutMM = matHook('jointMM', mat) || 3; // E7: siūlė iš medžiagos rašto
     const wx = (g[0] * td[0]) / 100, wy = (g[1] * td[1]) / 100;
     const CW = 1024, CH = Math.max(256, Math.min(2048, Math.round((CW * wy) / wx)));
     const ppx = CW / (wx * 1000), ppy = CH / (wy * 1000); // px/mm

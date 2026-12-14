@@ -14,6 +14,9 @@
  *   p.roofs = [{id, rooms:[roomId], type:'flat'|'shed'|'gable'|'hip', pitch, overhang, dir, cover,
  *               finish:'membrane'|'green'|'terrace', parapet, fall, edges:[...]}]
  *       Atskiras stogas (priestatas, garažas) virš pasirinktų patalpų; jos išimamos iš pagrindinio stogo.
+ *       T2 automatinis garažo stogas (autoGarage) – toks pat įrašas su auto: true; asm – stogo rinkinys (ASM-ROOF-*, neprivalomas).
+ * V2-E9: model(p).exposed – atviros žemesnių aukštų dalys (be aukštesnio aukšto virš jų) kaip stogų įrašai: 3D (c-roof.js),
+ *   sąmata (core/takeoff.js) ir covers(p, pt, li) – iš to paties įrašo. Visų stogų sąrašas – N.Core.roofs.list(p) (core/roofs.js).
  */
 (function () {
   const N = window.N, G = N.G;
@@ -592,6 +595,8 @@
     for (const r of m.roofs) {
       if (li != null && r.level != null && r.level < li) continue;
       if ((r.faces || []).some((f) => near(P2(f.pts))) || (r.slabs || []).some((s) => near(P2(s.pts)))) return true;
+      // senieji tipai (mansarda, drugelis) – 3D piešia c-roof.js tiesiai pagal tipą virš viršutinio aukšto kontūro (be modelio paviršių)
+      if (r.legacy && r.id === 'main' && mainPolys(p).some((P) => near(P) || P.some((q, i) => G.proj(q, P[(i + 1) % P.length], pt).d <= (p.settings.extWall || 40) / 2 && G.proj(q, P[(i + 1) % P.length], pt).t >= 0 && G.proj(q, P[(i + 1) % P.length], pt).t <= 1))) return true;
     }
     return (m.exposed || []).some((e) => (li == null || e.level === li) && !e.ground && e.rects.some((x) => near(x.pts)));
   }

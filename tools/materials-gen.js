@@ -238,6 +238,10 @@ function main() {
   for (const p of B.pals) files.set(path.join(PDIR, p.id + '.json'), JSON.stringify(p, null, 1) + '\n');
   const RDIR = path.join(root, 'data/rules/materials');
   const rules = [].concat(...fs.readdirSync(RDIR).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(path.join(RDIR, f)).rules));
+  for (const r of rules) { // N.Core.Rules formatas (core/rules.js, tools/rules-gen.js)
+    const bad = [!/^R-[A-Z]+-[A-Z-]+$/.test(r.id) && 'id', !['block', 'warn', 'auto'].includes(r.level) && 'level', !r.scope && 'scope', !r.assert && 'assert', !(r.fix && r.fix.action) && 'fix.action'].filter(Boolean);
+    if (bad.length) { console.error('Taisyklė ' + r.id + ': ' + bad.join(', ')); process.exit(1); }
+  }
   const data = { sets: readJson(path.join(MDIR, 'sets.json')).sets, slots: B.slots, materials: B.all, palettes: B.pals, rules };
   const js = `/* Sugeneruota iš data/materials/*.json, data/materials/legacy/*.json ir data/palettes/*.json (node tools/materials-gen.js) – rankomis neredaguoti.
    ${B.all.length} medžiagos (${B.hand.length} rankinės, ${B.all.length - B.hand.length} sugeneruotos iš N.MAT), ${B.pals.length} paletės. API – core/materials.js (N.Core.materials). */
