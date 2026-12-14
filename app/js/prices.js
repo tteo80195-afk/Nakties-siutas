@@ -232,7 +232,7 @@
     'APL-GLN-01': E(15, 10, 0.5, 'm²', 'Gėlyno įrengimas (dirvos paruošimas)'), // įvertinimas – patikrinti
     'APL-AUG-01': E(4, 1, 0.05, 'vnt', 'Gėlyno augalai (daugiametės gėlės)'), // įvertinimas – patikrinti
     'APL-SNT-02': E(45, 35, 1, 'm', 'Atraminės sienutės pamatas'), // įvertinimas – patikrinti
-    'APL-ZEM-01': E(0, 24, 0.1, 'm³', 'Aplinkos žemės darbai: iškasa ir grunto išvežimas'), // įvertinimas (kaip PAM-04) – patikrinti; lape „Aplinka“ eilutės nėra
+    'APL-ZEM-01': E(0, 24, 0.1, 'm³', 'Aplinkos žemės darbai: iškasa ir grunto išvežimas'), // įvertinimas (kaip PAM-04) – patikrinti; lape „Aplinka“ eilutės nėra. B8: ir reljefo žemės darbai šlaite, ir lauko tinklų tranšėjos (PAM-04 – tik rūsio iškasa)
     // V2-E8 sistemos komponentai – kiekiai rodomi, kaina įskaičiuota į sistemos eilutę (DNG-02 pagrindą, terasą, augalą, baseiną), todėl 0
     'APL-PGR-01': E(0, 0, 0, 'm³', 'Skaldos pagrindas'),
     'APL-PGR-02': E(0, 0, 0, 'm³', 'Smėlio sluoksnis'),
