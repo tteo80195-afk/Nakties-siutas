@@ -135,8 +135,8 @@ module.exports = {
     // Pamatai ir paruošiamieji
     { k: 'PAM-01', label: 'Juostiniai pamatai (PAM-01, pagrindinė eilutė)', v: Pax, unit: 'm', abs: q, get: "E.lines.filter((l) => l.id === 'PAM-01' && l.mult === 1).reduce((s, l) => s + l.qty, 0)", f: 'išorinių sienų ašių perimetras (vidinių laikančių nėra)' },
     { k: 'PAM-01g', label: 'Pamatų gilinimas iki įšalo – daugiklis', v: deepMult, unit: '', get: "(E.lines.find((l) => l.id === 'PAM-01' && l.mult !== 1) || {}).mult", f: '(−150 − ⌊(−45 − 120)/10⌋·10) / 130 = 20/130' },
-    { k: 'beton-geo', label: 'Juostinių pamatų betonas (pamatų modelis)', v: concrete, unit: 'm³', get: 'N.Terrain.foundation(p).concrete', known: 'TK-107', f: '42,243 × (0,40 × 1,20 + 0,70 × 0,30)' },
-    { k: 'beton-bom', label: 'Betonas C25/30 medžiagų žiniaraštyje', v: concrete, unit: 'm³', get: "N.BOM(p, E).find((b) => b.name === 'Betonas C25/30').raw", known: 'TK-106', f: 'tas pats pamatų tūris kaip pamatų modelyje (0,69 m³/m)' },
+    { k: 'beton-geo', label: 'Juostinių pamatų betonas (pamatų modelis)', v: concrete, unit: 'm³', get: 'N.Terrain.foundation(p).concrete', f: '42,243 × (0,40 × 1,20 + 0,70 × 0,30)' },
+    { k: 'beton-bom', label: 'Betonas C25/30 medžiagų žiniaraštyje', v: concrete, unit: 'm³', get: "N.BOM(p, E).find((b) => b.name === 'Betonas C25/30').raw", f: 'tas pats pamatų tūris kaip pamatų modelyje (0,69 m³/m)' },
     { k: 'PAR-04', label: 'Augalinio grunto nukasimas (PAR-04)', v: Math.round(Aax * 1.6), unit: 'm²', get: "L['PAR-04']", f: 'round(90,5 × 1,6) – programos prielaida' },
     // Stogas
     { k: 'STO-02', label: 'Stogo šlaitų plotas (STO-02)', v: roofArea, unit: 'm²', abs: q, get: "L['STO-02']", known: 'TK-105', f: '(A + P·0,7 + 0,7²·3,828) / cos 30°' },

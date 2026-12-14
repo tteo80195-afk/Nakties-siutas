@@ -129,6 +129,32 @@
   };
   const scaleOf = (l) => (SCALED.has(l.id) ? l.mult || 1 : 1);
   const UFH_PIPE = 'Grindinio šildymo vamzdis 16 mm'; // T54: PAM-02 ir GRI-02 normų vamzdis
+  /* TK-106: juostinių pamatų betonas – iš to paties pamatų modelio kaip pjūviai ir pamatų gilinimo eilutė (N.Terrain.foundation:
+     siena = išorinės sienos storis nuo pado viršaus iki −0,20, padas (storis + 0,3) × 0,3 m; pado altitudė pagal įšalą ir reljefą).
+     Pagrindinė PAM-01 eilutė (išorės + laikančios vidinės sienos) – modelio tipinis tūris (pado altitudė be gilinimo) + vidinės × skerspjūvis (jų storis);
+     gilinimo eilutė (mult ≠ 1) – modelio betono priedas (gilinti / pakopiniai pamatai − tipiniai). Anksčiau norma 0,36 m³/m
+     prieštaravo geometrijai (0,4 × 1,2 + 0,7 × 0,3 = 0,69 m³/m). Be pamatų modelio – lentelės norma. */
+  const STRIP_CONC = 'Betonas C25/30';
+  const stripConcrete = (p, l) => {
+    let FD = null;
+    try { FD = N.Terrain && N.Terrain.foundation ? N.Terrain.foundation(p) : null; } catch (e) { FD = null; }
+    if (!FD || !FD.section || !(FD.L > 0)) return null;
+    const deep = l.mult != null && l.mult !== 1;
+    if (deep) return Math.max(0, FD.concrete - FD.concrete0);
+    // su rūsiu pamatų modelis – rūsio sienų padas; pirmo aukšto juostiniai pamatai – tipinis skerspjūvis (viršus −0,20, padas −1,50)
+    if (FD.lo < 0) return l.qty * N.Terrain.stripSection(-20, -150, ((p.settings && p.settings.extWall) || 40) / 100);
+    // išorės kontūras – modelio tūris; likusios (laikančios vidinės) sienos – tipinis skerspjūvis su jų vidutiniu storiu (kaip pjūvyje)
+    const rest = Math.max(0, l.qty - FD.L);
+    let tw = 0;
+    if (rest > 0.05) {
+      try {
+        const ws = N.levelGeom(p, FD.lo).walls.filter((w) => !w.ext && w.kind !== 'fence' && (N.isBearingWall ? N.isBearingWall(w) : (w.t || 0) >= 15));
+        const Lw = ws.reduce((s, w) => s + N.G.dist(w.a, w.b), 0);
+        tw = Lw > 0 ? ws.reduce((s, w) => s + N.G.dist(w.a, w.b) * (w.t || 0), 0) / Lw / 100 : 0;
+      } catch (e) { tw = 0; }
+    }
+    return FD.concrete0 + rest * FD.section(FD.base0, tw || undefined);
+  };
 
   /** S5: pakuotės – viena lentelė (N.ORDERS_DATA.packs, raktas – medžiagos pavadinimas, dydis – medžiagos vienetais) ir viena skaičiavimo
       funkcija medžiagų žiniaraščiui (N.BOM, CSV) ir užsakymams tiekėjams (grk.js N.Orders). */
@@ -175,7 +201,8 @@
         if (pipe && !ufh) return;
         const k = name + '|' + unit;
         const cur = out.get(k) || { group: groupOf(pipe ? 'mep' : l.stage), name, unit, qty: 0, pack: N.Packs.of(name, unit), from: new Set() };
-        cur.qty += per * l.qty * scaleOf(l); cur.from.add(l.id); out.set(k, cur);
+        const fc = l.id === 'PAM-01' && name === STRIP_CONC ? stripConcrete(p, l) : null;
+        cur.qty += fc != null ? fc : per * l.qty * scaleOf(l); cur.from.add(l.id); out.set(k, cur);
       });
     });
     const arr = [...out.values()].filter((x) => x.qty > 1e-6).map((x) => {
