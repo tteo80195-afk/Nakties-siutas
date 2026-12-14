@@ -574,7 +574,7 @@ details.sreg>summary{cursor:pointer;list-style-position:inside}details.sreg labe
 .punc p{margin:0 0 4px}.punc-r{display:flex;justify-content:space-between;gap:8px}.punc-r span{color:var(--mut)}.punc u{text-decoration:none;font-weight:700}
 .punc small{display:block;color:var(--mut);font-size:11.5px;margin-top:4px}
 /* T33: vienas kainos šaltinis (price-summary.js) */
-.price1{background:var(--soft,#f4f6fb);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}.price1 h3{margin:0 0 4px}
+.price1{background:var(--soft,#f4f6fb);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}.price1 .pr-h{margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
 .price1 .pr-eq{margin:0 0 6px;font-weight:600}.price1 .pr-l>div{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
-.price1 .pr-a span{color:var(--mut)}.price1 .pr-t{border-top:1px solid var(--line,#dde1e6);margin-top:3px;padding-top:3px!important;font-weight:700}
+.price1 .pr-a span{color:var(--mut)}.price1 .pr-l b{white-space:nowrap;flex-shrink:0}.price1 .pr-t{border-top:1px solid var(--line,#dde1e6);margin-top:3px;padding-top:3px!important;font-weight:700}
 .price1 .pr-r,.price1 .pr-u{margin:5px 0 0;font-size:12px}

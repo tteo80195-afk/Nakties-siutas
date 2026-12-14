@@ -24,30 +24,14 @@
     if (o.kind === 'window') return ['L', o.style || 'single', o.frame || 'pvc', Math.round(o.w), Math.round(o.h), Math.round(o.sill || 0)].join('|');
     return ['D', o.type || 'int-flat', Math.round(o.w), Math.round(o.h), o.handle || 'lever'].join('|');
   }
-  const prc = (id, qty, mult = 1, add = 0) => { const pr = N.PRICES[id]; return pr && qty > 0 ? (pr.m + pr.d) * mult * qty + add * qty : 0; };
-  /** Vieneto kaina – tos pačios eilutės kaip estimate.js „Langai ir durys“. */
-  function unitPrice(o) {
-    if (o.kind === 'window') {
-      const st = N.WIN_STYLES[o.style] || N.WIN_STYLES.single, fr = N.WIN_FRAMES[o.frame] || N.WIN_FRAMES.pvc;
-      const a = +((o.w * o.h) / 1e4).toFixed(2);
-      const kw = N.katWindow && N.katWindow(o);
-      let s = kw ? prc(kw.id, 1) : prc(st.price || fr.price, a);
-      s += prc('LAN-06', a);
-      if (o.sill > 0) s += prc('LAN-07', o.w / 100) + prc('LAN-08', o.w / 100);
-      return s;
-    }
-    const dt = N.DOOR_TYPES[o.type] || N.DOOR_TYPES['int-flat'];
-    if (!dt.price) return 0;
-    const hd = (N.HANDLES[o.handle] || N.HANDLES.lever).add || 0;
-    return prc(dt.price, 1, dt.mult || 1, hd);
-  }
-  /** Uw (langams – kaip energijos skaičiavime norms.js), Ud lauko durims; vidaus durims – nėra. */
+  /** Vieneto kaina – S5: ta pati funkcija kaip sąmatos „Langai ir durys“ eilutės (N.openingLines / N.openingCost, estimate.js). */
+  const unitPrice = (o) => (N.openingCost ? N.openingCost(o) : 0);
+  /** Uw (langams – N.Norms.U.winOf, ta pati funkcija kaip energijos skaičiavime ir šilumos nuostoliuose), Ud lauko durims; vidaus durims – nėra. */
   function uOf(o) {
     const U = N.Norms && N.Norms.U;
     if (!U) return null;
     if (o.kind === 'window') {
-      const st = N.WIN_STYLES[o.style] || {};
-      return (U.win[o.frame] || 0.9) + (st.price === 'LAN-05' ? 0.05 : 0) - (st.opens === 0 ? 0.05 : 0);
+      return U.winOf(o); // S5: viena lango Uw formulė (norms.js U_WIN_OF)
     }
     return (N.DOOR_TYPES[o.type] || {}).ext ? U.door(o.type) : null;
   }

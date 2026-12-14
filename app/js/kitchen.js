@@ -95,12 +95,13 @@
   topCat(null);
   const worktops = () => (N.matsOf ? N.matsOf('worktop') : []);
   worktops().forEach((m) => topCat(m.id));
-  const baseMult = N.itemMult, baseName = N.itemName;
-  N.itemMult = (o) => {
+  const baseName = N.itemName;
+  // stalviršio daugiklis (medžiaga × tikras ilgis su išpjovomis) – taisyklė vieninteliam N.itemMult (catalog-plus.js; ARCHITEKTURA-v2 E1)
+  (N.itemMultRules = N.itemMultRules || []).push((o, m) => {
     const c = N.ITEMS[o.cat];
-    if (c && c.km === 'top') { const m = o.tmat && N.MAT[o.tmat]; const dm = N.itemDims(o); return (m && m.mult ? m.mult : 1) * ((o.len || dm.w) / (dm.w || 1)); }
-    return baseMult ? baseMult(o) : (c && c.mult) || 1;
-  };
+    if (c && c.km === 'top') { const mt = o.tmat && N.MAT[o.tmat]; const dm = N.itemDims(o); return (mt && mt.mult ? mt.mult : 1) * ((o.len || dm.w) / (dm.w || 1)); }
+    return m;
+  });
   N.itemName = (o) => {
     const c = N.ITEMS[o.cat];
     if (c && c.km) {
@@ -987,8 +988,7 @@
       const c = defOf(it), pr = N.PRICES[c.price];
       if (!pr) return;
       const dm = N.itemDims(it);
-      const q = c.perM ? dm.w / 100 : 1;
-      const v = N.unitPrice ? N.unitPrice(c.price, N.itemMult(it)).t * q : (pr.m + pr.d) * q * N.itemMult(it);
+      const v = N.Core.itemQuote(p, it); // ARCHITEKTURA-v2 E1: ta pati kaina kaip sąmatoje ir katalogo kortelėje
       sum += v;
       rows.push({ it, name: N.itemName(it), w: c.km === 'top' ? it.len : dm.w, v, est: pr.src === 'est' });
     });

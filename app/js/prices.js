@@ -293,11 +293,7 @@
     'INZ-86': E(420, 60, 1, 'kW', 'Šilumos siurblio galios priedas'), // įvertinimas – patikrinti
   });
   /** Kaina vienetui (€) su daugikliu. */
-  N.unitPrice = (id, mult = 1) => {
-    const p = id && N.PRICES[id];
-    if (!p) return { m: 0, d: 0, h: 0, t: 0 };
-    return { m: p.m * mult, d: p.d * mult, h: p.h, t: (p.m + p.d) * mult };
-  };
+  N.unitPrice = (id, mult = 1) => N.Core.PriceBook.unit(id, mult); // ARCHITEKTURA-v2 E1: vienas kainynas (core/pricebook.js)
   /** Sujungia kainas iš lentelės eksporto (prices-sheet.js). */
   N.mergeSheetPrices = (rows) => {
     for (const r of rows || []) {

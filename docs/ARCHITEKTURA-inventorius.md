@@ -346,23 +346,23 @@ view3d (parts3d) ← model, catalog, roofgeo, attic, terrain, styles, stairs, En
 | D2 | **Patalpos plotas** | `Norms.roomArea` (plano užrašas, PDF) ir `N.roomNetArea` (app sąrašas, patalpos skydelis, brėžinių lentelė, IFC, GRI-01); `mission.js:18` ašimis; `roomNetAreaRaw` atsarginis | Mansardoje skirtumas – dalis žemiau 1,6 m | Vidutinis |
 | D3 | **Išorinių sienų / fasado plotas** | estimate (ašinis ilgis × h+slab), energy (ašis × h × kAtt), heatLoss (pagal patalpas), `Attic.extAreas` (išorinis paviršius), `REN.quantities` (L·H) | Pastogėje matuojama paviršiumi, kitur – ašimi; aukštis su perdanga arba be jos | Vidutinis |
 | D4 | **Apvalkalo plotai šilumai** | `Norms.energy` (metinis, STR) ir `Eng.heatLoss` (projektinis, EN 12831) | Skirtingi tikslai, bet du plotų skaičiavimai; U imamos iš vieno šaltinio (`Norms.U`) | Žemas–vidutinis |
-| D5 | **Stogo mediena ir plėvelė** | STK-01..04 (`RoofGeo.structure`, m³ ir m) ir BOM `R['STO-0x']` (0,03–0,04 m³/m², grebėstai 3,2 m/m², plėvelė ×1,15) | Sąmata ir medžiagų sąrašas rodo skirtingą medienos kiekį; BOM STK eilučių neįtraukia | Aukštas (žiniaraštis) |
+| D5 | **Stogo mediena ir plėvelė** – ✅ SUVIENODINTA (S5, žr. 11 sk.) | STK-01..04 (`RoofGeo.structure`, m³ ir m) ir BOM `R['STO-0x']` (0,03–0,04 m³/m², grebėstai 3,2 m/m², plėvelė ×1,15) | Sąmata ir medžiagų sąrašas rodo skirtingą medienos kiekį; BOM STK eilučių neįtraukia | Aukštas (žiniaraštis) |
 | D6 | **Stogo plotas** | `RoofGeo.quantities` ir sena `coverRects` + mansardos formulė (estimate 214–235, 351–358 frontonai) | Sena formulė naudojama tik `legacy` stogams (barn, butterfly, mansarda) | Vidutinis |
-| D7 | **Pakuotės** | `quantities.js R` (pvz. GRI-05 2,1 m², GRI-04 2,2) ir `ORDERS_DATA.packs` (GRI-05 1,9, GRI-04 2,0) | CSV ir užsakymai rodo skirtingą pakuočių skaičių | Vidutinis |
+| D7 | **Pakuotės** – ✅ SUVIENODINTA (S5) | `quantities.js R` (pvz. GRI-05 2,1 m², GRI-04 2,2) ir `ORDERS_DATA.packs` (GRI-05 1,9, GRI-04 2,0) | CSV ir užsakymai rodo skirtingą pakuočių skaičių | Vidutinis |
 | D8 | **Viso namo kaina ir trukmė** | `est.total` + `est.stages[].days` (h/(crew·8)) ir `Schedule` (`cost50/90`, P50/P90 mėn.) | Trukmė `export.js:283` (`days/21`) – atsarginė; app `projStats` turi abi | Vidutinis |
-| D9 | **Langų ir durų kaina** | estimate 320–345 ir `OpenSched.unitPrice` opening-sched.js:29 | Kopija: pakeitus vieną, žiniaraštis išsiskirs su sąmata | Vidutinis |
+| D9 | **Langų ir durų kaina** – ✅ SUVIENODINTA (S5) | estimate 320–345 ir `OpenSched.unitPrice` opening-sched.js:29 | Kopija: pakeitus vieną, žiniaraštis išsiskirs su sąmata | Vidutinis |
 | D10 | **Kainų patikimumas** | `PriceUnc.status` (checked tik `sheet`), `estShare` (`src!=='sheet'`), `pdf-client` ±10 %, `kat` eilutės su `checked` | Trys kriterijai „preliminarioms kainoms“ | Vidutinis |
 | D11 | **Stiliai** | `N.STYLES` + `styleDelta` (styles.js) ir `N.StylePacks` (`delta`, `roomPrices` su `REF`) | Dvi stilių sistemos ir dvi kainodaros | Vidutinis |
 | D12 | **Laiptų taisyklės** | `NORM_RULES.stair*` ir `STAIR_RULE` / `STAIR_RAIL` | Normos tikrina h ≤ 20, geometrija taiko 18,5 | Žemas |
 | D13 | **Konstrukcijos sluoksniai** | `settings.extWall` (40), `N.Layers` (details.js:28), `U_WALL` (norms.js:936), `quantities.R['SIE-0x']` (blokelių sąnaudos 25 cm), `REN.insOf` | Keturios nesusietos to paties sienos reprezentacijos | **Aukštas** (medžiagų sistemai) |
 | D14 | **Katalogo kortelės kaina** | `catalogEntries` (KAT variantams `v.price` – tik medžiaga) ir `itemPrice` / sąmata (m+d)·mult | Kortelėje ir sąmatoje skirtinga kaina | Vidutinis (S4 T37 zona) |
 | D15 | **Saulė ir klimatas** | `SOLAR` (sezoninis) ir `STR_A.sol` (mėnesinis) norms.js; `HDD 4000` ir `STR_A.climate`; `HEAT_DESIGN.te` | Du modeliai viename faile | Žemas |
-| D16 | **Lango U** | norms.js:1116, opening-sched.js:50, engineering.js:2005 | Tikslios kopijos | Žemas |
+| D16 | **Lango U** – ✅ SUVIENODINTA (S5) | norms.js:1116, opening-sched.js:50, engineering.js:2005 | Tikslios kopijos | Žemas |
 | D17 | **Praėjimų pločiai** | furncheck `PASS 75`, autofurnish ~90, kitchen 120 (sala), norms durys 80/85 | Skirtingos ergonomikos taisyklės be bendros lentelės | Žemas |
 | D18 | **Rozetės, jungikliai, šviestuvai** | estimate atsarginis variantas (2/1/1) ir `Eng.quantities` (vartotojo baldai + simboliai) ir `Eng.SOCK` | Kai Eng planas sugeneruotas, kaina šokteli | Žemas (Eng beveik visada yra) |
 | D19 | **Sklypo plotas ir tvora** | estimate (`site.w·d`, `2(w+d)−4`) ir `N.siteArea` / `sitePolygon` (norms, siteplan) | Daugiakampiam sklypui veja ir tvora skaičiuojami blogai | Vidutinis |
 | D20 | **Žemės darbai PAM-04 / PAR-06** | reljefas (estimate 300–302) ir tranšėjos (`Eng.quantities`) | Du skirtingi kiekiai su tuo pačiu ID; `estimateDiff` raktas name+id atskiria | Žemas |
-| D21 | **Grindinio šildymo vamzdis su ŠPP** | PAM-02 kaina ir BOM („su grindinio šildymo vamzdžiais“, 6,7 m/m²) ir GRI-02 kiekvienai patalpai (be pamatų tipo patikros, estimate.js:408) | Galimas dvigubas skaičiavimas pirmame aukšte – tikslinti | Patikrinti |
+| D21 | **Grindinio šildymo vamzdis su ŠPP** – ✅ PATVIRTINTA IR PATAISYTA (S5) | PAM-02 kaina ir BOM („su grindinio šildymo vamzdžiais“, 6,7 m/m²) ir GRI-02 kiekvienai patalpai (be pamatų tipo patikros, estimate.js:408) | Galimas dvigubas skaičiavimas pirmame aukšte – tikslinti | Patikrinti |
 | D22 | **Šildomas plotas** | `est.heated` (roomNetArea), `energy.Ah` (netArea), `naud` (be <1,6 m) | Trys „šildomo / naudingojo“ variantai | Žemas |
 | D23 | **Utilities numatytosios** | estimate.js:79 ir engineering.js:30 (`emit` tik Eng) | | Žemas |
 | D24 | **Formatuotojai** | `fmtT`, `fmtE`, `fmtMoney` (estimate.js:576–580), vietiniai `eur()` siteui.js:600, trades.js:17, kitchen.js:18, changes.js:252 | T33 suvienodino pagrindinius | Žemas |
@@ -403,3 +403,25 @@ view3d (parts3d) ← model, catalog, roofgeo, attic, terrain, styles, stairs, En
 ### 10.3 Testų inkaras migracijai
 
 Esami testai, kurie fiksuoja skaičius: `QBasis.crossCheck` (plotai plane = PDF = GRI-01), `tests/simuliacija.js` (schedule JSON = JS), `tests/konstrukcijos.js` (struct JSON = JS). Prieš 2–5 etapus verta užfiksuoti kiekvieno šablono `N.estimate().lines` (id, qty, t) ir `Norms.areas()` momentines kopijas (snapshot) ir lyginti su tolerancija.
+
+---
+
+## 11. Suvienodinta (S5, 2026-12-14, po inventoriaus)
+
+Regresijos testas: `tests/s5-vienas-saltinis.js` (listen(0), įtrauktas į check.sh). Žemiau – kas pakeista ir kur dabar vienas šaltinis.
+
+| # | Kas buvo | Kas dabar (vienas šaltinis) | Testas |
+|---|---|---|---|
+| D9 | Langų ir durų kainos logika – kopija `estimate.js` ir `opening-sched.js` (`prc`, `unitPrice`) | `N.openingLines(o)` ir `N.openingCost(o)` (estimate.js, prieš `N.estimate`): sąmata kuria eilutes iš `N.openingLines`, angų žiniaraštis (`N.OpenSched`) kainą ima iš `N.openingCost` | žiniaraščio suma = sąmatos vienos angos eilučių suma, 3 šablonai (seimos-100 12 018,84 €, keturslaitis-140 14 522,44 €, kubas-160 26 616,04 €), kiekvienos angos skirtumas 0 € |
+| D16 | Lango Uw formulė 3 kopijos (norms.js energija, engineering.js šilumos nuostoliai, opening-sched.js) | `U_WIN_OF` norms.js, eksportuota `N.Norms.U.winOf(o)`; energija, `Eng` šilumos nuostoliai ir žiniaraštis kviečia ją | žiniaraščio Uw = `winOf`; energijos Σ A·U = Σ A·`winOf` tiksliai; EN 12831 Σ A·U – su santraukos apvalinimo paklaida |
+| D7 | Pakuotės dviejose lentelėse: `quantities.js R` (4-as elementas) ir `ORDERS_DATA.packs` (pagal sąmatos kodą, be atsargos), skirtingi dydžiai (GRI-05 2,1 / 1,9; GRI-04 2,2 / 2,0; SAP-01 30 kg / „3 m²“) | Viena lentelė `data/orders/lt-uzsakymai.json` → `packs`, raktas – **medžiagos pavadinimas** iš sąnaudų lentelės, dydis medžiagos vienetais (41 medžiaga). Viena funkcija `N.Packs` (quantities.js): `of`, `line`, `count`, `label`. `N.BOM` ir `N.Orders` (grk.js) skaičiuoja `ceil(kiekis × sąnaudos × daugiklis ÷ pakuotė)`; užsakymuose pakuotės skaičiuojamos vienam užsakymui ir medžiagai (ne kiekvienai patalpos eilutei atskirai) | žiniaraščio CSV pakuotės = užsakymų CSV pakuotės 8–12 medžiagų kiekviename šablone |
+| D5 | Stogo mediena ir plėvelė: STK-01..04 (stogo modelis) sąmatoje, bet žiniaraštis jas ignoravo ir skaičiavo STO normomis 1 m² | `quantities.js R` turi STK-01..04 (1:1 su sąmatos kiekiu). Sąmatos stogo eilutė gauna `tag: 'stk'`, kai konstrukcija išskaidyta, ir tada žiniaraštis iš STO normų neįtraukia gegnių, grebėstų, kontragrebėstų ir difuzinės plėvelės (`STK_COVERED`). STO normos 1 m² lieka **tik senesniems (legacy) stogams** be stogo modelio konstrukcijos (pvz. mansarda) | žiniaraščio mediena = Σ STK-01 m³ (seimos-100 3,58; keturslaitis-140 5,28; barn-90 2,63), plėvelė = STK-04, lotos = STK-02, kontrlotos = STK-03; mansarda-130 – STO normos, STK nėra |
+| D21 | ŠPP (PAM-02) kaina ir žiniaraštis jau su grindinio šildymo vamzdžiais (6,7 m/m²), o GRI-02 pridėtas ir pirmo aukšto patalpoms – **dvigubas skaičiavimas patvirtintas** (seimos-100: +120,8 m² GRI-02 ≈ +2 235 € ir +809 m vamzdžio) | `estimate.js`: kai pamatai PAM-02 ir nėra rūsio, pirmo aukšto patalpoms GRI-02 nebeskaičiuojamas; viršutiniams aukštams lieka | seimos-100 ir dviaukstis-180: PAM-02 → pirmo aukšto GRI-02 = 0, viršutinių nepakito, vamzdis = 6,7 × (ŠPP + viršutinių GRI-02) |
+
+**Liko atvira / savininkui:**
+- **GRI-01 su ŠPP (galimas antras dubliavimas).** `N.Layers.floor` (details.js) ŠPP atveju grindų danga klojama tiesiai ant g/b plokštės, be atskiro šiltinimo ir išlyginamojo sluoksnio, o sąmata pirmam aukštui vis tiek prideda GRI-01 „Šiltinimas + išlyginamasis betono sluoksnis“ (39 €/m²). Nekeista – reikia sprendimo (ar ant ŠPP numatomas išlyginamasis sluoksnis).
+- **PAM-02 su rūsiu.** Sąmata prideda PAM-02 ir tada, kai yra rūsys (kartu su PAM-04..07). Nekeista.
+- **Mūrlotas.** Kai stogo konstrukcija išskaidyta, mūrloto medienos žiniaraštyje nebėra (jo kaina lieka 75 % stogo konstrukcijos eilutėje). Kiekiui reikėtų `RoofGeo.structure` papildyti mūrloto ilgiu.
+- **Pakuočių dydžiai.** Liko užsakymų lentelės reikšmės (GRI-04 2,0 m², GRI-05 1,9 m²). Gipsinis tinkas: 30 kg maišas ir 13 kg/m² sąnaudos (anksčiau užsakymuose buvo „3 m² maišui“). Visi dydžiai pažymėti „prielaida – tikslinama“ (`source`).
+- **Užsakymų pakuočių apimtis.** Užsakymuose pakuotės dabar skaičiuojamos ir eilutėms, kurių pagrindinis gaminys (pirma sąnaudų lentelės medžiaga) pakuojamas: blokeliai, čerpės, EPS, dažai, plytelės ir kt. Apvalinimo € = pakuočių perteklius × eilutės medžiagų vieneto kaina; sistemoms (pvz. fasado FAS-01) tai apytikslis dydis.
+- **Kur toliau.** `N.openingLines` atitinka S2 `core/takeoff-items.js` šabloną (`N.Core.itemLines`), todėl perkeliant į `core/` jį galima prijungti prie bendro kiekių ištraukos sluoksnio.

@@ -2002,7 +2002,7 @@
           if (!(x.ext || e.ext)) return;
           const a = (o.w * o.h) / 1e4;
           area.wall -= a;
-          if (o.kind === 'window') { const st = N.WIN_STYLES[o.style] || {}; const u = ((T.win && T.win[o.frame]) || 0.9) + (st.price === 'LAN-05' ? 0.05 : 0) - (st.opens === 0 ? 0.05 : 0); area.win += a; parts.win += a * u * dT; }
+          if (o.kind === 'window') { const u = T.winOf ? T.winOf(o) : 0.9; /* S5: viena Uw formulė (norms.js) */ area.win += a; parts.win += a * u * dT; }
           else { const u = T.door ? T.door(o.type) : 1.0; area.door += a; parts.door += a * u * dT; }
         });
         area.wall = Math.max(0, area.wall);
@@ -4791,7 +4791,8 @@
   }
   const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   /** PDF lapai: kiekvienam aukštui elektros, vandentiekio ir vėdinimo/šildymo planai, gale – kiekių lentelė. */
-  Eng.pdfPages = async (doc, p, lt) => {
+  Eng.pdfPages = async (doc, p, lt, o) => {
+    const money = (o && o.money) || N.fmtMoney; // T33: kainų formatas (su antkainiu – export.js perduoda o.money)
     const lt0 = lt || ((s) => s);
     lt = (s) => lt0(String(s).replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/³/g, '3').replace(/·/g, '-').replace(/→/g, '->').replace(/–/g, '-').replace(/λ/g, 'lambda').replace(/ζ/g, 'dzeta').replace(/Φ/g, 'F').replace(/η/g, 'eta'));
     const d = Eng.forEstimate(p);
@@ -5180,12 +5181,12 @@
       const u = (N.PRICES[l.id] || {}).u || '';
       doc.text(lt(l.name), 14, y);
       doc.text(lt(N.fmtN(l.qty, 1) + ' ' + u), 200, y, { align: 'right' });
-      doc.text(lt(N.fmtT(t)), W - 14, y, { align: 'right' });
+      doc.text(lt(money(t)), W - 14, y, { align: 'right' });
       y += 6;
     });
     if (y > 200) { doc.addPage(); y = 18; }
     doc.setFont('helvetica', 'bold');
-    doc.text(lt('Iš viso'), 14, y + 2); doc.text(lt(N.fmtT(tot)), W - 14, y + 2, { align: 'right' });
+    doc.text(lt('Iš viso'), 14, y + 2); doc.text(lt(money(tot)), W - 14, y + 2, { align: 'right' });
     doc.setFont('helvetica', 'normal');
   };
 })();

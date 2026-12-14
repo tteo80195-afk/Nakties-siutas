@@ -37,16 +37,18 @@ const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? 
     };
     const win = (p, x, y, w) => p.openings.push({ id: N.uid('o'), level: 0, kind: 'window', x, y, w, h: 140, sill: 90, style: 'single', frame: 'pvc' });
     const codes = (p) => { p._rev++; return N.Struct.check(p).map((f) => f.code); };
+    // T34: tikrinamos ir viršutinio aukšto lubų perdangos – čia skaičiuojama tik tarpaukštinė (virš 1 aukšto, level 0)
+    const span0 = (p) => { p._rev++; return N.Struct.check(p).filter((f) => f.code === 'str-span' && f.level === 0).length; };
     const r = {};
     let p = base(); win(p, 160, 0, 320); r.lintelBad = codes(p).filter((c) => c === 'str-lintel').length; // 320 cm anga prie pat kampo: 0 + 20 (pusė išorinės sienos) < 25 cm
     p = base(); win(p, 120, 0, 90); r.lintelOk = codes(p).filter((c) => c === 'str-lintel').length;
     p = base(); win(p, 300, 0, 150); win(p, 465, 0, 150); r.pierGroupOk = codes(p).filter((c) => c === 'str-lintel').length; // stulpas 15 cm → viena sąrama 315 cm, galai toli
     p = base(); win(p, 95, 0, 150); win(p, 260, 0, 150); r.pierGroupBad = codes(p).filter((c) => c === 'str-lintel').length; // bendros sąramos galas 20 cm nuo ašies (+20) = 40 ≥ 25? žr. žemiau
     p = base(); win(p, 75, 0, 150); win(p, 240, 0, 150); r.pierGroupBad2 = codes(p).filter((c) => c === 'str-lintel').length; // galas 0 + 20 < 25
-    p = base({ up: true }); r.spanBad = codes(p).filter((c) => c === 'str-span').length; // 10 × 7 m be vidinių laikančių sienų: tarpatramis 6,6 m ≤ 7,2 → ne
-    p = base({ up: true, w0: 1600 }); p.rooms[0].pts = R(0, 0, 1600, 900); p.rooms[1].pts = R(0, 0, 1600, 900); r.spanBad2 = codes(p).filter((c) => c === 'str-span').length; // 8,6 m > 7,2
-    p.walls.push({ id: 'wb', level: 0, a: [800, 0], b: [800, 900], t: 20, kind: 'wall', bearing: true }); p.walls.push({ id: 'wc', level: 0, a: [0, 450], b: [1600, 450], t: 20, kind: 'wall', bearing: true }); r.spanFixed = codes(p).filter((c) => c === 'str-span').length;
-    p = base({ up: true, slab: 'PER-02' }); r.spanTimber = codes(p).filter((c) => c === 'str-span').length; // 6,6 m > 4,0 (medinės sijos 220 mm)
+    p = base({ up: true }); r.spanBad = codes(p).filter((c) => c === 'str-span').length; // abi perdangos 6,6 m ≤ 7,2 // 10 × 7 m be vidinių laikančių sienų: tarpatramis 6,6 m ≤ 7,2 → ne
+    p = base({ up: true, w0: 1600 }); p.rooms[0].pts = R(0, 0, 1600, 900); p.rooms[1].pts = R(0, 0, 1600, 900); r.spanBad2 = span0(p); // 8,6 m > 7,2
+    p.walls.push({ id: 'wb', level: 0, a: [800, 0], b: [800, 900], t: 20, kind: 'wall', bearing: true }); p.walls.push({ id: 'wc', level: 0, a: [0, 450], b: [1600, 450], t: 20, kind: 'wall', bearing: true }); r.spanFixed = span0(p);
+    p = base({ up: true, slab: 'PER-02' }); r.spanTimber = span0(p); // 6,6 m > 4,0 (medinės sijos 220 mm)
     p = base({ up: true, upPts: R(0, 0, 1000, 700) }); r.offOk = codes(p).filter((c) => c === 'str-offset').length;
     p = base({ up: true, upPts: R(0, 0, 1000, 500) }); r.offBad = codes(p).filter((c) => c === 'str-offset').length; // viršutinė išorinė siena y=500 – ant perdangos
     // vamzdžiai: sintetinės kolizijos

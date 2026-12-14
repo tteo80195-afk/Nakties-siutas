@@ -93,7 +93,12 @@ window.N.STRUCT_RULES = {
  "span": {
   "gridCm": 40,
   "note": "T34: perdangos laukas (tarpatramis) tikrinamas kiekvienai perdangai – tarpaukštinei, viršutinio aukšto lubų (šlaitinio stogo name be pastogės) ir plokščio stogo g/b plokštei. Atramos – laikančios sienos (N.isBearingWall) ir sijos (p.struct.beams); kolonos remia sijas. Laisvas tarpatramis – trumpesnė kryptis tarp atramų paviršių (vienkryptė plokštė klojama trumpesne kryptimi). Plokščio stogo plokštė – PER-01 eilutės.",
-  "src": "TODO-patikrinti: ribos – perdangos lentelė (slab.rows); tikslina konstruktorius pagal LST EN 1992-1-1 / LST EN 1995-1-1 skaičiavimą"
+  "src": "TODO-patikrinti: ribos – perdangos lentelė (slab.rows); tikslina konstruktorius pagal LST EN 1992-1-1 / LST EN 1995-1-1 skaičiavimą",
+  "mode": {
+   "templates": "warn",
+   "generator": "auto",
+   "note": "ARCHITEKTURA-v2 E5: šablonams – įspėjimas su „Pataisyti“ (laikanti siena, sija arba sija su kolona; šablonų pertvaros nekeičiamos – savininko sprendimas); generatoriui – automatiškai pridedama laikanti siena ar sija"
+  }
  },
  "bearingWall": {
   "price": "SIE-06",
@@ -160,6 +165,28 @@ window.N.STRUCT_RULES = {
     "src": "TODO-patikrinti: LST EN 1993-1-1, S355, įlinkis L/300 esant 7 kN/m² ir 5 m krovinio pločiui (rankinis įvertinimas)"
    },
    {
+    "id": "HEB400",
+    "mat": "steel",
+    "name": "Plieninė sija HEB 400",
+    "bMm": 300,
+    "hMm": 400,
+    "kgm": 155,
+    "maxSpanCm": 980,
+    "price": "SIJ-01",
+    "src": "TODO-patikrinti: LST EN 1993-1-1, S355, įlinkis L/300 esant 7 kN/m² ir 5 m krovinio pločiui (rankinis įvertinimas)"
+   },
+   {
+    "id": "HEB450",
+    "mat": "steel",
+    "name": "Plieninė sija HEB 450",
+    "bMm": 300,
+    "hMm": 450,
+    "kgm": 171,
+    "maxSpanCm": 1090,
+    "price": "SIJ-01",
+    "src": "TODO-patikrinti: LST EN 1993-1-1, S355, įlinkis L/300 esant 7 kN/m² ir 5 m krovinio pločiui (rankinis įvertinimas)"
+   },
+   {
     "id": "GL140x360",
     "mat": "glulam",
     "name": "Klijuotos medienos sija GL24h 140×360",
@@ -189,6 +216,17 @@ window.N.STRUCT_RULES = {
     "hMm": 600,
     "m3m": 0.12,
     "maxSpanCm": 650,
+    "price": "SIJ-02",
+    "src": "TODO-patikrinti: LST EN 1995-1-1, GL24h (LST EN 14080), įlinkis L/300 su valkšnumu (rankinis įvertinimas)"
+   },
+   {
+    "id": "GL200x720",
+    "mat": "glulam",
+    "name": "Klijuotos medienos sija GL24h 200×720",
+    "bMm": 200,
+    "hMm": 720,
+    "m3m": 0.144,
+    "maxSpanCm": 800,
     "price": "SIJ-02",
     "src": "TODO-patikrinti: LST EN 1995-1-1, GL24h (LST EN 14080), įlinkis L/300 su valkšnumu (rankinis įvertinimas)"
    }

@@ -139,7 +139,7 @@
     const frames = {}; win.forEach((o) => { const k = (N.WIN_FRAMES[o.frame] || N.WIN_FRAMES.pvc || {}).name || ''; if (k) frames[k] = (frames[k] || 0) + 1; });
     const heat = (N.HEATING || {})[(p.utilities || {}).heat || 'INZ-02'];
     const ut = p.utilities || {};
-    const floors = {}; p.rooms.filter((r) => !N.isOutdoor(r)).forEach((r) => { const m = N.MAT[r.floor || (N.ROOM_TYPES[r.type] || {}).floor]; if (m) floors[m.short || m.name] = (floors[m.short || m.name] || 0) + N.roomNetArea(p, r); });
+    const floors = {}; p.rooms.filter((r) => !N.isOutdoor(r)).forEach((r) => { const m = N.MAT[r.floor || (N.ROOM_TYPES[r.type] || {}).floor]; if (m) floors[m.short || m.name] = (floors[m.short || m.name] || 0) + N.Core.areas.roomNetArea(p, r); });
     const fl = Object.entries(floors).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k).join(', ');
     return [
       [t('Sienos'), [
@@ -196,7 +196,7 @@
     const pname = p.name || t('Mano namas');
     const date = new Date().toLocaleDateString(N.LOCALE || 'lt-LT');
     const est = N.estimate(p);
-    let A = null; try { A = N.Norms ? (N.Norms.cached && N.Norms.cached.areas ? N.Norms.cached.areas(p) : N.Norms.areas(p)) : null; } catch (e) {}
+    let A = null; try { A = N.Core.areas(p); } catch (e) {}
     const levels = p.levels.map((l) => l.idx).filter((i) => p.rooms.some((r) => r.level === i && !N.isOutdoor(r) && r.pts.length >= 3)).sort((a, b) => a - b);
     // T33: vienas kainos šaltinis – bazinė kaina (sąmata) + pavadinti priedai = statybos kaina; P50 / P90 – simuliacija (price-summary.js)
     const PS = N.Price ? N.Price.summary(p, pro && opts.offer !== 'cost' ? { est, cp } : { est }) : { base: Math.round(cp(est.total)), adds: [], addSum: 0, total: Math.round(cp(est.total)), p50: null, p90: null, unc: null };
@@ -256,7 +256,7 @@
     const planLv = levels.slice(0, Math.max(1, MAX_PAGES - doc.internal.getNumberOfPages() - reserve));
     for (const li of planLv) {
       const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
-      const area = N.Norms ? N.Norms.levelArea(p, li).bend : rooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
+      const area = N.Core.areas.levelArea(p, li).bend;
       page(N.levelName(li), t('Bendrasis plotas {a} m², lubų aukštis {h} cm', { a: N.fmtN(area, 1), h: N.getLevel(p, li).height }));
       const pts = []; rooms.forEach((r) => r.pts.forEach((v) => pts.push(v)));
       const bb = N.G.bbox(pts), pad = 140;
@@ -273,7 +273,7 @@
       const lx = M + 206 * K;
       setF(9, true, INK); T(t('Patalpa'), lx, y); T('m²', W - M, y, { align: 'right' }); y += 2;
       doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(lx, y, W - M, y); y += 4.6 * FK;
-      const ra = (r) => (N.Norms ? N.Norms.roomArea(p, r) : N.roomNetArea(p, r));
+      const ra = (r) => N.Core.areas.roomArea(p, r);
       rooms.slice().sort((a, b) => ra(b) - ra(a)).forEach((r) => {
         if (y > H - 22 * K) return;
         const Tp = N.ROOM_TYPES[r.type] || {};
@@ -310,7 +310,7 @@
     }
 
     /* Plotų lentelė (STR 2.02.09 / RSV) */
-    const AT = (N.areaTable || (N.Norms && N.Norms.areaTable) || null);
+    const AT = N.Core.areas.table;
     page(t('Plotai'), t('Pagal Lietuvos statybos techninių reglamentų sąvokas; šlaitinių lubų zona žemiau 1,6 m neįskaičiuojama.'));
     if (AT) {
       const tb = AT(p);

@@ -281,7 +281,7 @@
     }
     // KPI juosta
     let A = null, E = null;
-    try { A = N.Norms ? (N.Norms.cached && N.Norms.cached.areas ? N.Norms.cached.areas(p) : N.Norms.areas(p)) : null; } catch (e) { A = null; }
+    try { A = N.Core.areas(p); } catch (e) { A = null; }
     try { E = N.Norms ? (N.Norms.cached && N.Norms.cached.energy ? N.Norms.cached.energy(p) : N.Norms.energy(p)) : null; } catch (e) { E = null; }
     const days = est.stages.reduce((s, x) => s + x.days, 0);
     const months = N.fmtMonths(days / 21); // T41: viena apvalinimo taisyklė
@@ -463,7 +463,7 @@
         ry += 5 * FK;
       });
       setF(8, false, MUT);
-      const fn = [(N.Price ? N.Price.eqText(PS) + '. ' : '') + 'Kainos eurais, su PVM.' + (est.estShare > 0.05 ? ' Dalis kainų preliminarios.' : '')];
+      const fn = [(N.Price ? N.Price.eqText(PS) + '. ' : '') + 'Kainos eurais, su PVM.' + (est.estShare > 0.02 ? ' Dalis kainų preliminarios.' : '')];
       if (PS.adds.length) fn.push('Priedai: ' + PS.adds.map((a) => addRow(a).join(' ')).join('; ') + '.');
       if (PS.unc) fn.push(N.Price.uncText(PS) + '.');
       let fy = Math.min(H - 24 * K, ry + 4 * K);
@@ -490,7 +490,7 @@
       let first = true;
       for (const li of levels) {
         const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r));
-        const area = N.Norms ? N.Norms.levelArea(p, li).naud : rooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
+        const area = N.Core.areas.levelArea(p, li).naud;
         page(N.levelName(li), `Naudingasis plotas ${N.fmtN(area, 1)} m², lubų aukštis ${N.getLevel(p, li).height} cm`, first ? 'Aukštų planai' : null);
         first = false;
         const pts = [];
@@ -514,7 +514,7 @@
           const Tp = N.ROOM_TYPES[r.type] || {};
           doc.setFillColor(Tp.c || '#dddddd'); doc.rect(lx, y - 2.6 * FK, 2.6 * FK, 2.6 * FK, 'F');
           setF(9.5, false, INK); T(r.name || Tp.name || '', lx + 4.5 * FK, y);
-          T(N.fmtN(N.Norms ? N.Norms.roomArea(p, r) : N.roomNetArea(p, r), 1), W - M, y, { align: 'right' });
+          T(N.fmtN(N.Core.areas.roomArea(p, r), 1), W - M, y, { align: 'right' });
           y += 5.6 * FK;
         });
       }
@@ -533,7 +533,7 @@
           const nr = (li < 0 ? 'R' + -li : li + 1) + '.' + String(i + 1).padStart(2, '0');
           let wall = matName(r.wall || Tp.wall);
           if (Tp.wet) { const t = r.tile || { mat: 'tile-white-big', h: 'full' }; wall = 'Plytelės ' + (t.h === 'full' ? 'iki lubų' : 'iki ' + t.h + ' cm') + (t.h === 'full' ? '' : '; ' + wall); }
-          rows.push([nr, r.name || Tp.name || '', N.levelShort ? N.levelShort(li) : N.levelName(li), N.fmtN(N.Norms ? N.Norms.roomArea(p, r) : N.roomNetArea(p, r), 2), matName(r.floor || Tp.floor), wall, Tp.garage ? '–' : matName(r.ceil || 'ceil-gk-white'), N.getLevel(p, li).height + ' cm']);
+          rows.push([nr, r.name || Tp.name || '', N.levelShort ? N.levelShort(li) : N.levelName(li), N.fmtN(N.Core.areas.roomArea(p, r), 2), matName(r.floor || Tp.floor), wall, Tp.garage ? '–' : matName(r.ceil || 'ceil-gk-white'), N.getLevel(p, li).height + ' cm']);
         });
       });
       const cols = [['Nr.', 14], ['Patalpa', 52], ['Aukštas', 18], ['Plotas, m²', 20], ['Grindys', 52], ['Sienos', 62], ['Lubos', 38], ['Aukštis', 13]];
@@ -750,19 +750,20 @@
     }
 
     /* 9–10. Kitų modulių lapai (A4 dydžio, standartinis jų išdėstymas) */
+    // T33: kitų modulių lapų kainos – užsakovui su antkainiu per aiškų parametrą (anksčiau – laikinai keičiamas globalus N.fmtT)
+    const MO = { money: (v) => N.fmtMoney(v, { markup: offer === 'client' ? +pro.s.markup || 0 : 0 }) };
     const ext = async (fn, name) => {
       const n0 = pageNo();
-      const origAdd = doc.addPage, origSet = doc.setFont, origT = N.fmtT, origM = N.fmtMoney;
-      if (offer === 'client') N.fmtT = N.fmtMoney = (v, ...a) => origM(cp(v), ...a); // kitų modulių kainos – užsakovui
+      const origAdd = doc.addPage, origSet = doc.setFont;
       doc.addPage = function () { return origAdd.call(doc, 'a4', 'landscape'); };
       doc.setFont = function (f, st, w) { return origSet.call(doc, f === 'helvetica' ? FN : f, st, w); };
       try { await fn(); } catch (e) { console.warn(name, e); }
-      finally { doc.addPage = origAdd; doc.setFont = origSet; N.fmtT = origT; N.fmtMoney = origM; }
+      finally { doc.addPage = origAdd; doc.setFont = origSet; }
       if (pageNo() > n0) toc.push([name, n0 + 1]);
     };
-    if (opts.samata && N.PriceUnc && N.PriceUnc.pdfPage) await ext(() => N.PriceUnc.pdfPage(doc, p, lt), 'Prielaidos ir nepatikrintos kainos'); // GRK-06 (agentas B2)
-    if (opts.normos && N.Norms && N.Norms.pdfPage) await ext(() => N.Norms.pdfPage(doc, p, lt), 'Plotai, energija ir normos');
-    if (opts.inzinerija && N.Eng && N.Eng.pdfPages) await ext(() => N.Eng.pdfPages(doc, p, lt), 'Inžinerinės sistemos');
+    if (opts.samata && N.PriceUnc && N.PriceUnc.pdfPage) await ext(() => N.PriceUnc.pdfPage(doc, p, lt, MO), 'Prielaidos ir nepatikrintos kainos'); // GRK-06 (agentas B2)
+    if (opts.normos && N.Norms && N.Norms.pdfPage) await ext(() => N.Norms.pdfPage(doc, p, lt, MO), 'Plotai, energija ir normos');
+    if (opts.inzinerija && N.Eng && N.Eng.pdfPages) await ext(() => N.Eng.pdfPages(doc, p, lt, MO), 'Inžinerinės sistemos');
 
     /* Turinys */
     doc.setPage(tocPage);

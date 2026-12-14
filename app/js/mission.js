@@ -15,7 +15,6 @@
   const A = () => N.App;
   const P = () => (N.App && N.App.p) || null;
   const indoor = (p) => p.rooms.filter((r) => !N.isOutdoor(r) && r.pts && r.pts.length >= 3);
-  const area = (p) => indoor(p).reduce((s, r) => s + Math.abs(N.G.area(r.pts)) / 1e4, 0);
   const tab = (s) => `#steps [data-step="${s}"]`;
   const inStep = (s) => A() && A().step === s;
   const finishSig = (p) => JSON.stringify([p.exterior && p.exterior.facade, p.exterior && p.exterior.upper, p.exterior && p.exterior.frame, p.rooms.map((r) => [r.floor, r.wall, r.ceil, r.tile && r.tile.mat])]);

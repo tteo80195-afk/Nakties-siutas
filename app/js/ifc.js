@@ -175,7 +175,7 @@
         const tname = (RT[r.type] && RT[r.type].name) || r.type || '';
         const sp = add(`IFCSPACE('${guid()}',$,${str(r.name || tname)},${str(tname)},$,${lp(stP, ax3())},${shape([solid])},${str(r.name || tname)},.ELEMENT.,.INTERNAL.,$)`);
         spaces.push(sp); stats.spaces++;
-        const net = N.roomNetArea ? N.roomNetArea(p, r) : G().absArea(r.pts) / 1e4;
+        const net = N.Core.areas.roomArea(p, r); // kaip plane ir PDF (be dalies žemiau 1,6 m)
         qto(sp, 'Qto_SpaceBaseQuantities', [['NetFloorArea', 'IFCQUANTITYAREA', net], ['Height', 'IFCQUANTITYLENGTH', H]]);
       });
       if (spaces.length) add(`IFCRELAGGREGATES('${guid()}',$,$,$,${st},(${spaces.join(',')}))`);

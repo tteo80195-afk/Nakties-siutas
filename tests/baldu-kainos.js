@@ -41,10 +41,12 @@ srv.listen(0, async () => {
   const card = async (grp, cat) => { if (!(await pg.isVisible(`#pb [data-cat="${cat}"]`))) await pg.click(`#pb [data-cg="${grp}"]`); await pg.waitForTimeout(200); return pg.$eval(`#pb [data-cat="${cat}"] em`, (e) => e.textContent.trim()).catch(() => ''); };
   const desk = await card('Kabinetas', 'desk'), ward = await card('Miegamasis', 'wardrobe'), rug = await card('Svetainė', 'rug');
   const num = (t) => +t.replace(/[^\d,]/g, '').replace(',', '.');
-  // T37: kortelė rodo lentelės kainą numatytajam dydžiui (be „nuo …“ – pigiausio dydžio kaina buvo sugeneruota proporcingai, ne iš šaltinio)
-  const want = await pg.evaluate(() => ['desk', 'wardrobe', 'rug'].map((id) => { const it = N.ITEMS[id]; return { id, base: N.unitPrice(it.price, it.mult).t }; }));
+  // T37 + ARCHITEKTURA-v2 E1: kortelė rodo numatytojo dydžio daikto kainą taip, kaip ją skaičiuoja sąmata (N.catalogQuote → N.Core.itemQuote),
+  // be „nuo …“ (pigiausio dydžio kaina buvo sugeneruota proporcingai). Spinta skaičiuojama už m: kortelėje – numatytasis 2 m plotis × 310 €/m.
+  const want = await pg.evaluate(() => ['desk', 'wardrobe', 'rug'].map((id) => { const it = N.ITEMS[id]; return { id, base: N.unitPrice(it.price, it.mult).t, card: N.catalogQuote(id), w: it.w }; }));
   const got = [desk, ward, rug].map(num);
-  ok(want.every((w, i) => Math.abs(got[i] - w.base) <= 1) && ![desk, ward, rug].some((t) => /nuo/.test(t)) && want[0].base === 250 && want[1].base === 310 && want[2].base === 130, `katalogo kortelės: darbo stalas „${desk}“, spinta „${ward}“, kilimas „${rug}“ = lentelės kaina numatytajam dydžiui (lentelė: 250, 310/m, 130), be proporcingos „nuo“ kainos`);
+  ok(want.every((w, i) => Math.abs(got[i] - w.card) <= 1) && ![desk, ward, rug].some((t) => /nuo/.test(t)) && want[0].base === 250 && want[1].base === 310 && want[2].base === 130 && Math.abs(want[1].card - 310 * want[1].w / 100) < 0.01 && want[0].card === 250 && want[2].card === 130,
+    `katalogo kortelės: darbo stalas „${desk}“, spinta „${ward}“ (${want[1].w} cm × 310 €/m), kilimas „${rug}“ = sąmatos kaina numatytajam dydžiui (lentelė: 250, 310/m, 130), be proporcingos „nuo“ kainos`);
   ok(!errs.length, 'konsolėje klaidų nėra' + (errs.length ? ': ' + errs[0] : ''));
   console.log(fails.length ? `BALDŲ KAINOS: ${fails.length} KLAIDOS` : 'BALDŲ KAINOS: OK');
   await b.close(); srv.close();

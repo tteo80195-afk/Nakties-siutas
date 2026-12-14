@@ -262,16 +262,28 @@
         o = { id, group: g.id, groupName: g.name, estStage: l.stage, stageName: ((N.STAGES || []).find((x) => x.key === l.stage) || {}).name || l.stage, stage: st ? st.key : null, stageStart: st && pi ? dateAt(pi, st.start) : null, delivery: st && pi ? dateAt(pi, st.start - lead) : null, deliveryWd: st ? st.start - lead : null, lines: [], sum: 0, rounding: 0 };
         map.set(id, o);
       }
-      const pk = OD.packs[l.id];
       const unitPrice = l.qty > 0 ? l.m / l.qty : 0;
-      let rq = l.qty, rsum = 0, packs = null;
-      if (pk && l.qty > 0 && (!pk.unit || pk.unit === (l.unit || (N.PRICES[l.id] || {}).u))) {
-        packs = Math.ceil(l.qty / pk.size - 1e-9);
-        rq = Math.round(packs * pk.size * 100) / 100;
-        rsum = Math.max(0, (rq - l.qty) * unitPrice);
-      }
-      o.lines.push({ code: l.id, name: l.name, qty: l.qty, unit: l.unit || (N.PRICES[l.id] || {}).u || '', unitPrice, sum: l.m, packs, packName: pk ? pk.name + ' ' + String(pk.size).replace('.', ',') + ' ' + pk.unit : '', roundedQty: rq, roundingSum: rsum });
-      o.sum += l.m; o.rounding += rsum;
+      // S5: pakuotės – viena lentelė ir funkcija su medžiagų žiniaraščiu (N.Packs, quantities.js); skaičiuojama užsakymo medžiagai, žr. žemiau
+      const pk = N.Packs ? N.Packs.line(l) : null;
+      o.lines.push({ code: l.id, name: l.name, qty: l.qty, unit: l.unit || (N.PRICES[l.id] || {}).u || '', unitPrice, sum: l.m, packs: null, packName: pk ? N.Packs.label(pk.pack) : '', material: pk ? pk.material : null, roundedQty: l.qty, roundingSum: 0, _pk: pk });
+      o.sum += l.m;
+    });
+    // S5: pakuočių skaičius – vienam užsakymui ir medžiagai (ne kiekvienai sąmatos eilutei atskirai, kaip ir medžiagų žiniaraštyje);
+    // pakuotės ir apvalinimas rodomi pirmoje tos medžiagos eilutėje, apvalinimas paskirstomas pagal eilučių vieneto kainą
+    map.forEach((o) => {
+      o.rounding = 0;
+      const byM = new Map();
+      o.lines.forEach((x) => { if (x._pk) { const k = x._pk.material + '|' + x._pk.unit; (byM.get(k) || byM.set(k, []).get(k)).push(x); } });
+      byM.forEach((ls) => {
+        const pack = ls[0]._pk.pack, need = ls.reduce((a, x) => a + x._pk.need, 0), packs = N.Packs.count(need, pack);
+        const k = need > 1e-9 ? (packs * pack.size) / need : 1; // pakuočių kiekis ÷ reikalingas kiekis (≥ 1)
+        let rsum = 0;
+        ls.forEach((x) => { x.roundedQty = Math.round(x.qty * k * 100) / 100; rsum += Math.max(0, (x.qty * k - x.qty) * x.unitPrice); });
+        ls[0].packs = packs; ls[0].roundingSum = rsum;
+        if (ls.length > 1) ls[0].packName += ' – ' + t('{n} eil. kartu', { n: ls.length });
+        o.rounding += rsum;
+      });
+      o.lines.forEach((x) => { delete x._pk; });
     });
     const arr = [...map.values()].sort((a, b) => (a.deliveryWd == null ? 1e9 : a.deliveryWd) - (b.deliveryWd == null ? 1e9 : b.deliveryWd) || a.groupName.localeCompare(b.groupName, 'lt'));
     arr.forEach((o) => { const s = os.status[o.id]; o.status = s ? s.st : ''; o.statusAt = s ? s.at : null; });

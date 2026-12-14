@@ -39,6 +39,7 @@
     },
     // Savi įkainiai perrašo N.PRICES; pradinės reikšmės saugomos, kad būtų galima grąžinti.
     apply() {
+      N.PRICES_REV = (N.PRICES_REV || 0) + 1; // T33: kainos pasikeitė vietoje – sąmatos ir kainos santraukos talpyklos nebegalioja (app.js est())
       for (const id in BASE) { const p = N.PRICES[id]; if (p) Object.assign(p, BASE[id]); delete BASE[id]; }
       if (!this.s.on) return;
       for (const id in this.s.overrides) {

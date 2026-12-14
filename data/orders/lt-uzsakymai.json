@@ -123,80 +123,249 @@
     }
   ],
   "packs": {
-    "GRI-03": {
+    "Laminatas": {
       "size": 2.2,
       "unit": "m²",
-      "name": "pakuotė",
+      "name": "pak.",
       "source": "TODO-patikrinti"
     },
-    "GRI-04": {
+    "Vinilinės grindys": {
       "size": 2.0,
       "unit": "m²",
-      "name": "pakuotė",
-      "source": "TODO-patikrinti"
+      "name": "pak.",
+      "source": "TODO-patikrinti (anksčiau quantities.js – 2,2 m²; paliktas užsakymų lentelės dydis)"
     },
-    "GRI-05": {
+    "Parketlentės": {
       "size": 1.9,
       "unit": "m²",
-      "name": "pakuotė",
-      "source": "TODO-patikrinti"
+      "name": "pak.",
+      "source": "TODO-patikrinti (anksčiau quantities.js – 2,1 m²; paliktas užsakymų lentelės dydis)"
     },
-    "GRI-06": {
+    "Ąžuolinis parketas": {
       "size": 1.5,
       "unit": "m²",
-      "name": "pakuotė",
+      "name": "pak.",
       "source": "TODO-patikrinti"
     },
-    "GRI-07": {
+    "Grindų plytelės": {
       "size": 1.44,
       "unit": "m²",
-      "name": "dėžė",
+      "name": "dėž.",
       "source": "TODO-patikrinti"
     },
-    "GRI-09": {
+    "Grindjuostės": {
       "size": 2.4,
       "unit": "m",
       "name": "juosta",
       "source": "TODO-patikrinti"
     },
-    "SIL-01": {
-      "size": 3.0,
-      "unit": "m²",
-      "name": "pakuotė",
-      "source": "TODO-patikrinti"
+    "Fasadinis polistirenas EPS (grafitinis)": {
+      "size": 0.15,
+      "unit": "m³",
+      "name": "pak.",
+      "source": "TODO-patikrinti (pakuotė 3 m² × 5 cm)"
     },
-    "SIL-02": {
-      "size": 2.4,
-      "unit": "m²",
-      "name": "pakuotė",
-      "source": "TODO-patikrinti"
+    "Fasadinė akmens vata": {
+      "size": 0.12,
+      "unit": "m³",
+      "name": "pak.",
+      "source": "TODO-patikrinti (pakuotė 2,4 m² × 5 cm)"
     },
-    "SIL-03": {
-      "size": 2.88,
-      "unit": "m²",
-      "name": "pakuotė",
-      "source": "TODO-patikrinti"
+    "PIR plokštės": {
+      "size": 0.144,
+      "unit": "m³",
+      "name": "pak.",
+      "source": "TODO-patikrinti (pakuotė 2,88 m² × 5 cm)"
     },
-    "SAP-01": {
-      "size": 3.0,
-      "unit": "m²",
-      "name": "maišas (30 kg)",
-      "source": "TODO-patikrinti"
+    "Gipsinis tinkas": {
+      "size": 30,
+      "unit": "kg",
+      "name": "maiš.",
+      "source": "TODO-patikrinti (30 kg maišas; sąnaudos 13 kg/m² – quantities.js; anksčiau užsakymuose 3 m² maišui)"
     },
-    "STK-04": {
+    "Difuzinė plėvelė": {
       "size": 75,
       "unit": "m²",
-      "name": "ritinys",
+      "name": "rit.",
       "source": "TODO-patikrinti"
     },
-    "VON-06": {
-      "size": 4.0,
+    "Hidroizoliacinė mastika": {
+      "size": 6,
+      "unit": "kg",
+      "name": "kib.",
+      "source": "TODO-patikrinti (kibiras ~4 m² po 1,5 kg/m²)"
+    },
+    "Keraminiai blokeliai 25 cm": {
+      "size": 60,
+      "unit": "vnt",
+      "name": "pad.",
+      "source": "TODO-patikrinti"
+    },
+    "Mūro skiedinys": {
+      "size": 25,
+      "unit": "kg",
+      "name": "maiš.",
+      "source": "TODO-patikrinti"
+    },
+    "Akytojo betono blokeliai 30×20×60": {
+      "size": 40,
+      "unit": "vnt",
+      "name": "pad.",
+      "source": "TODO-patikrinti"
+    },
+    "Plonasluoksniai klijai": {
+      "size": 25,
+      "unit": "kg",
+      "name": "maiš.",
+      "source": "TODO-patikrinti"
+    },
+    "Silikatiniai blokeliai 17,5 cm": {
+      "size": 64,
+      "unit": "vnt",
+      "name": "pad.",
+      "source": "TODO-patikrinti"
+    },
+    "Glaistas siūlėms": {
+      "size": 25,
+      "unit": "kg",
+      "name": "maiš.",
+      "source": "TODO-patikrinti"
+    },
+    "Silikatiniai blokeliai 11,5 cm": {
+      "size": 96,
+      "unit": "vnt",
+      "name": "pad.",
+      "source": "TODO-patikrinti"
+    },
+    "Betoninės čerpės": {
+      "size": 240,
+      "unit": "vnt",
+      "name": "pad.",
+      "source": "TODO-patikrinti"
+    },
+    "Keraminės čerpės": {
+      "size": 240,
+      "unit": "vnt",
+      "name": "pad.",
+      "source": "TODO-patikrinti"
+    },
+    "Prilydoma bituminė danga (2 sluoksniai)": {
+      "size": 10,
       "unit": "m²",
-      "name": "kibiras",
+      "name": "rit.",
+      "source": "TODO-patikrinti"
+    },
+    "Bituminės čerpelės": {
+      "size": 3,
+      "unit": "m²",
+      "name": "pak.",
+      "source": "TODO-patikrinti"
+    },
+    "Klijai šiltinimui": {
+      "size": 25,
+      "unit": "kg",
+      "name": "maiš.",
+      "source": "TODO-patikrinti"
+    },
+    "Armavimo mišinys": {
+      "size": 25,
+      "unit": "kg",
+      "name": "maiš.",
+      "source": "TODO-patikrinti"
+    },
+    "Dekoratyvinis tinkas": {
+      "size": 25,
+      "unit": "kg",
+      "name": "kib.",
+      "source": "TODO-patikrinti"
+    },
+    "Dekoratyvinis vidaus tinkas": {
+      "size": 15,
+      "unit": "kg",
+      "name": "kib.",
+      "source": "TODO-patikrinti"
+    },
+    "Klinkerio plytos": {
+      "size": 400,
+      "unit": "vnt",
+      "name": "pad.",
+      "source": "TODO-patikrinti"
+    },
+    "Gruntas": {
+      "size": 10,
+      "unit": "l",
+      "name": "kib.",
+      "source": "TODO-patikrinti"
+    },
+    "Fasado dažai": {
+      "size": 10,
+      "unit": "l",
+      "name": "kib.",
+      "source": "TODO-patikrinti"
+    },
+    "Parketo klijai": {
+      "size": 16,
+      "unit": "kg",
+      "name": "kib.",
+      "source": "TODO-patikrinti"
+    },
+    "Plytelių klijai": {
+      "size": 25,
+      "unit": "kg",
+      "name": "maiš.",
+      "source": "TODO-patikrinti"
+    },
+    "Siūlių glaistas": {
+      "size": 5,
+      "unit": "kg",
+      "name": "pak.",
+      "source": "TODO-patikrinti"
+    },
+    "Glaistas": {
+      "size": 25,
+      "unit": "kg",
+      "name": "maiš.",
+      "source": "TODO-patikrinti"
+    },
+    "Vidaus dažai (2 sl.)": {
+      "size": 10,
+      "unit": "l",
+      "name": "kib.",
+      "source": "TODO-patikrinti"
+    },
+    "Tapetai": {
+      "size": 5.3,
+      "unit": "m²",
+      "name": "rit.",
+      "source": "TODO-patikrinti"
+    },
+    "Sienų plytelės": {
+      "size": 1.44,
+      "unit": "m²",
+      "name": "dėž.",
+      "source": "TODO-patikrinti"
+    },
+    "Lubų dažai": {
+      "size": 10,
+      "unit": "l",
+      "name": "kib.",
+      "source": "TODO-patikrinti"
+    },
+    "Kabelis 3×1,5 (apšvietimas)": {
+      "size": 100,
+      "unit": "m",
+      "name": "rit.",
+      "source": "TODO-patikrinti"
+    },
+    "Kabelis 3×2,5 (rozetės)": {
+      "size": 100,
+      "unit": "m",
+      "name": "rit.",
       "source": "TODO-patikrinti"
     }
   },
   "notes": [
-    "Pristatymo etapas: sąmatos eilutės etapas → grafiko etapas, kuriame ta medžiaga naudojama (estLines atitikmuo, kitaip stagePick: first – pirmas, last – paskutinis to sąmatos etapo darbas, pvz. grindų danga – vidaus apdailoje, ne tinkavime)."
+    "Pristatymo etapas: sąmatos eilutės etapas → grafiko etapas, kuriame ta medžiaga naudojama (estLines atitikmuo, kitaip stagePick: first – pirmas, last – paskutinis to sąmatos etapo darbas, pvz. grindų danga – vidaus apdailoje, ne tinkavime).",
+    "Pakuotės (S5): viena lentelė visai programai – raktas yra medžiagos pavadinimas iš medžiagų sąnaudų lentelės (app/js/quantities.js R), dydis – medžiagos vienetais. Medžiagų žiniaraštis (N.BOM, CSV) ir užsakymai tiekėjams (N.Orders) pakuotes skaičiuoja ta pačia funkcija N.Packs (sąmatos kiekis × sąnaudos 1 vienetui ÷ pakuotės dydis, suapvalinta į viršų)."
   ]
 }

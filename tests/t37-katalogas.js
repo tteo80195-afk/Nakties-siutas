@@ -74,6 +74,24 @@ srv.listen(0, async () => {
   ok(realCards.length >= 40 && badRealCard.length === 0, `${realCards.length} kortelių su tikra preke grupėse: visos rodo šaltinį, datą ir nuorodą (pvz., „${(realCards[0] || {}).txt}“)${badRealCard.length ? ': ' + badRealCard.slice(0, 4).map((c) => c.cat + ' „' + c.txt + '“').join('; ') : ''}`);
   ok(uniq.length >= 300 && badOther.length === 0 && nuo.length === 0, `kitos ${uniq.length - realCards.length} kortelių: kainų lentelė su data arba „šaltinio nėra“; kainos be proporcingos „nuo …“${badOther.length ? ': ' + badOther.slice(0, 4).map((c) => c.cat + ' „' + c.txt + '“').join('; ') : ''}${nuo.length ? ' | nuo: ' + nuo.slice(0, 3).map((c) => c.cat).join(', ') : ''}`);
 
+  // 3b. Kortelės kaina = sąmatos kaina (ARCHITEKTURA-v2 E1): kiekvienas grupių kortelės daiktas vienas tuščiame projekte → baldų / aplinkos eilučių suma
+  const est = await pg.evaluate((cards) => {
+    const base = JSON.parse(JSON.stringify(N.App.p)); base.items = [];
+    const sum = (p) => N.estimate(p).lines.filter((l) => l.stage === 'furniture' || l.stage === 'landscape').reduce((s, l) => s + l.t, 0);
+    const s0 = sum(base), bad = [];
+    let n = 0;
+    cards.forEach((c) => {
+      const it = N.ITEMS[c.cat];
+      if (!it || !it.price || it.stairs || ['recup', 'heatpump-in'].includes(c.cat) || ['ELE-02', 'ELE-03', 'ELE-04'].includes(it.price)) return;
+      const p = JSON.parse(JSON.stringify(base)); p.items = [{ id: 'q1', level: 0, cat: c.cat, x: 0, y: 0, rot: 0 }];
+      const e = sum(p) - s0, q = N.catalogQuote(c.cat), shown = +String(c.price).replace(/[^\d,]/g, '').replace(',', '.');
+      n++;
+      if (Math.abs(e - q) > 0.01 || Math.abs(shown - Math.round(q)) > 1) bad.push(`${c.cat}: kortelė ${c.price}, catalogQuote ${q.toFixed(2)}, sąmata ${e.toFixed(2)}`);
+    });
+    return { n, bad, core: !!(N.Core && N.Core.itemQuote) };
+  }, uniq);
+  ok(est.n >= 250 && est.bad.length === 0, `kortelės kaina = sąmatos kaina: ${est.n} daiktų (${est.core ? 'N.Core.itemQuote' : 'laikinas tempQuote – laukia S2 N.Core.itemQuote'})${est.bad.length ? ': ' + est.bad.slice(0, 4).join('; ') : ''}`);
+
   // 4. Paieška
   const search = async (q) => {
     await pg.evaluate(() => { const c = document.querySelector('#pb .cat'); if (c) c.dataset.old = '1'; });

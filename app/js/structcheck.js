@@ -77,7 +77,7 @@
 
     /* 2. Perdangos tarpatramis kiekvienam laukui (T34, tarpatramis.js): tarpaukštinės, viršutinio aukšto lubų ir plokščio stogo
        perdangos; atramos – laikančios sienos ir sijos; radinys su pasiūlymais (laikanti siena, sija, sija su kolona) */
-    if (N.Span && N.Span.findings) N.Span.findings(p).forEach((f) => out.push(f));
+    if (N.Core && N.Core.Structure) N.Core.Structure.findings(p).forEach((f) => out.push(f));
 
     /* 3. Laikančios sienos virš ir po – ašių poslinkis */
     const WO = RU().wallOffset;

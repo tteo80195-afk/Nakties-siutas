@@ -147,7 +147,7 @@
         if (!rooms.length) h += '<div class="note">Plane nėra virtuvės, vonios ar WC. Pažymėkite patalpos tipą arba įdėkite virtuvės ar vonios įrangą.</div>';
         else {
           if (!rooms.some((r) => r.id === this.room)) this.room = rooms[0].id;
-          h += '<div class="drw-list">' + rooms.map((r) => `<button class="drw-card drw-lv${r.id === this.room ? ' on' : ''}" data-room="${esc(r.id)}"><span>${esc(r.name || 'Patalpa')}</span><small>${esc(N.levelName(r.level))} · ${N.roomNetArea(p, r).toFixed(1).replace('.', ',')} m²</small></button>`).join('') + '</div>';
+          h += '<div class="drw-list">' + rooms.map((r) => `<button class="drw-card drw-lv${r.id === this.room ? ' on' : ''}" data-room="${esc(r.id)}"><span>${esc(r.name || 'Patalpa')}</span><small>${esc(N.levelName(r.level))} · ${N.Core.areas.roomArea(p, r).toFixed(1).replace('.', ',')} m²</small></button>`).join('') + '</div>';
         }
       } else if (this.tab === 'det' && N.Details) {
         const ks = N.Details.list(p);

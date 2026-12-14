@@ -22,7 +22,7 @@ Ankstesnis skaičius „1 186 įrašai“ buvo išpūstas: 634 iš jų – mūs�
 | Katalogo dydis kortelėje / pastaboje | „Kataloge 1 186 variantai“ | „99 tikros prekės (su šaltiniu) · 87 variantai · 285 parametriniai baldai“ |
 | Paieška „kėdė“ | 42 įrašai, iš jų 25 sugeneruoti dydžiai | 21: pirma 12 tikrų prekių (IKEA LT, 2026-12-13), tada 9 parametriniai baldai; dydžių nėra |
 | Paieška „lova 140“ | dydžiai ir KAT eilutės vienoje eilėje | pirma tikra prekė („Lova su grotelėmis 140×200“), tada parametriniai, gale 9 parametriniai dydžiai su „≈“ ir žyma „apytikslė kaina“ |
-| Kortelės kaina mūsų baldui su dydžiais | „nuo X“ = bazinė × mažiausio dydžio daugiklis | lentelės kaina numatytajam dydžiui |
+| Kortelės kaina | „nuo X“ = bazinė × mažiausio dydžio daugiklis; už m – „310 €/m“ | numatytojo dydžio daikto kaina taip, kaip ją skaičiuoja sąmata (pvz., spinta 2 m – 620 €) |
 | Baldų katalogas su LT kainomis (KAT) | rev 9, 462 eil. | rev 9, 462 eil., 194 baldai; iš 327 baldų eilučių 186 turi šaltinį ir datą |
 
 **Kortelė** (katalogo grupės ir paieška) dabar rodo:
@@ -31,15 +31,23 @@ Ankstesnis skaičius „1 186 įrašai“ buvo išpūstas: 634 iš jų – mūs�
 - KAT eilutei be šaltinio – „šaltinio nėra“;
 - žymą viršuje: „tikra prekė“, „parametrinis“ arba „parametrinis dydis“; parametrinio dydžio kaina – „≈ …“ ir žyma „apytikslė kaina“.
 
+**Viena kaina (ARCHITEKTURA-v2 E1).** Kortelės, paieškos įrašo ir dydžio mygtuko kainą skaičiuoja `N.catalogQuote(cat, opt)` (`catalog-variants.js`). Jis kviečia `N.Core.itemQuote(p, it)`, kai S2 jį apibrėš `app/js/core/takeoff-items.js`. Iki tol veikia laikinas `tempQuote` – estimate.js baldų šakos kopija, kode pažymėta `TODO(S2, E1)`. Testas tikrina 315 daiktų: kortelė = sąmatos baldų eilutės.
+
+**Žymos – duomenų laukai** (būsimas `data/products`, E6), ne sąsajos logika:
+- KAT variantui – `v.real`;
+- daiktui – `it.real` ir `it.productKind` (`product` / `generic`);
+- dydžiui – `s.param` ir `s.approx`.
+
 Daikto skydelyje dydžių blokas vadinasi „Parametrinis dydis“, apytikslės kainos rodomos su „≈“ ir paaiškinimu. Mūsų baldams rodomas kainos šaltinis (lentelės pozicija, rev, data).
 
 **3D miniatiūros.** Paieškos kortelėse (anksčiau tik kontūrai) dabar rodomos 3D miniatiūros, piešiamos mūsų atvaizdavimu (`N.itemThumb`, `parts3d/d-furn.js`), su KAT spalva. Jos laikomos talpykloje atmintyje ir piešiamos tingiai: tik matomos kortelės (IntersectionObserver), po truputį. Grupių sąraše miniatiūros buvo ir anksčiau, dabar irgi tingios.
 
-Testas: `node tests/t37-katalogas.js` – **OK**, 14/14. Tikrinama:
+Testas: `node tests/t37-katalogas.js` – **OK**, 15/15. Tikrinama:
 - skaičiai perskaičiuojami tiesiai iš `KAT_DATA` ir `N.ITEMS`;
 - nė viena tikra prekė neturi proporcingos kainos;
 - 99/99 tikrų prekių kortelės rodo šaltinį, datą ir nuorodą, kitos 229 – lentelę su data arba „šaltinio nėra“;
 - „kėdė“ – pirma prekės, 0 sugeneruotų dydžių;
+- kortelės kaina = sąmatos kaina (315 daiktų);
 - miniatiūros; nuoroda kortelėje nepradeda baldo dėjimo.
 
 Ekrano nuotrauka: `t37-katalogas.png`.

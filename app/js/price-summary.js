@@ -23,7 +23,7 @@
       if (A && A.p === p && A.simModel && A.simStartDate) return A.simModel(A.simStartDate());
       const o = A && A.p && A.simOpts ? A.simOpts() : { mit: {}, screedCm: null };
       const start = A && A.simStartDate ? A.simStartDate() : new Date(new Date().setHours(0, 0, 0, 0)).getTime();
-      const key = [p._rev || 0, Math.round(est.total), start, JSON.stringify(o.mit), o.screedCm, (o.order || []).join(',')].join('|');
+      const key = [p._rev || 0, Math.round(est.total), N.PRICES_REV || 0, start, JSON.stringify(o.mit), o.screedCm, (o.order || []).join(',')].join('|');
       const c = memo.get(p);
       if (c && c.key === key) return c.M;
       const ctx = S.prepare(p, est, { mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm, order: o.order || undefined });
@@ -99,15 +99,17 @@
 
   /** Skydelio blokas (sąmata, „Statybos“): bazinė kaina, priedai, statybos kaina, P50 / P90, rezervas. */
   function html(S, o = {}) {
-    const row = (cls, a, b) => `<div class="${cls}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`;
+    // sumos neskaidomos per eilutes: tarpai skaičiuose ir prieš € – nelaužiami
+    const nb = (x) => esc(x).replace(/(\d) (?=\d{3}(?!\d))/g, '$1&nbsp;').replace(/ €/g, '&nbsp;€');
+    const row = (cls, a, b) => `<div class="${cls}"><span>${esc(a)}</span><b>${nb(b)}</b></div>`;
     let h = `<div class="price1${o.cls ? ' ' + o.cls : ''}" data-base="${S.base}" data-total="${S.total}"${S.p50 != null ? ` data-p50="${S.p50}" data-p90="${S.p90}"` : ''}>`;
-    if (o.title) h += `<h3>${esc(o.title)}</h3>`;
-    h += `<p class="pr-eq">${esc(eqText(S))}</p><div class="pr-l">`;
+    if (o.title) h += `<p class="pr-h">${esc(o.title)}</p>`;
+    h += `<p class="pr-eq">${nb(eqText(S))}</p><div class="pr-l">`;
     h += row('pr-b', t('Bazinė kaina (sąmata)'), E(S.base));
     S.adds.forEach((a) => { h += row('pr-a', (a.amount < 0 ? '− ' : '+ ') + a.name, E(Math.abs(a.amount))); });
     h += row('pr-t', t('Statybos kaina'), E(S.total)) + '</div>';
-    if (S.p50 != null) h += `<p class="mu pr-r">${esc(rangeText(S))}. ${esc(t('P50 – pusė scenarijų kainuoja mažiau, P90 – 9 iš 10.'))}</p>`;
-    if (S.unc && o.unc !== false) h += `<p class="mu pr-u">${esc(uncText(S))}.</p>`;
+    if (S.p50 != null) h += `<p class="mu pr-r">${nb(rangeText(S))}. ${esc(t('P50 – pusė scenarijų kainuoja mažiau, P90 – 9 iš 10.'))}</p>`;
+    if (S.unc && o.unc !== false) h += `<p class="mu pr-u">${nb(uncText(S))}.</p>`;
     return h + '</div>';
   }
 

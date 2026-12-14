@@ -179,7 +179,7 @@
     rooms.forEach((r) => { (byL[r.level] = byL[r.level] || []).push(r); });
     let h = `<h2>${R ? 'Atskiro stogo patalpos' : 'Atskiras stogas'}</h2><p class="mu">Pažymėkite vieno aukšto patalpas (pvz., garažą). Žemesniame aukšte – tik tos, virš kurių nėra kito aukšto.</p>`;
     Object.keys(byL).sort((a, b) => a - b).forEach((li) => {
-      h += `<h2 style="margin-top:8px">${esc(N.levelName(+li))}</h2>` + byL[li].map((r) => `<label class="f"><span><input type="checkbox" name="rr" value="${esc(r.id)}" ${cur.has(r.id) ? 'checked' : ''} ${taken.has(r.id) ? 'disabled' : ''}> ${esc(r.name || (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa')} <span class="mu">${f1(N.roomArea(r))} m²${taken.has(r.id) ? ' · jau kitame stoge' : ''}</span></span></label>`).join('');
+      h += `<h2 style="margin-top:8px">${esc(N.levelName(+li))}</h2>` + byL[li].map((r) => `<label class="f"><span><input type="checkbox" name="rr" value="${esc(r.id)}" ${cur.has(r.id) ? 'checked' : ''} ${taken.has(r.id) ? 'disabled' : ''}> ${esc(r.name || (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa')} <span class="mu">${f1(N.Core.areas.roomArea(p, r))} m²${taken.has(r.id) ? ' · jau kitame stoge' : ''}</span></span></label>`).join('');
     });
     if (!R) h += `<label class="f">Stogo tipas<select name="rt">${Object.entries(RG.PART_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>`;
     h += `<div class="row"><button class="btn primary" value="ok">${R ? 'Išsaugoti' : 'Sukurti'}</button><button class="btn" value="no">Atšaukti</button></div>`;

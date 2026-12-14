@@ -1791,7 +1791,7 @@
       const c = N.labelPoint(r.pts);
       const bb = G.bbox(r.pts);
       const name = r.name || (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa';
-      const area = N.roomNetArea(p, r);
+      const area = N.Core.areas.roomArea(p, r); // plotas kaip plano užraše ir PDF žiniaraštyje (be dalies žemiau 1,6 m)
       table.push({ nr, name, area, id: r.id, type: r.type });
       const big = Math.min(bb.w, bb.h) > out.u(16);
       out.tx(c[0], -c[1] + out.u(1.2), nr, { h: TXT.s, L: 'TEKSTAS', col: '#2340ff', b: true, halo: true });
@@ -2573,7 +2573,7 @@
       const ux = dx / dl, uy = dy / dl, s0 = out.u(2.6), s1 = Math.max(s0 + out.u(1.5), dl);
       out.pl([[c[0] + ux * s1, c[1] + uy * s1], [c[0] + ux * s0 - uy * out.u(1.3), c[1] + uy * s0 + ux * out.u(1.3)], [c[0] + ux * s0 + uy * out.u(1.3), c[1] + uy * s0 - ux * out.u(1.3)]], 'thin', { f: '#111317', L: 'TEKSTAS' });
     });
-    const area = N.roomNetArea(p, r);
+    const area = N.Core.areas.roomArea(p, r);
     out.tx(kx0, ky0 - out.u(7), (r.name || 'Patalpa') + ' · ' + area.toFixed(1).replace('.', ',') + ' m²', { h: TXT.m, a: 'start', b: true, L: 'TEKSTAS' });
     out.tx(kx0, ky0 - out.u(11), 'Schema be mastelio · h = ' + (Hroom / 100).toFixed(2).replace('.', ',') + ' m', { h: 1.8, a: 'start', L: 'TEKSTAS', col: '#5d6573' });
     // sienos dedamos eilėmis, kol telpa į A3 braižymo plotį (schema – pirmos eilės kairėje)

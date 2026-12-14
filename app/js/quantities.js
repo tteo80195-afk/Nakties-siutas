@@ -4,7 +4,7 @@
 (function () {
   const N = (window.N = window.N || {});
 
-  // [medžiaga, vienetas, kiekis 1 sąmatos vienetui, pakuotė (neprivaloma): [dydis, pavadinimas]]
+  // [medžiaga, vienetas, kiekis 1 sąmatos vienetui]; pakuotės – viena lentelė N.ORDERS_DATA.packs (data/orders/lt-uzsakymai.json), N.Packs
   const R = {
     'PAR-04': [['Augalinis gruntas išvežti', 'm³', 0.25]],
     'PAM-01': [['Betonas C25/30', 'm³', 0.36], ['Armatūra A500', 'kg', 24], ['Klojiniai', 'm²', 2.2], ['XPS šiltinimas 10 cm', 'm²', 1.2], ['Hidroizoliacinė mastika', 'kg', 1.8]],
@@ -14,16 +14,23 @@
     'PAM-05': [['Betonas C30/37', 'm³', 0.25], ['Armatūra A500', 'kg', 28], ['Klojiniai', 'm²', 2]],
     'PAM-06': [['Bituminė hidroizoliacija', 'm²', 1.15], ['XPS šiltinimas 15 cm', 'm²', 1.05], ['Drenažinė membrana', 'm²', 1.1]],
     'PAM-07': [['Betonas C30/37', 'm³', 0.2], ['Armatūra A500', 'kg', 16], ['Hidroizoliacija po plokšte', 'm²', 1.15]],
-    'SIE-01': [['Keraminiai blokeliai 25 cm', 'vnt', 10.7, [60, 'pad.']], ['Mūro skiedinys', 'kg', 32, [25, 'maiš.']]],
-    'SIE-02': [['Akytojo betono blokeliai 30×20×60', 'vnt', 8.6, [40, 'pad.']], ['Plonasluoksniai klijai', 'kg', 5.5, [25, 'maiš.']]],
-    'SIE-03': [['Silikatiniai blokeliai 17,5 cm', 'vnt', 15.5, [64, 'pad.']], ['Plonasluoksniai klijai', 'kg', 3.5, [25, 'maiš.']]],
+    'SIE-01': [['Keraminiai blokeliai 25 cm', 'vnt', 10.7], ['Mūro skiedinys', 'kg', 32]],
+    'SIE-02': [['Akytojo betono blokeliai 30×20×60', 'vnt', 8.6], ['Plonasluoksniai klijai', 'kg', 5.5]],
+    'SIE-03': [['Silikatiniai blokeliai 17,5 cm', 'vnt', 15.5], ['Plonasluoksniai klijai', 'kg', 3.5]],
     'SIE-04': [['Karkaso mediena C24', 'm³', 0.055], ['Mineralinė vata 25 cm', 'm³', 0.25], ['OSB-3 plokštė', 'm²', 1.08], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Vėjo izoliacija', 'm²', 1.12]],
-    'SIE-05': [['Gipso kartono plokštė 12,5 mm', 'm²', 2.1], ['Metaliniai profiliai CW/UW', 'm', 3.4], ['Garso izoliacinė vata 5 cm', 'm²', 1.05], ['Glaistas siūlėms', 'kg', 0.6, [25, 'maiš.']]],
-    'SIE-06': [['Silikatiniai blokeliai 11,5 cm', 'vnt', 15.5, [96, 'pad.']], ['Plonasluoksniai klijai', 'kg', 2.4, [25, 'maiš.']]],
+    'SIE-05': [['Gipso kartono plokštė 12,5 mm', 'm²', 2.1], ['Metaliniai profiliai CW/UW', 'm', 3.4], ['Garso izoliacinė vata 5 cm', 'm²', 1.05], ['Glaistas siūlėms', 'kg', 0.6]],
+    'SIE-06': [['Silikatiniai blokeliai 11,5 cm', 'vnt', 15.5], ['Plonasluoksniai klijai', 'kg', 2.4]],
     'SIE-07': [['Gelžbetoninės sąramos', 'm', 1.1]],
     'PER-01': [['Kanalinės perdangos plokštės', 'm²', 1.0], ['Sandūrų betonas', 'm³', 0.015], ['Žiedinio sijos armatūra', 'kg', 2.5]],
     'PER-02': [['Perdangos sijos C24', 'm³', 0.045], ['Garso izoliacinė vata 20 cm', 'm³', 0.2], ['OSB-3 plokštė 22 mm', 'm²', 1.08]],
     'LAI-04': [['Turėklai', 'm', 1]],
+    // S5: stogo mediena ir plėvelė – iš stogo modelio (N.RoofGeo.structure → sąmatos STK-01…04), tas pats kiekis kaip sąmatoje
+    'STK-01': [['Stogo mediena C24 (gegnės, briaunos, slėniai)', 'm³', 1]],
+    'STK-02': [['Lotos 25×50', 'm', 1]],
+    'STK-03': [['Kontrlotos 25×50', 'm', 1]],
+    'STK-04': [['Difuzinė plėvelė', 'm²', 1]], // sąmatos kiekis jau su +10 % užlaidomis
+    // STO-01…05 gegnių, grebėstų ir plėvelės normos 1 m² – TIK senesniems (legacy) stogo tipams be stogo modelio konstrukcijos;
+    // kai sąmatos stogo eilutė pažymėta tag 'stk' (konstrukcija atskiromis STK eilutėmis), šios medžiagos neįtraukiamos (STK_COVERED)
     'STO-01': [['Gegnės ir mūrlotas C24', 'm³', 0.032], ['Stogo mineralinė vata', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.15], ['Grebėstai 50×32', 'm', 3.2], ['Kontragrebėstai 50×25', 'm', 1.3]],
     'STO-02': [['Gegnės ir mūrlotas C24', 'm³', 0.036], ['Stogo mineralinė vata', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.18], ['Grebėstai 50×32', 'm', 3.3], ['Kontragrebėstai 50×25', 'm', 1.3]],
     'STO-03': [['Gegnės ir mūrlotas C24', 'm³', 0.03], ['Stogo mineralinė vata', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.15], ['Grebėstai 50×32', 'm', 3.2], ['Kontragrebėstai 50×25', 'm', 1.3]],
@@ -31,52 +38,52 @@
     'STO-05': [['Gegnės ir mūrlotas C24', 'm³', 0.04], ['Stogo mineralinė vata', 'm³', 0.3], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Difuzinė plėvelė', 'm²', 1.18], ['Grebėstai 50×32', 'm', 3.3]],
     'STO-06': [['EPS 150 nuolydžio formavimas', 'm³', 0.32], ['Garo izoliacija (bituminė)', 'm²', 1.12], ['Terasos atramos', 'vnt', 4]],
     'STO-07': [['Stiklo / metalo turėklai', 'm', 1]],
-    'STD-01': [['Betoninės čerpės', 'vnt', 10, [240, 'pad.']], ['Kraigo čerpės', 'vnt', 0.12]],
-    'STD-02': [['Keraminės čerpės', 'vnt', 12, [240, 'pad.']], ['Kraigo čerpės', 'vnt', 0.12]],
+    'STD-01': [['Betoninės čerpės', 'vnt', 10], ['Kraigo čerpės', 'vnt', 0.12]],
+    'STD-02': [['Keraminės čerpės', 'vnt', 12], ['Kraigo čerpės', 'vnt', 0.12]],
     'STD-03': [['Valcuota skarda', 'm²', 1.12], ['Savisriegiai / laikikliai', 'vnt', 5]],
     'STD-04': [['Profiliuota skarda', 'm²', 1.12], ['Savisriegiai', 'vnt', 8]],
-    'STD-05': [['Prilydoma bituminė danga (2 sluoksniai)', 'm²', 2.3, [10, 'rit.']]],
+    'STD-05': [['Prilydoma bituminė danga (2 sluoksniai)', 'm²', 2.3]],
     'STD-06': [['PVC membrana 1,5 mm', 'm²', 1.12], ['Geotekstilė', 'm²', 1.1]],
     'STD-07': [['Žalio stogo substratas', 'm³', 0.1], ['Drenažinis sluoksnis', 'm²', 1.1], ['Augalai (sedum kilimas)', 'm²', 1.0]],
     'STD-08': [['Kompozitinės terasos lentos', 'm²', 1.08], ['Reguliuojamos atramos', 'vnt', 4]],
     'STD-09': [['Latakai ir lietvamzdžiai', 'm', 1], ['Latakų laikikliai', 'vnt', 1.6]],
-    'STD-11': [['Bituminės čerpelės', 'm²', 1.12, [3, 'pak.']], ['Pakloto danga', 'm²', 1.12], ['OSB-3 plokštė', 'm²', 1.05]],
+    'STD-11': [['Bituminės čerpelės', 'm²', 1.12], ['Pakloto danga', 'm²', 1.12], ['OSB-3 plokštė', 'm²', 1.05]],
     'STD-12': [['Plieninės čerpės', 'm²', 1.12], ['Savisriegiai', 'vnt', 8]],
     'STD-13': [['Šiferio lakštai', 'm²', 1.18], ['Vinys su tarpinėmis', 'vnt', 6]],
-    'FAS-01': [['Fasadinis polistirenas EPS (grafitinis)', 'm³', 0.2], ['Klijai šiltinimui', 'kg', 5, [25, 'maiš.']], ['Armavimo tinklelis', 'm²', 1.15], ['Armavimo mišinys', 'kg', 4.5, [25, 'maiš.']], ['Dekoratyvinis tinkas', 'kg', 3, [25, 'kib.']], ['Smeigės', 'vnt', 6]],
+    'FAS-01': [['Fasadinis polistirenas EPS (grafitinis)', 'm³', 0.2], ['Klijai šiltinimui', 'kg', 5], ['Armavimo tinklelis', 'm²', 1.15], ['Armavimo mišinys', 'kg', 4.5], ['Dekoratyvinis tinkas', 'kg', 3], ['Smeigės', 'vnt', 6]],
     'FAS-02': [['Medinė dailylentė', 'm²', 1.12], ['Tašeliai 45×45', 'm', 3], ['Vėjo izoliacija', 'm²', 1.1]],
-    'FAS-03': [['Klinkerio plytos', 'vnt', 50, [400, 'pad.']], ['Mūro skiedinys', 'kg', 35, [25, 'maiš.']], ['Mūro ryšiai', 'vnt', 5]],
+    'FAS-03': [['Klinkerio plytos', 'vnt', 50], ['Mūro skiedinys', 'kg', 35], ['Mūro ryšiai', 'vnt', 5]],
     'FAS-04': [['Fibrocementinės plokštės', 'm²', 1.1], ['Aliuminio karkasas', 'm', 3]],
     'FAS-05': [['Fasadinė akmens vata', 'm³', 0.2], ['Smeigės', 'vnt', 6], ['Vėjo izoliacija', 'm²', 1.1]],
     'FAS-06': [['Cokolio plytelės / tinkas', 'm²', 1.1], ['XPS 10 cm', 'm²', 1.05]],
     'FAS-07': [['Skalūno plokštelės', 'm²', 1.1], ['Karkasas', 'm', 3]],
     'FAS-08': [['Termomedienos dailylentė', 'm²', 1.1], ['Tašeliai', 'm', 3]],
     'FAS-09': [['Maumedžio dailylentė', 'm²', 1.12], ['Tašeliai', 'm', 3]],
-    'FAS-10': [['Dekoratyvinis tinkas', 'kg', 3, [25, 'kib.']], ['Gruntas', 'l', 0.2]],
-    'FAS-11': [['Fasado dažai', 'l', 0.3, [10, 'kib.']]],
-    'FAS-12': [['Fasadinė akmens vata', 'm³', 0.2], ['Klijai šiltinimui', 'kg', 5, [25, 'maiš.']], ['Armavimo tinklelis', 'm²', 1.15], ['Armavimo mišinys', 'kg', 4.5, [25, 'maiš.']], ['Dekoratyvinis tinkas', 'kg', 3, [25, 'kib.']], ['Smeigės', 'vnt', 7]],
+    'FAS-10': [['Dekoratyvinis tinkas', 'kg', 3], ['Gruntas', 'l', 0.2]],
+    'FAS-11': [['Fasado dažai', 'l', 0.3]],
+    'FAS-12': [['Fasadinė akmens vata', 'm³', 0.2], ['Klijai šiltinimui', 'kg', 5], ['Armavimo tinklelis', 'm²', 1.15], ['Armavimo mišinys', 'kg', 4.5], ['Dekoratyvinis tinkas', 'kg', 3], ['Smeigės', 'vnt', 7]],
     'LAN-06': [['Langų montavimo juostos ir putos', 'm²', 1]],
     'LAN-07': [['Vidinės palangės', 'm', 1]],
     'LAN-08': [['Išorinės palangės', 'm', 1]],
     'GRI-01': [['EPS 100 šiltinimas', 'm³', 0.15], ['Išlyginamasis betonas', 'm³', 0.065], ['Polietileno plėvelė', 'm²', 1.1], ['Kraštinė juosta', 'm', 0.45]],
     'GRI-02': [['Grindinio šildymo vamzdis 16 mm', 'm', 6.7], ['Grindinio šildymo laikikliai', 'vnt', 8]],
-    'GRI-03': [['Laminatas', 'm²', 1.08, [2.2, 'pak.']], ['Paklotas', 'm²', 1.05]],
-    'GRI-04': [['Vinilinės grindys', 'm²', 1.07, [2.2, 'pak.']]],
-    'GRI-05': [['Parketlentės', 'm²', 1.08, [2.1, 'pak.']], ['Paklotas', 'm²', 1.05]],
-    'GRI-06': [['Ąžuolinis parketas', 'm²', 1.1], ['Parketo klijai', 'kg', 1.1, [16, 'kib.']], ['Lakas / alyva', 'l', 0.12]],
-    'GRI-07': [['Grindų plytelės', 'm²', 1.1, [1.44, 'dėž.']], ['Plytelių klijai', 'kg', 5, [25, 'maiš.']], ['Siūlių glaistas', 'kg', 0.5, [5, 'pak.']]],
+    'GRI-03': [['Laminatas', 'm²', 1.08], ['Paklotas', 'm²', 1.05]],
+    'GRI-04': [['Vinilinės grindys', 'm²', 1.07]],
+    'GRI-05': [['Parketlentės', 'm²', 1.08], ['Paklotas', 'm²', 1.05]],
+    'GRI-06': [['Ąžuolinis parketas', 'm²', 1.1], ['Parketo klijai', 'kg', 1.1], ['Lakas / alyva', 'l', 0.12]],
+    'GRI-07': [['Grindų plytelės', 'm²', 1.1], ['Plytelių klijai', 'kg', 5], ['Siūlių glaistas', 'kg', 0.5]],
     'GRI-08': [['Mikrocemento sistema', 'kg', 3], ['Apsauginis lakas', 'l', 0.2]],
     'GRI-09': [['Grindjuostės', 'm', 1.05]],
-    'SAP-01': [['Gipsinis tinkas', 'kg', 13, [30, 'maiš.']]],
-    'SAP-02': [['Glaistas', 'kg', 1.5, [25, 'maiš.']], ['Gruntas', 'l', 0.15, [10, 'kib.']], ['Vidaus dažai (2 sl.)', 'l', 0.25, [10, 'kib.']]],
-    'SAP-03': [['Tapetai', 'm²', 1.15, [5.3, 'rit.']], ['Tapetų klijai', 'kg', 0.03]],
-    'SAP-04': [['Sienų plytelės', 'm²', 1.1, [1.44, 'dėž.']], ['Plytelių klijai', 'kg', 4, [25, 'maiš.']], ['Siūlių glaistas', 'kg', 0.4, [5, 'pak.']]],
-    'SAP-05': [['Dekoratyvinis tinkas', 'kg', 2, [15, 'kib.']]],
+    'SAP-01': [['Gipsinis tinkas', 'kg', 13]],
+    'SAP-02': [['Vidaus dažai (2 sl.)', 'l', 0.25], ['Glaistas', 'kg', 1.5], ['Gruntas', 'l', 0.15]], // pirma – pagrindinis gaminys (užsakymų pakuotėms)
+    'SAP-03': [['Tapetai', 'm²', 1.15], ['Tapetų klijai', 'kg', 0.03]],
+    'SAP-04': [['Sienų plytelės', 'm²', 1.1], ['Plytelių klijai', 'kg', 4], ['Siūlių glaistas', 'kg', 0.4]],
+    'SAP-05': [['Dekoratyvinis vidaus tinkas', 'kg', 2]],
     'SAP-06': [['Skysti tapetai', 'kg', 0.9]],
-    'SAP-07': [['Klinkerio plytelės', 'm²', 1.1], ['Plytelių klijai', 'kg', 5, [25, 'maiš.']]],
+    'SAP-07': [['Klinkerio plytelės', 'm²', 1.1], ['Plytelių klijai', 'kg', 5]],
     'SAP-08': [['Medinės dailylentės', 'm²', 1.1], ['Tašeliai', 'm', 2.5]],
     'SAP-09': [['Mikrocemento sistema', 'kg', 2.5]],
-    'LUB-01': [['Gipso kartono plokštė 12,5 mm', 'm²', 1.05], ['Lubų profiliai CD/UD', 'm', 3.2], ['Glaistas', 'kg', 1.2, [25, 'maiš.']], ['Lubų dažai', 'l', 0.25, [10, 'kib.']]],
+    'LUB-01': [['Gipso kartono plokštė 12,5 mm', 'm²', 1.05], ['Lubų profiliai CD/UD', 'm', 3.2], ['Glaistas', 'kg', 1.2], ['Lubų dažai', 'l', 0.25]],
     'LUB-02': [['Įtempiamų lubų plėvelė', 'm²', 1.05], ['Profiliai', 'm', 0.6]],
     'LUB-03': [['Medinės lubų dailylentės', 'm²', 1.1], ['Tašeliai', 'm', 2.5]],
     'VON-06': [['Hidroizoliacinė mastika', 'kg', 1.5], ['Hidroizoliacinė juosta', 'm', 0.5]],
@@ -86,7 +93,7 @@
     'APL-05': [['Vejos sėklos', 'kg', 0.035], ['Juodžemis', 'm³', 0.1]],
     'APL-06': [['Terasos lentos', 'm²', 1.1], ['Terasos sijos / atramos', 'm', 3]],
     'APL-08': [['Gyvatvorės sodinukai', 'vnt', 3]],
-    'ELE-01': [['Kabelis 3×1,5 (apšvietimas)', 'm', 2.2, [100, 'rit.']], ['Kabelis 3×2,5 (rozetės)', 'm', 3.2, [100, 'rit.']], ['Gofruotas vamzdis', 'm', 4], ['Montavimo dėžutės', 'vnt', 0.7]],
+    'ELE-01': [['Kabelis 3×1,5 (apšvietimas)', 'm', 2.2], ['Kabelis 3×2,5 (rozetės)', 'm', 3.2], ['Gofruotas vamzdis', 'm', 4], ['Montavimo dėžutės', 'vnt', 0.7]],
     'INZ-01': [['PEX vamzdis 16–20 mm', 'm', 1.1], ['Kanalizacijos vamzdžiai PP 50–110', 'm', 0.5], ['Jungtys', 'vnt', 0.8]],
     // šiltinimo storio pokytis (agentas B): 5 cm sluoksnis, kiekis × eilutės daugiklis (gali būti neigiamas – plonesnis ar pakeistas šiltinimas)
     'SIL-01': [['Fasadinis polistirenas EPS (grafitinis)', 'm³', 0.05]],
@@ -106,13 +113,43 @@
     return null;
   };
 
-  /** Medžiagų žiniaraštis: [{group, name, unit, qty, pack, from: [id]}] */
+  // S5: medžiagos, kurias stogo modelis duoda atskiromis STK eilutėmis – iš STO normų 1 m² neįtraukiamos (kitaip mediena ir plėvelė dubliuotųsi)
+  const STK_COVERED = new Set(['Gegnės ir mūrlotas C24', 'Difuzinė plėvelė', 'Grebėstai 50×32', 'Kontragrebėstai 50×25']);
+  const recOf = (l) => {
+    let rec = R[l.id] || ((l.unit === 'vnt' || l.unit === 'kompl.') ? null : FALLBACK(l.id, l));
+    if (rec && l.tag === 'stk') rec = rec.filter((x) => !STK_COVERED.has(x[0]));
+    return rec;
+  };
+  const scaleOf = (l) => (SCALED.has(l.id) ? l.mult || 1 : 1);
+
+  /** S5: pakuotės – viena lentelė (N.ORDERS_DATA.packs, raktas – medžiagos pavadinimas, dydis – medžiagos vienetais) ir viena skaičiavimo
+      funkcija medžiagų žiniaraščiui (N.BOM, CSV) ir užsakymams tiekėjams (grk.js N.Orders). */
+  N.Packs = {
+    table: () => (N.ORDERS_DATA && N.ORDERS_DATA.packs) || {},
+    /** Medžiagos pakuotė {size, unit, name} arba null (vienetai turi sutapti). */
+    of(name, unit) { const k = N.Packs.table()[name]; return k && (!k.unit || k.unit === unit) ? k : null; },
+    /** Sąmatos eilutės pagrindinis gaminys (pirma sąnaudų lentelės medžiaga), jei jis pakuojamas: {material, unit, per, scale, need, pack} arba null.
+        need = sąmatos kiekis × sąnaudos 1 vienetui × daugiklis (šiltinimo sluoksniams). Užsakymuose pakuotės skaičiuojamos šiai medžiagai. */
+    line(l) {
+      const rec = recOf(l);
+      if (!rec || !rec.length || !(l.qty > 0)) return null;
+      const [name, unit, per] = rec[0], pack = N.Packs.of(name, unit);
+      if (!pack) return null;
+      const scale = scaleOf(l);
+      return { material: name, unit, per, scale, need: per * l.qty * scale, pack };
+    },
+    /** Pakuočių skaičius medžiagos kiekiui. */
+    count: (need, pack) => (pack && need > 1e-9 ? Math.ceil(need / pack.size - 1e-9) : 0),
+    label: (pack) => (pack ? `${pack.name} ${String(pack.size).replace('.', ',')} ${pack.unit}` : ''),
+  };
+
+  /** Medžiagų žiniaraštis: [{group, name, unit, qty, pack, packs, from}] */
   N.BOM = (p, est) => {
     est = est || N.estimate(p);
     const out = new Map();
     const groupOf = (stage) => (N.GROUP_NAMES && N.GROUP_NAMES[stage]) || stage;
     est.lines.forEach((l) => {
-      const rec = R[l.id] || ((l.unit === 'vnt' || l.unit === 'kompl.') ? null : FALLBACK(l.id, l));
+      const rec = recOf(l);
       if (!rec) {
         // vienetiniai gaminiai (langai, durys, santechnika, baldai) – kaip yra
         if (/^(LAN|DUR|VON|VIR|BAL|APL|INZ|ELE|LAI|STD-10|STD-14)/.test(l.id) && !['ELE-01', 'INZ-01'].includes(l.id)) {
@@ -122,16 +159,16 @@
         }
         return;
       }
-      rec.forEach(([name, unit, per, pack]) => {
+      rec.forEach(([name, unit, per]) => {
         const k = name + '|' + unit;
-        const cur = out.get(k) || { group: groupOf(l.stage), name, unit, qty: 0, pack: pack || null, from: new Set() };
-        cur.qty += per * l.qty * (SCALED.has(l.id) ? l.mult || 1 : 1); cur.from.add(l.id); out.set(k, cur);
+        const cur = out.get(k) || { group: groupOf(l.stage), name, unit, qty: 0, pack: N.Packs.of(name, unit), from: new Set() };
+        cur.qty += per * l.qty * scaleOf(l); cur.from.add(l.id); out.set(k, cur);
       });
     });
     const arr = [...out.values()].filter((x) => x.qty > 1e-6).map((x) => {
       const q = x.unit === 'vnt' ? Math.ceil(x.qty) : x.qty >= 100 ? Math.ceil(x.qty) : Math.ceil(x.qty * 10) / 10;
-      const packs = x.pack ? Math.ceil(x.qty / x.pack[0]) : null;
-      return { group: x.group, name: x.name, unit: x.unit, qty: q, pack: x.pack ? `${packs} ${x.pack[1]} (po ${String(x.pack[0]).replace('.', ',')} ${x.unit})` : '', from: [...x.from].join(', ') };
+      const packs = x.pack ? N.Packs.count(x.qty, x.pack) : null;
+      return { group: x.group, name: x.name, unit: x.unit, qty: q, raw: x.qty, packs, pack: x.pack ? `${packs} ${x.pack.name} (po ${String(x.pack.size).replace('.', ',')} ${x.unit})` : '', from: [...x.from].join(', ') };
     });
     const order = Object.values(N.GROUP_NAMES || {});
     arr.sort((a, b) => (order.indexOf(a.group) === -1 ? 99 : order.indexOf(a.group)) - (order.indexOf(b.group) === -1 ? 99 : order.indexOf(b.group)) || a.name.localeCompare(b.name, 'lt'));

@@ -148,7 +148,7 @@
   N.BEARING_T = 15;
   N.isBearingWall = (w) => !!w && w.kind !== 'fence' && (!!w.ext || w.bearing === true || w.kind === 'bearing' || (w.t || 0) >= N.BEARING_T);
   N.bearingWalls = (p, li) => N.levelGeom(p, li).walls.filter((w) => N.isBearingWall(w) && G.dist(w.a, w.b) > 1);
-  /** T34: ar siena w guli ant laikančios linijos q ({a, b}; p.struct.bear): abu galai ≤ 2 cm nuo tiesės ir sutampa ≥ 50 % sienos ilgio. */
+  /** T34: ar siena w guli ant laikančios linijos q ({a, b}; p.bearing): abu galai ≤ 2 cm nuo tiesės ir sutampa ≥ 50 % sienos ilgio. */
   N.onBearLine = (q, w) => {
     const L = G.dist(w.a, w.b), Lq = G.dist(q.a, q.b);
     if (L < 1 || Lq < 1 || G.lineDist(q.a, q.b, w.a) > 2 || G.lineDist(q.a, q.b, w.b) > 2) return false;
@@ -209,8 +209,8 @@
     p.walls.filter((w) => w.level === li).forEach((w) =>
       walls.push({ id: w.id, a: w.a, b: w.b, t: w.t || S.intWall, ext: !!w.ext, derived: false, rooms: [], kind: w.kind || 'wall', bearing: w.bearing === true })
     );
-    // T34: vidinės sienos, pažymėtos laikančiomis (p.struct.bear – tarpatramio pasiūlymas): keičiasi tipas (pamatas, sąmata), ne geometrija
-    const BO = ((p.struct && p.struct.bear) || []).filter((q) => q.level === li);
+    // T34: vidinės sienos, pažymėtos laikančiomis (p.bearing – absoliučios linijos; tarpatramio pasiūlymas ar ranka): keičiasi tipas (pamatas, sąmata), ne geometrija
+    const BO = (p.bearing || []).filter((q) => q.level === li);
     if (BO.length) walls.forEach((w) => { if (!w.ext && w.kind !== 'fence' && BO.some((q) => N.onBearLine(q, w))) w.bearing = true; });
     const res = { walls, loops, rooms: indoor, raw };
     res.openings = attachOpenings(p, li, walls);
@@ -312,30 +312,10 @@
     return res;
   }
 
-  /** Kambario plotas grynasis (atėmus pusę sienų storio), m² – senas apytikslis būdas (kampai atimami du kartus); naudoja tik N.Norms atsarginiu atveju. */
-  N.roomNetAreaRaw = (p, r) => {
-    const g = N.levelGeom(p, r.level);
-    const S = p.settings;
-    let a = G.absArea(r.pts);
-    if (N.isOutdoor(r)) return a / 1e4;
-    const n = r.pts.length;
-    for (let i = 0; i < n; i++) {
-      const A = r.pts[i], B = r.pts[(i + 1) % n];
-      const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
-      const seg = g.raw.find((s) => G.proj(s.a, s.b, mid).d < 1 && s.rooms.includes(r.id));
-      const t = seg && seg.ext ? S.extWall : S.intWall;
-      a -= (G.dist(A, B) * t) / 2;
-    }
-    // laiptų anga perdangoje (laiptai iš žemesnio aukšto) į patalpos plotą neįskaičiuojama (SCN-04)
-    (p.items || []).forEach((it) => {
-      if ((it.level || 0) !== r.level - 1 || !(N.ITEMS[it.cat] || {}).stairs || !G.inPoly([it.x, it.y], r.pts)) return;
-      const dm = N.itemDims(it);
-      a -= dm.w * dm.d;
-    });
-    return Math.max(0, a) / 1e4;
-  };
-  /** Grynasis patalpos plotas, m² – vienas šaltinis visiems rodiniams: N.Norms.netArea (vidiniai sienų paviršiai, be laiptų angos). */
-  N.roomNetArea = (p, r) => (N.Norms && N.Norms.netArea && !N.isOutdoor(r) ? N.Norms.netArea(p, r) : N.roomNetAreaRaw(p, r));
+  /** Grynasis patalpos plotas, m² – plonas apvalkalas į N.Core.areas (core/areas.js, V2-E2): vidiniai sienų paviršiai, be laiptų angos;
+   *  lauko zonai – jos plotas. Rodomas patalpos plotas (be dalies žemiau 1,6 m) – N.Core.areas.roomArea. */
+  N.roomNetArea = (p, r) => N.Core.areas.roomNetArea(p, r);
+  /** Patalpos poligono plotas iki sienų ašių, m² (ne grynasis plotas – tik geometrijai ir kiekiams). */
   N.roomArea = (r) => G.absArea(r.pts) / 1e4;
 
   /**

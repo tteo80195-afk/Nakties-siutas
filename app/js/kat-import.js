@@ -270,13 +270,14 @@
     }
     return best;
   }
-  const baseMult = N.itemMult, baseName2 = N.itemName;
-  N.itemMult = (o) => {
-    const c = F[o.cat], m = baseMult ? baseMult(o) : (c && c.mult) || 1;
+  const baseName2 = N.itemName;
+  // KAT spalvos varianto kaina – taisyklė vieninteliam N.itemMult (catalog-plus.js; ARCHITEKTURA-v2 E1)
+  (N.itemMultRules = N.itemMultRules || []).push((o, m) => {
+    const c = F[o.cat];
     if (!c || !c.kat) return m;
     const v = variant(c, o);
     return v && c.kat.base ? (m * v.price) / c.kat.base : m;
-  };
+  });
   N.itemName = (o) => {
     const c = F[o.cat], nm = baseName2 ? baseName2(o) : (c && c.name) || '';
     if (!c || !c.kat || c.kat.vars.length < 2) return nm;

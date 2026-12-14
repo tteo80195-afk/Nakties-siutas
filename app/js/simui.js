@@ -41,7 +41,7 @@
   A.simModel = function (start) {
     const e = this.est();
     const o = this.simOpts();
-    const key = [this.p.id, this.p._rev || 0, Math.round(e.total), start, JSON.stringify(o.mit), o.screedCm, (o.order || []).join(',')].join('|');
+    const key = [this.p.id, this.p._rev || 0, Math.round(e.total), N.PRICES_REV || 0, start, JSON.stringify(o.mit), o.screedCm, (o.order || []).join(',')].join('|');
     if (this._simModel && this._simModel.key === key) return this._simModel;
     const ctx = S.prepare(this.p, e, optArgs(o));
     const plan = S.simulate(this.p, e, start, { ctx, events: false });

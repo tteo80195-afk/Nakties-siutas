@@ -2567,7 +2567,8 @@
     "estimate foot0 vs areas().footprint"
    ],
    "severity": "high",
-   "note": "T32 unified est.gross; foot0/totalGross still at wall axes in quantities"
+   "note": "T32 unified est.gross; foot0/totalGross still at wall axes in quantities",
+   "status": "open"
   },
   {
    "id": "D2",
@@ -2578,7 +2579,8 @@
     "mission.js:18 axis polygon"
    ],
    "severity": "medium",
-   "note": "attic: differs by part below 1.6 m"
+   "note": "attic: differs by part below 1.6 m",
+   "status": "open"
   },
   {
    "id": "D3",
@@ -2591,7 +2593,8 @@
     "renovacija.js:130"
    ],
    "severity": "medium",
-   "note": "axis vs outer surface; height with/without slab"
+   "note": "axis vs outer surface; height with/without slab",
+   "status": "open"
   },
   {
    "id": "D4",
@@ -2601,7 +2604,8 @@
     "Eng.heatLoss"
    ],
    "severity": "low",
-   "note": ""
+   "note": "",
+   "status": "open"
   },
   {
    "id": "D5",
@@ -2611,7 +2615,8 @@
     "quantities.js R STO-01..05"
    ],
    "severity": "high",
-   "note": "BOM drops STK lines and uses per-m2 norms"
+   "note": "BOM drops STK lines and uses per-m2 norms",
+   "status": "unified: quantities.js R STK-01..04 + tag stk; STO per-m2 only for legacy roofs"
   },
   {
    "id": "D6",
@@ -2621,7 +2626,8 @@
     "estimate.js:214-235 legacy coverRects/mansard formula; 351-358 gables"
    ],
    "severity": "medium",
-   "note": "legacy roof types only"
+   "note": "legacy roof types only",
+   "status": "open"
   },
   {
    "id": "D7",
@@ -2631,7 +2637,8 @@
     "grk-data.js ORDERS_DATA.packs"
    ],
    "severity": "medium",
-   "note": "GRI-05 2.1 vs 1.9; GRI-04 2.2 vs 2.0"
+   "note": "GRI-05 2.1 vs 1.9; GRI-04 2.2 vs 2.0",
+   "status": "unified: data/orders/lt-uzsakymai.json packs keyed by material; N.Packs used by N.BOM and N.Orders"
   },
   {
    "id": "D8",
@@ -2641,7 +2648,8 @@
     "Schedule cost50/90, P50/P90"
    ],
    "severity": "medium",
-   "note": ""
+   "note": "",
+   "status": "open"
   },
   {
    "id": "D9",
@@ -2651,7 +2659,8 @@
     "opening-sched.js:29"
    ],
    "severity": "medium",
-   "note": "copied logic"
+   "note": "copied logic",
+   "status": "unified: N.openingLines/N.openingCost (estimate.js) used by estimate and OpenSched"
   },
   {
    "id": "D10",
@@ -2663,7 +2672,8 @@
     "kat rows checked flag"
    ],
    "severity": "medium",
-   "note": ""
+   "note": "",
+   "status": "open"
   },
   {
    "id": "D11",
@@ -2673,7 +2683,8 @@
     "style-packs.js StylePacks.delta/roomPrices REF"
    ],
    "severity": "medium",
-   "note": "two style systems"
+   "note": "two style systems",
+   "status": "open"
   },
   {
    "id": "D12",
@@ -2683,7 +2694,8 @@
     "stairs.js STAIR_RULE/STAIR_RAIL"
    ],
    "severity": "low",
-   "note": "hMax 20 vs 18.5"
+   "note": "hMax 20 vs 18.5",
+   "status": "open"
   },
   {
    "id": "D13",
@@ -2696,7 +2708,8 @@
     "renovacija insOf"
    ],
    "severity": "high",
-   "note": "four unlinked representations"
+   "note": "four unlinked representations",
+   "status": "open"
   },
   {
    "id": "D14",
@@ -2706,7 +2719,8 @@
     "catalog-ui itemPrice / estimate (m+d)*mult"
    ],
    "severity": "medium",
-   "note": ""
+   "note": "",
+   "status": "open"
   },
   {
    "id": "D15",
@@ -2717,7 +2731,8 @@
     "HEAT_DESIGN.te"
    ],
    "severity": "low",
-   "note": ""
+   "note": "",
+   "status": "open"
   },
   {
    "id": "D16",
@@ -2728,7 +2743,8 @@
     "engineering.js:2005"
    ],
    "severity": "low",
-   "note": ""
+   "note": "",
+   "status": "unified: N.Norms.U.winOf (norms.js U_WIN_OF) used by energy, Eng.heatLoss, OpenSched"
   },
   {
    "id": "D17",
@@ -2740,7 +2756,8 @@
     "norms door 80/85"
    ],
    "severity": "low",
-   "note": ""
+   "note": "",
+   "status": "open"
   },
   {
    "id": "D18",
@@ -2751,7 +2768,8 @@
     "Eng SOCK"
    ],
    "severity": "low",
-   "note": ""
+   "note": "",
+   "status": "open"
   },
   {
    "id": "D19",
@@ -2761,7 +2779,8 @@
     "N.siteArea/sitePolygon"
    ],
    "severity": "medium",
-   "note": "polygon sites"
+   "note": "polygon sites",
+   "status": "open"
   },
   {
    "id": "D20",
@@ -2771,7 +2790,8 @@
     "Eng.quantities trenches"
    ],
    "severity": "low",
-   "note": "same price id, two lines"
+   "note": "same price id, two lines",
+   "status": "open"
   },
   {
    "id": "D21",
@@ -2781,7 +2801,8 @@
     "GRI-02 per room (estimate.js:408)"
    ],
    "severity": "verify",
-   "note": "possible double count"
+   "note": "possible double count",
+   "status": "confirmed and fixed: no GRI-02 on ground floor with PAM-02 (no basement)"
   },
   {
    "id": "D22",
@@ -2792,7 +2813,8 @@
     "areas naud"
    ],
    "severity": "low",
-   "note": ""
+   "note": "",
+   "status": "open"
   },
   {
    "id": "D23",
@@ -2802,7 +2824,8 @@
     "engineering.js:30"
    ],
    "severity": "low",
-   "note": ""
+   "note": "",
+   "status": "open"
   },
   {
    "id": "D24",
@@ -2812,7 +2835,8 @@
     "local eur() siteui/trades/kitchen/changes"
    ],
    "severity": "low",
-   "note": "T33 unified main"
+   "note": "T33 unified main",
+   "status": "open"
   }
  ],
  "riskyCouplings": [
@@ -2914,5 +2938,6 @@
    "area": "parametric products",
    "candidate": "kitchen.mod + stairPrice + KAT variant() + itemSize + applyVariant -> variants engine"
   }
- ]
+ ],
+ "unifiedBy": "tests/s5-vienas-saltinis.js"
 }

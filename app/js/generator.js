@@ -642,6 +642,10 @@
         if (g) { p.eng = g; N.Eng.lux(p, g).filter((x) => !x.ok).forEach((x) => N.Eng.fixLux(p, x.room)); p._rev = (p._rev || 0) + 1; issues = N.Norms.check(p); errs = issues.filter((x) => x.severity === 'klaida'); }
       } catch (e) { console.warn('lux', e); }
     }
+    // T34: perdangos tarpatramis ≤ ribos – vidinė laikanti siena, sija ar sija su kolona (tarpatramis.js; generuotas planas be „Tarpatramis > …“)
+    if (N.Core && N.Core.Structure && N.STRUCT_RULES && ((N.STRUCT_RULES.span || {}).mode || {}).generator !== 'warn') {
+      try { const sup = N.Core.Structure.auto(p); if (sup.length) { p._genStruct = sup; issues = N.Norms.check(p); errs = issues.filter((x) => x.severity === 'klaida'); } } catch (e) { console.warn('T34', e); }
+    }
     total = N.estimate(p).total;
     const en = N.Norms.energy(p);
     const st = stats(p, q);
@@ -650,7 +654,8 @@
     p.gen = { prog: JSON.parse(JSON.stringify(Object.assign({}, q, { plot: q.plot === 'current' ? 'current' : q.plot }))), form, fl, k: +k.toFixed(3) };
     p.name = 'Namas pagal norus – ' + NAMES[form + '-' + fl].toLowerCase();
     p.gen.energy = p._genEnergy || [];
-    delete p._genEnergy;
+    p.gen.struct = p._genStruct || [];
+    delete p._genEnergy; delete p._genStruct;
     return {
       key: form + '-' + fl, form, fl, name: NAMES[form + '-' + fl], p, total, cls: en.cls, errors: errs, warnings: issues.filter((x) => x.severity === 'įspėjimas'), lux: p.eng && p.eng.v ? issues.filter((x) => x.code === 'lux').length : null,
       area: st.area, foot: st.foot, bed: st.bed, bath: st.bath, floors: st.floors, wet: st.wet, inRange: st.inRange,
@@ -681,6 +686,7 @@
         if (wr || g) { /* aprašyta */ }
       }
       if ((q.storeys === '1.5' || q.storeys === '2') && v.fl === 1) t.push('Sklypo reglamentas leidžia tik vieną aukštą.');
+      { const st = v.p.gen.struct || [], nb = st.filter((k) => k === 'bear').length, ns = st.length - nb; if (st.length) t.push('Perdangai: ' + [nb ? (nb > 1 ? nb + ' vidinės sienos laikančios' : 'vidinė siena laikanti') : '', ns ? (ns > 1 ? ns + ' sijos' : 'sija') + ' (patikrinti konstruktoriui)' : ''].filter(Boolean).join(', ') + '.'); }
       if ((v.p.gen.energy || []).length) t.push('A++ klasei: ' + v.p.gen.energy.map((x) => x.charAt(0).toLowerCase() + x.slice(1)).join('; ') + '.');
       if (v.total === cheap) t.push('Pigiausias iš trijų.');
       else t.push(`+${N.fmtT(Math.round((v.total - cheap) / 1000) * 1000)} lyginant su pigiausiu.`);

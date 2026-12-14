@@ -406,7 +406,15 @@
 
   /** Daikto kainos daugiklis su pasirinktu dydžiu. */
   N.itemSize = (o) => { const c = F[o.cat]; return c && c.sizes && o.size ? c.sizes.find((s) => s.k === o.size) || null : null; };
-  N.itemMult = (o) => { const c = F[o.cat] || {}; const s = N.itemSize(o); return (c.mult || 1) * (s && s.mult != null ? s.mult : 1); };
+  /** ARCHITEKTURA-v2 E1: vienintelis N.itemMult. Kiti moduliai (kat-import.js – KAT spalvos varianto kaina, kitchen.js – stalviršio ilgis)
+      registruoja taisykles N.itemMultRules: (o, m) => m'; jos taikomos eilės tvarka po dydžio daugiklio. */
+  N.itemMultRules = N.itemMultRules || [];
+  N.itemMult = (o) => {
+    const c = F[o.cat] || {}; const s = N.itemSize(o);
+    let m = (c.mult || 1) * (s && s.mult != null ? s.mult : 1);
+    for (const r of N.itemMultRules) m = r(o, m);
+    return m;
+  };
   N.itemName = (o) => { const c = F[o.cat] || {}; const s = N.itemSize(o); return (c.name || '') + (s ? ' – ' + s.name : ''); };
 
   /* ================= Populiarumas ================= */

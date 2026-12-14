@@ -111,6 +111,41 @@
     if (s === 'est') return { real: false, kind: 'est', label: '', date: '', links: [], text: 'šaltinio nėra', note: 'kaina – įvertinimas' };
     return { real: false, kind: 'none', label: '', date: '', links: [], text: it.noPrice ? 'be kainos: ' + it.noPrice : 'šaltinio nėra' };
   };
+  /* ---------- Duomenų laukai (T37; būsimas data/products, ARCHITEKTURA-v2 E6) ----------
+     Įkeliant pažymima pačiuose duomenyse, ne sąsajoje:
+       KAT variantas v.real – eilutė su šaltiniu, data ir kaina; daiktas it.real – bent vienas toks variantas;
+       it.productKind – 'product' (tikra prekė) arba 'generic' (parametrinis baldas);
+       dydis s.param = true (parametrinis), s.approx – kaina apytikslė (dydžio daugiklis ≠ 1, ne iš šaltinio). */
+  Object.values(F).forEach((it) => {
+    if (it.kat && it.kat.vars) { it.kat.vars.forEach((v) => (v.real = katReal(katRow(v.id)))); it.real = it.kat.vars.some((v) => v.real); } else it.real = false;
+    it.productKind = it.real ? 'product' : 'generic';
+    if (it.sizes) it.sizes.forEach((sz) => { sz.param = true; sz.approx = sz.mult != null && Math.abs(sz.mult - 1) > 0.001; });
+  });
+
+  /* ---------- Kortelės kaina = sąmatos kaina (ARCHITEKTURA-v2 E1: viena daikto kaina) ----------
+     N.catalogQuote(cat, opt) – daikto (su dydžiu / spalva / stalviršiu iš opt) kaina, tokia pati kaip sąmatoje.
+     TODO(S2, E1): kai app/js/core/takeoff-items.js apibrės N.Core.itemQuote(p, it), naudojamas tik jis; laikinas tempQuote
+     (estimate.js baldų šakos kopija: unitPrice × N.itemMult × kiekis + stalviršis) tada ištrinamas. */
+  const tempQuote = (it) => {
+    const c = F[it.cat];
+    if (!c || !c.price || c.stairs) return 0;
+    const dm = N.itemDims ? N.itemDims(it) : { w: it.w || c.w, d: it.d || c.d };
+    const q = c.perM ? dm.w / 100 : c.perM2 ? (dm.w * dm.d) / 1e4 : 1;
+    let t = N.unitPrice(c.price, N.itemMult ? N.itemMult(it) : c.mult || 1).t * +q.toFixed(2);
+    const tm = it.top && N.MAT && N.MAT[it.top];
+    if (tm && tm.price) t += N.unitPrice(tm.price, tm.mult || 1).t * +((c.model === 'kitchenL' ? dm.w + dm.d : dm.w) / 100).toFixed(2);
+    return t;
+  };
+  N.catalogQuote = (cat, opt) => {
+    const it = Object.assign({ id: '§quote', level: 0, x: 0, y: 0, rot: 0 }, opt || {}, { cat });
+    if (N.Core && typeof N.Core.itemQuote === 'function') {
+      const r = N.Core.itemQuote((N.App && N.App.p) || null, it);
+      const v = typeof r === 'number' ? r : r && (r.t != null ? r.t : r.total);
+      if (typeof v === 'number' && isFinite(v)) return v;
+    }
+    return tempQuote(it);
+  };
+
   /** Įrašo pavadinimas: jei daikto pavadinime yra matmenys (pvz., „Dvigulė lova 160×200“) – jie pakeičiami dydžio pavadinimu. */
   const entryName = (it, s) => {
     const dimRe = /\s*\d{2,3}\s*×\s*\d{2,3}(\s*cm)?/;
@@ -124,31 +159,26 @@
     const out = [];
     Object.values(F).forEach((it) => {
       if (it.hidden) return;
-      const base = it.price ? N.unitPrice(it.price, it.mult != null ? it.mult : 1).t : 0;
       const src = it.price ? srcOf(it.price) : 'none';
-      const q = (s) => (it.perM ? (s ? s.w : it.w) / 100 : it.perM2 ? ((s ? s.w : it.w) * (s ? s.d : it.d)) / 1e4 : 1);
       if (it.kat && it.kat.vars && it.kat.vars.length) {
-        // tikros eilutės (su šaltiniu ir data) – pirmos; pirmoji tikra – prekė, kitos tikros – variantai
-        const vs = it.kat.vars.map((v) => ({ v, r: katRow(v.id) })).map((x) => Object.assign(x, { real: katReal(x.r) }));
-        const anyReal = vs.some((x) => x.real);
+        // tikros eilutės (v.real: su šaltiniu ir data) – pirmos; pirmoji tikra – prekė, kitos tikros – variantai
         let first = true;
-        vs.filter((x) => x.real).concat(vs.filter((x) => !x.real)).forEach(({ v, real }) => {
+        it.kat.vars.filter((v) => v.real).concat(it.kat.vars.filter((v) => !v.real)).forEach((v) => {
           const P = N.PRICES[v.id] || {};
-          const kind = real ? (first ? 'product' : 'variant') : !anyReal && first ? 'generic' : 'option';
+          const kind = v.real ? (first ? 'product' : 'variant') : !it.real && first ? 'generic' : 'option';
           first = false;
-          const S = N.priceSource(it, v.id);
-          out.push({ key: it.id + '#' + v.id, cat: it.id, kat: v.id, color: v.hex, name: P.name || it.name, w: it.w, d: it.d, price: (v.price != null ? v.price : P.m || 0) * q(), src: 'kat', srcName: SRC_NAME.kat, shop: P.source || '', kind, real, approx: false, source: S });
+          out.push({ key: it.id + '#' + v.id, cat: it.id, kat: v.id, color: v.hex, name: P.name || it.name, w: it.w, d: it.d, price: N.catalogQuote(it.id, { color: v.hex }), src: 'kat', srcName: SRC_NAME.kat, shop: P.source || '', kind, real: !!v.real, approx: false, source: N.priceSource(it, v.id) });
         });
         return;
       }
       // mūsų baldas: viena parametrinio baldo kortelė (numatytasis dydis, kaina – kainų lentelės pozicija)
       const S = N.priceSource(it);
-      out.push({ key: it.id, cat: it.id, name: it.name, w: it.w, d: it.d, price: base * q(), src, srcName: SRC_NAME[src] + (it.noPrice ? ': ' + it.noPrice : ''), kind: 'generic', real: false, approx: false, source: S });
+      out.push({ key: it.id, cat: it.id, name: it.name, w: it.w, d: it.d, price: N.catalogQuote(it.id), src, srcName: SRC_NAME[src] + (it.noPrice ? ': ' + it.noPrice : ''), kind: 'generic', real: false, approx: false, source: S });
       if (it.sizes) {
         it.sizes.forEach((s) => {
-          if (s.w === it.w && s.d === it.d && (s.mult == null || s.mult === 1)) return; // numatytasis dydis – jau parametrinio baldo kortelė
-          const approx = s.mult != null && Math.abs(s.mult - 1) > 0.001;
-          out.push({ key: it.id + '@' + s.k, cat: it.id, size: s.k, name: entryName(it, s), w: s.w, d: s.d, price: base * (s.mult != null ? s.mult : 1) * q(s), src, srcName: SRC_NAME[src] + (approx ? ' × dydžio daugiklis (apytikslė kaina)' : ''), kind: 'size', real: false, approx, auto: !!it.autoSizes, source: S });
+          if (s.w === it.w && s.d === it.d && !s.approx) return; // numatytasis dydis – jau parametrinio baldo kortelė
+          const approx = !!s.approx;
+          out.push({ key: it.id + '@' + s.k, cat: it.id, size: s.k, name: entryName(it, s), w: s.w, d: s.d, price: N.catalogQuote(it.id, Object.assign({ size: s.k, w: s.w, d: s.d }, s.h ? { h: s.h } : {})), src, srcName: SRC_NAME[src] + (approx ? ' × dydžio daugiklis (apytikslė kaina)' : ''), kind: 'size', real: false, approx, auto: !!it.autoSizes, source: S });
         });
       }
     });

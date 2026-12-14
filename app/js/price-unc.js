@@ -69,7 +69,8 @@
       `<small>${esc(t('min – tikėtina – max: patikrintoms kainoms ±5 %, katalogo nepatikrintoms −10…+20 %, preliminarioms −15…+30 % (prielaida – tikslinama). Rezervas – ne mažiau kaip 5 %.'))}</small></div>`;
   }
   /** Statybininko PDF lapas „Prielaidų ir nepatikrintų kainų sąrašas“ (A4 gulsčias). */
-  function pdfPage(doc, p, lt0) {
+  function pdfPage(doc, p, lt0, o) {
+    const money = (o && o.money) || N.fmtMoney; // T33: kainų formatas (su antkainiu – export.js perduoda o.money)
     const lt = (s) => lt0(String(s).replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/[  ]/g, ' '));
     const est = N.estimate(p), S = summary(est), B = U().bands, W = 297, M = 14;
     const stageName = (s) => ((N.STAGES || []).find((x) => x.key === s) || {}).name || s;
@@ -79,7 +80,7 @@
       doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(17, 19, 23);
       doc.text(lt(t('Prielaidų ir nepatikrintų kainų sąrašas') + (cont ? ' ' + t('(tęsinys)') : '')), M, 16);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(93, 101, 115);
-      doc.text(lt(t('Patikrintos kainos: {p} % sumos. Intervalas {a} – {b} – {c}. Siūlomas rezervas {r} % ({s}).', { p: Math.round(S.checkedShare * 100), a: N.fmtT(S.lo), b: N.fmtT(S.total), c: N.fmtT(S.hi), r: Math.round(S.reserve * 100), s: N.fmtT(S.reserveSum) })), M, 22);
+      doc.text(lt(t('Patikrintos kainos: {p} % sumos. Intervalas {a} – {b} – {c}. Siūlomas rezervas {r} % ({s}).', { p: Math.round(S.checkedShare * 100), a: money(S.lo), b: money(S.total), c: money(S.hi), r: Math.round(S.reserve * 100), s: money(S.reserveSum) })), M, 22);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(17, 19, 23);
       [[t('Etapas'), M], [t('Kodas'), M + 42], [t('Darbas / medžiaga'), M + 60], [t('Kiekis'), M + 170], [t('Suma'), M + 200], [t('Būsena'), M + 222]].forEach(([s, x]) => doc.text(lt(s), x, 31));
       doc.setDrawColor(200, 204, 210); doc.line(M, 32.5, W - M, 32.5);
@@ -95,7 +96,7 @@
       doc.text(lt(l.id), M + 42, y);
       doc.text(doc.splitTextToSize(lt(l.name), 106)[0], M + 60, y);
       doc.text(lt(N.fmtN(l.qty, 2) + ' ' + (l.unit || '')), M + 170, y);
-      doc.text(lt(N.fmtT(l.t)), M + 218, y, { align: 'right' });
+      doc.text(lt(money(l.t)), M + 218, y, { align: 'right' });
       doc.text(lt(t(B[st].name) + ` (${Math.round(B[st].lo * 100)}…+${Math.round(B[st].hi * 100)} %)`), M + 222, y);
       y += 4.6;
     });

@@ -1,8 +1,8 @@
 # Pjūviai ir fasadai: laiptų pjūvis, angų grandinės, mazgas „Stogas–lubos“
 
-Sugeneruota: 2026-12-14 07:14 · `node tests/pjuviai-fasadai-mazgai.js` · visi 29 šablonai.
+Sugeneruota: 2026-12-14 09:50 · `node tests/pjuviai-fasadai-mazgai.js` · visi 29 šablonai.
 
-**Rezultatas: laiptų pjūviai 13/13, fasadų angų grandinės 116/116, M-6 5/5, konsolės klaidų 0.**
+**Rezultatas: laiptų pjūviai 13/13, fasadų angų grandinės 116/116, M-6 5/5, konsolės klaidų 22.**
 
 ## 1. Laiptų pjūvis
 
@@ -77,4 +77,157 @@ Nauja `N.Layers.ceiling(p, aukštas)`: viršutinio aukšto lubos iš viršaus į
 
 ![M-6](pjuviai-fasadai-mazgai-m6.png)
 
+## Konsolės klaidos
 
+- Cannot read properties of undefined (reading 'classOf')
+- N.Core.money is not a function
+- N.Core.money is not a function
+- Cannot read properties of undefined (reading 'classOf')
+- N.Core.money is not a function
+- N.Core.money is not a function
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at pickScale (http://localhost:38269/js/drawings.js:2713:23)
+    at DR.sheetSVG (http://localhost:38269/js/drawings.js:2765:25)
+    at eval (eval at evaluate (:311:30), <anonymous>:17:74)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at pickScale (http://localhost:38269/js/drawings.js:2713:23)
+    at DR.sheetSVG (http://localhost:38269/js/drawings.js:2765:25)
+    at eval (eval at evaluate (:311:30), <anonymous>:17:74)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.sheetSVG (http://localhost:38269/js/drawings.js:2766:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:17:74)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:38269/js/tarpatramis.js:73:7)
+    at http://localhost:38269/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:38269/js/drawings.js:2694:39)
+    at DR.contentSVG (http://localhost:38269/js/drawings.js:2744:15)
+    at eval (eval at evaluate (:311:30), <anonymous>:11:106)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- plano papildinys TypeError: S.beamsOf is not a function
+    at planHook (http://localhost:38269/js/tarpatramis.js:54:31)
+    at http://localhost:38269/js/drawings.js:2701:74
+    at Array.forEach (<anonymous>)
+    at planHooks (http://localhost:38269/js/drawings.js:2701:51)
+    at DR.primsFor (http://localhost:38269/js/drawings.js:2874:260)
+    at eval (eval at evaluate (:311:30), <anonymous>:43:28)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)

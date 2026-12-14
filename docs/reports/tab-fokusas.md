@@ -2,7 +2,7 @@
 
 Paleidimas: `node tests/tab-fokusas.js` (Playwright, 1440×900; veiksmai – spustelėjimai ir klaviatūra). Data: 2026-12-14.
 
-**Rezultatas: 18/18.**
+**Rezultatas: 17/18.**
 
 | Radinys | Patikra | Būsena | Pastaba |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Paleidimas: `node tests/tab-fokusas.js` (Playwright, 1440×900; veiksmai – spu
 | T18 | pranešimas „Šablonas „Šeimos namas“ “ neuždengia mygtukų | OK | laisva vieta |
 | T18 | mygtukuose nėra „Pataisyti: Taikyti:“ | OK | mygtukų 0, pasikartojančių 0 |
 | T19 | įrankis „Kambarys“ toje pačioje vietoje (5 aukštai) | OK | pradžia: 438; + aukštas: 438; + rūsys: 438; + aukštas (3): 438; + rūsys (2): 438 |
-| — | be konsolės klaidų | OK |  |
+| — | be konsolės klaidų | **NEPAVYKO** | PAGEERR: Cannot read properties of undefined (reading 'Structure') / PAGEERR: Cannot read properties of undefined (reading 'Structure') |
 
 Pranešimo vietos: ✓ Langai → nieko; ✓ Kaina → nieko; Šablonas „Še → nieko.
 
