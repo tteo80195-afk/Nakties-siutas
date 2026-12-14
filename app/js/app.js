@@ -806,6 +806,7 @@
       const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
       const out = N.isOutdoor(r);
       const sw = (group, cur, attr, filter) => {
+        if (N.MatPicker) return N.MatPicker.html(group, cur, attr, filter); // E7: variantai pagal lizdą iš N.Core.materials (dydis, €/m², licencija)
         const mats = N.matsOf(group).filter(filter || (() => true));
         return `<div class="sw">${mats.map((m) => `<button class="swb${cur === m.id ? ' on' : ''}" data-${attr}="${m.id}" title="${esc(m.name)}"><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}<em style="font-style:normal;color:var(--mut)">${m.price ? N.fmtT(N.unitPrice(m.price, m.mult).t) + '/m²' : ''}</em></button>`).join('')}</div>`;
       };
@@ -910,14 +911,15 @@
     panelExt() {
       const p = this.p, R = p.roof, ex = p.exterior, S = p.site;
       const U = Object.assign({ water: 'city', sewer: 'city', solar: 0, recup: true }, p.utilities || {});
-      const swF = (cur, attr) => `<div class="sw">${N.matsOf('facade').map((m) => `<button class="swb${cur === m.id ? ' on' : ''}" data-${attr}="${m.id}"><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('')}</div>`;
+      const swF = (cur, attr) => N.MatPicker ? N.MatPicker.html('facade', cur, attr) : `<div class="sw">${N.matsOf('facade').map((m) => `<button class="swb${cur === m.id ? ' on' : ''}" data-${attr}="${m.id}"><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('')}</div>`;
       const rt = N.ROOF_TYPES[R.type] || {};
       let h = `<div><h2>Stogas</h2><div class="rt">${Object.entries(N.ROOF_TYPES).map(([k, v]) => `<button class="${R.type === k ? 'on' : ''}" data-roof="${k}">${roofIcon(k)}${v.name}</button>`).join('')}</div>`;
       const RGp = N.RoofGeo && N.RoofGeo.pitchRange ? N.RoofGeo.pitchRange(R.type) : null, pEff = RGp ? Math.round(N.RoofGeo.effPitch(R)) : R.pitch; // T24: slankiklis = geometrijos nuolydis (tipo ribos)
       if (rt.pitched) h += `<div class="g2"><label class="f">Nuolydis: <b id="pv">${pEff}°</b><input id="f-pitch" type="range" min="${RGp ? RGp.min : 10}" max="${RGp ? RGp.max : 55}" step="1" value="${pEff}"></label><label class="f">Karnizas: <b id="ov">${R.overhang} cm</b><input id="f-over" type="range" min="0" max="100" step="5" value="${R.overhang}"></label></div>`;
       const pw = rt.pitched && N.RoofGeo && N.RoofGeo.pitchWarn ? N.RoofGeo.pitchWarn(R) : null;
       if (pw) h += `<div class="warn" id="pitchwarn">Per mažas nuolydis dangai „${esc(pw.name)}“: reikia ne mažiau kaip ${pw.min}°, dabar ${pw.pitch}°. Toks stogas gali pratekėti. Padidinkite nuolydį arba rinkitės kitą dangą${pw.verify ? ' (riba: prielaida – tikslinama)' : ''}.${N.RoofGeo.pitchRange(R.type).max >= pw.min ? ` <button class="btn sm" data-act="pitchmin">Nustatyti ${pw.min}°</button>` : ''}</div>`;
-      h += `<h2 style="margin-top:14px">Danga</h2><div class="sw">${N.matsOf('roof').filter((m) => (rt.flat ? m.flat : !m.flat)).map((m) => `<button class="swb${R.cover === m.id ? ' on' : ''}" data-cover="${m.id}"${N.FacadeUI ? N.FacadeUI.coverAttr(p, m.id) : ''}><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('')}</div>`;
+      if (N.MatPicker) h += `<h2 style="margin-top:14px">Danga</h2>${N.MatPicker.html('roof', R.cover, 'cover', (m) => (rt.flat ? m.flat : !m.flat), (m) => (N.FacadeUI ? N.FacadeUI.coverAttr(p, m.id) : ''))}`;
+      else h += `<h2 style="margin-top:14px">Danga</h2><div class="sw">${N.matsOf('roof').filter((m) => (rt.flat ? m.flat : !m.flat)).map((m) => `<button class="swb${R.cover === m.id ? ' on' : ''}" data-cover="${m.id}"${N.FacadeUI ? N.FacadeUI.coverAttr(p, m.id) : ''}><canvas data-sw="${m.id}" width="80" height="44"></canvas>${esc(m.short)}</button>`).join('')}</div>`;
       if (N.FacadeUI) h += N.FacadeUI.coverWarn(this); // Modulis C: R-ROOF-PITCH – pasiūlymas tinkamai dangai
       h += `<h2 style="margin-top:14px">Atviros žemesnių aukštų dalys</h2><div class="seg"><button class="${R.exposed !== 'terrace' ? 'on' : ''}" data-exposed="flat">Plokščias stogas</button><button class="${R.exposed === 'terrace' ? 'on' : ''}" data-exposed="terrace">Terasa ant stogo</button></div></div>`;
       h += `<div><h2>Fasadas</h2>${swF(ex.facade, 'facade')}<h2 style="margin-top:14px">Viršutinių aukštų fasadas</h2><div class="chips"><button class="chip${!ex.upper ? ' on' : ''}" data-upper="">Toks pat</button></div>${swF(ex.upper, 'upper')}

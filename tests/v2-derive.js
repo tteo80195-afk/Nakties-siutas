@@ -76,6 +76,16 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
       const m = /data-nsum="(\d+)"/.exec(np);
       if (!m || +m[1] !== D.norms.counts.shown) bad.push(`${t.id}: normų suvestinė ${m && m[1]} ≠ D.norms.counts.shown ${D.norms.counts.shown}`);
     }
+    // E4 laiko patikra: kiekvienam šablonui – mažiausias iš 3 šviežių kopijų pilno D (be P50/P90) laikas; apkrovos daugiklis iš kalibravimo ciklo
+    const calib = () => { let best = Infinity; for (let k = 0; k < 7; k++) { const t0 = performance.now(); let s = 0; for (let i = 0; i < 3e6; i++) s += Math.sqrt(i) * 1.0001; best = Math.min(best, performance.now() - t0); window.__cal = s; } return best; };
+    const cal0 = calib(), TM = {};
+    for (let k = 0; k < 3; k++) for (const t of N.TEMPLATES) {
+      const q = N.normalize(t.build()), Dq = N.Core.derive(q), t0 = performance.now();
+      Dq.parts.forEach((x) => { if (x !== 'price') void Dq[x]; });
+      TM[t.id] = Math.min(TM[t.id] == null ? Infinity : TM[t.id], performance.now() - t0);
+    }
+    const cal = Math.min(cal0, calib()), tv = Object.entries(TM).sort((a, b) => b[1] - a[1]);
+    S.time = { avg: tv.reduce((s, x) => s + x[1], 0) / tv.length, max: tv[0][1], maxId: tv[0][0], cal };
     // talpykla ir raktas
     A.newFromTemplate('seimos-100'); const p = A.p;
     const D1 = N.Core.derive(p), same = N.Core.derive(p) === D1;
@@ -91,7 +101,9 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
   chk(R.S.tpl >= 29 && !R.bad.length, `${R.S.tpl} šablonų: D.areas/rooms (${R.S.rooms})/walls (${R.S.walls} raktų)/slabs (${R.S.slabs})/struct/takeoff (${R.S.take} eil.)/cost/norms/energy/site (${R.S.site} eil. sąmatoje) = šaltiniai; facade – ${R.facade}`, R.bad.slice(0, 5).join(' || '));
   chk(R.same && R.refreshed && R.byPrice && R.byRev && R.inv && R.estReset, 'talpykla: tas pats D tam pačiam raktui; nauja po _rev ir N.PRICES_REV; refresh / invalidate; App.est() po _est = null', JSON.stringify(R));
   chk(!R.bad.some((x) => /skydelis|est\(\)|suvestinė/.test(x)), 'UI skaito D: aukšto skydelis (plotai), sąmata (App.est() = D.cost), normų suvestinė (D.norms.counts)');
-  chk(R.S.msMax < 3000, `pilnas D (be P50/P90): vid. ${Math.round(R.S.ms / R.S.tpl)} ms, ilgiausias ${Math.round(R.S.msMax)} ms (${R.S.msId}; architekto tikslas 150 ms – pagrinde sąmata ir normos)`);
+  // E4: vidurkis ≤ 150 ms, ilgiausias ≤ 300 ms; apkrovos atlaida – kalibravimo ciklas (be apkrovos ~5 ms), daugiklis 1–3
+  const TT = R.S.time, f = Math.min(3, Math.max(1, TT.cal / 5));
+  chk(TT.avg <= 150 * f && TT.max <= 300 * f, `E4 laikas: pilnas D (be P50/P90), mažiausias iš 3 – vid. ${Math.round(TT.avg)} ms (≤ ${Math.round(150 * f)}), ilgiausias ${Math.round(TT.max)} ms – ${TT.maxId} (≤ ${Math.round(300 * f)}); apkrovos daugiklis ${f.toFixed(2)} (kalibravimas ${TT.cal.toFixed(1)} ms)`);
   // naršyklė ir branduolys be naršyklės (npm run test:core) – tas pats D tiems patiems projektams
   let NJ = null, nerr = '';
   try { NJ = JSON.parse(require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'core.node.js'), '--json'], { encoding: 'utf8', timeout: 60000 }).trim().split('\n').pop()); } catch (e) { nerr = e.message.split('\n')[0]; }
