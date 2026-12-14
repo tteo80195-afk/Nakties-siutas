@@ -1,6 +1,6 @@
 # V2-E5 – perdangos kaip objektai, sijos ir kolonos 3D ir žiniaraštyje (agentas S1)
 
-Tęsinys po T34 (žr. `t34-tarpatramis.md`). Testas: `node tests/v2-perdangos.js` – **26/26** (įtrauktas į `tests/check.sh`).
+Tęsinys po T34 (žr. `t34-tarpatramis.md`). Testas: `node tests/v2-perdangos.js` – **30/30** (įtrauktas į `tests/check.sh`).
 
 ## 1. Perdangų kiekiai (D.slabs) ir sąmata
 
@@ -97,6 +97,14 @@ Kas lieka iki 10:
 - **Įrankiai plane** (1 žingsnio juosta: „Sija“, „Kolona“): sija – spustelėjus patalpoje statoma skersai perdangos tarpatramio tame taške (Shift – kita kryptimi), galai atsiremia į artimiausias laikančias sienas (`N.Core.Structure.manualBeam`), profilis – mažiausias pakankamas plieninis (jei nė vienas nepakankamas – didžiausias ir GRK-14 „profilis per silpnas“); peržiūra po pele (punktyras su profiliu ir L, raudona – profilio neužtenka). Kolona – spustelėjus ant sijos (≤ 40 cm), ant jos ašies; virš aukštesnio aukšto – ir žemiau iki pamato (`manualColumn`). Kiekvienas spustelėjimas – vienas atšaukimo žingsnis; patikra (tarpatramis, profilis) atsinaujina iškart.
 - **Plokščių kryptis patalpoje** – patalpos skydelyje „Perdanga virš patalpos“: automatiškai (trumpesne kryptimi), išilgai x ar išilgai y (`r.slabDir`). Tarpatramis toje patalpoje matuojamas pasirinkta kryptimi (patikra, pasiūlymai, konstrukcijų schemos rodyklės – `N.Core.Structure.spanAt`). Testas: testuotojo atvejis „išilgai x“ – 16,2 m, „automatiškai“ – 9,6 m.
 - **Padinis pamatas – atskira eilutė**: KOL-01 „Plieninė kolona su padu ir inkarais“ (410 €) kiekvienai kolonai, KOL-02 „Padinis pamatas po kolona 0,8×0,8×0,6 m“ (230 €, etapas „Pamatai“) tik po apatinėmis kolonomis (`N.Core.Structure.pads`) – apatinei kolonai suma kaip anksčiau (640 €), virš kitos kolonos stovinčiai – be pamato. Žiniaraštyje padinio pamato betonas, armatūra ir klojiniai – KOL-02. Testas: kompaktiskas-110 su kolonomis po lubų perdanga – KOL-01 = visos kolonos, KOL-02 = padai = apatinės. Šablonuose kolonų nėra – `golden.js --check` 29/29 (eilutė `docs/golden-changes.md`, `--write` nereikia).
+
+## 8. T77: viršutinio aukšto lubų tipas (savininko sprendimas)
+
+Numatyta – **g/b plokštė** ir po šlaitiniu stogu (V2-E5 eilutė „… – lubos virš N aukšto (po stogu)“ nepakito; šablonai nekeisti, `golden.js --check` 29/29). Pasirinktinai – **medinės sijos su šiltinimu**: aukšto skydelyje (plane, kai niekas nepažymėta) „Lubų tipas (perdanga po stogu)“ su kainos pokyčiu prie kiekvieno pasirinkimo (sąmata kopijoje – tas pats skaičius, kaip „Kaina dabar“ po pakeitimo). Pasirinkimas – aukšto laukas `ceil: 'timber'`, vienas atšaukimo žingsnis:
+- sąmata: PER-01 eilutė pakeičiama PER-03 „Medinės lubų sijos su šiltinimu“ (nauja kaina, `src: 'est'` – prielaida, tikslinama: C24 50×200 kas 60 cm, vata 20 cm, garo izoliacija); mediena – `slab.qty['PER-03']` (0,017 m³/m²), žiniaraštyje – sijos, vata, plėvelė;
+- tarpatramio patikra – pagal medinių sijų (PER-02) lentelę (220 mm – iki 4,0 m);
+- pjūvyje – medienos užpildas vietoj betono, mazge M-6 – medinės sijos, 3D – sijos virš lubų (`buildTimberCeil`, b2-struct.js).
+Testas (seimos-100): pokytis prie pasirinkimo −6 242 € = sąmatos pokytis; PER-03 144 m², mediena 2,45 m³; atšaukus – g/b ir ta pati suma.
 
 ## Kiti testai
 
