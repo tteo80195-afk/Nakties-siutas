@@ -56,9 +56,11 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
   r = await sel('shop', 'ikea.com/lt');
   chk(shops.length >= 3 && r.cards.length >= 5 && r.cards.every((c) => /ikea\.com\/lt/.test(c.src)), `parduotuvė „ikea.com/lt“ (iš ${shops.length}: ${shops.slice(0, 5).join(', ')}): ${r.cards.length}`, r.cards.slice(0, 3));
   r = await sel('shop', ''); r = await sel('kind', '');
+  r = await search('kėdė');
   r = await sel('price', '0-300');
-  chk(r.cards.length >= 5 && r.cards.every((c) => c.price <= 300), `kaina iki 300 €: ${r.cards.length}, didžiausia ${Math.max(...r.cards.map((c) => c.price))} €`);
+  chk(r.cards.length >= 5 && r.cards.every((c) => c.price <= 300), `„kėdė“ + kaina iki 300 €: ${r.cards.length}, didžiausia ${Math.max(...r.cards.map((c) => c.price))} €`);
   r = await sel('price', '');
+  r = await search('sofa');
   r = await sel('depth', '70-100');
   chk(r.cards.length >= 5 && r.cards.every((c) => c.d >= 70 && c.d <= 100), `gylis 70–100 cm: ${r.cards.length}`, r.cards.filter((c) => !(c.d >= 70 && c.d <= 100)).slice(0, 3));
   r = await sel('depth', '');

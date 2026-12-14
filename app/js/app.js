@@ -288,11 +288,12 @@
       const k = this.zoneFilter, x = this.zoneIssues()[k] || { price: [], norm: [] };
       const Z = (N.UI ? N.UI.ZONES : []).find((q) => q.id === k) || { name: k };
       const B = (kind, tx) => (N.UI ? N.UI.badge(kind, tx) : esc(tx || ''));
-      let h = `<div><button class="btn sm" data-zfilter="">← ${esc(N.t ? N.t('Visi') : 'Visi')}</button><h2 style="margin-top:12px">${esc(Z.name)}: ${esc('trūkumai')}</h2><p class="mu" data-zfn="${x.price.length + x.norm.length}">Rodoma tik ši zona: ${x.price.length} be kainos, ${x.norm.length} nepatikrintų taisyklių.</p></div>`;
+      const T = (q, o) => (N.t ? N.t(q, o) : q.replace(/\{(\w+)\}/g, (m, w) => o[w]));
+      let h = `<div><button class="btn sm" data-zfilter="">← ${esc(T('Visi'))}</button><h2 style="margin-top:12px">${esc(T('{z}: trūkumai', { z: T(Z.name) }))}</h2><p class="mu" data-zfn="${x.price.length + x.norm.length}">${esc(T('Rodoma tik ši zona: {a} be kainos, {b} nepatikrintų taisyklių.', { a: x.price.length, b: x.norm.length }))}</p></div>`;
       if (x.price.length) h += `<div><h2>Trūksta kainos</h2><div class="nlist">${x.price.map((l) => `<div class="nf zi-p">${B('noprice')}<b>${esc(l.name || l.id)}</b><span>${esc(l.id)} · ${f1(l.qty)} ${esc(l.unit || '')} – į sumą įtraukta 0 €</span></div>`).join('')}</div></div>`;
       if (x.norm.length) h += `<div><h2>Nepatikrinta</h2><div class="nlist">${x.norm.map((c) => `<div class="nf nk-u zi-u">${B('unchecked')}<b>${esc(c.name)}</b><span>${esc(c.reason)}</span></div>`).join('')}</div></div>`;
-      if (!x.price.length && !x.norm.length) h += '<p class="mu">Šioje zonoje trūkumų nėra.</p>';
-      h += `<div class="row"><button class="btn w" data-zgo="${esc(Z.id === 'out' ? 'out' : Z.id === 'site' ? 'site' : Z.step || k)}">Atidaryti zoną „${esc(Z.name)}“</button>${x.price.length ? '<button class="btn w" data-zgo="cost">Sąmata</button>' : ''}</div>`;
+      if (!x.price.length && !x.norm.length) h += `<p class="mu">${esc(T('Šioje zonoje trūkumų nėra.'))}</p>`;
+      h += `<div class="row"><button class="btn w" data-zgo="${esc(Z.id === 'out' ? 'out' : Z.id === 'site' ? 'site' : Z.step || k)}">${esc(T('Atidaryti zoną „{z}“', { z: T(Z.name) }))}</button>${x.price.length ? '<button class="btn w" data-zgo="cost">Sąmata</button>' : ''}</div>`;
       return h;
     },
     /** N1: tuščia zona – ką daryti pirmiausia (1–2 mygtukai); rodoma virš skydelio, turinio nepakeičia. */
