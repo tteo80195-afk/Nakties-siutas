@@ -1680,6 +1680,7 @@
     }
     // konstrukcijų ašys (tik kai prašoma – PP paketas): išorinių ir ilgų vidaus sienų ašys, burbulai už matmenų grandinių
     const clipNoAxes = opts.axes ? out.bbox() : null;
+    let axN = null;
     if (opts.axes) {
       const LET = 'ABCDEFGHIJKLMNOPRSTUVZ';
       const uniq = (arr) => { const A = arr.sort((a, b) => a - b), r = []; A.forEach((v) => { if (!r.length || v - r[r.length - 1] > 60) r.push(v); }); return r; };
@@ -1696,6 +1697,7 @@
         out.ln([left - out.u(28.5), -y], [right + out.u(28.5), -y], 'axis', { L: 'MATMENYS', dash: 'dot', col: '#9aa0a8' });
         bub([left - out.u(32), -y], LET[i % LET.length]); bub([right + out.u(32), -y], LET[i % LET.length]);
       });
+      axN = { x: xs.length, y: ys.length };
       if (xs.length > 1) chain(out, xs, { dir: 'h', at: bot - out.u(27), from: bot - out.u(24), side: -1 });
       if (ys.length > 1) chain(out, ys.map((y) => -y), { dir: 'v', at: right + out.u(27), from: right + out.u(24), side: 1 });
     }
@@ -1725,7 +1727,7 @@
     const s = out.u(4);
     out.pl([[na[0], na[1] + s], [na[0] + s * 0.45, na[1] - s * 0.6], [na[0], na[1] - s * 0.25], [na[0] - s * 0.45, na[1] - s * 0.6]], 'thin', { f: '#111317', L: 'TEKSTAS' });
     out.tx(na[0], na[1] + s + out.u(1.5), 'Š', { h: TXT.m, b: true });
-    return { out, info: { table, bb, clip: clipBB } };
+    return { out, info: { table, bb, clip: clipBB, axes: axN } };
   }
 
   /* ================= Stogo planas ================= */

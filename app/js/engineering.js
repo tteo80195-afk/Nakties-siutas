@@ -3179,8 +3179,9 @@
         top: li === lv[lv.length - 1],
         water: ground ? z0 - 12 : wood ? z0 - 7 : z0 - 8,
         heat: z0 - 4,
-        sewTop: ground ? z0 - fd - 5 : wood ? z0 - 5.2 : z0 - (below.slab || 30),
-        sewMin: ground || bsmt ? -Infinity : wood ? z0 - 4.2 - Eng.MEP3D.joist.h + 1 : z0 - (below.slab || 30) - Eng.MEP3D.voidMax,
+        // medinėje perdangoje nuotekos – ne per sijas (Ø110 > 0,25·h), o pakabinamose lubose po sijomis, kaip ir po gelžbetonine
+        sewTop: ground ? z0 - fd - 5 : z0 - (below.slab || 30),
+        sewMin: ground || bsmt ? -Infinity : z0 - (below.slab || 30) - Eng.MEP3D.voidMax,
         cable: z0 + l.height - 3,
       };
     });
@@ -3366,7 +3367,7 @@
     const roofZ = (q) => { const z = roofTopAt(RI, q); return z > -Infinity ? z : LV[topLi].z0 + LV[topLi].H + LV[topLi].S; };
     const near = (pts, q, tol) => { let bi = -1, bd = tol; pts.forEach((v, i) => { const dv = Math.hypot(v[0] - q[0], v[1] - q[1]); if (dv <= bd) { bd = dv; bi = i; } }); return bi; };
 
-    const wPaths = [], dPaths = [], pens = [], route = { jogs: 0, dips: 0, deep: 0, roofMoves: 0 };
+    const wPaths = [], dPaths = [], pens = [], trims = [], route = { jogs: 0, dips: 0, deep: 0, roofMoves: 0 };
     /** Stovas / kanalas per stogą: jei kerta gegnę – 45° alkūnėmis perkeliamas į tarpą tarp gegnių. */
     const roofPass = (s, x, y, r, z0, zTop, o) => {
       const hitAt = (q) => RI.rafters.find((rf) => { const pr = G.proj(rf.a, rf.b, q); return pr.t >= 0 && pr.t <= 1 && pr.d < r + rf.bw / 2 + MZ.clear + 0.5; });
@@ -3710,14 +3711,29 @@
 
     /* --- medinės perdangos sijos (tik PER-02) – kad būtų matyti, ką kerta vamzdžiai --- */
     Object.values(LV).forEach((L) => {
-      const J = joistsOf(p, LV, L.li);
+      const J = joistsOf(p, LV, L.li, segs);
       if (!J) return;
       const pts = []; J.rooms.forEach((r) => r.pts.forEach((q) => pts.push(q)));
       const bb = G.bbox(pts), JJ = MZ.joist;
-      const span = J.alongY ? bb.h : bb.w, c2 = J.alongY ? (bb.y0 + bb.y1) / 2 : (bb.x0 + bb.x1) / 2;
-      for (let x = J.o; x <= (J.alongY ? bb.x1 : bb.y1) + 0.1; x += J.step) B('joist', J.alongY ? [x, c2, (J.z[0] + J.z[1]) / 2] : [c2, x, (J.z[0] + J.z[1]) / 2], span, JJ.h, JJ.b, J.alongY ? 90 : 0, { li: L.li });
+      const zc = (J.z[0] + J.z[1]) / 2, A = J.alongY ? 0 : 1, Bx = 1 - A; // A – sijų žingsnio ašis, Bx – sijos kryptis
+      const lo = J.alongY ? bb.y0 : bb.x0, hi = J.alongY ? bb.y1 : bb.x1;
+      const P = (a, b) => (A === 0 ? [a, b, zc] : [b, a, zc]);
+      // stovai ar ortakiai, kurių nepavyko išvesti tarp sijų: sija nutraukiama, angą įrėmina du pakaitai (angos rėmas)
+      const V = joistVerts(segs, J, L.li);
+      for (let x = J.o; x <= (J.alongY ? bb.x1 : bb.y1) + 0.1; x += J.step) {
+        const cut = V.filter((q) => Math.abs(q.a[A] - x) < q.r + JJ.b / 2 + MZ.clear).map((q) => ({ q, g0: q.a[Bx] - q.r - MZ.clear - JJ.b, g1: q.a[Bx] + q.r + MZ.clear + JJ.b })).sort((u, w) => u.g0 - w.g0);
+        let from = lo;
+        cut.forEach(({ q, g0, g1 }) => {
+          if (g0 > from + 1) B('joist', P(x, (from + g0) / 2), g0 - from, JJ.h, JJ.b, J.alongY ? 90 : 0, { li: L.li });
+          from = Math.max(from, g1);
+          [g0 + JJ.b / 2, g1 - JJ.b / 2].forEach((b2) => B('joist', P(x, b2), 2 * J.step, JJ.h, JJ.b, J.alongY ? 0 : 90, { li: L.li, trim: true }));
+          if (!trims.some((t) => t.id === q.id)) trims.push({ li: L.li, s: q.s, id: q.id, x: q.a[0], y: q.a[1], z: zc, D: Math.round(q.r * 20), w: Math.round(2 * (q.r + MZ.clear) + 2) });
+        });
+        if (hi > from + 1) B('joist', P(x, (from + hi) / 2), hi - from, JJ.h, JJ.b, J.alongY ? 90 : 0, { li: L.li });
+      }
     });
-    const v = { segs, boxes, LV, RI, sewer: sewerInfo, route, pens, ms: (typeof performance !== 'undefined' ? performance : Date).now() - t0 };
+    route.trims = trims.length;
+    const v = { segs, boxes, LV, RI, sewer: sewerInfo, route, pens, trims, ms: (typeof performance !== 'undefined' ? performance : Date).now() - t0 };
     if (!RAW) mepCache.set(d, { rev: p._rev || 0, slab: (p.exterior || {}).slabType, v });
     return v;
   };
@@ -3733,8 +3749,11 @@
       return upExt.some((u) => { const a = G.proj(u.a, u.b, w.a), b = G.proj(u.a, u.b, w.b); return a.d < 6 && b.d < 6 && Math.min(a.t, b.t) < 1 && Math.max(a.t, b.t) > 0; });
     }).map((w) => Object.assign({}, w, { up: !w.ext && (w.t || 0) < Eng.MEP3D.bearingT }));
   }
-  /** Medinių sijų išdėstymas (tik PER-02): kas joist.step trumpesne aukščiau esančio aukšto kryptimi. */
-  function joistsOf(p, LV, li) {
+  /** Medinių sijų išdėstymas (tik PER-02): kas joist.step trumpesne aukščiau esančio aukšto kryptimi. Sijų žingsnio pradžia
+   *  (numanoma) parenkama taip, kad stovai, vandentiekio stovai ir ortakiai, einantys per perdangą, patektų tarp sijų. */
+  const JV = new Set(['stack', 'cold', 'hot', 'sup', 'ext']);
+  const joistVerts = (segs, J, li) => (segs || []).filter((s) => s.vert && !s.conn && JV.has(s.s) && Math.min(s.a[2], s.b[2]) < J.z[0] && Math.max(s.a[2], s.b[2]) > J.z[1] && J.rooms.some((r) => G.inPoly([s.a[0], s.a[1]], r.pts)));
+  function joistsOf(p, LV, li, segs) {
     const L = LV[li];
     if (!L || !L.wood) return null;
     const rooms = indoor(p, li);
@@ -3742,7 +3761,20 @@
     const pts = []; rooms.forEach((r) => r.pts.forEach((v) => pts.push(v)));
     const bb = G.bbox(pts), J = Eng.MEP3D.joist;
     const alongY = bb.w >= bb.h; // sijos eina trumpesne kryptimi (y), dedamos išilgai x
-    return { alongY, o: alongY ? bb.x0 : bb.y0, step: J.step, rooms, z: [L.z0 - 4.2 - J.h, L.z0 - 4.2] };
+    const out = { alongY, o: alongY ? bb.x0 : bb.y0, step: J.step, rooms, z: [L.z0 - 4.2 - J.h, L.z0 - 4.2] };
+    const V = joistVerts(segs, out, li);
+    if (V.length) {
+      const x0 = out.o, MZc = Eng.MEP3D.clear;
+      let best = null;
+      for (let k = 0; k < J.step; k++) {
+        const o = x0 + k;
+        const m = V.map((s) => { const c = alongY ? s.a[0] : s.a[1], off = (((c - o) % J.step) + J.step) % J.step; return Math.min(off, J.step - off) - (s.r + J.b / 2 + MZc); });
+        const bad = m.filter((x) => x < 0).length, sc = Math.min(...m); // pirmiausia – kuo mažiau pakaitų, tada – didžiausias tarpas
+        if (!best || bad < best.bad || (bad === best.bad && sc > best.sc + 1e-6)) best = { o, sc, bad };
+      }
+      out.o = best.o;
+    }
+    return out;
   }
 
   const KIND = { pipe: 'Vamzdis × ortakis', duct: 'Ortakis × ortakis', rafter: 'Gegnė', roof: 'Stogo šlaitas', joist: 'Medinė sija', sewlen: 'Nuotekų atšaka', sewdep: 'Nuotekų nuolydis', wall: 'Laikanti siena' };
@@ -3820,7 +3852,7 @@
     }
     // 5) medinės sijos (PER-02)
     Object.values(LV).forEach((L) => {
-      const J = joistsOf(p, LV, L.li);
+      const J = joistsOf(p, LV, L.li, geo.segs);
       if (!J) return;
       const JJ = MZ.joist;
       const inUp = (q) => J.rooms.some((r) => G.inPoly(q, r.pts));
@@ -3829,6 +3861,7 @@
       geo.segs.filter((s) => (s.s === 'sewer') && s.li === L.li && !s.conn && Math.abs(s.a[2] - s.b[2]) < 20).forEach((s) => {
         const D = s.r * 2;
         if (D <= JJ.hole * JJ.h) return;
+        if (Math.max(s.a[2], s.b[2]) + s.r <= J.z[0] || Math.min(s.a[2], s.b[2]) - s.r >= J.z[1]) return; // po sijomis arba virš jų – sijų nekerta
         const c0 = coord(s.a), c1 = coord(s.b);
         if (Math.abs(c1 - c0) < 1) return;
         const lo = Math.min(c0, c1), hi = Math.max(c0, c1);
@@ -3846,6 +3879,7 @@
         if (!inUp(q)) return;
         const off = ((coord(q) - J.o) % J.step + J.step) % J.step, dj = Math.min(off, J.step - off);
         if (dj >= s.r + JJ.b / 2 + MZ.clear) return;
+        if ((geo.trims || []).some((t) => t.id === s.id && t.li === L.li)) return; // anga su pakaitais numatyta
         add('joist', L.li, [q[0], q[1], (J.z[0] + J.z[1]) / 2], `${cap(subName(s.s))} ${dia(s)} kerta medinę siją – reikia pakaito (angos rėmo) perdangoje`, { key: s.id + s.s, ids: [s.id], r: 30 });
       });
     });

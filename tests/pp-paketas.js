@@ -21,8 +21,8 @@ const CASES = [
   ['seimos-100', { cover: 10, hRidge: 5 }],
   ['su-garazu-120', { dist: 12, green: 85, line: 20 }],
   ['kubas-160', { floors: 1, intens: 0.1, pitchMin: 30 }],
-  ['mansarda-130', null],
-  ['su-rusiu', { hEave: 2.5 }],
+  ['mansarda-130', null, { slope: 'slope10', z0: 112.4 }], // nuolaidus sklypas su žinomu ±0,000 (LAS-07): vertikalusis planas ir fasadų žemės profilis
+  ['su-rusiu', { hEave: 2.5 }, { slope: 'street' }],
 ];
 const pdftext = (f, a, b) => execFileSync('pdftotext', ['-f', String(a), '-l', String(b), '-enc', 'UTF-8', f, '-'], { encoding: 'utf8', maxBuffer: 64 << 20 });
 // tas pats keitimas kaip pdf-pp.js clean() ir _pdfLib.uni (simboliai, kurių šrifte nėra)
@@ -42,13 +42,14 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
   console.log((menuOk ? 'OK  ' : 'FAIL') + ' meniu punktas „Statybos leidimo paketas (PP)“');
   const R = [];
   let shotsDone = false;
-  for (const [id, reg] of CASES) {
+  for (const [id, reg, siteCfg] of CASES) {
     await pg.evaluate((t) => { const tp = N.TEMPLATES.find((x) => x.id === t); N.App.setProject(N.normalize(tp.build()), true); N.App.showStart(false); }, id);
     await pg.waitForTimeout(1200);
     const t0 = Date.now();
-    const r = await pg.evaluate(async (cfg) => {
+    const r = await pg.evaluate(async ([cfg, sc]) => {
       const p = N.App.p;
       if (cfg) { p.site.reg = Object.assign({}, p.site.reg || {}, cfg); p._rev = (p._rev || 0) + 1; }
+      if (sc) { if (sc.slope) { p.site.slope = sc.slope; p.site.points = N.Terrain.presetPoints(p, sc.slope); } if (sc.z0 != null) p.site.z0 = sc.z0; p._rev = (p._rev || 0) + 1; }
       const blob = await N.exportPDF(p, N.App.v3, { kind: 'pp', frames: 2, renderW: 1100 });
       const last = N.PP.last;
       // N.Norms iš naujo (nauja revizija – be talpyklos)
@@ -61,7 +62,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
       const levels = A.levels.filter((l) => l.all > 0).length;
       const secs = N.Drawings.sectionsFor(p).length;
       return { bytes: Array.from(new Uint8Array(await blob.arrayBuffer())), last, tep, reg, levels, secs, v3: !!N.App.v3 };
-    }, reg);
+    }, [reg, siteCfg || null]);
     const ms = Date.now() - t0;
     const f = path.join(TMP, id + '.pdf');
     fs.writeFileSync(f, Buffer.from(r.bytes));
@@ -71,8 +72,8 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     const kinds = L.pages.map((x) => x.kind);
     const cnt = (k) => kinds.filter((x) => x === k).length;
     const arPages = cnt('text');
-    const expect = 3 + arPages + 1 + r.levels + 1 + 4 + r.secs + (r.v3 ? 1 : 0) + Math.min(3, L.shots);
-    const compOk = pages === L.n && L.pages.length === pages && pages === expect && cnt('title') === 1 && cnt('list') === 1 && cnt('tep') === 1 && cnt('site') === 1 && cnt('plan') === r.levels && cnt('roof') === 1 && cnt('elev') === 4 && cnt('sect') === r.secs && cnt('vis') >= 2;
+    const expect = 3 + arPages + 3 + r.levels + 1 + 4 + r.secs + (r.v3 ? 1 : 0) + Math.min(3, L.shots);
+    const compOk = pages === L.n && L.pages.length === pages && pages === expect && cnt('title') === 1 && cnt('list') === 1 && cnt('tep') === 1 && cnt('site') === 1 && cnt('vert') === 1 && cnt('land') === 1 && cnt('plan') === r.levels && cnt('roof') === 1 && cnt('elev') === 4 && cnt('sect') === r.secs && cnt('vis') >= 2;
     // TEP: skaičiai ir tekstas
     const tepTxt = norm(pdftext(f, L.pages.find((x) => x.kind === 'tep').page, L.pages.find((x) => x.kind === 'tep').page));
     const tepDiff = r.tep.filter((x) => x.norms !== null && !(typeof x.pdf === 'string' ? x.pdf === x.norms : Math.abs(x.pdf - x.norms) < 1e-9));
@@ -96,16 +97,27 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     const listTxt = nd(pdftext(f, L.pages.find((x) => x.kind === 'list').page, L.pages.find((x) => x.kind === 'list').page));
     const annexBad = (L.annex || []).filter((a) => !['yra', 'dalinai', 'trūksta'].includes(a.st) || (a.st !== 'trūksta' && !a.ref.length) || a.ref.some((n) => !nums.has(n)) || !listTxt.includes(nd(a.name).slice(0, 24)));
     const annexOk = (L.annex || []).length >= 14 && !annexBad.length && listTxt.includes(nd('8 priedo kontrolinis sąrašas'));
+    // PP spragos: ašys planuose, vertikaliojo plano žymės, želdinimo planas, fasadų žemės profilis / vid. altitudė
+    const P = (k) => L.pages.filter((x) => x.kind === k);
+    const sloped = !!(siteCfg && siteCfg.slope);
+    const drawn = {
+      axes: P('plan').every((x) => x.info && x.info.axes && x.info.axes.x >= 2 && x.info.axes.y >= 2),
+      vert: P('vert').every((x) => x.info && x.info.spots >= 4 && (!sloped || x.info.contours > 0)),
+      land: P('land').length === 1,
+      elev: P('elev').every((x) => x.info && x.info.gMean != null),
+      annex: (L.annex || []).filter((a) => /^Aukštų planai/.test(a.name) || /^Sklypo sutvarkymo/.test(a.name)).every((a) => a.st === 'yra') && (!(siteCfg && siteCfg.z0 != null && sloped) || (L.annex || []).filter((a) => /^Vertikalusis|^Fasadai/.test(a.name)).every((a) => a.st === 'yra')),
+    };
+    const drawnOk = Object.values(drawn).every(Boolean);
     const all = pdftext(f, 1, pages);
     const check = (all.match(/patikrinti/g) || []).length;
-    const pass = compOk && !tepDiff.length && !tepMissing.length && !regMissing.length && noneOk && !noStamp.length && annexOk && menuOk;
-    R.push({ id, regCfg: reg, pages, size, expect, kinds: L.pages.map((x) => x.num + ' ' + x.title + (x.scale ? ' (1:' + x.scale + ')' : '')), compOk, tep: r.tep, tepDiff, tepMissing, regN: r.reg.length, reg: r.reg, regMissing, noStamp, check, ms, pass, shots: L.shots, annex: L.annex || [], annexOk, annexBad });
-    console.log(`${pass ? 'OK  ' : 'FAIL'} ${id}: ${pages} psl. (laukta ${expect}), TEP skirtumų ${tepDiff.length}, TEP nėra tekste ${tepMissing.length}, radinių ${r.reg.length} (trūksta ${regMissing.length}), be spaudo ${noStamp.length}, 8 priedas ${annexOk ? 'OK' : 'NE (' + annexBad.map((a) => a.name).join('; ') + ')'}, „patikrinti“ ×${check}, ${(ms / 1000).toFixed(1)} s`);
-    if (!shotsDone) {
+    const pass = compOk && !tepDiff.length && !tepMissing.length && !regMissing.length && noneOk && !noStamp.length && annexOk && menuOk && drawnOk;
+    R.push({ id, regCfg: reg, pages, size, expect, kinds: L.pages.map((x) => x.num + ' ' + x.title + (x.scale ? ' (1:' + x.scale + ')' : '')), compOk, tep: r.tep, tepDiff, tepMissing, regN: r.reg.length, reg: r.reg, regMissing, noStamp, check, ms, pass, shots: L.shots, annex: L.annex || [], annexOk, annexBad, drawn, drawnOk, siteCfg, axes: P('plan').map((x) => x.info && x.info.axes ? x.info.axes.x + '×' + x.info.axes.y : '—').join(', '), vert: P('vert').map((x) => x.info ? x.info.spots + ' žymių, ' + x.info.contours + ' horiz. atkarpų' : '—').join(''), gMean: P('elev').map((x) => x.info ? x.info.gMean : '—').join(' / ') });
+    console.log(`${pass ? 'OK  ' : 'FAIL'} ${id}: ${pages} psl. (laukta ${expect}), TEP skirtumų ${tepDiff.length}, TEP nėra tekste ${tepMissing.length}, radinių ${r.reg.length} (trūksta ${regMissing.length}), be spaudo ${noStamp.length}, 8 priedas ${annexOk ? 'OK' : 'NE (' + annexBad.map((a) => a.name).join('; ') + ')'}, brėžiniai ${drawnOk ? 'OK' : 'NE ' + JSON.stringify(drawn)}, „patikrinti“ ×${check}, ${(ms / 1000).toFixed(1)} s`);
+    if (!shotsDone && id === 'mansarda-130') { // nuolaidus sklypas su LAS-07 – rodo vertikalųjį planą ir žemės profilį
       shotsDone = true;
       // visų lapų miniatiūros ir pagrindiniai lapai
       execFileSync('pdftoppm', ['-r', '28', '-png', f, path.join(TMP, 'm')]);
-      const want = { title: 'titulinis', list: 'ziniarastis-8-priedas', tep: 'rodikliai', text: 'aiskinamasis', site: 'sklypo-planas', plan: 'planas', elev: 'fasadas', persp: 'pjuvio-perspektyva' };
+      const want = { title: 'titulinis', list: 'ziniarastis-8-priedas', vert: 'vertikalusis-planas', land: 'sutvarkymo-planas', tep: 'rodikliai', text: 'aiskinamasis', site: 'sklypo-planas', plan: 'planas', elev: 'fasadas', persp: 'pjuvio-perspektyva' };
       const used = new Set();
       for (const x of L.pages) {
         const k = want[x.kind]; if (!k || used.has(k)) continue; used.add(k);
@@ -125,7 +137,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
   await b.close(); srv.close();
 
   const pass = R.filter((x) => x.pass).length;
-  const r0 = R[0];
+  const r0 = R.find((x) => x.id === 'mansarda-130') || R[0];
   const md = [`# „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra`, '',
     `Sugeneruota: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · \`node tests/pp-paketas.js\` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).`, '',
     `**Rezultatas: ${pass}/${R.length} šablonų be klaidų${errs.length ? `, konsolės klaidų ${errs.length}` : ', konsolės klaidų 0'}.**`, '',
@@ -144,10 +156,14 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     'Būsena: **yra** – sugeneruota iš modelio; **dalinai** – sugeneruota, bet reikia architekto duomenų; **trūksta** – pridedama atskirai. Punktų redakcija – patikrinti.', '',
     '| Punktas | Sudėtis | Būsena | Lapai | Pastaba |', '|---|---|---|---|---|',
     ...r0.annex.map((a) => `| ${a.pt} | ${a.name} | ${a.st === 'yra' ? a.st : '**' + a.st + '**'} | ${a.ref.join(', ') || '—'} | ${a.why || ''} |`), '',
+    '## PP spragų uždarymas: ašys, vertikalusis ir sutvarkymo planai, žemė fasaduose', '',
+    '| Šablonas | Sklypas (bandymui) | Ašys planuose (x×y) | Vertikalusis planas | Vid. žemė fasaduose, cm nuo ±0,000 | Patikra |', '|---|---|---|---|---|---|',
+    ...R.map((x) => `| ${x.id} | ${x.siteCfg ? Object.entries(x.siteCfg).map(([k, v]) => k + ' ' + v).join(', ') : 'lygus'} | ${x.axes} | ${x.vert} | ${x.gMean} | ${x.drawnOk ? 'OK' : '**NE** ' + JSON.stringify(x.drawn)} |`), '',
+    'Ašys – išorinių ir ilgesnių nei 3 m vidaus sienų ašys (burbulai 1, 2… / A, B… abiejose pusėse, tarpašiai – grandine). Vertikaliajame plane – projektinės (juoda) ir esamos (pilka) žemės žymės, esamo reljefo horizontalės, nuolydžiai nuo pastato, atraminės sienutės, ±0,000 = absoliutinis aukštis (kai įvestas `p.site.z0`). Fasaduose – projektinis (ištisinė) ir esamas (punktyras) žemės paviršius prie fasado, vidutinė statinio zonos žemės žymė su LAS-07 altitudė.', '',
     '## Sudėtis pagal STR 1.04.04:2017 8 priedą (patikrinti)', '',
     '- 2.1 Bendroji dalis: titulinis lapas (PP-BD-01), dokumentų sudėties žiniaraštis (PP-BD-02), bendrieji statinio rodikliai pagal 5 priedą (PP-BD-03), aiškinamasis raštas (PP-AR-xx; skyriai: bendrieji duomenys, sklypas ir reglamentas, architektūra, konstrukcijos, inžinerija, energinis naudingumas, gaisrinė sauga, prieinamumas, visuomenės sveikata, sklypo sutvarkymas, ką dar turi atlikti architektas). Punktų 2.1.3.1–14 numeracija – **patikrinti**.',
-    '- 2.2 Sklypas: sklypo planas M 1:500 (didesniam – 1:1000) su ribomis ir taškų numeriais, šiaurės rodykle, atstumais nuo labiausiai išsikišusių sienų iki kiekvienos ribos, statybos linija, dangomis, želdiniais, automobilių vietomis (P), žemės paviršiaus žymėmis ir ±0,000, gatvės puse, užstatymo rodiklių lentele. Vertikalusis ir sutvarkymo planai sujungti su sklypo planu (8 priedo 4 p. – mažiems projektams, **patikrinti**). Situacijos schema (M 1:1000–1:20 000) **negeneruojama** – žiniaraštyje „trūksta“.',
-    '- 2.3 Architektūra: aukštų planai M 1:100 (netelpa – 1:200) su ašimis, matmenimis, pjūvių žymomis ir vektorine patalpų eksplikacija (Nr., pavadinimas, paskirtis, plotas); stogo planas; 4 spalvoti fasadai su apdailos medžiagomis ir spalvomis (spalvų pavyzdžiai, kodai), ±0,000 ir vidutine statinio zonos žemės altitude; pjūviai; pjūvio perspektyva; 3 vizualizacijos (gatvės pusė, kiemas, iš viršaus).',
+    '- 2.2 Sklypas: sklypo planas M 1:500 (didesniam – 1:1000) su ribomis ir taškų numeriais, šiaurės rodykle, atstumais nuo labiausiai išsikišusių sienų iki kiekvienos ribos, statybos linija, dangomis, želdiniais, automobilių vietomis (P), žemės paviršiaus žymėmis ir ±0,000, gatvės puse, užstatymo rodiklių lentele. Vertikalusis planas (PP-SP-02, M 1:200–1:1000) ir sklypo sutvarkymo planas (PP-SP-03, M 1:200–1:500) – atskiri lapai. Situacijos schema (M 1:1000–1:20 000) **negeneruojama** – žiniaraštyje „trūksta“.',
+    '- 2.3 Architektūra: aukštų planai M 1:100 (netelpa – 1:200) su ašimis, matmenimis, pjūvių žymomis ir vektorine patalpų eksplikacija (Nr., pavadinimas, paskirtis, plotas); stogo planas; 4 spalvoti fasadai su apdailos medžiagomis ir spalvomis (spalvų pavyzdžiai, kodai), ±0,000, esamu (punktyras) ir projektiniu žemės paviršiumi bei vidutine statinio zonos žemės altitude; pjūviai; pjūvio perspektyva; 3 vizualizacijos (gatvės pusė, kiemas, iš viršaus).',
     '- Absoliutūs aukščiai LAS-07: modelis jų neturi, kol nėra įvesto ±0,000 aukščio (`p.site.z0`); tada rašoma „±0,000 = … m LAS-07“, kitaip – santykinės žymės ir „pagal topografinę nuotrauką (patikrinti)“.', '',
     '## Ką dar turi atlikti architektas (to programa nedaro)', '',
     '1. **Parašas ir atsakomybė:** peržiūrėti visus sprendinius, pataisyti, pasirašyti kaip projekto vadovas (kvalifikacinis atestatas, civilinės atsakomybės draudimas) ir įkelti į IS „Infostatyba“. Spaude ir tituliniame lape PV / architekto laukai palikti tušti.',

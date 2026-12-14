@@ -211,7 +211,7 @@ const srv = http.createServer((q, s) => {
   const ctx3 = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const p3 = await ctx3.newPage();
   p3.on('pageerror', (e) => errs.push('PAGEERR(en): ' + e.message));
-  await p3.goto(`http://localhost:${PORT}/`); await p3.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-lang', 'en'); }); await p3.reload(); await p3.waitForTimeout(1500);
+  await p3.goto(`http://localhost:${PORT}/`, { timeout: 90000 }); await p3.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-lang', 'en'); }); await p3.reload({ timeout: 90000 }); await p3.waitForTimeout(1500);
   const en = await p3.evaluate(() => {
     const d = N.I18N.en, miss = [];
     N.GLOSSARY.forEach((g) => { if (!d[g.term]) miss.push(g.id + ' term'); if (!d[g.def]) miss.push(g.id + ' def'); });

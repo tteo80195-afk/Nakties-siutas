@@ -493,6 +493,9 @@
       frame();
       if (extra) extra(r);
       pg.stamp();
+      // testams: santrauka, kas nubraižyta (ašys, žymės, žemės profilis)
+      const I = r.info || {};
+      pages[pages.length - 1].info = { axes: I.axes || null, spots: I.spots, contours: I.contours, zones: I.zones ? Object.keys(I.zones).length : undefined, gMean: I.gMean != null ? Math.round(I.gMean * 10) / 10 : undefined };
       return r;
     }
 
@@ -826,7 +829,7 @@
 
     const n = doc.internal.getNumberOfPages();
     for (let i = 1; i <= n; i++) { doc.setPage(i); setF(2.2, false, MUT); T(`${i} / ${n}`, 410, 293, { align: 'right' }); }
-    PP.last = { pages: pages.map((g) => ({ num: g.num, title: g.title, kind: g.kind, page: g.page, scale: g.scale })), n, tep: tep.map((r) => ({ key: r.key, label: r.label, unit: r.unit, value: r.value, txt: r.txt, src: r.src })), findings: printed, regCount: regF.length, annex, ms: Math.round(performance.now() - t0), rendersMs: Math.round(tR - t0), shots: shots.length };
+    PP.last = { pages: pages.map((g) => ({ num: g.num, title: g.title, kind: g.kind, page: g.page, scale: g.scale, info: g.info || null })), n, tep: tep.map((r) => ({ key: r.key, label: r.label, unit: r.unit, value: r.value, txt: r.txt, src: r.src })), findings: printed, regCount: regF.length, annex, ms: Math.round(performance.now() - t0), rendersMs: Math.round(tR - t0), shots: shots.length };
     return doc.output('blob');
   };
 })();
