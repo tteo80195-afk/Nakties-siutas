@@ -3595,6 +3595,13 @@
   "Paviršius": "Surface",
   "Galima bala": "Possible pond",
   "Pataisyti: perkelti toliau": "Fix: move further away",
+  "Sodo objektai": "Garden objects",
+  "Sklypo sodo objektai": "Garden objects on the plot",
+  "Takas / danga": "Path / paving",
+  "Terasa": "Terrace",
+  "Gyvatvorė": "Hedge",
+  "Gėlynas": "Flower bed",
+  "Augalų grupė": "Plant group",
   // T34 tarpatramis (agentas S1)
   " (kita kryptimi – {l} m)": " (in the other direction – {l} m)",
   "Kolonos – {lv}": "Columns – {lv}",
