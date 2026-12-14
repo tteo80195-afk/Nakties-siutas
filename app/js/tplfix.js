@@ -116,7 +116,10 @@
             else { Object.assign(o, st); p._rev = (p._rev || 0) + 1; }
           });
           g = N.levelGeom(p, L.idx);
-        } else if (OPTIONAL.test(it.cat) || /^(dresser|shelf|bookcase)/.test(it.cat)) {
+        } else if (it.cat === 'kit-tall' && N.ITEMS['kit-base-low']) {
+          // aukšta spintelė su technika prieš langą, langas nepasislenka – vietoje jos apatinės spintelės (po langu)
+          it.cat = 'kit-base-low'; ops.push(Object.assign({ op: 'cat', to: 'kit-base-low' }, orig.get(it)));
+        } else if (OPTIONAL.test(it.cat) || /^(dresser|shelf|bookcase|wardrobe|hall-wardrobe)/.test(it.cat)) {
           p.items.splice(p.items.indexOf(it), 1); ops.push(Object.assign({ op: 'del' }, orig.get(it)));
         }
       });

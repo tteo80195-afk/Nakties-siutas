@@ -871,7 +871,7 @@
         if (this.dirty) this._applyWalkCam();
       }
       if (this._pbrV !== PBR_V) { this._pbrV = PBR_V; this.dirty = true; } // a-pbr.js: baigta foninė tekstūra
-      if (!this.dirty || this._compiling) return; // a-pbr.js: kol kompiliuojama – paliekamas ankstesnis kadras
+      if (!this.dirty || this._compiling || this._hold) return; // a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
       this.dirty = false;
       if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
       this.sky.position.copy(this.cam.position);
@@ -1238,6 +1238,7 @@
     /** Kaupiamasis atvaizdavimas iš dabartinės kameros. o: {w,h,frames,preset,ao,vignette,quality,onProgress,signal}. Grąžina JPEG dataURL. */
     async renderPhoto(o = {}) {
       if (this._busy) throw new Error('busy');
+      if (o.scan !== false && typeof scanPBR === 'function') { try { await scanPBR(); } catch (e) {} }
       const r = this.renderer;
       const maxT = Math.min(r.capabilities.maxTextureSize || 4096, 8192);
       const W = Math.min(Math.round(o.w || 1920), maxT), H = Math.min(Math.round(o.h || 1080), maxT);
@@ -1395,6 +1396,8 @@
       if (this._busy) throw new Error('busy');
       if (!this.canPathTrace()) throw new Error('nopt');
       const PT = await N.View3D.loadPathTracer();
+      // skenuotos PBR medžiagos (ambientCG) – įkeliamos tik dabar (a-scan.js)
+      if (o.scan !== false && typeof scanPBR === 'function') { try { await scanPBR(); } catch (e) {} }
       const r = this.renderer;
       const W = Math.round(o.w || 1920), H = Math.round(o.h || 1080);
       const maxS = o.maxSamples || 400, maxT = (o.maxSeconds || 180) * 1000;
@@ -1546,7 +1549,8 @@
         pt.dynamicLowRes = false;
         pt.rasterizeSceneCallback = () => {};
         pt.renderDelay = 0; pt.minSamples = 0; pt.fadeDuration = 0;
-        pt.textureSize.set(512, 512);
+        // skenuotos tekstūros 1024 px – dideliam kadrui tokios ir PT tekstūrų atlase
+        pt.textureSize.set(W * H >= 1e6 ? 1024 : 512, W * H >= 1e6 ? 1024 : 512);
         pt.bounces = walk ? 6 : 4;
         pt.transmissiveBounces = 6;
         pt.filterGlossyFactor = 0.4;

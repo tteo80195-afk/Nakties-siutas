@@ -6577,7 +6577,7 @@
         if (this.dirty) this._applyWalkCam();
       }
       if (this._pbrV !== PBR_V) { this._pbrV = PBR_V; this.dirty = true; } // a-pbr.js: baigta foninė tekstūra
-      if (!this.dirty || this._compiling) return; // a-pbr.js: kol kompiliuojama – paliekamas ankstesnis kadras
+      if (!this.dirty || this._compiling || this._hold) return; // a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
       this.dirty = false;
       if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
       this.sky.position.copy(this.cam.position);

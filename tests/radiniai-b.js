@@ -20,6 +20,10 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
     const p = N.normalize(N.TEMPLATES.find((t) => t.id === 'seimos-100').build());
     r.before = N.Norms.check(p).filter((x) => x.code === 'lux').length; // be sugeneruotų planų – nerodoma
     p.eng = N.Eng.generate(p); p._rev = 1;
+    // automatinis išdėstymas jau gali atitikti normą – svetainės šviestuvus sąmoningai susilpniname (200 lm)
+    const liv = p.rooms.find((r) => r.type === 'living');
+    (p.eng.elec || []).filter((q) => q.room === liv.id && ['light', 'pendant', 'spot', 'strip', 'lwall'].includes(q.t)).forEach((q) => { q.lm = 200; });
+    p._rev = 2;
     const dark = N.Eng.lux(p, p.eng).filter((x) => !x.ok);
     const f = N.Norms.check(p).filter((x) => x.code === 'lux');
     r.dark = dark.length; r.found = f.length; r.sev = f.map((x) => x.severity); r.title = f[0] && f[0].title; r.text = f[0] && f[0].text; r.fx = f[0] && f[0].fx;

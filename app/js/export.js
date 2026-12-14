@@ -151,6 +151,7 @@
       { label: 'Vaizdas iš pietryčių', dt: -Math.PI / 2, phi: 1.12 },
       { label: 'Vaizdas iš viršaus', dt: Math.PI / 4, phi: 0.62 },
     ];
+    v3._hold = true; // tarp vaizdų pagrindinis 3D langas nepiešiamas
     try {
       if (!walk && v3.fitView) v3.fitView();
       const th0 = o ? o.theta : 0;
@@ -179,6 +180,7 @@
         if (j) res.push(Object.assign(j, { label: vw.label }));
       }
     } finally {
+      v3._hold = false;
       if (saved && o) { o.theta = saved.theta; o.phi = saved.phi; o.radius = saved.radius; if (saved.target) o.target.copy(saved.target); v3._applyOrbit && v3._applyOrbit(); v3.dirty = true; }
     }
     galleryTune = { frames, k: W / 1500, shadow }; // tie patys nustatymai pjūvio perspektyvai

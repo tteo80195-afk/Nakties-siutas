@@ -184,7 +184,7 @@ const SHOTS = ['seimos-100', 'erdvus-120', 'su-rusiu', 'dvibutis', 'mini-barn-60
     const r = p.rooms.find((q) => N.Kitchen.eligible(p, q)); N.Kitchen.generate(p, r, { auto: true });
     const sh = N.Drawings.sheetSVG(p, 'int', r.id);
     const txt = [...sh.svg.matchAll(/>(\d{3,4})</g)].map((m) => m[1]);
-    const ws = p.items.filter((i) => i.kg === r.id && i.km !== 'top' && i.km !== 'stool' && i.km !== 'filler').map((i) => String(Math.round(N.itemDims(i).w * 10)));
+    const ws = p.items.filter((i) => i.kg === r.id && i.km !== 'top' && i.km !== 'stool' && i.km !== 'filler' && N.itemDims(i).w >= 40).map((i) => String(Math.round(N.itemDims(i).w * 10))); // 30 cm moduliui užrašo grandinėje gali nelikti vietos
     return { len: sh.svg.length, miss: [...new Set(ws)].filter((w) => !txt.includes(w)) };
   });
   ok(el.len > 1000 && !el.miss.length, 'išklotinėse moduliai su pločių matmenimis' + (el.miss.length ? ' – trūksta ' + el.miss.join(', ') : ''));

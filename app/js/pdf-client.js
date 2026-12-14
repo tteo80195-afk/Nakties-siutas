@@ -52,6 +52,7 @@
     const wasWalk = v3.mode === 'walk';
     const savedO = ob ? { theta: ob.theta, phi: ob.phi, radius: ob.radius, target: ob.target && ob.target.clone ? ob.target.clone() : null } : null;
     const savedW = v3.walk ? Object.assign({}, v3.walk, { keys: undefined }) : null;
+    v3._hold = true; // tarp vaizdų pagrindinis 3D langas nepiešiamas (programiniame WebGL kiekvienas kadras – sekundės)
     try {
       // išorė: vaizdas iš pietvakarių (diena) ir šiek tiek pasuktas (auksinė valanda)
       if (wasWalk) v3.setMode('orbit');
@@ -114,6 +115,7 @@
         if (res.living) res.living.room = pick.name || (N.ROOM_TYPES[pick.type] || {}).name || '';
       }
     } finally {
+      v3._hold = false;
       if (wasWalk && savedW) { Object.assign(v3.walk, savedW, { keys: v3.walk.keys }); v3.setMode('walk'); v3._applyWalkCam && v3._applyWalkCam(); }
       else { if (v3.mode === 'walk') v3.setMode('orbit'); if (savedO && ob) { ob.theta = savedO.theta; ob.phi = savedO.phi; ob.radius = savedO.radius; if (savedO.target) ob.target.copy(savedO.target); v3._applyOrbit && v3._applyOrbit(); } }
       v3.dirty = true;
