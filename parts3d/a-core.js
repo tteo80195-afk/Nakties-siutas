@@ -51,6 +51,8 @@
   function tileKey(mat) { const d = tileDims(mat); return (d ? (d[0] === d[1] ? String(d[0]) : d[0] + 'x' + d[1]) : String(mat.tile || '')) + (matHook('keyExtra', mat) || ''); }
   /** E7 kabliukas: N.Core.materials.<fn>(N.MAT objektas) – medžiagos raštas / mastelis / rinkinys; be medžiagų modulio – undefined (senas elgesys). */
   function matHook(fn, mat) { const M = N.Core && N.Core.materials; return M && M[fn] && mat ? M[fn](mat) : undefined; }
+  /** Procedūrinės tekstūros pakartojimas m iš medžiagos įrašo (E7, pbr.realSize be skenuoto rinkinio) arba def. */
+  function procWorld(mat, def) { const mm = matHook('procWorldMM', mat); return mm ? mm / 1000 : def; }
   /** Lentos / dailylentės plotis mm iš medžiagos rašto (E7) arba 0. */
   function boardMM(mat) { return matHook('boardMM', mat) || 0; }
   /** Plytelių skaičius tekstūroje [u, v]: n išilgai trumpesnės kraštinės, pasaulio dydis apytiksliai kvadratas. */
@@ -325,7 +327,7 @@
   function getTexture(mat) {
     const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + '|' + (mat.group === 'wall' ? mat.id : '');
     if (TEX_CACHE.has(key)) return TEX_CACHE.get(key);
-    const pb = typeof pbrSet === 'function' && !(mat.group === 'wall' && mat.tex === 'panel') ? pbrSet(mat) : null; // a-pbr.js
+    const pb = typeof pbrSet === 'function' && !(mat.group === 'wall' && mat.tex === 'panel' && !matHook('scanOf', mat)) ? pbrSet(mat) : null; // a-pbr.js; tapetai – tik su skenuotu rinkiniu (E7)
     if (pb) { TEX_CACHE.set(key, pb.map); return pb.map; }
     const S = mat.tex === 'grass' || mat.tex === 'gravel' || mat.tex === 'carpet' ? 512 : 512;
     const c = makeCanvas(S);

@@ -108,6 +108,10 @@
   /** Eglutės lenta [plotis, ilgis] mm (a-pbr.js herring) arba undefined. */
   const herringOfRec = (r) => (r && r.pattern && r.pattern.type === 'herringbone' && r.pattern.w && r.pattern.h && r.pbr.tex === 'herring' ? [r.pattern.w, r.pattern.h] : null);
   const herringMM = (m) => herringOfRec(recOfMat(m)) || undefined;
+  /** Medžiagos raštas (kopija) atvaizdavimui (a-pbr.js: skalūnas, plokštės, falcai) arba undefined. */
+  const patternOf = (m) => { const r = recOfMat(m); return r && r.pattern ? Object.assign({}, r.pattern) : undefined; };
+  /** Procedūrinės tekstūros pakartojimas mm (pbr.realSize, kai skenuoto rinkinio nėra) arba undefined. */
+  const procWorldMM = (m) => { const r = recOfMat(m); return r && !r.pbr.set && r.pbr.realSize ? r.pbr.realSize[0] : undefined; };
   /** Skenuotas rinkinys: undefined – įrašo nėra (a-scan.js SCAN_PBR), null – tik procedūrinė, {set, tiles} arba {set, wx, wy, rot} (m). */
   function scanOf(m) {
     const r = recOfMat(m);
@@ -124,8 +128,11 @@
     const j = jm != null && jm !== (m.tex === 'marble' ? 2 : 3) ? 'j' + jm : '';
     const r = recOfMat(m);
     if (!r) return j;
-    const bw = boardOfRec(r), hb = herringOfRec(r);
-    return (bw ? 'b' + bw : '') + (hb ? 'h' + hb[0] + 'x' + hb[1] : '') + j + (r.pbr.set !== (DEFAULT_SET[r.pbr.tex] || null) ? '@' + (r.pbr.set || '-') : '');
+    const bw = boardOfRec(r), hb = herringOfRec(r), P = r.pattern, tx = r.pbr.tex;
+    const pt = P && (tx === 'stone' || tx === 'panel') && (P.type === 'tiles' || P.type === 'panels') && P.w && P.h ? 'p' + P.w + 'x' + P.h + 'j' + (P.joint != null ? P.joint : 3) : '';
+    const sm = P && tx === 'seam' && P.type === 'seam' && P.w && P.w !== 500 ? 's' + P.w : '';
+    const pw = procWorldMM(m) ? 'r' + procWorldMM(m) : '';
+    return (bw ? 'b' + bw : '') + (hb ? 'h' + hb[0] + 'x' + hb[1] : '') + j + pt + sm + pw + (r.pbr.set !== (DEFAULT_SET[r.pbr.tex] || null) ? '@' + (r.pbr.set || '-') : '');
   }
 
   /* ================= Statyba ir kaina ================= */
@@ -304,7 +311,7 @@
   C.materials = {
     count: D.materials.length, sets: D.sets, rules: RULES,
     all, get, ofLegacy, legacyOf, forSlot, slots: slotList, roles, coverage,
-    pbr, tileMM, boardMM, jointMM, herringMM, scanOf, keyExtra,
+    pbr, tileMM, boardMM, jointMM, herringMM, patternOf, procWorldMM, scanOf, keyExtra,
     build, pricePerM2, priceLines, layers, checkAssembly, assemblyFacts,
     palettes, palette, paletteForStyle, paletteForPack, resolve, styleOf, packOf,
     facade, product,

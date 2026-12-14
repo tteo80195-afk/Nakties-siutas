@@ -88,6 +88,7 @@ function patternOf(m) {
   const td = tileDimsCm(m);
   if (td) return { type: 'tiles', w: Math.round(td[0] * 100) / 10, h: Math.round(td[1] * 100) / 10, joint: m.tex === 'marble' ? 2 : 3 };
   if (WOOD_TEX.has(m.tex)) return boardsOf(m);
+  if (m.tex === 'panel' && m.group === 'facade' && m.price === 'FAS-04') return { type: 'panels', w: 1200, h: 2500, joint: 8 }; // fibrocementas – kaip MAT-FIBRE-GREY
   if (m.tex === 'brick') return { type: 'bricks' };
   if (m.tex === 'rooftile') return { type: 'rooftiles' };
   if (m.tex === 'seam') return { type: m.price === 'STD-03' ? 'seam' : 'corrugated', w: m.price === 'STD-03' ? 500 : 250 };
@@ -166,8 +167,9 @@ function fromShop(m, r, P) {
     rec.pattern = { type: 'boards', w: r.d, h: r.w }; // lentelėje: ilgis × plotis
     rec.pbr = Object.assign({}, rec.pbr, { set: 'WoodFloor051', realSize: SETS.WoodFloor051.realSize, fit: 'pattern' });
   } else {
-    rec.pattern = null; // dažai – procedūrinė (kaip MAT-PAINT-*), tapetai – procedūrinė „panel“ (CC0 tapetų rinkinio nėra)
-    rec.pbr = Object.assign({}, rec.pbr, { set: null, realSize: rec.pbr.tex === 'plaster' ? [1000, 1000] : null, fit: 'real' });
+    rec.pattern = null;
+    if (kind === 'wallpaper') rec.pbr = Object.assign({}, rec.pbr, { set: 'Wallpaper001A', realSize: SETS.Wallpaper001A.realSize, fit: 'real' }); // struktūrinis (woodchip) tapetas, spalva – iš lentelės
+    else rec.pbr = Object.assign({}, rec.pbr, { set: null, realSize: [1000, 1000], fit: 'real' }); // dažai – procedūrinė, kaip MAT-PAINT-*
   }
   rec.source = rec.pbr.set ? { license: 'CC0', name: 'ambientCG ' + rec.pbr.set, url: SETS[rec.pbr.set].url } : { license: 'own', name: 'Procedūrinė tekstūra (parts3d/a-pbr.js) – ' + rec.pbr.tex };
   rec.hatch = kind === 'tiles' ? 'tile' : kind === 'boards' ? 'wood' : 'none';

@@ -1,15 +1,126 @@
 {
- "note": "Skenuoti PBR rinkiniai app/assets/pbr/<id>_{color,normal,rough}.jpg (ambientCG, CC0, 1K; docs/licencijos.md). realSize – ambientCG nurodyti tikri matmenys, mm. strips – lentų / dailylenčių skaičius per tekstūros aukštį (lentos išilgai u): taikant raštą „boards“ / „siding“ pakartojimas = strips × lentos plotis. tiles – plytelės sudedamos katalogo dydžiu (a-scan.js scanTiles). defaultFor – kuriam procedūrinės tekstūros raktui (N.MAT tex) rinkinys naudojamas, kai medžiaga kitaip nenurodo (buvęs a-scan.js SCAN_PBR).",
+ "note": "Skenuoti PBR rinkiniai app/assets/pbr/<id>_{color,normal,rough}.jpg (ambientCG, CC0, 1K; docs/licencijos.md). realSize – ambientCG nurodyti tikri matmenys, mm. strips – lentų / dailylenčių skaičius per tekstūros aukštį (lentos išilgai u): taikant raštą „boards“ / „siding“ pakartojimas = strips × lentos plotis. tiles – plytelės sudedamos katalogo dydžiu (a-scan.js scanTiles). defaultFor – kuriam procedūrinės tekstūros raktui (N.MAT tex) rinkinys naudojamas, kai medžiaga kitaip nenurodo (buvęs a-scan.js SCAN_PBR). realSize be skenuoto rinkinio (procedūrinė, set: null) – procedūrinės tekstūros pakartojimas (a-pbr.js).",
  "sets": {
-  "Plaster001": { "realSize": [2000, 2000], "license": "CC0", "url": "https://ambientcg.com/view?id=Plaster001", "defaultFor": ["plaster"] },
-  "Concrete034": { "realSize": [1100, 550], "license": "CC0", "url": "https://ambientcg.com/view?id=Concrete034", "defaultFor": ["concrete"] },
-  "Bricks105": { "realSize": [2400, 1200], "license": "CC0", "url": "https://ambientcg.com/view?id=Bricks105", "defaultFor": ["brick"] },
-  "RoofingTiles014A": { "realSize": [2900, 2900], "license": "CC0", "url": "https://ambientcg.com/view?id=RoofingTiles014A", "defaultFor": ["rooftile"] },
-  "CorrugatedSteel007A": { "realSize": [1000, 1000], "license": "CC0", "url": "https://ambientcg.com/view?id=CorrugatedSteel007A", "defaultFor": ["seam"] },
-  "WoodSiding008": { "realSize": [1200, 1200], "strips": 24, "license": "CC0", "url": "https://ambientcg.com/view?id=WoodSiding008", "defaultFor": ["sidingH", "sidingV"] },
-  "WoodFloor051": { "realSize": [1800, 1800], "strips": 24, "license": "CC0", "url": "https://ambientcg.com/view?id=WoodFloor051", "defaultFor": ["wood"] },
-  "Tiles107": { "realSize": null, "tiles": true, "license": "CC0", "url": "https://ambientcg.com/view?id=Tiles107", "defaultFor": ["tile"] },
-  "PavingStones128": { "realSize": [3500, 3500], "license": "CC0", "url": "https://ambientcg.com/view?id=PavingStones128", "defaultFor": ["paving"] },
-  "Grass004": { "realSize": [1400, 1400], "license": "CC0", "url": "https://ambientcg.com/view?id=Grass004", "defaultFor": ["grass"] }
+  "Plaster001": {
+   "realSize": [
+    2000,
+    2000
+   ],
+   "license": "CC0",
+   "url": "https://ambientcg.com/view?id=Plaster001",
+   "defaultFor": [
+    "plaster"
+   ]
+  },
+  "Concrete034": {
+   "realSize": [
+    1100,
+    550
+   ],
+   "license": "CC0",
+   "url": "https://ambientcg.com/view?id=Concrete034",
+   "defaultFor": [
+    "concrete"
+   ]
+  },
+  "Bricks105": {
+   "realSize": [
+    2400,
+    1200
+   ],
+   "license": "CC0",
+   "url": "https://ambientcg.com/view?id=Bricks105",
+   "defaultFor": [
+    "brick"
+   ]
+  },
+  "RoofingTiles014A": {
+   "realSize": [
+    2900,
+    2900
+   ],
+   "license": "CC0",
+   "url": "https://ambientcg.com/view?id=RoofingTiles014A",
+   "defaultFor": [
+    "rooftile"
+   ]
+  },
+  "CorrugatedSteel007A": {
+   "realSize": [
+    1000,
+    1000
+   ],
+   "license": "CC0",
+   "url": "https://ambientcg.com/view?id=CorrugatedSteel007A",
+   "defaultFor": [
+    "seam"
+   ]
+  },
+  "WoodSiding008": {
+   "realSize": [
+    1200,
+    1200
+   ],
+   "strips": 24,
+   "license": "CC0",
+   "url": "https://ambientcg.com/view?id=WoodSiding008",
+   "defaultFor": [
+    "sidingH",
+    "sidingV"
+   ]
+  },
+  "WoodFloor051": {
+   "realSize": [
+    1800,
+    1800
+   ],
+   "strips": 24,
+   "license": "CC0",
+   "url": "https://ambientcg.com/view?id=WoodFloor051",
+   "defaultFor": [
+    "wood"
+   ]
+  },
+  "Tiles107": {
+   "realSize": null,
+   "tiles": true,
+   "license": "CC0",
+   "url": "https://ambientcg.com/view?id=Tiles107",
+   "defaultFor": [
+    "tile"
+   ]
+  },
+  "PavingStones128": {
+   "realSize": [
+    3500,
+    3500
+   ],
+   "license": "CC0",
+   "url": "https://ambientcg.com/view?id=PavingStones128",
+   "defaultFor": [
+    "paving"
+   ]
+  },
+  "Grass004": {
+   "realSize": [
+    1400,
+    1400
+   ],
+   "license": "CC0",
+   "url": "https://ambientcg.com/view?id=Grass004",
+   "defaultFor": [
+    "grass"
+   ]
+  },
+  "Wallpaper001A": {
+   "realSize": [
+    1000,
+    1000
+   ],
+   "license": "CC0",
+   "url": "https://ambientcg.com/view?id=Wallpaper001A",
+   "defaultFor": [],
+   "note": "tikras dydis ambientCG nenurodytas – 1 × 1 m prielaida, tikslinama"
+  }
  }
 }

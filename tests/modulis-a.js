@@ -275,6 +275,54 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
       r.kitchen.pov = { [top.key]: { x: sink.x, y: sink.y } }; p._rev++;
       const pos = viol(p, r, 'R-KIT-WET-SOCKET').length > 0;
       rec('R-KIT-WET-SOCKET', neg, pos, fixIt(p, r, 'R-KIT-WET-SOCKET'), r.kitchen.pov); }
+    // R-KIT-PASSAGE: baldas prieš spinteles (< 120 cm)
+    { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-PASSAGE').length;
+      const base = p.items.find((it) => it.kg === r.id && it.km === 'base');
+      const a = ((base.rot || 0) * Math.PI) / 180, f = [-Math.sin(a), Math.cos(a)];
+      p.items.push({ id: 'blk-pass', level: r.level, cat: 'armchair', x: Math.round(base.x + f[0] * 110), y: Math.round(base.y + f[1] * 110), rot: 0 }); p._rev++;
+      const pos = viol(p, r, 'R-KIT-PASSAGE').length > 0;
+      rec('R-KIT-PASSAGE', neg, pos, fixIt(p, r, 'R-KIT-PASSAGE')); }
+    // R-KIT-BETWEEN: sala pastumta prie sienos eilės
+    { const { p, r } = fresh('erdvus-120', 'island'); const neg = !viol(p, r, 'R-KIT-BETWEEN').length;
+      const isl = p.items.filter((it) => it.kg === r.id && it.kr === 'i');
+      const a = ((isl[0].rot || 0) * Math.PI) / 180, f = [-Math.sin(a), Math.cos(a)];
+      isl.forEach((it) => { it.x += f[0] * 15; it.y += f[1] * 15; }); p._rev++; // salos fasadas – nuo sienos, todėl nugara artėja prie sienos eilės
+      const pos = viol(p, r, 'R-KIT-BETWEEN').length > 0;
+      rec('R-KIT-BETWEEN', neg, pos, fixIt(p, r, 'R-KIT-BETWEEN'), I.kitchenFacts({ p, r }).betweenMin); }
+    // R-KIT-SINK-SIDE: plautuvė tarp aukštos spintos ir kaitlentės
+    { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-SINK-SIDE').length;
+      const runs = JSON.parse(JSON.stringify(r.kitchen.runs)); const ri = idxOf(r, (e) => MOD(e.c).km === 'sink').ri;
+      let seq = runs[ri].seq;
+      const take = (pred) => { const i = seq.findIndex(pred); const e = seq[i]; seq = seq.slice(0, i).concat(seq.slice(i + 1)); return e; };
+      const T = take((e) => MOD(e.c).sub === 'fridge'), S = take((e) => MOD(e.c).km === 'sink'), H = take((e) => MOD(e.c).km === 'hob');
+      runs[ri].seq = [T, S, H].concat(seq);
+      K.rebuild(p, r, runs); p._rev++;
+      const pos = viol(p, r, 'R-KIT-SINK-SIDE').length > 0;
+      rec('R-KIT-SINK-SIDE', neg, pos, fixIt(p, r, 'R-KIT-SINK-SIDE'), I.kitchenFacts({ p, r }).sinkSide); }
+    // R-KIT-SINK-DRAIN: plautuvė nustumta į tolimesnį eilės galą; riba – tarp buvusio ir naujo atstumo (taisyklės parametras laikinai)
+    { const { p, r } = fresh('seimos-100', 'line'); const R0 = Rules.byId('R-KIT-SINK-DRAIN'), max0 = R0.params.max;
+      const d0 = I.kitchenFacts({ p, r }).sinkDrain;
+      const runs = JSON.parse(JSON.stringify(r.kitchen.runs)); const S = idxOf(r, (e) => MOD(e.c).km === 'sink');
+      let far = null;
+      for (const to of [0, runs[S.ri].seq.length - 1]) { const R2 = JSON.parse(JSON.stringify(runs)); R2[S.ri].seq = Runs.move(R2[S.ri].seq, S.i, to); const res = K.plan(p, r, { useSeq: true, runs: R2 }); if (!res.items) continue; const d = I.withState(p, r, res, () => I.kitchenFacts({ p, r }).sinkDrain); if (!far || d > far.d) far = { d, R2 }; }
+      R0.params.max = Math.round((d0 + far.d) / 2);
+      const neg = !viol(p, r, 'R-KIT-SINK-DRAIN').length;
+      K.rebuild(p, r, far.R2); p._rev++;
+      const pos = viol(p, r, 'R-KIT-SINK-DRAIN').length > 0;
+      const fx = fixIt(p, r, 'R-KIT-SINK-DRAIN');
+      R0.params.max = max0;
+      rec('R-KIT-SINK-DRAIN', neg, pos, fx, { d0, far: far.d, limit: Math.round((d0 + far.d) / 2) }); }
+    // R-KIT-HOB-HOOD: gartraukis pašalintas
+    { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-HOB-HOOD').length;
+      p.items = p.items.filter((it) => !(it.kg === r.id && it.km === 'hood')); p._rev++;
+      const pos = viol(p, r, 'R-KIT-HOB-HOOD').length > 0;
+      rec('R-KIT-HOB-HOOD', neg, pos, fixIt(p, r, 'R-KIT-HOB-HOOD')); }
+    // R-KIT-HOB-POWER: kaitlentės išvadas perkeltas 2 m
+    { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-HOB-POWER').length;
+      const q = C.Points.room(p, r).find((x) => x.t === 'ded' && x.key === 'hob');
+      r.kitchen.pov = { [q.key]: { x: q.x + 200, y: q.y } }; p._rev++;
+      const pos = viol(p, r, 'R-KIT-HOB-POWER').length > 0;
+      rec('R-KIT-HOB-POWER', neg, pos, fixIt(p, r, 'R-KIT-HOB-POWER')); }
     // R-WR-DEPTH (block) ir R-WR-RAIL – spintos konfigūracija
     { const vw = (cfg, id) => C.resolve('wardrobe', cfg).violations.filter((v) => v.id === id);
       const neg = !vw({ door: 'sliding', d: 60 }, 'R-WR-DEPTH').length && !vw({ door: 'hinged', d: 50 }, 'R-WR-DEPTH').length;
@@ -617,6 +665,14 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     await new Promise((s) => setTimeout(s, 200));
     const pb = document.getElementById('pb');
     const rulesH = !!pb.querySelector('.ma-rules'), pal = pb.querySelectorAll('[data-mapal]').length;
+    // darbo trikampis plane: kraštinių ilgiai, suma; tempiant modulį – atsinaujina (gyva patikra)
+    A.plan.render();
+    const triEl = document.querySelector('[data-kmtrisum]'), tri0 = triEl ? triEl.dataset.kmtrisum : null, triSides = document.querySelectorAll('[data-kmtri]').length;
+    const sk = p.items.find((x) => x.kg === r.id && x.km === 'sink'), ox = sk.x;
+    sk.x += 120; A.plan.render();
+    const triEl1 = document.querySelector('[data-kmtrisum]'), tri1 = triEl1 ? triEl1.dataset.kmtrisum : null;
+    sk.x = ox; A.plan.render();
+    const triUi = { tri0, tri1, triSides };
     const it = p.items.find((x) => x.kg === r.id && /^km-b\d/.test(x.cat) && N.Interior.widthOptions(p, r, x).some((o) => o.ok && !o.on));
     A.select({ kind: 'item', id: it.id });
     await new Promise((s) => setTimeout(s, 150));
@@ -698,7 +754,7 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     await new Promise((s) => setTimeout(s, 250));
     const so2 = A.selObj();
     famUi.kivik = { btn: !!kb, add: !!ka, ser: pb.querySelectorAll('[data-maser]').length, dq: so2 ? N.Core.itemQuote(p, so2) - kq0 : 0, img: !!pb.querySelector('.ma-ser img.ma-prev') };
-    return { rulesH, pal, wrBtn, modBtns, changed, sumOk, wrPanel, door, famUi };
+    return { rulesH, pal, wrBtn, modBtns, changed, sumOk, wrPanel, door, famUi, triUi };
   });
   await pg.screenshot({ path: path.join(OUT, 'modulis-a-spinta.png') });
   chk(UI.rulesH && UI.pal >= 5 && UI.wrBtn && UI.modBtns >= 3 && UI.changed && UI.sumOk && UI.wrPanel && UI.door === 'sliding', `UI: virtuvės taisyklių ženkliukai, paletės blokas (${UI.pal} paletės), „Dėti spintą“; modulio pločio mygtukai (${UI.modBtns}) – paspaudus linija persiskirsto (suma = ilgis), spintos skydelis (durys → stumdomos)`);
@@ -715,6 +771,7 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
   } catch (e) { dragInfo = e.message; }
   await pg.screenshot({ path: path.join(OUT, 'modulis-a-metod.png') });
   chk(UI.famUi.prevImg && UI.famUi.prevChanged && UI.famUi.metod && UI.famUi.strip >= 5 && UI.famUi.moved && dragOk, `UI: gyva peržiūra šeimos bloke ir daikto skydelyje (peržiūros mygtukas keičia vaizdą), METOD modulių eilė (${UI.famUi.strip} moduliai): ▶ ir tempimas perkelia modulį – ${dragInfo}`, UI.famUi);
+  chk(UI.triUi.tri0 && UI.triUi.triSides === 3 && UI.triUi.tri1 && UI.triUi.tri1 !== UI.triUi.tri0, `planas: darbo trikampis su 3 kraštinių ilgiais ir suma Σ ${UI.triUi.tri0} m; pastūmus plautuvę 1,2 m – Σ ${UI.triUi.tri1} m (piešiama kiekvieno perpiešimo metu)`, UI.triUi);
   chk(UI.famUi.kivik && UI.famUi.kivik.add && UI.famUi.kivik.ser >= 8 && UI.famUi.kivik.dq > 100 && UI.famUi.kivik.img, `UI KIVIK: šeimų blokas → „Dėti“ → konfigūratorius (${UI.famUi.kivik && UI.famUi.kivik.ser} mygtukai, peržiūra), audinys → oda: +${UI.famUi.kivik && Math.round(UI.famUi.kivik.dq)} €`, UI.famUi.kivik);
   chk(UI.famUi.vBtns >= 3 && UI.famUi.pf && UI.famUi.door2 === 'TONSTAD' && UI.famUi.dq > 1, `UI šeima: PAX → ${UI.famUi.vBtns} variantai → „Dėti“ → daikto skydelis; durys → TONSTAD, kaina +${Math.round(UI.famUi.dq)} €`);
   chk(!errs.length, 'be konsolės klaidų', errs.slice(0, 3).join(' | '));

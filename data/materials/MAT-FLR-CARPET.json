@@ -10,7 +10,10 @@
  "pbr": {
   "tex": "carpet",
   "set": null,
-  "realSize": null,
+  "realSize": [
+   500,
+   500
+  ],
   "fit": "real",
   "lod": {
    "preview": "1K",

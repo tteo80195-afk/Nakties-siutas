@@ -19,11 +19,13 @@
   </button>
   <input id="pname" class="pname" value="Mano namas" aria-label="Projekto pavadinimas" spellcheck="false">
   <ol class="steps" id="steps">
-    <li data-step="plan"><span>1</span><em>Planas</em></li>
-    <li data-step="finish"><span>2</span><em>Apdaila</em></li>
-    <li data-step="ext"><span>3</span><em>Išorė ir aplinka</em></li>
-    <li data-step="cost"><span>4</span><em>Sąmata</em></li>
-    <li data-step="build"><span>5</span><em>Statyba</em></li>
+    <li data-step="plan" data-zone="plan"><span>1</span><em>Planas</em></li>
+    <li data-step="finish" data-zone="in" class="zn" title="Vidus: apdaila, baldai, durys, inžinerija"><span>2</span><em>Vidus</em></li>
+    <li data-step="out" data-zone="out" class="zn" title="Išorė: stogas, fasadas, konstrukcija, inžinerija, energija"><span>3</span><em>Išorė</em></li>
+    <li data-step="ext" data-zone="site" class="zn" title="Aplinka: sklypas, reljefas, tvora, takai, augalai"><span>4</span><em>Aplinka</em></li>
+    <li data-step="cost" data-zone="cost"><span>5</span><em>Sąmata</em></li>
+    <li data-step="build" data-zone="build"><span>6</span><em>Statyba</em></li>
+    <li data-step="docs" data-zone="docs" title="Dokumentai: PDF, brėžiniai, statybos leidimo paketas, BIM"><span>7</span><em>Dokumentai</em></li>
   </ol>
   <div class="hr">
     <span id="saved" class="saved">Išsaugota</span>
@@ -115,6 +117,7 @@
 
 <script src="vendor/three.min.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/ui-kit.js"></script>
 <script src="js/core/structure.js"></script>
 <script src="js/core/format.js"></script>
 <script src="js/core/pricebook.js"></script>

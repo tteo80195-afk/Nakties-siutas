@@ -1921,7 +1921,8 @@
         if (d.tileh) { o.tile = Object.assign({ mat: 'tile-white-big' }, o.tile, { h: d.tileh === 'full' ? 'full' : +d.tileh }); return this.commit(); }
       }
       if (o && this.sel.kind === 'opening') {
-        if (d.wstyle) { o.style = d.wstyle; const st = N.WIN_STYLES[d.wstyle]; if (st.floor) { o.sill = 0; if (o.h < 200) o.h = 230; } return this.commit(); }
+        if (d.wstyle) { if (N.FacadeUI && !N.FacadeUI.canWinStyle(this, o, d.wstyle)) return; o.style = d.wstyle; // R-WIN-HST-WALL (block)
+ const st = N.WIN_STYLES[d.wstyle]; if (st.floor) { o.sill = 0; if (o.h < 200) o.h = 230; } return this.commit(); }
         if (d.wframe) { o.frame = d.wframe; return this.commit(); }
         if (d.wcolor) { o.color = d.wcolor; return this.commit(); }
         if (d.wpre) { const pr = N.WIN_PRESETS[+d.wpre]; Object.assign(o, { style: pr.style, w: pr.w, h: pr.h, sill: pr.sill }); this.checkWindows(); return this.commit(); }
