@@ -159,6 +159,42 @@ const LIB = `
   chk(near(t69.s0HB, t69.s0SR, 0.001) && near(t69.s1HB, t69.s1SR, 0.001) && near(t69.s1HB, t69.s1top, 0.001) && t69.s1HB > t69.s0HB + 10 && t69.height8.length === 1 && /18,5 m/.test(t69.height8[0]),
     'T69: vienšlaitis 10°, šlaito kraštinė 10° → 60° – aukštis keičiasi (5,21 → 18,46 m), abu skaičiai sutampa su stogo geometrija; „Aukštas namas“ – 18,5 m', t69);
 
+  /* ---------- TK-601: žemesnio aukšto kolona po aukštesnio aukšto sija – ne dviguba ---------- */
+  // 12 × 10 m dviaukštis be vidinių sienų: abiem perdangoms – „sija su kolonomis“ (HEB200, 2 kolonos ties x ≈ 4,07 ir 7,93 m).
+  // Rankinis: 2 kolonų vietos kiekviename aukšte → KOL-01 1 a. 2 vnt. (buvo 4: antra kolona tame pačiame taške), 2 a. 2 vnt.
+  const tk601 = await pg.evaluate(() => {
+    const p = N.newProject('TK-601');
+    p.levels = [{ idx: 0, height: 280, slab: 30 }, { idx: 1, height: 280, slab: 30 }];
+    p.rooms.push({ id: 'a', level: 0, type: 'living', name: 'A', pts: TK.R(0, 0, 1200, 1000) }, { id: 'b', level: 1, type: 'living', name: 'B', pts: TK.R(0, 0, 1200, 1000) });
+    const q = N.normalize(p), CS = N.Core.Structure;
+    for (let k = 0; k < 3; k++) { TK.bump(q); const F = N.Struct.check(q).filter((f) => f.code === 'str-span'); if (!F.length) break; CS.applyOps(q, CS.proposals(q, F[0]).find((x) => x.k === 'col').ops); }
+    TK.bump(q);
+    const kol = {}; N.estimate(q).lines.filter((l) => l.id === 'KOL-01').forEach((l) => { kol[l.level] = (kol[l.level] || 0) + l.qty; });
+    const c0 = CS.allCols(q).filter((c) => c.level === 0), uniq = new Set(c0.map((c) => Math.round(c.x) + ',' + Math.round(c.y)));
+    return { kol, n0: c0.length, uniq: uniq.size, span: N.Struct.check(q).filter((f) => f.code === 'str-span').length };
+  });
+  chk(tk601.kol[0] === 2 && tk601.kol[1] === 2 && tk601.n0 === tk601.uniq && tk601.span === 0, 'TK-601: 12 × 10 m dviaukštis, 2 × „sija su kolonomis“ – KOL-01 1 a. 2 vnt. (buvo 4 – dvi kolonos tame pačiame taške), 2 a. 2 vnt.', tk601);
+
+  /* ---------- TK-602: sijos parinkimas įvertina krovinio plotį > 5 m ---------- */
+  // T34 atvejis 16,6 × 10 m, pasiūlymas b): 2 sijos per 9,6 m, krovinio plotis 16,6 / 3 = 5,53 m > 5 m (lentelės prielaida) →
+  // reikalingas tarpatramis 9,6 × √(5,53 / 5) = 10,1 m > 9,8 m (HEB400) → HEB450 (rankinis: L = 9,8 m, Ireq(L/250) = 62 673 cm⁴ > 57 680 HEB400).
+  const tk602 = await pg.evaluate(() => {
+    const R = TK.R, p = N.newProject('TK-602');
+    [['r1', R(0, 0, 700, 420)], ['r2', R(700, 0, 1180, 420)], ['r3', R(1180, 0, 1660, 420)], ['r4', R(0, 420, 1660, 570)], ['r5', R(0, 570, 500, 1000)], ['r6', R(500, 570, 900, 1000)], ['r7', R(900, 570, 1660, 1000)]]
+      .forEach(([id, pts]) => p.rooms.push({ id, level: 0, type: 'bedroom', name: id, pts }));
+    const q = N.normalize(p), F = N.Struct.check(q).find((f) => f.code === 'str-span');
+    const pr = N.Core.Structure.proposals(q, F).find((x) => x.k === 'beam');
+    const bs = pr ? pr.ops.supports.filter((s) => s.kind === 'beam') : [];
+    // naudotojo sija HEB400 su krovinio pločiu 5,53 m – radinys „per silpnas“; su 4,5 m – ne
+    const w = N.normalize(N.newProject('w')); w.rooms.push({ id: 'a', level: 0, type: 'living', name: 'a', pts: R(0, 0, 1000, 1000) }); const ww = N.normalize(w);
+    ww.supports = [{ id: 's1', kind: 'beam', level: 0, a: [500, 0], b: [500, 1000], product: 'HEB400', slab: 'top', clear: 960, trib: 5.53 }]; TK.bump(ww);
+    const weak = N.Struct.check(ww).filter((f) => f.code === 'str-beam').length;
+    ww.supports[0].trib = 4.5; TK.bump(ww);
+    return { n: bs.length, prod: bs.map((s) => s.product), trib: bs.map((s) => s.trib), weak, weak45: N.Struct.check(ww).filter((f) => f.code === 'str-beam').length };
+  });
+  chk(tk602.n === 2 && tk602.prod.every((x) => x === 'HEB450') && tk602.trib.every((x) => Math.abs(x - 5.53) < 0.01) && tk602.weak === 1 && tk602.weak45 === 0,
+    'TK-602: T34 atvejo b) – 2 × HEB450 (buvo HEB400; krovinio plotis 5,53 m > 5 m); HEB400 su 5,53 m – „per silpnas“, su 4,5 m – ne', tk602);
+
   await b.close(); srv.close();
   const bad = out.filter((x) => !x.ok);
   out.forEach((x) => console.log((x.ok ? 'OK   ' : 'FAIL ') + x.name + (x.ok ? '' : '\n      ' + x.info)));
