@@ -1,8 +1,8 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 11:48 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 11:50 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 233 sutampa, 50 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
+**Suvestinė:** 237 sutampa, 46 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
@@ -109,8 +109,8 @@ Sugeneruota 2026-12-14 11:48 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Latakai (STD-09) | 18,8 m | 18,8 m | 0 % | sutampa | 2 × 9,4 |
 | Kraigas (STD-21) | 9,4 m | 9,4 m | 0 % | sutampa | 9,4 |
 | Vėjalentės (STD-22) | 20,51 m | 20,5 m | −0,04 % | sutampa | 4 × 4,2 / cos 35° |
-| Plokščias stogas virš 1 a. (STO-04) | 29,6 m² | 28 m² | −5,41 % | žinomas radinys TK-109 | išorės matmenimis 4,0 × 7,4 (ašimis 4 × 7 = 28) |
-| Plokščio stogo PVC membrana (STD-06) | 29,6 m² | 28 m² | −5,41 % | žinomas radinys TK-109 | = plokščio stogo plotas |
+| Plokščias stogas virš 1 a. (STO-04) | 29,6 m² | 29,6 m² | 0 % | sutampa | išorės matmenimis 4,0 × 7,4 (ašimis 4 × 7 = 28) |
+| Plokščio stogo PVC membrana (STD-06) | 29,6 m² | 29,6 m² | 0 % | sutampa | = plokščio stogo plotas |
 | Fasado tinkas (FAS-01) | 197,65 m² | 197,6 m² | −0,03 % | sutampa | 35,6 × 3,10 − 17,55 + 31,6 × 3,05 − 10,71 + frontonai 2 × 7,4 × 3,7 × tg35° / 2 |
 | Frontonai (fasado dalis virš 2 a. sienų) | 19,17 m² | 19,17 m² | −0 % | sutampa | 2 × ½ × 7,4 × 3,7 × tg 35° |
 | Cokolis (FAS-06) | 17,8 m² | 17,8 m² | 0 % | sutampa | 1 a. išorinis perimetras 35,6 × 0,5 |
@@ -128,7 +128,7 @@ Sugeneruota 2026-12-14 11:48 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Etapas: paruošiamieji, € | 7 210 € | 7 210 € | 0 % | sutampa | PAR-01…05 |
 | Etapas: pamatai, € | 7 699,57 € | 7 700,45 € | 0,01 % | sutampa | PAM-01 (40,6 m) + gilinimas 34 m × 20/130 |
 | Etapas: sienos ir perdangos, € | 18 487,86 € | 23 743,3 € | 28,43 % | žinomas radinys V2-E5 | SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01 (programa dar prideda V2-E5 perdangas: lubas po šaltu stogu 56 m² ir 1 a. dalies be 2 a. 14 m² – rankiniame jų nėra) |
-| Etapas: stogas be STK, € | 17 330,68 € | 17 239,14 € | −0,53 % | sutampa | STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06 |
+| Etapas: stogas be STK, € | 17 330,68 € | 17 421,54 € | 0,52 % | sutampa | STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06 |
 | Etapas: langai ir lauko durys, € | 10 394,03 € | 10 394,03 € | −0 % | sutampa | LAN-01 + LAN-05 + LAN-06 + DUR-02 + DUR-02 × 1,15 |
 | Etapas: vidaus apdaila be elektros ir turėklų, € | 28 003,84 € | 27 034,9 € | −3,46 % | žinomas radinys T71 | grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05 (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71) |
 | Šildomas plotas Ah | 105,41 m² | 106,26 m² | 0,81 % | sutampa | Σ grynųjų plotų |
@@ -165,7 +165,7 @@ Sugeneruota 2026-12-14 11:48 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Rūsio koridorius | 10,49 m² | 10,49 m² | 0 % | sutampa | 1,38 × 7,60 |
 | Sporto kambarys (rūsys) | 17,02 m² | 17,02 m² | 0 % | sutampa | 2,24 × 7,60 |
 | Juostiniai pamatai (PAM-01) | 18 m | 18 m | 0 % | sutampa | tik dalis be rūsio: 5 + 8 + 5 |
-| Rūsio iškasa (PAM-04) | 198,91 m³ | 179,2 m³ | −9,91 % | žinomas radinys TK-111 | 7,4 × 8,4 × 3,2 |
+| Rūsio iškasa (PAM-04) | 198,91 m³ | 198,9 m³ | −0,01 % | sutampa | 7,4 × 8,4 × 3,2 |
 | Rūsio sienos (PAM-05) | 83,5 m² | 84 m² | 0,6 % | sutampa | 30 × 2,80 − langas 0,5 |
 | Rūsio hidroizoliacija (PAM-06) | 87,98 m² | 88,5 m² | 0,59 % | sutampa | išorinis perimetras 31,6 × 2,80 − 0,5 |
 | Rūsio grindų plokštė (PAM-07) | 56 m² | 56 m² | 0 % | sutampa | 7 × 8 (ašimis) |
@@ -191,7 +191,7 @@ Sugeneruota 2026-12-14 11:48 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Sienų dažymas (SAP-02) | 338,51 m² | 338,4 m² | −0,03 % | sutampa | Σ (grynasis perimetras × aukštis − angos), be vonios |
 | Sienų plytelės (SAP-04) | 29,25 m² | 29,3 m² | 0,16 % | sutampa | vonia 11,24 × 2,80 − 2,22 |
 | Etapas: paruošiamieji, € | 7 315 € | 7 315 € | 0 % | sutampa | PAR-01…05 |
-| Etapas: pamatai ir rūsys, € | 35 993,06 € | 35 609,2 € | −1,07 % | žinomas radinys TK-111 | PAM-01 (+gilinimas) + PAM-04…07 + SIE-06 + PER-01 |
+| Etapas: pamatai ir rūsys, € | 35 993,06 € | 36 082 € | 0,25 % | sutampa | PAM-01 (+gilinimas) + PAM-04…07 + SIE-06 + PER-01 |
 | Etapas: sienos, € | 10 925,16 € | 18 129 € | 65,94 % | žinomas radinys V2-E5 | SIE-01 + SIE-05 + SIE-07 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 96 m² – V2-E5, rankiniame jos nėra) |
 | Etapas: stogas be STK, € | 23 442,65 € | 23 617,94 € | 0,75 % | sutampa | STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 |
 | Etapas: langai ir lauko durys, € | 3 936,95 € | 3 936,95 € | 0 % | sutampa | LAN-01 + LAN-06 + DUR-01 |

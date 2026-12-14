@@ -137,7 +137,7 @@ module.exports = {
     { k: 'r-m3', label: 'Rūsio koridorius', v: NET.m3.a, unit: 'm²', get: rm('m3'), f: '1,38 × 7,60' },
     { k: 'r-m4', label: 'Sporto kambarys (rūsys)', v: NET.m4.a, unit: 'm²', get: rm('m4'), f: '2,24 × 7,60' },
     { k: 'PAM-01', label: 'Juostiniai pamatai (PAM-01)', v: pam01, unit: 'm', abs: q, get: "E.lines.filter((l) => l.id === 'PAM-01' && l.mult === 1).reduce((s, l) => s + l.qty, 0)", f: 'tik dalis be rūsio: 5 + 8 + 5' },
-    { k: 'PAM-04', label: 'Rūsio iškasa (PAM-04)', v: pam04, unit: 'm³', get: "LS['found:PAM-04']", known: 'TK-111', f: '7,4 × 8,4 × 3,2' },
+    { k: 'PAM-04', label: 'Rūsio iškasa (PAM-04)', v: pam04, unit: 'm³', get: "LS['found:PAM-04']", f: '7,4 × 8,4 × 3,2' },
     { k: 'PAM-05', label: 'Rūsio sienos (PAM-05)', v: pam05, unit: 'm²', abs: q, get: "L['PAM-05']", f: '30 × 2,80 − langas 0,5' },
     { k: 'PAM-06', label: 'Rūsio hidroizoliacija (PAM-06)', v: pam06, unit: 'm²', get: "L['PAM-06']", f: 'išorinis perimetras 31,6 × 2,80 − 0,5' },
     { k: 'PAM-07', label: 'Rūsio grindų plokštė (PAM-07)', v: pam07, unit: 'm²', abs: q, get: "L['PAM-07']", f: '7 × 8 (ašimis)' },

@@ -122,6 +122,18 @@ const HELP = `
   chk(near(tk102.fasL, 45.6 * 3.05, 0.06), 'TK-102: L forma su įgaubtu kampu – FAS-01 = 45,6 × 3,05 = 139,08 m²', tk102.fasL);
   chk(near(tk102.pam06, 37.6 * 2.8) && near(tk102.pam05, 36 * 2.8), 'TK-102: rūsio hidroizoliacija PAM-06 = 37,6 × 2,8 = 105,28 m² (sienos PAM-05 ašimis 100,8)', tk102);
 
+  /* ---------- TK-109: neuždengta žemesnio aukšto dalis – išoriniais matmenimis; TK-111: rūsio iškasa – išorinio kontūro plotu ----------
+     1 a. 10 × 7 m, 2 a. 6 × 7 m virš x 400…1000: plokščias stogas nuo 1 a. išorinio paviršiaus (x = −20) iki 2 a. sienos išorinio paviršiaus
+     (x = 380), y −20…720 → 4,0 × 7,4 = 29,6 m² (ašimis 4 × 7 = 28). Rūsys 7 × 8 m (2,5 + 0,3 + 0,4 m): iškasa 7,4 × 8,4 × 3,2 = 198,91 m³. */
+  const tk109 = await pg.evaluate((HELP) => {
+    eval(HELP);
+    const e = N.estimate(mk('TK-109', [0, 1], [['a', 0, 'living', R(0, 0, 1000, 700)], ['b', 1, 'bedroom', R(400, 0, 1000, 700)]]));
+    const e2 = N.estimate(mk('TK-111', [{ idx: -1, height: 250 }, 0], [['s', -1, 'storage', R(0, 0, 700, 800)], ['a', 0, 'living', R(0, 0, 700, 800)]]));
+    return { sto04: qty(e, 'STO-04'), std06: qty(e, 'STD-06'), pam04: qty(e2, 'PAM-04', (l) => l.stage === 'found') };
+  }, HELP);
+  chk(near(tk109.sto04, 29.6) && near(tk109.std06, 29.6), 'TK-109: plokščias stogas virš 1 a. = 4,0 × 7,4 = 29,6 m² (STO-04 ir STD-06; ašimis 28)', tk109);
+  chk(near(tk109.pam04, 7.4 * 8.4 * 3.2, 0.06), 'TK-111: rūsio iškasa PAM-04 = 7,4 × 8,4 × 3,2 = 198,91 m³ (ašimis 179,2)', tk109.pam04);
+
   await b.close(); srv.close();
   chk(!errs.length, 'puslapyje be klaidų', errs.slice(0, 3));
   out.forEach((r) => console.log((r.ok ? 'OK   ' : 'KLAIDA ') + r.name + (r.info ? ' — ' + r.info : '')));

@@ -127,7 +127,9 @@
     basements.forEach((i) => {
       const a = grossArea(i), L = lvl(i), per = extLen(i);
       const lE = [{ k: 'level', li: i }], wE = [{ k: 'walls', li: i, ext: true }], hh = (L.height + L.slab) / 100;
-      add('found', 'PAM-04', +(a * ((L.height + L.slab + 40) / 100)).toFixed(1), { level: i, b: B(`rūsio plotas ${nf(a)} m² × gylis (aukštas + perdanga + 0,4 m pagrindas) ${nf((L.height + L.slab + 40) / 100)} m`, lE) });
+      // TK-111 (TIKSLUMAS): iškasa – bent rūsio išorinio kontūro (statybinio) plotas, ne ašių
+      const aOut = N.Core.areas.levelGross ? N.Core.areas.levelGross(p, i) : a;
+      add('found', 'PAM-04', +(aOut * ((L.height + L.slab + 40) / 100)).toFixed(1), { level: i, b: B(`rūsio išorinio kontūro plotas ${nf(aOut)} m² × gylis (aukštas + perdanga + 0,4 m pagrindas) ${nf((L.height + L.slab + 40) / 100)} m`, lE) });
       add('found', 'PAM-05', +(per * hh).toFixed(1), { level: i, b: B(`rūsio perimetras ${nf(per)} m × aukštis ${nf(hh)} m`, wE) });
       // TK-102 (TIKSLUMAS): hidroizoliacija – išoriniame rūsio sienų paviršiuje (kampuose iki paviršių sankirtos), ne ašimis
       const perO = C.facade && C.facade.faceSpan ? geo[i].walls.filter((w) => bldg(w) && w.ext).reduce((s, w) => { const f = C.facade.faceSpan(p, i, w); return s + (f ? Math.max(0, f.s1 - f.s0) : G.dist(w.a, w.b)); }, 0) / 100 : per;
@@ -296,10 +298,18 @@
       ground.forEach((i) => {
         if (i === top) return;
         const ex2 = N.coverRects(N.RoofGeo ? N.RoofGeo.freePolys(p, i) : N.levelPolys(p, i), N.levelPolys(p, i + 1));
+        // TK-109 (TIKSLUMAS): plotas išoriniais matmenimis – kraštinė prie lauko pastumiama per pusę išorinės sienos (iki išorinio paviršiaus),
+        // kraštinė prie aukštesnio aukšto sienos – iki tos sienos išorinio paviršiaus (−t/2), siūlė su kita atvira dalimi – nekeičiama
+        const lowP = N.levelPolys(p, i), upP = N.levelPolys(p, i + 1), hw = (S.extWall || 40) / 2;
+        const sideOff = (q) => (!lowP.some((P) => N.G.inPoly(q, P)) ? hw : upP.some((P) => N.G.inPoly(q, P)) ? -hw : 0);
         let a = 0, pp = 0;
-        ex2.forEach((r) => { const w = (r[2] - r[0]) / 100, d = (r[3] - r[1]) / 100; a += w * d; pp += 2 * (w + d); });
+        ex2.forEach((r) => {
+          const mx = (r[0] + r[2]) / 2, my = (r[1] + r[3]) / 2;
+          const x0 = r[0] - sideOff([r[0] - 5, my]), x1 = r[2] + sideOff([r[2] + 5, my]), y0 = r[1] - sideOff([mx, r[1] - 5]), y1 = r[3] + sideOff([mx, r[3] + 5]);
+          const w = Math.max(0, x1 - x0) / 100, d = Math.max(0, y1 - y0) / 100; a += w * d; pp += 2 * ((r[2] - r[0]) / 100 + (r[3] - r[1]) / 100);
+        });
         if (a < 0.5) return;
-        const xB = B(`${N.levelName(i)}: neuždengta viršutiniu aukštu dalis ${nf(a)} m²`, [{ k: 'level', li: i }]);
+        const xB = B(`${N.levelName(i)}: neuždengta viršutiniu aukštu dalis išoriniais matmenimis ${nf(a)} m²`, [{ k: 'level', li: i }]);
         if (R.exposed === 'terrace') {
           add('roof', 'STO-06', +a.toFixed(1), { name: 'Terasa ant ' + N.levelName(i).toLowerCase() + ' stogo', b: xB });
           add('roof', 'STD-08', +a.toFixed(1), { b: xB });

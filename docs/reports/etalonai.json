@@ -932,22 +932,22 @@
     "label": "Plokščias stogas virš 1 a. (STO-04)",
     "unit": "m²",
     "hand": 29.6,
-    "prog": 28,
-    "dev": -0.0540540540540541,
-    "st": "known",
+    "prog": 29.6,
+    "dev": 0,
+    "st": "ok",
     "f": "išorės matmenimis 4,0 × 7,4 (ašimis 4 × 7 = 28)",
-    "known": "TK-109"
+    "known": ""
    },
    {
     "k": "STD-06",
     "label": "Plokščio stogo PVC membrana (STD-06)",
     "unit": "m²",
     "hand": 29.6,
-    "prog": 28,
-    "dev": -0.0540540540540541,
-    "st": "known",
+    "prog": 29.6,
+    "dev": 0,
+    "st": "ok",
     "f": "= plokščio stogo plotas",
-    "known": "TK-109"
+    "known": ""
    },
    {
     "k": "FAS-01",
@@ -1141,8 +1141,8 @@
     "label": "Etapas: stogas be STK, €",
     "unit": "€",
     "hand": 17330.683110482834,
-    "prog": 17239.14,
-    "dev": -0.005282140923081277,
+    "prog": 17421.54,
+    "dev": 0.005242545197898739,
     "st": "ok",
     "f": "STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06",
     "known": "TK-109"
@@ -1430,11 +1430,11 @@
     "label": "Rūsio iškasa (PAM-04)",
     "unit": "m³",
     "hand": 198.91200000000003,
-    "prog": 179.2,
-    "dev": -0.09909909909909931,
-    "st": "known",
+    "prog": 198.9,
+    "dev": -0.00006032818532833049,
+    "st": "ok",
     "f": "7,4 × 8,4 × 3,2",
-    "known": "TK-111"
+    "known": ""
    },
    {
     "k": "PAM-05",
@@ -1716,9 +1716,9 @@
     "label": "Etapas: pamatai ir rūsys, €",
     "unit": "€",
     "hand": 35993.058769230774,
-    "prog": 35609.195999999996,
-    "dev": -0.010664911023314563,
-    "st": "known",
+    "prog": 36081.996,
+    "dev": 0.0024709550621814357,
+    "st": "ok",
     "f": "PAM-01 (+gilinimas) + PAM-04…07 + SIE-06 + PER-01",
     "known": "TK-111"
    },
