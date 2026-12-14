@@ -530,11 +530,15 @@
         const dep = (cfg.depth || 150) / 100;
         q.area = r2(A); q.excavation = r2(A * (dep + 0.3)); q.shell = r2(A + per * dep); q.edge = r2(per); q.equipment = 1;
         let sys = o.room ? surface() : null;
-        if (!sys) { sys = 'BAS-01'; L('BAS-01', 1, 'kompl.', KINDS.pool.name, '1 kompl.'); }
+        // TK-264: baseino tipas (cfg.type) – kainų lapo „Aplinka“ BAS-01 yra kompozitinis baseinas; betoninio kodo lape nėra, todėl betoninis =
+        // BAS-01 × 1,25 (senoji logika: kompozitinis = 0,8 × betoninio; prielaida – tikslinama)
+        const conc = !sys && cfg.type !== 'composite', n0 = lines.length;
+        if (!sys) { sys = 'BAS-01'; L('BAS-01', 1, 'kompl.', KINDS.pool.name + (conc ? ' (betoninis)' : ' (kompozitinis)'), conc ? '1 kompl.; betoninis – kompozitinio baseino kaina × 1,25 (prielaida – tikslinama: betoninio baseino kainos lape nėra)' : '1 kompl.', { mult: conc ? 1.25 : 1 }); }
         L('APL-ZEM-01', q.excavation, 'm³', zoneName + ': iškasa ir grunto išvežimas', `plotas ${nf(A)} m² × (gylis ${nf(dep)} + 0,3) m`);
         inc('APL-BAS-01', q.shell, 'm²', zoneName + ': vonia', `dugnas ${nf(A)} m² + perimetras ${nf(per)} m × gylis ${nf(dep)} m`, sys);
         inc('APL-BAS-02', q.edge, 'm', zoneName + ': kraštas', `perimetras ${nf(per)} m`, sys);
         inc('APL-BAS-03', 1, 'kompl.', zoneName + ': įranga' + (cfg.heat ? ' su šildymu' : ''), '1 kompl.', sys);
+        if (conc) lines.slice(n0 + 1).forEach((l) => { if (l.incl === 'BAS-01') l.name = l.name.replace(/\(kaina įskaičiuota: [^)]*\)/, '(kaina įskaičiuota: betoninis baseinas)'); });
         break;
       }
       case 'fence': {

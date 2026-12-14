@@ -183,7 +183,7 @@ module.exports = {
     { k: 'SIE-01', label: 'Išorinės sienos (SIE-01), abu aukštai', v: ext0 + ext1, unit: 'm²', abs: 0.1, get: "L['SIE-01']", f: '34 × 3,10 − 17,55 + 30 × 3,05 − 10,71 + frontonai 2 × ½ × 7,4 × 3,7 × tg 35° (TK-251: frontonai – mūras; ankstesnis rankinis be jų)' },
     { k: 'SIE-06', label: 'Laikanti vidinė siena (SIE-06)', v: bear, unit: 'm²', get: "L['SIE-06']", f: '6,60 × 2,80 − 1,89' },
     { k: 'SIE-05', label: 'Pertvaros (SIE-05), abu aukštai', v: part0 + part1, unit: 'm²', get: "L['SIE-05']", f: '3,675 × 2,8 − 1,68 + 20,18 × 2,8 − 4 × 1,68' },
-    { k: 'SIE-07', label: 'Sąramos (SIE-07)', v: lintels, unit: 'm', abs: q, get: "L['SIE-07']", known: 'T47', f: 'Σ (plotis + 0,5) per 12 išorinių angų + laikančios sienos durys 0,9 + 0,5' },
+    { k: 'SIE-07', label: 'Sąramos (SIE-07)', v: lintels, unit: 'm', abs: q, get: "L['SIE-07']", f: 'Σ (plotis + 0,5) per 12 išorinių angų + laikančios sienos durys 0,9 + 0,5 (T47 ištaisyta)' },
     { k: 'PER-01', label: 'G/b perdanga po 2 a. (PER-01)', v: slab, unit: 'm²', abs: q, get: "E.lines.filter((l) => l.id === 'PER-01' && l.sub === 'slab:1').reduce((s, l) => s + l.qty, 0)", f: '56 − laiptų anga 3,6 (tik tarpaukštinė perdanga; plokščio stogo plokštė – atskira eilutė)' },
     { k: 'PAM-01', label: 'Juostiniai pamatai (PAM-01, pagrindinė eilutė)', v: pam, unit: 'm', abs: q, get: "E.lines.filter((l) => l.id === 'PAM-01' && l.mult === 1).reduce((s, l) => s + l.qty, 0)", f: '34 + laikanti siena 6,60' },
     { k: 'PAR-04', label: 'Augalinio grunto nukasimas (PAR-04)', v: Math.round(A0 * 1.6), unit: 'm²', get: "L['PAR-04']", f: 'round(70 × 1,6)' },

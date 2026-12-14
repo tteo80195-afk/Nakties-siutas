@@ -107,7 +107,13 @@ balansas parašytas iš naujo). Iš `app/` nieko neimama.
 | TK-261 | sklypas: iškasa šlaite | 14,74 m³ | 17,93 m³ | +21,6 % | 50 cm tinklelis nesuderintas su kraštais |
 | TK-262 | sklypas: iškasa po namu (PAM-04) | 64,53 m³ | 17,9 m³ | −72 % | su juostiniais pamatais žemė virš grindų pagrindo nenukasama (interpretacija) |
 | TK-263 | sklypas: atraminių sienelių ilgis | 22,6 m | 23,2 m | +2,7 % | slenkstis tikrinamas atkarpos galuose |
-| TK-264 | sklypas: baseino tipas | betoninis | kompozitinis (BAS-01) | – | V2-E8 aplinkoje `cfg.type` nebeturi įtakos (core/site.js) |
+| TK-264 | sklypas: baseino tipas | betoninis 25 000 € | kompozitinis (BAS-01) 20 000 € | ištaisyta: betoninis = BAS-01 × 1,25 (prielaida – tikslinama), `tikslumas-baseinas.js` 4/4 | V2-E8 aplinkoje `cfg.type` nebeturėjo įtakos (core/site.js) |
+| TK-701 | l-istriza: lietvamzdžių išvadai (STD-23) | 5 vnt | 6 vnt | +20 % (stogo etapas +0,2 %) | uždaras keturšlaičio karnizas 47,6 m skaidomas į 3 atvirus ruožus, ⌈ruožas ÷ 10⌉ kiekvienam (core/facade.js:417–431) |
+| TK-702 | du-aukstai-poslinkis: g/b plokštė virš 1 a. dalies be 2 a. | 28 m² | 14 m² | −50 % (sienų etapas −4,2 %) | plotas = 1 a. − 2 a. (70 − 56), neatsižvelgiant, kad 14 m² 2 a. – konsolė už 1 a. ribų (core/structure.js:653–662) |
+| TK-703 | du-aukstai-poslinkis: monolitinės plokštės betonas žiniaraštyje | 0,22 m³/m² | 0,20 m³/m² | −9 % | quantities.js:31 PER-01-MONO norma „~200 mm“, o D.slabs storis 300 − 80 = 220 mm |
+| TK-704 | rusys: juostinių pamatų betonas su rūsiu | 12,42 m³ | 10,98 m³ | −11,6 % | su rūsiu – tipinis −1,50 skerspjūvis, gilinimo eilutės betonas 0, nors sąmatoje gilinama +20 cm (quantities.js:145–148) |
+| TK-705 | rusys: rūsio sienų tinkavimas | 80,33 m² | 75,2 m² | −6,4 % | rūsio g/b išorinės sienos laikomos SIE-01 (tinkuojamos), vidinės – GK (netinkuojamos), nors sąmatoje SIE-06 (core/takeoff.js:507–512) |
+| TK-706 | mansarda, l-virtuve: tinkavimo plotas (T71) | 60,39 / 43,47 m² | 63,0 / 44,1 m² | +4,3 / +1,45 % | mūrinė dalis – kraštinių ilgio santykis × visas sienų plotas be VISŲ angų; pastogėje 1,2 m sienelės ir aukštos pertvaros sveriamos vienodai (core/takeoff.js:563–564) |
 
 Taip pat etalonai patvirtino žinomus T47, T48 ir T65 (laiptų anga ir sienos storis pagal kraštinės vidurio tašką).
 Sutampa (≤ 1 %): STR plotų formulės ir < 1,6 m dalis, išorinės sienos ašimis, langai ir durys (kiekiai ir kainos), dvišlaičio stogo
