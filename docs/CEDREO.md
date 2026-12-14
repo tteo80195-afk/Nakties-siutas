@@ -313,3 +313,16 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
   - audito A klasė: viena statybos trukmė, vienodi plotai, be kūrėjų žymų simuliacijoje.
 - Taip pat: PDF peržiūra programoje su QR, situacijos planas, laiptų pjūvis, katalogas su variantais, 2D ilgio įvedimas, greitesnis startas, CC0 tekstūros.
 - Neįtraukta: HDRI dangus (.hdr failų artefaktas netarnauja – C1b konvertuoja į PNG), ZIP paketo IFC dalis (A2 baigia).
+
+### 09:30 – 2 etapas (dieninis): pamatai ir struktūra
+- Kryptis (savininkas): mažiau šlifavimo, daugiau pamatų ir struktūros, kad lenktume Cedreo, HomeByMe ir Homestyler išorėje, viduje ir aplinkoje. Architektūros dokumentą ARCHITEKTURA-v2 rašo atskira sesija.
+- Savininko sprendimai:
+  - dokumentuose ir sąmatoje rodomi €, tereriai lieka tik žaidimo balansui;
+  - 3 kW saulės elektrinė šablonuose lieka;
+  - šablonų pertvarų nekeičiame (T34 sprendžiamas patikra ir pasiūlymu).
+- Agentai:
+  - S1 – T34 tarpatramis (patikra, laikanti siena, sija ar kolona, generatorius);
+  - S2 – T33 viena kaina iš vieno šaltinio + € dokumentuose + T41 apvalinimas;
+  - S3 – T32 vienas plotų šaltinis + T38, T39, T40;
+  - S4 – T37 tikros prekės ir variantai atskirai, šaltinis kortelėje;
+  - S5 – kodo inventorizacija migracijai (`docs/ARCHITEKTURA-inventorius.md`).
