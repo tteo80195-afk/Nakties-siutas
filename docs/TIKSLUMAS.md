@@ -8,10 +8,10 @@ kiekvienam radiniui – regresijos testas.
 
 | Sritis | Testas | Būsena |
 |---|---|---|
-| 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6**, 297 patikros: **287 sutampa**, 10 žinomų radinių, 0 naujų nukrypimų (pradžioje 204 / 79) |
-| 2. Invariantai | `tests/tikslumas-invariantai.js` (38 projektai, 7 invariantai, 9/9 mutacijų) | žali; TK-303 (determinizmas) – taisoma |
-| 3. Radiniai T42–T76 | žr. lentelę „T42–T76 būsena“ | 34 ištaisyti (šioje šakoje arba pagrindinio darbininko), 2 taisomi (T65, T76) |
-| 4. Konstrukcijos | `tests/tikslumas-konstrukcijos.js` (15/15), `tests/t34-tarpatramis.js` (22/22) | T44, T46, T67, T68, T69, T70, T75 ištaisyti; rankiniai sijų/kolonų etalonai – vyksta |
+| 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6**, 479 patikros: **471 sutampa**, 8 žinomi radiniai, 0 naujų nukrypimų (pradžioje 204 / 79); energija (C1, C2, Kers, H) visiems 6, betonas ir armatūra, visa sąmata (inžinerija, šviestuvai, turėklai – tik aritmetinė patikra) |
+| 2. Invariantai | `tests/tikslumas-invariantai.js` (38 projektai, 7 invariantai, 9/9 mutacijų), `tests/tikslumas-invariantai-2.js` (88 projektai: 29 šablonai + 9 projektai + 50 generatoriaus sėklų; I8 lokalumas, I9 geometrija; 13/13 mutacijų) | žali; TK-303 (determinizmas) – taisoma, TK-311 (HST lango profilis nekeičia kainos) – atviras |
+| 3. Radiniai T42–T76 | žr. lentelę „T42–T76 būsena“ | 36 ištaisyti (visi patvirtinti; šioje šakoje arba pagrindinio darbininko) |
+| 4. Konstrukcijos | `tests/tikslumas-konstrukcijos.js` (17/17), `tests/tikslumas-konstrukcijos-etalonai.js` (7 namai, 133 patikros: 119 sutampa, 14 žinomų), `tests/t34-tarpatramis.js` (22/22) | T44, T46, T67, T68, T69, T70, T75, TK-601, TK-602 ištaisyti; TK-603…611 – konstruktoriui |
 | 5. Vienetai ir apvalinimas | `tests/tikslumas-vienetai.js` (34/34) | TK-401…407 ištaisyti, TK-408…417 aprašyti |
 | Kiti tikslumo testai | `tikslumas-samata` 21/21, `-geometrija` 25/25, `-stogai` 88, `-zinarastis` 23/23, `-energija` 20/20 | visi `tests/check.sh` |
 | Auksiniai vaizdai | `node tests/golden.js --check` | 29/29 (perrašyta tik dėl įrašytų tyčinių pokyčių, `docs/golden-changes.md`) |
@@ -59,7 +59,7 @@ normų 3 būsenos ir T45 (N1). Šių temų čia netaisau, tik rašau testus, kur
 | T62 | Dangos nuolydis atskiram šlaitui | ištaisyta: `pitchWarns` | `tikslumas-stogai.js` |
 | T63 | Nuolydžio ribos vienoje vietoje | ištaisyta: `RoofGeo.PITCH_RANGE` | `tikslumas-stogai.js` |
 | T64 | Mansardinio / drugelio stogo konstrukcija | ištaisyta: 0 → 104 gegnės (10 × 10 m) | `tikslumas-stogai.js` |
-| T65 | Laiptų anga ir sienos storis pagal vidurio tašką | taisoma | `tikslumas-klaidos.js` |
+| T65 | Laiptų anga ir sienos storis pagal vidurio tašką | ištaisyta: anga kertama su kiekvienu kambariu, kraštinės – atkarpomis | `tikslumas-klaidos.js` |
 | T66 | levelGeom bearing požymis | ištaisyta (pagrindinis) | – |
 | T67 | Tik trumpesnė perdangos kryptis | ištaisyta: „Nepatikrinta: … priimta trumpesnė“ + būsena „Nepatikrinta“ | `tikslumas-konstrukcijos.js` |
 | T68 | Kambario grynasis plotis | ištaisyta: 2,68 → 2,40 m | `tikslumas-konstrukcijos.js` |
@@ -70,7 +70,7 @@ normų 3 būsenos ir T45 (N1). Šių temų čia netaisau, tik rašau testus, kur
 | T73 | Gruntas pjūvyje fiksuotas | ištaisyta: gruntas iš N.Terrain.ground / natural | `tikslumas-breziniai.js` |
 | T74 | npm test | ištaisyta (pagrindinis) | `tests/check.sh` |
 | T75 | Perdanga be atramų – tyliai | ištaisyta: `str-nosupport` | `tikslumas-konstrukcijos.js` |
-| T76 | 54 tušti `catch (e) {}` | taisoma | `tikslumas-klaidos.js` |
+| T76 | 54 tušti `catch (e) {}` | ištaisyta: 69 vietos peržiūrėtos, 16 registruoja per N.reportError, 53 – su komentaru | `tikslumas-klaidos.js` |
 
 ## Etalonų projektai
 
@@ -154,6 +154,27 @@ Visų kiekių geometrijos taisymų bendras poveikis šablonų sąmatai: −0,80�
 | TK-706 | mansarda, l-virtuve: tinkavimo plotas (T71): rankinis 60,39 / 43,47 m², programa 63,0 / 44,1 m² | +4,3 / +1,45 % | atviras – mūrinė dalis – kraštinių ilgio santykis × visas sienų plotas be VISŲ angų; pastogėje 1,2 m sienelės ir aukštos pertvaros sveriamos vienodai (core/takeoff.js:563–564) |
 | T71 / V2-E5 / TK-105 etalonuose | Rankinis skaičiavimas derinamas prie priimtų taisyklių (tinkavimas pagal medžiagą, lubų perdanga po stogu, lietvamzdžių išvadai) | – | etalonų agentas |
 
+### Konstrukcijų rankiniai etalonai (TK-6xx)
+
+Programa tarpatramį matuoja laisvą, tarp atramų paviršių, trumpesne kryptimi (patikrinta rankiniu skaičiavimu: 469,75 / 470 cm).
+Laikančių sienų ilgiai, laukų skaičius, PAM-01, SIE-07 – 7 namuose sutampa.
+
+| ID | Kas | Būsena |
+|---|---|---|
+| TK-601 (A) | Dviaukščiui abiem perdangoms „sija su kolonomis“ – 1 a. dvi kolonos tame pačiame taške (4 → 2) | ištaisyta |
+| TK-602 (A) | Sijų lentelė darė prielaidą, kad krovinio plotis ≤ 5 m: 16,6 × 10 m HEB400 įlinkis 109 % → HEB450 (tarpatramis × √(b/5)) | ištaisyta |
+| TK-603 (A) | Kolona visada □100×100×5, apkrova netikrinama: N_Ed ≈ 463 kN > 335 kN (S235) | konstruktoriui |
+| TK-604 (A/B) | Perduodančioji sija = perdangos sija × 1,15: HEB360 S235 lenkimas 106 % (S355 – 70 %) | konstruktoriui |
+| TK-605 (B) | Angos > 2,4 m laikančiose sienose – ta pati SIE-07 sąrama, nei radinio, nei sijos (2,5 m: M_Ed ≈ 53 kNm) | konstruktoriui |
+| TK-606 (B) | Sijų lentelės ribos neatitinka jos prielaidos L/300 (įlinkis 104–110 %) | kalibruoti |
+| TK-607 (B) | Plokščio stogo monolitinei plokštei riba iš kanalinių plokščių (7,2 m; monolitinei 220 mm ~4,3 m) | konstruktoriui |
+| TK-608 (B) | PER-02 „200 mm → 4,0 m“: C24 50×200 kas 40 cm įlinkis 116–134 % L/300 | konstruktoriui |
+| TK-609…611 (C) | Sijos atrama ant vidinės sienos 6–10 cm; L kampe nesiūloma laikanti pertvara; poslinkio ilgis ašimis | aprašyta |
+
+Prielaidos (visos „prielaida – tikslina konstruktorius“, testo PRIELAIDOS sąraše): PER-01 g = 4,7 kN/m², q = 2,8 kN/m²; PER-02 g 1,0 / q 2,5;
+plokščias stogas g 6,5, sniegas 0,8 × 1,6 kN/m²; LST EN 1990 6.10 (γG 1,35, γQ 1,5); S235, γM0 = γM1 = 1,0, E = 210 GPa, Wpl; įlinkis L/250;
+skaičiuojamasis tarpatramis = laisvas + 0,2 m; kolona – klupumo kreivė a, l = 3,10 m. Profilių lentelės – EN 10365, EN 10210-2.
+
 ### Ištaisyta (vienetai, PVM, apvalinimas)
 
 | ID | Kas | Buvo → tapo |
@@ -194,6 +215,8 @@ Visų kiekių geometrijos taisymų bendras poveikis šablonų sąmatai: −0,80�
 ## Laukia eksperto
 
 **Energetikos auditoriui (STR 2.01.02:2016):**
+- **A++ klasės riba C1.** Programa: A++ C1 < 0,30, C2 ≤ 0,70. Energijos agentas sutikrino su STR 2.01.02:2016 suvestine redakcija nuo 2026-01-01 (15 p.) – sutampa;
+  kai kurie antriniai šaltiniai nurodo C1 < 0,25 (vienas pakeitimo aktas – < 0,3). Visų šablonų ir etalonų C1 ≤ 0,12, todėl klasė nuo šios ribos nepriklauso. Patvirtinti energetikos auditoriui.
 - TK-501: kai C1 > 1 (klasės C–G), STR skaičiuoja per atskaitinį pastatą (81 p., 2.602–2.604): C1 = 1 + (Q − Q_N)/(Q_R.H − Q_N.H); programa naudoja paprastą santykį. A++ neveikia.
 - TK-502: Kers (89 p., 2.613) vardiklyje tik šildymas, vėdinimo elektra ir vėsinimas; programa įtraukia ir karštą vandenį – Kers mažesnis (atsargu). Šablonų Kers 1,50–2,72, klasė nesikeistų.
 - TK-503: netikrinami trys A++ reikalavimai (1 lentelė): 7.4 pertvarų ir perdangų šiluminės savybės, 7.6 / 93.1 p. Q_H ≤ 451·Ap^−0,39, 7.9 / 93.2 p. Q_PR ≤ 546·Ap^−0,2. Pagal 93.1 p. visi šablonai turi atsargą (qh 21–53 kWh/m² prieš ribą 47–94).
