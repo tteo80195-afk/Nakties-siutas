@@ -3,41 +3,41 @@
 <!-- SUMA-NUO-E0:pradžia -->
 ## Suma nuo E0 (bazė – paskelbta versija ff227dd, jos auksiniai vaizdai fda8512 → dabartiniai tests/golden/*.json)
 
-Sugeneruota 2026-12-14 13:15 UTC komanda `node tools/golden-summary.js` (ją kviečia ir `node tests/golden.js --write`); ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
+Sugeneruota 2026-12-14 13:43 UTC komanda `node tools/golden-summary.js` (ją kviečia ir `node tests/golden.js --write`); ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 7 442 940 € (**+7,49 %**; šablonų pokytis +2,33 % … +11,76 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,5 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 7 442 940 € (**+7,49 %**; šablonų pokytis +2,33 % … +11,76 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,9 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 282 045 | +9,53 % | 7,0 % |
-| barn-15 | 248 894 | 261 829 | +5,20 % | 7,3 % |
-| barn-90 | 195 642 | 209 458 | +7,06 % | 6,1 % |
-| cabin-40 | 122 224 | 130 586 | +6,84 % | 5,7 % |
-| drugelis-110 | 206 824 | 220 535 | +6,63 % | 6,1 % |
-| dviaukstis-180 | 292 600 | 317 342 | +8,46 % | 9,3 % |
-| dviaukstis-terasa | 249 009 | 264 525 | +6,23 % | 6,9 % |
-| dvibutis | 327 747 | 353 836 | +7,96 % | 9,5 % |
-| erdvus-120 | 218 822 | 233 508 | +6,71 % | 7,9 % |
-| jaukus-80 | 158 862 | 169 006 | +6,39 % | 6,6 % |
-| keturslaitis-140 | 241 578 | 266 004 | +10,11 % | 8,1 % |
-| klasika-mansarda | 248 898 | 257 849 | +3,60 % | 7,6 % |
-| kompaktiskas-110 | 187 515 | 196 088 | +4,57 % | 6,4 % |
-| kubas-160 | 279 994 | 297 058 | +6,09 % | 6,1 % |
-| l-150 | 245 908 | 273 348 | +11,16 % | 8,5 % |
-| mansarda-130 | 243 807 | 249 484 | +2,33 % | 8,0 % |
-| miesto-3 | 252 416 | 270 107 | +7,01 % | 6,7 % |
-| mini-barn-60 | 151 209 | 166 112 | +9,86 % | 5,4 % |
-| pusantro-160 | 276 411 | 286 476 | +3,64 % | 8,8 % |
-| seimos-100 | 180 689 | 193 663 | +7,18 % | 6,9 % |
-| skandinaviskas-120 | 225 792 | 247 892 | +9,79 % | 7,8 % |
-| sodyba-pirtis | 214 193 | 235 150 | +9,78 % | 7,3 % |
-| su-garazu-120 | 193 824 | 208 213 | +7,42 % | 7,5 % |
-| su-garazu-180 | 306 709 | 334 058 | +8,92 % | 9,8 % |
-| su-kabinetu-garazu | 328 477 | 356 429 | +8,51 % | 9,9 % |
-| su-rusiu | 305 044 | 325 797 | +6,80 % | 8,1 % |
-| vienslaitis-100 | 185 833 | 199 906 | +7,57 % | 6,8 % |
-| vila-220 | 388 237 | 424 559 | +9,36 % | 8,8 % |
-| zalias-130 | 189 753 | 212 076 | +11,76 % | 6,2 % |
+| atriumas-170 | 257 501 | 282 045 | +9,53 % | 7,5 % |
+| barn-15 | 248 894 | 261 829 | +5,20 % | 7,7 % |
+| barn-90 | 195 642 | 209 458 | +7,06 % | 6,5 % |
+| cabin-40 | 122 224 | 130 586 | +6,84 % | 6,3 % |
+| drugelis-110 | 206 824 | 220 535 | +6,63 % | 6,4 % |
+| dviaukstis-180 | 292 600 | 317 342 | +8,46 % | 9,7 % |
+| dviaukstis-terasa | 249 009 | 264 525 | +6,23 % | 7,2 % |
+| dvibutis | 327 747 | 353 836 | +7,96 % | 10,0 % |
+| erdvus-120 | 218 822 | 233 508 | +6,71 % | 8,5 % |
+| jaukus-80 | 158 862 | 169 006 | +6,39 % | 7,0 % |
+| keturslaitis-140 | 241 578 | 266 004 | +10,11 % | 8,3 % |
+| klasika-mansarda | 248 898 | 257 849 | +3,60 % | 7,9 % |
+| kompaktiskas-110 | 187 515 | 196 088 | +4,57 % | 7,0 % |
+| kubas-160 | 279 994 | 297 058 | +6,09 % | 6,5 % |
+| l-150 | 245 908 | 273 348 | +11,16 % | 8,9 % |
+| mansarda-130 | 243 807 | 249 484 | +2,33 % | 8,4 % |
+| miesto-3 | 252 416 | 270 107 | +7,01 % | 6,8 % |
+| mini-barn-60 | 151 209 | 166 112 | +9,86 % | 5,9 % |
+| pusantro-160 | 276 411 | 286 476 | +3,64 % | 9,2 % |
+| seimos-100 | 180 689 | 193 663 | +7,18 % | 7,3 % |
+| skandinaviskas-120 | 225 792 | 247 892 | +9,79 % | 8,1 % |
+| sodyba-pirtis | 214 193 | 235 150 | +9,78 % | 7,6 % |
+| su-garazu-120 | 193 824 | 208 213 | +7,42 % | 7,9 % |
+| su-garazu-180 | 306 709 | 334 058 | +8,92 % | 10,2 % |
+| su-kabinetu-garazu | 328 477 | 356 429 | +8,51 % | 10,3 % |
+| su-rusiu | 305 044 | 325 797 | +6,80 % | 8,4 % |
+| vienslaitis-100 | 185 833 | 199 906 | +7,57 % | 7,1 % |
+| vila-220 | 388 237 | 424 559 | +9,36 % | 9,2 % |
+| zalias-130 | 189 753 | 212 076 | +11,76 % | 6,6 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -108,6 +108,12 @@ Per šabloną (% nuo E0 sumos):
 - **+0,87 % – TK-311** pakeliamų-stumdomų langų rėmo kainos santykis – **įtartina** (aliuminis ×2,46 – prielaida, tikslinti kainų pokalbyje).
 - **−2,61 % – kiekių tikslumo korekcijos** (etalonais įrodyti realūs kiekiai): aplinka −1,67 %, tinkavimas −1,28 %, apdaila −0,37 %, fasadas +0,35 %, sienos +0,30 %, sijos +0,20 %, kita ≈ 0.
 - Sąmata be priedų (E.base.total): **+2,61 %** = T77 +4,35 % + TK-311 +0,87 % − kiekių korekcijos 2,61 %.
+- **Dvigubo skaičiavimo patikra (`tests/tikslumas-dubliai.js` 10/10):** GRF-NIE = lygiai 1,0 % sąmatos be priedų (tik grafiko etapai be sąmatos eilučių:
+  sandarumo bandymas, energinis sertifikatas, kadastriniai matavimai, deklaracija) – dubliavimo nėra; aplinkos eilutės = `site.derive`, lauko daiktai namo sąmatoje
+  praleidžiami – dubliavimo nėra; terasa ant žemės (TER-01) ≠ terasa ant stogo (STO-06). **B8 ištaisyta:** PAM-04 (rūsio iškasa) dabar tik rūsiui; reljefo žemės
+  darbai ir lauko tinklų tranšėjos – APL-ZEM-01 (kaina ta pati 24 €/m³, todėl suma nekinta, bet statybininko savas PAM-04 įkainis nebepaveikia namų be rūsio:
+  kompaktiskas-110 su PAM-04 = 50 €/m³ buvo +1 133,60 €). **Neištaisyta (D3, ekspertui):** šlaite žemė po namu (iki −45 cm) apima augalinio grunto sluoksnį,
+  kurį jau nukasa PAR-04 (pėdsakas × 1,6) – etalone sklypas ~218 €; šablonuose 0 €.
 
 
 Auksiniai vaizdai (`tests/golden/*.json`) įrašyti iš paskelbtos versijos 1797234659-3031 (commit ff227dd). Kiekvienas tyčinis sąmatos, kiekio ar ploto pokytis įrašomas čia ir po to `node tests/golden.js --write`.
