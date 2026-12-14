@@ -563,10 +563,12 @@
     const tr = N.t || ((s) => s);
     let o = `<svg class="gantt g2" viewBox="0 0 ${W} ${H2}" width="100%" role="img" aria-label="Statybų grafikas">`;
     const m = new Date(d0.getFullYear(), d0.getMonth() + 1, 1);
-    for (; m <= d1; m.setMonth(m.getMonth() + 1)) {
+    const every = Math.max(1, Math.ceil(span / 30.4 / 7)); // ne daugiau ~7 mėnesių užrašų
+    for (let k = 0; m <= d1; m.setMonth(m.getMonth() + 1), k++) {
       const xx = L + ((m - d0) / DAY / span) * (W - L - 4);
       const wm = [10, 11, 0, 1, 2].includes(m.getMonth());
-      o += `<line x1="${xx}" y1="0" x2="${xx}" y2="${H2 - 16}" class="gm"/><text x="${xx + 2}" y="${H2 - 4}" class="gt${wm ? ' gtw' : ''}">${MONTHS[m.getMonth()]}</text>`;
+      o += `<line x1="${xx}" y1="0" x2="${xx}" y2="${H2 - 16}" class="gm"/>`;
+      if (k % every === 0) o += `<text x="${xx + 2}" y="${H2 - 4}" class="gt${wm ? ' gtw' : ''}">${MONTHS[m.getMonth()]}${m.getMonth() === 0 ? ' ' + String(m.getFullYear()).slice(2) : ''}</text>`;
     }
     st.forEach((s, i) => {
       const y = i * rowH + 2;

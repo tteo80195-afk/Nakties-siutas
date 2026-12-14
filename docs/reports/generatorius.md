@@ -90,9 +90,9 @@ Vartotojas paprasta kalba nurodo, kokio namo nori. Programa sukuria **3 skirting
 | Sklypo reglamentas (tankis, intensyvumas, aukštis, aukštai, atstumai, linija, nuolydis, želdynai) | **100 %** |
 | Energinė klasė A++ | **100 %** |
 | Naudingasis plotas prašomose ribose | **78,3 %** |
-| Ploto nuokrypis nuo prašomo vidurio: mediana / vidurkis / didžiausias | **1,7 % / 6,4 % / 56,9 %** |
+| Ploto nuokrypis nuo prašomo vidurio: mediana / vidurkis / didžiausias | **1,8 % / 6,4 % / 56,9 %** |
 | Trys skirtingi variantai kiekvienoje programoje | 20 / 20 |
-| Generavimo laikas (3 variantai su patikromis, kaina, baldais): vidurkis / ilgiausias | **675 ms / 1417 ms** (vienam planui vid. 225 ms) |
+| Generavimo laikas (3 variantai su patikromis, kaina, baldais): vidurkis / ilgiausias | **1200 ms / 2643 ms** (vienam planui vid. 400 ms) |
 
 Dialoge tikrinama:
 
@@ -133,70 +133,70 @@ Daugiausia viršija **maži** (< 100 m²) daugiaaukščiai namai. Laiptų holas 
 
 ## Visi 60 planų
 
-> Kainos – po T6: numatytasis šiltinimas atitinka U(A++) (STR 2.01.02:2016 6 lentelė), todėl kainos ~1–3 % didesnės nei pirmojoje ataskaitos versijoje.
+> Kainos – po T6 ir e-seimo A++ pakeitimų: šiltinimas pagal U(A++), Henv(A++) ir 3 kW saulės elektrinė (Kers > 1), todėl ~2–4,5 % didesnės nei pirmojoje ataskaitos versijoje.
 
 | Nr. | Variantas | Naudingasis plotas, m² (nuokrypis) | Mieg./vonios | Kaina, T | Klasė | Klaidų | Šlapios kartu |
 |---|---|---|---|---|---|---|---|
-| 1 | Kompaktiškas vieno aukšto | 78,1 (+0,8 %) | 1/1 | 145 000 | A++ | 0 | taip |
-| 1 | L formos vieno aukšto | 89,6 (+15,6 %) | 1/1 | 156 000 | A++ | 0 | taip |
-| 1 | Visi kambariai į pietus | 79,6 (+2,7 %) | 1/1 | 156 000 | A++ | 0 | taip |
-| 2 | Kompaktiškas vieno aukšto | 99,3 (-0,7 %) | 2/1 | 175 000 | A++ | 0 | taip |
-| 2 | L formos vieno aukšto | 101,2 (+1,2 %) | 2/1 | 181 000 | A++ | 0 | taip |
-| 2 | Visi kambariai į pietus | 99,4 (-0,6 %) | 2/1 | 187 000 | A++ | 0 | taip |
-| 3 | Kompaktiškas vieno aukšto | 120,8 (+0,7 %) | 3/2 | 191 000 | A++ | 0 | taip |
-| 3 | L formos vieno aukšto | 122,2 (+1,8 %) | 3/2 | 194 000 | A++ | 0 | taip |
-| 3 | Dviejų aukštų | 122,9 (+2,4 %) | 3/2 | 194 000 | A++ | 0 | taip |
-| 4 | Kompaktiškas vieno aukšto | 130,3 (+0,3 %) | 3/2 | 233 000 | A++ | 0 | taip |
-| 4 | L formos vieno aukšto | 131,9 (+1,4 %) | 3/2 | 242 000 | A++ | 0 | taip |
-| 4 | Vieno aukšto su sparnu | 129,1 (-0,7 %) | 3/2 | 235 000 | A++ | 0 | taip |
-| 5 | Kompaktiškas su mansarda | 141,1 (+0,8 %) | 3/2 | 212 000 | A++ | 0 | taip |
-| 5 | L formos su mansarda | 149,8 (+7,0 %) | 3/2 | 219 000 | A++ | 0 | taip |
-| 5 | Mansarda virš miegamųjų dalies | 141,9 (+1,4 %) | 3/2 | 210 000 | A++ | 0 | taip |
-| 6 | Dviejų aukštų | 157,3 (+1,5 %) | 4/2 | 246 000 | A++ | 0 | taip |
-| 6 | Dviejų aukštų L formos | 163,1 (+5,3 %) | 4/2 | 249 000 | A++ | 0 | taip |
-| 6 | Dviejų aukštų su sparnu | 169,7 (+9,5 %) | 4/2 | 251 000 | A++ | 0 | taip |
-| 7 | Kompaktiškas vieno aukšto | 165,5 (+0,3 %) | 4/3 | 287 000 | A++ | 0 | taip |
-| 7 | L formos vieno aukšto | 166,0 (+0,6 %) | 4/3 | 295 000 | A++ | 0 | taip |
-| 7 | Vieno aukšto su sparnu | 168,2 (+1,9 %) | 4/3 | 303 000 | A++ | 0 | taip |
-| 8 | Kompaktiškas vieno aukšto | 110,6 (+0,6 %) | 2/2 | 199 000 | A++ | 0 | taip |
-| 8 | L formos vieno aukšto | 121,1 (+10,1 %) | 2/2 | 211 000 (viršija) | A++ | 0 | taip |
-| 8 | Visi kambariai į pietus | 113,2 (+2,9 %) | 2/2 | 215 000 (viršija) | A++ | 0 | taip |
-| 9 | Dviejų aukštų | 178,7 (+2,1 %) | 5/3 | 261 000 | A++ | 0 | taip |
-| 9 | Dviejų aukštų L formos | 188,9 (+8,0 %) | 5/3 | 270 000 | A++ | 0 | taip |
-| 9 | Dviejų aukštų su sparnu | 179,2 (+2,4 %) | 5/3 | 269 000 | A++ | 0 | taip |
-| 10 | Kompaktiškas su mansarda | 130,5 (+0,4 %) | 3/2 | 215 000 | A++ | 0 | taip |
-| 10 | L formos su mansarda | 130,9 (+0,7 %) | 3/2 | 215 000 | A++ | 0 | taip |
-| 10 | Su mansarda ir sparnu | 151,2 (+16,3 %) | 3/2 | 232 000 | A++ | 0 | taip |
-| 11 | Dviejų aukštų | 116,8 (+16,8 %) | 2/1 | 180 000 | A++ | 0 | taip |
-| 11 | Dviejų aukštų L formos | 127,0 (+27,0 %) | 2/1 | 189 000 | A++ | 0 | taip |
-| 11 | Dviejų aukštų, vienaukštė dienos zona | 147,2 (+47,2 %) | 2/1 | 199 000 | A++ | 0 | taip |
-| 12 | Kompaktiškas vieno aukšto | 141,2 (+0,9 %) | 3/2 | 215 000 | A++ | 0 | taip |
-| 12 | L formos vieno aukšto | 140,1 (+0,1 %) | 3/2 | 220 000 | A++ | 0 | taip |
-| 12 | Vieno aukšto su sparnu | 140,7 (+0,5 %) | 3/2 | 225 000 | A++ | 0 | taip |
-| 13 | Kompaktiškas vieno aukšto | 150,4 (+0,2 %) | 4/2 | 218 000 | A++ | 0 | taip |
-| 13 | L formos vieno aukšto | 152,2 (+1,5 %) | 4/2 | 223 000 | A++ | 0 | taip |
-| 13 | Dviejų aukštų | 151,9 (+1,3 %) | 4/2 | 223 000 | A++ | 0 | taip |
-| 14 | Kompaktiškas vieno aukšto | 118,7 (-1,1 %) | 3/1 | 199 000 | A++ | 0 | taip |
-| 14 | L formos vieno aukšto | 118,5 (-1,2 %) | 3/1 | 206 000 | A++ | 0 | taip |
-| 14 | Vieno aukšto su sparnu | 120,5 (+0,4 %) | 3/1 | 210 000 | A++ | 0 | taip |
-| 15 | Kompaktiškas su mansarda | 177,8 (+9,4 %) | 4/3 | 260 000 | A++ | 0 | taip |
-| 15 | L formos su mansarda | 176,9 (+8,9 %) | 4/3 | 261 000 | A++ | 0 | taip |
-| 15 | Su mansarda ir sparnu | 195,6 (+20,4 %) | 4/3 | 274 000 | A++ | 0 | taip |
+| 1 | Kompaktiškas vieno aukšto | 78,1 (+0,8 %) | 1/1 | 147 000 | A++ | 0 | taip |
+| 1 | L formos vieno aukšto | 89,6 (+15,6 %) | 1/1 | 158 000 | A++ | 0 | taip |
+| 1 | Visi kambariai į pietus | 79,6 (+2,7 %) | 1/1 | 157 000 | A++ | 0 | taip |
+| 2 | Kompaktiškas vieno aukšto | 99,3 (-0,7 %) | 2/1 | 176 000 | A++ | 0 | taip |
+| 2 | L formos vieno aukšto | 101,2 (+1,2 %) | 2/1 | 183 000 | A++ | 0 | taip |
+| 2 | Visi kambariai į pietus | 99,4 (-0,6 %) | 2/1 | 189 000 | A++ | 0 | taip |
+| 3 | Kompaktiškas vieno aukšto | 120,8 (+0,7 %) | 3/2 | 193 000 | A++ | 0 | taip |
+| 3 | L formos vieno aukšto | 122,2 (+1,8 %) | 3/2 | 196 000 | A++ | 0 | taip |
+| 3 | Dviejų aukštų | 122,9 (+2,4 %) | 3/2 | 196 000 | A++ | 0 | taip |
+| 4 | Kompaktiškas vieno aukšto | 130,3 (+0,3 %) | 3/2 | 235 000 | A++ | 0 | taip |
+| 4 | L formos vieno aukšto | 131,9 (+1,4 %) | 3/2 | 244 000 | A++ | 0 | taip |
+| 4 | Vieno aukšto su sparnu | 129,1 (-0,7 %) | 3/2 | 237 000 | A++ | 0 | taip |
+| 5 | Kompaktiškas su mansarda | 141,1 (+0,8 %) | 3/2 | 214 000 | A++ | 0 | taip |
+| 5 | L formos su mansarda | 149,8 (+7,0 %) | 3/2 | 222 000 | A++ | 0 | taip |
+| 5 | Mansarda virš miegamųjų dalies | 141,9 (+1,4 %) | 3/2 | 212 000 | A++ | 0 | taip |
+| 6 | Dviejų aukštų | 157,3 (+1,5 %) | 4/2 | 248 000 | A++ | 0 | taip |
+| 6 | Dviejų aukštų L formos | 163,1 (+5,3 %) | 4/2 | 252 000 | A++ | 0 | taip |
+| 6 | Dviejų aukštų su sparnu | 169,7 (+9,5 %) | 4/2 | 252 000 | A++ | 0 | taip |
+| 7 | Kompaktiškas vieno aukšto | 165,5 (+0,3 %) | 4/3 | 289 000 | A++ | 0 | taip |
+| 7 | L formos vieno aukšto | 166,0 (+0,6 %) | 4/3 | 297 000 | A++ | 0 | taip |
+| 7 | Vieno aukšto su sparnu | 168,2 (+1,9 %) | 4/3 | 304 000 | A++ | 0 | taip |
+| 8 | Kompaktiškas vieno aukšto | 109,8 (-0,2 %) | 2/2 | 200 000 | A++ | 0 | taip |
+| 8 | L formos vieno aukšto | 121,1 (+10,1 %) | 2/2 | 213 000 (viršija) | A++ | 0 | taip |
+| 8 | Visi kambariai į pietus | 113,2 (+2,9 %) | 2/2 | 217 000 (viršija) | A++ | 0 | taip |
+| 9 | Dviejų aukštų | 178,7 (+2,1 %) | 5/3 | 263 000 | A++ | 0 | taip |
+| 9 | Dviejų aukštų L formos | 188,9 (+8,0 %) | 5/3 | 272 000 | A++ | 0 | taip |
+| 9 | Dviejų aukštų su sparnu | 179,2 (+2,4 %) | 5/3 | 270 000 | A++ | 0 | taip |
+| 10 | Kompaktiškas su mansarda | 130,5 (+0,4 %) | 3/2 | 216 000 | A++ | 0 | taip |
+| 10 | L formos su mansarda | 130,9 (+0,7 %) | 3/2 | 216 000 | A++ | 0 | taip |
+| 10 | Su mansarda ir sparnu | 151,2 (+16,3 %) | 3/2 | 233 000 | A++ | 0 | taip |
+| 11 | Dviejų aukštų | 116,8 (+16,8 %) | 2/1 | 181 000 | A++ | 0 | taip |
+| 11 | Dviejų aukštų L formos | 127,0 (+27,0 %) | 2/1 | 192 000 | A++ | 0 | taip |
+| 11 | Dviejų aukštų, vienaukštė dienos zona | 147,2 (+47,2 %) | 2/1 | 200 000 | A++ | 0 | taip |
+| 12 | Kompaktiškas vieno aukšto | 141,2 (+0,9 %) | 3/2 | 217 000 | A++ | 0 | taip |
+| 12 | L formos vieno aukšto | 140,1 (+0,1 %) | 3/2 | 221 000 | A++ | 0 | taip |
+| 12 | Vieno aukšto su sparnu | 140,7 (+0,5 %) | 3/2 | 227 000 | A++ | 0 | taip |
+| 13 | Kompaktiškas vieno aukšto | 150,4 (+0,2 %) | 4/2 | 220 000 | A++ | 0 | taip |
+| 13 | L formos vieno aukšto | 152,2 (+1,5 %) | 4/2 | 225 000 | A++ | 0 | taip |
+| 13 | Dviejų aukštų | 151,9 (+1,3 %) | 4/2 | 226 000 | A++ | 0 | taip |
+| 14 | Kompaktiškas vieno aukšto | 118,7 (-1,1 %) | 3/1 | 200 000 | A++ | 0 | taip |
+| 14 | L formos vieno aukšto | 118,5 (-1,2 %) | 3/1 | 207 000 | A++ | 0 | taip |
+| 14 | Vieno aukšto su sparnu | 120,5 (+0,4 %) | 3/1 | 212 000 | A++ | 0 | taip |
+| 15 | Kompaktiškas su mansarda | 177,8 (+9,4 %) | 4/3 | 264 000 | A++ | 0 | taip |
+| 15 | L formos su mansarda | 176,9 (+8,9 %) | 4/3 | 264 000 | A++ | 0 | taip |
+| 15 | Su mansarda ir sparnu | 195,6 (+20,4 %) | 4/3 | 277 000 | A++ | 0 | taip |
 | 16 | Kompaktiškas su mansarda | 106,9 (+22,1 %) | 1/1 | 176 000 | A++ | 0 | taip |
-| 16 | L formos su mansarda | 117,1 (+33,8 %) | 1/1 | 185 000 | A++ | 0 | taip |
-| 16 | Mansarda virš miegamųjų dalies | 137,3 (+56,9 %) | 1/1 | 196 000 | A++ | 0 | taip |
-| 17 | Dviejų aukštų | 188,2 (+1,7 %) | 4/3 | 249 000 | A++ | 0 | taip |
-| 17 | Dviejų aukštų L formos | 188,0 (+1,6 %) | 4/3 | 250 000 | A++ | 0 | taip |
-| 17 | Dviejų aukštų su sparnu | 182,3 (-1,5 %) | 4/3 | 248 000 | A++ | 0 | taip |
-| 18 | Dviejų aukštų | 129,9 (+1,9 %) | 3/2 | 198 000 | A++ | 0 | taip |
-| 18 | Dviejų aukštų L formos | 133,2 (+4,4 %) | 3/2 | 200 000 | A++ | 0 | taip |
-| 18 | Dviejų aukštų, vienaukštė dienos zona | 146,5 (+14,9 %) | 3/2 | 210 000 | A++ | 0 | taip |
-| 19 | Kompaktiškas vieno aukšto | 109,4 (-0,6 %) | 3/1 | 190 000 | A++ | 0 | taip |
-| 19 | L formos vieno aukšto | 112,1 (+1,9 %) | 3/1 | 196 000 (viršija) | A++ | 0 | taip |
-| 19 | Vieno aukšto su sparnu | 106,2 (-3,4 %) | 3/1 | 198 000 (viršija) | A++ | 0 | taip |
-| 20 | Kompaktiškas vieno aukšto | 204,0 (+2,0 %) | 5/3 | 295 000 | A++ | 0 | taip |
-| 20 | L formos vieno aukšto | 199,6 (-0,2 %) | 5/3 | 297 000 | A++ | 0 | taip |
-| 20 | Vieno aukšto su sparnu | 199,3 (-0,4 %) | 5/3 | 300 000 | A++ | 0 | taip |
+| 16 | L formos su mansarda | 117,1 (+33,8 %) | 1/1 | 184 000 | A++ | 0 | taip |
+| 16 | Mansarda virš miegamųjų dalies | 137,3 (+56,9 %) | 1/1 | 198 000 | A++ | 0 | taip |
+| 17 | Dviejų aukštų | 188,2 (+1,7 %) | 4/3 | 251 000 | A++ | 0 | taip |
+| 17 | Dviejų aukštų L formos | 188,0 (+1,6 %) | 4/3 | 252 000 | A++ | 0 | taip |
+| 17 | Dviejų aukštų su sparnu | 182,3 (-1,5 %) | 4/3 | 250 000 | A++ | 0 | taip |
+| 18 | Dviejų aukštų | 129,9 (+1,9 %) | 3/2 | 200 000 | A++ | 0 | taip |
+| 18 | Dviejų aukštų L formos | 133,2 (+4,4 %) | 3/2 | 202 000 | A++ | 0 | taip |
+| 18 | Dviejų aukštų, vienaukštė dienos zona | 146,5 (+14,9 %) | 3/2 | 212 000 | A++ | 0 | taip |
+| 19 | Kompaktiškas vieno aukšto | 107,2 (-2,6 %) | 3/1 | 190 000 | A++ | 0 | taip |
+| 19 | L formos vieno aukšto | 112,1 (+1,9 %) | 3/1 | 198 000 (viršija) | A++ | 0 | taip |
+| 19 | Vieno aukšto su sparnu | 106,2 (-3,4 %) | 3/1 | 200 000 (viršija) | A++ | 0 | taip |
+| 20 | Kompaktiškas vieno aukšto | 204,0 (+2,0 %) | 5/3 | 298 000 | A++ | 0 | taip |
+| 20 | L formos vieno aukšto | 199,6 (-0,2 %) | 5/3 | 300 000 | A++ | 0 | taip |
+| 20 | Vieno aukšto su sparnu | 199,3 (-0,4 %) | 5/3 | 303 000 | A++ | 0 | taip |
 
 ## 20 programų planai
 

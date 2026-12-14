@@ -22,13 +22,22 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     const G = N.G, K = N.Kitchen, E = N.Eng, out = [];
     const near = (pts, q, d) => pts.some((x) => G.dist([x.x, x.y], q) <= d);
     const onLine = (lines, q, d) => lines.some((l) => l.pts.some((a, i) => i && G.proj(l.pts[i - 1], a, q).d <= d) || l.pts.some((a) => G.dist(a, q) <= d));
+    const jobs = [];
     for (const t of N.TEMPLATES) {
       if (only && !only.includes(t.id)) continue;
+      jobs.push({ id: t.id, t });
+      // visos formos (tiesi, L, U, sala, dvieilė) – keliuose šablonuose
+      if (['erdvus-120', 'su-rusiu', 'vila-220'].includes(t.id)) {
+        const p0 = N.normalize(t.build()), r0 = p0.rooms.find((q) => K.eligible(p0, q));
+        if (r0) K.SHAPES.forEach(([sh]) => { if (K.plan(p0, r0, { shape: sh }).items) jobs.push({ id: t.id + '/' + sh, t, shape: sh }); });
+      }
+    }
+    for (const { id, t, shape } of jobs) {
       const p = N.normalize(t.build());
       const rooms = p.rooms.filter((q) => K.eligible(p, q));
       if (!rooms.length) continue;
-      const o = { id: t.id, why: [], n: {} };
-      rooms.forEach((r) => K.generate(p, r, { auto: true }));
+      const o = { id, why: [], n: {} };
+      rooms.forEach((r, i) => K.generate(p, r, shape && !i ? { shape } : { auto: true }));
       const km = p.items.filter((i) => /^km-/.test(i.cat) && i.km);
       if (!km.length) { o.why.push('virtuvės moduliai nesugeneruoti'); out.push(o); continue; }
       p._rev = 1;
@@ -91,7 +100,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   });
   if (errs.length) { console.log('KONSOLĖS KLAIDOS: ' + errs.slice(0, 5).join(' | ')); bad++; }
   if (!rows.length) bad++;
-  console.log(bad ? `VIRTUVĖ → INŽINERIJA: KLAIDA (${bad} iš ${rows.length})` : `VIRTUVĖ → INŽINERIJA OK (${rows.length}/${rows.length} šablonų su virtuve: plautuvė, indaplovė, kaitlentė, orkaitė, šaldytuvas, gartraukis – taškai prie modulių, 0 klaidų, 0 kolizijų)`);
+  console.log(bad ? `VIRTUVĖ → INŽINERIJA: KLAIDA (${bad} iš ${rows.length})` : `VIRTUVĖ → INŽINERIJA OK (${rows.length}/${rows.length} virtuvės išdėstymų ${new Set(rows.map((o) => o.id.split("/")[0])).size} šablonuose ir visose tinkamose formose: plautuvė, indaplovė, kaitlentė, orkaitė, šaldytuvas, gartraukis – taškai prie modulių, 0 klaidų, 0 kolizijų)`);
   await b.close(); srv.close();
   process.exit(bad ? 1 : 0);
 })();

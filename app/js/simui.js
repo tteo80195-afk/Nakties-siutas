@@ -85,7 +85,7 @@
     let h = `<div><h2>${t('Statybų simuliacija')}</h2><h3>${t('Pastatykite savo namą')}</h3><p class="mu">${t('Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.')}</p></div>
       <div class="kpi"><div class="hi"><b>${T(plan.cost)}</b><span>${t('visa kaina')}</span></div><div><b>${Math.round(plan.total)} ${t('d. d.')}</b><span>${t('{m} mėn. kalendoriuje', { m: months })}</span></div><div><b>${T(app.wallet.balance)}</b><span>${t('jūsų tereriai')}</span></div><div><b>${st.length}</b><span>${t('etapai')}</span></div></div>
       <div class="f"><span>${t('Statybų pradžia')}</span><div class="chips">${chips}</div></div>
-      <p class="mu">${t('Pradžia {a} → pabaiga apie {b}.', { a: fmtD(start), b: fmtD(end) })}</p>
+      <p class="mu">${t('Pradžia {a} → pabaiga apie {b}', { a: fmtD(start), b: fmtD(end) })}</p>
       <div class="simmc" data-mc-ms="${mc.ms.toFixed(1)}">
         <div><span>P50</span><b class="mc-p50">${fmtM(mc.p50.date)}</b><em>${T(mc.p50.cost)}</em></div>
         <div><span>P90</span><b class="mc-p90">${fmtM(mc.p90.date)}</b><em>${T(mc.p90.cost)}</em></div>
@@ -106,7 +106,7 @@
     h += `<div class="f"><span>${t('Grindų lyginamasis sluoksnis')}</span><div class="chips">${[0, 4, 5, 6, 8].map((v) => `<button class="btn sm${cm === v ? ' pri' : ''}" data-simscreed="${v}">${v ? v + ' cm' : t('nėra')}</button>`).join('')}</div></div>`;
     h += `<p class="mu">${cm > 0 ? t('Džiūsta ~{w} sav. (1 sav./cm iki 4 cm, storesnis – dvigubai), kol drėgmė ≤ 2,0 % CM.', { w: N.fmtN(S.screedDays(cm, D) / 7, 0) }) : t('Be lyginamojo sluoksnio (pvz. medinės grindys ant polių).')}${o.screedCm == null ? ' ' + PRL() : ''}</p>`;
 
-    h += `<h3>${t('Grafikas')}</h3>${S.gantt(plan, null)}<p class="mu glg"><i class="lg-b"></i>${t('darbai')} <i class="lg-i"></i>${t('laukia (šalta, brigada, tiekėjas)')} <i class="lg-q"></i>${t('kietėja, džiūsta')} <i class="lg-w"></i>${t('žiema')}</p>`;
+    h += `<h3>${t('Grafikas')}</h3>${S.gantt(plan, null)}<p class="mu glg"><span><i class="lg-b"></i>${t('darbai')}</span> <span><i class="lg-i"></i>${t('laukia (šalta, brigada, tiekėjas)')}</span> <span><i class="lg-q"></i>${t('kietėja, džiūsta')}</span> <span><i class="lg-w"></i>${t('žiema')}</span></p>`;
     h += `<h3>${t('Mokėjimai pagal mėnesius')}</h3>${cf.svg}<p class="mu">${t('Daugiausia teks mokėti {m} – {v}.', { m: cf.maxLabel, v: T(cf.max) })}</p>`;
 
     // etapai ir rizikos
@@ -143,7 +143,7 @@
     } else {
       h += `<div class="note">${t('Statybos baigtos per {d} darbo dienas. Pasivaikščiokite po savo namą!', { d: Math.ceil(sim.day) })}</div><div class="row"><button class="btn acc" data-act="walk">${t('Vaikščioti po namą')}</button></div>`;
     }
-    if (sim.mc) h += `<p class="mu simmcs">${t('Prognozė pradedant: P50 {a}, P90 {b}.', { a: fmtM(sim.mc.p50.date), b: fmtM(sim.mc.p90.date) })}</p>`;
+    if (sim.mc) h += `<p class="mu simmcs">${t('Prognozė pradedant: P50 {a}, P90 {b}', { a: fmtM(sim.mc.p50.date), b: fmtM(sim.mc.p90.date) })}</p>`;
     h += `<div class="tl">${sim.stages.map((s) => {
       const z = stageState(sim, s);
       return `<div class="st ${z.cls}" data-k="${esc(s.key)}" style="--p:${z.pr}"><span class="d"></span><span>${esc(t(s.name))}${s.winter ? ` <i class="wn" title="${esc(t('Žiema – lėčiau'))}">❄</i>` : ''}</span><em>${N.fmtN(s.days, 0)} ${t('d.')} · ${T(s.cost)}</em>${z.cls === 'cur' ? `<span class="pg"><b style="width:${z.pr}%"></b></span>` : ''}</div>`;
@@ -317,7 +317,7 @@
 .simmc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .simmc div{background:var(--soft2);border-radius:12px;padding:9px 12px;border:1px solid var(--line)}
 .simmc span{font:700 11px Inter,sans-serif;color:var(--mut)}
-.simmc b{display:block;font:800 17px/1.2 Archivo,sans-serif;font-stretch:112%}
+.simmc b{display:block;font:800 15px/1.25 Archivo,sans-serif;font-stretch:108%;white-space:nowrap}
 .simmc em{font-style:normal;font-size:12.5px;color:var(--ink2)}
 .simmc p{grid-column:1/-1;margin:0;font-size:12px;color:var(--mut)}
 .mitl{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -328,8 +328,8 @@
 .gantt .gi{stroke:light-dark(#9aa0aa,#6b7280);stroke-width:1.2;stroke-dasharray:1.5 2.5}
 .gantt .gq{fill:light-dark(#e3d3a8,#5a4a23)}
 .gantt .gtw{fill:#5aa9e6}
-.glg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin:0 3px 0 8px;vertical-align:0}
-.glg i:first-child{margin-left:0}
+.glg span{white-space:nowrap;margin-right:8px}
+.glg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin:0 3px 0 0;vertical-align:0}
 .glg .lg-b{background:light-dark(#c9d1ff,#2b3570)}.glg .lg-i{border-top:2px dotted #9aa0aa;height:0}.glg .lg-q{background:light-dark(#e3d3a8,#5a4a23);height:5px}.glg .lg-w{border:1.5px dashed #5aa9e6}
 details.simd{margin-top:10px;font-size:13px}
 details.simd summary{cursor:pointer;font-weight:600}

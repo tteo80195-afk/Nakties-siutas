@@ -74,7 +74,7 @@ const SIG_FN = () => {
   }
   const e = N.estimate(p);
   return {
-    json, canon: JSON.stringify(canon(rest)), histOk: A.hist.last === json, u: A.hist.u.length, r: A.hist.r.length,
+    json, canon: JSON.stringify(canon(rest)), histOk: A.hist.last === json, histDiff: A.hist.last === json ? '' : (() => { const a = A.hist.last || '', i = [...json].findIndex((c, k) => c !== a[k]); return json.slice(Math.max(0, i - 80), i + 80) + ' ≠ ' + a.slice(Math.max(0, i - 80), i + 80); })(), u: A.hist.u.length, r: A.hist.r.length,
     d2, d3, est: Math.round(e.total), net: +e.net.toFixed(2), level: li, levelOk: p.levels.some((l) => l.idx === li),
     undoBtn: !document.querySelector('#undo').disabled, redoBtn: !document.querySelector('#redo').disabled,
     roofs: (p.roofs || []).length, nLevels: p.levels.length,
@@ -210,7 +210,7 @@ async function scn10(b) {
     undo.push(r);
     // naujokas atšaukimo metu pažiūri 2 aukštą, kai jis vėl atsiranda – tolesni atšaukimai jį ištrins
     if (!viewedUpper && s.nLevels >= 2 && (await pg.isVisible('#flist [data-lv="1"]'))) { await pg.click('#flist [data-lv="1"]'); await pg.waitForTimeout(200); viewedUpper = true; await H.blur(); }
-    if (!(r.json && r.hist && r.d2 && r.d3 && r.est && r.levelOk)) console.log('  ATŠAUKIMAS', k, r.step, JSON.stringify({ json: r.json, canon: r.canon, hist: r.hist, d2: r.d2, d3: r.d3, est: r.est, lvl: r.levelOk, got: r.got, want: r.want }));
+    if (!(r.json && r.hist && r.d2 && r.d3 && r.est && r.levelOk)) console.log('  ATŠAUKIMAS', k, r.step, s.histDiff, JSON.stringify({ json: r.json, canon: r.canon, hist: r.hist, d2: r.d2, d3: r.d3, est: r.est, lvl: r.levelOk, got: r.got, want: r.want }));
   }
   const afterUndo = await pg.evaluate(SIG_FN);
   const extraUndo = afterUndo.undoBtn;

@@ -799,7 +799,7 @@
           const kded = (it, key, o, f) => (isl(it) ? atNearest(R, [it.x, it.y], Object.assign({ t: 'ded', key, z: 30 }, o), -1e9) : ded(R, at(it, f), key, o));
           kms.forEach((it) => {
             const k = kmOf(it), sub = (N.ITEMS[it.cat] || {}).sub;
-            if (k === 'hob') { hob = true; kded(it, 'hob', { z: 50 }); if (sub === 'oven') kded(it, 'oven', { z: 50 }, -0.3); }
+            if (k === 'hob') { hob = true; kded(it, 'hob', { z: 50 }, 0.3); if (sub === 'oven') kded(it, 'oven', { z: 50 }, -0.3); } // centre – gartraukio rozetė
             else if (k === 'dish') kded(it, 'dw', { z: 30 });
             else if (k === 'tall' && sub === 'oven') { kded(it, 'oven', { z: 50 }); sock(at(it), { n: 1, z: 200, grp: 'kitchen', lab: 'MB' }, 120); }
             else if (k === 'tall' && sub === 'fridge') sock(at(it), { n: 1, z: 200, grp: 'kitchen', lab: 'ŠD' }, 120);
@@ -809,7 +809,7 @@
           // rozetės virš stalviršio (z 110): kas ~1 m palei sieninę eilę, ne arčiau kaip 30 cm nuo plautuvės ir kaitlentės ašies
           const wet = kms.filter((it) => ['sink', 'hob'].includes(kmOf(it))).map((it) => at(it));
           const top = [];
-          kms.filter((it) => !isl(it) && ['base', 'drawer', 'corner', 'dish'].includes(kmOf(it))).forEach((it) => {
+          kms.filter((it) => !isl(it) && ['base', 'drawer', 'corner'].includes(kmOf(it))).forEach((it) => {
             const b = itemBack(it);
             [-0.25, 0.25].forEach((f) => {
               const q = add2(b.p, mulv(b.dir, f * b.dm.w));
@@ -2084,7 +2084,7 @@
       elec: elec.pts, circuits: elec.circuits, plumb: plumb.items, vent: vent.items, heat: heat.items,
       sum: { elec: { panelRoom: elec.panelRoom, luxCat: elec.luxCat }, plumb: plumb.sum, vent: vent.sum, heat: heat.sum },
       notes: {
-        elec: ['Rozetės drėgnose patalpose – IP44, ne arčiau kaip 60 cm nuo dušo ar vonios (HD 60364-7-701 2 zona).', 'Visos rozečių grandinės – per 30 mA nuotėkio relę; skalbimo mašinai, šilumos siurbliui ir elektromobiliui – A tipo.', 'Jungikliai – 110 cm aukštyje spynos pusėje, rozetės – 30 cm, virtuvės darbo zonoje – 110 cm.'],
+        elec: ['Rozetės drėgnose patalpose – IP44, ne arčiau kaip 60 cm nuo dušo ar vonios (HD 60364-7-701 2 zona).', 'Visos rozečių grandinės – per 30 mA nuotėkio relę; skalbimo mašinai, šilumos siurbliui ir elektromobiliui – A tipo.', 'Jungikliai – 110 cm aukštyje spynos pusėje, rozetės – 30 cm, virtuvės darbo zonoje – 110 cm.'].concat(p.items.some((i) => kmOf(i)) ? ['Virtuvės moduliams: kaitlentei, orkaitei ir indaplovei – atskiri galios išvadai; GT – gartraukio, ŠD – šaldytuvo, MB – mikrobangų krosnelės rozetė 200 cm aukštyje.'] : []),
         plumb: plumb.notes, vent: vent.notes, heat: heat.notes,
       },
     };

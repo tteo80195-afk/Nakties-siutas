@@ -23,40 +23,58 @@
   const show = (sel, focus) => setTimeout(() => { const e = $(sel); if (!e) return; e.scrollIntoView({ block: 'center' }); if (focus && e.focus) { e.focus({ preventScroll: true }); if (e.select) e.select(); } tick(); place(); }, 80);
   const tool = (t) => { if (A().p && $('#start') && !$('#start').hidden) A().showStart(false); go('plan'); if (A().plan && A().plan.tool !== t) A().setTool(t); setTimeout(tick, 50); };
 
-  /* Žingsniai. snap(p) – būsena žingsnio pradžioje; done(p, snap, st) – ar atlikta; hi() – ką paryškinti. ok – mygtukas „Tinka taip“. */
+  const OFF = 'nk-mission-off'; // „Nebeberodyti“ – pasiūlymas pradžios ekrane nebe rodomas (gidą galima paleisti iš „Pagalba“)
+  const isOff = () => { try { return localStorage.getItem(OFF) === '1'; } catch (e) { return false; } };
+  const setOff = (v) => { try { if (v) localStorage.setItem(OFF, '1'); else localStorage.removeItem(OFF); } catch (e) {} };
+  const startVisible = () => !!($('#start') && !$('#start').hidden);
+  const extTab = (k) => { const a = A(); if (!a) return; a.extTab = k; if (a.step !== 'ext') a.setStep('ext'); else a.renderPanel(); };
+  const wallSig = (p) => indoor(p).length + (p.walls || []).filter((w) => w.kind !== 'fence' && w.kind !== 'rail').length;
+  const firstRoom = () => { const p = P(); if (!p) return null; const L = indoor(p).filter((r) => r.level === A().level); return L.sort((a, b) => Math.abs(N.G.area(b.pts)) - Math.abs(N.G.area(a.pts)))[0] || null; };
+  const roomEl = () => { const r = firstRoom(); return r ? `#svg [data-k="r"][data-id="${r.id}"]` : null; };
+  const vat = () => Math.round((N.VAT_RATE != null ? N.VAT_RATE : 0.21) * 100);
+
+  /* Žingsniai (10, pirmo paleidimo gidas). snap(p) – būsena žingsnio pradžioje; done(p, snap, st) – ar atlikta;
+     wait – „Toliau“ aktyvus tik atlikus veiksmą (yra „Parodyk už mane“); kiti žingsniai, kai done, pereina patys.
+     hi() – ką paryškinti; open – pats atidaro minimą skiltį (T8), auto – kas daroma įėjus į žingsnį (be fokuso perkėlimo). */
   const STEPS = [
-    { id: 'site', title: 'Sklypo dydis', text: 'Atidarykite „Išorė ir aplinka“ ir įrašykite sklypo plotį ir gylį metrais. Nežinote tiksliai – palikite, kaip yra, ir spauskite „Tinka taip“.',
-      snap: (p) => ({ w: p.site && p.site.w, d: p.site && p.site.d }), done: (p, s) => !!p.site && (p.site.w !== s.w || p.site.d !== s.d),
+    { id: 'welcome', title: 'Sveiki!', text: 'Čia per pusvalandį susikursite namą ir gausite paketą statybininkui. Viskas nemokama, o darbas išsaugomas automatiškai.',
+      hi: () => null, ok: true, off: true },
+    { id: 'start', title: 'Nuo ko pradėti?', text: 'Rinkitės paruoštą namą (šabloną) arba tuščią lapą. Šabloną vėliau galėsite keisti kaip norite.',
+      done: (p, s, st) => !!st.chosen, choice: true,
+      hi: () => (startVisible() ? '#st-tpl' : tab('plan')),
+      btn: ['Tuščias lapas', () => { A().setProject(N.newProject(), true); A().showStart(false); if (st) { st.chosen = true; save(st); } setTimeout(tick, 50); }],
+      open: ['Rinktis paruoštą namą', () => A().showStart(true, 'templates')] },
+    { id: 'site', title: 'Jūsų sklypas', text: 'Įrašykite sklypo plotį ir gylį arba įklijuokite ribų taškų koordinates (LKS-94). Programa parodys, kurioje sklypo dalyje galima statyti.',
+      snap: (p) => ({ w: p.site && p.site.w, d: p.site && p.site.d, poly: !!(p.site && p.site.poly) }), done: (p, s) => !!p.site && (p.site.w !== s.w || p.site.d !== s.d || !!p.site.poly !== s.poly),
       hi: () => (inStep('ext') ? ($('#f-sw') ? '#f-sw' : '#pb') : tab('ext')), ok: true,
-      open: ['Atidaryti sklypo dydį', () => { go('ext'); show('#f-sw', true); }] },
-    { id: 'rooms', title: 'Kambariai', text: 'Pasirinkite paruoštą namą arba nupieškite kambarius patys: plane spauskite „Kambarys“ ir tempkite pelę. Reikia bent 3 kambarių.',
-      done: (p) => indoor(p).length >= 3 && area(p) >= 30,
-      hi: () => (inStep('plan') ? '#dock [data-tool="room"]' : tab('plan')), btn: ['Rinktis paruoštą namą', () => A().showStart(true, 'templates')],
+      auto: () => { extTab('site'); show('#f-sw'); },
+      open: ['Atidaryti sklypą', () => { extTab('site'); show('#f-sw', true); }] },
+    { id: 'walls', title: 'Sienos', text: 'Įrankiu „Kambarys“ tempkite pelę – iš karto nubrėšite keturias sienas. Pavienę sieną brėžkite įrankiu „Pertvara“: spustelėkite pradžią ir pabaigą, Esc baigia.',
+      snap: (p) => ({ n: wallSig(p) }), done: (p, s) => wallSig(p) > s.n, wait: true, demo: () => demoWalls(),
+      hi: () => (inStep('plan') ? '#dock [data-tool="room"]' : tab('plan')),
       open: ['Atidaryti įrankį „Kambarys“', () => tool('room')] },
-    { id: 'doors', title: 'Durys', text: 'Įstatykite lauko duris: įrankis „Durys“, tada spustelėkite ant išorinės sienos. Vidaus durys – tarp kambarių.',
-      done: (p) => p.openings.some((o) => o.kind === 'door' && (N.DOOR_TYPES[o.type] || {}).ext) && p.openings.filter((o) => o.kind === 'door').length >= 2,
-      hi: () => (inStep('plan') ? '#dock [data-tool="door"]' : tab('plan')),
-      open: ['Atidaryti įrankį „Durys“', () => tool('door')] },
-    { id: 'windows', title: 'Langai', text: 'Sudėkite langus: įrankis „Langas“, spustelėkite ant išorinės sienos. Kiekvienam kambariui – bent po vieną.',
-      done: (p) => p.openings.filter((o) => o.kind === 'window').length >= 3,
+    { id: 'rooms', title: 'Kambariai', text: 'Kambarys atsiranda iš karto ir rodo savo plotą. Spustelėkite jį ir dešinėje pasirinkite, koks tai kambarys.',
+      snap: (p) => ({ t: JSON.stringify(indoor(p).map((r) => r.type + r.name)) }),
+      done: (p, s) => !!(A().sel && A().sel.kind === 'room') || JSON.stringify(indoor(p).map((r) => r.type + r.name)) !== s.t, wait: true, demo: () => demoRooms(),
+      hi: () => (inStep('plan') ? (A().sel && A().sel.kind === 'room' ? '#pb .types' : roomEl() || '#svg') : tab('plan')),
+      open: ['Rodyti kambarius', () => tool('select')] },
+    { id: 'openings', title: 'Langai ir durys', text: 'Įrankiu „Langas“ arba „Durys“ spustelėkite ant sienos. Programa patikrins, ar kambariui pakanka šviesos, o durims – praėjimo.',
+      snap: (p) => ({ n: p.openings.length }), done: (p, s) => p.openings.length > s.n, wait: true, demo: () => demoOpening(),
       hi: () => (inStep('plan') ? '#dock [data-tool="window"]' : tab('plan')),
       open: ['Atidaryti įrankį „Langas“', () => tool('window')] },
-    { id: 'roof', title: 'Stogas', text: 'Skiltyje „Išorė ir aplinka“ pasirinkite stogo formą ir dangą. Patinka dabartinis – spauskite „Tinka taip“.',
+    { id: 'roof', title: 'Stogas ir 3D', text: 'Pasirinkite stogo formą – 3D vaizdas pasikeičia iš karto. Namą apžiūrėsite iš visų pusių, o „Vaikščioti“ leidžia pereiti per kambarius.',
       snap: (p) => ({ s: roofSig(p) }), done: (p, s) => roofSig(p) !== s.s,
       hi: () => (inStep('ext') ? '#pb .rt' : tab('ext')), ok: true,
-      open: ['Atidaryti stogą', () => { go('ext'); show('#pb .rt'); }] },
-    { id: 'finish', title: 'Apdaila', text: 'Išsirinkite fasado apdailą („Išorė ir aplinka“) arba grindis ir sienas kambariams („Apdaila“). Užtenka vieno pakeitimo.',
-      snap: (p) => ({ s: finishSig(p) }), done: (p, s) => finishSig(p) !== s.s,
-      hi: () => (inStep('ext') ? '#pb [data-facade]' : inStep('finish') ? '#pb' : tab('ext')), ok: true,
-      open: ['Atidaryti fasado apdailą', () => { go('ext'); show('#pb [data-facade]'); }] },
-    { id: 'price', title: 'Kaina', text: 'Pažiūrėkite, kiek kainuotų statyba: atidarykite „Sąmata“. Kaina keičiasi iš karto, kai ką nors pakeičiate.',
-      done: () => inStep('cost'), hi: () => tab('cost'),
-      open: ['Atidaryti sąmatą', () => go('cost')] },
-    { id: 'walk', title: 'Pasivaikščiokite', text: 'Spauskite „Vaikščioti“ 3D lange ir apeikite namą iš vidaus (klavišai W A S D arba pelė).',
-      done: () => !!(A() && A().v3 && A().v3.mode === 'walk'), hi: () => '#v3walk',
-      open: ['Atidaryti 3D pasivaikščiojimą', () => { const b = $('#v3walk'); if (b) b.click(); }] },
-    { id: 'pdf', title: 'PDF', text: 'Atsisiųskite namo pristatymą: „Projektas“ → „Atsisiųsti PDF“ → „Pristatymas klientui“.',
-      done: (p, s, st) => !!st.pdf, hi: () => ($('#menu') && !$('#menu').hidden ? '[data-m="pdf"]' : '#mbtn'),
+      auto: () => { extTab('roof'); show('#pb .rt'); },
+      open: ['Atidaryti stogą', () => { extTab('roof'); show('#pb .rt'); }] },
+    { id: 'warnings', title: 'Perspėjimai', text: 'Geltona žymė yra patarimas, raudona – normos pažeidimas. Paspaudus perspėjimą, programa parodo vietą plane ir pasiūlo sprendimą.',
+      hi: () => (inStep('cost') && A().normsOpen ? ($('#pb .nlist') ? '#pb .nlist' : '#pb') : tab('cost')), ok: true,
+      open: ['Atidaryti perspėjimus', () => { const a = A(); a.normsOpen = true; if (a.step !== 'cost') a.setStep('cost'); else a.renderPanel(); show('#pb .nlist'); }] },
+    { id: 'price', title: 'Kaina ir statyba', text: 'Sąmata skaičiuojama iš jūsų namo, kainos jau su {vat} % PVM. Skiltyje „Statyba“ matysite grafiką, mokėjimus ir galimas rizikas.',
+      hi: () => (inStep('cost') ? tab('build') : tab('cost')), ok: true,
+      open: ['Atidaryti sąmatą', () => { const a = A(); a.normsOpen = false; if (a.step !== 'cost') a.setStep('cost'); else a.renderPanel(); setTimeout(tick, 50); }] },
+    { id: 'pdf', title: 'Paketas statybininkui', text: 'Kai būsite pasiruošę, atsisiųskite PDF ir brėžinius: meniu „Projektas“ → „Atsisiųsti PDF“. Nepatiko pakeitimas? Ctrl+Z jį atšaukia.',
+      done: (p, s, st) => !!st.pdf, hi: () => ($('#menu') && !$('#menu').hidden ? '[data-m="pdf"]' : '#mbtn'), ok: true,
       // po šio paspaudimo dokumento „click“ uždaro meniu – atidarome kitame cikle
       open: ['Atidaryti PDF meniu', () => setTimeout(() => { const m = $('#menu'); if (!m || m.hidden) { const b = $('#mbtn'); if (b) b.click(); } setTimeout(tick, 50); }, 0)] },
   ];
