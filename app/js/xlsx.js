@@ -43,7 +43,7 @@
   // stiliai: 0 įprastas, 1 antraštė (pusjuodis su fonu), 2 € skaičius, 3 pusjuodis € suma, 4 skaičius 0,00, 5 pavadinimas (didelis), 6 pusjuodis tekstas, 7 %
   const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0\\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="#,##0.00"/><numFmt numFmtId="166" formatCode="0.0%"/></numFmts>
+<numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="#,##0.00"/><numFmt numFmtId="166" formatCode="0.0%"/></numFmts>
 <fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="15"/><name val="Calibri"/></font></fonts>
 <fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8ECFF"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"/><bottom/><diagonal/></border></borders>
@@ -98,7 +98,7 @@
     est.lines.forEach((l) => {
       const r = S.length + 1;
       const row = [stageName(l.stage), l.id, l.name, { v: l.qty, s: 4 }, l.unit, { v: l.m, s: 2 }, { v: l.d, s: 2 }, { f: `F${r}+G${r}`, v: l.t, s: 2 }, { v: l.h, s: 4 }, src(l)];
-      if (Pro) row.push({ f: `ROUND(H${r}*(1+Santrauka!$B$8),0)`, v: Math.round(l.t * (1 + mk)), s: 2 });
+      if (Pro) row.push({ f: `ROUND(H${r}*(1+Santrauka!$B$8),2)`, v: Math.round(l.t * (1 + mk) * 100) / 100, s: 2 }); // TK-406: centais, ne sveikais eurais kiekvienoje eilutėje
       S.push(row);
     });
     const last = S.length;
@@ -119,7 +119,7 @@
     ];
     if (Pro) {
       R.push(['Antkainis', { v: mk, s: 7 }]);
-      R.push(['Kaina užsakovui, €', { f: 'ROUND(B5*(1+B8),0)', s: 3 }]);
+      R.push(['Kaina užsakovui, €', { f: 'ROUND(B5*(1+B8),2)', s: 3 }]); // TK-406: = Σ eilučių „Kaina užsakovui“ (centais)
       if (Pro.s.company) R.push(['Rangovas', Pro.s.company + (Pro.s.code ? ', įm. k. ' + Pro.s.code : '')]);
       const c = p.client || {};
       if (c.name) R.push(['Užsakovas', c.name + (c.contact ? ', ' + c.contact : '')]);
