@@ -51,6 +51,20 @@ const HELP = `
   chk(near(tk251.sie, 36 * 3.05 + gb251, 0.06), `TK-251: SIE-01 = 36 × 3,05 + frontonai = ${(36 * 3.05 + gb251).toFixed(2)} m²`, tk251.sie);
   chk(/frontonai iki stogo/.test(tk251.f || ''), 'TK-251: pagrindime – „frontonai iki stogo“', tk251.f);
 
+  /* ---------- TK-110: dalinis rūsys – juostiniai pamatai tik be rūsio, gilinami iki įšalo ----------
+     1 a. 12 × 8 m, rūsys po x 0…700 (7 × 8 m): 1 a. sienos virš rūsio remiasi į rūsio sienas (7 + 8 + 7 = 22 m) →
+     PAM-01 = 40 − 22 = 18 m; žemė −45 cm, įšalas 1,2 m → padas −170 cm, gilinimas 20 cm → priedas 18 m × 20/130. */
+  const tk110 = await pg.evaluate((HELP) => {
+    eval(HELP);
+    const p = mk('TK-110', [{ idx: -1, height: 250 }, 0], [['b', -1, 'storage', R(0, 0, 700, 800)], ['a', 0, 'living', R(0, 0, 1200, 800)]]);
+    const e = N.estimate(p);
+    const main = qty(e, 'PAM-01', (l) => l.mult === 1 || l.mult == null), dp = e.lines.filter((l) => l.id === 'PAM-01' && l.mult !== 1 && /be rūsio/.test(l.name));
+    return { main, dp: dp.map((l) => [l.qty, l.mult]), pam05: qty(e, 'PAM-05') };
+  }, HELP);
+  chk(near(tk110.main, 18), 'TK-110: PAM-01 su daliniu rūsiu = 40 − 22 (ant rūsio sienų) = 18 m', tk110.main);
+  chk(tk110.dp.length === 1 && near(tk110.dp[0][0], 18) && near(tk110.dp[0][1], 20 / 130, 0.002), 'TK-110: pamatai be rūsio gilinami iki įšalo – 18 m × 20/130', tk110.dp);
+  chk(near(tk110.pam05, 30 * 2.8), 'TK-110: rūsio sienos PAM-05 = 30 × 2,8 = 84 m² (nepakito)', tk110.pam05);
+
   await b.close(); srv.close();
   chk(!errs.length, 'puslapyje be klaidų', errs.slice(0, 3));
   out.forEach((r) => console.log((r.ok ? 'OK   ' : 'KLAIDA ') + r.name + (r.info ? ' — ' + r.info : '')));

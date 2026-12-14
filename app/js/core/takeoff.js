@@ -32,6 +32,25 @@
     const bearIntLen = (i) => geo[i].walls.filter((w) => bldg(w) && !w.ext && N.isBearingWall(w)).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
     const openArea = (i, ext) => geo[i].openings.filter((x) => bldg(x.wall) && !!x.wall.ext === ext).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
     const g0 = ground.length ? ground[0] : 0;
+    // TK-110 (TIKSLUMAS): sienos ilgis (m), kuris remiasi į rūsio sieną (ta pati ašies linija rūsyje) – ten juostinių pamatų nereikia (PAM-05)
+    const bWalls = basements.flatMap((b) => geo[b].walls.filter(bldg));
+    const onBasement = (w) => {
+      const L = G.dist(w.a, w.b);
+      if (L < 1 || !bWalls.length) return 0;
+      const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], iv = [];
+      bWalls.forEach((v) => {
+        const Lv = G.dist(v.a, v.b);
+        if (Lv < 1 || Math.abs(u[0] * (v.b[1] - v.a[1]) - u[1] * (v.b[0] - v.a[0])) / Lv > 0.02) return;
+        if (G.lineDist(w.a, w.b, v.a) > 2 || G.lineDist(w.a, w.b, v.b) > 2) return;
+        const s = (q) => (q[0] - w.a[0]) * u[0] + (q[1] - w.a[1]) * u[1];
+        const s0 = Math.max(0, Math.min(s(v.a), s(v.b))), s1 = Math.min(L, Math.max(s(v.a), s(v.b)));
+        if (s1 > s0) iv.push([s0, s1]);
+      });
+      iv.sort((x, y) => x[0] - y[0]);
+      let tot = 0, cur = -Infinity;
+      iv.forEach(([x, y]) => { if (y <= cur) return; tot += y - Math.max(x, cur); cur = y; });
+      return tot / 100;
+    };
     const nf = (v, d = 2) => N.fmtN(v, d);
     const B = (f, el) => ({ f, el: el || [] }); // GRK-13: kiekio pagrindimas (formulė ir elementai)
     const foot0 = ground.length ? grossArea(g0) : 0;
@@ -41,7 +60,7 @@
     const U = Object.assign({ water: 'city', sewer: 'city', solar: 0, heat: 'INZ-02', recup: true }, p.utilities || {});
     const part = ex.partition || 'SIE-05';
     const indoorRooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3);
-    return { G, S, ex, bldg, ground, basements, allLevels, geo, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd, totalGross, U, part, indoorRooms };
+    return { G, S, ex, bldg, ground, basements, allLevels, geo, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd, totalGross, U, part, indoorRooms, onBasement };
   }
   /** Eilučių rinkiklis su tuo pačiu parašu kaip estimate.js add(stage, code, qty, opts); kiekis ≤ 0 – eilutės nėra (kaip sąmatoje). */
   function collector() {
@@ -54,11 +73,13 @@
   }
 
   function found(p, X) {
-    const { ground, basements, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd } = X;
+    const { ground, basements, geo, bldg, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd, onBasement } = X;
     const { out, add } = collector();
     if (ground.length) {
       const fEl = [{ k: 'walls', li: g0, ext: true }, { k: 'walls', li: g0, bear: true }];
-      if (fnd === 'PAM-01') add('found', 'PAM-01', +(per0 + bearIntLen(g0)).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)', b: B(`išorinių sienų perimetras ${nf(per0)} m + laikančios vidinės sienos (≥ 15 cm) ${nf(bearIntLen(g0))} m`, fEl) });
+      // TK-110: virš rūsio sienos remiasi į rūsio sienas (PAM-05) – juostiniai pamatai tik likusiai daliai
+      const onB = basements.length ? geo[g0].walls.filter((w) => bldg(w) && (w.ext || N.isBearingWall(w))).reduce((s, w) => s + onBasement(w), 0) : 0;
+      if (fnd === 'PAM-01') add('found', 'PAM-01', +Math.max(0, per0 + bearIntLen(g0) - onB).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)', b: B(`išorinių sienų perimetras ${nf(per0)} m + laikančios vidinės sienos (≥ 15 cm) ${nf(bearIntLen(g0))} m${onB > 0 ? ` − ant rūsio sienų (rūsio pamatai) ${nf(onB)} m` : ''}`, fEl) });
       else if (fnd === 'PAM-02') add('found', 'PAM-02', +foot0.toFixed(1), { b: B(`pirmo aukšto plotas iki sienų ašių ${nf(foot0)} m²`, [{ k: 'level', li: g0 }]) });
       // S5: su rūsiu poliai neskaičiuojami (pamatai – rūsio sienos ir plokštė, PAM-05…07); N.Core.piles tada grąžina tuščią sąrašą
       else if (!basements.length) { const PL = N.Core.piles(p); add('found', 'PAM-03', PL.list.length, { name: 'Poliniai pamatai (kas ≤ 2,2 m)', b: B(`polių išdėstymas (N.Core.piles – tas pats pamatų plane ir 3D): ${PL.walls} laikančios sienos, ${nf(PL.len)} m, poliai sienų galuose ir kas ≤ ${nf(PL.spacing / 100)} m = ${PL.list.length} vnt.`, fEl) }); }
@@ -269,6 +290,9 @@
       if (ws.A >= 0.5) add('found', 'PAM-08', +ws.A.toFixed(1), { b: B(`atraminių sienelių ilgis ${nf(ws.L, 1)} m × vid. aukštis ${nf(ws.hAvg / 100)} m`, [{ k: 'site' }]), name: `Atraminės g/b sienelės (aukščių skirtumas > ${N.Terrain.info(p).ret} cm): ${N.fmtN(ws.L, 1)} m, vid. aukštis ${N.fmtN(ws.hAvg / 100, 2)} m, iki ${N.fmtN(ws.hMax / 100, 2)} m` });
       // pamatų gilinimas iki įšalo gylio / pakopiniai pamatai (CED-02)
       const FD = N.Terrain.foundation(p);
+      // TK-110: dalinis rūsys – juostiniai pamatai be rūsio gilinami iki įšalo kaip namo be rūsio (Terrain.foundation strip)
+      const SP = basements.length && fnd === 'PAM-01' ? FD.strip : null;
+      if (SP && SP.extraAvg >= 5 && SP.L > 0) add('found', 'PAM-01', +SP.L.toFixed(1), { b: B(`juostinių pamatų (be rūsio) ilgis ${nf(SP.L, 1)} m × gilinimas ${Math.round(SP.extraAvg)} cm ÷ 130 cm (tipinis pamatų aukštis) – iki įšalo gylio ${N.fmtN(FD.Hf / 100, 1)} m žemiau gretimos žemės`, [{ k: 'walls', li: g0, ext: true }]), mult: +(SP.extraAvg / 130).toFixed(3), name: `Pamatų be rūsio gilinimas iki įšalo gylio ${N.fmtN(FD.Hf / 100, 1)} m – +${Math.round(SP.extraAvg)} cm` });
       if ((fnd === 'PAM-01' || basements.length) && FD.extraAvg >= 5 && FD.L > 0) add('found', 'PAM-01', +FD.L.toFixed(1), { b: B(`gilinamų pamatų ilgis ${nf(FD.L, 1)} m × vid. gilinimas ${Math.round(FD.extraAvg)} cm ÷ 130 cm (tipinis pamatų aukštis) – iš reljefo ir įšalo gylio`, [{ k: 'walls', li: g0, ext: true }]), mult: +(FD.extraAvg / 130).toFixed(3), name: (FD.stepped ? `Pakopiniai pamatai (${FD.steps} ${N.ltPlural(FD.steps, 'pakopa', 'pakopos', 'pakopų')})` : 'Pamatų gilinimas') + ` iki įšalo gylio ${N.fmtN(FD.Hf / 100, 1)} m – vid. +${Math.round(FD.extraAvg)} cm` });
     }
     return out;
