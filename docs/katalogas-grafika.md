@@ -93,3 +93,22 @@ node tests/katgfx-katalogas.js
 ```
 
 Tikrina: 200 ± 20 eilučių, visos išsiparsuoja (ID, kategorija, HEX), visos miniatiūros be klaidų; 100 000 prekių generavimas ir filtravimas ≤ 300 ms, DOM'e < 400 langelių; ritinant į vidurį ir galą matomos miniatiūros ≤ 1,5 s, greitai ritinant – spalvų blokai; talpykla ≤ `K.cache.max`; determinizmas po perkrovimo. Įtrauktas į `tests/check.sh`.
+
+## Būsena (2026-12-14 ~15:05 UTC)
+
+Testai (`tests/check.sh`): branduolys 13/13, plytelės ir grindys 35/35, šviestuvai ir paveikslai 25/25, dažai ir šablonai 27/27,
+katalogas 33/33 (100 000 prekių: generavimas ~150–180 ms, filtras ~20–30 ms, DOM 54 langeliai, miniatiūra ~2–3 ms), worker'iai 12/12
+(ritinant 100 000 prekių – 0 ilgų užduočių pagrindinėje gijoje).
+
+Vizualinė visų 203 pavyzdžio prekių peržiūra atlikta; ištaisyta 15 neatitikimų (praustuvas vs maišytuvas, virtuvinė plautuvė, chromas vs žalvaris,
+vonios spintelė, dušo sistema, lentų siūlės, mikrocementas, kamštis, „akmens masė“ ≠ akmens imitacija, šešiakampės ir apvali mozaika,
+matmenų tvarka W×H×D / W×D×H baldams, gultas, pergolė, terasos lentos, kubinis vazonas).
+
+Žinomi likę vaizdo trūkumai (kitam etapui):
+- PAV-012 „Triptikas 3×40×60“ – piešiama viena drobė, ne trys dalys.
+- DEK-008 marmurinis padėklas – tamsiai pilkas ovalas.
+- PLY-031 „Ornamentas“, PLY-032 „Geometrija“ – raštas nepiešiamas (vienspalvės plytelės).
+- Carrara marmuro gyslos (PLY-003, 027) – per daug „labirintinės“.
+- GRI-016 kiliminė danga – keista vertikali juosta kairėje.
+
+Integracija į pagrindinę programą (katalogo kortelės, 3D) – nedaryta; sprendžia savininkas.
