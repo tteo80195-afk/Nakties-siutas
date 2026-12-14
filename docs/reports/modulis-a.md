@@ -62,8 +62,14 @@ Regresija: viena-kaina 5/5, virtuve 30 virtuvių OK, virtuve-inzinerija 38/38 (0
 
 ![METOD skydelis](modulis-a-metod.png)
 
+## Papildymas 2: KIVIK / VIMLE konfigūratorius ir kampinė PAX
+
+- KIVIK ir VIMLE – konfigūratorius forma × audinys, skaitantis S5 katalogo eilutes tiesiai (N.ITEMS / N.KAT, `kat-data-extra.js`): formos – katalogo daiktai (KIVIK be priedų / su galvos atrama / kampinė su gulimuoju; VIMLE 4 formos), audiniai – jų KAT variantai. Kainų kopijos šeimose nėra: 21/21 KIVIK derinių kaina = N.PRICES[KAT id]. Patalpos skydelio bloke – variantai su gyva peržiūra ir „Dėti“; pasirinkto daikto skydelyje – formos ir audinio mygtukai su kainos pokyčiu ir peržiūra. Sąmatoje – ta pati katalogo eilutė.
+- Kampinė PAX (L): lape kampinės nėra, todėl parametrinė – abi kraštinės užpildomos PAX karkasais (lapo kainos), kampe – karkasas 100 + kampinė jungtis 40 € (eilutė „prielaida – tikslinama“), kampe 1 durys (prielaida). 3D – modelis „wardrobeL“, plane – prie sienos kampo; tarp PAX variantų, kai patalpoje yra kampas su ≥ 150 cm siena.
+- `tests/modulis-a.js` – 27/27; `viena-kaina` 5/5; `golden.js --check` 29/29.
+
 ### Likęs atotrūkis (silpniausi kriterijai)
 
 - **Interjero katalogas (3)**: šeimos – METOD, PAX, ENHET, VENTO, gamyba pagal užsakymą; sofos / stalai / kėdės – katalogo prekės (S5), be parametrinio konfigūratoriaus (KIVIK forma × audinys galėtų skaityti tas pačias KAT eilutes); nėra produktų nuotraukų ir tikrų 3D modelių (parametriniai „kitchen“, „wardrobe“).
 - **Produkto konfigūratorius (4)**: parametrai, variantai, taisyklės, kaina, gyva 3D peržiūra ir modulių eilė ranka veikia; peržiūra – statinis vaizdas (nesukama pele); stalčių, kampinių spintelių ir vidaus detalių kainų lape nėra; ENHET / VENTO dalies kainų nėra („Trūksta kainos“).
-- **Spintos (4)**: PAX stumdomų durų kainos lape nėra (rodoma „pagal užklausą“), vidaus detalės (skersinis, lentyna) – prielaidos; FLISBERGET komplekto patikra nesutampa (IKEA kaina su vidumi); kampinės PAX nėra.
+- **Spintos (4)**: PAX stumdomų durų kainos lape nėra (rodoma „pagal užklausą“), vidaus detalės (skersinis, lentyna) ir kampinis PAX modulis – prielaidos; komplektų patikra ±5 % nesutampa (IKEA kaina su vidaus detalėmis).

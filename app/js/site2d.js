@@ -69,6 +69,65 @@
     }
     return h + '</div>';
   }
+  /* ---------- Sodo objektų braižymas (įrankis „Sodo objektai“): takas / danga, terasa, gyvatvorė, gėlynas, augalų grupė ----------
+     Spustelėjimai – taškai; Enter, dvigubas spustelėjimas arba pirmasis taškas – baigti; vienas objektas = vienas atšaukimas (commit). */
+  const DRAW = {
+    paving: { name: 'Takas / danga', geom: 'polygon', cfg: (d) => ({ mat: d.mat || 'out-paving', base: 'foot' }) },
+    deck: { name: 'Terasa', geom: 'polygon', cfg: () => ({ mat: 'out-deck' }) },
+    hedge: { name: 'Gyvatvorė', geom: 'line', cfg: (d) => (d.species ? { species: d.species } : {}) },
+    bed: { name: 'Gėlynas', geom: 'polygon', cfg: () => ({ mulch: true }) },
+    plants: { name: 'Augalų grupė', geom: 'polygon', cfg: () => ({}) },
+  };
+  const DRAW_DEF = { kind: 'paving', species: 'AUG-K01', hedgeSpecies: 'AUG-S07', mat: 'out-paving' };
+  const sheetPlants = () => (Array.isArray(window.SHEET_PLANTS) ? window.SHEET_PLANTS : []);
+  /** Sodinimo žingsnis (cm) iš lapo „Sodinimo atstumas“: „1,5 m“, „2–3 m“, „≥ 8 m“, „gyvatvorei 50–70 cm“; nėra – 150 cm. */
+  const spacingOf = (id) => {
+    const r = sheetPlants().find((x) => x.id === id), t = String((r && r.spacing) || '');
+    let m = /([\d,.]+)\s*(?:[–-]\s*[\d,.]+)?\s*cm/.exec(t);
+    if (m) return parseFloat(m[1].replace(',', '.'));
+    m = /([\d,.]+)\s*(?:[–-]\s*[\d,.]+)?\s*m\b/.exec(t);
+    if (m) return parseFloat(m[1].replace(',', '.')) * 100;
+    return 150;
+  };
+  /** Augalų taškai poligone kas žingsnį (tinklelis nuo poligono centro), ne daugiau 300. */
+  function plantGrid(poly, step) {
+    const bb = N.G.bbox(poly), c = N.G.centroid(poly), out = [];
+    const x0 = c[0] - Math.ceil((c[0] - bb.x0) / step) * step, y0 = c[1] - Math.ceil((c[1] - bb.y0) / step) * step;
+    for (let x = x0; x <= bb.x1; x += step) for (let y = y0; y <= bb.y1; y += step) if (N.G.inPoly([x, y], poly) && out.length < 300) out.push([Math.round(x), Math.round(y)]);
+    if (!out.length) out.push([Math.round(c[0]), Math.round(c[1])]);
+    return out;
+  }
+  function drawPanel(app) {
+    const d = (app.siteDraw = Object.assign({}, DRAW_DEF, app.siteDraw || {}));
+    let h = `<div class="site-draw"><h2>Sklypo sodo objektai</h2><p class="mu">Spustelėkite taškus plane. Enter, dvigubas spustelėjimas arba pirmasis taškas – baigti; Backspace – atšaukti tašką, Esc – nutraukti. Kiekis ir kaina sąmatoje atsinaujina iškart, atšaukti – Ctrl+Z.</p>`;
+    h += `<div class="chips">${Object.entries(DRAW).map(([k, v]) => `<button class="chip${d.kind === k ? ' on' : ''}" data-sitedraw="${k}">${esc(v.name)}</button>`).join('')}</div>`;
+    if (d.kind === 'paving') h += `<label class="f">Danga<select id="f-sitemat">${(N.matsOf ? N.matsOf('out') : []).filter((m) => m.price && !/water|grass/.test(m.id)).map((m) => `<option value="${esc(m.id)}" ${d.mat === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`;
+    if (d.kind === 'plants' || d.kind === 'hedge') {
+      const list = sheetPlants().filter((r) => d.kind === 'plants' || /gyvatvor|bordiūr/i.test((r.group || '') + ' ' + (r.spacing || '')));
+      const cur = d.kind === 'hedge' ? d.hedgeSpecies : d.species;
+      h += `<label class="f">Rūšis (lapas „Augalų augimas“)<select id="f-sitesp">${list.map((r) => `<option value="${esc(r.id)}" ${cur === r.id ? 'selected' : ''}>${esc(r.name)} – ${esc(r.id)}</option>`).join('')}</select></label>`;
+      if (d.kind === 'plants') h += `<p class="mu">Augalai sodinami kas ${N.fmtN ? N.fmtN(spacingOf(cur) / 100, 2) : spacingOf(cur) / 100} m (lapo „Sodinimo atstumas“).</p>`;
+    }
+    const dr = app.plan && app.plan.siteDraft;
+    if (dr && dr.pts.length) h += `<p class="mu">Taškų: ${dr.pts.length}.</p>`;
+    return h + '</div>';
+  }
+  /** Baigti brėžinį: sukuria objektą (ar augalų grupę) ir vienu commit įrašo istorijoje. */
+  function finishDraw(app) {
+    const pl = app.plan, dr = pl && pl.siteDraft, d = Object.assign({}, DRAW_DEF, app.siteDraw || {}), D = DRAW[d.kind];
+    if (!dr || !D) return false;
+    const pts = dr.pts.slice();
+    pl.siteDraft = null;
+    if (D.geom === 'polygon' ? pts.length < 3 : pts.length < 2) { pl.render(); return false; }
+    if (app.locked) { app.lockedToast && app.lockedToast(); return false; }
+    const p = app.p, S = N.Core.site;
+    let made = 0;
+    if (d.kind === 'plants') { plantGrid(pts, spacingOf(d.species)).forEach((q) => { S.add(p, { kind: 'plant', geom: { t: 'point', pts: [q] }, cfg: { species: d.species } }); made++; }); }
+    else { S.add(p, { kind: d.kind, geom: { t: D.geom, pts }, cfg: d.kind === 'hedge' ? { species: d.hedgeSpecies } : D.cfg(d) }); made = 1; }
+    app.toast && app.toast(`${D.name}: pridėta ${made === 1 ? '1 objektas' : made + ' augalų'} – sąmata atnaujinta. Atšaukti – Ctrl+Z.`);
+    app.commit();
+    return true;
+  }
   const wrap = (obj, name, fn) => { const o = obj[name]; obj[name] = function (...a) { return fn.call(this, o, ...a); }; };
   const A = N.App;
   const setTime = (app, patch) => {
@@ -80,14 +139,16 @@
     app.renderPanel(); app.plan.render();
   };
   if (A) {
-    wrap(A, 'panelExt', function (orig) { const h = orig.call(this); if (this.plan && this.plan.tool === 'road') return h; return h + panel(this); });
+    wrap(A, 'panelExt', function (orig) { if (this.plan && this.plan.tool === 'siteobj') return drawPanel(this); const h = orig.call(this); if (this.plan && this.plan.tool === 'road') return h; return h + panel(this); });
     wrap(A, 'panelInput', function (orig, e, live) {
+      if (e.target.id === 'f-sitesp' || e.target.id === 'f-sitemat') { const cur = Object.assign({}, DRAW_DEF, this.siteDraw || {}); this.siteDraw = Object.assign(cur, e.target.id === 'f-sitemat' ? { mat: e.target.value } : cur.kind === 'hedge' ? { hedgeSpecies: e.target.value } : { species: e.target.value }); this.renderPanel(); return; }
       if (e.target.id !== 'f-sitewater') return orig.call(this, e, live);
       this.siteWater = e.target.checked; this.renderPanel(); this.plan.render();
     });
     wrap(A, 'panelClick', function (orig, e) {
       const b = e.target.closest && e.target.closest('button');
       const d = b ? b.dataset : {};
+      if (b && d.sitedraw) { this.siteDraw = Object.assign({}, DRAW_DEF, this.siteDraw || {}, { kind: d.sitedraw }); if (this.plan) this.plan.siteDraft = null; this.renderPanel(); this.plan.render(); return; }
       if (b && 'sitey' in d) return setTime(this, { year: d.sitey === '' ? null : +d.sitey });
       if (b && d.sites) return setTime(this, { season: d.sites });
       if (b && d.siteplant != null) {
@@ -133,8 +194,41 @@
       if (p && g && (this.li == null || this.li === (g0 == null ? 0 : g0))) {
         const h = svg(p, this.view && this.view.s); if (h) g.insertAdjacentHTML('afterbegin', h);
         if (this.app && this.app.siteWater && this.app.step === 'ext') g.insertAdjacentHTML('beforeend', waterSvg(p, this.view && this.view.s));
+        const dr = this.tool === 'siteobj' && this.siteDraft;
+        if (dr && dr.pts.length) {
+          const sc = this.view && this.view.s || 1, Q = dr.pts.concat(this.cursor ? [this.cursor] : []);
+          g.insertAdjacentHTML('beforeend', `<g class="site-draft" pointer-events="none"><polyline points="${pts(Q)}" fill="${(DRAW[(this.app.siteDraw || {}).kind] || {}).geom === 'polygon' ? 'rgba(45,127,249,.12)' : 'none'}" stroke="#2d7ff9" stroke-width="${2 / sc}" stroke-dasharray="${6 / sc} ${4 / sc}"/>${dr.pts.map((v) => `<circle cx="${v[0]}" cy="${v[1]}" r="${4 / sc}" fill="#2d7ff9"/>`).join('')}</g>`);
+        }
       }
     } catch (e) { console.error('Plano aplinkos objektai', e); }
     return r;
   };
+  const wrapP = (name, fn) => { const o = P2[name]; P2[name] = function (...a) { return fn.call(this, o, ...a); }; };
+  wrapP('down', function (orig, e) {
+    if (this.tool !== 'siteobj' || e.button === 1 || e.button === 2 || this.spaceDown) return orig.call(this, e);
+    if (this.app && this.app.locked) { this.app.lockedToast && this.app.lockedToast(); return; }
+    const w = this.toWorld(e), q = e.altKey ? [Math.round(w[0]), Math.round(w[1])] : [Math.round(w[0] / 10) * 10, Math.round(w[1] / 10) * 10];
+    const dr = (this.siteDraft = this.siteDraft || { pts: [] });
+    const kind = DRAW[((this.app && this.app.siteDraw) || DRAW_DEF).kind] || DRAW.paving;
+    if (kind.geom === 'polygon' && dr.pts.length >= 3 && N.G.dist(dr.pts[0], q) < 12 / ((this.view && this.view.s) || 1)) { finishDraw(this.app); return; }
+    const last = dr.pts[dr.pts.length - 1];
+    if (!last || N.G.dist(last, q) > 5) dr.pts.push(q);
+    this.render();
+    if (this.app) this.app.renderPanel();
+  });
+  wrapP('move', function (orig, e) {
+    const r = orig.call(this, e);
+    if (this.tool === 'siteobj' && this.siteDraft) { this.cursor = this.toWorld(e); this.renderSoon ? this.renderSoon() : this.render(); }
+    return r;
+  });
+  wrapP('dbl', function (orig, e) { if (this.tool === 'siteobj') { if (this.siteDraft) finishDraw(this.app); return; } return orig.call(this, e); });
+  wrapP('key', function (orig, e) {
+    if (this.tool === 'siteobj' && this.siteDraft) {
+      if (e.key === 'Enter') { finishDraw(this.app); return true; }
+      if (e.key === 'Escape') { this.siteDraft = null; this.render(); return true; }
+      if (e.key === 'Backspace') { this.siteDraft.pts.pop(); if (!this.siteDraft.pts.length) this.siteDraft = null; this.render(); return true; }
+    }
+    return orig.call(this, e);
+  });
+  N.Site2D.draw = { DRAW, finish: finishDraw, spacingOf, plantGrid };
 })();

@@ -21,6 +21,7 @@
     roofwin: { name: 'Stoglangis', key: '', ic: '<path d="M3 14l9-9 9 9"/><path d="M9.5 9.5l5 0 1.5 4h-8z"/>' },
     epoint: { name: 'Aukščio taškas', key: '', ic: '<path d="M4 19c4-1 6-8 8-8s4 7 8 8"/><path d="M12 3v5M10 6l2 2 2-2"/>' },
     road: { name: 'Įvažiavimas', key: '', ic: '<path d="M7 21L10 3M17 21L14 3"/><path d="M12 6v2M12 11v2M12 16v2"/>' },
+    siteobj: { name: 'Sodo objektai', key: '', ic: '<path d="M3 20h18"/><circle cx="8" cy="11" r="4"/><path d="M8 15v5"/><path d="M14 20l2-8 4 2-1 6"/>' }, // V2-E8 / Modulis B (site2d.js)
     beam: { name: 'Sija', key: '', ic: '<path d="M3 9h18M3 15h18" stroke-dasharray="3 2"/><path d="M3 7v10M21 7v10"/>' }, // V2-E5
     column: { name: 'Kolona', key: '', ic: '<path d="M9 4h6v16H9z" fill="currentColor"/><path d="M4 20h16"/>' }, // V2-E5
     secline: { name: 'Pjūvio linija', key: '', ic: '<path d="M4 12h16" stroke-dasharray="4 2 1 2"/><path d="M5 12V6M19 12V6"/><path d="M3 8l2-3 2 3M17 8l2-3 2 3"/>' },
@@ -29,7 +30,7 @@
   const STEP_TOOLS = {
     plan: ['select', '|', 'room', 'poly', 'wall', '|', 'door', 'window', 'stairs', 'furniture', '|', 'measure', 'secline', '|', 'beam', 'column'],
     finish: ['select', '|', 'furniture', 'door', 'window', '|', 'eng'],
-    ext: ['select', '|', 'zone', 'zonepoly', 'road', 'outdoor', 'window', 'door', '|', 'roofwin', 'epoint', '|', 'eng'],
+    ext: ['select', '|', 'zone', 'zonepoly', 'road', 'outdoor', 'siteobj', 'window', 'door', '|', 'roofwin', 'epoint', '|', 'eng'],
     cost: [],
     build: [],
   };
@@ -66,6 +67,7 @@
     measure: 'Vilkite atstumui išmatuoti.',
     calib: 'Spustelėkite du taškus, tarp kurių atstumą žinote, ir įveskite tikrąjį ilgį. DXF fone taškai prisitraukia prie linijų galų (Alt – be prisitraukimo).',
     roofwin: 'Spustelėkite ant stogo ten, kur norite stoglangio ar frontonėlio. Tipą pasirinkite dešinėje.',
+    siteobj: 'Pasirinkite objektą dešinėje ir spustelėkite taškus plane. Enter arba dukart spustelėkite – baigti, Backspace – atšaukti tašką, Esc – nutraukti.',
     road: 'Spustelėkite kelio taškus nuo gatvės iki namo. Dukart spustelėkite arba Enter – baigti, Esc – atšaukti.',
     epoint: 'Spustelėkite sklype – taškas gaus esamą žemės aukštį, jį galėsite pakeisti dešinėje.',
     eng: 'Inžinerija: rozetės, jungikliai, vamzdynai ir ortakiai. Taškus galima tempti, Delete – ištrinti.',

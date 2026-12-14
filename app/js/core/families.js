@@ -137,19 +137,29 @@
     if (c.door !== 'sliding' && c.door !== 'open' && !F.params.doors.values[c.door]) c.door = 'FORSAND';
     return c;
   }
-  function paxFrames(F, c) {
-    if (c.frames) return c.frames.slice();
+  function paxFrames(F, c, Lx) {
+    if (c.frames && Lx == null) return c.frames.slice();
     const W = c.door === 'sliding' || c.door === 'open' ? F.params.frameWidths.values : F.params.frameWidths.values.filter((w) => w !== 75);
     const T = C.Runs.table(W, { 100: 0, 75: 1, 50: 2 }, 200);
-    for (let g = Math.floor(c.L / 5); g >= 10; g--) if (T[g]) return T[g].slice();
+    for (let g = Math.floor((Lx == null ? c.L : Lx) / 5); g >= 10; g--) if (T[g]) return T[g].slice();
     return [];
   }
+  // Kampinė PAX (L): lape kampinės nėra – parametrinė: kampe karkasas 100 + kampinė jungtis (prielaida, tikslinama), abi kraštinės – PAX karkasai
+  const PAX_CORNER_FIT = 40; // kampinės jungties ir užpildo kaina, € (prielaida – tikslinama)
   function paxResolve(c0) {
     const F = D()['ikea-pax'];
     const c = paxCfg(F, c0);
-    const frames = paxFrames(F, c), A = F.assume, P = F.prices;
+    const corner = c.shape === 'corner';
+    const dep = c.depth + 2;
+    if (corner) c.L2 = Math.max(dep + 50, +c.L2 || 200);
+    const legA = corner ? paxFrames(F, c, c.L - dep) : null, legB = corner ? paxFrames(F, c, c.L2 - dep) : null;
+    const frames = corner ? (c.frames ? c.frames.slice() : legA.concat(legB)) : paxFrames(F, c), A = F.assume, P = F.prices;
     const lines = [], parts = [];
     const add = (l) => lines.push(l);
+    if (corner) {
+      add(line(code('PF-PAX-CORNER', P.frame[100] + PAX_CORNER_FIT, 0, `PAX kampinis modulis (karkasas 100 + kampinė jungtis ${PAX_CORNER_FIT} €)`, 'est'), 1));
+      parts.push({ code: 'PF-PAX-CORNER', name: 'Kampinis modulis', qty: 1 });
+    }
     const fk = (w) => {
       if (c.depth === 58 && c.height === 236) return { m: P.frame[w], src: 'kat' };
       if (c.depth === 35 && c.height === 201) return { m: w === 100 ? P.frameSets['3x100x35x201'] / 3 : w === 75 ? P.frameSets['4x75x35x201'] / 4 : (P.frameSets['3x100x35x201'] / 3) * (P.frame[w] / P.frame[100]), src: w === 50 ? 'est' : 'kat' };
@@ -162,7 +172,7 @@
       add(line(cc, 1));
       parts.push({ code: cc, name: `Karkasas ${w}×${c.depth}×${c.height}`, qty: 1 });
     });
-    const nDoor = c.door === 'sliding' || c.door === 'open' ? 0 : frames.reduce((s, w) => s + (w === 100 ? 2 : w === 50 ? 1 : 0), 0);
+    const nDoor = c.door === 'sliding' || c.door === 'open' ? 0 : frames.reduce((s, w) => s + (w === 100 ? 2 : w === 50 ? 1 : 0), 0) + (corner ? 1 : 0); // kampe – 1 durys (prielaida)
     if (nDoor) {
       add(line(code('PF-PAX-D-' + c.door, F.params.doors.values[c.door], 0, `PAX durys ${c.door} 50×${c.height === 236 ? 229 : 195}`, c.height === 236 ? 'kat' : 'est'), nDoor));
       add(line(code('PF-PAX-HINGE', F.params.hinge.value, 0, 'Vyriai durims (komplektas)', 'kat'), nDoor));
@@ -182,8 +192,10 @@
     });
     if (frames.length) add(line(code('PF-MONT-PAX-K', 0, A.labor.frame, 'PAX karkaso surinkimas ir tvirtinimas', 'est'), frames.length));
     if (nDoor) add(line(code('PF-MONT-PAX-D', 0, A.labor.door, 'PAX durų montavimas', 'est'), nDoor));
-    const len = frames.reduce((s, w) => s + w, 0);
-    return { sku: 'IKEA-PAX-' + c.door, name: `IKEA PAX spinta, ${c.door === 'sliding' ? 'stumdomos durys' : c.door === 'open' ? 'atvira' : c.door}`, dims: { w: len, d: c.depth + (c.door === 'sliding' ? 8 : 2), h: c.height }, parts, lines: merge(lines), points: [], cfg: c, modules: frames.map((w) => ({ t: 'frame', w })),
+    if (corner && frames.length) add(line(code('PF-MONT-PAX-K', 0, A.labor.frame, 'PAX karkaso surinkimas ir tvirtinimas', 'est'), 1));
+    const len = frames.reduce((s, w) => s + w, 0) + (corner ? dep : 0);
+    const dims = corner ? { w: legA.reduce((a, w) => a + w, 0) + dep, d: legB.reduce((a, w) => a + w, 0) + dep, h: c.height, dep } : { w: len, d: c.depth + (c.door === 'sliding' ? 8 : 2), h: c.height };
+    return { sku: 'IKEA-PAX-' + (corner ? 'L-' : '') + c.door, name: `IKEA PAX ${corner ? 'kampinė ' : ''}spinta, ${c.door === 'sliding' ? 'stumdomos durys' : c.door === 'open' ? 'atvira' : c.door}`, dims, parts, lines: merge(lines), points: [], cfg: c, modules: (corner ? [{ t: 'corner', w: dep }] : []).concat(frames.map((w) => ({ t: 'frame', w }))), legs: corner ? { A: legA, B: legB } : null,
       facts: { family: 'ikea-pax', L: c.L, len, door: c.door, ceil: c.ceil, height: c.height, depth: c.depth, frames: frames.map((w) => ({ w, allowed: F.params.frameWidths.values })), slidingMin: F.params.slidingCeilingMin.value } };
   }
 
@@ -280,7 +292,7 @@
       { key: 'baskets', label: 'Su krepšiais (GRIMO)', cfg: { door: 'GRIMO', interior: 'baskets' } },
       { key: 'mirror', label: 'Su veidrodžiu (ÅHEIM)', cfg: { door: 'ÅHEIM', interior: 'rail' } },
       { key: 'sliding', label: 'Stumdomos durys (kaina pagal užklausą)', cfg: { door: 'sliding', interior: 'rail' } },
-    ];
+    ].concat(ctx.L2 >= 150 ? [{ key: 'corner', label: 'Kampinė (L), FORSAND – kampas prielaida', cfg: { shape: 'corner', L2: Math.min(ctx.L2, 240), door: 'FORSAND', interior: 'rail' } }] : []);
     const out = [];
     cands.forEach((v) => {
       const cfg = Object.assign({ L, ceil }, v.cfg, id === 'ikea-pax' && ceil < 238 ? { height: 201 } : {});
@@ -289,7 +301,11 @@
       if (blk.length || r.layoutOk === false || !r.modules.length) return;
       out.push({ key: v.key, label: v.label, cfg: r.cfg, price: r.price, len: r.facts.len, warn: r.violations.length, missing: r.lines.some((l) => l.src === 'missing'), res: r });
     });
-    return out.sort((a, b) => (a.missing - b.missing) || a.price - b.price).slice(0, 5); // kaina pagal užklausą – gale
+    out.sort((a, b) => (a.missing - b.missing) || a.price - b.price);
+    // kampinė (jei tinka) visada tarp pasiūlymų – vietoj brangiausio
+    const ci = out.findIndex((v) => v.key === 'corner');
+    if (ci >= 5) out.splice(4, 0, out.splice(ci, 1)[0]);
+    return out.slice(0, 5); // kaina pagal užklausą – gale
   }
 
   /** Plano daiktai: pf-metod (virtuvės linija, 3D – modelis „kitchen“) ir pf-pax (spinta, 3D – „wardrobe“); konfigūracija it.pf, ilgis – it.w. */
@@ -301,6 +317,7 @@
       if (it && it.cat && !N.ITEMS[it.cat]) N.ITEMS[it.cat] = Object.assign({ name: F[id].name + ' (konfigūruojama)', price: 'VIR-02', family: id, hidden: true, noSizes: true, wall: true, colors: [['#f2f2ef', 'Balta'], ['#3b3f45', 'Grafito'], ['#c9a27a', 'Ąžuolas']] }, { grp: it.grp, w: it.w, d: it.d, h: it.h, model: it.model, sym: it.sym });
     });
     if (F['ikea-metod']) N.ITEMS['pf-metod'] = { name: 'IKEA METOD virtuvė (konfigūruojama)', grp: 'Virtuvė', w: 300, d: 62, h: 225, model: 'kitchen', sym: 'kitchen', price: 'PF-METOD-B60x60', family: 'ikea-metod', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-metod'].params.frontColors).map(([k, v]) => [v, k]) };
+    if (F['ikea-pax']) N.ITEMS['pf-pax-l'] = { name: 'IKEA PAX kampinė spinta (konfigūruojama)', grp: 'Miegamasis', w: 240, d: 200, h: 236, model: 'wardrobeL', sym: 'deskL', price: 'PF-PAX-K100x58x236', family: 'ikea-pax', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-pax'].params.doorColors).map(([k, v]) => [v, k]) };
     if (F['ikea-pax']) N.ITEMS['pf-pax'] = { name: 'IKEA PAX spinta (konfigūruojama)', grp: 'Miegamasis', w: 200, d: 60, h: 236, model: 'wardrobe', sym: 'wardrobe', price: 'PF-PAX-K100x58x236', family: 'ikea-pax', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-pax'].params.doorColors).map(([k, v]) => [v, k]) };
   }
   /** Variantas → plano daiktas (matmenys iš resolve). */
@@ -309,7 +326,7 @@
     const r = C.resolve(id, cfg);
     const F = D()[id];
     const col = id === 'ikea-metod' ? F.params.frontColors[r.cfg.line] : id === 'ikea-pax' ? F.params.doorColors[r.cfg.door] || '#f2f2ef' : (base && base.color) || '#f2f2ef';
-    const cat = id === 'ikea-metod' ? 'pf-metod' : id === 'ikea-pax' ? 'pf-pax' : F.item.cat;
+    const cat = id === 'ikea-metod' ? 'pf-metod' : id === 'ikea-pax' ? (r.cfg.shape === 'corner' ? 'pf-pax-l' : 'pf-pax') : F.item.cat;
     const it = Object.assign(base || { id: N.uid ? N.uid('i') : 'pf' + Date.now(), level: 0, x: 0, y: 0, rot: 0 }, { cat, w: Math.max(10, r.dims.w), d: r.dims.d, h: r.dims.h, color: col });
     const keep = Object.assign({}, r.cfg); if (!(cfg && cfg.keepModules)) { delete keep.modules; delete keep.frames; } delete keep.keepModules;
     it.pf = keep; it.pfL = r.cfg.L;
