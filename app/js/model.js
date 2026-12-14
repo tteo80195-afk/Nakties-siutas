@@ -271,9 +271,10 @@
       if (ang >= Math.PI - 1e-9) ang -= Math.PI;
       const dx = Math.cos(ang), dy = Math.sin(ang);
       const off = a[0] * -dy + a[1] * dx;
-      const k = (s.ext ? 'e' : 'i') + Math.round(ang * 1000) + ':' + Math.round(off * 2);
+      const k = (s.ext ? 'e' : 'i') + Math.round(ang * 1000) + ':' + Math.round(off * 2) + (s.sig ? '#' + s.sig : ''); // V2-E3: skirtingi wallProps nesujungiami
       const ta = a[0] * dx + a[1] * dy, tb = b[0] * dx + b[1] * dy;
-      const item = ta <= tb ? { s0: ta, s1: tb, a, b, rooms: s.rooms, ext: s.ext } : { s0: tb, s1: ta, a: b, b: a, rooms: s.rooms, ext: s.ext };
+      const kk = s.key ? [s.key] : undefined;
+      const item = ta <= tb ? { s0: ta, s1: tb, a, b, rooms: s.rooms, ext: s.ext, keys: kk } : { s0: tb, s1: ta, a: b, b: a, rooms: s.rooms, ext: s.ext, keys: kk };
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(item);
     }
@@ -285,9 +286,10 @@
         if (cur && Math.abs(it.s0 - cur.s1) < 0.75) {
           cur.s1 = it.s1; cur.b = it.b;
           it.rooms.forEach((r) => { if (!cur.rooms.includes(r)) cur.rooms.push(r); });
+          if (cur.keys && it.keys) it.keys.forEach((q) => { if (!cur.keys.includes(q)) cur.keys.push(q); });
         } else {
           if (cur) out.push(cur);
-          cur = { ...it, rooms: it.rooms.slice() };
+          cur = { ...it, rooms: it.rooms.slice(), keys: it.keys && it.keys.slice() };
         }
       }
       if (cur) out.push(cur);
@@ -312,7 +314,7 @@
       const L = best.pr.L;
       const half = Math.min(o.w / 2, L / 2);
       const along = N.clamp(best.pr.t * L, half, L - half);
-      res.push({ o, wall: best.w, along, L });
+      res.push(best.w.key ? { o, wall: best.w, along, L, key: best.w.key } : { o, wall: best.w, along, L }); // V2-E3: sienos raktas + atstumas nuo jos pradžios
     }
     return res;
   }
