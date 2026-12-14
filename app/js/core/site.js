@@ -370,10 +370,12 @@
       const ground = N.groundLevels(p), basements = p.levels.map((l) => l.idx).filter((i) => i < 0 && N.levelPolys(p, i).length);
       const ga = (i) => C.areas.levelArea(p, i).axis;
       const foot0 = ground.length ? ga(ground[0]) : 0;
-      return { foot0, built: [...basements, ...ground].reduce((s, i) => s + ga(i), 0) > 0 };
-    } catch (e) { return { foot0: 0, built: false }; }
+      // TK-260: užstatymo plotas – pirmo aukšto išorinis sienų kontūras (A.footprint), ne plotas iki ašių
+      const build0 = ground.length ? C.areas.levelArea(p, ground[0]).gross || foot0 : 0;
+      return { foot0, build0, built: [...basements, ...ground].reduce((s, i) => s + ga(i), 0) > 0 };
+    } catch (e) { return { foot0: 0, build0: 0, built: false }; }
   }
-  /** Vienas objektas → { q, lines }. ctx: { foot0, built, others } (others – kitų poligonų plotas likusiai vejai). */
+  /** Vienas objektas → { q, lines }. ctx: { foot0, build0 (užstatymo plotas – išorinis kontūras), built, others } (others – kitų poligonų plotas likusiai vejai). */
   function deriveOne(p, o, ctx) {
     const cfg = o.cfg || {}, el = o.room ? [{ k: 'room', id: o.room.id }] : o.item ? [{ k: 'item', id: o.item.id }] : [{ k: 'site', id: o.id }];
     const lv = o.room ? o.room.level : o.item ? o.item.level : 0;
@@ -417,9 +419,10 @@
         if (cfg.rest) {
           if (!ctx.built) break;
           const plot = N.siteArea ? N.siteArea(p) : ((p.site.w || 0) * (p.site.d || 0)) / 1e4;
-          const a = Math.max(0, plot - ctx.foot0 - ctx.others);
+          const bld = ctx.build0 != null ? ctx.build0 : ctx.foot0;
+          const a = Math.max(0, plot - bld - ctx.others);
           q.area = +a.toFixed(0);
-          L((PRICE('AUG-05') ? 'AUG-05' : 'APL-05'), q.area, 'm²', 'Likusio sklypo veja', `sklypo plotas ${nf(plot, 1)} m² − pirmo aukšto plotas iki sienų ašių ${nf(ctx.foot0, 1)} m² − kietosios dangos ${nf(ctx.others, 1)} m²`, { el: [{ k: 'site' }] });
+          L((PRICE('AUG-05') ? 'AUG-05' : 'APL-05'), q.area, 'm²', 'Likusio sklypo veja', `sklypo plotas ${nf(plot, 1)} m² − užstatymo plotas (išorinis sienų kontūras) ${nf(bld, 1)} m² − kietosios dangos ${nf(ctx.others, 1)} m²`, { el: [{ k: 'site' }] });
         } else if (o.room) {
           q.area = r2(A); surface();
         } else {
