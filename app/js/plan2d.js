@@ -906,7 +906,7 @@
       return Math.round(/[.,]/.test(t) || v < 30 ? v * 100 : v);
     }
     typedSize() {
-      const parts = String(this.typed || '').split('×');
+      const parts = String(this.typed || '').split(/[×xX*]/);
       const w = this.typedCm(parts[0]), h = parts.length > 1 ? this.typedCm(parts[1]) : w;
       return w && h ? [w, h] : null;
     }

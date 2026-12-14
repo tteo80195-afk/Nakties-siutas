@@ -260,8 +260,8 @@
       const d = v.getDaylight();
       const walking = v.mode === 'walk';
       const gi = v.canPathTrace && v.canPathTrace();
-      // kelių spindulių sekimo modulis įkeliamas tik dabar, kol vartotojas renkasi nustatymus
-      if (gi) N.View3D.loadPathTracer().catch((e) => console.warn('Kelių spindulių modulis', e));
+      // kelių spindulių sekimo modulis įkeliamas tik paspaudus „Kurti vaizdą“: jo paleidimas silpname kompiuteryje
+      // užima kelias sekundes ir sustingdytų šį langą (eigos juostoje tuo metu rodoma „Ruošiama scena“)
       const maxTex = v.renderer.capabilities.maxTextureSize || 4096;
       // kadras – tokių pačių proporcijų kaip 3D langas (kitaip vaizdas būtų platesnis ar aukštesnis nei matytas ekrane – T27)
       const fit = (w) => { const h = Math.max(2, Math.round(w / this.viewAspect() / 2) * 2); return `${w}x${h}`; };

@@ -574,7 +574,8 @@
     if (t === 'socket') {
       if (q.fbox) return ['ELE-58', 1, 1, 'Grindų rozečių dėžutės'];
       if (q.usb) return ['ELE-57', 1, 1, 'Rozetės su USB lizdais'];
-      if (q.ip || q.out) return ['ELE-02', 1.8, (q.n || 1) >= 2 ? 2 : 1, 'Rozetės IP44 (drėgnos patalpos, lauke)'];
+      // vienas plano simbolis = vienas sąmatos vienetas; dviguba IP44 – daugikliu 3,6 (kaina ta pati kaip anksčiau – dvi viengubos)
+      if (q.ip || q.out) return (q.n || 1) >= 2 ? ['ELE-02', 3.6, 1, 'Rozetės IP44 dvigubos (drėgnos patalpos, lauke)'] : ['ELE-02', 1.8, 1, 'Rozetės IP44 viengubos (drėgnos patalpos, lauke)'];
       return null; // paprastos rozetės skaičiuojamos atskirai (viengubos / dvigubos)
     }
     const M = {
@@ -2293,9 +2294,10 @@
       const pr = priceOf(q);
       if (pr) return put(pr);
       if (q.t !== 'socket') return;
+      // vienas plano simbolis = vienas sąmatos vienetas (anksčiau ×3 / ×4 blokas buvo skaičiuojamas kaip kelios rozetės)
       if ((q.n || 1) === 1) s1++;
       else if (q.n === 2) s2++;
-      else { s2 += Math.floor(q.n / 2); s1 += q.n % 2; }
+      else put(['ELE-02', 0.75 * q.n, 1, `Rozečių blokai po ${q.n} lizdus`]);
     });
     uLi.forEach((c) => put(['ELE-04', c.mult || 1, 1, (c.mult || 1) === 1 ? 'Šviestuvai' : 'Šviestuvai: ' + c.name.toLowerCase(), 'interior']));
     const sw = E.filter((q) => SWT.has(q.t)).length + uW;
