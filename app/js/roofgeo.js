@@ -37,7 +37,7 @@
   /* T24 / T63: nuolydžio ribos pagal stogo tipą – VIENA vieta: pagrindinio ir atskirų stogų geometrija, kraštinių savi nuolydžiai,
      effPitch (slankikliai, plano užrašai, sąmata) ir pitchWarn ima ribas tik iš čia. [min°, max°, numatytasis pagrindiniam, numatytasis atskiram stogui].
      Šaltinis – programos projektavimo ribos, ne norma (prielaida – tikslinama):
-       gable/hip 5–60° – šlaitinio stogo modelio ribos (plokštumų sankirtos, karnizo aukštis);
+       gable/hip 5–60° – šlaitinio stogo modelio ribos (plokštumų sankirtos, karnizo aukštis); kraštinės savas nuolydis – visada 5–60°;
        shed ≤ 22° – vienšlaitis per visą pastato plotį: aukštoji siena kyla W·tg α (10 m pločiui prie 22° – 4,0 m); ta pati riba ir atskiram vienšlaičiui (T63:
          anksčiau atskiram stogui geometrija leido 60°, o effPitch rodė 22°);
        barn ≥ 40° – barnhouse forma (status dvišlaitis be karnizų); butterfly ≤ 15° – V formos stogas su vidiniu lataku (senasis kelias, c-roof.js);
@@ -473,7 +473,7 @@
             const c = useCfg ? edgeCfg(o.edges, desc[k]) : null;
             cfgs[k] = c;
             mode[k] = (c && EDGE_MODES[c.mode] && c.mode) || defMode(k);
-            pk[k] = clampType(o.type, c && c.pitch, o.pitch); // T63: savas kraštinės nuolydis – tose pačiose tipo ribose
+            pk[k] = clampType(null, c && c.pitch, o.pitch); // savas kraštinės nuolydis – sąmoningas pasirinkimas, bendros ribos 5–60° (T69: nesimetriškas vienšlaitis); dangai tikrina T62 pitchWarns
           } else if (kind[k] === 'inner') { mode[k] = 'slope'; pk[k] = o.pitch; }
           else if (kind[k] === 'wallUp') { mode[k] = o.type === 'shed' || isEnd(k) ? 'gable' : 'slope'; pk[k] = o.pitch; }
           else { mode[k] = 'none'; pk[k] = o.pitch; }

@@ -179,7 +179,8 @@ srv.listen(0, async () => {
   near('T63', 'atskiro vienšlaičio riba = pagrindinio (PITCH_RANGE.shed), °', r63.partMax, 22, 1e-9);
   near('T63', 'pagrindinis vienšlaitis 45°: effPitch, °', r63.mainEff, 22, 1e-9);
   r63.mainGeo.forEach((g) => near('T63', 'pagrindinis vienšlaitis 45°: geometrija = effPitch, °', g, 22, 1e-6));
-  r63.edgeGeo.forEach((g) => near('T63', 'pagrindinio vienšlaičio kraštinės savas nuolydis 45° – tose pačiose ribose, °', g, 22, 1e-6));
+  // kraštinės savas nuolydis – sąmoningas pasirinkimas (bendros ribos 5–60°, T69 nesimetriškas vienšlaitis): geometrija rodo jį tiksliai
+  truthy('T63', 'pagrindinio vienšlaičio kraštinės savas nuolydis 45° – geometrijoje 45° (ribos 5–60°)', r63.edgeGeo.some((g) => Math.abs(g - 45) < 1e-6), r63.edgeGeo.map((g) => Math.round(g * 1000) / 1000));
 
   /* T64: mansardinis ir drugelio stogas – gegnės, lotos, plėvelė (buvo 0 – STK eilučių nebuvo) */
   const r64 = await pg.evaluate(() => {
