@@ -172,7 +172,7 @@
     delete q.schema;
     delete q.wallProps;
     delete q._rev;
-    if (q.site && typeof q.site === 'object') delete q.site.confirmed; // v1 sklypo būsena išvedama iš duomenų (N1)
+    if (q.site && typeof q.site === 'object') { delete q.site.confirmed; delete q.site.confirmedBy; } // v1 sklypo būsena išvedama iš duomenų (N1)
     // V2-E8 laukas site.objects (S4): susieti objektai v1 išreiškiami v1 šaltiniais (tvora, zonos, lauko daiktai), laisvų v1 nėra
     if (Core.site && Core.site.toV1) Core.site.toV1(q);
     else if (q.site && typeof q.site === 'object') delete q.site.objects;

@@ -289,15 +289,17 @@ function dataChecks() {
     const m1 = C.migrate(s1); m1._rev = 22;
     const siteRows = (p) => N.Norms.checklist(p).filter((c) => /sklypo dydis ir ribos neįvesti/.test(c.reason)).length;
     // autoriaus patvirtinimas išlieka ir pašalina „Nepatikrinta“ dėl sklypo
-    const d1 = N.clone(d0); d1.site.confirmed = true; d1._rev = 23;
+    const d1 = N.clone(d0); d1.site.confirmed = true; d1.site.confirmedBy = 'user'; d1._rev = 23;
+    // migracijos nustatytas confirmed (duomenys buvo) nebegalioja, sklypą grąžinus į numatytąjį (normu-busenos.js atvejis)
+    const d2 = N.clone(m1); Object.assign(d2.site, { w: 3000, d: 2400, poly: null }); d2._rev = 24;
     const d1m = C.migrate(N.clone(d1));
-    return { list: out, d0: d0.site.confirmed, d0rows: siteRows(d0), m1: m1.site.confirmed, m1rows: siteRows(m1), d1keep: d1m.site.confirmed === true, d1rows: siteRows(d1), valid: C.validate(d0).ok && C.validate(m1).ok,
+    return { list: out, d0: d0.site.confirmed, d0rows: siteRows(d0), m1: m1.site.confirmed, m1rows: siteRows(m1), d1keep: d1m.site.confirmed === true && d1m.site.confirmedBy === 'user', d1rows: siteRows(d1), d2rows: siteRows(d2), valid: C.validate(d0).ok && C.validate(m1).ok,
       badNorth: C.validate(Object.assign(N.clone(d0), { site: Object.assign({}, d0.site, { north: 400 }) })).ok, back: !('confirmed' in C.migrate.toV1(m1).site) };
   });
   const scBad = SC.list.filter((o) => o.got !== o.want || !o.same);
   chk(SC.list.length === 29 && !scBad.length, `29 šablonai: site.confirmed = sklypo taisyklė (true ${SC.list.filter((o) => o.got).length}, false ${SC.list.filter((o) => !o.got).length}), normų būsenos su lauku ir be jo tos pačios ` + scBad.map((o) => o.id).join(', '));
   chk(SC.d0 === false && SC.d0rows > 0 && SC.m1 === true && SC.m1rows === 0 && SC.valid, `sintetiniai: numatytasis 30 × 24 m – confirmed false (${SC.d0rows} sklypo taisyklės „Nepatikrinta“); su riba 25 × 20 m – true (0)`);
-  chk(SC.d1keep && SC.d1rows === 0 && !SC.badNorth && SC.back, 'autoriaus patvirtinimas išlieka per migrate ir pašalina „Nepatikrinta“; north 400° – validate klaida; v1 vaizde confirmed nėra');
+  chk(SC.d1keep && SC.d1rows === 0 && SC.d2rows > 0 && !SC.badNorth && SC.back, `autoriaus patvirtinimas (confirmedBy user) išlieka per migrate ir pašalina „Nepatikrinta“; migracijos confirmed grąžinus numatytąjį sklypą negalioja (${SC.d2rows}); north 400° – validate klaida; v1 vaizde confirmed nėra`);
   // normų skydelio veiksmai: „Nurodyti šiaurę“ / „Patvirtinti sklypą“ atidaro lauką, antrieji mygtukai nustato reikšmę
   const UI = await pg.evaluate(async () => {
     const A = N.App, wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -313,7 +315,7 @@ function dataChecks() {
     r.north = await click('north'); r.step = A.step;
     openN(); r.site = await click('site');
     openN(); await click('north0'); r.northVal = A.p.site.north;
-    openN(); await click('site-ok'); r.conf = A.p.site.confirmed;
+    openN(); await click('site-ok'); r.conf = A.p.site.confirmed && A.p.site.confirmedBy === 'user';
     openN(); r.left = [...document.querySelectorAll('#pb [data-ngo]')].length;
     A.normsOpen = false;
     return r;

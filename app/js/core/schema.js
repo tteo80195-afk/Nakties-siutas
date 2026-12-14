@@ -27,7 +27,7 @@
       roof: { type: 'object' },
       roofs: { type: 'array', note: 'V2-E9: atskiri stogai { id, rooms, type, pitch, overhang, finish, auto?, asm? }; visų stogų sąrašas – N.Core.roofs.list(p) (main + part + exposed)' },
       exterior: { type: 'object', note: 'structure (SIE-01…04) → ASM-EXT-*, partition (SIE-05/06) → ASM-INT-*' },
-      site: { type: 'object', note: 'confirmed (bool, schema 2): sklypo duomenys įvesti ar patvirtinti – be jo sklypo taisyklės „Nepatikrinta“; north (°, pagal laikrodžio rodyklę nuo plano viršaus; nėra – nenurodyta, saulės taisyklė „Nepatikrinta“)' },
+      site: { type: 'object', note: 'confirmed (bool, schema 2): sklypo duomenys įvesti (migrate pagal duomenis) ar autoriaus patvirtinti (confirmedBy: user – galioja ir numatytajam 30 × 24 m sklypui); be jų sklypo taisyklės „Nepatikrinta“; north (°, pagal laikrodžio rodyklę nuo plano viršaus; nėra – nenurodyta, saulės taisyklė „Nepatikrinta“)' },
       wallProps: { type: 'object', def: {}, since: 2, note: 'raktas w:<A>|<B|ext>:<n> arba m:<sienos id> → { asm?, set?: { sluoksnis: mm }, bearing?: true }' },
       supports: { type: 'array', since: 2, note: '{ id, kind: beam|column, level, a, b | x, y, product, slab } (S1)' },
       bearing: { type: 'array', note: 'T34: laikančiomis pažymėtos linijos { level, a, b } (S1)' },
@@ -116,6 +116,7 @@
     }
     if (isObj(p.site)) {
       if (typeof p.site.confirmed !== 'boolean') E('site.confirmed nėra true/false – reikia N.Core.migrate');
+      if (p.site.confirmedBy != null && !['user', 'data'].includes(p.site.confirmedBy)) E('site.confirmedBy – user arba data');
       const nr = p.site.north;
       if (nr != null && nr !== '' && !(isNum(+nr) && +nr >= 0 && +nr < 360)) E('site.north – laipsniai 0–359');
     }

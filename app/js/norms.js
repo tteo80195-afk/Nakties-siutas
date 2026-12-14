@@ -1304,11 +1304,13 @@
   const MISS = 'trūksta duomenų: ';
   const SITE_DEF = { w: 3000, d: 2400 }; // numatytasis sklypas (model.js newProject) – ne naudotojo duomenys
   /** Ar sklypo duomenys įvesti (ne numatytasis 30 × 24 m stačiakampis): laisvos formos riba, kitas dydis, reglamentas ar matavimai.
-   *  Schema 2: p.site.confirmed === true – autorius patvirtino sklypą (ir numatytąjį); kitaip – ta pati taisyklė N.Core.migrate.siteEntered. */
+   *  Schema 2: sklypo duomenys įvesti (N.Core.migrate.siteEntered – ta pati taisyklė, iš kurios migrate nustato p.site.confirmed)
+   *  arba autorius patvirtino numatytąjį sklypą („Numatytasis tinka“: confirmed true, confirmedBy 'user'). Migracijos nustatytas
+   *  confirmed: true be confirmedBy reiškia „duomenys buvo įvesti“ – grąžinus sklypą į numatytąjį jis nebegalioja. */
   function siteKnown(p) {
     const S = p.site;
     if (!S) return false;
-    if (S.confirmed === true) return true;
+    if (S.confirmed === true && S.confirmedBy === 'user') return true;
     if (N.Core && N.Core.migrate && N.Core.migrate.siteEntered) return N.Core.migrate.siteEntered(p);
     if (N.siteIsPoly && N.siteIsPoly(p)) return true;
     if (+S.w !== SITE_DEF.w || +S.d !== SITE_DEF.d) return true;
@@ -2302,7 +2304,7 @@
       if (d.ngo) { // schema 2: šiaurė ir sklypo patvirtinimas – „Išorė ir aplinka“ skydelio laukas arba tiesioginis patvirtinimas
         const S = app.p.site = app.p.site || {};
         if (d.ngo === 'north0') { S.north = 0; app.commit(); return true; }
-        if (d.ngo === 'site-ok') { S.confirmed = true; app.commit(); return true; }
+        if (d.ngo === 'site-ok') { S.confirmed = true; S.confirmedBy = 'user'; app.commit(); return true; }
         const id = d.ngo === 'north' ? 'f-north' : 'f-sw';
         app.normsOpen = false;
         if (app.step !== 'ext') app.setStep('ext'); else app.renderPanel();
