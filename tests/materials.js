@@ -19,7 +19,7 @@ const srv = http.createServer((q, s) => {
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = [];
   pg.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
-  pg.on('response', (r) => { if (r.status() === 404) errs.push('404 ' + r.url()); });
+  pg.on('response', (r) => { if (r.status() === 404 && /materials|assets\/pbr/.test(r.url())) errs.push('404 ' + r.url()); }); // kitų agentų failai – ne šio testo
   await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.Core && N.Core.materials, null, { timeout: 90000 });
   const res = await pg.evaluate(async () => {

@@ -67,7 +67,13 @@
   function repeatMM(r) {
     const S = r.pbr.set && D.sets[r.pbr.set];
     if (!S) return null;
-    if (S.tiles) { const t = tileOfRec(r); return t ? [t[0], t[1]] : null; }
+    if (S.tiles) {
+      // plytelės sudedamos tekstūroje tinkleliu (a-core.js tileGrid, 4 išilgai trumpesnės kraštinės): pakartojimas = tinklelis × plytelė
+      const t = tileOfRec(r);
+      if (!t) return null;
+      const a = Math.min(t[0], t[1]), g = [Math.max(1, Math.round((4 * a) / t[0])), Math.max(1, Math.round((4 * a) / t[1]))];
+      return [g[0] * t[0], g[1] * t[1]];
+    }
     const bw = boardOfRec(r);
     if (r.pbr.fit === 'pattern' && S.strips && bw) return [S.strips * bw, S.strips * bw];
     return S.realSize ? S.realSize.slice() : null;

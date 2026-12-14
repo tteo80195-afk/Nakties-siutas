@@ -373,3 +373,16 @@ Kainų pokalbis per ChatGPT rado T42–T75 (dar tikrinama, ar tikri). Pavojingia
   - playwright devDependency – padaryta;
   - priedai kaip eilutės – S2;
   - vienas laikančios sienos šaltinis – S1 ir E3.
+
+### 11:00 – V2-E3 baigtas, nukrypimai nuo ARCHITEKTURA-v2 (E3 agentas, priimta)
+- Schema 2: `core/schema.js`, `core/migrate.js` (idempotentiška, yra ir v1 vaizdas), `core/walls.js` (stabilūs raktai `w:<A>|<B|ext>:<n>`), 6 sluoksnių rinkiniai. `p.bearing` perkeltas į `wallProps`.
+- Testai: v2-schema.js 33/33; viršūnių poslinkiai – 2 176 iš 2 176 atvejų raktai stabilūs (senieji `d0_5` id šiais atvejais 1 004 kartus rodytų kitą sieną). A/B auksiniai vaizdai 29/29 identiški; issaugojimas.js 14/14.
+- Nukrypimai (priimti, Architektas gali peržiūrėti):
+  1. Sujungtos kolinearios sienos turi `key` (pirma atkarpa) ir `keys` (visos); `wallProps` – pagal atkarpą, todėl skirtingų savybių atkarpos nesujungiamos. Sujungimas paliktas, kad kiekiai nesikeistų.
+  2. `:n` – eilė išilgai pirmo kambario kraštinės. Viršūnės poslinkis jos nekeičia, bet pridėjus ar pašalinus viršūnę porą galima pernumeruoti; dokumento kriterijus apima tik poslinkį.
+  3. Numatytieji sluoksnių rinkiniai projekte nesaugomi – išvedami iš v1 laukų, kol E4 juos pakeis; saugomi tik autoriaus sprendimai (`wallProps`).
+  4. Rinkinių storiai = plano storiai (400 / 120 mm), kaip reikalauja dokumentas; tikra sandara (~475 mm su šiltinimu) ir dokumento 525 mm pavyzdys bus suderinti vėliau (inventorizacijos D13).
+  5. Rinkinio `bearing` reiškia „gali laikyti“, automatiškai netaikomas; laikanti tik su `wallProps.bearing` arba ≥ 15 cm.
+  6. Angų šaltinis dar `x, y`; `key` ir `along` išvedami (plan2d keitimas vėliau).
+  7. Migracija vyksta ir `N.normalize` – visi atmintyje esantys projektai ir atšaukimo momentai yra schema 2.
+- Toliau E3 → V2-E9 (keli stogai, garažo stogas SCN-01).
