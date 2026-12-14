@@ -138,8 +138,12 @@
       const scale = scaleOf(l);
       return { material: name, unit, per, scale, need: per * l.qty * scale, pack };
     },
-    /** Pakuočių skaičius medžiagos kiekiui. */
-    count: (need, pack) => (pack && need > 1e-9 ? Math.ceil(need / pack.size - 1e-9) : 0),
+    /** Pakuočių skaičius medžiagos kiekiui – visada aukštyn; slankiojo kablelio paklaida (pvz. 2,0000001 pakuotės) papildomos
+        pakuotės neprideda (TK-404: santykinė tolerancija 1e-6 pakuotės), bet bet koks teigiamas kiekis – bent 1 pakuotė. */
+    count: (need, pack) => (pack && pack.size > 0 && need > 1e-9 ? Math.max(1, N.Packs.ceilTo(need / pack.size, 1)) : 0),
+    /** Apvalinimas aukštyn iki žingsnio (1 – sveiki vienetai, 0,1 – dešimtosios) su tolerancija 1e-6 žingsnio:
+        24,200000000000003 m² → 24,2 (ne 24,3), 1656,0000000000002 vnt → 1656 (ne 1657). TK-405. */
+    ceilTo: (x, step) => { const k = Math.ceil(x / step - 1e-6); return step === 1 ? k : Math.round(k * step * 1e6) / 1e6; },
     label: (pack) => (pack ? `${pack.name} ${String(pack.size).replace('.', ',')} ${pack.unit}` : ''),
   };
 
@@ -166,7 +170,7 @@
       });
     });
     const arr = [...out.values()].filter((x) => x.qty > 1e-6).map((x) => {
-      const q = x.unit === 'vnt' ? Math.ceil(x.qty) : x.qty >= 100 ? Math.ceil(x.qty) : Math.ceil(x.qty * 10) / 10;
+      const q = N.Packs.ceilTo(x.qty, x.unit === 'vnt' || x.qty >= 100 ? 1 : 0.1);
       const packs = x.pack ? N.Packs.count(x.qty, x.pack) : null;
       return { group: x.group, name: x.name, unit: x.unit, qty: q, raw: x.qty, packs, pack: x.pack ? `${packs} ${x.pack.name} (po ${String(x.pack.size).replace('.', ',')} ${x.unit})` : '', from: [...x.from].join(', ') };
     });
