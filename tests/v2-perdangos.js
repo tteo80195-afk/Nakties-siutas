@@ -216,6 +216,34 @@ const PROGS2 = [
   });
   chk(!st.none && st.low >= 1 && st.kol1 === st.cols && st.kol2 === st.pads && st.pads === st.low && st.pads < st.cols && st.foundPads === st.pads, `sukrautos kolonos (kompaktiskas-110, lubų perdanga): kolonų ${st.cols} (${st.up} viršuje + ${st.low} apačioje), KOL-01 ${st.kol1} vnt., padinių pamatų KOL-02 ${st.kol2} – tik po apatinėmis`, st);
 
+  // 2f. T77: viršutinio aukšto lubos – numatyta g/b plokštė (29 šablonai); pasirinktinai medinės sijos su šiltinimu (aukšto skydelis)
+  const T77a = await pg.evaluate(() => N.TEMPLATES.map((tp) => { const p = N.normalize(tp.build()), D = N.Core.Structure.derive(p).slabs.filter((d) => d.kind === 'top'), e = N.estimate(p);
+    return { id: tp.id, top: D.length, rc: D.every((d) => d.code === 'PER-01'), ceil: p.levels.some((l) => l.ceil), per3: e.lines.some((l) => l.id === 'PER-03') }; }));
+  chk(T77a.every((x) => x.rc && !x.ceil && !x.per3) && T77a.filter((x) => x.top).length >= 20, `T77: numatytai viršutinio aukšto lubos – g/b plokštė (PER-01) visuose ${T77a.filter((x) => x.top).length} šablonuose su lubų perdanga; medinių (PER-03) nėra`, T77a.filter((x) => !x.rc || x.ceil || x.per3).map((x) => x.id).join(', '));
+  await pg.evaluate(async () => { const A = N.App; A.setProject(N.normalize(N.TEMPLATES.find((t) => t.id === 'seimos-100').build()), true); if (A.showStart) A.showStart(false); A.setStep('plan'); A.select(null); await new Promise((r) => setTimeout(r, 600)); });
+  const T77 = await pg.evaluate(async () => {
+    const A = N.App, S = N.Core.Structure, sel = document.getElementById('f-ceiltype');
+    if (!sel) return { none: true };
+    const opts = [...sel.options].map((o) => ({ v: o.value, t: o.textContent })), O = N.Span.ceilOptions(A.p, 0), dPred = O.opts.find((o) => o.v === 'timber').d;
+    const e0 = A.est(), t0 = e0.total, top0 = e0.lines.filter((l) => /lubos virš/.test(l.name)).map((l) => l.id + ' ' + l.qty), u0 = A.hist.u.length;
+    sel.value = 'timber'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 1500));
+    const e1 = A.est(), d = S.derive(A.p).slabs.find((x) => x.kind === 'top'), line = e1.lines.find((l) => l.id === 'PER-03');
+    const sec = N.Drawings.sheetSVG(A.p, 'sect', N.Drawings.sectionsFor(A.p)[0], {}).svg, det = JSON.stringify(N.Layers.ceiling(A.p));
+    const span = S.findings(A.p).filter((f) => f.code === 'str-span').map((f) => f.lim), bom = N.BOM(A.p, e1).find((x) => x.name === 'Medinės sijos C24 50×200 (lubos)');
+    const r = { opts, dPred: Math.round(dPred), dReal: Math.round(e1.total - t0), steps: A.hist.u.length - u0, top0, line: line && { qty: line.qty, src: N.Core.PriceBook.get('PER-03').src }, code: d.code, timber: +d.timberM3.toFixed(2), area: d.area, per1Top: e1.lines.some((l) => l.id === 'PER-01' && /lubos virš/.test(l.name)),
+      secWood: /pat-wood/.test(sec), det: /Medinės sijos/.test(det), j3d: S.lastJoists3d, has3d: !!A.v3, span, bom: bom ? +bom.raw.toFixed(2) : 0 };
+    A.undo(); await new Promise((res) => setTimeout(res, 300));
+    const e2 = A.est(); r.back = Math.round(e2.total - t0); r.backRc = e2.lines.some((l) => l.id === 'PER-01' && /lubos virš/.test(l.name)) && !e2.lines.some((l) => l.id === 'PER-03');
+    return r;
+  });
+  chk(!T77.none && T77.opts.length === 2 && /numatyta/.test(T77.opts[0].t) && /−/.test(T77.opts[1].t) && T77.dPred === T77.dReal && T77.dReal < 0 && T77.steps === 1,
+    `T77: aukšto skydelyje „Lubų tipas“ – g/b (numatyta) | medinės sijos su kainos pokyčiu (${T77.opts && T77.opts[1].t}); pasirinkus – 1 žingsnis, sąmata ${T77.dReal} € (= nurodyta prie pasirinkimo)`, T77);
+  chk(T77.line && Math.abs(T77.line.qty - +T77.area.toFixed(1)) < 0.051 && T77.line.src === 'est' && T77.code === 'PER-03' && !T77.per1Top && Math.abs(T77.timber - T77.area * 0.017) < 0.02 && Math.abs(T77.bom - T77.timber) < 0.02,
+    `medinės lubos: sąmatoje PER-03 ${T77.line && T77.line.qty} m² (kaina – įvertinimas), mediena ${T77.timber} m³ (slab.qty), žiniaraštyje ${T77.bom} m³; g/b lubų eilutės nebėra`, T77);
+  chk(T77.secWood && T77.det && (!T77.has3d || T77.j3d > 0) && T77.span.every((l) => l === '≤ 4 m') && T77.back === 0 && T77.backRc,
+    `medinės lubos pjūvyje (medienos užpildas), mazge M-6, 3D (${T77.j3d} sijų); tarpatramis – pagal medinių sijų lentelę (${T77.span[0] || '—'}); atšaukus – g/b ir ta pati kaina`, { sec: T77.secWood, det: T77.det, j3d: T77.j3d, span: T77.span, back: T77.back });
+
   // 3. generatorius: dviejų aukštų variantai be str-offset ir str-span
   const GV = [];
   for (const pr of PROGS2) {

@@ -35,3 +35,22 @@
   - paieška;
   - šablonai nepakeisti.
 - Kiti: t37-katalogas OK (perskaičiavimas apima ir papildymą), katalogas-variantai OK, baldu-kainos OK, viena-kaina 5/5, stiliaus-paketai OK, `npm run test:core` OK, auksiniai vaizdai 29/29.
+
+## Paieška ir filtrai (S5, 2026-12-14)
+
+Skydelis „Baldai ir įranga“ (`catalog-ui.js`).
+
+**Teksto paieška.** Ieškoma pavadinime, gamintojo ir serijos pavadinime („IKEA“, „KIVIK“), grupėje, pogrupyje, medžiagoje, spalvoje ir parduotuvėje. Diakritikai nesvarbūs („skalsta“ → SKÅLSTA). Kelių žodžių užklausoje turi atitikti visi žodžiai. Senoji paieška su sinonimais (`N.entryMatches`) lieka kaip papildoma.
+
+**Filtrai.** Esami – kaina, plotis, kainų katalogas. Nauji:
+- gylis;
+- spalvos tonas (`N.toneOf`, 11 tonų);
+- rūšis: tikros prekės arba parametriniai baldai;
+- parduotuvė (sąrašas sudaromas iš prekių šaltinių: ikea.com/lt, senukai.lt, kaina24.lt ir kt.);
+- kategorija (grupės mygtukai veikia ir su filtrais).
+
+**Rikiavimas.** Tinkamiausi (tikros prekės pirma), pigiausi, brangiausi, pavadinimas A–Ž. Rodomas rezultatų skaičius „Rasta: N – su šaltiniu …“. Ženkliukai – per `N.UI.badge`.
+
+**Greitis.** Paieškos indeksas kuriamas vieną kartą visam įrašų sąrašui (1 291 įrašas). Skydelio HTML su filtrais vienam klavišo paspaudimui užtrunka vidutiniškai 3,9 ms, daugiausia 10,3 ms (riba – 50 ms).
+
+**Testas** `tests/katalogas-paieska.js` – 14/14. Taip pat praeina katalogas-variantai ir t37-katalogas, auksiniai vaizdai 29/29.

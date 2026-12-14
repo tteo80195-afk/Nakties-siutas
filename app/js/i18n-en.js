@@ -3849,6 +3849,12 @@
   "Rodoma tik ši zona: {a} be kainos, {b} nepatikrintų taisyklių.": "This zone only: {a} without a price, {b} rules not checked.",
   "{z}: trūkumai": "{z}: gaps",
   "Atidaryti zoną „{z}“": "Open the “{z}” zone",
+  // T77 lubų tipas (agentas S1)
+  "Medinės lubų sijos su šiltinimu": "Timber ceiling joists with insulation",
+  "G/b plokštė (numatyta)": "RC slab (default)",
+  "Medinės sijos su šiltinimu": "Timber joists with insulation",
+  "Lubų tipas (perdanga po stogu)": "Ceiling type (slab under the roof)",
+  "Medinės sijos C24 kas 60 cm su mineraline vata; tarpatramis tikrinamas pagal medinių sijų lentelę (kaina – prielaida, tikslinama).": "C24 timber joists at 60 cm with mineral wool; the span is checked against the timber joist table (price – assumption, to be refined).",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
