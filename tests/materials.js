@@ -149,16 +149,22 @@ const srv = http.createServer((q, s) => {
     const F = q('#panel .mp [data-facade]'), R = q('#panel .mp [data-cover]');
     const larch = F.find((b) => b.dataset.facade === 'fac-larch-grey');
     return { nf: F.length, nr: R.length, fOk: F.every((b) => M.ofLegacy(b.dataset.facade).slots.includes('facade')), rOk: R.every((b) => M.ofLegacy(b.dataset.cover).slots.includes('roof.cover')),
-      larch: larch ? larch.innerText : null, cur: N.App.p.exterior.facade, total: N.estimate(N.App.p).total };
+      larch: larch ? larch.innerText : null, cur: N.App.p.exterior.facade, total: N.estimate(N.App.p).total,
+      det: ['facade', 'roof'].map((k) => { const d = document.getElementById('mp-' + k); return d ? { open: d.open, sum: d.querySelector('summary').innerText } : null; }),
+      curShort: { facade: (N.MAT[N.App.p.exterior.facade] || {}).short, roof: (N.MAT[N.App.p.roof.cover] || {}).short } };
   });
   U(ext.nf > 0 && ext.fOk && ext.nr > 0 && ext.rOk, 'fasado ir stogo parinkikliai: lizdai facade / roof.cover', ext);
+  U(ext.det.every((d) => d && !d.open) && ext.det[0].sum.includes(ext.curShort.facade) && ext.det[1].sum.includes(ext.curShort.roof), 'fasado ir dangos parinkikliai suskleisti (<details>), santraukoje – dabartinis pasirinkimas', ext.det);
   U(ext.larch && /dailylentė 12 cm/.test(ext.larch) && /CC0/.test(ext.larch), 'MAT-LARCH-GREY kortelė: dailylentė 12 cm, CC0', ext.larch);
   if (ext.cur !== 'fac-larch-grey' && ext.larch) {
     await pg.click('[data-extab="fac"]').catch(() => {}); // Išorės kortelė „Fasadai“
     await pg.waitForTimeout(800);
+    await pg.click('#mp-facade summary', { timeout: 10000 });
+    await pg.waitForTimeout(300);
     await pg.click('#panel .mp [data-facade="fac-larch-grey"]', { timeout: 10000 });
     await pg.waitForTimeout(1200);
-    const fx = await pg.evaluate(() => ({ cur: N.App.p.exterior.facade, line: N.estimate(N.App.p).lines.some((l) => l.id === 'FAS-09' && l.qty > 0), total: N.estimate(N.App.p).total }));
+    const fx = await pg.evaluate(() => ({ open: !!(document.getElementById('mp-facade') || {}).open, cur: N.App.p.exterior.facade, line: N.estimate(N.App.p).lines.some((l) => l.id === 'FAS-09' && l.qty > 0), total: N.estimate(N.App.p).total }));
+    U(fx.open, 'po pasirinkimo fasado parinkiklis lieka atvertas (būsena prisimenama)', fx);
     U(fx.cur === 'fac-larch-grey' && fx.line && Math.abs(fx.total - ext.total) > 0.5, 'fasadas → maumedis: sąmatoje FAS-09, suma pasikeitė', fx);
   }
   ui.summary = `grindys ${pick.grp.setfloor.n}, sienos ${pick.grp.setwall.n}, lubos ${pick.grp.setceil.n}, fasadas ${ext.nf}, stogas ${ext.nr} variantų; ${before.floor} → ${target}: sąmata ${Math.round(before.total)} → ${Math.round(after.total)} €, 3D ${after.in3d ? 'atnaujintas' : '–'}`;

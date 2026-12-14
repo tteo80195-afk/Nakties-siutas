@@ -3,7 +3,8 @@
    iš medžiagos rašto (plytelė, lenta, dailylentė, eglutė…), €/m² iš kainyno (N.Core.materials.pricePerM2 → PriceBook) ir licencija
    (CC0 – ambientCG, savas – procedūrinė). Mygtukai turi tuos pačius data-* atributus kaip anksčiau (setfloor, setwall, settile, setceil,
    facade, upper, cover), todėl pasirinkimas eina per tą patį app.js veiksmą → N.App.commit() → 3D ir sąmata atnaujinami.
-   N.MatPicker.html(group, cur, attr, filter, extraAttr) – vietoje app.js sw() / swF() / dangos sąrašo (app.js kviečia, jei modulis yra). */
+   N.MatPicker.html(group, cur, attr, filter, extraAttr) – vietoje app.js sw() / swF() / dangos sąrašo (app.js kviečia, jei modulis yra);
+   N.MatPicker.details(key, pavadinimas, …) – tas pats, suskleistas į <details> (Išorė: fasadas ir stogo danga – skirtuko aukštis, T14). */
 (function () {
   const N = (window.N = window.N || {});
   const t = (s, v) => (N.t ? N.t(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
@@ -71,5 +72,14 @@
     s.textContent = '.mp .mp-i{display:block;font-size:10px;line-height:1.25;color:var(--mut)}.mp .swb{min-height:96px}';
     document.head.appendChild(s);
   }
-  N.MatPicker = { SLOTS, options, info, sizeLabel, html };
+  /** Suskleidžiamas parinkiklis (kaip Modulio C „Viršutinių aukštų fasadas“): <details> numatytai uždarytas, santraukoje – dabartinis
+      pasirinkimas (pavadinimas, €/m²). Atvėrimo būsena prisimenama perpiešiant skydelį (open[key]). */
+  const open = {};
+  function details(key, title, group, cur, attr, filter, extraAttr) {
+    const m = N.MAT && N.MAT[cur], I = m ? info(m) : null;
+    const curTxt = m ? m.short + (I && I.price != null ? ' · ' + money(I.price) + '/' + I.unit : '') : '–';
+    return `<details id="mp-${esc(key)}" class="mp-d"${open[key] ? ' open' : ''} ontoggle="N.MatPicker.open['${esc(key)}'] = this.open" style="margin-top:14px">` +
+      `<summary><b>${esc(title)}</b>: ${esc(curTxt)}</summary>${html(group, cur, attr, filter, extraAttr)}</details>`;
+  }
+  N.MatPicker = { SLOTS, options, info, sizeLabel, html, details, open };
 })();
