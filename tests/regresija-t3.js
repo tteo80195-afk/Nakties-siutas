@@ -124,6 +124,15 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     chk(E(q3).Kers > 1, 'su 3 kW saulės elektrine Kers > 1', E(q3).Kers.toFixed(2));
     chk(E(tpl('su-rusiu')).passA, 'šildomas rūsys (U 0,12) – A++');
 
+    // 4c. savybės: storinant atitvarą C1 nedidėja; perskaičiavimas < 50 ms (kainų pokalbio priėmimo kriterijai 3 ir 5)
+    let mono = true, worstM = '';
+    [['insWall', [20, 25, 30]], ['insRoof', [30, 35, 40]], ['insFloor', [15, 20, 25, 30]]].forEach(([k, L]) => {
+      let prev = Infinity; L.forEach((v) => { const q = tpl('seimos-100'); q.exterior[k] = v; const c = E(q).C1; if (c > prev + 1e-9) { mono = false; worstM = k + ' ' + v; } prev = c; });
+    });
+    chk(mono, 'storinant sienas, stogą ar grindis C1 nedidėja', worstM);
+    const ts = []; for (let i = 0; i < 7; i++) { const q = tpl('vila-220'); q._rev = i + 1; const t0 = performance.now(); E(q); ts.push(performance.now() - t0); }
+    ts.sort((a, b) => a - b); chk(ts[3] < 50, 'energijos perskaičiavimas < 50 ms (vila-220, mediana)', ts[3].toFixed(1) + ' ms');
+
     // 5. T4: laiptų norma (N.stairGeom: aukštis = aukštas + perdanga; h ≤ 20, b ≥ 25 – STR 2.02.09:2005 47.4 p.; 2h + b 60–65 – rekomendacija)
     const qs = tpl('kompaktiskas-110'), st = qs.items.find((it) => (N.ITEMS[it.cat] || {}).stairs === 'straight');
     chk(st && typeof N.stairGeom === 'function', 'šablone yra tiesūs laiptai ir N.stairGeom');
