@@ -206,6 +206,12 @@
     s.points = R.pts;
     s.slope = 'survey';
     if (R.poly && R.poly.length >= 3) { s.poly = R.poly; N.siteSync(p); }
+    // LKS-94 ribų taškų koordinatės (situacijos planui PP pakete): plano taškas ↔ X (šiaurė), Y (rytai), m
+    const B = o.bi >= 0 ? S.polys[o.bi] : null;
+    if (R.poly && B && B.pts.length === R.poly.length) {
+      const L = B.pts.map((v, i) => ({ x: R.poly[i][0], y: R.poly[i][1], X: +((v[1] * S.f) / 100).toFixed(2), Y: +((v[0] * S.f) / 100).toFixed(2) }));
+      s.lks = L.every((q) => q.X > 5.8e6 && q.X < 6.3e6 && q.Y > 2e5 && q.Y < 7.5e5) ? { pts: L } : null;
+    }
     if (o.north) s.north = ((Math.round(o.rot) % 360) + 360) % 360;
     if (pendingGeo) { s.geo = { lat: +pendingGeo.lat.toFixed(6), lon: +pendingGeo.lon.toFixed(6) }; pendingGeo = null; }
     app.commit();
