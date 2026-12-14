@@ -917,9 +917,10 @@
       return h;
     },
     est() {
-      if (this._estRev === this.p._rev && this._est) return this._est;
+      // atmintinė – pagal projektą ir jo versiją (kito projekto _rev gali sutapti – tada būtų rodomi seno projekto plotai ir kaina)
+      if (this._estRev === this.p._rev && this._estP === this.p && this._est) return this._est;
       this._est = N.estimate(this.p);
-      this._estRev = this.p._rev;
+      this._estRev = this.p._rev; this._estP = this.p;
       return this._est;
     },
     panelCost() {

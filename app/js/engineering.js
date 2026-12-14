@@ -1021,6 +1021,17 @@
       const clash = pts.find((q) => q !== panel && q.level === panel.level && G.dist([q.x, q.y], [panel.x, panel.y]) < 40);
       if (clash) { const xy = ePt(sp.e, N.clamp(sp.s + 60, 20, sp.e.len - 20), 4); panel.x = r1(xy[0]); panel.y = r1(xy[1]); }
     }
+    // apšvieta pagal normą jau sugeneruotame plane: kur trūksta, didinamas srautas ir pridedami šviestuvai (kaip „Pataisyti“),
+    // nauji šviestuvai – automatiniai (su raktu), valdomi to kambario jungikliu
+    {
+      const uKeep = ((ctx.keep || {}).user || []).filter((q) => L[q.level]).map((q) => Object.assign({}, q));
+      const tmp = { elec: pts.concat(uKeep), sum: { elec: { luxCat } }, vent: ctx.vent || [] };
+      Eng.lux(p, tmp).filter((x) => !x.ok).forEach((x) => {
+        const r = p.rooms.find((q) => q.id === x.room);
+        if (!r) return;
+        luxRoomFix(p, tmp, r, { mk: (q) => { pts.push(q); pts.filter((w) => SWT.has(w.t) && w.level === q.level && w.room === q.room && w.ctrl).forEach((w) => w.ctrl.push(q.id)); } });
+      });
+    }
     // automatinių taškų raktai: pagal juos sugeneravus iš naujo atkuriami rankiniai pakeitimai
     const seen = {};
     pts.forEach((q) => {
