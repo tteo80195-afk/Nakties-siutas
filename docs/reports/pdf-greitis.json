@@ -1,0 +1,92 @@
+[
+ {
+  "tpl": "seimos-100",
+  "kind": "client",
+  "load": 11.1,
+  "ms": 27926,
+  "kb": 367,
+  "pages": 7,
+  "images": 6,
+  "last": {
+   "pages": 7,
+   "ms": 27774,
+   "rendersMs": 25766,
+   "frames": 1,
+   "vis": 2,
+   "qr": {
+    "url": null,
+    "placeholder": true
+   }
+  }
+ },
+ {
+  "tpl": "seimos-100",
+  "kind": "full",
+  "load": 14.2,
+  "ms": 30417,
+  "kb": 3214,
+  "pages": 46,
+  "images": 30,
+  "last": null
+ },
+ {
+  "tpl": "kubas-160",
+  "kind": "client",
+  "load": 14.3,
+  "ms": 26998,
+  "kb": 481,
+  "pages": 8,
+  "images": 7,
+  "last": {
+   "pages": 8,
+   "ms": 26597,
+   "rendersMs": 23472,
+   "frames": 1,
+   "vis": 2,
+   "qr": {
+    "url": null,
+    "placeholder": true
+   }
+  }
+ },
+ {
+  "tpl": "kubas-160",
+  "kind": "full",
+  "load": 15,
+  "ms": 37310,
+  "kb": 3602,
+  "pages": 51,
+  "images": 35,
+  "last": null
+ },
+ {
+  "tpl": "mansarda-130",
+  "kind": "client",
+  "load": 17.4,
+  "ms": 31348,
+  "kb": 441,
+  "pages": 8,
+  "images": 7,
+  "last": {
+   "pages": 8,
+   "ms": 31221,
+   "rendersMs": 28779,
+   "frames": 1,
+   "vis": 2,
+   "qr": {
+    "url": null,
+    "placeholder": true
+   }
+  }
+ },
+ {
+  "tpl": "mansarda-130",
+  "kind": "full",
+  "load": 17.4,
+  "ms": 48077,
+  "kb": 3653,
+  "pages": 51,
+  "images": 35,
+  "last": null
+ }
+]
