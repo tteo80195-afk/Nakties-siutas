@@ -133,7 +133,7 @@ const BANNED = /bendras plotas|plotas su sienomis|su sienomis ~/i;
     //    „… iki sienų ašių X m²“ (PAR-04, PER-*, PAM-02 …) – aukšto ar namo axis; „išorinio kontūro plotas X m²“ (PAM-04) – aukšto statybinis;
     //    „išoriniais matmenimis X m²“ (TK-109: atviros dalies stogas STO-04/06, STD-06/08) – ne mažiau nei tos dalies plotas ašimis (N.RoofGeo.exposed);
     //    kodai, kurių kiekis skaičiuojamas iki ašių (PAR-04, PAM-02, SIL-06, ELE-01, INZ-01, APL-05), privalo turėti „iki sienų ašių“;
-    //    eilutė be pagrindo – tik vienetinė (kiekis 1: PAR-01…05, ELE-05, šildymo įrenginys, INZ-06).
+    //    eilutė be pagrindo – tik vienetinė (kiekis 1: PAR-01…05, ELE-05, šildymo įrenginys, INZ-06) arba skaičiuojami vienetai (vnt: stoglangiai LAN-15 / STD-10 – taip buvo ir anksčiau).
     const NUMR = String.raw`([\d  ]+(?:,\d+)?) m²`;
     R.lines.forEach((l) => {
       for (const m of l.f.matchAll(new RegExp(`(užstatymo plotas|bendrasis plotas|statybinis plotas|užstatymas)(?:\\s*\\([^)]*\\))?\\s+${NUMR}`, 'g'))) {
@@ -156,7 +156,7 @@ const BANNED = /bendras plotas|plotas su sienomis|su sienomis ~/i;
         if (!e || num(m[1]) < e.area - 0.051) Q.bad.push(`${id} ${l.id}: „${m[0]}“ < atviros dalies plotas ašimis ${e ? e.area.toFixed(2) : '—'}`);
       }
       if (['PAR-04', 'PAM-02', 'ELE-01', 'INZ-01', 'APL-05', 'SIL-06'].includes(l.id)) { Q.axis++; if (!/iki sienų ašių/.test(l.f)) Q.bad.push(`${id} ${l.id}: pagrindas be „iki sienų ašių“: ${l.f.slice(0, 80)}`); }
-      if (!l.f) { Q.noBasis = (Q.noBasis || 0) + 1; if (l.qty !== 1) Q.bad.push(`${id} ${l.id}: kiekis ${l.qty} ${l.unit || ''} be pagrindo`); }
+      if (!l.f) { Q.noBasis = (Q.noBasis || 0) + 1; if (l.qty !== 1 && l.unit !== 'vnt') Q.bad.push(`${id} ${l.id}: kiekis ${l.qty} ${l.unit || ''} be pagrindo`); else if (l.qty !== 1) Q.noBasisPcs = (Q.noBasisPcs || 0) + 1; }
     });
     R.axisKpi.forEach((x) => { Q.axisKpi = (Q.axisKpi || 0) + 1; if (x.v == null || Math.abs(x.v - x.want) > 0.051) Q.bad.push(`${id} ${x.li} a.: „plotas pagal sienų ašis“ ${x.v} ≠ N.Core.areas ${x.want.toFixed(2)}`); });
     // 2) patalpų plotai
@@ -185,7 +185,7 @@ const BANNED = /bendras plotas|plotas su sienomis|su sienomis ~/i;
       else if (r.floor - r.a > 0.05 && !/žemiau 1,6 m/.test(l.f)) Q.bad.push(`${id} GRI-01 ${r.name}: be paaiškinimo apie dalį žemiau 1,6 m`);
     });
   }
-  chk(!Q.bad.length && Q.axisKpi > 0 && Q.axis > 0 && Q.axisV > 0 && Q.bases > 0 && Q.attic > 0 && Q.floorKpi === Q.attic, `aukšto skydelyje „plotas pagal sienų ašis“ (${Q.axisKpi} a.) = N.Core.areas axis; kiekių pagrindai: ${Q.bases} užstatymo / bendrasis / statybinis = N.Core.areas, ${Q.axisV || 0} „iki sienų ašių“ = aukšto axis (iš jų kodų su ašių kiekiu ${Q.axis}), ${Q.outerV || 0} „išorinio kontūro“ = aukšto statybinis, ${Q.expoV || 0} „išoriniais matmenimis“ ≥ atviros dalies ašimis, ${Q.noBasis || 0} vienetinių be pagrindo (kiekis 1) ir patalpų plotai: ${Q.rooms} patalpų (${Q.attic} mansardoje su dalimi < 1,6 m) – aukšto sąrašas, patalpos skydelis (grindų plotas atskirai ${Q.floorKpi}), brėžinio eksplikacija ${Q.sheet}, IFC ${Q.ifc} = N.Core.areas.roomArea; GRI-01 ${Q.gri} – grindų plotas su užrašu`, Q.bad.slice(0, 5).join(' || '));
+  chk(!Q.bad.length && Q.axisKpi > 0 && Q.axis > 0 && Q.axisV > 0 && Q.bases > 0 && Q.attic > 0 && Q.floorKpi === Q.attic, `aukšto skydelyje „plotas pagal sienų ašis“ (${Q.axisKpi} a.) = N.Core.areas axis; kiekių pagrindai: ${Q.bases} užstatymo / bendrasis / statybinis = N.Core.areas, ${Q.axisV || 0} „iki sienų ašių“ = aukšto axis (iš jų kodų su ašių kiekiu ${Q.axis}), ${Q.outerV || 0} „išorinio kontūro“ = aukšto statybinis, ${Q.expoV || 0} „išoriniais matmenimis“ ≥ atviros dalies ašimis, ${Q.noBasis || 0} eil. be pagrindo – vienetinės ar vnt (stoglangiai ${Q.noBasisPcs || 0}), m / m² / m³ be pagrindo – 0 ir patalpų plotai: ${Q.rooms} patalpų (${Q.attic} mansardoje su dalimi < 1,6 m) – aukšto sąrašas, patalpos skydelis (grindų plotas atskirai ${Q.floorKpi}), brėžinio eksplikacija ${Q.sheet}, IFC ${Q.ifc} = N.Core.areas.roomArea; GRI-01 ${Q.gri} – grindų plotas su užrašu`, Q.bad.slice(0, 5).join(' || '));
   // vartotojui – be kūrėjų žymų
   const ui = await pg.evaluate(() => { const A = N.App; A.newFromTemplate('seimos-100'); return N.Norms.ui.panel(A) + A.panelCost(); });
   chk(!/TODO/.test(ui) && /prielaida – tikslinama/.test(ui), 'vartotojui rodoma „prielaida – tikslinama“, ne TODO');

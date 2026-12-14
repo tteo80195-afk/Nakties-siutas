@@ -34,6 +34,7 @@ echo "--- virtuvė (agentas C2)"; timeout 500 node $R/tests/virtuve.js 2>&1 | ta
 echo "--- virtuvė → inžinerija (agentas E)"; timeout 300 node $R/tests/virtuve-inzinerija.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- statybų simuliacija (agentas F)"; timeout 400 node $R/tests/simuliacija.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Modulis A: taisyklės JSON (18), linijos sprendiklis, spinta, D.points, kaina ≤ 16 ms, paletė 30/30, IKEA METOD/PAX šeimos (agentas MA)"; OUT=$OUT/ma timeout 900 node $R/tests/modulis-a.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- T78 gamintojų virtuvių inžineriniai taškai: vandentiekis ir nuotekos kaip km virtuvei (agentas MA)"; timeout 600 node $R/tests/t78-virtuves-taskai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- virtuvės išklotinė: viršutinių matmenys, modulių fasadai (agentas A)"; timeout 200 node $R/tests/virtuve-isklotine.js 2>&1 | tail -1
 echo "--- žodynas ir gidas (agentas C2)"; timeout 500 node $R/tests/zodynas-gidas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- misija (vedlys)"; timeout 500 node $R/tests/misija.js 2>&1 | grep -E "Rezultatas|KLAID|klaid" | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }

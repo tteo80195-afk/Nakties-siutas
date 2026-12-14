@@ -106,6 +106,12 @@ Kainų pokalbio dokumente („Kainų pokalbiui – nurodymai“, naujausia versi
 
 ![METOD išklotinė](modulis-a-metod-isklotine.png)
 
+## T78: gamintojų virtuvių inžineriniai taškai
+
+- Priežastis: gamintojų virtuvės (pf-metod, ENHET, VENTO, gamyba pagal užsakymą) nekūrė D.points – sąmatoje dingdavo vandentiekis ir nuotekos (patalpoje „Virtuvė su svetaine“ be jokių kitų taškų – visi), su vonia virtuvei likdavo per mažai vamzdžių.
+- Pataisa: `N.Core.Points.familyModules / virtualModules` (core/products.js) – iš šeimos linijos modulių sudaromi virtualūs km modulio daiktai toje pačioje linijos vietoje (plautuvė, indaplovė, kaitlentė su orkaite, spintelės); D.points ir engineering.js (elektra, prietaisų vandens taškai) juos naudoja kaip planuotojo modulius. ENHET / VENTO linijoje prietaisų vietos pažymimos (plautuvė, greta indaplovė, kaitlentė – toliau), gamybai pagal užsakymą – ¼ / ¾ ilgio (prielaida). `Eng.sig` dabar apima šeimos konfigūraciją ir virtuvės taškų perkėlimus (kitų projektų parašas nesikeičia).
+- `tests/t78-virtuves-taskai.js` 10/10: virtuvė ir „Virtuvė su svetaine“, su vonia ir be – METOD vandentiekis + nuotekos = km virtuvės toje pačioje vietoje +3,9 % / +5,6 %; plautuvė – 3 taškai (šaltas, karštas vanduo, nuotekos DN50); pašalinus plautuvę taškai dingsta, INZ-65 mažėja; visos 4 šeimos – plautuvė, indaplovė, kaitlentė, orkaitė. `virtuve-inzinerija` 38/38, `modulis-a` 32/32, `viena-kaina` 5/5, `golden` 29/29.
+
 ### Likęs atotrūkis (silpniausi kriterijai)
 
 - **Interjero katalogas (3)**: šeimos – METOD, PAX, ENHET, VENTO, gamyba pagal užsakymą; sofos / stalai / kėdės – katalogo prekės (S5), be parametrinio konfigūratoriaus (KIVIK forma × audinys galėtų skaityti tas pačias KAT eilutes); nėra produktų nuotraukų ir tikrų 3D modelių (parametriniai „kitchen“, „wardrobe“).

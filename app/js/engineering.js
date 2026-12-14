@@ -2286,9 +2286,9 @@
     const s = JSON.stringify([
       p.rooms.map((r) => [r.id, r.type, r.level, r.pts]),
       p.openings.map((o) => [o.id, o.kind, o.level, Math.round(o.x), Math.round(o.y), o.w, o.type, o.hinge, o.flip]),
-      p.items.filter((it) => { const ci = N.ITEMS[it.cat]; return ci && !ci.outdoor; }).map((it) => [it.id, it.cat, it.level, Math.round(it.x), Math.round(it.y), it.rot || 0, it.w || 0]),
+      p.items.filter((it) => { const ci = N.ITEMS[it.cat]; return ci && !ci.outdoor; }).map((it) => [it.id, it.cat, it.level, Math.round(it.x), Math.round(it.y), it.rot || 0, it.w || 0].concat(it.pf ? [JSON.stringify(it.pf)] : [])), // T78: gamintojų virtuvės konfigūracija (prietaisų vietos)
       p.levels.map((l) => [l.idx, l.height, l.slab]), p.settings, utilities(p),
-    ]);
+    ].concat(p.rooms.some((r) => r.kitchen && r.kitchen.pov) ? [p.rooms.map((r) => (r.kitchen && r.kitchen.pov ? r.kitchen.pov : 0))] : [])); // virtuvės taškų perkėlimai (tik jei yra – kitų projektų parašas nesikeičia)
     const sig = hash(s);
     sigCache.set(p, { rev: p._rev || 0, sig });
     return sig;
