@@ -364,7 +364,8 @@
       try { hb = N.Norms && N.Norms.buildingHeight ? N.Norms.buildingHeight(p) : null; } catch (e) {}
       const rows = [
         ['Plotai', null],
-        ['Bendras plotas', N.fmtN(A ? A.gross : est.gross, 1) + ' m²'],
+        ...(A ? [['Bendrasis plotas', N.fmtN(A.bend, 1) + ' m²']] : []),
+        ['Plotas su sienomis', N.fmtN(A ? A.gross : est.gross, 1) + ' m²'],
         ['Naudingasis plotas', N.fmtN(A ? A.naud : est.net, 1) + ' m²'],
         ...(A ? [['Gyvenamasis plotas', N.fmtN(A.gyv, 1) + ' m²'], ['Užstatymo plotas', N.fmtN(A.footprint, 1) + ' m²']] : []),
         ...(A && A.terrace + A.roofTerrace > 0.05 ? [['Terasos', N.fmtN(A.terrace + A.roofTerrace, 1) + ' m²']] : []),

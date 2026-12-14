@@ -1571,7 +1571,7 @@
           if (now - last > 700) {
             last = now;
             if (pt.samples >= 1) post(true, canvasSize.x, canvasSize.y);
-            if (o.onProgress) o.onProgress({ samples: Math.floor(pt.samples), max: maxS, phase: pt.isCompiling ? 'compile' : 'trace', seconds: (now - t0) / 1000 });
+            if (o.onProgress) o.onProgress({ samples: Math.floor(pt.samples), samplesF: pt.samples, max: maxS, phase: pt.samples > 0 ? 'trace' : pt.isCompiling ? 'compile' : 'trace', seconds: (now - t0) / 1000 });
           }
           await sleep0();
         }

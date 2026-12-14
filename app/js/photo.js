@@ -229,6 +229,12 @@
     },
 
     /* ---------- Eiga ---------- */
+    /** 3D lango proporcijos (plotis / aukštis). */
+    viewAspect() {
+      const v = this.v3(), c = v && v.renderer && v.renderer.domElement;
+      const a = c && c.clientWidth > 0 && c.clientHeight > 0 ? c.clientWidth / c.clientHeight : 16 / 9;
+      return N.clamp(a, 0.5, 3);
+    },
     progress(title, sub, live) {
       const el = document.createElement('div');
       el.className = 'v3prog' + (live ? ' live' : '');
@@ -257,8 +263,10 @@
       // kelių spindulių sekimo modulis įkeliamas tik dabar, kol vartotojas renkasi nustatymus
       if (gi) N.View3D.loadPathTracer().catch((e) => console.warn('Kelių spindulių modulis', e));
       const maxTex = v.renderer.capabilities.maxTextureSize || 4096;
-      const sizes = [['1280x720', 'Greitas – 1280×720'], ['1920x1080', 'Full HD – 1920×1080', 1], ['2560x1440', '2K – 2560×1440']];
-      if (maxTex >= 4096) sizes.push(['3840x2160', '4K – 3840×2160 (spaudai, 300 dpi)'], ['3508x2480', 'A4 spaudai – 3508×2480, 300 dpi']);
+      // kadras – tokių pačių proporcijų kaip 3D langas (kitaip vaizdas būtų platesnis ar aukštesnis nei matytas ekrane – T27)
+      const fit = (w) => { const h = Math.max(2, Math.round(w / this.viewAspect() / 2) * 2); return `${w}x${h}`; };
+      const sizes = [[fit(1280), 'Greitas'], [fit(1920), 'Full HD', 1], [fit(2560), '2K']].map(([k, t, sel]) => [k, `${t} – ${k.replace('x', '×')} (kaip 3D lange)`, sel]);
+      if (maxTex >= 4096) sizes.push([fit(3840), `4K – ${fit(3840).replace('x', '×')} (spaudai, 300 dpi)`], ['3508x2480', 'A4 spaudai – 3508×2480, 300 dpi']);
       app.dialog(`<h2>Fotorealistinis vaizdas</h2>
         <p class="mu">Vaizdas kuriamas iš dabartinio 3D kampo${walking ? ' – iš vietos, kurioje stovite' : ''}. ${walking ? '' : 'Norėdami nufotografuoti kambarį, pirmiau įjunkite „Vaikščioti“.'}</p>
         <label class="f">Kokybė<select id="d-m">${gi ? '<option value="pt" selected>Fotorealistinis – tikras šviesos atspindėjimas (1–3 min.)</option>' : ''}<option value="fast">Greitas – švelnūs šešėliai (apie 20 s)</option></select></label>
@@ -280,18 +288,16 @@
       const app = N.App, v = this.v3();
       const px = o.w * o.h;
       const maxSeconds = px > 6e6 ? 300 : px > 3e6 ? 240 : px > 1.5e6 ? 150 : 75;
+      // tikslinis mėginių skaičius: su triukšmo šalinimu 48 (lauke) / 64 (interjere) – vaizdas švarus (docs/reports/renderis.md)
+      const target = v.mode === 'walk' ? 64 : 48;
       const pr = this.progress('Kuriamas fotorealistinis vaizdas…', 'Ruošiama scena', true);
       const t0 = performance.now();
-      let url;
+      let url, tr0 = 0, n0 = 0;
       try {
         await sleep(30);
         url = await v.renderPathTraced({
-          w: o.w, h: o.h, preset: o.preset, maxSamples: 1200, maxSeconds, minSamples: v.mode === 'walk' ? 32 : 16, denoise: o.denoise !== false, signal: pr.signal, stopSignal: pr.stopSignal,
-          onProgress: (q) => {
-            const t = Math.round(q.seconds || 0);
-            if (q.phase === 'scene' || q.phase === 'compile' || !q.samples) return pr.set(0.02, q.phase === 'scene' ? 'Ruošiama scena' : 'Ruošiami šešėliai ir atspindžiai…');
-            pr.set(Math.max(q.samples / q.max, t / maxSeconds), `Šviesos mėginiai: ${q.samples} · ${t} s iš ${maxSeconds} s – vaizdas ryškėja`);
-          },
+          w: o.w, h: o.h, preset: o.preset, maxSamples: target, maxSeconds, minSamples: v.mode === 'walk' ? 32 : 16, denoise: o.denoise !== false, signal: pr.signal, stopSignal: pr.stopSignal,
+          onProgress: (q) => pr.set(...this.ptProgress(q, target, maxSeconds, (a, b) => { if (a != null) { tr0 = a; n0 = b; } return [tr0, n0]; })),
         });
       } catch (e) {
         pr.close();
@@ -304,6 +310,19 @@
       const secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
       this.lastPhoto = { url, w: o.w, h: o.h, preset: o.preset };
       this.resultDialog(url, `${o.w}×${o.h} · fotorealistinis (${v.lastSamples} mėginiai) · sukurta per ${secs} s`);
+    },
+    /** Eigos juostos dalis ir tekstas: mėginiai n/tikslas ir likęs laikas (pagal tikrąjį greitį). mem – pirmojo mėginio laikas. */
+    ptProgress(q, target, budget, mem) {
+      const t = q.seconds || 0, n = q.samplesF != null ? q.samplesF : q.samples || 0;
+      if (q.phase === 'scene') return [0.01, 'Ruošiama scena'];
+      if (n <= 0) return [Math.min(0.05, 0.01 + t / 600), 'Ruošiami šešėliai ir atspindžiai…'];
+      let [tr0, n0] = mem();
+      if (!tr0) [tr0, n0] = mem(t, n);
+      const rate = n > n0 && t > tr0 ? (n - n0) / (t - tr0) : 0;
+      const left = rate > 0 ? Math.max(0, Math.min((target - n) / rate, Math.max(0, budget - t))) : null;
+      const f = Math.max(0.05, Math.min(1, Math.max(n / target, t / budget)));
+      const lt = left == null ? '' : left >= 90 ? ` · liko ~${Math.round(left / 60)} min.` : ` · liko ~${Math.max(1, Math.round(left))} s`;
+      return [f, `Šviesos mėginiai: ${Math.floor(n)}/${target}${lt} – vaizdas ryškėja`];
     },
     async runPhoto(o) {
       const app = N.App, v = this.v3();

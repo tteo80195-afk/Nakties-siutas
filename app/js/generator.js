@@ -624,6 +624,13 @@
     if (N.furnCheckFix) {
       try { N.furnCheckFix(p, { any: true }); p._rev = (p._rev || 0) + 1; issues = N.Norms.check(p); errs = issues.filter((x) => x.severity === 'klaida'); } catch (e) { console.warn('furncheck', e); }
     }
+    // apšvietimas (T25): sugeneruojami inžineriniai planai ir per tamsios patalpos pataisomos (N.Eng.fixLux), kad normų patikra apimtų ir apšvietą
+    if (N.Eng && N.Eng.generate && N.Eng.lux && N.Eng.fixLux) {
+      try {
+        const g = N.Eng.generate(p);
+        if (g) { p.eng = g; N.Eng.lux(p, g).filter((x) => !x.ok).forEach((x) => N.Eng.fixLux(p, x.room)); p._rev = (p._rev || 0) + 1; issues = N.Norms.check(p); errs = issues.filter((x) => x.severity === 'klaida'); }
+      } catch (e) { console.warn('lux', e); }
+    }
     total = N.estimate(p).total;
     const en = N.Norms.energy(p);
     const st = stats(p, q);
@@ -634,7 +641,7 @@
     p.gen.energy = p._genEnergy || [];
     delete p._genEnergy;
     return {
-      key: form + '-' + fl, form, fl, name: NAMES[form + '-' + fl], p, total, cls: en.cls, errors: errs, warnings: issues.filter((x) => x.severity === 'įspėjimas'),
+      key: form + '-' + fl, form, fl, name: NAMES[form + '-' + fl], p, total, cls: en.cls, errors: errs, warnings: issues.filter((x) => x.severity === 'įspėjimas'), lux: p.eng && p.eng.v ? issues.filter((x) => x.code === 'lux').length : null,
       area: st.area, foot: st.foot, bed: st.bed, bath: st.bath, floors: st.floors, wet: st.wet, inRange: st.inRange,
       over: q.budget ? total > q.budget : false, k, builds, ms: performance.now() - t0,
       garageWing: !!(p.rooms.find((r) => r.type === 'garage') && form === 'wing'),

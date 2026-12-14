@@ -99,6 +99,8 @@
     const grossArea = (i) => N.levelPolys(p, i).reduce((s, q) => s + G.absArea(q), 0) / 1e4;
     const extLen = (i) => geo[i].walls.filter((w) => w.ext).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
     const intLen = (i) => geo[i].walls.filter((w) => !w.ext).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
+    // T26: pamatai tik po laikančiomis sienomis (išorinės + laikančios vidinės ≥ 15 cm); lengvos pertvaros – ant grindų plokštės
+    const bearIntLen = (i) => geo[i].walls.filter((w) => !w.ext && N.isBearingWall(w)).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
     const openArea = (i, ext) =>
       geo[i].openings.filter((x) => x.wall && !!x.wall.ext === ext).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
 
@@ -119,9 +121,9 @@
     /* Pamatai */
     const fnd = ex.foundation || 'PAM-01';
     if (ground.length) {
-      if (fnd === 'PAM-01') add('found', 'PAM-01', +(per0 + intLen(g0) * 0.4).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)' });
+      if (fnd === 'PAM-01') add('found', 'PAM-01', +(per0 + bearIntLen(g0)).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)' });
       else if (fnd === 'PAM-02') add('found', 'PAM-02', +foot0.toFixed(1));
-      else add('found', 'PAM-03', Math.ceil((per0 + intLen(g0) * 0.4) / 2.2), { name: 'Poliniai pamatai (kas ~2,2 m)' });
+      else add('found', 'PAM-03', Math.ceil((per0 + bearIntLen(g0)) / 2.2), { name: 'Poliniai pamatai (kas ~2,2 m)' });
       // grindų ant grunto šiltinimas (be rūsio): ŠPP kainoje 30 cm, grindų pagrinde 15 cm
       const If = N.insulOf(p);
       if (!basements.length && If.floor !== If.floor0) {

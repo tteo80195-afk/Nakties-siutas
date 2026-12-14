@@ -214,11 +214,11 @@
   "Be tvoros": "",
   "Bėgelių šviestuvai": "",
   "Bėgimo takelis": "",
-  "bendras plotas": "",
-  "Bendras plotas": "",
+  "bendrasis plotas": "total area",
+  "Plotas su sienomis": "Area including walls",
   "Bendras plotas skaičiuojamas pagal išorinį sienų kontūrą. Naudingas – šildomų patalpų grindų plotas be sienų. Užstatymo plotas sudaro": "",
   "Bendras plotas su sienomis ~": "",
-  "Bendras plotas, m²": "",
+  "Plotas su sienomis, m²": "Area including walls, m²",
   "Beržas": "",
   "Bet koks plotis": "",
   "Betonas (be dangos)": "",
@@ -2925,6 +2925,9 @@
   "Pilki matiniai (KAT)": "Matt grey (KAT)",
   "Laiptai be turėklo": "Stairs without a handrail",
   "Įrenkite turėklą (atvirose pusėse) ir aptvarą, ne žemesnį kaip 90 cm.": "Fit a handrail (on open sides) and a guard at least 90 cm high.",
+  "Dirbtinė apšvieta": "Artificial lighting",
+  "Kad būtų patogu ir saugu, kiekviena patalpa turi būti pakankamai apšviesta: svetainėje bent 150 lx, miegamajame ir virtuvėje – 100 lx, darbo kambaryje – 300 lx, o iki artimiausio šviestuvo – ne daugiau kaip 4 m.": "For comfort and safety every room must be lit well enough: at least 150 lx in the living room, 100 lx in bedrooms and the kitchen, 300 lx in a study, and no point more than 4 m from the nearest light.",
+  "Padidinkite šviestuvų srautą arba pridėkite šviestuvų (Inžinerija → Elektros patikra).": "Raise the luminaires' output or add luminaires (Engineering → Electrical check).",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

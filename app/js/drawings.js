@@ -1194,7 +1194,8 @@
           }
           // pamatai po apatinio aukšto sienomis
           const overBase = lowest < 0 && li === 0 && inIv(mergeIv(lvlIv[lowest].map((v) => [v[0] - ext, v[1] + ext])), (h0 + h1) / 2);
-          if (li === lowest || (li === 0 && lowest < 0 && !overBase)) {
+          const bearW = !N.isBearingWall || N.isBearingWall(w); // T26: pertvaros (< 15 cm) – be pamato, ant grindų plokštės
+          if (bearW && (li === lowest || (li === 0 && lowest < 0 && !overBase))) {
             if (li < 0) {
               if (w.ext) hydroH.push(outerLeft ? h0 : outerRight ? h1 : null);
             } else if (found === 'PAM-01') {
@@ -1939,7 +1940,9 @@
     const found = p.exterior.foundation || 'PAM-01';
     const lowest = levels[0];
     const g = N.levelGeom(p, lowest);
-    const walls = g.walls.filter((w) => w.kind !== 'fence' && G.dist(w.a, w.b) > 1).map((w) => ({ w, li: lowest }));
+    // T26: pamatai tik po laikančiomis sienomis (N.isBearingWall: išorinės, pažymėtos, ≥ 15 cm); lengvos pertvaros stovi ant grindų plokštės
+    const bear = (w) => (N.isBearingWall ? N.isBearingWall(w) : w.ext || (w.t || 0) >= 15);
+    const walls = g.walls.filter((w) => w.kind !== 'fence' && G.dist(w.a, w.b) > 1 && bear(w)).map((w) => ({ w, li: lowest }));
     if (lowest < 0 && levels.includes(0)) {
       const base = N.levelPolys(p, lowest);
       N.levelGeom(p, 0).walls.forEach((w) => { const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]; if (w.ext && !base.some((q) => G.inPoly(m, q))) walls.push({ w, li: 0 }); });
@@ -2017,7 +2020,7 @@
       out.tx(m[0] + r.u[0] * out.u(2.5), -(m[1] + r.u[1] * out.u(2.5)), mmTxt(2 * k), { h: TXT.s, L: 'MATMENYS', halo: true });
     }
     northArrow(out, bbAll.x1 + out.u(14), -bbAll.y0 + out.u(14));
-    return { out, info: { found } };
+    return { out, info: { found, len: R.reduce((a, r) => a + r.Lw, 0) / 100, minT: R.length ? Math.min(...R.map((r) => r.w.t || 0)) : null, n: R.length } };
   }
 
   /* ================= SIENŲ IŠKLOTINĖS (virtuvė, vonia) ================= */

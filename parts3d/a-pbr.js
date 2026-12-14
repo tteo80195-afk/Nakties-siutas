@@ -426,7 +426,7 @@
       }
     };
     // vienas objektas į 1 taško (scissor) sritį, be šešėlių žemėlapio atnaujinimo (jį nupieš galutinis kadras)
-    const drawOne = (o) => {
+    const drawOne = (o, shadow) => {
       const sm = r.shadowMap, smNeeds = sm.needsUpdate, smAuto = sm.autoUpdate;
       const sc = new T.Vector4(), vp = new T.Vector4();
       r.getScissor(sc); r.getViewport(vp);
@@ -436,7 +436,7 @@
         r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
         o.frustumCulled = false;
         warm.children = lights.concat([o]);
-        sm.autoUpdate = false; sm.needsUpdate = false;
+        sm.autoUpdate = false; sm.needsUpdate = shadow !== false; // šešėlių pasas tik šiam objektui – jo „gylio“ šešėliuoklė irgi paruošiama
         PBR_LOOP = true; // ne eksportas – tekstūrų neužbaiginėti
         r.render(warm, v.cam);
       } finally {
@@ -447,7 +447,7 @@
     };
     const warmStep = () => {
       if (v._pbrTok !== tok) return;
-      if (w >= reps.length) { if (syncRT) syncRT.dispose(); return fullWarm(); }
+      if (w >= reps.length) { if (syncRT) syncRT.dispose(); r.shadowMap.needsUpdate = true; return finish(); }
       const o = reps[w++], ts = pbrNow();
       try { drawOne(o); } catch (e) { w = reps.length; }
       const dt = pbrNow() - ts;
@@ -475,7 +475,7 @@
       // pradžia: paprasčiausias objektas – GPU paruošimas (kadro buferiai, JIT) neužsikrauna ant pirmos medžiagos
       r._pbrPrimed = true;
       const pm = new T.Mesh(new T.PlaneGeometry(0.01, 0.01), new T.MeshBasicMaterial());
-      try { drawOne(pm); } catch (e) {}
+      try { drawOne(pm, false); } catch (e) {}
       gpuWait(() => { pm.geometry.dispose(); pm.material.dispose(); warmStep(); });
     };
     const step = () => {

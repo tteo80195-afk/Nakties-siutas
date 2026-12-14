@@ -143,6 +143,11 @@
     return ka < kb ? ka + '|' + kb : kb + '|' + ka;
   };
 
+  /** T26: laikanti siena (po ja – juostinis pamatas): išorinė, pažymėta laikančia (w.bearing === true arba kind 'bearing')
+   *  arba ne plonesnė kaip 15 cm (mūrinė vidinė siena). Lengvos pertvaros (< 15 cm, pvz. 12 cm gipso kartono) stovi ant grindų plokštės. */
+  N.BEARING_T = 15;
+  N.isBearingWall = (w) => !!w && w.kind !== 'fence' && (!!w.ext || w.bearing === true || w.kind === 'bearing' || (w.t || 0) >= N.BEARING_T);
+  N.bearingWalls = (p, li) => N.levelGeom(p, li).walls.filter((w) => N.isBearingWall(w) && G.dist(w.a, w.b) > 1);
   /**
    * Grąžina aukšto sienas: išorines (vienas kambarys iš vienos pusės), vidines (bendros
    * kambarių kraštinės) ir laisvai nupieštas. Taip pat išorės kontūrus.

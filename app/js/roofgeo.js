@@ -32,6 +32,39 @@
   const topZ = (p, li) => { const L = LV(p, li); return N.levelZ(p, li) + L.height + (L.slab || 0); };
   const mainBase = (p, top) => { const I = N.Attic && N.Attic.info(p); return I && I.li === top ? N.levelZ(p, top) + I.base : topZ(p, top); };
   const clampPitch = (v, d) => Math.max(5, Math.min(60, +v || d || 35));
+  /* T24: nuolydžio ribos pagal stogo tipą (sutampa su geometrija: clampPitch, shed ≤ 22°, barn ≥ 40°, butterfly ≤ 15° – c-roof.js)
+     ir mažiausias dangos nuolydis. Šaltiniai: gamintojų duomenys, kur rasti; kitur – TODO-patikrinti (įprasta rinkos riba). */
+  const PITCH_RANGE = { gable: [5, 60, 35], hip: [5, 60, 30], barn: [40, 60, 45], shed: [5, 22, 12], butterfly: [5, 15, 10], mansard: [30, 60, 60] };
+  const COVER_MIN = { // pagal dangos kainos eilutę (N.MAT[cover].price)
+    'STD-01': { min: 16, src: 'TODO-patikrinti: betoninės čerpės – dažniausiai nurodoma nuo 16° (finonamai.lt); patikrinti pagal konkretaus gamintojo (Braas, Benders) instrukciją' },
+    'STD-02': { min: 22, src: 'TODO-patikrinti: keraminės čerpės – įprasta riba 22° (standartinis nuolydis; plokščio stogo modeliai – mažesnis), gamintojo duomenų nerasta' },
+    'STD-03': { min: 8, src: 'Ruukki Classic Pro M / Classic LowCarbon – mažiausias nuolydis 8° (ruukki.com, gaminio savybių lentelė)' },
+    'STD-04': { min: 10, src: 'TODO-patikrinti: profiliuota skarda – įprasta riba ~1:6 (10°), gamintojo duomenų nerasta' },
+    'STD-11': { min: 12, src: 'Katepal bituminės čerpelės – 12–80°; 12–18° – su pamatine danga visame plote (Katepal atstovo techninis lapas, budujemydom.pl)' },
+    'STD-12': { min: 14, src: 'TODO-patikrinti: plieninės čerpės – įprasta riba 14°, gamintojo duomenų nerasta' },
+    'STD-13': { min: 20, src: 'TODO-patikrinti: šiferis (pluoštcementis) – įprasta riba 20°, gamintojo duomenų nerasta' },
+  };
+  const pitchRange = (type) => { const r = PITCH_RANGE[type]; return r ? { min: r[0], max: r[1], def: r[2] } : null; };
+  const coverMin = (cover) => { const m = N.MAT && N.MAT[cover]; const c = m && !m.flat && COVER_MIN[m.price]; return c ? Object.assign({ name: m.name, verify: /^TODO/.test(c.src) }, c) : null; };
+  /** Nuolydis, kurį iš tikrųjų naudoja stogo geometrija (ir rodo plano užrašai). */
+  const effPitch = (R) => { const r = pitchRange(R && R.type); const v = +(R && R.pitch) || (r ? r.def : 35); return r ? Math.max(r.min, Math.min(r.max, v)) : v; };
+  /** Keičiant stogo tipą: iš plokščio – tipo numatytasis nuolydis; visada ≥ dangos minimumo (jei telpa tipo ribose). */
+  function fitPitch(R, prevType) {
+    const r = pitchRange(R && R.type);
+    if (!r) return R ? R.pitch : undefined;
+    const wasPitched = !!(prevType && (N.ROOF_TYPES[prevType] || PART_TYPES[prevType]) && prevType !== 'flat' && !(N.ROOF_TYPES[prevType] || {}).flat);
+    let v = +R.pitch;
+    if (!wasPitched || !(v > 0)) v = r.def;
+    const cm = coverMin(R.cover);
+    if (cm && v < cm.min) v = cm.min;
+    return Math.round(Math.max(r.min, Math.min(r.max, v)));
+  }
+  /** Įspėjimas, jei nuolydis mažesnis už dangos minimumą: {pitch, min, name, src, verify} arba null. */
+  function pitchWarn(R) {
+    if (!R || !pitchRange(R.type)) return null;
+    const cm = coverMin(R.cover), v = effPitch(R);
+    return cm && v < cm.min - 0.01 ? Object.assign({ pitch: Math.round(v) }, cm) : null;
+  }
   const parapetH = (R) => (R && R.parapet != null && isFinite(+R.parapet) ? Math.max(0, Math.min(120, +R.parapet)) : PARAPET_DEF);
 
   /* ---------- Atskiri stogai ---------- */
@@ -788,6 +821,7 @@
 
   N.RoofGeo = {
     MODEL_TYPES, PART_TYPES, FINISHES, EDGE_MODES, DIRS: SIDE_DIR, FALL_PCT, PARAPET_DEF,
+    PITCH_RANGE, COVER_MIN, pitchRange, coverMin, effPitch, fitPitch, pitchWarn,
     model, parts, autoGarage, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
     /** Brėžiniams (drawings.js roofFaces): įrašo stogų paviršius per pateiktas funkcijas. Grąžina true, jei pagrindinis stogas nubraižytas. */
     drawInto(p, h) {

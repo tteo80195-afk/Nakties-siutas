@@ -44,7 +44,7 @@
         <tr><td>Kambariai</td><td>${v.bed} miegam. · ${v.bath} vonios / WC</td></tr>
         <tr><td>Kaina</td><td>~${N.fmtT(Math.round(v.total / 1000) * 1000)}${v.over ? ' <span class="gnw2">viršija biudžetą</span>' : ''}</td></tr>
         <tr><td>Energinė klasė</td><td><b>${esc(v.cls)}</b></td></tr>
-        <tr><td>Normos</td><td>${ok ? '<span class="rg-ok">be klaidų ✓</span>' : `<span class="rg-bad">${v.errors.length} klaid.: ${esc(v.errors.map((e) => e.title).join('; '))}</span>`}${v.warnings.length ? ` · ${v.warnings.length} įspėj.` : ''}</td></tr>
+        <tr><td>Normos</td><td>${ok ? '<span class="rg-ok">be klaidų ✓</span>' : `<span class="rg-bad">${v.errors.length} klaid.: ${esc(v.errors.map((e) => e.title).join('; '))}</span>`}${v.warnings.length ? ` · <span class="rg-warn" title="${esc(v.warnings.map((e) => e.title).join('; '))}">${v.warnings.length} įspėj.: ${esc(v.warnings.slice(0, 2).map((e) => e.title).join('; '))}${v.warnings.length > 2 ? '…' : ''}</span>` : ''}${v.lux != null ? ` · apšvieta ${v.lux ? `<span class="rg-bad">${v.lux} patalp. per tamsu</span>` : 'pagal normą ✓'}` : ''}</td></tr>
       </tbody></table>
       <button class="btn pri" value="pick:${i}">Rinktis šį variantą</button></div>`;
   }

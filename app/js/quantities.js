@@ -96,7 +96,7 @@
     'SIL-05': [['EPS 100 šiltinimas', 'm³', 0.05]],
     'SIL-06': [['EPS 150 šiltinimas', 'm³', 0.05]],
   };
-  const SCALED = new Set(['SIL-01', 'SIL-02', 'SIL-03', 'SIL-04', 'SIL-05', 'SIL-06']);
+  const SCALED = new Set(['SIL-01', 'SIL-02', 'SIL-03', 'SIL-04', 'SIL-05', 'SIL-06', 'PAM-01']); // PAM-01 su mult – pamatų gilinimo / pakopų priedas (T26: anksčiau medžiagos skaičiuotos kaip pilnas pamatas)
   // Kategorijų atsarginės normos naujiems ID
   const FALLBACK = (id, line) => {
     const pre = id.slice(0, 3);
@@ -152,7 +152,7 @@
     L.push(row(['Projektas', p.name || 'Mano namas']));
     L.push(row(['Data', new Date().toLocaleDateString(N.LOCALE)]));
     L.push(row(['Naudingasis plotas, m²', est.net]));
-    L.push(row(['Bendras plotas, m²', est.gross]));
+    L.push(row(['Plotas su sienomis, m²', est.gross]));
     L.push(row(['Iš viso, € (1 T = 1 €)', Math.round(est.total)]));
     const Pro = N.Pro && N.Pro.on ? N.Pro : null;
     if (Pro) {

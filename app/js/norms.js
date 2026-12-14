@@ -681,6 +681,16 @@
     // sklypo reglamentas (tankis, intensyvumas, aukštis, aukštai, atstumai, statybos linija, nuolydis, želdynai)
     if (p.site) regChecks(p, add);
     // energinė klasė (nuo 2021 m. naujiems namams privaloma A++)
+    // dirbtinė apšvieta (T25): kai inžineriniai planai sugeneruoti – N.Eng.lux (šviesos srauto metodas, agentas E)
+    if (N.Eng && N.Eng.lux && p.eng && p.eng.v) {
+      let LX = [];
+      try { LX = N.Eng.lux(p, p.eng).filter((x) => !x.ok); } catch (e) { LX = []; }
+      LX.forEach((x) => {
+        const why = [x.dark ? `vidutinė apšvieta ~${Math.round(x.E)} lx, reikia ≥ ${x.req} lx` : '', x.farBad ? (x.n ? `iki artimiausio šviestuvo ${f1(x.dmax / 100)} m (≤ 4 m)` : 'šviestuvų nėra') : ''].filter(Boolean).join('; ');
+        add('įspėjimas', 'lux', 'Per tamsu: ' + x.name, `${x.name}: ${why}.`, 'Padidinkite šviestuvų srautą arba pridėkite šviestuvų (Inžinerija → Elektros patikra).', x.level, x.room,
+          { val: x.dark ? Math.round(x.E) + ' lx' : f1(x.dmax / 100) + ' m', lim: x.dark ? '≥ ' + x.req + ' lx' : '≤ 4 m', fx: { k: 'lux', room: x.room } });
+      });
+    }
     const en = C.energy(p);
     if (en && !en.passA) {
       let best = C.improve(p).find((x) => x.to === 'A++') || C.improve(p)[0];
@@ -1458,6 +1468,8 @@
       'Detalusis planas gali nustatyti leistiną stogo nuolydį, pvz., 30–45°. Jei nuolydis už ribų, mygtukas „Pataisyti“ jį pakeičia į artimiausią leistiną.'],
     ['Priklausomieji želdynai', ['reg-green'], `Detalusis planas; Priklausomųjų želdynų normos (aplinkos ministro 2007-12-21 įsakymas Nr. D1-694; punktas – patikrinti); ${S12} 24 p.`, (p) => regNum(regOf(p).green) != null,
       'Dalis sklypo turi likti žalia. Želdynai = sklypas − namo užstatymas − kietosios dangos (terasos, trinkelės, įvažiavimas, žvyras, baseinas).'],
+    ['Dirbtinė apšvieta', ['lux'], 'STR 2.02.01:2004 215 p., 15 lentelė (svetainė 150, miegamasis ir virtuvė 100, kabinetas 300 lx), 216.1 p. (iki šviestuvo ≤ 4 m); galioja iki 2026-12-31 – STR 2.02.12:2026 tokios lentelės neturi, nuo 2027 m. – rekomendacija', (p) => !!(p.eng && p.eng.v),
+      'Kad būtų patogu ir saugu, kiekviena patalpa turi būti pakankamai apšviesta: svetainėje bent 150 lx, miegamajame ir virtuvėje – 100 lx, darbo kambaryje – 300 lx, o iki artimiausio šviestuvo – ne daugiau kaip 4 m.'],
     ['Energinė klasė A++', ['energy'], `${S12} 40 p. → STR 2.01.02:2016 21 p. (nauji namai – A++); 15.1 p. (C1 < 0,30, C2 ≤ 0,70), 10 lentelė (n50 ≤ 0,6), 1 lentelės 7.3 p. (rekuperatorius ≥ 0,80), 2 priedo 89 p. (didžioji energijos dalis – atsinaujinanti)`, () => true,
       'Nauji namai turi būti A++ klasės: gerai apšiltinti, sandarūs ir didelę energijos dalį gauti iš atsinaujinančių šaltinių (šilumos siurblio, saulės).'],
     ['Katilinė (dujos ar granulės)', ['boiler'], `${S12} 38 p. → Dujų sistemų pastatuose įrengimo taisyklės; granulėms – gaisrinės saugos reikalavimai (punktas – patikrinti)`, (p) => ['INZ-22', 'INZ-33'].includes((p.utilities || {}).heat),
@@ -1574,6 +1586,7 @@
     if (x.k === 'recup') return 'Įjungti rekuperaciją';
     if (x.k === 'stairw') return `Praplatinti laiptus iki ${x.w} cm`;
     if (x.k === 'steep') return `Pailginti laiptus iki ${x.d} cm`;
+    if (x.k === 'lux') return p.rooms.some((r) => r.id === x.room) && N.Eng && N.Eng.fixLux ? 'Pataisyti apšvietimą (šviestuvai)' : null;
     if (x.k === 'rail') return p.items.some((it) => it.id === x.id) ? 'Įrengti turėklą 90 cm atvirose pusėse' : null;
     if (x.k === 'stairfit') return `Laiptų ilgis ${x.d} cm (2h + b ≈ 62 cm)`;
     if (x.k === 'improve') return improveCands(p).some((c) => c[0] === x.key) ? 'Taikyti: ' + x.name : null;
@@ -1596,6 +1609,7 @@
     else if (x.k === 'roofwin') x.ids.forEach((id) => N.Attic.convertWindows(p, id));
     else if (x.k === 'escape') { const q = escapePlan(p, x.id); Object.assign(q.o, { style: q.style, w: q.w, h: q.h, sill: q.sill }); }
     else if (x.k === 'recup') p.utilities = Object.assign({}, p.utilities || {}, { recup: true });
+    else if (x.k === 'lux') { if (!N.Eng || !N.Eng.fixLux || !N.Eng.fixLux(p, x.room)) return false; }
     else if (x.k === 'rail') { const s = p.items.find((it) => it.id === x.id); if (!s) return false; const R0 = s.rail || {}; s.rail = Object.assign({}, R0, { sides: !R0.sides || R0.sides === 'none' ? 'open' : R0.sides, h: Math.max(R.stairRailH, +R0.h || 0) }); }
     else if (x.k === 'stairw' || x.k === 'steep' || x.k === 'stairfit') { const s = p.items.find((it) => it.id === x.id); if (!s) return false; if (x.k === 'stairw') s.w = x.w; else s.d = x.d; }
     else if (x.k === 'firedoor') opById(p, x.id).type = 'int-fire';
