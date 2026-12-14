@@ -517,14 +517,18 @@
       const concrete = code === 'PER-01' ? area * (tMm / 1000) * (q.solid != null ? q.solid : 1) : 0;
       out.push({ id: 'slab:' + kind + ':' + li + (cover ? ':' + cover : ''), kind, li, code, area, cover: cover || (kind === 'roof' ? 'flat' : kind === 'top' ? 'pitched' : null), mono, tMm, concrete, rebarKg: code === 'PER-01' ? (q.rebarKgM2 ? area * q.rebarKgM2 : concrete * (q.rebarKgM3 || 0)) : 0, timberM3: code === 'PER-02' ? area * (q.timberM3M2 || 0) : 0 });
     };
+    // T48 (TIKSLUMAS): laiptų anga perdangoje virš aukšto i − 1 (laiptai aukšte i − 1, centras aukšto i patalpoje, anga w × d – kaip core/areas.js)
+    const hole = (i) => p.items.filter((it) => (it.level || 0) === i - 1 && (N.ITEMS[it.cat] || {}).stairs && N.levelPolys(p, i).some((P) => G.inPoly([it.x, it.y], P)))
+      .reduce((s, it) => { const dm = N.itemDims(it); return s + (dm.w * dm.d) / 1e4; }, 0);
+    const pushMid = (li, a, h) => { push('mid', li, type, Math.max(0, a - h)); const d = out[out.length - 1]; if (d && d.kind === 'mid' && d.li === li) { d.hole = h; d.gross = a; } };
     // atskiri stogai (N.RoofGeo.parts – pvz., garažo dvišlaitis): jų patalpų plotas skiriamas pagal stogo tipą
     const RP = N.RoofGeo && N.RoofGeo.parts ? N.RoofGeo.parts(p) : [];
     const rtOf = (R) => (N.ROOF_TYPES || {})[(R || {}).type] || {};
     const partArea = (li, flat, minus) => RP.filter((q) => q.level === li && !!rtOf(q.R).flat === flat).reduce((s, q) => s + (minus && minus.length
       ? N.coverRects(q.rooms.map((r) => r.pts), minus).reduce((a, r) => a + (r[2] - r[0]) * (r[3] - r[1]), 0) / 1e4
       : q.rooms.reduce((a, r) => a + G.absArea(r.pts), 0) / 1e4), 0);
-    ground.forEach((i) => { if (i > 0) push('mid', i - 1, type, A(i)); });
-    if (ground.length && lv.includes(-1)) push('mid', -1, type, A(-1));
+    ground.forEach((i) => { if (i > 0) pushMid(i - 1, A(i), hole(i)); });
+    if (ground.length && lv.includes(-1)) pushMid(-1, A(-1), hole(0));
     lv.filter((li) => li >= 0 && !(att && att.li === li)).forEach((li) => {
       if (lv.includes(li + 1)) {
         // žemesnio aukšto dalis be aukštesnio aukšto: po atskiru šlaitiniu stogu – lubų perdanga (projekto tipas), kita (atvira dalis –
@@ -566,8 +570,9 @@
     slabsD(p).forEach((d) => {
       const nmT = (N.SLABS || {})[d.code] || 'Perdanga', lvN = N.levelName(d.li), q = +d.area.toFixed(1);
       const extra = (d.code === 'PER-01' ? `; betonas ~${nf(d.concrete, 1)} m³, armatūra ~${nf(d.rebarKg, 0)} kg` : d.timberM3 ? `; mediena ~${nf(d.timberM3, 2)} m³` : '') + ` (${Math.round(d.tMm)} mm)`;
-      if (d.kind === 'mid' && d.li >= 0) add('shell', d.code, q, { sub: 'slab:' + (d.li + 1), level: d.li + 1, name: nmT + ' po ' + N.levelName(d.li + 1).toLowerCase(), b: B(`${N.levelName(d.li + 1)} – plotas iki sienų ašių ${nf(d.area)} m²`, [{ k: 'level', li: d.li + 1 }]) });
-      else if (d.kind === 'mid') add('found', d.code, q, { name: 'Perdanga virš rūsio', level: d.li, b: B(`rūsio plotas iki sienų ašių ${nf(d.area)} m²`, [{ k: 'level', li: d.li }]) });
+      const hT = d.hole > 0 ? `${nf(d.gross)} m² − laiptų anga ${nf(d.hole)} m² = ${nf(d.area)} m²` : `${nf(d.area)} m²`; // T48
+      if (d.kind === 'mid' && d.li >= 0) add('shell', d.code, q, { sub: 'slab:' + (d.li + 1), level: d.li + 1, name: nmT + ' po ' + N.levelName(d.li + 1).toLowerCase(), b: B(`${N.levelName(d.li + 1)} – plotas iki sienų ašių ${hT}`, [{ k: 'level', li: d.li + 1 }]) });
+      else if (d.kind === 'mid') add('found', d.code, q, { name: 'Perdanga virš rūsio', level: d.li, b: B(`rūsio plotas iki sienų ašių ${hT}`, [{ k: 'level', li: d.li }]) });
       else if (d.kind === 'top') add('shell', d.code, q, { sub: 'shell:' + d.li, level: d.li, name: nmT + ' – lubos virš ' + lvGen(d.li) + ' (po stogu)', b: B(`viršutinio aukšto lubų perdanga (pjūviai, mazgas M-6): ${lvN} – plotas iki sienų ašių ${nf(d.area)} m²${extra}`, [{ k: 'level', li: d.li }]) });
       else if (d.kind === 'roof') add('shell', d.code, q, { sub: 'shell:' + d.li, level: d.li, tag: 'mono', name: 'Gelžbetoninė perdanga – plokščio stogo plokštė virš ' + lvGen(d.li), b: B(`plokščio stogo g/b plokštė (stogo sluoksniai – stogo eilutėse): ${lvN} – plotas iki sienų ašių ${nf(d.area)} m²${extra}`, [{ k: 'level', li: d.li }]) });
       else add('shell', d.code, q, { sub: 'shell:' + d.li, level: d.li, tag: d.mono ? 'mono' : undefined, name: (d.mono ? 'Gelžbetoninė perdanga' : nmT) + ' – ' + lvGen(d.li) + ' dalis be aukštesnio aukšto' + (d.cover === 'flat' ? ' (po plokščiu stogu ar terasa)' : ' (po šlaitiniu stogu)'), b: B(`${lvN} plotas iki sienų ašių ${nf(d.area + (N.Core.areas ? N.Core.areas.levelArea(p, d.li + 1).axis : 0))} m² − ${N.levelName(d.li + 1).toLowerCase()} plotas = ${nf(d.area)} m² (virš šios dalies – stogas ar terasa)${extra}`, [{ k: 'level', li: d.li }]) });

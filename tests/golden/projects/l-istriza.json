@@ -1,0 +1,317 @@
+{
+ "name": "Etalonas: L formos namas su įstriža siena",
+ "settings": {
+  "extWall": 40,
+  "intWall": 12
+ },
+ "levels": [
+  {
+   "idx": 0,
+   "height": 280,
+   "slab": 30
+  }
+ ],
+ "rooms": [
+  {
+   "id": "k1",
+   "level": 0,
+   "type": "kitchen",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     400,
+     0
+    ],
+    [
+     400,
+     500
+    ],
+    [
+     0,
+     500
+    ]
+   ],
+   "floor": "fl-tile-light",
+   "wall": "paint-white",
+   "ceil": "ceil-gk-white",
+   "name": "Virtuvė"
+  },
+  {
+   "id": "k2",
+   "level": 0,
+   "type": "living",
+   "pts": [
+    [
+     400,
+     0
+    ],
+    [
+     900,
+     0
+    ],
+    [
+     1200,
+     300
+    ],
+    [
+     1200,
+     500
+    ],
+    [
+     400,
+     500
+    ]
+   ],
+   "floor": "fl-oak-natural",
+   "wall": "paint-white",
+   "ceil": "ceil-gk-white",
+   "name": "Svetainė"
+  },
+  {
+   "id": "k3",
+   "level": 0,
+   "type": "corridor",
+   "pts": [
+    [
+     0,
+     500
+    ],
+    [
+     700,
+     500
+    ],
+    [
+     700,
+     650
+    ],
+    [
+     0,
+     650
+    ]
+   ],
+   "floor": "fl-oak-natural",
+   "wall": "paint-white",
+   "ceil": "ceil-gk-white",
+   "name": "Koridorius"
+  },
+  {
+   "id": "k4",
+   "level": 0,
+   "type": "bedroom",
+   "pts": [
+    [
+     0,
+     650
+    ],
+    [
+     400,
+     650
+    ],
+    [
+     400,
+     1000
+    ],
+    [
+     0,
+     1000
+    ]
+   ],
+   "floor": "fl-oak-natural",
+   "wall": "paint-blue-mist",
+   "ceil": "ceil-gk-white",
+   "name": "Miegamasis"
+  },
+  {
+   "id": "k5",
+   "level": 0,
+   "type": "bath",
+   "pts": [
+    [
+     400,
+     650
+    ],
+    [
+     700,
+     650
+    ],
+    [
+     700,
+     1000
+    ],
+    [
+     400,
+     1000
+    ]
+   ],
+   "floor": "fl-tile-grey",
+   "wall": "paint-white",
+   "ceil": "ceil-gk-white",
+   "tile": {
+    "mat": "tile-white-big",
+    "h": "full"
+   },
+   "name": "Vonia"
+  }
+ ],
+ "walls": [],
+ "openings": [
+  {
+   "id": "d1",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-classic",
+   "x": 0,
+   "y": 575,
+   "w": 100,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "w1",
+   "level": 0,
+   "kind": "window",
+   "x": 650,
+   "y": 0,
+   "w": 150,
+   "h": 150,
+   "sill": 85,
+   "style": "double",
+   "frame": "pvc"
+  },
+  {
+   "id": "w2",
+   "level": 0,
+   "kind": "window",
+   "x": 1050,
+   "y": 150,
+   "w": 120,
+   "h": 150,
+   "sill": 85,
+   "style": "single",
+   "frame": "pvc"
+  },
+  {
+   "id": "w3",
+   "level": 0,
+   "kind": "window",
+   "x": 1200,
+   "y": 400,
+   "w": 90,
+   "h": 140,
+   "sill": 90,
+   "style": "single",
+   "frame": "pvc"
+  },
+  {
+   "id": "w4",
+   "level": 0,
+   "kind": "window",
+   "x": 200,
+   "y": 0,
+   "w": 120,
+   "h": 120,
+   "sill": 100,
+   "style": "single",
+   "frame": "pvc"
+  },
+  {
+   "id": "w5",
+   "level": 0,
+   "kind": "window",
+   "x": 200,
+   "y": 1000,
+   "w": 150,
+   "h": 140,
+   "sill": 90,
+   "style": "double",
+   "frame": "pvc"
+  },
+  {
+   "id": "w6",
+   "level": 0,
+   "kind": "window",
+   "x": 550,
+   "y": 1000,
+   "w": 60,
+   "h": 90,
+   "sill": 140,
+   "style": "single",
+   "frame": "pvc"
+  },
+  {
+   "id": "d2",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 200,
+   "y": 500,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d3",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 550,
+   "y": 500,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d4",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 200,
+   "y": 650,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d5",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 550,
+   "y": 650,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  }
+ ],
+ "items": [],
+ "roof": {
+  "type": "hip",
+  "pitch": 30,
+  "overhang": 50,
+  "cover": "roof-concrete-graphite"
+ },
+ "exterior": {
+  "facade": "fac-plaster-white",
+  "foundation": "PAM-01",
+  "structure": "SIE-01",
+  "partition": "SIE-05",
+  "slabType": "PER-01",
+  "plinth": "#55595f",
+  "frame": "#2f3338"
+ },
+ "utilities": {
+  "heat": "INZ-02",
+  "recup": true,
+  "solar": 3,
+  "water": "city",
+  "sewer": "city"
+ }
+}

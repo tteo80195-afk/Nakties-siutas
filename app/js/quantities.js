@@ -128,6 +128,7 @@
     return rec;
   };
   const scaleOf = (l) => (SCALED.has(l.id) ? l.mult || 1 : 1);
+  const UFH_PIPE = 'Grindinio šildymo vamzdis 16 mm'; // T54: PAM-02 ir GRI-02 normų vamzdis
 
   /** S5: pakuotės – viena lentelė (N.ORDERS_DATA.packs, raktas – medžiagos pavadinimas, dydis – medžiagos vienetais) ir viena skaičiavimo
       funkcija medžiagų žiniaraščiui (N.BOM, CSV) ir užsakymams tiekėjams (grk.js N.Orders). */
@@ -175,6 +176,9 @@
     est = est || N.estimate(p);
     const out = new Map();
     const groupOf = (stage) => (N.GROUP_NAMES && N.GROUP_NAMES[stage]) || stage;
+    // T54: ŠPP (PAM-02) normos grindinio šildymo vamzdis – tik kai šildoma grindimis (ne oras–oras noFloor, ne radiatoriai) ir inžinerijos grupėje
+    const U = Object.assign({ heat: 'INZ-02' }, p.utilities || {});
+    const ufh = !((N.HEATING || {})[U.heat] || {}).noFloor && U.emit !== 'rad';
     N.BOM_LINES(p, est).forEach((l) => {
       const rec = recOf(l);
       if (!rec) {
@@ -187,8 +191,10 @@
         return;
       }
       rec.forEach(([name, unit, per]) => {
+        const pipe = l.id === 'PAM-02' && name === UFH_PIPE;
+        if (pipe && !ufh) return;
         const k = name + '|' + unit;
-        const cur = out.get(k) || { group: groupOf(l.stage), name, unit, qty: 0, pack: N.Packs.of(name, unit), from: new Set() };
+        const cur = out.get(k) || { group: groupOf(pipe ? 'mep' : l.stage), name, unit, qty: 0, pack: N.Packs.of(name, unit), from: new Set() };
         cur.qty += per * l.qty * scaleOf(l); cur.from.add(l.id); out.set(k, cur);
       });
     });
