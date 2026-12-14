@@ -665,7 +665,10 @@
       if (lv.includes(li + 1)) {
         // žemesnio aukšto dalis be aukštesnio aukšto: po atskiru šlaitiniu stogu – lubų perdanga (projekto tipas), kita (atvira dalis –
         // plokščias stogas ar terasa, N.RoofGeo.exposed; plokščias atskiras stogas) – monolitinė g/b plokštė PER-01
-        const tot = A(li) - A(li + 1) > 1 ? A(li) - A(li + 1) : 0;
+        // TK-310 / TK-702 (TIKSLUMAS): neuždengtas aukštesniu aukštu plotas (ašimis), ne plotų skirtumas – kai aukštesnis aukštas išsikiša
+        // (konsolė), skirtumas A(li) − A(li + 1) sumažina perdangą per konsolės plotą (du-aukstai-poslinkis: 14 vietoj 28 m²)
+        const unc = N.coverRects(N.levelPolys(p, li), N.levelPolys(p, li + 1)).reduce((s2, r) => s2 + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
+        const tot = unc > 1 ? unc : 0;
         const pit = Math.min(tot, partArea(li, false, N.levelPolys(p, li + 1)));
         push('part', li, type, pit, 'pitched');
         push('part', li, 'PER-01', tot - pit, 'flat');
