@@ -132,6 +132,7 @@ Cedreo lenkia arba lygus 10 srityse: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11. Mes aiškia
 - **Lauko dangų kainos.** Lapas „Aplinka“ ir architekto dokumentas skiriasi (pvz. trinkelės 27 ir 65 €/m², kompozitinė terasa 67 ir 95 €/m²). Naudojamas lapas „Aplinka“ – verta patikrinti jo kainas.
 - **Sąmatos suma ir rezervas (S2, V2-E1).** Bendra suma = tarpinė suma + grafiko priedai (žiemos priemonės, laikinas šildymas, kainų augimas ir kt. – atskiros eilutės etape „Priedai pagal statybų grafiką“). GRK-06 rezervas ir P50/P90 rizikos į sumą neįeina, rodomi atskirai; Architektas rezervą laiko priedu – jei norite, jis taps dar viena eilute. Rangovo antkainis taikomas ir priedams. Šablonų ir generatoriaus kortelės rodo „~“ sumą, suapvalintą iki tūkstančio.
 - **Stogo dangų mažiausi nuolydžiai (MC, modulis C).** Palikti šaltiniais pagrįsti T24 dydžiai: STD-01 16°, STD-03 8°, STD-04 10°. Architekto lentelėje – 22°, 5°, 14°. Reikia sprendimo, kuris teisingas (gamintojų instrukcijos). Viršutinio aukšto klinkeriui reikėtų atraminio kampuočio kainos kodo – jo kol kas nėra.
+- **Interjero katalogo dydis.** Pridėta 80 tikrų produktų ir apdailų iš lentelės „Baldų ir medžiagų katalogas“ (tikri produktai 99 → 131, variantai 87 → 112). Kriterijui „Katalogo dydis“ 7+ reikia tūkstančių produktų su šaltiniais – tai duomenų, ne kodo darbas: tyrimų sesija turėtų papildyti lentelę 30–50 modelių kiekvienai kategorijai su matmenimis iš gamintojo puslapio. Importas paruoštas (nauja JSON eilutė = produktas programoje).
 
 ## Ataskaitos
 

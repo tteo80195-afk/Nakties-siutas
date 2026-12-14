@@ -34,7 +34,9 @@
     'SIJ-01': E(150, 45, 1.0, 'm', 'Plieninė sija (HEB) su atramomis ir montavimu'), // įvertinimas – TODO-patikrinti
     // SIJ-02 – už 1 m GL24h 140×360 (0,0504 m³/m × ~950 €/m³ + montavimas); kitiems – daugiklis pagal tūrį.
     'SIJ-02': E(50, 22, 0.5, 'm', 'Klijuotos medienos sija GL24h su montavimu'), // įvertinimas – TODO-patikrinti
-    'KOL-01': E(380, 260, 8, 'vnt', 'Plieninė kolona su padu ir padiniu pamatu'), // įvertinimas – TODO-patikrinti
+    // V2-E5: kolona ir jos padinis pamatas – atskiros eilutės (virš kitos kolonos stovinti kolona pamato neturi); suma apatinei kolonai – kaip iki šiol 640 €
+    'KOL-01': E(270, 140, 5, 'vnt', 'Plieninė kolona su padu ir inkarais'), // įvertinimas – TODO-patikrinti
+    'KOL-02': E(110, 120, 3, 'vnt', 'Padinis pamatas po kolona 0,8×0,8×0,6 m'), // įvertinimas – TODO-patikrinti (~0,38 m³ betono, ~25 kg armatūros, klojiniai, kasimas)
     'PER-01': E(55, 25, 0.8, 'm²', 'Gelžbetoninė perdanga'),
     'PER-02': E(45, 25, 1.0, 'm²', 'Medinė perdanga'),
     'LAI-01': E(3500, 900, 24, 'kompl.', 'Mediniai laiptai'),

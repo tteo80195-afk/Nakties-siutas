@@ -253,12 +253,13 @@
       {
         "id": "SHS100",
         "mat": "steel",
-        "name": "Plieninė kolona □100×100×5 su padu ir padiniu pamatu",
+        "name": "Plieninė kolona □100×100×5 su padu ir inkarais",
         "bMm": 100,
         "price": "KOL-01",
-        "src": "TODO-patikrinti: LST EN 1993-1-1 (klupumas, aukštis ≤ 3 m, ašinė jėga ≤ 250 kN), padinis pamatas ~0,8×0,8×0,6 m",
+        "src": "TODO-patikrinti: LST EN 1993-1-1 (klupumas, aukštis ≤ 3 m, ašinė jėga ≤ 250 kN); padinis pamatas ~0,8×0,8×0,6 m (LST EN 1997-1, grunto laikomoji galia – prielaida) – atskira eilutė KOL-02 tik po apatine kolona",
         "padCm": 80,
-        "padDepthCm": 60
+        "padDepthCm": 60,
+        "padPrice": "KOL-02"
       }
     ]
   }

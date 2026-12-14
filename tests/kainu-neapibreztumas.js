@@ -25,7 +25,9 @@ const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? 
   const r = await pg.evaluate(() => {
     const A = N.App, e = N.estimate(A.p), S = N.PriceUnc.summary(e), pb = document.querySelector('#pb');
     const st = {}; e.lines.forEach((l) => { const k = N.PriceUnc.status(l); st[k] = (st[k] || 0) + 1; });
-    const sheetOk = e.lines.filter((l) => N.PriceUnc.status(l) === 'checked').every((l) => N.PRICES[l.id].checked === true && (window.SHEET_PRICES.find((x) => x.id === l.id) || {}).status === 'Užpildyta');
+    // V2-E8: kainų lentelės lapai – „Katalogas“ (SHEET_PRICES), „Aplinka“ (SHEET_SITE_PRICES) ir „Augalų augimas“ (SHEET_PLANTS); būsena – iš to lapo, kuriame eilutė
+    const rowOf = (id) => [window.SHEET_PRICES, window.SHEET_SITE_PRICES, window.SHEET_PLANTS].map((L) => (L || []).find((x) => x.id === id)).find(Boolean) || {};
+    const sheetOk = e.lines.filter((l) => N.PriceUnc.status(l) === 'checked').every((l) => N.PRICES[l.id].checked === true && rowOf(l.id).status === 'Užpildyta');
     return { top: (pb.querySelector('.punc') || {}).textContent || '', marks: pb.querySelectorAll('.lines .est').length, share: S.checkedShare, reserve: S.reserve, lo: S.lo, hi: S.hi, total: S.total, st, sheetOk, un: S.unchecked.length };
   });
   await pg.screenshot({ path: path.join(REP, 'kainu-neapibreztumas.png'), clip: { x: 1070, y: 60, width: 370, height: 520 } });

@@ -25,7 +25,8 @@
     // SIJ-02 – už 1 m GL24h 140×360 (0,0504 m³/m), daugiklis pagal tūrį; KOL-01 – 1 kolona ~2,9 m su padu ir padiniu pamatu (TODO-patikrinti)
     'SIJ-01': [['Plieninis profilis HEB (S355), gruntuotas', 'kg', 61.3], ['Atramų plokštelės, varžtai ir suvirinimas', 'kg', 3.5]],
     'SIJ-02': [['Klijuota mediena GL24h (sijos)', 'm³', 0.0504], ['Plieniniai atramų kampuočiai ir varžtai', 'kg', 1.5]],
-    'KOL-01': [['Plieninis vamzdis □100×100×5 (S355)', 'm', 2.9], ['Kolonos padas ir galvutė (plienas)', 'kg', 12], ['Inkariniai varžtai M16', 'vnt', 4], ['Betonas C25/30 (padinis pamatas)', 'm³', 0.38], ['Armatūra A500 (padinis pamatas)', 'kg', 25]],
+    'KOL-01': [['Plieninis vamzdis □100×100×5 (S355)', 'm', 2.9], ['Kolonos padas ir galvutė (plienas)', 'kg', 12], ['Inkariniai varžtai M16', 'vnt', 4]],
+    'KOL-02': [['Betonas C25/30 (padinis pamatas)', 'm³', 0.38], ['Armatūra A500 (padinis pamatas)', 'kg', 25], ['Klojiniai', 'm²', 1.9]],
     // plokščio stogo g/b plokštė (tag 'mono') – monolitinė ~200 mm: betonas, armatūra ~90 kg/m³, klojiniai (TODO-patikrinti)
     'PER-01-MONO': [['Betonas C25/30', 'm³', 0.2], ['Armatūra A500', 'kg', 18], ['Klojiniai', 'm²', 1.05]],
     'PER-01': [['Kanalinės perdangos plokštės', 'm²', 1.0], ['Sandūrų betonas', 'm³', 0.015], ['Žiedinio sijos armatūra', 'kg', 2.5]],
