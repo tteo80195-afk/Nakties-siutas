@@ -1177,6 +1177,47 @@
       if (sh.map) { sh.map.dispose(); sh.map = null; }
       sh.needsUpdate = true;
     }
+    /** Greitas spartos matas: vidutinė vieno 640×360 kadro trukmė (ms) su dabartine scena, laukiant vaizdo plokštės. */
+    benchRaster() {
+      const r = this.renderer, W = 640, H = 360;
+      const rt = new T.WebGLRenderTarget(W, H);
+      const asp = this.cam.aspect, px = new Uint8Array(4);
+      try {
+        this.cam.aspect = W / H; this.cam.updateProjectionMatrix();
+        r.setRenderTarget(rt);
+        r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px);
+        const t0 = performance.now();
+        for (let i = 0; i < 2; i++) { r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px); }
+        this._rasterMs = (performance.now() - t0) / 2;
+      } finally {
+        r.setRenderTarget(null); rt.dispose();
+        this.cam.aspect = asp; this.cam.updateProjectionMatrix();
+        this.dirty = true;
+      }
+      return this._rasterMs;
+    }
+    static perf() { try { return JSON.parse(localStorage.getItem('namas.v3perf') || '{}') || {}; } catch (e) { return {}; } }
+    /** Laiko įvertis (s) nuotraukai šiame kompiuteryje. kind 'pt' | 'fast'; o: {w,h,spp|frames,budget,minS}. Be matavimų – pagal benchRaster ir kalibravimą (docs/reports/renderis.md). */
+    estimatePhoto(kind, o) {
+      const P = N.View3D.perf()[kind], rm = this._rasterMs || this.benchRaster();
+      // kalibravimas iš šio kompiuterio matavimų (SwiftShader, seimos-100): pikselių·mėginių/s × rastro ms ir paruošimo ms / rastro ms
+      const K = { pt: { k: 2.0e7, prep: 160 }, fast: { k: 6.0e8, prep: 6 } }[kind];
+      const sc = P && P.raster ? rm / P.raster : 1;
+      const pxps = P ? P.pxps / sc : K.k / rm;
+      const prep = (P && P.prepMs != null ? P.prepMs * sc : K.prep * rm) / 1000;
+      const n = kind === 'pt' ? o.spp : o.frames;
+      let t = (n * o.w * o.h) / pxps;
+      if (kind === 'pt' && o.budget) t = Math.min(t, Math.max(o.budget, Math.min(3 * o.budget, ((o.minS || 0) * o.w * o.h) / pxps)));
+      return { seconds: prep + t, measured: !!P, spp: kind === 'pt' ? Math.min(n, Math.floor((t * pxps) / (o.w * o.h))) : n };
+    }
+    /** Išmatuota sparta (pikselių·mėginių per sekundę) – saugoma naršyklėje, kad nuotraukos lange būtų tikras laiko įvertis. */
+    _perfSave(kind, x) {
+      try {
+        const all = N.View3D.perf();
+        all[kind] = Object.assign(x, { raster: this._rasterMs || null, at: Date.now() });
+        localStorage.setItem('namas.v3perf', JSON.stringify(all));
+      } catch (e) {}
+    }
     _fitSunAt(center, R) {
       const sun = this.sun, sc = sun.shadow.camera;
       sun.target.position.copy(center);
@@ -1278,6 +1319,7 @@
         r.render(qs, qc);
         const url = r.domElement.toDataURL('image/jpeg', o.quality || 0.92);
         this.lastRenderMs = performance.now() - t0;
+        this._perfSave('fast', { pxps: (frames * W * H) / Math.max(0.05, this.lastRenderMs / 1000) });
         return url;
       } finally {
         r.setRenderTarget(null);
@@ -1560,6 +1602,7 @@
         // minSamples: interjerui ne mažiau kaip 32 mėginiai (su triukšmo šalinimu tada nebelieka dėmių), net jei viršytas laiko biudžetas
         // (bet ne ilgiau kaip 3× biudžeto; „Baigti dabar“ sustabdo visada)
         const minS = Math.min(maxS, o.minSamples || 0);
+        const tLoop = performance.now();
         while (pt.samples < maxS && (performance.now() - t0 < maxT || (pt.samples < minS && performance.now() - t0 < maxT * 3))) {
           if (o.signal && o.signal.aborted) throw new Error('abort');
           if (o.stopSignal && o.stopSignal.aborted && pt.samples >= 1) break;
@@ -1593,6 +1636,7 @@
         const url = r.domElement.toDataURL('image/jpeg', o.quality || 0.93);
         this.lastRenderMs = performance.now() - t0;
         this.lastSamples = Math.floor(pt.samples);
+        if (pt.samples >= 2) this._perfSave('pt', { pxps: (pt.samples * W * H) / Math.max(0.05, (performance.now() - tLoop) / 1000), prepMs: tLoop - t0 });
         this.lastExposure = r.toneMappingExposure;
         return url;
       } finally {
