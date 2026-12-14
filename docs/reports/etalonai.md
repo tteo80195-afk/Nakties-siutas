@@ -1,8 +1,8 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 11:06 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 204 sutampa, 79 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
+**Suvestinė:** 217 sutampa, 80 žinomų radinių (laukia taisymo), 0 naujų nukrypimų.
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
@@ -261,7 +261,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Vidaus durys | 6 vnt | 6 vnt | 0 % | sutampa | 3 + 3 |
 | Sąmata: langai ir lauko durys | 3 891,68 € | 3 891,68 € | 0 % | sutampa | 580 + rankena 40 + 11,52 × (230 + 54) |
 | Sąmata: stogas | 25 450,2 € | 25 626,06 € | 0,69 % | sutampa | Σ kiekis × kaina (STO-01 × 0,75, SIL-04 ×2, STD, STK, stoglangiai) |
-| Sąmata: sienos ir perdangos | 19 173,1 € | 18 633,3 € | −2,82 % | žinomas radinys TK-251, TK-252, T48 | SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54 |
+| Sąmata: sienos ir perdangos | 19 173,1 € | 18 633,3 € | −2,82 % | žinomas radinys TK-251, TK-252 | SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54 |
 | Sienos U (25 cm EPS) | 0,1 W/(m²K) | 0,1 W/(m²K) | 0 % | sutampa | 1 / (1/0,125 − 0,20/0,031 + 0,25/0,031) |
 | Stogo U (40 cm) | 0,09 W/(m²K) | 0,09 W/(m²K) | 0 % | sutampa | 1 / (1/0,12 − 0,30/0,037 + 0,40/0,037) |
 | Gaublys: sienos | 160,28 m² | 160,28 m² | −0 % | sutampa | 1 a. 101,04 + pastogė (22 + frontonai iki 2,8 m − 3,06) |
@@ -292,6 +292,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Išorinės sienos (be frontonų) | 108,78 m² | 108,8 m² | 0,02 % | sutampa | 42 × 2,95 − angos 15,12 |
 | Išorinės sienos su frontonais | 139,72 m² | 108,8 m² | −22,13 % | žinomas radinys TK-251 | + 2 × 4,7² × tg 35° |
 | Pertvaros | 73,41 m² | 73,4 m² | −0,01 % | sutampa | 31 m × 2,7 − durys 10,29 |
+| Lubų perdanga po šaltu stogu | 108 m² | 108 m² | 0 % | sutampa | 12 × 9 (ašimis) |
 | Sąramos | 13,5 m | 13,5 m | 0 % | sutampa | Σ (plotis + 0,5) |
 | Juostiniai pamatai | 42 m | 42 m | 0 % | sutampa | perimetras ašimis |
 | Stogo šlaitų plotas | 170,13 m² | 170,1 m² | −0,02 % | sutampa | 13,4 × 10,4 / cos 35° |
@@ -316,7 +317,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Elektros taškai: plane − sąmatoje (ELE-48) | 0 vnt | 0 vnt | 0 % | sutampa | 0 |
 | Pakabinami šviestuvai (ELE-04 × 1,6) | 288 € | 288 € | 0 % | sutampa | 2 × 90 × 1,6 |
 | Sąmata: langai ir lauko durys | 4 317,68 € | 4 317,68 € | 0 % | sutampa | 580 + 40 + 13,02 × 284 |
-| Sąmata: sienos ir perdangos | 11 349,73 € | 17 749 € | 56,38 % | žinomas radinys TK-251 | (108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54 |
+| Sąmata: sienos ir perdangos | 19 449,73 € | 17 749 € | −8,74 % | žinomas radinys TK-251 | (108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54 + perdanga 108 × 75 |
 | Gaublys: sienos | 110,88 m² | 110,88 m² | 0 % | sutampa | 42 × 3,0 − 15,12 |
 | Gaublys: perdanga po šaltu stogu | 118,8 m² | 118,8 m² | 0 % | sutampa | 108 × 1,1 |
 | Henv = Σ U·A + Ψ | 47,24 W/K | 47,24 W/K | 0 % | sutampa | sienos 0,104, stogas 0,0906, grindys 0,105 × 0,6, langai 0,75, durys 1,0, Ψ |
@@ -326,7 +327,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 ## 6. Namas sklype: tvora, dangos, baseinas, šlaitas (`sklypas`)
 
 - Tvoros stulpai: kiekvienai tiesiai atkarpai tarp kampų ir vartų kraštų – ⌈ilgis / 2,5 m⌉ tarpų, bendri galai skaičiuojami kartą.
-- Dangų pagrindų storiai (automobilių 8 + 5 + 30 cm, pėsčiųjų 6 + 5 + 20 cm), terasos sijų žingsnis 40 cm ir atramos 40 × 60 cm, baseino iškasa gylis + 0,3 m – programos prielaidos (core/site.js), naudotos tos pačios.
+- Dangų pagrindų storiai (automobilių 8 + 5 + 30 cm, pėsčiųjų 6 + 5 + 20 cm), terasos sijų žingsnis 40 cm ir poliai kas 1,5 m, baseino iškasa gylis + 0,3 m – programos prielaidos (core/site.js), naudotos tos pačios. Kainos – kainų lapo skyrius „Aplinka“ (TVR, DNG, TER, BAS, AUG kodai; po V2-E8).
 - Veja = sklypo plotas − užstatymo plotas (išorinis sienų kontūras 10,4 × 8,4) − kietosios dangos ir baseinas.
 - Žemės darbai – programos reljefo modelio prielaidos (aikštelė 1,2 m, lygis −15 cm, šlaitelis 60 + 1,6·dz, atraminė sienelė kai dz > 30 cm), bet integruota analitiškai. Po namu su juostiniais pamatais žemė virš −45 cm (grindų pagrindo) nukasama – programa tai skaičiuoja tik plokštei.
 - Pamatų gilinimo nereikia: visur aplink namą aikštelė −15 cm, padas −150 ≤ −15 − 120.
@@ -339,25 +340,28 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Terasa (atskirai) | 21 m² | 21 m² | 0 % | sutampa | 6 × 3,5 |
 | Išorinės sienos (be frontonų) | 95,07 m² | 95,1 m² | 0,03 % | sutampa | 36 × 3,05 − 14,73 |
 | Langų plotas | 12,63 m² | 12,63 m² | 0 % | sutampa | HST 5,52 + 3 × 2,25 + 0,36 |
-| Tvora be vartų | 105 m | 0 m | −100 % | **KLAIDA** | 110 − 4 − 1 |
+| Tvora be vartų | 105 m | 105 m | 0 % | sutampa | 110 − 4 − 1 |
 | Tvoros stulpai | 46 vnt | 46 vnt | 0 % | sutampa | (6+12+10+12+2) + 1 + 2 + 1 |
-| Vartai | 1 vnt | 0 vnt | −100 % | **KLAIDA** | 1 |
-| Varteliai | 1 vnt | 0 vnt | −100 % | **KLAIDA** | 1 |
-| Trinkelių dangos (įvažiavimas + aikštelė) | 53 m² | 0 m² | −100 % | **KLAIDA** | 28 + 25 |
-| Dangų ir baseino iškasa | 77,39 m³ | 0 m³ | −100 % | **KLAIDA** | 28 × 0,43 + 25 × 0,31 + 32 × 1,8 |
+| Stumdomi vartai | 1 vnt | 1 vnt | 0 % | sutampa | 1 |
+| Vartai su pamatu ir automatika | 2 090 € | 2 090 € | 0 % | sutampa | 1200 + 400 + 490 |
+| Varteliai | 1 vnt | 1 vnt | 0 % | sutampa | 1 |
+| Trinkelių dangos (įvažiavimas + aikštelė) | 53 m² | 53 m² | 0 % | sutampa | 28 + 25 |
+| Trinkelių pagrindas | 53 m² | 53 m² | 0 % | sutampa | 28 + 25 |
+| Dangų ir baseino iškasa | 77,39 m³ | 77,39 m³ | 0 % | sutampa | 28 × 0,43 + 25 × 0,31 + 32 × 1,8 |
 | Skaldos pagrindas | 13,4 m³ | 13,4 m³ | 0 % | sutampa | 28 × 0,3 + 25 × 0,2 |
 | Smėlio sluoksnis | 2,65 m³ | 2,65 m³ | −0 % | sutampa | 53 × 0,05 |
-| Bortai | 43 m | 0 m | −100 % | **KLAIDA** | 23 + 20 |
-| Medinė terasa | 21 m² | 0 m² | −100 % | **KLAIDA** | 6 × 3,5 |
+| Bortai | 43 m | 43 m | 0 % | sutampa | 23 + 20 |
+| Medinė terasa | 21 m² | 21 m² | 0 % | sutampa | 6 × 3,5 |
 | Terasos sijos | 52,5 m | 52,5 m | 0 % | sutampa | 21 / 0,4 |
-| Terasos atramos | 88 vnt | 0 vnt | −100 % | **KLAIDA** | ⌈21 / 0,24⌉ |
-| Baseinas | 1 kompl. | 0 kompl. | −100 % | **KLAIDA** | 1 |
+| Terasos poliai | 20 vnt | 20 vnt | 0 % | sutampa | (⌈6 / 1,5⌉ + 1)(⌈3,5 / 1,5⌉ + 1) = 5 × 4 |
+| Baseinas | 1 kompl. | 1 kompl. | 0 % | sutampa | 1 |
+| Baseino gaminys pagal pasirinktą tipą (betoninis) | "betoninis"  | "kompozitinis"  | – | žinomas radinys TK-264 | cfg.type = concrete |
 | Baseino vonia (dugnas + sienos) | 68 m² | 68 m² | 0 % | sutampa | 32 + 24 × 1,5 |
 | Baseino kraštas | 24 m | 24 m | 0 % | sutampa | 2 × (8 + 4) |
-| Likusio sklypo veja | 556,64 m² | 0 m² | −100 % | žinomas radinys TK-260 | 750 − 87,36 − 106 |
+| Likusio sklypo veja | 556,64 m² | 564 m² | 1,32 % | žinomas radinys TK-260 | 750 − 87,36 − 106 |
 | Medžio sodinimo duobė | 0,38 m³ | 0,38 m³ | −1,04 % | sutampa | 0,8 × 0,8 × 0,6 (programa apvalina iki 0,01 m³) |
 | Mulčias aplink medį | 1,13 m² | 1,13 m² | −0,09 % | sutampa | π × 0,6² |
-| Sąmata: aplinka | 36 193,89 € | 33 367,51 € | −7,81 % | **KLAIDA** | 105 × 50 + 3000 + 470 + 21 × 95 + 53 × 65 + 80 + mulčias + veja × 3,5 + 20 000 |
+| Sąmata: aplinka | 33 341,75 € | 33 367,51 € | 0,08 % | sutampa | tvora 105 × 20,5 + vartai 2090 + varteliai 200 + terasa 21 × 67 + poliai 20 × 10 + trinkelės 53 × (27 + 25) + bortai 43 × 15 + iškasa 77,39 × 24 + medis 80 + mulčias + veja × 3,5 + baseinas 20 000 |
 | Iškasa šlaite (aikštelė be namo pėdsako) | 14,74 m³ | 17,93 m³ | 21,63 % | žinomas radinys TK-261 | 1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai 2 × 0,345 |
 | Iškasa sąmatoje (PAM-04, paruošiamieji) | 64,53 m³ | 17,9 m³ | −72,26 % | žinomas radinys TK-261, TK-262 | aikštelė 14,74 + po namu iki −45 cm 49,80 |
 | Užpylimas | 0 m³ | 0 m³ | 0 % | sutampa | aikštelė tik žeminama |

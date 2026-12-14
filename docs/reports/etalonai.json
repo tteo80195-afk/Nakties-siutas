@@ -2108,7 +2108,7 @@
     "dev": 0,
     "st": "ok",
     "f": "10 × 8 − 1,0 × 3,6",
-    "known": "T48"
+    "known": ""
    },
    {
     "k": "lint",
@@ -2372,7 +2372,7 @@
     "dev": -0.028154028300066202,
     "st": "known",
     "f": "SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54",
-    "known": "TK-251, TK-252, T48"
+    "known": "TK-251, TK-252"
    },
    {
     "k": "uW",
@@ -2584,6 +2584,17 @@
     "dev": -0.00013622122326646105,
     "st": "ok",
     "f": "31 m × 2,7 − durys 10,29",
+    "known": ""
+   },
+   {
+    "k": "per",
+    "label": "Lubų perdanga po šaltu stogu",
+    "unit": "m²",
+    "hand": 108,
+    "prog": 108,
+    "dev": 0,
+    "st": "ok",
+    "f": "12 × 9 (ašimis)",
     "known": ""
    },
    {
@@ -2854,11 +2865,11 @@
     "k": "c-shell",
     "label": "Sąmata: sienos ir perdangos",
     "unit": "€",
-    "hand": 11349.734297095774,
+    "hand": 19449.734297095776,
     "prog": 17749,
-    "dev": 0.5638251553203057,
+    "dev": -0.08744254657246031,
     "st": "known",
-    "f": "(108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54",
+    "f": "(108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54 + perdanga 108 × 75",
     "known": "TK-251"
    },
    {
@@ -2923,7 +2934,7 @@
   "title": "6. Namas sklype: tvora, dangos, baseinas, šlaitas",
   "notes": [
    "Tvoros stulpai: kiekvienai tiesiai atkarpai tarp kampų ir vartų kraštų – ⌈ilgis / 2,5 m⌉ tarpų, bendri galai skaičiuojami kartą.",
-   "Dangų pagrindų storiai (automobilių 8 + 5 + 30 cm, pėsčiųjų 6 + 5 + 20 cm), terasos sijų žingsnis 40 cm ir atramos 40 × 60 cm, baseino iškasa gylis + 0,3 m – programos prielaidos (core/site.js), naudotos tos pačios.",
+   "Dangų pagrindų storiai (automobilių 8 + 5 + 30 cm, pėsčiųjų 6 + 5 + 20 cm), terasos sijų žingsnis 40 cm ir poliai kas 1,5 m, baseino iškasa gylis + 0,3 m – programos prielaidos (core/site.js), naudotos tos pačios. Kainos – kainų lapo skyrius „Aplinka“ (TVR, DNG, TER, BAS, AUG kodai; po V2-E8).",
    "Veja = sklypo plotas − užstatymo plotas (išorinis sienų kontūras 10,4 × 8,4) − kietosios dangos ir baseinas.",
    "Žemės darbai – programos reljefo modelio prielaidos (aikštelė 1,2 m, lygis −15 cm, šlaitelis 60 + 1,6·dz, atraminė sienelė kai dz > 30 cm), bet integruota analitiškai. Po namu su juostiniais pamatais žemė virš −45 cm (grindų pagrindo) nukasama – programa tai skaičiuoja tik plokštei.",
    "Pamatų gilinimo nereikia: visur aplink namą aikštelė −15 cm, padas −150 ≤ −15 − 120."
@@ -3000,9 +3011,9 @@
     "label": "Tvora be vartų",
     "unit": "m",
     "hand": 105,
-    "prog": 0,
-    "dev": -1,
-    "st": "bad",
+    "prog": 105,
+    "dev": 0,
+    "st": "ok",
     "f": "110 − 4 − 1",
     "known": ""
    },
@@ -3019,13 +3030,24 @@
    },
    {
     "k": "f-gate",
-    "label": "Vartai",
+    "label": "Stumdomi vartai",
     "unit": "vnt",
     "hand": 1,
-    "prog": 0,
-    "dev": -1,
-    "st": "bad",
+    "prog": 1,
+    "dev": 0,
+    "st": "ok",
     "f": "1",
+    "known": ""
+   },
+   {
+    "k": "f-gset",
+    "label": "Vartai su pamatu ir automatika",
+    "unit": "€",
+    "hand": 2090,
+    "prog": 2090,
+    "dev": 0,
+    "st": "ok",
+    "f": "1200 + 400 + 490",
     "known": ""
    },
    {
@@ -3033,9 +3055,9 @@
     "label": "Varteliai",
     "unit": "vnt",
     "hand": 1,
-    "prog": 0,
-    "dev": -1,
-    "st": "bad",
+    "prog": 1,
+    "dev": 0,
+    "st": "ok",
     "f": "1",
     "known": ""
    },
@@ -3044,9 +3066,20 @@
     "label": "Trinkelių dangos (įvažiavimas + aikštelė)",
     "unit": "m²",
     "hand": 53,
-    "prog": 0,
-    "dev": -1,
-    "st": "bad",
+    "prog": 53,
+    "dev": 0,
+    "st": "ok",
+    "f": "28 + 25",
+    "known": ""
+   },
+   {
+    "k": "pav-b",
+    "label": "Trinkelių pagrindas",
+    "unit": "m²",
+    "hand": 53,
+    "prog": 53,
+    "dev": 0,
+    "st": "ok",
     "f": "28 + 25",
     "known": ""
    },
@@ -3055,9 +3088,9 @@
     "label": "Dangų ir baseino iškasa",
     "unit": "m³",
     "hand": 77.39,
-    "prog": 0,
-    "dev": -1,
-    "st": "bad",
+    "prog": 77.39,
+    "dev": 0,
+    "st": "ok",
     "f": "28 × 0,43 + 25 × 0,31 + 32 × 1,8",
     "known": ""
    },
@@ -3088,9 +3121,9 @@
     "label": "Bortai",
     "unit": "m",
     "hand": 43,
-    "prog": 0,
-    "dev": -1,
-    "st": "bad",
+    "prog": 43,
+    "dev": 0,
+    "st": "ok",
     "f": "23 + 20",
     "known": ""
    },
@@ -3099,9 +3132,9 @@
     "label": "Medinė terasa",
     "unit": "m²",
     "hand": 21,
-    "prog": 0,
-    "dev": -1,
-    "st": "bad",
+    "prog": 21,
+    "dev": 0,
+    "st": "ok",
     "f": "6 × 3,5",
     "known": ""
    },
@@ -3117,14 +3150,14 @@
     "known": ""
    },
    {
-    "k": "supp",
-    "label": "Terasos atramos",
+    "k": "piles",
+    "label": "Terasos poliai",
     "unit": "vnt",
-    "hand": 88,
-    "prog": 0,
-    "dev": -1,
-    "st": "bad",
-    "f": "⌈21 / 0,24⌉",
+    "hand": 20,
+    "prog": 20,
+    "dev": 0,
+    "st": "ok",
+    "f": "(⌈6 / 1,5⌉ + 1)(⌈3,5 / 1,5⌉ + 1) = 5 × 4",
     "known": ""
    },
    {
@@ -3132,11 +3165,22 @@
     "label": "Baseinas",
     "unit": "kompl.",
     "hand": 1,
-    "prog": 0,
-    "dev": -1,
-    "st": "bad",
+    "prog": 1,
+    "dev": 0,
+    "st": "ok",
     "f": "1",
     "known": ""
+   },
+   {
+    "k": "pool-type",
+    "label": "Baseino gaminys pagal pasirinktą tipą (betoninis)",
+    "unit": "",
+    "hand": "betoninis",
+    "prog": "kompozitinis",
+    "dev": null,
+    "st": "known",
+    "f": "cfg.type = concrete",
+    "known": "TK-264"
    },
    {
     "k": "pool-sh",
@@ -3165,8 +3209,8 @@
     "label": "Likusio sklypo veja",
     "unit": "m²",
     "hand": 556.64,
-    "prog": 0,
-    "dev": -1,
+    "prog": 564,
+    "dev": 0.013222190284564554,
     "st": "known",
     "f": "750 − 87,36 − 106",
     "known": "TK-260"
@@ -3197,11 +3241,11 @@
     "k": "c-land",
     "label": "Sąmata: aplinka",
     "unit": "€",
-    "hand": 36193.89486677646,
+    "hand": 33341.754866776464,
     "prog": 33367.51,
-    "dev": -0.07809009992375511,
-    "st": "bad",
-    "f": "105 × 50 + 3000 + 470 + 21 × 95 + 53 × 65 + 80 + mulčias + veja × 3,5 + 20 000",
+    "dev": 0.0007724588380679929,
+    "st": "ok",
+    "f": "tvora 105 × 20,5 + vartai 2090 + varteliai 200 + terasa 21 × 67 + poliai 20 × 10 + trinkelės 53 × (27 + 25) + bortai 43 × 15 + iškasa 77,39 × 24 + medis 80 + mulčias + veja × 3,5 + baseinas 20 000",
     "known": ""
    },
    {
