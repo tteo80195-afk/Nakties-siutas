@@ -112,3 +112,17 @@ matmenų tvarka W×H×D / W×D×H baldams, gultas, pergolė, terasos lentos, kub
 - GRI-016 kiliminė danga – keista vertikali juosta kairėje.
 
 Integracija į pagrindinę programą (katalogo kortelės, 3D) – nedaryta; sprendžia savininkas.
+
+## 3D parametriniai generatoriai (2026-12-14 ~14:55 UTC)
+
+Peržiūra: `app/katalogas-3d.html` (pavyzdys.csv + pavyzdys-3d.csv, 243 prekės; sukimas pele, ratukas, matmenų etiketės, params() lentelė).
+Registras: `N.KatGfx.register3d(raktas, { label, params(it), build(it, THREE) })` – metrai, y aukštyn, pagrindas y = 0; tinklelyje lieka 2D miniatiūros.
+
+| Failas | Kategorijos | Kas | Testas |
+|---|---|---|---|
+| `g3d-langai.js` | windows | PVC / medis / aliuminis / medis–aliuminis, profilio plotis, varčios ir skaidymas, atidarymo tipai (ženklai 2D), 2–3 stiklų paketai, palangės, stogo langai su nuolydžiu ir apskarda | `katgfx-3d-langai.js` 88/88 |
+| `g3d-laiptai.js` | stairs, railings | tiesūs, L, U, sraigtiniai; n, h, b su 2h + b ∈ [600; 650] ir 150 ≤ h ≤ 190 mm (atitiktis ir priežastis); turėklai stiklas / strypai / mediniai, tarpas ≤ 100 mm, aukštis ≥ 900 (laiptai) / 1000 mm (aikštelės, balkonai) – prielaida, tikslinama | `katgfx-3d-laiptai.js` 34/34 |
+| `g3d-dangos.js` | floor (3D), roofing | parketas: eglutė, ševronas, kvadratai, tiesus; 6 medžio rūšys (procedūrinė PBR), apdaila → šiurkštumas; stogų dangos: keraminės / betoninės čerpės, plieno moduliai, klotinė skarda (siūlių žingsnis), bituminės; kraigas, latakai, lietvamzdis | `katgfx-3d-dangos.js` 43/43 |
+| `g3d-baldai.js` | furniture (3D) | sofos (moduliai, kampinė, su gulimuoju), lovos (čiužinys 1400/1600/1800), stalai, kėdės, spintos (durų sk.), komodos (stalčių sk.), lentynos | `katgfx-3d-baldai.js` 65/65 (su puslapiu) |
+
+Žinomi trūkumai: eglutės kraštuose matosi pagrindo trikampiai; tamsios bituminės čerpelės sunkiai įžiūrimos; laiptų aikštelės geometrija tiesiems laiptams su dideliu ilgiu – supaprastinta; baldų matmenų tvarka (P×G×A / P×A×G) spėjama pagal tipą.

@@ -51,7 +51,7 @@
 <script src="js/katgfx/draw.js"></script>
 <script>
 /* 3D generatoriai rašomi lygiagrečiai – trūkstami failai praleidžiami. */
-window.KAT3D_GEN = ['baldai', 'langai', 'stogo-langai', 'laiptai', 'tureklai', 'grindys', 'parketas', 'stogai', 'stogu-dangos', 'dangos'];
+window.KAT3D_GEN = ['baldai', 'langai', 'laiptai', 'dangos']; // app/js/katgfx/g3d-<vardas>.js (laiptai – ir turėklai, dangos – parketas ir stogų dangos)
 window.KAT3D_READY = Promise.all(window.KAT3D_GEN.map((n) => new Promise((res) => {
   const s = document.createElement('script'); s.src = 'js/katgfx/g3d-' + n + '.js'; s.onload = () => res(n); s.onerror = () => { s.remove(); res(null); }; document.head.appendChild(s);
 })));
