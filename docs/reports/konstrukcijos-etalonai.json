@@ -99,38 +99,62 @@
   {
    "h": "k1",
    "k": "sie07",
-   "label": "SIE-07 sąramos Σ (anga + 0,5 m)",
+   "label": "SIE-07 sąramos Σ (anga + 0,5 m), angos ≤ 2,4 m",
+   "hand": 1.5,
+   "prog": 1.5,
+   "unit": "m",
+   "dev": 0,
+   "st": "ok",
+   "tk": "TK-605",
+   "f": "tik angos ≤ 2,4 m: durys (1,00 + 0,5) = 1,5 m (3,0 m HST ir 2,5 m durys laikančiose sienose – SIJ-01, TK-605)"
+  },
+  {
+   "h": "k1",
+   "k": "sij-ang",
+   "label": "SIJ-01 virš didelių angų: ilgiai (anga + 0,5 m)",
+   "hand": "3.5 + 3",
+   "prog": "3.5 + 3",
+   "unit": "",
+   "dev": null,
+   "st": "ok",
+   "tk": "TK-605",
+   "f": "kiekvienai angai > 2,4 m laikančioje sienoje – plieninė sija, ilgis kaip SIE-07"
+  },
+  {
+   "h": "k1",
+   "k": "lint-all",
+   "label": "Sąramos ir sijos virš angų iš viso (SIE-07 + SIJ-01 virš angų)",
    "hand": 8,
    "prog": 8,
    "unit": "m",
    "dev": 0,
    "st": "ok",
-   "tk": "",
-   "f": "(3,00 + 0,5) + (1,00 + 0,5) + vidinė laikanti (2,50 + 0,5) = 8,0 m"
+   "tk": "TK-605",
+   "f": "SIE-07 1,5 m + SIJ-01 virš angų (3,00 + 0,5) + (2,50 + 0,5) = 8,0 m (= Σ (anga + 0,5 m) visoms angoms)"
   },
   {
    "h": "k1",
    "k": "lintel",
-   "label": "anga 3 m – išorinė y = 8 m (lygiagreti perdangos klojimui – perdanga į ją nesiremia; ant jos remiasi gegnės): programa siūlo stipresnę sąramą ar siją",
-   "hand": "taip (M = 22,6 kNm, plieninė ≥ HEB120 / IPE160)",
-   "prog": "ne – SIE-07 kaip ir kitoms",
+   "label": "anga 3 m – išorinė y = 8 m (lygiagreti perdangos klojimui – perdanga į ją nesiremia; ant jos remiasi gegnės): programa siūlo plieninę siją, ne silpnesnę už rankinę",
+   "hand": "taip (M = 22,6 kNm; S235 ≥ HEB120 / IPE160, S355 ≥ HEB120 / IPE160)",
+   "prog": "taip: str-bigopen – HEB120 / IPE160 (M = 25,9 kNm)",
    "unit": "",
    "dev": null,
-   "st": "known",
+   "st": "ok",
    "tk": "TK-605",
-   "f": "stogas 35°: g = 1,0 kN/m² šlaito / cos 35° × (4,0 + 0,5 karnizas) = 5,49 kN/m + mūras virš angos 0,55 m × 1,0 kN/m² = 0,55; sniegas 1,28 × 4,5 = 5,76 kN/m; L = 3,00 + 0,25 = 3,25 m; Wreq = 96 cm³, Ireq = 642 cm⁴"
+   "f": "stogas 35°: g = 1,0 kN/m² šlaito / cos 35° × (4,0 + 0,5 karnizas) = 5,49 kN/m + mūras virš angos 0,55 m × 1,0 kN/m² = 0,55; sniegas 1,28 × 4,5 = 5,76 kN/m; L = 3,00 + 0,25 = 3,25 m; Wreq = 96 cm³, Ireq = 642 cm⁴ (S235); programos HEB120 rankinei apkrovai (S355): M 39 %, įlinkis 74 %"
   },
   {
    "h": "k1",
    "k": "lintel",
-   "label": "anga 2,5 m – vidinė laikanti x = 5 m (į ją remiasi lubų perdanga, krovinio plotis 5,0 m): programa siūlo stipresnę sąramą ar siją",
-   "hand": "taip (M = 52,6 kNm, plieninė ≥ HEB140 / IPE220)",
-   "prog": "ne – SIE-07 kaip ir kitoms",
+   "label": "anga 2,5 m – vidinė laikanti x = 5 m (į ją remiasi lubų perdanga, krovinio plotis 5,0 m): programa siūlo plieninę siją, ne silpnesnę už rankinę",
+   "hand": "taip (M = 52,6 kNm; S235 ≥ HEB140 / IPE220, S355 ≥ HEB140 / IPE180)",
+   "prog": "taip: str-bigopen – HEB140 / IPE180 (M = 53,6 kNm)",
    "unit": "",
    "dev": null,
-   "st": "known",
+   "st": "ok",
    "tk": "TK-605",
-   "f": "lubų perdanga 5,0 m × (4,7 g + 2,8 q) + mūras virš angos 0,50 × 0,205 × 18 = 1,85 kN/m; L = 2,50 + 0,25 = 2,75 m; Wreq = 224 cm³, Ireq = 1 279 cm⁴"
+   "f": "lubų perdanga 5,0 m × (4,7 g + 2,8 q) + mūras virš angos 0,50 × 0,205 × 18 = 1,85 kN/m; L = 2,50 + 0,25 = 2,75 m; Wreq = 224 cm³, Ireq = 1 279 cm⁴ (S235); programos HEB140 rankinei apkrovai (S355): M 60 %, įlinkis 85 %"
   },
   {
    "h": "k2",
@@ -238,7 +262,7 @@
    "dev": null,
    "st": "ok",
    "tk": "TK-602",
-   "f": "qd = 60,5 kN/m, M = 726,6 kNm, Wreq = 3 092 cm³ (HEB450 – 78 %), Ireq(L/250) = 62 902 cm⁴ (79 %); lengviausias tinkamas – IPE600; S355 – tinka (min. HEB450)"
+   "f": "qd = 60,5 kN/m, M = 726,6 kNm, Wreq = 3 092 cm³ (HEB450 – 78 %), Ireq(L/250) = 62 902 cm⁴ (79 %); lengviausias tinkamas – IPE600; S235 – tinka (min. HEB450); S355 – tinka (min. HEB450, M 51 %, įlinkis 79 %)"
   },
   {
    "h": "k2",
@@ -250,7 +274,7 @@
    "dev": null,
    "st": "ok",
    "tk": "TK-602",
-   "f": "qd = 60,5 kN/m, M = 726,6 kNm, Wreq = 3 092 cm³ (HEB450 – 78 %), Ireq(L/250) = 62 902 cm⁴ (79 %); lengviausias tinkamas – IPE600; S355 – tinka (min. HEB450)"
+   "f": "qd = 60,5 kN/m, M = 726,6 kNm, Wreq = 3 092 cm³ (HEB450 – 78 %), Ireq(L/250) = 62 902 cm⁴ (79 %); lengviausias tinkamas – IPE600; S235 – tinka (min. HEB450); S355 – tinka (min. HEB450, M 51 %, įlinkis 79 %)"
   },
   {
    "h": "k2",
@@ -262,43 +286,43 @@
    "dev": null,
    "st": "ok",
    "tk": "TK-602",
-   "f": "qd = 53,5 kN/m, M = 115,3 kNm, Wreq = 490 cm³ (HEB200 – 76 %), Ireq(L/250) = 4 221 cm⁴ (74 %); lengviausias tinkamas – IPE300; S355 – tinka (min. HEB200)"
+   "f": "qd = 53,5 kN/m, M = 115,3 kNm, Wreq = 490 cm³ (HEB200 – 76 %), Ireq(L/250) = 4 221 cm⁴ (74 %); lengviausias tinkamas – IPE300; S235 – tinka (min. HEB200); S355 – tinka (min. HEB200, M 51 %, įlinkis 74 %)"
   },
   {
    "h": "k2",
    "k": "col",
-   "label": "c) sija su kolonomis 1: kolona 1 (□100×100×5) – N_Ed ≤ N_b,Rd",
-   "hand": "≤ 335 kN",
-   "prog": "251,5 kN",
+   "label": "c) sija su kolonomis 1: kolona 1 (SHS100) – rankinė N_Ed ≤ N_b,Rd",
+   "hand": "251,5 kN",
+   "prog": "SHS100: N_b,Rd 418 kN (S355); programos N_Ed 251,5 kN",
    "unit": "",
    "dev": null,
    "st": "ok",
    "tk": "TK-603",
-   "f": "reakcija 1,143 × qd × vid. tarpatramis + savasis 0,6 kN; S235 λ̄ = 0,855, χ = 0,763"
+   "f": "reakcija 1,143 × qd × vid. tarpatramis + savasis 0,6 kN; S355 λ̄ = 1,051, χ = 0,63; S235 – 335 kN"
   },
   {
    "h": "k2",
    "k": "col",
-   "label": "c) sija su kolonomis 1: kolona 2 (□100×100×5) – N_Ed ≤ N_b,Rd",
-   "hand": "≤ 335 kN",
-   "prog": "248,4 kN",
+   "label": "c) sija su kolonomis 1: kolona 2 (SHS100) – rankinė N_Ed ≤ N_b,Rd",
+   "hand": "248,4 kN",
+   "prog": "SHS100: N_b,Rd 418 kN (S355); programos N_Ed 248,4 kN",
    "unit": "",
    "dev": null,
    "st": "ok",
    "tk": "TK-603",
-   "f": "reakcija 1,143 × qd × vid. tarpatramis + savasis 0,6 kN; S235 λ̄ = 0,855, χ = 0,763"
+   "f": "reakcija 1,143 × qd × vid. tarpatramis + savasis 0,6 kN; S355 λ̄ = 1,051, χ = 0,63; S235 – 335 kN"
   },
   {
    "h": "k2",
    "k": "col",
-   "label": "c) sija su kolonomis 1: kolona 3 (□100×100×5) – N_Ed ≤ N_b,Rd",
-   "hand": "≤ 335 kN",
-   "prog": "251,5 kN",
+   "label": "c) sija su kolonomis 1: kolona 3 (SHS100) – rankinė N_Ed ≤ N_b,Rd",
+   "hand": "251,5 kN",
+   "prog": "SHS100: N_b,Rd 418 kN (S355); programos N_Ed 251,5 kN",
    "unit": "",
    "dev": null,
    "st": "ok",
    "tk": "TK-603",
-   "f": "reakcija 1,143 × qd × vid. tarpatramis + savasis 0,6 kN; S235 λ̄ = 0,855, χ = 0,763"
+   "f": "reakcija 1,143 × qd × vid. tarpatramis + savasis 0,6 kN; S355 λ̄ = 1,051, χ = 0,63; S235 – 335 kN"
   },
   {
    "h": "k3",
@@ -406,7 +430,7 @@
    "dev": null,
    "st": "ok",
    "tk": "TK-602",
-   "f": "qd = 70,4 kN/m, M = 407 kNm, Wreq = 1 732 cm³ (HEB360 – 65 %), Ireq(L/250) = 24 440 cm⁴ (57 %); lengviausias tinkamas – IPE500; S355 – tinka (min. HEB300)"
+   "f": "qd = 70,4 kN/m, M = 407 kNm, Wreq = 1 732 cm³ (HEB360 – 65 %), Ireq(L/250) = 24 440 cm⁴ (57 %); lengviausias tinkamas – IPE500; S235 – tinka (min. HEB300); S355 – tinka (min. HEB300, M 43 %, įlinkis 57 %)"
   },
   {
    "h": "k3",
@@ -418,31 +442,31 @@
    "dev": null,
    "st": "ok",
    "tk": "TK-602",
-   "f": "qd = 64,4 kN/m, M = 148,8 kNm, Wreq = 633 cm³ (HEB240 – 60 %), Ireq(L/250) = 5 647 cm⁴ (50 %); lengviausias tinkamas – IPE300; S355 – tinka (min. HEB200)"
+   "f": "qd = 64,4 kN/m, M = 148,8 kNm, Wreq = 633 cm³ (HEB240 – 60 %), Ireq(L/250) = 5 647 cm⁴ (50 %); lengviausias tinkamas – IPE300; S235 – tinka (min. HEB200); S355 – tinka (min. HEB200, M 40 %, įlinkis 50 %)"
   },
   {
    "h": "k3",
    "k": "col",
-   "label": "c) sija su kolonomis 1: kolona 1 (□100×100×5) – N_Ed ≤ N_b,Rd",
-   "hand": "≤ 335 kN",
-   "prog": "301,5 kN",
+   "label": "c) sija su kolonomis 1: kolona 1 (SHS100) – rankinė N_Ed ≤ N_b,Rd",
+   "hand": "301,5 kN",
+   "prog": "SHS100: N_b,Rd 418 kN (S355); programos N_Ed 301,5 kN",
    "unit": "",
    "dev": null,
    "st": "ok",
    "tk": "TK-603",
-   "f": "reakcija 1,1 × qd × vid. tarpatramis + savasis 0,6 kN; S235 λ̄ = 0,855, χ = 0,763"
+   "f": "reakcija 1,1 × qd × vid. tarpatramis + savasis 0,6 kN; S355 λ̄ = 1,051, χ = 0,63; S235 – 335 kN"
   },
   {
    "h": "k3",
    "k": "col",
-   "label": "c) sija su kolonomis 1: kolona 2 (□100×100×5) – N_Ed ≤ N_b,Rd",
-   "hand": "≤ 335 kN",
-   "prog": "301,5 kN",
+   "label": "c) sija su kolonomis 1: kolona 2 (SHS100) – rankinė N_Ed ≤ N_b,Rd",
+   "hand": "301,5 kN",
+   "prog": "SHS100: N_b,Rd 418 kN (S355); programos N_Ed 301,5 kN",
    "unit": "",
    "dev": null,
    "st": "ok",
    "tk": "TK-603",
-   "f": "reakcija 1,1 × qd × vid. tarpatramis + savasis 0,6 kN; S235 λ̄ = 0,855, χ = 0,763"
+   "f": "reakcija 1,1 × qd × vid. tarpatramis + savasis 0,6 kN; S355 λ̄ = 1,051, χ = 0,63; S235 – 335 kN"
   },
   {
    "h": "k4",
@@ -638,15 +662,39 @@
   },
   {
    "h": "k4",
+   "k": "wl-g",
+   "label": "perduodančioji sija: nuolatinė linijinė apkrova gk (be savojo svorio)",
+   "hand": 53.05,
+   "prog": 53.05,
+   "unit": "kN/m",
+   "dev": 0,
+   "st": "ok",
+   "tk": "TK-604",
+   "f": "perduodančioji sija 1 a. po 2 a. siena: laisvas 6,60 m, L = 6,80 m; linijinė: siena 0,12 × 18 × 2,80 = 6,05 kN/m + 2 a. lubos 5,0 m × (4,7 g + 2,8 q) + 1 a. perdanga 5,0 m (programos prielaida – klojama trumpesne x kryptimi į siją)"
+  },
+  {
+   "h": "k4",
+   "k": "wl-q",
+   "label": "perduodančioji sija: kintamoji linijinė apkrova qk",
+   "hand": 28,
+   "prog": 28,
+   "unit": "kN/m",
+   "dev": 0,
+   "st": "ok",
+   "tk": "TK-604",
+   "f": "perduodančioji sija 1 a. po 2 a. siena: laisvas 6,60 m, L = 6,80 m; linijinė: siena 0,12 × 18 × 2,80 = 6,05 kN/m + 2 a. lubos 5,0 m × (4,7 g + 2,8 q) + 1 a. perdanga 5,0 m (programos prielaida – klojama trumpesne x kryptimi į siją)"
+  },
+  {
+   "h": "k4",
    "k": "beam:perduodančioji sija",
-   "label": "perduodančioji sija: sija HEB360 (laisvas 6,6 m, L = 6,8 m, krovinio plotis 5 m) – ar ne silpnesnė už rankinį HEB",
-   "hand": "HEB400 (155 kg/m)",
+   "label": "perduodančioji sija: sija HEB360 (laisvas 6,6 m, L = 6,8 m, krovinio plotis 5 m) – ar ne silpnesnė už rankinį HEB (S355)",
+   "hand": "HEB360 (142 kg/m)",
    "prog": "HEB360 (142 kg/m)",
    "unit": "",
    "dev": null,
-   "st": "known",
+   "st": "ok",
    "tk": "TK-604",
-   "f": "qd = 115,5 kN/m, M = 667,6 kNm, Wreq = 2 841 cm³ (HEB360 – 106 %), Ireq(L/250) = 40 182 cm⁴ (93 %); lengviausias tinkamas – IPE600; S355 – tinka (min. HEB360)"
+   "f": "qd = 115,5 kN/m, M = 667,6 kNm, Wreq = 2 841 cm³ (HEB360 – 106 %), Ireq(L/250) = 40 182 cm⁴ (93 %); lengviausias tinkamas – IPE600; S235 – netinka (min. HEB400); S355 – tinka (min. HEB360, M 70 %, įlinkis 93 %)"
   },
   {
    "h": "k5",
@@ -958,7 +1006,7 @@
    "dev": null,
    "st": "ok",
    "tk": "",
-   "f": "qd = 53,5 kN/m, M = 105,5 kNm, Wreq = 449 cm³ (HEB200 – 70 %), Ireq(L/250) = 3 695 cm⁴ (65 %); lengviausias tinkamas – IPE270; S355 – tinka (min. HEB180)"
+   "f": "qd = 53,5 kN/m, M = 105,5 kNm, Wreq = 449 cm³ (HEB200 – 70 %), Ireq(L/250) = 3 695 cm⁴ (65 %); lengviausias tinkamas – IPE270; S235 – tinka (min. HEB180); S355 – tinka (min. HEB180, M 46 %, įlinkis 65 %)"
   },
   {
    "h": "k5",
@@ -994,7 +1042,7 @@
    "dev": null,
    "st": "ok",
    "tk": "",
-   "f": "qd = 53,5 kN/m, M = 105,5 kNm, Wreq = 449 cm³ (HEB200 – 70 %), Ireq(L/250) = 3 695 cm⁴ (65 %); lengviausias tinkamas – IPE270; S355 – tinka (min. HEB180)"
+   "f": "qd = 53,5 kN/m, M = 105,5 kNm, Wreq = 449 cm³ (HEB200 – 70 %), Ireq(L/250) = 3 695 cm⁴ (65 %); lengviausias tinkamas – IPE270; S235 – tinka (min. HEB180); S355 – tinka (min. HEB180, M 46 %, įlinkis 65 %)"
   },
   {
    "h": "k5",
@@ -1022,6 +1070,18 @@
   },
   {
    "h": "k5",
+   "k": "kol-kg",
+   "label": "KOL-01 1 a.: kainos daugiklis = profilio masė ÷ 14,7 kg/m (□100×100×5)",
+   "hand": 1.51,
+   "prog": 1.51,
+   "unit": "",
+   "dev": 0,
+   "st": "ok",
+   "tk": "TK-603",
+   "f": "SHS120: 22.2 kg/m (EN 10210-2)"
+  },
+  {
+   "h": "k5",
    "k": "kol",
    "label": "KOL-01 1 a.: kolonų (fizinių vietų) skaičius",
    "hand": 2,
@@ -1034,27 +1094,63 @@
   },
   {
    "h": "k5",
-   "k": "col",
-   "label": "1 a. kolona 1 (□100×100×5): N_Ed (2 sijos) ≤ N_b,Rd",
-   "hand": "≤ 335 kN (S355 – 418)",
-   "prog": "462,9 kN",
-   "unit": "",
-   "dev": null,
-   "st": "known",
+   "k": "col-n",
+   "label": "1 a. kolona 1: N_Ed (2 sijos + savasis svoris)",
+   "hand": 462.91,
+   "prog": 462.94,
+   "unit": "kN",
+   "dev": 0.00006480741396809901,
+   "st": "ok",
    "tk": "TK-603",
-   "f": "S235: λ̄ = 0,855, χ = 0,763; □120×120×6,3 – N_b,Rd = 554 kN"
+   "f": "Σ sijų atramų reakcijų toje vietoje šiame ir aukštesniame aukšte (tolydžios sijos koeficientas × qd × vid. gretimų tarpatramių) + kolonų savasis svoris"
   },
   {
    "h": "k5",
    "k": "col",
-   "label": "1 a. kolona 2 (□100×100×5): N_Ed (2 sijos) ≤ N_b,Rd",
-   "hand": "≤ 335 kN (S355 – 418)",
-   "prog": "462,9 kN",
+   "label": "1 a. kolona 1 (SHS120): rankinė N_Ed ≤ N_b,Rd",
+   "hand": "462,9 kN (□100×100×5: 335 kN S235 / 418 kN S355)",
+   "prog": "SHS120: N_b,Rd 740 kN (S355)",
    "unit": "",
    "dev": null,
-   "st": "known",
+   "st": "ok",
    "tk": "TK-603",
-   "f": "S235: λ̄ = 0,855, χ = 0,763; □120×120×6,3 – N_b,Rd = 554 kN"
+   "f": "S355: λ̄ = 0,892, χ = 0,739; S235 – 554 kN; rankinis: □120×120×6,3 ar didesnė, kai N_Ed > 418 kN"
+  },
+  {
+   "h": "k5",
+   "k": "col-n",
+   "label": "1 a. kolona 2: N_Ed (2 sijos + savasis svoris)",
+   "hand": 462.91,
+   "prog": 462.94,
+   "unit": "kN",
+   "dev": 0.00006480741396809901,
+   "st": "ok",
+   "tk": "TK-603",
+   "f": "Σ sijų atramų reakcijų toje vietoje šiame ir aukštesniame aukšte (tolydžios sijos koeficientas × qd × vid. gretimų tarpatramių) + kolonų savasis svoris"
+  },
+  {
+   "h": "k5",
+   "k": "col",
+   "label": "1 a. kolona 2 (SHS120): rankinė N_Ed ≤ N_b,Rd",
+   "hand": "462,9 kN (□100×100×5: 335 kN S235 / 418 kN S355)",
+   "prog": "SHS120: N_b,Rd 740 kN (S355)",
+   "unit": "",
+   "dev": null,
+   "st": "ok",
+   "tk": "TK-603",
+   "f": "S355: λ̄ = 0,892, χ = 0,739; S235 – 554 kN; rankinis: □120×120×6,3 ar didesnė, kai N_Ed > 418 kN"
+  },
+  {
+   "h": "k5",
+   "k": "kol-kg",
+   "label": "KOL-01 2 a.: kainos daugiklis = profilio masė ÷ 14,7 kg/m (□100×100×5)",
+   "hand": 1,
+   "prog": 1,
+   "unit": "",
+   "dev": 0,
+   "st": "ok",
+   "tk": "TK-603",
+   "f": "SHS100: 14.7 kg/m (EN 10210-2)"
   },
   {
    "h": "k5",
@@ -1070,27 +1166,51 @@
   },
   {
    "h": "k5",
-   "k": "col",
-   "label": "2 a. kolona 1 (□100×100×5): N_Ed (1 sija) ≤ N_b,Rd",
-   "hand": "≤ 335 kN (S355 – 418)",
-   "prog": "231,2 kN",
-   "unit": "",
-   "dev": null,
+   "k": "col-n",
+   "label": "2 a. kolona 1: N_Ed (1 sija + savasis svoris)",
+   "hand": 231.16,
+   "prog": 231.16,
+   "unit": "kN",
+   "dev": 0,
    "st": "ok",
    "tk": "TK-603",
-   "f": "S235: λ̄ = 0,855, χ = 0,763; □120×120×6,3 – N_b,Rd = 554 kN"
+   "f": "Σ sijų atramų reakcijų toje vietoje šiame ir aukštesniame aukšte (tolydžios sijos koeficientas × qd × vid. gretimų tarpatramių) + kolonų savasis svoris"
   },
   {
    "h": "k5",
    "k": "col",
-   "label": "2 a. kolona 2 (□100×100×5): N_Ed (1 sija) ≤ N_b,Rd",
-   "hand": "≤ 335 kN (S355 – 418)",
-   "prog": "231,2 kN",
+   "label": "2 a. kolona 1 (SHS100): rankinė N_Ed ≤ N_b,Rd",
+   "hand": "231,2 kN (□100×100×5: 335 kN S235 / 418 kN S355)",
+   "prog": "SHS100: N_b,Rd 418 kN (S355)",
    "unit": "",
    "dev": null,
    "st": "ok",
    "tk": "TK-603",
-   "f": "S235: λ̄ = 0,855, χ = 0,763; □120×120×6,3 – N_b,Rd = 554 kN"
+   "f": "S355: λ̄ = 1,051, χ = 0,63; S235 – 335 kN; rankinis: □120×120×6,3 ar didesnė, kai N_Ed > 418 kN"
+  },
+  {
+   "h": "k5",
+   "k": "col-n",
+   "label": "2 a. kolona 2: N_Ed (1 sija + savasis svoris)",
+   "hand": 231.16,
+   "prog": 231.16,
+   "unit": "kN",
+   "dev": 0,
+   "st": "ok",
+   "tk": "TK-603",
+   "f": "Σ sijų atramų reakcijų toje vietoje šiame ir aukštesniame aukšte (tolydžios sijos koeficientas × qd × vid. gretimų tarpatramių) + kolonų savasis svoris"
+  },
+  {
+   "h": "k5",
+   "k": "col",
+   "label": "2 a. kolona 2 (SHS100): rankinė N_Ed ≤ N_b,Rd",
+   "hand": "231,2 kN (□100×100×5: 335 kN S235 / 418 kN S355)",
+   "prog": "SHS100: N_b,Rd 418 kN (S355)",
+   "unit": "",
+   "dev": null,
+   "st": "ok",
+   "tk": "TK-603",
+   "f": "S355: λ̄ = 1,051, χ = 0,63; S235 – 335 kN; rankinis: □120×120×6,3 ar didesnė, kai N_Ed > 418 kN"
   },
   {
    "h": "k6",
@@ -1198,7 +1318,7 @@
    "dev": null,
    "st": "ok",
    "tk": "TK-602",
-   "f": "qd = 16,1 kN/m, M = 39,7 kNm, Wreq = 169 cm³ (HEB200 – 26 %), Ireq(L/250) = 1 506 cm⁴ (26 %); lengviausias tinkamas – IPE200; S355 – tinka (min. HEB140)"
+   "f": "qd = 16,1 kN/m, M = 39,7 kNm, Wreq = 169 cm³ (HEB200 – 26 %), Ireq(L/250) = 1 506 cm⁴ (26 %); lengviausias tinkamas – IPE200; S235 – tinka (min. HEB140); S355 – tinka (min. HEB140, M 17 %, įlinkis 26 %)"
   },
   {
    "h": "k6",
@@ -1210,19 +1330,19 @@
    "dev": null,
    "st": "ok",
    "tk": "TK-602",
-   "f": "qd = 12 kN/m, M = 12,7 kNm, Wreq = 54 cm³ (HEB160 – 15 %), Ireq(L/250) = 314 cm⁴ (13 %); lengviausias tinkamas – IPE160; S355 – tinka (min. HEB100)"
+   "f": "qd = 12 kN/m, M = 12,7 kNm, Wreq = 54 cm³ (HEB160 – 15 %), Ireq(L/250) = 314 cm⁴ (13 %); lengviausias tinkamas – IPE160; S235 – tinka (min. HEB100); S355 – tinka (min. HEB100, M 10 %, įlinkis 13 %)"
   },
   {
    "h": "k6",
    "k": "col",
-   "label": "c) sija su kolonomis 1: kolona 1 (□100×100×5) – N_Ed ≤ N_b,Rd",
-   "hand": "≤ 335 kN",
-   "prog": "44,2 kN",
+   "label": "c) sija su kolonomis 1: kolona 1 (SHS100) – rankinė N_Ed ≤ N_b,Rd",
+   "hand": "44,2 kN",
+   "prog": "SHS100: N_b,Rd 418 kN (S355); programos N_Ed 44,2 kN",
    "unit": "",
    "dev": null,
    "st": "ok",
    "tk": "TK-603",
-   "f": "reakcija 1,25 × qd × vid. tarpatramis + savasis 0,6 kN; S235 λ̄ = 0,855, χ = 0,763"
+   "f": "reakcija 1,25 × qd × vid. tarpatramis + savasis 0,6 kN; S355 λ̄ = 1,051, χ = 0,63; S235 – 335 kN"
   },
   {
    "h": "k6",
@@ -1234,7 +1354,7 @@
    "dev": null,
    "st": "ok",
    "tk": "TK-602",
-   "f": "qd = 16,1 kN/m, M = 39,7 kNm, Wreq = 169 cm³ (HEB200 – 26 %), Ireq(L/250) = 1 506 cm⁴ (26 %); lengviausias tinkamas – IPE200; S355 – tinka (min. HEB140)"
+   "f": "qd = 16,1 kN/m, M = 39,7 kNm, Wreq = 169 cm³ (HEB200 – 26 %), Ireq(L/250) = 1 506 cm⁴ (26 %); lengviausias tinkamas – IPE200; S235 – tinka (min. HEB140); S355 – tinka (min. HEB140, M 17 %, įlinkis 26 %)"
   },
   {
    "h": "k6",
@@ -1246,19 +1366,19 @@
    "dev": null,
    "st": "ok",
    "tk": "TK-602",
-   "f": "qd = 12 kN/m, M = 12,7 kNm, Wreq = 54 cm³ (HEB160 – 15 %), Ireq(L/250) = 314 cm⁴ (13 %); lengviausias tinkamas – IPE160; S355 – tinka (min. HEB100)"
+   "f": "qd = 12 kN/m, M = 12,7 kNm, Wreq = 54 cm³ (HEB160 – 15 %), Ireq(L/250) = 314 cm⁴ (13 %); lengviausias tinkamas – IPE160; S235 – tinka (min. HEB100); S355 – tinka (min. HEB100, M 10 %, įlinkis 13 %)"
   },
   {
    "h": "k6",
    "k": "col",
-   "label": "c) sija su kolonomis 1: kolona 1 (□100×100×5) – N_Ed ≤ N_b,Rd",
-   "hand": "≤ 335 kN",
-   "prog": "44,2 kN",
+   "label": "c) sija su kolonomis 1: kolona 1 (SHS100) – rankinė N_Ed ≤ N_b,Rd",
+   "hand": "44,2 kN",
+   "prog": "SHS100: N_b,Rd 418 kN (S355); programos N_Ed 44,2 kN",
    "unit": "",
    "dev": null,
    "st": "ok",
    "tk": "TK-603",
-   "f": "reakcija 1,25 × qd × vid. tarpatramis + savasis 0,6 kN; S235 λ̄ = 0,855, χ = 0,763"
+   "f": "reakcija 1,25 × qd × vid. tarpatramis + savasis 0,6 kN; S355 λ̄ = 1,051, χ = 0,63; S235 – 335 kN"
   },
   {
    "h": "k7",
@@ -1366,7 +1486,7 @@
    "dev": null,
    "st": "ok",
    "tk": "TK-602",
-   "f": "qd = 66,1 kN/m, M = 502,3 kNm, Wreq = 2 138 cm³ (HEB360 – 80 %), Ireq(L/250) = 35 363 cm⁴ (82 %); lengviausias tinkamas – IPE500; S355 – tinka (min. HEB340)"
+   "f": "qd = 66,1 kN/m, M = 502,3 kNm, Wreq = 2 138 cm³ (HEB360 – 80 %), Ireq(L/250) = 35 363 cm⁴ (82 %); lengviausias tinkamas – IPE500; S235 – tinka (min. HEB340); S355 – tinka (min. HEB340, M 53 %, įlinkis 82 %)"
   },
   {
    "h": "k7",
@@ -1378,31 +1498,31 @@
    "dev": null,
    "st": "ok",
    "tk": "TK-602",
-   "f": "qd = 43,6 kN/m, M = 85,9 kNm, Wreq = 365 cm³ (HEB200 – 57 %), Ireq(L/250) = 3 077 cm⁴ (54 %); lengviausias tinkamas – IPE240; S355 – tinka (min. HEB180)"
+   "f": "qd = 43,6 kN/m, M = 85,9 kNm, Wreq = 365 cm³ (HEB200 – 57 %), Ireq(L/250) = 3 077 cm⁴ (54 %); lengviausias tinkamas – IPE240; S235 – tinka (min. HEB180); S355 – tinka (min. HEB180, M 38 %, įlinkis 54 %)"
   },
   {
    "h": "k7",
    "k": "col",
-   "label": "c) sija su kolonomis 1: kolona 1 (□100×100×5) – N_Ed ≤ N_b,Rd",
-   "hand": "≤ 335 kN",
-   "prog": "188,3 kN",
+   "label": "c) sija su kolonomis 1: kolona 1 (SHS100) – rankinė N_Ed ≤ N_b,Rd",
+   "hand": "188,3 kN",
+   "prog": "SHS100: N_b,Rd 418 kN (S355); programos N_Ed 188,3 kN",
    "unit": "",
    "dev": null,
    "st": "ok",
    "tk": "TK-603",
-   "f": "reakcija 1,1 × qd × vid. tarpatramis + savasis 0,6 kN; S235 λ̄ = 0,855, χ = 0,763"
+   "f": "reakcija 1,1 × qd × vid. tarpatramis + savasis 0,6 kN; S355 λ̄ = 1,051, χ = 0,63; S235 – 335 kN"
   },
   {
    "h": "k7",
    "k": "col",
-   "label": "c) sija su kolonomis 1: kolona 2 (□100×100×5) – N_Ed ≤ N_b,Rd",
-   "hand": "≤ 335 kN",
-   "prog": "188,3 kN",
+   "label": "c) sija su kolonomis 1: kolona 2 (SHS100) – rankinė N_Ed ≤ N_b,Rd",
+   "hand": "188,3 kN",
+   "prog": "SHS100: N_b,Rd 418 kN (S355); programos N_Ed 188,3 kN",
    "unit": "",
    "dev": null,
    "st": "ok",
    "tk": "TK-603",
-   "f": "reakcija 1,1 × qd × vid. tarpatramis + savasis 0,6 kN; S235 λ̄ = 0,855, χ = 0,763"
+   "f": "reakcija 1,1 × qd × vid. tarpatramis + savasis 0,6 kN; S355 λ̄ = 1,051, χ = 0,63; S235 – 335 kN"
   },
   {
    "h": "lentelė",
@@ -1984,20 +2104,20 @@
   [
    "TK-603",
    "A",
-   "aprašyta",
-   "Kolonos skerspjūvis visada □100×100×5, apkrova netikrinama: k5 1 a. kolona laiko 2 sijas (1 a. ir 2 a. per kolonas) – N_Ed ≈ 463 kN > N_b,Rd 335 kN (S235) / 418 kN (S355). Reikia kolonų eilutės pagal apkrovą (pvz., □120×120×6,3 – ~554 kN (S235)) ir apkrovos sumavimo per aukštus – konstruktoriui."
+   "ištaisyta",
+   "Kolona buvo visada □100×100×5, apkrova netikrinta: k5 1 a. kolona laiko 2 sijas – N_Ed ≈ 463 kN > N_b,Rd 418 kN (□100, S355). Dabar N_Ed = Σ sijų atramų reakcijų (krovinio plotis × tarpatramis × (γG·g + γQ·q), tolydžios sijos koeficientas) šiame ir aukštesniuose aukštuose + savasis svoris; kolona parenkama iš lentelės □100 … □200 (EN 10210-2, kreivė a, Lcr = aukštas + perdanga, S355): k5 1 a. → □120×120×6,3 (N_b,Rd 740 kN), 2 a. – □100×100×5. KOL-01 kaina × masės santykis; jei netinka net didžiausia – radinys „Kolonos apkrova viršija lentelę“ (str-col)."
   ],
   [
    "TK-604",
    "A/B",
-   "aprašyta",
-   "Perduodančioji sija po viršutinio aukšto laikančia siena parenkama kaip perdangos sija × 1,15: k4 HEB360 – S235: M 106 % (rankinis HEB400), S355 (kaip medžiagų žiniaraštyje) – tinka (M 70 %, įlinkis 93 %). Sienos ir jos nešamos perdangos apkrova į parinkimą neįeina – konstruktoriui."
+   "ištaisyta",
+   "Perduodančioji sija buvo parenkama kaip perdangos sija × 1,15. Dabar apkrova = siena × aukštis (vidinė – storis × 18 kN/m³) + jos nešama viršutinė perdanga ir aukštesni aukštai + žemesnė perdanga, jei pagal trumpesnės krypties prielaidą remiasi į siją; profilis – lengviausias sijų lentelės HEB, kurio Wpl ir Iy (EN 10365) pakanka (S355, L/250). k4: g = 53,05, q = 28 kN/m (= rankiniam) → HEB360 (S355: M 70 %, įlinkis 93 %). Plieno klasė visur S355 – kaip medžiagų žiniaraštyje (lt-konstrukcijos.json steel)."
   ],
   [
    "TK-605",
    "B",
-   "aprašyta",
-   "Didelės angos (> 2,4 m) laikančiose sienose – ta pati SIE-07 g/b sąrama €/m kaip 1 m angai, be radinio ir be sijos: k1 2,5 m anga vidinėje laikančioje sienoje – M_Ed ≈ 53 kNm (plieninė ≥ HEB140 / IPE220); 3,0 m HST išorinėje – M_Ed ≈ 23 kNm."
+   "ištaisyta",
+   "Angos > 2,4 m laikančiose sienose buvo SIE-07 kaip 1 m angai. Dabar – radinys „Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)“ (str-bigopen) su apkrova, M_Ed, Wreq, Ireq ir siūlomu HEB (arba IPE), o sąmatoje – SIJ-01 (anga + 0,5 m, daugiklis pagal masę) vietoj SIE-07 tai angai. k1: 2,5 m durys vidinėje laikančioje – M_Ed 53,6 kNm → HEB140 (rankinis 52,6 kNm, ≥ HEB140); 3,0 m HST išorinėje po karnizu – 25,9 kNm → HEB120 (rankinis 22,6 kNm, ≥ HEB120)."
   ],
   [
    "TK-606",
@@ -2038,7 +2158,7 @@
  ],
  "lieka": [
   "Apkrovų, plieno klasės (S235 ar S355), įlinkio ribos ir perdangos klojimo krypties prielaidas patvirtina konstruktorius; programa jų nenurodo modelyje.",
-  "Kolonų skerspjūvis pagal apkrovą ir jų pamatai (TK-603); perduodančiųjų sijų skaičiavimas (TK-604); sąramos didelėms angoms (TK-605).",
+  "Kolonų, perduodančiųjų sijų ir sąramų didelėms angoms parinkimas – programos įvertis (TK-603…605): apkrovų kelią, plieno klasę S355, padinius pamatus po sunkesnėmis kolonomis (0,8 × 0,8 m – nepriklausomai nuo apkrovos), mūro atramas po sijomis ir šoninį klupumą tikrina konstruktorius.",
   "Sijų lentelės kalibravimas arba skaičiavimas pagal Iy ir Wpl (TK-606); plokščio stogo plokštės tipas (TK-607); PER-02 eilutės (TK-608).",
   "Šoninis klupumas, šlytis, vietinis gniuždymas atramose, mūro atramų laikomoji galia po sijomis – netikrinta."
  ],
@@ -2055,6 +2175,8 @@
   "Kolona □100×100×5 (EN 10210-2, karštai formuotas: A = 18,7 cm², i = 3,86 cm), S235, klupumo kreivė a (α = 0,21), Lcr = 3,10 m (aukštas + perdanga, lankstiniai galai); apkrova – sijos atramos reakcija (tolydžios sijos vidurinės atramos koeficientas 1,25 / 1,10 / 1,143 esant 1 / 2 / 3 kolonoms) + kolonos virš jos + savasis svoris.",
   "Perduodančioji sija po viršutinio aukšto laikančia siena: siena 12 cm mūras × 18 kN/m³ × 2,80 m + jos nešama viršutinė perdanga (pusė gretimų laukų) + apatinė perdanga, jei pagal programos trumpesnės krypties prielaidą ji remiasi į siją.",
   "Pamatų PAM-01 ilgis – išorinių sienų ašinis perimetras + laikančių vidinių sienų LAISVAS ilgis tarp išorinių sienų paviršių (sprendimas TK-101, docs/TIKSLUMAS.md: vidinė juosta remiasi į išorinę, sankirta neskaičiuojama dukart).",
-  "Sąramos SIE-07: ilgis = angos plotis + 0,5 m (≥ 25 cm atramos kiekvienoje pusėje, kai anga > 3 m – lt-konstrukcijos.json lintel.minBearing). Didelė anga – > 2,4 m."
+  "Sąramos SIE-07: ilgis = angos plotis + 0,5 m (≥ 25 cm atramos kiekvienoje pusėje, kai anga > 3 m – lt-konstrukcijos.json lintel.minBearing). Didelė anga – > 2,4 m: laikančioje sienoje vietoj SIE-07 – plieninė sija SIJ-01 tokio pat ilgio (TK-605).",
+  "Plieno klasė – tikrinant programos parinktus profilius – ta pati, kurią nurodo programa ir medžiagų žiniaraštis (S355, lt-konstrukcijos.json steel; quantities.js SIJ-01, KOL-01); rankinis mažiausias HEB ir kolonų patikra S235 rodomi palyginimui (atsargiau).",
+  "Kolonų eilutės □100×100×5 … □200×200×10 (EN 10210-2, COLS), klupumo kreivė a, Lcr = aukštas + perdanga 3,10 m; kolonos savasis svoris – 0,6 kN aukštui (□100) – programa skaičiuoja pagal parinkto profilio masę (skirtumas < 0,5 %)."
  ]
 }

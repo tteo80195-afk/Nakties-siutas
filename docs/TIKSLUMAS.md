@@ -11,7 +11,7 @@ kiekvienam radiniui – regresijos testas.
 | 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6**, 479 patikros: **479 sutampa**, 0 žinomų radinių, 0 naujų nukrypimų (TK-701, 703–706 ištaisyti 2026-12-14) (pradžioje 204 / 79); energija (C1, C2, Kers, H) visiems 6, betonas ir armatūra, visa sąmata (inžinerija, šviestuvai, turėklai – tik aritmetinė patikra) |
 | 2. Invariantai | `tests/tikslumas-invariantai.js` (38 projektai, 7 invariantai, 9/9 mutacijų), `tests/tikslumas-invariantai-2.js` (88 projektai: 29 šablonai + 9 projektai + 50 generatoriaus sėklų; I8 lokalumas, I9 geometrija; 13/13 mutacijų) | žali; TK-303 (determinizmas) – taisoma, TK-311 (HST lango profilis nekeičia kainos) – ištaisyta (LAN-05 – PVC bazė × rėmų kainų santykis, prielaida – tikslinama; tests/tikslumas-likutis.js) |
 | 3. Radiniai T42–T76 | žr. lentelę „T42–T76 būsena“ | 36 ištaisyti (visi patvirtinti; šioje šakoje arba pagrindinio darbininko) |
-| 4. Konstrukcijos | `tests/tikslumas-konstrukcijos.js` (17/17), `tests/tikslumas-konstrukcijos-etalonai.js` (7 namai, 133 patikros: 119 sutampa, 14 žinomų), `tests/t34-tarpatramis.js` (22/22) | T44, T46, T67, T68, T69, T70, T75, TK-601, TK-602 ištaisyti; TK-603…611 – konstruktoriui |
+| 4. Konstrukcijos | `tests/tikslumas-konstrukcijos.js` (25/25), `tests/tikslumas-konstrukcijos-etalonai.js` (7 namai, 143 patikros: 134 sutampa, 9 žinomi), `tests/t34-tarpatramis.js` (22/22) | T44, T46, T67, T68, T69, T70, T75, TK-601…605 ištaisyti; TK-606…611 – konstruktoriui |
 | 5. Vienetai ir apvalinimas | `tests/tikslumas-vienetai.js` (34/34) | TK-401…407 ištaisyti, TK-408…417 aprašyti |
 | Kiti tikslumo testai | `tikslumas-samata` 21/21, `-geometrija` 25/25, `-stogai` 88, `-zinarastis` 23/23, `-energija` 20/20, `-breziniai` 19/19, `-klaidos` 18/18, `-likutis` 19/19, `-baseinas` 4/4, `-vienetai` 34/34 | visi `tests/check.sh` |
 | Auksiniai vaizdai | `node tests/golden.js --check` | 29/29 (perrašyta tik dėl įrašytų tyčinių pokyčių, `docs/golden-changes.md`) |
@@ -171,17 +171,19 @@ Laikančių sienų ilgiai, laukų skaičius, PAM-01, SIE-07 – 7 namuose sutamp
 |---|---|---|
 | TK-601 (A) | Dviaukščiui abiem perdangoms „sija su kolonomis“ – 1 a. dvi kolonos tame pačiame taške (4 → 2) | ištaisyta |
 | TK-602 (A) | Sijų lentelė darė prielaidą, kad krovinio plotis ≤ 5 m: 16,6 × 10 m HEB400 įlinkis 109 % → HEB450 (tarpatramis × √(b/5)) | ištaisyta |
-| TK-603 (A) | Kolona visada □100×100×5, apkrova netikrinama: N_Ed ≈ 463 kN > 335 kN (S235) | konstruktoriui |
-| TK-604 (A/B) | Perduodančioji sija = perdangos sija × 1,15: HEB360 S235 lenkimas 106 % (S355 – 70 %) | konstruktoriui |
-| TK-605 (B) | Angos > 2,4 m laikančiose sienose – ta pati SIE-07 sąrama, nei radinio, nei sijos (2,5 m: M_Ed ≈ 53 kNm) | konstruktoriui |
+| TK-603 (A) | Kolona visada □100×100×5, apkrova netikrinama: N_Ed ≈ 463 kN > 418 kN (S355) | ištaisyta: N_Ed = Σ sijų atramų reakcijų + aukštesnių aukštų kolonos; parinkimas iš lentelės □100 … □200 (EN 10210-2, kreivė a, Lcr = aukštas + perdanga): k5 1 a. → □120×120×6,3 (740 kN); KOL-01 kaina × masės santykis; viršijus lentelę – radinys „Kolonos apkrova viršija lentelę“ |
+| TK-604 (A/B) | Perduodančioji sija = perdangos sija × 1,15 | ištaisyta: apkrova = siena + jos nešamos perdangos ir aukštesni aukštai + žemesnė perdanga (k4: g 53,05, q 28 kN/m = rankiniam) → lengviausias HEB pagal Wpl ir Iy (HEB360); plienas visur S355 – kaip medžiagų žiniaraštyje |
+| TK-605 (B) | Angos > 2,4 m laikančiose sienose – ta pati SIE-07 sąrama, nei radinio, nei sijos (2,5 m: M_Ed ≈ 53 kNm) | ištaisyta: radinys „Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos“ su siūlomu HEB (k1: 2,5 m → HEB140, 3,0 m → HEB120) ir sąmatoje SIJ-01 vietoj SIE-07 tai angai (25 šablonai: +0,08…+0,47 %, docs/golden-changes.md) |
 | TK-606 (B) | Sijų lentelės ribos neatitinka jos prielaidos L/300 (įlinkis 104–110 %) | kalibruoti |
 | TK-607 (B) | Plokščio stogo monolitinei plokštei riba iš kanalinių plokščių (7,2 m; monolitinei 220 mm ~4,3 m) | konstruktoriui |
 | TK-608 (B) | PER-02 „200 mm → 4,0 m“: C24 50×200 kas 40 cm įlinkis 116–134 % L/300 | konstruktoriui |
 | TK-609…611 (C) | Sijos atrama ant vidinės sienos 6–10 cm; L kampe nesiūloma laikanti pertvara; poslinkio ilgis ašimis | aprašyta |
 
 Prielaidos (visos „prielaida – tikslina konstruktorius“, testo PRIELAIDOS sąraše): PER-01 g = 4,7 kN/m², q = 2,8 kN/m²; PER-02 g 1,0 / q 2,5;
-plokščias stogas g 6,5, sniegas 0,8 × 1,6 kN/m²; LST EN 1990 6.10 (γG 1,35, γQ 1,5); S235, γM0 = γM1 = 1,0, E = 210 GPa, Wpl; įlinkis L/250;
+plokščias stogas g 6,5, sniegas 0,8 × 1,6 kN/m²; LST EN 1990 6.10 (γG 1,35, γQ 1,5); S235 (rankinis, atsargiai) ir S355 (programa, kaip medžiagų žiniaraštis), γM0 = γM1 = 1,0, E = 210 GPa, Wpl; įlinkis L/250;
 skaičiuojamasis tarpatramis = laisvas + 0,2 m; kolona – klupumo kreivė a, l = 3,10 m. Profilių lentelės – EN 10365, EN 10210-2.
+Programos apkrovų ir profilių lentelės (TK-603…605) – data/rules/structure/lt-konstrukcijos.json: loads, steel, sections, column.rows, bigOpening
+(šlaitinis stogas 1,0 kN/m² šlaito + sniegas 1,28 kN/m²; išorinė siena 4,8 kN/m², vidinė mūro – storis × 18 kN/m³; anga – skaičiuojamasis L = anga + 0,25 m).
 
 ### Ištaisyta (vienetai, PVM, apvalinimas)
 
