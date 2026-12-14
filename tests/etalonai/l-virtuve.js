@@ -8,6 +8,7 @@
    šoninė eilė prie vakarinės sienos (x = 20) nuo y = 110: B80 × 3; viršutinės: HD60 (gartraukis), U90, U60, U80 × 3;
    sala (240 cm, y 204…264): B30 | D60 | D60 | B90, salos stalviršis 244 cm, 4 baro kėdės, 2 pakabinami šviestuvai, 3 rozetės prie stalviršio.
    Spintos: drabužinėje „Spinta“ 200 cm, miegamajame 2 „Spinta su stumdomomis durimis“ 250 cm. */
+const RB = require('./_ranka-b.js'); // bendri įrankiai (mėnesinis balansas, kainos, aritmetinės patikros); app/ kodo nenaudoja
 const EXT = 40, INT = 12, H = 270, SLAB = 30;
 
 /* ---------- Grynieji plotai ---------- */
@@ -84,6 +85,45 @@ const roofEnv = axis * 1.1; // perdanga po šaltu stogu × 1,1 (programos priela
 const perOp = extOp.reduce((s, [w, h]) => s + (2 * (w + h)) / 100, 0);
 const Henv = wallEnv * uWall + roofEnv * uRoof + axis * uFloor * 0.6 + winA * 0.75 + 2.1 * 1.0 + extLen * 0.1 + perOp * 0.05;
 
+/* ---------- Pilna vidaus apdaila (7 patalpos, aukštis 2,70) ---------- */
+const hh = H / 100, d90 = 0.9 * 2.1, d80 = 0.8 * 2.1, wA = (w, h) => (w * h) / 1e4;
+const paintW = {
+  v0kit: kitWall, v0liv: perNet('v0liv') * hh - wA(240, 150) - wA(150, 150) - d90 - d80, v0bed: perNet('v0bed') * hh - wA(90, 150) - wA(150, 150) - 2 * d80,
+  v0war: perNet('v0war') * hh - d80, v0hal: perNet('v0hal') * hh - 2.1 - 3 * d80, v0be2: perNet('v0be2') * hh - wA(150, 150) - d80,
+};
+const paintSum = Object.values(paintW).reduce((s, v) => s + v, 0);
+const tileBat = perNet('v0bat') * hh - d80, hydro = A('v0bat') + perNet('v0bat') * 0.3; // vonia – plytelės visu aukščiu
+/* T71: tinkuojamas tik mūrinių išorinių sienų (SIE-01) vidinis paviršius be angų × 0,5; GK pertvaros ir vonia (plytelės) – ne */
+const plasterW = {
+  v0kit: (5.74 + 4.74) * hh - wA(120, 110), v0liv: (5.74 + 4.74) * hh - wA(240, 150) - wA(150, 150), v0bed: (3.74 + 3.74) * hh - wA(90, 150) - wA(150, 150),
+  v0hal: 1.88 * hh - 2.1, v0be2: (3.74 + 3.74) * hh - wA(150, 150),
+};
+const plasterSum = 0.5 * Object.values(plasterW).reduce((s, v) => s + v, 0);
+const skirt = perNet('v0liv') - 0.9 - 0.8 + perNet('v0bed') - 1.6 + perNet('v0war') - 0.8 + perNet('v0be2') - 0.8;
+const fTile = A('v0kit') + A('v0bat') + A('v0hal'), fOak = A('v0liv'), fLam = A('v0bed') + A('v0war') + A('v0be2');
+const interiorCost = RB.cost([['GRI-01', naud], ['GRI-07', fTile], ['GRI-05', fOak], ['GRI-03', fLam], ['GRI-09', skirt], ['SAP-04', tileBat], ['VON-06', hydro],
+  ['SAP-01', plasterSum], ['SAP-02', paintSum], ['LUB-01', naud], ['SIL-05', naud, 2], ['LAN-07', sills], ['DUR-04', 6]]) + 6 * HANDLE;
+
+/* ---------- Kiti etapai ---------- */
+const prepCost = RB.cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(axis * 1.6)], ['PAR-05', 1]]);
+const foundCost = RB.cost([['PAM-01', extLen], ['PAM-01', extLen, 20 / 130]]); // padas −1,70 (įšalas 1,2 m nuo žemės −45) → +20 cm
+const facadeCost = RB.cost([['FAS-01', facExt + gables], ['SIL-01', facExt + gables], ['FAS-06', (extLen + 1.6) * 0.5], ['LAN-08', sills + 0.1 * 6]]);
+const c35 = Math.cos((35 * Math.PI) / 180), STK = RB.stkGable(13.4, 10.4, 35, [0.05, 0.2]); // gegnės 50×200 kas 80 cm (programos parinktas skerspjūvis)
+const roofCost = RB.cost([['STO-01', roofA, 0.75], ['SIL-04', roofA, 2], ['STD-01', roofA], ['STD-09', 2 * 13.4], ['STD-21', 13.4], ['STD-22', (4 * 5.2) / c35], ['STD-23', 4]]) + STK.cost;
+const landCost = RB.landDefault(22 * 21, 0, build, false); // sklypas 22 × 21 m be tvoros: veja = 462 − 116,56
+const flt = RB.arithF();
+const baseHand = prepCost + foundCost + shellCost + roofCost + openCost + facadeCost + interiorCost + furniture + landCost;
+
+/* ---------- Energija: mėnesinis balansas, C1, C2, Kers, klasė ---------- */
+const naudAh = naud, V = naud * hh; // šildomas tūris – grindų plotas × patalpų aukštis 2,70
+const UA = wallEnv * uWall + roofEnv * uRoof + axis * uFloor * 0.6 + winA * 0.75 + 2.1 * 1.0 + extLen * 0.1;
+const HenvA = wallEnv * 0.11 + roofEnv * 0.10 + axis * 0.12 * 0.6 + winA * 0.8 + 2.1 * 1.2 + extLen * 0.1 + perOp * 0.05;
+const winAz = [[wA(120, 110), 0], [wA(240, 150), 0], [wA(150, 150), 90], [wA(150, 150), 180], [wA(150, 150), 180], [wA(90, 150), 270]];
+const M = RB.monthly({ Ah: naudAh, V, UA, Aenv: wallEnv + roofEnv + axis + winA + 2.1, ref: { walls: wallEnv, roof: roofEnv, floor: axis * 0.6, win: winA, doors: 2.1 },
+  win: winAz.map(([a, az]) => [a, az, 0.8]), solar: 3 });
+const cls = RB.clsOf({ C1: M.C1, C2: M.C2, Kers: M.Kers, Henv, HenvA });
+const schedCost = winA * (230 + 54) + RB.cost([['LAN-07', sills], ['LAN-08', sills + 0.1 * 6], ['DUR-02', 1], ['DUR-04', 6]]) + 7 * HANDLE;
+
 const ln = (id) => `E.lines.filter(l=>l.id==='${id}').reduce((s,l)=>s+l.qty,0)`;
 const lnRoom = (id, rid) => `E.lines.filter(l=>l.id==='${id}'&&l.b&&l.b.el.some(e=>e.id==='${rid}')).reduce((s,l)=>s+l.qty,0)`;
 const stage = (k) => `E.stages.find(s=>s.key==='${k}').cost`;
@@ -145,5 +185,38 @@ module.exports = {
     { k: 'henv', label: 'Henv = Σ U·A + Ψ', v: Henv, unit: 'W/K', get: 'En.Henv', f: 'sienos 0,104, stogas 0,0906, grindys 0,105 × 0,6, langai 0,75, durys 1,0, Ψ' },
     { k: 'en-Ah', label: 'Šildomas plotas', v: naud, unit: 'm²', get: 'En.Ah', f: '= naudingasis' },
     { k: 'cls', label: 'Energinė klasė (tikslas)', v: 'A++', get: 'En.cls', f: 'U ≤ U(A++), rekuperacija, šilumos siurblys, 3 kW SE' },
+    { k: 'en-V', label: 'Šildomas tūris', v: V, unit: 'm³', get: 'En.V', f: 'naudingasis plotas × 2,70' },
+    { k: 'henvA', label: 'Henv(A++)', v: HenvA, unit: 'W/K', get: 'En.HenvA', f: 'tie patys plotai su U(A++)' },
+    { k: 'H', label: 'H = Htr (Σ U·A + Ψ·l + 0,02·Aenv) + Hve', v: M.H, unit: 'W/K', get: 'En.H', f: `Htr ${M.Htr.toFixed(2)} + Hve ${M.Hve.toFixed(2)}` },
+    { k: 'C1', label: 'C1 (mėnesinis balansas)', v: M.C1, unit: '', get: 'En.C1', f: 'STR 2.01.02:2016 2 priedas (_ranka-b.js)' },
+    { k: 'C2', label: 'C2 (karštas vanduo)', v: M.C2, unit: '', get: 'En.C2', f: 'mėnesinis PV paskirstymas' },
+    { k: 'Kers', label: 'Kers', v: M.Kers, unit: '', get: 'En.Kers', f: 'aplinkos šiluma + PV / tinklo elektra' },
+    { k: 'cls-hand', label: 'Energinė klasė pagal rankinius C1, C2, Kers, Henv', v: cls, get: 'En.cls', f: `C1 ${M.C1.toFixed(3)}, C2 ${M.C2.toFixed(3)}, Kers ${M.Kers.toFixed(2)}, Henv ${Henv.toFixed(1)} ≤ ${HenvA.toFixed(1)}` },
+    // --- vidaus apdaila ir kiti etapai ---
+    { k: 'SAP-02', label: 'Sienų dažymas (visos patalpos)', v: paintSum, unit: 'm²', get: ln('SAP-02'), f: 'Σ (grynasis perimetras × 2,70 − angos), be vonios' },
+    { k: 'SAP-04', label: 'Vonios sienų plytelės', v: tileBat, unit: 'm²', get: ln('SAP-04'), f: '7,24 × 2,70 − durys 1,68' },
+    { k: 'SAP-01', label: 'Sienų tinkavimas (T71)', v: plasterSum, unit: 'm²', get: ln('SAP-01'), known: 'TK-706', f: '0,5 × išorinių mūrinių sienų vidinis paviršius be TŲ sienų angų. Programa: (visų sienų plotas − VISOS angos, ir vidaus durys GK pertvarose) × mūrinių kraštinių ilgio dalis × 0,5 – pvz. prieškambaris 1,9 vs 1,49, svetainė 11,8 vs 11,2 (app/js/core/takeoff.js:563–564)' },
+    { k: 'GRI-09', label: 'Grindjuostės', v: skirt, unit: 'm', get: ln('GRI-09'), f: 'svetainė, miegamieji, drabužinė: perimetras − durų pločiai' },
+    { k: 'c-int', label: 'Sąmata: vidaus apdaila be elektros', v: interiorCost, unit: '€', get: "E.lines.filter(l=>l.stage==='interior'&&!/^ELE/.test(l.id)).reduce((s,l)=>s+l.t,0)", f: 'grindys, sienos, tinkas, lubos, plytelės, SIL-05, palangės, durys + rankenos' },
+    { k: 'c-prep', label: 'Sąmata: paruošiamieji', v: prepCost, unit: '€', get: stage('prep'), f: 'PAR-01…05 (PAR-04 = round(108 × 1,6))' },
+    { k: 'c-found', label: 'Sąmata: pamatai', v: foundCost, unit: '€', get: stage('found'), f: '42 × 168 × (1 + 20/130)' },
+    { k: 'c-fac', label: 'Sąmata: fasadas', v: facadeCost, unit: '€', get: stage('facade'), f: 'FAS-01 + SIL-01 + cokolis 43,6 × 0,5 + išorinės palangės' },
+    { k: 'c-roof', label: 'Sąmata: stogas', v: roofCost, unit: '€', get: stage('roof'), f: 'STO-01 × 0,75 + SIL-04 × 2 + STD-01 + latakai 26,8 + kraigas 13,4 + vėjalentės 4 × 5,2 / cos 35° + STD-23 4 + STK (gegnės 50×200 kas 80 cm, lotos, kontrlotos, plėvelė)' },
+    { k: 'c-land', label: 'Sąmata: aplinka (sklypas 22 × 21 m be tvoros)', v: landCost, unit: '€', get: stage('landscape'), f: 'veja (462 − 116,56) × 3,5' },
+    // --- betonas ir armatūra ---
+    { k: 'beton-bom', label: 'Betonas C25/30 žiniaraštyje (pamatai)', v: extLen * 0.69, unit: 'm³', get: "N.BOM(p, E).find((b) => b.name === 'Betonas C25/30').raw", f: '42 × (0,40 × 1,20 + 0,70 × 0,30)' },
+    { k: 'rebar-bom', label: 'Armatūra A500 žiniaraštyje', v: 24 * extLen * (1 + 20 / 130), unit: 'kg', get: "N.BOM(p, E).find((b) => b.name === 'Armatūra A500').raw", f: '24 × 42 × (1 + 20/130)' },
+    { k: 'slab-c', label: 'Lubų perdangos betonas (D.slabs)', v: axis * 0.22 * 0.55, unit: 'm³', get: 'N.Core.Structure.slabsD(p).reduce((s, d) => s + d.concrete, 0)', f: '108 × 0,22 × 0,55' },
+    { k: 'slab-r', label: 'Lubų perdangos armatūra (D.slabs)', v: axis * 2.5, unit: 'kg', get: 'N.Core.Structure.slabsD(p).reduce((s, d) => s + d.rebarKg, 0)', f: '108 × 2,5' },
+    { k: 'slab-joint', label: 'Sandūrų betonas žiniaraštyje', v: axis * 0.015, unit: 'm³', get: "N.BOM(p, E).find((b) => b.name === 'Sandūrų betonas').raw", f: '108 × 0,015' },
+    // --- langai ir durys ---
+    { k: 'os-win', label: 'Langų skaičius (žiniaraštis)', v: 6, unit: 'vnt', get: 'N.OpenSched.marks(p).win', f: '6' },
+    { k: 'os-door', label: 'Durų skaičius (žiniaraštis)', v: 7, unit: 'vnt', get: 'N.OpenSched.marks(p).door', f: '1 + 6' },
+    { k: 'os-wa', label: 'Langų plotas (žiniaraštis)', v: winA, unit: 'm²', get: "N.OpenSched.marks(p).types.filter((t) => t.kind === 'window').reduce((s, t) => s + t.area * t.qty, 0)", f: 'Σ 6 langų' },
+    { k: 'os-ua', label: 'Langų U·A (žiniaraštis)', v: winA * 0.75, unit: 'W/K', get: "N.OpenSched.marks(p).types.filter((t) => t.kind === 'window').reduce((s, t) => s + t.U * t.area * t.qty, 0)", f: 'PVC A++ 0,75 × 13,02' },
+    { k: 'os-ud', label: 'Lauko durų U·A (žiniaraštis)', v: 2.1, unit: 'W/K', get: "N.OpenSched.marks(p).types.filter((t) => t.kind !== 'window' && t.ext).reduce((s, t) => s + t.U * t.area * t.qty, 0)", f: '2,1 × 1,0' },
+    { k: 'os-sum', label: 'Angų žiniaraščio suma', v: schedCost, unit: '€', get: 'N.OpenSched.marks(p).total', f: 'langai (230 + 54) + palangės + durys + rankenos 7 × 40' },
+    { k: 'os-est', label: 'Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės', v: 0, abs: 0.05, unit: '€', get: "N.OpenSched.marks(p).total - E.lines.filter((l) => /^(LAN|DUR)-/.test(l.id) && l.id !== 'LAN-15').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
+    ...RB.sumChecks(baseHand, flt),
   ],
 };

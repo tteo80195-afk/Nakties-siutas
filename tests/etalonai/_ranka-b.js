@@ -36,7 +36,66 @@ const PR = {
   'DUR-01': [200, 140], 'DUR-02': [440, 140], 'DUR-04': [95, 59],
   'GRI-01': [28, 11], 'GRI-04': [22, 8], 'GRI-05': [35, 9], 'GRI-07': [22, 24], 'GRI-09': [5, 4],
   'SAP-01': [7, 14.5], 'SAP-02': [4, 16], 'SAP-04': [28, 24], 'VON-06': [6, 6], 'LUB-01': [10, 28],
+  // papildyta 2026-12-14 (pilnos sąmatos patikrai): aplinka (kainų lapo skyrius „Aplinka“), PVC A++ langai, stoglangiai, laminatas
+  'LAN-11': [230, 0], 'LAN-15': [470, 135], 'GRI-03': [13, 7], 'LAI-04': [110, 40], 'STD-23': [25, 20],
+  'STK-01': [420, 220], 'STK-02': [0.65, 0.45], 'STK-03': [0.6, 0.35], 'STK-04': [2.4, 0.9], 'PER-01': [60, 15],
+  'TVR-01': [14.5, 6], 'TVR-04': [900, 300], 'TVR-05': [150, 250], 'TVR-06': [340, 150], 'AUG-05': [1.5, 2], 'BAS-01': [15000, 5000],
 };
+const HANDLE = { lever: 0, minimal: 40 }; // N.HANDLES (catalog.js) – rankenos priedas prie durų kainos
+
+/* ---------- Aritmetinės patikros (NE nepriklausomos) ----------
+   Eilutės, kurių KIEKIŲ nepriklausomai neperskaičiuojame (inžinerija – trasos ir taškai iš inžinerijos pasiūlymo, šviestuvai,
+   laiptų turėklai, keturšlaičio L stogo skeletas), tikrinamos tik aritmetiškai: eilutės kiekis × (m + d) × daugiklis = eilutės suma
+   (kainos – ranka perrašytos iš N.PRICES 2026-12-14, PA), o Σ eilučių = etapo suma. Pilnos sąmatos patikroje šių eilučių sumos
+   atimamos iš abiejų pusių (rankinė suma jų neturi). */
+const PA = Object.assign({}, PR, {
+  'ELE-02': [8, 15], 'ELE-03': [8, 15], 'ELE-04': [60, 30], 'ELE-05': [600, 400], 'ELE-06': [470, 120], 'ELE-23': [23, 5], 'ELE-40': [0.8, 1.5],
+  'ELE-41': [1.3, 1.5], 'ELE-42': [2, 1.8], 'ELE-43': [4.5, 2.5], 'ELE-44': [8, 7], 'ELE-45': [35, 10], 'ELE-46': [500, 450], 'ELE-47': [10, 25],
+  'ELE-48': [3, 30], 'ELE-53': [40, 30], 'ELE-62': [30, 20], 'ELE-66': [0.8, 1.2], 'ELE-70': [12, 5], 'GRI-02': [10, 8.5], 'INZ-02': [3800, 1000],
+  'INZ-06': [1500, 1500], 'INZ-60': [2.5, 3], 'INZ-61': [3.5, 3], 'INZ-62': [3, 4], 'INZ-63': [6, 5], 'INZ-64': [350, 250], 'INZ-65': [25, 85],
+  'INZ-66': [60, 60], 'INZ-67': [60, 50], 'INZ-68': [1950, 500], 'INZ-70': [2400, 400], 'INZ-71': [12, 8], 'INZ-72': [6, 6], 'INZ-73': [15, 10],
+  'INZ-74': [450, 250], 'INZ-77': [250, 150], 'INZ-78': [60, 25], 'INZ-80': [5, 4], 'INZ-81': [12, 7], 'INZ-82': [220, 130], 'INZ-84': [16, 8],
+  'INZ-85': [1.3, 0.7], 'PAR-06': [12, 10], 'STD-20': [18, 14], 'STD-21': [14, 9], 'STD-22': [11, 8],
+});
+/** Eilučių filtras (JS išraiška naršyklėje su l) aritmetiškai tikrinamoms eilutėms: inžinerija, šviestuvai (ELE), turėklai (LAI-04) + extra. */
+const arithF = (extra) => `(l.stage === 'mep' || (l.stage !== 'extras' && /^ELE-|^LAI-04$/.test(l.id))${extra ? ' || ' + extra : ''})`;
+/** get: Σ (kiekis × (m + d) × daugiklis − eilutės suma) per filtrą (turi būti 0; trūkstama kaina → NaN → klaida). */
+const arithGet = (flt) => `(() => { const P = ${JSON.stringify(PA)}; return E.lines.filter((l) => ${flt}).reduce((s, l) => s + (P[l.id] ? l.qty * (P[l.id][0] + P[l.id][1]) * (l.mult == null ? 1 : l.mult) - l.t : NaN), 0); })()`;
+const sumT = (flt) => `E.lines.filter((l) => ${flt}).reduce((s, l) => s + l.t, 0)`;
+/** Pilnos sąmatos patikros: tarpinė suma be aritmetinių eilučių; E.total be grafiko priedų BRA (brangimas) ir SIL (laikinas šildymas) –
+ *  jų kiekiai (dienos) iš statybų grafiko simuliacijos, todėl tikrinami tik aritmetiškai (Σ = E.total − E.base.total). */
+function sumChecks(hand, flt, known) {
+  const xF = "(l.stage === 'extras' && /^GRF-(BRA|SIL|ZIE|KIT|GEO)$/.test(l.id))";
+  return [
+    { k: 'sum-ar', label: 'Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė', v: 0, abs: 0.05, unit: '€', get: arithGet(flt), f: 'aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma)' },
+    { k: 'sum-stages', label: 'Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma', v: 0, abs: 0.05, unit: '€', get: "E.stages.filter((s) => s.key !== 'extras').reduce((s, x) => s + x.cost, 0) - E.base.total", f: 'aritmetinė patikra' },
+    { k: 'sum-base', label: 'Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių)', v: hand, unit: '€', get: `E.base.total - ${sumT(flt)}`, known, f: 'Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių' },
+    { k: 'sum-total', label: 'Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių)', v: hand * 1.015, unit: '€', get: `E.total - 1.015 * ${sumT(flt)} - ${sumT(xF)}`, known, f: 'rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL' },
+    { k: 'sum-x', label: 'Aritmetinė patikra: E.total = E.base.total + priedų eilutės', v: 0, abs: 0.05, unit: '€', get: "E.total - E.base.total - E.lines.filter((l) => l.stage === 'extras').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
+  ];
+}
+/** Numatytasis sklypas (programos normalize: 30 × 24 m, segmentinė tvora su 4 m vartais) arba projekto sklypas be tvoros:
+ *  tvora = perimetras − vartai, vartai + pamatas + automatika, veja = sklypas − užstatymo plotas (išorinis kontūras). */
+const landDefault = (siteA, sitePer, foot, fence = true) => cost(fence ? [['TVR-01', sitePer - 4], ['TVR-04', 1], ['TVR-05', 1], ['TVR-06', 1], ['AUG-05', siteA - foot]] : [['AUG-05', siteA - foot]]);
+/** Stačiakampio dvišlaičio stogo konstrukcija STK (programos deklaruotos prielaidos: gegnės kas 80 cm abiejuose šlaituose, ⌈L/0,8⌉ + 1 viename;
+ *  lotos – šlaitų plotas ÷ 0,33 m; kontrlotos – gegnių ilgis; plėvelė × 1,10). sec – gegnės skerspjūvis m (b, h), L – kraigo kryptimi, W – plotis plane (m). */
+function stkGable(L, W, pitchDeg, sec) {
+  const c = Math.cos((pitchDeg * Math.PI) / 180), raf = W / 2 / c, n = 2 * (Math.ceil((L * 100) / 80 - 1e-9) + 1), A = (L * W) / c;
+  return { n, raf, m3: n * raf * sec[0] * sec[1], battens: A / 0.33, counter: n * raf, membrane: A * 1.1, A,
+    cost: cost([['STK-01', n * raf * sec[0] * sec[1]], ['STK-02', A / 0.33], ['STK-03', n * raf], ['STK-04', A * 1.1]]) };
+}
+/** Energinė klasė pagal STR 2.01.02:2016 (programos deklaruoti ribiniai dydžiai: C1 A++ < 0,30, A+ < 0,50, A < 0,70, B < 1,0, C < 1,5;
+ *  A++ – C2 ≤ 0,70, Kers > 1, Henv ≤ Henv(A++); n50 0,6, rekuperacija 0,8 ir ventiliatoriai 0,45 Wh/m³ tenkina A++). */
+function clsOf(m) {
+  const C1 = [['A++', 0.30], ['A+', 0.50], ['A', 0.70], ['B', 1.0], ['C', 1.5], ['D', 2.0], ['E', 2.5], ['F', 3.0]];
+  const C2 = { 'A++': 0.70, 'A+': 0.80, A: 0.85, B: 0.99 };
+  for (const [k, lim] of C1) {
+    if (!(m.C1 < lim) || (C2[k] != null && m.C2 > C2[k])) continue;
+    if (k === 'A++' && (!(m.Kers > 1) || m.Henv > m.HenvA + 1e-6)) continue;
+    return k;
+  }
+  return 'G';
+}
 /** Σ qty × (m + d) × daugiklis. rows: [[kodas, kiekis, daugiklis?], …] */
 const cost = (rows) => rows.reduce((s, [c, q, k]) => { if (!PR[c]) throw new Error('nėra kainos ' + c); return s + q * (PR[c][0] + PR[c][1]) * (k == null ? 1 : k); }, 0);
 
@@ -70,14 +129,14 @@ function solI(az, tilt, m) {
  *  karštas vanduo 10 kWh/m², oras–vanduo ηšild 3,3 / ηkv 2,6, rekuperacija 0,8, n50 0,6, ventiliatoriai 0,45 Wh/m³,
  *  saulės elektrinė 950 kWh/kW, fPRn: elektra 2,3, saulė 0,01, norminė 1,3; fPRr elektra 0,2, saulė 1).
  *  e = {Ah, V, UA (Σ U·A + Ψ·l), Aenv, ref: {walls, roof, floor (su grunto pataisa), win, doors} plotai,
- *       win: [[plotas, azimutas, šešėliavimas]], solar kW} */
+ *       win: [[plotas, azimutas, šešėliavimas, pasvirimas° (numatyta 90 – vertikalus langas; stoglangiui – stogo nuolydis)]], solar kW} */
 function monthly(e) {
   const Hbr = e.Aenv * 0.02; // šiluminių tiltelių priedas 0,02 W/(m²K)
   const Htr = e.UA + Hbr;
   const qv = 0.7 * e.Ah, Hve = 0.34 * (qv * (1 - 0.8) + (0.6 / 20) * e.V);
   const H = Htr + Hve;
   const qInt = (70 * 12) / 24 / 60 + (20 * 0.9 * 1000) / 8760; // W/m²
-  const solM = CLM.T.map((_, m) => (e.win.reduce((s, [a, az, f]) => s + a * 0.5 * 0.7 * f * solI(az, 90, m), 0) * 24 * CLM.days[m]) / 1000);
+  const solM = CLM.T.map((_, m) => (e.win.reduce((s, [a, az, f, tilt]) => s + a * 0.5 * 0.7 * f * solI(az, tilt == null ? 90 : tilt, m), 0) * 24 * CLM.days[m]) / 1000);
   const bal = (Hx) => {
     const a = 1 + (165 * e.Ah) / 3.6 / Hx / 15;
     const months = CLM.T.map((Te, m) => {
@@ -108,4 +167,4 @@ function monthly(e) {
   return { Htr, Hve, H, Hbr, Qh: B.Q, QhRef: BR.Q, C1, C2, Kers, qv };
 }
 
-module.exports = { shoelace, area, perim, rectA, rectP, offsetOut, PR, cost, INS, U_REF, U_C, monthly, solI };
+module.exports = { shoelace, area, perim, rectA, rectP, offsetOut, PR, PA, HANDLE, cost, INS, U_REF, U_C, monthly, solI, arithF, arithGet, sumT, sumChecks, landDefault, stkGable, clsOf };
