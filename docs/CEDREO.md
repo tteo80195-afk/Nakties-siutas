@@ -477,3 +477,8 @@ Publikavimo taisyklė (B13): prieš `publish` – `npm test` EXIT 0 ant to patie
 ### Artefakto versija 1797254616-eceb (2026-12-14 13:23 UTC, commit ccc1be1)
 - Nauja: T77 lubų tipo pasirinkimas (g/b numatyta, medinės – su kainos pokyčiu), zonų skaitikliai ir filtras, tuščių zonų būsenos, sodo objektų redagavimas, katalogo paieška ir filtrai, akcentinė siena, šeimų virtuvių išklotinė, kampinės PAX vidus 3D, trečias tikslumas suliejimas (TK-603…605, TK-703, T57).
 - Patikra prieš skelbiant: etalonas 29/29, įkėlimas be klaidų, v2-perdangos 30/30, v2-bom 5/5, pjuviai-3d 29/29, ui-zonos 27/27, scenarijai-08-10 OK, tab-fokusas 18/18, misija 0 klaidų, radiniai-c OK, dūmų testas be klaidų.
+
+### Artefakto versija 1797256577-0241 (2026-12-14 13:56 UTC, commit 6999839)
+- Nauja: ketvirtas tikslumas suliejimas – B8 (PAM-04 tik rūsio iškasai, reljefo žemės darbai ir tranšėjos – APL-ZEM-01; sumos nekinta), dublių testas 10/10, +7,49 % nuo E0 išskaidymas pagal priežastį (docs/golden-changes.md, TIKSLUMAS.md); T76 tušti catch su komentarais; Architekto A1 – naujų sąnaudų grupių aprašas golden-changes.md.
+- Patikra: etalonas 29/29, įkėlimas be klaidų; pilnos check.sh (dvi lygiagrečios dalys) kritę testai pakartoti po taisymų: tikslumas-klaidos 18/18, t32-plotai 8/8 (testo regex – PDF stulpelis), v2-schema 41/41, v2-stogai 18/18 (lygina su areaOut, TK-109), bc-perziura 13/13 (known = 0 leidžiama).
+- Atvira: t32 tikrinamų kiekių eilučių su „iki sienų ašių“ pagrindu skaičius sumažėjo 58 → 29 (S3) – patikrinti, ar neprarasta patikra.
