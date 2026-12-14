@@ -171,7 +171,7 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
   chk(!errs.length, 'be konsolės klaidų', errs.slice(0, 3).join(' | '));
 
   out.forEach((c) => console.log((c.ok ? 'OK   ' : 'FAIL ') + c.name + (c.info ? ' – ' + c.info : '')));
-  report.forEach(({ id, S }) => console.log(`  ${id}: bazinė ${S.base} | ${S.adds.map((a) => a.name + ' ' + a.amount).join(' | ')} | = ${S.total} | P50 ${S.p50} P90 ${S.p90} | rezervas ${S.unc && S.unc.reservePct} % ${S.unc && S.unc.reserve}`));
+  report.forEach(({ id, S }) => console.log(`  ${id}: bazinė ${S.base} | ${S.adds.map((a) => a.name + ' ' + a.amount).join(' | ')} | = ${S.total} | P50 ${S.p50} P90 ${S.p90} | rezervas ${S.unc && S.unc.reservePct} % ${S.unc && Math.round(S.unc.reserve)}`));
   const ok = out.every((c) => c.ok);
   console.log(ok ? `T33 VIENA KAINA: OK ${out.length}/${out.length}` : `T33 VIENA KAINA: KLAIDA ${out.filter((c) => !c.ok).length}/${out.length}`);
   await b.close(); srv.close(); process.exit(ok ? 0 : 1);

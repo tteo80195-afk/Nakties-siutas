@@ -31,7 +31,7 @@ Paspaudus radinį – laukas paryškinamas plane (punktyrinis stačiakampis, tar
 
 **PDF ir PP**: radinys yra PDF normų lape ir PP pakete (10 skyrius, „Konstrukcijos – patikrinti konstruktoriui“).
 
-**Generatorius** („Namas pagal norus“): po visų kitų pataisymų `N.Core.Structure.auto(p)` prideda laikančią vidinę sieną (pirmiausia), siją arba siją su kolonomis, kol neliko laukų virš ribos; kortelės aprašyme – „Perdangai: vidinė siena laikanti …“.
+**Generatorius** („Namas pagal norus“): po visų kitų pataisymų `N.Core.Structure.auto(p)` prideda laikančią vidinę sieną (pirmiausia), siją arba siją su kolonomis, kol neliko laukų virš ribos; kortelės aprašyme – „Perdangai: vidinė siena laikanti …“. Biudžeto programose atramų kaina įskaičiuojama jau mažinant plotą pagal biudžetą (bandomoji `auto` kopija, 1 % atsarga), kad variantas su laikančia siena vis dar tilptų į biudžetą. Bandomosios kopijos lengvos (be inžinerijos, be kainos skaičiavimo `auto` režime) – `auto` užima ~0,3 s vienam variantui.
 
 ## Testuotojo atvejis (16,6 × 10,0 m, laukas 16,2 × 9,6 m)
 
@@ -129,7 +129,7 @@ Kvadratinis 16,6 × 16,6 m namas: „Tarpatramis 16,2 m > 7,2 m“, pasiūlymas 
 ## Failai
 
 - Nauja: `app/js/core/structure.js` (skaičiavimai), `app/js/tarpatramis.js` (UI: mygtukai, planas, pjūviai, sienos skydelis), `tests/t34-tarpatramis.js`.
-- Pakeista: `app/js/structcheck.js` (2 dalis → N.Core.Structure), `app/js/model.js` (`N.onBearLine`; laisvų sienų `bearing` perkeliamas į levelGeom), `app/js/estimate.js` (laikančios vidinės – SIE-06, sijos ir kolonos), `app/js/prices.js` (SIJ-01, SIJ-02, KOL-01), `app/js/drawings.js` (`DR.sectHooks`, laikančių vidinių sienų užpildas), `app/js/drawings-ui.js` (`hi: true`), `app/js/plan2d.js` (sluoksnis), `app/js/norms.js` (pasiūlymų mygtukai ir paspaudimai), `app/js/app.js` (sienos skydelis), `app/js/generator.js` (auto), `app/js/i18n-en.js` (48 EN eilutės), `app/index.html`, `data/rules/structure/lt-konstrukcijos.json` + `app/js/struct-data.js`, `tests/konstrukcijos.js` (tarpatramio atvejai skaičiuoja tik tarpaukštinę perdangą – dabar tikrinamos ir lubos).
+- Pakeista: `app/js/structcheck.js` (2 dalis → N.Core.Structure), `app/js/model.js` (`N.onBearLine`; laisvų sienų `bearing` perkeliamas į levelGeom), `app/js/estimate.js` (laikančios vidinės – SIE-06, sijos ir kolonos), `app/js/prices.js` (SIJ-01, SIJ-02, KOL-01), `app/js/drawings.js` (`DR.sectHooks`, laikančių vidinių sienų užpildas), `app/js/drawings-ui.js` (`hi: true`), `app/js/plan2d.js` (sluoksnis), `app/js/norms.js` (pasiūlymų mygtukai ir paspaudimai), `app/js/app.js` (sienos skydelis), `app/js/generator.js` (auto, atramų kaina biudžete), `app/js/i18n-en.js` (48 EN eilutės), `app/index.html`, `data/rules/structure/lt-konstrukcijos.json` + `app/js/struct-data.js`, `tests/konstrukcijos.js` (tarpatramio atvejai skaičiuoja tik tarpaukštinę perdangą – dabar tikrinamos ir lubos).
 
 ## Auksiniai vaizdai
 
@@ -140,5 +140,5 @@ Kvadratinis 16,6 × 16,6 m namas: „Tarpatramis 16,2 m > 7,2 m“, pasiūlymas 
 - Viršutinio aukšto lubų g/b perdanga brėžiama pjūvyje ir mazge M-6, bet sąmatoje eilutės neturi (PER-* skaičiuojama tik po aukštesniu aukštu) – kiekių ir brėžinių neatitikimas, ne T34 dalis; siūlau E4/E5 etape.
 - Laikanti vidinė siena lieka plano storio (12 cm, silikatiniai blokeliai 115–120 mm); storio keitimas pakeistų grynuosius plotus (norms.js netArea naudoja settings.intWall) – sprendžiama E3 (stabilios sienos su sluoksniais). Tekste: „storį tikslina konstruktorius“.
 - Sijos ir kolonos 3D vaizde nerodomos (tik plane, pjūviuose ir sąmatoje); BOM (quantities.js) SIJ/KOL medžiagų išskaidymo neturi.
-- Kai kuriuose generuotuose 2 aukštų variantuose lieka GRK-14 „Laikanti siena be atramos apačioje“ (str-offset) – nesusiję su T34.
+- Kai kuriuose generuotuose 2 aukštų variantuose lieka GRK-14 „Laikanti siena be atramos apačioje“ (str-offset) – buvo ir be T34 (patikrinta išjungus `auto`).
 - Sijų ir kolonų ribos ir kainos – įvertinimas (TODO-patikrinti), turi patvirtinti konstruktorius ir kainų pokalbis.
