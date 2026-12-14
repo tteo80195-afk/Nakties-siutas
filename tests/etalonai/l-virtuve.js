@@ -151,6 +151,9 @@ module.exports = {
     { k: 'sie-g', label: 'Išorinės sienos su frontonais', v: sieExt + gables, unit: 'm²', get: ln('SIE-01'), f: '+ 2 × 4,7² × tg 35°' },
     { k: 'part', label: 'Pertvaros', v: part, unit: 'm²', get: ln('SIE-05'), f: 'laisvas ilgis 29,44 m × 2,7 − durys 10,29 (TK-101; ašimis būtų 31 m)' },
     { k: 'per', label: 'Lubų perdanga po šaltu stogu', v: axis, unit: 'm²', get: ln('PER-01'), f: '12 × 9 (ašimis)' },
+    // T77 (savininko sprendimas 2026-12-14): pagal nutylėjimą lubų perdanga po šlaitiniu (dvišlaičiu) stogu – g/b plokštė; medinės lubos – tik pasirinktinai
+    { k: 't77-def', label: 'T77: numatytoji lubų perdanga po dvišlaičiu stogu (be slabType)', v: 'PER-01', get: `(() => { const q = JSON.parse(JSON.stringify(p)); delete q.exterior.slabType; q._rev = (q._rev || 0) + 7701; return N.Core.Structure.slabsD(q).filter((d) => d.kind === 'top').map((d) => d.code).join(','); })()`, f: 'savininko sprendimas T77: g/b plokštė (PER-01)' },
+    { k: 't77-opt', label: 'T77: medinės lubos tik pasirinkus (slabType PER-02)', v: 'PER-02', get: `(() => { const q = JSON.parse(JSON.stringify(p)); q.exterior.slabType = 'PER-02'; q._rev = (q._rev || 0) + 7702; return N.Core.Structure.slabsD(q).filter((d) => d.kind === 'top').map((d) => d.code).join(','); })()`, f: 'pasirinktinai – PER-02' },
     { k: 'lint', label: 'Sąramos', v: lintels, unit: 'm', get: ln('SIE-07'), f: 'Σ (plotis + 0,5)' },
     { k: 'pam', label: 'Juostiniai pamatai', v: extLen, unit: 'm', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult===1).reduce((s,l)=>s+l.qty,0)`, f: 'perimetras ašimis' },
     { k: 'roof', label: 'Stogo šlaitų plotas', v: roofA, unit: 'm²', get: ln('STD-01'), f: '13,4 × 10,4 / cos 35°' },

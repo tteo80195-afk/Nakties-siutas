@@ -1,7 +1,7 @@
 {
- "total": 354814.38,
+ "total": 356428.9,
  "stages": {
-  "extras": 22221.17,
+  "extras": 22275.36,
   "facade": 32375.06,
   "found": 12485.36,
   "furniture": 24352.3,
@@ -11,7 +11,7 @@
   "openings": 14898.99,
   "prep": 7737.5,
   "roof": 44524.07,
-  "shell": 56873.9
+  "shell": 58434.23
  },
  "lines": {
   "extras:GRF-BRA": 13,
@@ -165,7 +165,8 @@
   "shell:PER-01": 360.1,
   "shell:SIE-01": 312.8,
   "shell:SIE-05": 265.8,
-  "shell:SIE-07": 37.6
+  "shell:SIE-07": 28.6,
+  "shell:SIJ-01": 9
  },
  "areas": {
   "naud": 288.9,
@@ -197,6 +198,8 @@
  },
  "cls": "A++",
  "struct": [
+  "str-bigopen",
+  "str-bigopen",
   "str-dir",
   "str-offset",
   "str-span",

@@ -1,8 +1,13 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 12:54 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 13:14 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 479 sutampa, 0 žinomų radinių (laukia taisymo), 0 naujų nukrypimų.
+**Suvestinė:** 483 sutampa, 0 žinomų radinių (laukia taisymo; riba 0), 0 naujų nukrypimų.
+
+**10 didžiausių nukrypimų pagal € poveikį** (programa − rankinis; kiekiams – × programos vieneto kaina):
+
+| Projektas | Dydis | Poveikis, € | Būsena | Savininkas |
+|---|---|---:|---|---|
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
@@ -121,7 +126,9 @@ Sugeneruota 2026-12-14 12:54 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Išorinės sienos (SIE-01), abu aukštai | 187,81 m² | 187,9 m² | 0,05 % | sutampa | 34 × 3,10 − 17,55 + 30 × 3,05 − 10,71 + frontonai 2 × ½ × 7,4 × 3,7 × tg 35° (TK-251: frontonai – mūras; ankstesnis rankinis be jų) |
 | Laikanti vidinė siena (SIE-06) | 16,59 m² | 16,6 m² | 0,06 % | sutampa | 6,60 × 2,80 − 1,89 |
 | Pertvaros (SIE-05), abu aukštai | 58,39 m² | 58,4 m² | 0,01 % | sutampa | 3,675 × 2,8 − 1,68 + 20,18 × 2,8 − 4 × 1,68 |
-| Sąramos (SIE-07) | 24,6 m | 24,6 m | 0 % | sutampa | Σ (plotis + 0,5) per 12 išorinių angų + laikančios sienos durys 0,9 + 0,5 (T47 ištaisyta) |
+| Sąramos (SIE-07) | 21,1 m | 21,1 m | 0 % | sutampa | Σ (plotis + 0,5) per 11 išorinių angų ≤ 2,4 m + laikančios sienos durys 0,9 + 0,5 (T47 ištaisyta); 3,0 m HST – SIJ-01 (TK-605, 2026-12-14: rankinis 24,6 → 21,1 m pagal priimtą taisyklę, ne klaida) |
+| Plieninė sija virš 3,0 m HST (SIJ-01, TK-605) | 3,5 m | 3,5 m | 0 % | sutampa | 3,00 + 2 × 0,25 m atramos = 3,5 m; HEB100 (M_Ed 4,6 kNm – tik mūras virš angos) |
+| SIJ-01 virš HST: daugiklis (profilio masė ÷ 61,3) | 0,33  | 0,33  | 0,06 % | sutampa | HEB100 20,4 kg/m ÷ 61,3 |
 | G/b perdanga po 2 a. (PER-01) | 52,4 m² | 52,4 m² | 0 % | sutampa | 56 − laiptų anga 3,6 (tik tarpaukštinė perdanga; plokščio stogo plokštė – atskira eilutė) |
 | Juostiniai pamatai (PAM-01, pagrindinė eilutė) | 40,6 m | 40,6 m | 0 % | sutampa | 34 + laikanti siena 6,60 |
 | Augalinio grunto nukasimas (PAR-04) | 112 m² | 112 m² | 0 % | sutampa | round(70 × 1,6) |
@@ -147,7 +154,7 @@ Sugeneruota 2026-12-14 12:54 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Grindų šiltinimas (SIL-05) | 61,27 m² | 61,3 m² | 0,05 % | sutampa | 1 a. grindų plotas |
 | Etapas: paruošiamieji, € | 7 210 € | 7 210 € | 0 % | sutampa | PAR-01…05 |
 | Etapas: pamatai, € | 7 699,57 € | 7 700,45 € | 0,01 % | sutampa | PAM-01 (40,6 m) + gilinimas 34 m × 20/130 |
-| Etapas: sienos ir perdangos, € | 24 787,86 € | 24 793,3 € | 0,02 % | sutampa | SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01 (52,4 + lubos po šaltu stogu 56 + plokščio stogo plokštė 28 m²) × 75 € (V2-E5 perdangos įtrauktos 2026-12-14; likęs skirtumas – plokštė 28 vs 14 m², TK-702) – TK-702 ištaisyta (TK-310) (buvo žinomas radinys; dabar programa = rankinis) |
+| Etapas: sienos ir perdangos, € | 24 825,99 € | 24 831,57 € | 0,02 % | sutampa | SIE-01 + SIE-05 + SIE-06 + SIE-07 + SIJ-01 virš HST (TK-605) + PER-01 (52,4 + lubos po šaltu stogu 56 + plokščio stogo plokštė 28 m²) × 75 € (V2-E5 perdangos įtrauktos 2026-12-14; likęs skirtumas – plokštė 28 vs 14 m², TK-702) – TK-702 ištaisyta (TK-310) (buvo žinomas radinys; dabar programa = rankinis) |
 | G/b plokštė virš 1 a. dalies be 2 a. (po plokščiu stogu) | 28 m² | 28 m² | 0 % | sutampa | 1 a. dalis x 0…400 (ašimis) 4 × 7 = 28 m²; programa ima 1 a. plotas − 2 a. plotas = 70 − 56 = 14, bet 14 m² 2 a. ploto yra konsolė už 1 a. ribų (app/js/core/structure.js:653–662) – TK-702 ištaisyta (TK-310) (buvo žinomas radinys; dabar programa = rankinis) |
 | Tarpaukštinės perdangos betonas (D.slabs) | 6,34 m³ | 6,34 m³ | 0 % | sutampa | 52,4 × 0,22 × 0,55 (kanalinės plokštės) |
 | Tarpaukštinės perdangos armatūra (D.slabs) | 131 kg | 131 kg | 0 % | sutampa | 52,4 × 2,5 kg/m² |
@@ -189,8 +196,8 @@ Sugeneruota 2026-12-14 12:54 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Etapas: aplinka (numatytasis sklypas), € | 6 472,64 € | 6 472,5 € | −0 % | sutampa | tvora 104 × 20,5 + vartai 2090 + veja (720 − 76,96) × 3,5 |
 | Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė | 0 € | −0 € | ∞ | sutampa | aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma) |
 | Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma | 0 € | 0 € | 0 % | sutampa | aritmetinė patikra |
-| Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 116 923,86 € | 116 933,7 € | 0,01 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
-| Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 118 677,71 € | 118 687,7 € | 0,01 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
+| Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 116 961,98 € | 116 971,97 € | 0,01 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
+| Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 118 716,41 € | 118 726,55 € | 0,01 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
 | Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra |
 
 ## Vienaukštis su daliniu rūsiu (`rusys`)
@@ -406,6 +413,8 @@ Sugeneruota 2026-12-14 12:54 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Išorinės sienos su frontonais | 139,72 m² | 139,7 m² | −0,01 % | sutampa | + 2 × 4,7² × tg 35° |
 | Pertvaros | 69,2 m² | 69,2 m² | 0 % | sutampa | laisvas ilgis 29,44 m × 2,7 − durys 10,29 (TK-101; ašimis būtų 31 m) |
 | Lubų perdanga po šaltu stogu | 108 m² | 108 m² | 0 % | sutampa | 12 × 9 (ašimis) |
+| T77: numatytoji lubų perdanga po dvišlaičiu stogu (be slabType) | "PER-01"  | "PER-01"  | – | sutampa | savininko sprendimas T77: g/b plokštė (PER-01) |
+| T77: medinės lubos tik pasirinkus (slabType PER-02) | "PER-02"  | "PER-02"  | – | sutampa | pasirinktinai – PER-02 |
 | Sąramos | 13,5 m | 13,5 m | 0 % | sutampa | Σ (plotis + 0,5) |
 | Juostiniai pamatai | 42 m | 42 m | 0 % | sutampa | perimetras ašimis |
 | Stogo šlaitų plotas | 170,13 m² | 170,1 m² | −0,02 % | sutampa | 13,4 × 10,4 / cos 35° |
