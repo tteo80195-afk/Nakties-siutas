@@ -1,6 +1,6 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 13:45 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 14:53 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
 **Suvestinė:** 483 sutampa, 0 žinomų radinių (laukia taisymo; riba 0), 0 naujų nukrypimų.
 
@@ -98,7 +98,7 @@ Sugeneruota 2026-12-14 13:45 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra |
 | Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 89 614,09 € | 89 622,59 € | 0,01 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
 | Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 90 958,3 € | 90 966,93 € | 0,01 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
-| Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | −0 € | ∞ | sutampa | aritmetinė patikra |
+| Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra |
 
 ## Dviaukštis su pasislinkusiu antru aukštu (`du-aukstai-poslinkis`)
 
@@ -198,7 +198,7 @@ Sugeneruota 2026-12-14 13:45 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma | 0 € | 0 € | 0 % | sutampa | aritmetinė patikra |
 | Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 116 961,98 € | 116 971,97 € | 0,01 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
 | Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 118 716,41 € | 118 726,55 € | 0,01 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
-| Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra |
+| Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | −0 € | ∞ | sutampa | aritmetinė patikra |
 
 ## Vienaukštis su daliniu rūsiu (`rusys`)
 
@@ -292,7 +292,7 @@ Sugeneruota 2026-12-14 13:45 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra |
 | Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 138 142,75 € | 138 215,65 € | 0,05 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
 | Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 140 214,89 € | 140 288,88 € | 0,05 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
-| Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra |
+| Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | −0 € | ∞ | sutampa | aritmetinė patikra |
 
 ## 4. Namas su mansarda (pastogės sienelė 120 cm, dvišlaitis 45°) (`mansarda`)
 
@@ -361,7 +361,7 @@ Sugeneruota 2026-12-14 13:45 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma | 0 € | 0 € | 0 % | sutampa | aritmetinė patikra |
 | Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 108 405,18 € | 108 382,61 € | −0,02 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
 | Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 110 031,26 € | 110 008,35 € | −0,02 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
-| Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | −0 € | ∞ | sutampa | aritmetinė patikra |
+| Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra |
 | Sąmata: sienos ir perdangos | 19 008,86 € | 19 004,3 € | −0,02 % | sutampa | SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54 |
 | Sienos U (25 cm EPS) | 0,1 W/(m²K) | 0,1 W/(m²K) | 0 % | sutampa | 1 / (1/0,125 − 0,20/0,031 + 0,25/0,031) |
 | Stogo U (40 cm) | 0,09 W/(m²K) | 0,09 W/(m²K) | 0 % | sutampa | 1 / (1/0,12 − 0,30/0,037 + 0,40/0,037) |
@@ -518,7 +518,7 @@ Sugeneruota 2026-12-14 13:45 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Likusio sklypo veja | 556,64 m² | 557 m² | 0,06 % | sutampa | 750 − 87,36 − 106 (TK-260 ištaisyta) |
 | Medžio sodinimo duobė | 0,38 m³ | 0,38 m³ | −1,04 % | sutampa | 0,8 × 0,8 × 0,6 (programa apvalina iki 0,01 m³) |
 | Mulčias aplink medį | 1,13 m² | 1,13 m² | −0,09 % | sutampa | π × 0,6² |
-| Sąmata: aplinka | 38 341,75 € | 38 343,01 € | 0 % | sutampa | tvora 105 × 20,5 + vartai 2090 + varteliai 200 + terasa 21 × 67 + poliai 20 × 10 + trinkelės 53 × (27 + 25) + bortai 43 × 15 + iškasa 77,39 × 24 + medis 80 + mulčias + veja × 3,5 + betoninis baseinas 25 000 (TK-264; iki 2026-12-14 rankinis klaidingai ėmė kompozitinio 20 000) |
+| Sąmata: aplinka | 37 761,33 € | 37 762,59 € | 0 % | sutampa | tvora 105 × 20,5 + vartai 2090 + varteliai 200 + terasa 21 × 67 + poliai 20 × 10 + trinkelės 53 × (27 + 25) + bortai 43 × 15 + iškasa 77,39 × 24 + medis 80 + mulčias + veja × 3,5 + betoninis baseinas 25 000 (TK-264; iki 2026-12-14 rankinis klaidingai ėmė kompozitinio 20 000) |
 | Iškasa šlaite (aikštelė be namo pėdsako) | 14,74 m³ | 14,74 m³ | −0,02 % | sutampa | 1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai 2 × 0,345 |
 | Iškasa sąmatoje (APL-ZEM-01, paruošiamieji; B8 – PAM-04 tik rūsiui) | 64,53 m³ | 64,5 m³ | −0,05 % | sutampa | aikštelė 14,74 + po namu iki −45 cm 49,80 |
 | Užpylimas | 0 m³ | 0 m³ | 0 % | sutampa | aikštelė tik žeminama |
@@ -541,7 +541,7 @@ Sugeneruota 2026-12-14 13:45 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Sienų dažymas | 124,3 m² | 124,3 m² | 0 % | sutampa | Σ (grynasis perimetras × 2,8 − angos), be vonios |
 | Sienų tinkavimas (T71) | 37,67 m² | 37,6 m² | −0,19 % | sutampa | 0,5 × išorinių mūrinių sienų vidinis paviršius be angų |
 | Vonios sienų plytelės | 23,06 m² | 23,1 m² | 0,16 % | sutampa | 10,24 × 2,8 − langas 0,36 − 3 durys |
-| Sąmata: paruošiamieji (su žemės darbais šlaite) | 8 798,81 € | 8 798 € | −0,01 % | sutampa | PAR-01…05 + APL-ZEM-01 (14,74 + 49,80) × 24 (B8: kodas pakeistas iš PAM-04, kaina ta pati 24 €/m³) |
+| Sąmata: paruošiamieji (su žemės darbais šlaite) | 8 314,81 € | 8 314,25 € | −0,01 % | sutampa | PAR-01…05 + APL-ZEM-01 (14,74 + 49,80) × 24 (B8: kodas pakeistas iš PAM-04, kaina ta pati 24 €/m³) |
 | Sąmata: pamatai ir atraminės sienelės | 8 487,29 € | 8 492 € | 0,06 % | sutampa | PAM-01 36 × 168 (gilinti nereikia) + PAM-08 18,8 × 130 |
 | Sąmata: sienos ir perdangos | 14 564,29 € | 14 566 € | 0,01 % | sutampa | SIE-01 su frontonais × 55 + SIE-05 × 40 + SIE-07 × 54 + lubų perdanga 80 × 75 |
 | Sąmata: stogas | 21 202,81 € | 21 203,75 € | 0 % | sutampa | STO-01 × 0,75 + SIL-04 × 2 + STD-01 + latakai + kraigas + vėjalentės + STD-23 4 + STK |
@@ -560,6 +560,6 @@ Sugeneruota 2026-12-14 13:45 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės | 0 € | 0 € | 0 % | sutampa | aritmetinė patikra |
 | Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė | 0 € | −0 € | ∞ | sutampa | aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma) |
 | Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma | 0 € | −0 € | ∞ | sutampa | aritmetinė patikra |
-| Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 123 306,88 € | 123 316,75 € | 0,01 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
-| Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 125 156,48 € | 125 166,5 € | 0,01 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
+| Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 122 242,45 € | 122 252,57 € | 0,01 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
+| Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 124 076,09 € | 124 086,36 € | 0,01 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
 | Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra |

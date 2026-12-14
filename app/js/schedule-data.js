@@ -102,11 +102,19 @@
     "value": 0.3,
     "source": "TODO-patikrinti"
    },
+   "note": "Vidaus šlapieji procesai žiemą galimi, kai namas uždarytas (langai sumontuoti) ir šildomas; laikinas šildymas – papildoma eilutė.",
    "heatMonths": {
-    "value": [10, 11, 12, 1, 2, 3, 4],
+    "value": [
+     10,
+     11,
+     12,
+     1,
+     2,
+     3,
+     4
+    ],
     "source": "kainų pokalbis 2026-12-14: laikinas šildymas tik šildymo sezono mėnesiais (spalis–balandis), kitais mėnesiais 0 € (≈, prielaida – tikslinama)"
-   },
-   "note": "Vidaus šlapieji procesai žiemą galimi, kai namas uždarytas (langai sumontuoti) ir šildomas; laikinas šildymas – papildoma eilutė."
+   }
   },
   "screed": {
    "weeksPerCmUpTo4": {
