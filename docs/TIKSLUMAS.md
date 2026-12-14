@@ -30,6 +30,10 @@ normų 3 būsenos ir T45 (N1). Šių temų čia netaisau, tik rašau testus, kur
 - **Apsauga nuo etalono kopijavimo iš programos.** Pagrindinis darbininkas perrašo auksinius sąmatos vaizdus (`tests/golden/*.json`, A1).
   Tie vaizdai – programos momentinė kopija, todėl tik rodo pokyčius. Teisingumą įrodo tik `tests/etalonai.js`: jo rankinės reikšmės
   niekada neperrašomos iš programos; jei etalonas ir programa skiriasi > 1 %, pirmiausia aiškinamasi, kas teisus, ir sprendimas įrašomas čia.
+- **T77 – lubų perdanga po šlaitiniu stogu (savininko sprendimas, 2026-12-14).** Pagal nutylėjimą viršutinio aukšto lubų perdanga – g/b plokštė
+  (PER-01, ir po dvišlaičiu stogu); medinės lubos – tik pasirinktinai (`exterior.slabType = 'PER-02'`). Visi 5 etalonai be pastogės skaičiuoja g/b lubų
+  plokštę (plotas iki ašių); `l-virtuve` turi regresijos patikras: be `slabType` → PER-01, pasirinkus PER-02 → PER-02. Pastogėje (mansardoje)
+  lubos – sąvaržos, plokštės nėra.
 - **TK-705 – rūsio sienų tinkavimas.** Monolitinės g/b rūsio išorinės sienos (PAM-05) netinkuojamos, vidinės mūrinės (SIE-06) – tinkuojamos
   (prielaida – tikslinama; jei g/b sienas tinkuotume, rusys 80,3 → ~112 m²).
 - **TK-311 – HST lango profilio kaina.** Kainų lapo LAN-05 laikoma PVC HST kaina; kitam rėmui medžiagų dalis × (rėmo kodo ir LAN-01 kainų santykis),
@@ -234,5 +238,8 @@ Programos apkrovų ir profilių lentelės (TK-603…605) – data/rules/structur
 - Ar laiptų angą įskaičiuoti į šildomą plotą Ap (7 priedo 3.2 p. – laiptinės sumuojamos kiekviename aukšte); dabar atimama.
 
 **Konstruktoriui:**
+- Apkrovų ir plieno prielaidos `data/rules/structure/lt-konstrukcijos.json` (`loads`, `steel` S355, `sections`, `column.rows`, `bigOpening`) – patvirtinti.
+- Padas po kolona visada 0,8 × 0,8 m (nepriklauso nuo apkrovos); mūro atramų laikomoji galia po sijomis, šoninis klupumas ir šlytis netikrinti.
+- Frontono mūras virš viršutinio aukšto į didelės angos sijos apkrovą neįskaičiuotas.
 - Juostinio pamato skerspjūvis: viršus −0,20 m, siena išorinės sienos storio, padas (storis + 0,30) × 0,30 m, pado altitudė pagal įšalą (−0,45 − 1,20, apvalinama žemyn iki 10 cm) – inžinerinė prielaida.
 - Po juostiniais pamatais žemė lyginama ir užpilama iki −0,45 m (grindų pagrindas).
