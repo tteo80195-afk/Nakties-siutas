@@ -499,3 +499,8 @@ Publikavimo taisyklė (B13): prieš `publish` – `npm test` EXIT 0 ant to patie
 - Nauja: T78 – METOD/ENHET/VENTO/užsakomos virtuvės kuria plautuvės, indaplovės ir kaitlentės taškus (vandentiekis ir nuotekos sąmatoje kaip planuoklio virtuvei, ±10 %); paskutinis tikslumas suliejimas (ea98be6: B7 laikinas šildymas už dieną vieną kartą, HST rėmo daugiklis ≤ ×1,6, santrauka savininkui).
 - Patikra prieš skelbiant: etalonas 29/29, sintaksė be klaidų, view3d.js = parts3d, įkėlimas be klaidų, t78 10/10, virtuve-inzinerija 38/38, elektra-samata 29/29, kaina-nedingsta 9/9, virtuve OK, t33-viena-kaina 63/63, simuliacija 45/45, bc-perziura 13/13, t32-plotai 8/8; pilna check.sh 13:25–13:58 – kritę 5 ištaisyti ir pakartoti.
 - Šakos: naktis-cedreo = work (61953d9); main nepaliestas; tikslumas sulieta iki ea98be6.
+
+### Artefakto versija 1797260052-b004 (2026-12-14 14:54 UTC, commit 8e1f8c4) – galutinė
+- Nauja: kainų pokalbio prielaidos kaip parametrai (APL-ZEM-01 ≈ 16,5 €/m³, PER-03 ≈ 42 €/m², laikinas šildymas tik šildymo sezono mėn., brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės; HST ×2,46 nekeista). 29 šablonai −0,17…−0,60 % (golden-changes.md), suma nuo E0 +6,67 %.
+- Patikra: pilna check.sh trimis lygiagrečiomis dalimis 14:25–14:50 – kritę 2 (simuliacija: parametrai turėjo būti grafiko šaltinyje data/schedule/lt-vienbutis.json; etalonai: rankiniuose etalonuose sena APL-ZEM-01 kaina) – ištaisyti ir pakartoti: simuliacija 45/45, etalonai 483/483 (0 nukrypimų), kainu-prielaidos 9/9, etalonas 29/29, bc-perziura 13/13.
+- Šakos: naktis-cedreo = work (8e1f8c4); main ir katalogas-grafika nepaliesti.
