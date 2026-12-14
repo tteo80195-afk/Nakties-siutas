@@ -55,6 +55,9 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
       const sl = (N.Core.Structure.slabsD || N.Core.Structure.slabs)(p); S.slabs += sl.length; // V2-E5: perdangos su kiekiais (slabsD)
       if (D.slabs.length !== sl.length || D.slabs.some((s, i) => s.li !== sl[i].li || s.type !== (sl[i].code || sl[i].type) || (sl[i].area != null && Math.abs(s.area - sl[i].area) > 1e-9))) bad.push(t.id + ': D.slabs');
       if (JSON.stringify(D.struct.map((f) => f.code || f.title)) !== JSON.stringify(N.Core.Structure.findings(p).map((f) => f.code || f.title))) bad.push(t.id + ': D.struct');
+      // E3: D.roofs = N.Core.roofs.list(p) (kiekis ir laukai id, kind, level)
+      const RL = N.Core.roofs.list(p); S.roofs = (S.roofs || 0) + RL.length;
+      if (!Array.isArray(D.roofs) || D.roofs.length !== RL.length || !RL.length || D.roofs.some((r, i) => r.id !== RL[i].id || !r.id || !r.kind || r.level == null)) bad.push(`${t.id}: D.roofs ${D.roofs && D.roofs.length} ≠ ${RL.length}`);
       const tk = N.Core.takeoff(p); S.take += tk.length;
       if (D.takeoff.src !== 'core/takeoff' || D.takeoff.lines.length !== tk.length) bad.push(t.id + ': D.takeoff');
       const e = N.estimate(p);
@@ -98,7 +101,7 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
     const facade = N.Core.derive(p).facade;
     return { bad, S, same, refreshed, byPrice, byRev, inv, estReset, facade: facade == null ? 'null (modulio nėra)' : typeof facade };
   });
-  chk(R.S.tpl >= 29 && !R.bad.length, `${R.S.tpl} šablonų: D.areas/rooms (${R.S.rooms})/walls (${R.S.walls} raktų)/slabs (${R.S.slabs})/struct/takeoff (${R.S.take} eil.)/cost/norms/energy/site (${R.S.site} eil. sąmatoje) = šaltiniai; facade – ${R.facade}`, R.bad.slice(0, 5).join(' || '));
+  chk(R.S.tpl >= 29 && !R.bad.length, `${R.S.tpl} šablonų: D.areas/rooms (${R.S.rooms})/walls (${R.S.walls} raktų)/slabs (${R.S.slabs})/struct/takeoff (${R.S.take} eil.)/roofs (${R.S.roofs})/cost/norms/energy/site (${R.S.site} eil. sąmatoje) = šaltiniai; facade – ${R.facade}`, R.bad.slice(0, 5).join(' || '));
   chk(R.same && R.refreshed && R.byPrice && R.byRev && R.inv && R.estReset, 'talpykla: tas pats D tam pačiam raktui; nauja po _rev ir N.PRICES_REV; refresh / invalidate; App.est() po _est = null', JSON.stringify(R));
   chk(!R.bad.some((x) => /skydelis|est\(\)|suvestinė/.test(x)), 'UI skaito D: aukšto skydelis (plotai), sąmata (App.est() = D.cost), normų suvestinė (D.norms.counts)');
   // E4: vidurkis ≤ 150 ms, ilgiausias ≤ 300 ms; apkrovos atlaida – kalibravimo ciklas (be apkrovos ~5 ms), daugiklis 1–3

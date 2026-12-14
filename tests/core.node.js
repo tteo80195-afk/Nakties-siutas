@@ -68,6 +68,8 @@ for (const id of TPL) {
   if (wk.length && covered !== wk.length) bad.push(`D.walls aprėpia ${covered}/${wk.length} raktų`);
   const slabsN = N.Core.Structure ? (N.Core.Structure.slabsD || N.Core.Structure.slabs)(p).length : 0;
   if (D.slabs.length !== slabsN) bad.push(`D.slabs ${D.slabs.length} ≠ ${slabsN}`);
+  const RL = N.Core.roofs ? N.Core.roofs.list(p) : [];
+  if (!RL.length || D.roofs.length !== RL.length || D.roofs.some((r) => !r.id || !r.kind || r.level == null)) bad.push(`D.roofs ${D.roofs.length} ≠ N.Core.roofs.list ${RL.length}`);
   if (D.takeoff.src !== 'core/takeoff' || !D.takeoff.lines.length) bad.push(`D.takeoff ${D.takeoff.src} ${D.takeoff.lines.length}`);
   // sąmata, normos, energija: turi būti suskaičiuojami ir sutapti su seniais keliais (N.estimate, N.Norms); su naršykle lygina tests/v2-derive.js (--json)
   let extra = '';
@@ -79,7 +81,7 @@ for (const id of TPL) {
   p._rev = (p._rev || 0) + 1;
   const fresh = N.Core.derive(p) !== D;
   if (!lazy || !same || !fresh) bad.push(`tingumas ${lazy}, talpykla ${same}, nauja po _rev ${fresh}`);
-  chk(!bad.length, `${id}: D (${Date.now() - t0} ms) – plotai = auksiniai (naud ${A.naud.toFixed(2)}, statybinis ${A.build.toFixed(2)}), ${nr} kambarių netArea, ${covered} sienų raktų, ${D.slabs.length} perdangos, takeoff ${D.takeoff.lines.length} eil.${extra}`, bad.slice(0, 4).join(' || '));
+  chk(!bad.length, `${id}: D (${Date.now() - t0} ms) – plotai = auksiniai (naud ${A.naud.toFixed(2)}, statybinis ${A.build.toFixed(2)}), ${nr} kambarių netArea, ${covered} sienų raktų, ${D.slabs.length} perdangos, ${D.roofs.length} stogai, takeoff ${D.takeoff.lines.length} eil.${extra}`, bad.slice(0, 4).join(' || '));
 }
 const ms = Date.now() - T0;
 chk(ms <= 10000, `trukmė ${ms} ms ≤ 10 s`);

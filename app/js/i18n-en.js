@@ -3665,6 +3665,7 @@
   "Normų taisyklių suvestinė: taikoma {n}, atitinka {a}, neatitinka {b}, nepatikrinta (trūksta duomenų) {u}.": "Rule summary: applicable {n}, comply {a}, do not comply {b}, not checked (missing data) {u}.",
   // Modulis C (MC): fasado zonos, dangos ribos, langai
   "Akcentai": "Accents",
+  "Fasado zonos: akcentai ir cokolis": "Facade zones: accents and plinth",
   "Be akcentų": "No accents",
   "Frontonai": "Gables",
   "Įėjimo siena": "Entrance wall",

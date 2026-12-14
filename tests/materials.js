@@ -123,8 +123,13 @@ const srv = http.createServer((q, s) => {
   U(pick.card && /GRI-07/.test(pick.card.title) && /Tiles107/.test(pick.card.title), 'kortelės paaiškinimas: kodas ir šaltinis', pick.card && pick.card.title);
   U(pick.priceOk, 'visų grindų kortelių €/m² = PriceBook');
   // pasirinkimas: grindys → plytelės 60×60
-  const before = await pg.evaluate((rid) => { const p = N.App.p; return { floor: p.rooms.find((r) => r.id === rid).floor, total: N.estimate(p).total }; }, pick.room);
-  const target = before.floor === 'fl-tile-light' ? 'fl-oak-1strip' : 'fl-tile-light';
+  const before = await pg.evaluate((rid) => {
+    const p = N.App.p, r = p.rooms.find((x) => x.id === rid), M = N.Core.materials, cur = r.floor || (N.ROOM_TYPES[r.type] || {}).floor;
+    const pc = (id) => { const x = M.ofLegacy(id); return x ? M.pricePerM2(x.id) : null; };
+    const target = ['fl-tile-light', 'fl-oak-1strip', 'fl-tile-xl-light'].find((id) => id !== cur && Math.abs((pc(id) || 0) - (pc(cur) || 0)) > 1); // kita kaina – suma turi keistis
+    return { floor: cur, target, total: N.estimate(p).total };
+  }, pick.room);
+  const target = before.target;
   await pg.click(`#panel .mp [data-setfloor="${target}"]`);
   await pg.waitForTimeout(1200);
   const after = await pg.evaluate(([rid, target]) => {
@@ -149,7 +154,9 @@ const srv = http.createServer((q, s) => {
   U(ext.nf > 0 && ext.fOk && ext.nr > 0 && ext.rOk, 'fasado ir stogo parinkikliai: lizdai facade / roof.cover', ext);
   U(ext.larch && /dailylentė 12 cm/.test(ext.larch) && /CC0/.test(ext.larch), 'MAT-LARCH-GREY kortelė: dailylentė 12 cm, CC0', ext.larch);
   if (ext.cur !== 'fac-larch-grey' && ext.larch) {
-    await pg.click('#panel .mp [data-facade="fac-larch-grey"]');
+    await pg.click('[data-extab="fac"]').catch(() => {}); // Išorės kortelė „Fasadai“
+    await pg.waitForTimeout(800);
+    await pg.click('#panel .mp [data-facade="fac-larch-grey"]', { timeout: 10000 });
     await pg.waitForTimeout(1200);
     const fx = await pg.evaluate(() => ({ cur: N.App.p.exterior.facade, line: N.estimate(N.App.p).lines.some((l) => l.id === 'FAS-09' && l.qty > 0), total: N.estimate(N.App.p).total }));
     U(fx.cur === 'fac-larch-grey' && fx.line && Math.abs(fx.total - ext.total) > 0.5, 'fasadas → maumedis: sąmatoje FAS-09, suma pasikeitė', fx);
