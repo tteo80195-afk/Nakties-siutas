@@ -1,7 +1,9 @@
 # Tyčiniai auksinių vaizdų pokyčiai (V2)
 
 <!-- SUMA-NUO-E0:pradžia -->
-## Suma nuo E0 (bazė fda8512 → dabartiniai tests/golden, atnaujinta 2026-12-14 12:29 UTC)
+## Suma nuo E0 (bazė – paskelbta versija ff227dd, jos auksiniai vaizdai fda8512 → dabartiniai tests/golden/*.json)
+
+Sugeneruota 2026-12-14 12:30 UTC komanda `node tools/golden-summary.js` (ją kviečia ir `node tests/golden.js --write`); ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
 Visų 29 šablonų sumų suma: 6 924 411 → 7 370 211 € (**+6,44 %**; šablonų pokytis +1,88 % … +9,73 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
@@ -37,7 +39,7 @@ Visų 29 šablonų sumų suma: 6 924 411 → 7 370 211 € (**+6,44 %**; šablon
 | vila-220 | 388 237 | 416 145 | +7,19 % | 8,3 % |
 | zalias-130 | 189 753 | 206 782 | +8,97 % | 6,0 % |
 
-Kiekvienas `node tests/golden.js --write` šią suvestinę perrašo (`tools/golden-summary.js`); atskirų pokyčių priežastys – lentelėje žemiau.
+Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
 
 Auksiniai vaizdai (`tests/golden/*.json`) įrašyti iš paskelbtos versijos 1797234659-3031 (commit ff227dd). Kiekvienas tyčinis sąmatos, kiekio ar ploto pokytis įrašomas čia ir po to `node tests/golden.js --write`.

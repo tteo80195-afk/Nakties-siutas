@@ -264,8 +264,7 @@
     const isl = ctx.items.find((it) => /^kit-island/.test(it.cat) || (it.kg === r.id && it.kr === 'i'));
     ctx.hadIsland = !!isl;
     ctx.islandAt = isl ? [isl.x, isl.y] : null;
-    // Modulis A (R-KIT-SINK-DRAIN): drėgnos patalpos (nuotekų stovo vieta) – plautuvė planuojama arčiau jų
-    ctx.wet = p.rooms.filter((q) => q.id !== r.id && ['bath', 'wc', 'laundry'].includes(q.type) && q.pts && q.pts.length >= 3);
+
     return ctx;
   }
 
@@ -485,7 +484,6 @@
           const t = tri(S, H, T);
           if (!t.ok) continue;
           cost += S.wd != null ? S.wd * 10 : winAny ? 150 : 0;
-          if (ctx.wet && ctx.wet.length) { const sp = R[S.ri].pt((S.a + 6) * 5); cost += 0.03 * Math.min(...ctx.wet.map((q) => (G.inPoly(sp, q.pts) ? 0 : Math.min(...q.pts.map((a, i) => G.proj(a, q.pts[(i + 1) % q.pts.length], sp).d))))); }
           cost += Math.abs(t.sum - 560) * 0.08;
           if (hr === S.ri && (side > 0) !== (ha > S.a)) cost += 25; // indaplovė ne tarp plautuvės ir kaitlentės
           if (T.comp.length < 2) cost += 12;

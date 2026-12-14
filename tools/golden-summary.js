@@ -44,13 +44,14 @@ async function main() {
   const shAvg = shares.length ? (shares.reduce((s, v) => s + v, 0) / shares.length) * 100 : null;
   const rng = both.length ? [Math.min(...both.map((r) => ((r.now - r.was) / r.was) * 100)), Math.max(...both.map((r) => ((r.now - r.was) / r.was) * 100))] : [0, 0];
   const lines = [A,
-    `## Suma nuo E0 (bazė ${BASE} → dabartiniai tests/golden, atnaujinta ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC)`, '',
+    `## Suma nuo E0 (bazė – paskelbta versija ff227dd, jos auksiniai vaizdai ${BASE} → dabartiniai tests/golden/*.json)`, '',
+    `Sugeneruota ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC komanda \`node tools/golden-summary.js\` (ją kviečia ir \`node tests/golden.js --write\`); ar blokas atnaujintas, tikrina \`tests/bc-perziura.js\`.`, '',
     `Visų ${both.length} šablonų sumų suma: ${eur(W)} → ${eur(Nw)} € (**${pct(tot)}**; šablonų pokytis ${pct(rng[0])} … ${pct(rng[1])}).` +
       (shAvg != null ? ` Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai ${shAvg.toFixed(1).replace('.', ',')} %.` : '') +
       (tot > 3 ? ' **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**' : ''), '',
     '| Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |', '|---|---:|---:|---:|---:|',
     ...rows.map((r) => `| ${r.id} | ${r.was == null ? '–' : eur(r.was)} | ${eur(r.now)} | ${r.was == null ? 'naujas' : pct(((r.now - r.was) / r.was) * 100)} | ${typeof sh[r.id] === 'number' ? (sh[r.id] * 100).toFixed(1).replace('.', ',') + ' %' : '–'} |`),
-    '', 'Kiekvienas `node tests/golden.js --write` šią suvestinę perrašo (`tools/golden-summary.js`); atskirų pokyčių priežastys – lentelėje žemiau.', Z];
+    '', 'Atskirų pokyčių priežastys – lentelėje žemiau.', Z];
   let doc = fs.readFileSync(DOC, 'utf8');
   const block = lines.join('\n');
   if (doc.includes(A) && doc.includes(Z)) doc = doc.slice(0, doc.indexOf(A)) + block + doc.slice(doc.indexOf(Z) + Z.length);

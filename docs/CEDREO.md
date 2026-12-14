@@ -417,7 +417,7 @@ Kainų pokalbis per ChatGPT rado T42–T75 (dar tikrinama, ar tikri). Pavojingia
 
 ### B/C peržiūros būsena (E3, 2026-12-14 12:40 UTC)
 
-Šaltinis – ARCHITEKTURA-v2 „Architektūros peržiūra“ (09:35–12:16 įrašai). Uždaryti anksčiau: A1, A2, B1–B8, B12. Šiame raunde E3 ištaisė B10, C4, C5 ir regresijos testu patvirtino ankstesnių B / C radinių būseną (`tests/bc-perziura.js`, 11/11). Procesiniai radiniai (B9, B11, B13, C1, C3, C6) – koordinatoriaus darbo tvarka, kodo pakeitimo nereikia.
+Šaltinis – ARCHITEKTURA-v2 „Architektūros peržiūra“ (09:35–12:16 įrašai). Uždaryti anksčiau: A1, A2, B1–B8, B12. Šiame raunde E3 ištaisė B10, C4, C5, papildomai A3, ir regresijos testu patvirtino ankstesnių B / C radinių būseną (`tests/bc-perziura.js`, 13/13). Procesiniai radiniai (B9, B11, B13, C1, C3, C6) – koordinatoriaus darbo tvarka, kodo pakeitimo nereikia.
 
 | Radinys | Kas | Būsena | Commit | Testas |
 |---|---|---|---|---|
@@ -444,5 +444,6 @@ Kainų pokalbis per ChatGPT rado T42–T75 (dar tikrinama, ar tikri). Pavojingia
 | **C4** golden-changes laikas | commit'o laikas, ne „~“ | **ištaisyta (E3)**: 11:04 (663ccc1), 11:50 (e930319); taisyklė lentelės viršuje | koordinatorius | `bc-perziura.js` |
 | **C5** price-summary UI kelias | atidarytam projektui nebekviečiamas A.simModel / simOpts | **ištaisyta (E3)**: core/price-summary.js model() – tik p ir est | koordinatorius | `bc-perziura.js` (atidarytas = neatidarytas, p.schedule nekuriamas) |
 | C6 WIP commit'ai | etapo pabaigos commit'as be WIP su priėmimo rezultatais | procesas – koordinatorius | – | – |
+| **A3** (A lygis, papildomai) „Suma nuo E0“ | golden-changes.md viršuje 29 šablonų suvestinė: E0 (ff227dd / fda8512) → dabar, %, preliminarių kainų dalis, įspėjimas > 3 % | **ištaisyta (E3)**: `tools/golden-summary.js`, kviečia `tests/golden.js --write`; dabar +6,44 % (šablonai +1,88…+9,73 %), est dalis ~7,3 % | koordinatorius | `bc-perziura.js` (blokas = dabartiniai tests/golden) |
 
 Publikavimo taisyklė (B13): prieš `publish` – `npm test` EXIT 0 ant to paties commit'o; šiame faile įrašomi versijos numeris ir to commit'o hash; jei po publikavimo rastas A lygio radinys – perpublikuoti iš pirmo žalio commit'o.

@@ -41,3 +41,27 @@
 
 ![Medžiagų parinkiklis](medziagos-e7-parinkiklis.png)
 - **EN:** 12 parinkiklio užrašų įrašyti į `app/js/i18n-en.js` ranka, tuo pačiu formatu. `tools/i18n-extract.js` perrašytų visą failą (−1693 / +3189 eilučių), todėl nenaudotas. `tests/materials.js` tikrina EN parinkiklį.
+
+## Apdaila: parduotuvės prekės APD-* (3 dalis)
+- **Įrašai.** 23 S5 eilutės (`data/catalog/kat-papildymas.json`, lapas „Apdaila“) tapo pilnais `MAT-APD-*` įrašais `data/materials/legacy/apdaila.json` (`node tools/materials-gen.js`):
+  - 6 akmens masės plytelės, 3 laminatai, 3 viniliai, 1 sienų plytelė, 7 dažai, 3 tapetai;
+  - `legacyId` = KAT id (N.MAT per `kat-import.js`);
+  - tikras dydis iš lentelės: plytelė w×d, siūlė 2 mm (prielaida); lenta – plotis d × ilgis w;
+  - lizdas (floor / wall.in; lubų dažai – ceiling + wall.in);
+  - CC0 rinkinys pagal tipą: plytelės – Tiles107, laminatas / vinilas – WoodFloor051 (pagal lentos plotį), tapetai – naujas ambientCG **Wallpaper001A** (CC0, įrašytas `docs/licencijos.md`); dažai – procedūrinė (kaip MAT-PAINT-*);
+  - spalva – HEX iš lentelės;
+  - `shop`: kaina ir vienetas, intervalas, lojalumo kaina, pakuotė (m², dėžė, rulonas, l → m²), šaltinis, data, būsena („TODO-patikrinti“ rodoma kaip „prielaida – tikslinama“).
+  - Sąmatos €/m² = PriceBook (KAT kodas: lentelės kaina + darbas).
+- **Parinkiklis.** Ženkliukas **„parduotuvė“**, šaltinio domenas ir pakuotė kortelėje; paaiškinime – parduotuvės kaina, lojalumo kaina, pakuotė, šaltinis ir data.
+- **Dokumento lentelė (36 eil.).** Visos medžiagos turi PBR žemėlapį ir tikrą mastelį:
+  - kilimas (anksčiau be PBR) – procedūrinis;
+  - skalūnas ir fibrocementas – procedūrinis plytelių generatorius su rašto dydžiu ir siūle; tas pats ir visiems FAS-04 fibrocemento fasadams;
+  - dažai, GK lubos, epoksidas, kilimas, žvyras – `pbr.realSize` = procedūrinės tekstūros pakartojimas, kurį skaito `a-pbr.js`;
+  - falcai – žingsnis iš rašto (500 mm).
+- **Testai:**
+  - `materials.node.js`: APD 23/23, dokumento lentelė 36/36;
+  - `materials.js`: 3D rinkinys ir pakartojimas 58/58 (pavyzdinės + APD), dokumento lentelė 3D PBR + mastelis 36/36, parduotuvės grindų kortelių 12;
+  - `ren-mastelis.js`: MAT-APD-P02 1198×598 → 1197,9×597,9 / 1197,8×597,5 mm, MAT-APD-G01 188 → 188,1 / 187,8 mm;
+  - golden 29/29.
+
+![Parduotuvės apdaila parinkiklyje](medziagos-e7-parduotuve.png)

@@ -3,6 +3,7 @@
 //  B10  tests/etalonai.js: žinomas radinys be savininko – naujas nukrypimas; žinomų skaičius > tests/etalonai/known-max.json – krenta;
 //       visi esami known turi owner; ataskaitoje – 10 didžiausių pagal € poveikį.
 //  C4   docs/golden-changes.md: laikas – commit'o laikas, ne „~“.
+//  A3   docs/golden-changes.md suvestinė „Suma nuo E0“ (tools/golden-summary.js) atitinka dabartinius tests/golden/*.json.
 //  B (09:35) / C (10:20): N.Core.money (viena valiutos funkcija), p.supports schemoje, N.Core.Price = N.Price.
 // Naudojimas: node tests/bc-perziura.js   (serveris listen(0); etalonų paleidiklis – vaikinis procesas su laikinais moduliais)
 const { chromium } = require('playwright');
@@ -23,6 +24,16 @@ function staticChecks() {
   const gc = fs.readFileSync(path.join(ROOT, 'docs/golden-changes.md'), 'utf8');
   const approx = gc.split('\n').filter((l) => /^\|\s*\d{4}-\d{2}-\d{2}\s*~/.test(l));
   chk(!approx.length, `golden-changes.md: eilučių su apytiksliu laiku („~“) – ${approx.length}`);
+  // A3: suvestinė „Suma nuo E0“ – blokas yra ir atitinka dabartinius auksinius vaizdus (perrašius vaizdus – node tools/golden-summary.js)
+  const A0 = gc.indexOf('<!-- SUMA-NUO-E0:pradžia -->'), Z0 = gc.indexOf('<!-- SUMA-NUO-E0:pabaiga -->');
+  const blk = A0 >= 0 && Z0 > A0 ? gc.slice(A0, Z0) : '';
+  const GD = path.join(ROOT, 'tests/golden'), gids = fs.readdirSync(GD).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
+  const num = (t) => +String(t).replace(/[\s\u00a0]/g, '').replace(',', '.');
+  const rowsA3 = {}; blk.split('\n').forEach((l) => { const m = /^\| ([a-z0-9-]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$/.exec(l); if (m && m[1] !== 'Šablonas') rowsA3[m[1]] = { was: m[2].trim(), now: num(m[3]), d: m[4].trim(), sh: m[5].trim() }; });
+  const stale = gids.filter((id) => !rowsA3[id] || Math.abs(rowsA3[id].now - Math.round(JSON.parse(fs.readFileSync(path.join(GD, id + '.json'), 'utf8')).total)) > 1);
+  chk(blk && /node tools\/golden-summary\.js/.test(blk) && /Suma nuo E0/.test(blk) && !stale.length && gids.every((id) => /%$/.test(rowsA3[id].sh)),
+    `golden-changes.md „Suma nuo E0“: ${Object.keys(rowsA3).length} šablonų, „Dabar“ = tests/golden suma, est dalis, komanda antraštėje ${stale.length ? 'PASENĘ: ' + stale.join(', ') : ''}`);
+  chk(/pakilo daugiau nei 3 %/.test(blk) === (num((/\*\*([+−][\d,]+) %\*\*/.exec(blk) || [])[1] ? (/\*\*([+−][\d,]+) %\*\*/.exec(blk)[1]).replace('−', '-') : 0) > 3), 'įspėjimas rodomas tada ir tik tada, kai bendra suma nuo E0 pakilo > 3 %');
   const EDIR = path.join(ROOT, 'tests/etalonai');
   const mods = fs.readdirSync(EDIR).filter((f) => f.endsWith('.js') && !f.startsWith('_')).map((f) => require(path.join(EDIR, f)));
   const known = mods.flatMap((m) => m.checks.filter((c) => c.known).map((c) => ({ m: m.id, k: c.k, known: c.known, owner: c.owner })));
