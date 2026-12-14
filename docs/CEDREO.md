@@ -157,3 +157,24 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
   - T5 – valiuta (tavo sprendimas, žr. „Ryte savininkui“).
 - Balai: 2 sritis buvo sumažinta 10 → 9, po T13 ir T14 vėl 10. 12 sritis buvo sumažinta iki 9, dabar vėl 10 (T8, T9 su testais). 5 sritis 9 → 10: 360° panoramos ir virtuali ekskursija (`panorama.md`). Video kokybė „Aukšta“ (8 mėginiai, AO) baigta.
 - Sumos: Mes 227 / Cedreo 117. Publikuota versija 1797210224-bf48, commit 52403bd (šaka naktis-cedreo).
+
+### 02:35 – 7 ataskaita
+- Publikuota versija 1797215527-22f7 iš commit 95c2196 (šaka naktis-cedreo). Visa patikra šiai versijai: EXIT 0 – 29 šablonai be klaidų, normos 60/60, A++ 53/53, STR auditas 16/16, energija = rankinis, PP paketas 5/5, virtuvė, virtuvė → inžinerija 38/38, simuliacija 34/34, radiniai T1–T20, vaikščiojimas 0,73 %.
+- Nauja nuo 01:00:
+  - A++ pagal kainų pokalbio algoritmą: Kers > 1 privaloma, mėnesinis metodas, Henv, šablonams 3 kW saulės elektrinė;
+  - statybos leidimo paketas (PP, T7) pagal STR 1.04.04 8 priedą su kontroliniu sąrašu;
+  - virtuvės planuotojas (5 formos, moduliai, kaina, 3D) ir inžineriniai taškai moduliams;
+  - inžinerija: 0 kolizijų visuose 29 šablonuose (T11), aiškus „Generuoti“ mygtukas (SCN-09);
+  - statybų simuliacija 2: etapai, sezoniškumas, 12 rizikų, P50/P90;
+  - renderiai: triukšmo šalinimas ir matavimai, 6 sritis 7 → 8;
+  - STR aprėpties auditas ir 3 naujos taisyklės (lango apsauga, durų aukštis, garažo vartai).
+- Testavimo radiniai: liko tik T5 (valiuta, savininko sprendimas).
+- Sumos: Mes 228 / Cedreo 117. Cedreo dar lenkia tik 6 srityje (renderiai 8/9) – C1 dirba su nakties kokybe.
+- Dabar dirba:
+  - A – PP antras ratas (ašys, vertikalus planas, altitudė fasaduose), virtuvės išklotinės;
+  - B – visi testai su laisvu prievadu;
+  - C1 – naktis ir interjeras 16 mėginių;
+  - C2 – žodynas (86 terminai) ir pirmo paleidimo gidas;
+  - D – SCN-08/10, laiptų turėklai;
+  - E – medinės perdangos kolizijos, palėpės ortakiai, STR 2.09.02 vėdinimas;
+  - F – EN kalbos užstrigimas, xlsx etapai, greitai džiūstantis sluoksnis.

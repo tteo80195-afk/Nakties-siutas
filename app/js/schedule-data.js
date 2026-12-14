@@ -962,6 +962,10 @@
    },
    "waitAfterDays": null,
    "paymentShare": 6,
+   "paymentShareCheck": {
+    "status": "TODO-patikrinti",
+    "note": "Mūro vidaus apdaila 6 %, o karkaso (K10) – 17 %: atrodo per maža; laukiama kainų patvirtinimo. Kol kas paliekama kaip tyrime."
+   },
    "estStages": [
     "interior",
     "furniture"
@@ -1604,6 +1608,26 @@
    "default": true,
    "source": "TODO-patikrinti",
    "sourceNote": "R10 (prielaida); kaina – sąmatos eilutė PAR-02"
+  },
+  {
+   "id": "quickscreed",
+   "name_i18n_key": "Greitai džiūstantis išlyginamasis sluoksnis",
+   "effect_i18n_key": "Lyginamasis sluoksnis paruoštas dangai per ~2 sav., nepriklausomai nuo storio",
+   "price": {
+    "kind": "perM2",
+    "value": 5,
+    "stages": [
+     "K09",
+     "M09"
+    ]
+   },
+   "dryDays": {
+    "value": 14,
+    "source": "TODO-patikrinti"
+   },
+   "default": false,
+   "source": "TODO-patikrinti",
+   "sourceNote": "kaina (~5 €/m² priedų ir greito mišinio) ir džiūvimo laikas – prielaida; tikrinti pagal gamintojų duomenis"
   },
   {
    "id": "fence",

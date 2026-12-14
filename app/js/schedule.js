@@ -252,7 +252,12 @@
       let wait = null;
       const w = s.waitAfterDays;
       if (w && !(w.onlyIf === 'plaster' && !plaster)) {
-        if (w.kind === 'screed') { const d = screedDays(screedCm, D); wait = { min: d, mode: d, max: d, indoor: true, kind: 'screed' }; }
+        if (w.kind === 'screed') {
+          let d = screedDays(screedCm, D);
+          const qs = D.mitigations.find((m) => m.id === 'quickscreed');
+          if (mit.quickscreed && qs && qs.dryDays) d = Math.min(d, qs.dryDays.value); // greitai džiūstantis mišinys
+          wait = { min: d, mode: d, max: d, indoor: true, kind: 'screed' };
+        }
         else wait = { min: w.min, mode: w.mode, max: w.max, indoor: !!w.indoor, kind: w.kind };
       }
       const fs = s.fieldSources || {};
@@ -304,6 +309,7 @@
       if (pr.kind === 'pctStage') { const s = find(pr.stages || []); return s ? (pr.value / 100) * s.mapped : 0; }
       if (pr.kind === 'estimateLine') return geologyCost;
       if (pr.kind === 'perHeatDayM2') return pr.value * area; // per dieną
+      if (pr.kind === 'perM2') return find(pr.stages || []) ? pr.value * area : 0; // tik jei etapas yra (pvz. be lyginamojo sluoksnio – 0)
       if (pr.kind === 'pctStageWhenUsed') return null; // priklauso nuo grafiko
       return 0;
     };
@@ -313,6 +319,7 @@
     if (mit.earlyorder) attach('earlyorder', find(['K04', 'M06']), mitCost.earlyorder);
     if (mit.prebuy) attach('prebuy', first, mitCost.prebuy);
     if (mit.fence) attach('fence', first, mitCost.fence);
+    if (mit.quickscreed && M.quickscreed) attach('quickscreed', find(M.quickscreed.price.stages || []), mitCost.quickscreed);
     if (mit.n50mid) {
       const s = find(M.n50mid.attachTo || []);
       if (s && !(s.src.optionalMitigation === 'n50mid' && s.notInEst)) attach('n50mid', s, mitCost.n50mid);
@@ -491,6 +498,7 @@
     let cost = evCost;
     for (let i = 0; i < n; i++) cost += S[i].base + extra[i];
     const res = { finish, cost };
+    if (o.keep) { res.stc = stc; res.fin = fin; }
     if (o.detail) {
       res.cal = cal;
       res.notice = noticeEnd;
@@ -509,18 +517,34 @@
 
   const quant = (arr, p) => arr[Math.min(arr.length - 1, Math.max(0, Math.ceil(p * arr.length) - 1))];
   /** Monte Karlo: n scenarijų su PERT trukmėmis, ±3 °C mėnesių nuokrypiu ir rizikomis R1–R12. */
-  function monteCarlo(ctx, startMs, n = 500, seed = 1) {
+  /** opt.stages – ir kiekvieno etapo pradžios / pabaigos P50, P90 (kalendorinės dienos). */
+  function monteCarlo(ctx, startMs, n = 500, seed = 1, opt = {}) {
     const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
     const cal = calendar(startMs);
     const r = rng(seed >>> 0);
     const F = new Float64Array(n), C = new Float64Array(n);
-    for (let k = 0; k < n; k++) { const x = run(ctx, startMs, { cal, r, risks: true, noise: true, sample: true }); F[k] = x.finish; C[k] = x.cost; }
+    const ns = ctx.stages.length;
+    const SS = opt.stages ? ctx.stages.map(() => new Int32Array(n)) : null, SF = opt.stages ? ctx.stages.map(() => new Int32Array(n)) : null;
+    for (let k = 0; k < n; k++) {
+      const x = run(ctx, startMs, { cal, r, risks: true, noise: true, sample: true, keep: !!SS });
+      F[k] = x.finish; C[k] = x.cost;
+      if (SS) for (let i = 0; i < ns; i++) { SS[i][k] = x.stc[i]; SF[i][k] = x.fin[i]; }
+    }
     F.sort(); C.sort();
     const sd = new Date(cal.start);
     const dateOf = (c) => new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() + c).getTime();
     const pt = (p) => { const c = quant(F, p); return { cal: c, wd: cal.wd[Math.min(H, c)], date: dateOf(c), cost: quant(C, p) }; };
     const ms = (typeof performance !== 'undefined' ? performance : Date).now() - t0;
-    return { n, p10: pt(0.1), p50: pt(0.5), p90: pt(0.9), min: F[0], max: F[n - 1], meanCost: C.reduce((a, x) => a + x, 0) / n, ms };
+    let stages = null;
+    if (SS) {
+      stages = ctx.stages.map((s, i) => {
+        SS[i].sort(); SF[i].sort();
+        const q = (a, p) => quant(a, p);
+        return { id: s.id, name: s.name, start50: q(SS[i], 0.5), finish50: q(SF[i], 0.5), finish90: q(SF[i], 0.9), date: (c) => dateOf(c) };
+      });
+      stages.forEach((s) => { s.start50Date = dateOf(s.start50); s.finish50Date = dateOf(s.finish50); s.finish90Date = dateOf(s.finish90); s.wd50 = cal.wd[Math.min(H, s.finish50)] - cal.wd[Math.min(H, s.start50)]; delete s.date; });
+    }
+    return { n, p10: pt(0.1), p50: pt(0.5), p90: pt(0.9), min: F[0], max: F[n - 1], meanCost: C.reduce((a, x) => a + x, 0) / n, ms, stages };
   }
 
   /** Programos simuliacijai: vienas scenarijus (su rizikomis, jei events) → sim objektas (darbo dienomis). */

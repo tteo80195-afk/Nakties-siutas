@@ -52,6 +52,9 @@ function dataChecks() {
   json.stages.forEach((s) => keys.push(s.name_i18n_key)); json.risks.forEach((r) => keys.push(r.name_i18n_key)); json.mitigations.forEach((m) => keys.push(m.name_i18n_key, m.effect_i18n_key));
   const noEn = [...new Set(keys)].filter((k) => !en[k]);
   chk(!noEn.length, `EN vertimai: ${new Set(keys).size} tekstų, be vertimo ${noEn.length} ${noEn.slice(0, 5).join(' | ')}`);
+  const m11 = json.stages.find((s) => s.id === 'M11'), qsd = json.mitigations.find((m) => m.id === 'quickscreed');
+  chk(m11.paymentShare === 6 && m11.paymentShareCheck && m11.paymentShareCheck.status === 'TODO-patikrinti', 'M11 mokėjimo dalis 6 % palikta, pažymėta TODO-patikrinti (laukiama kainų patvirtinimo)');
+  chk(qsd && !qsd.default && qsd.source === 'TODO-patikrinti' && qsd.dryDays.source === 'TODO-patikrinti' && json.seasonRules.screed.defaultCm.value === 5, 'greitai džiūstantis sluoksnis: priemonė (numatytai išjungta), kaina ir džiūvimas – prielaida; numatytasis storis 5 cm');
   const todo = JSON.stringify(json).match(/TODO-patikrinti/g).length;
   console.log(`  (prielaidų žymių TODO-patikrinti: ${todo})`);
   return { todo };
@@ -146,6 +149,21 @@ function dataChecks() {
     const p3 = JSON.parse(JSON.stringify(p)); p3.exterior.structure = 'SIE-02';
     const cF = S.prepare(p2, e), cM = S.prepare(p3, e), c260 = S.prepare(p, e, { area: 260 });
     out.sys = { frame: cF.system + ':' + cF.stages[0].id, masonry: cM.system + ':' + cM.stages[0].id, scale260: c260.scale, scale130: S.prepare(p, e, { area: 130 }).scale, k10_260: c260.stages.find((s) => s.id === 'M11').dur.mode };
+    // greitai džiūstantis sluoksnis: džiūvimas ≤ 14 d., pabaiga ne vėlesnė, kaina + 5 T/m²
+    out.qs = ['frame', 'masonry'].map((system) => {
+      const a = S.prepare(p, e, { system }), b2 = S.prepare(p, e, { system, mit: { quickscreed: true } });
+      const sid = system === 'frame' ? 'K09' : 'M09';
+      const res = [];
+      for (let m = 0; m < 12; m++) res.push([S.run(a, m0(m), {}).finish, S.run(b2, m0(m), {}).finish]);
+      return { system, cm: a.screedCm, waitA: a.stages.find((s) => s.id === sid).wait.mode, waitB: b2.stages.find((s) => s.id === sid).wait.mode, never: res.every(([x, y]) => y <= x), gain: Math.round(res.reduce((acc, [x, y]) => acc + x - y, 0) / 12), dCost: Math.round(b2.stages.reduce((acc, s) => acc + s.base, 0) - a.stages.reduce((acc, s) => acc + s.base, 0)), expect: Math.round(5 * a.area) };
+    });
+    // xlsx „Etapai“: 2 modelis (P50 / P90), senas – atsarginis
+    const sheetTxt = () => new TextDecoder().decode(N.XLSX.build(p)); // ZIP be glaudinimo – XML matomas tekste
+    const x2 = sheetTxt();
+    const sdx = N.SCHEDULE_DATA; N.SCHEDULE_DATA = null;
+    let x1 = '';
+    try { x1 = sheetTxt(); } finally { N.SCHEDULE_DATA = sdx; }
+    out.xlsx = { m2: /Pabaiga \(P90\)/.test(x2) && /Monte Karlo: 500 scenarijų/.test(x2) && /M01|K01/.test(x2), old: /Darbo dienos be švenčių/.test(x1) && !/Pabaiga \(P90\)/.test(x1), stored: /Pabaiga \(P50\)/.test(x2) };
     // g) senas API nepakeistas
     const pl = S.plan(e.stages, m0(3), { events: true, seed: 'x' });
     const g = S.gantt({ startDate: m0(3), stages: pl.stages }, null), cf = S.cash({ startDate: m0(3), stages: pl.stages });
@@ -170,6 +188,8 @@ function dataChecks() {
   P.mc.forEach((m) => console.log(`    ${m.system} ${m.m + 1} mėn.: P50 ${m.p50} d. / ${m.c50} T, P90 ${m.p90} d. / ${m.c90} T; ${m.med} ms (maks. ${m.max})`));
   chk(P.pay.every((x) => Math.abs(x.pct - 100) < 0.01 && Math.abs(x.shares - 100) < 1e-9), 'mokėjimai: sąmatos dalis etapuose = 100 % (' + P.pay.map((x) => `${x.system} ${x.pct.toFixed(3)} %, + ne sąmatoje ${x.extraNotInEst} T`).join('; ') + ')');
   chk(P.sys.frame === 'frame:K01' && P.sys.masonry === 'masonry:M01', 'etapų rinkinys pagal sienas: SIE-04 → K, SIE-02 → M');
+  chk(P.qs.every((q) => q.cm === 5 && q.waitA === 42 && q.waitB === 14 && q.never && q.gain > 0 && q.dCost === q.expect), 'greitai džiūstantis sluoksnis (5 cm): ' + P.qs.map((q) => `${q.system} džiūsta ${q.waitA} → ${q.waitB} d., pabaiga vid. ${q.gain} kal. d. anksčiau, niekada ne vėliau, +${q.dCost} T`).join('; '));
+  chk(P.xlsx.m2 && P.xlsx.old, `Excel „Etapai“: 2 modelis su P50 / P90 datomis; be duomenų – senas modelis`);
   chk(Math.abs(P.sys.scale130 - 1) < 1e-9 && Math.abs(P.sys.scale260 - Math.pow(2, 0.8)) < 1e-9, `ploto mastelis (260/130)^0,8 = ${P.sys.scale260.toFixed(3)}; M11 ${P.sys.k10_260.toFixed(1)} d.d.`);
   chk(P.legacy.shape && P.legacy.gantt && P.legacy.cash && P.legacy.n > 5 && P.legacy.sumCost > 0, `senas API plan/gantt/cash veikia (${P.legacy.n} etapai, ${P.legacy.total} d.d.)`);
   chk(P.season.coldStarts === 0 && P.season.m02month >= 4 && P.season.m02month <= 5, `lapkritį be priemonių pamatai pradedami tik ${P.season.m02month} mėn. (dienos vidurkis ≥ +5 °C)`);
@@ -180,7 +200,7 @@ function dataChecks() {
   await pg.waitForTimeout(1000);
   const ui1 = await pg.evaluate(() => ({ mc: !!document.querySelector('.simmc'), p50: (document.querySelector('.mc-p50') || {}).textContent, p90: (document.querySelector('.mc-p90') || {}).textContent, ms: +(document.querySelector('.simmc') || { dataset: {} }).dataset.mcMs, mits: document.querySelectorAll('[data-simmit]').length, prl: document.querySelectorAll('.prl').length, gantt: !!document.querySelector('svg.gantt.gantt2'), cash: !!document.querySelector('svg.cash'), screed: document.querySelectorAll('[data-simscreed]').length }));
   chk(ui1.mc && ui1.p50 && ui1.p90, `P50 ${ui1.p50}, P90 ${ui1.p90} (skydelyje MC ${ui1.ms} ms)`);
-  chk(ui1.mits === 11 && ui1.prl > 5, `priemonių jungikliai su kaina: ${ui1.mits}; pilkų žymių „prielaida“: ${ui1.prl}`);
+  chk(ui1.mits === 12 && ui1.prl > 5, `priemonių jungikliai su kaina: ${ui1.mits}; pilkų žymių „prielaida“: ${ui1.prl}`);
   chk(ui1.gantt && ui1.cash, 'Ganto diagrama ir mokėjimai pagal mėnesius rodomi');
   await pg.screenshot({ path: path.join(OUT, 'simuliacija.png') });
   // lapkritis be priemonių → įjungus žiemos priemones P50 ne vėlesnis

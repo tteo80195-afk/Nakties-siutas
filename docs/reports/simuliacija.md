@@ -91,10 +91,18 @@ tvora 5 → 1 %, rezervinė brigada ×0,5), tarpinio n50 kaina, vidaus temperat�
 
 ## Ką turi nuspręsti savininkas
 
-1. **Lyginamojo sluoksnio džiūvimas kritiniame kelyje.** 5 cm = 6 sav. laukimo prieš vidaus apdailą, todėl karkasas balandį baigiamas per ~6,3 mėn. (deterministiškai), o ne „~95–105 d.d.“ kaip tyrimo suvestinėje. Jei suvestinė teisinga, reikia greitai džiūstančio mišinio parinkties arba mažesnio numatytojo storio.
-2. **Mūro vidaus apdailos dalis 6 %** (karkaso – 17 %) atrodo per maža; patikrinti mokėjimo dalis M08/M11.
+1. **Lyginamojo sluoksnio džiūvimas kritiniame kelyje.** 5 cm = 6 sav. laukimo prieš vidaus apdailą, todėl karkasas balandį baigiamas per ~6,3 mėn. (deterministiškai), o ne „~95–105 d.d.“ kaip tyrimo suvestinėje. Numatytasis storis paliktas 5 cm; pridėta priemonė „Greitai džiūstantis išlyginamasis sluoksnis“ (žr. žemiau).
+2. **Mūro vidaus apdailos dalis 6 %** (karkaso – 17 %) palikta, bet duomenyse pažymėta `paymentShareCheck: TODO-patikrinti` – laukiama kainų patvirtinimo.
 3. **Etapų be sąmatos kaina (paymentShare × suma).** K12 0,5 %, M13 1 % (~1 900 T) ir tarpinis n50 0,5 % (~940 T) – tikriausiai brangiau nei rinkoje; gal geriau fiksuotos kainos.
 4. **R6 (ESO) poveikis** modeliuotas kaip +20–40 kal. d. prieš galutinį etapą ir generatorius 300–600 T – patvirtinti.
 5. **Laikinas stogas** mažina R1 tik stogo / karkaso etapuose (K03, M05), ne aplinkos darbams – tyrimo lentelėje to nebuvo.
 6. **Lietuvos statybos kainų indeksas** (VDA) – dreifas 0,3 %/mėn. paimtas iš kaimynų indeksų.
-7. `xlsx.js` „Etapai“ lapas tebenaudoja seną modelį; galima perjungti į `N.Schedule.simulate`.
+
+## Papildymai (2 etapas)
+
+- **Greitai džiūstantis išlyginamasis sluoksnis** – nauja priemonė (`quickscreed`, numatytai išjungta): džiūvimas ≤ 14 d. nepriklausomai nuo storio, kaina 5 T/m² (prielaida, `TODO-patikrinti`). Numatytasis storis – 5 cm. „Šeimos namui“ (129 m²): 42 → 14 d., pabaiga vid. 23–26 kal. d. anksčiau, +644 T; niekada ne vėliau (12 mėn. × 2 sistemos).
+- **Excel „Etapai“** (`app/js/xlsx.js`) – 2 modelis: kiekvieno etapo pradžia ir pabaiga P50, pabaiga P90 (Monte Karlo 500 scenarijų su skydelio pradžios mėnesiu ir priemonėmis), etapo kaina, visos statybos P50 / P90 data ir kaina, pasirinktos priemonės. Senas modelis – tik atsarginis (kai nėra `N.SCHEDULE_DATA`). `monteCarlo(ctx, start, n, seed, { stages: true })` grąžina etapų P50 / P90.
+- **M11** – `paymentShareCheck: TODO-patikrinti`.
+- **EN įkėlimas** – `tests/i18n-en-ikelimas.js`: EN kalba, 3 šablonai (seimos-100, barn-90, kubas-160) × 5 skiltys, įkėlimo laikai, 0 klaidų, užstrigimo aptikimas (60 s). `app/js/i18n.js` vertėjas dabar rašo tik pasikeitusią reikšmę ir atsimena, ką įrašė (tapatūs vertimai „m²“ → „m²“ ar vertimas su raktu nebesukelia naujų mutacijų). Pastaba: anksčiau matytas EN užstrigimas dabar neatsikartoja nei su senu, nei su nauju `i18n.js`; ilgiausias „stabtelėjimas“ – pirmo šablono atidarymas (6–8 s ilga užduotis: 3D šešėliuoklių kompiliavimas ir tekstūros su swiftshader), toks pat ir LT kalba – todėl testas spaudžia per DOM ir laukia iki 60 s.
+
+Testai po papildymų: `tests/simuliacija.js` 38/38, `tests/i18n-en-ikelimas.js` 6/6.

@@ -334,6 +334,7 @@
       "seasonRule": { "type": "wet-indoor" },
       "waitAfterDays": null,
       "paymentShare": 6,
+      "paymentShareCheck": { "status": "TODO-patikrinti", "note": "Mūro vidaus apdaila 6 %, o karkaso (K10) – 17 %: atrodo per maža; laukiama kainų patvirtinimo. Kol kas paliekama kaip tyrime." },
       "estStages": ["interior", "furniture"], "view3d": ["interior", "furniture"],
       "source": "prielaida",
       "fieldSources": { "durationWorkdays": "TODO-patikrinti", "paymentShare": "TODO-patikrinti", "seasonRule": "Sika, Murator (≥ +5 °C); drėgmė ≤ 2,0 % CM – Quick-Step" },
@@ -497,6 +498,7 @@
     { "id": "supervisor", "name_i18n_key": "Techninis prižiūrėtojas", "effect_i18n_key": "Meistrų klaidų tikimybė perpus mažesnė", "price": { "kind": "pctTotal", "value": 1.5 }, "default": false, "source": "TODO-patikrinti", "sourceNote": "R8 (prielaida)" },
     { "id": "crew", "name_i18n_key": "Rezervinė brigada", "effect_i18n_key": "Brigados neatvykimo tikimybė perpus mažesnė", "price": { "kind": "pctLabour", "value": 10 }, "default": false, "source": "TODO-patikrinti", "sourceNote": "R9 (+10 % darbo – prielaida)" },
     { "id": "geology", "name_i18n_key": "Geologiniai tyrimai", "effect_i18n_key": "Silpno grunto rizika 25 % → 10 %", "price": { "kind": "estimateLine", "line": "PAR-02" }, "default": true, "source": "TODO-patikrinti", "sourceNote": "R10 (prielaida); kaina – sąmatos eilutė PAR-02" },
+    { "id": "quickscreed", "name_i18n_key": "Greitai džiūstantis išlyginamasis sluoksnis", "effect_i18n_key": "Lyginamasis sluoksnis paruoštas dangai per ~2 sav., nepriklausomai nuo storio", "price": { "kind": "perM2", "value": 5, "stages": ["K09", "M09"] }, "dryDays": { "value": 14, "source": "TODO-patikrinti" }, "default": false, "source": "TODO-patikrinti", "sourceNote": "kaina (~5 €/m² priedų ir greito mišinio) ir džiūvimo laikas – prielaida; tikrinti pagal gamintojų duomenis" },
     { "id": "fence", "name_i18n_key": "Tvora ir kamera aikštelėje", "effect_i18n_key": "Vagystės tikimybė 5 % → 1 %", "price": { "kind": "eur", "value": 400 }, "default": false, "source": "TODO-patikrinti", "sourceNote": "R12 (prielaida)" }
   ]
 }

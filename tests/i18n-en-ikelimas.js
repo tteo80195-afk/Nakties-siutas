@@ -17,6 +17,7 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
 const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('UŽSTRIGO: ' + what + ' > ' + ms + ' ms')), ms))]);
 const TPL = ['seimos-100', 'barn-90', 'kubas-160'];
 const STEPS = ['plan', 'finish', 'ext', 'cost', 'build'];
+const HANG = 60000; // ilgiau – laikome, kad puslapis užstrigo
 
 (async () => {
   await new Promise((r) => srv.listen(PORT, () => { PORT = srv.address().port; r(); }));
@@ -29,24 +30,24 @@ const STEPS = ['plan', 'finish', 'ext', 'cost', 'build'];
   const res = { loads: [] };
   try {
     const t0 = Date.now();
-    await pg.goto(`http://localhost:${PORT}/`, { timeout: 30000 });
+    await pg.goto(`http://localhost:${PORT}/`, { timeout: HANG });
     const loadMs = Date.now() - t0;
-    await pg.waitForSelector('[data-tpl]', { timeout: 15000 });
-    const st = await within(pg.evaluate(() => ({ lang: N.LANG, dict: Object.keys((N.I18N && N.I18N.en) || {}).length, dcl: Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd), load: Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd), html: document.documentElement.lang })), 5000, 'pradžios ekranas');
+    await pg.waitForSelector('[data-tpl]', { timeout: HANG });
+    const st = await within(pg.evaluate(() => ({ lang: N.LANG, dict: Object.keys((N.I18N && N.I18N.en) || {}).length, dcl: Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd), load: Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd), html: document.documentElement.lang })), HANG, 'pradžios ekranas');
     res.loads.push({ what: 'pradžia', loadMs, ...st });
     chk(st.lang === 'en' && st.html === 'en' && st.dict > 100, `EN įkelta: žodyne ${st.dict} tekstų, DOMContentLoaded ${st.dcl} ms, load ${st.load} ms (goto ${loadMs} ms)`);
     for (const id of TPL) {
-      await within(pg.evaluate(() => document.getElementById('home').click()), 5000, 'pradžios ekranas');
+      await within(pg.evaluate(() => document.getElementById('home').click()), HANG, 'pradžios ekranas');
       await pg.waitForTimeout(400);
       const t1 = Date.now();
-      await pg.click(`[data-tpl="${id}"]`, { timeout: 10000 });
-      await within(pg.waitForFunction(() => N.App.p && document.getElementById('start').hidden, null, { timeout: 15000 }), 20000, 'šablonas ' + id);
+      // spaudžiame per DOM: Playwright click laukia kadrų, o pirmas 3D atvaizdavimas su swiftshader užima kelias sekundes (ir LT kalba)
+      await within(pg.evaluate((t) => document.querySelector(`[data-tpl="${t}"]`).click(), id), HANG, 'šablono paspaudimas ' + id);
+      await within(pg.waitForFunction(() => N.App.p && document.getElementById('start').hidden, null, { timeout: HANG, polling: 200 }), HANG + 5000, 'šablonas ' + id);
       const openMs = Date.now() - t1;
       const steps = [];
       for (const s of STEPS) {
         const t2 = Date.now();
-        await pg.click(`#steps li[data-step="${s}"]`, { timeout: 10000 });
-        const r = await within(pg.evaluate(() => ({ len: document.getElementById('pb').textContent.length, html: document.getElementById('pb').innerHTML.length })), 8000, `${id} → ${s}`);
+        const r = await within(pg.evaluate((st) => { document.querySelector(`#steps li[data-step="${st}"]`).click(); return { len: document.getElementById('pb').textContent.length }; }, s), HANG, `${id} → ${s}`);
         steps.push(`${s} ${Date.now() - t2} ms`);
         if (!(r.len > 20)) chk(false, `${id} → ${s}: tuščias skydelis`);
       }
@@ -54,7 +55,7 @@ const STEPS = ['plan', 'finish', 'ext', 'cost', 'build'];
       const tr = await within(pg.evaluate(() => {
         const txt = document.body.innerText;
         return { start: /Start construction/.test(txt), steps: [...document.querySelectorAll('#steps li')].map((li) => li.textContent.trim()).join(' | ') };
-      }), 5000, id + ' vertimas');
+      }), HANG, id + ' vertimas');
       res.loads.push({ what: id, openMs, steps });
       chk(tr.start, `${id}: atidarytas per ${openMs} ms, skiltys ${steps.join(', ')}; „Statyba“ išversta (Start construction); juosta: ${tr.steps}`);
     }
@@ -74,7 +75,7 @@ const STEPS = ['plan', 'finish', 'ext', 'cost', 'build'];
       const out = { n: after, n2: n, txt0, txt: el.textContent };
       el.remove();
       return out;
-    }), 5000, 'mutacijų ciklas');
+    }), HANG, 'mutacijų ciklas');
     chk(loop.n < 20 && loop.n2 < 20 && /Pause/.test(loop.txt0) && /Continue/.test(loop.txt), `tapatūs vertimai ciklo nesukelia (${loop.n} / ${loop.n2} mutacijos); „${loop.txt0}“, pakeitus tekstą – „${loop.txt}“`);
   } catch (e) {
     chk(false, e.message);

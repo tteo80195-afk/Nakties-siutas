@@ -5211,7 +5211,9 @@
         const iters = (ov && ov.iters) || (walk ? (spp < 48 ? 7 : spp < 96 ? 5 : 4) : spp >= 48 ? 4 : 5);
         mRe.uniforms.edgeBlur.value = walk ? 1 : Math.min(1, Math.max(0, (64 - spp) / 32));
         const sig0 = (ov && ov.sig) || Math.max(2, 4 * Math.sqrt(8 / Math.max(1, spp)));
-        const grow = (ov && ov.grow) || 1;
+        // interjere su labai mažai mėginių (< 24) didesniais žingsniais leidžiama didesnė šviesumo riba – lieka mažiau žemo dažnio dėmių
+        // (matuota: 16 spp −0,3 dB PSNR, bet SSIM +0,004 ir vizualiai lygiau)
+        const grow = (ov && ov.grow) || (walk && spp < 24 ? 1.25 : 1);
         const sc = r.getScissorTest();
         r.setScissorTest(false);
         mDemod.uniforms.tColor.value = src;

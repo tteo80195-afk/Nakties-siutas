@@ -104,7 +104,8 @@
     // lyginamasis sluoksnis
     const cm = ctx.screedCm;
     h += `<div class="f"><span>${t('Grindų lyginamasis sluoksnis')}</span><div class="chips">${[0, 4, 5, 6, 8].map((v) => `<button class="btn sm${cm === v ? ' pri' : ''}" data-simscreed="${v}">${v ? v + ' cm' : t('nėra')}</button>`).join('')}</div></div>`;
-    h += `<p class="mu">${cm > 0 ? t('Džiūsta ~{w} sav. (1 sav./cm iki 4 cm, storesnis – dvigubai), kol drėgmė ≤ 2,0 % CM.', { w: N.fmtN(S.screedDays(cm, D) / 7, 0) }) : t('Be lyginamojo sluoksnio (pvz. medinės grindys ant polių).')}${o.screedCm == null ? ' ' + PRL() : ''}</p>`;
+    const qs = ctx.mit.quickscreed && cm > 0;
+    h += `<p class="mu">${cm > 0 ? t('Džiūsta ~{w} sav. (1 sav./cm iki 4 cm, storesnis – dvigubai), kol drėgmė ≤ 2,0 % CM.', { w: N.fmtN(S.screedDays(cm, D) / 7, 0) }) : t('Be lyginamojo sluoksnio (pvz. medinės grindys ant polių).')}${qs ? ' ' + t('Su greitai džiūstančiu mišiniu – ~{w} sav.', { w: N.fmtN(Math.min(S.screedDays(cm, D), (D.mitigations.find((m) => m.id === 'quickscreed').dryDays || {}).value || 14) / 7, 0) }) : ''}${o.screedCm == null || qs ? ' ' + PRL() : ''}</p>`;
 
     h += `<h3>${t('Grafikas')}</h3>${S.gantt(plan, null)}<p class="mu glg"><span><i class="lg-b"></i>${t('darbai')}</span> <span><i class="lg-i"></i>${t('laukia (šalta, brigada, tiekėjas)')}</span> <span><i class="lg-q"></i>${t('kietėja, džiūsta')}</span> <span><i class="lg-w"></i>${t('žiema')}</span></p>`;
     h += `<h3>${t('Mokėjimai pagal mėnesius')}</h3>${cf.svg}<p class="mu">${t('Daugiausia teks mokėti {m} – {v}.', { m: cf.maxLabel, v: T(cf.max) })}</p>`;

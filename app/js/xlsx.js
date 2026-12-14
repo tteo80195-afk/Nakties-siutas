@@ -142,23 +142,51 @@
     Q.push([]);
     Q.push(['Kiekiai apytiksliai, su atsarga atraižoms.']);
 
-    // Etapai (grafikas)
-    const E = [['Nr.', 'Etapas', 'Pradžia', 'Pabaiga', 'Darbo dienos', 'Suma, €'].map((v) => ({ v, s: 1 }))];
+    // Etapai (grafikas): 2 modelis – Monte Karlo P50 / P90 datos (N.Schedule.monteCarlo); senas modelis – tik atsarginis
+    const E = [];
+    let eCols = [6, 30, 13, 13, 13, 14];
     try {
-      const t0 = Date.now();
-      const plan = N.Schedule.plan(est.stages, t0, { events: false });
-      const f = (wd) => new Date(N.Schedule.wdDate(t0, wd)).toLocaleDateString(N.LOCALE);
-      plan.stages.forEach((st, i) => E.push([i + 1, st.name || stageName(st.key), f(st.start), f(st.end), { v: st.days, s: 4 }, { v: st.cost, s: 2 }]));
-      E.push(['', { v: 'Iš viso', s: 6 }, '', '', { f: `SUM(E2:E${E.length})`, s: 6 }, { f: `SUM(F2:F${E.length})`, s: 3 }]);
+      const S2 = N.Schedule;
+      if (!(S2 && S2.prepare && N.SCHEDULE_DATA)) throw new Error('nėra 2 modelio');
+      const A = N.App && N.App.p === p ? N.App : null;
+      const t0 = A && A.simStartDate ? A.simStartDate() : new Date(new Date().setHours(0, 0, 0, 0)).getTime();
+      const o = A && A.simOpts ? A.simOpts() : { mit: {}, screedCm: null };
+      const ctx = S2.prepare(p, est, { mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm });
+      const plan = S2.simulate(p, est, t0, { ctx, events: false });
+      const mc = S2.monteCarlo(ctx, t0, 500, 1 + (Math.floor(t0 / 864e5) % 9973), { stages: true });
+      const d = (ms) => new Date(ms).toLocaleDateString(N.LOCALE);
+      const cost = {};
+      plan.stages.forEach((s) => { cost[s.key] = s.cost; });
+      E.push(['Nr.', 'Kodas', 'Etapas', 'Pradžia (P50)', 'Pabaiga (P50)', 'Pabaiga (P90)', 'Trukmė, d. d. (P50)', 'Suma, €'].map((v) => ({ v, s: 1 })));
+      mc.stages.slice().sort((a, b) => a.start50 - b.start50).forEach((s, i) => E.push([i + 1, s.id, s.name, d(s.start50Date), d(s.finish50Date), d(s.finish90Date), { v: s.wd50, s: 4 }, { v: Math.round(cost[s.id] || 0), s: 2 }]));
+      const n = E.length;
+      E.push(['', '', { v: 'Iš viso', s: 6 }, '', d(mc.p50.date), d(mc.p90.date), '', { f: `SUM(H2:H${n})`, s: 3 }]);
       E.push([]);
-      E.push(['', 'Darbo dienos be švenčių; žiemą lauko darbai lėtesni (×1,4).']);
-    } catch (e) { E.push(['', 'Grafiko sudaryti nepavyko']); }
+      E.push(['', '', `Pradžia ${d(t0)}. ${ctx.system === 'frame' ? 'Karkasinis' : 'Mūrinis'} namas, ${Math.round(ctx.area)} m². Monte Karlo: ${mc.n} scenarijų (PERT trukmės, oras ±3 °C, rizikos R1–R12).`]);
+      E.push(['', '', `Visa kaina: P50 ${Math.round(mc.p50.cost)} €, P90 ${Math.round(mc.p90.cost)} € (sąmata + sertifikatai, priemonės, žiemos darbai, kainų kilimas, rizikos).`]);
+      const on = N.SCHEDULE_DATA.mitigations.filter((m) => ctx.mit[m.id]).map((m) => m.name_i18n_key.toLowerCase());
+      E.push(['', '', 'Pasirinktos priemonės: ' + (on.join(', ') || 'nėra') + `. Lyginamasis sluoksnis: ${ctx.screedCm ? ctx.screedCm + ' cm' : 'nėra'}.`]);
+      E.push(['', '', 'Suma – deterministinio grafiko etapo kaina; datos – kiekvieno etapo P50 / P90 per visus scenarijus. Prielaidos: data/schedule/lt-vienbutis.json (TODO-patikrinti).']);
+      eCols = [6, 8, 46, 14, 14, 14, 12, 14];
+    } catch (e2) {
+      E.length = 0;
+      E.push(['Nr.', 'Etapas', 'Pradžia', 'Pabaiga', 'Darbo dienos', 'Suma, €'].map((v) => ({ v, s: 1 })));
+      try {
+        const t0 = Date.now();
+        const plan = N.Schedule.plan(est.stages, t0, { events: false });
+        const f = (wd) => new Date(N.Schedule.wdDate(t0, wd)).toLocaleDateString(N.LOCALE);
+        plan.stages.forEach((st, i) => E.push([i + 1, st.name || stageName(st.key), f(st.start), f(st.end), { v: st.days, s: 4 }, { v: st.cost, s: 2 }]));
+        E.push(['', { v: 'Iš viso', s: 6 }, '', '', { f: `SUM(E2:E${E.length})`, s: 6 }, { f: `SUM(F2:F${E.length})`, s: 3 }]);
+        E.push([]);
+        E.push(['', 'Darbo dienos be švenčių; žiemą lauko darbai lėtesni (×1,4).']);
+      } catch (e) { E.push(['', 'Grafiko sudaryti nepavyko']); }
+    }
 
     const sheets = [
       ['Santrauka', sheetXML(R, [34, 18, 10], 0)],
       ['Sąmata', sheetXML(S, Pro ? [22, 10, 46, 10, 7, 13, 13, 13, 11, 15, 16] : [22, 10, 46, 10, 7, 13, 13, 13, 11, 15], 1)],
       ['Kiekiai', sheetXML(Q, [24, 42, 10, 7, 26, 24], 1)],
-      ['Etapai', sheetXML(E, [6, 30, 13, 13, 13, 14], 1)],
+      ['Etapai', sheetXML(E, eCols, 1)],
     ];
     const files = [
       ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

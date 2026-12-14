@@ -1605,6 +1605,100 @@
     }
     return out;
   }
+  /** Pastogėje – laisvas tarpas virš horizontalių (sąvarų) lubų iki šlaito apdailos, cm (≤ 0 – tarpo nėra). */
+  const atticVoid = (p, AI, q) => { const u = N.Attic.under(p, q[0], q[1]); return isFinite(u) ? u - AI.g - AI.H - 3 : -1; };
+  /** Pastogės ortakiai virš sąvarų lubų: maršrutas 10 cm tinkleliu ten, kur tarpas iki šlaito ≥ need (pertvaros ten nekliudo);
+   *  žemiau – tik jei kitaip neįmanoma (12× brangiau). Posūkis – 4 langeliai. Medis auginamas nuo šaltinio; grąžina atkarpas
+   *  [{ pts, keys, q, main }] nuo šaltinio tolyn, kur srautas pastovus. */
+  function atticTree(C, li, src, tgs, need, used) {
+    const p = C.p, AI = N.Attic.info(p), ST = 10;
+    const rooms = indoor(p, li);
+    const iw = ((N.levelGeom(p, li) || {}).walls || []).filter((w) => !w.ext);
+    const all = []; rooms.forEach((r) => r.pts.forEach((v) => all.push(v)));
+    const bb = G.bbox(all);
+    const nx = Math.ceil(bb.w / ST) + 1, ny = Math.ceil(bb.h / ST) + 1, N4 = nx * ny;
+    const X = (c) => bb.x0 + (c % nx) * ST, Y = (c) => bb.y0 + Math.floor(c / nx) * ST;
+    const cost = new Float32Array(N4);
+    for (let c = 0; c < N4; c++) {
+      const q = [X(c), Y(c)];
+      const inside = rooms.some((r) => G.inPoly(q, r.pts)) || iw.some((w) => G.proj(w.a, w.b, q).d <= w.t / 2 + 1);
+      cost[c] = !inside ? Infinity : atticVoid(p, AI, q) >= need ? 1 : 12;
+    }
+    // kitos sistemos (tiekiamo / šalinamo oro) ortakiai – šalia jų brangiau, kad trasos eitų lygiagrečiai ≥ 20 cm, o ne viena virš kitos
+    // kirsti kitą trasą galima tik ten, kur virš lubų telpa abu ortakiai vienas virš kito (tarpas ≥ 2·need), išskyrus prie šaltinio
+    if (used && used.size) used.forEach((q) => { const i0 = Math.round((q[0] - bb.x0) / ST), j0 = Math.round((q[1] - bb.y0) / ST); for (let j = j0 - 2; j <= j0 + 2; j++) for (let i = i0 - 2; i <= i0 + 2; i++) { if (i < 0 || j < 0 || i >= nx || j >= ny) continue; const c = j * nx + i; if (!isFinite(cost[c])) continue; const dd = Math.abs(i - i0) + Math.abs(j - j0); if (dd === 0 && atticVoid(p, AI, [X(c), Y(c)]) < 2 * need + 4 && G.dist([X(c), Y(c)], src) > 40) cost[c] = Infinity; else cost[c] += dd <= 1 ? 4 : 1.5; } });
+    const cellOf = (q) => {
+      let best = -1, bd = Infinity;
+      const i0 = Math.round((q[0] - bb.x0) / ST), j0 = Math.round((q[1] - bb.y0) / ST);
+      for (let r = 0; r <= 6 && best < 0; r++) for (let j = j0 - r; j <= j0 + r; j++) for (let i = i0 - r; i <= i0 + r; i++) {
+        if (i < 0 || j < 0 || i >= nx || j >= ny) continue;
+        const c = j * nx + i; if (!isFinite(cost[c])) continue;
+        const d = Math.hypot(X(c) - q[0], Y(c) - q[1]); if (d < bd) { bd = d; best = c; }
+      }
+      return best;
+    };
+    const s0 = cellOf(src);
+    if (s0 < 0) return [];
+    const par = new Map([[s0, -1]]), tree = new Set([s0]);
+    const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], TURN = 4;
+    const order = tgs.map((t) => ({ t, c: cellOf(t.pt) })).filter((x) => x.c >= 0).sort((a, b) => G.dist(a.t.pt, src) - G.dist(b.t.pt, src));
+    order.forEach(({ c: tc }) => {
+      if (tree.has(tc)) return;
+      // Dijkstra nuo tikslo iki artimiausio medžio langelio (būsena – langelis × kryptis)
+      const dist = new Float32Array(N4 * 4).fill(Infinity), prev = new Int32Array(N4 * 4).fill(-1);
+      const H = [];
+      const push = (k, d) => { H.push([d, k]); let i = H.length - 1; while (i > 0) { const pi = (i - 1) >> 1; if (H[pi][0] <= H[i][0]) break; [H[pi], H[i]] = [H[i], H[pi]]; i = pi; } };
+      const pop = () => { const top = H[0], last = H.pop(); if (H.length) { H[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < H.length && H[l][0] < H[m][0]) m = l; if (r < H.length && H[r][0] < H[m][0]) m = r; if (m === i) break; [H[m], H[i]] = [H[i], H[m]]; i = m; } } return top; };
+      for (let d = 0; d < 4; d++) { dist[tc * 4 + d] = 0; push(tc * 4 + d, 0); }
+      let hit = -1;
+      while (H.length) {
+        const [dd, k] = pop();
+        if (dd > dist[k]) continue;
+        const c = k >> 2, dir = k & 3;
+        if (tree.has(c)) { hit = k; break; }
+        const i = c % nx, j = Math.floor(c / nx);
+        for (let nd = 0; nd < 4; nd++) {
+          const ii = i + DX[nd], jj = j + DY[nd];
+          if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) continue;
+          const c2 = jj * nx + ii; if (!isFinite(cost[c2])) continue;
+          const w = dd + (cost[c] + cost[c2]) / 2 + (nd !== dir ? TURN : 0) - (tree.has(c2) ? 0.5 : 0);
+          const k2 = c2 * 4 + nd;
+          if (w < dist[k2]) { dist[k2] = w; prev[k2] = k; push(k2, w); }
+        }
+      }
+      if (hit < 0) return;
+      // kelias: medžio langelis ← … ← tikslas; tėvai rodo į šaltinį
+      let k = hit, nxt = hit >> 2;
+      for (k = prev[k]; k >= 0; k = prev[k]) { const c = k >> 2; if (!par.has(c)) par.set(c, nxt); tree.add(c); nxt = c; }
+    });
+    // srautai ir aptarnaujami tikslai kiekvienam langeliui
+    const flow = new Map(), keysOf = new Map(), kids = new Map();
+    order.forEach(({ t, c }) => { for (let x = c; x >= 0 && par.has(x); x = par.get(x)) { flow.set(x, (flow.get(x) || 0) + (t.q || 0)); if (!keysOf.has(x)) keysOf.set(x, []); keysOf.get(x).push(t.key); } });
+    par.forEach((pp, c) => { if (pp >= 0) { if (!kids.has(pp)) kids.set(pp, []); kids.get(pp).push(c); } });
+    const tAt = new Map(order.map((x) => [x.c, x.t]));
+    const out = [];
+    const walk = (start, first) => {
+      (kids.get(start) || []).forEach((c0) => {
+        const chain = [start, c0];
+        let c = c0;
+        while ((kids.get(c) || []).length === 1 && !tAt.has(c) && flow.get(kids.get(c)[0]) === flow.get(c)) { c = kids.get(c)[0]; chain.push(c); }
+        let pts = chain.map((x) => [X(x), Y(x)]);
+        if (first) pts[0] = [src[0], src[1]];
+        if (tAt.has(c)) { const tp = tAt.get(c).pt; if (G.dist(tp, pts[pts.length - 1]) > 0.5) pts.push([tp[0], tp[1]]); }
+        // tiesūs ruožai: įstrižą jungtį su tikslu ar šaltiniu paverčiame L
+        const orto = [pts[0]];
+        for (let i = 1; i < pts.length; i++) { const a = orto[orto.length - 1], b = pts[i]; if (Math.abs(a[0] - b[0]) > 0.5 && Math.abs(a[1] - b[1]) > 0.5) orto.push([b[0], a[1]]); orto.push(b); }
+        const simp = [orto[0]];
+        for (let i = 1; i < orto.length - 1; i++) { const a = simp[simp.length - 1], b = orto[i], d = orto[i + 1]; if ((Math.abs(a[0] - b[0]) < 0.5 && Math.abs(b[0] - d[0]) < 0.5) || (Math.abs(a[1] - b[1]) < 0.5 && Math.abs(b[1] - d[1]) < 0.5) || G.dist(a, b) < 0.5) continue; simp.push(b); }
+        simp.push(orto[orto.length - 1]);
+        out.push({ pts: simp.map((v) => [r1(v[0]), r1(v[1])]), keys: (keysOf.get(c0) || []).slice(), q: flow.get(c0) || 0, main: first });
+        walk(c, false);
+      });
+    };
+    walk(s0, true);
+    if (used) tree.forEach((c) => used.add([X(c), Y(c)]));
+    return out;
+  }
   function genVent(C, unit, plumbItems) {
     const { p, L, U } = C;
     // stovai ir vandentiekio stovai – vertikalūs vamzdžiai, kurių šachtos ir difuzoriai neturi liesti (3D kolizijos)
@@ -1683,13 +1777,16 @@
     // lubų koordinavimas: difuzorius patraukiame nuo katalogo lubinių šviestuvų (≥ 30 cm) ir dūmų detektorių (≥ 50 cm)
     const fixedCeil = p.items.map((it) => { const c = N.ITEMS[it.cat] || {}; return c.price === 'ELE-04' && c.ceiling ? { it, need: Eng.CEIL_RULES.lightDiff + 8 } : it.cat === 'smoke' ? { it, need: Eng.CEIL_RULES.detDiff + 8 } : null; }).filter(Boolean);
     const placed = [];
+    // pastogė: ortakiai – virš sąvarų lubų, todėl difuzorius dedame ten, kur virš lubų yra tarpas ortakiui (ne po šlaitu)
+    const AI = N.Attic && N.Attic.info(p), AL = AI && C.levels.includes(AI.li) ? AI.li : null, ATT_NEED = 18;
+    const attOk = (li, pt) => li !== AL || atticVoid(p, AI, pt) >= ATT_NEED;
     const dodge = (d, xy) => {
       const R = d.R;
       const fx = fixedCeil.filter((f) => f.it.level === R.li && G.inPoly([f.it.x, f.it.y], R.r.pts));
       const wd = (pt) => Math.min(...R.edges.map((e) => G.proj(e.a, e.b, pt).d - e.t / 2));
-      const ok = (pt) => G.inPoly(pt, R.r.pts) && wd(pt) >= 25 && fx.every((f) => G.dist(pt, [f.it.x, f.it.y]) >= f.need) && placed.every((q) => q.level !== R.li || G.dist(pt, [q.x, q.y]) >= 40) && farPipe(pt, 35);
-      if (!fx.some((f) => G.dist(xy, [f.it.x, f.it.y]) < f.need - 8) && farPipe(xy, 30)) return xy;
-      for (let rad = 10; rad <= 200; rad += 10) for (let a = 0; a < 16; a++) { const pt = [xy[0] + Math.cos((a * Math.PI) / 8) * rad, xy[1] + Math.sin((a * Math.PI) / 8) * rad]; if (ok(pt)) return pt; }
+      const ok = (pt) => G.inPoly(pt, R.r.pts) && wd(pt) >= 25 && attOk(R.li, pt) && fx.every((f) => G.dist(pt, [f.it.x, f.it.y]) >= f.need) && placed.every((q) => q.level !== R.li || G.dist(pt, [q.x, q.y]) >= 40) && farPipe(pt, 35);
+      if (!fx.some((f) => G.dist(xy, [f.it.x, f.it.y]) < f.need - 8) && farPipe(xy, 30) && attOk(R.li, xy)) return xy;
+      for (let rad = 10; rad <= (R.li === AL ? 400 : 200); rad += 10) for (let a = 0; a < 16; a++) { const pt = [xy[0] + Math.cos((a * Math.PI) / 8) * rad, xy[1] + Math.sin((a * Math.PI) / 8) * rad]; if (ok(pt)) return pt; }
       return xy;
     };
     diff.forEach((d) => {
@@ -1709,12 +1806,18 @@
       const span = C.levels.filter((li) => li >= lo && li <= hi);
       const inside = (li, q) => insideStrict(C, li, q);
       let best = null;
-      cand.forEach((q) => { if (!span.every((li) => inside(li, q)) || !farPipe(q, 45) || !farLine(q, 35)) return; const d = G.dist(q, unit.pt); if (!best || d < best.d) best = { q, d }; });
+      // per pastogę šachta turi išeiti virš sąvarų lubų (ten eina ortakiai), todėl kampai po šlaitu – tik jei kitų nėra
+      cand.forEach((q) => { if (!span.every((li) => inside(li, q)) || !farPipe(q, 45) || !farLine(q, 35)) return; const d = G.dist(q, unit.pt) + (span.includes(AL) && atticVoid(p, AI, q) < ATT_NEED + 10 ? 5000 : 0); if (!best || d < best.d) best = { q, d }; });
+      if (span.includes(AL) && (!best || best.d >= 5000)) {
+        // pastogėje nėra tinkamo kampo – šachta prie vidinės sienos ten, kur virš lubų yra tarpas
+        L[AL].rooms.forEach((R) => R.edges.filter((e) => !e.ext).forEach((e) => { for (let s2 = 25; s2 <= e.len - 25; s2 += 20) { const q = ePt(e, s2, 15); if (!span.every((li) => inside(li, q)) || !farPipe(q, 45) || !farLine(q, 35) || atticVoid(p, AI, q) < ATT_NEED + 10) continue; const d = G.dist(q, unit.pt) + 1000; if (!best || d < best.d) best = { q, d }; } }));
+      }
       return best ? best.q : null;
     };
     const upS = pickShaft(others.filter((li) => li > unit.li));
     const dnS = pickShaft(others.filter((li) => li < unit.li));
-    let shaftV = 0;
+    let shaftV = 0, atticAbove = null;
+    const attUsed = new Set();
     // ortakių atkarpos slėgio skaičiavimui: srautas, skersmuo, ilgis, posūkiai ir kuriuos difuzorius aptarnauja
     const DU = Eng.VENT_DUCT, segs = [];
     const seg = (t, li, q, main, pts, keys, o = {}) => { const d = ductD(q, main); segs.push(Object.assign({ t, li, q, d, len: polyLen(pts) / 100, bends: Math.max(0, pts.length - 2), keys }, o)); return d; };
@@ -1729,6 +1832,15 @@
         if (isU && upS) tg.push({ key: 'up', pt: upS, q: flow((l) => l > li, t) });
         if (isU && dnS) tg.push({ key: 'dn', pt: dnS, q: flow((l) => l < li, t) });
         if (!tg.length) return;
+        if (li === AL) {
+          const ET = atticTree(C, li, isU ? unit.pt : srcPt, tg, ATT_NEED, attUsed);
+          if (ET.length) {
+            ET.forEach((E) => raw.push({ t, d: seg(t, li, E.q, E.main || E.keys.length > 1 || E.keys.some((k) => k === 'up' || k === 'dn'), E.pts, E.keys), level: li, pts: E.pts }));
+            if (!isU) { const f2 = tg.reduce((s2, x) => s2 + x.q, 0); seg(t, li, f2, true, [], [], { shaft: li, len: Math.abs(L[li].z - L[unit.li].z) / 100 }); }
+            atticAbove = li;
+            return;
+          }
+        }
         const gr = buildGraph(L[li].g, [{ key: 'src', pt: srcPt }, ...tg]);
         const T0 = routeTree(gr, 'src', tg);
         T0.edges.forEach((E) => {
@@ -1768,7 +1880,8 @@
     if (Math.abs(sup - ext) > 0.15 * design) notes.push('Tiekiamo ir šalinamo oro kiekiai skiriasi – įrenginys subalansuos srautus, persiskirstymui palikite tarpus po durimis.');
     const lines = fixOutside(C, pruneSpurs(mergeLines(raw), items.filter((q) => ['sup', 'ext', 'unit', 'vshaft', 'airin', 'airout'].includes(q.t))), ['sup', 'ext']);
     const bal = balSum(BAL, { recup: true, unitSize, design, ach, press, segs });
-    return { items: items.concat(lines), sum: { recup: true, sup, ext, design, ach, unitSize, shaftV: Math.round(shaftV), diffusers: items.filter((q) => q.t === 'sup' || q.t === 'ext').length, unitRoom: unit.R.r.name || unit.R.T.name, bal }, notes };
+    if (atticAbove != null) notes.push('Pastogėje ortakiai vedami virš horizontalių (sąvarų) lubų, kur iki šlaito yra ne mažiau kaip ' + ATT_NEED + ' cm; difuzoriai – horizontaliose lubose. Jei virš lubų šalta pastogė, ortakius šiltinti.');
+    return { items: items.concat(lines), sum: { recup: true, sup, ext, design, ach, unitSize, atticAbove: atticAbove != null ? atticAbove : undefined, shaftV: Math.round(shaftV), diffusers: items.filter((q) => q.t === 'sup' || q.t === 'ext').length, unitRoom: unit.R.r.name || unit.R.T.name, bal }, notes };
   }
 
   /* ================= ŠILDYMAS ================= */
@@ -2496,6 +2609,25 @@
   Eng.TNAME = TNAME;
   const LINECOL = { cold: COL.cold, hot: COL.hot, sewer: COL.sewer, sup: COL.sup, ext: COL.ext, fresh: COL.sup, exh: COL.ext, heat: COL.heat };
 
+  /** 3D trasų derinimo apėjimai plane: ortakio linijos id → suderintos XY polilinijos (be vertikalių; apvadai žemyn plane nesimato).
+   *  null – suderinta geometrija šiam modelio variantui dar neskaičiuota. */
+  function routedXY(p, d) {
+    const ck = d && mepCache.get(d);
+    if (!ck || ck.rev !== (p._rev || 0) || ck.slab !== (p.exterior || {}).slabType) return null;
+    if (ck.xy) return ck.xy;
+    const m = new Map();
+    ck.v.segs.forEach((sg) => {
+      if (!sg.duct || sg.conn || sg.vert || sg.shaft || !sg.id) return;
+      const a = [sg.a[0], sg.a[1]], b = [sg.b[0], sg.b[1]];
+      if (G.dist(a, b) < 0.3) return;
+      if (!m.has(sg.id)) m.set(sg.id, [[a]]);
+      const L = m.get(sg.id), cur = L[L.length - 1], last = cur[cur.length - 1];
+      if (G.dist(last, a) > 0.5) L.push([a, b]); else cur.push(b);
+    });
+    ck.xy = m;
+    return m;
+  }
+  Eng.routedXY = routedXY;
   Eng.drawSVG = (p, li, layers, o = {}) => {
     const d = o.data || Eng.view(p);
     if (!d) return '';
@@ -2586,9 +2718,17 @@
     /* vėdinimas */
     if (layers.vent) {
       const V = on(d.vent);
+      // ortakiai – kaip suderinti 3D (su apėjimais aplink stovus); PDF skaičiuoja iš karto, plane – kai tik geometrija paruošta
+      if (o.routed) Eng.mep3d(p, d);
+      const RX = o.routed || !d._transient ? routedXY(p, d) : null;
+      if (!RX && o.interactive && !d._transient && V.some((q) => q.k === 'ln') && typeof setTimeout !== 'undefined') {
+        clearTimeout(Eng._rxT);
+        Eng._rxT = setTimeout(() => { try { Eng.mep3d(p, d); if (routedXY(p, d) && N.App && N.App.p === p && N.App.plan) N.App.plan.render(); } catch (e) { /* plane lieka tiesios linijos */ } }, 500);
+      }
       V.filter((q) => q.k === 'ln').forEach((l) => {
         const dash = l.t === 'fresh' || l.t === 'exh' ? `${px(6)} ${px(3)}` : '';
-        out += pl(l.pts, LINECOL[l.t], px(l.d >= 160 ? 3.2 : 2.1), dash);
+        const rp = RX && RX.get(l.id);
+        (rp && rp.length ? rp : [l.pts]).forEach((pts) => (out += pl(pts, LINECOL[l.t], px(l.d >= 160 ? 3.2 : 2.1), dash)));
       });
       V.filter((q) => q.k === 'pt').forEach((q) => {
         if (q.t === 'sup' || q.t === 'ext') {
@@ -3297,11 +3437,12 @@
     if (iv.length) zLow = Math.min(z, ...iv.map((x) => x.z));
     const ns = Math.max(1, Math.ceil(tot / 4));
     for (let pass = 0; pass < 5 && tot > 0; pass++) {
-      const need = [];
+      const need = [], byCeil = [];
       for (let k = 0; k <= ns; k++) {
         const s = (k * tot) / ns, q = at(s), zz = zAt(s);
         let nd = Infinity;
-        if (o.ceil) { const c = o.ceil(q); if (zz + r > c + 0.01) nd = Math.min(nd, c - r - M); }
+        let ndC = Infinity;
+        if (o.ceil) { const c = o.ceil(q); if (zz + r > c + 0.01) ndC = c - r - M; }
         (o.pins || []).forEach((pn) => { if (G.dist(q, pn.q) <= r + 3 && zz > pn.z + 0.5) nd = Math.min(nd, pn.z); });
         Hn.forEach((h) => {
           if (skip(q, h)) return;
@@ -3312,25 +3453,27 @@
           if (zo - h.r >= z + r + MZ.clear || zo + h.r <= Math.min(zz, zLow) - r - MZ.clear) return;
           nd = Math.min(nd, zo - h.r - r - MZ.clear - M);
         });
-        need.push(nd);
+        byCeil.push(ndC < Infinity && !(nd < Infinity));
+        need.push(Math.min(nd, ndC));
       }
       if (need.every((v) => v === Infinity)) break;
       const add = [];
       let k = 0;
       while (k <= ns) {
         if (need[k] === Infinity) { k++; continue; }
-        let k1 = k, zz = need[k];
-        while (k1 + 1 <= ns && need[k1 + 1] !== Infinity) { k1++; zz = Math.min(zz, need[k1]); }
+        let k1 = k, zz = need[k], cOnly = byCeil[k];
+        while (k1 + 1 <= ns && need[k1 + 1] !== Infinity) { k1++; zz = Math.min(zz, need[k1]); cOnly = cOnly && byCeil[k1]; }
         const ext = o.ceil && !Hn.length ? 0 : r + 2;
-        add.push({ a: Math.max(0, (k * tot) / ns - ext - tot / ns), b: Math.min(tot, (k1 * tot) / ns + ext + tot / ns), z: zz });
+        add.push({ a: Math.max(0, (k * tot) / ns - ext - tot / ns), b: Math.min(tot, (k1 * tot) / ns + ext + tot / ns), z: zz, c: cOnly });
         k = k1 + 1;
       }
       // sujungiami persidengiantys
       iv = iv.concat(add).sort((x, y) => x.a - y.a);
       const mg = [];
-      iv.forEach((x) => { const m = mg[mg.length - 1]; if (m && x.a <= m.b + 2 * r) { m.b = Math.max(m.b, x.b); m.z = Math.min(m.z, x.z); } else mg.push(Object.assign({}, x)); });
+      iv.forEach((x) => { const m = mg[mg.length - 1]; if (m && x.a <= m.b + 2 * r) { m.b = Math.max(m.b, x.b); m.z = Math.min(m.z, x.z); m.c = m.c && x.c; } else mg.push(Object.assign({}, x)); });
       iv = mg;
-      zLow = Math.min(z, ...iv.map((x) => x.z));
+      // žemiausias apvadas po kliūtimi (nuleidimai po nuožulniomis lubomis nesiskaito – kitur trasa lieka aukštai)
+      zLow = Math.min(z, ...iv.filter((x) => !x.c).map((x) => x.z));
     }
     // 3D taškai
     const br = new Set([0, tot]);
@@ -3474,10 +3617,13 @@
     const VL = lns(d.vent);
     const unit = (d.vent || []).find((q) => q.t === 'unit');
     const band = (li, r) => LV[li].z0 + LV[li].H - r;
+    const ATTA = d.sum && d.sum.vent && d.sum.vent.atticAbove; // pastogės ortakiai virš sąvarų lubų
+    const aboveZ = (li, r, t) => LV[li].z0 + LV[li].H + 3 + r + (t === 'sup' || t === 'fresh' ? 15 : 0); // tiekiamas – aukščiau, šalinamas – ant lubų: susikirtimai be apvadų (kur tarpas mažesnis, nuleidžia ceil)
     VL.forEach((l) => {
       const L = LV[l.level]; if (!L) return;
-      const r = (l.d || 125) / 20, z = band(l.level, r);
-      dPaths.push({ s: l.t, r, z, pts: l.pts, id: l.id, li: l.level });
+      const above = ATTA != null && l.level === ATTA;
+      const r = (l.d || 125) / 20, z = above ? aboveZ(l.level, r, l.t) : band(l.level, r);
+      dPaths.push({ s: l.t, r, z, pts: l.pts, id: l.id, li: l.level, above });
       if (unit && unit.level === l.level) [l.pts[0], l.pts[l.pts.length - 1]].forEach((e) => {
         if (Math.hypot(e[0] - unit.x, e[1] - unit.y) <= 25) S(l.t, [e[0], e[1], L.z0 + L.H - MZ.unit.top], [e[0], e[1], z], r, { id: l.id, li: l.level, duct: true, conn: true });
       });
@@ -3486,6 +3632,13 @@
     (d.vent || []).filter((q) => (q.t === 'sup' || q.t === 'ext') && q.k === 'pt' && LV[q.level]).forEach((q) => {
       const l = VL.find((x) => x.level === q.level && x.t === q.t && x.pts.some((v) => Math.hypot(v[0] - q.x, v[1] - q.y) < 3));
       const r = ((l && l.d) || 100) / 20;
+      if (ATTA != null && q.level === ATTA) {
+        // difuzorius horizontaliose lubose, ortakis – virš jų: vertikali jungtis per lubas
+        const zc = LV[q.level].z0 + LV[q.level].H;
+        S('diff', [q.x, q.y, zc - 3], [q.x, q.y, zc], 10, { id: q.id, li: q.level, vert: true });
+        S(q.t, [q.x, q.y, zc], [q.x, q.y, aboveZ(q.level, r, q.t)], r, { id: q.id, li: q.level, duct: true, conn: true, vert: true });
+        return;
+      }
       const z = LV[q.level].z0 + LV[q.level].H - 2 * r - 1;
       S('diff', [q.x, q.y, z - 1.5], [q.x, q.y, z + 1.5], 10, { id: q.id, li: q.level, vert: true });
     });
@@ -3497,7 +3650,7 @@
       ['sup', 'ext'].forEach((t, k) => {
         const ds = VL.filter((l) => l.t === t && all.includes(l.level) && l.pts.some((v) => Math.hypot(v[0] - q.x, v[1] - q.y) < 30)).map((l) => l.d || 125);
         const r = (ds.length ? Math.max(...ds) : 125) / 20;
-        const zs = all.map((li) => band(li, r));
+        const zs = all.map((li) => (ATTA != null && li === ATTA ? aboveZ(li, r, t) : band(li, r)));
         const off = (k ? 1 : -1) * (r + 2);
         S(t, [q.x + off, q.y, Math.min(...zs)], [q.x + off, q.y, Math.max(...zs)], r, { id: q.id, li: Math.min(...all), vert: true, duct: true, shaft: true });
       });
@@ -3520,7 +3673,7 @@
       const emit = (P, pts) => {
         for (let i = 1; i < pts.length; i++) {
           const a = pts[i - 1], b = pts[i];
-          S(P.s, a, b, P.r, { id: P.id, li: P.li, duct: DUCT.has(P.s) || undefined, vert: Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05 || undefined });
+          S(P.s, a, b, P.r, { id: P.id, li: P.li, duct: DUCT.has(P.s) || undefined, vert: Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05 || undefined, above: P.above || undefined });
         }
       };
       // trasų mazgai (šakų sandūros) ant stovo ar vandentiekio stovo – visas mazgas pastumiamas nuo vamzdžio
@@ -3602,7 +3755,7 @@
             });
           });
           const obst = fixedO.filter((q) => !(DUCT.has(q.s) && q.s === P.s)).concat(...dPaths.filter((Q) => Q !== P && Q.s !== P.s && Q.pc).map((Q) => Q.pc));
-          const ceil = AI && AI.li === P.li ? (q) => { const k = Math.round(q[0] / 2) + ',' + Math.round(q[1] / 2); let c = ceilMemo.get(k); if (c === undefined) { c = N.Attic.ceilAt(p, q[0], q[1]); ceilMemo.set(k, c); } return isFinite(c) ? L.z0 + c : Infinity; } : null;
+          const ceil = AI && AI.li === P.li && P.above ? (q) => { const k = 'u' + Math.round(q[0] / 2) + ',' + Math.round(q[1] / 2); let c = ceilMemo.get(k); if (c === undefined) { c = N.Attic.under(p, q[0], q[1]) - AI.g; ceilMemo.set(k, c); } return isFinite(c) ? L.z0 + c : Infinity; } : AI && AI.li === P.li ? (q) => { const k = Math.round(q[0] / 2) + ',' + Math.round(q[1] / 2); let c = ceilMemo.get(k); if (c === undefined) { c = N.Attic.ceilAt(p, q[0], q[1]); ceilMemo.set(k, c); } return isFinite(c) ? L.z0 + c : Infinity; } : null;
           const res = RAW ? { pts: P.pts.map((v) => [v[0], v[1], P.z]), jogs: 0, dips: 0 } : mepRoute(P, obst, { skip, walls: wallsOf(P.li), ceil, endZ, pins });
           P.out = res.pts; P.res = res;
           P.pc = [];
@@ -3856,8 +4009,9 @@
         const len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), n = Math.max(1, Math.ceil(len / 20));
         for (let k = 0; k <= n; k++) {
           const t = k / n, q = [s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t];
-          const ceil = N.Attic.ceilAt(p, q[0], q[1]);
           const top = s.a[2] + (s.b[2] - s.a[2]) * t + s.r - L.z0;
+          // virš sąvarų lubų einantis ortakis ribojamas šlaito apdaila; nusileidęs į patalpą (visas žemiau lubų) – nuožulniomis lubomis
+          const ceil = s.above && top > L.H + 0.5 ? N.Attic.under(p, q[0], q[1]) - AI.g : N.Attic.ceilAt(p, q[0], q[1]);
           if (isFinite(ceil) && top > ceil + 0.5) {
             add('roof', AI.li, [q[0], q[1], L.z0 + ceil], `${cap(subName(s.s))} ${dia(s)} kerta stogo šlaitą ir gegnes – lubos čia ${Math.round(ceil)} cm, ortakio viršus ${Math.round(top)} cm`, { key: s.id, ids: [s.id], r: 40 });
             break;
@@ -4629,7 +4783,7 @@
         const k = Math.min(200 / vbW, 172 / vbH);
         const pxW = Math.round(vbW * k * 6), pxH = Math.round(vbH * k * 6);
         const sc = pxW / vbW;
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x0 - pad} ${bb.y0 - pad} ${vbW} ${vbH}" width="${pxW}" height="${pxH}"><style>${PCSS}</style><g>${N.drawLevel(p, li, { scale: sc * 0.9, noFurniture: sh.noFurniture })}</g>${Eng.drawSVG(p, li, sh.layers, { scale: sc, data: d, circuits: !!sh.layers.elec, userItems: true })}</svg>`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bb.x0 - pad} ${bb.y0 - pad} ${vbW} ${vbH}" width="${pxW}" height="${pxH}"><style>${PCSS}</style><g>${N.drawLevel(p, li, { scale: sc * 0.9, noFurniture: sh.noFurniture })}</g>${Eng.drawSVG(p, li, sh.layers, { scale: sc, data: d, circuits: !!sh.layers.elec, userItems: true, routed: true })}</svg>`;
         const img = await svgToJpeg(svg, pxW, pxH);
         if (img) doc.addImage(img, 'JPEG', 14, 28, vbW * k, vbH * k, undefined, 'FAST');
         let y = legend(34, sh.layers) + 4;
