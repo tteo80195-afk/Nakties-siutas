@@ -34,10 +34,16 @@
   const LV = (p, li) => N.getLevel(p, li) || { idx: li, height: 280, slab: 30 };
   const topZ = (p, li) => { const L = LV(p, li); return N.levelZ(p, li) + L.height + (L.slab || 0); };
   const mainBase = (p, top) => { const I = N.Attic && N.Attic.info(p); return I && I.li === top ? N.levelZ(p, top) + I.base : topZ(p, top); };
-  const clampPitch = (v, d) => Math.max(5, Math.min(60, +v || d || 35));
-  /* T24: nuolydžio ribos pagal stogo tipą (sutampa su geometrija: clampPitch, shed ≤ 22°, barn ≥ 40°, butterfly ≤ 15° – c-roof.js)
-     ir mažiausias dangos nuolydis. Šaltiniai: gamintojų duomenys, kur rasti; kitur – TODO-patikrinti (įprasta rinkos riba). */
-  const PITCH_RANGE = { gable: [5, 60, 35], hip: [5, 60, 30], barn: [40, 60, 45], shed: [5, 22, 12], butterfly: [5, 15, 10], mansard: [30, 60, 60] };
+  /* T24 / T63: nuolydžio ribos pagal stogo tipą – VIENA vieta: pagrindinio ir atskirų stogų geometrija, kraštinių savi nuolydžiai,
+     effPitch (slankikliai, plano užrašai, sąmata) ir pitchWarn ima ribas tik iš čia. [min°, max°, numatytasis pagrindiniam, numatytasis atskiram stogui].
+     Šaltinis – programos projektavimo ribos, ne norma (prielaida – tikslinama):
+       gable/hip 5–60° – šlaitinio stogo modelio ribos (plokštumų sankirtos, karnizo aukštis);
+       shed ≤ 22° – vienšlaitis per visą pastato plotį: aukštoji siena kyla W·tg α (10 m pločiui prie 22° – 4,0 m); ta pati riba ir atskiram vienšlaičiui (T63:
+         anksčiau atskiram stogui geometrija leido 60°, o effPitch rodė 22°);
+       barn ≥ 40° – barnhouse forma (status dvišlaitis be karnizų); butterfly ≤ 15° – V formos stogas su vidiniu lataku (senasis kelias, c-roof.js);
+       mansard 30–60° – mansardos parametras (apatinis 72° ir viršutinis 18° šlaitai – fiksuoti, c-roof.js / estimate.js).
+     Mažiausias dangos nuolydis (COVER_MIN) – gamintojų duomenys, kur rasti; kitur – TODO-patikrinti (įprasta rinkos riba). */
+  const PITCH_RANGE = { gable: [5, 60, 35, 30], hip: [5, 60, 30, 30], barn: [40, 60, 45, 45], shed: [5, 22, 12, 10], butterfly: [5, 15, 10, 10], mansard: [30, 60, 60, 60] };
   const COVER_MIN = { // pagal dangos kainos eilutę (N.MAT[cover].price)
     'STD-01': { min: 16, src: 'TODO-patikrinti: betoninės čerpės – dažniausiai nurodoma nuo 16° (finonamai.lt); patikrinti pagal konkretaus gamintojo (Braas, Benders) instrukciją' },
     'STD-02': { min: 22, src: 'TODO-patikrinti: keraminės čerpės – įprasta riba 22° (standartinis nuolydis; plokščio stogo modeliai – mažesnis), gamintojo duomenų nerasta' },
@@ -47,10 +53,12 @@
     'STD-12': { min: 14, src: 'TODO-patikrinti: plieninės čerpės – įprasta riba 14°, gamintojo duomenų nerasta' },
     'STD-13': { min: 20, src: 'TODO-patikrinti: šiferis (pluoštcementis) – įprasta riba 20°, gamintojo duomenų nerasta' },
   };
-  const pitchRange = (type) => { const r = PITCH_RANGE[type]; return r ? { min: r[0], max: r[1], def: r[2] } : null; };
+  const pitchRange = (type, part) => { const r = PITCH_RANGE[type]; return r ? { min: r[0], max: r[1], def: part ? r[3] : r[2] } : null; };
+  /** Nuolydis v, apribotas tipo ribomis (be tipo – bendros šlaitinio stogo ribos 5–60°). */
+  const clampType = (type, v, d) => { const r = PITCH_RANGE[type] || [5, 60]; return Math.max(r[0], Math.min(r[1], +v || d || 35)); };
   const coverMin = (cover) => { const m = N.MAT && N.MAT[cover]; const c = m && !m.flat && COVER_MIN[m.price]; return c ? Object.assign({ name: m.name, verify: /^TODO/.test(c.src) }, c) : null; };
   /** Nuolydis, kurį iš tikrųjų naudoja stogo geometrija (ir rodo plano užrašai). */
-  const effPitch = (R) => { const r = pitchRange(R && R.type); const v = +(R && R.pitch) || (r ? r.def : 35); return r ? Math.max(r.min, Math.min(r.max, v)) : v; };
+  const effPitch = (R, part) => { const r = pitchRange(R && R.type, part); const v = +(R && R.pitch) || (r ? r.def : 35); return r ? Math.max(r.min, Math.min(r.max, v)) : v; };
   /** Keičiant stogo tipą: iš plokščio – tipo numatytasis nuolydis; visada ≥ dangos minimumo (jei telpa tipo ribose). */
   function fitPitch(R, prevType) {
     const r = pitchRange(R && R.type);
@@ -437,7 +445,7 @@
             const c = useCfg ? edgeCfg(o.edges, desc[k]) : null;
             cfgs[k] = c;
             mode[k] = (c && EDGE_MODES[c.mode] && c.mode) || defMode(k);
-            pk[k] = clampPitch(c && c.pitch, o.pitch);
+            pk[k] = clampType(o.type, c && c.pitch, o.pitch); // T63: savas kraštinės nuolydis – tose pačiose tipo ribose
           } else if (kind[k] === 'inner') { mode[k] = 'slope'; pk[k] = o.pitch; }
           else if (kind[k] === 'wallUp') { mode[k] = o.type === 'shed' || isEnd(k) ? 'gable' : 'slope'; pk[k] = o.pitch; }
           else { mode[k] = 'none'; pk[k] = o.pitch; }
@@ -635,9 +643,7 @@
     if (mainInc.length) {
       main = { id: 'main', level: top, type, R, yb: mainBase(p, top), legacy: !mainHandled(p), cover: R.cover };
       if (MODEL_TYPES[type]) {
-        let pitch = clampPitch(R.pitch, 35);
-        if (type === 'shed') pitch = Math.min(pitch, 22);
-        if (type === 'barn') pitch = Math.max(pitch, 40);
+        const pitch = effPitch(R); // T63: tos pačios ribos kaip slankiklyje ir sąmatoje (PITCH_RANGE)
         const ov = type === 'barn' ? 5 : Math.max(0, +R.overhang || 0); // T46: tas pats karnizas – geometrijai ir konstrukcijai (structure)
         Object.assign(main, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov, thick: type === 'barn' ? 10 : 0, edges: R.edges }));
         main.approx = approxPlan(mainInc, partTop, e2 + ov, e2);
@@ -664,7 +670,7 @@
         Object.assign(rec, { flat: true }, flat(p, { id: rec.id, inc, exc: upper, abut: abut.concat(others), yb: rec.yb, finish: FINISHES[R2.finish] ? R2.finish : 'membrane', parapet: R2.parapet, fall: R2.fall }));
         rec.approx = approxPlan(inc, abut.concat(others), 0, 0);
       } else {
-        let pitch = clampPitch(R2.pitch, t2 === 'shed' ? 10 : 30);
+        const pitch = effPitch(R2, true); // T63: atskiram stogui – tos pačios tipo ribos (vienšlaitis ≤ 22°)
         const shedLow = t2 === 'shed' && DIR_K[R2.dir] != null ? DIR_K[R2.dir] : null;
         const ov = Math.max(0, R2.overhang != null ? +R2.overhang : 30);
         Object.assign(rec, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: rec.id, inc, exc: upper, abut: li < top ? upper : mainInc.concat(others), abutMode: li < top || !mainPitched ? 'wall' : 'extend', yb: rec.yb, type: t2, pitch, ov, edges: R2.edges, shedLow }));

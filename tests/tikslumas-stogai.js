@@ -126,6 +126,32 @@ srv.listen(0, async () => {
   near('T61', 'stačiakampis 10×6 + trikampis (0,6)-(10,6)-(0,10), keturšlaitis 30°: plotas plane', r61.mixed.plan, MIX_PLAN, 0.001);
   near('T61', 'stačiakampis + trikampis: šlaitų plotas', r61.mixed.area, MIX_PLAN / Math.cos(30 * DEG), 0.001);
 
+  /* T63: nuolydžio ribos vienoje vietoje (RoofGeo.PITCH_RANGE) – atskiram vienšlaičiui ta pati riba kaip pagrindiniam, effPitch = geometrija */
+  const r63 = await pg.evaluate(() => {
+    const out = {};
+    const grad = (f) => Math.atan(Math.hypot(f.pl.a, f.pl.b)) * 180 / Math.PI; // tikrasis plokštumos nuolydis iš geometrijos
+    // atskiras vienšlaitis 45° virš garažo (pagrindinis – dvišlaitis 35°)
+    const p = __mk([[[0, 0], [1000, 0], [1000, 1000], [0, 1000]], [[1000, 0], [1600, 0], [1600, 600], [1000, 600]]], { type: 'gable', pitch: 35, overhang: 50, cover: 'roof-seam-graphite' }, { roofs: [{ id: 'rfS', rooms: ['k1'], type: 'shed', pitch: 45, overhang: 30 }] });
+    const part = N.RoofGeo.model(p).roofs.find((r) => r.id === 'rfS');
+    out.partEff = N.RoofGeo.effPitch(p.roofs[0], true);
+    out.partGeo = part.faces.map(grad);
+    out.partMax = N.RoofGeo.pitchRange('shed', true).max;
+    // pagrindinis vienšlaitis 45° ir savas kraštinės nuolydis 45°
+    const p2 = __mk([__sq(1000)], { type: 'shed', pitch: 45, overhang: 50, cover: 'roof-seam-graphite' });
+    out.mainEff = N.RoofGeo.effPitch(p2.roof);
+    out.mainGeo = N.RoofGeo.model(p2).main.faces.map(grad);
+    const e = N.RoofGeo.edges(p2).find((x) => x.mode === 'slope');
+    N.RoofGeo.setEdge(p2.roof, e, { pitch: 45 }); p2._rev++;
+    out.edgeGeo = N.RoofGeo.model(p2).main.faces.map(grad);
+    return out;
+  });
+  near('T63', 'atskiras vienšlaitis 45°: effPitch (slankiklis), °', r63.partEff, 22, 1e-9);
+  r63.partGeo.forEach((g) => near('T63', 'atskiras vienšlaitis 45°: geometrijos šlaito nuolydis = effPitch (buvo 45° prieš 22°), °', g, r63.partEff, 1e-6));
+  near('T63', 'atskiro vienšlaičio riba = pagrindinio (PITCH_RANGE.shed), °', r63.partMax, 22, 1e-9);
+  near('T63', 'pagrindinis vienšlaitis 45°: effPitch, °', r63.mainEff, 22, 1e-9);
+  r63.mainGeo.forEach((g) => near('T63', 'pagrindinis vienšlaitis 45°: geometrija = effPitch, °', g, 22, 1e-6));
+  r63.edgeGeo.forEach((g) => near('T63', 'pagrindinio vienšlaičio kraštinės savas nuolydis 45° – tose pačiose ribose, °', g, 22, 1e-6));
+
   /* ---------- Ataskaita ---------- */
   let bad = 0;
   for (const c of checks) {
