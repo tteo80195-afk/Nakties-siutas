@@ -107,6 +107,50 @@
     app.commit();
     return true;
   }
+  /** V2-E5: įrankiai „Sija“ ir „Kolona“ plane – vienas app.commit() kiekvienam spustelėjimui. */
+  function toolClick(app, tool, w, flip) {
+    if (app.locked) { if (app.lockedToast) app.lockedToast(); return; }
+    const p = app.p, li = app.level;
+    if (tool === 'beam') {
+      const b = CS.manualBeam(p, li, w, flip);
+      if (!b) { if (app.toast) app.toast(t('Čia sijos neatremsite į laikančias sienas – spustelėkite patalpoje tarp laikančių sienų.')); return; }
+      CS.applyOps(p, { supports: [b] });
+      app.sel = { kind: 'support', id: b.id };
+      app.commit();
+      const R = CS.beamRow(b);
+      if (app.toast) app.toast(t('Pridėta sija {s}, L = {l} m. Atšaukti – Ctrl+Z.', { s: R.id, l: f1(b.clear / 100) }) + (b.clear > R.maxSpanCm + 0.5 ? ' ' + t('Profilio neužtenka – pridėkite koloną.') : ''));
+      return;
+    }
+    const cs = CS.manualColumn(p, li, w);
+    if (!cs) { if (app.toast) app.toast(t('Kolona statoma po sija – spustelėkite ant sijos (įrankis „Sija“ ją prideda).')); return; }
+    CS.applyOps(p, { supports: cs });
+    app.sel = { kind: 'support', id: cs[0].id };
+    app.commit();
+    if (app.toast) app.toast(t('Pridėta kolona{d}. Atšaukti – Ctrl+Z.', { d: cs.length > 1 ? t(' (ir {n} žemesniuose aukštuose iki pamato)', { n: cs.length - 1 }) : '' }));
+  }
+  /** Įrankio peržiūra po pele: būsima sija (punktyru) ar kolonos vieta ant sijos. */
+  function toolPreview(p, li, w, tool, flip, s) {
+    const px = (v) => (v / s).toFixed(2);
+    if (tool === 'beam') {
+      const b = CS.manualBeam(p, li, w, flip);
+      if (!b) return '';
+      const R = CS.beamRow(b), bad = b.clear > R.maxSpanCm + 0.5, col = bad ? '#d4351c' : '#7a2e8e';
+      return `<g pointer-events="none"><line x1="${b.a[0]}" y1="${b.a[1]}" x2="${b.b[0]}" y2="${b.b[1]}" stroke="${col}" stroke-width="${px(3)}" stroke-dasharray="${px(8)} ${px(5)}"/><text x="${w[0]}" y="${w[1] - 14 / s}" font-size="${px(12)}" fill="${col}" text-anchor="middle">${esc(R.id)} · L = ${f1(b.clear / 100)} m</text></g>`;
+    }
+    const cs = CS.manualColumn(p, li, w);
+    if (!cs) return '';
+    const c = cs[0], hw = 8;
+    return `<rect pointer-events="none" x="${c.x - hw}" y="${c.y - hw}" width="${2 * hw}" height="${2 * hw}" fill="#111317" fill-opacity="0.5"/>`;
+  }
+  /** Patalpos skydelyje: perdangos virš jos plokščių kryptis (tarpatramis skaičiuojamas ta kryptimi). */
+  function roomPanelHTML(app, r) {
+    const p = app.p, sl = CS.slabs(p).find((x) => x.li === r.level);
+    if (!sl) return '';
+    const c = G.centroid(r.pts), g = G.inPoly(c, r.pts) ? CS.spanAt(p, r.level, c) : null, cur = r.slabDir || 'auto';
+    const o = (v, l) => `<option value="${v}"${cur === v ? ' selected' : ''}>${esc(l)}</option>`;
+    const sp = g && isFinite(g.span) ? t('tarpatramis {s} m (riba {m} m)', { s: f1(g.span / 100), m: f1(sl.row.maxSpanCm / 100) }) : '';
+    return `<div><h2>${esc(t('Perdanga virš patalpos'))}</h2><label class="f">${esc(t('Plokščių kryptis'))}<select id="f-slabdir">${o('auto', t('Automatiškai – trumpesne kryptimi'))}${o('x', t('Išilgai x (rytai–vakarai)'))}${o('y', t('Išilgai y (šiaurė–pietūs)'))}</select></label>${sp ? `<p class="mu">${esc(sp)}</p>` : ''}</div>`;
+  }
   /** V2-E5: tempimas plane. Sija – slenkama (kartu su kolonomis), paleidus – galai vėl ant laikančių sienų (CS.refitBeam);
    *  kolona – slenka išilgai savo sijos (kartu su kolonomis po ja žemesniuose aukštuose). Vienas app.commit() paleidus. */
   function dragStart(p, id, w) {
@@ -257,7 +301,7 @@
       rooms.forEach((r) => {
         const c = G.centroid(r.pts);
         if (!G.inPoly(c, r.pts) || SP.some((s2) => G.proj(s2.a, s2.b, c).d <= s2.half + 1)) return;
-        const rx = CS.ray(SP, c, 0), ry = CS.ray(SP, c, 1), R = rx.span <= ry.span ? rx : ry;
+        const R = CS.spanAt(p, li, c); // plokščių kryptis – patalpos r.slabDir arba trumpesnė
         if (!isFinite(R.span)) return;
         const bad = R.span > lim + 0.5, col = bad ? '#d4351c' : '#1d6fb8', A = Yf(R.A), B = Yf(R.B);
         const e = [(B[0] - A[0]) / (G.dist(A, B) || 1), (B[1] - A[1]) / (G.dist(A, B) || 1)], n = [-e[1], e[0]], k = u(1.6);
@@ -360,5 +404,5 @@
   }
 
   // N.Span – UI ir suderinamumas: branduolio funkcijos (N.Core.Structure) + plano, pjūvio ir normų sąrašo dalis
-  N.Span = Object.assign({}, CS, { dragStart, dragTo, dragEnd, supInfo, supportPanelHTML, setProduct, removeSupport, wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
+  N.Span = Object.assign({}, CS, { toolClick, toolPreview, roomPanelHTML, dragStart, dragTo, dragEnd, supInfo, supportPanelHTML, setProduct, removeSupport, wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
 })();

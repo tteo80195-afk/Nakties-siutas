@@ -21,11 +21,13 @@
     roofwin: { name: 'Stoglangis', key: '', ic: '<path d="M3 14l9-9 9 9"/><path d="M9.5 9.5l5 0 1.5 4h-8z"/>' },
     epoint: { name: 'Aukščio taškas', key: '', ic: '<path d="M4 19c4-1 6-8 8-8s4 7 8 8"/><path d="M12 3v5M10 6l2 2 2-2"/>' },
     road: { name: 'Įvažiavimas', key: '', ic: '<path d="M7 21L10 3M17 21L14 3"/><path d="M12 6v2M12 11v2M12 16v2"/>' },
+    beam: { name: 'Sija', key: '', ic: '<path d="M3 9h18M3 15h18" stroke-dasharray="3 2"/><path d="M3 7v10M21 7v10"/>' }, // V2-E5
+    column: { name: 'Kolona', key: '', ic: '<path d="M9 4h6v16H9z" fill="currentColor"/><path d="M4 20h16"/>' }, // V2-E5
     secline: { name: 'Pjūvio linija', key: '', ic: '<path d="M4 12h16" stroke-dasharray="4 2 1 2"/><path d="M5 12V6M19 12V6"/><path d="M3 8l2-3 2 3M17 8l2-3 2 3"/>' },
     eng: { name: 'Inžinerija', key: 'I', ic: '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>' },
   };
   const STEP_TOOLS = {
-    plan: ['select', '|', 'room', 'poly', 'wall', '|', 'door', 'window', 'stairs', 'furniture', '|', 'measure', 'secline'],
+    plan: ['select', '|', 'room', 'poly', 'wall', '|', 'door', 'window', 'stairs', 'furniture', '|', 'measure', 'secline', '|', 'beam', 'column'],
     finish: ['select', '|', 'furniture', 'door', 'window', '|', 'eng'],
     ext: ['select', '|', 'zone', 'zonepoly', 'road', 'outdoor', 'window', 'door', '|', 'roofwin', 'epoint', '|', 'eng'],
     cost: [],
@@ -50,6 +52,8 @@
   }
   const HINTS = {
     secline: 'Spustelėkite pjūvio linijos pradžią ir pabaigą. Rodyklės rodo žiūrėjimo kryptį.',
+    beam: 'Spustelėkite patalpoje – sija statoma skersai perdangos tarpatramio, galai atsiremia į laikančias sienas. Shift – kita kryptimi.',
+    column: 'Spustelėkite ant sijos – kolona po ja (virš aukštesnio aukšto – iki pamato), su padiniu pamatu.',
     select: 'Spustelėkite kambarį, sieną, duris ar baldą. Sienas galima tempti.',
     room: 'Vilkite pele, kad nupieštumėte kambarį, arba įrašykite dydį (pvz. 5x4) ir Enter. Kraštai prilimpa prie kitų kambarių.',
     zone: 'Vilkite pele lauko zonai: terasai, trinkelėms, vejai.',
@@ -797,6 +801,7 @@
         ${this.rectRoom(r) && !this.locked ? `<div class="g2" style="margin-top:10px"><label class="f">Plotis, cm<input id="f-rw" type="number" min="60" max="3000" step="5" value="${Math.round(bb.w)}"></label><label class="f">Ilgis, cm<input id="f-rh" type="number" min="60" max="3000" step="5" value="${Math.round(bb.h)}"></label></div><p class="mu">Keičiama dešinė arba apatinė siena; gretimi kambariai prisitaiko.</p>` : ''}
         <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`;
       if (N.Norms && !out) h += N.Norms.ui.roomInfo(this, r); // šviesa, langų kryptys, aukštis po šlaitu
+      if (N.Span && N.Span.roomPanelHTML && !out) h += N.Span.roomPanelHTML(this, r); // V2-E5: perdangos plokščių kryptis
       h += this.finishBlock(r, this.step !== 'finish');
       if (N.CatUI && N.CatUI.furnishBlock) h += N.CatUI.furnishBlock(this, r);
       if (!out && !this.locked) h += `<div class="row"><button class="btn sm" data-act="splitv" title="Padalinti vertikalia siena per vidurį">Padalinti ⫼</button><button class="btn sm" data-act="splith" title="Padalinti horizontalia siena per vidurį">Padalinti ☰</button></div>`;
@@ -1967,6 +1972,7 @@
       if (id === 'f-ls') { N.getLevel(p, this.level).slab = N.clamp(v, 15, 60); return this.commit(); }
       if (id === 'f-wt' && o) { o.t = +v; return this.commit(); }
       if (id === 'f-supprod' && N.Span) return N.Span.setProduct(this, v); // V2-E5: sijos / kolonos profilis
+      if (id === 'f-slabdir' && o && this.sel.kind === 'room') { if (v === 'x' || v === 'y') o.slabDir = v; else delete o.slabDir; return this.commit(); } // V2-E5: plokščių kryptis
       if (id === 'f-railh' && o) { o.rail = Object.assign({}, o.rail, { h: N.clamp(Math.round(v), 70, 120) }); return this.commit(); }
       if (id === 'f-ow' && o) { o.w = N.clamp(v, 30, o.kind === 'window' ? N.WIN_MAX.w : 600); return this.commit(); }
       if (id === 'f-oh' && o) { o.h = N.clamp(v, 30, o.kind === 'window' ? N.WIN_MAX.h : 300); return this.commit(); }

@@ -577,6 +577,7 @@
         return;
       }
       if (t === 'walkpin') { this.app.startWalkAt(w); return; }
+      if ((t === 'beam' || t === 'column') && N.Span) { N.Span.toolClick(this.app, t, w, e.shiftKey); return; } // V2-E5: sija / kolona ranka
     }
     nearWall(w) {
       const g = N.levelGeom(this.p, this.li);
@@ -659,7 +660,7 @@
         return this.renderSoon();
       }
       if (!d) {
-        if (this.tool === 'door' || this.tool === 'window' || this.tool === 'place' || this.draft || this.tool === 'room' || this.tool === 'zone' || this.tool === 'poly' || this.tool === 'zonepoly' || this.tool === 'wall' || this.app.engPlace) this.renderSoon();
+        if (this.tool === 'beam' || this.tool === 'column' || this.tool === 'door' || this.tool === 'window' || this.tool === 'place' || this.draft || this.tool === 'room' || this.tool === 'zone' || this.tool === 'poly' || this.tool === 'zonepoly' || this.tool === 'wall' || this.app.engPlace) this.renderSoon();
         return;
       }
       const dx = w[0] - (d.start ? d.start[0] : 0), dy = w[1] - (d.start ? d.start[1] : 0);
@@ -1467,6 +1468,7 @@
       const s = this.view.s, p = this.p;
       const fs = (px) => (px / s).toFixed(2);
       let o = '';
+      if ((this.tool === 'beam' || this.tool === 'column') && this.cursor && N.Span && N.Span.toolPreview) o += N.Span.toolPreview(p, this.li, this.cursor, this.tool, this.shift, s); // V2-E5
       const d = this.drag;
       const lbl = (x, y, t) => `<g transform="translate(${x} ${y})"><rect class="tipb" x="${-34 / s}" y="${-11 / s}" width="${68 / s}" height="${20 / s}" rx="${10 / s}"/><text class="lb tipt" y="${4 / s}" style="font-size:${fs(12)}px">${t}</text></g>`;
       if (d && d.type === 'rect') {
