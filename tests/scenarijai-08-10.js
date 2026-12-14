@@ -333,7 +333,7 @@ async function scn08(b) {
   for (const [x, y, w] of [[260, 0, 'svetainė'], [690, 0, 'virtuvė'], [860, 500, 'miegamasis']]) { await H.clickAt(x, y); act('Langas: ' + w); await pg.waitForTimeout(150); }
   nf = await norms();
   const light1 = nf.filter((f) => /šviesos/.test(f.title));
-  chk('Normos: langų ir grindų santykis – svetainei vieno lango per mažai', has(nf, /šviesos/, 'Svetainė'), light1.map((f) => f.title + ': ' + f.text + ' → ' + f.fix).join(' | '));
+  chk('Normos: svetainės langas automatiškai padidintas iki šviesos normos 1:8 (N.Norms.fitWindow) – įspėjimo nėra', !has(nf, /šviesos/, 'Svetainė'), light1.map((f) => f.title + ': ' + f.text + ' → ' + f.fix).join(' | '));
   await pg.screenshot({ path: path.join(OUT, 'scn08-2-langai.png') });
   // naujokas daro, ką sako patarimas: antras langas svetainėje, platesnis miegamojo langas
   await H.fitView(...V); await H.clickAt(0, 210); act('Antras langas svetainėje');
