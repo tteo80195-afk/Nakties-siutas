@@ -151,10 +151,19 @@
   const iKey = (it) => ({ lv: it.level || 0, x: r01(it.x), y: r01(it.y), s: [it.cat || '', r01(it.rot), r01(it.w), r01(it.d), it.type || '', it.v || ''].join('|') });
   /** Daiktai stabilia tvarka: (aukštas, x, y, kodas…). */
   Eng.stableItems = (p) => (p.items || []).map((it) => ({ it, k: iKey(it) })).sort((a, b) => a.k.lv - b.k.lv || a.k.x - b.k.x || a.k.y - b.k.y || (a.k.s < b.k.s ? -1 : a.k.s > b.k.s ? 1 : 0)).map((x) => x.it);
-  /** Paviršinė projekto kopija su surikiuotais p.rooms ir p.items (tie patys objektai – id ir nuorodos išlieka). */
+  /** Paviršinė projekto kopija su surikiuotais p.rooms ir p.items (tie patys objektai – id ir nuorodos išlieka).
+      Kopija įsimenama (kol nepasikeitė plano parašas ir visi p laukai – tie patys objektai), kad jos levelGeom ir plotų podėliai
+      būtų naudojami pakartotinai (generavimas ir tranšėjos – ta pati kopija). */
+  const canonCache = new WeakMap();
   function canon(p) {
     if (!p || p._canon) return p;
-    return Object.assign({}, p, { rooms: Eng.stableRooms(p), items: Eng.stableItems(p), _canon: true });
+    const sig = Eng.sig(p), keys = Object.keys(p);
+    const c = canonCache.get(p);
+    if (c && c.sig === sig && c.n === keys.length && c.rooms === p.rooms && c.nr === p.rooms.length && c.items === p.items && c.ni === p.items.length
+      && keys.every((k) => k === 'rooms' || k === 'items' || c.q[k] === p[k])) return c.q;
+    const q = Object.assign({}, p, { rooms: Eng.stableRooms(p), items: Eng.stableItems(p), _canon: true });
+    canonCache.set(p, { sig, n: keys.length, rooms: p.rooms, nr: p.rooms.length, items: p.items, ni: p.items.length, q });
+    return q;
   }
   Eng.canon = canon;
 
