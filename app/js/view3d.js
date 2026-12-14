@@ -1551,6 +1551,7 @@ vec3 NamasAgX( vec3 color ) {
     }
     const walls = g.walls.filter((w) => w.kind !== 'fence');
     const basement = li < 0;
+    let pileCtx = null; // S5: poliai (PAM-03)
     const facadeId = li >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
     const facM0 = matOf(facadeId, { overlay: true });
     const reveal = matOf('reveal');
@@ -1696,17 +1697,17 @@ vec3 NamasAgX( vec3 color ) {
         batch.obox(pm, w.a, u, n, -e0, Lw + e1, -t / 2, t / 2, yBot, -0.0, {
           pn: outSg > 0 ? pl : raw, nn: outSg < 0 ? pl : raw, end0: pl, end1: pl, bot: piles ? raw : null,
         });
-        if (piles) {
-          // poliai: matosi ten, kur žemė žemiau rostverko
-          const cnt = Math.max(1, Math.round((Lw + e0 + e1) / 220));
-          for (let k = 0; k <= cnt; k++) {
-            const sx = -e0 + 15 + ((Lw + e0 + e1 - 30) * k) / cnt;
-            const q = [w.a[0] + u[0] * sx, w.a[1] + u[1] * sx];
-            const gy = GY(p, q[0], q[1]);
-            batch.obox(pm, w.a, u, n, sx - 13, sx + 13, -13, 13, Math.min(gy, -0.3) - 0.3, -0.3, { pn: raw, nn: raw, end0: raw, end1: raw });
-          }
-        }
+        if (piles && !pileCtx) pileCtx = { pm }; // poliai – po ciklo, pagal N.Core.piles (S5)
       }
+    }
+    // S5: poliai (PAM-03) – tas pats išdėstymas kaip sąmatoje ir pamatų plane (core/foundation.js N.Core.piles); matosi ten, kur žemė žemiau rostverko
+    if (pileCtx) {
+      const pr = matOf('raw-concrete'), PL = N.Core.piles(p).list.filter((q) => q.li === li);
+      PL.forEach((q) => {
+        const gy = GY(p, q.x, q.y);
+        batch.obox(pileCtx.pm, [q.x, q.y], [1, 0], [0, 1], -13, 13, -13, 13, Math.min(gy, -0.3) - 0.3, -0.3, { pn: pr, nn: pr, end0: pr, end1: pr });
+      });
+      N.Core.piles.last3d = PL.length;
     }
   }
   const FIN_CACHE = new Map();

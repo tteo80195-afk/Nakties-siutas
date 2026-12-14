@@ -2113,6 +2113,7 @@
       N.levelGeom(p, 0).walls.forEach((w) => { const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]; if (w.ext && !base.some((q) => G.inPoly(m, q))) walls.push({ w, li: 0 }); });
     }
     const CONC = '#b9bdc3';
+    let pileN = 0; // S5: polių skaičius (PAM-03) – info.piles
     const R = walls.map(({ w }) => {
       const Lw = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]];
       const rect = (e, k) => [[w.a[0] - u[0] * e + n[0] * k, w.a[1] - u[1] * e + n[1] * k], [w.b[0] + u[0] * e + n[0] * k, w.b[1] + u[1] * e + n[1] * k], [w.b[0] + u[0] * e - n[0] * k, w.b[1] + u[1] * e - n[1] * k], [w.a[0] - u[0] * e - n[0] * k, w.a[1] - u[1] * e - n[1] * k]];
@@ -2138,14 +2139,9 @@
       strips.forEach((q) => out.pl(q.map(Y), 'none', { f: CONC, pat: 'conc', L: 'UZPILDAS', solid: true }));
       outline(strips, 'cut', { L: 'SIENOS' });
       if (found === 'PAM-03') {
-        const piles = [];
-        R.forEach((r) => {
-          const n = Math.max(1, Math.ceil(r.Lw / 250));
-          for (let i = 0; i <= n; i++) {
-            const q = [r.w.a[0] + r.u[0] * (r.Lw * i) / n, r.w.a[1] + r.u[1] * (r.Lw * i) / n];
-            if (!piles.some((o) => G.dist(o, q) < 60)) piles.push(q);
-          }
-        });
+        // S5: polių išdėstymas – vienas šaltinis su sąmata ir 3D (core/foundation.js N.Core.piles)
+        const piles = N.Core.piles(p).list.map((o) => [o.x, o.y]);
+        pileN = piles.length;
         piles.forEach((q) => { out.pl(circ(q, 15).map(Y), 'view', { f: '#ffffff', L: 'SIENOS' }); out.ln(Y([q[0] - 21, q[1]]), Y([q[0] + 21, q[1]]), 'axis', { L: 'SIENOS' }); out.ln(Y([q[0], q[1] - 21]), Y([q[0], q[1] + 21]), 'axis', { L: 'SIENOS' }); });
       }
     }
@@ -2185,7 +2181,7 @@
       out.tx(m[0] + r.u[0] * out.u(2.5), -(m[1] + r.u[1] * out.u(2.5)), mmTxt(2 * k), { h: TXT.s, L: 'MATMENYS', halo: true });
     }
     northArrow(out, bbAll.x1 + out.u(14), -bbAll.y0 + out.u(14));
-    return { out, info: { found, len: R.reduce((a, r) => a + r.Lw, 0) / 100, minT: R.length ? Math.min(...R.map((r) => r.w.t || 0)) : null, n: R.length } };
+    return { out, info: { found, piles: pileN, len: R.reduce((a, r) => a + r.Lw, 0) / 100, minT: R.length ? Math.min(...R.map((r) => r.w.t || 0)) : null, n: R.length } };
   }
 
   /* ================= SIENŲ IŠKLOTINĖS (virtuvė, vonia) ================= */

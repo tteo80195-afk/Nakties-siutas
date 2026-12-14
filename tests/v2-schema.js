@@ -5,7 +5,7 @@
 //  3. Kiekviena išvesta siena turi raktą w:<A>|<B|ext>:<n>, numatytasis storis = Σ sluoksnių = 40 / 12 cm.
 //  4. Perkėlus kambario viršūnę 10 cm (kaip plan2d: kartu su sutampančiomis kitų kambarių viršūnėmis), kai tie patys kambariai
 //     ribojasi, sienų raktų aibė nepasikeičia (tikrinamos visos viršūnės × 4 kryptys visuose šablonuose).
-//  5. wallProps: rinkinys keičia storį (Σ sluoksnių) ir laikantį vaidmenį, išlieka po viršūnės perkėlimo.
+//  5. wallProps: rinkinys keičia storį (Σ sluoksnių) ir laikantį vaidmenį, išlieka po viršūnės perkėlimo; T34 p.bearing → wallProps.bearing.
 //  6. Kiekiai nepasikeitė: kiekvienam šablonui sąmatos eilutės, sumos, plotai ir konstrukcijų radiniai su core/walls.js ir be jo identiški.
 //  7. Senas v1 projektas iš localStorage atsidaro, migruojamas, išsaugomas su schema: 2.
 // Naudojimas: node tests/v2-schema.js   (serveris listen(0))
@@ -198,6 +198,36 @@ function dataChecks() {
   chk(P.t4 === 20.5 && P.sameRooms, `perkėlus sienos viršūnę ${JSON.stringify(P.moved)} cm (ilgis ${P.len.join(' → ')} cm), wallProps lieka toje pačioje sienoje (${P.t4} cm)`);
   chk(P.openKeys[0] === P.openKeys[1] && P.openKeys[1] > 0, `angos gauna sienos raktą (levelGeom openings[].key): ${P.openKeys.join('/')}`);
   chk(P.badErr >= 3 && P.fixedIds, `validate atmeta pasikartojantį kambario id, blogą raktą ir nežinomą rinkinį (${P.badErr} klaidos); migrate pataiso id`);
+
+  // T34 p.bearing (S1 laikančiomis pažymėtos linijos) → wallProps.bearing (architekto peržiūra 10:20)
+  const PB = await pg.evaluate(() => {
+    const C = N.Core, W = C.walls, cs = (v) => JSON.stringify(v);
+    const p = N.normalize(N.TEMPLATES.find((x) => x.id === 'seimos-100').build());
+    const li = 0, g = N.levelGeom(p, li);
+    const w = g.walls.filter((x) => x.derived && !x.ext).sort((a, b) => N.G.dist(b.a, b.b) - N.G.dist(a.a, a.b))[0];
+    const base = { bear: N.bearingWalls(p, li).length, n: g.walls.length };
+    const v1 = C.migrate.toV1(p);
+    v1.bearing = [{ level: li, a: w.a.slice(), b: w.b.slice() }, { level: li, a: [-9999, -9999], b: [-9990, -9999] }];
+    const log = [];
+    const m = N.normalize(C.migrate(N.clone(v1), log));
+    const m2 = C.migrate(N.clone(m));
+    const wb = W.byKey(m, w.keys[0], li);
+    const back = C.migrate.toV1(m);
+    const q = N.clone(m); q._rev = 5;
+    const v0 = wb.a, L = N.G.dist(wb.a, wb.b), d = [Math.round(((wb.b[0] - wb.a[0]) / L) * 10), Math.round(((wb.b[1] - wb.a[1]) / L) * 10)];
+    q.rooms.forEach((r) => { if (r.level === li) r.pts = r.pts.map((v) => (Math.abs(v[0] - v0[0]) < 0.5 && Math.abs(v[1] - v0[1]) < 0.5 ? [v[0] + d[0], v[1] + d[1]] : v)); });
+    const wq = W.byKey(q, w.keys[0], li);
+    return {
+      keys: w.keys.join('+'), gone: !('bearing' in m), props: w.keys.every((k) => m.wallProps[k] && m.wallProps[k].bearing === true),
+      bear: [base.bear, N.bearingWalls(m, li).length], n: [base.n, N.levelGeom(m, li).walls.length], isB: N.isBearingWall(wb) && wb.t === 12,
+      idem: cs(m) === cs(m2), log: log.filter((x) => /bearing/.test(x)).length,
+      back: (back.bearing || []).length === 1 && cs(back.bearing[0]) === cs({ level: li, a: wb.a, b: wb.b }) && !('wallProps' in back),
+      moved: !!(wq && N.isBearingWall(wq) && wq.bearing === true), valid: C.validate(m).ok,
+    };
+  });
+  chk(PB.gone && PB.props && PB.isB && PB.valid, `p.bearing → wallProps.bearing: siena ${PB.keys} laikanti (storis 12 cm), p.bearing pašalintas (neatitikusi linija – žurnale, ${PB.log} įrašai)`);
+  chk(PB.bear[1] === PB.bear[0] + 1 && PB.n[0] === PB.n[1] && PB.idem, `sienų tiek pat (${PB.n.join(' → ')}), laikančių ${PB.bear.join(' → ')}; migracija idempotentiška`);
+  chk(PB.back && PB.moved, 'v1 vaizdas atkuria p.bearing liniją; po viršūnės perkėlimo siena lieka laikanti');
 
   /* ---------- 6. Kiekiai su core/walls.js ir be jo ---------- */
   console.log('6. Kiekiai nepasikeitė (A/B: be core/walls.js ir su juo)');

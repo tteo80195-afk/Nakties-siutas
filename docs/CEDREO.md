@@ -350,3 +350,23 @@ Kainų pokalbis per ChatGPT rado T42–T75 (dar tikrinama, ar tikri). Pavojingia
   - laikančios vidinės sienos nebeįkainojamos kaip gipso pertvaros (S5).
 - **Normos turi 3 būsenas** – atitinka, neatitinka, nepatikrinta (su priežastimi); nepatikrinta niekada nerodoma kaip „Atitinka“. Antro aukšto miegamasis be langų nebepraeina evakuacinio lango patikros (naujas agentas N1).
 - Aplinkos modulis (S4, E8) pagal ARCHITEKTURA-v2 B modulį naudoja kainų lentelės lapą „Aplinka“ (38 eilutės).
+
+### 10:55 – intensyvinimas: 10 agentų, antras darbininkas „Tikslumas“
+- Savininkas: per likusias ~4 val. dvigubas tempas. Antras Code darbininkas „Tikslumas“ dirba šakoje `tikslumas`: etalonai, invariantų testai, T42–T75, vienetų tikslumas, `docs/TIKSLUMAS.md`. Ją sujungsiu į `naktis-cedreo` kas ~45 min, su žalia patikra prieš ir po.
+- Mano pusė dirba v2 architektūrą ir modulius:
+  - S1 – T34 / E5 atramos;
+  - S2 – E1 kaina, priedai kaip eilutės;
+  - S3 – E2 plotai;
+  - E3 – schema v2;
+  - S4 – modulis B (aplinka ir sodas);
+  - MA – modulis A (interjero konfigūratorius: produktai, taisyklės, linijos, spintos);
+  - MC – modulis C (išorė ir fasadai: zonos, profiliai, palangės, latakai);
+  - MM – medžiagų sistema;
+  - S5 ir N1 – baigia pradėtus pamatų taisymus.
+- Kad nesusikirstume su „Tikslumu“: mano pusėje jau taisomi T42–T75 radiniai (normų 3 būsenos ir evakuacinis langas – N1; poliai ir laikančių sienų kaina – S5; dingstančios eilutės be kainos – S2). Kitus T42–T75 ir visus invariantų bei etalonų testus palieku „Tikslumui“.
+- Architekto peržiūros (10:20) B lygio radiniai:
+  - auksiniai vaizdai pagal room.id ir N.Core.areas – padaryta;
+  - check.sh saugiklis golden-changes – padaryta;
+  - playwright devDependency – padaryta;
+  - priedai kaip eilutės – S2;
+  - vienas laikančios sienos šaltinis – S1 ir E3.

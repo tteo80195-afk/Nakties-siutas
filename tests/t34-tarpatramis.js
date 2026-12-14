@@ -9,7 +9,7 @@
    4) PDF normų lape ir PP pakete (10 skyrius) – radinys;
    5) 29 šablonai (nekeičiami): kurie įspėja, kokie pasiūlymai, ar pirmas pasiūlymas pašalina įspėjimą;
    6) generatorius „Namas pagal norus“: 10 programų × 3 variantai – 0 įspėjimų „Tarpatramis > …“.
-   Duomenys (ARCHITEKTURA-v2 E5): sijos ir kolonos – p.supports {id, kind, level, a, b | x, y, product, slab}, laikančios vidinės – p.bearing;
+   Duomenys (ARCHITEKTURA-v2 E5): sijos ir kolonos – p.supports {id, kind, level, a, b | x, y, product, slab}, laikančios vidinės – p.wallProps[raktas].bearing (E3);
    skaičiavimai – app/js/core/structure.js (N.Core.Structure), UI – app/js/tarpatramis.js (N.Span).
    Paleidimas: node tests/t34-tarpatramis.js (OUT=katalogas – paveikslai ir JSON; numatyta docs/reports). */
 const { chromium } = require('playwright');
@@ -125,10 +125,10 @@ const PROGS = [
       const found = (N.Drawings.contentSVG(A.p, 'found', 0, { S: 100 }).info || {}).len;
       const bearInt = N.levelGeom(A.p, 0).walls.filter((w) => !w.ext && N.isBearingWall(w)).length;
       const ov = (document.querySelector('#svg .t34') || {}).innerHTML || '';
-      const st = { beams: (A.p.supports || []).filter((x) => x.kind === 'beam'), cols: (A.p.supports || []).filter((x) => x.kind === 'column'), bear: A.p.bearing || [], abs: (A.p.supports || []).every((x) => (x.kind === 'beam' ? x.a && x.b : x.x != null && x.y != null) && x.product && !x.wallId) };
+      const st = { beams: (A.p.supports || []).filter((x) => x.kind === 'beam'), cols: (A.p.supports || []).filter((x) => x.kind === 'column'), bear: Object.keys(A.p.wallProps || {}).filter((k) => A.p.wallProps[k].bearing === true), legacy: A.p.bearing, abs: (A.p.supports || []).every((x) => (x.kind === 'beam' ? x.a && x.b : x.x != null && x.y != null) && x.product && !x.wallId) };
       A.undo(); await new Promise((r) => setTimeout(r, 120));
       const back = N.Struct.check(A.p).filter((f) => f.code === 'str-span').length, t2 = A.est().total;
-      return { label, t0: Math.round(t0), t1: Math.round(t1), t2: Math.round(t2), l0, l1, steps: u1 - u0, left, other, back, beams: st.beams.length, cols: st.cols.length, bear: st.bear.length, abs: st.abs, bearInt, found,
+      return { label, t0: Math.round(t0), t1: Math.round(t1), t2: Math.round(t2), l0, l1, steps: u1 - u0, left, other, back, beams: st.beams.length, cols: st.cols.length, bear: st.bear.length, abs: st.abs, legacy: st.legacy, bearInt, found,
         secBeam: /&gt;S-1 |>S-1 /.test(txt), secCol: />K-1</.test(txt), planBeam: />S-1 [^<]*L = /.test(plan), planCol: />K-1</.test(plan), ovDash: /stroke-dasharray/.test(ov), ovCol: /<rect/.test(ov) };
     }, k);
     res[k] = r;
@@ -136,7 +136,7 @@ const PROGS = [
       // ekrano kopija po pasiūlymo „sija su kolonomis“: planas su punktyrine sija ir kolonomis, pjūvis su sija ir kolonomis
       await pg.evaluate(async () => { const btn = [...document.querySelectorAll('#pb [data-nspan]')].find((x) => x.dataset.nspan.endsWith(':col')); btn.click(); await new Promise((r) => setTimeout(r, 250)); });
       await pg.screenshot({ path: path.join(REP, 't34-tarpatramis-3-sija-kolonos.png') });
-      await pg.evaluate(async () => { const A = N.App, D = N.Drawings; N.DrawingsUI.state(A.p).A = { axis: 'y', pos: 830 }; // per koloną K-2 N.DrawingsUI.sec = 'A'; N.DrawingsUI.open(A, 'sect'); await new Promise((r) => setTimeout(r, 600)); });
+      await pg.evaluate(async () => { const A = N.App, D = N.Drawings; N.DrawingsUI.state(A.p).A = { axis: 'y', pos: 830 }; /* per koloną K-2 */ N.DrawingsUI.sec = 'A'; N.DrawingsUI.open(A, 'sect'); await new Promise((r) => setTimeout(r, 600)); });
       await pg.screenshot({ path: path.join(REP, 't34-tarpatramis-4-pjuvis-sija.png') });
       await pg.evaluate(async () => { N.DrawingsUI.close(); N.DrawingsUI.lvl = 0; N.DrawingsUI.open(N.App, 'plan'); await new Promise((r) => setTimeout(r, 600)); });
       await pg.screenshot({ path: path.join(REP, 't34-tarpatramis-5-planas-sija.png') });
@@ -145,8 +145,8 @@ const PROGS = [
   }
   const R = (k) => res[k] || { none: true };
   chk(!R('bear').none && R('bear').steps === 1 && R('bear').left === 0 && R('bear').back === 1 && R('bear').t2 === R('bear').t0 && R('bear').bearInt >= 1
-    && R('bear').l1['PAM-01'] > R('bear').l0['PAM-01'] && R('bear').l1['SIE-06'] > 0 && R('bear').l1['SIE-05'] < R('bear').l0['SIE-05'] && R('bear').found > 0,
-    'a) laikanti siena: 1 atšaukimo žingsnis, įspėjimas dingsta; pamatai (T26) +, pertvaros −, mūrinės laikančios +; atšaukus – kaip buvo', R('bear').label + ` · PAM-01 ${R('bear').l0['PAM-01']} → ${R('bear').l1['PAM-01']} m, SIE-05 ${R('bear').l0['SIE-05']} → ${R('bear').l1['SIE-05']} m², SIE-06 → ${R('bear').l1['SIE-06']} m², ${R('bear').t0} → ${R('bear').t1} €`);
+    && R('bear').bear >= 1 && R('bear').legacy === undefined && R('bear').l1['PAM-01'] > R('bear').l0['PAM-01'] && R('bear').l1['SIE-06'] > 0 && R('bear').l1['SIE-05'] < R('bear').l0['SIE-05'] && R('bear').found > 0,
+    'a) laikanti siena (wallProps[raktas].bearing): 1 atšaukimo žingsnis, įspėjimas dingsta; pamatai (T26) +, pertvaros −, mūrinės laikančios +; atšaukus – kaip buvo', R('bear').label + ` · PAM-01 ${R('bear').l0['PAM-01']} → ${R('bear').l1['PAM-01']} m, SIE-05 ${R('bear').l0['SIE-05']} → ${R('bear').l1['SIE-05']} m², SIE-06 → ${R('bear').l1['SIE-06']} m², ${R('bear').t0} → ${R('bear').t1} €`);
   chk(!R('beam').none && R('beam').steps === 1 && R('beam').left === 0 && R('beam').back === 1 && R('beam').t2 === R('beam').t0 && R('beam').beams >= 1 && R('beam').l1['SIJ-01'] > 0 && R('beam').t1 > R('beam').t0 && R('beam').secBeam && R('beam').planBeam && R('beam').ovDash && R('beam').abs,
     'b) sija: 1 žingsnis, įspėjimas dingsta; p.supports (absoliučios koordinatės, product); sąmatoje SIJ-01; pjūvyje ir plane (punktyru) matoma', R('beam').label + ` · SIJ-01 ${R('beam').l1['SIJ-01']} m, ${R('beam').t0} → ${R('beam').t1} €`);
   chk(!R('col').none && R('col').steps === 1 && R('col').left === 0 && R('col').back === 1 && R('col').t2 === R('col').t0 && R('col').cols >= 1 && R('col').l1['KOL-01'] >= 1 && R('col').l1['SIJ-01'] > 0 && R('col').secBeam && R('col').secCol && R('col').planCol && R('col').ovCol && R('col').abs,
@@ -179,7 +179,7 @@ const PROGS = [
       if (P[0]) { const c = N.clone(p); c._rev = 5; N.Core.Structure.applyOps(c, P[0].ops); cleared = !N.Struct.check(c).some((g) => g.code === 'str-span' && g.level === f.level && g.bay.kind === f.bay.kind && g.bay.rect.x0 < f.bay.rect.x1 && g.bay.rect.x1 > f.bay.rect.x0 && g.bay.rect.y0 < f.bay.rect.y1 && g.bay.rect.y1 > f.bay.rect.y0); }
       return { lv: N.levelName(f.level), kind: f.bay.kind, val: f.val, lim: f.lim, props: P.map((x) => x.k + ': ' + x.label), cleared };
     });
-    return { id: tp.id, struct: !!((p.bearing || []).length || (p.supports || []).length), rows };
+    return { id: tp.id, struct: !!(Object.values(p.wallProps || {}).some((x) => x && x.bearing) || (p.supports || []).length), rows };
   }));
   const warnT = T.filter((x) => x.rows.length);
   chk(T.length === 29 && T.every((x) => !x.struct), `29 šablonai nekeisti (be laikančių vidinių sienų ir sijų); įspėja ${warnT.length}: ${warnT.map((x) => x.id).join(', ')}`);
@@ -191,7 +191,7 @@ const PROGS = [
   for (const pr of PROGS) {
     const r = await pg.evaluate((pr) => {
       const t0 = performance.now(), vs = N.Gen.variants(pr), ms = Math.round(performance.now() - t0);
-      return vs.map((v) => { const p = v.p; p._rev = (p._rev || 0) + 1; const F = N.Norms.check(p); return { key: v.key, ms, span: F.filter((f) => f.code === 'str-span').map((f) => f.title), other: F.filter((f) => f.str && f.code !== 'str-span').map((f) => f.code), gen: (p.gen.struct || []).join(','), err: v.errors.length, bear: (p.bearing || []).length, beams: (p.supports || []).filter((x) => x.kind === 'beam').length, cols: (p.supports || []).filter((x) => x.kind === 'column').length }; });
+      return vs.map((v) => { const p = v.p; p._rev = (p._rev || 0) + 1; const F = N.Norms.check(p); return { key: v.key, ms, span: F.filter((f) => f.code === 'str-span').map((f) => f.title), other: F.filter((f) => f.str && f.code !== 'str-span').map((f) => f.code), gen: (p.gen.struct || []).join(','), err: v.errors.length, bear: Object.values(p.wallProps || {}).filter((x) => x && x.bearing === true).length, beams: (p.supports || []).filter((x) => x.kind === 'beam').length, cols: (p.supports || []).filter((x) => x.kind === 'column').length }; });
     }, pr);
     GV.push(...r.map((x) => Object.assign({ prog: PROGS.indexOf(pr) + 1 }, x)));
   }

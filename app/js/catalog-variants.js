@@ -105,8 +105,9 @@
     }
     const s = it.price ? srcOf(it.price) : null;
     if (s === 'sheet') {
-      const label = 'Kainų lentelė ' + it.price;
-      return { real: false, kind: 'sheet', label, rev: SHEET.rev || null, full: label + (SHEET.rev ? ' (rev ' + SHEET.rev + ')' : '') + (SHEET.date ? ' · ' + SHEET.date : ''), date: SHEET.date || '', links: [], text: label + (SHEET.date ? ' · ' + SHEET.date : '') };
+      const label = 'Kainų lentelė ' + it.price, P = N.PRICES[it.price] || {}; // lapo „Aplinka“ eilutės turi savo rev ir datą (site-prices.js, V2-E8)
+      const rev = P.rev || SHEET.rev || null, date = P.date || SHEET.date || '';
+      return { real: false, kind: 'sheet', label, rev, full: label + (P.tab ? ', lapas „' + P.tab + '“' : '') + (rev ? ' (rev ' + rev + ')' : '') + (date ? ' · ' + date : ''), date, links: [], text: label + (date ? ' · ' + date : '') };
     }
     if (s === 'est') return { real: false, kind: 'est', label: '', date: '', links: [], text: 'šaltinio nėra', note: 'kaina – įvertinimas' };
     return { real: false, kind: 'none', label: '', date: '', links: [], text: it.noPrice ? 'be kainos: ' + it.noPrice : 'šaltinio nėra' };

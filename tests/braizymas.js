@@ -130,16 +130,17 @@ const typeStr = (s) => { klm.add('H'); klm.add('K', s.length + 1); klm.add('H');
   await moveTo(305, 6, { steps: 2 }); await pg.waitForTimeout(150);
   marks.mid = await pg.evaluate(() => (document.querySelector('.snapm') || {}).dataset ? document.querySelector('.snapm').dataset.snap : null);
   await pg.evaluate(() => N.App.setTool('wall'));
-  const [wx, wy] = await scr(300, 1200); await pg.mouse.click(wx, wy);
-  await moveTo(303, 1006, { steps: 3 }); await pg.waitForTimeout(150);
+  // T40: pertvara – tik namo viduje (miegamasis x 0–350, y 500–1000); statmuo į sieną y = 500
+  const [wx, wy] = await scr(200, 900); await pg.mouse.click(wx, wy);
+  await moveTo(203, 506, { steps: 3 }); await pg.waitForTimeout(150);
   marks.perp = await pg.evaluate(() => { const m = document.querySelector('.snapm'); return m && m.dataset.snap; });
   const perpPt = await pg.evaluate(() => N.App.plan.snapInfo && N.App.plan.snapInfo.q);
   await pg.keyboard.type('2'); await pg.keyboard.press('Enter');
   const wallAdded = await pg.evaluate(() => N.App.p.walls.filter((w) => w.level === 0).map((w) => [w.a, w.b]));
   await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape');
   chk(marks.end === 'end' && marks.mid === 'mid', `žymekliai: kampas – ${marks.end}, sienos vidurys – ${marks.mid}`);
-  chk(marks.perp === 'perp' && perpPt && perpPt[0] === 300 && perpPt[1] === 1000, `statmuo iš sienos pradžios į esamą sieną: ${marks.perp} ${JSON.stringify(perpPt)}`);
-  chk(wallAdded.some(([a, bq]) => a[0] === 300 && a[1] === 1200 && bq[0] === 300 && bq[1] === 1000), `laisva siena ilgiu „2“ (m) žymeklio kryptimi: ${JSON.stringify(wallAdded)}`);
+  chk(marks.perp === 'perp' && perpPt && perpPt[0] === 200 && perpPt[1] === 500, `statmuo iš sienos pradžios į esamą sieną: ${marks.perp} ${JSON.stringify(perpPt)}`);
+  chk(wallAdded.some(([a, bq]) => a[0] === 200 && a[1] === 900 && bq[0] === 200 && bq[1] === 700), `laisva siena ilgiu „2“ (m) žymeklio kryptimi: ${JSON.stringify(wallAdded)}`);
   // kambario dydis tempiant: pradėjus tempti, įrašyti „3x2“ ir Enter
   await pg.evaluate(() => N.App.setTool('room'));
   const [rx, ry] = await scr(900, 1400);

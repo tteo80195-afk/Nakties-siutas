@@ -148,7 +148,7 @@
   N.BEARING_T = 15;
   N.isBearingWall = (w) => !!w && w.kind !== 'fence' && (!!w.ext || w.bearing === true || w.kind === 'bearing' || (w.t || 0) >= N.BEARING_T);
   N.bearingWalls = (p, li) => N.levelGeom(p, li).walls.filter((w) => N.isBearingWall(w) && G.dist(w.a, w.b) > 1);
-  /** T34: ar siena w guli ant laikančios linijos q ({a, b}; p.bearing): abu galai ≤ 2 cm nuo tiesės ir sutampa ≥ 50 % sienos ilgio. */
+  /** T34: ar siena w guli ant linijos q ({a, b}) – tarpatramio pasiūlymams (laikančios sienos tąsa žemesniame aukšte) ir p.bearing migracijai: abu galai ≤ 2 cm nuo tiesės ir sutampa ≥ 50 % sienos ilgio. */
   N.onBearLine = (q, w) => {
     const L = G.dist(w.a, w.b), Lq = G.dist(q.a, q.b);
     if (L < 1 || Lq < 1 || G.lineDist(q.a, q.b, w.a) > 2 || G.lineDist(q.a, q.b, w.b) > 2) return false;
@@ -214,9 +214,6 @@
       walls.push({ id: w.id, a: w.a, b: w.b, t: w.t || S.intWall, ext: !!w.ext, derived: false, rooms: [], kind: w.kind || 'wall', bearing: w.bearing === true, ...(W ? { key: 'm:' + w.id } : null) })
     );
     if (W) walls.forEach((w) => W.apply(p, w)); // storis = Σ sluoksnių (numatytieji – 40 / 12 cm kaip v1), bearing iš wallProps
-    // T34: vidinės sienos, pažymėtos laikančiomis (p.bearing – absoliučios linijos; tarpatramio pasiūlymas ar ranka): keičiasi tipas (pamatas, sąmata), ne geometrija
-    const BO = (p.bearing || []).filter((q) => q.level === li);
-    if (BO.length) walls.forEach((w) => { if (!w.ext && w.kind !== 'fence' && BO.some((q) => N.onBearLine(q, w))) w.bearing = true; });
     const res = { walls, loops, rooms: indoor, raw };
     res.openings = attachOpenings(p, li, walls);
     pc.m.set(ck, res);

@@ -80,7 +80,7 @@
     if (N.PriceUnc) {
       const U = N.PriceUnc.summary(est);
       unc = { reservePct: Math.round(U.reserve * 100), reserve: Math.round(cp(U.reserveSum)), lo: Math.round(cp(U.lo)), hi: Math.round(cp(U.hi)),
-        loPct: est.total ? Math.round((U.lo / est.total - 1) * 100) : 0, hiPct: est.total ? Math.round((U.hi / est.total - 1) * 100) : 0, checkedPct: Math.round(U.checkedShare * 100) };
+        missing: (U.missing || []).map((l) => ({ id: l.id, name: l.name, qty: l.qty, unit: l.unit })), loPct: est.total ? Math.round((U.lo / est.total - 1) * 100) : 0, hiPct: est.total ? Math.round((U.hi / est.total - 1) * 100) : 0, checkedPct: Math.round(U.checkedShare * 100) };
     }
     const addSum = adds.reduce((a, x) => a + x.amount, 0);
     return { base, adds: adds.map(({ key, name, amount }) => ({ key, name, amount })), addSum, total: base + addSum, p50, p90, n, unc, sim: !!M, system: M ? M.ctx.system : null };
@@ -94,7 +94,8 @@
   /** „Su rizikomis (500 scenarijų): P50 188 639 €, P90 194 989 €“ */
   const rangeText = (S) => (S.p50 == null ? '' : t('Su rizikomis ({n} scenarijų): P50 {a}, P90 {b}', { n: S.n, a: E(S.p50), b: E(S.p90) }));
   /** GRK-06 rezervas – atskirai, į kainą neįskaičiuotas. */
-  const uncText = (S) => (!S.unc ? '' : t('Nepatikrintos kainos: {lo}…+{hi} % nuo bazinės kainos; siūlomas rezervas {r} % ({v}) – į kainą neįskaičiuotas', { lo: String(S.unc.loPct).replace('-', '−'), hi: S.unc.hiPct, r: S.unc.reservePct, v: E(S.unc.reserve) }));
+  const uncText = (S) => (!S.unc ? '' : t('Nepatikrintos kainos: {lo}…+{hi} % nuo bazinės kainos; siūlomas rezervas {r} % ({v}) – į kainą neįskaičiuotas', { lo: String(S.unc.loPct).replace('-', '−'), hi: S.unc.hiPct, r: S.unc.reservePct, v: E(S.unc.reserve) })
+    + (S.unc.missing && S.unc.missing.length ? '. ' + t('Trūksta kainų: {n} eil. (įtraukta 0 €)', { n: S.unc.missing.length }) : ''));
   const addLines = (S) => S.adds.map((a) => sign(a.amount) + ' ' + a.name);
 
   /** Skydelio blokas (sąmata, „Statybos“): bazinė kaina, priedai, statybos kaina, P50 / P90, rezervas. */

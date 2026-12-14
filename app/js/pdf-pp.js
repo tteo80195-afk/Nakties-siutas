@@ -423,7 +423,7 @@
           if (!o.linked) { const nm = (N.Core.site.KINDS[o.kind] || {}).name || o.kind; sum[nm] = (sum[nm] || 0) + (q.area || 0); const c = G.centroid(pts); out.tx(c[0], -c[1], nf(q.area || 0, 1) + ' m²', { h: 1.5, L: 'TEKSTAS', col: '#5d6573', halo: true }); }
         }
         if (o.kind === 'paving') { addQ('dangos, m²', q.area); addQ('skalda, m³', q.gravel); addQ('smėlis, m³', q.sand); addQ('iškasa, m³', q.excavation); addQ('bortai, m', q.border); }
-        if (o.kind === 'deck') { addQ('terasos, m²', q.area); addQ('terasos sijos, m', q.joists); addQ('terasos atramos, vnt.', q.supports); }
+        if (o.kind === 'deck') { addQ('terasos, m²', q.area); addQ('terasos sijos, m', q.joists); addQ('terasos poliai, vnt.', q.piles); }
         if (o.kind === 'lawn') { addQ('vejos zonos, m²', q.area); addQ('derlingas gruntas, m³', q.topsoil); }
         if (o.kind === 'bed') { addQ('gėlynai, m²', q.area); addQ('gėlynų augalai, vnt.', q.plants); }
         if (o.kind === 'pool') { addQ('baseinai, m²', q.area); addQ('baseino iškasa, m³', q.excavation); }
