@@ -617,3 +617,6 @@ body[data-zone=site] #dock{box-shadow:inset 0 3px 0 var(--zone-site)}
 .doc-b{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:var(--sp-2) var(--sp-3);height:auto;min-height:44px}
 .doc-b b{font-size:var(--fs-md);font-weight:600}.doc-b small{font-size:var(--fs-sm);color:var(--mut);font-weight:400}
 .doc-st{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin:var(--sp-2) 0 0}
+
+/* SCN-08: įrankių kortelė telpa 1280×720 ekrane (E3 radinys) */
+@media (max-height:800px){#dock button{min-height:44px;gap:1px;font-size:11px}}
