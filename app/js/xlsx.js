@@ -88,7 +88,7 @@
     const Pro = N.Pro && N.Pro.on ? N.Pro : null;
     const mk = Pro ? (+Pro.s.markup || 0) / 100 : 0;
     const stageName = (s) => ((N.STAGES || []).find((x) => x.key === s) || {}).name || (N.GROUP_NAMES && N.GROUP_NAMES[s]) || s;
-    const src = (l) => (l.src === 'sheet' ? 'rinkos kaina' : l.src === 'own' ? 'savas įkainis' : 'įvertinimas');
+    const src = (l) => { const st = N.PriceUnc ? N.PriceUnc.status(l) : null; return st === 'checked' ? 'rinkos kaina – patikrinta' : st === 'sheet' ? 'rinkos kaina – reikia patikrinti' : l.src === 'sheet' ? 'rinkos kaina' : l.src === 'own' ? 'savas įkainis' : 'įvertinimas'; };
 
     // Sąmata
     const H = ['Etapas', 'Kodas', 'Darbas / medžiaga', 'Kiekis', 'Vnt.', 'Medžiagos €', 'Darbas €', 'Iš viso €', 'Darbo val.', 'Kainos šaltinis'];

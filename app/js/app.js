@@ -935,6 +935,7 @@
       const days = e.stages.reduce((s, x) => s + x.days, 0);
       let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtT(e.total)}</b></div><p class="mu">Rinkos kaina: 1 T = 1 €. ${N.fmtT(e.total / Math.max(1, e.net))} už naudingojo ploto m²${e.garage > 0.05 ? ` (garažas ${f1(e.garage)} m² – į plotą neįskaičiuotas, jo kaina – sąmatoje)` : ''}.</p></div>`;
       h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingasis plotas</span></div><div title="Plotas su sienomis ~${f1(e.gross)} m²"><b>${f1(N.Norms ? N.Norms.areas(p).bend : e.gross)} m²</b><span>bendrasis plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div>${(N.durationKPI && N.durationKPI(this)) || `<div><b>${days} d. d.</b><span>statybos trukmė</span></div>`}<div><b>${Math.round(e.hours).toLocaleString(N.LOCALE)} val.</b><span>darbo valandų</span></div></div>`;
+      if (N.PriceUnc) h += N.PriceUnc.costHTML(this, e); // GRK-06: patikrintų kainų dalis, intervalas, rezervas
       if (e.estShare > 0.02) h += `<div class="note">${Math.round(e.estShare * 100)} % sumos – preliminarios kainos. Kainų katalogas pildomas ir sąmata atsinaujins.</div>`;
       if (N.Pro) h += N.Pro.costBlock(this, e);
       if (N.Norms) h += N.Norms.ui.block(this);
@@ -944,8 +945,8 @@
         if (open) {
           const agg = {};
           // GRK-13: eilutės pavadinimas – mygtukas; atidarius rodoma formulė, elementai paryškinami plane ir 3D (qbasis.js)
-          s.lines.forEach((l) => { const k = N.QBasis ? N.QBasis.groupKey(l) : l.id + '|' + l.name.split(' – ')[0]; if (!agg[k]) agg[k] = { k, name: l.name.split(' – ')[0], q: 0, u: l.unit, t: 0, src: l.src }; agg[k].q += l.qty; agg[k].t += l.t; });
-          r += `<div class="lines">${Object.values(agg).sort((a, b) => b.t - a.t).map((a) => `<div${this.qbOpen === a.k ? ' class="on"' : ''}>${N.QBasis ? `<button class="qbn" data-qb="${esc(a.k)}" aria-expanded="${this.qbOpen === a.k}" title="Iš kur šis kiekis? Formulė ir elementai plane">${esc(a.name)}</button>` : `<span>${esc(a.name)}</span>`}<b>${N.fmtT(a.t)}</b><small>${f1(a.q)} ${esc(a.u || '')}${a.src !== 'sheet' ? ' · <span class="est">preliminari kaina</span>' : ''}</small></div>${this.qbOpen === a.k && N.QBasis ? N.QBasis.detailHTML(this, a.k) : ''}`).join('')}</div>`;
+          s.lines.forEach((l) => { const k = N.QBasis ? N.QBasis.groupKey(l) : l.id + '|' + l.name.split(' – ')[0]; if (!agg[k]) agg[k] = { k, name: l.name.split(' – ')[0], q: 0, u: l.unit, t: 0, src: l.src, uc: 0 }; agg[k].q += l.qty; agg[k].t += l.t; if (N.PriceUnc && !N.PriceUnc.verified(N.PriceUnc.status(l))) agg[k].uc++; });
+          r += `<div class="lines">${Object.values(agg).sort((a, b) => b.t - a.t).map((a) => `<div${this.qbOpen === a.k ? ' class="on"' : ''}>${N.QBasis ? `<button class="qbn" data-qb="${esc(a.k)}" aria-expanded="${this.qbOpen === a.k}" title="Iš kur šis kiekis? Formulė ir elementai plane">${esc(a.name)}</button>` : `<span>${esc(a.name)}</span>`}<b>${N.fmtT(a.t)}</b><small>${f1(a.q)} ${esc(a.u || '')}${a.src !== 'sheet' && a.src !== 'own' ? ' · <span class="est">preliminari kaina</span>' : a.uc ? ' · <span class="est">kaina nepatikrinta</span>' : ''}</small></div>${this.qbOpen === a.k && N.QBasis ? N.QBasis.detailHTML(this, a.k) : ''}`).join('')}</div>`;
         }
         return r;
       }).join('') + '</div>';

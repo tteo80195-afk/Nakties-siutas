@@ -60,7 +60,7 @@
         const at = (d) => { const u = d / (L || 1); return [w.a[0] + (w.b[0] - w.a[0]) * u, w.a[1] + (w.b[1] - w.a[1]) * u]; };
         groups.forEach((g, k) => {
           const x0 = g[0].along - g[0].o.w / 2, x1 = g[g.length - 1].along + g[g.length - 1].o.w / 2, span = x1 - x0, need = needBearing(span);
-          const one = g.length === 1, nm = one ? (g[0].o.kind === 'window' ? t('Langas') : t('Durys')) + ' ' + g[0].o.w + ' cm' : t('{n} angos su ištisine {s} cm sąrama (stulpai tarp jų per siauri atskiroms sąramoms)', { n: g.length, s: Math.round(span) });
+          const one = g.length === 1, nm = one ? (g[0].o.kind === 'window' ? t('Langas') : t('Durys')) + ' ' + g[0].o.w + ' cm' : t('{n} {a} su ištisine {s} cm sąrama (stulpai tarp jų per siauri atskiroms sąramoms)', { n: g.length, a: N.plural(g.length, 'anga', 'angos', 'angų'), s: Math.round(span) });
           const els = g.map((x) => ({ k: 'opening', id: x.o.id })).concat([{ k: 'seg', li, a: w.a, b: w.b, t: w.t, wallId: w.id }]);
           const side = (avail, end, pos) => {
             if (avail >= need - 0.5) return;
@@ -101,19 +101,25 @@
           if (d < 0 && (!lo || -d < lo.d)) lo = { d: -d, half };
           if (d > 0 && (!hi || d < hi.d)) hi = { d, half };
         });
-        return lo && hi ? lo.d + hi.d - lo.half - hi.half : Infinity; // laisvas tarpatramis tarp sienų paviršių
+        if (!lo || !hi) return { span: Infinity };
+        const A = axis ? [pt[0], pt[1] - lo.d] : [pt[0] - lo.d, pt[1]], B = axis ? [pt[0], pt[1] + hi.d] : [pt[0] + hi.d, pt[1]];
+        return { span: lo.d + hi.d - lo.half - hi.half, A, B }; // laisvas tarpatramis tarp sienų paviršių
       };
+      const cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2;
       let worst = null;
       for (let y = bb.y0 + 20; y < bb.y1; y += 40) for (let x = bb.x0 + 20; x < bb.x1; x += 40) {
         const pt = [x, y];
         if (!up.some((r) => G.inPoly(pt, r.pts)) || !low.some((q) => G.inPoly(pt, q)) || stairs.some((q) => G.inPoly(pt, q))) continue;
-        const sx = ray(pt, 0), sy = ray(pt, 1), span = Math.min(sx, sy);
-        if (isFinite(span) && (!worst || span > worst.span)) worst = { span, pt, dir: sx <= sy ? 'x' : 'y' };
+        const sx = ray(pt, 0), sy = ray(pt, 1), g = sx.span <= sy.span ? sx : sy, span = g.span;
+        if (!isFinite(span)) continue;
+        // lygiems tarpatramiams – arčiau vidurio esantis taškas (žymė plane – tarpatramio viduryje)
+        const dc = Math.hypot(x - cx, y - cy);
+        if (!worst || span > worst.span + 1 || (Math.abs(span - worst.span) <= 1 && dc < worst.dc)) worst = { span, pt: [(g.A[0] + g.B[0]) / 2, (g.A[1] + g.B[1]) / 2], A: g.A, B: g.B, dc };
       }
       if (worst && worst.span > row.maxSpanCm + 0.5) {
         const room = p.rooms.find((r) => r.level === below && !N.isOutdoor(r) && G.inPoly(worst.pt, r.pts));
         add('str-span', t('Didelis perdangos tarpatramis'), t('Perdanga virš {lv}{room}: laisvas tarpatramis tarp laikančių sienų ~{s} m, o {n} ({th} mm) – rekomenduojama iki {m} m ({src}).', { lv: N.levelName(below).toLowerCase(), room: room ? ' (' + (room.name || (N.ROOM_TYPES[room.type] || {}).name) + ')' : '', s: f1(worst.span / 100), n: t(row.name).toLowerCase(), th: Math.round(tMm), m: f1(row.maxSpanCm / 100), src: vis(row.src).split(':')[0] }),
-          (() => { const nx = (RU().slab.rows || []).filter((r) => r.type === type && r.maxSpanCm >= worst.span).sort((a, b) => a.tMm - b.tMm)[0]; return nx ? t('numatykite laikančią sieną ar siją arba storesnę perdangą (pvz., {n} {th} mm – iki {m} m).', { n: t(nx.name).toLowerCase(), th: nx.tMm, m: f1(nx.maxSpanCm / 100) }) : t('numatykite laikančią sieną, siją ar kolonas – tokiam tarpatramiui tipinės perdangos neužtenka.'); })(), below, { val: f1(worst.span / 100) + ' m', lim: '≤ ' + f1(row.maxSpanCm / 100) + ' m', at: worst.pt, roomId: room ? room.id : null, els: [{ k: 'pt', li: below, x: worst.pt[0], y: worst.pt[1] }].concat(room ? [{ k: 'room', id: room.id }] : []) });
+          (() => { const nx = (RU().slab.rows || []).filter((r) => r.type === type && r.maxSpanCm >= worst.span).sort((a, b) => a.tMm - b.tMm)[0]; return nx ? t('numatykite laikančią sieną ar siją arba storesnę perdangą (pvz., {n} {th} mm – iki {m} m).', { n: t(nx.name).toLowerCase(), th: nx.tMm, m: f1(nx.maxSpanCm / 100) }) : t('numatykite laikančią sieną, siją ar kolonas – tokiam tarpatramiui tipinės perdangos neužtenka.'); })(), below, { val: f1(worst.span / 100) + ' m', lim: '≤ ' + f1(row.maxSpanCm / 100) + ' m', at: worst.pt, roomId: room ? room.id : null, els: [{ k: 'pt', li: below, x: worst.pt[0], y: worst.pt[1] }, { k: 'seg', li: below, a: worst.A, b: worst.B, t: 8 }].concat(room ? [{ k: 'room', id: room.id }] : []) });
       }
     });
 

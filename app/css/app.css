@@ -560,3 +560,7 @@ details.sreg>summary{cursor:pointer;list-style-position:inside}details.sreg labe
 .nfixsum{font-size:12.5px;background:#eef8f0;border-left:3px solid #2f9e44;padding:6px 8px;margin:6px 0}
 .nfixsum ul{margin:4px 0 6px 16px;padding:0}.nfixsum small{color:var(--mut)}
 .lines .qbd .row{display:flex;gap:6px;flex-wrap:wrap;border:0;padding:0}
+/* GRK-06 kainos neapibrėžtumas (price-unc.js) */
+.punc{background:var(--soft,#f4f6fb);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}
+.punc p{margin:0 0 4px}.punc-r{display:flex;justify-content:space-between;gap:8px}.punc-r span{color:var(--mut)}.punc u{text-decoration:none;font-weight:700}
+.punc small{display:block;color:var(--mut);font-size:11.5px;margin-top:4px}

@@ -730,6 +730,7 @@
       finally { doc.addPage = origAdd; doc.setFont = origSet; N.fmtT = origT; }
       if (pageNo() > n0) toc.push([name, n0 + 1]);
     };
+    if (opts.samata && N.PriceUnc && N.PriceUnc.pdfPage) await ext(() => N.PriceUnc.pdfPage(doc, p, lt), 'Prielaidos ir nepatikrintos kainos'); // GRK-06 (agentas B2)
     if (opts.normos && N.Norms && N.Norms.pdfPage) await ext(() => N.Norms.pdfPage(doc, p, lt), 'Plotai, energija ir normos');
     if (opts.inzinerija && N.Eng && N.Eng.pdfPages) await ext(() => N.Eng.pdfPages(doc, p, lt), 'Inžinerinės sistemos');
 

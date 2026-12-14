@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "updated": "2026-12-14",
+  "note": "GRK-06 kainos neapibrėžtumas ir rezervas. Eilutės būsena – iš kainų katalogo (app/js/prices-sheet.js, laukas status): „Užpildyta“ = patikrinta; „Reikia patikrinti“ ir įvertinimai be katalogo eilutės = nepatikrinta (TODO-patikrinti). Intervalų pločiai ir bazinis rezervas – prielaidos (TODO-patikrinti). Programoje – app/js/price-unc.js (N.PRICE_UNC, ta pati lentelė).",
+  "bands": {
+    "checked": { "name": "Patikrinta kaina", "lo": -0.05, "hi": 0.05 },
+    "own": { "name": "Savas įkainis", "lo": -0.05, "hi": 0.05 },
+    "sheet": { "name": "Katalogo kaina – reikia patikrinti", "lo": -0.10, "hi": 0.20 },
+    "est": { "name": "Preliminarus įvertinimas", "lo": -0.15, "hi": 0.30 }
+  },
+  "baseReserve": 0.05,
+  "src": "TODO-patikrinti: rinkos praktika – sąmatos rezervas 5–10 % (nenumatyti darbai), preliminarioms kainoms ±15–30 %; tikslinama su rangovu"
+}
