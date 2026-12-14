@@ -1,6 +1,6 @@
 # Statybos leidimo paketas (ZIP) – SCN-05
 
-Sugeneruota: 2026-12-14 14:35 · `node tests/leidimo-zip.js`.
+Sugeneruota: 2026-12-14 15:07 · `node tests/leidimo-zip.js`.
 
 **Rezultatas: 2/2, konsolės klaidų 0.**
 
@@ -25,12 +25,12 @@ Patikros: label ✓, crc ✓, five ✓, pdf ✓, dxf ✓, ifc ✓, xlsx ✓, rea
 
 ## dviaukstis-180
 
-Failas „Dviaukštis klasikinis – statybos leidimo paketas.zip“, 3874 kB, 53 s.
+Failas „Dviaukštis klasikinis – statybos leidimo paketas.zip“, 3873 kB, 55 s.
 
 | Failas | Dydis | Suglaudinta | Būdas |
 |---|---|---|---|
 | 00 README – kontrolinis sąrašas.md | 5 kB | 2 kB | deflate |
-| 01 Projektiniai pasiūlymai.pdf | 3149 kB | 3149 kB | store |
+| 01 Projektiniai pasiūlymai.pdf | 3148 kB | 3148 kB | store |
 | 02 Brėžiniai.dxf | 1489 kB | 133 kB | deflate |
 | 03 Modelis.ifc | 91 kB | 23 kB | deflate |
 | 04 Sąmata.xlsx | 557 kB | 557 kB | store |

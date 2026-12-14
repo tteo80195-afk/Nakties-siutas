@@ -362,6 +362,7 @@ function dataChecks() {
     delete v1.rooms[2].id;                    // senas įrašas be kambario id
     v1.rooms[3].id = v1.rooms[4].id;          // ir su pasikartojančiu id
     const est = N.estimate(N.normalize(N.clone(v1))).total;
+    clearTimeout(N.App._st); N.App.save = () => {}; // atidėtas ankstesnio projekto išsaugojimas neturi perrašyti v1 įrašo (lenktynės)
     localStorage.clear();
     N.LS.set('nk-p-' + v1.id, v1);
     N.LS.set('nk-index', [{ id: v1.id, name: v1.name, updated: v1.updated, json: null }]);
