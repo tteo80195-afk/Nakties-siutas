@@ -68,6 +68,8 @@ Sumos:
 - GRK-01 (brandos lygis), GRK-05 (aikštelės režimas telefone), GRK-08, PDF-03 (dokumentų rengyklė), dalis P2D ir REN-05…09 – nepradėta.
 - Kai kurie greičio testai (Tab fokusas, T27) apkrautame kompiuteryje kartais krenta, atskirai praeina.
 
+**Galutinė publikuota versija: 1797234659-3031** (2026-12-14 07:51 UTC, iš commit ff227dd, šaka `naktis-cedreo`). Patikra: 45 iš 55 `check.sh` dalių praėjo be klaidų iki publikavimo (likusios dar vyko); papildomai atskirai praėjo 11 naujų testų: GRK-04 10/10, GRK-11 11/11, GRK-12 7/7, išsaugojimas 14/14, leidimo ZIP 2/2, angų žiniaraštis 3/3, pakeitimai ir revizijos, rangovų paketai 2/2, GRK-09 28, GRK-15 17, RFI 15/15. SCN-08 testo lūkestis pritaikytas automatiniam lango dydžiui. Tab fokuso testas apkrautame kompiuteryje kartais krenta, atskirai – 18/18.
+
 ## Dabartinė būsena
 
 Cedreo lenkia arba lygus 10 srityse: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11. Mes aiškiai lenkiame statybai ir LT svarbiose srityse (8, 13–15, 18–23). Didžiausi atsilikimai: 6 renderiai, 7 katalogas, 9 PDF (kol nepatikrintas turinys).
