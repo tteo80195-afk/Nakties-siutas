@@ -3521,6 +3521,7 @@
       }
       dPaths.sort((a, b) => b.r - a.r || (ORD[a.s] || 0) - (ORD[b.s] || 0));
       const fixedO = segs.filter((q) => PIPE.has(q.s) || DUCT.has(q.s)).map(obstOf);
+      const ceilMemo = new Map(); // pastogės lubų aukštis (2 cm tinklelis) – kad derinimas nekviestų Attic.ceilAt tūkstančius kartų
       const skip = (q, ob) => DUCT.has(ob.s) && nearU(q);
       // šakos galo aukštis: kita tos pačios sistemos trasa, prie kurios jungiamasi
       const endOn = (P, E) => {
@@ -3554,7 +3555,7 @@
             });
           });
           const obst = fixedO.filter((q) => !(DUCT.has(q.s) && q.s === P.s)).concat(...dPaths.filter((Q) => Q !== P && Q.s !== P.s && Q.pc).map((Q) => Q.pc));
-          const ceil = AI && AI.li === P.li ? (q) => { const c = N.Attic.ceilAt(p, q[0], q[1]); return isFinite(c) ? L.z0 + c : Infinity; } : null;
+          const ceil = AI && AI.li === P.li ? (q) => { const k = Math.round(q[0] / 2) + ',' + Math.round(q[1] / 2); let c = ceilMemo.get(k); if (c === undefined) { c = N.Attic.ceilAt(p, q[0], q[1]); ceilMemo.set(k, c); } return isFinite(c) ? L.z0 + c : Infinity; } : null;
           const res = RAW ? { pts: P.pts.map((v) => [v[0], v[1], P.z]), jogs: 0, dips: 0 } : mepRoute(P, obst, { skip, walls: wallsOf(P.li), ceil, endZ, pins });
           P.out = res.pts; P.res = res;
           P.pc = [];
