@@ -386,3 +386,9 @@ Kainų pokalbis per ChatGPT rado T42–T75 (dar tikrinama, ar tikri). Pavojingia
   6. Angų šaltinis dar `x, y`; `key` ir `along` išvedami (plan2d keitimas vėliau).
   7. Migracija vyksta ir `N.normalize` – visi atmintyje esantys projektai ir atšaukimo momentai yra schema 2.
 - Toliau E3 → V2-E9 (keli stogai, garažo stogas SCN-01).
+
+### Architekto peržiūra ~11:15 – A1, B7, B8, B1, B2
+- **A1:** kiekių keitimai buvo sustabdyti ~15 min. Abi naujos kainų grupės aprašytos `docs/golden-changes.md`: grafiko priedai „extras“ (29 eilutės, S2) ir lapo „Aplinka“ eilutės (E8 suvestinė + 29 eilutės, S4). Kartu aprašytos V2-E5 perdangos (S1, 26) ir modulio C fasadai (MC, 29). Etalonas perrašytas iš dabartinės versijos (663ccc1): `golden.js --check` 29/29. Nuo šiol kiekvienas kiekio pokytis = golden-changes eilutė + `--write` tame pačiame commit'e.
+- **B7:** grafiko pradžia ir rizikų mažinimo priemonės dabar projekto duomenys (`p.schedule`). Numatyta pradžia = `N.SCHEDULE_DATA.checkedAt`, ne šiandienos data. Sąmata nebeskaito `Date.now()` ir sąsajos būsenos. t33 turi determinizmo testą. B3: „extras“ – kiekių eilutės etape „extras“.
+- **B8:** aplinkos žemės darbai turi savo kodą APL-ZEM-01 (est 24 €/m³ – ta pati kaina, sumos nepakito), PAM-04 lieka tik rūsiui.
+- **B1:** `site.objects` susietieji objektai saugo tik `{id, kind, ref, cfg}`, A2: `N.Core.site.toV1`. **B2:** pervadinimų žemėlapis migracijoje – E3 agentas.
