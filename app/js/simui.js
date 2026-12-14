@@ -1,0 +1,341 @@
+/* Namo konfigūratorius — „Statybos“ skiltis su 2 modeliu (N.Schedule.simulate / monteCarlo):
+   karkasinio arba mūrinio namo etapai, sezoninės taisyklės, rizikų mažinimo priemonės, P50/P90.
+   app.js nekeičiamas: šis failas apgaubia N.App metodus (panelBuild, simStart, simInfo, tick,
+   simEvents_, simPatch, applyStage). Senos (1 modelio) išsaugotos simuliacijos veikia kaip anksčiau. */
+(function () {
+  const N = (window.N = window.N || {});
+  const A = N.App;
+  const S = N.Schedule;
+  if (!A || !S || !S.prepare) return;
+  const t = (s, v) => (N.t ? N.t(s, v) : s);
+  const esc = (s) => (N.esc ? N.esc(String(s)) : String(s));
+  const T = (v) => N.fmtT(v);
+  const fmtD = (d) => new Date(d).toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' });
+  const fmtM = (d) => new Date(d).toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'short' });
+  const orig = {};
+  ['panelBuild', 'simStart', 'simInfo', 'tick', 'simEvents_', 'simPatch', 'applyStage'].forEach((k) => { orig[k] = A[k]; });
+  const on = () => !!(N.SCHEDULE_DATA && S.prepare);
+  const isM2 = (sim) => !!(sim && sim.model === 2);
+  const PRL = () => `<span class="prl" title="${esc(t('Šaltinis: TODO-patikrinti – skaičius be patikimo šaltinio'))}">${esc(t('prielaida'))}</span>`;
+
+  /* ---------- Nustatymai (priemonės, lyginamasis sluoksnis) – saugomi naršyklėje pagal projektą ---------- */
+  A.simOpts = function () {
+    const id = this.p && this.p.id;
+    if (!this._simOpts || this._simOpts.id !== id) {
+      const saved = (N.LS && N.LS.get('nk-simopts-' + id)) || {};
+      this._simOpts = { id, mit: saved.mit || {}, screedCm: saved.screedCm != null ? saved.screedCm : null };
+    }
+    return this._simOpts;
+  };
+  A.simOptsSave = function () { const o = this.simOpts(); if (N.LS) N.LS.set('nk-simopts-' + o.id, { mit: o.mit, screedCm: o.screedCm }); };
+  const optArgs = (o) => ({ mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm });
+
+  // grafikas ir Monte Karlo pagal projektą, pradžią ir nustatymus (talpykla – kad perpiešiant nekartotume)
+  A.simModel = function (start) {
+    const e = this.est();
+    const o = this.simOpts();
+    const key = [this.p.id, this.p._rev || 0, Math.round(e.total), start, JSON.stringify(o.mit), o.screedCm].join('|');
+    if (this._simModel && this._simModel.key === key) return this._simModel;
+    const ctx = S.prepare(this.p, e, optArgs(o));
+    const plan = S.simulate(this.p, e, start, { ctx, events: false });
+    const mc = S.monteCarlo(ctx, start, 500, 1 + (Math.floor(start / 864e5) % 9973));
+    this._simModel = { key, ctx, plan, mc };
+    return this._simModel;
+  };
+
+  /* ---------- Skydelis ---------- */
+  A.panelBuild = function () {
+    const sim = this.p.sim;
+    if (!on() || (sim && sim.status !== 'idle' && !isM2(sim))) return orig.panelBuild.call(this);
+    if (!sim || sim.status === 'idle') return idlePanel(this);
+    return runPanel(this);
+  };
+
+  function mitPrice(m, ctx, plan) {
+    const pr = m.price || {};
+    const v = ctx.mitCost[m.id];
+    if (pr.kind === 'pctStageWhenUsed') return `+${pr.min}–${pr.max} % ${t('etapo kainos')}` + (plan.winterCost ? ` (${t('šiame grafike')} ${T(plan.winterCost)})` : '');
+    if (pr.kind === 'perHeatDayM2') return `${T(v)}/${t('d.')}` + (plan.heatDays ? ` (${t('šiame grafike')} ${plan.heatDays} ${t('d.')} – ${T(plan.heatCost)})` : '');
+    if (pr.kind === 'estimateLine') return `${t('sąmatoje')} ${T(v)}`;
+    return (v > 0 ? '+' : '') + T(v || 0);
+  }
+  const mitTodo = (m) => S.isTodo(m.source);
+
+  function idlePanel(app) {
+    const e = app.est();
+    const start = app.simStartDate();
+    const t0 = performance.now();
+    const M = app.simModel(start);
+    const { ctx, plan, mc } = M;
+    const D = ctx.D;
+    const o = app.simOpts();
+    const end = S.wdDate(start, plan.total);
+    const cf = S.cash(plan);
+    const now = new Date();
+    const chips = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => {
+      const d = new Date(now.getFullYear(), now.getMonth() + k, 1);
+      const lab = k === 0 ? t('Dabar') : S.MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? ' ' + String(d.getFullYear()).slice(2) : '');
+      return `<button class="btn sm${(app.simMon || 0) === k ? ' pri' : ''}" data-simmon="${k}">${lab}</button>`;
+    }).join('');
+    const months = ((end - start) / 864e5 / 30.4).toLocaleString(N.LOCALE, { maximumFractionDigits: 1 });
+    const sysName = ctx.system === 'frame' ? t('Karkasinis namas') : t('Mūrinis namas');
+    const st = plan.stages;
+    const waits = st.filter((s) => s.idle > 2);
+    const cold = st.filter((s) => s.cold > 0);
+    let h = `<div><h2>${t('Statybų simuliacija')}</h2><h3>${t('Pastatykite savo namą')}</h3><p class="mu">${t('Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.')}</p></div>
+      <div class="kpi"><div class="hi"><b>${T(plan.cost)}</b><span>${t('visa kaina')}</span></div><div><b>${Math.round(plan.total)} ${t('d. d.')}</b><span>${t('{m} mėn. kalendoriuje', { m: months })}</span></div><div><b>${T(app.wallet.balance)}</b><span>${t('jūsų tereriai')}</span></div><div><b>${st.length}</b><span>${t('etapai')}</span></div></div>
+      <div class="f"><span>${t('Statybų pradžia')}</span><div class="chips">${chips}</div></div>
+      <p class="mu">${t('Pradžia {a} → pabaiga apie {b}.', { a: fmtD(start), b: fmtD(end) })}</p>
+      <div class="simmc" data-mc-ms="${mc.ms.toFixed(1)}">
+        <div><span>P50</span><b class="mc-p50">${fmtM(mc.p50.date)}</b><em>${T(mc.p50.cost)}</em></div>
+        <div><span>P90</span><b class="mc-p90">${fmtM(mc.p90.date)}</b><em>${T(mc.p90.cost)}</em></div>
+        <p>${t('Tikimybinė prognozė: {n} scenarijų su atsitiktinėmis trukmėmis (PERT), oru (±3 °C) ir rizikomis R1–R12. P50 – pusė scenarijų baigiasi anksčiau, P90 – 9 iš 10.', { n: mc.n })} <span class="mu">${t('Skaičiuota {ms} ms.', { ms: Math.round(mc.ms) })}</span></p>
+      </div>
+      <p class="mu">${esc(sysName)} · ${N.fmtN(ctx.area, 0)} m² · ${t('trukmės × {k} pagal plotą', { k: N.fmtN(ctx.scale, 2) })} ${PRL()}. ${t('Konstrukciją keisite skiltyje „Išorė“ (išorinės sienos).')}</p>`;
+    if (waits.length) h += `<div class="warn">${t('Šalta šlapiesiems darbams (dienos vidurkis < +5 °C): laukia')} ${waits.map((s) => `${esc(t(s.name))} (${s.idle} ${t('d.')})`).join(', ')}. ${t('Įjunkite žiemos priemones arba pradėkite pavasarį.')}</div>`;
+    if (cold.length) h += `<div class="note">${t('Žiemos priemonės:')} ${cold.map((s) => esc(t(s.name))).join(', ')} – +${T(plan.winterCost)}, ${t('šaltomis dienomis darbai trunka 20 % ilgiau.')}</div>`;
+    if (plan.heatDays) h += `<div class="note">${t('Laikinas šildymas:')} ${plan.heatDays} ${t('d.')} – ${T(plan.heatCost)}. ${t('Vidaus šlapieji darbai žiemą – tik uždarame ir šildomame name.')}</div>`;
+
+    // priemonės
+    h += `<h3>${t('Rizikų mažinimas')}</h3><div class="mitl">` + D.mitigations.map((m) => {
+      const v = ctx.mit[m.id];
+      return `<label class="mit"><input type="checkbox" data-simmit="${m.id}" ${v ? 'checked' : ''}><span><b>${esc(t(m.name_i18n_key))}</b> <em>${mitPrice(m, ctx, plan)}</em>${mitTodo(m) ? ' ' + PRL() : ''}<small>${esc(t(m.effect_i18n_key))}</small></span></label>`;
+    }).join('') + '</div>';
+    // lyginamasis sluoksnis
+    const cm = ctx.screedCm;
+    h += `<div class="f"><span>${t('Grindų lyginamasis sluoksnis')}</span><div class="chips">${[0, 4, 5, 6, 8].map((v) => `<button class="btn sm${cm === v ? ' pri' : ''}" data-simscreed="${v}">${v ? v + ' cm' : t('nėra')}</button>`).join('')}</div></div>`;
+    h += `<p class="mu">${cm > 0 ? t('Džiūsta ~{w} sav. (1 sav./cm iki 4 cm, storesnis – dvigubai), kol drėgmė ≤ 2,0 % CM.', { w: N.fmtN(S.screedDays(cm, D) / 7, 0) }) : t('Be lyginamojo sluoksnio (pvz. medinės grindys ant polių).')}${o.screedCm == null ? ' ' + PRL() : ''}</p>`;
+
+    h += `<h3>${t('Grafikas')}</h3>${S.gantt(plan, null)}<p class="mu glg"><i class="lg-b"></i>${t('darbai')} <i class="lg-i"></i>${t('laukia (šalta, brigada, tiekėjas)')} <i class="lg-q"></i>${t('kietėja, džiūsta')} <i class="lg-w"></i>${t('žiema')}</p>`;
+    h += `<h3>${t('Mokėjimai pagal mėnesius')}</h3>${cf.svg}<p class="mu">${t('Daugiausia teks mokėti {m} – {v}.', { m: cf.maxLabel, v: T(cf.max) })}</p>`;
+
+    // etapai ir rizikos
+    h += `<details class="simd"><summary>${t('Etapai, kainos ir šaltiniai')}</summary><div class="lines">${st.map((s) => `<div><span>${esc(s.key)} ${esc(t(s.name))}${s.assumption && s.assumption.length ? ' ' + PRL() : ''}</span><b>${T(s.cost)}</b><small>${N.fmtN(s.work, 1)} ${t('d. d. darbo')}${s.notInEst ? ' · ' + t('ne sąmatoje') : ''}${s.extra ? ' · ' + t('priedai') + ' ' + T(s.extra) : ''}</small></div>`).join('')}</div>
+      <p class="mu">${t('Kaina: sąmatos etapai padalyti statybos etapams (lyginamasis sluoksnis – pagal grindų pagrindo eilutes, likutis – pagal mokėjimo dalis). Sertifikatai, priemonės, žiemos darbai ir kainų kilimas – papildomai.')}</p></details>`;
+    h += `<details class="simd"><summary>${t('Rizikos R1–R12')}</summary><div class="lines">${D.risks.map((r) => {
+      const ti = r.timeImpactDays || {}, ci = r.costImpact || {};
+      const pr = r.per === 'deterministic' ? t('pagal kalendorių') : Math.round(S.prob(ctx, r) * 100) + ' %';
+      const time = ti.min != null ? `+${ti.min}–${ti.max} ${ti.unit === 'calendar' ? t('d.') : t('d. d.')}` : t('laukti, kol šilta');
+      const cost = ci.max ? (ci.kind === 'pct' ? `+${ci.min}–${ci.max} %` : `+${T(ci.min)}–${T(ci.max)}`) : '';
+      return `<div><span>${esc(r.id)} ${esc(t(r.name_i18n_key))}${S.isTodo(r.source) ? ' ' + PRL() : ''}</span><b>${pr}</b><small>${time}${cost ? ' · ' + cost : ''}</small></div>`;
+    }).join('')}</div><p class="mu">${t('Duomenys: data/schedule/lt-vienbutis.json, tikrinta {d}. Pilka žymė „prielaida“ – skaičius be patikimo šaltinio (TODO-patikrinti).', { d: D.checkedAt })}</p></details>`;
+
+    h += `<label class="f"><span><input type="checkbox" id="f-simev" ${app.simEvents !== false ? 'checked' : ''}> ${t('Su netikėtumais (lietus, vėluojantys tiekėjai, kainų pokyčiai)')}</span></label>
+      <div class="row"><button class="btn acc w" data-act="simstart">${t('Pradėti statybas')}</button></div>
+      <div class="note">${t('Kol vyksta statybos, plano keisti negalima. Statybas galima sustabdyti ir atšaukti.')}</div>`;
+    app._simPanelMs = performance.now() - t0;
+    return h;
+  }
+
+  function stageState(sim, s) {
+    if (sim.status === 'done' || sim.day >= s.end) return { cls: 'done', pr: 100 };
+    if (sim.day >= s.start) return { cls: 'cur', pr: Math.round(((sim.day - s.start) / Math.max(0.01, s.end - s.start)) * 100) };
+    return { cls: '', pr: 0 };
+  }
+
+  function runPanel(app) {
+    const sim = app.p.sim;
+    const date = S.wdDate(sim.startDate, sim.day);
+    let h = `<div><h2>${sim.status === 'done' ? t('Namas pastatytas') : t('Statybos vyksta')}</h2><div class="clock">${Math.floor(sim.day)} ${t('diena')}</div><p class="mu simdate">${date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' })} · ${t('išleista')} ${T(sim.spent)}</p></div>`;
+    if (sim.status !== 'done') {
+      h += `<div class="row"><button class="btn ${sim.status === 'running' ? '' : 'acc'}" data-act="simtoggle">${sim.status === 'running' ? t('Pauzė') : t('Tęsti')}</button>${[1, 5, 20].map((s) => `<button class="btn sm${sim.speed === s ? ' pri' : ''}" data-simspeed="${s}">×${s}</button>`).join('')}</div>`;
+      if (sim.blocked) h += `<div class="warn">${t('Trūksta tererių etapui „{s}“. Papildykite piniginę.', { s: esc(t(sim.blocked)) })}</div>`;
+    } else {
+      h += `<div class="note">${t('Statybos baigtos per {d} darbo dienas. Pasivaikščiokite po savo namą!', { d: Math.ceil(sim.day) })}</div><div class="row"><button class="btn acc" data-act="walk">${t('Vaikščioti po namą')}</button></div>`;
+    }
+    if (sim.mc) h += `<p class="mu simmcs">${t('Prognozė pradedant: P50 {a}, P90 {b}.', { a: fmtM(sim.mc.p50.date), b: fmtM(sim.mc.p90.date) })}</p>`;
+    h += `<div class="tl">${sim.stages.map((s) => {
+      const z = stageState(sim, s);
+      return `<div class="st ${z.cls}" data-k="${esc(s.key)}" style="--p:${z.pr}"><span class="d"></span><span>${esc(t(s.name))}${s.winter ? ` <i class="wn" title="${esc(t('Žiema – lėčiau'))}">❄</i>` : ''}</span><em>${N.fmtN(s.days, 0)} ${t('d.')} · ${T(s.cost)}</em>${z.cls === 'cur' ? `<span class="pg"><b style="width:${z.pr}%"></b></span>` : ''}</div>`;
+    }).join('')}</div>`;
+    if (sim.log && sim.log.length) h += `<h3>${t('Statybų žurnalas')}</h3><div class="slog">${sim.log.slice().reverse().map((l) => `<div><b>${((d) => S.MONTHS[d.getMonth()] + ' ' + d.getDate())(S.wdDate(sim.startDate, l.day))}</b> ${esc(t(l.text))}${l.addDays ? ` <em>+${l.addDays} ${l.unit === 'calendar' ? t('d.') : t('d. d.')}</em>` : ''}${l.addCost ? ` <em class="${l.addCost > 0 ? 'neg' : 'pos'}">${l.addCost > 0 ? '+' : '−'}${T(Math.abs(l.addCost))}</em>` : ''}</div>`).join('')}</div>`;
+    h += `<h3>${t('Grafikas')}</h3><div class="ganttw">${S.gantt(sim, sim.day)}</div>`;
+    h += `<div class="row"><button class="btn danger sm" data-act="simreset">${sim.status === 'done' ? t('Statyti iš naujo') : t('Atšaukti statybas')}</button></div>`;
+    return h;
+  }
+
+  /* ---------- Simuliacija ---------- */
+  A.simStart = function () {
+    if (!on()) return orig.simStart.call(this);
+    const e = this.est();
+    const start = this.simStartDate();
+    const o = this.simOpts();
+    const M = this.simModel(start);
+    const sim = S.simulate(this.p, e, start, { ctx: M.ctx, events: this.simEvents !== false, seed: this.p.id });
+    const pick = (x) => ({ date: x.date, cost: Math.round(x.cost), wd: x.wd });
+    this.p.sim = Object.assign({ status: 'running', day: 0, speed: 1, spent: 0, paid: {}, log: [] }, sim, {
+      mc: { n: M.mc.n, p50: pick(M.mc.p50), p90: pick(M.mc.p90), ms: Math.round(M.mc.ms) },
+      opts: { mit: Object.assign({}, M.ctx.mit), screedCm: M.ctx.screedCm },
+    });
+    this.locked = true;
+    this.save();
+    this.applyStage();
+    this.renderPanel();
+    this.renderFloors();
+  };
+
+  A.simInfo = function () {
+    const sim = this.p.sim;
+    if (!isM2(sim)) return orig.simInfo.call(this);
+    const stages = sim.stages;
+    let idx = stages.findIndex((s) => sim.day < s.end);
+    if (idx < 0) idx = stages.length;
+    const s = stages[idx];
+    const prog = s ? Math.max(0, Math.min(1, (sim.day - s.start) / Math.max(0.01, s.end - s.start))) : 1;
+    return { stages, idx, prog, total: sim.total };
+  };
+
+  A.tick = function () {
+    const p = this.p;
+    const sim = p && p.sim;
+    if (!isM2(sim)) return orig.tick.call(this);
+    if (sim.status !== 'running') return;
+    // apmokami visi prasidėję etapai (lygiagretūs – kiekvienas savo pradžioje)
+    for (const s of sim.stages) {
+      if (s.start > sim.day + 1e-9 || sim.paid[s.key]) continue;
+      if (this.wallet.balance < s.cost) {
+        if (sim.blocked !== s.name) { sim.blocked = s.name; sim.status = 'paused'; this.renderPanel(); this.toast(t('Trūksta tererių etapui „{s}“.', { s: t(s.name) })); }
+        return;
+      }
+      this.wallet.balance -= s.cost;
+      this.wallet.spent = (this.wallet.spent || 0) + s.cost;
+      sim.spent += s.cost;
+      sim.paid[s.key] = true;
+      sim.blocked = null;
+      N.Store.setWallet(this.wallet);
+      this.renderWallet();
+    }
+    if (sim.day >= sim.total - 1e-9) {
+      sim.status = 'done'; this.locked = false; this.save(); this.applyStage(); this.renderPanel(); this.renderFloors(); this.toast(t('Namas pastatytas!'));
+      return;
+    }
+    sim.day = Math.min(sim.total, sim.day + 0.1 * sim.speed);
+    if (sim.events) this.simEvents_(sim);
+    this.applyStage();
+    if (this.step === 'build') {
+      const now = Date.now();
+      if (!this._lastPanel || now - this._lastPanel > 400) { this._lastPanel = now; this.simPatch(); }
+    }
+    if (!this._lastSave || Date.now() - this._lastSave > 5000) { this._lastSave = Date.now(); this.save(); }
+  };
+
+  // 2 modelio įvykiai jau įskaičiuoti į grafiką – čia tik žurnalas ir papildomos išlaidos
+  A.simEvents_ = function (sim) {
+    if (!isM2(sim)) return orig.simEvents_.call(this, sim);
+    for (const ev of sim.events) {
+      if (ev.done || sim.day < ev.day) continue;
+      ev.done = true;
+      if (ev.addCost) {
+        this.wallet.balance -= ev.addCost;
+        this.wallet.spent = (this.wallet.spent || 0) + ev.addCost;
+        sim.spent += ev.addCost;
+        N.Store.setWallet(this.wallet);
+        this.renderWallet();
+      }
+      (sim.log = sim.log || []).push({ day: ev.day, text: ev.text, addDays: ev.addDays, unit: ev.unit, addCost: ev.addCost, risk: ev.risk });
+      this._simSig = null;
+      this.toast(t(ev.text) + (ev.addDays ? ' (+' + ev.addDays + ' ' + (ev.unit === 'calendar' ? t('d.') : t('d. d.')) + ')' : '') + (ev.addCost ? ' (+' + T(ev.addCost) + ')' : ''));
+    }
+  };
+
+  A.simPatch = function () {
+    const sim = this.p.sim;
+    if (!isM2(sim)) return orig.simPatch.call(this);
+    const cur = sim.stages.filter((s) => sim.day >= s.start && sim.day < s.end).map((s) => s.key).join(',');
+    const sig = [sim.status, cur, sim.blocked || '', sim.speed, (sim.log || []).length].join('|');
+    const root = document.getElementById('panel');
+    const clock = root && root.querySelector('.clock');
+    if (sig !== this._simSig || !clock) { this._simSig = sig; return this.renderPanel(); }
+    clock.textContent = Math.floor(sim.day) + ' ' + t('diena');
+    const d = root.querySelector('.simdate');
+    if (d) d.textContent = S.wdDate(sim.startDate, sim.day).toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' }) + ' · ' + t('išleista') + ' ' + T(sim.spent);
+    const gw = root.querySelector('.ganttw');
+    if (gw && Math.floor(sim.day) !== this._gDay) { this._gDay = Math.floor(sim.day); gw.innerHTML = S.gantt(sim, sim.day); }
+    root.querySelectorAll('.tl .st.cur').forEach((el) => {
+      const s = sim.stages.find((x) => x.key === el.dataset.k);
+      if (!s) return;
+      const pr = stageState(sim, s).pr;
+      el.style.setProperty('--p', pr);
+      const b = el.querySelector('.pg b');
+      if (b) b.style.width = pr + '%';
+    });
+  };
+
+  // 3D: baigti etapai matomi, vykstantys – auga (pirmasis vykstantis – animuotas)
+  A.applyStage = function () {
+    const sim = this.p && this.p.sim;
+    if (!isM2(sim) || !this.v3 || this.step !== 'build' || sim.status === 'idle' || sim.status === 'done') return orig.applyStage.call(this);
+    const done = new Set();
+    let cur = null;
+    const keysOf = (s) => [].concat(...(s.view || []).map((k) => N.stageKeys(this.p, k)));
+    sim.stages.forEach((s) => {
+      const ks = keysOf(s);
+      if (!ks.length) return;
+      if (sim.day >= s.end) { ks.forEach((k) => done.add(k)); return; }
+      if (sim.day < s.start) return;
+      const prog = Math.max(0, Math.min(1, (sim.day - s.start) / Math.max(0.01, s.end - s.start)));
+      const k = Math.min(ks.length - 1, Math.floor(prog * ks.length));
+      ks.slice(0, k).forEach((x) => done.add(x));
+      if (!cur) cur = { key: ks[k], progress: prog * ks.length - k };
+    });
+    this.v3.setStage({ done, cur });
+  };
+
+  /* ---------- Įvykiai: priemonės ir lyginamasis sluoksnis (prieš app.js tvarkykles) ---------- */
+  function bind() {
+    const pb = document.getElementById('pb');
+    if (!pb || pb._simui) return;
+    pb._simui = true;
+    const mine = (e) => e.target && e.target.closest && e.target.closest('[data-simmit],[data-simscreed]');
+    pb.addEventListener('change', (e) => {
+      const el = mine(e);
+      if (!el || !el.dataset.simmit) return;
+      e.stopPropagation();
+      const o = A.simOpts();
+      o.mit = Object.assign({}, o.mit, { [el.dataset.simmit]: el.checked });
+      A.simOptsSave();
+      A.renderPanel();
+    }, true);
+    pb.addEventListener('input', (e) => { if (mine(e)) e.stopPropagation(); }, true);
+    pb.addEventListener('click', (e) => {
+      const el = mine(e);
+      if (!el) return;
+      e.stopPropagation();
+      if (el.dataset.simscreed != null) {
+        const o = A.simOpts();
+        o.screedCm = +el.dataset.simscreed;
+        A.simOptsSave();
+        A.renderPanel();
+      }
+    }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+
+  /* ---------- Stiliai (atskirai nuo app.css, kad nesikirstų su kitais pakeitimais) ---------- */
+  const css = `
+.prl{display:inline-block;font:600 10px/1.5 Inter,sans-serif;color:light-dark(#6b7280,#9aa0aa);background:light-dark(#eceef1,#262a31);border-radius:6px;padding:0 5px;vertical-align:1px;letter-spacing:.02em}
+.simmc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.simmc div{background:var(--soft2);border-radius:12px;padding:9px 12px;border:1px solid var(--line)}
+.simmc span{font:700 11px Inter,sans-serif;color:var(--mut)}
+.simmc b{display:block;font:800 17px/1.2 Archivo,sans-serif;font-stretch:112%}
+.simmc em{font-style:normal;font-size:12.5px;color:var(--ink2)}
+.simmc p{grid-column:1/-1;margin:0;font-size:12px;color:var(--mut)}
+.mitl{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.mit{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}
+.mit input{margin-top:3px;flex:none}
+.mit em{font-style:normal;font-weight:600;color:var(--ink2);font-size:12px}
+.mit small{display:block;color:var(--mut);font-size:12px}
+.gantt .gi{stroke:light-dark(#9aa0aa,#6b7280);stroke-width:1.2;stroke-dasharray:1.5 2.5}
+.gantt .gq{fill:light-dark(#e3d3a8,#5a4a23)}
+.gantt .gtw{fill:#5aa9e6}
+.glg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin:0 3px 0 8px;vertical-align:0}
+.glg i:first-child{margin-left:0}
+.glg .lg-b{background:light-dark(#c9d1ff,#2b3570)}.glg .lg-i{border-top:2px dotted #9aa0aa;height:0}.glg .lg-q{background:light-dark(#e3d3a8,#5a4a23);height:5px}.glg .lg-w{border:1.5px dashed #5aa9e6}
+details.simd{margin-top:10px;font-size:13px}
+details.simd summary{cursor:pointer;font-weight:600}
+`;
+  const st = document.createElement('style');
+  st.id = 'simui-css';
+  st.textContent = css;
+  (document.head || document.documentElement).appendChild(st);
+})();
