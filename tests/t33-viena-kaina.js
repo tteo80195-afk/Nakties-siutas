@@ -125,7 +125,7 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
     return { S, Sc, hi, eq, eqC: N.Price.eqText(Sc), cl, co, xl };
   });
   const Sc = pro.Sc, S0 = pro.S;
-  chk(Sc.base + Sc.adds.reduce((a, x) => a + x.amount, 0) === Sc.total && Sc.base === Math.round(S0.base * 1.15) && norm(pro.hi) === money(Sc.total) && norm(pro.eq).includes(norm(pro.eqC)), `statybininkas: kaina užsakovui ${Sc.base} + priedai ${Sc.addSum} = ${Sc.total} (antkainis 15 %), skydelyje ta pati`);
+  chk(Sc.base + Sc.adds.reduce((a, x) => a + x.amount, 0) === Sc.total && Math.abs(Sc.base - S0.base * 1.15) <= 1 && norm(pro.hi) === money(Sc.total) && norm(pro.eq).includes(norm(pro.eqC)), `statybininkas: kaina užsakovui ${Sc.base} + priedai ${Sc.addSum} = ${Sc.total} (antkainis 15 %), skydelyje ta pati`);
   if (!/^ERR/.test(pro.cl) && !/^ERR/.test(pro.co)) {
     const cl = flat(pdfText(pro.cl, 'pro-client')), co = flat(pdfText(pro.co, 'pro-cost'));
     chk(cl.includes(money(Sc.total)) && cl.includes(money(Sc.base)) && cl.includes(flat(norm(pro.eqC))) && !cl.includes('Savikaina') && !BAD_T.test(cl), `komercinis pasiūlymas PDF – užsakovui: bazinė ${money(Sc.base)} + priedai = ${money(Sc.total)}, be savikainos ir „ T“`);

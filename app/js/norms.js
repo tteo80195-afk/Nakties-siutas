@@ -2231,6 +2231,7 @@
     // „Taikyti: …“ jau yra veiksmažodis – be „Pataisyti:“ priešdėlio (kitaip „Pataisyti: Taikyti: …“)
     if (lab) h += `<button class="btn sm nfix" ${attr} title="${esc(tr('Vienas atšaukimo žingsnis (Ctrl+Z)'))}">${/^Taikyti: /.test(lab) ? esc(tr('Taikyti:')) + ' ' + esc(tr(lab.slice(9))) : esc(tr('Pataisyti:')) + ' ' + esc(tr(lab))}</button>`;
     if (f.fx2) { const l2 = fixLabel(p, Object.assign({}, f, { fx: f.fx2 })); if (l2) h += `<button class="btn sm nfix" ${attr.replace(/data-nfix(r?)=/, 'data-nfix$1-2=')}>${esc(tr(l2))}</button>`; }
+    if (f.bay && N.Span && N.Span.buttonsHTML) { const m = /data-nfix(r?)="(\d+)"/.exec(attr); if (m) h += N.Span.buttonsHTML(p, f, m[1] ? 'nfr' : 'nf', +m[2]); } // T34: tarpatramio pasiūlymai
     if (ru) h += `<details class="nwhy"><summary>${esc(tr('Kodėl?'))}</summary><p>${esc(tr(ru[4]))}</p><small>${esc(tr('Šaltinis:'))} ${esc(ru[2])}</small></details>`;
     return h + '</div>';
   }
@@ -2403,6 +2404,7 @@
       if (d.nfix != null) { if (app._nf) applyFix(app, app._nf[+d.nfix]); return true; }
       if (d['nfix-2'] != null || d.nfix2 != null) { const f = app._nf && app._nf[+(d.nfix2 != null ? d.nfix2 : d['nfix-2'])]; if (f && f.fx2) applyFix(app, Object.assign({}, f, { fx: f.fx2 })); return true; }
       if (d.nfixr != null) { if (app._nfr) applyFix(app, app._nfr[+d.nfixr]); return true; }
+      if ((d.nspan != null || d.nspansec != null) && N.Span) return N.Span.click(app, d); // T34: pasiūlymas ar pjūvis
       if (d.act === 'nrep-csv') { download(fileBase(app.p) + '.csv', reportCSV(app.p), 'text/csv;charset=utf-8'); return true; }
       if (d.act === 'nrep-print') {
         const url = URL.createObjectURL(new Blob([reportHTML(app.p)], { type: 'text/html;charset=utf-8' }));

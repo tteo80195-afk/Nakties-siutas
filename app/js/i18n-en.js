@@ -3541,6 +3541,7 @@
   "virš 3 tūkst. €": "over 3 thousand €",
   "Tereriai: statybų žaidimo valiuta, 1 T atitinka 1 €": "Tereri: the construction game currency, 1 T equals 1 €",
   "Kainos su PVM, eurais.": "Prices incl. VAT, in euros.",
+  "Bazinė kaina dabar": "Current base price",
   "Su rizikomis ({n} scenarijų):": "With risks ({n} scenarios):",
   "tikra prekė": "real product",
   "parametrinis": "parametric",

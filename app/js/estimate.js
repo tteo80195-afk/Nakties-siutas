@@ -161,13 +161,20 @@
       extWallArea += grossE - openArea(i, true);
       add('shell', struct, +ea.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.STRUCTURES[struct] || 'Išorinės sienos') + ' – ' + N.levelName(i),
         b: B(AKs && AKs.li === i ? `pastogės išorinės sienos iki stogo (pusaukštė sienelė + frontonai) ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²` : `išorinių sienų ilgis ${nf(extLen(i))} m × aukštis ${nf(h)} m (aukštas + perdanga) = ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²`, [{ k: 'walls', li: i, ext: true }]) });
-      const ia = Math.max(0, intLen(i) * (L.height / 100) - openArea(i, false));
+      // T34: laikančios vidinės sienos (N.isBearingWall – ≥ 15 cm arba pažymėtos laikančiomis, p.struct.bear) – mūrinės (SIE-06), likusios – pertvaros
+      const bIL = bearIntLen(i), pIL = Math.max(0, intLen(i) - bIL);
+      const opI = (bear) => geo[i].openings.filter((x) => x.wall && !x.wall.ext && N.isBearingWall(x.wall) === bear).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
+      const ia = Math.max(0, pIL * (L.height / 100) - (bIL > 0 ? opI(false) : openArea(i, false)));
       add('shell', part, +ia.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.PARTITIONS[part] || 'Pertvaros') + ' – ' + N.levelName(i),
-        b: B(`vidinių sienų ilgis ${nf(intLen(i))} m × aukštis ${nf(L.height / 100)} m = ${nf(intLen(i) * (L.height / 100))} m² − vidaus angos ${nf(openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
+        b: B(`vidinių ${bIL > 0 ? 'nelaikančių ' : ''}sienų ilgis ${nf(pIL)} m × aukštis ${nf(L.height / 100)} m = ${nf(pIL * (L.height / 100))} m² − vidaus angos ${nf(bIL > 0 ? opI(false) : openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
+      if (bIL > 0) add('shell', 'SIE-06', +Math.max(0, bIL * (L.height / 100) - opI(true)).toFixed(1), { sub: 'shell:' + i, level: i, name: 'Vidinės laikančios sienos – mūrinės – ' + N.levelName(i),
+        b: B(`laikančių vidinių sienų ilgis ${nf(bIL)} m × aukštis ${nf(L.height / 100)} m − angos jose ${nf(opI(true))} m² (pamatai po jomis – juostinių pamatų eilutėje)`, [{ k: 'walls', li: i, bear: true }]) });
       geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; });
       if (i > 0) add('shell', slab, +grossArea(i).toFixed(1), { sub: 'slab:' + i, level: i, name: (N.SLABS[slab] || 'Perdanga') + ' po ' + N.levelName(i).toLowerCase(), b: B(`${N.levelName(i)} – plotas iki sienų ašių ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) });
     });
     basements.forEach((i) => { if (ground.length && i === -1) add('found', slab, +grossArea(i).toFixed(1), { name: 'Perdanga virš rūsio', level: i, b: B(`rūsio plotas iki sienų ašių ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) }); });
+    // T34: sijos ir kolonos (tarpatramio pasiūlymai, tarpatramis.js)
+    if (N.Span && N.Span.estLines && p.struct) N.Span.estLines(p, add, B);
     { const lo = []; ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lo.push({ k: 'opening', id: x.o.id }); }));
       add('shell', 'SIE-07', +lintels.toFixed(1), { b: B(`Σ (angos plotis + 0,5 m atramoms) per ${lo.length} išorines angas`, lo) }); }
 
