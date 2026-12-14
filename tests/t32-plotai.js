@@ -17,7 +17,7 @@ const NUM = String.raw`(\d{1,3}(?:[  ]?\d{3})*(?:[,.]\d{1,4})?)`;
 // „statybinis plotas … X m²“ (tarp jų – be skaičių), „X m² | statybinis plotas“ (KPI) ir CSV „Statybinis plotas…, m²;X“
 const grab = (txt) => {
   const r = [];
-  const reA = new RegExp(`[Ss]tatybinis plotas[^\\d\\n]{0,70}?${NUM}\\s*m²(?!\\s*\\|?\\s*[a-ząčęėįšųūž])`, 'g'); // po X – mažąja raide: kitos KPI etiketės reikšmė
+  const reA = new RegExp(`[Ss]tatybinis plotas[^\\d\\n]{0,70}?${NUM}\\s*m²(?![ \\t]{0,3}\\|?[ \\t]{0,3}[a-ząčęėįšųūž])`, 'g'); // po X – mažąja raide: kitos KPI etiketės reikšmė (tik greta: PDF -layout gretimo stulpelio tekstas toliau nei 3 tarpai – ne etiketė)
   const reB = new RegExp(`${NUM}\\s*m²\\s*\\|?\\s*statybinis plotas`, 'g'); // KPI etiketė – mažąja raide (lentelių eilutės – didžiąja)
   const reC = new RegExp(`statybinis plotas[^;\\n]*, m²;${NUM}`, 'gi');
   let m;
