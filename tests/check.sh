@@ -116,6 +116,7 @@ echo "--- architekto peržiūros B / C radiniai: C5 kaina be UI kelio, B10 etalo
 echo "--- Modulis C 2: fasado taisyklės (Rules), lapas „Fasadų zonos“, U pagal zonas, išorės konfigūratorius (agentas MC)"; timeout 900 node $R/tests/modulis-c2.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- N1 UI zonos: Planas / Vidus / Išorė / Aplinka / Sąmata / Statyba / Dokumentai, N.UI.badge, dizaino žetonai (agentas N1)"; timeout 400 node $R/tests/ui-zonos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- katalogo grafika: pavyzdys.csv, miniatiūros, 100 000 prekių ≤ 300 ms, LOD, talpykla, determinizmas"; timeout 300 node $R/tests/katgfx-katalogas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- KatGfx dažai ir parametriniai šablonai"; timeout 300 node $R/tests/katgfx-dazai-sablonai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- KatGfx šviestuvai ir paveikslai"; timeout 300 node $R/tests/katgfx-sviestuvai-paveikslai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- KatGfx plytelės ir grindys"; timeout 300 node $R/tests/katgfx-plyteles.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- KatGfx branduolys"; timeout 300 node $R/tests/katgfx-branduolys.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
