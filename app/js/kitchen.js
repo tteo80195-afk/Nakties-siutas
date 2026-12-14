@@ -300,7 +300,9 @@
     if (shape === 'line' || shape === 'island' || shape === 'par') {
       const c = cap(ctx, shape === 'line' ? 'line' : shape);
       const want = want0 || [0, Math.min(e.W, c)];
-      const rg = pickRange(free, [want[0], Math.min(want[1], want[0] + c)], 300);
+      // Modulis A: sala ir dvieilė – kaitlentė kitoje eilėje, todėl pagrindinė eilė gali būti 240 cm (šaldytuvas + plautuvė + indaplovė);
+      // trumpesnė eilė bandoma tik tada, kai 300 cm vietos nėra (esami išdėstymai nesikeičia)
+      const rg = pickRange(free, [want[0], Math.min(want[1], want[0] + c)], 300) || (shape !== 'line' ? pickRange(free, [want[0], Math.min(want[1], want[0] + c)], 240) : null);
       if (!rg) return null;
       runs.push({ e, s0: rg[0], s1: rg[1], ea: endType(e, rg[0], true), eb: endType(e, rg[1], false), role: 'm' });
       if (shape === 'island') {

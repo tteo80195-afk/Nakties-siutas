@@ -14,6 +14,10 @@ const out = [];
 const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? '' : typeof info === 'string' ? info : JSON.stringify(info) });
 const norm = (s) => String(s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ');
 (async () => {
+  // statinė patikra: kiekvienas sąmatos eilučių kūrėjas naudoja PriceBook.missing (estimate.js add, core/takeoff-items.js, renovacija.js)
+  const src = (f) => fs.readFileSync(path.join(root, 'js', f), 'utf8');
+  const makers = ['estimate.js', 'core/takeoff-items.js', 'renovacija.js'];
+  chk(makers.every((f) => /PriceBook\.missing\(/.test(src(f))) && !/const pr = N\.PRICES\[id\];\s*if \(!pr/.test(src('renovacija.js')), 'eilučių kūrėjai (estimate.js, takeoff-items.js, renovacija.js) – trūkstama kaina → PriceBook.missing, ne return', makers);
   const b = await chromium.launch();
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = []; pg.on('pageerror', (e) => errs.push(e.message));

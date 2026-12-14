@@ -135,26 +135,11 @@
     // V2-E4: vidaus apdaila (grindys, grindinis šildymas, sienos, plytelės, lubos) – core/takeoff.js
     TK.interior(p, TX).forEach(addT);
 
-    /* Baldai, įranga, elektra */
-    let sockets = 0, switches = 0, lights = 0;
-    const roomsWithLight = new Set();
+    /* Baldai ir įranga – eilutės iš N.Core.itemLines; elektros taškų skaičiavimas (ELE-02/03/04) – core/takeoff.js mep (V2-E4) */
     p.items.forEach((it) => {
       const c = N.ITEMS[it.cat];
       if (!c || c.stairs) return;
-      const dm = N.itemDims(it);
-      if (c.price === 'ELE-02') { sockets++; return; }
-      if (c.price === 'ELE-03') { switches++; return; }
-      if (c.light && c.kat) { // KAT šviestuvas: kaina – baldų eilutėje, patalpai bendro šviestuvo nebereikia
-        const room = p.rooms.find((r) => r.level === it.level && G.inPoly([it.x, it.y], r.pts));
-        if (room) roomsWithLight.add(room.id);
-      }
-      if (c.price === 'ELE-04') {
-        lights += c.mult || 1;
-        const room = p.rooms.find((r) => r.level === it.level && G.inPoly([it.x, it.y], r.pts));
-        if (room) roomsWithLight.add(room.id);
-        return;
-      }
-      sockets += c.sockets || 0;
+      if (c.price === 'ELE-02' || c.price === 'ELE-03' || c.price === 'ELE-04') return;
       if (!c.price) return;
       // įrenginys jau įskaičiuotas inžinerinių sistemų eilutėje (rekuperatorius, šilumos siurblys) – nedubliuojame
       if ((it.cat === 'recup' && U.recup) || (it.cat === 'heatpump-in' && (!U.heat || U.heat === 'INZ-02' || U.heat === 'INZ-31'))) return;

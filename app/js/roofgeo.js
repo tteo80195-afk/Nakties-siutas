@@ -466,7 +466,7 @@
   const cache = new WeakMap();
   function sig(p) {
     const R = p.roof || {};
-    return [p._rev || 0, R.type, R.pitch, R.overhang, R.parapet, R.fall, JSON.stringify(R.edges || []), JSON.stringify(p.roofs || [])].join('|');
+    return [p._rev || 0, R.type, R.pitch, R.overhang, R.parapet, R.fall, R.exposed, JSON.stringify(R.edges || []), JSON.stringify(p.roofs || [])].join('|');
   }
   function mainHandled(p) {
     const t = (p.roof || {}).type;
@@ -479,6 +479,7 @@
     if (c && c.s === s) return c.m;
     let m;
     try { m = buildModel(p); } catch (e) { console.error('roofgeo', e); m = { roofs: [], main: null }; }
+    try { m.exposed = exposedRecs(p); } catch (e) { console.error('roofgeo exposed', e); m.exposed = []; }
     cache.set(p, { s, m });
     return m;
   }
@@ -527,6 +528,72 @@
     });
     finishModel(roofs);
     return { roofs, main, top };
+  }
+
+  /* ---------- V2-E9: atviros žemesnių aukštų dalys – stogų įrašai ----------
+     Žemesnio aukšto dalis, virš kurios nėra aukštesnio aukšto (pvz., garažas prie dviaukščio namo), dengiama plokščiu stogu
+     arba terasa (p.roof.exposed); rūsio dalis – lauko danga. Vienas šaltinis 3D (c-roof.js buildExposed), sąmatai
+     (core/takeoff.js: STO-04 / STO-06) ir stogo dengimo patikrai (covers). Įrašas: { id: 'exp<aukštas>', level, exposed, flat,
+     ground (rūsys), finish, z (cm, perdangos viršus), slab, rects: [{ r: [x0,y0,x1,y1] (ašimis), pts (praplėsta ties išorinėmis
+     sienomis), edges: [{ a, b, u, nn, out }] (parapetams / turėklams) }], area (m², ašimis), per (m) }. */
+  function exposedRecs(p) {
+    const out = [];
+    if (!p.rooms.some((r) => !N.isOutdoor(r))) return out;
+    const top = N.topLevel(p);
+    const ext = p.settings.extWall;
+    const terr = !!(p.roof && p.roof.exposed === 'terrace');
+    const ids = p.levels.map((l) => l.idx).sort((a, b) => a - b);
+    for (const L of ids) {
+      if (L >= top) continue;
+      const polysAll = N.levelPolys(p, L);
+      const polysL = freePolys(p, L);
+      if (!polysL.length) continue;
+      const polysU = N.levelPolys(p, L + 1);
+      if (!polysU.length) continue;
+      const rects = N.coverRects(polysL, polysU);
+      if (!rects.length) continue;
+      const inL = (pt) => polysAll.some((q) => G.inPoly(pt, q));
+      const ground = L < 0;
+      const rec = { id: 'exp' + L, level: L, exposed: true, flat: true, ground, terrace: terr && !ground, finish: ground ? 'paving' : terr ? 'terrace' : 'membrane', z: N.levelZ(p, L + 1), slab: LV(p, L).slab || 30, rects: [], area: 0, per: 0 };
+      for (const r of rects) {
+        const P = G.rectPts(r[0], r[1], r[2] - r[0], r[3] - r[1]);
+        const ex = [0, 0, 0, 0]; // x0, y0, x1, y1 – praplėtimas ties išorinėmis kraštinėmis
+        const mx = (r[0] + r[2]) / 2, my = (r[1] + r[3]) / 2;
+        if (!inL([r[0] - 20, my])) ex[0] = ext / 2;
+        if (!inL([mx, r[1] - 20])) ex[1] = ext / 2;
+        if (!inL([r[2] + 20, my])) ex[2] = ext / 2;
+        if (!inL([mx, r[3] + 20])) ex[3] = ext / 2;
+        const pts = G.rectPts(r[0] - ex[0], r[1] - ex[1], r[2] - r[0] + ex[0] + ex[2], r[3] - r[1] + ex[1] + ex[3]);
+        const edges = [];
+        if (!ground) for (let i = 0; i < 4; i++) {
+          const a = P[i], b = P[(i + 1) % 4];
+          const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          const Lw = G.dist(a, b), u = [(b[0] - a[0]) / Lw, (b[1] - a[1]) / Lw], nn = [-u[1], u[0]];
+          const o = !inL([m[0] + nn[0] * 25, m[1] + nn[1] * 25]) ? 1 : !inL([m[0] - nn[0] * 25, m[1] - nn[1] * 25]) ? -1 : 0;
+          if (!o) continue;
+          if (polysU.some((q) => G.inPoly([m[0] - nn[0] * o * 25, m[1] - nn[1] * o * 25], q))) continue;
+          edges.push({ a, b, L: Lw, u, nn, out: o });
+        }
+        const w = (r[2] - r[0]) / 100, d = (r[3] - r[1]) / 100;
+        rec.area += w * d; rec.per += 2 * (w + d);
+        rec.rects.push({ r, pts, edges });
+      }
+      out.push(rec);
+    }
+    return out;
+  }
+  const exposed = (p, li) => (model(p).exposed || []).filter((e) => li == null || e.level === li);
+  /** Ar plano taškas pt (cm) uždengtas stogu: šlaitai, plokšti stogai ir atviros žemesnių aukštų dalys (riba – 1 cm paklaida).
+   *  li – tik to aukšto dalys (atviroms dalims) / stogai, kurių level ≤ li; be li – bet kuris. */
+  function covers(p, pt, li) {
+    const m = model(p);
+    const near = (P) => { if (P.length < 3) return false; if (G.inPoly(pt, P)) return true; for (let i = 0; i < P.length; i++) if (G.proj(P[i], P[(i + 1) % P.length], pt).d < 1 && G.proj(P[i], P[(i + 1) % P.length], pt).t >= -0.001 && G.proj(P[i], P[(i + 1) % P.length], pt).t <= 1.001) return true; return false; };
+    const P2 = (pts) => pts.map((q) => [q[0], q[1]]);
+    for (const r of m.roofs) {
+      if (li != null && r.level != null && r.level < li) continue;
+      if ((r.faces || []).some((f) => near(P2(f.pts))) || (r.slabs || []).some((s) => near(P2(s.pts)))) return true;
+    }
+    return (m.exposed || []).some((e) => (li == null || e.level === li) && !e.ground && e.rects.some((x) => near(x.pts)));
   }
 
   /** Slėniai tarp skirtingų stačiakampių / stogų, matomumas, plotai. */
@@ -823,7 +890,7 @@
   N.RoofGeo = {
     MODEL_TYPES, PART_TYPES, FINISHES, EDGE_MODES, DIRS: SIDE_DIR, FALL_PCT, PARAPET_DEF,
     PITCH_RANGE, COVER_MIN, pitchRange, coverMin, effPitch, fitPitch, pitchWarn,
-    model, parts, autoGarage, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
+    model, parts, autoGarage, exposed, exposedRecs, covers, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
     /** Brėžiniams (drawings.js roofFaces): įrašo stogų paviršius per pateiktas funkcijas. Grąžina true, jei pagrindinis stogas nubraižytas. */
     drawInto(p, h) {
       const m = model(p);

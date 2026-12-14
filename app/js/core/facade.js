@@ -635,5 +635,7 @@
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, zones, gableList, entrance, placement, isClinker, isWood,
     takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check,
+    /** N.Core.derive(p).facade (core/derive.js): zonos, latakai, lietvamzdžiai, palangės, taisyklių radiniai. */
+    derive: (p) => { const g = gutters(p); return { zones: zones(p), gutters: { eave: g.eave, runs: g.runs.length, pipes: g.pipes, drains: g.drains }, downpipes: downpipes(p), sills: sills(p), findings: check(p) }; },
   };
 })();
