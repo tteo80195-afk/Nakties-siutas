@@ -510,6 +510,8 @@
       it('2.3.1.12', 'Fasadai: apdaila, spalvos, aukščiai, esama / nauja žemė, vid. altitudė, ±0,000', z0 ? 'yra' : 'dalinai', ref('elev'), z0 ? '' : 'altitudė LAS-07 – kai įvestas ±0,000 aukštis'),
       it('2.3.1.13', 'Stogo planas su nuolydžiais', 'yra', ref('roof')),
       it('2.3.1.14', 'Vizualizacijos', 'yra', ref('vis')),
+      // A7 (Statybos įstatymo 27 str. 5 d. 6 p.): pažymėjus „Bus kaimyno sutikimas“ – sutikimas ar servitutas pridedamas prie prašymo
+      ...(p.site && p.site.consent ? [it('A7', 'Kaimyno sutikimas arba servitutas (Statybos įst. 27 str. 5 d. 6 p.)', 'trūksta', null, 'pažymėta „Bus kaimyno sutikimas“ – rašytinį sutikimą prideda statytojas')] : []),
     ];
   };
 
@@ -933,7 +935,7 @@
       const all = pages.map((g) => [g.num, g.title, g.scale ? '1:' + g.scale : '—', String(g.page)]).concat([
         ['—', t('Topografinis planas (≤ 3 m.), NTR išrašas, sklypo ribų koordinatės'), '', t('trūksta')],
         ['—', t('Detalusis planas / PP rengimo užduotis (jei yra)'), '', t('trūksta')],
-      ]);
+      ].concat(p.site && p.site.consent ? [['A7', t('Kaimyno sutikimas arba servitutas (statyti arčiau sklypo ribos)'), '', t('trūksta')]] : []));
       all.forEach((r) => {
         setF(2.8, r[0] !== '—'); T(r[0], x, y); setF(2.8, false, r[0] === '—' ? MUT : INK); T(doc.splitTextToSize(clean(r[1]), 120)[0], x + 26, y); T(r[2], x + 150, y); T(r[3], x + 172, y);
         doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.line(x, y + 2, x + 180, y + 2); y += all.length > 30 ? 6.4 * 30 / all.length : 6.4;

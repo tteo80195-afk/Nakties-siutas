@@ -19,7 +19,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
 // reglamentas: dalis šablonų su ribomis, kurias namas pažeidžia (kad radinių būtų ką tikrinti)
 const CASES = [
   ['seimos-100', { cover: 10, hRidge: 5 }],
-  ['su-garazu-120', { dist: 12, green: 85, line: 20 }],
+  ['su-garazu-120', { dist: 12, green: 85, line: 20 }, { consent: true }], // „Bus kaimyno sutikimas“ → A7 kontroliniame sąraše
   ['kubas-160', { floors: 1, intens: 0.1, pitchMin: 30 }, { far: 3000, lks: true }], // namas > 25 m nuo gatvės (gaisrinių privažiavimas) + LKS-94 ribų taškai
   ['mansarda-130', null, { slope: 'slope10', z0: 112.4 }], // nuolaidus sklypas su žinomu ±0,000 (LAS-07): vertikalusis planas ir fasadų žemės profilis
   ['su-rusiu', { hEave: 2.5 }, { slope: 'street' }],
@@ -63,6 +63,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
         if (side === 'S') s.d += k; else if (side === 'N') { s.y -= k; s.d += k; } else if (side === 'E') s.w += k; else { s.x -= k; s.w += k; }
         p._rev = (p._rev || 0) + 1;
       }
+      if (sc && sc.consent) { p.site.consent = true; p._rev = (p._rev || 0) + 1; }
       if (sc && sc.lks) { const sp = N.sitePolygon(p); p.site.lks = { pts: sp.map((v) => ({ x: v[0], y: v[1], X: +(6061200 - v[1] / 100).toFixed(2), Y: +(581200 + v[0] / 100).toFixed(2) })) }; p._rev = (p._rev || 0) + 1; }
       if (sc) { if (sc.slope) { p.site.slope = sc.slope; p.site.points = N.Terrain.presetPoints(p, sc.slope); } if (sc.z0 != null) p.site.z0 = sc.z0; p._rev = (p._rev || 0) + 1; }
       const blob = await N.exportPDF(p, N.App.v3, { kind: 'pp', frames: 2, renderW: 1100 });
@@ -128,6 +129,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     drawn.numbering = ['(2.1.3.1)', '(2.1.3.2, 2.1.3.13, 2.1.3.14)', '(2.1.3.5)', '(2.1.3.6, 2.2.6)', '(2.1.3.7)', '(2.1.3.8)', '(2.1.3.9)', '(2.1.3.12)'].every((h) => arTxt.includes(nd(h))) && !arTxt.includes(nd('punktų numeracija – patikrinti'));
     drawn.situ = r.situ.label && r.situ.north && r.situ.street && r.situ.scale && P('situ').every((x) => x.scale === 2000) && (!(siteCfg && siteCfg.lks) || (r.situ.lks >= 3 && r.situ.lksTxt)) && (L.annex || []).some((a) => a.pt === '2.2.1' && a.st === 'dalinai');
     drawn.fire = r.fire.lines.slice(0, 2).every((l) => arTxt.includes(nd(l))) && (!(siteCfg && siteCfg.far) || (r.fire.bad && r.fire.d > 25 && (L.annex || []).some((a) => a.pt === '2.2.6' && /NEATITINKA/.test(a.why)))) && (siteCfg && siteCfg.far ? true : !r.fire.bad);
+    drawn.a7 = (siteCfg && siteCfg.consent) ? (L.annex || []).some((a) => a.pt === 'A7' && a.st === 'trūksta') && listTxt.includes(nd('Kaimyno sutikimas arba servitutas')) : !(L.annex || []).some((a) => a.pt === 'A7');
     const drawnOk = Object.values(drawn).every(Boolean);
     const all = pdftext(f, 1, pages);
     const check = (all.match(/patikrinti/g) || []).length;

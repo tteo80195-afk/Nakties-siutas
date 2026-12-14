@@ -98,6 +98,16 @@
     try { g.rail = railInfo(p, it, kind, dm, g); } catch (e) { g.rail = null; }
     return g;
   };
+  /** Trumpiausi tieseji laiptai (cm), kuriems 2h + b = 60–65, h ≤ 18,5, b ≥ 25 (kai patogiems – N.stairFit – neužtenka vietos). */
+  N.stairMinLen = (it, p) => {
+    p = p || (N.App && N.App.p);
+    const H = p ? riseOf(p, it.level || 0) : 310;
+    for (let n = Math.max(3, Math.ceil(H / RULE.hMax)); n < 40; n++) {
+      const h = H / n, b = Math.max(RULE.bMin, RULE.min - 2 * h + 0.5);
+      if (2 * h + b <= RULE.max) return Math.ceil(((n - 1) * b) / 5) * 5;
+    }
+    return N.stairFit(it, p).d;
+  };
   N.stairFit = (it, p) => {
     p = p || (N.App && N.App.p);
     const def = N.ITEMS[it.cat] || {};

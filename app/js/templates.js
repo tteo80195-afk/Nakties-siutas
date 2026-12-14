@@ -532,13 +532,14 @@
   /** Laiptų vieta koridoriuje taip, kad kiekvieno kambario durys (laiptų pusėje) galėtų būti šalia laiptų, ne už jų.
       rooms: { top: kambariai laiptų pusėje, all: visi koridoriaus kambariai }; u0 – pageidaujama vieta (rėmo koordinatė).
       Be šito durys atsidurdavo sienoje už laiptų – holas „praėjimas tarp durų < 75 cm“ (baldų patikra, 7 šablonai). */
-  function stairsU(F, rooms, len, u0, wide) {
+  function stairsU(F, rooms, len, u0, wide, strict) {
     if (!rooms) return u0;
     const toX = (u) => { const a = F.pt(u - len / 2, 0)[0], b = F.pt(u + len / 2, 0)[0]; return [Math.min(a, b), Math.max(a, b)]; };
     const doorIv = (r) => { const { x, w } = r._rect, dw = N.DOOR_TYPES[(r._spec && r._spec.door) || TH.intDoor].w; return [[x + 22, x + 22 + dw], [x + w - 22 - dw, x + w - 22]]; };
     const free = (iv, sx) => iv[1] < sx[0] - 10 || iv[0] > sx[1] + 10;
     const ok = (u) => {
       const sx = toX(u);
+      if (rooms.cor) { const { x, w } = rooms.cor._rect; if (sx[0] < x + 5 || sx[1] > x + w - 5) return false; } // laiptai – apatinio aukšto hole
       if (!rooms.top.filter((r) => !(r._spec && (r._spec.noDoor || r._spec.via))).every((r) => doorIv(r).some((iv) => free(iv, sx)))) return false;
       // platūs (sraigtiniai) laiptai užima beveik visą koridoriaus plotį – už jų neturi likti durų
       if (wide) { const ivs = rooms.all.filter((r) => !(r._spec && (r._spec.noDoor || r._spec.via))).map((r) => doorIv(r)); return ivs.every((two) => two.some((iv) => free(iv, sx) && (iv[1] < sx[0] ? true : true))) && ivs.every((two) => two.some((iv) => free(iv, sx))); }
@@ -547,18 +548,23 @@
     if (ok(u0)) return u0;
     const lo = len / 2 + 5, hi = F.CW - len / 2 - 5;
     for (let k = 10; k <= F.CW; k += 10) for (const u of [u0 - k, u0 + k]) if (u >= lo && u <= hi && ok(u)) return u;
-    return u0;
+    return strict ? null : u0;
   }
   function stairsAt(lowerLevel, upperCor, cat = 'stairs-straight', where = 'end', gap = 5, rooms = null) {
     const F = frame(upperCor, 's', 'start');
     const d = N.ITEMS[cat];
     let it;
     if (cat === 'stairs-straight') {
-      // ilgis pagal aukštį: pakopa ≤ 20 cm, gylis ≥ 25 cm (STR 2.02.09:2005 47.4 p.; tikrina norms.js „steep“)
+      // ilgis pagal aukštį (stairs.js): patogūs – 2h + b ≈ 62, h ≈ 17,5 (N.stairFit), jei koridoriuje netelpa – trumpiausi tinkami
+      // (2h + b = 60–65, h ≤ 18,5, b ≥ 25; N.stairMinLen); seniau – pakopa ≤ 20 cm, todėl 19,4 × 25 „netinka“
       const L = N.getLevel(P, lowerLevel);
       const steps = L ? Math.ceil((L.height + L.slab) / 20) : 0;
-      const len = Math.max(d.d, Math.ceil(((steps - 1) * 25) / 10) * 10);
-      const u = stairsU(F, rooms, len, where === 'end' ? F.CW - len / 2 - gap : len / 2 + gap, false);
+      const old = Math.max(d.d, Math.ceil(((steps - 1) * 25) / 10) * 10);
+      const probe = { cat, level: lowerLevel, w: d.w, d: d.d };
+      const cands = N.stairFit && N.stairMinLen ? [N.stairFit(probe, P).d, N.stairMinLen(probe, P)].map((x) => Math.max(d.d, x)) : [];
+      let len = old, u = null;
+      for (const c of cands) { if (c > F.CW - 2 * gap) continue; const uu = stairsU(F, rooms, c, where === 'end' ? F.CW - c / 2 - gap : c / 2 + gap, false, true); if (uu != null) { len = c; u = uu; break; } }
+      if (u == null) u = stairsU(F, rooms, len, where === 'end' ? F.CW - len / 2 - gap : len / 2 + gap, false);
       it = put(F, cat, 'f', 0, { u, v: d.w / 2 + 2, rot: 90, level: lowerLevel, d: len > d.d ? len : 0 });
       const bb = G.bbox(G.itemPts(it, d.w, len));
       return [bb.x0, bb.x1];
@@ -600,17 +606,17 @@
       level(1, u.height || 280, 30);
       const ux0 = u.x0 != null ? u.x0 : 0;
       up = bands(1, ux0, 0, W - ux0, Ht, Cw, Hb, u.top, u.bottom, {});
-      avoid = stairsAt(0, up.cor, u.stairs || 'stairs-straight', 'end', 5, { top: g.top.concat(up.top), all: g.top.concat(g.bottom) }); // durys šalia laiptų abiejuose aukštuose
+      avoid = stairsAt(0, up.cor, u.stairs || 'stairs-straight', 'end', 5, { top: g.top.concat(up.top), all: g.top.concat(g.bottom), cor: g.cor }); // durys šalia laiptų abiejuose aukštuose
       if (o.upper2) {
         const u2 = o.upper2;
         level(2, u2.height || 280, 30);
         up2 = bands(2, ux0, 0, W - ux0, Ht, Cw, Hb, u2.top, u2.bottom, {});
-        stairsAt(1, up2.cor, u.stairs || 'stairs-straight', 'end', 5, { top: up.top, all: up.top.concat(up.bottom) });
+        stairsAt(1, up2.cor, u.stairs || 'stairs-straight', 'end', 5, { top: up.top.concat(up2.top), all: up.top.concat(up.bottom), cor: up.cor });
       }
     }
     // Laiptai į eksploatuojamą stogą: viršutiniame aukšte, koridoriaus pradžioje
     let avoidR = null;
-    if (o.roofStairs && up) avoidR = stairsAt(up2 ? 2 : 1, (up2 || up).cor, o.roofStairs, 'start', 5, { top: (up2 || up).top, all: (up2 || up).top.concat((up2 || up).bottom) });
+    if (o.roofStairs && up) avoidR = stairsAt(up2 ? 2 : 1, (up2 || up).cor, o.roofStairs, 'start', 5, { top: (up2 || up).top, all: (up2 || up).top.concat((up2 || up).bottom), cor: (up2 || up).cor });
     let avoidB = null;
     if (o.basement) {
       const b = o.basement;
@@ -618,7 +624,7 @@
       const bx0 = b.x0 != null ? b.x0 : Lw;
       bas = bands(-1, bx0, 0, W - bx0, Ht, Cw, Hb, b.top, b.bottom, { corName: 'Rūsio koridorius' });
       const fakeCor = { level: 0, _rect: g.cor._rect };
-      avoidB = stairsAt(-1, fakeCor, 'stairs-straight', 'start', 25, { top: bas.top, all: bas.top.concat(bas.bottom) }); // rūsio išorinė siena storesnė už vidinę virš jos
+      avoidB = stairsAt(-1, fakeCor, 'stairs-straight', 'start', 25, { top: bas.top.concat(g.top), all: bas.top.concat(bas.bottom), cor: bas.cor }); // rūsio išorinė siena storesnė už vidinę virš jos
     }
     // Garažo ir sparno patalpos (geometrija prieš langų išdėstymą)
     let gr = null;
