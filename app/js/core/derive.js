@@ -12,6 +12,7 @@
      D.norms    – { list (N.Norms.check), furn (baldų patikra), counts (N.Norms.summaryCounts), rules (checklist), ruleCounts (stateCounts) }
      D.energy   – N.Norms.energy(p)
      D.site     – N.Core.site.derive(p, { foot0, built }) – tie patys įėjimai kaip sąmatoje (core/site.js)
+     D.points   – N.Core.points(p): virtuvės modulių inžineriniai taškai (plautuvė – šaltas, karštas vanduo, nuotekos; core/products.js)
      D.facade   – N.Core.facade(p), jei modulis įkeltas (kitaip null)
    D.refresh(k?) – pamiršta dalį k (ar visas), pvz. kai kainos ar 3D stogo langai pasikeitė nedidinant _rev.
    N.Core.derive.invalidate(p) – pamiršta visą p D. Taisyklė: naujas UI kodas plotų, kiekių, kainų ir normų nebeskaičiuoja – skaito D.
@@ -20,7 +21,7 @@
   const N = (window.N = window.N || {});
   const Core = (N.Core = N.Core || {});
   const memo = new WeakMap();
-  const keyOf = (p) => [p._rev || 0, N.PRICES_REV || 0, (Core.Price && Core.Price.optsKey && Core.Price.optsKey()) || '', N.LANG || ''].join('|');
+  const keyOf = (p) => [p._rev || 0, N.PRICES_REV || 0, (Core.Price && Core.Price.optsKey && Core.Price.optsKey(p)) || '', N.LANG || ''].join('|');
   const has = (o, k) => !!(o && typeof o[k] === 'function');
 
   const PARTS = {
@@ -81,6 +82,7 @@
       const l0 = A.levels.find((l) => l.li === (g0 == null ? 0 : g0));
       return Core.site.derive(p, { foot0: l0 ? l0.axis : 0, built: A.axis > 0 });
     },
+    points: (p) => (typeof Core.points === 'function' ? Core.points(p) : []), // Modulis A: inžineriniai taškai iš produktų (core/products.js N.Core.points)
     facade: (p) => (typeof Core.facade === 'function' ? Core.facade(p) : Core.facade && has(Core.facade, 'derive') ? Core.facade.derive(p) : null),
   };
 

@@ -29,14 +29,14 @@ Ekrano nuotraukos: `e8-aplinka.png` (laisvi objektai plane ir 3D), `b-sodas.png`
 | Rūšis | Išvesti kiekiai | Eilutės (kodas) |
 |---|---|---|
 | fence | ilgis, tvora = ilgis − vartai, stulpai = Σ atkarpų (⌈l ÷ žingsnis⌉ + 1), vartai, varteliai | TVR-01 / TVR-03 (m²) / AUG-03 / APL-01 × 1,6; vartai TVR-04 + TVR-05 + TVR-06; varteliai TVR-07 |
-| paving | danga m², skalda, smėlis, iškasa m³ (pėsčiųjų 6 + 5 + 20 cm, automobilių 8 + 5 + 30, birios 5 + 0 + 15), bortai = perimetras | DNG-01 / 03 / 04, pagrindas DNG-02, iškasa PAM-04, bortai DNG-05; skalda ir smėlis – „kaina įskaičiuota“ |
+| paving | danga m², skalda, smėlis, iškasa m³ (pėsčiųjų 6 + 5 + 20 cm, automobilių 8 + 5 + 30, birios 5 + 0 + 15), bortai = perimetras | DNG-01 / 03 / 04, pagrindas DNG-02, iškasa APL-ZEM-01 (est), bortai DNG-05; skalda ir smėlis – „kaina įskaičiuota“ |
 | deck | m², sijos m (žingsnis 40 cm), poliai (tinklelis 150 cm) | TER-01 / 02 / 03, poliai TER-04; sijos – „kaina įskaičiuota“ |
 | lawn | veja = poligono plotas − objektų plotai; augalinis gruntas = plotas × storis | AUG-05 / AUG-06, PAR-06 |
 | bed | m², augalai = ⌈m² × tankis⌉, bortelis = perimetras | APL-GLN-01, APL-AUG-01 (est), DNG-05, DNG-06 |
 | plant | vnt, sodinimo duobė m³, mulčias m², rūšis, sodinimo ir brandos aukštis | AUG-01 / 02 / 04 arba APL-07; APL-MUL-01 (est); duobė – „kaina įskaičiuota“ |
 | hedge | m, augalai = ⌈m × 2⌉ | AUG-03 |
 | wall | m, m², pamatas m | PAM-08, APL-SNT-02 (est) |
-| pool | iškasa m³, vonia m², kraštas m, įranga | BAS-01, PAM-04; komponentai – „kaina įskaičiuota“ |
+| pool | iškasa m³, vonia m², kraštas m, įranga | BAS-01, APL-ZEM-01; komponentai – „kaina įskaičiuota“ |
 | light | vnt, W, kabelis = atstumas iki namo | LAP-01, ELE-41 |
 | furniture | vnt | katalogo kodas (LBA-02, TER-06, TER-07, KIT-01, BAS-02 ir kt.) |
 
@@ -64,8 +64,8 @@ Priėmimo atvejai (tests/e8-aplinka.js):
   - terasos → TER-01 / 02 / 03, veja → AUG-05, baseinas → BAS-01;
   - tvoros: segmentinė → TVR-01, lamelių → TVR-03, gyvatvorė → AUG-03.
 - **Katalogo kortelė** rodo „Kainų lentelė AUG-01, lapas Aplinka (rev 65) · 2026-12-14“. Kortelė = sąmata (testas: medis 80 € = 80 €).
-- **Kas lieka „Katalogo“ lape (rev 42):** iškasa PAM-04, augalinis gruntas PAR-06, atraminė sienutė PAM-08, kabelis ELE-41, medinė tvora APL-01 × 1,6, tuja ir eglė APL-07.
-- **„est“ – tik 4 lapo neturimi kodai:** APL-MUL-01 mulčias, APL-GLN-01 gėlynas, APL-AUG-01 gėlyno augalai, APL-SNT-02 sienutės pamatas. Jie rodomi su GRK-06 neapibrėžtumu.
+- **Kas lieka „Katalogo“ lape (rev 42):** augalinis gruntas PAR-06, atraminė sienutė PAM-08, kabelis ELE-41, medinė tvora APL-01 × 1,6, tuja ir eglė APL-07.
+- **„est“ – tik 5 lapo neturimi kodai:** APL-ZEM-01 aplinkos žemės darbai (24 €/m³, kaip PAM-04 – ne rūsio kodas), APL-MUL-01 mulčias, APL-GLN-01 gėlynas, APL-AUG-01 gėlyno augalai, APL-SNT-02 sienutės pamatas. Jie rodomi su GRK-06 neapibrėžtumu.
 
 **Sąmatos pokytis (golden, tik etapas „Aplinka“).** Įrašytas `docs/golden-changes.md`, po eilutę šablonui. Pavyzdžiai:
 

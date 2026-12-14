@@ -8,11 +8,11 @@
    Kiekiai (D): N.Core.site.derive(p, ctx?) → { objs: [{ id, kind, ref, geom, cfg, q: {…}, lines: [{ code, qty, unit, name, mult, basis, el, level, incl? }] }], lines }.
    Eilutės – sąmatos etapas „landscape“ (estimate.js jas prideda tiesiogiai; kitur kiekių nebeskaičiuojama).
    Kainos – kainų lentelės lapas „Aplinka“ (rev 65; prices-site.js → site-prices.js, kodai AUG-, DNG-, TVR-, TER-, BAS-, LAP-, LBA-, KIT-),
-   kitur – „Katalogo“ lapas (PAM-04 iškasa, PAR-06 gruntas, PAM-08 atraminė sienutė, ELE-41 kabelis, APL-…); be eilutės lape – APL-* įvertinimai
+   kitur – „Katalogo“ lapas (PAR-06 gruntas, PAM-08 atraminė sienutė, ELE-41 kabelis, APL-…); be eilutės lape – APL-* įvertinimai
    (src 'est', GRK-06 intervalas). Kas įeina į lapo kainą, rodoma kaip komponento eilutė su kiekiu ir 0 € („kaina įskaičiuota: …“):
      dangos skalda ir smėlis – į DNG-02 (žvyro dangai – į DNG-04), terasos sijos – į TER-0x, sodinimo duobė – į augalo eilutę,
      tvoros stulpai – į TVR-01 (tik kiekis), baseino vonia, kraštas ir įranga – į BAS-01.
-   Atskirai įkainojama (lapo pastabos „atskirai“): pagrindas trinkelėms DNG-02, bortai DNG-05, iškasa PAM-04, terasos poliai TER-04,
+   Atskirai įkainojama (lapo pastabos „atskirai“): pagrindas trinkelėms DNG-02, bortai DNG-05, aplinkos iškasa APL-ZEM-01 (est – lape eilutės nėra; ne rūsio PAM-04), terasos poliai TER-04,
    vartų pamatas TVR-05 ir automatika TVR-06, augalinis gruntas PAR-06, šviestuvų kabelis ELE-41.
    Migracija: N.Core.site.migrate(p, note) – kviečiama iš core/migrate.js (kablys), idempotentiška; v1 laukai nekeičiami.
    Įkeliamas prieš model.js; N.G, N.sitePolygon, N.Core.itemLines, N.Core.areas skaitomi kvietimo metu. */
@@ -354,11 +354,13 @@
       if (A > 0) catchments.push({ id: o.id, kind: gravel ? 'gravel' : o.kind, name: o.room ? o.room.name || (N.ROOM_TYPES[o.room.type] || {}).name : (o.cfg && o.cfg.rest ? 'Likusi veja' : (KINDS[o.kind] || {}).name), C, A, Q: Q(C, A) });
     });
     let dps = [];
-    try { const F = C.facade && C.facade.downpipes ? C.facade.downpipes(p) : null; if (Array.isArray(F)) dps = F.map((d) => (Array.isArray(d) ? { x: d[0], y: d[1] } : { x: d.x, y: d.y, id: d.id })).filter((d) => isFinite(d.x) && isFinite(d.y)); } catch (e) { dps = []; }
+    try { const F = C.facade && C.facade.downpipes ? C.facade.downpipes(p) : null; if (Array.isArray(F)) dps = F.map((d) => (Array.isArray(d) ? { x: d[0], y: d[1] } : { x: d.x, y: d.y, id: d.id, area: d.area, kind: d.kind })).filter((d) => isFinite(d.x) && isFinite(d.y)); } catch (e) { dps = []; }
     const dpFrom = dps.length ? 'facade' : 'corners';
     if (!dps.length && house.length) { const hb = G().bbox(house.flat()); dps = [[hb.x0, hb.y0], [hb.x1, hb.y0], [hb.x1, hb.y1], [hb.x0, hb.y1]].map((v) => ({ x: v[0], y: v[1] })); }
     const roofQ = catchments.find((c) => c.kind === 'roof');
-    dps.forEach((d) => (d.Q = roofQ ? roofQ.Q / dps.length : 0));
+    // lietvamzdžio dalis – pagal jo surenkamą stogo plotą (Modulis C points[].area), kitaip po lygiai
+    const aSum = dps.reduce((t, d) => t + (d.area > 0 ? d.area : 0), 0);
+    dps.forEach((d) => (d.Q = roofQ ? (aSum > 0 ? (roofQ.Q * (d.area > 0 ? d.area : 0)) / aSum : roofQ.Q / dps.length) : 0));
     return { cell, cols, rows, x0: bb.x0, y0: bb.y0, z, dir, st, ponds, findings, arrows, band: band.length, toHouse: toHouse.length, catchments, Qtotal: catchments.reduce((t, c) => t + c.Q, 0), i: i_, downpipes: dps, downpipesFrom: dpFrom };
   }
 
@@ -402,7 +404,7 @@
         const bsys = bulk ? sys : 'DNG-02';
         inc('APL-PGR-01', q.gravel, 'm³', zoneName + ': skalda', `${f} × ${B.gravel} cm`, bsys);
         inc('APL-PGR-02', q.sand, 'm³', zoneName + ': smėlis', `${f} × ${B.sand} cm`, bsys);
-        L('PAM-04', q.excavation, 'm³', zoneName + ': iškasa ir grunto išvežimas', `${f} × (danga ${B.cover} + smėlis ${B.sand} + skalda ${B.gravel}) cm`);
+        L('APL-ZEM-01', q.excavation, 'm³', zoneName + ': iškasa ir grunto išvežimas', `${f} × (danga ${B.cover} + smėlis ${B.sand} + skalda ${B.gravel}) cm`);
         L('DNG-05', q.border, 'm', zoneName + ': bortai', `perimetras ${nf(per)} m`);
         break;
       }
@@ -448,7 +450,7 @@
         q.area = r2(A); q.excavation = r2(A * (dep + 0.3)); q.shell = r2(A + per * dep); q.edge = r2(per); q.equipment = 1;
         let sys = o.room ? surface() : null;
         if (!sys) { sys = 'BAS-01'; L('BAS-01', 1, 'kompl.', KINDS.pool.name, '1 kompl.'); }
-        L('PAM-04', q.excavation, 'm³', zoneName + ': iškasa ir grunto išvežimas', `plotas ${nf(A)} m² × (gylis ${nf(dep)} + 0,3) m`);
+        L('APL-ZEM-01', q.excavation, 'm³', zoneName + ': iškasa ir grunto išvežimas', `plotas ${nf(A)} m² × (gylis ${nf(dep)} + 0,3) m`);
         inc('APL-BAS-01', q.shell, 'm²', zoneName + ': vonia', `dugnas ${nf(A)} m² + perimetras ${nf(per)} m × gylis ${nf(dep)} m`, sys);
         inc('APL-BAS-02', q.edge, 'm', zoneName + ': kraštas', `perimetras ${nf(per)} m`, sys);
         inc('APL-BAS-03', 1, 'kompl.', zoneName + ': įranga' + (cfg.heat ? ' su šildymu' : ''), '1 kompl.', sys);
@@ -545,11 +547,10 @@
   }
 
   /* ---------- Migracija ir redagavimas ---------- */
-  /** v1 → site.objects: susietiems šaltiniams įrašomi { id, kind, ref, geom (momentinė kopija), cfg }; dingusių šaltinių įrašai pašalinami.
+  /** v1 → site.objects: susietiems šaltiniams įrašomi tik { id, kind, ref, cfg } (geometrija – iš v1 kaskart); dingusių šaltinių įrašai pašalinami.
       Idempotentiška; v1 laukai nekeičiami. note(m) – žurnalui. */
   function migrate(p, note) {
-    if (!isObj(p)) return p;
-    p.site = isObj(p.site) ? p.site : {};
+    if (!isObj(p) || !isObj(p.site)) return p; // be sklypo – nieko nesiejama (toV1(migrate(v1)) = v1)
     const S = p.site;
     if (!Array.isArray(S.objects)) { S.objects = []; if (note) note('site.objects sukurta'); }
     const links = v1Links(p), refs = new Set(links.map((l) => l.ref));
@@ -561,11 +562,18 @@
       let o = byRef.get(l.ref);
       if (!o) { o = { id: linkId(l.ref), kind: l.kind, ref: l.ref, cfg: {} }; S.objects.push(o); if (note) note('site.objects + ' + o.id); }
       o.kind = l.kind;
-      o.geom = { t: l.geom.t, pts: l.geom.pts.map((v) => [Math.round(v[0] * 10) / 10, Math.round(v[1] * 10) / 10]) };
-      if (l.geom.closed) o.geom.closed = true;
+      delete o.geom; // susietų objektų geometrija – tik iš v1 šaltinio (derive), nesaugoma
       if (!isObj(o.cfg)) o.cfg = {};
     });
     return p;
+  }
+  /** v2 → v1 vaizdas (kviečia core/migrate.js toV1): pašalinami migracijos sukurti susieti įrašai be autoriaus cfg; jei nieko nelieka – ir site.objects. */
+  function toV1(q) {
+    const S = q && q.site;
+    if (!S || !Array.isArray(S.objects)) return q;
+    S.objects = S.objects.filter((o) => isObj(o) && (!o.ref || (isObj(o.cfg) && Object.keys(o.cfg).length)));
+    if (!S.objects.length) delete S.objects;
+    return q;
   }
   let seq = 0;
   /** Naujas laisvas objektas. o: { kind, geom: {t, pts, closed?}, cfg? } → įrašytas objektas. */
@@ -591,5 +599,5 @@
     return S.objects.length < n;
   }
 
-  C.site = { KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, yearOf, seasonOf, water, overlap, footprint };
 })();

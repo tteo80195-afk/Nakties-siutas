@@ -142,7 +142,7 @@ function dataChecks() {
     out.pay = ['frame', 'masonry'].map((system) => {
       const ctx = S.prepare(p, e, { system });
       const mapped = ctx.stages.filter((s) => !s.notInEst).reduce((a, s) => a + s.mapped, 0);
-      return { system, mapped: Math.round(mapped), total: Math.round(e.total), pct: (mapped / e.total) * 100, shares: ctx.stages.reduce((a, s) => a + s.src.paymentShare, 0) + (system === 'frame' && !ctx.mit.n50mid ? 0.5 : 0), extraNotInEst: Math.round(ctx.stages.filter((s) => s.notInEst).reduce((a, s) => a + s.mapped, 0)) };
+      return { system, mapped: Math.round(mapped), total: Math.round(e.subtotal != null ? e.subtotal : e.total), pct: (mapped / (e.subtotal != null ? e.subtotal : e.total)) * 100, /* T33/V2-E1: grafikas skirsto sąmatą be priedų (etapas extras – iš grafiko) */ shares: ctx.stages.reduce((a, s) => a + s.src.paymentShare, 0) + (system === 'frame' && !ctx.mit.n50mid ? 0.5 : 0), extraNotInEst: Math.round(ctx.stages.filter((s) => s.notInEst).reduce((a, s) => a + s.mapped, 0)) };
     });
     // f) etapų rinkinys pagal sienų konstrukciją, ploto mastelis
     const p2 = JSON.parse(JSON.stringify(p)); p2.exterior.structure = 'SIE-04';

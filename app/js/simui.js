@@ -24,17 +24,32 @@
   const FIELD = { durationWorkdays: 'trukmė', paymentShare: 'mokėjimo dalis', waitAfterDays: 'laukimas po etapo', seasonRule: 'sezono taisyklė' };
   const fieldsNote = (a) => t('Dar be patikimo šaltinio:') + ' ' + a.map((f) => t(FIELD[f] || f)).join(', ') + '.';
 
-  /* ---------- Nustatymai (priemonės, lyginamasis sluoksnis) – saugomi naršyklėje pagal projektą ---------- */
+  /* ---------- Nustatymai – PROJEKTO DUOMENYS p.schedule (B7, core/price-summary.js scheduleOf / startOf) ----------
+     {start: 'YYYY-MM-DD' | null, mit, screedCm, order} saugomi su projektu; sąmata (priedai pagal grafiką), PDF, Excel ir simuliacija
+     skaito tą patį. Pradžios mygtukai („Dabar“, mėnesiai) rašo p.schedule.start; sąmata pati Date.now() neskaito. */
   A.simOpts = function () {
-    const id = this.p && this.p.id;
-    if (!this._simOpts || this._simOpts.id !== id) {
-      const saved = (N.LS && N.LS.get('nk-simopts-' + id)) || {};
-      this._simOpts = { id, mit: saved.mit || {}, screedCm: saved.screedCm != null ? saved.screedCm : null, simMon: saved.simMon || 0, order: saved.order || null };
-      this.simMon = this._simOpts.simMon; // statybų pradžios mėnuo – tas pats sąmatoje, PDF, Excel ir simuliacijoje
-    }
-    return this._simOpts;
+    if (!this.p) return { mit: {}, screedCm: null, order: null };
+    if (!this.p.schedule || typeof this.p.schedule !== 'object') this.p.schedule = { start: null, mit: {}, screedCm: null, order: null };
+    const o = this.p.schedule;
+    if (!o.mit || typeof o.mit !== 'object') o.mit = {};
+    if (o.screedCm === undefined) o.screedCm = null;
+    if (o.order === undefined) o.order = null;
+    return o;
   };
-  A.simOptsSave = function () { const o = this.simOpts(); o.simMon = this.simMon || 0; if (N.LS) N.LS.set('nk-simopts-' + o.id, { mit: o.mit, screedCm: o.screedCm, simMon: o.simMon, order: o.order || null }); };
+  A.simOptsSave = function () { this.simOpts(); if (this.save) this.save(); };
+  A.simStartDate = function () { return N.Core.Price.startOf(this.p); };
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  // pradžios mygtukų indeksas (0 – „Dabar“, 1–8 – mėnesio pirma diena): skaičiuojamas iš p.schedule.start; rašant – nustatoma pradžia
+  Object.defineProperty(A, 'simMon', {
+    configurable: true,
+    get() { const s = new Date(N.Core.Price.startOf(this.p)), now = new Date(); const k = (s.getFullYear() - now.getFullYear()) * 12 + s.getMonth() - now.getMonth(); return k >= 0 && k <= 8 ? k : -1; },
+    set(k) {
+      if (!this.p) return;
+      const now = new Date();
+      this.simOpts().start = iso(+k ? new Date(now.getFullYear(), now.getMonth() + +k, 1) : now);
+      this.simOptsSave();
+    },
+  });
   const optArgs = (o) => ({ mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm, order: o.order || undefined });
 
   // grafikas ir Monte Karlo pagal projektą, pradžią ir nustatymus (talpykla – kad perpiešiant nekartotume)
@@ -63,11 +78,10 @@
     try {
       if (!on()) return null;
       if (A.p && (!p || p === A.p)) return A.simForecast();
-      // kitas projektas (pvz. variantas): tie patys pradžios mėnuo ir priemonės
-      const o = A.p ? A.simOpts() : { mit: {}, screedCm: null };
-      const start = A.simStartDate ? A.simStartDate() : new Date(new Date().setHours(0, 0, 0, 0)).getTime();
+      // kitas projektas (pvz. variantas): jo paties p.schedule (B7)
+      const start = N.Core.Price.startOf(p);
       est = est || N.estimate(p);
-      const ctx = S.prepare(p, est, optArgs(o));
+      const ctx = S.prepare(p, est, N.Core.Price.argsOf(p));
       const plan = S.simulate(p, est, start, { ctx, events: false });
       return forecastOf({ plan, ctx, mc: S.monteCarlo(ctx, start, 500, 1 + (Math.floor(start / 864e5) % 9973)) });
     } catch (e) { console.warn(e); return null; }
@@ -116,7 +130,6 @@
       const lab = k === 0 ? t('Dabar') : S.MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? ' ' + String(d.getFullYear()).slice(2) : '');
       return `<button class="btn sm${(app.simMon || 0) === k ? ' pri' : ''}" data-simmon="${k}">${lab}</button>`;
     }).join('');
-    if ((app.simMon || 0) !== (o.simMon || 0)) app.simOptsSave();
     const F = forecastOf(M);
     const PS = N.Price ? N.Price.summary(app.p) : null; // T33: tas pats kainos šaltinis kaip sąmata ir dokumentai
     const sysName = ctx.system === 'frame' ? t('Karkasinis namas') : t('Mūrinis namas');

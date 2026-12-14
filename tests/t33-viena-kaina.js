@@ -114,6 +114,27 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
     report.push({ id, S });
   }
 
+  // B7: sąmata deterministinė – grafiko pradžia ir priemonės yra projekto duomenys (p.schedule), ne UI būsena ar šiandienos data
+  const det = await pg.evaluate(async () => {
+    const A = N.App;
+    A.newFromTemplate('seimos-100'); await new Promise((r) => setTimeout(r, 400));
+    const fresh = () => N.normalize(JSON.parse(JSON.stringify(A.p))); // nauja kopija – be talpyklų
+    const t0 = N.estimate(fresh()).total, hadSched = !!A.p.schedule;
+    A.setStep('build'); A.renderPanel(); A.simOpts(); // atidarytas „Statybos“ skydelis
+    const t1 = N.estimate(fresh()).total, tA = A.est().total;
+    const RD = Date, off = 200 * 864e5;
+    class FD extends RD { constructor(...a) { if (a.length) super(...a); else super(RD.now() + off); } static now() { return RD.now() + off; } }
+    window.Date = FD;
+    let t2; try { t2 = N.estimate(fresh()).total; } finally { window.Date = RD; }
+    const tpl = N.normalize(N.TEMPLATES.find((t) => t.id === 'seimos-100').build()), def = N.Core.Price.startOf(tpl);
+    A.simMon = 4; // pradžios mygtukas – rašo p.schedule.start
+    const st = A.p.schedule && A.p.schedule.start, t3 = N.estimate(fresh()).total, saved = JSON.parse(JSON.stringify(A.p)).schedule;
+    A.simMon = 0; A.setStep('cost'); A.renderPanel();
+    return { t0, t1, tA, t2, t3, st, saved: saved && saved.start, hadSched, def: new Date(def).toISOString().slice(0, 10), chk: N.SCHEDULE_DATA.checkedAt };
+  });
+  chk(det.t0 === det.t1 && det.t1 === det.tA && det.t0 === det.t2, `B7: ta pati suma prieš ir po „Statybos“ skydelio (${det.t0.toFixed(2)}) ir „po 200 dienų“ (${det.t2.toFixed(2)}); pradžia nenurodyta → grafiko duomenų data ${det.chk}`, det);
+  chk(det.st && det.saved === det.st && det.t3 !== det.t0, `B7: pradžios mygtukas rašo p.schedule.start (${det.st}), išsaugoma su projektu, suma pasikeičia (${det.t0.toFixed(0)} → ${det.t3.toFixed(0)})`);
+
   // statybininko pasiūlymas: ta pati funkcija su antkainiu
   const pro = await pg.evaluate(async () => {
     const A = N.App, P = N.Pro;
@@ -147,12 +168,12 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
   // žiemos pradžia su žiemos priemonėmis: priedas „Žiemos priemonės“, tapatybė vis tiek tiksli; „Statybos“ skydelis rodo tą pačią sumą
   const wi = await pg.evaluate(() => {
     const A = N.App, o = A.simOpts(), now = new Date(), k = [0, 1, 2, 3, 4, 5, 6, 7, 8].find((j) => new Date(now.getFullYear(), now.getMonth() + j, 1).getMonth() === 10);
-    const save = { mit: Object.assign({}, o.mit), mon: A.simMon };
+    const save = { mit: Object.assign({}, o.mit), start: o.start };
     o.mit.winter = true; A.simMon = k; A.simOptsSave();
     const S = N.Price.summary(A.p), st = A.simModel(A.simStartDate()).plan.stages.reduce((a, s) => a + s.cost, 0);
     A.setStep('build'); A.renderPanel();
     const kpi = (document.querySelector('#pb .kpi .hi b') || {}).textContent;
-    o.mit = save.mit; A.simMon = save.mon; A.simOptsSave(); A.setStep('cost'); A.renderPanel();
+    o.mit = save.mit; o.start = save.start; A.simOptsSave(); A.setStep('cost'); A.renderPanel();
     return { S, st, kpi };
   });
   const W0 = wi.S, wAdd = W0.adds.find((a) => a.key === 'winter');

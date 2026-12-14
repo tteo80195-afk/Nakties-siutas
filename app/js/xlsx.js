@@ -158,10 +158,9 @@
     try {
       const S2 = N.Schedule;
       if (!(S2 && S2.prepare && N.SCHEDULE_DATA)) throw new Error('nėra 2 modelio');
-      const A = N.App && N.App.p === p ? N.App : null;
-      const t0 = A && A.simStartDate ? A.simStartDate() : new Date(new Date().setHours(0, 0, 0, 0)).getTime();
-      const o = A && A.simOpts ? A.simOpts() : { mit: {}, screedCm: null };
-      const ctx = S2.prepare(p, est, { mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm, order: o.order || undefined }); // tas pats grafikas kaip „Statybos“ skiltyje
+      // tas pats grafikas kaip „Statybos“ skiltyje ir sąmatos priedai: projekto p.schedule (B7)
+      const t0 = N.Core.Price.startOf(p), o = N.Core.Price.scheduleOf(p);
+      const ctx = S2.prepare(p, est, N.Core.Price.argsOf(p));
       const plan = S2.simulate(p, est, t0, { ctx, events: false });
       const mc = S2.monteCarlo(ctx, t0, 500, 1 + (Math.floor(t0 / 864e5) % 9973), { stages: true });
       const d = (ms) => new Date(ms).toLocaleDateString(N.LOCALE);

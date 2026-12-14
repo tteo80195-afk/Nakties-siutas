@@ -111,7 +111,7 @@
     pen: { 50: 1, 60: 0, 80: 1, 100: 2, 40: 3 },
     nicheK: 0.92, // nišoje nėra šoninių sienelių (prielaida, tikslinama)
     cornerK: 1.4, // kampinis modulis su kampine furnitūra (prielaida, tikslinama)
-    DEF: { shape: 'straight', w: 240, w2: 180, d: 60, h: 240, door: 'hinged', fill: 'mixed', fills: null, front: '#f2f2ef' },
+    DEF: { shape: 'straight', w: 240, w2: 180, d: 60, h: 240, door: 'hinged', fill: 'rail', fills: null, front: '#f2f2ef' },
   };
   function wrCfg(cfg) {
     const c = Object.assign({}, WR.DEF, cfg || {});

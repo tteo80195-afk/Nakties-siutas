@@ -572,19 +572,45 @@
     (p.openings || []).forEach((o) => { if (o.kind !== 'window') return; const a = (o.w * o.h) / 1e4; A += a; UA += C.winU(o) * a; n++; });
     return { n, area: A, avg: A > 0 ? UA / A : null };
   }
-  /** Masinis visų langų keitimas (profilis frame, stilius style, spalva color): pakeičia, perskaičiuoja kainą, Uw ir energinę klasę. Grąžina {n, total, Uw, cls, ms}. */
-  function massWindows(p, patch) {
+  /** Dabartinės revizijos sąmata (tą rodo programa; kešuojama pagal _rev). */
+  const estOf = (p) => cached(p, 'est', () => N.estimate(p));
+  /** Angos eilutės su kaina – kaip estimate.js add() (vienas kainynas, trūkstama kaina – 0 €, src 'missing'). */
+  function pricedOpening(o, level) {
+    return C.openingLines(o).filter((x) => x.qty > 0).map((x) => {
+      const pr = C.PriceBook.get(x.id) || C.PriceBook.missing(x.id, x.name);
+      const mult = x.mult == null ? 1 : x.mult, m = pr.m * mult * x.qty, d = pr.d * mult * x.qty;
+      const extra = pr.src === 'missing' ? 0 : (x.add || 0) * x.qty;
+      return { stage: x.stage, sub: null, id: x.id || pr.code, name: x.name || pr.name, qty: x.qty, unit: x.unit || pr.u, m: m + extra, d, t: m + d + extra, h: pr.h * x.qty, src: pr.src, level, mult, tag: null, b: { f: x.f, el: [{ k: 'opening', id: o.id }] } };
+    });
+  }
+  /** Masinis visų langų keitimas (profilis frame, stilius style, spalva color): pakeičia ir atnaujina kainą, Uw ir energinę klasę.
+      Kaina – be pilno perskaičiavimo: dabartinės sąmatos eilutės, kuriose pakeistų langų eilutės pakeistos naujomis (N.Core.openingLines,
+      tos pačios kaip sąmatoje), ir iš naujo – priedai pagal grafiką (N.Core.extrasLines, priklauso nuo sumos).
+      ms – atnaujinimo laikas (dabartinę sąmatą programa jau turi). Grąžina {n, total, delta, Uw, cls, ms, lines}. */
+  function massWindows(p, patch, opts = {}) {
+    const est0 = opts.est || estOf(p);
     const t0 = performance.now();
-    let n = 0;
+    const changed = new Map();
     (p.openings || []).forEach((o) => {
       if (o.kind !== 'window') return;
-      Object.keys(patch || {}).forEach((k) => { const v = patch[k]; if (v === undefined) return; if (v === null) { if (k in o) { delete o[k]; n++; } } else if (o[k] !== v) { o[k] = v; n++; } });
+      let ch = false;
+      Object.keys(patch || {}).forEach((k) => { const v = patch[k]; if (v === undefined) return; if (v === null) { if (k in o) { delete o[k]; ch = true; } } else if (o[k] !== v) { o[k] = v; ch = true; } });
+      if (ch) changed.set(o.id, o);
     });
     p._rev = (p._rev || 0) + 1;
-    const total = N.estimate(p).total;
+    const isCh = (l) => l.b && (l.b.el || []).some((e) => e.k === 'opening' && changed.has(e.id));
+    const lines = est0.lines.filter((l) => l.stage !== 'extras' && !isCh(l));
+    const lvOf = new Map(est0.lines.filter(isCh).map((l) => [l.b.el.find((e) => e.k === 'opening').id, l.level]));
+    changed.forEach((o, id) => pricedOpening(o, lvOf.has(id) ? lvOf.get(id) : o.level).forEach((l) => lines.push(l)));
+    const sum = (ls, k) => ls.reduce((s, l) => s + l[k], 0);
+    const base = { lines: lines.slice(), total: sum(lines, 't'), totalM: sum(lines, 'm'), totalD: sum(lines, 'd'), net: est0.net, gross: est0.gross };
+    base.stages = N.STAGES.map((st) => { const sl = lines.filter((l) => l.stage === st.key); const h = sum(sl, 'h'); return Object.assign({}, st, { lines: sl, hours: h, cost: sum(sl, 't'), days: sl.length ? Math.max(1, Math.ceil(h / (st.crew * 8))) : 0 }); }).filter((x) => x.lines.length);
+    let ex = [];
+    if (N.Core.extrasLines) { try { ex = N.Core.extrasLines(p, base); } catch (e) { ex = []; } }
+    const total = base.total + sum(ex, 't');
     const U = windowsU(p);
     const en = N.Norms && N.Norms.energy ? N.Norms.energy(p) : null;
-    return { n, total, Uw: U.avg, cls: en ? en.cls : null, ms: performance.now() - t0 };
+    return { n: changed.size, total, delta: total - est0.total, Uw: U.avg, cls: en ? en.cls : null, ms: performance.now() - t0, lines: lines.concat(ex) };
   }
 
   /* ---------- Taisyklės (radiniai) ---------- */
@@ -625,5 +651,7 @@
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, zones, gableList, entrance, placement, isClinker, isWood,
     takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check,
+    /** N.Core.derive(p).facade (core/derive.js): zonos, latakai, lietvamzdžiai, palangės, taisyklių radiniai. */
+    derive: (p) => { const g = gutters(p); return { zones: zones(p), gutters: { eave: g.eave, runs: g.runs.length, pipes: g.pipes, drains: g.drains }, downpipes: downpipes(p), sills: sills(p), findings: check(p) }; },
   };
 })();

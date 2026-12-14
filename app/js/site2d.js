@@ -8,8 +8,10 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FILL = { lawn: '#cfe8bf', bed: '#e7d3b5', paving: '#dcd7cd', deck: '#e9d4b2', pool: '#bfe3f5' };
   const pts = (a) => a.map((v) => v[0] + ',' + v[1]).join(' ');
+  /** Aplinkos kiekiai – iš bendro D (core/derive.js D.site), jei jis yra; kitaip tiesiai iš core/site.js. */
+  const siteD = (p) => { try { const D = N.Core.derive ? N.Core.derive(p) : null; if (D && D.site) return D.site; } catch (e) { /* be derive */ } return N.Core.site.derive(p); };
   function svg(p, s) {
-    const D = N.Core.site.derive(p), w = 1.2 / (s || 1);
+    const D = siteD(p), w = 1.2 / (s || 1);
     let h = '';
     D.objs.filter((o) => !o.linked).forEach((o) => {
       const P = o.geom.pts, q = o.q || {}, t = esc((N.Core.site.KINDS[o.kind] || {}).name || o.kind);
@@ -51,7 +53,7 @@
     let h = `<div class="site-garden"><h2>Sklypo sodas ir vanduo</h2><p class="mu">Augalai auga per 0–20 metų (3D, planas, šešėliai ir saulės valandos), vanduo teka pagal reljefą.</p>`;
     h += `<div class="chips">${YEARS.map(([v, t]) => `<button class="chip${y === v ? ' on' : ''}" data-sitey="${v == null ? '' : v}">${esc(t)}</button>`).join('')}</div>`;
     h += `<div class="chips">${SEASONS.map(([v, t]) => `<button class="chip${se === v ? ' on' : ''}" data-sites="${v}">${esc(t)}</button>`).join('')}</div>`;
-    const D = S.derive(p), Q = {};
+    const D = siteD(p), Q = {};
     D.objs.forEach((o) => { const q = o.q || {}; if (o.kind === 'fence') { Q.fence = (Q.fence || 0) + (q.fence || 0); Q.posts = (Q.posts || 0) + (q.posts || 0); } if (o.kind === 'paving') { Q.pav = (Q.pav || 0) + (q.area || 0); Q.base = (Q.base || 0) + (q.gravel || 0) + (q.sand || 0); } if (o.kind === 'lawn') Q.lawn = (Q.lawn || 0) + (q.area || 0); if (o.kind === 'plant') Q.plants = (Q.plants || 0) + 1; });
     const cost = D.lines.reduce((t, l) => { const pr = N.PRICES[l.code]; return t + (pr ? (pr.m + pr.d) * (l.mult || 1) * l.qty : 0); }, 0);
     h += `<p class="mu">Kiekiai: tvora ${nf(Q.fence || 0)} m (${Q.posts || 0} stulpų), dangos ${nf(Q.pav || 0)} m² (pagrindas ${nf(Q.base || 0)} m³), veja ${nf(Q.lawn || 0, 0)} m², augalų ${Q.plants || 0}. Aplinka sąmatoje ≈ ${N.fmtT ? N.fmtT(cost) : Math.round(cost)}.</p>`;

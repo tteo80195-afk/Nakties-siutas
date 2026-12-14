@@ -2,7 +2,8 @@
    Papildanti (sprendimas S4): v1 laukai nekeičiami ir lieka senam kodui; pridedama:
      schema: 2, wallProps: {} (jei nėra);
      kambariams be id, su pasikartojančiu id ar id su sienų rakto skyrikliais („|“, „:“, „ext“) – deterministinis naujas id
-     (iš jų sudaromi stabilūs sienų raktai, core/walls.js); rankinėms sienoms be id – id (raktas m:<id>).
+     (iš jų sudaromi stabilūs sienų raktai, core/walls.js), nuorodos (items.kg, openings._into, site.objects ref, roofs.rooms)
+     perrašomos pagal geometriją (rewriteRefs); rankinėms sienoms be id – id (raktas m:<id>).
    Numatytieji sienų rinkiniai nesaugomi: juos išveda core/walls.js iš v1 laukų (exterior.structure / partition, settings.extWall / intWall),
    todėl v1 UI pakeitimai (konstrukcija, plano atpažinimo storiai) nepasensta. Projektas laiko tik autoriaus sprendimus (wallProps).
    N.Core.migrate(p, log?) – keičia p vietoje ir jį grąžina; log (masyvas) – kas pakeista.
@@ -23,16 +24,18 @@
     if (Array.isArray(p.rooms)) {
       const seen = new Set();
       p.rooms.forEach((r) => { if (isObj(r) && !badId(r.id)) seen.add(r.id); });
-      const taken = new Set();
+      const taken = new Set(), renames = [];
       p.rooms.forEach((r, i) => {
         if (!isObj(r)) return;
         if (!badId(r.id) && !taken.has(r.id)) { taken.add(r.id); return; }
         let id = 'rm' + i;
         while (seen.has(id) || taken.has(id)) id += 'x';
         note('rooms[' + i + '].id „' + r.id + '“ → „' + id + '“');
+        if (typeof r.id === 'string' && r.id) renames.push({ old: r.id, id, room: r });
         r.id = id;
         seen.add(id); taken.add(id);
       });
+      if (renames.length) rewriteRefs(p, renames, note);
     }
     // rankinės sienos: id raktui m:<id>
     if (Array.isArray(p.walls)) {
@@ -45,6 +48,16 @@
         note('walls[' + i + '] be id → „' + id + '“');
       });
     }
+    // V2-E9: atskirų stogų id (N.Core.roofs, roofui pasirinkimas pagal id)
+    if (Array.isArray(p.roofs)) {
+      const rids = new Set(p.roofs.map((R) => R && R.id).filter((x) => x != null));
+      p.roofs.forEach((R, i) => {
+        if (!isObj(R) || (R.id != null && R.id !== 'main')) return;
+        let id = 'rf' + i;
+        while (rids.has(id)) id += 'x';
+        rids.add(id); note('roofs[' + i + '].id „' + R.id + '“ → „' + id + '“'); R.id = id;
+      });
+    }
     // V2-E8 kablys (agentas S4): aplinkos objektai p.site.objects iš v1 tvoros, lauko zonų ir lauko daiktų (core/site.js)
     if (Core.site && Core.site.migrate) Core.site.migrate(p, note);
     if (!isObj(p.wallProps)) { if (p.wallProps != null) note('wallProps nebuvo objektas – išvalyta'); p.wallProps = {}; }
@@ -52,6 +65,60 @@
     const V = Core.SCHEMA || 2;
     if (p.schema !== V) { note('schema ' + (p.schema == null ? '1' : p.schema) + ' → ' + V); p.schema = V; }
     return p;
+  }
+
+  /* ---------- Nuorodos į pervadintus kambarius (architekto peržiūra rev 51, B2) ----------
+     Pervadinamas tik pasikartojantis (antras ir paskesni) arba netinkamas id; be id kambario niekas nurodyti negali.
+     Nuoroda į pasikartojantį id dviprasmė, todėl kambarys parenkamas pagal geometriją: tas pats aukštas ir artimiausias
+     kontūras (viduje – 0). Perrašoma: items[].kg (virtuvės modulių grupė), openings[]._into (durys į kambarį),
+     site.objects[].ref „room:<id>“ (aplinkos zona), roofs[].rooms ir roofAuto (abu kambariai, jei nuoroda dviprasmė – žurnale). */
+  const inPoly = (pt, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < ((b[0] - a[0]) * (pt[1] - a[1])) / (b[1] - a[1] || 1e-12) + a[0]) c = !c; } return c; };
+  const segD = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; const t = L ? Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L)) : 0; return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); };
+  const polyD = (q, P) => { if (!Array.isArray(P) || P.length < 3) return Infinity; if (inPoly(q, P)) return 0; let d = Infinity; for (let i = 0; i < P.length; i++) d = Math.min(d, segD(q, P[i], P[(i + 1) % P.length])); return d; };
+  const isPt = (q) => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]);
+  function rewriteRefs(p, renames, note) {
+    const groups = new Map();
+    renames.forEach((x) => {
+      if (!groups.has(x.old)) groups.set(x.old, [{ id: x.old, room: p.rooms.find((r) => r.id === x.old) }].filter((c) => c.room));
+      groups.get(x.old).push({ id: x.id, room: x.room });
+    });
+    // kandidatas pagal tašką; level == null – bet kuris aukštas
+    const pick = (old, pt, level) => {
+      const C = groups.get(old);
+      if (!C || !isPt(pt)) return old;
+      let best = null, bd = Infinity;
+      C.forEach((c) => { if (level != null && c.room.level !== level) return; const d = polyD(pt, c.room.pts); if (d < bd) { bd = d; best = c; } });
+      return best ? best.id : old;
+    };
+    const cnt = { kg: 0, into: 0, site: 0, roofs: 0 };
+    (Array.isArray(p.items) ? p.items : []).forEach((it) => {
+      if (!isObj(it) || !groups.has(it.kg)) return;
+      const id = pick(it.kg, [it.x, it.y], it.level);
+      if (id !== it.kg) { it.kg = id; cnt.kg++; }
+    });
+    (Array.isArray(p.openings) ? p.openings : []).forEach((o) => {
+      if (!isObj(o) || !groups.has(o._into)) return;
+      const id = pick(o._into, [o.x, o.y], o.level);
+      if (id !== o._into) { o._into = id; cnt.into++; }
+    });
+    const S = isObj(p.site) && Array.isArray(p.site.objects) ? p.site.objects : [];
+    S.forEach((o) => {
+      if (!isObj(o) || typeof o.ref !== 'string' || !o.ref.startsWith('room:')) return;
+      const old = o.ref.slice(5);
+      if (!groups.has(old)) return;
+      const P = o.geom && Array.isArray(o.geom.pts) ? o.geom.pts.filter(isPt) : [];
+      const c = P.length ? [P.reduce((s, q) => s + q[0], 0) / P.length, P.reduce((s, q) => s + q[1], 0) / P.length] : null;
+      let id = pick(old, c, null);
+      if (!c && N.isOutdoor) { const out = groups.get(old).filter((q) => N.isOutdoor(q.room)); if (out.length === 1) id = out[0].id; } // susieti objektai geometrijos nesaugo – juos turi tik lauko zonos
+      if (id !== old) { o.ref = 'room:' + id; cnt.site++; }
+    });
+    // stogų patalpų sąrašai: be taško – įtraukiami visi to paties aukšto kandidatai (stogas dengė „abu“ kambarius tuo pačiu id)
+    (Array.isArray(p.roofs) ? p.roofs : []).forEach((R) => {
+      if (!isObj(R) || !Array.isArray(R.rooms)) return;
+      R.rooms.slice().forEach((rid) => { const C = groups.get(rid); if (!C) return; const lv = C[0].room.level; C.slice(1).forEach((c) => { if (c.room.level === lv && !R.rooms.includes(c.id)) { R.rooms.push(c.id); cnt.roofs++; } }); });
+    });
+    if (Array.isArray(p.roofAuto)) p.roofAuto.slice().forEach((rid) => { const C = groups.get(rid); if (C) C.slice(1).forEach((c) => { if (!p.roofAuto.includes(c.id)) p.roofAuto.push(c.id); }); });
+    if (cnt.kg + cnt.into + cnt.site + cnt.roofs) note('nuorodos į pervadintus kambarius: items.kg ' + cnt.kg + ', openings._into ' + cnt.into + ', site.objects ' + cnt.site + ', roofs ' + cnt.roofs);
   }
 
   /** T34 laikančiomis pažymėtos linijos p.bearing [{level, a, b}] → p.wallProps[raktas].bearing = true (architekto peržiūra 10:20).

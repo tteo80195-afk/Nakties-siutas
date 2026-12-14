@@ -190,8 +190,9 @@
     if (!on(p)) return base;
     const Q = REN.quantities(p), lines = [];
     const add = (stage, id, qty, o = {}) => {
-      const pr = N.PRICES[id]; if (!pr || !(qty > 0)) return;
-      const mult = o.mult == null ? 1 : o.mult, m = pr.m * mult * qty + (o.add || 0) * qty, d = pr.d * mult * qty;
+      if (!(qty > 0)) return;
+      const pr = N.Core.PriceBook.get(id) || N.Core.PriceBook.missing(id, o.name); // E1: kainos nėra – eilutė lieka (0 €, src 'missing')
+      const mult = o.mult == null ? 1 : o.mult, m = pr.m * mult * qty + (pr.src === 'missing' ? 0 : (o.add || 0) * qty), d = pr.d * mult * qty;
       lines.push({ stage, sub: null, id, name: o.name || pr.name, qty: +qty.toFixed(o.dec == null ? 2 : o.dec), unit: o.unit || pr.u, m, d, t: m + d, h: pr.h * qty, src: pr.src, level: o.level, mult, ren: o.ren || null });
     };
     const D = Q.demo, sum = (a, f) => a.reduce((s, x) => s + f(x), 0);

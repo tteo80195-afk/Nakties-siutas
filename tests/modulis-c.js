@@ -101,7 +101,10 @@ const ONLY3D = (process.env.MC_3D || '').split(',').filter(Boolean);
           if (!u.zone || u.zone === 'main') return;
           const pos = o.geometry.attributes.position;
           const B = (b3[u.zone] = b3[u.zone] || box());
-          for (let i = 0; i < pos.count; i++) { vtx.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); grow(B, vtx.x * 100, vtx.z * 100, vtx.y * 100); }
+          // fasadų brėžinys rodo išorinius paviršius: 3D taškai patalpų viduje (sienos vidinė pusė, galai) neskaičiuojami
+          const polys = N.levelPolys(p, u.level || 0);
+          const inside = (x, y) => polys.some((q) => N.G.inPoly([x, y], q) && q.every((a, i) => N.G.proj(a, q[(i + 1) % q.length], [x, y]).d > 1));
+          for (let i = 0; i < pos.count; i++) { vtx.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); if (u.zone !== 'gable' && inside(vtx.x * 100, vtx.z * 100)) continue; grow(B, vtx.x * 100, vtx.z * 100, vtx.y * 100); }
         });
         N.Drawings._internal.exteriorFaces(p).faces.forEach((f) => {
           if (!f.zone || f.zone === 'main') return;
@@ -173,7 +176,7 @@ const ONLY3D = (process.env.MC_3D || '').split(',').filter(Boolean);
       const g = F.gutters(p), RQ = N.RoofGeo.quantities(p);
       const eaveModel = (RQ.main && RQ.main.pitched ? RQ.main.eave : 0) + RQ.parts.filter((q) => !q.flat).reduce((s, q) => s + (q.eave >= 0.5 ? q.eave : 0), 0);
       if (!g.legacy && Math.abs(g.eave - eaveModel) > 0.06 * (1 + RQ.parts.length)) out.bad.push(`${t.id}: latakų ruožai ${g.eave.toFixed(2)} m ≠ karnizai ${eaveModel.toFixed(2)} m`);
-      const st9 = est.lines.filter((l) => l.id === 'STD-09' && /karniz/.test((l.b && l.b.f) || '')).reduce((s, l) => s + l.qty, 0);
+      const st9 = est.lines.filter((l) => l.id === 'STD-09' && /karnizų ilgis/.test((l.b && l.b.f) || '')).reduce((s, l) => s + l.qty, 0);
       if (!g.legacy && Math.abs(st9 - g.eave) > 0.06 * (1 + RQ.parts.length)) out.bad.push(`${t.id}: STD-09 latakai ${st9.toFixed(2)} m ≠ karnizų ilgis ${g.eave.toFixed(2)} m`);
       const expPipes = g.runs.reduce((s, r) => s + Math.max(1, Math.ceil(r.len / 10 - 1e-9)), 0);
       const l23 = est.lines.filter((l) => l.id === 'STD-23');
