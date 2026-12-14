@@ -1307,7 +1307,9 @@
         const rot = (((it.rot || 0) % 180) + 180) % 180;
         const runAlongY = rot < 45 || rot > 135;
         const parallel = Math.abs(runAlongY ? pr.hx[1] : pr.hx[0]) > 0.7;
-        const kindS = N.ITEMS[it.cat].stairs, flight = sec.stairs === it.id && (kindS === 'L' || kindS === 'U'); // laiptų pjūvis per pirmą L / U maršą
+        const kindS = N.ITEMS[it.cat].stairs;
+        // laiptų pjūvis per pirmą L / U maršą: atskiras L–L arba esamas pjūvis, kuris jau eina išilgai to maršo (DR.stairSection → existing)
+        const flight = (kindS === 'L' || kindS === 'U') && (sec.stairs === it.id || (!sec.stairs && sec.name && ((st0) => st0 && st0.stairs === it.id && st0.existing === sec.name)(DR.stairSection(p))));
         if (!flight && (!parallel || kindS !== 'straight')) {
           out.rect(h0, z0, h1, z1, 'hid', { L });
           out.ln([h0, z0], [h1, z1], 'hid', { L });
@@ -1701,6 +1703,62 @@
     }));
   }
   const Y = (pt) => [pt[0], -pt[1]];
+  /** P2D-08: prie kiekvienos angos – tipo žymuo (L1, D1…) ir „1200×1500, h=900“; patalpos pusėje (langai) arba
+      priešingoje varčios atsidarymui pusėje (durys), lygiagrečiai sienai. Grąžina [{mark, txt, id}] testams. */
+  function openingTags(out, p, li, g, rooms) {
+    const OS = N.OpenSched;
+    if (!OS) return [];
+    const M = OS.marks(p), res = [];
+    const inside = (q) => rooms.some((r) => G.inPoly(q, r.pts));
+    const H1 = 2.2, H2 = 1.8, CW = 0.58; // teksto aukščiai (mm) ir vid. simbolio plotis (h dalimis)
+    // kliūtys – jau esami tekstai (patalpų numeriai, pavadinimai, vidaus matmenys) ir jau padėti angų užrašai (AABB, brėžinio koordinatės)
+    const boxes = out.a.filter((e) => e.t === 'tx').map((e) => {
+      const w = out.u(e.h) * CW * e.s.length, hh = out.u(e.h);
+      const vert = Math.abs(Math.abs(e.rot || 0) - 90) < 1;
+      const ex = (vert ? hh : w) / 2, ey = (vert ? w : hh) / 2;
+      const cx = e.x + (vert ? 0 : e.a === 'start' ? ex : e.a === 'end' ? -ex : 0), cy = e.y + (vert ? 0 : hh * 0.35);
+      return [cx - ex, cy - ey, cx + ex, cy + ey];
+    });
+    const hit = (bx) => boxes.some((q) => bx[0] < q[2] && bx[2] > q[0] && bx[1] < q[3] && bx[3] > q[1]);
+    const list = g.openings.filter((x) => x.wall && M.of(x.o)).sort((a, b) => (a.o.kind === b.o.kind ? 0 : a.o.kind === 'window' ? -1 : 1));
+    list.forEach((x) => {
+      const ty = M.of(x.o);
+      const w = x.wall, Lw = G.dist(w.a, w.b); if (Lw < 1) return;
+      const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]], e = w.t / 2;
+      const P = (s, k) => [w.a[0] + u[0] * s + n[0] * k, w.a[1] + u[1] * s + n[1] * k];
+      const m = P(x.along, 0);
+      // langai – patalpos pusėje; durys – priešingoje varčios atsidarymui pusėje (varčia – į n·(flip ? −1 : 1), žr. planWalls)
+      const side0 = x.o.kind === 'window' ? (inside([m[0] + n[0] * (e + 8), m[1] + n[1] * (e + 8)]) ? 1 : -1) : x.o.flip ? 1 : -1;
+      let ang = (Math.atan2(-u[1], u[0]) * 180) / Math.PI;
+      if (ang > 90.5) ang -= 180; else if (ang <= -89.5) ang += 180;
+      const txt = OS.sizeTxt(x.o);
+      const halfW = (out.u(H2) * CW * txt.length) / 2, bh = out.u(H1 + H2 + 1.2);
+      // bloko AABB: išilgai sienos ±halfW, statmenai [k0, k0 + side·bh]
+      const box = (side, k0, ds) => {
+        const c = [[-halfW, k0], [halfW, k0], [-halfW, k0 + side * bh], [halfW, k0 + side * bh]].map(([a, k]) => Y(P(x.along + ds + a, k)));
+        return [Math.min(...c.map((q) => q[0])), Math.min(...c.map((q) => q[1])), Math.max(...c.map((q) => q[0])), Math.max(...c.map((q) => q[1]))];
+      };
+      // vietų eilė: prie sienos → toliau nuo jos → (durims) kita sienos pusė → pastumta išilgai
+      const cand = [];
+      const sides = x.o.kind === 'window' ? [side0] : [side0, -side0];
+      sides.forEach((sd) => [0, 1, 2].forEach((k) => cand.push({ sd, k0: sd * (e + out.u(0.8) + k * bh), ds: 0 })));
+      [1, -1].forEach((dir) => cand.push({ sd: side0, k0: side0 * (e + out.u(0.8)), ds: dir * (halfW + x.o.w / 2) }));
+      let pick = cand.find((c) => !hit(box(c.sd, c.k0, c.ds))) || cand[0];
+      const bx = box(pick.sd, pick.k0, pick.ds);
+      boxes.push(bx);
+      const k1 = pick.k0 + pick.sd * out.u(0.2 + H1 / 2), k2 = pick.k0 + pick.sd * out.u(0.2 + H1 + 0.8 + H2 / 2);
+      const a1 = Y(P(x.along + pick.ds, k1)), a2 = Y(P(x.along + pick.ds, k2));
+      // teksto bazinė linija ~0,35 h žemiau centro (statmenai tekstui)
+      const rr = (ang * Math.PI) / 180, dn = [Math.sin(rr), -Math.cos(rr)];
+      const at = (q, h) => [q[0] + dn[0] * out.u(h * 0.35), q[1] + dn[1] * out.u(h * 0.35)];
+      const b1 = at(a1, H1), b2 = at(a2, H2);
+      out.tx(b1[0], b1[1], ty.mark, { h: H1, b: true, col: '#2340ff', rot: ang, L: 'ANGU_ZYMES', halo: true });
+      out.tx(b2[0], b2[1], txt, { h: H2, rot: ang, L: 'ANGU_ZYMES', halo: true, col: '#33363d' });
+      if (pick.ds) out.ln(Y(P(x.along, pick.k0)), Y(P(x.along + pick.ds - Math.sign(pick.ds) * halfW, pick.k0 + pick.sd * out.u(1))), 'thin', { L: 'ANGU_ZYMES' }); // nuoroda į angą
+      res.push({ mark: ty.mark, txt, id: x.o.id, li, box: bx });
+    });
+    return res;
+  }
   function planOut(p, li, S, opts = {}) {
     const out = new Out(S);
     const g = N.levelGeom(p, li);
@@ -1751,6 +1809,8 @@
         chain(out, [-y1, -y0], { dir: 'v', at: x0 + inset, side: -1, h: 1.8 });
       }
     });
+    // P2D-08: angų žymenys (L1, D1…) ir dydis su palange – opening-sched.js
+    const opTags = opts.tags === false ? [] : openingTags(out, p, li, g, rooms);
     // išorinės grandinės
     const edges = outerEdges(p, li);
     const allV = edges.map((e) => e.a2);
@@ -1832,7 +1892,7 @@
     const s = out.u(4);
     out.pl([[na[0], na[1] + s], [na[0] + s * 0.45, na[1] - s * 0.6], [na[0], na[1] - s * 0.25], [na[0] - s * 0.45, na[1] - s * 0.6]], 'thin', { f: '#111317', L: 'TEKSTAS' });
     out.tx(na[0], na[1] + s + out.u(1.5), 'Š', { h: TXT.m, b: true });
-    return { out, info: { table, bb, clip: clipBB, axes: axN } };
+    return { out, info: { table, bb, clip: clipBB, axes: axN, opTags } };
   }
 
   /* ================= Stogo planas ================= */
@@ -2627,6 +2687,15 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   /* Papildomi lapų tipai iš kitų modulių (pvz. details.js – mazgai): DR.kinds[kind] = {build, title, num, notes, list, scales, sub} */
   DR.kinds = DR.kinds || {};
   function build(kind, p, arg, S, o) {
+    const r = build0(kind, p, arg, S, o);
+    if (N.Changes && p.revisions && p.revisions.length) N.Changes.decorate(p, kind, arg, r, S); // GRK-10: debesėliai ant paskutinės revizijos pakeitimų
+    if (kind === 'plan') planHooks(r, p, arg, S);
+    return r;
+  }
+  /** Plano lapo papildiniai (r, p, li, S) => void – primityvai į r.out (SVG, PDF ir DXF); pvz., GRK-15 remonto būsenos (renovacija.js). */
+  DR.planHooks = DR.planHooks || [];
+  const planHooks = (r, p, li, S) => DR.planHooks.forEach((h) => { try { h(r, p, li, S); } catch (e) { console.error('plano papildinys', e); } });
+  function build0(kind, p, arg, S, o) {
     if (DR.kinds[kind]) return DR.kinds[kind].build(p, arg, S, o || {});
     if (kind === 'elev') { COLOR = !!(o && o.color); try { return elevationOut(p, arg, S, o || {}); } finally { COLOR = false; } }
     if (kind === 'int') return intElevOut(p, arg, S, o && o.widthMm);
@@ -2685,7 +2754,9 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
 
   /** A3 lapas su rėmeliu ir spaudu. Grąžina {svg, w:420, h:297 (mm), S}. */
   DR.sheetSVG = (p, kind, arg, opts = {}) => {
-    const area = { w: AREA.x1 - AREA.x0, h: AREA.y1 - AREA.y0 };
+    const rev = !opts.noRev && N.Changes && N.Changes.revSVG ? N.Changes.revSVG(p) : null; // GRK-10: revizijų lentelė virš spaudo
+    const revH = rev ? rev.h + 2 : 0;
+    const area = { w: AREA.x1 - AREA.x0, h: AREA.y1 - AREA.y0 - revH };
     if (kind === 'int' && !opts.widthMm) opts = Object.assign({}, opts, { widthMm: area.w - 4 });
     const S = opts.S || pickScale(kind, p, arg, area, opts);
     const r = build(kind, p, arg, S, opts);
@@ -2696,7 +2767,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
       body = planGroup(p, arg, S, r.info.clip || bb) + body;
     }
     const k = 10 / S;
-    const cx = (AREA.x0 + AREA.x1) / 2, cy = (AREA.y0 + AREA.y1) / 2;
+    const cx = (AREA.x0 + AREA.x1) / 2, cy = (AREA.y0 + AREA.y1 - revH) / 2;
     const bcx = (bb.x0 + bb.x1) / 2, bcy = -(bb.y0 + bb.y1) / 2;
     const tr = `translate(${r2(cx)} ${r2(cy)}) scale(${k}) translate(${r2(-bcx)} ${r2(-bcy)})`;
     const title = opts.title || titleOf(kind, p, arg);
@@ -2708,9 +2779,9 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
 <rect width="420" height="297" fill="#fff"/>
 <rect x="20" y="10" width="390" height="277" fill="none" stroke="#111317" stroke-width="0.5"/>
 <g transform="${tr}">${svgStyle(S)}${body}</g>
-${opts.noNotes ? '' : notes}${opts.noTitleBlock ? '' : tb}</svg>`;
+${opts.noNotes ? '' : notes}${opts.noTitleBlock ? '' : tb}${rev ? rev.svg : ''}</svg>`;
     // noNotes / noTitleBlock – kai pastabas ir spaudą piešia PDF modulis (pdf-pp.js: vektorinis spaudas su stadija)
-    return { svg, w: 420, h: 297, S, title, info: r.info };
+    return { svg, w: 420, h: 297, S, title, info: r.info, rev: rev ? rev.last : null };
   };
 
   function sheetNotes(p, kind, arg, info) {
@@ -2796,11 +2867,11 @@ ${t(x + w - 2, y + 6.6, date, 2.4, false, '#5d6573').replace('<text ', '<text te
 
   /* Primityvai DXF (planams su geometrija). */
   DR.primsFor = (p, kind, arg, S = 100) => {
-    if (kind === 'plan') return planOut(p, arg, S, { geometry: true, sections: DR.sectionsFor(p).concat([DR.stairSection(p)].filter((x) => x && !x.existing)) }).out;
+    if (kind === 'plan') { const r = planOut(p, arg, S, { geometry: true, sections: DR.sectionsFor(p).concat([DR.stairSection(p)].filter((x) => x && !x.existing)) }); if (N.Changes && p.revisions && p.revisions.length) N.Changes.decorate(p, kind, arg, r, S); planHooks(r, p, arg, S); return r.out; }
     return build(kind, p, arg, S).out;
   };
   DR.titleOf = titleOf;
   // bendri įrankiai kitiems brėžinių moduliams
-  DR.lib = { Out, circ, chain, levelMark, mmTxt, lvTxt, mix, esc, TXT, LW, TER, AREA };
+  DR.lib = { Out, circ, chain, levelMark, mmTxt, lvTxt, mix, esc, TXT, LW, TER, AREA, PLAN_CSS };
   DR._internal = { exteriorFaces, interiorFaces, outerEdges, cutInterval };
 })();

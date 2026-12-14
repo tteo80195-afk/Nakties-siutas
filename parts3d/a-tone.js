@@ -55,7 +55,7 @@ vec3 NamasAgX( vec3 color ) {
   const TONE_MODES = { neutral: T.CustomToneMapping, agx: T.ReinhardToneMapping, aces: T.ACESFilmicToneMapping };
   // pagrindinė ekspozicija pagal režimą: scenos šviesos suderintos su ACES (jis ~0,6 karto „šviesina“), Neutral ir AgX –
   // kad bendras šviesumas būtų panašus. Vartotojo EV pridedamas prie šios.
-  const TONE_BASE = { neutral: 1.3, agx: 1.6, aces: 1.0 };
+  const TONE_BASE = { neutral: 1.3, agx: 1.25, aces: 1.0 }; // AgX 1,6 → 1,25: su 1,6 vaizdas buvo išblukęs (C1b)
   N.TONE_MODES = Object.keys(TONE_MODES);
   function toneModeOf(name) { return TONE_MODES[name] != null ? TONE_MODES[name] : TONE_MODES.neutral; }
   function toneBase(name) { return TONE_BASE[name] || 1; }

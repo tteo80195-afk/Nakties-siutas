@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
-const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); }); }).listen(0);
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : p.endsWith('.jpg') ? 'image/jpeg' : p.endsWith('.hdr') ? 'application/octet-stream' : 'text/html' }); s.end(d); }); }).listen(0);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const pg = await b.newPage({ viewport: { width: 900, height: 600 } });
@@ -73,6 +73,28 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     }); });
     out.colorSpaceBad = [...new Set(bad)].slice(0, 5);
     out.output = r.outputColorSpace;
+    v.setTone('neutral', 0);
+    return out;
+  });
+  // REN-02: režimo keitimas be perrenderinimo – paskutinis vaizdas (greitas ir kelio sekimo) perskaičiuojamas tik baigiamuoju apdorojimu
+  const rt = await pg.evaluate(async () => {
+    const v = window.V;
+    const px = (url) => new Promise((ok) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 36; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 64, 36); ok(x.getImageData(0, 0, 64, 36).data); }; im.src = url; });
+    const diff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length / 4) / 3; };
+    const out = {};
+    for (const kind of ['fast', 'pt']) {
+      const url0 = kind === 'fast' ? await v.renderPhoto({ w: 320, h: 180, frames: 4 }) : await v.renderPathTraced({ w: 192, h: 108, maxSamples: 2, maxSeconds: 120, hdri: false });
+      const ms0 = v.lastRenderMs;
+      let calls = 0; const o1 = v.renderPhoto, o2 = v.renderPathTraced; v.renderPhoto = v.renderPathTraced = () => { calls++; };
+      const t0 = performance.now();
+      const same = v.retone({ mode: 'neutral', ev: 0 }), agx = v.retone({ mode: 'agx' }), aces = v.retone({ mode: 'aces' }), ev1 = v.retone({ mode: 'neutral', ev: 1 });
+      const ms = (performance.now() - t0) / 4;
+      v.renderPhoto = o1; v.renderPathTraced = o2;
+      const [p0, pS, pA, pC, pE] = await Promise.all([url0, same, agx, aces, ev1].map(px));
+      const lum = (p) => { let s = 0; for (let i = 0; i < p.length; i += 4) s += p[i] + p[i + 1] + p[i + 2]; return s / p.length; };
+      out[kind] = { same: +diff(p0, pS).toFixed(2), agx: +diff(p0, pA).toFixed(1), aces: +diff(p0, pC).toFixed(1), evBrighter: lum(pE) > lum(pS) * 1.15, ms: Math.round(ms), renderMs: Math.round(ms0), calls };
+    }
+    v.dropPhotoHdr();
     return out;
   });
   const fails = [];
@@ -81,9 +103,17 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   if (Math.abs(res.evRatio - 2) > 0.01) fails.push('EV +1 ≠ ×2 (' + res.evRatio + ')');
   if (res.colorSpaceBad.length) fails.push('spalvų erdvės: ' + res.colorSpaceBad.join(', '));
   if (res.output !== 'srgb') fails.push('išvestis ne sRGB');
+  for (const [k, x] of Object.entries(rt)) {
+    if (x.calls) fails.push(`${k}: retone perrenderino`);
+    if (!(x.same <= 2)) fails.push(`${k}: tas pats režimas skiriasi ${x.same}`);
+    if (!(x.agx >= 2 && x.aces >= 2)) fails.push(`${k}: AgX / ACES nepakeitė vaizdo (${x.agx}, ${x.aces})`);
+    if (!x.evBrighter) fails.push(`${k}: EV +1 nešviesesnis`);
+    if (!(x.ms < x.renderMs)) fails.push(`${k}: retone ${x.ms} ms ne greitesnis už renderį ${x.renderMs} ms`);
+  }
   if (errs.length) fails.push(...errs.slice(0, 3));
+  const rtt = Object.entries(rt).map(([k, x]) => `${k}: retone ${x.ms} ms vs renderis ${x.renderMs} ms, Δ(tas pats) ${x.same}, Δ AgX ${x.agx}, Δ ACES ${x.aces}`).join(' · ');
   const tbl = Object.entries(res.swatches).map(([h, m]) => `${h}: Neutral ${m.neutral.de}, AgX ${m.agx.de}, ACES ${m.aces.de}`).join(' · ');
-  console.log(fails.length ? 'REN-01/02 NEPAVYKO: ' + fails.join('; ') + ' | ' + tbl : 'REN-01/02 OK – ΔE2000 ' + tbl + ' · EV+1 ×' + res.evRatio + ' · 3 režimai be klaidų');
+  console.log(fails.length ? 'REN-01/02 NEPAVYKO: ' + fails.join('; ') + ' | ' + tbl : 'REN-01/02 OK – ΔE2000 ' + tbl + ' · EV+1 ×' + res.evRatio + ' · 3 režimai be klaidų · be perrenderinimo – ' + rtt);
   await b.close(); srv.close();
   process.exit(fails.length ? 1 : 0);
 })();

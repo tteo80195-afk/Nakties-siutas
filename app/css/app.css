@@ -552,3 +552,11 @@ details.sreg>summary{cursor:pointer;list-style-position:inside}details.sreg labe
 
 /* T31: SVG „.ghost“ (pointer-events:none) neturi išjungti mygtukų „.btn.ghost“ (pradžios ekranas: „Namas pagal norus“, „Perpiešti…“, „Grįžti į projektą“) */
 .btn.ghost{pointer-events:auto}
+/* GRK-13 kiekių pagrindimas (qbasis.js) */
+.lines .qbn{background:none;border:0;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.lines .qbn:hover,.lines .on .qbn{color:var(--pri,#2340ff);text-decoration:underline}
+.lines .qbd{font-size:12px;background:#fff7f0;border-left:3px solid #e8590c;padding:6px 8px;margin:2px 0 8px}
+.lines .qbd ol{margin:4px 0 6px 16px;padding:0}.lines .qbd li{margin:0 0 4px}.lines .qbd li span{color:var(--mut)}
+.nfixsum{font-size:12.5px;background:#eef8f0;border-left:3px solid #2f9e44;padding:6px 8px;margin:6px 0}
+.nfixsum ul{margin:4px 0 6px 16px;padding:0}.nfixsum small{color:var(--mut)}
+.lines .qbd .row{display:flex;gap:6px;flex-wrap:wrap;border:0;padding:0}

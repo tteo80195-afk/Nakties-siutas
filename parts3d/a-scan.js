@@ -1,22 +1,27 @@
-
   /* ================= Skenuotos PBR medžiagos (ambientCG, CC0 – docs/licencijos.md) – C1 =================
-     Pagrindiniams paviršiams (tinkas, betonas, plytos, čerpės, dailylentės, parketas, plytelės, trinkelės) vietoje procedūrinių
-     tekstūrų – nufotografuotos (skenuotos) albedo, normalių ir šiurkštumo tekstūros. Įkeliamos tik kuriant nuotrauką /
-     fotorealistinį vaizdą (arba N.View3D.scanPBR = true – ir 3D peržiūrai). Spalva lieka vartotojo pasirinkta: skenuota
-     tekstūra paverčiama santykine (atspalvių ir šviesumo svyravimai aplink vidurkį) ir padauginama iš medžiagos spalvos. */
+     Pagrindiniams paviršiams (tinkas, betonas, plytos, čerpės, skarda, dailylentės, parketas, plytelės, trinkelės) vietoje
+     procedūrinių tekstūrų – nufotografuotos (skenuotos) albedo, normalių ir šiurkštumo tekstūros. Įkeliamos tik kuriant
+     nuotrauką / fotorealistinį vaizdą ir 3D vaizde, kai įjungta „Aukšta kokybė“ (View3D.setHighQuality). Spalva lieka
+     vartotojo pasirinkta: skenuota tekstūra paverčiama santykine (atspalvių ir šviesumo svyravimai aplink vidurkį) ir
+     padauginama iš medžiagos spalvos. Mastelis – tikras (REN-04): plytelės sudedamos pagal katalogo dydį (60×120 → 600×1200 mm). */
   const SCAN_PBR = {
-    // tex → [ambientCG id, pasaulio dydis X, Y (m) arba funkcija(mat)]
+    // tex → [ambientCG id, pasaulio dydis X, Y (m)] arba [id, 'tiles'] (plytelės – pagal katalogo dydį, žr. scanTiles)
+    // dydžiai – ambientCG nurodyti tikri matmenys (kur nurodyti): Bricks105 240×120, Concrete034 110×55, WoodFloor051 180×180,
+    // PavingStones128 350×350, Grass004 140×140 cm
     plaster: ['Plaster001', 2.0, 2.0],
-    concrete: ['Concrete034', 1.1, 0.55],
+    concrete: ['Concrete034', 1.1, 0.55], // ambientCG: 110 × 55 cm
     brick: ['Bricks105', 2.4, 1.2],
-    rooftile: ['RoofingTiles014A', 1.5, 1.5], // ~30 cm čerpės, kaip procedūrinės (ambientCG nurodo 2,9 m, bet čerpės tada atrodė dvigubai per didelės)
+    rooftile: ['RoofingTiles014A', 2.9, 2.9], // ambientCG: 290 × 290 cm → čerpė ~22 × 29 cm (anksčiau 1,5 m atrodė tinkamai tik dėl rastro įkėlimo klaidos)
+    seam: ['CorrugatedSteel007A', 1.0, 1.0], // profiliuota skarda: 4 bangos tekstūroje → 25 cm žingsnis, bangos išilgai šlaito
     sidingH: ['WoodSiding008', 1.2, 1.2],
     sidingV: ['WoodSiding008', 1.2, 1.2, true],
-    wood: ['WoodFloor051', 1.8, 1.8],
-    tile: ['Tiles107', (m) => (8 * (m.tile || 30)) / 100],
+    wood: ['WoodFloor051', 1.8, 1.8], // ambientCG: 180 × 180 cm
+    tile: ['Tiles107', 'tiles'],
     paving: ['PavingStones128', 3.5, 3.5],
     grass: ['Grass004', 1.4, 1.4],
   };
+  // Tiles107: 1024 px, 8 × 8 plytelių po 128 px, siūlės ties k·128 (−2…+1 px) – plytelių paviršius imamas iš langelių vidaus
+  const SCAN_TILE_SRC = { cells: 8, pitch: 128, inset: 4, size: 120, groutRough: 133 };
   const SCAN_IMG = new Map(); // id → Promise<{color, normal, rough}>
   const SCAN_DONE = new WeakSet();
   let scanP = null;
@@ -34,7 +39,15 @@
         const mean = [0, 0, 0];
         for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) mean[k] += scanLin(d[i + k]);
         for (let k = 0; k < 3; k++) mean[k] /= d.length / 4;
-        return { color, normal, rough, mean };
+        // siūlių spalva plytelėms (Tiles107: siūlė ties x = 127…128 px)
+        let grout = null;
+        if (id === SCAN_PBR.tile[0]) {
+          const g = makeCanvas(4), gx = g.getContext('2d', { willReadFrequently: true });
+          gx.drawImage(color, SCAN_TILE_SRC.pitch - 1, 8, 2, 100, 0, 0, 4, 4);
+          const gd = gx.getImageData(0, 0, 4, 4).data;
+          grout = [0, 1, 2].map((k) => { let s = 0; for (let i = k; i < gd.length; i += 4) s += gd[i]; return Math.round(s / 16); });
+        }
+        return { color, normal, rough, mean, grout };
       }));
     }
     return SCAN_IMG.get(id);
@@ -69,10 +82,53 @@
     x.putImageData(img, 0, 0);
     return c;
   }
-  /** Pakeičia visų naudojamų medžiagų procedūrines tekstūras skenuotomis. Grąžina pakeistų rinkinių skaičių. */
+  /** Plytelių išdėstymas tikru dydžiu (REN-04): kiekviena plytelė – skenuoto langelio vidus, ištemptas iki plytelės dydžio,
+      siūlė groutMM pločio. Grąžina {color, normal, rough, mean, wx, wy} (drobės ir pasaulio dydis m). */
+  function scanTiles(a, mat) {
+    const td = tileDims(mat) || [60, 60], g = tileGrid(td, 4), groutMM = 3;
+    const wx = (g[0] * td[0]) / 100, wy = (g[1] * td[1]) / 100;
+    const CW = 1024, CH = Math.max(256, Math.min(2048, Math.round((CW * wy) / wx)));
+    const ppx = CW / (wx * 1000), ppy = CH / (wy * 1000); // px/mm
+    const S = SCAN_TILE_SRC, R = rng(hashStr('scanTiles' + td.join('x')));
+    const cells = [];
+    for (let i = 0; i < g[0] * g[1]; i++) cells.push([Math.floor(R() * S.cells), Math.floor(R() * S.cells)]);
+    const mk = (im, bg, bevel) => {
+      const c = makeCanvas(CW);
+      c.width = CW; c.height = CH;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.fillStyle = bg; x.fillRect(0, 0, CW, CH);
+      for (let j = 0, k = 0; j < g[1]; j++) for (let i = 0; i < g[0]; i++, k++) {
+        const x0 = (i * td[0] * 10 + groutMM / 2) * ppx, x1 = ((i + 1) * td[0] * 10 - groutMM / 2) * ppx;
+        const y0 = (j * td[1] * 10 + groutMM / 2) * ppy, y1 = ((j + 1) * td[1] * 10 - groutMM / 2) * ppy;
+        const [cx, cy] = cells[k];
+        x.drawImage(im, cx * S.pitch + S.inset, cy * S.pitch + S.inset, S.size, S.size, x0, y0, x1 - x0, y1 - y0);
+        if (bevel) {
+          // nuožulnūs plytelių kraštai (~1,5 mm) normalių žemėlapyje; drobės viršus = tekstūros +v
+          const bx = Math.max(1, 1.5 * ppx), by = Math.max(1, 1.5 * ppy);
+          x.fillStyle = 'rgb(70,128,230)'; x.fillRect(x0, y0, bx, y1 - y0);
+          x.fillStyle = 'rgb(186,128,230)'; x.fillRect(x1 - bx, y0, bx, y1 - y0);
+          x.fillStyle = 'rgb(128,186,230)'; x.fillRect(x0, y0, x1 - x0, by);
+          x.fillStyle = 'rgb(128,70,230)'; x.fillRect(x0, y1 - by, x1 - x0, by);
+        }
+      }
+      return c;
+    };
+    // siūlės spalva – iš skenuotos tekstūros siūlių (vidutinė), kad santykinis atspalvis liktų teisingas
+    const color = mk(a.color, `rgb(${a.grout.join(',')})`, false);
+    const normal = mk(a.normal, 'rgb(128,128,255)', true);
+    const rough = mk(a.rough, `rgb(${S.groutRough},${S.groutRough},${S.groutRough})`, false);
+    // vidurkis – iš sudėtos tekstūros (didelėse plytelėse siūlių dalis mažesnė)
+    const m64 = makeCanvas(64), mx = m64.getContext('2d', { willReadFrequently: true });
+    mx.drawImage(color, 0, 0, 64, 64);
+    const d = mx.getImageData(0, 0, 64, 64).data, mean = [0, 0, 0];
+    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) mean[k] += scanLin(d[i + k]);
+    for (let k = 0; k < 3; k++) mean[k] /= d.length / 4;
+    return { color, normal, rough, mean, wx, wy };
+  }
+  /** Pakeičia visų naudojamų medžiagų procedūrines tekstūras skenuotomis. Grąžina pakeistų rinkinių skaičių.
+      Procedūriniai foniniai darbai nebelaukiami: pbrSwap (a-pbr.js) praleidžia tekstūras su userData.scan. */
   async function scanApply() {
     if (typeof PBR_SETS === 'undefined') return 0;
-    if (typeof pbrFlush === 'function') pbrFlush(); // procedūriniai darbai turi baigtis dabar – kitaip vėliau perrašytų
     let n = 0;
     const jobs = [];
     for (const [key, set] of PBR_SETS) {
@@ -81,18 +137,31 @@
       const sp = SCAN_PBR[tex];
       if (!sp) continue;
       jobs.push(scanAsset(sp[0]).then((a) => {
-        const m = { tex, color, tile: tile ? +tile : undefined };
-        let wx = typeof sp[1] === 'function' ? sp[1](m) : sp[1], wy = typeof sp[1] === 'function' ? wx : sp[2];
+        const m = set.mat || { tex, color, tile: tile ? +tile : undefined };
+        let wx = sp[1], wy = sp[2], src = a, tag = sp[0];
         const rot = !!sp[3];
+        if (sp[1] === 'tiles') {
+          // plytelės: tekstūra sudedama pagal katalogo dydį; normalės / šiurkštumas bendri visoms to dydžio spalvoms
+          const tk = tileKey(m);
+          if (!a.tiles) a.tiles = new Map();
+          if (!a.tiles.has(tk)) a.tiles.set(tk, scanTiles(a, m));
+          const tl = a.tiles.get(tk);
+          src = { color: tl.color, normal: tl.normal, rough: tl.rough, mean: tl.mean };
+          wx = tl.wx; wy = tl.wy; tag = sp[0] + '|' + tk;
+        }
         if (rot) [wx, wy] = [wy, wx];
-        set.map.image = scanTinted(a, color, rot);
+        set.map.image = scanTinted(src, color, rot);
         set.map.repeat.set(1 / wx, 1 / wy);
+        set.map.userData.scan = tag;
+        set.map.userData.worldMM = [wx * 1000, wy * 1000];
+        set.map.dispose(); // kitas dydis nei pakaitalas (4 px) – GPU tekstūra kuriama iš naujo (kitaip WebGL2 texStorage – juostos)
         set.map.needsUpdate = true;
-        for (const [t, im] of [[set.normalMap, a.normal], [set.roughnessMap, a.rough]]) {
-          if (!t || t.userData.scan === sp[0] + rot) continue;
+        for (const [t, im] of [[set.normalMap, src.normal], [set.roughnessMap, src.rough]]) {
+          if (!t || t.userData.scan === tag + rot) continue;
           t.image = scanCanvas(im, rot);
           t.repeat.set(1 / wx, 1 / wy);
-          t.userData.scan = sp[0] + rot;
+          t.userData.scan = tag + rot;
+          t.dispose();
           t.needsUpdate = true;
         }
         SCAN_DONE.add(set);
@@ -105,7 +174,10 @@
   /** Įkelia ir pritaiko skenuotas medžiagas (kartą; vėlesni kvietimai pritaiko tik naujoms medžiagoms). */
   function scanPBR() {
     if (N.View3D && N.View3D.scanPBR === false) return Promise.resolve(0);
+    if (N.View3D && N.View3D.noPBR) return Promise.resolve(0);
     const p = (scanP || Promise.resolve()).then(() => scanApply());
     scanP = p.catch(() => 0);
     return p;
   }
+  N.scanPBR = scanPBR;
+  N._matOf = matOf; N._pbrFlush = pbrFlush; // testams (REN-04 mastelis)

@@ -1,0 +1,80 @@
+{
+ "date": "2026-12-14T06:30:13.769Z",
+ "results": [
+  {
+   "name": "Sąsaja: meniu → RFI → „Pridėti pastabą plane“ → spustelėjimas ant durų → išsaugota",
+   "ok": true,
+   "info": "dialogas atsidarė; naujos pastabos lange: „Nauja pastabaDurys 80×210 · 1 aukštasLapai: B-11 1 aukštas – planas su matmenimis; PP-A-01…“; pastabų 1, elementas opening (tos pačios durys), autorius Rangovas Jonas, žymeklių plane 1"
+  },
+  {
+   "name": "Pastaba prie sienos, angos, inžinerijos taško ir vamzdžio (elemento ID)",
+   "ok": true,
+   "info": "wall→wall, opening→opening, eng→eng, pipe→pipe · Vidinė siena – Virtuvė su svetaine, 9,6 m [ra63x0ou#1] · Langas 150×150 [oztoxsms] · Rozetė [esp8coex] · Šalto vandens vamzdis Ø20 [lyzhwg8a]"
+  },
+  {
+   "name": "Elementą perkėlus pastaba juda kartu (4 elementai)",
+   "ok": true,
+   "info": "wall Δ40/25 cm, opening Δ30/0 cm, eng Δ50/0 cm, pipe Δ0/30 cm; žymeklių plane 5"
+  },
+  {
+   "name": "Nuorodos į lapus: planas B-1x ir PP-A-xx, išorinė siena – fasadas B-2x, inžinerija – elektros / vandentiekio lapas",
+   "ok": true,
+   "info": "siena: B-11 1 aukštas – planas su matmenimis; PP-A-01 1 aukštas – planas | langas: B-11 1 aukštas – planas su matmenimis; PP-A-01 1 aukštas – planas; B-23 Šiaurės fasadas | rozetė: Elektros planas – 1 aukštas; B-11 1 aukštas – planas su matmenimis; PP-A-01 1 aukštas – planas | vamzdis: Vandentiekis ir kanalizacija – 1 aukštas; B-11 1 aukštas – planas su matmenimis; PP-A-01 1 aukštas – planas"
+  },
+  {
+   "name": "Būsenos atvira → atsakyta → uždaryta su vardu ir laiku; neleistini perėjimai atmetami",
+   "ok": true,
+   "info": "atvira: Inžinierius Petras 06:29 → atsakyta: Konstruktorius Ona 06:29 → uždaryta: Rangovas Jonas 06:29; „uždaryti atvirą“ ir „atsakyti be teksto“ atmesti: taip; atvertas iš naujo: atvira"
+  },
+  {
+   "name": "Kortelėje „Atsakyti“: būsena ir kas / kada matomi",
+   "ok": true,
+   "info": "atsakyta: Architektė Rūta; kortelėje „Atsakyta · Architektė Rūta · 2026-12-14 06:29“"
+  },
+  {
+   "name": "Ctrl+Z atšaukia modelio pakeitimą, bet ne pastabas",
+   "ok": true,
+   "info": "pastabų prieš 5, po atšaukimo 5; pavadinimas atstatytas: Virtuvė su svetaine"
+  },
+  {
+   "name": "Pastabos išsaugomos projekte (perkrovus puslapį)",
+   "ok": true,
+   "info": "po perkrovimo 5 pastabos (atvira,uždaryta,atsakyta,atvira,atvira)"
+  },
+  {
+   "name": "CSV: antraštė + po eilutę pastabai, lapai, atsakė / uždarė",
+   "ok": true,
+   "info": "5 eilučių; pvz.: 1;Atvira;Durys 80×210;anga oispac6y;1 aukštas;\"B-11 1 aukštas – planas su matmenimis; PP-A-01 1 aukštas – planas\";Kokia durų slenksčio medžiaga ir aukštis?;Rangovas Jonas"
+  },
+  {
+   "name": "PDF: RFI sąrašas su lapų nuorodomis",
+   "ok": true,
+   "info": "19 KB, lapų 1, eilučių 5"
+  },
+  {
+   "name": "Peržiūros nuoroda atidaro projektą be paskyros (peržiūros režimas)",
+   "ok": true,
+   "info": "nuoroda 15 KB; režimas peržiūra; pastabų 5"
+  },
+  {
+   "name": "Peržiūros režime modelio keisti negalima",
+   "ok": true,
+   "info": "įrankis „Siena“ → select; patalpos perkėlimas ir pervadinimas atstatyti: taip"
+  },
+  {
+   "name": "Peržiūros režime pastabą parašyti galima (saugoma svečio naršyklėje)",
+   "ok": true,
+   "info": "pastabų 6, naršyklėje 6; nauja: room, Užsakovas Marius"
+  },
+  {
+   "name": "Svečio pastabų failas sujungiamas be dublikatų",
+   "ok": true,
+   "info": "pirmas įkėlimas: nauja 1, atnaujinta 1; antras: 0/0; iš viso 6 (Nr. 1,2,3,4,5,6)"
+  },
+  {
+   "name": "Konsolėje klaidų nėra",
+   "ok": true,
+   "info": "0"
+  }
+ ]
+}

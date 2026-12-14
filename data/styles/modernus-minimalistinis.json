@@ -1,0 +1,169 @@
+{
+ "id": "modernus-minimalistinis",
+ "name": "Modernus minimalistinis",
+ "note": "Balta ir pilka, paslėptos staktos, taškinis apšvietimas, mažai daiktų.",
+ "palette": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-001"
+  },
+  {
+   "role": "Grindys",
+   "id": "KAT-GRD-031"
+  },
+  {
+   "role": "Tekstilė",
+   "id": "KAT-SVE-005"
+  },
+  {
+   "role": "Metalas",
+   "id": "KAT-SVS-012"
+  },
+  {
+   "role": "Balta",
+   "id": "KAT-VON-008"
+  },
+  {
+   "role": "Akcentas – ąžuolas",
+   "id": "KAT-SVE-035"
+  }
+ ],
+ "walls": "KAT-SNA-001",
+ "accent": null,
+ "accentBedroom": null,
+ "floor": "KAT-GRD-031",
+ "floorNight": "KAT-GRD-021",
+ "door": "KAT-DUR-013",
+ "handle": "KAT-DUR-023",
+ "skirting": "KAT-DUR-016",
+ "textile": [
+  {
+   "id": "KAT-DEK-004"
+  },
+  {
+   "id": "KAT-DEK-007"
+  }
+ ],
+ "living": [
+  {
+   "id": "KAT-SVE-005"
+  },
+  {
+   "id": "KAT-SVE-022"
+  },
+  {
+   "id": "KAT-SVE-034"
+  },
+  {
+   "id": "KAT-SVE-043"
+  },
+  {
+   "id": "KAT-DEK-009"
+  },
+  {
+   "id": "KAT-SVS-007"
+  },
+  {
+   "id": "KAT-SVS-012"
+  }
+ ],
+ "dining": [
+  {
+   "id": "KAT-VAL-005"
+  },
+  {
+   "id": "KAT-VAL-023",
+   "qty": 6
+  },
+  {
+   "id": "KAT-SVS-004"
+  }
+ ],
+ "bedroom": [
+  {
+   "id": "KAT-MIE-008"
+  },
+  {
+   "id": "KAT-MIE-014"
+  },
+  {
+   "id": "KAT-MIE-016",
+   "qty": 2
+  },
+  {
+   "id": "KAT-MIE-031"
+  },
+  {
+   "id": "KAT-SVS-007"
+  },
+  {
+   "id": "KAT-SVS-009",
+   "qty": 2
+  }
+ ],
+ "kitchen": {
+  "fronts": [
+   {
+    "id": "KAT-VIR-007",
+    "qty": 2
+   },
+   {
+    "id": "KAT-VIR-012",
+    "qty": 1
+   },
+   {
+    "id": "KAT-VIR-014",
+    "qty": 1
+   },
+   {
+    "id": "KAT-VIR-018",
+    "qty": 1
+   },
+   {
+    "id": "KAT-VIR-019",
+    "qty": 1
+   },
+   {
+    "id": "KAT-VIR-022",
+    "qty": 3
+   },
+   {
+    "id": "KAT-VIR-024",
+    "qty": 1
+   }
+  ],
+  "worktop": "KAT-VIR-034",
+  "splash": "KAT-VIR-037",
+  "led": "KAT-SVS-015"
+ },
+ "bath": {
+  "walls": "KAT-SNA-017",
+  "floor": "KAT-GRD-031",
+  "items": [
+   {
+    "id": "KAT-VON-013"
+   },
+   {
+    "id": "KAT-VON-008"
+   },
+   {
+    "id": "KAT-VON-034"
+   },
+   {
+    "id": "KAT-VON-032"
+   },
+   {
+    "id": "KAT-VON-027"
+   },
+   {
+    "id": "KAT-VON-028"
+   },
+   {
+    "id": "KAT-VON-041"
+   },
+   {
+    "id": "KAT-SVS-007"
+   }
+  ]
+ }
+}

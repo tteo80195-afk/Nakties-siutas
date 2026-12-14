@@ -327,11 +327,29 @@
     return true;
   }
 
-  /* ---- Fotografinis dangus (HDRI, Poly Haven, CC0 – docs/licencijos.md) spindulių sekimui ----
-     Įkeliamas tik fotorealistiniam vaizdui (ne 3D peržiūrai). Saulės diskas iš HDRI pašalinamas – saulė lieka mūsų tikras
-     šviestuvas pagal paros laiką ir vietą; dangus pasukamas taip, kad jo šviesesnė (aplink saulę) pusė sutaptų su mūsų saule,
-     ir pritaikomas prie procedūrinio dangaus šviesumo. */
-  const PT_HDRI = { url: 'assets/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr', sunU: 0.5947, data: null, W: 0, H: 0, p: null };
+  /* ---- Fotografiniai dangūs (HDRI, Poly Haven, CC0 – docs/licencijos.md) spindulių sekimui (REN-03) ----
+     Šeši 2k dangūs (kiekvienas ≤ 5,5 MB), įkeliami tik kuriant fotorealistinį vaizdą (ne 3D peržiūrai, ne pradiniam kodui).
+     Saulės diskas iš HDRI pašalinamas – saulė lieka mūsų tikras šviestuvas pagal paros laiką, metų laiką ir projekto šiaurę;
+     dangus pasukamas taip, kad HDRI saulė (šviesiausias taškas, randamas įkeliant) sutaptų su mūsų saulės azimutu, ir
+     pritaikomas prie procedūrinio dangaus šviesumo (× skyK). Debesuotuose dangūse tiesioginė saulė silpnesnė (sunK).
+     minAlt – žemiausias saulės aukštis (°), kuriam dangus tinka. */
+  const PT_HDRIS = {
+    partly: { file: 'kloofendal_48d_partly_cloudy_puresky_2k.hdr', name: 'Saulėta su debesėliais', sunK: 1, skyK: 1, minAlt: 8 },
+    clear: { file: 'kloofendal_43d_clear_puresky_2k.hdr', name: 'Giedra', sunK: 1, skyK: 1, minAlt: 8 },
+    overcast: { file: 'kloofendal_overcast_puresky_2k.hdr', name: 'Debesuota', sunK: 0.12, skyK: 2.2, minAlt: 2 },
+    golden: { file: 'qwantani_sunset_puresky_2k.hdr', name: 'Auksinė valanda', sunK: 1, skyK: 1, minAlt: 0 },
+    dusk: { file: 'qwantani_dusk_2_puresky_2k.hdr', name: 'Prieblanda', sunK: 0.3, skyK: 1.2, minAlt: -6 },
+    winter: { file: 'snow_field_puresky_2k.hdr', name: 'Žiemos debesuota', sunK: 0.25, skyK: 1.8, minAlt: 2 },
+  };
+  for (const k in PT_HDRIS) Object.assign(PT_HDRIS[k], { url: 'assets/hdri/' + PT_HDRIS[k].file, sunU: 0.5, data: null, W: 0, H: 0, p: null });
+  N.PT_HDRIS = PT_HDRIS;
+  /** Dangus pagal saulės aukštį ir mėnesį ('auto') arba pasirinktas; null – procedūrinis (naktis / netinka). */
+  function ptHdriPick(view, want) {
+    const alt = view.sunPos ? view.sunPos.alt : 45, m = (view.daylight && view.daylight.month) || 6;
+    let k = want && want !== 'auto' && PT_HDRIS[want] ? want : null;
+    if (!k) k = alt < 2 ? 'dusk' : m === 12 || m <= 2 ? 'winter' : alt < 14 ? 'golden' : 'partly';
+    return alt >= PT_HDRIS[k].minAlt ? k : alt >= PT_HDRIS.dusk.minAlt ? 'dusk' : null;
+  }
   /** RGBE (.hdr, RLE) iškodavimas į Float32 RGB. */
   function ptParseHdr(buf) {
     const b = new Uint8Array(buf);
@@ -362,13 +380,28 @@
     }
     return { data: out, W, H };
   }
-  function ptLoadHdri() {
+  function ptLoadHdri(key = 'partly') {
+    const PT_HDRI = PT_HDRIS[key];
+    if (!PT_HDRI) return Promise.resolve(false);
     if (PT_HDRI.data) return Promise.resolve(true);
     if (!PT_HDRI.p) {
       PT_HDRI.p = fetch(PT_HDRI.url).then((r) => { if (!r.ok) throw new Error('HDRI ' + r.status); return r.arrayBuffer(); }).then((buf) => {
         const h = ptParseHdr(buf);
+        // HDRI saulės vieta (šviesiausias viršutinio pusrutulio taškas) – pagal ją dangus pasukamas į mūsų saulės azimutą
+        // (šviesumu svertinis pikselių, šviesesnių nei pusė maksimumo, centras; u – apskritiminis vidurkis): diskas arba,
+        // debesuotame danguje, šviesiausia dangaus vieta
+        const d = h.data, n2 = (h.W * h.H) / 2, Lum = new Float32Array(n2);
+        let best = 0;
+        for (let i = 0; i < n2; i++) { Lum[i] = 0.2126 * d[i * 3] + 0.7152 * d[i * 3 + 1] + 0.0722 * d[i * 3 + 2]; if (Lum[i] > best) best = Lum[i]; }
+        let sx = 0, sz = 0, sy = 0, sw = 0;
+        for (let i = 0; i < n2; i++) {
+          if (Lum[i] < best * 0.5) continue;
+          const a = (((i % h.W) + 0.5) / h.W) * 2 * Math.PI, w = Lum[i];
+          sx += Math.cos(a) * w; sz += Math.sin(a) * w; sy += (Math.floor(i / h.W) + 0.5) * w; sw += w;
+        }
+        h.sunU = ((Math.atan2(sz, sx) / (2 * Math.PI)) + 1) % 1;
+        h.sunAlt = 90 - (sy / sw / h.H) * 180;
         // saulės disko pašalinimas: šviesumas apribojamas iki 4 (debesų viršūnės ~2–3; diskas ~70 000)
-        const d = h.data;
         for (let i = 0; i < d.length; i += 3) {
           const L = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
           if (L > 4) { const k = 4 / L; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
@@ -380,13 +413,16 @@
     return PT_HDRI.p;
   }
   /** Spindulių sekimo aplinkos žemėlapis iš HDRI (tik dieną). Grąžina null, jei HDRI nėra arba naktis / prieblanda. */
-  function ptHdriSky(view, PT, W = 1024, H = 512) {
-    if (!PT_HDRI.data || (view._night || 0) > 0.05 || !view.sunPos || view.sunPos.alt < 8) return null;
+  function ptHdriSky(view, PT, key = 'partly', W = 1024, H = 512) {
+    const PT_HDRI = PT_HDRIS[key];
+    if (!PT_HDRI || !PT_HDRI.data || !view.sunPos || view.sunPos.alt < PT_HDRI.minAlt) return null;
     const su = view.sky.material.uniforms;
     const U = { top: su.top.value, hor: su.hor.value, gnd: su.gnd.value, sunDir: su.sunDir.value, sunCol: su.sunCol.value, glow: su.glow.value, clouds: su.clouds.value, night: su.night.value };
     const sd = U.sunDir, hd = PT_HDRI.data, HW = PT_HDRI.W, HH = PT_HDRI.H;
     // pasukimas: HDRI saulės azimutas → mūsų saulės azimutas (three.js equirect: u = atan2(z, x) / 2π + 0,5)
-    const rot = Math.atan2(sd.z, sd.x) / (2 * Math.PI) + 0.5 - PT_HDRI.sunU;
+    // tikrasis saulės azimutas su projekto šiaure (sunDir po horizontu rodo mėnulį – prieblandos dangui netinka)
+    const beta = ((view.sunPos.az + ((view.daylight && view.daylight.north) || 0)) * Math.PI) / 180;
+    const rot = Math.atan2(-Math.cos(beta), Math.sin(beta)) / (2 * Math.PI) + 0.5 - PT_HDRI.sunU;
     const look = (dx, dy, dz, c) => {
       let u = Math.atan2(dz, dx) / (2 * Math.PI) + 0.5 - rot;
       u -= Math.floor(u);
@@ -404,8 +440,10 @@
       skyColJS(dir, U, c); lp += 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
       look(dir.x, dir.y, dir.z, c); lh += 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     }
-    const k = lh > 0 ? lp / lh : 1;
+    const k = (lh > 0 ? lp / lh : 1) * PT_HDRI.skyK;
     const tex = new PT.ProceduralEquirectTexture(W, H);
+    tex.isHdri = key;
+    tex.hdriRot = rot; // testams: HDRI saulės azimutas po pasukimo = mūsų saulės azimutas
     tex.generationCallback = (polar, uv, coord, color) => {
       const s = Math.sin(polar.phi);
       dir.set(s * Math.cos(polar.theta), Math.cos(polar.phi), s * Math.sin(polar.theta));
@@ -419,3 +457,4 @@
     tex.needsUpdate = true;
     return tex;
   }
+  N._ptHdri = { pick: ptHdriPick, load: ptLoadHdri, sky: ptHdriSky, parse: ptParseHdr }; // testams (REN-03)

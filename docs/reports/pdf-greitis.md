@@ -11,6 +11,8 @@ Matuota programiniame WebGL (Chromium + SwiftShader, kaip visi testai), mašiną
 | Kubas su terasa (kubas-160) | – | **25,0 s** (8 psl.) | – | **33,7 s** (51 psl.) |
 | Namas su mansarda (mansarda-130) | – | **26,3 s** (8 psl.) | – | **37,2 s** (51 psl.) |
 
+Mažiau apkrautoje mašinoje (po konteinerio perkrovimo, apkrova 5–8 – daugiausia paties testo naršyklė): pristatymas **16,3 / 13,4 / 12,8 s**, pilnas paketas **32,3 / 39,1 / 39,7 s**; vienas pilnas paketas atskirai (Šeimos namas, apkrova ~0) – **15,6 s**. Teiginys „pristatymas per 15–17 s“ dabar pagrįstas (programiniame WebGL, laisvesnėje mašinoje).
+
 „Prieš“ – tas pats matavimas prieš pakeitimus (Šeimos namas, apkrova ~16). Su tikru GPU 3D vaizdai daromi su daugiau kadrų ir visa raiška (biudžetas tas pats), todėl laikas panašus arba trumpesnis, o kokybė geresnė.
 
 ![Pristatymo viršelis (1 psl.)](pdf-greitis-klientui-1.png)

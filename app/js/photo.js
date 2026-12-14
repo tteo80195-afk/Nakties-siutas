@@ -40,7 +40,16 @@
   .tc .tv img.th3{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
   dialog .phres{width:100%;border-radius:10px;display:block;margin:4px 0 8px;background:#ddd}
   dialog:has(.phres){width:min(980px,94vw)}
+  .tonerow{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+  .tonerow .ev{display:flex;gap:8px;align-items:center}.tonerow .ev input{flex:1}.tonerow .ev b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+  .dlpop .hq{display:flex;gap:6px;align-items:center;font-size:12.5px}
   `;
+  // tonų atvaizdavimas (REN-02): Neutral – katalogo spalvos, AgX – kinematografinis, ACES – kontrastingas
+  const TONES = [['neutral', 'Neutralūs – spalvos kaip kataloge (Khronos PBR Neutral)'], ['agx', 'Kinematografiniai (AgX)'], ['aces', 'Kontrastingi (ACES Filmic)']];
+  const fmtEv = (ev) => (ev > 0 ? '+' : ev < 0 ? '−' : '') + Math.abs(ev).toFixed(1).replace('.', ',') + ' EV';
+  const LS_TONE = 'namas.tone', LS_HQ = 'namas.v3hq';
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
   const P = (N.Photo = {
     init() {
@@ -64,7 +73,8 @@
         <div class="seg" id="dlseason">${SEASONS.map(([m, n]) => `<button type="button" data-m="${m}">${n}</button>`).join('')}</div>
         <div class="seg" id="dlquick"><button type="button" data-q="morning">Rytas</button><button type="button" data-q="noon">Diena</button><button type="button" data-q="sunset">Saulėlydis</button><button type="button" data-q="night">Naktis</button></div>
         <div class="nr"><span>Šiaurė</span><input type="range" id="dlnorth" min="0" max="355" step="5" aria-label="Šiaurės kryptis plane"><span class="nar" id="dlnar">Š</span></div>
-        <p class="inf" id="dlinfo"></p>`;
+        <p class="inf" id="dlinfo"></p>
+        <label class="hq"><input type="checkbox" id="dlhq"> Aukšta 3D kokybė – nuotraukinės medžiagos (lėtesnis vaizdas)</label>`;
       $('#v3').appendChild(pop);
       this.bSun.onclick = (e) => { e.stopPropagation(); this.togglePop(); };
       document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== this.bSun && !this.bSun.contains(e.target)) this.togglePop(false); });
@@ -75,6 +85,11 @@
       north.onchange = () => this.persist();
       $('#dlseason', pop).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; this.apply({ month: +b.dataset.m }); this.persist(); };
       $('#dlquick', pop).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; this.apply({ hour: this.quickHour(b.dataset.q) }); this.persist(); };
+      const hq = $('#dlhq', pop);
+      hq.checked = lsGet(LS_HQ) === '1';
+      hq.onchange = () => { lsSet(LS_HQ, hq.checked ? '1' : '0'); const v = this.v3(); if (v && v.setHighQuality) v.setHighQuality(hq.checked); };
+      // išsaugoti nustatymai: tonai, EV ir aukšta kokybė (šiame kompiuteryje)
+      this.applySaved();
       this.bCam.onclick = () => this.photoDialog();
       this.bVid.onclick = () => this.videoDialog();
       this.syncIcon();
@@ -86,6 +101,34 @@
       if (origTpl) app.newFromTemplate = function (id, ...a) { const r = origTpl.call(this, id, ...a); setTimeout(() => P.storeThumb(id), 1400); return r; };
     },
     v3() { return N.App && N.App.v3; },
+    applySaved() {
+      const v = this.v3();
+      if (!v || !v.setTone) return;
+      let t = null;
+      try { t = JSON.parse(lsGet(LS_TONE) || 'null'); } catch (e) {}
+      if (t) v.setTone(t.mode, t.ev);
+      if (lsGet(LS_HQ) === '1' && v.setHighQuality) v.setHighQuality(true);
+    },
+    /** Tonų režimas ir EV: 3D vaizdui iškart, paskutiniam vaizdui – be perrenderinimo (retone). */
+    setTone(mode, ev) {
+      const v = this.v3();
+      if (!v || !v.setTone) return;
+      v.setTone(mode, ev);
+      lsSet(LS_TONE, JSON.stringify(v.getTone()));
+    },
+    toneHtml(id) {
+      const t = this.v3().getTone();
+      return `<div class="tonerow"><label class="f">Tonai<select id="${id}-tm">${TONES.map(([k, n]) => `<option value="${k}"${k === t.mode ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label class="f">Ekspozicija<span class="ev"><input type="range" id="${id}-ev" min="-2" max="2" step="0.5" value="${t.ev}" aria-label="Ekspozicija (EV)"><b id="${id}-evt">${fmtEv(t.ev)}</b></span></label></div>`;
+    },
+    bindTone(root, id, onChange) {
+      const tm = root.querySelector('#' + id + '-tm'), ev = root.querySelector('#' + id + '-ev'), evt = root.querySelector('#' + id + '-evt');
+      if (!tm || !ev) return;
+      const go = () => { evt.textContent = fmtEv(+ev.value); this.setTone(tm.value, +ev.value); if (onChange) onChange(tm.value, +ev.value); };
+      tm.onchange = go;
+      ev.oninput = () => { evt.textContent = fmtEv(+ev.value); };
+      ev.onchange = go;
+    },
     togglePop(on) {
       const pop = this.pop;
       pop.hidden = on == null ? !pop.hidden : !on;
@@ -273,6 +316,8 @@
         ${gi ? '' : '<p class="note">Šioje naršyklėje ar kompiuteryje fotorealistinis režimas negalimas (reikia WebGL2) – bus naudojamas greitas.</p>'}
         <label class="f">Apšvietimas<select id="d-pre"><option value="">Kaip dabar (${fmtH(d.hour)})</option>${Object.entries(N.PHOTO_PRESETS).map(([k, x]) => `<option value="${k}">${esc(x.name)}</option>`).join('')}</select></label>
         <label class="f">Dydis<select id="d-q">${sizes.map(([k, t, sel]) => `<option value="${k}"${sel ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+        ${gi && N.PT_HDRIS ? `<label class="f">Dangus (fotorealistiniam)<select id="d-sky"><option value="auto">Automatiškai – pagal paros ir metų laiką</option>${Object.entries(N.PT_HDRIS).map(([k, x]) => `<option value="${k}"${v.hdri === k ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+        ${this.toneHtml('d')}
         ${gi ? '<label class="f"><span><input type="checkbox" id="d-dn" checked> Triukšmo šalinimas (švarus vaizdas jau po keliolikos mėginių)</span></label>' : ''}
         <p class="note">Fotorealistinio vaizdo kūrimą galite bet kada užbaigti mygtuku „Baigti dabar“ – liks jau sukurtas vaizdas.</p>
         <div class="row"><button class="btn acc" value="go">Kurti vaizdą</button><button class="btn" value="no">Atšaukti</button></div>`, (val, f) => {
@@ -280,7 +325,9 @@
         const [w, h] = f.querySelector('#d-q').value.split('x').map(Number);
         const mode = f.querySelector('#d-m').value;
         const dn = f.querySelector('#d-dn');
-        const o = { w, h, preset: f.querySelector('#d-pre').value || null, denoise: dn ? dn.checked : true };
+        const sky = f.querySelector('#d-sky');
+        if (sky) v.hdri = sky.value === 'auto' ? null : sky.value;
+        const o = { w, h, preset: f.querySelector('#d-pre').value || null, denoise: dn ? dn.checked : true, hdri: sky ? sky.value : 'auto' };
         if (mode === 'pt') this.runPathTraced(o); else this.runPhoto(o);
       });
       // trukmė – iš išmatuotos spartos (anksčiau sukurtų vaizdų arba greito 2 kadrų bandymo), atnaujinama keičiant dydį
@@ -293,10 +340,12 @@
           try { op.textContent = `${base} (${this.estimateText(op.value, w, h)})`; } catch (e) { op.textContent = base; }
         }
       };
-      // spartos bandymas – dalimis (langas nestingsta); kol nebaigtas, rodoma „trukmė skaičiuojama…“
+      // sparta – iš pasyviai išmatuoto 3D kadro (View3D._ftMark) ar ankstesnių vaizdų; papildomo bandymo, kuris
+      // sustingdytų langą kelioms sekundėms, nebėra. Jei dar nežinoma – trukmė parodoma kuriant (eigos juostoje).
       const q0 = document.querySelector('#d-q');
-      if (q0) q0.addEventListener('change', () => { if (v._rasterMs) upd(); });
-      if (v.benchRasterAsync) v.benchRasterAsync().then(() => upd()).catch(() => {}); else setTimeout(upd, 60);
+      if (q0) q0.addEventListener('change', upd);
+      if (v._ftBest && v.benchRasterAsync) v.benchRasterAsync().then(() => upd()).catch(() => {}); else setTimeout(upd, 0);
+      this.bindTone(document.querySelector('#dlgf') || document, 'd');
     },
     async runPathTraced(o) {
       const app = N.App, v = this.v3();
@@ -308,7 +357,7 @@
       try {
         await sleep(30);
         url = await v.renderPathTraced({
-          w: o.w, h: o.h, preset: o.preset, maxSamples: target, maxSeconds, minSamples: minS, denoise: o.denoise !== false, signal: pr.signal, stopSignal: pr.stopSignal,
+          w: o.w, h: o.h, preset: o.preset, hdri: o.hdri || 'auto', maxSamples: target, maxSeconds, minSamples: minS, denoise: o.denoise !== false, signal: pr.signal, stopSignal: pr.stopSignal,
           onProgress: (q) => pr.set(...this.ptProgress(q, target, maxSeconds, (a, b) => { if (a != null) { tr0 = a; n0 = b; } return [tr0, n0]; }, minS)),
         });
       } catch (e) {
@@ -321,7 +370,8 @@
       pr.close();
       const secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
       this.lastPhoto = { url, w: o.w, h: o.h, preset: o.preset };
-      this.resultDialog(url, `${o.w}×${o.h} · fotorealistinis (${v.lastSamples} mėginiai) · sukurta per ${secs} s`);
+      const sky = v.lastHdri && N.PT_HDRIS && N.PT_HDRIS[v.lastHdri] ? ` · dangus „${N.PT_HDRIS[v.lastHdri].name}“` : '';
+      this.resultDialog(url, `${o.w}×${o.h} · fotorealistinis (${v.lastSamples} mėginiai)${sky} · sukurta per ${secs} s`);
     },
     /** Spindulių sekimo planas: tikslinis mėginių skaičius (su triukšmo šalinimu 48 lauke / 64 interjere – vaizdas švarus,
         docs/reports/renderis.md), laiko biudžetas ir minimumas. */
@@ -335,6 +385,7 @@
       if (!v || !v.estimatePhoto) return '';
       const pl = this.ptPlan(w, h);
       const e = kind === 'pt' ? v.estimatePhoto('pt', { w, h, spp: pl.target, budget: pl.budget, minS: pl.minS }) : v.estimatePhoto('fast', { w, h, frames: w * h > 4e6 ? 40 : 64 });
+      if (!e) return 'trukmė bus parodyta kuriant';
       const s = e.seconds;
       const t = s < 90 ? `apie ${Math.max(5, Math.round(s / 5) * 5)} s` : `apie ${(s / 60).toFixed(s < 600 ? 1 : 0).replace('.', ',')} min.`;
       return `${t} šiame kompiuteryje${kind === 'pt' && e.spp < pl.target ? `, ≈ ${Math.max(1, e.spp)} mėginių` : ''}`;
@@ -375,10 +426,22 @@
     },
     resultDialog(url, info) {
       const app = N.App;
+      const v = this.v3();
+      const canTone = !!(v && v._hdr && v.retone);
       app.dialog(`<h2>Vaizdas paruoštas</h2><img class="phres" alt="Fotorealistinis namo vaizdas" src="${url}">
         <p class="mu">${esc(info)}</p>
+        ${canTone ? this.toneHtml('r') + '<p class="mu">Tonus ir ekspoziciją galima keisti – vaizdas iš naujo nekuriamas.</p>' : ''}
         <div class="row"><button class="btn acc" type="button" id="d-dl">Atsisiųsti JPG</button><button class="btn" type="button" id="d-pdf">Įdėti į PDF</button><button class="btn" value="no">Uždaryti</button></div>`, () => {});
       const f = $('#dlgf');
+      if (canTone) {
+        this.bindTone(f, 'r', (mode, ev) => {
+          const u = v.retone({ mode, ev });
+          if (!u) return;
+          url = u;
+          if (this.lastPhoto) this.lastPhoto.url = u;
+          f.querySelector('.phres').src = u;
+        });
+      }
       f.querySelector('#d-dl').onclick = async () => {
         try {
           const n = this.fileBase() + '-vaizdas-' + (this.shots = (this.shots || 0) + 1) + '.jpg';

@@ -1,0 +1,150 @@
+{
+ "id": "siuolaikinis-tamsus",
+ "name": "Šiuolaikinis tamsus",
+ "note": "Grafitinės sienos, tamsus riešutas, aksomas, juodas metalas ir kryptinga šviesa.",
+ "palette": [
+  {
+   "role": "Akcentinė siena",
+   "id": "KAT-SNA-005"
+  },
+  {
+   "role": "Kitos sienos",
+   "id": "KAT-SNA-003"
+  },
+  {
+   "role": "Grindys",
+   "id": "KAT-SNA-032"
+  },
+  {
+   "role": "Aksomas",
+   "id": "KAT-SVE-025"
+  },
+  {
+   "role": "Metalas",
+   "id": "KAT-DEK-006"
+  },
+  {
+   "role": "Plytelės",
+   "id": "KAT-SNA-020"
+  }
+ ],
+ "walls": "KAT-SNA-003",
+ "accent": {
+  "id": "KAT-SNA-032",
+  "qty": 6
+ },
+ "accentBedroom": "KAT-SNA-005",
+ "floor": "KAT-GRD-010",
+ "door": "KAT-DUR-011",
+ "handle": "KAT-DUR-023",
+ "skirting": "KAT-DUR-022",
+ "textile": [
+  {
+   "id": "KAT-DEK-005"
+  },
+  {
+   "id": "KAT-DEK-006"
+  }
+ ],
+ "living": [
+  {
+   "id": "KAT-SVE-005"
+  },
+  {
+   "id": "KAT-SVE-025"
+  },
+  {
+   "id": "KAT-SVE-060"
+  },
+  {
+   "id": "KAT-SVE-045"
+  },
+  {
+   "id": "KAT-DEK-011"
+  },
+  {
+   "id": "KAT-SVS-006"
+  },
+  {
+   "id": "KAT-SVS-008"
+  },
+  {
+   "id": "KAT-SVS-012"
+  }
+ ],
+ "dining": [
+  {
+   "id": "KAT-VAL-007"
+  },
+  {
+   "id": "KAT-VAL-023",
+   "qty": 6
+  },
+  {
+   "id": "KAT-SVS-006"
+  }
+ ],
+ "bedroom": [
+  {
+   "id": "KAT-MIE-041"
+  },
+  {
+   "id": "KAT-MIE-014"
+  },
+  {
+   "id": "KAT-MIE-018",
+   "qty": 2
+  },
+  {
+   "id": "KAT-MIE-033"
+  },
+  {
+   "id": "KAT-SVS-002"
+  },
+  {
+   "id": "KAT-SVS-010",
+   "qty": 2
+  }
+ ],
+ "kitchen": {
+  "fronts": [
+   {
+    "id": "KAT-VIR-070",
+    "qty": 3.6
+   }
+  ],
+  "worktop": "KAT-VIR-035",
+  "splash": "KAT-VIR-037",
+  "led": "KAT-SVS-016"
+ },
+ "bath": {
+  "walls": "KAT-SNA-020",
+  "floor": "KAT-GRD-035",
+  "items": [
+   {
+    "id": "KAT-VON-015"
+   },
+   {
+    "id": "KAT-VON-008"
+   },
+   {
+    "id": "KAT-VON-034"
+   },
+   {
+    "id": "KAT-VON-032"
+   },
+   {
+    "id": "KAT-VON-027"
+   },
+   {
+    "id": "KAT-VON-028"
+   },
+   {
+    "id": "KAT-VON-041"
+   },
+   {
+    "id": "KAT-SVS-018"
+   }
+  ]
+ }
+}

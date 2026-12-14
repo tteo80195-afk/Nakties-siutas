@@ -1,0 +1,496 @@
+/* Sugeneruota iš data/rules/sequence/lt-eiliskumas.json, data/selections/lt-pasirinkimai.json, data/orders/lt-uzsakymai.json (node tools/schedule-data.js) – rankomis neredaguoti. */
+(function () {
+  const N = (window.N = window.N || {});
+  N.SEQUENCE_RULES = {
+   "id": "lt-eiliskumas",
+   "version": 1,
+   "title": "Statybos darbų eiliškumo taisyklės (vieno buto namas)",
+   "checkedAt": "2026-12-14",
+   "notes": [
+    "Taisyklė: visi „before“ etapai turi būti grafike anksčiau už visus „after“ etapus (pagal etapų ID iš data/schedule/lt-vienbutis.json).",
+    "Kur šaltinio nėra – source = TODO-patikrinti (sąsajoje „prielaida – tikslinama“)."
+   ],
+   "rules": [
+    {
+     "id": "S01",
+     "title": "Pamatai prieš sienas ir karkasą",
+     "reason": "Sienos ir karkasas remiasi į pamatus; betonas turi pasiekti stiprį.",
+     "before": {
+      "frame": [
+       "K02"
+      ],
+      "masonry": [
+       "M02"
+      ]
+     },
+     "after": {
+      "frame": [
+       "K03"
+      ],
+      "masonry": [
+       "M03"
+      ]
+     },
+     "source": "EN 13670 (betono kietėjimas iki apkrovos); finonamai.lt (etapai)"
+    },
+    {
+     "id": "S02",
+     "title": "Mūras ir žiedas prieš stogą",
+     "reason": "Stogo konstrukcija remiasi į monolitinį žiedą ant mūro.",
+     "before": {
+      "masonry": [
+       "M03",
+       "M04"
+      ]
+     },
+     "after": {
+      "masonry": [
+       "M05"
+      ]
+     },
+     "source": "finonamai.lt (14–28 d. iki pilnos apkrovos)"
+    },
+    {
+     "id": "S03",
+     "title": "Stogas uždengtas prieš vidaus apdailą",
+     "reason": "Lietus ir sniegas sugadintų apdailą, gipso kartoną ir grindis.",
+     "before": {
+      "frame": [
+       "K03"
+      ],
+      "masonry": [
+       "M05"
+      ]
+     },
+     "after": {
+      "frame": [
+       "K10"
+      ],
+      "masonry": [
+       "M11"
+      ]
+     },
+     "source": "TODO-patikrinti"
+    },
+    {
+     "id": "S04",
+     "title": "Langai prieš vidaus tinką",
+     "reason": "Tinkuojant angokraščiai užtaisomi prie sumontuotų langų; be langų patalpa neuždaryta ir nešildoma.",
+     "before": {
+      "masonry": [
+       "M06"
+      ]
+     },
+     "after": {
+      "masonry": [
+       "M08"
+      ]
+     },
+     "source": "TODO-patikrinti"
+    },
+    {
+     "id": "S05",
+     "title": "Langai prieš šiltinimą ir garo izoliaciją",
+     "reason": "Garo ir vėjo izoliacija sandarinama prie langų rėmų (sandarumas n50).",
+     "before": {
+      "frame": [
+       "K04"
+      ]
+     },
+     "after": {
+      "frame": [
+       "K05"
+      ]
+     },
+     "source": "STR 2.01.02 (sandarumas A++); sandarinimo technologija – TODO-patikrinti"
+    },
+    {
+     "id": "S06",
+     "title": "Grindinis šildymas prieš išlyginamąjį sluoksnį",
+     "reason": "Grindinio šildymo vamzdžiai užliejami išlyginamuoju sluoksniu.",
+     "before": {
+      "frame": [
+       "K06"
+      ],
+      "masonry": [
+       "M07"
+      ]
+     },
+     "after": {
+      "frame": [
+       "K09"
+      ],
+      "masonry": [
+       "M09"
+      ]
+     },
+     "source": "TODO-patikrinti"
+    },
+    {
+     "id": "S07",
+     "title": "Elektros vagos ir vamzdynai prieš tinką ir glaistą",
+     "reason": "Vagos frezuojamos ir užtaisomos prieš tinkavimą; vėliau tektų ardyti apdailą.",
+     "before": {
+      "frame": [
+       "K06"
+      ],
+      "masonry": [
+       "M07"
+      ]
+     },
+     "after": {
+      "frame": [
+       "K10"
+      ],
+      "masonry": [
+       "M08"
+      ]
+     },
+     "source": "TODO-patikrinti"
+    },
+    {
+     "id": "S08",
+     "title": "Vidaus tinkas prieš išlyginamąjį sluoksnį",
+     "reason": "Tinkuojant teršiamos grindys; drėgmė iš tinko pailgina lyginamojo sluoksnio džiūvimą.",
+     "before": {
+      "masonry": [
+       "M08"
+      ]
+     },
+     "after": {
+      "masonry": [
+       "M09"
+      ]
+     },
+     "source": "TODO-patikrinti"
+    },
+    {
+     "id": "S09",
+     "title": "Išlyginamasis sluoksnis išdžiūvęs prieš grindų dangą",
+     "reason": "Danga klojama, kai drėgmė ≤ 2,0 % CM (su grindiniu šildymu ≤ 1,8 % CM).",
+     "before": {
+      "frame": [
+       "K09"
+      ],
+      "masonry": [
+       "M09"
+      ]
+     },
+     "after": {
+      "frame": [
+       "K10"
+      ],
+      "masonry": [
+       "M11"
+      ]
+     },
+     "source": "Quick-Step DUK; Weitzer pagal ÖNORM B5236"
+    },
+    {
+     "id": "S10",
+     "title": "Vidaus apdaila prieš galutinį sandarumo bandymą ir deklaraciją",
+     "reason": "Galutinis n50 bandymas ir energinis sertifikatas daromi baigtam pastatui.",
+     "before": {
+      "frame": [
+       "K10"
+      ],
+      "masonry": [
+       "M11"
+      ]
+     },
+     "after": {
+      "frame": [
+       "K12"
+      ],
+      "masonry": [
+       "M13"
+      ]
+     },
+     "source": "STR 2.01.02 (n50 bandymas baigtam pastatui); deklaracija – TODO-patikrinti"
+    }
+   ]
+  };
+  N.SELECTIONS_DATA = {
+   "id": "lt-pasirinkimai",
+   "version": 1,
+   "title": "Kliento pasirinkimai: kategorijos, etapas ir tiekimo laikas",
+   "checkedAt": "2026-12-14",
+   "notes": [
+    "„Pasirinkti iki“ = kategorijos etapo pradžia (statybų simuliacija) − tiekimo laikas (darbo dienos)."
+   ],
+   "categories": [
+    {
+     "id": "grindys",
+     "name": "Grindų danga",
+     "stages": {
+      "frame": "K10",
+      "masonry": "M11"
+     },
+     "leadWorkdays": 15,
+     "source": "TODO-patikrinti"
+    },
+    {
+     "id": "plyteles",
+     "name": "Sienų plytelės",
+     "stages": {
+      "frame": "K10",
+      "masonry": "M11"
+     },
+     "leadWorkdays": 15,
+     "source": "TODO-patikrinti"
+    },
+    {
+     "id": "santechnika",
+     "name": "Santechnika",
+     "stages": {
+      "frame": "K10",
+      "masonry": "M11"
+     },
+     "leadWorkdays": 10,
+     "source": "TODO-patikrinti"
+    },
+    {
+     "id": "langai",
+     "name": "Langai",
+     "stages": {
+      "frame": "K04",
+      "masonry": "M06"
+     },
+     "leadWorkdays": 40,
+     "source": "tyrimas (data/schedule/lt-vienbutis.json, K04): langai užsakomi prieš 6–10 sav.; reikšmė – TODO-patikrinti"
+    },
+    {
+     "id": "durys",
+     "name": "Vidaus durys",
+     "stages": {
+      "frame": "K10",
+      "masonry": "M11"
+     },
+     "leadWorkdays": 20,
+     "source": "TODO-patikrinti"
+    },
+    {
+     "id": "fasadas",
+     "name": "Fasado apdaila",
+     "stages": {
+      "frame": "K08",
+      "masonry": "M10"
+     },
+     "leadWorkdays": 15,
+     "source": "TODO-patikrinti"
+    }
+   ],
+   "sanitaryItems": [
+    "toilet",
+    "sink",
+    "sink2",
+    "shower",
+    "bathtub",
+    "bathtubOval",
+    "bathCorner",
+    "washer"
+   ]
+  };
+  N.ORDERS_DATA = {
+   "id": "lt-uzsakymai",
+   "version": 1,
+   "title": "Užsakymai tiekėjams: prekių grupės, pakuotės, pristatymas",
+   "checkedAt": "2026-12-14",
+   "deliveryBeforeWorkdays": {
+    "value": 3,
+    "source": "užduotis GRK-12 (keičiama reikšmė)"
+   },
+   "groups": [
+    {
+     "id": "betonas",
+     "name": "Betonas, armatūra, žemės darbai",
+     "prefixes": [
+      "PAM",
+      "PAR-04",
+      "PAR-06"
+     ]
+    },
+    {
+     "id": "muras",
+     "name": "Mūro ir sienų medžiagos",
+     "prefixes": [
+      "SIE",
+      "PER"
+     ]
+    },
+    {
+     "id": "stogas",
+     "name": "Stogo medžiagos",
+     "prefixes": [
+      "STK",
+      "STD",
+      "STO"
+     ]
+    },
+    {
+     "id": "siltinimas",
+     "name": "Šiltinimas ir fasadas",
+     "prefixes": [
+      "SIL",
+      "FAS"
+     ]
+    },
+    {
+     "id": "langai",
+     "name": "Langai ir lauko durys",
+     "prefixes": [
+      "LAN",
+      "GAR"
+     ]
+    },
+    {
+     "id": "durys",
+     "name": "Vidaus durys",
+     "prefixes": [
+      "DUR"
+     ],
+     "stagePick": "last"
+    },
+    {
+     "id": "grindys",
+     "name": "Grindys ir plytelės",
+     "prefixes": [
+      "GRI",
+      "PLY"
+     ],
+     "stagePick": "last"
+    },
+    {
+     "id": "apdaila",
+     "name": "Vidaus apdaila (tinkas, glaistas, dažai, lubos)",
+     "prefixes": [
+      "SAP",
+      "LUB"
+     ]
+    },
+    {
+     "id": "santechnika",
+     "name": "Santechnika ir hidroizoliacija",
+     "prefixes": [
+      "VON"
+     ],
+     "stagePick": "last"
+    },
+    {
+     "id": "inzinerija",
+     "name": "Šildymas, vėdinimas, vandentiekis",
+     "prefixes": [
+      "INZ"
+     ]
+    },
+    {
+     "id": "elektra",
+     "name": "Elektra ir apšvietimas",
+     "prefixes": [
+      "ELE"
+     ]
+    },
+    {
+     "id": "baldai",
+     "name": "Baldai ir įranga",
+     "prefixes": [
+      "BAL",
+      "VIR",
+      "LAI",
+      "KAT"
+     ],
+     "stagePick": "last"
+    },
+    {
+     "id": "aplinka",
+     "name": "Aplinka ir tvora",
+     "prefixes": [
+      "APL",
+      "TVO"
+     ]
+    },
+    {
+     "id": "kita",
+     "name": "Kitos medžiagos",
+     "prefixes": []
+    }
+   ],
+   "packs": {
+    "GRI-03": {
+     "size": 2.2,
+     "unit": "m²",
+     "name": "pakuotė",
+     "source": "TODO-patikrinti"
+    },
+    "GRI-04": {
+     "size": 2,
+     "unit": "m²",
+     "name": "pakuotė",
+     "source": "TODO-patikrinti"
+    },
+    "GRI-05": {
+     "size": 1.9,
+     "unit": "m²",
+     "name": "pakuotė",
+     "source": "TODO-patikrinti"
+    },
+    "GRI-06": {
+     "size": 1.5,
+     "unit": "m²",
+     "name": "pakuotė",
+     "source": "TODO-patikrinti"
+    },
+    "GRI-07": {
+     "size": 1.44,
+     "unit": "m²",
+     "name": "dėžė",
+     "source": "TODO-patikrinti"
+    },
+    "GRI-09": {
+     "size": 2.4,
+     "unit": "m",
+     "name": "juosta",
+     "source": "TODO-patikrinti"
+    },
+    "SIL-01": {
+     "size": 3,
+     "unit": "m²",
+     "name": "pakuotė",
+     "source": "TODO-patikrinti"
+    },
+    "SIL-02": {
+     "size": 2.4,
+     "unit": "m²",
+     "name": "pakuotė",
+     "source": "TODO-patikrinti"
+    },
+    "SIL-03": {
+     "size": 2.88,
+     "unit": "m²",
+     "name": "pakuotė",
+     "source": "TODO-patikrinti"
+    },
+    "SAP-01": {
+     "size": 3,
+     "unit": "m²",
+     "name": "maišas (30 kg)",
+     "source": "TODO-patikrinti"
+    },
+    "STK-04": {
+     "size": 75,
+     "unit": "m²",
+     "name": "ritinys",
+     "source": "TODO-patikrinti"
+    },
+    "VON-06": {
+     "size": 4,
+     "unit": "m²",
+     "name": "kibiras",
+     "source": "TODO-patikrinti"
+    }
+   },
+   "notes": [
+    "Pristatymo etapas: sąmatos eilutės etapas → grafiko etapas, kuriame ta medžiaga naudojama (estLines atitikmuo, kitaip stagePick: first – pirmas, last – paskutinis to sąmatos etapo darbas, pvz. grindų danga – vidaus apdailoje, ne tinkavime)."
+   ]
+  };
+})();

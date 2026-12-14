@@ -531,9 +531,29 @@
     if (ext && pl.li === 0) { try { over += distLines(p, s); } catch (e) { /* atstumai – tik pagalbiniai */ } }
     return { under, over };
   }
-  /* Atstumai nuo namo iki sklypo ribų (SCN-02): iš namo kontūro kraštinių vidurio statmenai iki artimiausios ribos
-     kiekviena kryptimi (Š, P, R, V); raudona – arčiau nei norma (3 m be kaimyno sutikimo). */
+  /* Atstumai nuo namo iki sklypo ribų (SCN-02, GRK-09): iki KIEKVIENOS sklypo kraštinės – nuo artimiausio išorinio sienos paviršiaus taško
+     (tas pats atstumas, kurį tikrina normų taisyklė „boundary“, N.siteEdgeDims / N.Norms.siteReg); raudona – arčiau nei reikia
+     (3 m be kaimyno sutikimo, aukštesniems nei 8,5 m – daugiau), oranžinė – arčiau, bet sutikimas pažymėtas. */
+  function edgeDistLines(p, s) {
+    const D = N.siteEdgeDims(p);
+    if (!D.length) return null;
+    const fs = (11 / s).toFixed(1), tk = 4 / s;
+    let h = '';
+    D.forEach((d) => {
+      if (d.d == null || d.d < 0) return;
+      const o = d.A, q = d.B, L = G.dist(o, q);
+      if (L < 5) return;
+      const col = d.ok ? '#5d8a42' : d.consent ? '#c27a00' : '#d62828';
+      const u = [(q[0] - o[0]) / L, (q[1] - o[1]) / L], n = [-u[1], u[0]], m = [(o[0] + q[0]) / 2, (o[1] + q[1]) / 2];
+      let rot = (Math.atan2(u[1], u[0]) * 180) / Math.PI; if (rot > 90) rot -= 180; if (rot < -90) rot += 180;
+      h += `<g class="sdist" data-edge="${d.i}" pointer-events="none"><line x1="${o[0]}" y1="${o[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="1.2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`
+        + [o, q].map((v) => `<line x1="${v[0] - n[0] * tk}" y1="${v[1] - n[1] * tk}" x2="${v[0] + n[0] * tk}" y2="${v[1] + n[1] * tk}" stroke="${col}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`).join('')
+        + `<text x="${m[0]}" y="${m[1]}" transform="rotate(${rot.toFixed(1)} ${m[0]} ${m[1]}) translate(0 ${(-5 / s).toFixed(2)})" text-anchor="middle" fill="${col}" style="font-size:${fs}px;paint-order:stroke;stroke:#fff;stroke-width:${(3 / s).toFixed(1)}px">${N.fmtN(d.d, 2)} m</text></g>`;
+    });
+    return h;
+  }
   function distLines(p, s) {
+    if (N.siteEdgeDims) { const h = edgeDistLines(p, s); if (h != null) return h; }
     const poly = N.sitePolygon(p);
     const hp = []; p.levels.forEach((l) => N.levelPolys(p, l.idx).forEach((q) => hp.push(...q)));
     if (!poly || poly.length < 3 || !hp.length) return '';

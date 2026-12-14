@@ -1,0 +1,148 @@
+{
+ "id": "modernus-klasikinis",
+ "name": "Modernus klasikinis",
+ "note": "Moldingai, marmuras, žalvaris, aksomas ir ąžuolo eglutė.",
+ "palette": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-002"
+  },
+  {
+   "role": "Marmuras",
+   "id": "KAT-SVE-061"
+  },
+  {
+   "role": "Eglutė",
+   "id": "KAT-GRD-054"
+  },
+  {
+   "role": "Aksomas",
+   "id": "KAT-SVE-056"
+  },
+  {
+   "role": "Žalvaris",
+   "id": "KAT-DUR-024"
+  },
+  {
+   "role": "Smėlio",
+   "id": "KAT-SNA-006"
+  }
+ ],
+ "walls": "KAT-SNA-002",
+ "accent": {
+  "id": "KAT-SNA-035",
+  "qty": 20
+ },
+ "accentBedroom": null,
+ "floor": "KAT-GRD-054",
+ "door": "KAT-DUR-002",
+ "handle": "KAT-DUR-024",
+ "skirting": "KAT-DUR-016",
+ "textile": [
+  {
+   "id": "KAT-DEK-005"
+  },
+  {
+   "id": "KAT-DEK-007"
+  },
+  {
+   "id": "KAT-DEK-004",
+   "livingOnly": true
+  }
+ ],
+ "living": [
+  {
+   "id": "KAT-SVE-056"
+  },
+  {
+   "id": "KAT-SVE-024"
+  },
+  {
+   "id": "KAT-SVE-061"
+  },
+  {
+   "id": "KAT-SVE-040"
+  },
+  {
+   "id": "KAT-SVE-052"
+  },
+  {
+   "id": "KAT-DEK-010"
+  },
+  {
+   "id": "KAT-SVS-026"
+  },
+  {
+   "id": "KAT-SVS-009"
+  }
+ ],
+ "dining": [
+  {
+   "id": "KAT-VAL-013"
+  },
+  {
+   "id": "KAT-VAL-022",
+   "qty": 6
+  },
+  {
+   "id": "KAT-SVS-024"
+  }
+ ],
+ "bedroom": [
+  {
+   "id": "KAT-MIE-041"
+  },
+  {
+   "id": "KAT-MIE-014"
+  },
+  {
+   "id": "KAT-MIE-016",
+   "qty": 2
+  },
+  {
+   "id": "KAT-MIE-028"
+  },
+  {
+   "id": "KAT-SVS-024"
+  },
+  {
+   "id": "KAT-SVS-013",
+   "qty": 2
+  }
+ ],
+ "kitchen": {
+  "fronts": [
+   {
+    "id": "KAT-VIR-071",
+    "qty": 3.6
+   }
+  ],
+  "worktop": "KAT-VIR-034",
+  "splash": "KAT-SNA-022",
+  "led": "KAT-SVS-015"
+ },
+ "bath": {
+  "walls": "KAT-SNA-022",
+  "floor": "KAT-GRD-039",
+  "items": [
+   {
+    "id": "KAT-VON-013"
+   },
+   {
+    "id": "KAT-VON-008"
+   },
+   {
+    "id": "KAT-VON-044"
+   },
+   {
+    "id": "KAT-VON-045"
+   },
+   {
+    "id": "KAT-VON-041"
+   },
+   {
+    "id": "KAT-SVS-017"
+   }
+  ]
+ }
+}

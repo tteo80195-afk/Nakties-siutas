@@ -1,7 +1,7 @@
 // Vartotojui matomi tekstai (agentas E, nepriklausomo audito „UI tekstų valymas“): naršoma kaip naujokas per pagrindinius
 // skydelius (pradžia ir filtrai, šablonas, 5 žingsniai, Išorės kortelės, sąmatos „Plačiau“, patalpos ir virtuvės skydelis,
 // baldų katalogas, durų ir langų įrankiai, meniu, gidas, normos, inžinerija) ir surenkamas matomas tekstas bei title / aria-label /
-// placeholder. Klaida, jei randama:
+// placeholder (taip pat inžinerijos įrankis su išskleistais blokais; „sąmata plačiau“ – normų skydelis). Klaida, jei randama:
 //  – kūrėjų žymekliai: TODO, FIXME, „TODO-patikrinti“ (vietoje jų – „prielaida – tikslinama“);
 //  – vidiniai kodai „(KAT)“;
 //  – trupmena su tašku skaičiuje prie matavimo vieneto (33.5 m – turi būti 33,5 m);
@@ -87,6 +87,14 @@ function scan(text) {
   for (const t of ['relief', 'roof', 'fac', 'eng']) { await click(`[data-extab=${t}]`, 1200); await grab('išorė ' + t); }
   await click('[data-step="cost"]', 800);
   if (await pg.locator('#panel button:visible', { hasText: /Plačiau/ }).count()) { await pg.locator('#panel button:visible', { hasText: /Plačiau/ }).first().click().catch(() => {}); await pg.waitForTimeout(1000); await grab('sąmata plačiau'); }
+  // inžinerijos įrankis: sugeneruoti planai ir visi išskleisti blokai (apšvieta, vėdinimas, šildymas, tranšėjos)
+  await click('[data-step="finish"]', 1000);
+  if (await click('#dock [data-tool="eng"]', 1000)) {
+    await click('#pb [data-eng="gen"]', 2000);
+    await pg.evaluate(() => document.querySelectorAll('#pb details, #panel details').forEach((d) => (d.open = true))); await pg.waitForTimeout(400);
+    await grab('inžinerija');
+    await pg.keyboard.press('Escape');
+  }
   await click('[data-step="plan"]', 800);
   // patalpos skydelis (virtuvė) ir virtuvės planuotojas
   await pg.evaluate(() => { const A = N.App, r = A.p.rooms.find((q) => N.Kitchen && N.Kitchen.eligible(A.p, q)) || A.p.rooms[0]; A.select({ kind: 'room', id: r.id }); });

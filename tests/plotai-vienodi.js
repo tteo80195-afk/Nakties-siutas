@@ -66,6 +66,39 @@ const grab = (txt) => {
     if (full) chk(!bad.length && n >= 4, `${id}: visos ${n} naudingojo / bendrojo ploto reikšmės = N.Norms.areas (naud ${R.naud.toFixed(2)}, bend ${R.bend.toFixed(2)})`, bad.slice(0, 4).join(' || '));
     else { quickT++; quickN += n; bad.forEach((x) => quickBad.push(id + ' ' + x)); }
   }
+  // GRK-13 (agentas B2): patalpų plotai plane (užrašai), sąmatoje (GRI-01 grindų eilutė) ir PDF patalpų žiniaraštyje – visuose šablonuose
+  const X = { n: 0, bad: [], rooms: 0, low: 0, pdfRows: 0 };
+  for (const id of ALL) {
+    const R = await pg.evaluate(async (id) => {
+      const A = N.App; A.newFromTemplate(id); await new Promise((r) => setTimeout(r, 300));
+      const p = A.p, cc = N.QBasis.crossCheck(p), labels = [];
+      A.setStep('plan');
+      for (const li of p.levels.map((l) => l.idx).filter((i) => p.rooms.some((r) => r.level === i && !N.isOutdoor(r)))) {
+        A.setLevel(li); A.plan.fit(); A.plan.render();
+        const want = p.rooms.filter((r) => r.level === li || (li === 0 && N.isOutdoor(r))).map((r) => Math.round((N.isOutdoor(r) ? N.G.absArea(r.pts) / 1e4 : N.Norms.roomArea(p, r)) * 10) / 10); // lauko zonų (terasa, takai) užrašai – jų plotas
+        [...A.plan.svg.querySelectorAll('text.lb tspan.mu2')].forEach((t) => { const v = +t.textContent.replace(/\s|m²/g, '').replace(',', '.'); labels.push({ li, v, ok: want.some((w) => Math.abs(w - v) < 0.051) }); });
+      }
+      const b64 = async (blob) => { const ab = await blob.arrayBuffer(); let s = ''; const u = new Uint8Array(ab); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
+      let pdf = null, err = null;
+      try { N._pdfFast = true; const bl = await N.exportPDF(p, null, { kind: 'full', planai: false, samata: false, normos: false, galerija: false, apdaila: true, fasadai: false, pjuviai: false, mazgai: false, isklotines: false, inzinerija: false }); if (bl && bl.arrayBuffer) pdf = await b64(bl); } catch (e) { err = e.message; } finally { N._pdfFast = false; }
+      const want2 = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3).map((r) => Math.round(N.Norms.roomArea(p, r) * 100) / 100);
+      return { cc, labels, pdf, err, want2 };
+    }, id);
+    X.n++; X.rooms += R.cc.rows.length; X.low += R.cc.rows.filter((r) => r.low > 0.005).length;
+    R.cc.rows.filter((r) => !r.ok).forEach((r) => X.bad.push(`${id} ${r.name}: planas ${r.label}, sąmata ${r.est} (žemiau 1,6 m ${r.low}), PDF ${r.pdf}`));
+    R.labels.filter((l) => !l.ok).forEach((l) => X.bad.push(`${id} plano užrašas ${l.v} m² (${l.li} a.) nėra tarp patalpų plotų`));
+    if (!R.pdf) { X.bad.push(`${id}: PDF nesukurtas ${R.err || ''}`); continue; }
+    const fp = path.join(TMP, `${id}-apdaila.pdf`); fs.writeFileSync(fp, Buffer.from(R.pdf, 'base64'));
+    const txt = execFileSync('pdftotext', ['-layout', fp, '-'], { encoding: 'utf8' });
+    const sec = txt.slice(txt.indexOf('Patalpų žiniaraštis'), txt.indexOf('Apdailos ir medžiagų specifikacija') > 0 ? txt.indexOf('Apdailos ir medžiagų specifikacija') : undefined);
+    const got = [];
+    sec.split('\n').forEach((ln) => { const c = ln.trim().split(/\s{2,}/); if (/^R?\d+\.\d{2}$/.test(c[0]) && c.length >= 4) { const v = num(c[3]); if (isFinite(v)) got.push(v); } });
+    X.pdfRows += got.length;
+    const left = R.want2.slice();
+    got.forEach((v) => { const k = left.findIndex((w) => Math.abs(w - v) < 0.006); if (k >= 0) left.splice(k, 1); else X.bad.push(`${id} PDF žiniaraštyje ${v} m² nėra tarp patalpų plotų`); });
+    if (left.length) X.bad.push(`${id} PDF žiniaraštyje trūksta ${left.length} patalpų (${left.slice(0, 3).join(', ')})`);
+  }
+  chk(X.n === ALL.length && !X.bad.length, `GRK-13: ${X.n} šablonų, ${X.rooms} patalpų – plano užrašas = PDF žiniaraštis (${X.pdfRows} eil.) = sąmatos grindų plotas − dalis žemiau 1,6 m (${X.low} patalpų mansardoje); neatitikimų ${X.bad.length}`, X.bad.slice(0, 5).join(' || '));
   if (quickT) chk(!quickBad.length, `visi kiti ${quickT} šablonai (sąmata, aukštų sąrašas ir skydelis, normos, kliento PDF): ${quickN} reikšmių = N.Norms.areas`, quickBad.slice(0, 5).join(' || '));
   // senasis apytikslis plotas niekur nebenaudojamas rodiniuose: N.roomNetArea = N.Norms.netArea
   const same = await pg.evaluate(() => { const p = N.normalize(N.TEMPLATES.find((t) => t.id === 'mansarda-130').build()); return p.rooms.filter((r) => !N.isOutdoor(r)).every((r) => Math.abs(N.roomNetArea(p, r) - N.Norms.netArea(p, r)) < 1e-9); });

@@ -106,6 +106,7 @@
 
     /* ---------- Projektas ---------- */
     setProject(p, fresh) {
+      if (this.viewOnly && N.RFI && p && p.id !== this._viewId) N.RFI.leaveView(this);
       this.p = N.normalize(p);
       this.loadBg();
       const lv = N.groundLevels(this.p);
@@ -114,7 +115,7 @@
       this.hist.reset(this.p);
       $('#pname').value = this.p.name;
       this.fitName();
-      this.locked = !!(this.p.sim && this.p.sim.status === 'running');
+      this.locked = !!(this.p.sim && this.p.sim.status === 'running') || !!this.viewOnly;
       if (this.v3) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); setTimeout(() => this.v3 && this.v3.fitView(), 250); }
       this.setStep(this.p.sim && this.p.sim.status && this.p.sim.status !== 'idle' ? 'build' : 'plan');
       requestAnimationFrame(() => this.plan.fit());
@@ -129,6 +130,7 @@
       if (!live) this.commit();
     },
     commit() {
+      if (this.viewOnly && N.RFI) { N.RFI.guard(this); return; } // GRK-16 peržiūros režimas: modelio pakeitimai atstatomi
       this.p._rev = (this.p._rev || 0) + 1;
       if (this.hist.commit(this.p)) this.save();
       this.renderUndo();
@@ -146,6 +148,7 @@
       el.style.width = Math.round(Math.min(Math.max(170, el.value.length * 8.6 + 26), Math.max(170, Math.min(340, innerWidth * 0.24)))) + 'px';
     },
     save() {
+      if (this.viewOnly) return N.RFI && N.RFI.saveLocal(this); // peržiūros nuoroda: svečio naršyklėje saugomos tik jo pastabos
       clearTimeout(this._st);
       $('#saved').textContent = 'Saugoma…';
       this._st = setTimeout(async () => {
@@ -171,8 +174,8 @@
       this.restore(s);
     },
     restore(s) {
-      const sim = this.p.sim;
-      this.p = N.normalize(Object.assign(s, { sim, id: this.p.id }));
+      const sim = this.p.sim, rfi = this.p.rfi;
+      this.p = N.normalize(Object.assign(s, { sim, rfi, id: this.p.id }));
       this.sel = null;
       // SCN-10: atšaukus aukšto pridėjimą (ar pakartojus jo trynimą) rodomas aukštas gali išnykti – pereinama į artimiausią esamą
       if (!this.p.levels.some((l) => l.idx === this.level)) {
@@ -184,7 +187,7 @@
       this.renderAll();
       if (this.v3) this.v3.setProject(this.p);
       // istorijos „dabartinė“ būsena = atkurta (po normalize ir piešimo papildytų laukų, pvz. sections: []), kitaip kitas commit įrašytų fantominį žingsnį
-      { const { _rev, updated, sim: _s, ...rest } = this.p; this.hist.last = JSON.stringify(rest); }
+      { const { _rev, updated, sim: _s, rfi: _f, ...rest } = this.p; this.hist.last = JSON.stringify(rest); }
       this.save();
     },
 
@@ -311,7 +314,7 @@
         h += `<div><h2>Vidaus durų plotis, cm</h2><div class="chips"><button class="chip${!this.doorW ? ' on' : ''}" data-dw="0">Standartinis</button>` + [70, 80, 90, 100, 120].map((w) => `<button class="chip${(this.doorW || 0) === w ? ' on' : ''}" data-dw="${w}">${w}</button>`).join('') + '</div></div>';
       }
       if (t === 'window') {
-        h += `<div><h2>Lango dydis</h2><div class="list">` + N.WIN_PRESETS.map((pr, i) => `<button class="${this.winPreset === i ? 'on' : ''}" data-wp="${i}"><b style="font-weight:500">${pr.name}</b><span>${pr.w} × ${pr.h} cm</span></button>`).join('') + '</div><p class="mu">Dydį ir tipą galėsite keisti pažymėję langą. Didžiausias – 4 × 4 m.</p></div>';
+        h += `<div><h2>Lango dydis</h2><div class="list">` + N.WIN_PRESETS.map((pr, i) => `<button class="${this.winPreset === i ? 'on' : ''}" data-wp="${i}"><b style="font-weight:500">${pr.name}</b><span>${pr.w} × ${pr.h} cm</span></button>`).join('') + '</div><p class="mu">Dydį ir tipą galėsite keisti pažymėję langą. Didžiausias – 4 × 4 m.' + (this.winPicked ? '' : ' Kol dydžio nepasirinkote, langas padidinamas tiek, kad kambariui užtektų šviesos (1:8).') + '</p></div>';
       }
       if (t === 'wall') {
         h += `<div><h2>Storis</h2><div class="chips">` + [10, 12, 20, 25].map((w) => `<button class="chip${this.wallT === w ? ' on' : ''}" data-wt="${w}">${w} cm</button>`).join('') + '</div><p class="mu">Pertvara – laisvai statoma siena kambario viduje, pvz., dalinanti erdvę.</p></div>';
@@ -446,6 +449,8 @@
       if (kind === 'window') {
         const pr = N.WIN_PRESETS[this.winPreset] || N.WIN_PRESETS[1];
         o = { id: N.uid('o'), level: this.level, kind, x: c[0], y: c[1], w: pr.w, h: pr.h, sill: pr.sill, style: pr.style, frame: 'pvc' };
+        // SCN-01 (agentas B2): numatytasis langas padidinamas iki kambario šviesos poreikio (1:8), kol naudotojas pats nepasirinko dydžio
+        if (!this.winPicked && N.Norms && N.Norms.fitWindow) N.Norms.fitWindow(this.p, o, wall);
         if (!wall.ext) this.toast('Langas įdėtas į vidinę sieną. Paprastai langai būna išorinėse sienose.');
       } else {
         let t = this.doorType;
@@ -843,7 +848,7 @@
       if (c.perM) q = dm.w / 100;
       if (c.perM2) q = (dm.w * dm.d) / 1e4;
       const price = c.price ? N.unitPrice(c.price, N.itemMult ? N.itemMult(o) : c.mult).t * q : 0;
-      let h = `<div><h2>${esc(c.grp || 'Daiktas')}</h2><h3>${esc(N.itemName ? N.itemName(o) : c.name || '')}</h3><p class="mu">${price ? N.fmtT(price) : 'Be kainos'}${c.sockets ? ` · ${c.sockets} rozet${c.sockets === 1 ? 'ė' : 'ės'} šalia` : ''}</p></div>`;
+      let h = `<div><h2>${esc(c.grp || 'Daiktas')}</h2><h3>${esc(N.itemName ? N.itemName(o) : c.name || '')}</h3><p class="mu">${price ? N.fmtT(price) : 'Be kainos'}${c.sockets ? ` · ${N.nplural(c.sockets, 'rozetė', 'rozetės', 'rozečių')} šalia` : ''}</p></div>`;
       if (c.colors) h += `<div><h2>Spalva / medžiaga</h2><div class="cols">${c.colors.map(([col, n]) => `<button class="col${(o.color || c.colors[0][0]) === col ? ' on' : ''}" style="background:${col}" title="${n}" data-icolor="${col}"></button>`).join('')}</div></div>`;
       if (N.CatUI) h += N.CatUI.itemExtra(this, o, c);
       const sg = c.stairs && N.stairGeom ? N.stairGeom(o, this.p) : null;
@@ -938,8 +943,9 @@
         let r = `<button class="bar${open ? ' on' : ''}" data-ost="${s.key}"><span>${esc(s.name)}</span><em>${N.fmtT(s.cost)}</em><i><b style="width:${(s.cost / max) * 100}%"></b></i></button>`;
         if (open) {
           const agg = {};
-          s.lines.forEach((l) => { const k = l.id + '|' + l.name.split(' – ')[0]; if (!agg[k]) agg[k] = { name: l.name.split(' – ')[0], q: 0, u: l.unit, t: 0, src: l.src }; agg[k].q += l.qty; agg[k].t += l.t; });
-          r += `<div class="lines">${Object.values(agg).sort((a, b) => b.t - a.t).map((a) => `<div><span>${esc(a.name)}</span><b>${N.fmtT(a.t)}</b><small>${f1(a.q)} ${esc(a.u || '')}${a.src !== 'sheet' ? ' · <span class="est">preliminari kaina</span>' : ''}</small></div>`).join('')}</div>`;
+          // GRK-13: eilutės pavadinimas – mygtukas; atidarius rodoma formulė, elementai paryškinami plane ir 3D (qbasis.js)
+          s.lines.forEach((l) => { const k = N.QBasis ? N.QBasis.groupKey(l) : l.id + '|' + l.name.split(' – ')[0]; if (!agg[k]) agg[k] = { k, name: l.name.split(' – ')[0], q: 0, u: l.unit, t: 0, src: l.src }; agg[k].q += l.qty; agg[k].t += l.t; });
+          r += `<div class="lines">${Object.values(agg).sort((a, b) => b.t - a.t).map((a) => `<div${this.qbOpen === a.k ? ' class="on"' : ''}>${N.QBasis ? `<button class="qbn" data-qb="${esc(a.k)}" aria-expanded="${this.qbOpen === a.k}" title="Iš kur šis kiekis? Formulė ir elementai plane">${esc(a.name)}</button>` : `<span>${esc(a.name)}</span>`}<b>${N.fmtT(a.t)}</b><small>${f1(a.q)} ${esc(a.u || '')}${a.src !== 'sheet' ? ' · <span class="est">preliminari kaina</span>' : ''}</small></div>${this.qbOpen === a.k && N.QBasis ? N.QBasis.detailHTML(this, a.k) : ''}`).join('')}</div>`;
         }
         return r;
       }).join('') + '</div>';
@@ -987,7 +993,7 @@
         h += `<div class="row"><button class="btn ${sim.status === 'running' ? '' : 'acc'}" data-act="simtoggle">${sim.status === 'running' ? 'Pauzė' : 'Tęsti'}</button>${[1, 5, 20].map((s) => `<button class="btn sm${sim.speed === s ? ' pri' : ''}" data-simspeed="${s}">×${s}</button>`).join('')}</div>`;
         if (sim.blocked) h += `<div class="warn">Trūksta tererių etapui „${esc(sim.blocked)}“. Papildykite piniginę.</div>`;
       } else {
-        h += `<div class="note">Statybos baigtos per ${Math.ceil(sim.day)} dienas. Pasivaikščiokite po savo namą!</div><div class="row"><button class="btn acc" data-act="walk">Vaikščioti po namą</button></div>`;
+        h += `<div class="note">Statybos baigtos per ${N.nplural(Math.ceil(sim.day), 'dieną', 'dienas', 'dienų')}. Pasivaikščiokite po savo namą!</div><div class="row"><button class="btn acc" data-act="walk">Vaikščioti po namą</button></div>`;
       }
       h += `<div class="tl">${st.stages.map((s, i) => {
         const cls = i < st.idx || sim.status === 'done' ? 'done' : i === st.idx ? 'cur' : '';
@@ -1133,7 +1139,7 @@
         this.renderAll();
       });
     },
-    lockedToast() { this.toast('Vyksta statybos: planas užrakintas. Atšaukite statybas 5 žingsnyje, jei norite keisti.'); },
+    lockedToast() { if (this.viewOnly) return this.toast('Peržiūros režimas: modelio keisti negalima, galima rašyti pastabas (meniu → Pastabos ir klausimai).'); this.toast('Vyksta statybos: planas užrakintas. Atšaukite statybas 5 žingsnyje, jei norite keisti.'); },
 
     /* ---------- Vaikščiojimas ---------- */
     startWalkAt(w) {
@@ -1267,7 +1273,7 @@
         const u = d.cmPerUnit;
         this.setBg({ url, x: 0, y: 0, w: W, h: H, cmPerPx: u, opacity: 0.6, level: this.level, src: 'dxf', segs: d.segs, vx: d.x0 - pad, vy: -d.y1 - pad }, false);
         this.setTool('room');
-        this.toast(`DXF įkeltas: ${d.count} elementai, mastelis paimtas iš failo (${d.unitName}). Perpieškite kambarius ant jo.`);
+        this.toast(`DXF įkeltas: ${N.nplural(d.count, 'elementas', 'elementai', 'elementų')}, mastelis paimtas iš failo (${d.unitName}). Perpieškite kambarius ant jo.`);
       } catch (e) {
         console.warn(e);
         this.toast('Nepavyko perskaityti DXF: ' + (e.message || e));
@@ -1650,6 +1656,8 @@
         if (m === 'pdf') this.pdf();
         if (m === 'pp') this.pdf({ kind: 'pp' });
         if (m === 'ppzip' && N.PermitZip) N.PermitZip.export(this); // SCN-05: PDF + DXF + IFC + XLSX + README (permit-zip.js) // statybos leidimo paketas pagal STR 1.04.04 8 priedą (pdf-pp.js)
+        if (m === 'changes' && N.Changes) N.Changes.ui(this); // GRK-10: pakeitimų žurnalas, revizijos (changes.js)
+        if (m === 'trades' && N.Trades) N.Trades.ui(this); // GRK-03: paketai pagal darbų rūšį (trades.js)
         if ((m === 'glb' || m === 'obj') && N.Model3D) N.Model3D.export(this, m);
         if (m === 'viewer3d' && N.Viewer3D) N.Viewer3D.export(this); // vienas HTML failas su 3D peržiūra be interneto (viewer3d.js)
         if (m === 'ifc' && N.IFC) N.IFC.export(this);
@@ -1803,6 +1811,7 @@
     panelClick(e) {
       const b = e.target.closest('button'); if (!b) return;
       if (N.Norms && N.Norms.ui.click(this, b)) return;
+      if (N.QBasis && N.QBasis.click(this, b)) return;
       if (N.Attic && N.Attic.ui.click(this, b)) return;
       if (N.FurnCheck && N.FurnCheck.click(this, b)) return;
       if (b.dataset.lks && N.Survey && N.Survey.coords) return N.Survey.coords(this);
@@ -1842,7 +1851,7 @@
         if (d.zt) this.zoneType = d.zt;
         if (d.dt) { this.doorType = d.dt; Object.assign(this.plan.toolOpt, this.doorOpt()); }
         if (d.dw) { this.doorW = +d.dw || 0; Object.assign(this.plan.toolOpt, this.doorOpt()); }
-        if (d.wp) { this.winPreset = +d.wp; Object.assign(this.plan.toolOpt, this.winOpt()); }
+        if (d.wp) { this.winPreset = +d.wp; this.winPicked = true; Object.assign(this.plan.toolOpt, this.winOpt()); }
         if (d.wt) this.wallT = +d.wt;
         this.renderPanel(); this.plan.render();
         return;

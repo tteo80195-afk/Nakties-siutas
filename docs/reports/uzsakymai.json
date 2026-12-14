@@ -1,0 +1,54 @@
+{
+ "sums": [
+  {
+   "tpl": "seimos-100",
+   "orders": 25,
+   "groups": 14,
+   "lines": 228,
+   "mlines": 228,
+   "sum": 104852.04400000002,
+   "mat": 104852.044,
+   "est": 104852.044,
+   "rnd": 409.16999999999996,
+   "kita": 300
+  },
+  {
+   "tpl": "kubas-160",
+   "orders": 26,
+   "groups": 14,
+   "lines": 293,
+   "mlines": 293,
+   "sum": 174243.89,
+   "mat": 174243.88999999998,
+   "est": 174243.88999999998,
+   "rnd": 369.3599999999999,
+   "kita": 300
+  },
+  {
+   "tpl": "mansarda-130",
+   "orders": 27,
+   "groups": 14,
+   "lines": 263,
+   "mlines": 263,
+   "sum": 145813.638,
+   "mat": 145813.63800000004,
+   "est": 145813.63800000004,
+   "rnd": 360.1399999999999,
+   "kita": 300
+  }
+ ],
+ "dd": {
+  "a": true,
+  "b": true,
+  "d3": "2027-08-16",
+  "d5": "2027-08-12",
+  "start": "2027-08-19",
+  "stage": "M07"
+ },
+ "g": {
+  "u": 1,
+  "p": 1,
+  "l": 25,
+  "legend": "laukia užsakymo: 25 užsakyta: 1 pristatyta: 1 ◆ – pristatymo data (Sąmata → Užsakymai tiekėjams)"
+ }
+}

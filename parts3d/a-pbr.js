@@ -118,16 +118,18 @@
       };
     },
     tiles(spec) {
-      const { n, groutMM, tileMM, marble, seed } = spec;
+      // n, tileMM – skaičius arba [u, v] (stačiakampės plytelės, pvz. 60×120 – REN-04)
+      const { groutMM, marble, seed } = spec;
+      const [nu, nv] = [].concat(spec.n, spec.n), [tw, th] = [].concat(spec.tileMM, spec.tileMM);
       return (u, v, o, S) => {
-        const cu = u * n, cv = v * n, iu = Math.floor(cu), iv = Math.floor(cv);
+        const cu = u * nu, cv = v * nv, iu = Math.floor(cu), iv = Math.floor(cv);
         const fu = cu - iu, fv = cv - iv;
-        const pxmm = (tileMM * n) / S;
-        const d = Math.min(fu, 1 - fu, fv, 1 - fv) * tileMM; // mm iki plytelės krašto
+        const pxmm = Math.max(tw * nu, th * nv) / S;
+        const d = Math.min(Math.min(fu, 1 - fu) * tw, Math.min(fv, 1 - fv) * th); // mm iki plytelės krašto
         const g = groutMM / 2;
         const body = sstep(g, g + Math.max(0.8, pxmm * 1.2), d);
         const bev = sstep(g, g + 1.5 + pxmm, d);
-        const tid = ph2(iu % n, iv % n, seed);
+        const tid = ph2(iu % nu, iv % nv, seed);
         o.m = 1 + (tid - 0.5) * (marble ? 0.04 : 0.05) + (pn(u * 96, v * 96, 96, 96, seed + 2) - 0.5) * 0.025;
         o.hs = 0; o.r = 0;
         if (marble) {
@@ -303,8 +305,11 @@
       case 'deck': return { gen: 'planks', world: 1.4, S: 512, depth: 2.2, rough: 0.72, rows: 10, minParts: 1, maxParts: 1, gapPx: 3, groove: true, strength: 1.4 };
       case 'woodfine': return { gen: 'woodfine', world: 0.8, S: 512, depth: 0.25, rough: 0.5 };
       case 'herring': return { gen: 'herring', world: 1.2, S: 1024, depth: 0.5, rough: 0.5 };
-      case 'tile': return { gen: 'tiles', world: (4 * tileCm) / 100, S: 512, depth: 1.6, rough: 0.28, n: 4, groutMM: 3, tileMM: tileCm * 10 };
-      case 'marble': return { gen: 'tiles', world: (2 * tileCm) / 100, S: 1024, depth: 1.2, rough: 0.14, n: 2, groutMM: 2, tileMM: tileCm * 10, marble: true };
+      case 'tile': case 'marble': {
+        // tikras plytelės dydis (REN-04): 60×120 → 4×2 plytelių tekstūroje, 2,4 × 2,4 m
+        const td = tileDims(mat), mb = t === 'marble', g = tileGrid(td, mb ? 2 : 4);
+        return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: mb ? 1024 : 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.28, n: g, groutMM: mb ? 2 : 3, tileMM: [td[0] * 10, td[1] * 10], marble: mb };
+      }
       case 'brick': return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
       case 'plaster': return { gen: 'plaster', world: 1.0, S: 512, depth: 0.7, rough: 0.92 };
@@ -342,6 +347,7 @@
   function pbrQueue(job) { PBR_Q.push(job); if (!pbrTimer) pbrTimer = setTimeout(pbrPump, 0); }
   function pbrFlush() { while (PBR_Q.length) { const j = PBR_Q.shift(); while (!j.step(Infinity)); } }
   function pbrSwap(t, canvas) {
+    if (t.userData.scan) return; // jau pakeista skenuota tekstūra (a-scan.js) – procedūrinė nebereikalinga
     t.image = canvas;
     t.dispose(); // kitas dydis – GPU tekstūra kuriama iš naujo
     t.needsUpdate = true;
@@ -549,7 +555,7 @@
     el.textContent = tr + ' ' + Math.round(x * 100) + ' %';
   }
   function pbrField(mat, sp) {
-    const key = mat.tex + '|' + (mat.tile || '');
+    const key = mat.tex + '|' + tileKey(mat);
     if (PBR_FIELDS.has(key)) return PBR_FIELDS.get(key);
     const S = sp.S, n = S * S;
     const spec = Object.assign({ seed: hashStr('pbr' + key) % 100000 }, sp);
@@ -561,11 +567,11 @@
       t.wrapS = t.wrapT = T.RepeatWrapping;
       t.colorSpace = T.NoColorSpace;
       t.anisotropy = 8;
-      t.repeat.set(1 / sp.world, 1 / sp.world);
+      t.repeat.set(1 / sp.world, 1 / (sp.worldV || sp.world));
       return t;
     };
     const r0 = Math.round(Math.min(1, Math.max(0.03, sp.rough)) * 255);
-    const f = { S, m, k, hs, normal: mk(pbrPlaceholder('rgb(128,128,255)')), rough: mk(pbrPlaceholder(`rgb(${r0},${r0},${r0})`)), world: sp.world, ready: false };
+    const f = { S, m, k, hs, normal: mk(pbrPlaceholder('rgb(128,128,255)')), rough: mk(pbrPlaceholder(`rgb(${r0},${r0},${r0})`)), world: sp.world, worldV: sp.worldV || sp.world, ready: false };
     let phase = 0, y = 0, nc, nctx, nimg, nd, rc, rctx, rimg, rd;
     const pxmm = (sp.world * 1000) / S;
     const kk = sp.depth / pxmm / 2;
@@ -636,15 +642,15 @@
     if (N.View3D && N.View3D.noPBR) return null;
     const sp = pbrSpec(mat);
     if (!sp) return null;
-    const key = mat.tex + '|' + mat.color + '|' + (mat.tile || '');
+    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat);
     if (PBR_SETS.has(key)) return PBR_SETS.get(key);
     const f = pbrField(mat, sp);
     const map = new T.CanvasTexture(pbrPlaceholder(mat.color || '#999999'));
     map.wrapS = map.wrapT = T.RepeatWrapping;
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 8;
-    map.repeat.set(1 / f.world, 1 / f.world);
-    const set = { map, normalMap: f.normal, roughnessMap: f.rough };
+    map.repeat.set(1 / f.world, 1 / f.worldV);
+    const set = { map, normalMap: f.normal, roughnessMap: f.rough, mat };
     PBR_SETS.set(key, set);
     const job = {
       done: false,

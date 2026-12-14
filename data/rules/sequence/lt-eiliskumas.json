@@ -1,0 +1,22 @@
+{
+  "id": "lt-eiliskumas",
+  "version": 1,
+  "title": "Statybos darbų eiliškumo taisyklės (vieno buto namas)",
+  "checkedAt": "2026-12-14",
+  "notes": [
+    "Taisyklė: visi „before“ etapai turi būti grafike anksčiau už visus „after“ etapus (pagal etapų ID iš data/schedule/lt-vienbutis.json).",
+    "Kur šaltinio nėra – source = TODO-patikrinti (sąsajoje „prielaida – tikslinama“)."
+  ],
+  "rules": [
+    { "id": "S01", "title": "Pamatai prieš sienas ir karkasą", "reason": "Sienos ir karkasas remiasi į pamatus; betonas turi pasiekti stiprį.", "before": { "frame": ["K02"], "masonry": ["M02"] }, "after": { "frame": ["K03"], "masonry": ["M03"] }, "source": "EN 13670 (betono kietėjimas iki apkrovos); finonamai.lt (etapai)" },
+    { "id": "S02", "title": "Mūras ir žiedas prieš stogą", "reason": "Stogo konstrukcija remiasi į monolitinį žiedą ant mūro.", "before": { "masonry": ["M03", "M04"] }, "after": { "masonry": ["M05"] }, "source": "finonamai.lt (14–28 d. iki pilnos apkrovos)" },
+    { "id": "S03", "title": "Stogas uždengtas prieš vidaus apdailą", "reason": "Lietus ir sniegas sugadintų apdailą, gipso kartoną ir grindis.", "before": { "frame": ["K03"], "masonry": ["M05"] }, "after": { "frame": ["K10"], "masonry": ["M11"] }, "source": "TODO-patikrinti" },
+    { "id": "S04", "title": "Langai prieš vidaus tinką", "reason": "Tinkuojant angokraščiai užtaisomi prie sumontuotų langų; be langų patalpa neuždaryta ir nešildoma.", "before": { "masonry": ["M06"] }, "after": { "masonry": ["M08"] }, "source": "TODO-patikrinti" },
+    { "id": "S05", "title": "Langai prieš šiltinimą ir garo izoliaciją", "reason": "Garo ir vėjo izoliacija sandarinama prie langų rėmų (sandarumas n50).", "before": { "frame": ["K04"] }, "after": { "frame": ["K05"] }, "source": "STR 2.01.02 (sandarumas A++); sandarinimo technologija – TODO-patikrinti" },
+    { "id": "S06", "title": "Grindinis šildymas prieš išlyginamąjį sluoksnį", "reason": "Grindinio šildymo vamzdžiai užliejami išlyginamuoju sluoksniu.", "before": { "frame": ["K06"], "masonry": ["M07"] }, "after": { "frame": ["K09"], "masonry": ["M09"] }, "source": "TODO-patikrinti" },
+    { "id": "S07", "title": "Elektros vagos ir vamzdynai prieš tinką ir glaistą", "reason": "Vagos frezuojamos ir užtaisomos prieš tinkavimą; vėliau tektų ardyti apdailą.", "before": { "frame": ["K06"], "masonry": ["M07"] }, "after": { "frame": ["K10"], "masonry": ["M08"] }, "source": "TODO-patikrinti" },
+    { "id": "S08", "title": "Vidaus tinkas prieš išlyginamąjį sluoksnį", "reason": "Tinkuojant teršiamos grindys; drėgmė iš tinko pailgina lyginamojo sluoksnio džiūvimą.", "before": { "masonry": ["M08"] }, "after": { "masonry": ["M09"] }, "source": "TODO-patikrinti" },
+    { "id": "S09", "title": "Išlyginamasis sluoksnis išdžiūvęs prieš grindų dangą", "reason": "Danga klojama, kai drėgmė ≤ 2,0 % CM (su grindiniu šildymu ≤ 1,8 % CM).", "before": { "frame": ["K09"], "masonry": ["M09"] }, "after": { "frame": ["K10"], "masonry": ["M11"] }, "source": "Quick-Step DUK; Weitzer pagal ÖNORM B5236" },
+    { "id": "S10", "title": "Vidaus apdaila prieš galutinį sandarumo bandymą ir deklaraciją", "reason": "Galutinis n50 bandymas ir energinis sertifikatas daromi baigtam pastatui.", "before": { "frame": ["K10"], "masonry": ["M11"] }, "after": { "frame": ["K12"], "masonry": ["M13"] }, "source": "STR 2.01.02 (n50 bandymas baigtam pastatui); deklaracija – TODO-patikrinti" }
+  ]
+}

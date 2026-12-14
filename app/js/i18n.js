@@ -25,6 +25,23 @@
   /** Išverčia tekstą; jei vertimo nėra – grąžina lietuvišką. */
   N.t = (s, vars) => fill((N.LANG !== 'lt' && dict()[s]) || s, vars);
 
+  /** Lietuviška daugiskaita pagal skaičių (vienas pagalbininkas visai programai):
+   *  1, 21, 31, 101 → one (taisyklė); 2–9, 22–29 → few (taisyklės); 0, 10–20, 30, 111–119 → many (taisyklių).
+   *  Trupmenoms (1,5) – kilmininkas, kaip „1,5 metro“ (grąžinama many). */
+  N.plural = (n, one, few, many) => {
+    n = Math.abs(+n || 0);
+    if (Math.abs(n - Math.round(n)) > 1e-9) return many;
+    n = Math.round(n);
+    const a = n % 10, b = n % 100;
+    return a === 1 && b !== 11 ? one : a >= 2 && (b < 10 || b >= 20) ? few : many;
+  };
+  N.ltPlural = N.plural;
+  /** „21 taisyklė“, „12 taisyklių“ – skaičius ir teisinga daiktavardžio forma. */
+  N.nplural = (n, one, few, many) => n + ' ' + N.plural(n, one, few, many);
+  /** Vertimas su daugiskaita: N.tp(k, ['Liko {k} žingsnis', 'Liko {k} žingsniai', 'Liko {k} žingsnių'], { k }) –
+   *  kiekviena forma – atskiras žodyno raktas (kitose kalbose verčiama kiekviena forma). */
+  N.tp = (n, forms, vars) => N.t(N.plural(n, forms[0], forms[1], forms[2]), vars);
+
   /** Kalbos perjungimas (įsigalioja perkrovus puslapį). */
   N.setLang = (l) => { try { localStorage.setItem('nk-lang', l); } catch (e) {} location.reload(); };
 

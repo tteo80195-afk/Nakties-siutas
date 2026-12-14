@@ -290,7 +290,8 @@
         const bb = G.bbox(r.pts);
         const minSide = Math.min(bb.w, bb.h);
         let k = N.clamp(minSide * s / 7, 9, 15);
-        const area = N.roomNetArea(p, r);
+        // GRK-13 (agentas B2): užraše – tas pats plotas kaip plotų lentelėje ir PDF patalpų žiniaraštyje (mansardoje be dalies, žemesnės nei 1,6 m)
+        const area = N.Norms && N.Norms.roomArea ? N.Norms.roomArea(p, r) : N.roomNetArea(p, r);
         if (minSide * s < 30) return;
         const avail = bb.w * s - 14;
         let name = r.name || T.name;
@@ -1219,6 +1220,9 @@
         const big = 1e6;
         world += g[0] === 'v' ? `<line class="gd" x1="${g[1]}" y1="${-big}" x2="${g[1]}" y2="${big}"/>` : `<line class="gd" x1="${-big}" y1="${g[1]}" x2="${big}" y2="${g[1]}"/>`;
       });
+      if (N.QBasis && this.app.step === 'cost') try { world += N.QBasis.planOverlay(p, this.li, s, this.app); } catch (e) { console.warn('Kiekių pagrindimo sluoksnis', e); } // GRK-13
+      // GRK-16 pastabos ir klausimai (rfi.js): žymekliai prie elementų – virš užrašų ir matmenų
+      if (N.RFI && N.RFI.planOverlay) try { world += N.RFI.planOverlay(p, this.li, s); } catch (e) { console.warn('RFI sluoksnis', e); }
       // vaikščiotojas
       if (this.walker && this.walker.level === this.li) {
         const wk = this.walker;

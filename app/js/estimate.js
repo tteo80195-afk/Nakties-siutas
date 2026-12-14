@@ -87,6 +87,7 @@
       lines.push({
         stage, sub: opts.sub || null, id, name: opts.name || pr.name, qty, unit: opts.unit || pr.u,
         m: m + extra, d, t: m + d + extra, h: pr.h * qty * (opts.hmult == null ? 1 : opts.hmult), src: pr.src, level: opts.level, mult,
+        b: opts.b || null, // GRK-13 kiekių pagrindimas: {f: formulė, el: [{k: 'room'|'opening'|'item'|'walls'|'level'|'roof'|'site', …}]}
       });
     };
 
@@ -105,6 +106,9 @@
       geo[i].openings.filter((x) => x.wall && !!x.wall.ext === ext).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
 
     const g0 = ground.length ? ground[0] : 0;
+    // GRK-13: kiekio pagrindimas (formulė ir elementai, iš kurių skaičiuota)
+    const nf = (v, d = 2) => N.fmtN(v, d);
+    const B = (f, el) => ({ f, el: el || [] });
     const foot0 = ground.length ? grossArea(g0) : 0;
     const per0 = ground.length ? extLen(g0) : 0;
     const totalGross = allLevels.reduce((s, i) => s + grossArea(i), 0);
@@ -114,30 +118,32 @@
       add('prep', 'PAR-01', 1);
       add('prep', 'PAR-02', 1);
       add('prep', 'PAR-03', 1);
-      add('prep', 'PAR-04', Math.round(foot0 * 1.6));
+      add('prep', 'PAR-04', Math.round(foot0 * 1.6), { b: B(`užstatymo plotas ${nf(foot0)} m² × 1,6 (nuimamas plotas su darbo zona aplink namą – prielaida)`, [{ k: 'level', li: g0 }]) });
       add('prep', 'PAR-05', 1);
     }
 
     /* Pamatai */
     const fnd = ex.foundation || 'PAM-01';
     if (ground.length) {
-      if (fnd === 'PAM-01') add('found', 'PAM-01', +(per0 + bearIntLen(g0)).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)' });
-      else if (fnd === 'PAM-02') add('found', 'PAM-02', +foot0.toFixed(1));
-      else add('found', 'PAM-03', Math.ceil((per0 + bearIntLen(g0)) / 2.2), { name: 'Poliniai pamatai (kas ~2,2 m)' });
+      const fEl = [{ k: 'walls', li: g0, ext: true }, { k: 'walls', li: g0, bear: true }];
+      if (fnd === 'PAM-01') add('found', 'PAM-01', +(per0 + bearIntLen(g0)).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)', b: B(`išorinių sienų perimetras ${nf(per0)} m + laikančios vidinės sienos (≥ 15 cm) ${nf(bearIntLen(g0))} m`, fEl) });
+      else if (fnd === 'PAM-02') add('found', 'PAM-02', +foot0.toFixed(1), { b: B(`pirmo aukšto užstatymo plotas (išorinis kontūras) ${nf(foot0)} m²`, [{ k: 'level', li: g0 }]) });
+      else add('found', 'PAM-03', Math.ceil((per0 + bearIntLen(g0)) / 2.2), { name: 'Poliniai pamatai (kas ~2,2 m)', b: B(`(išorinių sienų perimetras ${nf(per0)} m + laikančios vidinės ${nf(bearIntLen(g0))} m) ÷ 2,2 m, suapvalinta į viršų`, fEl) });
       // grindų ant grunto šiltinimas (be rūsio): ŠPP kainoje 30 cm, grindų pagrinde 15 cm
       const If = N.insulOf(p);
       if (!basements.length && If.floor !== If.floor0) {
         const fa = fnd === 'PAM-02' ? foot0 : p.rooms.filter((r) => r.level === g0 && !N.isOutdoor(r) && r.pts.length >= 3).reduce((s, r) => s + N.roomNetArea(p, r), 0);
-        add(fnd === 'PAM-02' ? 'found' : 'interior', fnd === 'PAM-02' ? 'SIL-06' : 'SIL-05', +fa.toFixed(1), { mult: (If.floor - If.floor0) / 5, hmult: (If.floor - If.floor0) / 5, name: `Grindų ant grunto šiltinimas ${If.floor0} → ${If.floor} cm`, level: g0 });
+        add(fnd === 'PAM-02' ? 'found' : 'interior', fnd === 'PAM-02' ? 'SIL-06' : 'SIL-05', +fa.toFixed(1), { b: B(`${fnd === 'PAM-02' ? 'užstatymo' : 'pirmo aukšto grindų'} plotas ${nf(fa, 1)} m² × papildomas storis (${If.floor} − ${If.floor0}) ÷ 5 cm`, [{ k: 'level', li: g0 }]), mult: (If.floor - If.floor0) / 5, hmult: (If.floor - If.floor0) / 5, name: `Grindų ant grunto šiltinimas ${If.floor0} → ${If.floor} cm`, level: g0 });
       }
     }
     basements.forEach((i) => {
       const a = grossArea(i), L = lvl(i), per = extLen(i);
-      add('found', 'PAM-04', +(a * ((L.height + L.slab + 40) / 100)).toFixed(1), { level: i });
-      add('found', 'PAM-05', +(per * (L.height + L.slab) / 100).toFixed(1), { level: i });
-      add('found', 'PAM-06', +(per * (L.height + L.slab) / 100).toFixed(1), { level: i });
-      add('found', 'PAM-07', +a.toFixed(1), { level: i });
-      add('found', 'SIE-06', +Math.max(0, intLen(i) * (L.height / 100) - openArea(i, false)).toFixed(1), { name: 'Rūsio vidinės sienos', level: i });
+      const lE = [{ k: 'level', li: i }], wE = [{ k: 'walls', li: i, ext: true }], hh = (L.height + L.slab) / 100;
+      add('found', 'PAM-04', +(a * ((L.height + L.slab + 40) / 100)).toFixed(1), { level: i, b: B(`rūsio plotas ${nf(a)} m² × gylis (aukštas + perdanga + 0,4 m pagrindas) ${nf((L.height + L.slab + 40) / 100)} m`, lE) });
+      add('found', 'PAM-05', +(per * hh).toFixed(1), { level: i, b: B(`rūsio perimetras ${nf(per)} m × aukštis ${nf(hh)} m`, wE) });
+      add('found', 'PAM-06', +(per * hh).toFixed(1), { level: i, b: B(`rūsio perimetras ${nf(per)} m × aukštis ${nf(hh)} m`, wE) });
+      add('found', 'PAM-07', +a.toFixed(1), { level: i, b: B(`rūsio grindų plokštė = rūsio plotas ${nf(a)} m²`, lE) });
+      add('found', 'SIE-06', +Math.max(0, intLen(i) * (L.height / 100) - openArea(i, false)).toFixed(1), { name: 'Rūsio vidinės sienos', level: i, b: B(`vidinių sienų ilgis ${nf(intLen(i))} m × aukštis ${nf(L.height / 100)} m − angos ${nf(openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
     });
 
     /* Sienos ir perdangos */
@@ -153,22 +159,25 @@
       const grossE = AKs && AKs.li === i ? N.Attic.extAreas(p, h * 100).wall : extLen(i) * h;
       const ea = Math.max(0, grossE - openArea(i, true));
       extWallArea += grossE - openArea(i, true);
-      add('shell', struct, +ea.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.STRUCTURES[struct] || 'Išorinės sienos') + ' – ' + N.levelName(i) });
+      add('shell', struct, +ea.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.STRUCTURES[struct] || 'Išorinės sienos') + ' – ' + N.levelName(i),
+        b: B(AKs && AKs.li === i ? `pastogės išorinės sienos iki stogo (pusaukštė sienelė + frontonai) ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²` : `išorinių sienų ilgis ${nf(extLen(i))} m × aukštis ${nf(h)} m (aukštas + perdanga) = ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²`, [{ k: 'walls', li: i, ext: true }]) });
       const ia = Math.max(0, intLen(i) * (L.height / 100) - openArea(i, false));
-      add('shell', part, +ia.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.PARTITIONS[part] || 'Pertvaros') + ' – ' + N.levelName(i) });
+      add('shell', part, +ia.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.PARTITIONS[part] || 'Pertvaros') + ' – ' + N.levelName(i),
+        b: B(`vidinių sienų ilgis ${nf(intLen(i))} m × aukštis ${nf(L.height / 100)} m = ${nf(intLen(i) * (L.height / 100))} m² − vidaus angos ${nf(openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
       geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; });
-      if (i > 0) add('shell', slab, +grossArea(i).toFixed(1), { sub: 'slab:' + i, level: i, name: (N.SLABS[slab] || 'Perdanga') + ' po ' + N.levelName(i).toLowerCase() });
+      if (i > 0) add('shell', slab, +grossArea(i).toFixed(1), { sub: 'slab:' + i, level: i, name: (N.SLABS[slab] || 'Perdanga') + ' po ' + N.levelName(i).toLowerCase(), b: B(`${N.levelName(i)} – bendrasis plotas pagal išorinį kontūrą ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) });
     });
-    basements.forEach((i) => { if (ground.length && i === -1) add('found', slab, +grossArea(i).toFixed(1), { name: 'Perdanga virš rūsio', level: i }); });
-    add('shell', 'SIE-07', +lintels.toFixed(1));
+    basements.forEach((i) => { if (ground.length && i === -1) add('found', slab, +grossArea(i).toFixed(1), { name: 'Perdanga virš rūsio', level: i, b: B(`rūsio bendrasis plotas ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) }); });
+    { const lo = []; ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lo.push({ k: 'opening', id: x.o.id }); }));
+      add('shell', 'SIE-07', +lintels.toFixed(1), { b: B(`Σ (angos plotis + 0,5 m atramoms) per ${lo.length} išorines angas`, lo) }); }
 
     // Laiptai
     p.items.forEach((it) => {
       const c = N.ITEMS[it.cat];
       if (!c || !c.stairs) return;
       const sp = N.stairPrice ? N.stairPrice(it) : { id: c.price, mult: c.mult };
-      add('interior', sp.id, 1, { mult: sp.mult, name: c.name, level: it.level });
-      add('interior', 'LAI-04', N.stairRail ? N.stairRail(it, p) : 4, { name: 'Laiptų turėklai', level: it.level });
+      add('interior', sp.id, 1, { mult: sp.mult, name: c.name, level: it.level, b: B('1 laiptai', [{ k: 'item', id: it.id }]) });
+      add('interior', 'LAI-04', N.stairRail ? N.stairRail(it, p) : 4, { name: 'Laiptų turėklai', level: it.level, b: B('turėklų ilgis atvirose laiptų pusėse ir angos aptvare (N.stairRail)', [{ k: 'item', id: it.id }]) });
     });
 
     /* Stogas */
@@ -181,24 +190,26 @@
     const ST = N.RoofGeo && N.RoofGeo.structure ? N.RoofGeo.structure(p) : null;
     const STK_REM = 0.75;
     const stOf = (id) => (ST ? ST.roofs.find((r) => r.id === id) : null);
+    const RB = (f) => ({ f, el: [{ k: 'roof' }] }); // GRK-13: stogo eilučių pagrindimas
     const structRows = (id, sfx) => {
       const r = stOf(id);
       if (!r || !r.rafters.n) return;
       const fm = (v, d) => N.fmtN(v, d);
-      add('roof', 'STK-01', +r.m3.toFixed(2), { name: `Gegnės ${r.sec.name} kas ${r.step} cm – ${r.rafters.n} vnt, ${fm(r.rafters.len, 0)} m` + (r.hips.n || r.valleys.n ? '; ' + [r.hips.n ? `briaunų ${r.hips.n}` : '', r.valleys.n ? `slėnių ${r.valleys.n}` : ''].filter(Boolean).join(' ir ') + ` sijos ${r.hsec.name}, ${fm(r.hips.len + r.valleys.len, 1)} m` : '') + sfx });
-      add('roof', 'STK-02', +r.battens.toFixed(0), { name: `Lotos 25×50 kas ${Math.round(r.battenStep * 100)} cm` + sfx });
-      add('roof', 'STK-03', +r.counter.toFixed(0), { name: 'Kontrlotos 25×50 (ant gegnių)' + sfx });
-      add('roof', 'STK-04', +r.membrane.toFixed(1), { name: 'Difuzinė plėvelė (+10 % užlaidoms)' + sfx });
+      const rb = RB(`stogo konstrukcijos modelis (RoofGeo.structure): ${r.rafters.n} gegnės ${r.sec.name}, bendras ilgis ${fm(r.rafters.len, 1)} m, žingsnis ${r.step} cm`);
+      add('roof', 'STK-01', +r.m3.toFixed(2), { b: rb, name: `Gegnės ${r.sec.name} kas ${r.step} cm – ${r.rafters.n} vnt, ${fm(r.rafters.len, 0)} m` + (r.hips.n || r.valleys.n ? '; ' + [r.hips.n ? `briaunų ${r.hips.n}` : '', r.valleys.n ? `slėnių ${r.valleys.n}` : ''].filter(Boolean).join(' ir ') + ` sijos ${r.hsec.name}, ${fm(r.hips.len + r.valleys.len, 1)} m` : '') + sfx });
+      add('roof', 'STK-02', +r.battens.toFixed(0), { b: RB(`lotos: šlaitų plotas ÷ lotų žingsnis ${Math.round(r.battenStep * 100)} cm`), name: `Lotos 25×50 kas ${Math.round(r.battenStep * 100)} cm` + sfx });
+      add('roof', 'STK-03', +r.counter.toFixed(0), { b: RB('kontrlotos: ant kiekvienos gegnės per visą jos ilgį'), name: 'Kontrlotos 25×50 (ant gegnių)' + sfx });
+      add('roof', 'STK-04', +r.membrane.toFixed(1), { b: RB('difuzinė plėvelė: šlaitų plotas × 1,10 (užlaidos)'), name: 'Difuzinė plėvelė (+10 % užlaidoms)' + sfx });
     };
     /* Stogo linijos: kraigai, briaunos, slėniai, apskardos, parapetų skarda, įlajos */
     const roofLines = (q, sfx) => {
       const r1 = (v) => +v.toFixed(1);
-      if (q.ridge + q.hip + q.top >= 0.5) add('roof', 'STD-21', r1(q.ridge + q.hip + q.top), { name: 'Kraigai ir briaunos' + sfx });
-      if (q.valley >= 0.3) add('roof', 'STD-20', r1(q.valley), { name: 'Slėnių latakai' + sfx });
-      if (q.flash >= 0.3) add('roof', 'STD-19', r1(q.flash), { name: 'Sandūros su aukštesne siena apskarda' + sfx });
-      if (q.rake >= 0.5) add('roof', 'STD-22', r1(q.rake), { name: 'Vėjalentės ir frontonų kraštų skarda' + sfx });
-      if (q.coping >= 0.3) add('roof', 'STD-18', r1(q.coping), { name: 'Parapeto skarda' + sfx });
-      if (q.drains) { add('roof', 'STD-16', q.drains, { name: 'Plokščio stogo įlajos' + sfx }); add('roof', 'STD-17', 1, { name: 'Avarinis persipylimas per parapetą' + sfx }); }
+      if (q.ridge + q.hip + q.top >= 0.5) add('roof', 'STD-21', r1(q.ridge + q.hip + q.top), { b: RB('kraigų, briaunų ir viršutinių kraštų ilgis iš stogo modelio'), name: 'Kraigai ir briaunos' + sfx });
+      if (q.valley >= 0.3) add('roof', 'STD-20', r1(q.valley), { b: RB('slėnių ilgis iš stogo modelio'), name: 'Slėnių latakai' + sfx });
+      if (q.flash >= 0.3) add('roof', 'STD-19', r1(q.flash), { b: RB('sandūrų su aukštesne siena ilgis iš stogo modelio'), name: 'Sandūros su aukštesne siena apskarda' + sfx });
+      if (q.rake >= 0.5) add('roof', 'STD-22', r1(q.rake), { b: RB('frontonų kraštų (vėjalenčių) ilgis iš stogo modelio'), name: 'Vėjalentės ir frontonų kraštų skarda' + sfx });
+      if (q.coping >= 0.3) add('roof', 'STD-18', r1(q.coping), { b: RB('parapetų ilgis iš stogo modelio'), name: 'Parapeto skarda' + sfx });
+      if (q.drains) { add('roof', 'STD-16', q.drains, { b: RB('įlajų skaičius pagal plokščio stogo plotą (stogo modelis)'), name: 'Plokščio stogo įlajos' + sfx }); add('roof', 'STD-17', 1, { name: 'Avarinis persipylimas per parapetą' + sfx }); }
     };
     if (ground.length) {
       const top = N.topLevel(p);
@@ -224,18 +235,19 @@
       if (MQ) { plan = MQ.plan; surf = MQ.area; if (rt.flat) per = MQ.coping || per; }
       if (plan > 0.1) {
       const stM = MQ && MQ.pitched && stOf('main');
-      add('roof', rt.price, +surf.toFixed(1), { mult: (rt.mult || 1) * (stM ? STK_REM : 1), name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() + (stM ? ' (murlotai, garo izoliacija, tvirtinimai, montavimas)' : '') });
+      const rB = B(`stogo šlaitų plotas ${nf(surf)} m² (plane ${nf(plan)} m², nuolydis ${Math.round(((N.RoofGeo && N.RoofGeo.effPitch ? N.RoofGeo.effPitch(R) : R.pitch) || 0) * 10) / 10}°, su karnizais) – iš to paties stogo modelio kaip 3D ir brėžiniuose`, [{ k: 'roof' }]);
+      add('roof', rt.price, +surf.toFixed(1), { mult: (rt.mult || 1) * (stM ? STK_REM : 1), name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() + (stM ? ' (murlotai, garo izoliacija, tvirtinimai, montavimas)' : ''), b: rB });
       const Ir = N.insulOf(p);
-      if (Ir.roof !== Ir.roof0) add('roof', rt.flat ? 'SIL-05' : 'SIL-04', +(rt.flat ? plan : surf).toFixed(1), { mult: (Ir.roof - Ir.roof0) / 5, hmult: (Ir.roof - Ir.roof0) / 5, name: `Stogo šiltinimas ${Ir.roof0} → ${Ir.roof} cm` });
+      if (Ir.roof !== Ir.roof0) add('roof', rt.flat ? 'SIL-05' : 'SIL-04', +(rt.flat ? plan : surf).toFixed(1), { b: RB(`stogo plotas ${N.fmtN(rt.flat ? plan : surf, 1)} m² × papildomas storis (${Ir.roof} − ${Ir.roof0}) ÷ 5 cm sluoksniai`), mult: (Ir.roof - Ir.roof0) / 5, hmult: (Ir.roof - Ir.roof0) / 5, name: `Stogo šiltinimas ${Ir.roof0} → ${Ir.roof} cm` });
       let cover = N.MAT[R.cover] || N.MAT['roof-concrete-graphite'];
       if (rt.flat && !cover.flat) cover = N.MAT[rt.green ? 'roof-green' : 'roof-pvc-grey'];
       if (rt.green) cover = N.MAT['roof-green'];
-      add('roof', cover.price, +surf.toFixed(1), { mult: cover.mult, name: 'Stogo danga – ' + cover.short.toLowerCase() + (stM && stM.tiles ? ` (~${stM.tiles} čerpių)` : stM && stM.sheets ? ` (lakštų ${N.fmtN(stM.sheets, 1)} m² su užlaidomis)` : '') });
+      add('roof', cover.price, +surf.toFixed(1), { mult: cover.mult, name: 'Stogo danga – ' + cover.short.toLowerCase() + (stM && stM.tiles ? ` (~${stM.tiles} čerpių)` : stM && stM.sheets ? ` (lakštų ${N.fmtN(stM.sheets, 1)} m² su užlaidomis)` : ''), b: rB });
       if (rt.terrace) {
-        add('roof', 'STD-08', +(plan * 0.85).toFixed(1));
-        add('roof', 'STO-07', +per.toFixed(1));
+        add('roof', 'STD-08', +(plan * 0.85).toFixed(1), { b: RB(`stogo terasos danga: stogo plotas plane ${nf(plan)} m² × 0,85 (be parapetų ir technikos zonų – prielaida)`) });
+        add('roof', 'STO-07', +per.toFixed(1), { b: RB(`turėklai: stogo perimetras ${nf(per)} m`) });
       }
-      add('roof', 'STD-09', +(MQ && MQ.pitched ? MQ.eave : rt.pitched ? per * 0.6 : per * 0.3).toFixed(1));
+      add('roof', 'STD-09', +(MQ && MQ.pitched ? MQ.eave : rt.pitched ? per * 0.6 : per * 0.3).toFixed(1), { b: RB(MQ && MQ.pitched ? `latakai: karnizų ilgis ${N.fmtN(MQ.eave, 1)} m (stogo modelis)` : 'latakai: stogo perimetras × dalis su karnizais') });
       if (MQ) roofLines(MQ, '');
       if (stM) structRows('main', '');
       }
@@ -245,19 +257,19 @@
         const nm = ' (' + N.RoofGeo.partLabel(p, q.R).toLowerCase() + ')';
         const price = q.flat ? (q.finish === 'terrace' ? 'STO-06' : 'STO-04') : q.type === 'shed' ? 'STO-03' : q.type === 'hip' ? 'STO-02' : 'STO-01';
         const stP = !q.flat && stOf(q.id);
-        add('roof', price, +q.area.toFixed(1), { mult: stP ? STK_REM : 1, name: 'Atskiras stogas' + nm });
+        add('roof', price, +q.area.toFixed(1), { mult: stP ? STK_REM : 1, name: 'Atskiras stogas' + nm, b: B(`atskiro stogo plotas ${nf(q.area)} m² (plane ${nf(q.plan)} m²) – iš stogo modelio`, [{ k: 'roof' }]) });
         const Ip = N.insulOf(p);
-        if (Ip.roof !== Ip.roof0) add('roof', q.flat ? 'SIL-05' : 'SIL-04', +q.plan.toFixed(1), { mult: (Ip.roof - Ip.roof0) / 5, hmult: (Ip.roof - Ip.roof0) / 5, name: `Stogo šiltinimas ${Ip.roof0} → ${Ip.roof} cm` + nm });
+        if (Ip.roof !== Ip.roof0) add('roof', q.flat ? 'SIL-05' : 'SIL-04', +q.plan.toFixed(1), { b: RB(`atskiro stogo plotas plane ${N.fmtN(q.plan, 1)} m² × (${Ip.roof} − ${Ip.roof0}) ÷ 5 cm`), mult: (Ip.roof - Ip.roof0) / 5, hmult: (Ip.roof - Ip.roof0) / 5, name: `Stogo šiltinimas ${Ip.roof0} → ${Ip.roof} cm` + nm });
         if (q.flat) {
           if (q.finish === 'green') add('roof', 'STD-07', +q.area.toFixed(1), { name: 'Žalias stogas' + nm });
-          else if (q.finish === 'terrace') { add('roof', 'STD-08', +(q.area * 0.85).toFixed(1), { name: 'Terasos danga ant stogo' + nm }); add('roof', 'STO-07', +q.coping.toFixed(1)); }
+          else if (q.finish === 'terrace') { add('roof', 'STD-08', +(q.area * 0.85).toFixed(1), { name: 'Terasos danga ant stogo' + nm, b: RB(`atskiro stogo plotas ${N.fmtN(q.area, 1)} m² × 0,85`) }); add('roof', 'STO-07', +q.coping.toFixed(1), { b: RB(`turėklai: parapeto ilgis ${N.fmtN(q.coping, 1)} m`) }); }
           else add('roof', 'STD-06', +q.area.toFixed(1), { name: 'PVC membrana' + nm });
           add('roof', 'STD-09', +(q.coping * 0.3).toFixed(1), { name: 'Lietvamzdžiai' + nm });
         } else {
           let cv = N.MAT[(q.R && q.R.cover) || R.cover];
           if (!cv || cv.flat) cv = N.MAT['roof-concrete-graphite'];
-          add('roof', cv.price, +q.area.toFixed(1), { mult: cv.mult, name: 'Stogo danga – ' + cv.short.toLowerCase() + nm });
-          if (q.eave >= 0.5) add('roof', 'STD-09', +q.eave.toFixed(1), { name: 'Latakai ir lietvamzdžiai' + nm });
+          add('roof', cv.price, +q.area.toFixed(1), { b: RB(`atskiro stogo šlaitų plotas ${N.fmtN(q.area, 1)} m²`), mult: cv.mult, name: 'Stogo danga – ' + cv.short.toLowerCase() + nm });
+          if (q.eave >= 0.5) add('roof', 'STD-09', +q.eave.toFixed(1), { b: RB(`karnizų ilgis ${N.fmtN(q.eave, 1)} m`), name: 'Latakai ir lietvamzdžiai' + nm });
         }
         roofLines(q, nm);
         if (stP) structRows(q.id, nm);
@@ -269,13 +281,14 @@
         let a = 0, pp = 0;
         ex2.forEach((r) => { const w = (r[2] - r[0]) / 100, d = (r[3] - r[1]) / 100; a += w * d; pp += 2 * (w + d); });
         if (a < 0.5) return;
+        const xB = B(`${N.levelName(i)}: neuždengta viršutiniu aukštu dalis ${nf(a)} m²`, [{ k: 'level', li: i }]);
         if (R.exposed === 'terrace') {
-          add('roof', 'STO-06', +a.toFixed(1), { name: 'Terasa ant ' + N.levelName(i).toLowerCase() + ' stogo' });
-          add('roof', 'STD-08', +a.toFixed(1));
-          add('roof', 'STO-07', +(pp * 0.6).toFixed(1));
+          add('roof', 'STO-06', +a.toFixed(1), { name: 'Terasa ant ' + N.levelName(i).toLowerCase() + ' stogo', b: xB });
+          add('roof', 'STD-08', +a.toFixed(1), { b: xB });
+          add('roof', 'STO-07', +(pp * 0.6).toFixed(1), { b: B(`turėklai: atviros dalies perimetras ${nf(pp)} m × 0,6 (be sienos pusės – prielaida)`, [{ k: 'level', li: i }]) });
         } else {
-          add('roof', 'STO-04', +a.toFixed(1), { name: 'Plokščias stogas virš ' + N.levelName(i).toLowerCase() });
-          add('roof', 'STD-06', +a.toFixed(1));
+          add('roof', 'STO-04', +a.toFixed(1), { name: 'Plokščias stogas virš ' + N.levelName(i).toLowerCase(), b: xB });
+          add('roof', 'STD-06', +a.toFixed(1), { b: xB });
         }
       });
     }
@@ -283,13 +296,14 @@
     /* Reljefas ir stogo langai (terrain.js) */
     if (N.Terrain && ground.length) {
       const ew = N.Terrain.earthworks(p);
-      if (ew.cut >= 0.5) add('prep', 'PAM-04', +ew.cut.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas' });
-      if (ew.fill >= 0.5) add('prep', 'PAR-06', +ew.fill.toFixed(1));
+      const tB = B('žemės darbų tūris iš sklypo reljefo (aukščio taškai) ir grindų altitudės – Terrain.earthworks', [{ k: 'site' }, { k: 'level', li: g0 }]);
+      if (ew.cut >= 0.5) add('prep', 'PAM-04', +ew.cut.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas', b: tB });
+      if (ew.fill >= 0.5) add('prep', 'PAR-06', +ew.fill.toFixed(1), { b: tB });
       const ws = N.Terrain.wallSummary(p);
-      if (ws.A >= 0.5) add('found', 'PAM-08', +ws.A.toFixed(1), { name: `Atraminės g/b sienelės (aukščių skirtumas > ${N.Terrain.info(p).ret} cm): ${N.fmtN(ws.L, 1)} m, vid. aukštis ${N.fmtN(ws.hAvg / 100, 2)} m, iki ${N.fmtN(ws.hMax / 100, 2)} m` });
+      if (ws.A >= 0.5) add('found', 'PAM-08', +ws.A.toFixed(1), { b: B(`atraminių sienelių ilgis ${nf(ws.L, 1)} m × vid. aukštis ${nf(ws.hAvg / 100)} m`, [{ k: 'site' }]), name: `Atraminės g/b sienelės (aukščių skirtumas > ${N.Terrain.info(p).ret} cm): ${N.fmtN(ws.L, 1)} m, vid. aukštis ${N.fmtN(ws.hAvg / 100, 2)} m, iki ${N.fmtN(ws.hMax / 100, 2)} m` });
       // pamatų gilinimas iki įšalo gylio / pakopiniai pamatai (CED-02)
       const FD = N.Terrain.foundation(p);
-      if ((fnd === 'PAM-01' || basements.length) && FD.extraAvg >= 5 && FD.L > 0) add('found', 'PAM-01', +FD.L.toFixed(1), { mult: +(FD.extraAvg / 130).toFixed(3), name: (FD.stepped ? `Pakopiniai pamatai (${FD.steps} ${N.ltPlural(FD.steps, 'pakopa', 'pakopos', 'pakopų')})` : 'Pamatų gilinimas') + ` iki įšalo gylio ${N.fmtN(FD.Hf / 100, 1)} m – vid. +${Math.round(FD.extraAvg)} cm` });
+      if ((fnd === 'PAM-01' || basements.length) && FD.extraAvg >= 5 && FD.L > 0) add('found', 'PAM-01', +FD.L.toFixed(1), { b: B(`gilinamų pamatų ilgis ${nf(FD.L, 1)} m × vid. gilinimas ${Math.round(FD.extraAvg)} cm ÷ 130 cm (tipinis pamatų aukštis) – iš reljefo ir įšalo gylio`, [{ k: 'walls', li: g0, ext: true }]), mult: +(FD.extraAvg / 130).toFixed(3), name: (FD.stepped ? `Pakopiniai pamatai (${FD.steps} ${N.ltPlural(FD.steps, 'pakopa', 'pakopos', 'pakopų')})` : 'Pamatų gilinimas') + ` iki įšalo gylio ${N.fmtN(FD.Hf / 100, 1)} m – vid. +${Math.round(FD.extraAvg)} cm` });
     }
     if (N.roofWindows && ground.length) {
       const fit = N.getRoofPlanes && N.getRoofPlanes(p);
@@ -311,18 +325,20 @@
           const fr = N.WIN_FRAMES[o.frame] || N.WIN_FRAMES.pvc;
           const a = (o.w * o.h) / 1e4;
           const kw = N.katWindow && N.katWindow(o); // tikslus kainų katalogo (KAT) langas – vieneto kaina
-          if (kw) add('openings', kw.id, 1, { name: kw.name, level: i, unit: 'vnt' });
-          else add('openings', st.price || fr.price, +a.toFixed(2), { name: `${fr.name} langas, ${st.name.toLowerCase()} ${o.w}×${o.h}`, level: i });
-          add('openings', 'LAN-06', +a.toFixed(2), { level: i });
+          const oEl = [{ k: 'opening', id: o.id }], aB = B(`lango anga ${nf(o.w / 100)} × ${nf(o.h / 100)} m = ${nf(a)} m²`, oEl);
+          if (kw) add('openings', kw.id, 1, { name: kw.name, level: i, unit: 'vnt', b: B(`1 langas ${o.w}×${o.h} (katalogo gaminys)`, oEl) });
+          else add('openings', st.price || fr.price, +a.toFixed(2), { name: `${fr.name} langas, ${st.name.toLowerCase()} ${o.w}×${o.h}`, level: i, b: aB });
+          add('openings', 'LAN-06', +a.toFixed(2), { level: i, b: aB });
           if (o.sill > 0) {
-            add('interior', 'LAN-07', o.w / 100, { level: i });
-            add('facade', 'LAN-08', o.w / 100, { level: i });
+            const sB = B(`palangės ilgis = lango plotis ${nf(o.w / 100)} m`, oEl);
+            add('interior', 'LAN-07', o.w / 100, { level: i, b: sB });
+            add('facade', 'LAN-08', o.w / 100, { level: i, b: sB });
           }
         } else {
           const dt = N.DOOR_TYPES[o.type] || N.DOOR_TYPES['int-flat'];
           if (!dt.price) return;
           const hd = (N.HANDLES[o.handle] || N.HANDLES.lever).add || 0;
-          add(dt.ext ? 'openings' : 'interior', dt.price, 1, { mult: dt.mult || 1, add: hd, name: dt.name + ` ${o.w}×${o.h}`, level: i });
+          add(dt.ext ? 'openings' : 'interior', dt.price, 1, { mult: dt.mult || 1, add: hd, name: dt.name + ` ${o.w}×${o.h}`, level: i, b: B(`1 vnt. ${o.w}×${o.h} cm`, [{ k: 'opening', id: o.id }]) });
         }
       });
     });
@@ -362,19 +378,20 @@
           own[id] = (own[id] || 0) + Math.max(0, (G.dist(w.a, w.b) / 100) * h - op);
         });
         const ownA = Math.min(a, Object.values(own).reduce((s, v) => s + v, 0));
-        add('facade', m.price, +(a - ownA).toFixed(1), { mult: m.mult, name: 'Fasadas: ' + m.name.toLowerCase() + ' – ' + N.levelName(i), level: i });
+        const fcB = B(AKf && AKf.li === i ? `pastogės fasadas su frontonais iki stogo − išorinės angos ${nf(openArea(i, true))} m² = ${nf(a)} m²` : `išorinių sienų ilgis ${nf(extLen(i))} m × aukštis ${nf(h)} m − išorinės angos ${nf(openArea(i, true))} m²${i === top && gable > 0 ? ` + frontonai ${nf(gable)} m²` : ''} = ${nf(a)} m²${ownA > 0 ? ` − atskirai dažytos sienos ${nf(ownA)} m²` : ''}`, [{ k: 'walls', li: i, ext: true }]);
+        add('facade', m.price, +(a - ownA).toFixed(1), { mult: m.mult, name: 'Fasadas: ' + m.name.toLowerCase() + ' – ' + N.levelName(i), level: i, b: fcB });
         Object.entries(own).forEach(([id, wa]) => { const om = N.MAT[id]; add('facade', om.price, +wa.toFixed(1), { mult: om.mult, name: 'Fasadas: ' + om.name.toLowerCase() + ' – viena siena, ' + N.levelName(i), level: i }); });
-        if (m.price !== 'FAS-01') add('facade', 'FAS-05', +a.toFixed(1), { level: i });
+        if (m.price !== 'FAS-01') add('facade', 'FAS-05', +a.toFixed(1), { level: i, b: fcB });
         // šiltinimo storis ir rūšis: FAS-01 / FAS-05 kainose – 20 cm; skirtumas – 5 cm sluoksniais
         const I = N.insulOf(p, m.price), T = N.INSUL_TYPES;
         if (I.type === I.defType) {
-          if (I.wall !== I.wall0) add('facade', T[I.type].price, +a.toFixed(1), { mult: (I.wall - I.wall0) / 5, hmult: (I.wall - I.wall0) / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall0} → ${I.wall} cm – ${N.levelName(i)}`, level: i });
+          if (I.wall !== I.wall0) add('facade', T[I.type].price, +a.toFixed(1), { b: B(`fasado plotas ${nf(a, 1)} m² × papildomas storis (${I.wall} − ${I.wall0}) ÷ 5 cm`, [{ k: 'walls', li: i, ext: true }]), mult: (I.wall - I.wall0) / 5, hmult: (I.wall - I.wall0) / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall0} → ${I.wall} cm – ${N.levelName(i)}`, level: i });
         } else {
-          add('facade', T[I.defType].price, +a.toFixed(1), { mult: -I.wall0 / 5, hmult: -I.wall0 / 5, name: `Fasado šiltinimas: be ${T[I.defType].name.toLowerCase()} ${I.wall0} cm – ${N.levelName(i)}`, level: i });
-          add('facade', T[I.type].price, +a.toFixed(1), { mult: I.wall / 5, hmult: I.wall / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall} cm – ${N.levelName(i)}`, level: i });
+          add('facade', T[I.defType].price, +a.toFixed(1), { b: fcB, mult: -I.wall0 / 5, hmult: -I.wall0 / 5, name: `Fasado šiltinimas: be ${T[I.defType].name.toLowerCase()} ${I.wall0} cm – ${N.levelName(i)}`, level: i });
+          add('facade', T[I.type].price, +a.toFixed(1), { b: B(`fasado plotas ${nf(a, 1)} m² × storis ${I.wall} ÷ 5 cm`, [{ k: 'walls', li: i, ext: true }]), mult: I.wall / 5, hmult: I.wall / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall} cm – ${N.levelName(i)}`, level: i });
         }
       });
-      add('facade', 'FAS-06', +(per0 * 0.5).toFixed(1));
+      add('facade', 'FAS-06', +(per0 * 0.5).toFixed(1), { b: B(`cokolis: išorinių sienų perimetras ${nf(per0)} m × 0,5 m`, [{ k: 'walls', li: g0, ext: true }]) });
     }
 
     /* Vidaus apdaila */
@@ -385,14 +402,16 @@
       const area = N.roomNetArea(p, r);
       const per = G.perimeter(r.pts) / 100;
       const nm = r.name || T.name;
-      add('interior', 'GRI-01', +area.toFixed(1), { name: 'Grindų pagrindas – ' + nm, level: r.level });
-      if (!T.garage && r.type !== 'tech' && r.type !== 'storage' && !(N.HEATING[U.heat] || {}).noFloor && U.emit !== 'rad') add('mep', 'GRI-02', +area.toFixed(1), { name: 'Grindinis šildymas – ' + nm, level: r.level });
+      const cntA = N.Norms && N.Norms.roomArea ? N.Norms.roomArea(p, r) : area;
+      const rEl = [{ k: 'room', id: r.id }], flB = B(area - cntA > 0.05 ? `${nm}: grindų plotas ${nf(area)} m² = patalpos plotas ${nf(cntA)} m² (plane, plotų lentelėje ir PDF) + ${nf(area - cntA)} m² žemiau 1,6 m (grindys įrengiamos, į naudingąjį plotą neįskaičiuojama)` : `${nm}: grindų plotas ${nf(area)} m² (grynasis – tas pats plane, plotų lentelėje ir PDF)`, rEl), peB = B(`${nm}: perimetras ${nf(per)} m`, rEl);
+      add('interior', 'GRI-01', +area.toFixed(1), { name: 'Grindų pagrindas – ' + nm, level: r.level, b: flB });
+      if (!T.garage && r.type !== 'tech' && r.type !== 'storage' && !(N.HEATING[U.heat] || {}).noFloor && U.emit !== 'rad') add('mep', 'GRI-02', +area.toFixed(1), { name: 'Grindinis šildymas – ' + nm, level: r.level, b: flB });
       const fm = N.MAT[r.floor || T.floor];
       if (fm && fm.price) {
-        add('interior', fm.price, +area.toFixed(1), { mult: fm.mult, name: fm.name + ' – ' + nm, level: r.level });
+        add('interior', fm.price, +area.toFixed(1), { mult: fm.mult, name: fm.name + ' – ' + nm, level: r.level, b: flB });
         const sk = N.katSkirting && N.katSkirting(r); // pasirinktos KAT grindjuostės
-        if (sk) add('interior', sk.id, +per.toFixed(1), { name: sk.name + ' – ' + nm, level: r.level });
-        else if (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone') add('interior', 'GRI-09', +per.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level });
+        if (sk) add('interior', sk.id, +per.toFixed(1), { name: sk.name + ' – ' + nm, level: r.level, b: peB });
+        else if (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone') add('interior', 'GRI-09', +per.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level, b: peB });
       }
       // sienos
       let openings = 0;
@@ -405,16 +424,17 @@
       });
       const AS = N.Attic && N.Attic.roomSurf(p, r); // pastogė: sienos iki nuožulnių lubų, lubos didesnės už grindis
       let wallA = Math.max(0, (AS ? AS.wall : per * (L.height / 100)) - openings);
+      const wallTxt = `${AS ? `sienos iki nuožulnių lubų ${nf(AS.wall)} m²` : `perimetras ${nf(per)} m × aukštis ${nf(L.height / 100)} m = ${nf(per * (L.height / 100))} m²`} − angos ${nf(openings)} m²`;
       if (T.wet) {
         const tile = r.tile || { mat: 'tile-white-big', h: 'full' };
         const th = tile.h === 'full' ? L.height : Number(tile.h) || 0;
         const ta = Math.min(wallA, per * (th / 100));
         const tm = N.MAT[tile.mat] || N.MAT['tile-white-big'];
-        if (ta > 0) add('interior', tm.price, +ta.toFixed(1), { mult: tm.mult, name: 'Sienų plytelės: ' + tm.short.toLowerCase() + ' – ' + nm, level: r.level });
-        add('interior', 'VON-06', +(area + per * 0.3).toFixed(1), { name: 'Hidroizoliacija – ' + nm, level: r.level });
+        if (ta > 0) add('interior', tm.price, +ta.toFixed(1), { mult: tm.mult, name: 'Sienų plytelės: ' + tm.short.toLowerCase() + ' – ' + nm, level: r.level, b: B(`${nm}: perimetras ${nf(per)} m × plytelių aukštis ${nf(th / 100)} m, ne daugiau nei sienų plotas be angų (${wallTxt})`, rEl) });
+        add('interior', 'VON-06', +(area + per * 0.3).toFixed(1), { name: 'Hidroizoliacija – ' + nm, level: r.level, b: B(`${nm}: grindų plotas ${nf(area)} m² + perimetras ${nf(per)} m × 0,3 m užlaida ant sienų`, rEl) });
         wallA -= ta;
       }
-      if (part === 'SIE-06' || true) add('interior', 'SAP-01', +(wallA * 0.5).toFixed(1), { name: 'Sienų tinkavimas – ' + nm, level: r.level });
+      if (part === 'SIE-06' || true) add('interior', 'SAP-01', +(wallA * 0.5).toFixed(1), { name: 'Sienų tinkavimas – ' + nm, level: r.level, b: B(`${nm}: (${wallTxt}${T.wet ? ' − plytelės' : ''}) × 0,5 (tinkuojama apie pusę sienų – prielaida, tikslinama)`, rEl) });
       // atskirai nudažytos sienos (r.sideMat, 3D dažymas): plotas proporcingas kraštinės ilgiui
       if (r.sideMat && wallA > 0) {
         const base = wallA;
@@ -422,15 +442,15 @@
           const sm = N.MAT[mid], a = r.pts[+i], b = r.pts[(+i + 1) % r.pts.length];
           if (!sm || !a || !b) return;
           const sa = Math.min(wallA, (base * G.dist(a, b)) / 100 / (per || 1));
-          if (sm.price && sa > 0) add('interior', sm.price, +sa.toFixed(1), { mult: sm.mult, name: sm.name + ' – ' + nm + ' (viena siena)', level: r.level });
+          if (sm.price && sa > 0) add('interior', sm.price, +sa.toFixed(1), { mult: sm.mult, name: sm.name + ' – ' + nm + ' (viena siena)', level: r.level, b: B(`${nm}: sienų plotas be angų × kraštinės ilgis ${nf(G.dist(a, b) / 100)} m ÷ perimetras ${nf(per)} m`, rEl) });
           wallA -= sa;
         });
       }
       const wm = N.MAT[r.wall || T.wall];
-      if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: wm.name + ' – ' + nm, level: r.level });
+      if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: wm.name + ' – ' + nm, level: r.level, b: B(`${nm}: ${wallTxt}${T.wet ? ' − plytelės' : ''}${r.sideMat ? ' − atskirai dažytos sienos' : ''} = ${nf(wallA)} m²`, rEl) });
       const cm = N.MAT[r.ceil || 'ceil-gk-white'];
       const ceilA = AS && AS.floor > 0 ? area * (AS.ceil / AS.floor) : area;
-      if (cm && cm.price && !T.garage) add('interior', cm.price, +ceilA.toFixed(1), { mult: cm.mult, name: cm.name + (AS && ceilA > area * 1.02 ? ' (su nuožulniomis)' : '') + ' – ' + nm, level: r.level });
+      if (cm && cm.price && !T.garage) add('interior', cm.price, +ceilA.toFixed(1), { mult: cm.mult, name: cm.name + (AS && ceilA > area * 1.02 ? ' (su nuožulniomis)' : '') + ' – ' + nm, level: r.level, b: B(AS && AS.floor > 0 ? `${nm}: grindų plotas ${nf(area)} m² × nuožulnių lubų santykis ${nf(AS.ceil / AS.floor, 3)}` : `${nm}: lubų plotas = grindų plotas ${nf(area)} m²`, rEl) });
     });
 
     /* Baldai, įranga, elektra */
@@ -459,7 +479,7 @@
       let q = 1;
       if (c.perM) q = dm.w / 100;
       if (c.perM2) q = (dm.w * dm.d) / 1e4;
-      add(c.outdoor ? 'landscape' : 'furniture', c.price, +q.toFixed(2), { mult: N.itemMult ? N.itemMult(it) : c.mult, name: N.itemName ? N.itemName(it) : c.name, level: it.level, unit: c.perM ? 'm' : c.perM2 ? 'm²' : 'vnt' });
+      add(c.outdoor ? 'landscape' : 'furniture', c.price, +q.toFixed(2), { mult: N.itemMult ? N.itemMult(it) : c.mult, name: N.itemName ? N.itemName(it) : c.name, level: it.level, unit: c.perM ? 'm' : c.perM2 ? 'm²' : 'vnt', b: B(c.perM ? `ilgis ${nf(dm.w / 100)} m` : c.perM2 ? `${nf(dm.w / 100)} × ${nf(dm.d / 100)} m` : '1 vnt.', [{ k: 'item', id: it.id }]) });
       // stalviršis virtuvės baldams (pasirinkta medžiaga)
       if (it.top && N.MAT[it.top] && N.MAT[it.top].price) {
         const tm = N.MAT[it.top];
@@ -476,15 +496,16 @@
     let EQ = null;
     if (totalGross > 0 && N.Eng && N.Eng.quantities) { try { EQ = N.Eng.quantities(p); } catch (e) { EQ = null; } }
     if (totalGross > 0 && EQ) {
-      EQ.lines.forEach((l) => add(l.stage || 'mep', l.id, l.qty, { name: l.name, mult: l.mult }));
+      EQ.lines.forEach((l) => add(l.stage || 'mep', l.id, l.qty, { name: l.name, mult: l.mult, b: B('iš inžinerinių planų: trasų ilgiai, prietaisai ir taškai (Inžinerija)', []) }));
       add('mep', 'ELE-05', 1);
     } else if (totalGross > 0) {
-      add('mep', 'ELE-01', +totalGross.toFixed(1));
-      add('mep', 'ELE-02', sockets, { name: 'Rozetės (pagal baldus ir patalpas)' });
-      add('mep', 'ELE-03', switches, { name: 'Jungikliai' });
-      add('interior', 'ELE-04', Math.round(lights), { name: 'Šviestuvai' });
+      add('mep', 'ELE-01', +totalGross.toFixed(1), { b: B(`visų aukštų bendrasis plotas ${nf(totalGross)} m² (vidutinis įkainis už m²)`, allLevels.map((i) => ({ k: 'level', li: i }))) });
+      const iRooms = indoorRooms.map((r) => ({ k: 'room', id: r.id }));
+      add('mep', 'ELE-02', sockets, { name: 'Rozetės (pagal baldus ir patalpas)', b: B(`po 2 kiekvienoje patalpoje (be sandėliukų ir drabužinių) + pagal baldus ir prietaisus = ${sockets} vnt.`, iRooms) });
+      add('mep', 'ELE-03', switches, { name: 'Jungikliai', b: B(`po 1 kiekvienai patalpai = ${switches} vnt.`, iRooms) });
+      add('interior', 'ELE-04', Math.round(lights), { name: 'Šviestuvai', b: B('po 1 patalpai, kurioje nėra pasirinkto šviestuvo, + plane padėti šviestuvai', iRooms) });
       add('mep', 'ELE-05', 1);
-      add('mep', 'INZ-01', +totalGross.toFixed(1));
+      add('mep', 'INZ-01', +totalGross.toFixed(1), { b: B(`visų aukštų bendrasis plotas ${nf(totalGross)} m² (vidutinis įkainis už m²)`, allLevels.map((i) => ({ k: 'level', li: i }))) });
     }
     if (totalGross > 0) {
       const hs = N.HEATING[U.heat] || N.HEATING['INZ-02'];
@@ -494,7 +515,7 @@
       if (U.water === 'well') add('mep', 'INZ-04', 1);
       if (U.sewer === 'local') add('mep', 'INZ-05', 1);
       if (U.water === 'city' || U.sewer === 'city') add('mep', 'INZ-06', 1);
-      if (U.solar > 0) add('mep', 'ELE-06', U.solar);
+      if (U.solar > 0) add('mep', 'ELE-06', U.solar, { b: { f: `pasirinkta saulės elektrinės galia ${U.solar} kW (Išorė → Inžinerija)`, el: [{ k: 'roof' }] } });
     }
 
     /* Aplinka */
@@ -503,15 +524,15 @@
       const m = N.MAT[r.floor || T.floor];
       if (!m || !m.price) return;
       const a = G.absArea(r.pts) / 1e4;
-      add('landscape', m.price, +a.toFixed(1), { mult: m.mult, name: (r.name || T.name) + ': ' + m.short.toLowerCase(), level: r.level });
+      add('landscape', m.price, +a.toFixed(1), { mult: m.mult, name: (r.name || T.name) + ': ' + m.short.toLowerCase(), level: r.level, b: B(`${r.name || T.name}: plotas ${nf(a)} m²`, [{ k: 'room', id: r.id }]) });
     });
     const fence = N.FENCES[p.site && p.site.fence];
     if (fence && fence.price && totalGross > 0) {
       const len = (2 * (p.site.w + p.site.d)) / 100 - 4;
-      add('landscape', fence.price, +len.toFixed(1), { mult: fence.mult || 1, name: fence.name });
+      add('landscape', fence.price, +len.toFixed(1), { mult: fence.mult || 1, name: fence.name, b: B(`sklypo perimetras 2 × (${nf(p.site.w / 100)} + ${nf(p.site.d / 100)}) m − 4 m vartams`, [{ k: 'site' }]) });
       if (fence.style !== 'hedge') add('landscape', 'APL-02', 1);
     }
-    if (totalGross > 0) add('landscape', 'APL-05', +Math.max(0, (p.site.w * p.site.d) / 1e4 - foot0 - outdoorArea(p)).toFixed(0), { name: 'Likusio sklypo veja' });
+    if (totalGross > 0) add('landscape', 'APL-05', +Math.max(0, (p.site.w * p.site.d) / 1e4 - foot0 - outdoorArea(p)).toFixed(0), { name: 'Likusio sklypo veja', b: B(`sklypo plotas ${nf((p.site.w * p.site.d) / 1e4, 1)} m² − užstatymas ${nf(foot0, 1)} m² − kietosios dangos ${nf(outdoorArea(p), 1)} m²`, [{ k: 'site' }]) });
 
     /* Sumos ir etapai */
     const total = lines.reduce((s, l) => s + l.t, 0);
@@ -553,5 +574,5 @@
   N.fmtE = (v) => Math.round(v).toLocaleString(N.LOCALE).replace(/ /g, ' ') + ' €';
   N.fmtN = (v, d = 1) => Number(v).toLocaleString(N.LOCALE, { maximumFractionDigits: d }).replace(/ /g, ' ');
   /** Lietuviška daiktavardžio forma po skaičiaus: 1, 21, 31… – one; 2–9, 22–29… – few; 0, 10–20, 30… – many. */
-  N.plural = (n, one, few, many) => { n = Math.abs(Math.round(n)); return n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && (n % 100 < 10 || n % 100 >= 20) ? few : many; };
+  N.plural = N.plural || ((n, one, few, many) => { n = Math.abs(Math.round(n)); return n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && (n % 100 < 10 || n % 100 >= 20) ? few : many; });
 })();

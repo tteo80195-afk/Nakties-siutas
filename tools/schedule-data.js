@@ -16,3 +16,19 @@ const js = `/* Sugeneruota iš data/schedule/lt-vienbutis.json (node tools/sched
 `;
 fs.writeFileSync(out, js);
 console.log('Įrašyta', path.relative(root, out), (js.length / 1024).toFixed(1) + ' KB');
+
+// GRK-04, GRK-11, GRK-12 duomenys: eiliškumo taisyklės, kliento pasirinkimai, užsakymai → app/js/grk-data.js
+const GRK = [
+  ['N.SEQUENCE_RULES', 'data/rules/sequence/lt-eiliskumas.json'],
+  ['N.SELECTIONS_DATA', 'data/selections/lt-pasirinkimai.json'],
+  ['N.ORDERS_DATA', 'data/orders/lt-uzsakymai.json'],
+];
+const out2 = path.join(root, 'app/js/grk-data.js');
+const js2 = `/* Sugeneruota iš ${GRK.map((g) => g[1]).join(', ')} (node tools/schedule-data.js) – rankomis neredaguoti. */
+(function () {
+  const N = (window.N = window.N || {});
+${GRK.map(([k, f]) => `  ${k} = ${JSON.stringify(JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')), null, 1).replace(/\n/g, '\n  ')};`).join('\n')}
+})();
+`;
+fs.writeFileSync(out2, js2);
+console.log('Įrašyta', path.relative(root, out2), (js2.length / 1024).toFixed(1) + ' KB');

@@ -1,6 +1,6 @@
 # DXF eksportas – ezdxf auditas (CED-31)
 
-Sugeneruota: 2026-12-14 04:33 · `node tests/dxf-audit.js`
+Sugeneruota: 2026-12-14 06:30 · `node tests/dxf-audit.js`
 
 Formatas: AutoCAD 2000 (AC1015) ASCII, vienetai cm ($INSUNITS 5), koduotė ANSI_1257. Matmenų grandinės – DIMENSION (pasuktas tiesinis) su savo DIMSTYLE
 (`NAMAS_100` planams/fasadams/pjūviams, `NAMAS_10` mazgams 1:10; DIMLFAC 10 → CAD rodo mm, DIMSCALE = M/10, įstrižos žymės DIMTSZ).
@@ -8,12 +8,12 @@ Kiekvienas DIMENSION turi anoniminį bloką *Dn su atvaizdu, todėl brėžinys a
 
 | Šablonas | Dydis | Generavimas | `ezdxf audit` | Klaidos / pataisos | DIMENSION | blogų matmenų | HATCH (SOLID / raštai) | LINE / LWPOLYLINE / TEXT | „?“ tekstuose |
 |---|---|---|---|---|---|---|---|---|---|
-| seimos-100 | 0.93 MB | 80 ms | No errors found. | 0 / 0 | 269 | 0 | 35 / 111 | 553 / 759 / 360 | 0 |
-| kubas-160 | 1.11 MB | 164 ms | No errors found. | 0 / 0 | 332 | 0 | 49 / 121 | 677 / 917 / 417 | 0 |
-| mansarda-130 | 1.10 MB | 70 ms | No errors found. | 0 / 0 | 301 | 0 | 43 / 130 | 925 / 873 / 430 | 0 |
-| l-150 | 1.40 MB | 54 ms | No errors found. | 0 / 0 | 313 | 0 | 46 / 115 | 2833 / 874 / 379 | 0 |
-| atriumas-170 | 1.16 MB | 86 ms | No errors found. | 0 / 0 | 342 | 0 | 53 / 109 | 818 / 940 / 389 | 0 |
-| seimos-100+karkasas | 0.96 MB | 42 ms | No errors found. | 0 / 0 | 281 | 0 | 31 / 121 | 488 / 785 / 379 | 0 |
+| seimos-100 | 0.93 MB | 123 ms | No errors found. | 0 / 0 | 268 | 0 | 35 / 111 | 557 / 756 / 398 | 0 |
+| kubas-160 | 1.20 MB | 87 ms | No errors found. | 0 / 0 | 359 | 0 | 50 / 130 | 729 / 969 / 482 | 0 |
+| mansarda-130 | 1.11 MB | 145 ms | No errors found. | 0 / 0 | 303 | 0 | 43 / 130 | 927 / 873 / 468 | 0 |
+| l-150 | 1.41 MB | 69 ms | No errors found. | 0 / 0 | 312 | 0 | 46 / 115 | 2837 / 871 / 427 | 0 |
+| atriumas-170 | 1.17 MB | 66 ms | No errors found. | 0 / 0 | 342 | 0 | 53 / 109 | 819 / 940 / 441 | 0 |
+| seimos-100+karkasas | 0.96 MB | 36 ms | No errors found. | 0 / 0 | 280 | 0 | 31 / 121 | 492 / 782 / 417 | 0 |
 
 DIMSTYLE lentelė: Standard, NAMAS_100, NAMAS_10; DIMLFAC naudojamuose stiliuose: 10.
 „Blogų matmenų“ stulpelis: DIMENSION, kurio `get_measurement() × DIMLFAC` (suapvalinta iki mm) nesutampa su bloko tekstu – t. y. CAD išmatuotų ne tą skaičių, kurį rodo brėžinys.

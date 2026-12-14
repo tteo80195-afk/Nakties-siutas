@@ -1,0 +1,168 @@
+{
+ "id": "skandinaviskas",
+ "name": "Skandinaviškas",
+ "note": "Šviesu, natūralus medis, minkšti pilki tekstilės tonai, jokio blizgesio.",
+ "palette": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-002"
+  },
+  {
+   "role": "Grindys",
+   "id": "KAT-GRD-008"
+  },
+  {
+   "role": "Tekstilė",
+   "id": "KAT-SVE-004"
+  },
+  {
+   "role": "Medis",
+   "id": "KAT-SVE-038"
+  },
+  {
+   "role": "Balta",
+   "id": "KAT-VIR-038"
+  },
+  {
+   "role": "Akcentas – šalavijas",
+   "id": "KAT-SNA-008"
+  }
+ ],
+ "walls": "KAT-SNA-002",
+ "accent": null,
+ "accentBedroom": null,
+ "floor": "KAT-GRD-008",
+ "door": "KAT-DUR-002",
+ "handle": "KAT-DUR-017",
+ "skirting": "KAT-DUR-016",
+ "textile": [
+  {
+   "id": "KAT-DEK-002"
+  },
+  {
+   "id": "KAT-DEK-007"
+  }
+ ],
+ "living": [
+  {
+   "id": "KAT-SVE-004"
+  },
+  {
+   "id": "KAT-SVE-024"
+  },
+  {
+   "id": "KAT-SVE-038"
+  },
+  {
+   "id": "KAT-SVE-044"
+  },
+  {
+   "id": "KAT-SVE-047"
+  },
+  {
+   "id": "KAT-DEK-010"
+  },
+  {
+   "id": "KAT-SVS-003"
+  },
+  {
+   "id": "KAT-SVS-025"
+  },
+  {
+   "id": "KAT-DEK-012"
+  }
+ ],
+ "dining": [
+  {
+   "id": "KAT-VAL-006"
+  },
+  {
+   "id": "KAT-VAL-028",
+   "qty": 6
+  },
+  {
+   "id": "KAT-SVS-005"
+  }
+ ],
+ "bedroom": [
+  {
+   "id": "KAT-MIE-007"
+  },
+  {
+   "id": "KAT-MIE-014"
+  },
+  {
+   "id": "KAT-MIE-017",
+   "qty": 2
+  },
+  {
+   "id": "KAT-MIE-029"
+  },
+  {
+   "id": "KAT-SVS-001"
+  },
+  {
+   "id": "KAT-SVS-013",
+   "qty": 2
+  }
+ ],
+ "kitchen": {
+  "fronts": [
+   {
+    "id": "KAT-VIR-007",
+    "qty": 2
+   },
+   {
+    "id": "KAT-VIR-012",
+    "qty": 1
+   },
+   {
+    "id": "KAT-VIR-014",
+    "qty": 1
+   },
+   {
+    "id": "KAT-VIR-018",
+    "qty": 1
+   },
+   {
+    "id": "KAT-VIR-019",
+    "qty": 1
+   },
+   {
+    "id": "KAT-VIR-022",
+    "qty": 3
+   },
+   {
+    "id": "KAT-VIR-024",
+    "qty": 1
+   }
+  ],
+  "worktop": "KAT-VIR-031",
+  "splash": "KAT-VIR-038",
+  "led": "KAT-SVS-015"
+ },
+ "bath": {
+  "walls": "KAT-SNA-017",
+  "floor": "KAT-GRD-030",
+  "items": [
+   {
+    "id": "KAT-VON-011"
+   },
+   {
+    "id": "KAT-VON-007"
+   },
+   {
+    "id": "KAT-VON-033"
+   },
+   {
+    "id": "KAT-VON-029"
+   },
+   {
+    "id": "KAT-VON-041"
+   },
+   {
+    "id": "KAT-SVS-017"
+   }
+  ]
+ }
+}

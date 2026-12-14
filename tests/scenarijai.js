@@ -119,7 +119,10 @@ async function guideToBlank(pg, h) {
   await h.click('#mission [data-ms="ok"]', 'Gidas: „Toliau“ (sklypas – vėliau)', { wait: 900 });
   await pg.waitForFunction(() => N.Mission.state() && N.Mission.state().i === 3 && N.App.plan.tool === 'room', null, { timeout: 10000 });
 }
-/** SCN-01 namas. withGuide – gido žingsniai (sienos → kambariai → langai); kitaip – įrankiai patys. */
+/** SCN-01 namas. withGuide – gido žingsniai (sienos → kambariai → langai); kitaip – įrankiai patys.
+    withGuide (SCN-01, agentas B2): garažo tipas parenkamas iš karto jo skydelyje (ką tik nubrėžtas kambarys pažymėtas), prieškambaris – gido
+    žingsnyje „Kambariai“, virtuvę su svetaine ir lauko duris
+    pasiūlo „Pataisyti visus“ (fixNorms); SCN-02 – kaip anksčiau (tipai ir lauko durys rankomis, jo veiksmai neskaičiuojami). */
 async function drawHouse(pg, h, withGuide) {
   if (!withGuide) {
     if (await pg.evaluate(() => N.App.step !== 'plan')) await h.click('#steps [data-step="plan"]', '„Planas“');
@@ -128,16 +131,19 @@ async function drawHouse(pg, h, withGuide) {
   await h.fitView([-100, -100, 1840, 1060]);
   for (const [k, [a, b]] of HOUSE.entries()) await h.drag(a, b, `Nubrėžia kambarį ${k + 1} (${(b[0] - a[0]) / 100}×${(b[1] - a[1]) / 100} m)`);
   await h.drag(GARAGE[0], GARAGE[1], 'Nubrėžia garažą 5,8×3,5 m prie namo');
+  if (withGuide) await h.click('#pb [data-settype="garage"]', 'Ką tik nubrėžtas – tipas „Garažas“');
   if (process.env.SCN_DEBUG) console.log('   kambariai', await pg.evaluate(() => N.App.p.rooms.map((r) => r.type + ' ' + JSON.stringify(N.G.bbox(r.pts))).join(' | ')));
   if (withGuide) {
     await h.click('#mission [data-ms="ok"]:not([disabled])', 'Gidas: „Toliau“ (sienos nubrėžtos)', { wait: 800 });
     await pg.waitForFunction(() => N.Mission.state().i === 4, null, { timeout: 10000 });
   } else await h.click('#dock [data-tool="select"]', 'Įrankis „Žymėti“');
-  await h.clickRoom({ type: 'living' }, 'Spusteli didžiausią kambarį');
-  await h.click('#pb [data-settype="kitchen"]', 'Tipas „Virtuvė“ (virtuvė su svetaine)');
-  const gid = await pg.evaluate(() => { const r = N.App.p.rooms.find((q) => N.G.bbox(q.pts).x0 >= 1159); return r && r.id; });
-  await h.clickRoom({ id: gid }, 'Spusteli garažą');
-  await h.click('#pb [data-settype="garage"]', 'Tipas „Garažas“');
+  if (!withGuide) {
+    await h.clickRoom({ type: 'living' }, 'Spusteli didžiausią kambarį');
+    await h.click('#pb [data-settype="kitchen"]', 'Tipas „Virtuvė“ (virtuvė su svetaine)');
+    const gid = await pg.evaluate(() => { const r = N.App.p.rooms.find((q) => N.G.bbox(q.pts).x0 >= 1159); return r && r.id; });
+    await h.clickRoom({ id: gid }, 'Spusteli garažą');
+    await h.click('#pb [data-settype="garage"]', 'Tipas „Garažas“');
+  }
   const hid = await pg.evaluate(() => { const r = N.App.p.rooms.find((q) => { const b = N.G.bbox(q.pts); return b.x0 >= 779 && b.y0 >= 739 && b.x1 <= 1161; }); return r && r.type !== 'hall' ? r.id : null; });
   if (hid) { await h.clickRoom({ id: hid }, 'Spusteli mažą kambarį prie įėjimo'); await h.click('#pb [data-settype="hall"]', 'Tipas „Prieškambaris“'); }
   if (withGuide) {
@@ -145,23 +151,16 @@ async function drawHouse(pg, h, withGuide) {
     await pg.waitForFunction(() => N.Mission.state().i === 5 && N.App.plan.tool === 'window', null, { timeout: 10000 });
   } else await h.click('#dock [data-tool="window"]', 'Įrankis „Langas“');
   for (const [k, w] of WINDOWS.entries()) await h.clickAt(w, `Langas ${k + 1} išorinėje sienoje`);
+  if (withGuide) return;
   await h.click('#dock [data-tool="door"]', 'Įrankis „Durys“');
   await h.clickAt(ENTRANCE, 'Lauko durys');
 }
-// vidaus durys: kiekviena patalpa – su durimis į gretimą (sienų viduriai), garažui – lauko durys
-const DOORS = [[1450, 350], [200, 550], [1100, 400], [550, 550], [970, 740], [700, 475], [970, 550]];
-/** Naujokas taiso normų klaidas: „Sąmata“ → „Normos ir energija“ → „Padidinti langus“ prie kiekvienos patalpos, tada vidaus durys. */
+/** Naujokas taiso normų klaidas: „Sąmata“ → „Pataisyti visus“ (agentas B2: trūkstamos durys, langai pagal šviesos poreikį,
+    virtuvė su svetaine – vienas mygtukas, vienas atšaukimo žingsnis). Langai jau dedami pakankamo dydžio (1:8), todėl „Padidinti langus“ nebereikia. */
 async function fixNorms(pg, h) {
   await h.click('#steps [data-step="cost"]', '„Sąmata“');
-  await h.click('#pb [data-act="norms"]', '„Normos ir energija – Plačiau“');
-  for (let k = 0; k < 8; k++) {
-    const sel = await pg.evaluate(() => { const b = [...document.querySelectorAll('#pb [data-nfix]')].find((x) => /Padidinti langus/.test(x.textContent)); if (!b) return null; b.setAttribute('data-scn', '1'); return '#pb [data-scn="1"]'; });
-    if (!sel) break;
-    await h.click(sel, '„Padidinti langus“ (normų pasiūlymas)', { wait: 600 });
-  }
-  await h.click('#steps [data-step="plan"]', '„Planas“');
-  await h.click('#dock [data-tool="door"]', 'Įrankis „Durys“');
-  for (const [k, w] of DOORS.entries()) { await h.clickAt(w, w[0] > 1200 ? 'Garažo lauko durys' : `Vidaus durys ${k + 1}`); if (process.env.SCN_DEBUG) console.log('   durys', w, await pg.evaluate(() => { const o = N.App.p.openings[N.App.p.openings.length - 1]; return [N.App.p.openings.length, Math.round(o.x), Math.round(o.y), N.App.plan.view.s.toFixed(3)]; })); }
+  await h.click('#pb [data-act="nfixall"]', '„Pataisyti visus“ (normų skydelio santraukoje)', { wait: 900 });
+  if (process.env.SCN_DEBUG) console.log('   pataisyta', await pg.evaluate(() => JSON.stringify(N.App._fixAll && N.App._fixAll.done.map((d) => d.lab))));
 }
 const state = (pg) => pg.evaluate(() => {
   const A = N.App, p = A.p, G = N.G, ch = N.Norms.check(p);

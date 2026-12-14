@@ -2,12 +2,21 @@
 
 Sugeneruota 2026-12-14 programa „Namo konfigūratorius“. Tai projektinių pasiūlymų juodraštis: jį peržiūri, pataiso ir pasirašo atestuotas projekto vadovas, tada pateikia per IS „Infostatyba“.
 
+## Atsakomybės ribos
+
+- Projektinius pasiūlymus (PP) ir techninį darbo projektą (TDP) rengia ir pasirašo atestuotas architektas (projekto vadovas) ir atestuotas konstruktorius; jie atsako už sprendinius ir jų atitiktį teisės aktams.
+- Programa „Namo konfigūratorius“ paruošia tikslų pradinį paketą iš 3D modelio: brėžinių juodraščius, IFC ir DXF modelius, kiekius ir sąmatą, normų patikros rezultatus. Tai nėra statybą leidžiantis dokumentas ir nėra ekspertizė.
+- Skaičiavimai (plotai, energinis naudingumas, kiekiai, kainos) – projektiniai įverčiai; prielaidos ir duomenų kilmė pateiktos atskiruose failuose. Prieš teikiant leidimui viską turi patikrinti projektuotojas.
+
 ## Failai
 
-- 01 Projektiniai pasiūlymai.pdf – projektiniai pasiūlymai su spaudais, aiškinamuoju raštu ir brėžiniais (2,6 MB)
+- 01 Projektiniai pasiūlymai.pdf – projektiniai pasiūlymai su spaudais, aiškinamuoju raštu ir brėžiniais (2,8 MB)
 - 02 Brėžiniai.dxf – visi brėžiniai (AutoCAD 2000, sluoksniai, matmenys) (904 kB)
 - 03 Modelis.ifc – BIM modelis IFC4 (Revit, ArchiCAD) (48 kB)
 - 04 Sąmata.xlsx – sąmata su formulėmis, medžiagų kiekiai, etapai (222 kB)
+- 05 Prielaidos.md – prielaidų sąrašas: kas paimta iš numatytųjų reikšmių ar įvertinta (3 kB)
+- 06 Duomenų kilmė.csv – kilmės ataskaita: kas įvesta naudotojo, kas iš šablono ar numatyta (1 kB)
+- 07 Normų patikra.csv – normų patikrų rezultatai (supaprastinta patikra, ne ekspertizė) (12 kB)
 
 ## STR 1.04.04:2017 8 priedo kontrolinis sąrašas
 

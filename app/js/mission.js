@@ -365,7 +365,7 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
     const cur = load();
     const d = document.createElement('div'); d.className = 'ms-offer';
     d.innerHTML = cur && !cur.finished && cur.i > 0
-      ? `<b>${t('Tęskite savo pirmą namą')}</b><span>${t('Liko {k} žingsniai iš {n}.', { k: STEPS.length - cur.i, n: STEPS.length })}</span><button class="btn acc" data-msgo="resume">${t('Tęsti')}</button>`
+      ? `<b>${t('Tęskite savo pirmą namą')}</b><span>${N.tp(STEPS.length - cur.i, ['Liko {k} žingsnis iš {n}.', 'Liko {k} žingsniai iš {n}.', 'Liko {k} žingsnių iš {n}.'], { k: STEPS.length - cur.i, n: STEPS.length })}</span><button class="btn acc" data-msgo="resume">${t('Tęsti')}</button>`
       : `<b>${t('Pirmą kartą? Pastatyk savo pirmą namą')}</b><span>${t('{n} trumpų žingsnių: nuo sklypo iki kainos ir paketo statybininkui. Galima praleisti bet kurį.', { n: STEPS.length })}</span><button class="btn acc" data-msgo="start">${t('Pradėti')}</button>`;
     host.parentNode.insertBefore(d, host);
   }

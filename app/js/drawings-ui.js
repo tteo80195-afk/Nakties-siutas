@@ -82,7 +82,7 @@
       const p = app.p;
       const lv = p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length).sort((a, b) => a - b);
       if (!lv.length) { app.toast('Pirmiausia nubraižykite bent vieną patalpą.'); return; }
-      if (!lv.includes(this.lvl) && this.lvl !== 'roof' && this.lvl !== 'found') this.lvl = lv.includes(0) ? 0 : lv[0];
+      if (!lv.includes(this.lvl) && this.lvl !== 'roof' && this.lvl !== 'found' && this.lvl !== 'wsched') this.lvl = lv.includes(0) ? 0 : lv[0];
       if (tab) this.tab = tab;
       this.state(p);
       let el = document.getElementById('drw');
@@ -180,6 +180,7 @@
         if (lv.some((li) => li >= 0)) h += card('roof', 'Stogo planas', 'Nuolydžiai, kraigas, slėniai, stoglangiai');
         lv.forEach((li) => { h += card(li, N.levelName(li), 'Sienų sluoksniai, angos, matmenys'); });
         h += card('found', 'Pamatų planas', (N.FOUNDATIONS || {})[p.exterior.foundation] || 'Pamatai su ašimis');
+        if (N.OpenSched && N.OpenSched.marks(p).types.length) { const M = N.OpenSched.marks(p); h += card('wsched', 'Langų ir durų žiniaraštis', `L ${M.win} vnt., D ${M.door} vnt. · žymenys plane`); } // P2D-08
         h += '</div>';
       }
       h += `<div class="note">DXF faile – pamatų, aukštų ir stogo planai, keturi fasadai, pjūviai, išklotinės ir mazgai (AutoCAD 2000 formatas; matmenys – tikri DIMENSION objektai, užpildai – HATCH; sluoksniai: sienos, užpildas, raštai, angos, matmenys, tekstas, baldai, fasadai, pjūviai). Atidaromas AutoCAD, BricsCAD, LibreCAD ir kitose programose.</div>`;
@@ -211,7 +212,7 @@
         if (us.length) return ['sect', us.find((s) => s.name === this.sec) || us[0]];
         const st = this.state(p); return ['sect', Object.assign({ name: this.sec }, st[this.sec])];
       }
-      if (this.lvl === 'roof' || this.lvl === 'found') return [this.lvl, 0];
+      if (this.lvl === 'roof' || this.lvl === 'found' || this.lvl === 'wsched') return [this.lvl, 0];
       return ['plan', this.lvl];
     },
 
@@ -285,7 +286,7 @@
       if ('close' in d) return this.close();
       if (d.tab) { this.tab = d.tab; this.zoom = 1; return this.render(); }
       if (d.side) { this.side = d.side; this.zoom = 1; return this.render(); }
-      if (d.lvl != null && d.lvl !== '') { this.lvl = d.lvl === 'roof' || d.lvl === 'found' ? d.lvl : +d.lvl; this.zoom = 1; return this.render(); }
+      if (d.lvl != null && d.lvl !== '') { this.lvl = d.lvl === 'roof' || d.lvl === 'found' || d.lvl === 'wsched' ? d.lvl : +d.lvl; this.zoom = 1; return this.render(); }
       if (d.sec) { this.sec = d.sec; return this.render(); }
       if (d.usec) { this.sec = d.usec; this.zoom = 1; return this.render(); }
       if (d.room) { this.room = d.room; this.zoom = 1; return this.render(); }

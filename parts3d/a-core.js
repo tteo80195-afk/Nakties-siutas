@@ -35,10 +35,27 @@
   const ROUGH = { wood: 0.55, woodfine: 0.6, herring: 0.55, tile: 0.3, concrete: 0.85, plaster: 0.95, brick: 0.9, sidingH: 0.8, sidingV: 0.8, rooftile: 0.7, seam: 0.4, grass: 1, paving: 0.9, gravel: 1, deck: 0.75, marble: 0.18, carpet: 1, water: 0.05, panel: 0.85, stone: 0.9, block: 0.95 };
   const BUMP = { brick: 2, rooftile: 3, stone: 2.5, paving: 2, sidingH: 1.5, sidingV: 1.5, deck: 1.5, seam: 1.5, tile: 0.8, gravel: 2, block: 1.2, grass: 1.5 };
 
+  /** Plytelės matmenys cm [išilgai u, išilgai v] (REN-04): iš katalogo pavadinimo („60×120“, „7,5×15“) arba mat.tileWH,
+      kitaip kvadratas mat.tile. Tik plytelėms ('tile', 'marble'); kitiems – null. */
+  function tileDims(mat) {
+    if (!mat || (mat.tex !== 'tile' && mat.tex !== 'marble')) return null;
+    if (mat.tileWH) return mat.tileWH.slice(0, 2).map(Number);
+    const m = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || '');
+    if (m) return [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))];
+    const t = mat.tile || 60;
+    return [t, t];
+  }
+  /** Tekstūros rakto dalis plytelės dydžiui: „60x120“ (stačiakampė) arba mat.tile. */
+  function tileKey(mat) { const d = tileDims(mat); return d ? (d[0] === d[1] ? String(d[0]) : d[0] + 'x' + d[1]) : String(mat.tile || ''); }
+  /** Plytelių skaičius tekstūroje [u, v]: n išilgai trumpesnės kraštinės, pasaulio dydis apytiksliai kvadratas. */
+  function tileGrid(d, n) {
+    const a = Math.min(d[0], d[1]);
+    return [Math.max(1, Math.round((n * a) / d[0])), Math.max(1, Math.round((n * a) / d[1]))];
+  }
   function texWorldSize(mat) {
     const tex = mat.tex;
-    if (tex === 'tile') return (4 * (mat.tile || 60)) / 100;
-    if (tex === 'marble') return (2 * (mat.tile || 60)) / 100;
+    const td = tileDims(mat);
+    if (td) { const g = tileGrid(td, tex === 'marble' ? 2 : 4); return [(g[0] * td[0]) / 100, (g[1] * td[1]) / 100]; }
     if (tex === 'brick') return mat.tile ? (4 * mat.tile) / 100 : 1.0;
     return TEX_SIZE[tex] || 1;
   }
@@ -108,25 +125,26 @@
         break;
       }
       case 'tile': case 'marble': {
-        const n = mat.tex === 'marble' ? 2 : 4, s = S / n;
+        const gr = tileGrid(tileDims(mat), mat.tex === 'marble' ? 2 : 4), nu = gr[0], nv = gr[1], s = S / nu, sv = S / nv;
         const grout = lum(col) > 0.45 ? shade(col, -0.18) : shade(col, 0.35);
-        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
           fill(shade(col, (r() - 0.5) * 0.06));
-          ctx.fillRect(i * s, j * s, s, s);
+          ctx.fillRect(i * s, j * sv, s, sv);
           if (mat.tex === 'marble') {
             ctx.strokeStyle = 'rgba(90,90,95,0.28)';
             for (let v = 0; v < 5; v++) {
               ctx.lineWidth = 0.5 + r() * 1.8;
               ctx.beginPath();
-              let x = i * s + r() * s, y = j * s;
+              let x = i * s + r() * s, y = j * sv;
               ctx.moveTo(x, y);
-              for (let k = 0; k < 10; k++) { x += (r() - 0.4) * s * 0.25; y += s * 0.1; ctx.lineTo(x, y); }
+              for (let k = 0; k < 10; k++) { x += (r() - 0.4) * s * 0.25; y += sv * 0.1; ctx.lineTo(x, y); }
               ctx.stroke();
             }
           } else noise(80, 0.05, 3);
         }
         fill(grout);
-        for (let i = 0; i <= n; i++) { ctx.fillRect(i * s - 1.5, 0, 3, S); ctx.fillRect(0, i * s - 1.5, S, 3); }
+        for (let i = 0; i <= nu; i++) ctx.fillRect(i * s - 1.5, 0, 3, S);
+        for (let i = 0; i <= nv; i++) ctx.fillRect(0, i * sv - 1.5, S, 3);
         break;
       }
       case 'brick': case 'block': {
@@ -299,7 +317,7 @@
   }
 
   function getTexture(mat) {
-    const key = mat.tex + '|' + mat.color + '|' + (mat.tile || '') + '|' + (mat.group === 'wall' ? mat.id : '');
+    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + '|' + (mat.group === 'wall' ? mat.id : '');
     if (TEX_CACHE.has(key)) return TEX_CACHE.get(key);
     const pb = typeof pbrSet === 'function' && !(mat.group === 'wall' && mat.tex === 'panel') ? pbrSet(mat) : null; // a-pbr.js
     if (pb) { TEX_CACHE.set(key, pb.map); return pb.map; }
@@ -312,7 +330,7 @@
     t.colorSpace = T.SRGBColorSpace;
     t.anisotropy = 8;
     const ws = texWorldSize(mat);
-    t.repeat.set(1 / ws, 1 / ws);
+    if (Array.isArray(ws)) t.repeat.set(1 / ws[0], 1 / ws[1]); else t.repeat.set(1 / ws, 1 / ws);
     TEX_CACHE.set(key, t);
     return t;
   }

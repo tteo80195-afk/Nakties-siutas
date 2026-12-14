@@ -1,0 +1,145 @@
+{
+ "id": "industrinis",
+ "name": "Industrinis",
+ "note": "Betonas, plyta, juodas metalas, oda ir tamsus riešutas.",
+ "palette": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-003"
+  },
+  {
+   "role": "Betonas",
+   "id": "KAT-GRD-041"
+  },
+  {
+   "role": "Plyta",
+   "id": "KAT-SNA-034"
+  },
+  {
+   "role": "Oda",
+   "id": "KAT-SVE-055"
+  },
+  {
+   "role": "Metalas",
+   "id": "KAT-DEK-006"
+  },
+  {
+   "role": "Riešutas",
+   "id": "KAT-VAL-008"
+  }
+ ],
+ "walls": "KAT-SNA-003",
+ "accent": {
+  "id": "KAT-SNA-034",
+  "qty": 10
+ },
+ "accentBedroom": null,
+ "floor": "KAT-GRD-041",
+ "floorNight": "KAT-GRD-010",
+ "door": "KAT-DUR-011",
+ "handle": "KAT-DUR-023",
+ "skirting": "KAT-DUR-022",
+ "textile": [
+  {
+   "id": "KAT-DEK-004"
+  },
+  {
+   "id": "KAT-DEK-006"
+  }
+ ],
+ "living": [
+  {
+   "id": "KAT-SVE-055"
+  },
+  {
+   "id": "KAT-SVE-023"
+  },
+  {
+   "id": "KAT-SVE-036"
+  },
+  {
+   "id": "KAT-SVE-045"
+  },
+  {
+   "id": "KAT-SVE-059"
+  },
+  {
+   "id": "KAT-DEK-011"
+  },
+  {
+   "id": "KAT-SVS-023"
+  },
+  {
+   "id": "KAT-SVS-012"
+  }
+ ],
+ "dining": [
+  {
+   "id": "KAT-VAL-008"
+  },
+  {
+   "id": "KAT-VAL-035",
+   "qty": 6
+  },
+  {
+   "id": "KAT-SVS-006"
+  }
+ ],
+ "bedroom": [
+  {
+   "id": "KAT-MIE-008"
+  },
+  {
+   "id": "KAT-MIE-014"
+  },
+  {
+   "id": "KAT-MIE-018",
+   "qty": 2
+  },
+  {
+   "id": "KAT-MIE-030"
+  },
+  {
+   "id": "KAT-SVS-002"
+  },
+  {
+   "id": "KAT-SVS-010",
+   "qty": 2
+  }
+ ],
+ "kitchen": {
+  "fronts": [
+   {
+    "id": "KAT-VIR-070",
+    "qty": 3.6
+   }
+  ],
+  "worktop": "KAT-VIR-032",
+  "splash": "KAT-SNA-025",
+  "led": "KAT-SVS-016"
+ },
+ "bath": {
+  "walls": "KAT-SNA-020",
+  "floor": "KAT-GRD-040",
+  "items": [
+   {
+    "id": "KAT-VON-012"
+   },
+   {
+    "id": "KAT-VON-007"
+   },
+   {
+    "id": "KAT-VON-034"
+   },
+   {
+    "id": "KAT-VON-030"
+   },
+   {
+    "id": "KAT-VON-041"
+   },
+   {
+    "id": "KAT-SVS-018"
+   }
+  ]
+ }
+}

@@ -400,7 +400,8 @@
     undo() { if (!this.u.length) return null; this.r.push(this.last); this.last = this.u.pop(); return JSON.parse(this.last); }
     redo() { if (!this.r.length) return null; this.u.push(this.last); this.last = this.r.pop(); return JSON.parse(this.last); }
   };
-  function strip(p) { const { _rev, updated, sim, ...rest } = p; return rest; }
+  // sim ir rfi (GRK-16 pastabos) – ne modelio dalis: atšaukimas jų nekeičia
+  function strip(p) { const { _rev, updated, sim, rfi, ...rest } = p; return rest; }
 
   /** Projekto migracija / taisymas įkeliant. */
   N.normalize = (p) => {

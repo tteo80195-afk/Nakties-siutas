@@ -1,6 +1,6 @@
 # Pjūviai ir fasadai: laiptų pjūvis, angų grandinės, mazgas „Stogas–lubos“
 
-Sugeneruota: 2026-12-14 05:25 · `node tests/pjuviai-fasadai-mazgai.js` · visi 29 šablonai.
+Sugeneruota: 2026-12-14 06:35 · `node tests/pjuviai-fasadai-mazgai.js` · visi 29 šablonai.
 
 **Rezultatas: laiptų pjūviai 13/13, fasadų angų grandinės 116/116, M-6 5/5, konsolės klaidų 0.**
 
@@ -10,25 +10,25 @@ Pjūvis išilgai laiptų žygio (tiesių – per vidurį, L / U – per pirmą m
 
 | Šablonas | Laiptai | Lapas | Pakopų | h × b, cm | 2h + b | Turėklas, mm | Prošvaisa, mm | = N.stairGeom |
 |---|---|---|---|---|---|---|---|---|
-| barn-15 | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 2690 | taip |
-| mansarda-130 | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 2690 | taip |
-| klasika-mansarda | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 2690 | taip |
-| kubas-160 | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 2990 | taip |
-| dviaukstis-terasa | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 2990 | taip |
-| miesto-3 | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 2990 | taip |
-| dvibutis | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 2890 | taip |
-| vila-220 | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 3090 | taip |
-| dviaukstis-180 | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 2990 | taip |
-| kompaktiskas-110 | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 2890 | taip |
-| su-kabinetu-garazu | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 2990 | taip |
-| pusantro-160 | straight | Pjūvis A–A | 16 | 19,4 × 25,3 | 64,1 | 900 | 2690 | taip |
-| dviaukstis-180 (L laiptai) | L | Laiptų pjūvis L–L | 17 | 18,2 × 25,3 | 61,8 | 900 | 3350 | taip |
+| barn-15 | straight | Pjūvis A–A | 18 | 17,2 × 27,6 | 62,1 | 900 | 2670 | taip |
+| mansarda-130 | straight | Pjūvis A–A | 18 | 17,2 × 27,6 | 62,1 | 900 | 2670 | taip |
+| klasika-mansarda | straight | Pjūvis A–A | 17 | 18,2 × 25 | 61,5 | 900 | 2680 | taip |
+| kubas-160 | straight | Pjūvis A–A | 17 | 18,2 × 25 | 61,5 | 900 | 2980 | taip |
+| dviaukstis-terasa | straight | Pjūvis A–A | 18 | 17,2 × 27,6 | 62,1 | 900 | 2970 | taip |
+| miesto-3 | U | Pjūvis A–A | 19 | 16,3 × 28,2 | 60,9 | 900 | 4110 | taip |
+| dvibutis | straight | Pjūvis A–A | 18 | 17,2 × 27,6 | 62,1 | 900 | 2870 | taip |
+| vila-220 | straight | Pjūvis A–A | 18 | 17,2 × 27,6 | 62,1 | 900 | 3070 | taip |
+| dviaukstis-180 | straight | Pjūvis A–A | 18 | 17,2 × 27,6 | 62,1 | 900 | 2970 | taip |
+| kompaktiskas-110 | straight | Pjūvis A–A | 17 | 18,2 × 25 | 61,5 | 900 | 2880 | taip |
+| su-kabinetu-garazu | straight | Pjūvis A–A | 17 | 18,2 × 25 | 61,5 | 900 | 2980 | taip |
+| pusantro-160 | straight | Pjūvis A–A | 18 | 17,2 × 27,6 | 62,1 | 900 | 2670 | taip |
+| dviaukstis-180 (L laiptai) | L | Laiptų pjūvis L–L | 19 | 16,3 × 27,6 | 60,3 | 900 | 3290 | taip |
 
 ## 2. Fasadų angų grandinės
 
 Apačioje – žemiausio aukšto angų grandinė (jei tekstai netelpa – mažesnis šriftas, grandinė nebepraleidžiama), viršuje – kiekvieno aukštesnio aukšto angų eilutė, kairėje – vertikali palangių ir sąramų grandinė (kartu su grindų lygiais ir žeme). Tikrinama, kad kiekvienos matomos angos kraštai būtų jos aukšto grandinėje (±1,5 cm), o palangė ir sąrama – vertikalioje (±6 cm, artimesnės žymos sujungiamos).
 
-Fasadų: 116, angų: 378, be klaidų: 116.
+Fasadų: 116, angų: 381, be klaidų: 116.
 
 | Šablonas | Fasadas | Angų | Horizontalių eilučių | Vertikalios žymos | Trūksta (horiz. / vert.) |
 |---|---|---|---|---|---|

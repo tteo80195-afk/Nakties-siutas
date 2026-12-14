@@ -2297,7 +2297,7 @@
       // vienas plano simbolis = vienas sąmatos vienetas (anksčiau ×3 / ×4 blokas buvo skaičiuojamas kaip kelios rozetės)
       if ((q.n || 1) === 1) s1++;
       else if (q.n === 2) s2++;
-      else put(['ELE-02', 0.75 * q.n, 1, `Rozečių blokai po ${q.n} lizdus`]);
+      else put(['ELE-02', 0.75 * q.n, 1, `Rozetės: blokai po ${q.n} lizdus`]);
     });
     uLi.forEach((c) => put(['ELE-04', c.mult || 1, 1, (c.mult || 1) === 1 ? 'Šviestuvai' : 'Šviestuvai: ' + c.name.toLowerCase(), 'interior']));
     const sw = E.filter((q) => SWT.has(q.t)).length + uW;

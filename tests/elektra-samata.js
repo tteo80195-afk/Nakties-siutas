@@ -25,7 +25,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       if (pr) return q.t === 'strip' ? null : pr[3];
       if (q.t !== 'socket') return null;
       const n = q.n || 1;
-      return n === 1 ? 'Rozetės viengubos' : n === 2 ? 'Rozetės dvigubos' : `Rozečių blokai po ${n} lizdus`;
+      return n === 1 ? 'Rozetės viengubos' : n === 2 ? 'Rozetės dvigubos' : `Rozetės: blokai po ${n} lizdus`;
     };
     const check = (p, tag) => {
       const d = E.forEstimate(p), Q = E.quantities(p);
@@ -39,7 +39,13 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       const stripL = (d.elec || []).filter((q) => q.t === 'strip').reduce((s, q) => s + Math.max(0.5, (q.len || 300) / 100), 0);
       const stripE = Q.lines.filter((l) => l.id === 'ELE-51').reduce((s, l) => s + l.qty, 0);
       if (Math.abs(stripL - stripE) > 0.11) bad.push(`LED juostos: plane ${stripL.toFixed(1)} m, sąmatoje ${stripE} m`);
-      return { tag, keys: keys.length, sock: (plan['Rozetės viengubos'] || 0) + (plan['Rozetės dvigubos'] || 0), bad };
+      // tai, ką mato vartotojas: pilna sąmata (N.estimate) – visos rozečių eilutės kartu = rozečių simbolių plane (SCN-09)
+      p._rev = (p._rev || 0) + 1;
+      const S = N.estimate(p);
+      const sockPlan = (d.elec || []).filter((q) => q.t === 'socket').length + p.items.filter((it) => (N.ITEMS[it.cat] || {}).price === 'ELE-02').length;
+      const sockEst = S.lines.filter((l) => /^Rozet/i.test(l.name)).reduce((s, l) => s + l.qty, 0);
+      if (sockPlan !== sockEst) bad.push(`N.estimate rozetės: plane ${sockPlan}, sąmatoje ${sockEst}`);
+      return { tag, keys: keys.length, sock: sockPlan, bad };
     };
     const out = [];
     N.TEMPLATES.filter((t) => !only || only.includes(t.id)).forEach((t) => {

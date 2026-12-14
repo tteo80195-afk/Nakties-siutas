@@ -32,9 +32,9 @@
    {
     "system": "frame",
     "m": 0,
-    "first": 38,
-    "med": 50,
-    "max": 65,
+    "first": 17,
+    "med": 20,
+    "max": 40,
     "p50": 306,
     "p90": 337,
     "c50": 184679,
@@ -44,9 +44,9 @@
    {
     "system": "frame",
     "m": 3,
-    "first": 26,
-    "med": 48,
-    "max": 69,
+    "first": 16,
+    "med": 22,
+    "max": 29,
     "p50": 232,
     "p90": 262,
     "c50": 183944,
@@ -56,9 +56,9 @@
    {
     "system": "frame",
     "m": 6,
-    "first": 26,
-    "med": 38,
-    "max": 47,
+    "first": 16,
+    "med": 22,
+    "max": 28,
     "p50": 234,
     "p90": 300,
     "c50": 186402,
@@ -68,9 +68,9 @@
    {
     "system": "frame",
     "m": 10,
-    "first": 36,
-    "med": 39,
-    "max": 49,
+    "first": 18,
+    "med": 27,
+    "max": 45,
     "p50": 368,
     "p90": 401,
     "c50": 185284,
@@ -80,9 +80,9 @@
    {
     "system": "masonry",
     "m": 0,
-    "first": 19,
-    "med": 32,
-    "max": 91,
+    "first": 20,
+    "med": 48,
+    "max": 55,
     "p50": 403,
     "p90": 433,
     "c50": 188383,
@@ -93,8 +93,8 @@
     "system": "masonry",
     "m": 3,
     "first": 31,
-    "med": 35,
-    "max": 54,
+    "med": 38,
+    "max": 53,
     "p50": 330,
     "p90": 366,
     "c50": 188174,
@@ -104,9 +104,9 @@
    {
     "system": "masonry",
     "m": 6,
-    "first": 14,
-    "med": 35,
-    "max": 42,
+    "first": 15,
+    "med": 23,
+    "max": 40,
     "p50": 350,
     "p90": 385,
     "c50": 189438,
@@ -116,9 +116,9 @@
    {
     "system": "masonry",
     "m": 10,
-    "first": 19,
+    "first": 14,
     "med": 22,
-    "max": 36,
+    "max": 29,
     "p50": 465,
     "p90": 499,
     "c50": 189014,
@@ -206,18 +206,18 @@
   "client": true,
   "old91": false,
   "todo": false,
-  "prl": 38
+  "prl": 44
  },
  "wait": {
   "permit": "permit",
   "cold": "cold",
-  "txt": "Laukiama šilumos: šlapieji darbai galimi, kai dienos vidurkis ≥ +5 °C („Juostiniai pamatai ir cokolis“ – nuo 2027 m. balandžio 6 d.).Įjungti žiemos priemonesPraleisti laukimą",
+  "txt": "Laukiama šilumos: šlapieji darbai galimi, kai dienos vidurkis ≥ +5 °C („Juostiniai pamatai ir cokolis“ – nuo 2027 m. balandžio 1 d.).Įjungti žiemos priemonesPraleisti laukimą",
   "btn": true,
-  "before": 81,
-  "after": 13,
+  "before": 78,
+  "after": 18,
   "winterOn": true,
-  "perSec": 1.0001999999955302,
-  "skip": null
+  "perSec": 1.0024999999999995,
+  "skip": 3.0196000000000947
  },
  "dCost": "≈ 10,6 mėn.",
  "ui": {
@@ -225,9 +225,9 @@
    "mc": true,
    "p50": "2028 vas. 8 d.",
    "p90": "2028 kov. 9 d.",
-   "ms": 28.8,
+   "ms": 15,
    "mits": 12,
-   "prl": 38,
+   "prl": 44,
    "gantt": true,
    "cash": true,
    "screed": 5
@@ -241,30 +241,30 @@
   },
   "run1": {
    "model": 2,
-   "day": 56.43630000005663,
+   "day": 51.849899999997355,
    "speed": 20,
    "st": "running",
    "locked": true,
-   "clock": "48 diena"
+   "clock": "50 diena"
   },
   "fin": {
    "st": "done",
    "ticks": 0,
-   "day": 255,
-   "total": 255,
-   "spent": 188529,
-   "log": 10,
+   "day": 232,
+   "total": 232,
+   "spent": 187133,
+   "log": 6,
    "paid": 13,
    "n": 13,
    "h2": "Namas pastatytas",
    "locked": false,
-   "wallet": 811471,
-   "cost": 188530
+   "wallet": 812867,
+   "cost": 187133
   },
   "leg": {
    "st": "done",
    "html": true,
-   "ticks": 1162
+   "ticks": 1192
   }
  }
 }

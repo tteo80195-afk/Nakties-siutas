@@ -1,0 +1,202 @@
+{
+  "id": "lt-uzsakymai",
+  "version": 1,
+  "title": "Užsakymai tiekėjams: prekių grupės, pakuotės, pristatymas",
+  "checkedAt": "2026-12-14",
+  "deliveryBeforeWorkdays": {
+    "value": 3,
+    "source": "užduotis GRK-12 (keičiama reikšmė)"
+  },
+  "groups": [
+    {
+      "id": "betonas",
+      "name": "Betonas, armatūra, žemės darbai",
+      "prefixes": [
+        "PAM",
+        "PAR-04",
+        "PAR-06"
+      ]
+    },
+    {
+      "id": "muras",
+      "name": "Mūro ir sienų medžiagos",
+      "prefixes": [
+        "SIE",
+        "PER"
+      ]
+    },
+    {
+      "id": "stogas",
+      "name": "Stogo medžiagos",
+      "prefixes": [
+        "STK",
+        "STD",
+        "STO"
+      ]
+    },
+    {
+      "id": "siltinimas",
+      "name": "Šiltinimas ir fasadas",
+      "prefixes": [
+        "SIL",
+        "FAS"
+      ]
+    },
+    {
+      "id": "langai",
+      "name": "Langai ir lauko durys",
+      "prefixes": [
+        "LAN",
+        "GAR"
+      ]
+    },
+    {
+      "id": "durys",
+      "name": "Vidaus durys",
+      "prefixes": [
+        "DUR"
+      ],
+      "stagePick": "last"
+    },
+    {
+      "id": "grindys",
+      "name": "Grindys ir plytelės",
+      "prefixes": [
+        "GRI",
+        "PLY"
+      ],
+      "stagePick": "last"
+    },
+    {
+      "id": "apdaila",
+      "name": "Vidaus apdaila (tinkas, glaistas, dažai, lubos)",
+      "prefixes": [
+        "SAP",
+        "LUB"
+      ]
+    },
+    {
+      "id": "santechnika",
+      "name": "Santechnika ir hidroizoliacija",
+      "prefixes": [
+        "VON"
+      ],
+      "stagePick": "last"
+    },
+    {
+      "id": "inzinerija",
+      "name": "Šildymas, vėdinimas, vandentiekis",
+      "prefixes": [
+        "INZ"
+      ]
+    },
+    {
+      "id": "elektra",
+      "name": "Elektra ir apšvietimas",
+      "prefixes": [
+        "ELE"
+      ]
+    },
+    {
+      "id": "baldai",
+      "name": "Baldai ir įranga",
+      "prefixes": [
+        "BAL",
+        "VIR",
+        "LAI",
+        "KAT"
+      ],
+      "stagePick": "last"
+    },
+    {
+      "id": "aplinka",
+      "name": "Aplinka ir tvora",
+      "prefixes": [
+        "APL",
+        "TVO"
+      ]
+    },
+    {
+      "id": "kita",
+      "name": "Kitos medžiagos",
+      "prefixes": []
+    }
+  ],
+  "packs": {
+    "GRI-03": {
+      "size": 2.2,
+      "unit": "m²",
+      "name": "pakuotė",
+      "source": "TODO-patikrinti"
+    },
+    "GRI-04": {
+      "size": 2.0,
+      "unit": "m²",
+      "name": "pakuotė",
+      "source": "TODO-patikrinti"
+    },
+    "GRI-05": {
+      "size": 1.9,
+      "unit": "m²",
+      "name": "pakuotė",
+      "source": "TODO-patikrinti"
+    },
+    "GRI-06": {
+      "size": 1.5,
+      "unit": "m²",
+      "name": "pakuotė",
+      "source": "TODO-patikrinti"
+    },
+    "GRI-07": {
+      "size": 1.44,
+      "unit": "m²",
+      "name": "dėžė",
+      "source": "TODO-patikrinti"
+    },
+    "GRI-09": {
+      "size": 2.4,
+      "unit": "m",
+      "name": "juosta",
+      "source": "TODO-patikrinti"
+    },
+    "SIL-01": {
+      "size": 3.0,
+      "unit": "m²",
+      "name": "pakuotė",
+      "source": "TODO-patikrinti"
+    },
+    "SIL-02": {
+      "size": 2.4,
+      "unit": "m²",
+      "name": "pakuotė",
+      "source": "TODO-patikrinti"
+    },
+    "SIL-03": {
+      "size": 2.88,
+      "unit": "m²",
+      "name": "pakuotė",
+      "source": "TODO-patikrinti"
+    },
+    "SAP-01": {
+      "size": 3.0,
+      "unit": "m²",
+      "name": "maišas (30 kg)",
+      "source": "TODO-patikrinti"
+    },
+    "STK-04": {
+      "size": 75,
+      "unit": "m²",
+      "name": "ritinys",
+      "source": "TODO-patikrinti"
+    },
+    "VON-06": {
+      "size": 4.0,
+      "unit": "m²",
+      "name": "kibiras",
+      "source": "TODO-patikrinti"
+    }
+  },
+  "notes": [
+    "Pristatymo etapas: sąmatos eilutės etapas → grafiko etapas, kuriame ta medžiaga naudojama (estLines atitikmuo, kitaip stagePick: first – pirmas, last – paskutinis to sąmatos etapo darbas, pvz. grindų danga – vidaus apdailoje, ne tinkavime)."
+  ]
+}

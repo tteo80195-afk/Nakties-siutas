@@ -40,6 +40,7 @@
       <button data-m="dup">Kopijuoti šį projektą</button>
       <button data-m="versions">Versijų istorija</button>
       <button data-m="pro">Statybininko režimas</button>
+      <button data-m="rfi" title="Pastabos ir klausimai ant plano elementų, peržiūros nuoroda be paskyros, RFI sąrašas PDF ir CSV">Pastabos ir klausimai (RFI)</button>
       <hr>
       <button data-m="umodel">Įkelti savo 3D baldą (GLB, OBJ)</button>
       <button data-m="trace">Įkelti plano nuotrauką perpiešimui</button>
@@ -47,6 +48,8 @@
       <button data-m="pdf">Atsisiųsti PDF</button>
       <button data-m="pp" title="Projektiniai pasiūlymai pagal STR 1.04.04 8 priedą su kontroliniu sąrašu – juodraštis architektui">Statybos leidimo paketas (PP)</button>
       <button data-m="ppzip" title="Vienas ZIP: projektiniai pasiūlymai (PDF), DXF brėžiniai, IFC modelis, sąmata (Excel) ir README su kontroliniu sąrašu">Statybos leidimo paketas (ZIP)</button>
+      <button data-m="changes" title="Pakeitimas Nr. N: pasiūlyta → patvirtinta → įtraukta į brėžinius; revizijos ir debesėliai lapuose, pakeitimų nurodymas su Δ €">Pakeitimų žurnalas ir revizijos</button>
+      <button data-m="trades" title="Vienu paspaudimu – lapai, kiekiai ir prielaidos vienam rangovui (PDF + CSV)">Paketai rangovams pagal darbų rūšį</button>
       <button data-m="viewer3d">Atsisiųsti 3D peržiūrą (HTML)</button>
       <button data-m="glb">3D modelis (GLB – Blender, SketchUp, Twinmotion)</button>
       <button data-m="obj">3D modelis (OBJ)</button>
@@ -133,6 +136,8 @@
 <script src="js/engineering.js"></script>
 <script src="js/drawings.js"></script>
 <script src="js/details.js"></script>
+<script src="js/opening-sched.js"></script>
+<script src="js/changes.js"></script>
 <script src="js/dxf.js"></script>
 <script src="js/drawings-ui.js"></script>
 <script src="js/vmux.js"></script>
@@ -143,6 +148,7 @@
 <script src="js/generator.js"></script>
 <script src="js/quantities.js"></script>
 <script src="js/schedule-data.js"></script>
+<script src="js/grk-data.js"></script>
 <script src="js/schedule.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/pro.js"></script>
@@ -159,8 +165,12 @@
 <script src="js/pdf-pp.js"></script>
 <script src="js/pdf-preview.js"></script>
 <script src="js/permit-zip.js"></script>
+<script src="js/trades.js"></script>
 <script src="js/app.js"></script>
+<script src="js/qbasis.js"></script>
 <script src="js/simui.js"></script>
+<script src="js/grk.js"></script>
+<script src="js/rfi.js"></script>
 <script src="js/siteui.js"></script>
 <script src="js/seclines.js"></script>
 <script src="js/siteplan.js"></script>
@@ -179,5 +189,9 @@
 <script src="js/glossary.js"></script>
 <script src="js/tplfix-data.js"></script>
 <script src="js/tplfix.js"></script>
+<script src="js/ntr.js"></script>
+<script src="js/sklypo-lapas.js"></script>
+<script src="js/style-data.js"></script>
+<script src="js/style-packs.js"></script>
 </body>
 </html>

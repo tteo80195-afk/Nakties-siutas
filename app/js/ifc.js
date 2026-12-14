@@ -231,7 +231,7 @@
       const r = build(app.p);
       await app.saveBlob(new Blob([r.text], { type: 'application/x-step' }), app.fileBase() + '.ifc');
       const s = r.stats;
-      app.toast(`IFC atsisiųstas: ${s.walls} sienos, ${s.windows} langai, ${s.doors} durys, ${s.spaces} patalpos${s.roof ? ', ' + s.roof + ' stogo šlaitai' : ''}.`);
+      app.toast(`IFC atsisiųstas: ${N.nplural(s.walls, 'siena', 'sienos', 'sienų')}, ${N.nplural(s.windows, 'langas', 'langai', 'langų')}, ${N.nplural(s.doors, 'durys', 'durys', 'durų')}, ${N.nplural(s.spaces, 'patalpa', 'patalpos', 'patalpų')}${s.roof ? ', ' + N.nplural(s.roof, 'stogo šlaitas', 'stogo šlaitai', 'stogo šlaitų') : ''}.`);
     },
   };
 })();

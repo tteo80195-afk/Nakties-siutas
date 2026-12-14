@@ -25,7 +25,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   const fails = [];
   const [w0, h0] = opts[0].split('x').map(Number);
   if (Math.abs(w0 / h0 - asp) / asp > 0.01) fails.push(`dydžio proporcijos ${w0}×${h0} ≠ 3D lango ${asp.toFixed(3)}`);
-  if (gap > 2500) fails.push(`langas sustingo ${Math.round(gap)} ms`);
+  if (gap > 1200) fails.push(`langas sustingo ${Math.round(gap)} ms`);
   if (!mtxt.every((t) => /apie .+ šiame kompiuteryje/.test(t))) fails.push('trukmė ne iš išmatuotos spartos: ' + mtxt.join(' | '));
   if (mtxt.some((t) => /1–3 min|apie 20 s\)/.test(t))) fails.push('liko kietai įrašytas pažadas');
   await pg.selectOption('#d-q', opts[0]);

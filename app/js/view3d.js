@@ -35,10 +35,27 @@
   const ROUGH = { wood: 0.55, woodfine: 0.6, herring: 0.55, tile: 0.3, concrete: 0.85, plaster: 0.95, brick: 0.9, sidingH: 0.8, sidingV: 0.8, rooftile: 0.7, seam: 0.4, grass: 1, paving: 0.9, gravel: 1, deck: 0.75, marble: 0.18, carpet: 1, water: 0.05, panel: 0.85, stone: 0.9, block: 0.95 };
   const BUMP = { brick: 2, rooftile: 3, stone: 2.5, paving: 2, sidingH: 1.5, sidingV: 1.5, deck: 1.5, seam: 1.5, tile: 0.8, gravel: 2, block: 1.2, grass: 1.5 };
 
+  /** Plytelės matmenys cm [išilgai u, išilgai v] (REN-04): iš katalogo pavadinimo („60×120“, „7,5×15“) arba mat.tileWH,
+      kitaip kvadratas mat.tile. Tik plytelėms ('tile', 'marble'); kitiems – null. */
+  function tileDims(mat) {
+    if (!mat || (mat.tex !== 'tile' && mat.tex !== 'marble')) return null;
+    if (mat.tileWH) return mat.tileWH.slice(0, 2).map(Number);
+    const m = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || '');
+    if (m) return [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))];
+    const t = mat.tile || 60;
+    return [t, t];
+  }
+  /** Tekstūros rakto dalis plytelės dydžiui: „60x120“ (stačiakampė) arba mat.tile. */
+  function tileKey(mat) { const d = tileDims(mat); return d ? (d[0] === d[1] ? String(d[0]) : d[0] + 'x' + d[1]) : String(mat.tile || ''); }
+  /** Plytelių skaičius tekstūroje [u, v]: n išilgai trumpesnės kraštinės, pasaulio dydis apytiksliai kvadratas. */
+  function tileGrid(d, n) {
+    const a = Math.min(d[0], d[1]);
+    return [Math.max(1, Math.round((n * a) / d[0])), Math.max(1, Math.round((n * a) / d[1]))];
+  }
   function texWorldSize(mat) {
     const tex = mat.tex;
-    if (tex === 'tile') return (4 * (mat.tile || 60)) / 100;
-    if (tex === 'marble') return (2 * (mat.tile || 60)) / 100;
+    const td = tileDims(mat);
+    if (td) { const g = tileGrid(td, tex === 'marble' ? 2 : 4); return [(g[0] * td[0]) / 100, (g[1] * td[1]) / 100]; }
     if (tex === 'brick') return mat.tile ? (4 * mat.tile) / 100 : 1.0;
     return TEX_SIZE[tex] || 1;
   }
@@ -108,25 +125,26 @@
         break;
       }
       case 'tile': case 'marble': {
-        const n = mat.tex === 'marble' ? 2 : 4, s = S / n;
+        const gr = tileGrid(tileDims(mat), mat.tex === 'marble' ? 2 : 4), nu = gr[0], nv = gr[1], s = S / nu, sv = S / nv;
         const grout = lum(col) > 0.45 ? shade(col, -0.18) : shade(col, 0.35);
-        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
           fill(shade(col, (r() - 0.5) * 0.06));
-          ctx.fillRect(i * s, j * s, s, s);
+          ctx.fillRect(i * s, j * sv, s, sv);
           if (mat.tex === 'marble') {
             ctx.strokeStyle = 'rgba(90,90,95,0.28)';
             for (let v = 0; v < 5; v++) {
               ctx.lineWidth = 0.5 + r() * 1.8;
               ctx.beginPath();
-              let x = i * s + r() * s, y = j * s;
+              let x = i * s + r() * s, y = j * sv;
               ctx.moveTo(x, y);
-              for (let k = 0; k < 10; k++) { x += (r() - 0.4) * s * 0.25; y += s * 0.1; ctx.lineTo(x, y); }
+              for (let k = 0; k < 10; k++) { x += (r() - 0.4) * s * 0.25; y += sv * 0.1; ctx.lineTo(x, y); }
               ctx.stroke();
             }
           } else noise(80, 0.05, 3);
         }
         fill(grout);
-        for (let i = 0; i <= n; i++) { ctx.fillRect(i * s - 1.5, 0, 3, S); ctx.fillRect(0, i * s - 1.5, S, 3); }
+        for (let i = 0; i <= nu; i++) ctx.fillRect(i * s - 1.5, 0, 3, S);
+        for (let i = 0; i <= nv; i++) ctx.fillRect(0, i * sv - 1.5, S, 3);
         break;
       }
       case 'brick': case 'block': {
@@ -299,7 +317,7 @@
   }
 
   function getTexture(mat) {
-    const key = mat.tex + '|' + mat.color + '|' + (mat.tile || '') + '|' + (mat.group === 'wall' ? mat.id : '');
+    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + '|' + (mat.group === 'wall' ? mat.id : '');
     if (TEX_CACHE.has(key)) return TEX_CACHE.get(key);
     const pb = typeof pbrSet === 'function' && !(mat.group === 'wall' && mat.tex === 'panel') ? pbrSet(mat) : null; // a-pbr.js
     if (pb) { TEX_CACHE.set(key, pb.map); return pb.map; }
@@ -312,7 +330,7 @@
     t.colorSpace = T.SRGBColorSpace;
     t.anisotropy = 8;
     const ws = texWorldSize(mat);
-    t.repeat.set(1 / ws, 1 / ws);
+    if (Array.isArray(ws)) t.repeat.set(1 / ws[0], 1 / ws[1]); else t.repeat.set(1 / ws, 1 / ws);
     TEX_CACHE.set(key, t);
     return t;
   }
@@ -594,16 +612,18 @@
       };
     },
     tiles(spec) {
-      const { n, groutMM, tileMM, marble, seed } = spec;
+      // n, tileMM – skaičius arba [u, v] (stačiakampės plytelės, pvz. 60×120 – REN-04)
+      const { groutMM, marble, seed } = spec;
+      const [nu, nv] = [].concat(spec.n, spec.n), [tw, th] = [].concat(spec.tileMM, spec.tileMM);
       return (u, v, o, S) => {
-        const cu = u * n, cv = v * n, iu = Math.floor(cu), iv = Math.floor(cv);
+        const cu = u * nu, cv = v * nv, iu = Math.floor(cu), iv = Math.floor(cv);
         const fu = cu - iu, fv = cv - iv;
-        const pxmm = (tileMM * n) / S;
-        const d = Math.min(fu, 1 - fu, fv, 1 - fv) * tileMM; // mm iki plytelės krašto
+        const pxmm = Math.max(tw * nu, th * nv) / S;
+        const d = Math.min(Math.min(fu, 1 - fu) * tw, Math.min(fv, 1 - fv) * th); // mm iki plytelės krašto
         const g = groutMM / 2;
         const body = sstep(g, g + Math.max(0.8, pxmm * 1.2), d);
         const bev = sstep(g, g + 1.5 + pxmm, d);
-        const tid = ph2(iu % n, iv % n, seed);
+        const tid = ph2(iu % nu, iv % nv, seed);
         o.m = 1 + (tid - 0.5) * (marble ? 0.04 : 0.05) + (pn(u * 96, v * 96, 96, 96, seed + 2) - 0.5) * 0.025;
         o.hs = 0; o.r = 0;
         if (marble) {
@@ -779,8 +799,11 @@
       case 'deck': return { gen: 'planks', world: 1.4, S: 512, depth: 2.2, rough: 0.72, rows: 10, minParts: 1, maxParts: 1, gapPx: 3, groove: true, strength: 1.4 };
       case 'woodfine': return { gen: 'woodfine', world: 0.8, S: 512, depth: 0.25, rough: 0.5 };
       case 'herring': return { gen: 'herring', world: 1.2, S: 1024, depth: 0.5, rough: 0.5 };
-      case 'tile': return { gen: 'tiles', world: (4 * tileCm) / 100, S: 512, depth: 1.6, rough: 0.28, n: 4, groutMM: 3, tileMM: tileCm * 10 };
-      case 'marble': return { gen: 'tiles', world: (2 * tileCm) / 100, S: 1024, depth: 1.2, rough: 0.14, n: 2, groutMM: 2, tileMM: tileCm * 10, marble: true };
+      case 'tile': case 'marble': {
+        // tikras plytelės dydis (REN-04): 60×120 → 4×2 plytelių tekstūroje, 2,4 × 2,4 m
+        const td = tileDims(mat), mb = t === 'marble', g = tileGrid(td, mb ? 2 : 4);
+        return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: mb ? 1024 : 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.28, n: g, groutMM: mb ? 2 : 3, tileMM: [td[0] * 10, td[1] * 10], marble: mb };
+      }
       case 'brick': return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
       case 'plaster': return { gen: 'plaster', world: 1.0, S: 512, depth: 0.7, rough: 0.92 };
@@ -818,6 +841,7 @@
   function pbrQueue(job) { PBR_Q.push(job); if (!pbrTimer) pbrTimer = setTimeout(pbrPump, 0); }
   function pbrFlush() { while (PBR_Q.length) { const j = PBR_Q.shift(); while (!j.step(Infinity)); } }
   function pbrSwap(t, canvas) {
+    if (t.userData.scan) return; // jau pakeista skenuota tekstūra (a-scan.js) – procedūrinė nebereikalinga
     t.image = canvas;
     t.dispose(); // kitas dydis – GPU tekstūra kuriama iš naujo
     t.needsUpdate = true;
@@ -1025,7 +1049,7 @@
     el.textContent = tr + ' ' + Math.round(x * 100) + ' %';
   }
   function pbrField(mat, sp) {
-    const key = mat.tex + '|' + (mat.tile || '');
+    const key = mat.tex + '|' + tileKey(mat);
     if (PBR_FIELDS.has(key)) return PBR_FIELDS.get(key);
     const S = sp.S, n = S * S;
     const spec = Object.assign({ seed: hashStr('pbr' + key) % 100000 }, sp);
@@ -1037,11 +1061,11 @@
       t.wrapS = t.wrapT = T.RepeatWrapping;
       t.colorSpace = T.NoColorSpace;
       t.anisotropy = 8;
-      t.repeat.set(1 / sp.world, 1 / sp.world);
+      t.repeat.set(1 / sp.world, 1 / (sp.worldV || sp.world));
       return t;
     };
     const r0 = Math.round(Math.min(1, Math.max(0.03, sp.rough)) * 255);
-    const f = { S, m, k, hs, normal: mk(pbrPlaceholder('rgb(128,128,255)')), rough: mk(pbrPlaceholder(`rgb(${r0},${r0},${r0})`)), world: sp.world, ready: false };
+    const f = { S, m, k, hs, normal: mk(pbrPlaceholder('rgb(128,128,255)')), rough: mk(pbrPlaceholder(`rgb(${r0},${r0},${r0})`)), world: sp.world, worldV: sp.worldV || sp.world, ready: false };
     let phase = 0, y = 0, nc, nctx, nimg, nd, rc, rctx, rimg, rd;
     const pxmm = (sp.world * 1000) / S;
     const kk = sp.depth / pxmm / 2;
@@ -1112,15 +1136,15 @@
     if (N.View3D && N.View3D.noPBR) return null;
     const sp = pbrSpec(mat);
     if (!sp) return null;
-    const key = mat.tex + '|' + mat.color + '|' + (mat.tile || '');
+    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat);
     if (PBR_SETS.has(key)) return PBR_SETS.get(key);
     const f = pbrField(mat, sp);
     const map = new T.CanvasTexture(pbrPlaceholder(mat.color || '#999999'));
     map.wrapS = map.wrapT = T.RepeatWrapping;
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 8;
-    map.repeat.set(1 / f.world, 1 / f.world);
-    const set = { map, normalMap: f.normal, roughnessMap: f.rough };
+    map.repeat.set(1 / f.world, 1 / f.worldV);
+    const set = { map, normalMap: f.normal, roughnessMap: f.rough, mat };
     PBR_SETS.set(key, set);
     const job = {
       done: false,
@@ -1181,25 +1205,30 @@
     mat.customProgramCacheKey = () => 'fresnelGlass';
   }
   N.pbrSet = pbrSet;
-
   /* ================= Skenuotos PBR medžiagos (ambientCG, CC0 – docs/licencijos.md) – C1 =================
-     Pagrindiniams paviršiams (tinkas, betonas, plytos, čerpės, dailylentės, parketas, plytelės, trinkelės) vietoje procedūrinių
-     tekstūrų – nufotografuotos (skenuotos) albedo, normalių ir šiurkštumo tekstūros. Įkeliamos tik kuriant nuotrauką /
-     fotorealistinį vaizdą (arba N.View3D.scanPBR = true – ir 3D peržiūrai). Spalva lieka vartotojo pasirinkta: skenuota
-     tekstūra paverčiama santykine (atspalvių ir šviesumo svyravimai aplink vidurkį) ir padauginama iš medžiagos spalvos. */
+     Pagrindiniams paviršiams (tinkas, betonas, plytos, čerpės, skarda, dailylentės, parketas, plytelės, trinkelės) vietoje
+     procedūrinių tekstūrų – nufotografuotos (skenuotos) albedo, normalių ir šiurkštumo tekstūros. Įkeliamos tik kuriant
+     nuotrauką / fotorealistinį vaizdą ir 3D vaizde, kai įjungta „Aukšta kokybė“ (View3D.setHighQuality). Spalva lieka
+     vartotojo pasirinkta: skenuota tekstūra paverčiama santykine (atspalvių ir šviesumo svyravimai aplink vidurkį) ir
+     padauginama iš medžiagos spalvos. Mastelis – tikras (REN-04): plytelės sudedamos pagal katalogo dydį (60×120 → 600×1200 mm). */
   const SCAN_PBR = {
-    // tex → [ambientCG id, pasaulio dydis X, Y (m) arba funkcija(mat)]
+    // tex → [ambientCG id, pasaulio dydis X, Y (m)] arba [id, 'tiles'] (plytelės – pagal katalogo dydį, žr. scanTiles)
+    // dydžiai – ambientCG nurodyti tikri matmenys (kur nurodyti): Bricks105 240×120, Concrete034 110×55, WoodFloor051 180×180,
+    // PavingStones128 350×350, Grass004 140×140 cm
     plaster: ['Plaster001', 2.0, 2.0],
-    concrete: ['Concrete034', 1.1, 0.55],
+    concrete: ['Concrete034', 1.1, 0.55], // ambientCG: 110 × 55 cm
     brick: ['Bricks105', 2.4, 1.2],
-    rooftile: ['RoofingTiles014A', 1.5, 1.5], // ~30 cm čerpės, kaip procedūrinės (ambientCG nurodo 2,9 m, bet čerpės tada atrodė dvigubai per didelės)
+    rooftile: ['RoofingTiles014A', 2.9, 2.9], // ambientCG: 290 × 290 cm → čerpė ~22 × 29 cm (anksčiau 1,5 m atrodė tinkamai tik dėl rastro įkėlimo klaidos)
+    seam: ['CorrugatedSteel007A', 1.0, 1.0], // profiliuota skarda: 4 bangos tekstūroje → 25 cm žingsnis, bangos išilgai šlaito
     sidingH: ['WoodSiding008', 1.2, 1.2],
     sidingV: ['WoodSiding008', 1.2, 1.2, true],
-    wood: ['WoodFloor051', 1.8, 1.8],
-    tile: ['Tiles107', (m) => (8 * (m.tile || 30)) / 100],
+    wood: ['WoodFloor051', 1.8, 1.8], // ambientCG: 180 × 180 cm
+    tile: ['Tiles107', 'tiles'],
     paving: ['PavingStones128', 3.5, 3.5],
     grass: ['Grass004', 1.4, 1.4],
   };
+  // Tiles107: 1024 px, 8 × 8 plytelių po 128 px, siūlės ties k·128 (−2…+1 px) – plytelių paviršius imamas iš langelių vidaus
+  const SCAN_TILE_SRC = { cells: 8, pitch: 128, inset: 4, size: 120, groutRough: 133 };
   const SCAN_IMG = new Map(); // id → Promise<{color, normal, rough}>
   const SCAN_DONE = new WeakSet();
   let scanP = null;
@@ -1217,7 +1246,15 @@
         const mean = [0, 0, 0];
         for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) mean[k] += scanLin(d[i + k]);
         for (let k = 0; k < 3; k++) mean[k] /= d.length / 4;
-        return { color, normal, rough, mean };
+        // siūlių spalva plytelėms (Tiles107: siūlė ties x = 127…128 px)
+        let grout = null;
+        if (id === SCAN_PBR.tile[0]) {
+          const g = makeCanvas(4), gx = g.getContext('2d', { willReadFrequently: true });
+          gx.drawImage(color, SCAN_TILE_SRC.pitch - 1, 8, 2, 100, 0, 0, 4, 4);
+          const gd = gx.getImageData(0, 0, 4, 4).data;
+          grout = [0, 1, 2].map((k) => { let s = 0; for (let i = k; i < gd.length; i += 4) s += gd[i]; return Math.round(s / 16); });
+        }
+        return { color, normal, rough, mean, grout };
       }));
     }
     return SCAN_IMG.get(id);
@@ -1252,10 +1289,53 @@
     x.putImageData(img, 0, 0);
     return c;
   }
-  /** Pakeičia visų naudojamų medžiagų procedūrines tekstūras skenuotomis. Grąžina pakeistų rinkinių skaičių. */
+  /** Plytelių išdėstymas tikru dydžiu (REN-04): kiekviena plytelė – skenuoto langelio vidus, ištemptas iki plytelės dydžio,
+      siūlė groutMM pločio. Grąžina {color, normal, rough, mean, wx, wy} (drobės ir pasaulio dydis m). */
+  function scanTiles(a, mat) {
+    const td = tileDims(mat) || [60, 60], g = tileGrid(td, 4), groutMM = 3;
+    const wx = (g[0] * td[0]) / 100, wy = (g[1] * td[1]) / 100;
+    const CW = 1024, CH = Math.max(256, Math.min(2048, Math.round((CW * wy) / wx)));
+    const ppx = CW / (wx * 1000), ppy = CH / (wy * 1000); // px/mm
+    const S = SCAN_TILE_SRC, R = rng(hashStr('scanTiles' + td.join('x')));
+    const cells = [];
+    for (let i = 0; i < g[0] * g[1]; i++) cells.push([Math.floor(R() * S.cells), Math.floor(R() * S.cells)]);
+    const mk = (im, bg, bevel) => {
+      const c = makeCanvas(CW);
+      c.width = CW; c.height = CH;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.fillStyle = bg; x.fillRect(0, 0, CW, CH);
+      for (let j = 0, k = 0; j < g[1]; j++) for (let i = 0; i < g[0]; i++, k++) {
+        const x0 = (i * td[0] * 10 + groutMM / 2) * ppx, x1 = ((i + 1) * td[0] * 10 - groutMM / 2) * ppx;
+        const y0 = (j * td[1] * 10 + groutMM / 2) * ppy, y1 = ((j + 1) * td[1] * 10 - groutMM / 2) * ppy;
+        const [cx, cy] = cells[k];
+        x.drawImage(im, cx * S.pitch + S.inset, cy * S.pitch + S.inset, S.size, S.size, x0, y0, x1 - x0, y1 - y0);
+        if (bevel) {
+          // nuožulnūs plytelių kraštai (~1,5 mm) normalių žemėlapyje; drobės viršus = tekstūros +v
+          const bx = Math.max(1, 1.5 * ppx), by = Math.max(1, 1.5 * ppy);
+          x.fillStyle = 'rgb(70,128,230)'; x.fillRect(x0, y0, bx, y1 - y0);
+          x.fillStyle = 'rgb(186,128,230)'; x.fillRect(x1 - bx, y0, bx, y1 - y0);
+          x.fillStyle = 'rgb(128,186,230)'; x.fillRect(x0, y0, x1 - x0, by);
+          x.fillStyle = 'rgb(128,70,230)'; x.fillRect(x0, y1 - by, x1 - x0, by);
+        }
+      }
+      return c;
+    };
+    // siūlės spalva – iš skenuotos tekstūros siūlių (vidutinė), kad santykinis atspalvis liktų teisingas
+    const color = mk(a.color, `rgb(${a.grout.join(',')})`, false);
+    const normal = mk(a.normal, 'rgb(128,128,255)', true);
+    const rough = mk(a.rough, `rgb(${S.groutRough},${S.groutRough},${S.groutRough})`, false);
+    // vidurkis – iš sudėtos tekstūros (didelėse plytelėse siūlių dalis mažesnė)
+    const m64 = makeCanvas(64), mx = m64.getContext('2d', { willReadFrequently: true });
+    mx.drawImage(color, 0, 0, 64, 64);
+    const d = mx.getImageData(0, 0, 64, 64).data, mean = [0, 0, 0];
+    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) mean[k] += scanLin(d[i + k]);
+    for (let k = 0; k < 3; k++) mean[k] /= d.length / 4;
+    return { color, normal, rough, mean, wx, wy };
+  }
+  /** Pakeičia visų naudojamų medžiagų procedūrines tekstūras skenuotomis. Grąžina pakeistų rinkinių skaičių.
+      Procedūriniai foniniai darbai nebelaukiami: pbrSwap (a-pbr.js) praleidžia tekstūras su userData.scan. */
   async function scanApply() {
     if (typeof PBR_SETS === 'undefined') return 0;
-    if (typeof pbrFlush === 'function') pbrFlush(); // procedūriniai darbai turi baigtis dabar – kitaip vėliau perrašytų
     let n = 0;
     const jobs = [];
     for (const [key, set] of PBR_SETS) {
@@ -1264,18 +1344,31 @@
       const sp = SCAN_PBR[tex];
       if (!sp) continue;
       jobs.push(scanAsset(sp[0]).then((a) => {
-        const m = { tex, color, tile: tile ? +tile : undefined };
-        let wx = typeof sp[1] === 'function' ? sp[1](m) : sp[1], wy = typeof sp[1] === 'function' ? wx : sp[2];
+        const m = set.mat || { tex, color, tile: tile ? +tile : undefined };
+        let wx = sp[1], wy = sp[2], src = a, tag = sp[0];
         const rot = !!sp[3];
+        if (sp[1] === 'tiles') {
+          // plytelės: tekstūra sudedama pagal katalogo dydį; normalės / šiurkštumas bendri visoms to dydžio spalvoms
+          const tk = tileKey(m);
+          if (!a.tiles) a.tiles = new Map();
+          if (!a.tiles.has(tk)) a.tiles.set(tk, scanTiles(a, m));
+          const tl = a.tiles.get(tk);
+          src = { color: tl.color, normal: tl.normal, rough: tl.rough, mean: tl.mean };
+          wx = tl.wx; wy = tl.wy; tag = sp[0] + '|' + tk;
+        }
         if (rot) [wx, wy] = [wy, wx];
-        set.map.image = scanTinted(a, color, rot);
+        set.map.image = scanTinted(src, color, rot);
         set.map.repeat.set(1 / wx, 1 / wy);
+        set.map.userData.scan = tag;
+        set.map.userData.worldMM = [wx * 1000, wy * 1000];
+        set.map.dispose(); // kitas dydis nei pakaitalas (4 px) – GPU tekstūra kuriama iš naujo (kitaip WebGL2 texStorage – juostos)
         set.map.needsUpdate = true;
-        for (const [t, im] of [[set.normalMap, a.normal], [set.roughnessMap, a.rough]]) {
-          if (!t || t.userData.scan === sp[0] + rot) continue;
+        for (const [t, im] of [[set.normalMap, src.normal], [set.roughnessMap, src.rough]]) {
+          if (!t || t.userData.scan === tag + rot) continue;
           t.image = scanCanvas(im, rot);
           t.repeat.set(1 / wx, 1 / wy);
-          t.userData.scan = sp[0] + rot;
+          t.userData.scan = tag + rot;
+          t.dispose();
           t.needsUpdate = true;
         }
         SCAN_DONE.add(set);
@@ -1288,10 +1381,13 @@
   /** Įkelia ir pritaiko skenuotas medžiagas (kartą; vėlesni kvietimai pritaiko tik naujoms medžiagoms). */
   function scanPBR() {
     if (N.View3D && N.View3D.scanPBR === false) return Promise.resolve(0);
+    if (N.View3D && N.View3D.noPBR) return Promise.resolve(0);
     const p = (scanP || Promise.resolve()).then(() => scanApply());
     scanP = p.catch(() => 0);
     return p;
   }
+  N.scanPBR = scanPBR;
+  N._matOf = matOf; N._pbrFlush = pbrFlush; // testams (REN-04 mastelis)
 
   /* ================= Tonų atvaizdavimas ir ekspozicija (REN-01, REN-02) – C1 =================
      Trys režimai: „neutral“ – Khronos PBR Neutral (numatytasis: katalogo spalvos lieka beveik nepakitusios),
@@ -1349,7 +1445,7 @@ vec3 NamasAgX( vec3 color ) {
   const TONE_MODES = { neutral: T.CustomToneMapping, agx: T.ReinhardToneMapping, aces: T.ACESFilmicToneMapping };
   // pagrindinė ekspozicija pagal režimą: scenos šviesos suderintos su ACES (jis ~0,6 karto „šviesina“), Neutral ir AgX –
   // kad bendras šviesumas būtų panašus. Vartotojo EV pridedamas prie šios.
-  const TONE_BASE = { neutral: 1.3, agx: 1.6, aces: 1.0 };
+  const TONE_BASE = { neutral: 1.3, agx: 1.25, aces: 1.0 }; // AgX 1,6 → 1,25: su 1,6 vaizdas buvo išblukęs (C1b)
   N.TONE_MODES = Object.keys(TONE_MODES);
   function toneModeOf(name) { return TONE_MODES[name] != null ? TONE_MODES[name] : TONE_MODES.neutral; }
   function toneBase(name) { return TONE_BASE[name] || 1; }
@@ -5784,11 +5880,29 @@ vec3 NamasAgX( vec3 color ) {
     return true;
   }
 
-  /* ---- Fotografinis dangus (HDRI, Poly Haven, CC0 – docs/licencijos.md) spindulių sekimui ----
-     Įkeliamas tik fotorealistiniam vaizdui (ne 3D peržiūrai). Saulės diskas iš HDRI pašalinamas – saulė lieka mūsų tikras
-     šviestuvas pagal paros laiką ir vietą; dangus pasukamas taip, kad jo šviesesnė (aplink saulę) pusė sutaptų su mūsų saule,
-     ir pritaikomas prie procedūrinio dangaus šviesumo. */
-  const PT_HDRI = { url: 'assets/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr', sunU: 0.5947, data: null, W: 0, H: 0, p: null };
+  /* ---- Fotografiniai dangūs (HDRI, Poly Haven, CC0 – docs/licencijos.md) spindulių sekimui (REN-03) ----
+     Šeši 2k dangūs (kiekvienas ≤ 5,5 MB), įkeliami tik kuriant fotorealistinį vaizdą (ne 3D peržiūrai, ne pradiniam kodui).
+     Saulės diskas iš HDRI pašalinamas – saulė lieka mūsų tikras šviestuvas pagal paros laiką, metų laiką ir projekto šiaurę;
+     dangus pasukamas taip, kad HDRI saulė (šviesiausias taškas, randamas įkeliant) sutaptų su mūsų saulės azimutu, ir
+     pritaikomas prie procedūrinio dangaus šviesumo (× skyK). Debesuotuose dangūse tiesioginė saulė silpnesnė (sunK).
+     minAlt – žemiausias saulės aukštis (°), kuriam dangus tinka. */
+  const PT_HDRIS = {
+    partly: { file: 'kloofendal_48d_partly_cloudy_puresky_2k.hdr', name: 'Saulėta su debesėliais', sunK: 1, skyK: 1, minAlt: 8 },
+    clear: { file: 'kloofendal_43d_clear_puresky_2k.hdr', name: 'Giedra', sunK: 1, skyK: 1, minAlt: 8 },
+    overcast: { file: 'kloofendal_overcast_puresky_2k.hdr', name: 'Debesuota', sunK: 0.12, skyK: 2.2, minAlt: 2 },
+    golden: { file: 'qwantani_sunset_puresky_2k.hdr', name: 'Auksinė valanda', sunK: 1, skyK: 1, minAlt: 0 },
+    dusk: { file: 'qwantani_dusk_2_puresky_2k.hdr', name: 'Prieblanda', sunK: 0.3, skyK: 1.2, minAlt: -6 },
+    winter: { file: 'snow_field_puresky_2k.hdr', name: 'Žiemos debesuota', sunK: 0.25, skyK: 1.8, minAlt: 2 },
+  };
+  for (const k in PT_HDRIS) Object.assign(PT_HDRIS[k], { url: 'assets/hdri/' + PT_HDRIS[k].file, sunU: 0.5, data: null, W: 0, H: 0, p: null });
+  N.PT_HDRIS = PT_HDRIS;
+  /** Dangus pagal saulės aukštį ir mėnesį ('auto') arba pasirinktas; null – procedūrinis (naktis / netinka). */
+  function ptHdriPick(view, want) {
+    const alt = view.sunPos ? view.sunPos.alt : 45, m = (view.daylight && view.daylight.month) || 6;
+    let k = want && want !== 'auto' && PT_HDRIS[want] ? want : null;
+    if (!k) k = alt < 2 ? 'dusk' : m === 12 || m <= 2 ? 'winter' : alt < 14 ? 'golden' : 'partly';
+    return alt >= PT_HDRIS[k].minAlt ? k : alt >= PT_HDRIS.dusk.minAlt ? 'dusk' : null;
+  }
   /** RGBE (.hdr, RLE) iškodavimas į Float32 RGB. */
   function ptParseHdr(buf) {
     const b = new Uint8Array(buf);
@@ -5819,13 +5933,28 @@ vec3 NamasAgX( vec3 color ) {
     }
     return { data: out, W, H };
   }
-  function ptLoadHdri() {
+  function ptLoadHdri(key = 'partly') {
+    const PT_HDRI = PT_HDRIS[key];
+    if (!PT_HDRI) return Promise.resolve(false);
     if (PT_HDRI.data) return Promise.resolve(true);
     if (!PT_HDRI.p) {
       PT_HDRI.p = fetch(PT_HDRI.url).then((r) => { if (!r.ok) throw new Error('HDRI ' + r.status); return r.arrayBuffer(); }).then((buf) => {
         const h = ptParseHdr(buf);
+        // HDRI saulės vieta (šviesiausias viršutinio pusrutulio taškas) – pagal ją dangus pasukamas į mūsų saulės azimutą
+        // (šviesumu svertinis pikselių, šviesesnių nei pusė maksimumo, centras; u – apskritiminis vidurkis): diskas arba,
+        // debesuotame danguje, šviesiausia dangaus vieta
+        const d = h.data, n2 = (h.W * h.H) / 2, Lum = new Float32Array(n2);
+        let best = 0;
+        for (let i = 0; i < n2; i++) { Lum[i] = 0.2126 * d[i * 3] + 0.7152 * d[i * 3 + 1] + 0.0722 * d[i * 3 + 2]; if (Lum[i] > best) best = Lum[i]; }
+        let sx = 0, sz = 0, sy = 0, sw = 0;
+        for (let i = 0; i < n2; i++) {
+          if (Lum[i] < best * 0.5) continue;
+          const a = (((i % h.W) + 0.5) / h.W) * 2 * Math.PI, w = Lum[i];
+          sx += Math.cos(a) * w; sz += Math.sin(a) * w; sy += (Math.floor(i / h.W) + 0.5) * w; sw += w;
+        }
+        h.sunU = ((Math.atan2(sz, sx) / (2 * Math.PI)) + 1) % 1;
+        h.sunAlt = 90 - (sy / sw / h.H) * 180;
         // saulės disko pašalinimas: šviesumas apribojamas iki 4 (debesų viršūnės ~2–3; diskas ~70 000)
-        const d = h.data;
         for (let i = 0; i < d.length; i += 3) {
           const L = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
           if (L > 4) { const k = 4 / L; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
@@ -5837,13 +5966,16 @@ vec3 NamasAgX( vec3 color ) {
     return PT_HDRI.p;
   }
   /** Spindulių sekimo aplinkos žemėlapis iš HDRI (tik dieną). Grąžina null, jei HDRI nėra arba naktis / prieblanda. */
-  function ptHdriSky(view, PT, W = 1024, H = 512) {
-    if (!PT_HDRI.data || (view._night || 0) > 0.05 || !view.sunPos || view.sunPos.alt < 8) return null;
+  function ptHdriSky(view, PT, key = 'partly', W = 1024, H = 512) {
+    const PT_HDRI = PT_HDRIS[key];
+    if (!PT_HDRI || !PT_HDRI.data || !view.sunPos || view.sunPos.alt < PT_HDRI.minAlt) return null;
     const su = view.sky.material.uniforms;
     const U = { top: su.top.value, hor: su.hor.value, gnd: su.gnd.value, sunDir: su.sunDir.value, sunCol: su.sunCol.value, glow: su.glow.value, clouds: su.clouds.value, night: su.night.value };
     const sd = U.sunDir, hd = PT_HDRI.data, HW = PT_HDRI.W, HH = PT_HDRI.H;
     // pasukimas: HDRI saulės azimutas → mūsų saulės azimutas (three.js equirect: u = atan2(z, x) / 2π + 0,5)
-    const rot = Math.atan2(sd.z, sd.x) / (2 * Math.PI) + 0.5 - PT_HDRI.sunU;
+    // tikrasis saulės azimutas su projekto šiaure (sunDir po horizontu rodo mėnulį – prieblandos dangui netinka)
+    const beta = ((view.sunPos.az + ((view.daylight && view.daylight.north) || 0)) * Math.PI) / 180;
+    const rot = Math.atan2(-Math.cos(beta), Math.sin(beta)) / (2 * Math.PI) + 0.5 - PT_HDRI.sunU;
     const look = (dx, dy, dz, c) => {
       let u = Math.atan2(dz, dx) / (2 * Math.PI) + 0.5 - rot;
       u -= Math.floor(u);
@@ -5861,8 +5993,10 @@ vec3 NamasAgX( vec3 color ) {
       skyColJS(dir, U, c); lp += 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
       look(dir.x, dir.y, dir.z, c); lh += 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     }
-    const k = lh > 0 ? lp / lh : 1;
+    const k = (lh > 0 ? lp / lh : 1) * PT_HDRI.skyK;
     const tex = new PT.ProceduralEquirectTexture(W, H);
+    tex.isHdri = key;
+    tex.hdriRot = rot; // testams: HDRI saulės azimutas po pasukimo = mūsų saulės azimutas
     tex.generationCallback = (polar, uv, coord, color) => {
       const s = Math.sin(polar.phi);
       dir.set(s * Math.cos(polar.theta), Math.cos(polar.phi), s * Math.sin(polar.theta));
@@ -5876,6 +6010,7 @@ vec3 NamasAgX( vec3 color ) {
     tex.needsUpdate = true;
     return tex;
   }
+  N._ptHdri = { pick: ptHdriPick, load: ptLoadHdri, sky: ptHdriSky, parse: ptParseHdr }; // testams (REN-03)
 
   /* ================= Scenos surinkimas ================= */
   function safe(fn, what) { try { fn(); } catch (e) { console.error('3D: ' + what, e); } }
@@ -6257,7 +6392,9 @@ vec3 NamasAgX( vec3 color ) {
       this._updateSel();
       this.buildMs = performance.now() - t0;
       this.dirty = true;
+      this._ftN = 0; this._ftBest = null; // kita scena – sparta matuojama iš naujo (pasyviai)
       pbrAfterBuild(this); // a-pbr.js: šešėliuoklės kompiliuojamos dalimis
+      if (this.hq && typeof scanPBR === 'function') scanPBR().then(() => { this.dirty = true; }).catch(() => {}); // naujoms medžiagoms
     }
     _bbox() {
       const p = this.p;
@@ -6359,7 +6496,11 @@ vec3 NamasAgX( vec3 color ) {
       this.dirty = true;
       const s = this.sel;
       if (!s || !this.ctx || !this.p) return;
-      const col = new T.Color('#2d7ff9');
+      // GRK-13 (agentas B2): kelių elementų paryškinimas (sąmatos eilutės kiekių pagrindimas) – {kind: 'many', list: [{kind, id}], color}
+      if (s.kind === 'many') { const col = new T.Color(s.color || '#e8590c'); (s.list || []).slice(0, 300).forEach((x) => this._selOne(x, g, col)); return; }
+      this._selOne(s, g, new T.Color('#2d7ff9'));
+    }
+    _selOne(s, g, col) {
       if (s.kind === 'room') {
         const r = this.p.rooms.find((x) => x.id === s.id);
         if (!r) return;
@@ -6749,12 +6890,37 @@ vec3 NamasAgX( vec3 color ) {
         if (this.dirty) this._applyWalkCam();
       }
       if (this._pbrV !== PBR_V) { this._pbrV = PBR_V; this.dirty = true; } // a-pbr.js: baigta foninė tekstūra
+      if (this._ftSync) this._ftPoll();
       if (!this.dirty || this._compiling || this._hold) return; // a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
       this.dirty = false;
       if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
       this.sky.position.copy(this.cam.position);
       PBR_LOOP = true;
+      const tf = performance.now();
       try { this.renderer.render(this.scene, this.cam); } finally { PBR_LOOP = false; }
+      this._ftMark(tf);
+    }
+    /** Pasyvus spartos matas (nuotraukos trukmės įverčiui): įprasto kadro trukmė iki GPU pabaigos, matuojama WebGL2 „fence“
+        žyme be laukimo – papildomų kadrų ir sustingimo nėra (anksčiau benchRasterAsync piešė 4 kadrus atidarius langą). */
+    _ftMark(t0) {
+      const gl = this.renderer.getContext();
+      if (this._ftSync || typeof gl.fenceSync !== 'function' || (this._ftN || 0) >= 24) return;
+      this._ftSync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      this._ftT0 = t0;
+      gl.flush();
+    }
+    _ftPoll() {
+      const gl = this.renderer.getContext(), st = gl.getSyncParameter(this._ftSync, gl.SYNC_STATUS);
+      const ms = performance.now() - this._ftT0;
+      if (st !== gl.SIGNALED && ms < 20000) return;
+      gl.deleteSync(this._ftSync);
+      this._ftSync = null;
+      this._ftN = (this._ftN || 0) + 1;
+      // pirmieji kadrai dar kompiliuoja šešėliuokles / įkelia tekstūras – imamas mažiausias iš vėlesnių
+      if (this._ftN > 2 && st === gl.SIGNALED) {
+        const c = this.renderer.domElement, k = Math.sqrt((640 * 360) / Math.max(1, c.width * c.height));
+        this._ftBest = Math.min(this._ftBest || Infinity, ms * k);
+      }
     }
     resize() {
       const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight);
@@ -6858,6 +7024,52 @@ vec3 NamasAgX( vec3 color ) {
     }
     getTone() { return { mode: this.toneMode || N.View3D.toneMode || 'neutral', ev: this.ev || 0 }; }
     _toneK() { return toneBase(this.toneMode || N.View3D.toneMode || 'neutral') * Math.pow(2, this.ev || 0); }
+    /** Paskutinio vaizdo tiesinė (HDR) kopija: tonų atvaizdavimas ir EV keičiami be perrenderinimo (retone). */
+    _keepHdr(tex, W, H, u, exp) {
+      const r = this.renderer;
+      this.dropPhotoHdr();
+      const rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false });
+      const m = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.0); }', uniforms: { t: { value: tex } }, depthTest: false, depthWrite: false });
+      m.toneMapped = false;
+      const q = new T.Mesh(new T.PlaneGeometry(2, 2), m), sc = new T.Scene();
+      q.frustumCulled = false; sc.add(q);
+      const prev = r.getRenderTarget();
+      r.setRenderTarget(rt); r.render(sc, new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)); r.setRenderTarget(prev);
+      m.dispose(); q.geometry.dispose();
+      this._hdr = { rt, W, H, vig: u.vig.value, sharp: u.sharp.value, exp };
+    }
+    dropPhotoHdr() { if (this._hdr) { this._hdr.rt.dispose(); this._hdr = null; } }
+    /** Tas pats paskutinis vaizdas kitu tonų režimu / EV – tik baigiamasis apdorojimas, be perrenderinimo (REN-02).
+        o: {mode, ev, quality}. Grąžina JPEG dataURL arba null, jei vaizdo nėra. */
+    retone(o = {}) {
+      const h = this._hdr;
+      if (!h || this._busy) return null;
+      const r = this.renderer;
+      const mode = N.TONE_MODES.includes(o.mode) ? o.mode : this.getTone().mode;
+      const ev = o.ev != null && isFinite(o.ev) ? N.clamp(+o.ev, -3, 3) : this.getTone().ev;
+      const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio(), tm0 = r.toneMapping, ex0 = r.toneMappingExposure;
+      const m = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: h.rt.texture }, vig: { value: h.vig }, sharp: { value: h.sharp }, res: { value: new T.Vector2(h.W, h.H) } } });
+      const q = new T.Mesh(new T.PlaneGeometry(2, 2), m), sc = new T.Scene();
+      q.frustumCulled = false; sc.add(q);
+      try {
+        r.toneMapping = toneModeOf(mode);
+        r.toneMappingExposure = h.exp * toneBase(mode) * Math.pow(2, ev);
+        r.setPixelRatio(1); r.setSize(h.W, h.H, false); r.setRenderTarget(null);
+        r.render(sc, new T.OrthographicCamera(-1, 1, 1, -1, 0, 1));
+        return r.domElement.toDataURL('image/jpeg', o.quality || 0.93);
+      } finally {
+        r.toneMapping = tm0; r.toneMappingExposure = ex0;
+        r.setPixelRatio(oldPR); r.setSize(oldSize.x, oldSize.y, false);
+        m.dispose(); q.geometry.dispose();
+        this.dirty = true;
+      }
+    }
+    /** Aukšta 3D kokybė: skenuotos (nuotraukinės) PBR medžiagos ir 3D peržiūroje (įkeliamos tik įjungus, a-scan.js). */
+    setHighQuality(on) {
+      this.hq = !!on;
+      if (this.hq && typeof scanPBR === 'function') return scanPBR().then((n) => { this.dirty = true; return n; });
+      return Promise.resolve(0);
+    }
     /** Aplinkos atspindžiai (stiklas, metalas) – iš to paties dangaus. */
     _envFor(ls) {
       const key = [ls.top, ls.hor, ls.gnd].map((c) => c.getHexString()).join('') + this.sunDir.toArray().map((v) => v.toFixed(2)).join();
@@ -7090,6 +7302,8 @@ vec3 NamasAgX( vec3 color ) {
     }
     /** Tas pats matas dalimis: po vieną kadrą kas ~40 ms, kad langas nesustingtų (pirmas – „apšilimas“, tada 3 matuojami). */
     benchRasterAsync() {
+      // jau išmatuota pasyviai (_ftMark) – papildomų kadrų nereikia
+      if (this._ftBest) { this._rasterMs = this._ftBest; return Promise.resolve(this._rasterMs); }
       if (this._benchP) return this._benchP;
       // matuojamas įprastas 3D vaizdo kadras ekrane (atskiras taikinys perkompiliuotų visas šešėliuokles). Laukiama ne
       // blokuojančiu readPixels, o WebGL2 „fence“ žymės – langas nestingsta. Trukmė perskaičiuojama į 640×360 atitikmenį.
@@ -7135,7 +7349,9 @@ vec3 NamasAgX( vec3 color ) {
     static perf() { try { return JSON.parse(localStorage.getItem('namas.v3perf') || '{}') || {}; } catch (e) { return {}; } }
     /** Laiko įvertis (s) nuotraukai šiame kompiuteryje. kind 'pt' | 'fast'; o: {w,h,spp|frames,budget,minS}. Be matavimų – pagal benchRaster ir kalibravimą (docs/reports/renderis.md). */
     estimatePhoto(kind, o) {
-      const P = N.View3D.perf()[kind], rm = this._rasterMs || this.benchRaster();
+      // be sinchroninio benchRaster (sustingdytų langą): jei sparta dar nežinoma ir nėra ankstesnių matavimų – null
+      const P = N.View3D.perf()[kind], rm = this._rasterMs || this._ftBest || (P && P.raster);
+      if (!rm) return null;
       // kalibravimas iš šio kompiuterio matavimų (SwiftShader, seimos-100): pikselių·mėginių/s × rastro ms ir paruošimo ms / rastro ms
       const K = { pt: { k: 2.6e6, prep: 40 }, fast: { k: 2.4e7, prep: 4 } }[kind];
       const sc = P && P.raster ? rm / P.raster : 1;
@@ -7256,6 +7472,7 @@ vec3 NamasAgX( vec3 color ) {
         r.setSize(W, H, false);
         r.render(qs, qc);
         const url = r.domElement.toDataURL('image/jpeg', o.quality || 0.92);
+        if (o.keepHdr !== false) this._keepHdr(acc[0].texture, W, H, finMat.uniforms, r.toneMappingExposure / this._toneK());
         this.lastRenderMs = performance.now() - t0;
         this._perfSave('fast', { pxps: (frames * W * H) / Math.max(0.05, this.lastRenderMs / 1000) });
         return url;
@@ -7363,12 +7580,17 @@ vec3 NamasAgX( vec3 color ) {
         // mėnulis – taip pat tikras šviestuvas (tiesioginis mėginių ėmimas): vejos triukšmas naktį ~5 dB mažesnis nei
         // su mėnuliu dangaus žemėlapyje (šviestuvai naktį parenkami pagal galią ÷ atstumą², todėl lempos neprarandamos)
         const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight !== false;
+        // fotografinis HDRI dangus (REN-03, e-pt.js): parenkamas pagal paros / metų laiką arba vartotojo pasirinkimą, įkeliamas
+        // tik dabar; debesuotame danguje saulė silpnesnė (hdri.sunK)
+        const hdriKey = o.hdri === false || !sunLight ? null : ptHdriPick(this, o.hdri || this.hdri || 'auto');
+        const hdri = hdriKey && (await ptLoadHdri(hdriKey)) ? PT_HDRIS[hdriKey] : null;
+        this.lastHdri = hdri ? hdriKey : null;
         setTmp(this.sun, 'visible', false);
         if (sunLight && this.sun.intensity > 0.001) {
           const D = 2000, ctr = this.orbit.target.clone();
           ctr.y = 0;
           const dirS = this.sky.material.uniforms.sunDir.value.clone().normalize();
-          const SL = new PT.PhysicalSpotLight(this.sun.color.clone(), this.sun.intensity * D * D, 0, Math.atan(260 / D), 0, 2);
+          const SL = new PT.PhysicalSpotLight(this.sun.color.clone(), this.sun.intensity * (hdri ? hdri.sunK : 1) * D * D, 0, Math.atan(260 / D), 0, 2);
           SL.radius = D * Math.tan((o.sunSoft != null ? o.sunSoft : 0.6) * D2R);
           SL.position.copy(ctr).addScaledVector(dirS, D);
           SL.target.position.copy(ctr);
@@ -7465,9 +7687,8 @@ vec3 NamasAgX( vec3 color ) {
         const oldBg = this.scene.background, oldEnv = this.scene.environment;
         restore.push([this.scene, 'background', oldBg], [this.scene, 'environment', oldEnv]);
         // dieną – fotografinis HDRI dangus (įkeliamas tik dabar), kitaip / jei nepavyko – procedūrinis
-        const useHdri = o.hdri !== false && sunLight && (this._night || 0) <= 0.05;
-        if (useHdri) await ptLoadHdri();
-        sky = (useHdri && ptHdriSky(this, PT, 2048, 1024)) || this._ptSky(PT, 1024, 512, sunLight);
+        sky = (hdri && ptHdriSky(this, PT, hdriKey, 2048, 1024)) || this._ptSky(PT, 1024, 512, sunLight);
+        if (hdri && !sky.isHdri) this.lastHdri = null;
         this.scene.background = sky;
         this.scene.environment = sky;
         if (o.onProgress) o.onProgress({ samples: 0, max: maxS, phase: 'scene' });
@@ -7507,7 +7728,7 @@ vec3 NamasAgX( vec3 color ) {
         quad.frustumCulled = false;
         qs.add(quad);
         // automatinė ekspozicija viduje ir naktį (kaip fotoaparatas): vidutinis šviesumas → vidutinė pilka
-        const autoExp = o.exposure ? false : o.autoExposure != null ? o.autoExposure : walk || n > 0.3;
+        const autoExp = o.exposure ? false : o.autoExposure != null ? o.autoExposure : walk || n > 0.3 || !!(this.lastHdri && hdri.sunK < 0.5);
         const aeAt = [1, 4, 12, 40];
         const tk = this._toneK(); // režimo pagrindinė ekspozicija × 2^EV
         setTmp(r, 'toneMappingExposure', (o.exposure || 1) * tk);
@@ -7584,6 +7805,8 @@ vec3 NamasAgX( vec3 color ) {
         r.setSize(W, H, false);
         post(true, W, H);
         const url = r.domElement.toDataURL('image/jpeg', o.quality || 0.93);
+        // tiesinis (HDR) kadras – kad tonų režimą ir EV būtų galima keisti be perrenderinimo (REN-02, retone)
+        if (o.keepHdr !== false) this._keepHdr(curTex, W, H, finMat.uniforms, r.toneMappingExposure / tk);
         this.lastRenderMs = performance.now() - t0;
         this.lastSamples = Math.floor(pt.samples);
         if (pt.samples >= 2) this._perfSave('pt', { pxps: (pt.samples * W * H) / Math.max(0.05, (performance.now() - tLoop) / 1000), prepMs: tLoop - t0 });

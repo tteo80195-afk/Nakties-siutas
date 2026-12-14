@@ -73,6 +73,8 @@ print(json.dumps(out))
     const iPdf = find('.pdf'), iDxf = find('.dxf'), iIfc = find('.ifc'), iX = find('.xlsx'), iMd = z.files.findIndex((x) => x.name.startsWith('00'));
     let pages = 0;
     if (iPdf >= 0) { try { pages = +execFileSync('pdfinfo', [path.join(xd, (iPdf + 1) + '.bin')], { encoding: 'utf8' }).match(/Pages:\s+(\d+)/)[1]; } catch (e) { pages = 0; } }
+    let pdfTxt = ''; // PP kontrolinio sąrašo A7 (kaimyno sutikimas) – pačiame PDF
+    if (iPdf >= 0) { try { pdfTxt = execFileSync('pdftotext', [path.join(xd, (iPdf + 1) + '.bin'), '-'], { encoding: 'utf8', maxBuffer: 64 << 20 }).replace(/\s+/g, ' '); } catch (e) { pdfTxt = ''; } }
     let ezdxf = null;
     if (iDxf >= 0) { try { ezdxf = execFileSync('python3', ['-I', '-c', 'import sys,ezdxf\nfrom ezdxf import recover\nd,a=recover.readfile(sys.argv[1]);print(len(a.errors))', path.join(xd, (iDxf + 1) + '.bin')], { encoding: 'utf8' }).trim(); } catch (e) { ezdxf = 'nėra ezdxf'; } }
     const last = await pg.evaluate(() => ({ zip: N.PermitZip.last, pp: N.PP.last && N.PP.last.n }));
@@ -86,6 +88,8 @@ print(json.dumps(out))
       xlsx: iX >= 0 && (z.xlsx || []).includes('xl/workbook.xml') && (z.xlsx || []).some((n) => /xl\/worksheets\/sheet\d+\.xml/.test(n)),
       readme: iMd >= 0 && /kontrolinis sąrašas/.test(z.readme || '') && /2\.2\.1 Situacijos planas/.test(z.readme || '') && z.files.slice(1).every((x) => (z.readme || '').includes(x.name)),
       a7: consent ? /\[ \] A7 Kaimyno sutikimas arba servitutas – PAŽYMĖTA/.test(z.readme || '') && /A7 Kaimyno sutikimas arba servitutas \(Statybos/.test(z.readme || '') : !/PAŽYMĖTA/.test(z.readme || ''),
+      a7pdf: consent ? /A7 Kaimyno sutikimas/.test(pdfTxt) : pdfTxt.length > 1000 && !/A7 Kaimyno sutikimas/.test(pdfTxt),
+      noDev: !/TODO/.test((z.readme || '') + (z.prov || '') + (z.norms || '')),
       deflate: z.files.some((x) => x.method === 8),
       // GRK-07
       notice: id === 'seimos-100' ? /atestuotas architektas/.test(noticeTxt || '') && /Atsakomybės ribos/.test(noticeTxt || '') : noticeTxt === '',

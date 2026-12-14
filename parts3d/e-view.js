@@ -379,7 +379,9 @@
       this._updateSel();
       this.buildMs = performance.now() - t0;
       this.dirty = true;
+      this._ftN = 0; this._ftBest = null; // kita scena – sparta matuojama iš naujo (pasyviai)
       pbrAfterBuild(this); // a-pbr.js: šešėliuoklės kompiliuojamos dalimis
+      if (this.hq && typeof scanPBR === 'function') scanPBR().then(() => { this.dirty = true; }).catch(() => {}); // naujoms medžiagoms
     }
     _bbox() {
       const p = this.p;
@@ -481,7 +483,11 @@
       this.dirty = true;
       const s = this.sel;
       if (!s || !this.ctx || !this.p) return;
-      const col = new T.Color('#2d7ff9');
+      // GRK-13 (agentas B2): kelių elementų paryškinimas (sąmatos eilutės kiekių pagrindimas) – {kind: 'many', list: [{kind, id}], color}
+      if (s.kind === 'many') { const col = new T.Color(s.color || '#e8590c'); (s.list || []).slice(0, 300).forEach((x) => this._selOne(x, g, col)); return; }
+      this._selOne(s, g, new T.Color('#2d7ff9'));
+    }
+    _selOne(s, g, col) {
       if (s.kind === 'room') {
         const r = this.p.rooms.find((x) => x.id === s.id);
         if (!r) return;
@@ -871,12 +877,37 @@
         if (this.dirty) this._applyWalkCam();
       }
       if (this._pbrV !== PBR_V) { this._pbrV = PBR_V; this.dirty = true; } // a-pbr.js: baigta foninė tekstūra
+      if (this._ftSync) this._ftPoll();
       if (!this.dirty || this._compiling || this._hold) return; // a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
       this.dirty = false;
       if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
       this.sky.position.copy(this.cam.position);
       PBR_LOOP = true;
+      const tf = performance.now();
       try { this.renderer.render(this.scene, this.cam); } finally { PBR_LOOP = false; }
+      this._ftMark(tf);
+    }
+    /** Pasyvus spartos matas (nuotraukos trukmės įverčiui): įprasto kadro trukmė iki GPU pabaigos, matuojama WebGL2 „fence“
+        žyme be laukimo – papildomų kadrų ir sustingimo nėra (anksčiau benchRasterAsync piešė 4 kadrus atidarius langą). */
+    _ftMark(t0) {
+      const gl = this.renderer.getContext();
+      if (this._ftSync || typeof gl.fenceSync !== 'function' || (this._ftN || 0) >= 24) return;
+      this._ftSync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      this._ftT0 = t0;
+      gl.flush();
+    }
+    _ftPoll() {
+      const gl = this.renderer.getContext(), st = gl.getSyncParameter(this._ftSync, gl.SYNC_STATUS);
+      const ms = performance.now() - this._ftT0;
+      if (st !== gl.SIGNALED && ms < 20000) return;
+      gl.deleteSync(this._ftSync);
+      this._ftSync = null;
+      this._ftN = (this._ftN || 0) + 1;
+      // pirmieji kadrai dar kompiliuoja šešėliuokles / įkelia tekstūras – imamas mažiausias iš vėlesnių
+      if (this._ftN > 2 && st === gl.SIGNALED) {
+        const c = this.renderer.domElement, k = Math.sqrt((640 * 360) / Math.max(1, c.width * c.height));
+        this._ftBest = Math.min(this._ftBest || Infinity, ms * k);
+      }
     }
     resize() {
       const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight);
@@ -980,6 +1011,52 @@
     }
     getTone() { return { mode: this.toneMode || N.View3D.toneMode || 'neutral', ev: this.ev || 0 }; }
     _toneK() { return toneBase(this.toneMode || N.View3D.toneMode || 'neutral') * Math.pow(2, this.ev || 0); }
+    /** Paskutinio vaizdo tiesinė (HDR) kopija: tonų atvaizdavimas ir EV keičiami be perrenderinimo (retone). */
+    _keepHdr(tex, W, H, u, exp) {
+      const r = this.renderer;
+      this.dropPhotoHdr();
+      const rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false });
+      const m = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.0); }', uniforms: { t: { value: tex } }, depthTest: false, depthWrite: false });
+      m.toneMapped = false;
+      const q = new T.Mesh(new T.PlaneGeometry(2, 2), m), sc = new T.Scene();
+      q.frustumCulled = false; sc.add(q);
+      const prev = r.getRenderTarget();
+      r.setRenderTarget(rt); r.render(sc, new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)); r.setRenderTarget(prev);
+      m.dispose(); q.geometry.dispose();
+      this._hdr = { rt, W, H, vig: u.vig.value, sharp: u.sharp.value, exp };
+    }
+    dropPhotoHdr() { if (this._hdr) { this._hdr.rt.dispose(); this._hdr = null; } }
+    /** Tas pats paskutinis vaizdas kitu tonų režimu / EV – tik baigiamasis apdorojimas, be perrenderinimo (REN-02).
+        o: {mode, ev, quality}. Grąžina JPEG dataURL arba null, jei vaizdo nėra. */
+    retone(o = {}) {
+      const h = this._hdr;
+      if (!h || this._busy) return null;
+      const r = this.renderer;
+      const mode = N.TONE_MODES.includes(o.mode) ? o.mode : this.getTone().mode;
+      const ev = o.ev != null && isFinite(o.ev) ? N.clamp(+o.ev, -3, 3) : this.getTone().ev;
+      const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio(), tm0 = r.toneMapping, ex0 = r.toneMappingExposure;
+      const m = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: h.rt.texture }, vig: { value: h.vig }, sharp: { value: h.sharp }, res: { value: new T.Vector2(h.W, h.H) } } });
+      const q = new T.Mesh(new T.PlaneGeometry(2, 2), m), sc = new T.Scene();
+      q.frustumCulled = false; sc.add(q);
+      try {
+        r.toneMapping = toneModeOf(mode);
+        r.toneMappingExposure = h.exp * toneBase(mode) * Math.pow(2, ev);
+        r.setPixelRatio(1); r.setSize(h.W, h.H, false); r.setRenderTarget(null);
+        r.render(sc, new T.OrthographicCamera(-1, 1, 1, -1, 0, 1));
+        return r.domElement.toDataURL('image/jpeg', o.quality || 0.93);
+      } finally {
+        r.toneMapping = tm0; r.toneMappingExposure = ex0;
+        r.setPixelRatio(oldPR); r.setSize(oldSize.x, oldSize.y, false);
+        m.dispose(); q.geometry.dispose();
+        this.dirty = true;
+      }
+    }
+    /** Aukšta 3D kokybė: skenuotos (nuotraukinės) PBR medžiagos ir 3D peržiūroje (įkeliamos tik įjungus, a-scan.js). */
+    setHighQuality(on) {
+      this.hq = !!on;
+      if (this.hq && typeof scanPBR === 'function') return scanPBR().then((n) => { this.dirty = true; return n; });
+      return Promise.resolve(0);
+    }
     /** Aplinkos atspindžiai (stiklas, metalas) – iš to paties dangaus. */
     _envFor(ls) {
       const key = [ls.top, ls.hor, ls.gnd].map((c) => c.getHexString()).join('') + this.sunDir.toArray().map((v) => v.toFixed(2)).join();
@@ -1212,6 +1289,8 @@
     }
     /** Tas pats matas dalimis: po vieną kadrą kas ~40 ms, kad langas nesustingtų (pirmas – „apšilimas“, tada 3 matuojami). */
     benchRasterAsync() {
+      // jau išmatuota pasyviai (_ftMark) – papildomų kadrų nereikia
+      if (this._ftBest) { this._rasterMs = this._ftBest; return Promise.resolve(this._rasterMs); }
       if (this._benchP) return this._benchP;
       // matuojamas įprastas 3D vaizdo kadras ekrane (atskiras taikinys perkompiliuotų visas šešėliuokles). Laukiama ne
       // blokuojančiu readPixels, o WebGL2 „fence“ žymės – langas nestingsta. Trukmė perskaičiuojama į 640×360 atitikmenį.
@@ -1257,7 +1336,9 @@
     static perf() { try { return JSON.parse(localStorage.getItem('namas.v3perf') || '{}') || {}; } catch (e) { return {}; } }
     /** Laiko įvertis (s) nuotraukai šiame kompiuteryje. kind 'pt' | 'fast'; o: {w,h,spp|frames,budget,minS}. Be matavimų – pagal benchRaster ir kalibravimą (docs/reports/renderis.md). */
     estimatePhoto(kind, o) {
-      const P = N.View3D.perf()[kind], rm = this._rasterMs || this.benchRaster();
+      // be sinchroninio benchRaster (sustingdytų langą): jei sparta dar nežinoma ir nėra ankstesnių matavimų – null
+      const P = N.View3D.perf()[kind], rm = this._rasterMs || this._ftBest || (P && P.raster);
+      if (!rm) return null;
       // kalibravimas iš šio kompiuterio matavimų (SwiftShader, seimos-100): pikselių·mėginių/s × rastro ms ir paruošimo ms / rastro ms
       const K = { pt: { k: 2.6e6, prep: 40 }, fast: { k: 2.4e7, prep: 4 } }[kind];
       const sc = P && P.raster ? rm / P.raster : 1;
@@ -1378,6 +1459,7 @@
         r.setSize(W, H, false);
         r.render(qs, qc);
         const url = r.domElement.toDataURL('image/jpeg', o.quality || 0.92);
+        if (o.keepHdr !== false) this._keepHdr(acc[0].texture, W, H, finMat.uniforms, r.toneMappingExposure / this._toneK());
         this.lastRenderMs = performance.now() - t0;
         this._perfSave('fast', { pxps: (frames * W * H) / Math.max(0.05, this.lastRenderMs / 1000) });
         return url;
@@ -1485,12 +1567,17 @@
         // mėnulis – taip pat tikras šviestuvas (tiesioginis mėginių ėmimas): vejos triukšmas naktį ~5 dB mažesnis nei
         // su mėnuliu dangaus žemėlapyje (šviestuvai naktį parenkami pagal galią ÷ atstumą², todėl lempos neprarandamos)
         const sunLight = o.sunLight !== undefined ? o.sunLight : N.View3D.ptSunLight !== false;
+        // fotografinis HDRI dangus (REN-03, e-pt.js): parenkamas pagal paros / metų laiką arba vartotojo pasirinkimą, įkeliamas
+        // tik dabar; debesuotame danguje saulė silpnesnė (hdri.sunK)
+        const hdriKey = o.hdri === false || !sunLight ? null : ptHdriPick(this, o.hdri || this.hdri || 'auto');
+        const hdri = hdriKey && (await ptLoadHdri(hdriKey)) ? PT_HDRIS[hdriKey] : null;
+        this.lastHdri = hdri ? hdriKey : null;
         setTmp(this.sun, 'visible', false);
         if (sunLight && this.sun.intensity > 0.001) {
           const D = 2000, ctr = this.orbit.target.clone();
           ctr.y = 0;
           const dirS = this.sky.material.uniforms.sunDir.value.clone().normalize();
-          const SL = new PT.PhysicalSpotLight(this.sun.color.clone(), this.sun.intensity * D * D, 0, Math.atan(260 / D), 0, 2);
+          const SL = new PT.PhysicalSpotLight(this.sun.color.clone(), this.sun.intensity * (hdri ? hdri.sunK : 1) * D * D, 0, Math.atan(260 / D), 0, 2);
           SL.radius = D * Math.tan((o.sunSoft != null ? o.sunSoft : 0.6) * D2R);
           SL.position.copy(ctr).addScaledVector(dirS, D);
           SL.target.position.copy(ctr);
@@ -1587,9 +1674,8 @@
         const oldBg = this.scene.background, oldEnv = this.scene.environment;
         restore.push([this.scene, 'background', oldBg], [this.scene, 'environment', oldEnv]);
         // dieną – fotografinis HDRI dangus (įkeliamas tik dabar), kitaip / jei nepavyko – procedūrinis
-        const useHdri = o.hdri !== false && sunLight && (this._night || 0) <= 0.05;
-        if (useHdri) await ptLoadHdri();
-        sky = (useHdri && ptHdriSky(this, PT, 2048, 1024)) || this._ptSky(PT, 1024, 512, sunLight);
+        sky = (hdri && ptHdriSky(this, PT, hdriKey, 2048, 1024)) || this._ptSky(PT, 1024, 512, sunLight);
+        if (hdri && !sky.isHdri) this.lastHdri = null;
         this.scene.background = sky;
         this.scene.environment = sky;
         if (o.onProgress) o.onProgress({ samples: 0, max: maxS, phase: 'scene' });
@@ -1629,7 +1715,7 @@
         quad.frustumCulled = false;
         qs.add(quad);
         // automatinė ekspozicija viduje ir naktį (kaip fotoaparatas): vidutinis šviesumas → vidutinė pilka
-        const autoExp = o.exposure ? false : o.autoExposure != null ? o.autoExposure : walk || n > 0.3;
+        const autoExp = o.exposure ? false : o.autoExposure != null ? o.autoExposure : walk || n > 0.3 || !!(this.lastHdri && hdri.sunK < 0.5);
         const aeAt = [1, 4, 12, 40];
         const tk = this._toneK(); // režimo pagrindinė ekspozicija × 2^EV
         setTmp(r, 'toneMappingExposure', (o.exposure || 1) * tk);
@@ -1706,6 +1792,8 @@
         r.setSize(W, H, false);
         post(true, W, H);
         const url = r.domElement.toDataURL('image/jpeg', o.quality || 0.93);
+        // tiesinis (HDR) kadras – kad tonų režimą ir EV būtų galima keisti be perrenderinimo (REN-02, retone)
+        if (o.keepHdr !== false) this._keepHdr(curTex, W, H, finMat.uniforms, r.toneMappingExposure / tk);
         this.lastRenderMs = performance.now() - t0;
         this.lastSamples = Math.floor(pt.samples);
         if (pt.samples >= 2) this._perfSave('pt', { pxps: (pt.samples * W * H) / Math.max(0.05, (performance.now() - tLoop) / 1000), prepMs: tLoop - t0 });

@@ -1,0 +1,147 @@
+{
+ "id": "kaimo",
+ "name": "Kaimo / sodybos",
+ "note": "Rustikinis ąžuolas, masyvas, linas, džiutas, ratanas, alyvuogių žalia virtuvė.",
+ "palette": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-002"
+  },
+  {
+   "role": "Grindys",
+   "id": "KAT-GRD-012"
+  },
+  {
+   "role": "Molis",
+   "id": "KAT-SNA-007"
+  },
+  {
+   "role": "Virtuvė – alyvuogių",
+   "id": "KAT-VIR-069"
+  },
+  {
+   "role": "Plytelės – žalia",
+   "id": "KAT-SNA-026"
+  },
+  {
+   "role": "Linas",
+   "id": "KAT-DEK-001"
+  }
+ ],
+ "walls": "KAT-SNA-002",
+ "accent": {
+  "id": "KAT-SNA-007",
+  "qty": 12
+ },
+ "accentBedroom": null,
+ "floor": "KAT-GRD-012",
+ "door": "KAT-DUR-005",
+ "handle": "KAT-DUR-023",
+ "skirting": "KAT-DUR-018",
+ "textile": [
+  {
+   "id": "KAT-DEK-001"
+  },
+  {
+   "id": "KAT-DEK-007"
+  }
+ ],
+ "living": [
+  {
+   "id": "KAT-SVE-006"
+  },
+  {
+   "id": "KAT-SVE-058"
+  },
+  {
+   "id": "KAT-SVE-035"
+  },
+  {
+   "id": "KAT-SVE-041"
+  },
+  {
+   "id": "KAT-SVE-053"
+  },
+  {
+   "id": "KAT-DEK-008"
+  },
+  {
+   "id": "KAT-SVS-021"
+  },
+  {
+   "id": "KAT-SVS-009"
+  },
+  {
+   "id": "KAT-SVS-025"
+  }
+ ],
+ "dining": [
+  {
+   "id": "KAT-VAL-033"
+  },
+  {
+   "id": "KAT-VAL-028",
+   "qty": 6
+  },
+  {
+   "id": "KAT-SVS-021"
+  }
+ ],
+ "bedroom": [
+  {
+   "id": "KAT-MIE-042"
+  },
+  {
+   "id": "KAT-MIE-014"
+  },
+  {
+   "id": "KAT-MIE-017",
+   "qty": 2
+  },
+  {
+   "id": "KAT-MIE-029"
+  },
+  {
+   "id": "KAT-SVS-021"
+  },
+  {
+   "id": "KAT-SVS-013",
+   "qty": 2
+  }
+ ],
+ "kitchen": {
+  "fronts": [
+   {
+    "id": "KAT-VIR-069",
+    "qty": 3.6
+   }
+  ],
+  "worktop": "KAT-VIR-033",
+  "splash": "KAT-SNA-026",
+  "led": "KAT-SVS-015"
+ },
+ "bath": {
+  "walls": "KAT-SNA-021",
+  "floor": "KAT-GRD-043",
+  "items": [
+   {
+    "id": "KAT-VON-014"
+   },
+   {
+    "id": "KAT-VON-007"
+   },
+   {
+    "id": "KAT-VON-044"
+   },
+   {
+    "id": "KAT-VON-029"
+   },
+   {
+    "id": "KAT-VON-041"
+   },
+   {
+    "id": "KAT-SVS-017"
+   }
+  ]
+ }
+}

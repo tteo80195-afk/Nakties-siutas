@@ -1,0 +1,144 @@
+{
+ "id": "japandi",
+ "name": "Japandi",
+ "note": "Šviesus ąžuolas, smėlio ir šalavijo tonai, žemi baldai, popieriaus šviesa, juodi akcentai.",
+ "palette": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-006"
+  },
+  {
+   "role": "Grindys",
+   "id": "KAT-GRD-020"
+  },
+  {
+   "role": "Tekstilė",
+   "id": "KAT-SVE-057"
+  },
+  {
+   "role": "Akcentas – antracitas",
+   "id": "KAT-VIR-036"
+  },
+  {
+   "role": "Šalavijas",
+   "id": "KAT-SNA-008"
+  },
+  {
+   "role": "Popierius",
+   "id": "KAT-SVS-022"
+  }
+ ],
+ "walls": "KAT-SNA-006",
+ "accent": {
+  "id": "KAT-SNA-031",
+  "qty": 6
+ },
+ "accentBedroom": null,
+ "floor": "KAT-GRD-020",
+ "door": "KAT-DUR-005",
+ "handle": "KAT-DUR-023",
+ "skirting": "KAT-DUR-018",
+ "textile": [
+  {
+   "id": "KAT-DEK-001"
+  },
+  {
+   "id": "KAT-DEK-006"
+  }
+ ],
+ "living": [
+  {
+   "id": "KAT-SVE-057"
+  },
+  {
+   "id": "KAT-SVE-028"
+  },
+  {
+   "id": "KAT-SVE-038"
+  },
+  {
+   "id": "KAT-SVE-044"
+  },
+  {
+   "id": "KAT-DEK-010"
+  },
+  {
+   "id": "KAT-SVS-022"
+  },
+  {
+   "id": "KAT-SVS-025"
+  },
+  {
+   "id": "KAT-DEK-012"
+  }
+ ],
+ "dining": [
+  {
+   "id": "KAT-VAL-018"
+  },
+  {
+   "id": "KAT-VAL-028",
+   "qty": 4
+  },
+  {
+   "id": "KAT-SVS-022"
+  }
+ ],
+ "bedroom": [
+  {
+   "id": "KAT-MIE-040"
+  },
+  {
+   "id": "KAT-MIE-014"
+  },
+  {
+   "id": "KAT-MIE-017",
+   "qty": 2
+  },
+  {
+   "id": "KAT-MIE-032"
+  },
+  {
+   "id": "KAT-SVS-022"
+  },
+  {
+   "id": "KAT-SVS-014",
+   "qty": 2
+  }
+ ],
+ "kitchen": {
+  "fronts": [
+   {
+    "id": "KAT-VIR-068",
+    "qty": 3.6
+   }
+  ],
+  "worktop": "KAT-VIR-036",
+  "splash": "KAT-SNA-021",
+  "led": "KAT-SVS-016"
+ },
+ "bath": {
+  "walls": "KAT-SNA-021",
+  "floor": "KAT-GRD-037",
+  "items": [
+   {
+    "id": "KAT-VON-014"
+   },
+   {
+    "id": "KAT-VON-007"
+   },
+   {
+    "id": "KAT-VON-034"
+   },
+   {
+    "id": "KAT-VON-030"
+   },
+   {
+    "id": "KAT-VON-041"
+   },
+   {
+    "id": "KAT-SVS-018"
+   }
+  ]
+ }
+}

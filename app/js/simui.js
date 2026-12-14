@@ -28,19 +28,19 @@
     const id = this.p && this.p.id;
     if (!this._simOpts || this._simOpts.id !== id) {
       const saved = (N.LS && N.LS.get('nk-simopts-' + id)) || {};
-      this._simOpts = { id, mit: saved.mit || {}, screedCm: saved.screedCm != null ? saved.screedCm : null, simMon: saved.simMon || 0 };
+      this._simOpts = { id, mit: saved.mit || {}, screedCm: saved.screedCm != null ? saved.screedCm : null, simMon: saved.simMon || 0, order: saved.order || null };
       this.simMon = this._simOpts.simMon; // statybų pradžios mėnuo – tas pats sąmatoje, PDF, Excel ir simuliacijoje
     }
     return this._simOpts;
   };
-  A.simOptsSave = function () { const o = this.simOpts(); o.simMon = this.simMon || 0; if (N.LS) N.LS.set('nk-simopts-' + o.id, { mit: o.mit, screedCm: o.screedCm, simMon: o.simMon }); };
-  const optArgs = (o) => ({ mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm });
+  A.simOptsSave = function () { const o = this.simOpts(); o.simMon = this.simMon || 0; if (N.LS) N.LS.set('nk-simopts-' + o.id, { mit: o.mit, screedCm: o.screedCm, simMon: o.simMon, order: o.order || null }); };
+  const optArgs = (o) => ({ mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm, order: o.order || undefined });
 
   // grafikas ir Monte Karlo pagal projektą, pradžią ir nustatymus (talpykla – kad perpiešiant nekartotume)
   A.simModel = function (start) {
     const e = this.est();
     const o = this.simOpts();
-    const key = [this.p.id, this.p._rev || 0, Math.round(e.total), start, JSON.stringify(o.mit), o.screedCm].join('|');
+    const key = [this.p.id, this.p._rev || 0, Math.round(e.total), start, JSON.stringify(o.mit), o.screedCm, (o.order || []).join(',')].join('|');
     if (this._simModel && this._simModel.key === key) return this._simModel;
     const ctx = S.prepare(this.p, e, optArgs(o));
     const plan = S.simulate(this.p, e, start, { ctx, events: false });
@@ -146,7 +146,8 @@
     const qs = ctx.mit.quickscreed && cm > 0;
     h += `<p class="mu">${cm > 0 ? t('Džiūsta ~{w} sav. (1 sav./cm iki 4 cm, storesnis – dvigubai), kol drėgmė ≤ 2,0 % CM.', { w: N.fmtN(S.screedDays(cm, D) / 7, 0) }) : t('Be lyginamojo sluoksnio (pvz. medinės grindys ant polių).')}${qs ? ' ' + t('Su greitai džiūstančiu mišiniu – ~{w} sav.', { w: N.fmtN(Math.min(S.screedDays(cm, D), (D.mitigations.find((m) => m.id === 'quickscreed').dryDays || {}).value || 14) / 7, 0) }) : ''}${o.screedCm == null || qs ? ' ' + PRL(qs ? t('Greitai džiūstančio mišinio kaina ir džiūvimo laikas – įvertinti.') : t('Numatytasis storis – 5 cm.')) : ''}</p>`;
 
-    h += `<h3>${t('Grafikas')}</h3><p class="mu">${t('Tikėtinas scenarijus be netikėtumų (baigiasi {d}); su rizikomis – P50 aukščiau.', { d: fmtD(end) })}</p>${S.gantt(plan, null)}<p class="mu glg"><span><i class="lg-b"></i>${t('darbai')}</span> <span><i class="lg-i"></i>${t('laukia (šalta, brigada, tiekėjas)')}</span> <span><i class="lg-q"></i>${t('kietėja, džiūsta')}</span> <span><i class="lg-w"></i>${t('žiema')}</span></p>`;
+    h += seqHTML(app, ctx, o);
+    h += `<h3>${t('Grafikas')}</h3><p class="mu">${t('Tikėtinas scenarijus be netikėtumų (baigiasi {d}); su rizikomis – P50 aukščiau.', { d: fmtD(end) })}</p>${S.gantt(plan, null, N.Orders ? N.Orders.marks(app) : null)}${ordLegend(app)}<p class="mu glg"><span><i class="lg-b"></i>${t('darbai')}</span> <span><i class="lg-i"></i>${t('laukia (šalta, brigada, tiekėjas)')}</span> <span><i class="lg-q"></i>${t('kietėja, džiūsta')}</span> <span><i class="lg-w"></i>${t('žiema')}</span></p>`;
     h += `<h3>${t('Mokėjimai pagal mėnesius')}</h3>${cf.svg}<p class="mu">${t('Daugiausia teks mokėti {m} – {v}.', { m: cf.maxLabel, v: T(cf.max) })}</p>`;
 
     // etapai ir rizikos
@@ -165,6 +166,54 @@
       <div class="note">${t('Kol vyksta statybos, plano keisti negalima. Statybas galima sustabdyti ir atšaukti.')}</div>`;
     app._simPanelMs = performance.now() - t0;
     return h;
+  }
+
+  /* ---------- GRK-04: darbų eiliškumas ---------- */
+  A.simOrder = function () {
+    const M = this.simModel(this.simStartDate()), o = this.simOpts();
+    const def = S.defaultOrder(M.ctx), cur = (o.order || []).filter((id) => def.includes(id));
+    def.forEach((id) => { if (!cur.includes(id)) cur.push(id); });
+    return { order: cur, system: M.ctx.system, violations: S.checkSequence(M.ctx.system, cur), custom: !!(o.order && o.order.length) };
+  };
+  A.simMove = function (arg) {
+    const o = this.simOpts();
+    if (arg === 'reset') o.order = null;
+    else {
+      const [id, d] = String(arg).split(':');
+      const ord = this.simOrder().order, i = ord.indexOf(id), j = i + (+d || 0);
+      if (i < 0 || j < 0 || j >= ord.length) return;
+      [ord[i], ord[j]] = [ord[j], ord[i]];
+      o.order = ord;
+    }
+    this.simOptsSave();
+    this.renderPanel();
+  };
+  function seqWarnHTML(v, names) {
+    return v.map((x) => {
+      const [b, a] = x.pairs[0], r = x.rule;
+      return `<div class="warn seqw" data-rule="${esc(r.id)}">${esc(t('Netinkama darbų tvarka: „{a}“ suplanuota anksčiau nei „{b}“.', { a: t(names[a] || a), b: t(names[b] || b) }))} ${esc(t(r.reason))} <a href="#seq-${esc(r.id)}" data-seqrule="${esc(r.id)}">${esc(t('Taisyklė {id}: {t}', { id: r.id, t: t(r.title) }))}</a></div>`;
+    }).join('');
+  }
+  function seqHTML(app, ctx, o) {
+    const so = app.simOrder(), D = ctx.D;
+    const names = {}; D.stages.forEach((s) => { names[s.id] = s.name_i18n_key; });
+    const bad = new Set(); so.violations.forEach((x) => x.pairs.forEach(([b, a]) => { bad.add(a); bad.add(b); }));
+    let h = `<h3>${t('Darbų eiliškumas')}</h3>` + seqWarnHTML(so.violations, names);
+    h += `<details class="simd seqd"${so.custom ? ' open' : ''}><summary>${t('Keisti darbų tvarką')}${so.violations.length ? ` · <b style="color:var(--acc)">${t('{n} perspėjimai', { n: so.violations.length })}</b>` : ''}</summary><div class="seql">` + so.order.map((id, i) => `<div class="seqi${bad.has(id) ? ' bad' : ''}"><span>${i + 1}. ${esc(t(names[id] || id))}</span><span><button class="btn sm" data-simmv="${id}:-1" ${i ? '' : 'disabled'} title="${esc(t('Anksčiau'))}">↑</button><button class="btn sm" data-simmv="${id}:1" ${i < so.order.length - 1 ? '' : 'disabled'} title="${esc(t('Vėliau'))}">↓</button></span></div>`).join('') + '</div>';
+    if (so.custom) h += `<div class="row"><button class="btn sm" data-simmv="reset">${t('Atkurti numatytąją tvarką')}</button></div>`;
+    const R = N.SEQUENCE_RULES;
+    if (R) h += `<p class="mu" style="margin-top:8px"><b>${t('Eiliškumo taisyklės')}</b></p><div class="lines seqr">` + R.rules.filter((r) => (r.before[ctx.system] || []).length).map((r) => `<div id="seq-${esc(r.id)}"><span>${esc(r.id)} ${esc(t(r.title))}${S.isTodo(r.source) ? ' ' + PRL(noteOf(r.source)) : ''}</span><small>${esc(t(r.reason))}${S.isTodo(r.source) ? '' : ' ' + esc(t('Šaltinis:')) + ' ' + esc(r.source)}</small></div>`).join('') + '</div>';
+    return h + '</details>';
+  }
+
+  /** GRK-12: užsakymų būsenų santrauka po grafiku. */
+  function ordLegend(app) {
+    if (!N.Orders) return '';
+    const m = N.Orders.marks(app);
+    app._ordMarks = m;
+    if (!m.length) return '';
+    const c = (k) => m.filter((x) => x.st === k).length;
+    return `<p class="mu ordlg"><span><i class="ol-laukia"></i>${t('laukia užsakymo')}: ${c('laukia')}</span> <span><i class="ol-uzsakyta"></i>${t('užsakyta')}: ${c('uzsakyta')}</span> <span><i class="ol-pristatyta"></i>${t('pristatyta')}: ${c('pristatyta')}</span> <span>${t('◆ – pristatymo data (Sąmata → Užsakymai tiekėjams)')}</span></p>`;
   }
 
   function stageState(sim, s) {
@@ -233,7 +282,7 @@
       h += `<div class="row"><button class="btn ${sim.status === 'running' ? '' : 'acc'}" data-act="simtoggle">${sim.status === 'running' ? t('Pauzė') : t('Tęsti')}</button>${[1, 5, 20].map((s) => `<button class="btn sm${sim.speed === s ? ' pri' : ''}" data-simspeed="${s}">×${s}</button>`).join('')}</div>`;
       if (sim.blocked) h += `<div class="warn">${t('Trūksta tererių etapui „{s}“. Papildykite piniginę.', { s: esc(t(sim.blocked)) })}</div>`;
     } else {
-      h += `<div class="note">${t('Statybos baigtos per {d} darbo dienas. Pasivaikščiokite po savo namą!', { d: Math.ceil(sim.day) })}</div><div class="row"><button class="btn acc" data-act="walk">${t('Vaikščioti po namą')}</button></div>`;
+      h += `<div class="note">${N.tp(Math.ceil(sim.day), ['Statybos baigtos per {d} darbo dieną. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienas. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienų. Pasivaikščiokite po savo namą!'], { d: Math.ceil(sim.day) })}</div><div class="row"><button class="btn acc" data-act="walk">${t('Vaikščioti po namą')}</button></div>`;
     }
     if (sim.mc) h += `<p class="mu simmcs">${t('Prognozė pradedant: P50 {a}, P90 {b}', { a: fmtM(sim.mc.p50.date), b: fmtM(sim.mc.p90.date) })}</p>`;
     if (sim.status !== 'done') h += `<div class="simwaitw">${waitHTML(sim)}</div>`;
@@ -242,7 +291,7 @@
       return `<div class="st ${z.cls}" data-k="${esc(s.key)}" style="--p:${z.pr}"><span class="d"></span><span>${esc(t(s.name))}${s.winter ? ` <i class="wn" title="${esc(t('Žiema – lėčiau'))}">❄</i>` : ''}</span><em>${N.fmtN(s.days, 0)} ${t('d.')} · ${T(s.cost)}</em>${z.cls === 'cur' ? `<span class="pg"><b style="width:${z.pr}%"></b></span>` : ''}</div>`;
     }).join('')}</div>`;
     if (sim.log && sim.log.length) h += `<h3>${t('Statybų žurnalas')}</h3><div class="slog">${sim.log.slice().reverse().map((l) => `<div><b>${((d) => S.MONTHS[d.getMonth()] + ' ' + d.getDate())(S.wdDate(sim.startDate, l.day))}</b> ${esc(t(l.text))}${l.addDays ? ` <em>+${l.addDays} ${l.unit === 'calendar' ? t('d.') : t('d. d.')}</em>` : ''}${l.addCost ? ` <em class="${l.addCost > 0 ? 'neg' : 'pos'}">${l.addCost > 0 ? '+' : '−'}${T(Math.abs(l.addCost))}</em>` : ''}</div>`).join('')}</div>`;
-    h += `<h3>${t('Grafikas')}</h3><div class="ganttw">${S.gantt(sim, sim.day)}</div>`;
+    h += `<h3>${t('Grafikas')}</h3><div class="ganttw">${S.gantt(sim, sim.day, N.Orders ? N.Orders.marks(app) : null)}</div>${ordLegend(app)}`;
     h += `<div class="row"><button class="btn danger sm" data-act="simreset">${sim.status === 'done' ? t('Statyti iš naujo') : t('Atšaukti statybas')}</button></div>`;
     return h;
   }
@@ -349,7 +398,7 @@
     const d = root.querySelector('.simdate');
     if (d) d.textContent = S.wdDate(sim.startDate, sim.day).toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' }) + ' · ' + t('išleista') + ' ' + T(sim.spent);
     const gw = root.querySelector('.ganttw');
-    if (gw && Math.floor(sim.day) !== this._gDay) { this._gDay = Math.floor(sim.day); gw.innerHTML = S.gantt(sim, sim.day); }
+    if (gw && Math.floor(sim.day) !== this._gDay) { this._gDay = Math.floor(sim.day); gw.innerHTML = S.gantt(sim, sim.day, this._ordMarks || (this._ordMarks = N.Orders ? N.Orders.marks(this) : null)); }
     root.querySelectorAll('.tl .st.cur').forEach((el) => {
       const s = sim.stages.find((x) => x.key === el.dataset.k);
       if (!s) return;
@@ -385,7 +434,7 @@
     const pb = document.getElementById('pb');
     if (!pb || pb._simui) return;
     pb._simui = true;
-    const mine = (e) => e.target && e.target.closest && e.target.closest('[data-simmit],[data-simscreed],[data-simwinter],[data-simskip]');
+    const mine = (e) => e.target && e.target.closest && e.target.closest('[data-simmit],[data-simscreed],[data-simwinter],[data-simskip],[data-simmv],[data-seqrule]');
     pb.addEventListener('change', (e) => {
       const el = mine(e);
       if (!el || !el.dataset.simmit) return;
@@ -400,6 +449,8 @@
       const el = mine(e);
       if (!el) return;
       e.stopPropagation();
+      if (el.dataset.simmv) return A.simMove(el.dataset.simmv);
+      if (el.dataset.seqrule) { e.preventDefault(); const d = document.querySelector('#pb details.seqd'); if (d) d.open = true; const r = document.getElementById('seq-' + el.dataset.seqrule); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 1500); } return; }
       if (el.dataset.simwinter) return A.simWinterOn();
       if (el.dataset.simskip) return A.simSkipWait();
       if (el.dataset.simscreed != null) {
@@ -430,6 +481,14 @@
 .gantt .gwt{fill:light-dark(#e3d3a8,#5a4a23)}
 .gantt .gtw{fill:#5aa9e6}
 .glg span{white-space:nowrap;margin-right:8px}
+.seql{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.seqi{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;padding:2px 4px;border-radius:6px}
+.seqi.bad{background:light-dark(#fff1e8,#3a2216)}
+.seqi .btn{min-height:24px;padding:0 7px}
+.seqr .flash{outline:2px solid var(--acc);border-radius:6px}
+.seqw a{font-weight:600}
+.gantt .gord{stroke:#fff;stroke-width:.8}.gantt .gord-laukia{fill:#9aa0aa}.gantt .gord-uzsakyta{fill:#e8710a}.gantt .gord-pristatyta{fill:#1e9e5a}
+.ordlg span{white-space:nowrap;margin-right:8px}.ordlg i{display:inline-block;width:8px;height:8px;transform:rotate(45deg);margin-right:4px}.ordlg .ol-laukia{background:#9aa0aa}.ordlg .ol-uzsakyta{background:#e8710a}.ordlg .ol-pristatyta{background:#1e9e5a}
 .glg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin:0 3px 0 0;vertical-align:0}
 .glg .lg-b{background:light-dark(#c9d1ff,#2b3570)}.glg .lg-i{border-top:2px dotted #9aa0aa;height:0}.glg .lg-q{background:light-dark(#e3d3a8,#5a4a23);height:5px}.glg .lg-w{border:1.5px dashed #5aa9e6}
 details.simd{margin-top:10px;font-size:13px}

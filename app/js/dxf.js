@@ -6,7 +6,7 @@
   const N = window.N;
   const DXF = (N.DXF = {});
   const LAYERS = [
-    ['0', 7], ['SIENOS', 7], ['ANGOS', 4], ['MATMENYS', 3], ['TEKSTAS', 2], ['BALDAI', 8], ['FASADAI', 5], ['PJUVIAI', 1], ['APLINKA', 94], ['UZPILDAS', 9], ['RASTAI', 8], ['Defpoints', 7],
+    ['0', 7], ['SIENOS', 7], ['ANGOS', 4], ['MATMENYS', 3], ['TEKSTAS', 2], ['BALDAI', 8], ['FASADAI', 5], ['PJUVIAI', 1], ['APLINKA', 94], ['UZPILDAS', 9], ['RASTAI', 8], ['ANGU_ZYMES', 5], ['REVIZIJOS', 1], ['Defpoints', 7],
   ];
   // Tekstas rašomas Baltic (Windows-1257) koduote – $DWGCODEPAGE ANSI_1257
   const CP = { 'Ą': 0xc0, 'ą': 0xe0, 'Č': 0xc8, 'č': 0xe8, 'Ę': 0xc6, 'ę': 0xe6, 'Ė': 0xcb, 'ė': 0xeb, 'Į': 0xc1, 'į': 0xe1, 'Š': 0xd0, 'š': 0xf0, 'Ų': 0xd8, 'ų': 0xf8, 'Ū': 0xdb, 'ū': 0xfb, 'Ž': 0xde, 'ž': 0xfe, '–': 0x96, '—': 0x97, '„': 0x84, '“': 0x93, '”': 0x94, '±': 0xb1, '²': 0xb2, '°': 0xb0, '×': 0xd7, '·': 0xb7, '…': 0x85, '’': 0x92, 'Ä': 0xc4, 'ä': 0xe4, 'Ö': 0xd6, 'ö': 0xf6, 'Ü': 0xdc, 'ü': 0xfc };
@@ -33,9 +33,11 @@
     wood: ['ANSI31', [[0, 1.0]]],
   };
 
-  DXF.fromProject = (p) => {
+  /** opt.sheets – tik šie lapai [{kind, arg, S?, out?, noTitle?}] (pvz., vienas „Sklypo planas M 1:500“, sklypo-lapas.js); be jo – visas komplektas. */
+  DXF.fromProject = (p, opt = {}) => {
     const D = N.Drawings;
-    const sheets = D.sheetList(p);
+    const sheets = opt.sheets || D.sheetList(p);
+    const LSET = new Set(LAYERS.map((x) => x[0])), extraLayers = new Set(); // sluoksniai, kurių nėra LAYERS (pvz., SKLYPAS) – įrašomi į lentelę
     let H = 0x30;
     const hd = () => (H++).toString(16).toUpperCase();
     // pastovūs objektų adresai
@@ -47,6 +49,7 @@
     const grow = (x, y) => { ext.x0 = Math.min(ext.x0, x); ext.y0 = Math.min(ext.y0, y); ext.x1 = Math.max(ext.x1, x); ext.y1 = Math.max(ext.y1, y); };
     const ent = (arr, owner, type, layer, extra, ...pairs) => {
       arr.push(0, type, 5, hd(), 330, owner, 100, 'AcDbEntity', 8, layer);
+      if (!LSET.has(layer)) extraLayers.add(layer);
       if (extra) arr.push(...extra);
       arr.push(...pairs);
     };
@@ -60,12 +63,14 @@
     const rows = { plan: [], elev: [], sect: [], int: [], det: [] };
     sheets.forEach((s) => {
       const K = D.kinds && D.kinds[s.kind];
-      const S = K && K.scales ? K.scales[0] : 100;
-      const out = D.primsFor(p, s.kind, s.arg, S);
-      const rk = s.kind === 'found' || s.kind === 'roof' ? 'plan' : s.kind;
-      if (!rows[rk]) return; // nežinomas lapo tipas – praleidžiamas
+      const S = s.S || (K && K.scales ? K.scales[0] : 100);
+      const out = s.out || D.primsFor(p, s.kind, s.arg, S);
+      let rk = s.kind === 'found' || s.kind === 'roof' ? 'plan' : s.kind;
+      if (!rows[rk]) { if (!opt.sheets) return; rk = 'plan'; } // nežinomas lapo tipas – praleidžiamas (išskyrus aiškiai paprašytus)
       rows[rk].push({ s, out, S, bb: out.bbox() });
     });
+    const RV = N.Changes ? N.Changes.revisions(p) : [];
+    const revTxt = RV.length ? RV.slice(-3).map((v) => 'Rev ' + v.rev + ' ' + v.date + ' (Nr. ' + v.changes.join(', ') + ')').join('; ') : '';
     let yTop = 0;
     const rowOrder = ['plan', 'elev', 'sect', 'int', 'det'];
     for (const rk of rowOrder) {
@@ -78,8 +83,10 @@
         emit(r.out, dx, dy);
         // pavadinimas po brėžiniu
         const k = r.S / 100, ty = yTop - r.bb.h - 120 * k;
+        if (r.s.noTitle) { x += r.bb.w + GAP; continue; }
         text(ents, MS, x + r.bb.w / 2, ty, 50 * k, D.titleOf(r.s.kind, p, r.s.arg).toUpperCase(), 'TEKSTAS', 1);
         text(ents, MS, x + r.bb.w / 2, ty - 70 * k, 25 * k, 'M 1:' + r.S, 'TEKSTAS', 1);
+        if (revTxt) text(ents, MS, x + r.bb.w / 2, ty - 110 * k, 20 * k, revTxt, 'REVIZIJOS', 1); // GRK-10: revizijos po kiekvienu brėžiniu
         x += r.bb.w + (r.S < 100 ? GAP / 3 : GAP);
       }
       yTop -= hMax + GAP + 200;
@@ -198,8 +205,9 @@
     rec('LTYPE', th, 'AcDbLinetypeTableRecord');
     t(2, 'DASHED', 70, '0', 3, '__ __ __', 72, '65', 73, '2', 40, '30', 49, '20', 74, '0', 49, '-10', 74, '0');
     t(0, 'ENDTAB');
-    th = table('LAYER', LAYERS.length);
-    LAYERS.forEach(([name, col]) => { rec('LAYER', th, 'AcDbLayerTableRecord'); t(2, name, 70, '0', 62, String(col), 6, 'Continuous'); if (name === 'Defpoints') t(290, '0'); t(370, '-3'); });
+    const LAY = LAYERS.concat([...extraLayers].filter((x) => x).map((x) => [x, 7]));
+    th = table('LAYER', LAY.length);
+    LAY.forEach(([name, col]) => { rec('LAYER', th, 'AcDbLayerTableRecord'); t(2, name, 70, '0', 62, String(col), 6, 'Continuous'); if (name === 'Defpoints') t(290, '0'); t(370, '-3'); });
     t(0, 'ENDTAB');
     th = table('STYLE', 1);
     const STD = rec('STYLE', th, 'AcDbTextStyleTableRecord');

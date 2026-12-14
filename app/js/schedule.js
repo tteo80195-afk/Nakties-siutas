@@ -65,8 +65,8 @@
   }
 
   /** Ganto diagrama (SVG). cur – dabartinė darbo diena arba null. */
-  function gantt(sim, cur) {
-    if (sim.model === 2) return gantt2(sim, cur);
+  function gantt(sim, cur, marks) {
+    if (sim.model === 2) return gantt2(sim, cur, marks);
     const st = sim.stages;
     const total = st.reduce((s, x) => s + x.days, 0);
     const d0 = wdDate(sim.startDate, 0), d1 = wdDate(sim.startDate, total);
@@ -271,6 +271,26 @@
         mapped: 0, base: 0, notInEst: !(s.estStages || []).length,
       };
     });
+
+    // GRK-04: naudotojo darbų tvarka (opts.order – etapų ID). Grafikas seka ja: priklausomybės nuo vėliau perkeltų etapų
+    // pakeičiamos priklausomybe nuo ankstesnio etapo naudotojo tvarkoje; netinkamą tvarką rodo checkSequence.
+    if (opts.order && opts.order.length) {
+      const ids = stages.map((st) => st.id), dataIdx = new Map(ids.map((id, i) => [id, i]));
+      const ord = opts.order.filter((id) => dataIdx.has(id));
+      ids.forEach((id) => { if (!ord.includes(id)) ord.push(id); });
+      const pos = new Map(ord.map((id, i) => [id, i]));
+      stages.forEach((st) => { st.depIds = st.deps.map((i) => ids[i]); });
+      stages.forEach((st) => {
+        const ps = pos.get(st.id), prev = ord[ps - 1];
+        const d = st.depIds.filter((id) => pos.get(id) < ps);
+        const inverted = prev && dataIdx.get(prev) > dataIdx.get(st.id);
+        if (prev && (d.length < st.depIds.length || inverted) && !d.includes(prev)) d.push(prev);
+        st.depIds = d;
+      });
+      stages.sort((a, b) => pos.get(a.id) - pos.get(b.id));
+      const ni = new Map(stages.map((st, i) => [st.id, i]));
+      stages.forEach((st, i) => { st.deps = st.depIds.map((id) => ni.get(id)).filter((j) => j < i); });
+    }
 
     // kainos iš sąmatos
     const total = est.total || 0;
@@ -574,10 +594,27 @@
     return sim;
   }
 
-  Object.assign(N.Schedule, { prepare, run, monteCarlo, simulate, calendar, systemOf, plasterOf, screedDays, tri, pert, isTodo, TODO, data, prob });
+  /** GRK-04: eiliškumo taisyklių patikra (data/rules/sequence). order – etapų ID naudotojo tvarka. Grąžina pažeidimus. */
+  function checkSequence(system, order) {
+    const R = N.SEQUENCE_RULES;
+    if (!R || !order) return [];
+    const pos = new Map(order.map((id, i) => [id, i]));
+    const out = [];
+    R.rules.forEach((r) => {
+      const B = ((r.before || {})[system] || []).filter((id) => pos.has(id)), A = ((r.after || {})[system] || []).filter((id) => pos.has(id));
+      const pairs = [];
+      B.forEach((b) => A.forEach((a) => { if (pos.get(b) > pos.get(a)) pairs.push([b, a]); }));
+      if (pairs.length) out.push({ rule: r, pairs });
+    });
+    return out;
+  }
+  /** Numatytoji (duomenų) etapų tvarka sistemai. */
+  function defaultOrder(ctx) { return (ctx.D.stages || []).filter((s) => s.system === ctx.system && ctx.stages.some((x) => x.id === s.id)).map((s) => s.id); }
+
+  Object.assign(N.Schedule, { prepare, run, monteCarlo, simulate, calendar, systemOf, plasterOf, screedDays, tri, pert, isTodo, TODO, data, prob, checkSequence, defaultOrder });
 
   /** Ganto diagrama 2 modeliui: lygiagretūs etapai, laukimas prieš pradžią (taškai) ir po etapo (kietėjimas, džiūvimas). */
-  function gantt2(sim, cur) {
+  function gantt2(sim, cur, marks) {
     const st = sim.stages;
     const end = Math.max(sim.total, ...st.map((s) => s.release || 0));
     const d0 = wdDate(sim.startDate, 0), d1 = wdDate(sim.startDate, end);
@@ -606,6 +643,13 @@
       if (cls === 'gc' && cur != null) o += `<rect x="${x(s.start)}" y="${y + 2}" width="${Math.max(1, x(Math.min(cur, s.end)) - x(s.start))}" height="${rowH - 5}" rx="2.5" class="gp"/>`;
       if (s.release > s.end + 0.5) o += `<rect x="${x(s.end)}" y="${y + 5}" width="${Math.max(1, x(s.release) - x(s.end))}" height="${rowH - 11}" rx="1.5" class="gwt"/>`;
       o += '</g>';
+    });
+    // GRK-12: užsakymų pristatymo datos ant etapų eilučių (◆ laukia, užsakyta, pristatyta)
+    (marks || []).forEach((mk) => {
+      const i = st.findIndex((s) => s.key === mk.key);
+      if (i < 0) return;
+      const xm = x(Math.min(mk.wd, end)), ym = i * rowH + 2 + (rowH - 5) / 2 + 2, r = 3.2;
+      o += `<path class="gord gord-${mk.st}" data-ord="${mk.st}" d="M${xm} ${ym - r}L${xm + r} ${ym}L${xm} ${ym + r}L${xm - r} ${ym}Z"><title>${esc(mk.title || '')}</title></path>`;
     });
     if (cur != null) { const xc = x(Math.min(cur, end)); o += `<line x1="${xc}" y1="0" x2="${xc}" y2="${H2 - 16}" class="gn"/>`; }
     return o + '</svg>';

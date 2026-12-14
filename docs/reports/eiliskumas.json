@@ -1,0 +1,192 @@
+{
+ "cases": [
+  {
+   "rule": "S01",
+   "system": "frame",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "K02",
+    "K03"
+   ]
+  },
+  {
+   "rule": "S03",
+   "system": "frame",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "K03",
+    "K10"
+   ]
+  },
+  {
+   "rule": "S05",
+   "system": "frame",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "K04",
+    "K05"
+   ]
+  },
+  {
+   "rule": "S06",
+   "system": "frame",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "K06",
+    "K09"
+   ]
+  },
+  {
+   "rule": "S07",
+   "system": "frame",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "K06",
+    "K10"
+   ]
+  },
+  {
+   "rule": "S09",
+   "system": "frame",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "K09",
+    "K10"
+   ]
+  },
+  {
+   "rule": "S10",
+   "system": "frame",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "K10",
+    "K12"
+   ]
+  },
+  {
+   "rule": "S01",
+   "system": "masonry",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "M02",
+    "M03"
+   ]
+  },
+  {
+   "rule": "S02",
+   "system": "masonry",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "M04",
+    "M05"
+   ]
+  },
+  {
+   "rule": "S03",
+   "system": "masonry",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "M05",
+    "M11"
+   ]
+  },
+  {
+   "rule": "S04",
+   "system": "masonry",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "M06",
+    "M08"
+   ]
+  },
+  {
+   "rule": "S06",
+   "system": "masonry",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "M07",
+    "M09"
+   ]
+  },
+  {
+   "rule": "S07",
+   "system": "masonry",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "M07",
+    "M08"
+   ]
+  },
+  {
+   "rule": "S08",
+   "system": "masonry",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "M08",
+    "M09"
+   ]
+  },
+  {
+   "rule": "S09",
+   "system": "masonry",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "M09",
+    "M11"
+   ]
+  },
+  {
+   "rule": "S10",
+   "system": "masonry",
+   "neg": false,
+   "neg2": false,
+   "pos": true,
+   "pair": [
+    "M11",
+    "M13"
+   ]
+  }
+ ],
+ "sched": {
+  "m06a": 83,
+  "m08a": 98,
+  "m06b": 119,
+  "m08b": 104
+ },
+ "warnings": [
+  {
+   "rule": "S07",
+   "text": "Netinkama darbų tvarka: „Vidaus tinkavimas“ suplanuota anksčiau nei „Inžineriniai tinklai ir sistemos“. Vagos frezuojamos ir užtaisomos prieš tinkavimą; vėliau tektų ardyti apdailą. Taisyklė S07: Elektros vagos ir vamzdynai prieš tinką ir glaistą"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "lt-pasirinkimai",
+  "version": 1,
+  "title": "Kliento pasirinkimai: kategorijos, etapas ir tiekimo laikas",
+  "checkedAt": "2026-12-14",
+  "notes": ["„Pasirinkti iki“ = kategorijos etapo pradžia (statybų simuliacija) − tiekimo laikas (darbo dienos)."],
+  "categories": [
+    { "id": "grindys", "name": "Grindų danga", "stages": { "frame": "K10", "masonry": "M11" }, "leadWorkdays": 15, "source": "TODO-patikrinti" },
+    { "id": "plyteles", "name": "Sienų plytelės", "stages": { "frame": "K10", "masonry": "M11" }, "leadWorkdays": 15, "source": "TODO-patikrinti" },
+    { "id": "santechnika", "name": "Santechnika", "stages": { "frame": "K10", "masonry": "M11" }, "leadWorkdays": 10, "source": "TODO-patikrinti" },
+    { "id": "langai", "name": "Langai", "stages": { "frame": "K04", "masonry": "M06" }, "leadWorkdays": 40, "source": "tyrimas (data/schedule/lt-vienbutis.json, K04): langai užsakomi prieš 6–10 sav.; reikšmė – TODO-patikrinti" },
+    { "id": "durys", "name": "Vidaus durys", "stages": { "frame": "K10", "masonry": "M11" }, "leadWorkdays": 20, "source": "TODO-patikrinti" },
+    { "id": "fasadas", "name": "Fasado apdaila", "stages": { "frame": "K08", "masonry": "M10" }, "leadWorkdays": 15, "source": "TODO-patikrinti" }
+  ],
+  "sanitaryItems": ["toilet", "sink", "sink2", "shower", "bathtub", "bathtubOval", "bathCorner", "washer"]
+}

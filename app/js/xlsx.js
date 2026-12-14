@@ -189,6 +189,8 @@
       ['Kiekiai', sheetXML(Q, [24, 42, 10, 7, 26, 24], 1)],
       ['Etapai', sheetXML(E, eCols, 1)],
     ];
+    // GRK-13: kiekių pagrindimas – kiekvienos eilutės formulė ir elementai (qbasis.js)
+    if (N.QBasis) sheets.push(['Pagrindimas', sheetXML(N.QBasis.sheetRows(p, est), [20, 10, 44, 10, 7, 70, 40], 1)]);
     const files = [
       ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`],

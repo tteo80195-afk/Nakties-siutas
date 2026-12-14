@@ -1,0 +1,71 @@
+{
+ "t1": {
+  "n": 17,
+  "cats": [
+   "grindys",
+   "plyteles",
+   "santechnika",
+   "langai",
+   "durys",
+   "fasadas"
+  ],
+  "bad": [],
+  "sample": [
+   [
+    "langai",
+    "2027-05-17",
+    "2027-07-12",
+    40
+   ],
+   [
+    "fasadas",
+    "2027-06-24",
+    "2027-07-15",
+    15
+   ]
+  ]
+ },
+ "t2": {
+  "d0": 1813795200000,
+  "d1": 1820448000000,
+  "d2": 1806624000000
+ },
+ "c1": {
+  "by": [
+   "Jonas Jonaitis",
+   "Jonas Jonaitis"
+  ],
+  "at": [
+   1797229170291,
+   1797229170291
+  ],
+  "locks": [
+   "🔒 Jonas Jonaitis, 2026-12-14",
+   "🔒 Jonas Jonaitis, 2026-12-14"
+  ],
+  "vers": [
+   "Pasirinkimai patvirtinti (2) – Jonas Jonaitis",
+   "Automatinė kopija"
+  ],
+  "left": 15
+ },
+ "ch": {
+  "toast": "Patvirtintas pasirinkimas pakeistas – pakeitimų nurodymas Nr. 1 (+816 T).",
+  "co": {
+   "n": 1,
+   "key": "grindys|ryj1wpx8",
+   "cat": "grindys",
+   "where": "Virtuvė su svetaine",
+   "fromLabel": "Parketlentė – Ąžuolas natūralus",
+   "toLabel": "Parketas eglutė – ąžuolas",
+   "fromTotal": 2244,
+   "toTotal": 3060,
+   "diff": 816,
+   "at": 1797229172144
+  },
+  "before": 2244,
+  "after": 3060,
+  "alt": "fl-herring-oak",
+  "n2": 1
+ }
+}
