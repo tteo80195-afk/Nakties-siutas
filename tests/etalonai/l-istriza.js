@@ -2,7 +2,7 @@
    Projektas: tests/golden/projects/l-istriza.json. Skaičiuojama nuo nulio (app/ kodas nenaudojamas), kiekviena formulė – f lauke.
    Matmenys plane – cm, sienų ašys. Išorinės sienos 40 cm (pusė – 20), pertvaros 12 cm (pusė – 6). Aukštas 2,80 m. */
 const R = require('./_ranka-b.js');
-const { area, perim, rectA, rectP, offsetOut, cost, INS, U_REF, monthly } = R;
+const { area, perim, rectA, rectP, offsetOut, cost, INS, U_REF, monthly, PR, HANDLE, arithF, sumChecks, landDefault, clsOf } = R;
 const H = 2.8, d = 0.2;
 
 /* Kontūras pagal sienų ašis: (0,0) (900,0) (1200,300) (1200,500) (700,500) (700,1000) (0,1000) */
@@ -51,7 +51,17 @@ const roomOpen = { k1: aO('w4') + aO('d2'), k2: aO('w1') + aO('w2') + aO('w3') +
 const wallA = {}; Object.keys(NET).forEach((k) => (wallA[k] = NET[k].per * H - roomOpen[k]));
 const tiles = wallA.k5; // vonia – plytelės visu aukščiu (visas sienų plotas be angų)
 const paint = wallA.k1 + wallA.k2 + wallA.k3 + wallA.k4; // vonioje dažomų sienų nelieka
-const plaster = 0.5 * paint; // tinkuojama pusė dažomų sienų – programos deklaruota prielaida (T71)
+/* T71 (patikslinta 2026-12-14): tinkuojamas tik MŪRINIŲ sienų vidinis paviršius (išorinės sienos SIE-01; GK pertvaros SIE-05 – glaistomos,
+   netinkuojamos) × tinkuojama dalis 0,5 (programos deklaruota prielaida N.EST_RULES.plasterShare); vonia – plytelės visu aukščiu, tinko nėra.
+   Kiekvienam kambariui – kraštinės prie išorinių sienų (vidiniu paviršiumi) × 2,80 − angos tose sienose (buvo: 0,5 × visų dažomų sienų). */
+const diagIn = ((1180 - (c + 20)) * Math.SQRT2) / 100; // įstrižos sienos vidinio paviršiaus ilgis svetainėje
+const masonry = {
+  k1: (3.74 + 4.74) * H - aO('w4'), // virtuvė: š. ir v. sienos
+  k2: ((c + 20 - 406) / 100 + diagIn + (480 - (1180 - c)) / 100 + 5.0 + 0.14) * H - aO('w1') - aO('w2') - aO('w3'), // svetainė: š., įstriža, r., p. (x 680…1180) ir laiptelis 0,14
+  k3: 2 * 1.38 * H - aO('d1'), // koridorius: v. ir r. (x = 700) galai
+  k4: (3.24 + 3.74) * H - aO('w5'), // miegamasis: v. ir p.
+};
+const plaster = 0.5 * Object.values(masonry).reduce((s, v) => s + v, 0);
 const hydro = NET.k5.a + NET.k5.per * 0.3;
 // grindjuostės: ne plytelių grindys (svetainė, koridorius, miegamasis) – grynasis perimetras be durų angų pločių
 const skirting = NET.k2.per - 0.8 + (NET.k3.per - 1.0 - 4 * 0.8) + (NET.k4.per - 0.8);
@@ -78,9 +88,13 @@ const concrete = Pax * concPerM;
 
 /* Sąmatos etapai (Σ kiekis × kaina × daugiklis) */
 const found = cost([['PAM-01', Pax], ['PAM-01', Pax, deepMult]]);
-const shell = cost([['SIE-01', extWall], ['SIE-05', partition], ['SIE-07', lintels]]);
+const topSlab = Aax; // V2-E5: viršutinio aukšto lubų g/b perdanga po šaltu stogu – plotas iki sienų ašių
+const shell = cost([['SIE-01', extWall], ['SIE-05', partition], ['SIE-07', lintels], ['PER-01', topSlab]]);
 const prep = cost([['PAR-01', 1], ['PAR-02', 1], ['PAR-03', 1], ['PAR-04', Math.round(Aax * 1.6)], ['PAR-05', 1]]);
-const roofSt = cost([['STO-02', roofArea, 0.75], ['SIL-04', roofArea, (INS.roof - 30) / 5], ['STD-01', roofArea], ['STD-09', eave]]);
+// lietvamzdžių išvadai (programos taisyklė R-GUT-DOWNPIPE: vienas lietvamzdis ≤ 10 m latako): keturšlaičio karnizas – vienas uždaras
+// 47,6 m kontūras (latakas eina aplink visą namą, ir vidiniame kampe), todėl ⌈47,6 / 10⌉ = 5
+const pipes = Math.ceil(eave / 10 - 1e-9);
+const roofSt = cost([['STO-02', roofArea, 0.75], ['SIL-04', roofArea, (INS.roof - 30) / 5], ['STD-01', roofArea], ['STD-09', eave], ['STD-23', pipes]]);
 const openings = cost([['LAN-01', winA], ['LAN-06', winA], ['DUR-02', 1]]);
 const facadeSt = cost([['FAS-01', facade], ['SIL-01', facade, (INS.wall - 20) / 5], ['FAS-06', plinth], ['LAN-08', sills]]);
 const interior = cost([['GRI-01', naud], ['GRI-07', fTile], ['GRI-05', fOak], ['GRI-09', skirting], ['SAP-04', tiles], ['VON-06', hydro], ['SAP-01', plaster],
@@ -101,6 +115,25 @@ const az = { w1: 0, w2: 45, w3: 90, w4: 0, w5: 180, w6: 180 };
 const M = monthly({ Ah: naud, V, UA: uaWalls + uaRoof + uaFloor + uaWin + uaDoor + uaEdge, Aenv: wallsE + roofE + floorE + winA + aO('d1'),
   ref: { walls: wallsE, roof: roofE, floor: floorE * fF, win: winA, doors: aO('d1') }, win: win.map((k) => [aO(k), az[k], 0.8]), solar: 3 });
 
+const cls = clsOf({ C1: M.C1, C2: M.C2, Kers: M.Kers, Henv, HenvA });
+
+/* Betonas ir armatūra: juostinių pamatų betonas – pamatų modelio skerspjūvis (0,69 m³/m); armatūra – programos įvardyta norma
+   PAM-01 24 kg/m (quantities.js) pagrindinei ir gilinimo (× 20/130) eilutėms; lubų perdanga – kanalinės plokštės (perdangos storis
+   30 cm − 8 cm grindų sluoksnių = 220 mm × betono dalis 0,55; armatūra 2,5 kg/m² – lt-konstrukcijos.json slab.qty), žiniaraštyje sandūrų
+   betonas 0,015 m³/m² ir žiedinės sijos armatūra 2,5 kg/m². */
+const rebarStrip = 24 * Pax * (1 + deepMult);
+const slabConc = topSlab * 0.22 * 0.55, slabRebar = topSlab * 2.5;
+
+/* Langai ir durys: angų žiniaraštis (opening-sched.js) = sąmatos langų ir durų eilutės (langas + montavimas + palangės; durys + rankena) */
+const winU = 0.9; // PVC rėmas (core/openings.js U_WIN.pvc), visi langai – ne HST
+const schedCost = cost([['LAN-01', winA], ['LAN-06', winA], ['LAN-07', sills], ['LAN-08', sills + 0.1 * win.length], ['DUR-02', 1], ['DUR-04', intDoors]]) + HANDLE.lever * (1 + intDoors);
+
+/* Aplinka – numatytasis sklypas 30 × 24 m (normalize): tvora 108 − 4 m, vartai, veja 720 − užstatymo plotas (išorinis kontūras) */
+const land = landDefault(720, 108, outer.A);
+/* Pilna sąmata: rankiniai etapai; keturšlaičio L stogo skeletas (kraigai, briaunos, slėniai STD-20/21 ir STK) – tik aritmetiškai (TK-105) */
+const flt = arithF("/^STK-|^STD-2[01]$/.test(l.id)");
+const baseHand = prep + found + shell + roofSt + openings + facadeSt + interior + land;
+
 const rm = (id) => `A.levels.find((l) => l.li === 0).rooms.find((r) => r.id === '${id}').net`;
 const stage = (s, ex) => `E.lines.filter((l) => l.stage === '${s}'${ex ? ` && !${ex}.test(l.id)` : ''}).reduce((s, l) => s + l.t, 0)`;
 const q = 0.05; // kiekiai sąmatoje suapvalinti iki 0,1
@@ -109,7 +142,7 @@ module.exports = {
   id: 'l-istriza', order: 1, title: 'L formos vienaukštis su įstriža siena',
   notes: [
     'Kontūras pagal ašis – L raidė 12 × 10 m su nukirstu 3 × 3 m kampu (įstriža siena 45°, 4,24 m). Sienos 40 cm, pertvaros 12 cm, aukštas 2,80 m. Stogas – keturšlaitis 30°, karnizas 50 cm; juostiniai pamatai.',
-    'Grynasis kontūras sudarytas rankomis: kiekviena kraštinės atkarpa pastumta per pusę TOS atkarpos sienos storio. Svetainės pietinė kraštinė yra dalinai pertvara (12 cm), dalinai išorinė siena (40 cm) – todėl grynajame kontūre yra laiptelis ties x = 680 (T65 – programa visai kraštinei taiko vieną storį pagal vidurio tašką).',
+    'Grynasis kontūras sudarytas rankomis: kiekviena kraštinės atkarpa pastumta per pusę TOS atkarpos sienos storio. Svetainės pietinė kraštinė yra dalinai pertvara (12 cm), dalinai išorinė siena (40 cm) – todėl grynajame kontūre yra laiptelis ties x = 680 (T65 ištaisyta: programa kraštinę dalija į atkarpas pagal tikras sienas; anksčiau visai kraštinei imdavo vieną storį pagal vidurio tašką – 31,45 m²).',
     'Pertvarų ir apdailos plotai – pagal laisvą sienos ilgį / grynąjį perimetrą (tarp sienų paviršių). Išorinės sienos mūras – ašių metodu (kampai vieną kartą), fasadas ir cokolis – išorinio paviršiaus perimetru.',
     'Programos deklaruotos prielaidos, naudotos ta pačia konstanta: PAR-04 = plotas iki ašių × 1,6; viršutinio aukšto sienų aukštis + 25 cm; sąramos = angos plotis + 0,5 m; tinkuojama 0,5 dažomų sienų (T71); stogo konstrukcijos eilutėje – 75 % STO kainos (CED-11); šiltinimo storiai – mažiausi, kuriems U ≤ U(A++).',
     'Energijoje atitvarų plotai – programos konvencija (sienų ašys × (aukštas + perdanga), grindys ir šalto stogo perdanga × 1,1 – ašių plotas). C1, C2, Kers – STR 2.01.02:2016 2 priedo mėnesinis balansas, perrašytas nepriklausomai; vidinių išsiskyrimų ir sistemų prielaidos – kaip programos (žr. _ranka-b.js).',
@@ -124,7 +157,7 @@ module.exports = {
     { k: 'gyv', label: 'Gyvenamasis plotas', v: gyv, unit: 'm²', get: 'A.gyv', f: 'svetainė + miegamasis' },
     { k: 'pag', label: 'Pagalbinis plotas', v: pag, unit: 'm²', get: 'A.pag', f: 'virtuvė + koridorius + vonia' },
     { k: 'r-k1', label: 'Virtuvė – grynasis plotas', v: NET.k1.a, unit: 'm²', get: rm('k1'), f: '3,74 × 4,74' },
-    { k: 'r-k2', label: 'Svetainė (su įstriža siena) – grynasis plotas', v: NET.k2.a, unit: 'm²', get: rm('k2'), known: 'T65', owner: 'TIKSLUMAS', f: `7,74 × 4,60 − 2,883²/2 + laiptelis 2,74 × 0,14; jei visa pietinė kraštinė išorinė – ${k2prog.toFixed(3)}` },
+    { k: 'r-k2', label: 'Svetainė (su įstriža siena) – grynasis plotas', v: NET.k2.a, unit: 'm²', get: rm('k2'), f: `7,74 × 4,60 − 2,883²/2 + laiptelis 2,74 × 0,14; jei visa pietinė kraštinė išorinė – ${k2prog.toFixed(3)}` },
     { k: 'r-k3', label: 'Koridorius – grynasis plotas', v: NET.k3.a, unit: 'm²', get: rm('k3'), f: '6,60 × 1,38' },
     { k: 'r-k4', label: 'Miegamasis – grynasis plotas', v: NET.k4.a, unit: 'm²', get: rm('k4'), f: '3,74 × 3,24' },
     { k: 'r-k5', label: 'Vonia – grynasis plotas', v: NET.k5.a, unit: 'm²', get: rm('k5'), f: '2,74 × 3,24' },
@@ -157,7 +190,7 @@ module.exports = {
     { k: 'GRI-07', label: 'Plytelių grindys (GRI-07)', v: fTile, unit: 'm²', abs: q, get: "L['GRI-07']", f: 'virtuvė + vonia' },
     { k: 'LUB-01', label: 'GK lubos (LUB-01)', v: naud, unit: 'm²', abs: q, get: "L['LUB-01']", f: '= grindų plotas' },
     { k: 'SAP-02', label: 'Sienų dažymas (SAP-02)', v: paint, unit: 'm²', get: "L['SAP-02']", f: 'Σ (grynasis perimetras × 2,80 − angos), be vonios' },
-    { k: 'SAP-01', label: 'Sienų tinkavimas (SAP-01)', v: plaster, unit: 'm²', get: "L['SAP-01']", known: 'T71', owner: 'TIKSLUMAS', f: '0,5 × dažomų sienų plotas (programa tinkuoja tik mūrinių sienų dalį – GK pertvaros netinkuojamos, T71)' },
+    { k: 'SAP-01', label: 'Sienų tinkavimas (SAP-01)', v: plaster, unit: 'm²', get: "L['SAP-01']", f: '0,5 × mūrinių (išorinių) sienų vidinis paviršius be angų, be vonios (T71: GK pertvaros netinkuojamos; patikslinta 2026-12-14, buvo 0,5 × visų dažomų sienų = 86,86) – TK-706 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)' },
     { k: 'SAP-04', label: 'Sienų plytelės (SAP-04)', v: tiles, unit: 'm²', get: "L['SAP-04']", f: 'vonia: 11,96 × 2,80 − 2,22' },
     { k: 'VON-06', label: 'Hidroizoliacija (VON-06)', v: hydro, unit: 'm²', get: "L['VON-06']", f: '8,878 + 11,96 × 0,3' },
     { k: 'GRI-09', label: 'Grindjuostės (GRI-09)', v: skirting, unit: 'm', get: "L['GRI-09']", f: 'grynieji perimetrai − durų pločiai (svetainė, koridorius, miegamasis)' },
@@ -165,11 +198,12 @@ module.exports = {
     // Sąmata pagal etapus
     { k: 'st-prep', label: 'Etapas: paruošiamieji, €', v: prep, unit: '€', get: stage('prep'), f: 'PAR-01…05' },
     { k: 'st-found', label: 'Etapas: pamatai, €', v: found, unit: '€', get: stage('found'), f: 'PAM-01 × 168 €/m × (1 + 20/130)' },
-    { k: 'st-shell', label: 'Etapas: sienos ir perdangos, €', v: shell, unit: '€', get: stage('shell'), known: 'V2-E5', owner: 'S1', f: 'SIE-01 + SIE-05 + SIE-07 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 90,5 m² – V2-E5, rankiniame jos nėra)' },
-    { k: 'st-roof', label: 'Etapas: stogas be STK, kraigų ir slėnių, €', v: roofSt, unit: '€', get: stage('roof', '/^STK|^STD-2[01]/'), known: 'TK-105', owner: 'TIKSLUMAS', f: 'STO-02 × 0,75 + SIL-04 × 2 + STD-01 + STD-09' },
+    { k: 'st-shell', label: 'Etapas: sienos ir perdangos, €', v: shell, unit: '€', get: stage('shell'), f: 'SIE-01 + SIE-05 + SIE-07 + lubų g/b perdanga po šaltu stogu PER-01 90,5 m² × 75 € (V2-E5 – realus elementas; įtraukta 2026-12-14)' },
+    { k: 'st-roof', label: 'Etapas: stogas be STK, kraigų ir slėnių, €', v: roofSt, unit: '€', get: stage('roof', '/^STK|^STD-2[01]/'), f: 'STO-02 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + lietvamzdžių išvadai STD-23 5 × 45 € (įtraukta 2026-12-14; skirtumas su programos 6 vnt. – 0,2 %)' },
+    { k: 'STD-23', label: 'Lietvamzdžių išvadai (STD-23)', v: pipes, unit: 'vnt', get: "L['STD-23']", f: 'R-GUT-DOWNPIPE ⌈karnizo ilgis 47,6 m ÷ 10 m⌉ = 5; programa uždarą keturšlaičio karnizą skaido į 3 atvirus ruožus (15,8 + 8 + 23,4 m) ir kiekvienam ima ⌈ruožas ÷ 10⌉ → 2 + 1 + 3 = 6 (app/js/core/facade.js:417–431) – TK-701 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)' },
     { k: 'st-open', label: 'Etapas: langai ir lauko durys, €', v: openings, unit: '€', get: stage('openings'), f: 'LAN-01 + LAN-06 + DUR-02' },
     { k: 'st-fac', label: 'Etapas: fasadas, €', v: facadeSt, unit: '€', get: stage('facade'), f: 'FAS-01 + SIL-01 + FAS-06 + LAN-08' },
-    { k: 'st-int', label: 'Etapas: vidaus apdaila be elektros, €', v: interior, unit: '€', get: stage('interior', '/^ELE/'), known: 'T71', owner: 'TIKSLUMAS', f: 'grindys, sienos, lubos, plytelės, durys, palangės, SIL-05 (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71)' },
+    { k: 'st-int', label: 'Etapas: vidaus apdaila be elektros, €', v: interior, unit: '€', get: stage('interior', '/^ELE/'), f: 'grindys, sienos, lubos, plytelės, durys, palangės, SIL-05; tinkavimas – tik mūrinių sienų dalis × 0,5 (T71)' },
     // Energija
     { k: 'Ah', label: 'Šildomas plotas Ah', v: naud, unit: 'm²', get: 'En.Ah', f: 'Σ grynųjų plotų' },
     { k: 'ua-walls', label: 'Sienų U·A', v: uaWalls, unit: 'W/K', get: 'En.el.walls.ua', f: '(42,243 × 3,10 − 11,49) × 0,1040' },
@@ -184,5 +218,23 @@ module.exports = {
     { k: 'C1', label: 'C1 (energinio naudingumo rodiklis)', v: M.C1, unit: '', get: 'En.C1', f: 'mėnesinis balansas: QPRn / QN.PRn' },
     { k: 'C2', label: 'C2 (karštas vanduo)', v: M.C2, unit: '', get: 'En.C2', f: 'mėnesinis PV paskirstymas' },
     { k: 'Kers', label: 'Kers (atsinaujinanti / neatsinaujinanti)', v: M.Kers, unit: '', get: 'En.Kers', f: 'aplinkos šiluma + PV / tinklo elektra' },
+    { k: 'cls-hand', label: 'Energinė klasė pagal rankinius C1, C2, Kers, Henv', v: cls, get: 'En.cls', f: `C1 ${M.C1.toFixed(3)} < 0,30, C2 ${M.C2.toFixed(3)} ≤ 0,70, Kers ${M.Kers.toFixed(2)} > 1, Henv ≤ Henv(A++)` },
+    // Betonas ir armatūra
+    { k: 'rebar-bom', label: 'Armatūra A500 medžiagų žiniaraštyje (pamatai)', v: rebarStrip, unit: 'kg', get: "N.BOM(p, E).find((b) => b.name === 'Armatūra A500').raw", f: '24 kg/m × 42,243 m × (1 + 20/130)' },
+    { k: 'slab-conc', label: 'Lubų perdangos betonas (D.slabs)', v: slabConc, unit: 'm³', get: 'N.Core.Structure.slabsD(p).reduce((s, d) => s + d.concrete, 0)', f: '90,5 m² × 0,22 m × 0,55 (kanalinės plokštės)' },
+    { k: 'slab-rebar', label: 'Lubų perdangos armatūra (D.slabs)', v: slabRebar, unit: 'kg', get: 'N.Core.Structure.slabsD(p).reduce((s, d) => s + d.rebarKg, 0)', f: '90,5 m² × 2,5 kg/m²' },
+    { k: 'slab-joint', label: 'Sandūrų betonas žiniaraštyje', v: topSlab * 0.015, unit: 'm³', get: "N.BOM(p, E).find((b) => b.name === 'Sandūrų betonas').raw", f: '90,5 × 0,015' },
+    { k: 'slab-ring', label: 'Žiedinės sijos armatūra žiniaraštyje', v: slabRebar, unit: 'kg', get: "N.BOM(p, E).find((b) => b.name === 'Žiedinio sijos armatūra').raw", f: '90,5 × 2,5' },
+    // Langai ir durys (angų žiniaraštis)
+    { k: 'os-win', label: 'Langų skaičius (žiniaraštis)', v: win.length, unit: 'vnt', get: 'N.OpenSched.marks(p).win', f: '6' },
+    { k: 'os-door', label: 'Durų skaičius (žiniaraštis: lauko + vidaus)', v: 1 + intDoors, unit: 'vnt', get: 'N.OpenSched.marks(p).door', f: '1 + 4' },
+    { k: 'os-wa', label: 'Langų plotas (žiniaraštis)', v: winA, unit: 'm²', get: "N.OpenSched.marks(p).types.filter((t) => t.kind === 'window').reduce((s, t) => s + t.area * t.qty, 0)", f: 'Σ 6 langų' },
+    { k: 'os-ua', label: 'Langų U·A (žiniaraštis Uw × plotas)', v: winA * winU, unit: 'W/K', get: "N.OpenSched.marks(p).types.filter((t) => t.kind === 'window').reduce((s, t) => s + t.U * t.area * t.qty, 0)", f: '9,39 × 0,9' },
+    { k: 'os-ud', label: 'Lauko durų U·A (žiniaraštis)', v: aO('d1') * 1.0, unit: 'W/K', get: "N.OpenSched.marks(p).types.filter((t) => t.kind !== 'window' && t.ext).reduce((s, t) => s + t.U * t.area * t.qty, 0)", f: '2,1 × 1,0' },
+    { k: 'os-sum', label: 'Angų žiniaraščio suma', v: schedCost, unit: '€', get: 'N.OpenSched.marks(p).total', f: 'langai (LAN-01 + LAN-06 + palangės LAN-07 / LAN-08 = plotis + 0,1) + durys DUR-02 + DUR-04 × 4' },
+    { k: 'os-est', label: 'Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės', v: 0, abs: 0.05, unit: '€', get: "N.OpenSched.marks(p).total - E.lines.filter((l) => /^(LAN|DUR)-/.test(l.id) && l.id !== 'LAN-15').reduce((s, l) => s + l.t, 0)", f: 'aritmetinė patikra' },
+    // Aplinka ir pilna sąmata
+    { k: 'st-land', label: 'Etapas: aplinka (numatytasis sklypas), €', v: land, unit: '€', get: stage('landscape'), f: 'tvora 104 × 20,5 + vartai 2090 + veja (720 − 99,11) × 3,5' },
+    ...sumChecks(baseHand, flt),
   ],
 };

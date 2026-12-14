@@ -27,7 +27,8 @@
     'SIJ-02': [['Klijuota mediena GL24h (sijos)', 'm³', 0.0504], ['Plieniniai atramų kampuočiai ir varžtai', 'kg', 1.5]],
     'KOL-01': [['Plieninis vamzdis □100×100×5 (S355)', 'm', 2.9], ['Kolonos padas ir galvutė (plienas)', 'kg', 12], ['Inkariniai varžtai M16', 'vnt', 4]],
     'KOL-02': [['Betonas C25/30 (padinis pamatas)', 'm³', 0.38], ['Armatūra A500 (padinis pamatas)', 'kg', 25], ['Klojiniai', 'm²', 1.9]],
-    // plokščio stogo g/b plokštė (tag 'mono') – monolitinė ~200 mm: betonas, armatūra ~90 kg/m³, klojiniai (TODO-patikrinti)
+    // plokščio stogo g/b plokštė (tag 'mono') – monolitinė: betonas ir armatūra iš D.slabs (TK-703: storis tMm = perdangos storis − grindų
+    // sluoksniai, armatūra slab.qty; žr. monoSlab) – lentelės normos (~200 mm, ~90 kg/m³) tik atsarginis kelias; klojiniai (prielaida – tikslinama)
     'PER-03': [['Medinės sijos C24 50×200 (lubos)', 'm³', 0.017], ['Mineralinė vata 20 cm', 'm²', 1.05], ['Garo izoliacinė plėvelė', 'm²', 1.15]], // T77
     'PER-01-MONO': [['Betonas C25/30', 'm³', 0.2], ['Armatūra A500', 'kg', 18], ['Klojiniai', 'm²', 1.05]],
     'PER-01': [['Kanalinės perdangos plokštės', 'm²', 1.0], ['Sandūrų betonas', 'm³', 0.015], ['Žiedinio sijos armatūra', 'kg', 2.5]],
@@ -144,6 +145,9 @@
     try { FD = N.Terrain && N.Terrain.foundation ? N.Terrain.foundation(p) : null; } catch (e) { FD = null; }
     if (!FD || !FD.section || !(FD.L > 0)) return null;
     const deep = l.mult != null && l.mult !== 1;
+    // TK-704: dalinis rūsys – 1 a. juostinių pamatų (be rūsio) gilinimo eilutė (tag 'strip'): tipinis skerspjūvis iki gilinto pado
+    // (FD.strip.base) − iki −1,50 (anksčiau – rūsio pamatų modelio priedas, t. y. 0)
+    if (deep && l.tag === 'strip' && FD.strip) { const w = ((p.settings && p.settings.extWall) || 40) / 100; return l.qty * Math.max(0, N.Terrain.stripSection(-20, FD.strip.base, w) - N.Terrain.stripSection(-20, FD.strip.base0, w)); }
     if (deep) return Math.max(0, FD.concrete - FD.concrete0);
     // su rūsiu pamatų modelis – rūsio sienų padas; pirmo aukšto juostiniai pamatai – tipinis skerspjūvis (viršus −0,20, padas −1,50)
     if (FD.lo < 0) return l.qty * N.Terrain.stripSection(-20, -150, ((p.settings && p.settings.extWall) || 40) / 100);
@@ -158,6 +162,19 @@
       } catch (e) { tw = 0; }
     }
     return FD.concrete0 + rest * FD.section(FD.base0, tw || undefined);
+  };
+
+  /** TK-703: monolitinės g/b plokštės (tag 'mono' – plokščio stogo plokštė, atvira žemesnio aukšto dalis) betonas ir armatūra 1 m² – iš to paties
+      perdangos objekto kaip sąmatos pagrindimas ir konstrukcijos (N.Core.Structure D.slabs: plotas × tMm, armatūra slab.qty), ne lentelės „~200 mm“.
+      Vienas šaltinis: pakeitus aukšto perdangos storį, keičiasi ir žiniaraštis. null – nėra D.slabs (lentelės norma). */
+  const monoSlab = (p, l, name) => {
+    if (l.tag !== 'mono' || (name !== STRIP_CONC && name !== 'Armatūra A500')) return null;
+    let S = null;
+    try { S = N.Core && N.Core.Structure && N.Core.Structure.derive ? N.Core.Structure.derive(p).slabs : null; } catch (e) { S = null; }
+    const ds = (S || []).filter((d) => d.mono && d.code === 'PER-01' && d.li === l.level && d.area > 0);
+    const A = ds.reduce((s, d) => s + d.area, 0);
+    if (!(A > 0)) return null;
+    return (l.qty * ds.reduce((s, d) => s + (name === STRIP_CONC ? d.concrete : d.rebarKg), 0)) / A;
   };
 
   /** S5: pakuotės – viena lentelė (N.ORDERS_DATA.packs, raktas – medžiagos pavadinimas, dydis – medžiagos vienetais) ir viena skaičiavimo
@@ -215,8 +232,8 @@
     rec.forEach(([name, unit, per]) => {
       const pipe = l.id === 'PAM-02' && name === UFH_PIPE;
       if (pipe && !ufh) return;
-      const fc = l.id === 'PAM-01' && name === STRIP_CONC ? stripConcrete(p, l) : null;
-      out.push({ name, unit, qty: fc != null ? fc : per * l.qty * scaleOf(l), norm: per * l.qty * scaleOf(l), rule: fc != null ? 'strip' : null, pipe });
+      const fc = l.id === 'PAM-01' && name === STRIP_CONC ? stripConcrete(p, l) : l.tag === 'mono' ? monoSlab(p, l, name) : null; // TK-703: monolitinė plokštė iš D.slabs
+      out.push({ name, unit, qty: fc != null ? fc : per * l.qty * scaleOf(l), norm: per * l.qty * scaleOf(l), rule: fc != null ? (l.tag === 'mono' ? 'mono' : 'strip') : null, pipe });
     });
     return out;
   }

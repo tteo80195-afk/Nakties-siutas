@@ -72,10 +72,10 @@
       const nc = CS.allCols(p).filter((c) => c.beam === x.id).length, span = (x.clear || L * 100) / (nc + 1);
       return { label: 'S-' + n, name: t(R.name), R, len: L, clear: (x.clear || 0) / 100, span: span / 100, kg: R.kgm ? R.kgm * L : 0, m3: R.m3m ? R.m3m * L : 0, code: R.price || 'SIJ-01', mult, qty: L, price: u.t * L, maxSpan: R.maxSpanCm / 100, okSpan: span <= R.maxSpanCm + 0.5, cols: nc };
     }
-    const R = CS.colRow(x), u = PB.unit(R.price || 'KOL-01', 1), n = CS.allCols(p).indexOf(x) + 1;
+    const R = CS.colRow(x, p), cm = +((R.kgm || 14.7) / 14.7).toFixed(3), u = PB.unit(R.price || 'KOL-01', cm), n = CS.allCols(p).indexOf(x) + 1; // TK-603: parinkta pagal apkrovą
     const top = N.levelZ(p, x.level) + (N.getLevel(p, x.level) || { height: 280 }).height, bm = CS.allBeams(p).find((b) => b.id === x.beam);
     const hgt = (top - N.levelZ(p, x.level) - (bm && bm.level === x.level ? (CS.beamRow(bm).hMm || 200) / 10 : 0)) / 100;
-    return { label: 'K-' + n, name: t(R.name), R, height: hgt, code: R.price || 'KOL-01', mult: 1, qty: 1, price: u.t, okSpan: true };
+    return { label: 'K-' + n, name: t(R.name), R, height: hgt, code: R.price || 'KOL-01', mult: cm, qty: 1, price: u.t, okSpan: true };
   }
   function supportPanelHTML(app, id) {
     const p = app.p, x = supOf(p, id);

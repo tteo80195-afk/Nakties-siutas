@@ -120,7 +120,7 @@
       const r = { format: (f.querySelector('#pdf-fmt .on') || {}).dataset ? f.querySelector('#pdf-fmt .on').dataset.f : 'a4' };
       SECTIONS.forEach(([k]) => { r[k] = !!f.querySelector(`input[name="${k}"]`).checked; });
       const kb = f.querySelector('#pdf-kind .on'); r.kind = kb && (kb.dataset.k === 'client' || kb.dataset.k === 'pp') ? kb.dataset.k : 'full';
-      try { localStorage.setItem('pdfOpts', JSON.stringify(r)); } catch (e) {}
+      try { localStorage.setItem('pdfOpts', JSON.stringify(r)); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ }
       // kainų režimas neįsimenamas: kiekvieną kartą numatytasis – pasiūlymas užsakovui
       const ui = f.querySelector('#pdf-url'), url = ui ? ui.value.trim() : '';
       if (r.kind === 'client' && app.p) { r.viewerUrl = /^https?:\/\//i.test(url) ? url : ''; if ((app.p.viewerUrl || '') !== r.viewerUrl) { app.p.viewerUrl = r.viewerUrl || undefined; if (app.save) app.save(); } } // QR kodui (pdf-client.js)
@@ -394,7 +394,7 @@
       const fac = N.MAT[p.exterior.facade];
       const heat = (N.HEATING || {})[(p.utilities || {}).heat || 'INZ-02'];
       let hb = null;
-      try { hb = N.Norms && N.Norms.buildingHeight ? N.Norms.buildingHeight(p) : null; } catch (e) {}
+      try { hb = N.Norms && N.Norms.buildingHeight ? N.Norms.buildingHeight(p) : null; } catch (e) { N.reportError('export.aukstis', e); }
       const rows = [
         ['Plotai', null],
         ...(A ? [['Bendrasis plotas', N.fmtN(A.bend, 1) + ' m²']] : []),
@@ -570,7 +570,7 @@
       const colName = (c) => { const f = (N.FRAME_COLORS || []).find((x) => x[0].toLowerCase() === String(c || '').toLowerCase()); return f ? f[1] : c || ''; };
       const styles = {}; win.forEach((o) => { const k = (N.WIN_STYLES[o.style] || {}).name || 'Langas'; styles[k] = (styles[k] || 0) + 1; });
       const dtypes = {}; doors.forEach((o) => { const k = (N.DOOR_TYPES[o.type] || {}).name || 'Durys'; dtypes[k] = (dtypes[k] || 0) + 1; });
-      let I = null; try { I = N.insulOf ? N.insulOf(p) : null; } catch (e) {}
+      let I = null; try { I = N.insulOf ? N.insulOf(p) : null; } catch (e) { N.reportError('export.sluoksniai', e); }
       const insN = (t) => (N.INSUL_TYPES && N.INSUL_TYPES[t] ? N.INSUL_TYPES[t].name : t);
       const fmtCount = (o) => Object.entries(o).map(([k, v]) => k + ' – ' + v + ' vnt.').join('; ');
       const groups = [

@@ -10,6 +10,8 @@
    T70 lauko durys tik 2 aukšte → klaida „Nėra įėjimo į namą“ (antro aukšto durys nuo žemės nepasiekiamos);
    T69 pastato aukštis – viena funkcija iš stogo geometrijos: barnhouse 13,1 m, 45° – 3,10 + 0,10 / cos 45° + 6,75 + 0,45 = 10,44 m
        (N.Norms.buildingHeight = siteReg().ridge); vienšlaičio kraštinė 10° → 60° – aukštis keičiasi, abu skaičiai sutampa.
+   TK-603 kolona pagal apkrovą (□100 → □120, radinys „Kolonos apkrova viršija lentelę“); TK-604 perduodančioji sija pagal sienos ir perdangų
+       apkrovą (HEB360, S355); TK-605 anga > 2,4 m laikančioje sienoje – radinys, HEB140 ir SIJ-01 vietoj SIE-07 (rankiniai skaičiai – prie patikrų).
    Paleidimas: node tests/tikslumas-konstrukcijos.js */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -158,6 +160,120 @@ const LIB = `
     'T69: barnhouse 13,1 m, 45° – buildingHeight = siteReg().ridge = 10,44 m (buvo 10,20 ir 10,44 m)', t69);
   chk(near(t69.s0HB, t69.s0SR, 0.001) && near(t69.s1HB, t69.s1SR, 0.001) && near(t69.s1HB, t69.s1top, 0.001) && t69.s1HB > t69.s0HB + 10 && t69.height8.length === 1 && /18,5 m/.test(t69.height8[0]),
     'T69: vienšlaitis 10°, šlaito kraštinė 10° → 60° – aukštis keičiasi (5,21 → 18,46 m), abu skaičiai sutampa su stogo geometrija; „Aukštas namas“ – 18,5 m', t69);
+
+  /* ---------- TK-601: žemesnio aukšto kolona po aukštesnio aukšto sija – ne dviguba ---------- */
+  // 12 × 10 m dviaukštis be vidinių sienų: abiem perdangoms – „sija su kolonomis“ (HEB200, 2 kolonos ties x ≈ 4,07 ir 7,93 m).
+  // Rankinis: 2 kolonų vietos kiekviename aukšte → KOL-01 1 a. 2 vnt. (buvo 4: antra kolona tame pačiame taške), 2 a. 2 vnt.
+  const tk601 = await pg.evaluate(() => {
+    const p = N.newProject('TK-601');
+    p.levels = [{ idx: 0, height: 280, slab: 30 }, { idx: 1, height: 280, slab: 30 }];
+    p.rooms.push({ id: 'a', level: 0, type: 'living', name: 'A', pts: TK.R(0, 0, 1200, 1000) }, { id: 'b', level: 1, type: 'living', name: 'B', pts: TK.R(0, 0, 1200, 1000) });
+    const q = N.normalize(p), CS = N.Core.Structure;
+    for (let k = 0; k < 3; k++) { TK.bump(q); const F = N.Struct.check(q).filter((f) => f.code === 'str-span'); if (!F.length) break; CS.applyOps(q, CS.proposals(q, F[0]).find((x) => x.k === 'col').ops); }
+    TK.bump(q);
+    const kol = {}; N.estimate(q).lines.filter((l) => l.id === 'KOL-01').forEach((l) => { kol[l.level] = (kol[l.level] || 0) + l.qty; });
+    const c0 = CS.allCols(q).filter((c) => c.level === 0), uniq = new Set(c0.map((c) => Math.round(c.x) + ',' + Math.round(c.y)));
+    return { kol, n0: c0.length, uniq: uniq.size, span: N.Struct.check(q).filter((f) => f.code === 'str-span').length };
+  });
+  chk(tk601.kol[0] === 2 && tk601.kol[1] === 2 && tk601.n0 === tk601.uniq && tk601.span === 0, 'TK-601: 12 × 10 m dviaukštis, 2 × „sija su kolonomis“ – KOL-01 1 a. 2 vnt. (buvo 4 – dvi kolonos tame pačiame taške), 2 a. 2 vnt.', tk601);
+
+  /* ---------- TK-602: sijos parinkimas įvertina krovinio plotį > 5 m ---------- */
+  // T34 atvejis 16,6 × 10 m, pasiūlymas b): 2 sijos per 9,6 m, krovinio plotis 16,6 / 3 = 5,53 m > 5 m (lentelės prielaida) →
+  // reikalingas tarpatramis 9,6 × √(5,53 / 5) = 10,1 m > 9,8 m (HEB400) → HEB450 (rankinis: L = 9,8 m, Ireq(L/250) = 62 673 cm⁴ > 57 680 HEB400).
+  const tk602 = await pg.evaluate(() => {
+    const R = TK.R, p = N.newProject('TK-602');
+    [['r1', R(0, 0, 700, 420)], ['r2', R(700, 0, 1180, 420)], ['r3', R(1180, 0, 1660, 420)], ['r4', R(0, 420, 1660, 570)], ['r5', R(0, 570, 500, 1000)], ['r6', R(500, 570, 900, 1000)], ['r7', R(900, 570, 1660, 1000)]]
+      .forEach(([id, pts]) => p.rooms.push({ id, level: 0, type: 'bedroom', name: id, pts }));
+    const q = N.normalize(p), F = N.Struct.check(q).find((f) => f.code === 'str-span');
+    const pr = N.Core.Structure.proposals(q, F).find((x) => x.k === 'beam');
+    const bs = pr ? pr.ops.supports.filter((s) => s.kind === 'beam') : [];
+    // naudotojo sija HEB400 su krovinio pločiu 5,53 m – radinys „per silpnas“; su 4,5 m – ne
+    const w = N.normalize(N.newProject('w')); w.rooms.push({ id: 'a', level: 0, type: 'living', name: 'a', pts: R(0, 0, 1000, 1000) }); const ww = N.normalize(w);
+    ww.supports = [{ id: 's1', kind: 'beam', level: 0, a: [500, 0], b: [500, 1000], product: 'HEB400', slab: 'top', clear: 960, trib: 5.53 }]; TK.bump(ww);
+    const weak = N.Struct.check(ww).filter((f) => f.code === 'str-beam').length;
+    ww.supports[0].trib = 4.5; TK.bump(ww);
+    return { n: bs.length, prod: bs.map((s) => s.product), trib: bs.map((s) => s.trib), weak, weak45: N.Struct.check(ww).filter((f) => f.code === 'str-beam').length };
+  });
+  chk(tk602.n === 2 && tk602.prod.every((x) => x === 'HEB450') && tk602.trib.every((x) => Math.abs(x - 5.53) < 0.01) && tk602.weak === 1 && tk602.weak45 === 0,
+    'TK-602: T34 atvejo b) – 2 × HEB450 (buvo HEB400; krovinio plotis 5,53 m > 5 m); HEB400 su 5,53 m – „per silpnas“, su 4,5 m – ne', tk602);
+
+  /* ---------- TK-603: kolona parenkama pagal apkrovą (lentelė □100 … □200, S355, kreivė a, Lcr = 2,80 + 0,30 m) ---------- */
+  // 12 × 10 m vienaaukštis, sija HEB300 (117 kg/m) ties y = 5 m, krovinio plotis b, viena kolona viduryje (x = 6 m).
+  // Skaičiuojamieji tarpatramiai: 10 → 600 → 1190 cm = 5,90 + 5,90 m; reakcija = 1,25 × qd × 5,90 (tolydi dviejų tarpatramių sija).
+  // b = 5,0: qd = 1,35 × (4,7 × 5 + 1,148) + 1,5 × 2,8 × 5 = 54,275 kN/m → R = 400,28 + savasis 0,60 = 400,9 kN ≤ 418 kN (□100, S355) → □100×100×5;
+  // b = 6,0: qd = 1,35 × (28,2 + 1,148) + 1,5 × 16,8 = 64,82 → R = 478,0 + 0,91 = 478,9 kN > 418 → □120×120×6,3 (740 kN), KOL-01 daugiklis 22,2 / 14,7 = 1,51;
+  // b = 40: R ≈ 3117 kN > 2433 kN (□200×200×10, S355) → radinys „Kolonos apkrova viršija lentelę“ (str-col).
+  const tk603 = await pg.evaluate(() => {
+    const run = (trib) => {
+      const p = N.newProject('TK-603');
+      p.levels = [{ idx: 0, height: 280, slab: 30 }];
+      p.rooms.push({ id: 'a', level: 0, type: 'living', name: 'A', pts: TK.R(0, 0, 1200, 1000) });
+      const q = N.normalize(p), CS = N.Core.Structure;
+      q.supports = [{ id: 's1', kind: 'beam', level: 0, a: [0, 500], b: [1200, 500], product: 'HEB300', mat: 'steel', slab: 'top', clear: 1160, cols: 1, trib },
+        { id: 'k1', kind: 'column', level: 0, x: 600, y: 500, product: 'SHS100', beam: 's1' }];
+      TK.bump(q);
+      const L = CS.colLoads(q).get('k1'), kol = N.estimate(q).lines.filter((l) => l.id === 'KOL-01');
+      const F = N.Struct.check(q).filter((f) => f.code === 'str-col');
+      return { N: L.N, row: L.row.id, cap: L.cap.N, over: L.over, kol: kol.map((l) => ({ qty: l.qty, mult: l.mult, name: l.name })), F: F.map((f) => f.title), txt: F.map((f) => f.text).join(' ') };
+    };
+    return { a: run(5), b: run(6), c: run(40) };
+  });
+  chk(near(tk603.a.N, 400.9, 0.2) && tk603.a.row === 'SHS100' && near(tk603.a.cap, 418.1, 0.2) && tk603.a.kol[0].mult === 1 && !tk603.a.F.length,
+    'TK-603: b = 5 m – N_Ed 400,9 kN ≤ 418 kN → □100×100×5, KOL-01 daugiklis 1', tk603.a);
+  chk(near(tk603.b.N, 478.9, 0.2) && tk603.b.row === 'SHS120' && near(tk603.b.cap, 740.1, 0.3) && tk603.b.kol.length === 1 && tk603.b.kol[0].qty === 1 && near(tk603.b.kol[0].mult, 1.51, 0.001) && / □120×120×6,3$/.test(tk603.b.kol[0].name) && !tk603.b.F.length,
+    'TK-603: b = 6 m – N_Ed 478,9 kN > 418 kN → □120×120×6,3 (740 kN), KOL-01 daugiklis 1,51 (buvo visada □100×100×5)', tk603.b);
+  chk(tk603.c.over && tk603.c.row === 'SHS200' && tk603.c.F.length === 1 && tk603.c.F[0] === 'Kolonos apkrova viršija lentelę – patikrinti konstruktoriui' && /prielaida – tikslina konstruktorius/.test(tk603.c.txt) && !/TODO/.test(tk603.c.txt),
+    'TK-603: b = 40 m – N_Ed > 2433 kN (□200×200×10) → radinys „Kolonos apkrova viršija lentelę – patikrinti konstruktoriui“', tk603.c);
+
+  /* ---------- TK-604: perduodančioji sija – sienos ir jos nešamų perdangų apkrova, S355 ---------- */
+  // 10 × 7 m dviaukštis, 2 a. laikanti 12 cm siena x = 5 m (wallProps.bearing), 1 a. jos nėra. Rankinis (S355, L/250):
+  // gk = siena 0,12 × 18 × 2,80 = 6,05 + 2 a. lubos 5,0 × 4,7 + 1 a. perdanga 5,0 × 4,7 = 53,05 kN/m; qk = 2 × 5,0 × 2,8 = 28 kN/m;
+  // L = 6,60 + 0,20 = 6,80 m: qd = 1,35 × (53,05 + 1,39) + 1,5 × 28 = 115,5 kN/m, M = 667 kNm → Wreq = 1880 cm³ (HEB300 1869 – netinka),
+  // Ireq(L/250) = 40 190 cm⁴ → HEB360 (2683 cm³, 43 190 cm⁴); HEB300 (savasis 1,148 kN/m): qd = 115,17, M = 665,7 kNm, Wreq 1875 > 1869 cm³,
+  // Ireq 40 063 > 25 170 cm⁴ – radinys „profilis per silpnas“.
+  const tk604 = await pg.evaluate(() => {
+    const p = N.newProject('TK-604');
+    p.levels = [{ idx: 0, height: 280, slab: 30 }, { idx: 1, height: 280, slab: 30 }];
+    [['A', 0, TK.R(0, 0, 450, 700)], ['B', 0, TK.R(450, 0, 1000, 700)], ['C', 1, TK.R(0, 0, 500, 700)], ['D', 1, TK.R(500, 0, 1000, 700)]].forEach(([id, li, pts]) => p.rooms.push({ id, level: li, type: 'bedroom', name: id, pts }));
+    const q = N.normalize(p), CS = N.Core.Structure;
+    N.levelGeom(q, 1).walls.filter((w) => !w.ext && N.onBearLine({ a: [500, 0], b: [500, 700] }, w)).forEach((w) => CS.setBearing(q, CS.keysOf(w), true));
+    TK.bump(q);
+    const f = N.Struct.check(q).find((x) => x.code === 'str-offset'), o = f && CS.offsetFix(q, f), bm = o && (o.ops.supports || []).find((s) => s.kind === 'beam');
+    if (!bm) return { none: true };
+    CS.applyOps(q, o.ops); TK.bump(q);
+    const weak0 = N.Struct.check(q).filter((x) => x.code === 'str-beam').length;
+    q.supports.find((s) => s.kind === 'beam').product = 'HEB300'; TK.bump(q);
+    const W = N.Struct.check(q).filter((x) => x.code === 'str-beam');
+    return { k: o.k, product: bm.product, wl: bm.wl, weak0, weak300: W.length, txt: W.map((x) => x.text).join(' '), steel: N.STRUCT_RULES.steel.grade };
+  });
+  chk(tk604.k === 'beam' && tk604.product === 'HEB360' && near(tk604.wl.g, 53.05, 0.02) && near(tk604.wl.q, 28, 0.02) && tk604.weak0 === 0 && tk604.steel === 'S355',
+    'TK-604: perduodančioji sija – gk 53,05, qk 28 kN/m (siena + 2 a. lubos + 1 a. perdanga) → HEB360 (S355), be „per silpnas“', tk604);
+  chk(tk604.weak300 === 1 && /M_Ed = 665,7 kNm/.test(tk604.txt) && /Wreq 1875 cm³/.test(tk604.txt) && /S355/.test(tk604.txt), 'TK-604: ta pati sija HEB300 – „Sijos profilis per silpnas“ (M_Ed 665,7 kNm, Wreq 1875 > 1869 cm³)', tk604);
+
+  /* ---------- TK-605: anga > 2,4 m laikančioje sienoje – radinys, siūlomas profilis ir SIJ-01 vietoj SIE-07 ---------- */
+  // 10 × 8 m, vidinė laikanti siena x = 5 m (silikatiniai 175 mm, 20,5 cm), joje durys 2,50 × 2,10 m; lubų perdanga remiasi į ją iš abiejų pusių.
+  // Rankinis (programos prielaidos): gk = 5,0 × 4,7 + mūras 0,205 × 18 × (2,80 − 2,10) = 26,08 (+ HEB140 0,33) kN/m; qk = 5,0 × 2,8 = 14 kN/m;
+  // L = 2,50 + 0,25 = 2,75 m: qd = 56,66 kN/m, M_Ed = 53,6 kNm, Wreq = 151 cm³ (S355), Ireq(L/250) = 1 303 cm⁴ → HEB140 (1 509 cm⁴; HEB120 – 864);
+  // sąmata: SIJ-01 2,50 + 0,5 = 3,0 m, daugiklis 33,7 / 61,3 = 0,550; SIE-07 – tik 1,0 m lauko durys: 1,0 + 0,5 = 1,5 m.
+  const tk605 = await pg.evaluate(() => {
+    const p = N.newProject('TK-605');
+    p.levels = [{ idx: 0, height: 280, slab: 30 }];
+    p.rooms.push({ id: 'A', level: 0, type: 'living', name: 'A', pts: TK.R(0, 0, 500, 800) }, { id: 'B', level: 0, type: 'bedroom', name: 'B', pts: TK.R(500, 0, 1000, 800) });
+    p.openings.push({ id: 'o1', level: 0, kind: 'door', type: 'ext-steel', x: 750, y: 0, w: 100, h: 210, sill: 0, hinge: 'l', flip: false }, { id: 'o2', level: 0, kind: 'door', type: 'int-double', x: 500, y: 400, w: 250, h: 210, sill: 0, hinge: 'l', flip: false });
+    const q = N.normalize(p), CS = N.Core.Structure;
+    N.levelGeom(q, 0).walls.filter((w) => !w.ext && N.onBearLine({ a: [500, 0], b: [500, 800] }, w)).forEach((w) => CS.keysOf(w).forEach((k) => N.Core.walls.setProps(q, k, { asm: 'ASM-INT-SIL175' })));
+    TK.bump(q);
+    const BO = CS.bigOpenings(q), F = N.Struct.check(q).filter((x) => x.code === 'str-bigopen'), E = N.estimate(q).lines;
+    const sie = E.filter((l) => l.id === 'SIE-07').reduce((s, l) => s + l.qty, 0), sij = E.filter((l) => l.id === 'SIJ-01').map((l) => ({ qty: l.qty, mult: l.mult, name: l.name, b: l.b && l.b.f }));
+    const norm = N.Norms.check(q).filter((x) => x.code === 'str-bigopen').length;
+    return { n: BO.length, M: BO[0] && BO[0].need.M, W: BO[0] && BO[0].need.Wreq, I: BO[0] && BO[0].need.Ireq, heb: BO[0] && BO[0].heb && BO[0].heb.id, F: F.map((x) => x.title), txt: F.map((x) => x.text).join(' '), els: F[0] && F[0].els.map((e) => e.k + ':' + (e.id || '')), sie, sij, norm };
+  });
+  chk(tk605.n === 1 && near(tk605.M, 53.56, 0.05) && near(tk605.W, 150.9, 0.2) && near(tk605.I, 1303, 1.5) && tk605.heb === 'HEB140',
+    'TK-605: durys 2,5 m vidinėje laikančioje sienoje – M_Ed 53,6 kNm, Wreq 151 cm³, Ireq 1303 cm⁴ → HEB140', tk605);
+  chk(tk605.F.length === 1 && tk605.F[0] === 'Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)' && /prielaida – tikslina konstruktorius/.test(tk605.txt) && !/TODO/.test(tk605.txt) && tk605.els[0] === 'opening:o2' && tk605.norm === 1,
+    'TK-605: radinys „Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)“, normų sąraše', tk605);
+  chk(near(tk605.sie, 1.5, 0.001) && tk605.sij.length === 1 && near(tk605.sij[0].qty, 3.0, 0.001) && near(tk605.sij[0].mult, 0.55, 0.001) && /anga 2,5 m > 2,4 m/.test(tk605.sij[0].b),
+    'TK-605: sąmatoje SIJ-01 3,0 m (HEB140, × 0,550) vietoj SIE-07; SIE-07 – 1,5 m (buvo 4,5 m)', tk605);
 
   await b.close(); srv.close();
   const bad = out.filter((x) => !x.ok);

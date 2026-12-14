@@ -1367,7 +1367,7 @@
     /* ---------- Plano nuotrauka ---------- */
     loadBg() {
       this.plan.bg = null;
-      try { const b = N.LS.get('nk-bg-' + this.p.id); if (b) this.plan.bg = b; } catch (e) {}
+      try { const b = N.LS.get('nk-bg-' + this.p.id); if (b) this.plan.bg = b; } catch (e) { /* fono paveikslas neprivalomas; N.LS pats grąžina false/null, kai localStorage pilnas ar nepasiekiamas */ }
     },
     traceImage(file) {
       const name = (file.name || '').toLowerCase();
@@ -1396,7 +1396,7 @@
     },
     setBg(bg, calib) {
       this.plan.bg = bg;
-      try { N.LS.set('nk-bg-' + this.p.id, bg); } catch (e) {}
+      try { N.LS.set('nk-bg-' + this.p.id, bg); } catch (e) { /* fono paveikslas neprivalomas; N.LS pats grąžina false/null, kai localStorage pilnas ar nepasiekiamas */ }
       this.renderEmpty();
       this.plan.fit();
       this.renderPanel();
@@ -1543,11 +1543,11 @@
         }).join('');
       }
       let projects = [];
-      try { projects = N.Store.ready ? await N.Store.list() : []; } catch (e) {}
+      try { projects = N.Store.ready ? await N.Store.list() : []; } catch (e) { N.reportError('app.projektuSarasas', e); }
       this._projects = projects;
       const pcards = projects.map((pr) => {
         let thumb = '';
-        try { const pj = pr.json ? JSON.parse(pr.json) : N.LS.get('nk-p-' + pr.id); if (pj) thumb = N.thumbSVG(N.normalize(pj), 0); } catch (e) {}
+        try { const pj = pr.json ? JSON.parse(pr.json) : N.LS.get('nk-p-' + pr.id); if (pj) thumb = N.thumbSVG(N.normalize(pj), 0); } catch (e) { /* kortelės miniatiūra neprivaloma – sugadintas įrašas rodomas be jos */ }
         return `<div class="tc"><button class="tc" style="border:0;border-radius:0" data-open="${pr.id}"><div class="tv">${thumb}</div><div class="tb"><b>${esc(pr.name || 'Be pavadinimo')}</b><p>Keista ${new Date(pr.updated).toLocaleDateString(N.LOCALE)}</p></div></button><button class="del" data-delp="${pr.id}">Ištrinti</button></div>`;
       }).join('');
       const tcards = tpls.map((t) => {
@@ -1656,7 +1656,7 @@
       const e = N.estimate(p);
       const indoor = p.rooms.filter((r) => !N.isOutdoor(r));
       let en = null;
-      try { en = N.Norms && N.Norms.energy(p); } catch (x) {}
+      try { en = N.Norms && N.Norms.energy(p); } catch (x) { N.reportError('app.projStats.energija', x); }
       const stages = {};
       e.stages.forEach((s) => { stages[s.key] = { name: s.name, cost: s.cost, days: s.days }; });
       return {
@@ -1988,8 +1988,8 @@
       if (a === 'csv') return this.csv();
       if (a === 'xlsx') return N.XLSX ? N.XLSX.export(this) : this.csv();
       if (a === 'bgcalib' && this.plan.bg) { this.plan.bg.level = this.level; this.setTool('calib'); return this.toast('Spustelėkite du fono taškus, tarp kurių atstumą žinote (pvz., matmens galus).'); }
-      if (a === 'bghere' && this.plan.bg) { this.plan.bg.level = this.level; try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) {} this.plan.render(); return this.renderPanel(); }
-      if (a === 'bgdel') { this.plan.bg = null; try { N.LS.del ? N.LS.del('nk-bg-' + this.p.id) : N.LS.set('nk-bg-' + this.p.id, null); } catch (e) {} this.plan.render(); this.renderEmpty(); return this.renderPanel(); }
+      if (a === 'bghere' && this.plan.bg) { this.plan.bg.level = this.level; try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) { /* fono paveikslas neprivalomas; N.LS pats grąžina false/null, kai localStorage pilnas ar nepasiekiamas */ } this.plan.render(); return this.renderPanel(); }
+      if (a === 'bgdel') { this.plan.bg = null; try { N.LS.del ? N.LS.del('nk-bg-' + this.p.id) : N.LS.set('nk-bg-' + this.p.id, null); } catch (e) { /* fono paveikslas neprivalomas; N.LS pats grąžina false/null, kai localStorage pilnas ar nepasiekiamas */ } this.plan.render(); this.renderEmpty(); return this.renderPanel(); }
       if (a === 'newblank') { this.setProject(N.newProject(), true); this.showStart(false); return; }
       if (a === 'closestart') return this.showStart(false);
       if (a === 'copyoutline') { const from = this.level > 0 ? this.level - 1 : this.level + 1; this.copyOutline(from, this.level); this.commit(); this.plan.fit(); return; }
@@ -2111,7 +2111,7 @@
       if (id === 'f-dims') { this.showDims = el.checked; this.plan.render(); return this.renderPanel(); }
       if (id === 'f-simev') { this.simEvents = el.checked; return; }
       if (id === 'f-dimd') { this.dimDetail = el.checked; this.plan.render(); return; }
-      if (id === 'f-bgop' && this.plan.bg) { this.plan.bg.opacity = N.clamp(+el.value / 100, 0.1, 1); this.plan.render(); if (!live) { try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) {} } return; }
+      if (id === 'f-bgop' && this.plan.bg) { this.plan.bg.opacity = N.clamp(+el.value / 100, 0.1, 1); this.plan.render(); if (!live) { try { N.LS.set('nk-bg-' + this.p.id, this.plan.bg); } catch (e) { /* fono paveikslas neprivalomas; N.LS pats grąžina false/null, kai localStorage pilnas ar nepasiekiamas */ } } return; }
       if (this.locked) { if (!live) this.lockedToast(); return; }
       if (id === 'f-north') {
         p.site.north = ((v % 360) + 360) % 360;
