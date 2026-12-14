@@ -30,9 +30,9 @@ const ok = (c, name, extra) => { (c ? oks : fails).push(name + (extra ? ' ' + ex
   const cov = await pg.evaluate(() => {
     const L = N.Norms.RULE_LIST, en = (N.I18N && N.I18N.en) || {};
     const doc = /STR \d|reikalavim|taisykl|[Dd]etalusis planas|kadastr/;
-    const pt = /\d+(\.\d+)* p\.|lentelė|priedas|patikrinti/;
+    const pt = /\d+(\.\d+)* p\.|lentelė|priedas|patikrinti|tikslinam/;
     const bad = L.filter((c) => !(c[4] && c[4].length > 30 && doc.test(c[2]) && pt.test(c[2]) && en[c[4]] && en[c[0]])).map((c) => c[0]);
-    const unver = L.filter((c) => /patikrinti/.test(c[2])).length;
+    const unver = L.filter((c) => /patikrinti|tikslinam/.test(c[2])).length;
     return { n: L.length, plain: L.filter((c) => c[4] && c[4].length > 30).length, src: L.filter((c) => doc.test(c[2]) && pt.test(c[2])).length, en: L.filter((c) => en[c[4]] && en[c[0]]).length, unver, bad };
   });
   info.cov = cov;

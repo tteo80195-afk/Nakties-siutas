@@ -213,3 +213,6 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 - Statybos trukmė visur viena: Monte Carlo P50 (su P90), sąmatoje, PDF, Excel ir simuliacijoje (F, audito A klasė).
 - Pirmo šablono atidarymas: ilgiausia blokuojanti užduotis 5,1 s → 0,87 s, planas matomas po 2,2 s (buvo 9,9 s), starto ekranas 7,7 s → 3,8 s (`greitis-sablonas.md`).
 - 2D: ilgio ir dydžio įvedimas klaviatūra braižant, pritraukimas prie galų, vidurio taškų ir statmenų su žymekliais; naujoko vieno aukšto planas – 2,3 min. imituoto laiko (`braizymas.md`).
+- T24 ištaisytas (D): pakeitus stogo tipą nustatomas numatytasis nuolydis, perspėjama, kai nuolydis mažesnis už dangos minimumą; 174 perjungimai be klaidų (`t24-t29.md`).
+- T29 (D): baldų kainos iš kainų lentelės rev 42; sprendimas – sinchronizuoti visas eilutes (lentelė yra tiesos šaltinis).
+- Katalogas (D): 1 186 baldų ir įrangos įrašai (buvo ~470), su medžiagomis 1 695, dydžio × spalvos variantų 4 860; parduotuvių nuorodos ten, kur šaltinis jas nurodo (`katalogas-variantai.md`). 1 500 baldų dar nepasiekta.

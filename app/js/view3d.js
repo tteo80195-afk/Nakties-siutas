@@ -6892,9 +6892,10 @@
         this.cam.aspect = W / H; this.cam.updateProjectionMatrix();
         r.setRenderTarget(rt);
         r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px);
-        const t0 = performance.now();
-        for (let i = 0; i < 2; i++) { r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px); }
-        this._rasterMs = (performance.now() - t0) / 2;
+        // mažiausias iš 3 kadrų – pirmieji gali dar kompiliuoti šešėliuokles ar laukti kitų darbų
+        let best = Infinity;
+        for (let i = 0; i < 3; i++) { const t0 = performance.now(); r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px); best = Math.min(best, performance.now() - t0); }
+        this._rasterMs = best;
       } finally {
         r.setRenderTarget(null); rt.dispose();
         this.cam.aspect = asp; this.cam.updateProjectionMatrix();

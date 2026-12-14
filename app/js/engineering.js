@@ -2552,14 +2552,14 @@
   };
 
   /** „Pataisyti“ apšvietimą: pirmiausia didinamas lubinių šviestuvų srautas (iki 4000 lm), tada pridedami šviestuvai toliausiose vietose, kol patalpa atitinka normą ir 4 m taisyklę. */
-  Eng.fixLux = (p, roomId) => {
-    const r = p.rooms.find((x) => x.id === roomId);
-    if (!r) return null;
-    if (!p.eng || !p.eng.v) { const g = Eng.generate(p); if (!g) return null; p.eng = g; }
-    const X = Eng.LUX, d = p.eng, li = r.level;
+  /** Patalpos apšvietimo taisymas (bendras „Pataisyti“ ir automatinio generavimo): lubinių šviestuvų srautas didinamas iki 4000 lm,
+   *  tada pridedami šviestuvai toliausiose vietose, kol patalpa atitinka normą ir 4 m taisyklę. d – inžinerijos duomenys (elec, sum, vent);
+   *  o.mk(q) – naujo šviestuvo įtraukimas, o.raise(q) – po srauto padidinimo. Grąžina { added, raised, ok }. */
+  function luxRoomFix(p, d, r, o = {}) {
+    const X = Eng.LUX, li = r.level, roomId = r.id;
     const cur = () => Eng.lux(p, d).find((x) => x.room === roomId);
     let st = cur();
-    if (!st || st.ok) return st ? { added: 0, raised: 0 } : null;
+    if (!st || st.ok) return st ? { added: 0, raised: 0, ok: true } : null;
     const L1 = () => d.elec.filter((q) => q.level === li && q.room === roomId && q.t === 'light' && !q.out);
     const relm = () => {
       // vienodas lubinių šviestuvų srautas, kad būtų pasiekta norma (ne daugiau kaip 4000 lm)
@@ -2567,10 +2567,10 @@
       const sumE = (d.sum = d.sum || {}), se = (sumE.elec = sumE.elec || {}), cat = (se.luxCat = se.luxCat || {});
       const nCat = itemsIn(p, r).filter((it) => (N.ITEMS[it.cat] || {}).price === 'ELE-04' && it.cat !== 'pendant').length;
       if (!ls.length && !nCat) return 0;
-      const s0 = cur(), other = s0.flux - ls.reduce((s, q) => s + lmOf(q), 0) - nCat * (cat[roomId] || X.lm.light);
+      const s0 = cur(), other = s0.flux - ls.reduce((s2, q) => s2 + lmOf(q), 0) - nCat * (cat[roomId] || X.lm.light);
       const v = Math.min(X.lmMax, lmStep(Math.max(0, s0.need - other) / (ls.length + nCat)));
       let n = 0;
-      ls.forEach((q) => { if (lmOf(q) < v) { q.lm = v; n++; remember(p, q); } });
+      ls.forEach((q) => { if (lmOf(q) < v) { q.lm = v; n++; if (o.raise) o.raise(q); } });
       if (nCat && (cat[roomId] || X.lm.light) < v) { cat[roomId] = v; n += nCat; }
       return n;
     };
@@ -2606,17 +2606,28 @@
       };
       const best = pick(80, 60) || pick(50, 40);
       if (!best) break;
-      const q = { id: uid('e'), k: 'pt', t: 'light', level: li, x: r1(best.pt[0]), y: r1(best.pt[1]), room: roomId, user: true, lm: X.lmAdd };
+      const q = { id: uid('e'), k: 'pt', t: 'light', level: li, x: r1(best.pt[0]), y: r1(best.pt[1]), room: roomId, lm: X.lmAdd };
       if (wet) q.ip = true;
       d.elec.push(q);
-      wireUser(d.elec, userLights(p));
-      attach(p, q);
+      if (o.mk) o.mk(q);
       added++;
       raised += relm();
       st = cur();
     }
-    d.edited = true;
     return { added, raised, ok: !!(st && st.ok) };
+  }
+  Eng.fixLux = (p, roomId) => {
+    const r = p.rooms.find((x) => x.id === roomId);
+    if (!r) return null;
+    if (!p.eng || !p.eng.v) { const g = Eng.generate(p); if (!g) return null; p.eng = g; }
+    const d = p.eng;
+    const res = luxRoomFix(p, d, r, {
+      raise: (q) => remember(p, q),
+      mk: (q) => { q.user = true; wireUser(d.elec, userLights(p)); attach(p, q); },
+    });
+    if (!res) return null;
+    if (res.added || res.raised) d.edited = true;
+    return res;
   };
 
   /* ================= BRAIŽYMAS ================= */

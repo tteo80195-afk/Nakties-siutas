@@ -1,5 +1,5 @@
 // T28 / nepriklausomas auditas (agentas B): naudingasis ir bendrasis plotas visur vienodi – N.Norms.areas yra vienintelis šaltinis.
-// 3 šablonai: kliento PDF ir pilnas PDF (tekstas per pdftotext), sąmatos skydelis, aukštų sąrašas, aukšto skydelis, normų skydelis.
+// 3 šablonai pilnai (kliento ir pilnas PDF per pdftotext, sąmata, aukštų sąrašas ir skydelis, normų skydelis), kiti 26 – be pilno PDF (ALL=0 – tik 3).
 // Kiekviena „naudingasis / bendrasis plotas X m²“ reikšmė turi sutapti su N.Norms.areas (visam namui arba aukštui) ±0,05 m².
 // Naudojimas: node tests/plotai-vienodi.js
 const { chromium } = require('playwright');
@@ -29,8 +29,11 @@ const grab = (txt) => {
   const pg = await b.newPage({ viewport: { width: 1400, height: 900 } });
   const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
   await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForTimeout(1500);
-  for (const id of TPL) {
-    const R = await pg.evaluate(async (id) => {
+  const ALL = process.env.ALL === '0' ? TPL : await pg.evaluate(() => N.TEMPLATES.map((t) => t.id));
+  let quickBad = [], quickN = 0, quickT = 0;
+  for (const id of ALL) {
+    const full = TPL.includes(id);
+    const R = await pg.evaluate(async ({ id, full }) => {
       const A = N.App; A.newFromTemplate(id); await new Promise((r) => setTimeout(r, 400));
       const p = A.p, ar = N.Norms.areas(p);
       const lv = ar.levels.map((l) => ({ li: l.li, naud: l.naud, bend: l.bend }));
@@ -42,26 +45,28 @@ const grab = (txt) => {
       const b64 = async (blob) => { const ab = await blob.arrayBuffer(); let s = ''; const u = new Uint8Array(ab); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
       const pdfs = {};
       try { pdfs.client = await b64(await N.exportClientPDF(p, null, {})); } catch (e) { pdfs.clientErr = e.message; }
-      try { const bl = await N.exportPDF(p, null, { kind: 'full', planai: true, samata: true, normos: true, galerija: false, apdaila: false, fasadai: false, pjuviai: false, mazgai: false, isklotines: false, inzinerija: false }); if (bl && bl.arrayBuffer) pdfs.full = await b64(bl); } catch (e) { pdfs.fullErr = e.message; }
+      if (full) try { const bl = await N.exportPDF(p, null, { kind: 'full', planai: true, samata: true, normos: true, galerija: false, apdaila: false, fasadai: false, pjuviai: false, mazgai: false, isklotines: false, inzinerija: false }); if (bl && bl.arrayBuffer) pdfs.full = await b64(bl); } catch (e) { pdfs.fullErr = e.message; }
       const strip = (h) => h.replace(/(<[^>]+>)+/g, ' | ').replace(/&nbsp;/g, ' ');
       return { naud: ar.naud, bend: ar.bend, lv, html: html.map(([k, h]) => [k, strip(h)]), pdfs };
-    }, id);
+    }, { id, full });
     // HTML skydeliai
     const okV = (v, k) => [R[k]].concat(R.lv.map((l) => l[k])).some((x) => Math.abs(x - v) < 0.051);
     const bad = [];
     let n = 0;
     R.html.forEach(([where, txt]) => grab(txt).forEach((g) => { n++; if (!okV(g.v, g.k === 'naudingasis' ? 'naud' : 'bend')) bad.push(where + ': ' + g.ctx); }));
     // PDF tekstas
-    for (const kind of ['client', 'full']) {
+    for (const kind of full ? ['client', 'full'] : ['client']) {
       if (!R.pdfs[kind]) { chk(false, `${id}: ${kind} PDF sukurtas`, R.pdfs[kind + 'Err']); continue; }
       const f = path.join(TMP, `${id}-${kind}.pdf`); fs.writeFileSync(f, Buffer.from(R.pdfs[kind], 'base64'));
       const txt = execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf8' });
       const gs = grab(txt);
       gs.forEach((g) => { n++; if (!okV(g.v, g.k === 'naudingasis' ? 'naud' : 'bend')) bad.push(kind + ' PDF: ' + g.ctx); });
-      chk(gs.length >= 1, `${id}: ${kind} PDF – rasta plotų reikšmių`, gs.length);
+      if (full) chk(gs.length >= 1, `${id}: ${kind} PDF – rasta plotų reikšmių`, gs.length); else if (!gs.length) bad.push(kind + ' PDF: plotų reikšmių nerasta');
     }
-    chk(!bad.length && n >= 4, `${id}: visos ${n} naudingojo / bendrojo ploto reikšmės = N.Norms.areas (naud ${R.naud.toFixed(2)}, bend ${R.bend.toFixed(2)})`, bad.slice(0, 4).join(' || '));
+    if (full) chk(!bad.length && n >= 4, `${id}: visos ${n} naudingojo / bendrojo ploto reikšmės = N.Norms.areas (naud ${R.naud.toFixed(2)}, bend ${R.bend.toFixed(2)})`, bad.slice(0, 4).join(' || '));
+    else { quickT++; quickN += n; bad.forEach((x) => quickBad.push(id + ' ' + x)); }
   }
+  if (quickT) chk(!quickBad.length, `visi kiti ${quickT} šablonai (sąmata, aukštų sąrašas ir skydelis, normos, kliento PDF): ${quickN} reikšmių = N.Norms.areas`, quickBad.slice(0, 5).join(' || '));
   // senasis apytikslis plotas niekur nebenaudojamas rodiniuose: N.roomNetArea = N.Norms.netArea
   const same = await pg.evaluate(() => { const p = N.normalize(N.TEMPLATES.find((t) => t.id === 'mansarda-130').build()); return p.rooms.filter((r) => !N.isOutdoor(r)).every((r) => Math.abs(N.roomNetArea(p, r) - N.Norms.netArea(p, r)) < 1e-9); });
   chk(same, 'N.roomNetArea perduoda N.Norms.netArea (vienas šaltinis)');
