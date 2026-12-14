@@ -640,7 +640,7 @@
   // tempimas modulių eilėje (HTML5 drag & drop) → reorderFamily
   if (typeof document !== 'undefined') {
     let dragFrom = null;
-    document.addEventListener('dragstart', (e) => { const el = e.target.closest && e.target.closest('[data-mastrip]'); if (!el) return; dragFrom = +el.dataset.mastrip; try { e.dataTransfer.setData('text/plain', String(dragFrom)); } catch (er) {} });
+    document.addEventListener('dragstart', (e) => { const el = e.target.closest && e.target.closest('[data-mastrip]'); if (!el) return; dragFrom = +el.dataset.mastrip; try { e.dataTransfer.setData('text/plain', String(dragFrom)); } catch (er) { /* naršyklė gali neleisti dataTransfer – tempimas veikia ir be jo */ } });
     document.addEventListener('dragover', (e) => { if (dragFrom != null && e.target.closest && e.target.closest('[data-mastrip]')) e.preventDefault(); });
     document.addEventListener('drop', (e) => {
       const el = e.target.closest && e.target.closest('[data-mastrip]');

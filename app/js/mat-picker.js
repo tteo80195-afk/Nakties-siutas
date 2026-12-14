@@ -117,7 +117,7 @@
   if (N.matsOf && !N.matsOf._mp) { const base = N.matsOf; N.matsOf = (g) => base(g).filter((m) => !m.dyn); N.matsOf._mp = true; }
   const RECENT_KEY = 'nk-paint-recent';
   const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter((h) => /^#[0-9a-f]{6}$/.test(h)).slice(0, 8); } catch (e) { return []; } };
-  const pushRecent = (hex) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify([hex].concat(recent().filter((h) => h !== hex)).slice(0, 8))); } catch (e) {} };
+  const pushRecent = (hex) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify([hex].concat(recent().filter((h) => h !== hex)).slice(0, 8))); } catch (e) { /* localStorage gali būti išjungtas – neseniai naudotos spalvos tik šioje sesijoje */ } };
   /** Dažų spalvos pasirinkimas lizdui (sienos / lubos): paletė, savas HEX, naudotos neseniai. Medžiaga ir kaina nesikeičia. */
   function paintBlock(attr, cur) {
     const C = M();

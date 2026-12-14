@@ -1611,7 +1611,7 @@
           VW.S.add(new T.HemisphereLight(0xffffff, 0x8a8478, 1.15));
           const dl = new T.DirectionalLight(0xffffff, 1.3); dl.position.set(3, 6, 4); VW.S.add(dl);
           VW.C = new T.PerspectiveCamera(30, 1 / 0.7, 0.01, 200);
-          cv.addEventListener('pointerdown', (e) => { VW.drag = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (er) {} cv.style.cursor = 'grabbing'; });
+          cv.addEventListener('pointerdown', (e) => { VW.drag = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* pointer capture nepalaikomas – sukimas veikia ir be jo */ } cv.style.cursor = 'grabbing'; });
           cv.addEventListener('pointermove', (e) => { if (!VW.drag) return; N.itemViewer.rotate(e.clientX - VW.drag[0], e.clientY - VW.drag[1]); VW.drag = [e.clientX, e.clientY]; });
           const up = () => { VW.drag = null; cv.style.cursor = 'grab'; };
           cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
