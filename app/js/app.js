@@ -1580,6 +1580,7 @@
     async pdf(pre) {
       const opts = pre || (N.pdfDialog ? await N.pdfDialog(this) : null); // pre – iš meniu be dialogo (pvz. PP paketas)
       if (!pre && N.pdfDialog && !opts) return;
+      if (opts && opts.kind === 'pp' && N.PermitZip && !(await N.PermitZip.notice(this))) return; // GRK-07: atsakomybės ribos prieš pirmą PP eksportą
       this.toast(opts && opts.kind === 'pp' ? 'Ruošiamas statybos leidimo paketas (PP)…' : 'Ruošiamas PDF…');
       try {
         const blob = await N.exportPDF(this.p, this.v3, opts);

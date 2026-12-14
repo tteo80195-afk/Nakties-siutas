@@ -26,8 +26,11 @@ if x:
     import io
     xz = zipfile.ZipFile(io.BytesIO(z.read(x[0]['name'])))
     out['xlsx'] = sorted(xz.namelist())
-r = [f for f in out['files'] if f['name'].endswith('.md')]
+r = [f for f in out['files'] if f['name'].startswith('00')]
 if r: out['readme'] = z.read(r[0]['name']).decode('utf-8')
+for pre, key in (('05', 'assump'), ('06', 'prov'), ('07', 'norms')):
+    q = [f for f in out['files'] if f['name'].startswith(pre)]
+    if q: out[key] = z.read(q[0]['name']).decode('utf-8-sig')
 print(json.dumps(out))
 `;
 
@@ -53,6 +56,13 @@ print(json.dumps(out))
     const menuBtn = await pg.$('#menu [data-m="ppzip"]');
     const label = menuBtn ? await menuBtn.textContent() : null;
     await pg.evaluate(() => document.querySelector('#menu [data-m="ppzip"]').click());
+    // GRK-07: prieš pirmą PP eksportą – atsakomybės ribų pranešimas (vieną kartą)
+    let noticeTxt = null;
+    if (id === 'seimos-100') {
+      await pg.waitForSelector('#pp-notice-ok', { timeout: 10000 });
+      noticeTxt = await pg.evaluate(() => document.getElementById('dlgf').textContent);
+      await pg.click('#pp-notice-ok');
+    } else noticeTxt = await pg.evaluate(() => (document.getElementById('pp-notice-ok') && document.getElementById('dlg').open ? 'VĖL' : ''));
     const dl = await dlP;
     const f = path.join(TMP, id + '.zip');
     await dl.saveAs(f);
@@ -60,7 +70,7 @@ print(json.dumps(out))
     const xd = path.join(TMP, id); fs.mkdirSync(xd, { recursive: true });
     const z = JSON.parse(execFileSync('python3', ['-I', '-c', PY, f, xd], { encoding: 'utf8', maxBuffer: 64 << 20 }));
     const find = (ext) => z.files.findIndex((x) => x.name.toLowerCase().endsWith(ext));
-    const iPdf = find('.pdf'), iDxf = find('.dxf'), iIfc = find('.ifc'), iX = find('.xlsx'), iMd = find('.md');
+    const iPdf = find('.pdf'), iDxf = find('.dxf'), iIfc = find('.ifc'), iX = find('.xlsx'), iMd = z.files.findIndex((x) => x.name.startsWith('00'));
     let pages = 0;
     if (iPdf >= 0) { try { pages = +execFileSync('pdfinfo', [path.join(xd, (iPdf + 1) + '.bin')], { encoding: 'utf8' }).match(/Pages:\s+(\d+)/)[1]; } catch (e) { pages = 0; } }
     let ezdxf = null;
@@ -69,7 +79,7 @@ print(json.dumps(out))
     const chk = {
       label: label && /Statybos leidimo paketas \(ZIP\)/.test(label),
       crc: z.bad === null,
-      five: z.files.length === 5 && [iPdf, iDxf, iIfc, iX, iMd].every((i) => i >= 0),
+      five: z.files.length === 8 && [iPdf, iDxf, iIfc, iX, iMd].every((i) => i >= 0),
       pdf: iPdf >= 0 && z.files[iPdf].head.startsWith('%PDF') && pages === last.pp && pages > 15,
       dxf: iDxf >= 0 && /SECTION/.test(z.files[iDxf].head) && /EOF/.test(z.files[iDxf].tail) && (ezdxf === '0' || ezdxf === 'nėra ezdxf'),
       ifc: iIfc >= 0 && z.files[iIfc].head.startsWith('ISO-10303-21') && /IFC4/.test(z.files[iIfc].head),
@@ -77,11 +87,17 @@ print(json.dumps(out))
       readme: iMd >= 0 && /kontrolinis sąrašas/.test(z.readme || '') && /2\.2\.1 Situacijos planas/.test(z.readme || '') && z.files.slice(1).every((x) => (z.readme || '').includes(x.name)),
       a7: consent ? /\[ \] A7 Kaimyno sutikimas arba servitutas – PAŽYMĖTA/.test(z.readme || '') && /A7 Kaimyno sutikimas arba servitutas \(Statybos/.test(z.readme || '') : !/PAŽYMĖTA/.test(z.readme || ''),
       deflate: z.files.some((x) => x.method === 8),
+      // GRK-07
+      notice: id === 'seimos-100' ? /atestuotas architektas/.test(noticeTxt || '') && /Atsakomybės ribos/.test(noticeTxt || '') : noticeTxt === '',
+      resp: /## Atsakomybės ribos/.test(z.readme || '') && /atestuotas konstruktorius/.test(z.readme || ''),
+      assump: /# Prielaidų sąrašas/.test(z.assump || '') && /Įšalo gylis/.test(z.assump || '') && !/TODO/.test(z.assump || ''),
+      prov: /Grupė;Parametras;Reikšmė;Kilmė/.test(z.prov || '') && (consent ? /Kaimyno sutikimas;bus;įvesta naudotojo/.test(z.prov || '') : /iš šablono/.test(z.prov || '')),
+      norms: /Normų ataskaita/.test(z.norms || '') && /Atitinka|Klaida|Įspėjimas/.test(z.norms || ''),
     };
     chk.name = /statybos leidimo paketas\.zip$/.test(last.zip.name) && (dl.suggestedFilename() === last.zip.name || dl.suggestedFilename() === 'download'); // be grafinės aplinkos Chromium ne ASCII vardą keičia į „download“
     const ok = Object.values(chk).every(Boolean);
     R.push({ id, consent, ok, chk, ms, size: fs.statSync(f).size, zipName: last.zip.name, files: z.files.map((x) => ({ name: x.name, size: x.size, packed: x.packed, method: x.method === 8 ? 'deflate' : 'store' })), pages, ezdxf, name: dl.suggestedFilename() });
-    console.log(`${ok ? 'OK  ' : 'FAIL'} ${id}: ${dl.suggestedFilename()} ${Math.round(fs.statSync(f).size / 1024)} kB, ${z.files.length} failai, PDF ${pages} psl., DXF ezdxf klaidų ${ezdxf}, ${(ms / 1000).toFixed(0)} s ${ok ? '' : JSON.stringify(chk)}`);
+    console.log(`${ok ? 'OK  ' : 'FAIL'} ${id}: ${last.zip.name} ${Math.round(fs.statSync(f).size / 1024)} kB, ${z.files.length} failai, PDF ${pages} psl., DXF ezdxf klaidų ${ezdxf}, ${(ms / 1000).toFixed(0)} s ${ok ? '' : JSON.stringify(chk)}`);
     if (id === 'seimos-100') fs.writeFileSync(path.join(REP, 'leidimo-zip-README.md'), z.readme || '');
   }
   await b.close(); srv.close();
@@ -93,7 +109,7 @@ print(json.dumps(out))
     ...R.flatMap((x) => [`## ${x.id}${x.consent ? ' (pažymėta „Bus kaimyno sutikimas“)' : ''}`, '', `Failas „${x.zipName}“, ${Math.round(x.size / 1024)} kB, ${(x.ms / 1000).toFixed(0)} s.`, '',
       '| Failas | Dydis | Suglaudinta | Būdas |', '|---|---|---|---|', ...x.files.map((f) => `| ${f.name} | ${Math.round(f.size / 1024)} kB | ${Math.round(f.packed / 1024)} kB | ${f.method} |`), '',
       'Patikros: ' + Object.entries(x.chk).map(([k, v]) => `${k} ${v ? '✓' : '✗'}`).join(', ') + `; PDF ${x.pages} psl.; DXF ezdxf recover klaidų: ${x.ezdxf}.`, '']),
-    'README pavyzdys – `leidimo-zip-README.md`.', '',
+    'GRK-07: prieš pirmą PP eksportą rodomas „Atsakomybės ribos“ pranešimas (vieną kartą, įsimenama naršyklėje); README – atsakomybės ribos ir failų sąrašas; 05 Prielaidos.md, 06 Duomenų kilmė.csv (įvesta naudotojo / iš šablono / numatyta / importuota), 07 Normų patikra.csv.', '', 'README pavyzdys – `leidimo-zip-README.md`.', '',
     errs.length ? '## Konsolės klaidos\n\n' + errs.map((e) => '- ' + e).join('\n') : ''];
   fs.writeFileSync(path.join(REP, 'leidimo-zip.md'), md.join('\n') + '\n');
   if (errs.length) console.log('KLAIDOS:', errs.slice(0, 5).join(' | '));

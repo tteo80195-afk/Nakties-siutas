@@ -1123,7 +1123,7 @@
     house({
       id: 'dviaukstis-terasa', name: 'Dviaukštis su terasa 2 aukšte', W: 1460, D: 1000, Lw: 600, Ht: 400, Cw: 240,
       // svečių vonia – per svečių kambarį: holo šiaurinėje sienoje laiptai, durys lieka tik jų galuose
-      top: [['bedroom', 'Svečių kambarys', 380], ['bath', 'Vonia', 220, { win: 'Vonios', via: 'prev' }], ['office', 'Kabinetas', '*']],
+      top: [['bedroom', 'Svečių kambarys', 380], ['bath', 'Vonia', 200, { win: 'Vonios', via: 'prev' }], ['office', 'Kabinetas', '*']],
       bottom: [['hall', 'Prieškambaris', 280, { ext: {} }], ['wc', 'WC', 150], ['tech', 'Techninė patalpa', '*']],
       upper: { height: 280, x0: 600, top: [['bedroom', 'Miegamasis', 400], ['wardrobe', 'Drabužinė', 180, { via: 'prev', win: false }], ['bath', 'Vonia', '*']], bottom: [['kids', 'Vaikų kambarys', 440], ['kids', 'Vaikų kambarys', '*']] },
       theme: { day: 'fl-oak-natural', night: 'fl-oak-natural', bed: 'paint-sand', kids: 'paint-sage', fabric: '#8c8f94', wood: '#c9a27a', kitchen: '#5f6f5a', tile: 'tile-sand', frameColor: '#2f3338' },
@@ -1307,7 +1307,7 @@
       top: [['office', 'Kabinetas', 360], ['bath', 'Vonia', 280, { win: 'Vonios' }], ['bedroom', 'Svečių kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 300, { ext: { type: 'ext-alu-side' } }], ['laundry', 'Skalbykla', 200], ['tech', 'Techninė patalpa', '*']],
       garage: { w: 620, d: 640, cars: 2 },
-      upper: { height: 280, top: [['office', 'Darbo kambarys', 320], ['bedroom', 'Miegamasis', 460], ['wardrobe', 'Drabužinė', 200, { via: 'prev', win: false }], ['bath', 'Vonia', 280, { via: 'prev' }], ['kids', 'Vaikų kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 440], ['kids', 'Vaikų kambarys', 420], ['bath', 'Vonia', 300], ['storage', 'Sandėliukas', '*', { win: false }]] },
+      upper: { height: 280, top: [['bedroom', 'Miegamasis', 460], ['wardrobe', 'Drabužinė', 200, { via: 'prev', win: false }], ['bath', 'Vonia', 280, { via: 'prev' }], ['kids', 'Vaikų kambarys', 360], ['office', 'Darbo kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 440], ['kids', 'Vaikų kambarys', 420], ['bath', 'Vonia', 300], ['storage', 'Sandėliukas', '*', { win: false }]] },
       theme: { day: 'fl-tile-beige', night: 'fl-oak-white', bed: 'paint-sand', kids: 'paint-lavender', office: 'paint-navy', fabric: '#d8d0c4', wood: '#e4d6c2', kitchen: '#d8cbb6', tile: 'tile-sand', wet: 'fl-tile-beige', frameColor: '#2f3338', extDoor: 'ext-alu-side' },
       roof: { type: 'hip', pitch: 25, overhang: 60, cover: 'roof-concrete-graphite' },
       exterior: { facade: 'fac-plaster-white', upper: 'fac-brick-grey', plinth: '#3b3f45' },

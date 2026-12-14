@@ -19,7 +19,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   pg.on('download', (d) => downloads.push(d.suggestedFilename()));
   await pg.goto(`http://localhost:${PORT}/`);
-  await pg.evaluate(() => localStorage.clear());
+  await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('ppNoticeOk', '1'); }); // atsakomybės pranešimas (GRK-07) tikrinamas tests/leidimo-zip.js
   await pg.reload(); await pg.waitForTimeout(1500);
   await pg.evaluate(() => { const tp = N.TEMPLATES.find((x) => x.id === 'seimos-100'); N.App.setProject(N.normalize(tp.build()), true); N.App.showStart(false); });
   await pg.waitForTimeout(1500);

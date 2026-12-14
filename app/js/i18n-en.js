@@ -2989,6 +2989,15 @@
   "IFC modelis…": "IFC model…",
   "Sąmata (Excel)…": "Estimate (Excel)…",
   "Glaudinama…": "Compressing…",
+  // GRK-07 atsakomybės ribos (permit-zip.js)
+  "Atsakomybės ribos": "Limits of responsibility",
+  "Suprantu, tęsti": "I understand, continue",
+  "Projektinius pasiūlymus (PP) ir techninį darbo projektą (TDP) rengia ir pasirašo atestuotas architektas (projekto vadovas) ir atestuotas konstruktorius; jie atsako už sprendinius ir jų atitiktį teisės aktams.": "Design proposals (PP) and the detailed design (TDP) are prepared and signed by a certified architect (project manager) and a certified structural engineer; they are responsible for the design and its compliance with the law.",
+  "Programa „Namo konfigūratorius“ paruošia tikslų pradinį paketą iš 3D modelio: brėžinių juodraščius, IFC ir DXF modelius, kiekius ir sąmatą, normų patikros rezultatus. Tai nėra statybą leidžiantis dokumentas ir nėra ekspertizė.": "The house configurator prepares an accurate starting package from the 3D model: draft drawings, IFC and DXF models, quantities and the estimate, and code check results. It is not a building permit document and not an expert review.",
+  "Skaičiavimai (plotai, energinis naudingumas, kiekiai, kainos) – projektiniai įverčiai; prielaidos ir duomenų kilmė pateiktos atskiruose failuose. Prieš teikiant leidimui viską turi patikrinti projektuotojas.": "Calculations (areas, energy performance, quantities, prices) are design estimates; assumptions and data provenance are listed in separate files. The designer must check everything before applying for a permit.",
+  "prielaidų sąrašas: kas paimta iš numatytųjų reikšmių ar įvertinta": "assumptions: what comes from defaults or estimates",
+  "kilmės ataskaita: kas įvesta naudotojo, kas iš šablono ar numatyta": "provenance report: what the user entered vs template or default",
+  "normų patikrų rezultatai (supaprastinta patikra, ne ekspertizė)": "code check results (simplified check, not an expert review)",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

@@ -1,6 +1,7 @@
 /* Namo konfigūratorius — „Statybos leidimo paketas (ZIP)“ (SCN-05): vienas atsisiunčiamas failas su
    projektinių pasiūlymų PDF (pdf-pp.js), DXF brėžiniais (dxf.js), IFC modeliu (ifc.js), sąmata Excel (xlsx.js)
-   ir README su kontroliniu sąrašu (STR 1.04.04:2017 8 priedas + prašymo priedai A1–A11).
+   ir README su kontroliniu sąrašu (STR 1.04.04:2017 8 priedas + prašymo priedai A1–A11); GRK-07: atsakomybės ribos,
+   prielaidų sąrašas, duomenų kilmė (įvesta / šablonas / numatyta / importuota) ir normų patikros rezultatai.
    ZIP – be bibliotekų: vietinės antraštės + centrinis katalogas, CRC-32; glaudinimas DEFLATE per naršyklės
    CompressionStream('deflate-raw'), jei jo nėra – STORE. Failų vardai UTF-8 (bendrosios paskirties bitas 11). */
 (function () {
@@ -62,7 +63,9 @@
     const L = [];
     L.push(`# ${p.name || 'Namas'} – statybos leidimo paketas (juodraštis)`, '');
     L.push(`Sugeneruota ${date} programa „Namo konfigūratorius“. Tai projektinių pasiūlymų juodraštis: jį peržiūri, pataiso ir pasirašo atestuotas projekto vadovas, tada pateikia per IS „Infostatyba“.`, '');
-    L.push('## Failai', '');
+    L.push('## Atsakomybės ribos', '');
+    RESP.forEach((x) => L.push('- ' + x));
+    L.push('', '## Failai', '');
     files.forEach((f) => L.push(`- ${f.name} – ${f.desc} (${fmtKB(f.size)})`));
     L.push('', '## STR 1.04.04:2017 8 priedo kontrolinis sąrašas', '', 'Būsena: yra – sugeneruota iš modelio; dalinai – sugeneruota, bet reikia architekto duomenų; trūksta – pridedama atskirai.', '');
     (PL && PL.annex ? PL.annex : []).forEach((a) => L.push(`- [${a.st === 'yra' ? 'x' : ' '}] ${a.pt} ${a.name} – ${a.st}${a.ref && a.ref.length ? ' (' + a.ref.join(', ') + ')' : ''}${a.why ? ' – ' + a.why : ''}`));
@@ -87,6 +90,88 @@
     return L.join('\n');
   }
 
+  /* ---------- GRK-07: atsakomybės ribos, prielaidos, duomenų kilmė ---------- */
+  const RESP = [
+    'Projektinius pasiūlymus (PP) ir techninį darbo projektą (TDP) rengia ir pasirašo atestuotas architektas (projekto vadovas) ir atestuotas konstruktorius; jie atsako už sprendinius ir jų atitiktį teisės aktams.',
+    'Programa „Namo konfigūratorius“ paruošia tikslų pradinį paketą iš 3D modelio: brėžinių juodraščius, IFC ir DXF modelius, kiekius ir sąmatą, normų patikros rezultatus. Tai nėra statybą leidžiantis dokumentas ir nėra ekspertizė.',
+    'Skaičiavimai (plotai, energinis naudingumas, kiekiai, kainos) – projektiniai įverčiai; prielaidos ir duomenų kilmė pateiktos atskiruose failuose. Prieš teikiant leidimui viską turi patikrinti projektuotojas.',
+  ];
+  const csv = (rows) => '\ufeff' + rows.map((r) => r.map((v) => { const x = String(v == null ? '' : v); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(';')).join('\r\n');
+  /** Duomenų kilmė: kiekvienas svarbus parametras – įvesta naudotojo / iš šablono / numatyta / importuota. */
+  function provenance(p) {
+    let base = null;
+    try { const tp = p.template && N.TEMPLATES && N.TEMPLATES.find((x) => x.id === p.template); base = tp ? N.normalize(tp.build()) : N.newProject(); } catch (e) { base = N.newProject(); }
+    const src0 = p.template ? 'iš šablono „' + p.template + '“' : 'numatyta programos';
+    const get = (o, path) => path.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
+    const same = (a, b) => JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b);
+    const rows = [['Grupė', 'Parametras', 'Reikšmė', 'Kilmė']];
+    const F = [
+      ['Sklypas', 'Sklypo plotis × gylis, cm', (q) => q.site && q.site.w + ' × ' + q.site.d, 'site.w', 'site.d'],
+      ['Sklypas', 'Sklypo riba (laisvos formos)', (q) => (q.site && q.site.poly ? q.site.poly.length + ' taškai' : '—'), 'site.poly'],
+      ['Sklypas', 'Reljefas (aukščio taškai)', (q) => (q.site && q.site.points ? q.site.points.length + ' taškai' : 'lygus'), 'site.points'],
+      ['Sklypas', '±0,000 absoliutinis aukštis (LAS-07)', (q) => (q.site && q.site.z0 != null ? q.site.z0 : '—'), 'site.z0'],
+      ['Sklypas', 'Ribų taškai LKS-94', (q) => (q.site && q.site.lks ? q.site.lks.pts.length + ' taškai' : '—'), 'site.lks'],
+      ['Sklypas', 'Šiaurės kryptis, °', (q) => (q.site && q.site.north) || 0, 'site.north'],
+      ['Sklypas', 'Reglamentas (detalusis planas)', (q) => (q.site && q.site.reg ? Object.entries(q.site.reg).map(([k, v]) => k + ' ' + v).join(', ') : '—'), 'site.reg'],
+      ['Sklypas', 'Kaimyno sutikimas', (q) => (q.site && q.site.consent ? 'bus' : '—'), 'site.consent'],
+      ['Konstrukcijos', 'Sienų konstrukcija', (q) => q.exterior.structure || 'SIE-01', 'exterior.structure'],
+      ['Konstrukcijos', 'Pamatai', (q) => q.exterior.foundation || 'PAM-01', 'exterior.foundation'],
+      ['Konstrukcijos', 'Perdanga', (q) => q.exterior.slabType || 'PER-01', 'exterior.slabType'],
+      ['Konstrukcijos', 'Šiltinimas: siena / stogas / grindys, cm', (q) => [q.exterior.insWall, q.exterior.insRoof, q.exterior.insFloor].map((v) => (v == null ? 'num.' : v)).join(' / '), 'exterior.insWall', 'exterior.insRoof', 'exterior.insFloor'],
+      ['Konstrukcijos', 'Išorinės / vidinės sienos storis, cm', (q) => q.settings.extWall + ' / ' + q.settings.intWall, 'settings.extWall', 'settings.intWall'],
+      ['Stogas', 'Stogo tipas, nuolydis, danga', (q) => q.roof.type + ', ' + q.roof.pitch + '°, ' + q.roof.cover, 'roof.type', 'roof.pitch', 'roof.cover'],
+      ['Fasadas', 'Fasado apdaila', (q) => q.exterior.facade, 'exterior.facade'],
+      ['Inžinerija', 'Šildymas, vanduo, nuotekos', (q) => { const u = q.utilities || {}; return [u.heat || 'INZ-02', u.water || 'city', u.sewer || 'city'].join(', '); }, 'utilities'],
+      ['Aukštai', 'Aukštų skaičius ir aukščiai, cm', (q) => q.levels.map((l) => l.idx + ':' + l.height).join(', '), 'levels'],
+      ['Planas', 'Patalpų / angų / daiktų skaičius', (q) => q.rooms.length + ' / ' + q.openings.length + ' / ' + q.items.length, 'rooms', 'openings', 'items'],
+    ];
+    F.forEach(([g, n, val, ...paths]) => {
+      let src = paths.every((pt) => same(get(p, pt), get(base, pt))) ? (get(p, paths[0]) == null ? 'numatyta programos' : src0) : 'įvesta naudotojo';
+      if (paths[0] === 'site.points' && p.site && p.site.slope === 'survey') src = 'importuota (geodezinė nuotrauka)';
+      if (paths[0] === 'site.lks' && p.site && p.site.lks) src = 'importuota (LKS-94 koordinatės)';
+      rows.push([g, n, val(p), src]);
+    });
+    const est = (() => { try { return N.estimate(p); } catch (e) { return null; } })();
+    if (est) {
+      const own = est.lines.filter((l) => l.src === 'own').length, sheet = est.lines.filter((l) => l.src === 'sheet').length, oth = est.lines.length - own - sheet;
+      rows.push(['Sąmata', 'Kainų šaltinis (eilučių)', `rinkos kainos ${sheet}, savi įkainiai ${own}, įvertinimai ${oth}`, own ? 'dalis įvesta naudotojo' : 'numatyta programos (kainynas)']);
+    }
+    return rows;
+  }
+  /** Prielaidų sąrašas: normų taisyklės su „patikrinti / prielaida“, įvertintos kainos, PP punktai, kurių nėra modelyje. */
+  function assumptions(p, PL) {
+    const L = ['# Prielaidų sąrašas', '', 'Šie duomenys programoje paimti iš prielaidų ar numatytųjų reikšmių; projektuotojas juos tikslina.', ''];
+    L.push('## Bendrosios', '');
+    ['Įšalo gylis ir pamato pado gylis – ' + (N.FROST_SRC || 'LT 1,0–1,2 m').replace(/TODO-patikrinti/g, 'prielaida – tikslinama') + '.',
+      'Energinis naudingumas – supaprastintas STR 2.01.02:2016 metodas; klasė – projektinis įvertis, ne sertifikatas.',
+      'Sienų, stogo ir grindų sluoksniai – tipiniai pagal pasirinktas konstrukcijas (N.Layers); konstrukcijų skaičiavimų nėra.',
+      'Pamatai – juostiniai po laikančiomis sienomis (išorinės ir ≥ 15 cm vidinės); geologinių tyrimų nėra.',
+      'Kainos – kainynas ir įvertinimai pagal dabartinę datą; galutinė kaina – rangovo pasiūlyme.'].forEach((s) => L.push('- ' + s));
+    let CL = [];
+    try { CL = N.Norms.checklist(p); } catch (e) { CL = []; }
+    const pr = CL.filter((c) => c.status !== 'Netaikoma' && /patikrinti|prielaida/i.test(c.ref || ''));
+    if (pr.length) { L.push('', '## Normų taisyklės, kurių šaltinis dar tikslinamas', ''); pr.forEach((c) => L.push(`- ${c.name}: ${String(c.ref).replace(/TODO-patikrinti/g, 'prielaida – tikslinama')}`)); }
+    try {
+      const est = N.estimate(p), e = est.lines.filter((l) => l.src && l.src !== 'sheet' && l.src !== 'own');
+      if (e.length) { L.push('', `## Sąmatos eilutės su įvertinta kaina (${e.length})`, ''); e.slice(0, 40).forEach((l) => L.push(`- ${l.id} ${l.name}: ${Math.round(l.t)} €`)); if (e.length > 40) L.push(`- … dar ${e.length - 40}`); }
+    } catch (e) { /* be sąmatos */ }
+    if (PL && PL.annex) { const a = PL.annex.filter((x) => x.st !== 'yra'); if (a.length) { L.push('', '## STR 1.04.04 8 priedo dalys, kurias papildo projektuotojas', ''); a.forEach((x) => L.push(`- ${x.pt} ${x.name} – ${x.st}${x.why ? ': ' + x.why : ''}`)); } }
+    return L.join('\n') + '\n';
+  }
+  /** Atsakomybės pranešimas prieš pirmą PP eksportą (GRK-07); grąžina true, kai naudotojas sutiko. */
+  function notice(app) {
+    let seen = false;
+    try { seen = localStorage.getItem('ppNoticeOk') === '1'; } catch (e) { seen = false; }
+    if (seen || !app || !app.dialog) return Promise.resolve(true);
+    const esc = N.esc || ((x) => String(x));
+    return new Promise((res) => {
+      app.dialog(`<h2>${esc(t('Atsakomybės ribos'))}</h2>${RESP.map((x) => `<p>${esc(t(x))}</p>`).join('')}
+        <div class="row"><button class="btn pri" value="ok" id="pp-notice-ok">${esc(t('Suprantu, tęsti'))}</button><button class="btn" value="no">${esc(t('Atšaukti'))}</button></div>`, (v) => {
+        if (v === 'ok') { try { localStorage.setItem('ppNoticeOk', '1'); } catch (e) { /* privatus režimas */ } res(true); } else res(false);
+      });
+    });
+  }
+
   /* ---------- Paketas ---------- */
   async function build(app, o = {}) {
     const p = app.p, base = (app.fileBase ? app.fileBase() : (p.name || 'namas')).replace(/\s+/g, ' ');
@@ -102,6 +187,9 @@
     if (N.IFC) files.push({ name: '03 Modelis.ifc', data: N.IFC.build(p).text, desc: t('BIM modelis IFC4 (Revit, ArchiCAD)') });
     step(t('Sąmata (Excel)…'));
     if (N.XLSX) files.push({ name: '04 Sąmata.xlsx', data: N.XLSX.build(p), desc: t('sąmata su formulėmis, medžiagų kiekiai, etapai'), store: true });
+    files.push({ name: '05 Prielaidos.md', data: assumptions(p, PL), desc: t('prielaidų sąrašas: kas paimta iš numatytųjų reikšmių ar įvertinta') });
+    files.push({ name: '06 Duomenų kilmė.csv', data: csv(provenance(p)), desc: t('kilmės ataskaita: kas įvesta naudotojo, kas iš šablono ar numatyta') });
+    if (N.Norms && N.Norms.reportCSV) files.push({ name: '07 Normų patikra.csv', data: N.Norms.reportCSV(p), desc: t('normų patikrų rezultatai (supaprastinta patikra, ne ekspertizė)') });
     files.forEach((f) => { f.size = typeof f.data === 'string' ? new TextEncoder().encode(f.data).length : f.data.length; });
     const rd = readme(p, files, PL);
     files.unshift({ name: '00 README – kontrolinis sąrašas.md', data: rd, desc: 'README', size: rd.length });
@@ -112,11 +200,12 @@
   }
   async function exportZip(app) {
     try {
+      if (!(await notice(app))) return;
       app.toast(t('Ruošiamas statybos leidimo paketas (ZIP)…'));
       const r = await build(app, { onStep: (s) => app.toast(s) });
       const ok = await app.saveBlob(new Blob([r.bytes], { type: 'application/zip' }), r.name);
       app.toast(ok ? t('Statybos leidimo paketas (ZIP) paruoštas.') : t('Jei atsisiuntimas neprasidėjo, ši naršyklės vieta jo neleidžia.'));
     } catch (e) { console.error(e); app.toast(t('Paketo sukurti nepavyko.')); }
   }
-  const PZ = (N.PermitZip = { zip, crc32, build, export: exportZip, readme, last: null });
+  const PZ = (N.PermitZip = { zip, crc32, build, export: exportZip, readme, provenance, assumptions, notice, RESP, last: null });
 })();

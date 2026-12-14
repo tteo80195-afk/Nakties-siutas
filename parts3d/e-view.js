@@ -279,7 +279,7 @@
       r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       r.shadowMap.enabled = true;
       r.shadowMap.type = T.PCFSoftShadowMap;
-      r.toneMapping = T.ACESFilmicToneMapping;
+      r.toneMapping = toneModeOf(N.View3D.toneMode); // a-tone.js: numatytasis Khronos PBR Neutral (REN-02)
       r.toneMappingExposure = 1.0;
       r.outputColorSpace = T.SRGBColorSpace;
       r.domElement.style.display = 'block';
@@ -968,9 +968,18 @@
       const ls = this.ls || lightState(40);
       const walk = this.mode === 'walk';
       this.hemi.intensity = ls.hemiI * (walk ? 0.86 : 1);
-      this.renderer.toneMappingExposure = walk ? 0.85 + 0.35 * ls.night : 1.0 + 0.3 * ls.night;
+      this.renderer.toneMappingExposure = (walk ? 0.85 + 0.35 * ls.night : 1.0 + 0.3 * ls.night) * this._toneK();
       this.dirty = true;
     }
+    /** Tonų atvaizdavimo režimas ('neutral' | 'agx' | 'aces') ir ekspozicijos pataisa EV (REN-01, REN-02). */
+    setTone(mode, ev) {
+      if (mode != null) this.toneMode = N.TONE_MODES.includes(mode) ? mode : 'neutral';
+      if (ev != null && isFinite(ev)) this.ev = N.clamp(+ev, -3, 3);
+      this.renderer.toneMapping = toneModeOf(this.toneMode || N.View3D.toneMode);
+      this._applyLight();
+    }
+    getTone() { return { mode: this.toneMode || N.View3D.toneMode || 'neutral', ev: this.ev || 0 }; }
+    _toneK() { return toneBase(this.toneMode || N.View3D.toneMode || 'neutral') * Math.pow(2, this.ev || 0); }
     /** Aplinkos atspindžiai (stiklas, metalas) – iš to paties dangaus. */
     _envFor(ls) {
       const key = [ls.top, ls.hor, ls.gnd].map((c) => c.getHexString()).join('') + this.sunDir.toArray().map((v) => v.toFixed(2)).join();
@@ -1622,7 +1631,8 @@
         // automatinė ekspozicija viduje ir naktį (kaip fotoaparatas): vidutinis šviesumas → vidutinė pilka
         const autoExp = o.exposure ? false : o.autoExposure != null ? o.autoExposure : walk || n > 0.3;
         const aeAt = [1, 4, 12, 40];
-        setTmp(r, 'toneMappingExposure', o.exposure || 1);
+        const tk = this._toneK(); // režimo pagrindinė ekspozicija × 2^EV
+        setTmp(r, 'toneMappingExposure', (o.exposure || 1) * tk);
         const measure = () => {
           if (!aeRT) { aeRT = new T.WebGLRenderTarget(64, 36, { type: T.FloatType, depthBuffer: false }); aeMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.0); }', uniforms: { t: { value: null } }, depthTest: false, depthWrite: false }); aeMat.toneMapped = false; }
           aeMat.uniforms.t.value = curTex;
@@ -1638,7 +1648,7 @@
           for (let i = Math.floor(L.length * 0.05); i < Math.floor(L.length * 0.97); i++) { sl += Math.log(1e-4 + L[i]); c++; }
           const avg = Math.exp(sl / Math.max(1, c));
           // ribotas stiprinimas, kol mėginių mažai – kitaip ryškinamas ir grūdėtumas
-          r.toneMappingExposure = N.clamp((walk ? 0.24 : 0.16) / avg, 1, walk ? Math.min(5, 2.5 + pt.samples / 16) : 4);
+          r.toneMappingExposure = N.clamp((walk ? 0.24 : 0.16) / avg, 1, walk ? Math.min(5, 2.5 + pt.samples / 16) : 4) * tk;
         };
         const post = (toCanvas, cw, ch) => {
           const s = pt.samples;
@@ -1699,7 +1709,7 @@
         this.lastRenderMs = performance.now() - t0;
         this.lastSamples = Math.floor(pt.samples);
         if (pt.samples >= 2) this._perfSave('pt', { pxps: (pt.samples * W * H) / Math.max(0.05, (performance.now() - tLoop) / 1000), prepMs: tLoop - t0 });
-        this.lastExposure = r.toneMappingExposure;
+        this.lastExposure = r.toneMappingExposure / tk;
         return url;
       } finally {
         r.setRenderTarget(null);
@@ -2047,6 +2057,7 @@
     }
   };
   N.View3D.version = '1.1';
+  N.View3D.toneMode = 'neutral';
   /** Kelių spindulių sekimo biblioteka kraunama tik prireikus (atidarius nuotraukos dialogą). */
   let PT_LOADING = null;
   N.View3D.loadPathTracer = () => {
