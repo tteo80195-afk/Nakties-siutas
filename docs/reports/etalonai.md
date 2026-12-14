@@ -1,8 +1,8 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 11:31 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 11:56 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 247 sutampa, 50 žinomų radinių (laukia taisymo), 0 naujų nukrypimų.
+**Suvestinė:** 249 sutampa, 48 žinomų radinių (laukia taisymo), 0 naujų nukrypimų.
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
@@ -34,9 +34,9 @@ Sugeneruota 2026-12-14 11:31 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Juostinių pamatų betonas (pamatų modelis) | 29,15 m³ | 29,15 m³ | −0 % | sutampa | 42,243 × (0,40 × 1,20 + 0,70 × 0,30) |
 | Betonas C25/30 medžiagų žiniaraštyje | 29,15 m³ | 29,15 m³ | −0 % | sutampa | tas pats pamatų tūris kaip pamatų modelyje (0,69 m³/m) |
 | Augalinio grunto nukasimas (PAR-04) | 145 m² | 145 m² | 0 % | sutampa | round(90,5 × 1,6) – programos prielaida |
-| Stogo šlaitų plotas (STO-02) | 140,81 m² | 146,2 m² | 3,83 % | žinomas radinys TK-105 | (A + P·0,7 + 0,7²·3,828) / cos 30° |
-| Stogo danga (STD-01) | 140,81 m² | 146,2 m² | 3,83 % | žinomas radinys TK-105 | = šlaitų plotas |
-| Latakai (STD-09) | 47,6 m | 47,2 m | −0,85 % | sutampa | karnizo linija: P + 2·0,7·3,828 |
+| Stogo šlaitų plotas (STO-02) | 140,81 m² | 140,8 m² | −0,01 % | sutampa | (A + P·0,7 + 0,7²·3,828) / cos 30° |
+| Stogo danga (STD-01) | 140,81 m² | 140,8 m² | −0,01 % | sutampa | = šlaitų plotas |
+| Latakai (STD-09) | 47,6 m | 47,6 m | −0,01 % | sutampa | karnizo linija: P + 2·0,7·3,828 |
 | Fasado tinkas (FAS-01) | 122,02 m² | 117,4 m² | −3,79 % | žinomas radinys TK-102 | išorinis perimetras 43,774 × 3,05 − angos 11,49 |
 | Cokolis (FAS-06) | 21,89 m² | 21,1 m² | −3,6 % | žinomas radinys TK-102 | išorinis perimetras × 0,5 |
 | PVC langai (LAN-01) | 9,39 m² | 9,39 m² | 0 % | sutampa | Σ 6 langų plotų |
@@ -57,7 +57,7 @@ Sugeneruota 2026-12-14 11:31 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Etapas: paruošiamieji, € | 7 292,5 € | 7 292,5 € | 0 % | sutampa | PAR-01…05 |
 | Etapas: pamatai, € | 8 188,57 € | 8 181,4 € | −0,09 % | sutampa | PAM-01 × 168 €/m × (1 + 20/130) |
 | Etapas: sienos ir perdangos, € | 9 173,21 € | 16 112,1 € | 75,64 % | žinomas radinys TK-101 | SIE-01 + SIE-05 + SIE-07 |
-| Etapas: stogas be STK, kraigų ir slėnių, € | 21 172,49 € | 22 208,32 € | 4,89 % | žinomas radinys TK-105 | STO-02 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 |
+| Etapas: stogas be STK, kraigų ir slėnių, € | 21 172,49 € | 21 440,88 € | 1,27 % | žinomas radinys TK-105 | STO-02 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 |
 | Etapas: langai ir lauko durys, € | 2 824,21 € | 2 824,21 € | 0 % | sutampa | LAN-01 + LAN-06 + DUR-02 |
 | Etapas: fasadas, € | 9 460,33 € | 9 138,62 € | −3,4 % | žinomas radinys TK-102 | FAS-01 + SIL-01 + FAS-06 + LAN-08 |
 | Etapas: vidaus apdaila be elektros, € | 19 056,53 € | 18 566 € | −2,57 % | žinomas radinys TK-103 | grindys, sienos, lubos, plytelės, durys, palangės, SIL-05 |

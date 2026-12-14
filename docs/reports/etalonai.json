@@ -225,30 +225,30 @@
     "label": "Stogo šlaitų plotas (STO-02)",
     "unit": "m²",
     "hand": 140.81085524653096,
-    "prog": 146.2,
-    "dev": 0.038272225135155505,
-    "st": "known",
+    "prog": 140.8,
+    "dev": -0.00007709097790753545,
+    "st": "ok",
     "f": "(A + P·0,7 + 0,7²·3,828) / cos 30°",
-    "known": "TK-105"
+    "known": ""
    },
    {
     "k": "STD-01",
     "label": "Stogo danga (STD-01)",
     "unit": "m²",
     "hand": 140.81085524653096,
-    "prog": 146.2,
-    "dev": 0.038272225135155505,
-    "st": "known",
+    "prog": 140.8,
+    "dev": -0.00007709097790753545,
+    "st": "ok",
     "f": "= šlaitų plotas",
-    "known": "TK-105"
+    "known": ""
    },
    {
     "k": "STD-09",
     "label": "Latakai (STD-09)",
     "unit": "m",
     "hand": 47.60243866176395,
-    "prog": 47.2,
-    "dev": -0.008454160607683295,
+    "prog": 47.6,
+    "dev": -0.00005122976537555615,
     "st": "ok",
     "f": "karnizo linija: P + 2·0,7·3,828",
     "known": ""
@@ -478,8 +478,8 @@
     "label": "Etapas: stogas be STK, kraigų ir slėnių, €",
     "unit": "€",
     "hand": 21172.487586637122,
-    "prog": 22208.32,
-    "dev": 0.04892351024527871,
+    "prog": 21440.88,
+    "dev": 0.012676470455567678,
     "st": "known",
     "f": "STO-02 × 0,75 + SIL-04 × 2 + STD-01 + STD-09",
     "known": "TK-105"
