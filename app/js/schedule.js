@@ -399,6 +399,9 @@
     const T = noise ? (c) => cal.t[c] + noise[cal.mi[c] & 63] : (c) => cal.t[c];
     const fin = new Int32Array(n), rel = new Int32Array(n), stc = new Int32Array(n), rdy = new Int32Array(n);
     const extra = new Float64Array(n), cold = new Int32Array(n), heat = new Int32Array(n), idle = new Int32Array(n), workA = new Float64Array(n);
+    // TIKSLUMAS (B7 priedai): laikinas šildymas – už kalendorinę dieną vieną kartą (lygiagretūs etapai ir džiūvimas tą pačią dieną šildo tą patį namą)
+    const heatCal = new Uint8Array(H + 1);
+    const heatDay = (i, c) => { if (!heatCal[c]) { heatCal[c] = 1; heat[i]++; } };
     const events = o.detail ? [] : null;
     let evCost = 0;
     const ev = (c, i, rid, addDays, addCost, unit) => {
@@ -430,7 +433,7 @@
         } else if (rule === 'ground') {
           if (!ctx.groundMonths.has(cal.mon[c])) rate = 0;
         } else if (rule === 'wet-indoor') {
-          if (T(c) < minT) { if (mit.heating && c >= closedAt) heat[i]++; else rate = 0; }
+          if (T(c) < minT) { if (mit.heating && c >= closedAt) heatDay(i, c); else rate = 0; }
         }
         if (rate > 0) { if (done === 0 && stc[i] < 0) stc[i] = c; done += rate; } else idle[i]++;
         c++;
@@ -499,7 +502,7 @@
         let c2 = c, k = 0;
         while (k < w && c2 < H - 1) {
           const warm = T(c2) >= minT;
-          if (warm || (mit.heating && c2 >= closedAt)) { k++; if (!warm) heat[i]++; }
+          if (warm || (mit.heating && c2 >= closedAt)) { k++; if (!warm) heatDay(i, c2); }
           c2++;
         }
         rel[i] = c2;
