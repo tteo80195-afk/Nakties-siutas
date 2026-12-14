@@ -41,7 +41,8 @@ for (const P of D) {
       const inR = (x, y) => x > a0 && x < a1 && y > b0 && y < b1;
       const hole = (P.stairs || []).filter((st) => st.level === L.idx - 1 && inR(st.x, st.y)).reduce((s2, st) => s2 + (st.w * st.d) / 1e4, 0);
       const an = Math.max(0, a - hole);
-      Ah += an; V += (an * L.height) / 100;
+      // tūris – pagal vidinius patalpų matmenis (STR 2.01.02:2016 7 priedo 4 p.): laiptų anga grindyse patalpos tūrio nemažina (TK-257)
+      Ah += an; V += (a * L.height) / 100;
     });
     const h = (L.height + L.slab) / 100, per = (2 * (x1 - x0 + y1 - y0)) / 100;
     const fac = L.idx >= 1 && P.exterior.upper ? P.exterior.upper : P.exterior.facade;

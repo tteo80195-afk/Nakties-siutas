@@ -787,7 +787,7 @@
     Cm: 165, // kJ/(m²·K) – šiluminė talpa (pavyzdinis skaičiavimas kainų pokalbio dokumente; STR lentelė nepatikrinta)
     light: 3, // kWh/(m²·metai) apšvietimas (kainų pokalbio pavyzdys; STR 36 p. formulė nepatikrinta)
     // atskaitinis (norminis) pastatas C1 vardikliui: 3 lentelė, C klasė, gyvenamieji (kainų pokalbio „Teisės aktų patikra“), ΔU_tb 0,05, n50 2,0 (10 lent.), be rekuperacijos;
-    // šildymo energija × fN.PRn 1,3 (2.18 lent. 54 eil.) / ηN 0,90 (prielaida – kaip karšto vandens 2.20 lent.), apšvietimas × 2,3
+    // šildymo energija × fN.PRn 1,3 (2.18 lent. 54 eil.) / ηN.hs 0,90 (2 priedo 2.48 lentelės 1 eil., vienbučiai; 71 p. (2.567)); norminis pastatas – U(C,B) iš 3 lentelės (2 priedo 6 p.), apšvietimas × 2,3
     refC: { wall: 0.20, roof: 0.16, floor: 0.25, win: 1.6, door: 1.6, dU: 0.05, n50: 2.0, eta: 0.90 },
     n50Model: { recup: 0.6, natural: 1.0 }, // programos prielaida: su rekuperacija – sandarus namas, be jos – natūralus vėdinimas
   };
@@ -858,6 +858,92 @@
     };
     return { cls: CLASSES.find((c) => !fails(c).length), failA: fails(CLASSES[0]) };
   }
+  /** Tikslus srities ∪inc − ∪exc plotas, m² (TK-104: ne N.coverRects langelių centrai – įstrižos sienos nenumeta langelių).
+      Juostos tarp visų viršūnių ir kraštinių susikirtimų y: juostoje pjūvio ilgis tiesinis, todėl plotas = ilgis(y vidurio) × aukštis. */
+  function regionArea(inc, exc) {
+    exc = exc || [];
+    const all = inc.concat(exc), E = [], ys = new Set();
+    all.forEach((q) => q.forEach((a, i) => { const b = q[(i + 1) % q.length]; ys.add(a[1]); if (a[1] !== b[1]) E.push([a, b]); }));
+    for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) {
+      const [a, b] = E[i], [c, d] = E[j], r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], den = r[0] * s[1] - r[1] * s[0];
+      if (Math.abs(den) < 1e-9) continue;
+      const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
+      if (t > 1e-9 && t < 1 - 1e-9 && u > 1e-9 && u < 1 - 1e-9) ys.add(a[1] + r[1] * t);
+    }
+    const Y = [...ys].sort((a, b) => a - b);
+    const cuts = (q, y) => { const xs = []; q.forEach((a, i) => { const b = q[(i + 1) % q.length]; if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + ((y - a[1]) * (b[0] - a[0])) / (b[1] - a[1])); }); return xs.sort((m, n) => m - n); };
+    const inAny = (iv, x) => iv.some((xs) => { let k = 0; while (k < xs.length && xs[k] < x) k++; return k % 2 === 1; });
+    let A = 0;
+    for (let k = 0; k + 1 < Y.length; k++) {
+      const h = Y[k + 1] - Y[k];
+      if (h < 1e-9) continue;
+      const y = (Y[k] + Y[k + 1]) / 2, ci = inc.map((q) => cuts(q, y)), ce = exc.map((q) => cuts(q, y));
+      const X = [...new Set(ci.flat().concat(ce.flat()))].sort((m, n) => m - n);
+      for (let m = 0; m + 1 < X.length; m++) { const x = (X[m] + X[m + 1]) / 2; if (inAny(ci, x) && !inAny(ce, x)) A += (X[m + 1] - X[m]) * h; }
+    }
+    return A / 1e4;
+  }
+  /** Σ f(langelio centras) × langelio plotas (cm²) per daugiakampius; langeliai ≤ 10 cm, gaubiantis stačiakampis padalytas tolygiai
+      (stačiakampėms patalpoms kraštai sutampa su langelių kraštais). */
+  function cellSum(polys, f) {
+    const b = G.bbox(polys.flat()), nx = Math.max(1, Math.ceil((b.x1 - b.x0) / 10)), ny = Math.max(1, Math.ceil((b.y1 - b.y0) / 10));
+    const sx = (b.x1 - b.x0) / nx, sy = (b.y1 - b.y0) / ny;
+    let s = 0;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      const x = b.x0 + (i + 0.5) * sx, y = b.y0 + (j + 0.5) * sy;
+      if (polys.some((q) => G.inPoly([x, y], q))) s += sx * sy * f(x, y);
+    }
+    return s;
+  }
+  /** Pastogės lubų aukštis ir nuolydis iš core/areas.js lubų tinklelio (mazgai kas 20 cm, ceilAt) – bilinijinė interpoliacija
+      (šlaitai plokšti, todėl tiksli visur, išskyrus langelius su lūžiu). null – aukštas ne pastogė. */
+  function ceilField(p, li) {
+    const cg = ceilGrid(p, li);
+    if (!cg) return null;
+    const { x0, y0, nx, ny, f } = cg, S = 20, h0 = R.atticMinH;
+    const at = (x, y) => {
+      const i = Math.max(0, Math.min(nx - 2, Math.floor((x - x0) / S))), j = Math.max(0, Math.min(ny - 2, Math.floor((y - y0) / S)));
+      const tx = (x - x0) / S - i, ty = (y - y0) / S - j;
+      return { a: f[j * nx + i], b: f[j * nx + i + 1], c: f[(j + 1) * nx + i + 1], d: f[(j + 1) * nx + i], tx, ty };
+    };
+    return {
+      h: (x, y) => { const q = at(x, y); return h0 + q.a * (1 - q.tx) * (1 - q.ty) + q.b * q.tx * (1 - q.ty) + q.c * q.tx * q.ty + q.d * (1 - q.tx) * q.ty; },
+      g: (x, y) => { const q = at(x, y); return [((q.b - q.a) * (1 - q.ty) + (q.c - q.d) * q.ty) / S, ((q.d - q.a) * (1 - q.tx) + (q.c - q.b) * q.tx) / S]; },
+    };
+  }
+  /** TK-256: pastogės šildomų patalpų viršutinis gaubtas (m²) – lubų paviršius virš patalpų kontūrų (ašimis): nuožulnos / cos α,
+      plokščios sąvarų lubos – plotas plane (STR 2.01.02:2016 7 priedo 10–11 p.: stogo plotas – tik virš šildomų patalpų). */
+  function atticCeilArea(p, li, polys) {
+    const F = ceilField(p, li);
+    if (!polys.length || !F) return polyA0(polys);
+    return cellSum(polys, (x, y) => { const g = F.g(x, y); return Math.sqrt(1 + g[0] * g[0] + g[1] * g[1]); }) / 1e4;
+  }
+  const polyA0 = (polys) => polys.reduce((s, q) => s + G.absArea(q), 0) / 1e4;
+  /** TK-257: patalpos tūris pagal vidinius matmenis (STR 2.01.02:2016 7 priedo 4 p.), m³: grynasis kontūras (laiptų anga perdangoje
+      patalpos tūrio nemažina) × aukštis; pastogėje – ∫ lubų aukščio (nuožulnios lubos). */
+  function roomVolume(p, r, h) {
+    const q = CA.netPolygon(p, r);
+    if (!q) return netArea(p, r) * h;
+    const F = ceilField(p, r.level);
+    if (!F) return (G.absArea(q) / 1e4) * h;
+    return cellSum([q], (x, y) => Math.max(0, Math.min(h * 100, F.h(x, y)))) / 1e6;
+  }
+  /** TK-112: išorinių sienų ilgis (m), po kuriomis nėra žemesnio aukšto (pvz. rūsio) – ten pamatų mazgas. g – aukšto levelGeom. */
+  function edgeOff(g, polys, below, skip) {
+    let len = 0;
+    g.raw.forEach((w) => {
+      if (!w.ext || skip.has((w.rooms || [])[0])) return;
+      const L = G.dist(w.a, w.b), n = Math.max(1, Math.ceil(L / 5)), u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L];
+      let nv = [-u[1], u[0]];
+      const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
+      if (!polys.some((q) => G.inPoly([m[0] + nv[0] * 5, m[1] + nv[1] * 5], q))) nv = [-nv[0], -nv[1]];
+      for (let k = 0; k < n; k++) {
+        const t = ((k + 0.5) * L) / n, q = [w.a[0] + u[0] * t + nv[0] * 5, w.a[1] + u[1] * t + nv[1] * 5];
+        if (!below.some((b) => G.inPoly(q, b))) len += L / n / 100;
+      }
+    });
+    return len;
+  }
   function energy(p) {
     const ex = p.exterior || {};
     const U = Object.assign({ water: 'city', sewer: 'city', solar: 0, heat: 'INZ-02', recup: true }, p.utilities || {});
@@ -870,7 +956,7 @@
     const netA = new Map(heatedRooms.map((r) => [r.id, netArea(p, r)]));
     const Ah = heatedRooms.reduce((s, r) => s + netA.get(r.id), 0);
     if (Ah < 5) return null;
-    const V = heatedRooms.reduce((s, r) => s + netA.get(r.id) * (lvl(p, r.level).height / 100), 0);
+    const V = heatedRooms.reduce((s, r) => s + roomVolume(p, r, lvl(p, r.level).height / 100), 0); // TK-257
     const ins = N.insulOf(p);
     const facOf = (i) => { const m = (i >= 1 && ex.upper && N.MAT[ex.upper]) || N.MAT[ex.facade] || {}; return m.price || 'FAS-01'; };
     const uWall = uWallOf(p, facOf(0));
@@ -937,19 +1023,24 @@
         // virš nešildomo garažo ar lauko esančios grindys
         const prev = levels[k - 1];
         if (prev === i - 1) {
-          const out = N.coverRects(heatedPolys(i), heatedPolys(prev));
-          const a = out.reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
+          // TK-112: pirmo aukšto dalis be rūsio po apačia – grindys ant grunto (U × grunto pataisa) ir jų pamatų mazgas Ψ
+          const gnd = i === ground[0] && prev < 0 ? regionArea(heatedPolys(i), N.levelPolys(p, prev)) : 0;
+          const a = regionArea(heatedPolys(i), heatedPolys(prev)) - gnd; // TK-104: tikslus daugiakampių plotas
+          if (gnd > 0.3) {
+            put('floor', gnd, uFloor * fF, STR_A.U.floor * fF);
+            const lg = edgeOff(g, heatedPolys(i), N.levelPolys(p, prev), garageIds);
+            el.edge.len += lg; el.edge.ua += lg * (PSI_FOUND[fnd] || 0.1);
+          }
           if (a > 0.3) put('floor', a, 0.15, STR_A.U.floor);
         }
       }
       // stogas: dalis, virš kurios nėra šildomo aukšto
       if (i >= 0) {
         const up = levels.includes(i + 1) ? heatedPolys(i + 1) : [];
-        const exp = N.coverRects(heatedPolys(i), up);
-        const a = exp.reduce((s, r) => s + ((r[2] - r[0]) * (r[3] - r[1])) / 1e4, 0);
-        // pastogėje šiltinamas šlaitas (didesnis plotas), kitaip – perdanga po šaltu stogu (~1,1)
-        const fRoof = AKn && AKn.li === i ? Math.min(1.6, 1 / Math.cos(((p.roof.type === 'mansard' ? 45 : AKn.pitch) * Math.PI) / 180)) : 1.1;
-        if (a > 0.3) put('roof', a * (rt.pitched && i === N.topLevel(p) ? fRoof : 1), rt.pitched && i === N.topLevel(p) ? uRoof : uRoofLow, STR_A.U.roof);
+        const a = regionArea(heatedPolys(i), up); // TK-104: tikslus daugiakampių plotas (ne coverRects langeliai)
+        // pastogėje (TK-256) – lubų paviršius: nuožulnos / cos α, plokščios sąvarų lubos – plane; kitaip – perdanga po šaltu stogu (~1,1)
+        const top = rt.pitched && i === N.topLevel(p), att = top && AKn && AKn.li === i;
+        if (a > 0.3) put('roof', att ? atticCeilArea(p, i, heatedPolys(i)) : a * (top ? 1.1 : 1), top ? uRoof : uRoofLow, STR_A.U.roof);
         // stoglangiai: langų šilumos nuostoliai ir saulės pritekėjimas (Uw ~1,1)
         if (i === N.topLevel(p) && rt.pitched) heatedRooms.filter((r) => r.level === i).forEach((r) => roofWins(p, r).forEach((x) => {
           const aw = (x.o.w * x.o.h) / 1e4;
@@ -1052,6 +1143,8 @@
       gridK += (eH + eW + eF) * (1 - sh); pvK += (eH + eW + eF) * sh;
     });
     // C1 = Q_PRn(H+V+L) / Q_N.PRn(H+V+L) (2 priedo 81 p.)
+    // TK-501: 81 p. (2.600)–(2.604) – santykis su norminiu pastatu galioja tik kai jis ≤ 1 (A++…B); C1 > 1 STR skaičiuoja per atskaitinį
+    // pastatą (2 lentelės U_R, ηR.hs 0,80, fR.PRn.H 1,2 – 2.48 lentelė): C1 = 1 + (Q − Q_N) / (Q_R.H − Q_N.H). Programoje – tas pats santykis (prielaida – tikslinama).
     const QPRn = pHVL + (isEl ? 0 : (Qh / HS.eff) * fpF);
     const QNPRn = (BR.Q / RC.eta) * STR_A.fp.norm + lightE * STR_A.fp.el;
     const C1 = QPRn / Math.max(1e-6, QNPRn);
@@ -1059,6 +1152,8 @@
     // C2 = Q_PRn(karštas vanduo) / Q_N.PRn(karštas vanduo) (82 p., 2.132: norminė įranga η 0,90, f 1,3)
     const C2 = (pW + (isEl ? 0 : (QhwS / HS.effW) * fpF)) / ((QhwS / STR_A.hwRef.eta) * STR_A.hwRef.fp);
     // Kers (89 p., 2.613 – paveikslas; apytiksliai): atsinaujinanti / neatsinaujinanti pirminė energija šildymui, karštam vandeniui ir ventiliatoriams
+    // TK-502: (2.613) vardiklis – tik šildymo ΣQ_PRn.H, vėdinimo elektros (be AEI dalies) ir vėsinimo neatsinaujinanti energija; karšto vandens
+    // čia neturėtų būti, o skaitiklis mažinamas „nenaudingai“ sunaudota AEI Q_PRr(H) (2.614). Programoje vardiklyje yra ir karštas vanduo – Kers mažesnis (atsargu).
     const fuK = isEl ? 0 : Qh / HS.eff + QhwS / HS.effW;
     const ambK = hp ? Qh * (1 - 1 / HS.eff) + (HS.effW > 1 ? QhwS * (1 - 1 / HS.effW) : 0) : 0;
     const renP = ambK + gridK * STR_A.fpr.el + pvK * STR_A.fpr.pv + fuK * frF;

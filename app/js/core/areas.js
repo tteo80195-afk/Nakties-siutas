@@ -36,6 +36,13 @@
   };
   const classOf = (r) => ROOM_CLASS[r.type] || 'pag';
 
+  /** TK-108: tikrasis sienos storis (cm) ties patalpos kraštine – levelGeom sienos t (wallProps sluoksniai, pvz. 25 cm laikanti),
+      ne visada settings.intWall; išorinei – settings.extWall (kaip anksčiau). */
+  function wallT(g, S, seg, mid, rid) {
+    if (seg && seg.ext) return S.extWall;
+    const w = g.walls.find((x) => x.derived && !x.ext && x.rooms.includes(rid) && G.proj(x.a, x.b, mid).d < 1);
+    return w && w.t > 0 ? w.t : S.intWall;
+  }
   /** Kambario plotas grynasis (atėmus pusę sienų storio), m² – senas apytikslis būdas (kampai atimami du kartus); tik atsarginis kelias netArea viduje (išsigimęs kontūras). */
   function roomNetAreaRaw(p, r) {
     const g = N.levelGeom(p, r.level);
@@ -47,7 +54,7 @@
       const A = r.pts[i], B = r.pts[(i + 1) % n];
       const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
       const seg = g.raw.find((s) => G.proj(s.a, s.b, mid).d < 1 && s.rooms.includes(r.id));
-      const t = seg && seg.ext ? S.extWall : S.intWall;
+      const t = wallT(g, S, seg, mid, r.id);
       a -= (G.dist(A, B) * t) / 2;
     }
     // laiptų anga perdangoje (laiptai iš žemesnio aukšto) į patalpos plotą neįskaičiuojama (SCN-04)
@@ -88,7 +95,7 @@
         if (len < 0.5) continue;
         const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
         const seg = g.raw.find((s) => G.proj(s.a, s.b, mid).d < 1 && s.rooms.includes(r.id));
-        const t = (seg && seg.ext ? S.extWall : S.intWall) / 2;
+        const t = wallT(g, S, seg, mid, r.id) / 2;
         const ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
         let nx = -uy, ny = ux;
         if (!G.inPoly([mid[0] + nx, mid[1] + ny], pts)) { nx = -nx; ny = -ny; }

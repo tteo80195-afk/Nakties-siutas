@@ -101,7 +101,9 @@ const uaEdge = Pb * 0.08 + pam01 * 0.1;
 const perOp = Object.keys(O).reduce((s, k) => s + 2 * (O[k][0] + O[k][1]), 0) + 2 * (v1[0] + v1[1]); // 51,6 m
 const Henv = uaWalls + uaRoof + uaFloor + uaWin + uaDoor + uaEdge + perOp * U_REF.psiOp;
 const HenvA = wB * uB + w0 * U_REF.wall + roofE * U_REF.roof + Ab * fB + onGround * U_REF.floor * fF + winA * U_REF.win + a('d1') * U_REF.door + (Pb + pam01) * U_REF.psiFw + perOp * U_REF.psiOp;
-const V = naudB * Hb + naud0 * H0;
+// STR 2.01.02:2016 7 priedo 4 p.: šildomų patalpų tūris – pagal vidinius šildomų patalpų matmenis; laiptų anga prieškambario grindyse
+// patalpos vidinių matmenų nemažina (oras virš angos – prieškambario tūris), todėl + 3,6 × 2,8 (TK-257 patikslinimas, buvo 347,86)
+const V = naudB * Hb + (naud0 + hole) * H0;
 const az = { w1: 0, w2: 270, w3: 0, w4: 90, w5: 180, w6: 180, w7: 180, w8: 90 };
 const M = monthly({ Ah: naud, V, UA: uaWalls + uaRoof + uaFloor + uaWin + uaDoor + uaEdge, Aenv: wB + w0 + roofE + Ab + onGround + winA + a('d1'),
   ref: { walls: w0 + (wB * uB) / U_REF.wall, roof: roofE, floor: Ab * 0.4 + onGround * fF, win: winA, doors: a('d1') },
@@ -166,16 +168,16 @@ module.exports = {
     { k: 'st-open', label: 'Etapas: langai ir lauko durys, €', v: openings, unit: '€', get: stage('openings'), f: 'LAN-01 + LAN-06 + DUR-01' },
     { k: 'st-int', label: 'Etapas: vidaus apdaila be elektros ir turėklų, €', v: interior, unit: '€', get: stage('interior', '/^ELE|^LAI-04/'), known: 'TK-103', f: 'grindys, sienos, lubos, plytelės, durys, palangės, laiptai' },
     { k: 'Ah', label: 'Šildomas plotas Ah', v: naud, unit: 'm²', get: 'En.Ah', f: 'Σ grynųjų plotų' },
-    { k: 'V', label: 'Šildomas tūris V', v: V, unit: 'm³', get: 'En.V', f: 'rūsys × 2,5 + 1 a. × 2,8' },
+    { k: 'V', label: 'Šildomas tūris V', v: V, unit: 'm³', get: 'En.V', f: 'rūsys × 2,5 + 1 a. (su laiptų anga 3,6) × 2,8; STR 2.01.02:2016 7 priedo 4 p. – pagal vidinius patalpų matmenis (patikslinta TK-257, buvo 347,86)' },
     { k: 'ua-walls', label: 'Sienų U·A (rūsys + 1 a.)', v: uaWalls, unit: 'W/K', get: 'En.el.walls.ua', f: '83,5 × 0,072 + 107,35 × 0,104' },
     { k: 'ua-roof', label: 'Stogo U·A', v: uaRoof, unit: 'W/K', get: 'En.el.roof.ua', f: '96 × 1,1 × 0,0906' },
-    { k: 'ua-floor', label: 'Grindų U·A (rūsys + 1 a. ant grunto)', v: uaFloor, unit: 'W/K', get: 'En.el.floor.ua', known: 'TK-112', f: '56 × 0,048 + 40 × 0,105 × 0,6' },
-    { k: 'ua-edge', label: 'Pamatų mazgų Ψ·l', v: uaEdge, unit: 'W/K', get: 'En.el.edge.ua', known: 'TK-112', f: '30 × 0,08 + 18 × 0,10' },
+    { k: 'ua-floor', label: 'Grindų U·A (rūsys + 1 a. ant grunto)', v: uaFloor, unit: 'W/K', get: 'En.el.floor.ua', f: '56 × 0,048 + 40 × 0,105 × 0,6' },
+    { k: 'ua-edge', label: 'Pamatų mazgų Ψ·l', v: uaEdge, unit: 'W/K', get: 'En.el.edge.ua', f: '30 × 0,08 + 18 × 0,10' },
     { k: 'ua-win', label: 'Langų U·A', v: uaWin, unit: 'W/K', get: 'En.el.windows.ua', f: '15,05 × 0,9' },
-    { k: 'Henv', label: 'Henv', v: Henv, unit: 'W/K', get: 'En.Henv', known: 'TK-112', f: 'Σ U·A + Ψ·l + 51,6 × 0,05' },
-    { k: 'HenvA', label: 'Henv(A++)', v: HenvA, unit: 'W/K', get: 'En.HenvA', known: 'TK-112', f: 'tie patys plotai su U(A++)' },
-    { k: 'H', label: 'H (Htr + Hve)', v: M.H, unit: 'W/K', get: 'En.H', known: 'TK-112', f: 'Htr (+0,02·Aenv) + Hve' },
-    { k: 'C1', label: 'C1', v: M.C1, unit: '', get: 'En.C1', known: 'TK-112', f: 'mėnesinis balansas' },
-    { k: 'Kers', label: 'Kers', v: M.Kers, unit: '', get: 'En.Kers', known: 'TK-112', f: 'aplinkos šiluma + PV / tinklo elektra' },
+    { k: 'Henv', label: 'Henv', v: Henv, unit: 'W/K', get: 'En.Henv', f: 'Σ U·A + Ψ·l + 51,6 × 0,05' },
+    { k: 'HenvA', label: 'Henv(A++)', v: HenvA, unit: 'W/K', get: 'En.HenvA', f: 'tie patys plotai su U(A++)' },
+    { k: 'H', label: 'H (Htr + Hve)', v: M.H, unit: 'W/K', get: 'En.H', f: 'Htr (+0,02·Aenv) + Hve' },
+    { k: 'C1', label: 'C1', v: M.C1, unit: '', get: 'En.C1', f: 'mėnesinis balansas' },
+    { k: 'Kers', label: 'Kers', v: M.Kers, unit: '', get: 'En.Kers', f: 'aplinkos šiluma + PV / tinklo elektra' },
   ],
 };
