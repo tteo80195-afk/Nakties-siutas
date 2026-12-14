@@ -2210,7 +2210,7 @@ vec3 NamasAgX( vec3 color ) {
       m.position.set(x, y, z); m.rotation.y = rotY || 0;
       m.castShadow = true; m.receiveShadow = true;
       Object.assign(m.userData, ud, { disposable: true });
-      root.add(m); ctx.pick.set(ud.pick.id, m);
+      root.add(m); if (!ctx.pick.has(ud.pick.id)) ctx.pick.set(ud.pick.id, m);
       return m;
     };
     let nb = 0, nc = 0;
@@ -2232,7 +2232,15 @@ vec3 NamasAgX( vec3 color ) {
       add(new T.BoxGeometry(w, h, w), steel, M(c.x), M(z0) + h / 2, M(c.y), 0, { stage: 'shell', level: c.level, part: 'column', pick: { kind: 'support', id: c.id } });
       nc++;
     });
-    S.last3d = { beams: nb, cols: nc };
+    // padiniai pamatai po apatinėmis kolonomis (matosi pakėlus žemę / rūsyje)
+    const conc = matOf('raw-concrete');
+    let np = 0;
+    (S.pads ? S.pads(p) : []).forEach((q) => {
+      const s = M(q.size), h = M(q.z1 - q.z0);
+      add(new T.BoxGeometry(s, h, s), conc, M(q.x), M(q.z0) + h / 2, M(q.y), 0, { stage: 'found', level: q.level, part: 'pad', pick: { kind: 'support', id: q.col.id } }); // spustelėjus padą – pažymima kolona
+      np++;
+    });
+    S.last3d = { beams: nb, cols: nc, pads: np };
   }
 
 
@@ -4828,6 +4836,35 @@ vec3 NamasAgX( vec3 color ) {
     } catch (e) { url = null; }
     THUMBS.set(key, url);
     return url;
+  };
+
+  /** Modulis A: gyva konfigūratoriaus peržiūra – daiktas su SAVO matmenimis ir spalva (N.itemDims), tas pats modelis kaip plane ir 3D.
+      Nekešuojama (parametrai keičiasi); grąžina PNG data URL arba null. */
+  N.itemPreview = (it, px = 220) => {
+    const def = it && N.ITEMS[it.cat];
+    if (!def || def.stairs) return null;
+    if (!N.itemThumb(it.cat, it.color, 16)) return null; // paruošia bendrą mažą WebGL kontekstą
+    try {
+      const col = it.color || (def.colors && def.colors[0][0]) || '#cccccc';
+      const dm = N.itemDims(it);
+      thumbR.setSize(px, Math.round(px * 0.7), false);
+      thumbC.aspect = 1 / 0.7; thumbC.updateProjectionMatrix();
+      const g = new T.Group();
+      (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(g, M(dm.w), M(dm.d), M(dm.h), col, def, it);
+      thumbS.add(g);
+      const bb = new T.Box3().setFromObject(g);
+      const ctr = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
+      const r = Math.max(sz.x * 0.8, sz.y, sz.z, 0.1);
+      thumbC.position.set(ctr.x + r * 0.9, ctr.y + r * 0.75, ctr.z + r * 1.9);
+      thumbC.lookAt(ctr);
+      thumbR.render(thumbS, thumbC);
+      const url = thumbR.domElement.toDataURL('image/png');
+      thumbS.remove(g);
+      thumbC.aspect = 1; thumbC.updateProjectionMatrix();
+      const shared = new Set(GEO.values());
+      g.traverse((m) => { if (m.isMesh && m.geometry && !shared.has(m.geometry)) m.geometry.dispose(); });
+      return url;
+    } catch (e) { console.warn('itemPreview', e); return null; }
   };
 
   /** Durys stogo išėjimo paviljone. */

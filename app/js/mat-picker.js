@@ -79,7 +79,7 @@
     const m = N.MAT && N.MAT[cur], I = m ? info(m) : null;
     const curTxt = m ? m.short + (I && I.price != null ? ' · ' + money(I.price) + '/' + I.unit : '') : '–';
     return `<details id="mp-${esc(key)}" class="mp-d"${open[key] ? ' open' : ''} ontoggle="N.MatPicker.open['${esc(key)}'] = this.open" style="margin-top:14px">` +
-      `<summary><b>${esc(title)}</b>: ${esc(curTxt)}</summary>${html(group, cur, attr, filter, extraAttr)}</details>`;
+      `<summary><b>${esc(t(title))}</b>: ${esc(curTxt)}</summary>${html(group, cur, attr, filter, extraAttr)}</details>`;
   }
   N.MatPicker = { SLOTS, options, info, sizeLabel, html, details, open };
 })();

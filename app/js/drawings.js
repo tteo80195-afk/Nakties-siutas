@@ -2713,6 +2713,7 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
     const r = build0(kind, p, arg, S, o);
     if (N.Changes && p.revisions && p.revisions.length) N.Changes.decorate(p, kind, arg, r, S); // GRK-10: debesėliai ant paskutinės revizijos pakeitimų
     if (kind === 'plan') planHooks(r, p, arg, S);
+    if (kind === 'found') DR.foundHooks.forEach((h) => { try { h(r, p, S, o || {}); } catch (e) { console.error('pamatų plano papildinys', e); } }); // V2-E5: padiniai pamatai po kolonomis
     if (kind === 'sect') DR.sectHooks.forEach((h) => { try { h(r, p, arg, S, o || {}); } catch (e) { console.error('pjūvio papildinys', e); } }); // T34: sijos, kolonos (tarpatramis.js)
     return r;
   }
@@ -2720,6 +2721,8 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   DR.planHooks = DR.planHooks || [];
   /** Pjūvio lapo papildiniai (r, p, sec, S, o) => void; o.hi – programos peržiūra (paryškinimai ne PDF). */
   DR.sectHooks = DR.sectHooks || [];
+  /** Pamatų plano papildiniai (r, p, S, o) => void. */
+  DR.foundHooks = DR.foundHooks || [];
   const planHooks = (r, p, li, S) => DR.planHooks.forEach((h) => { try { h(r, p, li, S); } catch (e) { console.error('plano papildinys', e); } });
   function build0(kind, p, arg, S, o) {
     if (DR.kinds[kind]) return DR.kinds[kind].build(p, arg, S, o || {});

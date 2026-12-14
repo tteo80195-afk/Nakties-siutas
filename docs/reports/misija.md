@@ -1,6 +1,6 @@
 # „Pastatyk savo pirmą namą“ – vedlio patikra (CED-32)
 
-Sugeneruota: 2026-12-14 11:04 · `node tests/misija.js`
+Sugeneruota: 2026-12-14 12:02 · `node tests/misija.js`
 
 Vedlys (pirmo paleidimo gidas): 10 žingsnių paprasta kalba (sveiki → nuo ko pradėti → sklypas → sienos → kambariai → langai ir durys → stogas ir 3D → perspėjimai → kaina ir statyba → paketas statybininkui), be taškų ir lygių. 4–6 žingsniai laukia veiksmo (yra „Parodyk už mane“).
 Kiekvieno žingsnio atlikimas atpažįstamas iš projekto būsenos (tikrinama kas 0,6 s), reikiamas mygtukas paryškinamas pulsuojančiu rėmeliu. Galima praleisti, grįžti, užverti („×“ – tęsti vėliau);
@@ -8,7 +8,7 @@ būsena saugoma localStorage („nk-mission“). Pasiūlymas – pradžios ekran
 
 ## Automatinis naujoko perėjimas
 
-Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **132.9 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
+Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **140.0 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
 Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | # | Veiksmas | Spaudžiama | Tuo metu paryškinta |
@@ -24,7 +24,7 @@ Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 | 9 | „Parodyk už mane“ (langas) | `#mission [data-ms="demo"]` | tool window |
 | 10 | „Toliau“ (langas įdėtas) | `#mission [data-ms="ok"]:not([disabled])` | tool window |
 | 11 | Keturšlaitis stogas | `#pb [data-roof="hip"]` | rt |
-| 12 | „Toliau“ (perspėjimai) | `#mission [data-ms="ok"]` | nlist |
+| 12 | „Toliau“ (perspėjimai) | `#mission [data-ms="ok"]` | nf |
 | 13 | „Toliau“ (kaina ir statyba) | `#mission [data-ms="ok"]` | tab build |
 | 14 | „Atsisiųsti PDF“ | `#menu [data-m="pdf"]` | menu pdf |
 | 15 | „Pristatymas klientui“ | `#pdf-kind [data-k="client"]` | #mbtn |
@@ -32,16 +32,16 @@ Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | Etapas | Laikas nuo pradžios, s | Veiksmų | Dabartinis žingsnis (0–10) |
 |---|---|---|---|
-| pradėta | 5.1 | 1 | 0 |
-| 2 pasirinktas šablonas | 9.7 | 3 | 2 |
-| 3 sklypas | 13.5 | 4 | 3 |
-| 4 sienos | 20.3 | 6 | 4 |
-| 5 kambariai | 25.6 | 8 | 5 |
-| 6 langai ir durys | 32.8 | 10 | 6 |
-| 7 stogas | 36.7 | 11 | 7 |
-| 8 perspėjimai | 39.0 | 12 | 8 |
-| 9 kaina | 40.1 | 13 | 9 |
-| 10 PDF | 132.6 | 16 | 10 |
+| pradėta | 6.9 | 1 | 0 |
+| 2 pasirinktas šablonas | 13.7 | 3 | 2 |
+| 3 sklypas | 19.2 | 4 | 3 |
+| 4 sienos | 24.5 | 6 | 4 |
+| 5 kambariai | 28.8 | 8 | 5 |
+| 6 langai ir durys | 38.0 | 10 | 6 |
+| 7 stogas | 42.3 | 11 | 7 |
+| 8 perspėjimai | 44.1 | 12 | 8 |
+| 9 kaina | 46.7 | 13 | 9 |
+| 10 PDF | 139.8 | 16 | 10 |
 
 Paskutinė kortelė: „Pirmo paleidimo gidas / × / Jūsų pirmasis namas paruoštas! / Per 1 min. susikūrėte namą, pamatėte jo kainą ir sužinojote, kaip atsisiųsti paketą statybininkui. Viską galite keisti toliau – kaina ir brėžiniai atsinaujins patys. / Baigti“
 
@@ -66,7 +66,7 @@ Dabar kiekvienas žingsnis turi „Atidaryti …“ (perjungia skiltį ar įrank
 | rooms | OK | po „Atidaryti“: skiltis plan, įrankis select; paryškinta #svg (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,551,967,878] |
 | openings | OK | po „Atidaryti“: skiltis plan, įrankis window; paryškinta tool window (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,551,967,878] |
 | roof | OK | po „Atidaryti“: skiltis ext, įrankis select; paryškinta rt (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,571,967,878] |
-| warnings | **NEPAVYKO** | po „Atidaryti“: skiltis cost, įrankis select; paryškinta nlist; kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,571,967,878] |
+| warnings | OK | po „Atidaryti“: skiltis cost, įrankis select; paryškinta nf nk-u (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,571,967,878] |
 | price | OK | po „Atidaryti“: skiltis cost, įrankis select; paryškinta tab build (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,591,967,878] |
 | pdf | OK | po „Atidaryti“: skiltis cost, įrankis select, meniu atidarytas; paryškinta menu pdf (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,571,967,878] |
 
@@ -77,4 +77,4 @@ Ekrano nuotraukos: misija-t8-pradzia.png, misija-t8-site.png, misija-t8-walls.pn
 - Žmonių bandymas (5 naujokai) – laukia; įrašyta „Ryte savininkui“. Automatinis perėjimas parodo tik, kad kelias veikia ir kiek veiksmų minimaliai reikia, ne ar tekstai suprantami.
 - Naujokas, kuris piešia kambarius pats (be šablono), atliks daugiau veiksmų: 3 kambariai, 2 durys, 3 langai ≈ 10–14 papildomų veiksmų.
 
-**KLAIDŲ: 1**
+**Rezultatas: vedlys baigtas, klaidų 0.**

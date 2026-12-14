@@ -13,7 +13,7 @@
       m.position.set(x, y, z); m.rotation.y = rotY || 0;
       m.castShadow = true; m.receiveShadow = true;
       Object.assign(m.userData, ud, { disposable: true });
-      root.add(m); ctx.pick.set(ud.pick.id, m);
+      root.add(m); if (!ctx.pick.has(ud.pick.id)) ctx.pick.set(ud.pick.id, m);
       return m;
     };
     let nb = 0, nc = 0;
@@ -35,6 +35,14 @@
       add(new T.BoxGeometry(w, h, w), steel, M(c.x), M(z0) + h / 2, M(c.y), 0, { stage: 'shell', level: c.level, part: 'column', pick: { kind: 'support', id: c.id } });
       nc++;
     });
-    S.last3d = { beams: nb, cols: nc };
+    // padiniai pamatai po apatinėmis kolonomis (matosi pakėlus žemę / rūsyje)
+    const conc = matOf('raw-concrete');
+    let np = 0;
+    (S.pads ? S.pads(p) : []).forEach((q) => {
+      const s = M(q.size), h = M(q.z1 - q.z0);
+      add(new T.BoxGeometry(s, h, s), conc, M(q.x), M(q.z0) + h / 2, M(q.y), 0, { stage: 'found', level: q.level, part: 'pad', pick: { kind: 'support', id: q.col.id } }); // spustelėjus padą – pažymima kolona
+      np++;
+    });
+    S.last3d = { beams: nb, cols: nc, pads: np };
   }
 

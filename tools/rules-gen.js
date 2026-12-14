@@ -13,7 +13,7 @@ for (const f of files) {
   const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
   (j.rules || []).forEach((r) => {
     r.file = 'data/rules/interior/' + f;
-    if (!/^R-[A-Z]+-[A-Z-]+$/.test(r.id)) errs.push(f + ': blogas id ' + r.id);
+    if (!/^R-[A-Z]+-[A-Z0-9-]+$/.test(r.id)) errs.push(f + ': blogas id ' + r.id);
     if (!['block', 'warn', 'auto'].includes(r.level)) errs.push(r.id + ': lygis ' + r.level);
     if (!r.assert) errs.push(r.id + ': nėra assert');
     if (!r.fix || !r.fix.action) errs.push(r.id + ': nėra fix.action');

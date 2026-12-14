@@ -33,6 +33,8 @@ srv.listen(0, async () => {
     const DATE_RE = /\b20\d\d-\d\d-\d\d\b/;
     const C = window.KAT_DATA.cols, row = (a) => { const o = {}; C.forEach((k, i) => (o[k] = a[i])); return o; };
     const byId = {}; window.KAT_DATA.rows.forEach((a) => { const r = row(a); byId[r.id] = r; });
+    // S5: papildymas (lapai „Produktų šeimos“ ir „Apdaila“, data/catalog/kat-papildymas.json → kat-data-extra.js)
+    const XD = window.KAT_DATA_EXTRA; if (XD) XD.rows.forEach((a) => { const o = {}; XD.cols.forEach((k, i) => (o[k] = a[i])); if (!byId[o.id]) byId[o.id] = o; });
     const real = (r) => !!(r && r.src && r.src.trim() && r.date && r.date.trim() && r.price > 0);
     const vis = Object.values(N.ITEMS).filter((it) => !it.hidden);
     let products = 0, variants = 0, generic = 0;

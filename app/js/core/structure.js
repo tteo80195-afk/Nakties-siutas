@@ -92,6 +92,15 @@
   }
   const stairHoles = (p, li) => p.items.filter((it) => it.level === li && (N.ITEMS[it.cat] || {}).stairs).map((it) => { const d = N.itemDims(it); return G.itemPts(it, d.w + 20, d.d + 20); });
 
+  /** V2-E5: plokščių (perdangos) kryptis patalpoje – r.slabDir: 'x' | 'y' (tarpatramis matuojamas ta kryptimi); be jo – trumpesnė kryptis. */
+  const dirRooms = (p, li) => p.rooms.filter((r) => r.level === li && (r.slabDir === 'x' || r.slabDir === 'y') && r.pts && r.pts.length >= 3);
+  function spanPick(SP, pt, DR) {
+    const rx = ray(SP, pt, 0), ry = ray(SP, pt, 1), r = (DR || []).find((q) => G.inPoly(pt, q.pts));
+    if (r) { const ax = r.slabDir === 'x' ? 0 : 1, g = ax ? ry : rx; return Object.assign({ axis: ax, other: ax ? rx.span : ry.span, forced: true }, g); }
+    return rx.span <= ry.span ? Object.assign({ axis: 0, other: ry.span }, rx) : Object.assign({ axis: 1, other: rx.span }, ry);
+  }
+  /** Tarpatramis taške (perdanga virš aukšto li): {span, axis, A, B, other, forced}. */
+  const spanAt = (p, li, pt) => spanPick(supports(p, li), pt, dirRooms(p, li));
   /** Vienos perdangos tinklelis ir laukai, kuriuose tarpatramis viršija ribą. */
   function slabBays(p, sl) {
     const li = sl.li, SP = supports(p, li), polys = N.levelPolys(p, li);
@@ -101,14 +110,14 @@
     const step = (RU().span || {}).gridCm || 40;
     const bb = G.bbox(polys.flat());
     const nx = Math.max(1, Math.round(bb.w / step)), ny = Math.max(1, Math.round(bb.h / step)), sx = bb.w / nx, sy = bb.h / ny;
-    const grid = new Map();
+    const grid = new Map(), DR = dirRooms(p, li);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const pt = [bb.x0 + (i + 0.5) * sx, bb.y0 + (j + 0.5) * sy];
       if (!polys.some((q) => G.inPoly(pt, q)) || holes.some((q) => G.inPoly(pt, q))) continue;
       if (SP.some((s) => G.proj(s.a, s.b, pt).d <= s.half + 0.5)) continue; // taškas ant atramos (sienos ar sijos)
-      const rx = ray(SP, pt, 0), ry = ray(SP, pt, 1), g = rx.span <= ry.span ? Object.assign({ axis: 0 }, rx) : Object.assign({ axis: 1 }, ry);
+      const g = spanPick(SP, pt, DR);
       if (!isFinite(g.span)) { res.free.push(pt); continue; } // T75: nė viena kryptimi nėra atramų abiejose pusėse
-      const c = { i, j, pt, span: g.span, axis: g.axis, A: g.A, B: g.B, other: g.axis ? rx.span : ry.span };
+      const c = { i, j, pt, span: g.span, axis: g.axis, A: g.A, B: g.B, other: g.other, forced: g.forced };
       grid.set(i + ',' + j, c);
       res.cells.push(c);
       if (g.span > res.max) res.max = g.span;
@@ -325,6 +334,63 @@
     if (!isFinite(r.span)) return null;
     const R = (q) => [Math.round(q[0]), Math.round(q[1])];
     return { a: R(r.A), b: R(r.B), clear: r.span };
+  }
+  /** V2-E5: sijos perstatymas (tempiant plane): ta pati kryptis, naujas vidurio taškas mid – galai vėl ant artimiausių laikančių sienų
+   *  ašių, laisvas tarpatramis perskaičiuojamas; jos kolonos (ir kolonos po jomis žemesniuose aukštuose) išdėstomos tolygiai iš naujo.
+   *  Grąžina true, jei pavyko (tarp sienų rasta atrama abiejuose galuose); kitaip sija nekeičiama. */
+  function refitBeam(p, b, mid) {
+    const u = unit(b.a, b.b), ax = Math.abs(u[0]) > 0.9 ? 1 : Math.abs(u[1]) > 0.9 ? 0 : -1;
+    if (ax < 0) return false;
+    const q = [Math.round(mid[0] / 5) * 5, Math.round(mid[1] / 5) * 5];
+    const ln = beamLine(p, b.level, q, ax);
+    if (!ln || ln.clear < 50) return false;
+    b.a = ln.a; b.b = ln.b; b.clear = Math.round(ln.clear);
+    const cols = allCols(p).filter((c) => c.beam === b.id), n = cols.length;
+    if (n) {
+      const L = G.dist(b.a, b.b), e = unit(b.a, b.b), off = (L - ln.clear) / 2;
+      cols.forEach((c, k) => {
+        const s = off + (ln.clear * (k + 1)) / (n + 1), x = Math.round(b.a[0] + e[0] * s), y = Math.round(b.a[1] + e[1] * s);
+        allCols(p).filter((d) => d.under === b.id && d.x === c.x && d.y === c.y).forEach((d) => { d.x = x; d.y = y; });
+        c.x = x; c.y = y;
+      });
+    }
+    return true;
+  }
+  /** V2-E5: sija ranka (įrankis „Sija“): per tašką pt, statmenai perdangos tarpatramiui tame taške (flip – kita kryptimi),
+   *  galai – ant artimiausių laikančių sienų ašių; profilis – mažiausias plieninis, kurio tipinis tarpatramis ≥ sijos (jei nėra – didžiausias,
+   *  tada GRK-14 perspės „profilis per silpnas“). Grąžina sijos objektą (dar neįrašytą) arba null. */
+  function manualBeam(p, li, pt, flip) {
+    const g = spanAt(p, li, pt);
+    let ax = isFinite(g.span) ? g.axis : 0;
+    if (flip) ax = 1 - ax;
+    const ln = beamLine(p, li, [Math.round(pt[0] / 5) * 5, Math.round(pt[1] / 5) * 5], ax);
+    if (!ln || ln.clear < 50) return null;
+    const st = BEAMS().filter((x) => x.mat === 'steel').sort((x, y) => x.maxSpanCm - y.maxSpanCm), sec = st.find((x) => x.maxSpanCm >= ln.clear) || st[st.length - 1];
+    return { id: nid('s'), kind: 'beam', level: li, a: ln.a, b: ln.b, mat: sec.mat, product: sec.id, slab: 'manual', clear: Math.round(ln.clear) };
+  }
+  /** Kolona ranka (įrankis „Kolona“): ant artimiausios sijos (≤ 40 cm nuo jos ašies) to paties aukšto; virš aukštesnio aukšto – ir kolonos
+   *  žemiau iki pamato (jei ten nėra laikančios sienos). Grąžina naujų kolonų sąrašą arba null. */
+  function manualColumn(p, li, pt) {
+    let best = null;
+    beamsOf(p, li).forEach((b) => { const pr = G.proj(b.a, b.b, pt); if (pr.d <= 40 && pr.tc > 0.03 && pr.tc < 0.97 && (!best || pr.d < best.d)) best = { b, q: pr.q, d: pr.d }; });
+    if (!best) return null;
+    const xy = [Math.round(best.q[0]), Math.round(best.q[1])], id = nid('k'), out = [{ id, kind: 'column', level: li, x: xy[0], y: xy[1], product: 'SHS100', beam: best.b.id }];
+    lvls(p).filter((l) => l < li).forEach((l) => {
+      if (!N.levelPolys(p, l).some((pp) => G.inPoly(xy, pp)) || N.bearingWalls(p, l).some((w) => G.proj(w.a, w.b, xy).d <= (w.t || 20) / 2 + 5)) return;
+      out.push({ id: nid('k'), kind: 'column', level: l, x: xy[0], y: xy[1], product: 'SHS100', under: best.b.id });
+    });
+    return out;
+  }
+  /** V2-E5: padiniai pamatai – po kiekviena apatine kolona (žemiau jos toje vietoje nėra kitos kolonos):
+   *  [{ col, x, y, level, size (cm), z0, z1 (cm, pado apačia ir viršus) }]. Matmenys – column.rows padCm / padDepthCm. */
+  function pads(p) {
+    const C = allCols(p);
+    return C.filter((c) => !C.some((d) => d !== c && d.level < c.level && Math.hypot(d.x - c.x, d.y - c.y) < 3)).map((c) => {
+      const R = colRow(c), size = R.padCm || 80, h = R.padDepthCm || 60;
+      const zf = c.level < 0 ? N.levelZ(p, c.level) - 25 : -30; // grindų plokštės apačia (rūsyje – rūsio plokštė)
+      const z0 = c.level < 0 ? zf - h : -150; // įšalo gylis kaip juostiniams pamatams (pjūvio prielaida)
+      return { col: c, x: c.x, y: c.y, level: c.level, size, z0, z1: z0 + h };
+    });
   }
   const pickSec = (mat, span) => BEAMS().filter((x) => x.mat === mat).sort((x, y) => x.maxSpanCm - y.maxSpanCm).find((x) => x.maxSpanCm >= span);
   /** Kiek sijų reikia, kad laukas būtų ≤ ribos, ir jų padėtys tarpatramio atkarpoje. */
@@ -574,16 +640,16 @@
       const concrete = code === 'PER-01' ? area * (tMm / 1000) * (q.solid != null ? q.solid : 1) : 0;
       out.push({ id: 'slab:' + kind + ':' + li + (cover ? ':' + cover : ''), kind, li, code, area, cover: cover || (kind === 'roof' ? 'flat' : kind === 'top' ? 'pitched' : null), mono, tMm, concrete, rebarKg: code === 'PER-01' ? (q.rebarKgM2 ? area * q.rebarKgM2 : concrete * (q.rebarKgM3 || 0)) : 0, timberM3: code === 'PER-02' ? area * (q.timberM3M2 || 0) : 0 });
     };
+    // T48 (TIKSLUMAS): laiptų anga perdangoje virš aukšto i − 1 (laiptai aukšte i − 1, centras aukšto i patalpoje, anga w × d – kaip core/areas.js)
+    const hole = (i) => p.items.filter((it) => (it.level || 0) === i - 1 && (N.ITEMS[it.cat] || {}).stairs && N.levelPolys(p, i).some((P) => G.inPoly([it.x, it.y], P)))
+      .reduce((s, it) => { const dm = N.itemDims(it); return s + (dm.w * dm.d) / 1e4; }, 0);
+    const pushMid = (li, a, h) => { push('mid', li, type, Math.max(0, a - h)); const d = out[out.length - 1]; if (d && d.kind === 'mid' && d.li === li) { d.hole = h; d.gross = a; } };
     // atskiri stogai (N.RoofGeo.parts – pvz., garažo dvišlaitis): jų patalpų plotas skiriamas pagal stogo tipą
     const RP = N.RoofGeo && N.RoofGeo.parts ? N.RoofGeo.parts(p) : [];
     const rtOf = (R) => (N.ROOF_TYPES || {})[(R || {}).type] || {};
     const partArea = (li, flat, minus) => RP.filter((q) => q.level === li && !!rtOf(q.R).flat === flat).reduce((s, q) => s + (minus && minus.length
       ? N.coverRects(q.rooms.map((r) => r.pts), minus).reduce((a, r) => a + (r[2] - r[0]) * (r[3] - r[1]), 0) / 1e4
       : q.rooms.reduce((a, r) => a + G.absArea(r.pts), 0) / 1e4), 0);
-    // T48 (TIKSLUMAS): laiptų anga perdangoje virš aukšto i − 1 (laiptai aukšte i − 1, centras aukšto i patalpoje, anga w × d – kaip core/areas.js)
-    const hole = (i) => p.items.filter((it) => (it.level || 0) === i - 1 && (N.ITEMS[it.cat] || {}).stairs && N.levelPolys(p, i).some((P) => G.inPoly([it.x, it.y], P)))
-      .reduce((s, it) => { const dm = N.itemDims(it); return s + (dm.w * dm.d) / 1e4; }, 0);
-    const pushMid = (li, a, h) => { push('mid', li, type, Math.max(0, a - h)); const d = out[out.length - 1]; if (d && d.kind === 'mid' && d.li === li) { d.hole = h; d.gross = a; } };
     ground.forEach((i) => { if (i > 0) pushMid(i - 1, A(i), hole(i)); });
     if (ground.length && lv.includes(-1)) pushMid(-1, A(-1), hole(0));
     lv.filter((li) => li >= 0 && !(att && att.li === li)).forEach((li) => {
@@ -654,8 +720,14 @@
         const cs = by[li], r = colRow(cs[0]);
         add('shell', r.price || 'KOL-01', cs.length, { level: +li, sub: 'shell:' + li, name: t('Kolonos – {lv}', { lv: N.levelName(+li) }), b: B(t('{n} kolonos {s} (po sija ar žemesnio aukšto kolona)', { n: cs.length, s: t(r.name) }), cs.map((c) => ({ k: 'pt', li: +li, x: c.x, y: c.y }))) });
       });
+      // V2-E5: padinis pamatas – atskira eilutė tik po apatinėmis kolonomis (virš kitos kolonos stovinti kolona pamato neturi)
+      const P = pads(p);
+      if (P.length) {
+        const R0 = colRow(P[0].col), fp = R0.padPrice || 'KOL-02';
+        add('found', fp, P.length, { name: t('Padiniai pamatai po kolonomis ({s} cm)', { s: R0.padCm + '×' + R0.padCm + '×' + R0.padDepthCm }), b: B(t('{n} padiniai pamatai – po kiekviena apatine kolona (virš kitos kolonos stovinčioms – nėra)', { n: P.length }), P.map((q) => ({ k: 'pt', li: q.level, x: q.x, y: q.y }))) });
+      }
     }
   }
 
-  N.Core.Structure = { beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, thinSlabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
+  N.Core.Structure = { spanAt, manualBeam, manualColumn, pads, refitBeam, beamLine, beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, thinSlabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
 })();

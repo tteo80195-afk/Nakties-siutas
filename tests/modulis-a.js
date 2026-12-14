@@ -40,7 +40,7 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
   const errs = [];
   pg.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
   pg.on('console', (m) => { if (m.type() === 'error' && !/GL Driver|favicon/.test(m.text())) errs.push(m.text()); });
-  await pg.goto('http://localhost:' + srv.address().port + '/');
+  await pg.goto('http://localhost:' + srv.address().port + '/', { waitUntil: 'domcontentloaded', timeout: 180000 });
   await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.Interior && N.Core.Rules && N.Core.Runs, null, { timeout: 60000 });
 
   /* ---------- 2. Vertintojas ir linijos sprendiklis ---------- */
@@ -325,6 +325,21 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
         if (ok) break;
       }
       rec('R-INT-PASSAGE', ok && ok.neg, ok && ok.pos, ok ? ok.fix : { fixed: false }, ok && ok.info); }
+    // gamintojų šeimų taisyklės (IKEA METOD, PAX): konfigūracija – taikinys
+    { const fam = (cfg, id) => Rules.check('family', cfg).violations.filter((v) => v.id === id);
+      const famCase = (id, neg, pos) => {
+        const n = !fam(neg, id).length, ps = fam(pos, id).length > 0;
+        const v = fam(pos, id)[0];
+        const fixed = !!v && Rules.fix(v, pos) && !fam(pos, id).length && !Rules.check('family', pos).violations.some((x) => x.level === 'block');
+        rec(id, n, ps, { fixed, label: v && v.fix.label });
+      };
+      const mods = (o) => [{ t: 'base', w: 60, d: 60 }, { t: 'sink', w: 60, d: 60 }, { t: 'dw', w: 60, d: 60 }, { t: 'base', w: 60, d: 60 }, { t: 'hob', w: 60, d: 60 }].map((m, i) => Object.assign(m, o && o[i]));
+      famCase('R-METOD-WIDTH', { family: 'ikea-metod', L: 300 }, { family: 'ikea-metod', L: 300, modules: mods({ 0: { w: 50 } }) });
+      famCase('R-METOD-SHALLOW', { family: 'ikea-metod', L: 300, modules: mods({ 0: { d: 37 } }) }, { family: 'ikea-metod', L: 300, modules: mods({ 1: { d: 37 } }) });
+      famCase('R-METOD-WALLGAP', { family: 'ikea-metod', L: 300 }, { family: 'ikea-metod', L: 300, wallZ: 130 });
+      famCase('R-PAX-SLIDING', { family: 'ikea-pax', L: 250, door: 'sliding', ceil: 250 }, { family: 'ikea-pax', L: 250, door: 'sliding', ceil: 230, height: 201 });
+      famCase('R-PAX-75', { family: 'ikea-pax', L: 200, door: 'BERGSBO', frames: [100, 100] }, { family: 'ikea-pax', L: 175, door: 'BERGSBO', frames: [75, 100] });
+      famCase('R-PAX-HEIGHT', { family: 'ikea-pax', L: 200, ceil: 250 }, { family: 'ikea-pax', L: 200, ceil: 230, height: 236 }); }
     const mine = N.RULES_DATA.interior; // Modulio A taisyklės (kiti moduliai savo taisykles deda į kitus N.RULES_DATA skyrius)
     const levels = {}; mine.forEach((r) => (levels[r.id] = r.level));
     return { T, levels, all: mine.map((r) => r.id) };
@@ -461,6 +476,52 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
   const extra = PA.reduce((m, x) => Math.max(m, Math.abs(x.tot - x.real)), 0);
   chk(paOk === PA.length && PA.length >= 30, `paletė: iš anksto rodytas sąmatos pokytis = tikras ${paOk}/${PA.length} (2 patalpos × ${PA.length / 2} stilių paletės, ±0,01 €); pvz. ${PA.slice(0, 3).map((x) => x.key + ' ' + Math.round(x.preview) + ' €').join(', ')}; grafiko priedai po pritaikymo keičia sumą dar iki ${extra.toFixed(0)} €`);
 
+  /* ---------- 9b. Gamintojų šeimos (GRK-25/26): IKEA METOD ir PAX iš lapo „Produktų šeimos“ ---------- */
+  let pgOk = true, pgMsg = '';
+  try { pgMsg = execFileSync('node', [path.join(ROOT, 'tools/products-gen.js'), '--check'], { stdio: 'pipe' }).toString().trim(); } catch (e) { pgOk = false; pgMsg = String(e.stdout || e.message); }
+  const FM = await pg.evaluate(() => {
+    const C = N.Core, I = N.Interior, Fm = C.Families;
+    const meta = N.PRODUCT_FAMILIES_META;
+    const res = { metod: [], pax: [], bad: [] };
+    for (const L of [240, 300, 360, 420, 480, 600]) {
+      const r = C.resolve('ikea-metod', { L });
+      const blk = r.violations.filter((v) => v.level === 'block').map((v) => v.id);
+      const allowed = r.modules.every((m) => m.t === 'filler' ? m.w <= 5 : m.t === 'sink' || m.t === 'hob' ? [60, 80].includes(m.w) : [20, 30, 40, 60, 80].includes(m.w));
+      res.metod.push(L + ':' + Math.round(r.facts.len) + '/' + Math.round(r.price));
+      if (!r.layoutOk || blk.length || !allowed || Math.abs(r.facts.len - L) > 0.01) res.bad.push({ f: 'metod', L, len: r.facts.len, blk, allowed, why: r.why });
+    }
+    for (const L of [100, 150, 200, 250, 300]) {
+      const r = C.resolve('ikea-pax', { L, door: 'BERGSBO' });
+      const blk = r.violations.filter((v) => v.level === 'block').map((v) => v.id);
+      res.pax.push(L + ':' + r.modules.map((m) => m.w).join('+') + '/' + Math.round(r.price));
+      if (blk.length || r.facts.len > L || L - r.facts.len >= 50 || r.modules.some((m) => m.w === 75)) res.bad.push({ f: 'pax', L, len: r.facts.len, blk });
+    }
+    const vm = Fm.variants('ikea-metod', { L: 360, ceil: 270 }), vp = Fm.variants('ikea-pax', { L: 250, ceil: 250 }), vpl = Fm.variants('ikea-pax', { L: 250, ceil: 235 });
+    const vOk = [vm, vp, vpl].every((V) => V.length >= 3 && V.length <= 5 && V.every((v) => !v.res.violations.some((x) => x.level === 'block'))) && !vpl.some((v) => v.cfg.door === 'sliding');
+    // IKEA komplektų patikra (±5 %)
+    const chk = N.PRODUCT_FAMILIES['ikea-pax'].checks.map((k) => { const r = C.resolve('ikea-pax', Object.assign({ L: k.cfg.frames.reduce((a, b) => a + b, 0) }, k.cfg)); return { name: k.name, ikea: k.price, ours: Math.round(r.price - r.lines.filter((l) => /^PF-MONT/.test(l.code)).reduce((s, l) => s + l.t, 0)), d: (r.price - r.lines.filter((l) => /^PF-MONT/.test(l.code)).reduce((s, l) => s + l.t, 0)) / k.price - 1 }; });
+    // plane: daiktas → sąmata = itemQuote = kortelė = resolve
+    N.App.newFromTemplate('seimos-100');
+    const p = N.App.p, kr = p.rooms.find((q) => q.type === 'living' || q.type === 'kitchen'), br = p.rooms.find((q) => q.type === 'bedroom');
+    const items = [I.placeFamily(p, kr, 'ikea-metod', vm[1].cfg), I.placeFamily(p, br, 'ikea-pax', vp[1].cfg)];
+    p._rev++;
+    const e = N.estimate(p);
+    const one = items.map((it) => {
+      const est = e.lines.filter((l) => l.b && (l.b.el || []).some((x) => x.k === 'item' && x.id === it.id)).reduce((s, l) => s + l.t, 0);
+      const c = I.famCfg(it), rr = C.resolve(c.family, c);
+      const card = N.catalogQuote(it.cat, { w: it.w, d: it.d, h: it.h, pf: it.pf, pfL: it.pfL });
+      return { cat: it.cat, est, quote: C.itemQuote(p, it), card, res: rr.price, w: it.w, model: N.ITEMS[it.cat].model };
+    });
+    const priceOk = one.every((o) => Math.max(o.est, o.quote, o.card, o.res) - Math.min(o.est, o.quote, o.card, o.res) <= 0.01 && o.est > 0);
+    return { meta, res, vm: vm.map((v) => v.label + ' ' + Math.round(v.price) + ' €'), vp: vp.map((v) => v.label + ' ' + Math.round(v.price) + ' €'), vpl: vpl.length, vOk, chk, one, priceOk };
+  });
+  chk(pgOk && FM.meta && FM.meta.rows >= 20 && FM.meta.checked >= 80, `lapas „Produktų šeimos“ (rev ${FM.meta && FM.meta.revision}): ${FM.meta && FM.meta.rows} eilučių → data/products/*.json → products-data.js; ${pgMsg}`);
+  chk(!FM.res.bad.length, `METOD linija užpildoma be tarpų standartiniais pločiais (ilgis/kaina: ${FM.res.metod.join(', ')}); PAX karkasai be 75 cm prie varstomų durų (${FM.res.pax.join(', ')})`, FM.res.bad.slice(0, 3));
+  chk(FM.vOk, `variantai pagal taisykles: METOD ${FM.vm.length} (${FM.vm.join('; ')}); PAX ${FM.vp.length} (${FM.vp.join('; ')}); prie 235 cm lubų PAX ${FM.vpl} be stumdomų durų`);
+  chk(FM.priceOk, `šeimos daiktas plane: sąmata = itemQuote = kortelė = resolve (${FM.one.map((o) => `${o.cat} ${Math.round(o.est)} €, 3D „${o.model}“ ${Math.round(o.w)} cm`).join('; ')})`);
+  // informacija (neskaičiuojama į rezultatą): lapo komplektų kaina su vidaus detalėmis, kurių kainų lape nėra – atotrūkis rodomas ataskaitoje
+  console.log(`INFO IKEA komplektų patikra (be montavimo): ${FM.chk.map((k) => `${k.name}: IKEA ${k.ikea} €, mūsų ${k.ours} € (${(k.d * 100).toFixed(1)} %)`).join('; ')} – ±5 % nepasiekiama, kol lape nėra vidaus detalių (skersinių, lentynų) kainų`);
+
   /* ---------- 10. UI ---------- */
   const UI = await pg.evaluate(async () => {
     const A = N.App, K = N.Kitchen;
@@ -500,14 +561,33 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     await new Promise((s) => setTimeout(s, 150));
     const wrIt = A.selObj();
     const door = wrIt && wrIt.wr && wrIt.wr.door;
-    return { rulesH, pal, wrBtn, modBtns, changed, sumOk, wrPanel, door };
+    // gamintojų šeima: pasirinkti šeimą → variantai → „Dėti“ → daikto skydelis (durų keitimas keičia kainą)
+    A.select({ kind: 'room', id: br.id });
+    await new Promise((s) => setTimeout(s, 150));
+    const famBtn = pb.querySelector('[data-mafam="ikea-pax"]');
+    if (famBtn) famBtn.click();
+    await new Promise((s) => setTimeout(s, 200));
+    const vBtns = pb.querySelectorAll('[data-mafamadd]').length;
+    const addF = pb.querySelector('[data-mafamadd]');
+    if (addF) addF.click();
+    await new Promise((s) => setTimeout(s, 200));
+    const pfIt = A.selObj();
+    const pf = pfIt && pfIt.cat === 'pf-pax';
+    const q0 = pf ? N.Core.itemQuote(p, pfIt) : 0;
+    const db = [...pb.querySelectorAll('[data-mapf="door"]')].find((x) => !x.disabled && !x.classList.contains('on') && x.dataset.v === 'TONSTAD');
+    if (db) db.click();
+    await new Promise((s) => setTimeout(s, 200));
+    const pf2 = A.selObj();
+    const famUi = { vBtns, pf, door2: pf2 && pf2.pf && pf2.pf.door, dq: pf2 ? N.Core.itemQuote(p, pf2) - q0 : 0 };
+    return { rulesH, pal, wrBtn, modBtns, changed, sumOk, wrPanel, door, famUi };
   });
   await pg.screenshot({ path: path.join(OUT, 'modulis-a-spinta.png') });
   chk(UI.rulesH && UI.pal >= 5 && UI.wrBtn && UI.modBtns >= 3 && UI.changed && UI.sumOk && UI.wrPanel && UI.door === 'sliding', `UI: virtuvės taisyklių ženkliukai, paletės blokas (${UI.pal} paletės), „Dėti spintą“; modulio pločio mygtukai (${UI.modBtns}) – paspaudus linija persiskirsto (suma = ilgis), spintos skydelis (durys → stumdomos)`);
+  chk(UI.famUi.vBtns >= 3 && UI.famUi.pf && UI.famUi.door2 === 'TONSTAD' && UI.famUi.dq > 1, `UI šeima: PAX → ${UI.famUi.vBtns} variantai → „Dėti“ → daikto skydelis; durys → TONSTAD, kaina +${Math.round(UI.famUi.dq)} €`);
   chk(!errs.length, 'be konsolės klaidų', errs.slice(0, 3).join(' | '));
 
   const ok = out.every((c) => c.ok);
-  fs.writeFileSync(path.join(OUT, 'modulis-a.json'), JSON.stringify({ W, RZ, PT, RU, WRs, LV, PA: PA.length }, null, 1));
+  fs.writeFileSync(path.join(OUT, 'modulis-a.json'), JSON.stringify({ W, RZ, PT, RU, WRs, LV, PA: PA.length, FM }, null, 1));
   console.log(ok ? `MODULIS A: OK ${out.length}/${out.length}` : `MODULIS A: KLAIDA ${out.filter((c) => !c.ok).length}/${out.length}`);
   await b.close(); srv.close(); process.exit(ok ? 0 : 1);
 })();

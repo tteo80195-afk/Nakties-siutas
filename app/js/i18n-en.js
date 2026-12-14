@@ -3594,6 +3594,7 @@
   "Pataisyti: lietaus talpa": "Fix: rainwater tank",
   "Paviršius": "Surface",
   "Galima bala": "Possible pond",
+  "Pataisyti: perkelti toliau": "Fix: move further away",
   // T34 tarpatramis (agentas S1)
   " (kita kryptimi – {l} m)": " (in the other direction – {l} m)",
   "Kolonos – {lv}": "Columns – {lv}",
@@ -3658,6 +3659,12 @@
   "nepatikrinta": "not checked",
   "netaikoma": "not applicable",
   "Nepatikrinta – trūksta duomenų": "Not checked – missing data",
+  "Nurodyti šiaurę": "Set north",
+  "Šiaurė – plano viršus": "North – top of plan",
+  "Šiaurės kryptis 0° – plano viršus": "North direction 0° – top of plan",
+  "Patvirtinti sklypą": "Confirm plot",
+  "Numatytasis tinka": "Default is correct",
+  "Sklypas 30 × 24 m atitinka tikrąjį – patvirtinti": "The 30 × 24 m plot matches the real one – confirm",
   "{n} nepatikrinta taisyklė": "{n} rule not checked",
   "{n} nepatikrintos taisyklės": "{n} rules not checked",
   "{n} nepatikrintų taisyklių": "{n} rules not checked",
@@ -3707,6 +3714,27 @@
   "Sijos S-{n} profilis per silpnas – patikrinti konstruktoriui": "Beam S-{n} profile too weak – to be checked by a structural engineer",
   "{s}: tarpatramis ~{l} m, o profilio tipinis tarpatramis – iki {m} m ({src}).": "{s}: span ~{l} m, while the typical span of the profile is up to {m} m ({src}).",
   "pažymėkite siją plane ar 3D ir parinkite stipresnį profilį arba pridėkite koloną.": "select the beam in the plan or 3D and choose a stronger profile or add a column.",
+  // E7 medžiagų parinkiklis (agentas MM, app/js/mat-picker.js)
+  "{w}×{h} cm, siūlė {j} mm": "{w}×{h} cm, {j} mm joint",
+  "lenta {w}×{h} cm": "board {w}×{h} cm",
+  "lenta {w} cm": "board {w} cm",
+  "dailylentė {w} cm": "cladding board {w} cm",
+  "eglutė {w}×{h} cm": "herringbone {w}×{h} cm",
+  "plyta {w}×{h} cm": "brick {w}×{h} cm",
+  "čerpė {w}×{h} cm": "roof tile {w}×{h} cm",
+  "plokštė {w}×{h} cm": "panel {w}×{h} cm",
+  "žingsnis {w} cm": "pitch {w} cm",
+  "tekstūra {w}×{h} m": "texture {w}×{h} m",
+  "savas raštas": "own pattern",
+  "Licencija: {l}": "Licence: {l}",
+  // V2-E5 konstrukcijų schema, tempimas (agentas S1)
+  "Čia sijos neatremsite į laikančias sienas – grąžinta.": "The beam cannot rest on load-bearing walls here – moved back.",
+  "Laikančios sienos – užpildytos; pertvaros (perdangos nelaiko) – punktyru; sijos – dviguba punktyrinė linija, kolonos – juodi kvadratai.": "Load-bearing walls are filled; partitions (not carrying the slab) dashed; beams – double dashed line, columns – black squares.",
+  "Perdanga virš aukšto: {n} ({th} mm), tipinis tarpatramis iki {m} m; rodyklė – trumpesnė kryptis tarp atramų (plokščių kryptis), raudona – virš ribos.": "Slab above the floor: {n} ({th} mm), typical span up to {m} m; arrow – shorter direction between supports (plank direction), red – over the limit.",
+  "Virš šio aukšto perdangos nėra (pastogė – stogo konstrukcija).": "There is no slab above this floor (attic – roof structure).",
+  "Schema – iš modelio, ne konstrukcijų skaičiavimas; ribos – prielaida, tikslina konstruktorius.": "The scheme comes from the model, not a structural calculation; limits are an assumption to be refined by a structural engineer.",
+  "Matmenys metrais; laikančios sienos, perdangų kryptis ir atramos": "Dimensions in metres; load-bearing walls, slab direction and supports",
+  "Konstrukcijų schema – {lv}": "Structural scheme – {lv}",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

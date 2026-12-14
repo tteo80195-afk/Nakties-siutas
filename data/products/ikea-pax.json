@@ -1,0 +1,35 @@
+{
+ "id": "ikea-pax",
+ "name": "Spinta – IKEA PAX",
+ "maker": "IKEA",
+ "kind": "wardrobe",
+ "note": "Kainos – lapas „Produktų šeimos“ (data/products/src/produktu-seimos-rev12.json); skaičiai su src tikrinami tools/products-gen.js. Stumdomų durų kainos lape nėra (PS-04.4: „pagal užklausą“) – eilutė be kainos su žyma.",
+ "params": {
+  "frameWidths": { "values": [50, 75, 100], "src": "PS-04.1" },
+  "frameDepths": { "values": [35, 58], "src": "PS-04.1" },
+  "frameHeights": { "values": [201, 236], "src": "PS-04.1" },
+  "slidingCeilingMin": { "value": 240, "src": "PS-04.1" },
+  "doorWidth": { "value": 50, "src": "PS-04.2" },
+  "doors": { "values": { "FORSAND": 35, "BERGSBO": 45, "STORKLINTA": 45, "GRIMO": 50, "FLISBERGET": 55, "ÅHEIM": 65, "VIKANES": 70, "FARDAL": 75, "GULLABERG": 75, "REINSVOLL": 85, "TYSSEDAL": 85, "FYRUDDEN": 95, "TONSTAD": 100 }, "src": "PS-04.2" },
+  "doorLabels": { "ÅHEIM": "veidrodis", "FARDAL": "blizgi" },
+  "doorColors": { "FORSAND": "#f4f3ef", "BERGSBO": "#f2f1ec", "STORKLINTA": "#9a9890", "GRIMO": "#f3f2ee", "FLISBERGET": "#d8cbb6", "ÅHEIM": "#cfd6da", "VIKANES": "#f1efe9", "FARDAL": "#fbfbfa", "GULLABERG": "#e9e5dc", "REINSVOLL": "#b9b5aa", "TYSSEDAL": "#f2f1ec", "FYRUDDEN": "#c9b49a", "TONSTAD": "#d9c7a8" },
+  "hinge": { "value": 15, "src": "PS-04.2" }
+ },
+ "prices": {
+  "frame": { "50": 65, "75": 70, "100": 75, "basis": "balta 58×236", "src": "PS-04.1" },
+  "frameSets": { "3x100x35x201": 165, "4x75x35x201": 230, "src": "PS-04.1" },
+  "basket": { "50": 14, "75": 16, "src": "PS-04.3" }
+ },
+ "assume": {
+  "frameShallowLow": "35 gylio / 201 aukščio karkasas – komplektų kaina vienam karkasui (165 / 3; 230 / 4), kitas – proporcingai",
+  "door201": "durys 50×195 (201 karkasui) – ta pati linijos kaina",
+  "rail": { "value": 10, "note": "drabužių skersinis KOMPLEMENT (lape kainos nėra)" },
+  "shelf": { "value": 8, "note": "lentyna KOMPLEMENT (lape kainos nėra)" },
+  "sliding": "stumdomos durys – kaina pagal užklausą (PS-04.4)",
+  "labor": { "frame": 20, "door": 5, "note": "surinkimas ir montavimas (lape kainos nėra)" }
+ },
+ "checks": [
+  { "name": "PAX/BERGSBO 100×60×236", "price": 241, "src": "PS-04.3", "cfg": { "frames": [100], "door": "BERGSBO", "depth": 58, "height": 236 } },
+  { "name": "PAX/FLISBERGET 200×60×236", "price": 653, "src": "PS-04.3", "cfg": { "frames": [100, 100], "door": "FLISBERGET", "depth": 58, "height": 236 } }
+ ]
+}

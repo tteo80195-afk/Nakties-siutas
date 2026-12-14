@@ -81,3 +81,7 @@ v2-derive.js laiko patikra (vid. ≤ 150 ms, ilgiausias ≤ 300 ms, apkrovos dau
 
 **Toliau (ne mano failai):** `slabBays` (core/structure.js, S1) – ~10 % mansardoje; `nf` / `B()` pagrindimo tekstų kūrimas core/takeoff.js (S5) –
 juos galima kurti tingiai; `N.Attic.info` → `keyOf` (attic.js) kiekviename taške kuria eilutę – pakaktų kartą vienam `Eng.generate` / `roomHeights` iškvietimui.
+
+## Papildymai
+- `D.roofs` = `N.Core.roofs.list(p)` (core/roofs.js, E3); v2-derive.js ir core.node.js tikrina: kiekis = sąrašo ilgis, kiekvienas stogas su id, kind, level (29 šablonuose 35 stogai).
+- core/areas.js: stogo terasos plotas atvirai žemesnio aukšto daliai – `N.RoofGeo.exposed(p, i)[0].area` (tas pats kaip 3D, takeoff STO-06, normų terasos patikra); be RoofGeo – senas `coverRects` kelias. golden 29/29.

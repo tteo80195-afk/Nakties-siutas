@@ -22,3 +22,22 @@
 - Siūlė: rašte įrašyta 2 mm (dokumentas), bet atvaizdavimas lieka 3 mm (marmuras 2 mm). Eglutė: įraše 110×660, procedūrinė tekstūra lieka L = 4W.
 - Šeimų taisyklės pagal pavyzdžius pakeitė vaizdą: dažai, GK lubos, epoksidas ir falcinė skarda – tik procedūrinė tekstūra (be Plaster001 / Concrete034 / CorrugatedSteel007A); terasa – WoodSiding008. Lentos dabar tikro pločio (parketas 180, laminatas 190, vinilas 180, dailylentės 120–140 mm). Anksčiau procedūrinė lenta buvo 200 mm, skenuota juostelė – 75 mm. Mozaika: 25 mm (anksčiau 50).
 - `N.applyStyle` pats palečių neskaito: paletė yra pilnas stiliaus aprašas (`styleOf`), o lygiavertiškumas patikrintas testu.
+
+## E7 užbaigimas (2 dalis)
+- **Lauko dangos:** koordinatoriaus sprendimas – vienintelis šaltinis yra lapas „Aplinka“ (`site-prices.js`). Dokumento APL-* kodai tikrinami tik kaip „nukrypimas įrašytas `build.note`“ ir nekrenta.
+- **Taisyklės:** R-MAT-COMPLEX-INSUL dabar užrašyta N.Core.Rules formatu (`each` / `assert` / `msg` / `fix`, sritis „assembly“) ir vertinama `N.Core.Rules.evaluate`.
+  - `materials.js` paliko tik faktus (`assemblyFacts`) ir ploną kvietimą (`checkAssembly`).
+  - „Pataisyti“ – `Rules.fixes['mat.splitComplex']`: FAS-01 → FAS-10 (MAT-PLASTER-EXT-W), šiltinimas lieka sluoksniu.
+  - Su MA suderinta (variantas a): `tests/modulis-a.js` tikrina tik `N.RULES_DATA.interior`. Medžiagų taisyklės registruojamos `N.RULES_DATA.materials` (`core/materials-data.js`, kiti skyriai neliečiami). `checkAssembly` = `Rules.check('assembly', {asm, finish})`. Generatorius tikrina, kad id būtų unikalūs ir tarp interior taisyklių.
+- **Siūlė iš įrašo:** 2 mm (procedūrinė `pbrSpec.groutMM`, skenuota `scanTiles`); `mat.tileJoint` (produkto konfigūracija) turi pirmenybę prieš įrašą.
+  - Skenuotoms plytelėms su siūle, plonesne už tekselį, drobė 2K (`lod.render`), kitaip lieka 1K.
+  - 2 mm siūlės pločio 1K tekstūroje (2,3–4,7 mm/tekselis) išmatuoti neįmanoma, todėl testas tikrina, su kokia siūle tekstūra sukurta.
+- **Eglutė iš įrašo:** L = h / w, tekstūra = 2L·W. MAT-FLR-OAK-HB renderyje išmatuota **109,2 × 659,3 mm** (įrašas 110 × 660; įstrižainių autokoreliacija).
+- **UI:** `app/js/mat-picker.js` (N.MatPicker) – grindų, sienų, plytelių, lubų, lauko dangų, fasado ir stogo dangos variantai pagal lizdą iš N.Core.materials.
+  - Kortelėje: peržiūra, tikras dydis („60×60 cm, siūlė 2 mm“, „lenta 18×180 cm“), €/m² iš PriceBook, licencija („CC0 · ambientCG“ / „savas raštas“).
+  - Paaiškinime: kodas × daugiklis ir šaltinis.
+  - Išorėje fasadas ir danga suskleisti į `<details>`, santraukoje – dabartinis pasirinkimas. Tai Modulio C šablonas; radiniai-c T14 < 5200 px – OK.
+  - Pasirinkimas eina per esamus `data-*` veiksmus → `N.App.commit()`. Testas: grindys pakeistos, sąmata 193 535 → 193 654 €, 3D paviršius su nauja tekstūra; fasadas → maumedis, sąmatoje FAS-09.
+
+![Medžiagų parinkiklis](medziagos-e7-parinkiklis.png)
+- **EN:** 12 parinkiklio užrašų įrašyti į `app/js/i18n-en.js` ranka, tuo pačiu formatu. `tools/i18n-extract.js` perrašytų visą failą (−1693 / +3189 eilučių), todėl nenaudotas. `tests/materials.js` tikrina EN parinkiklį.

@@ -6,6 +6,8 @@
    2) sijos ir kolonos 3D (parts3d/b2-struct.js) ir medžiagų žiniaraštyje (SIJ-01 – plieno kg pagal profilį, KOL-01 – vamzdis, padinis pamatas);
       plokščio stogo plokštė – monolito medžiagos (betonas, armatūra, klojiniai); perdanga pagal stogo dalį (šlaitinis – lubos, plokščias – monolitas);
       sija / kolona pasirenkama plane ir 3D, savybių skydelis (profilis, ilgis, kg, kaina iš PriceBook), profilio keitimas → 3D ir sąmata, šalinimas;
+      I8 „Konstrukcinė logika“: sija tempiama plane (galai vėl ant laikančių sienų), padiniai pamatai po kolonomis (pamatų planas, pjūvis, 3D),
+      konstrukcijų schema (DR.kinds.struct: laikančios sienos, perdangos kryptis ir tarpatramiai, sijos, kolonos);
    3) generatorius: dviejų aukštų variantai be „Laikanti siena be atramos apačioje“ ir be „Tarpatramis > …“ (N.Core.Structure.auto),
       palyginimui – tie patys variantai be auto turi tokių radinių.
    Paleidimas: node tests/v2-perdangos.js */
@@ -144,6 +146,38 @@ const PROGS2 = [
   chk(sp.prod === 'HEB300' && sp.steps === 1 && sp.dLine > 0 && sp.dTot >= sp.dLine && (!sp.has3d || Math.abs(sp.h3 - 0.3) < 1e-6), `profilio keitimas HEB 200 → HEB 300: 1 atšaukimo žingsnis, SIJ-01 +${sp.dLine} € (iš viso su priedais +${sp.dTot} €), 3D sijos aukštis ${sp.h3} m`, sp);
   chk(sp.weak.length === 1 && (!sp.has3d || (sp.pick && sp.pick.kind === 'support')) && sp.pick3d, 'per silpnas profilis (HEB 160) – radinys „Sijos S-1 profilis per silpnas“; 3D tinklelis pasirenkamas (pick: support), A.pick3d pažymi', { weak: sp.weak, pick: sp.pick, pick3d: sp.pick3d });
   chk(sp.del.beams === 1 && sp.del.cols >= 1 && sp.del.steps === 1 && sp.del.est === 0, `šalinimas: sija ir ${sp.del.cols} jos kolonos – vienas žingsnis, sąmatoje SIJ/KOL neliko`, sp.del);
+
+  // 2d. I8 „Konstrukcinė logika“: tempimas plane, padiniai pamatai iš modelio, konstrukcijų schema
+  await pg.evaluate(async (CASE) => {
+    const A = N.App; A.setProject(eval(CASE), true); if (A.showStart) A.showStart(false); A.setStep('plan');
+    await new Promise((r) => setTimeout(r, 300));
+    const S = N.Core.Structure, f = S.findings(A.p)[0], pr = S.proposals(A.p, f).find((x) => x.k === 'col');
+    S.applyOps(A.p, pr.ops); S.last3d = null; A.commit(); await new Promise((r) => setTimeout(r, 1500));
+  }, CASE);
+  const dr0 = await pg.evaluate(() => {
+    const el = document.querySelector('#svg line[data-k="sup"]'), M = el.getScreenCTM(), x1 = +el.getAttribute('x1'), y1 = +el.getAttribute('y1'), x2 = +el.getAttribute('x2'), y2 = +el.getAttribute('y2');
+    const P = (x, y) => [M.a * x + M.c * y + M.e, M.b * x + M.d * y + M.f], x = x1 + (x2 - x1) * 0.13, y = y1 + (y2 - y1) * 0.13;
+    return { from: P(x, y), to: P(x, y + 70), u0: N.App.hist.u.length, b0: N.App.p.supports.find((q) => q.kind === 'beam').a[1] };
+  });
+  await pg.mouse.move(...dr0.from); await pg.mouse.down(); await pg.mouse.move(dr0.to[0], dr0.to[1], { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(600);
+  const dr = await pg.evaluate(async (b0) => {
+    const A = N.App, S = N.Core.Structure, b = A.p.supports.find((q) => q.kind === 'beam'), C = S.allCols(A.p);
+    const onBeam = C.every((c) => N.G.proj(b.a, b.b, [c.x, c.y]).d < 1);
+    const ends = [b.a, b.b].every((q) => N.bearingWalls(A.p, 0).some((w) => N.G.proj(w.a, w.b, q).d < 1));
+    // pamatai iš modelio: padiniai pamatai po apatinėmis kolonomis – pamatų plane, pjūvyje, 3D
+    const pads = S.pads(A.p), fp = N.Drawings.contentSVG(A.p, 'found', 0, { S: 100 }).info.pads;
+    const sec = N.Drawings.sheetSVG(A.p, 'sect', { name: 'A', axis: 'y', pos: C[1].x }, {}).svg;
+    let pad3 = 0; if (A.v3 && A.v3.root) A.v3.root.traverse((o) => { if (o.userData && o.userData.part === 'pad') pad3++; });
+    // konstrukcijų schema (brėžinių lapas K-11)
+    const K = N.Drawings.kinds.struct, list = K.list(A.p), sh = N.Drawings.sheetSVG(A.p, 'struct', 0, {});
+    const tpl = N.TEMPLATES.map((t) => { const p = N.normalize(t.build()); try { return K.list(p).every((li) => N.Drawings.sheetSVG(p, 'struct', li, {}).info.struct.arrows > 0); } catch (e) { return false; } });
+    const sheets = N.Drawings.sheetList(A.p).filter((x) => x.kind === 'struct').length;
+    return { moved: b.a[1] - b0, steps: A.hist.u.length, span: S.findings(A.p).length, onBeam, ends, pads: pads.length, fp, cols: C.filter((c) => !C.some((d) => d !== c && d.level < c.level && d.x === c.x && d.y === c.y)).length, secPad: (sec.match(/pat-conc/g) || []).length, pad3, has3d: !!A.v3,
+      list, info: sh.info.struct, sheetLbl: /S-1 HEB/.test(sh.svg) && /L = /.test(sh.svg), tplOk: tpl.filter(Boolean).length, sheets };
+  }, dr0.b0);
+  chk(dr.moved !== 0 && dr.steps - dr0.u0 === 1 && dr.ends && dr.onBeam && dr.span === 0, `sija tempiama plane: pastumta ${dr.moved} cm, galai vėl ant laikančių sienų, kolonos ant sijos, vienas atšaukimo žingsnis, tarpatramio įspėjimo nėra`, dr);
+  chk(dr.pads === dr.cols && dr.fp === dr.pads && (!dr.has3d || dr.pad3 === dr.pads) && dr.secPad > 0, `pamatai iš modelio: padiniai pamatai po ${dr.pads} apatinėmis kolonomis – pamatų plane ${dr.fp}, 3D ${dr.pad3}, pjūvyje`, dr);
+  chk(dr.list.length === 1 && dr.info && dr.info.bearing >= 4 && dr.info.arrows > 0 && dr.info.over === 0 && dr.sheetLbl && dr.sheets === 1 && dr.tplOk === 29, `konstrukcijų schema K-11: laikančios sienos ${dr.info && dr.info.bearing}, pertvaros ${dr.info && dr.info.partitions}, perdangos kryptis ir tarpatramiai (${dr.info && dr.info.arrows} rodyklės, virš ribos ${dr.info && dr.info.over}), sijos ir kolonos; lapas yra visuose 29 šablonuose`, dr.info);
 
   // 3. generatorius: dviejų aukštų variantai be str-offset ir str-span
   const GV = [];

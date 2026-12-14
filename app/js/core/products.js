@@ -213,7 +213,8 @@
     const famOf = (it) => { const c = N.ITEMS && N.ITEMS[it && it.cat]; return c && c.family && FAM[c.family] ? c : null; };
     const familyLines = (p, it) => {
       const c = famOf(it);
-      const r = resolve(c.family, wardrobeCfg(it));
+      const F = FAM[c.family];
+      const r = resolve(c.family, c.family === 'wardrobe' ? wardrobeCfg(it) : F.cfgOf ? F.cfgOf(it) : it);
       const el = [{ k: 'item', id: it.id }];
       return r.lines.map((l) => ({ stage: 'furniture', id: l.code, qty: l.qty, mult: l.mult, name: l.name, level: it.level, unit: l.unit, b: { f: l.f || '', el }, m: l.m, d: l.d, t: l.t, h: l.h, src: l.src }));
     };

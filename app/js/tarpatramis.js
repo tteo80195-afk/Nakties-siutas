@@ -107,6 +107,88 @@
     app.commit();
     return true;
   }
+  /** V2-E5: įrankiai „Sija“ ir „Kolona“ plane – vienas app.commit() kiekvienam spustelėjimui. */
+  function toolClick(app, tool, w, flip) {
+    if (app.locked) { if (app.lockedToast) app.lockedToast(); return; }
+    const p = app.p, li = app.level;
+    if (tool === 'beam') {
+      const b = CS.manualBeam(p, li, w, flip);
+      if (!b) { if (app.toast) app.toast(t('Čia sijos neatremsite į laikančias sienas – spustelėkite patalpoje tarp laikančių sienų.')); return; }
+      CS.applyOps(p, { supports: [b] });
+      app.sel = { kind: 'support', id: b.id };
+      app.commit();
+      const R = CS.beamRow(b);
+      if (app.toast) app.toast(t('Pridėta sija {s}, L = {l} m. Atšaukti – Ctrl+Z.', { s: R.id, l: f1(b.clear / 100) }) + (b.clear > R.maxSpanCm + 0.5 ? ' ' + t('Profilio neužtenka – pridėkite koloną.') : ''));
+      return;
+    }
+    const cs = CS.manualColumn(p, li, w);
+    if (!cs) { if (app.toast) app.toast(t('Kolona statoma po sija – spustelėkite ant sijos (įrankis „Sija“ ją prideda).')); return; }
+    CS.applyOps(p, { supports: cs });
+    app.sel = { kind: 'support', id: cs[0].id };
+    app.commit();
+    if (app.toast) app.toast(t('Pridėta kolona{d}. Atšaukti – Ctrl+Z.', { d: cs.length > 1 ? t(' (ir {n} žemesniuose aukštuose iki pamato)', { n: cs.length - 1 }) : '' }));
+  }
+  /** Įrankio peržiūra po pele: būsima sija (punktyru) ar kolonos vieta ant sijos. */
+  function toolPreview(p, li, w, tool, flip, s) {
+    const px = (v) => (v / s).toFixed(2);
+    if (tool === 'beam') {
+      const b = CS.manualBeam(p, li, w, flip);
+      if (!b) return '';
+      const R = CS.beamRow(b), bad = b.clear > R.maxSpanCm + 0.5, col = bad ? '#d4351c' : '#7a2e8e';
+      return `<g pointer-events="none"><line x1="${b.a[0]}" y1="${b.a[1]}" x2="${b.b[0]}" y2="${b.b[1]}" stroke="${col}" stroke-width="${px(3)}" stroke-dasharray="${px(8)} ${px(5)}"/><text x="${w[0]}" y="${w[1] - 14 / s}" font-size="${px(12)}" fill="${col}" text-anchor="middle">${esc(R.id)} · L = ${f1(b.clear / 100)} m</text></g>`;
+    }
+    const cs = CS.manualColumn(p, li, w);
+    if (!cs) return '';
+    const c = cs[0], hw = 8;
+    return `<rect pointer-events="none" x="${c.x - hw}" y="${c.y - hw}" width="${2 * hw}" height="${2 * hw}" fill="#111317" fill-opacity="0.5"/>`;
+  }
+  /** Patalpos skydelyje: perdangos virš jos plokščių kryptis (tarpatramis skaičiuojamas ta kryptimi). */
+  function roomPanelHTML(app, r) {
+    const p = app.p, sl = CS.slabs(p).find((x) => x.li === r.level);
+    if (!sl) return '';
+    const c = G.centroid(r.pts), g = G.inPoly(c, r.pts) ? CS.spanAt(p, r.level, c) : null, cur = r.slabDir || 'auto';
+    const o = (v, l) => `<option value="${v}"${cur === v ? ' selected' : ''}>${esc(l)}</option>`;
+    const sp = g && isFinite(g.span) ? t('tarpatramis {s} m (riba {m} m)', { s: f1(g.span / 100), m: f1(sl.row.maxSpanCm / 100) }) : '';
+    return `<div><h2>${esc(t('Perdanga virš patalpos'))}</h2><label class="f">${esc(t('Plokščių kryptis'))}<select id="f-slabdir">${o('auto', t('Automatiškai – trumpesne kryptimi'))}${o('x', t('Išilgai x (rytai–vakarai)'))}${o('y', t('Išilgai y (šiaurė–pietūs)'))}</select></label>${sp ? `<p class="mu">${esc(sp)}</p>` : ''}</div>`;
+  }
+  /** V2-E5: tempimas plane. Sija – slenkama (kartu su kolonomis), paleidus – galai vėl ant laikančių sienų (CS.refitBeam);
+   *  kolona – slenka išilgai savo sijos (kartu su kolonomis po ja žemesniuose aukštuose). Vienas app.commit() paleidus. */
+  function dragStart(p, id, w) {
+    const x = supOf(p, id);
+    if (!x) return null;
+    return { type: 'movesup', id, start: w, orig: JSON.parse(JSON.stringify(p.supports || [])), moved: false };
+  }
+  function dragTo(p, d, w) {
+    const dx = w[0] - d.start[0], dy = w[1] - d.start[1];
+    if (!d.moved && Math.hypot(dx, dy) < 3) return false;
+    d.moved = true;
+    const O = new Map(d.orig.map((q) => [q.id, q])), x = supOf(p, d.id), o = O.get(d.id);
+    if (!x || !o) return false;
+    if (x.kind === 'beam') {
+      const e = unit(o.a, o.b), n = [-e[1], e[0]], k = dx * n[0] + dy * n[1]; // tik statmenai sijai (išilgai ji vis tiek remiasi į sienas)
+      x.a = [o.a[0] + n[0] * k, o.a[1] + n[1] * k]; x.b = [o.b[0] + n[0] * k, o.b[1] + n[1] * k];
+      (p.supports || []).forEach((c) => { if (c.kind === 'column' && (c.beam === x.id || c.under === x.id)) { const oc = O.get(c.id); c.x = oc.x + n[0] * k; c.y = oc.y + n[1] * k; } });
+    } else {
+      const bm = CS.allBeams(p).find((b) => b.id === x.beam);
+      let nx = o.x + dx, ny = o.y + dy;
+      if (bm) { const pr = G.proj(bm.a, bm.b, [nx, ny]); const tc = Math.min(0.95, Math.max(0.05, pr.tc)); nx = bm.a[0] + (bm.b[0] - bm.a[0]) * tc; ny = bm.a[1] + (bm.b[1] - bm.a[1]) * tc; }
+      nx = Math.round(nx); ny = Math.round(ny);
+      (p.supports || []).forEach((c) => { const oc = O.get(c.id); if (c.kind === 'column' && c.under && c.under === x.beam && oc && oc.x === o.x && oc.y === o.y) { c.x = nx; c.y = ny; } });
+      x.x = nx; x.y = ny;
+    }
+    return true;
+  }
+  /** Paleidus: sija – CS.refitBeam (nepavykus – grąžinama, kur buvo); true – reikia commit. */
+  function dragEnd(app, d) {
+    const p = app.p;
+    if (!d || !d.moved) return false;
+    const x = supOf(p, d.id);
+    if (x && x.kind === 'beam') {
+      const mid = [(x.a[0] + x.b[0]) / 2, (x.a[1] + x.b[1]) / 2];
+      if (!CS.refitBeam(p, x, mid)) { p.supports = d.orig; if (app.toast) app.toast(t('Čia sijos neatremsite į laikančias sienas – grąžinta.')); return true; }
+    }
+    return true;
+  }
   /** Šalinimas: sija – kartu su jos kolonomis (ir kolonomis po jomis žemesniuose aukštuose). */
   function removeSupport(app, id) {
     const p = app.p, x = supOf(p, id);
@@ -167,6 +249,12 @@
       else return;
       out.tx(h, z0 + u(2), 'K-' + (i + 1), { h: 1.7, L: 'MATMENYS', halo: true });
     });
+    // padiniai pamatai po apatinėmis kolonomis
+    CS.pads(p).forEach((q) => {
+      const d = fr.d(q.x, q.y) - fr.d0, h = fr.h(q.x, q.y), hw = q.size / 2;
+      if (Math.abs(d) <= hw) out.rect(h - hw, q.z0, h + hw, q.z1, 'cut', { f: '#8a8f97', pat: 'conc', L: 'PJUVIAI' });
+      else if (d < 0) out.rect(h - hw, q.z0, h + hw, q.z1, 'hid', { L: 'PJUVIAI' });
+    });
     const H = N.Span.hi;
     if (o && o.hi && H && H.p === p) {
       const iv = D._internal.cutInterval(rectPts(H.rect), sec);
@@ -177,7 +265,74 @@
       });
     }
   }
+  /** Pamatų planas: padiniai pamatai po apatinėmis kolonomis (betonas, kolonos kontūras, žymuo PP-n su matmenimis). */
+  function foundHook(r, p, S) {
+    const P = CS.pads(p);
+    if (!P.length) return;
+    const out = r.out, u = (mm) => (mm * S) / 10;
+    P.forEach((q, i) => {
+      const h = q.size / 2, cw = (CS.colRow(q.col).bMm || 100) / 20;
+      out.rect(q.x - h, -(q.y - h), q.x + h, -(q.y + h), 'cut', { f: '#8a8f97', pat: 'conc', L: 'SIENOS' });
+      out.rect(q.x - cw, -(q.y - cw), q.x + cw, -(q.y + cw), 'cut', { f: '#111317', L: 'KONSTRUKCIJOS' });
+      out.tx(q.x + h + u(1), -q.y - u(0.8), 'PP-' + (i + 1) + ' ' + q.size * 10 + '×' + q.size * 10 + '×' + (q.z1 - q.z0) * 10, { h: 1.8, a: 'start', L: 'MATMENYS', halo: true });
+    });
+    r.info = Object.assign({}, r.info, { pads: P.length });
+  }
+  /* ---------- V2-E5: konstrukcijų schema (DR.kinds.struct) – aukšto laikančios sienos, perdangos virš jo kryptis ir tarpatramiai,
+     sijos, kolonos ir laukai virš ribos. Viskas – iš to paties modelio (N.isBearingWall, N.Core.Structure) kaip patikra ir sąmata. ---------- */
+  function structOut(p, li, S) {
+    const D = N.Drawings, Out = D.lib.Out, out = new Out(S), u = (mm) => (mm * S) / 10;
+    const g = N.levelGeom(p, li), rooms = g.rooms;
+    if (!rooms.length) { out.tx(0, 0, t('Plane dar nėra patalpų'), { h: 3 }); return { out, info: {} }; }
+    rooms.forEach((r) => out.pl(r.pts.map(Yf), 'thin', { L: 'SIENOS', col: '#9aa0a6' }));
+    let nb = 0, np = 0;
+    g.walls.forEach((w) => {
+      if (w.kind === 'fence') return;
+      const L = G.dist(w.a, w.b); if (L < 1) return;
+      const e = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], n = [-e[1], e[0]], h = (w.t || 12) / 2;
+      const q = [[w.a[0] - e[0] * h + n[0] * h, w.a[1] - e[1] * h + n[1] * h], [w.b[0] + e[0] * h + n[0] * h, w.b[1] + e[1] * h + n[1] * h], [w.b[0] + e[0] * h - n[0] * h, w.b[1] + e[1] * h - n[1] * h], [w.a[0] - e[0] * h - n[0] * h, w.a[1] - e[1] * h - n[1] * h]].map(Yf);
+      if (N.isBearingWall(w)) { out.pl(q, 'cut', { f: '#4b505a', L: 'SIENOS' }); nb++; } else { out.pl(q, 'thin', { L: 'SIENOS', col: '#9aa0a6', dash: true }); np++; }
+    });
+    planHook({ out }, p, li, S); // sijos punktyru ir kolonos
+    // perdangos virš šio aukšto kryptis ir tarpatramiai (patalpos centre – trumpesne kryptimi tarp atramų paviršių)
+    const sl = CS.slabs(p).find((x) => x.li === li), info = { li, bearing: nb, partitions: np, arrows: 0, over: 0, slab: sl ? sl.kind : null };
+    if (sl) {
+      const SP = CS.supports(p, li), lim = sl.row.maxSpanCm;
+      rooms.forEach((r) => {
+        const c = G.centroid(r.pts);
+        if (!G.inPoly(c, r.pts) || SP.some((s2) => G.proj(s2.a, s2.b, c).d <= s2.half + 1)) return;
+        const R = CS.spanAt(p, li, c); // plokščių kryptis – patalpos r.slabDir arba trumpesnė
+        if (!isFinite(R.span)) return;
+        const bad = R.span > lim + 0.5, col = bad ? '#d4351c' : '#1d6fb8', A = Yf(R.A), B = Yf(R.B);
+        const e = [(B[0] - A[0]) / (G.dist(A, B) || 1), (B[1] - A[1]) / (G.dist(A, B) || 1)], n = [-e[1], e[0]], k = u(1.6);
+        out.ln(A, B, 'thin', { L: 'MATMENYS', col });
+        [[A, 1], [B, -1]].forEach(([P, sg]) => { out.ln(P, [P[0] + (e[0] * sg + n[0] * 0.5) * k, P[1] + (e[1] * sg + n[1] * 0.5) * k], 'thin', { L: 'MATMENYS', col }); out.ln(P, [P[0] + (e[0] * sg - n[0] * 0.5) * k, P[1] + (e[1] * sg - n[1] * 0.5) * k], 'thin', { L: 'MATMENYS', col }); });
+        const m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], ang = (Math.atan2(e[1], e[0]) * 180) / Math.PI, a2 = ang > 90 || ang < -90 ? ang + 180 : ang;
+        out.tx(m[0] + n[0] * u(1.2), m[1] + n[1] * u(1.2), 'L = ' + f1(R.span / 100) + ' m' + (bad ? ' > ' + f1(lim / 100) : ''), { h: 2, rot: a2, col, b: bad, L: 'MATMENYS', halo: true });
+        info.arrows++; if (bad) info.over++;
+      });
+      CS.bays(p).filter((b) => b.li === li).forEach((b) => out.pl(rectPts(b.rect).map(Yf), 'thin', { L: 'MATMENYS', col: '#d4351c', dash: true }));
+    }
+    info.notes = [
+      t('Laikančios sienos – užpildytos; pertvaros (perdangos nelaiko) – punktyru; sijos – dviguba punktyrinė linija, kolonos – juodi kvadratai.'),
+      sl ? t('Perdanga virš aukšto: {n} ({th} mm), tipinis tarpatramis iki {m} m; rodyklė – trumpesnė kryptis tarp atramų (plokščių kryptis), raudona – virš ribos.', { n: t(sl.row.name).toLowerCase(), th: Math.round(sl.tMm), m: f1(sl.row.maxSpanCm / 100) }) : t('Virš šio aukšto perdangos nėra (pastogė – stogo konstrukcija).'),
+      t('Schema – iš modelio, ne konstrukcijų skaičiavimas; ribos – prielaida, tikslina konstruktorius.'),
+    ];
+    return { out, info: { struct: info } };
+  }
   if (N.Drawings) {
+    N.Drawings.kinds = N.Drawings.kinds || {};
+    N.Drawings.kinds.struct = {
+      scales: [50, 75, 100, 150, 200],
+      sub: t('Matmenys metrais; laikančios sienos, perdangų kryptis ir atramos'),
+      list: (p) => CS.slabs(p).map((x) => x.li).filter((li) => li >= 0 || N.levelPolys(p, li).length),
+      title: (p, li) => t('Konstrukcijų schema – {lv}', { lv: N.levelName(li) }),
+      num: (p, li) => 'K-1' + (li + 1),
+      build: (p, li, S) => structOut(p, li == null ? 0 : li, S || 100),
+      notes: (p, li, info) => ((info && info.struct && info.struct.notes) || []).slice(),
+    };
+    N.Drawings.foundHooks = N.Drawings.foundHooks || [];
+    N.Drawings.foundHooks.push(foundHook);
     N.Drawings.planHooks = N.Drawings.planHooks || [];
     N.Drawings.planHooks.push(planHook);
     N.Drawings.sectHooks = N.Drawings.sectHooks || [];
@@ -249,5 +404,5 @@
   }
 
   // N.Span – UI ir suderinamumas: branduolio funkcijos (N.Core.Structure) + plano, pjūvio ir normų sąrašo dalis
-  N.Span = Object.assign({}, CS, { supInfo, supportPanelHTML, setProduct, removeSupport, wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
+  N.Span = Object.assign({}, CS, { toolClick, toolPreview, roomPanelHTML, dragStart, dragTo, dragEnd, supInfo, supportPanelHTML, setProduct, removeSupport, wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
 })();

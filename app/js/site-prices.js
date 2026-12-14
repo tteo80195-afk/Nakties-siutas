@@ -36,5 +36,33 @@
   if (F['fence-panel'] && has('TVR-01')) Object.assign(F['fence-panel'], { price: 'TVR-01', mult: 1 });
   if (F['fence-slat'] && has('TVR-03')) Object.assign(F['fence-slat'], { price: 'TVR-03', mult: 1, perM2: true });
   if (F['fence-hedge'] && has('AUG-03')) Object.assign(F['fence-hedge'], { price: 'AUG-03', mult: 1 });
+  /* ---- GRK-27: lapas „Augalų augimas“ (plants-growth.js) – kiekviena rūšis: kaina (sodinukas + sodinimas) ir katalogo augalas tuo pačiu kodu ----
+     Sodinuko kaina – lapo „Sodinuko kaina €“ (src 'sheet'); jos nėra – grupės vidurkis iš lapo „Aplinka“ (krūmas AUG-04 12 €, medis AUG-01 60 €), src 'est'.
+     Sodinimo darbas – lapo „Aplinka“ pastabos: medžiams ~20 € (AUG-01 „sodinimas su duobe, kuolais, laistymu ~20 €“), kitiems ~3 € (AUG-04 „sodinimas vid. 3 €“).
+     Katalogo daikto matmenys – 20 m. dydis (lajos plotis × aukštis), 3D modelis pagal grupę; augimas pagal metus – core/site.js. */
+  const PL = window.SHEET_PLANTS, PM = window.SHEET_PLANTS_META || {};
+  if (Array.isArray(PL) && N.ITEMS) {
+    const tree = (r) => /medis|Vaismedis/i.test(r.group || '');
+    const model = (r) => (/Betula/.test(r.latin || '') ? 'birch' : /Spygliuotis medis/i.test(r.group || '') ? (/Pinus/.test(r.latin || '') ? 'pine' : 'conifer') : /medis|Vaismedis/i.test(r.group || '') ? 'tree' : /Spygliuotis( gyvatvorei)?$/i.test(r.group || '') ? 'thuja' : 'bush');
+    const SYM = { birch: 'tree', pine: 'tree', tree: 'tree', conifer: 'conifer', thuja: 'conifer', bush: 'bush' };
+    const COL = { bush: '#4f7a3a' };
+    PL.forEach((r) => {
+      if (!r || !r.id) return;
+      const est = r.price == null;
+      const m = est ? (tree(r) ? (N.PRICES['AUG-01'] || {}).m || 60 : (N.PRICES['AUG-04'] || {}).m || 12) : r.price;
+      const d = tree(r) ? 20 : 3;
+      N.PRICES[r.id] = {
+        m, d, h: Math.round((d / HOUR) * 100) / 100, u: 'vnt', name: r.name + (r.size ? ' (' + r.size + ')' : ''), src: est ? 'est' : 'sheet', checked: !est && r.status === 'Užpildyta',
+        status: r.status, source: r.priceSrc, date: r.date, rev: PM.rev, tab: 'Augalų augimas', note: est ? 'sodinuko kaina – grupės vidurkis (prielaida – tikslinama)' : 'sodinimas – lapo „Aplinka“ pastaba',
+      };
+      const md = model(r);
+      N.ITEMS[r.id] = Object.assign(N.ITEMS[r.id] || {}, {
+        id: r.id, name: r.name, grp: 'Aplinka', outdoor: true, model: md, sym: SYM[md], species: r.id, price: r.id, mult: 1, noSizes: true,
+        w: Math.round((r.w20 || r.w10 || 1) * 100), d: Math.round((r.w20 || r.w10 || 1) * 100), h: Math.round((r.h20 || r.h10 || 1) * 100),
+        kw: [r.latin, r.group, 'augalas sodinukas'].filter(Boolean).join(' '), colors: COL[md] ? [[COL[md], 'Žalia']] : undefined,
+      });
+    });
+    N.SITE_PLANTS = { rev: PM.rev, rows: PL.length };
+  }
   N.SITE_PRICES = { rev: META.rev, date: META.date, rows: ROWS.length };
 })();

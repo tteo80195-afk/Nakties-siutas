@@ -340,6 +340,75 @@
     };
   }
 
+  /* ================= Gamintojų šeimos (IKEA METOD, PAX; GRK-25/26) ================= */
+  const FAMS = C.Families;
+  if (FAMS) FAMS.defineItems();
+  const famCfg = (T) => (T && T.cat ? Object.assign({ family: N.ITEMS[T.cat].family }, P.families[N.ITEMS[T.cat].family].cfgOf(T)) : T);
+  Rules.facts.family = (T) => { const c = famCfg(T); return C.resolve(c.family, c).facts; };
+  // pataisymas keičia konfigūraciją; plano daiktui – perskaičiuojami matmenys (id ir vieta lieka)
+  const famPatch = (T, fn) => {
+    const c = famCfg(T);
+    fn(c);
+    if (T && T.cat) { const keep = { id: T.id, level: T.level, x: T.x, y: T.y, rot: T.rot }; FAMS.itemFor(c.family, c, Object.assign(T, keep)); }
+    else Object.assign(T, c);
+    return true;
+  };
+  F['fam.snapWidths'] = (T) => famPatch(T, (c) => { delete c.modules; delete c.frames; });
+  F['fam.depth60'] = (T) => famPatch(T, (c) => { if (c.modules) c.modules.forEach((m) => { if (['sink', 'hob', 'dw'].includes(m.t)) m.d = 60; }); c.depth = c.depth === 37 && !c.modules ? 60 : c.depth; });
+  F['fam.wallGap'] = (T) => famPatch(T, (c) => { const min = (Rules.byId('R-METOD-WALLGAP').params || {}).min || 50; c.wallZ = 93 + min; });
+  F['fam.hinged'] = (T) => famPatch(T, (c) => { c.door = 'FORSAND'; delete c.frames; });
+  F['fam.no75'] = (T) => famPatch(T, (c) => { delete c.frames; });
+  F['fam.lowFrame'] = (T) => famPatch(T, (c) => { c.height = 201; });
+  /** Šeimos variantai patalpai: sienos ilgis – ilgiausia vidinė siena, lubos – aukšto aukštis. */
+  function familyContext(p, r) {
+    const ie = K.innerEdges(p, r);
+    const e = ie.E.slice().sort((a, b) => b.W - a.W)[0];
+    const lv = (N.getLevel(p, r.level) || { height: 270 }).height || 270;
+    return { e, L: Math.floor(e.W / 5) * 5, ceil: lv };
+  }
+  function familyVariants(p, r, id) { const X = familyContext(p, r); return FAMS.variants(id, { L: X.L, ceil: X.ceil }); }
+  /** Įdeda šeimos variantą prie ilgiausios sienos. */
+  function placeFamily(p, r, id, cfg) {
+    const X = familyContext(p, r);
+    const it = FAMS.itemFor(id, Object.assign({ L: X.L, ceil: X.ceil }, cfg), { id: N.uid('i'), level: r.level, x: 0, y: 0, rot: 0 });
+    const pos = K.SP(X.e, Math.min(X.e.W, it.w) / 2 + Math.max(0, (X.e.W - it.w) / 2), it.d / 2);
+    it.x = r1(pos[0]); it.y = r1(pos[1]);
+    it.rot = Math.round((Math.atan2(-X.e.nIn[0], X.e.nIn[1]) * 180) / Math.PI * 1000) / 1000;
+    p.items.push(it);
+    return it;
+  }
+  const FAM_ROOMS = { 'ikea-metod': new Set(['kitchen', 'living', 'dining']), 'ikea-pax': WR_ROOMS0() };
+  function WR_ROOMS0() { return new Set(['bedroom', 'kids', 'wardrobe', 'hall', 'corridor', 'office', 'room']); }
+  function familyBlock(app, r) {
+    const p = app.p, ids = Object.keys(FAM_ROOMS).filter((id) => N.PRODUCT_FAMILIES[id] && (FAM_ROOMS[id].has(r.type) || (id === 'ikea-metod' && K.eligible(p, r))));
+    if (!ids.length) return '';
+    const open = app._maFam && app._maFam.room === r.id ? app._maFam.id : null;
+    let h = `<div class="ma-fam"><h3>${esc(tt('Gamintojų šeimos'))}</h3><div class="ma-opts">${ids.map((id) => `<button class="btn sm${open === id ? ' on' : ''}" data-mafam="${esc(id)}">${esc(tt(N.PRODUCT_FAMILIES[id].name))}</button>`).join('')}</div>`;
+    if (open) {
+      const V = familyVariants(p, r, open);
+      if (!V.length) h += `<p class="mu">${esc(tt('Šioje patalpoje variantų pagal šeimos taisykles nėra (per trumpa siena arba per žemos lubos).'))}</p>`;
+      h += V.map((v, i) => `<div class="ma-rule warn" style="align-items:center"><span><b style="background:#2d7ff9">${i + 1}</b> ${esc(tt(v.label))} · ${Math.round(v.len)} cm · <b style="background:none;color:inherit;padding:0">${eur(v.price)}</b>${v.missing ? ` <span class="mu">(${esc(tt('dalis – pagal užklausą'))})</span>` : ''}</span><button class="btn sm" data-mafamadd="${esc(open)}|${esc(v.key)}">${esc(tt('Dėti'))}</button></div>`).join('');
+      const M = N.PRODUCT_FAMILIES_META || {};
+      h += `<p class="mu" style="font-size:11px">${esc(tt('Kainos – lapas „Produktų šeimos“ (rev {r}, {d}); prietaisai neįskaičiuoti.', { r: M.revision, d: M.read }))}</p>`;
+    }
+    return h + '</div>';
+  }
+  function familyPanel(app, it) {
+    const c = famCfg(it), r = C.resolve(c.family, c), F0 = N.PRODUCT_FAMILIES[c.family];
+    const opt = (key, vals, names) => `<div class="ma-opts">${vals.map((v, i) => { const c2 = Object.assign({}, c, { [key]: v }); delete c2.modules; delete c2.frames; const r2 = C.resolve(c.family, c2); const blk = r2.violations.filter((x) => x.level === 'block'); const on = c[key] === v; return `<button class="btn sm${on ? ' on' : ''}" data-mapf="${esc(key)}" data-v="${esc(String(v))}" ${blk.length ? `disabled title="${esc(blk.map((x) => x.msg).join(' '))}"` : ''}>${esc(names ? names[i] : String(v))}<small>${on ? esc(tt('dabar')) : esc(dEur(r2.price - r.price))}</small></button>`; }).join('')}</div>`;
+    let h = `<div><h2>${esc(tt(F0.name))}</h2><div class="kpi"><div class="hi"><b>${eur(r.price)}</b><span>${esc(tt('su montavimu'))}</span></div><div><b>${r.modules.filter((m) => m.t !== 'filler').length}</b><span>${esc(tt('modulių'))}</span></div><div><b>${r1(r.facts.len / 100).toString().replace('.', ',')} m</b><span>${esc(tt('ilgis'))}</span></div></div>`;
+    if (c.family === 'ikea-metod') {
+      const fr = Object.keys(F0.params.fronts.values);
+      h += `<h3>${esc(tt('Fasadai'))}</h3>${opt('line', fr)}<h3>${esc(tt('Sieninių spintelių aukštis'))}</h3>${opt('wallH', F0.params.wallHeights.values.concat([0]), F0.params.wallHeights.values.map((x) => x + ' cm').concat([tt('be sieninių')]))}<h3>${esc(tt('Aukšta spinta'))}</h3>${opt('tall', [false, true], [tt('nėra'), tt('yra')])}`;
+    } else {
+      const dr = Object.keys(F0.params.doors.values).concat(['sliding', 'open']);
+      h += `<h3>${esc(tt('Durys'))}</h3>${opt('door', dr, dr.map((x) => (x === 'sliding' ? tt('stumdomos') : x === 'open' ? tt('atvira') : x)))}<h3>${esc(tt('Karkaso aukštis ir gylis'))}</h3>${opt('height', F0.params.frameHeights.values, F0.params.frameHeights.values.map((x) => x + ' cm'))}${opt('depth', F0.params.frameDepths.values, F0.params.frameDepths.values.map((x) => x + ' cm'))}<h3>${esc(tt('Vidus'))}</h3>${opt('interior', ['rail', 'shelves', 'baskets'], [tt('skersiniai'), tt('lentynos'), tt('krepšiai')])}`;
+    }
+    h += rulesHTML(r.violations, 'family', Rules.list('family').length);
+    h += `<details><summary>${esc(tt('Kainos eilutės ({n})', { n: r.lines.length }))}</summary><table style="width:100%;font-size:12px">${r.lines.map((l) => `<tr><td>${esc(l.name)}${l.qty !== 1 ? ' × ' + r2(l.qty) : ''}${l.src === 'est' ? ` <span class="mu">(${esc(tt('prielaida – tikslinama'))})</span>` : l.src === 'missing' ? ` <span class="mu">(${esc(tt('pagal užklausą'))})</span>` : ''}</td><td style="text-align:right">${eur(l.t)}</td></tr>`).join('')}</table></details></div>`;
+    return h;
+  }
+
   /* ================= Patalpa: praėjimai ================= */
   Rules.facts.room = ({ p, r }) => {
     const iss = N.FurnCheck ? N.FurnCheck.compute(p, r.level).filter((x) => x.room === r.id && (x.kind === 'pass' || x.kind === 'reach')) : [];
@@ -473,19 +542,22 @@
       try {
         if (this.locked || !r || !r.pts) return h;
         h += paletteBlock(this, r);
+        h += familyBlock(this, r);
         if (WR_ROOMS.has(r.type)) h += `<div class="row"><button class="btn" data-mawradd="${esc(r.id)}">${esc(tt('Dėti spintą (konfigūruojamą)'))}</button></div>`;
       } catch (e) { console.error('interior room panel', e); }
       return h;
     });
     wrap(A, 'panelSel', function (orig) {
       const s = this.sel, o = s && s.kind === 'item' ? this.selObj() : null;
+      if (o && (N.ITEMS[o.cat] || {}).family && (N.ITEMS[o.cat] || {}).family !== 'wardrobe' && P.families[N.ITEMS[o.cat].family]) { try { return familyPanel(this, o) + `<div class="row"><button class="btn danger" data-act="del">${esc(tt('Ištrinti'))}</button></div>`; } catch (e) { console.error('family panel', e); } }
       if (o && (N.ITEMS[o.cat] || {}).family === 'wardrobe') { try { return wardrobePanel(this, o) + `<div class="row"><button class="btn danger" data-act="del">${esc(tt('Ištrinti'))}</button></div>`; } catch (e) { console.error('wardrobe panel', e); } }
       return orig.call(this);
     });
     wrap(A, 'panelClick', function (orig, e) {
       const b = e.target.closest && e.target.closest('button');
       const d = b ? b.dataset : {};
-      if (!(d.mafix || d.mamod || d.mawr || d.mapal || d.mawradd)) return orig.call(this, e);
+      if (!(d.mafix || d.mamod || d.mawr || d.mapal || d.mawradd || d.mafam || d.mafamadd || d.mapf)) return orig.call(this, e);
+      if (d.mafam) { const r = this.selObj(); this._maFam = this._maFam && this._maFam.room === r.id && this._maFam.id === d.mafam ? null : { room: r.id, id: d.mafam }; return this.renderPanel ? this.renderPanel() : this.commit(); }
       if (this.locked) return this.lockedToast();
       const p = this.p;
       if (d.mawradd) {
@@ -494,6 +566,27 @@
         const it = placeWardrobe(p, r, {});
         this.commit();
         return this.select({ kind: 'item', id: it.id });
+      }
+      if (d.mafamadd) {
+        const r = this.selObj();
+        if (!r || !r.pts) return;
+        const [id, key] = d.mafamadd.split('|');
+        const v = familyVariants(p, r, id).find((x) => x.key === key);
+        if (!v) return this.toast(tt('Variantas nebetinka.'));
+        const it = placeFamily(p, r, id, v.cfg);
+        this.commit();
+        return this.select({ kind: 'item', id: it.id });
+      }
+      if (d.mapf) {
+        const it = this.selObj();
+        if (!it) return;
+        const c = famCfg(it);
+        let v = d.v;
+        if (v === 'true' || v === 'false') v = v === 'true'; else if (/^\d+$/.test(v)) v = +v;
+        c[d.mapf] = v; delete c.modules; delete c.frames;
+        const keep = { id: it.id, level: it.level, x: it.x, y: it.y, rot: it.rot };
+        FAMS.itemFor(c.family, c, Object.assign(it, keep));
+        return this.commit();
       }
       if (d.mapal) {
         const r = this.selObj();
@@ -534,6 +627,12 @@
           const v = kitchenRules(p, r).violations.filter((x) => x.id === id)[0];
           const all = kitchenRules(p, r).violations;
           ok = Rules.fix(all[+idx] && all[+idx].id === id ? all[+idx] : v, { p, r });
+        } else if (kind === 'family') {
+          const it = this.selObj();
+          const c = famCfg(it);
+          const res = C.resolve(c.family, c);
+          const v = res.violations[+idx] && res.violations[+idx].id === id ? res.violations[+idx] : res.violations.find((x) => x.id === id);
+          ok = Rules.fix(v, it);
         } else if (kind === 'wardrobe') {
           const it = this.selObj();
           const res = C.resolve('wardrobe', P.wardrobeCfg(it));
@@ -545,5 +644,5 @@
     });
   }
 
-  N.Interior = { kitchenFacts, kitchenRules, resizeModule, widthOptions, placeWardrobe, setWardrobe, wardrobeOptions, palettes, paletteFor, applyPalette, kitchenPanel, modulePanel, wardrobePanel, paletteBlock, runOpts, withState };
+  N.Interior = { familyVariants, placeFamily, familyContext, familyPanel, familyBlock, famCfg, kitchenFacts, kitchenRules, resizeModule, widthOptions, placeWardrobe, setWardrobe, wardrobeOptions, palettes, paletteFor, applyPalette, kitchenPanel, modulePanel, wardrobePanel, paletteBlock, runOpts, withState };
 })();

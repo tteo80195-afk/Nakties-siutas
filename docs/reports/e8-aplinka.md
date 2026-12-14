@@ -10,6 +10,7 @@ Cedreo, HomeByMe ir Homestyler aplinką rodo kaip dekoraciją. Pas mus aplinka y
 
 Testai:
 - `node tests/e8-aplinka.js` – **OK 12/12**;
+- `node tests/augalai.node.js` – **OK 12/12**, `node tests/b-augalai.js` – **OK 12/12** (GRK-27);
 - `node tests/b-sodas.js` – **OK 13/13**;
 - `tests/e2e-sklypas.js` – be klaidų.
 
@@ -99,6 +100,35 @@ Daugiausia pokytį lėmė lapo kainos:
   - šviestuvai ir baldai – `N.item3D`.
 - **Šešėliai ir saulės valandos.** `siteplan.js` medžių šešėliai imami pagal rodomus metus, laisvi augalai irgi meta šešėlį. Saulės valandų žemėlapio talpyklos raktas apima metus. Testas – taškas po medžiu 3 × 3 liepų grupėje, birželio 21 d.: 0 m. – 13,3 h, 20 m. – 4,3 h (32 %).
   - **Pastaba:** vienas medis Lietuvos platumoje taškui po laja atima tik ~30 % valandų (19 m. ryto ir vakaro saulė ateina po laja). Todėl kriterijus „≤ 50 %“ tikrinamas medžių grupėje.
+
+## GRK-27: augalų augimas iš lentelės lapo „Augalų augimas“ (rev 67, 31 rūšis)
+
+- **Importas.** `node tools/prices-gen.js <eksportas> --tab="Augalų augimas"` sukuria `app/js/plants-growth.js` (`window.SHEET_PLANTS`). Kiekvienai rūšiai įrašoma:
+  - kodas AUG-T / S / K / V;
+  - pavadinimas ir lotyniškas pavadinimas, grupė;
+  - aukštis ir laja sodinant, po 5, 10 ir 20 m.;
+  - suaugusio dydis, sodinimo atstumas;
+  - sodinuko kaina, dydis ir šaltinis;
+  - augimo duomenų šaltinis, data, būsena.
+- **Kainos ir katalogas** (`site-prices.js`):
+  - Kaina = sodinukas iš lapo + sodinimas. Sodinimas: medžiams ~20 €, kitiems ~3 € (pagal lapo „Aplinka“ AUG-01 ir AUG-04 pastabas).
+  - 7 rūšys lape be sodinuko kainos (AUG-K02–K05, K08–K10) gauna src 'est' – grupės vidurkį (AUG-04 12 €).
+  - Kataloge – 31 augalas (grupė „Aplinka“). Daikto kodas = kainos kodas, numatytasis dydis – 20 m., 3D modelis pagal grupę (beržas, pušis, eglė, tuja, krūmas, lapuotis). Kortelės šaltinis, pvz.: „Kainų lentelė AUG-T02 · 2026-12-14“.
+- **Augimas** (`core/site.js` `sheetCurve`):
+  - tarp lentelės taškų 0 / 5 / 10 / 20 m. – tiesinė interpoliacija;
+  - po 20 m. – artėjimas prie suaugusio dydžio M − (M − v20)·e^(−k(t − 20)), su tuo pačiu nuolydžiu ties 20 m.;
+  - lapo rūšis – `cfg.species` laisvam augalui arba katalogo daiktas tuo pačiu kodu.
+- **Laiko slankiklis** (Sodinimas / 3 / 5 / 10 / 20 m.). 3D (InstancedMesh), planas, sklypo sutvarkymo planas ir saulės valandų žemėlapis rodo tų metų dydį iš lentelės. Testas – beržas po 10 m.: 3D 900 cm, plane lajos spindulys 200 cm (= lentelė).
+- **Įspėjimai** (`N.Core.site.plantFindings`; skydelyje ir PP pastabose, „prielaida – tikslinama“):
+  - brandi laja arčiau namo ar sklypo ribos nei jos spindulys;
+  - medžio šaknys prie pamato – pagal lapo „≥ N m nuo namo“, su lapo pastaba (pvz., „šaknys paviršinės“);
+  - mygtukas „Pataisyti: perkelti toliau“ perkelia augalą (testas: klevas – į ≥ 8 m nuo sienos, įspėjimas dingsta).
+- **Sąmata.** AUG-* eilutės pagal kiekį ir sodinuko dydį (pavadinime). Gyvatvorė su rūšimi skaičiuojama sodinukais pagal lapo tankį, pvz., tujos „Smaragd“ 10 m: „gyvatvorei 50–70 cm“ → 2 vnt./m → 20 vnt. × 9 € = 180 €.
+- **Šablonų sąmata nepakito.** Šablonuose lapo rūšių nėra; v1 bendriniai medžiai lieka AUG-01 / APL-07, jų augimas – pagal 10 rūšių biblioteką (nubraižytas dydis = brandus).
+- **Testai:**
+  - `node tests/augalai.node.js` – OK 12/12 (importas, kreivės per lentelės taškus, monotoniškumas 0–60 m., ≥ 95 % brandos, tekstų skaitymas, kainos, katalogas);
+  - `node tests/b-augalai.js` – OK 12/12 (naršyklėje).
+- Ekrano nuotrauka: `b-augalai.png`.
 
 ## Modulis B: vanduo (`N.Core.site.water(p, opt)`)
 

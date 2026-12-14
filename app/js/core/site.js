@@ -179,7 +179,11 @@
       const st = byRef.get(L.ref);
       res.push(Object.assign({}, L, { id: st ? st.id : linkId(L.ref), cfg: Object.assign({}, DEF[L.kind], L.cfg, st && isObj(st.cfg) ? st.cfg : {}), linked: true }));
     });
-    stored.filter((o) => !o.ref && KINDS[o.kind] && o.geom && Array.isArray(o.geom.pts) && o.geom.pts.length).forEach((o) => res.push(Object.assign({}, o, { cfg: Object.assign({}, DEF[o.kind], o.cfg || {}), linked: false })));
+    stored.filter((o) => !o.ref && KINDS[o.kind] && o.geom && Array.isArray(o.geom.pts) && o.geom.pts.length).forEach((o) => {
+      const cfg = Object.assign({}, DEF[o.kind], o.cfg || {});
+      if (o.kind === 'plant' && o.cfg && o.cfg.species && !o.cfg.cat && (N.ITEMS || {})[o.cfg.species]) cfg.cat = o.cfg.species; // GRK-27: lapo rūšis – katalogo daiktas tuo pačiu kodu
+      res.push(Object.assign({}, o, { cfg, linked: false }));
+    });
     return res;
   }
 
@@ -235,22 +239,96 @@
   const yearOf = (p) => { const t = p && p.site && p.site.time; return t && t.year != null && isFinite(+t.year) ? +t.year : null; };
   const seasonOf = (p) => (p && p.site && p.site.time && p.site.time.season) || 'summer';
   /** Augalo parametrai: { species, h0, H, W, Y }. o – aplinkos objektas (susietas su daiktu arba laisvas). Susieto daikto nubraižytas dydis – brandus. */
+  /* ---- GRK-27: lentelės lapas „Augalų augimas“ (plants-growth.js, window.SHEET_PLANTS) – rūšių dydžiai sodinant ir po 5, 10, 20 m. ----
+     Tarp lentelės taškų – tiesinė interpoliacija (monotoniška, nes lentelės dydžiai nemažėja); po 20 m. – artėjimas prie suaugusio dydžio
+     M − (M − v20)·e^(−k(t − 20)), k = (v20 − v10) / 10 / (M − v20) (tas pats nuolydis ties 20 m.). Dydžiai cm. */
+  let SHEET_IDX = null;
+  const sheetRows = () => (typeof window !== 'undefined' && Array.isArray(window.SHEET_PLANTS) ? window.SHEET_PLANTS : []);
+  const sheetOf = (id) => { if (!id) return null; if (!SHEET_IDX || SHEET_IDX.n !== sheetRows().length) { SHEET_IDX = new Map(sheetRows().map((r) => [r.id, r])); SHEET_IDX.n = sheetRows().length; } return SHEET_IDX.get(id) || null; };
+  /** „20–25 × 12 (…)“ → { h: 25, w: 12 } m (didesnė intervalo reikšmė); neskaitomas – null. */
+  const parseMature = (t) => {
+    const m = /([\d,.]+)(?:\s*[–-]\s*([\d,.]+))?\s*×\s*([\d,.]+)(?:\s*[–-]\s*([\d,.]+))?/.exec(String(t || ''));
+    if (!m) return null;
+    const f = (x) => (x == null ? null : parseFloat(String(x).replace(',', '.')));
+    return { h: f(m[2]) || f(m[1]), w: f(m[4]) || f(m[3]) };
+  };
+  /** Rūšies kreivė: t metų → cm (key 'h' arba 'w'). */
+  function sheetCurve(r, key, t) {
+    const pts = [[0, r[key + '0']], [5, r[key + '5']], [10, r[key + '10']], [20, r[key + '20']]].filter((q) => q[1] != null).map((q) => [q[0], q[1] * 100]);
+    if (!pts.length) return 0;
+    t = Math.max(0, t);
+    for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [t0, v0] = pts[i - 1], [t1, v1] = pts[i]; return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0 || 1); }
+    const last = pts[pts.length - 1], prev = pts[pts.length - 2] || last;
+    const mt = parseMature(r.mature), M = mt ? Math.max(last[1], (key === 'h' ? mt.h : mt.w) * 100) : last[1];
+    let slope = (last[1] - prev[1]) / Math.max(1, last[0] - prev[0]);
+    if (!(slope > 0)) slope = (last[1] - pts[0][1]) / Math.max(1, last[0] - pts[0][0]) / 4; // paskutinis ruožas plokščias – lėtas artėjimas (ketvirtis vidutinio greičio)
+    if (!(M > last[1]) || !(slope > 0)) return last[1];
+    return M - (M - last[1]) * Math.exp((-slope / (M - last[1])) * (t - last[0]));
+  }
+  const isTree = (r) => /medis/i.test(r.group || '') || /Vaismedis/i.test(r.group || '');
+  /** Minimalus atstumas iki namo iš „Sodinimo atstumas“ („≥ 8 m nuo namo“) – tik medžiams; m arba null. */
+  const houseRule = (r) => { const m = /≥\s*([\d,.]+)\s*m/.exec(r.spacing || ''); return m && isTree(r) ? parseFloat(m[1].replace(',', '.')) : null; };
+  /** Lentelės rūšies sodinimo tankis gyvatvorei / bordiūrui (vnt./m) arba null. */
+  const hedgeDensity = (r) => {
+    const s = String((r && r.spacing) || '');
+    let m = /([\d,.]+)\s*(?:[–-]\s*([\d,.]+))?\s*vnt\.?\s*\/\s*m/.exec(s);
+    if (m) return Math.max(parseFloat(m[1].replace(',', '.')), parseFloat((m[2] || m[1]).replace(',', '.')));
+    m = /([\d,.]+)\s*(?:[–-]\s*([\d,.]+))?\s*cm/.exec(s);
+    if (m) return Math.ceil(100 / parseFloat(m[1].replace(',', '.')) * 100) / 100;
+    return null;
+  };
+  /** Augalo parametrai: { species, sheet, h0, H, W, Y }. Lapo rūšis – cfg.species arba katalogo daikto species (GRK-27);
+      kitiems v1 daiktams – PLANTS (nubraižytas dydis laikomas brandžiu). */
   function plantSpec(o) {
     const cat = o.item ? o.item.cat : o.cfg.cat;
+    const c = (N.ITEMS || {})[cat] || {};
+    const r = sheetOf((o.cfg && o.cfg.species) || c.species);
+    if (r) {
+      const mt = parseMature(r.mature);
+      const H = Math.max(r.h20 || 0, mt ? mt.h : 0) * 100, W = Math.max(r.w20 || 0, mt ? mt.w : 0) * 100;
+      return { sheet: r, species: { name: r.name, deciduous: /Lapuotis|Vaismedis|krūmas|Uogakrūmis|Vijoklis/i.test(r.group || '') && !/Spygliuotis|Visžalis/i.test(r.group || '') }, h0: (r.h0 || 0.3) * 100, H, W, Y: 20 };
+    }
     const sp = PLANTS[(o.cfg && o.cfg.species) || SPECIES_OF_CAT[cat]] || null;
     if (o.item) {
       const dm = o.dm || (N.itemDims ? N.itemDims(o.item) : { w: o.item.w, h: o.item.h });
       const H = dm.h || (sp ? sp.matureH : 300);
       return { species: sp, H, W: dm.w || H * 0.6, h0: Math.min(sp ? sp.plantH : H * 0.3, H * 0.9), Y: sp ? sp.years : 15 };
     }
-    const c = (N.ITEMS || {})[cat] || {}, H = o.cfg.matureH || (sp ? sp.matureH : c.h || 300);
+    const H = o.cfg.matureH || (sp ? sp.matureH : c.h || 300);
     return { species: sp, H, W: o.cfg.matureW || (sp ? sp.crown * H : c.w || H * 0.6), h0: o.cfg.plantH || (sp ? sp.plantH : H * 0.3), Y: o.cfg.years || (sp ? sp.years : 15) };
   }
-  /** Augalo dydis rodomais (arba nurodytais) metais: { h, w, scale } – scale santykis su nubraižytu (brandžiu) dydžiu. */
+  /** Augalo dydis rodomais (arba nurodytais) metais: { h, w, scale } (cm); scale – santykis su nubraižytu dydžiu.
+      Lapo rūšims – lentelės kreivė; „kaip nubraižyta“ (null) – daikto matmenys (katalogo numatytasis – 20 m. dydis). */
   function plantDims(p, o, year) {
     const S = plantSpec(o), y = year !== undefined ? year : yearOf(p);
+    if (S.sheet) {
+      const c = (N.ITEMS || {})[o.item ? o.item.cat : o.cfg.cat] || {};
+      const dm = o.item ? o.dm || (N.itemDims ? N.itemDims(o.item) : { w: o.item.w, h: o.item.h }) : { w: o.cfg.w || c.w || S.sheet.w20 * 100, h: o.cfg.h || c.h || S.sheet.h20 * 100 };
+      if (y == null) return { h: dm.h, w: dm.w, scale: 1, species: S.species };
+      const h = sheetCurve(S.sheet, 'h', y), w = sheetCurve(S.sheet, 'w', y);
+      return { h, w, scale: h / (dm.h || h), species: S.species, sheet: true };
+    }
     const h = y == null ? S.H : growH(S.h0, S.H, S.Y, y);
     return { h, w: (S.W * h) / S.H, scale: h / S.H, species: S.species };
+  }
+  /** GRK-27 įspėjimai: brandi laja arčiau namo ar sklypo ribos nei jos spindulys; medžio šaknys prie pamato (lentelės „≥ N m nuo namo“).
+      → [{ code: 'crown-house'|'crown-boundary'|'roots', id, text, at, need, dist, fixes }] (prielaida – tikslinama). */
+  function plantFindings(p) {
+    const out = [], site = N.sitePolygon ? N.sitePolygon(p) : null;
+    objects(p).filter((o) => o.kind === 'plant').forEach((o) => {
+      const S = plantSpec(o), q = o.geom.pts[0], R = S.W / 2;
+      const nm = S.sheet ? S.sheet.name : ((N.ITEMS || {})[o.item ? o.item.cat : o.cfg.cat] || {}).name || 'Augalas';
+      const hasHouse = (p.rooms || []).some((r) => !N.isOutdoor(r) && (r.level || 0) === 0);
+      const dH = hasHouse ? distToHouse(p, q) : Infinity;
+      let dB = Infinity;
+      if (site) for (let i = 0; i < site.length; i++) dB = Math.min(dB, G().proj(site[i], site[(i + 1) % site.length], q).d);
+      const fx = ['perkelti toliau', 'rinktis mažesnio lajos pločio rūšį'];
+      if (dH < R) out.push({ code: 'crown-house', id: o.id, item: o.item ? o.item.id : null, text: `${nm}: brandi laja (spindulys ~${nf(R / 100, 1)} m) siektų namą – iki sienos ${nf(dH / 100, 1)} m`, at: q, need: R, dist: dH, fixes: fx });
+      if (dB < R) out.push({ code: 'crown-boundary', id: o.id, item: o.item ? o.item.id : null, text: `${nm}: brandi laja (spindulys ~${nf(R / 100, 1)} m) išeitų už sklypo ribos – iki ribos ${nf(dB / 100, 1)} m`, at: q, need: R, dist: dB, fixes: fx });
+      const rule = S.sheet ? houseRule(S.sheet) : null;
+      if (rule && dH < rule * 100) out.push({ code: 'roots', id: o.id, item: o.item ? o.item.id : null, text: `${nm}: šaknys prie pamato – rekomenduojama ≥ ${nf(rule, 0)} m nuo namo, yra ${nf(dH / 100, 1)} m${/šakn/i.test(S.sheet.note || '') ? ' (' + String(S.sheet.note).toLowerCase() + ')' : ''}`, at: q, need: rule * 100, dist: dH, fixes: fx });
+    });
+    return out;
   }
 
   /* ---------- Nuolydžiai ir vandens nubėgimas (Modulis B) ----------
@@ -487,7 +565,12 @@
         const len = o.item ? o.dm.w / 100 : lineLen(pts, false) / 100;
         q.len = r2(len); q.plants = Math.ceil(len * (cfg.density || 2) - 1e-9);
         if (o.item) lines.push(...itemLines(o.item));
-        else L(cfg.price || 'AUG-03', q.len, 'm', KINDS.hedge.name, `ilgis ${nf(q.len)} m; augalų ⌈${nf(q.len)} m × ${cfg.density || 2} vnt/m⌉ = ${q.plants}`, { mult: cfg.mult || 1 });
+        else if (sheetOf(cfg.species) && PRICE(cfg.species)) {
+          // GRK-27: rūšies gyvatvorė – sodinukai pagal lapo tankį ir sodinuko kainą
+          const r = sheetOf(cfg.species), dn = cfg.density || hedgeDensity(r) || 2;
+          q.plants = Math.ceil(q.len * dn - 1e-9);
+          L(cfg.species, q.plants, 'vnt', `${KINDS.hedge.name}: ${r.name}${r.size ? ' (' + r.size + ')' : ''}`, `⌈ilgis ${nf(q.len)} m × ${nf(dn, 2)} vnt/m⌉ = ${q.plants}`);
+        } else L(cfg.price || 'AUG-03', q.len, 'm', KINDS.hedge.name, `ilgis ${nf(q.len)} m; augalų ⌈${nf(q.len)} m × ${cfg.density || 2} vnt/m⌉ = ${q.plants}`, { mult: cfg.mult || 1 });
         break;
       }
       case 'wall': {
@@ -505,7 +588,8 @@
         const md = cfg.mulchD && o.ref == null ? cfg.mulchD : Math.max(40, Math.min(120, Math.round(w * 0.6)));
         lines.push(...itemLines(it));
         q.count = 1; q.pit = r2((side * side * dep) / 1e6); q.mulch = r2(Math.PI * Math.pow(md / 200, 2));
-        const PS = plantSpec(o); q.species = PS.species ? PS.species.name : null; q.plantH = Math.round(PS.h0); q.matureH = Math.round(PS.H);
+        const PS = plantSpec(o); q.species = PS.species ? PS.species.name : null; q.plantH = Math.round(PS.h0); q.matureH = Math.round(PS.H); q.matureW = Math.round(PS.W);
+        if (PS.sheet) { q.code = PS.sheet.id; q.size = PS.sheet.size; }
         const sys = (lines[0] && lines[0].code) || 'AUG-01';
         inc('APL-SOD-01', q.pit, 'm³', 'Sodinimo duobės', `${c.name || 'augalas'}: ${side} × ${side} × ${dep} cm`, sys, { agg: true });
         L('APL-MUL-01', q.mulch, 'm²', 'Mulčias aplink augalus', `${c.name || 'augalas'}: π × (${nf(md / 200)} m)²`, { agg: true });
@@ -602,5 +686,5 @@
     return S.objects.length < n;
   }
 
-  C.site = { toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();
