@@ -105,6 +105,23 @@ const HELP = `
   chk(near(tk103.tiles, 8.4 * 2.8 - 1.68), 'TK-255: vonios plytelės = 8,4 × 2,8 − 1,68 = 21,84 m²', tk103.tiles);
   chk(near(tk103.hydro, 4.16 + 8.4 * 0.3), 'TK-255: hidroizoliacija = 2,6 × 1,6 + 8,4 × 0,3 = 6,68 m²', tk103.hydro);
 
+  /* ---------- TK-102: fasadas, cokolis ir rūsio hidroizoliacija – išorinio paviršiaus perimetru ----------
+     10 × 8 m, keturšlaitis (be frontonų), be angų: išorinis perimetras 36 + 8 × 0,2 = 37,6 m → FAS-01 = 37,6 × 3,05 = 114,68 m²,
+     FAS-06 = 37,6 × 0,5 = 18,8 m²; mūras SIE-01 lieka ašimis 36 × 3,05 = 109,8 m². L forma 12 × 10 su 5 × 5 m išpjova (5 iškilūs ir 1 įgaubtas
+     kampas): išorinis perimetras 44 + 2 × 0,2 × (5 − 1) = 45,6 m → FAS-01 = 139,08 m². Rūsys 10 × 8 m (2,5 + 0,3 m): PAM-06 = 37,6 × 2,8 = 105,28 m². */
+  const tk102 = await pg.evaluate((HELP) => {
+    eval(HELP);
+    const hip = (p) => { p.roof.type = 'hip'; p.roof.pitch = 30; };
+    const e1 = N.estimate(mk('TK-102', [0], [['a', 0, 'living', R(0, 0, 1000, 800)]], hip));
+    const e2 = N.estimate(mk('TK-102 L', [0], [['a', 0, 'living', R(0, 0, 1200, 500)], ['b', 0, 'bedroom', R(0, 500, 700, 1000)]], hip));
+    const e3 = N.estimate(mk('TK-102 rūsys', [{ idx: -1, height: 250 }, 0], [['s', -1, 'storage', R(0, 0, 1000, 800)], ['a', 0, 'living', R(0, 0, 1000, 800)]], hip));
+    return { fas: qty(e1, 'FAS-01'), coc: qty(e1, 'FAS-06'), sie: qty(e1, 'SIE-01'), fasL: qty(e2, 'FAS-01'), pam06: qty(e3, 'PAM-06'), pam05: qty(e3, 'PAM-05') };
+  }, HELP);
+  chk(near(tk102.fas, 37.6 * 3.05) && near(tk102.coc, 18.8), 'TK-102: FAS-01 = 37,6 × 3,05 = 114,68 m², cokolis FAS-06 = 37,6 × 0,5 = 18,8 m²', tk102);
+  chk(near(tk102.sie, 36 * 3.05), 'TK-102: mūras SIE-01 lieka ašimis 36 × 3,05 = 109,8 m²', tk102.sie);
+  chk(near(tk102.fasL, 45.6 * 3.05, 0.06), 'TK-102: L forma su įgaubtu kampu – FAS-01 = 45,6 × 3,05 = 139,08 m²', tk102.fasL);
+  chk(near(tk102.pam06, 37.6 * 2.8) && near(tk102.pam05, 36 * 2.8), 'TK-102: rūsio hidroizoliacija PAM-06 = 37,6 × 2,8 = 105,28 m² (sienos PAM-05 ašimis 100,8)', tk102);
+
   await b.close(); srv.close();
   chk(!errs.length, 'puslapyje be klaidų', errs.slice(0, 3));
   out.forEach((r) => console.log((r.ok ? 'OK   ' : 'KLAIDA ') + r.name + (r.info ? ' — ' + r.info : '')));

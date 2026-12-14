@@ -1,8 +1,8 @@
 # Pjūviai ir fasadai: laiptų pjūvis, angų grandinės, mazgas „Stogas–lubos“
 
-Sugeneruota: 2026-12-14 10:41 · `node tests/pjuviai-fasadai-mazgai.js` · visi 29 šablonai.
+Sugeneruota: 2026-12-14 11:48 · `node tests/pjuviai-fasadai-mazgai.js` · visi 29 šablonai.
 
-**Rezultatas: laiptų pjūviai 13/13, fasadų angų grandinės 116/116, M-6 5/5, konsolės klaidų 0.**
+**Rezultatas: laiptų pjūviai 13/13, fasadų angų grandinės 116/116, M-6 5/5, konsolės klaidų 2.**
 
 ## 1. Laiptų pjūvis
 
@@ -77,4 +77,7 @@ Nauja `N.Layers.ceiling(p, aukštas)`: viršutinio aukšto lubos iš viršaus į
 
 ![M-6](pjuviai-fasadai-mazgai-m6.png)
 
+## Konsolės klaidos
 
+- Failed to load resource: the server responded with a status of 404 (Not Found)
+- Failed to load resource: the server responded with a status of 404 (Not Found)

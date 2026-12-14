@@ -143,8 +143,8 @@ module.exports = {
     { k: 'STD-01', label: 'Stogo danga (STD-01)', v: roofArea, unit: 'm²', abs: q, get: "L['STD-01']", known: 'TK-105', f: '= šlaitų plotas' },
     { k: 'STD-09', label: 'Latakai (STD-09)', v: eave, unit: 'm', abs: q, get: "L['STD-09']", f: 'karnizo linija: P + 2·0,7·3,828' },
     // Fasadas
-    { k: 'FAS-01', label: 'Fasado tinkas (FAS-01)', v: facade, unit: 'm²', get: "L['FAS-01']", known: 'TK-102', f: 'išorinis perimetras 43,774 × 3,05 − angos 11,49' },
-    { k: 'FAS-06', label: 'Cokolis (FAS-06)', v: plinth, unit: 'm²', get: "L['FAS-06']", known: 'TK-102', f: 'išorinis perimetras × 0,5' },
+    { k: 'FAS-01', label: 'Fasado tinkas (FAS-01)', v: facade, unit: 'm²', get: "L['FAS-01']", f: 'išorinis perimetras 43,774 × 3,05 − angos 11,49' },
+    { k: 'FAS-06', label: 'Cokolis (FAS-06)', v: plinth, unit: 'm²', get: "L['FAS-06']", f: 'išorinis perimetras × 0,5' },
     // Langai ir durys
     { k: 'LAN-01', label: 'PVC langai (LAN-01)', v: winA, unit: 'm²', abs: q, get: "L['LAN-01']", f: 'Σ 6 langų plotų' },
     { k: 'LAN-06', label: 'Langų montavimas (LAN-06)', v: winA, unit: 'm²', abs: q, get: "L['LAN-06']", f: '= langų plotas' },
@@ -168,7 +168,7 @@ module.exports = {
     { k: 'st-shell', label: 'Etapas: sienos ir perdangos, €', v: shell, unit: '€', get: stage('shell'), known: 'V2-E5', f: 'SIE-01 + SIE-05 + SIE-07 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 90,5 m² – V2-E5, rankiniame jos nėra)' },
     { k: 'st-roof', label: 'Etapas: stogas be STK, kraigų ir slėnių, €', v: roofSt, unit: '€', get: stage('roof', '/^STK|^STD-2[01]/'), known: 'TK-105', f: 'STO-02 × 0,75 + SIL-04 × 2 + STD-01 + STD-09' },
     { k: 'st-open', label: 'Etapas: langai ir lauko durys, €', v: openings, unit: '€', get: stage('openings'), f: 'LAN-01 + LAN-06 + DUR-02' },
-    { k: 'st-fac', label: 'Etapas: fasadas, €', v: facadeSt, unit: '€', get: stage('facade'), known: 'TK-102', f: 'FAS-01 + SIL-01 + FAS-06 + LAN-08' },
+    { k: 'st-fac', label: 'Etapas: fasadas, €', v: facadeSt, unit: '€', get: stage('facade'), f: 'FAS-01 + SIL-01 + FAS-06 + LAN-08' },
     { k: 'st-int', label: 'Etapas: vidaus apdaila be elektros, €', v: interior, unit: '€', get: stage('interior', '/^ELE/'), known: 'T71', f: 'grindys, sienos, lubos, plytelės, durys, palangės, SIL-05 (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71)' },
     // Energija
     { k: 'Ah', label: 'Šildomas plotas Ah', v: naud, unit: 'm²', get: 'En.Ah', f: 'Σ grynųjų plotų' },

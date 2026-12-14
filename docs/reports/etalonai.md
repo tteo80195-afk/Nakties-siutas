@@ -1,8 +1,8 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 11:24 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 11:48 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 226 sutampa, 57 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
+**Suvestinė:** 233 sutampa, 50 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
@@ -37,8 +37,8 @@ Sugeneruota 2026-12-14 11:24 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Stogo šlaitų plotas (STO-02) | 140,81 m² | 146,2 m² | 3,83 % | žinomas radinys TK-105 | (A + P·0,7 + 0,7²·3,828) / cos 30° |
 | Stogo danga (STD-01) | 140,81 m² | 146,2 m² | 3,83 % | žinomas radinys TK-105 | = šlaitų plotas |
 | Latakai (STD-09) | 47,6 m | 47,2 m | −0,85 % | sutampa | karnizo linija: P + 2·0,7·3,828 |
-| Fasado tinkas (FAS-01) | 122,02 m² | 117,4 m² | −3,79 % | žinomas radinys TK-102 | išorinis perimetras 43,774 × 3,05 − angos 11,49 |
-| Cokolis (FAS-06) | 21,89 m² | 21,1 m² | −3,6 % | žinomas radinys TK-102 | išorinis perimetras × 0,5 |
+| Fasado tinkas (FAS-01) | 122,02 m² | 122 m² | −0,02 % | sutampa | išorinis perimetras 43,774 × 3,05 − angos 11,49 |
+| Cokolis (FAS-06) | 21,89 m² | 21,9 m² | 0,06 % | sutampa | išorinis perimetras × 0,5 |
 | PVC langai (LAN-01) | 9,39 m² | 9,39 m² | 0 % | sutampa | Σ 6 langų plotų |
 | Langų montavimas (LAN-06) | 9,39 m² | 9,39 m² | 0 % | sutampa | = langų plotas |
 | Vidaus palangės (LAN-07) | 6,9 m | 6,9 m | 0 % | sutampa | Σ langų pločių |
@@ -59,7 +59,7 @@ Sugeneruota 2026-12-14 11:24 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Etapas: sienos ir perdangos, € | 9 173,21 € | 15 964,1 € | 74,03 % | žinomas radinys V2-E5 | SIE-01 + SIE-05 + SIE-07 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 90,5 m² – V2-E5, rankiniame jos nėra) |
 | Etapas: stogas be STK, kraigų ir slėnių, € | 21 172,49 € | 22 208,32 € | 4,89 % | žinomas radinys TK-105 | STO-02 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 |
 | Etapas: langai ir lauko durys, € | 2 824,21 € | 2 824,21 € | 0 % | sutampa | LAN-01 + LAN-06 + DUR-02 |
-| Etapas: fasadas, € | 9 460,33 € | 9 138,62 € | −3,4 % | žinomas radinys TK-102 | FAS-01 + SIL-01 + FAS-06 + LAN-08 |
+| Etapas: fasadas, € | 9 460,33 € | 9 483,6 € | 0,25 % | sutampa | FAS-01 + SIL-01 + FAS-06 + LAN-08 |
 | Etapas: vidaus apdaila be elektros, € | 19 056,53 € | 18 024,25 € | −5,42 % | žinomas radinys T71 | grindys, sienos, lubos, plytelės, durys, palangės, SIL-05 (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71) |
 | Šildomas plotas Ah | 79,66 m² | 79,28 m² | −0,48 % | sutampa | Σ grynųjų plotų |
 | Sienų U·A | 12,43 W/K | 12,43 W/K | 0 % | sutampa | (42,243 × 3,10 − 11,49) × 0,1040 |
@@ -111,9 +111,9 @@ Sugeneruota 2026-12-14 11:24 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Vėjalentės (STD-22) | 20,51 m | 20,5 m | −0,04 % | sutampa | 4 × 4,2 / cos 35° |
 | Plokščias stogas virš 1 a. (STO-04) | 29,6 m² | 28 m² | −5,41 % | žinomas radinys TK-109 | išorės matmenimis 4,0 × 7,4 (ašimis 4 × 7 = 28) |
 | Plokščio stogo PVC membrana (STD-06) | 29,6 m² | 28 m² | −5,41 % | žinomas radinys TK-109 | = plokščio stogo plotas |
-| Fasado tinkas (FAS-01) | 197,65 m² | 187,8 m² | −4,98 % | žinomas radinys TK-102 | 35,6 × 3,10 − 17,55 + 31,6 × 3,05 − 10,71 + frontonai 2 × 7,4 × 3,7 × tg35° / 2 |
+| Fasado tinkas (FAS-01) | 197,65 m² | 197,6 m² | −0,03 % | sutampa | 35,6 × 3,10 − 17,55 + 31,6 × 3,05 − 10,71 + frontonai 2 × 7,4 × 3,7 × tg35° / 2 |
 | Frontonai (fasado dalis virš 2 a. sienų) | 19,17 m² | 19,17 m² | −0 % | sutampa | 2 × ½ × 7,4 × 3,7 × tg 35° |
-| Cokolis (FAS-06) | 17,8 m² | 17 m² | −4,49 % | žinomas radinys TK-102 | 1 a. išorinis perimetras 35,6 × 0,5 |
+| Cokolis (FAS-06) | 17,8 m² | 17,8 m² | 0 % | sutampa | 1 a. išorinis perimetras 35,6 × 0,5 |
 | PVC langai (LAN-01) | 17,37 m² | 17,37 m² | 0 % | sutampa | Σ langų be HST |
 | HST terasos durys-langas (LAN-05) | 6,9 m² | 6,9 m² | 0 % | sutampa | 3,0 × 2,3 |
 | Vidaus palangės (LAN-07) | 12,3 m | 12,3 m | 0 % | sutampa | Σ langų su palange pločių |
@@ -167,7 +167,7 @@ Sugeneruota 2026-12-14 11:24 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Juostiniai pamatai (PAM-01) | 18 m | 18 m | 0 % | sutampa | tik dalis be rūsio: 5 + 8 + 5 |
 | Rūsio iškasa (PAM-04) | 198,91 m³ | 179,2 m³ | −9,91 % | žinomas radinys TK-111 | 7,4 × 8,4 × 3,2 |
 | Rūsio sienos (PAM-05) | 83,5 m² | 84 m² | 0,6 % | sutampa | 30 × 2,80 − langas 0,5 |
-| Rūsio hidroizoliacija (PAM-06) | 87,98 m² | 84 m² | −4,52 % | žinomas radinys TK-102 | išorinis perimetras 31,6 × 2,80 − 0,5 |
+| Rūsio hidroizoliacija (PAM-06) | 87,98 m² | 88,5 m² | 0,59 % | sutampa | išorinis perimetras 31,6 × 2,80 − 0,5 |
 | Rūsio grindų plokštė (PAM-07) | 56 m² | 56 m² | 0 % | sutampa | 7 × 8 (ašimis) |
 | Rūsio vidinės sienos (SIE-06) | 39,81 m² | 39,8 m² | −0,03 % | sutampa | (7,6 + 2,74 + 7,6) × 2,5 − 3 × 1,68 |
 | Perdanga virš rūsio (PER-01) | 52,4 m² | 52,4 m² | 0 % | sutampa | 56 − laiptų anga 3,6 |
@@ -180,7 +180,7 @@ Sugeneruota 2026-12-14 11:24 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Kraigas (STD-21) | 13,4 m | 13,4 m | 0 % | sutampa | 13,4 |
 | Vėjalentės (STD-22) | 24,54 m | 24,5 m | −0,17 % | sutampa | 4 × 4,7 / cos 40° |
 | Frontonai | 29,6 m² | 29,6 m² | −0 % | sutampa | 8,4 × 4,2 × tg 40° |
-| Fasado tinkas (FAS-01) | 139,83 m² | 135 m² | −3,46 % | žinomas radinys TK-102 | 41,6 × 3,05 − 16,65 + frontonai |
+| Fasado tinkas (FAS-01) | 139,83 m² | 139,8 m² | −0,02 % | sutampa | 41,6 × 3,05 − 16,65 + frontonai |
 | PVC langai (LAN-01), su rūsio langu | 15,05 m² | 15,05 m² | 0 % | sutampa | 14,55 + 0,5 |
 | Lauko metalinės durys (DUR-01) | 1 vnt | 1 vnt | 0 % | sutampa | 1 |
 | Vidaus durys (DUR-04) | 8 vnt | 8 vnt | 0 % | sutampa | 3 rūsyje + 5 1 a. |
@@ -191,7 +191,7 @@ Sugeneruota 2026-12-14 11:24 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Sienų dažymas (SAP-02) | 338,51 m² | 338,4 m² | −0,03 % | sutampa | Σ (grynasis perimetras × aukštis − angos), be vonios |
 | Sienų plytelės (SAP-04) | 29,25 m² | 29,3 m² | 0,16 % | sutampa | vonia 11,24 × 2,80 − 2,22 |
 | Etapas: paruošiamieji, € | 7 315 € | 7 315 € | 0 % | sutampa | PAR-01…05 |
-| Etapas: pamatai ir rūsys, € | 35 993,06 € | 35 361,7 € | −1,75 % | žinomas radinys TK-111, TK-102 | PAM-01 (+gilinimas) + PAM-04…07 + SIE-06 + PER-01 |
+| Etapas: pamatai ir rūsys, € | 35 993,06 € | 35 609,2 € | −1,07 % | žinomas radinys TK-111 | PAM-01 (+gilinimas) + PAM-04…07 + SIE-06 + PER-01 |
 | Etapas: sienos, € | 10 925,16 € | 18 129 € | 65,94 % | žinomas radinys V2-E5 | SIE-01 + SIE-05 + SIE-07 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 96 m² – V2-E5, rankiniame jos nėra) |
 | Etapas: stogas be STK, € | 23 442,65 € | 23 617,94 € | 0,75 % | sutampa | STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 |
 | Etapas: langai ir lauko durys, € | 3 936,95 € | 3 936,95 € | 0 % | sutampa | LAN-01 + LAN-06 + DUR-01 |
@@ -245,9 +245,9 @@ Sugeneruota 2026-12-14 11:24 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Gegnių tūris | 2,13 m³ | 2,13 m³ | 0,14 % | sutampa | 32 gegnės × 6.647 m × 0,05 × 0,2 |
 | Vėjalentės | 26,59 m | 26,6 m | 0,05 % | sutampa | 4 × 4,7 / cos 45° |
 | Stoglangiai 78×140 | 2 vnt | 2 vnt | 0 % | sutampa | 2 vnt. |
-| Pastogės fasadas su frontonais | 71,74 m² | 71,7 m² | −0,06 % | sutampa | 22 + 52,8 − 3,06 |
-| 1 a. fasadas | 101,04 m² | 101 m² | −0,04 % | sutampa | 36 × 3,1 − 10,56 |
-| Cokolis | 18 m² | 18 m² | 0 % | sutampa | 36 × 0,5 |
+| Pastogės fasadas su frontonais | 73,58 m² | 73,6 m² | 0,03 % | sutampa | išoriniu paviršiumi 22,88 + 53,76 − 3,06 (TK-102; mūras ašimis 22 + 52,8) |
+| 1 a. fasadas | 106 m² | 106 m² | 0 % | sutampa | išorinis perimetras 37,6 × 3,1 − 10,56 (TK-102; anksčiau ašimis 36 m) |
+| Cokolis | 18,8 m² | 18,8 m² | 0 % | sutampa | išorinis perimetras 37,6 × 0,5 (TK-102; anksčiau ašimis 36 m) |
 | Pastogės grindų pagrindas (ir žemose dalyse) | 67,09 m² | 67,1 m² | 0,02 % | sutampa | Σ grynųjų plotų (grindys įrengiamos ir žemiau 1,6 m) |
 | Miegamasis 1: lubos su nuožulnomis | 32,45 m² | 32,5 m² | 0,15 % | sutampa | 3,74 × (2 × 1,30 × √2 + 5,0) – nuožulnos nuo vidinio sienos paviršiaus |
 | Koridorius: lubos (anga – grindyse) | 16,31 m² | 12,2 m² | −25,21 % | žinomas radinys TK-254 | 1,88 × 8,677 |
@@ -295,7 +295,7 @@ Sugeneruota 2026-12-14 11:24 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Sąramos | 13,5 m | 13,5 m | 0 % | sutampa | Σ (plotis + 0,5) |
 | Juostiniai pamatai | 42 m | 42 m | 0 % | sutampa | perimetras ašimis |
 | Stogo šlaitų plotas | 170,13 m² | 170,1 m² | −0,02 % | sutampa | 13,4 × 10,4 / cos 35° |
-| Fasadas su frontonais | 139,72 m² | 139,7 m² | −0,01 % | sutampa | 108,78 + 30,93 |
+| Fasadas su frontonais | 144,44 m² | 144,4 m² | −0,02 % | sutampa | išorinis perimetras 43,6 × 2,95 − 15,12 + frontonai 30,93 (TK-102; anksčiau ašimis 42 m) |
 | Langų plotas | 13,02 m² | 13,02 m² | 0 % | sutampa | Σ 6 langų |
 | Vidinės palangės | 9 m | 9 m | 0 % | sutampa | Σ langų pločių |
 | Vidaus durys | 6 vnt | 6 vnt | 0 % | sutampa | 6 vnt. |

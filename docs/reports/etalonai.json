@@ -258,22 +258,22 @@
     "label": "Fasado tinkas (FAS-01)",
     "unit": "m²",
     "hand": 122.02073518790415,
-    "prog": 117.4,
-    "dev": -0.03786844244782256,
-    "st": "known",
+    "prog": 122,
+    "dev": -0.00016993167490935216,
+    "st": "ok",
     "f": "išorinis perimetras 43,774 × 3,05 − angos 11,49",
-    "known": "TK-102"
+    "known": ""
    },
    {
     "k": "FAS-06",
     "label": "Cokolis (FAS-06)",
     "unit": "m²",
     "hand": 21.887005768508878,
-    "prog": 21.1,
-    "dev": -0.0359576717269031,
-    "st": "known",
+    "prog": 21.9,
+    "dev": 0.0005936961697070781,
+    "st": "ok",
     "f": "išorinis perimetras × 0,5",
-    "known": "TK-102"
+    "known": ""
    },
    {
     "k": "LAN-01",
@@ -500,11 +500,11 @@
     "label": "Etapas: fasadas, €",
     "unit": "€",
     "hand": 9460.325031383489,
-    "prog": 9138.619999999999,
-    "dev": -0.034005705968481216,
-    "st": "known",
+    "prog": 9483.6,
+    "dev": 0.0024602715593068643,
+    "st": "ok",
     "f": "FAS-01 + SIL-01 + FAS-06 + LAN-08",
-    "known": "TK-102"
+    "known": ""
    },
    {
     "k": "st-int",
@@ -954,11 +954,11 @@
     "label": "Fasado tinkas (FAS-01)",
     "unit": "m²",
     "hand": 197.65168239618183,
-    "prog": 187.8,
-    "dev": -0.049843655650927694,
-    "st": "known",
+    "prog": 197.6,
+    "dev": -0.0002614821971423309,
+    "st": "ok",
     "f": "35,6 × 3,10 − 17,55 + 31,6 × 3,05 − 10,71 + frontonai 2 × 7,4 × 3,7 × tg35° / 2",
-    "known": "TK-102"
+    "known": ""
    },
    {
     "k": "gable",
@@ -976,11 +976,11 @@
     "label": "Cokolis (FAS-06)",
     "unit": "m²",
     "hand": 17.8,
-    "prog": 17,
-    "dev": -0.04494382022471914,
-    "st": "known",
+    "prog": 17.8,
+    "dev": 0,
+    "st": "ok",
     "f": "1 a. išorinis perimetras 35,6 × 0,5",
-    "known": "TK-102"
+    "known": ""
    },
    {
     "k": "LAN-01",
@@ -1452,11 +1452,11 @@
     "label": "Rūsio hidroizoliacija (PAM-06)",
     "unit": "m²",
     "hand": 87.98,
-    "prog": 84,
-    "dev": -0.04523755398954312,
-    "st": "known",
+    "prog": 88.5,
+    "dev": 0.005910434189588498,
+    "st": "ok",
     "f": "išorinis perimetras 31,6 × 2,80 − 0,5",
-    "known": "TK-102"
+    "known": ""
    },
    {
     "k": "PAM-07",
@@ -1595,11 +1595,11 @@
     "label": "Fasado tinkas (FAS-01)",
     "unit": "m²",
     "hand": 139.83343498793442,
-    "prog": 135,
-    "dev": -0.03456566012521597,
-    "st": "known",
+    "prog": 139.8,
+    "dev": -0.00023910581855690006,
+    "st": "ok",
     "f": "41,6 × 3,05 − 16,65 + frontonai",
-    "known": "TK-102"
+    "known": ""
    },
    {
     "k": "LAN-01",
@@ -1716,11 +1716,11 @@
     "label": "Etapas: pamatai ir rūsys, €",
     "unit": "€",
     "hand": 35993.058769230774,
-    "prog": 35361.695999999996,
-    "dev": -0.017541236861216933,
+    "prog": 35609.195999999996,
+    "dev": -0.010664911023314563,
     "st": "known",
     "f": "PAM-01 (+gilinimas) + PAM-04…07 + SIE-06 + PER-01",
-    "known": "TK-111, TK-102"
+    "known": "TK-111"
    },
    {
     "k": "st-shell",
@@ -2191,33 +2191,33 @@
     "k": "fac1",
     "label": "Pastogės fasadas su frontonais",
     "unit": "m²",
-    "hand": 71.74,
-    "prog": 71.7,
-    "dev": -0.0005575689991635356,
+    "hand": 73.58,
+    "prog": 73.6,
+    "dev": 0.00027181299266099514,
     "st": "ok",
-    "f": "22 + 52,8 − 3,06",
+    "f": "išoriniu paviršiumi 22,88 + 53,76 − 3,06 (TK-102; mūras ašimis 22 + 52,8)",
     "known": ""
    },
    {
     "k": "fac0",
     "label": "1 a. fasadas",
     "unit": "m²",
-    "hand": 101.04,
-    "prog": 101,
-    "dev": -0.0003958828186857309,
+    "hand": 106,
+    "prog": 106,
+    "dev": 0,
     "st": "ok",
-    "f": "36 × 3,1 − 10,56",
+    "f": "išorinis perimetras 37,6 × 3,1 − 10,56 (TK-102; anksčiau ašimis 36 m)",
     "known": ""
    },
    {
     "k": "plinth",
     "label": "Cokolis",
     "unit": "m²",
-    "hand": 18,
-    "prog": 18,
+    "hand": 18.8,
+    "prog": 18.8,
     "dev": 0,
     "st": "ok",
-    "f": "36 × 0,5",
+    "f": "išorinis perimetras 37,6 × 0,5 (TK-102; anksčiau ašimis 36 m)",
     "known": ""
    },
    {
@@ -2240,7 +2240,7 @@
     "dev": 0.0014848883776823192,
     "st": "ok",
     "f": "3,74 × (2 × 1,30 × √2 + 5,0) – nuožulnos nuo vidinio sienos paviršiaus",
-    "known": "TK-253"
+    "known": ""
    },
    {
     "k": "ceil-cor",
@@ -2623,11 +2623,11 @@
     "k": "fac",
     "label": "Fasadas su frontonais",
     "unit": "m²",
-    "hand": 139.715169038105,
-    "prog": 139.7,
-    "dev": -0.0001085711609514866,
+    "hand": 144.435169038105,
+    "prog": 144.4,
+    "dev": -0.0002434935918945319,
     "st": "ok",
-    "f": "108,78 + 30,93",
+    "f": "išorinis perimetras 43,6 × 2,95 − 15,12 + frontonai 30,93 (TK-102; anksčiau ašimis 42 m)",
     "known": ""
    },
    {

@@ -40,17 +40,32 @@ const ONLY3D = (process.env.MC_3D || '').split(',').filter(Boolean);
         out.worst = Math.max(out.worst, d); out.n++;
         if (d > 0.01) out.bad.push(`${id}${tag} ${w.kind} ${w.key || w.roof}: Σ zonų ${sum.toFixed(3)} ≠ ${(w.gross - w.open).toFixed(3)}`);
       });
-      // nepriklausomas bendrasis plotas: išorinių sienų ilgis × aukštis (+ 0,5 m cokolio juosta pirmame aukšte) + frontonai
+      // nepriklausomas bendrasis plotas: išorinių sienų ilgis išoriniu paviršiumi × aukštis (+ 0,5 m cokolio juosta pirmame aukšte) + frontonai.
+      // TK-102 (TIKSLUMAS): išorinis perimetras = ašių kontūro perimetras + 2 · (t/2) · Σ tg(θ/2) (θ – posūkio kampas; kiemo kontūrui – minus)
+      const outerLen = (g) => {
+        const d = ((p.settings && p.settings.extWall) || 40) / 2;
+        return g.loops.reduce((S, Lp, k) => {
+          const hole = g.loops.some((M, j) => j !== k && G.absArea(M) > G.absArea(Lp) && G.inPoly(G.centroid(Lp), M));
+          const sg = Math.sign(Lp.reduce((a, q, i) => { const r = Lp[(i + 1) % Lp.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0)) || 1;
+          let T = 0;
+          Lp.forEach((q, i) => {
+            const a = Lp[(i + Lp.length - 1) % Lp.length], c = Lp[(i + 1) % Lp.length], u = [q[0] - a[0], q[1] - a[1]], v = [c[0] - q[0], c[1] - q[1]];
+            if (Math.hypot(...u) < 0.5 || Math.hypot(...v) < 0.5) return;
+            T += Math.tan((Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]) * sg) / 2);
+          });
+          return S + G.perimeter(Lp) + (hole ? -2 : 2) * d * T;
+        }, 0) / 100;
+      };
       const ground = N.groundLevels(p), AK = N.Attic && N.Attic.info(p);
       ground.forEach((li, k) => {
         if (AK && AK.li === li) return;
         const L = N.getLevel(p, li), h = (L.height + (k < ground.length - 1 ? L.slab : 25)) / 100;
         const g = N.levelGeom(p, li);
-        const len = g.walls.filter((w) => w.ext).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
+        const len = outerLen(g);
         const open = g.openings.filter((x) => x.wall && x.wall.ext).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
         const gross = len * h + (li === ground[0] ? len * 0.5 : 0) + Z.gables.filter((q) => q.li === li).reduce((s, q) => s + q.area, 0);
         const net = Z.walls.concat(Z.gables).filter((w) => w.li === li).reduce((s, w) => s + w.net, 0);
-        if (Math.abs(net - (gross - open)) > 0.01) out.bad.push(`${id}${tag} aukštas ${li}: zonos ${net.toFixed(3)} ≠ ${(gross - open).toFixed(3)} (ilgis × aukštis − angos)`);
+        if (Math.abs(net - (gross - open)) > 0.01) out.bad.push(`${id}${tag} aukštas ${li}: zonos ${net.toFixed(3)} ≠ ${(gross - open).toFixed(3)} (išorinis ilgis × aukštis − angos)`);
       });
       // sąmatos fasado apdailos eilutės (be šiltinimo) = zonų suma (apvalinama 0,1 m² eilutei)
       const lines = N.estimate(p).lines.filter((l) => l.stage === 'facade' && /^Fasadas: |^Cokolis/.test(l.name || '') || (l.stage === 'facade' && l.id === 'FAS-06'));

@@ -32,6 +32,8 @@ const hTop = (H + 25) / 100; // vienintelis (viršutinis) aukštas: aukštas + 2
 const tan35 = Math.tan((35 * Math.PI) / 180);
 const gables = 2 * ((9.4 / 2) * (9.4 / 2) * tan35); // 2 frontonų trikampiai, pagrindas – išorinis plotis 9,4 m
 const sieExt = extLen * hTop - extA;
+// TK-102: fasadas – išorinio paviršiaus perimetru 2 × (12,4 + 9,4) = 43,6 m (kaip l-istriza, du-aukstai-poslinkis, rusys; anksčiau – ašimis 42 m)
+const facExt = (extLen + 8 * EXT / 200) * hTop - extA;
 // TK-101: pertvaros – laisvu ilgiu tarp sienų paviršių (kaip l-istriza, du-aukstai-poslinkis, rusys; anksčiau čia – ašimis 9 + 12 + 4 + 4 + 2 = 31 m):
 // y = 500 kiaurai 0…1200 → 12 − 2 × 0,2 = 11,6; x = 600 kerta y = 500 (sankryža – kvadratas ilgesniajai) → 9 − 0,4 − 0,12 = 8,48;
 // x = 400 ir x = 800 (y 500…900) → 4 − 0,06 − 0,2 = 3,74; y = 700 (x 400…600) → 2 − 2 × 0,06 = 1,88
@@ -110,7 +112,7 @@ module.exports = {
     { k: 'lint', label: 'Sąramos', v: lintels, unit: 'm', get: ln('SIE-07'), f: 'Σ (plotis + 0,5)' },
     { k: 'pam', label: 'Juostiniai pamatai', v: extLen, unit: 'm', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult===1).reduce((s,l)=>s+l.qty,0)`, f: 'perimetras ašimis' },
     { k: 'roof', label: 'Stogo šlaitų plotas', v: roofA, unit: 'm²', get: ln('STD-01'), f: '13,4 × 10,4 / cos 35°' },
-    { k: 'fac', label: 'Fasadas su frontonais', v: sieExt + gables, unit: 'm²', get: ln('FAS-01'), f: '108,78 + 30,93' },
+    { k: 'fac', label: 'Fasadas su frontonais', v: facExt + gables, unit: 'm²', get: ln('FAS-01'), f: 'išorinis perimetras 43,6 × 2,95 − 15,12 + frontonai 30,93 (TK-102; anksčiau ašimis 42 m)' },
     { k: 'win', label: 'Langų plotas', v: winA, unit: 'm²', get: ln('LAN-06'), f: 'Σ 6 langų' },
     { k: 'sill', label: 'Vidinės palangės', v: sills, unit: 'm', get: ln('LAN-07'), f: 'Σ langų pločių' },
     { k: 'dint', label: 'Vidaus durys', v: 6, unit: 'vnt', get: ln('DUR-04'), f: '6 vnt.' },

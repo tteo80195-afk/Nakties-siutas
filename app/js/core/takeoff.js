@@ -107,7 +107,7 @@
   }
 
   function found(p, X) {
-    const { ground, basements, geo, bldg, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd, onBasement } = X;
+    const { G, ground, basements, geo, bldg, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd, onBasement } = X;
     const { out, add } = collector();
     if (ground.length) {
       const fEl = [{ k: 'walls', li: g0, ext: true }, { k: 'walls', li: g0, bear: true }];
@@ -129,7 +129,9 @@
       const lE = [{ k: 'level', li: i }], wE = [{ k: 'walls', li: i, ext: true }], hh = (L.height + L.slab) / 100;
       add('found', 'PAM-04', +(a * ((L.height + L.slab + 40) / 100)).toFixed(1), { level: i, b: B(`rūsio plotas ${nf(a)} m² × gylis (aukštas + perdanga + 0,4 m pagrindas) ${nf((L.height + L.slab + 40) / 100)} m`, lE) });
       add('found', 'PAM-05', +(per * hh).toFixed(1), { level: i, b: B(`rūsio perimetras ${nf(per)} m × aukštis ${nf(hh)} m`, wE) });
-      add('found', 'PAM-06', +(per * hh).toFixed(1), { level: i, b: B(`rūsio perimetras ${nf(per)} m × aukštis ${nf(hh)} m`, wE) });
+      // TK-102 (TIKSLUMAS): hidroizoliacija – išoriniame rūsio sienų paviršiuje (kampuose iki paviršių sankirtos), ne ašimis
+      const perO = C.facade && C.facade.faceSpan ? geo[i].walls.filter((w) => bldg(w) && w.ext).reduce((s, w) => { const f = C.facade.faceSpan(p, i, w); return s + (f ? Math.max(0, f.s1 - f.s0) : G.dist(w.a, w.b)); }, 0) / 100 : per;
+      add('found', 'PAM-06', +(perO * hh).toFixed(1), { level: i, b: B(`rūsio išorinis perimetras (išorinis sienų paviršius) ${nf(perO)} m × aukštis ${nf(hh)} m`, wE) });
       add('found', 'PAM-07', +a.toFixed(1), { level: i, b: B(`rūsio grindų plokštė = rūsio plotas ${nf(a)} m²`, lE) });
       add('found', 'SIE-06', +Math.max(0, intLen(i) * (L.height / 100) - openArea(i, false)).toFixed(1), { name: 'Rūsio vidinės sienos', level: i, b: B(`vidinių sienų laisvas ilgis (tarp sienų paviršių) ${nf(intLen(i))} m × aukštis ${nf(L.height / 100)} m − angos ${nf(openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
     });
