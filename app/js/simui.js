@@ -11,7 +11,7 @@
   const esc = (s) => (N.esc ? N.esc(String(s)) : String(s));
   const T = (v) => N.fmtT(v);
   const fmtD = (d) => new Date(d).toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' });
-  const fmtM = (d) => new Date(d).toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'short' });
+  const fmtM = (d) => { const x = new Date(d); return `${x.getFullYear()} ${S.MONTHS[x.getMonth()]} ${x.getDate()} d.`; };
   const orig = {};
   ['panelBuild', 'simStart', 'simInfo', 'tick', 'simEvents_', 'simPatch', 'applyStage'].forEach((k) => { orig[k] = A[k]; });
   const on = () => !!(N.SCHEDULE_DATA && S.prepare);

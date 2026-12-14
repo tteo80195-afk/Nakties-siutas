@@ -110,6 +110,8 @@
     });
     return best;
   }
+  /** virtuvės planuotojo modulio rūšis (kitchen.js: km-* daiktai su km) arba null */
+  const kmOf = (it) => (/^km-/.test(it.cat) && (it.km || (N.ITEMS[it.cat] || {}).km)) || null;
   function itemBack(it) {
     const dm = N.itemDims(it);
     const a = ((it.rot || 0) * Math.PI) / 180;
@@ -789,6 +791,36 @@
           if (!hob) { hob = true; add({ t: 'ded', key: 'hob', z: 50, level: li, x: r1(it.x + 30), y: r1(it.y), ang: 0, room: r.id, floor: true }); }
         });
         its.filter((i) => i.cat === 'fridge').forEach((it) => sock(itemBack(it).p, { n: 1, grp: 'kitchen' }));
+        /* virtuvės planuotojo moduliai (kitchen.js, km-*): galios išvadai prie prietaisų, rozetės virš stalviršio */
+        const kms = its.filter((i) => kmOf(i));
+        if (kms.length) {
+          const isl = (it) => it.kr === 'i';
+          const at = (it, f = 0) => { const b = itemBack(it); return add2(b.p, mulv(b.dir, f * b.dm.w)); };
+          const kded = (it, key, o, f) => (isl(it) ? atNearest(R, [it.x, it.y], Object.assign({ t: 'ded', key, z: 30 }, o), -1e9) : ded(R, at(it, f), key, o));
+          kms.forEach((it) => {
+            const k = kmOf(it), sub = (N.ITEMS[it.cat] || {}).sub;
+            if (k === 'hob') { hob = true; kded(it, 'hob', { z: 50 }); if (sub === 'oven') kded(it, 'oven', { z: 50 }, -0.3); }
+            else if (k === 'dish') kded(it, 'dw', { z: 30 });
+            else if (k === 'tall' && sub === 'oven') { kded(it, 'oven', { z: 50 }); sock(at(it), { n: 1, z: 200, grp: 'kitchen', lab: 'MB' }, 120); }
+            else if (k === 'tall' && sub === 'fridge') sock(at(it), { n: 1, z: 200, grp: 'kitchen', lab: 'ŠD' }, 120);
+            else if (k === 'hood' && isl(it)) S.push(add({ t: 'socket', n: 1, z: 230, grp: 'kitchen', lab: 'GT', level: li, x: r1(it.x), y: r1(it.y), ang: 0, room: r.id, floor: true }));
+            else if (k === 'hood') sock(at(it), { n: 1, z: 200, grp: 'kitchen', lab: 'GT' }, 120);
+          });
+          // rozetės virš stalviršio (z 110): kas ~1 m palei sieninę eilę, ne arčiau kaip 30 cm nuo plautuvės ir kaitlentės ašies
+          const wet = kms.filter((it) => ['sink', 'hob'].includes(kmOf(it))).map((it) => at(it));
+          const top = [];
+          kms.filter((it) => !isl(it) && ['base', 'drawer', 'corner', 'dish'].includes(kmOf(it))).forEach((it) => {
+            const b = itemBack(it);
+            [-0.25, 0.25].forEach((f) => {
+              const q = add2(b.p, mulv(b.dir, f * b.dm.w));
+              if (wet.some((w) => G.dist(w, q) < 30) || top.some((x) => G.dist(x, q) < 100)) return;
+              top.push(q);
+              sock(q, { z: 110, grp: 'kitchen' });
+            });
+          });
+          const ii = kms.filter(isl);
+          if (ii.length) S.push(add({ t: 'socket', n: 2, z: 30, grp: 'kitchen', level: li, x: r1(ii.reduce((a, it) => a + it.x, 0) / ii.length), y: r1(ii.reduce((a, it) => a + it.y, 0) / ii.length), ang: 0, room: r.id, floor: true }));
+        }
         if (type === 'kitchen' && !hob) {
           const e = edges.slice().sort((a, b) => b.len - a.len)[0];
           const fs = freeSpots(e, ops, null, 40);
@@ -802,7 +834,7 @@
         }
         its.forEach((it) => {
           const c = N.ITEMS[it.cat];
-          if (!c || ['kit-base', 'kit-base-low', 'kit-tall', 'kit-island', 'fridge', 'socket', 'switch'].includes(it.cat)) return;
+          if (!c || c.km || ['kit-base', 'kit-base-low', 'kit-tall', 'kit-island', 'fridge', 'socket', 'switch'].includes(it.cat)) return;
           const b = itemBack(it);
           if (it.cat === 'washer') return ded(R, b.p, 'washer', { z: 110 });
           if (it.cat === 'dryer') return ded(R, b.p, 'dryer', { z: 110 });
@@ -1167,7 +1199,13 @@
       });
       const kb = R.its.filter((i) => i.cat === 'kit-base' || i.cat === 'kit-base-low').sort((a, b) => (a.fx === 'hob' || a.fx === 'none') - (b.fx === 'hob' || b.fx === 'none') || N.itemDims(b).w - N.itemDims(a).w)[0]; // plautuvė – ant „sink“ dalies (fx)
       const isl = R.its.find((i) => i.cat === 'kit-island');
-      if (kb) {
+      const kmS = R.its.filter((i) => kmOf(i) === 'sink'), kmD = R.its.filter((i) => kmOf(i) === 'dish');
+      if (kmS.length || kmD.length) {
+        // virtuvės planuotojo moduliai: plautuvė ir indaplovė – prie modulio galinės sienelės (sala – modulio centre)
+        const kpt = (it) => (it.kr === 'i' ? [it.x, it.y] : add2(itemBack(it).p, mulv(G.rot([0, 1], ((it.rot || 0) * Math.PI) / 180), 6)));
+        kmS.forEach((it) => F(R, 'ksink', kpt(it)));
+        kmD.forEach((it) => F(R, 'dw', kpt(it)));
+      } else if (kb) {
         const b = itemBack(kb);
         F(R, 'ksink', add2(b.p, mulv(b.dir, -0.12 * b.dm.w)));
         F(R, 'dw', add2(b.p, mulv(b.dir, -0.3 * b.dm.w)));
@@ -1463,8 +1501,8 @@
         row.desE = r5(Math.max(row.reqE, EXT[R.type]));
       }
       // virtuvė svetainėje (virtuvės niša): papildomas šalinimas virtuvės zonoje
-      if (row.t === 'sup' && R.type !== 'kitchen' && R.its.some((i) => /^kit-/.test(i.cat))) {
-        const kit = R.its.filter((i) => /^kit-/.test(i.cat)).sort((a, b) => N.itemDims(b).w - N.itemDims(a).w)[0];
+      if (row.t === 'sup' && R.type !== 'kitchen' && R.its.some((i) => /^(kit|km)-/.test(i.cat))) {
+        const kit = R.its.filter((i) => /^(kit|km)-/.test(i.cat)).sort((a, b) => N.itemDims(b).w - N.itemDims(a).w)[0];
         let kp = lerp(R.lp, [kit.x, kit.y], 0.7);
         if (!G.inPoly(kp, R.r.pts)) kp = R.lp;
         row.reqE = VN.ext.niche;
@@ -1599,7 +1637,7 @@
         const win = R.ops.filter((x) => x.o.kind === 'window').sort((a, b) => b.o.w - a.o.w)[0];
         if (win) pos = lerp(R.lp, ePt(win.e, win.s, 60), 0.55);
       } else {
-        const wet = R.its.find((i) => ['toilet', 'shower', 'shower-sq', 'bathtub', 'kit-base', 'kit-base-low', 'washer'].includes(i.cat));
+        const wet = R.its.find((i) => ['toilet', 'shower', 'shower-sq', 'bathtub', 'kit-base', 'kit-base-low', 'washer'].includes(i.cat) || kmOf(i) === 'sink');
         if (wet) pos = lerp(R.lp, [wet.x, wet.y], R.type === 'kitchen' ? 0.35 : 0.55);
       }
       if (!G.inPoly(pos, R.r.pts)) pos = R.lp;
@@ -3503,7 +3541,15 @@
           const u = G.dist(nb, e) > 0.1 ? [(nb[0] - e[0]) / G.dist(nb, e), (nb[1] - e[1]) / G.dist(nb, e)] : [1, 0];
           const n = [-u[1], u[0]], side = ((e[0] - c[0]) * n[0] + (e[1] - c[1]) * n[1]) >= 0 ? 1 : -1;
           const along = (e[0] - c[0]) * n[0] + (e[1] - c[1]) * n[1];
-          const sh = side * need - along;
+          let sh = side * need - along;
+          // keli stovai greta (šaltas ir karštas vanduo): mažiausias poslinkis, kuriuo mazgas atsitraukia nuo visų
+          const rMax = Math.max(...g.map((x) => x.P.r));
+          const zHit = pV.filter((q) => q._z[0] < P0.z + P0.r + MZ.clear && q._z[1] > P0.z - P0.r - MZ.clear && G.dist([q.a[0], q.a[1]], e) < 80);
+          const clearAt = (v) => { const q2 = [e[0] + n[0] * v, e[1] + n[1] * v]; return zHit.every((q) => G.dist([q.a[0], q.a[1]], q2) >= rMax + q.r + MZ.clear + 1.5); };
+          if (zHit.length > 1 && !clearAt(sh)) {
+            const b1 = sh, b2 = -side * need - along;
+            for (let v = 1; v <= 80; v++) { if (clearAt(b1 + side * v)) { sh = b1 + side * v; break; } if (clearAt(b2 - side * (v - 1))) { sh = b2 - side * (v - 1); break; } }
+          }
           const e2 = [e[0] + n[0] * sh, e[1] + n[1] * sh];
           g.forEach(({ P, k }) => {
             const pts = P.pts.map((v) => v.slice());
@@ -4155,7 +4201,7 @@
     }));
     // virtuvės darbo zona
     levels.forEach((li) => indoor(p, li).forEach((r) => {
-      const kit = p.items.some((it) => it.level === li && /^kit-base/.test(it.cat) && G.inPoly([it.x, it.y], r.pts));
+      const kit = p.items.some((it) => it.level === li && (/^kit-base/.test(it.cat) || ['sink', 'base', 'drawer'].includes(kmOf(it))) && G.inPoly([it.x, it.y], r.pts));
       if (!kit) return;
       const n = E.filter((q) => q.room === r.id && q.t === 'socket' && (q.z || 0) >= 90).reduce((s2, q) => s2 + (q.n || 1), 0);
       if (n < 4) out.push({ lvl: 'warn', msg: `${rn(r)}: virš stalviršio tik ${n} ${pl(n, 'lizdas', 'lizdai', 'lizdų')} (rekomenduojama ≥ 4).` });

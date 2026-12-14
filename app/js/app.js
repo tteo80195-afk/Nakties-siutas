@@ -147,6 +147,7 @@
     restore(s) {
       const sim = this.p.sim;
       this.p = N.normalize(Object.assign(s, { sim, id: this.p.id }));
+      { const { _rev, updated, sim: _s, ...rest } = this.p; this.hist.last = JSON.stringify(rest); } // istorijos „dabartinė“ būsena = atkurta (po normalize), kitaip tuščias commit įrašytų fantominį žingsnį
       this.sel = null;
       // SCN-10: atšaukus aukšto pridėjimą (ar pakartojus jo trynimą) rodomas aukštas gali išnykti – pereinama į artimiausią esamą
       if (!this.p.levels.some((l) => l.idx === this.level)) {
@@ -1516,10 +1517,10 @@
         <div class="bomw"><table class="bom"><tbody>${rows}</tbody></table></div>
         <div class="row"><button class="btn pri" value="xlsx">Atsisiųsti Excel (.xlsx)</button><button class="btn" value="csv">CSV</button><button class="btn" value="no">Uždaryti</button></div>`, (v) => { if (v === 'csv') this.csv(); if (v === 'xlsx' && N.XLSX) N.XLSX.export(this); });
     },
-    async pdf() {
-      const opts = N.pdfDialog ? await N.pdfDialog(this) : null;
-      if (N.pdfDialog && !opts) return;
-      this.toast('Ruošiamas PDF…');
+    async pdf(pre) {
+      const opts = pre || (N.pdfDialog ? await N.pdfDialog(this) : null); // pre – iš meniu be dialogo (pvz. PP paketas)
+      if (!pre && N.pdfDialog && !opts) return;
+      this.toast(opts && opts.kind === 'pp' ? 'Ruošiamas statybos leidimo paketas (PP)…' : 'Ruošiamas PDF…');
       try {
         const blob = await N.exportPDF(this.p, this.v3, opts);
         const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
@@ -1580,6 +1581,7 @@
         if (m === 'dup') { const c = N.clone(this.p); c.id = N.uid('p'); c.name += ' (kopija)'; c.sim = null; this.setProject(c, true); this.toast('Sukurta projekto kopija.'); }
         if (m === 'trace') $('#file').click();
         if (m === 'pdf') this.pdf();
+        if (m === 'pp') this.pdf({ kind: 'pp' }); // statybos leidimo paketas pagal STR 1.04.04 8 priedą (pdf-pp.js)
         if ((m === 'glb' || m === 'obj') && N.Model3D) N.Model3D.export(this, m);
         if (m === 'viewer3d' && N.Viewer3D) N.Viewer3D.export(this); // vienas HTML failas su 3D peržiūra be interneto (viewer3d.js)
         if (m === 'ifc' && N.IFC) N.IFC.export(this);

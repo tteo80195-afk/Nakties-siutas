@@ -666,8 +666,10 @@
         setF(2.6, false, INK); T(doc.splitTextToSize(clean(t(a.name)), 102)[0], x + 14, y);
         setF(2.6, true, COL[a.st]); T(t(a.st), x + 118, y);
         const rf = a.ref.length ? (a.ref.length > 3 ? a.ref[0] + '…' + a.ref[a.ref.length - 1] : a.ref.join(', ')) : '';
-        setF(2.4, false, MUT); T(doc.splitTextToSize(clean([rf, a.why ? t(a.why) : ''].filter(Boolean).join(' – ')), 54)[0] || '', x + 136, y);
-        doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.line(x, y + 2, x + 190, y + 2); y += 6.4;
+        setF(2.4, false, MUT); T(rf || '—', x + 136, y);
+        if (a.why) { setF(2.2, false, MUT); doc.splitTextToSize(clean(t(a.why)), 54).slice(0, 2).forEach((ln, i) => T(ln, x + 136, y + 3.2 + i * 2.9)); }
+        const base = a.why ? (doc.splitTextToSize(clean(t(a.why)), 54).length > 1 ? 6.1 : 3.2) : 0;
+        doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.line(x, y + base + 1.8, x + 190, y + base + 1.8); y += base + 6.2;
       });
       y += 2; setF(2.4, false, MUT);
       T(t('Yra – sugeneruota iš modelio; dalinai – sugeneruota, bet reikia architekto duomenų; trūksta – pridedama atskirai. Visa – patikrinti.'), x, y);

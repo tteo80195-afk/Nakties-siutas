@@ -37,6 +37,9 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
   await pg.goto(`http://localhost:${PORT}/`);
   await pg.evaluate(() => localStorage.clear());
   await pg.reload(); await pg.waitForTimeout(1500);
+  // meniu „Statybos leidimo paketas (PP)“ ir PDF lango mygtukas
+  const menuOk = await pg.evaluate(() => { const m = document.querySelector('#menu [data-m="pp"]'); return !!m && /Statybos leidimo paketas \(PP\)/.test(m.textContent); });
+  console.log((menuOk ? 'OK  ' : 'FAIL') + ' meniu punktas „Statybos leidimo paketas (PP)“');
   const R = [];
   let shotsDone = false;
   for (const [id, reg] of CASES) {
@@ -88,11 +91,16 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
       const ok = pgInfo && /Stadija/.test(tx) && /\bPP\b/.test(tx) && tx.includes(pgInfo.num) && /Projekto vadovas \(PV\)/.test(tx) && /Mastelis/.test(tx) && /Laida 0/.test(tx);
       if (!ok) noStamp.push(i);
     }
+    // 8 priedo kontrolinis sąrašas: visi punktai su būsena, nuorodos – į esamus lapus, sąrašas žiniaraštyje
+    const nums = new Set(L.pages.map((x) => x.num));
+    const listTxt = nd(pdftext(f, L.pages.find((x) => x.kind === 'list').page, L.pages.find((x) => x.kind === 'list').page));
+    const annexBad = (L.annex || []).filter((a) => !['yra', 'dalinai', 'trūksta'].includes(a.st) || (a.st !== 'trūksta' && !a.ref.length) || a.ref.some((n) => !nums.has(n)) || !listTxt.includes(nd(a.name).slice(0, 24)));
+    const annexOk = (L.annex || []).length >= 14 && !annexBad.length && listTxt.includes(nd('8 priedo kontrolinis sąrašas'));
     const all = pdftext(f, 1, pages);
     const check = (all.match(/patikrinti/g) || []).length;
-    const pass = compOk && !tepDiff.length && !tepMissing.length && !regMissing.length && noneOk && !noStamp.length;
-    R.push({ id, regCfg: reg, pages, size, expect, kinds: L.pages.map((x) => x.num + ' ' + x.title + (x.scale ? ' (1:' + x.scale + ')' : '')), compOk, tep: r.tep, tepDiff, tepMissing, regN: r.reg.length, reg: r.reg, regMissing, noStamp, check, ms, pass, shots: L.shots });
-    console.log(`${pass ? 'OK  ' : 'FAIL'} ${id}: ${pages} psl. (laukta ${expect}), TEP skirtumų ${tepDiff.length}, TEP nėra tekste ${tepMissing.length}, radinių ${r.reg.length} (trūksta ${regMissing.length}), be spaudo ${noStamp.length}, „patikrinti“ ×${check}, ${(ms / 1000).toFixed(1)} s`);
+    const pass = compOk && !tepDiff.length && !tepMissing.length && !regMissing.length && noneOk && !noStamp.length && annexOk && menuOk;
+    R.push({ id, regCfg: reg, pages, size, expect, kinds: L.pages.map((x) => x.num + ' ' + x.title + (x.scale ? ' (1:' + x.scale + ')' : '')), compOk, tep: r.tep, tepDiff, tepMissing, regN: r.reg.length, reg: r.reg, regMissing, noStamp, check, ms, pass, shots: L.shots, annex: L.annex || [], annexOk, annexBad });
+    console.log(`${pass ? 'OK  ' : 'FAIL'} ${id}: ${pages} psl. (laukta ${expect}), TEP skirtumų ${tepDiff.length}, TEP nėra tekste ${tepMissing.length}, radinių ${r.reg.length} (trūksta ${regMissing.length}), be spaudo ${noStamp.length}, 8 priedas ${annexOk ? 'OK' : 'NE (' + annexBad.map((a) => a.name).join('; ') + ')'}, „patikrinti“ ×${check}, ${(ms / 1000).toFixed(1)} s`);
     if (!shotsDone) {
       shotsDone = true;
       // visų lapų miniatiūros ir pagrindiniai lapai
@@ -121,10 +129,10 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
   const md = [`# „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra`, '',
     `Sugeneruota: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · \`node tests/pp-paketas.js\` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).`, '',
     `**Rezultatas: ${pass}/${R.length} šablonų be klaidų${errs.length ? `, konsolės klaidų ${errs.length}` : ', konsolės klaidų 0'}.**`, '',
-    'PP paketas – atskiras PDF (meniu „Projektas“ → „Atsisiųsti PDF“ → „Projektiniai pasiūlymai (PP)“). Visi lapai A3 gulsti; kiekviename – tas pats spaudas kaip brėžiniuose su stadija **PP**, laida 0, lapo žymeniu (PP-BD, PP-AR, PP-SP, PP-A) ir **tuščiu projekto vadovo langeliu** – programa už architektą nepasirašo. Tituliniame lape PV ir architekto laukai tušti, o didelis įspėjimas sako: „Tai projektinių pasiūlymų juodraštis. Jį turi peržiūrėti ir pasirašyti atestuotas projekto vadovas.“', '',
+    'PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba „Atsisiųsti PDF“ → „Statybos leidimo paketas (PP)“). Visi lapai A3 gulsti; kiekviename – tas pats spaudas kaip brėžiniuose su stadija **PP**, laida 0, lapo žymeniu (PP-BD, PP-AR, PP-SP, PP-A) ir **tuščiu projekto vadovo langeliu** – programa už architektą nepasirašo. Tituliniame lape PV ir architekto laukai tušti, o didelis įspėjimas sako: „Tai projektinių pasiūlymų juodraštis. Jį turi peržiūrėti ir pasirašyti atestuotas projekto vadovas.“', '',
     '## Rezultatai', '',
-    '| Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | „patikrinti“ | Laikas |', '|---|---|---|---|---|---|---|---|---|---|',
-    ...R.map((x) => `| ${x.id} | ${x.regCfg ? Object.entries(x.regCfg).map(([k, v]) => k + ' ' + v).join(', ') : '—'} | ${x.pages} (laukta ${x.expect}) | ${x.compOk ? 'OK' : '**NE**'} | ${x.tepDiff.length ? '**' + x.tepDiff.length + ' skirt.**' : '0 skirtumų'} | ${x.tepMissing.length ? '**trūksta ' + x.tepMissing.length + '**' : 'visi ' + x.tep.length} | ${x.regN ? x.regN - x.regMissing.length + '/' + x.regN : '0 (įrašyta „pažeidimų nenustatyta“)'} | ${x.noStamp.length ? '**be spaudo: ' + x.noStamp.join(', ') + '**' : x.pages + '/' + x.pages} | ${x.check} | ${(x.ms / 1000).toFixed(0)} s |`), '',
+    '| Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | 8 priedo sąrašas | „patikrinti“ | Laikas |', '|---|---|---|---|---|---|---|---|---|---|---|',
+    ...R.map((x) => `| ${x.id} | ${x.regCfg ? Object.entries(x.regCfg).map(([k, v]) => k + ' ' + v).join(', ') : '—'} | ${x.pages} (laukta ${x.expect}) | ${x.compOk ? 'OK' : '**NE**'} | ${x.tepDiff.length ? '**' + x.tepDiff.length + ' skirt.**' : '0 skirtumų'} | ${x.tepMissing.length ? '**trūksta ' + x.tepMissing.length + '**' : 'visi ' + x.tep.length} | ${x.regN ? x.regN - x.regMissing.length + '/' + x.regN : '0 (įrašyta „pažeidimų nenustatyta“)'} | ${x.noStamp.length ? '**be spaudo: ' + x.noStamp.join(', ') + '**' : x.pages + '/' + x.pages} | ${x.annexOk ? x.annex.length + ' punktų OK' : '**NE**'} | ${x.check} | ${(x.ms / 1000).toFixed(0)} s |`), '',
     `## Lapų sudėtis (${r0.id})`, '', ...r0.kinds.map((k) => '- ' + k), '',
     `## Bendrieji statinio rodikliai (${r0.id}): PDF vs N.Norms`, '',
     '| Rodiklis | PDF | N.Norms (perskaičiuota) | Šaltinis |', '|---|---|---|---|',
@@ -132,6 +140,10 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     'Eilutės „calc“ (išorinis tūris, požeminiai aukštai, butų skaičius) – PP modulio įverčiai, N.Norms jų neskaičiuoja; tūris pažymėtas „apytiksliai … (patikrinti)“.', '',
     '## Reglamento radiniai aiškinamajame rašte', '',
     ...R.flatMap((x) => [`**${x.id}**: ` + (x.regN ? '' : 'radinių nėra – rašte „Reglamento ir atstumų pažeidimų nenustatyta.“'), ...x.reg.map((f) => `- ${f.sev}: ${f.title} – ${f.text}${x.regMissing.includes(f) ? ' **(NĖRA PDF)**' : ''}`), '']),
+    `## 8 priedo kontrolinis sąrašas (${r0.id}; toks pat lapuose PP-BD-02)`, '',
+    'Būsena: **yra** – sugeneruota iš modelio; **dalinai** – sugeneruota, bet reikia architekto duomenų; **trūksta** – pridedama atskirai. Punktų redakcija – patikrinti.', '',
+    '| Punktas | Sudėtis | Būsena | Lapai | Pastaba |', '|---|---|---|---|---|',
+    ...r0.annex.map((a) => `| ${a.pt} | ${a.name} | ${a.st === 'yra' ? a.st : '**' + a.st + '**'} | ${a.ref.join(', ') || '—'} | ${a.why || ''} |`), '',
     '## Sudėtis pagal STR 1.04.04:2017 8 priedą (patikrinti)', '',
     '- 2.1 Bendroji dalis: titulinis lapas (PP-BD-01), dokumentų sudėties žiniaraštis (PP-BD-02), bendrieji statinio rodikliai pagal 5 priedą (PP-BD-03), aiškinamasis raštas (PP-AR-xx; skyriai: bendrieji duomenys, sklypas ir reglamentas, architektūra, konstrukcijos, inžinerija, energinis naudingumas, gaisrinė sauga, prieinamumas, visuomenės sveikata, sklypo sutvarkymas, ką dar turi atlikti architektas). Punktų 2.1.3.1–14 numeracija – **patikrinti**.',
     '- 2.2 Sklypas: sklypo planas M 1:500 (didesniam – 1:1000) su ribomis ir taškų numeriais, šiaurės rodykle, atstumais nuo labiausiai išsikišusių sienų iki kiekvienos ribos, statybos linija, dangomis, želdiniais, automobilių vietomis (P), žemės paviršiaus žymėmis ir ±0,000, gatvės puse, užstatymo rodiklių lentele. Vertikalusis ir sutvarkymo planai sujungti su sklypo planu (8 priedo 4 p. – mažiems projektams, **patikrinti**). Situacijos schema (M 1:1000–1:20 000) **negeneruojama** – žiniaraštyje „trūksta“.',

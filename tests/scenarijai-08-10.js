@@ -89,7 +89,13 @@ async function scn10(b) {
   await H.click('#start [data-act="newblank"]');
   await pg.waitForTimeout(600);
   await H.fitView(-100, -100, 1500, 1300);
-  const sig = async () => { await pg.waitForTimeout(260); return pg.evaluate(SIG_FN); };
+  // 3D sceną perstato atidėtai (120 ms) ir dalį modelių įkelia asinchroniškai – laukiama, kol scena nusistovi
+  const sig = async () => {
+    await pg.waitForTimeout(260);
+    let s = await pg.evaluate(SIG_FN);
+    for (let i = 0; i < 6; i++) { await pg.waitForTimeout(250); const s2 = await pg.evaluate(SIG_FN); if (s2.d3 && s.d3 && s2.d3.meshes === s.d3.meshes && s2.d3.bb === s.d3.bb) return s2; s = s2; }
+    return s;
+  };
   const S = [await sig()];
   const steps = [];
   const step = async (name, fn) => {

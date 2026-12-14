@@ -1,20 +1,20 @@
 # „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra
 
-Sugeneruota: 2026-12-14 01:11 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
+Sugeneruota: 2026-12-14 01:38 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
 
 **Rezultatas: 5/5 šablonų be klaidų, konsolės klaidų 0.**
 
-PP paketas – atskiras PDF (meniu „Projektas“ → „Atsisiųsti PDF“ → „Projektiniai pasiūlymai (PP)“). Visi lapai A3 gulsti; kiekviename – tas pats spaudas kaip brėžiniuose su stadija **PP**, laida 0, lapo žymeniu (PP-BD, PP-AR, PP-SP, PP-A) ir **tuščiu projekto vadovo langeliu** – programa už architektą nepasirašo. Tituliniame lape PV ir architekto laukai tušti, o didelis įspėjimas sako: „Tai projektinių pasiūlymų juodraštis. Jį turi peržiūrėti ir pasirašyti atestuotas projekto vadovas.“
+PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba „Atsisiųsti PDF“ → „Statybos leidimo paketas (PP)“). Visi lapai A3 gulsti; kiekviename – tas pats spaudas kaip brėžiniuose su stadija **PP**, laida 0, lapo žymeniu (PP-BD, PP-AR, PP-SP, PP-A) ir **tuščiu projekto vadovo langeliu** – programa už architektą nepasirašo. Tituliniame lape PV ir architekto laukai tušti, o didelis įspėjimas sako: „Tai projektinių pasiūlymų juodraštis. Jį turi peržiūrėti ir pasirašyti atestuotas projekto vadovas.“
 
 ## Rezultatai
 
-| Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | „patikrinti“ | Laikas |
-|---|---|---|---|---|---|---|---|---|---|
-| seimos-100 | cover 10, hRidge 5 | 17 (laukta 17) | OK | 0 skirtumų | visi 18 | 2/2 | 17/17 | 23 | 22 s |
-| su-garazu-120 | dist 12, green 85, line 20 | 18 (laukta 18) | OK | 0 skirtumų | visi 18 | 5/5 | 18/18 | 24 | 17 s |
-| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 3/3 | 19/19 | 24 | 17 s |
-| mansarda-130 | — | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 1/1 | 19/19 | 24 | 17 s |
-| su-rusiu | hEave 2.5 | 18 (laukta 18) | OK | 0 skirtumų | visi 18 | 1/1 | 18/18 | 23 | 15 s |
+| Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | 8 priedo sąrašas | „patikrinti“ | Laikas |
+|---|---|---|---|---|---|---|---|---|---|---|
+| seimos-100 | cover 10, hRidge 5 | 17 (laukta 17) | OK | 0 skirtumų | visi 18 | 2/2 | 17/17 | 14 punktų OK | 24 | 37 s |
+| su-garazu-120 | dist 12, green 85, line 20 | 18 (laukta 18) | OK | 0 skirtumų | visi 18 | 5/5 | 18/18 | 14 punktų OK | 25 | 24 s |
+| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 3/3 | 19/19 | 14 punktų OK | 25 | 28 s |
+| mansarda-130 | — | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 1/1 | 19/19 | 14 punktų OK | 25 | 25 s |
+| su-rusiu | hEave 2.5 | 18 (laukta 18) | OK | 0 skirtumų | visi 18 | 1/1 | 18/18 | 14 punktų OK | 24 | 23 s |
 
 ## Lapų sudėtis (seimos-100)
 
@@ -57,7 +57,7 @@ PP paketas – atskiras PDF (meniu „Projektas“ → „Atsisiųsti PDF“ →
 | Pastato aukštis (iki kraigo nuo žemiausios žemės) | 6,64 | 6.6446 | siteReg.ridge |
 | Aukštis iki karnizo | 3,41 | 3.4114 | siteReg.eave |
 | Butų skaičius | 1 | — (PP įvertis) | calc |
-| Energinio naudingumo klasė (projektinė) | A+ | A+ | energy.cls |
+| Energinio naudingumo klasė (projektinė) | A++ | A++ | energy.cls |
 
 Eilutės „calc“ (išorinis tūris, požeminiai aukštai, butų skaičius) – PP modulio įverčiai, N.Norms jų neskaičiuoja; tūris pažymėtas „apytiksliai … (patikrinti)“.
 
@@ -84,6 +84,27 @@ Eilutės „calc“ (išorinis tūris, požeminiai aukštai, butų skaičius) �
 
 **su-rusiu**: 
 - klaida: Viršytas karnizo aukštis – Karnizo aukštis ~3,42 m, o reglamentas leidžia ne daugiau kaip 2,5 m.
+
+## 8 priedo kontrolinis sąrašas (seimos-100; toks pat lapuose PP-BD-02)
+
+Būsena: **yra** – sugeneruota iš modelio; **dalinai** – sugeneruota, bet reikia architekto duomenų; **trūksta** – pridedama atskirai. Punktų redakcija – patikrinti.
+
+| Punktas | Sudėtis | Būsena | Lapai | Pastaba |
+|---|---|---|---|---|
+| 2.1 | Dokumentų sudėties žiniaraštis | yra | PP-BD-02 |  |
+| 2.1 | Bendrieji statinio rodikliai (TEP) | yra | PP-BD-03 |  |
+| 2.1.3 | Aiškinamasis raštas (2.1.3.1–14) | **dalinai** | PP-AR-01 | punktų numeracija ir dalis duomenų – patikrinti |
+| 2.2 | Situacijos schema M 1:1000–1:20 000 | **trūksta** | — | architektas (REGIA / Geoportal) |
+| 2.2 | Sklypo planas M 1:500–1:1000: ribos, šiaurė, atstumai, P, tvoros | **dalinai** | PP-SP-01 | koordinatės – iš topografinės nuotraukos |
+| 2.2 | Vertikalusis planas M 1:200–1:1000 | **dalinai** | PP-SP-01 | žemės žymės sklypo plane (4 p. sujungimas) |
+| 2.2 | Sklypo sutvarkymo (želdinimo) planas M 1:200–1:500 | **dalinai** | PP-SP-01 | dangos ir želdiniai sklypo plane (4 p.) |
+| 2.2 | Gaisrinių automobilių privažiavimas, hidrantai | **dalinai** | PP-AR-01 | tik tekstas – hidrantai pagal tinklų planą |
+| 2.2 | Lietaus vandens tvarkymo principai | **dalinai** | PP-AR-01 | tik tekstas |
+| 2.3 | Aukštų planai M 1:100–1:200, eksplikacija, pjūvių žymos | **dalinai** | PP-A-01 | konstrukcijų ašys – tik pamatų plane (TDP) |
+| 2.3 | Pjūviai | yra | PP-A-07, PP-A-08, PP-A-09 |  |
+| 2.3 | Fasadai: apdaila, spalvos, aukščiai, žemės kontūras, ±0,000 | **dalinai** | PP-A-03, PP-A-04, PP-A-05, PP-A-06 | altitudė LAS-07 – kai įvestas ±0,000 aukštis |
+| 2.3 | Stogo planas su nuolydžiais | yra | PP-A-02 |  |
+| 2.3 | Vizualizacijos | yra | PP-A-10, PP-A-11, PP-A-12 |  |
 
 ## Sudėtis pagal STR 1.04.04:2017 8 priedą (patikrinti)
 
