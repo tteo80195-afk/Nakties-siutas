@@ -1,6 +1,6 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 11:59 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 12:00 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
 **Suvestinė:** 240 sutampa, 43 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
 
@@ -80,7 +80,7 @@ Sugeneruota 2026-12-14 11:59 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 - 1 a. 10 × 7 m, 2 a. 8 × 7 m pasislinkęs 4 m į rytus: virš 1 a. 4 × 7 m dalies – plokščias stogas, 2 a. 2 × 7 m konsolė. Sienos 40 cm, pertvaros 12 cm, laikanti vidinė siena 25 cm (15 + 220 + 15 mm, wallProps), aukščiai 2,80 m, perdanga 30 cm g/b. Stogas – dvišlaitis 35°, karnizas 50 cm.
 - Laiptai 100 × 360 cm 1 a. prieškambaryje; jų anga 3,6 m² 2 a. koridoriaus perdangoje: atimama iš koridoriaus grindų ploto ir iš perdangos (T48).
 - Grynieji plotai – tarp sienų paviršių: prie laikančios sienos atimama pusė JOS storio (12,5 cm), ne pertvaros (6 cm).
-- Pertvaros ir laikanti siena – laisvu ilgiu tarp sienų paviršių; išorinis mūras – ašių metodu; fasadas, cokolis ir plokščias stogas – išorinio paviršiaus matmenimis. Laikančios sienos pamatas – laisvu ilgiu 6,60 m (ašimis 7,0 m; skirtumas < 1 %).
+- Pertvaros ir laikanti siena – laisvu ilgiu tarp sienų paviršių; išorinis mūras – ašių metodu, frontonų trikampiai – mūre iki stogo (TK-251, pridėta 2026-12-14); fasadas, cokolis ir plokščias stogas – išorinio paviršiaus matmenimis. Laikančios sienos pamatas – laisvu ilgiu 6,60 m (ašimis 7,0 m; skirtumas < 1 %).
 - Programos deklaruotos prielaidos: PAR-04 × 1,6; viršutinio aukšto sienų aukštis + 25 cm; sąramos plotis + 0,5 m (ir laikančios sienos angai – T47); tinkuojama 0,5 dažomų sienų; STO × 0,75 (CED-11); konsolės grindų U 0,15; perdangos plotas – iki sienų ašių.
 - Netikrinama: gegnės ir lotos (STK), laiptų turėklai (LAI-04), inžinerija ir aplinka; konsolės apačios (sofito) apdaila programoje nenumatyta – nekiekinama ir čia.
 
@@ -149,6 +149,7 @@ Sugeneruota 2026-12-14 11:59 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 - Plotai: rūsio patalpos įeina į naudingąjį plotą (šildomos); prieškambario grindų plotas – be laiptų angos.
 - Pamatai: po rūsiu 1 a. išorinės sienos remiasi į rūsio sienas (PAM-05), todėl juostiniai pamatai – tik 18 m (š. 5 + r. 8 + p. 5 m) dalyje be rūsio, gilinami iki įšalo kaip vienaukštyje (20 cm). Iškasa – bent rūsio išorinis kontūras 7,4 × 8,4 m × gylis 3,2 m (aukštas + perdanga + 0,4 m – programos prielaida). Hidroizoliacija – išoriniame rūsio sienų paviršiuje.
 - Energija: 1 a. dalis be rūsio (40 m²) – grindys ant grunto (U 0,105 × 0,6) su pamatų mazgu Ψ 0,10 per 18 m; rūsio sienos, grindys ir mazgas – programos duomenimis (0,072; 0,048; Ψ 0,08).
+- Frontonų trikampiai – išorinių sienų mūre iki stogo (TK-251, pridėta 2026-12-14; anksčiau buvo tik fasade).
 - Kitos prielaidos – kaip l-istriza (PAR-04 × 1,6; viršutinio aukšto sienos + 25 cm; sąramos + 0,5 m; tinkavimas 0,5; STO × 0,75; šiltinimo storiai pagal U(A++)).
 - Netikrinama: gegnės ir lotos (STK), laiptų turėklai (LAI-04), inžinerija ir aplinka.
 
@@ -212,7 +213,7 @@ Sugeneruota 2026-12-14 11:59 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 ## 4. Namas su mansarda (pastogės sienelė 120 cm, dvišlaitis 45°) (`mansarda`)
 
 - Pastogės lubos: h(s) = 120 + s·tg 45° (s – atstumas nuo karnizinės sienos vidinio paviršiaus), ne aukščiau 250 cm sąvarų; riba 1,6 m – s = 40 cm (STR 2.02.01:2004 4.24 p.: žemesnės nei 1,6 m dalys į patalpų plotą neįskaičiuojamos).
-- Sienų, perdangų ir stogo kiekiai – ašių sistemoje (kaip programos sąmatoje): išorinių sienų ilgis ašimis × aukštis (aukštas + perdanga) − angos.
+- Išorinio mūro, perdangų ir stogo kiekiai – ašių sistemoje (kaip programos sąmatoje): išorinių sienų ilgis ašimis × aukštis (aukštas + perdanga) − angos. Fasadas ir cokolis – išoriniu paviršiumi (TK-102), pertvaros – laisvu ilgiu tarp sienų paviršių (TK-101); šie rankiniai dydžiai perskaičiuoti 2026-12-14 pagal kitų etalonų konvenciją.
 - Pastogės mūro aukštis ties išoriniu paviršiumi = stogo apačia = 120 + 30 (lubų sluoksnis) − 40·tg 45° = 110 cm. Frontonai – mūras iki pat stogo (fasadas jiems skaičiuojamas iki stogo, vadinasi, ten yra siena).
 - Pertvaros pastogėje skersai karnizų – tik iki nuožulnių lubų (ašies linijoje 100 + y cm, ne daugiau 250 cm).
 - Prielaidos iš programos, naudotos ta pačia konstanta: pamatų gilinimas iki įšalo – suapvalinta žemyn iki 10 cm; lotų žingsnis 33 cm, plėvelė ×1,10, gegnės 50×200 kas 80 cm; STO-01 lieka 75 % kainos (STK eilutės atskirai); grunto pataisa grindims 0,6; Ψ pamatams 0,10, angoms 0,05 W/(m·K).
@@ -278,7 +279,7 @@ Sugeneruota 2026-12-14 11:59 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 - 90 cm apatinė spintelė: KAT 90 cm spintelės nėra, todėl laikoma programos paties nurodytas įvertis 80 cm × 1,12 (129 € + 25 € montavimas).
 - Virtuvės kaina pagal ARCHITEKTURA-v2 E1 („viena kaina“): virtuvės planuotojo suma = sąmatos eilučių su tais daiktais suma = rankinė suma.
 - Elektros taškai: plane (inžinerijos pasiūlymas + vartotojo įdėtos 3 rozetės ir 2 šviestuvai) = sąmatos eilutėse (rozetės ELE-02, montavimas ELE-48).
-- Vienintelio aukšto sienos aukštis – aukštas + 25 cm (programos prielaida); frontonų trikampiai (pagrindas 9,4 m, 35°) – fasade ir mūre.
+- Vienintelio aukšto sienos aukštis – aukštas + 25 cm (programos prielaida); frontonų trikampiai (pagrindas 9,4 m, 35°) – fasade ir mūre. Fasadas – išorinio paviršiaus perimetru (TK-102), pertvaros – laisvu ilgiu (TK-101); perskaičiuota 2026-12-14 pagal kitų etalonų konvenciją.
 - Energija: stogo gaubtas = perdanga po šaltu stogu × 1,1 (programos įvardyta prielaida), grindys × 0,6 grunto pataisa, Ψ pamatams 0,10, angoms 0,05.
 
 | Dydis | Rankinis | Programa | Nukrypimas | Būsena | Formulė |
