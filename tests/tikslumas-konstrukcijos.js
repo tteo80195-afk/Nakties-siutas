@@ -86,6 +86,22 @@ const LIB = `
   chk(t67.q.length === 1 && /\(6,6 m\)$/.test(t67.q[0]) && t67.s === 0 && t67.big.includes('str-span') && !t67.big.includes('str-dir') && t67.norms === 1,
     'T67: 10 × 7 m – prielaida; 7 × 7 m – nieko; 16,6 × 10 m – tik tarpatramio įspėjimas; radinys normų sąraše', t67);
 
+  /* ---------- T46: barnhouse gegnių tarpatramis – tikras geometrijos karnizas ---------- */
+  const t46 = await pg.evaluate(() => {
+    const p = TK.mk(1310, 1310, { roof: { type: 'barn', pitch: 45 } }); // p.roof.overhang = 50 (numatytasis), barnhouse geometrijoje – 5 cm
+    const r = N.RoofGeo.structure(p).roofs[0];
+    let x0 = Infinity; N.RoofGeo.model(p).roofs[0].faces.forEach((f) => f.pts.forEach((q) => { x0 = Math.min(x0, q[0]); }));
+    const F = N.Struct.check(p).filter((f) => f.code === 'str-rafter');
+    const q = TK.mk(1200, 1200, { roof: { type: 'barn', pitch: 45 } }); // 6,0 + 0,2 = 6,2 m ≤ 6,4 → be įspėjimo
+    const rq = N.RoofGeo.structure(q).roofs[0];
+    return { ovR: p.roof.overhang, ov: r.ov, eave: x0, span: r.spanMax / 100, support: r.sec.support, n: F.length, title: F[0] && F[0].title, text: F[0] && F[0].text,
+      norms: N.Norms.check(p).filter((f) => f.code === 'str-rafter').length, qspan: rq.spanMax / 100, qn: N.Struct.check(q).filter((f) => f.code === 'str-rafter').length };
+  });
+  chk(t46.ovR === 50 && t46.ov === 5 && near(t46.eave, -25, 0.01) && near(t46.span, 6.75) && t46.support === true,
+    'T46: barnhouse 13,1 × 13,1 m, 45° – karnizas 5 cm (geometrijoje x = −0,20 − 0,05 m), tarpatramis 13,1/2 + 0,20 = 6,75 m (buvo 6,30 m su R.overhang 50 cm)', t46);
+  chk(t46.n === 1 && t46.title === 'Gegnių tarpatramis 6,75 m > 6,4 m – patikrinti konstruktoriui' && /75×225/.test(t46.text) && t46.norms === 1 && near(t46.qspan, 6.2) && t46.qn === 0,
+    'T46: įspėjimas „Gegnių tarpatramis 6,75 m > 6,4 m“ (normų sąraše); 12 × 12 m – 6,20 m, be įspėjimo', t46);
+
   await b.close(); srv.close();
   const bad = out.filter((x) => !x.ok);
   out.forEach((x) => console.log((x.ok ? 'OK   ' : 'FAIL ') + x.name + (x.ok ? '' : '\n      ' + x.info)));

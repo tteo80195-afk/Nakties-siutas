@@ -115,6 +115,21 @@
       });
     });
 
+    /* T46. Gegnių tarpatramis (roofgeo.js structure: matoma gegnė plane − geometrijos karnizas; barnhouse – 5 cm) viršija
+       didžiausią programos gegnių lentelės (RAFTER_TABLE) tarpatramį → reikalinga tarpinė atrama */
+    if (N.RoofGeo && N.RoofGeo.structure) {
+      let ST = null;
+      try { ST = N.RoofGeo.structure(p); } catch (e) { ST = null; }
+      const TB = N.RoofGeo.RAFTER_TABLE || [], top = TB.filter((r) => isFinite(r[0])).pop() || [640, 75, 225], lim = top[0];
+      ((ST && ST.roofs) || []).forEach((r) => {
+        if (!r.sec || !r.sec.support) return;
+        const lv = levels.length ? levels[levels.length - 1] : 0;
+        add('str-rafter', t('Gegnių tarpatramis {s} m > {m} m', { s: f2(r.spanMax / 100), m: f1(lim / 100) }),
+          t('{nm}: gegnės horizontalus tarpatramis ~{s} m (nuo sienos išorės iki kraigo, be {o} cm karnizo{st}) viršija didžiausią programos gegnių lentelės tarpatramį {m} m ({sec} mm, žingsnis 80 cm; prielaida – tikslinama pagal LST EN 1995-1-1 ir sniego apkrovą).', { nm: r.label || t('Stogas'), s: f2(r.spanMax / 100), o: Math.round(r.ov || 0), st: r.step !== 80 ? t('; žingsniui {k} cm – {l} m', { k: r.step, l: f2(r.sec.L80 / 100) }) : '', m: f1(lim / 100), sec: top[1] + '×' + top[2] }),
+          t('numatykite tarpinę atramą (statramstį su gulekšniu, sąvaržą ar kraigo siją) arba didesnio skerspjūvio gegnes pagal konstruktoriaus skaičiavimą.'), lv, { val: f2(r.spanMax / 100) + ' m', lim: '≤ ' + f1(lim / 100) + ' m', els: [] });
+      });
+    }
+
     /* 4. Vamzdis ar ortakis kerta siją ar sąramą (tik kai inžineriniai planai sugeneruoti) */
     if (p.eng && p.eng.v && N.Eng && N.Eng.clashes) {
       let CL = [];
