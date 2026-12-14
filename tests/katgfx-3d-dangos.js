@@ -34,7 +34,7 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
     const g3f = K.gen3d(F.egl), g3r = K.gen3d(RF.cer);
     const box = (o) => { o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o), v = new THREE.Vector3(); bb.getSize(v); return { x: v.x, y: v.y, z: v.z, minY: bb.min.y, cx: (bb.min.x + bb.max.x) / 2, cz: (bb.min.z + bb.max.z) / 2 }; };
     const fp = {}, fb = {};
-    for (const [k, it] of Object.entries(F)) { fp[k] = g3f.params(it); const o = g3f.build(it, THREE); fb[k] = Object.assign(box(o), o.userData, { inst: o.getObjectByName('lentelės').count }); }
+    for (const [k, it] of Object.entries(F)) { fp[k] = g3f.params(it); const o = g3f.build(it, THREE); fb[k] = Object.assign(box(o), o.userData, { inst: o.children.filter((c) => c.name === 'lentelės').reduce((a, c) => a + c.count, 0) }); }
     const rp = {}, rb = {};
     for (const [k, it] of Object.entries(RF)) {
       rp[k] = g3r.params(it); const o = g3r.build(it, THREE);

@@ -72,7 +72,7 @@
   /** Lentelių išdėstymas: grąžina [{x, z, l, w, a}] (centras, ilgis, plotis, kampas apie y), m. */
   const layoutPlanks = (P, rng) => {
     const S = P.size, H = S / 2, L = P.L / 1000, W = P.W / 1000, out = [];
-    const inside = (x, z) => Math.abs(x) <= H && Math.abs(z) <= H;
+    const inside = (x, z, m = 0) => Math.abs(x) <= H + m && Math.abs(z) <= H + m;
     if (P.pattern === 'tiesus') {
       // eilės išilgai x, sandūros perstumtos atsitiktinai, kraštuose lentelės nupjaunamos
       const rows = Math.ceil(S / W);
@@ -104,16 +104,15 @@
         const pieces = [{ x: ox + L / 2, z: oz + W / 2, a: 0 }, { x: ox + W / 2, z: oz + W + L / 2, a: Math.PI / 2 }];
         for (const p of pieces) {
           const X = (p.x - p.z) * c, Z = (p.x + p.z) * c; // pasukimas 45°
-          if (inside(X, Z)) out.push({ x: X, z: Z, l: L, w: W, a: p.a + Math.PI / 4 });
+          if (inside(X, Z, W * 0.8)) out.push({ x: X, z: Z, l: L, w: W, a: p.a + Math.PI / 4 });
         }
       }
     } else { // ševronas: stulpeliai lentelių ±45°, sandūros vienoje linijoje
       const ang = Math.PI / 4, colW = L * Math.cos(ang), step = W / Math.sin(ang);
       const cols = Math.ceil(S / colW) + 1, rows = Math.ceil(S / step) + 2;
       for (let ci = 0; ci < cols; ci++) for (let r = 0; r < rows; r++) {
-        const sgn = ci % 2 ? 1 : -1, x = -H + (ci + 0.5) * colW, z = -H + r * step + (ci % 2 ? 0 : 0);
-        const zz = z + sgn * 0 ;
-        if (inside(x, zz)) out.push({ x, z: zz, l: L / Math.cos(0) * 1.0, w: W, a: sgn * ang, chev: true });
+        const sgn = ci % 2 ? 1 : -1, x = -H + (ci + 0.5) * colW, z = -H + r * step;
+        if (inside(x, z, step * 0.5)) out.push({ x, z, l: L, w: W, a: 0, chev: sgn, cw: colW, step });
       }
     }
     return out;
@@ -125,23 +124,36 @@
     const planks = layoutPlanks(P, rng), T = P.T / 1000;
     const tex = woodTexture(THREE, P.hex, sp.ring, rng);
     const mat = new THREE.MeshStandardMaterial({ map: tex, color: 0xffffff, roughness: P.roughness, metalness: 0 });
-    const geo = new THREE.BoxGeometry(1, 1, 1);
-    const mesh = new THREE.InstancedMesh(geo, mat, planks.length);
-    mesh.name = 'lentelės';
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
     const gap = 0.0008;
-    planks.forEach((p, i) => {
-      q.setFromAxisAngle(up, p.a); pos.set(p.x, T / 2, p.z); sc.set(Math.max(0.004, p.l - gap), T, Math.max(0.004, p.w - gap));
-      m4.compose(pos, q, sc); mesh.setMatrixAt(i, m4);
-      const v = 0.86 + rng() * 0.22; col.setRGB(v, v * (0.98 + rng() * 0.03), v * (0.95 + rng() * 0.05)); mesh.setColorAt(i, col);
+    const chev = P.pattern === 'sevronas';
+    const chevGeo = (sg) => { // ševrono lentelė – lygiagretainis (galai nupjauti išilgai stulpelio), nuolydis sg = ±1
+      const p0 = planks[0] || { cw: 0.3, step: 0.1 }, cw = p0.cw, st = p0.step, sh = new THREE.Shape();
+      sh.moveTo(-cw / 2, -sg * cw / 2 - st / 2); sh.lineTo(cw / 2, sg * cw / 2 - st / 2); sh.lineTo(cw / 2, sg * cw / 2 + st / 2); sh.lineTo(-cw / 2, -sg * cw / 2 + st / 2); sh.closePath();
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }); g.rotateX(-Math.PI / 2); // forma XY → XZ, išspaudimas → y ∈ [0, 1]
+      g.translate(0, -0.5, 0);
+      const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, (u + sg * v) * 0.6, (v - sg * u) * 2.2); }
+      return g;
+    };
+    const groups = chev ? [[-1, planks.filter((p) => p.chev < 0)], [1, planks.filter((p) => p.chev > 0)]] : [[0, planks]];
+    const meshes = groups.map(([sg, list]) => {
+      const mesh = new THREE.InstancedMesh(chev ? chevGeo(sg) : new THREE.BoxGeometry(1, 1, 1), mat, list.length);
+      mesh.name = 'lentelės';
+      list.forEach((p, i) => {
+        q.setFromAxisAngle(up, p.a); pos.set(p.x, T / 2, p.z);
+        if (p.chev) sc.set(1 - (gap * 2) / p.cw, T, 1); else sc.set(Math.max(0.004, p.l - gap), T, Math.max(0.004, p.w - gap));
+        m4.compose(pos, q, sc); mesh.setMatrixAt(i, m4);
+        const v = 0.86 + rng() * 0.22; col.setRGB(v, v * (0.98 + rng() * 0.03), v * (0.95 + rng() * 0.05)); mesh.setColorAt(i, col);
+      });
+      mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      mesh.computeBoundingBox && mesh.computeBoundingBox();
+      return mesh;
     });
-    mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.computeBoundingBox && mesh.computeBoundingBox();
     const grp = new THREE.Group(); grp.name = 'grindys';
     // pagrindas po lentelėmis (tamsus tarpų fonas), tiksliai 2×2 m
     const base = new THREE.Mesh(new THREE.BoxGeometry(P.size, 0.001, P.size), new THREE.MeshStandardMaterial({ color: K.shade(P.hex, -0.55), roughness: 0.9 }));
     base.position.y = 0.0005; base.name = 'pagrindas';
-    grp.add(base, mesh);
+    grp.add(base, ...meshes);
     grp.userData = { pattern: P.pattern, count: planks.length, area: Math.round(planks.reduce((a, p) => a + p.l * p.w, 0) * 1000) / 1000, rows: Math.ceil(P.size / (P.W / 1000)), perM2: P.perM2, species: P.species, size: P.size, thickness: T };
     return grp;
   };
@@ -199,7 +211,7 @@
       if (P.type === 'cerpes') {
         const step = P.row / 1000, tw = 0.3, len = step * 1.25, n = Math.round(W / tw), rows = P.rows;
         const geo = new THREE.CylinderGeometry(tw / 2, tw / 2, len, 12, 1, true, -Math.PI / 2, Math.PI);
-        geo.rotateX(Math.PI / 2); geo.scale(1, 0.38, 1);
+        geo.rotateX(-Math.PI / 2); geo.scale(1, 0.38, 1); // išgaubta pusė aukštyn
         const im = new THREE.InstancedMesh(geo, mat, n * rows); im.name = 'čerpės';
         const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color(P.hex), c2 = new THREE.Color();
         let i = 0;
@@ -241,7 +253,7 @@
         let i = 0;
         for (let r = 0; r < rows; r++) for (let k = 0; k < n; k++) {
           let x = -W / 2 + (k + (r % 2 ? 0.5 : 0)) * tw; x = Math.max(-W / 2 + tw / 2, Math.min(W / 2 - tw / 2, x));
-          const u = Math.min(S - step * 0.8, r * step + step * 0.8);
+          const u0 = P.shape === 'sesiakampes' ? Math.max(step * 0.8, tw * 0.55) : step * 0.8, u = Math.min(S - u0, r * step + u0);
           m4.compose(new THREE.Vector3(x, 0.003 + (rows - r) * 0.0006, -u), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m4);
           c2.copy(col).multiplyScalar(0.82 + rng() * 0.3); im.setColorAt(i, c2); i++;
         }
@@ -256,7 +268,7 @@
     const back = new THREE.Group(); back.rotation.y = Math.PI; back.add(makeSlope()); root.add(back);
     // kraigas
     const ridgeY = P.eave + 0.06 + rise;
-    const rg = new THREE.CylinderGeometry(0.12, 0.12, W + 0.04, 16, 1, true, -Math.PI / 2, Math.PI); rg.rotateZ(Math.PI / 2);
+    const rg = new THREE.CylinderGeometry(0.12, 0.12, W + 0.04, 16, 1, true, 0, Math.PI); rg.rotateZ(Math.PI / 2);
     const ridge = new THREE.Mesh(rg, P.metal ? mat : dark); ridge.name = 'kraigas'; ridge.scale.set(1, 0.6, 1); ridge.position.set(0, ridgeY + 0.02, 0);
     root.add(ridge);
     // lietlatakiai abiejose pusėse ir lietvamzdis priekyje
