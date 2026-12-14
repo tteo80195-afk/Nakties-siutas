@@ -1,6 +1,6 @@
 # GRK-14 Konstrukcijų patikra – 29 šablonų radiniai
 
-Sugeneruota: 2026-12-14 10:38 · `node tests/konstrukcijos.js`
+Sugeneruota: 2026-12-14 10:39 · `node tests/konstrukcijos.js`
 
 Taisyklės ir ribos – `data/rules/structure/lt-konstrukcijos.json` (visos pažymėtos TODO-patikrinti; vartotojui – „prielaida – tikslinama“). Radiniai – įspėjimai su žyma „Patikrinti konstruktoriui“: normų sąraše, PDF normų lape, PP pakete (10 skyrius) ir leidimo ZIP kontroliniame sąraše.
 

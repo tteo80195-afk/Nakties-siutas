@@ -1,104 +1,132 @@
-/* T33. Vienas kainos šaltinis (agentas S2). Failas: app/js/core/price-summary.js (kraunamas prieš model.js; viską skaito kvietimo metu).
-   Bazinė kaina = sąmatos suma (N.estimate). Priedai – aiškiai pavadinti ir su suma, iš to paties statybų grafiko kaip „Statybos“ skiltis
-   (N.Schedule, 2 modelis, be netikėtumų): darbai, kurių nėra sąmatoje, pasirinktos rizikų mažinimo priemonės, žiemos priemonės,
-   laikinas šildymas, medžiagų brangimas statybų metu. Bazinė kaina + priedai = statybos kaina (tiek sumokama statybų žaidime be netikėtumų).
-   P50 / P90 – Monte Karlo (500 scenarijų su rizikomis R1–R12) kainos; jos į statybos kainą neįskaičiuotos, rodomos kaip intervalas.
-   Rezervas dėl nepatikrintų kainų (GRK-06, N.PriceUnc) – atskirai, į kainą neįskaičiuotas.
-   API: N.Price.summary(p, {cp}) → {base, adds: [{key, name, amount}], addSum, total, p50, p90, n, unc, sim}
-        (cp – kainos perskaičiavimas, pvz. statybininko kaina užsakovui; kiekviena suma apvalinama iki euro, base + Σ adds = total tiksliai);
-        N.Price.eqText(S), rangeText(S), uncText(S), addLines(S), html(S, o), xlsxRows(S).
-   Visi rodiniai (sąmatos ir „Statybos“ skydeliai, kliento PDF, pilnas PDF, XLSX, statybininko pasiūlymas) ima skaičius iš čia. */
+/* T33 / V2-E1. Viena kaina (agentas S2). Failas: app/js/core/price-summary.js (kraunamas prieš model.js; viską skaito kvietimo metu).
+   Priedai pagal statybų grafiką – KIEKIO EILUTĖS sąmatos etape „extras“ (N.Core.extrasLines → estimate.js): darbai, kurių nėra sąmatoje,
+   pasirinktos rizikų mažinimo priemonės, žiemos priemonės, laikinas šildymas (m²·d × €/m²·d), medžiagų brangimas statybų metu;
+   kiekvienos – kiekis, vieneto kaina ir pagrindimas iš grafiko (N.Schedule, 2 modelis, be netikėtumų, projekto pradžia ir priemonės).
+   Grafikas skaičiuojamas iš sąmatos be priedų (est.base / est.subtotal), todėl ciklo nėra. Sąmatos suma est.total – VIENAS skaičius;
+   sąmata be priedų rodoma tik kaip tarpinė suma. P50 / P90 – Monte Karlo (500 scenarijų su rizikomis R1–R12), rodomi kaip intervalas.
+   Rezervas dėl nepatikrintų kainų (GRK-06, N.PriceUnc) – atskirai, į sumą neįskaičiuotas (savininko sprendimas laukiamas).
+   Apvalinama tik rodant (N.Core.money); čia visos sumos – pilnu tikslumu.
+   API: N.Core.Price.summary(p, {cp, est}) → {base (tarpinė suma), adds: [{key, name, amount}], addSum, total (= est.total), p50, p90, n, unc, sim}
+        (cp – kainos perskaičiavimas, pvz. statybininko kaina užsakovui); eqText, rangeText, uncText, addLines, html, xlsxRows;
+        N.Core.extrasLines(p, base) – priedų eilutės; N.Core.Price.optsKey() – grafiko nustatymų raktas (sąmatos talpykla).
+   N.Price – tas pats objektas (senam UI kodui). */
 (function () {
   const N = (window.N = window.N || {});
+  N.Core = N.Core || {};
   const t = (s, v) => (N.t ? N.t(s, v) : s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const E = (v) => N.fmtMoney(v);
-  const memo = new WeakMap();
+  const E = (v) => N.Core.money(v, 'doc');
+  const nf = (v, d = 2) => (N.fmtN ? N.fmtN(v, d) : String(+(+v).toFixed(d)));
+  const memo = new WeakMap(), xmemo = new WeakMap();
+  const on = () => !!(N.Schedule && N.Schedule.prepare && N.SCHEDULE_DATA);
 
-  // tas pats grafikas kaip „Statybos“ skiltyje: projekto pradžios mėnuo ir pasirinktos priemonės (A.simOpts)
+  // grafiko nustatymai: projekto pradžios mėnuo ir pasirinktos priemonės (A.simOpts) – tie patys kaip „Statybos“ skiltyje
+  function opts() {
+    const A = N.App;
+    const o = A && A.p && A.simOpts ? A.simOpts() : { mit: {}, screedCm: null };
+    const start = A && A.simStartDate ? A.simStartDate() : new Date(new Date().setHours(0, 0, 0, 0)).getTime();
+    return { o, start, args: { mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm, order: o.order || undefined } };
+  }
+  const optsKey = () => { if (!on()) return ''; const { o, start } = opts(); return [start, JSON.stringify(o.mit), o.screedCm, (o.order || []).join(',')].join('|'); };
+
+  /** Priedų eilutės etapui „extras“. base – sąmata be priedų ({lines, total, totalM, totalD, stages}). */
+  function extrasLines(p, base) {
+    if (!on() || !(base.total > 0)) return [];
+    const key = [p._rev || 0, base.total, N.PRICES_REV || 0, optsKey()].join('|');
+    const c = xmemo.get(p);
+    if (c && c.key === key) return c.lines.map((l) => Object.assign({}, l));
+    const S = N.Schedule, { start, args } = opts();
+    const ctx = S.prepare(p, base, args);
+    const x = S.simulate(p, base, start, { ctx, events: false }).detail;
+    const D = ctx.D, out = [];
+    const L = (kind, id, name, qty, unit, price, f) => {
+      const tt = qty * price;
+      if (!(qty > 0) || Math.abs(tt) < 0.005) return;
+      out.push({ stage: 'extras', sub: kind, id, name, qty, unit, m: 0, d: tt, t: tt, h: 0, src: 'est', level: null, mult: 1, tag: 'extras', unitPrice: price, b: { f, el: [] } });
+    };
+    const sn = (s) => t(s.name);
+    ctx.stages.forEach((s) => { if (s.notInEst && s.mapped) L('notInEst', 'GRF-NIE', t('Darbai, kurių nėra sąmatoje') + ' – ' + sn(s), 1, 'kompl.', s.mapped, t('grafiko etapas {s}: {k} % × sąmata be priedų {v}', { s: s.id, k: nf(s.share, 1), v: E(base.total) })); });
+    const geoOut = ctx.mit.geology ? 0 : ctx.geologyCost || 0;
+    if (geoOut) L('geology', 'GRF-GEO', t('Geologiniai tyrimai neužsakyti (išbraukta iš sąmatos)'), 1, 'kompl.', -geoOut, t('priemonė „geologiniai tyrimai“ išjungta'));
+    const mappedIn = ctx.stages.filter((s) => !s.notInEst).reduce((a, s) => a + s.mapped, 0), other = mappedIn - (base.total - geoOut);
+    if (Math.abs(other) >= 0.005) L('other', 'GRF-KIT', t('Kiti grafiko pokyčiai'), 1, 'kompl.', other, t('sąmatos eilutės be grafiko etapo'));
+    const mitAdd = ctx.mitAdd || {};
+    D.mitigations.forEach((m) => {
+      const v = mitAdd[m.id]; if (!v) return;
+      const pr = m.price || {};
+      if (pr.kind === 'perM2' && ctx.area > 0) L('mit:' + m.id, 'GRF-MIT', t('Priemonė: {m}', { m: t(m.name_i18n_key) }), ctx.area, 'm²', v / ctx.area, t('plotas {a} m² × {k} €/m²', { a: nf(ctx.area, 1), k: nf(v / ctx.area, 2) }));
+      else L('mit:' + m.id, 'GRF-MIT', t('Priemonė: {m}', { m: t(m.name_i18n_key) }), 1, 'kompl.', v, pr.kind === 'eur' ? t('priemonės kaina') : t('{k} % ({w})', { k: nf(pr.value, 1), w: pr.kind || '' }));
+    });
+    const wp = ctx.winterPct ? (ctx.winterPct.min + ctx.winterPct.max) / 2 / 100 : 0;
+    x.stages.forEach((s, i) => {
+      const st = ctx.stages[i];
+      const w = s.cold > 0 ? st.mapped * wp : 0, h = s.heat > 0 ? s.heat * ctx.heatPerDay : 0, dr = s.extra - w - h;
+      if (w) L('winter', 'GRF-ZIE', t('Žiemos priemonės') + ' – ' + sn(st), 1, 'kompl.', w, t('{c} šaltų d. (< +5 °C): {k} % × etapo kaina {v}', { c: s.cold, k: nf(wp * 100, 1), v: E(st.mapped) }));
+      if (h) L('heat', 'GRF-SIL', t('Laikinas šildymas') + ' – ' + sn(st), s.heat * ctx.area, 'm²·d', ctx.heatPerDay / ctx.area, t('{d} d. × {a} m²', { d: s.heat, a: nf(ctx.area, 1) }));
+      if (Math.abs(dr) >= 0.005) L('drift', 'GRF-BRA', t('Medžiagų brangimas statybų metu') + ' – ' + sn(st), 1, 'kompl.', dr, t('medžiagos {m} × ((1 + {r} %)^(pradžia po {d} d. ÷ 30,44) − 1)', { m: E(st.base * ctx.matShare), r: nf(ctx.drift * 100, 2), d: Math.round(s.start) }));
+    });
+    xmemo.set(p, { key, lines: out });
+    return out.map((l) => Object.assign({}, l));
+  }
+
+  // tas pats grafikas ir Monte Karlo kaip „Statybos“ skiltyje
   function model(p, est) {
-    const A = N.App, S = N.Schedule;
-    if (!(S && S.prepare && N.SCHEDULE_DATA)) return null;
+    const A = N.App;
+    if (!on()) return null;
     try {
       if (A && A.p === p && A.simModel && A.simStartDate) return A.simModel(A.simStartDate());
-      const o = A && A.p && A.simOpts ? A.simOpts() : { mit: {}, screedCm: null };
-      const start = A && A.simStartDate ? A.simStartDate() : new Date(new Date().setHours(0, 0, 0, 0)).getTime();
-      const key = [p._rev || 0, Math.round(est.total), N.PRICES_REV || 0, start, JSON.stringify(o.mit), o.screedCm, (o.order || []).join(',')].join('|');
+      const S = N.Schedule, { start, args } = opts();
+      const key = [p._rev || 0, est.total, N.PRICES_REV || 0, optsKey()].join('|');
       const c = memo.get(p);
       if (c && c.key === key) return c.M;
-      const ctx = S.prepare(p, est, { mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm, order: o.order || undefined });
+      const ctx = S.prepare(p, est, args);
       const plan = S.simulate(p, est, start, { ctx, events: false });
       const mc = S.monteCarlo(ctx, start, 500, 1 + (Math.floor(start / 864e5) % 9973));
       const M = { ctx, plan, mc };
       memo.set(p, { key, M });
       return M;
-    } catch (e) { console.warn('N.Price', e); return null; }
+    } catch (e) { console.warn('N.Core.Price', e); return null; }
   }
 
-  // priedai (nesuapvalinti) – iš etapų kainų sudėties (schedule.js prepare/run)
-  function rawAdds(M, est) {
-    const ctx = M.ctx, x = M.plan.detail, D = ctx.D, out = [];
-    const add = (key, name, raw) => { if (Math.abs(raw) >= 0.005) out.push({ key, name, raw }); };
-    const geoOut = ctx.mit.geology ? 0 : ctx.geologyCost || 0;
-    const nie = ctx.stages.filter((s) => s.notInEst);
-    add('notInEst', t('Darbai, kurių nėra sąmatoje: {s}', { s: nie.map((s) => t(s.name)).join(', ') }), nie.reduce((a, s) => a + s.mapped, 0));
-    if (geoOut) add('geology', t('Geologiniai tyrimai neužsakyti (išbraukta iš sąmatos)'), -geoOut);
-    const mappedIn = ctx.stages.filter((s) => !s.notInEst).reduce((a, s) => a + s.mapped, 0);
-    add('other', t('Kiti grafiko pokyčiai'), mappedIn - (est.total - geoOut));
-    const mitAdd = ctx.mitAdd || {};
-    D.mitigations.forEach((m) => { if (mitAdd[m.id]) add('mit:' + m.id, t('Priemonė: {m}', { m: t(m.name_i18n_key) }), mitAdd[m.id]); });
-    const extra = x.stages.reduce((a, s) => a + s.extra, 0);
-    add('winter', t('Žiemos priemonės'), x.winterCost || 0);
-    add('heat', t('Laikinas šildymas'), x.heatCost || 0);
-    add('drift', t('Medžiagų brangimas statybų metu'), extra - (x.winterCost || 0) - (x.heatCost || 0));
-    return out;
-  }
-
-  /** Viena kaina. p – projektas; o.cp – kainos perskaičiavimas (pvz. N.Pro.client), taikomas kiekvienai sumai. */
+  const KIND = { notInEst: 'Darbai, kurių nėra sąmatoje', geology: 'Geologiniai tyrimai neužsakyti (išbraukta iš sąmatos)', other: 'Kiti grafiko pokyčiai', winter: 'Žiemos priemonės', heat: 'Laikinas šildymas', drift: 'Medžiagų brangimas statybų metu' };
+  /** Viena kaina iš sąmatos: tarpinė suma (be priedų) + priedų eilutės (sugrupuotos pagal rūšį) = est.total. */
   function summary(p, o = {}) {
     const A = N.App;
     const est = o.est || (A && A.p === p && A.est ? A.est() : N.estimate(p));
     const cp = typeof o.cp === 'function' ? o.cp : (v) => v;
+    const xl = est.lines.filter((l) => l.stage === 'extras');
+    const sub = est.subtotal != null ? est.subtotal : est.total - xl.reduce((a, l) => a + l.t, 0);
+    const g = new Map();
+    xl.forEach((l) => {
+      const k = l.sub || l.id;
+      if (!g.has(k)) g.set(k, { key: k, name: KIND[k] ? t(KIND[k]) : l.name, amount: 0 });
+      g.get(k).amount += cp(l.t);
+    });
+    const adds = [...g.values()].filter((a) => Math.abs(a.amount) >= 0.005);
     const M = model(p, est);
-    const base = Math.round(cp(est.total));
-    let adds = [], total = base, p50 = null, p90 = null, n = 0;
-    if (M) {
-      const raw = rawAdds(M, est);
-      adds = raw.map((a) => ({ key: a.key, name: a.name, amount: Math.round(cp(a.raw)), raw: a.raw }));
-      // statybos kaina = etapų kainų suma (tiek mokama statybų žaidime be netikėtumų); apvalinimo likutis – didžiausiam priedui
-      const stagesSum = M.plan.stages.reduce((a, s) => a + s.cost, 0);
-      total = o.cp ? Math.round(cp(stagesSum)) : stagesSum;
-      const d = total - base - adds.reduce((a, x) => a + x.amount, 0);
-      if (d) {
-        if (adds.length) adds.reduce((b, x) => (Math.abs(x.raw) > Math.abs(b.raw) ? x : b), adds[0]).amount += d;
-        else adds.push({ key: 'round', name: t('Apvalinimas'), amount: d, raw: d });
-      }
-      adds = adds.filter((x) => x.amount !== 0);
-      p50 = Math.round(cp(M.mc.p50.cost)); p90 = Math.round(cp(M.mc.p90.cost)); n = M.mc.n;
-    }
     let unc = null;
     if (N.PriceUnc) {
       const U = N.PriceUnc.summary(est);
-      unc = { reservePct: Math.round(U.reserve * 100), reserve: Math.round(cp(U.reserveSum)), lo: Math.round(cp(U.lo)), hi: Math.round(cp(U.hi)),
+      unc = { reservePct: Math.round(U.reserve * 100), reserve: cp(U.reserveSum), lo: cp(U.lo), hi: cp(U.hi),
         missing: (U.missing || []).map((l) => ({ id: l.id, name: l.name, qty: l.qty, unit: l.unit })), loPct: est.total ? Math.round((U.lo / est.total - 1) * 100) : 0, hiPct: est.total ? Math.round((U.hi / est.total - 1) * 100) : 0, checkedPct: Math.round(U.checkedShare * 100) };
     }
     const addSum = adds.reduce((a, x) => a + x.amount, 0);
-    return { base, adds: adds.map(({ key, name, amount }) => ({ key, name, amount })), addSum, total: base + addSum, p50, p90, n, unc, sim: !!M, system: M ? M.ctx.system : null };
+    return { base: cp(sub), adds, addSum, total: cp(est.total), p50: M ? cp(M.mc.p50.cost) : null, p90: M ? cp(M.mc.p90.cost) : null, n: M ? M.mc.n : 0, unc, sim: !!M, system: M ? M.ctx.system : null, lines: xl.length };
   }
 
   const sign = (v) => (v < 0 ? '− ' : '+ ') + E(Math.abs(v));
-  /** „Bazinė kaina 180 689 € + priedai 5 841 € = 186 530 €“ */
+  /** „Sąmata be priedų 180 689 € + priedai pagal grafiką 5 842 € = 186 531 €“ (rodomos sumos suapvalintos, skaičiuojama pilnu tikslumu) */
   const eqText = (S) => (S.adds.length
-    ? t('Bazinė kaina {a} {s} priedai {b} = {c}', { a: E(S.base), s: S.addSum < 0 ? '−' : '+', b: E(Math.abs(S.addSum)), c: E(S.total) })
-    : t('Bazinė kaina {a} (priedų nėra)', { a: E(S.base) }));
+    ? t('Sąmata be priedų {a} {s} priedai pagal grafiką {b} = {c}', { a: E(S.base), s: S.addSum < 0 ? '−' : '+', b: E(Math.abs(S.addSum)), c: E(S.total) })
+    : t('Sąmata {a} (priedų pagal grafiką nėra)', { a: E(S.base) }));
   /** „Su rizikomis (500 scenarijų): P50 188 639 €, P90 194 989 €“ */
   const rangeText = (S) => (S.p50 == null ? '' : t('Su rizikomis ({n} scenarijų): P50 {a}, P90 {b}', { n: S.n, a: E(S.p50), b: E(S.p90) }));
   /** GRK-06 rezervas – atskirai, į kainą neįskaičiuotas. */
-  const uncText = (S) => (!S.unc ? '' : t('Nepatikrintos kainos: {lo}…+{hi} % nuo bazinės kainos; siūlomas rezervas {r} % ({v}) – į kainą neįskaičiuotas', { lo: String(S.unc.loPct).replace('-', '−'), hi: S.unc.hiPct, r: S.unc.reservePct, v: E(S.unc.reserve) })
+  const uncText = (S) => (!S.unc ? '' : t('Nepatikrintos kainos: {lo}…+{hi} % nuo sumos; siūlomas rezervas {r} % ({v}) – į sumą neįskaičiuotas', { lo: String(S.unc.loPct).replace('-', '−'), hi: S.unc.hiPct, r: S.unc.reservePct, v: E(S.unc.reserve) })
     + (S.unc.missing && S.unc.missing.length ? '. ' + t('Trūksta kainų: {n} eil. (įtraukta 0 €)', { n: S.unc.missing.length }) : ''));
   const addLines = (S) => S.adds.map((a) => sign(a.amount) + ' ' + a.name);
 
-  /** Skydelio blokas (sąmata, „Statybos“): bazinė kaina, priedai, statybos kaina, P50 / P90, rezervas. */
+  /** Skydelio blokas (sąmata, „Statybos“): tarpinė suma, priedai pagal grafiką, sąmatos suma, P50 / P90, rezervas. */
   function html(S, o = {}) {
     // sumos neskaidomos per eilutes: tarpai skaičiuose ir prieš € – nelaužiami
     const nb = (x) => esc(x).replace(/(\d) (?=\d{3}(?!\d))/g, '$1&nbsp;').replace(/ €/g, '&nbsp;€');
@@ -106,9 +134,9 @@
     let h = `<div class="price1${o.cls ? ' ' + o.cls : ''}" data-base="${S.base}" data-total="${S.total}"${S.p50 != null ? ` data-p50="${S.p50}" data-p90="${S.p90}"` : ''}>`;
     if (o.title) h += `<p class="pr-h">${esc(o.title)}</p>`;
     h += `<p class="pr-eq">${nb(eqText(S))}</p><div class="pr-l">`;
-    h += row('pr-b', t('Bazinė kaina (sąmata)'), E(S.base));
+    h += row('pr-b', t('Tarpinė suma (sąmata be priedų)'), E(S.base));
     S.adds.forEach((a) => { h += row('pr-a', (a.amount < 0 ? '− ' : '+ ') + a.name, E(Math.abs(a.amount))); });
-    h += row('pr-t', t('Statybos kaina'), E(S.total)) + '</div>';
+    h += row('pr-t', t('Iš viso (statybos kaina)'), E(S.total)) + '</div>';
     if (S.p50 != null) h += `<p class="mu pr-r">${nb(rangeText(S))}. ${esc(t('P50 – pusė scenarijų kainuoja mažiau, P90 – 9 iš 10.'))}</p>`;
     if (S.unc && o.unc !== false) h += `<p class="mu pr-u">${nb(uncText(S))}.</p>`;
     return h + '</div>';
@@ -116,16 +144,16 @@
 
   /** XLSX „Santrauka“ eilutės: [pavadinimas, suma]. */
   function xlsxRows(S) {
-    const R = [[t('Bazinė kaina (sąmata), €'), S.base]];
+    const R = [[t('Tarpinė suma (sąmata be priedų), €'), S.base]];
     S.adds.forEach((a) => R.push([(a.amount < 0 ? '− ' : '+ ') + a.name + ', €', a.amount]));
-    R.push([t('Statybos kaina (bazinė + priedai), €'), S.total]);
+    R.push([t('Iš viso (statybos kaina), €'), S.total]);
     if (S.p50 != null) { R.push([t('Su rizikomis P50, €'), S.p50]); R.push([t('Su rizikomis P90, €'), S.p90]); }
     if (S.unc) R.push([t('Siūlomas rezervas dėl nepatikrintų kainų ({r} %), € – neįskaičiuotas', { r: S.unc.reservePct }), S.unc.reserve]);
     return R;
   }
 
-  // ARCHITEKTURA-v2: kainos santrauka – core sluoksnyje (N.Core.priceSummary); N.Price – tas pats objektas UI ir dokumentų kodui
-  N.Core = N.Core || {};
-  N.Price = N.Core.Price = { summary, eqText, rangeText, uncText, addLines, html, xlsxRows };
+  // ARCHITEKTURA-v2: N.Core.Price; N.Price – tas pats objektas senam UI ir dokumentų kodui
+  N.Price = N.Core.Price = { summary, eqText, rangeText, uncText, addLines, html, xlsxRows, optsKey, extrasLines };
   N.Core.priceSummary = summary;
+  N.Core.extrasLines = extrasLines;
 })();

@@ -2057,10 +2057,12 @@
   function summaryCounts(p, list, furn) {
     list = list || C.check(p); furn = furn || furnItems(p);
     const c = { klaida: count(list, 'klaida'), 'įspėjimas': count(list, 'įspėjimas'), patarimas: count(list, 'patarimas') + furn.length, furn: furn.length };
-    c.shown = list.length + furn.length;
+    // N1: nepatikrintos taisyklės (trūksta duomenų) rodomos atskira grupe ir skaičiuojamos – niekada kaip atitinkančios
+    c.nepatikrinta = checklist(p).filter((r) => r.state === 'nepatikrinta').length;
+    c.shown = list.length + furn.length + c.nepatikrinta;
     return c;
   }
-  const SUM_FORMS = { klaida: ['{n} klaida', '{n} klaidos', '{n} klaidų'], 'įspėjimas': ['{n} įspėjimas', '{n} įspėjimai', '{n} įspėjimų'], patarimas: ['{n} patarimas', '{n} patarimai', '{n} patarimų'] };
+  const SUM_FORMS = { klaida: ['{n} klaida', '{n} klaidos', '{n} klaidų'], 'įspėjimas': ['{n} įspėjimas', '{n} įspėjimai', '{n} įspėjimų'], patarimas: ['{n} patarimas', '{n} patarimai', '{n} patarimų'], nepatikrinta: ['{n} nepatikrinta taisyklė', '{n} nepatikrintos taisyklės', '{n} nepatikrintų taisyklių'] };
   const sumTxt = (c, keys) => keys.map((k) => N.tp(c[k], SUM_FORMS[k], { n: c[k] })).join(', ');
   const plural = (n, a, b, c) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
   const badgeHTML = (e) => (e ? `<span class="ecls" style="background:${e.color}">${e.cls}</span>` : '<span class="ecls" style="background:#9aa0a8">–</span>');
@@ -2192,12 +2194,12 @@
     block(app) {
       const p = app.p;
       const e = C.energy(p), list = C.check(p), A = C.areas(p);
-      const sc = summaryCounts(p, list, []), ne = sc.klaida, nw = sc['įspėjimas'];
+      const sc = summaryCounts(p, list, []), ne = sc.klaida, nw = sc['įspėjimas'], nu = sc.nepatikrinta;
       let h = `<div class="nrm"><h2>Normos ir energija</h2>`;
       if (e) h += `<div class="erow">${badgeHTML(e)}<div><b>Energinė klasė ${e.cls}${e.passA ? '' : ' – reikia A++'}</b><span>Šildymui ~${Math.round(e.qh)} kWh/m² per metus · ~${N.fmtE(e.costYear)} per metus šildymui ir karštam vandeniui</span></div></div>`;
       h += areaTable(A, true, p);
       { const nfx = fixable(p, list).length; if (nfx) h += `<button class="btn pri w" data-act="nfixall" style="margin-bottom:6px" title="${esc(tr('Pritaikomi visi saugūs pataisymai; vienas atšaukimo žingsnis (Ctrl+Z)'))}">${esc(tr('Pataisyti visus ({n})', { n: nfx }))}</button>`; }
-      h += `<button class="btn w ${ne ? 'nerr' : ''}" data-act="norms">${ne ? sumTxt(sc, ['klaida']) + (nw ? ', ' : '') : ''}${nw ? sumTxt(sc, ['įspėjimas']) : ne ? '' : 'Klaidų nerasta'} · Plačiau</button></div>`;
+      h += `<button class="btn w ${ne ? 'nerr' : ''}" data-act="norms">${ne ? sumTxt(sc, ['klaida']) + (nw ? ', ' : '') : ''}${nw ? sumTxt(sc, ['įspėjimas']) : ne ? '' : 'Klaidų nerasta'}${nu ? ', ' + sumTxt(sc, ['nepatikrinta']) : ''} · Plačiau</button></div>`;
       return h;
     },
     panel(app) {
@@ -2221,7 +2223,7 @@
       h += `<div><h2>Plotai</h2>${areaTable(A, false, p)}</div>`;
       if (p.site) h += `<div><h2>Sklypo rodikliai</h2>${siteInfoHTML(p)}</div>`;
       const furn = furnItems(p), sc = summaryCounts(p, list, furn);
-      h += `<div><h2>Normų patikra</h2><p class="mu" data-nsum="${sc.shown}">${sumTxt(sc, ['klaida', 'įspėjimas', 'patarimas'])}. Spustelėkite eilutę – parodysime vietą plane.</p>` + fixAllHTML(app, list);
+      h += `<div><h2>Normų patikra</h2><p class="mu" data-nsum="${sc.shown}">${sumTxt(sc, ['klaida', 'įspėjimas', 'patarimas'])}${sc.nepatikrinta ? ', ' + sumTxt(sc, ['nepatikrinta']) : ''}. Spustelėkite eilutę – parodysime vietą plane.</p>` + fixAllHTML(app, list);
       const groups = new Map();
       list.forEach((f, i) => { const k = f.level == null ? 'all' : f.level; if (!groups.has(k)) groups.set(k, []); groups.get(k).push([f, i]); });
       [...groups.keys()].sort((a, b) => (a === 'all' ? 99 : a) - (b === 'all' ? 99 : b)).forEach((k) => {
@@ -2232,10 +2234,15 @@
         });
         h += '</div>';
       });
-      if (!list.length) h += '<p class="mu">Klaidų nerasta.</p>';
+      const cl = checklist(p), unc = cl.filter((c) => c.state === 'nepatikrinta'), kst = stateCounts(cl);
+      if (!list.length) h += `<p class="mu">${unc.length ? 'Klaidų nerasta, bet dalis taisyklių nepatikrinta (žr. žemiau).' : 'Klaidų nerasta.'}</p>`;
+      if (unc.length) { // N1: trūksta duomenų – „Nepatikrinta“, ne „Atitinka“
+        h += `<p class="ngh">${esc(tr('Nepatikrinta – trūksta duomenų'))}</p><div class="nlist">`;
+        unc.forEach((c) => { h += `<div class="nf nk-u" data-nunc="${esc(c.codes[0])}"><em>${esc(tr('Nepatikrinta'))}</em><b>${esc(c.name)}</b><span>${esc(c.reason)}</span></div>`; });
+        h += '</div>';
+      }
       h += furnGroup(app, furn);
-      const cl = checklist(p), ok = cl.filter((c) => c.status === 'Atitinka').length, app2 = cl.filter((c) => c.status !== 'Netaikoma').length;
-      h += `</div><div><h2>Normų ataskaita</h2><p class="mu">Patikrinta ${app2} ${N.plural(app2, 'taisyklė', 'taisyklės', 'taisyklių')}, ${ok} atitinka. Ataskaitą su visų taisyklių būsena galite pridėti prie užklausos statybininkui ar architektui.</p><div class="row"><button class="btn" data-act="nrep-print">Spausdinti ataskaitą</button><button class="btn" data-act="nrep-csv">Atsisiųsti CSV</button></div>`;
+      h += `</div><div><h2>Normų ataskaita</h2><p class="mu" data-nstate="${kst.taikoma}">${esc(stateSumTxt(kst))}. Ataskaitą su visų taisyklių būsena galite pridėti prie užklausos statybininkui ar architektui.</p><div class="row"><button class="btn" data-act="nrep-print">Spausdinti ataskaitą</button><button class="btn" data-act="nrep-csv">Atsisiųsti CSV</button></div>`;
       return h + '</div>';
     },
     /** Kviečiama po kiekvieno skydelio perpiešimo: ženkliukas ant „Sąmata“ žingsnio ir plano žymėjimas. */
@@ -2380,8 +2387,8 @@
     let y2 = 32;
     head('Normų patikra', x2, y2);
     y2 += 6; doc.setFontSize(8.5);
-    const ne = count(list, 'klaida'), nw = count(list, 'įspėjimas');
-    doc.setTextColor(93, 101, 115); doc.text(lt(`Klaidų: ${ne}, įspėjimų: ${nw}`), x2, y2); y2 += 6;
+    const ne = count(list, 'klaida'), nw = count(list, 'įspėjimas'), nu = checklist(p).filter((c) => c.state === 'nepatikrinta').length;
+    doc.setTextColor(93, 101, 115); doc.text(lt(`Klaidų: ${ne}, įspėjimų: ${nw}, nepatikrinta taisyklių: ${nu}`), x2, y2); y2 += 6;
     const col = { klaida: [198, 40, 40], 'įspėjimas': [194, 116, 0], patarimas: [93, 101, 115] };
     for (const f of list) {
       if (y2 > 196) { doc.text('…', x2, y2); break; }
@@ -2403,13 +2410,12 @@
   /** Antras puslapis: visų taisyklių sąrašas su būsena (tas pats kaip „Normų ataskaita“). */
   function pdfChecklist(doc, p, lt, para, head) {
     const cl = checklist(p);
-    const col = { Klaida: [198, 40, 40], 'Įspėjimas': [178, 106, 0], Patarimas: [93, 101, 115], Atitinka: [27, 138, 58], Netaikoma: [154, 160, 168] };
+    const col = { neatitinka: [198, 40, 40], atitinka: [27, 138, 58], nepatikrinta: [106, 75, 196], netaikoma: [154, 160, 168] };
     doc.addPage();
     doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
     doc.text(lt('Normų ataskaita'), 14, 16);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(93, 101, 115);
-    const ok = cl.filter((c) => c.status === 'Atitinka').length, on = cl.filter((c) => c.status !== 'Netaikoma').length;
-    doc.text(lt(`Patikrinta ${on} ${N.plural(on, 'taisyklė', 'taisyklės', 'taisyklių')}, ${ok} atitinka. Supaprastinta patikra pagal STR, ne oficiali ekspertizė.`), 14, 22);
+    doc.text(lt(`${stateSumTxt(stateCounts(cl))}. „Nepatikrinta“ – trūksta duomenų (nelaikoma atitinkančia). Supaprastinta patikra pagal STR, ne oficiali ekspertizė.`), 14, 22);
     let y = 30;
     doc.setFontSize(8); doc.setTextColor(93, 101, 115);
     doc.text('Nr.', 14, y); doc.text(lt('Taisyklė'), 22, y); doc.text(lt('Būsena'), 104, y); doc.text(lt('Pastabos'), 128, y);
@@ -2421,12 +2427,14 @@
       doc.text(String(i + 1), 14, y);
       let yl = para(c.name, 22, y, 78, 3.7);
       doc.setFontSize(7.2); doc.setTextColor(93, 101, 115); yl = para(c.ref, 22, yl, 78, 3.2);
-      doc.setFontSize(8.5); doc.setFont('helvetica', 'bold'); doc.setTextColor(...col[c.status]); doc.text(lt(c.status), 104, y0); doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5); doc.setFont('helvetica', 'bold'); doc.setTextColor(...col[c.state]);
+      let ys = y0; doc.splitTextToSize(lt(c.label), 23).forEach((ln) => { doc.text(ln, 104, ys); ys += 3.6; }); doc.setFont('helvetica', 'normal');
       doc.setTextColor(93, 101, 115); doc.setFontSize(7.8);
       let yr = y0;
+      if (c.reason) yr = para(c.reason, 128, yr, 155, 3.4);
       c.items.slice(0, 3).forEach((f) => { yr = para(f.title + ' – ' + f.fix, 128, yr, 155, 3.4); });
       if (c.items.length > 3) yr = para(`… ir dar ${c.items.length - 3}`, 128, yr, 155, 3.4);
-      y = Math.max(yl, yr) + 1.6;
+      y = Math.max(yl, yr, ys) + 1.6;
       doc.line(14, y - 1.8, 283, y - 1.8); y += 2;
     });
   }

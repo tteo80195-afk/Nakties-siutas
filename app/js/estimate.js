@@ -63,18 +63,19 @@
     { key: 'interior', name: 'Vidaus apdaila', crew: 4 },
     { key: 'furniture', name: 'Baldai ir įranga', crew: 2 },
     { key: 'landscape', name: 'Aplinka', crew: 3 },
+    { key: 'extras', name: 'Priedai pagal statybų grafiką', crew: 1 }, // T33 / V2-E1: core/price-summary.js
   ];
 
   const GROUP_NAMES = {
     prep: 'Paruošiamieji darbai', found: 'Pamatai ir rūsys', shell: 'Sienos ir perdangos', roof: 'Stogas',
     openings: 'Langai ir durys', mep: 'Inžinerija', facade: 'Fasadas', interior: 'Vidaus apdaila',
-    furniture: 'Baldai ir įranga', landscape: 'Aplinka',
+    furniture: 'Baldai ir įranga', landscape: 'Aplinka', extras: 'Priedai pagal statybų grafiką',
   };
   N.GROUP_NAMES = GROUP_NAMES;
 
   // S5: angos eilutės ir kaina – core/openings.js (N.Core.openingLines / openingCost; senieji vardai N.openingLines / N.openingCost)
 
-  N.estimate = (p) => {
+  N.estimate = (p, eopts = {}) => {
     const lines = [];
     const S = p.settings;
     const ex = p.exterior || {};
@@ -529,17 +530,24 @@
     /* Aplinka – V2-E8: visi aplinkos objektai (tvora, lauko zonos, lauko daiktai, likusi veja, laisvi objektai) ir jų kiekiai – core/site.js */
     N.Core.site.derive(p, { foot0, built: totalGross > 0 }).lines.forEach((l) => add('landscape', l.code, l.qty, { mult: l.mult, name: l.name, level: l.level, unit: l.unit, b: B(l.basis, l.el) }));
 
+    /* T33 / V2-E1: priedai pagal statybų grafiką – kiekio eilutės etape „extras“ (core/price-summary.js N.Core.extrasLines).
+       Grafikas skaičiuojamas iš sąmatos be priedų (base), todėl ciklo nėra; sąmatos suma – viena (total), subtotal – tik tarpinė suma. */
+    const sumK = (ls, k) => ls.reduce((s, l) => s + l[k], 0);
+    const stagesOf = (ls) => N.STAGES.map((st) => {
+      const sl = ls.filter((l) => l.stage === st.key);
+      const h = sumK(sl, 'h');
+      return Object.assign({}, st, { lines: sl, hours: h, cost: sumK(sl, 't'), days: sl.length ? Math.max(1, Math.ceil(h / (st.crew * 8))) : 0 });
+    }).filter((s) => s.lines.length);
+    const base = { lines: lines.slice(), total: sumK(lines, 't'), totalM: sumK(lines, 'm'), totalD: sumK(lines, 'd') };
+    base.stages = stagesOf(base.lines);
+    if (eopts.extras !== false && N.Core.extrasLines) { try { N.Core.extrasLines(p, base).forEach((l) => lines.push(l)); } catch (e) { console.warn('extras', e); } }
+
     /* Sumos ir etapai */
     const total = lines.reduce((s, l) => s + l.t, 0);
     const totalM = lines.reduce((s, l) => s + l.m, 0);
     const totalD = lines.reduce((s, l) => s + l.d, 0);
     const hours = lines.reduce((s, l) => s + l.h, 0);
-    const stages = N.STAGES.map((st) => {
-      const ls = lines.filter((l) => l.stage === st.key);
-      const h = ls.reduce((s, l) => s + l.h, 0);
-      const cost = ls.reduce((s, l) => s + l.t, 0);
-      return Object.assign({}, st, { lines: ls, hours: h, cost, days: ls.length ? Math.max(1, Math.ceil(h / (st.crew * 8))) : 0 });
-    }).filter((s) => s.lines.length);
+    const stages = stagesOf(lines);
     // naudingasis plotas – be garažo (negyvenamoji patalpa, kaip N.Norms.areas 'neg'); garažas – atskirai (T1)
     const isGar = (r) => !!(N.ROOM_TYPES[r.type] || {}).garage;
     const garageArea = indoorRooms.filter(isGar).reduce((s, r) => s + N.Core.areas.roomNetArea(p, r), 0);
@@ -551,7 +559,7 @@
     const est = lines.filter((l) => l.src !== 'sheet' && l.src !== 'own').reduce((s, l) => s + l.t, 0);
     // T32: gross – statybinis plotas iš N.Core.areas (vienas šaltinis); totalGross (iki sienų ašių) – tik kiekiams
     const gross = N.Core.areas(p).build;
-    return { lines, total, totalM, totalD, hours, stages, gross, net: netArea, heated, garage: garageArea, estShare: total ? est / total : 1 };
+    return { lines, total, subtotal: base.total, base: { total: base.total, totalM: base.totalM, totalD: base.totalD }, totalM, totalD, hours, stages, gross, net: netArea, heated, garage: garageArea, estShare: total ? est / total : 1 };
   };
 
   /** Simuliacijos etapų raktai 3D vaizdui. */

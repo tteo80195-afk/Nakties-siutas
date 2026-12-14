@@ -938,9 +938,10 @@
     est() {
       // atmintinė – pagal projektą ir jo versiją (kito projekto _rev gali sutapti – tada būtų rodomi seno projekto plotai ir kaina)
       // + kainų versija (N.PRICES_REV): statybininko įkainiai (Pro.apply) keičia N.PRICES vietoje, nedidindami _rev
-      if (this._estRev === this.p._rev && this._estP === this.p && this._estPv === (N.PRICES_REV || 0) && this._est) return this._est;
+      const xk = N.Core && N.Core.Price ? N.Core.Price.optsKey() : ''; // priedai pagal grafiką priklauso nuo pradžios ir priemonių
+      if (this._estRev === this.p._rev && this._estP === this.p && this._estPv === (N.PRICES_REV || 0) && this._estXk === xk && this._est) return this._est;
       this._est = N.estimate(this.p);
-      this._estRev = this.p._rev; this._estP = this.p; this._estPv = N.PRICES_REV || 0;
+      this._estRev = this.p._rev; this._estP = this.p; this._estPv = N.PRICES_REV || 0; this._estXk = xk;
       return this._est;
     },
     panelCost() {
