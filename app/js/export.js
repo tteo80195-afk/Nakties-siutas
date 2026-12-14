@@ -515,6 +515,7 @@
     if (opts.apdaila && hasRooms) {
       const matName = (id) => { const m = N.MAT[id]; return m ? m.short || m.name : '–'; };
       const rows = [];
+      let tot = 0; // „Iš viso“ – nesuapvalintų plotų suma (= bendrasis plotas N.Core.areas), ne suapvalintų eilučių suma
       levels.forEach((li) => {
         const rs = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
         rs.sort((a, b) => { const ca = N.G.centroid(a.pts), cb = N.G.centroid(b.pts); return ca[1] - cb[1] || ca[0] - cb[0]; });
@@ -523,6 +524,7 @@
           const nr = (li < 0 ? 'R' + -li : li + 1) + '.' + String(i + 1).padStart(2, '0');
           let wall = matName(r.wall || Tp.wall);
           if (Tp.wet) { const t = r.tile || { mat: 'tile-white-big', h: 'full' }; wall = 'Plytelės ' + (t.h === 'full' ? 'iki lubų' : 'iki ' + t.h + ' cm') + (t.h === 'full' ? '' : '; ' + wall); }
+          tot += N.Core.areas.roomArea(p, r);
           rows.push([nr, r.name || Tp.name || '', N.levelShort ? N.levelShort(li) : N.levelName(li), N.fmtN(N.Core.areas.roomArea(p, r), 2), matName(r.floor || Tp.floor), wall, Tp.garage ? '–' : matName(r.ceil || 'ceil-gk-white'), N.getLevel(p, li).height + ' cm']);
         });
       });
@@ -553,7 +555,6 @@
         });
         y += 5.6 * FK;
       });
-      const tot = rows.reduce((s, r) => s + parseFloat(String(r[3]).replace(/\s/g, '').replace(',', '.')), 0);
       doc.setDrawColor(...INK); doc.setLineWidth(0.3); doc.line(M, y - 3.4 * FK, M + tw, y - 3.4 * FK);
       setF(9, true, INK); T('Iš viso', cx[1] + 1.5, y + 1); T(N.fmtN(tot, 2), cx[4] - 4, y + 1, { align: 'right' });
 
@@ -713,7 +714,7 @@
 
     /* 8. Sąmata */
     if (opts.samata) {
-      page('Sąmata', offer === 'client' ? 'Darbai ir medžiagos pagal statybos etapus. Kainos su PVM, eurais.' : offer === 'cost' ? 'Savikaina (be antkainio) pagal statybos etapus. Kainos – eurais.' : 'Darbai ir medžiagos pagal statybos etapus. Kainos su PVM, eurais.', 'Sąmata');
+      page('Sąmata', offer === 'client' ? 'Darbai ir medžiagos pagal statybos etapus. Kainos su PVM, eurais.' : offer === 'cost' ? 'Savikaina (be antkainio) pagal statybos etapus. Kainos su PVM, eurais.' : 'Darbai ir medžiagos pagal statybos etapus. Kainos su PVM, eurais.', 'Sąmata');
       let y = 32 * K;
       const xQ = W - M - 60 * K;
       const row = (a, b, c, bold, shade) => {
@@ -768,7 +769,7 @@
       });
       if (hero) imgFit(hero.url, hero.w, hero.h, M + 165 * K, 30 * K, W - M - (M + 165 * K), H * 0.5, 'shot0');
       setF(9, false, MUT);
-      const notes = ['Dokumentas parengtas automatiškai pagal namo konfigūratoriaus projektą.', 'Brėžiniai – informaciniai; statybos leidimui reikalingas atestuoto architekto projektas.', offer === 'client' ? 'Kainos su PVM; pasiūlymas galioja iki ' + validTo + '.' : 'Kainos ir trukmė – orientacinės, pagal dabartinius pasirinkimus.'];
+      const notes = ['Dokumentas parengtas automatiškai pagal namo konfigūratoriaus projektą.', 'Brėžiniai – informaciniai; statybos leidimui reikalingas atestuoto architekto projektas.', offer === 'client' ? 'Kainos su PVM; pasiūlymas galioja iki ' + validTo + '.' : 'Kainos su PVM, eurais; kainos ir trukmė – orientacinės, pagal dabartinius pasirinkimus.'];
       notes.forEach((t, i) => T(t, M + 165 * K, 30 * K + H * 0.5 + 10 * K + i * 5 * FK));
     }
 

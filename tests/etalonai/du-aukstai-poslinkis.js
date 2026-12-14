@@ -48,7 +48,7 @@ const d80 = 0.8 * 2.1;
 
 /* Sienos */
 const ext0 = P0 * (H + 0.3) - extOpen(0); // ne viršutinis aukštas: aukštas + perdanga
-const ext1 = P1 * (H + 0.25) - extOpen(1); // viršutinis: + 25 cm (programos prielaida)
+const ext1w = P1 * (H + 0.25) - extOpen(1); // viršutinis: + 25 cm (programos prielaida)
 // laikanti siena x = 600: laisvas ilgis tarp išorinių sienų paviršių y 20…680 = 6,60 m; durys 90×210
 const bear = 6.6 * H - a('d3');
 // pertvaros: 1 a. y = 350 nuo laikančios sienos paviršiaus (612,5) iki išorinės (980) = 3,675 m; 2 a. y = 350 ir y = 500 po 7,60, x = 800 3,24, x = 700 1,74
@@ -61,6 +61,8 @@ const Lr = 8 + 2 * d + 1.0, Wr = 7 + 2 * d + 1.0; // 9,4 × 8,4 m plane
 const roofArea = (Lr * Wr) / Math.cos(pitch);
 const eave = 2 * Lr, ridge = Lr, rake = 4 * (Wr / 2) / Math.cos(pitch);
 const gable = 2 * 0.5 * (7 + 2 * d) * ((7 + 2 * d) / 2) * Math.tan(pitch); // frontonai išoriniame paviršiuje: pagrindas 7,4 m
+// TK-251: frontonų trikampiai – mūras iki stogo (tas pats plotas kaip fasade; kaip l-virtuve ir mansarda – anksčiau čia praleisti)
+const ext1 = ext1w + gable;
 // plokščias stogas virš 1 a.: nuo 1 a. vakarinės sienos išorės (x = −20) iki 2 a. vakarinės sienos išorės (x = 380), y −20…720
 const flat = (4.0 * (7 + 2 * d));
 
@@ -124,7 +126,7 @@ module.exports = {
     '1 a. 10 × 7 m, 2 a. 8 × 7 m pasislinkęs 4 m į rytus: virš 1 a. 4 × 7 m dalies – plokščias stogas, 2 a. 2 × 7 m konsolė. Sienos 40 cm, pertvaros 12 cm, laikanti vidinė siena 25 cm (15 + 220 + 15 mm, wallProps), aukščiai 2,80 m, perdanga 30 cm g/b. Stogas – dvišlaitis 35°, karnizas 50 cm.',
     'Laiptai 100 × 360 cm 1 a. prieškambaryje; jų anga 3,6 m² 2 a. koridoriaus perdangoje: atimama iš koridoriaus grindų ploto ir iš perdangos (T48).',
     'Grynieji plotai – tarp sienų paviršių: prie laikančios sienos atimama pusė JOS storio (12,5 cm), ne pertvaros (6 cm).',
-    'Pertvaros ir laikanti siena – laisvu ilgiu tarp sienų paviršių; išorinis mūras – ašių metodu; fasadas, cokolis ir plokščias stogas – išorinio paviršiaus matmenimis. Laikančios sienos pamatas – laisvu ilgiu 6,60 m (ašimis 7,0 m; skirtumas < 1 %).',
+    'Pertvaros ir laikanti siena – laisvu ilgiu tarp sienų paviršių; išorinis mūras – ašių metodu, frontonų trikampiai – mūre iki stogo (TK-251, pridėta 2026-12-14); fasadas, cokolis ir plokščias stogas – išorinio paviršiaus matmenimis. Laikančios sienos pamatas – laisvu ilgiu 6,60 m (ašimis 7,0 m; skirtumas < 1 %).',
     'Programos deklaruotos prielaidos: PAR-04 × 1,6; viršutinio aukšto sienų aukštis + 25 cm; sąramos plotis + 0,5 m (ir laikančios sienos angai – T47); tinkuojama 0,5 dažomų sienų; STO × 0,75 (CED-11); konsolės grindų U 0,15; perdangos plotas – iki sienų ašių.',
     'Netikrinama: gegnės ir lotos (STK), laiptų turėklai (LAI-04), inžinerija ir aplinka; konsolės apačios (sofito) apdaila programoje nenumatyta – nekiekinama ir čia.',
   ],
@@ -132,31 +134,31 @@ module.exports = {
     { k: 'axis', label: 'Plotas iki sienų ašių', v: A0 + A1, unit: 'm²', get: 'A.axis', f: '70 + 56' },
     { k: 'build', label: 'Statybinis plotas', v: build, unit: 'm²', get: 'A.build', f: '(70 + 34·0,2 + 0,16) + (56 + 30·0,2 + 0,16)' },
     { k: 'naud', label: 'Naudingasis plotas', v: naud, unit: 'm²', get: 'A.naud', f: 'Σ grynųjų plotų − laiptų anga 3,6' },
-    { k: 'naud0', label: '1 aukšto naudingasis plotas', v: naud0, unit: 'm²', get: lv(0) + '.naud', known: 'TK-108', f: '37,455 + 11,907 + 11,907' },
+    { k: 'naud0', label: '1 aukšto naudingasis plotas', v: naud0, unit: 'm²', get: lv(0) + '.naud', f: '37,455 + 11,907 + 11,907' },
     { k: 'naud1', label: '2 aukšto naudingasis plotas', v: naud1, unit: 'm²', get: lv(1) + '.naud', f: '2 × 12,118 + (10,488 − 3,6) + 4,768 + 8,248' },
     { k: 'gyv', label: 'Gyvenamasis plotas', v: gyv, unit: 'm²', get: 'A.gyv', f: 'svetainė + 2 miegamieji + kabinetas' },
-    { k: 'pag', label: 'Pagalbinis plotas', v: pag, unit: 'm²', get: 'A.pag', known: 'TK-108', f: 'virtuvė + prieškambaris + koridorius + vonia' },
-    { k: 'r-a1', label: 'Svetainė (prie laikančios sienos)', v: NET.a1.a, unit: 'm²', get: rm('a1'), known: 'TK-108', f: `5,675 × 6,60 (jei siena 12 cm – ${a1prog.toFixed(3)})` },
-    { k: 'r-a2', label: 'Virtuvė (prie laikančios sienos)', v: NET.a2.a, unit: 'm²', get: rm('a2'), known: 'TK-108', f: '3,675 × 3,24' },
-    { k: 'r-a3', label: 'Prieškambaris (prie laikančios sienos)', v: NET.a3.a, unit: 'm²', get: rm('a3'), known: 'TK-108', f: '3,675 × 3,24' },
+    { k: 'pag', label: 'Pagalbinis plotas', v: pag, unit: 'm²', get: 'A.pag', f: 'virtuvė + prieškambaris + koridorius + vonia' },
+    { k: 'r-a1', label: 'Svetainė (prie laikančios sienos)', v: NET.a1.a, unit: 'm²', get: rm('a1'), f: `5,675 × 6,60 (jei siena 12 cm – ${a1prog.toFixed(3)})` },
+    { k: 'r-a2', label: 'Virtuvė (prie laikančios sienos)', v: NET.a2.a, unit: 'm²', get: rm('a2'), f: '3,675 × 3,24' },
+    { k: 'r-a3', label: 'Prieškambaris (prie laikančios sienos)', v: NET.a3.a, unit: 'm²', get: rm('a3'), f: '3,675 × 3,24' },
     { k: 'r-b3', label: '2 a. koridorius be laiptų angos', v: NET.b3.a, unit: 'm²', get: rm('b3'), f: '7,60 × 1,38 − 1,0 × 3,6' },
     { k: 'r-b5', label: '2 a. kabinetas (konsolėje)', v: NET.b5.a, unit: 'm²', get: rm('b5'), f: '4,74 × 1,74' },
-    { k: 'SIE-01', label: 'Išorinės sienos (SIE-01), abu aukštai', v: ext0 + ext1, unit: 'm²', abs: 0.1, get: "L['SIE-01']", f: '34 × 3,10 − 17,55 + 30 × 3,05 − 10,71' },
-    { k: 'SIE-06', label: 'Laikanti vidinė siena (SIE-06)', v: bear, unit: 'm²', get: "L['SIE-06']", known: 'TK-101', f: '6,60 × 2,80 − 1,89' },
-    { k: 'SIE-05', label: 'Pertvaros (SIE-05), abu aukštai', v: part0 + part1, unit: 'm²', get: "L['SIE-05']", known: 'TK-101', f: '3,675 × 2,8 − 1,68 + 20,18 × 2,8 − 4 × 1,68' },
+    { k: 'SIE-01', label: 'Išorinės sienos (SIE-01), abu aukštai', v: ext0 + ext1, unit: 'm²', abs: 0.1, get: "L['SIE-01']", f: '34 × 3,10 − 17,55 + 30 × 3,05 − 10,71 + frontonai 2 × ½ × 7,4 × 3,7 × tg 35° (TK-251: frontonai – mūras; ankstesnis rankinis be jų)' },
+    { k: 'SIE-06', label: 'Laikanti vidinė siena (SIE-06)', v: bear, unit: 'm²', get: "L['SIE-06']", f: '6,60 × 2,80 − 1,89' },
+    { k: 'SIE-05', label: 'Pertvaros (SIE-05), abu aukštai', v: part0 + part1, unit: 'm²', get: "L['SIE-05']", f: '3,675 × 2,8 − 1,68 + 20,18 × 2,8 − 4 × 1,68' },
     { k: 'SIE-07', label: 'Sąramos (SIE-07)', v: lintels, unit: 'm', abs: q, get: "L['SIE-07']", known: 'T47', f: 'Σ (plotis + 0,5) per 12 išorinių angų + laikančios sienos durys 0,9 + 0,5' },
-    { k: 'PER-01', label: 'G/b perdanga po 2 a. (PER-01)', v: slab, unit: 'm²', abs: q, get: "L['PER-01']", known: 'T48', f: '56 − laiptų anga 3,6' },
+    { k: 'PER-01', label: 'G/b perdanga po 2 a. (PER-01)', v: slab, unit: 'm²', abs: q, get: "E.lines.filter((l) => l.id === 'PER-01' && l.sub === 'slab:1').reduce((s, l) => s + l.qty, 0)", f: '56 − laiptų anga 3,6 (tik tarpaukštinė perdanga; plokščio stogo plokštė – atskira eilutė)' },
     { k: 'PAM-01', label: 'Juostiniai pamatai (PAM-01, pagrindinė eilutė)', v: pam, unit: 'm', abs: q, get: "E.lines.filter((l) => l.id === 'PAM-01' && l.mult === 1).reduce((s, l) => s + l.qty, 0)", f: '34 + laikanti siena 6,60' },
     { k: 'PAR-04', label: 'Augalinio grunto nukasimas (PAR-04)', v: Math.round(A0 * 1.6), unit: 'm²', get: "L['PAR-04']", f: 'round(70 × 1,6)' },
     { k: 'STO-01', label: 'Pagrindinio stogo šlaitai (STO-01)', v: roofArea, unit: 'm²', abs: q, get: "L['STO-01']", f: '9,4 × 8,4 / cos 35°' },
     { k: 'STD-09', label: 'Latakai (STD-09)', v: eave, unit: 'm', abs: q, get: "L['STD-09']", f: '2 × 9,4' },
     { k: 'STD-21', label: 'Kraigas (STD-21)', v: ridge, unit: 'm', abs: q, get: "L['STD-21']", f: '9,4' },
     { k: 'STD-22', label: 'Vėjalentės (STD-22)', v: rake, unit: 'm', abs: q, get: "L['STD-22']", f: '4 × 4,2 / cos 35°' },
-    { k: 'STO-04', label: 'Plokščias stogas virš 1 a. (STO-04)', v: flat, unit: 'm²', abs: q, get: "L['STO-04']", known: 'TK-109', f: 'išorės matmenimis 4,0 × 7,4 (ašimis 4 × 7 = 28)' },
-    { k: 'STD-06', label: 'Plokščio stogo PVC membrana (STD-06)', v: flat, unit: 'm²', abs: q, get: "L['STD-06']", known: 'TK-109', f: '= plokščio stogo plotas' },
-    { k: 'FAS-01', label: 'Fasado tinkas (FAS-01)', v: fac0 + fac1, unit: 'm²', get: "L['FAS-01']", known: 'TK-102', f: '35,6 × 3,10 − 17,55 + 31,6 × 3,05 − 10,71 + frontonai 2 × 7,4 × 3,7 × tg35° / 2' },
+    { k: 'STO-04', label: 'Plokščias stogas virš 1 a. (STO-04)', v: flat, unit: 'm²', abs: q, get: "L['STO-04']", f: 'išorės matmenimis 4,0 × 7,4 (ašimis 4 × 7 = 28)' },
+    { k: 'STD-06', label: 'Plokščio stogo PVC membrana (STD-06)', v: flat, unit: 'm²', abs: q, get: "L['STD-06']", f: '= plokščio stogo plotas' },
+    { k: 'FAS-01', label: 'Fasado tinkas (FAS-01)', v: fac0 + fac1, unit: 'm²', get: "L['FAS-01']", f: '35,6 × 3,10 − 17,55 + 31,6 × 3,05 − 10,71 + frontonai 2 × 7,4 × 3,7 × tg35° / 2' },
     { k: 'gable', label: 'Frontonai (fasado dalis virš 2 a. sienų)', v: gable, unit: 'm²', get: 'N.RoofGeo.quantities(p).main.gable', f: '2 × ½ × 7,4 × 3,7 × tg 35°' },
-    { k: 'FAS-06', label: 'Cokolis (FAS-06)', v: plinth, unit: 'm²', get: "L['FAS-06']", known: 'TK-102', f: '1 a. išorinis perimetras 35,6 × 0,5' },
+    { k: 'FAS-06', label: 'Cokolis (FAS-06)', v: plinth, unit: 'm²', get: "L['FAS-06']", f: '1 a. išorinis perimetras 35,6 × 0,5' },
     { k: 'LAN-01', label: 'PVC langai (LAN-01)', v: winPvc, unit: 'm²', abs: q, get: "L['LAN-01']", f: 'Σ langų be HST' },
     { k: 'LAN-05', label: 'HST terasos durys-langas (LAN-05)', v: winHst, unit: 'm²', abs: q, get: "L['LAN-05']", f: '3,0 × 2,3' },
     { k: 'LAN-07', label: 'Vidaus palangės (LAN-07)', v: sills, unit: 'm', abs: q, get: "L['LAN-07']", f: 'Σ langų su palange pločių' },
@@ -164,16 +166,16 @@ module.exports = {
     { k: 'LAI-01', label: 'Mediniai laiptai (LAI-01)', v: 1, unit: 'kompl.', get: "L['LAI-01']", f: '1' },
     { k: 'GRI-01', label: 'Grindų pagrindas (GRI-01)', v: naud, unit: 'm²', abs: q, get: "L['GRI-01']", f: 'Σ grynųjų plotų' },
     { k: 'LUB-01', label: 'GK lubos (LUB-01)', v: ceil, unit: 'm²', abs: q, get: "L['LUB-01']", f: 'Σ grindų plotų (anga – 1 a. lubose, ne 2 a.)' },
-    { k: 'SAP-02', label: 'Sienų dažymas (SAP-02)', v: paint, unit: 'm²', get: "L['SAP-02']", known: 'TK-103', f: 'Σ (grynasis perimetras × 2,80 − angos), be vonios' },
-    { k: 'SAP-04', label: 'Sienų plytelės (SAP-04)', v: tiles, unit: 'm²', get: "L['SAP-04']", known: 'TK-103', f: 'vonia 8,96 × 2,80 − 2,22' },
-    { k: 'GRI-09', label: 'Grindjuostės (GRI-09)', v: skirting, unit: 'm', get: "L['GRI-09']", known: 'TK-103', f: 'grynieji perimetrai − durų pločiai' },
-    { k: 'SIL-05', label: 'Grindų šiltinimas (SIL-05)', v: naud0, unit: 'm²', abs: q, get: "L['SIL-05']", known: 'TK-108', f: '1 a. grindų plotas' },
+    { k: 'SAP-02', label: 'Sienų dažymas (SAP-02)', v: paint, unit: 'm²', get: "L['SAP-02']", f: 'Σ (grynasis perimetras × 2,80 − angos), be vonios' },
+    { k: 'SAP-04', label: 'Sienų plytelės (SAP-04)', v: tiles, unit: 'm²', get: "L['SAP-04']", f: 'vonia 8,96 × 2,80 − 2,22' },
+    { k: 'GRI-09', label: 'Grindjuostės (GRI-09)', v: skirting, unit: 'm', get: "L['GRI-09']", f: 'grynieji perimetrai − durų pločiai' },
+    { k: 'SIL-05', label: 'Grindų šiltinimas (SIL-05)', v: naud0, unit: 'm²', abs: q, get: "L['SIL-05']", f: '1 a. grindų plotas' },
     { k: 'st-prep', label: 'Etapas: paruošiamieji, €', v: prep, unit: '€', get: stage('prep'), f: 'PAR-01…05' },
     { k: 'st-found', label: 'Etapas: pamatai, €', v: found, unit: '€', get: stage('found'), f: 'PAM-01 (40,6 m) + gilinimas 34 m × 20/130' },
-    { k: 'st-shell', label: 'Etapas: sienos ir perdangos, €', v: shell, unit: '€', get: stage('shell'), known: 'TK-101', f: 'SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01' },
-    { k: 'st-roof', label: 'Etapas: stogas be STK, €', v: roofSt, unit: '€', get: stage('roof', '/^STK/'), known: 'TK-109', f: 'STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06' },
+    { k: 'st-shell', label: 'Etapas: sienos ir perdangos, €', v: shell, unit: '€', get: stage('shell'), known: 'V2-E5', f: 'SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01 (programa dar prideda V2-E5 perdangas: lubas po šaltu stogu 56 m² ir 1 a. dalies be 2 a. 14 m² – rankiniame jų nėra)' },
+    { k: 'st-roof', label: 'Etapas: stogas be STK, €', v: roofSt, unit: '€', get: stage('roof', '/^STK/'), f: 'STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06' },
     { k: 'st-open', label: 'Etapas: langai ir lauko durys, €', v: openings, unit: '€', get: stage('openings'), f: 'LAN-01 + LAN-05 + LAN-06 + DUR-02 + DUR-02 × 1,15' },
-    { k: 'st-int', label: 'Etapas: vidaus apdaila be elektros ir turėklų, €', v: interior, unit: '€', get: stage('interior', '/^ELE|^LAI-04/'), known: 'TK-103', f: 'grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05' },
+    { k: 'st-int', label: 'Etapas: vidaus apdaila be elektros ir turėklų, €', v: interior, unit: '€', get: stage('interior', '/^ELE|^LAI-04/'), known: 'T71', f: 'grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05 (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71)' },
     { k: 'Ah', label: 'Šildomas plotas Ah', v: naud, unit: 'm²', get: 'En.Ah', f: 'Σ grynųjų plotų' },
     { k: 'ua-walls', label: 'Sienų U·A', v: uaWalls, unit: 'W/K', get: 'En.el.walls.ua', f: '(34 + 30) × 3,10 − 28,26' },
     { k: 'ua-roof', label: 'Stogų U·A (plokščias + šaltas)', v: uaRoof, unit: 'W/K', get: 'En.el.roof.ua', f: '(28 + 56 × 1,1) × 0,0906' },

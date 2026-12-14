@@ -34,11 +34,18 @@ const drv = 3.5 * 8, drvPer = 2 * (3.5 + 8), pat = 5 * 5, patPer = 20, deck = 6 
 // pagrindų sluoksniai (programos prielaida core/site.js BASE): automobilių 8 + 5 + 30 cm, pėsčiųjų 6 + 5 + 20 cm
 const exc = drv * (0.08 + 0.05 + 0.3) + pat * (0.06 + 0.05 + 0.2) + pool * (dep + 0.3);
 const gravel = drv * 0.3 + pat * 0.2, sand = (drv + pat) * 0.05;
-const joists = deck / 0.4, supports = Math.ceil(deck / (0.4 * 0.6));
+const joists = deck / 0.4;
+// terasos poliai – tinklelis kas 1,5 m abiem kryptimis su kraštiniais (programos prielaida core/site.js cfg.pile 150 cm): (⌈6 / 1,5⌉ + 1)(⌈3,5 / 1,5⌉ + 1)
+const piles = (Math.ceil(600 / 150) + 1) * (Math.ceil(350 / 150) + 1);
 const hard = drv + pat + deck + pool;
 const lawn = site - foot - hard; // veja = sklypas − užstatymas (išorinis kontūras) − kietosios dangos ir baseinas
 const treePit = 0.8 * 0.8 * 0.6, mulch = Math.PI * 0.6 * 0.6; // medžio laja 400 cm: duobė 0,3 × laja ≤ 80 cm, gylis 60; mulčias Ø 0,6 × laja ≤ 120 cm
-const landCost = fenceLen * 50 + 3000 + 470 + deck * 95 + (drv + pat) * 65 + 80 + mulch * 5 + lawn * 3.5 + 20000;
+/* Kainos (m + d) – N.Core.PriceBook, kainų lapo skyrius „Aplinka“ (prices.js / prices-sheet.js), perrašyta 2026-12-14 po V2-E8 sulyjimo */
+const PR = { 'TVR-01': 20.5, 'TVR-04': 1200, 'TVR-05': 400, 'TVR-06': 490, 'TVR-07': 200, 'TER-01': 67, 'TER-04': 10, 'DNG-01': 27, 'DNG-02': 25, 'DNG-05': 15, 'PAM-04': 24, 'AUG-01': 80, 'APL-MUL-01': 5, 'AUG-05': 3.5, 'BAS-01': 20000 };
+const excPav = drv * (0.08 + 0.05 + 0.3) + pat * (0.06 + 0.05 + 0.2), excPool = pool * (dep + 0.3);
+const gateSet = PR['TVR-04'] + PR['TVR-05'] + PR['TVR-06'];
+const landCost = fenceLen * PR['TVR-01'] + gateSet + PR['TVR-07'] + deck * PR['TER-01'] + piles * PR['TER-04'] + (drv + pat) * (PR['DNG-01'] + PR['DNG-02']) + (drvPer + patPer) * PR['DNG-05']
+  + (excPav + excPool) * PR['PAM-04'] + PR['AUG-01'] + mulch * PR['APL-MUL-01'] + lawn * PR['AUG-05'] + PR['BAS-01'];
 
 /* ---------- Žemės darbai šlaite ----------
    Programos modelis (terrain.js, įvardytos prielaidos): aplink namą 1,2 m aikštelė (namas −20…1020 × −20…820 → aikštelė
@@ -72,9 +79,9 @@ module.exports = {
   id: 'sklypas', order: 6, title: '6. Namas sklype: tvora, dangos, baseinas, šlaitas',
   notes: [
     'Tvoros stulpai: kiekvienai tiesiai atkarpai tarp kampų ir vartų kraštų – ⌈ilgis / 2,5 m⌉ tarpų, bendri galai skaičiuojami kartą.',
-    'Dangų pagrindų storiai (automobilių 8 + 5 + 30 cm, pėsčiųjų 6 + 5 + 20 cm), terasos sijų žingsnis 40 cm ir atramos 40 × 60 cm, baseino iškasa gylis + 0,3 m – programos prielaidos (core/site.js), naudotos tos pačios.',
+    'Dangų pagrindų storiai (automobilių 8 + 5 + 30 cm, pėsčiųjų 6 + 5 + 20 cm), terasos sijų žingsnis 40 cm ir poliai kas 1,5 m, baseino iškasa gylis + 0,3 m – programos prielaidos (core/site.js), naudotos tos pačios. Kainos – kainų lapo skyrius „Aplinka“ (TVR, DNG, TER, BAS, AUG kodai; po V2-E8).',
     'Veja = sklypo plotas − užstatymo plotas (išorinis sienų kontūras 10,4 × 8,4) − kietosios dangos ir baseinas.',
-    'Žemės darbai – programos reljefo modelio prielaidos (aikštelė 1,2 m, lygis −15 cm, šlaitelis 60 + 1,6·dz, atraminė sienelė kai dz > 30 cm), bet integruota analitiškai. Po namu su juostiniais pamatais žemė virš −45 cm (grindų pagrindo) nukasama – programa tai skaičiuoja tik plokštei.',
+    'Žemės darbai – programos reljefo modelio prielaidos (aikštelė 1,2 m, lygis −15 cm, šlaitelis 60 + 1,6·dz, atraminė sienelė kai dz > 30 cm), bet integruota analitiškai. Po namu su juostiniais pamatais žemė virš −45 cm (grindų pagrindo) nukasama (TK-262 ištaisyta – anksčiau programa tai skaičiavo tik plokštei).',
     'Pamatų gilinimo nereikia: visur aplink namą aikštelė −15 cm, padas −150 ≤ −15 − 120.',
   ],
   checks: [
@@ -82,37 +89,40 @@ module.exports = {
     { k: 'foot', label: 'Užstatymo plotas', v: foot, unit: 'm²', get: 'A.footprint', f: '10,4 × 8,4' },
     { k: 'site', label: 'Sklypo plotas', v: site, unit: 'm²', get: 'A.site', f: '25 × 30' },
     { k: 'terr', label: 'Terasa (atskirai)', v: deck, unit: 'm²', get: 'A.terrace', f: '6 × 3,5' },
-    { k: 'sie', label: 'Išorinės sienos (be frontonų)', v: 36 * 3.05 - extA, unit: 'm²', get: ln('SIE-01'), f: '36 × 3,05 − 14,73' },
+    { k: 'sie', label: 'Išorinės sienos (be frontonų)', v: 36 * 3.05 - extA, unit: 'm²', get: ln('SIE-01') + ' - N.Core.facade.gableList(p).reduce((s,g)=>s+g.area,0)', f: '36 × 3,05 − 14,73 (TK-251: SIE-01 dabar su frontonais – tikrinama dalis be jų)' },
     { k: 'win', label: 'Langų plotas', v: extA - 2.1, unit: 'm²', get: ln('LAN-06'), f: 'HST 5,52 + 3 × 2,25 + 0,36' },
     // tvora
-    { k: 'f-len', label: 'Tvora be vartų', v: fenceLen, unit: 'm', get: ln('APL-01'), f: '110 − 4 − 1' },
+    { k: 'f-len', label: 'Tvora be vartų', v: fenceLen, unit: 'm', get: ln('TVR-01'), f: '110 − 4 − 1' },
     { k: 'f-posts', label: 'Tvoros stulpai', v: posts, unit: 'vnt', get: `${fence}.posts`, f: '(6+12+10+12+2) + 1 + 2 + 1' },
-    { k: 'f-gate', label: 'Vartai', v: 1, unit: 'vnt', get: ln('APL-02'), f: '1' },
-    { k: 'f-wick', label: 'Varteliai', v: 1, unit: 'vnt', get: ln('APL-VRT-01'), f: '1' },
+    { k: 'f-gate', label: 'Stumdomi vartai', v: 1, unit: 'vnt', get: ln('TVR-04'), f: '1' },
+    { k: 'f-gset', label: 'Vartai su pamatu ir automatika', v: gateSet, unit: '€', get: `['TVR-04','TVR-05','TVR-06'].reduce((s,k)=>s+(LT[k]||0),0)`, f: '1200 + 400 + 490' },
+    { k: 'f-wick', label: 'Varteliai', v: 1, unit: 'vnt', get: ln('TVR-07'), f: '1' },
     // dangos ir terasa
-    { k: 'pav', label: 'Trinkelių dangos (įvažiavimas + aikštelė)', v: drv + pat, unit: 'm²', get: ln('APL-03'), f: '28 + 25' },
-    { k: 'exc', label: 'Dangų ir baseino iškasa', v: exc, unit: 'm³', get: ln('APL-ZEM-01'), f: '28 × 0,43 + 25 × 0,31 + 32 × 1,8' },
+    { k: 'pav', label: 'Trinkelių dangos (įvažiavimas + aikštelė)', v: drv + pat, unit: 'm²', get: ln('DNG-01'), f: '28 + 25' },
+    { k: 'pav-b', label: 'Trinkelių pagrindas', v: drv + pat, unit: 'm²', get: ln('DNG-02'), f: '28 + 25' },
+    { k: 'exc', label: 'Dangų ir baseino iškasa', v: exc, unit: 'm³', get: `LS['landscape:APL-ZEM-01'] || LS['landscape:PAM-04']`, f: '28 × 0,43 + 25 × 0,31 + 32 × 1,8' },
     { k: 'grav', label: 'Skaldos pagrindas', v: gravel, unit: 'm³', get: ln('APL-PGR-01'), f: '28 × 0,3 + 25 × 0,2' },
     { k: 'sand', label: 'Smėlio sluoksnis', v: sand, unit: 'm³', get: ln('APL-PGR-02'), f: '53 × 0,05' },
-    { k: 'brd', label: 'Bortai', v: drvPer + patPer, unit: 'm', get: ln('APL-BRT-01'), f: '23 + 20' },
-    { k: 'deck', label: 'Medinė terasa', v: deck, unit: 'm²', get: ln('APL-06'), f: '6 × 3,5' },
+    { k: 'brd', label: 'Bortai', v: drvPer + patPer, unit: 'm', get: ln('DNG-05'), f: '23 + 20' },
+    { k: 'deck', label: 'Medinė terasa', v: deck, unit: 'm²', get: ln('TER-01'), f: '6 × 3,5' },
     { k: 'joist', label: 'Terasos sijos', v: joists, unit: 'm', get: ln('APL-TER-01'), f: '21 / 0,4' },
-    { k: 'supp', label: 'Terasos atramos', v: supports, unit: 'vnt', get: ln('APL-TER-02'), f: '⌈21 / 0,24⌉' },
+    { k: 'piles', label: 'Terasos poliai', v: piles, unit: 'vnt', get: ln('TER-04'), f: '(⌈6 / 1,5⌉ + 1)(⌈3,5 / 1,5⌉ + 1) = 5 × 4' },
     // baseinas
-    { k: 'pool', label: 'Baseinas', v: 1, unit: 'kompl.', get: ln('APL-11'), f: '1' },
+    { k: 'pool', label: 'Baseinas', v: 1, unit: 'kompl.', get: ln('BAS-01'), f: '1' },
+    { k: 'pool-type', label: 'Baseino gaminys pagal pasirinktą tipą (betoninis)', v: 'betoninis', get: `(N.Core.PriceBook.get('BAS-01').name||'').toLowerCase().includes('kompozit')&&LS['landscape:BAS-01']?'kompozitinis':'betoninis'`, known: 'TK-264', f: 'cfg.type = concrete' },
     { k: 'pool-sh', label: 'Baseino vonia (dugnas + sienos)', v: pool + poolPer * dep, unit: 'm²', get: ln('APL-BAS-01'), f: '32 + 24 × 1,5' },
     { k: 'pool-ed', label: 'Baseino kraštas', v: poolPer, unit: 'm', get: ln('APL-BAS-02'), f: '2 × (8 + 4)' },
     // veja, augalai
-    { k: 'lawn', label: 'Likusio sklypo veja', v: lawn, unit: 'm²', get: ln('APL-05'), known: 'TK-260', f: '750 − 87,36 − 106' },
+    { k: 'lawn', label: 'Likusio sklypo veja', v: lawn, unit: 'm²', get: ln('AUG-05'), f: '750 − 87,36 − 106 (TK-260 ištaisyta)' },
     { k: 'pit', label: 'Medžio sodinimo duobė', v: treePit, abs: 0.005, unit: 'm³', get: ln('APL-SOD-01'), f: '0,8 × 0,8 × 0,6 (programa apvalina iki 0,01 m³)' },
     { k: 'mulch', label: 'Mulčias aplink medį', v: mulch, unit: 'm²', get: ln('APL-MUL-01'), f: 'π × 0,6²' },
-    { k: 'c-land', label: 'Sąmata: aplinka', v: landCost, unit: '€', get: stage('landscape'), f: '105 × 50 + 3000 + 470 + 21 × 95 + 53 × 65 + 80 + mulčias + veja × 3,5 + 20 000' },
+    { k: 'c-land', label: 'Sąmata: aplinka', v: landCost, unit: '€', get: stage('landscape'), f: 'tvora 105 × 20,5 + vartai 2090 + varteliai 200 + terasa 21 × 67 + poliai 20 × 10 + trinkelės 53 × (27 + 25) + bortai 43 × 15 + iškasa 77,39 × 24 + medis 80 + mulčias + veja × 3,5 + baseinas 20 000' },
     // žemės darbai
-    { k: 'cut', label: 'Iškasa šlaite (aikštelė be namo pėdsako)', v: cut, unit: 'm³', get: 'N.Terrain.earthworks(p).cut', known: 'TK-261', f: '1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai 2 × 0,345' },
-    { k: 'cut-l', label: 'Iškasa sąmatoje (PAM-04, paruošiamieji)', v: cut + houseCut, unit: 'm³', get: `E.lines.filter(l=>l.stage==='prep'&&l.id==='PAM-04').reduce((s,l)=>s+l.qty,0)`, known: 'TK-261, TK-262', f: 'aikštelė 14,74 + po namu iki −45 cm 49,80' },
+    { k: 'cut', label: 'Iškasa šlaite (aikštelė be namo pėdsako)', v: cut, unit: 'm³', get: 'N.Terrain.earthworks(p).cut', f: '1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai 2 × 0,345' },
+    { k: 'cut-l', label: 'Iškasa sąmatoje (PAM-04, paruošiamieji)', v: cut + houseCut, unit: 'm³', get: `E.lines.filter(l=>l.stage==='prep'&&l.id==='PAM-04').reduce((s,l)=>s+l.qty,0)`, f: 'aikštelė 14,74 + po namu iki −45 cm 49,80' },
     { k: 'fill', label: 'Užpylimas', v: 0, abs: 0.05, unit: 'm³', get: 'N.Terrain.earthworks(p).fill', f: 'aikštelė tik žeminama' },
-    { k: 'rw-L', label: 'Atraminių sienelių ilgis', v: wallL, unit: 'm', get: 'N.Terrain.wallSummary(p).L', known: 'TK-263', f: '12,8 + 2 × 4,9 (kol dz > 30 cm)' },
-    { k: 'rw-A', label: 'Atraminių sienelių plotas (su 0,3 m pagrindu)', v: wallA, unit: 'm²', get: ln('PAM-08'), known: 'TK-263', f: '12,8 × 0,894 + 2 × ∫₋₁₄₀³⁵⁰ (dz + 30) dy' },
+    { k: 'rw-L', label: 'Atraminių sienelių ilgis', v: wallL, unit: 'm', get: 'N.Terrain.wallSummary(p).L', f: '12,8 + 2 × 4,9 (kol dz > 30 cm)' },
+    { k: 'rw-A', label: 'Atraminių sienelių plotas (su 0,3 m pagrindu)', v: wallA, unit: 'm²', get: ln('PAM-08'), f: '12,8 × 0,894 + 2 × ∫₋₁₄₀³⁵⁰ (dz + 30) dy' },
     { k: 'rw-h', label: 'Didžiausias sienelės aukštis', v: dz(-140) / 100, unit: 'm', get: 'N.Terrain.wallSummary(p).hMax/100', f: 'dz(−140) = 59,4 cm' },
     { k: 'frost', label: 'Pamatų gilinimas iki įšalo', v: 0, abs: 0.01, unit: '€', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult!==1).reduce((s,l)=>s+l.t,0)`, f: 'nereikia' },
     // energija

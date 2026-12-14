@@ -53,7 +53,8 @@ srv.listen(0, async () => {
       // iš plokščio: tipo numatytasis nuolydis (keturšlaitis 30°), bet ne mažiau dangos minimumo
       const [lo, hi, def] = st.range[type], exp = Math.max(lo, Math.min(hi, Math.max(def, r.min)));
       ok(r.slider === exp, `${tpl} plokščias → ${type}: ${r.slider}° (laukta ${exp}°)`);
-      ok(r.warn === (r.slider < r.min), `${tpl} → ${type}: įspėjimas ${r.warn ? 'rodomas' : 'nerodomas'}, nuolydis ${r.slider}°, minimumas ${r.min}°`);
+      // T62: tikrinamas kiekvienas šlaitas – mansardos viršutinis šlaitas visada 18° (keraminėms čerpėms 22° – įspėjimas ir prie bet kokio slankiklio)
+      ok(r.warn === (r.slider < r.min || (type === 'mansard' && 18 < r.min)), `${tpl} → ${type}: įspėjimas ${r.warn ? 'rodomas' : 'nerodomas'}, nuolydis ${r.slider}°, minimumas ${r.min}°`);
       if (tpl === tpls[0] || type === 'hip') rows.push(`${tpl.padEnd(18)} ${type.padEnd(10)} ${String(r.slider).padStart(2)}° (min ${r.min}°, ${r.cover}) užrašai [${[...new Set(r.labs)].join(',')}] stogas ${r.roofCost} T`);
     }
   }
@@ -62,6 +63,7 @@ srv.listen(0, async () => {
   await pg.click('#steps [data-step="ext"]'); await pg.waitForTimeout(400);
   if (await pg.isVisible('#pb [data-extab="roof"]')) await pg.click('#pb [data-extab="roof"]');
   await pg.click('#pb [data-roof="gable"]'); await pg.waitForTimeout(200);
+  await pg.evaluate(() => document.querySelectorAll('#pb details').forEach((d) => { if (d.querySelector('[data-cover]')) d.open = true; })); // E7: dangos sąrašas suskleistas (MatPicker)
   await pg.click('#pb [data-cover="roof-concrete-graphite"]'); await pg.waitForTimeout(200);
   await pg.focus('#f-pitch'); await pg.keyboard.press('Home'); await pg.waitForTimeout(300);
   const low = await read();

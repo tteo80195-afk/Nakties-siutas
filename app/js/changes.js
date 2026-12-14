@@ -379,7 +379,7 @@
     need(18);
     doc.setDrawColor(...INK); doc.setLineWidth(0.4); doc.line(15, y, 195, y); y += 5;
     setF(10, true); T(t('Iš viso pokytis'), 15, y); T(fq(D.dh) + ' ' + t('darbo val.'), cols[3], y, { align: 'right' }); setF(11, true, D.dt > 0 ? RED : [27, 138, 58]); T(fmtE(D.dt), cols[4], y, { align: 'right' });
-    y += 5; setF(8.5, false, MUT); T(t('Sąmata prieš') + ': ' + Math.round(D.ta).toLocaleString('lt-LT').replace(/ /g, ' ') + ' € → ' + t('po') + ': ' + Math.round(D.tb).toLocaleString('lt-LT').replace(/ /g, ' ') + ' € (' + t('be PVM, dabartiniai įkainiai') + ')', 15, y);
+    y += 5; setF(8.5, false, MUT); T(t('Sąmata prieš') + ': ' + Math.round(D.ta).toLocaleString('lt-LT').replace(/ /g, ' ') + ' € → ' + t('po') + ': ' + Math.round(D.tb).toLocaleString('lt-LT').replace(/ /g, ' ') + ' € (' + t('su PVM, dabartiniai įkainiai') + ')', 15, y);
     if (D.energy) { y += 4.5; T(t('Šilumos nuostoliai') + ': H ' + D.energy.Ha.toFixed(1) + ' → ' + D.energy.Hb.toFixed(1) + ' W/K; ' + t('šildymo poreikis') + ' ' + fq(D.energy.dQ) + ' kWh/' + t('m.') + '; ' + t('klasė') + ' ' + D.energy.clsA + ' → ' + D.energy.clsB, 15, y); }
     // parašai
     need(38); y += 12;

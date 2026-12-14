@@ -40,7 +40,8 @@ const lintels = Object.keys(O).reduce((s, k) => s + O[k][0] + 0.5, 0); // 16,0 m
 const sills = Object.keys(O).filter((k) => k[0] === 'w').reduce((s, k) => s + O[k][0], 0) + v1[0];
 
 /* Sienos (1 a. – vienintelis antžeminis, todėl viršutinis: aukštas + 25 cm) */
-const sie01 = P0 * (H0 + 0.25) - ext0;
+// TK-251: frontonų trikampiai virš 1 a. sienų – mūras iki stogo (kaip l-virtuve ir mansarda; anksčiau čia buvo praleisti, nors fasade įskaičiuoti)
+const sie01Wall = P0 * (H0 + 0.25) - ext0;
 const sie05 = (4.74 + 4.74 + 2.74 + 11.6 + 2.74) * H0 - 5 * d80; // laisvi ilgiai: x=300 (y 20…494), x=500 (y 20…494 ir 506…780), y=500 (x 20…1180), x=800 (y 506…780)
 const sie06b = (7.6 + 2.74 + 7.6) * Hb - 3 * d80; // rūsio vidinės: x=300, y=400 (x 20…294), x=450
 
@@ -61,6 +62,8 @@ const pitch = (40 * Math.PI) / 180;
 const Lr = 12 + 2 * d + 1.0, Wr = 8 + 2 * d + 1.0; // 13,4 × 9,4
 const roofArea = (Lr * Wr) / Math.cos(pitch), eave = 2 * Lr, ridge = Lr, rake = 4 * (Wr / 2) / Math.cos(pitch);
 const gable = (8 + 2 * d) * ((8 + 2 * d) / 2) * Math.tan(pitch); // 2 × ½ × 8,4 × 4,2 × tg 40°
+
+const sie01 = sie01Wall + gable;
 
 /* Fasadas */
 const facade = (P0 + 8 * d) * (H0 + 0.25) - ext0 + gable;
@@ -101,7 +104,9 @@ const uaEdge = Pb * 0.08 + pam01 * 0.1;
 const perOp = Object.keys(O).reduce((s, k) => s + 2 * (O[k][0] + O[k][1]), 0) + 2 * (v1[0] + v1[1]); // 51,6 m
 const Henv = uaWalls + uaRoof + uaFloor + uaWin + uaDoor + uaEdge + perOp * U_REF.psiOp;
 const HenvA = wB * uB + w0 * U_REF.wall + roofE * U_REF.roof + Ab * fB + onGround * U_REF.floor * fF + winA * U_REF.win + a('d1') * U_REF.door + (Pb + pam01) * U_REF.psiFw + perOp * U_REF.psiOp;
-const V = naudB * Hb + naud0 * H0;
+// STR 2.01.02:2016 7 priedo 4 p.: šildomų patalpų tūris – pagal vidinius šildomų patalpų matmenis; laiptų anga prieškambario grindyse
+// patalpos vidinių matmenų nemažina (oras virš angos – prieškambario tūris), todėl + 3,6 × 2,8 (TK-257 patikslinimas, buvo 347,86)
+const V = naudB * Hb + (naud0 + hole) * H0;
 const az = { w1: 0, w2: 270, w3: 0, w4: 90, w5: 180, w6: 180, w7: 180, w8: 90 };
 const M = monthly({ Ah: naud, V, UA: uaWalls + uaRoof + uaFloor + uaWin + uaDoor + uaEdge, Aenv: wB + w0 + roofE + Ab + onGround + winA + a('d1'),
   ref: { walls: w0 + (wB * uB) / U_REF.wall, roof: roofE, floor: Ab * 0.4 + onGround * fF, win: winA, doors: a('d1') },
@@ -119,6 +124,7 @@ module.exports = {
     'Plotai: rūsio patalpos įeina į naudingąjį plotą (šildomos); prieškambario grindų plotas – be laiptų angos.',
     'Pamatai: po rūsiu 1 a. išorinės sienos remiasi į rūsio sienas (PAM-05), todėl juostiniai pamatai – tik 18 m (š. 5 + r. 8 + p. 5 m) dalyje be rūsio, gilinami iki įšalo kaip vienaukštyje (20 cm). Iškasa – bent rūsio išorinis kontūras 7,4 × 8,4 m × gylis 3,2 m (aukštas + perdanga + 0,4 m – programos prielaida). Hidroizoliacija – išoriniame rūsio sienų paviršiuje.',
     'Energija: 1 a. dalis be rūsio (40 m²) – grindys ant grunto (U 0,105 × 0,6) su pamatų mazgu Ψ 0,10 per 18 m; rūsio sienos, grindys ir mazgas – programos duomenimis (0,072; 0,048; Ψ 0,08).',
+    'Frontonų trikampiai – išorinių sienų mūre iki stogo (TK-251, pridėta 2026-12-14; anksčiau buvo tik fasade).',
     'Kitos prielaidos – kaip l-istriza (PAR-04 × 1,6; viršutinio aukšto sienos + 25 cm; sąramos + 0,5 m; tinkavimas 0,5; STO × 0,75; šiltinimo storiai pagal U(A++)).',
     'Netikrinama: gegnės ir lotos (STK), laiptų turėklai (LAI-04), inžinerija ir aplinka.',
   ],
@@ -133,15 +139,15 @@ module.exports = {
     { k: 'r-c1', label: 'Prieškambaris be laiptų angos', v: NET.c1.a, unit: 'm²', get: rm('c1'), f: '1,88 × 4,74 − 3,6' },
     { k: 'r-m3', label: 'Rūsio koridorius', v: NET.m3.a, unit: 'm²', get: rm('m3'), f: '1,38 × 7,60' },
     { k: 'r-m4', label: 'Sporto kambarys (rūsys)', v: NET.m4.a, unit: 'm²', get: rm('m4'), f: '2,24 × 7,60' },
-    { k: 'PAM-01', label: 'Juostiniai pamatai (PAM-01)', v: pam01, unit: 'm', abs: q, get: "E.lines.filter((l) => l.id === 'PAM-01' && l.mult === 1).reduce((s, l) => s + l.qty, 0)", known: 'TK-110', f: 'tik dalis be rūsio: 5 + 8 + 5' },
-    { k: 'PAM-04', label: 'Rūsio iškasa (PAM-04)', v: pam04, unit: 'm³', get: "LS['found:PAM-04']", known: 'TK-111', f: '7,4 × 8,4 × 3,2' },
+    { k: 'PAM-01', label: 'Juostiniai pamatai (PAM-01)', v: pam01, unit: 'm', abs: q, get: "E.lines.filter((l) => l.id === 'PAM-01' && l.mult === 1).reduce((s, l) => s + l.qty, 0)", f: 'tik dalis be rūsio: 5 + 8 + 5' },
+    { k: 'PAM-04', label: 'Rūsio iškasa (PAM-04)', v: pam04, unit: 'm³', get: "LS['found:PAM-04']", f: '7,4 × 8,4 × 3,2' },
     { k: 'PAM-05', label: 'Rūsio sienos (PAM-05)', v: pam05, unit: 'm²', abs: q, get: "L['PAM-05']", f: '30 × 2,80 − langas 0,5' },
-    { k: 'PAM-06', label: 'Rūsio hidroizoliacija (PAM-06)', v: pam06, unit: 'm²', get: "L['PAM-06']", known: 'TK-102', f: 'išorinis perimetras 31,6 × 2,80 − 0,5' },
+    { k: 'PAM-06', label: 'Rūsio hidroizoliacija (PAM-06)', v: pam06, unit: 'm²', get: "L['PAM-06']", f: 'išorinis perimetras 31,6 × 2,80 − 0,5' },
     { k: 'PAM-07', label: 'Rūsio grindų plokštė (PAM-07)', v: pam07, unit: 'm²', abs: q, get: "L['PAM-07']", f: '7 × 8 (ašimis)' },
-    { k: 'SIE-06b', label: 'Rūsio vidinės sienos (SIE-06)', v: sie06b, unit: 'm²', get: "LS['found:SIE-06']", known: 'TK-101', f: '(7,6 + 2,74 + 7,6) × 2,5 − 3 × 1,68' },
-    { k: 'PER-01', label: 'Perdanga virš rūsio (PER-01)', v: perB, unit: 'm²', abs: q, get: "LS['found:PER-01']", known: 'T48', f: '56 − laiptų anga 3,6' },
-    { k: 'SIE-01', label: 'Išorinės sienos (SIE-01)', v: sie01, unit: 'm²', abs: q, get: "L['SIE-01']", f: '40 × 3,05 − 16,65' },
-    { k: 'SIE-05', label: 'Pertvaros (SIE-05)', v: sie05, unit: 'm²', get: "L['SIE-05']", known: 'TK-101', f: '26,56 × 2,80 − 5 × 1,68 (ašimis 28 m)' },
+    { k: 'SIE-06b', label: 'Rūsio vidinės sienos (SIE-06)', v: sie06b, unit: 'm²', get: "LS['found:SIE-06']", f: '(7,6 + 2,74 + 7,6) × 2,5 − 3 × 1,68' },
+    { k: 'PER-01', label: 'Perdanga virš rūsio (PER-01)', v: perB, unit: 'm²', abs: q, get: "LS['found:PER-01']", f: '56 − laiptų anga 3,6' },
+    { k: 'SIE-01', label: 'Išorinės sienos (SIE-01)', v: sie01, unit: 'm²', abs: q, get: "L['SIE-01']", f: '40 × 3,05 − 16,65 + frontonai 2 × ½ × 8,4 × 4,2 × tg 40° (TK-251: frontonai – mūras; ankstesnis rankinis be jų, nors fasade jie įskaičiuoti)' },
+    { k: 'SIE-05', label: 'Pertvaros (SIE-05)', v: sie05, unit: 'm²', get: "L['SIE-05']", f: '26,56 × 2,80 − 5 × 1,68 (ašimis 28 m)' },
     { k: 'SIE-07', label: 'Sąramos (SIE-07)', v: lintels, unit: 'm', abs: q, get: "L['SIE-07']", f: 'Σ (plotis + 0,5) per 9 1 a. angas' },
     { k: 'PAR-04', label: 'Augalinio grunto nukasimas (PAR-04)', v: Math.round(A0 * 1.6), unit: 'm²', get: "L['PAR-04']", f: 'round(96 × 1,6)' },
     { k: 'STO-01', label: 'Stogo šlaitai (STO-01)', v: roofArea, unit: 'm²', abs: q, get: "L['STO-01']", f: '13,4 × 9,4 / cos 40°' },
@@ -149,7 +155,7 @@ module.exports = {
     { k: 'STD-21', label: 'Kraigas (STD-21)', v: ridge, unit: 'm', abs: q, get: "L['STD-21']", f: '13,4' },
     { k: 'STD-22', label: 'Vėjalentės (STD-22)', v: rake, unit: 'm', abs: q, get: "L['STD-22']", f: '4 × 4,7 / cos 40°' },
     { k: 'gable', label: 'Frontonai', v: gable, unit: 'm²', get: 'N.RoofGeo.quantities(p).main.gable', f: '8,4 × 4,2 × tg 40°' },
-    { k: 'FAS-01', label: 'Fasado tinkas (FAS-01)', v: facade, unit: 'm²', get: "L['FAS-01']", known: 'TK-102', f: '41,6 × 3,05 − 16,65 + frontonai' },
+    { k: 'FAS-01', label: 'Fasado tinkas (FAS-01)', v: facade, unit: 'm²', get: "L['FAS-01']", f: '41,6 × 3,05 − 16,65 + frontonai' },
     { k: 'LAN-01', label: 'PVC langai (LAN-01), su rūsio langu', v: win0 + a('v1'), unit: 'm²', abs: q, get: "L['LAN-01']", f: '14,55 + 0,5' },
     { k: 'DUR-01', label: 'Lauko metalinės durys (DUR-01)', v: 1, unit: 'vnt', get: "L['DUR-01']", f: '1' },
     { k: 'DUR-04', label: 'Vidaus durys (DUR-04)', v: 8, unit: 'vnt', get: "L['DUR-04']", f: '3 rūsyje + 5 1 a.' },
@@ -157,25 +163,25 @@ module.exports = {
     { k: 'GRI-01', label: 'Grindų pagrindas (GRI-01)', v: naud, unit: 'm²', abs: q, get: "L['GRI-01']", f: 'Σ grynųjų plotų' },
     { k: 'GRI-04', label: 'Vinilinės grindys (GRI-04)', v: fVinyl, unit: 'm²', abs: q, get: "L['GRI-04']", f: 'sporto kambarys' },
     { k: 'LUB-01', label: 'GK lubos (LUB-01)', v: naud, unit: 'm²', abs: q, get: "L['LUB-01']", f: 'Σ (rūsio koridoriaus lubose – anga, prieškambario grindyse – anga)' },
-    { k: 'SAP-02', label: 'Sienų dažymas (SAP-02)', v: paint, unit: 'm²', get: "L['SAP-02']", known: 'TK-103', f: 'Σ (grynasis perimetras × aukštis − angos), be vonios' },
-    { k: 'SAP-04', label: 'Sienų plytelės (SAP-04)', v: tiles, unit: 'm²', get: "L['SAP-04']", known: 'TK-103', f: 'vonia 11,24 × 2,80 − 2,22' },
+    { k: 'SAP-02', label: 'Sienų dažymas (SAP-02)', v: paint, unit: 'm²', get: "L['SAP-02']", f: 'Σ (grynasis perimetras × aukštis − angos), be vonios' },
+    { k: 'SAP-04', label: 'Sienų plytelės (SAP-04)', v: tiles, unit: 'm²', get: "L['SAP-04']", f: 'vonia 11,24 × 2,80 − 2,22' },
     { k: 'st-prep', label: 'Etapas: paruošiamieji, €', v: prep, unit: '€', get: stage('prep'), f: 'PAR-01…05' },
-    { k: 'st-found', label: 'Etapas: pamatai ir rūsys, €', v: found, unit: '€', get: stage('found'), known: 'TK-110', f: 'PAM-01 (+gilinimas) + PAM-04…07 + SIE-06 + PER-01' },
-    { k: 'st-shell', label: 'Etapas: sienos, €', v: shell, unit: '€', get: stage('shell'), known: 'TK-101', f: 'SIE-01 + SIE-05 + SIE-07' },
+    { k: 'st-found', label: 'Etapas: pamatai ir rūsys, €', v: found, unit: '€', get: stage('found'), f: 'PAM-01 (+gilinimas) + PAM-04…07 + SIE-06 + PER-01' },
+    { k: 'st-shell', label: 'Etapas: sienos, €', v: shell, unit: '€', get: stage('shell'), known: 'V2-E5', f: 'SIE-01 + SIE-05 + SIE-07 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 96 m² – V2-E5, rankiniame jos nėra)' },
     { k: 'st-roof', label: 'Etapas: stogas be STK, €', v: roofSt, unit: '€', get: stage('roof', '/^STK/'), f: 'STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22' },
     { k: 'st-open', label: 'Etapas: langai ir lauko durys, €', v: openings, unit: '€', get: stage('openings'), f: 'LAN-01 + LAN-06 + DUR-01' },
-    { k: 'st-int', label: 'Etapas: vidaus apdaila be elektros ir turėklų, €', v: interior, unit: '€', get: stage('interior', '/^ELE|^LAI-04/'), known: 'TK-103', f: 'grindys, sienos, lubos, plytelės, durys, palangės, laiptai' },
+    { k: 'st-int', label: 'Etapas: vidaus apdaila be elektros ir turėklų, €', v: interior, unit: '€', get: stage('interior', '/^ELE|^LAI-04/'), known: 'T71', f: 'grindys, sienos, lubos, plytelės, durys, palangės, laiptai (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71)' },
     { k: 'Ah', label: 'Šildomas plotas Ah', v: naud, unit: 'm²', get: 'En.Ah', f: 'Σ grynųjų plotų' },
-    { k: 'V', label: 'Šildomas tūris V', v: V, unit: 'm³', get: 'En.V', f: 'rūsys × 2,5 + 1 a. × 2,8' },
+    { k: 'V', label: 'Šildomas tūris V', v: V, unit: 'm³', get: 'En.V', f: 'rūsys × 2,5 + 1 a. (su laiptų anga 3,6) × 2,8; STR 2.01.02:2016 7 priedo 4 p. – pagal vidinius patalpų matmenis (patikslinta TK-257, buvo 347,86)' },
     { k: 'ua-walls', label: 'Sienų U·A (rūsys + 1 a.)', v: uaWalls, unit: 'W/K', get: 'En.el.walls.ua', f: '83,5 × 0,072 + 107,35 × 0,104' },
     { k: 'ua-roof', label: 'Stogo U·A', v: uaRoof, unit: 'W/K', get: 'En.el.roof.ua', f: '96 × 1,1 × 0,0906' },
-    { k: 'ua-floor', label: 'Grindų U·A (rūsys + 1 a. ant grunto)', v: uaFloor, unit: 'W/K', get: 'En.el.floor.ua', known: 'TK-112', f: '56 × 0,048 + 40 × 0,105 × 0,6' },
-    { k: 'ua-edge', label: 'Pamatų mazgų Ψ·l', v: uaEdge, unit: 'W/K', get: 'En.el.edge.ua', known: 'TK-112', f: '30 × 0,08 + 18 × 0,10' },
+    { k: 'ua-floor', label: 'Grindų U·A (rūsys + 1 a. ant grunto)', v: uaFloor, unit: 'W/K', get: 'En.el.floor.ua', f: '56 × 0,048 + 40 × 0,105 × 0,6' },
+    { k: 'ua-edge', label: 'Pamatų mazgų Ψ·l', v: uaEdge, unit: 'W/K', get: 'En.el.edge.ua', f: '30 × 0,08 + 18 × 0,10' },
     { k: 'ua-win', label: 'Langų U·A', v: uaWin, unit: 'W/K', get: 'En.el.windows.ua', f: '15,05 × 0,9' },
-    { k: 'Henv', label: 'Henv', v: Henv, unit: 'W/K', get: 'En.Henv', known: 'TK-112', f: 'Σ U·A + Ψ·l + 51,6 × 0,05' },
-    { k: 'HenvA', label: 'Henv(A++)', v: HenvA, unit: 'W/K', get: 'En.HenvA', known: 'TK-112', f: 'tie patys plotai su U(A++)' },
-    { k: 'H', label: 'H (Htr + Hve)', v: M.H, unit: 'W/K', get: 'En.H', known: 'TK-112', f: 'Htr (+0,02·Aenv) + Hve' },
-    { k: 'C1', label: 'C1', v: M.C1, unit: '', get: 'En.C1', known: 'TK-112', f: 'mėnesinis balansas' },
-    { k: 'Kers', label: 'Kers', v: M.Kers, unit: '', get: 'En.Kers', known: 'TK-112', f: 'aplinkos šiluma + PV / tinklo elektra' },
+    { k: 'Henv', label: 'Henv', v: Henv, unit: 'W/K', get: 'En.Henv', f: 'Σ U·A + Ψ·l + 51,6 × 0,05' },
+    { k: 'HenvA', label: 'Henv(A++)', v: HenvA, unit: 'W/K', get: 'En.HenvA', f: 'tie patys plotai su U(A++)' },
+    { k: 'H', label: 'H (Htr + Hve)', v: M.H, unit: 'W/K', get: 'En.H', f: 'Htr (+0,02·Aenv) + Hve' },
+    { k: 'C1', label: 'C1', v: M.C1, unit: '', get: 'En.C1', f: 'mėnesinis balansas' },
+    { k: 'Kers', label: 'Kers', v: M.Kers, unit: '', get: 'En.Kers', f: 'aplinkos šiluma + PV / tinklo elektra' },
   ],
 };

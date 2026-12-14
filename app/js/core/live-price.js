@@ -84,7 +84,7 @@
       d += cost(f1, area) - cost(f0, area);
       // grindjuostės (kaip sąmatoje: tik kai grindų danga turi kainą; KAT grindjuostės arba GRI-09, jei danga ne plytelės / akmuo)
       const sk = N.katSkirting && N.katSkirting(r);
-      const per = +(N.G.perimeter(r.pts) / 100).toFixed(1);
+      const per = +(C.takeoff && C.takeoff.roomEdges ? C.takeoff.roomEdges(p, r).skirt : N.G.perimeter(r.pts) / 100).toFixed(1); // kaip sąmatoje (TK-103)
       const skCost = (m) => (!m || !m.price ? 0 : sk ? C.Products.priceLine({ code: sk.id, qty: per }).t : m.tex === 'tile' || m.tex === 'marble' || m.tex === 'stone' ? 0 : C.Products.priceLine({ code: 'GRI-09', qty: per }).t);
       d += skCost(f1) - skCost(f0);
     }

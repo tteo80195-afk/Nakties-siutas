@@ -112,13 +112,15 @@
     'SIL-06': [['EPS 150 šiltinimas', 'm³', 0.05]],
   };
   const SCALED = new Set(['SIL-01', 'SIL-02', 'SIL-03', 'SIL-04', 'SIL-05', 'SIL-06', 'PAM-01', 'SIJ-01', 'SIJ-02']); // SIJ – profilio daugiklis (V2-E5) // PAM-01 su mult – pamatų gilinimo / pakopų priedas (T26: anksčiau medžiagos skaičiuotos kaip pilnas pamatas)
-  // Kategorijų atsarginės normos naujiems ID
+  // Kategorijų atsarginės normos naujiems ID. TK-407: vienetas – sąmatos eilutės (anksčiau visada „m²“, todėl kraigai, slėniai,
+  // vėjalentės ir parapeto skarda STD-18/20/21/22, matuojami metrais, žiniaraštyje virsdavo „m²“ × 1,12);
+  // tiesiniams elementams (m) – +5 % užlaidoms ir atraižoms (prielaida – tikslinama)
   const FALLBACK = (id, line) => {
     const pre = id.slice(0, 3);
-    if (pre === 'GRI') return [[line.name, 'm²', 1.08]];
-    if (pre === 'SAP' || pre === 'FAS') return [[line.name, 'm²', 1.1]];
-    if (pre === 'STD') return [[line.name, 'm²', 1.12]];
-    return null;
+    if (!['GRI', 'SAP', 'FAS', 'STD'].includes(pre)) return null;
+    if (line.unit === 'm') return [[line.name, 'm', 1.05]];
+    if (!/^m²/.test(line.unit || 'm²')) return [[line.name, line.unit, 1]]; // kitas vienetas – kaip sąmatoje, be atsargos
+    return [[line.name, 'm²', pre === 'GRI' ? 1.08 : pre === 'STD' ? 1.12 : 1.1]];
   };
 
   // S5: medžiagos, kurias stogo modelis duoda atskiromis STK eilutėmis – iš STO normų 1 m² neįtraukiamos (kitaip mediena ir plėvelė dubliuotųsi)
@@ -130,6 +132,32 @@
   };
   const scaleOf = (l) => (SCALED.has(l.id) ? l.mult || 1 : 1);
   const UFH_PIPE = 'Grindinio šildymo vamzdis 16 mm'; // T54: PAM-02 ir GRI-02 normų vamzdis
+  /* TK-106: juostinių pamatų betonas – iš to paties pamatų modelio kaip pjūviai ir pamatų gilinimo eilutė (N.Terrain.foundation:
+     siena = išorinės sienos storis nuo pado viršaus iki −0,20, padas (storis + 0,3) × 0,3 m; pado altitudė pagal įšalą ir reljefą).
+     Pagrindinė PAM-01 eilutė (išorės + laikančios vidinės sienos) – modelio tipinis tūris (pado altitudė be gilinimo) + vidinės × skerspjūvis (jų storis);
+     gilinimo eilutė (mult ≠ 1) – modelio betono priedas (gilinti / pakopiniai pamatai − tipiniai). Anksčiau norma 0,36 m³/m
+     prieštaravo geometrijai (0,4 × 1,2 + 0,7 × 0,3 = 0,69 m³/m). Be pamatų modelio – lentelės norma. */
+  const STRIP_CONC = 'Betonas C25/30';
+  const stripConcrete = (p, l) => {
+    let FD = null;
+    try { FD = N.Terrain && N.Terrain.foundation ? N.Terrain.foundation(p) : null; } catch (e) { FD = null; }
+    if (!FD || !FD.section || !(FD.L > 0)) return null;
+    const deep = l.mult != null && l.mult !== 1;
+    if (deep) return Math.max(0, FD.concrete - FD.concrete0);
+    // su rūsiu pamatų modelis – rūsio sienų padas; pirmo aukšto juostiniai pamatai – tipinis skerspjūvis (viršus −0,20, padas −1,50)
+    if (FD.lo < 0) return l.qty * N.Terrain.stripSection(-20, -150, ((p.settings && p.settings.extWall) || 40) / 100);
+    // išorės kontūras – modelio tūris; likusios (laikančios vidinės) sienos – tipinis skerspjūvis su jų vidutiniu storiu (kaip pjūvyje)
+    const rest = Math.max(0, l.qty - FD.L);
+    let tw = 0;
+    if (rest > 0.05) {
+      try {
+        const ws = N.levelGeom(p, FD.lo).walls.filter((w) => !w.ext && w.kind !== 'fence' && (N.isBearingWall ? N.isBearingWall(w) : (w.t || 0) >= 15));
+        const Lw = ws.reduce((s, w) => s + N.G.dist(w.a, w.b), 0);
+        tw = Lw > 0 ? ws.reduce((s, w) => s + N.G.dist(w.a, w.b) * (w.t || 0), 0) / Lw / 100 : 0;
+      } catch (e) { tw = 0; }
+    }
+    return FD.concrete0 + rest * FD.section(FD.base0, tw || undefined);
+  };
 
   /** S5: pakuotės – viena lentelė (N.ORDERS_DATA.packs, raktas – medžiagos pavadinimas, dydis – medžiagos vienetais) ir viena skaičiavimo
       funkcija medžiagų žiniaraščiui (N.BOM, CSV) ir užsakymams tiekėjams (grk.js N.Orders). */
@@ -147,8 +175,12 @@
       const scale = scaleOf(l);
       return { material: name, unit, per, scale, need: per * l.qty * scale, pack };
     },
-    /** Pakuočių skaičius medžiagos kiekiui. */
-    count: (need, pack) => (pack && need > 1e-9 ? Math.ceil(need / pack.size - 1e-9) : 0),
+    /** Pakuočių skaičius medžiagos kiekiui – visada aukštyn; slankiojo kablelio paklaida (pvz. 2,0000001 pakuotės) papildomos
+        pakuotės neprideda (TK-404: santykinė tolerancija 1e-6 pakuotės), bet bet koks teigiamas kiekis – bent 1 pakuotė. */
+    count: (need, pack) => (pack && pack.size > 0 && need > 1e-9 ? Math.max(1, N.Packs.ceilTo(need / pack.size, 1)) : 0),
+    /** Apvalinimas aukštyn iki žingsnio (1 – sveiki vienetai, 0,1 – dešimtosios) su tolerancija 1e-6 žingsnio:
+        24,200000000000003 m² → 24,2 (ne 24,3), 1656,0000000000002 vnt → 1656 (ne 1657). TK-405. */
+    ceilTo: (x, step) => { const k = Math.ceil(x / step - 1e-6); return step === 1 ? k : Math.round(k * step * 1e6) / 1e6; },
     label: (pack) => (pack ? `${pack.name} ${String(pack.size).replace('.', ',')} ${pack.unit}` : ''),
   };
 
@@ -196,11 +228,12 @@
         if (pipe && !ufh) return;
         const k = name + '|' + unit;
         const cur = out.get(k) || { group: groupOf(pipe ? 'mep' : l.stage), name, unit, qty: 0, pack: N.Packs.of(name, unit), from: new Set() };
-        cur.qty += per * l.qty * scaleOf(l); cur.from.add(l.id); out.set(k, cur);
+        const fc = l.id === 'PAM-01' && name === STRIP_CONC ? stripConcrete(p, l) : null;
+        cur.qty += fc != null ? fc : per * l.qty * scaleOf(l); cur.from.add(l.id); out.set(k, cur);
       });
     });
     const arr = [...out.values()].filter((x) => x.qty > 1e-6).map((x) => {
-      const q = x.unit === 'vnt' ? Math.ceil(x.qty) : x.qty >= 100 ? Math.ceil(x.qty) : Math.ceil(x.qty * 10) / 10;
+      const q = N.Packs.ceilTo(x.qty, x.unit === 'vnt' || x.qty >= 100 ? 1 : 0.1);
       const packs = x.pack ? N.Packs.count(x.qty, x.pack) : null;
       return { group: x.group, name: x.name, unit: x.unit, qty: q, raw: x.qty, packs, pack: x.pack ? `${packs} ${x.pack.name} (po ${String(x.pack.size).replace('.', ',')} ${x.unit})` : '', from: [...x.from].join(', ') };
     });
@@ -224,7 +257,10 @@
     L.push(row(['Data', new Date().toLocaleDateString(N.LOCALE)]));
     L.push(row(['Naudingasis plotas, m²', est.net]));
     L.push(row(['Statybinis plotas (pagal išorinį sienų kontūrą), m²', est.gross]));
-    L.push(row(['Iš viso, €', Math.round(est.total)]));
+    // TK-301: du skaičiai kaip skydelyje, PDF ir XLSX – tarpinė suma (sąmata be grafiko priedų) ir statybos kaina (su priedų eilutėmis „extras“)
+    if (est.base && Math.abs(est.base.total - est.total) >= 0.005) L.push(row(['Tarpinė suma (sąmata be priedų), € (su PVM)', est.base.total]));
+    L.push(row(['Iš viso, € (su PVM)', est.total])); // TK-403: ta pati suma kaip eilučių „IŠ VISO“ (2 skaitmenys po kablelio, ne sveiki eurai)
+    L.push(row(['Kainos su PVM, eurais.']));
     const Pro = N.Pro && N.Pro.on ? N.Pro : null;
     if (Pro) {
       const mk = +Pro.s.markup || 0, c = p.client || {};
@@ -232,7 +268,7 @@
       if (c.name) L.push(row(['Užsakovas', c.name, c.contact || '']));
       if (c.address) L.push(row(['Statybos vieta', c.address]));
       L.push(row(['Antkainis, %', mk]));
-      L.push(row(['Kaina užsakovui, €', Math.round(Pro.client(est.total))]));
+      L.push(row(['Kaina užsakovui, € (su PVM)', Pro.client(est.total)]));
       L.push(row(['Pasiūlymas galioja, d.', Pro.s.validity]));
     }
     L.push('');

@@ -37,13 +37,14 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
       // a) pažymėta laikančia (storis nesikeičia)
       N.Core.walls.setProps(p, k1, { bearing: true }); A.commit();
       const w1 = N.Core.walls.byKey(p, k1, li);
-      const exp1 = (N.G.dist(w1.a, w1.b) / 100) * (L.height / 100) - N.levelGeom(p, li).openings.filter((x) => x.wall === w1).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
+      const fl = (w) => N.Core.takeoff.ctx(p).freeLen(li, w) / 100; // TK-101 (TIKSLUMAS): laisvas ilgis tarp sienų paviršių
+      const exp1 = fl(w1) * (L.height / 100) - N.levelGeom(p, li).openings.filter((x) => x.wall === w1).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
       const e1 = N.estimate(p);
       const a = { bearing: N.isBearingWall(w1), sie06: lineOf(e1, 'SIE-06') - sie06_0, exp: exp1, gkDrop: gk0 - lineOf(e1, part), name: (e1.lines.find((l) => l.id === 'SIE-06' && l.level === li && /laikanč/.test(l.name)) || {}).name };
       // b) išorinis rinkinys vidinei sienai – silikatas 17,5 (SIE-03)
       N.Core.walls.setProps(p, k2, { asm: 'ASM-EXT-SIE03' }); A.commit();
       const w2 = N.Core.walls.byKey(p, k2, li);
-      const exp2 = (N.G.dist(w2.a, w2.b) / 100) * (L.height / 100) - N.levelGeom(p, li).openings.filter((x) => x.wall === w2).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
+      const exp2 = fl(w2) * (L.height / 100) - N.levelGeom(p, li).openings.filter((x) => x.wall === w2).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
       const e2 = N.estimate(p);
       const c = { asm: w2.asm, t: w2.t, bearing: N.isBearingWall(w2), sie03: lineOf(e2, 'SIE-03') - sie03_0, exp: exp2 };
       // c) atšaukimas – pradinė sąmata
@@ -52,7 +53,7 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
       return { a, c, back: Math.abs(e3.total - e0.total) < 0.01, gk0 };
     });
     if (r.skip) { chk(false, `${id}: nerasta 2 vidinių nelaikančių sienų`); continue; }
-    chk(r.a.bearing && Math.abs(r.a.sie06 - r.a.exp) <= 0.051 && Math.abs(r.a.gkDrop - r.a.exp) <= 0.11 && /laikanč/.test(r.a.name || ''), `${id}: pažymėta laikančia siena – SIE-06 „${r.a.name}“ +${r.a.sie06.toFixed(1)} m² = ilgis × aukštis − angos ${r.a.exp.toFixed(2)} m²; GK pertvarų −${r.a.gkDrop.toFixed(1)} m²`, r.a);
+    chk(r.a.bearing && Math.abs(r.a.sie06 - r.a.exp) <= 0.051 && Math.abs(r.a.gkDrop - r.a.exp) <= 0.11 && /laikanč/.test(r.a.name || ''), `${id}: pažymėta laikančia siena – SIE-06 „${r.a.name}“ +${r.a.sie06.toFixed(1)} m² = laisvas ilgis × aukštis − angos ${r.a.exp.toFixed(2)} m²; GK pertvarų −${r.a.gkDrop.toFixed(1)} m²`, r.a);
     chk(r.c.asm === 'ASM-EXT-SIE03' && r.c.bearing && Math.abs(r.c.sie03 - r.c.exp) <= 0.051, `${id}: vidinė siena su rinkiniu ASM-EXT-SIE03 (${r.c.t} cm) – SIE-03 +${r.c.sie03.toFixed(1)} m² = ${r.c.exp.toFixed(2)} m²`, r.c);
     chk(r.back, `${id}: pašalinus sienos savybes – sąmata kaip pradžioje`);
   }

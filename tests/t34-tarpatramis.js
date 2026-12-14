@@ -118,7 +118,7 @@ const PROGS = [
       const label = btn.textContent;
       btn.click();
       await new Promise((r) => setTimeout(r, 250));
-      const left = N.Struct.check(A.p).filter((f) => f.code === 'str-span').length, other = N.Struct.check(A.p).filter((f) => f.str && f.code !== 'str-span').length;
+      const left = N.Struct.check(A.p).filter((f) => f.code === 'str-span').length, other = N.Struct.check(A.p).filter((f) => f.str && !f.unverified && f.code !== 'str-span').length; // T67: informacinė prielaida (unverified) – ne radinys
       const e1 = A.est(), t1 = e1.total, l1 = lines(e1), u1 = A.hist.u.length;
       const S = N.Drawings.sectionsFor(A.p), txt = S.map((s) => N.Drawings.sheetSVG(A.p, 'sect', s, {}).svg).join('');
       const plan = N.Drawings.sheetSVG(A.p, 'plan', 0, {}).svg;

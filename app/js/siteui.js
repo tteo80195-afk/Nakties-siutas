@@ -248,8 +248,9 @@
       const ew = T.earthworks(p), rw = T.retainingWalls(p);
       const rwl = rw.reduce((a, w) => a + G.dist(w.a, w.b), 0) / 100;
       const c = T.contours(p);
-      const big = ew.cut >= 0.5 || ew.fill >= 0.5;
-      h += `<div class="kpi" style="margin-top:10px">${big ? `<div><b>${f1(ew.cut)} m³</b><span>iškasa</span></div><div><b>${f1(ew.fill)} m³</b><span>užpylimas</span></div>` : ''}${rwl > 0.4 ? `<div><b>${f1(rwl)} m</b><span>atraminės sienutės</span></div>` : ''}${c.step ? `<div><b>${f1((c.zmax - c.zmin) / 100)} m</b><span>aukščių skirtumas sklype</span></div>` : ''}</div>`;
+      const eC = ew.cutAll != null ? ew.cutAll : ew.cut, eF = ew.fillAll != null ? ew.fillAll : ew.fill; // su žeme po namu (TK-262)
+      const big = eC >= 0.5 || eF >= 0.5;
+      h += `<div class="kpi" style="margin-top:10px">${big ? `<div><b>${f1(eC)} m³</b><span>iškasa</span></div><div><b>${f1(eF)} m³</b><span>užpylimas</span></div>` : ''}${rwl > 0.4 ? `<div><b>${f1(rwl)} m</b><span>atraminės sienutės</span></div>` : ''}${c.step ? `<div><b>${f1((c.zmax - c.zmin) / 100)} m</b><span>aukščių skirtumas sklype</span></div>` : ''}</div>`;
       if (!big) h += '<p class="mu">Nuolydis nedidelis – aikštelės lyginti beveik nereikia, žemoje pusėje tik aukštesnis cokolis.</p>';
       const fnd = (p.exterior || {}).foundation || 'PAM-01';
       const tip = hasBasement(p) ? (s.walkout ? 'Rūsys atidengtas žemoje pusėje – jį galima naudoti kaip pilną aukštą su langais ir durimis.' : 'Rūsys įkastas; žemoje pusėje matosi aukštesnis cokolis.')
@@ -621,7 +622,8 @@
     const ws = T.wallSummary(p), ew = T.earthworks(p);
     if (I.zones.length) h += '<div class="list">' + ew.zones.map((z) => `<button data-zsel="${z.id}"><b style="font-weight:500">${esc(z.name || 'Zona')} ${T.fmtZ(z.z)}</b><span>${z.fill >= 0.05 ? '+' + f1(z.fill) + ' m³' : ''}${z.cut >= 0.05 ? (z.fill >= 0.05 ? ' / ' : '') + '−' + f1(z.cut) + ' m³' : ''}</span></button>`).join('') + '</div>';
     if (ws.n) h += `<div class="kpi" style="margin-top:8px"><div><b>${f1(ws.L)} m</b><span>atraminės sienelės</span></div><div><b>iki ${N.fmtN(ws.hMax / 100, 2)} m</b><span>aukštis (vid. ${N.fmtN(ws.hAvg / 100, 2)} m)</span></div><div><b>${eur(priceOf('PAM-08', ws.A))}</b><span>${f1(ws.A)} m² g/b sienelių</span></div></div>`;
-    if (I.zones.length || ew.cut >= 0.5 || ew.fill >= 0.5) h += `<p class="mu">Žemės balansas: iškasa ${f1(ew.cut)} m³, užpylimas ${f1(ew.fill)} m³ → ${ew.cut >= ew.fill ? 'išvežti ' + f1(ew.cut - ew.fill) : 'atvežti ' + f1(ew.fill - ew.cut)} m³.</p>`;
+    const eC = ew.cutAll != null ? ew.cutAll : ew.cut, eF = ew.fillAll != null ? ew.fillAll : ew.fill;
+    if (I.zones.length || eC >= 0.5 || eF >= 0.5) h += `<p class="mu">Žemės balansas: iškasa ${f1(eC)} m³, užpylimas ${f1(eF)} m³ → ${eC >= eF ? 'išvežti ' + f1(eC - eF) : 'atvežti ' + f1(eF - eC)} m³.</p>`;
     h += `</div>`;
     // pamatai ir įšalas
     const FD = T.foundation(p);

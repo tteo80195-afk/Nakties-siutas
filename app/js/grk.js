@@ -319,7 +319,7 @@
   function ordCSV(app) {
     const O = orders(app), pr = partyLines(app), L = [];
     const row = (a) => L.push(a.map(csvCell).join(';'));
-    row([t('Užsakymai tiekėjams'), app.p.name || '']); row([t('Statytojas'), pr.client || '']); row([t('Data'), fmtD(Date.now())]); L.push('');
+    row([t('Užsakymai tiekėjams'), app.p.name || '', t('Kainos su PVM, eurais.')]); row([t('Statytojas'), pr.client || '']); row([t('Data'), fmtD(Date.now())]); L.push('');
     row([t('Užsakymas'), t('Etapas'), t('Pristatyti iki'), t('Kodas'), t('Pavadinimas'), t('Kiekis'), t('Vnt.'), t('Kaina už vnt., €'), t('Suma, €'), t('Pakuotės'), t('Kiekis su pakuotėmis'), t('Apvalinimas, €'), t('Būsena')]);
     O.list.forEach((o) => o.lines.forEach((l) => row([o.groupName, o.stageName, o.delivery ? fmtD(o.delivery) : '', l.code, l.name, l.qty, l.unit, l.unitPrice, l.sum, l.packs ? l.packs + ' × ' + l.packName : '', l.roundedQty, l.roundingSum, statusName(o.status)])));
     L.push('');
@@ -327,6 +327,8 @@
     row([t('Apvalinimas iki pakuočių'), '', '', '', '', '', '', '', O.list.reduce((a, o) => a + o.rounding, 0)]);
     return '﻿' + L.join('\n');
   }
+  // TK-403: pinigai užsakyme – visada 2 skaitmenys po kablelio (12,50, ne 12,5)
+  const m2 = (v) => (N.Core && N.Core.num2 ? N.Core.num2(v) : N.fmtN(v, 2));
   async function ordPDF(app) {
     const { doc, setF, tx } = await pdfDoc();
     const O = orders(app), pr = partyLines(app), W = 297, M = 14;
@@ -344,13 +346,13 @@
         if (y > 188) { doc.addPage(); y = 20; head(); }
         setF(8.5, false);
         tx(l.code, cols[0], y); tx(String(l.name).slice(0, 62), cols[1], y); tx(N.fmtN(l.qty, 2), cols[2], y); tx(l.unit, cols[3], y);
-        tx(N.fmtN(l.unitPrice, 2), cols[4], y); tx(N.fmtN(l.sum, 2), cols[5], y); tx(l.packs ? l.packs + ' × ' + l.packName : '', cols[6], y); tx(l.roundingSum > 0.005 ? '+' + N.fmtN(l.roundingSum, 2) : '', cols[7], y);
+        tx(m2(l.unitPrice), cols[4], y); tx(m2(l.sum), cols[5], y); tx(l.packs ? l.packs + ' × ' + l.packName : '', cols[6], y); tx(l.roundingSum > 0.005 ? '+' + m2(l.roundingSum) : '', cols[7], y);
         y += 5.4;
       });
       y += 2; doc.line(M, y - 3, W - M, y - 3);
-      setF(9.5, true); tx(t('Iš viso: {v} € (sąmatos medžiagos)', { v: N.fmtN(o.sum, 2) }), M, y + 2);
-      setF(9, false); tx(t('Apvalinimas iki pakuočių: +{v} €', { v: N.fmtN(o.rounding, 2) }), M + 120, y + 2);
-      setF(8, false, [93, 101, 115]); tx(t('Programa užsakymo nesiunčia – perduokite tiekėjui patys.'), M, 200);
+      setF(9.5, true); tx(t('Iš viso: {v} € (sąmatos medžiagos)', { v: m2(o.sum) }), M, y + 2);
+      setF(9, false); tx(t('Apvalinimas iki pakuočių: +{v} €', { v: m2(o.rounding) }), M + 120, y + 2);
+      setF(8, false, [93, 101, 115]); tx(t('Kainos su PVM, eurais.') + ' ' + t('Programa užsakymo nesiunčia – perduokite tiekėjui patys.'), M, 200);
     });
     return doc.output('blob');
   }
