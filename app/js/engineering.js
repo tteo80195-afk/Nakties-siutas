@@ -128,8 +128,48 @@
     return { c, hinge: add2(c, mulv(hv, o.w / 2)), lock: add2(c, mulv(hv, -o.w / 2)) };
   }
 
+  /* ---------- Stabili tvarka (TK-303) ----------
+     Inžinerinis pasiūlymas neturi priklausyti nuo p.rooms / p.items tvarkos masyve (patalpų ir daiktų id – atsitiktiniai,
+     tvarka – piešimo eilė). Prieš generuojant masyvai surikiuojami pagal geometriją:
+       patalpos – aukštas ↑, kontūro (sienų ašių) plotas ↓ (didžiausia to paties tipo patalpa – pagrindinė: pagrindinis koridorius,
+                  didžiausia techninė patalpa), centroidas y ↑, x ↑, tipas, kontūro taškai;
+       daiktai  – aukštas ↑, x ↑, y ↑, katalogo kodas, posūkis, plotis, gylis;
+     lygybės – pagal geometrinį raktą, ne pagal id. Plotai apvalinami iki 1 cm², koordinatės – iki 0,1 cm (slankiojo kablelio triukšmas
+     nekeičia tvarkos). Tos pačios geometrijos ir tipo patalpos (daiktai) – tarpusavyje sukeičiamos be pasekmių kiekiams. */
+  const rKey = (r) => {
+    const pts = r.pts || [];
+    let a = 0, cx = 0, cy = 0;
+    for (let i = 0; i < pts.length; i++) { const u = pts[i], v = pts[(i + 1) % pts.length], c = u[0] * v[1] - v[0] * u[1]; a += c; cx += (u[0] + v[0]) * c; cy += (u[1] + v[1]) * c; }
+    const A = Math.abs(a) / 2;
+    const c = Math.abs(a) > 1e-9 ? [cx / (3 * a), cy / (3 * a)] : pts.length ? [pts.reduce((s, v) => s + v[0], 0) / pts.length, pts.reduce((s, v) => s + v[1], 0) / pts.length] : [0, 0];
+    return { lv: r.level || 0, A: Math.round(A), cx: Math.round(c[0] * 10) / 10, cy: Math.round(c[1] * 10) / 10, s: (r.type || '') + '|' + JSON.stringify(pts) };
+  };
+  const cmpRoomKey = (a, b) => a.lv - b.lv || b.A - a.A || a.cy - b.cy || a.cx - b.cx || (a.s < b.s ? -1 : a.s > b.s ? 1 : 0);
+  /** Patalpos stabilia (geometrine) tvarka; li – tik to aukšto. */
+  Eng.stableRooms = (p, li) => (p.rooms || []).filter((r) => li == null || r.level === li).map((r) => ({ r, k: rKey(r) })).sort((x, y) => cmpRoomKey(x.k, y.k)).map((x) => x.r);
+  const r01 = (v) => Math.round((+v || 0) * 10) / 10;
+  const iKey = (it) => ({ lv: it.level || 0, x: r01(it.x), y: r01(it.y), s: [it.cat || '', r01(it.rot), r01(it.w), r01(it.d), it.type || '', it.v || ''].join('|') });
+  /** Daiktai stabilia tvarka: (aukštas, x, y, kodas…). */
+  Eng.stableItems = (p) => (p.items || []).map((it) => ({ it, k: iKey(it) })).sort((a, b) => a.k.lv - b.k.lv || a.k.x - b.k.x || a.k.y - b.k.y || (a.k.s < b.k.s ? -1 : a.k.s > b.k.s ? 1 : 0)).map((x) => x.it);
+  /** Paviršinė projekto kopija su surikiuotais p.rooms ir p.items (tie patys objektai – id ir nuorodos išlieka).
+      Kopija įsimenama (kol nepasikeitė plano parašas ir visi p laukai – tie patys objektai), kad jos levelGeom ir plotų podėliai
+      būtų naudojami pakartotinai (generavimas ir tranšėjos – ta pati kopija). */
+  const canonCache = new WeakMap();
+  function canon(p) {
+    if (!p || p._canon) return p;
+    const sig = Eng.sig(p), keys = Object.keys(p);
+    const c = canonCache.get(p);
+    if (c && c.sig === sig && c.n === keys.length && c.rooms === p.rooms && c.nr === p.rooms.length && c.items === p.items && c.ni === p.items.length
+      && keys.every((k) => k === 'rooms' || k === 'items' || c.q[k] === p[k])) return c.q;
+    const q = Object.assign({}, p, { rooms: Eng.stableRooms(p), items: Eng.stableItems(p), _canon: true });
+    canonCache.set(p, { sig, n: keys.length, rooms: p.rooms, nr: p.rooms.length, items: p.items, ni: p.items.length, q });
+    return q;
+  }
+  Eng.canon = canon;
+
   /* ---------- Kontekstas ---------- */
-  function context(p) {
+  function context(p0) {
+    const p = canon(p0); // TK-303: visi inžinerijos skaičiavimai (generavimas, grandinės, šildymas, tranšėjos) – stabilia tvarka
     const levels = p.levels.map((l) => l.idx).filter((i) => indoor(p, i).length).sort((a, b) => a - b);
     const L = {};
     levels.forEach((li) => {
@@ -145,10 +185,18 @@
     const order = [0, -1, 1, -2, 2].filter((i) => levels.includes(i));
     const inside = (li, q) => (L[li] ? L[li].rooms.some((R) => G.inPoly(q, R.r.pts)) : false);
     const inExtWall = (li, q) => (L[li] ? L[li].g.raw.some((sg) => sg.ext && G.proj(sg.a, sg.b, q).d < p.settings.extWall / 2 - 1) : false);
-    return { p, levels, L, U: utilities(p), g0, order, inside, inExtWall, outdoor: p.rooms.filter((r) => N.isOutdoor(r) && r.level === 0) };
+    return { p, levels, L, U: utilities(p), g0, order, inside, inExtWall, outdoor: p.rooms.filter((r) => N.isOutdoor(r) && r.level === 0), street: streetSide(p).side };
   }
+  /** TK-303: pirmas pagal pageidaujamą tipą ir aukštą (0, −1, 1, …); kai tame aukšte kelios to paties tipo patalpos – arčiausiai
+      įvadų pusės (gatvės pusė kaip lauko tinklų trasoms, streetSide: p.site.street, įvažiavimas, kitaip pietūs), kad įvadiniai kabeliai ir
+      vamzdžiai iki skydo, šilumos šaltinio ir rekuperatoriaus būtų trumpiausi; skirtumas ≤ 50 cm – stabili tvarka (didesnė patalpa, centroidas). */
   function pickRoom(C, prefs) {
-    for (const t of prefs) for (const li of C.order) { const R = C.L[li].rooms.find((q) => q.type === t); if (R) return R; }
+    const ax = { S: (c) => c[1], N: (c) => -c[1], E: (c) => c[0], W: (c) => -c[0] }[C.street] || ((c) => c[1]);
+    for (const t of prefs) for (const li of C.order) {
+      let best = null, bv = -Infinity;
+      C.L[li].rooms.forEach((R) => { if (R.type !== t) return; const k = rKey(R.r), v = ax([k.cx, k.cy]); if (!best || v > bv + 50) { best = R; bv = v; } });
+      if (best) return best;
+    }
     return null;
   }
   function interiorSpot(R, near) {
@@ -2245,7 +2293,8 @@
     return sig;
   };
   /** keep: { user – rankiniai elektros taškai, mods – automatinių taškų pakeitimai } */
-  Eng.generate = (p, keep) => {
+  Eng.generate = (p0, keep) => {
+    const p = canon(p0); // TK-303: stabili patalpų ir daiktų tvarka
     const C = context(p);
     if (!C.levels.length) return null;
     C.mods = (keep && keep.mods) || null;
@@ -2257,7 +2306,7 @@
     const heat = genHeat(C);
     const elec = genElec(C, { src, unit, keep, vent: vent.items });
     return {
-      v: 1, sig: Eng.sig(p), auto: true, edited: !!(keep && ((keep.user || []).length || keep.mods)), mods: (keep && keep.mods) || undefined,
+      v: 1, sig: Eng.sig(p0), auto: true, edited: !!(keep && ((keep.user || []).length || keep.mods)), mods: (keep && keep.mods) || undefined,
       elec: elec.pts, circuits: elec.circuits, plumb: plumb.items, vent: vent.items, heat: heat.items,
       sum: { elec: { panelRoom: elec.panelRoom, luxCat: elec.luxCat }, plumb: plumb.sum, vent: vent.sum, heat: heat.sum },
       notes: {
@@ -3100,6 +3149,7 @@
     return res;
   };
   function trenchCalc(p, d) {
+    p = canon(p); // TK-303 (pėdsakas ir gatvės pusė – ta pačia tvarka kaip context)
     const C = context(p);
     if (!C.levels.length) return null;
     const U = C.U;

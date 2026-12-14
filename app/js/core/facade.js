@@ -309,6 +309,9 @@
   }
 
   /* ---------- Sąmata: fasado eilutės (core/takeoff.js facade) ---------- */
+  /** Kiekis iki 0,1 (pusė – aukštyn), prieš tai nuėmus slankiojo kablelio sumavimo triukšmą (1e-6): Σ zonų plotų priklauso nuo sienų
+      eilės (p.rooms tvarka), pvz. 158,925 ir 158,92499999999998 neturi duoti skirtingų kiekių (TK-303). */
+  const q1 = (v) => Math.round(Math.round(v * 1e6) / 1e5) / 10;
   function takeoff(p, X) {
     const out = [];
     const add = (stage, code, qty, opts = {}) => { if (!(qty > 0)) return; out.push({ stage, code, qty, unit: opts.unit, basis: opts.b || null, el: (opts.b && opts.b.el) || [], name: opts.name, mult: opts.mult, hmult: opts.hmult, add: opts.add, level: opts.level, sub: opts.sub, tag: opts.tag, opts }); };
@@ -333,23 +336,23 @@
       const wEl = [{ k: 'walls', li: i, ext: true }];
       const fcB = B(lv.attic ? `pastogės fasadas su frontonais iki stogo − išorinės angos ${nf(lv.open)} m² = ${nf(a)} m²`
         : `išorinių sienų ilgis išoriniu paviršiumi ${nf(extLen)} m × aukštis ${nf(lv.h)} m − išorinės angos ${nf(lv.open)} m²${lv.gable > 0 ? ` + frontonai ${nf(lv.gable)} m²` : ''} = ${nf(a)} m²${ownA > 0 ? ` − kitos zonų medžiagos ${nf(ownA)} m²` : ''}${i === g0 && Z.plinth.area - (Z.plinth.len * PL_BASE) / 100 > 0.005 ? ` − cokolis virš grindų ${nf(Z.plinth.area - (Z.plinth.len * PL_BASE) / 100)} m²` : ''} (fasado zonos, N.Core.facade)`, wEl);
-      add('facade', lm.price, +(a - ownA).toFixed(1), { mult: lm.mult, name: 'Fasadas: ' + lm.name.toLowerCase() + ' – ' + N.levelName(i), level: i, b: fcB });
+      add('facade', lm.price, q1(a - ownA), { mult: lm.mult, name: 'Fasadas: ' + lm.name.toLowerCase() + ' – ' + N.levelName(i), level: i, b: fcB });
       own.forEach((o) => {
         const om = MAT(o.mat);
         if (!om) return;
         const what = [...o.roles].map((r) => (r === 'main' ? t('pagrindinė dalis') : plDesc(r))).join(', ');
-        add('facade', om.price, +o.area.toFixed(1), { mult: om.mult, name: 'Fasadas: ' + om.name.toLowerCase() + ' – ' + what + ', ' + N.levelName(i), level: i, b: B(`${what}: zonų plotas ${nf(o.area)} m² (fasado zonos, N.Core.facade)`, wEl) });
+        add('facade', om.price, q1(o.area), { mult: om.mult, name: 'Fasadas: ' + om.name.toLowerCase() + ' – ' + what + ', ' + N.levelName(i), level: i, b: B(`${what}: zonų plotas ${nf(o.area)} m² (fasado zonos, N.Core.facade)`, wEl) });
       });
       // šiltinimas ventiliuojamam fasadui: zonos, kurių apdaila be šiltinimo (FAS-01 / FAS-12 – kompleksinės, su šiltinimu)
       const vent = [...byMat.values()].filter((o) => !COMPLEX[o.code]).reduce((s, o) => s + o.area, 0);
-      add('facade', 'FAS-05', +vent.toFixed(1), { level: i, b: vent < a - 0.05 ? B(`zonos be šiltinimo kainoje (ne FAS-01 / FAS-12): ${nf(vent)} m² iš ${nf(a)} m²`, wEl) : fcB });
+      add('facade', 'FAS-05', q1(vent), { level: i, b: vent < a - 0.05 ? B(`zonos be šiltinimo kainoje (ne FAS-01 / FAS-12): ${nf(vent)} m² iš ${nf(a)} m²`, wEl) : fcB });
       // šiltinimo storis ir rūšis: FAS-01 / FAS-05 kainose – 20 cm; skirtumas – 5 cm sluoksniais
       const I = N.insulOf(p, lm.price), T = N.INSUL_TYPES;
       if (I.type === I.defType) {
-        if (I.wall !== I.wall0) add('facade', T[I.type].price, +a.toFixed(1), { b: B(`fasado plotas ${nf(a, 1)} m² × papildomas storis (${I.wall} − ${I.wall0}) ÷ 5 cm`, wEl), mult: (I.wall - I.wall0) / 5, hmult: (I.wall - I.wall0) / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall0} → ${I.wall} cm – ${N.levelName(i)}`, level: i });
+        if (I.wall !== I.wall0) add('facade', T[I.type].price, q1(a), { b: B(`fasado plotas ${nf(a, 1)} m² × papildomas storis (${I.wall} − ${I.wall0}) ÷ 5 cm`, wEl), mult: (I.wall - I.wall0) / 5, hmult: (I.wall - I.wall0) / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall0} → ${I.wall} cm – ${N.levelName(i)}`, level: i });
       } else {
-        add('facade', T[I.defType].price, +a.toFixed(1), { b: fcB, mult: -I.wall0 / 5, hmult: -I.wall0 / 5, name: `Fasado šiltinimas: be ${T[I.defType].name.toLowerCase()} ${I.wall0} cm – ${N.levelName(i)}`, level: i });
-        add('facade', T[I.type].price, +a.toFixed(1), { b: B(`fasado plotas ${nf(a, 1)} m² × storis ${I.wall} ÷ 5 cm`, wEl), mult: I.wall / 5, hmult: I.wall / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall} cm – ${N.levelName(i)}`, level: i });
+        add('facade', T[I.defType].price, q1(a), { b: fcB, mult: -I.wall0 / 5, hmult: -I.wall0 / 5, name: `Fasado šiltinimas: be ${T[I.defType].name.toLowerCase()} ${I.wall0} cm – ${N.levelName(i)}`, level: i });
+        add('facade', T[I.type].price, q1(a), { b: B(`fasado plotas ${nf(a, 1)} m² × storis ${I.wall} ÷ 5 cm`, wEl), mult: I.wall / 5, hmult: I.wall / 5, name: `Fasado šiltinimas: ${T[I.type].name.toLowerCase()} ${I.wall} cm – ${N.levelName(i)}`, level: i });
       }
     });
     // cokolis (zonos) – pagal medžiagą
@@ -359,10 +362,10 @@
     const ext = Z.cfg.plinthH - PL_VIS;
     pz.forEach((o) => {
       const m = MAT(o.mat);
-      add('facade', o.code, +o.area.toFixed(1), { mult: m ? m.mult : undefined, name: m ? 'Cokolis: ' + m.name.toLowerCase() : undefined, b: B(`cokolis: išorinių sienų perimetras išoriniu paviršiumi ${nf(Z.plinth.len)} m × ${nf((PL_BASE + Math.max(0, ext)) / 100)} m${ext > 0 ? ` (matomas ${Z.cfg.plinthH} cm, iš jų ${ext} cm virš grindų − angos)` : ''}`, pEl) });
+      add('facade', o.code, q1(o.area), { mult: m ? m.mult : undefined, name: m ? 'Cokolis: ' + m.name.toLowerCase() : undefined, b: B(`cokolis: išorinių sienų perimetras išoriniu paviršiumi ${nf(Z.plinth.len)} m × ${nf((PL_BASE + Math.max(0, ext)) / 100)} m${ext > 0 ? ` (matomas ${Z.cfg.plinthH} cm, iš jų ${ext} cm virš grindų − angos)` : ''}`, pEl) });
     });
     // R-FAC-CLINKER-SHELF: klinkerio apdailai – atrama pamate
-    if (Z.shelf.len > 0.05) add('found', 'PAM-09', +Z.shelf.len.toFixed(1), { name: t('Pamato atrama klinkerio apdailai (pamato praplatinimas / atraminis kampuotis)'), b: B(`R-FAC-CLINKER-SHELF: pirmo aukšto sienų su klinkerio apdaila ar klinkerio cokoliu ilgis ${nf(Z.shelf.len)} m (${Z.shelf.walls} sienos)`, pEl) });
+    if (Z.shelf.len > 0.05) add('found', 'PAM-09', q1(Z.shelf.len), { name: t('Pamato atrama klinkerio apdailai (pamato praplatinimas / atraminis kampuotis)'), b: B(`R-FAC-CLINKER-SHELF: pirmo aukšto sienų su klinkerio apdaila ar klinkerio cokoliu ilgis ${nf(Z.shelf.len)} m (${Z.shelf.walls} sienos)`, pEl) });
     return out;
   }
 
