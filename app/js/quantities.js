@@ -104,13 +104,15 @@
     'SIL-06': [['EPS 150 šiltinimas', 'm³', 0.05]],
   };
   const SCALED = new Set(['SIL-01', 'SIL-02', 'SIL-03', 'SIL-04', 'SIL-05', 'SIL-06', 'PAM-01']); // PAM-01 su mult – pamatų gilinimo / pakopų priedas (T26: anksčiau medžiagos skaičiuotos kaip pilnas pamatas)
-  // Kategorijų atsarginės normos naujiems ID
+  // Kategorijų atsarginės normos naujiems ID. TK-407: vienetas – sąmatos eilutės (anksčiau visada „m²“, todėl kraigai, slėniai,
+  // vėjalentės ir parapeto skarda STD-18/20/21/22, matuojami metrais, žiniaraštyje virsdavo „m²“ × 1,12);
+  // tiesiniams elementams (m) – +5 % užlaidoms ir atraižoms (prielaida – tikslinama)
   const FALLBACK = (id, line) => {
     const pre = id.slice(0, 3);
-    if (pre === 'GRI') return [[line.name, 'm²', 1.08]];
-    if (pre === 'SAP' || pre === 'FAS') return [[line.name, 'm²', 1.1]];
-    if (pre === 'STD') return [[line.name, 'm²', 1.12]];
-    return null;
+    if (!['GRI', 'SAP', 'FAS', 'STD'].includes(pre)) return null;
+    if (line.unit === 'm') return [[line.name, 'm', 1.05]];
+    if (!/^m²/.test(line.unit || 'm²')) return [[line.name, line.unit, 1]]; // kitas vienetas – kaip sąmatoje, be atsargos
+    return [[line.name, 'm²', pre === 'GRI' ? 1.08 : pre === 'STD' ? 1.12 : 1.1]];
   };
 
   // S5: medžiagos, kurias stogo modelis duoda atskiromis STK eilutėmis – iš STO normų 1 m² neįtraukiamos (kitaip mediena ir plėvelė dubliuotųsi)
