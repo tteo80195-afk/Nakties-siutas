@@ -166,6 +166,8 @@ Ribos ir lentelės – konstantoje `STR_A` (`norms.js`, `N.STR_ENERGY`), klasė 
 | Pavyzdinis skaičiavimas (120 m², 150 m³/h) | nepakartotas: dokumento duomenys pažymėti „apytikslės prielaidos“ (kitas klimatas, 150 m³/h) | vietoje jo – nepriklausomas rankinis skaičiavimas dviem šablonams (0,00 %) |
 | Išimtis ≤ 50 m² | netaikoma | – |
 
+Priėmimo kriterijai: (3) perskaičiavimas < 50 ms ir (5) „storinant atitvarą C1 nedidėja“ – tikrinami `tests/regresija-t3.js`; (2) vietoje dokumento pavyzdžio (apytikslės prielaidos) – rankinis skaičiavimas (0,00 %).
+
 ### Kitos patikrintos vertės
 
 | Reikalavimas | Šaltinis |

@@ -1,0 +1,1622 @@
+/* Sugeneruota iš data/schedule/lt-vienbutis.json (node tools/schedule-data.js) – rankomis neredaguoti. */
+(function () {
+  const N = (window.N = window.N || {});
+  N.SCHEDULE_DATA = {
+ "id": "lt-vienbutis",
+ "version": 1,
+ "title": "Vieno buto gyvenamojo namo statybos etapai, sezoninės taisyklės, rizikos ir klimatas (Lietuva)",
+ "preparedBy": "TYRĖJAS (komandos tyrimas)",
+ "checkedAt": "2026-12-13",
+ "notes": [
+  "Trukmės – darbo dienomis (d.d.) ~130 m² vieno aukšto namui, jei durationUnit = workdays; calendar – kalendorinės dienos.",
+  "Kur šaltinio nėra, laukas source = TODO-patikrinti (prielaida); sąsajoje rodoma pilka žyme „prielaida“.",
+  "paymentShare – procentai; kiekvienos sistemos (frame, masonry) suma = 100.",
+  "Kaina simuliatoriuje imama iš sąmatos etapų (estStages), o paymentShare naudojamas kaip dalijimo svoris, kai keli etapai dalijasi tą patį sąmatos etapą. Etapų be estStages kaina = paymentShare × sąmatos suma (ne sąmatoje)."
+ ],
+ "units": {
+  "durationWorkdays": "d.d. (arba kalendorinės d., žr. durationUnit)",
+  "waitAfterDays": "kalendorinės dienos",
+  "paymentShare": "%",
+  "temperature": "°C",
+  "money": "€ (1 T = 1 €)"
+ },
+ "area": {
+  "baseM2": {
+   "value": 130,
+   "source": "tyrimo prielaida: trukmės pateiktos ~130 m² namui",
+   "fieldSource": "TODO-patikrinti"
+  },
+  "exponent": {
+   "value": 0.8,
+   "source": "TODO-patikrinti"
+  },
+  "note": "Darbo trukmė dauginama iš (plotas / 130)^0,8 tiems etapams, kurių scalesWithArea = true."
+ },
+ "noticeWaitWorkdays": {
+  "value": 10,
+  "source": "TODO-patikrinti",
+  "note": "Pranešimas apie statybos pradžią ir laukimas iki darbų pradžios (Statybos įstatymas, e-seimas) – patikrinti."
+ },
+ "climate": {
+  "station": "Vilnius",
+  "normal": "SKN 1991–2020",
+  "monthlyMeanC": [
+   -3.7,
+   -3.1,
+   0.7,
+   7.4,
+   12.9,
+   16.3,
+   18.5,
+   17.6,
+   12.6,
+   6.8,
+   1.9,
+   -2
+  ],
+  "source": "meteo.lt (LHMT klimato normos 1991–2020)",
+  "checkedAt": "2026-12-13",
+  "noiseC": {
+   "value": 3,
+   "source": "TODO-patikrinti",
+   "note": "Atsitiktinis kiekvieno mėnesio nuokrypis ±3 °C (tolygusis skirstinys)."
+  },
+  "interpolation": {
+   "value": "linear-mid-month",
+   "source": "TODO-patikrinti",
+   "note": "Dienos vidurkis – tiesinė interpoliacija tarp mėnesių vidurių."
+  }
+ },
+ "seasonRules": {
+  "minWetTempC": {
+   "value": 5,
+   "source": "Sika, Murator (skiediniai, klijai, tinkai, lyginamieji mišiniai ≥ +5 °C); EN 13670 (šviežias betonas neturi užšalti iki 5 MPa)"
+  },
+  "winterMeasures": {
+   "costPct": {
+    "min": 5,
+    "max": 10,
+    "source": "TODO-patikrinti"
+   },
+   "durationFactor": {
+    "value": 1.2,
+    "source": "TODO-patikrinti"
+   },
+   "note": "Žiemos priemonės (šildymas, uždangos, priedai): šaltomis dienomis šlapieji lauko darbai vyksta 1/1,2 greičiu, etapas brangsta 5–10 %."
+  },
+  "groundMonths": {
+   "value": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "source": "tyrimas: žemės ir betono aplinkos darbai bal.–spal.",
+   "fieldSource": "TODO-patikrinti"
+  },
+  "temporaryHeating": {
+   "eurPerM2Day": {
+    "value": 0.3,
+    "source": "TODO-patikrinti"
+   },
+   "note": "Vidaus šlapieji procesai žiemą galimi, kai namas uždarytas (langai sumontuoti) ir šildomas; laikinas šildymas – papildoma eilutė."
+  },
+  "screed": {
+   "weeksPerCmUpTo4": {
+    "value": 1,
+    "source": "Quick-Step DUK; Weitzer pagal ÖNORM B5236"
+   },
+   "factorBeyond4": {
+    "value": 2,
+    "source": "Quick-Step DUK; Weitzer pagal ÖNORM B5236 (6 cm ≈ 8 sav.)"
+   },
+   "maxMoistureCM": {
+    "value": 2,
+    "heatedFloorValue": 1.8,
+    "source": "Quick-Step DUK; Weitzer pagal ÖNORM B5236"
+   },
+   "defaultCm": {
+    "value": 5,
+    "source": "TODO-patikrinti",
+    "note": "Numatytasis storis, kai yra grindinis šildymas; karkasiniam namui ant polių – be lyginamojo sluoksnio."
+   }
+  },
+  "indoorTempFromOutdoor": {
+   "value": "uždarame nešildomame name vidaus temperatūra ≈ lauko",
+   "source": "TODO-patikrinti"
+  }
+ },
+ "priceDrift": {
+  "monthlyPct": {
+   "value": 0.3,
+   "source": "kaimynų statybos kainų indeksai 2025–2026 (PL +3,8–6,2 %, LV +1,9–2 %, EE +1,5 % per metus); LT indeksas – TODO (VDA)"
+  },
+  "materialsShare": {
+   "value": "pagal sąmatą (medžiagos / visa suma)",
+   "source": "app/js/estimate.js"
+  }
+ },
+ "stages": [
+  {
+   "id": "K01",
+   "system": "frame",
+   "name_i18n_key": "Paruošiamieji: nužymėjimas, aikštelė, laikina elektra",
+   "durationWorkdays": {
+    "min": 2,
+    "mode": 3,
+    "max": 5
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [],
+   "afterNotice": true,
+   "seasonRule": {
+    "type": "any"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 2,
+   "estStages": [
+    "prep"
+   ],
+   "view3d": [
+    "prep"
+   ],
+   "source": "finonamai.lt (etapai), prielaida d.d.",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "finonamai.lt"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "K02",
+   "system": "frame",
+   "name_i18n_key": "Žemės darbai ir pamatai (poliai su rostverku arba plokštė)",
+   "durationWorkdays": {
+    "min": 6,
+    "mode": 8,
+    "max": 12
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "K01"
+   ],
+   "seasonRule": {
+    "type": "wet-outdoor",
+    "concrete": true,
+    "winterMeasures": true
+   },
+   "waitAfterDays": {
+    "min": 7,
+    "mode": 7,
+    "max": 7,
+    "kind": "concrete"
+   },
+   "paymentShare": 10,
+   "estStages": [
+    "found"
+   ],
+   "view3d": [
+    "found"
+   ],
+   "source": "finonamai.lt, EN 13670",
+   "fieldSources": {
+    "durationWorkdays": "finonamai.lt",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "EN 13670; Sika, Murator",
+    "waitAfterDays": "finonamai.lt (betonas kietėja 7–28 d.)"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "K03",
+   "system": "frame",
+   "name_i18n_key": "Karkasas, stogo konstrukcija ir danga",
+   "durationWorkdays": {
+    "min": 8,
+    "mode": 10,
+    "max": 15
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "K02"
+   ],
+   "seasonRule": {
+    "type": "dry"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 25,
+   "estStages": [
+    "shell",
+    "roof"
+   ],
+   "view3d": [
+    "shell",
+    "roof"
+   ],
+   "source": "finonamai.lt (~2 sav.)",
+   "fieldSources": {
+    "durationWorkdays": "finonamai.lt (karkasas, stogo konstrukcija ir danga ~2 sav.)",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "finonamai.lt „Medinio namo kėlimo technologija“ (sausasis būdas, galima žiemą)"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "K04",
+   "system": "frame",
+   "name_i18n_key": "Langai ir lauko durys",
+   "durationWorkdays": {
+    "min": 2,
+    "mode": 3,
+    "max": 5
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "K03"
+   ],
+   "closesHouse": true,
+   "leadTimeWeeks": {
+    "min": 6,
+    "max": 10,
+    "source": "TODO-patikrinti"
+   },
+   "seasonRule": {
+    "type": "any"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 12,
+   "estStages": [
+    "openings"
+   ],
+   "view3d": [
+    "openings"
+   ],
+   "source": "finonamai.lt; gamybos laikas – prielaida",
+   "fieldSources": {
+    "durationWorkdays": "finonamai.lt (nuo kelių dienų iki savaitės)",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "finonamai.lt"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "K05",
+   "system": "frame",
+   "name_i18n_key": "Šiltinimas, vėjo ir garo izoliacija",
+   "durationWorkdays": {
+    "min": 5,
+    "mode": 7,
+    "max": 10
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "K04"
+   ],
+   "seasonRule": {
+    "type": "any"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 6,
+   "estStages": [
+    "shell"
+   ],
+   "view3d": [],
+   "source": "prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "TODO-patikrinti"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "K06",
+   "system": "frame",
+   "name_i18n_key": "Inžineriniai tinklai ir sistemos (elektra, VN, ŠVOK, rekuperacija)",
+   "durationWorkdays": {
+    "min": 8,
+    "mode": 12,
+    "max": 18
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "K05"
+   ],
+   "seasonRule": {
+    "type": "any"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 12,
+   "estStages": [
+    "mep"
+   ],
+   "view3d": [
+    "mep"
+   ],
+   "source": "prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "TODO-patikrinti"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "K07",
+   "system": "frame",
+   "name_i18n_key": "Sandarumo bandymas n50 (tarpinis)",
+   "durationWorkdays": {
+    "min": 1,
+    "mode": 1,
+    "max": 2
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": false,
+   "dependsOn": [
+    "K05",
+    "K06"
+   ],
+   "optionalMitigation": "n50mid",
+   "seasonRule": {
+    "type": "any"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 0.5,
+   "estStages": [],
+   "view3d": [],
+   "source": "STR 2.01.02 (privalomas A++)",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "requirement": "STR 2.01.02:2016 (A++ – sandarumo bandymas privalomas)"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "K08",
+   "system": "frame",
+   "name_i18n_key": "Fasadas: dailylentės arba tinkas",
+   "durationWorkdays": {
+    "min": 6,
+    "mode": 10,
+    "max": 15
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "K04"
+   ],
+   "seasonRule": {
+    "type": "wet-outdoor",
+    "onlyIf": "plaster",
+    "months": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "winterMeasures": true
+   },
+   "waitAfterDays": {
+    "min": 2,
+    "mode": 4,
+    "max": 7,
+    "kind": "plaster",
+    "onlyIf": "plaster"
+   },
+   "paymentShare": 8,
+   "estStages": [
+    "facade"
+   ],
+   "view3d": [
+    "facade"
+   ],
+   "source": "Sika, Murator; prielaida d.d.",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "Sika, Murator (tinkas ≥ +5 °C); dailylentės – bet kada",
+    "waitAfterDays": "TODO-patikrinti"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "K09",
+   "system": "frame",
+   "name_i18n_key": "Grindų lyginamasis sluoksnis",
+   "durationWorkdays": {
+    "min": 1,
+    "mode": 2,
+    "max": 3
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "K06"
+   ],
+   "optionalScreed": true,
+   "seasonRule": {
+    "type": "wet-indoor"
+   },
+   "waitAfterDays": {
+    "kind": "screed"
+   },
+   "paymentShare": 3,
+   "estStages": [
+    "interior"
+   ],
+   "estLines": [
+    "GRI-01"
+   ],
+   "estLinesOnly": true,
+   "view3d": [],
+   "source": "Quick-Step, ÖNORM B5236",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "Sika, Murator (≥ +5 °C)",
+    "waitAfterDays": "Quick-Step DUK; Weitzer pagal ÖNORM B5236"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "K10",
+   "system": "frame",
+   "name_i18n_key": "Vidaus apdaila: GK, glaistas, dažai, plytelės, grindys, durys",
+   "durationWorkdays": {
+    "min": 20,
+    "mode": 30,
+    "max": 40
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "K06",
+    "K09"
+   ],
+   "seasonRule": {
+    "type": "wet-indoor"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 17,
+   "estStages": [
+    "interior",
+    "furniture"
+   ],
+   "view3d": [
+    "interior",
+    "furniture"
+   ],
+   "source": "prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "Sika, Murator (≥ +5 °C); drėgmė ≤ 2,0 % CM – Quick-Step"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "K11",
+   "system": "frame",
+   "name_i18n_key": "Aplinka: nuogrinda, takai, lietaus vanduo",
+   "durationWorkdays": {
+    "min": 4,
+    "mode": 6,
+    "max": 10
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "K08"
+   ],
+   "seasonRule": {
+    "type": "ground"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 4,
+   "estStages": [
+    "landscape"
+   ],
+   "view3d": [
+    "landscape"
+   ],
+   "source": "prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "TODO-patikrinti"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "K12",
+   "system": "frame",
+   "name_i18n_key": "Galutinis n50, energinis sertifikatas, kadastriniai matavimai, deklaracija",
+   "durationWorkdays": {
+    "min": 15,
+    "mode": 25,
+    "max": 40
+   },
+   "durationUnit": "calendar",
+   "scalesWithArea": false,
+   "dependsOn": [
+    "K10",
+    "K11"
+   ],
+   "finalTest": true,
+   "seasonRule": {
+    "type": "any"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 0.5,
+   "estStages": [],
+   "view3d": [],
+   "source": "straipsnis TODO-patikrinti; trukmė – prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M01",
+   "system": "masonry",
+   "name_i18n_key": "Paruošiamieji darbai",
+   "durationWorkdays": {
+    "min": 2,
+    "mode": 3,
+    "max": 5
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [],
+   "afterNotice": true,
+   "seasonRule": {
+    "type": "any"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 2,
+   "estStages": [
+    "prep"
+   ],
+   "view3d": [
+    "prep"
+   ],
+   "source": "prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "TODO-patikrinti"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M02",
+   "system": "masonry",
+   "name_i18n_key": "Juostiniai pamatai ir cokolis",
+   "durationWorkdays": {
+    "min": 10,
+    "mode": 14,
+    "max": 20
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "M01"
+   ],
+   "seasonRule": {
+    "type": "wet-outdoor",
+    "concrete": true,
+    "winterMeasures": true
+   },
+   "waitAfterDays": {
+    "min": 7,
+    "mode": 10,
+    "max": 14,
+    "kind": "concrete"
+   },
+   "paymentShare": 12,
+   "estStages": [
+    "found"
+   ],
+   "view3d": [
+    "found"
+   ],
+   "source": "finonamai.lt (kietėjimas 7–28 d.)",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "EN 13670; Sika, Murator",
+    "waitAfterDays": "finonamai.lt (betonas kietėja 7–28 d.)"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M03",
+   "system": "masonry",
+   "name_i18n_key": "Mūras (sienos, pertvaros, sąramos)",
+   "durationWorkdays": {
+    "min": 12,
+    "mode": 18,
+    "max": 25
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "M02"
+   ],
+   "seasonRule": {
+    "type": "wet-outdoor",
+    "winterMeasures": true
+   },
+   "waitAfterDays": null,
+   "paymentShare": 18,
+   "estStages": [
+    "shell"
+   ],
+   "view3d": [
+    "shell"
+   ],
+   "source": "Sika, Murator",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "Sika, Murator (mūro skiedinys ≥ +5 °C)"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M04",
+   "system": "masonry",
+   "name_i18n_key": "Monolitinis žiedas arba perdanga",
+   "durationWorkdays": {
+    "min": 3,
+    "mode": 5,
+    "max": 8
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "M03"
+   ],
+   "seasonRule": {
+    "type": "wet-outdoor",
+    "concrete": true,
+    "winterMeasures": true
+   },
+   "waitAfterDays": {
+    "min": 14,
+    "mode": 21,
+    "max": 28,
+    "kind": "concrete"
+   },
+   "paymentShare": 6,
+   "estStages": [
+    "shell"
+   ],
+   "view3d": [],
+   "source": "finonamai.lt",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "EN 13670",
+    "waitAfterDays": "finonamai.lt (14–28 d. iki pilnos apkrovos)"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M05",
+   "system": "masonry",
+   "name_i18n_key": "Stogas su danga",
+   "durationWorkdays": {
+    "min": 10,
+    "mode": 12,
+    "max": 18
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "M04"
+   ],
+   "seasonRule": {
+    "type": "dry"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 18,
+   "estStages": [
+    "roof"
+   ],
+   "view3d": [
+    "roof"
+   ],
+   "source": "prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "TODO-patikrinti"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M06",
+   "system": "masonry",
+   "name_i18n_key": "Langai ir lauko durys",
+   "durationWorkdays": {
+    "min": 2,
+    "mode": 3,
+    "max": 5
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "M05"
+   ],
+   "closesHouse": true,
+   "leadTimeWeeks": {
+    "min": 6,
+    "max": 10,
+    "source": "TODO-patikrinti"
+   },
+   "seasonRule": {
+    "type": "any"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 10,
+   "estStages": [
+    "openings"
+   ],
+   "view3d": [
+    "openings"
+   ],
+   "source": "finonamai.lt",
+   "fieldSources": {
+    "durationWorkdays": "finonamai.lt (nuo kelių dienų iki savaitės)",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "finonamai.lt"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M07",
+   "system": "masonry",
+   "name_i18n_key": "Inžineriniai tinklai ir sistemos",
+   "durationWorkdays": {
+    "min": 8,
+    "mode": 12,
+    "max": 18
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "M06"
+   ],
+   "seasonRule": {
+    "type": "any"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 10,
+   "estStages": [
+    "mep"
+   ],
+   "view3d": [
+    "mep"
+   ],
+   "source": "prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "TODO-patikrinti"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M08",
+   "system": "masonry",
+   "name_i18n_key": "Vidaus tinkavimas",
+   "durationWorkdays": {
+    "min": 6,
+    "mode": 9,
+    "max": 12
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "M07"
+   ],
+   "seasonRule": {
+    "type": "wet-indoor"
+   },
+   "waitAfterDays": {
+    "min": 14,
+    "mode": 21,
+    "max": 28,
+    "kind": "plaster",
+    "indoor": true
+   },
+   "paymentShare": 5,
+   "estStages": [
+    "interior"
+   ],
+   "view3d": [],
+   "source": "prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "Sika, Murator (≥ +5 °C)",
+    "waitAfterDays": "TODO-patikrinti"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M09",
+   "system": "masonry",
+   "name_i18n_key": "Grindų lyginamasis sluoksnis",
+   "durationWorkdays": {
+    "min": 1,
+    "mode": 2,
+    "max": 3
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "M08"
+   ],
+   "optionalScreed": true,
+   "seasonRule": {
+    "type": "wet-indoor"
+   },
+   "waitAfterDays": {
+    "kind": "screed"
+   },
+   "paymentShare": 3,
+   "estStages": [
+    "interior"
+   ],
+   "estLines": [
+    "GRI-01"
+   ],
+   "estLinesOnly": true,
+   "view3d": [],
+   "source": "Quick-Step",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "Sika, Murator (≥ +5 °C)",
+    "waitAfterDays": "Quick-Step DUK; Weitzer pagal ÖNORM B5236"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M10",
+   "system": "masonry",
+   "name_i18n_key": "Fasado šiltinimas ir tinkas",
+   "durationWorkdays": {
+    "min": 10,
+    "mode": 14,
+    "max": 20
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "M06"
+   ],
+   "seasonRule": {
+    "type": "wet-outdoor",
+    "onlyIf": "plaster",
+    "months": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "winterMeasures": true
+   },
+   "waitAfterDays": null,
+   "paymentShare": 6,
+   "estStages": [
+    "facade"
+   ],
+   "view3d": [
+    "facade"
+   ],
+   "source": "Sika, Murator",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "Sika, Murator (tinkas ≥ +5 °C); ventiliuojamas fasadas be tinko – bet kada (TODO-patikrinti)"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M11",
+   "system": "masonry",
+   "name_i18n_key": "Vidaus apdaila",
+   "durationWorkdays": {
+    "min": 20,
+    "mode": 30,
+    "max": 40
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "M09"
+   ],
+   "seasonRule": {
+    "type": "wet-indoor"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 6,
+   "estStages": [
+    "interior",
+    "furniture"
+   ],
+   "view3d": [
+    "interior",
+    "furniture"
+   ],
+   "source": "prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "Sika, Murator (≥ +5 °C); drėgmė ≤ 2,0 % CM – Quick-Step"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M12",
+   "system": "masonry",
+   "name_i18n_key": "Aplinka",
+   "durationWorkdays": {
+    "min": 4,
+    "mode": 6,
+    "max": 10
+   },
+   "durationUnit": "workdays",
+   "scalesWithArea": true,
+   "dependsOn": [
+    "M10"
+   ],
+   "seasonRule": {
+    "type": "ground"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 3,
+   "estStages": [
+    "landscape"
+   ],
+   "view3d": [
+    "landscape"
+   ],
+   "source": "prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti",
+    "seasonRule": "TODO-patikrinti"
+   },
+   "checkedAt": "2026-12-13"
+  },
+  {
+   "id": "M13",
+   "system": "masonry",
+   "name_i18n_key": "Sandarumas, sertifikatas, deklaracija",
+   "durationWorkdays": {
+    "min": 15,
+    "mode": 25,
+    "max": 40
+   },
+   "durationUnit": "calendar",
+   "scalesWithArea": false,
+   "dependsOn": [
+    "M11",
+    "M12"
+   ],
+   "finalTest": true,
+   "seasonRule": {
+    "type": "any"
+   },
+   "waitAfterDays": null,
+   "paymentShare": 1,
+   "estStages": [],
+   "view3d": [],
+   "source": "prielaida",
+   "fieldSources": {
+    "durationWorkdays": "TODO-patikrinti",
+    "paymentShare": "TODO-patikrinti"
+   },
+   "checkedAt": "2026-12-13"
+  }
+ ],
+ "risks": [
+  {
+   "id": "R1",
+   "name_i18n_key": "Lietinga savaitė – stogo ir karkaso darbai stabtelėjo",
+   "stagesApplicable": [
+    "K03",
+    "M05",
+    "K11",
+    "M12"
+   ],
+   "per": "week",
+   "probability": 0.2,
+   "probabilityModifiers": [
+    {
+     "months": [
+      11,
+      12,
+      1,
+      2,
+      3
+     ],
+     "set": 0.3
+    }
+   ],
+   "timeImpactDays": {
+    "min": 2,
+    "max": 3,
+    "unit": "workdays"
+   },
+   "costImpact": {
+    "kind": "eur",
+    "min": 0,
+    "max": 0
+   },
+   "mitigations": [
+    {
+     "id": "temproof",
+     "delayFactor": 0.5,
+     "stages": [
+      "K03",
+      "M05"
+     ]
+    }
+   ],
+   "source": "TODO-patikrinti",
+   "sourceNote": "prielaida (meteo.lt kritulių dienų normos – TODO)"
+  },
+  {
+   "id": "R2",
+   "name_i18n_key": "Šaltis šlapiesiems procesams",
+   "stagesApplicable": [
+    "K02",
+    "K08",
+    "K09",
+    "K10",
+    "M02",
+    "M03",
+    "M04",
+    "M08",
+    "M09",
+    "M10",
+    "M11"
+   ],
+   "per": "deterministic",
+   "probability": 1,
+   "probabilityModifiers": [],
+   "timeImpactDays": {
+    "rule": "laukti, kol dienos vidurkis ≥ +5 °C"
+   },
+   "costImpact": {
+    "kind": "pct",
+    "min": 0,
+    "max": 0,
+    "note": "arba žiemos priemonės +5–10 %"
+   },
+   "mitigations": [
+    {
+     "id": "winter"
+    },
+    {
+     "id": "heating"
+    }
+   ],
+   "source": "Sika, Murator, meteo.lt"
+  },
+  {
+   "id": "R3",
+   "name_i18n_key": "Užšalo šviežias betonas – perdaryti",
+   "stagesApplicable": [
+    "K02",
+    "M02",
+    "M04"
+   ],
+   "per": "stage",
+   "condition": "coldWithoutWinterMeasures",
+   "probability": 0.3,
+   "probabilityModifiers": [
+    {
+     "mitigation": "winter",
+     "set": 0
+    }
+   ],
+   "timeImpactDays": {
+    "min": 5,
+    "max": 10,
+    "unit": "workdays"
+   },
+   "costImpact": {
+    "kind": "pct",
+    "of": "stage",
+    "min": 60,
+    "max": 100
+   },
+   "mitigations": [
+    {
+     "id": "winter"
+    }
+   ],
+   "source": "TODO-patikrinti",
+   "sourceNote": "EN 13670 (5 MPa riba); tikimybė – prielaida"
+  },
+  {
+   "id": "R4",
+   "name_i18n_key": "Medžiagų kainų šuolis",
+   "stagesApplicable": [],
+   "per": "project",
+   "probability": 0.1,
+   "probabilityModifiers": [
+    {
+     "mitigation": "prebuy",
+     "set": 0
+    }
+   ],
+   "timeImpactDays": {
+    "min": 0,
+    "max": 0,
+    "unit": "workdays"
+   },
+   "costImpact": {
+    "kind": "pct",
+    "of": "remainingMaterials",
+    "min": 5,
+    "max": 10
+   },
+   "mitigations": [
+    {
+     "id": "prebuy"
+    }
+   ],
+   "source": "TODO-patikrinti",
+   "sourceNote": "kaimynų indeksai +1,5–6,2 % per metus (dreifas, žr. priceDrift); šuolis – prielaida"
+  },
+  {
+   "id": "R5",
+   "name_i18n_key": "Vėluoja langų tiekėjas",
+   "stagesApplicable": [
+    "K04",
+    "M06"
+   ],
+   "per": "stage",
+   "timing": "beforeStart",
+   "probability": 0.25,
+   "probabilityModifiers": [
+    {
+     "mitigation": "earlyorder",
+     "set": 0.05,
+     "source": "TODO-patikrinti"
+    }
+   ],
+   "timeImpactDays": {
+    "min": 5,
+    "max": 15,
+    "unit": "workdays"
+   },
+   "costImpact": {
+    "kind": "eur",
+    "min": 0,
+    "max": 0
+   },
+   "mitigations": [
+    {
+     "id": "earlyorder"
+    }
+   ],
+   "source": "TODO-patikrinti",
+   "sourceNote": "pristatymo laikas ir tikimybė – prielaida"
+  },
+  {
+   "id": "R6",
+   "name_i18n_key": "Vėluoja ESO prijungimas – reikia generatoriaus",
+   "stagesApplicable": [
+    "K06",
+    "K07",
+    "K08",
+    "K09",
+    "K10",
+    "K11",
+    "K12",
+    "M07",
+    "M08",
+    "M09",
+    "M10",
+    "M11",
+    "M12",
+    "M13"
+   ],
+   "per": "project",
+   "timing": "beforeFinal",
+   "probability": 0.3,
+   "probabilityModifiers": [
+    {
+     "mitigation": "eso",
+     "set": 0.1,
+     "source": "TODO-patikrinti"
+    }
+   ],
+   "timeImpactDays": {
+    "min": 20,
+    "max": 40,
+    "unit": "calendar"
+   },
+   "costImpact": {
+    "kind": "eur",
+    "min": 300,
+    "max": 600
+   },
+   "mitigations": [
+    {
+     "id": "eso"
+    }
+   ],
+   "source": "TODO-patikrinti",
+   "sourceNote": "prielaida"
+  },
+  {
+   "id": "R7",
+   "name_i18n_key": "Nepraėjo sandarumo bandymas (n50 > 0,6)",
+   "stagesApplicable": [
+    "K07",
+    "K12",
+    "M13"
+   ],
+   "per": "finalTest",
+   "probability": 0.15,
+   "probabilityModifiers": [
+    {
+     "mitigation": "n50mid",
+     "set": 0.05
+    }
+   ],
+   "timeImpactDays": {
+    "min": 2,
+    "max": 5,
+    "unit": "workdays"
+   },
+   "costImpact": {
+    "kind": "eur",
+    "min": 300,
+    "max": 800
+   },
+   "mitigations": [
+    {
+     "id": "n50mid"
+    }
+   ],
+   "source": "TODO-patikrinti",
+   "sourceNote": "STR 2.01.02 10 lent. (n50 ≤ 0,6 A++); tikimybė – prielaida"
+  },
+  {
+   "id": "R8",
+   "name_i18n_key": "Meistro klaida (angos, nuolydžiai, sandarinimas)",
+   "stagesApplicable": [
+    "*"
+   ],
+   "per": "stage",
+   "probability": 0.08,
+   "probabilityModifiers": [
+    {
+     "mitigation": "supervisor",
+     "multiply": 0.5
+    }
+   ],
+   "timeImpactDays": {
+    "min": 2,
+    "max": 5,
+    "unit": "workdays"
+   },
+   "costImpact": {
+    "kind": "pct",
+    "of": "stage",
+    "min": 1,
+    "max": 3
+   },
+   "mitigations": [
+    {
+     "id": "supervisor"
+    }
+   ],
+   "source": "TODO-patikrinti",
+   "sourceNote": "prielaida"
+  },
+  {
+   "id": "R9",
+   "name_i18n_key": "Brigada neatvyko arba užimta kitame objekte",
+   "stagesApplicable": [
+    "*"
+   ],
+   "per": "junction",
+   "timing": "beforeStart",
+   "probability": 0.2,
+   "probabilityModifiers": [
+    {
+     "mitigation": "crew",
+     "multiply": 0.5,
+     "source": "TODO-patikrinti"
+    }
+   ],
+   "timeImpactDays": {
+    "min": 3,
+    "max": 10,
+    "unit": "workdays"
+   },
+   "costImpact": {
+    "kind": "eur",
+    "min": 0,
+    "max": 0
+   },
+   "mitigations": [
+    {
+     "id": "crew"
+    }
+   ],
+   "source": "TODO-patikrinti",
+   "sourceNote": "prielaida"
+  },
+  {
+   "id": "R10",
+   "name_i18n_key": "Silpnas gruntas arba gruntinis vanduo",
+   "stagesApplicable": [
+    "K02",
+    "M02"
+   ],
+   "per": "stage",
+   "probability": 0.1,
+   "probabilityModifiers": [
+    {
+     "noMitigation": "geology",
+     "set": 0.25
+    }
+   ],
+   "timeImpactDays": {
+    "min": 3,
+    "max": 8,
+    "unit": "workdays"
+   },
+   "costImpact": {
+    "kind": "pct",
+    "of": "stage",
+    "min": 10,
+    "max": 25
+   },
+   "mitigations": [
+    {
+     "id": "geology"
+    }
+   ],
+   "source": "TODO-patikrinti",
+   "sourceNote": "prielaida"
+  },
+  {
+   "id": "R11",
+   "name_i18n_key": "Statybos inspekcijos patikra rado pažeidimų",
+   "stagesApplicable": [
+    "*"
+   ],
+   "per": "project",
+   "probability": 0.05,
+   "probabilityModifiers": [],
+   "timeImpactDays": {
+    "min": 0,
+    "max": 5,
+    "unit": "workdays"
+   },
+   "costImpact": {
+    "kind": "eur",
+    "min": 0,
+    "max": 0,
+    "note": "galima nuobauda – TODO-patikrinti"
+   },
+   "mitigations": [],
+   "source": "TODO-patikrinti",
+   "sourceNote": "prielaida; žaidėjo pasirinkimas – laikytis projekto"
+  },
+  {
+   "id": "R12",
+   "name_i18n_key": "Vagystė aikštelėje",
+   "stagesApplicable": [
+    "K02",
+    "K03",
+    "K04",
+    "K06",
+    "M02",
+    "M03",
+    "M05",
+    "M06",
+    "M07"
+   ],
+   "per": "project",
+   "probability": 0.05,
+   "probabilityModifiers": [
+    {
+     "mitigation": "fence",
+     "multiply": 0.2,
+     "source": "TODO-patikrinti"
+    }
+   ],
+   "timeImpactDays": {
+    "min": 1,
+    "max": 3,
+    "unit": "workdays"
+   },
+   "costImpact": {
+    "kind": "pct",
+    "of": "stageMaterials",
+    "min": 1,
+    "max": 2
+   },
+   "mitigations": [
+    {
+     "id": "fence"
+    }
+   ],
+   "source": "TODO-patikrinti",
+   "sourceNote": "prielaida"
+  }
+ ],
+ "mitigations": [
+  {
+   "id": "winter",
+   "name_i18n_key": "Žiemos priemonės",
+   "effect_i18n_key": "Šaltomis dienomis šlapieji lauko darbai vyksta (+20 % trukmės), nėra betono užšalimo rizikos",
+   "price": {
+    "kind": "pctStageWhenUsed",
+    "min": 5,
+    "max": 10
+   },
+   "default": false,
+   "source": "TODO-patikrinti"
+  },
+  {
+   "id": "heating",
+   "name_i18n_key": "Laikinas šildymas žiemą",
+   "effect_i18n_key": "Uždarame name vidaus šlapieji darbai ir džiūvimas vyksta ir šaltuoju metu",
+   "price": {
+    "kind": "perHeatDayM2",
+    "value": 0.3
+   },
+   "default": true,
+   "source": "TODO-patikrinti"
+  },
+  {
+   "id": "temproof",
+   "name_i18n_key": "Laikinas stogas (uždanga)",
+   "effect_i18n_key": "Lietus stabdo stogo ir karkaso darbus perpus trumpiau",
+   "price": {
+    "kind": "eur",
+    "value": 300
+   },
+   "default": false,
+   "source": "TODO-patikrinti",
+   "sourceNote": "tyrimo rizikų lentelė R1 (prielaida)"
+  },
+  {
+   "id": "earlyorder",
+   "name_i18n_key": "Langus užsakyti anksčiau (patikimas tiekėjas)",
+   "effect_i18n_key": "Langų vėlavimo tikimybė 25 % → 5 %",
+   "price": {
+    "kind": "pctStage",
+    "stages": [
+     "K04",
+     "M06"
+    ],
+    "value": 5
+   },
+   "default": false,
+   "source": "TODO-patikrinti",
+   "sourceNote": "R5: užsakyti anksčiau / kitas tiekėjas +5 %; tikimybės sumažėjimas – prielaida"
+  },
+  {
+   "id": "prebuy",
+   "name_i18n_key": "Medžiagas įsigyti iš anksto",
+   "effect_i18n_key": "Nėra kainų kilimo ir šuolio; sandėliavimas +1 % medžiagų",
+   "price": {
+    "kind": "pctMaterials",
+    "value": 1
+   },
+   "default": false,
+   "source": "TODO-patikrinti",
+   "sourceNote": "R4 (prielaida)"
+  },
+  {
+   "id": "eso",
+   "name_i18n_key": "Anksti pateikti ESO prašymą",
+   "effect_i18n_key": "Prijungimo vėlavimo tikimybė 30 % → 10 %",
+   "price": {
+    "kind": "eur",
+    "value": 0
+   },
+   "default": false,
+   "source": "TODO-patikrinti"
+  },
+  {
+   "id": "n50mid",
+   "name_i18n_key": "Tarpinis sandarumo bandymas n50",
+   "effect_i18n_key": "Galutinio bandymo nesėkmės tikimybė 15 % → 5 %",
+   "price": {
+    "kind": "pctTotal",
+    "value": 0.5
+   },
+   "default": true,
+   "attachTo": [
+    "K07",
+    "M08"
+   ],
+   "source": "TODO-patikrinti",
+   "sourceNote": "kaina – K07 mokėjimo dalis 0,5 %; R7: tarpinis testas sumažina tikimybę iki 0,05 (prielaida)"
+  },
+  {
+   "id": "supervisor",
+   "name_i18n_key": "Techninis prižiūrėtojas",
+   "effect_i18n_key": "Meistrų klaidų tikimybė perpus mažesnė",
+   "price": {
+    "kind": "pctTotal",
+    "value": 1.5
+   },
+   "default": false,
+   "source": "TODO-patikrinti",
+   "sourceNote": "R8 (prielaida)"
+  },
+  {
+   "id": "crew",
+   "name_i18n_key": "Rezervinė brigada",
+   "effect_i18n_key": "Brigados neatvykimo tikimybė perpus mažesnė",
+   "price": {
+    "kind": "pctLabour",
+    "value": 10
+   },
+   "default": false,
+   "source": "TODO-patikrinti",
+   "sourceNote": "R9 (+10 % darbo – prielaida)"
+  },
+  {
+   "id": "geology",
+   "name_i18n_key": "Geologiniai tyrimai",
+   "effect_i18n_key": "Silpno grunto rizika 25 % → 10 %",
+   "price": {
+    "kind": "estimateLine",
+    "line": "PAR-02"
+   },
+   "default": true,
+   "source": "TODO-patikrinti",
+   "sourceNote": "R10 (prielaida); kaina – sąmatos eilutė PAR-02"
+  },
+  {
+   "id": "fence",
+   "name_i18n_key": "Tvora ir kamera aikštelėje",
+   "effect_i18n_key": "Vagystės tikimybė 5 % → 1 %",
+   "price": {
+    "kind": "eur",
+    "value": 400
+   },
+   "default": false,
+   "source": "TODO-patikrinti",
+   "sourceNote": "R12 (prielaida)"
+  }
+ ]
+};
+})();
