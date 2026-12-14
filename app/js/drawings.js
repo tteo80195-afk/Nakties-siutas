@@ -1907,7 +1907,7 @@
       out.tx(c[0], -c[1] + out.u(1.2), nr, { h: TXT.s, L: 'TEKSTAS', col: '#2340ff', b: true, halo: true });
       if (big) {
         out.tx(c[0], -c[1] - out.u(2), name, { h: TXT.s, L: 'TEKSTAS', b: true, halo: true });
-        out.tx(c[0], -c[1] - out.u(5), area.toFixed(2).replace('.', ',') + ' m²', { h: 1.8, L: 'TEKSTAS', col: '#5d6573', halo: true });
+        out.tx(c[0], -c[1] - out.u(5), (Math.round(area * 100 + 1e-7) / 100).toFixed(2).replace('.', ',') + ' m²' /* TIKSLUMAS: pusė – aukštyn, kaip plotų lentelėje (toFixed: 37,455 → 37,45) */, { h: 1.8, L: 'TEKSTAS', col: '#5d6573', halo: true });
       }
       // vidaus matmenys (stačiakampėms patalpoms)
       if (r.pts.length === 4 && bb.w > 140 && bb.h > 140 && Math.abs(G.absArea(r.pts) - bb.w * bb.h) < 1) {
@@ -2695,7 +2695,7 @@
       out.pl([[c[0] + ux * s1, c[1] + uy * s1], [c[0] + ux * s0 - uy * out.u(1.3), c[1] + uy * s0 + ux * out.u(1.3)], [c[0] + ux * s0 + uy * out.u(1.3), c[1] + uy * s0 - ux * out.u(1.3)]], 'thin', { f: '#111317', L: 'TEKSTAS' });
     });
     const area = N.Core.areas.roomArea(p, r);
-    out.tx(kx0, ky0 - out.u(7), (r.name || 'Patalpa') + ' · ' + area.toFixed(1).replace('.', ',') + ' m²', { h: TXT.m, a: 'start', b: true, L: 'TEKSTAS' });
+    out.tx(kx0, ky0 - out.u(7), (r.name || 'Patalpa') + ' · ' + (Math.round(area * 10 + 1e-7) / 10).toFixed(1).replace('.', ',') + ' m²', { h: TXT.m, a: 'start', b: true, L: 'TEKSTAS' });
     out.tx(kx0, ky0 - out.u(11), 'Schema be mastelio · h = ' + (Hroom / 100).toFixed(2).replace('.', ',') + ' m', { h: 1.8, a: 'start', L: 'TEKSTAS', col: '#5d6573' });
     // sienos dedamos eilėmis, kol telpa į A3 braižymo plotį (schema – pirmos eilės kairėje)
     const limit = out.u(limMm || widthMm || 325) - (bb.w * ks + out.u(24));
