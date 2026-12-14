@@ -1,9 +1,9 @@
 # Testuotojo scenarijai SCN-08 „Mažas namas“ ir SCN-10 „Atšaukimas (50 žingsnių)“
 
-Sugeneruota: 2026-12-14 12:33 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
+Sugeneruota: 2026-12-14 13:08 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
 Veiksmai atliekami tikrais pelės paspaudimais, tempimais ir klaviatūra; N.* naudojama tik būsenai perskaityti ir plano vaizdo masteliui nustatyti (vartotojas tą padarytų ratuku).
 
-**Rezultatas: SCN-10 – NEPAVYKO, SCN-08 – NEPAVYKO.**
+**Rezultatas: SCN-10 – OK, SCN-08 – OK.**
 
 ## SCN-10: 50 mišrių žingsnių → 50 × Ctrl+Z → 50 × Ctrl+Y / Ctrl+Shift+Z
 
@@ -14,15 +14,15 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | Patikra | Rezultatas |
 |---|---|
 | Žingsnių | 50 |
-| Kiekvienas žingsnis – lygiai vienas istorijos įrašas | **ne** |
+| Kiekvienas žingsnis – lygiai vienas istorijos įrašas | taip |
 | Po 50 atšaukimų projektas = pradinis (JSON) | taip |
 | Po 50 pakartojimų projektas = galutinis (JSON) | taip |
-| Atšaukimai, kur JSON / 2D / 3D / sąmata / aukštas nesutapo | 41 iš 50 |
-| Pakartojimai, kur nesutapo | 16 iš 50 |
+| Atšaukimai, kur JSON / 2D / 3D / sąmata / aukštas nesutapo | 0 iš 50 |
+| Pakartojimai, kur nesutapo | 0 iš 50 |
 | „Atšaukti“ neaktyvus po 50 atšaukimų | taip |
 | Garažas sukūrė atskirą stogą tame pačiame žingsnyje, atšaukimas pašalina abu | taip (stogų 0 → 1) |
 | Klaidų konsolėje | 0 |
-| Laikas | 50 žingsnių 119 s, viskas 214 s |
+| Laikas | 50 žingsnių 92 s, viskas 185 s |
 
 | # | Žingsnis | Įrašų istorijoje | Aukštų | Stogų | Sąmata, T |
 |---|---|---|---|---|---|
@@ -59,8 +59,8 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | 31 | Stogas: keturšlaitis | 1 | 2 | 1 | 196 987 |
 | 32 | Stogas: mansardinis | 1 | 2 | 1 | 210 045 |
 | 33 | Stogo nuolydis (→ klavišas) | 1 | 2 | 1 | 210 045 |
-| 34 | Stogo danga – page.waitForSelector: Timeout 10000ms exceeded. | 0 | 2 | 1 | 210 045 |
-| 35 | Fasadas – page.waitForSelector: Timeout 10000ms exceeded. | 0 | 2 | 1 | 210 045 |
+| 34 | Stogo danga | 1 | 2 | 1 | 210 045 |
+| 35 | Fasadas | 1 | 2 | 1 | 210 045 |
 | 36 | Langų rėmų spalva | 1 | 2 | 1 | 210 045 |
 | 37 | Cokolio spalva | 1 | 2 | 1 | 210 045 |
 | 38 | Pamatai (sąrašas) | 1 | 2 | 1 | 215 163 |
@@ -69,7 +69,7 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | 41 | Tvora | 1 | 2 | 1 | 213 997 |
 | 42 | Šiaurės kryptis (→ klavišas) | 1 | 2 | 1 | 213 997 |
 | 43 | Terasa (zona tempiant) | 1 | 2 | 1 | 215 326 |
-| 44 | Grindys svetainėje | 2 | 2 | 1 | 215 392 |
+| 44 | Grindys svetainėje | 1 | 2 | 1 | 215 392 |
 | 45 | Sienų spalva visam aukštui | 1 | 2 | 1 | 215 392 |
 | 46 | Vonios plytelės iki 1,2 m | 1 | 2 | 1 | 214 956 |
 | 47 | + rūsys (pradėti tuščią) | 1 | 3 | 1 | 214 956 |
@@ -77,71 +77,11 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | 49 | Ištrinti 2 aukštą (dialogas „Ištrinti“) | 1 | 1 | 1 | 157 896 |
 | 50 | Kambarys: WC prie garažo | 1 | 1 | 1 | 167 961 |
 
-Nesutapimai:
-
-- atšaukimas 8 („Terasa (zona tempiant)“): {"est":215326,"d3":86,"bb":"-209.00,-0.50,-207.00,223.00,9.96,229.00","lvl":1} ≠ {"est":213997,"d3":85,"bb":"-209.00,-0.50,-207.00,223.00,9.96,229.00","lvl":0}
-- atšaukimas 9 („Šiaurės kryptis (→ klavišas)“): {"est":213997,"d3":85,"bb":"-209.00,-0.50,-207.00,223.00,9.96,229.00","lvl":1} ≠ {"est":213997,"d3":85,"bb":"-209.00,-0.50,-207.00,223.00,9.96,229.00","lvl":0}
-- atšaukimas 10 („Tvora“): {"est":213997,"d3":85,"bb":"-209.00,-0.50,-207.00,223.00,9.96,229.00","lvl":1} ≠ {"est":218952,"d3":87,"bb":"-209.00,-0.55,-207.00,223.00,9.96,229.00","lvl":0}
-- atšaukimas 11 („Sklypo gylis 36 m“): {"est":218952,"d3":87,"bb":"-209.00,-0.55,-207.00,223.00,9.96,229.00","lvl":1} ≠ {"est":215420,"d3":87,"bb":"-209.00,-0.55,-207.00,223.00,9.96,217.00","lvl":0}
-- atšaukimas 12 („Sklypo plotis 32 m“): {"est":215420,"d3":87,"bb":"-209.00,-0.55,-207.00,223.00,9.96,217.00","lvl":1} ≠ {"est":215163,"d3":87,"bb":"-209.00,-0.55,-207.00,221.00,9.96,217.00","lvl":0}
-- atšaukimas 13 („Pamatai (sąrašas)“): {"est":215163,"d3":87,"bb":"-209.00,-0.55,-207.00,221.00,9.96,217.00","lvl":1} ≠ {"est":210045,"d3":87,"bb":"-209.00,-0.55,-207.00,221.00,9.96,217.00","lvl":0}
-- atšaukimas 14 („Cokolio spalva“): {"est":210045,"d3":87,"bb":"-209.00,-0.55,-207.00,221.00,9.96,217.00","lvl":1} ≠ {"est":210045,"d3":87,"bb":"-209.00,-0.55,-207.00,221.00,9.96,217.00","lvl":0}
-- atšaukimas 15 („Langų rėmų spalva“): {"est":210045,"d3":87,"bb":"-209.00,-0.55,-207.00,221.00,9.96,217.00","lvl":1} ≠ {"est":210045,"d3":91,"bb":"-209.00,-0.55,-207.00,221.00,9.96,217.00","lvl":0}
-- atšaukimas 17 („Stogo danga“): {"est":210045,"d3":91,"bb":"-209.00,-0.55,-207.00,221.00,9.96,217.00","lvl":1} ≠ {"est":210045,"d3":91,"bb":"-209.00,-0.55,-207.00,221.00,9.96,217.00","lvl":0}
-- atšaukimas 18 („Stogo nuolydis (→ klavišas)“): {"est":196987,"d3":91,"bb":"-209.00,-0.55,-207.00,221.00,10.68,217.00","lvl":1} ≠ {"est":210045,"d3":91,"bb":"-209.00,-0.55,-207.00,221.00,9.96,217.00","lvl":0}
-- atšaukimas 19 („Stogas: mansardinis“): {"est":201364,"d3":92,"bb":"-209.00,-0.55,-207.00,221.00,11.38,217.00","lvl":1} ≠ {"est":196987,"d3":91,"bb":"-209.00,-0.55,-207.00,221.00,10.68,217.00","lvl":0}
-- atšaukimas 20 („Stogas: keturšlaitis“): {"est":197350,"d3":89,"bb":"-209.00,-0.55,-207.00,221.00,11.38,217.00","lvl":1} ≠ {"est":201364,"d3":92,"bb":"-209.00,-0.55,-207.00,221.00,11.38,217.00","lvl":0}
-- atšaukimas 21 („Laiptai 1 aukšte (koridoriuje)“): {"est":195207,"d3":85,"bb":"-209.00,-0.55,-207.00,221.00,11.38,217.00","lvl":1} ≠ {"est":197350,"d3":89,"bb":"-209.00,-0.55,-207.00,221.00,11.38,217.00","lvl":1}
-- atšaukimas 22 („2 aukšte padalinti patalpą“): {"est":138873,"d3":79,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":195207,"d3":85,"bb":"-209.00,-0.55,-207.00,221.00,11.38,217.00","lvl":1}
-- atšaukimas 23 („+ aukštas (kopijuoti kontūrą)“): {"est":138337,"d3":77,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":138873,"d3":79,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 24 („Garažo vartai“): {"est":121071,"d3":74,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":138337,"d3":77,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 25 („Garažas 4×6 m (automatinis garažo stogas)“): {"est":121066,"d3":74,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":121071,"d3":74,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 26 („Langas – pertempti“): {"est":121047,"d3":74,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":121066,"d3":74,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 27 („Lango plotis 160 cm (skydelyje)“): {"est":120556,"d3":74,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":121047,"d3":74,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 28 („Kopijuoti sofą (Ctrl+D)“): {"est":120567,"d3":74,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":120556,"d3":74,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 29 („Patraukti sieną tarp svetainės ir virtuvės“): {"est":120686,"d3":73,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":120567,"d3":74,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 30 („Kambario tipas: miegamasis → vaikų“): {"est":120686,"d3":73,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":120686,"d3":73,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 31 („Pervadinti svetainę“): {"est":121624,"d3":78,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":120686,"d3":73,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 32 („Ištrinti lovą (Delete)“): {"est":121613,"d3":78,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":121624,"d3":78,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 33 („Pasukti sofą (R)“): {"est":120675,"d3":73,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":121613,"d3":78,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 34 („Baldas: lova“): {"est":120170,"d3":71,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":120675,"d3":73,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 35 („Baldas: sofa“): {"est":119924,"d3":65,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":120170,"d3":71,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 36 („Langas antrame miegamajame (rytai)“): {"est":119441,"d3":59,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":119924,"d3":65,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 37 („Langas miegamajame (vakarai)“): {"est":118988,"d3":53,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":119441,"d3":59,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 38 („Langas virtuvėje“): {"est":118307,"d3":47,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":118988,"d3":53,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 39 („Langas svetainėje (šiaurė)“): {"est":118326,"d3":45,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":118307,"d3":47,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 40 („Durys svetainė–virtuvė“): {"est":118277,"d3":43,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":118326,"d3":45,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 41 („Durys koridorius–vonia“): {"est":118275,"d3":41,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":118277,"d3":43,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 42 („Durys miegamasis–koridorius“): {"est":117625,"d3":36,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":118275,"d3":41,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 43 („Lauko durys koridoriuje“): {"est":117352,"d3":36,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0} ≠ {"est":117625,"d3":36,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 44 („Pertvara svetainėje (2 spustelėjimai, Esc)“): {"est":112703,"d3":33,"bb":"-209.00,-0.55,-207.00,221.00,6.98,217.00","lvl":0} ≠ {"est":117352,"d3":36,"bb":"-209.00,-0.55,-207.00,221.00,6.63,217.00","lvl":0}
-- atšaukimas 45 („Kambarys: antras miegamasis“): {"est":107386,"d3":29,"bb":"-209.00,-0.55,-207.00,221.00,6.98,217.00","lvl":0} ≠ {"est":112703,"d3":33,"bb":"-209.00,-0.55,-207.00,221.00,6.98,217.00","lvl":0}
-- atšaukimas 46 („Kambarys: vonia“): {"est":101904,"d3":26,"bb":"-209.00,-0.55,-207.00,221.00,5.23,217.00","lvl":0} ≠ {"est":107386,"d3":29,"bb":"-209.00,-0.55,-207.00,221.00,6.98,217.00","lvl":0}
-- atšaukimas 47 („Kambarys: koridorius“): {"est":83521,"d3":22,"bb":"-209.00,-0.55,-207.00,221.00,5.23,217.00","lvl":0} ≠ {"est":101904,"d3":26,"bb":"-209.00,-0.55,-207.00,221.00,5.23,217.00","lvl":0}
-- atšaukimas 48 („Kambarys: miegamasis“): {"est":62895,"d3":18,"bb":"-209.00,-0.55,-207.00,221.00,5.23,217.00","lvl":0} ≠ {"est":83521,"d3":22,"bb":"-209.00,-0.55,-207.00,221.00,5.23,217.00","lvl":0}
-- atšaukimas 49 („Kambarys: virtuvė“): {"est":0,"d3":4,"bb":"-209.00,-0.55,-207.00,221.00,1.20,217.00","lvl":0} ≠ {"est":62895,"d3":18,"bb":"-209.00,-0.55,-207.00,221.00,5.23,217.00","lvl":0}
-- pakartojimas 34 („Stogo danga“)
-- pakartojimas 35 („Fasadas“)
-- pakartojimas 36 („Langų rėmų spalva“)
-- pakartojimas 37 („Cokolio spalva“)
-- pakartojimas 38 („Pamatai (sąrašas)“)
-- pakartojimas 39 („Sklypo plotis 32 m“)
-- pakartojimas 40 („Sklypo gylis 36 m“)
-- pakartojimas 41 („Tvora“)
-- pakartojimas 42 („Šiaurės kryptis (→ klavišas)“)
-- pakartojimas 43 („Terasa (zona tempiant)“)
-- pakartojimas 44 („Grindys svetainėje“)
-- pakartojimas 45 („Sienų spalva visam aukštui“)
-- pakartojimas 46 („Vonios plytelės iki 1,2 m“)
-- pakartojimas 47 („+ rūsys (pradėti tuščią)“)
-- pakartojimas 48 („Ištrinti tuščią rūsį (dešinysis pelės klavišas)“)
-- pakartojimas 49 („Ištrinti 2 aukštą (dialogas „Ištrinti“)“)
-
 Ekrano nuotraukos: scn10-galutine.png (po 50 žingsnių), scn10-po-pakartojimu.png (po 50 atšaukimų ir 50 pakartojimų – turi būti tas pats).
 
 ## SCN-08: mažas namas nuo nulio (naujokas)
 
-Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **37 veiksmai**, 48 s.
+Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **37 veiksmai**, 43 s.
 
 | Patalpa | Atspėtas tipas | Reikėjo |
 |---|---|---|
@@ -170,7 +110,7 @@ Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 pa
 | Po A++ patobulinimų sąmata už m² vis dar protinga | OK | 1946 T/m² (+1 822 T) |
 | Galutiniame projekte normų klaidų nėra | OK |  |
 | Visi normų pranešimai turi pavadinimą, paaiškinimą ir patarimą (be undefined/NaN) | OK |  |
-| UI elementai nesidengia (17 būsenos) | **NEPAVYKO** | išorė – stogas: skydelio mygtukai dengiasi: „Betoninės čerpės – grafi“ ir „Plokščias stogas“, skydelio mygtukai dengiasi: „Betoninės čerpės – raudo“ ir „Plokščias stogas“, skydelio mygtukai dengiasi: „Betoninės čerpės – rudos“ ir „Terasa ant stogo“ / planas 1280×720: įrankiai išlenda už plano ribų / tuščias planas 1280×720: įrankiai išlenda už plano ribų |
+| UI elementai nesidengia (17 būsenos) | OK |  |
 | Konsolėje klaidų nėra | OK |  |
 
 Sąmata: 96 375 T, naudingasis plotas 50.5 m², statybinis 64.8 m² → **1 910 T/m²**; po A++ patobulinimų 1 946 T/m². Stogas: gable, 16 190 T.
@@ -194,14 +134,14 @@ UI dengimosi patikra (plūduriuojančios kortelės, plano sluoksnis, 3D, skydeli
 | sąmata | 7 | — |
 | normų skydelis | 7 | — |
 | išorė – sklypas | 10 | — |
-| išorė – stogas | 10 | skydelio mygtukai dengiasi: „Betoninės čerpės – grafi“ ir „Plokščias stogas“; skydelio mygtukai dengiasi: „Betoninės čerpės – raudo“ ir „Plokščias stogas“; skydelio mygtukai dengiasi: „Betoninės čerpės – rudos“ ir „Terasa ant stogo“ |
+| išorė – stogas | 10 | — |
 | apdaila | 9 | — |
 | planas (pabaiga) | 9 | — |
-| planas 1280×720 | 9 | įrankiai išlenda už plano ribų |
+| planas 1280×720 | 9 | — |
 | sąmata 1280×720 | 7 | — |
 | planas 1024×768 | 9 | — |
 | sąmata 1024×768 | 7 | — |
-| tuščias planas 1280×720 | 10 | įrankiai išlenda už plano ribų |
+| tuščias planas 1280×720 | 10 | — |
 | tuščias planas 1024×768 | 10 | — |
 
 Ekrano nuotraukos: scn08-1-normos-kambarys.png, scn08-2-langai.png, scn08-3-samata.png, scn08-4-normos.png, scn08-5-planas.png, scn08-6-1280.png, scn08-7-tuscias-1280.png.
