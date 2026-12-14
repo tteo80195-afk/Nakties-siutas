@@ -1201,10 +1201,11 @@
     estimatePhoto(kind, o) {
       const P = N.View3D.perf()[kind], rm = this._rasterMs || this.benchRaster();
       // kalibravimas iš šio kompiuterio matavimų (SwiftShader, seimos-100): pikselių·mėginių/s × rastro ms ir paruošimo ms / rastro ms
-      const K = { pt: { k: 2.0e7, prep: 160 }, fast: { k: 6.0e8, prep: 6 } }[kind];
+      const K = { pt: { k: 4.7e6, prep: 22 }, fast: { k: 4.3e7, prep: 2 } }[kind];
       const sc = P && P.raster ? rm / P.raster : 1;
       const pxps = P ? P.pxps / sc : K.k / rm;
-      const prep = (P && P.prepMs != null ? P.prepMs * sc : K.prep * rm) / 1000;
+      // paruošimas (BVH, scena) daugiausia CPU darbas – bent ~3 s spindulių sekimui
+      const prep = (P && P.prepMs != null ? P.prepMs * sc : Math.max(kind === 'pt' ? 3000 : 300, K.prep * rm)) / 1000;
       const n = kind === 'pt' ? o.spp : o.frames;
       let t = (n * o.w * o.h) / pxps;
       if (kind === 'pt' && o.budget) t = Math.min(t, Math.max(o.budget, Math.min(3 * o.budget, ((o.minS || 0) * o.w * o.h) / pxps)));

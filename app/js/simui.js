@@ -16,18 +16,24 @@
   ['panelBuild', 'simStart', 'simInfo', 'tick', 'simEvents_', 'simPatch', 'applyStage'].forEach((k) => { orig[k] = A[k]; });
   const on = () => !!(N.SCHEDULE_DATA && S.prepare);
   const isM2 = (sim) => !!(sim && sim.model === 2);
-  const PRL = () => `<span class="prl" title="${esc(t('Šaltinis: TODO-patikrinti – skaičius be patikimo šaltinio'))}">${esc(t('prielaida'))}</span>`;
+  // prielaidos žymė: duomenyse ir kode – „TODO-patikrinti“, sąsajoje – draugiškas tekstas su šaltinio pastaba
+  const cleanNote = (x) => String(x || '').replace(/\s*[–-]?\s*TODO(-patikrinti)?/g, '').replace(/\(\s*\)/g, '').replace(/\s+([;,.)])/g, '$1').trim();
+  const noteOf = (src, srcNote) => [cleanNote(srcNote), S.isTodo(src) ? '' : cleanNote(src)].filter(Boolean).join('; ');
+  const PRL = (note) => `<span class="prl" title="${esc(t('Prielaida – tikslinama.') + (note ? ' ' + note : ''))}">${esc(t('prielaida – tikslinama'))}</span>`;
+  const FIELD = { durationWorkdays: 'trukmė', paymentShare: 'mokėjimo dalis', waitAfterDays: 'laukimas po etapo', seasonRule: 'sezono taisyklė' };
+  const fieldsNote = (a) => t('Dar be patikimo šaltinio:') + ' ' + a.map((f) => t(FIELD[f] || f)).join(', ') + '.';
 
   /* ---------- Nustatymai (priemonės, lyginamasis sluoksnis) – saugomi naršyklėje pagal projektą ---------- */
   A.simOpts = function () {
     const id = this.p && this.p.id;
     if (!this._simOpts || this._simOpts.id !== id) {
       const saved = (N.LS && N.LS.get('nk-simopts-' + id)) || {};
-      this._simOpts = { id, mit: saved.mit || {}, screedCm: saved.screedCm != null ? saved.screedCm : null };
+      this._simOpts = { id, mit: saved.mit || {}, screedCm: saved.screedCm != null ? saved.screedCm : null, simMon: saved.simMon || 0 };
+      this.simMon = this._simOpts.simMon; // statybų pradžios mėnuo – tas pats sąmatoje, PDF, Excel ir simuliacijoje
     }
     return this._simOpts;
   };
-  A.simOptsSave = function () { const o = this.simOpts(); if (N.LS) N.LS.set('nk-simopts-' + o.id, { mit: o.mit, screedCm: o.screedCm }); };
+  A.simOptsSave = function () { const o = this.simOpts(); o.simMon = this.simMon || 0; if (N.LS) N.LS.set('nk-simopts-' + o.id, { mit: o.mit, screedCm: o.screedCm, simMon: o.simMon }); };
   const optArgs = (o) => ({ mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm });
 
   // grafikas ir Monte Karlo pagal projektą, pradžią ir nustatymus (talpykla – kad perpiešiant nekartotume)
@@ -41,6 +47,38 @@
     const mc = S.monteCarlo(ctx, start, 500, 1 + (Math.floor(start / 864e5) % 9973));
     this._simModel = { key, ctx, plan, mc };
     return this._simModel;
+  };
+
+  /* ---------- Vienas trukmės šaltinis: Monte Karlo P50 / P90 ----------
+     Sąmatos skydelis, PDF viršeliai (pdf-client.js, export.js), Excel ir „Statybos“ skydelis rodo tą pačią reikšmę:
+     N.buildForecast(p, est) – projekto pradžios mėnuo ir pasirinktos priemonės (A.simOpts). */
+  function forecastOf(M) {
+    const st = M.plan.startDate, mc = M.mc;
+    const mon = (d) => (d - st) / 864e5 / 30.44;
+    return { start: st, p50: mc.p50, p90: mc.p90, wd50: mc.p50.wd, wd90: mc.p90.wd, m50: mon(mc.p50.date), m90: mon(mc.p90.date), cost50: mc.p50.cost, cost90: mc.p90.cost, system: M.ctx.system };
+  }
+  A.simForecast = function () { this.simOpts(); return forecastOf(this.simModel(this.simStartDate())); };
+  N.buildForecast = (p, est) => {
+    try {
+      if (!on()) return null;
+      if (A.p && (!p || p === A.p)) return A.simForecast();
+      // kitas projektas (pvz. variantas): tie patys pradžios mėnuo ir priemonės
+      const o = A.p ? A.simOpts() : { mit: {}, screedCm: null };
+      const start = A.simStartDate ? A.simStartDate() : new Date(new Date().setHours(0, 0, 0, 0)).getTime();
+      est = est || N.estimate(p);
+      const ctx = S.prepare(p, est, optArgs(o));
+      const plan = S.simulate(p, est, start, { ctx, events: false });
+      return forecastOf({ plan, ctx, mc: S.monteCarlo(ctx, start, 500, 1 + (Math.floor(start / 864e5) % 9973)) });
+    } catch (e) { console.warn(e); return null; }
+  };
+  N.fmtMonths = (m) => N.fmtN(Math.max(0.5, Math.round(m * 10) / 10), 1);
+  /** „≈ 12,4 mėn.“ ir pilnas „≈ 12,4 mėn. (P50), iki 13,5 mėn. (P90)“ */
+  N.durText = (f, full) => (full ? t('≈ {a} mėn. (P50), iki {b} mėn. (P90)', { a: N.fmtMonths(f.m50), b: N.fmtMonths(f.m90) }) : t('≈ {a} mėn.', { a: N.fmtMonths(f.m50) }));
+  /** Sąmatos skydelio KPI langelis (app.js panelCost). */
+  N.durationKPI = (app) => {
+    const f = N.buildForecast(app.p);
+    if (!f) return null;
+    return `<div class="kpi-dur" title="${esc(t('Tikimybinė prognozė (500 scenarijų): pradžia {d}; P50 – pusė scenarijų baigiasi anksčiau, P90 – 9 iš 10.', { d: fmtD(f.start) }))}"><b>${N.durText(f)}</b><span>${t('statybos trukmė (P50), P90 – {b} mėn.', { b: N.fmtMonths(f.m90) })}</span></div>`;
   };
 
   /* ---------- Skydelis ---------- */
@@ -77,21 +115,22 @@
       const lab = k === 0 ? t('Dabar') : S.MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? ' ' + String(d.getFullYear()).slice(2) : '');
       return `<button class="btn sm${(app.simMon || 0) === k ? ' pri' : ''}" data-simmon="${k}">${lab}</button>`;
     }).join('');
-    const months = ((end - start) / 864e5 / 30.4).toLocaleString(N.LOCALE, { maximumFractionDigits: 1 });
+    if ((app.simMon || 0) !== (o.simMon || 0)) app.simOptsSave();
+    const F = forecastOf(M);
     const sysName = ctx.system === 'frame' ? t('Karkasinis namas') : t('Mūrinis namas');
     const st = plan.stages;
     const waits = st.filter((s) => s.idle > 2);
     const cold = st.filter((s) => s.cold > 0);
     let h = `<div><h2>${t('Statybų simuliacija')}</h2><h3>${t('Pastatykite savo namą')}</h3><p class="mu">${t('Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.')}</p></div>
-      <div class="kpi"><div class="hi"><b>${T(plan.cost)}</b><span>${t('visa kaina')}</span></div><div><b>${Math.round(plan.total)} ${t('d. d.')}</b><span>${t('{m} mėn. kalendoriuje', { m: months })}</span></div><div><b>${T(app.wallet.balance)}</b><span>${t('jūsų tereriai')}</span></div><div><b>${st.length}</b><span>${t('etapai')}</span></div></div>
+      <div class="kpi"><div class="hi"><b>${T(plan.cost)}</b><span>${t('visa kaina')}</span></div><div class="kpi-dur"><b>${N.durText(F)}</b><span>${t('statybos trukmė (P50), P90 – {b} mėn.', { b: N.fmtMonths(F.m90) })}</span></div><div><b>${T(app.wallet.balance)}</b><span>${t('jūsų tereriai')}</span></div><div><b>${st.length}</b><span>${t('etapai')}</span></div></div>
       <div class="f"><span>${t('Statybų pradžia')}</span><div class="chips">${chips}</div></div>
-      <p class="mu">${t('Pradžia {a} → pabaiga apie {b}', { a: fmtD(start), b: fmtD(end) })}</p>
+      <p class="mu simend">${t('Pradžia {a} → pabaiga apie {b} (P50; P90 – {c})', { a: fmtD(start), b: fmtD(mc.p50.date), c: fmtD(mc.p90.date) })}</p>
       <div class="simmc" data-mc-ms="${mc.ms.toFixed(1)}">
         <div><span>P50</span><b class="mc-p50">${fmtM(mc.p50.date)}</b><em>${T(mc.p50.cost)}</em></div>
         <div><span>P90</span><b class="mc-p90">${fmtM(mc.p90.date)}</b><em>${T(mc.p90.cost)}</em></div>
         <p>${t('Tikimybinė prognozė: {n} scenarijų su atsitiktinėmis trukmėmis (PERT), oru (±3 °C) ir rizikomis R1–R12. P50 – pusė scenarijų baigiasi anksčiau, P90 – 9 iš 10.', { n: mc.n })} <span class="mu">${t('Skaičiuota {ms} ms.', { ms: Math.round(mc.ms) })}</span></p>
       </div>
-      <p class="mu">${esc(sysName)} · ${N.fmtN(ctx.area, 0)} m² · ${t('trukmės × {k} pagal plotą', { k: N.fmtN(ctx.scale, 2) })} ${PRL()}. ${t('Konstrukciją keisite skiltyje „Išorė“ (išorinės sienos).')}</p>`;
+      <p class="mu">${esc(sysName)} · ${N.fmtN(ctx.area, 0)} m² · ${t('trukmės × {k} pagal plotą', { k: N.fmtN(ctx.scale, 2) })} ${PRL(t('Trukmės dauginamos iš (plotas / 130)^0,8.'))}. ${t('Konstrukciją keisite skiltyje „Išorė“ (išorinės sienos).')}</p>`;
     if (waits.length) h += `<div class="warn">${t('Šalta šlapiesiems darbams (dienos vidurkis < +5 °C): laukia')} ${waits.map((s) => `${esc(t(s.name))} (${s.idle} ${t('d.')})`).join(', ')}. ${t('Įjunkite žiemos priemones arba pradėkite pavasarį.')}</div>`;
     if (cold.length) h += `<div class="note">${t('Žiemos priemonės:')} ${cold.map((s) => esc(t(s.name))).join(', ')} – +${T(plan.winterCost)}, ${t('šaltomis dienomis darbai trunka 20 % ilgiau.')}</div>`;
     if (plan.heatDays) h += `<div class="note">${t('Laikinas šildymas:')} ${plan.heatDays} ${t('d.')} – ${T(plan.heatCost)}. ${t('Vidaus šlapieji darbai žiemą – tik uždarame ir šildomame name.')}</div>`;
@@ -99,27 +138,27 @@
     // priemonės
     h += `<h3>${t('Rizikų mažinimas')}</h3><div class="mitl">` + D.mitigations.map((m) => {
       const v = ctx.mit[m.id];
-      return `<label class="smit"><input type="checkbox" data-simmit="${m.id}" ${v ? 'checked' : ''}><span><b>${esc(t(m.name_i18n_key))}</b> <em>${mitPrice(m, ctx, plan)}</em>${mitTodo(m) ? ' ' + PRL() : ''}<small>${esc(t(m.effect_i18n_key))}</small></span></label>`;
+      return `<label class="smit"><input type="checkbox" data-simmit="${m.id}" ${v ? 'checked' : ''}><span><b>${esc(t(m.name_i18n_key))}</b> <em>${mitPrice(m, ctx, plan)}</em>${mitTodo(m) ? ' ' + PRL(noteOf(m.source, m.sourceNote)) : ''}<small>${esc(t(m.effect_i18n_key))}</small></span></label>`;
     }).join('') + '</div>';
     // lyginamasis sluoksnis
     const cm = ctx.screedCm;
     h += `<div class="f"><span>${t('Grindų lyginamasis sluoksnis')}</span><div class="chips">${[0, 4, 5, 6, 8].map((v) => `<button class="btn sm${cm === v ? ' pri' : ''}" data-simscreed="${v}">${v ? v + ' cm' : t('nėra')}</button>`).join('')}</div></div>`;
     const qs = ctx.mit.quickscreed && cm > 0;
-    h += `<p class="mu">${cm > 0 ? t('Džiūsta ~{w} sav. (1 sav./cm iki 4 cm, storesnis – dvigubai), kol drėgmė ≤ 2,0 % CM.', { w: N.fmtN(S.screedDays(cm, D) / 7, 0) }) : t('Be lyginamojo sluoksnio (pvz. medinės grindys ant polių).')}${qs ? ' ' + t('Su greitai džiūstančiu mišiniu – ~{w} sav.', { w: N.fmtN(Math.min(S.screedDays(cm, D), (D.mitigations.find((m) => m.id === 'quickscreed').dryDays || {}).value || 14) / 7, 0) }) : ''}${o.screedCm == null || qs ? ' ' + PRL() : ''}</p>`;
+    h += `<p class="mu">${cm > 0 ? t('Džiūsta ~{w} sav. (1 sav./cm iki 4 cm, storesnis – dvigubai), kol drėgmė ≤ 2,0 % CM.', { w: N.fmtN(S.screedDays(cm, D) / 7, 0) }) : t('Be lyginamojo sluoksnio (pvz. medinės grindys ant polių).')}${qs ? ' ' + t('Su greitai džiūstančiu mišiniu – ~{w} sav.', { w: N.fmtN(Math.min(S.screedDays(cm, D), (D.mitigations.find((m) => m.id === 'quickscreed').dryDays || {}).value || 14) / 7, 0) }) : ''}${o.screedCm == null || qs ? ' ' + PRL(qs ? t('Greitai džiūstančio mišinio kaina ir džiūvimo laikas – įvertinti.') : t('Numatytasis storis – 5 cm.')) : ''}</p>`;
 
-    h += `<h3>${t('Grafikas')}</h3>${S.gantt(plan, null)}<p class="mu glg"><span><i class="lg-b"></i>${t('darbai')}</span> <span><i class="lg-i"></i>${t('laukia (šalta, brigada, tiekėjas)')}</span> <span><i class="lg-q"></i>${t('kietėja, džiūsta')}</span> <span><i class="lg-w"></i>${t('žiema')}</span></p>`;
+    h += `<h3>${t('Grafikas')}</h3><p class="mu">${t('Tikėtinas scenarijus be netikėtumų (baigiasi {d}); su rizikomis – P50 aukščiau.', { d: fmtD(end) })}</p>${S.gantt(plan, null)}<p class="mu glg"><span><i class="lg-b"></i>${t('darbai')}</span> <span><i class="lg-i"></i>${t('laukia (šalta, brigada, tiekėjas)')}</span> <span><i class="lg-q"></i>${t('kietėja, džiūsta')}</span> <span><i class="lg-w"></i>${t('žiema')}</span></p>`;
     h += `<h3>${t('Mokėjimai pagal mėnesius')}</h3>${cf.svg}<p class="mu">${t('Daugiausia teks mokėti {m} – {v}.', { m: cf.maxLabel, v: T(cf.max) })}</p>`;
 
     // etapai ir rizikos
-    h += `<details class="simd"><summary>${t('Etapai, kainos ir šaltiniai')}</summary><div class="lines">${st.map((s) => `<div><span>${esc(s.key)} ${esc(t(s.name))}${s.assumption && s.assumption.length ? ' ' + PRL() : ''}</span><b>${T(s.cost)}</b><small>${N.fmtN(s.work, 1)} ${t('d. d. darbo')}${s.notInEst ? ' · ' + t('ne sąmatoje') : ''}${s.extra ? ' · ' + t('priedai') + ' ' + T(s.extra) : ''}</small></div>`).join('')}</div>
+    h += `<details class="simd"><summary>${t('Etapai, kainos ir šaltiniai')}</summary><div class="lines">${st.map((s) => `<div><span>${esc(s.key)} ${esc(t(s.name))}${s.assumption && s.assumption.length ? ' ' + PRL(fieldsNote(s.assumption)) : ''}</span><b>${T(s.cost)}</b><small>${N.fmtN(s.work, 1)} ${t('d. d. darbo')}${s.notInEst ? ' · ' + t('ne sąmatoje') : ''}${s.extra ? ' · ' + t('priedai') + ' ' + T(s.extra) : ''}</small></div>`).join('')}</div>
       <p class="mu">${t('Kaina: sąmatos etapai padalyti statybos etapams (lyginamasis sluoksnis – pagal grindų pagrindo eilutes, likutis – pagal mokėjimo dalis). Sertifikatai, priemonės, žiemos darbai ir kainų kilimas – papildomai.')}</p></details>`;
     h += `<details class="simd"><summary>${t('Rizikos R1–R12')}</summary><div class="lines">${D.risks.map((r) => {
       const ti = r.timeImpactDays || {}, ci = r.costImpact || {};
       const pr = r.per === 'deterministic' ? t('pagal kalendorių') : Math.round(S.prob(ctx, r) * 100) + ' %';
       const time = ti.min != null ? `+${ti.min}–${ti.max} ${ti.unit === 'calendar' ? t('d.') : t('d. d.')}` : t('laukti, kol šilta');
       const cost = ci.max ? (ci.kind === 'pct' ? `+${ci.min}–${ci.max} %` : `+${T(ci.min)}–${T(ci.max)}`) : '';
-      return `<div><span>${esc(r.id)} ${esc(t(r.name_i18n_key))}${S.isTodo(r.source) ? ' ' + PRL() : ''}</span><b>${pr}</b><small>${time}${cost ? ' · ' + cost : ''}</small></div>`;
-    }).join('')}</div><p class="mu">${t('Duomenys: data/schedule/lt-vienbutis.json, tikrinta {d}. Pilka žymė „prielaida“ – skaičius be patikimo šaltinio (TODO-patikrinti).', { d: D.checkedAt })}</p></details>`;
+      return `<div><span>${esc(r.id)} ${esc(t(r.name_i18n_key))}${S.isTodo(r.source) ? ' ' + PRL(noteOf(r.source, r.sourceNote)) : ''}</span><b>${pr}</b><small>${time}${cost ? ' · ' + cost : ''}</small></div>`;
+    }).join('')}</div><p class="mu">${t('Duomenys: data/schedule/lt-vienbutis.json, tikrinta {d}. Pilka žymė „prielaida – tikslinama“ – skaičius dar be patikimo šaltinio; užvedę pelę matysite paaiškinimą.', { d: D.checkedAt })}</p></details>`;
 
     h += `<label class="f"><span><input type="checkbox" id="f-simev" ${app.simEvents !== false ? 'checked' : ''}> ${t('Su netikėtumais (lietus, vėluojantys tiekėjai, kainų pokyčiai)')}</span></label>
       <div class="row"><button class="btn acc w" data-act="simstart">${t('Pradėti statybas')}</button></div>

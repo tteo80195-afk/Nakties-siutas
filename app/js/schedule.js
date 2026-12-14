@@ -550,14 +550,15 @@
   /** Programos simuliacijai: vienas scenarijus (su rizikomis, jei events) → sim objektas (darbo dienomis). */
   function simulate(p, est, startMs, opts = {}) {
     const ctx = opts.ctx || prepare(p, est, opts);
-    const seed = hash((opts.seed || '') + ':' + startMs + ':' + JSON.stringify(ctx.mit) + ctx.screedCm);
+    // tie patys orai ir įvykiai nepriklausomai nuo priemonių (bendri atsitiktiniai skaičiai) – galima perplanuoti statybų eigoje
+    const seed = hash((opts.seed || '') + ':' + startMs);
     const ev = opts.events !== false;
     const x = run(ctx, startMs, { r: rng(seed), risks: ev, noise: ev, sample: false, detail: true });
     const wd = (c) => x.cal.wd[Math.min(H, Math.max(0, c))];
     const stages = x.stages.map((s, i) => ({
       key: s.id, name: s.name, est: s.est, view: s.view, ord: i,
       ready: wd(s.ready), start: wd(s.start), end: Math.max(wd(s.finish), wd(s.start) + 0.5), release: wd(s.release),
-      work: +s.work.toFixed(1), cost: Math.round(s.cost), extra: Math.round(s.extra), cold: s.cold, heat: s.heat, idle: s.idle,
+      work: +s.work.toFixed(1), cost: Math.round(s.cost), extra: Math.round(s.extra), cold: s.cold, heat: s.heat, idle: s.idle, rule: s.rule, waitKind: (ctx.stages[i].wait || {}).kind || null,
       winter: s.cold > 0 || s.heat > 0, notInEst: s.notInEst, assumption: s.assumption,
     }));
     stages.forEach((s) => { s.days = +(s.end - s.start).toFixed(1); s.base = s.days; });

@@ -261,10 +261,14 @@
     try { E = N.Norms ? (N.Norms.cached && N.Norms.cached.energy ? N.Norms.cached.energy(p) : N.Norms.energy(p)) : null; } catch (e) { E = null; }
     const days = est.stages.reduce((s, x) => s + x.days, 0);
     const months = Math.max(1, Math.round(days / 21));
+    // trukmė – vienas šaltinis su sąmata ir „Statybos“ skiltimi: Monte Karlo P50 / P90 (simui.js N.buildForecast)
+    const fc = N.buildForecast ? N.buildForecast(p, est) : null;
+    const durShort = fc ? N.durText(fc) : '≈ ' + months + ' mėn.';
+    const durFull = fc ? N.durText(fc, true) + ', pradžia ' + new Date(fc.start).toLocaleDateString(N.LOCALE) : days + ' darbo d. (≈ ' + months + ' mėn.)';
     const kpis = [
       ['Naudingasis plotas', N.fmtN(A ? A.naud : est.net, 1) + ' m²'],
       [offer === 'cost' ? 'Savikaina' : 'Statybų kaina', N.fmtT(cp(est.total))],
-      ['Trukmė', '≈ ' + months + ' mėn.'],
+      ['Trukmė', durShort],
       ['Energinė klasė', E && E.cls ? E.cls : '–'],
     ];
     const kw = (W - 2 * M - 120 * K) / 4;
@@ -290,7 +294,7 @@
       y += 4 * K; head('Objektas');
       line(pname, true);
       line('Naudingasis plotas ' + N.fmtN(A ? A.naud : est.net, 1) + ' m², ' + (N.groundLevels(p).length > 1 ? N.groundLevels(p).length + ' aukštai' : '1 aukštas'));
-      line('Statybos trukmė ' + days + ' darbo d. (≈ ' + months + ' mėn.)');
+      line('Statybos trukmė ' + durFull);
       y += 4 * K;
       // galiojimas / antkainis
       doc.setFillColor(234, 238, 255); doc.rect(lx, y - 1 * K, lw, 12 * FK, 'F');
@@ -383,7 +387,7 @@
         [offer === 'cost' ? 'Savikaina' : 'Statybų kaina', N.fmtT(cp(est.total))],
         ...(offer === 'cost' ? [['Kaina užsakovui', N.fmtT(pro.client(est.total))]] : []),
         ['1 m² kaina', N.fmtT(cp(est.total) / Math.max(1, A ? A.naud : est.net))],
-        ['Statybos trukmė', days + ' darbo d. (≈ ' + months + ' mėn.)'],
+        ['Statybos trukmė', durFull],
       ];
       let y = 34 * K;
       const x0 = M, x1 = M + 125 * K;
@@ -691,7 +695,7 @@
         y += 2;
       });
       doc.setDrawColor(...INK); doc.setLineWidth(0.4); doc.line(M, y - 5.5 * FK, W - M, y - 5.5 * FK);
-      row(offer === 'client' ? 'Iš viso (su PVM)' : 'Iš viso', N.fmtT(cp(est.total)), days + ' d. d.', true);
+      row(offer === 'client' ? 'Iš viso (su PVM)' : 'Iš viso', N.fmtT(cp(est.total)), durShort, true);
     }
 
     /* 9–10. Kitų modulių lapai (A4 dydžio, standartinis jų išdėstymas) */

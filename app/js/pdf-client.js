@@ -345,7 +345,8 @@
     const pn = [
       t('Skaičiuota {v} € ±10 %', { v: N.fmtN(rnd(total), 0) }) + (pro ? ', ' + t('su PVM') : ''),
       t('≈ {k} €/m² naudingojo ploto', { k: N.fmtN(Math.round(total / Math.max(1, naud) / 10) * 10, 0) }),
-      t('Trukmė ≈ {m} mėn.', { m: Math.max(1, Math.round(est.stages.reduce((s, x) => s + x.days, 0) / 21)) }),
+      // trukmė – tas pats šaltinis kaip sąmatoje ir „Statybos“ skiltyje (Monte Karlo P50 / P90, simui.js)
+      ((fc) => (fc ? t('Trukmė {d}', { d: N.durText(fc, true) }) : t('Trukmė ≈ {m} mėn.', { m: Math.max(1, Math.round(est.stages.reduce((s, x) => s + x.days, 0) / 21)) })))(N.buildForecast && N.buildForecast(p, est)),
     ];
     pn.forEach((s, i) => T(s, bx + 7 * K, by + 48 * K + i * 6 * FK));
     setF(8, false, MUT);
