@@ -43,6 +43,8 @@
         note('walls[' + i + '] be id → „' + id + '“');
       });
     }
+    // V2-E8 kablys (agentas S4): aplinkos objektai p.site.objects iš v1 tvoros, lauko zonų ir lauko daiktų (core/site.js)
+    if (Core.site && Core.site.migrate) Core.site.migrate(p, note);
     if (!isObj(p.wallProps)) { if (p.wallProps != null) note('wallProps nebuvo objektas – išvalyta'); p.wallProps = {}; }
     const V = Core.SCHEMA || 2;
     if (p.schema !== V) { note('schema ' + (p.schema == null ? '1' : p.schema) + ' → ' + V); p.schema = V; }

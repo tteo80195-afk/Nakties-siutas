@@ -475,6 +475,7 @@
       if (!c.price) return;
       // įrenginys jau įskaičiuotas inžinerinių sistemų eilutėje (rekuperatorius, šilumos siurblys) – nedubliuojame
       if ((it.cat === 'recup' && U.recup) || (it.cat === 'heatpump-in' && (!U.heat || U.heat === 'INZ-02' || U.heat === 'INZ-31'))) return;
+      if (c.outdoor) return; // V2-E8: lauko daiktai – aplinkos objektai (core/site.js), eilutės pridedamos skyriuje „Aplinka“
       // ARCHITEKTURA-v2 E1: viena daikto kaina – eilutės iš N.Core.itemLines (core/takeoff-items.js; tą pačią sumą rodo katalogo kortelė ir virtuvė)
       N.Core.itemLines(p, it).forEach((l) => add(l.stage, l.id, l.qty, { mult: l.mult, name: l.name, level: l.level, unit: l.unit, b: l.b }));
     });
@@ -509,21 +510,8 @@
       if (U.solar > 0) add('mep', 'ELE-06', U.solar, { b: { f: `pasirinkta saulės elektrinės galia ${U.solar} kW (Išorė → Inžinerija)`, el: [{ k: 'roof' }] } });
     }
 
-    /* Aplinka */
-    p.rooms.filter((r) => N.isOutdoor(r)).forEach((r) => {
-      const T = N.ROOM_TYPES[r.type];
-      const m = N.MAT[r.floor || T.floor];
-      if (!m || !m.price) return;
-      const a = G.absArea(r.pts) / 1e4;
-      add('landscape', m.price, +a.toFixed(1), { mult: m.mult, name: (r.name || T.name) + ': ' + m.short.toLowerCase(), level: r.level, b: B(`${r.name || T.name}: plotas ${nf(a)} m²`, [{ k: 'room', id: r.id }]) });
-    });
-    const fence = N.FENCES[p.site && p.site.fence];
-    if (fence && fence.price && totalGross > 0) {
-      const len = (2 * (p.site.w + p.site.d)) / 100 - 4;
-      add('landscape', fence.price, +len.toFixed(1), { mult: fence.mult || 1, name: fence.name, b: B(`sklypo perimetras 2 × (${nf(p.site.w / 100)} + ${nf(p.site.d / 100)}) m − 4 m vartams`, [{ k: 'site' }]) });
-      if (fence.style !== 'hedge') add('landscape', 'APL-02', 1);
-    }
-    if (totalGross > 0) add('landscape', 'APL-05', +Math.max(0, (p.site.w * p.site.d) / 1e4 - foot0 - outdoorArea(p)).toFixed(0), { name: 'Likusio sklypo veja', b: B(`sklypo plotas ${nf((p.site.w * p.site.d) / 1e4, 1)} m² − pirmo aukšto plotas iki sienų ašių ${nf(foot0, 1)} m² − kietosios dangos ${nf(outdoorArea(p), 1)} m²`, [{ k: 'site' }]) });
+    /* Aplinka – V2-E8: visi aplinkos objektai (tvora, lauko zonos, lauko daiktai, likusi veja, laisvi objektai) ir jų kiekiai – core/site.js */
+    N.Core.site.derive(p, { foot0, built: totalGross > 0 }).lines.forEach((l) => add('landscape', l.code, l.qty, { mult: l.mult, name: l.name, level: l.level, unit: l.unit, b: B(l.basis, l.el) }));
 
     /* Sumos ir etapai */
     const total = lines.reduce((s, l) => s + l.t, 0);
@@ -549,10 +537,6 @@
     const gross = N.Core.areas(p).build;
     return { lines, total, totalM, totalD, hours, stages, gross, net: netArea, heated, garage: garageArea, estShare: total ? est / total : 1 };
   };
-
-  function outdoorArea(p) {
-    return p.rooms.filter((r) => N.isOutdoor(r)).reduce((s, r) => s + G.absArea(r.pts) / 1e4, 0);
-  }
 
   /** Simuliacijos etapų raktai 3D vaizdui. */
   N.stageKeys = (p, stageKey) => {

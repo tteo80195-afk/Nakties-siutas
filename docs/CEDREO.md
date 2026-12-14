@@ -341,3 +341,12 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
   - S1 (T34): sijos ir kolonos `p.supports` absoliučiomis koordinatėmis, `core/structure.js`;
   - S4: kortelės kaina per `N.Core.itemQuote`.
 - E3 (schema v2, stabilūs sienų raktai, sluoksnių rinkiniai) – naujas agentas E3 lygiagrečiai.
+
+### 10:30 – E0–E3 invariantai (iš radinių T42–T75)
+Kainų pokalbis per ChatGPT rado T42–T75 (dar tikrinama, ar tikri). Pavojingiausi tapo E0–E3 invariantais, kiekvienas su testu:
+- **Joks elementas be kainos nedingsta tyliai** – trūkstant kainos eilutė lieka su kiekiu ir žyma „Trūksta kainos“ (S2, E1).
+- **Vienas kiekis plane ir sąmatoje:**
+  - poliai sąmatoje 19, plane 16 → viena išdėstymo funkcija (S5);
+  - laikančios vidinės sienos nebeįkainojamos kaip gipso pertvaros (S5).
+- **Normos turi 3 būsenas** – atitinka, neatitinka, nepatikrinta (su priežastimi); nepatikrinta niekada nerodoma kaip „Atitinka“. Antro aukšto miegamasis be langų nebepraeina evakuacinio lango patikros (naujas agentas N1).
+- Aplinkos modulis (S4, E8) pagal ARCHITEKTURA-v2 B modulį naudoja kainų lentelės lapą „Aplinka“ (38 eilutės).

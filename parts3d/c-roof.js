@@ -873,7 +873,8 @@
     // vartų vieta
     let gate = null;
     const drv = p.rooms.find((r) => r.type === 'driveway');
-    if (drv) gate = G.centroid(drv.pts);
+    if (N.Core && N.Core.site) gate = N.Core.site.gatePoint(p); // V2-E8: ta pati vartų vieta kaip sąmatos tvoros stulpams (core/site.js)
+    else if (drv) gate = G.centroid(drv.pts);
     else {
       const g0 = N.levelGeom(p, 0);
       const ed = g0.openings.find((at) => at.wall && at.o.kind === 'door' && N.DOOR_TYPES[at.o.cat] && N.DOOR_TYPES[at.o.cat].ext);

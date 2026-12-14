@@ -1,6 +1,6 @@
 # Statybos leidimo paketas (ZIP) – SCN-05
 
-Sugeneruota: 2026-12-14 10:12 · `node tests/leidimo-zip.js`.
+Sugeneruota: 2026-12-14 10:30 · `node tests/leidimo-zip.js`.
 
 **Rezultatas: 2/2, konsolės klaidų 0.**
 
@@ -8,12 +8,12 @@ Meniu → „Statybos leidimo paketas (ZIP)“ atsisiunčia vieną failą. ZIP r
 
 ## seimos-100 (pažymėta „Bus kaimyno sutikimas“)
 
-Failas „Šeimos namas – statybos leidimo paketas.zip“, 3384 kB, 79 s.
+Failas „Šeimos namas – statybos leidimo paketas.zip“, 3381 kB, 56 s.
 
 | Failas | Dydis | Suglaudinta | Būdas |
 |---|---|---|---|
 | 00 README – kontrolinis sąrašas.md | 5 kB | 2 kB | deflate |
-| 01 Projektiniai pasiūlymai.pdf | 2916 kB | 2916 kB | store |
+| 01 Projektiniai pasiūlymai.pdf | 2913 kB | 2913 kB | store |
 | 02 Brėžiniai.dxf | 912 kB | 84 kB | deflate |
 | 03 Modelis.ifc | 48 kB | 13 kB | deflate |
 | 04 Sąmata.xlsx | 361 kB | 361 kB | store |
@@ -25,7 +25,7 @@ Patikros: label ✓, crc ✓, five ✓, pdf ✓, dxf ✓, ifc ✓, xlsx ✓, rea
 
 ## dviaukstis-180
 
-Failas „Dviaukštis klasikinis – statybos leidimo paketas.zip“, 3805 kB, 61 s.
+Failas „Dviaukštis klasikinis – statybos leidimo paketas.zip“, 3806 kB, 55 s.
 
 | Failas | Dydis | Suglaudinta | Būdas |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # „Pastatyk savo pirmą namą“ – vedlio patikra (CED-32)
 
-Sugeneruota: 2026-12-14 10:19 · `node tests/misija.js`
+Sugeneruota: 2026-12-14 10:26 · `node tests/misija.js`
 
 Vedlys (pirmo paleidimo gidas): 10 žingsnių paprasta kalba (sveiki → nuo ko pradėti → sklypas → sienos → kambariai → langai ir durys → stogas ir 3D → perspėjimai → kaina ir statyba → paketas statybininkui), be taškų ir lygių. 4–6 žingsniai laukia veiksmo (yra „Parodyk už mane“).
 Kiekvieno žingsnio atlikimas atpažįstamas iš projekto būsenos (tikrinama kas 0,6 s), reikiamas mygtukas paryškinamas pulsuojančiu rėmeliu. Galima praleisti, grįžti, užverti („×“ – tęsti vėliau);
@@ -8,7 +8,7 @@ būsena saugoma localStorage („nk-mission“). Pasiūlymas – pradžios ekran
 
 ## Automatinis naujoko perėjimas
 
-Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **115.9 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
+Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **111.2 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
 Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | # | Veiksmas | Spaudžiama | Tuo metu paryškinta |
@@ -32,16 +32,16 @@ Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | Etapas | Laikas nuo pradžios, s | Veiksmų | Dabartinis žingsnis (0–10) |
 |---|---|---|---|
-| pradėta | 3.3 | 1 | 0 |
-| 2 pasirinktas šablonas | 7.1 | 3 | 2 |
-| 3 sklypas | 9.0 | 4 | 3 |
-| 4 sienos | 12.8 | 6 | 4 |
-| 5 kambariai | 15.6 | 8 | 5 |
-| 6 langai ir durys | 19.9 | 10 | 6 |
-| 7 stogas | 21.7 | 11 | 7 |
-| 8 perspėjimai | 23.5 | 12 | 8 |
-| 9 kaina | 24.2 | 13 | 9 |
-| 10 PDF | 115.8 | 16 | 10 |
+| pradėta | 1.8 | 1 | 0 |
+| 2 pasirinktas šablonas | 5.4 | 3 | 2 |
+| 3 sklypas | 7.2 | 4 | 3 |
+| 4 sienos | 10.9 | 6 | 4 |
+| 5 kambariai | 12.8 | 8 | 5 |
+| 6 langai ir durys | 15.9 | 10 | 6 |
+| 7 stogas | 17.6 | 11 | 7 |
+| 8 perspėjimai | 18.8 | 12 | 8 |
+| 9 kaina | 19.5 | 13 | 9 |
+| 10 PDF | 111.1 | 16 | 10 |
 
 Paskutinė kortelė: „Pirmo paleidimo gidas / × / Jūsų pirmasis namas paruoštas! / Per 1 min. susikūrėte namą, pamatėte jo kainą ir sužinojote, kaip atsisiųsti paketą statybininkui. Viską galite keisti toliau – kaina ir brėžiniai atsinaujins patys. / Baigti“
 
