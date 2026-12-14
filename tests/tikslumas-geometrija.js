@@ -51,6 +51,20 @@ const HELP = `
   chk(near(tk251.sie, 36 * 3.05 + gb251, 0.06), `TK-251: SIE-01 = 36 × 3,05 + frontonai = ${(36 * 3.05 + gb251).toFixed(2)} m²`, tk251.sie);
   chk(/frontonai iki stogo/.test(tk251.f || ''), 'TK-251: pagrindime – „frontonai iki stogo“', tk251.f);
 
+  // TK-101: kai dalis sienos pažymima laikančia, levelGeom ją padalija į dvi kolinearias – vidinių sienų laisvų ilgių suma nesikeičia
+  const tk101s = await pg.evaluate(() => {
+    N.App.newFromTemplate('seimos-100');
+    const p = N.App.p, li = N.groundLevels(p)[0];
+    const sum = () => { const X = N.Core.takeoff.ctx(p); return +(N.levelGeom(p, li).walls.filter((w) => !w.ext).reduce((s, w) => s + X.freeLen(li, w), 0) / 100).toFixed(3); };
+    const s0 = sum();
+    const w = N.levelGeom(p, li).walls.filter((x) => !x.ext && x.key && N.G.dist(x.a, x.b) > 150 && !N.isBearingWall(x)).sort((a, b) => N.G.dist(b.a, b.b) - N.G.dist(a.a, a.b))[0];
+    N.Core.walls.setProps(p, w.key, { bearing: true }); N.App.commit();
+    const s1 = sum(), n1 = N.levelGeom(p, li).walls.filter((x) => !x.ext).length;
+    N.Core.walls.setProps(p, w.key, null); N.App.commit();
+    return { s0, s1, n1 };
+  });
+  chk(near(tk101s.s1, tk101s.s0, 0.011), 'TK-101: siena padalyta pažymėjus dalį laikančia – vidinių sienų laisvų ilgių suma nepakito', tk101s);
+
   /* ---------- TK-110: dalinis rūsys – juostiniai pamatai tik be rūsio, gilinami iki įšalo ----------
      1 a. 12 × 8 m, rūsys po x 0…700 (7 × 8 m): 1 a. sienos virš rūsio remiasi į rūsio sienas (7 + 8 + 7 = 22 m) →
      PAM-01 = 40 − 22 = 18 m; žemė −45 cm, įšalas 1,2 m → padas −170 cm, gilinimas 20 cm → priedas 18 m × 20/130. */

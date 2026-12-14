@@ -43,7 +43,12 @@
         if (Math.abs(cr) < 0.05) return; // lygiagrečios
         const dx = V.a[0] - S.a[0], dy = V.a[1] - S.a[1], sg = (dx * v[1] - dy * v[0]) / cr, tu = (dx * u[1] - dy * u[0]) / cr;
         const sIn = sg > tol && sg < Ls - tol, sEnd = Math.abs(sg) <= tol || Math.abs(sg - Ls) <= tol;
-        const vIn = tu > tol && tu < Lv - tol, vEnd = Math.abs(tu) <= tol || Math.abs(tu - Lv) <= tol;
+        let vIn = tu > tol && tu < Lv - tol, vEnd = Math.abs(tu) <= tol || Math.abs(tu - Lv) <= tol;
+        // siena V gali būti padalyta toje vietoje (pvz. dalis pažymėta laikančia) – jei už galo tęsiasi kolinearė siena, laikoma kiaurine
+        if (vEnd) {
+          const P = Math.abs(tu) <= tol ? V.a : V.b;
+          if (W.some((U) => U !== V && U !== S && G.dist(U.a, U.b) >= 1 && (G.dist(U.a, P) <= tol || G.dist(U.b, P) <= tol) && G.lineDist(V.a, V.b, G.dist(U.a, P) <= tol ? U.b : U.a) <= tol)) { vIn = true; vEnd = false; }
+        }
         const shorter = Ls < Lv - 0.5 || (Math.abs(Ls - Lv) <= 0.5 && si > vi);
         const cover = (vIn && sEnd) || (vIn && sIn && (V.ext || shorter)) || (vEnd && sEnd && V.ext);
         if (!cover) return;

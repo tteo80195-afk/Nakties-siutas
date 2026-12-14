@@ -20,7 +20,7 @@
   "qb": 10,
   "v3": "many",
   "props": [
-   "bear: Pataisyti: Laikanti siena vietoj pertvaros (16,6 m, +3 406 €)",
+   "bear: Pataisyti: Laikanti siena vietoj pertvaros (16,6 m, +3 375 €)",
    "beam: Pataisyti: 2 × Plieninė sija HEB 400, L = 9,6 m (+10 140 €)",
    "col: Pataisyti: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 295 €)"
   ],
@@ -35,10 +35,10 @@
  },
  "proposals": {
   "bear": {
-   "label": "Pataisyti: Laikanti siena vietoj pertvaros (16,6 m, +3 406 €)",
-   "t0": 173181,
-   "t1": 176587,
-   "t2": 173181,
+   "label": "Pataisyti: Laikanti siena vietoj pertvaros (16,6 m, +3 375 €)",
+   "t0": 172989,
+   "t1": 176365,
+   "t2": 172989,
    "l0": {
     "PAM-01": 53.2,
     "SIE-05": 135.4
@@ -67,9 +67,9 @@
   },
   "beam": {
    "label": "Pataisyti: 2 × Plieninė sija HEB 400, L = 9,6 m (+10 140 €)",
-   "t0": 173181,
-   "t1": 183321,
-   "t2": 173181,
+   "t0": 172989,
+   "t1": 183129,
+   "t2": 172989,
    "l0": {
     "PAM-01": 53.2,
     "SIE-05": 135.4
@@ -98,9 +98,9 @@
   },
   "col": {
    "label": "Pataisyti: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 295 €)",
-   "t0": 173181,
-   "t1": 178476,
-   "t2": 173181,
+   "t0": 172989,
+   "t1": 178284,
+   "t2": 172989,
    "l0": {
     "PAM-01": 53.2,
     "SIE-05": 135.4
@@ -145,7 +145,7 @@
      "val": "8,4 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (16,4 m, +3 537 €)",
+      "bear: 2 vidinės sienos – laikančios (16,4 m, +3 484 €)",
       "beam: Plieninė sija HEB 360, L = 8,4 m (+4 083 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 955 €)"
      ],
@@ -163,7 +163,7 @@
      "val": "9,2 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (18,8 m, +4 113 €)",
+      "bear: 2 vidinės sienos – laikančios (18,8 m, +4 062 €)",
       "beam: 2 × Plieninė sija HEB 400, L = 9,2 m (+9 729 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 971 €)"
      ],
@@ -181,7 +181,7 @@
      "val": "9,2 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (18 m, +3 969 €)",
+      "bear: 2 vidinės sienos – laikančios (18 m, +3 920 €)",
       "beam: 2 × Plieninė sija HEB 400, L = 9,2 m (+9 729 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 612 €)"
      ],
@@ -199,7 +199,7 @@
      "val": "10 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (21 m, +4 652 €)",
+      "bear: 2 vidinės sienos – laikančios (21 m, +4 599 €)",
       "beam: 2 × Plieninė sija HEB 450, L = 10 m (+11 637 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 336 €)"
      ],
@@ -217,7 +217,7 @@
      "val": "13,8 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (22,6 m, +5 062 €)",
+      "bear: 2 vidinės sienos – laikančios (22,6 m, +5 004 €)",
       "beam: 2 × Plieninė sija HEB 400, L = 9,6 m (+10 144 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 657 €)"
      ],
@@ -235,7 +235,7 @@
      "val": "10,8 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "beam: 3 × Plieninė sija HEB 450, L = 9,2 m (+14 994 €)",
+      "beam: 3 × Plieninė sija HEB 450, L = 9,2 m (+14 993 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 5 vnt. (+8 738 €)"
      ],
      "cleared": true
@@ -252,7 +252,7 @@
      "val": "16 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 3 vidinės sienos – laikančios (27,8 m, +6 057 €)",
+      "bear: 3 vidinės sienos – laikančios (27,8 m, +5 992 €)",
       "beam: 2 × Plieninė sija HEB 400, L = 9,6 m (+10 146 €)",
       "col: 2 × Plieninė sija HEB 160 su kolonomis: 4 vnt. (+5 411 €)"
      ],
@@ -275,7 +275,7 @@
      "val": "7,8 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (16,7 m, +3 572 €)",
+      "bear: 2 vidinės sienos – laikančios (16,7 m, +3 526 €)",
       "beam: Plieninė sija HEB 360, L = 7,8 m (+3 810 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 876 €)"
      ],
@@ -293,7 +293,7 @@
      "val": "9,2 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: Laikanti siena vietoj pertvaros (9,6 m, +2 036 €)",
+      "bear: Laikanti siena vietoj pertvaros (9,6 m, +2 003 €)",
       "beam: Plieninė sija HEB 400, L = 9,2 m (+4 871 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 839 €)"
      ],
@@ -311,7 +311,7 @@
      "val": "9,6 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: Laikanti siena vietoj pertvaros (10 m, +2 072 €)",
+      "bear: Laikanti siena vietoj pertvaros (10 m, +2 041 €)",
       "beam: Plieninė sija HEB 400, L = 9,6 m (+5 074 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 719 €)"
      ],
@@ -329,7 +329,7 @@
      "val": "9,6 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: Laikanti siena vietoj pertvaros (10 m, +2 072 €)",
+      "bear: Laikanti siena vietoj pertvaros (10 m, +2 043 €)",
       "beam: Plieninė sija HEB 400, L = 9,6 m (+5 072 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 517 €)"
      ],
@@ -358,7 +358,7 @@
      "val": "9,6 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (18,6 m, +3 969 €)",
+      "bear: 2 vidinės sienos – laikančios (18,6 m, +3 920 €)",
       "beam: Plieninė sija HEB 400, L = 9,6 m (+5 073 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 896 €)"
      ],
@@ -370,8 +370,8 @@
      "val": "8,2 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: Laikanti siena vietoj pertvaros (8,6 m, +2 256 €)",
-      "beam: Plieninė sija HEB 360, L = 8,2 m (+3 996 €)",
+      "bear: Laikanti siena vietoj pertvaros (8,6 m, +2 205 €)",
+      "beam: Plieninė sija HEB 360, L = 8,2 m (+3 995 €)",
       "col: Plieninė sija HEB 160 su kolonomis: 2 vnt. (+4 017 €)"
      ],
      "cleared": true
@@ -388,7 +388,7 @@
      "val": "9,6 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: Laikanti siena vietoj pertvaros (10 m, +385 €)",
+      "bear: Laikanti siena vietoj pertvaros (10 m, +361 €)",
       "beam: Plieninė sija HEB 400, L = 9,6 m (+5 077 €)",
       "col: Plieninė sija HEB 160 su kolonomis: 2 vnt. (+2 791 €)"
      ],
@@ -400,7 +400,7 @@
      "val": "10,2 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (20,6 m, +1 344 €)",
+      "bear: 2 vidinės sienos – laikančios (20,6 m, +1 267 €)",
       "beam: 2 × Plieninė sija HEB 450, L = 10,2 m (+11 873 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+6 492 €)"
      ],
@@ -423,7 +423,7 @@
      "val": "9,6 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: Laikanti siena vietoj pertvaros (18 m, +3 887 €)",
+      "bear: Laikanti siena vietoj pertvaros (18 m, +3 843 €)",
       "beam: 2 × Plieninė sija HEB 400, L = 9,6 m (+10 168 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 588 €)"
      ],
@@ -435,7 +435,7 @@
      "val": "9,6 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: Laikanti siena vietoj pertvaros (18 m, +4 738 €)",
+      "bear: Laikanti siena vietoj pertvaros (18 m, +4 649 €)",
       "beam: 2 × Plieninė sija HEB 400, L = 9,6 m (+10 168 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+7 557 €)"
      ],
@@ -453,7 +453,7 @@
      "val": "10,6 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "beam: 3 × Plieninė sija HEB 450, L = 9,3 m (+15 025 €)",
+      "beam: 3 × Plieninė sija HEB 450, L = 9,3 m (+15 024 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 5 vnt. (+7 945 €)"
      ],
      "cleared": true
@@ -464,7 +464,7 @@
      "val": "10,6 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "beam: 2 × Plieninė sija HEB 450, L = 10,6 m (+12 339 €)",
+      "beam: 2 × Plieninė sija HEB 450, L = 10,6 m (+12 338 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+7 354 €)"
      ],
      "cleared": true
@@ -481,7 +481,7 @@
      "val": "10,4 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (22,4 m, +4 938 €)",
+      "bear: 2 vidinės sienos – laikančios (22,4 m, +4 881 €)",
       "beam: 2 × Plieninė sija HEB 450, L = 10,4 m (+12 085 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 576 €)"
      ],
@@ -499,7 +499,7 @@
      "val": "9 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (19,2 m, +4 100 €)",
+      "bear: 2 vidinės sienos – laikančios (19,2 m, +4 047 €)",
       "beam: 2 × Plieninė sija HEB 400, L = 9 m (+9 527 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 172 €)"
      ],
@@ -517,7 +517,7 @@
      "val": "9 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (18,6 m, +4 073 €)",
+      "bear: 2 vidinės sienos – laikančios (18,6 m, +4 016 €)",
       "beam: 2 × Plieninė sija HEB 400, L = 9 m (+9 525 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 971 €)"
      ],
@@ -535,7 +535,7 @@
      "val": "9,6 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (21 m, +4 433 €)",
+      "bear: 2 vidinės sienos – laikančios (21 m, +4 378 €)",
       "beam: 2 × Plieninė sija HEB 400, L = 9,6 m (+10 140 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 415 €)"
      ],
@@ -553,7 +553,7 @@
      "val": "13,4 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (20 m, +4 300 €)",
+      "bear: 2 vidinės sienos – laikančios (20 m, +4 253 €)",
       "beam: 2 × Plieninė sija HEB 400, L = 9,2 m (+9 736 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 255 €)"
      ],
@@ -571,7 +571,7 @@
      "val": "10,2 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (18,2 m, +3 872 €)",
+      "bear: 2 vidinės sienos – laikančios (18,2 m, +3 826 €)",
       "beam: 2 × Plieninė sija HEB 450, L = 10,2 m (+11 878 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 583 €)"
      ],
@@ -600,7 +600,7 @@
      "val": "8,2 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: Laikanti siena vietoj pertvaros (8,6 m, +1 895 €)",
+      "bear: Laikanti siena vietoj pertvaros (8,6 m, +1 869 €)",
       "beam: Plieninė sija HEB 360, L = 8,2 m (+3 992 €)",
       "col: Plieninė sija HEB 160 su kolonomis: 2 vnt. (+2 648 €)"
      ],
@@ -629,7 +629,7 @@
      "val": "9,4 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (20,4 m, +4 471 €)",
+      "bear: 2 vidinės sienos – laikančios (20,4 m, +4 411 €)",
       "beam: 2 × Plieninė sija HEB 400, L = 9,4 m (+9 937 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 374 €)"
      ],
@@ -647,7 +647,7 @@
      "val": "10 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 2 vidinės sienos – laikančios (19,4 m, +4 225 €)",
+      "bear: 2 vidinės sienos – laikančios (19,4 m, +4 183 €)",
       "beam: 2 × Plieninė sija HEB 450, L = 10 m (+11 663 €)",
       "col: Plieninė sija HEB 200 su kolonomis: 4 vnt. (+7 007 €)"
      ],
@@ -681,7 +681,7 @@
      "val": "13,4 m",
      "lim": "≤ 7,2 m",
      "props": [
-      "bear: 3 vidinės sienos – laikančios (21,2 m, +4 555 €)",
+      "bear: 3 vidinės sienos – laikančios (21,2 m, +4 493 €)",
       "beam: Plieninė sija HEB 400, L = 9,6 m (+5 077 €)",
       "col: Plieninė sija HEB 160 su kolonomis: 2 vnt. (+2 707 €)"
      ],
@@ -694,7 +694,7 @@
   {
    "prog": 1,
    "key": "compact-1",
-   "ms": 1916,
+   "ms": 828,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -706,7 +706,7 @@
   {
    "prog": 1,
    "key": "L-1",
-   "ms": 1916,
+   "ms": 828,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -718,7 +718,7 @@
   {
    "prog": 1,
    "key": "row-1",
-   "ms": 1916,
+   "ms": 828,
    "span": [],
    "other": [],
    "gen": "",
@@ -730,7 +730,7 @@
   {
    "prog": 2,
    "key": "compact-1",
-   "ms": 1883,
+   "ms": 900,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -742,7 +742,7 @@
   {
    "prog": 2,
    "key": "L-1",
-   "ms": 1883,
+   "ms": 900,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -754,7 +754,7 @@
   {
    "prog": 2,
    "key": "row-1",
-   "ms": 1883,
+   "ms": 900,
    "span": [],
    "other": [],
    "gen": "",
@@ -766,7 +766,7 @@
   {
    "prog": 3,
    "key": "compact-1",
-   "ms": 2401,
+   "ms": 1139,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -778,7 +778,7 @@
   {
    "prog": 3,
    "key": "L-1",
-   "ms": 2401,
+   "ms": 1139,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -790,7 +790,7 @@
   {
    "prog": 3,
    "key": "compact-2",
-   "ms": 2401,
+   "ms": 1139,
    "span": [],
    "other": [],
    "gen": "bear,beam",
@@ -802,7 +802,7 @@
   {
    "prog": 4,
    "key": "compact-1",
-   "ms": 6300,
+   "ms": 3132,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -814,7 +814,7 @@
   {
    "prog": 4,
    "key": "L-1",
-   "ms": 6300,
+   "ms": 3132,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -826,7 +826,7 @@
   {
    "prog": 4,
    "key": "wing-1",
-   "ms": 6300,
+   "ms": 3132,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -838,7 +838,7 @@
   {
    "prog": 5,
    "key": "compact-1.5",
-   "ms": 3967,
+   "ms": 2103,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -850,7 +850,7 @@
   {
    "prog": 5,
    "key": "L-1.5",
-   "ms": 3967,
+   "ms": 2103,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -862,7 +862,7 @@
   {
    "prog": 5,
    "key": "split-1.5",
-   "ms": 3967,
+   "ms": 2103,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -874,7 +874,7 @@
   {
    "prog": 6,
    "key": "compact-2",
-   "ms": 2787,
+   "ms": 1552,
    "span": [],
    "other": [],
    "gen": "bear,beam,bear",
@@ -886,7 +886,7 @@
   {
    "prog": 6,
    "key": "L-2",
-   "ms": 2787,
+   "ms": 1552,
    "span": [],
    "other": [],
    "gen": "bear,beam,bear",
@@ -898,7 +898,7 @@
   {
    "prog": 6,
    "key": "wing-2",
-   "ms": 2787,
+   "ms": 1552,
    "span": [],
    "other": [],
    "gen": "bear,beam,bear",
@@ -910,7 +910,7 @@
   {
    "prog": 7,
    "key": "compact-1",
-   "ms": 7337,
+   "ms": 4474,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -922,7 +922,7 @@
   {
    "prog": 7,
    "key": "L-1",
-   "ms": 7337,
+   "ms": 4474,
    "span": [],
    "other": [],
    "gen": "beam",
@@ -934,7 +934,7 @@
   {
    "prog": 7,
    "key": "wing-1",
-   "ms": 7337,
+   "ms": 4474,
    "span": [],
    "other": [],
    "gen": "beam",
@@ -946,7 +946,7 @@
   {
    "prog": 8,
    "key": "compact-2",
-   "ms": 3078,
+   "ms": 1571,
    "span": [],
    "other": [],
    "gen": "bear,beam,bear",
@@ -958,7 +958,7 @@
   {
    "prog": 8,
    "key": "L-2",
-   "ms": 3078,
+   "ms": 1571,
    "span": [],
    "other": [],
    "gen": "bear,beam,bear,beam",
@@ -970,7 +970,7 @@
   {
    "prog": 8,
    "key": "wing-2",
-   "ms": 3078,
+   "ms": 1571,
    "span": [],
    "other": [],
    "gen": "bear,beam,bear,bear",
@@ -982,7 +982,7 @@
   {
    "prog": 9,
    "key": "compact-2",
-   "ms": 4198,
+   "ms": 2454,
    "span": [],
    "other": [],
    "gen": "",
@@ -994,7 +994,7 @@
   {
    "prog": 9,
    "key": "L-2",
-   "ms": 4198,
+   "ms": 2454,
    "span": [],
    "other": [],
    "gen": "beam",
@@ -1006,7 +1006,7 @@
   {
    "prog": 9,
    "key": "compact-1.5",
-   "ms": 4198,
+   "ms": 2454,
    "span": [],
    "other": [],
    "gen": "",
@@ -1018,7 +1018,7 @@
   {
    "prog": 10,
    "key": "compact-1",
-   "ms": 8018,
+   "ms": 3326,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -1030,7 +1030,7 @@
   {
    "prog": 10,
    "key": "L-1",
-   "ms": 8018,
+   "ms": 3326,
    "span": [],
    "other": [],
    "gen": "bear",
@@ -1042,7 +1042,7 @@
   {
    "prog": 10,
    "key": "wing-1",
-   "ms": 8018,
+   "ms": 3326,
    "span": [],
    "other": [],
    "gen": "beam",

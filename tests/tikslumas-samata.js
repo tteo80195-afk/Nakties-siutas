@@ -6,8 +6,9 @@
    T50  10 × 10 m namas + 10 m laisva siena kind 'fence' (ir 'rail'): sąmata nesikeičia – 0 € skirtumas, GK pertvarų (SIE-05) +0 m².
    T52  10 × 7 m, aukšto aukštis 1,5 m: normų naudingasis plotas 0 m² → sąmatos net = 0 (ne grindų plotas).
    T71  8 × 8 m namas iš 4 kambarių po 4 × 4 m (išorinės sienos mūrinės SIE-01, vidinės – GK SIE-05, aukštis 2,8 m, be angų):
-        kambario sienų plotas 16 × 2,8 = 44,8 m², mūrinė dalis ½ → tinkavimas SAP-01 = 44,8 × ½ × 0,5 (N.EST_RULES.plasterShare) = 11,2 m²;
-        medinis karkasas SIE-04 + GK → 0 m²; mūrinės pertvaros SIE-06 → 44,8 × 0,5 = 22,4 m².
+        kambario sienų plotas – grynuoju kontūru (TK-103): (4 − 0,2 − 0,06) × 4 = 14,96 m × 2,8 = 41,888 m², mūrinė dalis ½ →
+        tinkavimas SAP-01 = 41,888 × ½ × 0,5 (N.EST_RULES.plasterShare) = 10,47 m²; medinis karkasas SIE-04 + GK → 0 m²;
+        mūrinės pertvaros SIE-06 → 41,888 × 0,5 = 20,94 m² (iki TK-103 – ašių perimetru 16 × 2,8 = 44,8 m²).
    T47  10 × 10 m, viena patalpa, laisvai nupiešta 20 cm vidinė laikanti siena su 90 cm durimis: sąramos SIE-07 +(0,9 + 0,5) = +1,4 m.
    T54  10 × 10 m ant ŠPP (PAM-02, 100 m²): oras–oras (INZ-32) arba radiatoriai → grindinio šildymo vamzdžio žiniaraštyje 0 m;
         oras–vanduo (grindinis) → 6,7 m/m² × 100 m² = 670 m (vamzdis – inžinerijos grupėje, ne pamatų).
@@ -99,9 +100,9 @@ const HELP = `
     return { mur_gk: sap(eA), med_gk: sap(eB), mur_mur: sap(eC), share: N.EST_RULES && N.EST_RULES.plasterShare, f: lA && lA.b && lA.b.f };
   }, HELP);
   chk(t71.share === 0.5, 'T71: prielaida – viena konstanta N.EST_RULES.plasterShare = 0,5', t71.share);
-  chk(near(t71.mur_gk, 11.2), 'T71: 4 × 4 m kambarys, 2 mūrinės + 2 GK sienos – SAP-01 = 44,8 × ½ × 0,5 = 11,2 m²', t71.mur_gk);
+  chk(near(t71.mur_gk, 10.47), 'T71: 4 × 4 m kambarys, 2 mūrinės + 2 GK sienos – SAP-01 = 41,888 × ½ × 0,5 = 10,47 m² (grynasis kontūras, TK-103)', t71.mur_gk);
   chk(t71.med_gk === 0, 'T71: medinis karkasas + GK pertvaros – SAP-01 = 0 m²', t71.med_gk);
-  chk(near(t71.mur_mur, 22.4), 'T71: mūrinės išorinės + mūrinės pertvaros SIE-06 – SAP-01 = 44,8 × 0,5 = 22,4 m²', t71.mur_mur);
+  chk(near(t71.mur_mur, 20.94), 'T71: mūrinės išorinės + mūrinės pertvaros SIE-06 – SAP-01 = 41,888 × 0,5 = 20,94 m² (grynasis kontūras, TK-103)', t71.mur_mur);
   chk(!/TODO/.test(t71.f || '') && /prielaida – tikslinama/.test(t71.f || ''), 'T71: pagrindimas su „prielaida – tikslinama“', t71.f);
 
   /* ---------- T47: sąramos angoms laikančiose vidinėse sienose ---------- */
