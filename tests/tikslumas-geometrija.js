@@ -82,6 +82,29 @@ const HELP = `
   chk(near(tk101.sie06, 4.74 * 2.8), 'TK-101: laikanti siena SIE-06 = 4,74 × 2,8 = 13,27 m² (ašimis 5 × 2,8 = 14)', tk101.sie06);
   chk(near(tk101.pam, 42 + 4.74), 'TK-101: pamatai PAM-01 = 42 + laikančios sienos laisvas ilgis 4,74 = 46,74 m', tk101.pam);
 
+  /* ---------- TK-103 / TK-255: apdaila grynuoju kontūru, grindjuostės be durų ----------
+     Du kambariai 5 × 4 m (ašimis x 0…500 ir 500…1000, y 0…400), pertvara x = 500 su durimis 80 × 210, lauko durys 100 × 210 kambaryje a,
+     langas 150 × 150 kambaryje b; abu – parketas, dažomos sienos. Grynasis kontūras a: (500 − 20 − 6) × (400 − 40) = 4,74 × 3,60 →
+     perimetras 16,68 m (ašimis 18). Dažymas a = 16,68 × 2,8 − 1,68 − 2,1 = 42,92 m²; grindjuostės a = 16,68 − 0,8 − 1,0 = 14,88 m,
+     b = 16,68 − 0,8 = 15,88 m. Vonia c (atskiras projektas, 3 × 2 m ašimis, plytelės visu aukščiu, durys 80 × 210 išorinėje sienoje):
+     grynasis 2,6 × 1,6, perimetras 8,4 m → plytelės 8,4 × 2,8 − 1,68 = 21,84 m²; hidroizoliacija 4,16 + 8,4 × 0,3 = 6,68 m². */
+  const tk103 = await pg.evaluate((HELP) => {
+    eval(HELP);
+    const op = (id, kind, x, y, w, h, extra) => Object.assign({ id, level: 0, kind, x, y, w, h, sill: kind === 'door' ? 0 : 85, color: '#ffffff' }, kind === 'door' ? { type: id === 'dx' ? 'ext-classic' : 'int-flat', hinge: 'l', handle: 'minimal' } : { style: 'double', frame: 'pvcA' }, extra || {});
+    const p = mk('TK-103', [0], [['a', 0, 'living', R(0, 0, 500, 400)], ['b', 0, 'bedroom', R(500, 0, 1000, 400)]], (p) => {
+      p.rooms.forEach((r) => { r.floor = 'fl-oak-natural'; r.wall = 'paint-white'; });
+      p.openings.push(op('di', 'door', 500, 200, 80, 210), op('dx', 'door', 250, 0, 100, 210), op('w1', 'window', 750, 400, 150, 150));
+    });
+    const e = N.estimate(p), rl = (id, room) => qty(e, id, (l) => l.b && l.b.el.some((x) => x.id === room));
+    const pb = mk('TK-255', [0], [['c', 0, 'bath', R(0, 0, 300, 200)]], (p) => { p.rooms[0].tile = { mat: 'tile-white-big', h: 'full' }; p.openings.push(op('dc', 'door', 150, 0, 80, 210, { type: 'ext-classic' })); });
+    const eb = N.estimate(pb);
+    return { paintA: rl('SAP-02', 'a'), skA: rl('GRI-09', 'a'), skB: rl('GRI-09', 'b'), tiles: qty(eb, 'SAP-04'), hydro: qty(eb, 'VON-06') };
+  }, HELP);
+  chk(near(tk103.paintA, 16.68 * 2.8 - 1.68 - 2.1), 'TK-103: dažymas = grynasis perimetras 16,68 × 2,8 − angos 3,78 = 42,92 m² (ašimis 46,62)', tk103.paintA);
+  chk(near(tk103.skA, 14.88) && near(tk103.skB, 15.88), 'TK-103: grindjuostės = 16,68 − durų pločiai (a: 0,8 + 1,0 → 14,88 m; b: 0,8 → 15,88 m)', tk103);
+  chk(near(tk103.tiles, 8.4 * 2.8 - 1.68), 'TK-255: vonios plytelės = 8,4 × 2,8 − 1,68 = 21,84 m²', tk103.tiles);
+  chk(near(tk103.hydro, 4.16 + 8.4 * 0.3), 'TK-255: hidroizoliacija = 2,6 × 1,6 + 8,4 × 0,3 = 6,68 m²', tk103.hydro);
+
   await b.close(); srv.close();
   chk(!errs.length, 'puslapyje be klaidų', errs.slice(0, 3));
   out.forEach((r) => console.log((r.ok ? 'OK   ' : 'KLAIDA ') + r.name + (r.info ? ' — ' + r.info : '')));

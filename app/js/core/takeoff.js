@@ -436,6 +436,25 @@
     return out;
   }
 
+  /** TK-103 / TK-255 (TIKSLUMAS): patalpos apdailos kontūras – grynasis (vidiniai sienų paviršiai, N.Core.areas.netPolygon), ne ašių perimetras.
+      {NP, perAx, per (m), openings (m² angų patalpos sienose), doorW (m durų pločių), skirt (m – grindjuostės: per − durų angos)}. */
+  function roomEdges(p, r, g) {
+    const G = N.G;
+    g = g || N.levelGeom(p, r.level);
+    const NP = N.Core.areas.netPolygon(p, r);
+    const perAx = G.perimeter(r.pts) / 100;
+    const per = NP ? G.perimeter(NP) / 100 : perAx;
+    // angos patalpos sienose (sujungtos kolinearios sienos turi kaimynų sąrašą – tikriname, ar angos centras ant šio kambario kraštinės)
+    let openings = 0, doorW = 0;
+    g.openings.forEach(({ o, wall, along }) => {
+      if (!wall || !(wall.rooms || []).includes(r.id)) return;
+      const L = G.dist(wall.a, wall.b) || 1, t = (along || 0) / L;
+      const q = [wall.a[0] + (wall.b[0] - wall.a[0]) * t, wall.a[1] + (wall.b[1] - wall.a[1]) * t];
+      if (r.pts.some((a, k) => G.proj(a, r.pts[(k + 1) % r.pts.length], q).d < 2)) { openings += (o.w * o.h) / 1e4; if (o.kind === 'door') doorW += o.w / 100; }
+    });
+    return { NP, perAx, per, openings, doorW, skirt: Math.max(0, per - doorW) };
+  }
+
   /** Vidaus apdaila kiekvienai patalpai: grindų pagrindas, grindinis šildymas, danga, grindjuostės, sienų plytelės, hidroizoliacija, tinkas, sienų ir lubų apdaila. */
   function interior(p, X) {
     const { G, ex, bldg, geo, lvl, g0, nf, B, fnd, basements, U, part, indoorRooms } = X;
@@ -470,10 +489,10 @@
       const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
       const L = lvl(r.level);
       const area = N.Core.areas.roomNetArea(p, r);
-      const per = G.perimeter(r.pts) / 100;
+      const { NP, perAx, per, openings, doorW, skirt } = roomEdges(p, r, geo[r.level]);
       const nm = r.name || T.name;
       const cntA = N.Core.areas.roomArea(p, r);
-      const rEl = [{ k: 'room', id: r.id }], flB = B(area - cntA > 0.05 ? `${nm}: grindų plotas ${nf(area)} m² = patalpos plotas ${nf(cntA)} m² (plane, plotų lentelėje ir PDF) + ${nf(area - cntA)} m² žemiau 1,6 m (grindys įrengiamos, į naudingąjį plotą neįskaičiuojama)` : `${nm}: grindų plotas ${nf(area)} m² (grynasis – tas pats plane, plotų lentelėje ir PDF)`, rEl), peB = B(`${nm}: perimetras ${nf(per)} m`, rEl);
+      const rEl = [{ k: 'room', id: r.id }], flB = B(area - cntA > 0.05 ? `${nm}: grindų plotas ${nf(area)} m² = patalpos plotas ${nf(cntA)} m² (plane, plotų lentelėje ir PDF) + ${nf(area - cntA)} m² žemiau 1,6 m (grindys įrengiamos, į naudingąjį plotą neįskaičiuojama)` : `${nm}: grindų plotas ${nf(area)} m² (grynasis – tas pats plane, plotų lentelėje ir PDF)`, rEl), peB = B(`${nm}: grynasis perimetras (vidiniai sienų paviršiai) ${nf(per)} m${doorW > 0 ? ` − durų angos ${nf(doorW)} m` : ''} = ${nf(skirt)} m`, rEl);
       add('interior', 'GRI-01', +area.toFixed(1), { name: 'Grindų pagrindas – ' + nm, level: r.level, b: flB });
       // S5: šiltinta pamatų plokštė (PAM-02) jau su grindinio šildymo vamzdžiais (kainų katalogas: „Su grindinio šildymo vamzdžiais“, N.BOM PAM-02 –
       // 6,7 m/m²) – pirmo aukšto ant plokštės (be rūsio) patalpoms GRI-02 nebeskaičiuojamas (anksčiau vamzdžiai ir jų kaina – du kartus)
@@ -483,28 +502,20 @@
       if (fm && fm.price) {
         add('interior', fm.price, +area.toFixed(1), { mult: fm.mult, name: fm.name + ' – ' + nm, level: r.level, b: flB });
         const sk = N.katSkirting && N.katSkirting(r); // pasirinktos KAT grindjuostės
-        if (sk) add('interior', sk.id, +per.toFixed(1), { name: sk.name + ' – ' + nm, level: r.level, b: peB });
-        else if (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone') add('interior', 'GRI-09', +per.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level, b: peB });
+        if (sk) add('interior', sk.id, +skirt.toFixed(1), { name: sk.name + ' – ' + nm, level: r.level, b: peB });
+        else if (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone') add('interior', 'GRI-09', +skirt.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level, b: peB });
       }
       // sienos
-      let openings = 0;
-      // sujungtos kolinearios sienos turi kaimynų sąrašą – tikriname, ar angos centras ant šio kambario kraštinės
-      geo[r.level].openings.forEach(({ o, wall, along }) => {
-        if (!wall || !(wall.rooms || []).includes(r.id)) return;
-        const L = G.dist(wall.a, wall.b) || 1, t = (along || 0) / L;
-        const q = [wall.a[0] + (wall.b[0] - wall.a[0]) * t, wall.a[1] + (wall.b[1] - wall.a[1]) * t];
-        if (r.pts.some((a, k) => G.proj(a, r.pts[(k + 1) % r.pts.length], q).d < 2)) openings += (o.w * o.h) / 1e4;
-      });
-      const AS = N.Attic && N.Attic.roomSurf(p, r); // pastogė: sienos iki nuožulnių lubų, lubos didesnės už grindis
+      const AS = N.Attic && N.Attic.roomSurf(p, r, NP); // pastogė: sienos iki nuožulnių lubų (vidiniu paviršiumi), lubos didesnės už grindis
       let wallA = Math.max(0, (AS ? AS.wall : per * (L.height / 100)) - openings);
-      const wallTxt = `${AS ? `sienos iki nuožulnių lubų ${nf(AS.wall)} m²` : `perimetras ${nf(per)} m × aukštis ${nf(L.height / 100)} m = ${nf(per * (L.height / 100))} m²`} − angos ${nf(openings)} m²`;
+      const wallTxt = `${AS ? `sienos iki nuožulnių lubų (vidiniu paviršiumi) ${nf(AS.wall)} m²` : `grynasis perimetras ${nf(per)} m × aukštis ${nf(L.height / 100)} m = ${nf(per * (L.height / 100))} m²`} − angos ${nf(openings)} m²`;
       if (T.wet) {
         const tile = r.tile || { mat: 'tile-white-big', h: 'full' };
         const th = tile.h === 'full' ? L.height : Number(tile.h) || 0;
         const ta = Math.min(wallA, per * (th / 100));
         const tm = N.MAT[tile.mat] || N.MAT['tile-white-big'];
-        if (ta > 0) add('interior', tm.price, +ta.toFixed(1), { mult: tm.mult, name: 'Sienų plytelės: ' + tm.short.toLowerCase() + ' – ' + nm, level: r.level, b: B(`${nm}: perimetras ${nf(per)} m × plytelių aukštis ${nf(th / 100)} m, ne daugiau nei sienų plotas be angų (${wallTxt})`, rEl) });
-        add('interior', 'VON-06', +(area + per * 0.3).toFixed(1), { name: 'Hidroizoliacija – ' + nm, level: r.level, b: B(`${nm}: grindų plotas ${nf(area)} m² + perimetras ${nf(per)} m × 0,3 m užlaida ant sienų`, rEl) });
+        if (ta > 0) add('interior', tm.price, +ta.toFixed(1), { mult: tm.mult, name: 'Sienų plytelės: ' + tm.short.toLowerCase() + ' – ' + nm, level: r.level, b: B(`${nm}: grynasis perimetras ${nf(per)} m × plytelių aukštis ${nf(th / 100)} m, ne daugiau nei sienų plotas be angų (${wallTxt})`, rEl) });
+        add('interior', 'VON-06', +(area + per * 0.3).toFixed(1), { name: 'Hidroizoliacija – ' + nm, level: r.level, b: B(`${nm}: grindų plotas ${nf(area)} m² + grynasis perimetras ${nf(per)} m × 0,3 m užlaida ant sienų`, rEl) });
         wallA -= ta;
       }
       { const PL = plasterOf(r), PS = N.EST_RULES.plasterShare;
@@ -515,8 +526,8 @@
         Object.entries(r.sideMat).forEach(([i, mid]) => {
           const sm = N.MAT[mid], a = r.pts[+i], b = r.pts[(+i + 1) % r.pts.length];
           if (!sm || !a || !b) return;
-          const sa = Math.min(wallA, (base * G.dist(a, b)) / 100 / (per || 1));
-          if (sm.price && sa > 0) add('interior', sm.price, +sa.toFixed(1), { mult: sm.mult, name: sm.name + ' – ' + nm + ' (viena siena)', level: r.level, b: B(`${nm}: sienų plotas be angų × kraštinės ilgis ${nf(G.dist(a, b) / 100)} m ÷ perimetras ${nf(per)} m`, rEl) });
+          const sa = Math.min(wallA, (base * G.dist(a, b)) / 100 / (perAx || 1));
+          if (sm.price && sa > 0) add('interior', sm.price, +sa.toFixed(1), { mult: sm.mult, name: sm.name + ' – ' + nm + ' (viena siena)', level: r.level, b: B(`${nm}: sienų plotas be angų × kraštinės ilgis ${nf(G.dist(a, b) / 100)} m ÷ perimetras ${nf(perAx)} m`, rEl) });
           wallA -= sa;
         });
       }
@@ -598,6 +609,7 @@
   const takeoff = (p, X) => { X = X || ctx(p); return [].concat(...Object.values(SECTIONS).map((f) => f(p, X))); };
   Object.keys(SECTIONS).forEach((k) => { takeoff[k] = (p, X) => SECTIONS[k](p, X || ctx(p)); });
   takeoff.ctx = ctx;
+  takeoff.roomEdges = roomEdges;
   takeoff.SECTIONS = Object.keys(SECTIONS);
   C.takeoff = takeoff;
 })();

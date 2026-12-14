@@ -379,55 +379,55 @@
     "label": "Sienų dažymas (SAP-02)",
     "unit": "m²",
     "hand": 173.71355554421825,
-    "prog": 185.2,
-    "dev": 0.06612290226745084,
-    "st": "known",
+    "prog": 173,
+    "dev": -0.004107656089260224,
+    "st": "ok",
     "f": "Σ (grynasis perimetras × 2,80 − angos), be vonios",
-    "known": "TK-103"
+    "known": ""
    },
    {
     "k": "SAP-01",
     "label": "Sienų tinkavimas (SAP-01)",
     "unit": "m²",
     "hand": 86.85677777210913,
-    "prog": 45.2,
-    "dev": -0.4796030757830585,
+    "prog": 42.3,
+    "dev": -0.5129913740182163,
     "st": "known",
-    "f": "0,5 × dažomų sienų plotas",
-    "known": "TK-103"
+    "f": "0,5 × dažomų sienų plotas (programa tinkuoja tik mūrinių sienų dalį – GK pertvaros netinkuojamos, T71)",
+    "known": "T71"
    },
    {
     "k": "SAP-04",
     "label": "Sienų plytelės (SAP-04)",
     "unit": "m²",
     "hand": 31.268,
-    "prog": 34.2,
-    "dev": 0.09376998848663176,
-    "st": "known",
+    "prog": 31.3,
+    "dev": 0.0010234105155430481,
+    "st": "ok",
     "f": "vonia: 11,96 × 2,80 − 2,22",
-    "known": "TK-103"
+    "known": ""
    },
    {
     "k": "VON-06",
     "label": "Hidroizoliacija (VON-06)",
     "unit": "m²",
     "hand": 12.465599999999998,
-    "prog": 12.8,
-    "dev": 0.02682582466949062,
-    "st": "known",
+    "prog": 12.5,
+    "dev": 0.0027595944037993795,
+    "st": "ok",
     "f": "8,878 + 11,96 × 0,3",
-    "known": "TK-103"
+    "known": ""
    },
    {
     "k": "GRI-09",
     "label": "Grindjuostės (GRI-09)",
     "unit": "m",
     "hand": 47.391269837220804,
-    "prog": 56.2,
-    "dev": 0.1858724231917685,
-    "st": "known",
+    "prog": 47.2,
+    "dev": -0.004035971981290511,
+    "st": "ok",
     "f": "grynieji perimetrai − durų pločiai (svetainė, koridorius, miegamasis)",
-    "known": "TK-103"
+    "known": ""
    },
    {
     "k": "SIL-05",
@@ -470,8 +470,8 @@
     "prog": 15964.1,
     "dev": 0.7402953624915822,
     "st": "known",
-    "f": "SIE-01 + SIE-05 + SIE-07",
-    "known": "TK-101"
+    "f": "SIE-01 + SIE-05 + SIE-07 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 90,5 m² – V2-E5, rankiniame jos nėra)",
+    "known": "V2-E5"
    },
    {
     "k": "st-roof",
@@ -511,11 +511,11 @@
     "label": "Etapas: vidaus apdaila be elektros, €",
     "unit": "€",
     "hand": 19056.527051545974,
-    "prog": 18565.999999999996,
-    "dev": -0.025740632079452458,
+    "prog": 18024.249999999996,
+    "dev": -0.05416921187967635,
     "st": "known",
-    "f": "grindys, sienos, lubos, plytelės, durys, palangės, SIL-05",
-    "known": "TK-103"
+    "f": "grindys, sienos, lubos, plytelės, durys, palangės, SIL-05 (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71)",
+    "known": "T71"
    },
    {
     "k": "Ah",
@@ -1064,33 +1064,33 @@
     "label": "Sienų dažymas (SAP-02)",
     "unit": "m²",
     "hand": 264.32,
-    "prog": 286.6,
-    "dev": 0.08429176755447954,
-    "st": "known",
+    "prog": 265.5,
+    "dev": 0.00446428571428574,
+    "st": "ok",
     "f": "Σ (grynasis perimetras × 2,80 − angos), be vonios",
-    "known": "TK-103"
+    "known": ""
    },
    {
     "k": "SAP-04",
     "label": "Sienų plytelės (SAP-04)",
     "unit": "m²",
     "hand": 22.868000000000002,
-    "prog": 25.8,
-    "dev": 0.12821409830330585,
-    "st": "known",
+    "prog": 22.9,
+    "dev": 0.0013993353157248764,
+    "st": "ok",
     "f": "vonia 8,96 × 2,80 − 2,22",
-    "known": "TK-103"
+    "known": ""
    },
    {
     "k": "GRI-09",
     "label": "Grindjuostės (GRI-09)",
     "unit": "m",
     "hand": 75.99000000000002,
-    "prog": 89,
-    "dev": 0.17120673772864814,
-    "st": "known",
+    "prog": 76.30000000000001,
+    "dev": 0.004079484142650191,
+    "st": "ok",
     "f": "grynieji perimetrai − durų pločiai",
-    "known": "TK-103"
+    "known": ""
    },
    {
     "k": "SIL-05",
@@ -1133,8 +1133,8 @@
     "prog": 23743.300000000003,
     "dev": 0.28426420086006415,
     "st": "known",
-    "f": "SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01",
-    "known": "TK-101"
+    "f": "SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01 (programa dar prideda V2-E5 perdangas: lubas po šaltu stogu 56 m² ir 1 a. dalies be 2 a. 14 m² – rankiniame jų nėra)",
+    "known": "V2-E5"
    },
    {
     "k": "st-roof",
@@ -1163,11 +1163,11 @@
     "label": "Etapas: vidaus apdaila be elektros ir turėklų, €",
     "unit": "€",
     "hand": 28003.839799999998,
-    "prog": 27863.2,
-    "dev": -0.005022161282325191,
-    "st": "ok",
-    "f": "grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05",
-    "known": "TK-103"
+    "prog": 27034.899999999998,
+    "dev": -0.03460024792742887,
+    "st": "known",
+    "f": "grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05 (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71)",
+    "known": "T71"
    },
    {
     "k": "Ah",
@@ -1683,22 +1683,22 @@
     "label": "Sienų dažymas (SAP-02)",
     "unit": "m²",
     "hand": 338.514,
-    "prog": 363.4,
-    "dev": 0.07351542329120794,
-    "st": "known",
+    "prog": 338.40000000000003,
+    "dev": -0.00033676598309073153,
+    "st": "ok",
     "f": "Σ (grynasis perimetras × aukštis − angos), be vonios",
-    "known": "TK-103"
+    "known": ""
    },
    {
     "k": "SAP-04",
     "label": "Sienų plytelės (SAP-04)",
     "unit": "m²",
     "hand": 29.252,
-    "prog": 31.4,
-    "dev": 0.0734308765212635,
-    "st": "known",
+    "prog": 29.3,
+    "dev": 0.0016409134418160064,
+    "st": "ok",
     "f": "vonia 11,24 × 2,80 − 2,22",
-    "known": "TK-103"
+    "known": ""
    },
    {
     "k": "st-prep",
@@ -1720,7 +1720,7 @@
     "dev": -0.017541236861216933,
     "st": "known",
     "f": "PAM-01 (+gilinimas) + PAM-04…07 + SIE-06 + PER-01",
-    "known": "TK-111, TK-102, TK-101"
+    "known": "TK-111, TK-102"
    },
    {
     "k": "st-shell",
@@ -1730,8 +1730,8 @@
     "prog": 18129,
     "dev": 0.6593808955599406,
     "st": "known",
-    "f": "SIE-01 + SIE-05 + SIE-07",
-    "known": "TK-101"
+    "f": "SIE-01 + SIE-05 + SIE-07 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 96 m² – V2-E5, rankiniame jos nėra)",
+    "known": "V2-E5"
    },
    {
     "k": "st-roof",
@@ -1760,11 +1760,11 @@
     "label": "Etapas: vidaus apdaila be elektros ir turėklų, €",
     "unit": "€",
     "hand": 31109.171099999996,
-    "prog": 29887.149999999998,
-    "dev": -0.03928169915141192,
+    "prog": 29071.099999999995,
+    "dev": -0.06551351347320217,
     "st": "known",
-    "f": "grindys, sienos, lubos, plytelės, durys, palangės, laiptai",
-    "known": "TK-103"
+    "f": "grindys, sienos, lubos, plytelės, durys, palangės, laiptai (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71)",
+    "known": "T71"
    },
    {
     "k": "Ah",
@@ -2236,9 +2236,9 @@
     "label": "Miegamasis 1: lubos su nuožulnomis",
     "unit": "m²",
     "hand": 32.45181268051598,
-    "prog": 32.8,
-    "dev": 0.010729364270399298,
-    "st": "known",
+    "prog": 32.5,
+    "dev": 0.0014848883776823192,
+    "st": "ok",
     "f": "3,74 × (2 × 1,30 × √2 + 5,0) – nuožulnos nuo vidinio sienos paviršiaus",
     "known": "TK-253"
    },
@@ -2247,8 +2247,8 @@
     "label": "Koridorius: lubos (anga – grindyse)",
     "unit": "m²",
     "hand": 16.31267589287969,
-    "prog": 12.3,
-    "dev": -0.24598514181423656,
+    "prog": 12.2,
+    "dev": -0.25211534391330787,
     "st": "known",
     "f": "1,88 × 8,677",
     "known": "TK-254"
@@ -2269,8 +2269,8 @@
     "label": "Miegamasis 1: sienų dažymas iki nuožulnių lubų",
     "unit": "m²",
     "hand": 40.476,
-    "prog": 40.4,
-    "dev": -0.0018776558948512825,
+    "prog": 40.5,
+    "dev": 0.0005929439667951604,
     "st": "ok",
     "f": "2 × 2 × ∫₀³⁸⁰ min(250, 120 + s) ds + 2 × 3,74 × 1,2 − angos 3,12",
     "known": ""
@@ -2280,33 +2280,33 @@
     "label": "Vonia 2: sienų plytelės iki lubų",
     "unit": "m²",
     "hand": 28.628,
-    "prog": 29.5,
-    "dev": 0.030459689814167943,
-    "st": "known",
+    "prog": 28.6,
+    "dev": -0.0009780634343998426,
+    "st": "ok",
     "f": "2 × ∫₀³⁷⁴ min(250, 120 + s) ds + 3,74 × 1,2 + 3,74 × 2,5 − angos 2,22",
-    "known": "TK-255"
+    "known": ""
    },
    {
     "k": "wall-liv",
     "label": "Svetainė: sienų dažymas",
     "unit": "m²",
     "hand": 65.28399999999999,
-    "prog": 69,
-    "dev": 0.0569205318301576,
-    "st": "known",
+    "prog": 65.3,
+    "dev": 0.0002450830218737416,
+    "st": "ok",
     "f": "vidinis perimetras 26,68 × 2,8 − angos 9,42",
-    "known": "TK-255"
+    "known": ""
    },
    {
     "k": "skirt-liv",
     "label": "Svetainė: grindjuostės",
     "unit": "m",
     "hand": 24.98,
-    "prog": 28,
-    "dev": 0.1208967173738991,
-    "st": "known",
+    "prog": 25,
+    "dev": 0.0008006405124099109,
+    "st": "ok",
     "f": "vidinis perimetras 26,68 − durų plotis 1,7",
-    "known": "TK-255"
+    "known": ""
    },
    {
     "k": "win",
@@ -2679,11 +2679,11 @@
     "label": "Virtuvės sienų dažymas",
     "unit": "m²",
     "hand": 51.702000000000005,
-    "prog": 54.5,
-    "dev": 0.0541178290975203,
-    "st": "known",
+    "prog": 51.7,
+    "dev": -0.00003868322308619481,
+    "st": "ok",
     "f": "vidinis perimetras 20,96 × 2,7 − angos 4,89",
-    "known": "TK-255"
+    "known": ""
    },
    {
     "k": "k-top",

@@ -115,7 +115,7 @@ module.exports = {
     { k: 'sill', label: 'Vidinės palangės', v: sills, unit: 'm', get: ln('LAN-07'), f: 'Σ langų pločių' },
     { k: 'dint', label: 'Vidaus durys', v: 6, unit: 'vnt', get: ln('DUR-04'), f: '6 vnt.' },
     { k: 'fl-kit', label: 'Virtuvės grindų plytelės', v: A('v0kit'), unit: 'm²', get: lnRoom('GRI-07', 'v0kit'), f: '= grynasis plotas' },
-    { k: 'wall-kit', label: 'Virtuvės sienų dažymas', v: kitWall, unit: 'm²', get: lnRoom('SAP-02', 'v0kit'), known: 'TK-255', f: 'vidinis perimetras 20,96 × 2,7 − angos 4,89' },
+    { k: 'wall-kit', label: 'Virtuvės sienų dažymas', v: kitWall, unit: 'm²', get: lnRoom('SAP-02', 'v0kit'), f: 'vidinis perimetras 20,96 × 2,7 − angos 4,89' },
     // --- virtuvė ir baldai ---
     { k: 'k-top', label: 'Stalviršių ilgis (L + sala)', v: (topL + topI) / 100, unit: 'm', get: `E.lines.filter(l=>l.id==='VIR-02').reduce((s,l)=>s+l.qty*l.mult,0)`, f: '(360 + 330 − 62) + 244 cm' },
     { k: 'k-mods', label: 'Virtuvės modulių skaičius', v: Object.values(mods).reduce((s, n) => s + n, 0), unit: 'vnt', get: `p.items.filter(it=>it.kg==='v0kit'&&it.km!=='stool'&&it.km!=='top').length`, f: '13 apatinių/aukštų + 5 viršutinės + 4 salos' },
