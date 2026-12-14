@@ -122,6 +122,24 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails.p
   ok(free.open === 'left,right' && free.rails === 'left,right' && free.ok && free.minSteps === 4 && free.hMin === 90, `turėklai: laisvai stovintys laiptai („${free.room}“ viduryje) – atviri ${free.open}, aptverti ${free.rails}; riba > 3 pakopos, ≥ 90 cm`);
   await pg.click('#pb [data-railsides="open"]'); await pg.waitForTimeout(300);
 
+  // Šablonų laiptai: visi patogūs (2h + b = 60–65, h ≤ 18,5, b ≥ 25), nekerta sienų, normų klaidų 0, baldų persidengimų nepadaugėjo
+  const tpl = await pg.evaluate(async () => {
+    const out = [];
+    for (const t of N.TEMPLATES) {
+      N.App.newFromTemplate(t.id); await new Promise((r) => setTimeout(r, 300));
+      const p = N.App.p, st = p.items.filter((i) => (N.ITEMS[i.cat] || {}).stairs);
+      if (!st.length) continue;
+      const gs = st.map((i) => ({ i, g: N.stairGeom(i, p), clash: N.stairClash ? N.stairClash(p, i).bad : 0 }));
+      const errs = N.Norms.check(p).filter((f) => f.severity === 'klaida').map((f) => f.title);
+      const coll = N.FurnCheck ? p.levels.flatMap((l) => N.FurnCheck.run(p, l.idx)).filter((x) => x.kind === 'item' && /laipt/i.test(x.msg || '')).length : 0;
+      out.push({ t: t.id, st: gs.map(({ i, g, clash }) => `${i.cat.replace('stairs-', '')} ${g.n}×${g.h}/${g.b} (${g.rule}) ${g.ok ? 'ok' : 'NETINKA'}${clash ? ' kerta ' + clash : ''}`), ok: gs.every((x) => x.g.ok && !x.clash), errs, coll });
+    }
+    return out;
+  });
+  tpl.forEach((x) => console.log(`  ${x.t.padEnd(20)} ${x.st.join(' | ')}${x.errs.length ? ' · klaidos: ' + x.errs.join('; ') : ''}`));
+  ok(tpl.length >= 12 && tpl.every((x) => x.ok), `šablonų su laiptais ${tpl.length}: visi laiptai patogūs ir nekerta sienų${tpl.filter((x) => !x.ok).map((x) => ' – ' + x.t).join('')}`);
+  ok(tpl.every((x) => !x.errs.length && !x.coll), `šablonuose su laiptais normų klaidų 0, baldai su laiptais nepersidengia${tpl.filter((x) => x.errs.length || x.coll).map((x) => ' – ' + x.t + ': ' + x.errs.join('; ')).join('')}`);
+
   // T17: kainų tvarka
   const pr = await pg.evaluate(() => {
     const k = (cat, color) => { const it = { cat, color }; const s = N.stairPrice(it); return { id: s.id, t: Math.round(N.unitPrice(s.id, s.mult).t) }; };

@@ -1,6 +1,6 @@
 # „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra
 
-Sugeneruota: 2026-12-14 05:27 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
+Sugeneruota: 2026-12-14 05:58 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
 
 **Rezultatas: 5/5 šablonų be klaidų, konsolės klaidų 0.**
 
@@ -10,11 +10,11 @@ PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba 
 
 | Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | 8 priedo sąrašas | „patikrinti“ | Laikas |
 |---|---|---|---|---|---|---|---|---|---|---|
-| seimos-100 | cover 10, hRidge 5 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 2/2 | 21/21 | 16 punktų OK | 26 | 61 s |
-| su-garazu-120 | dist 12, green 85, line 20 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 5/5 | 21/21 | 16 punktų OK | 26 | 37 s |
-| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 3/3 | 22/22 | 16 punktų OK | 25 | 39 s |
-| mansarda-130 | — | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 22 | 38 s |
-| su-rusiu | hEave 2.5 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 26 | 49 s |
+| seimos-100 | cover 10, hRidge 5 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 2/2 | 21/21 | 16 punktų OK | 26 | 58 s |
+| su-garazu-120 | dist 12, green 85, line 20 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 5/5 | 21/21 | 17 punktų OK | 26 | 42 s |
+| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 3/3 | 22/22 | 16 punktų OK | 25 | 44 s |
+| mansarda-130 | — | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 22 | 41 s |
+| su-rusiu | hEave 2.5 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 26 | 35 s |
 
 ## Lapų sudėtis (mansarda-130)
 
@@ -48,14 +48,14 @@ PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba 
 | Sklypo plotas | 954,8 | 954.75 | siteReg.plot |
 | Užstatymo plotas | 130 | 130 | siteReg.foot |
 | Užstatymo tankis | 13,6 | 13.6161 | siteReg.cover*100 |
-| Užstatymo intensyvumas | 0,21 | 0.2132 | siteReg.intens |
+| Užstatymo intensyvumas | 0,21 | 0.2122 | siteReg.intens |
 | Priklausomųjų želdynų plotas | 776,1 | 776.1 | siteReg.green |
-| Bendrasis plotas | 203,5 | 203.5402 | areas.bend |
-| Naudingasis plotas | 203,5 | 203.5402 | areas.naud |
+| Bendrasis plotas | 202,6 | 202.6402 | areas.bend |
+| Naudingasis plotas | 202,6 | 202.6402 | areas.naud |
 | Gyvenamasis plotas | 111,3 | 111.3131 | areas.gyv |
 | Negyvenamųjų patalpų plotas | 0 | 0 | areas.neg |
-| Šildomas plotas | 212,6 | 212.6256 | energy.Ah |
-| Šildomas vidaus tūris | 564 | 564.179 | energy.V |
+| Šildomas plotas | 211,7 | 211.7256 | energy.Ah |
+| Šildomas vidaus tūris | 562 | 561.929 | energy.V |
 | Pastato tūris (išorinis, apytiksliai) | 1 130 | — (PP įvertis) | calc |
 | Antžeminių aukštų skaičius | 2 | 2 | siteReg.floors |
 | Požeminių aukštų skaičius | 0 | — (PP įvertis) | calc |
@@ -80,7 +80,7 @@ Eilutės „calc“ (išorinis tūris, požeminiai aukštai, butų skaičius) �
 - klaida: Per mažai želdynų – Želdynų plotas 79,7 % sklypo (907,7 m²: sklypas 1 139 − užstatymas 173,2 − kietosios dangos 58,1 m²), o reglamentas reikalauja ne mažiau kaip 85 %.
 
 **kubas-160**: 
-- klaida: Viršytas užstatymo intensyvumas – Užstatymo intensyvumas 0,11 (antžeminių aukštų bendrasis plotas 192,1 m² / sklypas 1 714,5 m²), o sklypo reglamentas leidžia ne daugiau kaip 0,1.
+- klaida: Viršytas užstatymo intensyvumas – Užstatymo intensyvumas 0,11 (antžeminių aukštų bendrasis plotas 192 m² / sklypas 1 714,5 m²), o sklypo reglamentas leidžia ne daugiau kaip 0,1.
 - klaida: Per daug aukštų – Name 2 antžeminiai aukštai (su mansarda), o reglamentas leidžia ne daugiau kaip 1.
 - klaida: Plokščias stogas neleidžiamas – Reglamentas leidžia stogo nuolydį nuo 30°, o name plokščias stogas.
 
@@ -118,8 +118,8 @@ Būsena: **yra** – sugeneruota iš modelio; **dalinai** – sugeneruota, bet r
 | Šablonas | Sklypas (bandymui) | Ašys planuose (x×y) | Vertikalusis planas | Vid. žemė fasaduose, cm nuo ±0,000 | Patikra |
 |---|---|---|---|---|---|
 | seimos-100 | lygus | 6×4 | 25 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | OK |
-| su-garazu-120 | lygus | 8×5 | 28 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | OK |
-| kubas-160 | far 3000, lks true | 5×4, 5×4 | 36 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | OK |
+| su-garazu-120 | consent true | 8×5 | 28 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | OK |
+| kubas-160 | far 3000, lks true | 5×4, 6×4 | 36 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | OK |
 | mansarda-130 | slope slope10, z0 112.4 | 5×4, 4×4 | 25 žymių, 424 horiz. atkarpų | -54.8 / -54.8 / -54.8 / -54.8 | OK |
 | su-rusiu | slope street | 6×4, 7×4 | 25 žymių, 420 horiz. atkarpų | -47.2 / -47.2 / -47.2 / -47.2 | OK |
 

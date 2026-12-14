@@ -9,12 +9,13 @@
     plaster: ['Plaster001', 2.0, 2.0],
     concrete: ['Concrete034', 1.1, 0.55],
     brick: ['Bricks105', 2.4, 1.2],
-    rooftile: ['RoofingTiles014A', 2.9, 2.9],
+    rooftile: ['RoofingTiles014A', 1.5, 1.5], // ~30 cm čerpės, kaip procedūrinės (ambientCG nurodo 2,9 m, bet čerpės tada atrodė dvigubai per didelės)
     sidingH: ['WoodSiding008', 1.2, 1.2],
     sidingV: ['WoodSiding008', 1.2, 1.2, true],
     wood: ['WoodFloor051', 1.8, 1.8],
     tile: ['Tiles107', (m) => (8 * (m.tile || 30)) / 100],
     paving: ['PavingStones128', 3.5, 3.5],
+    grass: ['Grass004', 1.4, 1.4],
   };
   const SCAN_IMG = new Map(); // id → Promise<{color, normal, rough}>
   const SCAN_DONE = new WeakSet();

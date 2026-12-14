@@ -235,3 +235,12 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 - Kai kurios priežastys (T26, T28, trys trukmės, T29, PDF peržiūra) jau ištaisytos su regresijos testais, bet balai nekeliami, kol pokalbis nepertestuos.
 - Dvi sumos: 12 bendrų sričių – Mes 92.5 / Cedreo 95.5; 23 sritys – Mes 171 / Cedreo 124.
 - Skiltis „Darbo eiga“ perkelta į „Istorija“.
+
+### 04:50 – naujos užduočių grupės iš nurodymų dokumento
+- GRK-09…16 (statytojų poreikiai) paskirstyti pagal pokalbio prioritetą:
+  - B – GRK-13 kiekių pagrindimas, GRK-14 konstrukcijų patikra, GRK-06 kainų neapibrėžtumas;
+  - C2 – GRK-09 sklypo planas iš kadastro plano, GRK-15 remonto režimas;
+  - A – GRK-10 pakeitimai ir revizijos, GRK-07 į ZIP paketą, GRK-03 paketai pagal amatą, P2D-08 angų žiniaraštis;
+  - F – GRK-11 kliento pasirinkimai, GRK-12 užsakymai tiekėjams, GRK-04 statybos eiliškumas;
+  - E – GRK-16 pastabos ir klausimai (RFI).
+- Renderių specifikacija REN-01…04 – C1; stiliaus paketai STY-01…06 – D.

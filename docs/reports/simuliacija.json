@@ -25,121 +25,121 @@
   "winter": {
    "no": 422,
    "yes": 293,
-   "costNo": 187093,
-   "costYes": 187596
+   "costNo": 187095,
+   "costYes": 187598
   },
   "mc": [
    {
     "system": "frame",
     "m": 0,
     "first": 17,
-    "med": 45,
-    "max": 49,
+    "med": 42,
+    "max": 57,
     "p50": 306,
     "p90": 337,
-    "c50": 184678,
-    "c90": 190724,
+    "c50": 184679,
+    "c90": 190726,
     "ok": true
    },
    {
     "system": "frame",
     "m": 3,
-    "first": 30,
-    "med": 52,
-    "max": 67,
+    "first": 20,
+    "med": 35,
+    "max": 36,
     "p50": 232,
     "p90": 262,
-    "c50": 183942,
-    "c90": 185527,
+    "c50": 183944,
+    "c90": 185529,
     "ok": true
    },
    {
     "system": "frame",
     "m": 6,
-    "first": 28,
-    "med": 40,
-    "max": 62,
+    "first": 11,
+    "med": 13,
+    "max": 27,
     "p50": 234,
     "p90": 300,
-    "c50": 186401,
-    "c90": 187938,
+    "c50": 186402,
+    "c90": 187940,
     "ok": true
    },
    {
     "system": "frame",
     "m": 10,
-    "first": 34,
-    "med": 47,
-    "max": 51,
+    "first": 12,
+    "med": 32,
+    "max": 34,
     "p50": 368,
     "p90": 401,
-    "c50": 185283,
-    "c90": 190856,
+    "c50": 185284,
+    "c90": 190858,
     "ok": true
    },
    {
     "system": "masonry",
     "m": 0,
-    "first": 38,
-    "med": 46,
-    "max": 78,
+    "first": 19,
+    "med": 28,
+    "max": 93,
     "p50": 403,
     "p90": 433,
-    "c50": 188381,
-    "c90": 195197,
+    "c50": 188383,
+    "c90": 195198,
     "ok": true
    },
    {
     "system": "masonry",
     "m": 3,
-    "first": 22,
-    "med": 27,
-    "max": 38,
+    "first": 33,
+    "med": 61,
+    "max": 66,
     "p50": 330,
     "p90": 366,
-    "c50": 188172,
-    "c90": 190385,
+    "c50": 188174,
+    "c90": 190386,
     "ok": true
    },
    {
     "system": "masonry",
     "m": 6,
-    "first": 24,
-    "med": 30,
-    "max": 39,
+    "first": 18,
+    "med": 24,
+    "max": 30,
     "p50": 350,
     "p90": 385,
-    "c50": 189436,
-    "c90": 192112,
+    "c50": 189438,
+    "c90": 192114,
     "ok": true
    },
    {
     "system": "masonry",
     "m": 10,
-    "first": 34,
-    "med": 40,
-    "max": 64,
+    "first": 22,
+    "med": 36,
+    "max": 46,
     "p50": 465,
     "p90": 499,
-    "c50": 189013,
-    "c90": 195683,
+    "c50": 189014,
+    "c90": 195685,
     "ok": true
    }
   ],
   "pay": [
    {
     "system": "frame",
-    "mapped": 180687,
-    "total": 180687,
-    "pct": 99.99999999999999,
+    "mapped": 180689,
+    "total": 180689,
+    "pct": 99.99999999999997,
     "shares": 100,
     "extraNotInEst": 1807
    },
    {
     "system": "masonry",
-    "mapped": 180687,
-    "total": 180687,
-    "pct": 99.99999999999999,
+    "mapped": 180689,
+    "total": 180689,
+    "pct": 99.99999999999997,
     "shares": 100,
     "extraNotInEst": 1807
    }
@@ -185,8 +185,8 @@
    "shape": true,
    "gantt": true,
    "cash": true,
-   "sumCost": 180688,
-   "estTotal": 180687
+   "sumCost": 180690,
+   "estTotal": 180689
   },
   "season": {
    "coldStarts": 0,
@@ -211,12 +211,12 @@
  "wait": {
   "permit": "permit",
   "cold": "cold",
-  "txt": "Laukiama šilumos: šlapieji darbai galimi, kai dienos vidurkis ≥ +5 °C („Juostiniai pamatai ir cokolis“ – nuo 2027 m. balandžio 5 d.).Įjungti žiemos priemonesPraleisti laukimą",
+  "txt": "Laukiama šilumos: šlapieji darbai galimi, kai dienos vidurkis ≥ +5 °C („Juostiniai pamatai ir cokolis“ – nuo 2027 m. kovo 31 d.).Įjungti žiemos priemonesPraleisti laukimą",
   "btn": true,
-  "before": 80,
+  "before": 77,
   "after": 13,
   "winterOn": true,
-  "perSec": 1.0002999999970204,
+  "perSec": 1.00429999999702,
   "skip": null
  },
  "dCost": "≈ 10,6 mėn.",
@@ -225,7 +225,7 @@
    "mc": true,
    "p50": "2028 vas. 8 d.",
    "p90": "2028 kov. 9 d.",
-   "ms": 22.9,
+   "ms": 14.2,
    "mits": 12,
    "prl": 38,
    "gantt": true,
@@ -241,30 +241,30 @@
   },
   "run1": {
    "model": 2,
-   "day": 62.66579999996723,
+   "day": 45.06620000006258,
    "speed": 20,
    "st": "running",
    "locked": true,
-   "clock": "57 diena"
+   "clock": "42 diena"
   },
   "fin": {
    "st": "done",
    "ticks": 0,
-   "day": 205,
-   "total": 205,
-   "spent": 186844,
-   "log": 3,
+   "day": 237,
+   "total": 237,
+   "spent": 187471,
+   "log": 4,
    "paid": 13,
    "n": 13,
    "h2": "Namas pastatytas",
    "locked": false,
-   "wallet": 813156,
-   "cost": 186845
+   "wallet": 812529,
+   "cost": 187471
   },
   "leg": {
    "st": "done",
    "html": true,
-   "ticks": 1082
+   "ticks": 1112
   }
  }
 }

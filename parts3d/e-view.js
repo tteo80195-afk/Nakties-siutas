@@ -1217,7 +1217,8 @@
           res(this._rasterMs);
         };
         const step = () => {
-          if (this._busy) return setTimeout(step, 200);
+          // kol fone ruošiamos tekstūros / šešėliuoklės (a-pbr.js) – palaukti: pirmas kadras jas įkeltų ir užtruktų
+          if (this._busy || this._compiling) return setTimeout(step, 250);
           const loop0 = PBR_LOOP;
           let t0, sync = null;
           try {

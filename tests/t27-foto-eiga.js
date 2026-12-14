@@ -11,6 +11,9 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   await pg.waitForTimeout(1500);
   await (await pg.$('[data-tpl="seimos-100"]') || await pg.$('[data-tpl]')).click();
   await pg.waitForTimeout(2500);
+  // kaip vartotojas: nuotraukos langas atidaromas, kai 3D vaizdas jau paruoštas (tekstūros ir šešėliuoklės fone baigtos)
+  await pg.waitForFunction(() => N.App.v3 && !N.App.v3._compiling, null, { timeout: 120000 }).catch(() => {});
+  await pg.waitForTimeout(1500);
   const asp = await pg.evaluate(() => { const c = N.App.v3.renderer.domElement; return c.clientWidth / c.clientHeight; });
   // langas neturi sustingti: matuojame ilgiausią pertrauką tarp laikmačio kvietimų 4 s po atidarymo
   await pg.evaluate(() => { window.__gap = 0; let last = performance.now(); const t0 = last; const id = setInterval(() => { const n = performance.now(); window.__gap = Math.max(window.__gap, n - last); last = n; if (n - t0 > 4000) clearInterval(id); }, 50); });

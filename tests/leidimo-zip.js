@@ -19,7 +19,7 @@ bad = z.testzip()
 out = {'bad': bad, 'files': []}
 for i in z.infolist():
     d = z.read(i.filename)
-    out['files'].append({'name': i.filename, 'size': i.file_size, 'packed': i.compress_size, 'method': i.compress_type, 'head': d[:200].decode('latin-1'), 'tail': d[-60:].decode('latin-1')})
+    out['files'].append({'name': i.filename, 'size': i.file_size, 'packed': i.compress_size, 'method': i.compress_type, 'head': d[:600].decode('latin-1'), 'tail': d[-60:].decode('latin-1')})
     with open(sys.argv[2] + '/' + str(len(out['files'])) + '.bin', 'wb') as f: f.write(d)
 x = [f for f in out['files'] if f['name'].endswith('.xlsx')]
 if x:
@@ -78,8 +78,9 @@ print(json.dumps(out))
       a7: consent ? /\[ \] A7 Kaimyno sutikimas arba servitutas – PAŽYMĖTA/.test(z.readme || '') && /A7 Kaimyno sutikimas arba servitutas \(Statybos/.test(z.readme || '') : !/PAŽYMĖTA/.test(z.readme || ''),
       deflate: z.files.some((x) => x.method === 8),
     };
+    chk.name = /statybos leidimo paketas\.zip$/.test(last.zip.name) && (dl.suggestedFilename() === last.zip.name || dl.suggestedFilename() === 'download'); // be grafinės aplinkos Chromium ne ASCII vardą keičia į „download“
     const ok = Object.values(chk).every(Boolean);
-    R.push({ id, consent, ok, chk, ms, size: fs.statSync(f).size, files: z.files.map((x) => ({ name: x.name, size: x.size, packed: x.packed, method: x.method === 8 ? 'deflate' : 'store' })), pages, ezdxf, name: dl.suggestedFilename() });
+    R.push({ id, consent, ok, chk, ms, size: fs.statSync(f).size, zipName: last.zip.name, files: z.files.map((x) => ({ name: x.name, size: x.size, packed: x.packed, method: x.method === 8 ? 'deflate' : 'store' })), pages, ezdxf, name: dl.suggestedFilename() });
     console.log(`${ok ? 'OK  ' : 'FAIL'} ${id}: ${dl.suggestedFilename()} ${Math.round(fs.statSync(f).size / 1024)} kB, ${z.files.length} failai, PDF ${pages} psl., DXF ezdxf klaidų ${ezdxf}, ${(ms / 1000).toFixed(0)} s ${ok ? '' : JSON.stringify(chk)}`);
     if (id === 'seimos-100') fs.writeFileSync(path.join(REP, 'leidimo-zip-README.md'), z.readme || '');
   }
@@ -89,7 +90,7 @@ print(json.dumps(out))
     `Sugeneruota: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · \`node tests/leidimo-zip.js\`.`, '',
     `**Rezultatas: ${pass}/${R.length}${errs.length ? `, konsolės klaidų ${errs.length}` : ', konsolės klaidų 0'}.**`, '',
     'Meniu → „Statybos leidimo paketas (ZIP)“ atsisiunčia vieną failą. ZIP rašomas be bibliotekų (`app/js/permit-zip.js`): vietinės antraštės, centrinis katalogas, CRC-32, UTF-8 vardai; tekstiniai failai (DXF, IFC, README) glaudinami DEFLATE per naršyklės `CompressionStream(\'deflate-raw\')`, PDF ir XLSX (jau suglaudinti) – STORE. Testas atsisiuntimą išpakuoja Python `zipfile` (nepriklausomas skaitytuvas, `testzip()` – CRC) ir tikrina kiekvieną failą.', '',
-    ...R.flatMap((x) => [`## ${x.id}${x.consent ? ' (pažymėta „Bus kaimyno sutikimas“)' : ''}`, '', `Failas „${x.name}“, ${Math.round(x.size / 1024)} kB, ${(x.ms / 1000).toFixed(0)} s.`, '',
+    ...R.flatMap((x) => [`## ${x.id}${x.consent ? ' (pažymėta „Bus kaimyno sutikimas“)' : ''}`, '', `Failas „${x.zipName}“, ${Math.round(x.size / 1024)} kB, ${(x.ms / 1000).toFixed(0)} s.`, '',
       '| Failas | Dydis | Suglaudinta | Būdas |', '|---|---|---|---|', ...x.files.map((f) => `| ${f.name} | ${Math.round(f.size / 1024)} kB | ${Math.round(f.packed / 1024)} kB | ${f.method} |`), '',
       'Patikros: ' + Object.entries(x.chk).map(([k, v]) => `${k} ${v ? '✓' : '✗'}`).join(', ') + `; PDF ${x.pages} psl.; DXF ezdxf recover klaidų: ${x.ezdxf}.`, '']),
     'README pavyzdys – `leidimo-zip-README.md`.', '',

@@ -229,7 +229,7 @@
       const wW = F.CW - 215 - 60 >= 75 && wl >= 100;
       const wS = !wW && F.CW - 125 >= 120;
       // naktinė spintelė ne prie durų (antros durys rytinėje sienoje – praėjimas tarp durų ≥ 60 cm, baldų patikra)
-      const byDoor = (u, v) => { const q = F.pt(u, v); return P.openings.some((o) => o.kind === 'door' && o.level === F.r.level && Math.hypot(o.x - q[0], o.y - q[1]) < o.w / 2 + 70); };
+      const byDoor = (u, v) => { const q = F.pt(u, v); return P.openings.filter((o) => o.kind === 'door' && o.level === F.r.level).concat(F.r._futureDoors || []).some((o) => Math.hypot(o.x - q[0], o.y - q[1]) < o.w / 2 + 70); };
       if (F.CH >= bw + 120) {
         if (!byDoor(F.CW - 20, F.CH / 2 - bw / 2 - 28)) put(F, 'nightstand', 'f', 0, { u: F.CW - 20, v: F.CH / 2 - bw / 2 - 28, rot: 90 });
         if ((!wS || F.CH / 2 + bw / 2 + 55 <= F.CH - 62) && !byDoor(F.CW - 20, F.CH / 2 + bw / 2 + 28)) put(F, 'nightstand', 'f', 0, { u: F.CW - 20, v: F.CH / 2 + bw / 2 + 28, rot: 90 });
@@ -500,6 +500,14 @@
       return 'start';
     };
     const rows = [[b.top, true], [b.bottom, false]];
+    // durys „per kaimyną“ (via) atsiranda vėliau nei kaimyno baldai – iš anksto pažymima jų vieta (baldai ne prie durų)
+    for (const [arr, isTop] of rows) arr.forEach((r, i) => {
+      const via = r._spec.via; if (!via) return;
+      const nb = via === 'prev' ? arr[i - 1] : arr[i + 1]; if (!nb) return;
+      const sg = shared(nb, r); if (!sg) return;
+      const L = G.dist(sg[0], sg[1]), dw = N.DOOR_TYPES[r._spec.door || TH.intDoor].w, at = isTop ? L - 22 - dw / 2 : 22 + dw / 2;
+      (nb._futureDoors = nb._futureDoors || []).push({ x: sg[0][0] + (sg[1][0] - sg[0][0]) * at / L, y: sg[0][1] + (sg[1][1] - sg[0][1]) * at / L, w: dw });
+    });
     for (const [arr, isTop] of rows) {
       arr.forEach((r, i) => {
         const sp = r._spec;
@@ -1085,9 +1093,10 @@
   def('klasika-mansarda', 'Klasika su mansarda', 'Klasikinis dvišlaitis namas su stačiu stogu ir trimis miegamaisiais mansardoje.', ['su mansarda'], () =>
     house({
       id: 'klasika-mansarda', name: 'Klasika su mansarda', W: 1200, D: 1000, Lw: 560, Ht: 400, Cw: 240,
-      top: [['office', 'Kabinetas', 340], ['wc', 'WC', 170, { win: 'Mažas' }], ['storage', 'Sandėliukas', '*', { win: false }]],
-      bottom: [['hall', 'Prieškambaris', 280, { ext: { type: 'ext-classic' } }], ['tech', 'Techninė patalpa', '*']],
-      upper: { height: 250, top: [['bedroom', 'Miegamasis', 420], ['wardrobe', 'Drabužinė', 180, { via: 'prev', win: false }], ['bath', 'Vonia', 280], ['storage', 'Sandėliukas', '*', { win: false }]], bottom: [['kids', 'Vaikų kambarys', 400], ['kids', 'Vaikų kambarys', 400], ['bedroom', 'Svečių kambarys', '*']] },
+      // holo šiaurinėje sienoje – laiptai: durys tik abiejuose laiptų galuose (WC vakaruose, kabinetas rytuose), sandėliukas – pietinėje eilėje
+      top: [['wc', 'WC', 170, { win: 'Mažas' }], ['office', 'Kabinetas', '*']],
+      bottom: [['hall', 'Prieškambaris', 280, { ext: { type: 'ext-classic' } }], ['storage', 'Sandėliukas', 140, { win: false }], ['tech', 'Techninė patalpa', '*']],
+      upper: { height: 250, top: [['bath', 'Vonia', 280], ['bedroom', 'Miegamasis', 420], ['wardrobe', 'Drabužinė', 180, { via: 'prev', win: false }], ['storage', 'Sandėliukas', '*', { win: false }]], bottom: [['kids', 'Vaikų kambarys', 400], ['kids', 'Vaikų kambarys', 400], ['bedroom', 'Svečių kambarys', '*']] },
       theme: { day: 'fl-herring-light', night: 'fl-oak-white', bed: 'paint-blue-mist', kids: 'paint-blush', fabric: '#e9e6df', wood: '#e4d6c2', kitchen: '#f2f2ef', tile: 'tile-white-metro', wet: 'fl-tile-hex', frameColor: '#ffffff', frame: 'pvcA', intDoor: 'int-panel', extDoor: 'ext-classic', extDoorColor: '#1f3a5f' },
       knee: 100,
       roof: { type: 'gable', pitch: 45, overhang: 50, cover: 'roof-ceramic-engobe' },
@@ -1098,9 +1107,11 @@
   def('kubas-160', 'Kubas su terasa ant stogo', 'Dviejų aukštų kubo formos namas su plokščiu stogu-terasa.', ['dviaukštis', 'plokščias stogas', 'terasa ant stogo'], () =>
     house({
       id: 'kubas-160', name: 'Kubas su terasa ant stogo', W: 1100, D: 1000, Lw: 520, Ht: 400, Cw: 240,
-      top: [['office', 'Kabinetas', 380], ['wc', 'WC', '*', { win: 'Mažas' }]],
-      bottom: [['hall', 'Prieškambaris', 260, { ext: { type: 'ext-pivot' } }], ['tech', 'Techninė patalpa', '*']],
-      upper: { height: 280, top: [['bedroom', 'Miegamasis', 420], ['bath', 'Vonia', 280], ['office', 'Darbo kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 360], ['wardrobe', 'Drabužinė', 180, { win: false }], ['kids', 'Vaikų kambarys', '*']] },
+      // holas (5,8 m) trumpesnis už laiptus su durimis abiejuose galuose (≥ 6,2 m): šiaurėje – vienas kabinetas, WC – pietinėje eilėje;
+      // 2 aukšte koridoriaus šiaurėje – anga ir laiptai į stogą, todėl šiaurėje tik miegamasis su drabužine ir vonia (per miegamąjį), bendra vonia – pietuose
+      top: [['office', 'Kabinetas', '*']],
+      bottom: [['hall', 'Prieškambaris', 260, { ext: { type: 'ext-pivot' } }], ['wc', 'WC', 150, { win: 'Mažas' }], ['tech', 'Techninė patalpa', '*']],
+      upper: { height: 280, top: [['wardrobe', 'Drabužinė', 240, { via: 'next', win: false }], ['bedroom', 'Miegamasis', 520], ['bath', 'Vonia', '*', { via: 'prev' }]], bottom: [['kids', 'Vaikų kambarys', 380], ['bath', 'Vonia', 260], ['kids', 'Vaikų kambarys', '*']] },
       dayFurn: { noIsland: true },
       theme: { day: 'fl-micro-light', night: 'fl-oak-natural', bed: 'paint-light-grey', kids: 'paint-sky', fabric: '#2d2e30', wood: '#2b2b2c', kitchen: '#f2f2ef', tile: 'tile-grey-big', wet: 'fl-micro-grey', frameColor: '#111214', frame: 'alu', extDoor: 'ext-pivot', extDoorColor: '#111214', bedWin: 'Iki grindų', bigWin: 'Panoraminis' },
       roof: { type: 'terrace', pitch: 2, overhang: 0, cover: 'roof-pvc-grey' }, roofStairs: 'stairs-spiral',
@@ -1111,7 +1122,8 @@
   def('dviaukstis-terasa', 'Dviaukštis su terasa 2 aukšte', 'Antras aukštas mažesnis – virš svetainės įrengta didelė terasa.', ['dviaukštis', 'terasa ant stogo'], () =>
     house({
       id: 'dviaukstis-terasa', name: 'Dviaukštis su terasa 2 aukšte', W: 1460, D: 1000, Lw: 600, Ht: 400, Cw: 240,
-      top: [['bedroom', 'Svečių kambarys', 340], ['bath', 'Vonia', 240, { win: 'Vonios' }], ['office', 'Kabinetas', '*']],
+      // svečių vonia – per svečių kambarį: holo šiaurinėje sienoje laiptai, durys lieka tik jų galuose
+      top: [['bedroom', 'Svečių kambarys', 380], ['bath', 'Vonia', 220, { win: 'Vonios', via: 'prev' }], ['office', 'Kabinetas', '*']],
       bottom: [['hall', 'Prieškambaris', 280, { ext: {} }], ['wc', 'WC', 150], ['tech', 'Techninė patalpa', '*']],
       upper: { height: 280, x0: 600, top: [['bedroom', 'Miegamasis', 400], ['wardrobe', 'Drabužinė', 180, { via: 'prev', win: false }], ['bath', 'Vonia', '*']], bottom: [['kids', 'Vaikų kambarys', 440], ['kids', 'Vaikų kambarys', '*']] },
       theme: { day: 'fl-oak-natural', night: 'fl-oak-natural', bed: 'paint-sand', kids: 'paint-sage', fabric: '#8c8f94', wood: '#c9a27a', kitchen: '#5f6f5a', tile: 'tile-sand', frameColor: '#2f3338' },
@@ -1247,8 +1259,9 @@
   def('dviaukstis-180', 'Dviaukštis klasikinis', 'Dviejų aukštų šeimos namas su dvišlaičiu stogu, kabinetu ir garažu.', ['dviaukštis', 'su garažu', 'didelis'], () =>
     house({
       id: 'dviaukstis-180', name: 'Dviaukštis klasikinis', W: 1400, D: 1060, Lw: 640, Ht: 420, Cw: 240,
-      top: [['office', 'Kabinetas', 340], ['wc', 'WC', 180, { win: 'Mažas' }], ['storage', 'Sandėliukas', '*', { win: false }]],
-      bottom: [['hall', 'Prieškambaris', 300, { ext: {} }], ['tech', 'Techninė patalpa', '*']],
+      // holo šiaurinėje sienoje laiptai: durys tik jų galuose (WC vakaruose, kabinetas rytuose), sandėliukas – pietinėje eilėje
+      top: [['wc', 'WC', 180, { win: 'Mažas' }], ['office', 'Kabinetas', '*']],
+      bottom: [['hall', 'Prieškambaris', 300, { ext: {} }], ['storage', 'Sandėliukas', 180, { win: false }], ['tech', 'Techninė patalpa', '*']],
       garage: { w: 400, d: 640, cars: 1 },
       upper: { height: 280, top: [['bedroom', 'Miegamasis', 440], ['wardrobe', 'Drabužinė', 180, { via: 'prev', win: false }], ['bath', 'Vonia', 300, { via: 'prev' }], ['office', 'Darbo kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 380], ['kids', 'Vaikų kambarys', 360], ['bath', 'Vonia', 280], ['laundry', 'Skalbykla', '*']] },
       theme: { day: 'fl-oak-natural', night: 'fl-oak-natural', bed: 'paint-blue-mist', kids: 'paint-sage', fabric: '#8c8f94', wood: '#c9a27a', kitchen: '#3b3f45', tile: 'tile-white-big', frameColor: '#2f3338', intDoor: 'int-groove' },
@@ -1260,13 +1273,19 @@
   def('kompaktiskas-110', 'Kompaktiškas dviaukštis', 'Mažo užstatymo dviejų aukštų namas siauram sklypui.', ['dviaukštis', 'kompaktiškas'], () =>
     house({
       id: 'kompaktiskas-110', name: 'Kompaktiškas dviaukštis', W: 960, D: 860, Lw: 480, Ht: 340, Cw: 240,
-      top: [['wc', 'WC', 160, { win: 'Mažas' }], ['storage', 'Sandėliukas', '*', { win: false }]],
-      bottom: [['hall', 'Prieškambaris', '*', { ext: {} }]],
-      upper: { height: 270, top: [['bedroom', 'Miegamasis', 480], ['bath', 'Vonia', '*']], bottom: [['kids', 'Vaikų kambarys', 480], ['kids', 'Vaikų kambarys', '*']] },
+      // holas (4,8 m) vos ilgesnis už laiptus (≥ 4,0 m): šiaurinėje holo sienoje durų nėra – sandėliukas atsidaro į virtuvę (prie holo),
+      // WC – pietinėje eilėje šalia prieškambario; 2 aukšte vonia ir miegamojo durys – vakariau angos, drabužinė – per miegamąjį
+      top: [['storage', 'Sandėliukas', '*', { win: false, noDoor: true }]],
+      bottom: [['hall', 'Prieškambaris', '*', { ext: {} }], ['wc', 'WC', 160, { win: 'Mažas' }]],
+      upper: { height: 270, top: [['bath', 'Vonia', 280], ['bedroom', 'Miegamasis', 480], ['wardrobe', 'Drabužinė', '*', { via: 'prev', win: false }]], bottom: [['kids', 'Vaikų kambarys', 480], ['kids', 'Vaikų kambarys', '*']] },
       dayFurn: { noIsland: true },
       theme: { day: 'fl-lam-grey', night: 'fl-lam-grey', bed: 'paint-light-grey', kids: 'paint-sky', fabric: '#3e4a5c', wood: '#f2f2ef', kitchen: '#f2f2ef', tile: 'tile-white-big', frameColor: '#2f3338' },
       roof: { type: 'gable', pitch: 40, overhang: 40, cover: 'roof-seam-graphite' },
       exterior: { facade: 'fac-plaster-grey', upper: 'fac-wood-black', plinth: '#2b2b2b' }, margins: [800, 400, 1000, 400],
+      after(p, c) {
+        // sandėliukas – iš virtuvės-svetainės, pietiniame bendros sienos gale (prie holo)
+        if (c.day && c.g.top[0]) door(c.day, c.g.top[0], { at: 'end' });
+      },
     })
   );
 
@@ -1288,7 +1307,7 @@
       top: [['office', 'Kabinetas', 360], ['bath', 'Vonia', 280, { win: 'Vonios' }], ['bedroom', 'Svečių kambarys', '*']],
       bottom: [['hall', 'Prieškambaris', 300, { ext: { type: 'ext-alu-side' } }], ['laundry', 'Skalbykla', 200], ['tech', 'Techninė patalpa', '*']],
       garage: { w: 620, d: 640, cars: 2 },
-      upper: { height: 280, top: [['bedroom', 'Miegamasis', 460], ['wardrobe', 'Drabužinė', 200, { via: 'prev', win: false }], ['bath', 'Vonia', 280, { via: 'prev' }], ['office', 'Darbo kambarys', 320], ['kids', 'Vaikų kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 440], ['kids', 'Vaikų kambarys', 420], ['bath', 'Vonia', 300], ['storage', 'Sandėliukas', '*', { win: false }]] },
+      upper: { height: 280, top: [['office', 'Darbo kambarys', 320], ['bedroom', 'Miegamasis', 460], ['wardrobe', 'Drabužinė', 200, { via: 'prev', win: false }], ['bath', 'Vonia', 280, { via: 'prev' }], ['kids', 'Vaikų kambarys', '*']], bottom: [['kids', 'Vaikų kambarys', 440], ['kids', 'Vaikų kambarys', 420], ['bath', 'Vonia', 300], ['storage', 'Sandėliukas', '*', { win: false }]] },
       theme: { day: 'fl-tile-beige', night: 'fl-oak-white', bed: 'paint-sand', kids: 'paint-lavender', office: 'paint-navy', fabric: '#d8d0c4', wood: '#e4d6c2', kitchen: '#d8cbb6', tile: 'tile-sand', wet: 'fl-tile-beige', frameColor: '#2f3338', extDoor: 'ext-alu-side' },
       roof: { type: 'hip', pitch: 25, overhang: 60, cover: 'roof-concrete-graphite' },
       exterior: { facade: 'fac-plaster-white', upper: 'fac-brick-grey', plinth: '#3b3f45' },

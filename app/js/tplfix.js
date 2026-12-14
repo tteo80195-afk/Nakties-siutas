@@ -143,7 +143,7 @@
           free.forEach(([s, e]) => {
             const m = (s + e) / 2, back = [it.x - f[0] * dm.d / 2, it.y - f[1] * dm.d / 2], ud = N.ITEMS['kit-upper'].d;
             const ni = { id: N.uid('i'), level: it.level, cat: 'kit-upper', x: r1(back[0] + u[0] * m + f[0] * ud / 2), y: r1(back[1] + u[1] * m + f[1] * ud / 2), rot: it.rot || 0, w: Math.round(e - s), color: it.color };
-            ops.push({ op: 'add', item: ni });
+            ops.push({ op: 'add', item: ni, need: [orig.get(it)] });
             p.items.push(ni);
           });
           return;
@@ -231,7 +231,8 @@
             const now = p.items.filter((it) => it.level === L.idx && G.inPoly([it.x, it.y], r.pts) && !DEF(it.cat).stairs && !DEF(it.cat).ceiling);
             if (issuesOf(p, L.idx).length < n0 && main(now) === main(inRoom) && inRoom.every((it) => orig.has(it))) {
               inRoom.forEach((it) => { if (!p.items.includes(it)) ops.push(Object.assign({ op: 'del' }, orig.get(it))); });
-              now.forEach((it) => { if (!before.includes(it)) ops.push({ op: 'add', item: clone(it) }); });
+              const need = inRoom.filter((it) => !p.items.includes(it)).map((it) => orig.get(it));
+              now.forEach((it) => { if (!before.includes(it)) ops.push({ op: 'add', item: clone(it), need }); });
               progressed = true; break;
             }
             p.items = before;
@@ -359,7 +360,7 @@
       if (o.op === 'cat') { if (same(o)) items[o.i].cat = o.to; else skipped++; }
       else if (o.op === 'move') { if (same(o)) { items[o.i].x = o.tx; items[o.i].y = o.ty; if (o.trot != null) items[o.i].rot = o.trot; } else skipped++; }
       else if (o.op === 'del') { if (same(o)) del.push(o.i); else skipped++; }
-      else if (o.op === 'add') items.push(Object.assign({}, o.item, { id: N.uid('i') }));
+      else if (o.op === 'add') { if (!o.need || o.need.every(same)) items.push(Object.assign({}, o.item, { id: N.uid('i') })); else skipped++; } // pridedama tik kartu su pakeičiamais baldais
       else if (o.op === 'door') { const op = (raw.openings || [])[o.oi]; if (op && op.kind === o.kind && Math.abs(r1(op.x) - o.x) < 1.5 && Math.abs(r1(op.y) - o.y) < 1.5) { op.x = o.tx; op.y = o.ty; op.flip = o.flip; op.hinge = o.hinge; } else skipped++; }
       else if (o.op === 'opsill') { const op = (raw.openings || [])[o.oi]; if (op && op.kind === o.kind && Math.abs(r1(op.x) - o.x) < 1.5 && Math.abs(r1(op.y) - o.y) < 1.5) { op.sill = o.sill; op.h = o.h; } else skipped++; }
       else if (o.op === 'opmove') { const op = (raw.openings || [])[o.oi]; if (op && op.kind === o.kind && Math.abs(r1(op.x) - o.x) < 1.5 && Math.abs(r1(op.y) - o.y) < 1.5) { op.x = o.tx; op.y = o.ty; } else skipped++; }

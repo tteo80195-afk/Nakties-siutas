@@ -1,6 +1,6 @@
 # T26: pamatai tik po laikančiomis sienomis
 
-Sugeneruota: 2026-12-14 05:23 · `node tests/pamatai-laikancios.js` · visi 30 šablonai su juostiniais pamatais (PAM-01).
+Sugeneruota: 2026-12-14 05:57 · `node tests/pamatai-laikancios.js` · visi 30 šablonai su juostiniais pamatais (PAM-01).
 
 **Rezultatas: 30/30, konsolės klaidų 0.**
 
@@ -21,8 +21,8 @@ Medžiagos: pamatų gilinimo iki įšalo / pakopų priedas (antra PAM-01 eilutė
 | barn-90 | 49.2 | 0 | 41.6 | 49.2 | 0 / 0 iš 3 | 49.2 | 125 | 253.1 | 125 |
 | barn-15 | 45.4 | 0 | 33.9 | 45.4 | 0 / 0 iš 3 | 45.4 | 116 | 229.6 | 116 |
 | mansarda-130 | 44.4 | 0 | 30.8 | 44.4 | 0 / 0 iš 3 | 44.4 | 113 | 222.5 | 113 |
-| klasika-mansarda | 44 | 0 | 34.4 | 44 | 0 / 0 iš 3 | 44 | 112 | 223.9 | 112 |
-| kubas-160 | 42 | 0 | 29.2 | 42 | 0 / 0 iš 3 | 42 | 107 | 210.5 | 107 |
+| klasika-mansarda | 44 | 0 | 34 | 44 | 0 / 0 iš 3 | 44 | 112 | 223.5 | 112 |
+| kubas-160 | 42 | 0 | 28.8 | 42 | 0 / 0 iš 3 | 42 | 107 | 210.1 | 107 |
 | dviaukstis-terasa | 49.2 | 0 | 42.4 | 49.2 | 0 / 0 iš 3 | 49.2 | 125 | 253.8 | 125 |
 | su-rusiu | 78.4 | 0 | 36.4 | 78.4 | 0 / 0 iš 0 | 53.2 | 118 | 204.5 | 348 |
 | miesto-3 | 38.4 | 0 | 23.2 | 38.4 | 0 / 0 iš 2 | 38.4 | 97.5 | 189.4 | 97.5 |
@@ -33,8 +33,8 @@ Medžiagos: pamatų gilinimo iki įšalo / pakopų priedas (antra PAM-01 eilutė
 | vienslaitis-100 | 48.8 | 0 | 43.6 | 48.8 | 0 / 0 iš 3 | 48.8 | 124 | 253.1 | 124 |
 | zalias-130 | 54.4 | 0 | 53.2 | 54.4 | 0 / 0 iš 3 | 54.4 | 139 | 286.2 | 139 |
 | skandinaviskas-120 | 60.4 | 0 | 46.6 | 60.4 | 0 / 0 iš 5 | 60.4 | 154 | 306.8 | 154 |
-| dviaukstis-180 | 57.2 | 0 | 44.6 | 57.2 | 0 / 0 iš 4 | 57.2 | 146 | 290.9 | 146 |
-| kompaktiskas-110 | 36.4 | 0 | 21.6 | 36.4 | 0 / 0 iš 3 | 36.4 | 92.5 | 179.2 | 92.5 |
+| dviaukstis-180 | 57.2 | 0 | 44.4 | 57.2 | 0 / 0 iš 4 | 57.2 | 146 | 290.8 | 146 |
+| kompaktiskas-110 | 36.4 | 0 | 21 | 36.4 | 0 / 0 iš 3 | 36.4 | 92.5 | 178.6 | 92.5 |
 | sodyba-pirtis | 53.6 | 0 | 51.7 | 53.6 | 0 / 0 iš 3 | 53.6 | 137 | 281.3 | 137 |
 | su-kabinetu-garazu | 64.4 | 0 | 50.8 | 64.4 | 0 / 0 iš 4 | 64.4 | 164 | 328.1 | 164 |
 | mini-barn-60 | 39.2 | 0 | 27.9 | 39.2 | 0 / 0 iš 3 | 39.2 | 99.6 | 197 | 99.6 |

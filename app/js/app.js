@@ -1556,7 +1556,7 @@
       const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
       if (dl) { await dl.save({ filename: name, data: new Uint8Array(await blob.arrayBuffer()) }); return true; }
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); // DOM'e – kad naršyklė naudotų failo vardą
       return false;
     },
     fileBase() { return (this.p.name || 'namas').replace(/[^\w\-ąčęėįšųūžĄČĘĖĮŠŲŪŽ ]+/g, '').trim() || 'namas'; },
