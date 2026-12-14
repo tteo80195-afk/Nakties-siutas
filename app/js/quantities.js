@@ -194,7 +194,8 @@
     L.push(row(['Data', new Date().toLocaleDateString(N.LOCALE)]));
     L.push(row(['Naudingasis plotas, m²', est.net]));
     L.push(row(['Statybinis plotas (pagal išorinį sienų kontūrą), m²', est.gross]));
-    L.push(row(['Iš viso, €', Math.round(est.total)]));
+    L.push(row(['Iš viso, € (su PVM)', est.total])); // TK-403: ta pati suma kaip eilučių „IŠ VISO“ (2 skaitmenys po kablelio, ne sveiki eurai)
+    L.push(row(['Kainos su PVM, eurais.']));
     const Pro = N.Pro && N.Pro.on ? N.Pro : null;
     if (Pro) {
       const mk = +Pro.s.markup || 0, c = p.client || {};
@@ -202,7 +203,7 @@
       if (c.name) L.push(row(['Užsakovas', c.name, c.contact || '']));
       if (c.address) L.push(row(['Statybos vieta', c.address]));
       L.push(row(['Antkainis, %', mk]));
-      L.push(row(['Kaina užsakovui, €', Math.round(Pro.client(est.total))]));
+      L.push(row(['Kaina užsakovui, € (su PVM)', Pro.client(est.total)]));
       L.push(row(['Pasiūlymas galioja, d.', Pro.s.validity]));
     }
     L.push('');

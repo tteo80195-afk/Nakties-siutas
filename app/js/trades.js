@@ -13,7 +13,11 @@
   const isVent = (l) => /ortak|rekuper|difuz|vėdin|ventil/i.test(l.name || '');
   const OPN = (l) => /^(LAN|DUR)-/.test(l.id) || (l.stage === 'openings');
   const fmtQ = (v) => (Math.round(v * 100) / 100).toLocaleString('lt-LT').replace(/ /g, ' ');
-  const eur = (v) => Math.round(v).toLocaleString('lt-LT').replace(/ /g, ' ');
+  // TK-403: pinigai dokumente – 2 skaitmenys po kablelio (N.Core.num2), kad eilučių suma sutaptų su „Iš viso“; CSV – be tūkstančių tarpų
+  const eur = (v) => (N.Core && N.Core.num2 ? N.Core.num2(v) : (Math.round(v * 100) / 100).toFixed(2).replace('.', ','));
+  const int0 = (v) => Math.round(v).toLocaleString('lt-LT').replace(/ /g, ' ');
+  const csvN = (v, d = 2) => (Math.abs(v) < 0.5 / Math.pow(10, d) ? 0 : v).toFixed(d).replace('.', ',');
+  const csvQ = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
 
   /* ---------- Rūšių aprašai ---------- */
   const plans = (p) => levels(p).map((li) => ({ kind: 'plan', arg: li }));
@@ -65,7 +69,7 @@
     const rowsC = [...cab.values()].sort((a, b) => b.len - a.len).map((a) => [t('Galios kabelis') + ' ' + a.cab.replace('.', ',') + ' mm²', a.n, a.len, 'm']);
     const Q = E.quantities(p);
     (Q ? Q.lines || Q : []).filter((l) => ['ELE-66', 'ELE-70'].includes(l.id)).forEach((l) => rowsC.push([l.name, '', l.qty, 'm']));
-    out.push({ title: t('Kabelių kiekiai'), head: [t('Kabelis'), t('Grandinių'), t('Kiekis'), t('Vnt.')], rows: rowsC, w: [140, 30, 30, 20], sum: t('Galios kabelių iš viso: {m} m', { m: eur([...cab.values()].reduce((s, a) => s + a.len, 0)) }) });
+    out.push({ title: t('Kabelių kiekiai'), head: [t('Kabelis'), t('Grandinių'), t('Kiekis'), t('Vnt.')], rows: rowsC, w: [140, 30, 30, 20], sum: t('Galios kabelių iš viso: {m} m', { m: int0([...cab.values()].reduce((s, a) => s + a.len, 0)) }) });
     return out;
   }
   function plumbTables(p) {
@@ -102,10 +106,10 @@
     const sheets = tr.sheets ? tr.sheets(p) : [];
     const engLv = tr.eng && N.Eng && N.Eng.view(p) ? levels(p).filter((li) => li >= 0 || N.levelPolys(p, li).length) : [];
     // CSV
-    const C = [[t('Paketas') + ': ' + t(tr.name), p.name || '', date], [], [t('Kiekiai iš sąmatos')], [t('Etapas'), t('Kodas'), t('Pavadinimas'), t('Kiekis'), t('Vnt.'), t('Medžiagos, €'), t('Darbas, €'), t('Iš viso, €'), t('Darbo val.')]];
-    LS.forEach((l) => C.push([t((N.GROUP_NAMES || {})[l.stage] || l.stage), l.id, l.name, fmtQ(l.qty), l.unit, eur(l.m), eur(l.d), eur(l.t), fmtQ(l.h)]));
+    const C = [[t('Paketas') + ': ' + t(tr.name), p.name || '', date], [t('Kainos su PVM, eurais.')], [], [t('Kiekiai iš sąmatos')], [t('Etapas'), t('Kodas'), t('Pavadinimas'), t('Kiekis'), t('Vnt.'), t('Medžiagos, €'), t('Darbas, €'), t('Iš viso, €'), t('Darbo val.')]];
+    LS.forEach((l) => C.push([t((N.GROUP_NAMES || {})[l.stage] || l.stage), l.id, l.name, csvQ(l.qty), l.unit, csvN(l.m), csvN(l.d), csvN(l.t), csvQ(l.h)]));
     const tot = LS.reduce((s, l) => s + l.t, 0), hrs = LS.reduce((s, l) => s + l.h, 0);
-    C.push(['', '', t('Iš viso'), '', '', '', '', eur(tot), fmtQ(hrs)]);
+    C.push(['', '', t('Iš viso (su PVM)'), '', '', csvN(LS.reduce((a, l) => a + l.m, 0)), csvN(LS.reduce((a, l) => a + l.d, 0)), csvN(tot), csvQ(hrs)]);
     tables.forEach((tb) => { C.push([], [tb.title], tb.head); tb.rows.forEach((r) => C.push(r)); if (tb.sum) C.push([tb.sum]); });
     C.push([], [t('Pastabos ir prielaidos')]); tr.notes.forEach((n) => C.push([t(n)]));
     const csv = '﻿' + C.map((r) => r.map(csvCell).join(';')).join('\r\n');
@@ -136,7 +140,7 @@
     const toc = sheets.map((s) => (D.titleOf(s.kind, p, s.arg) || '')).concat(engLv.map((li) => t(tr.eng.elec ? 'Elektros planas' : 'Santechnikos ir šildymo planas') + ' – ' + N.levelName(li)), tables.map((x) => x.title), [t('Kiekiai iš sąmatos') + ' (' + LS.length + ' ' + t('eil.') + ')']);
     toc.forEach((s, i) => { if (y < 200) { T((i + 1) + '. ' + s, 34, y); y += 4.6; } });
     y += 4; setF(3.2, true); T(t('Kiekiai ir kaina'), 30, y); y += 6; setF(2.8, false);
-    T(t('Sąmatos eilučių: {n}; iš viso {e} € (be PVM), {h} darbo val.', { n: LS.length, e: eur(tot), h: fmtQ(hrs) }), 34, y); y += 8;
+    T(t('Sąmatos eilučių: {n}; iš viso {e} € (su PVM), {h} darbo val.', { n: LS.length, e: eur(tot), h: fmtQ(hrs) }), 34, y); y += 8;
     setF(3.2, true); T(t('Pastabos ir prielaidos'), 220, 34); setF(2.7, false, MUT);
     let y2 = 40;
     tr.notes.concat(['Brėžiniai ir kiekiai sugeneruoti iš 3D modelio; prieš vykdant darbus tikslinti pagal techninį darbo projektą (TDP), kurį rengia atestuoti projektuotojai.']).forEach((n) => { doc.splitTextToSize(clean(t(n)), 180).forEach((ln) => { T(ln, 220, y2); y2 += 3.8; }); y2 += 1.5; });
@@ -181,7 +185,7 @@
       if (tb.sum) { if (yy > 276) top(); doc.line(28, yy - 2.8, 402, yy - 2.8); setF(2.7, true); T(tb.sum, 28, yy + 1.5); }
     };
     tables.forEach(table);
-    table({ title: t('Kiekiai iš sąmatos'), head: [t('Kodas'), t('Pavadinimas'), t('Kiekis'), t('Vnt.'), t('Medžiagos, €'), t('Darbas, €'), t('Iš viso, €'), t('Darbo val.')], rows: LS.map((l) => [l.id, l.name, fmtQ(l.qty), l.unit, eur(l.m), eur(l.d), eur(l.t), fmtQ(l.h)]), w: [24, 170, 26, 16, 34, 34, 34, 26], sum: t('Iš viso: {e} € (be PVM), {h} darbo val.', { e: eur(tot), h: fmtQ(hrs) }) });
+    table({ title: t('Kiekiai iš sąmatos'), head: [t('Kodas'), t('Pavadinimas'), t('Kiekis'), t('Vnt.'), t('Medžiagos, €'), t('Darbas, €'), t('Iš viso, €'), t('Darbo val.')], rows: LS.map((l) => [l.id, l.name, fmtQ(l.qty), l.unit, eur(l.m), eur(l.d), eur(l.t), fmtQ(l.h)]), w: [24, 170, 26, 16, 34, 34, 34, 26], sum: t('Iš viso: {e} € (su PVM), {h} darbo val.', { e: eur(tot), h: fmtQ(hrs) }) });
     // puslapių numeriai
     const nP = doc.internal.getNumberOfPages();
     for (let i = 1; i <= nP; i++) { doc.setPage(i); setF(2.2, false, MUT); T(i + ' / ' + nP, 405, 292, { align: 'right' }); }

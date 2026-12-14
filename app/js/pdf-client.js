@@ -365,7 +365,7 @@
     // kainos blokas: statybos kaina = bazinė kaina + priedai (tie patys skaičiai kaip sąmatoje ir „Statybos“ skiltyje)
     const bx = W - M - 96 * K, by = 30 * K, bw = 96 * K, bh = 74 * K;
     doc.setFillColor(...BLUE); doc.roundedRect(bx, by, bw, bh, 2 * K, 2 * K, 'F');
-    setF(9, false, [210, 218, 255]); T(t('Statybos kaina').toUpperCase() + (pro ? ' · ' + t('su PVM') : ''), bx + 7 * K, by + 11 * K);
+    setF(9, false, [210, 218, 255]); T(t('Statybos kaina').toUpperCase() + ' · ' + t('su PVM'), bx + 7 * K, by + 11 * K); // TK-402: visos kainos su PVM – rašoma visada, ne tik statybininko režime
     setF(22, true, [255, 255, 255]); T(E(PS.total), bx + 7 * K, by + 24 * K);
     setF(8, false, [220, 226, 255]);
     const pn = [
