@@ -326,3 +326,16 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
   - S3 – T32 vienas plotų šaltinis + T38, T39, T40;
   - S4 – T37 tikros prekės ir variantai atskirai, šaltinis kortelėje;
   - S5 – kodo inventorizacija migracijai (`docs/ARCHITEKTURA-inventorius.md`).
+
+### 10:20 – ARCHITEKTURA-v2 į darbą
+- Architekto dokumentas ARCHITEKTURA-v2 gautas (kopija `docs/ARCHITEKTURA-v2.txt`). Jis sutampa su inventorizacija (`docs/ARCHITEKTURA-inventorius.md`): vienas projekto modelis, išvestis per N.Core.derive, migracija etapais E0–E9.
+- **V2-E0 padarytas** (commit fda8512):
+  - `tests/check.sh` dabar git'e (`npm test`);
+  - auksiniai vaizdai 29 šablonams iš paskelbtos versijos (`tests/golden.js`, 29/29 deterministiški);
+  - pokyčių žurnalas `docs/golden-changes.md`.
+- Pagal Architekto peržiūrą agentų kryptis patikslinta:
+  - S2 (T33) → E1: `core/pricebook.js`, `core/takeoff-items.js`, `N.Core.money(v, ctx)`, apvalinimas tik rodant;
+  - S3 (T32) → E2: `core/areas.js`;
+  - S1 (T34): sijos ir kolonos `p.supports` absoliučiomis koordinatėmis, `core/structure.js`;
+  - S4: kortelės kaina per `N.Core.itemQuote`.
+- E3 (schema v2, stabilūs sienų raktai, sluoksnių rinkiniai) – naujas agentas E3 lygiagrečiai.
