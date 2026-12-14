@@ -393,9 +393,13 @@
     ];
   }
 
-  /** Sklypo sutvarkymo (želdinimo) planas: dangos, vejos, želdiniai su kiekių suvestine. */
+  /** Sklypo sutvarkymo (želdinimo) planas: dangos, vejos, želdiniai su kiekių suvestine.
+      V2-E8: piešiama iš tų pačių aplinkos objektų kaip sąmata ir 3D (N.Core.site.derive): poligonai, linijos (tvora su stulpais ir vartais,
+      gyvatvorės, sienutės), taškai (augalai Ž1…, šviestuvai, lauko baldai); kiekių suvestinė – iš tų pačių kiekių. */
+  const SITE_COL = { lawn: '#d6ebc8', bed: '#e7d3b5', paving: '#dcd7cd', deck: '#e9d4b2', pool: '#b5dbf0' };
   function landOut(p, S) {
-    const B = baseOut(p, S, { trees: true, lawn: true }), { out, u, zones, trees, G } = B;
+    const B = baseOut(p, S, { trees: false, lawn: true }), { out, u, zones, G } = B;
+    const Y = (q) => [q[0], -q[1]];
     const sum = {};
     zones.forEach((r) => {
       const nm = (N.ROOM_TYPES[r.type] || {}).name || r.name || r.type, a = G.absArea(r.pts) / 1e4;
@@ -406,11 +410,60 @@
         out.tx(c[0], -c[1] - u(1.8), nf(a, 1) + ' m²', { h: 1.6, L: 'TEKSTAS', col: '#5d6573', halo: true });
       }
     });
-    const cnt = {};
-    trees.forEach((it) => { const nm = (N.ITEMS[it.cat] || {}).name || it.cat; cnt[nm] = (cnt[nm] || 0) + 1; });
-    trees.forEach((it, i) => out.tx(it.x, -it.y - u(0.8), 'Ž' + (i + 1), { h: 1.4, L: 'TEKSTAS', col: '#2e6b2e', halo: true }));
+    const SD = N.Core && N.Core.site ? N.Core.site.derive(p) : { objs: [] }, drawn = [], cnt = {}, qty = {};
+    const circle = (c, r, k = 18) => { const pts = []; for (let i = 0; i < k; i++) pts.push([c[0] + r * Math.cos((i / k) * 2 * Math.PI), -(c[1] + r * Math.sin((i / k) * 2 * Math.PI))]); return pts; };
+    const addQ = (k, v) => { if (v > 0) qty[k] = (qty[k] || 0) + v; };
+    let zn = 0;
+    SD.objs.forEach((o) => {
+      const pts = o.geom.pts, q = o.q || {};
+      if (o.cfg && o.cfg.rest) { addQ('veja (likusi), m²', q.area); drawn.push(o.id); return; } // likusi veja – visas sklypo fonas (baseOut)
+      if (o.geom.t === 'polygon') {
+        if (!o.linked || o.item) {
+          out.pl(pts.map(Y), 'thin', { f: SITE_COL[o.kind] || '#eeeeee', L: 'APLINKA' });
+          if (!o.linked) { const nm = (N.Core.site.KINDS[o.kind] || {}).name || o.kind; sum[nm] = (sum[nm] || 0) + (q.area || 0); const c = G.centroid(pts); out.tx(c[0], -c[1], nf(q.area || 0, 1) + ' m²', { h: 1.5, L: 'TEKSTAS', col: '#5d6573', halo: true }); }
+        }
+        if (o.kind === 'paving') { addQ('dangos, m²', q.area); addQ('skalda, m³', q.gravel); addQ('smėlis, m³', q.sand); addQ('iškasa, m³', q.excavation); addQ('bortai, m', q.border); }
+        if (o.kind === 'deck') { addQ('terasos, m²', q.area); addQ('terasos sijos, m', q.joists); addQ('terasos atramos, vnt.', q.supports); }
+        if (o.kind === 'lawn') { addQ('vejos zonos, m²', q.area); addQ('derlingas gruntas, m³', q.topsoil); }
+        if (o.kind === 'bed') { addQ('gėlynai, m²', q.area); addQ('gėlynų augalai, vnt.', q.plants); }
+        if (o.kind === 'pool') { addQ('baseinai, m²', q.area); addQ('baseino iškasa, m³', q.excavation); }
+      } else if (o.geom.t === 'line') {
+        const closed = !!o.geom.closed, segs = [];
+        for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) segs.push([pts[i], pts[(i + 1) % pts.length]]);
+        if (o.kind === 'fence') {
+          // tvora – tik ruožai be vartų; stulpai – taškai
+          const L = (q.len || 0) * 100;
+          (q.runs || []).forEach(([s0, s1]) => {
+            const n = Math.max(2, Math.ceil((s1 - s0) / 100));
+            const pl = []; for (let k = 0; k <= n; k++) { const sx = s0 + ((s1 - s0) * k) / n; pl.push(Y(N.Core.site.pointAt(pts, closed, ((sx % L) + L) % L))); }
+            out.pl(pl, 'thin', { c: false, L: 'TVORA', col: '#37474f', dash: true });
+          });
+          (q.postsAt || []).forEach((v) => out.pl(circle(v, u(0.35), 8), 'thin', { f: '#37474f', L: 'TVORA' }));
+          addQ('tvora, m', q.fence); addQ('tvoros stulpai, vnt.', q.posts); addQ('vartai, vnt.', q.gates); addQ('varteliai, vnt.', q.wickets);
+        } else {
+          segs.forEach(([a2, b2]) => out.ln(Y(a2), Y(b2), o.kind === 'wall' ? 'cut' : 'view', { L: o.kind === 'wall' ? 'ATRAMINES' : 'ZELDINIAI', col: o.kind === 'wall' ? '#5d4037' : '#2e6b2e' }));
+          if (o.kind === 'hedge') { addQ('gyvatvorės, m', q.len); addQ('gyvatvorės augalai, vnt.', q.plants); }
+          if (o.kind === 'wall') addQ('atraminės sienutės, m', q.len);
+        }
+      } else {
+        const v = pts[0], c = o.item ? N.ITEMS[o.item.cat] || {} : N.ITEMS[o.cfg.cat] || {};
+        if (o.kind === 'plant') {
+          const w = o.item ? (N.itemDims ? N.itemDims(o.item).w : o.item.w || c.w) : o.cfg.w || c.w || 200;
+          out.pl(circle(v, Math.max(30, (w || 200) / 2)), 'thin', { f: '#bcdcae', L: 'ZELDINIAI' });
+          zn++; out.tx(v[0], -v[1] - u(0.8), 'Ž' + zn, { h: 1.4, L: 'TEKSTAS', col: '#2e6b2e', halo: true });
+          const nm = c.name || o.cfg.cat; cnt[nm] = (cnt[nm] || 0) + 1;
+        } else if (o.kind === 'light') {
+          out.pl(circle(v, u(0.6), 10), 'thin', { f: '#ffd54f', L: 'APSVIETIMAS' });
+          addQ('lauko šviestuvai, vnt.', 1); addQ('šviestuvų kabelis, m', q.cable);
+        } else {
+          const r = u(0.6); out.pl([Y([v[0] - r, v[1] - r]), Y([v[0] + r, v[1] - r]), Y([v[0] + r, v[1] + r]), Y([v[0] - r, v[1] + r])], 'thin', { f: '#cfd8dc', L: 'MAZOJI' });
+          addQ('mažoji architektūra ir lauko baldai, vnt.', 1);
+        }
+      }
+      drawn.push(o.id);
+    });
     const SR = N.Norms.siteReg(p);
-    return { out, info: { zones: sum, plants: cnt, green: SR.green, greenShare: SR.greenShare } };
+    return { out, info: { zones: sum, plants: cnt, qty, drawn, objects: SD.objs.length, green: SR.green, greenShare: SR.greenShare } };
   }
   function landNotes(p, info) {
     const I = info || {}, fence = (N.FENCES || {})[(p.site || {}).fence] || null;
@@ -420,6 +473,7 @@
       `Dangos ir aikštelės: ${z || '—'}.`,
       `Želdynai ${nf(I.green || 0, 1)} m² (${nf((I.greenShare || 0) * 100, 1)} % sklypo): veja ir želdiniai; ${pl ? 'želdiniai (Ž1…): ' + pl : 'naujų želdinių modelyje nėra'}`.replace(/\.?$/, '.'),
       `Tvora: ${fence ? fence.name.toLowerCase() : 'nenumatyta'}; vartai ir varteliai – įvažiavimo vietoje (patikrinti).`,
+      ...(Object.keys(I.qty || {}).length ? [`Kiekiai (tie patys kaip sąmatoje): ${Object.entries(I.qty).map(([k, v]) => k + ' ' + nf(v, /vnt/.test(k) ? 0 : 1)).join('; ')}.`] : []),
       'Esami medžiai, jų kirtimas ar persodinimas – pagal topografinę nuotrauką ir savivaldybės leidimą (patikrinti).',
       'Želdinių rūšys, dangų konstrukcijos ir mažoji architektūra – sprendžiama TDP (patikrinti).',
     ];
