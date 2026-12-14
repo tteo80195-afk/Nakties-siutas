@@ -8,7 +8,7 @@ būsena saugoma localStorage („nk-mission“). Pasiūlymas – pradžios ekran
 
 ## Automatinis naujoko perėjimas
 
-Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **209.9 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
+Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **140.0 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
 Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | # | Veiksmas | Spaudžiama | Tuo metu paryškinta |
@@ -32,18 +32,18 @@ Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | Etapas | Laikas nuo pradžios, s | Veiksmų | Dabartinis žingsnis (0–10) |
 |---|---|---|---|
-| pradėta | 4.9 | 1 | 0 |
-| 2 pasirinktas šablonas | 13.1 | 3 | 2 |
-| 3 sklypas | 21.1 | 4 | 3 |
-| 4 sienos | 31.3 | 6 | 4 |
-| 5 kambariai | 86.8 | 8 | 5 |
-| 6 langai ir durys | 96.8 | 10 | 6 |
-| 7 stogas | 107.3 | 11 | 7 |
-| 8 perspėjimai | 110.8 | 12 | 8 |
-| 9 kaina | 116.5 | 13 | 9 |
-| 10 PDF | 209.5 | 16 | 10 |
+| pradėta | 6.9 | 1 | 0 |
+| 2 pasirinktas šablonas | 13.7 | 3 | 2 |
+| 3 sklypas | 19.2 | 4 | 3 |
+| 4 sienos | 24.5 | 6 | 4 |
+| 5 kambariai | 28.8 | 8 | 5 |
+| 6 langai ir durys | 38.0 | 10 | 6 |
+| 7 stogas | 42.3 | 11 | 7 |
+| 8 perspėjimai | 44.1 | 12 | 8 |
+| 9 kaina | 46.7 | 13 | 9 |
+| 10 PDF | 139.8 | 16 | 10 |
 
-Paskutinė kortelė: „Pirmo paleidimo gidas / × / Jūsų pirmasis namas paruoštas! / Per 3 min. susikūrėte namą, pamatėte jo kainą ir sužinojote, kaip atsisiųsti paketą statybininkui. Viską galite keisti toliau – kaina ir brėžiniai atsinaujins patys. / Baigti“
+Paskutinė kortelė: „Pirmo paleidimo gidas / × / Jūsų pirmasis namas paruoštas! / Per 1 min. susikūrėte namą, pamatėte jo kainą ir sužinojote, kaip atsisiųsti paketą statybininkui. Viską galite keisti toliau – kaina ir brėžiniai atsinaujins patys. / Baigti“
 
 ## Tęsimas, praleidimas, užvėrimas
 
