@@ -268,7 +268,7 @@
     onInput(e) {
       if (e.target.id === 'drw-color') {
         this.color = e.target.checked;
-        try { localStorage.setItem('drwColor', this.color ? '1' : '0'); } catch (er) {}
+        try { localStorage.setItem('drwColor', this.color ? '1' : '0'); } catch (er) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ }
         return this.renderSheet();
       }
       if (e.target.id !== 'drw-pos') return;

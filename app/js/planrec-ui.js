@@ -98,7 +98,7 @@
       const R = pv.R;
       // pagal sienos storį nustatytas mastelis perkeliamas ir fonui, kad jis sutaptų su modeliu
       if (R.scaleSrc === 'wall') { bg.cmPerPx = R.cmPerPx; bg._cal0 = null; }
-      try { N.LS.set('nk-bg-' + app.p.id, bg); } catch (e) {}
+      try { N.LS.set('nk-bg-' + app.p.id, bg); } catch (e) { /* fono paveikslas neprivalomas; N.LS pats grąžina false/null, kai localStorage pilnas ar nepasiekiamas */ }
       N.PlanRec.apply(app.p, pv.level, R, { x: bg.x, y: bg.y });
       app.prPrev = null;
       app.commit();

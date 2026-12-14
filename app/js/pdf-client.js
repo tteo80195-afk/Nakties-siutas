@@ -130,8 +130,8 @@
     const ex = p.exterior || {};
     const R = N.ROOF_TYPES[p.roof.type] || {};
     const mat = (id) => (N.MAT[id] ? N.MAT[id].name : '–');
-    let I = null; try { I = N.insulOf ? N.insulOf(p) : null; } catch (e) {}
-    let E = null; try { E = N.Norms ? (N.Norms.cached && N.Norms.cached.energy ? N.Norms.cached.energy(p) : N.Norms.energy(p)) : null; } catch (e) {}
+    let I = null; try { I = N.insulOf ? N.insulOf(p) : null; } catch (e) { N.reportError('pdfClient.sluoksniai', e); }
+    let E = null; try { E = N.Norms ? (N.Norms.cached && N.Norms.cached.energy ? N.Norms.cached.energy(p) : N.Norms.energy(p)) : null; } catch (e) { N.reportError('pdfClient.energija', e); }
     const insN = (k) => (N.INSUL_TYPES && N.INSUL_TYPES[k] ? N.INSUL_TYPES[k].name : k || '');
     const U = (v) => (v ? ', U = ' + N.fmtN(v, 2) + ' W/m²K' : '');
     const win = p.openings.filter((o) => o.kind === 'window');
@@ -196,7 +196,7 @@
     const pname = p.name || t('Mano namas');
     const date = new Date().toLocaleDateString(N.LOCALE || 'lt-LT');
     const est = N.estimate(p);
-    let A = null; try { A = N.Core.areas(p); } catch (e) {}
+    let A = null; try { A = N.Core.areas(p); } catch (e) { N.reportError('pdfClient.plotai', e); }
     const levels = p.levels.map((l) => l.idx).filter((i) => p.rooms.some((r) => r.level === i && !N.isOutdoor(r) && r.pts.length >= 3)).sort((a, b) => a - b);
     // T33: vienas kainos šaltinis – bazinė kaina (sąmata) + pavadinti priedai = statybos kaina; P50 / P90 – simuliacija (core/price-summary.js)
     const PS = N.Price ? N.Price.summary(p, pro && opts.offer !== 'cost' ? { est, cp } : { est }) : { base: cp(est.total), adds: [], addSum: 0, total: cp(est.total), p50: null, p90: null, unc: null };

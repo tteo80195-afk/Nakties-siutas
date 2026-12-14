@@ -371,7 +371,7 @@
     pbrUpBusy = true;
     setTimeout(() => {
       const list = PBR_UP.splice(0);
-      try { list.forEach((t) => r.initTexture(t)); } catch (e) {}
+      try { list.forEach((t) => r.initTexture(t)); } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ }
       pbrFence(r, () => { pbrUpBusy = false; PBR_V++; pbrUpload(); });
     }, 0);
   }
@@ -396,7 +396,7 @@
     if (!r || r._pbrHook) return r;
     r._pbrHook = true;
     if (main) PBR_MAIN = r;
-    try { r.capabilities.getMaxAnisotropy(); } catch (e) {} // sinchroninė užklausa dabar, kol GPU laisvas (vėliau ji lauktų visų GPU darbų)
+    try { r.capabilities.getMaxAnisotropy(); } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ } // sinchroninė užklausa dabar, kol GPU laisvas (vėliau ji lauktų visų GPU darbų)
     const orig = r.render;
     r.render = function (scene, cam) {
       const t0 = pbrNow();
@@ -462,7 +462,7 @@
         const ts = pbrNow();
         r.readRenderTargetPixels(syncRT, 0, 0, 1, 1, px);
         if (pbrNow() - ts > 50) pbrLog({ k: 'sync', ms: Math.round(pbrNow() - ts), w });
-      } catch (e) {}
+      } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ }
       setTimeout(next, 0);
     };
     // vienas objektas į 1 taško (scissor) sritį, be šešėlių žemėlapio atnaujinimo (jį nupieš galutinis kadras)
@@ -509,7 +509,7 @@
         r.shadowMap.needsUpdate = true;
         PBR_LOOP = true;
         r.render(v.scene, v.cam);
-      } catch (e) {} finally { PBR_LOOP = false; r.setScissorTest(scT); r.setScissor(sc); r.setViewport(vp); }
+      } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ } finally { PBR_LOOP = false; r.setScissorTest(scT); r.setScissor(sc); r.setViewport(vp); }
       pbrLog({ k: 'full', ms: Math.round(pbrNow() - ts) });
       gpuWait(() => { r.shadowMap.needsUpdate = true; finish(); });
     };
@@ -520,11 +520,11 @@
       // pradžia: paprasčiausias objektas – GPU paruošimas (kadro buferiai, JIT) neužsikrauna ant pirmos medžiagos
       r._pbrPrimed = true;
       const pm = new T.Mesh(new T.PlaneGeometry(0.01, 0.01), new T.MeshBasicMaterial());
-      try { drawOne(pm, false); } catch (e) {}
+      try { drawOne(pm, false); } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ }
       gpuWait(() => {
         pm.material.dispose();
         pm.material = new T.MeshStandardMaterial();
-        try { drawOne(pm, false); } catch (e) {}
+        try { drawOne(pm, false); } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ }
         gpuWait(() => { pm.geometry.dispose(); pm.material.dispose(); warmStep(); });
       });
     };

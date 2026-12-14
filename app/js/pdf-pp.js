@@ -827,9 +827,9 @@
       w.kv(t('Pamatai'), (N.FOUNDATIONS || {})[ex.foundation || 'PAM-01'] || '—');
       const lay = (arr) => arr.filter((x) => x.t > 0 || x.k === 'mem').map((x) => x.n + (x.t ? ' ' + nf(x.t * 10, 0) + ' mm' : '')).join('; ');
       try { w.kv(t('Išorinė siena (iš lauko)'), lay(N.Layers.wall(p, 0))); } catch (e) { w.kv(t('Išorinė siena'), (N.STRUCTURES || {})[ex.structure] || '—'); }
-      try { w.kv(t('Grindys ant grunto'), lay(N.Layers.floor(p))); } catch (e) {}
+      try { w.kv(t('Grindys ant grunto'), lay(N.Layers.floor(p))); } catch (e) { N.reportError('pdfPP.grindys', e); }
       if (A.levels.filter((l) => l.li >= 0 && l.all > 0).length > 1) { try { w.kv(t('Perdanga'), lay(N.Layers.slab(p, 0))); } catch (e) { w.kv(t('Perdanga'), (N.SLABS || {})[ex.slabType] || '—'); } }
-      try { w.kv(t('Stogas (iš viršaus)'), lay(N.Layers.roof(p))); } catch (e) {}
+      try { w.kv(t('Stogas (iš viršaus)'), lay(N.Layers.roof(p))); } catch (e) { N.reportError('pdfPP.stogas', e); }
       w.kv(t('Pertvaros'), ((N.PARTITIONS || {})[ex.partition] || t('Gipso kartono pertvaros')) + ' (' + p.settings.intWall + ' cm)');
       w.p(t('Konstrukcijų skaičiavimai, geologiniai tyrimai ir mazgai – TDP etape (patikrinti).'), { col: MUT, size: 2.5 });
 

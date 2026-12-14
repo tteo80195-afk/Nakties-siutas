@@ -132,7 +132,7 @@
     if (o.want === 'mp4') tries.push({ kind: 'aac', cfg: { codec: 'mp4a.40.2', sampleRate: sr, numberOfChannels: ch, bitrate: 160000 } });
     tries.push({ kind: 'opus', cfg: { codec: 'opus', sampleRate: sr, numberOfChannels: ch, bitrate: 128000 } });
     let pick = null;
-    for (const t of tries) { try { const s = await AudioEncoder.isConfigSupported(t.cfg); if (s && s.supported) { pick = t; break; } } catch (e) {} }
+    for (const t of tries) { try { const s = await AudioEncoder.isConfigSupported(t.cfg); if (s && s.supported) { pick = t; break; } } catch (e) { /* kodeko konfigūracija nepalaikoma – bandoma kita */ } }
     if (!pick) return null;
     const frames = [];
     let desc = null, err = null;

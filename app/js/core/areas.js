@@ -43,6 +43,53 @@
     const w = g.walls.find((x) => x.derived && !x.ext && x.rooms.includes(rid) && G.proj(x.a, x.b, mid).d < 1);
     return w && w.t > 0 ? w.t : S.intWall;
   }
+  /** T65: patalpos kraštinė i (A→B) dalijama į atkarpas pagal tikras sienas (levelGeom raw: kraštinė padalyta ties kitų patalpų
+   *  viršūnėmis, at[rid] = [i, t0, t1]) – kiekvienai atkarpai savas sienos storis (anksčiau – vienas storis visai kraštinei pagal
+   *  vidurio tašką). Gretimos to paties storio atkarpos sujungiamos. → [{ s0, s1 (cm nuo A), t (cm) }] */
+  function edgeParts(g, S, r, i, A, B, len) {
+    const at = (s) => s.at && s.at[r.id];
+    const segs = g.raw.filter((s) => at(s) && at(s)[0] === i).sort((x, y) => at(x)[1] - at(y)[1]);
+    const ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
+    const pt = (s) => [A[0] + ux * s, A[1] + uy * s];
+    if (!segs.length) {
+      const mid = pt(len / 2);
+      const seg = g.raw.find((s) => G.proj(s.a, s.b, mid).d < 1 && s.rooms.includes(r.id));
+      return [{ s0: 0, s1: len, t: wallT(g, S, seg, mid, r.id) }];
+    }
+    const parts = [];
+    segs.forEach((s) => {
+      const s0 = at(s)[1] * len, s1 = at(s)[2] * len, t = wallT(g, S, s, pt((s0 + s1) / 2), r.id);
+      const last = parts[parts.length - 1];
+      if (last && Math.abs(last.t - t) < 0.01) last.s1 = s1; else parts.push({ s0, s1, t });
+    });
+    parts[0].s0 = 0; parts[parts.length - 1].s1 = len;
+    for (let k = 1; k < parts.length; k++) parts[k].s0 = parts[k - 1].s1; // be tarpų (atkarpos < 0,5 cm levelGeom praleidžiamos)
+    return parts;
+  }
+  /** T65: storesnės sienos paviršius ties atkarpų riba V tęsiasi į plonesnės pusę iki statmenos sienos paviršiaus –
+   *  per pusę tos sienos (už kraštinės, ties V) storio; nerasta – per pusę storesnės sienos. */
+  function stepHalf(g, V, ux, uy, tMax) {
+    let t = 0;
+    g.walls.forEach((w) => {
+      if (!w.derived) return;
+      const L = G.dist(w.a, w.b); if (L < 1) return;
+      const cr = Math.abs(((w.b[0] - w.a[0]) * uy - (w.b[1] - w.a[1]) * ux) / L);
+      if (cr > 0.7 && G.proj(w.a, w.b, V).d < 1) t = Math.max(t, w.t || 0);
+    });
+    return (t || tMax) / 2;
+  }
+  /** T65: laiptų angos (laiptai iš žemesnio aukšto) plotas, patenkantis į daugiakampį poly, cm² – pasukto laiptų stačiakampio ir
+   *  patalpos kontūro sankirta (anga ant dviejų patalpų ribos atimama iš abiejų pagal persidengimą; anksčiau – visa iš tos,
+   *  kurioje laiptų centras). Laiptų anga į patalpos plotą neįskaičiuojama (SCN-04). */
+  function stairHole(p, r, poly) {
+    let hole = 0;
+    (p.items || []).forEach((it) => {
+      if ((it.level || 0) !== r.level - 1 || !(N.ITEMS[it.cat] || {}).stairs) return;
+      const dm = N.itemDims(it), c = clipPoly(poly, G.itemPts(it, dm.w, dm.d));
+      if (c.length >= 3) hole += G.absArea(c);
+    });
+    return hole;
+  }
   /** Kambario plotas grynasis (atėmus pusę sienų storio), m² – senas apytikslis būdas (kampai atimami du kartus); tik atsarginis kelias netArea viduje (išsigimęs kontūras). */
   function roomNetAreaRaw(p, r) {
     const g = N.levelGeom(p, r.level);
@@ -51,18 +98,11 @@
     if (N.isOutdoor(r)) return a / 1e4;
     const n = r.pts.length;
     for (let i = 0; i < n; i++) {
-      const A = r.pts[i], B = r.pts[(i + 1) % n];
-      const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
-      const seg = g.raw.find((s) => G.proj(s.a, s.b, mid).d < 1 && s.rooms.includes(r.id));
-      const t = wallT(g, S, seg, mid, r.id);
-      a -= (G.dist(A, B) * t) / 2;
+      const A = r.pts[i], B = r.pts[(i + 1) % n], len = G.dist(A, B);
+      if (len < 0.5) continue;
+      edgeParts(g, S, r, i, A, B, len).forEach((q) => { a -= ((q.s1 - q.s0) * q.t) / 2; });
     }
-    // laiptų anga perdangoje (laiptai iš žemesnio aukšto) į patalpos plotą neįskaičiuojama (SCN-04)
-    (p.items || []).forEach((it) => {
-      if ((it.level || 0) !== r.level - 1 || !(N.ITEMS[it.cat] || {}).stairs || !G.inPoly([it.x, it.y], r.pts)) return;
-      const dm = N.itemDims(it);
-      a -= dm.w * dm.d;
-    });
+    a -= stairHole(p, r, r.pts);
     return Math.max(0, a) / 1e4;
   }
 
@@ -94,18 +134,28 @@
         const A = pts[i], B = pts[(i + 1) % n], len = G.dist(A, B);
         if (len < 0.5) continue;
         const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
-        const seg = g.raw.find((s) => G.proj(s.a, s.b, mid).d < 1 && s.rooms.includes(r.id));
-        const t = wallT(g, S, seg, mid, r.id) / 2;
         const ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
         let nx = -uy, ny = ux;
         if (!G.inPoly([mid[0] + nx, mid[1] + ny], pts)) { nx = -nx; ny = -ny; }
-        lines.push({ p: [A[0] + nx * t, A[1] + ny * t], u: [ux, uy] });
+        // T65: kiekviena kraštinės atkarpa pastumiama per pusę SAVO sienos storio
+        edgeParts(g, S, r, i, A, B, len).forEach((q) => {
+          const h = q.t / 2;
+          lines.push({ p: [A[0] + ux * q.s0 + nx * h, A[1] + uy * q.s0 + ny * h], u: [ux, uy], len: q.s1 - q.s0, t: q.t, V: [A[0] + ux * q.s0, A[1] + uy * q.s0] });
+        });
       }
       const out = [];
       lines.forEach((b, i) => {
         const a = lines[(i + lines.length - 1) % lines.length];
         const den = a.u[0] * b.u[1] - a.u[1] * b.u[0];
-        if (Math.abs(den) < 1e-6) { out.push(b.p.slice()); return; }
+        if (Math.abs(den) < 1e-6) {
+          if (Math.abs(a.t - b.t) < 0.01 || a.u[0] * b.u[0] + a.u[1] * b.u[1] < 0) { out.push(b.p.slice()); return; }
+          // T65: laiptelis tarp skirtingo storio atkarpų – storesnės sienos paviršius tęsiasi iki statmenos sienos paviršiaus
+          const thickA = a.t > b.t, e0 = stepHalf(g, b.V, b.u[0], b.u[1], Math.max(a.t, b.t));
+          const e = (thickA ? 1 : -1) * Math.min(e0, Math.max(0, (thickA ? b.len : a.len) - 1));
+          const aEnd = [a.p[0] + a.u[0] * a.len, a.p[1] + a.u[1] * a.len];
+          out.push([aEnd[0] + b.u[0] * e, aEnd[1] + b.u[1] * e], [b.p[0] + b.u[0] * e, b.p[1] + b.u[1] * e]);
+          return;
+        }
         const s = ((b.p[0] - a.p[0]) * b.u[1] - (b.p[1] - a.p[1]) * b.u[0]) / den;
         out.push([a.p[0] + a.u[0] * s, a.p[1] + a.u[1] * s]);
       });
@@ -118,10 +168,8 @@
   function netArea(p, r) {
     const q = netPolygon(p, r);
     if (!q) return roomNetAreaRaw(p, r); // ten laiptų anga jau atimta
-    // laiptų anga perdangoje (laiptai iš žemesnio aukšto) į patalpos plotą neįskaičiuojama (scenarijus SCN-04)
-    let hole = 0;
-    (p.items || []).forEach((it) => { if ((it.level || 0) === r.level - 1 && (N.ITEMS[it.cat] || {}).stairs && G.inPoly([it.x, it.y], r.pts)) { const dm = N.itemDims(it); hole += dm.w * dm.d; } });
-    return Math.max(0, G.absArea(q) - hole) / 1e4;
+    // laiptų anga perdangoje (laiptai iš žemesnio aukšto) į patalpos plotą neįskaičiuojama (SCN-04); T65 – tik dalis grynajame kontūre
+    return Math.max(0, G.absArea(q) - stairHole(p, r, q)) / 1e4;
   }
 
   /* Lubų aukščio tinklelis mansardoje (kas 20 cm) ir „kvadratėlių“ (marching squares) metodas:

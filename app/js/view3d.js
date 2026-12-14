@@ -871,7 +871,7 @@
     pbrUpBusy = true;
     setTimeout(() => {
       const list = PBR_UP.splice(0);
-      try { list.forEach((t) => r.initTexture(t)); } catch (e) {}
+      try { list.forEach((t) => r.initTexture(t)); } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ }
       pbrFence(r, () => { pbrUpBusy = false; PBR_V++; pbrUpload(); });
     }, 0);
   }
@@ -896,7 +896,7 @@
     if (!r || r._pbrHook) return r;
     r._pbrHook = true;
     if (main) PBR_MAIN = r;
-    try { r.capabilities.getMaxAnisotropy(); } catch (e) {} // sinchroninė užklausa dabar, kol GPU laisvas (vėliau ji lauktų visų GPU darbų)
+    try { r.capabilities.getMaxAnisotropy(); } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ } // sinchroninė užklausa dabar, kol GPU laisvas (vėliau ji lauktų visų GPU darbų)
     const orig = r.render;
     r.render = function (scene, cam) {
       const t0 = pbrNow();
@@ -962,7 +962,7 @@
         const ts = pbrNow();
         r.readRenderTargetPixels(syncRT, 0, 0, 1, 1, px);
         if (pbrNow() - ts > 50) pbrLog({ k: 'sync', ms: Math.round(pbrNow() - ts), w });
-      } catch (e) {}
+      } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ }
       setTimeout(next, 0);
     };
     // vienas objektas į 1 taško (scissor) sritį, be šešėlių žemėlapio atnaujinimo (jį nupieš galutinis kadras)
@@ -1009,7 +1009,7 @@
         r.shadowMap.needsUpdate = true;
         PBR_LOOP = true;
         r.render(v.scene, v.cam);
-      } catch (e) {} finally { PBR_LOOP = false; r.setScissorTest(scT); r.setScissor(sc); r.setViewport(vp); }
+      } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ } finally { PBR_LOOP = false; r.setScissorTest(scT); r.setScissor(sc); r.setViewport(vp); }
       pbrLog({ k: 'full', ms: Math.round(pbrNow() - ts) });
       gpuWait(() => { r.shadowMap.needsUpdate = true; finish(); });
     };
@@ -1020,11 +1020,11 @@
       // pradžia: paprasčiausias objektas – GPU paruošimas (kadro buferiai, JIT) neužsikrauna ant pirmos medžiagos
       r._pbrPrimed = true;
       const pm = new T.Mesh(new T.PlaneGeometry(0.01, 0.01), new T.MeshBasicMaterial());
-      try { drawOne(pm, false); } catch (e) {}
+      try { drawOne(pm, false); } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ }
       gpuWait(() => {
         pm.material.dispose();
         pm.material = new T.MeshStandardMaterial();
-        try { drawOne(pm, false); } catch (e) {}
+        try { drawOne(pm, false); } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ }
         gpuWait(() => { pm.geometry.dispose(); pm.material.dispose(); warmStep(); });
       });
     };
@@ -5283,7 +5283,7 @@ vec3 NamasAgX( vec3 color ) {
       const frames = Math.max(1, o.frames || 16);
       const eye = o.eye || 160;
       const t0 = performance.now();
-      const prog = (f, txt) => { if (o.onProgress) try { o.onProgress(Math.min(1, f), txt); } catch (e) {} };
+      const prog = (f, txt) => { if (o.onProgress) try { o.onProgress(Math.min(1, f), txt); } catch (e) { N.reportError('pano.onProgress', e); } };
       // būsena, kurią grąžinsime
       const w = this.walk;
       const saved = { mode: this.mode, walk: { x: w.x, y: w.y, level: w.level, yaw: w.yaw, pitch: w.pitch, fy: w.fy, tfy: w.tfy }, fov: this.cam.fov, near: this.cam.near, aspect: this.cam.aspect, uh: this.userHeight, day: Object.assign({}, this.daylight), exp: r.toneMappingExposure };
@@ -6502,7 +6502,7 @@ vec3 NamasAgX( vec3 color ) {
       this.dirty = true;
       this._ftN = 0; this._ftBest = null; // kita scena – sparta matuojama iš naujo (pasyviai)
       pbrAfterBuild(this); // a-pbr.js: šešėliuoklės kompiliuojamos dalimis
-      if (this.hq && typeof scanPBR === 'function') scanPBR().then(() => { this.dirty = true; }).catch(() => {}); // naujoms medžiagoms
+      if (this.hq && typeof scanPBR === 'function') scanPBR().then(() => { this.dirty = true; }).catch(() => { /* PBR medžiagų paruošimas neprivalomas */ }); // naujoms medžiagoms
     }
     _bbox() {
       const p = this.p;
@@ -6856,7 +6856,7 @@ vec3 NamasAgX( vec3 color ) {
           el.focus();
           st.down = true; st.btn = e.button; st.x = e.clientX; st.y = e.clientY; st.moved = 0;
           st.pan = e.button === 2 || e.button === 1 || (e.button === 0 && (e.shiftKey || e.ctrlKey));
-          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+          try { el.setPointerCapture(e.pointerId); } catch (_) { /* rodyklės fiksavimas neprivalomas (pvz. jau atleista ar naršyklė nepalaiko) */ }
         },
         move: (e) => {
           if (!st.down) return;
@@ -6884,7 +6884,7 @@ vec3 NamasAgX( vec3 color ) {
         up: (e) => {
           if (!st.down) return;
           st.down = false;
-          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+          try { el.releasePointerCapture(e.pointerId); } catch (_) { /* rodyklės fiksavimas neprivalomas (pvz. jau atleista ar naršyklė nepalaiko) */ }
           if (st.moved < 5 && e.button === 0) this._pick(e);
         },
         wheel: (e) => {
@@ -7479,7 +7479,7 @@ vec3 NamasAgX( vec3 color ) {
         const all = N.View3D.perf();
         all[kind] = Object.assign(x, { raster: this._rasterMs || null, at: Date.now() });
         localStorage.setItem('namas.v3perf', JSON.stringify(all));
-      } catch (e) {}
+      } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ }
     }
     _fitSunAt(center, R) {
       const sun = this.sun, sc = sun.shadow.camera;
@@ -7495,7 +7495,7 @@ vec3 NamasAgX( vec3 color ) {
     /** Kaupiamasis atvaizdavimas iš dabartinės kameros. o: {w,h,frames,preset,ao,vignette,quality,onProgress,signal}. Grąžina JPEG dataURL. */
     async renderPhoto(o = {}) {
       if (this._busy) throw new Error('busy');
-      if (o.scan !== false && typeof scanPBR === 'function') { try { await scanPBR(); } catch (e) {} }
+      if (o.scan !== false && typeof scanPBR === 'function') { try { await scanPBR(); } catch (e) { /* PBR medžiagų paruošimas neprivalomas – nuotrauka atvaizduojama su esamomis medžiagomis */ } }
       const r = this.renderer;
       const maxT = Math.min(r.capabilities.maxTextureSize || 4096, 8192);
       const W = Math.min(Math.round(o.w || 1920), maxT), H = Math.min(Math.round(o.h || 1080), maxT);
@@ -7655,7 +7655,7 @@ vec3 NamasAgX( vec3 color ) {
       if (!this.canPathTrace()) throw new Error('nopt');
       const PT = await N.View3D.loadPathTracer();
       // skenuotos PBR medžiagos (ambientCG) – įkeliamos tik dabar (a-scan.js)
-      if (o.scan !== false && typeof scanPBR === 'function') { try { await scanPBR(); } catch (e) {} }
+      if (o.scan !== false && typeof scanPBR === 'function') { try { await scanPBR(); } catch (e) { /* PBR medžiagų paruošimas neprivalomas – nuotrauka atvaizduojama su esamomis medžiagomis */ } }
       const r = this.renderer;
       const W = Math.round(o.w || 1920), H = Math.round(o.h || 1080);
       const maxS = o.maxSamples || 400, maxT = (o.maxSeconds || 180) * 1000;
@@ -7889,7 +7889,7 @@ vec3 NamasAgX( vec3 color ) {
           if (o.stopSignal && o.stopSignal.aborted && pt.samples >= 1) break;
           pt.renderSample();
           // sinchronizuojame su vaizdo plokšte – kitaip komandos kaupiasi eilėje, laikas ir mėginiai matuojami klaidingai
-          try { r.readRenderTargetPixels(pt.target, 0, 0, 1, 1, syncPx); } catch (e) {}
+          try { r.readRenderTargetPixels(pt.target, 0, 0, 1, 1, syncPx); } catch (e) { /* sinchronizavimas su GPU tik laiko matavimui – vaizdui įtakos neturi */ }
           // matavimams: vaizdas be ir su triukšmo šalinimu nurodytais mėginių skaičiais
           if (o.captureAt && Number.isInteger(pt.samples) && o.captureAt.includes(pt.samples) && !captured.has(pt.samples)) {
             captured.add(pt.samples);
@@ -7928,7 +7928,7 @@ vec3 NamasAgX( vec3 color ) {
         r.setSize(oldSize.x, oldSize.y, false);
         for (let i = restore.length - 1; i >= 0; i--) { const [obj, key, val] = restore[i]; obj[key] = val; }
         temp.forEach((L) => { this.scene.remove(L); if (L.isMesh) { if (!L.userData.ptShared) L.geometry.dispose(); } else if (L.dispose) L.dispose(); });
-        try { if (pt) { pt._pathTracer.dispose(); pt._lowResPathTracer.dispose(); pt._quad.dispose(); pt._quad.material.dispose(); } } catch (e) {}
+        try { if (pt) { pt._pathTracer.dispose(); pt._lowResPathTracer.dispose(); pt._quad.dispose(); pt._quad.material.dispose(); } } catch (e) { /* atlaisvinimas ar sustabdymas – objektas jau gali būti uždarytas; skaičiavimų tai neveikia */ }
         if (sky) sky.dispose();
         if (dnz) dnz.dispose();
         if (aeRT) { aeRT.dispose(); aeMat.dispose(); }
@@ -8003,7 +8003,7 @@ vec3 NamasAgX( vec3 color ) {
         await stopped;
         return new Blob(chunks, { type: mime.split(';')[0] });
       } finally {
-        if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (_) {} }
+        if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (_) { /* atlaisvinimas ar sustabdymas – objektas jau gali būti uždarytas; skaičiavimų tai neveikia */ } }
         if (stream) stream.getTracks().forEach((t) => t.stop());
         r.setPixelRatio(oldPR);
         r.setSize(oldSize.x, oldSize.y, false);
@@ -8479,7 +8479,7 @@ vec3 NamasAgX( vec3 color ) {
     e.preventDefault();
     const el = this.renderer.domElement;
     el.focus();
-    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    try { el.setPointerCapture(e.pointerId); } catch (_) { /* rodyklės fiksavimas neprivalomas (pvz. jau atleista ar naršyklė nepalaiko) */ }
     this._drag = {
       id: it.id, it, li, yPlane: y, off: [it.x - f[0], it.y - f[1]], sx: e.clientX, sy: e.clientY, active: false,
       x0: it.x, y0: it.y, rot0: it.rot || 0, x: it.x, y: it.y, rot: it.rot || 0,
@@ -8833,7 +8833,7 @@ vec3 NamasAgX( vec3 color ) {
       up: (e) => {
         const d = this._drag;
         if (!d) return;
-        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        try { el.releasePointerCapture(e.pointerId); } catch (_) { /* rodyklės fiksavimas neprivalomas (pvz. jau atleista ar naršyklė nepalaiko) */ }
         if (!d.active) { this._drag = null; const a = hostOf(this); if (a) a.pick3d({ kind: 'item', id: d.id }); return; }
         this._dragEnd(e.type !== 'pointercancel');
       },
@@ -8905,7 +8905,7 @@ vec3 NamasAgX( vec3 color ) {
         if (CD !== c) return;
         c.ready = true;
         b.classList.add('v3-lifted');
-        if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
+        if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) { /* vibracija neprivaloma (nepalaikoma ar uždrausta) */ }
         activateCD({ clientX: c.sx, clientY: c.sy });
       }, LONG_MS);
     }
@@ -9066,11 +9066,11 @@ vec3 NamasAgX( vec3 color ) {
   function projectFacts(p) {
     const rooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts && r.pts.length >= 3);
     let area = rooms.reduce((s, r) => s + Math.abs(G.area(r.pts)) / 1e4, 0);
-    try { const A = N.Norms && N.Norms.areas && N.Norms.areas(p); if (A && A.naud > 0) area = A.naud; } catch (e) {}
+    try { const A = N.Norms && N.Norms.areas && N.Norms.areas(p); if (A && A.naud > 0) area = A.naud; } catch (e) { N.reportError('video.plotas', e); }
     const beds = rooms.filter((r) => /bed|kids/.test(r.type)).length;
     let price = null;
-    try { const e = N.estimate && N.estimate(p); if (e && e.total > 0) price = e.total; } catch (e) {}
-    if (price && N.Pro && N.Pro.on && N.Pro.client) { try { price = N.Pro.client(price); } catch (e) {} }
+    try { const e = N.estimate && N.estimate(p); if (e && e.total > 0) price = e.total; } catch (e) { N.reportError('video.samata', e); }
+    if (price && N.Pro && N.Pro.on && N.Pro.client) { try { price = N.Pro.client(price); } catch (e) { N.reportError('video.klientoKaina', e); } }
     return { name: p.name || t_('Mano namas'), area, beds, levels: indoorLevels(p).filter((i) => i >= 0).length, price };
   }
   const fmtN = (v, d = 0) => (N.fmtN ? N.fmtN(v, d) : (+v).toFixed(d));
@@ -9219,7 +9219,7 @@ vec3 NamasAgX( vec3 color ) {
     list.push([`vp09.00.${vp9Level(W, H)}.08`, 'V_VP9', { latencyMode: 'quality' }], ['vp8', 'V_VP8', { latencyMode: 'quality' }]);
     for (const [codec, id, extra] of list) {
       const cfg = Object.assign({ codec, width: W, height: H, bitrate, framerate: fps }, extra);
-      try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return { cfg, id }; } catch (e) {}
+      try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return { cfg, id }; } catch (e) { /* kodeko konfigūracija nepalaikoma – bandoma kita */ }
     }
     return null;
   }
@@ -9340,8 +9340,8 @@ vec3 NamasAgX( vec3 color ) {
       this.lastVideoStats = Object.assign(stats, { w: W, h: H, fps, codec: pick.cfg.codec, seconds: total, bytes: blob.size, shots: shots.length, audio: audio ? audio.kind : null, samples: hq ? hq.K : 1 });
       return blob;
     } finally {
-      if (hq) { try { hq.dispose(); } catch (e) {} this.cam.clearViewOffset(); }
-      try { if (enc.state !== 'closed') enc.close(); } catch (e) {}
+      if (hq) { try { hq.dispose(); } catch (e) { /* atlaisvinimas ar sustabdymas – objektas jau gali būti uždarytas; skaičiavimų tai neveikia */ } this.cam.clearViewOffset(); }
+      try { if (enc.state !== 'closed') enc.close(); } catch (e) { /* atlaisvinimas ar sustabdymas – objektas jau gali būti uždarytas; skaičiavimų tai neveikia */ }
       r.setPixelRatio(oldPR);
       r.setSize(oldSize.x, oldSize.y, false);
       this.mode = keep.mode; this.cutaway = keep.cut; this.walk.level = keep.level;
