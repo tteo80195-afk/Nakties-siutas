@@ -55,7 +55,7 @@
       const v = mitAdd[m.id]; if (!v) return;
       const pr = m.price || {};
       if (pr.kind === 'perM2' && ctx.area > 0) L('mit:' + m.id, 'GRF-MIT', t('Priemonė: {m}', { m: t(m.name_i18n_key) }), ctx.area, 'm²', v / ctx.area, t('plotas {a} m² × {k} €/m²', { a: nf(ctx.area, 1), k: nf(v / ctx.area, 2) }));
-      else L('mit:' + m.id, 'GRF-MIT', t('Priemonė: {m}', { m: t(m.name_i18n_key) }), 1, 'kompl.', v, pr.kind === 'eur' ? t('priemonės kaina') : t('{k} % ({w})', { k: nf(pr.value, 1), w: pr.kind || '' }));
+      else L('mit:' + m.id, 'GRF-MIT', t('Priemonė: {m}', { m: t(m.name_i18n_key) }), 1, 'kompl.', v, pr.kind === 'eur' ? t('priemonės kaina') : t('{k} % × {w}', { k: nf(pr.value, 1), w: t({ pctTotal: 'sąmata be priedų', pctMaterials: 'medžiagos', pctLabour: 'darbai', pctStage: 'etapo kaina' }[pr.kind] || 'kaina') }));
     });
     const wp = ctx.winterPct ? (ctx.winterPct.min + ctx.winterPct.max) / 2 / 100 : 0;
     x.stages.forEach((s, i) => {
