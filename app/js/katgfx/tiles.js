@@ -30,7 +30,7 @@
 
   /* ---------- Paviršių tekstūros: ženklinis šviesumo sluoksnis (balta/juoda su alfa) – tinka bet kuriai spalvai ---------- */
   const TCACHE = new Map();
-  const TEX_MM = { plain: 400, marble: 900, stone: 500, concrete: 700, terrazzo: 350, fabric: 80, zellige: 300 };
+  const TEX_MM = { plain: 400, marble: 900, stone: 500, concrete: 700, terrazzo: 350, fabric: 80, zellige: 300, cork: 160 };
   function surfTex(type, inv) {
     const key = type + (inv ? '-i' : '');
     let c = TCACHE.get(key); if (c) return c;
@@ -56,6 +56,7 @@
         else if (type === 'concrete') { s = (g(u, v) - 0.5) * 0.45 + (f(u, v) - 0.5) * 0.15 + (hp - 0.5) * 0.14; if (hpx(x, y, 3) > 0.994) s = -0.55; }
         else if (type === 'fabric') s = (hp - 0.5) * 0.55 + Math.sin(y * Math.PI / 2) * 0.08 + (f(u, v) - 0.5) * 0.25;
         else if (type === 'zellige') s = (g(u, v) - 0.5) * 0.5 + (f(u, v) - 0.5) * 0.2;
+        else if (type === 'cork') { const gr = hpx(x >> 1, y >> 1, 5), gr2 = hpx(x >> 2, y >> 2, 9); s = (gr - 0.5) * 0.5 + (gr2 - 0.5) * 0.35 + (f(u, v) - 0.5) * 0.2; if (gr > 0.93) s = -0.5; }
         else s = (f(u, v) - 0.5) * 0.1 + (hp - 0.5) * 0.04;
         if (inv) s = -s;
         const i = (y * TEX + x) * 4; d[i] = d[i + 1] = d[i + 2] = s > 0 ? 255 : 0; d[i + 3] = Math.min(255, Math.abs(s) * 255);
@@ -91,7 +92,9 @@
     const P = { hex, hex2: null, twoCol: hexes.length > 1, kind: 'tile', type: 'tile', pattern: 'straight', frac: 0, transpose: false, stagger: null, surface: 'plain', finish: 'matt', bevel: false, mosaic: false };
     // klojimo raštas
     let pat = 'straight', orient = '';
-    if (has(/prancūz|prancuz|chevron|french/, lay)) pat = 'chevron';
+    if (has(/šešiakamp|sesiakamp|hexag|heksag|korys/, lay)) pat = 'hex';
+    else if (has(/penny|apskrit|apvali mozaik|monetų|monetu/, lay)) pat = 'penny';
+    else if (has(/prancūz|prancuz|chevron|french/, lay)) pat = 'chevron';
     else if (has(/eglut|herring/, lay)) pat = 'herring';
     else if (has(/šachmat|sachmat|checker|chess|šaškių|saskiu/, lay)) pat = 'checker';
     else if (has(/trečdal|trecdal|1\/3|⅓|third/, lay)) pat = 'third';
@@ -104,18 +107,23 @@
       if (has(/kilim|carpet|ковр|kiliminė|kilimine|ковролин/, txt)) type = 'carpet';
       else if (has(/vinil|vinyl|lvt|spc|pvc/, txt)) type = 'vinyl';
       else if (has(/akmen|stone|granit|marmur|marble|travert|skalūn|skalun|slate|plytel|tile|keramik|porcelian|terrazzo|teraco|beton/, txt)) type = 'stone';
+      else if (has(/mikrocement|cement|epoks|liejam|nesiūl/, txt)) type = 'seamless';
+      else if (has(/kamšt|kamst|cork|korkas/, txt)) type = 'cork';
       else if (has(/laminat/, txt)) type = 'laminate';
       else if (has(/parket|parquet|lent|board|ąžuol|azuol|oak|uosis|ash|medi|wood|riešut|riesut|walnut|bamb/, txt)) type = 'parquet';
       else type = 'laminate';
     }
     P.type = type;
     let surface = 'plain';
-    if (has(/zellige|zelige|rankų darb|ranku darb|handmade|hand-made/, txt)) surface = 'zellige';
-    else if (has(/terrazzo|terazzo|teraco|terac/, txt)) surface = 'terrazzo';
-    else if (has(/marmur|marble|calacatta|carrara|statuario|onyx|onik/, txt)) surface = 'marble';
-    else if (has(/akmen|stone|granit|travert|skalūn|skalun|slate|kvarcit|quartzit|smiltain|limestone|kalkakmen/, txt)) surface = 'stone';
-    else if (has(/beton|cement|concrete/, txt)) surface = 'concrete';
-    else if (has(/medži|medzi|wood|ąžuol|azuol|oak|riešut|riesut|walnut|medien/, txt)) surface = 'wood';
+    const stx = txt.replace(/akmens\s*mas\S*/g, ' '); // „akmens masė“ – porcelianinė keramika, ne akmens imitacija
+    if (type === 'cork') surface = 'cork';
+    else if (has(/zellige|zelige|rankų darb|ranku darb|handmade|hand-made/, txt)) surface = 'zellige';
+    else if (type === 'seamless') surface = 'concrete';
+    else if (has(/terrazzo|terazzo|teraco|terac/, stx)) surface = 'terrazzo';
+    else if (has(/marmur|marble|calacatta|carrara|statuario|onyx|onik/, stx)) surface = 'marble';
+    else if (has(/akmen|stone|granit|travert|skalūn|skalun|slate|kvarcit|quartzit|smiltain|limestone|kalkakmen/, stx)) surface = 'stone';
+    else if (has(/beton|cement|concrete/, stx)) surface = 'concrete';
+    else if (has(/medži|medzi|wood|ąžuol|azuol|oak|riešut|riesut|walnut|medien/, stx)) surface = 'wood';
     P.mosaic = has(/mozaik|mosaic/, txt);
     let fin = has(/pusiau\s*blizg|pusiau\s*matin|satin|semi|lapat|lappat|šilk|silk/, txt) ? 'satin' : has(/blizg|gloss|poliruot|polished|glancuot|veidrod/, txt) ? 'gloss' : has(/matin|matt|\bmat\b|neslyd|antislip|r1[0-3]\b/, txt) ? 'matt' : '';
     if (!fin) fin = surface === 'zellige' || (P.mosaic && has(/stikl|glass/, txt)) ? 'gloss' : type === 'parquet' ? 'satin' : 'matt';
@@ -161,10 +169,12 @@
       P.transpose = orient === 'v';
       P.frac = pat === 'half' ? 0.5 : pat === 'third' ? 1 / 3 : 0;
       if (P.kind === 'wood' && pat === 'straight' && !orient) { P.rowL = L; P.rowH = S; P.stagger = 'random'; }
-      P.vari = { zellige: 0.13, stone: 0.06, marble: 0.04, concrete: 0.05, terrazzo: 0.03, wood: 0.08 }[surface] || (P.mosaic ? 0.07 : 0.025);
+      P.vari = { zellige: 0.13, stone: 0.06, marble: 0.04, concrete: 0.05, terrazzo: 0.03, wood: 0.08, cork: 0.05 }[surface] || (P.mosaic ? 0.07 : 0.025);
+      if (type === 'seamless') Object.assign(P, { joint: 0, pattern: 'straight', frac: 0, rowL: 6000, rowH: 6000, L: 6000, S: 6000, transpose: false, vari: 0 }); // vientisa danga be siūlių
+      if (type === 'cork') Object.assign(P, { joint: 0.5, grout: K.shade(hex, -0.4), pattern: 'half', frac: 0.5, rowL: L, rowH: S, transpose: false, bevel: false });
     }
-    P.surfA = { plain: 1, marble: 1, stone: 0.6, concrete: 0.85, terrazzo: 1, zellige: 0.8, fabric: 1 }[P.surface] || 0;
-    P.surfH = { plain: 0.15, marble: P.finish === 'gloss' ? 0.08 : 0.25, stone: 0.7, concrete: 0.55, terrazzo: 0.25, zellige: 0.9, fabric: 1 }[P.surface] || 0;
+    P.surfA = { plain: 1, marble: 1, stone: 0.6, concrete: 0.85, terrazzo: 1, zellige: 0.8, fabric: 1, cork: 1 }[P.surface] || 0;
+    P.surfH = { plain: 0.15, marble: P.finish === 'gloss' ? 0.08 : 0.25, stone: 0.7, concrete: 0.55, terrazzo: 0.25, zellige: 0.9, fabric: 1, cork: 0.8 }[P.surface] || 0;
     P.inv = P.surface === 'marble' && lum < 0.35;
     P.rough = P.kind === 'carpet' ? 0.95 : P.finish === 'gloss' ? 0.1 : P.finish === 'satin' ? 0.35 : P.kind === 'wood' ? 0.55 : 0.72;
     return P;
@@ -173,6 +183,20 @@
   /* ---------- Klojimo raštai (mm koordinatės) ---------- */
   function layout(P, A, rng) {
     const out = [];
+    if (P.pattern === 'hex') { // šešiakampės (smailiu viršumi): plotis S (tarp lygiagrečių kraštinių), aukštis L (tarp viršūnių)
+      const w = P.S, h = Math.max(P.L, P.S * 1.1), ox = -rng() * w, oy = -rng() * h * 0.75;
+      for (let r = 0, cy = oy; cy - h / 2 < A; r++, cy += h * 0.75) for (let cx = ox + (r & 1 ? w / 2 : 0); cx - w / 2 < A; cx += w)
+        out.push({ poly: [cx, cy - h / 2, cx + w / 2, cy - h / 4, cx + w / 2, cy + h / 4, cx, cy + h / 2, cx - w / 2, cy + h / 4, cx - w / 2, cy - h / 4], alt: 0 });
+      return out;
+    }
+    if (P.pattern === 'penny') { // apskritos mozaikos plytelės (tankus išdėstymas eilėmis su poslinkiu)
+      const d = P.S, rr = d * 0.47, ox = -rng() * d, oy = -rng() * d;
+      for (let r = 0, cy = oy; cy - d < A; r++, cy += d * 0.87) for (let cx = ox + (r & 1 ? d / 2 : 0); cx - d < A; cx += d) {
+        const pts = []; for (let q = 0; q < 16; q++) { const a = (q / 16) * Math.PI * 2; pts.push(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+        out.push({ poly: pts, alt: 0 });
+      }
+      return out;
+    }
     if (P.pattern === 'herring') { // vietinė sistema centre, pasukta 45°; gardelė (S,S) ir (L,−L): viena gulsčia + viena stati plytelė
       const L = P.L, S = P.S, Rr = A * 0.7072 + L, sx = rng() * 2 * S, sy = rng() * 2 * S, alt2 = P.twoCol ? 1 : 0;
       const iM = Math.ceil((2 * Rr + L) / (2 * S)) + 1, jM = Math.ceil((2 * Rr + L) / (2 * L)) + 1;
@@ -243,25 +267,33 @@
       else { ctx.save(); ctx.translate(x + w, y); ctx.rotate(Math.PI / 2); ctx.drawImage(strip, sx, sy, sw, sh, 0, 0, h, w); ctx.restore(); }
     };
     if (P.pattern === 'herring') { ctx.translate(A / 2, A / 2); ctx.rotate(Math.PI / 4); }
-    const tiles = layout(P, A, rng);
+    const tiles = layout(P, A, rng), seams = [];
     for (const t of tiles) {
       const r1 = rng(), r2 = rng(), r3 = rng(), r4 = rng(), sh = (r1 - 0.5) * 2 * varK, c = t.alt ? base2 : base;
       if (t.poly) {
-        const p = t.poly; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.lineTo(p[4], p[5]); ctx.lineTo(p[6], p[7]); ctx.closePath();
-        const bx = Math.min(p[0], p[6]), by = Math.min(p[1], p[3]), bw = p[2] - p[0], bh = Math.max(p[5], p[7]) - by;
+        const p = t.poly; ctx.beginPath(); ctx.moveTo(p[0], p[1]); for (let q = 2; q < p.length; q += 2) ctx.lineTo(p[q], p[q + 1]); ctx.closePath();
+        let bx = Infinity, by = Infinity, bx2 = -Infinity, by2 = -Infinity; for (let q = 0; q < p.length; q += 2) { bx = Math.min(bx, p[q]); bx2 = Math.max(bx2, p[q]); by = Math.min(by, p[q + 1]); by2 = Math.max(by2, p[q + 1]); }
+        const bw = bx2 - bx, bh = by2 - by;
         if (wood) {
           ctx.save(); ctx.clip();
           const len = t.len, wid = P.S * 3, sw = Math.min(1024, (len + wid) * WS), shh = Math.min(128, wid * WS);
           ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(t.ang); ctx.drawImage(strip, r2 * (1024 - sw), r3 * (128 - shh), sw, shh, -wid, -wid, len + 2 * wid, 2 * wid); ctx.restore();
           ctx.fillStyle = varFill(sh); ctx.fillRect(bx, by, bw, bh); ctx.restore();
         } else { ctx.fillStyle = rgbS(c, sh); ctx.fill(); ctx.save(); ctx.clip(); surface(bx, by, bw, bh, r2, r3, r4); ctx.restore(); }
-        if (jp) { ctx.strokeStyle = groutC; ctx.lineWidth = ins * 2; ctx.stroke(); }
+        if (jp) { ctx.strokeStyle = groutC; ctx.lineWidth = Math.max(ins * 2, P.pattern === 'hex' || P.pattern === 'penny' ? 0.9 / k : 0); ctx.stroke(); }
         continue;
+      }
+      if (wood && P.bevel) { // grindų lentos: be tarpų, sandūros – vienodo storio linija visoms kraštinėms (kitaip dalis siūlių dingsta, o galų sandūros lieka kaip pavieniai brūkšniai)
+        plank(t.x, t.y, t.w, t.h, t.v, r2, r3); ctx.fillStyle = varFill(t.alt && mode === 'albedo' ? sh - 0.25 : sh); ctx.fillRect(t.x, t.y, t.w, t.h); seams.push(t); continue;
       }
       const x = t.x + ins, y = t.y + ins, w = t.w - 2 * ins, h = t.h - 2 * ins;
       if (w <= 0 || h <= 0) continue;
       if (wood) { plank(x, y, w, h, t.v, r2, r3); ctx.fillStyle = varFill(t.alt && mode === 'albedo' ? sh - 0.25 : sh); ctx.fillRect(x, y, w, h); }
       else { ctx.fillStyle = rgbS(c, sh); ctx.fillRect(x, y, w, h); if (!tiny) surface(x, y, w, h, r2, r3, r4); }
+    }
+    if (seams.length) {
+      ctx.strokeStyle = mode === 'albedo' ? 'rgba(0,0,0,0.26)' : mode === 'height' ? groutC : 'rgba(255,255,255,0.5)'; ctx.lineWidth = Math.max(0.8 / k, P.joint);
+      ctx.beginPath(); for (const t of seams) ctx.rect(t.x, t.y, t.w, t.h); ctx.stroke();
     }
     if (tiny && pat) { pat.setTransform(new DOMMatrix([tsc, 0, 0, tsc, 0, 0])); ctx.globalAlpha = surfA * 0.7; ctx.fillStyle = pat; ctx.fillRect(-A, -A, 3 * A, 3 * A); ctx.globalAlpha = 1; }
     ctx.restore();
