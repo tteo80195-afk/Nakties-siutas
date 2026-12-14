@@ -12,10 +12,16 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'plotai-'));
 const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? '' : String(info) });
 const num = (s) => +s.replace(/\s/g, '').replace(',', '.');
 // visi „naudingasis / bendrasis plotas … X m²“ tekste (tarp žodžio ir skaičiaus – ne daugiau kaip 40 simbolių be skaičių)
+const NUM = String.raw`(\d{1,3}(?:[  ]?\d{3})*[,.]\d{1,2})`;
 const grab = (txt) => {
   const r = [];
-  const re = /(naudingasis|bendrasis)( plotas)?[^\d\n]{0,40}?(\d{1,3}(?:[  ]?\d{3})*[,.]\d{1,2})\s*m²/gi;
-  let m; while ((m = re.exec(txt))) r.push({ k: m[1].toLowerCase(), v: num(m[3]), ctx: txt.slice(Math.max(0, m.index - 30), m.index + m[0].length).replace(/\s+/g, ' ') });
+  // A: „naudingasis plotas … X m²“ (tarp jų – be skaičių); atmetama, jei po X iškart eina kita etiketė (KPI: reikšmė priklauso kitai etiketei)
+  const reA = new RegExp(`(naudingasis|bendrasis)( plotas)?[^\\d\\n]{0,60}?${NUM}\\s*m²(?!\\s*\\|?\\s*[a-ząčęėįšųūž])`, 'gi');
+  // B: „X m² | naudingasis plotas“ (KPI kortelės: reikšmė virš etiketės)
+  const reB = new RegExp(`${NUM}\\s*m²\\s*\\|?\\s*(naudingasis|bendrasis) plotas`, 'g'); // KPI etiketės – mažąja raide (lentelių eilutės – didžiąja)
+  let m;
+  while ((m = reA.exec(txt))) r.push({ k: m[1].toLowerCase(), v: num(m[3]), ctx: txt.slice(Math.max(0, m.index - 30), m.index + m[0].length).replace(/\s+/g, ' ') });
+  while ((m = reB.exec(txt))) r.push({ k: m[2].toLowerCase(), v: num(m[1]), ctx: txt.slice(Math.max(0, m.index - 20), m.index + m[0].length + 10).replace(/\s+/g, ' ') });
   return r;
 };
 (async () => {
@@ -37,7 +43,7 @@ const grab = (txt) => {
       const pdfs = {};
       try { pdfs.client = await b64(await N.exportClientPDF(p, null, {})); } catch (e) { pdfs.clientErr = e.message; }
       try { const bl = await N.exportPDF(p, null, { kind: 'full', planai: true, samata: true, normos: true, galerija: false, apdaila: false, fasadai: false, pjuviai: false, mazgai: false, isklotines: false, inzinerija: false }); if (bl && bl.arrayBuffer) pdfs.full = await b64(bl); } catch (e) { pdfs.fullErr = e.message; }
-      const strip = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
+      const strip = (h) => h.replace(/(<[^>]+>)+/g, ' | ').replace(/&nbsp;/g, ' ');
       return { naud: ar.naud, bend: ar.bend, lv, html: html.map(([k, h]) => [k, strip(h)]), pdfs };
     }, id);
     // HTML skydeliai

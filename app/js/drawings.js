@@ -1495,9 +1495,7 @@
         `Įveikiamas aukštis ${mmTxt(z1 - z0)} (aukštas + perdanga); turėklas ${mmTxt(railH)}` + (sg && sg.rail && railH < sg.rail.hMin ? ' – per žemas' : ' (≥ 900)'),
         `Prošvaisa virš laiptų ${mmTxt(head)} – ${head >= HEAD_MIN ? 'ne mažiau kaip 2000' : 'MAŽIAU NEI 2000'} (prielaida – tikslinama)`,
       ];
-      const tx0 = Math.min(X(0), X(span)), ty = z1 + Math.max(railH, 110) + out.u(8);
-      lines.forEach((t, i) => out.tx(tx0, ty - i * out.u(3.6), t, { h: TXT.s, a: 'start', L: 'TEKSTAS', b: i === 0, halo: true }));
-      stairInfo = { id: S0.it.id, n, h: sg ? sg.h : rh, b: sg ? sg.b : run, rule: sg ? sg.rule : null, ok: sg ? sg.ok : null, rail: railH, railMin: sg && sg.rail ? sg.rail.hMin : 90, head: Math.round(head), headMin: HEAD_MIN, rise: z1 - z0 };
+      stairInfo = { lines, id: S0.it.id, n, h: sg ? sg.h : rh, b: sg ? sg.b : run, rule: sg ? sg.rule : null, ok: sg ? sg.ok : null, rail: railH, railMin: sg && sg.rail ? sg.rail.hMin : 90, head: Math.round(head), headMin: HEAD_MIN, rise: z1 - z0 };
     }
     return { out, info: { hMin, hMax, stairs: stairInfo } };
   }
@@ -1521,7 +1519,7 @@
     build: (p, arg, S) => { const sec = DR.stairSection(p); return sec ? sectionOut(p, sec, S) : { out: new Out(S), info: {} }; },
     notes: (p, arg, info) => {
       const I = info && info.stairs;
-      return I ? [`Pjūvis per laiptus išilgai žygio. Pakopų aukštis ir gylis – N.stairGeom (tie patys kaip normų patikroje).`, `Turėklas ne žemesnis kaip 0,9 m (STR 2.02.12:2026 35.3, 71.1 p.); prošvaisos riba 2,0 m – prielaida, tikslinama.`] : ['Laiptų projekte nėra.'];
+      return I ? I.lines.concat([`Pjūvis per laiptus išilgai žygio; pakopų aukštis ir gylis – tie patys kaip normų patikroje. Turėklas ne žemesnis kaip 0,9 m (STR 2.02.12:2026 35.3, 71.1 p.).`]) : ['Laiptų projekte nėra.'];
     },
   };
 

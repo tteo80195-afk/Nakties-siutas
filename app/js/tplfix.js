@@ -242,6 +242,41 @@
         if (!progressed) break;
       }
     });
+    // 2c) paskutinė priemonė: didelis patalpos baldas perstatomas kitur toje pačioje patalpoje (tinklelis 20 cm, 4 kryptys)
+    p.levels.forEach((L) => {
+      for (let guard = 0; guard < 6; guard++) {
+        const iss = issuesOf(p, L.idx);
+        if (!iss.length) break;
+        const n0 = iss.length;
+        let progressed = false;
+        for (const x of iss) {
+          const it0 = x.id && p.items.find((q) => q.id === x.id);
+          const r = p.rooms.find((q) => q.id === x.room) || (it0 && roomOf(p, it0));
+          if (!r) continue;
+          const bb = G.bbox(r.pts);
+          const cands = p.items.filter((it) => it.level === L.idx && orig.has(it) && G.inPoly([it.x, it.y], r.pts) && !DEF(it.cat).stairs && !DEF(it.cat).ceiling && zOf(it) < 60 && N.itemDims(it).h > 30)
+            .sort((a2, b2) => N.itemDims(b2).w * N.itemDims(b2).d - N.itemDims(a2).w * N.itemDims(a2).d);
+          for (const it of cands) {
+            const st = { x: it.x, y: it.y, rot: it.rot || 0 }, dmi = N.itemDims(it);
+            let best = null;
+            for (const rot of [st.rot, (st.rot + 90) % 360, (st.rot + 180) % 360, (st.rot + 270) % 360]) {
+              for (let X = bb.x0 + 20; X <= bb.x1 - 20 && !best; X += 20) for (let Y = bb.y0 + 20; Y <= bb.y1 - 20; Y += 20) {
+                it.x = X; it.y = Y; it.rot = rot;
+                const P = G.itemPts(it, dmi.w, dmi.d);
+                if (!P.every((q) => G.inPoly(q, r.pts))) continue;
+                const n = issuesOf(p, L.idx);
+                if (n.length < n0) { best = { x: X, y: Y, rot }; break; }
+              }
+              if (best) break;
+            }
+            if (best) { Object.assign(it, best); ops.push(Object.assign({ op: 'move', tx: it.x, ty: it.y, trot: it.rot }, orig.get(it))); progressed = true; break; }
+            Object.assign(it, st);
+          }
+          if (progressed) break;
+        }
+        if (!progressed) break;
+      }
+    });
     // perkelti ir vėliau pašalinti / dar kartą perkelti baldai: paliekama paskutinė operacija
     const last = new Map();
     ops.forEach((o, k) => { if (o.op === 'move' || o.op === 'del') last.set(o.i, k); });
@@ -265,7 +300,7 @@
     const del = [];
     ops.forEach((o) => {
       if (o.op === 'cat') { if (same(o)) items[o.i].cat = o.to; else skipped++; }
-      else if (o.op === 'move') { if (same(o)) { items[o.i].x = o.tx; items[o.i].y = o.ty; } else skipped++; }
+      else if (o.op === 'move') { if (same(o)) { items[o.i].x = o.tx; items[o.i].y = o.ty; if (o.trot != null) items[o.i].rot = o.trot; } else skipped++; }
       else if (o.op === 'del') { if (same(o)) del.push(o.i); else skipped++; }
       else if (o.op === 'add') items.push(Object.assign({}, o.item, { id: N.uid('i') }));
       else if (o.op === 'door') { const op = (raw.openings || [])[o.oi]; if (op && op.kind === o.kind && Math.abs(r1(op.x) - o.x) < 1.5 && Math.abs(r1(op.y) - o.y) < 1.5) { op.x = o.tx; op.y = o.ty; op.flip = o.flip; op.hinge = o.hinge; } else skipped++; }

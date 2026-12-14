@@ -106,6 +106,7 @@ Visi kadrai (64 spp be filtro | 64 spp su filtru | etalonas):
 - **Šviesos šaltinio parinkimas** pagal galią ÷ atstumą² (pusė tikimybės tolygiai, `ptPatchLightPick`). Naktį +0,1 dB (26,58 prieš 26,48 dB su 64 spp, filtruota). Dieną interjere nefiltruotas kadras pablogėjo 0,45 dB, nes saulė gauna mažiau mėginių, todėl įjungta tik naktį. Nakties triukšmą daugiausia lėmė ne lempų parinkimas, o mėnulis dangaus žemėlapyje. Tai išspręsta – žr. ankstesnį punktą.
 - **Sobolio seka** (bibliotekos `RANDOM_TYPE 1`) prieš PCG interjere: 16 spp 29,78 dB, 32 spp 30,30 dB su filtru (+0,1–0,2 dB). Paleidimas buvo lėtesnis (kompiuteris tuo metu apkrautas, todėl neaišku, ar dėl sekos), todėl pagal nutylėjimą lieka PCG; įjungiama `renderPathTraced({ randomType: 1 })`. Stratifikuota seka (2) palieka nekintantį labirinto raštą, todėl nenaudojama.
 - **Filtro poslinkis.** Filtras šiek tiek nulygina smulkiausią tekstūros reljefą (žolė, čerpės) ir minkština kontaktinius šešėlius. Todėl filtruoto kadro PSNR auga lėčiau nei nefiltruoto, o prie 128 spp eksterjere skirtumas tik +0,6 dB. Filtras silpnėja didėjant spp, tad neblogina vaizdo.
+- **Dangus.** Dienos matavimai atlikti su procedūriniu dangumi. Vėliau dieną įjungtas fotografinis HDRI dangus (`renderis-realizmas.md`). Jis keičia vaizdo turinį, bet ne filtro savybes, todėl lentelės lieka galioti filtrui; naujam dangui etalonai neperdaryti.
 - **Lyginimo sąlygos.** Matavimo kompiuteris bendras su kitais agentais. Kokybės skaičiams tai įtakos neturi (mėginių skaičius fiksuotas), greičiui – turi (žr. žemiau).
 
 ## Greitis

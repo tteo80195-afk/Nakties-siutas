@@ -303,3 +303,10 @@ Paleisti:
 ```bash
 IMG=docs/reports/generatorius node tests/generatorius.js
 ```
+
+## Pakeitimai po SCN-07 (atstumas iki ribos – klaida)
+
+Atstumas iki sklypo ribos dabar tikrinamas kaip klaida. Generatorius:
+1. po pastatymo sklype tikrina atstumą tuo pačiu būdu kaip normų patikra ir, jei reikia, pastumia namą (`N.Norms.siteFit`);
+2. jei forma per plati sklypui (pvz., L forma su garažu 25 m pločio sklype), bando tą pačią formą su garažu sparne (namas siauresnis), o tada kitas formas; dviejų aukštų namui siaurame sklype (15 m) – ir mansardinį variantą;
+3. kiekvienam variantui sugeneruoja inžinerinius planus ir pataiso per tamsias patalpas (T25), todėl kortelėje rodoma „apšvieta pagal normą ✓“.

@@ -211,7 +211,7 @@ Tai – projektavimo eskizo įvertinimas, ne energinio naudingumo sertifikatas (
 - **Langų g ir šešėliai** – fiksuoti (g 0,5, rėmas 0,7, šešėliai 0,8), saulės energija – 8 krypčių lentelė be pasvirimo.
 - **Klasė** – pagal STR 15 p. ir 1, 10 lentelių reikalavimus (C1, C2, n50, rekuperatorius, ventiliatoriai, A++ – Henv ir Kers > 1); C1 – palyginus su supaprastintu atskaitiniu pastatu (žr. nuokrypius aukščiau).
 - **Pirminės energijos koeficientai** – iš STR 2.18 lentelės; šilumos siurblio COP (3,3 / 2,6) – prielaida (STR 2.17 lentelė nenaudota).
-- **Kers** – apytiksliai (2.613 formulė – paveikslas), tačiau privaloma A++ sąlyga (savininko sprendimas).
+- **Kers** – apytiksliai (2.613 formulė e-seime paskelbta paveikslu), tačiau privaloma A++ sąlyga (savininko sprendimas). Vartotojui skydelyje rodoma „apytikslis įvertis, tikslinama“; techninė priežastis – tik šioje ataskaitoje.
 
 ## Normų šaltiniai „punktas – patikrinti“
 
