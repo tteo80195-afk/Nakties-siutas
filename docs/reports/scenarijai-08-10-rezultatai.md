@@ -1,9 +1,9 @@
 # Testuotojo scenarijai SCN-08 „Mažas namas“ ir SCN-10 „Atšaukimas (50 žingsnių)“
 
-Sugeneruota: 2026-12-14 06:00 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
+Sugeneruota: 2026-12-14 06:44 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
 Veiksmai atliekami tikrais pelės paspaudimais, tempimais ir klaviatūra; N.* naudojama tik būsenai perskaityti ir plano vaizdo masteliui nustatyti (vartotojas tą padarytų ratuku).
 
-**Rezultatas: SCN-10 – OK, SCN-08 – OK.**
+**Rezultatas: SCN-10 – OK, SCN-08 – NEPAVYKO.**
 
 ## SCN-10: 50 mišrių žingsnių → 50 × Ctrl+Z → 50 × Ctrl+Y / Ctrl+Shift+Z
 
@@ -22,7 +22,7 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | „Atšaukti“ neaktyvus po 50 atšaukimų | taip |
 | Garažas sukūrė atskirą stogą tame pačiame žingsnyje, atšaukimas pašalina abu | taip (stogų 0 → 1) |
 | Klaidų konsolėje | 0 |
-| Laikas | 50 žingsnių 214 s, viskas 446 s |
+| Laikas | 50 žingsnių 134 s, viskas 262 s |
 
 | # | Žingsnis | Įrašų istorijoje | Aukštų | Stogų | Sąmata, T |
 |---|---|---|---|---|---|
@@ -37,51 +37,51 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | 9 | Durys miegamasis–koridorius | 1 | 1 | 0 | 112 367 |
 | 10 | Durys koridorius–vonia | 1 | 1 | 0 | 112 410 |
 | 11 | Durys svetainė–virtuvė | 1 | 1 | 0 | 112 380 |
-| 12 | Langas svetainėje (šiaurė) | 1 | 1 | 0 | 112 622 |
-| 13 | Langas virtuvėje | 1 | 1 | 0 | 112 876 |
-| 14 | Langas miegamajame (vakarai) | 1 | 1 | 0 | 113 173 |
-| 15 | Langas antrame miegamajame (rytai) | 1 | 1 | 0 | 113 395 |
-| 16 | Baldas: sofa | 1 | 1 | 0 | 113 881 |
-| 17 | Baldas: lova | 1 | 1 | 0 | 114 784 |
-| 18 | Pasukti sofą (R) | 1 | 1 | 0 | 114 795 |
-| 19 | Ištrinti lovą (Delete) | 1 | 1 | 0 | 113 892 |
-| 20 | Pervadinti svetainę | 1 | 1 | 0 | 113 892 |
-| 21 | Kambario tipas: miegamasis → vaikų | 1 | 1 | 0 | 113 777 |
-| 22 | Patraukti sieną tarp svetainės ir virtuvės | 1 | 1 | 0 | 113 766 |
-| 23 | Kopijuoti sofą (Ctrl+D) | 1 | 1 | 0 | 114 238 |
-| 24 | Lango plotis 160 cm (skydelyje) | 1 | 1 | 0 | 114 411 |
-| 25 | Langas – pertempti | 1 | 1 | 0 | 114 416 |
-| 26 | Garažas 4×6 m (automatinis garažo stogas) | 1 | 1 | 1 | 131 591 |
-| 27 | Garažo vartai | 1 | 1 | 1 | 132 093 |
-| 28 | + aukštas (kopijuoti kontūrą) | 1 | 2 | 1 | 185 605 |
-| 29 | 2 aukšte padalinti patalpą | 1 | 2 | 1 | 188 360 |
-| 30 | Laiptai 1 aukšte (koridoriuje) | 1 | 2 | 1 | 192 605 |
-| 31 | Stogas: keturšlaitis | 1 | 2 | 1 | 189 431 |
-| 32 | Stogas: mansardinis | 1 | 2 | 1 | 201 333 |
-| 33 | Stogo nuolydis (→ klavišas) | 1 | 2 | 1 | 201 333 |
-| 34 | Stogo danga | 1 | 2 | 1 | 201 333 |
-| 35 | Fasadas | 1 | 2 | 1 | 201 333 |
-| 36 | Langų rėmų spalva | 1 | 2 | 1 | 201 333 |
-| 37 | Cokolio spalva | 1 | 2 | 1 | 201 333 |
-| 38 | Pamatai (sąrašas) | 1 | 2 | 1 | 207 841 |
-| 39 | Sklypo plotis 32 m | 1 | 2 | 1 | 208 209 |
-| 40 | Sklypo gylis 36 m | 1 | 2 | 1 | 212 355 |
-| 41 | Tvora | 1 | 2 | 1 | 202 755 |
-| 42 | Šiaurės kryptis (→ klavišas) | 1 | 2 | 1 | 202 755 |
-| 43 | Terasa (zona tempiant) | 1 | 2 | 1 | 204 261 |
-| 44 | Grindys svetainėje | 1 | 2 | 1 | 204 324 |
-| 45 | Sienų spalva visam aukštui | 1 | 2 | 1 | 204 324 |
-| 46 | Vonios plytelės iki 1,2 m | 1 | 2 | 1 | 204 021 |
-| 47 | + rūsys (pradėti tuščią) | 1 | 3 | 1 | 204 021 |
-| 48 | Ištrinti tuščią rūsį (dešinysis pelės klavišas) | 1 | 2 | 1 | 204 021 |
-| 49 | Ištrinti 2 aukštą (dialogas „Ištrinti“) | 1 | 1 | 1 | 149 933 |
-| 50 | Kambarys: WC prie garažo | 1 | 1 | 1 | 159 830 |
+| 12 | Langas svetainėje (šiaurė) | 1 | 1 | 0 | 113 019 |
+| 13 | Langas virtuvėje | 1 | 1 | 0 | 113 437 |
+| 14 | Langas miegamajame (vakarai) | 1 | 1 | 0 | 113 895 |
+| 15 | Langas antrame miegamajame (rytai) | 1 | 1 | 0 | 114 118 |
+| 16 | Baldas: sofa | 1 | 1 | 0 | 114 604 |
+| 17 | Baldas: lova | 1 | 1 | 0 | 115 507 |
+| 18 | Pasukti sofą (R) | 1 | 1 | 0 | 115 518 |
+| 19 | Ištrinti lovą (Delete) | 1 | 1 | 0 | 114 615 |
+| 20 | Pervadinti svetainę | 1 | 1 | 0 | 114 615 |
+| 21 | Kambario tipas: miegamasis → vaikų | 1 | 1 | 0 | 114 500 |
+| 22 | Patraukti sieną tarp svetainės ir virtuvės | 1 | 1 | 0 | 114 489 |
+| 23 | Kopijuoti sofą (Ctrl+D) | 1 | 1 | 0 | 114 961 |
+| 24 | Lango plotis 160 cm (skydelyje) | 1 | 1 | 0 | 114 985 |
+| 25 | Langas – pertempti | 1 | 1 | 0 | 114 990 |
+| 26 | Garažas 4×6 m (automatinis garažo stogas) | 1 | 1 | 1 | 132 165 |
+| 27 | Garažo vartai | 1 | 1 | 1 | 132 667 |
+| 28 | + aukštas (kopijuoti kontūrą) | 1 | 2 | 1 | 186 179 |
+| 29 | 2 aukšte padalinti patalpą | 1 | 2 | 1 | 188 934 |
+| 30 | Laiptai 1 aukšte (koridoriuje) | 1 | 2 | 1 | 193 179 |
+| 31 | Stogas: keturšlaitis | 1 | 2 | 1 | 190 004 |
+| 32 | Stogas: mansardinis | 1 | 2 | 1 | 201 907 |
+| 33 | Stogo nuolydis (→ klavišas) | 1 | 2 | 1 | 201 907 |
+| 34 | Stogo danga | 1 | 2 | 1 | 201 907 |
+| 35 | Fasadas | 1 | 2 | 1 | 201 907 |
+| 36 | Langų rėmų spalva | 1 | 2 | 1 | 201 907 |
+| 37 | Cokolio spalva | 1 | 2 | 1 | 201 907 |
+| 38 | Pamatai (sąrašas) | 1 | 2 | 1 | 208 414 |
+| 39 | Sklypo plotis 32 m | 1 | 2 | 1 | 208 782 |
+| 40 | Sklypo gylis 36 m | 1 | 2 | 1 | 212 928 |
+| 41 | Tvora | 1 | 2 | 1 | 203 328 |
+| 42 | Šiaurės kryptis (→ klavišas) | 1 | 2 | 1 | 203 328 |
+| 43 | Terasa (zona tempiant) | 1 | 2 | 1 | 204 835 |
+| 44 | Grindys svetainėje | 1 | 2 | 1 | 204 898 |
+| 45 | Sienų spalva visam aukštui | 1 | 2 | 1 | 204 898 |
+| 46 | Vonios plytelės iki 1,2 m | 1 | 2 | 1 | 204 595 |
+| 47 | + rūsys (pradėti tuščią) | 1 | 3 | 1 | 204 595 |
+| 48 | Ištrinti tuščią rūsį (dešinysis pelės klavišas) | 1 | 2 | 1 | 204 595 |
+| 49 | Ištrinti 2 aukštą (dialogas „Ištrinti“) | 1 | 1 | 1 | 150 507 |
+| 50 | Kambarys: WC prie garažo | 1 | 1 | 1 | 160 404 |
 
 Ekrano nuotraukos: scn10-galutine.png (po 50 žingsnių), scn10-po-pakartojimu.png (po 50 atšaukimų ir 50 pakartojimų – turi būti tas pats).
 
 ## SCN-08: mažas namas nuo nulio (naujokas)
 
-Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **37 veiksmai**, 111 s.
+Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **37 veiksmai**, 104 s.
 
 | Patalpa | Atspėtas tipas | Reikėjo |
 |---|---|---|
@@ -99,21 +99,21 @@ Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 pa
 | Normos: WC (4,4 m²) ir virtuvė (10,2 m²) – ne per maži | OK |  |
 | Kambario skydelyje – normų pranešimas apie plotą | OK | 7,3 m² / 0 m² langų / 7,3 m² grindų · reikia ≥ 1:8 |
 | Padidinus miegamąjį (3,4×3,8 m) įspėjimo nebelieka | OK |  |
-| Normos: langų ir grindų santykis – svetainei vieno lango per mažai | OK | Per mažai šviesos: Svetainė: Langų plotas 1,3 m² – tik 1:15 grindų ploto. Reikia bent 1:8. → Padidinkite langus arba pridėkite dar vieną: reikia ~2,4 m² langų. / Mažoka šviesos: Miegamasis: Langų plotas 1,3 m² – 1:9 grindų ploto. Rekomenduojama bent 1:8. → Padidinkite langus iki ~1,4 m². |
+| Normos: langų ir grindų santykis – svetainei vieno lango per mažai | **NEPAVYKO** |  |
 | Pataisius langus šviesos pranešimų nebelieka | OK |  |
 | Pridėjus dušą „Nėra vonios“ nebelieka | OK |  |
 | Namas ~50–60 m², 1 aukštas, 2 kambariai + WC + virtuvė | OK | naudingasis 50.5 m², bendras 58.5 m²; living 19.5, kitchen 8.6, bedroom 11.1, wc 3.4, hall 7.9 |
 | Stogas sukurtas automatiškai (3D ir sąmatoje) | OK | tipas gable, 4 3D dalys, stogas 16100 T |
-| Sąmata už m² – protinga (1 100–3 500 T/m²) | OK | 93 249 T / 50.5 m² = 1848 T/m² (skydelyje 1848) |
+| Sąmata už m² – protinga (1 100–3 500 T/m²) | OK | 93 658 T / 50.5 m² = 1856 T/m² (skydelyje 1856) |
 | A++ patikra: klasė rodoma, jei ne A++ – klaida su paaiškinimu | OK | klasė A+: Nuo 2021 m. nauji namai Lietuvoje turi būti A++ klasės (STR 2.01.02). Pagal mūsų skaičiavimą šis namas – A+ klasės: atsinaujinančios energijos per mažai: Kers = |
 | A++ pasiekiama mygtukais „Taikyti“, klaida dingsta | OK | A+ → A++ (Pridėti ~3 kW saulės elektrinę) |
-| Po A++ patobulinimų sąmata už m² vis dar protinga | OK | 1883 T/m² (+1 770 T) |
+| Po A++ patobulinimų sąmata už m² vis dar protinga | OK | 1891 T/m² (+1 770 T) |
 | Galutiniame projekte normų klaidų nėra | OK |  |
 | Visi normų pranešimai turi pavadinimą, paaiškinimą ir patarimą (be undefined/NaN) | OK |  |
 | UI elementai nesidengia (17 būsenos) | OK |  |
 | Konsolėje klaidų nėra | OK |  |
 
-Sąmata: 93 249 T, naudingasis plotas 50.5 m², bendras 58.5 m² → **1 848 T/m²**; po A++ patobulinimų 1 883 T/m². Stogas: gable, 16 100 T.
+Sąmata: 93 658 T, naudingasis plotas 50.5 m², bendras 58.5 m² → **1 856 T/m²**; po A++ patobulinimų 1 891 T/m². Stogas: gable, 16 100 T.
 Energinė klasė: A+ → A++ (Pridėti ~3 kW saulės elektrinę).
 
 Galutiniai normų pranešimai (įspėjimai ir patarimai):
@@ -132,7 +132,7 @@ UI dengimosi patikra (plūduriuojančios kortelės, plano sluoksnis, 3D, skydeli
 | baldų katalogas | 9 | — |
 | sąmata | 7 | — |
 | normų skydelis | 7 | — |
-| išorė – sklypas | 9 | — |
+| išorė – sklypas | 10 | — |
 | išorė – stogas | 9 | — |
 | apdaila | 9 | — |
 | planas (pabaiga) | 9 | — |

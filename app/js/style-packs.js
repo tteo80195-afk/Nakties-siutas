@@ -125,6 +125,7 @@
   /* ================= Pritaikymas ================= */
   const KITCHEN = new Set(['kitchenCorner', 'kitchenCornerLow', 'kitchen', 'kitchenLow', 'kitchenTall', 'island', 'islandSeat', 'kitchenL', 'kitchenUpper', 'katKitLow']);
   const NO_TOP = new Set(['kitchenTall', 'kitchenUpper']);
+  const NO_SWAP = new Set(['floorLamp', 'tableLamp']); // laisvai stovintys šviestuvai – tik spalva (baldų patikra jiems taiko kitas taisykles)
   const DRY_NIGHT = new Set(['bedroom', 'kids', 'office', 'wardrobe', 'gym', 'cinema']);
   const SKIP_ROOM = new Set(['garage', 'sauna']);
   const UTIL = new Set(['tech', 'storage']);
@@ -213,13 +214,17 @@
         if (!pk && model === 'curtain' && curtain && curtain.kind === 'item') pk = { id: S.textile[0].id, ref: curtain.ref };
         if (!pk) return;
         const nd = N.ITEMS[pk.ref], cur = N.itemDims(it);
-        // tas pats modelis ir panašus dydis (± 15 cm) – keičiamas pats katalogo elementas; kitaip – tik spalva iš paketo
-        const close = nd && !pk.family && Math.abs((nd.w || 0) - cur.w) <= 15 && Math.abs((nd.d || 0) - cur.d) <= 15;
-        want = close ? { cat: pk.ref, color: hexOf(pk.id), top: it.top } : { cat: it.cat, color: hexOf(pk.id), top: it.top };
+        // tas pats modelis ir ne didesnis (iki 15 cm mažesnis) – keičiamas pats katalogo elementas (nugarėlė lieka prie sienos);
+        // didesnis įlįstų į sieną ar kitą baldą – tada tik spalva iš paketo
+        const close = nd && !pk.family && !NO_SWAP.has(model) && nd.w <= cur.w + 1 && nd.d <= cur.d + 1 && nd.w >= cur.w - 15 && nd.d >= cur.d - 15;
+        want = close ? { cat: pk.ref, color: hexOf(pk.id), top: it.top, dd: cur.d - nd.d } : { cat: it.cat, color: hexOf(pk.id), top: it.top };
       }
       if (IK.every((k) => val(it, k) === JSON.stringify(want[k] == null ? null : want[k]))) return;
       if (!over && Prov.isUser(p, 'i', it, 'cat')) { res.kept++; res.keptItems++; return; }
-      if (want.cat !== it.cat) { it.cat = want.cat; delete it.w; delete it.d; delete it.size; }
+      if (want.cat !== it.cat) {
+        it.cat = want.cat; delete it.w; delete it.d; delete it.size;
+        if (want.dd > 0.5) { const v = N.G.rot([0, -want.dd / 2], ((it.rot || 0) * Math.PI) / 180); it.x = Math.round((it.x + v[0]) * 10) / 10; it.y = Math.round((it.y + v[1]) * 10) / 10; }
+      }
       if (want.color) it.color = want.color;
       if (want.top) it.top = want.top;
       Prov.mark(p, 'i', it, IK); res.changed++; res.items++;

@@ -192,6 +192,20 @@ ok(prev.every((x) => x.sz && x.sz[0] === 1280 && x.sz[1] === 720 && x.kb > 20 &&
   });
   ok(!t2.noPack.length, `STY-05: „su-kabinetu-garazu“ + Japandi – ${t2.n} patalpos (${t2.types}) su paketo grindimis ir sienomis; pakeista ${t2.res.changed}` + t2.noPack.map((x) => ' – ' + x).join(''));
 
+  // visi 29 šablonai × 8 paketai: be klaidų ir be naujų baldų pastabų (keičiami tik ne didesni elementai)
+  const all = await pg.evaluate(() => {
+    let n = 0, worse = [], ex = [];
+    for (const t of N.TEMPLATES) {
+      const p0 = N.normalize(t.build()); if (N.furnCheckFix) N.furnCheckFix(p0, { any: true });
+      const fc0 = p0.levels.reduce((s, L) => s + N.FurnCheck.compute(p0, L.idx).length, 0);
+      for (const id of N.StylePacks.list()) {
+        try { const p = N.clone(p0); N.StylePacks.apply(p, id); n++; const fc = p.levels.reduce((s, L) => s + N.FurnCheck.compute(p, L.idx).length, 0); if (fc > fc0) worse.push(t.id + '+' + id); } catch (e) { ex.push(t.id + '+' + id + ': ' + e.message); }
+      }
+    }
+    return { n, worse, ex };
+  });
+  ok(all.n === 29 * 8 && !all.worse.length && !all.ex.length, `29 šablonai × 8 paketai (${all.n}): klaidų ${all.ex.length}, naujų baldų pastabų ${all.worse.length}` + all.worse.concat(all.ex).slice(0, 4).map((x) => ' – ' + x).join(''));
+
   const real = errs.filter((e) => !/GPU stall|swiftshader|Automatic fallback/i.test(e));
   ok(!real.length, 'konsolės klaidų nėra' + (real.length ? ': ' + real.slice(0, 3).join(' | ') : ''));
   console.log(fails.length ? `STILIAUS PAKETAI: ${fails.length} KLAIDOS` : 'STILIAUS PAKETAI: OK (STY-01…06)');

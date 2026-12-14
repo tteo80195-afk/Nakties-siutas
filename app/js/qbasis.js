@@ -22,7 +22,7 @@
   };
   /** Elementų sąrašas → ką paryškinti: {rooms, openings, items, walls: [{li, a, b, t}], levels, roof, site, levelsUsed, sel3d}. */
   Q.resolve = (p, els) => {
-    const R = { rooms: new Set(), openings: new Set(), items: new Set(), walls: [], levels: new Set(), roof: false, site: false, levelsUsed: new Set(), sel3d: [] };
+    const R = { rooms: new Set(), openings: new Set(), items: new Set(), walls: [], pts: [], levels: new Set(), roof: false, site: false, levelsUsed: new Set(), sel3d: [] };
     const seenW = new Set();
     (els || []).forEach((e) => {
       if (!e) return;
@@ -38,17 +38,19 @@
         });
         R.levelsUsed.add(e.li);
       } else if (e.k === 'level') { R.levels.add(e.li); R.levelsUsed.add(e.li); }
+      else if (e.k === 'seg') { R.walls.push({ li: e.li, id: e.wallId || null, a: e.a, b: e.b, t: e.t }); R.levelsUsed.add(e.li); } // GRK-14: sienos atkarpa
+      else if (e.k === 'pt') { R.pts.push({ li: e.li, x: e.x, y: e.y }); R.levelsUsed.add(e.li); }
       else if (e.k === 'roof') R.roof = true;
       else if (e.k === 'site') R.site = true;
     });
     R.rooms.forEach((id) => R.sel3d.push({ kind: 'room', id }));
     R.openings.forEach((id) => R.sel3d.push({ kind: 'opening', id }));
     R.items.forEach((id) => R.sel3d.push({ kind: 'item', id }));
-    R.walls.forEach((w) => R.sel3d.push({ kind: 'wall', id: w.id }));
+    R.walls.forEach((w) => { if (w.id && !R.sel3d.some((x) => x.id === w.id)) R.sel3d.push({ kind: 'wall', id: w.id }); });
     R.levels.forEach((li) => p.rooms.filter((r) => r.level === li && !N.isOutdoor(r)).forEach((r) => R.sel3d.push({ kind: 'room', id: r.id })));
     return R;
   };
-  Q.count = (R) => R.rooms.size + R.openings.size + R.items.size + R.walls.length + R.levels.size + (R.roof ? 1 : 0) + (R.site ? 1 : 0);
+  Q.count = (R) => R.rooms.size + R.openings.size + R.items.size + R.walls.length + R.pts.length + R.levels.size + (R.roof ? 1 : 0) + (R.site ? 1 : 0);
 
   /* ---------- Plano sluoksnis ---------- */
   const COL = '#e8590c';
@@ -77,6 +79,7 @@
       polys.forEach((q) => { h += poly(q, 'o', ` stroke-dasharray="${px(8)} ${px(5)}"`); });
     }
     if (R.site && N.sitePolygon) h += poly(N.sitePolygon(p), 'o', ` stroke-dasharray="${px(10)} ${px(6)}"`);
+    R.pts.forEach((q) => { if (q.li === li) h += `<circle cx="${q.x}" cy="${q.y}" r="${px(14)}" fill="${COL}" fill-opacity="0.25" stroke="${COL}" stroke-width="${px(3)}"/><circle cx="${q.x}" cy="${q.y}" r="${px(3)}" fill="${COL}"/>`; });
     return h + '</g>';
   };
 
@@ -107,6 +110,15 @@
     const R = Q.resolve(p, els);
     app._qbHi = { p, key, R };
     // kitame aukšte esantys elementai – rodomas pirmas jų aukštas
+    if (R.levelsUsed.size && !R.levelsUsed.has(app.level) && app.setLevel) app.setLevel([...R.levelsUsed].sort((a, b) => a - b)[0]);
+    if (app.v3) app.v3.select(R.sel3d.length ? { kind: 'many', list: R.sel3d, color: COL } : null);
+    if (app.plan) app.plan.render();
+    return R;
+  };
+  /** Paryškinti bet kokius elementus (GRK-14 konstrukcijų radiniai ir pan.). */
+  Q.highlightEls = (app, els, key) => {
+    const p = app.p, R = Q.resolve(p, els);
+    app._qbHi = { p, key: key || 'els', R };
     if (R.levelsUsed.size && !R.levelsUsed.has(app.level) && app.setLevel) app.setLevel([...R.levelsUsed].sort((a, b) => a - b)[0]);
     if (app.v3) app.v3.select(R.sel3d.length ? { kind: 'many', list: R.sel3d, color: COL } : null);
     if (app.plan) app.plan.render();

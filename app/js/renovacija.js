@@ -174,12 +174,12 @@
   /* ================= 4. Sąmata: „Griovimas ir išvežimas“ ir „Nauja“ ================= */
   const E = (m, d, h, u, name) => ({ m, d, h, u, name, src: 'est' }); // prielaida – tikslinama (rinkos vidurkis)
   const PR = {
-    'GRI-01': E(0, 55, 2.5, 'm³', 'Mūrinių sienų griovimas'),
-    'GRI-02': E(0, 7, 0.3, 'm²', 'Karkasinių sienų ir GK pertvarų išardymas'),
-    'GRI-03': E(0, 25, 0.8, 'vnt', 'Langų ir durų išmontavimas'),
-    'GRI-04': E(0, 95, 4, 'm³', 'Angų išpjovimas esamose sienose'),
-    'GRI-05': E(30, 15, 0.15, 't', 'Statybinių atliekų išvežimas ir utilizavimas'),
-    'GRI-06': E(28, 22, 0.9, 'm²', 'Angų užmūrijimas'),
+    'DEM-01': E(0, 55, 2.5, 'm³', 'Mūrinių sienų griovimas'),
+    'DEM-02': E(0, 7, 0.3, 'm²', 'Karkasinių sienų ir GK pertvarų išardymas'),
+    'DEM-03': E(0, 25, 0.8, 'vnt', 'Langų ir durų išmontavimas'),
+    'DEM-04': E(0, 95, 4, 'm³', 'Angų išpjovimas esamose sienose'),
+    'DEM-05': E(30, 15, 0.15, 't', 'Statybinių atliekų išvežimas ir utilizavimas'),
+    'DEM-06': E(28, 22, 0.9, 'm²', 'Angų užmūrijimas'),
   };
   Object.keys(PR).forEach((k) => { if (N.PRICES && !N.PRICES[k]) N.PRICES[k] = PR[k]; });
   if (N.STAGES && !N.STAGES.some((s) => s.key === 'demo')) N.STAGES.unshift({ key: 'demo', name: 'Griovimas ir išvežimas', crew: 3 }, { key: 'new', name: 'Nauja', crew: 3 });
@@ -196,12 +196,12 @@
     };
     const D = Q.demo, sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
     const masV = sum(D.walls.filter((x) => MASONRY(x.mat)), (x) => x.vol), lightA = sum(D.walls.filter((x) => !MASONRY(x.mat)), (x) => x.area);
-    add('demo', 'GRI-01', masV, { name: `Mūrinių sienų griovimas (${nf(sum(D.walls.filter((x) => MASONRY(x.mat)), (x) => x.mass), 2)} t)`, ren: 'walls' });
-    add('demo', 'GRI-02', lightA, { ren: 'light' });
-    add('demo', 'GRI-03', D.openings.length, { dec: 0, ren: 'openings' });
-    add('demo', 'GRI-04', sum(D.cuts.filter((x) => MASONRY(x.mat)), (x) => x.vol), { name: `Angų išpjovimas esamose sienose (${D.cuts.length} vnt.)`, ren: 'cuts' });
-    add('demo', 'GRI-02', sum(D.cuts.filter((x) => !MASONRY(x.mat)), (x) => x.a), { name: 'Angų išpjovimas karkasinėse sienose', ren: 'cuts' });
-    add('demo', 'GRI-05', Q.tot.mass, { name: `Statybinių atliekų išvežimas ir utilizavimas (${nf(Q.tot.loose, 1)} m³ supurento)`, ren: 'waste' });
+    add('demo', 'DEM-01', masV, { name: `Mūrinių sienų griovimas (${nf(sum(D.walls.filter((x) => MASONRY(x.mat)), (x) => x.mass), 2)} t)`, ren: 'walls' });
+    add('demo', 'DEM-02', lightA, { ren: 'light' });
+    add('demo', 'DEM-03', D.openings.length, { dec: 0, ren: 'openings' });
+    add('demo', 'DEM-04', sum(D.cuts.filter((x) => MASONRY(x.mat)), (x) => x.vol), { name: `Angų išpjovimas esamose sienose (${D.cuts.length} vnt.)`, ren: 'cuts' });
+    add('demo', 'DEM-02', sum(D.cuts.filter((x) => !MASONRY(x.mat)), (x) => x.a), { name: 'Angų išpjovimas karkasinėse sienose', ren: 'cuts' });
+    add('demo', 'DEM-05', Q.tot.mass, { name: `Statybinių atliekų išvežimas ir utilizavimas (${nf(Q.tot.loose, 1)} m³ supurento)`, ren: 'waste' });
     // nauja
     const byMat = {};
     Q.nw.walls.forEach((x) => { const id = x.ext ? x.mat : x.mat === 'SIE-06' ? 'SIE-06' : p.exterior.partition || 'SIE-05'; byMat[id] = (byMat[id] || 0) + x.area; });
@@ -217,7 +217,7 @@
       }
       if (exist) add('new', 'SIE-07', o.w / 100 + 0.5, { name: 'Sąrama naujai angai esamoje sienoje', level: li });
     });
-    add('new', 'GRI-06', sum(Q.nw.infill, (x) => x.a), { ren: 'infill' });
+    add('new', 'DEM-06', sum(Q.nw.infill, (x) => x.a), { ren: 'infill' });
     const total = lines.reduce((s, l) => s + l.t, 0);
     const stages = ['demo', 'new'].map((k) => {
       const st = N.STAGES.find((s) => s.key === k), ls = lines.filter((l) => l.stage === k), h = ls.reduce((s, l) => s + l.h, 0);
@@ -301,6 +301,7 @@
   }
   wrap(A, 'panelLevel', function (orig) {
     const h = orig.call(this);
+    if (this.prPrev && this.prPrev.level === this.level) return h; // plano atpažinimo peržiūra
     return typeof h === 'string' ? h + block(this) : h;
   });
   wrap(A, 'panelClick', function (orig, e) {

@@ -729,6 +729,9 @@
     const noDet = levels.filter((li) => li >= 0 || indoor(p, li).some((r) => classOf(r) === 'gyv')).filter((li) => !det.has(li));
     if (noDet.length) add('įspėjimas', 'smoke', 'Dūmų detektoriai', `Gyvenamajame name privaloma įrengti autonominius dūmų detektorius – bent po vieną kiekviename aukšte. Nėra: ${noDet.map((li) => N.levelName(li).toLowerCase()).join(', ')}.`, `Reikės ${noDet.length} vnt. (~15 € vnt.) – geriausia koridoriuje ar holle.`, noDet.length === 1 ? noDet[0] : null, null, { fx: { k: 'smoke', levels: noDet } });
 
+    // GRK-14: paprasta konstrukcijų patikra – įspėjimai su žyma „Patikrinti konstruktoriui“ (structcheck.js)
+    if (N.Struct && N.Struct.check) { try { N.Struct.check(p).forEach((f) => out.push(f)); } catch (e) { console.warn('konstrukcijų patikra', e); } }
+
     const ord = { klaida: 0, 'įspėjimas': 1, patarimas: 2 };
     out.sort((a, b) => ord[a.severity] - ord[b.severity] || (a.level == null ? 99 : a.level) - (b.level == null ? 99 : b.level));
     return out;
@@ -1480,6 +1483,8 @@
       'Dujiniam ar granulių katilui reikia pakankamai erdvios patalpos prie išorinės sienos – orui įtekėti ir dūmtraukiui.'],
     ['Dūmtraukis ir kuras', ['chimney'], `${GSPR} 38.3 p. (židiniai, krosnys, jų dūmtraukiai ir šildymo prietaisai neturi kelti gaisro pavojaus); išsamiau – Bendrosios gaisrinės saugos taisyklės`, (p) => ['INZ-22', 'INZ-33'].includes((p.utilities || {}).heat),
       'Katilui reikia tinkamo dūmtraukio, o granulėms – vietos kurui laikyti.'],
+    ['Konstrukcijos – patikrinti konstruktoriui', ['str-lintel', 'str-span', 'str-offset', 'str-mep'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1992-1-1, LST EN 1995-1-1, LST EN 1996-1-1, LST EN 845-2, LST EN 1168; ribos – data/rules/structure (prielaida, tikslinama)', () => true,
+      'Paprasta patikra, ne skaičiavimas: ar sąramos turi pakankamai atramos, ar perdangos tarpatramis neviršija tipinio jos tipui ir storiui, ar viršutinė laikanti siena remiasi į apatinę ir ar vamzdžiai nekerta sijų ar sąramų. Kiekvieną radinį turi įvertinti konstruktorius.'],
     ['Dūmų detektoriai', ['smoke'], 'Bendrosios gaisrinės saugos taisyklės (autonominiai dūmų detektoriai visuose būstuose be gaisro signalizacijos nuo 2018-05-01, bent vienas kiekviename aukšte; punktas tikslinamas)', () => true,
       'Dūmų detektorius pažadina, kai kyla gaisras. Kiekviename aukšte turi būti bent vienas, geriausia – koridoriuje prie miegamųjų.'],
   ];
@@ -2394,6 +2399,7 @@
       if (d.nf != null && app._nf) {
         const f = app._nf[+d.nf];
         if (!f) return true;
+        if (f.str && N.Struct) { N.Struct.focus(app, f); return true; } // GRK-14: vieta plane ir 3D
         if (f.level != null && f.level !== app.level) app.setLevel(f.level);
         if (f.roomId) app.select({ kind: 'room', id: f.roomId }); else app.renderPanel();
         return true;

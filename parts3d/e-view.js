@@ -1340,7 +1340,9 @@
       const P = N.View3D.perf()[kind], rm = this._rasterMs || this._ftBest || (P && P.raster);
       if (!rm) return null;
       // kalibravimas iš šio kompiuterio matavimų (SwiftShader, seimos-100): pikselių·mėginių/s × rastro ms ir paruošimo ms / rastro ms
-      const K = { pt: { k: 2.6e6, prep: 40 }, fast: { k: 2.4e7, prep: 4 } }[kind];
+      // (2026-12-14, C1b: perkalibruota pasyviam kadro matui _ftMark – SwiftShader, apkrova ~10: greitas 960×540×24 – 23 s,
+      // PT 480×270×24 – 161 s, kadras 226 ms; senos konstantos 2,4e7 / 2,6e6 rodė 5 ir 1,7 karto per ilgą laiką)
+      const K = { pt: { k: 4.7e6, prep: 44 }, fast: { k: 1.4e8, prep: 4 } }[kind];
       const sc = P && P.raster ? rm / P.raster : 1;
       const pxps = P ? P.pxps / sc : K.k / rm;
       // paruošimas (BVH, scena) daugiausia CPU darbas – bent ~3 s spindulių sekimui

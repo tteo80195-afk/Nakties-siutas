@@ -101,8 +101,8 @@
       ent(arr, owner, 'TEXT', layer, null, ...pr);
       if (arr === ents) { grow(x, y); stats.texts++; }
     }
-    function line(arr, owner, a, b, layer) {
-      ent(arr, owner, 'LINE', layer, null, 100, 'AcDbLine', 10, f(a[0]), 20, f(a[1]), 30, '0', 11, f(b[0]), 21, f(b[1]), 31, '0');
+    function line(arr, owner, a, b, layer, dashed) {
+      ent(arr, owner, 'LINE', layer, dashed ? [6, 'DASHED'] : null, 100, 'AcDbLine', 10, f(a[0]), 20, f(a[1]), 30, '0', 11, f(b[0]), 21, f(b[1]), 31, '0');
       if (arr === ents) { grow(a[0], a[1]); grow(b[0], b[1]); stats.lines++; }
     }
     function hatch(rings, layer, name, defs, S) {
@@ -174,7 +174,7 @@
           if (e.st === 'none' && !e.c) continue;
           if (e.st === 'none' && e.pat === 'earth') continue;
           const L = e.L && e.L !== '0' ? e.L : 'FASADAI';
-          if (q.length === 2) { line(ents, MS, q[0], q[1], L); continue; }
+          if (q.length === 2) { line(ents, MS, q[0], q[1], L, e.dash || e.st === 'hid'); continue; }
           const pr = [100, 'AcDbPolyline', 90, String(q.length), 70, e.c ? '1' : '0'];
           q.forEach((v) => { pr.push(10, f(v[0]), 20, f(v[1])); grow(v[0], v[1]); });
           ent(ents, MS, 'LWPOLYLINE', L, e.dash || e.st === 'hid' ? [6, 'DASHED'] : null, ...pr);
