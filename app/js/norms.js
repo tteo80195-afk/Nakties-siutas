@@ -55,7 +55,12 @@
   const isPitched = (p) => !!(N.ROOF_TYPES[p.roof && p.roof.type] || {}).pitched;
   const rnm = (r) => '„' + roomName(r) + '“';
 
-  /** Aukšto išorinis kontūras: patalpų plotas + pusė išorinės sienos aplink (m²). */
+  /** T32: STATYBINIS PLOTAS – vienintelis „ploto su sienomis“ dydis programoje (planas, sąmata, PDF, XLSX, CSV, PP).
+   *  Aukšto plotas pagal išorinį sienų kontūrą: patalpų daugiakampiai (iki sienų ašių) + pusė išorinės sienos storio aplink
+   *  kontūrą (+ kampai); namui – visų aukštų (ir rūsio) suma. Į jį įeina sienos, garažas ir neaukštos mansardos dalys; terasos – ne.
+   *  Tai ne kadastro „bendrasis plotas“ (tas – tarp vidinių sienų paviršių, A.bend). Naudojamas kainai už m² palyginti ir tūriui.
+   *  TODO-patikrinti: sąvokos „statybinis plotas“ apibrėžimo STR (STR 1.14.01:1999 „Pastatų plotų ir tūrių skaičiavimo tvarka“?)
+   *  e-seime nepavyko rasti 2026-12-14 – laikoma pagal išorinį sienų kontūrą (kaip LST ISO 9836 „bendrasis grindų plotas“). */
   function levelGross(p, li) {
     const g = N.levelGeom(p, li);
     const d = (p.settings.extWall || 40) / 2;
@@ -509,6 +514,13 @@
         (ew ? 'Gyvenamųjų kambarių ir miegamųjų langai žiūri tik į rytus ar vakarus – saulė bus tik rytais ar vakarais.' : 'Nė vienas gyvenamasis kambarys ar miegamasis neturi lango į pietų pusę.') + ' Bent vienoje gyvenamojoje patalpoje rekomenduojama tiesioginė saulė iš pietryčių–pietvakarių (insoliacija).',
         `Pridėkite langą pietų pusėje svetainėje ar miegamajame${(p.site && +p.site.north) ? '' : ' arba nurodykite tikrąją šiaurės kryptį (dabar laikoma, kad šiaurė – plano viršus)'}.`, sunR[0].level, sunR[0].id);
     }
+
+    // --- T40: pertvara už namo ribų (pvz., patalpą sumažinus ar seną projektą įkėlus) – pasiūlymas ištrinti arba perkelti ---
+    (p.walls || []).forEach((w) => {
+      const o = N.partitionOutside ? N.partitionOutside(p, w) : 0;
+      if (o <= 5) return;
+      add('įspėjimas', 'partout', 'Pertvara už namo ribų', `Pertvaros (${f1(G.dist(w.a, w.b) / 100)} m) ${f1(o / 100)} m yra už išorinių sienų – 3D ji stovėtų kieme, sąmatoje būtų nereikalinga siena.`, 'Ištrinkite pertvarą arba perkelkite ją į namo vidų (tempkite pele).', w.level, null, { fx: { k: 'delwall', id: w.id } });
+    });
 
     // --- būtinos patalpos ---
     const has = (t) => rooms.some((r) => r.type === t);
@@ -1647,6 +1659,7 @@
     if (x.k === 'doors') { const P = doorPlan(p); if (!P.length) return null; const e = P.filter((q) => N.DOOR_TYPES[q.o.type].ext).length; return P.length === 1 ? (e ? 'Pridėti lauko duris' : 'Pridėti trūkstamas duris') : `Pridėti trūkstamas duris (${P.length})`; }
     if (x.k === 'addwin') { const o = winPlan(p, x.room); return o ? `Pridėti langą ${o.w}×${o.h}` : null; }
     if (x.k === 'kitchen') return kitchenPlan(p) ? 'Svetainę paversti virtuve su svetaine' : null;
+    if (x.k === 'delwall') return (p.walls || []).some((w) => w.id === x.id) ? 'Ištrinti pertvarą' : null;
     return null;
   }
   /** Pritaiko pataisymą: vienas app.commit() – vienas atšaukimo žingsnis. */
@@ -1678,6 +1691,7 @@
     else if (x.k === 'rail') { const s = p.items.find((it) => it.id === x.id); if (!s) return false; const R0 = s.rail || {}; s.rail = Object.assign({}, R0, { sides: !R0.sides || R0.sides === 'none' ? 'open' : R0.sides, h: Math.max(R.stairRailH, +R0.h || 0) }); }
     else if (x.k === 'stairw' || x.k === 'steep' || x.k === 'stairfit') { const s = p.items.find((it) => it.id === x.id); if (!s) return false; if (x.k === 'stairw') s.w = x.w; else s.d = x.d; }
     else if (x.k === 'firedoor') opById(p, x.id).type = 'int-fire';
+    else if (x.k === 'delwall') p.walls = p.walls.filter((w) => w.id !== x.id); // T40
     else if (x.k === 'regpitch') {
       const cl = (v) => Math.round(N.clamp(+v || 0, x.lo, x.hi) * 10) / 10;
       const rt = N.ROOF_TYPES[p.roof.type] || {};
@@ -2096,29 +2110,38 @@
   function furnItems(p) {
     if (!N.FurnCheck || !N.FurnCheck.run) return [];
     const out = [];
-    (p.levels || []).forEach((_, li) => { let r = []; try { r = N.FurnCheck.run(p, li) || []; } catch (e) { r = []; } const seen = new Set();
+    (p.levels || []).forEach((lv) => { const li = lv.idx; let r = []; // T38: aukšto indeksas (su rūsiu masyvo eilės nr. ≠ idx) try { r = N.FurnCheck.run(p, li) || []; } catch (e) { r = []; } const seen = new Set();
       r.forEach((x) => { // susidūrimas rodomas abiejuose baldų skydeliuose, bet normų sąraše – vieną kartą
         if (x.kind === 'item' && x.other) { const k = [x.id, x.other].sort().join('|'); if (seen.has(k)) return; seen.add(k); }
         out.push(Object.assign({ li }, x));
       }); });
     return out;
   }
-  function furnGroup(app) {
-    const L = furnItems(app.p);
+  function furnGroup(app, L) {
+    L = L || furnItems(app.p);
     app._nfc = L;
     if (!N.FurnCheck) return '';
     const pass = N.FurnCheck.PASS || 75, reach = N.FurnCheck.REACH || 60;
     let h = `<p class="ngh">Baldai ir praėjimai</p>`;
     if (!L.length) return h + `<p class="mu">Baldai nekerta sienų, durys neužstotos, praėjimai ≥ ${pass} cm, prie baldų prieinama (≥ ${reach} cm).</p>`;
     h += '<div class="nlist">';
-    L.slice(0, 40).forEach((x, i) => {
+    L.forEach((x, i) => { // T38: rodomi visi – tiek, kiek suskaičiuota suvestinėje (summaryCounts)
       h += `<button class="nf nk-t" data-nfc="${i}"><em>Patarimas</em><b>${esc(FC_KIND[x.kind] || 'Baldai')}${app.p.levels.length > 1 ? ' · ' + esc(N.levelName(x.li)) : ''}</b><span>${esc(x.msg)}</span><small>${x.id ? 'Patraukite ar pasukite baldą (Alt – laisvas statymas).' : 'Perstatykite baldus, kad liktų laisvas praėjimas.'}</small></button>`;
     });
-    if (L.length > 40) h += `<p class="mu">… ir dar ${L.length - 40}</p>`;
     return h + `</div><p class="mu" style="font-size:12px">Ergonominės rekomendacijos, ne STR reikalavimas: praėjimas tarp durų ≥ ${pass} cm, priėjimas prie baldų ≥ ${reach} cm, durų varstymo zona laisva. Plane tokie baldai apvesti raudonu punktyru.</p>`;
   }
   const SEV = { klaida: ['Klaida', 'nk-e'], 'įspėjimas': ['Įspėjimas', 'nk-w'], patarimas: ['Patarimas', 'nk-t'] };
   const count = (list, s) => list.filter((x) => x.severity === s).length;
+  /** T38: vienas skaičiavimas normų suvestinei ir rodomam sąrašui. Baldų patikros radiniai rodomi tame pačiame skydelyje
+   *  kaip „Patarimas“ (furnGroup), todėl įskaičiuojami į patarimų skaičių. Grąžina ir rodomų eilučių skaičių (shown). */
+  function summaryCounts(p, list, furn) {
+    list = list || C.check(p); furn = furn || furnItems(p);
+    const c = { klaida: count(list, 'klaida'), 'įspėjimas': count(list, 'įspėjimas'), patarimas: count(list, 'patarimas') + furn.length, furn: furn.length };
+    c.shown = list.length + furn.length;
+    return c;
+  }
+  const SUM_FORMS = { klaida: ['{n} klaida', '{n} klaidos', '{n} klaidų'], 'įspėjimas': ['{n} įspėjimas', '{n} įspėjimai', '{n} įspėjimų'], patarimas: ['{n} patarimas', '{n} patarimai', '{n} patarimų'] };
+  const sumTxt = (c, keys) => keys.map((k) => N.tp(c[k], SUM_FORMS[k], { n: c[k] })).join(', ');
   const plural = (n, a, b, c) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
   const badgeHTML = (e) => (e ? `<span class="ecls" style="background:${e.color}">${e.cls}</span>` : '<span class="ecls" style="background:#9aa0a8">–</span>');
 
@@ -2129,7 +2152,7 @@
     'Pagalbinis plotas – kitų šildomų patalpų (virtuvės, vonių, WC, koridorių, holų, sandėliukų, techninių) plotų suma.',
     'Naudingasis plotas = gyvenamasis + pagalbinis. Bendrasis plotas = naudingasis + negyvenamųjų patalpų (garažo) plotas; terasos ir balkonai į jį neįskaičiuojami – nurodomi atskirai.',
     'Patalpos plotas matuojamas tarp sienų (pertvarų) paviršių. Į patalpų plotą neįskaitomi pastogėse esančių patalpų plotai, kai aukštis nuo grindų iki lubų mažesnis kaip 1,6 m (STR 2.02.01:2004 4.24 p.; ta pati taisyklė – NT kadastrinių matavimų taisyklėse). Riba 1,6 m skaičiuojama pagal stogo geometriją kas 10 cm.',
-    'Statybinis plotas – pagal išorinį sienų kontūrą; naudojamas statybos kainai už m² palyginti, ne kadastrui.',
+    'Statybinis plotas – visų aukštų plotas pagal išorinį sienų kontūrą (su sienomis); naudojamas statybos kainai už m² palyginti, ne kadastrui (sąvokos šaltinis – prielaida – tikslinama).',
   ];
   /** Plotų lentelė eilutėmis: {cols, rows:[{kind:'level'|'room'|'sum'|'out'|'total', cells:[4 tekstai], ...skaičiai}], totals, notes}.
       Skirta PDF ir kitiems eksportams: cells jau suformatuoti, skaičiai – m², 2 skaitmenų tikslumu. */
@@ -2300,12 +2323,12 @@
     block(app) {
       const p = app.p;
       const e = C.energy(p), list = C.check(p), A = C.areas(p);
-      const ne = count(list, 'klaida'), nw = count(list, 'įspėjimas');
+      const sc = summaryCounts(p, list, []), ne = sc.klaida, nw = sc['įspėjimas'];
       let h = `<div class="nrm"><h2>Normos ir energija</h2>`;
       if (e) h += `<div class="erow">${badgeHTML(e)}<div><b>Energinė klasė ${e.cls}${e.passA ? '' : ' – reikia A++'}</b><span>Šildymui ~${Math.round(e.qh)} kWh/m² per metus · ~${N.fmtE(e.costYear)} per metus šildymui ir karštam vandeniui</span></div></div>`;
       h += areaTable(A, true, p);
       { const nfx = fixable(p, list).length; if (nfx) h += `<button class="btn pri w" data-act="nfixall" style="margin-bottom:6px" title="${esc(tr('Pritaikomi visi saugūs pataisymai; vienas atšaukimo žingsnis (Ctrl+Z)'))}">${esc(tr('Pataisyti visus ({n})', { n: nfx }))}</button>`; }
-      h += `<button class="btn w ${ne ? 'nerr' : ''}" data-act="norms">${ne ? plural(ne, 'klaida', 'klaidos', 'klaidų') + ', ' : ''}${nw ? plural(nw, 'įspėjimas', 'įspėjimai', 'įspėjimų') : ne ? '' : 'Klaidų nerasta'} · Plačiau</button></div>`;
+      h += `<button class="btn w ${ne ? 'nerr' : ''}" data-act="norms">${ne ? sumTxt(sc, ['klaida']) + (nw ? ', ' : '') : ''}${nw ? sumTxt(sc, ['įspėjimas']) : ne ? '' : 'Klaidų nerasta'} · Plačiau</button></div>`;
       return h;
     },
     panel(app) {
@@ -2328,8 +2351,8 @@
       }
       h += `<div><h2>Plotai</h2>${areaTable(A, false, p)}</div>`;
       if (p.site) h += `<div><h2>Sklypo rodikliai</h2>${siteInfoHTML(p)}</div>`;
-      const ne = count(list, 'klaida'), nw = count(list, 'įspėjimas'), nt = count(list, 'patarimas');
-      h += `<div><h2>Normų patikra</h2><p class="mu">${plural(ne, 'klaida', 'klaidos', 'klaidų')}, ${plural(nw, 'įspėjimas', 'įspėjimai', 'įspėjimų')}, ${plural(nt, 'patarimas', 'patarimai', 'patarimų')}. Spustelėkite eilutę – parodysime vietą plane.</p>` + fixAllHTML(app, list);
+      const furn = furnItems(p), sc = summaryCounts(p, list, furn);
+      h += `<div><h2>Normų patikra</h2><p class="mu" data-nsum="${sc.shown}">${sumTxt(sc, ['klaida', 'įspėjimas', 'patarimas'])}. Spustelėkite eilutę – parodysime vietą plane.</p>` + fixAllHTML(app, list);
       const groups = new Map();
       list.forEach((f, i) => { const k = f.level == null ? 'all' : f.level; if (!groups.has(k)) groups.set(k, []); groups.get(k).push([f, i]); });
       [...groups.keys()].sort((a, b) => (a === 'all' ? 99 : a) - (b === 'all' ? 99 : b)).forEach((k) => {
@@ -2341,7 +2364,7 @@
         h += '</div>';
       });
       if (!list.length) h += '<p class="mu">Klaidų nerasta.</p>';
-      h += furnGroup(app);
+      h += furnGroup(app, furn);
       const cl = checklist(p), ok = cl.filter((c) => c.status === 'Atitinka').length, app2 = cl.filter((c) => c.status !== 'Netaikoma').length;
       h += `</div><div><h2>Normų ataskaita</h2><p class="mu">Patikrinta ${app2} ${N.plural(app2, 'taisyklė', 'taisyklės', 'taisyklių')}, ${ok} atitinka. Ataskaitą su visų taisyklių būsena galite pridėti prie užklausos statybininkui ar architektui.</p><div class="row"><button class="btn" data-act="nrep-print">Spausdinti ataskaitą</button><button class="btn" data-act="nrep-csv">Atsisiųsti CSV</button></div>`;
       return h + '</div>';
@@ -2542,6 +2565,7 @@
     /** Rodomas patalpos plotas (be žemesnių nei 1,6 m dalių) – sumos sutampa su naudinguoju / bendruoju plotu. */
     roomArea: (p, r) => { const l = C.areas(p).levels.find((x) => x.li === r.level); const o = l && l.rooms.find((x) => x.id === r.id); return o ? o.area : N.roomNetArea(p, r); },
     /** Aukšto plotai iš N.Norms.areas: {naud, bend, gyv, pag, neg, gross}. */
+    summaryCounts,
     levelArea: (p, li) => C.areas(p).levels.find((x) => x.li === li) || { naud: 0, bend: 0, gyv: 0, pag: 0, neg: 0, gross: 0 }, check, checklist, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
   // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
   N.Norms.U = { win: U_WIN, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, vo: STR_A.vo, fanW: STR_A.fanModel, eta: 0.8, nInf: (recup) => (recup ? STR_A.n50Model.recup : STR_A.n50Model.natural) / 20, str: STR_A, hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };

@@ -9,7 +9,8 @@
   if (!A || !S || !S.prepare) return;
   const t = (s, v) => (N.t ? N.t(s, v) : s);
   const esc = (s) => (N.esc ? N.esc(String(s)) : String(s));
-  const T = (v) => N.fmtT(v);
+  const T = (v) => N.fmtTer(v); // tereriai – tik žaidimo balansas (piniginė, mokėjimai vykstant statyboms)
+  const Eu = (v) => N.fmtMoney(v); // kainos ir prognozės – eurais (savininko sprendimas 2026-12-14)
   const fmtD = (d) => new Date(d).toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' });
   const fmtM = (d) => { const x = new Date(d); return `${x.getFullYear()} ${S.MONTHS[x.getMonth()]} ${x.getDate()} d.`; };
   const orig = {};
@@ -71,7 +72,7 @@
       return forecastOf({ plan, ctx, mc: S.monteCarlo(ctx, start, 500, 1 + (Math.floor(start / 864e5) % 9973)) });
     } catch (e) { console.warn(e); return null; }
   };
-  N.fmtMonths = (m) => N.fmtN(Math.max(0.5, Math.round(m * 10) / 10), 1);
+  // N.fmtMonths – estimate.js (T41: viena apvalinimo taisyklė, 1 skaitmuo po kablelio)
   /** „≈ 12,4 mėn.“ ir pilnas „≈ 12,4 mėn. (P50), iki 13,5 mėn. (P90)“ */
   N.durText = (f, full) => (full ? t('≈ {a} mėn. (P50), iki {b} mėn. (P90)', { a: N.fmtMonths(f.m50), b: N.fmtMonths(f.m90) }) : t('≈ {a} mėn.', { a: N.fmtMonths(f.m50) }));
   /** Sąmatos skydelio KPI langelis (app.js panelCost). */
@@ -92,10 +93,10 @@
   function mitPrice(m, ctx, plan) {
     const pr = m.price || {};
     const v = ctx.mitCost[m.id];
-    if (pr.kind === 'pctStageWhenUsed') return `+${pr.min}–${pr.max} % ${t('etapo kainos')}` + (plan.winterCost ? ` (${t('šiame grafike')} ${T(plan.winterCost)})` : '');
-    if (pr.kind === 'perHeatDayM2') return `${T(v)}/${t('d.')}` + (plan.heatDays ? ` (${t('šiame grafike')} ${plan.heatDays} ${t('d.')} – ${T(plan.heatCost)})` : '');
-    if (pr.kind === 'estimateLine') return `${t('sąmatoje')} ${T(v)}`;
-    return (v > 0 ? '+' : '') + T(v || 0);
+    if (pr.kind === 'pctStageWhenUsed') return `+${pr.min}–${pr.max} % ${t('etapo kainos')}` + (plan.winterCost ? ` (${t('šiame grafike')} ${Eu(plan.winterCost)})` : '');
+    if (pr.kind === 'perHeatDayM2') return `${Eu(v)}/${t('d.')}` + (plan.heatDays ? ` (${t('šiame grafike')} ${plan.heatDays} ${t('d.')} – ${Eu(plan.heatCost)})` : '');
+    if (pr.kind === 'estimateLine') return `${t('sąmatoje')} ${Eu(v)}`;
+    return (v > 0 ? '+' : '') + Eu(v || 0);
   }
   const mitTodo = (m) => S.isTodo(m.source);
 
@@ -117,23 +118,24 @@
     }).join('');
     if ((app.simMon || 0) !== (o.simMon || 0)) app.simOptsSave();
     const F = forecastOf(M);
+    const PS = N.Price ? N.Price.summary(app.p) : null; // T33: tas pats kainos šaltinis kaip sąmata ir dokumentai
     const sysName = ctx.system === 'frame' ? t('Karkasinis namas') : t('Mūrinis namas');
     const st = plan.stages;
     const waits = st.filter((s) => s.idle > 2);
     const cold = st.filter((s) => s.cold > 0);
     let h = `<div><h2>${t('Statybų simuliacija')}</h2><h3>${t('Pastatykite savo namą')}</h3><p class="mu">${t('Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.')}</p></div>
-      <div class="kpi"><div class="hi"><b>${T(plan.cost)}</b><span>${t('visa kaina')}</span></div><div class="kpi-dur"><b>${N.durText(F)}</b><span>${t('statybos trukmė (P50), P90 – {b} mėn.', { b: N.fmtMonths(F.m90) })}</span></div><div><b>${T(app.wallet.balance)}</b><span>${t('jūsų tereriai')}</span></div><div><b>${st.length}</b><span>${t('etapai')}</span></div></div>
+      <div class="kpi"><div class="hi"><b>${Eu(PS ? PS.total : plan.cost)}</b><span>${t('statybos kaina')}</span></div><div class="kpi-dur"><b>${N.durText(F)}</b><span>${t('statybos trukmė (P50), P90 – {b} mėn.', { b: N.fmtMonths(F.m90) })}</span></div><div><b>${T(app.wallet.balance)}</b><span>${t('jūsų tereriai')}</span></div><div><b>${st.length}</b><span>${t('etapai')}</span></div></div>
       <div class="f"><span>${t('Statybų pradžia')}</span><div class="chips">${chips}</div></div>
       <p class="mu simend">${t('Pradžia {a} → pabaiga apie {b} (P50; P90 – {c})', { a: fmtD(start), b: fmtD(mc.p50.date), c: fmtD(mc.p90.date) })}</p>
       <div class="simmc" data-mc-ms="${mc.ms.toFixed(1)}">
-        <div><span>P50</span><b class="mc-p50">${fmtM(mc.p50.date)}</b><em>${T(mc.p50.cost)}</em></div>
-        <div><span>P90</span><b class="mc-p90">${fmtM(mc.p90.date)}</b><em>${T(mc.p90.cost)}</em></div>
+        <div><span>P50</span><b class="mc-p50">${fmtM(mc.p50.date)}</b><em>${Eu(PS ? PS.p50 : mc.p50.cost)}</em></div>
+        <div><span>P90</span><b class="mc-p90">${fmtM(mc.p90.date)}</b><em>${Eu(PS ? PS.p90 : mc.p90.cost)}</em></div>
         <p>${t('Tikimybinė prognozė: {n} scenarijų su atsitiktinėmis trukmėmis (PERT), oru (±3 °C) ir rizikomis R1–R12. P50 – pusė scenarijų baigiasi anksčiau, P90 – 9 iš 10.', { n: mc.n })} <span class="mu">${t('Skaičiuota {ms} ms.', { ms: Math.round(mc.ms) })}</span></p>
-      </div>
+      </div>${PS ? N.Price.html(PS, { title: t('Kaina: bazinė + priedai') }) : ''}
       <p class="mu">${esc(sysName)} · ${N.fmtN(ctx.area, 0)} m² · ${t('trukmės × {k} pagal plotą', { k: N.fmtN(ctx.scale, 2) })} ${PRL(t('Trukmės dauginamos iš (plotas / 130)^0,8.'))}. ${t('Konstrukciją keisite skiltyje „Išorė“ (išorinės sienos).')}</p>`;
     if (waits.length) h += `<div class="warn">${t('Šalta šlapiesiems darbams (dienos vidurkis < +5 °C): laukia')} ${waits.map((s) => `${esc(t(s.name))} (${s.idle} ${t('d.')})`).join(', ')}. ${t('Įjunkite žiemos priemones arba pradėkite pavasarį.')}</div>`;
-    if (cold.length) h += `<div class="note">${t('Žiemos priemonės:')} ${cold.map((s) => esc(t(s.name))).join(', ')} – +${T(plan.winterCost)}, ${t('šaltomis dienomis darbai trunka 20 % ilgiau.')}</div>`;
-    if (plan.heatDays) h += `<div class="note">${t('Laikinas šildymas:')} ${plan.heatDays} ${t('d.')} – ${T(plan.heatCost)}. ${t('Vidaus šlapieji darbai žiemą – tik uždarame ir šildomame name.')}</div>`;
+    if (cold.length) h += `<div class="note">${t('Žiemos priemonės:')} ${cold.map((s) => esc(t(s.name))).join(', ')} – +${Eu(plan.winterCost)}, ${t('šaltomis dienomis darbai trunka 20 % ilgiau.')}</div>`;
+    if (plan.heatDays) h += `<div class="note">${t('Laikinas šildymas:')} ${plan.heatDays} ${t('d.')} – ${Eu(plan.heatCost)}. ${t('Vidaus šlapieji darbai žiemą – tik uždarame ir šildomame name.')}</div>`;
 
     // priemonės
     h += `<h3>${t('Rizikų mažinimas')}</h3><div class="mitl">` + D.mitigations.map((m) => {
@@ -148,16 +150,16 @@
 
     h += seqHTML(app, ctx, o);
     h += `<h3>${t('Grafikas')}</h3><p class="mu">${t('Tikėtinas scenarijus be netikėtumų (baigiasi {d}); su rizikomis – P50 aukščiau.', { d: fmtD(end) })}</p>${S.gantt(plan, null, N.Orders ? N.Orders.marks(app) : null)}${ordLegend(app)}<p class="mu glg"><span><i class="lg-b"></i>${t('darbai')}</span> <span><i class="lg-i"></i>${t('laukia (šalta, brigada, tiekėjas)')}</span> <span><i class="lg-q"></i>${t('kietėja, džiūsta')}</span> <span><i class="lg-w"></i>${t('žiema')}</span></p>`;
-    h += `<h3>${t('Mokėjimai pagal mėnesius')}</h3>${cf.svg}<p class="mu">${t('Daugiausia teks mokėti {m} – {v}.', { m: cf.maxLabel, v: T(cf.max) })}</p>`;
+    h += `<h3>${t('Mokėjimai pagal mėnesius')}</h3>${cf.svg}<p class="mu">${t('Daugiausia teks mokėti {m} – {v}.', { m: cf.maxLabel, v: Eu(cf.max) })}</p>`;
 
     // etapai ir rizikos
-    h += `<details class="simd"><summary>${t('Etapai, kainos ir šaltiniai')}</summary><div class="lines">${st.map((s) => `<div><span>${esc(s.key)} ${esc(t(s.name))}${s.assumption && s.assumption.length ? ' ' + PRL(fieldsNote(s.assumption)) : ''}</span><b>${T(s.cost)}</b><small>${N.fmtN(s.work, 1)} ${t('d. d. darbo')}${s.notInEst ? ' · ' + t('ne sąmatoje') : ''}${s.extra ? ' · ' + t('priedai') + ' ' + T(s.extra) : ''}</small></div>`).join('')}</div>
+    h += `<details class="simd"><summary>${t('Etapai, kainos ir šaltiniai')}</summary><div class="lines">${st.map((s) => `<div><span>${esc(s.key)} ${esc(t(s.name))}${s.assumption && s.assumption.length ? ' ' + PRL(fieldsNote(s.assumption)) : ''}</span><b>${Eu(s.cost)}</b><small>${N.fmtN(s.work, 1)} ${t('d. d. darbo')}${s.notInEst ? ' · ' + t('ne sąmatoje') : ''}${s.extra ? ' · ' + t('priedai') + ' ' + Eu(s.extra) : ''}</small></div>`).join('')}</div>
       <p class="mu">${t('Kaina: sąmatos etapai padalyti statybos etapams (lyginamasis sluoksnis – pagal grindų pagrindo eilutes, likutis – pagal mokėjimo dalis). Sertifikatai, priemonės, žiemos darbai ir kainų kilimas – papildomai.')}</p></details>`;
     h += `<details class="simd"><summary>${t('Rizikos R1–R12')}</summary><div class="lines">${D.risks.map((r) => {
       const ti = r.timeImpactDays || {}, ci = r.costImpact || {};
       const pr = r.per === 'deterministic' ? t('pagal kalendorių') : Math.round(S.prob(ctx, r) * 100) + ' %';
       const time = ti.min != null ? `+${ti.min}–${ti.max} ${ti.unit === 'calendar' ? t('d.') : t('d. d.')}` : t('laukti, kol šilta');
-      const cost = ci.max ? (ci.kind === 'pct' ? `+${ci.min}–${ci.max} %` : `+${T(ci.min)}–${T(ci.max)}`) : '';
+      const cost = ci.max ? (ci.kind === 'pct' ? `+${ci.min}–${ci.max} %` : `+${Eu(ci.min)}–${Eu(ci.max)}`) : '';
       return `<div><span>${esc(r.id)} ${esc(t(r.name_i18n_key))}${S.isTodo(r.source) ? ' ' + PRL(noteOf(r.source, r.sourceNote)) : ''}</span><b>${pr}</b><small>${time}${cost ? ' · ' + cost : ''}</small></div>`;
     }).join('')}</div><p class="mu">${t('Duomenys: data/schedule/lt-vienbutis.json, tikrinta {d}. Pilka žymė „prielaida – tikslinama“ – skaičius dar be patikimo šaltinio; užvedę pelę matysite paaiškinimą.', { d: D.checkedAt })}</p></details>`;
 

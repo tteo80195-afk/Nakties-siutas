@@ -602,7 +602,7 @@
         else if (h.h === 'rot') this.drag = { type: 'rotate', id: sel.id, start: w };
         else if (h.h === 'ow') this.drag = { type: 'owidth', id: sel.id, side: h.i, start: w };
         else if (h.h === 'iw') this.drag = { type: 'iresize', id: sel.id, side: h.i, start: w, orig: N.clone(p.items.find((q) => q.id === sel.id)) };
-        else if (h.h === 'fw') this.drag = { type: 'fwall', id: sel.id, end: h.i, start: w };
+        else if (h.h === 'fw') this.drag = { type: 'fwall', id: sel.id, end: h.i, start: w, orig: N.clone(p.walls.find((q) => q.id === sel.id)) };
         return;
       }
       if (!h) {
@@ -848,6 +848,17 @@
         else if (this.tool === 'calib') { this.calibA = d.a; this.app.toast(N.t ? N.t('Dabar spustelėkite antrą tašką.') : 'Dabar spustelėkite antrą tašką.'); }
         this.render();
         return;
+      }
+      // T40: pertvaros neišstumiame už namo ribų – grąžiname, kur buvo (jei ji buvo viduje)
+      if ((d.type === 'movefw' || d.type === 'fwall') && d.orig && N.partitionOutside) {
+        const wl = this.p.walls.find((q) => q.id === d.id), out = wl ? N.partitionOutside(this.p, wl) : 0;
+        if (out > 5 && N.partitionOutside(this.p, d.orig) <= 5) {
+          wl.a = d.orig.a.slice(); wl.b = d.orig.b.slice();
+          this.app.changed(true);
+          this.app.toast(this.app.outsideMsg(out));
+          this.render();
+          return;
+        }
       }
       if (['moveroom', 'vertex', 'edge', 'movewall', 'moveitem', 'moveopen', 'owidth', 'rotate', 'iresize', 'movefw', 'fwall'].includes(d.type) || (d.type === 'moveeng' && d.moved)) {
         this.app.commit();

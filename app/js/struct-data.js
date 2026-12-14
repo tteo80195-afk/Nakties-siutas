@@ -89,5 +89,122 @@ window.N.STRUCT_RULES = {
  },
  "mep": {
   "src": "Inžinerijos kolizijos (engineering.js): kiaurymė medinėje sijoje ne didesnė kaip 0,25·h – LST EN 1995-1-1 (TODO-patikrinti punktą); ortakis per sąramą – sąramos nenutraukiamos, anga numatoma virš ar šalia jos (prielaida)"
+ },
+ "span": {
+  "gridCm": 40,
+  "note": "T34: perdangos laukas (tarpatramis) tikrinamas kiekvienai perdangai – tarpaukštinei, viršutinio aukšto lubų (šlaitinio stogo name be pastogės) ir plokščio stogo g/b plokštei. Atramos – laikančios sienos (N.isBearingWall) ir sijos (p.struct.beams); kolonos remia sijas. Laisvas tarpatramis – trumpesnė kryptis tarp atramų paviršių (vienkryptė plokštė klojama trumpesne kryptimi). Plokščio stogo plokštė – PER-01 eilutės.",
+  "src": "TODO-patikrinti: ribos – perdangos lentelė (slab.rows); tikslina konstruktorius pagal LST EN 1992-1-1 / LST EN 1995-1-1 skaičiavimą"
+ },
+ "bearingWall": {
+  "price": "SIE-06",
+  "name": "Vidinė laikanti siena – mūrinė (silikatiniai blokeliai, storis kaip plane)",
+  "src": "TODO-patikrinti: LST EN 1996-1-1 – vienbučio namo vidinė laikanti mūro siena (silikatiniai blokeliai 115–120 mm su juostiniu pamatu); storį, mūro klasę ir pamatą tikslina konstruktorius"
+ },
+ "beam": {
+  "bearingCm": 20,
+  "note": "Sijos parinkimas – tik pasiūlymas: mažiausias skerspjūvis, kurio tipinis tarpatramis ≥ sijos tarpatramio. Prielaidos: krovinio plotis ≤ 5 m (pusė perdangos tarpatramių abipus sijos), charakteristinė apkrova ~7 kN/m² (kanalinės plokštės ~4,5 + naudojimo 2,0 + pertvaros 0,5), įlinkis ≤ L/300. Atrama sienoje ≥ 20 cm.",
+  "rows": [
+   {
+    "id": "HEB160",
+    "mat": "steel",
+    "name": "Plieninė sija HEB 160",
+    "bMm": 160,
+    "hMm": 160,
+    "kgm": 42.6,
+    "maxSpanCm": 340,
+    "price": "SIJ-01",
+    "src": "TODO-patikrinti: LST EN 1993-1-1, S355, įlinkis L/300 esant 7 kN/m² ir 5 m krovinio pločiui (rankinis įvertinimas)"
+   },
+   {
+    "id": "HEB200",
+    "mat": "steel",
+    "name": "Plieninė sija HEB 200",
+    "bMm": 200,
+    "hMm": 200,
+    "kgm": 61.3,
+    "maxSpanCm": 450,
+    "price": "SIJ-01",
+    "src": "TODO-patikrinti: LST EN 1993-1-1, S355, įlinkis L/300 esant 7 kN/m² ir 5 m krovinio pločiui (rankinis įvertinimas)"
+   },
+   {
+    "id": "HEB240",
+    "mat": "steel",
+    "name": "Plieninė sija HEB 240",
+    "bMm": 240,
+    "hMm": 240,
+    "kgm": 83.2,
+    "maxSpanCm": 570,
+    "price": "SIJ-01",
+    "src": "TODO-patikrinti: LST EN 1993-1-1, S355, įlinkis L/300 esant 7 kN/m² ir 5 m krovinio pločiui (rankinis įvertinimas)"
+   },
+   {
+    "id": "HEB300",
+    "mat": "steel",
+    "name": "Plieninė sija HEB 300",
+    "bMm": 300,
+    "hMm": 300,
+    "kgm": 117,
+    "maxSpanCm": 740,
+    "price": "SIJ-01",
+    "src": "TODO-patikrinti: LST EN 1993-1-1, S355, įlinkis L/300 esant 7 kN/m² ir 5 m krovinio pločiui (rankinis įvertinimas)"
+   },
+   {
+    "id": "HEB360",
+    "mat": "steel",
+    "name": "Plieninė sija HEB 360",
+    "bMm": 300,
+    "hMm": 360,
+    "kgm": 142,
+    "maxSpanCm": 890,
+    "price": "SIJ-01",
+    "src": "TODO-patikrinti: LST EN 1993-1-1, S355, įlinkis L/300 esant 7 kN/m² ir 5 m krovinio pločiui (rankinis įvertinimas)"
+   },
+   {
+    "id": "GL140x360",
+    "mat": "glulam",
+    "name": "Klijuotos medienos sija GL24h 140×360",
+    "bMm": 140,
+    "hMm": 360,
+    "m3m": 0.0504,
+    "maxSpanCm": 360,
+    "price": "SIJ-02",
+    "src": "TODO-patikrinti: LST EN 1995-1-1, GL24h (LST EN 14080), įlinkis L/300 su valkšnumu (rankinis įvertinimas)"
+   },
+   {
+    "id": "GL160x480",
+    "mat": "glulam",
+    "name": "Klijuotos medienos sija GL24h 160×480",
+    "bMm": 160,
+    "hMm": 480,
+    "m3m": 0.0768,
+    "maxSpanCm": 500,
+    "price": "SIJ-02",
+    "src": "TODO-patikrinti: LST EN 1995-1-1, GL24h (LST EN 14080), įlinkis L/300 su valkšnumu (rankinis įvertinimas)"
+   },
+   {
+    "id": "GL200x600",
+    "mat": "glulam",
+    "name": "Klijuotos medienos sija GL24h 200×600",
+    "bMm": 200,
+    "hMm": 600,
+    "m3m": 0.12,
+    "maxSpanCm": 650,
+    "price": "SIJ-02",
+    "src": "TODO-patikrinti: LST EN 1995-1-1, GL24h (LST EN 14080), įlinkis L/300 su valkšnumu (rankinis įvertinimas)"
+   }
+  ]
+ },
+ "column": {
+  "note": "Kolona remia siją; virš aukštesnio aukšto – kolonos tęsiasi per visus žemesnius aukštus iki pamato (po kiekviena – padinis pamatas).",
+  "rows": [
+   {
+    "id": "SHS100",
+    "mat": "steel",
+    "name": "Plieninė kolona □100×100×5 su padu ir padiniu pamatu",
+    "bMm": 100,
+    "price": "KOL-01",
+    "src": "TODO-patikrinti: LST EN 1993-1-1 (klupumas, aukštis ≤ 3 m, ašinė jėga ≤ 250 kN), padinis pamatas ~0,8×0,8×0,6 m"
+   }
+  ]
  }
 };

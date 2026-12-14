@@ -1188,7 +1188,7 @@
                 if (outerRight) out.rect(h1 - insT, za, h1, zb, 'thin', { f: '#f1e6a6', pat: 'ins', L });
                 out.rect(h0, za, h1, zb, 'cut', { L });
               }
-            } else out.rect(h0, za, h1, zb, 'cut', { f: CUT_INT, L });
+            } else out.rect(h0, za, h1, zb, 'cut', N.isBearingWall(w) ? { f: '#d6a99c', pat: 'hatch45', L } : { f: CUT_INT, L }); // T34: laikanti vidinė – mūras
           }
           if (op) {
             const sill = Math.max(0, op.sill || 0), head = Math.min(Lv.height, sill + op.h);
@@ -1613,13 +1613,14 @@
       if (x.Lw + x.e > s0 + 0.5) sp.push([s0, x.Lw + x.e]);
       return sp;
     };
-    const ist = part === 'SIE-06' ? { f: '#d6a99c', pat: 'hatch45' } : { f: '#e4e6ea', pat: null };
+    // T34: laikanti vidinė siena (N.isBearingWall – pažymėta ar ≥ 15 cm) – mūro užpildas net kai pertvaros GK
+    const istOf = (w) => (part === 'SIE-06' || N.isBearingWall(w) ? { f: '#d6a99c', pat: 'hatch45' } : { f: '#e4e6ea', pat: null });
     const est = WALL_STYLE[struct] || WALL_STYLE['SIE-01'];
     const e2 = ext / 2;
     const rings = loopOffsets(p, li, [e2, e2 - insT, -e2]);
     const opRects = W.filter((x) => x.w.ext).flatMap((x) => x.ops.map(([a, b]) => x.rect(a, b, -x.e - 2, x.e + 2)));
     // 1. užpildai: pertvaros → mūras (žiedas) → šiltinimas (žiedas) → angų tarpai
-    intW.forEach((x) => solidSpans(x).forEach(([a, b]) => out.pl(x.rect(a, b, -x.e, x.e).map(Y), 'none', { f: ist.f, pat: ist.pat, L: 'UZPILDAS', solid: true })));
+    intW.forEach((x) => { const ist = istOf(x.w); solidSpans(x).forEach(([a, b]) => out.pl(x.rect(a, b, -x.e, x.e).map(Y), 'none', { f: ist.f, pat: ist.pat, L: 'UZPILDAS', solid: true })); });
     rings.forEach(([o, m, i]) => {
       if (insT > 0) {
         out.pl(o.map(Y), 'none', { f: '#f3e9b5', pat: 'ins', holes: [m.map(Y)], L: 'SIENOS', noDxf: true });
@@ -1638,7 +1639,7 @@
     W.filter((x) => x.w.ext).forEach((x) => x.ops.forEach(([a, b]) => { [a, b].forEach((s0) => out.ln(Y(x.P(s0, -x.e)), Y(x.P(s0, x.e)), 'cut', { L: 'SIENOS' })); }));
     intW.forEach((x, i) => {
       const others = intRects.filter((_, j) => j !== i).concat(extRects);
-      const ws = part === 'SIE-06' ? 'cut' : 'view';
+      const ws = part === 'SIE-06' || N.isBearingWall(x.w) ? 'cut' : 'view';
       solidSpans(x).forEach(([a, b]) => {
         lines(x.P(a, -x.e), x.P(b, -x.e), others, ws, { L: 'SIENOS' });
         lines(x.P(a, x.e), x.P(b, x.e), others, ws, { L: 'SIENOS' });
@@ -2690,10 +2691,13 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
     const r = build0(kind, p, arg, S, o);
     if (N.Changes && p.revisions && p.revisions.length) N.Changes.decorate(p, kind, arg, r, S); // GRK-10: debesėliai ant paskutinės revizijos pakeitimų
     if (kind === 'plan') planHooks(r, p, arg, S);
+    if (kind === 'sect') DR.sectHooks.forEach((h) => { try { h(r, p, arg, S, o || {}); } catch (e) { console.error('pjūvio papildinys', e); } }); // T34: sijos, kolonos (tarpatramis.js)
     return r;
   }
   /** Plano lapo papildiniai (r, p, li, S) => void – primityvai į r.out (SVG, PDF ir DXF); pvz., GRK-15 remonto būsenos (renovacija.js). */
   DR.planHooks = DR.planHooks || [];
+  /** Pjūvio lapo papildiniai (r, p, sec, S, o) => void; o.hi – programos peržiūra (paryškinimai ne PDF). */
+  DR.sectHooks = DR.sectHooks || [];
   const planHooks = (r, p, li, S) => DR.planHooks.forEach((h) => { try { h(r, p, li, S); } catch (e) { console.error('plano papildinys', e); } });
   function build0(kind, p, arg, S, o) {
     if (DR.kinds[kind]) return DR.kinds[kind].build(p, arg, S, o || {});

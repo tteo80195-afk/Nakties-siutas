@@ -18,7 +18,7 @@
       <label><span>Virtuvė</span>${sel('open', [['1', 'Atvira, su svetaine'], ['0', 'Atskira']], q.open ? '1' : '0')}</label>
       <label><span>Garažas</span>${sel('garage', [[0, 'Nereikia'], [1, '1 automobiliui'], [2, '2 automobiliams']], q.garage)}</label>
       <label><span>Stilius</span>${sel('style', Object.entries(N.Gen.STYLES).map(([k, s]) => [k, s.name]), q.style)}</label>
-      <label><span>Biudžetas, T</span><input name="budget" type="number" min="0" step="5000" placeholder="nesvarbu" value="${q.budget || ''}"></label>
+      <label><span>Biudžetas, €</span><input name="budget" type="number" min="0" step="5000" placeholder="nesvarbu" value="${q.budget || ''}"></label>
       <label class="gnc"><input name="office" type="checkbox"${q.office ? ' checked' : ''}> Kabinetas</label>
       <label class="gnc"><input name="utility" type="checkbox"${q.utility ? ' checked' : ''}> Skalbykla</label>
       <label class="gnw"><span>Sklypas</span>${sel('plot', (hasSite ? [['current', 'Dabartinis projekto sklypas (su reglamentu)']] : []).concat([['size', 'Nurodyti sklypo dydį'], ['none', 'Nesvarbu – sklypą parinksime']]), plotMode)}
@@ -84,7 +84,7 @@
       setTimeout(() => {
         try {
           const t0 = performance.now();
-          res = N.Gen.variants(q, A.p);
+          res = N.Gen.variants(q, startOpen() ? null : A.p); // pradžios ekrane – ne ankstesnio projekto sklypas
           const qn = N.Gen.norm(q);
           f.querySelector('[data-genres]').innerHTML = res.map((v, i) => card(v, i, qn)).join('');
           st.textContent = `Sukurta per ${f1((performance.now() - t0) / 1000)} s.`;
@@ -102,8 +102,8 @@
     const b = e.target.closest('[data-m="gen"],[data-act="genwish"]');
     if (!b) return;
     e.preventDefault();
-    // T31: pradžios ekrano mygtukas – naujas projektas ir iškart generatoriaus dialogas
-    if (b.dataset.act === 'genwish' && startOpen()) { A.setProject(N.newProject(), true); A.showStart(false); }
+    // T31/T39: pradžios ekrano mygtukas – iškart generatoriaus dialogas virš pradžios ekrano; projektas kuriamas
+    // tik pasirinkus variantą (uždarius be pasirinkimo – jokio tuščio „Mano namas“ projekto)
     open();
   });
   const inject = () => {

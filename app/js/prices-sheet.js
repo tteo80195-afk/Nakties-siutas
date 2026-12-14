@@ -286,3 +286,4 @@ window.SHEET_PRICES = [
 {"id": "ELE-66", "cat": "Elektra", "name": "Silpnų srovių kabelis (Cat6, koaksialinis, signalizacijos)", "par": null, "u": "m", "m": 0.8, "d": 1.2, "h": 0.03, "status": "Reikia patikrinti"},
 {"id": "ELE-67", "cat": "Elektra", "name": "Apsaugos signalizacijos centralė su klaviatūra", "par": null, "u": "kompl.", "m": 380.0, "d": 150.0, "h": 4.0, "status": "Užpildyta"}
 ];
+window.SHEET_PRICES_META = { rev: 42, date: '2026-12-14' }; // lentelės revizija ir importo data (kortelėse – kainos šaltinio data)

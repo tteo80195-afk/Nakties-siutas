@@ -105,7 +105,7 @@
     doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(17, 19, 23); doc.text(lt(t('Prielaidos')), M, y); y += 5;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(60, 66, 76);
     [
-      t('Kainos su PVM, 1 T = 1 €; kiekiai – iš modelio (žr. „Kiekių pagrindimas“).'),
+      t('Kainos su PVM, eurais; kiekiai – iš modelio (žr. „Kiekių pagrindimas“).'),
       t('Intervalai: patikrintoms kainoms ±5 %, katalogo nepatikrintoms −10…+20 %, preliminarioms −15…+30 % (prielaida – tikslinama).'),
       t('Rezervas nenumatytiems darbams – ne mažiau kaip 5 % (bazinis); nepatikrintų kainų daugiau – didesnis rezervas (max − tikėtina).'),
       t('Konstrukcijų sprendiniai (sąramos, perdangos, laikančios sienos) – su žyma „Patikrinti konstruktoriui“; jų pakeitimai gali keisti kainą.'),

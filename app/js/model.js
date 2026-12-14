@@ -148,6 +148,13 @@
   N.BEARING_T = 15;
   N.isBearingWall = (w) => !!w && w.kind !== 'fence' && (!!w.ext || w.bearing === true || w.kind === 'bearing' || (w.t || 0) >= N.BEARING_T);
   N.bearingWalls = (p, li) => N.levelGeom(p, li).walls.filter((w) => N.isBearingWall(w) && G.dist(w.a, w.b) > 1);
+  /** T34: ar siena w guli ant laikančios linijos q ({a, b}; p.struct.bear): abu galai ≤ 2 cm nuo tiesės ir sutampa ≥ 50 % sienos ilgio. */
+  N.onBearLine = (q, w) => {
+    const L = G.dist(w.a, w.b), Lq = G.dist(q.a, q.b);
+    if (L < 1 || Lq < 1 || G.lineDist(q.a, q.b, w.a) > 2 || G.lineDist(q.a, q.b, w.b) > 2) return false;
+    const u = [(q.b[0] - q.a[0]) / Lq, (q.b[1] - q.a[1]) / Lq], s = (v) => (v[0] - q.a[0]) * u[0] + (v[1] - q.a[1]) * u[1];
+    return Math.min(Math.max(s(w.a), s(w.b)), Lq) - Math.max(Math.min(s(w.a), s(w.b)), 0) >= 0.5 * L;
+  };
   /**
    * Grąžina aukšto sienas: išorines (vienas kambarys iš vienos pusės), vidines (bendros
    * kambarių kraštinės) ir laisvai nupieštas. Taip pat išorės kontūrus.
@@ -200,8 +207,11 @@
       rooms: s.rooms,
     }));
     p.walls.filter((w) => w.level === li).forEach((w) =>
-      walls.push({ id: w.id, a: w.a, b: w.b, t: w.t || S.intWall, ext: !!w.ext, derived: false, rooms: [], kind: w.kind || 'wall' })
+      walls.push({ id: w.id, a: w.a, b: w.b, t: w.t || S.intWall, ext: !!w.ext, derived: false, rooms: [], kind: w.kind || 'wall', bearing: w.bearing === true })
     );
+    // T34: vidinės sienos, pažymėtos laikančiomis (p.struct.bear – tarpatramio pasiūlymas): keičiasi tipas (pamatas, sąmata), ne geometrija
+    const BO = ((p.struct && p.struct.bear) || []).filter((q) => q.level === li);
+    if (BO.length) walls.forEach((w) => { if (!w.ext && w.kind !== 'fence' && BO.some((q) => N.onBearLine(q, w))) w.bearing = true; });
     const res = { walls, loops, rooms: indoor, raw };
     res.openings = attachOpenings(p, li, walls);
     pc.m.set(ck, res);
@@ -367,6 +377,25 @@
 
   /** Aukšto vidinių patalpų daugiakampiai. */
   N.levelPolys = (p, li) => p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3).map((r) => r.pts);
+
+  /** T40: kiek laisvai statomos pertvaros ilgio yra už namo kontūro, cm (0 – visa namo viduje).
+   *  Taškas laikomas viduje, jei jis aukšto patalpoje arba ne toliau kaip pusė išorinės sienos storio + 2 cm nuo patalpos krašto
+   *  (pertvara gali remtis į išorinę sieną). Lauko zonos (terasa, takai) – ne namo vidus. */
+  N.partitionOutside = (p, w) => {
+    if (!w || !w.a || !w.b || w.kind === 'fence' || w.kind === 'rail') return 0; // tvoros ir turėklai – lauko elementai
+    const polys = N.levelPolys(p, w.level);
+    const L = G.dist(w.a, w.b);
+    if (L < 1) return 0;
+    const tol = ((p.settings && p.settings.extWall) || 40) / 2 + 2;
+    const inside = (q) => polys.some((P) => G.inPoly(q, P) || P.some((v, i) => G.proj(v, P[(i + 1) % P.length], q).d <= tol));
+    const n = Math.max(2, Math.ceil(L / 5));
+    let out = 0;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, q = [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t];
+      if (!inside(q)) out += ((i === 0 || i === n ? 0.5 : 1) * L) / n;
+    }
+    return out;
+  };
 
   /** Aukščiausias aukštas, turintis patalpų. */
   N.topLevel = (p) => {

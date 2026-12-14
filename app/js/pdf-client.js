@@ -1,6 +1,6 @@
 /* Namo konfigūratorius — „Pristatymas klientui“: trumpas (iki 12 psl.) PDF be statybinių brėžinių.
    Viršelis, 3 vizualizacijos (diena, auksinė valanda, svetainė), aukštų planai su plotais,
-   LT plotų lentelė, trumpa specifikacija ir kainos intervalas (±10 %). Visi tekstai per N.t. */
+   LT plotų lentelė, trumpa specifikacija ir kaina iš vieno šaltinio (N.Price: bazinė + priedai, P50 / P90). Visi tekstai per N.t. */
 (function () {
   const N = (window.N = window.N || {});
   const t = (s, v) => (N.t ? N.t(s, v) : s);
@@ -198,8 +198,9 @@
     const est = N.estimate(p);
     let A = null; try { A = N.Norms ? (N.Norms.cached && N.Norms.cached.areas ? N.Norms.cached.areas(p) : N.Norms.areas(p)) : null; } catch (e) {}
     const levels = p.levels.map((l) => l.idx).filter((i) => p.rooms.some((r) => r.level === i && !N.isOutdoor(r) && r.pts.length >= 3)).sort((a, b) => a - b);
-    const total = cp(est.total), rnd = (v) => Math.round(v / 1000) * 1000;
-    const lo = rnd(total * 0.9), hi = rnd(total * 1.1);
+    // T33: vienas kainos šaltinis – bazinė kaina (sąmata) + pavadinti priedai = statybos kaina; P50 / P90 – simuliacija (price-summary.js)
+    const PS = N.Price ? N.Price.summary(p, pro && opts.offer !== 'cost' ? { est, cp } : { est }) : { base: Math.round(cp(est.total)), adds: [], addSum: 0, total: Math.round(cp(est.total)), p50: null, p90: null, unc: null };
+    const E = (v) => N.fmtMoney(v);
     const naud = A ? A.naud : est.net;
     const nRooms = p.rooms.filter((r) => !N.isOutdoor(r) && ['living', 'bedroom', 'kids', 'office'].includes(r.type)).length;
     const page = (title, sub) => {
@@ -227,7 +228,7 @@
     setF(9, false, MUT); T(date, W - M, ch + 11 * K, { align: 'right' });
     setF(26, true, INK); T(pname, M, ch + 25 * K);
     setF(11, false, MUT); T(t('Namo pristatymas'), M, ch + 32 * K);
-    const kp = [[t('Naudingasis plotas'), N.fmtN(naud, 1) + ' m²'], [t('Kambariai'), String(nRooms)], [t('Aukštai'), String(levels.filter((l) => l >= 0).length)], [t('Kaina nuo–iki'), N.fmtN(lo / 1000, 0) + '–' + N.fmtN(hi / 1000, 0) + ' ' + t('tūkst. €')]];
+    const kp = [[t('Naudingasis plotas'), N.fmtN(naud, 1) + ' m²'], [t('Kambariai'), String(nRooms)], [t('Aukštai'), String(levels.filter((l) => l >= 0).length)], [t('Statybos kaina'), E(PS.total)]];
     const kw = (W - 2 * M - 112 * K) / kp.length;
     kp.forEach(([a, b], i) => {
       const x = M + 112 * K + i * kw;
@@ -361,27 +362,33 @@
       y = Math.max(y + 4.6 * FK, yy) + 3 * K;
       doc.setDrawColor(...LINE); doc.line(sx, y - 4.5 * K, sx + sw, y - 4.5 * K);
     });
-    // kainos blokas
+    // kainos blokas: statybos kaina = bazinė kaina + priedai (tie patys skaičiai kaip sąmatoje ir „Statybos“ skiltyje)
     const bx = W - M - 96 * K, by = 30 * K, bw = 96 * K, bh = 74 * K;
     doc.setFillColor(...BLUE); doc.roundedRect(bx, by, bw, bh, 2 * K, 2 * K, 'F');
-    setF(9, false, [210, 218, 255]); T(t('Orientacinė statybos kaina').toUpperCase(), bx + 7 * K, by + 11 * K);
-    setF(22, true, [255, 255, 255]); T(N.fmtN(lo, 0) + ' –', bx + 7 * K, by + 25 * K);
-    T(N.fmtN(hi, 0) + ' €', bx + 7 * K, by + 36 * K);
-    setF(8.5, false, [220, 226, 255]);
+    setF(9, false, [210, 218, 255]); T(t('Statybos kaina').toUpperCase() + (pro ? ' · ' + t('su PVM') : ''), bx + 7 * K, by + 11 * K);
+    setF(22, true, [255, 255, 255]); T(E(PS.total), bx + 7 * K, by + 24 * K);
+    setF(8, false, [220, 226, 255]);
     const pn = [
-      t('Skaičiuota {v} € ±10 %', { v: N.fmtN(rnd(total), 0) }) + (pro ? ', ' + t('su PVM') : ''),
-      t('≈ {k} €/m² naudingojo ploto', { k: N.fmtN(Math.round(total / Math.max(1, naud) / 10) * 10, 0) }),
+      N.Price ? N.Price.eqText(PS) : '',
+      PS.p50 != null ? t('Su rizikomis ({n} scenarijų):', { n: PS.n }) : '',
+      PS.p50 != null ? 'P50 ' + E(PS.p50) + ' · P90 ' + E(PS.p90) : '',
+      t('Bazinė kaina ≈ {k} €/m² naudingojo ploto', { k: N.fmtN(Math.round(PS.base / Math.max(1, naud) / 10) * 10, 0) }),
       // trukmė – tas pats šaltinis kaip sąmatoje ir „Statybos“ skiltyje (Monte Karlo P50 / P90, simui.js)
-      ((fc) => (fc ? t('Trukmė {d}', { d: N.durText(fc, true) }) : t('Trukmė ≈ {m} mėn.', { m: Math.max(1, Math.round(est.stages.reduce((s, x) => s + x.days, 0) / 21)) })))(N.buildForecast && N.buildForecast(p, est)),
-    ];
-    pn.forEach((s, i) => T(s, bx + 7 * K, by + 48 * K + i * 6 * FK));
+      ((fc) => (fc ? t('Trukmė {d}', { d: N.durText(fc, true) }) : t('Trukmė ≈ {m} mėn.', { m: N.fmtMonths(est.stages.reduce((s, x) => s + x.days, 0) / 21) })))(N.buildForecast && N.buildForecast(p, est)),
+    ].filter(Boolean);
+    let py = by + 33 * K;
+    pn.forEach((s) => doc.splitTextToSize(clean(s), bw - 12 * K).forEach((ln) => { doc.text(ln, bx + 7 * K, py); py += 4.6 * FK; }));
     setF(8, false, MUT);
-    doc.splitTextToSize(clean(t('Kaina apima statybos darbus ir medžiagas iki pasirinktos baigtumo stadijos pagal dabartinius projekto pasirinkimus. Sklypo paruošimas, prisijungimai prie tinklų ir baldai įvertinami atskirai. Tiksli kaina – pagal sąmatą.')), bw).forEach((s, i) => doc.text(s, bx, by + bh + 7 * K + i * 4.2 * FK));
+    let ny = by + bh + 7 * K;
+    const para = (s) => { doc.splitTextToSize(clean(s), bw).forEach((ln) => { doc.text(ln, bx, ny); ny += 4.2 * FK; }); ny += 1.2 * K; };
+    if (PS.adds.length) para(t('Priedai prie bazinės kainos:') + ' ' + PS.adds.map((a) => (a.amount < 0 ? '− ' : '+ ') + a.name + ' ' + E(Math.abs(a.amount))).join('; ') + '.');
+    if (N.Price && PS.unc) para(N.Price.uncText(PS) + '.');
+    para(t('Kaina apima statybos darbus ir medžiagas iki pasirinktos baigtumo stadijos pagal dabartinius projekto pasirinkimus. Sklypo paruošimas, prisijungimai prie tinklų ir baldai įvertinami atskirai. Tiksli kaina – pagal sąmatą.'));
 
     // 3D peržiūros QR kodas (kai nuoroda žinoma), kitaip – vieta su paaiškinimu
     {
       const url = String(opts.viewerUrl || p.viewerUrl || '').trim();
-      const qy = by + bh + 40 * K, qs = 34 * K;
+      const qs = 34 * K, qy = Math.min(H - 12 * K - qs, Math.max(by + bh + 40 * K, ny + 3 * K));
       const qr = /^https?:\/\//i.test(url) && N.QR ? N.QR.svg(url, 600) : null;
       doc.setDrawColor(...LINE); doc.setLineWidth(0.3);
       if (qr) {

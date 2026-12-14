@@ -334,7 +334,8 @@
       return 0;
     };
     D.mitigations.forEach((m) => { mitCost[m.id] = priceOf(m); });
-    const attach = (id, s, v) => { if (s && v) s.base += v; };
+    const mitAdd = {}; // N.Price.summary: kiek kiekviena priemonė iš tikrųjų pridėjo prie etapų (vienas kainos šaltinis)
+    const attach = (id, s, v) => { if (s && v) { s.base += v; mitAdd[id] = (mitAdd[id] || 0) + v; } };
     if (mit.temproof) attach('temproof', find(['K03', 'M05']), mitCost.temproof);
     if (mit.earlyorder) attach('earlyorder', find(['K04', 'M06']), mitCost.earlyorder);
     if (mit.prebuy) attach('prebuy', first, mitCost.prebuy);
@@ -345,13 +346,13 @@
       if (s && !(s.src.optionalMitigation === 'n50mid' && s.notInEst)) attach('n50mid', s, mitCost.n50mid);
     }
     const sumMapped = stages.reduce((a, s) => a + s.mapped, 0) || 1;
-    ['supervisor', 'crew'].forEach((id) => { if (mit[id] && mitCost[id]) stages.forEach((s) => { s.base += (mitCost[id] * s.mapped) / sumMapped; }); });
+    ['supervisor', 'crew'].forEach((id) => { if (mit[id] && mitCost[id]) stages.forEach((s) => { const v = (mitCost[id] * s.mapped) / sumMapped; s.base += v; mitAdd[id] = (mitAdd[id] || 0) + v; }); });
 
     const R = {};
     D.risks.forEach((r) => { R[r.id] = r; });
     const SR = D.seasonRules;
     return {
-      D, p, est, system, mit, screedCm, plaster, area, scale, stages, R, M, mitCost, geologyCost,
+      D, p, est, system, mit, screedCm, plaster, area, scale, stages, R, M, mitCost, mitAdd, geologyCost,
       total, matShare, labShare, minT,
       noiseC: D.climate.noiseC.value,
       noticeWd: D.noticeWaitWorkdays.value,

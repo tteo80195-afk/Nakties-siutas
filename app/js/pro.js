@@ -58,8 +58,11 @@
       const p = app.p, c = p.client || {};
       const mk = +this.s.markup || 0;
       const own = e.lines.filter((l) => l.src === 'own').length;
+      // T33: tas pats kainos šaltinis (price-summary.js): savikaina ir kaina užsakovui = bazinė + priedai
+      const PS = N.Price ? N.Price.summary(p, { est: e }) : null, PSc = PS ? N.Price.summary(p, { est: e, cp: (v) => this.client(v) }) : null;
       return `<div><h2>Statybininkui</h2>
-        <div class="kpi"><div><b>${N.fmtT(e.total)}</b><span>savikaina</span></div><div><b>${N.fmtT(e.total * mk / 100)}</b><span>antkainis ${mk} %</span></div><div class="hi" style="grid-column:1/-1"><b>${N.fmtT(this.client(e.total))}</b><span>kaina užsakovui${this.s.company ? ' · ' + esc(this.s.company) : ''}</span></div></div>
+        <div class="kpi"><div><b>${N.fmtMoney(PS ? PS.base : e.total)}</b><span>bazinė savikaina</span></div><div><b>${N.fmtMoney(PS ? PSc.base - PS.base : e.total * mk / 100)}</b><span>antkainis ${mk} %</span></div><div class="hi" style="grid-column:1/-1"><b>${N.fmtMoney(PSc ? PSc.total : this.client(e.total))}</b><span>statybos kaina užsakovui${this.s.company ? ' · ' + esc(this.s.company) : ''}</span></div></div>
+        ${PSc ? `<p class="mu pro-eq">Užsakovui: ${esc(N.Price.eqText(PSc))}${PSc.p50 != null ? '; ' + esc(N.Price.rangeText(PSc)) : ''}. Savikaina: ${esc(N.Price.eqText(PS))}.</p>` : ''}
         <p class="mu">${own ? `Savi įkainiai: ${own} eil. sąmatoje.` : 'Naudojamos katalogo kainos.'} Darbo valandos: ${Math.round(e.lines.reduce((a, l) => a + (l.h || 0), 0))} val.</p>
         <div class="g2" style="margin-top:8px"><label class="f">Užsakovas<input id="f-pcn" type="text" value="${esc(c.name || '')}" placeholder="Vardas, pavardė"></label><label class="f">Telefonas, el. paštas<input id="f-pcc" type="text" value="${esc(c.contact || '')}"></label></div>
         <label class="f">Statybos vieta<input id="f-pca" type="text" value="${esc(c.address || '')}" placeholder="Adresas arba sklypo kadastro nr."></label>
@@ -497,7 +500,7 @@
       const d = (r) => (r.cur ? '' : ` <small style="color:${r.total > cur.total ? '#b3261e' : '#0a7a3d'}">${r.total >= cur.total ? '+' : '−'}${N.fmtT(Math.abs(r.total - cur.total))}</small>`);
       return `<div><h2>Variantai</h2>
         <p class="mu">Išsaugokite iki ${this.MAXV} to paties namo variantų (pvz., kitos sienos, stogas ar šildymas). Palyginimas su kaina, energine klase ir plotu įtraukiamas į komercinį PDF pasiūlymą.</p>
-        <div class="ovw"><table class="ovt pvar"><thead><tr><th>Variantas</th><th>Kaina užsakovui</th><th>Klasė</th><th>Plotas</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr><td><b>${esc(r.name)}</b><small>${esc(r.pkg.wall)} · ${esc(r.pkg.roof)} · ${esc(r.pkg.heat)}</small></td><td>${N.fmtT(this.client(r.total))}${d(r)}</td><td>${esc(r.cls)}</td><td>${N.fmtN(r.naud, 1)} m²</td><td>${r.cur ? '' : `<button class="btn sm" data-act="pro-vload" data-i="${i - 1}">Atkurti</button><button class="btn sm" data-act="pro-vdel" data-i="${i - 1}" title="Šalinti">✕</button>`}</td></tr>`).join('')}</tbody></table></div>
+        <div class="ovw"><table class="ovt pvar"><thead><tr><th>Variantas</th><th>Bazinė kaina užsakovui</th><th>Klasė</th><th>Plotas</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr><td><b>${esc(r.name)}</b><small>${esc(r.pkg.wall)} · ${esc(r.pkg.roof)} · ${esc(r.pkg.heat)}</small></td><td>${N.fmtT(this.client(r.total))}${d(r)}</td><td>${esc(r.cls)}</td><td>${N.fmtN(r.naud, 1)} m²</td><td>${r.cur ? '' : `<button class="btn sm" data-act="pro-vload" data-i="${i - 1}">Atkurti</button><button class="btn sm" data-act="pro-vdel" data-i="${i - 1}" title="Šalinti">✕</button>`}</td></tr>`).join('')}</tbody></table></div>
         ${v.length < this.MAXV ? `<div class="row" style="align-items:end"><label class="f" style="flex:1;margin:0">Varianto pavadinimas<input id="f-pcvn" type="text" placeholder="${String.fromCharCode(65 + v.length)} variantas, pvz., „Karkasinis + granulės“"></label><button class="btn sm" data-act="pro-vsave">Išsaugoti dabartinį kaip variantą</button></div>` : ''}</div>`;
     },
     // PDF puslapis „Variantų palyginimas“ (kviečiamas iš export.js po komercinio pasiūlymo)
@@ -507,7 +510,7 @@
       const rows = this.compare(p), cur = rows[0];
       const isC = offer !== 'cost', price = (v) => (isC ? this.client(v) : v);
       page('Variantų palyginimas', isC ? 'Tas pats namas su skirtingais konstrukcijų ir inžinerijos sprendimais. Kainos užsakovui su PVM.' : 'Variantų savikaina (be antkainio).', 'Variantų palyginimas');
-      const cols = [['Variantas', 0, 'l'], ['Sienos', 0.17, 'l'], ['Stogas', 0.31, 'l'], ['Šildymas, vėdinimas', 0.49, 'l'], ['Langai', 0.67, 'l'], ['Plotas', 0.865, 'r'], ['Klasė', 0.915, 'r'], [isC ? 'Kaina' : 'Savikaina', 1, 'r']];
+      const cols = [['Variantas', 0, 'l'], ['Sienos', 0.17, 'l'], ['Stogas', 0.31, 'l'], ['Šildymas, vėdinimas', 0.49, 'l'], ['Langai', 0.67, 'l'], ['Plotas', 0.865, 'r'], ['Klasė', 0.915, 'r'], [isC ? 'Bazinė kaina' : 'Bazinė savikaina', 1, 'r']];
       const x0 = M, w = W - 2 * M;
       let y = 36 * K;
       setF(8.5, true, MUT); cols.forEach(([t, fx, al]) => T(t, x0 + w * fx, y, al === 'r' ? { align: 'right' } : undefined));
@@ -528,7 +531,7 @@
       });
       y += 4 * K;
       setF(8, false, MUT);
-      ['Kainos perskaičiuotos pagal tuos pačius įkainius; skirtumas nurodytas lyginant su dabartiniu (pasiūlyme aprašytu) projektu.', 'Energinė klasė – projektinis įvertinimas pagal STR 2.01.02 supaprastintą metodiką; galutinę klasę nustato energinio naudingumo sertifikatas.', 'Plotas – naudingasis (šildomų patalpų grynasis) plotas.'].forEach((t) => { doc.splitTextToSize(lt(t), w).forEach((l) => { doc.text(l, x0, y); y += 4 * FK; }); });
+      ['Kainos bazinės (sąmatos suma, be priedų pagal statybų grafiką), perskaičiuotos pagal tuos pačius įkainius; skirtumas nurodytas lyginant su dabartiniu (pasiūlyme aprašytu) projektu.', 'Energinė klasė – projektinis įvertinimas pagal STR 2.01.02 supaprastintą metodiką; galutinę klasę nustato energinio naudingumo sertifikatas.', 'Plotas – naudingasis (šildomų patalpų grynasis) plotas.'].forEach((t) => { doc.splitTextToSize(lt(t), w).forEach((l) => { doc.text(l, x0, y); y += 4 * FK; }); });
       return rows;
     },
   });

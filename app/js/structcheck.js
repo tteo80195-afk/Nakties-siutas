@@ -2,7 +2,7 @@
    Saugiausia statybininkui – perspėti, o ne skaičiuoti už konstruktorių: radiniai yra įspėjimai (normų sąraše, PDF, PP pakete ir ZIP).
    Tikrinama:
      1) sąramos atrama kiekvienoje angos pusėje laikančioje sienoje (ir mūro stulpas tarp dviejų angų);
-     2) perdangos tarpatramis pagal tipą (PER-01 kanalinės plokštės, PER-02 medinės sijos) ir storį – lentelė data/rules/structure/;
+     2) perdangos tarpatramis kiekvienam laukui pagal tipą (PER-01 kanalinės plokštės, PER-02 medinės sijos) ir storį – lentelė data/rules/structure/ (T34: tarpatramis.js, su pasiūlymais);
      3) laikanti viršutinio aukšto siena be laikančios sienos po ja (ašių poslinkis > ribos);
      4) vamzdis ar ortakis kerta medinę siją ar sąramą (inžinerijos kolizijos, kai inžineriniai planai sugeneruoti).
    API: N.Struct.check(p) → radiniai normų formatu {severity: 'įspėjimas', code: 'str-…', title, text, fix, level, str: true, els};
@@ -75,53 +75,9 @@
       });
     });
 
-    /* 2. Perdangos tarpatramis (perdanga virš aukšto li−1 remiasi į jo laikančias sienas) */
-    const type = (p.exterior && p.exterior.slabType) || 'PER-01';
-    levels.forEach((li) => {
-      const below = li - 1;
-      if (!levels.includes(below)) return;
-      const BW = N.bearingWalls(p, below);
-      if (!BW.length) return;
-      const tMm = lvl(p, below).slab * 10 - (RU().slab.finishMm || 80);
-      const row = slabRow(type, tMm);
-      if (!row) return;
-      const up = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
-      const low = N.levelPolys(p, below);
-      const stairs = p.items.filter((it) => it.level === below && (N.ITEMS[it.cat] || {}).stairs).map((it) => { const d = N.itemDims(it); return G.itemPts(it, d.w + 20, d.d + 20); });
-      if (!up.length || !low.length) return;
-      const bb = G.bbox(up.flatMap((r) => r.pts));
-      const ray = (pt, axis) => {
-        let lo = null, hi = null;
-        BW.forEach((w) => {
-          const a = w.a, b = w.b, c0 = axis ? a[0] : a[1], c1 = axis ? b[0] : b[1], q0 = axis ? a[1] : a[0], q1 = axis ? b[1] : b[0];
-          const pc = axis ? pt[0] : pt[1], pq = axis ? pt[1] : pt[0];
-          if (Math.abs(c1 - c0) < 1) return; // lygiagreti spinduliui
-          if (pc < Math.min(c0, c1) - 0.5 || pc > Math.max(c0, c1) + 0.5) return;
-          const q = q0 + ((pc - c0) * (q1 - q0)) / (c1 - c0), d = q - pq, half = (w.t || 20) / 2;
-          if (d < 0 && (!lo || -d < lo.d)) lo = { d: -d, half };
-          if (d > 0 && (!hi || d < hi.d)) hi = { d, half };
-        });
-        if (!lo || !hi) return { span: Infinity };
-        const A = axis ? [pt[0], pt[1] - lo.d] : [pt[0] - lo.d, pt[1]], B = axis ? [pt[0], pt[1] + hi.d] : [pt[0] + hi.d, pt[1]];
-        return { span: lo.d + hi.d - lo.half - hi.half, A, B }; // laisvas tarpatramis tarp sienų paviršių
-      };
-      const cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2;
-      let worst = null;
-      for (let y = bb.y0 + 20; y < bb.y1; y += 40) for (let x = bb.x0 + 20; x < bb.x1; x += 40) {
-        const pt = [x, y];
-        if (!up.some((r) => G.inPoly(pt, r.pts)) || !low.some((q) => G.inPoly(pt, q)) || stairs.some((q) => G.inPoly(pt, q))) continue;
-        const sx = ray(pt, 0), sy = ray(pt, 1), g = sx.span <= sy.span ? sx : sy, span = g.span;
-        if (!isFinite(span)) continue;
-        // lygiems tarpatramiams – arčiau vidurio esantis taškas (žymė plane – tarpatramio viduryje)
-        const dc = Math.hypot(x - cx, y - cy);
-        if (!worst || span > worst.span + 1 || (Math.abs(span - worst.span) <= 1 && dc < worst.dc)) worst = { span, pt: [(g.A[0] + g.B[0]) / 2, (g.A[1] + g.B[1]) / 2], A: g.A, B: g.B, dc };
-      }
-      if (worst && worst.span > row.maxSpanCm + 0.5) {
-        const room = p.rooms.find((r) => r.level === below && !N.isOutdoor(r) && G.inPoly(worst.pt, r.pts));
-        add('str-span', t('Didelis perdangos tarpatramis'), t('Perdanga virš {lv}{room}: laisvas tarpatramis tarp laikančių sienų ~{s} m, o {n} ({th} mm) – rekomenduojama iki {m} m ({src}).', { lv: N.levelName(below).toLowerCase(), room: room ? ' (' + (room.name || (N.ROOM_TYPES[room.type] || {}).name) + ')' : '', s: f1(worst.span / 100), n: t(row.name).toLowerCase(), th: Math.round(tMm), m: f1(row.maxSpanCm / 100), src: vis(row.src).split(':')[0] }),
-          (() => { const nx = (RU().slab.rows || []).filter((r) => r.type === type && r.maxSpanCm >= worst.span).sort((a, b) => a.tMm - b.tMm)[0]; return nx ? t('numatykite laikančią sieną ar siją arba storesnę perdangą (pvz., {n} {th} mm – iki {m} m).', { n: t(nx.name).toLowerCase(), th: nx.tMm, m: f1(nx.maxSpanCm / 100) }) : t('numatykite laikančią sieną, siją ar kolonas – tokiam tarpatramiui tipinės perdangos neužtenka.'); })(), below, { val: f1(worst.span / 100) + ' m', lim: '≤ ' + f1(row.maxSpanCm / 100) + ' m', at: worst.pt, roomId: room ? room.id : null, els: [{ k: 'pt', li: below, x: worst.pt[0], y: worst.pt[1] }, { k: 'seg', li: below, a: worst.A, b: worst.B, t: 8 }].concat(room ? [{ k: 'room', id: room.id }] : []) });
-      }
-    });
+    /* 2. Perdangos tarpatramis kiekvienam laukui (T34, tarpatramis.js): tarpaukštinės, viršutinio aukšto lubų ir plokščio stogo
+       perdangos; atramos – laikančios sienos ir sijos; radinys su pasiūlymais (laikanti siena, sija, sija su kolona) */
+    if (N.Span && N.Span.findings) N.Span.findings(p).forEach((f) => out.push(f));
 
     /* 3. Laikančios sienos virš ir po – ašių poslinkis */
     const WO = RU().wallOffset;
@@ -186,6 +142,7 @@
 
   /** Radinio vieta: aukštas, oranžinis paryškinimas plane (qbasis.js sluoksnis) ir 3D. */
   function focus(app, f) {
+    if (f.span && f.bay && N.Span) return N.Span.focus(app, f); // T34: laukas plane ir pjūvyje
     if (f.level != null && f.level !== app.level && app.setLevel) app.setLevel(f.level);
     if (N.QBasis && N.QBasis.highlightEls) N.QBasis.highlightEls(app, f.els || [], 'str:' + f.code);
     else if (f.roomId) app.select({ kind: 'room', id: f.roomId });

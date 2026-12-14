@@ -41,10 +41,10 @@ srv.listen(0, async () => {
   const card = async (grp, cat) => { if (!(await pg.isVisible(`#pb [data-cat="${cat}"]`))) await pg.click(`#pb [data-cg="${grp}"]`); await pg.waitForTimeout(200); return pg.$eval(`#pb [data-cat="${cat}"] em`, (e) => e.textContent.trim()).catch(() => ''); };
   const desk = await card('Kabinetas', 'desk'), ward = await card('Miegamasis', 'wardrobe'), rug = await card('Svetainė', 'rug');
   const num = (t) => +t.replace(/[^\d,]/g, '').replace(',', '.');
-  // kortelė rodo pigiausio dydžio kainą („nuo …“), numatytasis dydis – lentelės kaina
-  const want = await pg.evaluate(() => ['desk', 'wardrobe', 'rug'].map((id) => { const it = N.ITEMS[id], base = N.unitPrice(it.price, it.mult).t; const mn = it.sizes ? Math.min(...it.sizes.map((s) => (s.mult != null ? s.mult : 1))) : 1; return { id, base, card: Math.round(base * mn), from: !!it.sizes }; }));
+  // T37: kortelė rodo lentelės kainą numatytajam dydžiui (be „nuo …“ – pigiausio dydžio kaina buvo sugeneruota proporcingai, ne iš šaltinio)
+  const want = await pg.evaluate(() => ['desk', 'wardrobe', 'rug'].map((id) => { const it = N.ITEMS[id]; return { id, base: N.unitPrice(it.price, it.mult).t }; }));
   const got = [desk, ward, rug].map(num);
-  ok(want.every((w, i) => Math.abs(got[i] - w.card) <= 1) && want[0].base === 250 && want[1].base === 310 && want[2].base === 130, `katalogo kortelės: darbo stalas „${desk}“, spinta „${ward}“, kilimas „${rug}“ = lentelės kaina × pigiausio dydžio daugiklis; numatytasis dydis – ${want.map((w) => w.base).join(' / ')} T (lentelė: 250, 310/m, 130)`);
+  ok(want.every((w, i) => Math.abs(got[i] - w.base) <= 1) && ![desk, ward, rug].some((t) => /nuo/.test(t)) && want[0].base === 250 && want[1].base === 310 && want[2].base === 130, `katalogo kortelės: darbo stalas „${desk}“, spinta „${ward}“, kilimas „${rug}“ = lentelės kaina numatytajam dydžiui (lentelė: 250, 310/m, 130), be proporcingos „nuo“ kainos`);
   ok(!errs.length, 'konsolėje klaidų nėra' + (errs.length ? ': ' + errs[0] : ''));
   console.log(fails.length ? `BALDŲ KAINOS: ${fails.length} KLAIDOS` : 'BALDŲ KAINOS: OK');
   await b.close(); srv.close();

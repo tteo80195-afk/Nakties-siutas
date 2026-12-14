@@ -346,7 +346,7 @@
     };
     timer = setTimeout(step, 30);
   }
-  const fmtT = (v) => (N.fmtT ? N.fmtT(v) : r0(v) + ' T');
+  const fmtT = (v) => (N.fmtT ? N.fmtT(v) : r0(v) + ' €');
   const fmtD = (v) => (v == null ? '—' : Math.abs(v) < 1 ? tr('kaina nesikeičia') : (v > 0 ? '+' : '−') + fmtT(Math.abs(v)).replace(/^[−-]/, ''));
   const CSS = `.sp-cards{display:grid;grid-template-columns:1fr;gap:10px}.sp-card{border:1px solid var(--line,#e2e2e2);border-radius:10px;padding:8px;background:var(--card,#fff)}
 .sp-card.on{border-color:var(--acc,#2f6fde);box-shadow:0 0 0 1px var(--acc,#2f6fde) inset}.sp-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#eee}

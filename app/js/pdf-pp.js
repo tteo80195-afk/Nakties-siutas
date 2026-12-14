@@ -448,7 +448,7 @@
   const MAT = (id) => (id && N.MAT && N.MAT[id]) || null;
   const matTxt = (id) => { const m = MAT(id); return m ? m.name + (m.code ? ' (' + m.code + ')' : '') + (m.color ? ', ' + String(m.color).toUpperCase() : '') : '—'; };
   function grossVolume(p, A) {
-    // išorinis tūris: Σ aukšto bendrasis plotas su sienomis × (aukštis + perdanga) + ½ · užstatymas · (kraigas − karnizas)
+    // išorinis tūris: Σ aukšto statybinis plotas (N.Norms.areas, išorinis kontūras) × (aukštis + perdanga) + ½ · užstatymas · (kraigas − karnizas)
     let v = 0;
     A.levels.forEach((l) => { const L = N.getLevel(p, l.li); if (L && l.gross) v += l.gross * ((L.height || 280) + (L.slab || 30)) / 100; });
     const SR = N.Norms.siteReg(p), rt = N.ROOF_TYPES[p.roof.type] || {};

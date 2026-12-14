@@ -263,7 +263,7 @@
   function levelBlock(app) {
     const iss = run(app.p, app.level);
     if (!iss.length) return `<div><h2>Baldų patikra</h2><p class="mu">Susidūrimų, užstotų durų ir siaurų praėjimų nerasta (praėjimai ≥ ${PASS} cm, priėjimas prie baldų ≥ ${REACH} cm).</p></div>`;
-    const rows = iss.slice(0, 30).map((x) => `<button class="btn sm ghost fc-row" data-fc="${esc(x.id || '')}" data-fcr="${esc(x.room || '')}" title="Rodyti plane"><span class="mu">${ICON[x.kind] || ''}</span> ${esc(x.msg)}</button>`).join('');
+    const rows = iss.slice(0, 30).map((x) => `<button class="btn sm ghost fc-row" data-fc="${esc(x.id || '')}" data-fcr="${esc(x.room || '')}" title="Rodyti plane"><span class="mu fc-tag">${ICON[x.kind] || ''}</span><span class="fc-msg">${esc(x.msg)}</span></button>`).join('');
     return `<div><h2>Baldų patikra · ${iss.length}</h2><div class="fc-list">${rows}</div>${iss.length > 30 ? `<p class="mu">… ir dar ${iss.length - 30}</p>` : ''}<p class="mu">Praėjimai tarp durų ≥ ${PASS} cm (miegamuosiuose ir pagalbinėse ≥ ${REACH} cm), priėjimas prie baldų ≥ ${REACH} cm, durų varstymo zona laisva.</p></div>`;
   }
   function click(app, b) {

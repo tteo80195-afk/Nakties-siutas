@@ -5157,7 +5157,7 @@
     doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
     doc.text(lt('Inžinerinių sistemų kiekiai'), 14, 16);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(93, 101, 115);
-    doc.text(lt('Kiekiai suskaičiuoti iš plano. Kainos – tereriais (1 T = 1 € rinkos kainos).'), 14, 22);
+    doc.text(lt('Kiekiai suskaičiuoti iš plano. Kainos – eurais (rinkos kainos su PVM).'), 14, 22);
     let y = 32, tot = 0;
     const head = () => {
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(93, 101, 115);

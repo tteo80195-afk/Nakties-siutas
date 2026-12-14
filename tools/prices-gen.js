@@ -31,5 +31,6 @@ if (only) {
 } else head = `/* Sugeneruota iš kainų katalogo lentelės (rev ${rev}, ${rows.length} eilutės). Neredaguoti ranka: node tools/prices-gen.js. */`;
 const fx = (v) => (v == null ? null : Number.isInteger(v) ? v.toFixed(1) : String(v));
 const line = (r) => `{"id": ${JSON.stringify(r.id)}, "cat": ${JSON.stringify(r.cat)}, "name": ${JSON.stringify(r.name)}, "par": ${JSON.stringify(r.par)}, "u": ${JSON.stringify(r.u)}, "m": ${fx(r.m)}, "d": ${fx(r.d)}, "h": ${fx(r.h)}, "status": ${JSON.stringify(r.status)}}`;
-fs.writeFileSync(OUT, head + '\nwindow.SHEET_PRICES = [\n' + rows.map(line).join(',\n') + '\n];\n');
+const meta = `window.SHEET_PRICES_META = { rev: ${+rev || 0}, date: '${new Date().toISOString().slice(0, 10)}' }; // lentelės revizija ir importo data (kortelėse – kainos šaltinio data)\n`;
+fs.writeFileSync(OUT, head + '\nwindow.SHEET_PRICES = [\n' + rows.map(line).join(',\n') + '\n];\n' + meta);
 console.log('eilučių', rows.length, only ? '(atnaujinta ' + only.join(',') + ')' : '');

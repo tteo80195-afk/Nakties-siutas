@@ -127,7 +127,7 @@
     if (ground.length) {
       const fEl = [{ k: 'walls', li: g0, ext: true }, { k: 'walls', li: g0, bear: true }];
       if (fnd === 'PAM-01') add('found', 'PAM-01', +(per0 + bearIntLen(g0)).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)', b: B(`išorinių sienų perimetras ${nf(per0)} m + laikančios vidinės sienos (≥ 15 cm) ${nf(bearIntLen(g0))} m`, fEl) });
-      else if (fnd === 'PAM-02') add('found', 'PAM-02', +foot0.toFixed(1), { b: B(`pirmo aukšto užstatymo plotas (išorinis kontūras) ${nf(foot0)} m²`, [{ k: 'level', li: g0 }]) });
+      else if (fnd === 'PAM-02') add('found', 'PAM-02', +foot0.toFixed(1), { b: B(`pirmo aukšto plotas iki sienų ašių ${nf(foot0)} m²`, [{ k: 'level', li: g0 }]) });
       else add('found', 'PAM-03', Math.ceil((per0 + bearIntLen(g0)) / 2.2), { name: 'Poliniai pamatai (kas ~2,2 m)', b: B(`(išorinių sienų perimetras ${nf(per0)} m + laikančios vidinės ${nf(bearIntLen(g0))} m) ÷ 2,2 m, suapvalinta į viršų`, fEl) });
       // grindų ant grunto šiltinimas (be rūsio): ŠPP kainoje 30 cm, grindų pagrinde 15 cm
       const If = N.insulOf(p);
@@ -165,9 +165,9 @@
       add('shell', part, +ia.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.PARTITIONS[part] || 'Pertvaros') + ' – ' + N.levelName(i),
         b: B(`vidinių sienų ilgis ${nf(intLen(i))} m × aukštis ${nf(L.height / 100)} m = ${nf(intLen(i) * (L.height / 100))} m² − vidaus angos ${nf(openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
       geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; });
-      if (i > 0) add('shell', slab, +grossArea(i).toFixed(1), { sub: 'slab:' + i, level: i, name: (N.SLABS[slab] || 'Perdanga') + ' po ' + N.levelName(i).toLowerCase(), b: B(`${N.levelName(i)} – bendrasis plotas pagal išorinį kontūrą ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) });
+      if (i > 0) add('shell', slab, +grossArea(i).toFixed(1), { sub: 'slab:' + i, level: i, name: (N.SLABS[slab] || 'Perdanga') + ' po ' + N.levelName(i).toLowerCase(), b: B(`${N.levelName(i)} – plotas iki sienų ašių ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) });
     });
-    basements.forEach((i) => { if (ground.length && i === -1) add('found', slab, +grossArea(i).toFixed(1), { name: 'Perdanga virš rūsio', level: i, b: B(`rūsio bendrasis plotas ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) }); });
+    basements.forEach((i) => { if (ground.length && i === -1) add('found', slab, +grossArea(i).toFixed(1), { name: 'Perdanga virš rūsio', level: i, b: B(`rūsio plotas iki sienų ašių ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) }); });
     { const lo = []; ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lo.push({ k: 'opening', id: x.o.id }); }));
       add('shell', 'SIE-07', +lintels.toFixed(1), { b: B(`Σ (angos plotis + 0,5 m atramoms) per ${lo.length} išorines angas`, lo) }); }
 
@@ -553,7 +553,9 @@
     let netArea = heated;
     try { const A = N.Norms && N.Norms.areas && N.Norms.areas(p); if (A && A.naud > 0) netArea = A.naud; } catch (e) {}
     const est = lines.filter((l) => l.src !== 'sheet').reduce((s, l) => s + l.t, 0);
-    return { lines, total, totalM, totalD, hours, stages, gross: totalGross, net: netArea, heated, garage: garageArea, estShare: total ? est / total : 1 };
+    // T32: gross – statybinis plotas iš N.Norms.areas (vienas šaltinis); totalGross (iki sienų ašių) – tik kiekiams
+    const gross = N.Norms ? (N.Norms.cached || N.Norms).areas(p).gross : totalGross;
+    return { lines, total, totalM, totalD, hours, stages, gross, net: netArea, heated, garage: garageArea, estShare: total ? est / total : 1 };
   };
 
   function outdoorArea(p) {
@@ -568,10 +570,18 @@
     return ks;
   };
 
-  /* ---------- Tereriai ---------- */
+  /* ---------- Pinigai ir tereriai ----------
+     Savininko sprendimas (2026-12-14): sąmata, kainos ir visi dokumentai (PDF, XLSX, pasiūlymai) – eurais (N.fmtMoney);
+     tereriai (T) – tik žaidimo balansui: piniginė ir mokėjimai statybų žaidime (N.fmtTer).
+     N.fmtT – istorinis vardas, kurį naudoja daug modulių: dabar tai N.fmtMoney (€). Piniginei – N.fmtTer. */
   N.TER = { start: 1000000, per10eur: 1000000 };
-  N.fmtT = (v) => Math.round(v).toLocaleString(N.LOCALE).replace(/ /g, ' ') + ' T';
-  N.fmtE = (v) => Math.round(v).toLocaleString(N.LOCALE).replace(/ /g, ' ') + ' €';
+  const grp = (v) => Math.round(v).toLocaleString(N.LOCALE).replace(/ /g, ' ');
+  N.fmtMoney = (v) => grp(v) + ' €';
+  N.fmtTer = (v) => grp(v) + ' T';
+  N.fmtT = N.fmtMoney;
+  N.fmtE = N.fmtMoney;
+  /** T41: viena trukmės apvalinimo taisyklė – mėnesiai visada su 1 skaitmeniu po kablelio („14,0 mėn.“, ne „14 mėn.“). */
+  N.fmtMonths = (m) => Math.max(0.5, Math.round(m * 10) / 10).toLocaleString(N.LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   N.fmtN = (v, d = 1) => Number(v).toLocaleString(N.LOCALE, { maximumFractionDigits: d }).replace(/ /g, ' ');
   /** Lietuviška daiktavardžio forma po skaičiaus: 1, 21, 31… – one; 2–9, 22–29… – few; 0, 10–20, 30… – many. */
   N.plural = N.plural || ((n, one, few, many) => { n = Math.abs(Math.round(n)); return n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && (n % 100 < 10 || n % 100 >= 20) ? few : many; });

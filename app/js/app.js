@@ -437,8 +437,15 @@
     },
     addWall(a, b, kind) {
       if (this.locked) return this.lockedToast();
+      // T40: pertvara – tik namo viduje (kieme 2,8 m sienos nestatome)
+      const out = N.partitionOutside ? N.partitionOutside(this.p, { level: this.level, a, b, kind }) : 0;
+      if (out > 5) { this.toast(this.outsideMsg(out)); return false; }
       this.p.walls.push({ id: N.uid('w'), level: this.level, a, b, t: this.wallT, kind });
       this.commit();
+    },
+    /** T40: pranešimas, kai pertvara būtų už namo ribų. */
+    outsideMsg(out) {
+      return N.t('Pertvara už namo ribų nestatoma: {m} m jos būtų už išorinių sienų (kieme). Pertvaras brėžkite namo viduje; lauke – tvora ar terasa (Išorė ir aplinka).', { m: N.fmtN(out / 100, 1) });
     },
     addOpening(kind, c, wall) {
       if (this.locked) return this.lockedToast();
@@ -598,7 +605,12 @@
         this.p.rooms.push(o);
         c.items.forEach((it) => { const q = N.clone(it); q.id = N.uid('i'); q.level = this.level; q.x += off; q.y += off; this.p.items.push(q); });
       } else if (c.kind === 'item') { o.x += off || 0; o.y += off || 0; this.p.items.push(o); }
-      else if (c.kind === 'fwall') { o.a = [o.a[0] + off, o.a[1] + off]; o.b = [o.b[0] + off, o.b[1] + off]; this.p.walls.push(o); }
+      else if (c.kind === 'fwall') {
+        o.a = [o.a[0] + off, o.a[1] + off]; o.b = [o.b[0] + off, o.b[1] + off];
+        const out = N.partitionOutside ? N.partitionOutside(this.p, o) : 0; // T40
+        if (out > 5) { this.toast(this.outsideMsg(out)); return; }
+        this.p.walls.push(o);
+      }
       this.commit();
       this.select({ kind: c.kind, id: o.id });
     },
@@ -702,12 +714,12 @@
       const isGar = (r) => !!(N.ROOM_TYPES[r.type] || {}).garage;
       const net = N.Norms ? N.Norms.levelArea(p, this.level).naud : rooms.filter((r) => !isGar(r)).reduce((s, r) => s + N.roomNetArea(p, r), 0);
       const gar = rooms.filter(isGar).reduce((s, r) => s + N.roomNetArea(p, r), 0);
-      const gross = rooms.reduce((s, r) => s + N.roomArea(r), 0);
+      const gross = N.Norms ? N.Norms.levelArea(p, this.level).gross : rooms.reduce((s, r) => s + N.roomArea(r), 0); // T32: statybinis plotas – iš N.Norms.areas
       const est = this.est();
       let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi"><div class="hi"><b>${f1(net)} m²</b><span>naudingasis plotas</span></div>${gar > 0.05 ? `<div><b>${f1(gar)} m²</b><span>garažas (negyvenamoji)</span></div>` : ''}<div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
       h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="200" max="450" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
       if (N.Attic) h += N.Attic.ui.levelBlock(this, L); // pastogė: pusaukštė sienelė, nuožulnios lubos
-      h += `<p class="mu">Bendras plotas su sienomis ~${f1(gross)} m². Viso namo naudingasis plotas ${f1(est.net)} m²${est.garage > 0.05 ? ` (be garažo ${f1(est.garage)} m²)` : ''}.</p></div>`;
+      h += `<p class="mu">Aukšto statybinis plotas (pagal išorinį sienų kontūrą) ${f1(gross)} m². Viso namo naudingasis plotas ${f1(est.net)} m²${est.garage > 0.05 ? ` (be garažo ${f1(est.garage)} m²)` : ''}.</p></div>`;
       if (rooms.length) {
         h += `<div><h2>Patalpos</h2><div class="list">` + rooms.map((r) => `<button data-selroom="${r.id}"><b style="font-weight:500">${esc(r.name)}</b><span>${f1(N.roomNetArea(p, r))} m²</span></button>`).join('') + '</div></div>';
       }
@@ -933,8 +945,10 @@
       const p = this.p;
       const max = Math.max(1, ...e.stages.map((s) => s.cost));
       const days = e.stages.reduce((s, x) => s + x.days, 0);
-      let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtT(e.total)}</b></div><p class="mu">Rinkos kaina: 1 T = 1 €. ${N.fmtT(e.total / Math.max(1, e.net))} už naudingojo ploto m²${e.garage > 0.05 ? ` (garažas ${f1(e.garage)} m² – į plotą neįskaičiuotas, jo kaina – sąmatoje)` : ''}.</p></div>`;
-      h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingasis plotas</span></div><div title="Plotas su sienomis ~${f1(e.gross)} m²"><b>${f1(N.Norms ? N.Norms.areas(p).bend : e.gross)} m²</b><span>bendrasis plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div>${(N.durationKPI && N.durationKPI(this)) || `<div><b>${days} d. d.</b><span>statybos trukmė</span></div>`}<div><b>${Math.round(e.hours).toLocaleString(N.LOCALE)} val.</b><span>darbo valandų</span></div></div>`;
+      // T33: vienas kainos šaltinis – bazinė kaina (sąmata) + pavadinti priedai = statybos kaina (price-summary.js)
+      const PS = N.Price ? N.Price.summary(p) : null;
+      let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtMoney(PS ? PS.total : e.total)}</b></div>${PS ? N.Price.html(PS, { unc: false }) : ''}<p class="mu">Kainos su PVM, eurais. Bazinė kaina – ${N.fmtMoney(e.total / Math.max(1, e.net))} už naudingojo ploto m²${e.garage > 0.05 ? ` (garažas ${f1(e.garage)} m² – į plotą neįskaičiuotas, jo kaina – sąmatoje)` : ''}.</p></div>`;
+      h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingasis plotas</span></div><div title="Statybinis plotas (pagal išorinį sienų kontūrą) ${f1(e.gross)} m²"><b>${f1(N.Norms ? N.Norms.areas(p).bend : e.gross)} m²</b><span>bendrasis plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div>${(N.durationKPI && N.durationKPI(this)) || `<div><b>${days} d. d.</b><span>statybos trukmė</span></div>`}<div><b>${Math.round(e.hours).toLocaleString(N.LOCALE)} val.</b><span>darbo valandų</span></div></div>`;
       if (N.PriceUnc) h += N.PriceUnc.costHTML(this, e); // GRK-06: patikrintų kainų dalis, intervalas, rezervas
       if (e.estShare > 0.02) h += `<div class="note">${Math.round(e.estShare * 100)} % sumos – preliminarios kainos. Kainų katalogas pildomas ir sąmata atsinaujins.</div>`;
       if (N.Pro) h += N.Pro.costBlock(this, e);
@@ -950,8 +964,8 @@
         }
         return r;
       }).join('') + '</div>';
-      const can = this.wallet.balance >= e.total;
-      h += `<div><h2>Statyba</h2><p class="mu">Jūsų tererių: <b>${N.fmtT(this.wallet.balance)}</b>. ${can ? 'Užtenka visam namui.' : 'Visam namui neužtenka: trūksta ' + N.fmtT(e.total - this.wallet.balance) + '.'}</p>
+      const need = PS ? PS.total : e.total, can = this.wallet.balance >= need;
+      h += `<div><h2>Statyba</h2><p class="mu">Jūsų tererių: <b>${N.fmtTer(this.wallet.balance)}</b>. ${can ? 'Užtenka visam namui.' : 'Visam namui neužtenka: trūksta ' + N.fmtTer(need - this.wallet.balance) + '.'}</p>
         <div class="row"><button class="btn acc w" data-act="gobuild">Pradėti statybas</button><button class="btn w" data-act="pdf">Atsisiųsti PDF</button></div>
         <div class="row"><button class="btn w" data-act="drawings">Brėžiniai: fasadai, pjūviai, DXF</button></div>
         <div class="row"><button class="btn w" data-act="bom">Medžiagų kiekiai</button><button class="btn w" data-act="xlsx">Sąmata Excel</button></div></div>`;
@@ -977,7 +991,7 @@
           return `<button class="btn sm${(this.simMon || 0) === k ? ' pri' : ''}" data-simmon="${k}">${lab}</button>`;
         }).join('');
         return `<div><h2>Statybų simuliacija</h2><h3>Pastatykite savo namą</h3><p class="mu">Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.</p></div>
-          <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${((end - start) / 864e5 / 30.4).toLocaleString(N.LOCALE, { maximumFractionDigits: 1 })} mėn. kalendoriuje</span></div><div><b>${N.fmtT(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
+          <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${N.fmtMonths((end - start) / 864e5 / 30.44)} mėn. kalendoriuje</span></div><div><b>${N.fmtTer(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
           <div class="f"><span>Statybų pradžia</span><div class="chips">${chips}</div></div>
           <p class="mu">Pradžia ${fmt(start)} → pabaiga apie ${fmt(end)}.</p>
           ${wint.length ? `<div class="warn">Žiema: ${wint.map((s) => esc(s.name.toLowerCase())).join(', ')} – lėčiau (×1,4)${wint.some((s) => s.extra) ? `, šildymas ir priedai betonui +${N.fmtT(wint.reduce((a, s) => a + s.extra, 0))}` : ''}. Pradėkite kovą–gegužę, kad dėžė būtų uždaryta iki šalnų.</div>` : ''}
@@ -989,7 +1003,7 @@
       }
       const st = this.simInfo();
       const date = N.Schedule.wdDate(sim.startDate, sim.day);
-      let h = `<div><h2>${sim.status === 'done' ? 'Namas pastatytas' : 'Statybos vyksta'}</h2><div class="clock">${Math.floor(sim.day)} diena</div><p class="mu simdate">${date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' })} · išleista ${N.fmtT(sim.spent)}</p></div>`;
+      let h = `<div><h2>${sim.status === 'done' ? 'Namas pastatytas' : 'Statybos vyksta'}</h2><div class="clock">${Math.floor(sim.day)} diena</div><p class="mu simdate">${date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' })} · išleista ${N.fmtTer(sim.spent)}</p></div>`;
       if (sim.status !== 'done') {
         h += `<div class="row"><button class="btn ${sim.status === 'running' ? '' : 'acc'}" data-act="simtoggle">${sim.status === 'running' ? 'Pauzė' : 'Tęsti'}</button>${[1, 5, 20].map((s) => `<button class="btn sm${sim.speed === s ? ' pri' : ''}" data-simspeed="${s}">×${s}</button>`).join('')}</div>`;
         if (sim.blocked) h += `<div class="warn">Trūksta tererių etapui „${esc(sim.blocked)}“. Papildykite piniginę.</div>`;
@@ -999,9 +1013,9 @@
       h += `<div class="tl">${st.stages.map((s, i) => {
         const cls = i < st.idx || sim.status === 'done' ? 'done' : i === st.idx ? 'cur' : '';
         const pr = i === st.idx && sim.status !== 'done' ? Math.round(st.prog * 100) : i < st.idx ? 100 : 0;
-        return `<div class="st ${cls}" style="--p:${pr}"><span class="d"></span><span>${esc(s.name)}${s.winter ? ' <i class="wn" title="Žiema – lėčiau">❄</i>' : ''}</span><em>${s.days} d. · ${N.fmtT(s.cost)}</em>${cls === 'cur' ? `<span class="pg"><b style="width:${pr}%"></b></span>` : ''}</div>`;
+        return `<div class="st ${cls}" style="--p:${pr}"><span class="d"></span><span>${esc(s.name)}${s.winter ? ' <i class="wn" title="Žiema – lėčiau">❄</i>' : ''}</span><em>${s.days} d. · ${N.fmtTer(s.cost)}</em>${cls === 'cur' ? `<span class="pg"><b style="width:${pr}%"></b></span>` : ''}</div>`;
       }).join('')}</div>`;
-      if (sim.log && sim.log.length) h += `<h3>Statybų žurnalas</h3><div class="slog">${sim.log.slice().reverse().map((l) => `<div><b>${((d) => N.Schedule.MONTHS[d.getMonth()] + ' ' + d.getDate())(N.Schedule.wdDate(sim.startDate, l.day))}</b> ${esc(l.text)}${l.addDays ? ` <em>+${l.addDays} d.</em>` : ''}${l.addCost ? ` <em class="${l.addCost > 0 ? 'neg' : 'pos'}">${l.addCost > 0 ? '+' : '−'}${N.fmtT(Math.abs(l.addCost))}</em>` : ''}</div>`).join('')}</div>`;
+      if (sim.log && sim.log.length) h += `<h3>Statybų žurnalas</h3><div class="slog">${sim.log.slice().reverse().map((l) => `<div><b>${((d) => N.Schedule.MONTHS[d.getMonth()] + ' ' + d.getDate())(N.Schedule.wdDate(sim.startDate, l.day))}</b> ${esc(l.text)}${l.addDays ? ` <em>+${l.addDays} d.</em>` : ''}${l.addCost ? ` <em class="${l.addCost > 0 ? 'neg' : 'pos'}">${l.addCost > 0 ? '+' : '−'}${N.fmtTer(Math.abs(l.addCost))}</em>` : ''}</div>`).join('')}</div>`;
       if (sim.startDate && sim.stages) h += `<h3>Grafikas</h3><div class="ganttw">${N.Schedule.gantt(sim, sim.day)}</div>`;
       h += `<div class="row"><button class="btn danger sm" data-act="simreset">${sim.status === 'done' ? 'Statyti iš naujo' : 'Atšaukti statybas'}</button></div>`;
       return h;
@@ -1086,7 +1100,7 @@
         }
         (sim.log = sim.log || []).push({ day: ev.day, text: ev.text, addDays: ev.addDays, addCost: ev.addCost });
         this._simSig = null;
-        this.toast(ev.text + (ev.addDays ? ' (+' + ev.addDays + ' d.)' : '') + (ev.addCost ? ' (' + (ev.addCost > 0 ? '+' : '−') + N.fmtT(Math.abs(ev.addCost)) + ')' : ''));
+        this.toast(ev.text + (ev.addDays ? ' (+' + ev.addDays + ' d.)' : '') + (ev.addCost ? ' (' + (ev.addCost > 0 ? '+' : '−') + N.fmtTer(Math.abs(ev.addCost)) + ')' : ''));
       }
     },
     // Atnaujina tik kintančias reikšmes, kad mygtukai nebūtų perpiešiami po pele.
@@ -1102,7 +1116,7 @@
       const d = root.querySelector('.simdate');
       const gw = root.querySelector('.ganttw');
       if (gw && Math.floor(sim.day) !== this._gDay) { this._gDay = Math.floor(sim.day); gw.innerHTML = N.Schedule.gantt(sim, sim.day); }
-      if (d) d.textContent = date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' }) + ' · išleista ' + N.fmtT(sim.spent);
+      if (d) d.textContent = date.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' }) + ' · išleista ' + N.fmtTer(sim.spent);
       const pr = Math.round(st.prog * 100);
       const cur = root.querySelector('.tl .st.cur');
       if (cur) { cur.style.setProperty('--p', pr); const b = cur.querySelector('.pg b'); if (b) b.style.width = pr + '%'; }
@@ -1174,10 +1188,10 @@
     },
 
     /* ---------- Piniginė ---------- */
-    renderWallet() { $('#bal').textContent = N.fmtT(this.wallet.balance); },
+    renderWallet() { $('#bal').textContent = N.fmtTer(this.wallet.balance); },
     walletDialog() {
-      this.dialog(`<h2>Tereriai</h2><p>Jūsų piniginėje: <b>${N.fmtT(this.wallet.balance)}</b>. Išleista statyboms: ${N.fmtT(this.wallet.spent || 0)}.</p>
-        <p class="mu">Tereriai – programos valiuta. 1 tereris atitinka 1 € rinkos kainos, todėl iš karto matote tikrą namo ir darbų kainą. 1 000 000 tererių kainuos 10 €.</p>
+      this.dialog(`<h2>Tereriai</h2><p>Jūsų piniginėje: <b>${N.fmtTer(this.wallet.balance)}</b>. Išleista statyboms: ${N.fmtTer(this.wallet.spent || 0)}.</p>
+        <p class="mu">Tereriai – statybų žaidimo valiuta: jais mokama už etapus statybų simuliacijoje (1 T atitinka 1 €). Sąmata, kainos ir dokumentai rodomi eurais. 1 000 000 tererių kainuos 10 €.</p>
         <div class="note">Tererių pirkimas veiks, kai konfigūratorius persikels į savo svetainę. Kol kas kiekvienas pradeda su 1 000 000 T.</div>
         <div class="row"><button class="btn pri" value="ok" disabled>Pirkti 1 000 000 T už 10 €</button><button class="btn" value="ok">Uždaryti</button></div>`);
     },

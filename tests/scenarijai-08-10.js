@@ -457,7 +457,7 @@ function writeReport() {
     ...B.guesses.map(([n, g]) => { const want = { 'Svetainė': 'living', 'Virtuvė': 'kitchen', 'Miegamasis': 'bedroom', 'WC': 'wc', 'Prieškambaris': 'hall' }[n.split(' ')[0]]; return `| ${n} | ${g ? g.type + ' („' + g.name + '“)' : '–'} | ${want}${g && g.type === want ? ' ✓' : ' – pataisyta skydelyje'} |`; }), '',
     '| Patikra | Būsena | Duomenys |', '|---|---|---|',
     ...B.checks.map((c) => `| ${esc(c.name)} | ${c.ok ? 'OK' : '**NEPAVYKO**'} | ${esc(c.info)} |`), '',
-    `Sąmata: ${Math.round(B.est.total).toLocaleString('lt')} T, naudingasis plotas ${B.est.net.toFixed(1)} m², bendras ${B.est.gross.toFixed(1)} m² → **${Math.round(B.est.perM2).toLocaleString('lt')} T/m²**; po A++ patobulinimų ${Math.round(B.est2.perM2).toLocaleString('lt')} T/m². Stogas: ${B.est.roof}, ${Math.round(B.est.roofCost).toLocaleString('lt')} T.`,
+    `Sąmata: ${Math.round(B.est.total).toLocaleString('lt')} T, naudingasis plotas ${B.est.net.toFixed(1)} m², statybinis ${B.est.gross.toFixed(1)} m² → **${Math.round(B.est.perM2).toLocaleString('lt')} T/m²**; po A++ patobulinimų ${Math.round(B.est2.perM2).toLocaleString('lt')} T/m². Stogas: ${B.est.roof}, ${Math.round(B.est.roofCost).toLocaleString('lt')} T.`,
     `Energinė klasė: ${B.energy[0].cls} → ${B.energy[1].cls} (${B.applied.join('; ') || '—'}).`, '',
     'Galutiniai normų pranešimai (įspėjimai ir patarimai):', '', ...(B.msgs.length ? B.msgs.map((m) => '- ' + esc(m)) : ['- nėra']), '',
     'UI dengimosi patikra (plūduriuojančios kortelės, plano sluoksnis, 3D, skydelis, pranešimas, skydelio mygtukai, horizontalus slinkimas):', '',

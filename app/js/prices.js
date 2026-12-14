@@ -28,6 +28,12 @@
     'SIE-05': E(22, 20, 0.7, 'm²', 'Vidinės pertvaros – GK'),
     'SIE-06': E(18, 20, 0.8, 'm²', 'Vidinės sienos – mūrinės'),
     'SIE-07': E(25, 10, 0.3, 'm', 'Sąramos'),
+    // T34 sijos ir kolonos (tarpatramio pasiūlymai, tarpatramis.js): kainų lentelėje eilučių nėra – įvertinimas, TODO-patikrinti.
+    // SIJ-01 – už 1 m HEB 200 (61,3 kg/m × ~2,4 €/kg su gamyba ir gruntu + montavimas); kitiems profiliams daugiklis = kg/m ÷ 61,3.
+    'SIJ-01': E(150, 45, 1.0, 'm', 'Plieninė sija (HEB) su atramomis ir montavimu'), // įvertinimas – TODO-patikrinti
+    // SIJ-02 – už 1 m GL24h 140×360 (0,0504 m³/m × ~950 €/m³ + montavimas); kitiems – daugiklis pagal tūrį.
+    'SIJ-02': E(50, 22, 0.5, 'm', 'Klijuotos medienos sija GL24h su montavimu'), // įvertinimas – TODO-patikrinti
+    'KOL-01': E(380, 260, 8, 'vnt', 'Plieninė kolona su padu ir padiniu pamatu'), // įvertinimas – TODO-patikrinti
     'PER-01': E(55, 25, 0.8, 'm²', 'Gelžbetoninė perdanga'),
     'PER-02': E(45, 25, 1.0, 'm²', 'Medinė perdanga'),
     'LAI-01': E(3500, 900, 24, 'kompl.', 'Mediniai laiptai'),

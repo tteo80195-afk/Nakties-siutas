@@ -220,7 +220,7 @@
       const p = this.app.p;
       const [kind, arg] = this.sheetArgs();
       let r;
-      try { r = N.Drawings.sheetSVG(p, kind, arg, { color: kind === 'elev' && this.color }); } catch (e) { console.error(e); document.getElementById('drw-sheet').innerHTML = '<p class="mu">Brėžinio sudaryti nepavyko.</p>'; return; }
+      try { r = N.Drawings.sheetSVG(p, kind, arg, { color: kind === 'elev' && this.color, hi: true }); } catch (e) { console.error(e); document.getElementById('drw-sheet').innerHTML = '<p class="mu">Brėžinio sudaryti nepavyko.</p>'; return; }
       this.cur = { kind, arg, r };
       const box = document.getElementById('drw-sheet');
       box.innerHTML = `<img id="drw-img" alt="${esc(r.title)}" src="${uri(r.svg)}" draggable="false">`;

@@ -87,6 +87,7 @@
     const est = N.estimate(p);
     const Pro = N.Pro && N.Pro.on ? N.Pro : null;
     const mk = Pro ? (+Pro.s.markup || 0) / 100 : 0;
+    const PSc = Pro && N.Price ? N.Price.summary(p, { est, cp: (v) => Pro.client(v) }) : null;
     const stageName = (s) => ((N.STAGES || []).find((x) => x.key === s) || {}).name || (N.GROUP_NAMES && N.GROUP_NAMES[s]) || s;
     const src = (l) => { const st = N.PriceUnc ? N.PriceUnc.status(l) : null; return st === 'checked' ? 'rinkos kaina – patikrinta' : st === 'sheet' ? 'rinkos kaina – reikia patikrinti' : l.src === 'sheet' ? 'rinkos kaina' : l.src === 'own' ? 'savas įkainis' : 'įvertinimas'; };
 
@@ -111,10 +112,10 @@
       [{ v: p.name || 'Mano namas', s: 5 }],
       ['Data', new Date().toLocaleDateString(N.LOCALE)],
       ['Naudingasis plotas, m²', { v: est.net, s: 4 }],
-      ['Plotas su sienomis, m²', { v: est.gross, s: 4 }],
+      ['Statybinis plotas (pagal išorinį sienų kontūrą), m²', { v: est.gross, s: 4 }],
       ['Statybų kaina (savikaina), €', { f: totalRef, v: est.total, s: 3 }],
       ['Kaina už m² naudingo ploto, €', { f: `B5/B3`, s: 2 }],
-      ['Kainos su PVM; 1 T (tereris) = 1 €.'],
+      ['Kainos su PVM, eurais.'],
     ];
     if (Pro) {
       R.push(['Antkainis', { v: mk, s: 7 }]);
@@ -124,6 +125,15 @@
       if (c.name) R.push(['Užsakovas', c.name + (c.contact ? ', ' + c.contact : '')]);
       if (c.address) R.push(['Statybos vieta', c.address]);
       R.push(['Pasiūlymas galioja, d.', Pro.s.validity]);
+    }
+    // T33: vienas kainos šaltinis – bazinė kaina + pavadinti priedai = statybos kaina; P50 / P90 (price-summary.js)
+    const PS = N.Price ? N.Price.summary(p, { est }) : null;
+    if (PS) {
+      R.push([]);
+      R.push([{ v: N.Price.eqText(PS), s: 6 }]);
+      N.Price.xlsxRows(PS).forEach(([a, v], i, arr) => R.push([a, { v, s: /^Statybos kaina/.test(a) ? 3 : 2 }]));
+      if (PSc) R.push(['Statybos kaina užsakovui (su antkainiu), €', { v: PSc.total, s: 3 }]);
+      if (PS.unc) R.push([N.Price.uncText(PS) + '.']);
     }
     R.push([]);
     R.push([{ v: 'Etapas', s: 1 }, { v: 'Suma, €', s: 1 }, { v: 'Dalis', s: 1 }]);
@@ -151,7 +161,7 @@
       const A = N.App && N.App.p === p ? N.App : null;
       const t0 = A && A.simStartDate ? A.simStartDate() : new Date(new Date().setHours(0, 0, 0, 0)).getTime();
       const o = A && A.simOpts ? A.simOpts() : { mit: {}, screedCm: null };
-      const ctx = S2.prepare(p, est, { mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm });
+      const ctx = S2.prepare(p, est, { mit: o.mit, screedCm: o.screedCm == null ? undefined : o.screedCm, order: o.order || undefined }); // tas pats grafikas kaip „Statybos“ skiltyje
       const plan = S2.simulate(p, est, t0, { ctx, events: false });
       const mc = S2.monteCarlo(ctx, t0, 500, 1 + (Math.floor(t0 / 864e5) % 9973), { stages: true });
       const d = (ms) => new Date(ms).toLocaleDateString(N.LOCALE);
@@ -160,11 +170,11 @@
       E.push(['Nr.', 'Kodas', 'Etapas', 'Pradžia (P50)', 'Pabaiga (P50)', 'Pabaiga (P90)', 'Trukmė, d. d. (P50)', 'Suma, €'].map((v) => ({ v, s: 1 })));
       mc.stages.slice().sort((a, b) => a.start50 - b.start50).forEach((s, i) => E.push([i + 1, s.id, s.name, d(s.start50Date), d(s.finish50Date), d(s.finish90Date), { v: s.wd50, s: 4 }, { v: Math.round(cost[s.id] || 0), s: 2 }]));
       const n = E.length;
-      E.push(['', '', { v: 'Iš viso', s: 6 }, '', d(mc.p50.date), d(mc.p90.date), '', { f: `SUM(H2:H${n})`, s: 3 }]);
+      E.push(['', '', { v: 'Statybos kaina (bazinė + priedai)', s: 6 }, '', d(mc.p50.date), d(mc.p90.date), '', { f: `SUM(H2:H${n})`, v: plan.stages.reduce((a, s) => a + s.cost, 0), s: 3 }]);
       E.push([]);
       E.push(['', '', `Pradžia ${d(t0)}. ${ctx.system === 'frame' ? 'Karkasinis' : 'Mūrinis'} namas, ${Math.round(ctx.area)} m². Monte Karlo: ${mc.n} scenarijų (PERT trukmės, oras ±3 °C, rizikos R1–R12).`]);
       { const fc = N.buildForecast && N.buildForecast(p, est); if (fc) E.push(['', '', 'Statybos trukmė ' + N.durText(fc, true) + '.']); }
-      E.push(['', '', `Visa kaina: P50 ${Math.round(mc.p50.cost)} €, P90 ${Math.round(mc.p90.cost)} € (sąmata + sertifikatai, priemonės, žiemos darbai, kainų kilimas, rizikos).`]);
+      if (PS) { E.push(['', '', N.Price.eqText(PS) + '.']); if (PS.p50 != null) E.push(['', '', N.Price.rangeText(PS) + ' (statybos kaina + rizikos R1–R12).']); }
       const on = N.SCHEDULE_DATA.mitigations.filter((m) => ctx.mit[m.id]).map((m) => m.name_i18n_key.toLowerCase());
       E.push(['', '', 'Pasirinktos priemonės: ' + (on.join(', ') || 'nėra') + `. Lyginamasis sluoksnis: ${ctx.screedCm ? ctx.screedCm + ' cm' : 'nėra'}.`]);
       E.push(['', '', 'Suma – deterministinio grafiko etapo kaina; datos – kiekvieno etapo P50 / P90 per visus scenarijus. Dalis skaičių – prielaidos, tikslinamos (data/schedule/lt-vienbutis.json).']);

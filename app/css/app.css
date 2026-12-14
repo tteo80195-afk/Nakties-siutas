@@ -483,7 +483,8 @@ table.ovt input{width:88px;padding:4px 6px}
 .anotes{margin:8px 0 0;padding-left:18px;font-size:11.5px;color:var(--mut);line-height:1.4}
 .note.warn{background:#fdecea;color:#8a1c1c}
 .fc-list{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto}
-.fc-row{justify-content:flex-start;text-align:left;white-space:normal;height:auto;padding:6px 8px;line-height:1.3}
+.fc-row{justify-content:flex-start;align-items:flex-start;text-align:left;white-space:normal;height:auto;padding:6px 8px;line-height:1.3}
+.fc-row>.fc-tag{flex:0 0 auto;white-space:nowrap}.fc-row>.fc-msg{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}/* T38: žyma nesitraukia, tekstas laužomas eilutės viduje */
 /* 3D redagavimas: dažymo paletė, vilkimo patarimas, katalogo vilkimas */
 .v3pal{position:absolute;left:8px;top:52px;z-index:3;width:260px;max-height:calc(100% - 64px);display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--card);border-radius:12px;box-shadow:0 6px 24px var(--shadow)}
 .v3pal[hidden]{display:none}
@@ -510,6 +511,14 @@ body.v3-dragging,body.v3-dragging *{cursor:copy!important;user-select:none}
 .kat-b.todo{background:#fbeccd;color:#8a5a00}
 .kat-info .kat-b{position:static;font-size:10px;margin-right:4px}
 .kat-info p{margin:2px 0}
+/* T37: katalogo kortelės šaltinis, data, nuoroda; parametriniai baldai ir dydžiai (apytikslė kaina) */
+.kat-b.gen{background:#ecebe8;color:#5c5a55}
+.kat-b.approx{background:#fbeccd;color:#8a5a00}
+.cu-src{display:block;font-size:9.5px;line-height:1.25;color:var(--mut);max-width:100%;overflow-wrap:anywhere}
+.cu-src.real{color:#24683a}.cu-src.none{font-style:italic}
+.cu-src a,.cu-src .nw{white-space:nowrap}.cu-src a{color:inherit;text-decoration:underline}
+.cu-approx{font-style:normal;font-size:9px;line-height:12px;color:#8a5a00;background:#fbeccd;border-radius:6px;padding:0 4px}
+.cu-srcblk .cu-src{display:inline;font-size:11px}
 /* Katalogo kortelės tempimas lietimu: ilgas paspaudimas pakelia kortelę */
 .ci[data-cat]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ci.v3-lifted{transform:scale(.94);box-shadow:0 0 0 2px var(--acc,#ff6a2b)}
@@ -564,3 +573,8 @@ details.sreg>summary{cursor:pointer;list-style-position:inside}details.sreg labe
 .punc{background:var(--soft,#f4f6fb);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}
 .punc p{margin:0 0 4px}.punc-r{display:flex;justify-content:space-between;gap:8px}.punc-r span{color:var(--mut)}.punc u{text-decoration:none;font-weight:700}
 .punc small{display:block;color:var(--mut);font-size:11.5px;margin-top:4px}
+/* T33: vienas kainos šaltinis (price-summary.js) */
+.price1{background:var(--soft,#f4f6fb);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}.price1 h3{margin:0 0 4px}
+.price1 .pr-eq{margin:0 0 6px;font-weight:600}.price1 .pr-l>div{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
+.price1 .pr-a span{color:var(--mut)}.price1 .pr-t{border-top:1px solid var(--line,#dde1e6);margin-top:3px;padding-top:3px!important;font-weight:700}
+.price1 .pr-r,.price1 .pr-u{margin:5px 0 0;font-size:12px}

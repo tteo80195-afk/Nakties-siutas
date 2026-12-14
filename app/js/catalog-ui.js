@@ -4,13 +4,22 @@
   const N = (window.N = window.N || {});
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const RECENT_KEY = 'nk-recent-items';
-  const PRICE_F = [['', 'Visos kainos'], ['0-300', 'iki 300 T'], ['300-1000', '300–1000 T'], ['1000-3000', '1–3 tūkst. T'], ['3000-', 'virš 3 tūkst. T']];
+  const PRICE_F = [['', 'Visos kainos'], ['0-300', 'iki 300 €'], ['300-1000', '300–1000 €'], ['1000-3000', '1–3 tūkst. €'], ['3000-', 'virš 3 tūkst. €']];
   const WIDTH_F = [['', 'Bet koks plotis'], ['0-60', 'iki 60 cm'], ['60-120', '60–120 cm'], ['120-200', '120–200 cm'], ['200-', 'virš 2 m']];
   const inRange = (v, r) => { if (!r) return true; const [a, b] = r.split('-'); return v >= (+a || 0) && (b === '' || b == null || v <= +b); };
 
   const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter((k) => N.ITEMS[k]); } catch (e) { return []; } };
   const pushRecent = (k) => { try { const r = [k, ...recent().filter((x) => x !== k)].slice(0, 10); localStorage.setItem(RECENT_KEY, JSON.stringify(r)); } catch (e) {} };
   const itemPrice = (it) => (it.price ? N.unitPrice(it.price, it.mult).t : 0);
+  /** T37: kortelės šaltinio eilutė – parduotuvė / kainų lentelė, data ir nuoroda (jei duomenyse yra) arba „šaltinio nėra“. */
+  const srcHTML = (S) => {
+    if (!S) return '';
+    const L = S.links && S.links[0];
+    const txt = S.date && S.label ? `${esc(S.label)} · <span class="nw">${esc(S.date)}</span>` : esc(S.text);
+    return `<span class="cu-src ${S.real ? 'real' : S.kind === 'sheet' ? 'sheet' : 'none'}">${txt}${L ? ` <a href="${esc(L.url)}" target="_blank" rel="noopener noreferrer" data-ext="1" title="${esc('Ieškoti: ' + L.label)}">${esc(L.label === S.label ? 'nuoroda' : L.label)} ↗</a>` : ''}</span>`;
+  };
+  const KIND_TAG = { product: ['ok', 'tikra prekė'], variant: ['ok', 'tikra prekė'], generic: ['gen', 'parametrinis'], option: ['gen', 'parametrinis'], size: ['approx', 'parametrinis dydis'] };
+  const KIND_RANK = { product: 0, variant: 0, generic: 1, option: 1, size: 2 };
 
   // Stiliaus kainos skirtumai skaičiuojami vieną kartą projekto versijai.
   let deltaCache = { rev: null, id: null, v: {} };
@@ -96,40 +105,49 @@
       if (mode !== 'stairs') {
         h += `<div class="cu-flt"><select data-cuf="price" aria-label="Kaina">${PRICE_F.map(([v, t]) => `<option value="${v}" ${pf === v ? 'selected' : ''}>${t}</option>`).join('')}</select><select data-cuf="width" aria-label="Plotis">${WIDTH_F.map(([v, t]) => `<option value="${v}" ${wf === v ? 'selected' : ''}>${t}</option>`).join('')}</select>${N.KAT ? `<select data-cuf="src" aria-label="Šaltinis">${[['', 'Visi baldai'], ['kat', 'Kainų katalogas (LT kainos)'], ['own', 'Be kainų katalogo']].map(([v, t]) => `<option value="${v}" ${sf === v ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}</div>`;
       }
-      // paieška – per visus katalogo variantus (daiktas × dydis arba KAT spalva), catalog-variants.js
+      // paieška – per katalogo įrašus (catalog-variants.js). T37: pirma tikros prekės (su šaltiniu), tada parametriniai baldai;
+      // parametriniai dydžiai (apytikslė kaina) – tik jei užklausoje yra skaičius („lova 140“), kitaip jų nerodome.
       if (q && N.catalogEntries) {
         const allSet = new Set(all.map((it) => it.id));
-        const ents = N.catalogEntries().filter((e) => allSet.has(e.cat) && N.entryMatches(e, q) && inRange(e.price, pf) && inRange(e.w || 0, wf) && (!sf || (sf === 'kat') === (e.src === 'kat')));
+        const withNum = /\d/.test(q);
+        const ents = N.catalogEntries().filter((e) => allSet.has(e.cat) && (e.kind !== 'size' || withNum) && N.entryMatches(e, q) && inRange(e.price, pf) && inRange(e.w || 0, wf) && (!sf || (sf === 'kat') === (e.src === 'kat')))
+          .map((e, i) => [e, i]).sort((a, b) => KIND_RANK[a[0].kind] - KIND_RANK[b[0].kind] || a[1] - b[1]).map((x) => x[0]);
         const MAXE = 120;
-        h += `<p class="mu">Rasta: ${ents.length} ${ents.length % 10 === 1 && ents.length % 100 !== 11 ? 'variantas' : ents.length % 10 >= 2 && ents.length % 10 <= 9 && (ents.length % 100 < 12 || ents.length % 100 > 19) ? 'variantai' : 'variantų'}${ents.length > MAXE ? ` – rodoma ${MAXE}, patikslinkite paiešką (pvz., „lova 140“)` : ''}${ents.length ? '' : '. Pabandykite kitą žodį, pvz., „spinta“, „kubilas“, „šviestuvas“.'}</p>`;
+        const nReal = ents.filter((e) => e.real).length, nSize = ents.filter((e) => e.kind === 'size').length, nGen = ents.length - nReal - nSize;
+        h += `<p class="mu">Rasta: ${ents.length}${ents.length ? ` – su šaltiniu ${nReal}, parametriniai baldai ${nGen}${nSize ? `, parametriniai dydžiai ${nSize} (apytikslė kaina)` : ''}` : ''}${ents.length > MAXE ? ` – rodoma ${MAXE}, patikslinkite paiešką (pvz., „lova 140“)` : ''}${ents.length ? '' : '. Pabandykite kitą žodį, pvz., „spinta“, „kubilas“, „šviestuvas“.'}</p>`;
         h += `<div class="cat">${ents.slice(0, MAXE).map((e) => {
           const it = N.ITEMS[e.cat], vb = Math.max(e.w, e.d) * 0.6 + 10;
-          return `<button class="ci" data-cat="${e.cat}"${e.size ? ` data-isz="${esc(e.size)}"` : ''}${e.color ? ` data-icol="${esc(e.color)}"` : ''} title="${esc(e.name)} · ${e.w}×${e.d} cm · ${esc(e.srcName)}">${e.color ? `<i class="cu-tag" style="background:${esc(e.color)};color:transparent;width:12px;height:12px;padding:0;border:1px solid #0003">·</i>` : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, e.w, e.d)}</svg></span>${esc(e.name)}<em>${e.price ? N.fmtT(e.price) : ''}</em></button>`;
+          const [tc, tt] = KIND_TAG[e.kind] || ['gen', ''];
+          const unit = it.perM ? '/m' : it.perM2 ? '/m²' : '';
+          return `<button class="ci ci-${e.kind}" data-cat="${e.cat}" data-kind="${e.kind}"${e.size ? ` data-isz="${esc(e.size)}"` : ''}${e.color ? ` data-icol="${esc(e.color)}"` : ''} title="${esc(e.name)} · ${e.w}×${e.d} cm · ${esc(e.source.full || e.source.text)}${e.approx ? ' · apytikslė kaina' : ''}"><i class="kat-b ${tc}">${tt}</i>${e.color ? `<i class="cu-tag" style="background:${esc(e.color)};color:transparent;width:12px;height:12px;padding:0;border:1px solid #0003">·</i>` : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, e.w, e.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${e.cat}"${e.color ? ` data-tcol="${esc(e.color)}"` : ''} alt="">` : ''}</span>${esc(e.name)}<em>${e.price ? (e.approx ? '≈ ' : '') + N.fmtT(e.price) + (e.kind === 'size' ? '' : unit) : ''}</em>${e.approx ? '<i class="cu-approx">apytikslė kaina</i>' : ''}${srcHTML(e.source)}</button>`;
         }).join('')}</div></div>`;
-        return h + `<div class="note">Kataloge ${N.catalogStats().entries} ${N.plural(N.catalogStats().entries, 'variantas', 'variantai', 'variantų')}: dydžiai ir spalvos – to paties baldo variantai, kainos iš kainų lentelės ir baldų katalogo (LT kainos).</div>`;
+        return h + `<div class="note">Kataloge: ${esc(N.catalogCountLine())}. Parametriniai dydžiai (${N.catalogStats().sizes}) – to paties modelio kiti matmenys su apytiksle kaina, prekėmis neskaičiuojami.</div>`;
       }
       if (q) h += `<p class="mu">Rasta: ${items.length}${items.length ? '' : '. Pabandykite kitą žodį, pvz., „spinta“, „kubilas“, „šviestuvas“.'}</p>`;
       h += `<div class="cat">${items.map((it) => {
         const pr = itemPrice(it);
         const vb = Math.max(it.w, it.d) * 0.6 + 10;
-        const tag = it.sizes ? `<i class="cu-tag">${it.sizes.length} dydž.</i>` : recSet.has(it.id) && g === '__pop' && !q ? '<i class="cu-tag">neseniai</i>' : '';
-        return `<button class="ci${app.plan.toolOpt.cat === it.id ? ' on' : ''}" data-cat="${it.id}" title="${esc(it.name)}${it.w ? ` · ${it.w}×${it.d} cm` : ''}${it.kat && N.KAT ? esc(N.KAT.cardTitle(it)) : ''}">${tag}${it.kat && N.KAT ? N.KAT.cardExtra(it) : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, it.w, it.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${it.id}" alt="">` : ''}</span>${esc(it.name)}<em>${pr ? (it.sizes ? 'nuo ' : '') + N.fmtT(it.sizes ? pr * Math.min(...it.sizes.map((s) => (s.mult != null ? s.mult : 1))) : pr) + (it.perM ? '/m' : it.perM2 ? '/m²' : '') : ''}</em></button>`;
+        const tag = it.sizes ? `<i class="cu-tag" title="Parametriniai dydžiai: tas pats modelis, kaina apytikslė">${it.sizes.length} dydž.</i>` : recSet.has(it.id) && g === '__pop' && !q ? '<i class="cu-tag">neseniai</i>' : '';
+        return `<button class="ci${app.plan.toolOpt.cat === it.id ? ' on' : ''}" data-cat="${it.id}" title="${esc(it.name)}${it.w ? ` · ${it.w}×${it.d} cm` : ''}${it.kat && N.KAT ? esc(N.KAT.cardTitle(it)) : N.priceSource ? ' · ' + esc(N.priceSource(it).full || N.priceSource(it).text) : ''}">${tag}${it.kat && N.KAT ? N.KAT.cardExtra(it) : N.priceSource && !it.stairs ? '<i class="kat-b gen">parametrinis</i>' : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, it.w, it.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${it.id}" alt="">` : ''}</span>${esc(it.name)}<em>${pr ? N.fmtT(pr) + (it.perM ? '/m' : it.perM2 ? '/m²' : '') : ''}</em>${N.priceSource ? srcHTML(N.priceSource(it)) : ''}</button>`;
       }).join('')}</div></div>`;
       if (mode === 'stairs') h += `<div class="note">Laiptai dedami apatiniame aukšte ir veda į aukštą virš jo. Viršuje automatiškai paliekama anga.</div>`;
-      else h += (N.catalogStats ? `<p class="mu" style="margin-top:6px">Kataloge ${N.catalogStats().entries} ${N.plural(N.catalogStats().entries, 'variantas', 'variantai', 'variantų')} (dydžiai ir spalvos). Paieška ieško visuose, pvz., „lova 140“.</p>` : '') + `<div class="note">Rozetės skaičiuojamos kartu su baldais: prie lovos, virtuvės, TV ir darbo stalo jos pridedamos automatiškai.</div>`;
+      else h += (N.catalogCountLine ? `<p class="mu cu-count" style="margin-top:6px">Kataloge: ${esc(N.catalogCountLine())}. Parametriniai dydžiai prekėmis neskaičiuojami. Paieška, pvz., „lova 140“.</p>` : '') + `<div class="note">Rozetės skaičiuojamos kartu su baldais: prie lovos, virtuvės, TV ir darbo stalo jos pridedamos automatiškai.</div>`;
       return h;
     },
 
     /** Daikto skydelio priedai: dydžių šeima ir stalviršis. */
     itemExtra(app, o, c) {
       let h = c.kat && N.KAT ? N.KAT.itemBlock(o, c) : '';
+      if (!c.kat && N.priceSource && c.price) { const S = N.priceSource(c); h += `<div class="cu-srcblk"><p class="mu">Kainos šaltinis: ${srcHTML(S)}${S.kind === 'sheet' ? `${S.rev ? ` (lentelės rev ${S.rev})` : ''} – bendrinė pozicija: parametrinis baldas, ne konkreti prekė` : ''}</p></div>`; }
       if (c.sizes) {
         const cur = N.itemSize(o);
-        h += `<div><h2>Dydis</h2><div class="chips">${c.sizes.map((s) => {
+        const anyApprox = c.sizes.some((s) => s.mult != null && Math.abs(s.mult - 1) > 0.001);
+        h += `<div><h2>Parametrinis dydis</h2>${anyApprox ? '<p class="mu">Tas pats modelis kitais matmenimis. Kaina su „≈“ – apytikslė (bazinė kaina × dydžio daugiklis), ne parduotuvės kaina.</p>' : ''}<div class="chips">${c.sizes.map((s) => {
           const on = cur ? cur.k === s.k : s.w === (o.w || c.w) && s.d === (o.d || c.d);
           const q = c.perM ? s.w / 100 : c.perM2 ? (s.w * s.d) / 1e4 : 1;
           const pr = c.price ? N.unitPrice(c.price, (c.mult || 1) * (s.mult != null ? s.mult : 1)).t * q : 0;
-          return `<button class="chip${on ? ' on' : ''}" data-isize="${esc(s.k)}" title="${s.w}×${s.d} cm">${esc(s.name)}${pr ? ` · ${N.fmtT(pr)}` : ''}</button>`;
+          const ap = s.mult != null && Math.abs(s.mult - 1) > 0.001;
+          return `<button class="chip${on ? ' on' : ''}" data-isize="${esc(s.k)}" title="${s.w}×${s.d} cm${ap ? ' · apytikslė kaina' : ''}">${esc(s.name)}${pr ? ` · ${ap ? '≈ ' : ''}${N.fmtT(pr)}` : ''}</button>`;
         }).join('')}</div></div>`;
       }
       if (c.worktop) {
@@ -282,22 +300,31 @@
       return false;
     },
 
-    /** Po skydelio atnaujinimo: miniatiūros pildomos po truputį, kad sąsaja neužstrigtų. */
+    /** Po skydelio atnaujinimo: nuorodos kortelėse neperima kortelės paspaudimo; 3D miniatiūros (mūsų atvaizdavimas, d-furn.js N.itemThumb –
+        talpykla atmintyje) piešiamos tingiai – tik matomos kortelės, po truputį, kad sąsaja neužstrigtų. */
     after(pb) {
+      pb.querySelectorAll('.ci a[data-ext]').forEach((a) => a.addEventListener('click', (e) => e.stopPropagation()));
       if (!N.itemThumb) return;
       const imgs = [...pb.querySelectorAll('img[data-thumb]')];
-      let i = 0;
+      if (!imgs.length) return;
+      const queue = [];
+      let busy = false;
+      const load = (im) => {
+        if (!im.isConnected || im.dataset.done) return;
+        im.dataset.done = '1';
+        const url = N.itemThumb(im.dataset.thumb, im.dataset.tcol || undefined);
+        if (url) { im.src = url; im.parentNode.classList.add('has3d'); }
+      };
       const step = () => {
         const t0 = performance.now();
-        while (i < imgs.length && performance.now() - t0 < 12) {
-          const im = imgs[i++];
-          if (!im.isConnected) continue;
-          const url = N.itemThumb(im.dataset.thumb);
-          if (url) { im.src = url; im.parentNode.classList.add('has3d'); }
-        }
-        if (i < imgs.length) setTimeout(step, 16);
+        while (queue.length && performance.now() - t0 < 12) load(queue.shift());
+        if (queue.length) setTimeout(step, 16); else busy = false;
       };
-      if (imgs.length) setTimeout(step, 30);
+      const push = (im) => { queue.push(im); if (!busy) { busy = true; setTimeout(step, 30); } };
+      if (typeof IntersectionObserver === 'undefined') { imgs.forEach(push); return; }
+      if (UI._thumbIO) UI._thumbIO.disconnect(); // ankstesnio skydelio kortelės jau pašalintos
+      const io = (UI._thumbIO = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { io.unobserve(en.target); push(en.target); } }), { rootMargin: '200px' }));
+      imgs.forEach((im) => io.observe(im));
     },
   };
   N.CatUI = UI;

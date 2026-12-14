@@ -2,8 +2,11 @@
    – Mūsų baldams be dydžių šeimos priskiriama standartinė dydžių eilė (plotis, skersmuo ar aukštis) – tas pats 3D modelis
      su kitais matmenimis, kaina = bazinė × dydžio daugiklis (už m ir m² – kiekis keičiasi pats). Kainų katalogo (KAT) daiktai –
      tikri gaminiai, jų matmenys nekeičiami: variantai – spalvos (kiekviena – atskira KAT eilutė su savo kaina ir šaltiniu).
-   – N.catalogEntries() → [{key, cat, size?, color?, name, w, d, price, src, srcName}] – visi katalogo įrašai (daiktas × dydis arba KAT spalva).
+   – N.catalogEntries() → [{key, cat, size?, color?, name, w, d, price, src, srcName, kind, real, approx, source}] – visi katalogo įrašai.
      src: 'sheet' (kainų lentelė), 'kat' (baldų katalogas su LT kainomis), 'est' (įvertinimas prices.js), 'none' (kaina neskaičiuojama, noPrice – kodėl).
+     kind (T37): 'product' tikra prekė (KAT eilutė su parduotuve ir data), 'variant' tos prekės kita spalva su šaltiniu, 'generic' parametrinis baldas,
+     'option' bendrinio baldo spalva be šaltinio, 'size' parametrinis dydis (apytikslė kaina, ne prekė). N.catalogCountLine() – skaičiai atskirai.
+   – N.priceSource(it, katId?) – kortelės šaltinis, data ir nuorodos (arba „šaltinio nėra“).
    – N.applyVariant(it, {size, color}) – deda daiktą pasirinkto dydžio ir spalvos.
    – N.shopLinks(src, query) – nuorodos į LT parduotuves pagal kainos šaltinį (tik žinomoms parduotuvėms).
    Kraunamas po catalog-plus.js ir kat-import.js. */
@@ -66,9 +69,48 @@
   let added = 0;
   Object.values(F).forEach((it) => { const s = family(it); if (s) { it.sizes = s; it.autoSizes = true; added++; } });
 
-  /* ---------- Įrašai ---------- */
+  /* ---------- Įrašai (T37: tikros prekės atskirai nuo variantų ir parametrinių baldų) ----------
+     Įrašo rūšis (kind):
+       'product' – tikra prekė: KAT eilutė su šaltiniu (parduotuvė) ir data; viena kortelė vienai prekei (pirmoji tokia daikto eilutė);
+       'variant' – kita tos pačios prekės spalva / dydis, kurį šaltinis tikrai parduoda (atskira KAT eilutė su savo kaina, šaltiniu ir data);
+       'generic' – parametrinis (bendrinis) baldas: mūsų 3D modelis su kainų lentelės pozicija (pvz., BAL-25 „Kėdė“) arba KAT eilutė be šaltinio;
+       'option'  – bendrinio baldo spalva be šaltinio (KAT eilutė be parduotuvės ir datos);
+       'size'    – parametrinis dydis: tas pats modelis kitais matmenimis, kaina apytikslė (bazinė × dydžio daugiklis) – ne prekė.
+     Prekėmis skaičiuojamos tik 'product'; 'variant' ir 'generic' – atskirai; 'option' ir 'size' į prekių skaičių neįeina. */
   const srcOf = (id) => { const p = id && N.PRICES && N.PRICES[id]; return p ? (p.src === 'sheet' ? 'sheet' : p.src === 'kat' ? 'kat' : 'est') : null; };
   const SRC_NAME = { sheet: 'kainų lentelė', kat: 'baldų katalogas (LT kainos)', est: 'įvertinimas', none: 'kaina neskaičiuojama' };
+  const SHEET = window.SHEET_PRICES_META || {};
+  const katRow = (id) => (N.KAT && N.KAT.byId ? N.KAT.byId[id] : null);
+  /** Ar KAT eilutė – tikra prekė: yra šaltinis (parduotuvė), data ir kaina. */
+  const katReal = (r) => !!(r && String(r.src || '').trim() && String(r.date || '').trim() && r.price > 0);
+  /** Trumpas šaltinio pavadinimas kortelei: žinomos parduotuvės iš šaltinio teksto (iki 2), kitaip – šaltinio tekstas be skliaustų. */
+  const shopLabel = (src) => {
+    const L = [];
+    SHOPS.forEach(([re, label]) => { if (re.test(src) && L.length < 2) L.push(label); });
+    if (L.length) return L.join(', ');
+    const s = String(src || '').replace(/\s*\([^)]*\)/g, '').trim();
+    return s.length > 40 ? s.slice(0, 38) + '…' : s;
+  };
+  /** Kainos šaltinis: daiktui (it) arba konkrečiai KAT eilutei (varId).
+      → { real, kind: 'shop'|'sheet'|'est'|'none', label, date, links: [{label, url}], text } – text: kortelės eilutė („ikea.com/lt · 2026-12-13“ arba „šaltinio nėra“). */
+  N.priceSource = (it, varId) => {
+    if (!it) return { real: false, kind: 'none', label: '', date: '', links: [], text: 'šaltinio nėra' };
+    if (it.kat) {
+      const r = varId ? katRow(varId) : it.kat.vars.map((v) => katRow(v.id)).find(katReal) || katRow((it.kat.vars[0] || {}).id); // daiktui – pirmoji eilutė su šaltiniu
+      if (katReal(r)) {
+        const label = shopLabel(r.src);
+        return { real: true, kind: 'shop', label, full: r.src, date: r.date, status: r.status, links: N.shopLinks(r.src, r.name, r.note), text: label + ' · ' + r.date };
+      }
+      return { real: false, kind: 'none', label: '', date: '', status: r && r.status, links: [], text: 'šaltinio nėra', note: 'baldų katalogo eilutė be šaltinio – kaina prielaida, tikslinama' };
+    }
+    const s = it.price ? srcOf(it.price) : null;
+    if (s === 'sheet') {
+      const label = 'Kainų lentelė ' + it.price;
+      return { real: false, kind: 'sheet', label, rev: SHEET.rev || null, full: label + (SHEET.rev ? ' (rev ' + SHEET.rev + ')' : '') + (SHEET.date ? ' · ' + SHEET.date : ''), date: SHEET.date || '', links: [], text: label + (SHEET.date ? ' · ' + SHEET.date : '') };
+    }
+    if (s === 'est') return { real: false, kind: 'est', label: '', date: '', links: [], text: 'šaltinio nėra', note: 'kaina – įvertinimas' };
+    return { real: false, kind: 'none', label: '', date: '', links: [], text: it.noPrice ? 'be kainos: ' + it.noPrice : 'šaltinio nėra' };
+  };
   /** Įrašo pavadinimas: jei daikto pavadinime yra matmenys (pvz., „Dvigulė lova 160×200“) – jie pakeičiami dydžio pavadinimu. */
   const entryName = (it, s) => {
     const dimRe = /\s*\d{2,3}\s*×\s*\d{2,3}(\s*cm)?/;
@@ -86,23 +128,52 @@
       const src = it.price ? srcOf(it.price) : 'none';
       const q = (s) => (it.perM ? (s ? s.w : it.w) / 100 : it.perM2 ? ((s ? s.w : it.w) * (s ? s.d : it.d)) / 1e4 : 1);
       if (it.kat && it.kat.vars && it.kat.vars.length) {
-        it.kat.vars.forEach((v) => {
+        // tikros eilutės (su šaltiniu ir data) – pirmos; pirmoji tikra – prekė, kitos tikros – variantai
+        const vs = it.kat.vars.map((v) => ({ v, r: katRow(v.id) })).map((x) => Object.assign(x, { real: katReal(x.r) }));
+        const anyReal = vs.some((x) => x.real);
+        let first = true;
+        vs.filter((x) => x.real).concat(vs.filter((x) => !x.real)).forEach(({ v, real }) => {
           const P = N.PRICES[v.id] || {};
-          out.push({ key: it.id + '#' + v.id, cat: it.id, color: v.hex, name: P.name || it.name, w: it.w, d: it.d, price: (v.price != null ? v.price : P.m || 0) * q(), src: 'kat', srcName: SRC_NAME.kat, shop: P.source || '', note: '' });
+          const kind = real ? (first ? 'product' : 'variant') : !anyReal && first ? 'generic' : 'option';
+          first = false;
+          const S = N.priceSource(it, v.id);
+          out.push({ key: it.id + '#' + v.id, cat: it.id, kat: v.id, color: v.hex, name: P.name || it.name, w: it.w, d: it.d, price: (v.price != null ? v.price : P.m || 0) * q(), src: 'kat', srcName: SRC_NAME.kat, shop: P.source || '', kind, real, approx: false, source: S });
         });
-      } else if (it.sizes) {
-        it.sizes.forEach((s) => out.push({ key: it.id + '@' + s.k, cat: it.id, size: s.k, name: entryName(it, s), w: s.w, d: s.d, price: base * (s.mult != null ? s.mult : 1) * q(s), src, srcName: SRC_NAME[src] }));
-      } else out.push({ key: it.id, cat: it.id, name: it.name, w: it.w, d: it.d, price: base * q(), src, srcName: SRC_NAME[src] + (it.noPrice ? ': ' + it.noPrice : '') });
+        return;
+      }
+      // mūsų baldas: viena parametrinio baldo kortelė (numatytasis dydis, kaina – kainų lentelės pozicija)
+      const S = N.priceSource(it);
+      out.push({ key: it.id, cat: it.id, name: it.name, w: it.w, d: it.d, price: base * q(), src, srcName: SRC_NAME[src] + (it.noPrice ? ': ' + it.noPrice : ''), kind: 'generic', real: false, approx: false, source: S });
+      if (it.sizes) {
+        it.sizes.forEach((s) => {
+          if (s.w === it.w && s.d === it.d && (s.mult == null || s.mult === 1)) return; // numatytasis dydis – jau parametrinio baldo kortelė
+          const approx = s.mult != null && Math.abs(s.mult - 1) > 0.001;
+          out.push({ key: it.id + '@' + s.k, cat: it.id, size: s.k, name: entryName(it, s), w: s.w, d: s.d, price: base * (s.mult != null ? s.mult : 1) * q(s), src, srcName: SRC_NAME[src] + (approx ? ' × dydžio daugiklis (apytikslė kaina)' : ''), kind: 'size', real: false, approx, auto: !!it.autoSizes, source: S });
+        });
+      }
     });
     CACHE = out;
     return out;
   };
   N.catalogEntries.reset = () => { CACHE = null; };
   N.catalogStats = () => {
-    const E = N.catalogEntries(), by = {};
-    E.forEach((e) => (by[e.src] = (by[e.src] || 0) + 1));
+    const E = N.catalogEntries(), by = {}, kinds = { product: 0, variant: 0, generic: 0, option: 0, size: 0 };
+    E.forEach((e) => { by[e.src] = (by[e.src] || 0) + 1; kinds[e.kind]++; });
     const vis = Object.values(F).filter((it) => !it.hidden);
-    return { entries: E.length, items: vis.length, autoSized: added, bySrc: by, sku: vis.reduce((s, it) => s + (it.kat ? it.kat.vars.length : (it.sizes ? it.sizes.length : 1) * (it.colors ? it.colors.length : 1)), 0), mats: N.MAT ? Object.keys(N.MAT).length : 0 };
+    return {
+      // T37: prekės, variantai ir parametriniai baldai – atskirai (entries – visų įrašų suma, prekių skaičiumi nerodoma)
+      products: kinds.product, variants: kinds.variant, generic: kinds.generic, options: kinds.option, sizes: kinds.size,
+      sizesApprox: E.filter((e) => e.kind === 'size' && e.approx).length,
+      genericSheet: E.filter((e) => e.kind === 'generic' && e.source.kind === 'sheet').length,
+      entries: E.length, items: vis.length, autoSized: added, bySrc: by,
+      sku: vis.reduce((s, it) => s + (it.kat ? it.kat.vars.length : (it.sizes ? it.sizes.length : 1) * (it.colors ? it.colors.length : 1)), 0), mats: N.MAT ? Object.keys(N.MAT).length : 0,
+    };
+  };
+  const pl = (n, a, b, c) => (N.plural ? N.plural(n, a, b, c) : c);
+  /** Skaičių eilutė visur, kur rodomas katalogo dydis: „N tikrų prekių (su šaltiniu) · M variantų · K parametrinių baldų“. */
+  N.catalogCountLine = () => {
+    const S = N.catalogStats();
+    return `${S.products} ${pl(S.products, 'tikra prekė', 'tikros prekės', 'tikrų prekių')} (su šaltiniu) · ${S.variants} ${pl(S.variants, 'variantas', 'variantai', 'variantų')} · ${S.generic} ${pl(S.generic, 'parametrinis baldas', 'parametriniai baldai', 'parametrinių baldų')}`;
   };
   /** Paieška įrašuose (pavadinimas su dydžiu, daikto raktažodžiai). */
   N.entryMatches = (e, q) => {

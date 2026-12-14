@@ -1,0 +1,2918 @@
+{
+ "meta": {
+  "generated": "2026-12-14",
+  "author": "S5",
+  "note": "Snapshot while S1-S4 were editing; line numbers approximate. Units: model cm, areas m2, money EUR. deps from static regex of N.X usage (comments may add false edges).",
+  "doc": "docs/ARCHITEKTURA-inventorius.md"
+ },
+ "dataModel": {
+  "root": "p",
+  "fields": [
+   "v",
+   "id",
+   "name",
+   "created",
+   "updated",
+   "template",
+   "settings{extWall,intWall,userHeight}",
+   "levels[{idx,height,slab}]",
+   "rooms[{id,level,type,name,pts,floor,wall,ceil,tile,sideMat,skirt,kitchen,height,z,ren}]",
+   "walls[{id,level,a,b,t,kind,ext,bearing}]",
+   "openings[{id,level,kind,x,y,w,h,sill,style,frame,type,handle,color,hinge,flip,kat}]",
+   "items[{id,level,cat,x,y,rot,w,d,h,z,color,size,top,tmat,len,km,kg,kr,rail,kat}]",
+   "roof{type,pitch,overhang,cover,exposed,edges,windows,rafterStep,parapet,fall}",
+   "roofs[]",
+   "exterior{facade,upper,accent,plinth,frame,foundation,structure,partition,slabType,insWall,insRoof,insFloor,insType,wallFac}",
+   "site{w,d,x,y,fence,ground,poly,z,north,street,lks,reg,neighbors,consent,walkout,slope,points,geo,trenchShared,talus,frost,cadastre}",
+   "utilities{water,sewer,solar,heat,recup,emit,te}",
+   "eng{v,sig,edited,mods,elec,plumb,vent,heat,circuits,sum}",
+   "renov",
+   "sim",
+   "rfi",
+   "selections",
+   "orders",
+   "client",
+   "gen",
+   "sections",
+   "revisions",
+   "prov"
+  ],
+  "normalize": "model.js:407",
+  "derived": [
+   "N.levelGeom",
+   "N.RoofGeo.model",
+   "N.Attic.info",
+   "N.Terrain.info",
+   "N.Eng.view/forEstimate"
+  ],
+  "cacheKey": "p._rev"
+ },
+ "dataSources": [
+  {
+   "src": "app/js/prices-sheet.js",
+   "gen": "tools/prices-gen.js",
+   "into": "N.PRICES via mergeSheetPrices"
+  },
+  {
+   "src": "app/js/prices.js",
+   "gen": "manual",
+   "into": "N.PRICES fallback (src est)"
+  },
+  {
+   "src": "app/js/kat-data.js",
+   "gen": "tools/kat-gen.js",
+   "into": "N.PRICES[KAT-*], N.ITEMS, N.MAT"
+  },
+  {
+   "src": "data/schedule/lt-vienbutis.json",
+   "gen": "tools/schedule-data.js",
+   "into": "N.SCHEDULE_DATA"
+  },
+  {
+   "src": "data/rules/sequence, data/selections, data/orders",
+   "gen": "tools/schedule-data.js",
+   "into": "N.SEQUENCE_RULES, N.SELECTIONS_DATA, N.ORDERS_DATA"
+  },
+  {
+   "src": "data/rules/structure/lt-konstrukcijos.json",
+   "gen": "manual copy",
+   "into": "N.STRUCT_RULES (struct-data.js)"
+  },
+  {
+   "src": "data/rules/prices/lt-kainu-neapibreztumas.json",
+   "gen": "manual copy",
+   "into": "N.PRICE_UNC (price-unc.js)"
+  },
+  {
+   "src": "data/styles/*.json",
+   "gen": "tools/styles-gen.js",
+   "into": "N.STYLE_DATA, N.STYLE_THUMBS"
+  },
+  {
+   "src": "app/js/styles.js",
+   "gen": "manual",
+   "into": "N.STYLES (v1)"
+  },
+  {
+   "src": "app/js/tplfix-data.js",
+   "gen": "tests/sablonu-baldai.js --write",
+   "into": "N.TPLFIX_DATA"
+  },
+  {
+   "src": "app/js/catalog.js",
+   "gen": "manual",
+   "into": "N.ROOM_TYPES, N.MAT, N.ITEMS, WIN_*, DOOR_TYPES, ROOF_TYPES, FENCES"
+  },
+  {
+   "src": "app/js/estimate.js:6-73",
+   "gen": "manual",
+   "into": "N.STRUCTURES, PARTITIONS, FOUNDATIONS, SLABS, INSUL_*, HEATING, FUELS, STAGES"
+  },
+  {
+   "src": "app/js/norms.js",
+   "gen": "manual",
+   "into": "NORM_RULES, U_*, STR_A, coverSTR"
+  },
+  {
+   "src": "app/js/quantities.js:8",
+   "gen": "manual",
+   "into": "BOM consumption table R"
+  },
+  {
+   "src": "app/js/details.js:28",
+   "gen": "manual",
+   "into": "N.Layers"
+  }
+ ],
+ "modules": [
+  {
+   "file": "app/js/app.js",
+   "role": "app shell & panels",
+   "exports": [
+    "App",
+    "swatch"
+   ],
+   "dependsOn": [
+    "attic.js",
+    "autofurnish.js",
+    "catalog-plus.js",
+    "catalog-ui.js",
+    "catalog.js",
+    "changes.js",
+    "drawings-ui.js",
+    "dxfimport.js",
+    "engineering.js",
+    "estimate.js",
+    "export.js",
+    "furncheck.js",
+    "generator.js",
+    "glb.js",
+    "ifc.js",
+    "kat-import.js",
+    "kitchen.js",
+    "mission.js",
+    "model.js",
+    "norms.js",
+    "pdf-preview.js",
+    "permit-zip.js",
+    "photo.js",
+    "plan2d.js",
+    "price-unc.js",
+    "prices.js",
+    "pro.js",
+    "qbasis.js",
+    "quantities.js",
+    "renovacija.js",
+    "rfi.js",
+    "roofgeo.js",
+    "schedule.js",
+    "simui.js",
+    "stairs.js",
+    "storage.js",
+    "survey.js",
+    "templates.js",
+    "trades.js",
+    "usermodels.js",
+    "view3d.js",
+    "viewer3d.js",
+    "xlsx.js"
+   ]
+  },
+  {
+   "file": "app/js/attic.js",
+   "role": "attic geometry",
+   "exports": [
+    "Attic"
+   ],
+   "dependsOn": [
+    "model.js",
+    "norms.js",
+    "roofgeo.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/autofurnish.js",
+   "role": "",
+   "exports": [
+    "FURNISH_TYPES",
+    "_fcFix",
+    "_furnishDebug",
+    "canFurnish",
+    "furnCheckFix",
+    "furnishHouse",
+    "furnishRoom",
+    "roomItems"
+   ],
+   "dependsOn": [
+    "attic.js",
+    "catalog.js",
+    "engineering.js",
+    "furncheck.js",
+    "model.js",
+    "plan2d.js",
+    "styles.js"
+   ]
+  },
+  {
+   "file": "app/js/catalog-plus.js",
+   "role": "catalogue extensions",
+   "exports": [
+    "FRAME_COLORS",
+    "ITEM_GROUPS",
+    "TONES",
+    "colorClash",
+    "fromHsl",
+    "harmony",
+    "itemMatches",
+    "itemMult",
+    "itemName",
+    "itemSize",
+    "nearestPaint",
+    "toHsl",
+    "toneOf"
+   ],
+   "dependsOn": [
+    "catalog.js",
+    "kat-import.js",
+    "kitchen.js",
+    "model.js"
+   ]
+  },
+  {
+   "file": "app/js/catalog-ui.js",
+   "role": "",
+   "exports": [
+    "CatUI",
+    "styleThumb"
+   ],
+   "dependsOn": [
+    "autofurnish.js",
+    "catalog-plus.js",
+    "catalog-variants.js",
+    "catalog.js",
+    "estimate.js",
+    "export.js",
+    "kat-import.js",
+    "plan2d.js",
+    "prices.js",
+    "renovacija.js",
+    "storage.js",
+    "styles.js",
+    "view3d.js"
+   ]
+  },
+  {
+   "file": "app/js/catalog-variants.js",
+   "role": "",
+   "exports": [
+    "applyVariant",
+    "catalogEntries",
+    "catalogStats",
+    "entryMatches",
+    "shopLinks"
+   ],
+   "dependsOn": [
+    "catalog-plus.js",
+    "catalog.js",
+    "prices.js"
+   ]
+  },
+  {
+   "file": "app/js/catalog.js",
+   "role": "catalogue data",
+   "exports": [
+    "DOOR_COLORS",
+    "DOOR_TYPES",
+    "FENCES",
+    "FRAME_COLORS",
+    "HANDLES",
+    "ITEMS",
+    "ITEM_GROUPS",
+    "MAT",
+    "OUT_ORDER",
+    "ROOF_TYPES",
+    "ROOM_ORDER",
+    "ROOM_TYPES",
+    "WIN_FRAMES",
+    "WIN_MAX",
+    "WIN_PRESETS",
+    "WIN_STYLES",
+    "itemDims",
+    "matsOf"
+   ],
+   "dependsOn": [
+    "catalog-plus.js"
+   ]
+  },
+  {
+   "file": "app/js/changes.js",
+   "role": "change log, estimate diff",
+   "exports": [
+    "Changes",
+    "estimateDiff"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "drawings.js",
+    "estimate.js",
+    "export.js",
+    "model.js",
+    "norms.js",
+    "opening-sched.js",
+    "plan2d.js",
+    "renovacija.js"
+   ]
+  },
+  {
+   "file": "app/js/details.js",
+   "role": "details & layers",
+   "exports": [
+    "Details",
+    "Layers"
+   ],
+   "dependsOn": [
+    "attic.js",
+    "catalog.js",
+    "drawings.js",
+    "estimate.js",
+    "model.js",
+    "norms.js"
+   ]
+  },
+  {
+   "file": "app/js/drawings-ui.js",
+   "role": "",
+   "exports": [
+    "DrawingsUI"
+   ],
+   "dependsOn": [
+    "details.js",
+    "drawings.js",
+    "dxf.js",
+    "estimate.js",
+    "model.js",
+    "norms.js",
+    "opening-sched.js",
+    "plan2d.js"
+   ]
+  },
+  {
+   "file": "app/js/drawings.js",
+   "role": "",
+   "exports": [
+    "Drawings"
+   ],
+   "dependsOn": [
+    "attic.js",
+    "catalog.js",
+    "changes.js",
+    "estimate.js",
+    "model.js",
+    "opening-sched.js",
+    "plan2d.js",
+    "roofgeo.js",
+    "stairs.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/dxf.js",
+   "role": "",
+   "exports": [
+    "DXF"
+   ],
+   "dependsOn": [
+    "changes.js",
+    "drawings.js"
+   ]
+  },
+  {
+   "file": "app/js/dxfimport.js",
+   "role": "",
+   "exports": [
+    "parseDXF"
+   ],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/engineering.js",
+   "role": "MEP design, quantities, checks",
+   "exports": [
+    "Eng"
+   ],
+   "dependsOn": [
+    "app.js",
+    "attic.js",
+    "catalog.js",
+    "estimate.js",
+    "export.js",
+    "model.js",
+    "norms.js",
+    "plan2d.js",
+    "prices.js",
+    "roofgeo.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/estimate.js",
+   "role": "estimate (quantities x prices) + construction catalogues + formatters",
+   "exports": [
+    "FOUNDATIONS",
+    "FUELS",
+    "GROUP_NAMES",
+    "HEATING",
+    "INSUL_FLOOR",
+    "INSUL_ROOF",
+    "INSUL_TYPES",
+    "INSUL_WALL",
+    "PARTITIONS",
+    "PV_SIZES",
+    "SLABS",
+    "STAGES",
+    "STRUCTURES",
+    "TER",
+    "estimate",
+    "fmtE",
+    "fmtN",
+    "fmtT",
+    "insulOf",
+    "plural",
+    "stageKeys"
+   ],
+   "dependsOn": [
+    "attic.js",
+    "catalog-plus.js",
+    "catalog.js",
+    "engineering.js",
+    "export.js",
+    "kat-import.js",
+    "kitchen.js",
+    "model.js",
+    "norms.js",
+    "prices.js",
+    "renovacija.js",
+    "roofgeo.js",
+    "stairs.js",
+    "styles.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/export.js",
+   "role": "main PDF",
+   "exports": [
+    "_pdfLib",
+    "exportPDF",
+    "fmtT",
+    "pdfDialog",
+    "pdfOptions"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog-plus.js",
+    "catalog.js",
+    "details.js",
+    "drawings.js",
+    "engineering.js",
+    "estimate.js",
+    "mission.js",
+    "model.js",
+    "norms.js",
+    "pdf-client.js",
+    "pdf-pp.js",
+    "persp-section.js",
+    "plan2d.js",
+    "price-unc.js",
+    "pro.js",
+    "renovacija.js",
+    "simui.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/extnav.js",
+   "role": "",
+   "exports": [
+    "ExtNav"
+   ],
+   "dependsOn": [
+    "app.js",
+    "mission.js"
+   ]
+  },
+  {
+   "file": "app/js/furncheck.js",
+   "role": "furniture checks",
+   "exports": [
+    "FurnCheck"
+   ],
+   "dependsOn": [
+    "catalog.js",
+    "model.js",
+    "plan2d.js"
+   ]
+  },
+  {
+   "file": "app/js/generator.js",
+   "role": "house generator",
+   "exports": [
+    "GEN_VARIANTS",
+    "Gen",
+    "genHouse"
+   ],
+   "dependsOn": [
+    "autofurnish.js",
+    "catalog.js",
+    "engineering.js",
+    "estimate.js",
+    "export.js",
+    "model.js",
+    "norms.js",
+    "renovacija.js",
+    "templates.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/genui.js",
+   "role": "",
+   "exports": [],
+   "dependsOn": [
+    "app.js",
+    "estimate.js",
+    "export.js",
+    "generator.js",
+    "model.js",
+    "plan2d.js",
+    "storage.js"
+   ]
+  },
+  {
+   "file": "app/js/glb.js",
+   "role": "",
+   "exports": [
+    "Model3D"
+   ],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/glossary.js",
+   "role": "",
+   "exports": [
+    "GLOSSARY",
+    "Glossary",
+    "VAT_RATE"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "drawings-ui.js",
+    "mission.js",
+    "norms.js",
+    "survey.js"
+   ]
+  },
+  {
+   "file": "app/js/grk-data.js",
+   "role": "",
+   "exports": [
+    "ORDERS_DATA",
+    "SELECTIONS_DATA",
+    "SEQUENCE_RULES"
+   ],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/grk.js",
+   "role": "selections & orders",
+   "exports": [
+    "Orders",
+    "Selections"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog-plus.js",
+    "catalog.js",
+    "estimate.js",
+    "export.js",
+    "grk-data.js",
+    "kat-import.js",
+    "kitchen.js",
+    "model.js",
+    "plan2d.js",
+    "prices.js",
+    "pro.js",
+    "schedule.js",
+    "storage.js",
+    "view3d.js"
+   ]
+  },
+  {
+   "file": "app/js/ifc.js",
+   "role": "",
+   "exports": [
+    "IFC"
+   ],
+   "dependsOn": [
+    "attic.js",
+    "catalog.js",
+    "model.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/kat-data.js",
+   "role": "KAT data",
+   "exports": [],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/kat-import.js",
+   "role": "KAT catalogue import & prices",
+   "exports": [
+    "KAT",
+    "itemMult",
+    "itemName",
+    "katSkirting",
+    "katWindow"
+   ],
+   "dependsOn": [
+    "catalog-plus.js",
+    "catalog-variants.js",
+    "catalog.js",
+    "estimate.js",
+    "export.js",
+    "kitchen.js",
+    "prices.js"
+   ]
+  },
+  {
+   "file": "app/js/kitchen.js",
+   "role": "kitchen planner & module prices",
+   "exports": [
+    "Kitchen",
+    "itemMult",
+    "itemName"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog-plus.js",
+    "catalog.js",
+    "estimate.js",
+    "export.js",
+    "kat-import.js",
+    "model.js",
+    "plan2d.js",
+    "prices.js"
+   ]
+  },
+  {
+   "file": "app/js/mission.js",
+   "role": "",
+   "exports": [
+    "Mission",
+    "exportPDF"
+   ],
+   "dependsOn": [
+    "app.js",
+    "export.js",
+    "glossary.js",
+    "model.js"
+   ]
+  },
+  {
+   "file": "app/js/model.js",
+   "role": "data model & geometry",
+   "exports": [
+    "BEARING_T",
+    "G",
+    "History",
+    "LEVEL_RANGE",
+    "bearingWalls",
+    "clamp",
+    "clone",
+    "coverRects",
+    "getLevel",
+    "groundLevels",
+    "houseBBox",
+    "invalidate",
+    "isBearingWall",
+    "isOutdoor",
+    "levelGeom",
+    "levelName",
+    "levelPolys",
+    "levelShort",
+    "levelZ",
+    "newProject",
+    "normalize",
+    "roomArea",
+    "roomNetArea",
+    "roomNetAreaRaw",
+    "round",
+    "simplify",
+    "sortLevels",
+    "topLevel",
+    "uid"
+   ],
+   "dependsOn": [
+    "catalog.js",
+    "norms.js"
+   ]
+  },
+  {
+   "file": "app/js/norms.js",
+   "role": "areas, norms checks, energy, site regulation",
+   "exports": [
+    "ENERGY_CLASSES",
+    "NORM_RULES",
+    "Norms",
+    "STR_ENERGY",
+    "areaTable"
+   ],
+   "dependsOn": [
+    "attic.js",
+    "catalog.js",
+    "engineering.js",
+    "estimate.js",
+    "export.js",
+    "furncheck.js",
+    "model.js",
+    "prices.js",
+    "renovacija.js",
+    "roofgeo.js",
+    "stairs.js",
+    "structcheck.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/ntr.js",
+   "role": "",
+   "exports": [
+    "NTR",
+    "siteEdgeDims"
+   ],
+   "dependsOn": [
+    "app.js",
+    "estimate.js",
+    "model.js",
+    "norms.js",
+    "plan2d.js",
+    "sklypo-lapas.js",
+    "storage.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/opening-sched.js",
+   "role": "window/door schedule",
+   "exports": [
+    "OpenSched"
+   ],
+   "dependsOn": [
+    "catalog.js",
+    "drawings.js",
+    "kat-import.js",
+    "model.js",
+    "norms.js",
+    "prices.js"
+   ]
+  },
+  {
+   "file": "app/js/pano-ui.js",
+   "role": "",
+   "exports": [
+    "PanoUI"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "model.js",
+    "photo.js",
+    "view3d.js"
+   ]
+  },
+  {
+   "file": "app/js/pdf-client.js",
+   "role": "client PDF",
+   "exports": [
+    "exportClientPDF"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "drawings.js",
+    "estimate.js",
+    "export.js",
+    "model.js",
+    "norms.js",
+    "pdf-preview.js",
+    "persp-section.js",
+    "plan2d.js",
+    "pro.js",
+    "renovacija.js",
+    "simui.js"
+   ]
+  },
+  {
+   "file": "app/js/pdf-pp.js",
+   "role": "permit PDF",
+   "exports": [
+    "PP",
+    "exportPPPDF"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "details.js",
+    "drawings.js",
+    "estimate.js",
+    "export.js",
+    "model.js",
+    "norms.js",
+    "persp-section.js",
+    "plan2d.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/pdf-preview.js",
+   "role": "",
+   "exports": [
+    "PdfPreview",
+    "QR"
+   ],
+   "dependsOn": [
+    "plan2d.js"
+   ]
+  },
+  {
+   "file": "app/js/permit-zip.js",
+   "role": "",
+   "exports": [
+    "PermitZip"
+   ],
+   "dependsOn": [
+    "details.js",
+    "dxf.js",
+    "estimate.js",
+    "ifc.js",
+    "model.js",
+    "norms.js",
+    "pdf-pp.js",
+    "plan2d.js",
+    "renovacija.js",
+    "templates.js",
+    "terrain.js",
+    "xlsx.js"
+   ]
+  },
+  {
+   "file": "app/js/persp-section.js",
+   "role": "",
+   "exports": [
+    "PerspSection"
+   ],
+   "dependsOn": [
+    "drawings.js",
+    "model.js"
+   ]
+  },
+  {
+   "file": "app/js/photo.js",
+   "role": "",
+   "exports": [
+    "Photo"
+   ],
+   "dependsOn": [
+    "app.js",
+    "model.js",
+    "view3d.js",
+    "vmusic.js"
+   ]
+  },
+  {
+   "file": "app/js/plan2d.js",
+   "role": "",
+   "exports": [
+    "Plan2D",
+    "_thc",
+    "drawLevel",
+    "esc",
+    "itemSymbol",
+    "labelPoint",
+    "openingFrame",
+    "snapItemAt",
+    "thumbSVG",
+    "wallKey"
+   ],
+   "dependsOn": [
+    "catalog-variants.js",
+    "catalog.js",
+    "engineering.js",
+    "estimate.js",
+    "furncheck.js",
+    "model.js",
+    "norms.js",
+    "qbasis.js",
+    "rfi.js",
+    "stairs.js"
+   ]
+  },
+  {
+   "file": "app/js/planrec-ui.js",
+   "role": "",
+   "exports": [
+    "PlanRecUI"
+   ],
+   "dependsOn": [
+    "app.js",
+    "estimate.js",
+    "model.js",
+    "plan2d.js",
+    "planrec.js",
+    "storage.js"
+   ]
+  },
+  {
+   "file": "app/js/planrec.js",
+   "role": "",
+   "exports": [
+    "PlanRec"
+   ],
+   "dependsOn": [
+    "catalog.js",
+    "model.js"
+   ]
+  },
+  {
+   "file": "app/js/price-unc.js",
+   "role": "price uncertainty",
+   "exports": [
+    "PRICE_UNC",
+    "PriceUnc"
+   ],
+   "dependsOn": [
+    "estimate.js",
+    "export.js",
+    "prices.js",
+    "renovacija.js"
+   ]
+  },
+  {
+   "file": "app/js/prices-sheet.js",
+   "role": "price sheet data",
+   "exports": [],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/prices.js",
+   "role": "unit prices",
+   "exports": [
+    "PRICES",
+    "mergeSheetPrices",
+    "unitPrice"
+   ],
+   "dependsOn": [
+    "roofgeo.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/pro.js",
+   "role": "contractor mode, markup, own prices",
+   "exports": [
+    "Pro"
+   ],
+   "dependsOn": [
+    "catalog.js",
+    "estimate.js",
+    "export.js",
+    "model.js",
+    "norms.js",
+    "prices.js",
+    "renovacija.js",
+    "storage.js"
+   ]
+  },
+  {
+   "file": "app/js/qbasis.js",
+   "role": "quantity basis & cross-check",
+   "exports": [
+    "QBasis"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "estimate.js",
+    "export.js",
+    "model.js",
+    "norms.js",
+    "renovacija.js",
+    "roofgeo.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/quantities.js",
+   "role": "BOM + CSV",
+   "exports": [
+    "BOM",
+    "estimateCSV"
+   ],
+   "dependsOn": [
+    "estimate.js",
+    "pro.js",
+    "renovacija.js"
+   ]
+  },
+  {
+   "file": "app/js/reglamentas.js",
+   "role": "",
+   "exports": [],
+   "dependsOn": [
+    "app.js",
+    "estimate.js",
+    "norms.js",
+    "plan2d.js"
+   ]
+  },
+  {
+   "file": "app/js/renovacija.js",
+   "role": "renovation (wraps estimate)",
+   "exports": [
+    "REN",
+    "estimate"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "drawings.js",
+    "estimate.js",
+    "model.js",
+    "plan2d.js",
+    "prices.js"
+   ]
+  },
+  {
+   "file": "app/js/rfi.js",
+   "role": "",
+   "exports": [
+    "RFI"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog-plus.js",
+    "catalog.js",
+    "drawings.js",
+    "engineering.js",
+    "estimate.js",
+    "export.js",
+    "kat-import.js",
+    "kitchen.js",
+    "model.js",
+    "pro.js"
+   ]
+  },
+  {
+   "file": "app/js/roofgeo.js",
+   "role": "roof model & quantities",
+   "exports": [
+    "RoofGeo"
+   ],
+   "dependsOn": [
+    "attic.js",
+    "catalog.js",
+    "model.js"
+   ]
+  },
+  {
+   "file": "app/js/roofui.js",
+   "role": "",
+   "exports": [],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "estimate.js",
+    "model.js",
+    "plan2d.js",
+    "roofgeo.js"
+   ]
+  },
+  {
+   "file": "app/js/schedule-data.js",
+   "role": "",
+   "exports": [
+    "SCHEDULE_DATA"
+   ],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/schedule.js",
+   "role": "simulation engine",
+   "exports": [
+    "Schedule"
+   ],
+   "dependsOn": [
+    "catalog.js",
+    "estimate.js",
+    "grk-data.js",
+    "plan2d.js",
+    "renovacija.js",
+    "schedule-data.js"
+   ]
+  },
+  {
+   "file": "app/js/seclines.js",
+   "role": "",
+   "exports": [],
+   "dependsOn": [
+    "app.js",
+    "drawings-ui.js",
+    "drawings.js",
+    "estimate.js",
+    "model.js",
+    "plan2d.js"
+   ]
+  },
+  {
+   "file": "app/js/simui.js",
+   "role": "simulation UI & forecast",
+   "exports": [
+    "buildForecast",
+    "durText",
+    "durationKPI",
+    "fmtMonths"
+   ],
+   "dependsOn": [
+    "app.js",
+    "estimate.js",
+    "export.js",
+    "grk-data.js",
+    "grk.js",
+    "plan2d.js",
+    "renovacija.js",
+    "schedule-data.js",
+    "schedule.js",
+    "storage.js"
+   ]
+  },
+  {
+   "file": "app/js/siteplan.js",
+   "role": "",
+   "exports": [
+    "SUN_DAYS",
+    "drivewaySlopes",
+    "shadowShapes",
+    "sunAt"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "estimate.js",
+    "model.js",
+    "norms.js",
+    "plan2d.js",
+    "sun.js",
+    "survey.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/siteui.js",
+   "role": "",
+   "exports": [
+    "addWalkoutOpenings",
+    "removeWalkoutOpenings",
+    "setRoofPlanes"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "estimate.js",
+    "model.js",
+    "norms.js",
+    "ntr.js",
+    "plan2d.js",
+    "prices.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/sklypo-lapas.js",
+   "role": "",
+   "exports": [
+    "SitePlanSheet"
+   ],
+   "dependsOn": [
+    "drawings.js",
+    "dxf.js",
+    "estimate.js",
+    "export.js",
+    "model.js",
+    "norms.js",
+    "ntr.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/stairs.js",
+   "role": "stairs geometry & price",
+   "exports": [
+    "STAIR_RAIL",
+    "STAIR_RULE",
+    "STAIR_SHAPE_MULT",
+    "stairBlock",
+    "stairClash",
+    "stairFit",
+    "stairGeom",
+    "stairMinLen",
+    "stairPlace",
+    "stairPrice",
+    "stairRail"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "model.js"
+   ]
+  },
+  {
+   "file": "app/js/storage.js",
+   "role": "",
+   "exports": [
+    "LS",
+    "Store"
+   ],
+   "dependsOn": [
+    "estimate.js",
+    "model.js",
+    "renovacija.js"
+   ]
+  },
+  {
+   "file": "app/js/struct-data.js",
+   "role": "",
+   "exports": [
+    "STRUCT_RULES"
+   ],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/structcheck.js",
+   "role": "structural checks",
+   "exports": [
+    "Struct"
+   ],
+   "dependsOn": [
+    "attic.js",
+    "catalog.js",
+    "engineering.js",
+    "estimate.js",
+    "model.js",
+    "qbasis.js",
+    "struct-data.js"
+   ]
+  },
+  {
+   "file": "app/js/style-data.js",
+   "role": "",
+   "exports": [
+    "STYLE_DATA",
+    "STYLE_THUMBS"
+   ],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/style-packs.js",
+   "role": "style packs v2",
+   "exports": [
+    "Prov",
+    "StylePacks"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog-ui.js",
+    "catalog.js",
+    "estimate.js",
+    "export.js",
+    "kat-import.js",
+    "model.js",
+    "prices.js",
+    "renovacija.js",
+    "storage.js",
+    "style-data.js"
+   ]
+  },
+  {
+   "file": "app/js/styles.js",
+   "role": "styles v1",
+   "exports": [
+    "STYLES",
+    "applyStyle",
+    "roomSideIdx",
+    "roomSideMat",
+    "setWallFacade",
+    "styleDelta",
+    "styleItem",
+    "wallFacade"
+   ],
+   "dependsOn": [
+    "catalog.js",
+    "estimate.js",
+    "model.js",
+    "renovacija.js"
+   ]
+  },
+  {
+   "file": "app/js/sun.js",
+   "role": "",
+   "exports": [
+    "Sun"
+   ],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/sunhours.js",
+   "role": "",
+   "exports": [
+    "SunHours"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog.js",
+    "estimate.js",
+    "model.js",
+    "plan2d.js",
+    "siteplan.js",
+    "sun.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/survey.js",
+   "role": "",
+   "exports": [
+    "Survey",
+    "parseSurvey"
+   ],
+   "dependsOn": [
+    "catalog.js",
+    "dxfimport.js",
+    "estimate.js",
+    "model.js",
+    "plan2d.js",
+    "sun.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/templates.js",
+   "role": "",
+   "exports": [
+    "TEMPLATES",
+    "_house",
+    "templateStats"
+   ],
+   "dependsOn": [
+    "attic.js",
+    "catalog.js",
+    "model.js",
+    "norms.js",
+    "stairs.js"
+   ]
+  },
+  {
+   "file": "app/js/terrain.js",
+   "role": "site terrain & earthworks",
+   "exports": [
+    "FROST_SRC",
+    "ROOF_WIN",
+    "SLOPE_PRESETS",
+    "STREET_SIDES",
+    "Terrain",
+    "getRoofPlanes",
+    "ltPlural",
+    "roofSlopeDir",
+    "roofWinAllowed",
+    "roofWindows",
+    "setRoofPlanes",
+    "siteArea",
+    "siteBoundaryDist",
+    "siteIsPoly",
+    "sitePolygon",
+    "siteSync"
+   ],
+   "dependsOn": [
+    "catalog.js",
+    "estimate.js",
+    "model.js",
+    "siteui.js"
+   ]
+  },
+  {
+   "file": "app/js/tplfix-data.js",
+   "role": "",
+   "exports": [
+    "TPLFIX_DATA"
+   ],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/tplfix.js",
+   "role": "",
+   "exports": [
+    "TplFix"
+   ],
+   "dependsOn": [
+    "autofurnish.js",
+    "catalog.js",
+    "furncheck.js",
+    "model.js",
+    "norms.js",
+    "plan2d.js",
+    "stairs.js",
+    "templates.js",
+    "tplfix-data.js"
+   ]
+  },
+  {
+   "file": "app/js/trades.js",
+   "role": "contractor packages",
+   "exports": [
+    "Trades"
+   ],
+   "dependsOn": [
+    "catalog.js",
+    "details.js",
+    "drawings.js",
+    "engineering.js",
+    "estimate.js",
+    "export.js",
+    "model.js",
+    "opening-sched.js",
+    "permit-zip.js",
+    "plan2d.js",
+    "renovacija.js"
+   ]
+  },
+  {
+   "file": "app/js/usermodels.js",
+   "role": "",
+   "exports": [
+    "FURN_EXT",
+    "UserModels"
+   ],
+   "dependsOn": [
+    "app.js",
+    "catalog-plus.js",
+    "catalog.js",
+    "model.js",
+    "prices.js",
+    "storage.js"
+   ]
+  },
+  {
+   "file": "app/js/view3d.js",
+   "role": "3D (concat of parts3d)",
+   "exports": [
+    "PHOTO_PRESETS",
+    "PT_HDRIS",
+    "Pano",
+    "TONE_MODES",
+    "View3D",
+    "_matOf",
+    "_pbrFlush",
+    "_photoShaders",
+    "_ptHdri",
+    "item3D",
+    "itemThumb",
+    "pbrSet",
+    "scanPBR",
+    "solarPos",
+    "stairWorldPath",
+    "v3PrepLog",
+    "v3Preparing"
+   ],
+   "dependsOn": [
+    "app.js",
+    "attic.js",
+    "catalog.js",
+    "engineering.js",
+    "estimate.js",
+    "furncheck.js",
+    "model.js",
+    "norms.js",
+    "plan2d.js",
+    "pro.js",
+    "renovacija.js",
+    "roofgeo.js",
+    "siteui.js",
+    "stairs.js",
+    "styles.js",
+    "sun.js",
+    "terrain.js",
+    "usermodels.js",
+    "vmusic.js",
+    "vmux.js"
+   ]
+  },
+  {
+   "file": "app/js/viewer3d.js",
+   "role": "",
+   "exports": [
+    "Viewer3D"
+   ],
+   "dependsOn": [
+    "glb.js",
+    "model.js",
+    "norms.js",
+    "terrain.js"
+   ]
+  },
+  {
+   "file": "app/js/vmusic.js",
+   "role": "",
+   "exports": [
+    "VideoMusic"
+   ],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/vmux.js",
+   "role": "",
+   "exports": [
+    "MP4",
+    "WebM"
+   ],
+   "dependsOn": []
+  },
+  {
+   "file": "app/js/xlsx.js",
+   "role": "XLSX export",
+   "exports": [
+    "XLSX"
+   ],
+   "dependsOn": [
+    "app.js",
+    "estimate.js",
+    "price-unc.js",
+    "pro.js",
+    "qbasis.js",
+    "quantities.js",
+    "renovacija.js",
+    "schedule-data.js",
+    "schedule.js",
+    "simui.js"
+   ]
+  }
+ ],
+ "functions": [
+  {
+   "id": "N.newProject",
+   "file": "model.js",
+   "line": 17,
+   "computes": "data model defaults",
+   "inputs": "name",
+   "outputs": "project p",
+   "units": "cm",
+   "consumers": [
+    "N.normalize"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.normalize",
+   "file": "model.js",
+   "line": 407,
+   "computes": "migration/repair on load",
+   "inputs": "raw p",
+   "outputs": "p (_rev+1)",
+   "units": "",
+   "consumers": [
+    "app.js:110,178,1321,1417,1466",
+    "storage.js:53,58,79",
+    "changes.js:23",
+    "generator.js:723",
+    "pro.js:351,472",
+    "rfi.js:368",
+    "templates.js:1413",
+    "tplfix.js:51",
+    "permit-zip.js:103"
+   ],
+   "notes": "merges only settings/roof/exterior/site; no version migrations"
+  },
+  {
+   "id": "N.levelGeom",
+   "file": "model.js",
+   "line": 155,
+   "computes": "walls/openings/loops derived from rooms",
+   "inputs": "p, li",
+   "outputs": "{walls,openings,loops,raw}",
+   "units": "cm",
+   "consumers": [
+    "estimate",
+    "norms",
+    "engineering",
+    "renovacija",
+    "furncheck",
+    "structcheck",
+    "view3d",
+    "drawings"
+   ],
+   "notes": "cache WeakMap+_rev"
+  },
+  {
+   "id": "N.roomArea",
+   "file": "model.js",
+   "line": 329,
+   "computes": "area: room polygon at wall axes",
+   "inputs": "r",
+   "outputs": "m2",
+   "units": "m2",
+   "consumers": [
+    "app.js:705(old)",
+    "autofurnish.js:1062",
+    "roofui.js:182"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.roomNetAreaRaw",
+   "file": "model.js",
+   "line": 306,
+   "computes": "area: net (old, corners subtracted twice)",
+   "inputs": "p,r",
+   "outputs": "m2",
+   "units": "m2",
+   "consumers": [
+    "norms netPoly/netArea fallback"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.roomNetArea",
+   "file": "model.js",
+   "line": 328,
+   "computes": "area: net -> delegates N.Norms.netArea",
+   "inputs": "p,r",
+   "outputs": "m2",
+   "units": "m2",
+   "consumers": [
+    "estimate GRI-01/heated/garage",
+    "app.js:712,771",
+    "drawings.js:1793,2575",
+    "drawings-ui.js:150",
+    "ifc.js:178",
+    "pdf-client.js:142",
+    "engineering context",
+    "autofurnish.js:180"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Norms.netArea",
+   "file": "norms.js",
+   "line": 203,
+   "computes": "area: net by inner wall faces minus stair hole",
+   "inputs": "p,r",
+   "outputs": "m2",
+   "units": "m2",
+   "consumers": [
+    "N.roomNetArea",
+    "engineering lux",
+    "attic.js:299",
+    "qbasis",
+    "viewer3d.js:72"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Norms.lowPart",
+   "file": "norms.js",
+   "line": 259,
+   "computes": "area below 1.6 m (attic)",
+   "inputs": "p,r",
+   "outputs": "{area}",
+   "units": "m2",
+   "consumers": [
+    "Norms.areas"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Norms.levelGross",
+   "file": "norms.js",
+   "line": 59,
+   "computes": "area: gross/statybinis (outer contour)",
+   "inputs": "p,li",
+   "outputs": "m2",
+   "units": "m2",
+   "consumers": [
+    "Norms.areas gross/footprint"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Norms.areas",
+   "file": "norms.js",
+   "line": 331,
+   "computes": "areas: naud/gyv/pag/neg/bend/gross/footprint/terrace/site/cover",
+   "inputs": "p",
+   "outputs": "object",
+   "units": "m2",
+   "consumers": [
+    "estimate net/gross",
+    "app.js:335,703,705,937",
+    "export.js:280,468",
+    "pdf-client.js:199,258",
+    "generator.js:500,579",
+    "templates.js:1416",
+    "qbasis.crossCheck",
+    "siteReg",
+    "g-video.js:82"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Norms.roomArea",
+   "file": "norms.js",
+   "line": 2541,
+   "computes": "area: counted (net minus <1.6m)",
+   "inputs": "p,r",
+   "outputs": "m2",
+   "units": "m2",
+   "consumers": [
+    "plan2d.js:294",
+    "export.js:492,511",
+    "pdf-client.js:275",
+    "estimate b text",
+    "qbasis"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Norms.siteReg",
+   "file": "norms.js",
+   "line": 828,
+   "computes": "site regulation indicators (cover, intensity, heights, distances, green)",
+   "inputs": "p",
+   "outputs": "object",
+   "units": "m2,m,%",
+   "consumers": [
+    "regChecks",
+    "sklypo-lapas",
+    "pdf-pp",
+    "siteplan",
+    "reglamentas"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Norms.check",
+   "file": "norms.js",
+   "line": 491,
+   "computes": "all norm checks (aggregates Struct, FurnCheck, Eng.lux)",
+   "inputs": "p",
+   "outputs": "findings[]",
+   "units": "",
+   "consumers": [
+    "norms panel",
+    "Norms.pdfPage",
+    "reportCSV/HTML",
+    "pdf-pp",
+    "permit-zip"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Norms.energy",
+   "file": "norms.js",
+   "line": 1055,
+   "computes": "energy class A++ (STR 2.01.02), Ah, U, envelope areas",
+   "inputs": "p",
+   "outputs": "{cls,ep,Ah,uWall,...}",
+   "units": "kWh/m2",
+   "consumers": [
+    "norms panel",
+    "export KPI",
+    "Eng.heatLoss",
+    "Eng.monthly",
+    "projStats",
+    "improve"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Norms.insulAuto",
+   "file": "norms.js",
+   "line": 1012,
+   "computes": "default insulation thickness for U(A++)",
+   "inputs": "p,I",
+   "outputs": "{wall,roof,floor}",
+   "units": "cm",
+   "consumers": [
+    "N.insulOf"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Norms.improve/foundations/heatings",
+   "file": "norms.js",
+   "line": 1311,
+   "computes": "variant cost deltas via cloned N.estimate",
+   "inputs": "p",
+   "outputs": "rows",
+   "units": "EUR",
+   "consumers": [
+    "norms panel"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.insulOf",
+   "file": "estimate.js",
+   "line": 27,
+   "computes": "insulation choice & thickness",
+   "inputs": "p,facPrice",
+   "outputs": "I",
+   "units": "cm",
+   "consumers": [
+    "estimate",
+    "norms uWallOf",
+    "details N.Layers",
+    "engineering"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.estimate",
+   "file": "estimate.js",
+   "line": 75,
+   "computes": "ALL quantities x prices, totals, stages, net/gross",
+   "inputs": "p",
+   "outputs": "{lines,total,totalM,totalD,hours,stages,gross,net,heated,garage,estShare}",
+   "units": "EUR, m, m2, m3, vnt",
+   "consumers": [
+    "app panelCost (App.est cache)",
+    "export",
+    "pdf-client",
+    "xlsx",
+    "quantities BOM/CSV",
+    "trades",
+    "permit-zip",
+    "changes.estimateDiff",
+    "price-unc",
+    "pro",
+    "qbasis",
+    "schedule.prepare",
+    "simui",
+    "styles/style-packs/catalog-ui deltas",
+    "generator",
+    "norms improve",
+    "storage versions",
+    "g-video"
+   ],
+   "notes": "wrapped by renovacija.js:188"
+  },
+  {
+   "id": "N.BOM",
+   "file": "quantities.js",
+   "line": 110,
+   "computes": "material list (concrete, rebar, blocks, packs)",
+   "inputs": "p, est",
+   "outputs": "[{group,name,unit,qty,pack,from}]",
+   "units": "m3,kg,vnt,m2,m",
+   "consumers": [
+    "estimateCSV",
+    "xlsx",
+    "trades"
+   ],
+   "notes": "R table line 8; mult only for SCALED; STK lines dropped"
+  },
+  {
+   "id": "N.estimateCSV",
+   "file": "quantities.js",
+   "line": 149,
+   "computes": "CSV export of estimate + BOM",
+   "inputs": "p",
+   "outputs": "csv",
+   "units": "EUR",
+   "consumers": [
+    "app export"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Eng.quantities",
+   "file": "engineering.js",
+   "line": 2271,
+   "computes": "MEP quantities: cables, breakers, pipes, ducts, manifolds, trenches",
+   "inputs": "p",
+   "outputs": "{lines,lights,sockets,switches,circuits,emit,trenches}",
+   "units": "m,vnt,m3",
+   "consumers": [
+    "N.estimate mep",
+    "trades",
+    "Eng panel"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Eng.priceOf",
+   "file": "engineering.js",
+   "line": 572,
+   "computes": "MEP symbol -> price id/mult",
+   "inputs": "q",
+   "outputs": "[id,mult,qty,name,stage]",
+   "units": "",
+   "consumers": [
+    "Eng.quantities",
+    "symPrice palette"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Eng.heatLoss",
+   "file": "engineering.js",
+   "line": 1957,
+   "computes": "room heat loss EN 12831, envelope areas",
+   "inputs": "ctx",
+   "outputs": "rooms W",
+   "units": "W,m2",
+   "consumers": [
+    "sizeUFH",
+    "sizeSource",
+    "INZ-85/86"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Eng.trenches",
+   "file": "engineering.js",
+   "line": 3056,
+   "computes": "site trenches volumes and pipe lengths",
+   "inputs": "p,d",
+   "outputs": "{V,sand,back,len,wells}",
+   "units": "m3,m",
+   "consumers": [
+    "Eng.quantities"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Eng.lux",
+   "file": "engineering.js",
+   "line": 647,
+   "computes": "lighting check (lumen method)",
+   "inputs": "p,d",
+   "outputs": "rows",
+   "units": "lx",
+   "consumers": [
+    "Norms.check"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "RoofGeo.model",
+   "file": "roofgeo.js",
+   "line": 476,
+   "computes": "roof model (faces, lines, q)",
+   "inputs": "p",
+   "outputs": "model",
+   "units": "cm",
+   "consumers": [
+    "3D c-roof",
+    "drawings",
+    "estimate",
+    "attic",
+    "norms roofZ"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "RoofGeo.quantities",
+   "file": "roofgeo.js",
+   "line": 652,
+   "computes": "roof areas, plan, lines, drains, gables",
+   "inputs": "p",
+   "outputs": "{main,parts}",
+   "units": "m2,m,vnt",
+   "consumers": [
+    "N.estimate"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "RoofGeo.structure",
+   "file": "roofgeo.js",
+   "line": 677,
+   "computes": "rafters count/len/m3, battens, membrane, tiles",
+   "inputs": "p",
+   "outputs": "{roofs[]}",
+   "units": "m3,m,m2",
+   "consumers": [
+    "N.estimate STK-01..04",
+    "drawings"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Attic.extAreas",
+   "file": "attic.js",
+   "line": 215,
+   "computes": "attic wall/facade area at outer surface",
+   "inputs": "p,cap",
+   "outputs": "{wall,facade}",
+   "units": "m2",
+   "consumers": [
+    "estimate shell/facade",
+    "energy kAtt",
+    "heatLoss"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Attic.roomSurf",
+   "file": "attic.js",
+   "line": 232,
+   "computes": "attic room wall/ceiling/floor surfaces",
+   "inputs": "p,r",
+   "outputs": "{wall,ceil,floor}",
+   "units": "m2",
+   "consumers": [
+    "estimate interior"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.siteArea",
+   "file": "terrain.js",
+   "line": 86,
+   "computes": "site polygon area",
+   "inputs": "p",
+   "outputs": "m2",
+   "units": "m2",
+   "consumers": [
+    "Norms.areas/siteReg",
+    "siteplan",
+    "ntr",
+    "survey"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Terrain.earthworks",
+   "file": "terrain.js",
+   "line": 317,
+   "computes": "cut/fill volumes",
+   "inputs": "p",
+   "outputs": "{cut,fill,zones}",
+   "units": "m3",
+   "consumers": [
+    "estimate PAM-04/PAR-06",
+    "siteui"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Terrain.wallSummary",
+   "file": "terrain.js",
+   "line": 308,
+   "computes": "retaining walls",
+   "inputs": "p",
+   "outputs": "{n,L,A,hMax,hAvg}",
+   "units": "m,m2,cm",
+   "consumers": [
+    "estimate PAM-08",
+    "siteui"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Terrain.foundation",
+   "file": "terrain.js",
+   "line": 389,
+   "computes": "foundation deepening to frost depth",
+   "inputs": "p",
+   "outputs": "{L,extraAvg,steps,Hf}",
+   "units": "m,cm",
+   "consumers": [
+    "estimate PAM-01 mult",
+    "siteui"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.stairGeom/stairRail/stairPrice",
+   "file": "stairs.js",
+   "line": 83,
+   "computes": "stair geometry, rail length, price id",
+   "inputs": "it,p",
+   "outputs": "geom/m/{id,mult}",
+   "units": "cm,m",
+   "consumers": [
+    "estimate",
+    "norms",
+    "3D",
+    "templates"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "REN.quantities",
+   "file": "renovacija.js",
+   "line": 130,
+   "computes": "demolition volumes/mass, new walls",
+   "inputs": "p",
+   "outputs": "Q",
+   "units": "m3,t,m2",
+   "consumers": [
+    "renovacija N.estimate wrapper"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Kitchen.summary",
+   "file": "kitchen.js",
+   "line": 982,
+   "computes": "kitchen modules sum and worktop length",
+   "inputs": "p,r",
+   "outputs": "{rows,sum}",
+   "units": "EUR,m",
+   "consumers": [
+    "kitchen panel"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "kitchen.mod",
+   "file": "kitchen.js",
+   "line": 44,
+   "computes": "KM-* composite module prices from KAT-VIR",
+   "inputs": "code,o",
+   "outputs": "N.PRICES[KM-*], N.ITEMS[km-*]",
+   "units": "EUR",
+   "consumers": [
+    "N.estimate furniture lines"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.itemMult (chain)",
+   "file": "catalog-plus.js",
+   "line": 409,
+   "computes": "item price multiplier: size -> KAT variant (kat-import.js:274) -> worktop length (kitchen.js:99)",
+   "inputs": "item",
+   "outputs": "number",
+   "units": "",
+   "consumers": [
+    "N.estimate",
+    "Kitchen.summary",
+    "app"
+   ],
+   "notes": "3 definitions, load-order dependent"
+  },
+  {
+   "id": "N.unitPrice",
+   "file": "prices.js",
+   "line": 296,
+   "computes": "unit price with multiplier",
+   "inputs": "id,mult",
+   "outputs": "{m,d,h,t}",
+   "units": "EUR",
+   "consumers": [
+    "catalog-ui",
+    "catalog-variants",
+    "kitchen",
+    "engineering",
+    "norms",
+    "app"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.mergeSheetPrices",
+   "file": "prices.js",
+   "line": 302,
+   "computes": "merge price sheet into N.PRICES",
+   "inputs": "rows",
+   "outputs": "mutates N.PRICES",
+   "units": "EUR",
+   "consumers": [
+    "prices.js load"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "kat-import.setPrice",
+   "file": "kat-import.js",
+   "line": 33,
+   "computes": "KAT-* prices",
+   "inputs": "row",
+   "outputs": "N.PRICES[KAT-*] src kat",
+   "units": "EUR",
+   "consumers": [
+    "estimate",
+    "style-packs",
+    "catalog"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.katWindow / N.katSkirting",
+   "file": "kat-import.js",
+   "line": 292,
+   "computes": "exact catalogue window / skirting",
+   "inputs": "o / r",
+   "outputs": "{id,name}",
+   "units": "",
+   "consumers": [
+    "N.estimate",
+    "opening-sched"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Pro.apply / Pro.client",
+   "file": "pro.js",
+   "line": 41,
+   "computes": "own prices override N.PRICES in place; markup",
+   "inputs": "total",
+   "outputs": "EUR",
+   "units": "EUR",
+   "consumers": [
+    "export",
+    "pdf-client",
+    "CSV",
+    "xlsx",
+    "pro.costBlock"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "PriceUnc.status / summary",
+   "file": "price-unc.js",
+   "line": 43,
+   "computes": "price status, interval lo/hi, reserve",
+   "inputs": "est",
+   "outputs": "{total,checkedShare,lo,hi,reserve}",
+   "units": "EUR",
+   "consumers": [
+    "app panelCost",
+    "export PDF page",
+    "xlsx"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "OpenSched.unitPrice",
+   "file": "opening-sched.js",
+   "line": 29,
+   "computes": "window/door unit price (copy of estimate logic)",
+   "inputs": "o",
+   "outputs": "EUR",
+   "units": "EUR",
+   "consumers": [
+    "window schedule",
+    "trades"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "OpenSched.uOf",
+   "file": "opening-sched.js",
+   "line": 45,
+   "computes": "window U (copy of norms formula)",
+   "inputs": "o",
+   "outputs": "W/m2K",
+   "units": "",
+   "consumers": [
+    "window schedule"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "siteui.priceOf",
+   "file": "siteui.js",
+   "line": 601,
+   "computes": "(m+d)*q for retaining walls",
+   "inputs": "id,q",
+   "outputs": "EUR",
+   "units": "EUR",
+   "consumers": [
+    "site forming panel"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.catalogEntries",
+   "file": "catalog-variants.js",
+   "line": 80,
+   "computes": "catalogue card prices (KAT variants: material only)",
+   "inputs": "-",
+   "outputs": "entries",
+   "units": "EUR",
+   "consumers": [
+    "catalog-ui"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.styleDelta",
+   "file": "styles.js",
+   "line": 219,
+   "computes": "style price delta via cloned estimate",
+   "inputs": "p,key",
+   "outputs": "EUR",
+   "units": "EUR",
+   "consumers": [
+    "catalog-ui"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "StylePacks.delta / roomPrices",
+   "file": "style-packs.js",
+   "line": 237,
+   "computes": "style pack delta; reference-room prices (REF)",
+   "inputs": "p,id",
+   "outputs": "EUR",
+   "units": "EUR",
+   "consumers": [
+    "style packs panel"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Orders.orders",
+   "file": "grk.js",
+   "line": 242,
+   "computes": "supplier orders, pack rounding",
+   "inputs": "app",
+   "outputs": "{list,materials}",
+   "units": "EUR",
+   "consumers": [
+    "GRK-12 PDF/CSV"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Schedule.prepare/run/monteCarlo/simulate",
+   "file": "schedule.js",
+   "line": 223,
+   "computes": "simulation stages, costs, P50/P90",
+   "inputs": "p, est",
+   "outputs": "plan, mc",
+   "units": "EUR, days",
+   "consumers": [
+    "simui",
+    "N.buildForecast",
+    "export",
+    "pdf-client",
+    "xlsx"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Schedule.cash",
+   "file": "schedule.js",
+   "line": 98,
+   "computes": "payments per month",
+   "inputs": "sim",
+   "outputs": "svg",
+   "units": "EUR",
+   "consumers": [
+    "simui"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.buildForecast",
+   "file": "simui.js",
+   "line": 61,
+   "computes": "duration/cost forecast P50/P90",
+   "inputs": "p, est",
+   "outputs": "{m50,m90,cost50,cost90}",
+   "units": "months, EUR",
+   "consumers": [
+    "app KPI",
+    "export",
+    "pdf-client",
+    "xlsx",
+    "projStats"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.genHouse / area-budget loop",
+   "file": "generator.js",
+   "line": 97,
+   "computes": "generator: fit area and budget via estimate",
+   "inputs": "req",
+   "outputs": "{p,total}",
+   "units": "EUR,m2",
+   "consumers": [
+    "wizard"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.estimateDiff",
+   "file": "changes.js",
+   "line": 30,
+   "computes": "estimate delta between versions",
+   "inputs": "pa,pb",
+   "outputs": "rows",
+   "units": "EUR",
+   "consumers": [
+    "changes log"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.exportPDF",
+   "file": "export.js",
+   "line": 192,
+   "computes": "main PDF incl. estimate, KPIs, markup (temporarily overrides N.fmtT at 726)",
+   "inputs": "p",
+   "outputs": "pdf",
+   "units": "EUR",
+   "consumers": [
+    "app"
+   ],
+   "notes": "wrapped by mission.js:355"
+  },
+  {
+   "id": "N.exportClientPDF",
+   "file": "pdf-client.js",
+   "line": 174,
+   "computes": "client PDF, total +-10%",
+   "inputs": "p",
+   "outputs": "pdf",
+   "units": "EUR",
+   "consumers": [
+    "export"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "XLSX.build",
+   "file": "xlsx.js",
+   "line": 86,
+   "computes": "xlsx workbook: estimate, BOM, schedule",
+   "inputs": "p",
+   "outputs": "xlsx",
+   "units": "EUR",
+   "consumers": [
+    "app, permit-zip"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Trades.lines",
+   "file": "trades.js",
+   "line": 85,
+   "computes": "estimate lines filtered per trade + CSV totals",
+   "inputs": "p,tr",
+   "outputs": "lines",
+   "units": "EUR",
+   "consumers": [
+    "contractor ZIP"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "QBasis.crossCheck",
+   "file": "qbasis.js",
+   "line": 213,
+   "computes": "cross-check plan/PDF/estimate room areas",
+   "inputs": "p",
+   "outputs": "{rows,mism}",
+   "units": "m2",
+   "consumers": [
+    "tests, qbasis UI"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.Struct.check",
+   "file": "structcheck.js",
+   "line": 31,
+   "computes": "structural warnings (lintels, slab span, wall offset, MEP clash)",
+   "inputs": "p",
+   "outputs": "findings",
+   "units": "",
+   "consumers": [
+    "Norms.check",
+    "PDF",
+    "PP"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.FurnCheck.run",
+   "file": "furncheck.js",
+   "line": 80,
+   "computes": "furniture collisions/passages",
+   "inputs": "p,li",
+   "outputs": "findings",
+   "units": "cm",
+   "consumers": [
+    "plan overlay",
+    "Norms",
+    "autofurnish"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "Kitchen.checks",
+   "file": "kitchen.js",
+   "line": 711,
+   "computes": "kitchen work triangle, passages",
+   "inputs": "p,r",
+   "outputs": "findings",
+   "units": "cm",
+   "consumers": [
+    "kitchen panel"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "N.Layers",
+   "file": "details.js",
+   "line": 28,
+   "computes": "construction layer build-ups (thickness)",
+   "inputs": "p",
+   "outputs": "layers",
+   "units": "cm",
+   "consumers": [
+    "details drawings",
+    "pdf-pp"
+   ],
+   "notes": "not linked to settings.extWall/U_WALL/BOM"
+  }
+ ],
+ "duplicates": [
+  {
+   "id": "D1",
+   "quantity": "gross/statybinis/bendrasis area & footprint",
+   "sites": [
+    "norms.js:59 levelGross",
+    "estimate.js:100 grossArea/totalGross",
+    "Norms.areas().bend",
+    "estimate foot0 vs areas().footprint"
+   ],
+   "severity": "high",
+   "note": "T32 unified est.gross; foot0/totalGross still at wall axes in quantities"
+  },
+  {
+   "id": "D2",
+   "quantity": "room area",
+   "sites": [
+    "Norms.roomArea (plan, PDF)",
+    "N.roomNetArea (app list, room panel, drawings table, IFC, GRI-01)",
+    "mission.js:18 axis polygon"
+   ],
+   "severity": "medium",
+   "note": "attic: differs by part below 1.6 m"
+  },
+  {
+   "id": "D3",
+   "quantity": "external wall / facade area",
+   "sites": [
+    "estimate.js:149-172,346-395",
+    "norms.js energy ~1095",
+    "engineering.js heatLoss 1957",
+    "attic.js:215 extAreas (outer surface)",
+    "renovacija.js:130"
+   ],
+   "severity": "medium",
+   "note": "axis vs outer surface; height with/without slab"
+  },
+  {
+   "id": "D4",
+   "quantity": "envelope areas for heat",
+   "sites": [
+    "Norms.energy",
+    "Eng.heatLoss"
+   ],
+   "severity": "low",
+   "note": ""
+  },
+  {
+   "id": "D5",
+   "quantity": "roof timber/membrane",
+   "sites": [
+    "RoofGeo.structure -> STK-01..04",
+    "quantities.js R STO-01..05"
+   ],
+   "severity": "high",
+   "note": "BOM drops STK lines and uses per-m2 norms"
+  },
+  {
+   "id": "D6",
+   "quantity": "roof area",
+   "sites": [
+    "RoofGeo.quantities",
+    "estimate.js:214-235 legacy coverRects/mansard formula; 351-358 gables"
+   ],
+   "severity": "medium",
+   "note": "legacy roof types only"
+  },
+  {
+   "id": "D7",
+   "quantity": "pack sizes",
+   "sites": [
+    "quantities.js R",
+    "grk-data.js ORDERS_DATA.packs"
+   ],
+   "severity": "medium",
+   "note": "GRI-05 2.1 vs 1.9; GRI-04 2.2 vs 2.0"
+  },
+  {
+   "id": "D8",
+   "quantity": "total cost and duration",
+   "sites": [
+    "est.total + est.stages[].days",
+    "Schedule cost50/90, P50/P90"
+   ],
+   "severity": "medium",
+   "note": ""
+  },
+  {
+   "id": "D9",
+   "quantity": "window/door price",
+   "sites": [
+    "estimate.js:320-345",
+    "opening-sched.js:29"
+   ],
+   "severity": "medium",
+   "note": "copied logic"
+  },
+  {
+   "id": "D10",
+   "quantity": "price reliability",
+   "sites": [
+    "price-unc.js:43 status",
+    "estimate estShare",
+    "pdf-client.js:202 +-10%",
+    "kat rows checked flag"
+   ],
+   "severity": "medium",
+   "note": ""
+  },
+  {
+   "id": "D11",
+   "quantity": "styles",
+   "sites": [
+    "styles.js N.STYLES + styleDelta",
+    "style-packs.js StylePacks.delta/roomPrices REF"
+   ],
+   "severity": "medium",
+   "note": "two style systems"
+  },
+  {
+   "id": "D12",
+   "quantity": "stair rules",
+   "sites": [
+    "norms.js NORM_RULES.stair*",
+    "stairs.js STAIR_RULE/STAIR_RAIL"
+   ],
+   "severity": "low",
+   "note": "hMax 20 vs 18.5"
+  },
+  {
+   "id": "D13",
+   "quantity": "construction build-up",
+   "sites": [
+    "settings.extWall",
+    "details.js N.Layers",
+    "norms.js:936 U_WALL",
+    "quantities.js R SIE-0x",
+    "renovacija insOf"
+   ],
+   "severity": "high",
+   "note": "four unlinked representations"
+  },
+  {
+   "id": "D14",
+   "quantity": "catalogue card price",
+   "sites": [
+    "catalog-variants.js:80 (KAT material only)",
+    "catalog-ui itemPrice / estimate (m+d)*mult"
+   ],
+   "severity": "medium",
+   "note": ""
+  },
+  {
+   "id": "D15",
+   "quantity": "solar/climate",
+   "sites": [
+    "norms SOLAR vs STR_A.sol",
+    "HDD 4000 vs STR_A.climate",
+    "HEAT_DESIGN.te"
+   ],
+   "severity": "low",
+   "note": ""
+  },
+  {
+   "id": "D16",
+   "quantity": "window U formula",
+   "sites": [
+    "norms.js:1116",
+    "opening-sched.js:50",
+    "engineering.js:2005"
+   ],
+   "severity": "low",
+   "note": ""
+  },
+  {
+   "id": "D17",
+   "quantity": "passage widths",
+   "sites": [
+    "furncheck PASS 75",
+    "autofurnish ~90",
+    "kitchen 120",
+    "norms door 80/85"
+   ],
+   "severity": "low",
+   "note": ""
+  },
+  {
+   "id": "D18",
+   "quantity": "sockets/switches/lights",
+   "sites": [
+    "estimate fallback 2/1/1",
+    "Eng.quantities",
+    "Eng SOCK"
+   ],
+   "severity": "low",
+   "note": ""
+  },
+  {
+   "id": "D19",
+   "quantity": "site area & fence",
+   "sites": [
+    "estimate site.w*d, 2(w+d)-4",
+    "N.siteArea/sitePolygon"
+   ],
+   "severity": "medium",
+   "note": "polygon sites"
+  },
+  {
+   "id": "D20",
+   "quantity": "earthworks PAM-04/PAR-06",
+   "sites": [
+    "estimate terrain lines",
+    "Eng.quantities trenches"
+   ],
+   "severity": "low",
+   "note": "same price id, two lines"
+  },
+  {
+   "id": "D21",
+   "quantity": "UFH pipe with PAM-02",
+   "sites": [
+    "PAM-02 price/BOM includes UFH pipe",
+    "GRI-02 per room (estimate.js:408)"
+   ],
+   "severity": "verify",
+   "note": "possible double count"
+  },
+  {
+   "id": "D22",
+   "quantity": "heated area",
+   "sites": [
+    "est.heated",
+    "energy Ah",
+    "areas naud"
+   ],
+   "severity": "low",
+   "note": ""
+  },
+  {
+   "id": "D23",
+   "quantity": "utilities defaults",
+   "sites": [
+    "estimate.js:79",
+    "engineering.js:30"
+   ],
+   "severity": "low",
+   "note": ""
+  },
+  {
+   "id": "D24",
+   "quantity": "money formatters",
+   "sites": [
+    "estimate.js:576-580 fmtMoney/fmtT/fmtE",
+    "local eur() siteui/trades/kitchen/changes"
+   ],
+   "severity": "low",
+   "note": "T33 unified main"
+  }
+ ],
+ "riskyCouplings": [
+  {
+   "id": "K1",
+   "desc": "model.roomNetArea -> Norms.netArea -> model.roomNetAreaRaw (cycle model<->norms)"
+  },
+  {
+   "id": "K2",
+   "desc": "estimate <-> norms <-> engineering cycle (areas, insulAuto, Eng.quantities, Norms.energy, Norms.improve->estimate)"
+  },
+  {
+   "id": "K3",
+   "desc": "Pro.apply mutates N.PRICES in place without _rev bump"
+  },
+  {
+   "id": "K4",
+   "desc": "export.js:726 temporarily overrides global N.fmtT for markup"
+  },
+  {
+   "id": "K5",
+   "desc": "renovacija.js wraps N.estimate; mission.js wraps N.exportPDF"
+  },
+  {
+   "id": "K6",
+   "desc": "N.itemMult/itemName defined 3x, load-order chain"
+  },
+  {
+   "id": "K7",
+   "desc": "~95 UI wrap() of N.App / Plan2D.prototype methods in 11 files"
+  },
+  {
+   "id": "K8",
+   "desc": "3D sets terrain.setRoofPlanes, estimate reads it for roof windows"
+  },
+  {
+   "id": "K9",
+   "desc": "price deltas via N.clone + fake _rev (styles, style-packs, norms variants)"
+  },
+  {
+   "id": "K10",
+   "desc": "normalize ignores roofs/utilities/eng/renov/selections; defaults scattered"
+  },
+  {
+   "id": "K11",
+   "desc": "struct-data.js and price-unc.js are manual JSON copies"
+  },
+  {
+   "id": "K12",
+   "desc": "construction/heating catalogues (STRUCTURES, HEATING, INSUL_*, FUELS) live in estimate.js"
+  }
+ ],
+ "ssotCandidates": [
+  {
+   "area": "walls/openings",
+   "candidate": "N.levelGeom (model.js:155)"
+  },
+  {
+   "area": "room areas",
+   "candidate": "Norms.netArea/areas/roomArea/levelArea -> move to areas module"
+  },
+  {
+   "area": "gross/footprint",
+   "candidate": "Norms.levelGross -> areas().gross/footprint"
+  },
+  {
+   "area": "roof",
+   "candidate": "RoofGeo.model/quantities/structure"
+  },
+  {
+   "area": "quantities+prices",
+   "candidate": "N.estimate().lines with b basis -> split QTO and pricing"
+  },
+  {
+   "area": "unit prices",
+   "candidate": "N.PRICES + N.unitPrice -> immutable registry + overrides layer"
+  },
+  {
+   "area": "materials/assemblies",
+   "candidate": "N.Layers + quantities.R + ORDERS_DATA.packs + N.MAT/KAT"
+  },
+  {
+   "area": "energy U",
+   "candidate": "Norms.energy + Norms.U"
+  },
+  {
+   "area": "duration",
+   "candidate": "N.buildForecast / N.Schedule"
+  },
+  {
+   "area": "environment",
+   "candidate": "Terrain + sitePolygon/siteArea + Sun + Norms.siteReg + Eng.trenches + STR_A.climate"
+  },
+  {
+   "area": "rules",
+   "candidate": "NORM_RULES + STAIR_RULE + FurnCheck + Eng.LUX/VENT_NORM/HEAT_DESIGN + STRUCT_RULES -> rules table"
+  },
+  {
+   "area": "parametric products",
+   "candidate": "kitchen.mod + stairPrice + KAT variant() + itemSize + applyVariant -> variants engine"
+  }
+ ]
+}

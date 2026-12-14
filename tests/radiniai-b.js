@@ -51,12 +51,12 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
     const ar = N.Norms.areas(A.p), e = N.estimate(A.p);
     const html = A.panelCost();
     const m = /<b>([\d,]+) m²<\/b><span>bendrasis plotas<\/span>/.exec(html);
-    return { bend: ar.bend, gross: e.gross, shown: m && m[1], hasOld: /bendras plotas</i.test(html), wallsTitle: /Plotas su sienomis ~/.test(html), table: /Bendrasis plotas/.test(JSON.stringify(N.Norms.areaTable(A.p))) };
+    return { bend: ar.bend, gross: e.gross, shown: m && m[1], hasOld: /bendras plotas</i.test(html), wallsTitle: /Statybinis plotas \(pagal išorinį sienų kontūrą\) [\d,]+ m²/.test(html), table: /Bendrasis plotas/.test(JSON.stringify(N.Norms.areaTable(A.p))) };
   });
-  chk(t28.shown === N_fmt(t28.bend) && !t28.hasOld, 'T28: sąmatos viršuje „bendrasis plotas“ = plotų lentelės bendrasis plotas', `${t28.shown} = ${t28.bend.toFixed(1)} (su sienomis ${t28.gross.toFixed(1)})`);
-  chk(t28.wallsTitle && Math.abs(t28.gross - t28.bend) > 1, 'T28: kitas dydis pavadintas „plotas su sienomis“', t28.gross.toFixed(1));
+  chk(t28.shown === N_fmt(t28.bend) && !t28.hasOld, 'T28: sąmatos viršuje „bendrasis plotas“ = plotų lentelės bendrasis plotas', `${t28.shown} = ${t28.bend.toFixed(1)} (statybinis ${t28.gross.toFixed(1)})`);
+  chk(t28.wallsTitle && Math.abs(t28.gross - t28.bend) > 1, 'T28/T32: kitas dydis pavadintas „statybinis plotas“ (N.Norms.areas.gross)', t28.gross.toFixed(1));
   const files = ['quantities.js', 'xlsx.js', 'export.js'].map((f) => fs.readFileSync(path.join(root, 'js', f), 'utf8'));
-  chk(files.every((s) => !/'Bendras plotas/.test(s)) && files.some((s) => /Plotas su sienomis/.test(s)), 'T28: eksportuose (CSV, XLSX, PDF) nebėra dviprasmio „Bendras plotas“');
+  chk(files.every((s) => !/'Bendras plotas/.test(s)) && files.every((s) => /Statybinis plotas/.test(s) && !/Plotas su sienomis/.test(s)), 'T28: eksportuose (CSV, XLSX, PDF) nebėra dviprasmio „Bendras plotas“');
 
   // ---------- T31 ----------
   await pg.evaluate(() => N.App.showStart(true)); await pg.waitForTimeout(800);

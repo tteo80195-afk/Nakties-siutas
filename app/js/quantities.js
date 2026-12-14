@@ -152,8 +152,8 @@
     L.push(row(['Projektas', p.name || 'Mano namas']));
     L.push(row(['Data', new Date().toLocaleDateString(N.LOCALE)]));
     L.push(row(['Naudingasis plotas, m²', est.net]));
-    L.push(row(['Plotas su sienomis, m²', est.gross]));
-    L.push(row(['Iš viso, € (1 T = 1 €)', Math.round(est.total)]));
+    L.push(row(['Statybinis plotas (pagal išorinį sienų kontūrą), m²', est.gross]));
+    L.push(row(['Iš viso, €', Math.round(est.total)]));
     const Pro = N.Pro && N.Pro.on ? N.Pro : null;
     if (Pro) {
       const mk = +Pro.s.markup || 0, c = p.client || {};
