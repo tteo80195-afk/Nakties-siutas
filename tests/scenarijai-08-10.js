@@ -358,7 +358,7 @@ async function scn08(b) {
   chk('Namas ~50–60 m², 1 aukštas, 2 kambariai + WC + virtuvė', st.levels === 1 && st.gross >= 50 && st.gross <= 66 && st.net >= 45, `naudingasis ${st.net.toFixed(1)} m², bendras ${st.gross.toFixed(1)} m²; ${st.rooms.join(', ')}`);
   chk('Stogas sukurtas automatiškai (3D ir sąmatoje)', st.roofMeshes > 0 && st.roofCost > 0, `tipas ${st.roof}, ${st.roofMeshes} 3D dalys, stogas ${Math.round(st.roofCost)} T`);
   await H.click('#steps [data-step="cost"]'); act('Atidaro „Sąmata“'); await pg.waitForTimeout(800);
-  const costUi = await pg.evaluate(() => { const t = document.querySelector('#pb').innerText; const m = t.match(/([\d  ]+)\s*€ už naudingojo ploto m²/); // T33: kainos eurais return { perM2: m ? +m[1].replace(/\D/g, '') : null, cls: (t.match(/Energinė klasė ([A-G+]+)/) || [])[1], txt: t.slice(0, 400) }; });
+  const costUi = await pg.evaluate(() => { const t = document.querySelector('#pb').innerText; const m = t.match(/([\d  ]+)\s*€ už naudingojo ploto m²/); /* T33: kainos eurais */ return { perM2: m ? +m[1].replace(/\D/g, '') : null, cls: (t.match(/Energinė klasė ([A-G+]+)/) || [])[1], txt: t.slice(0, 400) }; });
   chk('Sąmata už m² – protinga (1 100–3 500 T/m²)', st.perM2 >= 1100 && st.perM2 <= 3500 && costUi.perM2 && Math.abs(costUi.perM2 - st.perM2) < 2, `${Math.round(st.total).toLocaleString('lt')} T / ${st.net.toFixed(1)} m² = ${Math.round(st.perM2)} T/m² (skydelyje ${costUi.perM2})`);
   await pg.screenshot({ path: path.join(OUT, 'scn08-3-samata.png') });
   await overlap('sąmata');
