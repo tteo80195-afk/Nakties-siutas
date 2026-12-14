@@ -25,6 +25,9 @@ normų 3 būsenos ir T45 (N1). Šių temų čia netaisau, tik rašau testus, kur
   Duomenų lentelės (kainos, U reikšmės, klimatas) perrašomos su šaltiniu – tai duomenys, ne skaičiavimo logika. Jei programa naudoja
   aiškiai įvardytą prielaidą (pvz. tinkuojama 0,5 sienų), rankinis skaičiavimas naudoja tą pačią konstantą ir ją įvardija.
 - **Žinomi radiniai** etalonuose ir invariantuose žymimi `known` – jie rodomi ataskaitoje, bet nestabdo testo; nauji nukrypimai – stabdo (exit 1).
+- **Apsauga nuo etalono kopijavimo iš programos.** Pagrindinis darbininkas perrašo auksinius sąmatos vaizdus (`tests/golden/*.json`, A1).
+  Tie vaizdai – programos momentinė kopija, todėl tik rodo pokyčius. Teisingumą įrodo tik `tests/etalonai.js`: jo rankinės reikšmės
+  niekada neperrašomos iš programos; jei etalonas ir programa skiriasi > 1 %, pirmiausia aiškinamasi, kas teisus, ir sprendimas įrašomas čia.
 - **Radinių numeracija:** T42–T76 – kainų pokalbio sąrašas; TK-1xx/2xx – rankiniai etalonai, TK-3xx – invariantai, TK-4xx – vienetai ir apvalinimas.
 
 ## Radiniai
