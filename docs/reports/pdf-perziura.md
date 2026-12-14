@@ -1,6 +1,6 @@
 # PDF peržiūra programoje
 
-Sugeneruota: 2026-12-14 06:34 · `node tests/pdf-perziura.js` · seimos-100.
+Sugeneruota: 2026-12-14 07:14 · `node tests/pdf-perziura.js` · seimos-100.
 
 **Rezultatas: 3/3, konsolės klaidų 0.**
 
@@ -10,9 +10,9 @@ Kliento šablonas: viršelis, 2 vizualizacijos (lauko ir vidaus), apstatyti auk�
 
 | Atvejis | Puslapių PDF | Atvaizduota peržiūroje | Tuščių | Atsisiuntimų iki paspaudimo | Atsisiųsta paspaudus | Vizualizacijų | QR | Laikas |
 |---|---|---|---|---|---|---|---|---|
-| klientas su QR | 7 | 7 | 0 | 0 | taip | 2 | https://example.lt/namas/3d | 51 s |
-| klientas be nuorodos | 7 | 7 | 0 | 0 | taip | 2 | vieta su paaiškinimu | 30 s |
-| PP paketas | 21 | 21 | 0 | 0 | taip | — | — | 18 s |
+| klientas su QR | 7 | 7 | 0 | 0 | taip | 2 | https://example.lt/namas/3d | 44 s |
+| klientas be nuorodos | 7 | 7 | 0 | 0 | taip | 2 | vieta su paaiškinimu | 25 s |
+| PP paketas | 21 | 21 | 0 | 0 | taip | — | — | 23 s |
 
 ![PDF peržiūra](pdf-perziura.png)
 
