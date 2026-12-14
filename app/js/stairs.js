@@ -5,7 +5,7 @@
    N.stairFit(item[, p]) → rekomenduojami matmenys {d} (tiesiems – ilgis, kad h ≈ 17,5 ir 2h + b ≈ 62).
    N.stairPlace(p, li, it, pt[, rot]) → {x, y, rot, d, clash} – laiptai išilgai laisviausios krypties, šonu prie sienos, nekertant sienų ir kitų patalpų.
    N.stairPrice(it) → {id, mult} – kainos eilutė pagal medžiagą (spalvą), daugiklis pagal formos sudėtingumą.
-   stairGeom(...).rail – turėklai ir aptvarai (STR 2.02.12 35.3 p., STR 2.02.09 71.1 p.; taisyklę normose tikrina agentas B):
+   stairGeom(...).rail – turėklai ir aptvarai (STR 2.02.12 35.3 p., 71.1 p.; STR 2.02.09 47.6 p.; taisyklę normose tikrina agentas B):
      {need, minSteps, h, hMin, mode, sides:[{id, name, open}], open:[id], rails:[id], guardOk, ok, len (m)} – need: laiptai turi
      ≥ minSteps pakopų (daugiau kaip 3); h: turėklo aukštis (it.rail.h, numatyta 90 cm, ≥ hMin); open: šonai, kurie nėra prie sienos
      (juose privalomas aptvaras su turėklu); rails: šonai su turėklu pagal it.rail.sides ('open' – atvirose pusėse, prie sienos tik jei
@@ -15,7 +15,7 @@
   const G = N.G;
   const RULE = { min: 60, max: 65, target: 62, hMax: 18.5, hMin: 15, hTarget: 17.5, bMin: 25 };
   N.STAIR_RULE = RULE;
-  // Turėklai: privalomi laiptams, turintiems daugiau kaip 3 pakopas; aukštis ≥ 0,9 m; atvirose pusėse – aptvaras (STR 2.02.12 35.3 p., STR 2.02.09 71.1 p.)
+  // Turėklai: privalomi laiptams, turintiems daugiau kaip 3 pakopas; aukštis ≥ 0,9 m; atvirose pusėse – aptvaras (STR 2.02.12 35.3 p., 71.1 p.; STR 2.02.09 47.6 p.)
   const RAIL = { minSteps: 4, hMin: 90, hDef: 90 };
   N.STAIR_RAIL = RAIL;
   const SIDE_NAME = { left: 'kairėje', right: 'dešinėje', back: 'gale', inner: 'viduryje (laiptų akis)', outer: 'išorėje' };

@@ -923,13 +923,26 @@
     };
     const warmStep = () => {
       if (v._pbrTok !== tok) return;
-      if (w >= reps.length) { r.shadowMap.needsUpdate = true; if (syncRT) syncRT.dispose(); finish(); return; }
+      if (w >= reps.length) { if (syncRT) syncRT.dispose(); return fullWarm(); }
       const o = reps[w++], ts = pbrNow();
       try { drawOne(o); } catch (e) { w = reps.length; }
       const dt = pbrNow() - ts;
       if (dt > 50) pbrLog({ k: 'warm', ms: Math.round(dt), o: o.name || o.type });
       pbrProgress(v, 0.5 + (0.5 * w) / reps.length);
       gpuWait(warmStep);
+    };
+    // paskutinis žingsnis: visa scena su šešėlių žemėlapiu į 1 tašką – šešėlių šešėliuoklės ir viršūnių darbas atskirai nuo pirmo kadro
+    const fullWarm = () => {
+      const ts = pbrNow(), sc = new T.Vector4(), vp = new T.Vector4(), scT = r.getScissorTest();
+      r.getScissor(sc); r.getViewport(vp);
+      try {
+        r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
+        r.shadowMap.needsUpdate = true;
+        PBR_LOOP = true;
+        r.render(v.scene, v.cam);
+      } catch (e) {} finally { PBR_LOOP = false; r.setScissorTest(scT); r.setScissor(sc); r.setViewport(vp); }
+      pbrLog({ k: 'full', ms: Math.round(pbrNow() - ts) });
+      gpuWait(() => { r.shadowMap.needsUpdate = true; finish(); });
     };
     const startWarm = () => {
       v.scene.updateMatrixWorld();
