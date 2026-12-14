@@ -1204,31 +1204,41 @@
     /** Tas pats matas dalimis: po vieną kadrą kas ~40 ms, kad langas nesustingtų (pirmas – „apšilimas“, tada 3 matuojami). */
     benchRasterAsync() {
       if (this._benchP) return this._benchP;
-      // matuojamas įprastas 3D vaizdo kadras ekrane (atvaizdavimas į atskirą taikinį perkompiliuotų visas šešėliuokles –
-      // tai sekundės); trukmė perskaičiuojama į 640×360 atitikmenį (≈ √ pikselių santykio)
-      const r = this.renderer, gl = r.getContext(), px = new Uint8Array(4);
+      // matuojamas įprastas 3D vaizdo kadras ekrane (atskiras taikinys perkompiliuotų visas šešėliuokles). Laukiama ne
+      // blokuojančiu readPixels, o WebGL2 „fence“ žymės – langas nestingsta. Trukmė perskaičiuojama į 640×360 atitikmenį.
+      const r = this.renderer, gl = r.getContext();
+      const fenceOk = typeof gl.fenceSync === 'function';
       let best = Infinity, i = 0;
-      const one = () => {
-        if (this._busy) return false;
-        const loop0 = PBR_LOOP;
-        try {
-          PBR_LOOP = true;
-          r.setRenderTarget(null);
-          const t0 = performance.now();
-          r.render(this.scene, this.cam);
-          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-          return performance.now() - t0;
-        } finally { PBR_LOOP = loop0; this.dirty = true; }
-      };
       this._benchP = new Promise((res) => {
-        const step = () => {
-          const ms = one();
-          if (ms !== false) { if (i > 0) best = Math.min(best, ms); i++; }
-          if (i < 4) return setTimeout(step, 40);
+        const done = () => {
           const c = r.domElement, k = Math.sqrt((640 * 360) / Math.max(1, c.width * c.height));
-          this._rasterMs = best * k;
+          this._rasterMs = (isFinite(best) ? best : 1000) * k;
           this._benchP = null;
           res(this._rasterMs);
+        };
+        const step = () => {
+          if (this._busy) return setTimeout(step, 200);
+          const loop0 = PBR_LOOP;
+          let t0, sync = null;
+          try {
+            PBR_LOOP = true;
+            r.setRenderTarget(null);
+            t0 = performance.now();
+            r.render(this.scene, this.cam);
+            if (fenceOk) { sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); }
+          } finally { PBR_LOOP = loop0; this.dirty = true; }
+          const fin = () => {
+            const ms = performance.now() - t0;
+            if (i > 0) best = Math.min(best, ms);
+            i++;
+            if (i < 4) setTimeout(step, 40); else done();
+          };
+          if (!sync) return fin();
+          const poll = () => {
+            const st = gl.getSyncParameter(sync, gl.SYNC_STATUS);
+            if (st === gl.SIGNALED || performance.now() - t0 > 20000) { gl.deleteSync(sync); fin(); } else setTimeout(poll, 15);
+          };
+          poll();
         };
         setTimeout(step, 40);
       });

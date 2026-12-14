@@ -228,9 +228,11 @@
       const wl = Math.floor((F.CH - 125) / 10) * 10;
       const wW = F.CW - 215 - 60 >= 75 && wl >= 100;
       const wS = !wW && F.CW - 125 >= 120;
+      // naktinė spintelė ne prie durų (antros durys rytinėje sienoje – praėjimas tarp durų ≥ 60 cm, baldų patikra)
+      const byDoor = (u, v) => { const q = F.pt(u, v); return P.openings.some((o) => o.kind === 'door' && o.level === F.r.level && Math.hypot(o.x - q[0], o.y - q[1]) < o.w / 2 + 70); };
       if (F.CH >= bw + 120) {
-        put(F, 'nightstand', 'f', 0, { u: F.CW - 20, v: F.CH / 2 - bw / 2 - 28, rot: 90 });
-        if (!wS || F.CH / 2 + bw / 2 + 55 <= F.CH - 62) put(F, 'nightstand', 'f', 0, { u: F.CW - 20, v: F.CH / 2 + bw / 2 + 28, rot: 90 });
+        if (!byDoor(F.CW - 20, F.CH / 2 - bw / 2 - 28)) put(F, 'nightstand', 'f', 0, { u: F.CW - 20, v: F.CH / 2 - bw / 2 - 28, rot: 90 });
+        if ((!wS || F.CH / 2 + bw / 2 + 55 <= F.CH - 62) && !byDoor(F.CW - 20, F.CH / 2 + bw / 2 + 28)) put(F, 'nightstand', 'f', 0, { u: F.CW - 20, v: F.CH / 2 + bw / 2 + 28, rot: 90 });
       }
       if (wW) put(F, 'wardrobe', 'w', 'start', { w: Math.min(240, wl) });
       else if (wS) put(F, 'wardrobe', 's', 'end', { w: Math.min(200, Math.floor((F.CW - 125 - 10) / 10) * 10) });
@@ -598,6 +600,13 @@
       const bb = G.bbox(G.itemPts(it, d.w, len));
       return [bb.x0, bb.x1];
     } else {
+      // sraigtiniai, kurių pakopos per aukštos (2h + b, h ≤ 18,5, b ≥ 25 – stairs.js), keičiami tiesiais, jei jie koridoriuje telpa šalia durų
+      const sg = N.stairGeom ? N.stairGeom({ cat, level: lowerLevel, x: 0, y: 0, w: d.w, d: d.d }, P) : null;
+      if (sg && !sg.ok && cat === 'stairs-spiral' && N.stairMinLen) {
+        const sd = N.ITEMS['stairs-straight'], c = Math.max(sd.d, N.stairMinLen({ cat: 'stairs-straight', level: lowerLevel }, P));
+        const uu = c <= F.CW - 2 * gap ? stairsU(F, rooms, c, where === 'end' ? F.CW - c / 2 - gap : c / 2 + gap, false, true) : null;
+        if (uu != null) return stairsAt(lowerLevel, upperCor, 'stairs-straight', where, gap, rooms);
+      }
       const u0 = where === 'end' ? F.CW - d.w / 2 - 5 : d.w / 2 + 5;
       // sraigtiniai – koridoriaus gale, kur už jų nėra durų
       const u = rooms ? [u0, F.CW - u0].find((uu) => { const a = F.pt(uu - d.w / 2, 0)[0], b2 = F.pt(uu + d.w / 2, 0)[0], sx = [Math.min(a, b2), Math.max(a, b2)]; return rooms.all.every((r) => { if (r._spec && (r._spec.noDoor || r._spec.via)) return true; const { x, w } = r._rect, dw = N.DOOR_TYPES[(r._spec && r._spec.door) || TH.intDoor].w; return [[x + 22, x + 22 + dw], [x + w - 22 - dw, x + w - 22]].some((iv) => iv[1] < sx[0] - 10 || iv[0] > sx[1] + 10); }); }) : u0;
