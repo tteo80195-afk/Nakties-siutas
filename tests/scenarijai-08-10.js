@@ -55,7 +55,7 @@ const SIG_FN = () => {
   const canon = (o) => (Array.isArray(o) ? o.map(canon) : o && typeof o === 'object' ? Object.keys(o).sort().reduce((m, k) => ((m[k] = canon(o[k])), m), {}) : o);
   // 2D: kas nupiešta dabartiniame aukšte
   const svg = A.plan.svg;
-  const ids = (k) => [...svg.querySelectorAll(`[data-k="${k}"]`)].map((e) => e.dataset.id).sort().join(',');
+  const ids = (k) => [...new Set([...svg.querySelectorAll(`[data-k="${k}"]`)].map((e) => e.dataset.id))].sort().join(",");
   const li = A.level;
   const want = {
     r: p.rooms.filter((r) => r.level === li).map((r) => r.id).sort().join(','),
@@ -113,6 +113,7 @@ async function scn10(b) {
     await pg.waitForTimeout(150); await H.esc(2);
   };
   const sel = async (x, y) => { await H.tool('select'); await H.clickAt(x, y); await pg.waitForTimeout(150); };
+  const tab = async (k) => { if (await pg.isVisible(`#pb [data-extab="${k}"]`)) await H.click(`#pb [data-extab="${k}"]`); };
   const ctxMenuLevel = async (idx) => { await pg.click(`#flist [data-lv="${idx}"]`, { button: 'right' }); await pg.waitForTimeout(250); };
 
   // --- Planas, 1 aukštas
@@ -152,15 +153,15 @@ async function scn10(b) {
   await step('Garažas 4×6 m (automatinis garažo stogas)', () => room('garage', [1000, 0], [1400, 600]));
   await step('Garažo vartai', async () => { await H.tool('door'); await H.click('#pb [data-dt="garage"]'); await H.clickAt(1200, 600); await H.esc(); });
   // --- Išorė ir aplinka
-  await step('Stogas: keturšlaitis', async () => { await H.click('#steps [data-step="ext"]'); await pg.waitForTimeout(400); await H.click('#pb [data-roof="hip"]'); });
+  await step('Stogas: keturšlaitis', async () => { await H.click('#steps [data-step="ext"]'); await pg.waitForTimeout(400); await tab('roof'); await H.click('#pb [data-roof="hip"]'); });
   await step('Stogas: mansardinis', () => H.click('#pb [data-roof="mansard"]'));
   await step('Stogo nuolydis (→ klavišas)', async () => { await pg.focus('#f-pitch'); await pg.keyboard.press('ArrowRight'); await H.esc(); });
   await step('Stogo danga', async () => { const c = await pg.evaluate(() => [...document.querySelectorAll('#pb [data-cover]')].map((b) => b.dataset.cover).find((x) => x !== N.App.p.roof.cover)); await H.click(`#pb [data-cover="${c}"]`); });
-  await step('Fasadas', async () => { const f = await pg.evaluate(() => [...document.querySelectorAll('#pb [data-facade]')].map((b) => b.dataset.facade).find((x) => x !== N.App.p.exterior.facade)); await H.click(`#pb [data-facade="${f}"]`); });
+  await step('Fasadas', async () => { await tab('fac'); const f = await pg.evaluate(() => [...document.querySelectorAll('#pb [data-facade]')].map((b) => b.dataset.facade).find((x) => x !== N.App.p.exterior.facade)); await H.click(`#pb [data-facade="${f}"]`); });
   await step('Langų rėmų spalva', async () => { const f = await pg.evaluate(() => [...document.querySelectorAll('#pb [data-frame]')].map((b) => b.dataset.frame).find((x) => x !== N.App.p.exterior.frame)); await H.click(`#pb [data-frame="${f}"]`); });
   await step('Cokolio spalva', async () => { const f = await pg.evaluate(() => [...document.querySelectorAll('#pb [data-plinth]')].map((b) => b.dataset.plinth).find((x) => x !== N.App.p.exterior.plinth)); await H.click(`#pb [data-plinth="${f}"]`); });
   await step('Pamatai (sąrašas)', async () => { const v = await pg.evaluate(() => [...document.querySelectorAll('#f-found option')].map((o) => o.value).find((x) => x !== N.App.p.exterior.foundation)); await pg.selectOption('#f-found', v); await pg.waitForTimeout(150); await H.esc(); });
-  await step('Sklypo plotis 30 m', async () => { await H.fill('#f-sw', 30); await H.esc(); });
+  await step('Sklypo plotis 30 m', async () => { await tab('site'); await H.fill('#f-sw', 30); await H.esc(); });
   await step('Sklypo gylis 36 m', async () => { await H.fill('#f-sd', 36); await H.esc(); });
   await step('Tvora', async () => { const f = await pg.evaluate(() => [...document.querySelectorAll('#pb [data-fence]')].map((b) => b.dataset.fence).find((x) => x !== N.App.p.site.fence)); await H.click(`#pb [data-fence="${f}"]`); });
   await step('Šiaurės kryptis (→ klavišas)', async () => { await pg.focus('#f-north'); await pg.keyboard.press('ArrowRight'); await H.esc(); });

@@ -699,6 +699,8 @@
     if (o.roof) Object.assign(P.roof, o.roof);
     if (o.knee) atticize(o.knee);
     if (o.exterior) Object.assign(P.exterior, o.exterior);
+    // A++: Kers > 1 (STR 2.01.02 2 priedo 89 p.) su šilumos siurbliu pasiekiama tik su saulės elektrine – numatytoji 3 kW (savininko sprendimas 2026-12-14)
+    P.utilities = Object.assign({ solar: 3 }, P.utilities || {}, o.utilities || {});
     P.exterior.frame = TH.frameColor;
     // Sklypas
     const pts = [];

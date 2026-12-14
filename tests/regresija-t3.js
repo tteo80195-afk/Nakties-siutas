@@ -38,15 +38,16 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     const t = tries[0];
     out.c025 = { tid: t.tid, ins: [t.w, t.r, t.f], C1: t.e.C1, C2: t.e.C2, ren: t.e.renewShare, cls: t.e.cls, blocks: t.e.blocks };
     // a) klasifikavimas (N.Norms.classify – ta pati funkcija, kurią naudoja energy()): testuotojo atvejis C1 0,25 + AEI 66 %
-    const K = (m) => N.Norms.classify(Object.assign({ C1: 0.25, C2: 0.61, n50: 0.6, etaRec: 0.8, fanW: 0.45, renewShare: 0.66, Kers: 0.85, Henv: 60, HenvA: 67 }, m));
+    const K = (m) => N.Norms.classify(Object.assign({ C1: 0.25, C2: 0.61, n50: 0.6, etaRec: 0.8, fanW: 0.45, renewShare: 0.66, Kers: 1.5, Henv: 60, HenvA: 67 }, m));
     chk(K({}).cls === 'A++', 'C1 0,25 + AEI 66 % (kiti rodikliai atitinka) → A++', JSON.stringify(K({})));
     chk(K({ C1: 0.29 }).cls === 'A++' && K({ C1: 0.30 }).cls === 'A+', 'riba C1 < 0,30: 0,29 → A++, 0,30 → A+ (STR 15.1 p.)');
     chk(K({ renewShare: 0.98, C2: 0.17 }).cls === 'A++', 'granulės: AEI 98 %, C2 0,17 → A++');
-    chk(K({ C2: 0.85 }).cls === 'A' && K({ renewShare: 0.5 }).cls === 'A+' && K({ n50: 1.0 }).cls === 'A' && K({ etaRec: 0.7 }).cls === 'A' && K({ Henv: 68 }).cls === 'A+',
-      'C2 0,85 → A; AEI 50 % → A+; n50 1,0 → A; η 0,70 → A; Henv > norma → A+');
+    chk(S.kersGate === true && K({ Kers: 0.9 }).cls === 'A+' && K({ Kers: 1.01 }).cls === 'A++', 'Kers > 1 – privaloma A++ sąlyga (0,9 → A+, 1,01 → A++)');
+    chk(K({ C2: 0.85 }).cls === 'A' && K({ Kers: 1.0 }).cls === 'A+' && K({ n50: 1.0 }).cls === 'A' && K({ etaRec: 0.7 }).cls === 'A' && K({ Henv: 68 }).cls === 'A+',
+      'C2 0,85 → A; Kers 1,0 → A+; n50 1,0 → A; η 0,70 → A; Henv > norma → A+');
     // b) tikras namas: didžiausias C1, kai Henv ≤ Henv(A++) – A++ ir be energijos klaidos
-    chk(t.e.C1 > 0.2 && t.e.Henv <= t.e.HenvA, 'tikras namas su aukščiausiu C1, kai Henv ≤ Henv(A++)', f3(t.e.C1) + ` (${t.tid}, šiltinimas ${t.w}/${t.r}/${t.f} cm, šiaurė ${t.nr}°, Henv ${Math.round(t.e.Henv)}/${Math.round(t.e.HenvA)})`);
-    chk(Math.abs(t.e.renewShare - 0.66) < 0.03, 'jo AEI ≈ 66 %', Math.round(t.e.renewShare * 100) + ' %');
+    chk(t.e.C1 > 0.1 && t.e.Henv <= t.e.HenvA, 'tikras namas su aukščiausiu C1, kai Henv ≤ Henv(A++)', f3(t.e.C1) + ` (${t.tid}, šiltinimas ${t.w}/${t.r}/${t.f} cm, šiaurė ${t.nr}°, Henv ${Math.round(t.e.Henv)}/${Math.round(t.e.HenvA)})`);
+    chk(t.e.Kers > 1, 'jo Kers > 1 (su 3 kW saulės elektrine)', t.e.Kers.toFixed(2));
     chk(t.e.cls === 'A++' && t.e.passA && !t.e.blocks.length, 'tikras namas → A++', t.e.cls + ' ' + t.e.blocks.join('; '));
     const fe = N.Norms.check(t.q).filter((x) => x.code === 'energy');
     chk(!fe.length, 'normų patikroje nėra „Energinė klasė … – reikia A++“', fe.map((x) => x.title).join('; '));
@@ -60,8 +61,16 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     });
     chk(heat['INZ-33'].renewShare > 0.95 && heat['INZ-33'].cls === 'A++', 'granulių katilas (AEI ~98 %) → A++', Math.round(heat['INZ-33'].renewShare * 100) + ' % ' + heat['INZ-33'].cls + ' C2 ' + f3(heat['INZ-33'].C2));
     chk(heat['INZ-02'].cls === 'A++' && heat['INZ-31'].cls === 'A++', 'šilumos siurbliai oras–vanduo ir geoterminis → A++');
-    chk(heat['INZ-22'].cls !== 'A++' && /50 %/.test(heat['INZ-22'].blocks.join()), 'dujinis katilas → ne A++ (AEI ≤ 50 %, C2 > 0,70)', heat['INZ-22'].cls + ': ' + heat['INZ-22'].blocks.join('; '));
-    chk(heat['INZ-32'].cls !== 'A++' && /C2/.test(heat['INZ-32'].blocks.join()), 'oras–oras su elektriniu boileriu → ne A++ dėl C2', heat['INZ-32'].cls + ' C2 ' + f3(heat['INZ-32'].C2));
+    chk(heat['INZ-22'].cls !== 'A++' && /Kers/.test(heat['INZ-22'].blocks.join()) && /C2/.test(heat['INZ-22'].blocks.join()), 'dujinis katilas → ne A++ (Kers < 1, C2 > 0,70)', heat['INZ-22'].cls + ': ' + heat['INZ-22'].blocks.join('; '));
+    const q32 = JSON.parse(JSON.stringify(t.q)); q32.utilities = Object.assign({}, q32.utilities, { heat: 'INZ-32', solar: 0 }); const e32 = E(q32);
+    chk(e32.cls !== 'A++' && /C2/.test(e32.blocks.join()), 'oras–oras su elektriniu boileriu be saulės elektrinės → ne A++ dėl C2', e32.cls + ' C2 ' + f3(e32.C2));
+    // šilumos siurblys be saulės elektrinės: Kers < 1 → ne A++, pasiūlymas „Pridėti ~3 kW saulės elektrinę (+X T)“ vienu paspaudimu
+    const q0 = JSON.parse(JSON.stringify(t.q)); q0.utilities = Object.assign({}, q0.utilities, { solar: 0 }); const e0pv = E(q0);
+    chk(!e0pv.passA && e0pv.failA.includes('aei') && e0pv.Kers < 1, 'oras–vanduo be saulės elektrinės: Kers < 1 → ne A++', e0pv.cls + ' Kers ' + e0pv.Kers.toFixed(2));
+    const fpv = N.Norms.check(q0).find((x) => x.code === 'energy');
+    const lab = fpv && fpv.fx ? N.Norms.fixLabel(q0, fpv) : '';
+    chk(fpv && /Pridėti ~3 kW saulės elektrinę/.test(fpv.fix || fpv.how || JSON.stringify(fpv)) && /\+/.test(fpv.fix || fpv.how || JSON.stringify(fpv)) && /Pridėti ~3 kW saulės elektrinę/.test(lab), 'pasiūlymas „Pridėti ~3 kW saulės elektrinę (+X T)“', (fpv && (fpv.fix || fpv.how)) + ' | ' + lab);
+    if (fpv && fpv.fx) { const app = { p: q0, commit() {}, renderAll() {}, render() {}, toast() {} }; N.Norms.applyFix(app, fpv); const ea = E(app.p); chk(ea.passA && +app.p.utilities.solar === 3, 'po pataisymo – 3 kW saulės elektrinė ir A++', ea.cls + ' Kers ' + ea.Kers.toFixed(2)); }
     const hs = N.Norms.cached.heatings(t.q);
     chk(new Set(hs.map((r) => r.cls)).size > 1, 'šildymo lentelėje klasės skiriasi (ne visur A+)', hs.map((r) => r.name + ' ' + r.cls).join(', '));
     // saulės elektrinė dengia boilerio elektrą → C2 mažėja
@@ -88,6 +97,8 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     const badU = out.tpl.filter((x) => !(x.uOk.wall && x.uOk.roof && x.uOk.floor));
     chk(!badU.length, 'visų šablonų sienų ≤ 0,11, stogo ≤ 0,10, grindų ≤ 0,12 W/(m²·K)', badU.map((x) => x.id + ' ' + JSON.stringify(x.uOk)).join(', '));
     chk(out.tpl.every((x) => x.uWall <= 0.11 + 1e-9 && x.uRoof <= 0.1 + 1e-9 && x.uRoofLow <= 0.1 + 1e-9), 'U vertės tiesiogiai (sienos, stogas, žemesni stogai)', 'max sienų ' + f3(Math.max(...out.tpl.map((x) => x.uWall))) + ', stogo ' + f3(Math.max(...out.tpl.map((x) => Math.max(x.uRoof, x.uRoofLow)))) + ', grindų ' + f3(Math.max(...out.tpl.map((x) => x.uFloor))));
+    chk(N.TEMPLATES.every((T) => +(N.normalize(T.build()).utilities || {}).solar === 3), 'visi šablonai – su 3 kW saulės elektrine (Kers > 1)');
+    const estS = N.estimate(tpl('seimos-100')); chk((estS.lines || []).some((l) => l.id === 'ELE-06' && Math.abs(l.qty - 3) < 1e-9), 'sąmatoje ELE-06 × 3');
     // vartotojo pasirinktas plonesnis šiltinimas paliekamas (numatytasis tik kai nepasirinkta)
     const qu = tpl('seimos-100'); qu.exterior.insWall = 20; chk(N.insulOf(qu).wall === 20 && E(qu).uWall > 0.11, 'pasirinktas 20 cm sienų šiltinimas išlieka (U > 0,11)');
     // sąmatoje papildomas šiltinimas matomas
