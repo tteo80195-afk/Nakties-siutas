@@ -12,7 +12,7 @@ const ROWS = [
   ['S2', 'sofa', 'Sofa dvivietė', '1700×820×900', '#2f5d4e', 'aksomas, žalias', [1700, 820, 900], (p) => p.type === 'sofa' && p.vietos === 2 && p.isdestymas === 'tiesi'],
   ['S3', 'sofa', 'Sofa trivietė „Oda“', '2200×800×950', '#7a5537', 'oda, ruda', [2200, 800, 950], (p) => p.vietos === 3 && p.medziaga === 'oda'],
   ['SL', 'sofa', 'Kampinė sofa L', '2900×850×1900', '#c9c3b8', 'audinys, boucle', [2900, 850, 1900], (p) => p.isdestymas === 'kampinė L' && p.moduliai.includes('kampinis')],
-  ['SG', 'sofa', 'Sofa su gulimuoju moduliu', '2600×830×1000', '#8d9096', 'audinys', [2600, 830, 1000], (p) => p.isdestymas === 'su gulimuoju moduliu' && p.moduliai.includes('gulimasis')],
+  ['SG', 'sofa', 'Sofa su gulimuoju moduliu', '2600×830×1600', '#8d9096', 'audinys', [2600, 830, 1600], (p) => p.isdestymas === 'su gulimuoju moduliu' && p.moduliai.includes('gulimasis')],
   ['B16', 'lova', 'Lova „Minkšta“ 1600×2000', '1760×1100×2150', '#a39e95', 'audinys', [1760, 1100, 2150], (p) => p.type === 'bed' && p.ciuzinys === '1600×2000' && p.galvugalis],
   ['B18', 'lova', 'Lova ąžuolas', '1960×900×2100', '#b8925c', 'ąžuolo masyvas', [1960, 900, 2100], (p) => p.ciuzinys === '1800×2000' && p.medziaga === 'mediena'],
   ['B14', 'lova', 'Lova viengulė plati', '1560×1000×2120', '#d9cfbf', 'ąžuolo faneruotė', [1560, 1000, 2120], (p) => p.ciuzinys === '1400×2000'],

@@ -34,8 +34,8 @@
     const mat = /oda|odin|leather/.test(t) && !/ekologin/.test(t) ? 'oda' : /odin|ekologin/.test(t) ? 'oda' : /aksom|audin|boucle|lin|velvet|poliester|veliūr/.test(t) ? 'audinys' : /metal|plien|aliumin/.test(t) && !/ąžuol|medien|faner|masyv|mdf|mdp/.test(t) ? 'metalas' : /ąžuol|uosi|riešut|beržo|medien|faner|masyv|pušies/.test(t) ? 'mediena' : /mdf|mdp|lamin/.test(t) ? 'plokštė' : /marmur|akmen/.test(t) ? 'akmuo' : (type === 'sofa' || type === 'armchair' || type === 'bed') ? 'audinys' : 'mediena';
     p.medziaga = mat;
     if (type === 'sofa') {
-      const corner = /kampin|l formos|kampas/.test(t) || D > 1300;
       const chaise = /gulim|šezlong|chaise/.test(t);
+      const corner = /kampin|l formos|kampas/.test(t) || (D > 1300 && !chaise);
       const seatsName = /dviviet|2 viet/.test(t) ? 2 : /triviet|3 viet/.test(t) ? 3 : /keturviet|4 viet/.test(t) ? 4 : 0;
       const arm = 0.11 * 1000, mods = corner ? 0 : Math.max(1, Math.round((W - 2 * arm) / 650));
       p.isdestymas = corner ? 'kampinė L' : chaise ? 'su gulimuoju moduliu' : 'tiesi';
@@ -109,13 +109,13 @@
     const m = mats(THREE, it, p), g = new THREE.Group(); g.name = 'baldas:' + p.type;
     const box = (w, h, d, mat, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(Math.max(w, 0.002), Math.max(h, 0.002), Math.max(d, 0.002)), mat); o.position.set(x, y + h / 2, z); g.add(o); return o; };
     const cyl = (r, h, mat, x, y, z, seg) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg || 24), mat); o.position.set(x, y + h / 2, z); g.add(o); return o; };
-    const legs4 = (w, d, h, r, mat, inset) => { const i = inset || r * 2; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(r * 2, h, r * 2, mat, a * (w / 2 - i), 0, b * (d / 2 - i))); };
+    const legs4 = (w, d, h, r, mat, inset, cx, cz) => { const i = inset || r * 2; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(r * 2, h, r * 2, mat, (cx || 0) + a * (w / 2 - i), 0, (cz || 0) + b * (d / 2 - i))); };
     const T = p.type;
     if (T === 'sofa' || T === 'armchair') {
       const legH = Math.min(0.1, H * 0.12), seatH = Math.min(0.45, H * 0.52), arm = Math.min(0.12, W * 0.1), back = Math.min(0.2, D * 0.25), u = m.uph;
       const leg = m.leg; const straight = (x0, x1, z0, z1, armL, armR, backOn) => {
         const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-        legs4(w, d, legH, 0.018, leg); box(w, seatH - legH - 0.14, d, u, cx, legH, cz).name = 'pagrindas';
+        legs4(w, d, legH, 0.018, leg, 0, cx, cz); box(w, seatH - legH - 0.14, d, u, cx, legH, cz).name = 'pagrindas';
         if (backOn) box(w, H - legH, back, u, cx, legH, z0 + back / 2).name = 'atlošas';
         if (armL) box(arm, Math.min(H, seatH + 0.2) - legH, d, u, x0 + arm / 2, legH, cz);
         if (armR) box(arm, Math.min(H, seatH + 0.2) - legH, d, u, x1 - arm / 2, legH, cz);
@@ -134,7 +134,7 @@
         straight(-W / 2, W / 2, -D / 2, -D / 2 + sd, true, true, true);
         cushions(-W / 2 + arm, W / 2 - arm - cw, -D / 2 + back, -D / 2 + sd, p.vietos - 1 || 1);
         cushions(W / 2 - arm - cw, W / 2 - arm, -D / 2 + back, D / 2, 1);
-        legs4(cw, D - sd, legH, 0.018, leg); box(cw + arm, seatH - legH - 0.14, D - sd, u, W / 2 - (cw + arm) / 2, legH, D / 2 - (D - sd) / 2);
+        legs4(cw + arm, D - sd, legH, 0.018, leg, 0, W / 2 - (cw + arm) / 2, D / 2 - (D - sd) / 2); box(cw + arm, seatH - legH - 0.14, D - sd, u, W / 2 - (cw + arm) / 2, legH, D / 2 - (D - sd) / 2);
       } else { straight(-W / 2, W / 2, -D / 2, D / 2, true, true, true); cushions(-W / 2 + arm, W / 2 - arm, -D / 2 + back, D / 2, p.vietos); }
     } else if (T === 'bed') {
       const frameH = Math.min(0.35, H * 0.35), headT = 0.08, mt = 0.22, u = p.medziaga === 'mediena' ? m.wood : m.uph;
