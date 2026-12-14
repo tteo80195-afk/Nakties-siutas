@@ -924,6 +924,66 @@
   }
   const COVER_KIND = (id) => { const pr = (N.MAT[id] || {}).price; return pr === 'STD-01' || pr === 'STD-02' ? 'tile' : pr === 'STD-05' ? 'bitumen' : 'sheet'; };
   const bbox2 = (P) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; P.forEach((q) => { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }); return [x0, y0, x1, y1]; };
+  /** T64: drugelio ir mansardinio stogo šlaitai konstrukcijai (gegnėms, lotoms, plėvelei) – ta pati geometrija kaip sąmatos stogo plotas
+      (core/takeoff.js): kiekvienas stogo stačiakampis praplečiamas ext/2 + karnizas visomis kryptimis.
+      Mansarda: apatiniai šlaitai 72° iki lūžio aukščio h1 (≤ 1,7 m arba pastogės nustatymas), įlaida ins = h1 / tg 72°; viršuje – 18° keturšlaitis
+      (kraigas ilgesnės kraštinės kryptimi). Drugelis: du vienšlaičiai (nuolydis effPitch), slėnis per vidurį ilgesnės kraštinės kryptimi.
+      Grąžina { type, faces:[{P2, dir, pitch, uid, roof, rect}], lines:{hip, valley}, area m² } arba null. */
+  function legacyFaces(p) {
+    const R = p.roof || {}, type = R.type;
+    if (type !== 'mansard' && type !== 'butterfly') return null;
+    const ext = p.settings.extWall || 40, grow = ext / 2 + (+R.overhang || 0);
+    const rects = N.coverRects(mainPolys(p));
+    const T72 = Math.tan(72 * DEG), out = { type, faces: [], lines: { hip: [], valley: [] }, area: 0 };
+    const top = N.topLevel(p), z0 = mainBase(p, top);
+    const face = (P2, dir, pitch, ri, k) => { out.faces.push({ P2, dir, pitch, uid: 'main:L' + ri + ':' + k, roof: 'main', rect: 'L' + ri }); out.area += Math.abs(polyA(P2)) / Math.cos(pitch * DEG) / 1e4; };
+    rects.forEach((r, ri) => {
+      const X0 = r[0] - grow, Y0 = r[1] - grow, X1 = r[2] + grow, Y1 = r[3] + grow, w = X1 - X0, d = Y1 - Y0;
+      let x0 = X0, y0 = Y0, x1 = X1, y1 = Y1, zb = z0;
+      if (type === 'mansard') {
+        const h1 = ((N.Attic && N.Attic.info(p) && N.Attic.mansardH1(p, Math.min(r[2] - r[0], r[3] - r[1]) + ext)) || Math.min(1.7, (Math.min(w, d) / 200) * T72 * 0.6)) * 100;
+        const i = h1 / T72;
+        x0 = X0 + i; y0 = Y0 + i; x1 = X1 - i; y1 = Y1 - i; zb = z0 + h1;
+        face([[X0, Y0], [X1, Y0], [x1, y0], [x0, y0]], [0, -1], 72, ri, 'n');
+        face([[X1, Y1], [X0, Y1], [x0, y1], [x1, y1]], [0, 1], 72, ri, 's');
+        face([[X0, Y1], [X0, Y0], [x0, y0], [x0, y1]], [-1, 0], 72, ri, 'w');
+        face([[X1, Y0], [X1, Y1], [x1, y1], [x1, y0]], [1, 0], 72, ri, 'e');
+        [[X0, Y0, x0, y0], [X1, Y0, x1, y0], [X1, Y1, x1, y1], [X0, Y1, x0, y1]].forEach((c) => out.lines.hip.push({ a: [c[0], c[1], z0], b: [c[2], c[3], z0 + h1] }));
+        // viršutinis 18° keturšlaitis
+        const t18 = Math.tan(18 * DEG), lx = x1 - x0 >= y1 - y0, b2 = (lx ? y1 - y0 : x1 - x0) / 2, zr = zb + b2 * t18;
+        if (lx) {
+          const ym = (y0 + y1) / 2, ra = x0 + b2, rb = x1 - b2;
+          face([[x0, y0], [x1, y0], [rb, ym], [ra, ym]], [0, -1], 18, ri, 'un');
+          face([[x1, y1], [x0, y1], [ra, ym], [rb, ym]], [0, 1], 18, ri, 'us');
+          face([[x0, y1], [x0, y0], [ra, ym]], [-1, 0], 18, ri, 'uw');
+          face([[x1, y0], [x1, y1], [rb, ym]], [1, 0], 18, ri, 'ue');
+          [[x0, y0, ra], [x0, y1, ra], [x1, y0, rb], [x1, y1, rb]].forEach((c) => out.lines.hip.push({ a: [c[0], c[1], zb], b: [c[2], ym, zr] }));
+        } else {
+          const xm = (x0 + x1) / 2, ra = y0 + b2, rb = y1 - b2;
+          face([[x0, y1], [x0, y0], [xm, ra], [xm, rb]], [-1, 0], 18, ri, 'uw');
+          face([[x1, y0], [x1, y1], [xm, rb], [xm, ra]], [1, 0], 18, ri, 'ue');
+          face([[x0, y0], [x1, y0], [xm, ra]], [0, -1], 18, ri, 'un');
+          face([[x1, y1], [x0, y1], [xm, rb]], [0, 1], 18, ri, 'us');
+          [[x0, y0, ra], [x1, y0, ra], [x0, y1, rb], [x1, y1, rb]].forEach((c) => out.lines.hip.push({ a: [c[0], c[1], zb], b: [xm, c[2], zr] }));
+        }
+      } else {
+        // drugelis: du vienšlaičiai, slėnis per vidurį ilgesnės kraštinės kryptimi
+        const pitch = effPitch(R);
+        if (w >= d) {
+          const ym = (Y0 + Y1) / 2;
+          face([[X0, Y0], [X1, Y0], [X1, ym], [X0, ym]], [0, -1], pitch, ri, 'n');
+          face([[X1, Y1], [X0, Y1], [X0, ym], [X1, ym]], [0, 1], pitch, ri, 's');
+          out.lines.valley.push({ a: [X0, ym, z0], b: [X1, ym, z0] });
+        } else {
+          const xm = (X0 + X1) / 2;
+          face([[X0, Y1], [X0, Y0], [xm, Y0], [xm, Y1]], [-1, 0], pitch, ri, 'w');
+          face([[X1, Y0], [X1, Y1], [xm, Y1], [xm, Y0]], [1, 0], pitch, ri, 'e');
+          out.lines.valley.push({ a: [xm, Y0, z0], b: [xm, Y1, z0] });
+        }
+      }
+    });
+    return out;
+  }
   function structure(p) {
     const m = model(p);
     if (m._st && m._st.step === rafterStep(p)) return m._st;
@@ -934,20 +994,23 @@
     const hides = (g, q, z, f) => { if (!inConvex(g.P2, q)) return false; if (coplanar(f, g)) return g._fi < f._fi; const dz = Z(g.pl, q) - z; if (dz <= 2) return false; return g.roof === f.roof || dz < 50 || (q[0] > g.wr[0] + 3 && q[0] < g.wr[2] - 3 && q[1] > g.wr[1] + 3 && q[1] < g.wr[3] - 3); };
     const out = { step, roofs: [], total: null };
     m.roofs.forEach((r) => {
-      if (!r.pitched || r.legacy || !(r.faces || []).length) return;
+      // T64: drugelio ir mansardinis (senasis 3D kelias) – šlaitai iš legacyFaces (ta pati geometrija kaip sąmatos plotas)
+      const LG = r.legacy && !r.approx ? legacyFaces(p) : null;
+      if (LG ? !LG.faces.length : !r.pitched || r.legacy || !(r.faces || []).length) return;
       const R = r.R || {};
       // T46: karnizas – tas, kurį naudojo geometrija (barnhouse – 5 cm, ne R.overhang); tarpatramis = matoma gegnė plane − karnizas
       const ov = r.ov != null ? r.ov : R.overhang != null ? R.overhang : 50;
+      const ovSpan = LG && LG.type === 'mansard' ? 0 : ov; // mansardos šlaitai remiasi į sienelę ir lūžio liniją – karnizo neatimame
       const faces = [];
       let spanMax = 0;
-      r.faces.forEach((f) => {
+      (LG ? LG.faces : r.faces).forEach((f) => {
         const d = f.dir, e = [-d[1], d[0]], cs = Math.cos(f.pitch * DEG);
         const P = f.P2;
         const pe = P.map((q) => q[0] * e[0] + q[1] * e[1]);
         const s0 = Math.min(...pe), s1 = Math.max(...pe);
         const ar = polyA(P) > 0 ? 1 : -1;
         const bb = bbox2(P);
-        const cand = F.filter((g) => (g.roof !== f.roof || g.rect !== f.rect) && (g._bb || (g._bb = bbox2(g.P2))) && g._bb[0] < bb[2] && g._bb[2] > bb[0] && g._bb[1] < bb[3] && g._bb[3] > bb[1]);
+        const cand = LG ? [] : F.filter((g) => (g.roof !== f.roof || g.rect !== f.rect) && (g._bb || (g._bb = bbox2(g.P2))) && g._bb[0] < bb[2] && g._bb[2] > bb[0] && g._bb[1] < bb[3] && g._bb[3] > bb[1]);
         // gegnė padėtyje sv: matomas ilgis plane ir galai
         const at = (sv) => {
           let t0 = -1e9, t1 = 1e9;
@@ -988,7 +1051,7 @@
             const r0 = at(v0 + ((v1 - v0) * k) / n);
             if (!r0 || r0.vis < 30) continue;
             raf.push({ a: r0.a, b: r0.b, plan: r0.vis, len: r0.vis / cs });
-            spanMax = Math.max(spanMax, r0.vis - ov);
+            spanMax = Math.max(spanMax, r0.vis - ovSpan);
           }
         }
         faces.push({ uid: f.uid, pitch: f.pitch, dir: d, rafters: raf, n: raf.length, len: raf.reduce((a, q) => a + q.len, 0) });
@@ -996,18 +1059,18 @@
       const sec = rafterSec(Math.max(100, spanMax), step);
       const hsec = { b: sec.b + 25, h: sec.h + 25 };
       hsec.name = secName(hsec.b, hsec.h);
-      const L = r.lines || {};
+      const L = LG ? LG.lines : r.lines || {};
       const mem = (arr) => (arr || []).filter((q) => len3(q.a, q.b) >= 30);
       const hips = mem(L.hip), vals = mem(L.valley);
       const sumL = (arr) => arr.reduce((a, q) => a + len3(q.a, q.b), 0) / 100;
       const q = r.q || {};
       const nR = faces.reduce((a, f) => a + f.n, 0), lenR = faces.reduce((a, f) => a + f.len, 0) / 100;
       const hipL = sumL(hips), valL = sumL(vals);
-      const area = q.area || 0;
+      const area = LG ? LG.area : q.area || 0;
       const ck = COVER_KIND(R.cover || p.roof.cover);
       const bStep = ck === 'tile' ? 0.33 : 0.35;
       const res = {
-        id: r.id, label: r.id === 'main' ? 'Pagrindinis stogas' : partLabel(p, R), step, ov,
+        id: r.id, label: r.id === 'main' ? 'Pagrindinis stogas' : partLabel(p, R), step, ov, legacy: LG ? LG.type : null,
         faces, sec, hsec, spanMax,
         rafters: { n: nR, len: lenR, m3: lenR * (sec.b / 1000) * (sec.h / 1000) },
         hips: { n: hips.length, len: hipL, m3: hipL * (hsec.b / 1000) * (hsec.h / 1000), segs: hips },
@@ -1081,7 +1144,7 @@
   N.RoofGeo = {
     MODEL_TYPES, PART_TYPES, FINISHES, EDGE_MODES, DIRS: SIDE_DIR, FALL_PCT, PARAPET_DEF,
     PITCH_RANGE, COVER_MIN, pitchRange, coverMin, effPitch, fitPitch, pitchWarn,
-    model, parts, autoGarage, exposed, exposedRecs, covers, unionOutline, offsetLoop, approxPlan, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
+    model, parts, autoGarage, exposed, exposedRecs, covers, unionOutline, offsetLoop, approxPlan, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, legacyFaces, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
     /** Brėžiniams (drawings.js roofFaces): įrašo stogų paviršius per pateiktas funkcijas. Grąžina true, jei pagrindinis stogas nubraižytas. */
     drawInto(p, h) {
       const m = model(p);

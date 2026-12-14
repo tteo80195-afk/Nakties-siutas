@@ -200,7 +200,7 @@
       }
       const ax = (MQ && MQ.approx) || LA ? ' – apytiksliai: įstrižas kontūras, plotas iš daugiakampio (prielaida – tikslinama)' : '';
       if (plan > 0.1) {
-      const stM = MQ && MQ.pitched && stOf('main');
+      const stM = (MQ ? MQ.pitched : rt.pitched && !LA) && stOf('main'); // T64: ir drugelio / mansardinis (RoofGeo.legacyFaces)
       const rB = B(`stogo šlaitų plotas ${nf(surf)} m² (plane ${nf(plan)} m², nuolydis ${Math.round(((N.RoofGeo && N.RoofGeo.effPitch ? N.RoofGeo.effPitch(R) : R.pitch) || 0) * 10) / 10}°, su karnizais) – iš to paties stogo modelio kaip 3D ir brėžiniuose${ax}`, [{ k: 'roof' }]);
       add('roof', rt.price, +surf.toFixed(1), { mult: (rt.mult || 1) * (stM ? STK_REM : 1), tag: stM ? 'stk' : null, name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() + (stM ? ' (murlotai, garo izoliacija, tvirtinimai, montavimas)' : '') + ax, b: rB });
       const Ir = N.insulOf(p);

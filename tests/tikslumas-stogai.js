@@ -37,6 +37,32 @@ const TRI_PLAN = offsetArea(TRI, 0.20 + 0.50); // = ½·(10 + 0,7·(2 + √2))²
 const MIX = [[0, 0], [10, 0], [10, 6], [0, 10]]; // stačiakampis 10×6 + trikampis (0,6)-(10,6)-(0,10)
 const MIX_PLAN = offsetArea(MIX, 0.70);
 
+// T64: gegnės kiekvienam šlaitui – programos konvencija: išilgai karnizo L tolygiai n + 1 padėčių, n = ⌈(L − 1 cm) / žingsnis⌉
+// (kraštinės padėtys 0,5 cm nuo kampų), gegnės horizontali projekcija run(s) – iki kito šlaito (45° briauna plane), ilgis = run / cos α;
+// trumpesnės nei 30 cm plane (kampuose, kur stovi briauna) neskaičiuojamos. Skerspjūvis – RAFTER_TABLE pagal ilgiausią tarpatramį (run − karnizas).
+function rafters(L, step, run, pitch) {
+  const n = Math.ceil((L - 1) / step - 1e-6), out = [];
+  for (let k = 0; k <= n; k++) { const s = 0.5 + ((L - 1) * k) / n, r = run(s); if (r >= 30) out.push({ run: r, len: r / Math.cos(pitch * DEG) }); }
+  return out;
+}
+const RT = [[300, 50, 150], [400, 50, 175], [480, 50, 200], [560, 63, 200], [640, 75, 225], [Infinity, 75, 250]];
+const sec = (span) => RT.find((r) => span <= r[0]);
+// Mansarda 10×10 m (ašys), sienos 40, karnizas 50 → 11,40 m; h1 = 1,70 m (be pastogės aukšto – min(1,7; …)); įlaida i = 1,70 / tg 72°
+const M_W = 1140, M_H1 = 170, M_I = 170 / Math.tan(72 * DEG), M_A = M_W - 2 * M_I, M_B2 = M_A / 2;
+const M_LOW = rafters(M_W, 80, (s) => Math.min(M_I, s, M_W - s), 72); // vienam apatiniam šlaitui
+const M_UP = rafters(M_A, 80, (s) => Math.min(s, M_A - s), 18); // vienam viršutiniam (kvadratas → 4 trikampiai)
+const M_N = 4 * M_LOW.length + 4 * M_UP.length;
+const M_LEN = (4 * M_LOW.reduce((a, r) => a + r.len, 0) + 4 * M_UP.reduce((a, r) => a + r.len, 0)) / 100;
+const M_SEC = sec(Math.max(...M_UP.map((r) => r.run)));
+const M_HIPS = (4 * Math.hypot(M_I * Math.SQRT2, M_H1) + 4 * Math.hypot(M_B2 * Math.SQRT2, M_B2 * Math.tan(18 * DEG))) / 100;
+const M_M3 = M_LEN * (M_SEC[1] / 1000) * (M_SEC[2] / 1000) + M_HIPS * ((M_SEC[1] + 25) / 1000) * ((M_SEC[2] + 25) / 1000);
+const M_AREA = (4 * (M_W - M_I) * M_I / Math.cos(72 * DEG) + M_A * M_A / Math.cos(18 * DEG)) / 1e4;
+// Drugelis 10×10 m, 12°, karnizas 60 → 11,60 m; du vienšlaičiai po 11,60 × 5,80 m, slėnis 11,60 m
+const B_W = 1160, B_LOW = rafters(B_W, 80, () => B_W / 2, 12);
+const B_N = 2 * B_LOW.length, B_LEN = (2 * B_LOW.reduce((a, r) => a + r.len, 0)) / 100, B_SEC = sec(B_W / 2 - 60);
+const B_M3 = B_LEN * (B_SEC[1] / 1000) * (B_SEC[2] / 1000) + (B_W / 100) * ((B_SEC[1] + 25) / 1000) * ((B_SEC[2] + 25) / 1000);
+const B_AREA = sq(B_W / 100) / Math.cos(12 * DEG);
+
 const checks = [];
 const near = (id, label, got, exp, tol = 0.005) => checks.push({ id, label, got, exp, ok: got != null && isFinite(got) && Math.abs(got - exp) <= tol });
 const truthy = (id, label, cond, info) => checks.push({ id, label, got: info, exp: true, ok: !!cond });
@@ -154,6 +180,36 @@ srv.listen(0, async () => {
   near('T63', 'pagrindinis vienšlaitis 45°: effPitch, °', r63.mainEff, 22, 1e-9);
   r63.mainGeo.forEach((g) => near('T63', 'pagrindinis vienšlaitis 45°: geometrija = effPitch, °', g, 22, 1e-6));
   r63.edgeGeo.forEach((g) => near('T63', 'pagrindinio vienšlaičio kraštinės savas nuolydis 45° – tose pačiose ribose, °', g, 22, 1e-6));
+
+  /* T64: mansardinis ir drugelio stogas – gegnės, lotos, plėvelė (buvo 0 – STK eilučių nebuvo) */
+  const r64 = await pg.evaluate(() => {
+    const out = {};
+    for (const [t, pitch, ov, cover] of [['mansard', 60, 50, 'roof-ceramic-red'], ['butterfly', 12, 60, 'roof-seam-zinc']]) {
+      const p = __mk([__sq(1000)], { type: t, pitch, overhang: ov, cover });
+      const st = N.RoofGeo.structure(p).roofs.find((r) => r.id === 'main');
+      const E = N.estimate(p), L = (id) => E.lines.filter((l) => l.id === id).reduce((a, l) => a + l.qty, 0);
+      const sto = E.lines.find((l) => /^STO-0/.test(l.id));
+      out[t] = { n: st ? st.rafters.n : 0, len: st ? st.rafters.len : 0, m3: st ? st.m3 : 0, area: st ? st.area : 0, hips: st ? st.hips.len : 0, sec: st ? st.sec.name : '', stk1: L('STK-01'), stk2: L('STK-02'), stk3: L('STK-03'), stk4: L('STK-04'), sto: sto && sto.qty, stoTag: sto && sto.tag };
+    }
+    return out;
+  });
+  near('T64', `mansarda 10×10: gegnių skaičius (4 × ${M_LOW.length} apatinių 72° + 4 × ${M_UP.length} viršutinių 18°; buvo 0)`, r64.mansard.n, M_N, 0);
+  near('T64', 'mansarda: gegnių ilgis, m (run / cos α)', r64.mansard.len, M_LEN, 0.01);
+  truthy('T64', `mansarda: gegnių skerspjūvis ${M_SEC[1]}×${M_SEC[2]} (ilgiausias tarpatramis ${Math.round(Math.max(...M_UP.map((r) => r.run)))} cm)`, r64.mansard.sec === M_SEC[1] + '×' + M_SEC[2], r64.mansard.sec);
+  near('T64', 'mansarda: briaunų ilgis (4 apatinės + 4 viršutinės), m', r64.mansard.hips, M_HIPS, 0.01);
+  near('T64', 'mansarda: medienos tūris STK-01 = Σ ilgis × skerspjūvis, m³', r64.mansard.stk1, M_M3, 0.006);
+  near('T64', 'mansarda: šlaitų plotas, m² (= sąmatos STO-05)', r64.mansard.area, M_AREA, 0.01);
+  near('T64', 'mansarda: sąmatos STO-05 plotas, m²', r64.mansard.sto, M_AREA, 0.05);
+  near('T64', 'mansarda: lotos STK-02 = plotas ÷ 0,33 m (čerpės), m', r64.mansard.stk2, Math.round(M_AREA / 0.33), 0.5);
+  near('T64', 'mansarda: kontrlotos STK-03 = gegnių ilgis, m', r64.mansard.stk3, Math.round(M_LEN), 0.5);
+  near('T64', 'mansarda: plėvelė STK-04 = 1,10 × plotas, m²', r64.mansard.stk4, 1.1 * M_AREA, 0.06);
+  truthy('T64', 'mansarda: STO-05 – 75 % kainos (konstrukcija STK eilutėmis)', r64.mansard.stoTag === 'stk', r64.mansard.stoTag);
+  near('T64', `drugelis 10×10, 12°: gegnių skaičius (2 × ${B_LOW.length}; buvo 0)`, r64.butterfly.n, B_N, 0);
+  near('T64', 'drugelis: gegnių ilgis, m (5,80 / cos 12°)', r64.butterfly.len, B_LEN, 0.01);
+  near('T64', 'drugelis: medienos tūris STK-01 (gegnės + slėnio sija), m³', r64.butterfly.stk1, B_M3, 0.006);
+  near('T64', 'drugelis: šlaitų plotas = 11,60² / cos 12°, m² (= STO-03)', r64.butterfly.area, B_AREA, 0.01);
+  near('T64', 'drugelis: sąmatos STO-03, m²', r64.butterfly.sto, B_AREA, 0.05);
+  near('T64', 'drugelis: plėvelė STK-04 = 1,10 × plotas, m²', r64.butterfly.stk4, 1.1 * B_AREA, 0.06);
 
   /* ---------- Ataskaita ---------- */
   let bad = 0;
