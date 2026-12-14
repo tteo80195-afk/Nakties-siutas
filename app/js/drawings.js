@@ -2378,7 +2378,8 @@
     const Lv = LVL(p, r.level), Hroom = Lv.height, slab = Lv.slab;
     const { E, g } = roomInner(p, r);
     const walls = E.map((e, k) => ({ e, k })).filter((x) => x.e.W > 30);
-    const gapX = out.u(22), rowH = Hroom + slab + 12 + out.u(31);
+    const hasUp = p.items.some((it) => it.level === r.level && N.ITEMS[it.cat] && (N.ITEMS[it.cat].km === 'upper' || N.ITEMS[it.cat].km === 'hood') && G.inPoly([it.x, it.y], r.pts)); // viršutinių spintelių matmenų linija
+    const gapX = out.u(22), rowH = Hroom + slab + 12 + out.u(hasUp ? 41 : 31);
 
     // schema
     const kp = r.pts;
