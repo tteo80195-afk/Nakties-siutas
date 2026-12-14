@@ -302,8 +302,8 @@
     return res;
   }
 
-  /** Kambario plotas grynasis (atėmus pusę sienų storio), m². */
-  N.roomNetArea = (p, r) => {
+  /** Kambario plotas grynasis (atėmus pusę sienų storio), m² – senas apytikslis būdas (kampai atimami du kartus); naudoja tik N.Norms atsarginiu atveju. */
+  N.roomNetAreaRaw = (p, r) => {
     const g = N.levelGeom(p, r.level);
     const S = p.settings;
     let a = G.absArea(r.pts);
@@ -324,6 +324,8 @@
     });
     return Math.max(0, a) / 1e4;
   };
+  /** Grynasis patalpos plotas, m² – vienas šaltinis visiems rodiniams: N.Norms.netArea (vidiniai sienų paviršiai, be laiptų angos). */
+  N.roomNetArea = (p, r) => (N.Norms && N.Norms.netArea && !N.isOutdoor(r) ? N.Norms.netArea(p, r) : N.roomNetAreaRaw(p, r));
   N.roomArea = (r) => G.absArea(r.pts) / 1e4;
 
   /**

@@ -328,7 +328,7 @@
       let h = '';
       lv.forEach((l) => {
         if (l.idx === -1 || (l.idx === -2 && !p.levels.some((q) => q.idx === -1))) h += '<div class="gl">Žemės lygis</div>';
-        const area = p.rooms.filter((r) => r.level === l.idx && !N.isOutdoor(r) && !(N.ROOM_TYPES[r.type] || {}).garage).reduce((s, r) => s + N.roomNetArea(p, r), 0);
+        const area = N.Norms ? N.Norms.levelArea(p, l.idx).naud : p.rooms.filter((r) => r.level === l.idx && !N.isOutdoor(r) && !(N.ROOM_TYPES[r.type] || {}).garage).reduce((s, r) => s + N.roomNetArea(p, r), 0);
         h += `<button class="flr${l.idx === this.level ? ' on' : ''}${l.idx < 0 ? ' bs' : ''}" data-lv="${l.idx}">${N.levelName(l.idx)}<span>${area ? f1(area) + ' m²' : 'tuščia'}</span></button>`;
       });
       if (!p.levels.some((l) => l.idx < 0)) h += '<div class="gl">Žemės lygis</div>';
@@ -694,7 +694,7 @@
       const L = N.getLevel(p, this.level);
       const rooms = p.rooms.filter((r) => r.level === this.level && !N.isOutdoor(r));
       const isGar = (r) => !!(N.ROOM_TYPES[r.type] || {}).garage;
-      const net = rooms.filter((r) => !isGar(r)).reduce((s, r) => s + N.roomNetArea(p, r), 0);
+      const net = N.Norms ? N.Norms.levelArea(p, this.level).naud : rooms.filter((r) => !isGar(r)).reduce((s, r) => s + N.roomNetArea(p, r), 0);
       const gar = rooms.filter(isGar).reduce((s, r) => s + N.roomNetArea(p, r), 0);
       const gross = rooms.reduce((s, r) => s + N.roomArea(r), 0);
       const est = this.est();

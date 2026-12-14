@@ -195,14 +195,14 @@
         out.push([a.p[0] + a.u[0] * s, a.p[1] + a.u[1] * s]);
       });
       // apsauga nuo išsigimusių kontūrų (labai siauros ar keistos formos patalpos)
-      const ar = out.length >= 3 ? G.absArea(out) : 0, ap = N.roomNetArea(p, r) * 1e4;
+      const ar = out.length >= 3 ? G.absArea(out) : 0, ap = N.roomNetAreaRaw(p, r) * 1e4;
       return ar > 0 && ar <= G.absArea(pts) && ar >= ap * 0.8 ? out : null;
     });
   }
   /** Grynasis patalpos plotas pagal vidinius sienų paviršius, m². */
   function netArea(p, r) {
     const q = netPoly(p, r);
-    if (!q) return N.roomNetArea(p, r); // ten laiptų anga jau atimta
+    if (!q) return N.roomNetAreaRaw(p, r); // ten laiptų anga jau atimta
     // laiptų anga perdangoje (laiptai iš žemesnio aukšto) į patalpos plotą neįskaičiuojama (scenarijus SCN-04)
     let hole = 0;
     (p.items || []).forEach((it) => { if ((it.level || 0) === r.level - 1 && (N.ITEMS[it.cat] || {}).stairs && G.inPoly([it.x, it.y], r.pts)) { const dm = N.itemDims(it); hole += dm.w * dm.d; } });
@@ -2240,7 +2240,11 @@
   }
 
   N.areaTable = areaRows;
-  N.Norms = { siteFit: { plan: (p, need) => siteFitPlan(p, need), shift: shiftSite }, siteReg: (p) => siteReg(p), REG_FIELDS, coverSTR, siteInfoHTML: (p) => siteInfoHTML(p), siteInfoRows: (p, sm) => siteInfoRows(p, sm || ((t) => t)), areaTable: areaRows, planOverlay, liveIssues, roomChecks, applyFix, fixLabel, netArea, lowPart, RULE_LIST: CHECKS, areas, check, checklist, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
+  N.Norms = { siteFit: { plan: (p, need) => siteFitPlan(p, need), shift: shiftSite }, siteReg: (p) => siteReg(p), REG_FIELDS, coverSTR, siteInfoHTML: (p) => siteInfoHTML(p), siteInfoRows: (p, sm) => siteInfoRows(p, sm || ((t) => t)), areaTable: areaRows, planOverlay, liveIssues, roomChecks, applyFix, fixLabel, netArea, lowPart, RULE_LIST: CHECKS, areas,
+    /** Rodomas patalpos plotas (be žemesnių nei 1,6 m dalių) – sumos sutampa su naudinguoju / bendruoju plotu. */
+    roomArea: (p, r) => { const l = C.areas(p).levels.find((x) => x.li === r.level); const o = l && l.rooms.find((x) => x.id === r.id); return o ? o.area : N.roomNetArea(p, r); },
+    /** Aukšto plotai iš N.Norms.areas: {naud, bend, gyv, pag, neg, gross}. */
+    levelArea: (p, li) => C.areas(p).levels.find((x) => x.li === li) || { naud: 0, bend: 0, gyv: 0, pag: 0, neg: 0, gross: 0 }, check, checklist, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
   // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
   N.Norms.U = { win: U_WIN, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, vo: STR_A.vo, fanW: STR_A.fanModel, eta: 0.8, nInf: (recup) => (recup ? STR_A.n50Model.recup : STR_A.n50Model.natural) / 20, str: STR_A, hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };
 })();

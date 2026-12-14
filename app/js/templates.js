@@ -1262,7 +1262,7 @@
   /** Šablono statistika. */
   N.templateStats = (p) => {
     const indoor = p.rooms.filter((r) => !N.isOutdoor(r) && r.type !== 'garage');
-    const area = indoor.reduce((s, r) => s + N.roomNetArea(p, r), 0);
+    const area = N.Norms ? N.Norms.areas(p).naud : indoor.reduce((s, r) => s + N.roomNetArea(p, r), 0);
     const floors = new Set(indoor.map((r) => r.level)).size;
     return {
       area: Math.round(area),

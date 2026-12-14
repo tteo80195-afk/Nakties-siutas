@@ -250,7 +250,7 @@
     const planLv = levels.slice(0, Math.max(1, MAX_PAGES - doc.internal.getNumberOfPages() - reserve));
     for (const li of planLv) {
       const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
-      const area = rooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
+      const area = N.Norms ? N.Norms.levelArea(p, li).bend : rooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
       page(N.levelName(li), t('Patalpų plotas {a} m², lubų aukštis {h} cm', { a: N.fmtN(area, 1), h: N.getLevel(p, li).height }));
       const pts = []; rooms.forEach((r) => r.pts.forEach((v) => pts.push(v)));
       const bb = N.G.bbox(pts), pad = 140;
@@ -267,7 +267,8 @@
       const lx = M + 206 * K;
       setF(9, true, INK); T(t('Patalpa'), lx, y); T('m²', W - M, y, { align: 'right' }); y += 2;
       doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(lx, y, W - M, y); y += 4.6 * FK;
-      rooms.slice().sort((a, b) => N.roomNetArea(p, b) - N.roomNetArea(p, a)).forEach((r) => {
+      const ra = (r) => (N.Norms ? N.Norms.roomArea(p, r) : N.roomNetArea(p, r));
+      rooms.slice().sort((a, b) => ra(b) - ra(a)).forEach((r) => {
         if (y > H - 22 * K) return;
         const Tp = N.ROOM_TYPES[r.type] || {};
         doc.setFillColor(Tp.c || '#dddddd'); doc.rect(lx, y - 2.6 * FK, 2.6 * FK, 2.6 * FK, 'F');
@@ -275,7 +276,7 @@
         let nm = r.name || Tp.name || '';
         while (nm.length > 3 && doc.getTextWidth(clean(nm)) > W - M - lx - 18 * K) nm = nm.slice(0, -2) + '…';
         T(nm, lx + 4.5 * FK, y);
-        T(N.fmtN(N.roomNetArea(p, r), 1), W - M, y, { align: 'right' });
+        T(N.fmtN(ra(r), 1), W - M, y, { align: 'right' });
         y += 5.6 * FK;
       });
       doc.line(lx, y - 3, W - M, y - 3);

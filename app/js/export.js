@@ -406,10 +406,10 @@
       let ry = 34 * K;
       if (A && A.levels) {
         setF(11, true, INK); T('Plotai pagal aukštus', rx, ry); ry += 6 * FK;
-        setF(8, false, MUT); T('Aukštas', rx, ry); T('Bendras', rx + rw * 0.55, ry, { align: 'right' }); T('Naudingas', rx + rw * 0.78, ry, { align: 'right' }); T('Gyvenamasis', rx + rw, ry, { align: 'right' }); ry += 4.5 * FK;
+        setF(8, false, MUT); T('Aukštas', rx, ry); T('Bendrasis', rx + rw * 0.55, ry, { align: 'right' }); T('Naudingas', rx + rw * 0.78, ry, { align: 'right' }); T('Gyvenamasis', rx + rw, ry, { align: 'right' }); ry += 4.5 * FK;
         A.levels.forEach((l) => {
           setF(9, false, INK); T(l.name, rx, ry);
-          T(N.fmtN(l.gross, 1), rx + rw * 0.55, ry, { align: 'right' }); T(N.fmtN(l.naud, 1), rx + rw * 0.78, ry, { align: 'right' }); T(N.fmtN(l.gyv, 1), rx + rw, ry, { align: 'right' });
+          T(N.fmtN(l.bend, 1), rx + rw * 0.55, ry, { align: 'right' }); T(N.fmtN(l.naud, 1), rx + rw * 0.78, ry, { align: 'right' }); T(N.fmtN(l.gyv, 1), rx + rw, ry, { align: 'right' });
           ry += 5 * FK;
         });
         ry += 6 * K;
@@ -448,7 +448,7 @@
       let first = true;
       for (const li of levels) {
         const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r));
-        const area = rooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
+        const area = N.Norms ? N.Norms.levelArea(p, li).naud : rooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
         page(N.levelName(li), `Naudingasis plotas ${N.fmtN(area, 1)} m², lubų aukštis ${N.getLevel(p, li).height} cm`, first ? 'Aukštų planai' : null);
         first = false;
         const pts = [];
@@ -472,7 +472,7 @@
           const Tp = N.ROOM_TYPES[r.type] || {};
           doc.setFillColor(Tp.c || '#dddddd'); doc.rect(lx, y - 2.6 * FK, 2.6 * FK, 2.6 * FK, 'F');
           setF(9.5, false, INK); T(r.name || Tp.name || '', lx + 4.5 * FK, y);
-          T(N.fmtN(N.roomNetArea(p, r), 1), W - M, y, { align: 'right' });
+          T(N.fmtN(N.Norms ? N.Norms.roomArea(p, r) : N.roomNetArea(p, r), 1), W - M, y, { align: 'right' });
           y += 5.6 * FK;
         });
       }
@@ -491,7 +491,7 @@
           const nr = (li < 0 ? 'R' + -li : li + 1) + '.' + String(i + 1).padStart(2, '0');
           let wall = matName(r.wall || Tp.wall);
           if (Tp.wet) { const t = r.tile || { mat: 'tile-white-big', h: 'full' }; wall = 'Plytelės ' + (t.h === 'full' ? 'iki lubų' : 'iki ' + t.h + ' cm') + (t.h === 'full' ? '' : '; ' + wall); }
-          rows.push([nr, r.name || Tp.name || '', N.levelShort ? N.levelShort(li) : N.levelName(li), N.fmtN(N.roomNetArea(p, r), 2), matName(r.floor || Tp.floor), wall, Tp.garage ? '–' : matName(r.ceil || 'ceil-gk-white'), N.getLevel(p, li).height + ' cm']);
+          rows.push([nr, r.name || Tp.name || '', N.levelShort ? N.levelShort(li) : N.levelName(li), N.fmtN(N.Norms ? N.Norms.roomArea(p, r) : N.roomNetArea(p, r), 2), matName(r.floor || Tp.floor), wall, Tp.garage ? '–' : matName(r.ceil || 'ceil-gk-white'), N.getLevel(p, li).height + ' cm']);
         });
       });
       const cols = [['Nr.', 14], ['Patalpa', 52], ['Aukštas', 18], ['Plotas, m²', 20], ['Grindys', 52], ['Sienos', 62], ['Lubos', 38], ['Aukštis', 13]];
