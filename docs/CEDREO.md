@@ -81,6 +81,9 @@ Sumos:
 - Normos: 3 būsenos, evakuacinis langas; sąsaja: zonų navigacija, bendros žymos.
 - Tikslumas (antra Code sesija) sulieta 3 kartus; T42–T76 radiniai – `docs/TIKSLUMAS.md`.
 
+- Paskutinė valanda: T77 lubų tipas (g/b numatyta), T78 šeimų virtuvių vandens taškai, zonų skaitikliai ir tuščios būsenos, sodo objektų redagavimas, katalogo paieška ir filtrai, akcentinė siena, METOD išklotinė, B17 (suvestinė be laiko žymos), Architekto A1 grupių aprašas; tikslumas sulieta 6 kartus, paskutinis – ea98be6 (B7 laikino šildymo apsauga, santrauka savininkui `docs/TIKSLUMAS.md`).
+- Suma nuo E0: +7,05 % (29 šablonai; išskaidymas pagal priežastį – `docs/golden-changes.md`, `docs/TIKSLUMAS.md`).
+
 **Kas lieka (kitam etapui)**
 - Interjero katalogo dydis (131 tikras produktas; 7+ reikia tūkstančių – duomenų darbas).
 - Kainos, kurių lapuose nėra: PAX stalčiai ir slankiojančios durys, ENHET dalis, STD-25 sniego užtvarai, medinės lubos (T77).
