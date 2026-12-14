@@ -559,13 +559,14 @@
     const garageArea = indoorRooms.filter(isGar).reduce((s, r) => s + N.Core.areas.roomNetArea(p, r), 0);
     const heated = indoorRooms.filter((r) => !isGar(r)).reduce((s, r) => s + N.Core.areas.roomNetArea(p, r), 0);
     // naudingasis plotas – kaip normų lentelėje (be žemesnių nei 1,6 m pastogės dalių ir be garažo), kad sąmata ir normos rodytų tą patį skaičių
-    let netArea = heated;
-    try { const A = N.Core.areas(p); if (A && A.naud > 0) netArea = A.naud; } catch (e) {}
+    // T52: teisingas 0 m² (pvz. visos patalpos žemesnės nei 1,6 m) nepakeičiamas; plotų klaida registruojama ir grąžinama (netErr)
+    let netArea = heated, netErr = null;
+    try { const A = N.Core.areas(p); if (A && Number.isFinite(A.naud)) netArea = A.naud; } catch (e) { netErr = String((e && e.message) || e); console.error('Sąmata: naudingojo ploto (N.Core.areas) klaida – naudojamas šildomų patalpų plotas', e); }
     // preliminarių kainų dalis – viena taisyklė su GRK-06 (N.PriceUnc.status = 'est'): ne katalogo ir ne savas įkainis
     const est = lines.filter((l) => l.src !== 'sheet' && l.src !== 'own').reduce((s, l) => s + l.t, 0);
     // T32: gross – statybinis plotas iš N.Core.areas (vienas šaltinis); totalGross (iki sienų ašių) – tik kiekiams
     const gross = N.Core.areas(p).build;
-    return { lines, total, subtotal: base.total, base: { total: base.total, totalM: base.totalM, totalD: base.totalD }, totalM, totalD, hours, stages, gross, net: netArea, heated, garage: garageArea, estShare: total ? est / total : 1 };
+    return { lines, total, subtotal: base.total, base: { total: base.total, totalM: base.totalM, totalD: base.totalD }, totalM, totalD, hours, stages, gross, net: netArea, netErr, heated, garage: garageArea, estShare: total ? est / total : 1 };
   };
 
   /** Simuliacijos etapų raktai 3D vaizdui. */
