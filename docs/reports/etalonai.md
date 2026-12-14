@@ -1,8 +1,8 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 11:24 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 204 sutampa, 79 žinomų radinių (laukia taisymo), 10 naujų nukrypimų.
+**Suvestinė:** 214 sutampa, 68 žinomų radinių (laukia taisymo), 11 naujų nukrypimų.
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
@@ -31,8 +31,8 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Sąramos (SIE-07) | 11,4 m | 11,4 m | 0 % | sutampa | Σ (plotis + 0,5) per 7 išorines angas |
 | Juostiniai pamatai (PAM-01, pagrindinė eilutė) | 42,24 m | 42,2 m | −0,1 % | sutampa | išorinių sienų ašių perimetras (vidinių laikančių nėra) |
 | Pamatų gilinimas iki įšalo – daugiklis | 0,15  | 0,15  | 0,1 % | sutampa | (−150 − ⌊(−45 − 120)/10⌋·10) / 130 = 20/130 |
-| Juostinių pamatų betonas (pamatų modelis) | 29,15 m³ | 34,22 m³ | 17,39 % | žinomas radinys TK-107 | 42,243 × (0,40 × 1,20 + 0,70 × 0,30) |
-| Betonas C25/30 medžiagų žiniaraštyje | 29,15 m³ | 17,53 m³ | −39,85 % | žinomas radinys TK-106 | tas pats pamatų tūris kaip pamatų modelyje (0,69 m³/m) |
+| Juostinių pamatų betonas (pamatų modelis) | 29,15 m³ | 29,15 m³ | −0 % | sutampa | 42,243 × (0,40 × 1,20 + 0,70 × 0,30) |
+| Betonas C25/30 medžiagų žiniaraštyje | 29,15 m³ | 29,15 m³ | −0 % | sutampa | tas pats pamatų tūris kaip pamatų modelyje (0,69 m³/m) |
 | Augalinio grunto nukasimas (PAR-04) | 145 m² | 145 m² | 0 % | sutampa | round(90,5 × 1,6) – programos prielaida |
 | Stogo šlaitų plotas (STO-02) | 140,81 m² | 146,2 m² | 3,83 % | žinomas radinys TK-105 | (A + P·0,7 + 0,7²·3,828) / cos 30° |
 | Stogo danga (STD-01) | 140,81 m² | 146,2 m² | 3,83 % | žinomas radinys TK-105 | = šlaitų plotas |
@@ -303,14 +303,14 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Virtuvės sienų dažymas | 51,7 m² | 54,5 m² | 5,41 % | žinomas radinys TK-255 | vidinis perimetras 20,96 × 2,7 − angos 4,89 |
 | Stalviršių ilgis (L + sala) | 8,72 m | 8,72 m | 0 % | sutampa | (360 + 330 − 62) + 244 cm |
 | Virtuvės modulių skaičius | 21 vnt | 21 vnt | 0 % | sutampa | 13 apatinių/aukštų + 5 viršutinės + 4 salos |
-| Virtuvės kaina (planuotojas) | 6 792 € | 7 113 € | 4,73 % | žinomas radinys TK-258 | Σ modulių (KAT dalys + montavimas) + stalviršiai 8,72 m × 150 |
-| Virtuvės kaina sąmatoje (eilutės su virtuvės daiktais) | 6 792 € | 7 113 € | 4,73 % | žinomas radinys TK-258 | ta pati suma |
+| Virtuvės kaina (planuotojas) | 6 792 € | 6 792 € | 0 % | sutampa | Σ modulių (KAT dalys + montavimas) + stalviršiai 8,72 m × 150 |
+| Virtuvės kaina sąmatoje (eilutės su virtuvės daiktais) | 6 792 € | 6 792 € | 0 % | sutampa | ta pati suma |
 | Viena kaina: planuotojas − sąmata | 0 € | 0 € | 0 % | sutampa | 0 |
-| Salos 90 cm apatinė spintelė | 154 € | 475 € | 208,44 % | žinomas radinys TK-258 | KAT-VIR-009 115 × 1,12 ≈ 129 + 25 |
+| Salos 90 cm apatinė spintelė | 154 € | 154 € | 0 % | sutampa | KAT-VIR-009 115 × 1,12 ≈ 129 + 25 |
 | Buitinė technika ir plautuvė (moduliai) | 3 460 € | 3 460 € | 0 % | sutampa | kaitlentė, indaplovė, plautuvė, orkaitė + MW, šaldytuvas, gartraukis |
 | Spintos (BAL-03) | 1 588,75 € | 1 588,75 € | 0 % | sutampa | 2 m × 310 + 2,5 m × 310 × 1,25 |
 | Baro kėdės | 276 € | 276 € | 0 % | sutampa | 4 × 69 |
-| Sąmata: baldai ir įranga | 8 656,75 € | 8 977,75 € | 3,71 % | žinomas radinys TK-258 | virtuvė + kėdės + spintos |
+| Sąmata: baldai ir įranga | 8 656,75 € | 8 656,75 € | 0 % | sutampa | virtuvė + kėdės + spintos |
 | Rozetės: plane (pasiūlymas + 3 įdėtos) − sąmatoje | 0 vnt | 0 vnt | 0 % | sutampa | 0 |
 | Vartotojo rozetės ir šviestuvai plane | 5 vnt | 5 vnt | 0 % | sutampa | 3 rozetės + 2 pakabinami |
 | Elektros taškai: plane − sąmatoje (ELE-48) | 0 vnt | 0 vnt | 0 % | sutampa | 0 |
@@ -328,7 +328,7 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 - Tvoros stulpai: kiekvienai tiesiai atkarpai tarp kampų ir vartų kraštų – ⌈ilgis / 2,5 m⌉ tarpų, bendri galai skaičiuojami kartą.
 - Dangų pagrindų storiai (automobilių 8 + 5 + 30 cm, pėsčiųjų 6 + 5 + 20 cm), terasos sijų žingsnis 40 cm ir atramos 40 × 60 cm, baseino iškasa gylis + 0,3 m – programos prielaidos (core/site.js), naudotos tos pačios.
 - Veja = sklypo plotas − užstatymo plotas (išorinis sienų kontūras 10,4 × 8,4) − kietosios dangos ir baseinas.
-- Žemės darbai – programos reljefo modelio prielaidos (aikštelė 1,2 m, lygis −15 cm, šlaitelis 60 + 1,6·dz, atraminė sienelė kai dz > 30 cm), bet integruota analitiškai. Po namu su juostiniais pamatais žemė virš −45 cm (grindų pagrindo) nukasama – programa tai skaičiuoja tik plokštei.
+- Žemės darbai – programos reljefo modelio prielaidos (aikštelė 1,2 m, lygis −15 cm, šlaitelis 60 + 1,6·dz, atraminė sienelė kai dz > 30 cm), bet integruota analitiškai. Po namu su juostiniais pamatais žemė virš −45 cm (grindų pagrindo) nukasama (TK-262 ištaisyta – anksčiau programa tai skaičiavo tik plokštei).
 - Pamatų gilinimo nereikia: visur aplink namą aikštelė −15 cm, padas −150 ≤ −15 − 120.
 
 | Dydis | Rankinis | Programa | Nukrypimas | Būsena | Formulė |
@@ -354,15 +354,15 @@ Sugeneruota 2026-12-14 11:03 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Baseinas | 1 kompl. | 0 kompl. | −100 % | **KLAIDA** | 1 |
 | Baseino vonia (dugnas + sienos) | 68 m² | 68 m² | 0 % | sutampa | 32 + 24 × 1,5 |
 | Baseino kraštas | 24 m | 24 m | 0 % | sutampa | 2 × (8 + 4) |
-| Likusio sklypo veja | 556,64 m² | 0 m² | −100 % | žinomas radinys TK-260 | 750 − 87,36 − 106 |
+| Likusio sklypo veja | 556,64 m² | 0 m² | −100 % | **KLAIDA** | 750 − 87,36 − 106 |
 | Medžio sodinimo duobė | 0,38 m³ | 0,38 m³ | −1,04 % | sutampa | 0,8 × 0,8 × 0,6 (programa apvalina iki 0,01 m³) |
 | Mulčias aplink medį | 1,13 m² | 1,13 m² | −0,09 % | sutampa | π × 0,6² |
-| Sąmata: aplinka | 36 193,89 € | 33 367,51 € | −7,81 % | **KLAIDA** | 105 × 50 + 3000 + 470 + 21 × 95 + 53 × 65 + 80 + mulčias + veja × 3,5 + 20 000 |
-| Iškasa šlaite (aikštelė be namo pėdsako) | 14,74 m³ | 17,93 m³ | 21,63 % | žinomas radinys TK-261 | 1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai 2 × 0,345 |
-| Iškasa sąmatoje (PAM-04, paruošiamieji) | 64,53 m³ | 17,9 m³ | −72,26 % | žinomas radinys TK-261, TK-262 | aikštelė 14,74 + po namu iki −45 cm 49,80 |
+| Sąmata: aplinka | 36 193,89 € | 33 343,01 € | −7,88 % | **KLAIDA** | 105 × 50 + 3000 + 470 + 21 × 95 + 53 × 65 + 80 + mulčias + veja × 3,5 + 20 000 |
+| Iškasa šlaite (aikštelė be namo pėdsako) | 14,74 m³ | 14,74 m³ | −0,02 % | sutampa | 1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai 2 × 0,345 |
+| Iškasa sąmatoje (PAM-04, paruošiamieji) | 64,53 m³ | 64,5 m³ | −0,05 % | sutampa | aikštelė 14,74 + po namu iki −45 cm 49,80 |
 | Užpylimas | 0 m³ | 0 m³ | 0 % | sutampa | aikštelė tik žeminama |
-| Atraminių sienelių ilgis | 22,6 m | 23,2 m | 2,65 % | žinomas radinys TK-263 | 12,8 + 2 × 4,9 (kol dz > 30 cm) |
-| Atraminių sienelių plotas (su 0,3 m pagrindu) | 18,76 m² | 19,1 m² | 1,79 % | žinomas radinys TK-263 | 12,8 × 0,894 + 2 × ∫₋₁₄₀³⁵⁰ (dz + 30) dy |
+| Atraminių sienelių ilgis | 22,6 m | 22,6 m | −0 % | sutampa | 12,8 + 2 × 4,9 (kol dz > 30 cm) |
+| Atraminių sienelių plotas (su 0,3 m pagrindu) | 18,76 m² | 18,8 m² | 0,19 % | sutampa | 12,8 × 0,894 + 2 × ∫₋₁₄₀³⁵⁰ (dz + 30) dy |
 | Didžiausias sienelės aukštis | 0,59 m | 0,59 m | 0 % | sutampa | dz(−140) = 59,4 cm |
 | Pamatų gilinimas iki įšalo | 0 € | 0 € | 0 % | sutampa | nereikia |
 | Henv = Σ U·A + Ψ | 40,34 W/K | 40,34 W/K | −0 % | sutampa | sienos, stogas (80 × 1,1), grindys × 0,6, langai 0,75 / HST 0,80, durys 1,0, Ψ |
