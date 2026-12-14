@@ -21,3 +21,8 @@ Kiekvienam pridėtam failui (biblioteka, tekstūra, HDRI, modelis) `docs/licenci
 - `app/js/view3d.js` = `cat parts3d/*.js` – po bet kurio `parts3d/` pakeitimo perkurti.
 - Testai su Playwright naudoja `listen(0)` (laisvą prievadą).
 - Vartotojui matomuose tekstuose nėra kūrėjų žymų („TODO-patikrinti“ rodoma kaip „prielaida – tikslinama“).
+
+## Testai
+- Visa patikra: `npm ci && npx playwright install chromium && npm test` (tests/check.sh). Konteineryje Chromium jau įdiegtas – `npm test` pakanka.
+- Auksiniai vaizdai: `node tests/golden.js --check`. Tyčiniai sąmatos, kiekių ar plotų pokyčiai įrašomi `docs/golden-changes.md`, tada `node tests/golden.js --write`. check.sh krenta, jei `tests/golden/` pakeisti be įrašo.
+- Commit'ų prefiksai: `V2-E<n>:` (etapas), tarpiniams – `V2-E<n> WIP:`.

@@ -330,6 +330,7 @@ dialog::backdrop{background:rgba(10,14,30,.45)}
 .nf.nk-e{border-left-color:var(--bad)}.nf.nk-e em{color:var(--bad)}
 .nf.nk-w{border-left-color:#e08a00}.nf.nk-w em{color:#c27400}
 .nf.nk-t em{color:var(--mut)}
+.nf.nk-u{border-left-color:#6a4bc4;border-style:dashed;border-left-style:solid;cursor:default}.nf.nk-u em{color:#6a4bc4}
 .nflag{stroke:var(--bad)!important;stroke-width:3px!important;vector-effect:non-scaling-stroke;stroke-dasharray:6 4}
 .steps li{position:relative}
 .nbad{position:absolute;top:-4px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;font:700 11px/17px system-ui,sans-serif;text-align:center;pointer-events:none}

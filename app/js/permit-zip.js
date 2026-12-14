@@ -151,6 +151,8 @@
     try { CL = N.Norms.checklist(p); } catch (e) { CL = []; }
     const pr = CL.filter((c) => c.status !== 'Netaikoma' && /patikrinti|prielaida/i.test(c.ref || ''));
     if (pr.length) { L.push('', '## Normų taisyklės, kurių šaltinis dar tikslinamas', ''); pr.forEach((c) => L.push(`- ${c.name}: ${String(c.ref).replace(/TODO-patikrinti/g, 'prielaida – tikslinama')}`)); }
+    const un = CL.filter((c) => c.state === 'nepatikrinta'); // N1: trūksta duomenų – nelaikoma atitinkančia
+    if (un.length) { L.push('', `## Nepatikrintos normų taisyklės (${un.length}) – trūksta duomenų`, ''); un.forEach((c) => L.push(`- ${c.name}: ${c.reason}`)); }
     try {
       const est = N.estimate(p), e = est.lines.filter((l) => l.src && l.src !== 'sheet' && l.src !== 'own');
       if (e.length) { L.push('', `## Sąmatos eilutės su įvertinta kaina (${e.length})`, ''); e.slice(0, 40).forEach((l) => L.push(`- ${l.id} ${l.name}: ${Math.round(l.t)} €`)); if (e.length > 40) L.push(`- … dar ${e.length - 40}`); }

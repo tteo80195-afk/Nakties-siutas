@@ -28,16 +28,19 @@ const r2 = (v) => Math.round((+v || 0) * 100) / 100;
   const report = [];
   for (const id of list) {
     const snap = await pg.evaluate((id) => {
-      N.App.newFromTemplate(id);
+      // deterministiniai id šablono įkėlimo metu – kambariai rakinami pagal room.id (ARCHITEKTURA-v2 testų strategija)
+      let c = 0; const uid0 = N.uid; N.uid = (pre = '') => pre + 'g' + (c++).toString(36).padStart(5, '0');
+      try { N.App.newFromTemplate(id); } finally { N.uid = uid0; }
       const p = N.App.p;
+      const netA = (r) => (N.Core && N.Core.areas && N.Core.areas.netArea ? N.Core.areas.netArea(p, r) : N.roomNetArea(p, r));
       const est = N.estimate(p);
       const stages = {}; est.stages.forEach((s) => (stages[s.key] = s.cost));
       const lines = {}; est.lines.forEach((l) => { const k = l.stage + ':' + l.id; lines[k] = (lines[k] || 0) + l.qty; });
-      let A = {}; try { A = N.Norms.areas(p) || {}; } catch (e) {}
-      const rooms = {}; (p.rooms || []).forEach((r, i) => { try { rooms[(r.level || 0) + ':' + String(i).padStart(2, '0') + ':' + (r.type || '')] = N.roomNetArea(p, r); } catch (e) {} });
+      let A = {}; try { A = (N.Core && N.Core.areas ? N.Core.areas(p) : N.Norms.areas(p)) || {}; } catch (e) {}
+      const rooms = {}; (p.rooms || []).forEach((r) => { try { rooms[r.id] = netA(r); } catch (e) {} });
       let cls = null; try { cls = N.Norms.energy(p).cls; } catch (e) {}
       let struct = []; try { struct = (N.Struct ? N.Struct.check(p) : []).map((f) => f.code).sort(); } catch (e) {}
-      return { total: est.total, stages, lines, areas: { naud: A.naud, bendr: A.bendr != null ? A.bendr : A.bend, gross: A.gross }, rooms, cls, struct };
+      return { total: est.total, stages, lines, areas: { naud: A.naud, bendr: A.bendr != null ? A.bendr : A.bend, gross: A.gross != null ? A.gross : A.build }, rooms, cls, struct };
     }, id);
     const norm = {
       total: r2(snap.total),

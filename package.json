@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "bash tests/check.sh",
-    "golden": "node tests/golden.js --check"
+    "golden": "node tests/golden.js --check",
+    "test:core": "node tests/materials.node.js 2>/dev/null; node tests/golden.js --check"
   },
   "keywords": [],
   "author": "",
@@ -14,5 +15,8 @@
     "jspdf": "^2.5.1",
     "pdfjs-dist": "^3.11.174",
     "three": "^0.158.0"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
   }
 }

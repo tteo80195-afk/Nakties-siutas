@@ -218,7 +218,7 @@
     const offer = pro ? (opts.offer === 'cost' ? 'cost' : 'client') : null;
     const cp = (v) => (offer === 'client' ? pro.client(v) : v);
     // T33: vienas kainos šaltinis – bazinė kaina (sąmata) + pavadinti priedai = statybos kaina; P50 / P90 – simuliacija (core/price-summary.js)
-    const PS = N.Price ? N.Price.summary(p, offer === 'client' ? { est, cp } : { est }) : { base: Math.round(cp(est.total)), adds: [], addSum: 0, total: Math.round(cp(est.total)), p50: null, p90: null, unc: null };
+    const PS = N.Price ? N.Price.summary(p, offer === 'client' ? { est, cp } : { est }) : { base: cp(est.total), adds: [], addSum: 0, total: cp(est.total), p50: null, p90: null, unc: null };
     const PSc = pro && offer === 'cost' && N.Price ? N.Price.summary(p, { est, cp: (v) => pro.client(v) }) : null; // vidinėje kalkuliacijoje – ir kaina užsakovui
     const addRow = (a) => [(a.amount < 0 ? '− ' : '+ ') + a.name, (a.amount < 0 ? '− ' : '') + N.fmtMoney(Math.abs(a.amount))];
     const brand = pro && pro.s.company ? pro.s.company : 'Namo konfigūratorius';
@@ -355,25 +355,16 @@
       });
       doc.setDrawColor(...INK); doc.setLineWidth(0.4); doc.line(rx, ry - 3.4 * FK, rx + rw, ry - 3.4 * FK); ry += 1.5 * FK;
       setF(10, true, INK);
+      // T33 / V2-E1: etapų lentelėje jau yra „Priedai pagal statybų grafiką“ (sąmatos etapas extras) – suma viena
       if (isC) {
-        T('Bazinė kaina (sąmata), su PVM', rx + rw * 0.07, ry); T(N.fmtMoney(PS.base), rx + rw * 0.76, ry, { align: 'right' }); T(pc(100), rx + rw * 0.89, ry, { align: 'right' });
+        T('Iš viso, kainos su PVM', rx + rw * 0.07, ry); T(N.fmtMoney(PS.total), rx + rw * 0.76, ry, { align: 'right' }); T(pc(100), rx + rw * 0.89, ry, { align: 'right' });
       } else {
-        T('Bazinė kaina (sąmata)', rx + rw * 0.07, ry); T(N.fmtMoney(PS.base), rx + rw * 0.66, ry, { align: 'right' }); T(N.fmtT(est.total * mk / 100), rx + rw * 0.82, ry, { align: 'right' }); T(N.fmtMoney(PSc ? PSc.base : pro.client(est.total)), rx + rw, ry, { align: 'right' });
+        T('Iš viso', rx + rw * 0.07, ry); T(N.fmtMoney(PS.total), rx + rw * 0.66, ry, { align: 'right' }); T(N.fmtMoney(PSc.total - PS.total), rx + rw * 0.82, ry, { align: 'right' }); T(N.fmtMoney(PSc.total), rx + rw, ry, { align: 'right' });
       }
       ry += 5.4 * FK;
-      // T33: priedai pagal statybų grafiką ir statybos kaina (tas pats šaltinis kaip sąmatos skydelyje)
-      PS.adds.forEach((a, i) => {
-        setF(8.5, false, INK);
-        T(doc.splitTextToSize(lt(addRow(a)[0]), rw * 0.62)[0], rx + rw * 0.07, ry);
-        T(addRow(a)[1], rx + rw * (isC ? 0.76 : 0.66), ry, { align: 'right' });
-        if (!isC && PSc && PSc.adds[i]) T(addRow(PSc.adds[i])[1], rx + rw, ry, { align: 'right' });
-        ry += 4.8 * FK;
-      });
-      setF(10, true, INK);
-      T(isC ? 'Statybos kaina, su PVM' : 'Statybos kaina', rx + rw * 0.07, ry); T(N.fmtMoney(PS.total), rx + rw * (isC ? 0.76 : 0.66), ry, { align: 'right' });
-      if (!isC && PSc) T(N.fmtMoney(PSc.total), rx + rw, ry, { align: 'right' });
-      ry += 5.4 * FK;
-      if (PS.p50 != null) { setF(8, false, MUT); T(N.Price.rangeText(PS) + (PSc ? ' (savikaina)' : ''), rx + rw * 0.07, ry); ry += 4.4 * FK; }
+      setF(8, false, MUT);
+      if (PS.adds.length) { T(N.Price.eqText(PS), rx + rw * 0.07, ry); ry += 4.4 * FK; }
+      if (PS.p50 != null) { T(N.Price.rangeText(PS) + (PSc ? ' (savikaina)' : ''), rx + rw * 0.07, ry); ry += 4.4 * FK; }
       ry += 2.6 * FK;
       setF(8, false, MUT);
       const notes = isC
@@ -422,12 +413,11 @@
         ...(E && E.costYear ? [['Energijos sąnaudos', '≈ ' + N.fmtN(E.costYear, 0) + ' € per metus']] : []),
         ...(heat ? [['Šildymas', heat.name]] : []),
         ['Statyba', null],
-        [offer === 'cost' ? 'Bazinė savikaina (sąmata)' : 'Bazinė kaina (sąmata)', N.fmtMoney(PS.base)],
-        ...(PS.adds.length ? [['Priedai pagal statybų grafiką', (PS.addSum < 0 ? '− ' : '+ ') + N.fmtMoney(Math.abs(PS.addSum))]] : []),
-        [offer === 'cost' ? 'Savikaina su priedais' : 'Statybos kaina', N.fmtMoney(PS.total)],
+        ...(PS.adds.length ? [['Tarpinė suma (sąmata be priedų)', N.fmtMoney(PS.base)], ['Priedai pagal statybų grafiką', (PS.addSum < 0 ? '− ' : '+ ') + N.fmtMoney(Math.abs(PS.addSum))]] : []),
+        [offer === 'cost' ? 'Savikaina (statybos kaina)' : 'Statybos kaina', N.fmtMoney(PS.total)],
         ...(PS.p50 != null ? [['Su rizikomis P50 / P90', N.fmtMoney(PS.p50) + ' / ' + N.fmtMoney(PS.p90)]] : []),
         ...(PSc ? [['Kaina užsakovui', N.fmtMoney(PSc.total)]] : []),
-        ['1 m² bazinė kaina', N.fmtT(PS.base / Math.max(1, A ? A.naud : est.net))],
+        ['1 m² kaina', N.fmtMoney(PS.total / Math.max(1, A ? A.naud : est.net))],
         ['Statybos trukmė', durFull],
       ];
       let y = 34 * K;
@@ -464,7 +454,7 @@
       });
       setF(8, false, MUT);
       const fn = [(N.Price ? N.Price.eqText(PS) + '. ' : '') + 'Kainos eurais, su PVM.' + (est.estShare > 0.02 ? ' Dalis kainų preliminarios.' : '')];
-      if (PS.adds.length) fn.push('Priedai: ' + PS.adds.map((a) => addRow(a).join(' ')).join('; ') + '.');
+      if (PS.adds.length) fn.push('Priedai pagal statybų grafiką (sąmatos etapas): ' + PS.adds.map((a) => addRow(a).join(' ')).join('; ') + '.');
       if (PS.unc) fn.push(N.Price.uncText(PS) + '.');
       let fy = Math.min(H - 24 * K, ry + 4 * K);
       fn.forEach((s) => doc.splitTextToSize(lt(s), rw).forEach((ln) => { if (fy < H - 9 * K) T(ln, rx, fy); fy += 3.8 * FK; }));
@@ -734,6 +724,7 @@
         y += (bold ? 7 : 4.8) * FK;
       };
       est.stages.forEach((st) => {
+        if (st.key === 'extras') { row('Tarpinė suma (sąmata be priedų)', N.fmtMoney(PS.base), null, true); y += 2; }
         row(st.name, N.fmtT(cp(st.cost)), Math.round(st.hours) + ' darbo val.', true, true); // darbo apimtis, ne trukmė (trukmė – P50)
         const agg = {};
         st.lines.forEach((l) => { const k2 = l.id + '|' + l.name.split(' – ')[0]; if (!agg[k2]) agg[k2] = { name: l.name.split(' – ')[0], q: 0, u: l.unit, t: 0 }; agg[k2].q += l.qty; agg[k2].t += l.t; });
@@ -741,10 +732,8 @@
         y += 2;
       });
       doc.setDrawColor(...INK); doc.setLineWidth(0.4); doc.line(M, y - 5.5 * FK, W - M, y - 5.5 * FK);
-      row(offer === 'client' ? 'Bazinė kaina – sąmatos suma (su PVM)' : 'Bazinė kaina – sąmatos suma', N.fmtMoney(PS.base), durShort, true);
-      // T33: priedai pagal statybų grafiką → statybos kaina; P50 / P90 ir rezervas – paaiškinimai
-      PS.adds.forEach((a) => row('   ' + addRow(a)[0], addRow(a)[1]));
-      if (PS.adds.length) row('Statybos kaina (bazinė + priedai)', N.fmtMoney(PS.total), null, true, true);
+      // T33 / V2-E1: priedai – sąmatos etapas „Priedai pagal statybų grafiką“ (eilutės su kiekiais); suma viena
+      row(offer === 'client' ? 'Iš viso (su PVM)' : 'Iš viso', N.fmtMoney(PS.total), durShort, true);
       if (PS.p50 != null) row('   ' + N.Price.rangeText(PS), '');
       if (PS.unc) row('   ' + N.Price.uncText(PS), '');
     }

@@ -1,16 +1,17 @@
 /* N.Core.Structure (ARCHITEKTURA-v2 E5; T34, agentas S1): perdangų laukai, atramos ir pasiūlymai – be UI.
    Tikrinamos visos perdangos, kurias rodo pjūviai: tarpaukštinė (virš aukšto, virš kurio yra kitas aukštas), viršutinio aukšto
    lubų perdanga po šlaitiniu stogu (be pastogės) ir plokščio stogo g/b plokštė. Pastogės lubos (sąvaržos) netikrinamos.
-   Atramos: laikančios sienos (N.isBearingWall – išorinės, ≥ 15 cm, pažymėtos laikančiomis, p.bearing) ir sijos (p.supports kind 'beam');
+   Atramos: laikančios sienos (tik N.isBearingWall – išorinės, ≥ 15 cm, wallProps[raktas].bearing) ir sijos (p.supports kind 'beam');
    kolonos (p.supports kind 'column') remia sijas. Laisvas tarpatramis taške – trumpesnė kryptis tarp atramų paviršių (vienkryptė
    plokštė klojama trumpesne kryptimi); taškai, kur jis viršija ribą, jungiami į laukus (nekertant atramų) – kiekvienam laukui vienas radinys.
    Ribos – data/rules/structure/lt-konstrukcijos.json (slab.rows pagal tipą ir storį; sijos ir kolonos – beam.rows, column.rows;
    span.mode: šablonams „warn“ su „Pataisyti“, generatoriui „auto“).
    Pasiūlymai (bandomi kopijoje: laukas turi išnykti, kitų konstrukcijų radinių neturi atsirasti; kainos pokytis – N.estimate):
-     a) tinkamą vidinę pertvarą padaryti laikančia (p.bearing – keičiasi tik tipas; pamatai po ja atsiranda pagal T26);
+     a) tinkamą vidinę pertvarą padaryti laikančia (p.wallProps[raktas].bearing = true, core/walls.js – keičiasi tik tipas; pamatai po ja – pagal T26);
      b) sija (-os) per lauką (p.supports: medžiaga, profilis product, ilgis) – sąmatoje SIJ-*;
      c) sija su kolona (-omis) (virš aukštesnio aukšto – kolonos per visus žemesnius aukštus iki pamato) – SIJ-* + KOL-01.
-   Duomenys: p.supports [{id, kind: 'beam'|'column', level, a, b | x, y, product, slab}] ir p.bearing [{level, a, b}] – absoliučios koordinatės.
+   Duomenys: p.supports [{id, kind: 'beam'|'column', level, a, b | x, y, product, slab}] – absoliučios koordinatės; laikanti siena – tik
+   wallProps (stabilūs sienų raktai, E3). Ankstesnis p.bearing [{level, a, b}] – tik migracijos šaltinis (core/migrate.js → wallProps).
    API: N.Core.Structure.slabs(p) · supports(p, li) · bays(p) · findings(p) · proposals(p, f) · firstProposal(p, f) · applyOps(p, ops) ·
         auto(p) (generatorius) · estLines(p, add, B) (sąmata) · beamRow(s) · colRow(s) · allBeams(p) · allCols(p).
    UI (planas, pjūviai, normų sąrašo mygtukai) – app/js/tarpatramis.js (N.Span). */
@@ -26,7 +27,7 @@
   const money = (v) => (v >= 0 ? '+' : '−') + (N.fmtE ? N.fmtE(Math.abs(v)) : Math.round(Math.abs(v)) + ' €');
 
   // ARCHITEKTURA-v2 E5: sijos ir kolonos – p.supports [{id, kind: 'beam'|'column', level, a, b | x, y, product, slab}], absoliučios koordinatės;
-  // vidinės sienos, padarytos laikančiomis – p.bearing [{level, a, b}] (absoliuti linija, ne sienos id: d0_5 keičiasi pakeitus planą)
+  // vidinės sienos, padarytos laikančiomis – p.wallProps[stabilus raktas].bearing (ne levelGeom id d0_5, kuris keičiasi pakeitus planą)
   const allBeams = (p) => (p.supports || []).filter((s) => s.kind === 'beam');
   const allCols = (p) => (p.supports || []).filter((s) => s.kind === 'column');
   const beamsOf = (p, li) => allBeams(p).filter((b) => b.level === li);
@@ -169,9 +170,9 @@
   const unit = (a, b) => { const L = G.dist(a, b) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
   /** Ar siena w guli ant linijos q (abu galai ≤ 2 cm nuo tiesės ir sutampa ≥ 50 % sienos ilgio) – N.onBearLine (model.js). */
   const onLine = (q, w) => (N.onBearLine ? N.onBearLine(q, w) : false);
-  /** Pakeitimai kopijai ar projektui: {bear: [{level, a, b}] → p.bearing, supports: [...] → p.supports} */
+  /** Pakeitimai kopijai ar projektui: {bear: [{level, keys}] → p.wallProps[raktas].bearing = true, supports: [...] → p.supports} */
   function applyOps(p, ops) {
-    if (ops.bear && ops.bear.length) p.bearing = (p.bearing || []).concat(JSON.parse(JSON.stringify(ops.bear)));
+    if (ops.bear && ops.bear.length) setBearing(p, ops.bear.flatMap((q) => q.keys || []), true);
     if (ops.supports && ops.supports.length) p.supports = (p.supports || []).concat(JSON.parse(JSON.stringify(ops.supports)));
     p._rev = (p._rev || 0) + 1;
   }
@@ -185,8 +186,21 @@
   const strCount = (L) => { const m = {}; L.forEach((f) => { if (f.str && f.code !== 'str-span') m[f.code] = (m[f.code] || 0) + 1; }); return m; };
   /** Lengva bandomoji kopija: nauji tik atramų masyvai ir objektas (levelGeom ir patikrų talpyklos – pagal objektą); be inžinerijos
    *  (vamzdžių kolizijos atramų pasiūlymams neaktualios, o jų skaičiavimas brangus). Patalpos, sienos ir angos – tik skaitomos. */
-  const light = (p) => Object.assign({}, p, { eng: null, bearing: (p.bearing || []).slice(), supports: (p.supports || []).slice(), _rev: (p._rev || 0) + 1 });
+  const light = (p) => Object.assign({}, p, { eng: null, wallProps: Object.assign({}, p.wallProps || {}), supports: (p.supports || []).slice(), _rev: (p._rev || 0) + 1 });
   const strCheck = (c) => (N.Struct ? N.Struct.check(c) : findings(c));
+  /** Sienos stabilūs raktai (E3: sujungtos sienos – visų atkarpų raktai). */
+  const keysOf = (w) => (w && (w.keys || (w.key ? [w.key] : []))) || [];
+  /** wallProps[raktas].bearing (kiti sienos sprendimai – asm, set – išlieka); on = false – pašalina. */
+  function setBearing(p, keys, on) {
+    const W = N.Core.walls;
+    if (!W) return;
+    p.wallProps = Object.assign({}, p.wallProps || {});
+    keys.forEach((k) => {
+      const P = Object.assign({}, (p.wallProps || {})[k] || {});
+      if (on) P.bearing = true; else delete P.bearing;
+      W.setProps(p, k, Object.keys(P).length ? P : null);
+    });
+  }
   const overlaps = (a, b) => a.x0 < b.x1 - 5 && a.x1 > b.x0 + 5 && a.y0 < b.y1 - 5 && a.y1 > b.y0 + 5;
   /** Bandymas kopijoje: ar laukas išnyko ir neatsirado naujų konstrukcijų radinių; kainos pokytis. */
   function trial(p, b, ops, base) {
@@ -219,8 +233,8 @@
     const opsFor = (ws) => {
       const bear = [];
       ws.forEach((w) => {
-        bear.push({ level: b.li, a: w.a.slice(), b: w.b.slice() });
-        lv.filter((l) => l < b.li).forEach((l) => N.levelGeom(p, l).walls.forEach((v) => { if (!v.ext && v.kind !== 'fence' && !N.isBearingWall(v) && onLine({ a: w.a, b: w.b }, v)) bear.push({ level: l, a: v.a.slice(), b: v.b.slice() }); }));
+        bear.push({ level: b.li, keys: keysOf(w) });
+        lv.filter((l) => l < b.li).forEach((l) => N.levelGeom(p, l).walls.forEach((v) => { if (!v.ext && v.kind !== 'fence' && !N.isBearingWall(v) && onLine({ a: w.a, b: w.b }, v)) bear.push({ level: l, keys: keysOf(v) }); }));
       });
       return { bear };
     };
@@ -397,5 +411,5 @@
     }
   }
 
-  N.Core.Structure = { slabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
+  N.Core.Structure = { setBearing, keysOf, slabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
 })();

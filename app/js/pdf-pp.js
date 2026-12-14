@@ -423,7 +423,7 @@
           if (!o.linked) { const nm = (N.Core.site.KINDS[o.kind] || {}).name || o.kind; sum[nm] = (sum[nm] || 0) + (q.area || 0); const c = G.centroid(pts); out.tx(c[0], -c[1], nf(q.area || 0, 1) + ' m²', { h: 1.5, L: 'TEKSTAS', col: '#5d6573', halo: true }); }
         }
         if (o.kind === 'paving') { addQ('dangos, m²', q.area); addQ('skalda, m³', q.gravel); addQ('smėlis, m³', q.sand); addQ('iškasa, m³', q.excavation); addQ('bortai, m', q.border); }
-        if (o.kind === 'deck') { addQ('terasos, m²', q.area); addQ('terasos sijos, m', q.joists); addQ('terasos atramos, vnt.', q.supports); }
+        if (o.kind === 'deck') { addQ('terasos, m²', q.area); addQ('terasos sijos, m', q.joists); addQ('terasos poliai, vnt.', q.piles); }
         if (o.kind === 'lawn') { addQ('vejos zonos, m²', q.area); addQ('derlingas gruntas, m³', q.topsoil); }
         if (o.kind === 'bed') { addQ('gėlynai, m²', q.area); addQ('gėlynų augalai, vnt.', q.plants); }
         if (o.kind === 'pool') { addQ('baseinai, m²', q.area); addQ('baseino iškasa, m³', q.excavation); }
@@ -845,7 +845,7 @@
       w.h('6. ' + t('Energinis naudingumas ir atsinaujinantys ištekliai') + ' (2.1.3.5)');
       if (E) w.p(t('Projektinė energinio naudingumo klasė {c} (C1 = {c1}; atsinaujinančios energijos dalis {r} %; šildomas plotas {a} m²). Tai projektinis įvertis pagal STR 2.01.02:2016 supaprastintą metodą; sertifikatą išduoda sertifikavimo ekspertas baigus statybą.', { c: E.cls, c1: nf(E.C1, 2), r: nf((E.renewShare || 0) * 100, 0), a: nf(E.Ah, 1) }));
       const en = CL.find((c) => c.codes.includes('energy'));
-      if (en) w.p(`${en.name}: ${en.status}` + (en.items.length ? ' – ' + en.items.map((f) => f.title).join('; ') : ''));
+      if (en) w.p(`${en.name}: ${en.label || en.status}` + (en.reason ? ' – ' + en.reason : '') + (en.items.length ? ' – ' + en.items.map((f) => f.title).join('; ') : ''));
 
       w.h('7. ' + t('Susisiekimas ir gaisrų gesinimo automobilių privažiavimas') + ' (2.1.3.6, 2.2.6)');
       const pk2 = parking(p), FT = fireText(p);
@@ -856,8 +856,9 @@
         const rows = CL.filter((c) => c.codes.some((k) => codes.includes(k)) && c.status !== 'Netaikoma');
         if (!rows.length) w.p(t('Šiam projektui taikomų reikalavimų modelyje nenustatyta (patikrinti).'));
         rows.forEach((c) => {
-          w.p(`• ${c.name} – ${c.status}`, { b: true, gap: 0.2, col: c.sev === 'klaida' ? RED : INK });
+          w.p(`• ${c.name} – ${c.label || c.status}`, { b: true, gap: 0.2, col: c.sev === 'klaida' ? RED : INK });
           w.p(c.ref, { ind: 3, size: 2.4, col: MUT, gap: 0.2 });
+          if (c.reason) w.p(c.reason, { ind: 3, size: 2.5, gap: 0.3, col: MUT }); // N1: nepatikrinta – trūkstami duomenys
           c.items.forEach((f) => w.p(f.title + ': ' + f.text, { ind: 3, size: 2.5, gap: 0.3 }));
         });
         if (extra) extra();
@@ -867,8 +868,9 @@
       const used = new Set([...REG_CODES, ...FIRE_CODES, ...ACCESS_CODES, 'energy']);
       w.h('10. ' + t('Visuomenės sveikatos saugos reikalavimai') + ' (2.1.3.12)');
       CL.filter((c) => !c.codes.some((k) => used.has(k)) && c.status !== 'Netaikoma').forEach((c) => {
-        w.p(`• ${c.name} – ${c.status}` + (c.items.length ? ': ' + c.items.map((f) => f.title).join('; ') : ''), { gap: 0.3, col: c.sev === 'klaida' ? RED : INK, size: 2.6 });
+        w.p(`• ${c.name} – ${c.label || c.status}` + (c.reason ? ' (' + c.reason + ')' : '') + (c.items.length ? ': ' + c.items.map((f) => f.title).join('; ') : ''), { gap: 0.3, col: c.sev === 'klaida' ? RED : INK, size: 2.6 });
       });
+      if (N.Norms.stateCounts) { const k = N.Norms.stateCounts(CL); w.p(t('Normų taisyklių suvestinė: taikoma {n}, atitinka {a}, neatitinka {b}, nepatikrinta (trūksta duomenų) {u}.', { n: k.taikoma, a: k.atitinka, b: k.neatitinka, u: k.nepatikrinta }), { gap: 0.3, size: 2.6, col: MUT }); }
       w.h('11. ' + t('Sklypo sutvarkymas ir želdynai') + ' (2.2.4)');
       const cover = {};
       p.rooms.filter((r) => N.isOutdoor(r) && r.level <= 0 && r.pts.length >= 3).forEach((r) => { const k = (N.ROOM_TYPES[r.type] || {}).name || r.type; cover[k] = (cover[k] || 0) + N.G.absArea(r.pts) / 1e4; });

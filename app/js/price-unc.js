@@ -41,29 +41,37 @@
   const U = () => N.PRICE_UNC;
   /** Eilutės kainos būsena: 'checked' | 'own' | 'sheet' (katalogo, bet nepatikrinta) | 'est' (įvertinimas). */
   function status(l) {
+    if (l.src === 'missing') return 'missing'; // E1: kainos nėra – eilutė su kiekiu ir 0 € (estimate.js / PriceBook.missing)
     if (l.src === 'own') return 'own';
     const pr = N.PRICES && N.PRICES[l.id];
     if (pr && pr.checked && l.src === 'sheet') return 'checked';
     return l.src === 'sheet' ? 'sheet' : 'est';
   }
   const verified = (st) => st === 'checked' || st === 'own';
+  const MISSING = { name: 'Trūksta kainos', lo: 0, hi: 0 }; // kaina 0 € – intervalas nepritaikomas, eilutė rodoma perspėjimu
+  const band = (st) => U().bands[st] || (st === 'missing' ? MISSING : U().bands.est);
+  const qtyTxt = (l) => N.fmtN(l.qty, 2) + (l.unit ? ' ' + l.unit : '');
+  /** Perspėjimų tekstai: „Trūksta kainos: X – kiekis Y“. */
+  const missingText = (l) => t('Trūksta kainos: {n} – kiekis {q}', { n: l.name || l.id, q: qtyTxt(l) });
   function summary(est) {
     const B = U().bands;
     let total = 0, ok = 0, lo = 0, hi = 0;
     const unchecked = [];
     est.lines.forEach((l) => {
-      const st = status(l), b = B[st] || B.est, v = l.t || 0;
+      const st = status(l), b = st === 'missing' ? MISSING : B[st] || B.est, v = l.t || 0;
       total += v; lo += v * (1 + b.lo); hi += v * (1 + b.hi);
       if (verified(st)) ok += v; else unchecked.push({ l, st });
     });
     const res = total > 0 ? Math.max(U().baseReserve, Math.ceil(((hi - total) / total) * 100 - 1e-9) / 100) : U().baseReserve;
-    return { total, checked: ok, checkedShare: total ? ok / total : 1, lo, hi, reserve: res, reserveSum: total * res, unchecked };
+    const missing = unchecked.filter((x) => x.st === 'missing').map((x) => x.l);
+    return { total, checked: ok, checkedShare: total ? ok / total : 1, lo, hi, reserve: res, reserveSum: total * res, unchecked, missing };
   }
   /** Sąmatos viršaus blokas: patikrintų kainų dalis, intervalas, siūlomas rezervas. */
   function costHTML(app, est) {
     const S = summary(est), pc = Math.round(S.checkedShare * 100);
     const n = S.unchecked.length;
-    return `<div class="punc"><p><b>${esc(t('Patikrintos kainos: {p} % sumos', { p: pc }))}</b>${n ? ` · ${esc(t('nepatikrintų eilučių: {n}', { n }))}` : ''}</p>` +
+    const warn = S.missing.map((l) => `<div class="warn pmiss">${esc(missingText(l))}</div>`).join('');
+    return warn + `<div class="punc"><p><b>${esc(t('Patikrintos kainos: {p} % sumos', { p: pc }))}</b>${n ? ` · ${esc(t('nepatikrintų eilučių: {n}', { n }))}` : ''}</p>` +
       `<div class="punc-r"><span>${esc(t('Intervalas'))}</span><b>${N.fmtT(S.lo)} – <u>${N.fmtT(S.total)}</u> – ${N.fmtT(S.hi)}</b></div>` +
       `<div class="punc-r"><span>${esc(t('Siūlomas rezervas'))}</span><b>${Math.round(S.reserve * 100)} % · ${N.fmtT(S.reserveSum)}</b></div>` +
       `<small>${esc(t('min – tikėtina – max: patikrintoms kainoms ±5 %, katalogo nepatikrintoms −10…+20 %, preliminarioms −15…+30 % (prielaida – tikslinama). Rezervas – ne mažiau kaip 5 %.'))}</small></div>`;
@@ -88,7 +96,8 @@
       y = 37;
     };
     head(false);
-    const rows = S.unchecked.slice().sort((a, b) => b.l.t - a.l.t);
+    // E1: trūkstamos kainos – pirmiausia, kad statybininkas jas matytų („Trūksta kainos: X – kiekis Y“)
+    const rows = S.unchecked.slice().sort((a, b) => (b.st === 'missing') - (a.st === 'missing') || b.l.t - a.l.t);
     rows.forEach(({ l, st }) => {
       if (y > 192) head(true);
       doc.setFontSize(7.5); doc.setTextColor(17, 19, 23);
@@ -97,7 +106,7 @@
       doc.text(doc.splitTextToSize(lt(l.name), 106)[0], M + 60, y);
       doc.text(lt(N.fmtN(l.qty, 2) + ' ' + (l.unit || '')), M + 170, y);
       doc.text(lt(money(l.t)), M + 218, y, { align: 'right' });
-      doc.text(lt(t(B[st].name) + ` (${Math.round(B[st].lo * 100)}…+${Math.round(B[st].hi * 100)} %)`), M + 222, y);
+      doc.text(lt(st === 'missing' ? t('Trūksta kainos') + ' (0 €)' : t(band(st).name) + ` (${Math.round(band(st).lo * 100)}…+${Math.round(band(st).hi * 100)} %)`), M + 222, y);
       y += 4.6;
     });
     if (!rows.length) { doc.setFontSize(9); doc.text(lt(t('Visos sąmatos kainos patikrintos.')), M, y); y += 6; }
@@ -110,7 +119,8 @@
       t('Intervalai: patikrintoms kainoms ±5 %, katalogo nepatikrintoms −10…+20 %, preliminarioms −15…+30 % (prielaida – tikslinama).'),
       t('Rezervas nenumatytiems darbams – ne mažiau kaip 5 % (bazinis); nepatikrintų kainų daugiau – didesnis rezervas (max − tikėtina).'),
       t('Konstrukcijų sprendiniai (sąramos, perdangos, laikančios sienos) – su žyma „Patikrinti konstruktoriui“; jų pakeitimai gali keisti kainą.'),
+      ...S.missing.map((l) => missingText(l) + ' – ' + t('į sumą įtraukta 0 €, kainą būtina nurodyti.')),
     ].forEach((s) => { doc.splitTextToSize(lt('• ' + s), W - 2 * M).forEach((ln) => { doc.text(ln, M, y); y += 4; }); });
   }
-  N.PriceUnc = { status, verified, summary, costHTML, pdfPage };
+  N.PriceUnc = { status, verified, summary, costHTML, pdfPage, missingText };
 })();

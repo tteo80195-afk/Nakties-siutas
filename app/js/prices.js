@@ -220,24 +220,16 @@
     'APL-53': E(300, 0, 0.5, 'vnt', 'Šuns būda'), // įvertinimas – patikrinti
     'APL-54': E(2500, 400, 8, 'kompl.', 'Lauko virtuvė'), // įvertinimas – patikrinti
     'APL-55': E(7000, 500, 8, 'vnt', 'Pirtis-statinė'), // įvertinimas – patikrinti
-    // V2-E8 aplinkos objektai (core/site.js): atskiri darbai – įvertinimai (src 'est', GRK-06 intervalas), kol kainų pokalbis neužpildė
-    'APL-05R': E(6, 3, 0.08, 'm²', 'Ritininė veja'), // įvertinimas – patikrinti
-    'APL-GRN-01': E(18, 6, 0.3, 'm³', 'Derlingas gruntas vejai (atvežimas ir paskleidimas)'), // įvertinimas – patikrinti
-    'APL-MUL-01': E(3, 2, 0.1, 'm²', 'Mulčias (žievė, ~5 cm)'), // įvertinimas – patikrinti
+    // V2-E8 aplinkos objektai (core/site.js): kainos – lentelės lapas „Aplinka“ (prices-site.js, site-prices.js); čia tik tai, ko lapas dar neturi –
+    // įvertinimai (src 'est', GRK-06 intervalas), kol kainų pokalbis neužpildė
+    'APL-MUL-01': E(3, 2, 0.1, 'm²', 'Mulčias aplink augalus (žievė, ~5 cm)'), // įvertinimas – patikrinti
     'APL-GLN-01': E(15, 10, 0.5, 'm²', 'Gėlyno įrengimas (dirvos paruošimas)'), // įvertinimas – patikrinti
     'APL-AUG-01': E(4, 1, 0.05, 'vnt', 'Gėlyno augalai (daugiametės gėlės)'), // įvertinimas – patikrinti
-    'APL-BRT-02': E(6, 6, 0.15, 'm', 'Gėlyno bortelis'), // įvertinimas – patikrinti
-    'APL-KAB-01': E(4, 8, 0.15, 'm', 'Lauko apšvietimo kabelis su tranšėja'), // įvertinimas – patikrinti
-    'APL-VRT-01': E(350, 120, 3, 'vnt', 'Varteliai'), // įvertinimas – patikrinti
-    'APL-SNT-01': E(90, 60, 2, 'm²', 'Atraminė sienutė (betono blokeliai)'), // įvertinimas – patikrinti
     'APL-SNT-02': E(45, 35, 1, 'm', 'Atraminės sienutės pamatas'), // įvertinimas – patikrinti
-    // V2-E8 sistemos komponentai – kiekiai rodomi, kaina įskaičiuota į sistemos eilutę (dangą, terasą, medį, baseiną), todėl 0
-    'APL-ZEM-01': E(0, 0, 0, 'm³', 'Iškasa ir grunto išvežimas'),
+    // V2-E8 sistemos komponentai – kiekiai rodomi, kaina įskaičiuota į sistemos eilutę (DNG-02 pagrindą, terasą, augalą, baseiną), todėl 0
     'APL-PGR-01': E(0, 0, 0, 'm³', 'Skaldos pagrindas'),
     'APL-PGR-02': E(0, 0, 0, 'm³', 'Smėlio sluoksnis'),
-    'APL-BRT-01': E(0, 0, 0, 'm', 'Dangos bortai'),
     'APL-TER-01': E(0, 0, 0, 'm', 'Terasos sijos'),
-    'APL-TER-02': E(0, 0, 0, 'vnt', 'Terasos atramos'),
     'APL-SOD-01': E(0, 0, 0, 'm³', 'Sodinimo duobė'),
     'APL-BAS-01': E(0, 0, 0, 'm²', 'Baseino vonia'),
     'APL-BAS-02': E(0, 0, 0, 'm', 'Baseino kraštas'),

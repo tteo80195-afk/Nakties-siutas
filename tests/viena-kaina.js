@@ -3,7 +3,8 @@
    katalogo kortelė (N.catalogQuote) = N.Core.itemQuote = Σ sąmatos eilučių su to daikto b.el (±0,01 €);
    virtuvės planuotojo moduliams – ir virtuvės eilutė (N.Kitchen.summary). Taip pat: grep -c "N.itemMult =" = 1,
    N.unitPrice = N.Core.PriceBook.unit, PriceBook.get šaltiniai (PRICES / SHEET / KAT), core/*.js kraunami prieš model.js.
-   Elektros taškai (ELE-02/03/04) sąmatoje sumuojami bendroje eilutėje – tikrinama tik kortelė = itemQuote.
+   Elektros taškai (ELE-02/03/04) sąmatoje sumuojami bendroje eilutėje – tikrinama tik kortelė = itemQuote. Lauko daiktams core/site.js
+   prideda atskirus aplinkos darbus (mulčias, sodinimo duobė, kabelis su tranšėja) – jie į kortelės kainą neįeina ir lyginami be jų.
    Paleidimas: node tests/viena-kaina.js */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -55,7 +56,11 @@ const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? 
         let est = null;
         if (!ELE[c.price]) {
           const e = N.estimate(p);
-          est = e.lines.filter((l) => l.b && (l.b.el || []).some((x) => x.k === 'item' && x.id === 'vk-it')).reduce((a, l) => a + l.t, 0);
+          // daikto kainos eilutės (jo kodai); aplinkos darbai prie lauko daiktų (mulčias, kabelis su tranšėja – core/site.js) – atskiri darbai
+          const codes = new Set(C.itemLines(p, it).map((l) => l.id));
+          const mine = e.lines.filter((l) => l.b && (l.b.el || []).some((x) => x.k === 'item' && x.id === 'vk-it'));
+          est = mine.filter((l) => codes.has(l.id)).reduce((a, l) => a + l.t, 0);
+          if (mine.some((l) => !codes.has(l.id) && l.t > 0)) res.siteExtra = (res.siteExtra || 0) + 1;
         } else res.ele++;
         let kit = null;
         if (c.km) { const row = N.Kitchen.summary(p, { id: 'vk-kg' }).rows.find((x) => x.it.id === 'vk-it'); kit = row ? row.v : 0; res.kitchen++; }
@@ -71,7 +76,7 @@ const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? 
   });
   chk(r.unitOk && r.getOk && r.from.PRICES > 0 && r.from.SHEET > 0 && r.from.KAT > 0, `N.Core.PriceBook: ${r.codes} kodų (PRICES ${r.from.PRICES}, SHEET ${r.from.SHEET}, KAT ${r.from.KAT}); N.unitPrice = PriceBook.unit`, r.from);
   const R = r.res;
-  chk(R.n > 300 && !R.bad.length, `kortelė = itemQuote = Σ sąmatos eilučių${R.kitchen ? ' = virtuvės eilutė' : ''}: ${R.n} derinių (daiktas × dydis × stalviršis), virtuvės modulių ${R.kitchen}, elektros taškų ${R.ele}; didžiausias skirtumas ${R.maxD.toFixed(4)} €`, R.bad.slice(0, 5));
+  chk(R.n > 300 && !R.bad.length, `kortelė = itemQuote = Σ sąmatos eilučių${R.kitchen ? ' = virtuvės eilutė' : ''}: ${R.n} derinių (daiktas × dydis × stalviršis), virtuvės modulių ${R.kitchen}, elektros taškų ${R.ele}, lauko daiktų su atskirais aplinkos darbais ${R.siteExtra || 0}; didžiausias skirtumas ${R.maxD.toFixed(4)} €`, R.bad.slice(0, 5));
   chk(!errs.length, 'be konsolės klaidų', errs.slice(0, 3).join(' | '));
   out.forEach((c) => console.log((c.ok ? 'OK   ' : 'FAIL ') + c.name + (c.info ? ' – ' + c.info : '')));
   const ok = out.every((c) => c.ok);

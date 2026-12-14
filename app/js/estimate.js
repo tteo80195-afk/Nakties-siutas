@@ -63,29 +63,32 @@
     { key: 'interior', name: 'Vidaus apdaila', crew: 4 },
     { key: 'furniture', name: 'Baldai ir įranga', crew: 2 },
     { key: 'landscape', name: 'Aplinka', crew: 3 },
+    { key: 'extras', name: 'Priedai pagal statybų grafiką', crew: 1 }, // T33 / V2-E1: core/price-summary.js
   ];
 
   const GROUP_NAMES = {
     prep: 'Paruošiamieji darbai', found: 'Pamatai ir rūsys', shell: 'Sienos ir perdangos', roof: 'Stogas',
     openings: 'Langai ir durys', mep: 'Inžinerija', facade: 'Fasadas', interior: 'Vidaus apdaila',
-    furniture: 'Baldai ir įranga', landscape: 'Aplinka',
+    furniture: 'Baldai ir įranga', landscape: 'Aplinka', extras: 'Priedai pagal statybų grafiką',
   };
   N.GROUP_NAMES = GROUP_NAMES;
 
   // S5: angos eilutės ir kaina – core/openings.js (N.Core.openingLines / openingCost; senieji vardai N.openingLines / N.openingCost)
 
-  N.estimate = (p) => {
+  N.estimate = (p, eopts = {}) => {
     const lines = [];
     const S = p.settings;
     const ex = p.exterior || {};
     const U = Object.assign({ water: 'city', sewer: 'city', solar: 0, heat: 'INZ-02', recup: true }, p.utilities || {});
     const add = (stage, id, qty, opts = {}) => {
-      if (!id || !(qty > 0)) return;
-      const pr = N.Core.PriceBook.get(id); // ARCHITEKTURA-v2 E1: vienas kainynas (PRICES → SHEET → KAT)
-      if (!pr) return;
+      if (!(qty > 0)) return;
+      // ARCHITEKTURA-v2 E1: vienas kainynas (PRICES → SHEET → KAT). Kainos nėra – eilutė NEDINGSTA: kiekis lieka, kaina 0, src 'missing'
+      // (perspėjimas „Trūksta kainos“ sąmatoje, GRK-06 nepatikrintų sąraše ir statybininko PDF prielaidose)
+      const pr = N.Core.PriceBook.get(id) || N.Core.PriceBook.missing(id, opts.name);
+      if (!id) id = pr.code;
       const mult = opts.mult == null ? 1 : opts.mult;
       const m = pr.m * mult * qty, d = pr.d * mult * qty;
-      const extra = (opts.add || 0) * qty;
+      const extra = pr.src === 'missing' ? 0 : (opts.add || 0) * qty; // trūkstamos kainos eilutė – 0 € (suma nesikeičia, perspėjama)
       lines.push({
         stage, sub: opts.sub || null, id, name: opts.name || pr.name, qty, unit: opts.unit || pr.u,
         m: m + extra, d, t: m + d + extra, h: pr.h * qty * (opts.hmult == null ? 1 : opts.hmult), src: pr.src, level: opts.level, mult,
@@ -134,7 +137,7 @@
       const fEl = [{ k: 'walls', li: g0, ext: true }, { k: 'walls', li: g0, bear: true }];
       if (fnd === 'PAM-01') add('found', 'PAM-01', +(per0 + bearIntLen(g0)).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)', b: B(`išorinių sienų perimetras ${nf(per0)} m + laikančios vidinės sienos (≥ 15 cm) ${nf(bearIntLen(g0))} m`, fEl) });
       else if (fnd === 'PAM-02') add('found', 'PAM-02', +foot0.toFixed(1), { b: B(`pirmo aukšto plotas iki sienų ašių ${nf(foot0)} m²`, [{ k: 'level', li: g0 }]) });
-      else add('found', 'PAM-03', Math.ceil((per0 + bearIntLen(g0)) / 2.2), { name: 'Poliniai pamatai (kas ~2,2 m)', b: B(`(išorinių sienų perimetras ${nf(per0)} m + laikančios vidinės ${nf(bearIntLen(g0))} m) ÷ 2,2 m, suapvalinta į viršų`, fEl) });
+      else { const PL = N.Core.piles(p); add('found', 'PAM-03', PL.list.length, { name: 'Poliniai pamatai (kas ≤ 2,2 m)', b: B(`polių išdėstymas (N.Core.piles – tas pats pamatų plane ir 3D): ${PL.walls} laikančios sienos, ${nf(PL.len)} m, poliai sienų galuose ir kas ≤ ${nf(PL.spacing / 100)} m = ${PL.list.length} vnt.`, fEl) }); }
       // grindų ant grunto šiltinimas (be rūsio): ŠPP kainoje 30 cm, grindų pagrinde 15 cm
       const If = N.insulOf(p);
       if (!basements.length && If.floor !== If.floor0) {
@@ -173,8 +176,22 @@
       const ia = Math.max(0, pIL * (L.height / 100) - (bIL > 0 ? opI(false) : openArea(i, false)));
       add('shell', part, +ia.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.PARTITIONS[part] || 'Pertvaros') + ' – ' + N.levelName(i),
         b: B(`vidinių ${bIL > 0 ? 'nelaikančių ' : ''}sienų ilgis ${nf(pIL)} m × aukštis ${nf(L.height / 100)} m = ${nf(pIL * (L.height / 100))} m² − vidaus angos ${nf(bIL > 0 ? opI(false) : openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
-      if (bIL > 0) add('shell', 'SIE-06', +Math.max(0, bIL * (L.height / 100) - opI(true)).toFixed(1), { sub: 'shell:' + i, level: i, name: 'Vidinės laikančios sienos – mūrinės – ' + N.levelName(i),
-        b: B(`laikančių vidinių sienų ilgis ${nf(bIL)} m × aukštis ${nf(L.height / 100)} m − angos jose ${nf(opI(true))} m² (pamatai po jomis – juostinių pamatų eilutėje)`, [{ k: 'walls', li: i, bear: true }]) });
+      // S5: laikančios vidinės sienos įkainojamos pagal sienos tipą (rinkinį, N.Core.walls): laikantis rinkinys – jo kodas (ASM-INT-SIL175 → SIE-06,
+      // išorinis rinkinys vidinei sienai → SIE-01…04); nelaikantis rinkinys (GK), bet siena laikanti (≥ 15 cm ar pažymėta) – ASM-INT-SIL175 (SIE-06)
+      if (bIL > 0) {
+        const CW = N.Core && N.Core.walls, asmCode = (A) => (A && A.bearing ? A.partition || A.structure : null);
+        const codeOf = (w) => asmCode(CW && w.asm ? CW.asm(w.asm) : null) || asmCode(CW ? CW.asm('ASM-INT-SIL175') : null) || 'SIE-06';
+        const byCode = new Map();
+        geo[i].walls.filter((w) => !w.ext && N.isBearingWall(w)).forEach((w) => {
+          const c = codeOf(w), o = byCode.get(c) || { len: 0, op: 0 };
+          o.len += G.dist(w.a, w.b) / 100;
+          o.op += geo[i].openings.filter((x) => x.wall === w).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
+          byCode.set(c, o);
+        });
+        byCode.forEach((o, c) => add('shell', c, +Math.max(0, o.len * (L.height / 100) - o.op).toFixed(1), { sub: 'shell:' + i, level: i,
+          name: 'Vidinės laikančios sienos – ' + (c === 'SIE-06' ? 'mūrinės' : String(N.STRUCTURES[c] || c).toLowerCase()) + ' – ' + N.levelName(i),
+          b: B(`laikančių vidinių sienų (${c}) ilgis ${nf(o.len)} m × aukštis ${nf(L.height / 100)} m − angos jose ${nf(o.op)} m² (pamatai po jomis – pamatų eilutėje)`, [{ k: 'walls', li: i, bear: true }]) }));
+      }
       geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; });
       if (i > 0) add('shell', slab, +grossArea(i).toFixed(1), { sub: 'slab:' + i, level: i, name: (N.SLABS[slab] || 'Perdanga') + ' po ' + N.levelName(i).toLowerCase(), b: B(`${N.levelName(i)} – plotas iki sienų ašių ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) });
     });
@@ -513,17 +530,24 @@
     /* Aplinka – V2-E8: visi aplinkos objektai (tvora, lauko zonos, lauko daiktai, likusi veja, laisvi objektai) ir jų kiekiai – core/site.js */
     N.Core.site.derive(p, { foot0, built: totalGross > 0 }).lines.forEach((l) => add('landscape', l.code, l.qty, { mult: l.mult, name: l.name, level: l.level, unit: l.unit, b: B(l.basis, l.el) }));
 
+    /* T33 / V2-E1: priedai pagal statybų grafiką – kiekio eilutės etape „extras“ (core/price-summary.js N.Core.extrasLines).
+       Grafikas skaičiuojamas iš sąmatos be priedų (base), todėl ciklo nėra; sąmatos suma – viena (total), subtotal – tik tarpinė suma. */
+    const sumK = (ls, k) => ls.reduce((s, l) => s + l[k], 0);
+    const stagesOf = (ls) => N.STAGES.map((st) => {
+      const sl = ls.filter((l) => l.stage === st.key);
+      const h = sumK(sl, 'h');
+      return Object.assign({}, st, { lines: sl, hours: h, cost: sumK(sl, 't'), days: sl.length ? Math.max(1, Math.ceil(h / (st.crew * 8))) : 0 });
+    }).filter((s) => s.lines.length);
+    const base = { lines: lines.slice(), total: sumK(lines, 't'), totalM: sumK(lines, 'm'), totalD: sumK(lines, 'd') };
+    base.stages = stagesOf(base.lines);
+    if (eopts.extras !== false && N.Core.extrasLines) { try { N.Core.extrasLines(p, base).forEach((l) => lines.push(l)); } catch (e) { console.warn('extras', e); } }
+
     /* Sumos ir etapai */
     const total = lines.reduce((s, l) => s + l.t, 0);
     const totalM = lines.reduce((s, l) => s + l.m, 0);
     const totalD = lines.reduce((s, l) => s + l.d, 0);
     const hours = lines.reduce((s, l) => s + l.h, 0);
-    const stages = N.STAGES.map((st) => {
-      const ls = lines.filter((l) => l.stage === st.key);
-      const h = ls.reduce((s, l) => s + l.h, 0);
-      const cost = ls.reduce((s, l) => s + l.t, 0);
-      return Object.assign({}, st, { lines: ls, hours: h, cost, days: ls.length ? Math.max(1, Math.ceil(h / (st.crew * 8))) : 0 });
-    }).filter((s) => s.lines.length);
+    const stages = stagesOf(lines);
     // naudingasis plotas – be garažo (negyvenamoji patalpa, kaip N.Norms.areas 'neg'); garažas – atskirai (T1)
     const isGar = (r) => !!(N.ROOM_TYPES[r.type] || {}).garage;
     const garageArea = indoorRooms.filter(isGar).reduce((s, r) => s + N.Core.areas.roomNetArea(p, r), 0);
@@ -535,7 +559,7 @@
     const est = lines.filter((l) => l.src !== 'sheet' && l.src !== 'own').reduce((s, l) => s + l.t, 0);
     // T32: gross – statybinis plotas iš N.Core.areas (vienas šaltinis); totalGross (iki sienų ašių) – tik kiekiams
     const gross = N.Core.areas(p).build;
-    return { lines, total, totalM, totalD, hours, stages, gross, net: netArea, heated, garage: garageArea, estShare: total ? est / total : 1 };
+    return { lines, total, subtotal: base.total, base: { total: base.total, totalM: base.totalM, totalD: base.totalD }, totalM, totalD, hours, stages, gross, net: netArea, heated, garage: garageArea, estShare: total ? est / total : 1 };
   };
 
   /** Simuliacijos etapų raktai 3D vaizdui. */

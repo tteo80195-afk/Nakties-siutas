@@ -292,12 +292,14 @@
       stages.forEach((st, i) => { st.deps = st.depIds.map((id) => ni.get(id)).filter((j) => j < i); });
     }
 
-    // kainos iš sąmatos
-    const total = est.total || 0;
-    const matShare = total ? (est.totalM || 0) / total : 0.5;
-    const labShare = total ? (est.totalD || 0) / total : 0.5;
+    // kainos iš sąmatos – be priedų pagal grafiką (V2-E1: etapas „extras“ skaičiuojamas iš šio grafiko, todėl jo čia nėra)
+    const B0 = est.base || est;
+    const total = B0.total || 0;
+    const matShare = total ? (B0.totalM || 0) / total : 0.5;
+    const labShare = total ? (B0.totalD || 0) / total : 0.5;
     let geologyCost = 0;
     (est.stages || []).forEach((es) => {
+      if (es.key === 'extras') return;
       let cand = stages.filter((s) => s.est.includes(es.key));
       if (!cand.length) cand = [stages.filter((s) => s.est.length).sort((a, b) => b.share - a.share)[0]].filter(Boolean);
       if (!cand.length) return;
@@ -324,8 +326,8 @@
       const pr = m.price || {};
       if (pr.kind === 'eur') return pr.value;
       if (pr.kind === 'pctTotal') return (pr.value / 100) * total;
-      if (pr.kind === 'pctMaterials') return (pr.value / 100) * (est.totalM || total * matShare);
-      if (pr.kind === 'pctLabour') return (pr.value / 100) * (est.totalD || total * labShare);
+      if (pr.kind === 'pctMaterials') return (pr.value / 100) * (B0.totalM || total * matShare);
+      if (pr.kind === 'pctLabour') return (pr.value / 100) * (B0.totalD || total * labShare);
       if (pr.kind === 'pctStage') { const s = find(pr.stages || []); return s ? (pr.value / 100) * s.mapped : 0; }
       if (pr.kind === 'estimateLine') return geologyCost;
       if (pr.kind === 'perHeatDayM2') return pr.value * area; // per dieną

@@ -160,7 +160,7 @@
   function wallPanelHTML(app, w) {
     if (!w || w.ext || w.kind === 'fence') return '';
     const li = app.level, cur = N.levelGeom(app.p, li).walls.find((v) => G.dist(v.a, w.a) < 1 && G.dist(v.b, w.b) < 1) || w;
-    const ov = (app.p.bearing || []).some((q) => q.level === li && onLine(q, cur));
+    const ov = CS.keysOf(cur).some((k) => ((app.p.wallProps || {})[k] || {}).bearing === true);
     const bear = N.isBearingWall(cur);
     if (bear && !ov) return `<p class="mu">${esc(t('Laikanti siena (storis ≥ 15 cm) – po ja juostinis pamatas.'))}</p>`;
     return `<p class="mu">${esc(bear ? t('Laikanti siena (mūrinė) – po ja juostinis pamatas; remia perdangą.') : t('Pertvara – perdangos nelaiko, stovi ant grindų plokštės.'))}</p><div class="row"><button class="btn sm" data-spanbear="1">${esc(bear ? t('Padaryti pertvara (nelaikanti)') : t('Padaryti laikančia siena'))}</button></div>`;
@@ -168,11 +168,11 @@
   function toggleBear(app, w) {
     if (!w || app.locked) return true;
     const p = app.p, li = app.level, cur = N.levelGeom(p, li).walls.find((v) => G.dist(v.a, w.a) < 1 && G.dist(v.b, w.b) < 1) || w;
-    const has = (p.bearing || []).filter((q) => q.level === li && onLine(q, cur));
-    if (has.length) p.bearing = p.bearing.filter((q) => !has.includes(q));
-    else p.bearing = (p.bearing || []).concat([{ level: li, a: cur.a.slice(), b: cur.b.slice() }]);
+    const ks = CS.keysOf(cur), has = ks.some((k) => ((p.wallProps || {})[k] || {}).bearing === true);
+    if (!ks.length) return true;
+    CS.setBearing(p, ks, !has);
     app.commit();
-    if (app.toast) app.toast(has.length ? t('Siena – pertvara (nelaikanti). Atšaukti – Ctrl+Z.') : t('Siena – laikanti (mūrinė, su pamatu). Atšaukti – Ctrl+Z.'));
+    if (app.toast) app.toast(has ? t('Siena – pertvara (nelaikanti). Atšaukti – Ctrl+Z.') : t('Siena – laikanti (mūrinė, su pamatu). Atšaukti – Ctrl+Z.'));
     return true;
   }
 

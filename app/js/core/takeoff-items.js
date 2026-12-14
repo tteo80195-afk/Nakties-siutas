@@ -13,8 +13,8 @@
   const ELE = { 'ELE-02': 1, 'ELE-03': 1, 'ELE-04': 1 };
   const nf = (v) => (N.fmtN ? N.fmtN(v, 2) : String(+v.toFixed(2)));
   const priced = (l) => {
-    const pr = C.PriceBook ? C.PriceBook.get(l.id) : N.PRICES && N.PRICES[l.id];
-    if (!pr || !(l.qty > 0)) return null;
+    if (!(l.qty > 0)) return null;
+    const pr = C.PriceBook.get(l.id) || C.PriceBook.missing(l.id, l.name); // kainos nėra – eilutė lieka (0 €, src 'missing')
     const mult = l.mult == null ? 1 : l.mult;
     const m = pr.m * mult * l.qty, d = pr.d * mult * l.qty;
     return Object.assign(l, { m, d, t: m + d, h: pr.h * l.qty, src: pr.src, unit: l.unit || pr.u, name: l.name || pr.name });

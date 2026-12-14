@@ -1,0 +1,734 @@
+
+## Modulis A – Interjero konfigūratorius
+Kiekvienas pasirinkimas (dydis, medžiaga, apdaila, spalva, modulis) per ≤ 16 ms atnaujina kainą, sąmatą, elektros ir vandens taškus bei taisyklių būseną. Konkurentai rodo produkto kainą; mes rodome visą pasirinkimo pasekmę namui.
+### Ekranų srautas
+Kambarys (planas arba 3D) → pasirinkti kambarį → skydelis „Kambarys“: tipas, apdailos lizdai (grindys, sienos, lubos, akcentinė siena), paletė.
+Katalogas → šeimos kortelė (3D miniatiūra, kaina „nuo“) → konfigūratorius: parametrai kairėje, gyva 3D peržiūra centre, kainos eilutės dešinėje → „Dėti“ → vieta plane su pritraukimu prie sienos.
+Virtuvės ar spintos vedlys: siena (sienos) → forma (I, L, U, II, su sala) → automatinis užpildymas → modulio keitimas (pakeitus plotį, kaimynai persiskirsto) → apdailos (frontai, stalviršis, rankenos, cokolis) → patikra → santrauka.
+Visuose ekranuose: kainos juosta apačioje (suma, pokytis nuo paskutinio išsaugojimo, etapas) ir taisyklių ženkliukai su „Pataisyti“.
+Santrauka → pasirinkimų aktas (GRK-11), užsakymai tiekėjams (GRK-12), išklotinės 1:50. Į sąmatą nieko nereikia perkelti – ji jau skaito tą patį modelį.
+Vienas produktas ir modulinė linija skiriasi tik pradžioje; patikra, kaina ir santrauka bendros, todėl taisyklės ir kaina negali išsiskirti.
+### Duomenys
+Virtuvės linija aprašyta c dalyje (runs). Spinta – ta pati linija su vidaus užpildymu:
+Kiekvienas prietaisą turintis modulis išveda inžinerinius taškus į D.points. engineering.js juos skaito vietoj dabartinių euristikų, todėl elektros ir vandens planas visada atitinka virtuvę.
+Taškų šablonai pagal modulio fill (aukščiai – prielaida, tikslinama):
+Modulis | 
+Taškai | 
+sink | 
+šaltas ir karštas vanduo, nuotekos DN50 | 
+dishwasher | 
+šaltas vanduo, nuotekos, atskira rozetė | 
+hob | 
+galios išvadas (ELE-47) | 
+oven, micro | 
+atskira rozetė | 
+fridge | 
+rozetė | 
+hood | 
+rozetė viršuje, ortakio anga arba recirkuliacija | 
+Stalviršio zona | 
+2 rozetės kas 120 cm stalviršio | 
+### Taisyklės (pirmos 12, visos JSON, c dalies formatu)
+ID | 
+Lygis | 
+Taisyklė | 
+Pataisymas | 
+R-KIT-RUN-FIT | 
+auto | 
+Modulių suma + užpildai = linijos ilgis; užpildas ≤ 5 cm | 
+Perskirstyti pločius | 
+R-KIT-CORNER | 
+block | 
+L ir U sandaroje būtinas kampinis modulis | 
+Įdėti kampinį | 
+R-KIT-DW-NEAR-SINK | 
+warn | 
+Indaplovė ne toliau kaip per vieną modulį nuo kriauklės | 
+Perkelti šalia | 
+R-KIT-HOB-CLEAR | 
+warn | 
+Kaitlentė ≥ 30 cm nuo aukštos spintos ar sienos (prielaida) | 
+Sukeisti modulius | 
+R-KIT-HOB-WINDOW | 
+warn | 
+Kaitlentė ne po langu (prielaida) | 
+Perkelti | 
+R-KIT-FRIDGE-OVEN | 
+warn | 
+Šaldytuvas ne greta orkaitės (prielaida) | 
+Įterpti modulį tarp | 
+R-KIT-TRIANGLE | 
+warn | 
+Darbo trikampis kriauklė–kaitlentė–šaldytuvas tarp 3,6 ir 7,9 m (ergonomikos gairė, prielaida) | 
+Pasiūlyti išdėstymą | 
+R-KIT-SWING | 
+block | 
+Fasadai ir prietaisų durelės nesiekia kambario durų ir langų varčių zonų | 
+Pakeisti modulį ar įdėti užpildą | 
+R-KIT-WET-SOCKET | 
+warn | 
+Rozetė ne arčiau 60 cm nuo kriauklės krašto horizontaliai, arba IP44 (prielaida) | 
+Perkelti tašką | 
+R-WR-DEPTH | 
+block | 
+Stumdomoms durų spintoms gylis ≥ 60 cm | 
+Padidinti gylį | 
+R-WR-RAIL | 
+warn | 
+Ilgiems drabužiams skersinis ≥ 160 cm nuo grindų bent viename modulyje (prielaida) | 
+Pakeisti užpildymą | 
+R-INT-PASSAGE | 
+warn | 
+Praėjimai ≥ 75 / 60 cm (jau furncheck.js) | 
+Perkelti baldą | 
+### Kaina realiu laiku
+Kainos juosta skaito D.cost.byElement; keistas elementas perskaičiuojamas vienas (c dalis).
+Konfigūratoriuje kiekvienas parametro variantas rodo kainos skirtumą šalia („+38 €“), skaičiuojamą tuo pačiu resolve.
+Taškų pokyčiai iškart keičia inžinerijos eilutes (kabeliai, taškai, vamzdžiai), todėl pasirinkus indaplovę suma padidėja ne tik prietaiso kaina.
+### Priėmimo kriterijai Code
+Vieno parametro pakeitimas → atnaujinta suma ≤ 16 ms (p95) 200 m² name.
+Visi 4 860 katalogo variantų: kortelė = konfigūratorius = sąmatos eilučių suma (±0,01 €), testas viena-kaina.js.
+Virtuvės vedlys: 5 formos × 3 sienų ilgiai (240, 360, 480 cm) užpildomi be tarpų > 5 cm ir be block pažeidimų.
+Pakeitus vieno modulio plotį, modulių suma lieka = linijos ilgis; kaina ir išklotinė atsinaujina.
+Kriauklės modulis sukuria 3 taškus; ištrynus modulį taškai dingsta, inžinerijos sąmata pasikeičia; mep-3d.js 0 kolizijų 29 šablonuose.
+≥ 12 taisyklių JSON formatu; kiekviena turi teigiamą ir neigiamą testą; kiekvienas warn „Pataisyti“ pašalina pažeidimą.
+Spinta: 3 formos (tiesi, kampinė, niša), 6 vidaus užpildymo tipai, stumdomos ir varstomos durys.
+Paletės pritaikymas: iš anksto rodomas pokytis = tikras pokytis (30/30, kaip stiliai.md).
+## Modulis B – Aplinka ir sodas
+Sodas modeliuojamas laike ir pagal vandenį: augalai auga per 0–20 metų, dangos turi nuolydžius, o lietaus vandens nubėgimas skaičiuojamas iš reljefo. Taip vartotojas mato, kaip sklypas atrodys po 10 metų, kur kaupsis balos ir kiek visa tai kainuos.
+### Ekranų srautas
+Sklypas: riba (NTR / geodezija), reljefas, namas jau pastatytas.
+Zonos: poligonais braižomos veja, dangos, gėlynai, terasos; kiekvienai zonai – danga ir pagrindo tipas.
+Objektai iš katalogo: augalai, gyvatvorės, tvoros ir vartai, šviestuvai, baseinas, pavėsinės.
+Laikas: slankiklis 0 / 3 / 5 / 10 / 20 metų ir sezonas (pavasaris, vasara, ruduo, žiema); medių šešėliai įtraukiami į saulės valandų žemėlapį.
+Vanduo: nuolydžių žemėlapis, nubėgimo rodyklės, probleminiai taškai (bala, srautas į pamatą) su „Pataisyti“ (nuolydis, latakas, įgilinimas, lietaus talpa).
+Kiekiai ir kaina: etapas landscape sąmatoje, kiekvienam objektui pagrindimas.
+Sklypo sutvarkymo planas (PP paketas) su ženklais, augalų sąrašu ir kiekių lentele.
+### Augalų biblioteka ir augimas
+Aukštis po t metų (logistinė kreivė; r parenkamas taip, kad per years augalas pasiektų 95 % matureH):
+Lajos plotis auga proporcingai aukščiui. Augalas projekte:
+### Nuolydžiai ir vandens nubėgimas
+Šaltinis – terrain.js aukščių tinklelis (50 cm žingsnis); dangų ir terasų paviršiai įrašomi į tinklelį su jų projektiniu nuolydžiu.
+Kryptis – kiekvienam langeliui stačiausio nuolydžio kaimynas (D8); lokalūs minimumai = galimos balos; srautas, kuris pasiekia pamato juostą ≤ 1 m, – radinys.
+Kiekis – racionalusis metodas: srautas Q = C × i × A, kur C – nubėgimo koeficientas pagal dangą (stogas 0,9, trinkelės 0,8, žvyras 0,5, veja 0,15 – tipinės reikšmės, prielaida), i – projektinis lietaus intensyvumas.
+Stogo vanduo ateina iš latakų ir lietvamzdžių (Modulis C); kiekvienas lietvamzdis – taškas, nuo kurio vanduo teka paviršiumi arba į talpą (APL-50).
+Taisyklės (prielaida, tikslinama): danga prie namo nuo pamato ≥ 2 % nuolydžiu 1,5 m ruože; takų nuolydis 1–5 %; įvažiavimas ≤ 12 % (jau yra įvažiavimo nuolydis).
+### Kainos iš kainų lentelės (rev 42)
+Kodas | 
+Objektas | 
+Vienetas | 
+Medžiagos + darbas, € | 
+APL-01 | 
+Segmentinė tvora | 
+m | 
+32 + 18 = 50 | 
+APL-02 | 
+Įvažiavimo vartai su automatika | 
+vnt | 
+2 300 + 700 = 3 000 | 
+APL-03 | 
+Trinkelių danga | 
+m² | 
+40 + 25 = 65 | 
+APL-04 | 
+Žvyro danga | 
+m² | 
+10 + 8 = 18 | 
+APL-05 | 
+Sėjama veja | 
+m² | 
+1,5 + 2 = 3,5 | 
+APL-06 | 
+Terasa (medinė ar kompozitinė) | 
+m² | 
+65 + 30 = 95 | 
+APL-07 | 
+Medis (~2 m sodinukas) | 
+vnt | 
+60 + 20 = 80 | 
+APL-08 | 
+Gyvatvorė | 
+m | 
+20 + 8 = 28 | 
+APL-09 | 
+Lauko šviestuvas | 
+vnt | 
+60 + 50 = 110 | 
+APL-11 | 
+Baseinas | 
+kompl. | 
+15 000 + 5 000 = 20 000 | 
+APL-50 | 
+Lietaus vandens talpa ~3 m³ | 
+kompl. | 
+1 000 + 500 = 1 500 | 
+Trūksta eilučių (kainų pokalbiui): dangų pagrindas (kaška, smėlis m³), bortai m, derlingas gruntas m³, mulčias m², linijiniai lietaus latakai m, baseino tipai pagal m², krūmai ir gėlės vnt.
+### Priėmimo kriterijai Code
+Augimas: h(0) = plantH, h(years) ≥ 0,95 × matureH, monotoniškas; vieneto testas 10 rūšių.
+Laiko slankiklis 200 augalų sklype perpiešia ≤ 100 ms (instancing).
+Saulės valandų žemėlapis su 20 metų medių šešėliais skiriasi nuo 0 metų (testas: taškas po medžiu ≤ 50 % 0 metų valandų).
+Vanduo, sintetiniai reljefai: plokštuma su 2 % nuolydžiu → 0 balų, visos rodyklės žemyn; dubė → 1 bala centre; nuolydis į namą → radinys „srautas į pamatą“.
+Q skaičiavimas atitinka formulę ±1 % trims baseinams su skirtingais C.
+Kiekiai: 30 m tvora su vartais = 14 stulpų; 20 m² tako pagrindo tūriai pagal sluoksnių storius; veja = poligono plotas − objektų plotai.
+Visos aplinkos eilutės sąmatoje etape landscape, su pagrindimu ir kodais iš lentelės; naujos eilutės su src: "est".
+Sutvarkymo planas (PP) piešia visus site.objects; e2e-sklypas.js ir pp-paketas.js žali.
+## Modulis C – Išorė ir fasadai
+Fasadas tampa zonų kompozicija (cokolis, pagrindinė dalis, frontonas, akcentai), kiekviena su savo medžiaga ir spalva, o stogas – danga su visomis detalėmis (kraigas, vėjalentės, karnizas, latakai). Kiekviena zona ir detalė turi kiekį m² arba m, kainą ir įtaką U bei A++ klasei.
+### Ekranų srautas
+Fasadas: pasirinkti fasadą (Š, R, P, V) arba vieną sieną → zonos → medžiaga ir spalva kiekvienai zonai; gyvas 3D ir fasado brėžinys šalia.
+Stogas: dangos šeima → profilis ir spalva → kraigo, vėjalenčių, karnizo detalės → latakų medžiaga ir spalva.
+Langai ir durys: visų angų lentelė (angų žiniaraštis) – masinis keitimas (profilis, spalva, stiklas) arba po vieną; palangės, žaliuzės, angokraščiai.
+Patikra: derinių taisyklės, dangų nuolydžių ribos, poveikis A++ klasei.
+Santrauka: kaina pagal zoną ir detalę, fasadų lapai PDF / DXF.
+### Duomenys
+Fasado schema projekte: numatytoji visam namui ir išimtys atskiroms sienoms (per wallProps).
+Stogo detalės prie kiekvieno stogo (roofs[]):
+Išvesta:
+Lietvamzdžių taškai perduodami Modulio B vandens skaičiavimui.
+### Taisyklės
+Visi skaičiai – prielaida, tikslinama pagal gamintojų instrukcijas ir STR.
+ID | 
+Lygis | 
+Taisyklė | 
+R-FAC-EPS-VENT | 
+block | 
+EPS nešiltinamas ventiliuojamas fasadas (jau insulOf) | 
+R-FAC-WOOD-PLINTH | 
+warn | 
+Medinė dailylentė ne žemiau kaip 30 cm nuo žemės – reikia cokolio zonos | 
+R-FAC-CLINKER-SHELF | 
+auto | 
+Klinkerio apdailai – atrama pamate; prideda pamato eilutę | 
+R-FAC-MAX-MATS | 
+warn | 
+Fasade ≤ 3 skirtingos medžiagos (estetika) | 
+R-FAC-COMBO | 
+warn | 
+Nederančios spalvų poros iš paletės taisyklių (kaip vidaus harmonijos patikra) | 
+R-ROOF-PITCH | 
+block | 
+Danga leidžiama tik savo nuolydžio ribose (lentelė žemiau) | 
+R-ROOF-SNOW | 
+warn | 
+Ties įėjimu ir įvažiavimu stogo krašte – sniego užtvarai | 
+R-GUT-DOWNPIPE | 
+auto | 
+Vienas lietvamzdis ≤ 10 m latako (prielaida) | 
+R-WIN-SILL | 
+auto | 
+Išorinė palangė = angos plotis + 2 × 5 cm | 
+R-WIN-HST-WALL | 
+block | 
+Pakeliamas-stumdomas langas tik sienoje su pakankama sąrama | 
+Dangų nuolydžių ribos (prielaida):
+Danga | 
+Kodas | 
+Nuolydis, ° | 
+Betoninės ir keraminės čerpės | 
+STD-01, STD-02 | 
+22–60 | 
+Falcinė skarda | 
+STD-03 | 
+5–90 | 
+Profiliuota skarda, plieninės čerpės | 
+STD-04, STD-12 | 
+14–60 | 
+Bituminės čerpelės | 
+STD-11 | 
+12–85 | 
+Bituminė prilydoma, PVC membrana | 
+STD-05, STD-06 | 
+1–5 | 
+Žalias stogas | 
+STD-07 | 
+1–30 | 
+### Nauji kainų kodai (kainų pokalbiui)
+Vėjalentės m, karnizo apkala m², kraigo elementai m, sniego užtvarai m, angokraščių apdaila m, akcentinės juostos m. Esami: STD-09 latakai ir lietvamzdžiai m, LAN-07 / LAN-08 palangės m, LAN-09 žaliuzės m², FAS-06 cokolis m².
+### Priėmimo kriterijai Code
+Kiekvienam fasadui zonų plotų suma = sienos bendrasis plotas − angos (±0,01 m²), 29 šablonai.
+Fasadai ir 3D sutampa 28/28 ±2 cm (pjuviai-3d.js) su zonomis ir akcentais.
+Masinis langų profilio pakeitimas atnaujina kainą, Uw ir A++ klasę ≤ 50 ms.
+Palangių ilgis = Σ (angos plotis + 10 cm); latakų ilgis = karnizų ilgis; lietvamzdžių skaičius pagal R-GUT-DOWNPIPE.
+Pasirinkus klinkerį, sąmatoje atsiranda pamato atramos eilutė; pašalinus – dingsta.
+Danga už nuolydžio ribų nepasirenkama (block), o perjungus stogo nuolydį už ribos rodomas pasiūlymas tinkamai dangai.
+Lietvamzdžių taškai matomi Modulio B vandens žemėlapyje.
+15 stilių išorės paletės pritaikomos per zonas; iš anksto rodomas kainos pokytis = tikras.
+## Medžiagų katalogas
+Medžiagos įrašas sujungia vaizdą (PBR rinkinys, tikras mastelis, raštas) ir statybą (kainų lentelės kodas, kaina už m², λ, tankis). Kaina už m² niekada nerašoma ranka: ji skaičiuojama iš kainų lentelės (m + d) × priceMult, todėl pasikeitus lentelei pasikeičia visur.
+### JSON schema (data/materials/schema.json)
+Svarbi taisyklė: kompleksinės eilutės (FAS-01 tinkuojamas fasadas su šiltinimu, FAS-12) apima ir šiltinimą. Sluoksnių rinkinyje (b dalis) apdailai naudojamas FAS-10 (dekoratyvinis tinkas), o šiltinimas – SIL-* eilutėmis po 5 cm, kad kaina nesidubliuotų. core/rules.js tikrina: rinkinys negali turėti complex medžiagos ir atskiro šiltinimo sluoksnio kartu.
+### 35 pavyzdinės medžiagos
+Kaina už m² = kainų lentelės rev 42 m + d (€ su PVM). Mastelis – ambientCG nurodyti tikri matmenys (parts3d/a-scan.js); „proced.“ – procedūrinė tekstūra (a-pbr.js), plytelių dydis iš pattern.
+ID | 
+Pavadinimas | 
+Lizdai | 
+PBR rinkinys | 
+Mastelis, mm | 
+Raštas, mm | 
+Kodas | 
+€/m² | 
+MAT-FLR-OAK-1S | 
+Ąžuolo parketlentė, 1 juosta | 
+floor | 
+WoodFloor051 | 
+1800×1800 | 
+lentos 180×1800 | 
+GRI-12 | 
+50 | 
+MAT-FLR-OAK-HB | 
+Ąžuolo parketas eglute | 
+floor | 
+proced. herring | 
+– | 
+110×660 | 
+GRI-13 | 
+57 | 
+MAT-FLR-OAK-6S | 
+Ąžuolo parketlentė, 6 juostos | 
+floor | 
+WoodFloor051 | 
+1800×1800 | 
+180×1092 | 
+GRI-14 | 
+28 | 
+MAT-FLR-LAM-OAK | 
+Laminatas, ąžuolo imitacija | 
+floor | 
+WoodFloor051 | 
+1800×1800 | 
+190×1285 | 
+GRI-03 | 
+20 | 
+MAT-FLR-LAM-WET | 
+Laminatas atsparus drėgmei | 
+floor | 
+WoodFloor051 | 
+1800×1800 | 
+190×1285 | 
+GRI-10 | 
+23 | 
+MAT-FLR-VINYL-OAK | 
+Vinilinės grindys, ąžuolo raštas | 
+floor | 
+WoodFloor051 | 
+1800×1800 | 
+180×1220 | 
+GRI-04 | 
+30 | 
+MAT-FLR-TILE-60 | 
+Akmens masės plytelės 60×60 | 
+floor, wall.in | 
+Tiles107 | 
+pagal raštą | 
+600×600, siūlė 2 | 
+GRI-07 | 
+46 | 
+MAT-FLR-TILE-120 | 
+Didelio formato plytelės | 
+floor | 
+Tiles107 | 
+pagal raštą | 
+1200×1200, siūlė 2 | 
+GRI-15 | 
+83 | 
+MAT-FLR-MOSAIC | 
+Mozaikinės plytelės | 
+floor, wall.in | 
+Tiles107 | 
+pagal raštą | 
+25×25, siūlė 2 | 
+GRI-16 | 
+90 | 
+MAT-FLR-MICRO | 
+Mikrocementas | 
+floor, wall.in | 
+Concrete034 | 
+1100×550 | 
+– | 
+GRI-08 | 
+75 | 
+MAT-FLR-EPOXY | 
+Epoksidinės grindys | 
+floor | 
+proced. concrete | 
+– | 
+– | 
+GRI-17 | 
+46 | 
+MAT-FLR-CARPET | 
+Kiliminė danga | 
+floor | 
+proced. | 
+– | 
+– | 
+GRI-18 | 
+20 | 
+MAT-PAINT-W01 | 
+Dažai, šiltai balta | 
+wall.in, ceiling | 
+proced. paint | 
+– | 
+– | 
+SAP-02 | 
+20 | 
+MAT-PAINT-SAGE | 
+Dažai, šalavijo žalia | 
+wall.in | 
+proced. paint | 
+– | 
+– | 
+SAP-02 | 
+20 | 
+MAT-TILE-WALL-30x60 | 
+Sienų plytelės 30×60 | 
+wall.in | 
+Tiles107 | 
+pagal raštą | 
+300×600, siūlė 2 | 
+SAP-04 | 
+52 | 
+MAT-PLASTER-DECO | 
+Dekoratyvinis vidaus tinkas | 
+wall.in | 
+Plaster001 | 
+2000×2000 | 
+– | 
+SAP-05 | 
+28 | 
+MAT-CLINKER-INT | 
+Klinkerio plytelės ant sienos | 
+wall.in | 
+Bricks105 | 
+2400×1200 | 
+plytės 240×71 | 
+SAP-07 | 
+61 | 
+MAT-CEIL-GK | 
+Gipso kartono lubos, dažytos | 
+ceiling | 
+proced. paint | 
+– | 
+– | 
+LUB-01 | 
+38 | 
+MAT-CEIL-WOOD | 
+Medinės dailylentės lubos | 
+ceiling | 
+WoodSiding008 | 
+1200×1200 | 
+120 pločio | 
+LUB-03 | 
+32 | 
+MAT-PLASTER-EXT-W | 
+Dekoratyvinis fasado tinkas, baltas | 
+facade | 
+Plaster001 | 
+2000×2000 | 
+– | 
+FAS-10 | 
+23 | 
+MAT-PLASTER-EPS | 
+Tinkuojamas fasadas su EPS 20 cm (kompleksinė) | 
+facade | 
+Plaster001 | 
+2000×2000 | 
+– | 
+FAS-01 | 
+60 | 
+MAT-LARCH-GREY | 
+Maumedžio dailylentė, pilkinta | 
+facade | 
+WoodSiding008 (vert.) | 
+1200×1200 | 
+120 pločio | 
+FAS-09 | 
+54 | 
+MAT-THERMOWOOD | 
+Termomedienos dailylentė | 
+facade | 
+WoodSiding008 | 
+1200×1200 | 
+140 pločio | 
+FAS-08 | 
+61 | 
+MAT-CLINKER-RED | 
+Klinkerio plytų apdaila, raudona | 
+facade | 
+Bricks105 | 
+2400×1200 | 
+plytės 240×71 | 
+FAS-03 | 
+66 | 
+MAT-FIBRE-GREY | 
+Fibrocementinės plokštės | 
+facade | 
+proced. concrete | 
+– | 
+plokštės 1200×2500 | 
+FAS-04 | 
+90 | 
+MAT-SLATE-FAC | 
+Skalūno fasadas | 
+facade | 
+proced. | 
+– | 
+300×600 | 
+FAS-07 | 
+99 | 
+MAT-PLINTH-GRAPHITE | 
+Cokolio apdaila, grafitas | 
+plinth | 
+Concrete034 | 
+1100×550 | 
+– | 
+FAS-06 | 
+50 | 
+MAT-ROOF-CONC | 
+Betoninės čerpės | 
+roof.cover | 
+RoofingTiles014A | 
+2900×2900 | 
+čerpė ~220×290 | 
+STD-01 | 
+54 | 
+MAT-ROOF-CERAMIC | 
+Keraminės čerpės | 
+roof.cover | 
+RoofingTiles014A | 
+2900×2900 | 
+čerpė ~220×290 | 
+STD-02 | 
+81 | 
+MAT-ROOF-SEAM | 
+Valcuota (falcinė) skarda | 
+roof.cover | 
+proced. seam | 
+– | 
+falcas kas 500 | 
+STD-03 | 
+72 | 
+MAT-ROOF-PROFILE | 
+Profiliuota skarda | 
+roof.cover | 
+CorrugatedSteel007A | 
+1000×1000 | 
+banga 250 | 
+STD-04 | 
+42 | 
+MAT-ROOF-GREEN | 
+Žalias stogas | 
+roof.cover | 
+Grass004 | 
+1400×1400 | 
+– | 
+STD-07 | 
+90 | 
+MAT-PAV-BLOCK | 
+Trinkelių danga | 
+paving | 
+PavingStones128 | 
+3500×3500 | 
+– | 
+APL-03 | 
+65 | 
+MAT-GRAVEL | 
+Žvyro danga | 
+paving | 
+proced. gravel | 
+– | 
+– | 
+APL-04 | 
+18 | 
+MAT-LAWN | 
+Sėjama veja | 
+lawn | 
+Grass004 | 
+1400×1400 | 
+– | 
+APL-05 | 
+3,5 | 
+MAT-DECK-COMP | 
+Terasos lentos | 
+deck | 
+WoodSiding008 | 
+1200×1200 | 
+lentos 140×4000 | 
+APL-06 | 
+95 | 
+Nevizualinės sluoksnių medžiagos (tik pjūviai, U, kiekiai): MAT-EPS-031 (SIL-01, 6,3 €/m² už 5 cm, λ 0,031), MAT-WOOL-035 (SIL-02, 9,0 €/m² už 5 cm, λ 0,035), MAT-PIR-022 (SIL-03, 11,0 €/m² už 5 cm, λ 0,022). λ – iš N.INSUL_TYPES.
+### Pavyzdys: fasado medžiaga
+### Priėmimo kriterijai Code
+data/materials/*.json validuojasi pagal schemą (testas be naršyklės, node); visi 35 pavyzdžiai įtraukti.
+Kiekvienas dabartinis N.MAT id turi atitikmenį (legacyId laukas) – 0 trūkstamų.
+Kiekvieno build.price kodas egzistuoja kainyne; €/m² lentelėje = PriceBook rezultatas (testas tikrina visą lentelę).
+Plytelė 60×60 renderyje išmatuojama 60 ± 1 cm; lenta 180 mm – 180 ± 3 mm (ren-mastelis.js išplėtimas).
+Visi source.license ∈ {CC0, MIT, Zlib, own} ir įrašyti docs/licencijos.md.
+Rinkinys su complex medžiaga ir atskiru šiltinimo sluoksniu atmetamas taisykle (testas).
+## v2 testų strategija
+Tiesos šaltinis yra trys sluoksniai: auksiniai projektai (ką skaičiuojame), invariantai (kas visada turi sutapti) ir greičio biudžetai. Esami ~84 UI testai lieka kaip dūmo testai, bet jie nebeįrodo, kad kiekiai teisingi.
+### 1. Auksiniai projektai
+E0 jau padarytas: tests/golden.js, 29 šablonų vaizdai, docs/golden-changes.md. Toliau:
+6 rankiniai kraištinių atvejų projektai tests/golden/projects/*.json (ne šablonai – kad nesikeistų kartu su šablonais): L forma su įstriža siena; du aukštai su poslinkiu; rūsys; mansarda su pastogės sienele; L virtuvė su sala ir spinta; sklypas su tvora, dangomis, baseinu ir šlaitu.
+Vaizdo turinys plėstinas: D.cost.byElement, D.points skaičiai, fasadų zonų plotai, aplinkos kiekiai.
+Kambariai rakte – pagal room.id, ne pagal indeksą (dabar golden.js naudoja i, todėl perrikiavus kambarius visų eilučių skirtumas būtų netikras).
+Kambario plotas vaizde – iš N.Core.areas, ne iš senosios N.roomNetArea.
+Apsauga: check.sh krenta, jei commit'as keičia tests/golden/*.json, bet nekeičia docs/golden-changes.md.
+### 2. Invariantai (tests/invariantai.js)
+Tikrinami 29 šablonuose, 6 rankiniuose projektuose ir 50 generatoriaus sėklų (fiksuotos sėklos, kad būtų atkuriama).
+ID | 
+Invariantas | 
+Tolerancija | 
+I1 | 
+Viena kaina: kiekvienam baldui ir produktui kortelė = konfigūratorius = Σ sąmatos eilučių su jo el | 
+±0,01 € | 
+I2 | 
+Vienas plotas: kiekvienas rodomas plotas (UI, PDF tekstas, XLSX, IFC IfcSpace, DXF lentelė) = D.areas arba D.rooms[].netArea | 
+±0,01 m² | 
+I3 | 
+Kiekiai = sąmata: Σ (takeoff.qty × PriceBook) = estimate().total; kiekviena eilutė turi basis ir elemento nuorodą | 
+±0,01 € | 
+I4 | 
+Balansas: Σ byStage = Σ byElement = total | 
+±0,01 € | 
+I5 | 
+Apvalinimas: rodomų eilučių suma ir rodoma suma skiriasi ≤ eilučių skaičius × 0,5 € | 
+– | 
+I6 | 
+Determinizmas: derive(p) du kartus = tas pats; sumaišius rooms ir items masyvų tvarką – tos pačios sumos ir sienų raktai | 
+tiksliai | 
+I7 | 
+Migracija: migrate(migrate(p)) = migrate(p); v1 → v2 → išsaugoti → įkelti = tas pats D | 
+tiksliai | 
+I8 | 
+Lokalumas: pakeitus vieno elemento konfigūraciją keičiasi tik jo ir su juo susietų taškų eilutės | 
+tiksliai | 
+I9 | 
+Geometrija: fasado zonų suma = sienos bendrasis plotas − angos; grindų apdaila = netArea; sienų apdaila = grynasis perimetras × aukštis − angos | 
+±0,01 m² | 
+I10 | 
+3D ir brėžiniai: fasadai ir 3D sutampa (esamas pjuviai-3d.js) | 
+±2 cm | 
+I11 | 
+Statinė patikra: N.itemMult apibrėžtas 1 kartą; roomNetAreaRaw ir G.absArea(r.pts) plotams – tik core/; po E4 UI nekviečia N.estimate su klonu (leižiamų vietų sąrašas) | 
+0 pažeidimų | 
+I12 | 
+Medžiagos: kiekvienas lizdas turi medžiagą; kiekvienos medžiagos kodas yra kainyne; licencija leidžiama | 
+0 pažeidimų | 
+### 3. Greitis (tests/greitis-v2.js)
+Matuojama 20 kartų, rašoma mediana ir p95. Kad apkrautame kompiuteryje testai nekristų atsitiktinai (dabar taip nutinka Tab fokuso testui), biudžetas dauginamas iš kalibravimo koeficiento: prieš matavimą paleidžiamas fiksuotas skaičiavimo ciklas, jo laikas lyginamas su etaloniniu.
+Veiksmas | 
+Projektas | 
+Biudžetas (p95) | 
+Pilnas derive | 
+vila-220 | 
+≤ 150 ms | 
+Vieno elemento pakeitimas → nauja suma | 
+vila-220 | 
+≤ 16 ms | 
+resolve vienam produktui | 
+bet kuris | 
+≤ 2 ms | 
+15 stilių kainos pokyčiai | 
+vila-220 | 
+≤ 100 ms | 
+Masinis langų profilio pakeitimas su Uw ir A++ | 
+vila-220 | 
+≤ 50 ms | 
+Augalų laiko slankiklis, 200 augalų | 
+sklypo projektas | 
+≤ 100 ms | 
+Projekto įkėlimas su migracija | 
+vila-220 | 
+≤ 300 ms | 
+### 4. Testų organizavimas
+tests/core/*.test.js – grynosios core/* funkcijos be naršyklės (node, window pakaitalas). Tikslas: visas rinkinys ≤ 10 s, paleidžiamas prieš kiekvieną commit'ą.
+tests/golden.js ir tests/invariantai.js – naršyklėje (Playwright), vienu puslapio įkėlimu visiems projektams.
+tests/check.sh – viskas; greitis – atskiras žingsnis su 3 bandymais.
+package.json: test (viskas), test:core (greitas), test:golden, test:perf.
+### Priėmimo kriterijai Code
+npm run test:core veikia be naršyklės ir trunka ≤ 10 s.
+6 rankiniai auksiniai projektai įrašyti ir tikrinami golden.js.
+golden.js kambarius rakina pagal room.id ir plotą ima iš N.Core.areas; perrašymas įrašytas į golden-changes.md.
+invariantai.js I1–I12 žali 29 šablonuose, 6 projektuose ir 50 sėklų; kiekvienas invariantas turi bent vieną tyčia sugadintą atvejį, kurį jis pagauna.
+check.sh krenta, kai pakeisti auksiniai vaizdai be įrašo golden-changes.md.
+Greitis: visi biudžetai žali 3 iš 3 paleidimų su kalibravimu; rezultatai įrašomi docs/reports/greitis-v2.md.
+## Architektūros peržiūra
+Kryptis sutampa su v2: Code sesijos 2 etapo agentai S1–S3 dirba būtent E1, E2 ir E5 temas. Didžiausia rizika dabar – trys agentai vienu metu keis estimate.js be auksinių vaizdų (E0), todėl kiekių pokyčiai gali praeiti nepastebėti.
+Peržiūros kas ~40 min; naujausias įrašas viršuje. Lygiai: A – taisyti prieš kitą commit'ą, B – taisyti šiame etape, C – pastaba.
+### 2026-12-14 10:20 UTC – commit'ai 62fe622…356908e (9 commit'ai)
+v2 laikomasi gerai: E0 ir E1 baigti, E2 beveik baigtas, E5 pradėtas pagal schemą, E3 vyksta. Patikrinau pats ant 356908e: golden.js --check 29/29 be skirtumų, viena-kaina.js 5/5 (1 124 deriniai, didžiausias skirtumas 0,0000 €), t32-plotai.js 8/8; N.itemMult apibrėžtas 1 kartą.
+Lygis | 
+Radinys | 
+Rizika | 
+Ką taisyti | 
+B | 
+core/price-summary.js įveda „statybos kainą“ = sąmata + priedai iš grafiko; priedai skaičiuojami ne per kiekius, o kiekviena suma apvalinama iki euro modelyje | 
+Vėl dvi sumos (sąmata ir statybos kaina) – ta pati klaidų klasė kaip „3 kainos“; pažeidžia I3 ir I5 | 
+Priedai – kiekių eilutės atskirame etape (pvz. extras) su basis iš grafiko, todėl D.cost.total lieka vienas; sąmata be priedų rodoma tik kaip tarpinė suma; apvalinti tik per N.Core.money | 
+B | 
+p.bearing [{level, a, b}] (absoliučios koordinatės) ir E3 wallProps[raktas].bearing – du laikančios sienos šaltiniai | 
+Pažymėjus sieną vienoje vietoje, kita jos nemato; po plano pakeitimo koordinatės nebesutampa | 
+E3: migrate perkelia p.bearing į wallProps; structure.js skaito tik N.isBearingWall(w); p.bearing lieka tik migracijos šaltinis | 
+B | 
+golden.js kambarius rakina pagal indeksą ir plotą ima iš senos N.roomNetArea | 
+E3 gali perrikiuoti kambarius – atsiras netikrų skirtumų arba bus paslėpti tikri | 
+Prieš sujungiant E3: raktas room.id, plotas iš N.Core.areas; perrašymas įrašomas į golden-changes.md (testų strategija, 1 dalis) | 
+B | 
+package.json neturi playwright, o jspdf, pdfjs-dist, three nepasiekiami per npm ls | 
+E0 kriterijus „npm test iš švarios kopijos“ faktiškai nepatikrinamas | 
+devDependencies: { "playwright": "…" }, npm ci && npx playwright install chromium && npm test aprašyti CLAUDE.md | 
+B | 
+check.sh netikrina, ar pakeisti auksiniai vaizdai turi įrašą golden-changes.md | 
+Vaizdų perrašymas be paaiškinimo nesustabdomas | 
+Pridėti git diff --name-only patikrą (testų strategija) | 
+C | 
+core/walls.js ir core/assemblies-data.js jau yra, bet neįtraukti į app/index.html | 
+Normalu, kol E3 vyksta | 
+E3 priėmimas: abu įkeliami prieš model.js, check.sh tikrina sintaksę | 
+C | 
+wallProps kode naudoja raktą asm (ir set), dokumente buvo assembly | 
+Neatitikimas tarp sutarties ir kodo | 
+Priimta kodo versija: dokumente visur pakeista į asm (S13) | 
+C | 
+N.Price (price-summary) ne N.Core vardų erdvėje | 
+Sunkiau rasti, kas yra „vienas šaltinis“ | 
+Perkelti į N.Core.Price per E4 | 
+C | 
+7 iš 9 commit'ų – „Tarpinis taškas“, tik 2 su V2- prefiksu | 
+Sunku atsekti, kuris etapas ką pakeitė | 
+Tarpiniams taškams – V2-E<n> WIP: | 
+Kitoje peržiūroje tikrinama: E3 sujungimas (index.html, migrate, sienų raktų stabilumo testas), ar price-summary priedai tapo eilutėmis, golden.js raktai.
+### 2026-12-14 09:35 UTC – commit 29e7e64 (tik docs/CEDREO.md)
+Lygis | 
+Radinys | 
+Rizika | 
+Ką taisyti | 
+A | 
+E0 nepadarytas: tests/check.sh vis dar ne git'e, auksinių vaizdų nėra, o S1, S2, S3 visi liečia estimate.js | 
+Lygiagretūs pakeitimai pakeis sąmatos sumas, ir niekas nepastebės (auditas jau fiksavo: „Kodas keitėsi audito metu“) | 
+Prieš sujungiant S1–S3 darbą – E0: check.sh į git, tests/golden.js su 29 šablonais; kiekvienas agentas prieš commit'ą paleidžia golden.js --check | 
+A | 
+T33 (viena kaina) ir T32 (vienas plotas) gali būti įgyvendinti kaip dar viena N.* pagalbinė funkcija | 
+Po E3–E4 tektų perdaryti; atsirastų ketvirtas kainos kelias | 
+S2 kodą rašo į app/js/core/pricebook.js ir core/takeoff-items.js su API N.Core.itemLines, N.Core.itemQuote; S3 – į core/areas.js su N.Core.areas, netPolygon, netArea (b ir f dalys) | 
+B | 
+T34 sija ar kolona – naujas objektas, bet schemoje dar nėra kur jį laikyti (E3 nepadarytas) | 
+Sija bus pririnta prie x, y arba nestabilaus sienos id d0_5 ir dings po pirmo plano pakeitimo | 
+Saugoti naujame masyve p.supports: { id, kind: "beam"|"column", level, a, b | x, y, product, slab }; koordinatės absoliučios (ne sienos id). Architektas įtraukia į schemą 2 kaip D.slabs[].supports šaltinį | 
+B | 
+€ dokumentuose (savininko sprendimas) | 
+Valiutos formatavimas išsibarstys po PDF, XLSX, CSV, UI | 
+Viena funkcija N.Core.money(v, ctx) (ctx: doc|game); visi fmtT/fmtE kvietimai dokumentų kelyje per ją | 
+B | 
+T41 apvalinimas | 
+Jei apvalinama kiekių lygyje, eilučių suma ≠ bendra suma | 
+Apvalinti tik rodant; kiekiuose ir takeoff – pilnas tikslumas; testas: Σ rodomų eilučių ir rodoma suma skiriasi ≤ eilučių skaičius × 0,5 € | 
+C | 
+S5 rengia docs/ARCHITEKTURA-inventorius.md | 
+Gerai; gali dubliuoti šio dokumento a dalį | 
+Inventorių sudaryti pagal b dalies failų lentelę: kuriam core/* failui keliauja kiekviena dabartinė funkcija | 
+C | 
+Savininkas: šablonų pertvaros nekeičiamos | 
+Prieštarauja pirminiam S7 | 
+S7 ir E5 pataisyti: šablonams – „warn“ su „Pataisyti“, generatoriui – „auto“ | 
+Bendra būklė: v2 dar nepradėta kode; laikymasis – netaikoma (tik dokumentai). Kitos peržiūros metu tikrinama: ar atsirado app/js/core/, tests/golden/, tests/check.sh, ar N.itemMult apibrėžtas vieną kartą.

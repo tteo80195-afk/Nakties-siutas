@@ -425,3 +425,12 @@ Regresijos testas: `tests/s5-vienas-saltinis.js` (listen(0), įtrauktas į check
 - **Pakuočių dydžiai.** Liko užsakymų lentelės reikšmės (GRI-04 2,0 m², GRI-05 1,9 m²). Gipsinis tinkas: 30 kg maišas ir 13 kg/m² sąnaudos (anksčiau užsakymuose buvo „3 m² maišui“). Visi dydžiai pažymėti „prielaida – tikslinama“ (`source`).
 - **Užsakymų pakuočių apimtis.** Užsakymuose pakuotės dabar skaičiuojamos ir eilutėms, kurių pagrindinis gaminys (pirma sąnaudų lentelės medžiaga) pakuojamas: blokeliai, čerpės, EPS, dažai, plytelės ir kt. Apvalinimo € = pakuočių perteklius × eilutės medžiagų vieneto kaina; sistemoms (pvz. fasado FAS-01) tai apytikslis dydis.
 - **Kur toliau.** `core/openings.js` laikosi S2 `core/takeoff-items.js` šablono (`N.Core.itemLines` → `N.Core.openingLines`). E4 etape jis gali tapti `core/takeoff/openings.js`.
+
+### 11.1 Papildomai suvienodinta (S5, testuotojo radiniai „vienas kiekis plane ir sąmatoje“)
+
+Testas: `tests/s5-poliai-laikancios.js` (įtrauktas į `tests/check.sh`).
+
+| Radinys | Buvo | Dabar | Testas |
+|---|---|---|---|
+| Vidinės laikančios sienos įkainotos kaip GK pertvaros | T34 (S1) jau skyrė laikančias sienas (SIE-06), bet visada vienu kodu | estimate.js: laikančios vidinės sienos grupuojamos pagal sienos rinkinį (`N.Core.walls`, `w.asm`). Laikantis rinkinys – jo kodas (ASM-INT-SIL175 → SIE-06; išorinis rinkinys vidinei sienai → SIE-01…04). Nelaikantis rinkinys, kai siena laikanti (≥ 15 cm ar pažymėta), – ASM-INT-SIL175. Kiekis = Σ ilgis × aukštis − angos tose sienose | pažymėta siena: SIE-06 +11,8 m² = 11,76 m², GK −11,7 m²; ASM-EXT-SIE03: SIE-03 = ilgis × aukštis − angos; atšaukus – pradinė sąmata |
+| Poliai: sąmata 19, planas 16 | Trys formulės: sąmata ⌈(perimetras + laikančios vidinės) ÷ 2,2⌉; pamatų planas kas ≤ 2,5 m kiekvienai sienai; 3D kas ~2,2 m tik po išorinėmis sienomis | `N.Core.piles(p)` (**core/foundation.js**): laikančių sienų galuose ir kas ≤ 2,2 m, sutampantys (< 60 cm) sujungiami. Naudoja sąmata (PAM-03 = `list.length`), pamatų planas (`drawings.js`, `info.piles`) ir 3D (`parts3d/b-build.js`, poliai ir po laikančiomis vidinėmis sienomis) | seimos-100 / keturslaitis-140 / dviaukstis-180 su PAM-03: sąmata = planas = 3D = 24 / 28 / 28 |

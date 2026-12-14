@@ -7,13 +7,13 @@
    tik p.site.objects (kuria N.Core.site.add).
    Kiekiai (D): N.Core.site.derive(p, ctx?) → { objs: [{ id, kind, ref, geom, cfg, q: {…}, lines: [{ code, qty, unit, name, mult, basis, el, level, incl? }] }], lines }.
    Eilutės – sąmatos etapas „landscape“ (estimate.js jas prideda tiesiogiai; kitur kiekių nebeskaičiuojama).
-   Kainų politika (prielaida – tikslinama kainų pokalbyje):
-     – sistemos kaina (kainų lentelės APL-01…APL-55, medžiagos kaina) laikoma pilna: trinkelių danga APL-03 – su pagrindu ir bortais,
-       terasa APL-06 – su sijomis ir atramomis, tvora APL-01 – su stulpais, medis APL-07 – su sodinimu, baseinas – su iškasa ir įranga;
-       jų komponentų kiekiai (iškasa, skalda, smėlis, bortai, sijos, atramos, duobės) rodomi atskiromis eilutėmis su kodu, bet 0 € –
-       „įskaičiuota į …“ (incl), kad rangovas matytų kiekius, o suma nesidubliuotų;
-     – atskiri darbai, kurių sistemos kaina neapima, įkainojami naujais APL-* kodais (src 'est', GRK-06 neapibrėžtumas):
-       derlingas gruntas vejai, mulčias, gėlynas, jo augalai ir bortelis, lauko šviestuvų kabelis su tranšėja, varteliai, atraminė sienutė.
+   Kainos – kainų lentelės lapas „Aplinka“ (rev 65; prices-site.js → site-prices.js, kodai AUG-, DNG-, TVR-, TER-, BAS-, LAP-, LBA-, KIT-),
+   kitur – „Katalogo“ lapas (PAM-04 iškasa, PAR-06 gruntas, PAM-08 atraminė sienutė, ELE-41 kabelis, APL-…); be eilutės lape – APL-* įvertinimai
+   (src 'est', GRK-06 intervalas). Kas įeina į lapo kainą, rodoma kaip komponento eilutė su kiekiu ir 0 € („kaina įskaičiuota: …“):
+     dangos skalda ir smėlis – į DNG-02 (žvyro dangai – į DNG-04), terasos sijos – į TER-0x, sodinimo duobė – į augalo eilutę,
+     tvoros stulpai – į TVR-01 (tik kiekis), baseino vonia, kraštas ir įranga – į BAS-01.
+   Atskirai įkainojama (lapo pastabos „atskirai“): pagrindas trinkelėms DNG-02, bortai DNG-05, iškasa PAM-04, terasos poliai TER-04,
+   vartų pamatas TVR-05 ir automatika TVR-06, augalinis gruntas PAR-06, šviestuvų kabelis ELE-41.
    Migracija: N.Core.site.migrate(p, note) – kviečiama iš core/migrate.js (kablys), idempotentiška; v1 laukai nekeičiami.
    Įkeliamas prieš model.js; N.G, N.sitePolygon, N.Core.itemLines, N.Core.areas skaitomi kvietimo metu. */
 (function () {
@@ -33,12 +33,12 @@
   /** Numatytosios konfigūracijos (prielaidos – tikslinamos). Ilgiai – cm, storiai – cm. */
   const DEF = {
     plant: { cat: 'tree', mulchD: 100 },
-    hedge: { price: 'APL-08', mult: 1, density: 3, h: 160 },
+    hedge: { price: 'AUG-03', mult: 1, density: 2, h: 160 },
     lawn: { type: 'sown', topsoil: 5 },
     bed: { density: 6, mulch: true },
     paving: { mat: 'out-paving', base: 'foot' },
-    deck: { mat: 'out-deck', joist: 40, support: 60, h: 30 },
-    fence: { family: 'fence-panel', h: 150, step: 250, gates: [] },
+    deck: { mat: 'out-deck', joist: 40, pile: 150, h: 30 },
+    fence: { family: 'fence-panel', h: 150, step: 250, gates: [], auto: true },
     wall: { h: 60 },
     pool: { depth: 150, type: 'concrete', heat: false },
     light: { cat: 'lamp-out', watt: 10 },
@@ -54,11 +54,11 @@
   /** Lauko zona (v1 kambarys) → rūšis ir numatytoji konfigūracija. */
   const zoneKind = (r) => {
     const T = (N.ROOM_TYPES || {})[r.type] || {}, m = (N.MAT || {})[r.floor || T.floor] || {};
-    if (r.type === 'lawn' || m.price === 'APL-05') return ['lawn', {}];
+    if (r.type === 'lawn' || m.price === 'APL-05' || m.price === 'AUG-05') return ['lawn', {}];
     if (r.type === 'pool' || m.tex === 'water') return ['pool', {}];
-    if (m.price === 'APL-06' || m.tex === 'deck') return ['deck', {}];
+    if (m.price === 'APL-06' || /^TER-0[1-3]$/.test(m.price || '') || m.tex === 'deck') return ['deck', {}];
     if (r.type === 'driveway') return ['paving', { base: 'car' }];
-    if (r.type === 'gravel' || m.price === 'APL-04') return ['paving', { base: 'gravel' }];
+    if (r.type === 'gravel' || m.price === 'APL-04' || m.price === 'DNG-04') return ['paving', { base: 'gravel' }];
     return ['paving', { base: 'foot' }];
   };
 
@@ -101,7 +101,7 @@
     const brk = [0];
     for (let i = 1; i < pts.length - (closed ? 0 : 1); i++) brk.push(brk[i - 1] + G().dist(pts[i - 1], pts[i]));
     const posts = new Set();
-    const key = (s) => Math.round((((s % L) + L) % L) * 10) / 10;
+    const key = (s) => Math.round((closed ? ((s % L) + L) % L : s) * 10) / 10;
     runs.forEach(([s0, s1]) => {
       const cuts = [s0];
       brk.forEach((b) => { [b, b - L].forEach((bb) => { if (bb > s0 + 1 && bb < s1 - 1) cuts.push(bb); }); });
@@ -200,7 +200,7 @@
     const lv = o.room ? o.room.level : o.item ? o.item.level : 0;
     const lines = [], q = {};
     const L = (code, qty, unit, name, basis, extra) => { if (qty > 0 && PRICE(code)) lines.push(Object.assign({ code, qty, unit, name, basis, el, level: lv, mult: 1 }, extra || {})); };
-    const inc = (code, qty, unit, name, basis, of, extra) => L(code, r2(qty), unit, name + ' (kaina įskaičiuota: ' + String((PRICE(of) || {}).name || of).toLowerCase() + ')', basis, Object.assign({ incl: of }, extra || {}));
+    const inc = (code, qty, unit, name, basis, of, extra) => L(code, r2(qty), unit, name + ' (kaina įskaičiuota: ' + String((PRICE(of) || {}).name || of) + ')', basis, Object.assign({ incl: of }, extra || {}));
     const pts = o.geom.pts, A = o.geom.t === 'polygon' ? area(pts) : 0, per = o.geom.t === 'polygon' ? lineLen(pts, true) / 100 : 0;
     const zoneName = o.room ? o.room.name || ((N.ROOM_TYPES || {})[o.room.type] || {}).name || o.room.type : KINDS[o.kind].name;
     const itemLines = (it) => (C.itemLines ? C.itemLines(p, it) : []).map((l) => ({ code: l.id, qty: l.qty, unit: l.unit, name: l.name, mult: l.mult, basis: l.b ? l.b.f : '', el: l.b ? l.b.el : el, level: l.level }));
@@ -214,21 +214,24 @@
     };
     switch (o.kind) {
       case 'paving': {
-        const B = BASE[cfg.base] || BASE.foot, sys = surface() || 'APL-03';
+        const B = BASE[cfg.base] || BASE.foot, sys = surface() || 'DNG-01', bulk = cfg.base === 'gravel' || sys === 'DNG-04';
         q.area = r2(A); q.border = r2(per);
         q.gravel = r2((A * B.gravel) / 100); q.sand = r2((A * B.sand) / 100); q.excavation = r2((A * (B.cover + B.sand + B.gravel)) / 100);
         const f = `plotas ${nf(A)} m²`;
-        inc('APL-ZEM-01', q.excavation, 'm³', zoneName + ': iškasa', `${f} × (danga ${B.cover} + smėlis ${B.sand} + skalda ${B.gravel}) cm, ${B.name} pagrindas`, sys);
-        inc('APL-PGR-01', q.gravel, 'm³', zoneName + ': skaldos pagrindas', `${f} × ${B.gravel} cm`, sys);
-        inc('APL-PGR-02', q.sand, 'm³', zoneName + ': smėlio sluoksnis', `${f} × ${B.sand} cm`, sys);
-        inc('APL-BRT-01', q.border, 'm', zoneName + ': bortai', `perimetras ${nf(per)} m`, sys);
+        // pagrindas: trinkelėms – DNG-02 (atskira lapo eilutė), birioms dangoms – įskaičiuotas į DNG-04
+        if (!bulk) L('DNG-02', q.area, 'm²', zoneName + ': pagrindas', `${f}; ${B.name} pagrindas: skalda ${B.gravel} cm, smėlis ${B.sand} cm`);
+        const bsys = bulk ? sys : 'DNG-02';
+        inc('APL-PGR-01', q.gravel, 'm³', zoneName + ': skalda', `${f} × ${B.gravel} cm`, bsys);
+        inc('APL-PGR-02', q.sand, 'm³', zoneName + ': smėlis', `${f} × ${B.sand} cm`, bsys);
+        L('PAM-04', q.excavation, 'm³', zoneName + ': iškasa ir grunto išvežimas', `${f} × (danga ${B.cover} + smėlis ${B.sand} + skalda ${B.gravel}) cm`);
+        L('DNG-05', q.border, 'm', zoneName + ': bortai', `perimetras ${nf(per)} m`);
         break;
       }
       case 'deck': {
-        const sys = surface() || 'APL-06', js = (cfg.joist || 40) / 100, ss = (cfg.support || 60) / 100;
-        q.area = r2(A); q.joists = r2(A / js); q.supports = Math.ceil(A / (js * ss) - 1e-9);
+        const sys = surface() || 'TER-01', js = (cfg.joist || 40) / 100, ps = cfg.pile || 150, bb = G().bbox(pts);
+        q.area = r2(A); q.joists = r2(A / js); q.piles = (Math.ceil(bb.w / ps - 1e-9) + 1) * (Math.ceil(bb.h / ps - 1e-9) + 1);
         inc('APL-TER-01', q.joists, 'm', zoneName + ': sijos', `plotas ${nf(A)} m² ÷ sijų žingsnis ${nf(js)} m`, sys);
-        inc('APL-TER-02', q.supports, 'vnt', zoneName + ': atramos', `⌈plotas ${nf(A)} m² ÷ (${nf(js)} × ${nf(ss)}) m⌉`, sys);
+        L('TER-04', q.piles, 'vnt', zoneName + ': poliai', `(⌈${nf(bb.w / 100)} m ÷ ${nf(ps / 100)} m⌉ + 1) × (⌈${nf(bb.h / 100)} m ÷ ${nf(ps / 100)} m⌉ + 1)`);
         break;
       }
       case 'lawn': {
@@ -237,13 +240,13 @@
           const plot = N.siteArea ? N.siteArea(p) : ((p.site.w || 0) * (p.site.d || 0)) / 1e4;
           const a = Math.max(0, plot - ctx.foot0 - ctx.others);
           q.area = +a.toFixed(0);
-          L('APL-05', q.area, 'm²', 'Likusio sklypo veja', `sklypo plotas ${nf(plot, 1)} m² − pirmo aukšto plotas iki sienų ašių ${nf(ctx.foot0, 1)} m² − kietosios dangos ${nf(ctx.others, 1)} m²`, { el: [{ k: 'site' }] });
+          L((PRICE('AUG-05') ? 'AUG-05' : 'APL-05'), q.area, 'm²', 'Likusio sklypo veja', `sklypo plotas ${nf(plot, 1)} m² − pirmo aukšto plotas iki sienų ašių ${nf(ctx.foot0, 1)} m² − kietosios dangos ${nf(ctx.others, 1)} m²`, { el: [{ k: 'site' }] });
         } else {
           q.area = r2(A);
-          if (o.room) surface(); else L(cfg.type === 'roll' ? 'APL-05R' : 'APL-05', q.area, 'm²', zoneName + (cfg.type === 'roll' ? ': ritininė veja' : ': sėjama veja'), `plotas ${nf(A)} m²`);
+          if (o.room) surface(); else L(cfg.type === 'roll' ? 'AUG-06' : 'AUG-05', q.area, 'm²', zoneName + (cfg.type === 'roll' ? ': ritininė veja' : ': sėjama veja'), `plotas ${nf(A)} m²`);
         }
         q.topsoil = r2((q.area * (cfg.topsoil || 0)) / 100);
-        L('APL-GRN-01', q.topsoil, 'm³', (cfg.rest ? 'Likusio sklypo veja' : zoneName) + ': derlingas gruntas', `plotas ${nf(q.area)} m² × ${cfg.topsoil || 0} cm`);
+        L('PAR-06', q.topsoil, 'm³', (cfg.rest ? 'Likusio sklypo veja' : zoneName) + ': augalinis gruntas', `plotas ${nf(q.area)} m² × ${cfg.topsoil || 0} cm`);
         break;
       }
       case 'bed': {
@@ -251,16 +254,16 @@
         if (o.item) { lines.push(...itemLines(o.item)); break; } // v1 gėlyno daiktas: kaina – daikto eilutė, kiekiai – informacija
         L('APL-GLN-01', q.area, 'm²', zoneName + ': įrengimas', `plotas ${nf(q.area)} m²`);
         L('APL-AUG-01', q.plants, 'vnt', zoneName + ': augalai', `⌈plotas ${nf(q.area)} m² × ${cfg.density || 6} vnt/m²⌉`);
-        L('APL-BRT-02', q.border, 'm', zoneName + ': bortelis', `perimetras ${nf(q.border)} m`);
-        if (cfg.mulch) L('APL-MUL-01', q.area, 'm²', zoneName + ': mulčias', `plotas ${nf(q.area)} m²`);
+        L('DNG-05', q.border, 'm', zoneName + ': bortelis', `perimetras ${nf(q.border)} m`);
+        if (cfg.mulch) L('DNG-06', q.area, 'm²', zoneName + ': dekoratyvinė skalda', `plotas ${nf(q.area)} m²`);
         break;
       }
       case 'pool': {
         const dep = (cfg.depth || 150) / 100;
         q.area = r2(A); q.excavation = r2(A * (dep + 0.3)); q.shell = r2(A + per * dep); q.edge = r2(per); q.equipment = 1;
         let sys = o.room ? surface() : null;
-        if (!sys) { sys = 'APL-11'; L('APL-11', 1, 'kompl.', KINDS.pool.name + (cfg.type === 'composite' ? ' (kompozitinis)' : ' (betoninis)'), '1 kompl.', { mult: cfg.type === 'composite' ? 0.8 : 1 }); }
-        inc('APL-ZEM-01', q.excavation, 'm³', zoneName + ': iškasa', `plotas ${nf(A)} m² × (gylis ${nf(dep)} + 0,3) m`, sys);
+        if (!sys) { sys = 'BAS-01'; L('BAS-01', 1, 'kompl.', KINDS.pool.name, '1 kompl.'); }
+        L('PAM-04', q.excavation, 'm³', zoneName + ': iškasa ir grunto išvežimas', `plotas ${nf(A)} m² × (gylis ${nf(dep)} + 0,3) m`);
         inc('APL-BAS-01', q.shell, 'm²', zoneName + ': vonia', `dugnas ${nf(A)} m² + perimetras ${nf(per)} m × gylis ${nf(dep)} m`, sys);
         inc('APL-BAS-02', q.edge, 'm', zoneName + ': kraštas', `perimetras ${nf(per)} m`, sys);
         inc('APL-BAS-03', 1, 'kompl.', zoneName + ': įranga' + (cfg.heat ? ' su šildymu' : ''), '1 kompl.', sys);
@@ -275,23 +278,32 @@
         if (o.ref === 'fence' && !ctx.built) break; // sklypo tvora – sąmatoje, kai yra namas (kaip anksčiau)
         if (F.price) {
           const basis = o.ref === 'fence' ? `sklypo perimetras ${nf(q.len)} m − ${nf(P.gatesLen / 100)} m vartams; stulpų ${q.posts} (žingsnis ${nf(q.step / 100)} m)` : `ilgis ${nf(q.len)} m − vartai ${nf(P.gatesLen / 100)} m; stulpų ${q.posts} (⌈ruožas ÷ ${nf(q.step / 100)} m⌉ + 1)`;
-          L(F.price, o.ref === 'fence' ? +q.fence.toFixed(1) : q.fence, 'm', F.name || KINDS.fence.name, basis, { mult: F.mult || 1, el: o.ref === 'fence' ? [{ k: 'site' }] : el });
+          const hm = (cfg.h || 150) / 100, m2 = F.perM2 ? ` × aukštis ${nf(hm)} m` : '';
+          const qq = F.perM2 ? r2(q.fence * hm) : o.ref === 'fence' ? +q.fence.toFixed(1) : q.fence;
+          L(F.price, qq, F.perM2 ? 'm²' : 'm', F.name || KINDS.fence.name, basis + m2, { mult: F.mult || 1, el: o.ref === 'fence' ? [{ k: 'site' }] : el });
         }
-        if (F.style !== 'hedge') L('APL-02', q.gates, 'vnt', (PRICE('APL-02') || {}).name, q.gates + ' vnt.', { el: o.ref === 'fence' ? [{ k: 'site' }] : el });
-        L('APL-VRT-01', q.wickets, 'vnt', (PRICE('APL-VRT-01') || {}).name, q.wickets + ' vnt.');
+        const gEl = { el: o.ref === 'fence' ? [{ k: 'site' }] : el };
+        if (F.style !== 'hedge' && q.gates) {
+          if (PRICE('TVR-04')) {
+            L('TVR-04', q.gates, 'vnt', 'Stumdomi kiemo vartai', q.gates + ' vnt.', gEl);
+            L('TVR-05', q.gates, 'vnt', 'Vartų pamatas', q.gates + ' vnt.', gEl);
+            if (cfg.auto !== false) L('TVR-06', q.gates, 'kompl.', 'Vartų automatika', q.gates + ' kompl.', gEl);
+          } else L('APL-02', q.gates, 'vnt', (PRICE('APL-02') || {}).name, q.gates + ' vnt.', gEl);
+        }
+        L('TVR-07', q.wickets, 'vnt', 'Varteliai', q.wickets + ' vnt.');
         break;
       }
       case 'hedge': {
         const len = o.item ? o.dm.w / 100 : lineLen(pts, false) / 100;
-        q.len = r2(len); q.plants = Math.ceil(len * (cfg.density || 3) - 1e-9);
+        q.len = r2(len); q.plants = Math.ceil(len * (cfg.density || 2) - 1e-9);
         if (o.item) lines.push(...itemLines(o.item));
-        else L(cfg.price || 'APL-08', q.len, 'm', KINDS.hedge.name, `ilgis ${nf(q.len)} m; augalų ⌈${nf(q.len)} m × ${cfg.density || 3} vnt/m⌉ = ${q.plants}`, { mult: cfg.mult || 1 });
+        else L(cfg.price || 'AUG-03', q.len, 'm', KINDS.hedge.name, `ilgis ${nf(q.len)} m; augalų ⌈${nf(q.len)} m × ${cfg.density || 2} vnt/m⌉ = ${q.plants}`, { mult: cfg.mult || 1 });
         break;
       }
       case 'wall': {
         const len = lineLen(pts, !!o.geom.closed) / 100, h = (cfg.h || 60) / 100;
         q.len = r2(len); q.area = r2(len * h); q.footing = r2(len);
-        L('APL-SNT-01', q.area, 'm²', KINDS.wall.name, `ilgis ${nf(len)} m × aukštis ${nf(h)} m`);
+        L('PAM-08', q.area, 'm²', KINDS.wall.name, `ilgis ${nf(len)} m × aukštis ${nf(h)} m`);
         L('APL-SNT-02', q.footing, 'm', KINDS.wall.name + ': pamatas', `ilgis ${nf(len)} m`);
         break;
       }
@@ -303,7 +315,7 @@
         const md = cfg.mulchD && o.ref == null ? cfg.mulchD : Math.max(40, Math.min(120, Math.round(w * 0.6)));
         lines.push(...itemLines(it));
         q.count = 1; q.pit = r2((side * side * dep) / 1e6); q.mulch = r2(Math.PI * Math.pow(md / 200, 2));
-        const sys = (lines[0] && lines[0].code) || 'APL-07';
+        const sys = (lines[0] && lines[0].code) || 'AUG-01';
         inc('APL-SOD-01', q.pit, 'm³', 'Sodinimo duobės', `${c.name || 'augalas'}: ${side} × ${side} × ${dep} cm`, sys, { agg: true });
         L('APL-MUL-01', q.mulch, 'm²', 'Mulčias aplink augalus', `${c.name || 'augalas'}: π × (${nf(md / 200)} m)²`, { agg: true });
         break;
@@ -313,7 +325,7 @@
         lines.push(...itemLines(it));
         const solar = cfg.solar != null ? cfg.solar : /solar/.test(it.cat);
         q.count = 1; q.watt = solar ? 0 : cfg.watt || 10; q.cable = solar ? 0 : r2(distToHouse(p, pts[0]) / 100);
-        L('APL-KAB-01', q.cable, 'm', 'Lauko šviestuvų kabelis su tranšėja', `${c.name || KINDS.light.name}: atstumas iki namo ${nf(q.cable)} m`, { agg: true });
+        L('ELE-41', q.cable, 'm', 'Lauko šviestuvų kabelis 3×2,5 mm² (tranšėja – šviestuvo kainoje)', `${c.name || KINDS.light.name}: atstumas iki namo ${nf(q.cable)} m`, { agg: true });
         break;
       }
       default: { // furniture

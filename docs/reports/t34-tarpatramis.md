@@ -20,12 +20,12 @@ Vieno aukšto namuose pjūvis ir mazgas M-6 rodo g/b lubų perdangą po šlaitin
 Paspaudus radinį – laukas paryškinamas plane (punktyrinis stačiakampis, tarpatramio linija, lauko patalpos) ir 3D; mygtukas „Rodyti pjūvyje“ atidaro pjūvį per lauką tarpatramio kryptimi su paryškinta perdanga ir užrašu (tik programoje, ne PDF).
 
 **Pasiūlymai vienu paspaudimu** („Pataisyti: …“, kiekvienas – vienas `app.commit()`, t. y. vienas atšaukimo žingsnis; sąmata atsinaujina; mygtuke – kainos pokytis). Pasiūlymas rodomas tik jei bandomojoje kopijoje laukas išnyksta ir neatsiranda kitų konstrukcijų radinių:
-- a) **laikanti siena** – centriškiausia ir storiausia tinkama vidinė pertvara (iki 3 sienų); keičiasi tik tipas (`p.bearing` – absoliuti linija), todėl pamatai po ja atsiranda pagal T26, sąmatoje pertvarų m² mažėja, atsiranda „Vidinės laikančios sienos – mūrinės“ (SIE-06), PAM-01 ilgėja; žemesniuose aukštuose ta pačia linija einančios sienos irgi tampa laikančiomis (apkrovos kelias);
+- a) **laikanti siena** – centriškiausia ir storiausia tinkama vidinė pertvara (iki 3 sienų); keičiasi tik tipas (`p.wallProps[raktas].bearing`), todėl pamatai po ja atsiranda pagal T26, sąmatoje pertvarų m² mažėja, atsiranda „Vidinės laikančios sienos – mūrinės“ (SIE-06), PAM-01 ilgėja; žemesniuose aukštuose ta pačia linija einančios sienos irgi tampa laikančiomis (apkrovos kelias);
 - b) **sija** – plieninė HEB per lauką (bandomos abi kryptys, imama pigesnė; virš pertvaros, jei ji arčiau nei 60 cm);
 - c) **sija su kolonomis** – mažesnis profilis, kolonos kas ≤ 4,5 m; virš aukštesnio aukšto kolonos tęsiasi iki pamato.
 - Sienos skydelyje (pažymėjus vidinę sieną plane) – „Padaryti laikančia siena“ / „Padaryti pertvara (nelaikanti)“.
 
-**Duomenys** (ARCHITEKTURA-v2 E5): sijos ir kolonos – `p.supports` `{id, kind: 'beam'|'column', level, a, b | x, y, product, slab}`, laikančios vidinės – `p.bearing` `{level, a, b}`; koordinatės absoliučios, ne sienos id.
+**Duomenys** (ARCHITEKTURA-v2 E5): sijos ir kolonos – `p.supports` `{id, kind: 'beam'|'column', level, a, b | x, y, product, slab}`, koordinatės absoliučios, ne sienos id. Laikanti vidinė siena – tik `p.wallProps[stabilus raktas].bearing = true` (E3 sienų raktai; pažymimi visi sujungtos sienos raktai); `N.Core.Structure` atramas skaito tik per `N.isBearingWall(w)`. Rytinis tarpinis `p.bearing` `{level, a, b}` – tik migracijos šaltinis (E3 `core/migrate.js` perkelia į wallProps).
 
 **Brėžiniai ir sąmata**: plane (programoje ir brėžinių lape) sijos – punktyru su žyma „S-1 HEB 200, L = … mm“, kolonos – juodi kvadratai „K-1“; laikančios vidinės sienos – mūro štrichuotė plane ir pjūvyje; pjūviuose perkirstos sijos ir kolonos užpildytos, už plokštumos – kontūru (`DR.sectHooks`). Sąmatoje: SIJ-01 (plieninė, m, daugiklis kg/m ÷ 61,3), SIJ-02 (GL24h), KOL-01 (vnt); kainų lentelėje jų nėra – įvertinimas `src: 'est'` su TODO-patikrinti (`app/js/prices.js`).
 
@@ -37,9 +37,9 @@ Paspaudus radinį – laukas paryškinamas plane (punktyrinis stačiakampis, tar
 
 | Pasiūlymas | Kiekių pokytis | Sąmata |
 |---|---|---|
-| Laikanti siena vietoj pertvaros (16,6 m) | PAM-01 53,2 → 69,8 m; SIE-05 140,6 → 94,1 m²; SIE-06 0 → 46,5 m² | 158 752 → 161 262 € (+2 510) |
-| 2 × HEB 400, L = 9,6 m | SIJ-01 20 m | → 168 615 € (+9 863) |
-| HEB 200 su 3 kolonomis | SIJ-01 16,6 m, KOL-01 3 vnt. | → 163 909 € (+5 157) |
+| Laikanti siena vietoj pertvaros (16,6 m) | PAM-01 53,2 → 69,8 m; SIE-05 140,6 → 94,1 m²; SIE-06 0 → 46,5 m² | 154 774 → 157 284 € (+2 510) |
+| 2 × HEB 400, L = 9,6 m | SIJ-01 20 m | → 164 637 € (+9 863) |
+| HEB 200 su 3 kolonomis | SIJ-01 16,6 m, KOL-01 3 vnt. | → 159 931 € (+5 157) |
 
 Kvadratinis 16,6 × 16,6 m namas: „Tarpatramis 16,2 m > 7,2 m“, pasiūlymas – 2 × HEB 200 su 6 kolonomis (+10 314 €).
 
@@ -61,7 +61,7 @@ Kvadratinis 16,6 × 16,6 m namas: „Tarpatramis 16,2 m > 7,2 m“, pasiūlymas 
 | erdvus-120 | 1 aukštas | lubų (po stogu) | 10 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (21 m, +3 226 €)<br>2 × Plieninė sija HEB 450, L = 10 m (+11 316 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 196 €) |
 | l-150 | 1 aukštas | lubų (po stogu) | 13,8 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (22,6 m, +3 478 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+9 863 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+5 508 €) |
 | su-garazu-180 | 1 aukštas | lubų (po stogu) | 10,8 m | ≤ 7,2 m | 3 × Plieninė sija HEB 450, L = 9,2 m (+14 569 €)<br>Plieninė sija HEB 200 su kolonomis: 5 vnt. (+8 504 €) |
-| atriumas-170 | 1 aukštas | plokščio stogo | 16 m | ≤ 7,2 m | 3 vidinės sienos – laikančios (27,8 m, +4 264 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+9 863 €)<br>2 × Plieninė sija HEB 160 su kolonomis: 4 vnt. (+5 271 €) |
+| atriumas-170 | 1 aukštas | plokščio stogo | 16 m | ≤ 7,2 m | 3 vidinės sienos – laikančios (27,8 m, +4 264 €)<br>2 × Plieninė sija HEB 400, L = 9,6 m (+9 863 €)<br>2 × Plieninė sija HEB 160 su kolonomis: 4 vnt. (+5 270 €) |
 | barn-15 | 1 aukštas | tarpaukštinė | 7,8 m | ≤ 7,2 m | 2 vidinės sienos – laikančios (16,7 m, +2 560 €)<br>Plieninė sija HEB 360, L = 7,8 m (+3 703 €)<br>Plieninė sija HEB 200 su kolonomis: 3 vnt. (+4 748 €) |
 | mansarda-130 | 1 aukštas | tarpaukštinė | 9,2 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (9,6 m, +1 466 €)<br>Plieninė sija HEB 400, L = 9,2 m (+4 734 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 737 €) |
 | klasika-mansarda | 1 aukštas | tarpaukštinė | 9,6 m | ≤ 7,2 m | Laikanti siena vietoj pertvaros (10 m, +1 527 €)<br>Plieninė sija HEB 400, L = 9,6 m (+4 932 €)<br>Plieninė sija HEB 200 su kolonomis: 2 vnt. (+3 620 €) |
@@ -129,7 +129,11 @@ Kvadratinis 16,6 × 16,6 m namas: „Tarpatramis 16,2 m > 7,2 m“, pasiūlymas 
 ## Failai
 
 - Nauja: `app/js/core/structure.js` (skaičiavimai), `app/js/tarpatramis.js` (UI: mygtukai, planas, pjūviai, sienos skydelis), `tests/t34-tarpatramis.js`.
-- Pakeista: `app/js/structcheck.js` (2 dalis → N.Core.Structure), `app/js/model.js` (`N.onBearLine`, `p.bearing` levelGeom; laisvų sienų `bearing` perkeliamas), `app/js/estimate.js` (laikančios vidinės – SIE-06, sijos ir kolonos), `app/js/prices.js` (SIJ-01, SIJ-02, KOL-01), `app/js/drawings.js` (`DR.sectHooks`, laikančių vidinių sienų užpildas), `app/js/drawings-ui.js` (`hi: true`), `app/js/plan2d.js` (sluoksnis), `app/js/norms.js` (pasiūlymų mygtukai ir paspaudimai), `app/js/app.js` (sienos skydelis), `app/js/generator.js` (auto), `app/js/i18n-en.js` (48 EN eilutės), `app/index.html`, `data/rules/structure/lt-konstrukcijos.json` + `app/js/struct-data.js`, `tests/konstrukcijos.js` (tarpatramio atvejai skaičiuoja tik tarpaukštinę perdangą – dabar tikrinamos ir lubos).
+- Pakeista: `app/js/structcheck.js` (2 dalis → N.Core.Structure), `app/js/model.js` (`N.onBearLine`; laisvų sienų `bearing` perkeliamas į levelGeom), `app/js/estimate.js` (laikančios vidinės – SIE-06, sijos ir kolonos), `app/js/prices.js` (SIJ-01, SIJ-02, KOL-01), `app/js/drawings.js` (`DR.sectHooks`, laikančių vidinių sienų užpildas), `app/js/drawings-ui.js` (`hi: true`), `app/js/plan2d.js` (sluoksnis), `app/js/norms.js` (pasiūlymų mygtukai ir paspaudimai), `app/js/app.js` (sienos skydelis), `app/js/generator.js` (auto), `app/js/i18n-en.js` (48 EN eilutės), `app/index.html`, `data/rules/structure/lt-konstrukcijos.json` + `app/js/struct-data.js`, `tests/konstrukcijos.js` (tarpatramio atvejai skaičiuoja tik tarpaukštinę perdangą – dabar tikrinamos ir lubos).
+
+## Auksiniai vaizdai
+
+`node tests/golden.js --check`: sąmatos sumos nepakito (0,00 %) visuose 29 šablonuose; pasikeitė tik konstrukcijų radinių kodai 21 šablone (nauji `str-span` viršutinėms perdangoms). Įrašyta `docs/golden-changes.md` (21 eilutė, T34), perrašyta `node tests/golden.js --write`, po to `--check` – 29/29.
 
 ## Atviri klausimai
 
