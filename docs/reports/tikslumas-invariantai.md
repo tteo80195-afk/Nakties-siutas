@@ -1,6 +1,6 @@
 # Tikslumo invariantai: tas pats skaičius visur
 
-Sugeneruota 2026-12-14 13:40 UTC (`node tests/tikslumas-invariantai.js`), 80 s. Projektai: 38 (29 šablonai, 9 auksiniai projektai).
+Sugeneruota 2026-12-14 13:48 UTC (`node tests/tikslumas-invariantai.js`), 64 s. Projektai: 38 (29 šablonai, 9 auksiniai projektai).
 
 **Suvestinė:** patikrinimų 2433: 2433 ok, 0 netaikoma, 0 žinomi radiniai, 0 radiniai TK-3xx, 0 nauji neužregistruoti pažeidimai. Mutacijų pagauta 9/9.
 
@@ -73,7 +73,7 @@ Tolerancijos: sumos ±0,01 €, rodomos (suapvalintos iki euro) – ±0,5 €; p
 | I-NORMOS | N.Struct.check meta išimtį, o N.Norms.checklist „nepatikrinta“ rodo kaip „atitinka“ (tyčinis N1 regresas) | taip | normos.mutacija: N.Struct.check išimtis → taisyklės „Konstrukcijos – patikrinti konstruktoriui“ būsena „atitinka“ (turi būti „nepatikrinta“) | teisingas |
 | I-BALANSAS | N.estimate: pirmo etapo suma +5 € (eilutės nepakeistos) | taip | balansas.sumos: Σ eilučių 130585.55, Σ etapų 130590.55, Σ m + Σ d 130585.55, total 130585.55 | – |
 | I-DETERM | N.estimate: kiekvienas kvietimas grąžina vis kitą sumą (+0,05 €) | taip | determ.kartojimas: du N.estimate kvietimai: 130585.60 ≠ 130585.65 arba skiriasi eilutės | – |
-| I-DETERM | N.Core.areas: naudingasis plotas priklauso nuo p.rooms tvarkos (+0,01…0,97 m²) | taip | determ.plotai: sumaišius: naud. 56.05 → 55.83, bendr. 55.61 → 55.61, statyb. 70.72 → 70.72 | – |
+| I-DETERM | N.Core.areas: naudingasis plotas priklauso nuo p.rooms tvarkos (+0,01…0,97 m²) | taip | determ.plotai: sumaišius: naud. 55.79 → 56.07, bendr. 55.61 → 55.61, statyb. 70.72 → 70.72 | – |
 
 ## Radiniai TK-3xx
 
@@ -155,29 +155,29 @@ Nėra. Anksčiau žinomi T43 (normų 3 būsenos), T49 (eilutė be kainos nedings
 | seimos-100 | 193663,22 | 193663,22 | 0 | 0 |
 | su-garazu-120 | 208213,03 | 208213,03 | 0 | 0 |
 | erdvus-120 | 233507,71 | 233507,71 | 0 | 0 |
-| l-150 | 273347,57 | 273347,57 | 0 | 0 |
+| l-150 | 269589,36 | 269589,36 | 0 | 0 |
 | su-garazu-180 | 334058,38 | 334058,38 | 0 | 0 |
-| atriumas-170 | 282044,75 | 282044,75 | 0 | 0 |
-| barn-90 | 209458,49 | 209458,49 | 0 | 0 |
-| barn-15 | 261829,49 | 261829,49 | 0 | 0 |
+| atriumas-170 | 278284,87 | 278284,87 | 0 | 0 |
+| barn-90 | 205711,26 | 205711,26 | 0 | 0 |
+| barn-15 | 258931,7 | 258931,7 | 0 | 0 |
 | mansarda-130 | 249484,26 | 249484,26 | 0 | 0 |
 | klasika-mansarda | 257848,56 | 257848,56 | 0 | 0 |
-| kubas-160 | 297057,67 | 297057,67 | 0 | 0 |
+| kubas-160 | 293297,59 | 293297,59 | 0 | 0 |
 | dviaukstis-terasa | 264525,13 | 264525,13 | 0 | 0 |
 | su-rusiu | 325797,4 | 325797,4 | 0 | 0 |
 | miesto-3 | 270107,34 | 270107,34 | 0 | 0 |
 | dvibutis | 353835,9 | 353835,9 | 0 | 0 |
-| vila-220 | 424558,69 | 424558,69 | 0 | 0 |
+| vila-220 | 420776,25 | 420776,25 | 0 | 0 |
 | keturslaitis-140 | 266003,5 | 266003,5 | 0 | 0 |
-| drugelis-110 | 220535,38 | 220535,38 | 0 | 0 |
+| drugelis-110 | 217646,11 | 217646,11 | 0 | 0 |
 | vienslaitis-100 | 199906,21 | 199906,21 | 0 | 0 |
-| zalias-130 | 212075,89 | 212075,89 | 0 | 0 |
+| zalias-130 | 209183,29 | 209183,29 | 0 | 0 |
 | skandinaviskas-120 | 247892,41 | 247892,41 | 0 | 0 |
 | dviaukstis-180 | 317341,92 | 317341,92 | 0 | 0 |
 | kompaktiskas-110 | 196088,27 | 196088,27 | 0 | 0 |
 | sodyba-pirtis | 235150,47 | 235150,47 | 0 | 0 |
 | su-kabinetu-garazu | 356428,9 | 356428,9 | 0 | 0 |
-| mini-barn-60 | 166111,6 | 166111,6 | 0 | 0 |
+| mini-barn-60 | 163118,97 | 163118,97 | 0 | 0 |
 | pusantro-160 | 286476,49 | 286476,49 | 0 | 0 |
 | projektas:du-aukstai-poslinkis | 154725,09 | 154725,09 | 0 | 0 |
 | projektas:l-istriza | 121630,7 | 121630,7 | 0 | 0 |

@@ -14,7 +14,7 @@
            dvišlaitis du-aukstai-poslinkis – 2 karnizai po 9,4 m → 2.
    TK-311  HST (LAN-05) kaina priklauso nuo rėmo: kainų lape LAN-05 – be profilio (laikoma PVC, prielaida – tikslinama), kitam rėmui medžiagų
            dalis × rėmų kainų santykis (rėmo kodas ÷ LAN-01): du-aukstai-poslinkis HST 3,0 × 2,3 m: PVC 6,9 × (610 + 60) = 4 623 €,
-           aliuminis 6,9 × (610 × 455 ÷ 185 + 60) = 10 765,86 €; angų žiniaraštis pasikeičia tiek pat.
+           aliuminis 6,9 × (610 × 1,6 + 60) = 7 148,40 € (HST riba ×1,6 – rinkos duomenys: Al lift-and-slide ~1,5–2 × PVC); angų žiniaraštis pasikeičia tiek pat.
    Paleidimas: node tests/tikslumas-likutis.js */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -97,7 +97,7 @@ const proj = (id) => JSON.parse(fs.readFileSync(path.join(PDIR, id + '.json'), '
     return { pvc: one('pvc'), alu: one('alu'), pvcA: one('pvcA') };
   }, proj('du-aukstai-poslinkis'));
   chk(near(h.pvc.t, 6.9 * 670, 0.01), 'TK-311: HST PVC 6,9 m² × (610 + 60) = 4 623 € (kainų lapo LAN-05)', h.pvc);
-  chk(near(h.alu.t, 6.9 * (610 * 455 / 185 + 60), 0.05), 'TK-311: HST aliuminis 6,9 × (610 × 455 ÷ 185 + 60) = 10 765,86 € – profilis keičia kainą', h.alu);
+  chk(near(h.alu.t, 6.9 * (610 * 1.6 + 60), 0.05), 'TK-311: HST aliuminis 6,9 × (610 × min(455 ÷ 185; 1,6 rinkos riba) + 60) = 7 148,40 € – profilis keičia kainą, riba pagal rinkos duomenis', h.alu);
   chk(near(h.pvcA.t, 6.9 * (610 * 230 / 185 + 60), 0.05), 'TK-311: HST PVC A++ 6,9 × (610 × 230 ÷ 185 + 60) = 5 655,34 €', h.pvcA);
   chk(near(h.alu.sched - h.pvc.sched, h.alu.t - h.pvc.t, 0.05), 'TK-311: angų žiniaraščio suma pasikeičia tiek pat kaip sąmatos HST eilutė', { dSched: h.alu.sched - h.pvc.sched, dLine: h.alu.t - h.pvc.t });
 
