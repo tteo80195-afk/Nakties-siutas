@@ -613,18 +613,26 @@
     },
     conifer: (g, w, d, h, c) => {
       cy(g, MATS.bark(), 0, 0, 0, Math.max(0.05, w * 0.04), h * 0.2, null, 8);
-      const m = MATS.leaf('#2f5a2e');
+      const m = leafSmooth('#26482a');
       for (let i = 0; i < 4; i++) {
-        const y0 = h * (0.12 + i * 0.2), r = (w / 2) * (1 - i * 0.2);
+        const y0 = h * (0.12 + i * 0.2), r = (w / 2) * (1 - i * 0.2) * 0.86;
         const k = 'cone|' + r.toFixed(2) + '|' + (h * 0.38).toFixed(2);
-        if (!GEO.has(k)) GEO.set(k, new T.ConeGeometry(r, h * 0.38, 9));
-        const o = new T.Mesh(GEO.get(k), m); o.position.y = y0 + h * 0.19; g.add(o);
+        if (!GEO.has(k)) GEO.set(k, new T.ConeGeometry(r, h * 0.38, 12));
+        const o = new T.Mesh(GEO.get(k), m); o.position.y = y0 + h * 0.19; o.castShadow = true; g.add(o);
       }
+      // spyglių šakelių sluoksnis – kontūras netaisyklingas, ne lygus kūgis (C1)
+      g.add(coneCards(rng(hashStr('cf' + w.toFixed(2) + h.toFixed(2))), h * 0.12, h * 0.98, w / 2 * 0.92, w * 0.22, 210, '#3a6a36'));
     },
-    thuja: (g, w, d, h, c) => { cy(g, MATS.bark(), 0, 0, 0, 0.04, 0.3); sp(g, MATS.leaf('#2f5a2e'), 0, h * 0.52, 0, w / 2, 1, (h * 0.5) / (w / 2), 1, 1); },
+    thuja: (g, w, d, h, c) => {
+      cy(g, MATS.bark(), 0, 0, 0, 0.04, 0.3);
+      sp(g, leafSmooth('#26482a'), 0, h * 0.52, 0, w / 2 * 0.82, 1, (h * 0.5) / (w / 2), 1, 1);
+      // žvynuotų šakelių sluoksnis (C1)
+      g.add(leafCards(rng(hashStr('th' + w.toFixed(2) + h.toFixed(2))), 0, h * 0.52, 0, w / 2 * 0.86, h * 0.45, w * 0.24, 230, '#355f30', true));
+    },
     bush: (g, w, d, h, c, def, it) => {
       const R = rng(hashStr(it.id || 'bush'));
-      for (let i = 0; i < 3; i++) sp(g, MATS.leaf(i % 2 ? '#4f7f35' : '#5c8e3d'), (R() - 0.5) * w * 0.4, h * 0.45, (R() - 0.5) * d * 0.4, Math.min(w, d) * 0.38, 1, h / Math.min(w, d) * 1.1, 1, 1);
+      for (let i = 0; i < 3; i++) sp(g, leafSmooth(i % 2 ? '#456f2f' : '#4f7f35'), (R() - 0.5) * w * 0.4, h * 0.45, (R() - 0.5) * d * 0.4, Math.min(w, d) * 0.34, 1, h / Math.min(w, d) * 1.1, 1, 1);
+      g.add(leafCards(R, 0, h * 0.48, 0, Math.min(w, d) * 0.5, h * 0.46, Math.min(w, d) * 0.3, 70, '#5a8a38'));
     },
     hedge: (g, w, d, h, c) => rb(g, MATS.leaf('#4a7a36'), -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.12),
     flowerbed: (g, w, d, h, c, def, it) => {
@@ -1089,12 +1097,14 @@
       const R = rng(hashStr('br' + (it ? it.id : '')));
       cy(g, plain('#ece9e2', { roughness: 0.8 }), 0, 0, 0, 0.12, h * 0.75, 0.07, 10);
       for (let i = 0; i < 6; i++) bx(g, MATS.black(), -0.125, 0.4 + R() * h * 0.6, -0.02, -0.11, 0.45 + R() * h * 0.6, 0.02);
-      for (let i = 0; i < 6; i++) { const a = R() * 6.28, rr = R() * w * 0.2; sp(g, MATS.leaf(R() > 0.5 ? '#7aa84a' : '#6a9a3e'), Math.cos(a) * rr, h * (0.55 + R() * 0.35), Math.sin(a) * rr, w * (0.18 + R() * 0.08), 1, 1.3, 1, 1); }
+      for (let i = 0; i < 6; i++) { const a = R() * 6.28, rr = R() * w * 0.2; sp(g, leafSmooth(R() > 0.5 ? '#6a9a3e' : '#5f8c38'), Math.cos(a) * rr, h * (0.55 + R() * 0.35), Math.sin(a) * rr, w * (0.15 + R() * 0.07), 1, 1.3, 1, 1); }
+      g.add(leafCards(R, 0, h * 0.72, 0, w * 0.36, h * 0.24, w * 0.16, 110, '#7aa84a'));
     },
     pine: (g, w, d, h, c, def, it) => {
       const R = rng(hashStr('pn' + (it ? it.id : '')));
       cy(g, plain('#8a5a3a', { roughness: 1 }), 0, 0, 0, 0.2, h * 0.8, 0.1, 10);
-      for (let i = 0; i < 5; i++) { const a = R() * 6.28, rr = R() * w * 0.15; sp(g, MATS.leaf('#2f5a2e'), Math.cos(a) * rr, h * (0.7 + R() * 0.25), Math.sin(a) * rr, w * (0.2 + R() * 0.08), 1, 0.55, 1, 1); }
+      for (let i = 0; i < 5; i++) { const a = R() * 6.28, rr = R() * w * 0.15; sp(g, leafSmooth('#26482a'), Math.cos(a) * rr, h * (0.7 + R() * 0.25), Math.sin(a) * rr, w * (0.18 + R() * 0.07), 1, 0.55, 1, 1); }
+      g.add(leafCards(R, 0, h * 0.82, 0, w * 0.34, h * 0.14, w * 0.18, 110, '#355f30', true));
     },
     pergola: (g, w, d, h, c) => {
       const m = c === '#c9a27a' ? MATS.wood(c) : plain(c, { roughness: 0.5 });
@@ -1582,19 +1592,33 @@
   function leafSmooth(c) {
     return cached('leafS|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.85 }));
   }
-  function leafCardMat(c) {
-    return cached('leafCard|' + c, () => new T.MeshStandardMaterial({ color: c, map: leafTex(), alphaTest: 0.5, side: T.DoubleSide, roughness: 0.8 }));
+  function leafCardMat(c, needle) {
+    return cached('leafCard|' + c + (needle ? '|n' : ''), () => new T.MeshStandardMaterial({ color: c, map: needle ? needleTex() : leafTex(), alphaTest: 0.5, side: T.DoubleSide, roughness: 0.8 }));
   }
   /** n kortelių elipsoido (rx, ry) paviršiuje aplink (cx, cy, cz); viena geometrija – pigu piešti. */
-  function leafCards(R, cx, cy, cz, rx, ry, size, n, col) {
-    const pos = [], nor = [], uv = [], idx = [];
-    const v = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), nn = new T.Vector3();
-    for (let i = 0; i < n; i++) {
+  function leafCards(R, cx, cy, cz, rx, ry, size, n, col, needle) {
+    return leafCardsAt(R, n, size, col, needle, (v, nn) => {
       const u = R() * 2 - 1, ph = R() * Math.PI * 2, yN = u * 0.85 + 0.1, rr = Math.sqrt(Math.max(0, 1 - yN * yN));
       // netaisyklingas (gumbuotas) lajos kontūras
       const k = (0.9 + R() * 0.24) * (1 + 0.16 * Math.sin(ph * 3 + rx * 7) * Math.cos(yN * 4 + ry * 5) + 0.08 * Math.sin(ph * 5 + yN * 3));
       nn.set(Math.cos(ph) * rr, yN, Math.sin(ph) * rr).normalize();
       v.set(cx + nn.x * rx * k, cy + nn.y * ry * k, cz + nn.z * rx * k);
+    });
+  }
+  /** Kūgio (spygliuočio) paviršiuje: pagrindo spindulys r0 aukštyje y0, viršūnė aukštyje y1. */
+  function coneCards(R, y0, y1, r0, size, n, col) {
+    return leafCardsAt(R, n, size, col, true, (v, nn) => {
+      const t = Math.pow(R(), 0.8), ph = R() * Math.PI * 2, y = y0 + (y1 - y0) * t;
+      const rr = r0 * (1 - t) * (0.85 + R() * 0.3) * (1 + 0.12 * Math.sin(ph * 4 + t * 9));
+      nn.set(Math.cos(ph), r0 / (y1 - y0), Math.sin(ph)).normalize();
+      v.set(Math.cos(ph) * rr, y, Math.sin(ph) * rr);
+    });
+  }
+  function leafCardsAt(R, n, size, col, needle, place) {
+    const pos = [], nor = [], uv = [], idx = [];
+    const v = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), nn = new T.Vector3();
+    for (let i = 0; i < n; i++) {
+      place(v, nn);
       // kortelė pasukta atsitiktinai, bet maždaug statmenai paviršiaus normalei
       a.set(R() - 0.5, R() - 0.5, R() - 0.5).cross(nn).normalize();
       b.copy(nn).cross(a).normalize();
@@ -1612,7 +1636,32 @@
     gg.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
     gg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
     gg.setIndex(idx);
-    const m = new T.Mesh(gg, leafCardMat(col));
+    const m = new T.Mesh(gg, leafCardMat(col, needle));
     m.castShadow = true;
     return m;
+  }
+  function needleTex() {
+    return cached('needleTex', () => {
+      const S = 256, cv = document.createElement('canvas');
+      cv.width = cv.height = S;
+      const x = cv.getContext('2d'), R = rng(11);
+      x.lineCap = 'round';
+      // šakelės su trumpais spygliais / žvynais
+      for (let i = 0; i < 26; i++) {
+        const cx = S * (0.18 + R() * 0.64), cy = S * (0.18 + R() * 0.64), a = R() * Math.PI * 2, L = S * (0.2 + R() * 0.16);
+        const dx = Math.cos(a), dy = Math.sin(a);
+        const v = Math.round(160 + R() * 95);
+        x.strokeStyle = `rgb(${v},${v},${Math.round(v * 0.9)})`;
+        x.lineWidth = 3.2; x.beginPath(); x.moveTo(cx - dx * L / 2, cy - dy * L / 2); x.lineTo(cx + dx * L / 2, cy + dy * L / 2); x.stroke();
+        x.lineWidth = 2.6;
+        for (let k = 0; k < 26; k++) {
+          const t = k / 21 - 0.5, px = cx + dx * L * t, py = cy + dy * L * t, sd = k % 2 ? 1 : -1, nl = S * (0.045 + R() * 0.035) * (1.1 - Math.abs(t));
+          x.beginPath(); x.moveTo(px, py); x.lineTo(px + (-dy * sd + dx * 0.5) * nl, py + (dx * sd + dy * 0.5) * nl); x.stroke();
+        }
+      }
+      const t = new T.CanvasTexture(cv);
+      t.colorSpace = T.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
+    });
   }

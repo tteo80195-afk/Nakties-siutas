@@ -32,9 +32,9 @@
    {
     "system": "frame",
     "m": 0,
-    "first": 22,
-    "med": 48,
-    "max": 93,
+    "first": 27,
+    "med": 72,
+    "max": 101,
     "p50": 306,
     "p90": 337,
     "c50": 184807,
@@ -44,9 +44,9 @@
    {
     "system": "frame",
     "m": 3,
-    "first": 64,
-    "med": 81,
-    "max": 121,
+    "first": 58,
+    "med": 90,
+    "max": 97,
     "p50": 232,
     "p90": 262,
     "c50": 184070,
@@ -56,9 +56,9 @@
    {
     "system": "frame",
     "m": 6,
-    "first": 51,
-    "med": 100,
-    "max": 156,
+    "first": 25,
+    "med": 70,
+    "max": 131,
     "p50": 234,
     "p90": 300,
     "c50": 186529,
@@ -68,9 +68,9 @@
    {
     "system": "frame",
     "m": 10,
-    "first": 27,
-    "med": 49,
-    "max": 96,
+    "first": 49,
+    "med": 84,
+    "max": 176,
     "p50": 368,
     "p90": 401,
     "c50": 185415,
@@ -80,9 +80,9 @@
    {
     "system": "masonry",
     "m": 0,
-    "first": 53,
-    "med": 61,
-    "max": 99,
+    "first": 33,
+    "med": 79,
+    "max": 93,
     "p50": 403,
     "p90": 433,
     "c50": 188515,
@@ -92,9 +92,9 @@
    {
     "system": "masonry",
     "m": 3,
-    "first": 14,
-    "med": 19,
-    "max": 33,
+    "first": 61,
+    "med": 73,
+    "max": 108,
     "p50": 330,
     "p90": 366,
     "c50": 188306,
@@ -104,9 +104,9 @@
    {
     "system": "masonry",
     "m": 6,
-    "first": 12,
-    "med": 24,
-    "max": 32,
+    "first": 24,
+    "med": 27,
+    "max": 33,
     "p50": 350,
     "p90": 385,
     "c50": 189569,
@@ -116,9 +116,9 @@
    {
     "system": "masonry",
     "m": 10,
-    "first": 10,
-    "med": 12,
-    "max": 16,
+    "first": 33,
+    "med": 37,
+    "max": 38,
     "p50": 465,
     "p90": 499,
     "c50": 189148,
@@ -199,7 +199,7 @@
    "mc": true,
    "p50": "2028 vas. 8 d.",
    "p90": "2028 kov. 9 d.",
-   "ms": 31.5,
+   "ms": 23.2,
    "mits": 12,
    "prl": 38,
    "gantt": true,
@@ -215,30 +215,30 @@
   },
   "run1": {
    "model": 2,
-   "day": 38.7,
+   "day": 34.7,
    "speed": 20,
    "st": "running",
    "locked": true,
-   "clock": "36 diena"
+   "clock": "34 diena"
   },
   "fin": {
    "st": "done",
-   "ticks": 86,
-   "day": 234,
-   "total": 234,
-   "spent": 189197,
-   "log": 6,
+   "ticks": 75,
+   "day": 211,
+   "total": 211,
+   "spent": 186668,
+   "log": 2,
    "paid": 13,
    "n": 13,
    "h2": "Namas pastatytas",
    "locked": false,
-   "wallet": 810803,
-   "cost": 189199
+   "wallet": 813332,
+   "cost": 186668
   },
   "leg": {
    "st": "done",
    "html": true,
-   "ticks": 1132
+   "ticks": 1202
   }
  }
 }

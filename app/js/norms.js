@@ -665,7 +665,11 @@
         // atstumas iki sklypo ribos pagal aukštį: iki 8,5 m – 3 m, aukštesniam +0,5 m kiekvienam metrui (STR 2.02.12:2026 10 p.)
         const hb = buildingHeight(p), need = R.siteDist + Math.max(0, hb - R.heightTip) * R.siteDistK;
         if (N.siteIsPoly && N.siteIsPoly(p)) { const sr = siteReg(p); if (sr.dmin != null) dmin = sr.dmin * 100; } // laisvos formos sklypas – atstumas iki kiekvienos kraštinės
-        if (dmin < need) add('įspėjimas', 'boundary', 'Arti sklypo ribos', `Namas (~${f1(hb / 100)} m aukščio) tik ${f1(dmin / 100)} m nuo sklypo ribos. Reikia ne mažiau kaip ${f1(need / 100)} m${hb > R.heightTip ? ' (aukštesniems nei 8,5 m – +0,5 m kiekvienam metrui)' : ''}; arčiau statyti galima tik su kaimyno raštišku sutikimu.`, `Patraukite namą toliau nuo ribos (dar ~${f1((need - dmin) / 100)} m) arba padidinkite sklypą.`, 0);
+        if (dmin < need) {
+          // SCN-07: be kaimyno sutikimo – klaida (raudona) su šaltiniu ir dviem pasiūlymais; pažymėjus sutikimą – patarimas (sutikimas – leidimo dokumentuose)
+          const consent = !!S.consent;
+          add(consent ? 'patarimas' : 'klaida', 'boundary', consent ? 'Arti sklypo ribos – su kaimyno sutikimu' : 'Arti sklypo ribos', `Namas (~${f1(hb / 100)} m aukščio) tik ${f1(dmin / 100)} m nuo sklypo ribos. Reikia ne mažiau kaip ${f1(need / 100)} m${hb > R.heightTip ? ' (aukštesniems nei 8,5 m – +0,5 m kiekvienam metrui)' : ''}; arčiau statyti galima tik su kaimyno raštišku sutikimu. (STR 2.02.12:2026 10 p.)`, consent ? 'Kaimyno raštiškas sutikimas pažymėtas – pridėkite jį prie statybos leidimo dokumentų.' : `Patraukite namą toliau nuo ribos (dar ~${f1((need - dmin) / 100)} m) arba padidinkite sklypą.`, 0, null, consent ? null : { val: f1(dmin / 100) + ' m', lim: '≥ ' + f1(need / 100) + ' m', fx: { k: 'siteFit', need }, fx2: { k: 'consent' } });
+        }
       }
       // priešgaisriniai atstumai iki kaimynų namų (kai rodomi kaimynų tūriai – jų vieta kaip plane ir 3D)
       if (S.neighbors) {
@@ -1571,6 +1575,34 @@
     if (w > freeWidth(p, o) || sill + h > L.height - 15) return null;
     return { o, style, w, h, sill };
   }
+  /** SCN-07: mažiausias sklypo poslinkis (namas lieka vietoje), kad iki visų ribų būtų ≥ need cm; null – nepavyksta. */
+  function shiftSite(p, dx, dy) {
+    const s = p.site;
+    if (s.poly) s.poly = s.poly.map((v) => [v[0] + dx, v[1] + dy]);
+    else { s.x += dx; s.y += dy; }
+    if (Array.isArray(s.points)) s.points.forEach((q) => { q.x += dx; q.y += dy; });
+    if (s.poly && N.siteSync) N.siteSync(p);
+  }
+  function siteFitPlan(p, need) {
+    const s = p.site;
+    if (!s || !N.siteBoundaryDist) return null;
+    const d0 = N.siteBoundaryDist(p);
+    if (d0 == null || d0 < 0) return null;
+    if (d0 >= need) return null;
+    const save = s.poly ? s.poly : null, sx = s.x, sy = s.y;
+    const at = (dx, dy) => { if (save) s.poly = save.map((v) => [v[0] + dx, v[1] + dy]); else { s.x = sx + dx; s.y = sy + dy; } const d = N.siteBoundaryDist(p); if (save) s.poly = save; else { s.x = sx; s.y = sy; } return d; };
+    const R = Math.ceil((need - d0) / 10) * 10 + 400;
+    for (let r = 10; r <= R; r += 10) {
+      let best = null;
+      for (let k = 0; k < 32; k++) {
+        const a = (k / 32) * Math.PI * 2, dx = Math.round(Math.cos(a) * r), dy = Math.round(Math.sin(a) * r);
+        const d = at(dx, dy);
+        if (d != null && d >= need - 0.5 && (!best || d > best[2])) best = [dx, dy, d];
+      }
+      if (best) return best;
+    }
+    return null;
+  }
   /** Ar radinį galima pataisyti vienu paspaudimu. Grąžina mygtuko tekstą arba null. */
   function fixLabel(p, f) {
     const x = f && f.fx;
@@ -1593,6 +1625,8 @@
     if (x.k === 'firedoor') return opById(p, x.id) && N.DOOR_TYPES['int-fire'] ? 'Pakeisti į EI 30 duris' : null;
     if (x.k === 'regpitch') return `Nustatyti stogo nuolydį ${Math.round(x.to * 10) / 10}°`;
     if (x.k === 'smoke') return x.levels.length > 1 ? `Pridėti ${x.levels.length} dūmų detektorius` : 'Pridėti dūmų detektorių';
+    if (x.k === 'siteFit') return siteFitPlan(p, x.need) ? 'Pastumti iki normos' : null;
+    if (x.k === 'consent') return p.site ? 'Bus kaimyno sutikimas' : null;
     return null;
   }
   /** Pritaiko pataisymą: vienas app.commit() – vienas atšaukimo žingsnis. */
@@ -1609,6 +1643,8 @@
     else if (x.k === 'roofwin') x.ids.forEach((id) => N.Attic.convertWindows(p, id));
     else if (x.k === 'escape') { const q = escapePlan(p, x.id); Object.assign(q.o, { style: q.style, w: q.w, h: q.h, sill: q.sill }); }
     else if (x.k === 'recup') p.utilities = Object.assign({}, p.utilities || {}, { recup: true });
+    else if (x.k === 'siteFit') { const v = siteFitPlan(p, x.need); if (!v) return false; shiftSite(p, v[0], v[1]); }
+    else if (x.k === 'consent') p.site.consent = true;
     else if (x.k === 'lux') { if (!N.Eng || !N.Eng.fixLux || !N.Eng.fixLux(p, x.room)) return false; }
     else if (x.k === 'rail') { const s = p.items.find((it) => it.id === x.id); if (!s) return false; const R0 = s.rail || {}; s.rail = Object.assign({}, R0, { sides: !R0.sides || R0.sides === 'none' ? 'open' : R0.sides, h: Math.max(R.stairRailH, +R0.h || 0) }); }
     else if (x.k === 'stairw' || x.k === 'steep' || x.k === 'stairfit') { const s = p.items.find((it) => it.id === x.id); if (!s) return false; if (x.k === 'stairw') s.w = x.w; else s.d = x.d; }
@@ -1867,6 +1903,7 @@
     let h = '<div class="nfx">';
     // „Taikyti: …“ jau yra veiksmažodis – be „Pataisyti:“ priešdėlio (kitaip „Pataisyti: Taikyti: …“)
     if (lab) h += `<button class="btn sm nfix" ${attr} title="${esc(tr('Vienas atšaukimo žingsnis (Ctrl+Z)'))}">${/^Taikyti: /.test(lab) ? esc(tr('Taikyti:')) + ' ' + esc(tr(lab.slice(9))) : esc(tr('Pataisyti:')) + ' ' + esc(tr(lab))}</button>`;
+    if (f.fx2) { const l2 = fixLabel(p, Object.assign({}, f, { fx: f.fx2 })); if (l2) h += `<button class="btn sm nfix" ${attr.replace(/data-nfix(r?)=/, 'data-nfix$1-2=')}>${esc(tr(l2))}</button>`; }
     if (ru) h += `<details class="nwhy"><summary>${esc(tr('Kodėl?'))}</summary><p>${esc(tr(ru[4]))}</p><small>${esc(tr('Šaltinis:'))} ${esc(ru[2])}</small></details>`;
     return h + '</div>';
   }
@@ -2034,6 +2071,7 @@
       if (d.act === 'normsback') { app.normsOpen = false; app.renderPanel(); return true; }
       if (d.nimp) { applyImprove(app, d.nimp); return true; }
       if (d.nfix != null) { if (app._nf) applyFix(app, app._nf[+d.nfix]); return true; }
+      if (d['nfix-2'] != null || d.nfix2 != null) { const f = app._nf && app._nf[+(d.nfix2 != null ? d.nfix2 : d['nfix-2'])]; if (f && f.fx2) applyFix(app, Object.assign({}, f, { fx: f.fx2 })); return true; }
       if (d.nfixr != null) { if (app._nfr) applyFix(app, app._nfr[+d.nfixr]); return true; }
       if (d.act === 'nrep-csv') { download(fileBase(app.p) + '.csv', reportCSV(app.p), 'text/csv;charset=utf-8'); return true; }
       if (d.act === 'nrep-print') {

@@ -222,28 +222,30 @@ const SCN = [
     await h.fill('#lks-t', txt, 'Įklijuoja 4 kampus ir 6 aukščio taškus');
     await h.click('#dlg button[value="ok"]', '„Toliau“', { wait: 800 });
     await h.click('#dlg button[value="ok"]', '„Importuoti“', { wait: 1200 });
-    if (await pg.$('#dlg[open]')) await h.click('#dlg button[value="keep"], #dlg button[value="cancel"]', 'Uždaro pasiūlymą dėl aplinkos');
+    if (await pg.$('#dlg[open] button[value="keep"]')) await h.click('#dlg button[value="keep"]', '„Palikti“ (aplinkos elementai)');
     await h.shot('scn02-sklypas');
     const s = await pg.evaluate(() => {
       const A = N.App, p = A.p, s = p.site, P = N.sitePolygon(p);
       const bb = N.G.bbox(P);
       const est = N.estimate(p);
       const earth = est.lines.filter((l) => l.unit === 'm³' && /grunt|žem|kasim|užpyl|iškas|planir/i.test(l.name)).map((l) => `${l.name} ${l.qty} m³`);
-      const sect = N.Drawings.contentSVG ? (N.Drawings.contentSVG(p, 'sect', 'A') || {}).svg || N.Drawings.contentSVG(p, 'sect', 'A') : '';
-      const svg = typeof sect === 'string' ? sect : JSON.stringify(sect);
+      // pjūvis, kertantis namą (pirmas tinkamas)
+      let svg = '';
+      for (const sc of N.Drawings.sectionsFor(p) || []) { const c = N.Drawings.contentSVG(p, 'sect', sc); if (c && c.svg && !/nekerta namo/.test(c.svg)) { svg = c.svg; break; } }
+      const texts = [...svg.matchAll(/<text[^>]*>([^<]{2,60})/g)].map((m) => m[1]);
       const plan = A.plan.svg.innerHTML;
       return { n: P.length, w: Math.round(bb.w), d: Math.round(bb.h), north: s.north || 0, z0: s.z0, pts: (s.points || []).length, slope: s.slope,
-        earth, plinth: /cokol|Cokol|Vid\. žemė/i.test(svg), z0txt: s.z0 != null && svg.includes(String(s.z0.toFixed(2)).replace('.', ',')),
-        dist: /Mažiausias atstumas nuo namo iki ribos/.test(document.querySelector('#pb').textContent), distLines: /data-k="sdist"|class="sdist|atstum/i.test(plan) };
+        earth, plinth: texts.some((x) => /grindys|žemė/i.test(x)), marks: texts.filter((x, i, arr) => /grindys|žemė|±0/i.test(x) || /grindys|žemė|±0/i.test(arr[i + 1] || '')).join(' · '), z0txt: s.z0 != null && texts.some((x) => x.includes(s.z0.toFixed(2).replace('.', ','))),
+        bdist: N.siteBoundaryDist(p), dist: /Mažiausias atstumas nuo namo iki ribos|Iki sklypo ribos tik/.test(document.querySelector('#pb').textContent), lines: [...A.plan.svg.querySelectorAll('.sdist text')].map((t) => t.textContent) };
     });
     S.info = s;
     return [
       ['Sklypas nubrėžtas tiksliai (kampai ± 10 mm)', s.n === 4 && Math.abs(s.w - 3000) <= 1 && Math.abs(s.d - 4000) <= 1, `${s.n} kampai, ${s.w / 100} × ${s.d / 100} m (laukta 30 × 40 m)`],
       ['Šiaurė teisinga', s.north === 0, `šiaurės kryptis ${s.north}° (LKS-94 X ašis – plano viršus)`],
       ['±0,000 susietas su absoliutine altitude', s.z0 != null && s.z0 > 99 && s.z0 < 104, `±0,000 = ${s.z0 != null ? s.z0.toFixed(2) + ' m' : '—'}; aukščio taškų ${s.pts}`],
-      ['Cokolio aukštis matomas pjūvyje', s.plinth, s.plinth ? 'pjūvyje yra žemės ir ±0,000 žymės' + (s.z0txt ? ' su absoliutiniu aukščiu' : '') : 'nerasta'],
+      ['Cokolio aukštis matomas pjūvyje', s.plinth, s.plinth ? 'pjūvio žymės: ' + s.marks + (s.z0txt ? ' (su absoliutiniu aukščiu)' : '') : 'nerasta'],
       ['Žemės darbų kiekis (m³) sąmatoje', s.earth.length > 0, s.earth.join('; ') || 'nėra m³ eilučių'],
-      ['Atstumai iki ribų rodomi', s.dist, s.dist ? 'skydelyje „Mažiausias atstumas nuo namo iki ribos …“' + (s.distLines ? ', plane – linijos' : '') : 'nerodoma'],
+      ['Atstumų iki ribų linijos rodomos', s.dist && s.lines.length >= 4, `plane ${s.lines.length} linijos (${s.lines.join(', ')}); skydelyje „Sklypas“ ${s.dist ? 'mažiausias atstumas ' + (s.bdist / 100).toFixed(1) + ' m' : 'nerodoma'}`],
     ];
   } },
   { id: 'SCN-03', title: 'PDF klientui', limit: 6, needs: 'SCN-01', run: async (pg, h, S) => {
@@ -289,8 +291,8 @@ const SCN = [
     await h.fitView([-100, -100, 1000, 1000]);
     await h.drag([0, 0], [900, 900], '1 aukštas: kontūras 9 × 9 m');
     await h.click('#addUp', '„+ aukštas“', { wait: 900 });
-    await h.click('#dock [data-tool="room"]', 'Įrankis „Kambarys“');
-    await h.drag([0, 0], [900, 900], '2 aukštas: kontūras 9 × 9 m (prisitraukia prie 1 aukšto kampų)');
+    if (await pg.$('#dlg[open] button[value="copy"]')) await h.click('#dlg button[value="copy"]', '„Kopijuoti kontūrą“ (2 aukštas)', { wait: 900 });
+    else { await h.click('#dock [data-tool="room"]', 'Įrankis „Kambarys“'); await h.drag([0, 0], [900, 900], '2 aukštas: kontūras 9 × 9 m'); }
     await h.click('#flist button:last-child, #flist [data-lv="0"]', '„1 aukštas“', { wait: 700 });
     await h.click('#dock [data-tool="stairs"]', 'Įrankis „Laiptai“');
     await h.click('#pb [data-cat="stairs-straight"]', '„Tiesūs laiptai“');
@@ -383,19 +385,21 @@ const SCN = [
     const cur = await pg.evaluate(() => +document.querySelector('#sv-dx').value || 0);
     await h.fill('#sv-dx', (cur + dx).toFixed(2), 'Pastumti sklypą (namas 2,0 m nuo ribos)');
     await h.click('#dlg button[value="ok"]', '„Importuoti“', { wait: 1200 });
+    if (await pg.$('#dlg[open] button[value="keep"]')) await h.click('#dlg button[value="keep"]', '„Palikti“ (aplinkos elementai)');
     S.excluded = S.actions - a0;
     const w = await pg.evaluate(() => { const f = N.Norms.check(N.App.p).find((x) => x.code === 'boundary' || /ribos/i.test(x.title)); return f ? { sev: f.severity, title: f.title, text: f.text, fix: f.fix, fx: f.fx || null } : null; });
     await h.click('#steps [data-step="cost"]', '„Sąmata“');
     await h.click('#pb [data-act="norms"]', '„Normos ir energija – Plačiau“');
-    const btns = await pg.evaluate(() => { const f = [...document.querySelectorAll('#pb .nf')].find((b) => /ribos/i.test(b.textContent)); if (!f) return null; const i = f.dataset.nf; return { txt: f.textContent.replace(/\s+/g, ' ').slice(0, 260), fixes: [...document.querySelectorAll(`#pb [data-nfix="${i}"], #pb .nf[data-nf="${i}"] + * button`)].map((b) => b.textContent.trim()) }; });
-    let after = w;
-    const fix = btns && btns.fixes.find((t) => /Pastumti/i.test(t));
-    if (fix) { await h.click(`#pb [data-nfix]`, `„${fix}“`, { wait: 900 }); after = await pg.evaluate(() => { const f = N.Norms.check(N.App.p).find((x) => x.code === 'boundary'); return f ? f.severity : null; }); }
-    S.info = { dx, w, btns, after };
+    const btns = await pg.evaluate(() => { const f = [...document.querySelectorAll('#pb .nf')].find((b) => /ribos/i.test(b.textContent)); if (!f) return null; const box = f.nextElementSibling && f.nextElementSibling.classList.contains('nfx') ? f.nextElementSibling : null; const bs = box ? [...box.querySelectorAll('button')] : []; bs.forEach((b, k) => b.setAttribute('data-scnb', k)); return { txt: f.textContent.replace(/\s+/g, ' ').slice(0, 260), fixes: bs.map((b) => b.textContent.trim()), why: !!(box && box.querySelector('.nwhy')) }; });
+    let after = w ? w.sev : null;
+    const fi = btns ? btns.fixes.findIndex((t) => /Pastumti/i.test(t)) : -1, fix = fi >= 0 ? btns.fixes[fi] : null;
+    if (fix) { await h.click(`#pb [data-scnb="${fi}"]`, `„${fix}“`, { wait: 900 }); after = await pg.evaluate(() => { const f = N.Norms.check(N.App.p).find((x) => x.code === 'boundary'); return f ? f.severity : null; }); }
+    const d2 = await pg.evaluate(() => N.siteBoundaryDist(N.App.p));
+    S.info = { dx, w, btns, after, d2 };
     return [
       ['Raudonas STR perspėjimas su norma ir šaltiniu', !!w && w.sev === 'klaida' && /STR|m/.test(w.text), w ? `${w.sev}: „${w.title}“ – ${w.text.slice(0, 140)}` : 'perspėjimo nėra'],
       ['Du pasiūlymai: „Pastumti iki normos“ ir „Reikia kaimyno sutikimo“', !!btns && btns.fixes.some((t) => /Pastumti/i.test(t)) && btns.fixes.some((t) => /sutikim/i.test(t)), btns ? (btns.fixes.join(' / ') || 'mygtukų nėra; patarimas: ' + (w && w.fix)) : 'kortelės nėra'],
-      ['Pasirinkus „Pastumti“, perspėjimas dingsta', !!fix && !after, fix ? (after ? 'liko: ' + after : 'dingo') : 'nėra ką spausti'],
+      ['Pasirinkus „Pastumti“, perspėjimas dingsta', !!fix && !after, fix ? (after ? 'liko: ' + after : `dingo; iki ribos dabar ${(d2 / 100).toFixed(1)} m`) : 'nėra ką spausti'],
     ];
   } },
   { id: 'SCN-09', title: 'Elektros planas ir kaina', limit: 7, limitNote: '1 generavimas + 2 × 3 pakeitimai', needs: 'SCN-01', run: async (pg, h, S) => {
@@ -417,6 +421,7 @@ const SCN = [
     const c1 = await cnt();
     // pridėti dvi: simbolių paletėje „Dviguba rozetė“, tada spustelėti ant sienų
     const t0 = Date.now();
+    if (!(await pg.$('#pb .engpal[open]'))) await h.click('#pb .engpal summary', '„Simbolių biblioteka – dėti rankiniu būdu“');
     await h.click('#pb [data-engsym="socket2"]', '„Dviguba rozetė“');
     await h.clickAt([200, 2], 'Rozetė prie sienos');
     await h.clickAt([500, 2], 'Dar viena rozetė');

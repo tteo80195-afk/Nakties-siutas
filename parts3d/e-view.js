@@ -72,15 +72,21 @@
     float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + vec2(17.1, 9.2); a *= 0.5; } return s; }
     vec3 skyCol(vec3 d){
       float h = d.y;
-      vec3 c = h > 0.0 ? mix(hor, top, pow(min(1.0, h * 1.6), 0.7)) : mix(hor, gnd, min(1.0, -h * 6.0));
+      vec3 c = h > 0.0 ? mix(hor, top, pow(min(1.0, h * 2.4), 0.5)) : mix(hor, gnd, min(1.0, -h * 6.0));
       float sd = max(0.0, dot(d, sunDir));
       c += sunCol * glow * (0.22 * pow(sd, 8.0) + 0.5 * pow(sd, 64.0));
       if (h > 0.0 && clouds > 0.0) {
+        // kamuoliniai debesys: iškreipta fbm forma, šviesesni iš saulės pusės, pilkšvi pagrindai (C1)
         vec2 q = d.xz / (h + 0.12) * 0.9;
-        float n = fbm(q + vec2(3.1, 1.7));
-        float cov = smoothstep(0.62 - 0.22 * clouds, 0.9, n) * smoothstep(0.0, 0.15, h);
-        vec3 cc = mix(hor, vec3(1.0), 0.5) * mix(1.0, 0.12, night) + sunCol * glow * 0.3 * pow(sd, 4.0);
-        c = mix(c, cc, cov * 0.8);
+        float wp = fbm(q * 0.5 + vec2(7.3, 2.9));
+        vec2 qw = q + vec2(3.1, 1.7) + 1.5 * wp;
+        float n = fbm(qw);
+        float n2 = fbm(qw + sunDir.xz * 0.25);
+        float cov = smoothstep(0.5 - 0.25 * clouds, 0.72, n) * smoothstep(0.0, 0.12, h);
+        float lit = clamp((n - n2) * 4.0 + 0.55, 0.0, 1.0);
+        vec3 base = mix(hor, vec3(1.0), 0.5);
+        vec3 cc = mix(base * 0.72, vec3(1.08), lit) * mix(1.0, 0.12, night) + sunCol * glow * (0.12 + 0.3 * lit) * pow(sd, 4.0);
+        c = mix(c, cc, cov * 0.95);
       }
       return c;
     }`;
@@ -118,17 +124,22 @@
   function skyColJS(d, U, out) {
     const h = d.y;
     const mixc = (a, b, t) => [a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t];
-    let c = h > 0 ? mixc(U.hor, U.top, Math.pow(Math.min(1, h * 1.6), 0.7)) : mixc(U.hor, U.gnd, Math.min(1, -h * 6));
+    let c = h > 0 ? mixc(U.hor, U.top, Math.pow(Math.min(1, h * 2.4), 0.5)) : mixc(U.hor, U.gnd, Math.min(1, -h * 6));
     const sd = Math.max(0, d.x * U.sunDir.x + d.y * U.sunDir.y + d.z * U.sunDir.z);
     const g = U.glow * (0.22 * Math.pow(sd, 8) + 0.5 * Math.pow(sd, 64));
     c = [c[0] + U.sunCol.r * g, c[1] + U.sunCol.g * g, c[2] + U.sunCol.b * g];
     if (h > 0 && U.clouds > 0) {
-      const k = 0.9 / (h + 0.12);
-      const n = fbm(d.x * k + 3.1, d.z * k + 1.7);
+      // tas pats debesų modelis kaip SKY_GLSL
+      const k = 0.9 / (h + 0.12), qx = d.x * k, qz = d.z * k;
+      const wp = fbm(qx * 0.5 + 7.3, qz * 0.5 + 2.9);
+      const wx = qx + 3.1 + 1.5 * wp, wz = qz + 1.7 + 1.5 * wp;
+      const n = fbm(wx, wz), n2 = fbm(wx + U.sunDir.x * 0.25, wz + U.sunDir.z * 0.25);
       const ss = (a, b, x) => { const t = N.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-      const cov = ss(0.62 - 0.22 * U.clouds, 0.9, n) * ss(0, 0.15, h) * 0.8;
-      const dim = 1 + (0.12 - 1) * U.night, sg = U.glow * 0.3 * Math.pow(sd, 4);
-      const cc = [(U.hor.r + (1 - U.hor.r) * 0.5) * dim + U.sunCol.r * sg, (U.hor.g + (1 - U.hor.g) * 0.5) * dim + U.sunCol.g * sg, (U.hor.b + (1 - U.hor.b) * 0.5) * dim + U.sunCol.b * sg];
+      const cov = ss(0.5 - 0.25 * U.clouds, 0.72, n) * ss(0, 0.12, h) * 0.95;
+      const lit = N.clamp((n - n2) * 4 + 0.55, 0, 1);
+      const dim = 1 + (0.12 - 1) * U.night, sg = U.glow * (0.12 + 0.3 * lit) * Math.pow(sd, 4);
+      const cl = (hc) => ((hc + (1 - hc) * 0.5) * 0.72 * (1 - lit) + 1.08 * lit) * dim;
+      const cc = [cl(U.hor.r) + U.sunCol.r * sg, cl(U.hor.g) + U.sunCol.g * sg, cl(U.hor.b) + U.sunCol.b * sg];
       c = [c[0] + (cc[0] - c[0]) * cov, c[1] + (cc[1] - c[1]) * cov, c[2] + (cc[2] - c[2]) * cov];
     }
     out[0] = c[0]; out[1] = c[1]; out[2] = c[2];

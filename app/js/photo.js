@@ -233,7 +233,7 @@
     viewAspect() {
       const v = this.v3(), c = v && v.renderer && v.renderer.domElement;
       const a = c && c.clientWidth > 0 && c.clientHeight > 0 ? c.clientWidth / c.clientHeight : 16 / 9;
-      return N.clamp(a, 0.5, 3);
+      return N.clamp(a, 0.3, 4);
     },
     progress(title, sub, live) {
       const el = document.createElement('div');
@@ -322,7 +322,7 @@
       const left = rate > 0 ? Math.max(0, Math.min((target - n) / rate, Math.max(0, budget - t))) : null;
       const f = Math.max(0.05, Math.min(1, Math.max(n / target, t / budget)));
       const lt = left == null ? '' : left >= 90 ? ` · liko ~${Math.round(left / 60)} min.` : ` · liko ~${Math.max(1, Math.round(left))} s`;
-      return [f, `Šviesos mėginiai: ${Math.floor(n)}/${target}${lt} – vaizdas ryškėja`];
+      return [f, `Šviesos mėginiai: ${n < 1 ? '<1' : Math.floor(n)}/${target}${lt} – vaizdas ryškėja`];
     },
     async runPhoto(o) {
       const app = N.App, v = this.v3();

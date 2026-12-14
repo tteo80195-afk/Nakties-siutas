@@ -392,7 +392,6 @@
       const res = orig.call(this, scene, cam);
       const t2 = pbrNow();
       if (t2 - t0 > 50) pbrLog({ k: 'render', ms: Math.round(t2 - t0), flush: Math.round(t1 - t0), loop: PBR_LOOP, main: !!main, rt: !!this.getRenderTarget() });
-      if (N.v3DbgFrames > 0 && PBR_LOOP && main) { N.v3DbgFrames--; const tf = pbrNow(); pbrFence(this, () => pbrLog({ k: 'gpu', ms: Math.round(pbrNow() - tf) })); }
       return res;
     };
     return r;
@@ -400,6 +399,7 @@
   /** Po scenos sukūrimo: naujų medžiagų šešėliuoklės kompiliuojamos po vieną (~30 ms gabalais), kol jos ruošiamos,
       pagrindinis ciklas nepiešia (lieka ankstesnis kadras) ir rodoma eiga. Su KHR_parallel_shader_compile (tikra GPU) –
       renderer.compileAsync. N.View3D.syncCompile = true – senas būdas. */
+  const PBR_WARM = new WeakSet();
   function pbrAfterBuild(v) {
     if ((N.View3D && N.View3D.syncCompile) || !v || !v.renderer || !v.renderer.compile) return;
     const r = v.renderer, props = r.properties;
@@ -411,14 +411,17 @@
       const k = one.map((m) => m.uuid).join(',') + (o.isInstancedMesh ? 'i' : '') + (o.isPoints ? 'p' : o.isLine ? 'l' : o.isSprite ? 's' : '');
       if (seen.has(k)) return;
       seen.add(k);
-      if (one.every((m) => props.get(m).currentProgram)) return; // jau sukompiliuota
+      if (one.every((m) => PBR_WARM.has(m))) return; // jau paruošta (ir GPU „apšildyta“) – taip pat ir nutraukto paruošimo likutis
       reps.push(o);
     });
     if (!reps.length) return;
+    // paprastesnės medžiagos pirma – programinio GPU paruošimo darbai pasiskirsto po kelis žingsnius
+    const cx = (o) => [].concat(o.material).reduce((a, m) => a + (m.map ? 1 : 0) + (m.normalMap ? 2 : 0) + (m.roughnessMap ? 1 : 0) + (m.transparent ? 1 : 0), 0);
+    reps.sort((a, b) => cx(a) - cx(b));
     const tok = (v._pbrTok = (v._pbrTok || 0) + 1);
     const t0 = pbrNow();
     v._compiling = true;
-    const finish = () => { if (v._pbrTok !== tok) return; v._compiling = false; v.dirty = true; v.compileMs = pbrNow() - t0; pbrProgress(v, 1); };
+    const finish = () => { if (v._pbrTok !== tok) return; if (par || (N.View3D && N.View3D.noWarm)) reps.forEach((o) => [].concat(o.material).forEach((m) => PBR_WARM.add(m))); v._compiling = false; v.dirty = true; v.compileMs = pbrNow() - t0; pbrProgress(v, 1); };
     const par = r.extensions && r.extensions.get && r.extensions.get('KHR_parallel_shader_compile');
     if (par && r.compileAsync) {
       pbrProgress(v, 0);
@@ -438,14 +441,16 @@
     const px = new Uint8Array(4);
     // GPU laukiama be blokavimo: WebGL2 fenceSync + getSyncParameter (tikrinama kas 16 ms); WebGL1 – readPixels iš mažo buferio
     let syncRT = null;
+    // Sinchronizuojama nuskaitant 1 tašką iš mažo atskiro buferio: tik taip programinis GPU (ANGLE/SwiftShader) iš tikrųjų
+    // įvykdo (ir sukompiliuoja) šį piešimą dabar, šiame trumpame žingsnyje; „fence“ jo neprivertė – darbas susikaupdavo į pirmą kadrą.
     const gpuWait = (next) => {
-      const gl = r.getContext();
-      if (gl.fenceSync) pbrFence(r, next, () => v._pbrTok === tok);
-      else {
+      try {
         if (!syncRT) { syncRT = new T.WebGLRenderTarget(1, 1, { depthBuffer: false }); r.setRenderTarget(syncRT); r.clear(); r.setRenderTarget(null); }
+        const ts = pbrNow();
         r.readRenderTargetPixels(syncRT, 0, 0, 1, 1, px);
-        setTimeout(next, 0);
-      }
+        if (pbrNow() - ts > 50) pbrLog({ k: 'sync', ms: Math.round(pbrNow() - ts), w });
+      } catch (e) {}
+      setTimeout(next, 0);
     };
     // vienas objektas į 1 taško (scissor) sritį, be šešėlių žemėlapio atnaujinimo (jį nupieš galutinis kadras)
     const drawOne = (o, shadow) => {
@@ -471,7 +476,7 @@
       if (v._pbrTok !== tok) return;
       if (w >= reps.length) { if (syncRT) syncRT.dispose(); r.shadowMap.needsUpdate = true; return finish(); }
       const o = reps[w++], ts = pbrNow();
-      try { drawOne(o); } catch (e) { w = reps.length; }
+      try { drawOne(o); [].concat(o.material).forEach((m) => PBR_WARM.add(m)); } catch (e) { w = reps.length; }
       const dt = pbrNow() - ts;
       if (dt > 50) pbrLog({ k: 'warm', ms: Math.round(dt), o: o.name || o.type });
       pbrProgress(v, 0.5 + (0.5 * w) / reps.length);
@@ -498,7 +503,12 @@
       r._pbrPrimed = true;
       const pm = new T.Mesh(new T.PlaneGeometry(0.01, 0.01), new T.MeshBasicMaterial());
       try { drawOne(pm, false); } catch (e) {}
-      gpuWait(() => { pm.geometry.dispose(); pm.material.dispose(); warmStep(); });
+      gpuWait(() => {
+        pm.material.dispose();
+        pm.material = new T.MeshStandardMaterial();
+        try { drawOne(pm, false); } catch (e) {}
+        gpuWait(() => { pm.geometry.dispose(); pm.material.dispose(); warmStep(); });
+      });
     };
     const step = () => {
       if (v._pbrTok !== tok) return;

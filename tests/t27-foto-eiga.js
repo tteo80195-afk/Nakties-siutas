@@ -1,0 +1,38 @@
+// T27: fotorealistinio vaizdo eiga (mėginiai n/48, likęs laikas, juosta > 0 %) ir kadro proporcijos = 3D lango proporcijos
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..', 'app');
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); }); }).listen(0);
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const pg = await b.newPage({ viewport: { width: 1500, height: 900 } });
+  const errs = []; pg.on('pageerror', (e) => errs.push('PAGEERR: ' + e.message));
+  await pg.goto('http://localhost:' + srv.address().port + '/');
+  await pg.waitForTimeout(1500);
+  await (await pg.$('[data-tpl="seimos-100"]') || await pg.$('[data-tpl]')).click();
+  await pg.waitForTimeout(2500);
+  const asp = await pg.evaluate(() => { const c = N.App.v3.renderer.domElement; return c.clientWidth / c.clientHeight; });
+  await pg.click('#v3photo'); await pg.waitForTimeout(800);
+  const opts = await pg.$$eval('#d-q option', (o) => o.map((x) => x.value));
+  const fails = [];
+  const [w0, h0] = opts[0].split('x').map(Number);
+  if (Math.abs(w0 / h0 - asp) / asp > 0.01) fails.push(`dydžio proporcijos ${w0}×${h0} ≠ 3D lango ${asp.toFixed(3)}`);
+  await pg.selectOption('#d-q', opts[0]);
+  await pg.click('#dlgf button[value="go"]');
+  let txt = '', pct = 0;
+  try {
+    await pg.waitForFunction(() => /mėginiai: (<1|\d+)\/\d+ · liko/.test((document.querySelector('.v3prog .mu') || {}).textContent || ''), null, { timeout: 400000 });
+    [txt, pct] = await pg.evaluate(() => [document.querySelector('.v3prog .mu').textContent, parseFloat(document.querySelector('.v3prog .bar b').style.width)]);
+  } catch (e) { fails.push('eigos tekstas „mėginiai n/N · liko …“ nepasirodė'); }
+  if (txt && !/\/48/.test(txt)) fails.push('tikslas ne 48: ' + txt);
+  if (txt && !(pct > 0)) fails.push('eigos juosta 0 %');
+  const stopped = await pg.evaluate(() => { const b = document.querySelector('.v3prog [data-k=stop]'); if (b) b.click(); return !!b; });
+  if (!stopped) fails.push('nėra mygtuko „Baigti dabar“');
+  await pg.waitForSelector('#d-dl', { timeout: 400000 });
+  const [iw, ih] = await pg.$eval('img.phres', (i) => new Promise((r) => (i.complete ? r([i.naturalWidth, i.naturalHeight]) : (i.onload = () => r([i.naturalWidth, i.naturalHeight])))));
+  if (Math.abs(iw / ih - asp) / asp > 0.01) fails.push(`kadras ${iw}×${ih} ≠ 3D lango proporcijos ${asp.toFixed(3)}`);
+  if (errs.length) fails.push(...errs.slice(0, 3));
+  console.log(fails.length ? 'T27 NEPAVYKO: ' + fails.join('; ') : `T27 OK – ${txt.trim()} · juosta ${pct}% · kadras ${iw}×${ih} = 3D langas ${asp.toFixed(3)}`);
+  await b.close(); srv.close();
+  process.exit(fails.length ? 1 : 0);
+})();

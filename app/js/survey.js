@@ -183,8 +183,8 @@
     if (zs.length) h += ` Aukščiai nuo ${N.fmtN(Math.min(...zs) / 100, 2)} iki ${N.fmtN(Math.max(...zs) / 100, 2)} m.`;
     h += `</p><div id="sv-prev">${preview(app, R)}</div>`;
     h += `<label class="f">Sklypo riba<select id="sv-b"><option value="-1"${o.bi < 0 ? ' selected' : ''}>Nekeisti sklypo ribos</option>${S.polys.slice(0, 30).map((q, i) => `<option value="${i}"${o.bi === i ? ' selected' : ''}>${esc(q.layer || 'be sluoksnio')} – ${N.fmtN(q.area / 100, 1)} a, ${q.pts.length} kampai</option>`).join('')}</select></label>`;
-    h += `<div class="g2"><label class="f">Pasukti, °<input id="sv-rot" type="number" step="1" value="${o.rot}"></label><label class="f">±0,00 absoliutinis aukštis, m<input id="sv-z0" type="number" step="0.01" value="${(R.z0 / 100).toFixed(2)}"></label></div>`;
-    h += `<div class="g2"><label class="f">Pastumti į dešinę, m<input id="sv-dx" type="number" step="0.5" value="${o.dx / 100}"></label><label class="f">Pastumti žemyn, m<input id="sv-dy" type="number" step="0.5" value="${o.dy / 100}"></label></div>`;
+    h += `<div class="g2"><label class="f">Pasukti, °<input id="sv-rot" type="number" step="any" value="${o.rot}"></label><label class="f">±0,00 absoliutinis aukštis, m<input id="sv-z0" type="number" step="0.01" value="${(R.z0 / 100).toFixed(2)}"></label></div>`;
+    h += `<div class="g2"><label class="f">Pastumti į dešinę, m<input id="sv-dx" type="number" step="any" value="${o.dx / 100}"></label><label class="f">Pastumti žemyn, m<input id="sv-dy" type="number" step="any" value="${o.dy / 100}"></label></div>`;
     h += `<label class="f"><span><input type="checkbox" id="sv-n" ${o.north ? 'checked' : ''}> Brėžinio viršus – šiaurė (nustatyti šiaurės kryptį)</span></label>`;
     h += `<p class="mu">±0,00 – 1 aukšto grindys. Pagal nutylėjimą – 45 cm virš arčiausiai namo esančio taško. Namas (pilkas) lieka vietoje, sklypas dedamas aplink jį.</p>`;
     h += `<div class="row"><button class="btn pri" value="ok"${S.pts.length || S.polys.length ? '' : ' disabled'}>Importuoti</button><button class="btn" value="">Atšaukti</button></div>`;
@@ -356,8 +356,9 @@
     const S = rows.slice().sort((a, b) => a.e - b.e || a.n - b.n), lo = [], up = [];
     S.forEach((q) => { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 1e-6) lo.pop(); lo.push(q); });
     S.slice().reverse().forEach((q) => { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 1e-6) up.pop(); up.push(q); });
-    const hullSet = new Set(lo.slice(0, -1).concat(up.slice(0, -1)));
-    const edge = (q) => { const H = [...hullSet]; return H.some((a) => H.some((b) => a !== b && Math.abs(cr(a, b, q)) < 1e-3 * Math.hypot(b.e - a.e, b.n - a.n) && (q.e - a.e) * (q.e - b.e) + (q.n - a.n) * (q.n - b.n) <= 0)); };
+    const H = lo.slice(0, -1).concat(up.slice(0, -1)), hullSet = new Set(H);
+    // taškas ant apvalkalo kraštinės (tarp gretimų viršūnių) – ribos taškas
+    const edge = (q) => H.some((a, i) => { const b = H[(i + 1) % H.length]; return Math.abs(cr(a, b, q)) < 1e-3 * Math.hypot(b.e - a.e, b.n - a.n) && (q.e - a.e) * (q.e - b.e) + (q.n - a.n) * (q.n - b.n) <= 0; });
     const bnd = rows.filter((r) => hullSet.has(r) || r.z == null || edge(r));
     const ring = bnd.length >= 3 ? bnd : rows;
     const L = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '6', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];

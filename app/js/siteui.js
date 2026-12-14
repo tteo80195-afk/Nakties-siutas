@@ -528,7 +528,41 @@
       const ok = N.roofWinAllowed(p, d.kind) && onRoof(p, g.x, g.y);
       over += rwSvg(p, g, 'ghost' + (ok ? '' : ' bad'), s, '');
     }
+    if (ext && pl.li === 0) { try { over += distLines(p, s); } catch (e) { /* atstumai – tik pagalbiniai */ } }
     return { under, over };
+  }
+  /* Atstumai nuo namo iki sklypo ribų (SCN-02): iš namo kontūro kraštinių vidurio statmenai iki artimiausios ribos
+     kiekviena kryptimi (Š, P, R, V); raudona – arčiau nei norma (3 m be kaimyno sutikimo). */
+  function distLines(p, s) {
+    const poly = N.sitePolygon(p);
+    const hp = []; p.levels.forEach((l) => N.levelPolys(p, l.idx).forEach((q) => hp.push(...q)));
+    if (!poly || poly.length < 3 || !hp.length) return '';
+    const e = ((p.settings && p.settings.extWall) || 40) / 2, b = G.bbox(hp);
+    const H = { x0: b.x0 - e, x1: b.x1 + e, y0: b.y0 - e, y1: b.y1 + e };
+    const hit = (o, d) => { // spindulys nuo o kryptimi d – artimiausias sklypo kraštinės susikirtimas
+      let best = null;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], c = poly[(i + 1) % poly.length], ex = c[0] - a[0], ey = c[1] - a[1];
+        const den = d[0] * ey - d[1] * ex; if (Math.abs(den) < 1e-9) continue;
+        const t = ((a[0] - o[0]) * ey - (a[1] - o[1]) * ex) / den, u = ((a[0] - o[0]) * d[1] - (a[1] - o[1]) * d[0]) / den;
+        if (t > 0 && u >= 0 && u <= 1 && (!best || t < best)) best = t;
+      }
+      return best;
+    };
+    const cx = (H.x0 + H.x1) / 2, cy = (H.y0 + H.y1) / 2;
+    const rays = [[[cx, H.y0], [0, -1]], [[cx, H.y1], [0, 1]], [[H.x0, cy], [-1, 0]], [[H.x1, cy], [1, 0]]];
+    const need = 300, fs = (11 / s).toFixed(1), tk = 4 / s;
+    let h = '';
+    rays.forEach(([o, d]) => {
+      if (!G.inPoly(o, poly)) return;
+      const t = hit(o, d); if (t == null || t < 20) return;
+      const q = [o[0] + d[0] * t, o[1] + d[1] * t], bad = t < need - 0.5, col = bad ? '#d62828' : '#5d8a42';
+      const m = [(o[0] + q[0]) / 2, (o[1] + q[1]) / 2], hz = d[1] === 0;
+      h += `<g class="sdist" pointer-events="none"><line x1="${o[0]}" y1="${o[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="1.2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`
+        + [o, q].map((v) => `<line x1="${v[0] - (hz ? 0 : tk)}" y1="${v[1] - (hz ? tk : 0)}" x2="${v[0] + (hz ? 0 : tk)}" y2="${v[1] + (hz ? tk : 0)}" stroke="${col}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`).join('')
+        + `<text x="${m[0] + (hz ? 0 : 6 / s)}" y="${m[1] - (hz ? 5 / s : 0)}" text-anchor="${hz ? 'middle' : 'start'}" dominant-baseline="${hz ? 'auto' : 'middle'}" fill="${col}" style="font-size:${fs}px;paint-order:stroke;stroke:#fff;stroke-width:${(3 / s).toFixed(1)}px">${(t / 100).toFixed(1).replace('.', ',')} m</text></g>`;
+    });
+    return h;
   }
   wrap(P2, 'render', function (orig) {
     orig.call(this);
