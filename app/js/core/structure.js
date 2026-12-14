@@ -327,6 +327,12 @@
     return { a: R(r.A), b: R(r.B), clear: r.span };
   }
   const pickSec = (mat, span) => BEAMS().filter((x) => x.mat === mat).sort((x, y) => x.maxSpanCm - y.maxSpanCm).find((x) => x.maxSpanCm >= span);
+  /** TK-602: sijų lentelės krovinio plotis (beam.note – „krovinio plotis ≤ 5 m“); platesniam – reikalingas tarpatramis × √(b / 5)
+   *  (stiprumas ∝ qL², įlinkis ∝ qL³ – kvadratinė šaknis apima abu). */
+  const BW0 = () => (RU().beam || {}).loadWidthM || 5;
+  const tribK = (m) => Math.max(1, Math.sqrt((m || 0) / BW0()));
+  /** TK-601: kolona tame aukšte ir taške jau yra (≤ 5 cm) – žemesnio aukšto kolona tęsiasi po aukštesnio aukšto sija, antra nededama. */
+  const colAt = (p, l, xy, extra) => allCols(p).concat(extra || []).some((c) => c.level === l && Math.hypot(c.x - xy[0], c.y - xy[1]) <= 5);
   /** Kiek sijų reikia, kad laukas būtų ≤ ribos, ir jų padėtys tarpatramio atkarpoje. */
   function beamPositions(r, lim, bw) {
     let n = 1;
@@ -362,22 +368,24 @@
       const c2 = best ? best.cw : Math.round(c / 5) * 5;
       return [q[0] + e[0] * (c2 - c), q[1] + e[1] * (c2 - c)];
     };
-    for (const q0 of beamPositions(r, b.row.maxSpanCm, 20)) {
+    const pos = beamPositions(r, b.row.maxSpanCm, 20);
+    const trib = G.dist(r.A, r.B) / (pos.length + 1) / 100, kb = tribK(trib); // TK-602: krovinio plotis tarp gretimų atramų ašių, m
+    for (const q0 of pos) {
       const q = snap(q0);
       const ln = beamLine(p, b.li, q, ax);
       if (!ln || ln.clear < 50) return null;
       if (!withCols) {
-        const sec = pickSec('steel', ln.clear);
+        const sec = pickSec('steel', ln.clear * kb);
         if (!sec) return null;
-        beams.push({ id: nid('s'), kind: 'beam', level: b.li, a: ln.a, b: ln.b, mat: sec.mat, product: sec.id, slab: b.kind, clear: Math.round(ln.clear) });
+        beams.push({ id: nid('s'), kind: 'beam', level: b.li, a: ln.a, b: ln.b, mat: sec.mat, product: sec.id, slab: b.kind, clear: Math.round(ln.clear), trib: +trib.toFixed(2) });
       } else {
         const ref = pickSec('steel', 450) || BEAMS()[0];
         const n = Math.max(1, Math.ceil(ln.clear / ref.maxSpanCm) - 1);
         const cw = (colRow({ product: 'SHS100' }).bMm || 100) / 10;
-        const sec = pickSec('steel', (ln.clear - n * cw) / (n + 1));
+        const sec = pickSec('steel', ((ln.clear - n * cw) / (n + 1)) * kb);
         if (!sec) return null;
         const id = nid('s');
-        beams.push({ id, kind: 'beam', level: b.li, a: ln.a, b: ln.b, mat: sec.mat, product: sec.id, slab: b.kind, clear: Math.round(ln.clear), cols: n });
+        beams.push({ id, kind: 'beam', level: b.li, a: ln.a, b: ln.b, mat: sec.mat, product: sec.id, slab: b.kind, clear: Math.round(ln.clear), cols: n, trib: +trib.toFixed(2) });
         const u = unit(ln.a, ln.b), L = G.dist(ln.a, ln.b), off = (L - ln.clear) / 2;
         for (let k = 1; k <= n; k++) {
           const s = off + (ln.clear * k) / (n + 1), xy = [Math.round(ln.a[0] + u[0] * s), Math.round(ln.a[1] + u[1] * s)];
@@ -386,6 +394,7 @@
           lv.filter((l) => l < b.li).forEach((l) => {
             if (!N.levelPolys(p, l).some((pp) => G.inPoly(xy, pp))) return;
             if (N.bearingWalls(p, l).some((w) => G.proj(w.a, w.b, xy).d <= (w.t || 20) / 2 + 5)) return;
+            if (colAt(p, l, xy, cols)) return; // TK-601: kolona jau yra (žemesnio aukšto sijos kolona) – tęsiasi ta pati
             cols.push({ id: nid('k'), kind: 'column', level: l, x: xy[0], y: xy[1], product: 'SHS100', under: id });
           });
         }
@@ -488,7 +497,7 @@
         for (let k = 1; k <= n; k++) {
           const s = off + (r.span * k) / (n + 1), xy = [Math.round(A[0] + ub[0] * s), Math.round(A[1] + ub[1] * s)];
           sup.push({ id: nid('k'), kind: 'column', level: below, x: xy[0], y: xy[1], product: 'SHS100', beam: id });
-          lv.filter((l) => l < below).forEach((l) => { if (N.levelPolys(p, l).some((pp) => G.inPoly(xy, pp)) && !N.bearingWalls(p, l).some((w) => G.proj(w.a, w.b, xy).d <= (w.t || 20) / 2 + 5)) sup.push({ id: nid('k'), kind: 'column', level: l, x: xy[0], y: xy[1], product: 'SHS100', under: id }); });
+          lv.filter((l) => l < below).forEach((l) => { if (N.levelPolys(p, l).some((pp) => G.inPoly(xy, pp)) && !N.bearingWalls(p, l).some((w) => G.proj(w.a, w.b, xy).d <= (w.t || 20) / 2 + 5) && !colAt(p, l, xy, sup)) sup.push({ id: nid('k'), kind: 'column', level: l, x: xy[0], y: xy[1], product: 'SHS100', under: id }); });
         }
       }
       return sup;
@@ -537,7 +546,7 @@
   function beamFindings(p) {
     return allBeams(p).map((b) => {
       const R = beamRow(b), nc = allCols(p).filter((c) => c.beam === b.id).length, span = (b.clear || G.dist(b.a, b.b)) / (nc + 1);
-      const need = b.slab === 'wall' ? span * 1.15 : span;
+      const need = (b.slab === 'wall' ? span * 1.15 : span) * tribK(b.trib); // TK-602: krovinio plotis > 5 m
       if (!R.maxSpanCm || need <= R.maxSpanCm + 0.5) return null;
       const n = allBeams(p).indexOf(b) + 1;
       return { severity: 'įspėjimas', code: 'str-beam', str: true, level: b.level, roomId: null,
