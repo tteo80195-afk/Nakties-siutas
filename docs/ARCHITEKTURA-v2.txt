@@ -1,0 +1,690 @@
+
+# ARCHITEKTURA-v2
+ · 
+## Tikslas ir apimtis
+v2 tikslas: vienas projekto modelis (project.json schema 2), iš kurio vienas išvedimo konvejeris (N.Core.derive) gauna kiekius, kainą, normas, 3D ir brėžinius. Migruojama 9 etapais per adapterį v1→v2, kad visi ~84 testų rinkiniai liktų žali.
+Dokumentas skirtas Claude Code sesijai, kuri rašo kodą šakoje naktis-cedreo. Architektas kodo nekeičia: šis dokumentas yra sutartis, o skiltyje „Architektūros peržiūra“ tikrinama, ar jos laikomasi.
+Išeities taškas: commit ce12585 (2026-12-14 07:54 UTC, check.sh 53/53 žalia).
+Konkurentai: Cedreo (išorė, stogai, pjūviai, sklypas), HomeByMe (interjeras, produktų konfigūratorius, virtuvės, AR), Homestyler (katalogas, renderiai, AI).
+Prioritetas per 5 val.: etapai E0–E3 (apsauginis tinklas, viena kaina, vienas plotas, schema v2 su stabiliomis sienomis). Kiti etapai suprojektuoti, kad nebūtų perdarinėjama.
+## a) Dabartinė architektūra ir silpnos vietos
+Visos trys žinomos klaidos turi tą pačią šaknį: kaina, plotas ir konstrukcinis vaidmuo nėra modelio objektų savybės, todėl kiekvienas modulis juos perskaičiuoja savaip.
+### Kaip veikia dabar
+Sluoksnis | 
+Kas yra | 
+Problema | 
+Kodas | 
+~119 000 eil., 80 failų app/js, 80 <script> žymių eilės tvarka, viskas globaliame window.N | 
+Nėra modulių ribų; funkcijas perrašo vėliau įkeltas failas | 
+Projekto JSON (v1) | 
+rooms (poligonai sienų ašimis), walls (tik rankinės ir tvoros), openings (x, y), items (cat + x, y), vienas roof, globalus exterior, site {w, d, fence, ground} | 
+Sienos, perdangos ir sluoksniai nesaugomi | 
+Sienos | 
+N.levelGeom (model.js) kaskart išveda iš kambarių kraštinių; storis = settings.extWall 40 / intWall 12; id = indeksas (d0_5) | 
+Id keičiasi po kiekvieno pakeitimo, savybių priskirti neįmanoma | 
+Sąmata | 
+N.estimate (estimate.js:75–560) – viena ~490 eil. funkcija: geometrija, kiekiai, prielaidos ir kainos kartu; kviečiama ~40 vietų, dažnai su pilnu projekto klonu (stiliai, normos, generatorius) | 
+Kiekių negalima pakartotinai naudoti; kainos skirtumas = du pilni perskaičiavimai | 
+Kainų šaltiniai | 
+N.PRICES (ranka, src:'est'), SHEET_PRICES (lentelė rev 42), KAT_DATA (katalogas rev 9), N.MAT[].price × mult, N.ITEMS[].price × mult, N.katWindow | 
+6 vietos, 3 skirtingi sujungimo keliai | 
+3D | 
+view3d.js = cat parts3d/*.js (9 543 eil.), naudoja tą patį N.levelGeom | 
+Gerai: geometrija bendra; blogai: medžiagos priskiriamos pagal globalius exterior laukus | 
+Testai | 
+84 failai tests/, Playwright; daug jų tikrina UI tekstą reguliariosiomis išraiškomis | 
+check.sh nėra repozitorijoje, package.json neturi test skripto | 
+### Kodėl atsiranda 3 skirtingos kainos
+Tam pačiam daiktui kainą skaičiuoja trys skirtingi keliai:
+Katalogo kortelė – catalog-ui.js:13 itemPrice = unitPrice(it.price, it.mult): be dydžio daugiklio (N.itemSize), be perM/perM2, be stalviršio.
+Virtuvės suvestinė – kitchen.js summary(): su perM ir itemMult, bet be stalviršio medžiagos eilutės ir su atsarginiu keliu (pr.m + pr.d).
+Sąmata – N.estimate (estimate.js:459–490): perM, perM2, itemMult, stalviršis, inžinerijos dublių išimtys.
+Papildomai N.itemMult apibrėžtas tris kartus (kat-import.js:274, catalog-plus.js:409, kitchen.js:99). Laimi paskutinis įkeltas, todėl rezultatas priklauso nuo <script> tvarkos. Šaknis: nėra vienos funkcijos „elemento kiekiai × kainynas“.
+### Kodėl atsiranda 2 skirtingi plotai
+Plotas pagal ašis: estimate.js grossArea = kambarių poligonų plotas (sienų ašimis); KPI „144 m² bendras plotas“ (app.js:891).
+STR bendrasis plotas: N.Norms.areas → 128,8 m².
+Senoji N.roomNetArea (kampus atima dukart, −0,2…0,7 %) vis dar kviečiama ~30 vietų: app.js, export.js, ifc.js, drawings.js, pdf-client.js, estimate.js, norms.js.
+Šaknis: kambario poligonas saugomas ašimis, o grynasis kontūras nėra išvestas vieną kartą – kiekvienas modulis pats atima sienų storius. Testas plotai-vienodi.js tikrina simptomą (tekstą PDF), ne šaltinį.
+### Kodėl perdanga be atramų
+Perdanga nėra objektas: yra tik level.slab storis, kontūras = viršutinio aukšto kambariai, atramų modelyje nėra.
+Išvestinės vidinės sienos visada gauna intWall = 12 cm, o N.isBearingWall reikalauja ≥ 15 cm. Todėl nė viena išvestinė vidinė siena niekada nėra laikanti.
+Rezultatas (docs/reports/konstrukcijos.md): 12 šablonų su 8,2–10,6 m tarpatramiais (riba 7,2 m), 4 šablonuose viršutinio aukšto išorinė siena stovi ant perdangos (iki 10 m).
+structcheck.js tik perspėja po fakto; generatorius ir šablonai taisyklės nežino.
+Šaknis: konstrukciniam vaidmeniui nėra kur būti įrašytam, nes išvestinės sienos neturi stabilios tapatybės.
+### Kitos rizikos
+Vienas stogas visam namui: garažo tūris lieka be stogo (SCN-01).
+exterior globalus: fasadas, konstrukcija, šiltinimas vienam namui; sienų sluoksniai išvedami iš kelių laukų, o ne saugomi.
+Aplinka: tik site stačiakampis, tvora ir lauko baldai; dangų, augalų, terasų kiekių nėra.
+Testai nepasiekiami vienu paleidimu iš švarios kopijos (check.sh neversijuojamas).
+## b) Vienas duomenų modelis
+Projekto JSON saugo tik autoriaus sprendimus; visa kita (sienos su storiais, grynieji plotai, kiekiai, kaina, normos, 3D, brėžiniai) išvedama grynomis funkcijomis per N.Core.derive(project) su kešu pagal _rev.
+### Principai
+Viena tiesa: joks UI modulis neskaičiuoja ploto, kiekio ar kainos pats. Jis skaito D = N.Core.derive(p).
+Stabilūs id visur. Siena gauna raktą pagal kambarių porą, ne pagal indeksą.
+Sluoksniai, produktai ir medžiagos saugomi bibliotekose (data/assemblies, data/products, data/materials); projektas laiko tik nuorodas ir konfigūraciją.
+Vienetai lieka centimetrai (kaip v1); sluoksnių storiai – milimetrai, nes mazgai 1:10 ir U skaičiavimas jau dirba mm.
+Kiekvienas išvestas kiekis turi pagrindimą basis (GRK-13 formatas lieka).
+### Failai
+Failas | 
+Paskirtis | 
+Kas jame | 
+app/js/core/schema.js | 
+Schema 2, N.Core.validate(p) | 
+Laukų aprašai, numatytosios reikšmės | 
+app/js/core/migrate.js | 
+v1 → v2 | 
+N.Core.migrate(p); idempotentiška; v2 → v1 „vaizdas“ senam kodui | 
+app/js/core/walls.js | 
+Sienų grafas | 
+Stabilūs raktai, wallProps sujungimas, storis iš sluoksnių | 
+app/js/core/areas.js | 
+Plotai | 
+Vienintelė netPolygon, netArea, STR lentelė (perkeliama iš norms.js) | 
+app/js/core/structure.js | 
+Perdangos ir atramos | 
+Tarpatramiai, atramos, auto-pasiūlymai | 
+app/js/core/takeoff.js | 
+Kiekiai | 
+Elemento kiekiai → eilutės {code, qty, unit, basis} | 
+app/js/core/pricebook.js | 
+Kainynas | 
+PRICES + SHEET + KAT → vienas žodynas | 
+app/js/core/products.js | 
+Parametriniai produktai | 
+Šeimos, konfigūracijos sprendimas (c dalis) | 
+app/js/core/rules.js | 
+Taisyklės | 
+JSON taisyklių vertintojas (c dalis) | 
+app/js/core/materials.js | 
+Medžiagos | 
+PBR, mastelis, paletės (d dalis) | 
+app/js/core/site.js | 
+Aplinka | 
+Aplinkos objektai ir jų kiekiai (e dalis) | 
+app/js/core/derive.js | 
+Konvejeris | 
+Sujungia viskas į D | 
+Moduliai lieka IIFE skriptais su N.Core vardu (be bundlerio), įkeliami prieš model.js.
+### Projektas (schema 2)
+### Kambarys
+Kambarys lieka braižymo įvestimi (poligonas sienų ašimis). Grynasis kontūras ir plotas – tik išvesti.
+Išvesta: D.rooms[id] = { netPts, netArea, perimeterNet, volume, heated, strCategory }. netArea skaičiuoja tik core/areas.js.
+### Siena ir sluoksniai
+Sienos rakštas: w:<kambarysA>|<kambarysB arba ext>:<n>, kur kambarių id surikiuoti, o n – eilės numeris, jei pora turi kelias atkarpas. Pakeitus geometriją, raktas išlieka, kol tie patys kambariai ribojasi.
+Sluoksnių rinkinys (biblioteka data/assemblies/*.json):
+Išvesta: storis = Σ t (525 mm), U = iš lambda, brėžinio užpildai, 3D vidaus ir išorės paviršiai, kiekiai m² ir m³ kiekvienam sluoksniui. settings.extWall ir insWall laukai tampa tik migracijos šaltiniu.
+### Anga
+Anga pririnama prie sienos rakto ir atstumo nuo sienos pradžios. x, y lieka išvesti senam kodui.
+### Perdanga
+Perdanga tampa objektu su tipu ir išvestomis atramomis. Atramos nesaugomos – jas kaskart randa core/structure.js.
+Išvesta: D.slabs[id] = { outline, supports: [wallKey…], spans: [{ from, to, len }], maxSpan, ok, suggestions: [{ wall, action: "makeBearing" }] }.
+### Papildomos atramos (sijos, kolonos)
+Kai laikanti siena negalima (savininko sprendimas: šablonų pertvaros nekeičiamos), perdangą remia sija arba kolona. Jos saugomos absoliučiomis koordinatėmis, ne sienos id, todėl nedingsta pakeitus planą.
+core/structure.js atramų sąrašą sudaro iš laikančių sienų ir supports; sija ir kolona turi savo kiekius (m, vnt, pamato padas po kolona) ir rodomos 3D, pjūviuose bei sąmatoje.
+### Stogai
+roofs – masyvas: kiekvienas stogas dengia savo tūrį (namas, garažas, terasa).
+### Baldas ir produktas
+Baldas = produkto šeimos egzempliorius su konfigūracija. Kaina, matmenys, 3D ir KAT eilutė išvedami iš šeimos ir konfigūracijos.
+Išvesta: D.items[id] = { sku: "KAT-SVE-004", dims: { w: 209, d: 83, h: 82 }, room: "r-liv", lines: [{ code: "KAT-SVE-004", qty: 1, unit: "vnt" }] }.
+### Aplinkos objektas
+### Išvesties objektas D
+D.areas turi visus keturis plotus su skirtingais pavadinimais. UI rodo axis tik su užrašu „plotas pagal sienų ašis“, niekada kaip „bendrasis“.
+Kiekiai (takeoff) yra vienintelis kiekių šaltinis: sąmata, katalogo kortelė, virtuvė, stiliaus pokytis ir A++ skaičiuoja iš jų, todėl negali rodyti skirtingų skaičių.
+## c) Variantų ir taisyklių variklis
+Kiekvienas pasirenkamas daiktas (baldas, virtuvės modulis, spinta, langas, durys, stogo danga, aplinkos objektas) tampa produkto šeima su parametrais. Viena funkcija N.Core.resolve(family, config) grąžina matmenis, medžiagas, KAT eilutę, kiekius ir kainą, o taisyklės tikrinamos toje pačioje vietoje. Taip katalogo kortelė, virtuvės suvestinė, sąmata ir stiliaus pokytis visada rodo tą patį skaičių.
+### Produkto šeima
+Biblioteka data/products/<grupė>.json. Dabartiniai N.ITEMS, N.MAT, KAT_DATA ir catalog-variants.js sugeneruojami į šeimas įrankiu tools/products-gen.js (vienkartinis perkėlimas, paskui lentelė → JSON).
+resolve rezultatas:
+### Modulinės virtuvės ir spintos: linija (run)
+Virtuvė ir spinta yra linija palei sieną, ne atskirų baldų krūva. Linija pririnama prie sienos rakto, o moduliai užpildo jos ilgį.
+Sprendiklis (core/runs.js): užpildo ilgį standartiniais plotių dydžiais (dinaminis programavimas pagal plotių sąrašą, likutis ≤ 5 cm → užpildas), stato prietaisus pagal taisykles, išveda stalviršį, cokolį, galines plokštes ir elektros / vandens taškus inžinerijai. kitchen.js UI lieka, bet savo kainos neskaičiuoja.
+### Langai, durys, stogai
+Šeima | 
+Parametrai | 
+Kam naudojama išvestis | 
+WIN-PVC, WIN-ALU, WIN-WOOD | 
+plotis, aukštis (žingsnis 5 cm), padalijimas, varstymas, stiklo paketas (Uw), spalva išorėje ir viduje, palėgė | 
+kaina (KAT langas), A++ (Uw, g), šviesa 1:8, 3D, angų žiniaraštis | 
+DOOR-INT, DOOR-EXT | 
+plotis, varčios pusė, apdaila, EI klasė | 
+kaina, evakuacija, gaisrinė sauga | 
+ROOF-* dangos | 
+medžiaga, spalva, profilis | 
+kaina, 3D, pjūviai, nuolydžio riba | 
+SKYLIGHT | 
+dydis S/M/L, nuolydžio ribos | 
+kaina, šviesa, 3D | 
+### Taisyklės
+Taisyklė yra JSON duomenys, ne kodas. Vertintojas (core/rules.js) supranta mažą išraiškų kalbą (JSON Logic stiliaus, be eval) ir veikia trimis lygiais: produkto konfigūracijoje, elemento kontekste (siena, kambarys, linija) ir visame projekte.<
+Taisyklių rūšys:
+requires / excludes – suderinamumas (EPS netinka ventiliuojamam fasadui – jau yra insulOf; stoglangis tik nuolydžiui ribose).
+range – parametrų ribos (lango plotis ≤ sienos ilgis − 2 × sąramos atrama).
+structural – perdangos tarpatramis ≤ riba pagal tipą (data/rules/structure), viršutinė laikanti siena turi atramą.
+norm – dabartinės 27 STR taisyklės iš norms.js perkeliamos į tą patį formatą palaipsniui.
+Lygiai: block (konfigūratorius neleidžia pasirinkti), warn (leidžia, rodo su „Pataisyti“), auto (pataiso pats ir įrašo į pakeitimų žurnalą).
+### Kaina realiu laiku
+Kiekvieno elemento kiekiai kešuojami pagal elemento _rev. Pakeitus vieną baldą, perskaičiuojamas tik jis; viso namo suma = Σ elemento eilučių.
+Stiliaus, normos ar generatoriaus kainos pokytis = skirtumas tik pakeistų elementų eilučių, be pilno projekto klono.
+Tiksliniai laikai (200 m² namas, vidutinis kompiuteris): vieno produkto resolve ≤ 2 ms; vieno elemento pakeitimas iki atnaujintos sumos ≤ 16 ms; pilnas derive ≤ 150 ms; 15 stiliaus pokytių ≤ 100 ms.
+N.estimate(p) lieka kaip plonas apvalkalas: return N.Core.derive(p).cost senuoju formatu, kol visi kvietimai perkelti.
+## d) Medžiagų sistema
+Viena medžiaga = vienas įrašas, kuriame yra ir tai, kaip ji atrodo (PBR, tikras mastelis), ir tai, ką ji reiškia statybai (kainos kodas, λ, tankis, degumo klasė). Tas pats įrašas naudojamas 3D, renderyje, brėžinio užpilde, sąmatoje ir U skaičiavime.
+### Dabar
+N.MAT (catalog.js:41) – spalva, tex raktas (wood, tile, herring…), kainos kodas ir daugiklis.
+PBR: parts3d/a-pbr.js procedūrinės tekstūros + a-scan.js skenuotos ambientCG (10 rinkinių 1K), mastelis jau įrašomas userData.worldMM.
+λ ir šiltinimo tipai atskirai N.INSUL_TYPES (estimate.js:18). Ryšys tarp vizualinės ir statybinės medžiagos – tik per kodą.
+### Medžiagos schema (data/materials/*.json)
+realSize (mm) – kiek realaus pasaulio uždengia vienas tekstūros pakartojimas; UV skaičiuojami iš pasaulio koordinačių, todėl plytelė 60×60 visur yra 60×60.
+pattern – parametrinis raštas (lentos, plytelės su siūle, eglutė, mūras); plytelių dydis ir siūlė ateina iš produkto konfigūracijos, ne iš tekstūros.
+tint – viena skenuota tekstūra daugeliui spalvų (kaip dabar scanTinted), todėl 146 dažų nereikia 146 tekstūrų.
+lod – peržiūrai 1K, renderiui 2K; trūkstama tekstūra → procedūrinė (dabartinė a-pbr.js), kad niekada nebūtų tuščio paviršiaus.
+source.license privalomas; leidžiamos tik CC0, MIT, Zlib (CLAUDE.md).
+### Lizdai (slots)
+Medžiaga priskiriama lizdui, ne objektui. Lizdai: wall.in, wall.out, floor, ceiling, facade, plinth, roof.cover, frame.in, frame.out, front, carcass, top, fabric, paving, deck. Produktų šeimos (c dalis) aprašo, kokius lizdus turi, o paletės užpildo lizdus pagal vaidmenį.
+### Paletės
+Išorės paletė turi vaidmenis facade.main, facade.accent, plinth, roof.cover, frame.out, paving, fence. Dabartiniai 15 stilių ir 8 stiliaus paketai (data/styles, style-packs.js) migruojami į paletes; paletė + baldų rinkinys = stiliaus paketas.
+### Ką tai duoda prieš konkurentus
+HomeByMe produkto konfigūratoriui (spalva, apdaila, dydis) atitinka params + slots + paletės, bet mūsų pasirinkimas iškart keičia sąmatą ir U.
+Homestyler renderiams reikia tikro mastelio ir PBR – tai realSize + lod.render.
+Brėžiniai ir pjūviai gauna užpildą (hatch) iš tos pačios medžiagos, todėl sluoksnis pjūvyje, 3D ir sąmatoje sutampa.
+## e) Aplinkos modulis
+Aplinka tampa tokiu pat modeliu kaip namas: kiekvienas objektas turi geometriją (taškas, linija arba poligonas), produktą su konfigūracija ir išvestus kiekius su kainomis sąmatos etape landscape. Cedreo ir Homestyler aplinką rodo kaip dekoraciją; mūsų pranašumas – kiekiai, kaina ir normų patikra.
+### Objektų rūšys ir kiekiai
+Rūšis (kind) | 
+Geometrija | 
+Konfigūracija | 
+Išvesti kiekiai | 
+plant | 
+taškas | 
+rūšis, aukštis sodinant, laja | 
+vnt; sodinimo duobė m³; mulčias m² | 
+hedge | 
+linija | 
+rūšis, tankis vnt/m, aukštis | 
+m; vnt = ilgis × tankis | 
+lawn | 
+poligonas | 
+sėjama / ritininė | 
+m²; derlingas gruntas m³ (storis × plotas) | 
+bed (gėlynas) | 
+poligonas | 
+augalų tankis vnt/m², mulčias | 
+m²; augalai vnt; bortelis m | 
+paving (takai, aikštelės, įvažiavimas) | 
+poligonas | 
+danga, spalva, pagrindo tipas (pėsčiųjų / automobilių) | 
+danga m²; kaška m³; smėlis m³; iškasa m³; bortai m = perimetras | 
+deck (terasa) | 
+poligonas | 
+lentos, sijų žingsnis, aukštis | 
+lentos m²; sijos m; atramos vnt | 
+fence | 
+linija | 
+šeima, aukštis, stulpų žingsnis, vartai ir varteliai | 
+m; stulpai = ⌈L / žingsnis⌉ + 1; vartai vnt | 
+wall (atraminė sienutė) | 
+linija | 
+aukštis, medžiaga | 
+m; m²; pamatas m | 
+pool | 
+poligonas | 
+gylis, tipas (betoninis / kompozitinis), šildymas | 
+iškasa m³; vonia m²; kraštas m; įranga kompl. | 
+light | 
+taškas | 
+tipas (stulpelis, sieninis, įleidžiamas), galia W, IP | 
+vnt; kabelis m (tranšėja iki namo); W iš viso | 
+furniture | 
+taškas | 
+lauko baldai, kepsninė, kubilas (dabartiniai outdoor baldai) | 
+vnt | 
+### Pavyzdys
+Išvesta: D.site["s-fence-n"] = { len: 30.0, posts: 14, gates: 1, lines: [{ code: "APL-TVR-01", qty: 26.0, unit: "m" }, { code: "APL-VRT-02", qty: 1, unit: "vnt" }] } (vartų ruožas iš ilgio atimamas).
+### Ryšiai su kitais moduliais
+Reljefas (terrain.js): dangos ir terasos gauna aukščius iš reljefo; iškasos ir užpylimo kiekiai sumuojami su žemės darbais.
+Inžineriniai tinklai (engineering.js): lauko šviestuvų kabelis ir baseino įranga naudoja tranšėjų maršrutų algoritmą.
+Sklypo riba (NTR, ntr.js): site.boundary = LKS-94 taškai; tvora gali būti sugeneruota iš ribos vienu paspaudimu.
+Saulė (sunhours.js): augalų ir terasų vietoms rodomos saulės valandos.
+Taisyklės: atstumas nuo medžio iki pamato, baseino aptvėrimas, lauko šviestuvų IP klasė – visos su žyma „prielaida – tikslinama“, kol nepatikrintas šaltinis.
+3D: kiekviena rūšis turi generatorių (parts3d/i-site.js); augalams – 3 detalumo lygiai (peržiūra, renderis, sezonas).
+Brėžiniai: sklypo sutvarkymo planas (PP paketas) piešiamas iš tų pačių objektų su sutartiniais ženklais ir kiekių lentele.
+### Kainos kodai
+Nauja grupė APL-* kainų lentelėje (augalai, dangos, tvoros, terasos, baseinai, lauko apšvietimas). Kol kainų pokalbis neužpildė, eilutės žymimos src: "est" ir rodomos su neapibrėžtumo intervalu (GRK-06 mechanizmas).
+## f) Migracijos planas
+Pirma daroma E0 (apsauginis tinklas), tada E1 (viena kaina) ir E2 (vienas plotas) – jos taiso matomas klaidas ir nereikalauja naujos schemos. E3 (schema v2 su stabiliomis sienomis) atrakina E5 (perdangos) ir E6 (produktai). Per 5 valandas realu: E0–E3, E4 pradžia.
+### Bendros taisyklės Code sesijai
+Kiekvienas etapas – atskiri commit'ai su prefiksu V2-E<n>:; etapas baigtas tik kai tests/check.sh EXIT 0 ir auksiniai momentiniai vaizdai sutampa.
+Migracija papildanti: v2 laukai pridedami šalia v1 laukų, senas kodas toliau veikia. v1 laukai šalinami tik E4 pabaigoje.
+Joks naujas UI kodas nebeskaičiuoja ploto, kiekio ar kainos – tik skaito N.Core.derive(p).
+Kiekvienas tyčinis sąmatos ar ploto pokyčio įrašas – docs/golden-changes.md: šablonas, buvo, tapo, priežastis.
+Nauji failai įtraukiami į app/index.html prieš model.js; po parts3d/ pakeitimų perkurti view3d.js (CLAUDE.md).
+### E0. Apsauginis tinklas (~30 min)
+Failai: tests/check.sh (įtraukti į git), package.json → "test": "bash tests/check.sh", tests/golden.js, tests/golden/<šablonas>.json (29 failai).
+Auksinis vaizdas kiekvienam šablonui: estimate().total, sumos pagal etapus, eilučių {id, qty} sąrašas (2 ženklai po kablelio), N.Norms.areas (naud, bendr), kiekvieno kambario grynasis plotas, energinė klasė, N.Struct.check radinių kodai.
+Priėmimo kriterijai: npm test iš švarios kopijos EXIT 0; node tests/golden.js --check antrą kartą duoda 0 skirtumų; 29/29 šablonų įrašyti.
+### E1. Vienas kainynas ir viena daikto kaina (~60 min)
+Failai: app/js/core/pricebook.js (N.Core.PriceBook.get(code): PRICES → SHEET → KAT, su src), app/js/core/takeoff-items.js (baldų šaka iš estimate.js:459–490 → N.Core.itemLines(p, it)), N.Core.itemQuote(p, it) = Σ eilučių.
+Pakeitimai: estimate.js baldų šaka kviečia itemLines; catalog-ui.js:13 ir kitchen.js summary() kviečia itemQuote; N.itemMult paliekamas vienas (catalog-plus.js), kiti du apibrėžimai ištrinami arba pervadinami.
+Priėmimo kriterijai: naujas tests/viena-kaina.js – kiekvienam katalogo baldui × kiekvienam dydžiui × su stalviršiu ir be: kortelė = virtuvės eilutė = Σ sąmatos eilučių su to baldo b.el (±0,01 T); grep -c "N.itemMult =" = 1; auksiniai vaizdai nepasikeitę (sąmata yra etalonas).
+### E2. Vienas plotas (~45 min)
+Failai: app/js/core/areas.js – netPolygon(p, room) (kontūras pašlijamas per pusę sienos storio iš levelGeom), netArea, areas(p) → {naud, bendr, axis, build}.
+Pakeitimai: N.Norms.areas, N.areaTable, N.roomNetArea tampa plonais apvalkalais į core/areas.js; ~30 kvietimų (app.js, export.js, ifc.js, drawings.js, pdf-client.js, estimate.js) perjungiami; KPI „bendras plotas“ pervadinamas į „plotas pagal sienų ašis“.
+Priėmimo kriterijai: grep roomNetAreaRaw – tik core/areas.js; plotai-vienodi.js 12/12; naujas vieneto testas – kiekvieno kambario netArea = areaTable eilutė visuose 29 šablonuose; auksinių vaizdų pokyčiai ≤ 0,7 % ir įrašyti į golden-changes.md.
+### E3. Schema v2 ir stabilios sienos (~90 min)
+Failai: app/js/core/schema.js, app/js/core/migrate.js, app/js/core/walls.js, data/assemblies/*.json (pradiniai 6: 4 išorinės pagal N.STRUCTURES, ASM-INT-GK100, ASM-INT-SIL175).
+Pakeitimai: N.levelGeom sienai prideda key ir pritaiko wallProps (storis = Σ sluoksnių, bearing); storage.js įkeliant kviečia migrate; išsaugoma su schema: 2; numatytieji sluoksniai atkuria 40 / 12 cm, todėl kiekiai nesikeičia.
+Priėmimo kriterijai: 29/29 šablonų migruoja be klaidų; migrate(migrate(p)) = migrate(p); perkėlus kambario viršūnę 10 cm, sienų raktų aibė nepasikeičia; senas v1 projektas iš localStorage atsidaro; issaugojimas.js žalias; auksiniai vaizdai identiški.
+### E4. Kiekių ištrauka iš sąmatos
+Failai: app/js/core/takeoff/{prep,found,shell,slab,roof,openings,finishes,items,mep,site}.js, app/js/core/derive.js.
+Pakeitimai: N.estimate(p) = PriceBook × derive(p).takeoff; stiliaus, normos ir generatoriaus kainos pokytis – per elementų skirtumą, be pilno klono.
+Priėmimo kriterijai: auksiniai vaizdai identiški eilutė po eilutės; estimate.js ≤ 120 eil.; derive ≤ 150 ms (vila-220); 15 stilių pokyčiai ≤ 100 ms; v1 laukai settings.extWall, exterior.insWall skaitomi tik migrate.js.
+### E5. Perdangos ir atramos
+Failai: app/js/core/structure.js, data/assemblies/ASM-SLAB-*.json; structcheck.js skaito D.slabs.
+Pakeitimai: perdanga = objektas; atramos randamos iš laikančių sienų; šablonams taisyklė „warn“ su pasiūlymu (laikanti siena, sija arba kolona), generatoriui – „auto“.
+Priėmimo kriterijai: konstrukcijos.md 12 tarpatramių + 4 atramų radiniai šablonuose lieka kaip perspėjimai, bet kiekvienas turi veikiantį „Pataisyti“ (sija, kolona arba laikanti siena) su kainos pokyčiu; generatorius 50 atsitiktinių sėklų – 0 šių radinių; šablonų auksiniai vaizdai nepasikeitę.
+### E6. Produktai, linijos ir taisyklės
+Failai: app/js/core/products.js, app/js/core/rules.js, app/js/core/runs.js, data/products/*.json, tools/products-gen.js.
+Priėmimo kriterijai: visi 4 860 katalogo variantų išsisprendžia per resolve (≤ 2 ms kiekvienas); 5 virtuvės formos tampa linijomis su ta pačia kaina kaip prieš tai; katalogas-variantai.js, baldu-kainos.js žali; bent 10 taisyklių JSON formatu su testais.
+### E7. Medžiagos ir paletės
+Failai: app/js/core/materials.js, data/materials/*.json, data/palettes/*.json.
+Priėmimo kriterijai: kiekvienas N.MAT id turi manifestą su licencija; ren-mastelis.js žalias; plytelė 60×60 renderyje išmatuojama 60 ± 1 cm; 15 stilių ir 8 paketai veikia per paletes.
+### E8. Aplinka
+Failai: app/js/core/site.js, parts3d/i-site.js; site.fence, site.ground ir lauko baldai migruojami į site.objects.
+Priėmimo kriterijai: e2e-sklypas.js žalias; naujas testas – 30 m tvora su 2,5 m žingsniu ir vartais = 14 stulpų; 20 m² tako pagrindo tūriai pagal formulę; sklypo planas piešia visus objektus.
+### E9. Keli stogai
+Failai: roofgeo.js, parts3d/c-roof.js dirba su roofs[].
+Priėmimo kriterijai: šablonas su garažu turi stogą virš garažo (SCN-01); fasadai ir 3D sutampa 28/28 ±2 cm; stogo kiekių testai žali.
+E1 ir E2 gali eiti lygiagrečiai, bet tik po E0; E3 atrakina E4, E5 ir E9, o produktai (E6) laukia kiekių ištraukos (E4).
+## KONKURENTAI
+Keturios programos (Mes, Cedreo, HomeByMe, Homestyler) vertinamos trijose zonose po 10 kriterijų, balai 0–10. Pradinius konkurentų balus pildo tyrimo pokalbis; „Mes“ stulpelį – tik su įrodymu iš šakos naktis-cedreo.
+### Kaip vertinti
+Kiekvienas kriterijus turi tris inkarus: 0 = nėra, 5 = yra, bet su aiškiu trūkumu, 10 = geriausia žinoma rinkoje. Tarpiniai balai – tarp inkarų.
+Balas be įrodymo nerašomas. Įrodymas: ekrano nuotrauka, vaizdo įrašas, oficiali dokumentacija arba testas. Stulpelyje „Įrodymas“ – nuoroda ir žyma P (patikrinta naudojant), D (tik dokumentacija ar rinkodara) arba V (tik vidinis testas, tik „Mes“).
+Balai 9–10 tik su P žyma (kaip BAL-01 CEDREO.md).
+Konkurentai vertinami nemokama ar bandomąja versija be paskyros kūrimo; jei funkcija užrakinta mokėjimu – vertinama pagal dokumentaciją, žyma D.
+Zonos suma = 10 kriterijų suma (max 100). Bendra suma = trys zonos (max 300). Sumos skaičiuojamos tik kai užpildyti visi 4 stulpeliai.
+Laikas matuojamas tuo pačiu scenarijumi: 120 m² vieno aukšto namas, 4 kambariai, dvišlaitis stogas, 600 m² sklypas.
+### Išorė
+# | 
+Kriterijus | 
+0 / 5 / 10 | 
+Mes | 
+Cedreo | 
+HomeByMe | 
+Homestyler | 
+Įrodymas | 
+I1 | 
+Sienų konstrukcija ir sluoksniai | 
+nėra / storis be sluoksnių / sluoksniai su medžiagomis matomi 3D, pjūvyje ir kiekiuose | 
+ | 
+ | 
+ | 
+ | 
+ | 
+I2 | 
+Stogai | 
+tik plokščias / keli tipai, rankinis / automatinis su slėniais, stoglangiais, keliais tūriais | 
+ | 
+ | 
+ | 
+ | 
+ | 
+I3 | 
+Fasadai ir pjūviai | 
+nėra / automatiniai be matmenų / automatiniai su matmenimis, sluoksniais, aukščio žymomis, eksportu | 
+ | 
+ | 
+ | 
+ | 
+ | 
+I4 | 
+Langai ir durys | 
+3 tipai / dydžiai ir spalvos / parametriniai su padalijimu, profiliu, Uw ir kaina | 
+ | 
+ | 
+ | 
+ | 
+ | 
+I5 | 
+Fasado medžiagos ir spalvos | 
+5 spalvos / katalogas / PBR tikru masteliu, akcentai atskiroms sienoms, paletės | 
+ | 
+ | 
+ | 
+ | 
+ | 
+I6 | 
+Išorės renderis | 
+nėra / stilizuotas / fotorealistinis (GI, dangus, augmenija) per ≤ 5 min | 
+ | 
+ | 
+ | 
+ | 
+ | 
+I7 | 
+Energija ir šiltinimas | 
+nėra / U reikšmės / energinė klasė, kuro kaina ir pataisymai realiu laiku | 
+ | 
+ | 
+ | 
+ | 
+ | 
+I8 | 
+Konstrukcinė logika | 
+nėra / perspėjimai / laikančios sienos, perdangos atramos, pamatai iš modelio | 
+ | 
+ | 
+ | 
+ | 
+ | 
+I9 | 
+Išorės kaina ir kiekiai | 
+nėra / bendra suma / kiekvienas sluoksnis ir anga su kiekiu, kaina ir pagrindimu | 
+ | 
+ | 
+ | 
+ | 
+ | 
+I10 | 
+Leidimo ar statybos dokumentai | 
+nėra / pristatymo PDF / brėžinių paketas pagal vietos reikalavimus (DXF, IFC) | 
+ | 
+ | 
+ | 
+ | 
+ | 
+### Vidus
+# | 
+Kriterijus | 
+0 / 5 / 10 | 
+Mes | 
+Cedreo | 
+HomeByMe | 
+Homestyler | 
+Įrodymas | 
+V1 | 
+2D planavimas | 
+nėra / sienos ir angos / kambariai, matmenys, prisiklijavimas, ilgio įvedimas, plotų lentelė | 
+ | 
+ | 
+ | 
+ | 
+ | 
+V2 | 
+Katalogo dydis | 
+< 200 / ~1 000 / > 10 000 baldų su paieška ir filtrais | 
+ | 
+ | 
+ | 
+ | 
+ | 
+V3 | 
+Produkto konfigūratorius | 
+fiksuoti modeliai / spalva / dydis, medžiaga, apdaila, moduliai su ta pačia kaina visur | 
+ | 
+ | 
+ | 
+ | 
+ | 
+V4 | 
+Virtuvės | 
+atskiri baldai / moduliai / linijos su automatiniu užpildymu, prietaisais, stalviršiu, išklotinėmis | 
+ | 
+ | 
+ | 
+ | 
+ | 
+V5 | 
+Spintos ir vonios | 
+nėra / standartiniai / parametriniai su vidaus užpildymu ir santechnikos taškais | 
+ | 
+ | 
+ | 
+ | 
+ | 
+V6 | 
+Vidaus medžiagos | 
+spalvos / tekstūros / PBR tikru masteliu, plytelių dydis ir siūlė, paletės | 
+ | 
+ | 
+ | 
+ | 
+ | 
+V7 | 
+Interjero renderis | 
+nėra / stilizuotas / fotorealistinis su GI ir triukšmo šalinimu, 4K | 
+ | 
+ | 
+ | 
+ | 
+ | 
+V8 | 
+AI pagalba | 
+nėra / automatinis apstatymas / planas, stilius ir apstatymas iš aprašymo ar nuotraukos | 
+ | 
+ | 
+ | 
+ | 
+ | 
+V9 | 
+AR ir 360° | 
+nėra / 360° panorama / AR telefone + virtuali ekskursija be interneto | 
+ | 
+ | 
+ | 
+ | 
+ | 
+V10 | 
+Interjero kaina ir normos | 
+nėra / baldų suma / kiekiai, darbai, normos (praėjimai, apšvieta) realiu laiku | 
+ | 
+ | 
+ | 
+ | 
+ | 
+### Aplinka
+# | 
+Kriterijus | 
+0 / 5 / 10 | 
+Mes | 
+Cedreo | 
+HomeByMe | 
+Homestyler | 
+Įrodymas | 
+A1 | 
+Sklypo forma ir riba | 
+stačiakampis / laisvas poligonas / kadastro ar geodezijos importas su koordinatėmis | 
+ | 
+ | 
+ | 
+ | 
+ | 
+A2 | 
+Reljefas | 
+nėra / aukščio taškai / reljefas su šlaitais, žemės darbais ir atraminėmis sienutėmis | 
+ | 
+ | 
+ | 
+ | 
+ | 
+A3 | 
+Augalai | 
+nėra / keli modeliai / katalogas su rūšimis, augimu ir sezonais | 
+ | 
+ | 
+ | 
+ | 
+ | 
+A4 | 
+Dangos ir takai | 
+nėra / spalvoti plotai / dangos su pagrindo sluoksniais ir bortais | 
+ | 
+ | 
+ | 
+ | 
+ | 
+A5 | 
+Tvoros ir vartai | 
+nėra / linijos / parametrinės su stulpais, vartais ir sugeneravimu iš ribos | 
+ | 
+ | 
+ | 
+ | 
+ | 
+A6 | 
+Terasos ir baseinai | 
+nėra / objektai / parametriniai su konstrukcija ir įranga | 
+ | 
+ | 
+ | 
+ | 
+ | 
+A7 | 
+Lauko apšvietimas | 
+nėra / šviestuvai / šviestuvai su kabeliais, galia ir nakties vaizdu | 
+ | 
+ | 
+ | 
+ | 
+ | 
+A8 | 
+Saulė ir šešėliai | 
+nėra / šešėlių studija / tiksli saulės padėtis ir saulės valandų žemėlapis | 
+ | 
+ | 
+ | 
+ | 
+ | 
+A9 | 
+Aplinkos kiekiai ir kaina | 
+nėra / bendra suma / kiekvieno objekto kiekiai ir kaina sąmatoje | 
+ | 
+ | 
+ | 
+ | 
+ | 
+A10 | 
+Sklypo brėžiniai ir normos | 
+nėra / sklypo planas / sutvarkymo planas, atstumai iki ribų, užstatymas | 
+ | 
+ | 
+ | 
+ | 
+ | 
+### Sumos
+Zona | 
+Mes | 
+Cedreo | 
+HomeByMe | 
+Homestyler | 
+Išorė (max 100) | 
+ | 
+ | 
+ | 
+ | 
+Vidus (max 100) | 
+ | 
+ | 
+ | 
+ | 
+Aplinka (max 100) | 
+ | 
+ | 
+ | 
+ | 
+Iš viso (max 300) | 
+ | 
+ | 
+ | 
+ | 
+## Sprendimų žurnalas
+Visi sprendimai priimti 2026-12-14 architekto, savininkui pavedus spręsti be klausimų. Kiekvieną galima peržiūrėti; tada keisti šią lentelę ir atitinkamą etapą.
+# | 
+Sprendimas | 
+Kodėl | 
+Atmesta alternatyva | 
+S1 | 
+Kambariai lieka braižymo įvestimi; sienos išvedamos, bet gauna stabilų raktą pagal kambarių porą ir savybes per wallProps | 
+plan2d.js (1 521 eil.), 28 šablonai ir generatorius remiasi kambariais; raktas duoda stabilumą be UX perrašymo | 
+Pilnas sienų grafas kaip pirminis modelis – per brangus ir rizikingas per 5 val. | 
+S2 | 
+Jokio bundlerio ir ES modulių dabar; N.Core IIFE skriptai | 
+Artefaktas publikuojamas kaip HTML, testai krauna app/ tiesiai; 80 skriptų tvarka jau veikia | 
+Vite / ES moduliai – vėlesnis etapas, kai N.Core bus atskirtas | 
+S3 | 
+Vienetai – centimetrai, sluoksniai – milimetrai | 
+Visas v1 kodas cm; mazgai 1:10 ir U jau mm | 
+Perjungti viską į mm – šimtai pakeitimų be naudos vartotojui | 
+S4 | 
+Migracija papildanti: v1 laukai lieka iki E4 pabaigos | 
+Senas kodas veikia, testai lieka žali kiekviename žingsnyje | 
+„Didysis sprogimas“ – viena migracija su visais kvietimais | 
+S5 | 
+Prieš bet kokį refaktoringą – auksiniai momentiniai vaizdai (E0) | 
+Žali UI tekstų testai neįrodo, kad kiekiai nepasikeitė | 
+Pasikliauti esamais 84 testais | 
+S6 | 
+Kainos etalonas – sąmata; kortelė ir virtuvė derinamos prie jos | 
+N.estimate turi pilniausią logiką (dydis, perM, stalviršis, dublių išimtys) | 
+Derinti sąmatą prie kortelės | 
+S7 | 
+Šablonų pertvaros nekeičiamos (savininko sprendimas, CEDREO.md 09:30). E5 konstrukcinė taisyklė šablonams veikia lygiu „warn“ su „Pataisyti“ (laikanti siena, sija arba kolona); generatoriui – „auto“ | 
+Savininkas nori, kad šablonų kiekiai nesikeistų; nauji generatoriaus namai turi gimti be konstrukcinių klaidų | 
+Automatiškai paversti šablonų pertvaras laikančiomis (pirminė architekto versija – atmesta savininko) | 
+S8 | 
+Taisyklės – JSON duomenys su maža išraiškų kalba, be eval | 
+Lenteles gali pildyti kainų ir tyrimo pokalbiai; saugu, testuojama | 
+Taisyklės kaip JS funkcijos – nepildomos be kodo | 
+S9 | 
+KPI „bendras plotas“ pervadinamas į „plotas pagal sienų ašis“, ne šalinamas | 
+Statybininkams naudingas, bet negali vadintis STR terminu | 
+Pašalinti KPI | 
+S10 | 
+Aplinkos kainos – nauja grupė APL-* su src: "est" ir intervalu, kol kainų pokalbis neužpildė | 
+Kiekiai svarbesni už tikslią kainą pirmoje versijoje | 
+Laukti kainų prieš kuriant modulį | 
+S11 | 
+Konkurentai vertinami vienu scenarijumi (120 m², 4 kambariai, dvišlaitis, 600 m² sklypas) be paskyrų | 
+Laikai ir rezultatai palyginami; atitinka taisyklę „jokių paskyrų“ | 
+Laisvas vertinimas pagal įspūdį | 
+S12 | 
+Pirmenybė E0–E3 per 5 val.; E5 (perdangos) – pirmas po jų | 
+Matomos klaidos (kaina, plotas) pigios; perdangoms reikia stabilių sienų (E3) | 
+Pradėti nuo perdangų – be stabilių sienų nėra kur saugoti bearing | 
+## Architektūros peržiūra
+Kryptis sutampa su v2: Code sesijos 2 etapo agentai S1–S3 dirba būtent E1, E2 ir E5 temas. Didžiausia rizika dabar – trys agentai vienu metu keis estimate.js be auksinių vaizdų (E0), todėl kiekių pokyčiai gali praeiti nepastebėti.
+Peržiūros kas ~40 min; naujausias įrašas viršuje. Lygiai: A – taisyti prieš kitą commit'ą, B – taisyti šiame etape, C – pastaba.
+### 2026-12-14 09:35 UTC – commit 29e7e64 (tik docs/CEDREO.md)
+Lygis | 
+Radinys | 
+Rizika | 
+Ką taisyti | 
+A | 
+E0 nepadarytas: tests/check.sh vis dar ne git'e, auksinių vaizdų nėra, o S1, S2, S3 visi liečia estimate.js | 
+Lygiagretūs pakeitimai pakeis sąmatos sumas, ir niekas nepastebės (auditas jau fiksavo: „Kodas keitėsi audito metu“) | 
+Prieš sujungiant S1–S3 darbą – E0: check.sh į git, tests/golden.js su 29 šablonais; kiekvienas agentas prieš commit'ą paleidžia golden.js --check | 
+A | 
+T33 (viena kaina) ir T32 (vienas plotas) gali būti įgyvendinti kaip dar viena N.* pagalbinė funkcija | 
+Po E3–E4 tektų perdaryti; atsirastų ketvirtas kainos kelias | 
+S2 kodą rašo į app/js/core/pricebook.js ir core/takeoff-items.js su API N.Core.itemLines, N.Core.itemQuote; S3 – į core/areas.js su N.Core.areas, netPolygon, netArea (b ir f dalys) | 
+B | 
+T34 sija ar kolona – naujas objektas, bet schemoje dar nėra kur jį laikyti (E3 nepadarytas) | 
+Sija bus pririnta prie x, y arba nestabilaus sienos id d0_5 ir dings po pirmo plano pakeitimo | 
+Saugoti naujame masyve p.supports: { id, kind: "beam"|"column", level, a, b | x, y, product, slab }; koordinatės absoliučios (ne sienos id). Architektas įtraukia į schemą 2 kaip D.slabs[].supports šaltinį | 
+B | 
+€ dokumentuose (savininko sprendimas) | 
+Valiutos formatavimas išsibarstys po PDF, XLSX, CSV, UI | 
+Viena funkcija N.Core.money(v, ctx) (ctx: doc|game); visi fmtT/fmtE kvietimai dokumentų kelyje per ją | 
+B | 
+T41 apvalinimas | 
+Jei apvalinama kiekių lygyje, eilučių suma ≠ bendra suma | 
+Apvalinti tik rodant; kiekiuose ir takeoff – pilnas tikslumas; testas: Σ rodomų eilučių ir rodoma suma skiriasi ≤ eilučių skaičius × 0,5 € | 
+C | 
+S5 rengia docs/ARCHITEKTURA-inventorius.md | 
+Gerai; gali dubliuoti šio dokumento a dalį | 
+Inventorių sudaryti pagal b dalies failų lentelę: kuriam core/* failui keliauja kiekviena dabartinė funkcija | 
+C | 
+Savininkas: šablonų pertvaros nekeičiamos | 
+Prieštarauja pirminiam S7 | 
+S7 ir E5 pataisyti: šablonams – „warn“ su „Pataisyti“, generatoriui – „auto“ | 
+Bendra būklė: v2 dar nepradėta kode; laikymasis – netaikoma (tik dokumentai). Kitos peržiūros metu tikrinama: ar atsirado app/js/core/, tests/golden/, tests/check.sh, ar N.itemMult apibrėžtas vieną kartą.

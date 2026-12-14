@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "bash tests/check.sh",
+    "golden": "node tests/golden.js --check"
   },
   "keywords": [],
   "author": "",
