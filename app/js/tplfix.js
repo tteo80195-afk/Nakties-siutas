@@ -116,10 +116,10 @@
             else { Object.assign(o, st); p._rev = (p._rev || 0) + 1; }
           });
           g = N.levelGeom(p, L.idx);
-        } else if (it.cat === 'kit-tall' && N.ITEMS['kit-base-low']) {
+        } else if (it.cat === 'kit-tall' && N.ITEMS['kit-base-low'] && W.every((w) => w.sill >= 92)) {
           // aukšta spintelė su technika prieš langą, langas nepasislenka – vietoje jos apatinės spintelės (po langu)
           it.cat = 'kit-base-low'; ops.push(Object.assign({ op: 'cat', to: 'kit-base-low' }, orig.get(it)));
-        } else if (OPTIONAL.test(it.cat) || /^(dresser|shelf|bookcase|wardrobe|hall-wardrobe)/.test(it.cat)) {
+        } else if (OPTIONAL.test(it.cat) || /^(dresser|shelf|bookcase|wardrobe|hall-wardrobe|kit-tall)/.test(it.cat)) {
           p.items.splice(p.items.indexOf(it), 1); ops.push(Object.assign({ op: 'del' }, orig.get(it)));
         }
       });
@@ -351,7 +351,8 @@
   /* ---------- Pataisų pritaikymas (šablono build) ---------- */
   function apply(raw, ops) {
     const items = raw.items || [];
-    const same = (o) => { const it = items[o.i]; return it && it.cat === o.cat && Math.abs(r1(it.x) - o.x) < 1.5 && Math.abs(r1(it.y) - o.y) < 1.5; };
+    const snap = items.map((it) => ({ cat: it.cat, x: r1(it.x), y: r1(it.y) })); // pradinė būsena: kelios operacijos tam pačiam daiktui
+    const same = (o) => { const it = snap[o.i]; return it && it.cat === o.cat && Math.abs(it.x - o.x) < 1.5 && Math.abs(it.y - o.y) < 1.5; };
     let skipped = 0;
     const del = [];
     ops.forEach((o) => {

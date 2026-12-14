@@ -37,7 +37,13 @@ srv.listen(0, async () => {
   // 2. Paieška – tikras įvedimas
   await pg.click('#start [data-act="newblank"]'); await pg.waitForTimeout(600);
   await pg.click('#dock [data-tool="furniture"]'); await pg.waitForTimeout(300);
-  const search = async (q) => { await pg.fill('#f-cq', q); await pg.waitForTimeout(400); return pg.evaluate(() => ({ n: document.querySelectorAll('#pb .cat [data-cat]').length, txt: (document.querySelector('#pb p.mu') || {}).textContent || '', first: [...document.querySelectorAll('#pb .cat [data-cat]')].slice(0, 4).map((b) => b.title.split(' · ')[0]) })); };
+  const search = async (q) => {
+    await pg.evaluate(() => { const c = document.querySelector('#pb .cat'); if (c) c.dataset.old = '1'; });
+    await pg.fill('#f-cq', q);
+    // skydelis perpiešiamas po 150 ms (įvedimo pauzė); apkrautoje mašinoje – vėliau: laukiama, kol sąrašas bus perpieštas pagal įvestą tekstą
+    await pg.waitForFunction((q) => { const c = document.querySelector('#pb .cat'), m = document.querySelector('#pb p.mu'); return N.App.catQuery === q && c && !c.dataset.old && m && /^Rasta:/.test(m.textContent.trim()); }, q, { timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(250);
+    return pg.evaluate(() => ({ n: document.querySelectorAll('#pb .cat [data-cat]').length, txt: (document.querySelector('#pb p.mu') || {}).textContent || '', first: [...document.querySelectorAll('#pb .cat [data-cat]')].slice(0, 4).map((b) => b.title.split(' · ')[0]) })); };
   const s1 = await search('lova 140');
   ok(s1.n >= 3 && s1.first.every((t) => /lova|lovos/i.test(t) && /140/.test(t)), `paieška „lova 140“: ${s1.txt} – ${s1.first.join('; ')}`);
   const s2 = await search('sofa');

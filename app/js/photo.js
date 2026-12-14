@@ -293,7 +293,10 @@
           try { op.textContent = `${base} (${this.estimateText(op.value, w, h)})`; } catch (e) { op.textContent = base; }
         }
       };
-      setTimeout(() => { upd(); const q = document.querySelector('#d-q'); if (q) q.addEventListener('change', upd); }, 60);
+      // spartos bandymas – dalimis (langas nestingsta); kol nebaigtas, rodoma „trukmė skaičiuojama…“
+      const q0 = document.querySelector('#d-q');
+      if (q0) q0.addEventListener('change', () => { if (v._rasterMs) upd(); });
+      if (v.benchRasterAsync) v.benchRasterAsync().then(() => upd()).catch(() => {}); else setTimeout(upd, 60);
     },
     async runPathTraced(o) {
       const app = N.App, v = this.v3();

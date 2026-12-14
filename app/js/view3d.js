@@ -7008,7 +7008,7 @@
         // mažiausias iš 3 kadrų – pirmieji gali dar kompiliuoti šešėliuokles ar laukti kitų darbų
         let best = Infinity;
         for (let i = 0; i < 3; i++) { const t0 = performance.now(); r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px); best = Math.min(best, performance.now() - t0); }
-        this._rasterMs = best;
+        this._rasterMs = best * 0.55; // tie patys vienetai kaip benchRasterAsync (kadras ekrane ≈ 0,55 atskiro taikinio)
       } finally {
         PBR_LOOP = loop0;
         r.setRenderTarget(null); rt.dispose();
@@ -7017,12 +7017,45 @@
       }
       return this._rasterMs;
     }
+    /** Tas pats matas dalimis: po vieną kadrą kas ~40 ms, kad langas nesustingtų (pirmas – „apšilimas“, tada 3 matuojami). */
+    benchRasterAsync() {
+      if (this._benchP) return this._benchP;
+      // matuojamas įprastas 3D vaizdo kadras ekrane (atvaizdavimas į atskirą taikinį perkompiliuotų visas šešėliuokles –
+      // tai sekundės); trukmė perskaičiuojama į 640×360 atitikmenį (≈ √ pikselių santykio)
+      const r = this.renderer, gl = r.getContext(), px = new Uint8Array(4);
+      let best = Infinity, i = 0;
+      const one = () => {
+        if (this._busy) return false;
+        const loop0 = PBR_LOOP;
+        try {
+          PBR_LOOP = true;
+          r.setRenderTarget(null);
+          const t0 = performance.now();
+          r.render(this.scene, this.cam);
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          return performance.now() - t0;
+        } finally { PBR_LOOP = loop0; this.dirty = true; }
+      };
+      this._benchP = new Promise((res) => {
+        const step = () => {
+          const ms = one();
+          if (ms !== false) { if (i > 0) best = Math.min(best, ms); i++; }
+          if (i < 4) return setTimeout(step, 40);
+          const c = r.domElement, k = Math.sqrt((640 * 360) / Math.max(1, c.width * c.height));
+          this._rasterMs = best * k;
+          this._benchP = null;
+          res(this._rasterMs);
+        };
+        setTimeout(step, 40);
+      });
+      return this._benchP;
+    }
     static perf() { try { return JSON.parse(localStorage.getItem('namas.v3perf') || '{}') || {}; } catch (e) { return {}; } }
     /** Laiko įvertis (s) nuotraukai šiame kompiuteryje. kind 'pt' | 'fast'; o: {w,h,spp|frames,budget,minS}. Be matavimų – pagal benchRaster ir kalibravimą (docs/reports/renderis.md). */
     estimatePhoto(kind, o) {
       const P = N.View3D.perf()[kind], rm = this._rasterMs || this.benchRaster();
       // kalibravimas iš šio kompiuterio matavimų (SwiftShader, seimos-100): pikselių·mėginių/s × rastro ms ir paruošimo ms / rastro ms
-      const K = { pt: { k: 4.7e6, prep: 22 }, fast: { k: 4.3e7, prep: 2 } }[kind];
+      const K = { pt: { k: 2.6e6, prep: 40 }, fast: { k: 2.4e7, prep: 4 } }[kind];
       const sc = P && P.raster ? rm / P.raster : 1;
       const pxps = P ? P.pxps / sc : K.k / rm;
       // paruošimas (BVH, scena) daugiausia CPU darbas – bent ~3 s spindulių sekimui

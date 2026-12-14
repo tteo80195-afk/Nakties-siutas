@@ -12,13 +12,17 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   await (await pg.$('[data-tpl="seimos-100"]') || await pg.$('[data-tpl]')).click();
   await pg.waitForTimeout(2500);
   const asp = await pg.evaluate(() => { const c = N.App.v3.renderer.domElement; return c.clientWidth / c.clientHeight; });
-  await pg.click('#v3photo'); await pg.waitForTimeout(800);
+  // langas neturi sustingti: matuojame ilgiausią pertrauką tarp laikmačio kvietimų 4 s po atidarymo
+  await pg.evaluate(() => { window.__gap = 0; let last = performance.now(); const t0 = last; const id = setInterval(() => { const n = performance.now(); window.__gap = Math.max(window.__gap, n - last); last = n; if (n - t0 > 4000) clearInterval(id); }, 50); });
+  await pg.click('#v3photo'); await pg.waitForTimeout(4200);
+  const gap = await pg.evaluate(() => window.__gap);
   const opts = await pg.$$eval('#d-q option', (o) => o.map((x) => x.value));
   await pg.waitForFunction(() => /šiame kompiuteryje/.test((document.querySelector('#d-m') || {}).textContent || ''), null, { timeout: 30000 }).catch(() => {});
   const mtxt = await pg.$$eval('#d-m option', (o) => o.map((x) => x.textContent));
   const fails = [];
   const [w0, h0] = opts[0].split('x').map(Number);
   if (Math.abs(w0 / h0 - asp) / asp > 0.01) fails.push(`dydžio proporcijos ${w0}×${h0} ≠ 3D lango ${asp.toFixed(3)}`);
+  if (gap > 2500) fails.push(`langas sustingo ${Math.round(gap)} ms`);
   if (!mtxt.every((t) => /apie .+ šiame kompiuteryje/.test(t))) fails.push('trukmė ne iš išmatuotos spartos: ' + mtxt.join(' | '));
   if (mtxt.some((t) => /1–3 min|apie 20 s\)/.test(t))) fails.push('liko kietai įrašytas pažadas');
   await pg.selectOption('#d-q', opts[0]);
@@ -36,7 +40,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   const [iw, ih] = await pg.$eval('img.phres', (i) => new Promise((r) => (i.complete ? r([i.naturalWidth, i.naturalHeight]) : (i.onload = () => r([i.naturalWidth, i.naturalHeight])))));
   if (Math.abs(iw / ih - asp) / asp > 0.01) fails.push(`kadras ${iw}×${ih} ≠ 3D lango proporcijos ${asp.toFixed(3)}`);
   if (errs.length) fails.push(...errs.slice(0, 3));
-  console.log(fails.length ? 'T27 NEPAVYKO: ' + fails.join('; ') : `T27 OK – ${mtxt[0]} – ${txt.trim()} · juosta ${pct}% · kadras ${iw}×${ih} = 3D langas ${asp.toFixed(3)}`);
+  console.log(fails.length ? 'T27 NEPAVYKO: ' + fails.join('; ') : `T27 OK – ${mtxt[0]} – ${txt.trim()} · juosta ${pct}% · kadras ${iw}×${ih} = 3D langas ${asp.toFixed(3)} · ilgiausia pauzė ${Math.round(gap)} ms`);
   await b.close(); srv.close();
   process.exit(fails.length ? 1 : 0);
 })();
