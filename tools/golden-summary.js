@@ -45,7 +45,7 @@ async function main() {
   const rng = both.length ? [Math.min(...both.map((r) => ((r.now - r.was) / r.was) * 100)), Math.max(...both.map((r) => ((r.now - r.was) / r.was) * 100))] : [0, 0];
   const lines = [A,
     `## Suma nuo E0 (bazė – paskelbta versija ff227dd, jos auksiniai vaizdai ${BASE} → dabartiniai tests/golden/*.json)`, '',
-    `Sugeneruota ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC komanda \`node tools/golden-summary.js\` (ją kviečia ir \`node tests/golden.js --write\`); ar blokas atnaujintas, tikrina \`tests/bc-perziura.js\`.`, '',
+    `Generuoja TIK \`node tests/golden.js --write\` (per \`node tools/golden-summary.js\`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina \`tests/bc-perziura.js\`.`, '',
     `Visų ${both.length} šablonų sumų suma: ${eur(W)} → ${eur(Nw)} € (**${pct(tot)}**; šablonų pokytis ${pct(rng[0])} … ${pct(rng[1])}).` +
       (shAvg != null ? ` Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai ${shAvg.toFixed(1).replace('.', ',')} %.` : '') +
       (tot > 3 ? ' **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**' : ''), '',

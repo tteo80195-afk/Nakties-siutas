@@ -3,7 +3,7 @@
 <!-- SUMA-NUO-E0:pradžia -->
 ## Suma nuo E0 (bazė – paskelbta versija ff227dd, jos auksiniai vaizdai fda8512 → dabartiniai tests/golden/*.json)
 
-Sugeneruota 2026-12-14 13:45 UTC komanda `node tools/golden-summary.js` (ją kviečia ir `node tests/golden.js --write`); ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
+Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
 Visų 29 šablonų sumų suma: 6 924 411 → 7 442 940 € (**+7,49 %**; šablonų pokytis +2,33 % … +11,76 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,9 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 

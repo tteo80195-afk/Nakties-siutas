@@ -26,6 +26,7 @@ Kiekvienam pridėtam failui (biblioteka, tekstūra, HDRI, modelis) `docs/licenci
 - Visa patikra: `npm ci && npx playwright install chromium && npm test` (tests/check.sh). Konteineryje Chromium jau įdiegtas – `npm test` pakanka.
 - Auksiniai vaizdai: `node tests/golden.js --check`. Tyčiniai sąmatos, kiekių ar plotų pokyčiai įrašomi `docs/golden-changes.md`, tada `node tests/golden.js --write`. check.sh krenta, jei `tests/golden/` pakeisti be įrašo.
 - Branduolys be naršyklės: `npm run test:core` (tests/core.node.js, vm, ≤ 10 s; projektai – `tests/golden/projects/<šablonas>.json`, eksportas `node tests/v2-derive.js --export`).
+- `docs/golden-changes.md` blokas „Suma nuo E0“ (tarp žymų SUMA-NUO-E0) – generuojamas tik `node tests/golden.js --write`; ranka ir kitais įrankiais neredaguoti. Jis be laiko žymos, todėl šakų suliejimas jame konfliktų nedaro (B17). Suliejant konfliktą – imti bet kurią pusę ir paleisti `node tools/golden-summary.js`.
 - Commit'ų prefiksai: `V2-E<n>:` (etapas), tarpiniams – `V2-E<n> WIP:`.
 
 ## Architektūra (V2)
