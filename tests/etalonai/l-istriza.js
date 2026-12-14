@@ -190,7 +190,7 @@ module.exports = {
     { k: 'GRI-07', label: 'Plytelių grindys (GRI-07)', v: fTile, unit: 'm²', abs: q, get: "L['GRI-07']", f: 'virtuvė + vonia' },
     { k: 'LUB-01', label: 'GK lubos (LUB-01)', v: naud, unit: 'm²', abs: q, get: "L['LUB-01']", f: '= grindų plotas' },
     { k: 'SAP-02', label: 'Sienų dažymas (SAP-02)', v: paint, unit: 'm²', get: "L['SAP-02']", f: 'Σ (grynasis perimetras × 2,80 − angos), be vonios' },
-    { k: 'SAP-01', label: 'Sienų tinkavimas (SAP-01)', v: plaster, unit: 'm²', get: "L['SAP-01']", f: '0,5 × mūrinių (išorinių) sienų vidinis paviršius be angų, be vonios (T71: GK pertvaros netinkuojamos; patikslinta 2026-12-14, buvo 0,5 × visų dažomų sienų = 86,86)' },
+    { k: 'SAP-01', label: 'Sienų tinkavimas (SAP-01)', v: plaster, unit: 'm²', get: "L['SAP-01']", known: 'TK-706', f: '0,5 × mūrinių (išorinių) sienų vidinis paviršius be angų, be vonios (T71: GK pertvaros netinkuojamos; patikslinta 2026-12-14, buvo 0,5 × visų dažomų sienų = 86,86)' },
     { k: 'SAP-04', label: 'Sienų plytelės (SAP-04)', v: tiles, unit: 'm²', get: "L['SAP-04']", f: 'vonia: 11,96 × 2,80 − 2,22' },
     { k: 'VON-06', label: 'Hidroizoliacija (VON-06)', v: hydro, unit: 'm²', get: "L['VON-06']", f: '8,878 + 11,96 × 0,3' },
     { k: 'GRI-09', label: 'Grindjuostės (GRI-09)', v: skirting, unit: 'm', get: "L['GRI-09']", f: 'grynieji perimetrai − durų pločiai (svetainė, koridorius, miegamasis)' },

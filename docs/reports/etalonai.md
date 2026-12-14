@@ -1,13 +1,13 @@
 # Rankiniai etalonai: programa ir nepriklausomas skaičiavimas
 
-Sugeneruota 2026-12-14 12:27 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
+Sugeneruota 2026-12-14 12:32 UTC (`node tests/etalonai.js`). Riba – 1 % (jei nenurodyta kitaip).
 
-**Suvestinė:** 467 sutampa, 12 žinomų radinių (laukia taisymo), 0 naujų nukrypimų.
+**Suvestinė:** 471 sutampa, 8 žinomų radinių (laukia taisymo), 0 naujų nukrypimų.
 
 ## L formos vienaukštis su įstriža siena (`l-istriza`)
 
 - Kontūras pagal ašis – L raidė 12 × 10 m su nukirstu 3 × 3 m kampu (įstriža siena 45°, 4,24 m). Sienos 40 cm, pertvaros 12 cm, aukštas 2,80 m. Stogas – keturšlaitis 30°, karnizas 50 cm; juostiniai pamatai.
-- Grynasis kontūras sudarytas rankomis: kiekviena kraštinės atkarpa pastumta per pusę TOS atkarpos sienos storio. Svetainės pietinė kraštinė yra dalinai pertvara (12 cm), dalinai išorinė siena (40 cm) – todėl grynajame kontūre yra laiptelis ties x = 680 (T65 – programa visai kraštinei taiko vieną storį pagal vidurio tašką).
+- Grynasis kontūras sudarytas rankomis: kiekviena kraštinės atkarpa pastumta per pusę TOS atkarpos sienos storio. Svetainės pietinė kraštinė yra dalinai pertvara (12 cm), dalinai išorinė siena (40 cm) – todėl grynajame kontūre yra laiptelis ties x = 680 (T65 ištaisyta: programa kraštinę dalija į atkarpas pagal tikras sienas; anksčiau visai kraštinei imdavo vieną storį pagal vidurio tašką – 31,45 m²).
 - Pertvarų ir apdailos plotai – pagal laisvą sienos ilgį / grynąjį perimetrą (tarp sienų paviršių). Išorinės sienos mūras – ašių metodu (kampai vieną kartą), fasadas ir cokolis – išorinio paviršiaus perimetru.
 - Programos deklaruotos prielaidos, naudotos ta pačia konstanta: PAR-04 = plotas iki ašių × 1,6; viršutinio aukšto sienų aukštis + 25 cm; sąramos = angos plotis + 0,5 m; tinkuojama 0,5 dažomų sienų (T71); stogo konstrukcijos eilutėje – 75 % STO kainos (CED-11); šiltinimo storiai – mažiausi, kuriems U ≤ U(A++).
 - Energijoje atitvarų plotai – programos konvencija (sienų ašys × (aukštas + perdanga), grindys ir šalto stogo perdanga × 1,1 – ašių plotas). C1, C2, Kers – STR 2.01.02:2016 2 priedo mėnesinis balansas, perrašytas nepriklausomai; vidinių išsiskyrimų ir sistemų prielaidos – kaip programos (žr. _ranka-b.js).
@@ -17,12 +17,12 @@ Sugeneruota 2026-12-14 12:27 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 |---|---:|---:|---:|---|---|
 | Plotas iki sienų ašių | 90,5 m² | 90,5 m² | 0 % | sutampa | 12×5 + 7×5 − 3×3/2 |
 | Statybinis plotas (išorinis kontūras) | 99,1 m² | 99,11 m² | 0,01 % | sutampa | A + P·0,2 + 0,2²·Σtg(θ/2); Σtg = 4 − 1 + 2·tg 22,5° = 3,828 |
-| Naudingasis plotas | 79,66 m² | 79,28 m² | −0,48 % | sutampa | Σ grynųjų kontūrų plotų |
-| Bendrasis plotas | 79,66 m² | 79,28 m² | −0,48 % | sutampa | = naudingasis (garažo nėra) |
-| Gyvenamasis plotas | 43,95 m² | 43,57 m² | −0,87 % | sutampa | svetainė + miegamasis |
+| Naudingasis plotas | 79,66 m² | 79,66 m² | 0 % | sutampa | Σ grynųjų kontūrų plotų |
+| Bendrasis plotas | 79,66 m² | 79,66 m² | 0 % | sutampa | = naudingasis (garažo nėra) |
+| Gyvenamasis plotas | 43,95 m² | 43,95 m² | 0 % | sutampa | svetainė + miegamasis |
 | Pagalbinis plotas | 35,71 m² | 35,71 m² | 0 % | sutampa | virtuvė + koridorius + vonia |
 | Virtuvė – grynasis plotas | 17,73 m² | 17,73 m² | 0 % | sutampa | 3,74 × 4,74 |
-| Svetainė (su įstriža siena) – grynasis plotas | 31,83 m² | 31,45 m² | −1,21 % | žinomas radinys T65 | 7,74 × 4,60 − 2,883²/2 + laiptelis 2,74 × 0,14; jei visa pietinė kraštinė išorinė – 31.449 |
+| Svetainė (su įstriža siena) – grynasis plotas | 31,83 m² | 31,83 m² | 0 % | sutampa | 7,74 × 4,60 − 2,883²/2 + laiptelis 2,74 × 0,14; jei visa pietinė kraštinė išorinė – 31.449 |
 | Koridorius – grynasis plotas | 9,11 m² | 9,11 m² | 0 % | sutampa | 6,60 × 1,38 |
 | Miegamasis – grynasis plotas | 12,12 m² | 12,12 m² | 0 % | sutampa | 3,74 × 3,24 |
 | Vonia – grynasis plotas | 8,88 m² | 8,88 m² | 0 % | sutampa | 2,74 × 3,24 |
@@ -44,16 +44,16 @@ Sugeneruota 2026-12-14 12:27 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Vidaus palangės (LAN-07) | 6,9 m | 6,9 m | 0 % | sutampa | Σ langų pločių |
 | Lauko durys (DUR-02) | 1 vnt | 1 vnt | 0 % | sutampa | 1 |
 | Vidaus durys (DUR-04) | 4 vnt | 4 vnt | 0 % | sutampa | 4 |
-| Grindų pagrindas (GRI-01) | 79,66 m² | 79,2 m² | −0,58 % | sutampa | Σ grynųjų plotų |
-| Ąžuolo grindys (GRI-05) | 53,06 m² | 52,6 m² | −0,86 % | sutampa | svetainė + koridorius + miegamasis |
+| Grindų pagrindas (GRI-01) | 79,66 m² | 79,6 m² | −0,08 % | sutampa | Σ grynųjų plotų |
+| Ąžuolo grindys (GRI-05) | 53,06 m² | 53 m² | −0,11 % | sutampa | svetainė + koridorius + miegamasis |
 | Plytelių grindys (GRI-07) | 26,61 m² | 26,6 m² | −0,02 % | sutampa | virtuvė + vonia |
-| GK lubos (LUB-01) | 79,66 m² | 79,2 m² | −0,58 % | sutampa | = grindų plotas |
-| Sienų dažymas (SAP-02) | 173,71 m² | 173 m² | −0,41 % | sutampa | Σ (grynasis perimetras × 2,80 − angos), be vonios |
-| Sienų tinkavimas (SAP-01) | 42,14 m² | 42,3 m² | 0,38 % | sutampa | 0,5 × mūrinių (išorinių) sienų vidinis paviršius be angų, be vonios (T71: GK pertvaros netinkuojamos; patikslinta 2026-12-14, buvo 0,5 × visų dažomų sienų = 86,86) |
+| GK lubos (LUB-01) | 79,66 m² | 79,6 m² | −0,08 % | sutampa | = grindų plotas |
+| Sienų dažymas (SAP-02) | 173,71 m² | 173,8 m² | 0,05 % | sutampa | Σ (grynasis perimetras × 2,80 − angos), be vonios |
+| Sienų tinkavimas (SAP-01) | 42,14 m² | 42,6 m² | 1,09 % | žinomas radinys TK-706 | 0,5 × mūrinių (išorinių) sienų vidinis paviršius be angų, be vonios (T71: GK pertvaros netinkuojamos; patikslinta 2026-12-14, buvo 0,5 × visų dažomų sienų = 86,86) |
 | Sienų plytelės (SAP-04) | 31,27 m² | 31,3 m² | 0,1 % | sutampa | vonia: 11,96 × 2,80 − 2,22 |
 | Hidroizoliacija (VON-06) | 12,47 m² | 12,5 m² | 0,28 % | sutampa | 8,878 + 11,96 × 0,3 |
-| Grindjuostės (GRI-09) | 47,39 m | 47,2 m | −0,4 % | sutampa | grynieji perimetrai − durų pločiai (svetainė, koridorius, miegamasis) |
-| Grindų šiltinimas 15 → 25 cm (SIL-05) | 79,66 m² | 79,3 m² | −0,46 % | sutampa | pirmo aukšto grindų plotas (× 2 sluoksniai po 5 cm) |
+| Grindjuostės (GRI-09) | 47,39 m | 47,5 m | 0,23 % | sutampa | grynieji perimetrai − durų pločiai (svetainė, koridorius, miegamasis) |
+| Grindų šiltinimas 15 → 25 cm (SIL-05) | 79,66 m² | 79,7 m² | 0,05 % | sutampa | pirmo aukšto grindų plotas (× 2 sluoksniai po 5 cm) |
 | Etapas: paruošiamieji, € | 7 292,5 € | 7 292,5 € | 0 % | sutampa | PAR-01…05 |
 | Etapas: pamatai, € | 8 188,57 € | 8 181,4 € | −0,09 % | sutampa | PAM-01 × 168 €/m × (1 + 20/130) |
 | Etapas: sienos ir perdangos, € | 15 960,71 € | 15 964,1 € | 0,02 % | sutampa | SIE-01 + SIE-05 + SIE-07 + lubų g/b perdanga po šaltu stogu PER-01 90,5 m² × 75 € (V2-E5 – realus elementas; įtraukta 2026-12-14) |
@@ -61,8 +61,8 @@ Sugeneruota 2026-12-14 12:27 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Lietvamzdžių išvadai (STD-23) | 5 vnt | 6 vnt | 20 % | žinomas radinys TK-701 | R-GUT-DOWNPIPE ⌈karnizo ilgis 47,6 m ÷ 10 m⌉ = 5; programa uždarą keturšlaičio karnizą skaido į 3 atvirus ruožus (15,8 + 8 + 23,4 m) ir kiekvienam ima ⌈ruožas ÷ 10⌉ → 2 + 1 + 3 = 6 (app/js/core/facade.js:417–431) |
 | Etapas: langai ir lauko durys, € | 2 824,21 € | 2 824,21 € | 0 % | sutampa | LAN-01 + LAN-06 + DUR-02 |
 | Etapas: fasadas, € | 9 460,33 € | 9 483,6 € | 0,25 % | sutampa | FAS-01 + SIL-01 + FAS-06 + LAN-08 |
-| Etapas: vidaus apdaila be elektros, € | 18 095,13 € | 18 024,25 € | −0,39 % | sutampa | grindys, sienos, lubos, plytelės, durys, palangės, SIL-05; tinkavimas – tik mūrinių sienų dalis × 0,5 (T71) |
-| Šildomas plotas Ah | 79,66 m² | 79,28 m² | −0,48 % | sutampa | Σ grynųjų plotų |
+| Etapas: vidaus apdaila be elektros, € | 18 095,13 € | 18 102,6 € | 0,04 % | sutampa | grindys, sienos, lubos, plytelės, durys, palangės, SIL-05; tinkavimas – tik mūrinių sienų dalis × 0,5 (T71) |
+| Šildomas plotas Ah | 79,66 m² | 79,66 m² | 0 % | sutampa | Σ grynųjų plotų |
 | Sienų U·A | 12,43 W/K | 12,43 W/K | 0 % | sutampa | (42,243 × 3,10 − 11,49) × 0,1040 |
 | Stogo (perdangos) U·A | 9,02 W/K | 9,02 W/K | 0 % | sutampa | 90,5 × 1,1 × 0,0906 |
 | Grindų ant grunto U·A | 5,7 W/K | 5,7 W/K | 0 % | sutampa | 90,5 × 0,105 × 0,6 |
@@ -71,10 +71,10 @@ Sugeneruota 2026-12-14 12:27 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Pamatų mazgo Ψ·l | 4,22 W/K | 4,22 W/K | 0 % | sutampa | 42,243 × 0,10 |
 | Henv (atitvarų šilumos perdavimas) | 43,71 W/K | 43,71 W/K | 0 % | sutampa | Σ U·A + Ψ·l + angų perimetras 35,8 × 0,05 |
 | Henv(A++) norminis | 45,66 W/K | 45,66 W/K | 0 % | sutampa | tie patys plotai su U(A++), Ψ(A++) |
-| Bendras šilumos perdavimo koef. H | 54,41 W/K | 54,38 W/K | −0,05 % | sutampa | Htr (+0,02·Aenv) + Hve |
-| C1 (energinio naudingumo rodiklis) | 0,1  | 0,1  | −0,01 % | sutampa | mėnesinis balansas: QPRn / QN.PRn |
-| C2 (karštas vanduo) | 0,15  | 0,15  | −0,07 % | sutampa | mėnesinis PV paskirstymas |
-| Kers (atsinaujinanti / neatsinaujinanti) | 2,59  | 2,6  | 0,07 % | sutampa | aplinkos šiluma + PV / tinklo elektra |
+| Bendras šilumos perdavimo koef. H | 54,41 W/K | 54,41 W/K | 0 % | sutampa | Htr (+0,02·Aenv) + Hve |
+| C1 (energinio naudingumo rodiklis) | 0,1  | 0,1  | −0 % | sutampa | mėnesinis balansas: QPRn / QN.PRn |
+| C2 (karštas vanduo) | 0,15  | 0,15  | 0 % | sutampa | mėnesinis PV paskirstymas |
+| Kers (atsinaujinanti / neatsinaujinanti) | 2,59  | 2,59  | 0 % | sutampa | aplinkos šiluma + PV / tinklo elektra |
 | Energinė klasė pagal rankinius C1, C2, Kers, Henv | "A++"  | "A++"  | – | sutampa | C1 0.102 < 0,30, C2 0.149 ≤ 0,70, Kers 2.59 > 1, Henv ≤ Henv(A++) |
 | Armatūra A500 medžiagų žiniaraštyje (pamatai) | 1 169,8 kg | 1 168,77 kg | −0,09 % | sutampa | 24 kg/m × 42,243 m × (1 + 20/130) |
 | Lubų perdangos betonas (D.slabs) | 10,95 m³ | 10,95 m³ | 0 % | sutampa | 90,5 m² × 0,22 m × 0,55 (kanalinės plokštės) |
@@ -90,9 +90,9 @@ Sugeneruota 2026-12-14 12:27 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės | 0 € | −0 € | ∞ | sutampa | aritmetinė patikra |
 | Etapas: aplinka (numatytasis sklypas), € | 6 395,14 € | 6 395,5 € | 0,01 % | sutampa | tvora 104 × 20,5 + vartai 2090 + veja (720 − 99,11) × 3,5 |
 | Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma) |
-| Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma | 0 € | 0 € | 0 % | sutampa | aritmetinė patikra |
-| Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 89 614,09 € | 89 606,44 € | −0,01 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
-| Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 90 958,3 € | 90 950,53 € | −0,01 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
+| Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra |
+| Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 89 614,09 € | 89 684,79 € | 0,08 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
+| Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 90 958,3 € | 91 030,06 € | 0,08 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
 | Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | −0 € | ∞ | sutampa | aritmetinė patikra |
 
 ## Dviaukštis su pasislinkusiu antru aukštu (`du-aukstai-poslinkis`)
@@ -147,16 +147,16 @@ Sugeneruota 2026-12-14 12:27 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Grindų šiltinimas (SIL-05) | 61,27 m² | 61,3 m² | 0,05 % | sutampa | 1 a. grindų plotas |
 | Etapas: paruošiamieji, € | 7 210 € | 7 210 € | 0 % | sutampa | PAR-01…05 |
 | Etapas: pamatai, € | 7 699,57 € | 7 700,45 € | 0,01 % | sutampa | PAM-01 (40,6 m) + gilinimas 34 m × 20/130 |
-| Etapas: sienos ir perdangos, € | 24 787,86 € | 23 743,3 € | −4,21 % | žinomas radinys TK-702 | SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01 (52,4 + lubos po šaltu stogu 56 + plokščio stogo plokštė 28 m²) × 75 € (V2-E5 perdangos įtrauktos 2026-12-14; likęs skirtumas – plokštė 28 vs 14 m², TK-702) |
-| G/b plokštė virš 1 a. dalies be 2 a. (po plokščiu stogu) | 28 m² | 14 m² | −50 % | žinomas radinys TK-702 | 1 a. dalis x 0…400 (ašimis) 4 × 7 = 28 m²; programa ima 1 a. plotas − 2 a. plotas = 70 − 56 = 14, bet 14 m² 2 a. ploto yra konsolė už 1 a. ribų (app/js/core/structure.js:653–662) |
+| Etapas: sienos ir perdangos, € | 24 787,86 € | 24 793,3 € | 0,02 % | sutampa | SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01 (52,4 + lubos po šaltu stogu 56 + plokščio stogo plokštė 28 m²) × 75 € (V2-E5 perdangos įtrauktos 2026-12-14; likęs skirtumas – plokštė 28 vs 14 m², TK-702) |
+| G/b plokštė virš 1 a. dalies be 2 a. (po plokščiu stogu) | 28 m² | 28 m² | 0 % | sutampa | 1 a. dalis x 0…400 (ašimis) 4 × 7 = 28 m²; programa ima 1 a. plotas − 2 a. plotas = 70 − 56 = 14, bet 14 m² 2 a. ploto yra konsolė už 1 a. ribų (app/js/core/structure.js:653–662) |
 | Tarpaukštinės perdangos betonas (D.slabs) | 6,34 m³ | 6,34 m³ | 0 % | sutampa | 52,4 × 0,22 × 0,55 (kanalinės plokštės) |
 | Tarpaukštinės perdangos armatūra (D.slabs) | 131 kg | 131 kg | 0 % | sutampa | 52,4 × 2,5 kg/m² |
 | Lubų perdangos po šaltu stogu betonas (D.slabs) | 6,78 m³ | 6,78 m³ | 0 % | sutampa | 56 × 0,22 × 0,55 |
-| Plokščio stogo plokštės betonas (D.slabs) | 6,16 m³ | 3,08 m³ | −50 % | žinomas radinys TK-702 | 28 × 0,22 (monolitinė) |
-| Plokščio stogo plokštės armatūra (D.slabs) | 554,4 kg | 277,2 kg | −50 % | žinomas radinys TK-702 | 6,16 m³ × 90 kg/m³ |
+| Plokščio stogo plokštės betonas (D.slabs) | 6,16 m³ | 6,16 m³ | 0 % | sutampa | 28 × 0,22 (monolitinė) |
+| Plokščio stogo plokštės armatūra (D.slabs) | 554,4 kg | 554,4 kg | 0 % | sutampa | 6,16 m³ × 90 kg/m³ |
 | Juostinių pamatų betonas (išorinis kontūras, pamatų modelis) | 23,46 m³ | 23,46 m³ | −0 % | sutampa | 34 × (0,40 × 1,20 + 0,70 × 0,30) |
-| Betonas C25/30 medžiagų žiniaraštyje | 32,36 m³ | 29 m³ | −10,38 % | žinomas radinys TK-702, TK-703 | pamatai 34 × 0,69 + 6,6 × 0,415 + plokščio stogo plokštė 28 × 0,22; programa: plokštė 14 m² (TK-702) × norma 0,20 m³/m², nors perdangos storis 220 mm (TK-703, app/js/quantities.js:31) |
-| Armatūra A500 medžiagų žiniaraštyje | 1 654,34 kg | 1 352,06 kg | −18,27 % | žinomas radinys TK-702, TK-703 | 24 × (40,6 + 34 × 20/130) + plokštė 6,16 m³ × 90 kg/m³; programa: 14 m² × 18 kg/m² |
+| Betonas C25/30 medžiagų žiniaraštyje | 32,36 m³ | 31,8 m³ | −1,73 % | žinomas radinys TK-702, TK-703 | pamatai 34 × 0,69 + 6,6 × 0,415 + plokščio stogo plokštė 28 × 0,22; programa: plokštė 14 m² (TK-702) × norma 0,20 m³/m², nors perdangos storis 220 mm (TK-703, app/js/quantities.js:31) |
+| Armatūra A500 medžiagų žiniaraštyje | 1 654,34 kg | 1 604,06 kg | −3,04 % | žinomas radinys TK-702, TK-703 | 24 × (40,6 + 34 × 20/130) + plokštė 6,16 m³ × 90 kg/m³; programa: 14 m² × 18 kg/m² |
 | Sandūrų betonas žiniaraštyje (kanalinės perdangos) | 1,63 m³ | 1,63 m³ | −0 % | sutampa | (52,4 + 56) × 0,015 |
 | Žiedinės sijos armatūra žiniaraštyje | 271 kg | 271 kg | 0 % | sutampa | (52,4 + 56) × 2,5 |
 | Etapas: stogas be STK, € | 17 420,68 € | 17 421,54 € | 0 % | sutampa | STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06 + STD-23 2 × 45 (išvadai įtraukti 2026-12-14) |
@@ -188,10 +188,10 @@ Sugeneruota 2026-12-14 12:27 UTC (`node tests/etalonai.js`). Riba – 1 % (jei n
 | Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės | 0 € | 0 € | 0 % | sutampa | aritmetinė patikra |
 | Etapas: aplinka (numatytasis sklypas), € | 6 472,64 € | 6 472,5 € | −0 % | sutampa | tvora 104 × 20,5 + vartai 2090 + veja (720 − 76,96) × 3,5 |
 | Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė | 0 € | −0 € | ∞ | sutampa | aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma) |
-| Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma | 0 € | 0 € | 0 % | sutampa | aritmetinė patikra |
-| Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 116 923,86 € | 115 900,9 € | −0,87 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
-| Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 118 677,71 € | 117 639,41 € | −0,87 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
-| Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | −0 € | ∞ | sutampa | aritmetinė patikra |
+| Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra |
+| Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių) | 116 923,86 € | 116 950,9 € | 0,02 % | sutampa | Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių |
+| Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių) | 118 677,71 € | 118 705,16 € | 0,02 % | sutampa | rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL |
+| Aritmetinė patikra: E.total = E.base.total + priedų eilutės | 0 € | 0 € | ∞ | sutampa | aritmetinė patikra |
 
 ## Vienaukštis su daliniu rūsiu (`rusys`)
 
