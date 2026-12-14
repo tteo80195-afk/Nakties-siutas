@@ -6967,7 +6967,7 @@
           if (Math.abs(k - 1) > 0.02) cam.position.sub(this.orbit.target).multiplyScalar(k).add(this.orbit.target);
         }
         if (this.lampLights.length) this._assignLamps();
-        this._shadowSize(Math.min(4096, maxT));
+        this._shadowSize(Math.min(o.shadow || 4096, maxT)); // o.shadow – mažesnis šešėlių žemėlapis laiko biudžetui (pdf-client.js)
         if (this.mode === 'walk') {
           const b = this._bbox();
           this._fitSunAt(new T.Vector3(M((b.x0 + b.x1) / 2), cam.position.y, M((b.y0 + b.y1) / 2)), Math.max(10, M(Math.max(b.w, b.h)) / 2 + 3));

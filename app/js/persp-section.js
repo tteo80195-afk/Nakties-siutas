@@ -196,7 +196,7 @@
       }
       v3.dirty = true;
       if (v3.renderPhoto && !v3._busy && !N._pdfFast) {
-        try { url = await v3.renderPhoto({ w: W, h: H, frames: o.frames || 12, quality: o.quality || 0.88, preset: o.preset || 'diena', ao: o.ao }); } catch (e) { url = null; }
+        try { url = await v3.renderPhoto({ w: W, h: H, frames: o.frames || 12, quality: o.quality || 0.88, preset: o.preset || 'diena', ao: o.ao, shadow: o.shadow }); } catch (e) { url = null; }
       }
       if (!url && v3.snapshot) { try { url = v3.snapshot(W, H); } catch (e) { url = null; } }
     } finally {

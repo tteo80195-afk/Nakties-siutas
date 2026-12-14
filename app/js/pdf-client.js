@@ -32,7 +32,7 @@
   /* ---------- 3 vizualizacijos ---------- */
   async function renders(p, v3, L, o) {
     let W = o.w || 1600, H = o.h || 1000;
-    let frames = o.frames || 16;
+    let frames = o.frames || 16, shadowMap = 0, probeUrl = null;
     const res = { cover: null, day: null, golden: null, living: null, sect: null };
     const own = ((N.App && N.App.p === p && N.App.renders) || []).filter((r) => r.url && r.w && r.h);
     if (!v3) { // be 3D – naudotojo jau sukurti vaizdai
@@ -44,7 +44,7 @@
     // mažai kadrų – be aplinkos užtamsinimo (AO), kitaip vaizdas triukšmingas
     const shot = async (preset) => {
       let url = null;
-      if (v3.renderPhoto && !v3._busy && !N._pdfFast) { try { url = await v3.renderPhoto({ w: W, h: H, frames, quality: 0.86, preset, ao: frames >= 10 ? undefined : false }); } catch (e) { url = null; } }
+      if (v3.renderPhoto && !v3._busy && !N._pdfFast) { try { url = await v3.renderPhoto({ w: W, h: H, frames, quality: 0.86, preset, ao: frames >= 10 ? undefined : false, shadow: shadowMap || undefined }); } catch (e) { url = null; } }
       if (!url) { try { url = v3.snapshot(W, H); } catch (e) { url = null; } }
       return url ? L.toJpeg(url, W, 0.84) : null;
     };
@@ -62,15 +62,18 @@
         // kadrų skaičius pagal laiko biudžetą: bandomasis 2 kadrų vaizdas tuo pačiu dydžiu parodo kadro kainą
         if (!o.frames && v3.renderPhoto && !N._pdfFast) {
           const t0 = performance.now();
-          try { await v3.renderPhoto({ w: W, h: H, frames: 2, quality: 0.5 }); } catch (e) {}
+          // bandomasis vaizdas iškart tinka „dienos“ vaizdui (tas pats kampas ir apšvietimas) – vienu vaizdu mažiau
+          try { probeUrl = await v3.renderPhoto({ w: W, h: H, frames: 2, quality: 0.86, preset: 'diena', ao: false }); } catch (e) { probeUrl = null; }
           const probe = performance.now() - t0, per = probe / 2;
-          const fit = (o.budget - probe) / 5 / Math.max(1, per); // 5 vaizdai: viršelis, diena, auksinė valanda, svetainė, pjūvio perspektyva
-          frames = Math.max(5, Math.min(24, Math.floor(fit)));
-          // lėtas (programinis) WebGL: mažiau nei 5 kadrai būtų triukšminga – mažiname raišką (iki ½ ploto)
-          if (fit < 5) { const k = Math.sqrt(Math.max(0.5, fit / 5)); W = Math.round(W * k); H = Math.round(H * k); }
+          const fit = (o.budget - probe) / (probeUrl ? 4 : 5) / Math.max(1, per); // viršelis, (diena), auksinė valanda, svetainė, pjūvio perspektyva
+          // laiko biudžetas laikomas ir lėtame (programiniame) WebGL: mažiau kadrų (iki 2, be AO) ir mažesnė raiška (iki 30 % ploto),
+          // šešėlių žemėlapis 2048 vietoje 4096 (agentas F: anksčiau min. 5 kadrai ir ½ ploto – 50 s vietoje 18 s)
+          frames = Math.max(fit < 1.5 ? 1 : 2, Math.min(24, Math.floor(fit)));
+          if (fit < 2) { const k = Math.sqrt(Math.max(0.3, fit / 2)); W = Math.round(W * k); H = Math.round(H * k); }
+          if (fit < 5) shadowMap = 2048;
         }
         res.frames = frames;
-        res.day = await shot('diena');
+        res.day = probeUrl ? await L.toJpeg(probeUrl, W, 0.84) : await shot('diena');
         // viršeliui – kitas kampas: žemesnis 3/4 vaizdas į labiausiai įstiklintą fasadą (kamera plane – kryptis (sin θ, cos θ))
         const dif = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
         const tf = facadeTheta(p);
@@ -83,7 +86,7 @@
         // pjūvio perspektyva A–A (persp-section.js): ta pati plokštuma kaip 2D pjūvio
         if (N.PerspSection && !N._pdfFast) {
           try {
-            const ps = await N.PerspSection.render(v3, p, { w: W, h: H, frames, ao: frames >= 10 ? undefined : false });
+            const ps = await N.PerspSection.render(v3, p, { w: W, h: H, frames, ao: frames >= 10 ? undefined : false, shadow: shadowMap || undefined });
             if (ps && ps.url) { const j = await L.toJpeg(ps.url, W, 0.86); if (j) res.sect = Object.assign(j, { caption: N.PerspSection.caption(p) }); }
           } catch (e) { console.warn('Pjūvio perspektyva', e); }
         }

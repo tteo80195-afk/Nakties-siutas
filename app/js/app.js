@@ -152,6 +152,7 @@
         try {
           const where = await N.Store.save(this.p);
           $('#saved').textContent = where === 'cloud' ? 'Išsaugota paskyroje' : 'Išsaugota naršyklėje';
+          if (N.Store.lastConflict) { N.Store.lastConflict = null; this.toast('Projektą tuo metu pakeitė kita kortelė ar įrenginys – jų variantas išsaugotas versijų istorijoje (Projektas → Versijos).'); }
           N.Store.maybeAutoVersion(this.p).catch((e) => console.warn(e));
         } catch (e) {
           console.warn(e);
@@ -1469,7 +1470,8 @@
       const stages = {};
       e.stages.forEach((s) => { stages[s.key] = { name: s.name, cost: s.cost, days: s.days }; });
       return {
-        total: e.total, net: e.net, days: e.stages.reduce((a, s) => a + s.days, 0),
+        // trukmė – tas pats šaltinis kaip visur (Monte Karlo P50, simui.js); atsarginis – darbo dienos
+        total: e.total, net: e.net, days: e.stages.reduce((a, s) => a + s.days, 0), dur: ((f) => (f ? Math.round(f.m50 * 10) / 10 : null))(N.buildForecast && N.buildForecast(p, e)),
         rooms: indoor.length, bed: indoor.filter((r) => r.type === 'bedroom' || r.type === 'kids').length,
         floors: new Set(indoor.filter((r) => r.level >= 0).map((r) => r.level)).size,
         cls: en ? en.cls || en.class : '–', yearly: en ? en.costYear || en.yearCost || en.cost : null,
@@ -1498,7 +1500,7 @@
         ${row('Kaina už m²', A.total / Math.max(1, A.net), B.total / Math.max(1, B.net), T, true)}
         ${row('Patalpos', A.rooms, B.rooms, I, false, true)}
         ${row('Miegamieji', A.bed, B.bed, I, false, true)}
-        ${row('Statybų trukmė', A.days, B.days, D)}
+        ${A.dur != null && B.dur != null ? row('Statybų trukmė (P50)', A.dur, B.dur, (v) => (N.fmtMonths ? N.fmtMonths(v) : v) + ' mėn.') : row('Statybų trukmė', A.days, B.days, D)}
         <tr><td>Energinė klasė</td><td>${esc(A.cls)}</td><td>${esc(B.cls)}</td><td></td></tr>
         ${A.yearly != null && B.yearly != null ? row('Šildymas per metus', A.yearly, B.yearly, (v) => Math.round(v) + ' €') : ''}
         <tr><th colspan="4">Etapai</th></tr>
@@ -1618,7 +1620,7 @@
       };
     },
     help() {
-      const k = [['V', 'Žymėti'], ['K', 'Kambarys'], ['P', 'Laisva forma'], ['W', 'Pertvara'], ['D / L', 'Durys / langas'], ['S / B', 'Laiptai / baldai'], ['M', 'Matuoti'], ['R', 'Pasukti baldą arba keisti durų pusę'], ['Delete', 'Ištrinti'], ['Ctrl+D', 'Kopijuoti'], ['Ctrl+C / Ctrl+V', 'Kopijuoti ir įklijuoti (ir į kitą aukštą)'], ['Rodyklės', 'Pastumti 1 cm (su Shift – 10 cm)'], ['Ctrl+Z / Ctrl+Y', 'Atšaukti / pakartoti'], ['F', 'Rodyti visą planą'], ['3', 'Didelis 3D vaizdas'], ['Tarpas + vilkti', 'Stumdyti planą'], ['Alt', 'Be prisitraukimo'], ['Shift', 'Piešiant – bet koks kampas']];
+      const k = [['V', 'Žymėti'], ['K', 'Kambarys'], ['P', 'Laisva forma'], ['W', 'Pertvara'], ['D / L', 'Durys / langas'], ['S / B', 'Laiptai / baldai'], ['M', 'Matuoti'], ['R', 'Pasukti baldą arba keisti durų pusę'], ['Delete', 'Ištrinti'], ['Ctrl+D', 'Kopijuoti'], ['Ctrl+C / Ctrl+V', 'Kopijuoti ir įklijuoti (ir į kitą aukštą)'], ['Rodyklės', 'Pastumti 1 cm (su Shift – 10 cm)'], ['Ctrl+Z / Ctrl+Y', 'Atšaukti / pakartoti'], ['F', 'Rodyti visą planą'], ['3', 'Didelis 3D vaizdas'], ['Tarpas + vilkti', 'Stumdyti planą'], ['Alt', 'Be prisitraukimo (laisvas taškas)'], ['Shift', 'Piešiant – kampas kas 15°'], ['Skaičiai + Enter', 'Piešiant – ilgis (4,5) arba kambario dydis (5x4); Esc – atšaukti įvestį']];
       this.dialog(`<h2>Spartieji klavišai</h2><div class="keys">${k.map(([a, b]) => `<kbd>${a}</kbd><span>${b}</span>`).join('')}</div><div class="row"><button class="btn pri" value="ok">Gerai</button></div>`);
     },
 

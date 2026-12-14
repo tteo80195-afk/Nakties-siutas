@@ -50,16 +50,42 @@
       if (this.mode === 'cloud') {
         try {
           const s = await this.col().doc(id).get();
-          if (s.exists) return N.normalize(JSON.parse(s.data().json));
+          if (s.exists) { const p = N.normalize(JSON.parse(s.data().json)); this.base(p.id, p.updated); return p; }
         } catch (e) { console.warn(e); }
       }
       const l = LS.get('nk-p-' + id);
+      if (l) this.base(id, l.updated);
       return l ? N.normalize(l) : null;
+    },
+    /* Konfliktai: jei kita kortelė ar įrenginys išsaugojo projektą po to, kai šis jį įkėlė ar paskutinį kartą išsaugojo,
+       prieš perrašant jų variantas išsaugomas kaip versija (niekas neprarandama), lastConflict – pranešimui. */
+    _base: {},
+    base(id, updated) { if (id) this._base[id] = updated || 0; },
+    async _theirs(id) {
+      if (this.mode === 'cloud') {
+        try { const s = await this.col().doc(id).get(); if (s.exists) { const d = s.data(); return { updated: d.updated || 0, json: d.json }; } } catch (e) { console.warn(e); }
+        return null;
+      }
+      const l = LS.get('nk-p-' + id);
+      return l ? { updated: l.updated || 0, json: JSON.stringify(l) } : null;
     },
     async save(p) {
       const { _rev, ...clean } = p;
-      clean.updated = Date.now();
+      const known = this._base[p.id];
+      if (known != null) {
+        const th = await this._theirs(p.id);
+        if (th && th.updated > known) {
+          try {
+            const tp = N.normalize(JSON.parse(th.json));
+            tp.id = p.id;
+            await this.saveVersion(tp, 'Kitos kortelės ar įrenginio pakeitimai ' + new Date(th.updated).toLocaleTimeString(N.LOCALE || 'lt-LT', { hour: '2-digit', minute: '2-digit' }), false);
+          } catch (e) { console.warn(e); }
+          this.lastConflict = { id: p.id, theirs: th.updated, mine: known };
+        }
+      }
+      clean.updated = Math.max(Date.now(), (known || 0) + 1);
       p.updated = clean.updated;
+      this.base(p.id, clean.updated);
       const json = JSON.stringify(clean);
       // vietinė kopija visada
       LS.set('nk-p-' + p.id, clean);

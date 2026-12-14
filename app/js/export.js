@@ -140,7 +140,8 @@
     const renders = (N.App && N.App.p === p && N.App.renders) || [];
     for (const rd of renders) { if (rd.url && rd.w && rd.h && res.length < want) res.push({ url: rd.url, w: rd.w, h: rd.h, label: rd.label && rd.label !== 'Vizualizacija' ? rd.label : 'Vizualizacija' }); }
     if (!v3 || res.length >= want) return res;
-    const W = 1500, H = 940;
+    let W = 1500, H = 940, frames = 14, shadow, probeUrl = null;
+    const budget = (N.App && N.App.galleryBudget) || 20000; // ms visiems galerijos vaizdams (agentas F: buvo 4 × 14 kadrų – ~130 s programiniame WebGL)
     const o = v3.orbit;
     const walk = v3.mode === 'walk' || !o;
     const saved = o ? { theta: o.theta, phi: o.phi, radius: o.radius, target: o.target && o.target.clone ? o.target.clone() : null } : null;
@@ -153,12 +154,24 @@
     try {
       if (!walk && v3.fitView) v3.fitView();
       const th0 = o ? o.theta : 0;
-      for (const vw of views) {
+      const n = Math.min(want - res.length, views.length);
+      for (const [vi, vw] of views.entries()) {
         if (res.length >= want) break;
         if (!walk) { o.theta = th0 + vw.dt; o.phi = vw.phi; v3._applyOrbit(); }
         let url = null;
         if (v3.renderPhoto && !v3._busy && !N._pdfFast) {
-          try { url = await v3.renderPhoto({ w: W, h: H, frames: 14, quality: 0.86 }); } catch (e) { url = null; }
+          // pirmas vaizdas – bandomasis (2 kadrai): pagal jo trukmę parenkami kadrai, raiška ir šešėliai likusiems, kad tilptų į biudžetą
+          if (vi === 0 && n > 1) {
+            const t0 = performance.now();
+            try { probeUrl = await v3.renderPhoto({ w: W, h: H, frames: 2, quality: 0.86, ao: false }); } catch (e) { probeUrl = null; }
+            const probe = performance.now() - t0, fit = (budget - probe) / Math.max(1, n - 1) / Math.max(1, probe / 2);
+            frames = Math.max(fit < 1.5 ? 1 : 2, Math.min(14, Math.floor(fit)));
+            if (fit < 2) { const k = Math.sqrt(Math.max(0.3, fit / 2)); W = Math.round(W * k); H = Math.round(H * k); }
+            if (fit < 5) shadow = 2048;
+            url = probeUrl;
+          } else {
+            try { url = await v3.renderPhoto({ w: W, h: H, frames, quality: 0.86, ao: frames >= 10 ? undefined : false, shadow }); } catch (e) { url = null; }
+          }
         }
         if (!url) { try { url = v3.snapshot(W, H); } catch (e) { url = null; } }
         if (!url) continue;

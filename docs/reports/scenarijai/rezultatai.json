@@ -5,7 +5,7 @@
   "actions": 43,
   "excluded": 0,
   "limit": 25,
-  "sec": 65.94,
+  "sec": 77.602,
   "errs": [],
   "overlaps": [],
   "checks": [
@@ -78,7 +78,7 @@
   "actions": 9,
   "excluded": 26,
   "limit": 15,
-  "sec": 53.019,
+  "sec": 68.743,
   "errs": [],
   "overlaps": [],
   "checks": [
@@ -145,7 +145,7 @@
   "actions": 4,
   "excluded": 0,
   "limit": 6,
-  "sec": 43.155,
+  "sec": 56.763,
   "errs": [],
   "overlaps": [],
   "checks": [
@@ -167,17 +167,112 @@
    [
     "Generavimas < 30 s",
     false,
-    "42.4 s"
+    "55.9 s"
    ]
   ],
   "info": {
-   "size": 399496,
+   "size": 399414,
    "pages": 7,
    "imgs": 6,
    "name": "client",
    "keys": [],
-   "sec": 42.411,
+   "sec": 55.897,
    "parts": null
+  }
+ },
+ {
+  "id": "SCN-04",
+  "ok": true,
+  "actions": 16,
+  "excluded": 0,
+  "limit": 20,
+  "sec": 34.24,
+  "errs": [],
+  "overlaps": [],
+  "checks": [
+   [
+    "2 aukštai po ~80 m², aukšto aukštis 2 800 mm",
+    true,
+    "aukštų 2, aukščiai 280, 280 cm, 1 a. 74 m², 2 a. 69.3 m²"
+   ],
+   [
+    "Pakopos pagal STR (h 15–19 cm, b ≥ 25 cm, 2h + b = 60–65 cm)",
+    true,
+    "18 pakopos, h 17.2 cm, b 27.6 cm, 2h + b = 62.1 cm"
+   ],
+   [
+    "Anga perdangoje atimta iš 2 aukšto ploto",
+    true,
+    "2 a. 69.3 m², 1 a. 74 m², laiptų anga 4.7 m²"
+   ],
+   [
+    "Turėklai yra",
+    true,
+    "turėklai: LAI-04 Laiptų turėklai 5.6 m"
+   ],
+   [
+    "Laiptai sąmatoje (LAI eilutė)",
+    true,
+    "LAI-01 Tiesūs laiptai 1 kompl.; LAI-04 Laiptų turėklai 5.6 m"
+   ]
+  ],
+  "info": {
+   "levels": 2,
+   "h": [
+    280,
+    280
+   ],
+   "st": true,
+   "g": {
+    "kind": "straight",
+    "n": 18,
+    "h": 17.2,
+    "b": 27.6,
+    "rule": 62.1,
+    "L": 470,
+    "H": 310,
+    "W": 100,
+    "ok": true,
+    "fitD": 470,
+    "upper": true,
+    "rail": {
+     "need": true,
+     "minSteps": 4,
+     "h": 90,
+     "hMin": 90,
+     "mode": "open",
+     "sides": [
+      {
+       "id": "left",
+       "name": "kairėje",
+       "open": false
+      },
+      {
+       "id": "right",
+       "name": "dešinėje",
+       "open": true
+      }
+     ],
+     "open": [
+      "right"
+     ],
+     "rails": [
+      "right"
+     ],
+     "guardOk": true,
+     "ok": true,
+     "len": 5.6
+    }
+   },
+   "netUp": 69.3,
+   "netDn": 74,
+   "axUp": 81,
+   "hole": 4.7,
+   "lai": [
+    "LAI-01 Tiesūs laiptai 1 kompl.",
+    "LAI-04 Laiptų turėklai 5.6 m"
+   ],
+   "rail": "{\"need\":true,\"minSteps\":4,\"h\":90,\"hMin\":90,\"mode\":\"open\",\"sides\":[{\"id\":\"left\",\""
   }
  },
  {
@@ -186,7 +281,7 @@
   "actions": 2,
   "excluded": 0,
   "limit": 5,
-  "sec": 102.966,
+  "sec": 135.845,
   "errs": [],
   "overlaps": [],
   "checks": [
@@ -208,10 +303,220 @@
   ],
   "info": {
    "type": "application/pdf",
-   "size": 2357341,
+   "size": 2357103,
    "name": "pp",
    "pages": 21,
    "zipMenu": false
+  }
+ },
+ {
+  "id": "SCN-06",
+  "ok": true,
+  "actions": 3,
+  "excluded": 3,
+  "limit": 3,
+  "sec": 13.251,
+  "errs": [],
+  "overlaps": [],
+  "checks": [
+   [
+    "Kortelė rodo, kuri sąlyga netenkinama ir kiek trūksta",
+    true,
+    "ĮspėjimasEnerginė klasė A+ – reikia A++Nuo 2021 m. nauji namai Lietuvoje turi būti A++ klasės (STR 2.01.02). Pagal mūsų skaičiavimą šis namas – A+ klasės: atsinaujinančios energijos per mažai: Kers = 0,89, o A++ reikia daugiau nei 1 (atsinaujinanti pirminė energija turi viršyti neatsinaujinančią) – "
+   ],
+   [
+    "Pasiūlymas „Pridėti PV“ priimamas 1 paspaudimu",
+    true,
+    "mygtukas yra"
+   ],
+   [
+    "Po to visos A++ sąlygos tenkinamos",
+    true,
+    "energinės klasės pažeidimų nėra"
+   ],
+   [
+    "PV kaina sąmatoje",
+    true,
+    "Saulės elektrinė ant stogo 1770 T"
+   ]
+  ],
+  "info": {
+   "solar": 3,
+   "enErr": null,
+   "pv": [
+    "Saulės elektrinė ant stogo 1770 T"
+   ],
+   "before": {
+    "u": "{\"water\":\"city\",\"sewer\":\"city\",\"solar\":0,\"recup\":true}",
+    "cls": "Energinė klasė A+ – reikia A++"
+   },
+   "card": "ĮspėjimasEnerginė klasė A+ – reikia A++Nuo 2021 m. nauji namai Lietuvoje turi būti A++ klasės (STR 2.01.02). Pagal mūsų skaičiavimą šis namas – A+ klasės: atsinaujinančios energijos per mažai: Kers = 0,89, o A++ reikia daugiau nei 1 (atsinaujinanti pirminė energija turi viršyti neatsinaujinančią) – ",
+   "fixSel": "#pb [data-nfix=\"0\"]"
+  }
+ },
+ {
+  "id": "SCN-07",
+  "ok": true,
+  "actions": 1,
+  "excluded": 7,
+  "limit": 2,
+  "sec": 18.34,
+  "errs": [],
+  "overlaps": [],
+  "checks": [
+   [
+    "Raudonas STR perspėjimas su norma ir šaltiniu",
+    true,
+    "klaida: „Arti sklypo ribos“ – Namas (~5,6 m aukščio) tik 2 m nuo sklypo ribos. Reikia ne mažiau kaip 3 m; arčiau statyti galima tik su kaimyno raštišku sutikimu. (STR 2.02.12:2026 10 p.); skydelyje „Sklypas“: Iki sklypo ribos tik 2 m. Arčiau nei 3 m reikia kaimyno sutikimo (STR 2.02.12:2026 10 p.).Pastumti iki normosBus kaimyno sutikimas"
+   ],
+   [
+    "Du pasiūlymai: „Pastumti iki normos“ ir „Reikia kaimyno sutikimo“",
+    true,
+    "Pastumti iki normos / Bus kaimyno sutikimas"
+   ],
+   [
+    "Pasirinkus „Pastumti“, perspėjimas dingsta",
+    true,
+    "dingo; iki ribos dabar 3.0 m"
+   ]
+  ],
+  "info": {
+   "dx": 4.1,
+   "w": {
+    "sev": "klaida",
+    "title": "Arti sklypo ribos",
+    "text": "Namas (~5,6 m aukščio) tik 2 m nuo sklypo ribos. Reikia ne mažiau kaip 3 m; arčiau statyti galima tik su kaimyno raštišku sutikimu. (STR 2.02.12:2026 10 p.)",
+    "fix": "Patraukite namą toliau nuo ribos (dar ~1 m) arba padidinkite sklypą.",
+    "fx": {
+     "k": "siteFit",
+     "need": 300
+    }
+   },
+   "btns": {
+    "txt": "Iki sklypo ribos tik 2 m. Arčiau nei 3 m reikia kaimyno sutikimo (STR 2.02.12:2026 10 p.).Pastumti iki normosBus kaimyno sutikimas",
+    "fixes": [
+     "Pastumti iki normos",
+     "Bus kaimyno sutikimas"
+    ]
+   },
+   "after": null,
+   "d2": 305
+  }
+ },
+ {
+  "id": "SCN-09",
+  "ok": false,
+  "actions": 9,
+  "excluded": 0,
+  "limit": 7,
+  "sec": 18.26,
+  "errs": [],
+  "overlaps": [],
+  "checks": [
+   [
+    "Kiekviename kambaryje ≥ 1 jungiklis ir ≥ 1 šviestuvas",
+    true,
+    "8 kambariai OK"
+   ],
+   [
+    "Rozetės pagal kambario tipą",
+    true,
+    "Virtuvė 2: 5, Miegamasis: 3, Koridorius: 1, Miegamasis 2: 3, Miegamasis 3: 3, Vonia: 1, Prieškambaris: 1, Garažas: 3"
+   ],
+   [
+    "Simbolių skaičius = ELE kiekiai sąmatoje (po redagavimo)",
+    false,
+    "rozečių simbolių plane 20 → 19 → 21 (lizdų 38 → 36 → 40); sąmatoje 21 → 20 → 22 (ELE-02 Rozetės viengubos 2; ELE-02 Rozetės dvigubos 18; ELE-03 Jungikliai 7; ELE-03 Perjungiami jungikliai (iš dviejų vietų) 2; ELE-02 Rozetės IP44 (drėgnos patalpos, lauke) 2)"
+   ],
+   [
+    "Pakeitimai pereina į sąmatą (tiek pat, kiek plane)",
+    true,
+    "plane -1, +2; sąmatoje -1, +2"
+   ],
+   [
+    "Po redagavimo kiekiai atsinaujina < 300 ms",
+    true,
+    "sąmatos ir inžinerijos kiekių perskaičiavimas 11 ms (vidurkis iš 5)"
+   ]
+  ],
+  "info": {
+   "q": {
+    "per": [
+     {
+      "n": "Virtuvė 2",
+      "sw": 1,
+      "li": 3,
+      "so": 5
+     },
+     {
+      "n": "Miegamasis",
+      "sw": 1,
+      "li": 2,
+      "so": 3
+     },
+     {
+      "n": "Koridorius",
+      "sw": 2,
+      "li": 1,
+      "so": 1
+     },
+     {
+      "n": "Miegamasis 2",
+      "sw": 1,
+      "li": 1,
+      "so": 3
+     },
+     {
+      "n": "Miegamasis 3",
+      "sw": 1,
+      "li": 1,
+      "so": 3
+     },
+     {
+      "n": "Vonia",
+      "sw": 1,
+      "li": 1,
+      "so": 1
+     },
+     {
+      "n": "Prieškambaris",
+      "sw": 1,
+      "li": 1,
+      "so": 1
+     },
+     {
+      "n": "Garažas",
+      "sw": 1,
+      "li": 2,
+      "so": 3
+     }
+    ],
+    "n": 53,
+    "sock": {
+     "id": "ewnpmw1h",
+     "x": 220,
+     "y": 24
+    },
+    "types": "light,switch,ded,socket,switch2,light-out,smoke,bell,panel"
+   },
+   "c0": {
+    "sock": 20,
+    "sockN": 38,
+    "est": "ELE-02 Rozetės viengubos 2; ELE-02 Rozetės dvigubos 17; ELE-03 Jungikliai 7; ELE-03 Perjungiami jungikliai (iš dviejų vietų) 2; ELE-02 Rozetės IP44 (drėgnos patalpos, lauke) 2",
+    "estSock": 21
+   },
+   "c1": {
+    "sock": 19,
+    "sockN": 36,
+    "est": "ELE-02 Rozetės viengubos 2; ELE-02 Rozetės dvigubos 16; ELE-03 Jungikliai 7; ELE-03 Perjungiami jungikliai (iš dviejų vietų) 2; ELE-02 Rozetės IP44 (drėgnos patalpos, lauke) 2",
+    "estSock": 20
+   },
+   "c2": {
+    "sock": 21,
+    "sockN": 40,
+    "est": "ELE-02 Rozetės viengubos 2; ELE-02 Rozetės dvigubos 18; ELE-03 Jungikliai 7; ELE-03 Perjungiami jungikliai (iš dviejų vietų) 2; ELE-02 Rozetės IP44 (drėgnos patalpos, lauke) 2",
+    "estSock": 22
+   }
   }
  }
 ]

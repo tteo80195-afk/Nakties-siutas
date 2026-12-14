@@ -1186,9 +1186,10 @@
         this.cam.aspect = W / H; this.cam.updateProjectionMatrix();
         r.setRenderTarget(rt);
         r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px);
-        const t0 = performance.now();
-        for (let i = 0; i < 2; i++) { r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px); }
-        this._rasterMs = (performance.now() - t0) / 2;
+        // mažiausias iš 3 kadrų – pirmieji gali dar kompiliuoti šešėliuokles ar laukti kitų darbų
+        let best = Infinity;
+        for (let i = 0; i < 3; i++) { const t0 = performance.now(); r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px); best = Math.min(best, performance.now() - t0); }
+        this._rasterMs = best;
       } finally {
         r.setRenderTarget(null); rt.dispose();
         this.cam.aspect = asp; this.cam.updateProjectionMatrix();
@@ -1261,7 +1262,7 @@
           if (Math.abs(k - 1) > 0.02) cam.position.sub(this.orbit.target).multiplyScalar(k).add(this.orbit.target);
         }
         if (this.lampLights.length) this._assignLamps();
-        this._shadowSize(Math.min(4096, maxT));
+        this._shadowSize(Math.min(o.shadow || 4096, maxT)); // o.shadow – mažesnis šešėlių žemėlapis laiko biudžetui (pdf-client.js)
         if (this.mode === 'walk') {
           const b = this._bbox();
           this._fitSunAt(new T.Vector3(M((b.x0 + b.x1) / 2), cam.position.y, M((b.y0 + b.y1) / 2)), Math.max(10, M(Math.max(b.w, b.h)) / 2 + 3));
