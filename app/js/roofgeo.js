@@ -757,6 +757,11 @@
         }
         const w = (r[2] - r[0]) / 100, d = (r[3] - r[1]) / 100;
         rec.area += w * d; rec.per += 2 * (w + d);
+        // TK-109 (TIKSLUMAS): kiekiams – išoriniais matmenimis: kraštinė prie lauko +t/2 (ex), prie aukštesnio aukšto sienos −t/2 (iki jos išorinio paviršiaus)
+        const up = (q) => polysU.some((P) => G.inPoly(q, P)), hw = ext / 2;
+        const sx0 = ex[0] || (up([r[0] - 5, my]) ? -hw : 0), sy0 = ex[1] || (up([mx, r[1] - 5]) ? -hw : 0);
+        const sx1 = ex[2] || (up([r[2] + 5, my]) ? -hw : 0), sy1 = ex[3] || (up([mx, r[3] + 5]) ? -hw : 0);
+        rec.areaOut = (rec.areaOut || 0) + (Math.max(0, r[2] - r[0] + sx0 + sx1) * Math.max(0, r[3] - r[1] + sy0 + sy1)) / 1e4;
         rec.rects.push({ r, pts, edges });
       }
       out.push(rec);

@@ -89,7 +89,7 @@ module.exports = {
     { k: 'foot', label: 'Užstatymo plotas', v: foot, unit: 'm²', get: 'A.footprint', f: '10,4 × 8,4' },
     { k: 'site', label: 'Sklypo plotas', v: site, unit: 'm²', get: 'A.site', f: '25 × 30' },
     { k: 'terr', label: 'Terasa (atskirai)', v: deck, unit: 'm²', get: 'A.terrace', f: '6 × 3,5' },
-    { k: 'sie', label: 'Išorinės sienos (be frontonų)', v: 36 * 3.05 - extA, unit: 'm²', get: ln('SIE-01'), f: '36 × 3,05 − 14,73' },
+    { k: 'sie', label: 'Išorinės sienos (be frontonų)', v: 36 * 3.05 - extA, unit: 'm²', get: ln('SIE-01') + ' - N.Core.facade.gableList(p).reduce((s,g)=>s+g.area,0)', f: '36 × 3,05 − 14,73 (TK-251: SIE-01 dabar su frontonais – tikrinama dalis be jų)' },
     { k: 'win', label: 'Langų plotas', v: extA - 2.1, unit: 'm²', get: ln('LAN-06'), f: 'HST 5,52 + 3 × 2,25 + 0,36' },
     // tvora
     { k: 'f-len', label: 'Tvora be vartų', v: fenceLen, unit: 'm', get: ln('TVR-01'), f: '110 − 4 − 1' },

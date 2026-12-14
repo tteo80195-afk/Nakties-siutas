@@ -27,11 +27,69 @@
     // T50 (TIKSLUMAS): tvoros ir turėklai (p.walls kind 'fence' / 'rail') – ne pastato sienos: į sienų, angų, pamatų ir fasado kiekius neįtraukiami
     const bldg = (w) => !!w && w.kind !== 'fence' && w.kind !== 'rail';
     const extLen = (i) => geo[i].walls.filter((w) => bldg(w) && w.ext).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
-    const intLen = (i) => geo[i].walls.filter((w) => bldg(w) && !w.ext).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
+    /* TK-101 (TIKSLUMAS): vidinės sienos laisvas ilgis tarp kitų sienų paviršių (ne ašimis). Atimama sienos dalis kitos sienos storyje:
+       T sandūroje (ši siena baigiasi kitos sienos viduryje) – pusė tos sienos storio; prie išorinės sienos kampo – pusė išorinės sienos storio;
+       sankryžoje (abi kiaurai) – trumpesnė siena netenka viso ilgesniosios storio (kvadratas skaičiuojamas vieną kartą); dviejų vidinių
+       sienų L kampe ašių ilgiai jau kampą skaičiuoja vieną kartą. Grąžina {len (cm), parts: [[s0, s1]] (cm nuo w.a)}. */
+    const freeCache = new Map();
+    const freeOf = (i, S) => {
+      if (freeCache.has(S)) return freeCache.get(S);
+      const W = geo[i].walls.filter(bldg), si = W.indexOf(S), Ls = G.dist(S.a, S.b), tol = 2;
+      const u = Ls > 0 ? [(S.b[0] - S.a[0]) / Ls, (S.b[1] - S.a[1]) / Ls] : [1, 0], iv = [];
+      if (!S.ext && Ls >= 1) W.forEach((V, vi) => {
+        const Lv = G.dist(V.a, V.b);
+        if (V === S || Lv < 1) return;
+        const v = [(V.b[0] - V.a[0]) / Lv, (V.b[1] - V.a[1]) / Lv], cr = u[0] * v[1] - u[1] * v[0];
+        if (Math.abs(cr) < 0.05) return; // lygiagrečios
+        const dx = V.a[0] - S.a[0], dy = V.a[1] - S.a[1], sg = (dx * v[1] - dy * v[0]) / cr, tu = (dx * u[1] - dy * u[0]) / cr;
+        const sIn = sg > tol && sg < Ls - tol, sEnd = Math.abs(sg) <= tol || Math.abs(sg - Ls) <= tol;
+        let vIn = tu > tol && tu < Lv - tol, vEnd = Math.abs(tu) <= tol || Math.abs(tu - Lv) <= tol;
+        // siena V gali būti padalyta toje vietoje (pvz. dalis pažymėta laikančia) – jei už galo tęsiasi kolinearė siena, laikoma kiaurine
+        if (vEnd) {
+          const P = Math.abs(tu) <= tol ? V.a : V.b;
+          if (W.some((U) => U !== V && U !== S && G.dist(U.a, U.b) >= 1 && (G.dist(U.a, P) <= tol || G.dist(U.b, P) <= tol) && G.lineDist(V.a, V.b, G.dist(U.a, P) <= tol ? U.b : U.a) <= tol)) { vIn = true; vEnd = false; }
+        }
+        const shorter = Ls < Lv - 0.5 || (Math.abs(Ls - Lv) <= 0.5 && si > vi);
+        const cover = (vIn && sEnd) || (vIn && sIn && (V.ext || shorter)) || (vEnd && sEnd && V.ext);
+        if (!cover) return;
+        const hw = (V.t || 0) / 2 / Math.abs(cr);
+        const a = Math.max(0, sg - hw), c = Math.min(Ls, sg + hw);
+        if (c > a) iv.push([a, c]);
+      });
+      iv.sort((x, y) => x[0] - y[0]);
+      const parts = [];
+      let cur = 0;
+      iv.forEach(([a, c]) => { if (a > cur) parts.push([cur, a]); cur = Math.max(cur, c); });
+      if (Ls > cur) parts.push([cur, Ls]);
+      const r = { len: parts.reduce((s, q) => s + q[1] - q[0], 0), parts };
+      freeCache.set(S, r);
+      return r;
+    };
+    const freeLen = (i, w) => (w.ext ? G.dist(w.a, w.b) : freeOf(i, w).len);
+    const intLen = (i) => geo[i].walls.filter((w) => bldg(w) && !w.ext).reduce((s, w) => s + freeLen(i, w), 0) / 100;
     // T26: pamatai tik po laikančiomis sienomis (išorinės + laikančios vidinės ≥ 15 cm); lengvos pertvaros – ant grindų plokštės
-    const bearIntLen = (i) => geo[i].walls.filter((w) => bldg(w) && !w.ext && N.isBearingWall(w)).reduce((s, w) => s + G.dist(w.a, w.b), 0) / 100;
+    const bearIntLen = (i) => geo[i].walls.filter((w) => bldg(w) && !w.ext && N.isBearingWall(w)).reduce((s, w) => s + freeLen(i, w), 0) / 100;
     const openArea = (i, ext) => geo[i].openings.filter((x) => bldg(x.wall) && !!x.wall.ext === ext).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
     const g0 = ground.length ? ground[0] : 0;
+    // TK-110 (TIKSLUMAS): sienos ilgis (m), kuris remiasi į rūsio sieną (ta pati ašies linija rūsyje) – ten juostinių pamatų nereikia (PAM-05)
+    const bWalls = basements.flatMap((b) => geo[b].walls.filter(bldg));
+    const onBasement = (w) => {
+      const L = G.dist(w.a, w.b);
+      if (L < 1 || !bWalls.length) return 0;
+      const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], iv = [];
+      bWalls.forEach((v) => {
+        const Lv = G.dist(v.a, v.b);
+        if (Lv < 1 || Math.abs(u[0] * (v.b[1] - v.a[1]) - u[1] * (v.b[0] - v.a[0])) / Lv > 0.02) return;
+        if (G.lineDist(w.a, w.b, v.a) > 2 || G.lineDist(w.a, w.b, v.b) > 2) return;
+        const s = (q) => (q[0] - w.a[0]) * u[0] + (q[1] - w.a[1]) * u[1];
+        const s0 = Math.max(0, Math.min(s(v.a), s(v.b))), s1 = Math.min(L, Math.max(s(v.a), s(v.b)));
+        if (s1 > s0) iv.push([s0, s1]);
+      });
+      iv.sort((x, y) => x[0] - y[0]);
+      let tot = 0, cur = -Infinity;
+      iv.forEach(([x, y]) => { if (y <= cur) return; tot += y - Math.max(x, cur); cur = y; });
+      return tot / 100;
+    };
     const nf = (v, d = 2) => N.fmtN(v, d);
     const B = (f, el) => ({ f, el: el || [] }); // GRK-13: kiekio pagrindimas (formulė ir elementai)
     const foot0 = ground.length ? grossArea(g0) : 0;
@@ -41,7 +99,7 @@
     const U = Object.assign({ water: 'city', sewer: 'city', solar: 0, heat: 'INZ-02', recup: true }, p.utilities || {});
     const part = ex.partition || 'SIE-05';
     const indoorRooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3);
-    return { G, S, ex, bldg, ground, basements, allLevels, geo, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd, totalGross, U, part, indoorRooms };
+    return { G, S, ex, bldg, ground, basements, allLevels, geo, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd, totalGross, U, part, indoorRooms, onBasement, freeOf, freeLen };
   }
   /** Eilučių rinkiklis su tuo pačiu parašu kaip estimate.js add(stage, code, qty, opts); kiekis ≤ 0 – eilutės nėra (kaip sąmatoje). */
   function collector() {
@@ -54,11 +112,13 @@
   }
 
   function found(p, X) {
-    const { ground, basements, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd } = X;
+    const { G, ground, basements, geo, bldg, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd, onBasement } = X;
     const { out, add } = collector();
     if (ground.length) {
       const fEl = [{ k: 'walls', li: g0, ext: true }, { k: 'walls', li: g0, bear: true }];
-      if (fnd === 'PAM-01') add('found', 'PAM-01', +(per0 + bearIntLen(g0)).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)', b: B(`išorinių sienų perimetras ${nf(per0)} m + laikančios vidinės sienos (≥ 15 cm) ${nf(bearIntLen(g0))} m`, fEl) });
+      // TK-110: virš rūsio sienos remiasi į rūsio sienas (PAM-05) – juostiniai pamatai tik likusiai daliai
+      const onB = basements.length ? geo[g0].walls.filter((w) => bldg(w) && (w.ext || N.isBearingWall(w))).reduce((s, w) => s + onBasement(w), 0) : 0;
+      if (fnd === 'PAM-01') add('found', 'PAM-01', +Math.max(0, per0 + bearIntLen(g0) - onB).toFixed(1), { name: 'Juostiniai pamatai (išorės ir laikančios sienos)', b: B(`išorinių sienų perimetras ${nf(per0)} m + laikančios vidinės sienos (≥ 15 cm) ${nf(bearIntLen(g0))} m${onB > 0 ? ` − ant rūsio sienų (rūsio pamatai) ${nf(onB)} m` : ''}`, fEl) });
       else if (fnd === 'PAM-02') add('found', 'PAM-02', +foot0.toFixed(1), { b: B(`pirmo aukšto plotas iki sienų ašių ${nf(foot0)} m²`, [{ k: 'level', li: g0 }]) });
       // S5: su rūsiu poliai neskaičiuojami (pamatai – rūsio sienos ir plokštė, PAM-05…07); N.Core.piles tada grąžina tuščią sąrašą
       else if (!basements.length) { const PL = N.Core.piles(p); add('found', 'PAM-03', PL.list.length, { name: 'Poliniai pamatai (kas ≤ 2,2 m)', b: B(`polių išdėstymas (N.Core.piles – tas pats pamatų plane ir 3D): ${PL.walls} laikančios sienos, ${nf(PL.len)} m, poliai sienų galuose ir kas ≤ ${nf(PL.spacing / 100)} m = ${PL.list.length} vnt.`, fEl) }); }
@@ -72,17 +132,21 @@
     basements.forEach((i) => {
       const a = grossArea(i), L = lvl(i), per = extLen(i);
       const lE = [{ k: 'level', li: i }], wE = [{ k: 'walls', li: i, ext: true }], hh = (L.height + L.slab) / 100;
-      add('found', 'PAM-04', +(a * ((L.height + L.slab + 40) / 100)).toFixed(1), { level: i, b: B(`rūsio plotas ${nf(a)} m² × gylis (aukštas + perdanga + 0,4 m pagrindas) ${nf((L.height + L.slab + 40) / 100)} m`, lE) });
+      // TK-111 (TIKSLUMAS): iškasa – bent rūsio išorinio kontūro (statybinio) plotas, ne ašių
+      const aOut = N.Core.areas.levelGross ? N.Core.areas.levelGross(p, i) : a;
+      add('found', 'PAM-04', +(aOut * ((L.height + L.slab + 40) / 100)).toFixed(1), { level: i, b: B(`rūsio išorinio kontūro plotas ${nf(aOut)} m² × gylis (aukštas + perdanga + 0,4 m pagrindas) ${nf((L.height + L.slab + 40) / 100)} m`, lE) });
       add('found', 'PAM-05', +(per * hh).toFixed(1), { level: i, b: B(`rūsio perimetras ${nf(per)} m × aukštis ${nf(hh)} m`, wE) });
-      add('found', 'PAM-06', +(per * hh).toFixed(1), { level: i, b: B(`rūsio perimetras ${nf(per)} m × aukštis ${nf(hh)} m`, wE) });
+      // TK-102 (TIKSLUMAS): hidroizoliacija – išoriniame rūsio sienų paviršiuje (kampuose iki paviršių sankirtos), ne ašimis
+      const perO = C.facade && C.facade.faceSpan ? geo[i].walls.filter((w) => bldg(w) && w.ext).reduce((s, w) => { const f = C.facade.faceSpan(p, i, w); return s + (f ? Math.max(0, f.s1 - f.s0) : G.dist(w.a, w.b)); }, 0) / 100 : per;
+      add('found', 'PAM-06', +(perO * hh).toFixed(1), { level: i, b: B(`rūsio išorinis perimetras (išorinis sienų paviršius) ${nf(perO)} m × aukštis ${nf(hh)} m`, wE) });
       add('found', 'PAM-07', +a.toFixed(1), { level: i, b: B(`rūsio grindų plokštė = rūsio plotas ${nf(a)} m²`, lE) });
-      add('found', 'SIE-06', +Math.max(0, intLen(i) * (L.height / 100) - openArea(i, false)).toFixed(1), { name: 'Rūsio vidinės sienos', level: i, b: B(`vidinių sienų ilgis ${nf(intLen(i))} m × aukštis ${nf(L.height / 100)} m − angos ${nf(openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
+      add('found', 'SIE-06', +Math.max(0, intLen(i) * (L.height / 100) - openArea(i, false)).toFixed(1), { name: 'Rūsio vidinės sienos', level: i, b: B(`vidinių sienų laisvas ilgis (tarp sienų paviršių) ${nf(intLen(i))} m × aukštis ${nf(L.height / 100)} m − angos ${nf(openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
     });
     return out;
   }
 
   function shell(p, X) {
-    const { G, ex, bldg, ground, basements, geo, lvl, grossArea, extLen, intLen, bearIntLen, openArea, nf, B } = X;
+    const { G, ex, bldg, ground, basements, geo, lvl, grossArea, extLen, intLen, bearIntLen, openArea, nf, B, freeLen, freeOf } = X;
     const { out, add } = collector();
     const struct = ex.structure || 'SIE-01';
     const part = ex.partition || 'SIE-05';
@@ -91,19 +155,31 @@
     ground.forEach((i, k) => {
       const L = lvl(i);
       const h = (L.height + (k < ground.length - 1 ? L.slab : 25)) / 100;
-      // pastogės aukštas: išorinės sienos tik iki stogo (pusaukštė sienelė + frontono dalis iki h) – attic.js
+      // TK-251 (TIKSLUMAS): frontonai – mūras iki stogo, tas pats plotas kaip fasade. Pastogės aukštas: sienelė + pilni frontonai iki stogo
+      // (Attic.extAreas, išorinio paviršiaus profilis); kitas aukštas: ilgis × aukštis + frontonų trikampiai virš jo (N.Core.facade.gableList, RoofGeo)
       const AKs = N.Attic && N.Attic.info(p);
-      const grossE = AKs && AKs.li === i ? N.Attic.extAreas(p, h * 100).wall : extLen(i) * h;
+      const atticI = !!(AKs && AKs.li === i);
+      const gbl = !atticI && C.facade && C.facade.gableList ? C.facade.gableList(p).filter((g) => g.li === i).reduce((s, g) => s + g.area, 0) : 0;
+      const grossE = atticI ? N.Attic.extAreas(p, 99999).wall : extLen(i) * h + gbl;
       const ea = Math.max(0, grossE - openArea(i, true));
       extWallArea += grossE - openArea(i, true);
       add('shell', struct, +ea.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.STRUCTURES[struct] || 'Išorinės sienos') + ' – ' + N.levelName(i),
-        b: B(AKs && AKs.li === i ? `pastogės išorinės sienos iki stogo (pusaukštė sienelė + frontonai) ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²` : `išorinių sienų ilgis ${nf(extLen(i))} m × aukštis ${nf(h)} m (aukštas + perdanga) = ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²`, [{ k: 'walls', li: i, ext: true }]) });
+        b: B(atticI ? `pastogės išorinės sienos iki stogo (pusaukštė sienelė + pilni frontonai) ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²` : `išorinių sienų ilgis ${nf(extLen(i))} m × aukštis ${nf(h)} m (aukštas + perdanga)${gbl > 0 ? ` + frontonai iki stogo ${nf(gbl)} m²` : ''} = ${nf(grossE)} m² − išorinės angos ${nf(openArea(i, true))} m²`, [{ k: 'walls', li: i, ext: true }]) });
       // T34: laikančios vidinės sienos (N.isBearingWall – ≥ 15 cm arba pažymėtos laikančiomis, p.struct.bear) – mūrinės (SIE-06), likusios – pertvaros
       const bIL = bearIntLen(i), pIL = Math.max(0, intLen(i) - bIL);
       const opI = (bear) => geo[i].openings.filter((x) => bldg(x.wall) && !x.wall.ext && N.isBearingWall(x.wall) === bear).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
-      const ia = Math.max(0, pIL * (L.height / 100) - (bIL > 0 ? opI(false) : openArea(i, false)));
+      // TK-252 (TIKSLUMAS): pastogėje vidinės sienos – tik iki nuožulnių lubų (lubų aukštis sienos ašies linijoje, Attic.wallProfile 'ceil')
+      const wSurf = (w) => {
+        const fr = freeOf(i, w);
+        if (!atticI) return (fr.len / 100) * (L.height / 100);
+        let a = 0;
+        fr.parts.forEach(([s0, s1]) => { const pr = N.Attic.wallProfile(p, w.a, w.b, 0, L.height, s0, s1, 'ceil'); for (let k = 1; k < pr.length; k++) a += ((pr[k].top + pr[k - 1].top) / 2) * (pr[k].s - pr[k - 1].s); });
+        return a / 1e4;
+      };
+      const pA = atticI ? geo[i].walls.filter((w) => bldg(w) && !w.ext && !N.isBearingWall(w)).reduce((s, w) => s + wSurf(w), 0) : pIL * (L.height / 100);
+      const ia = Math.max(0, pA - (bIL > 0 ? opI(false) : openArea(i, false)));
       add('shell', part, +ia.toFixed(1), { sub: 'shell:' + i, level: i, name: (N.PARTITIONS[part] || 'Pertvaros') + ' – ' + N.levelName(i),
-        b: B(`vidinių ${bIL > 0 ? 'nelaikančių ' : ''}sienų ilgis ${nf(pIL)} m × aukštis ${nf(L.height / 100)} m = ${nf(pIL * (L.height / 100))} m² − vidaus angos ${nf(bIL > 0 ? opI(false) : openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
+        b: B(`vidinių ${bIL > 0 ? 'nelaikančių ' : ''}sienų laisvas ilgis (tarp sienų paviršių) ${nf(pIL)} m × ${atticI ? `aukštis iki nuožulnių lubų (≤ ${nf(L.height / 100)} m)` : `aukštis ${nf(L.height / 100)} m`} = ${nf(pA)} m² − vidaus angos ${nf(bIL > 0 ? opI(false) : openArea(i, false))} m²`, [{ k: 'walls', li: i, ext: false }]) });
       // S5: laikančios vidinės sienos įkainojamos pagal sienos tipą (rinkinį, N.Core.walls): laikantis rinkinys – jo kodas (ASM-INT-SIL175 → SIE-06,
       // išorinis rinkinys vidinei sienai → SIE-01…04); nelaikantis rinkinys (GK), bet siena laikanti (≥ 15 cm ar pažymėta) – ASM-INT-SIL175 (SIE-06)
       if (bIL > 0) {
@@ -111,14 +187,15 @@
         const codeOf = (w) => asmCode(CW && w.asm ? CW.asm(w.asm) : null) || asmCode(CW ? CW.asm('ASM-INT-SIL175') : null) || 'SIE-06';
         const byCode = new Map();
         geo[i].walls.filter((w) => bldg(w) && !w.ext && N.isBearingWall(w)).forEach((w) => {
-          const c = codeOf(w), o = byCode.get(c) || { len: 0, op: 0 };
-          o.len += G.dist(w.a, w.b) / 100;
+          const c = codeOf(w), o = byCode.get(c) || { len: 0, op: 0, a: 0 };
+          o.len += freeLen(i, w) / 100; // TK-101: laisvas ilgis
+          o.a += wSurf(w); // TK-252: pastogėje – iki nuožulnių lubų
           o.op += geo[i].openings.filter((x) => x.wall === w).reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
           byCode.set(c, o);
         });
-        byCode.forEach((o, c) => add('shell', c, +Math.max(0, o.len * (L.height / 100) - o.op).toFixed(1), { sub: 'shell:' + i, level: i,
+        byCode.forEach((o, c) => add('shell', c, +Math.max(0, o.a - o.op).toFixed(1), { sub: 'shell:' + i, level: i,
           name: 'Vidinės laikančios sienos – ' + (c === 'SIE-06' ? 'mūrinės' : String(N.STRUCTURES[c] || c).toLowerCase()) + ' – ' + N.levelName(i),
-          b: B(`laikančių vidinių sienų (${c}) ilgis ${nf(o.len)} m × aukštis ${nf(L.height / 100)} m − angos jose ${nf(o.op)} m² (pamatai po jomis – pamatų eilutėje)`, [{ k: 'walls', li: i, bear: true }]) }));
+          b: B(`laikančių vidinių sienų (${c}) laisvas ilgis ${nf(o.len)} m × ${atticI ? 'aukštis iki nuožulnių lubų' : `aukštis ${nf(L.height / 100)} m`} = ${nf(o.a)} m² − angos jose ${nf(o.op)} m² (pamatai po jomis – pamatų eilutėje)`, [{ k: 'walls', li: i, bear: true }]) }));
       }
       geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; else if (bldg(x.wall) && N.isBearingWall(x.wall)) { lintI += (x.o.w + 50) / 100; nLintI++; } });
     });
@@ -246,13 +323,21 @@
         if (i === top) return;
         // E9: atviros dalies įrašas iš stogų modelio (N.RoofGeo.exposed – tas pats kaip 3D buildExposed ir covers); be jo – senas skaičiavimas
         let a = 0, pp = 0;
-        if (N.RoofGeo && N.RoofGeo.exposed) { const E = N.RoofGeo.exposed(p, i)[0]; if (E) { a = E.area; pp = E.per; } }
+        if (N.RoofGeo && N.RoofGeo.exposed) { const E = N.RoofGeo.exposed(p, i)[0]; if (E) { a = E.areaOut != null ? E.areaOut : E.area; pp = E.per; } } // TK-109: išoriniais matmenimis
         else {
           const ex2 = N.coverRects(N.RoofGeo ? N.RoofGeo.freePolys(p, i) : N.levelPolys(p, i), N.levelPolys(p, i + 1));
-          ex2.forEach((r) => { const w = (r[2] - r[0]) / 100, d = (r[3] - r[1]) / 100; a += w * d; pp += 2 * (w + d); });
+          // TK-109 (TIKSLUMAS): plotas išoriniais matmenimis – kraštinė prie lauko pastumiama per pusę išorinės sienos (iki išorinio paviršiaus),
+          // kraštinė prie aukštesnio aukšto sienos – iki tos sienos išorinio paviršiaus (−t/2), siūlė su kita atvira dalimi – nekeičiama
+          const lowP = N.levelPolys(p, i), upP = N.levelPolys(p, i + 1), hw = (S.extWall || 40) / 2;
+          const sideOff = (q) => (!lowP.some((P) => N.G.inPoly(q, P)) ? hw : upP.some((P) => N.G.inPoly(q, P)) ? -hw : 0);
+          ex2.forEach((r) => {
+            const mx = (r[0] + r[2]) / 2, my = (r[1] + r[3]) / 2;
+            const x0 = r[0] - sideOff([r[0] - 5, my]), x1 = r[2] + sideOff([r[2] + 5, my]), y0 = r[1] - sideOff([mx, r[1] - 5]), y1 = r[3] + sideOff([mx, r[3] + 5]);
+            const w = Math.max(0, x1 - x0) / 100, d = Math.max(0, y1 - y0) / 100; a += w * d; pp += 2 * ((r[2] - r[0]) / 100 + (r[3] - r[1]) / 100);
+          });
         }
         if (a < 0.5) return;
-        const xB = B(`${N.levelName(i)}: neuždengta viršutiniu aukštu dalis ${nf(a)} m²`, [{ k: 'level', li: i }]);
+        const xB = B(`${N.levelName(i)}: neuždengta viršutiniu aukštu dalis išoriniais matmenimis ${nf(a)} m²`, [{ k: 'level', li: i }]);
         if (R.exposed === 'terrace') {
           add('roof', 'STO-06', +a.toFixed(1), { name: 'Terasa ant ' + N.levelName(i).toLowerCase() + ' stogo', b: xB });
           add('roof', 'STD-08', +a.toFixed(1), { b: xB });
@@ -281,6 +366,9 @@
       if (ws.A >= 0.5) add('found', 'PAM-08', +ws.A.toFixed(1), { b: B(`atraminių sienelių ilgis ${nf(ws.L, 1)} m × vid. aukštis ${nf(ws.hAvg / 100)} m`, [{ k: 'site' }]), name: `Atraminės g/b sienelės (aukščių skirtumas > ${N.Terrain.info(p).ret} cm): ${N.fmtN(ws.L, 1)} m, vid. aukštis ${N.fmtN(ws.hAvg / 100, 2)} m, iki ${N.fmtN(ws.hMax / 100, 2)} m` });
       // pamatų gilinimas iki įšalo gylio / pakopiniai pamatai (CED-02)
       const FD = N.Terrain.foundation(p);
+      // TK-110: dalinis rūsys – juostiniai pamatai be rūsio gilinami iki įšalo kaip namo be rūsio (Terrain.foundation strip)
+      const SP = basements.length && fnd === 'PAM-01' ? FD.strip : null;
+      if (SP && SP.extraAvg >= 5 && SP.L > 0) add('found', 'PAM-01', +SP.L.toFixed(1), { b: B(`juostinių pamatų (be rūsio) ilgis ${nf(SP.L, 1)} m × gilinimas ${Math.round(SP.extraAvg)} cm ÷ 130 cm (tipinis pamatų aukštis) – iki įšalo gylio ${N.fmtN(FD.Hf / 100, 1)} m žemiau gretimos žemės`, [{ k: 'walls', li: g0, ext: true }]), mult: +(SP.extraAvg / 130).toFixed(3), name: `Pamatų be rūsio gilinimas iki įšalo gylio ${N.fmtN(FD.Hf / 100, 1)} m – +${Math.round(SP.extraAvg)} cm` });
       if ((fnd === 'PAM-01' || basements.length) && FD.extraAvg >= 5 && FD.L > 0) add('found', 'PAM-01', +FD.L.toFixed(1), { b: B(`gilinamų pamatų ilgis ${nf(FD.L, 1)} m × vid. gilinimas ${Math.round(FD.extraAvg)} cm ÷ 130 cm (tipinis pamatų aukštis) – iš reljefo ir įšalo gylio`, [{ k: 'walls', li: g0, ext: true }]), mult: +(FD.extraAvg / 130).toFixed(3), name: (FD.stepped ? `Pakopiniai pamatai (${FD.steps} ${N.ltPlural(FD.steps, 'pakopa', 'pakopos', 'pakopų')})` : 'Pamatų gilinimas') + ` iki įšalo gylio ${N.fmtN(FD.Hf / 100, 1)} m – vid. +${Math.round(FD.extraAvg)} cm` });
     }
     return out;
@@ -390,6 +478,25 @@
     return out;
   }
 
+  /** TK-103 / TK-255 (TIKSLUMAS): patalpos apdailos kontūras – grynasis (vidiniai sienų paviršiai, N.Core.areas.netPolygon), ne ašių perimetras.
+      {NP, perAx, per (m), openings (m² angų patalpos sienose), doorW (m durų pločių), skirt (m – grindjuostės: per − durų angos)}. */
+  function roomEdges(p, r, g) {
+    const G = N.G;
+    g = g || N.levelGeom(p, r.level);
+    const NP = N.Core.areas.netPolygon(p, r);
+    const perAx = G.perimeter(r.pts) / 100;
+    const per = NP ? G.perimeter(NP) / 100 : perAx;
+    // angos patalpos sienose (sujungtos kolinearios sienos turi kaimynų sąrašą – tikriname, ar angos centras ant šio kambario kraštinės)
+    let openings = 0, doorW = 0;
+    g.openings.forEach(({ o, wall, along }) => {
+      if (!wall || !(wall.rooms || []).includes(r.id)) return;
+      const L = G.dist(wall.a, wall.b) || 1, t = (along || 0) / L;
+      const q = [wall.a[0] + (wall.b[0] - wall.a[0]) * t, wall.a[1] + (wall.b[1] - wall.a[1]) * t];
+      if (r.pts.some((a, k) => G.proj(a, r.pts[(k + 1) % r.pts.length], q).d < 2)) { openings += (o.w * o.h) / 1e4; if (o.kind === 'door') doorW += o.w / 100; }
+    });
+    return { NP, perAx, per, openings, doorW, skirt: Math.max(0, per - doorW) };
+  }
+
   /** Vidaus apdaila kiekvienai patalpai: grindų pagrindas, grindinis šildymas, danga, grindjuostės, sienų plytelės, hidroizoliacija, tinkas, sienų ir lubų apdaila. */
   function interior(p, X) {
     const { G, ex, bldg, geo, lvl, g0, nf, B, fnd, basements, U, part, indoorRooms } = X;
@@ -424,10 +531,10 @@
       const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
       const L = lvl(r.level);
       const area = N.Core.areas.roomNetArea(p, r);
-      const per = G.perimeter(r.pts) / 100;
+      const { NP, perAx, per, openings, doorW, skirt } = roomEdges(p, r, geo[r.level]);
       const nm = r.name || T.name;
       const cntA = N.Core.areas.roomArea(p, r);
-      const rEl = [{ k: 'room', id: r.id }], flB = B(area - cntA > 0.05 ? `${nm}: grindų plotas ${nf(area)} m² = patalpos plotas ${nf(cntA)} m² (plane, plotų lentelėje ir PDF) + ${nf(area - cntA)} m² žemiau 1,6 m (grindys įrengiamos, į naudingąjį plotą neįskaičiuojama)` : `${nm}: grindų plotas ${nf(area)} m² (grynasis – tas pats plane, plotų lentelėje ir PDF)`, rEl), peB = B(`${nm}: perimetras ${nf(per)} m`, rEl);
+      const rEl = [{ k: 'room', id: r.id }], flB = B(area - cntA > 0.05 ? `${nm}: grindų plotas ${nf(area)} m² = patalpos plotas ${nf(cntA)} m² (plane, plotų lentelėje ir PDF) + ${nf(area - cntA)} m² žemiau 1,6 m (grindys įrengiamos, į naudingąjį plotą neįskaičiuojama)` : `${nm}: grindų plotas ${nf(area)} m² (grynasis – tas pats plane, plotų lentelėje ir PDF)`, rEl), peB = B(`${nm}: grynasis perimetras (vidiniai sienų paviršiai) ${nf(per)} m${doorW > 0 ? ` − durų angos ${nf(doorW)} m` : ''} = ${nf(skirt)} m`, rEl);
       add('interior', 'GRI-01', +area.toFixed(1), { name: 'Grindų pagrindas – ' + nm, level: r.level, b: flB });
       // S5: šiltinta pamatų plokštė (PAM-02) jau su grindinio šildymo vamzdžiais (kainų katalogas: „Su grindinio šildymo vamzdžiais“, N.BOM PAM-02 –
       // 6,7 m/m²) – pirmo aukšto ant plokštės (be rūsio) patalpoms GRI-02 nebeskaičiuojamas (anksčiau vamzdžiai ir jų kaina – du kartus)
@@ -437,28 +544,20 @@
       if (fm && fm.price) {
         add('interior', fm.price, +area.toFixed(1), { mult: fm.mult, name: fm.name + ' – ' + nm, level: r.level, b: flB });
         const sk = N.katSkirting && N.katSkirting(r); // pasirinktos KAT grindjuostės
-        if (sk) add('interior', sk.id, +per.toFixed(1), { name: sk.name + ' – ' + nm, level: r.level, b: peB });
-        else if (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone') add('interior', 'GRI-09', +per.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level, b: peB });
+        if (sk) add('interior', sk.id, +skirt.toFixed(1), { name: sk.name + ' – ' + nm, level: r.level, b: peB });
+        else if (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone') add('interior', 'GRI-09', +skirt.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level, b: peB });
       }
       // sienos
-      let openings = 0;
-      // sujungtos kolinearios sienos turi kaimynų sąrašą – tikriname, ar angos centras ant šio kambario kraštinės
-      geo[r.level].openings.forEach(({ o, wall, along }) => {
-        if (!wall || !(wall.rooms || []).includes(r.id)) return;
-        const L = G.dist(wall.a, wall.b) || 1, t = (along || 0) / L;
-        const q = [wall.a[0] + (wall.b[0] - wall.a[0]) * t, wall.a[1] + (wall.b[1] - wall.a[1]) * t];
-        if (r.pts.some((a, k) => G.proj(a, r.pts[(k + 1) % r.pts.length], q).d < 2)) openings += (o.w * o.h) / 1e4;
-      });
-      const AS = N.Attic && N.Attic.roomSurf(p, r); // pastogė: sienos iki nuožulnių lubų, lubos didesnės už grindis
+      const AS = N.Attic && N.Attic.roomSurf(p, r, NP); // pastogė: sienos iki nuožulnių lubų (vidiniu paviršiumi), lubos didesnės už grindis
       let wallA = Math.max(0, (AS ? AS.wall : per * (L.height / 100)) - openings);
-      const wallTxt = `${AS ? `sienos iki nuožulnių lubų ${nf(AS.wall)} m²` : `perimetras ${nf(per)} m × aukštis ${nf(L.height / 100)} m = ${nf(per * (L.height / 100))} m²`} − angos ${nf(openings)} m²`;
+      const wallTxt = `${AS ? `sienos iki nuožulnių lubų (vidiniu paviršiumi) ${nf(AS.wall)} m²` : `grynasis perimetras ${nf(per)} m × aukštis ${nf(L.height / 100)} m = ${nf(per * (L.height / 100))} m²`} − angos ${nf(openings)} m²`;
       if (T.wet) {
         const tile = r.tile || { mat: 'tile-white-big', h: 'full' };
         const th = tile.h === 'full' ? L.height : Number(tile.h) || 0;
         const ta = Math.min(wallA, per * (th / 100));
         const tm = N.MAT[tile.mat] || N.MAT['tile-white-big'];
-        if (ta > 0) add('interior', tm.price, +ta.toFixed(1), { mult: tm.mult, name: 'Sienų plytelės: ' + tm.short.toLowerCase() + ' – ' + nm, level: r.level, b: B(`${nm}: perimetras ${nf(per)} m × plytelių aukštis ${nf(th / 100)} m, ne daugiau nei sienų plotas be angų (${wallTxt})`, rEl) });
-        add('interior', 'VON-06', +(area + per * 0.3).toFixed(1), { name: 'Hidroizoliacija – ' + nm, level: r.level, b: B(`${nm}: grindų plotas ${nf(area)} m² + perimetras ${nf(per)} m × 0,3 m užlaida ant sienų`, rEl) });
+        if (ta > 0) add('interior', tm.price, +ta.toFixed(1), { mult: tm.mult, name: 'Sienų plytelės: ' + tm.short.toLowerCase() + ' – ' + nm, level: r.level, b: B(`${nm}: grynasis perimetras ${nf(per)} m × plytelių aukštis ${nf(th / 100)} m, ne daugiau nei sienų plotas be angų (${wallTxt})`, rEl) });
+        add('interior', 'VON-06', +(area + per * 0.3).toFixed(1), { name: 'Hidroizoliacija – ' + nm, level: r.level, b: B(`${nm}: grindų plotas ${nf(area)} m² + grynasis perimetras ${nf(per)} m × 0,3 m užlaida ant sienų`, rEl) });
         wallA -= ta;
       }
       { const PL = plasterOf(r), PS = N.EST_RULES.plasterShare;
@@ -469,16 +568,22 @@
         Object.entries(r.sideMat).forEach(([i, mid]) => {
           const sm = N.MAT[mid], a = r.pts[+i], b = r.pts[(+i + 1) % r.pts.length];
           if (!sm || !a || !b) return;
-          const sa = Math.min(wallA, (base * G.dist(a, b)) / 100 / (per || 1));
-          if (sm.price && sa > 0) add('interior', sm.price, +sa.toFixed(1), { mult: sm.mult, name: sm.name + ' – ' + nm + ' (viena siena)', level: r.level, b: B(`${nm}: sienų plotas be angų × kraštinės ilgis ${nf(G.dist(a, b) / 100)} m ÷ perimetras ${nf(per)} m`, rEl) });
+          const sa = Math.min(wallA, (base * G.dist(a, b)) / 100 / (perAx || 1));
+          if (sm.price && sa > 0) add('interior', sm.price, +sa.toFixed(1), { mult: sm.mult, name: sm.name + ' – ' + nm + ' (viena siena)', level: r.level, b: B(`${nm}: sienų plotas be angų × kraštinės ilgis ${nf(G.dist(a, b) / 100)} m ÷ perimetras ${nf(perAx)} m`, rEl) });
           wallA -= sa;
         });
       }
       const wm = N.MAT[r.wall || T.wall];
       if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: wm.name + ' – ' + nm, level: r.level, b: B(`${nm}: ${wallTxt}${T.wet ? ' − plytelės' : ''}${r.sideMat ? ' − atskirai dažytos sienos' : ''} = ${nf(wallA)} m²`, rEl) });
       const cm = N.MAT[r.ceil || 'ceil-gk-white'];
-      const ceilA = AS && AS.floor > 0 ? area * (AS.ceil / AS.floor) : area;
-      if (cm && cm.price && !T.garage) add('interior', cm.price, +ceilA.toFixed(1), { mult: cm.mult, name: cm.name + (AS && ceilA > area * 1.02 ? ' (su nuožulniomis)' : '') + ' – ' + nm, level: r.level, b: B(AS && AS.floor > 0 ? `${nm}: grindų plotas ${nf(area)} m² × nuožulnių lubų santykis ${nf(AS.ceil / AS.floor, 3)}` : `${nm}: lubų plotas = grindų plotas ${nf(area)} m²`, rEl) });
+      // TK-254 (TIKSLUMAS): laiptų anga perdangoje – viršutinio kambario GRINDYSE (jau atimta iš grindų / naudingojo ploto), ne jo lubose;
+      // lubose ji yra tame kambaryje, kuriame stovi laiptai (jei virš jo yra aukštas)
+      const holeIn = (lv) => (p.items || []).filter((it) => (it.level || 0) === lv && (N.ITEMS[it.cat] || {}).stairs && G.inPoly([it.x, it.y], r.pts)).reduce((s, it) => { const dm = N.itemDims(it); return s + (dm.w * dm.d) / 1e4; }, 0);
+      const holeF = holeIn(r.level - 1), holeC = N.levelPolys(p, r.level + 1).length ? holeIn(r.level) : 0;
+      const ceil0 = area + holeF;
+      const ceilA = Math.max(0, (AS && AS.floor > 0 ? ceil0 * (AS.ceil / AS.floor) : ceil0) - holeC);
+      const cTxt = `${AS && AS.floor > 0 ? `${nm}: kambario plotas ${nf(ceil0)} m² × nuožulnių lubų santykis ${nf(AS.ceil / AS.floor, 3)}` : `${nm}: lubų plotas = kambario plotas ${nf(ceil0)} m²`}${holeF > 0 ? ` (laiptų anga ${nf(holeF)} m² – grindyse, ne lubose)` : ''}${holeC > 0 ? ` − laiptų anga lubose ${nf(holeC)} m²` : ''}`;
+      if (cm && cm.price && !T.garage) add('interior', cm.price, +ceilA.toFixed(1), { mult: cm.mult, name: cm.name + (AS && ceilA > area * 1.02 ? ' (su nuožulniomis)' : '') + ' – ' + nm, level: r.level, b: B(cTxt, rEl) });
     });
     return out;
   }
@@ -563,6 +668,7 @@
     return { stage: l.stage, sub: o.sub || null, id: l.code || pr.code, code: l.code || pr.code, name: o.name || pr.name, qty: l.qty, unit: o.unit || pr.u,
       m: m + extra, d, t: m + d + extra, h: (pr.h || 0) * l.qty * (o.hmult == null ? 1 : o.hmult), src: pr.src, level: o.level, mult, tag: o.tag || null, b: o.b || null, origin: 'takeoff' };
   };
+  takeoff.roomEdges = roomEdges;
   takeoff.SECTIONS = Object.keys(SECTIONS);
   C.takeoff = takeoff;
 })();

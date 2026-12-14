@@ -1,6 +1,6 @@
 # GRK-15: esamos būklės (remonto) režimas
 
-Sugeneruota: 2026-12-14 06:44 · `node tests/remontas.js`
+Sugeneruota: 2026-12-14 11:56 · `node tests/remontas.js`
 
 Kelias: Planas → aukšto skydelis „Remonto režimas“ (žymimasis langelis). Įjungus viskas, kas nubraižyta, tampa esama būkle; vėliau nubraižytos sienos ir angos – naujos. Teptukas „Esama / Griaunama / Nauja“ – spustelėti sieną ar angą. „Kambarys iš matavimų“ – 4 sienos (tarp vidinių paviršių) ir 2 įstrižainės.
 
@@ -46,7 +46,7 @@ Režimui įjungus sąmata = du etapai: **Griovimas ir išvežimas** (mūro griov
 | Griovimo eilutės – tik griovimo įkainiai (DEM-01…06) | taip | DEM-02 m², DEM-03 vnt, DEM-02 m², DEM-05 t |
 | Griovimo kiekiai iš elementų (m³, t) = rankinis skaičiavimas | taip | 1.613 m³ / 0.471 t (rankiniu būdu 1.613 m³ / 0.471 t); išvežti 0.47 t, supurento ~2.4 m³ |
 | Sąmatos ekrane matomi abu etapai | taip | rodoma |
-| Išjungus režimą – įprasta naujos statybos sąmata | taip | 180960 € (= 180960 €) |
+| Išjungus režimą – įprasta naujos statybos sąmata | taip | 192551 € (= 192551 €) |
 | Klaidų konsolėje nėra | taip | 0 |
 
 Ekrano nuotraukos: `remontas-matavimai.png` (dialogas su peržiūra ir neatitikimu), `remontas-planas.png` (būsenos plane), `remontas-brezinys.png` (plano lapas su legenda), `remontas-samata.png` (sąmata su dviem etapais).

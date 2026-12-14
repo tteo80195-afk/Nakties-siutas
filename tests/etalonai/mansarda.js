@@ -67,13 +67,23 @@ const eaveWall = 2 * (1000 * under0) / 1e4; // 22 m²
 const gableFull = (2 * 2 * (((under0 + 20) * 400) + (400 * 400) / 2)) / 1e4; // 2 frontonai × 2 pusės = 52,8 m²
 const gableTo = (cap) => { const yc = cap - (under0 + 20); return (2 * 2 * ((under0 + 20) * yc + (yc * yc) / 2 + cap * (400 - yc))) / 1e4; };
 const sie1 = eaveWall + gableFull - ext1; // mūras iki stogo (frontonai pilni)
-const fac1 = eaveWall + gableFull - ext1;
+// TK-102: fasadas – išoriniame paviršiuje per visą jo ilgį (kampuose iki išorinių paviršių sankirtos; kaip l-istriza, du-aukstai-poslinkis, rusys).
+// Anksčiau čia fasadas = mūras (ašių ilgiai). Karnizinės sienos 10,4 × 1,10; frontonas išoriniame paviršiuje (x = −20) per y −20…820:
+// stogo apačia 110 + (y + 20) iki kraigo → 2 × ∫₀⁴²⁰ (110 + u) du.
+const extLenO = extLen + 8 * EXT / 200; // 37,6 m – išorinis perimetras
+const eaveFac = 2 * ((1000 + EXT) * under0) / 1e4; // 22,88 m²
+const gableFac = (2 * 2 * (under0 * 420 + (420 * 420) / 2)) / 1e4; // 53,76 m²
+const fac1 = eaveFac + gableFac - ext1;
+const fac0 = extLenO * h0 - ext0;
 // pertvaros: 1 a. – 16 m × 2,8; pastogėje x = 400 ir x = 600 sienos eina skersai po nuožulnomis lubomis (ašies linijoje lubos
 // 100 + y cm iki 250), y = 400 siena – po plokščiomis lubomis 2,5 m
 const doorsI0 = (90 * 210 + 2 * 80 * 210) / 1e4, doorsI1 = (3 * 80 * 210) / 1e4;
-const part0 = 16 * 2.8 - doorsI0;
-const crossWall = (2 * ((100 * 150 + (150 * 150) / 2) + 250 * 250)) / 1e4; // 17,75 m² vienai 8 m pertvarai
-const part1 = 2 * crossWall + 4 * 2.5 - doorsI1;
+// TK-101: laisvu ilgiu tarp sienų paviršių (ašimis 8 + 4 + 4 = 16 m): x = 600 – 8 − 0,4 = 7,6; y = 300 ir y = 500 – 4 − 0,06 − 0,2 = 3,74
+const part0 = (7.6 + 3.74 + 3.74) * 2.8 - doorsI0;
+// TK-101 + TK-252: laisvas ilgis tarp karnizinių sienų vidinių paviršių (y 20…780), aukštis – iki nuožulnių lubų ašies linijoje (100 + y, ≤ 250);
+// y = 400 siena (x 606…980) – 3,74 m × 2,5 (anksčiau ašimis: ∫₀⁸⁰⁰ ir 4 × 2,5)
+const crossWall = (2 * ((100 * 130 + (150 * 150 - 20 * 20) / 2) + 250 * 250)) / 1e4; // 17,31 m² vienai pertvarai
+const part1 = 2 * crossWall + 3.74 * 2.5 - doorsI1;
 
 /* ---------- Stogas ---------- */
 const planW = 10 + 0.4 + 2 * 0.5, planD = 8 + 0.4 + 2 * 0.5; // su iškyšomis 11,4 × 9,4 m
@@ -130,7 +140,7 @@ module.exports = {
   id: 'mansarda', order: 4, title: '4. Namas su mansarda (pastogės sienelė 120 cm, dvišlaitis 45°)',
   notes: [
     'Pastogės lubos: h(s) = 120 + s·tg 45° (s – atstumas nuo karnizinės sienos vidinio paviršiaus), ne aukščiau 250 cm sąvarų; riba 1,6 m – s = 40 cm (STR 2.02.01:2004 4.24 p.: žemesnės nei 1,6 m dalys į patalpų plotą neįskaičiuojamos).',
-    'Sienų, perdangų ir stogo kiekiai – ašių sistemoje (kaip programos sąmatoje): išorinių sienų ilgis ašimis × aukštis (aukštas + perdanga) − angos.',
+    'Išorinio mūro, perdangų ir stogo kiekiai – ašių sistemoje (kaip programos sąmatoje): išorinių sienų ilgis ašimis × aukštis (aukštas + perdanga) − angos. Fasadas ir cokolis – išoriniu paviršiumi (TK-102), pertvaros – laisvu ilgiu tarp sienų paviršių (TK-101); šie rankiniai dydžiai perskaičiuoti 2026-12-14 pagal kitų etalonų konvenciją.',
     'Pastogės mūro aukštis ties išoriniu paviršiumi = stogo apačia = 120 + 30 (lubų sluoksnis) − 40·tg 45° = 110 cm. Frontonai – mūras iki pat stogo (fasadas jiems skaičiuojamas iki stogo, vadinasi, ten yra siena).',
     'Pertvaros pastogėje skersai karnizų – tik iki nuožulnių lubų (ašies linijoje 100 + y cm, ne daugiau 250 cm).',
     'Prielaidos iš programos, naudotos ta pačia konstanta: pamatų gilinimas iki įšalo – suapvalinta žemyn iki 10 cm; lotų žingsnis 33 cm, plėvelė ×1,10, gegnės 50×200 kas 80 cm; STO-01 lieka 75 % kainos (STK eilutės atskirai); grunto pataisa grindims 0,6; Ψ pamatams 0,10, angoms 0,05 W/(m·K).',
@@ -152,10 +162,10 @@ module.exports = {
     { k: 'build', label: 'Statybinis plotas', v: build, unit: 'm²', get: 'A.build', f: '2 × 10,4 × 8,4 (pastogė – visu kontūru)' },
     // --- Sienos ir perdangos ---
     { k: 'sie0', label: '1 a. išorinės sienos (mūras)', v: sie0, unit: 'm²', get: ln('SIE-01', 0), f: '36 m × 3,1 m − angos 10,56 m²' },
-    { k: 'sie1-knee', label: 'Pastogės sienos iki 2,75 m (sienelės + frontonų apačia)', v: eaveWall + gableTo(275) - ext1, unit: 'm²', get: ln('SIE-01', 1), f: 'karnizinės 2 × 10 × 1,10 + frontonai iki 2,75 m (∫ min(275, 130 + y) dy) − angos' },
-    { k: 'sie1', label: 'Pastogės išorinės sienos su pilnais frontonais', v: sie1, unit: 'm²', get: ln('SIE-01', 1), known: 'TK-251', f: '2 × 10 × 1,10 + 2 frontonai × 2 × ∫₀⁴⁰⁰ (130 + y) dy − angos 3,06' },
-    { k: 'part0', label: '1 a. pertvaros', v: part0, unit: 'm²', get: ln('SIE-05', 0), f: '16 m × 2,8 − durys 5,25' },
-    { k: 'part1', label: 'Pastogės pertvaros (iki nuožulnių lubų)', v: part1, unit: 'm²', get: ln('SIE-05', 1), known: 'TK-252', f: '2 × ∫₀⁸⁰⁰ min(250, 100 + y) dy + 4 × 2,5 − durys 5,04' },
+    { k: 'sie1-knee', label: 'Pastogės sienų profilis iki 2,75 m (Attic.extAreas, sienelės + frontonų apačia)', v: eaveWall + gableTo(275) - ext1, unit: 'm²', get: `N.Attic.extAreas(p, 275).wall - ${ext1}`, f: 'karnizinės 2 × 10 × 1,10 + frontonai iki 2,75 m (∫ min(275, 130 + y) dy) − angos' },
+    { k: 'sie1', label: 'Pastogės išorinės sienos su pilnais frontonais', v: sie1, unit: 'm²', get: ln('SIE-01', 1), f: '2 × 10 × 1,10 + 2 frontonai × 2 × ∫₀⁴⁰⁰ (130 + y) dy − angos 3,06' },
+    { k: 'part0', label: '1 a. pertvaros', v: part0, unit: 'm²', get: ln('SIE-05', 0), f: 'laisvas ilgis 15,08 m × 2,8 − durys 5,25 (TK-101; ašimis 16 m)' },
+    { k: 'part1', label: 'Pastogės pertvaros (iki nuožulnių lubų)', v: part1, unit: 'm²', get: ln('SIE-05', 1), f: '2 × ∫₂₀⁷⁸⁰ min(250, 100 + y) dy + 3,74 × 2,5 − durys 5,04 (laisvas ilgis – TK-101)' },
     { k: 'per', label: 'Perdanga po pastoge be laiptų angos', v: 80 - hole, unit: 'm²', get: ln('PER-01'), f: '10 × 8 − 1,0 × 3,6' },
     { k: 'lint', label: 'Sąramos', v: lintels, unit: 'm', get: ln('SIE-07'), f: 'Σ (plotis + 0,5) per 8 išorines angas' },
     { k: 'pam', label: 'Juostiniai pamatai', v: extLen, unit: 'm', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult===1).reduce((s,l)=>s+l.qty,0)`, f: 'išorinių sienų perimetras ašimis (laikančių vidinių nėra)' },
@@ -166,18 +176,18 @@ module.exports = {
     { k: 'rake', label: 'Vėjalentės', v: 4 * rafterL, unit: 'm', get: ln('STD-22'), f: '4 × 4,7 / cos 45°' },
     { k: 'sky', label: 'Stoglangiai 78×140', v: 2, unit: 'vnt', get: ln('LAN-15'), f: '2 vnt.' },
     // --- Fasadas ---
-    { k: 'fac1', label: 'Pastogės fasadas su frontonais', v: fac1, unit: 'm²', get: `E.lines.filter(l=>l.id==='FAS-01'&&l.level===1).reduce((s,l)=>s+l.qty,0)`, f: '22 + 52,8 − 3,06' },
-    { k: 'fac0', label: '1 a. fasadas', v: sie0, unit: 'm²', get: `E.lines.filter(l=>l.id==='FAS-01'&&l.level===0).reduce((s,l)=>s+l.qty,0)`, f: '36 × 3,1 − 10,56' },
-    { k: 'plinth', label: 'Cokolis', v: extLen * 0.5, unit: 'm²', get: ln('FAS-06'), f: '36 × 0,5' },
+    { k: 'fac1', label: 'Pastogės fasadas su frontonais', v: fac1, unit: 'm²', get: `E.lines.filter(l=>l.id==='FAS-01'&&l.level===1).reduce((s,l)=>s+l.qty,0)`, f: 'išoriniu paviršiumi 22,88 + 53,76 − 3,06 (TK-102; mūras ašimis 22 + 52,8)' },
+    { k: 'fac0', label: '1 a. fasadas', v: fac0, unit: 'm²', get: `E.lines.filter(l=>l.id==='FAS-01'&&l.level===0).reduce((s,l)=>s+l.qty,0)`, f: 'išorinis perimetras 37,6 × 3,1 − 10,56 (TK-102; anksčiau ašimis 36 m)' },
+    { k: 'plinth', label: 'Cokolis', v: extLenO * 0.5, unit: 'm²', get: ln('FAS-06'), f: 'išorinis perimetras 37,6 × 0,5 (TK-102; anksčiau ašimis 36 m)' },
     // --- Apdaila ---
     { k: 'fl1', label: 'Pastogės grindų pagrindas (ir žemose dalyse)', v: L1, unit: 'm²', get: ln('GRI-01', 1), f: 'Σ grynųjų plotų (grindys įrengiamos ir žemiau 1,6 m)' },
-    { k: 'ceil-be1', label: 'Miegamasis 1: lubos su nuožulnomis', v: ceilBe1, unit: 'm²', get: lnRoom('LUB-01', 'm1be1'), known: 'TK-253', f: '3,74 × (2 × 1,30 × √2 + 5,0) – nuožulnos nuo vidinio sienos paviršiaus' },
-    { k: 'ceil-cor', label: 'Koridorius: lubos (anga – grindyse)', v: ceilCor, unit: 'm²', get: lnRoom('LUB-01', 'm1cor'), known: 'TK-254', f: '1,88 × 8,677' },
-    { k: 'ceil-liv', label: 'Svetainė: lubos be laiptų angos', v: ceilLiv, unit: 'm²', get: lnRoom('LUB-01', 'm0liv'), known: 'TK-254', f: '43,62 − 3,6' },
+    { k: 'ceil-be1', label: 'Miegamasis 1: lubos su nuožulnomis', v: ceilBe1, unit: 'm²', get: lnRoom('LUB-01', 'm1be1'), f: '3,74 × (2 × 1,30 × √2 + 5,0) – nuožulnos nuo vidinio sienos paviršiaus' },
+    { k: 'ceil-cor', label: 'Koridorius: lubos (anga – grindyse)', v: ceilCor, unit: 'm²', get: lnRoom('LUB-01', 'm1cor'), f: '1,88 × 8,677' },
+    { k: 'ceil-liv', label: 'Svetainė: lubos be laiptų angos', v: ceilLiv, unit: 'm²', get: lnRoom('LUB-01', 'm0liv'), f: '43,62 − 3,6' },
     { k: 'wall-be1', label: 'Miegamasis 1: sienų dažymas iki nuožulnių lubų', v: be1Wall, unit: 'm²', get: lnRoom('SAP-02', 'm1be1'), f: '2 × 2 × ∫₀³⁸⁰ min(250, 120 + s) ds + 2 × 3,74 × 1,2 − angos 3,12' },
-    { k: 'tile-bat2', label: 'Vonia 2: sienų plytelės iki lubų', v: bat2Wall, unit: 'm²', get: lnRoom('SAP-04', 'm1bat'), known: 'TK-255', f: '2 × ∫₀³⁷⁴ min(250, 120 + s) ds + 3,74 × 1,2 + 3,74 × 2,5 − angos 2,22' },
-    { k: 'wall-liv', label: 'Svetainė: sienų dažymas', v: livWall, unit: 'm²', get: lnRoom('SAP-02', 'm0liv'), known: 'TK-255', f: 'vidinis perimetras 26,68 × 2,8 − angos 9,42' },
-    { k: 'skirt-liv', label: 'Svetainė: grindjuostės', v: livSkirt, unit: 'm', get: lnRoom('GRI-09', 'm0liv'), known: 'TK-255', f: 'vidinis perimetras 26,68 − durų plotis 1,7' },
+    { k: 'tile-bat2', label: 'Vonia 2: sienų plytelės iki lubų', v: bat2Wall, unit: 'm²', get: lnRoom('SAP-04', 'm1bat'), f: '2 × ∫₀³⁷⁴ min(250, 120 + s) ds + 3,74 × 1,2 + 3,74 × 2,5 − angos 2,22' },
+    { k: 'wall-liv', label: 'Svetainė: sienų dažymas', v: livWall, unit: 'm²', get: lnRoom('SAP-02', 'm0liv'), f: 'vidinis perimetras 26,68 × 2,8 − angos 9,42' },
+    { k: 'skirt-liv', label: 'Svetainė: grindjuostės', v: livSkirt, unit: 'm', get: lnRoom('GRI-09', 'm0liv'), f: 'vidinis perimetras 26,68 − durų plotis 1,7' },
     // --- Langai ir durys ---
     { k: 'win', label: 'Langų plotas (montavimas)', v: winAll, unit: 'm²', get: ln('LAN-06'), f: '1 a. 8,46 + frontonai 3,06' },
     { k: 'sill', label: 'Vidinės palangės', v: sills, unit: 'm', get: ln('LAN-07'), f: 'Σ langų pločių' },
@@ -185,7 +195,7 @@ module.exports = {
     // --- Sąmata ---
     { k: 'c-open', label: 'Sąmata: langai ir lauko durys', v: openCost, unit: '€', get: stage('openings'), f: '580 + rankena 40 + 11,52 × (230 + 54)' },
     { k: 'c-roof', label: 'Sąmata: stogas', v: roofCost, unit: '€', get: stage('roof'), f: 'Σ kiekis × kaina (STO-01 × 0,75, SIL-04 ×2, STD, STK, stoglangiai)' },
-    { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), known: 'TK-251, TK-252', f: 'SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54' },
+    { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), f: 'SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54' },
     // --- Energija ---
     { k: 'uW', label: 'Sienos U (25 cm EPS)', v: uWall, unit: 'W/(m²K)', get: 'En.uWall', f: '1 / (1/0,125 − 0,20/0,031 + 0,25/0,031)' },
     { k: 'uR', label: 'Stogo U (40 cm)', v: uRoof, unit: 'W/(m²K)', get: 'En.uRoof', f: '1 / (1/0,12 − 0,30/0,037 + 0,40/0,037)' },

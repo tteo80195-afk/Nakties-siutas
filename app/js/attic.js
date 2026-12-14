@@ -228,14 +228,16 @@
     }
     return { wall: wall / 1e4, facade: facade / 1e4 };
   }
-  /** Kambario paviršiai (m²): sienų apdaila iki lubų, lubų plotas (nuožulnios – didesnis), grindys. */
-  function roomSurf(p, r) {
+  /** Kambario paviršiai (m²): sienų apdaila iki lubų, lubų plotas (nuožulnios – didesnis), grindys.
+      pts – kontūras (numatyta r.pts – ašys; sąmata perduoda grynąjį kontūrą – vidinius sienų paviršius, TK-253/255). */
+  function roomSurf(p, r, pts) {
     const I = info(p);
     if (!I || r.level !== I.li) return null;
-    const b = G.bbox(r.pts), st = 20;
+    const P = pts && pts.length >= 3 ? pts : r.pts;
+    const b = G.bbox(P), st = 20;
     let ceil = 0, floor = 0, low = 0;
     for (let x = b.x0 + st / 2; x < b.x1; x += st) for (let y = b.y0 + st / 2; y < b.y1; y += st) {
-      if (!G.inPoly([x, y], r.pts)) continue;
+      if (!G.inPoly([x, y], P)) continue;
       const h = Math.min(I.H, underI(I, x, y) - I.g);
       floor += st * st;
       // nuolydis: skaitinė gradiento norma
@@ -244,9 +246,9 @@
       if (h < 160) low += st * st;
     }
     let wall = 0;
-    const n = r.pts.length;
+    const n = P.length;
     for (let i = 0; i < n; i++) {
-      const a = r.pts[i], c = r.pts[(i + 1) % n], Lw = G.dist(a, c);
+      const a = P[i], c = P[(i + 1) % n], Lw = G.dist(a, c);
       if (Lw < 1) continue;
       wall += integ(wallProfile(p, a, c, 0, I.H, 0, Lw, 'ceil'));
     }

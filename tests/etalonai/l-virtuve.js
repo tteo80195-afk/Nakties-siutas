@@ -32,7 +32,12 @@ const hTop = (H + 25) / 100; // vienintelis (viršutinis) aukštas: aukštas + 2
 const tan35 = Math.tan((35 * Math.PI) / 180);
 const gables = 2 * ((9.4 / 2) * (9.4 / 2) * tan35); // 2 frontonų trikampiai, pagrindas – išorinis plotis 9,4 m
 const sieExt = extLen * hTop - extA;
-const intLen = 9 + 12 + 4 + 4 + 2; // x = 600, y = 500, x = 400, x = 800, y = 700
+// TK-102: fasadas – išorinio paviršiaus perimetru 2 × (12,4 + 9,4) = 43,6 m (kaip l-istriza, du-aukstai-poslinkis, rusys; anksčiau – ašimis 42 m)
+const facExt = (extLen + 8 * EXT / 200) * hTop - extA;
+// TK-101: pertvaros – laisvu ilgiu tarp sienų paviršių (kaip l-istriza, du-aukstai-poslinkis, rusys; anksčiau čia – ašimis 9 + 12 + 4 + 4 + 2 = 31 m):
+// y = 500 kiaurai 0…1200 → 12 − 2 × 0,2 = 11,6; x = 600 kerta y = 500 (sankryža – kvadratas ilgesniajai) → 9 − 0,4 − 0,12 = 8,48;
+// x = 400 ir x = 800 (y 500…900) → 4 − 0,06 − 0,2 = 3,74; y = 700 (x 400…600) → 2 − 2 × 0,06 = 1,88
+const intLen = 11.6 + 8.48 + 3.74 + 3.74 + 1.88; // 29,44 m
 const part = intLen * (H / 100) - intDoors;
 
 /* ---------- Stogas ---------- */
@@ -92,7 +97,7 @@ module.exports = {
     '90 cm apatinė spintelė: KAT 90 cm spintelės nėra, todėl laikoma programos paties nurodytas įvertis 80 cm × 1,12 (129 € + 25 € montavimas).',
     'Virtuvės kaina pagal ARCHITEKTURA-v2 E1 („viena kaina“): virtuvės planuotojo suma = sąmatos eilučių su tais daiktais suma = rankinė suma.',
     'Elektros taškai: plane (inžinerijos pasiūlymas + vartotojo įdėtos 3 rozetės ir 2 šviestuvai) = sąmatos eilutėse (rozetės ELE-02, montavimas ELE-48).',
-    'Vienintelio aukšto sienos aukštis – aukštas + 25 cm (programos prielaida); frontonų trikampiai (pagrindas 9,4 m, 35°) – fasade ir mūre.',
+    'Vienintelio aukšto sienos aukštis – aukštas + 25 cm (programos prielaida); frontonų trikampiai (pagrindas 9,4 m, 35°) – fasade ir mūre. Fasadas – išorinio paviršiaus perimetru (TK-102), pertvaros – laisvu ilgiu (TK-101); perskaičiuota 2026-12-14 pagal kitų etalonų konvenciją.',
     'Energija: stogo gaubtas = perdanga po šaltu stogu × 1,1 (programos įvardyta prielaida), grindys × 0,6 grunto pataisa, Ψ pamatams 0,10, angoms 0,05.',
   ],
   checks: [
@@ -102,19 +107,19 @@ module.exports = {
     { k: 'gyv', label: 'Gyvenamasis plotas', v: gyv, unit: 'm²', get: 'A.gyv', f: 'svetainė + 2 miegamieji' },
     { k: 'pag', label: 'Pagalbinis plotas', v: naud - gyv, unit: 'm²', get: 'A.pag', f: 'virtuvė, drabužinė, vonia, prieškambaris' },
     { k: 'build', label: 'Statybinis plotas', v: build, unit: 'm²', get: 'A.build', f: '12,4 × 9,4' },
-    { k: 'sie', label: 'Išorinės sienos (be frontonų)', v: sieExt, unit: 'm²', get: ln('SIE-01'), f: '42 × 2,95 − angos 15,12' },
-    { k: 'sie-g', label: 'Išorinės sienos su frontonais', v: sieExt + gables, unit: 'm²', get: ln('SIE-01'), known: 'TK-251', f: '+ 2 × 4,7² × tg 35°' },
-    { k: 'part', label: 'Pertvaros', v: part, unit: 'm²', get: ln('SIE-05'), f: '31 m × 2,7 − durys 10,29' },
+    { k: 'sie', label: 'Išorinės sienos be frontonų (SIE-01 − frontonų plotas)', v: sieExt, unit: 'm²', get: ln('SIE-01') + ' - N.Core.facade.gableList(p).reduce((s,g)=>s+g.area,0)', f: '42 × 2,95 − angos 15,12 (TK-251 ištaisius SIE-01 su frontonais – tikrinama dalis be jų)' },
+    { k: 'sie-g', label: 'Išorinės sienos su frontonais', v: sieExt + gables, unit: 'm²', get: ln('SIE-01'), f: '+ 2 × 4,7² × tg 35°' },
+    { k: 'part', label: 'Pertvaros', v: part, unit: 'm²', get: ln('SIE-05'), f: 'laisvas ilgis 29,44 m × 2,7 − durys 10,29 (TK-101; ašimis būtų 31 m)' },
     { k: 'per', label: 'Lubų perdanga po šaltu stogu', v: axis, unit: 'm²', get: ln('PER-01'), f: '12 × 9 (ašimis)' },
     { k: 'lint', label: 'Sąramos', v: lintels, unit: 'm', get: ln('SIE-07'), f: 'Σ (plotis + 0,5)' },
     { k: 'pam', label: 'Juostiniai pamatai', v: extLen, unit: 'm', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult===1).reduce((s,l)=>s+l.qty,0)`, f: 'perimetras ašimis' },
     { k: 'roof', label: 'Stogo šlaitų plotas', v: roofA, unit: 'm²', get: ln('STD-01'), f: '13,4 × 10,4 / cos 35°' },
-    { k: 'fac', label: 'Fasadas su frontonais', v: sieExt + gables, unit: 'm²', get: ln('FAS-01'), f: '108,78 + 30,93' },
+    { k: 'fac', label: 'Fasadas su frontonais', v: facExt + gables, unit: 'm²', get: ln('FAS-01'), f: 'išorinis perimetras 43,6 × 2,95 − 15,12 + frontonai 30,93 (TK-102; anksčiau ašimis 42 m)' },
     { k: 'win', label: 'Langų plotas', v: winA, unit: 'm²', get: ln('LAN-06'), f: 'Σ 6 langų' },
     { k: 'sill', label: 'Vidinės palangės', v: sills, unit: 'm', get: ln('LAN-07'), f: 'Σ langų pločių' },
     { k: 'dint', label: 'Vidaus durys', v: 6, unit: 'vnt', get: ln('DUR-04'), f: '6 vnt.' },
     { k: 'fl-kit', label: 'Virtuvės grindų plytelės', v: A('v0kit'), unit: 'm²', get: lnRoom('GRI-07', 'v0kit'), f: '= grynasis plotas' },
-    { k: 'wall-kit', label: 'Virtuvės sienų dažymas', v: kitWall, unit: 'm²', get: lnRoom('SAP-02', 'v0kit'), known: 'TK-255', f: 'vidinis perimetras 20,96 × 2,7 − angos 4,89' },
+    { k: 'wall-kit', label: 'Virtuvės sienų dažymas', v: kitWall, unit: 'm²', get: lnRoom('SAP-02', 'v0kit'), f: 'vidinis perimetras 20,96 × 2,7 − angos 4,89' },
     // --- virtuvė ir baldai ---
     { k: 'k-top', label: 'Stalviršių ilgis (L + sala)', v: (topL + topI) / 100, unit: 'm', get: `E.lines.filter(l=>l.id==='VIR-02').reduce((s,l)=>s+l.qty*l.mult,0)`, f: '(360 + 330 − 62) + 244 cm' },
     { k: 'k-mods', label: 'Virtuvės modulių skaičius', v: Object.values(mods).reduce((s, n) => s + n, 0), unit: 'vnt', get: `p.items.filter(it=>it.kg==='v0kit'&&it.km!=='stool'&&it.km!=='top').length`, f: '13 apatinių/aukštų + 5 viršutinės + 4 salos' },
@@ -133,7 +138,7 @@ module.exports = {
     { k: 'el-pend', label: 'Pakabinami šviestuvai (ELE-04 × 1,6)', v: 2 * 90 * 1.6, unit: '€', get: `E.lines.filter(l=>l.id==='ELE-04'&&l.mult===1.6).reduce((s,l)=>s+l.t,0)`, f: '2 × 90 × 1,6' },
     // --- sąmata ---
     { k: 'c-open', label: 'Sąmata: langai ir lauko durys', v: openCost, unit: '€', get: stage('openings'), f: '580 + 40 + 13,02 × 284' },
-    { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), known: 'TK-251', f: '(108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54 + perdanga 108 × 75' },
+    { k: 'c-shell', label: 'Sąmata: sienos ir perdangos', v: shellCost, unit: '€', get: stage('shell'), f: '(108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54 + perdanga 108 × 75' },
     // --- energija ---
     { k: 'en-wall', label: 'Gaublys: sienos', v: wallEnv, unit: 'm²', get: 'En.el.walls.a', f: '42 × 3,0 − 15,12' },
     { k: 'en-roof', label: 'Gaublys: perdanga po šaltu stogu', v: roofEnv, unit: 'm²', get: 'En.el.roof.a', f: '108 × 1,1' },

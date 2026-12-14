@@ -506,7 +506,38 @@
     R.concreteFlat = vol(() => R.baseMin);
     R.concrete0 = vol(() => base0);
     R.extraAvg = P.reduce((a, q) => a + (base0 - q.base) * q.len, 0) / (sAt || 1);
+    if (lo < 0 && fnd === 'PAM-01') R.strip = stripPart(p, I, Hf);
     return R;
+  }
+  /** TK-110 (TIKSLUMAS): namas su daliniu rūsiu – pirmo aukšto išorinių sienų dalis, kuri NEsiremia į rūsio sienas, stovi ant juostinių
+      pamatų (−150 cm padas), gilinamų iki įšalo kaip namo be rūsio: {L (m), extraAvg (cm), segs}. Rūsio sienų ruožai – rūsio pamatai (PAM-05). */
+  function stripPart(p, I, Hf) {
+    const g0 = N.groundLevels(p)[0];
+    const res = { L: 0, extraAvg: 0, base: -150, base0: -150 };
+    if (g0 == null) return res;
+    const bw = [];
+    I.basements.forEach((li) => N.levelGeom(p, li).walls.forEach((w) => { if (w.kind !== 'fence' && w.kind !== 'rail') bw.push(w); }));
+    const onBase = (q, u) => bw.some((w) => { const L = G.dist(w.a, w.b); if (L < 1) return false; const v = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L]; return Math.abs(u[0] * v[1] - u[1] * v[0]) < 0.02 && G.proj(w.a, w.b, q).d < 2; });
+    const ew = (p.settings && p.settings.extWall) || 40, P = [];
+    extLoops(p, g0).forEach((Lp) => {
+      for (let i = 0; i < Lp.length; i++) {
+        const a = Lp[i], b = Lp[(i + 1) % Lp.length], L = G.dist(a, b); if (L < 10) continue;
+        const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+        let n = [u[1], -u[0]];
+        const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        if (G.inPoly([m[0] + n[0] * 5, m[1] + n[1] * 5], Lp)) n = [-n[0], -n[1]];
+        const k = Math.max(1, Math.ceil(L / 50)), off = ew / 2 + 30;
+        for (let j = 0; j < k; j++) {
+          const t = (j + 0.5) / k, q = [a[0] + u[0] * L * t, a[1] + u[1] * L * t];
+          if (onBase(q, u)) continue;
+          P.push({ len: L / k, zr: ground(p, q[0] + n[0] * off, q[1] + n[1] * off) - Hf });
+        }
+      }
+    });
+    const len = P.reduce((a, q) => a + q.len, 0);
+    if (!len) return res;
+    const b = Math.min(res.base0, Math.floor(Math.min(...P.map((q) => q.zr)) / 10) * 10);
+    return Object.assign(res, { L: len / 100, base: b, extraAvg: res.base0 - b });
   }
 
   /** Šablonų taškai (3×3 tinklelis sklype). */
