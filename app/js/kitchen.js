@@ -21,6 +21,9 @@
   const ad = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
   const r1 = (v) => Math.round(v * 10) / 10;
 
+  // Modulis A: ribos – iš taisyklių duomenų (data/rules/interior/virtuve.json → N.RULES_DATA), vienas šaltinis planuotojui ir patikroms
+  const RP = (id, k, def) => { const r = N.Core && N.Core.Rules && N.Core.Rules.byId(id); const v = r && r.params ? r.params[k] : null; return v == null ? def : v; };
+  const TRI = () => ({ min: RP('R-KIT-TRIANGLE', 'min', 3.6) * 100, max: RP('R-KIT-TRIANGLE', 'max', 7.9) * 100, sMin: RP('R-KIT-TRIANGLE', 'sideMin', 1.2) * 100, sMax: RP('R-KIT-TRIANGLE', 'sideMax', 2.7) * 100 });
   const DEP = 60, TOPD = 62, TOPZ = 87, TOPT = 3, BASEH = 87, TALLH = 220, UPZ = 145, UPH = 72, UPD = 35;
   const ISL_F = TOPD + 122, ISL_C = ISL_F + DEP / 2, ISL_T0 = TOPD + 120, ISL_T1 = ISL_F + DEP + 30; // salos fasadas, centras, stalviršio ribos (nuo sienos)
   const BW = [30, 40, 45, 60, 80, 90];
@@ -436,7 +439,8 @@
       const sp = R[S.ri].pt((S.a + 6) * 5), hp = R[H.ri].pt((H.a + H.w / 2) * 5);
       const fa = T.end === 'A' ? T.a : T.b - 12, fp = R[T.ri].pt((fa + 6) * 5);
       const a = G.dist(sp, hp), b = G.dist(hp, fp), c = G.dist(fp, sp);
-      return { a, b, c, sum: a + b + c, ok: [a, b, c].every((v) => v >= 120 - 0.5 && v <= 270 + 0.5) && a + b + c >= 360 - 0.5 && a + b + c <= 790 + 0.5 };
+      const L = TRI();
+      return { a, b, c, sum: a + b + c, ok: [a, b, c].every((v) => v >= L.sMin - 0.5 && v <= L.sMax + 0.5) && a + b + c >= L.min - 0.5 && a + b + c <= L.max + 0.5 };
     };
     const run = (broad, dws) => {
       for (const T of tallOpts) for (const S of sinkC(broad)) for (const side of [1, -1]) for (const dw of dws) {
@@ -750,8 +754,9 @@
     else {
       const P = (it) => [it.x, it.y];
       const a = G.dist(P(sink), P(hob)), b = G.dist(P(hob), P(fr)), c = G.dist(P(fr), P(sink)), s = a + b + c;
-      const okS = [a, b, c].every((v) => v >= 119.5 && v <= 270.5), okT = s >= 359.5 && s <= 790.5;
-      add('tri', okS && okT, tt('Darbo trikampis {s} m (plautuvė–kaitlentė {a}, kaitlentė–šaldytuvas {b}, šaldytuvas–plautuvė {c} m); norma: suma 3,6–7,9 m, kiekviena kraštinė 1,2–2,7 m.', { s: f1(s / 100), a: f1(a / 100), b: f1(b / 100), c: f1(c / 100) }), 'relayout', 'Pataisyti', { sum: s, a, b, c });
+      const L = TRI();
+      const okS = [a, b, c].every((v) => v >= L.sMin - 0.5 && v <= L.sMax + 0.5), okT = s >= L.min - 0.5 && s <= L.max + 0.5;
+      add('tri', okS && okT, tt('Darbo trikampis {s} m (plautuvė–kaitlentė {a}, kaitlentė–šaldytuvas {b}, šaldytuvas–plautuvė {c} m); norma: suma {mn}–{mx} m, kiekviena kraštinė {smn}–{smx} m.', { s: f1(s / 100), a: f1(a / 100), b: f1(b / 100), c: f1(c / 100), mn: f1(L.min / 100), mx: f1(L.max / 100), smn: f1(L.sMin / 100), smx: f1(L.sMax / 100) }), 'relayout', 'Pataisyti', { sum: s, a, b, c });
     }
     // 2. darbinis paviršius tarp plautuvės ir kaitlentės
     if (sink && hob && sink.kr === hob.kr) {
@@ -793,7 +798,7 @@
     out.openBad = bad.map(([it, m]) => ({ id: it.id, why: m }));
     add('open', !bad.length, bad.length ? tt('Durys ir langai: {x}.', { x: bad.slice(0, 3).map(([it, m]) => `${defOf(it).name.split(' ').slice(0, 3).join(' ')} ${m}`).join('; ') + (bad.length > 3 ? tt(' ir dar {n}', { n: bad.length - 3 }) : '') }) : tt('Durys ir langai neužstoti, varstymo zonos laisvos.'), 'relayout', 'Pataisyti');
     // 5. praėjimai
-    const P0 = k.shape === 'U' || k.shape === 'island' ? 120 : 100;
+    const P0 = RP('R-KIT-PASSAGE', 'front', k.shape === 'U' || k.shape === 'island' ? 120 : 100); // praėjimas prieš spinteles (taisyklė R-KIT-PASSAGE)
     const runs = {};
     its.forEach((it) => { if (it.kr && it.kr.length === 1 && it.km !== 'top' && it.km !== 'stool' && it.km !== 'upper' && it.km !== 'hood' && it.kr !== 'i') (runs[it.kr] = runs[it.kr] || []).push(it); });
     const block = [];

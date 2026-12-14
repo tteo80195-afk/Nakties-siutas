@@ -69,7 +69,8 @@
       S.forEach((i) => W.forEach((j) => (between = Math.min(between, Math.abs(i - j) - 1))));
       for (let i = 0; i + 1 < seq.length; i++) {
         const a = seq[i].c, b = seq[i + 1].c;
-        if ((isFridge(a) && isOven(b)) || (isFridge(b) && isOven(a))) { if (!(cKm(a) === 'tall' && cKm(b) === 'tall')) adj++; }
+        const hot = (c) => isOven(c) || cKm(c) === 'hob';
+        if ((isFridge(a) && hot(b)) || (isFridge(b) && hot(a))) { if (!(cKm(a) === 'tall' && cKm(b) === 'tall')) adj++; }
       }
     });
     // kaitlentė po langu: lango anga virš kaitlentės pločio žemiau gartraukio viršaus
@@ -84,7 +85,49 @@
     const sinks = its.filter((it) => kmOf(it) === 'sink');
     const wet = its.length ? C.Points.room(p, r).filter((q) => q.top).map((q) => ({ key: q.key, role: q.role, x: q.x, y: q.y, ip: !!q.ip, dist: r1(sinkDist(sinks, [q.x, q.y])) })) : [];
     const shape = k.shape || null;
+    // stalviršis šalia plautuvės (kairėje / dešinėje iki aukštos spintos, kaitlentės ar eilės galo)
+    let sinkSide = 0;
+    (k.runs || []).forEach((ru) => {
+      const seq = ru.seq, i = seq.findIndex((e) => cKm(e.c) === 'sink');
+      if (i < 0) return;
+      const OK = new Set(['base', 'drawer', 'dish', 'corner', 'filler']);
+      const side = (dir) => { let w = 0; for (let j = i + dir; j >= 0 && j < seq.length && OK.has(cKm(seq[j].c)); j += dir) w += seq[j].w; return w; };
+      sinkSide = Math.max(sinkSide, side(-1), side(1));
+    });
+    // plautuvė – iki artimiausios drėgnos patalpos (vonia, WC, skalbykla: nuotekų stovas) horizontaliai (prielaida)
+    let sinkDrain = null;
+    const wetR = (p.rooms || []).filter((q) => q.id !== r.id && ['bath', 'wc', 'laundry'].includes(q.type) && q.pts && q.pts.length >= 3);
+    if (sinks.length && wetR.length) {
+      sinkDrain = Math.min(...sinks.map((sk) => Math.min(...wetR.map((q) => (G.inPoly([sk.x, sk.y], q.pts) ? 0 : Math.min(...q.pts.map((a, i2) => G.proj(a, q.pts[(i2 + 1) % q.pts.length], [sk.x, sk.y]).d)))))));
+      sinkDrain = Math.round(sinkDrain);
+    }
+    // gartraukis virš kaitlentės ir kaitlentės galios išvadas (D.points)
+    const hobs = its.filter((it) => kmOf(it) === 'hob'), hoods = its.filter((it) => kmOf(it) === 'hood');
+    const hobNoHood = hobs.filter((h) => !hoods.some((x) => G.dist([x.x, x.y], [h.x, h.y]) <= 45)).length;
+    const pts = its.length ? C.Points.room(p, r) : [];
+    const hobPower = hobs.length ? Math.round(Math.max(...hobs.map((h) => { const d = pts.filter((q) => q.t === 'ded' && q.key === 'hob' && q.item === h.id).map((q) => G.dist([q.x, q.y], [h.x, h.y])); return d.length ? Math.min(...d) : 9999; }))) : 0;
+    // tarpas tarp priešingų eilių (dvieilė, sala): atstumas tarp spintelių fasadų (sala – nuo sienos eilės fasado iki salos nugaros)
+    let betweenMin = null;
+    const byRole = {};
+    its.forEach((it) => { if (it.kr && ['base', 'drawer', 'sink', 'dish', 'hob', 'corner'].includes(kmOf(it)) && kmOf(it) !== 'corner') (byRole[it.kr] = byRole[it.kr] || []).push(it); });
+    const roles = Object.keys(byRole);
+    roles.forEach((ra, ia) => roles.slice(ia + 1).forEach((rb) => {
+      const A0 = byRole[ra][0], B0 = byRole[rb][0], fa = backOf(A0).f, fb = backOf(B0).f;
+      const face = (it, f, sg) => [it.x + f[0] * sg * N.itemDims(it).d / 2, it.y + f[1] * sg * N.itemDims(it).d / 2];
+      if (dot(fa, fb) < -0.99) { // fasadai vienas prieš kitą (dvieilė)
+        const dd = Math.abs(dot([face(B0, fb, 1)[0] - face(A0, fa, 1)[0], face(B0, fb, 1)[1] - face(A0, fa, 1)[1]], fa));
+        betweenMin = betweenMin == null ? dd : Math.min(betweenMin, dd);
+      } else if (dot(fa, fb) > 0.99 && (ra === 'i' || rb === 'i')) { // sala: nugara į sienos eilės fasadą
+        const W0 = ra === 'i' ? B0 : A0, I0 = ra === 'i' ? A0 : B0, fw = backOf(W0).f;
+        const dd = Math.abs(dot([face(I0, backOf(I0).f, -1)[0] - face(W0, fw, 1)[0], face(I0, backOf(I0).f, -1)[1] - face(W0, fw, 1)[1]], fw));
+        betweenMin = betweenMin == null ? dd : Math.min(betweenMin, dd);
+      }
+    }));
+    const tv = by.tri && by.tri.val;
     return {
+      hasRuns: !!its.length, passOk: by.pass ? !!by.pass.ok : true, hasOpposite: betweenMin != null, betweenMin: betweenMin == null ? null : Math.round(betweenMin),
+      sinkSide, sinkDrain, hobNoHood, hobPower,
+      triSides: tv ? [tv.a, tv.b, tv.c].map((v) => r2(v / 100)) : [], triText: tv ? [tv.a, tv.b, tv.c].map((v) => (Math.round(v / 10) / 10).toString().replace('.', ',')).join(' / ') : '',
       shape, cornersNeeded: shape === 'L' ? 1 : shape === 'U' ? 2 : 0, runs,
       has: {
         sink: !!sinks.length, dish: its.some((it) => kmOf(it) === 'dish'), hob: its.some((it) => kmOf(it) === 'hob'),
@@ -103,15 +146,18 @@
 
   /** Pirmas sekų variantas, kuris pašalina taisyklės pažeidimą ir nesukuria block pažeidimų – pritaikomas. */
   function applyFirst(p, r, ruleId, cands, el) {
-    for (const runs of cands) {
+    // 1 kartas: pažeidimas dingsta ir kitų perspėjimų nepadaugėja; 2 kartas: tik dingsta ir nėra block
+    const n0 = Rules.evaluate(Rules.list('kitchen'), kitchenFacts({ p, r })).filter((x) => x.id !== ruleId).length;
+    const tried = [];
+    for (const runs of cands.slice(0, 40)) {
       const res = K.plan(p, r, { useSeq: true, runs });
       if (!res.items) continue;
-      const ok = withState(p, r, res, () => {
-        const V = Rules.evaluate(Rules.list('kitchen'), kitchenFacts({ p, r }));
-        return !V.some((x) => x.id === ruleId) && !V.some((x) => x.level === 'block');
-      });
-      if (ok) { K.apply(p, r, res); return true; }
+      const V = withState(p, r, res, () => Rules.evaluate(Rules.list('kitchen'), kitchenFacts({ p, r })));
+      if (V.some((x) => x.id === ruleId) || V.some((x) => x.level === 'block')) continue;
+      if (V.length <= n0) { K.apply(p, r, res); return true; }
+      tried.push({ res, n: V.length });
     }
+    if (tried.length) { tried.sort((a, b) => a.n - b.n); K.apply(p, r, tried[0].res); return true; }
     return false;
   }
   const seqIdx = (runs, pred) => { for (let ri = 0; ri < runs.length; ri++) { const i = runs[ri].seq.findIndex(pred); if (i >= 0) return { ri, i }; } return null; };
@@ -203,6 +249,31 @@
       }
     });
     return applyFirst(p, r, v.id, cands);
+  };
+  F['kit.passage'] = ({ p, r }, v) => {
+    if (K.fixPassage(p, r) && !Rules.evaluate(Rules.list('kitchen'), kitchenFacts({ p, r })).some((x) => x.id === v.id)) return true;
+    return relayout({ p, r }, v);
+  };
+  const moveSinkFix = ({ p, r }, v) => {
+    const runs = runsOf(r);
+    const S = seqIdx(runs, (e) => MOD(e.c).km === 'sink');
+    if (!S) return false;
+    // plautuvė perkeliama kartu su indaplove (jei ji greta), artimiausi variantai pirmi
+    return applyFirst(p, r, v.id, moveCands(runs, S)) || relayout({ p, r }, v);
+  };
+  F['kit.moveSink'] = moveSinkFix;
+  F['kit.sinkToDrain'] = moveSinkFix;
+  F['kit.hood'] = ({ p, r }, v) => {
+    if (r.kitchen.upper === false) { r.kitchen.upper = true; const res = K.plan(p, r, { useSeq: true }); if (res.items) { K.apply(p, r, res); return true; } }
+    return relayout({ p, r }, v);
+  };
+  F['kit.hobPower'] = ({ p, r }) => {
+    const pov = Object.assign({}, r.kitchen.pov || {});
+    const hobs = new Set(p.items.filter((it) => it.kg === r.id && kmOf(it) === 'hob').map((it) => it.id));
+    let n = 0;
+    Object.keys(pov).forEach((key) => { if (hobs.has(key.split(':')[0])) { delete pov[key]; n++; } });
+    r.kitchen.pov = pov;
+    return n > 0;
   };
   F['kit.movePoint'] = ({ p, r }, v) => {
     const q = v.el;

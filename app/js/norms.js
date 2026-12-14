@@ -1003,7 +1003,7 @@
       const g = N.levelGeom(p, i);
       const below = i < 0;
       const h = (L.height + L.slab) / 100;
-      const uW = below ? U_BASE * 0.6 : uWallOf(p, facOf(i));
+      const uW = below ? U_BASE * 0.6 : N.Core && N.Core.facade && N.Core.facade.uLevel ? N.Core.facade.uLevel(p, i, (code) => uWallOf(p, code), facOf(i)) : uWallOf(p, facOf(i)); // Modulis C: U pagal fasado zonų dalis (akcentai)
       // pastogė (attic.js): išorinės sienos žemesnės – mažiname plotą tuo pačiu santykiu kaip sąmatoje
       const AKn = N.Attic && N.Attic.info(p);
       const extLenAll = g.walls.filter((w) => w.ext).reduce((s2, w) => s2 + G.dist(w.a, w.b) / 100, 0);

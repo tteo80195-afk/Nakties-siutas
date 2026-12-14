@@ -617,6 +617,20 @@
     return { n: changed.size, total, delta: total - est0.total, Uw: U.avg, cls: en ? en.cls : null, ms: performance.now() - t0, lines: lines.concat(ex) };
   }
 
+  /** Aukšto išorinių sienų U pagal fasado zonų dalis (W/(m²·K)): Σ zonos dalis × U(zonos apdailos kodas) – akcentų zonos su kita
+      apdaila (pvz. ventiliuojama mediena ant tinkuoto namo) turi kitą šiltinimo rūšį (N.insulOf). uOf(code) – norms.js uWallOf. */
+  function uLevel(p, li, uOf, fallback) {
+    const by = new Map();
+    let A = 0;
+    zones(p).walls.forEach((w) => { if (w.li !== li) return; w.zones.forEach((z) => { if (z.role === 'plinth' || !(z.area > 0)) return; by.set(z.code, (by.get(z.code) || 0) + z.area); A += z.area; }); });
+    if (!(A > 0) || by.size < 2) return uOf(by.size ? [...by.keys()][0] : fallback);
+    let u = 0;
+    by.forEach((a, code) => { u += (a / A) * uOf(code); });
+    return u;
+  }
+  /** Zonų dalys aukšte pagal apdailos kodą (energijos ataskaitai): [{code, share}]. */
+  const uShares = (p, li) => { const by = new Map(); let A = 0; zones(p).walls.forEach((w) => { if (w.li !== li) return; w.zones.forEach((z) => { if (z.role === 'plinth' || !(z.area > 0)) return; by.set(z.code, (by.get(z.code) || 0) + z.area); A += z.area; }); }); return [...by].map(([code, a]) => ({ code, share: A > 0 ? a / A : 0 })); };
+
   /* ---------- Taisyklės (radiniai) ---------- */
   function check(p) {
     const out = [];
@@ -654,7 +668,7 @@
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
     takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
-    palette, applyPalette, paletteDelta, windowsU, massWindows, check,
+    palette, applyPalette, paletteDelta, windowsU, massWindows, check, uLevel, uShares,
     /** N.Core.derive(p).facade (core/derive.js): zonos, latakai, lietvamzdžiai, palangės, taisyklių radiniai. */
     derive: (p) => { const g = gutters(p); return { zones: zones(p), gutters: { eave: g.eave, runs: g.runs.length, pipes: g.pipes, drains: g.drains }, downpipes: downpipes(p), sills: sills(p), findings: check(p) }; },
   };

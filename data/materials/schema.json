@@ -362,6 +362,87 @@
    "description": "Katalogo (kat-data.js) eilutės duomenys KAT medžiagoms",
    "type": "object"
   },
+  "shop": {
+   "description": "Parduotuvės prekė (lapas „Apdaila“, APD-*, data/catalog/kat-papildymas.json): kaina ir pakuotė iš lentelės; sąmatos kaina – build.price (KAT kodas: medžiaga + darbas)",
+   "type": "object",
+   "required": [
+    "apd",
+    "price",
+    "unit",
+    "source",
+    "date",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "apd": {
+     "type": "string",
+     "pattern": "^APD-[A-Z][0-9]{2}$"
+    },
+    "brand": {
+     "type": "string"
+    },
+    "price": {
+     "description": "Lentelės kaina (€ su PVM) už unit",
+     "type": "number",
+     "minimum": 0
+    },
+    "unit": {
+     "type": "string"
+    },
+    "range": {
+     "type": "string"
+    },
+    "loyalty": {
+     "description": "Lojalumo / akcijos kaina €/unit",
+     "type": "number",
+     "minimum": 0
+    },
+    "pack": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "required": [
+      "qty",
+      "unit"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "qty": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "unit": {
+       "type": "string"
+      },
+      "m2": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "note": {
+       "type": "string"
+      }
+     }
+    },
+    "source": {
+     "description": "Parduotuvės nuoroda iš lentelės",
+     "type": "string"
+    },
+    "date": {
+     "type": "string"
+    },
+    "status": {
+     "type": "string"
+    },
+    "assumption": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
   "sample": {
    "description": "Viena iš ARCHITEKTURA-v2-moduliai.txt pavyzdinių medžiagų",
    "type": "boolean"

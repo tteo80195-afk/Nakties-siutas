@@ -32,7 +32,7 @@ function loadApp(extra = []) {
   vm.createContext(ctx);
   const JS = path.join(root, 'app/js');
   for (const f of ['i18n.js', 'core/structure.js', 'core/format.js', 'core/pricebook.js', 'model.js', 'catalog.js', 'catalog-plus.js', 'styles.js',
-    'prices-sheet.js', 'prices.js', 'prices-site.js', 'site-prices.js', 'kat-data.js', 'kat-import.js'].concat(extra)) {
+    'prices-sheet.js', 'prices.js', 'prices-site.js', 'site-prices.js', 'kat-data.js', 'kat-data-extra.js', 'kat-import.js'].concat(extra)) {
     vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), ctx, { filename: f });
   }
   return ctx.N;
@@ -138,6 +138,57 @@ function fromLegacy(m, P) {
   return JSON.parse(JSON.stringify(rec)); // be undefined laukų
 }
 
+/* ---------- parduotuvės apdaila (lapas „Apdaila“, APD-*: data/catalog/kat-papildymas.json, S5) ---------- */
+const num = (x) => (x == null ? null : parseFloat(String(x).replace(',', '.')));
+function shopRows() {
+  const f = path.join(root, 'data/catalog/kat-papildymas.json');
+  if (!fs.existsSync(f)) return new Map();
+  const X = readJson(f), out = new Map();
+  for (const a of X.rows) {
+    const o = {}; X.cols.forEach((k, i) => (o[k] = a[i]));
+    const m = /Apdaila (APD-[A-Z]\d{2})/.exec(o.note || '');
+    if (m) out.set(o.id, Object.assign(o, { apd: m[1] }));
+  }
+  return out;
+}
+/** Pilnas MAT-APD-* įrašas: tikras dydis (plytelė, lenta) iš lentelės, €/m² ir pakuotė, CC0 rinkinys pagal tipą, lizdas, šaltinis. */
+function fromShop(m, r, P) {
+  const rec = fromLegacy(m, P);
+  const kind = r.sub === 'Plytelės' ? 'tiles' : r.sub === 'Laminatas' || r.sub === 'Vinilinės grindys' ? 'boards' : r.sub === 'Dažai' ? 'paint' : r.sub === 'Tapetai' ? 'wallpaper' : null;
+  if (!kind) throw new Error(r.id + ': nežinomas apdailos tipas ' + r.sub);
+  rec.id = 'MAT-APD-' + r.apd.slice(4);
+  rec.name = r.name;
+  rec.slots = r.cat === 'Grindys' ? ['floor'] : kind === 'paint' && /^Lubų/.test(r.name) ? ['ceiling', 'wall.in'] : ['wall.in'];
+  if (kind === 'tiles') {
+    rec.pattern = { type: 'tiles', w: r.w, h: r.d, joint: 2 }; // rektifikuotos akmens masės plytelės – siūlė 2 mm (prielaida)
+    rec.pbr = Object.assign({}, rec.pbr, { set: 'Tiles107', realSize: null, fit: 'pattern' });
+  } else if (kind === 'boards') {
+    rec.pattern = { type: 'boards', w: r.d, h: r.w }; // lentelėje: ilgis × plotis
+    rec.pbr = Object.assign({}, rec.pbr, { set: 'WoodFloor051', realSize: SETS.WoodFloor051.realSize, fit: 'pattern' });
+  } else {
+    rec.pattern = null; // dažai – procedūrinė (kaip MAT-PAINT-*), tapetai – procedūrinė „panel“ (CC0 tapetų rinkinio nėra)
+    rec.pbr = Object.assign({}, rec.pbr, { set: null, realSize: rec.pbr.tex === 'plaster' ? [1000, 1000] : null, fit: 'real' });
+  }
+  rec.source = rec.pbr.set ? { license: 'CC0', name: 'ambientCG ' + rec.pbr.set, url: SETS[rec.pbr.set].url } : { license: 'own', name: 'Procedūrinė tekstūra (parts3d/a-pbr.js) – ' + rec.pbr.tex };
+  rec.hatch = kind === 'tiles' ? 'tile' : kind === 'boards' ? 'wood' : 'none';
+  const th = /(\d+(?:,\d+)?) mm/.exec(r.name);
+  if (th) rec.build.thicknessMM = num(th[1]);
+  const note = r.note || '';
+  let pack = null, q;
+  if ((q = /pakuotė ([\d,]+) m²/.exec(note))) pack = { qty: 1, unit: 'pak.', m2: num(q[1]) };
+  else if ((q = /([\d,]+) m² dėžę/.exec(note))) pack = { qty: 1, unit: 'dėžė', m2: num(q[1]) };
+  else if ((q = /rulonas ([\d,]+) × ([\d,]+) m/.exec(note))) { const a = /\(([\d,]+) m²\)/.exec(note); pack = { qty: 1, unit: 'rulonas', m2: a ? num(a[1]) : Math.round(num(q[1]) * num(q[2]) * 100) / 100, note: q[1] + ' × ' + q[2] + ' m' }; }
+  else if ((q = /([\d,]+) l(?:;|$)/.exec(note))) { const c = /išeiga (\d+) m²\/l/.exec(note), cover = c ? +c[1] : 10; pack = { qty: num(q[1]), unit: 'l', m2: Math.round((num(q[1]) * cover) / 2 * 10) / 10, note: 'išeiga ' + cover + ' m²/l, 2 sluoksniai' }; }
+  const loy = /lojalumo(?: kaina)? ([\d,]+) €/.exec(note);
+  const st = r.status === 'TODO-patikrinti' ? 'prielaida – tikslinama' : r.status;
+  rec.shop = Object.assign({ apd: r.apd, price: r.price, unit: r.unit, range: r.range }, loy ? { loyalty: num(loy[1]) } : {},
+    { pack, source: r.src, date: r.date, status: st, assumption: r.status !== 'Patikrinta' && /TODO|prielaida|Orientacinė/.test(r.status + ' ' + note), note });
+  rec.shop.note = rec.shop.note.replace(/TODO-patikrinti/g, 'prielaida – tikslinama');
+  delete rec.kat;
+  rec.generated = true;
+  return rec;
+}
+
 /* ---------- paletės ---------- */
 function palettes(N, matByLegacy) {
   const out = [];
@@ -204,11 +255,13 @@ function build() {
     claimed.set(r.legacyId, r.id);
     if (!N.MAT[r.legacyId]) errs.push(r.id + ': legacyId „' + r.legacyId + '“ nėra N.MAT');
   }
-  const groups = {};
+  const groups = {}, SHOP = shopRows();
   for (const m of Object.values(N.MAT)) {
     if (claimed.has(m.id)) continue;
+    if (SHOP.has(m.id)) { (groups.apdaila = groups.apdaila || []).push(fromShop(m, SHOP.get(m.id), N.PRICES)); continue; }
     (groups[m.group] = groups[m.group] || []).push(fromLegacy(m, N.PRICES));
   }
+  for (const [id, r] of SHOP) if (!N.MAT[id]) errs.push('APD ' + r.apd + ' (' + id + '): nėra N.MAT – kat-import.js jos neperkėlė');
   const all = hand.concat(...Object.keys(groups).sort().map((g) => groups[g]));
   const ids = new Set();
   for (const r of all) {
@@ -231,7 +284,9 @@ function main() {
   const files = new Map();
   const legacyFile = (g) => path.join(LDIR, g + '.json');
   for (const g of Object.keys(B.groups).sort()) {
-    const body = '{\n "generated": true,\n "source": "N.MAT grupė „' + g + '“ (catalog.js, catalog-plus.js, kat-import.js) – node tools/materials-gen.js; rankomis neredaguoti, keisti N.MAT arba perkelti įrašą į data/materials/MAT-*.json",\n "materials": [\n  ' +
+    const src = g === 'apdaila' ? 'Parduotuvės apdaila – lapas „Apdaila“ (APD-*, data/catalog/kat-papildymas.json, S5) + N.MAT (kat-import.js) – node tools/materials-gen.js; rankomis neredaguoti'
+      : 'N.MAT grupė „' + g + '“ (catalog.js, catalog-plus.js, kat-import.js) – node tools/materials-gen.js; rankomis neredaguoti, keisti N.MAT arba perkelti įrašą į data/materials/MAT-*.json';
+    const body = '{\n "generated": true,\n "source": ' + JSON.stringify(src) + ',\n "materials": [\n  ' +
       B.groups[g].map((r) => JSON.stringify(r)).join(',\n  ') + '\n ]\n}\n';
     files.set(legacyFile(g), body);
   }
@@ -286,4 +341,4 @@ ${data.palettes.map((r) => '   ' + JSON.stringify(r)).join(',\n')}
     `${path.relative(root, OUT)} ${(js.length / 1024).toFixed(0)} KB, ${Date.now() - t0} ms`);
 }
 if (require.main === module) main();
-module.exports = { build, loadApp, fromLegacy, idOf };
+module.exports = { build, loadApp, fromLegacy, fromShop, shopRows, idOf };

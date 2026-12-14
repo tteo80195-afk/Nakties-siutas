@@ -70,12 +70,12 @@
     return out.map((l) => Object.assign({}, l));
   }
 
-  // tas pats grafikas ir Monte Karlo kaip „Statybos“ skiltyje
+  // tas pats grafikas ir Monte Karlo kaip „Statybos“ skiltyje (tie patys p.schedule nustatymai ir startOf(p)).
+  // C5 (architekto peržiūra 11:05): atidarytam projektui nebekviečiamas A.simModel (UI kelias: App sąmatos talpykla, simOpts kuria
+  // p.schedule) – rezultatas priklauso tik nuo p ir est, todėl atidarytas ir neatidarytas projektas duoda tuos pačius P50 / P90.
   function model(p, est) {
-    const A = N.App;
     if (!on()) return null;
     try {
-      if (A && A.p === p && A.simModel && A.simStartDate) return A.simModel(A.simStartDate());
       const S = N.Schedule, { start, args } = opts(p);
       const key = [p._rev || 0, est.total, N.PRICES_REV || 0, optsKey(p)].join('|');
       const c = memo.get(p);
