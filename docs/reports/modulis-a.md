@@ -18,7 +18,19 @@
 
 ## Rezultatai
 
-Žr. `tests/modulis-a.js` išvestį (skaičiai – galutinėje agento ataskaitoje).
+`node tests/modulis-a.js` – **15/15 OK**, konsolės klaidų 0:
+
+| Kriterijus | Rezultatas |
+|---|---|
+| ≥ 12 taisyklių JSON, teigiamas + neigiamas testas, „Pataisyti“ | 12/12 (2 block virtuvėje, 1 block spintoje, 1 auto, 8 warn); kiekvienas warn / block „Pataisyti“ ir auto pašalina pažeidimą |
+| Vedlys 5 formos × 240 / 360 / 480 cm | 12/15 išdėstyta, tarpai 0 cm, užpildai ≤ 5 cm, 0 block; 3 neišdėstomos (žr. nukrypimus) |
+| Pakeitus modulio plotį suma = linijos ilgis | pvz. B30 → B40: „TF60 B30 D40 H60 W60 S60 C90“ → „TF60 B40 B30 H60 W60 S60 C90“, 400 = 400 cm; kaina 5 602 → 5 562 € (= sąmatos eilutės), išklotinė atsinaujina |
+| Kriauklė → 3 taškai, ištrynus dingsta | šaltas, karštas vanduo, nuotekos DN50; ištrynus INZ-65 6 → 5, inžinerijos etapas 30 019 → 29 870 € |
+| Spinta 3 formos × 6 užpildymai × 2 durys | 36/36, resolve = kortelė = itemQuote = sąmata (skirtumas 0,0000 €); tiesi varstoma 1 030 €, stumdoma 1 224 €, kampinė stumdoma su stalčiais 2 436 €, niša su lentynomis 841 € |
+| Vienas parametras → suma ≤ 16 ms (p95), ~200 m² | barn-15 (198 m²), 300 pakeitimų: p95 0,1–0,4 ms, max 4–11 ms (pilna sąmata 184–387 ms); gyvas spintos pokytis −351,85 € = sąmatos −351,85 € |
+| Paletė: rodytas pokytis = tikras | 30/30 (2 patalpos × 15 paletių, ±0,01 €; grafiko priedai po pritaikymo papildomai iki 58 €) |
+
+Regresija: viena-kaina 5/5, virtuve 30 virtuvių OK, virtuve-inzinerija 38/38 (0 kolizijų), virtuve-isklotine 3/3, baldu-kainos OK, katalogas-variantai OK, `golden.js --check` 29/29 be skirtumų.
 
 ## Nukrypimai nuo dokumento
 
