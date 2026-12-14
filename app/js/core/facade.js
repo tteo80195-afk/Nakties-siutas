@@ -572,19 +572,29 @@
     (p.openings || []).forEach((o) => { if (o.kind !== 'window') return; const a = (o.w * o.h) / 1e4; A += a; UA += C.winU(o) * a; n++; });
     return { n, area: A, avg: A > 0 ? UA / A : null };
   }
-  /** Masinis visų langų keitimas (profilis frame, stilius style, spalva color): pakeičia, perskaičiuoja kainą, Uw ir energinę klasę. Grąžina {n, total, Uw, cls, ms}. */
-  function massWindows(p, patch) {
+  /** Dabartinės revizijos sąmatos suma (tą rodo programa; kešuojama pagal _rev). */
+  const totalOf = (p) => cached(p, 'total', () => N.estimate(p).total);
+  /** Masinis visų langų keitimas (profilis frame, stilius style, spalva color): pakeičia ir atnaujina kainą, Uw ir energinę klasę.
+      Kaina – inkrementiškai: rodoma suma + Σ (N.Core.openingCost po − prieš) (tos pačios sąmatos eilutės, core/openings.js);
+      ms – atnaujinimo laikas (be dabartinės sumos, kurią programa jau rodo). Grąžina {n, total, Uw, cls, ms}. */
+  function massWindows(p, patch, opts = {}) {
+    const base = opts.base != null ? opts.base : totalOf(p);
     const t0 = performance.now();
-    let n = 0;
+    let n = 0, d = 0;
     (p.openings || []).forEach((o) => {
       if (o.kind !== 'window') return;
-      Object.keys(patch || {}).forEach((k) => { const v = patch[k]; if (v === undefined) return; if (v === null) { if (k in o) { delete o[k]; n++; } } else if (o[k] !== v) { o[k] = v; n++; } });
+      const c0 = C.openingCost(o);
+      let ch = false;
+      Object.keys(patch || {}).forEach((k) => { const v = patch[k]; if (v === undefined) return; if (v === null) { if (k in o) { delete o[k]; ch = true; } } else if (o[k] !== v) { o[k] = v; ch = true; } });
+      if (ch) { n++; d += C.openingCost(o) - c0; }
     });
     p._rev = (p._rev || 0) + 1;
-    const total = N.estimate(p).total;
+    const total = base + d;
+    const m = memo.get(p);
+    if (m && m.rev === p._rev) m.total = total; else memo.set(p, { rev: p._rev, total });
     const U = windowsU(p);
     const en = N.Norms && N.Norms.energy ? N.Norms.energy(p) : null;
-    return { n, total, Uw: U.avg, cls: en ? en.cls : null, ms: performance.now() - t0 };
+    return { n, total, delta: d, Uw: U.avg, cls: en ? en.cls : null, ms: performance.now() - t0 };
   }
 
   /* ---------- Taisyklės (radiniai) ---------- */

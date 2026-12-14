@@ -354,11 +354,13 @@
       if (A > 0) catchments.push({ id: o.id, kind: gravel ? 'gravel' : o.kind, name: o.room ? o.room.name || (N.ROOM_TYPES[o.room.type] || {}).name : (o.cfg && o.cfg.rest ? 'Likusi veja' : (KINDS[o.kind] || {}).name), C, A, Q: Q(C, A) });
     });
     let dps = [];
-    try { const F = C.facade && C.facade.downpipes ? C.facade.downpipes(p) : null; if (Array.isArray(F)) dps = F.map((d) => (Array.isArray(d) ? { x: d[0], y: d[1] } : { x: d.x, y: d.y, id: d.id })).filter((d) => isFinite(d.x) && isFinite(d.y)); } catch (e) { dps = []; }
+    try { const F = C.facade && C.facade.downpipes ? C.facade.downpipes(p) : null; if (Array.isArray(F)) dps = F.map((d) => (Array.isArray(d) ? { x: d[0], y: d[1] } : { x: d.x, y: d.y, id: d.id, area: d.area, kind: d.kind })).filter((d) => isFinite(d.x) && isFinite(d.y)); } catch (e) { dps = []; }
     const dpFrom = dps.length ? 'facade' : 'corners';
     if (!dps.length && house.length) { const hb = G().bbox(house.flat()); dps = [[hb.x0, hb.y0], [hb.x1, hb.y0], [hb.x1, hb.y1], [hb.x0, hb.y1]].map((v) => ({ x: v[0], y: v[1] })); }
     const roofQ = catchments.find((c) => c.kind === 'roof');
-    dps.forEach((d) => (d.Q = roofQ ? roofQ.Q / dps.length : 0));
+    // lietvamzdžio dalis – pagal jo surenkamą stogo plotą (Modulis C points[].area), kitaip po lygiai
+    const aSum = dps.reduce((t, d) => t + (d.area > 0 ? d.area : 0), 0);
+    dps.forEach((d) => (d.Q = roofQ ? (aSum > 0 ? (roofQ.Q * (d.area > 0 ? d.area : 0)) / aSum : roofQ.Q / dps.length) : 0));
     return { cell, cols, rows, x0: bb.x0, y0: bb.y0, z, dir, st, ponds, findings, arrows, band: band.length, toHouse: toHouse.length, catchments, Qtotal: catchments.reduce((t, c) => t + c.Q, 0), i: i_, downpipes: dps, downpipesFrom: dpFrom };
   }
 

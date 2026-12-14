@@ -98,7 +98,8 @@
       if (!groups.has(old)) return;
       const P = o.geom && Array.isArray(o.geom.pts) ? o.geom.pts.filter(isPt) : [];
       const c = P.length ? [P.reduce((s, q) => s + q[0], 0) / P.length, P.reduce((s, q) => s + q[1], 0) / P.length] : null;
-      const id = pick(old, c, null);
+      let id = pick(old, c, null);
+      if (!c && N.isOutdoor) { const out = groups.get(old).filter((q) => N.isOutdoor(q.room)); if (out.length === 1) id = out[0].id; } // susieti objektai geometrijos nesaugo – juos turi tik lauko zonos
       if (id !== old) { o.ref = 'room:' + id; cnt.site++; }
     });
     // stogų patalpų sąrašai: be taško – įtraukiami visi to paties aukšto kandidatai (stogas dengė „abu“ kambarius tuo pačiu id)

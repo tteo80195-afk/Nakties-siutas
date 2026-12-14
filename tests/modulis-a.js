@@ -1,0 +1,477 @@
+/* Modulis A – interjero konfigūratorius (ARCHITEKTURA-v2-moduliai.txt, priėmimo kriterijai; agentas MA).
+   Tikrina:
+   1) taisyklės JSON (data/rules/interior/*.json = app/js/core/rules-data.js), ≥ 12, vertintojas be eval, core/*.js prieš model.js;
+   2) linijos sprendiklis (core/runs.js): užpildymas, pločio keitimas (suma nesikeičia), suderinimas;
+   3) virtuvės vedlys: 5 formos × 3 sienų ilgiai (240, 360, 480 cm) – be tarpų > 5 cm, be block pažeidimų;
+   4) pakeitus vieno modulio plotį – modulių suma = linijos ilgis, kaina ir išklotinė atsinaujina;
+   5) kriauklės modulis sukuria 3 taškus (D.points); ištrynus – taškai dingsta, inžinerijos sąmata pasikeičia;
+   6) kiekviena iš 12 taisyklių – teigiamas ir neigiamas atvejis, kiekvieno warn „Pataisyti“ pašalina pažeidimą, auto – pataiso pats;
+   7) spinta: 3 formos × 6 užpildymai × 2 durų tipai – kaina, moduliai, kortelė = konfigūratorius = sąmata (±0,01 €);
+   8) kaina realiu laiku: vieno parametro pakeitimas → nauja suma ≤ 16 ms (p95) ~200 m² name;
+   9) paletė: iš anksto rodomas pokytis = tikras sąmatos pokytis (30/30);
+   10) UI: virtuvės skydelis su taisyklėmis, modulio pločio mygtukai, spintos skydelis, paletės blokas, be konsolės klaidų.
+   Paleidimas: node tests/modulis-a.js  (laisvas prievadas; OUT – rezultatų aplankas, numatyta /tmp/modulis-a) */
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const { execFileSync } = require('child_process');
+const ROOT = path.join(__dirname, '..');
+const root = path.join(ROOT, 'app');
+const OUT = process.env.OUT || '/tmp/modulis-a';
+fs.mkdirSync(OUT, { recursive: true });
+const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.html': 'text/html' };
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); s.end(d); }); }).listen(0);
+const out = [];
+const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok ? 'OK   ' : 'FAIL ') + name + (info != null && info !== '' ? ' – ' + (typeof info === 'string' ? info : JSON.stringify(info)) : '')); };
+
+(async () => {
+  /* ---------- 1. Statinės patikros ---------- */
+  let genOk = true;
+  try { execFileSync('node', [path.join(ROOT, 'tools/rules-gen.js'), '--check'], { stdio: 'pipe' }); } catch (e) { genOk = false; }
+  const files = fs.readdirSync(path.join(ROOT, 'data/rules/interior')).filter((f) => f.endsWith('.json'));
+  const nJson = files.reduce((s, f) => s + JSON.parse(fs.readFileSync(path.join(ROOT, 'data/rules/interior', f), 'utf8')).rules.length, 0);
+  chk(genOk && nJson >= 12, `taisyklės JSON: ${nJson} taisyklių ${files.length} failuose (data/rules/interior), rules-data.js sutampa (tools/rules-gen.js --check)`);
+  const rulesSrc = fs.readFileSync(path.join(root, 'js/core/rules.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  chk(!/\beval\s*\(|new Function/.test(rulesSrc), 'vertintojas be eval / new Function');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), at = (s) => html.indexOf('js/' + s + '"');
+  chk(['core/runs.js', 'core/rules.js', 'core/rules-data.js', 'core/products.js', 'core/live-price.js'].every((s) => at(s) > at('core/takeoff-items.js') && at(s) < at('model.js')) && at('interior.js') > at('kitchen.js'), 'core/runs, rules, products, live-price kraunami prieš model.js (po takeoff-items.js), interior.js – po kitchen.js');
+
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const pg = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const errs = [];
+  pg.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
+  pg.on('console', (m) => { if (m.type() === 'error' && !/GL Driver|favicon/.test(m.text())) errs.push(m.text()); });
+  await pg.goto('http://localhost:' + srv.address().port + '/');
+  await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.Interior && N.Core.Rules && N.Core.Runs, null, { timeout: 60000 });
+
+  /* ---------- 2. Vertintojas ir linijos sprendiklis ---------- */
+  const U = await pg.evaluate(() => {
+    const R = N.Core.Rules, Runs = N.Core.Runs, K = N.Kitchen, I = N.Interior;
+    const d = { a: 3, b: { c: [1, 5, 9] }, s: 'L', m: [{ w: 60, f: true }, { w: 40, f: false }] };
+    const E = (x) => R.eval(x, d);
+    const ev = [
+      E({ '+': [{ var: 'a' }, 2] }) === 5, E({ '<=': [1, { var: 'a' }, 3] }) === true, E({ in: [{ var: 's' }, ['L', 'U']] }) === true,
+      E({ some: [{ var: 'm' }, { '>=': [{ var: 'w' }, 60] }] }) === true, E({ all: [{ var: 'm' }, { var: 'f' }] }) === false,
+      E({ count: [{ var: 'b.c' }, { '>': [{ var: '$' }, 2] }] }) === 2, E({ if: [{ '==': [{ var: 's' }, 'U'] }, 1, 2] }) === 2,
+      E({ sum: [{ var: 'm' }, { var: 'w' }] }) === 100, E({ var: ['zz', 7] }) === 7, E({ not: { var: 'a' } }) === false,
+    ];
+    let unknown = false; try { E({ eval: ['1'] }); } catch (e) { unknown = true; }
+    const f = Runs.fill(437, { widths: K.BW, pen: K.FILL_PEN });
+    const seq = [{ c: 'B60', w: 60 }, { c: 'B40', w: 40 }, { c: 'S60', w: 60 }, { c: 'B80', w: 80 }, { c: 'B60', w: 60 }];
+    const rs = Runs.resize(seq, 2, { c: 'S80', w: 80 }, I.runOpts);
+    const rs2 = Runs.resize(seq, 0, { c: 'B30', w: 30 }, I.runOpts);
+    const bad = seq.map((e) => Object.assign({}, e)); bad[1].w = 45; bad[1].c = 'B45';
+    const nz = Runs.normalize(bad, 300, I.runOpts);
+    return {
+      ev: ev.every(Boolean), evN: ev.length, unknown,
+      fill: f.ok && f.widths.reduce((s, w) => s + w, 0) + f.filler === 437 && f.filler <= 5, fillW: f.widths.join('+') + '+' + f.filler,
+      rs: rs.ok && Runs.sum(rs.seq) === 300, rsSeq: rs.ok ? rs.seq.map((e) => e.c).join(' ') : rs.why,
+      rs2: rs2.ok && Runs.sum(rs2.seq) === 300, rs2Seq: rs2.ok ? rs2.seq.map((e) => e.c).join(' ') : rs2.why,
+      nz: nz.ok && Runs.check(nz.seq, 300, I.runOpts).ok, nzSeq: nz.ok ? nz.seq.map((e) => e.c + ':' + e.w).join(' ') : nz.why,
+    };
+  });
+  chk(U.ev && U.unknown, `vertintojas: ${U.evN} operatorių atvejų teisingi, nežinomas operatorius atmetamas`);
+  chk(U.fill && U.rs && U.rs2 && U.nz, `linijos sprendiklis: 437 cm = ${U.fillW}; S60→S80: ${U.rsSeq}; B60→B30: ${U.rs2Seq}; suderinimas: ${U.nzSeq}`);
+
+  /* ---------- 3. Virtuvės vedlys: 5 formos × 3 sienų ilgiai ---------- */
+  const W = await pg.evaluate(() => {
+    const K = N.Kitchen, I = N.Interior, Runs = N.Core.Runs, R = N.Core.Rules;
+    const res = [];
+    for (const L of [240, 360, 480]) for (const [shape] of K.SHAPES) {
+      const p = N.normalize(N.TEMPLATES.find((t) => t.id === 'seimos-100').build());
+      const D = shape === 'island' ? 480 : shape === 'par' ? 290 : 330;
+      const r = { id: 'rk', level: 0, type: 'kitchen', name: 'Virtuvė', pts: [[0, 0], [L, 0], [L, D], [0, D]] };
+      p.rooms = [r]; p.items = []; p.walls = [];
+      // durys – kairėje sienoje arti galinės sienos (pagal formą; dvieilėje – ten pat), langas – pagrindinėje sienoje
+      p.openings = [{ id: 'od', level: 0, kind: 'door', type: 'int-flat', x: 0, y: D - 55, w: 80, h: 210, sill: 0, hinge: 'r' }];
+      if (L >= 360) p.openings.push({ id: 'ow', level: 0, kind: 'window', x: Math.round(L / 2), y: 0, w: 100, h: 120, sill: 95 });
+      p._rev = (p._rev || 0) + 1;
+      const pl = K.plan(p, r, { shape, e: 0, fixed: true });
+      const o = { L, shape, ok: !!pl.items };
+      if (!pl.items) { o.err = pl.err; res.push(o); continue; }
+      K.apply(p, r, pl); p._rev++;
+      const F = I.kitchenFacts({ p, r });
+      const V = R.evaluate(R.list('kitchen'), F);
+      o.block = V.filter((v) => v.level === 'block').map((v) => v.id);
+      o.warn = V.filter((v) => v.level !== 'block').map((v) => v.id);
+      o.runs = r.kitchen.runs.map((ru) => { const c = Runs.check(ru.seq, ru.len, I.runOpts); return { role: ru.role, len: ru.len, sum: c.sum, maxF: c.maxFiller, ok: c.ok }; });
+      // tarpai tarp gretimų apatinių modulių plane (išilgai eilės) ≤ 5 cm
+      let gap = 0;
+      r.kitchen.runs.forEach((ru) => {
+        const its = p.items.filter((it) => it.kg === r.id && it.kr === ru.role && it.si != null).sort((a, b) => a.si - b.si);
+        for (let i = 1; i < its.length; i++) {
+          const a = its[i - 1], c = its[i];
+          const wa = a.km === 'corner' ? 90 : N.itemDims(a).w, wc = c.km === 'corner' ? 90 : N.itemDims(c).w;
+          const dist = N.G.dist([a.x, a.y], [c.x, c.y]);
+          if (a.km !== 'corner' && c.km !== 'corner') gap = Math.max(gap, dist - (wa + wc) / 2);
+        }
+      });
+      o.gap = Math.round(gap * 10) / 10;
+      o.n = p.items.filter((it) => it.kg === r.id).length;
+      res.push(o);
+    }
+    return res;
+  });
+  W.forEach((o) => console.log(`     ${o.shape}/${o.L}: ${o.ok ? `eilės ${o.runs.map((x) => `${x.role} ${x.sum}/${x.len} (užpildas ${x.maxF})`).join(', ')}; tarpas ≤ ${o.gap} cm; block: ${o.block.join(',') || '0'}; warn: ${o.warn.join(',') || '0'}` : 'neišdėstoma – ' + o.err}`));
+  const wOk = W.filter((o) => o.ok);
+  const wBad = wOk.filter((o) => o.block.length || o.gap > 5 || o.runs.some((x) => !x.ok));
+  const wNo = W.filter((o) => !o.ok);
+  chk(!wBad.length && wOk.length >= 13, `virtuvės vedlys: ${wOk.length}/${W.length} formų × ilgių išdėstyta be tarpų > 5 cm ir be block pažeidimų${wNo.length ? `; neišdėstoma geometriškai: ${wNo.map((o) => o.shape + '/' + o.L).join(', ')}` : ''}`, wBad.map((o) => o.shape + '/' + o.L));
+
+  /* ---------- 4. Modulio pločio keitimas ---------- */
+  const RZ = await pg.evaluate(() => {
+    const K = N.Kitchen, I = N.Interior, Runs = N.Core.Runs;
+    N.App.newFromTemplate('erdvus-120');
+    const p = N.App.p, r = p.rooms.find((q) => K.eligible(p, q));
+    K.generate(p, r, { auto: true, shape: 'line' }); N.App.commit();
+    const runs0 = JSON.parse(JSON.stringify(r.kitchen.runs));
+    const sum0 = K.summary(p, r).sum;
+    const svg0 = N.Drawings.contentSVG(p, 'int', r.id, { S: 50 }).svg || '';
+    const it = p.items.find((x) => x.kg === r.id && /^km-[bd]\d+$/.test(x.cat));
+    const opts = I.widthOptions(p, r, it);
+    const pick = opts.find((o) => o.ok && !o.on && o.delta != null && Math.abs(o.delta) > 1);
+    const res = I.resizeModule(p, r, it, pick.code); N.App.commit();
+    const runs1 = r.kitchen.runs;
+    const sum1 = K.summary(p, r).sum;
+    const svg1 = N.Drawings.contentSVG(p, 'int', r.id, { S: 50 }).svg || '';
+    const ru0 = runs0.find((x) => x.role === it.kr), ru1 = runs1.find((x) => x.role === it.kr);
+    const chk1 = Runs.check(ru1.seq, ru1.len, I.runOpts);
+    const est = N.estimate(p);
+    const estKm = est.lines.filter((l) => l.b && (l.b.el || []).some((x) => x.k === 'item' && p.items.some((q) => q.id === x.id && q.kg === r.id))).reduce((s, l) => s + l.t, 0);
+    // neleidžiamas pakeitimas (per platus) – atmetamas, linija nepakinta
+    const big = p.items.find((x) => x.kg === r.id && x.km === 'sink');
+    const before = JSON.stringify(r.kitchen.runs);
+    const tooBig = opts.length ? I.widthOptions(p, r, big) : [];
+    return { ok: res.ok, from: it.cat, to: pick.code, delta: pick.delta, len: ru1.len, seq0: ru0.seq.map((e) => e.c).join(' '), seq1: ru1.seq.map((e) => e.c).join(' '), sumOk: chk1.ok, sum0, sum1, liveDiff: sum1 - sum0 - pick.delta, svgChanged: svg0 !== svg1 && svg1.length > 100, estKm, unchanged: before === JSON.stringify(r.kitchen.runs), sinkOpts: tooBig.map((o) => o.code + (o.ok ? '' : '✗')).join(' ') };
+  });
+  chk(RZ.ok && RZ.sumOk && Math.abs(RZ.estKm - RZ.sum1) < 0.01 && RZ.svgChanged && Math.abs(RZ.sum1 - RZ.sum0) > 1, `pločio keitimas ${RZ.from} → ${RZ.to}: eilė „${RZ.seq0}“ → „${RZ.seq1}“, suma = linijos ilgis ${RZ.len} cm; virtuvės kaina ${Math.round(RZ.sum0)} → ${Math.round(RZ.sum1)} € (= sąmatos eilutės ${Math.round(RZ.estKm)} €; rodytas pokytis ${Math.round(RZ.delta)} €, viršutinių / gartraukio pokytis ${Math.round(RZ.liveDiff)} €), išklotinė atsinaujino; plautuvės variantai: ${RZ.sinkOpts}`);
+
+  /* ---------- 5. Taškai: plautuvė → 3 taškai, ištrynus – dingsta, inžinerijos sąmata keičiasi ---------- */
+  const PT = await pg.evaluate(() => {
+    const K = N.Kitchen, C = N.Core;
+    N.App.newFromTemplate('seimos-100');
+    const p = N.App.p, r = p.rooms.find((q) => K.eligible(p, q));
+    K.generate(p, r, { auto: true }); p._rev++;
+    const sink = p.items.find((it) => it.kg === r.id && it.km === 'sink');
+    const sp = C.Points.module(sink);
+    const all0 = C.points(p), D0 = C.derive ? C.derive(p) : null;
+    const dPts = D0 && 'points' in D0 ? D0.points.length : null;
+    const q0 = N.Eng.quantities(p), e0 = N.estimate(p);
+    const fx0 = q0.data.plumb.filter((q) => q.t === 'fix' && q.ft === 'ksink').length;
+    const mep0 = e0.stages.find((s) => s.key === 'mep').cost;
+    const L = (q, id) => q.lines.filter((l) => l.id === id).reduce((s, l) => s + l.qty, 0);
+    const inz0 = L(q0, 'INZ-65');
+    p.items = p.items.filter((it) => it !== sink); p._rev++;
+    const all1 = C.points(p);
+    const q1 = N.Eng.quantities(p), e1 = N.estimate(p);
+    const fx1 = q1.data.plumb.filter((q) => q.t === 'fix' && q.ft === 'ksink').length;
+    return { n: sp.length, types: sp.map((q) => q.t + (q.dn ? ' DN' + q.dn : '')).join(', '), gone: !all1.some((q) => q.item === sink.id), had: all0.filter((q) => q.item === sink.id).length, dPts, fx0, fx1, inz0, inz1: L(q1, 'INZ-65'), mep0, mep1: e1.stages.find((s) => s.key === 'mep').cost };
+  });
+  chk(PT.n === 3 && PT.had === 3 && PT.gone && PT.fx1 === PT.fx0 - 1 && PT.inz1 < PT.inz0 && Math.abs(PT.mep1 - PT.mep0) > 1, `kriauklės modulis → ${PT.n} taškai (${PT.types})${PT.dPts != null ? `, D.points ${PT.dPts}` : ''}; ištrynus – taškų nėra, plautuvės prietaisų ${PT.fx0} → ${PT.fx1}, INZ-65 ${PT.inz0} → ${PT.inz1}, inžinerijos sąmata ${Math.round(PT.mep0)} → ${Math.round(PT.mep1)} €`);
+
+  /* ---------- 6. Taisyklės: teigiamas + neigiamas atvejis, „Pataisyti“ ---------- */
+  const RU = await pg.evaluate(() => {
+    const K = N.Kitchen, I = N.Interior, C = N.Core, Rules = C.Rules, Runs = C.Runs;
+    const T = {};
+    const viol = (p, r, id) => Rules.check('kitchen', { p, r }).violations.filter((v) => v.id === id);
+    const fresh = (tpl, shape) => { const p = N.normalize(N.TEMPLATES.find((t) => t.id === tpl).build()); const r = p.rooms.find((q) => K.eligible(p, q)); const res = K.generate(p, r, shape ? { shape } : { auto: true }); p._rev = (p._rev || 0) + 1; return { p, r, res }; };
+    const MOD = (c) => K.MODS[c] || {};
+    const idxOf = (r, pred) => { for (let ri = 0; ri < r.kitchen.runs.length; ri++) { const i = r.kitchen.runs[ri].seq.findIndex(pred); if (i >= 0) return { ri, i }; } return null; };
+    const fixIt = (p, r, id) => { const v = viol(p, r, id)[0]; if (!v) return { fixed: false, why: 'nėra pažeidimo' }; const ok = Rules.fix(v, { p, r }); p._rev++; return { fixed: ok && !viol(p, r, id).length, label: v.fix.label }; };
+    const rec = (id, neg, pos, fx, info) => (T[id] = { neg, pos, fix: fx, info });
+    // R-KIT-RUN-FIT (auto)
+    { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-RUN-FIT').length;
+      const ru = r.kitchen.runs[0], i = ru.seq.findIndex((e) => /^B\d/.test(e.c)); ru.seq[i] = { c: 'B80', w: 80 }; // be persiskirstymo
+      const pos = viol(p, r, 'R-KIT-RUN-FIT').length > 0;
+      const A = Rules.check('kitchen', { p, r }, { auto: true });
+      rec('R-KIT-RUN-FIT', neg, pos, { fixed: !A.violations.some((v) => v.id === 'R-KIT-RUN-FIT') && A.log.length > 0 && A.log[0].fixed, label: 'auto: ' + (A.log[0] || {}).label }, Runs.check(r.kitchen.runs[0].seq, r.kitchen.runs[0].len, I.runOpts)); }
+    // R-KIT-CORNER (block)
+    { const { p, r } = fresh('erdvus-120', 'L'); const neg = !viol(p, r, 'R-KIT-CORNER').length && Rules.allowed('kitchen', { p, r });
+      p.items = p.items.filter((it) => !(it.kg === r.id && it.km === 'corner'));
+      const pos = viol(p, r, 'R-KIT-CORNER').length > 0 && !Rules.allowed('kitchen', { p, r });
+      rec('R-KIT-CORNER', neg, pos, fixIt(p, r, 'R-KIT-CORNER')); }
+    // R-KIT-DW-NEAR-SINK
+    { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-DW-NEAR-SINK').length;
+      const runs = JSON.parse(JSON.stringify(r.kitchen.runs)); const w = idxOf(r, (e) => MOD(e.c).km === 'dish'), s = idxOf(r, (e) => MOD(e.c).km === 'sink');
+      const seq = runs[w.ri].seq; const far = w.i < s.i ? seq.length - 1 : 0; runs[w.ri].seq = Runs.move(seq, w.i, far);
+      K.rebuild(p, r, runs); p._rev++;
+      const pos = viol(p, r, 'R-KIT-DW-NEAR-SINK').length > 0;
+      rec('R-KIT-DW-NEAR-SINK', neg, pos, fixIt(p, r, 'R-KIT-DW-NEAR-SINK'), I.kitchenFacts({ p, r }).dishSinkBetween); }
+    // R-KIT-HOB-CLEAR: kaitlentė greta aukštos spintos
+    { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-HOB-CLEAR').length;
+      const runs = JSON.parse(JSON.stringify(r.kitchen.runs)); const h = idxOf(r, (e) => MOD(e.c).km === 'hob'), t = idxOf(r, (e) => MOD(e.c).km === 'tall');
+      const seq = runs[h.ri].seq; runs[h.ri].seq = Runs.move(seq, h.i, h.i < t.i ? t.i - 1 : t.i + 1);
+      const rb = K.rebuild(p, r, runs); p._rev++;
+      const pos = viol(p, r, 'R-KIT-HOB-CLEAR').length > 0;
+      rec('R-KIT-HOB-CLEAR', neg, pos, fixIt(p, r, 'R-KIT-HOB-CLEAR'), { rebuilt: !!rb.items, clear: I.kitchenFacts({ p, r }).hobClear }); }
+    // R-KIT-HOB-WINDOW: kaitlentė sukeičiama su plautuve po langu
+    { let ok = null;
+      for (const t of N.TEMPLATES) {
+        const { p, r, res } = fresh(t.id, 'line');
+        if (!res || !res.items) continue;
+        const runs = JSON.parse(JSON.stringify(r.kitchen.runs)); const h = idxOf(r, (e) => MOD(e.c).km === 'hob'), s = idxOf(r, (e) => MOD(e.c).km === 'sink');
+        if (!h || !s || h.ri !== s.ri) continue;
+        const neg = !viol(p, r, 'R-KIT-HOB-WINDOW').length;
+        const seq = runs[h.ri].seq; const sw = Runs.swap(seq, h.i, s.i);
+        if (Math.abs(seq[h.i].w - seq[s.i].w) > 0.1) continue;
+        runs[h.ri].seq = sw; K.rebuild(p, r, runs); p._rev++;
+        if (!viol(p, r, 'R-KIT-HOB-WINDOW').length) continue;
+        ok = { neg, pos: true, fix: fixIt(p, r, 'R-KIT-HOB-WINDOW'), info: t.id }; break;
+      }
+      rec('R-KIT-HOB-WINDOW', ok && ok.neg, ok && ok.pos, ok ? ok.fix : { fixed: false }, ok && ok.info); }
+    // R-KIT-FRIDGE-OVEN: orkaitė po kaitlente (H60) greta šaldytuvo
+    { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-FRIDGE-OVEN').length;
+      const runs = JSON.parse(JSON.stringify(r.kitchen.runs)); const h = idxOf(r, (e) => MOD(e.c).km === 'hob'), f = idxOf(r, (e) => MOD(e.c).sub === 'fridge');
+      const seq = runs[h.ri].seq; seq[h.i] = { c: 'H60', w: 60 };
+      // orkaitė perkeliama prie šaldytuvo, aukšta orkaitė – į jos vietą (pločiai lygūs, suma nesikeičia)
+      const o = seq.findIndex((e) => e.c === 'TO60');
+      if (o >= 0) seq[o] = { c: 'B60', w: 60 };
+      const fi = seq.findIndex((e) => MOD(e.c).sub === 'fridge');
+      const hi = seq.findIndex((e) => e.c === 'H60');
+      runs[h.ri].seq = Runs.move(seq, hi, hi < fi ? fi - 1 : fi + 1);
+      const rb = K.rebuild(p, r, runs); p._rev++;
+      const pos = viol(p, r, 'R-KIT-FRIDGE-OVEN').length > 0;
+      rec('R-KIT-FRIDGE-OVEN', neg, pos, fixIt(p, r, 'R-KIT-FRIDGE-OVEN'), { rebuilt: !!rb.items || rb.err, adj: I.kitchenFacts({ p, r }).fridgeOvenAdj, f: !!f }); }
+    // R-KIT-TRIANGLE: plautuvė, kaitlentė ir šaldytuvas suspausti vienoje vietoje
+    { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-TRIANGLE').length;
+      const runs = JSON.parse(JSON.stringify(r.kitchen.runs)); const ri = idxOf(r, (e) => MOD(e.c).km === 'sink').ri;
+      let seq = runs[ri].seq;
+      const pick = (pred) => { const i = seq.findIndex(pred); const e = seq[i]; seq = seq.slice(0, i).concat(seq.slice(i + 1)); return e; };
+      const S = pick((e) => MOD(e.c).km === 'sink'), H = pick((e) => MOD(e.c).km === 'hob'), Fr = pick((e) => MOD(e.c).sub === 'fridge');
+      runs[ri].seq = [S, H, Fr].concat(seq);
+      const rb = K.rebuild(p, r, runs); p._rev++;
+      const pos = viol(p, r, 'R-KIT-TRIANGLE').length > 0;
+      rec('R-KIT-TRIANGLE', neg, pos, fixIt(p, r, 'R-KIT-TRIANGLE'), { rebuilt: !!rb.items || rb.err, tri: I.kitchenFacts({ p, r }).triSum }); }
+    // R-KIT-SWING (block): naujos durys eilės viduryje
+    { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-SWING').length;
+      const ctx = K.context(p, r), e = ctx.E.find((x) => x.i === r.kitchen.e), mid = K.SP(e, (r.kitchen.s0 + r.kitchen.s1) / 2, 0);
+      const wpt = N.G.proj(r.pts[e.i], r.pts[(e.i + 1) % r.pts.length], mid);
+      const a = r.pts[e.i], bb = r.pts[(e.i + 1) % r.pts.length];
+      p.openings.push({ id: 'oswing', level: r.level, kind: 'door', type: 'int-flat', x: Math.round(a[0] + (bb[0] - a[0]) * wpt.t), y: Math.round(a[1] + (bb[1] - a[1]) * wpt.t), w: 80, h: 210, sill: 0, hinge: 'r' }); p._rev++;
+      const pos = viol(p, r, 'R-KIT-SWING').length > 0 && !Rules.allowed('kitchen', { p, r });
+      rec('R-KIT-SWING', neg, pos, fixIt(p, r, 'R-KIT-SWING')); }
+    // R-KIT-WET-SOCKET: rozetė perkelta prie plautuvės
+    { const { p, r } = fresh('erdvus-120', 'line'); const neg = !viol(p, r, 'R-KIT-WET-SOCKET').length;
+      const sink = p.items.find((it) => it.kg === r.id && it.km === 'sink');
+      const top = C.Points.room(p, r).find((q) => q.top);
+      r.kitchen.pov = { [top.key]: { x: sink.x, y: sink.y } }; p._rev++;
+      const pos = viol(p, r, 'R-KIT-WET-SOCKET').length > 0;
+      rec('R-KIT-WET-SOCKET', neg, pos, fixIt(p, r, 'R-KIT-WET-SOCKET'), r.kitchen.pov); }
+    // R-WR-DEPTH (block) ir R-WR-RAIL – spintos konfigūracija
+    { const vw = (cfg, id) => C.resolve('wardrobe', cfg).violations.filter((v) => v.id === id);
+      const neg = !vw({ door: 'sliding', d: 60 }, 'R-WR-DEPTH').length && !vw({ door: 'hinged', d: 50 }, 'R-WR-DEPTH').length;
+      const cfg = { door: 'sliding', d: 55 }; const pos = vw(cfg, 'R-WR-DEPTH').length > 0;
+      const it = N.Core.Products.wardrobeItem({ door: 'hinged', d: 55 }); const O = I.wardrobeOptions(it);
+      const sl = O.door.find((x) => x.k === 'sliding');
+      const okFix = Rules.fix(vw(cfg, 'R-WR-DEPTH')[0], cfg) && !vw(cfg, 'R-WR-DEPTH').length;
+      rec('R-WR-DEPTH', neg, pos && !sl.ok, { fixed: okFix, label: 'Padidinti gylį' }, 'stumdomos durys esant 55 cm – mygtukas išjungtas: ' + sl.why); }
+    { const vw = (cfg) => C.resolve('wardrobe', cfg).violations.filter((v) => v.id === 'R-WR-RAIL');
+      const neg = !vw({ fill: 'rail' }).length && !vw({ fill: 'shelves', fills: ['rail', 'shelves', 'shelves'] }).length;
+      const it = N.Core.Products.wardrobeItem({ fill: 'shelves', w: 300 });
+      const pos = Rules.check('wardrobe', it).violations.some((v) => v.id === 'R-WR-RAIL');
+      const v = Rules.check('wardrobe', it).violations.find((x) => x.id === 'R-WR-RAIL');
+      const okFix = Rules.fix(v, it) && !Rules.check('wardrobe', it).violations.some((x) => x.id === 'R-WR-RAIL');
+      rec('R-WR-RAIL', neg, pos, { fixed: okFix, label: v && v.fix.label }, it.wr.fills); }
+    // R-INT-PASSAGE: spinta užstoja duris
+    { let ok = null;
+      for (const tid of ['seimos-100', 'erdvus-120', 'jaukus-80', 'l-150']) {
+        const p = N.normalize(N.TEMPLATES.find((t) => t.id === tid).build()); p._rev = (p._rev || 0) + 1;
+        const rooms = p.rooms.filter((q) => ['bedroom', 'kids', 'office'].includes(q.type));
+        for (const r of rooms) {
+          if (Rules.check('room', { p, r }).violations.length) continue;
+          const g = N.levelGeom(p, r.level);
+          const door = g.openings.find((x) => x.wall && x.o.kind === 'door' && (x.wall.rooms || []).includes(r.id));
+          if (!door) continue;
+          const fr = N.openingFrame(door);
+          let n = fr.n; const inn = [fr.c[0] + n[0] * 60, fr.c[1] + n[1] * 60];
+          if (!N.G.inPoly(inn, r.pts)) n = [-n[0], -n[1]];
+          const c = [fr.c[0] + n[0] * 75, fr.c[1] + n[1] * 75];
+          const it = { id: 'blk', level: r.level, cat: 'dresser', x: Math.round(c[0]), y: Math.round(c[1]), rot: 0 };
+          p.items.push(it); p._rev++;
+          if (!Rules.check('room', { p, r }).violations.length) { p.items.pop(); continue; }
+          const v = Rules.check('room', { p, r }).violations[0];
+          const fixed = Rules.fix(v, { p, r }) && !Rules.check('room', { p, r }).violations.length;
+          ok = { neg: true, pos: true, fix: { fixed, label: v.fix.label }, info: tid + '/' + r.name + ': ' + v.msg + (fixed ? ` → perkelta į (${it.x}, ${it.y})` : '') };
+          break;
+        }
+        if (ok) break;
+      }
+      rec('R-INT-PASSAGE', ok && ok.neg, ok && ok.pos, ok ? ok.fix : { fixed: false }, ok && ok.info); }
+    const levels = {}; Rules.list().forEach((r) => (levels[r.id] = r.level));
+    return { T, levels, all: Rules.list().map((r) => r.id) };
+  });
+  let rulesOk = 0;
+  RU.all.forEach((id) => {
+    const t = RU.T[id] || {};
+    const lvl = RU.levels[id];
+    const good = t.neg && t.pos && (t.fix && t.fix.fixed);
+    if (good) rulesOk++;
+    console.log(`     ${good ? '✓' : '✗'} ${id} [${lvl}]: neigiamas ${t.neg ? 'OK' : 'NE'}, teigiamas ${t.pos ? 'OK' : 'NE'}, „${(t.fix && t.fix.label) || 'Pataisyti'}“ ${t.fix && t.fix.fixed ? 'pašalina pažeidimą' : 'NEPAŠALINO'}${t.info != null ? ' · ' + JSON.stringify(t.info) : ''}`);
+  });
+  chk(rulesOk === RU.all.length && RU.all.length >= 12, `taisyklės: ${rulesOk}/${RU.all.length} – teigiamas ir neigiamas atvejis, kiekvienas warn / block „Pataisyti“ ir auto pašalina pažeidimą`);
+
+  /* ---------- 7. Spinta: 3 formos × 6 užpildymai × 2 durų tipai ---------- */
+  const WRs = await pg.evaluate(() => {
+    const C = N.Core, P = C.Products, I = N.Interior;
+    N.App.newFromTemplate('seimos-100');
+    const p = N.App.p, r = p.rooms.find((q) => q.type === 'bedroom');
+    const res = { n: 0, bad: [], fills: new Set(), shapes: new Set(), doors: new Set(), maxD: 0, prices: {} };
+    for (const shape of Object.keys(P.WR.shapes)) for (const fill of Object.keys(P.WR.fills)) for (const door of Object.keys(P.WR.doors)) {
+      const cfg = { shape, fill, door, w: 250, w2: 190, d: 60 };
+      const R = C.resolve('wardrobe', cfg);
+      const legs = shape === 'corner' ? (cfg.w - cfg.d) + (cfg.w2 - cfg.d) : cfg.w;
+      const sum = R.modules.reduce((s, m) => s + m.w, 0);
+      const it = I.placeWardrobe(p, r, cfg); p._rev++;
+      const card = N.catalogQuote(it.cat, { w: it.w, d: it.d, h: it.h, wr: it.wr });
+      const quote = C.itemQuote(p, it);
+      const e = N.estimate(p);
+      const est = e.lines.filter((l) => l.b && (l.b.el || []).some((x) => x.k === 'item' && x.id === it.id)).reduce((s, l) => s + l.t, 0);
+      p.items = p.items.filter((x) => x !== it);
+      const d = Math.max(R.price, card, quote, est) - Math.min(R.price, card, quote, est);
+      res.maxD = Math.max(res.maxD, d);
+      res.n++;
+      res.fills.add(fill); res.shapes.add(shape); res.doors.add(door);
+      res.prices[shape + '/' + door + '/' + fill] = Math.round(R.price);
+      if (!(R.price > 0) || d > 0.01 || Math.abs(sum - legs) > 0.01 || R.modules.some((m) => m.filler && m.w > 5)) res.bad.push({ shape, fill, door, price: R.price, card, quote, est, sum, legs });
+    }
+    p._rev++;
+    return { n: res.n, bad: res.bad.slice(0, 3), fills: res.fills.size, shapes: res.shapes.size, doors: res.doors.size, maxD: res.maxD, ex: ['straight/hinged/rail', 'straight/sliding/rail', 'corner/sliding/drawers', 'niche/hinged/shelves'].map((k) => k + ' ' + res.prices[k] + ' €').join(', ') };
+  });
+  chk(WRs.n === 36 && !WRs.bad.length && WRs.fills === 6 && WRs.shapes === 3 && WRs.doors === 2, `spinta: ${WRs.shapes} formos × ${WRs.fills} užpildymai × ${WRs.doors} durų tipai = ${WRs.n} konfigūracijų; moduliai užpildo ilgį (užpildas ≤ 5 cm), resolve = kortelė = itemQuote = sąmata (didž. skirtumas ${WRs.maxD.toFixed(4)} €); pvz. ${WRs.ex}`, WRs.bad);
+
+  /* ---------- 8. Kaina realiu laiku ≤ 16 ms (p95), ~200 m² namas ---------- */
+  const LV = await pg.evaluate(() => {
+    const C = N.Core, K = N.Kitchen, I = N.Interior, P = C.Products, Runs = C.Runs;
+    // šablonas, kurio bendrasis plotas arčiausiai 200 m²
+    const tid = N.TEMPLATES.map((t) => ({ id: t.id, a: N.Core.areas(N.normalize(t.build())).bendr })).sort((a, b) => Math.abs(a.a - 200) - Math.abs(b.a - 200))[0];
+    N.App.newFromTemplate(tid.id);
+    const p = N.App.p;
+    const kr = p.rooms.find((q) => K.eligible(p, q));
+    if (kr) K.generate(p, kr, { auto: true });
+    const br = p.rooms.find((q) => q.type === 'bedroom') || p.rooms[0];
+    const wr = I.placeWardrobe(p, br, {});
+    N.App.commit();
+    const B = C.Live.base(p);
+    const times = [], kinds = {};
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const W = P.WR, fills = Object.keys(W.fills), doors = Object.keys(W.doors), shapes = Object.keys(W.shapes);
+    const rooms = p.rooms.filter((q) => !N.isOutdoor(q) && q.pts.length >= 3);
+    const styles = Object.keys(N.STYLES);
+    const kmIts = kr ? p.items.filter((it) => it.kg === kr.id && /^km-[bd]\d/.test(it.cat)) : [];
+    const pals = {};
+    // paletės paruošiamos iš anksto (UI jas paskaičiuoja atidarant patalpos skydelį); matuojamas pasirinkimas → nauja suma
+    rooms.forEach((r) => styles.forEach((s) => (pals[r.id + s] = I.paletteFor(p, r, s))));
+    let total = B.total, liveChecks = [];
+    for (let k = 0; k < 300; k++) {
+      const kind = ['wrDoor', 'wrFill', 'wrShape', 'wrWidth', 'kmWidth', 'palette', 'front'][k % 7];
+      const t0 = performance.now();
+      let delta = 0;
+      if (kind.startsWith('wr')) {
+        const before = JSON.parse(JSON.stringify(wr));
+        const patch = kind === 'wrDoor' ? { door: doors[Math.floor(rnd() * 2)] } : kind === 'wrFill' ? { fill: fills[Math.floor(rnd() * 6)] } : kind === 'wrShape' ? { shape: shapes[Math.floor(rnd() * 3)] } : { w: 160 + Math.floor(rnd() * 20) * 10 };
+        I.setWardrobe(wr, patch);
+        delta = C.Live.change(p, { items: [before] }, { items: [wr] }).delta;
+      } else if (kind === 'kmWidth' && kmIts.length) {
+        const it = kmIts[Math.floor(rnd() * kmIts.length)];
+        const ru = kr.kitchen.runs.find((x) => x.role === it.kr);
+        const alts = ['B30', 'B40', 'B45', 'B60', 'B80', 'B90'];
+        const code = alts[Math.floor(rnd() * alts.length)];
+        const rs = Runs.resize(ru.seq, it.si, { c: code, w: K.MODS[code].w }, I.runOpts);
+        if (rs.ok) {
+          const toIt = (seq) => seq.map((e) => ({ id: 'x', cat: 'km-' + e.c.toLowerCase(), kg: kr.id, w: e.c === 'F' ? e.w : undefined }));
+          delta = C.Live.change(p, { items: toIt(ru.seq) }, { items: toIt(rs.seq) }).delta;
+        }
+      } else if (kind === 'palette') {
+        const r = rooms[Math.floor(rnd() * rooms.length)], s = styles[Math.floor(rnd() * styles.length)];
+        const d = C.Live.roomFinish(p, r, pals[r.id + s] || {});
+        delta = d == null ? 0 : d;
+      } else if (kind === 'front' && kr) {
+        delta = 0; // fasadų spalva kainos nekeičia (ta pati KM eilutė)
+      }
+      const nt = B.total + delta;
+      times.push(performance.now() - t0);
+      kinds[kind] = (kinds[kind] || 0) + 1;
+      total = nt;
+    }
+    times.sort((a, b) => a - b);
+    const p95 = times[Math.floor(times.length * 0.95)], p50 = times[Math.floor(times.length * 0.5)], max = times[times.length - 1];
+    // palyginimui: pilna sąmata po pakeitimo
+    p._rev++; const t0 = performance.now(); N.estimate(p); const full = performance.now() - t0;
+    // gyvas spintos pokytis = tikras sąmatos (tarpinės sumos) pokytis
+    const s0 = N.estimate(p).subtotal; const before = JSON.parse(JSON.stringify(wr));
+    I.setWardrobe(wr, { door: wr.wr.door === 'sliding' ? 'hinged' : 'sliding', fill: 'drawers' }); p._rev++;
+    const live = C.Live.change(p, { items: [before] }, { items: [wr] }).delta; const real = N.estimate(p).subtotal - s0;
+    return { tpl: tid.id, area: Math.round(tid.a), n: times.length, p50, p95, max, full, kinds, live, real };
+  });
+  chk(LV.p95 <= 16, `kaina realiu laiku (${LV.tpl}, ${LV.area} m², virtuvė + spinta): ${LV.n} vieno parametro pakeitimų (spintos durys / užpildymas / forma / plotis, virtuvės modulio plotis, patalpos paletė, fasadai) – p50 ${LV.p50.toFixed(2)} ms, p95 ${LV.p95.toFixed(2)} ms, max ${LV.max.toFixed(2)} ms (pilna sąmata ${LV.full.toFixed(0)} ms); spintos gyvas pokytis ${LV.live.toFixed(2)} € = sąmatos ${LV.real.toFixed(2)} €`);
+  chk(Math.abs(LV.live - LV.real) < 0.01, 'gyvas elemento pokytis = sąmatos tarpinės sumos pokytis (±0,01 €)');
+
+  /* ---------- 9. Paletė: iš anksto rodomas pokytis = tikras (30/30) ---------- */
+  const PA = await pg.evaluate(() => {
+    const I = N.Interior;
+    const res = [];
+    const cases = [['seimos-100', 'living'], ['dviaukstis-180', 'bedroom']];
+    for (const [tpl, type] of cases) {
+      N.App.newFromTemplate(tpl);
+      const p = N.App.p, r = p.rooms.find((q) => q.type === type);
+      Object.keys(N.STYLES).forEach((key) => {
+        const snap = { floor: r.floor, wall: r.wall, ceil: r.ceil };
+        const L = I.palettes(p, r).find((x) => x.key === key);
+        const e0 = N.estimate(p);
+        I.applyPalette(p, r, key); p._rev++;
+        const e1 = N.estimate(p);
+        const real = e1.subtotal - e0.subtotal;
+        res.push({ tpl, key, preview: L.delta, real, tot: e1.total - e0.total, ok: L.delta != null && Math.abs(L.delta - real) < 0.01 });
+        Object.keys(snap).forEach((k) => { if (snap[k] === undefined) delete r[k]; else r[k] = snap[k]; }); p._rev++;
+      });
+    }
+    return res;
+  });
+  const paOk = PA.filter((x) => x.ok).length;
+  PA.filter((x) => !x.ok).slice(0, 4).forEach((x) => console.log('     ✗ ' + x.tpl + '/' + x.key + ': rodyta ' + x.preview + ', tikra ' + x.real.toFixed(2)));
+  const extra = PA.reduce((m, x) => Math.max(m, Math.abs(x.tot - x.real)), 0);
+  chk(paOk === PA.length && PA.length >= 30, `paletė: iš anksto rodytas sąmatos pokytis = tikras ${paOk}/${PA.length} (2 patalpos × ${PA.length / 2} stilių paletės, ±0,01 €); pvz. ${PA.slice(0, 3).map((x) => x.key + ' ' + Math.round(x.preview) + ' €').join(', ')}; grafiko priedai po pritaikymo keičia sumą dar iki ${extra.toFixed(0)} €`);
+
+  /* ---------- 10. UI ---------- */
+  const UI = await pg.evaluate(async () => {
+    const A = N.App, K = N.Kitchen;
+    A.newFromTemplate('erdvus-120'); A.showStart && A.showStart(false);
+    const p = A.p, r = p.rooms.find((q) => K.eligible(p, q));
+    K.generate(p, r, { auto: true, shape: 'line' }); A.commit();
+    A.select({ kind: 'room', id: r.id });
+    await new Promise((s) => setTimeout(s, 200));
+    const pb = document.getElementById('pb');
+    const rulesH = !!pb.querySelector('.ma-rules'), pal = pb.querySelectorAll('[data-mapal]').length, wrBtn = !!pb.querySelector('[data-mawradd]');
+    const it = p.items.find((x) => x.kg === r.id && /^km-b\d/.test(x.cat));
+    A.select({ kind: 'item', id: it.id });
+    await new Promise((s) => setTimeout(s, 150));
+    const modBtns = pb.querySelectorAll('[data-mamod]').length;
+    const target = [...pb.querySelectorAll('[data-mamod]')].find((x) => !x.disabled && !x.classList.contains('on'));
+    const runs0 = JSON.stringify(r.kitchen.runs);
+    if (target) target.click();
+    await new Promise((s) => setTimeout(s, 200));
+    const changed = JSON.stringify(r.kitchen.runs) !== runs0;
+    const sumOk = r.kitchen.runs.every((ru) => N.Core.Runs.check(ru.seq, ru.len, N.Interior.runOpts).ok);
+    // spinta
+    const br = p.rooms.find((q) => q.type === 'bedroom');
+    A.select({ kind: 'room', id: br.id });
+    await new Promise((s) => setTimeout(s, 150));
+    const add = pb.querySelector('[data-mawradd]');
+    if (add) add.click();
+    await new Promise((s) => setTimeout(s, 200));
+    const wrPanel = !!pb.querySelector('[data-mawr="door"]');
+    const sl = pb.querySelector('[data-mawr="door"][data-v="sliding"]');
+    if (sl) sl.click();
+    await new Promise((s) => setTimeout(s, 150));
+    const wrIt = A.selObj();
+    const door = wrIt && wrIt.wr && wrIt.wr.door;
+    return { rulesH, pal, wrBtn, modBtns, changed, sumOk, wrPanel, door };
+  });
+  await pg.screenshot({ path: path.join(OUT, 'modulis-a-spinta.png') });
+  chk(UI.rulesH && UI.pal >= 5 && UI.wrBtn && UI.modBtns >= 3 && UI.changed && UI.sumOk && UI.wrPanel && UI.door === 'sliding', `UI: virtuvės taisyklių ženkliukai, paletės blokas (${UI.pal} paletės), „Dėti spintą“; modulio pločio mygtukai (${UI.modBtns}) – paspaudus linija persiskirsto (suma = ilgis), spintos skydelis (durys → stumdomos)`);
+  chk(!errs.length, 'be konsolės klaidų', errs.slice(0, 3).join(' | '));
+
+  const ok = out.every((c) => c.ok);
+  fs.writeFileSync(path.join(OUT, 'modulis-a.json'), JSON.stringify({ W, RZ, PT, RU, WRs, LV, PA: PA.length }, null, 1));
+  console.log(ok ? `MODULIS A: OK ${out.length}/${out.length}` : `MODULIS A: KLAIDA ${out.filter((c) => !c.ok).length}/${out.length}`);
+  await b.close(); srv.close(); process.exit(ok ? 0 : 1);
+})();

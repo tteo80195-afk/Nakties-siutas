@@ -229,6 +229,49 @@ function dataChecks() {
   chk(PB.bear[1] === PB.bear[0] + 1 && PB.n[0] === PB.n[1] && PB.idem, `sienų tiek pat (${PB.n.join(' → ')}), laikančių ${PB.bear.join(' → ')}; migracija idempotentiška`);
   chk(PB.back && PB.moved, 'v1 vaizdas atkuria p.bearing liniją; po viršūnės perkėlimo siena lieka laikanti');
 
+  // B2 (rev 51): pervadinus pasikartojantį kambario id, nuorodos (virtuvės grupė kg, durys _into, aplinkos zona room:<id>, stogas) perrašomos pagal geometriją
+  const RN = await pg.evaluate(() => {
+    const C = N.Core;
+    const p = N.normalize(N.TEMPLATES.find((x) => x.id === 'su-garazu-120').build());
+    const idx = (f) => p.rooms.findIndex(f);
+    const ki = idx((r) => r.type === 'kitchen' || /kitchen|virtuv/i.test(r.type + ' ' + (r.name || '')));
+    const so = (p.site.objects || []).find((o) => /^room:/.test(o.ref || ''));
+    const ti = so ? idx((r) => 'room:' + r.id === so.ref) : -1;
+    const K = p.rooms[ki], T = p.rooms[ti];
+    const c = N.G.centroid(K.pts);
+    // virtuvės modulių grupė (kg) ir durys į virtuvę (_into); garažo stogas su virtuve tame pačiame sąraše netikrinamas
+    const kgIds = [];
+    for (let i = 0; i < 3; i++) { const id = 'km-test-' + i; kgIds.push(id); p.items.push({ id, level: K.level, cat: 'kitchen-base', x: c[0] + i * 10, y: c[1], rot: 0, kg: K.id }); }
+    p.openings.push({ id: 'o-test-into', level: K.level, kind: 'door', x: c[0], y: c[1], w: 90, h: 210, _into: K.id });
+    // dublikatai: ankstesni kambariai gauna virtuvės ir lauko zonos id → pervadinami vėlesni (virtuvė ir zona)
+    // donorai perkeliami į sąrašo pradžią (pirmas id lieka jiems)
+    const donors = p.rooms.map((r, i) => i).filter((i) => i !== ki && i !== ti && !N.isOutdoor(p.rooms[i]));
+    const v = N.clone(p);
+    const DK = v.rooms[donors[0]], DT = v.rooms[donors[1]];
+    DK.id = K.id; DT.id = T.id;
+    v.rooms = [DK, DT].concat(v.rooms.filter((r) => r !== DK && r !== DT));
+    const dK = 0, dT = 1, byPts = (q, R0) => q.rooms.find((r) => JSON.stringify(r.pts) === JSON.stringify(R0.pts));
+    const log = [];
+    const m = C.migrate(N.clone(v), log);
+    const K2 = byPts(m, K), T2 = byPts(m, T);
+    const its = m.items.filter((it) => kgIds.includes(it.id));
+    const op = m.openings.find((o) => o.id === 'o-test-into');
+    // autoriaus cfg turi išlikti (objektas tas pats, ne sukurtas iš naujo)
+    v.site.objects.find((o) => o.id === so.id).cfg = { test: 1 };
+    const m2s = C.migrate(N.clone(v));
+    const so2 = (m2s.site.objects || []).find((o) => o.id === so.id);
+    const ids = m.rooms.map((r) => r.id);
+    return {
+      ki, ti, dK, dT, kRen: K2.id !== K.id, donorKeeps: dK != null && m.rooms[dK].id === K.id,
+      kg: its.length === 3 && its.every((it) => it.kg === K2.id), into: op && op._into === K2.id,
+      site: !!(so2 && so2.ref === 'room:' + byPts(m2s, T).id && byPts(m2s, T).id !== T.id && so2.cfg && so2.cfg.test === 1), uniq: new Set(ids).size === ids.length,
+      valid: C.validate(m).ok, idem: JSON.stringify(m) === JSON.stringify(C.migrate(N.clone(m))), log: log.filter((x) => /nuorodos/.test(x)).join(' | '),
+    };
+  });
+  chk(RN.dK != null && RN.kRen && RN.donorKeeps && RN.kg && RN.into, `pasikartojantis virtuvės id: virtuvė pervadinta, virtuvės moduliai (kg) ir durys (_into) nurodo naują id (${RN.log}) ${JSON.stringify([RN.ki, RN.dK, RN.kRen, RN.donorKeeps, RN.kg, RN.into])}`);
+  chk(RN.dT != null && RN.site, 'pasikartojantis lauko zonos id: site.objects ref room:<id> nurodo pervadintą zoną, autoriaus cfg išliko');
+  chk(RN.uniq && RN.valid && RN.idem, 'po pervadinimo id unikalūs, validate ok, migracija idempotentiška');
+
   /* ---------- 6. Kiekiai su core/walls.js ir be jo ---------- */
   console.log('6. Kiekiai nepasikeitė (A/B: be core/walls.js ir su juo)');
   const AB = await pg.evaluate(() => {
