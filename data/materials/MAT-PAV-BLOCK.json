@@ -1,0 +1,44 @@
+{
+ "id": "MAT-PAV-BLOCK",
+ "name": "Trinkelių danga",
+ "legacyId": "out-paving",
+ "slots": [
+  "paving"
+ ],
+ "color": "#c9c5bd",
+ "tint": true,
+ "pbr": {
+  "tex": "paving",
+  "set": "PavingStones128",
+  "realSize": [
+   3500,
+   3500
+  ],
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "paving",
+ "build": {
+  "price": {
+   "code": "APL-03",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 60,
+  "density": 2300,
+  "fireClass": "A1fl",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG PavingStones128",
+  "url": "https://ambientcg.com/view?id=PavingStones128"
+ },
+ "sample": true
+}

@@ -1,0 +1,47 @@
+{
+ "id": "MAT-ROOF-SEAM",
+ "name": "Valcuota (falcinė) skarda",
+ "legacyId": "roof-seam-graphite",
+ "slots": [
+  "roof.cover"
+ ],
+ "color": "#33363a",
+ "tint": true,
+ "pbr": {
+  "tex": "seam",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "seam",
+  "w": 500
+ },
+ "hatch": "metal",
+ "build": {
+  "price": {
+   "code": "STD-03",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 0.6,
+  "density": 7850,
+  "fireClass": "Broof(t1)",
+  "pitchDeg": [
+   5,
+   90
+  ],
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – seam"
+ },
+ "sample": true
+}

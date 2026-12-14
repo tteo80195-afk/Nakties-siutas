@@ -1,0 +1,48 @@
+{
+ "id": "MAT-FLR-MOSAIC",
+ "name": "Mozaikinės plytelės",
+ "legacyId": "fl-mosaic",
+ "slots": [
+  "floor",
+  "wall.in"
+ ],
+ "color": "#9fb7bd",
+ "tint": true,
+ "pbr": {
+  "tex": "tile",
+  "set": "Tiles107",
+  "realSize": null,
+  "fit": "pattern",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "tiles",
+  "w": 25,
+  "h": 25,
+  "joint": 2
+ },
+ "hatch": "tile",
+ "build": {
+  "price": {
+   "code": "GRI-16",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 6,
+  "lambda": 1,
+  "density": 2400,
+  "fireClass": "A1fl",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG Tiles107",
+  "url": "https://ambientcg.com/view?id=Tiles107"
+ },
+ "sample": true
+}

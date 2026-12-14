@@ -1,0 +1,45 @@
+{
+ "id": "MAT-EPS-031",
+ "name": "Grafitinis EPS, λ 0,031",
+ "legacyId": null,
+ "layerKey": "eps",
+ "slots": [
+  "layer"
+ ],
+ "color": "#9a9da3",
+ "tint": false,
+ "pbr": {
+  "tex": "none",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "hatch"
+ },
+ "pattern": null,
+ "hatch": "insulation",
+ "visual": false,
+ "build": {
+  "price": {
+   "code": "SIL-01",
+   "mult": 1,
+   "perThicknessMM": 50
+  },
+  "unit": "m²",
+  "complex": false,
+  "insulation": true,
+  "lambda": 0.031,
+  "lambdaSource": "N.INSUL_TYPES (estimate.js)",
+  "density": 18,
+  "fireClass": "E",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "own",
+  "name": "Nevizualinė sluoksnio medžiaga (tik pjūvio užpildas)"
+ },
+ "sample": true
+}

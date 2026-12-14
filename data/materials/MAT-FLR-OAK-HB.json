@@ -1,0 +1,45 @@
+{
+ "id": "MAT-FLR-OAK-HB",
+ "name": "Ąžuolo parketas eglute",
+ "legacyId": "fl-oak-herring-real",
+ "slots": [
+  "floor"
+ ],
+ "color": "#b88f63",
+ "tint": true,
+ "pbr": {
+  "tex": "herring",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "herringbone",
+  "w": 110,
+  "h": 660
+ },
+ "hatch": "wood",
+ "build": {
+  "price": {
+   "code": "GRI-13",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 15,
+  "lambda": 0.18,
+  "density": 700,
+  "fireClass": "Cfl-s1",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – herring"
+ },
+ "sample": true
+}

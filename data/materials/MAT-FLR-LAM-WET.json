@@ -1,0 +1,49 @@
+{
+ "id": "MAT-FLR-LAM-WET",
+ "name": "Laminatas atsparus drėgmei",
+ "legacyId": "fl-lam-aqua",
+ "slots": [
+  "floor"
+ ],
+ "color": "#c2a17c",
+ "tint": true,
+ "pbr": {
+  "tex": "wood",
+  "set": "WoodFloor051",
+  "realSize": [
+   1800,
+   1800
+  ],
+  "fit": "pattern",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "boards",
+  "w": 190,
+  "h": 1285
+ },
+ "hatch": "wood",
+ "build": {
+  "price": {
+   "code": "GRI-10",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 10,
+  "lambda": 0.17,
+  "density": 900,
+  "fireClass": "Cfl-s1",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG WoodFloor051",
+  "url": "https://ambientcg.com/view?id=WoodFloor051"
+ },
+ "sample": true
+}

@@ -1,0 +1,35 @@
+{
+ "id": "MAT-FRAME-PVC",
+ "name": "PVC rėmas (spalva pagal paletę)",
+ "legacyId": null,
+ "slots": [
+  "frame.in",
+  "frame.out"
+ ],
+ "color": "#ffffff",
+ "tint": true,
+ "pbr": {
+  "tex": "plaster",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "none",
+ "build": {
+  "price": null,
+  "pricedBy": "product",
+  "unit": "m²",
+  "complex": false
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – plaster"
+ },
+ "sample": false
+}

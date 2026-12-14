@@ -1,0 +1,40 @@
+{
+ "id": "MAT-GRAVEL",
+ "name": "Žvyro danga",
+ "legacyId": "out-gravel",
+ "slots": [
+  "paving"
+ ],
+ "color": "#cfc6b4",
+ "tint": true,
+ "pbr": {
+  "tex": "gravel",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "earth",
+ "build": {
+  "price": {
+   "code": "APL-04",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 50,
+  "density": 1600,
+  "fireClass": "A1fl",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – gravel"
+ },
+ "sample": true
+}

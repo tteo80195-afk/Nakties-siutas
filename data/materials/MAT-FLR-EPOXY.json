@@ -1,0 +1,41 @@
+{
+ "id": "MAT-FLR-EPOXY",
+ "name": "Epoksidinės grindys",
+ "legacyId": "fl-epoxy-grey",
+ "slots": [
+  "floor"
+ ],
+ "color": "#8e9296",
+ "tint": true,
+ "pbr": {
+  "tex": "concrete",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "concrete",
+ "build": {
+  "price": {
+   "code": "GRI-17",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 3,
+  "lambda": 0.2,
+  "density": 1400,
+  "fireClass": "Bfl-s1",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – concrete"
+ },
+ "sample": true
+}

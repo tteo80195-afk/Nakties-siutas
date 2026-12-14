@@ -1,0 +1,46 @@
+{
+ "id": "MAT-FLR-MICRO",
+ "name": "Mikrocementas",
+ "legacyId": "fl-micro-light",
+ "slots": [
+  "floor",
+  "wall.in"
+ ],
+ "color": "#d6d2cc",
+ "tint": true,
+ "pbr": {
+  "tex": "concrete",
+  "set": "Concrete034",
+  "realSize": [
+   1100,
+   550
+  ],
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "concrete",
+ "build": {
+  "price": {
+   "code": "GRI-08",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 3,
+  "lambda": 1.4,
+  "density": 2000,
+  "fireClass": "A2fl-s1",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG Concrete034",
+  "url": "https://ambientcg.com/view?id=Concrete034"
+ },
+ "sample": true
+}

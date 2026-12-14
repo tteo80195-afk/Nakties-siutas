@@ -1,0 +1,49 @@
+{
+ "id": "MAT-FLR-OAK-6S",
+ "name": "Ąžuolo parketlentė, 6 juostos",
+ "legacyId": "fl-oak-6strip",
+ "slots": [
+  "floor"
+ ],
+ "color": "#cfae86",
+ "tint": true,
+ "pbr": {
+  "tex": "wood",
+  "set": "WoodFloor051",
+  "realSize": [
+   1800,
+   1800
+  ],
+  "fit": "pattern",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "boards",
+  "w": 180,
+  "h": 1092
+ },
+ "hatch": "wood",
+ "build": {
+  "price": {
+   "code": "GRI-14",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 14,
+  "lambda": 0.18,
+  "density": 650,
+  "fireClass": "Cfl-s1",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG WoodFloor051",
+  "url": "https://ambientcg.com/view?id=WoodFloor051"
+ },
+ "sample": true
+}

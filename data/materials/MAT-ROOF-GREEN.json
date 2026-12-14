@@ -1,0 +1,48 @@
+{
+ "id": "MAT-ROOF-GREEN",
+ "name": "Žalias stogas",
+ "legacyId": "roof-green",
+ "slots": [
+  "roof.cover"
+ ],
+ "color": "#6f8f4e",
+ "tint": true,
+ "pbr": {
+  "tex": "grass",
+  "set": "Grass004",
+  "realSize": [
+   1400,
+   1400
+  ],
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "grass",
+ "build": {
+  "price": {
+   "code": "STD-07",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 100,
+  "density": 1200,
+  "fireClass": "Broof(t1)",
+  "pitchDeg": [
+   1,
+   30
+  ],
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG Grass004",
+  "url": "https://ambientcg.com/view?id=Grass004"
+ },
+ "sample": true
+}

@@ -1,0 +1,35 @@
+{
+ "id": "MAT-FRAME-WOOD",
+ "name": "Medinis rėmas",
+ "legacyId": null,
+ "slots": [
+  "frame.in",
+  "frame.out"
+ ],
+ "color": "#a67b52",
+ "tint": true,
+ "pbr": {
+  "tex": "woodfine",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "wood",
+ "build": {
+  "price": null,
+  "pricedBy": "product",
+  "unit": "m²",
+  "complex": false
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – woodfine"
+ },
+ "sample": false
+}

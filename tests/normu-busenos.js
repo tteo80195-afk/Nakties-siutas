@@ -201,7 +201,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     return { n: texts.length, m: m && m.slice(1).map(Number), k, nep: (all.match(/[–-] ?Nepatikrinta/g) || []).length, any: (all.match(/Nepatikrinta/g) || []).length, ctx: (/.{60}Nepatikrinta.{60}/.exec(all) || [''])[0] };
   });
   if (pp.skip) console.log('     PP praleista: ' + pp.skip);
-  else chk(pp.m && pp.m[3] === pp.k.nepatikrinta && pp.m[1] === pp.k.atitinka && pp.m[2] === pp.k.neatitinka && pp.nep >= 1, `PP paketas: suvestinė „taikoma ${pp.m && pp.m[0]}, atitinka ${pp.m && pp.m[1]}, neatitinka ${pp.m && pp.m[2]}, nepatikrinta ${pp.m && pp.m[3]}“ = N.Norms; „– Nepatikrinta“ eilučių ${pp.nep}`, JSON.stringify(pp));
+  else chk(pp.m && pp.m[3] === pp.k.nepatikrinta && pp.m[1] === pp.k.atitinka && pp.m[2] === pp.k.neatitinka && pp.nep === pp.k.nepatikrinta, `PP paketas: suvestinė „taikoma ${pp.m && pp.m[0]}, atitinka ${pp.m && pp.m[1]}, neatitinka ${pp.m && pp.m[2]}, nepatikrinta ${pp.m && pp.m[3]}“ = N.Norms; „– Nepatikrinta“ eilučių ${pp.nep}`, JSON.stringify(pp));
 
   const real = errs.filter((e) => !/favicon|404/.test(e));
   chk(!real.length, 'be konsolės klaidų', real.slice(0, 3).join(' | '));

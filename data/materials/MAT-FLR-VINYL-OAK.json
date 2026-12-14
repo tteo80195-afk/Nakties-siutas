@@ -1,0 +1,49 @@
+{
+ "id": "MAT-FLR-VINYL-OAK",
+ "name": "Vinilinės grindys, ąžuolo raštas",
+ "legacyId": "fl-vinyl-oak",
+ "slots": [
+  "floor"
+ ],
+ "color": "#bf9d78",
+ "tint": true,
+ "pbr": {
+  "tex": "wood",
+  "set": "WoodFloor051",
+  "realSize": [
+   1800,
+   1800
+  ],
+  "fit": "pattern",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "boards",
+  "w": 180,
+  "h": 1220
+ },
+ "hatch": "wood",
+ "build": {
+  "price": {
+   "code": "GRI-04",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 5,
+  "lambda": 0.25,
+  "density": 1900,
+  "fireClass": "Bfl-s1",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG WoodFloor051",
+  "url": "https://ambientcg.com/view?id=WoodFloor051"
+ },
+ "sample": true
+}

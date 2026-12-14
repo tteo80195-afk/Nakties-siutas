@@ -1,0 +1,45 @@
+{
+ "id": "MAT-PLINTH-GRAPHITE",
+ "name": "Cokolio apdaila, grafitas",
+ "legacyId": null,
+ "slots": [
+  "plinth"
+ ],
+ "color": "#4a4d52",
+ "tint": true,
+ "pbr": {
+  "tex": "concrete",
+  "set": "Concrete034",
+  "realSize": [
+   1100,
+   550
+  ],
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "concrete",
+ "build": {
+  "price": {
+   "code": "FAS-06",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 10,
+  "lambda": 1,
+  "density": 1800,
+  "fireClass": "A1",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG Concrete034",
+  "url": "https://ambientcg.com/view?id=Concrete034"
+ },
+ "sample": true
+}

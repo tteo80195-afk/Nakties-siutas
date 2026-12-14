@@ -1,0 +1,40 @@
+{
+ "id": "MAT-LAWN",
+ "name": "Sėjama veja",
+ "legacyId": "out-grass",
+ "slots": [
+  "lawn"
+ ],
+ "color": "#6fa04f",
+ "tint": true,
+ "pbr": {
+  "tex": "grass",
+  "set": "Grass004",
+  "realSize": [
+   1400,
+   1400
+  ],
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "grass",
+ "build": {
+  "price": {
+   "code": "APL-05",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG Grass004",
+  "url": "https://ambientcg.com/view?id=Grass004"
+ },
+ "sample": true
+}

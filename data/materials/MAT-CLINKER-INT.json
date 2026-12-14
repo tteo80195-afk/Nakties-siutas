@@ -1,0 +1,50 @@
+{
+ "id": "MAT-CLINKER-INT",
+ "name": "Klinkerio plytelės ant sienos",
+ "legacyId": "clinker-red",
+ "slots": [
+  "wall.in"
+ ],
+ "color": "#9a4c34",
+ "tint": true,
+ "pbr": {
+  "tex": "brick",
+  "set": "Bricks105",
+  "realSize": [
+   2400,
+   1200
+  ],
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "bricks",
+  "w": 240,
+  "h": 71,
+  "joint": 10
+ },
+ "hatch": "brick",
+ "build": {
+  "price": {
+   "code": "SAP-07",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 14,
+  "lambda": 1,
+  "density": 2000,
+  "fireClass": "A1",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG Bricks105",
+  "url": "https://ambientcg.com/view?id=Bricks105"
+ },
+ "sample": true
+}
