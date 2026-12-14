@@ -12,6 +12,14 @@
   N.PARTITIONS = { 'SIE-05': 'Gipso kartono pertvaros', 'SIE-06': 'Mūrinės pertvaros' };
   N.FOUNDATIONS = { 'PAM-01': 'Juostiniai pamatai', 'PAM-02': 'Šiltinta pamatų plokštė', 'PAM-03': 'Poliniai pamatai' };
   N.SLABS = { 'PER-01': 'Gelžbetoninė perdanga', 'PER-02': 'Medinė perdanga' };
+  /* T71: sąmatos prielaidos – vienoje vietoje. */
+  N.EST_RULES = {
+    // tinkuojama mūrinių sienų vidinio paviršiaus dalis – prielaida – tikslinama (buvo įrašyta formulėje „× 0,5“)
+    plasterShare: 0.5,
+    // vidinis paviršius tinkuojamas: mūrinės išorinės sienos (SIE-01…03) ir mūrinės pertvaros (SIE-06). GK pertvaros (SIE-05) ir medinis
+    // karkasas (SIE-04) netinkuojami – glaistomi; glaistymas jau sienų apdailos eilutėje (SAP-02 „Glaistymas ir dažymas“)
+    plastered: ['SIE-01', 'SIE-02', 'SIE-03', 'SIE-06'],
+  };
 
   /* Šiltinimas ir šildymas (agentas B). Numatytosios reikšmės = ankstesnis elgesys:
      FAS-01 – EPS 20 cm, kiti fasadai – akmens vata 20 cm (FAS-05), stogas 30 cm, grindys 15 cm (ŠPP – 30 cm). */
@@ -173,8 +181,9 @@
     const garageArea = indoorRooms.filter(isGar).reduce((s, r) => s + N.Core.areas.roomNetArea(p, r), 0);
     const heated = indoorRooms.filter((r) => !isGar(r)).reduce((s, r) => s + N.Core.areas.roomNetArea(p, r), 0);
     // naudingasis plotas – kaip normų lentelėje (be žemesnių nei 1,6 m pastogės dalių ir be garažo), kad sąmata ir normos rodytų tą patį skaičių
-    let netArea = heated;
-    try { const A = N.Core.areas(p); if (A && A.naud > 0) netArea = A.naud; } catch (e) {}
+    // T52: teisingas 0 m² (pvz. visos patalpos žemesnės nei 1,6 m) nepakeičiamas; plotų klaida registruojama ir grąžinama (netErr)
+    let netArea = heated, netErr = null;
+    try { const A = N.Core.areas(p); if (A && Number.isFinite(A.naud)) netArea = A.naud; } catch (e) { netErr = String((e && e.message) || e); console.error('Sąmata: naudingojo ploto (N.Core.areas) klaida – naudojamas šildomų patalpų plotas', e); }
     // T32: gross – statybinis plotas iš N.Core.areas (vienas šaltinis); totalGross (iki sienų ašių) – tik kiekiams
     const gross = N.Core.areas(p).build;
     /* T33 / V2-E1: priedai pagal statybų grafiką – kiekio eilutės etape „extras“ (core/price-summary.js N.Core.extrasLines).
@@ -197,7 +206,7 @@
     const stages = stagesOf(lines);
     // preliminarių kainų dalis – viena taisyklė su GRK-06 (N.PriceUnc.status = 'est'): ne katalogo ir ne savas įkainis
     const est = lines.filter((l) => l.src !== 'sheet' && l.src !== 'own').reduce((s, l) => s + l.t, 0);
-    return { lines, total, subtotal: base.total, base: { total: base.total, totalM: base.totalM, totalD: base.totalD }, totalM, totalD, hours, stages, gross, net: netArea, heated, garage: garageArea, estShare: total ? est / total : 1 };
+    return { lines, total, subtotal: base.total, base: { total: base.total, totalM: base.totalM, totalD: base.totalD }, totalM, totalD, hours, stages, gross, net: netArea, netErr, heated, garage: garageArea, estShare: total ? est / total : 1 };
   };
 
   /** Simuliacijos etapų raktai 3D vaizdui. */
