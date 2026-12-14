@@ -72,6 +72,8 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
 - A++ pagal STR 2.01.02 (testuotojo T3, B agentas): dabar tikrinama C1 < 0,30 ir C2 ≤ 0,70, n50, rekuperacija, AEI. Pasekmė: dujinis katilas – A klasė, oras–oras šilumos siurblys su elektriniu vandens šildytuvu – C klasė (karštas vanduo C2 1,68), kol nepridėta saulės elektrinė. Tai griežčiau nei anksčiau – verta, kad kainų pokalbis patikrintų.
 - Šablonai dabar A++ pagal nutylėjimą (T6): storesnė izoliacija (sienos 25 cm, stogas 40 cm, grindys 25 cm), todėl šablonų kaina +2–3 % (seimos-100 +4 428 T).
 
+- A++ ir atsinaujinanti energija (Kers > 1, STR 2.01.02 formulė 2.613): formulė e-seime yra paveikslėlis, todėl jos tiksliai patikrinti negalėjau. Pagal kainų dokumento aprašymą be saulės elektrinės nė vienas šablonas nepasiekia Kers > 1 (0,78–0,90), su ~3 kW – pasiekia. Kol formulė nepatvirtinta iš PDF, Kers rodomas tik kaip rodiklis su užuomina apie ~3 kW saulės elektrinę, o A++ sprendžiama pagal patikrinamas sąlygas. Jei patvirtinsi, šablonams galima pridėti 3 kW saulės elektrinę pagal nutylėjimą (kaina +ELE-06 × 3).
+
 ## Ataskaitos
 
 ### 20:45 – 1 ataskaita
