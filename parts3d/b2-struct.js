@@ -2,8 +2,31 @@
   /** Sija – po perdanga virš savo aukšto (apačia = lubos − profilio aukštis), kolona – nuo aukšto grindų iki sijos apačios.
    *  Matmenys – iš lentelės (beam.rows / column.rows: bMm, hMm); medžiaga: plienas – tamsiai pilkas metalas, GL24h – mediena.
    *  Kiekviena atrama – atskiras tinklelis su userData.pick {kind: 'support', id} (pasirenkama pele; ctx.pick – pažymėjimo rėmeliui). */
+  /** T77: viršutinio aukšto lubos medinėmis sijomis (aukšto ceil: 'timber') – C24 50×200 kas 60 cm virš lubų, trumpesne kryptimi. */
+  function buildTimberCeil(ctx) {
+    const { p, root } = ctx, S = N.Core && N.Core.Structure;
+    if (!S || !S.ceilTimber || (N.ROOF_TYPES[(p.roof || {}).type] || {}).flat) return 0;
+    const top = N.topLevel(p);
+    if (!S.ceilTimber(p, top)) return 0;
+    const wood = plain('#c99a62', { roughness: 0.75 }), y0 = M(zOf(p, top) + LVL(p, top).height) + 0.002, h = 0.2, w = 0.05;
+    let n = 0;
+    N.coverRects(N.levelPolys(p, top)).forEach((r) => {
+      const W = r[2] - r[0], D = r[3] - r[1], alongX = W <= D; // sija eina trumpesne kryptimi
+      const L = alongX ? W : D, cnt = Math.max(1, Math.floor((alongX ? D : W) / 60));
+      for (let k = 0; k <= cnt; k++) {
+        const off = Math.min((alongX ? D : W) - 3, k * 60 + 3);
+        const m = new T.Mesh(new T.BoxGeometry(alongX ? M(L) : w, h, alongX ? w : M(L)), wood);
+        m.position.set(alongX ? M(r[0] + W / 2) : M(r[0] + off), y0 + h / 2, alongX ? M(r[1] + off) : M(r[1] + D / 2));
+        m.castShadow = true; m.receiveShadow = true;
+        Object.assign(m.userData, { stage: 'shell', level: top, part: 'ceiljoist', disposable: true });
+        root.add(m); n++;
+      }
+    });
+    return n;
+  }
   function buildSupports(ctx) {
     const { p, root } = ctx, S = N.Core && N.Core.Structure;
+    if (S) S.lastJoists3d = buildTimberCeil(ctx);
     if (!S || !(p.supports || []).length) { if (S) S.last3d = { beams: 0, cols: 0 }; return; }
     const lv = new Set(p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length));
     const steel = plain('#5d636b', { metalness: 0.6, roughness: 0.45 }), wood = plain('#c99a62', { roughness: 0.7 });

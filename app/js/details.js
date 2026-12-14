@@ -88,7 +88,7 @@
      *  sluoksniuose), pastogėje – sąvaržos, ir lubų apdaila pagal patalpų lubų tipą (r.ceil: GK / įtempiamos / medinės). */
     ceiling(p, li) {
       const top = li == null ? N.topLevel(p) : li, rt = roofType(p), LS = lvl(p, top).slab || 30;
-      const ct = ceilType(p, top), timber = (p.exterior || {}).slabType === 'PER-02';
+      const ct = ceilType(p, top), timber = (p.exterior || {}).slabType === 'PER-02' || !!(N.Core && N.Core.Structure && N.Core.Structure.ceilTimber && N.Core.Structure.ceilTimber(p, top)); // T77: medinės lubų sijos
       const fin = ct.price === 'LUB-02' ? [Lr('Ertmė iki įtempiamų lubų (perimetro profilis)', 5, 'air', 'air'), Lr('Įtempiamų lubų plėvelė', 0.1, 'gk')]
         : ct.price === 'LUB-03' ? [Lr('Tašai 25×50', 2.5, 'air', 'air'), Lr('Medinės dailylentės', 2, 'wood')]
         : timber || hasAttic(p) ? [Lr('Lubų tašai 25×50', 2.5, 'air', 'air'), Lr('Gipso kartono plokštė', 1.25, 'gk')]

@@ -70,6 +70,23 @@ Sumos:
 
 **Galutinė publikuota versija: 1797234659-3031** (2026-12-14 07:51 UTC, iš commit ff227dd, šaka `naktis-cedreo`). Patikra: **visa `check.sh` – EXIT 0, visos 53 dalys žalios** (baigta 07:54, po publikavimo; programos kodas tas pats); papildomai atskirai praėjo 11 naujų testų: GRK-04 10/10, GRK-11 11/11, GRK-12 7/7, išsaugojimas 14/14, leidimo ZIP 2/2, angų žiniaraštis 3/3, pakeitimai ir revizijos, rangovų paketai 2/2, GRK-09 28, GRK-15 17, RFI 15/15. SCN-08 testo lūkestis pritaikytas automatiniam lango dydžiui. Tab fokuso testas apkrautame kompiuteryje kartais krenta, atskirai – 18/18.
 
+## V2 etapo suvestinė (2026-12-14, 09:20–14:20 UTC)
+
+**Pamatai (ARCHITEKTURA-v2 E0–E9) – padaryta**
+- E0 saugos tinklas: auksiniai vaizdai 29 šablonams (`tests/golden.js`), `docs/golden-changes.md` su suvestine nuo E0 (+6,44 %, prielaidinių kainų dalis ~7,3 %), check.sh sargas.
+- E1 viena kaina (PriceBook, viena daikto kaina, viena pinigų funkcija, trūkstama kaina – matoma eilutė, priedai – kiekių eilutės, deterministinė data). E2 vienas plotas (`core/areas.js`). E3 schema v2 ir stabilios sienos, migracija su `toV1`.
+- E4 kiekių ištrauka: 100 % sąmatos iš core modulių; žiniaraštis, užsakymai ir rangovų paketai iš tos pačios ištraukos. `N.Core.derive(p)` – vienas skaitymo taškas (vid. ~100 ms).
+- E5 perdangos, sijos, kolonos (3D, plane, žiniaraštyje; įrankiai, tempimas, padai, konstrukcijų schema). E6 produktai ir taisyklės (METOD/PAX/ENHET/VENTO, KIVIK/VIMLE, 24 interjero taisyklės). E7 medžiagos (544 įrašai, PBR, tikras mastelis, parinkiklis, dažai). E8 aplinka (site.objects, lapas „Aplinka“, augalų augimas, sodo braižymas, pirkinių sąrašas). E9 keli stogai.
+- Moduliai A (interjeras), B (aplinka ir vanduo), C (fasadai) – priimti pagal kriterijus.
+- Normos: 3 būsenos, evakuacinis langas; sąsaja: zonų navigacija, bendros žymos.
+- Tikslumas (antra Code sesija) sulieta 3 kartus; T42–T76 radiniai – `docs/TIKSLUMAS.md`.
+
+**Kas lieka (kitam etapui)**
+- Interjero katalogo dydis (131 tikras produktas; 7+ reikia tūkstančių – duomenų darbas).
+- Kainos, kurių lapuose nėra: PAX stalčiai ir slankiojančios durys, ENHET dalis, STD-25 sniego užtvarai, medinės lubos (T77).
+- Konstrukcijos: apkrovų kelias ir laikančių sienų storis iš apkrovos; ribos – konstruktoriui.
+- Pilna check.sh trunka >40 min., kai dirba 6+ agentai; reikia skaidyti į lygiagrečias dalis su mažesniu atminties poreikiu.
+
 ## Dabartinė būsena
 
 Cedreo lenkia arba lygus 10 srityse: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11. Mes aiškiai lenkiame statybai ir LT svarbiose srityse (8, 13–15, 18–23). Didžiausi atsilikimai: 6 renderiai, 7 katalogas, 9 PDF (kol nepatikrintas turinys).

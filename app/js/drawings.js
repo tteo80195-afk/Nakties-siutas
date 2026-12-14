@@ -1131,8 +1131,10 @@
     };
     levels.forEach((li) => {
       const holes = (li < top || p.roof.type === 'terrace' ? stairsHoles(li) : []).concat(atticLow(li));
+      // T77: viršutinio aukšto lubos medinėmis sijomis (aukšto ceil: 'timber') – medienos užpildas vietoj betono
+      const tim = li === top && N.Core && N.Core.Structure && N.Core.Structure.ceilTimber && N.Core.Structure.ceilTimber(p, li) && !(N.ROOF_TYPES[p.roof.type] || {}).flat;
       slabOf(li).forEach(({ v, z0, z1 }) => {
-        subIv([v], holes).forEach((w) => out.rect(w[0], z0, w[1], z1, 'cut', { f: SLAB, pat: 'conc', L }));
+        subIv([v], holes).forEach((w) => out.rect(w[0], z0, w[1], z1, 'cut', tim ? { f: '#e9d6a8', pat: 'wood', L } : { f: SLAB, pat: 'conc', L }));
       });
     });
     // grindų plokštė ant grunto / rūsio grindys
