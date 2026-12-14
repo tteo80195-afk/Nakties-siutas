@@ -130,6 +130,57 @@ Daugiausia pokytį lėmė lapo kainos:
   - `node tests/b-augalai.js` – OK 12/12 (naršyklėje).
 - Ekrano nuotrauka: `b-augalai.png`.
 
+## Sodo objektų braižymas ir sezonai v1 medžiams
+
+- **Įrankis „Sodo objektai“** („Išorė ir aplinka“ juostoje, `site2d.js`). Objektai: takas / danga (dangos pasirinkimas), terasa, gyvatvorė (lapo rūšis), gėlynas, augalų grupė (lapo rūšis).
+  - Brėžiama spustelėjimais plane: Enter, dvigubas spustelėjimas arba pirmasis taškas – baigti; Backspace – atšaukti tašką; Esc – nutraukti.
+  - Augalų grupė užpildo poligoną augalais kas lapo „Sodinimo atstumas“.
+  - Vienas objektas ar grupė = vienas Ctrl+Z; sąmata atsinaujina iškart.
+- **Sezonai v1 medžiams.** `i-site.js` `setTime` keičia ir d-furn.js modelių lapų dalis: ruduo – oranžinė, žiema – lapuočių lapai paslėpti, vasara – atkurta. Bendra su spygliuočiais medžiaga nespalvinama.
+- **Testas** `node tests/b-sodo-braizymas.js` – OK 9/9:
+  - takas 4 × 1,5 m: DNG-01 ir DNG-02 po +6 m², Ctrl+Z grąžina;
+  - terasa 3 × 3 m (uždaryta pirmuoju tašku): TER-01 +9 m², 9 poliai;
+  - gyvatvorė 6 m: AUG-S07 +12 vnt.;
+  - gėlynas 2 × 1 m;
+  - hortenzijų grupė 4 × 4 m: 9 augalai, vienas Ctrl+Z;
+  - vila-220 sezonai: 21 lapų dalis (ruduo / žiema / vasara).
+- Ekrano nuotrauka: `b-sodo-braizymas.png`.
+
+## GRK-26 augalų filtrai ir GRK-27 aplinkos pirkinių sąrašas
+
+- **Filtrai** – įrankis „Sodo objektai“ → „Augalų grupė“ / „Gyvatvorė“. Duomenys iš lapo „Augalų augimas“; funkcijos `N.Core.site.plantFacets` ir `plantFilter`. Galima filtruoti pagal:
+  - aukštį suaugus (iki 1 m / 1–3 / 3–8 / virš 8 m);
+  - šviesą (saulė / pusiau pavėsis / pavėsis);
+  - dirvožemį (įprastas / rūgštus);
+  - atšiaurumo zoną (USDA iki 3 / 4 / 5);
+  - lapiją (visžaliai / lapuočiai);
+  - žydėjimą;
+  - kainą (sodinukas + sodinimas iki 10 / 20 / 50 / 100 €).
+
+  Rodoma „Tinka N iš 31 rūšių“. **Lape nėra dirvožemio ir žydėjimo laiko stulpelių:** dirvožemis imamas iš pastabų („rūgštaus dirvožemio“ – šilauogė), žydėjimas – iš grupės „Žydintis …“. Žydėjimo mėnesių nėra, ir tai pasakyta sąsajoje.
+- **Pirkinių sąrašas** – `N.Core.site.shopping(p)`, skydelyje „Sklypo sodas ir vanduo“ → „Pirkinių sąrašas“.
+  - **Grupės:** augalai ir sodinukai, veja, dangos ir pagrindas, bortai ir skalda, tvoros ir vartai, terasos, gruntas ir mulčias, baseinai, apšvietimas, sienutės, baldai.
+  - **Kiekiai ir kainos:** kiekiai – iš `derive()` (tie patys kaip sąmatoje), kainos – iš lapų „Aplinka“ ir „Augalų augimas“, šaltinis – parduotuvė iš lapo stulpelio „Šaltinis“.
+  - **Pirkimo vienetai (prielaidos):**
+    - trinkelės – padėklais po 10 m² (+5 %);
+    - skalda, smėlis, gruntas – m³ × 1,2, apvalinta iki 0,5 m³;
+    - mulčias – 50 l maišai;
+    - vejos sėklos – 30 g/m²;
+    - tvora – 2,5 m segmentai ir stulpai (iš stulpų skaičiavimo);
+    - terasos lentos ir sijos – +10 %;
+    - gyvatvorė AUG-03 – 2 sodinukai/m.
+  - **„Trūksta kainos“** rodoma eilutėms be lapo kainos (est) arba su 0 €; šalia – įvertis.
+  - **Eksportas:** CSV (;, UTF-8 BOM), Excel (lapas „Pirkiniai“) ir PDF (WorkSans šriftas).
+- **Testai:**
+  - `node tests/augalai.node.js` – OK 19/19 (+7 filtrų patikros);
+  - `node tests/b-pirkiniai.js` – OK 8/8, apima:
+    - filtrus tikrais pasirinkimais;
+    - vila-220 sąrašo sumą = sąmatos „Aplinka“ 41 241,82 €;
+    - 66 stulpus, 7 trinkelių padėklus;
+    - „Trūksta kainos“: APL-ZEM-01, APL-MUL-01;
+    - trijų failų atsisiuntimą.
+- Ekrano nuotrauka: `b-pirkiniai.png`.
+
 ## Modulis B: vanduo (`N.Core.site.water(p, opt)`)
 
 - **Skaičiavimas:**
@@ -166,8 +217,6 @@ Daugiausia pokytį lėmė lapo kainos:
 
 ## Ko nėra / atviri klausimai
 
-- Laisvų objektų braižymo įrankių UI nėra. Laisvi objektai kuriami per `N.Core.site.add` (API, testai). Vartotojas toliau braižo v1 zonas ir deda katalogo augalus; jie migruojami į tą patį modelį.
-- Sezonas keičia tik laisvų augalų spalvą. v1 medžių 3D modelių lapų spalvos nekeičiamos.
 - Dangų projektiniai nuolydžiai į vandens tinklelį neįrašomi. Naudojamas reljefo modelis (zonų lyginimas `room.grade`).
 - Taisyklė „danga prie namo ≥ 2 %“ atskiru radiniu dar neišvesta. Ją dengia „srautas į pamatą“.
 - „Katalogo“ lapas pakartotinai neimportuotas (lieka rev 42). Dokumentų įrankiu nepavyko perskaityti jo langelių – importuotas tik lapas „Aplinka“ (rev 65). Moduliai-doc mini „kainos iš rev 42“, bet savininko nurodymu naudojamas lapas „Aplinka“.

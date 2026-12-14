@@ -461,9 +461,9 @@
   "level": "warn",
   "scope": "kitchen",
   "title": "Indaplovė šalia plautuvės",
-  "text": "Indaplovė ne toliau kaip per vieną modulį nuo kriauklės",
+  "text": "Indaplovė greta plautuvės (be tarpinio modulio)",
   "params": {
-   "maxBetween": 1
+   "maxBetween": 0
   },
   "when": {
    "and": [
@@ -485,13 +485,13 @@
     }
    ]
   },
-  "msg": "Tarp indaplovės ir plautuvės {dishSinkBetween} moduliai (leidžiama ≤ {params.maxBetween}).",
+  "msg": "Tarp indaplovės ir plautuvės {dishSinkBetween} moduliai (indaplovė turi būti greta).",
   "fix": {
    "action": "kit.moveDishNearSink",
    "label": "Perkelti šalia"
   },
   "assumption": false,
-  "source": "Trumpas nuotekų ir vandens pajungimas, ergonomika",
+  "source": "Savininko / kainų pokalbio užduotis 2026-12-14 (dokumente JSON dar nėra) – prielaida – tikslinama",
   "file": "data/rules/interior/virtuve.json"
  },
  {
@@ -553,8 +553,8 @@
   "id": "R-KIT-FRIDGE-OVEN",
   "level": "warn",
   "scope": "kitchen",
-  "title": "Šaldytuvas ne greta orkaitės",
-  "text": "Šaldytuvas ne greta orkaitės (prielaida)",
+  "title": "Šaldytuvas ne greta orkaitės ar kaitlentės",
+  "text": "Šaldytuvas ne greta orkaitės ar kaitlentės (prielaida)",
   "params": {},
   "when": {
    "and": [
@@ -562,7 +562,14 @@
      "var": "has.fridge"
     },
     {
-     "var": "has.oven"
+     "or": [
+      {
+       "var": "has.oven"
+      },
+      {
+       "var": "has.hob"
+      }
+     ]
     }
    ]
   },
@@ -574,7 +581,7 @@
     0
    ]
   },
-  "msg": "Šaldytuvas stovi greta orkaitės ({fridgeOvenAdj} k.) – šiluma didina šaldytuvo energijos sąnaudas.",
+  "msg": "Šaldytuvas stovi greta orkaitės ar kaitlentės ({fridgeOvenAdj} k.) – šiluma didina šaldytuvo energijos sąnaudas.",
   "fix": {
    "action": "kit.separateFridgeOven",
    "label": "Įterpti modulį tarp"
@@ -588,10 +595,13 @@
   "level": "warn",
   "scope": "kitchen",
   "title": "Darbo trikampis",
-  "text": "Darbo trikampis kriauklė–kaitlentė–šaldytuvas tarp 3,6 ir 7,9 m (ergonomikos gairė, prielaida)",
+  "text": "Darbo trikampis kriauklė–kaitlentė–šaldytuvas: kraštinių suma 4–7,9 m, kiekviena kraštinė 1,2–2,7 m (prielaida)",
   "params": {
-   "min": 3.595,
-   "max": 7.905
+   "min": 4,
+   "max": 7.9,
+   "sideMin": 1.2,
+   "sideMax": 2.7,
+   "tol": 0.005
   },
   "when": {
    "and": [
@@ -607,25 +617,77 @@
    ]
   },
   "assert": {
-   "<=": [
+   "and": [
     {
-     "var": "params.min"
+     "<=": [
+      {
+       "-": [
+        {
+         "var": "params.min"
+        },
+        {
+         "var": "params.tol"
+        }
+       ]
+      },
+      {
+       "var": "triSum"
+      },
+      {
+       "+": [
+        {
+         "var": "params.max"
+        },
+        {
+         "var": "params.tol"
+        }
+       ]
+      }
+     ]
     },
     {
-     "var": "triSum"
-    },
-    {
-     "var": "params.max"
+     "all": [
+      {
+       "var": "triSides"
+      },
+      {
+       "<=": [
+        {
+         "-": [
+          {
+           "var": "$parent.params.sideMin"
+          },
+          {
+           "var": "$parent.params.tol"
+          }
+         ]
+        },
+        {
+         "var": "$"
+        },
+        {
+         "+": [
+          {
+           "var": "$parent.params.sideMax"
+          },
+          {
+           "var": "$parent.params.tol"
+          }
+         ]
+        }
+       ]
+      }
+     ]
     }
    ]
   },
-  "msg": "Darbo trikampis {triSum} m (reikia 3,6–7,9 m).",
+  "msg": "Darbo trikampis {triSum} m, kraštinės {triText} m (reikia: suma 4–7,9 m, kraštinė 1,2–2,7 m).",
   "fix": {
    "action": "kit.relayout",
    "label": "Pasiūlyti išdėstymą"
   },
   "assumption": true,
-  "source": "NKBA ergonomikos gairė (prielaida – tikslinama)",
+  "source": "Savininko / kainų pokalbio užduotis 2026-12-14 (dokumente JSON dar nėra) – prielaida – tikslinama",
   "file": "data/rules/interior/virtuve.json"
  },
  {
@@ -688,6 +750,193 @@
   },
   "assumption": true,
   "source": "HD 60364-7-701 analogija drėgnoms zonoms (prielaida – tikslinama)",
+  "file": "data/rules/interior/virtuve.json"
+ },
+ {
+  "id": "R-KIT-PASSAGE",
+  "level": "warn",
+  "scope": "kitchen",
+  "title": "Praėjimas prieš spinteles",
+  "text": "Praėjimas prieš spinteles ≥ 120 cm (prielaida)",
+  "params": {
+   "front": 120
+  },
+  "when": {
+   "var": "hasRuns"
+  },
+  "assert": {
+   "var": "passOk"
+  },
+  "msg": "Praėjimas prieš spinteles siauresnis nei {params.front} cm.",
+  "fix": {
+   "action": "kit.passage",
+   "label": "Patraukti baldus arba kita forma"
+  },
+  "assumption": true,
+  "source": "Savininko / kainų pokalbio užduotis 2026-12-14 (dokumente JSON dar nėra) – prielaida – tikslinama",
+  "file": "data/rules/interior/virtuve.json"
+ },
+ {
+  "id": "R-KIT-BETWEEN",
+  "level": "warn",
+  "scope": "kitchen",
+  "title": "Tarpas tarp eilių",
+  "text": "Tarp priešingų eilių (dvieilė, sala) ≥ 120 cm (prielaida)",
+  "params": {
+   "min": 120
+  },
+  "when": {
+   "var": "hasOpposite"
+  },
+  "assert": {
+   ">=": [
+    {
+     "var": "betweenMin"
+    },
+    {
+     "var": "params.min"
+    }
+   ]
+  },
+  "msg": "Tarp priešingų eilių {betweenMin} cm (reikia ≥ {params.min} cm).",
+  "fix": {
+   "action": "kit.relayout",
+   "label": "Pasiūlyti išdėstymą"
+  },
+  "assumption": true,
+  "source": "Savininko / kainų pokalbio užduotis 2026-12-14 (dokumente JSON dar nėra) – prielaida – tikslinama",
+  "file": "data/rules/interior/virtuve.json"
+ },
+ {
+  "id": "R-KIT-SINK-SIDE",
+  "level": "warn",
+  "scope": "kitchen",
+  "title": "Darbo paviršius šalia plautuvės",
+  "text": "Šalia plautuvės bent vienoje pusėje ≥ 45 cm stalviršio (prielaida)",
+  "params": {
+   "min": 45
+  },
+  "when": {
+   "var": "has.sink"
+  },
+  "assert": {
+   ">=": [
+    {
+     "var": "sinkSide"
+    },
+    {
+     "var": "params.min"
+    }
+   ]
+  },
+  "msg": "Šalia plautuvės tik {sinkSide} cm stalviršio (reikia ≥ {params.min} cm bent vienoje pusėje).",
+  "fix": {
+   "action": "kit.moveSink",
+   "label": "Perkelti plautuvę"
+  },
+  "assumption": true,
+  "source": "Savininko / kainų pokalbio užduotis 2026-12-14 (dokumente JSON dar nėra) – prielaida – tikslinama",
+  "file": "data/rules/interior/virtuve.json"
+ },
+ {
+  "id": "R-KIT-SINK-DRAIN",
+  "level": "warn",
+  "scope": "kitchen",
+  "title": "Plautuvė arti nuotekų stovo",
+  "text": "Plautuvė ne toliau kaip 8 m nuo nuotekų stovo arba drėgnos patalpos (prielaida)",
+  "params": {
+   "max": 800
+  },
+  "when": {
+   "and": [
+    {
+     "var": "has.sink"
+    },
+    {
+     "!=": [
+      {
+       "var": "sinkDrain"
+      },
+      null
+     ]
+    }
+   ]
+  },
+  "assert": {
+   "<=": [
+    {
+     "var": "sinkDrain"
+    },
+    {
+     "var": "params.max"
+    }
+   ]
+  },
+  "msg": "Plautuvė {sinkDrain} cm nuo artimiausio nuotekų stovo ar drėgnos patalpos (reikia ≤ {params.max} cm, kitaip – ilgas nuotekų vamzdis su nuolydžiu).",
+  "fix": {
+   "action": "kit.sinkToDrain",
+   "label": "Perkelti plautuvę arčiau stovo"
+  },
+  "assumption": true,
+  "source": "Savininko / kainų pokalbio užduotis 2026-12-14 (dokumente JSON dar nėra) – prielaida – tikslinama",
+  "file": "data/rules/interior/virtuve.json"
+ },
+ {
+  "id": "R-KIT-HOB-HOOD",
+  "level": "warn",
+  "scope": "kitchen",
+  "title": "Gartraukis virš kaitlentės",
+  "text": "Virš kaitlentės – gartraukis",
+  "params": {},
+  "when": {
+   "var": "has.hob"
+  },
+  "assert": {
+   "==": [
+    {
+     "var": "hobNoHood"
+    },
+    0
+   ]
+  },
+  "msg": "Virš kaitlentės nėra gartraukio ({hobNoHood} k.).",
+  "fix": {
+   "action": "kit.hood",
+   "label": "Įjungti viršutines spinteles ir gartraukį"
+  },
+  "assumption": false,
+  "source": "Savininko / kainų pokalbio užduotis 2026-12-14 (dokumente JSON dar nėra) – prielaida – tikslinama",
+  "file": "data/rules/interior/virtuve.json"
+ },
+ {
+  "id": "R-KIT-HOB-POWER",
+  "level": "warn",
+  "scope": "kitchen",
+  "title": "Kaitlentės galios išvadas",
+  "text": "Kaitlentės galios išvadas (ELE-47) ne toliau kaip 1 m nuo kaitlentės (prielaida)",
+  "params": {
+   "max": 100
+  },
+  "when": {
+   "var": "has.hob"
+  },
+  "assert": {
+   "<=": [
+    {
+     "var": "hobPower"
+    },
+    {
+     "var": "params.max"
+    }
+   ]
+  },
+  "msg": "Kaitlentės galios išvadas {hobPower} cm nuo kaitlentės (reikia ≤ {params.max} cm).",
+  "fix": {
+   "action": "kit.hobPower",
+   "label": "Perkelti išvadą prie kaitlentės"
+  },
+  "assumption": true,
+  "source": "Savininko / kainų pokalbio užduotis 2026-12-14 (dokumente JSON dar nėra) – prielaida – tikslinama",
   "file": "data/rules/interior/virtuve.json"
  }
 ];

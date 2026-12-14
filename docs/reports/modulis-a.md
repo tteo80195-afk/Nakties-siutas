@@ -50,8 +50,56 @@ Regresija: viena-kaina 5/5, virtuve 30 virtuvių OK, virtuve-inzinerija 38/38 (0
 - UI: patalpos skydelis → „Gamintojų šeimos“ → šeima → 3–5 variantai su kaina → „Dėti“ → daikto skydelis (fasadai / durys, aukščiai, vidus su kainos pokyčiu, block variantai išjungti, taisyklės ir kainos eilutės).
 - IKEA komplektų patikra (be montavimo): PAX/BERGSBO 100×60×236 – IKEA 241 €, mūsų 213 € (−11,6 %); PAX/FLISBERGET 200×60×236 – 653 € / 466 € (−28,6 %). ±5 % nepasiekiama, kol lape nėra vidaus detalių (skersinių, lentynų) kainų – testas tai rodo kaip informaciją.
 
+## Papildymas: ENHET, vietinė rinka, gamyba pagal užsakymą; gyva peržiūra; METOD eilė ranka
+
+- Naujos šeimos (tas pats formatas, `data/products/*.json` → `products-data.js`, 123 skaičiai sutikrinti su lapu):
+  `ikea-enhet` (PS-02.1, linija), `vietine-vento` (Halmar VENTO, PS-03.1/03.2, linija), `gamyba-uzsakymu` (PS-03.3, €/m, „Reikia patikrinti“ → src `est`).
+  Kurių kainų lape nėra (ENHET 40/80 grindinės, durys ir rankenėlės; VENTO pakabinamos; MDF koeficientas) – eilutės „Trūksta kainos“ (0 €, src `missing`), sąmatoje nedingsta. Linijos pildymas pirmenybę teikia pločiams, kurių kaina lape yra.
+- Sofos, stalai ir kėdės (PS-05…07) – ne šeimos: S5 juos įkėlė kaip tikras katalogo prekes (`data/catalog/kat-papildymas.json`), antros kainų kopijos nedarau.
+- Gyva 3D peržiūra: `N.itemPreview(it, px)` (parts3d/d-furn.js, tas pats modelis ir matmenys kaip plane, be talpyklos) – šeimos bloke (mygtukas „Peržiūra“ prie kiekvieno varianto) ir daikto skydelyje; view3d.js perkurtas.
+- METOD modulių eilė ranka: daikto skydelyje „Modulių eilė“ – tempimas (HTML5 drag & drop) arba ◀ ▶; `core/runs.js move`, suma nesikeičia, kaina ta pati, rankinė eilė išlieka keičiant fasadus ar sieninių aukštį (keičiant ilgį / aukštą spintą – perskaičiuojama).
+- `tests/modulis-a.js` – 24/24; `viena-kaina` 5/5; `golden.js --check` 29/29.
+
+![METOD skydelis](modulis-a-metod.png)
+
+## Papildymas 2: KIVIK / VIMLE konfigūratorius ir kampinė PAX
+
+- KIVIK ir VIMLE – konfigūratorius forma × audinys, skaitantis S5 katalogo eilutes tiesiai (N.ITEMS / N.KAT, `kat-data-extra.js`): formos – katalogo daiktai (KIVIK be priedų / su galvos atrama / kampinė su gulimuoju; VIMLE 4 formos), audiniai – jų KAT variantai. Kainų kopijos šeimose nėra: 21/21 KIVIK derinių kaina = N.PRICES[KAT id]. Patalpos skydelio bloke – variantai su gyva peržiūra ir „Dėti“; pasirinkto daikto skydelyje – formos ir audinio mygtukai su kainos pokyčiu ir peržiūra. Sąmatoje – ta pati katalogo eilutė.
+- Kampinė PAX (L): lape kampinės nėra, todėl parametrinė – abi kraštinės užpildomos PAX karkasais (lapo kainos), kampe – karkasas 100 + kampinė jungtis 40 € (eilutė „prielaida – tikslinama“), kampe 1 durys (prielaida). 3D – modelis „wardrobeL“, plane – prie sienos kampo; tarp PAX variantų, kai patalpoje yra kampas su ≥ 150 cm siena.
+- `tests/modulis-a.js` – 27/27; `viena-kaina` 5/5; `golden.js --check` 29/29.
+
+## Papildymas 3: virtuvės planuotojas su taisyklėmis
+
+Kainų pokalbio dokumente („Kainų pokalbiui – nurodymai“, naujausia versija 2026-12-14) virtuvės taisyklių JSON dar nėra – naudotos koordinatoriaus nurodytos reikšmės, šaltinis „prielaida – tikslinama“.
+
+| Taisyklė | Lygis | Riba |
+|---|---|---|
+| R-KIT-TRIANGLE | warn | kraštinių suma 4–7,9 m, kiekviena kraštinė 1,2–2,7 m (planuotojo paieška ir patikra skaito tuos pačius parametrus) |
+| R-KIT-PASSAGE | warn | praėjimas prieš spinteles ≥ 120 cm (planuotojo patikra „pass“ skaito parametrą) |
+| R-KIT-BETWEEN | warn | tarp priešingų eilių / iki salos ≥ 120 cm |
+| R-KIT-SINK-SIDE | warn | šalia plautuvės bent vienoje pusėje ≥ 45 cm stalviršio |
+| R-KIT-SINK-DRAIN | warn | plautuvė ≤ 8 m nuo drėgnos patalpos (nuotekų stovo vietos) |
+| R-KIT-DW-NEAR-SINK | warn | indaplovė greta plautuvės (be tarpinio modulio) |
+| R-KIT-HOB-HOOD | warn | virš kaitlentės gartraukis |
+| R-KIT-HOB-POWER | warn | kaitlentės galios išvadas ≤ 1 m (D.points) |
+| R-KIT-FRIDGE-OVEN | warn | šaldytuvas ne greta orkaitės ar kaitlentės |
+
+- Plane (pasirinkus virtuvę ar jos modulį): darbo trikampis plautuvė–kaitlentė–šaldytuvas su kraštinių ilgiais ir suma, žalia / raudona pagal ribas; piešiama kiekvieno perpiešimo metu, todėl tempiant modulį matosi iškart. Skydelyje – visų 24 taisyklių būsena su „Pataisyti“.
+- 29 šablonų virtuvės: trikampis visur 4,8–6,05 m; 6 šablonų virtuvės > 8 m nuo drėgnų patalpų (perspėjimas – geometrija), barn-90 – praėjimą siaurina kavos staliukas („Patraukti baldus“ sutvarko; tests/virtuve.js tai daro).
+- `tests/modulis-a.js` 28/28 (24 taisyklės su teigiamu, neigiamu atveju ir „Pataisyti“; trikampis plane su 3 kraštinėmis ir suma, keičiasi pastūmus modulį), `virtuve` OK, `virtuve-isklotine` 3/3, `viena-kaina` 5/5, `golden` 29/29. `virtuve-inzinerija` 37/38: mansarda-130 stovo ir gegnės kolizija yra ir šablone be virtuvės (stogo konstrukcijos pakeitimas, ne virtuvės).
+
+![Darbo trikampis plane](modulis-a-trikampis.png)
+
+## Papildymas 4: sukama 3D peržiūra ir PAX vidaus organizatorius
+
+- Konfigūratoriaus peržiūra sukama pele (tempti – sukti, ratukas – artinti): `N.itemViewer` (parts3d/d-furn.js) – vienas bendras WebGL kontekstas visam skydeliui; perpiešus skydelį ankstesnio daikto geometrija atlaisvinama, uždarius (nėra peržiūros lango) – `renderer.dispose()` ir konteksto atlaisvinimas; piešiama tik pasikeitus vaizdui. Testas: 12 perpiešimų – geometrijų skaičius stabilus (29–34), uždarius – kontekstas neaktyvus.
+- PAX vidaus organizatorius kiekvienai sekcijai (karkasui): skersinis + lentyna, du skersiniai, lentynos, stalčiai + skersinis, ištraukiami krepšiai, mišrus; kaina šalia kiekvieno varianto. Kainos: krepšiai 50 / 75 cm – lapas (PS-04.3), 100 cm – prielaida pagal 50 cm, skersinis ir lentyna – prielaidos, stalčiai – „Trūksta kainos“ (lape nėra). 3D – naujas modelis `paxSystem` (karkasai, vidus pagal sekcijas, durys; peržiūroje durys nerodomos, kad matytųsi vidus).
+- `tests/modulis-a.js` 30/30, `viena-kaina` 5/5, `golden.js --check` 29/29.
+
+![PAX vidus](modulis-a-pax-vidus.png)
+
 ### Likęs atotrūkis (silpniausi kriterijai)
 
-- **Interjero katalogas (3)**: šeimų tik 2 (METOD, PAX) iš 7 lape esančių; sofos (KIVIK, VIMLE), stalai (SKÅLSTA), kėdės ir ENHET / vietinės virtuvės dar neperkeltos į šeimas; nėra produktų nuotraukų ir tikrų 3D modelių (naudojami parametriniai „kitchen“ ir „wardrobe“).
-- **Produkto konfigūratorius (4)**: parametrai, variantai, taisyklės ir kaina veikia, bet gyvos 3D peržiūros konfigūratoriaus lange nėra (3D – tik pastačius plane); METOD modulių eilės ranka keisti negalima (keičiasi visa linija); stalčių, kampinių spintelių ir vidaus detalių kainų lape nėra.
-- **Spintos (4)**: PAX stumdomų durų kainos lape nėra (rodoma „pagal užklausą“), vidaus detalės (skersinis, lentyna) – prielaidos; FLISBERGET komplekto patikra nesutampa (IKEA kaina su vidumi); kampinės PAX nėra.
+- **Interjero katalogas (3)**: šeimos – METOD, PAX, ENHET, VENTO, gamyba pagal užsakymą; sofos / stalai / kėdės – katalogo prekės (S5), be parametrinio konfigūratoriaus (KIVIK forma × audinys galėtų skaityti tas pačias KAT eilutes); nėra produktų nuotraukų ir tikrų 3D modelių (parametriniai „kitchen“, „wardrobe“).
+- **Produkto konfigūratorius (4)**: parametrai, variantai, taisyklės, kaina, gyva 3D peržiūra ir modulių eilė ranka veikia; peržiūra – statinis vaizdas (nesukama pele); stalčių, kampinių spintelių ir vidaus detalių kainų lape nėra; ENHET / VENTO dalies kainų nėra („Trūksta kainos“).
+- **Spintos (4)**: PAX stumdomų durų kainos lape nėra (rodoma „pagal užklausą“), vidaus detalės (skersinis, lentyna) ir kampinis PAX modulis – prielaidos; komplektų patikra ±5 % nesutampa (IKEA kaina su vidaus detalėmis).

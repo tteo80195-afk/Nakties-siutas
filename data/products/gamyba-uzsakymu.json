@@ -1,0 +1,17 @@
+{
+ "id": "gamyba-uzsakymu",
+ "name": "Virtuvė – gamyba pagal užsakymą",
+ "maker": "Lietuvos gamintojai",
+ "kind": "perMeter",
+ "rooms": ["kitchen", "living", "dining"],
+ "item": { "cat": "pf-uzsakymu", "grp": "Virtuvė", "model": "kitchen", "sym": "kitchen", "w": 300, "d": 62, "h": 225 },
+ "note": "Kaina = ilgis (m) × €/m × medžiagos koeficientas; lape – vienas šaltinis („Reikia patikrinti“), MDF koeficientas – TODO, todėl MDF variantas be kainos koeficiento.",
+ "params": {
+  "material": { "values": ["LMDP", "MDF"], "src": "PS-03.3" }
+ },
+ "prices": {
+  "perMeter": { "value": 700, "src": "PS-03.3", "name": "Virtuvės baldai pagal užsakymą (apatinės + viršutinės), LMDP" }
+ },
+ "missing": { "mdf": "Dažyto / frezuoto MDF priedas (koeficientas lape – TODO)" },
+ "status": "Reikia patikrinti"
+}

@@ -10,7 +10,10 @@
  "pbr": {
   "tex": "concrete",
   "set": null,
-  "realSize": null,
+  "realSize": [
+   2000,
+   2000
+  ],
   "fit": "real",
   "lod": {
    "preview": "1K",

@@ -414,3 +414,41 @@ Kainų pokalbis per ChatGPT rado T42–T75 (dar tikrinama, ar tikri). Pavojingia
 ### Artefakto versija 1797249735-1b80 (2026-12-14 12:02 UTC, commit 268dab9)
 - Paskelbta: V2 E0–E9 (core moduliai, viena kaina, vienas plotas, schema v2, takeoff 100 % core, perdangos/sijos/kolonos, keli stogai, medžiagos ir parinkiklis, aplinka B, fasadai C, interjeras A, normų 3 būsenos), sulieta šaka tikslumas (T47/T48/T50/T52/T54/T71).
 - Patikra prieš skelbiant: etalonas 29/29, programos įkėlimas be klaidų (29 šablonai), publikuojamos kopijos dūmų testas be klaidų. Visa check.sh nesuspėjo per 40 min. dėl apkrovos (load ~30, 12/16 GB); jos pirmoji pusė praėjo, kritę testai patikrinti atskirai: tab-fokusas ir radiniai-c ištaisyti, simuliacija ir radiniai-b atskirai žali, misija (vedlio žingsnis „Įspėjimai“) taisoma (N1), greitis-sablonas 4/5 ir t32 (Chromium „Target crashed“) – dėl apkrovos, kartojami. Likusi pusė bus paleista nuosekliai po šios versijos.
+
+### B/C peržiūros būsena (E3, 2026-12-14 12:40 UTC)
+
+Šaltinis – ARCHITEKTURA-v2 „Architektūros peržiūra“ (09:35–12:16 įrašai). Uždaryti anksčiau: A1, A2, B1–B8, B12. Šiame raunde E3 ištaisė B10, C4, C5, papildomai A3, ir regresijos testu patvirtino ankstesnių B / C radinių būseną (`tests/bc-perziura.js`, 13/13). Procesiniai radiniai (B9, B11, B13, C1, C3, C6) – koordinatoriaus darbo tvarka, kodo pakeitimo nereikia.
+
+| Radinys | Kas | Būsena | Commit | Testas |
+|---|---|---|---|---|
+| B (09:35) p.supports | sijos ir kolonos absoliučiomis koordinatėmis | uždaryta (S1, schema 2 laukas, validate tikrina kind) | V2-E5 | `bc-perziura.js`, `t34-tarpatramis.js` |
+| B (09:35) N.Core.money | viena valiutos funkcija dokumentams (€) ir žaidimui (T) | uždaryta (S2, core/format.js) | V2-E1 | `bc-perziura.js`, `t33-viena-kaina.js` |
+| B (09:35) T41 apvalinimas | apvalinama tik rodant; Σ rodomų ≤ eilučių sk. × 0,5 € | uždaryta | V2-E1 | `t33-viena-kaina.js`, `tikslumas-invariantai.js` (I-BALANSAS) |
+| B3 priedai – kiekių eilutės | etapas „extras“ | uždaryta 10:45 (S2) | V2-E1 | `t33-viena-kaina.js` |
+| B4 p.bearing → wallProps | vienas laikančios sienos šaltinis | uždaryta 10:45 (E3, S1) | 6bf5076 | `v2-schema.js` |
+| B5 golden raktai | room.id, N.Core.areas | uždaryta 10:45 | 5030d29 | `golden.js --check` |
+| B6 playwright, check.sh saugiklis | npm test iš švarios kopijos; golden-changes patikra | uždaryta 10:45 | 5030d29 | `check.sh` |
+| B7 priedai be UI būsenos | p.schedule, fiksuota numatytoji data | uždaryta 11:05 (S2); likutis – C5 | V2-E1 | `t33-viena-kaina.js` |
+| B8 aplinkos iškasa | APL-ZEM-01 vietoje PAM-04 | uždaryta 11:05 (S4) | V2-E8 | `golden.js` |
+| B1, B2 | susieti objektai be geom; pervadinimo nuorodos | uždaryta 11:05 (S4, E3) | V2-E8, V2-E3 | `v2-schema.js` |
+| B9 šakų suliejimo tvarka | kodas → abiejų golden-changes įrašai → --write | uždaryta (11:28 iš dalies, 12:16 susilieja be konfliktų) | 8a5eaf5 | `golden.js --check`, `etalonai.js` |
+| **B10** žinomi etalonų radiniai | known be savininko – naujas nukrypimas; € poveikis; riba; 10 didžiausių | **ištaisyta (E3, šis raundas)**: owner visiems 11 įrašų, `tests/etalonai/known-max.json` (10), ataskaitos viršuje 10 didžiausių pagal € | koordinatorius | `bc-perziura.js` (3 paleidimai su laikinais moduliais), `etalonai.js` 287 / 10 / 0 |
+| B11 takeoff.js savininkai | tikslumas taiso tik su įrašu TIKSLUMAS.md, S5 prieš keisdamas sulieja | procesas – koordinatorius | – | – |
+| B12 etalonų projektai naktis-cedreo šakoje | 6 projektai | uždaryta 11:55 | 2e24db2 | `etalonai.js` |
+| B13 publikavimas iš žalio commit'o | npm test EXIT 0 ant to paties commit'o, hash CEDREO.md | procesas – koordinatorius (žr. taisyklę žemiau) | – | – |
+| C (10:20) walls / assemblies index.html | įkeliami prieš model.js, sintaksė check.sh | uždaryta | 6bf5076 | `v2-schema.js` |
+| C (10:20) asm raktas | kodas ir dokumentas – asm | uždaryta (S13) | – | `v2-schema.js` |
+| C (10:20) N.Price → N.Core.Price | vienas vardas, senas – tas pats objektas | uždaryta (S2) | V2-E1 | `bc-perziura.js` |
+| C1, C3 tikslumas šaka | remiasi naktis-cedreo, app/ keičia tik su įrašu | procesas – laikomasi (TIKSLUMAS.md) | – | – |
+| C2 6 rankiniai projektai | l-istriza, du-aukstai-poslinkis, rusys, mansarda, l-virtuve, sklypas | uždaryta 11:05 | – | `etalonai.js` |
+| **C4** golden-changes laikas | commit'o laikas, ne „~“ | **ištaisyta (E3)**: 11:04 (663ccc1), 11:50 (e930319); taisyklė lentelės viršuje | koordinatorius | `bc-perziura.js` |
+| **C5** price-summary UI kelias | atidarytam projektui nebekviečiamas A.simModel / simOpts | **ištaisyta (E3)**: core/price-summary.js model() – tik p ir est | koordinatorius | `bc-perziura.js` (atidarytas = neatidarytas, p.schedule nekuriamas) |
+| C6 WIP commit'ai | etapo pabaigos commit'as be WIP su priėmimo rezultatais | procesas – koordinatorius | – | – |
+| **A3** (A lygis, papildomai) „Suma nuo E0“ | golden-changes.md viršuje 29 šablonų suvestinė: E0 (ff227dd / fda8512) → dabar, %, preliminarių kainų dalis, įspėjimas > 3 % | **ištaisyta (E3)**: `tools/golden-summary.js`, kviečia `tests/golden.js --write`; dabar +6,44 % (šablonai +1,88…+9,73 %), est dalis ~7,3 % | koordinatorius | `bc-perziura.js` (blokas = dabartiniai tests/golden) |
+
+Publikavimo taisyklė (B13): prieš `publish` – `npm test` EXIT 0 ant to paties commit'o; šiame faile įrašomi versijos numeris ir to commit'o hash; jei po publikavimo rastas A lygio radinys – perpublikuoti iš pirmo žalio commit'o.
+
+### Artefakto versija 1797253782-2c6f (2026-12-14 13:09 UTC, commit 534b53b)
+- Nauja: zonų navigacija (Planas · Vidus · Išorė · Aplinka · Sąmata · Statyba · Dokumentai) ir bendros žymos; virtuvės planuoklio taisyklės ir darbo trikampis plane; METOD/PAX/ENHET/VENTO šeimos, KIVIK/VIMLE konfigūratorius, kampinė PAX ir PAX vidus, sukama 3D peržiūra; sijų/kolonų įrankiai ir konstrukcijų schema; augalų augimas, filtrai, sodo objektų braižymas, aplinkos pirkinių sąrašas; fasadų taisyklės, zonų lapas, išorės konfigūratorius; lapo „Apdaila“ medžiagos, „Taikyti visiems“, dažų spalvos; antras tikslumas suliejimas.
+- Patikra prieš skelbiant: visos check.sh eilutės praėjo per dvi dalis (pirma pusė 11:00–11:40, antra – nuosekliai 12:05–12:30); visi kritę testai ištaisyti ir pakartoti atskirai (v2-bom, v2-perdangos, scenarijai-08-10 SCN-08 19/19 ir SCN-10 OK, misija, tab-fokusas, radiniai-c, virtuve-inzinerija 38/38), kiti kritimai – apkrovos (Chromium „Target crashed“) ir pakartojus žali. Paskutinis commit: etalonas 29/29, įkėlimas be klaidų, dūmų testas be klaidų.
+- Savininkui: ar „Dokumentai“ turi pakeisti „Statybą“, ar likti šalia (dabar abu).

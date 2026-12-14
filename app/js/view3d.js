@@ -51,6 +51,8 @@
   function tileKey(mat) { const d = tileDims(mat); return (d ? (d[0] === d[1] ? String(d[0]) : d[0] + 'x' + d[1]) : String(mat.tile || '')) + (matHook('keyExtra', mat) || ''); }
   /** E7 kabliukas: N.Core.materials.<fn>(N.MAT objektas) – medžiagos raštas / mastelis / rinkinys; be medžiagų modulio – undefined (senas elgesys). */
   function matHook(fn, mat) { const M = N.Core && N.Core.materials; return M && M[fn] && mat ? M[fn](mat) : undefined; }
+  /** Procedūrinės tekstūros pakartojimas m iš medžiagos įrašo (E7, pbr.realSize be skenuoto rinkinio) arba def. */
+  function procWorld(mat, def) { const mm = matHook('procWorldMM', mat); return mm ? mm / 1000 : def; }
   /** Lentos / dailylentės plotis mm iš medžiagos rašto (E7) arba 0. */
   function boardMM(mat) { return matHook('boardMM', mat) || 0; }
   /** Plytelių skaičius tekstūroje [u, v]: n išilgai trumpesnės kraštinės, pasaulio dydis apytiksliai kvadratas. */
@@ -325,7 +327,7 @@
   function getTexture(mat) {
     const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + '|' + (mat.group === 'wall' ? mat.id : '');
     if (TEX_CACHE.has(key)) return TEX_CACHE.get(key);
-    const pb = typeof pbrSet === 'function' && !(mat.group === 'wall' && mat.tex === 'panel') ? pbrSet(mat) : null; // a-pbr.js
+    const pb = typeof pbrSet === 'function' && !(mat.group === 'wall' && mat.tex === 'panel' && !matHook('scanOf', mat)) ? pbrSet(mat) : null; // a-pbr.js; tapetai – tik su skenuotu rinkiniu (E7)
     if (pb) { TEX_CACHE.set(key, pb.map); return pb.map; }
     const S = mat.tex === 'grass' || mat.tex === 'gravel' || mat.tex === 'carpet' ? 512 : 512;
     const c = makeCanvas(S);
@@ -818,15 +820,28 @@
       }
       case 'brick': return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
-      case 'plaster': return { gen: 'plaster', world: 1.0, S: 512, depth: 0.7, rough: 0.92 };
-      case 'concrete': return { gen: 'plaster', world: 2.0, S: 512, depth: 0.8, rough: 0.82, concrete: true };
+      // E7: procedūrinės tekstūros pakartojimas iš medžiagos įrašo (pbr.realSize, kai skenuoto rinkinio nėra), kitaip numatytasis
+      case 'plaster': return { gen: 'plaster', world: procWorld(mat, 1.0), S: 512, depth: 0.7, rough: 0.92 };
+      case 'concrete': return { gen: 'plaster', world: procWorld(mat, 2.0), S: 512, depth: 0.8, rough: 0.82, concrete: true };
+      case 'carpet': return { gen: 'plaster', world: procWorld(mat, 0.5), S: 512, depth: 0.35, rough: 0.98 }; // E7: kilimas – smulkus pūkas (anksčiau be PBR)
+      case 'stone': case 'panel': {
+        // E7: skalūnas, fibrocemento plokštės – plytelių generatorius su tikru rašto dydžiu ir siūle (tik medžiagoms su raštu; kitaip be PBR)
+        const P = matHook('patternOf', mat);
+        if (P && (P.type === 'tiles' || P.type === 'panels') && P.w && P.h) {
+          const td = [P.w / 10, P.h / 10], g = tileGrid(td, P.type === 'panels' ? 1 : 4);
+          return { gen: 'tiles', world: (g[0] * td[0]) / 100, worldV: (g[1] * td[1]) / 100, S: 512, depth: t === 'stone' ? 2.5 : 1.2, rough: t === 'stone' ? 0.8 : 0.7, n: g, groutMM: P.joint != null ? P.joint : 3, tileMM: [P.w, P.h] };
+        }
+        // tapetai su skenuotu rinkiniu (Wallpaper001A): procedūrinis pagrindas, kol skenuotas neįkeltas
+        if (t === 'panel' && matHook('scanOf', mat)) return { gen: 'plaster', world: 1.0, S: 512, depth: 0.4, rough: 0.9 };
+        return null;
+      }
       case 'sidingH': return { gen: 'siding', world: boardMM(mat) ? (8 * boardMM(mat)) / 1000 : 1.2, S: 512, depth: 6, rough: 0.72 };
       case 'sidingV': return { gen: 'siding', world: boardMM(mat) ? (8 * boardMM(mat)) / 1000 : 1.2, S: 512, depth: 6, rough: 0.72, vertical: true };
       case 'rooftile': return { gen: 'rooftile', world: 1.2, S: 512, depth: 14, rough: 0.62 };
-      case 'seam': return { gen: 'seam', world: 1.0, S: 512, depth: 9, rough: 0.38 };
+      case 'seam': { const P = matHook('patternOf', mat); return { gen: 'seam', world: P && P.type === 'seam' && P.w ? (2 * P.w) / 1000 : 1.0, S: 512, depth: 9, rough: 0.38 }; } // 2 falcai tekstūroje
       case 'grass': return { gen: 'grass', world: 3.0, S: 1024, depth: 3, rough: 0.96 };
       case 'paving': return { gen: 'paving', world: 1.0, S: 512, depth: 5, rough: 0.86 };
-      case 'gravel': return { gen: 'gravel', world: 1.0, S: 512, depth: 9, rough: 0.95 };
+      case 'gravel': return { gen: 'gravel', world: procWorld(mat, 1.0), S: 512, depth: 9, rough: 0.95 };
       default: return null;
     }
   }
@@ -4865,6 +4880,64 @@ vec3 NamasAgX( vec3 color ) {
       g.traverse((m) => { if (m.isMesh && m.geometry && !shared.has(m.geometry)) m.geometry.dispose(); });
       return url;
     } catch (e) { console.warn('itemPreview', e); return null; }
+  };
+
+  /** Modulis A: konfigūratoriaus gyva 3D peržiūra, sukama pele (orbit). Vienas bendras WebGL kontekstas visam skydeliui:
+      mount(host, it) – parodo daiktą (ankstesnio geometrija atlaisvinama), close() – atlaisvina viską (renderer.dispose, kontekstas).
+      Piešiama tik pasikeitus vaizdui (be nuolatinio ciklo). state() – testams (geometrijų skaičius, ar aktyvus). */
+  const VW = { R: null, S: null, C: null, G: null, host: null, yaw: 0.65, pitch: 0.32, dist: 1, drag: null };
+  const vwDispose = (g) => { const shared = new Set(GEO.values()); g.traverse((m) => { if (m.isMesh && m.geometry && !shared.has(m.geometry)) m.geometry.dispose(); }); };
+  function vwRender() {
+    if (!VW.R || !VW.G) return;
+    const bb = new T.Box3().setFromObject(VW.G);
+    const ctr = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
+    const R = Math.max(sz.x, sz.y, sz.z, 0.1) * 1.9 * VW.dist;
+    VW.C.position.set(ctr.x + R * Math.sin(VW.yaw) * Math.cos(VW.pitch), ctr.y + R * Math.sin(VW.pitch), ctr.z + R * Math.cos(VW.yaw) * Math.cos(VW.pitch));
+    VW.C.lookAt(ctr);
+    VW.R.render(VW.S, VW.C);
+  }
+  N.itemViewer = {
+    mount(host, it, px = 260) {
+      const def = it && N.ITEMS[it.cat];
+      if (!host || !def || def.stairs) return false;
+      try {
+        if (!VW.R) {
+          const cv = document.createElement('canvas');
+          cv.className = 'ma-viewer-cv';
+          cv.style.cssText = 'display:block;width:100%;cursor:grab;touch-action:none;border-radius:8px';
+          VW.R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+          VW.R.setPixelRatio(1);
+          pbrHookRenderer(VW.R);
+          VW.S = new T.Scene();
+          VW.S.add(new T.HemisphereLight(0xffffff, 0x8a8478, 1.15));
+          const dl = new T.DirectionalLight(0xffffff, 1.3); dl.position.set(3, 6, 4); VW.S.add(dl);
+          VW.C = new T.PerspectiveCamera(30, 1 / 0.7, 0.01, 200);
+          cv.addEventListener('pointerdown', (e) => { VW.drag = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (er) {} cv.style.cursor = 'grabbing'; });
+          cv.addEventListener('pointermove', (e) => { if (!VW.drag) return; N.itemViewer.rotate(e.clientX - VW.drag[0], e.clientY - VW.drag[1]); VW.drag = [e.clientX, e.clientY]; });
+          const up = () => { VW.drag = null; cv.style.cursor = 'grab'; };
+          cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+          cv.addEventListener('wheel', (e) => { e.preventDefault(); VW.dist = Math.max(0.5, Math.min(2.5, VW.dist * (e.deltaY > 0 ? 1.1 : 0.9))); vwRender(); }, { passive: false });
+        }
+        if (VW.G) { VW.S.remove(VW.G); vwDispose(VW.G); VW.G = null; }
+        const col = it.color || (def.colors && def.colors[0][0]) || '#cccccc';
+        const dm = N.itemDims(it);
+        const g = new T.Group();
+        (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(g, M(dm.w), M(dm.d), M(dm.h), col, def, it);
+        VW.S.add(g); VW.G = g;
+        VW.R.setSize(px, Math.round(px * 0.7), false);
+        if (VW.R.domElement.parentNode !== host) host.appendChild(VW.R.domElement);
+        VW.host = host;
+        vwRender();
+        return true;
+      } catch (e) { console.warn('itemViewer', e); return false; }
+    },
+    rotate(dx, dy) { VW.yaw -= dx * 0.01; VW.pitch = Math.max(-0.05, Math.min(1.35, VW.pitch + dy * 0.01)); vwRender(); },
+    close() {
+      if (VW.G) { VW.S.remove(VW.G); vwDispose(VW.G); VW.G = null; }
+      if (VW.R) { const cv = VW.R.domElement; VW.R.dispose(); if (VW.R.forceContextLoss) VW.R.forceContextLoss(); if (cv.parentNode) cv.parentNode.removeChild(cv); VW.R = null; VW.S = null; VW.C = null; }
+      VW.host = null;
+    },
+    state: () => ({ active: !!VW.R, hasItem: !!VW.G, yaw: VW.yaw, pitch: VW.pitch, geometries: VW.R ? VW.R.info.memory.geometries : 0 }),
   };
 
   /** Durys stogo išėjimo paviljone. */
@@ -9821,6 +9894,25 @@ vec3 NamasAgX( vec3 color ) {
         n++;
       });
     }
+    // sezonas ir v1 augalams (d-furn.js modeliai): lapų medžiagos – sezono spalva, žiemą lapuočių lapai paslepiami (tik augalų dalys)
+    if (ctx.pick) {
+      const idx = view._instIdx;
+      const plantObjs = S.objects(p).filter((o) => o.linked && o.kind === 'plant' && o.item);
+      const decid = new Set(), ever = new Set();
+      const partsOf = (id) => { const out = []; const ims = idx && idx.get(id); if (ims && ims.length) ims.forEach(([im]) => out.push(im)); const grp = ctx.pick.get(id); if (grp && !(ims && ims.length)) grp.traverse((m) => { if (m.isMesh) out.push(m); }); return out; };
+      const byItem = plantObjs.map((o) => { const dec = !!(S.plantSpec(o).species || {}).deciduous; const parts = partsOf(o.item.id).filter((m) => m.material && !Array.isArray(m.material) && (m.material.userData.leaf != null ? m.material.userData.leaf : LEAF(m.material))); parts.forEach((m) => (dec ? decid : ever).add(m.material)); return { dec, parts }; });
+      byItem.forEach(({ dec, parts }) => parts.forEach((m) => {
+        const mt = m.material;
+        if (mt.userData.leaf == null) mt.userData.leaf = true;
+        if (mt.userData.baseColor == null && mt.color) mt.userData.baseColor = mt.color.getHex();
+        const sc = SEASON[season];
+        if (mt.color && decid.has(mt) && !ever.has(mt)) mt.color.setHex(sc != null ? sc : mt.userData.baseColor); // bendra su spygliuočiais medžiaga – nespalvinama
+        if (m.userData.seasonHidden == null) m.userData.seasonHidden = false;
+        const hide = season === 'winter' && dec;
+        if (hide !== m.userData.seasonHidden) { m.visible = !hide; m.userData.seasonHidden = hide; }
+      }));
+      view._seasonLinked = byItem.reduce((t, x) => t + x.parts.length, 0);
+    }
     view.dirty = true;
     view.siteTimeMs = performance.now() - t0;
     return n;
@@ -9852,7 +9944,7 @@ vec3 NamasAgX( vec3 color ) {
     const r = _rebuild.apply(this, a);
     try {
       const n = buildSiteObjects(this);
-      if (n || N.Core.site.yearOf(this.p) != null) setTime(this);
+      if (n || N.Core.site.yearOf(this.p) != null || N.Core.site.seasonOf(this.p) !== 'summer') setTime(this);
       if (n) this._updateVisibility();
       this.dirty = true;
     } catch (e) { console.error('3D aplinka', e); }

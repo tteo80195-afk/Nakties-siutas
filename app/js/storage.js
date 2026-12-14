@@ -72,8 +72,9 @@
       return l ? { updated: l.updated || 0, json: JSON.stringify(l) } : null;
     },
     async save(p) {
-      mig(p); // išsaugoma su schema: 2
-      const { _rev, ...clean } = p;
+      // išsaugoma su schema: 2 – migruojama KOPIJA: atidarytas projektas už istorijos ribų nekeičiamas (kitaip kitas commit()
+      // įrašytų papildomą atšaukimo žingsnį, pvz. S4 site.objects susietą įrašą naujai lauko zonai – SCN-10)
+      const { _rev, ...clean } = mig(JSON.parse(JSON.stringify(p)));
       const known = this._base[p.id];
       if (known != null) {
         const th = await this._theirs(p.id);
@@ -123,8 +124,7 @@
       return (LS.get('nk-v-' + pid) || []).slice().sort((a, b) => b.at - a.at);
     },
     async saveVersion(p, label, auto) {
-      mig(p);
-      const { _rev, ...clean } = p;
+      const { _rev, ...clean } = mig(JSON.parse(JSON.stringify(p))); // kopija – kaip save()
       const at = Date.now();
       const v = { id: p.id + '__v' + at, label: label || '', auto: !!auto, at, area: Math.round((N.estimate ? N.estimate(p).net : 0) * 10) / 10, json: JSON.stringify(clean) };
       this._lastV = this._lastV || {};

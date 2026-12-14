@@ -1,0 +1,21 @@
+{
+ "id": "vietine-vento",
+ "name": "Virtuvė – vietinė rinka (Halmar VENTO)",
+ "maker": "Halmar VENTO",
+ "kind": "run",
+ "rooms": ["kitchen", "living", "dining"],
+ "item": { "cat": "pf-vento", "grp": "Virtuvė", "model": "kitchen", "sym": "kitchen", "w": 240, "d": 54, "h": 214 },
+ "note": "Apatinės spintelės – su fasadu (PS-03.1); pakabinamų spintelių kainų lape nėra (PS-03.2 – tik matmenys).",
+ "params": {
+  "baseWidths": { "values": [15, 20, 30, 40, 60], "src": "PS-03.1" },
+  "baseDepth": { "value": 52, "src": "PS-03.1" },
+  "baseHeight": { "value": 82, "src": "PS-03.1" },
+  "wallWidths": { "values": [30, 50, 60, 80], "src": "PS-03.2" },
+  "wallHeight": { "value": 72, "src": "PS-03.2" }
+ },
+ "prices": {
+  "base": { "15": 24.78, "20": 26.33, "30": 44.92, "40": 51.11, "60": 68.15, "src": "PS-03.1", "name": "VENTO apatinė spintelė D-{w} su fasadu" }
+ },
+ "missing": { "wall": "VENTO pakabinama spintelė (lape kainos nėra)" },
+ "worktop": "VIR-02"
+}

@@ -221,6 +221,26 @@
     });
   };
 
+  /** Vienos bazinės eilutės medžiagos: [{name, unit, qty, rule, pipe}] – kiekis = eilutės (takeoff) kiekis × sąnaudos × daugiklis, išskyrus receptus:
+      'strip' – PAM-01 betonas iš pamatų modelio (TK-106, N.Terrain.foundation: tas pats skerspjūvis kaip pjūviuose; bazė – ta pati takeoff eilutė);
+      'ufh-off' – PAM-02 grindinio šildymo vamzdis, kai šildoma ne grindimis (T54) – praleidžiamas. Naudoja N.BOM ir tests/v2-bom.js. */
+  function lineMats(p, l, ufh) {
+    const rec = recOf(l);
+    if (!rec) return [];
+    const out = [];
+    rec.forEach(([name, unit, per]) => {
+      const pipe = l.id === 'PAM-02' && name === UFH_PIPE;
+      if (pipe && !ufh) return;
+      const fc = l.id === 'PAM-01' && name === STRIP_CONC ? stripConcrete(p, l) : l.tag === 'mono' ? monoSlab(p, l, name) : null; // TK-703: monolitinė plokštė iš D.slabs
+      out.push({ name, unit, qty: fc != null ? fc : per * l.qty * scaleOf(l), norm: per * l.qty * scaleOf(l), rule: fc != null ? (l.tag === 'mono' ? 'mono' : 'strip') : null, pipe });
+    });
+    return out;
+  }
+  N.BOM_LINE_MATS = (p, l) => {
+    const U = Object.assign({ heat: 'INZ-02' }, (p && p.utilities) || {});
+    return lineMats(p, l, !((N.HEATING || {})[U.heat] || {}).noFloor && U.emit !== 'rad');
+  };
+
   /** Medžiagų žiniaraštis: [{group, name, unit, qty, raw, pack, packs, from}] – kiekiai tik iš N.BOM_LINES (takeoff), × sąnaudos, pakuotės – ⌈kiekis ÷ pakuotė⌉. */
   N.BOM = (p, est) => {
     est = est || N.estimate(p);
@@ -240,13 +260,10 @@
         }
         return;
       }
-      rec.forEach(([name, unit, per]) => {
-        const pipe = l.id === 'PAM-02' && name === UFH_PIPE;
-        if (pipe && !ufh) return;
+      lineMats(p, l, ufh).forEach(({ name, unit, qty, pipe }) => {
         const k = name + '|' + unit;
         const cur = out.get(k) || { group: groupOf(pipe ? 'mep' : l.stage), name, unit, qty: 0, pack: N.Packs.of(name, unit), from: new Set() };
-        const fc = l.id === 'PAM-01' && name === STRIP_CONC ? stripConcrete(p, l) : l.tag === 'mono' ? monoSlab(p, l, name) : null;
-        cur.qty += fc != null ? fc : per * l.qty * scaleOf(l); cur.from.add(l.id); out.set(k, cur);
+        cur.qty += qty; cur.from.add(l.id); out.set(k, cur);
       });
     });
     const arr = [...out.values()].filter((x) => x.qty > 1e-6).map((x) => {

@@ -10,7 +10,10 @@
  "pbr": {
   "tex": "plaster",
   "set": null,
-  "realSize": null,
+  "realSize": [
+   1000,
+   1000
+  ],
   "fit": "real",
   "lod": {
    "preview": "1K",

@@ -178,6 +178,25 @@
         n++;
       });
     }
+    // sezonas ir v1 augalams (d-furn.js modeliai): lapų medžiagos – sezono spalva, žiemą lapuočių lapai paslepiami (tik augalų dalys)
+    if (ctx.pick) {
+      const idx = view._instIdx;
+      const plantObjs = S.objects(p).filter((o) => o.linked && o.kind === 'plant' && o.item);
+      const decid = new Set(), ever = new Set();
+      const partsOf = (id) => { const out = []; const ims = idx && idx.get(id); if (ims && ims.length) ims.forEach(([im]) => out.push(im)); const grp = ctx.pick.get(id); if (grp && !(ims && ims.length)) grp.traverse((m) => { if (m.isMesh) out.push(m); }); return out; };
+      const byItem = plantObjs.map((o) => { const dec = !!(S.plantSpec(o).species || {}).deciduous; const parts = partsOf(o.item.id).filter((m) => m.material && !Array.isArray(m.material) && (m.material.userData.leaf != null ? m.material.userData.leaf : LEAF(m.material))); parts.forEach((m) => (dec ? decid : ever).add(m.material)); return { dec, parts }; });
+      byItem.forEach(({ dec, parts }) => parts.forEach((m) => {
+        const mt = m.material;
+        if (mt.userData.leaf == null) mt.userData.leaf = true;
+        if (mt.userData.baseColor == null && mt.color) mt.userData.baseColor = mt.color.getHex();
+        const sc = SEASON[season];
+        if (mt.color && decid.has(mt) && !ever.has(mt)) mt.color.setHex(sc != null ? sc : mt.userData.baseColor); // bendra su spygliuočiais medžiaga – nespalvinama
+        if (m.userData.seasonHidden == null) m.userData.seasonHidden = false;
+        const hide = season === 'winter' && dec;
+        if (hide !== m.userData.seasonHidden) { m.visible = !hide; m.userData.seasonHidden = hide; }
+      }));
+      view._seasonLinked = byItem.reduce((t, x) => t + x.parts.length, 0);
+    }
     view.dirty = true;
     view.siteTimeMs = performance.now() - t0;
     return n;
@@ -209,7 +228,7 @@
     const r = _rebuild.apply(this, a);
     try {
       const n = buildSiteObjects(this);
-      if (n || N.Core.site.yearOf(this.p) != null) setTime(this);
+      if (n || N.Core.site.yearOf(this.p) != null || N.Core.site.seasonOf(this.p) !== 'summer') setTime(this);
       if (n) this._updateVisibility();
       this.dirty = true;
     } catch (e) { console.error('3D aplinka', e); }

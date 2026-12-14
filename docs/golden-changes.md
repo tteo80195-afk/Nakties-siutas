@@ -1,6 +1,50 @@
 # Tyčiniai auksinių vaizdų pokyčiai (V2)
 
+<!-- SUMA-NUO-E0:pradžia -->
+## Suma nuo E0 (bazė – paskelbta versija ff227dd, jos auksiniai vaizdai fda8512 → dabartiniai tests/golden/*.json)
+
+Sugeneruota 2026-12-14 12:30 UTC komanda `node tools/golden-summary.js` (ją kviečia ir `node tests/golden.js --write`); ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
+
+Visų 29 šablonų sumų suma: 6 924 411 → 7 370 211 € (**+6,44 %**; šablonų pokytis +1,88 % … +9,73 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+
+| Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
+|---|---:|---:|---:|---:|
+| atriumas-170 | 257 501 | 275 544 | +7,01 % | 6,9 % |
+| barn-15 | 248 894 | 256 483 | +3,05 % | 7,2 % |
+| barn-90 | 195 642 | 202 838 | +3,68 % | 5,9 % |
+| cabin-40 | 122 224 | 129 573 | +6,01 % | 5,8 % |
+| drugelis-110 | 206 824 | 215 227 | +4,06 % | 5,9 % |
+| dviaukstis-180 | 292 600 | 316 525 | +8,18 % | 8,9 % |
+| dviaukstis-terasa | 249 009 | 264 310 | +6,14 % | 6,7 % |
+| dvibutis | 327 747 | 353 993 | +8,01 % | 9,5 % |
+| erdvus-120 | 218 822 | 233 173 | +6,56 % | 7,6 % |
+| jaukus-80 | 158 862 | 167 621 | +5,51 % | 6,3 % |
+| keturslaitis-140 | 241 578 | 264 244 | +9,38 % | 7,9 % |
+| klasika-mansarda | 248 898 | 256 488 | +3,05 % | 7,4 % |
+| kompaktiskas-110 | 187 515 | 195 580 | +4,30 % | 6,1 % |
+| kubas-160 | 279 994 | 289 770 | +3,49 % | 5,7 % |
+| l-150 | 245 908 | 266 953 | +8,56 % | 8,4 % |
+| mansarda-130 | 243 807 | 248 383 | +1,88 % | 7,8 % |
+| miesto-3 | 252 416 | 270 065 | +6,99 % | 6,7 % |
+| mini-barn-60 | 151 209 | 161 089 | +6,53 % | 5,4 % |
+| pusantro-160 | 276 411 | 285 097 | +3,14 % | 8,5 % |
+| seimos-100 | 180 689 | 192 236 | +6,39 % | 6,7 % |
+| skandinaviskas-120 | 225 792 | 247 771 | +9,73 % | 7,6 % |
+| sodyba-pirtis | 214 193 | 233 508 | +9,02 % | 7,1 % |
+| su-garazu-120 | 193 824 | 207 594 | +7,10 % | 7,1 % |
+| su-garazu-180 | 306 709 | 334 818 | +9,16 % | 9,5 % |
+| su-kabinetu-garazu | 328 477 | 354 946 | +8,06 % | 9,3 % |
+| su-rusiu | 305 044 | 324 848 | +6,49 % | 8,0 % |
+| vienslaitis-100 | 185 833 | 198 610 | +6,88 % | 6,6 % |
+| vila-220 | 388 237 | 416 145 | +7,19 % | 8,3 % |
+| zalias-130 | 189 753 | 206 782 | +8,97 % | 6,0 % |
+
+Atskirų pokyčių priežastys – lentelėje žemiau.
+<!-- SUMA-NUO-E0:pabaiga -->
+
 Auksiniai vaizdai (`tests/golden/*.json`) įrašyti iš paskelbtos versijos 1797234659-3031 (commit ff227dd). Kiekvienas tyčinis sąmatos, kiekio ar ploto pokytis įrašomas čia ir po to `node tests/golden.js --write`.
+
+Laikas stulpelyje „Data“ – commit'o laikas UTC (su hash), ne apytikslis („~“) – architekto peržiūra C4; tikrina `tests/bc-perziura.js`.
 
 | Data | Etapas | Šablonas | Kas | Buvo | Tapo | Priežastis |
 |---|---|---|---|---|---|---|
@@ -226,9 +270,10 @@ Auksiniai vaizdai (`tests/golden/*.json`) įrašyti iš paskelbtos versijos 1797
 | 2026-12-14 | Modulis C (MC) | su-kabinetu-garazu | fasado zonos, palangės, lietvamzdžiai | LAN-08 16,9 m; STD-23 — | LAN-08 18,5 m (16 langai × +0,1 m); STD-23 6 vnt | R-WIN-SILL: išorinė palangė = angos plotis + 2 × 5 cm; R-GUT-DOWNPIPE: lietvamzdžių išvadai ⌈latako ruožo ilgis ÷ 10 m⌉ (STD-23, src est). Suma +342 € |
 | 2026-12-14 | Modulis C (MC) | mini-barn-60 | fasado zonos, palangės, lietvamzdžiai | LAN-08 7 m; STD-23 — | LAN-08 7,6 m (6 langai × +0,1 m); STD-23 4 vnt | R-WIN-SILL: išorinė palangė = angos plotis + 2 × 5 cm; R-GUT-DOWNPIPE: lietvamzdžių išvadai ⌈latako ruožo ilgis ÷ 10 m⌉ (STD-23, src est). Suma +208 € |
 | 2026-12-14 | Modulis C (MC) | pusantro-160 | fasado zonos, palangės, lietvamzdžiai | LAN-08 4,9 m; STD-23 — | LAN-08 5,4 m (5 langai × +0,1 m); STD-23 4 vnt | R-WIN-SILL: išorinė palangė = angos plotis + 2 × 5 cm; R-GUT-DOWNPIPE: lietvamzdžių išvadai ⌈latako ruožo ilgis ÷ 10 m⌉ (STD-23, src est). Suma +205 € |
-| 2026-12-14 ~11:30 | visi 29 | **Etalonas perrašytas iš dabartinės versijos (A1).** Senasis (ff227dd) neturėjo šių jau aprašytų grupių: grafiko priedai „extras“ (S2, GRF-*), lapo „Aplinka“ eilutės APL-* ir APL-ZEM-01 (S4, E8), perdangų eilutės PER-01/02 (S1, V2-E5), fasadų eilutės, LAN-08, STD-23, PAM-09 (MC, modulis C), S5 kiekių dubliavimo pataisos. Kiekių keitimai buvo sustabdyti; po --write: 29/29. | koordinatorius |
-| 2026-12-14 ~11:50 | visi 29 | **Sulieta šaka tikslumas.** Pasikeitė tik T48 (PER-01: iš perdangos atimama laiptų anga, 24 shell + 2 found eilutės) ir T71 (SAP-01: tinkuojamos tik mūrinės sienos, 29 šablonai) – abu aprašyti aukščiau TIKSLUMAS S6 eilutėmis. Etalonas perrašytas po suliejimo: 29/29. | koordinatorius |
+| 2026-12-14 11:04 (663ccc1) | visi 29 | **Etalonas perrašytas iš dabartinės versijos (A1).** Senasis (ff227dd) neturėjo šių jau aprašytų grupių: grafiko priedai „extras“ (S2, GRF-*), lapo „Aplinka“ eilutės APL-* ir APL-ZEM-01 (S4, E8), perdangų eilutės PER-01/02 (S1, V2-E5), fasadų eilutės, LAN-08, STD-23, PAM-09 (MC, modulis C), S5 kiekių dubliavimo pataisos. Kiekių keitimai buvo sustabdyti; po --write: 29/29. | koordinatorius |
+| 2026-12-14 11:50 (e930319) | visi 29 | **Sulieta šaka tikslumas.** Pasikeitė tik T48 (PER-01: iš perdangos atimama laiptų anga, 24 shell + 2 found eilutės) ir T71 (SAP-01: tinkuojamos tik mūrinės sienos, 29 šablonai) – abu aprašyti aukščiau TIKSLUMAS S6 eilutėmis. Etalonas perrašytas po suliejimo: 29/29. | koordinatorius |
 | 2026-12-14 | E4 (S3) greitis | visi 29 | `N.topLevel` be masyvų, `atticTree` bazinis tinklelis vieną kartą, `luxRoomFix` tik savai patalpai ir ribojimas, `N.fmtN` su atsimenamu `Intl.NumberFormat`; core/areas.js stogo terasa – `N.RoofGeo.exposed` (E3) | – | – | Be pokyčio: `golden.js --check` 29/29; `Eng.generate`, `Eng.lux` ir visų sąmatos eilučių su pagrindimais md5 – identiški prieš ir po |
+| 2026-12-14 | V2-E5 (S1) | visi 29 (šablonuose kolonų nėra) | KOL-01 kolona / KOL-02 padinis pamatas | KOL-01 640 € su padiniu pamatu kiekvienai kolonai | KOL-01 410 € kiekvienai kolonai + KOL-02 230 € tik po apatine kolona | V2-E5: sukrauta kolona (virš kitos kolonos) pamato neturi; apatinei kolonai suma nepakito (640 €). Šablonų auksiniai vaizdai nepasikeitė (golden --check 29/29, --write nereikia); keičiasi tik projektai ir generatoriaus variantai su kolonomis |
 | 2026-12-14 | TK-260 (TIKSLUMAS) | seimos-100 | Likusio sklypo veja (AUG-05), m² / etapas „aplinka“ | 845 m² / 13 777,11 € | 835 m² / 13 742,11 € | Veja = sklypas − užstatymo plotas (išorinis sienų kontūras), ne plotas iki sienų ašių; suma −35,90 € (−0,019 %) |
 | 2026-12-14 | TK-260 (TIKSLUMAS) | vila-220 | Likusio sklypo veja (AUG-05), m² / etapas „aplinka“ | 1 235 m² / 41 290,82 € | 1 221 m² / 41 241,82 € | Ta pati priežastis; suma −51,00 € (−0,012 %) |
 | 2026-12-14 | TK-260 (TIKSLUMAS) | visi 29 | Likusio sklypo veja (AUG-05) ir etapas „aplinka“ (kartu su nuo jo priklausančiu „papildomi“ etapu) | – | veja −7…−16 m² (sienų kontūro ir ašių plotų skirtumas), suma −0,011…−0,021 % (−25,08…−57,55 €) | Ta pati priežastis; kiti etapai ir eilutės nepakito (palyginta sąmata prieš ir po tame pačiame kode) |

@@ -497,8 +497,208 @@
       ? `drugelio stogas: vanduo išleidžiamas slėnio galuose – ${g.pipes} lietvamzdžiai`
       : `R-GUT-DOWNPIPE: ${g.runs.length} latakų ruožai, karnizų ilgis ${nf(g.eave, 1)} m; kiekvienam ruožui ⌈ilgis ÷ ${PIPE_MAX} m⌉ lietvamzdžių = ${g.pipes} vnt.${g.legacy ? ' (senasis stogo tipas – karnizai pagal stogo stačiakampius, apytiksliai)' : ''}`;
     const b = { f, el: [{ k: 'roof' }] };
-    return [{ stage: 'roof', code: 'STD-23', qty: g.pipes, unit: 'vnt', basis: b, el: b.el, name: t('Lietvamzdžių išvadai (alkūnės, trapas su smėlio gaudykle, prijungimas)'), opts: { b, name: t('Lietvamzdžių išvadai (alkūnės, trapas su smėlio gaudykle, prijungimas)') } }];
+    const out = [{ stage: 'roof', code: 'STD-23', qty: g.pipes, unit: 'vnt', basis: b, el: b.el, name: t('Lietvamzdžių išvadai (alkūnės, trapas su smėlio gaudykle, prijungimas)'), opts: { b, name: t('Lietvamzdžių išvadai (alkūnės, trapas su smėlio gaudykle, prijungimas)') } }];
+    // R-ROOF-SNOW: sniego užtvarai virš įėjimų (tik kai pasirinkta – p.exterior.snowGuards)
+    const sg = snowGuards(p);
+    if (sg.on && sg.len > 0.05) { const b2 = { f: `R-ROOF-SNOW: stogo kraštas virš ${sg.list.length} įėjimų / įvažiavimų, po angos plotį + 2 × 1 m = ${nf(sg.len, 1)} m`, el: [{ k: 'roof' }] }; out.push({ stage: 'roof', code: 'STD-25', qty: +sg.len.toFixed(1), unit: 'm', basis: b2, el: b2.el, name: t('Sniego užtvarai virš įėjimų'), opts: { b: b2, name: t('Sniego užtvarai virš įėjimų') } }); }
+    return out;
   }
+
+  /* ---------- R-ROOF-SNOW: įėjimai po šlaitinio stogo karnizu ---------- */
+  function snowGuards(p) {
+    return cached(p, 'snow', () => {
+      const res = { on: !!(p.exterior && p.exterior.snowGuards), list: [], len: 0 };
+      const ground = N.groundLevels(p);
+      if (!ground.length || !N.RoofGeo) return res;
+      const G = N.G, g0 = ground[0], g = N.levelGeom(p, g0);
+      const eaves = [];
+      N.RoofGeo.model(p).roofs.forEach((r) => { if (r.pitched && r.lines) (r.lines.eave || []).forEach((L) => eaves.push(L)); });
+      if (!eaves.length) return res;
+      const t = (p.settings && p.settings.extWall) || 40;
+      g.openings.forEach((x) => {
+        const o = x.o, dt = N.DOOR_TYPES[o.type] || {};
+        if (o.kind !== 'door' || !dt.ext || !x.wall || !x.wall.ext) return;
+        const w = x.wall, Lw = G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
+        const c = [w.a[0] + u[0] * (x.along || 0), w.a[1] + u[1] * (x.along || 0)];
+        const on = outward(p, g0, w);
+        // karnizas virš durų: lygiagretus sienai, plane – už sienos per ≤ 1,5 m, aukščiau durų viršaus
+        const top = (N.levelZ ? N.levelZ(p, g0) : 0) + (o.sill || 0) + o.h;
+        const hit = eaves.find((L) => {
+          const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]) || 1;
+          if (Math.abs((d[0] * u[1] - d[1] * u[0]) / l) > 0.05) return false; // ne lygiagretus
+          const pr = G.proj([L.a[0], L.a[1]], [L.b[0], L.b[1]], c);
+          const side = (pr.x != null ? 0 : 0);
+          void side;
+          const q = [L.a[0] + d[0] * pr.t, L.a[1] + d[1] * pr.t];
+          const off = (q[0] - c[0]) * on[0] + (q[1] - c[1]) * on[1];
+          return pr.t > 0 && pr.t < 1 && off > t / 2 - 5 && off < t / 2 + 150 && Math.min(L.a[2], L.b[2]) > top;
+        });
+        const len = (o.w + 200) / 100;
+        res.list.push({ door: o.id, kind: dt.style === 'garage' ? 'garage' : 'door', name: (dt.style === 'garage' ? t_('Garažo vartai') : t_('Lauko durys')) + ' ' + o.w + '×' + o.h, eave: !!hit, guard: !!hit && res.on, len });
+        if (hit && res.on) res.len += len;
+      });
+      return res;
+    });
+  }
+  const t_ = (s) => t(s);
+
+  /* ---------- R-WIN-HST-WALL: pakeliamas-stumdomas langas ---------- */
+  const HST_SUPPORT = 25; // cm sąramos atrama kiekvienoje pusėje (kaip SIE-07: plotis + 0,5 m)
+  const hstNeed = (w) => Math.max(25, Math.round(w / 10)); // sąramos aukštis ≥ 1/10 angos pločio, ne mažiau 25 cm (prielaida)
+  function hstFacts(p) {
+    const out = [];
+    const G = N.G;
+    const ground = N.groundLevels(p);
+    const base = p.levels.map((l) => l.idx).filter((i) => i < 0 && N.levelPolys(p, i).length);
+    [...base, ...ground].forEach((li) => {
+      const L = N.getLevel(p, li) || { height: 280, slab: 30 };
+      N.levelGeom(p, li).openings.forEach((x) => {
+        const o = x.o, st = N.WIN_STYLES && N.WIN_STYLES[o.style];
+        if (o.kind !== 'window' || !st || st.price !== 'LAN-05' || !x.wall) return;
+        const Lw = G.dist(x.wall.a, x.wall.b), at = x.along || 0;
+        const sideA = at - o.w / 2, sideB = Lw - (at + o.w / 2);
+        const above = L.height + (L.slab || 0) - ((o.sill || 0) + o.h);
+        const need = hstNeed(o.w);
+        const okS = sideA >= HST_SUPPORT - 0.5 && sideB >= HST_SUPPORT - 0.5, okH = above >= need - 0.5;
+        out.push({ id: o.id, li, name: t('HST langas') + ' ' + o.w + '×' + o.h, w: o.w, h: o.h, need, above: Math.round(above), sideA: Math.round(sideA), sideB: Math.round(sideB), ok: okS && okH,
+          reason: !okH ? t('virš angos {a} cm sienos, sąramai reikia ≥ {n} cm', { a: Math.round(above), n: need }) : !okS ? t('sąramos atramai reikia ≥ {s} cm sienos abiejose angos pusėse (dabar {a} ir {b} cm)', { s: HST_SUPPORT, a: Math.round(sideA), b: Math.round(sideB) }) : '' });
+      });
+    });
+    return out;
+  }
+  /** Ar langui o galima pasirinkti stilių style (R-WIN-HST-WALL, block). */
+  function winStyleOk(p, o, style) {
+    const st = N.WIN_STYLES && N.WIN_STYLES[style];
+    if (!st || st.price !== 'LAN-05') return { ok: true };
+    const q = N.clone(p); q._rev = (p._rev || 0) + 777777;
+    const qo = q.openings.find((x) => x.id === o.id);
+    if (!qo) return { ok: true };
+    qo.style = style; if (st.floor) { qo.sill = 0; if (qo.h < 200) qo.h = 230; }
+    const f = hstFacts(q).find((x) => x.id === o.id);
+    return f ? { ok: f.ok, reason: f.reason } : { ok: true };
+  }
+
+  /* ---------- R-FAC-COMBO: spalvų poros ---------- */
+  const hexRgb = (c) => { const v = parseInt(String(c || '#888888').replace('#', '').slice(0, 6), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+  const hsl = (c) => {
+    const [r, g, b] = hexRgb(c).map((x) => x / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let h = 0; const s2 = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: (h * 60 + 360) % 360, s: s2, l };
+  };
+  /** Dviejų spalvų nederėjimas (prielaida, kaip vidaus N.colorClash): null arba priežastis. */
+  function clashOf(ca, cb, roles) {
+    const A = hsl(ca), B = hsl(cb), dh = Math.min(Math.abs(A.h - B.h), 360 - Math.abs(A.h - B.h));
+    if (A.s > 0.35 && B.s > 0.35 && A.l > 0.15 && B.l > 0.15 && dh > 40 && dh < 150) return t('abi spalvos ryškios ir skirtingų atspalvių – fasadas atrodys margas');
+    if (roles === 'plinth' && B.l > 0.72 && B.l > A.l + 0.1) return t('cokolis šviesesnis už fasadą – greitai tepsis nuo purslų');
+    const ra = hexRgb(ca), rb = hexRgb(cb);
+    if (roles === 'accent' && Math.hypot(ra[0] - rb[0], ra[1] - rb[1], ra[2] - rb[2]) < 18) return t('akcentas beveik tos pačios spalvos – jo nesimatys');
+    return null;
+  }
+  function comboPairs(p) {
+    const Z = zones(p), c = Z.cfg, lm = MAT(c.main) || {};
+    const out = [];
+    const acc = new Set();
+    Z.walls.concat(Z.gables).forEach((w) => w.zones.forEach((z) => { if ((z.role === 'accent' || z.role === 'gable') && z.mat && z.mat !== c.main) acc.add(z.mat); }));
+    if (c.upper && c.upper !== c.main) acc.add(c.upper);
+    const pi = plinthInfo(p);
+    const push = (a, b, roles, bName) => { const why = clashOf(a.color, b.color || b, roles); out.push({ a: a.id, b: b.id || 'plinth', aName: a.name, bName: bName || b.name, roles, clash: !!why, why: why || '' }); };
+    acc.forEach((id) => { const m = MAT(id); if (m) push(lm, m, 'accent'); });
+    if (!pi.same) push(lm, pi.mat ? MAT(pi.mat) : { id: 'plinth', color: pi.color, name: t('cokolis') }, 'plinth', pi.mat ? undefined : t('cokolis') + ' ' + pi.color);
+    const rc = MAT((p.roof || {}).cover);
+    if (rc && !(N.ROOF_TYPES[(p.roof || {}).type] || {}).flat) push(lm, rc, 'roof');
+    return out;
+  }
+  /** „Pataisyti“ R-FAC-COMBO: derantis akcentas (nesipjauna su pagrindine ir cokoliu, matomas). */
+  function comboFix(p) {
+    const c = cfg(p), lm = MAT(c.main) || {};
+    const pi = plinthInfo(p);
+    const cand = ['fac-wood-natural', 'fac-larch-grey', 'fac-fc-dark', 'fac-plaster-anthracite', 'fac-wood-black', 'fac-thermowood', 'fac-fc-grey', 'fac-plaster-white'].filter((id) => MAT(id) && id !== c.main);
+    const ok = cand.find((id) => !clashOf(lm.color, MAT(id).color, 'accent') && !clashOf(MAT(id).color, pi.color, 'plinth'));
+    const ex = p.exterior;
+    let ch = false;
+    if (ok) { if (ex.accent && ex.accent !== ok) { ex.accent = ok; ch = true; } if (ex.upper && ex.upper !== c.main && clashOf(lm.color, (MAT(ex.upper) || {}).color, 'accent')) { ex.upper = ok; ch = true; } }
+    if (!pi.same && clashOf(lm.color, pi.color, 'plinth') && !pi.mat) { ex.plinth = '#55595f'; ch = true; }
+    const rc = MAT((p.roof || {}).cover);
+    if (rc && clashOf(lm.color, rc.color, 'roof')) { const R = p.roof; const alt = (N.matsOf ? N.matsOf('roof') : []).find((m) => !m.flat && coverOk(p, m.id, R).ok && !clashOf(lm.color, m.color, 'roof') && hsl(m.color).s < 0.3); if (alt) { R.cover = alt.id; ch = true; } }
+    return ch;
+  }
+
+  /* ---------- Išorės konfigūratorius: stilius → variantai su kainos pokyčiu ---------- */
+  const FAMILY_REP = [['plaster', 'fac-plaster-white', 'Tinkas'], ['wood', 'fac-wood-natural', 'Medinė dailylentė'], ['brick', 'fac-brick-red', 'Klinkeris'], ['panel', 'fac-fc-grey', 'Fibrocementas']];
+  const famOf = (id) => { const m = MAT(id) || {}; return m.price === 'FAS-03' && m.tex === 'brick' ? 'brick' : /^(sidingH|sidingV|wood)$/.test(m.tex || '') ? 'wood' : m.tex === 'panel' ? 'panel' : m.tex === 'plaster' ? 'plaster' : null; };
+  const WIN_VARIANTS = ['pvc2', 'pvc', 'pvcA', 'woodal'];
+  const PLINTH_VARIANTS = [[null, 'Dažytas / dekoratyvinis'], ['fac-brick-red', 'Klinkeris'], ['fac-stone', 'Akmuo'], ['same', 'Fasadas iki žemės']];
+  /** Variantų grupės (fasadas, stogas, langai, cokolis – po 3–4) su funkcija, kuri pritaiko variantą projekto kopijai. */
+  function variantGroups(p) {
+    const c = cfg(p), R = p.roof || {};
+    const fac = FAMILY_REP.map(([fam, id, nm]) => { const pick = famOf(c.main) === fam ? c.main : id; return { id: pick, label: t(nm) + ': ' + ((MAT(pick) || {}).short || pick), apply: (q) => { q.exterior.facade = pick; } }; });
+    const roofs = [];
+    if (!(N.ROOF_TYPES[R.type] || {}).flat) {
+      const seen = new Set();
+      const cur = MAT(R.cover);
+      if (cur && coverOk(p, cur.id, R).ok) { roofs.push(cur); seen.add(cur.price); }
+      (N.matsOf ? N.matsOf('roof') : []).filter((m) => !m.flat && coverOk(p, m.id, R).ok).forEach((m) => { if (roofs.length < 4 && !seen.has(m.price)) { seen.add(m.price); roofs.push(m); } });
+    }
+    const frames = (p.openings || []).some((o) => o.kind === 'window') ? WIN_VARIANTS.filter((k) => N.WIN_FRAMES && N.WIN_FRAMES[k]) : [];
+    return [
+      { key: 'facade', title: t('Fasadas'), cur: c.main, options: fac },
+      { key: 'roof', title: t('Stogo danga'), cur: R.cover, options: roofs.map((m) => ({ id: m.id, label: m.short || m.name, apply: (q) => { q.roof.cover = m.id; } })) },
+      { key: 'windows', title: t('Langai'), cur: ((p.openings || []).find((o) => o.kind === 'window') || {}).frame || 'pvc', options: frames.map((k) => ({ id: k, label: t(N.WIN_FRAMES[k].name), apply: (q) => { (q.openings || []).forEach((o) => { if (o.kind === 'window') o.frame = k; }); } })) },
+      { key: 'plinth', title: t('Cokolis'), cur: c.plinthMat, options: PLINTH_VARIANTS.filter(([id]) => !id || id === 'same' || MAT(id)).map(([id, nm]) => ({ id, label: t(nm), apply: (q) => { if (id) q.exterior.plinthMat = id; else delete q.exterior.plinthMat; } })) },
+    ].filter((g) => g.options.length);
+  }
+  /** Variantai su kainos pokyčiu (€) prieš dabartinę sąmatą: tas pats skaičiavimas, kaip pritaikius (klonas + N.estimate). */
+  function variants(p, opt = {}) {
+    const base = opt.base != null ? opt.base : estOf(p).total;
+    let k = 0;
+    return variantGroups(p).map((g) => Object.assign({}, g, { options: g.options.map((o) => {
+      const q = N.clone(p); q._rev = (p._rev || 0) + 500000 + ++k;
+      o.apply(q);
+      return { id: o.id, label: o.label, on: o.id === g.cur || (o.id == null && g.cur == null), delta: N.estimate(q).total - base };
+    }) }));
+  }
+  /** Variantą pritaiko projektui (tas pats apply kaip peržiūroje). */
+  function applyVariant(p, key, id) {
+    const g = variantGroups(p).find((x) => x.key === key);
+    const o = g && g.options.find((x) => String(x.id) === String(id));
+    if (!o) return false;
+    o.apply(p);
+    p._rev = (p._rev || 0) + 1;
+    return true;
+  }
+  /** Stilių paletės su kainos pokyčiu (išorės konfigūratoriaus 1 žingsnis). */
+  const styleOptions = (p, opt = {}) => { const base = opt.base != null ? opt.base : estOf(p).total; return Object.keys(N.STYLES || {}).map((k) => ({ key: k, name: N.STYLES[k].name, on: p.style === k, delta: paletteDelta(p, k, base) })); };
+
+  /* ---------- Taisyklės N.Core.Rules formatu (scope 'facade') ---------- */
+  const RULES = [
+    { id: 'R-FAC-COMBO', level: 'warn', scope: 'facade', title: t('Fasado spalvų derinys'), text: t('Nederančios spalvų poros (pagrindinė dalis, akcentai, cokolis, stogas)'), params: {}, each: { var: 'pairs' }, assert: { '!': { var: 'clash' } }, msg: '{aName} + {bName}: {why}.', fix: { action: 'fac.comboFix', label: t('Parinkti derantį') }, assumption: true, source: t('Spalvų harmonijos taisyklė, kaip vidaus N.colorClash (prielaida – tikslinama)') },
+    { id: 'R-ROOF-SNOW', level: 'warn', scope: 'facade', title: t('Sniego užtvarai virš įėjimų'), text: t('Ties įėjimu ir įvažiavimu stogo krašte – sniego užtvarai'), params: {}, each: { var: 'entrances' }, assert: { or: [{ '!': { var: 'eave' } }, { var: 'guard' }] }, msg: t('{name}: virš jų šlaitinio stogo karnizas – nuo stogo slenkantis sniegas; reikia sniego užtvarų ({len} m).'), fix: { action: 'fac.snowGuards', label: t('Pridėti sniego užtvarus') }, assumption: true, source: t('Gera statybos praktika; ilgis – angos plotis + 2 × 1 m (prielaida)') },
+    { id: 'R-WIN-HST-WALL', level: 'block', scope: 'facade', title: t('HST langas tik su pakankama sąrama'), text: t('Pakeliamas-stumdomas langas tik sienoje su pakankama sąrama'), params: { support: HST_SUPPORT }, each: { var: 'hst' }, assert: { var: 'ok' }, msg: '{name}: {reason}.', fix: { action: 'fac.hstFit', label: t('Pritaikyti angą') }, assumption: true, source: t('Sąramos aukštis ≥ 1/10 angos pločio (≥ 25 cm), atrama ≥ 25 cm abiejose pusėse (prielaida – tikslinama pagal konstruktorių)') },
+  ];
+  N.RULES_DATA = N.RULES_DATA || {};
+  N.RULES_DATA.facade = RULES;
+  /** Faktai taisyklėms: target – projektas p arba {p}. */
+  const factsOf = (T) => { const p = T && T.p ? T.p : T; return { pairs: comboPairs(p), entrances: snowGuards(p).list, hst: hstFacts(p) }; };
+  if (C.Rules) {
+    C.Rules.facts.facade = factsOf;
+    C.Rules.fixes['fac.comboFix'] = (T) => comboFix(T && T.p ? T.p : T);
+    C.Rules.fixes['fac.snowGuards'] = (T) => { const p = T && T.p ? T.p : T; p.exterior = p.exterior || {}; if (p.exterior.snowGuards) return false; p.exterior.snowGuards = true; p._rev = (p._rev || 0) + 1; return true; };
+    C.Rules.fixes['fac.hstFit'] = (T, v) => {
+      const p = T && T.p ? T.p : T, f = v && v.el, o = f && (p.openings || []).find((x) => x.id === f.id);
+      if (!o) return false;
+      const L = N.getLevel(p, f.li) || { height: 280, slab: 30 };
+      let w = o.w;
+      if (f.sideA < HST_SUPPORT || f.sideB < HST_SUPPORT) w = Math.max(100, w - 2 * Math.max(0, HST_SUPPORT - Math.min(f.sideA, f.sideB)));
+      w = Math.floor(w / 5) * 5;
+      const h = Math.min(o.h, Math.floor((L.height + (L.slab || 0) - (o.sill || 0) - hstNeed(w)) / 5) * 5);
+      if (w === o.w && h === o.h) return false;
+      o.w = w; o.h = h; p._rev = (p._rev || 0) + 1;
+      return true;
+    };
+  }
+  /** Fasado taisyklių patikra (N.Core.Rules, scope 'facade'). */
+  const rules = (p, opt) => (C.Rules ? C.Rules.check('facade', { p }, opt) : { violations: [], log: [] });
 
   /* ---------- Palangės ---------- */
   /** Išorinės palangės: Σ (angos plotis + 10 cm) langams su palange (kaip core/openings.js LAN-08). */
@@ -637,6 +837,20 @@
     return { n: changed.size, total, delta: total - est0.total, Uw: U.avg, cls: en ? en.cls : null, ms: performance.now() - t0, lines: lines.concat(ex) };
   }
 
+  /** Aukšto išorinių sienų U pagal fasado zonų dalis (W/(m²·K)): Σ zonos dalis × U(zonos apdailos kodas) – akcentų zonos su kita
+      apdaila (pvz. ventiliuojama mediena ant tinkuoto namo) turi kitą šiltinimo rūšį (N.insulOf). uOf(code) – norms.js uWallOf. */
+  function uLevel(p, li, uOf, fallback) {
+    const by = new Map();
+    let A = 0;
+    zones(p).walls.forEach((w) => { if (w.li !== li) return; w.zones.forEach((z) => { if (z.role === 'plinth' || !(z.area > 0)) return; by.set(z.code, (by.get(z.code) || 0) + z.area); A += z.area; }); });
+    if (!(A > 0) || by.size < 2) return uOf(by.size ? [...by.keys()][0] : fallback);
+    let u = 0;
+    by.forEach((a, code) => { u += (a / A) * uOf(code); });
+    return u;
+  }
+  /** Zonų dalys aukšte pagal apdailos kodą (energijos ataskaitai): [{code, share}]. */
+  const uShares = (p, li) => { const by = new Map(); let A = 0; zones(p).walls.forEach((w) => { if (w.li !== li) return; w.zones.forEach((z) => { if (z.role === 'plinth' || !(z.area > 0)) return; by.set(z.code, (by.get(z.code) || 0) + z.area); A += z.area; }); }); return [...by].map(([code, a]) => ({ code, share: A > 0 ? a / A : 0 })); };
+
   /* ---------- Taisyklės (radiniai) ---------- */
   function check(p) {
     const out = [];
@@ -674,7 +888,9 @@
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
     takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
-    palette, applyPalette, paletteDelta, windowsU, massWindows, check,
+    palette, applyPalette, paletteDelta, windowsU, massWindows, check, uLevel, uShares,
+    variantGroups, variants, applyVariant, styleOptions,
+    RULES, rules, factsOf, comboPairs, comboFix, clashOf, snowGuards, hstFacts, winStyleOk, hstNeed,
     /** N.Core.derive(p).facade (core/derive.js): zonos, latakai, lietvamzdžiai, palangės, taisyklių radiniai. */
     derive: (p) => { const g = gutters(p); return { zones: zones(p), gutters: { eave: g.eave, runs: g.runs.length, pipes: g.pipes, drains: g.drains }, downpipes: downpipes(p), sills: sills(p), findings: check(p) }; },
   };

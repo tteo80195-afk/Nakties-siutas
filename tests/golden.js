@@ -67,7 +67,12 @@ const r2 = (v) => Math.round((+v || 0) * 100) / 100;
     if (d.length) { diffs++; report.push(id + ` (${d.length} skirtumų; suma ${g.total} → ${norm.total}, ${g.total ? (((norm.total - g.total) / g.total) * 100).toFixed(2) : '?'} %):\n  ` + d.slice(0, 25).join('\n  ') + (d.length > 25 ? `\n  … dar ${d.length - 25}` : '')); }
   }
   await b.close(); srv.close();
-  if (WRITE) { console.log(`AUKSINIAI VAIZDAI: įrašyta ${list.length} šablonų → tests/golden/`); return; }
+  if (WRITE) {
+    console.log(`AUKSINIAI VAIZDAI: įrašyta ${list.length} šablonų → tests/golden/`);
+    // A3: suvestinė „Suma nuo E0“ docs/golden-changes.md viršuje (tik visam rinkiniui, ne --only)
+    if (!ONLY.length && !process.env.ROOT) { try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, '..', 'tools', 'golden-summary.js')], { stdio: 'inherit' }); } catch (e) { console.warn('golden-summary:', e.message); } }
+    return;
+  }
   if (report.length) console.log(report.join('\n'));
   console.log(`AUKSINIAI VAIZDAI: ${checked - diffs}/${checked} be skirtumų${missing ? `, ${missing} be įrašo` : ''}${errs.length ? ` · klaidų puslapyje ${errs.length}` : ''}`);
   process.exit(diffs || missing ? 1 : 0);

@@ -85,3 +85,8 @@ juos galima kurti tingiai; `N.Attic.info` → `keyOf` (attic.js) kiekviename ta�
 ## Papildymai
 - `D.roofs` = `N.Core.roofs.list(p)` (core/roofs.js, E3); v2-derive.js ir core.node.js tikrina: kiekis = sąrašo ilgis, kiekvienas stogas su id, kind, level (29 šablonuose 35 stogai).
 - core/areas.js: stogo terasos plotas atvirai žemesnio aukšto daliai – `N.RoofGeo.exposed(p, i)[0].area` (tas pats kaip 3D, takeoff STO-06, normų terasos patikra); be RoofGeo – senas `coverRects` kelias. golden 29/29.
+- engineering.js `roofPass` (stovas / natūralios ventiliacijos kanalas per stogą): mansarda-130 nuotekų stovas (702, 362) kirto tikrąją
+  gegnę (T64 RoofGeo.structure, gegnė x = 706). Poslinkis į gegnių tarpą neveikė, nes mansardos stogo modelis neturi plokštumų
+  (`roofTopAt` = −∞ visur) – kandidatas visada atmestas. Dabar: jei plokštumų nėra ir pradinėje vietoje, kandidatas tikrinamas viršutinio
+  aukšto kontūru; naujoji vieta ≥ 5 cm nuo gegnės krašto (buvo 1,5 cm), visiems stogų tipams. Stovas → (692, 362), 14 cm nuo gegnės ašies.
+  virtuve-inzinerija 38/38 (0 kolizijų), mep-3d mansarda-130 0 kolizijų (generatoriaus variantai 60/60), elektra-samata 29/29, golden 29/29.

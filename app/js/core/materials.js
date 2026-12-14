@@ -35,14 +35,35 @@
   /** Įrašas N.MAT objektui (atvaizdavimo kabliukams). Jei objektas pakeistas (kitas tex), įrašas netaikomas – lieka senas elgesys. */
   const recOfMat = (m) => {
     if (!m || !m.id) return null;
-    const r = byLegacy.get(m.id) || byId.get(m.id);
+    const r = byLegacy.get(m.id) || byId.get(m.id) || tinted(m.id);
     return r && r.pbr.tex === m.tex ? r : null;
   };
+  /* --- atspalvis (dažų spalvų paletė, savas HEX): „<N.MAT id>~rrggbb“ – ta pati medžiaga ir kaina, kita spalva --- */
+  const TINT = /^(.+)~([0-9a-f]{6})$/;
+  const PAINTS = D.paints || [];
+  const paintByHex = new Map(PAINTS.map((c) => [c.hex, c]));
+  /** Atspalvio įrašas (kuriamas pagal poreikį, į all() nepatenka): bazės kopija su kita spalva. */
+  function tinted(legacyId) {
+    const m = TINT.exec(String(legacyId || ''));
+    if (!m) return null;
+    if (byLegacy.has(legacyId)) return byLegacy.get(legacyId);
+    const b = byLegacy.get(m[1]);
+    if (!b) return null;
+    const c = paintByHex.get('#' + m[2]);
+    const r = Object.assign(JSON.parse(JSON.stringify(b)), { id: b.id + '~' + m[2], legacyId, color: '#' + m[2], tint: true, tintOf: b.id, generated: true });
+    r.name = b.name + ' – ' + (c ? c.name + ' (' + c.ref + ')' : '#' + m[2]);
+    delete r.sample;
+    byLegacy.set(legacyId, r); byId.set(r.id, r);
+    return r;
+  }
+  /** Atspalvio id N.MAT bazei (be ankstesnio atspalvio): tintId('paint-white', '#D8E2DC') → 'paint-white~d8e2dc'. */
+  const tintBase = (legacyId) => { const m = TINT.exec(String(legacyId || '')); return m ? m[1] : legacyId; };
+  const tintId = (legacyId, hex) => { const h = String(hex || '').toLowerCase().replace(/^#/, ''); return /^[0-9a-f]{6}$/.test(h) ? tintBase(legacyId) + '~' + h : null; };
 
   /* ================= Paieška ================= */
   const all = () => D.materials;
   const get = (id) => byId.get(id) || null;
-  const ofLegacy = (legacyId) => byLegacy.get(legacyId) || null;
+  const ofLegacy = (legacyId) => byLegacy.get(legacyId) || tinted(legacyId) || null;
   const legacyOf = (id) => { const r = recOf(id); return r ? r.legacyId : null; };
   const slotList = () => D.slots.slots.map((s) => ({ id: s.id, name: s.name, nameEn: s.nameEn, ext: !!s.ext }));
   const roles = (kind) => Object.assign({}, (D.slots.roles || {})[kind] || {});
@@ -58,8 +79,8 @@
   /** Aprėptis: kiekvienas N.MAT id turi lygiai vieną įrašą (legacyId). */
   function coverage() {
     const ids = N.MAT ? Object.keys(N.MAT) : [];
-    const missing = ids.filter((id) => !byLegacy.has(id));
-    const extra = [...byLegacy.keys()].filter((id) => !N.MAT || !N.MAT[id]);
+    const missing = ids.filter((id) => !ofLegacy(id));
+    const extra = [...byLegacy.keys()].filter((id) => (!N.MAT || !N.MAT[id]) && !TINT.test(id));
     return { total: ids.length, matched: ids.length - missing.length, missing, extra };
   }
 
@@ -108,6 +129,10 @@
   /** Eglutės lenta [plotis, ilgis] mm (a-pbr.js herring) arba undefined. */
   const herringOfRec = (r) => (r && r.pattern && r.pattern.type === 'herringbone' && r.pattern.w && r.pattern.h && r.pbr.tex === 'herring' ? [r.pattern.w, r.pattern.h] : null);
   const herringMM = (m) => herringOfRec(recOfMat(m)) || undefined;
+  /** Medžiagos raštas (kopija) atvaizdavimui (a-pbr.js: skalūnas, plokštės, falcai) arba undefined. */
+  const patternOf = (m) => { const r = recOfMat(m); return r && r.pattern ? Object.assign({}, r.pattern) : undefined; };
+  /** Procedūrinės tekstūros pakartojimas mm (pbr.realSize, kai skenuoto rinkinio nėra) arba undefined. */
+  const procWorldMM = (m) => { const r = recOfMat(m); return r && !r.pbr.set && r.pbr.realSize ? r.pbr.realSize[0] : undefined; };
   /** Skenuotas rinkinys: undefined – įrašo nėra (a-scan.js SCAN_PBR), null – tik procedūrinė, {set, tiles} arba {set, wx, wy, rot} (m). */
   function scanOf(m) {
     const r = recOfMat(m);
@@ -124,8 +149,11 @@
     const j = jm != null && jm !== (m.tex === 'marble' ? 2 : 3) ? 'j' + jm : '';
     const r = recOfMat(m);
     if (!r) return j;
-    const bw = boardOfRec(r), hb = herringOfRec(r);
-    return (bw ? 'b' + bw : '') + (hb ? 'h' + hb[0] + 'x' + hb[1] : '') + j + (r.pbr.set !== (DEFAULT_SET[r.pbr.tex] || null) ? '@' + (r.pbr.set || '-') : '');
+    const bw = boardOfRec(r), hb = herringOfRec(r), P = r.pattern, tx = r.pbr.tex;
+    const pt = P && (tx === 'stone' || tx === 'panel') && (P.type === 'tiles' || P.type === 'panels') && P.w && P.h ? 'p' + P.w + 'x' + P.h + 'j' + (P.joint != null ? P.joint : 3) : '';
+    const sm = P && tx === 'seam' && P.type === 'seam' && P.w && P.w !== 500 ? 's' + P.w : '';
+    const pw = procWorldMM(m) ? 'r' + procWorldMM(m) : '';
+    return (bw ? 'b' + bw : '') + (hb ? 'h' + hb[0] + 'x' + hb[1] : '') + j + pt + sm + pw + (r.pbr.set !== (DEFAULT_SET[r.pbr.tex] || null) ? '@' + (r.pbr.set || '-') : '');
   }
 
   /* ================= Statyba ir kaina ================= */
@@ -304,9 +332,10 @@
   C.materials = {
     count: D.materials.length, sets: D.sets, rules: RULES,
     all, get, ofLegacy, legacyOf, forSlot, slots: slotList, roles, coverage,
-    pbr, tileMM, boardMM, jointMM, herringMM, scanOf, keyExtra,
+    pbr, tileMM, boardMM, jointMM, herringMM, patternOf, procWorldMM, scanOf, keyExtra,
     build, pricePerM2, priceLines, layers, checkAssembly, assemblyFacts,
     palettes, palette, paletteForStyle, paletteForPack, resolve, styleOf, packOf,
     facade, product,
+    paints: () => PAINTS.slice(), paintByHex: (hex) => paintByHex.get(String(hex || '').toLowerCase()) || null, tintId, tintBase,
   };
 })();

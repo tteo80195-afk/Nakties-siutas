@@ -40,7 +40,7 @@ Zonos (vaidmenys): `main`, `accent`, `gable`, `plinth`. Kiekviena išorinė sien
 | R-GUT-DOWNPIPE | auto | kiekvienam latako ruožui ⌈ilgis ÷ 10 m⌉ lietvamzdžių; taškai Moduliui B |
 | R-WIN-SILL | auto | išorinė palangė = angos plotis + 2 × 5 cm |
 | R-FAC-EPS-VENT | block | jau buvo (`N.insulOf`: ventiliuojamam fasadui EPS nesiūlomas); FAS-05 dabar tik zonoms be šiltinimo kainoje |
-| R-FAC-COMBO, R-ROOF-SNOW, R-WIN-HST-WALL | – | neįgyvendinta (nėra paletės derinių duomenų, sniego užtvarų ir sąramų modelio) |
+| R-FAC-COMBO, R-ROOF-SNOW, R-WIN-HST-WALL | warn / warn / block | 2 etapas: N.Core.Rules formatu (N.RULES_DATA.facade), žr. žemiau |
 
 Dangų nuolydžio ribos: mažiausias – `N.RoofGeo.coverMin` (T24, su šaltiniais: STD-01 16°, STD-03 8°, STD-04 10° – dokumento lentelėje 22°, 5°, 14°; palikta T24 reikšmė kaip vienas šaltinis), didžiausias – dokumento lentelė (STD-01/02/04/12/13 60°, STD-03 90°, STD-11 85°, STD-05/06 5°, STD-07 30°).
 
@@ -83,4 +83,39 @@ Ekrano vaizdai: `modulis-c-danga.png` (išjungtos netinkamos dangos, pasiūlymas
 7. **U ir A++** – šiltinimo tipas ir U skaičiuojami pagal aukšto pagrindinę medžiagą (norms.js), akcentų zonos U neįtakoja.
 8. **3D** – fasado apdaila karpoma iki matomos dalies (`faceSpan`): zona nebeužeina ant gretimos sienos ir į vidinius kampus. Paslėptos persidengiančios dalys pašalintos, matomas vaizdas tas pats (pjuviai-3d 29/29).
 9. **Masinis langų keitimas** – kaina be pilno perskaičiavimo: dabartinės sąmatos eilutės su pakeistų langų eilutėmis (N.Core.openingLines) + priedai pagal grafiką (N.Core.extrasLines). Testas tikrina, kad suma lygi pilnam `N.estimate`.
-10. Neįgyvendinta: R-FAC-COMBO, R-ROOF-SNOW, R-WIN-HST-WALL; zonų PDF / DXF lapai; žaliuzės ir angokraščiai (LAN-09 lieka esamas).
+10. Neįgyvendinta: žaliuzės ir angokraščiai (LAN-09 lieka esamas).
+
+
+## 2 etapas (2026-12-14, savininko užduotis)
+
+Testas `tests/modulis-c2.js` (įtrauktas į check.sh): **MODULIS C2: 13 ✓, 0 ✗**. `golden.js --check` 29/29 be skirtumų (numatyti kiekiai nepakito), `npm run test:core` OK, `radiniai-c.js` OK (Fasadas 1158 px).
+
+### Taisyklės N.Core.Rules formatu (`N.RULES_DATA.facade`, scope `facade`)
+
+Taisyklės – JSON duomenys `core/facade.js` (`N.Core.facade.RULES`); faktai `N.Core.Rules.facts.facade({p})` → `{pairs, entrances, hst}`; „Pataisyti“ – `N.Core.Rules.fixes['fac.*']`. Kitos `N.RULES_DATA` dalys (interior, materials) nekeistos. Išorės skydelyje radiniai rodomi su mygtuku „Pataisyti“.
+
+| ID | Lygis | Faktai / tikrinimas (prielaida – tikslinama) | „Pataisyti“ |
+|---|---|---|---|
+| R-FAC-COMBO | warn | poros pagrindinė ↔ akcentai / frontonai / viršutiniai aukštai, ↔ cokolis, ↔ stogo danga: abi spalvos ryškios (S > 0,35) ir atspalviai skiriasi 40–150°; cokolis šviesesnis už fasadą (L > 0,72); akcentas beveik tos pačios spalvos (ΔRGB < 18) | `fac.comboFix` – derantis akcentas iš 8 neutralių, tamsus cokolis, rami danga |
+| R-ROOF-SNOW | warn | lauko durys / garažo vartai pirmame aukšte, virš kurių (≤ 1,5 m nuo sienos plane, aukščiau durų) – šlaitinio stogo karnizas | `fac.snowGuards` – `exterior.snowGuards = true`; sąmatoje **STD-25** „Sniego užtvarai“ m = Σ (angos plotis + 2 × 1 m) |
+| R-WIN-HST-WALL | block | HST langas (LAN-05): sąramos aukštis virš angos ≥ max(25 cm, plotis ÷ 10), atrama ≥ 25 cm abiejose pusėse | `fac.hstFit` – mažinamas aukštis / plotis (5 cm žingsniu); UI stiliaus HST nepasirenka (`winStyleOk`) |
+
+Šablonuose: R-ROOF-SNOW – 21 šlaitinio stogo šablonas (įėjimas po karnizu), plokštiems – 0; R-FAC-COMBO ir R-WIN-HST-WALL – 0 (šablonų spalvos dera, HST nėra).
+
+### Lapas „Fasadų zonos“ (`N.Drawings.kinds.fzones`, A-F0)
+
+Keturi fasadai (P, R, Š, V) iš tų pačių fasadų paviršių kaip fasadų brėžiniai (`exteriorFaces`), zonos nuspalvintos medžiagų spalvomis; lentelė: medžiaga, zona, m² pagal fasadą, iš viso m², kaina €/m² ir suma. Lapas yra brėžinių sąraše (`sheetList` → PDF, DXF, ZIP). Lentelės m² = zonų suma (±0,01), suma = sąmatos apdailos eilutės (skirtumas tik 0,1 m² apvalinimas). Vaizdas: `modulis-c-zonu-lapas.png`.
+
+### U pagal akcentų zonas
+
+`norms.js` energija: aukšto sienų U = Σ zonos dalis × U(zonos apdailos kodas) (`N.Core.facade.uLevel`, `uShares`); akcentas su ventiliuojama apdaila gauna kitą šiltinimo rūšį (`N.insulOf`). jaukus-80 su maumedžio įėjimo siena (25,9 % sienų): C1 0,1051 → 0,1044, pašalinus – vėl 0,1051. Šablonų klasės nepakito (29/29).
+
+### Išorės konfigūratorius
+
+Išorės skydelyje „Išorės konfigūratorius“ (suskleidžiamas): 1) 15 stilių, 2) fasadas (tinkas / medis / klinkeris / fibrocementas), 3) stogo danga (iki 4, tik leidžiamos nuolydžiui), 4) langai (4 profiliai), 5) cokolis (4); prie kiekvieno – visos sąmatos pokytis. Skaičiuojama išskleidus, ne piešiant skydelį (`N.FacadeUI.fill`), talpykla pagal `_rev`. API: `styleOptions(p)`, `variantGroups(p)`, `variants(p)`, `applyVariant(p, key, id)`. Testas: 28 variantai 2 šablonuose – rodomas pokytis = tikras (±0,01 €); UI 31/31 pokyčių įrašyta, „Klinkeris“ rodė +1 627 €, pritaikius +1 627 €.
+
+### Nauji kainų kodai (kainų pokalbiui, src `est`)
+
+| Kodas | Pavadinimas | Vnt. | Dabar |
+|---|---|---|---|
+| STD-25 | Sniego užtvarai | m | 18 + 8 = 26 € |

@@ -1020,7 +1020,7 @@
       const g = N.levelGeom(p, i);
       const below = i < 0;
       const h = (L.height + L.slab) / 100;
-      const uW = below ? U_BASE * 0.6 : uWallOf(p, facOf(i));
+      const uW = below ? U_BASE * 0.6 : N.Core && N.Core.facade && N.Core.facade.uLevel ? N.Core.facade.uLevel(p, i, (code) => uWallOf(p, code), facOf(i)) : uWallOf(p, facOf(i)); // Modulis C: U pagal fasado zonų dalis (akcentai)
       // pastogė (attic.js): išorinės sienos žemesnės – mažiname plotą tuo pačiu santykiu kaip sąmatoje
       const AKn = N.Attic && N.Attic.info(p);
       const extLenAll = g.walls.filter((w) => w.ext).reduce((s2, w) => s2 + G.dist(w.a, w.b) / 100, 0);
@@ -2401,7 +2401,7 @@
       if (unc.length) { // N1: trūksta duomenų – „Nepatikrinta“, ne „Atitinka“
         h += `<p class="ngh">${esc(tr('Nepatikrinta – trūksta duomenų'))}</p><div class="nlist">`;
         const shown = new Set(); // veiksmų mygtukai – tik pirmoje tos rūšies eilutėje
-        unc.forEach((c) => { h += `<div class="nf nk-u" data-nunc="${esc(c.codes[0])}"><em>${esc(tr('Nepatikrinta'))}</em><b>${esc(c.name)}</b><span>${esc(c.reason)}</span>${uncAct(c, shown)}</div>`; });
+        unc.forEach((c) => { h += `<div class="nf nk-u" data-nunc="${esc(c.codes[0])}">${N.UI ? N.UI.badge('unchecked') + (/patikrinti|prielaida|tikslinam/i.test(c.ref) ? ' ' + N.UI.badge('assume') : '') : `<em>${esc(tr('Nepatikrinta'))}</em>`}<b>${esc(c.name)}</b><span>${esc(c.reason)}</span>${uncAct(c, shown)}</div>`; });
         h += '</div>';
       }
       h += furnGroup(app, furn);

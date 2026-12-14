@@ -74,6 +74,7 @@
     'STD-22': E(11, 8, 0.25, 'm', 'Vėjalentės ir kraštų skarda'),
     // Modulis C (MC): įvertinimas, kol kainų pokalbis neužpildė (docs/reports/modulis-c.md)
     'STD-23': E(25, 20, 0.5, 'vnt', 'Lietvamzdžio išvadas (alkūnė, trapas su smėlio gaudykle, prijungimas)'),
+    'STD-25': E(18, 8, 0.25, 'm', 'Sniego užtvarai'), // Modulis C (MC): R-ROOF-SNOW, įvertinimas
     // CED-11 stogo konstrukcija (įvertinimas – patikrinti)
     'STK-01': E(420, 220, 9, 'm³', 'Stogo mediena C24 (gegnės, briaunos, slėniai)'),
     'STK-02': E(0.65, 0.45, 0.015, 'm', 'Lotos 25×50'),

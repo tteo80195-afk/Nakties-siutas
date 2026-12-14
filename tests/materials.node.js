@@ -63,7 +63,7 @@ const recs = hand.concat(generated);
 let schemaErrs = 0;
 for (const r of recs) { const e = validate(schema, r); schemaErrs += e.length; chk(!e.length, r.id + ' neatitinka schemos', e.slice(0, 3).join('; ')); }
 handFiles.forEach((f, i) => chk(hand[i].id + '.json' === f, f + ': id ≠ failo vardas'));
-chk(generated.every((r) => r.generated === true && /^MAT-N-/.test(r.id)), 'sugeneruoti įrašai pažymėti generated ir MAT-N-*');
+chk(generated.every((r) => r.generated === true && (/^MAT-N-/.test(r.id) || (/^MAT-APD-/.test(r.id) && r.shop))), 'sugeneruoti įrašai pažymėti generated: MAT-N-* (N.MAT) ir MAT-APD-* (parduotuvės apdaila)');
 const byId = new Map(recs.map((r) => [r.id, r]));
 chk(byId.size === recs.length, 'id unikalūs', recs.length - byId.size);
 for (const [id] of TABLE) chk(byId.has(id) && byId.get(id).sample === true && !byId.get(id).generated, 'pavyzdinė medžiaga ' + id + ' įtraukta (sample: true)');
@@ -226,6 +226,51 @@ for (const s of ['front', 'carcass', 'top', 'fabric', 'frame.in', 'frame.out']) 
 const pd = M.product.defaults('PAL-scandi');
 chk(pd && pd.front.color === N.STYLES.scandi.kitchen && pd.top.legacyId === N.STYLES.scandi.worktop, 'product.defaults(PAL-scandi): fasadų spalva ir stalviršis = stilius', pd && { front: pd.front.color, top: pd.top.legacyId });
 
+/* ---------- parduotuvės apdaila (lapas „Apdaila“, APD-*: data/catalog/kat-papildymas.json, S5) ---------- */
+const KX = readJson(path.join(root, 'data/catalog/kat-papildymas.json'));
+const APD = KX.rows.map((a) => { const o = {}; KX.cols.forEach((k, i) => (o[k] = a[i])); return o; }).filter((o) => /Apdaila APD-/.test(o.note || ''));
+const kinds = {};
+let apdOk = 0;
+for (const o of APD) {
+  const code = /APD-([A-Z]\d{2})/.exec(o.note)[1], r = byId.get('MAT-APD-' + code);
+  const kind = o.sub === 'Plytelės' ? 'plytelės' : o.sub === 'Laminatas' ? 'laminatas' : o.sub === 'Vinilinės grindys' ? 'vinilas' : o.sub === 'Dažai' ? 'dažai' : 'tapetai';
+  kinds[kind + (o.cat === 'Sienos' && kind === 'plytelės' ? ' (sienų)' : '')] = (kinds[kind + (o.cat === 'Sienos' && kind === 'plytelės' ? ' (sienų)' : '')] || 0) + 1;
+  chk(r && r.legacyId === o.id && r.shop && r.shop.apd === 'APD-' + code, `APD-${code} (${o.id}) → MAT-APD-${code} su legacyId ir shop`);
+  if (!r) continue;
+  const want = { plytelės: ['tiles', o.w, o.d, 'Tiles107'], laminatas: ['boards', o.d, o.w, 'WoodFloor051'], vinilas: ['boards', o.d, o.w, 'WoodFloor051'], dažai: [null, null, null, null], tapetai: [null, null, null, 'Wallpaper001A'] }[kind];
+  const pOk = want[0] ? r.pattern && r.pattern.type === want[0] && r.pattern.w === want[1] && r.pattern.h === want[2] : r.pattern === null && r.pbr.realSize;
+  chk(pOk, `MAT-APD-${code}: tikras dydis iš lentelės ${want[0] ? want[1] + '×' + want[2] + ' mm' : '(tekstūros mastelis)'}`, [r.pattern, r.pbr.realSize]);
+  chk(r.pbr.set === want[3] && (!r.pbr.set || (r.source.license === 'CC0' && r.source.url === MD.sets[r.pbr.set].url)), `MAT-APD-${code}: PBR rinkinys ${want[3] || 'procedūrinis (dažai)'} (CC0)`, r.pbr.set);
+  chk(r.slots.includes(o.cat === 'Grindys' ? 'floor' : 'wall.in'), `MAT-APD-${code}: lizdas`, r.slots);
+  const pb = PB.get(r.build.price.code);
+  chk(pb && pb.m === o.price && r.shop.price === o.price && Math.abs(M.pricePerM2(r.id) - (pb.m + pb.d)) < 1e-9, `MAT-APD-${code}: €/m² iš lentelės ${o.price} (medžiaga) + darbas = PriceBook`, [pb && pb.m, pb && pb.d, o.price]);
+  const pk = /pakuotė ([\d,]+) m²/.exec(o.note);
+  if (pk) chk(r.shop.pack && r.shop.pack.m2 === parseFloat(pk[1].replace(',', '.')), `MAT-APD-${code}: pakuotė ${pk[1]} m²`, r.shop.pack);
+  chk(r.shop.source === o.src && r.shop.date === o.date && !/TODO/.test(JSON.stringify(r.shop)), `MAT-APD-${code}: šaltinis ir data iš lentelės, be TODO žymų`, r.shop);
+  if (pOk) apdOk++;
+}
+chk(APD.length === 23 && kinds['plytelės'] === 6 && kinds['plytelės (sienų)'] === 1 && kinds.laminatas === 3 && kinds.vinilas === 3 && kinds['dažai'] === 7 && kinds.tapetai === 3, 'APD: 6 plytelės, 3 laminatai, 3 viniliai, 1 sienų plytelė, 7 dažai, 3 tapetai', kinds);
+
+/* ---------- dokumento lentelės (36 eil.) medžiagos: PBR žemėlapis ir tikras mastelis ---------- */
+const PROC = new Set(['wood', 'deck', 'woodfine', 'herring', 'tile', 'marble', 'brick', 'plaster', 'concrete', 'carpet', 'sidingH', 'sidingV', 'rooftile', 'seam', 'grass', 'paving', 'gravel']);
+let docPbr = 0;
+for (const [id, slots] of TABLE) {
+  if (slots === 'layer') continue;
+  const r = byId.get(id), P = r.pattern;
+  const proc = PROC.has(r.pbr.tex) || ((r.pbr.tex === 'stone' || r.pbr.tex === 'panel') && P && P.w && P.h);
+  const scale = !!r.pbr.realSize || !!(P && P.w);
+  chk((r.pbr.set || proc) && scale, `${id}: PBR žemėlapis (${r.pbr.set || 'procedūrinis ' + r.pbr.tex}) ir tikras mastelis`, [r.pbr, P]);
+  if ((r.pbr.set || proc) && scale) docPbr++;
+}
+
+/* ---------- dažų spalvų paletė (data/materials/paint-colours.json) ir atspalviai „<id>~rrggbb“ ---------- */
+const PC = readJson(path.join(MDIR, 'paint-colours.json'));
+chk(JSON.stringify(PC.colours) === JSON.stringify(canon(MD.paints)), 'paint-colours.json = materials-data.js paletė');
+chk(PC.colours.length >= 55 && PC.colours.length <= 65 && new Set(PC.colours.map((c) => c.hex)).size === PC.colours.length && PC.colours.every((c) => /^≈ (NCS|RAL) /.test(c.ref)) && PC.license === 'own', '~60 spalvų, HEX unikalūs, NCS / RAL pažymėti „≈“ (apytiksliai), licencija own', PC.colours.length);
+const tid = M.tintId('paint-white~123456', '#A1B2C3'), tr = M.ofLegacy(tid), tb = M.ofLegacy('paint-white');
+chk(tid === 'paint-white~a1b2c3' && tr && tr.color === '#a1b2c3' && tr.build.price.code === tb.build.price.code && M.pricePerM2(tr.id) === M.pricePerM2(tb.id) && M.tintBase(tid) === 'paint-white', 'atspalvis: ta pati medžiaga ir kaina, kita spalva', tr && { id: tr.id, color: tr.color });
+chk(!M.all().some((r) => /~/.test(r.id)) && M.coverage().extra.length === 0, 'atspalviai į katalogą (all) nepatenka');
+
 /* ---------- PBR / tikras mastelis (duomenys; renderyje – tests/ren-mastelis.js) ---------- */
 chk(JSON.stringify(M.tileMM({ id: 'fl-tile-light', tex: 'tile' })) === '[600,600]', 'MAT-FLR-TILE-60 (fl-tile-light): plytelė 600×600 mm');
 chk(M.boardMM({ id: 'fl-oak-1strip', tex: 'wood' }) === 180, 'MAT-FLR-OAK-1S (fl-oak-1strip): lenta 180 mm');
@@ -239,6 +284,6 @@ for (const r of generated) if (r.pattern && r.pattern.type === 'tiles') { const 
 const nGen = generated.length, nHand = hand.length;
 const summary = `${recs.length} medžiagos (${nHand} rankinės: ${TABLE.length} pavyzdinės + ${nHand - TABLE.length} produktų apdailos; ${nGen} sugeneruotos iš N.MAT), schemos klaidų ${schemaErrs}; ` +
   `N.MAT ${mat.length}/${mat.length} su atitikmeniu (trūksta ${cov.missing.length}), kaina = N.MAT ${consist}; €/m² lentelė ${tableOk}/${TABLE.length} = PriceBook (lauko dangos – lapo „Aplinka“ kodai: ${e8info.join(', ')}), visi ${allPriced} kodai kainyne; ` +
-  `licencijos ${Object.entries(lic).map(([k, v]) => k + ' ' + v).join(', ')}; R-MAT-COMPLEX-INSUL atmesta ${rejected}, leista ${accepted}; ${styles.length} stilių + ${packs.length} paketų paletės; ${checks} patikrų`;
+  `licencijos ${Object.entries(lic).map(([k, v]) => k + ' ' + v).join(', ')}; R-MAT-COMPLEX-INSUL atmesta ${rejected}, leista ${accepted}; ${styles.length} stilių + ${packs.length} paketų paletės; parduotuvės apdaila APD ${apdOk}/${APD.length} (${Object.entries(kinds).map(([k, v]) => k + ' ' + v).join(', ')}); dokumento lentelė su PBR ir masteliu ${docPbr}/${TABLE.length - 3}; ${checks} patikrų`;
 console.log(fails.length ? `MEDŽIAGOS (node) NEPAVYKO ${fails.length}/${checks}:\n  ` + fails.slice(0, 25).join('\n  ') + '\n' + summary : 'MEDŽIAGOS (node) OK – ' + summary);
 process.exit(fails.length ? 1 : 0);

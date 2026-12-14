@@ -331,6 +331,102 @@
     return out;
   }
 
+  /* ---- GRK-26: augalų filtrai – iš lapo „Augalų augimas“ (aukštis suaugus, šviesa, dirvožemis, atšiaurumo zona, visžalis / lapuotis, žydėjimas, kaina) ----
+     Lape nėra atskirų dirvožemio ir žydėjimo laiko stulpelių: dirvožemis – iš pastabų („rūgštaus dirvožemio“), žydėjimas – iš grupės („Žydintis …“);
+     žydėjimo mėnesių lape nėra (rodoma sąsajoje). */
+  function plantFacets(r) {
+    const mt = parseMature(r.mature), H = Math.max(mt ? mt.h : 0, r.h20 || 0);
+    const L = String(r.light || '').toLowerCase();
+    const light = { sun: /saulė/.test(L), half: /pusiau/.test(L) || /saulė\s*[–-]\s*pavėsis|pavėsis\s*[–-]\s*saulė/.test(L), shade: /pavėsis/.test(L.replace(/pusiau pavėsis/g, '')) };
+    const z = parseFloat(String(r.zone == null ? '' : r.zone).replace(',', '.'));
+    const pr = (typeof N !== 'undefined' && N.PRICES && N.PRICES[r.id]) || null;
+    return {
+      id: r.id, H, light, soil: /rūgšt/i.test(r.note || '') ? 'acid' : 'any', zone: isFinite(z) ? z : null,
+      evergreen: /Spygliuotis|Visžalis/i.test(r.group || ''), flowering: /Žydintis/i.test(r.group || '') || /rož|alyv|jazmin|hortenz/i.test(r.name || ''),
+      price: pr ? pr.m + pr.d : r.price, priceEst: !pr || pr.src !== 'sheet',
+    };
+  }
+  /** Filtras f: { hMin, hMax (m), light: 'sun'|'half'|'shade', soil: 'acid'|'any', zoneMax (USDA – Lietuvoje 5–6), leaf: 'evergreen'|'deciduous', flowering: true, priceMax (€) }. */
+  function plantFilter(f) {
+    f = f || {};
+    return sheetRows().filter((r) => {
+      const F = plantFacets(r);
+      if (f.hMin != null && F.H < f.hMin) return false;
+      if (f.hMax != null && F.H > f.hMax) return false;
+      if (f.light && !F.light[f.light]) return false;
+      if (f.soil === 'acid' && F.soil !== 'acid') return false;
+      if (f.soil === 'normal' && F.soil === 'acid') return false;
+      if (f.zoneMax != null && !(F.zone != null && F.zone <= f.zoneMax)) return false;
+      if (f.leaf === 'evergreen' && !F.evergreen) return false;
+      if (f.leaf === 'deciduous' && F.evergreen) return false;
+      if (f.flowering && !F.flowering) return false;
+      if (f.priceMax != null && !(F.price != null && F.price <= f.priceMax)) return false;
+      return true;
+    });
+  }
+
+  /* ---- GRK-27: aplinkos pirkinių sąrašas iš N.Core.site.derive kiekių ir lapų „Aplinka“ / „Augalų augimas“ kainų ----
+     Pirkimo vienetai (prielaidos – tikslinama): trinkelės – padėklais po 10 m² (+5 % atsarga); skalda, smėlis, gruntas – m³ × 1,2 (sutankinimas),
+     apvalinta iki 0,5 m³; mulčias – 50 l maišais (5 cm sluoksnis); tvora – 2,5 m segmentai ir stulpai (kiekis – iš stulpų skaičiavimo); terasos lentos ir
+     sijos +10 %; vejos sėklos – 30 g/m²; gyvatvorė AUG-03 – 2 sodinukai/m (lapo „Aplinka“ parametrai). „Trūksta kainos“ – kai lape eilutės nėra (est) arba kaina 0. */
+  const SHOP_CAT = [
+    [/^(AUG-[TSKV]\d|AUG-0[1-4]|APL-07|APL-08|APL-SOD)/, 'Augalai ir sodinukai'], [/^AUG-0[56]/, 'Veja'], [/^(DNG-0[1-4]|APL-PGR|APL-ZEM)/, 'Dangos ir pagrindas'],
+    [/^(DNG-05|DNG-06)/, 'Bortai ir dekoratyvinė skalda'], [/^(TVR|APL-01|APL-02)/, 'Tvoros ir vartai'], [/^(TER|APL-06|APL-TER)/, 'Terasos'],
+    [/^(PAR-06|APL-MUL|APL-GLN|APL-AUG)/, 'Gruntas, mulčias, gėlynai'], [/^(BAS|APL-11|APL-BAS)/, 'Baseinai ir tvenkiniai'], [/^(LAP|ELE-41|APL-09)/, 'Lauko apšvietimas'],
+    [/^(PAM-08|APL-SNT)/, 'Atraminės sienutės'], [/./, 'Lauko baldai ir kita'],
+  ];
+  const catOf = (code) => (SHOP_CAT.find(([re]) => re.test(code)) || [0, 'Kita'])[1];
+  const shopOf = (src) => { const m = /([a-z0-9-]+\.(?:lt|com|eu|cz|no|co\.uk))(\/lt)?/i.exec(String(src || '')); return m ? m[1].toLowerCase() + (m[2] || '') : ''; };
+  const up = (v, st) => Math.ceil(v / st - 1e-9) * st;
+  function buyOf(l) {
+    const c = l.code, q = l.qty;
+    if (/^DNG-0[13]$/.test(c)) return { buy: Math.ceil((q * 1.05) / 10 - 1e-9), unit: 'padėklai po 10 m²', note: '+5 % atsarga' };
+    if (/^APL-PGR-0[12]$/.test(c) || c === 'PAR-06') return { buy: up(q * 1.2, 0.5), unit: 'm³', note: '× 1,2 sutankinimas' };
+    if (c === 'DNG-04') return { buy: up(q * 0.05, 0.5), unit: 'm³ dekoratyvinio žvyro', note: '5 cm sluoksnis' };
+    if (c === 'DNG-05') return { buy: Math.ceil(q - 1e-9), unit: 'borteliai po 1 m' };
+    if (c === 'DNG-06') return { buy: up(q * 0.05, 0.5), unit: 'm³ skaldos', note: '5 cm sluoksnis' };
+    if (c === 'APL-MUL-01') return { buy: Math.ceil((q * 0.05) / 0.05 - 1e-9), unit: 'maišai po 50 l', note: '5 cm sluoksnis' };
+    if (c === 'AUG-05') return { buy: Math.ceil(q * 0.03 * 10) / 10, unit: 'kg sėklų', note: '30 g/m²' };
+    if (c === 'AUG-06') return { buy: Math.ceil(q * 1.05 - 1e-9), unit: 'm² rulonų', note: '+5 %' };
+    if (c === 'AUG-03') return { buy: Math.ceil(q * 2 - 1e-9), unit: 'sodinukai', note: '2 vnt./m' };
+    if (c === 'BAS-01' && (l.mult || 1) < 1) return { buy: 1, unit: 'kompl.', note: `baseino zona ${nf(q, 1)} m²` };
+    if (/^TER-0[123]$/.test(c)) return { buy: Math.ceil(q * 1.1 - 1e-9), unit: 'm² terasinių lentų', note: '+10 %' };
+    if (c === 'APL-TER-01') return { buy: Math.ceil(q * 1.1 - 1e-9), unit: 'm sijų', note: '+10 %' };
+    if (/^(TVR-01|TVR-02)$/.test(c)) return { buy: Math.ceil(q / 2.5 - 1e-9), unit: 'segmentai po 2,5 m' };
+    if (c === 'TVR-03') return { buy: Math.ceil(q - 1e-9), unit: 'm² lamelių' };
+    if (c === 'APL-01') return { buy: Math.ceil(q - 1e-9), unit: 'm tvoros', note: 'medinė – lentos pagal aukštį' };
+    return { buy: /vnt|kompl/.test(l.unit || '') ? Math.ceil(q - 1e-9) : Math.round(q * 100) / 100, unit: l.unit || '' };
+  }
+  function shopping(p, D) {
+    D = D || derive(p);
+    const by = new Map();
+    D.lines.forEach((l) => {
+      const k = l.code + '|' + (l.mult || 1);
+      if (!by.has(k)) by.set(k, Object.assign({}, l, { qty: 0, names: new Set() }));
+      const a = by.get(k); a.qty = r2(a.qty + l.qty); a.names.add(l.name);
+    });
+    // tvoros stulpai – kiekis iš stulpų skaičiavimo (TVR-01 kainoje, bet perkami atskirai)
+    const posts = D.objs.filter((o) => o.kind === 'fence').reduce((t, o) => t + ((o.q && o.q.posts) || 0), 0);
+    const rows = [];
+    by.forEach((l) => {
+      const pr = PRICE(l.code) || {}, mult = l.mult == null ? 1 : l.mult;
+      const raw = (N.PRICES || {})[l.code] || {};
+      const b = buyOf(l), incl = !!l.incl;
+      const m = (pr.m || 0) * mult * l.qty, d = (pr.d || 0) * mult * l.qty;
+      const missing = !incl && (raw.src === 'est' || raw.src == null || raw.src === 'missing' || (!raw.m && !raw.d));
+      rows.push({
+        code: l.code, cat: catOf(l.code), name: (raw.name || [...l.names][0] || l.code) + (raw.par ? ' (' + raw.par + ')' : ''), shop: shopOf(raw.source) || (raw.tab ? 'lapas „' + raw.tab + '“' : raw.src === 'sheet' ? 'kainų lentelė' : '—'),
+        qty: l.qty, unit: l.unit || raw.u || '', buy: b.buy, buyUnit: b.unit, note: [b.note, incl ? 'kaina įskaičiuota į sistemos eilutę' : '', missing ? (raw.src === 'est' ? 'kaina – įvertinimas' : 'kainos nėra') : ''].filter(Boolean).join('; '),
+        m, d, cost: m + d, incl, missing, src: raw.src || 'missing', date: raw.date || '',
+      });
+    });
+    if (posts) rows.push({ code: 'TVR-STULP', cat: 'Tvoros ir vartai', name: 'Tvoros stulpai', shop: '—', qty: posts, unit: 'vnt', buy: posts, buyUnit: 'stulpai', note: 'kaina įskaičiuota į tvoros m (TVR-01)', m: 0, d: 0, cost: 0, incl: true, missing: false, src: 'incl', date: '' });
+    const ORDER = SHOP_CAT.map((x) => x[1]);
+    const groups = ORDER.map((cat) => ({ cat, rows: rows.filter((r) => r.cat === cat).sort((a, b) => a.code.localeCompare(b.code)) })).filter((g) => g.rows.length);
+    groups.forEach((g) => { g.m = g.rows.reduce((t, r) => t + r.m, 0); g.cost = g.rows.reduce((t, r) => t + r.cost, 0); });
+    return { groups, rows, total: rows.reduce((t, r) => t + r.cost, 0), materials: rows.reduce((t, r) => t + r.m, 0), missing: rows.filter((r) => r.missing) };
+  }
+
   /* ---------- Nuolydžiai ir vandens nubėgimas (Modulis B) ----------
      Tinklelis 50 cm (didelio sklypo – stambesnis, ≤ 40 000 langelių), aukštis – N.Terrain.ground (arba opt.h(x, y) cm sintetiniams reljefams).
      Kryptis D8: stačiausio nuolydžio kaimynas; lokalūs minimumai, kurių sritis neliečia sklypo krašto, – balos; langelis ≤ 1 m nuo namo,
@@ -690,5 +786,5 @@
     return S.objects.length < n;
   }
 
-  C.site = { toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();

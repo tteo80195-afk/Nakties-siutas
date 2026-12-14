@@ -21,6 +21,9 @@
   const ad = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
   const r1 = (v) => Math.round(v * 10) / 10;
 
+  // Modulis A: ribos – iš taisyklių duomenų (data/rules/interior/virtuve.json → N.RULES_DATA), vienas šaltinis planuotojui ir patikroms
+  const RP = (id, k, def) => { const r = N.Core && N.Core.Rules && N.Core.Rules.byId(id); const v = r && r.params ? r.params[k] : null; return v == null ? def : v; };
+  const TRI = () => ({ min: RP('R-KIT-TRIANGLE', 'min', 3.6) * 100, max: RP('R-KIT-TRIANGLE', 'max', 7.9) * 100, sMin: RP('R-KIT-TRIANGLE', 'sideMin', 1.2) * 100, sMax: RP('R-KIT-TRIANGLE', 'sideMax', 2.7) * 100 });
   const DEP = 60, TOPD = 62, TOPZ = 87, TOPT = 3, BASEH = 87, TALLH = 220, UPZ = 145, UPH = 72, UPD = 35;
   const ISL_F = TOPD + 122, ISL_C = ISL_F + DEP / 2, ISL_T0 = TOPD + 120, ISL_T1 = ISL_F + DEP + 30; // salos fasadas, centras, stalviršio ribos (nuo sienos)
   const BW = [30, 40, 45, 60, 80, 90];
@@ -261,6 +264,7 @@
     const isl = ctx.items.find((it) => /^kit-island/.test(it.cat) || (it.kg === r.id && it.kr === 'i'));
     ctx.hadIsland = !!isl;
     ctx.islandAt = isl ? [isl.x, isl.y] : null;
+
     return ctx;
   }
 
@@ -436,7 +440,8 @@
       const sp = R[S.ri].pt((S.a + 6) * 5), hp = R[H.ri].pt((H.a + H.w / 2) * 5);
       const fa = T.end === 'A' ? T.a : T.b - 12, fp = R[T.ri].pt((fa + 6) * 5);
       const a = G.dist(sp, hp), b = G.dist(hp, fp), c = G.dist(fp, sp);
-      return { a, b, c, sum: a + b + c, ok: [a, b, c].every((v) => v >= 120 - 0.5 && v <= 270 + 0.5) && a + b + c >= 360 - 0.5 && a + b + c <= 790 + 0.5 };
+      const L = TRI();
+      return { a, b, c, sum: a + b + c, ok: [a, b, c].every((v) => v >= L.sMin - 0.5 && v <= L.sMax + 0.5) && a + b + c >= L.min - 0.5 && a + b + c <= L.max + 0.5 };
     };
     const run = (broad, dws) => {
       for (const T of tallOpts) for (const S of sinkC(broad)) for (const side of [1, -1]) for (const dw of dws) {
@@ -750,8 +755,9 @@
     else {
       const P = (it) => [it.x, it.y];
       const a = G.dist(P(sink), P(hob)), b = G.dist(P(hob), P(fr)), c = G.dist(P(fr), P(sink)), s = a + b + c;
-      const okS = [a, b, c].every((v) => v >= 119.5 && v <= 270.5), okT = s >= 359.5 && s <= 790.5;
-      add('tri', okS && okT, tt('Darbo trikampis {s} m (plautuvė–kaitlentė {a}, kaitlentė–šaldytuvas {b}, šaldytuvas–plautuvė {c} m); norma: suma 3,6–7,9 m, kiekviena kraštinė 1,2–2,7 m.', { s: f1(s / 100), a: f1(a / 100), b: f1(b / 100), c: f1(c / 100) }), 'relayout', 'Pataisyti', { sum: s, a, b, c });
+      const L = TRI();
+      const okS = [a, b, c].every((v) => v >= L.sMin - 0.5 && v <= L.sMax + 0.5), okT = s >= L.min - 0.5 && s <= L.max + 0.5;
+      add('tri', okS && okT, tt('Darbo trikampis {s} m (plautuvė–kaitlentė {a}, kaitlentė–šaldytuvas {b}, šaldytuvas–plautuvė {c} m); norma: suma {mn}–{mx} m, kiekviena kraštinė {smn}–{smx} m.', { s: f1(s / 100), a: f1(a / 100), b: f1(b / 100), c: f1(c / 100), mn: f1(L.min / 100), mx: f1(L.max / 100), smn: f1(L.sMin / 100), smx: f1(L.sMax / 100) }), 'relayout', 'Pataisyti', { sum: s, a, b, c });
     }
     // 2. darbinis paviršius tarp plautuvės ir kaitlentės
     if (sink && hob && sink.kr === hob.kr) {
@@ -793,7 +799,7 @@
     out.openBad = bad.map(([it, m]) => ({ id: it.id, why: m }));
     add('open', !bad.length, bad.length ? tt('Durys ir langai: {x}.', { x: bad.slice(0, 3).map(([it, m]) => `${defOf(it).name.split(' ').slice(0, 3).join(' ')} ${m}`).join('; ') + (bad.length > 3 ? tt(' ir dar {n}', { n: bad.length - 3 }) : '') }) : tt('Durys ir langai neužstoti, varstymo zonos laisvos.'), 'relayout', 'Pataisyti');
     // 5. praėjimai
-    const P0 = k.shape === 'U' || k.shape === 'island' ? 120 : 100;
+    const P0 = RP('R-KIT-PASSAGE', 'front', k.shape === 'U' || k.shape === 'island' ? 120 : 100); // praėjimas prieš spinteles (taisyklė R-KIT-PASSAGE)
     const runs = {};
     its.forEach((it) => { if (it.kr && it.kr.length === 1 && it.km !== 'top' && it.km !== 'stool' && it.km !== 'upper' && it.km !== 'hood' && it.kr !== 'i') (runs[it.kr] = runs[it.kr] || []).push(it); });
     const block = [];
@@ -1234,8 +1240,35 @@
       this.app.commit();
       if (!res.ok) this.app.toast(tt(res.err));
     });
+    /** Modulis A: darbo trikampis plane (plautuvė–kaitlentė–šaldytuvas) su kraštinių ilgiais; žalia – normoje, raudona – ne (ribos iš taisyklės R-KIT-TRIANGLE).
+        Piešiama iš esamų daiktų padėčių, todėl atsinaujina kiekvieno modulio tempimo metu. */
+    const triSvg = (pl, r) => {
+      const its = pl.p.items.filter((it) => it.kg === r.id && it.level === pl.li);
+      const S = its.find((it) => it.km === 'sink'), H = its.find((it) => it.km === 'hob'), Fr = its.find((it) => it.cat === 'km-tf60');
+      if (!S || !H || !Fr) return '';
+      const L = TRI(), sc = pl.view && pl.view.s ? pl.view.s : 1, fs = 12 / sc, lw = 2 / sc;
+      const P = [S, H, Fr].map((it) => [it.x, it.y]);
+      const sides = [[0, 1], [1, 2], [2, 0]].map(([i, j]) => ({ a: P[i], b: P[j], d: G.dist(P[i], P[j]) }));
+      const sum = sides.reduce((x, q) => x + q.d, 0), okSum = sum >= L.min - 0.5 && sum <= L.max + 0.5;
+      let h = `<g class="km-tri" pointer-events="none">`;
+      h += `<polygon points="${PS(P)}" style="fill:${okSum ? 'rgba(47,138,79,.08)' : 'rgba(192,57,43,.10)'};stroke:none"/>`;
+      const cen = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+      sides.forEach((q) => {
+        const ok = q.d >= L.sMin - 0.5 && q.d <= L.sMax + 0.5, col = ok ? '#2f8a4f' : '#c0392b';
+        const m0 = [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2], ov = [m0[0] - cen[0], m0[1] - cen[1]], ol = Math.hypot(ov[0], ov[1]) || 1;
+        const m = [m0[0] + (ov[0] / ol) * (16 / sc), m0[1] + (ov[1] / ol) * (16 / sc)]; // užrašas – į išorę nuo trikampio centro
+        h += `<line x1="${r1(q.a[0])}" y1="${r1(q.a[1])}" x2="${r1(q.b[0])}" y2="${r1(q.b[1])}" style="stroke:${col};stroke-width:${lw};stroke-dasharray:${6 / sc} ${4 / sc}"/>`;
+        h += `<text x="${r1(m[0])}" y="${r1(m[1])}" data-kmtri="${f1(q.d / 100)}" text-anchor="middle" style="font-size:${fs}px;fill:${col};stroke:#fff;stroke-width:${3 / sc}px;paint-order:stroke;font-weight:600">${f1(q.d / 100)} m</text>`;
+      });
+      const c = cen;
+      h += `<text x="${r1(c[0])}" y="${r1(c[1])}" data-kmtrisum="${f1(sum / 100)}" text-anchor="middle" style="font-size:${fs * 1.1}px;fill:${okSum ? '#2f8a4f' : '#c0392b'};stroke:#fff;stroke-width:${3 / sc}px;paint-order:stroke;font-weight:700">Σ ${f1(sum / 100)} m</text>`;
+      return h + '</g>';
+    };
+    const kmRoomOf = (pl) => { const a = pl.app; if (!a || !a.sel) return null; if (a.sel.kind === 'room') { const r = a.selObj(); return r && r.kitchen && r.level === pl.li ? r : null; } if (a.sel.kind === 'item') { const it = a.selObj(); const r = it && it.kg && pl.p.rooms.find((x) => x.id === it.kg); return r && r.level === pl.li ? r : null; } return null; };
     wrap(P2, 'render', function (orig) {
       orig.call(this);
+      const tr = kmRoomOf(this);
+      if (tr) { try { const t = triSvg(this, tr); const g0 = t && this.svg && (this.svg.querySelector('g.world') || this.svg.querySelector(':scope > g')); if (g0) g0.insertAdjacentHTML('beforeend', t); } catch (e) { console.error('kitchen triangle', e); } }
       const r = selRoom(this);
       if (!r) return;
       let h = '';
