@@ -147,7 +147,7 @@ Visų kiekių geometrijos taisymų bendras poveikis šablonų sąmatai: −0,80�
 |---|---|---|---|
 | TK-303 | Sąmata priklauso nuo patalpų ir daiktų tvarkos (inžinerija) | su-garazu-180 −2 049 € (−0,67 %) | taisoma |
 | TK-701 | l-istriza: lietvamzdžių išvadai (STD-23): rankinis 5 vnt, programa 6 vnt | +20 % (stogo etapas +0,2 %) | atviras – uždaras keturšlaičio karnizas 47,6 m skaidomas į 3 atvirus ruožus, ⌈ruožas ÷ 10⌉ kiekvienam (core/facade.js:417–431) |
-| TK-702 | du-aukstai-poslinkis: g/b plokštė virš 1 a. dalies be 2 a.: rankinis 28 m², programa 14 m² | −50 % (sienų etapas −4,2 %) | atviras – plotas = 1 a. − 2 a. (70 − 56), neatsižvelgiant, kad 14 m² 2 a. – konsolė už 1 a. ribų (core/structure.js:653–662) |
+| TK-702 | du-aukstai-poslinkis: g/b plokštė virš 1 a. dalies be 2 a.: rankinis 28 m², programa 14 m² | −50 % (sienų etapas −4,2 %) | ištaisyta (TK-310) – plotas = 1 a. − 2 a. (70 − 56), neatsižvelgiant, kad 14 m² 2 a. – konsolė už 1 a. ribų (core/structure.js:653–662) |
 | TK-703 | du-aukstai-poslinkis: monolitinės plokštės betonas žiniaraštyje: rankinis 0,22 m³/m², programa 0,20 m³/m² | −9 % | atviras – quantities.js:31 PER-01-MONO norma „~200 mm“, o D.slabs storis 300 − 80 = 220 mm |
 | TK-704 | rusys: juostinių pamatų betonas su rūsiu: rankinis 12,42 m³, programa 10,98 m³ | −11,6 % | atviras – su rūsiu – tipinis −1,50 skerspjūvis, gilinimo eilutės betonas 0, nors sąmatoje gilinama +20 cm (quantities.js:145–148) |
 | TK-705 | rusys: rūsio sienų tinkavimas: rankinis 80,33 m², programa 75,2 m² | −6,4 % | atviras – rūsio g/b išorinės sienos laikomos SIE-01 (tinkuojamos), vidinės – GK (netinkuojamos), nors sąmatoje SIE-06 (core/takeoff.js:507–512) |
