@@ -4,7 +4,7 @@
   "title": "L formos vienaukštis su įstriža siena",
   "notes": [
    "Kontūras pagal ašis – L raidė 12 × 10 m su nukirstu 3 × 3 m kampu (įstriža siena 45°, 4,24 m). Sienos 40 cm, pertvaros 12 cm, aukštas 2,80 m. Stogas – keturšlaitis 30°, karnizas 50 cm; juostiniai pamatai.",
-   "Grynasis kontūras sudarytas rankomis: kiekviena kraštinės atkarpa pastumta per pusę TOS atkarpos sienos storio. Svetainės pietinė kraštinė yra dalinai pertvara (12 cm), dalinai išorinė siena (40 cm) – todėl grynajame kontūre yra laiptelis ties x = 680 (T65 – programa visai kraštinei taiko vieną storį pagal vidurio tašką).",
+   "Grynasis kontūras sudarytas rankomis: kiekviena kraštinės atkarpa pastumta per pusę TOS atkarpos sienos storio. Svetainės pietinė kraštinė yra dalinai pertvara (12 cm), dalinai išorinė siena (40 cm) – todėl grynajame kontūre yra laiptelis ties x = 680 (T65 ištaisyta: programa kraštinę dalija į atkarpas pagal tikras sienas; anksčiau visai kraštinei imdavo vieną storį pagal vidurio tašką – 31,45 m²).",
    "Pertvarų ir apdailos plotai – pagal laisvą sienos ilgį / grynąjį perimetrą (tarp sienų paviršių). Išorinės sienos mūras – ašių metodu (kampai vieną kartą), fasadas ir cokolis – išorinio paviršiaus perimetru.",
    "Programos deklaruotos prielaidos, naudotos ta pačia konstanta: PAR-04 = plotas iki ašių × 1,6; viršutinio aukšto sienų aukštis + 25 cm; sąramos = angos plotis + 0,5 m; tinkuojama 0,5 dažomų sienų (T71); stogo konstrukcijos eilutėje – 75 % STO kainos (CED-11); šiltinimo storiai – mažiausi, kuriems U ≤ U(A++).",
    "Energijoje atitvarų plotai – programos konvencija (sienų ašys × (aukštas + perdanga), grindys ir šalto stogo perdanga × 1,1 – ašių plotas). C1, C2, Kers – STR 2.01.02:2016 2 priedo mėnesinis balansas, perrašytas nepriklausomai; vidinių išsiskyrimų ir sistemų prielaidos – kaip programos (žr. _ranka-b.js).",
@@ -20,7 +20,10 @@
     "dev": 0,
     "st": "ok",
     "f": "12×5 + 7×5 − 3×3/2",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "build",
@@ -31,40 +34,52 @@
     "dev": 0.00006925125823812716,
     "st": "ok",
     "f": "A + P·0,2 + 0,2²·Σtg(θ/2); Σtg = 4 − 1 + 2·tg 22,5° = 3,828",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "naud",
     "label": "Naudingasis plotas",
     "unit": "m²",
     "hand": 79.66300894756598,
-    "prog": 79.279408947566,
-    "dev": -0.004815283844631976,
+    "prog": 79.66300894756598,
+    "dev": 0,
     "st": "ok",
     "f": "Σ grynųjų kontūrų plotų",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "bendr",
     "label": "Bendrasis plotas",
     "unit": "m²",
     "hand": 79.66300894756598,
-    "prog": 79.279408947566,
-    "dev": -0.004815283844631976,
+    "prog": 79.66300894756598,
+    "dev": 0,
     "st": "ok",
     "f": "= naudingasis (garažo nėra)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "gyv",
     "label": "Gyvenamasis plotas",
     "unit": "m²",
     "hand": 43.949808947565984,
-    "prog": 43.56620894756599,
-    "dev": -0.008728138055335928,
+    "prog": 43.949808947565984,
+    "dev": 0,
     "st": "ok",
     "f": "svetainė + miegamasis",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pag",
@@ -75,7 +90,10 @@
     "dev": 0,
     "st": "ok",
     "f": "virtuvė + koridorius + vonia",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-k1",
@@ -86,18 +104,24 @@
     "dev": 0,
     "st": "ok",
     "f": "3,74 × 4,74",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-k2",
     "label": "Svetainė (su įstriža siena) – grynasis plotas",
     "unit": "m²",
     "hand": 31.832208947565988,
-    "prog": 31.44860894756599,
-    "dev": -0.012050687422662486,
-    "st": "known",
+    "prog": 31.832208947565988,
+    "dev": 0,
+    "st": "ok",
     "f": "7,74 × 4,60 − 2,883²/2 + laiptelis 2,74 × 0,14; jei visa pietinė kraštinė išorinė – 31.449",
-    "known": "T65"
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-k3",
@@ -108,7 +132,10 @@
     "dev": 0,
     "st": "ok",
     "f": "6,60 × 1,38",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-k4",
@@ -119,7 +146,10 @@
     "dev": 0,
     "st": "ok",
     "f": "3,74 × 3,24",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-k5",
@@ -130,7 +160,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2,74 × 3,24",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIE-01",
@@ -141,7 +174,10 @@
     "dev": 0.0004256146677653242,
     "st": "ok",
     "f": "ašių perimetras 42,243 × (2,80 + 0,25) − angos 11,49",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIE-05",
@@ -152,7 +188,10 @@
     "dev": 0.0003042750646585529,
     "st": "ok",
     "f": "laisvas ilgis 21,18 m × 2,80 − durys 4 × 1,68",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIE-07",
@@ -163,7 +202,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ (plotis + 0,5) per 7 išorines angas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PAM-01",
@@ -174,7 +216,10 @@
     "dev": -0.0010094228586491547,
     "st": "ok",
     "f": "išorinių sienų ašių perimetras (vidinių laikančių nėra)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PAM-01g",
@@ -185,7 +230,10 @@
     "dev": 0.0009999999999999315,
     "st": "ok",
     "f": "(−150 − ⌊(−45 − 120)/10⌋·10) / 130 = 20/130",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "beton-geo",
@@ -196,7 +244,10 @@
     "dev": -9.751019955774117e-16,
     "st": "ok",
     "f": "42,243 × (0,40 × 1,20 + 0,70 × 0,30)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "beton-bom",
@@ -207,7 +258,10 @@
     "dev": -9.751019955774117e-16,
     "st": "ok",
     "f": "tas pats pamatų tūris kaip pamatų modelyje (0,69 m³/m)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PAR-04",
@@ -218,7 +272,10 @@
     "dev": 0,
     "st": "ok",
     "f": "round(90,5 × 1,6) – programos prielaida",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STO-02",
@@ -229,7 +286,10 @@
     "dev": -0.00007709097790753545,
     "st": "ok",
     "f": "(A + P·0,7 + 0,7²·3,828) / cos 30°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STD-01",
@@ -240,7 +300,10 @@
     "dev": -0.00007709097790753545,
     "st": "ok",
     "f": "= šlaitų plotas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STD-09",
@@ -251,7 +314,10 @@
     "dev": -0.00005122976537555615,
     "st": "ok",
     "f": "karnizo linija: P + 2·0,7·3,828",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "FAS-01",
@@ -262,7 +328,10 @@
     "dev": -0.00016993167490935216,
     "st": "ok",
     "f": "išorinis perimetras 43,774 × 3,05 − angos 11,49",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "FAS-06",
@@ -273,7 +342,10 @@
     "dev": 0.0005936961697070781,
     "st": "ok",
     "f": "išorinis perimetras × 0,5",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LAN-01",
@@ -284,7 +356,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ 6 langų plotų",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LAN-06",
@@ -295,7 +370,10 @@
     "dev": 0,
     "st": "ok",
     "f": "= langų plotas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LAN-07",
@@ -306,7 +384,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ langų pločių",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "DUR-02",
@@ -317,7 +398,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "DUR-04",
@@ -328,29 +412,38 @@
     "dev": 0,
     "st": "ok",
     "f": "4",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "GRI-01",
     "label": "Grindų pagrindas (GRI-01)",
     "unit": "m²",
     "hand": 79.66300894756598,
-    "prog": 79.2,
-    "dev": -0.005812094643208029,
+    "prog": 79.60000000000001,
+    "dev": -0.0007909436060524428,
     "st": "ok",
     "f": "Σ grynųjų plotų",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "GRI-05",
     "label": "Ąžuolo grindys (GRI-05)",
     "unit": "m²",
     "hand": 53.05780894756599,
-    "prog": 52.6,
-    "dev": -0.008628493272656869,
+    "prog": 53,
+    "dev": -0.0010895464534375566,
     "st": "ok",
     "f": "svetainė + koridorius + miegamasis",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "GRI-07",
@@ -361,40 +454,52 @@
     "dev": -0.00019545051343327572,
     "st": "ok",
     "f": "virtuvė + vonia",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LUB-01",
     "label": "GK lubos (LUB-01)",
     "unit": "m²",
     "hand": 79.66300894756598,
-    "prog": 79.2,
-    "dev": -0.005812094643208029,
+    "prog": 79.60000000000001,
+    "dev": -0.0007909436060524428,
     "st": "ok",
     "f": "= grindų plotas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SAP-02",
     "label": "Sienų dažymas (SAP-02)",
     "unit": "m²",
     "hand": 173.71355554421825,
-    "prog": 173,
-    "dev": -0.004107656089260224,
+    "prog": 173.8,
+    "dev": 0.0004976264259340142,
     "st": "ok",
     "f": "Σ (grynasis perimetras × 2,80 − angos), be vonios",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SAP-01",
     "label": "Sienų tinkavimas (SAP-01)",
     "unit": "m²",
-    "hand": 86.85677777210913,
-    "prog": 42.3,
-    "dev": -0.5129913740182163,
-    "st": "known",
-    "f": "0,5 × dažomų sienų plotas (programa tinkuoja tik mūrinių sienų dalį – GK pertvaros netinkuojamos, T71)",
-    "known": "T71"
+    "hand": 42.14077777210913,
+    "prog": 41.8,
+    "dev": -0.008086651223003262,
+    "st": "ok",
+    "f": "0,5 × mūrinių (išorinių) sienų vidinis paviršius be angų, be vonios (T71: GK pertvaros netinkuojamos; patikslinta 2026-12-14, buvo 0,5 × visų dažomų sienų = 86,86) – TK-706 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SAP-04",
@@ -405,7 +510,10 @@
     "dev": 0.0010234105155430481,
     "st": "ok",
     "f": "vonia: 11,96 × 2,80 − 2,22",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "VON-06",
@@ -416,29 +524,38 @@
     "dev": 0.0027595944037993795,
     "st": "ok",
     "f": "8,878 + 11,96 × 0,3",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "GRI-09",
     "label": "Grindjuostės (GRI-09)",
     "unit": "m",
     "hand": 47.391269837220804,
-    "prog": 47.2,
-    "dev": -0.004035971981290511,
+    "prog": 47.5,
+    "dev": 0.002294307857811396,
     "st": "ok",
     "f": "grynieji perimetrai − durų pločiai (svetainė, koridorius, miegamasis)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIL-05",
     "label": "Grindų šiltinimas 15 → 25 cm (SIL-05)",
     "unit": "m²",
     "hand": 79.66300894756598,
-    "prog": 79.3,
-    "dev": -0.004556806883919222,
+    "prog": 79.7,
+    "dev": 0.0004643441532363645,
     "st": "ok",
     "f": "pirmo aukšto grindų plotas (× 2 sluoksniai po 5 cm)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-prep",
@@ -449,7 +566,10 @@
     "dev": 0,
     "st": "ok",
     "f": "PAR-01…05",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-found",
@@ -460,29 +580,52 @@
     "dev": -0.000876224115030289,
     "st": "ok",
     "f": "PAM-01 × 168 €/m × (1 + 20/130)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-shell",
     "label": "Etapas: sienos ir perdangos, €",
     "unit": "€",
-    "hand": 9173.21297526426,
+    "hand": 15960.71297526426,
     "prog": 15964.1,
-    "dev": 0.7402953624915822,
-    "st": "known",
-    "f": "SIE-01 + SIE-05 + SIE-07 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 90,5 m² – V2-E5, rankiniame jos nėra)",
-    "known": "V2-E5"
+    "dev": 0.00021221011498609278,
+    "st": "ok",
+    "f": "SIE-01 + SIE-05 + SIE-07 + lubų g/b perdanga po šaltu stogu PER-01 90,5 m² × 75 € (V2-E5 – realus elementas; įtraukta 2026-12-14)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-roof",
     "label": "Etapas: stogas be STK, kraigų ir slėnių, €",
     "unit": "€",
-    "hand": 21172.487586637122,
-    "prog": 21440.88,
-    "dev": 0.012676470455567678,
-    "st": "known",
-    "f": "STO-02 × 0,75 + SIL-04 × 2 + STD-01 + STD-09",
-    "known": "TK-105"
+    "hand": 21397.487586637122,
+    "prog": 21395.88,
+    "dev": -0.00007512969130661299,
+    "st": "ok",
+    "f": "STO-02 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + lietvamzdžių išvadai STD-23 5 × 45 € (įtraukta 2026-12-14; skirtumas su programos 6 vnt. – 0,2 %)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "STD-23",
+    "label": "Lietvamzdžių išvadai (STD-23)",
+    "unit": "vnt",
+    "hand": 5,
+    "prog": 5,
+    "dev": 0,
+    "st": "ok",
+    "f": "R-GUT-DOWNPIPE ⌈karnizo ilgis 47,6 m ÷ 10 m⌉ = 5; programa uždarą keturšlaičio karnizą skaido į 3 atvirus ruožus (15,8 + 8 + 23,4 m) ir kiekvienam ima ⌈ruožas ÷ 10⌉ → 2 + 1 + 3 = 6 (app/js/core/facade.js:417–431) – TK-701 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-open",
@@ -493,7 +636,10 @@
     "dev": 0,
     "st": "ok",
     "f": "LAN-01 + LAN-06 + DUR-02",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-fac",
@@ -504,29 +650,38 @@
     "dev": 0.0024602715593068643,
     "st": "ok",
     "f": "FAS-01 + SIL-01 + FAS-06 + LAN-08",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-int",
     "label": "Etapas: vidaus apdaila be elektros, €",
     "unit": "€",
-    "hand": 19056.527051545974,
-    "prog": 18024.249999999996,
-    "dev": -0.05416921187967635,
-    "st": "known",
-    "f": "grindys, sienos, lubos, plytelės, durys, palangės, SIL-05 (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71)",
-    "known": "T71"
+    "hand": 18095.133051545978,
+    "prog": 18085.399999999998,
+    "dev": -0.0005378822868145907,
+    "st": "ok",
+    "f": "grindys, sienos, lubos, plytelės, durys, palangės, SIL-05; tinkavimas – tik mūrinių sienų dalis × 0,5 (T71)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "Ah",
     "label": "Šildomas plotas Ah",
     "unit": "m²",
     "hand": 79.66300894756598,
-    "prog": 79.27940894756598,
-    "dev": -0.004815283844632155,
+    "prog": 79.66300894756598,
+    "dev": 0,
     "st": "ok",
     "f": "Σ grynųjų plotų",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-walls",
@@ -537,7 +692,10 @@
     "dev": 1.429401800253498e-16,
     "st": "ok",
     "f": "(42,243 × 3,10 − 11,49) × 0,1040",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-roof",
@@ -548,7 +706,10 @@
     "dev": 0,
     "st": "ok",
     "f": "90,5 × 1,1 × 0,0906",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-floor",
@@ -559,7 +720,10 @@
     "dev": 1.5577978070685352e-16,
     "st": "ok",
     "f": "90,5 × 0,105 × 0,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-win",
@@ -570,7 +734,10 @@
     "dev": 0,
     "st": "ok",
     "f": "9,39 × 0,9",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-door",
@@ -581,7 +748,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2,1 × 1,0",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-edge",
@@ -592,7 +762,10 @@
     "dev": 0,
     "st": "ok",
     "f": "42,243 × 0,10",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "Henv",
@@ -603,7 +776,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ U·A + Ψ·l + angų perimetras 35,8 × 0,05",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "HenvA",
@@ -614,51 +790,332 @@
     "dev": 0,
     "st": "ok",
     "f": "tie patys plotai su U(A++), Ψ(A++)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "H",
     "label": "Bendras šilumos perdavimo koef. H",
     "unit": "W/K",
     "hand": 54.411665928432875,
-    "prog": 54.382450952432876,
-    "dev": -0.0005369248579601448,
+    "prog": 54.411665928432875,
+    "dev": 0,
     "st": "ok",
     "f": "Htr (+0,02·Aenv) + Hve",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "C1",
     "label": "C1 (energinio naudingumo rodiklis)",
     "unit": "",
     "hand": 0.10210368146097097,
-    "prog": 0.10208985417116721,
-    "dev": -0.00013542400828165854,
+    "prog": 0.10210368146097093,
+    "dev": -4.077557520720512e-16,
     "st": "ok",
     "f": "mėnesinis balansas: QPRn / QN.PRn",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "C2",
     "label": "C2 (karštas vanduo)",
     "unit": "",
     "hand": 0.14927098424780727,
-    "prog": 0.14916811948474745,
-    "dev": -0.0006891142547104153,
+    "prog": 0.14927098424780727,
+    "dev": 0,
     "st": "ok",
     "f": "mėnesinis PV paskirstymas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "Kers",
     "label": "Kers (atsinaujinanti / neatsinaujinanti)",
     "unit": "",
     "hand": 2.5933906733709695,
-    "prog": 2.5953318657684203,
-    "dev": 0.0007485152227094303,
+    "prog": 2.5933906733709695,
+    "dev": 0,
     "st": "ok",
     "f": "aplinkos šiluma + PV / tinklo elektra",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "cls-hand",
+    "label": "Energinė klasė pagal rankinius C1, C2, Kers, Henv",
+    "unit": "",
+    "hand": "A++",
+    "prog": "A++",
+    "dev": null,
+    "st": "ok",
+    "f": "C1 0.102 < 0,30, C2 0.149 ≤ 0,70, Kers 2.59 > 1, Henv ≤ Henv(A++)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "rebar-bom",
+    "label": "Armatūra A500 medžiagų žiniaraštyje (pamatai)",
+    "unit": "kg",
+    "hand": 1169.796203643303,
+    "prog": 1168.7712000000001,
+    "dev": -0.0008762241150300392,
+    "st": "ok",
+    "f": "24 kg/m × 42,243 m × (1 + 20/130)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-conc",
+    "label": "Lubų perdangos betonas (D.slabs)",
+    "unit": "m³",
+    "hand": 10.950500000000002,
+    "prog": 10.950500000000002,
+    "dev": 0,
+    "st": "ok",
+    "f": "90,5 m² × 0,22 m × 0,55 (kanalinės plokštės)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-rebar",
+    "label": "Lubų perdangos armatūra (D.slabs)",
+    "unit": "kg",
+    "hand": 226.25,
+    "prog": 226.25,
+    "dev": 0,
+    "st": "ok",
+    "f": "90,5 m² × 2,5 kg/m²",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-joint",
+    "label": "Sandūrų betonas žiniaraštyje",
+    "unit": "m³",
+    "hand": 1.3575,
+    "prog": 1.3575,
+    "dev": 0,
+    "st": "ok",
+    "f": "90,5 × 0,015",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-ring",
+    "label": "Žiedinės sijos armatūra žiniaraštyje",
+    "unit": "kg",
+    "hand": 226.25,
+    "prog": 226.25,
+    "dev": 0,
+    "st": "ok",
+    "f": "90,5 × 2,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-win",
+    "label": "Langų skaičius (žiniaraštis)",
+    "unit": "vnt",
+    "hand": 6,
+    "prog": 6,
+    "dev": 0,
+    "st": "ok",
+    "f": "6",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-door",
+    "label": "Durų skaičius (žiniaraštis: lauko + vidaus)",
+    "unit": "vnt",
+    "hand": 5,
+    "prog": 5,
+    "dev": 0,
+    "st": "ok",
+    "f": "1 + 4",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-wa",
+    "label": "Langų plotas (žiniaraštis)",
+    "unit": "m²",
+    "hand": 9.39,
+    "prog": 9.39,
+    "dev": 0,
+    "st": "ok",
+    "f": "Σ 6 langų",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-ua",
+    "label": "Langų U·A (žiniaraštis Uw × plotas)",
+    "unit": "W/K",
+    "hand": 8.451,
+    "prog": 8.451,
+    "dev": 0,
+    "st": "ok",
+    "f": "9,39 × 0,9",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-ud",
+    "label": "Lauko durų U·A (žiniaraštis)",
+    "unit": "W/K",
+    "hand": 2.1,
+    "prog": 2.1,
+    "dev": 0,
+    "st": "ok",
+    "f": "2,1 × 1,0",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-sum",
+    "label": "Angų žiniaraščio suma",
+    "unit": "€",
+    "hand": 3988.61,
+    "prog": 3988.6099999999997,
+    "dev": -1.1401148542636762e-16,
+    "st": "ok",
+    "f": "langai (LAN-01 + LAN-06 + palangės LAN-07 / LAN-08 = plotis + 0,1) + durys DUR-02 + DUR-04 × 4",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-est",
+    "label": "Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": -4.547473508864641e-13,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "st-land",
+    "label": "Etapas: aplinka (numatytasis sklypas), €",
+    "unit": "€",
+    "hand": 6395.144171721552,
+    "prog": 6395.5,
+    "dev": 0.00005564038415605074,
+    "st": "ok",
+    "f": "tvora 104 × 20,5 + vartai 2090 + veja (720 − 99,11) × 3,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-ar",
+    "label": "Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė",
+    "unit": "€",
+    "hand": 0,
+    "prog": 2.2737367544323206e-13,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-stages",
+    "label": "Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma",
+    "unit": "€",
+    "hand": 0,
+    "prog": 1.4551915228366852e-11,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-base",
+    "label": "Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių)",
+    "unit": "€",
+    "hand": 89614.08624205552,
+    "prog": 89622.58839999998,
+    "dev": 0.00009487524005426142,
+    "st": "ok",
+    "f": "Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-total",
+    "label": "Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių)",
+    "unit": "€",
+    "hand": 90958.29753568635,
+    "prog": 90966.92722599996,
+    "dev": 0.00009487524005409345,
+    "st": "ok",
+    "f": "rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-x",
+    "label": "Aritmetinė patikra: E.total = E.base.total + priedų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": -3.1377567211166024e-11,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    }
   ]
  },
@@ -670,8 +1127,8 @@
    "Laiptai 100 × 360 cm 1 a. prieškambaryje; jų anga 3,6 m² 2 a. koridoriaus perdangoje: atimama iš koridoriaus grindų ploto ir iš perdangos (T48).",
    "Grynieji plotai – tarp sienų paviršių: prie laikančios sienos atimama pusė JOS storio (12,5 cm), ne pertvaros (6 cm).",
    "Pertvaros ir laikanti siena – laisvu ilgiu tarp sienų paviršių; išorinis mūras – ašių metodu, frontonų trikampiai – mūre iki stogo (TK-251, pridėta 2026-12-14); fasadas, cokolis ir plokščias stogas – išorinio paviršiaus matmenimis. Laikančios sienos pamatas – laisvu ilgiu 6,60 m (ašimis 7,0 m; skirtumas < 1 %).",
-   "Programos deklaruotos prielaidos: PAR-04 × 1,6; viršutinio aukšto sienų aukštis + 25 cm; sąramos plotis + 0,5 m (ir laikančios sienos angai – T47); tinkuojama 0,5 dažomų sienų; STO × 0,75 (CED-11); konsolės grindų U 0,15; perdangos plotas – iki sienų ašių.",
-   "Netikrinama: gegnės ir lotos (STK), laiptų turėklai (LAI-04), inžinerija ir aplinka; konsolės apačios (sofito) apdaila programoje nenumatyta – nekiekinama ir čia."
+   "Programos deklaruotos prielaidos: PAR-04 × 1,6; viršutinio aukšto sienų aukštis + 25 cm; sąramos plotis + 0,5 m (ir laikančios sienos angai – T47); tinkuojama 0,5 mūrinių sienų paviršiaus (T71); STO × 0,75 (CED-11); konsolės grindų U 0,15; perdangos plotas – iki sienų ašių.",
+   "Inžinerija (mep), šviestuvai ir laiptų turėklai (LAI-04) – tik aritmetinė patikra (kiekis × kaina = eilutė); konsolės apačios (sofito) apdaila programoje nenumatyta – nekiekinama ir čia."
   ],
   "rows": [
    {
@@ -683,7 +1140,10 @@
     "dev": 0,
     "st": "ok",
     "f": "70 + 56",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "build",
@@ -694,7 +1154,10 @@
     "dev": 2.042963587579357e-16,
     "st": "ok",
     "f": "(70 + 34·0,2 + 0,16) + (56 + 30·0,2 + 0,16)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "naud",
@@ -705,7 +1168,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ grynųjų plotų − laiptų anga 3,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "naud0",
@@ -716,7 +1182,10 @@
     "dev": 1.1597100258860114e-16,
     "st": "ok",
     "f": "37,455 + 11,907 + 11,907",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "naud1",
@@ -727,7 +1196,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2 × 12,118 + (10,488 − 3,6) + 4,768 + 8,248",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "gyv",
@@ -738,7 +1210,10 @@
     "dev": 0,
     "st": "ok",
     "f": "svetainė + 2 miegamieji + kabinetas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pag",
@@ -749,7 +1224,10 @@
     "dev": 0,
     "st": "ok",
     "f": "virtuvė + prieškambaris + koridorius + vonia",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-a1",
@@ -760,7 +1238,10 @@
     "dev": 0,
     "st": "ok",
     "f": "5,675 × 6,60 (jei siena 12 cm – 37.884)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-a2",
@@ -771,7 +1252,10 @@
     "dev": 0,
     "st": "ok",
     "f": "3,675 × 3,24",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-a3",
@@ -782,7 +1266,10 @@
     "dev": 0,
     "st": "ok",
     "f": "3,675 × 3,24",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-b3",
@@ -793,7 +1280,10 @@
     "dev": 0,
     "st": "ok",
     "f": "7,60 × 1,38 − 1,0 × 3,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-b5",
@@ -804,7 +1294,10 @@
     "dev": 0,
     "st": "ok",
     "f": "4,74 × 1,74",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIE-01",
@@ -815,7 +1308,10 @@
     "dev": 0.00047024552834727424,
     "st": "ok",
     "f": "34 × 3,10 − 17,55 + 30 × 3,05 − 10,71 + frontonai 2 × ½ × 7,4 × 3,7 × tg 35° (TK-251: frontonai – mūras; ankstesnis rankinis be jų)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIE-06",
@@ -826,7 +1322,10 @@
     "dev": 0.0006027727546717974,
     "st": "ok",
     "f": "6,60 × 2,80 − 1,89",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIE-05",
@@ -837,18 +1336,52 @@
     "dev": 0.00010275028256352433,
     "st": "ok",
     "f": "3,675 × 2,8 − 1,68 + 20,18 × 2,8 − 4 × 1,68",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIE-07",
     "label": "Sąramos (SIE-07)",
     "unit": "m",
-    "hand": 24.599999999999998,
-    "prog": 24.6,
-    "dev": 1.4441925523579274e-16,
+    "hand": 21.099999999999998,
+    "prog": 21.1,
+    "dev": 1.6837505586732233e-16,
     "st": "ok",
-    "f": "Σ (plotis + 0,5) per 12 išorinių angų + laikančios sienos durys 0,9 + 0,5",
-    "known": "T47"
+    "f": "Σ (plotis + 0,5) per 11 išorinių angų ≤ 2,4 m + laikančios sienos durys 0,9 + 0,5 (T47 ištaisyta); 3,0 m HST – SIJ-01 (TK-605, 2026-12-14: rankinis 24,6 → 21,1 m pagal priimtą taisyklę, ne klaida)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SIJ-ang",
+    "label": "Plieninė sija virš 3,0 m HST (SIJ-01, TK-605)",
+    "unit": "m",
+    "hand": 3.5,
+    "prog": 3.5,
+    "dev": 0,
+    "st": "ok",
+    "f": "3,00 + 2 × 0,25 m atramos = 3,5 m; HEB100 (M_Ed 4,6 kNm – tik mūras virš angos)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SIJ-ang-k",
+    "label": "SIJ-01 virš HST: daugiklis (profilio masė ÷ 61,3)",
+    "unit": "",
+    "hand": 0.33278955954323003,
+    "prog": 0.333,
+    "dev": 0.0006323529411764869,
+    "st": "ok",
+    "f": "HEB100 20,4 kg/m ÷ 61,3",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PER-01",
@@ -859,7 +1392,10 @@
     "dev": 0,
     "st": "ok",
     "f": "56 − laiptų anga 3,6 (tik tarpaukštinė perdanga; plokščio stogo plokštė – atskira eilutė)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PAM-01",
@@ -870,7 +1406,10 @@
     "dev": 0,
     "st": "ok",
     "f": "34 + laikanti siena 6,60",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PAR-04",
@@ -881,7 +1420,10 @@
     "dev": 0,
     "st": "ok",
     "f": "round(70 × 1,6)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STO-01",
@@ -892,7 +1434,10 @@
     "dev": 0.00007924353417938966,
     "st": "ok",
     "f": "9,4 × 8,4 / cos 35°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STD-09",
@@ -903,7 +1448,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2 × 9,4",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STD-21",
@@ -914,7 +1462,10 @@
     "dev": 0,
     "st": "ok",
     "f": "9,4",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STD-22",
@@ -925,7 +1476,10 @@
     "dev": -0.00043946976640878556,
     "st": "ok",
     "f": "4 × 4,2 / cos 35°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STO-04",
@@ -936,7 +1490,10 @@
     "dev": 0,
     "st": "ok",
     "f": "išorės matmenimis 4,0 × 7,4 (ašimis 4 × 7 = 28)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STD-06",
@@ -947,7 +1504,10 @@
     "dev": 0,
     "st": "ok",
     "f": "= plokščio stogo plotas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "FAS-01",
@@ -958,7 +1518,10 @@
     "dev": -0.0002614821971423309,
     "st": "ok",
     "f": "35,6 × 3,10 − 17,55 + 31,6 × 3,05 − 10,71 + frontonai 2 × 7,4 × 3,7 × tg35° / 2",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "gable",
@@ -969,7 +1532,10 @@
     "dev": -3.7062096120557926e-16,
     "st": "ok",
     "f": "2 × ½ × 7,4 × 3,7 × tg 35°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "FAS-06",
@@ -980,7 +1546,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1 a. išorinis perimetras 35,6 × 0,5",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LAN-01",
@@ -991,7 +1560,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ langų be HST",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LAN-05",
@@ -1002,7 +1574,10 @@
     "dev": 1.2872151010146743e-16,
     "st": "ok",
     "f": "3,0 × 2,3",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LAN-07",
@@ -1013,7 +1588,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ langų su palange pločių",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "DUR-04",
@@ -1024,7 +1602,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2 + 4",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LAI-01",
@@ -1035,7 +1616,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "GRI-01",
@@ -1046,7 +1630,10 @@
     "dev": -0.00007020379973326418,
     "st": "ok",
     "f": "Σ grynųjų plotų",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LUB-01",
@@ -1057,7 +1644,10 @@
     "dev": -0.00007020379973326418,
     "st": "ok",
     "f": "Σ grindų plotų (anga – 1 a. lubose, ne 2 a.)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SAP-02",
@@ -1068,7 +1658,10 @@
     "dev": 0.0003026634382565984,
     "st": "ok",
     "f": "Σ (grynasis perimetras × 2,80 − angos), be vonios",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SAP-04",
@@ -1079,7 +1672,10 @@
     "dev": 0.0013993353157248764,
     "st": "ok",
     "f": "vonia 8,96 × 2,80 − 2,22",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "GRI-09",
@@ -1090,7 +1686,10 @@
     "dev": 0.0027635215159884886,
     "st": "ok",
     "f": "grynieji perimetrai − durų pločiai",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIL-05",
@@ -1101,7 +1700,10 @@
     "dev": 0.0005059654964175344,
     "st": "ok",
     "f": "1 a. grindų plotas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-prep",
@@ -1112,7 +1714,10 @@
     "dev": 0,
     "st": "ok",
     "f": "PAR-01…05",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-found",
@@ -1123,29 +1728,234 @@
     "dev": 0.00011413225914741919,
     "st": "ok",
     "f": "PAM-01 (40,6 m) + gilinimas 34 m × 20/130",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-shell",
     "label": "Etapas: sienos ir perdangos, €",
     "unit": "€",
-    "hand": 18487.862531789997,
-    "prog": 23743.300000000003,
-    "dev": 0.28426420086006415,
-    "st": "known",
-    "f": "SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01 (programa dar prideda V2-E5 perdangas: lubas po šaltu stogu 56 m² ir 1 a. dalies be 2 a. 14 m² – rankiniame jų nėra)",
-    "known": "V2-E5"
+    "hand": 24825.99140617825,
+    "prog": 24831.572500000002,
+    "dev": 0.00022480849728974205,
+    "st": "ok",
+    "f": "SIE-01 + SIE-05 + SIE-06 + SIE-07 + SIJ-01 virš HST (TK-605) + PER-01 (52,4 + lubos po šaltu stogu 56 + plokščio stogo plokštė 28 m²) × 75 € (V2-E5 perdangos įtrauktos 2026-12-14; likęs skirtumas – plokštė 28 vs 14 m², TK-702) – TK-702 ištaisyta (TK-310) (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-part",
+    "label": "G/b plokštė virš 1 a. dalies be 2 a. (po plokščiu stogu)",
+    "unit": "m²",
+    "hand": 28,
+    "prog": 28,
+    "dev": 0,
+    "st": "ok",
+    "f": "1 a. dalis x 0…400 (ašimis) 4 × 7 = 28 m²; programa ima 1 a. plotas − 2 a. plotas = 70 − 56 = 14, bet 14 m² 2 a. ploto yra konsolė už 1 a. ribų (app/js/core/structure.js:653–662) – TK-702 ištaisyta (TK-310) (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-mid-c",
+    "label": "Tarpaukštinės perdangos betonas (D.slabs)",
+    "unit": "m³",
+    "hand": 6.340400000000001,
+    "prog": 6.340400000000001,
+    "dev": 0,
+    "st": "ok",
+    "f": "52,4 × 0,22 × 0,55 (kanalinės plokštės)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-mid-r",
+    "label": "Tarpaukštinės perdangos armatūra (D.slabs)",
+    "unit": "kg",
+    "hand": 131,
+    "prog": 131,
+    "dev": 0,
+    "st": "ok",
+    "f": "52,4 × 2,5 kg/m²",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-top-c",
+    "label": "Lubų perdangos po šaltu stogu betonas (D.slabs)",
+    "unit": "m³",
+    "hand": 6.776000000000001,
+    "prog": 6.776000000000001,
+    "dev": 0,
+    "st": "ok",
+    "f": "56 × 0,22 × 0,55",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-part-c",
+    "label": "Plokščio stogo plokštės betonas (D.slabs)",
+    "unit": "m³",
+    "hand": 6.16,
+    "prog": 6.16,
+    "dev": 0,
+    "st": "ok",
+    "f": "28 × 0,22 (monolitinė) – TK-702 ištaisyta (TK-310) (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-part-r",
+    "label": "Plokščio stogo plokštės armatūra (D.slabs)",
+    "unit": "kg",
+    "hand": 554.4,
+    "prog": 554.4,
+    "dev": 0,
+    "st": "ok",
+    "f": "6,16 m³ × 90 kg/m³ – TK-702 ištaisyta (TK-310) (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "beton-strip",
+    "label": "Juostinių pamatų betonas (išorinis kontūras, pamatų modelis)",
+    "unit": "m³",
+    "hand": 23.459999999999997,
+    "prog": 23.459999999999987,
+    "dev": -4.543112121228262e-16,
+    "st": "ok",
+    "f": "34 × (0,40 × 1,20 + 0,70 × 0,30)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "beton-bom",
+    "label": "Betonas C25/30 medžiagų žiniaraštyje",
+    "unit": "m³",
+    "hand": 32.358999999999995,
+    "prog": 32.35899999999999,
+    "dev": -2.1958117857786096e-16,
+    "st": "ok",
+    "f": "pamatai 34 × 0,69 + 6,6 × 0,415 + plokščio stogo plokštė 28 × 0,22; programa: plokštė 14 m² (TK-702) × norma 0,20 m³/m², nors perdangos storis 220 mm (TK-703, app/js/quantities.js:31) – TK-702 ir TK-703 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "rebar-bom",
+    "label": "Armatūra A500 medžiagų žiniaraštyje",
+    "unit": "kg",
+    "hand": 1654.3384615384616,
+    "prog": 1654.4640000000002,
+    "dev": 0.00007588438790319155,
+    "st": "ok",
+    "f": "24 × (40,6 + 34 × 20/130) + plokštė 6,16 m³ × 90 kg/m³; programa: 14 m² × 18 kg/m² – TK-702 ir TK-703 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-joint",
+    "label": "Sandūrų betonas žiniaraštyje (kanalinės perdangos)",
+    "unit": "m³",
+    "hand": 1.6260000000000001,
+    "prog": 1.626,
+    "dev": -1.3655879761687042e-16,
+    "st": "ok",
+    "f": "(52,4 + 56) × 0,015",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-ring",
+    "label": "Žiedinės sijos armatūra žiniaraštyje",
+    "unit": "kg",
+    "hand": 271,
+    "prog": 271,
+    "dev": 0,
+    "st": "ok",
+    "f": "(52,4 + 56) × 2,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-roof",
     "label": "Etapas: stogas be STK, €",
     "unit": "€",
-    "hand": 17330.683110482834,
+    "hand": 17420.683110482834,
     "prog": 17421.54,
-    "dev": 0.005242545197898739,
+    "dev": 0.00004918805489613288,
     "st": "ok",
-    "f": "STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06",
-    "known": ""
+    "f": "STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STO-04 + STD-06 + STD-23 2 × 45 (išvadai įtraukti 2026-12-14)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "STK-01",
+    "label": "Gegnių tūris (STK-01)",
+    "unit": "m³",
+    "hand": 1.1664501195615713,
+    "prog": 1.17,
+    "dev": 0.0030433195375408856,
+    "st": "ok",
+    "f": "26 gegnės (2 × (⌈940/80⌉ + 1)) × 5.127 m × 0,05 × 0,175",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "st-roof-all",
+    "label": "Etapas: stogas su konstrukcija (STK), €",
+    "unit": "€",
+    "hand": 18965.066486951204,
+    "prog": 18967.690000000002,
+    "dev": 0.00013833397581830667,
+    "st": "ok",
+    "f": "+ gegnės, lotos (šlaitai ÷ 0,33), kontrlotos (= gegnių ilgis), plėvelė × 1,1",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "st-fac",
+    "label": "Etapas: fasadas, €",
+    "unit": "€",
+    "hand": 14522.306542866854,
+    "prog": 14518.88,
+    "dev": -0.00023595031937527058,
+    "st": "ok",
+    "f": "FAS-01 + SIL-01 (20 → 25 cm, 1 sluoksnis) + FAS-06 + išorinės palangės Σ (plotis + 0,1)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-open",
@@ -1156,18 +1966,38 @@
     "dev": -1.75003285881016e-16,
     "st": "ok",
     "f": "LAN-01 + LAN-05 + LAN-06 + DUR-02 + DUR-02 × 1,15",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-int",
     "label": "Etapas: vidaus apdaila be elektros ir turėklų, €",
     "unit": "€",
-    "hand": 28003.839799999998,
-    "prog": 26894.049999999996,
-    "dev": -0.03962991532325515,
-    "st": "known",
-    "f": "grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05 (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71)",
-    "known": "T71"
+    "hand": 26872.380799999995,
+    "prog": 26876.849999999995,
+    "dev": 0.00016631202249112022,
+    "st": "ok",
+    "f": "grindys, sienos, lubos, plytelės, durys, palangės, laiptai, SIL-05; tinkas – tik mūrinių sienų paviršius × 0,5 (T71)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SAP-01",
+    "label": "Sienų tinkavimas (SAP-01)",
+    "unit": "m²",
+    "hand": 79.53399999999999,
+    "prog": 79.50000000000001,
+    "dev": -0.00042749013000701095,
+    "st": "ok",
+    "f": "0,5 × Σ mūrinių sienų (išorinės + laikanti) vidinio paviršiaus be angų, be vonios (T71)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "Ah",
@@ -1178,7 +2008,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ grynųjų plotų",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-walls",
@@ -1189,7 +2022,10 @@
     "dev": 4.014563627989661e-16,
     "st": "ok",
     "f": "(34 + 30) × 3,10 − 28,26",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-roof",
@@ -1200,7 +2036,10 @@
     "dev": 0,
     "st": "ok",
     "f": "(28 + 56 × 1,1) × 0,0906",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-floor",
@@ -1211,7 +2050,10 @@
     "dev": 0,
     "st": "ok",
     "f": "70 × 0,105 × 0,6 + 14 × 0,15",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-win",
@@ -1222,7 +2064,10 @@
     "dev": 1.6011869834146843e-16,
     "st": "ok",
     "f": "17,37 × 0,9 + 6,9 × 0,95",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-door",
@@ -1233,7 +2078,10 @@
     "dev": 0,
     "st": "ok",
     "f": "(2,1 + 1,89) × 1,0",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "Henv",
@@ -1244,7 +2092,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ U·A + Ψ·l + 72 × 0,05",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "HenvA",
@@ -1255,7 +2106,10 @@
     "dev": 2.1663086423354491e-16,
     "st": "ok",
     "f": "tie patys plotai su U(A++)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "H",
@@ -1266,7 +2120,10 @@
     "dev": 0.0013288216906809517,
     "st": "ok",
     "f": "Htr (+0,02·Aenv) + Hve",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "C1",
@@ -1277,7 +2134,10 @@
     "dev": -0.00027971255024358685,
     "st": "ok",
     "f": "mėnesinis balansas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "Kers",
@@ -1288,7 +2148,220 @@
     "dev": -0.0007953485749441201,
     "st": "ok",
     "f": "aplinkos šiluma + PV / tinklo elektra",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "C2",
+    "label": "C2",
+    "unit": "",
+    "hand": 0.17606309841056683,
+    "prog": 0.176272997631917,
+    "dev": 0.001192181798713456,
+    "st": "ok",
+    "f": "karštas vanduo, mėnesinis PV paskirstymas",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "cls-hand",
+    "label": "Energinė klasė pagal rankinius C1, C2, Kers, Henv",
+    "unit": "",
+    "hand": "A++",
+    "prog": "A++",
+    "dev": null,
+    "st": "ok",
+    "f": "C1 0.119, C2 0.176, Kers 2.06",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-win",
+    "label": "Langų skaičius (žiniaraštis)",
+    "unit": "vnt",
+    "hand": 10,
+    "prog": 10,
+    "dev": 0,
+    "st": "ok",
+    "f": "5 + 5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-door",
+    "label": "Durų skaičius (žiniaraštis: lauko + vidaus)",
+    "unit": "vnt",
+    "hand": 8,
+    "prog": 8,
+    "dev": 0,
+    "st": "ok",
+    "f": "2 + 6",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-wa",
+    "label": "Langų plotas (žiniaraštis)",
+    "unit": "m²",
+    "hand": 24.269999999999996,
+    "prog": 24.270000000000003,
+    "dev": 2.9276585733831904e-16,
+    "st": "ok",
+    "f": "17,37 + HST 6,9",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-ua",
+    "label": "Langų U·A (žiniaraštis Uw × plotas)",
+    "unit": "W/K",
+    "hand": 22.187999999999995,
+    "prog": 22.188000000000002,
+    "dev": 3.2023739668293685e-16,
+    "st": "ok",
+    "f": "PVC 0,9; HST 0,9 + 0,05",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-ud",
+    "label": "Lauko durų U·A (žiniaraštis)",
+    "unit": "W/K",
+    "hand": 3.99,
+    "prog": 3.99,
+    "dev": 0,
+    "st": "ok",
+    "f": "(2,1 + 1,89) × 1,0",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-sum",
+    "label": "Angų žiniaraščio suma",
+    "unit": "€",
+    "hand": 12288.829999999998,
+    "prog": 12288.829999999998,
+    "dev": 0,
+    "st": "ok",
+    "f": "langai + montavimas + palangės (vidaus = plotis, išorės = plotis + 0,1; HST be palangių) + durys",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-est",
+    "label": "Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": 0,
+    "dev": 0,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "st-land",
+    "label": "Etapas: aplinka (numatytasis sklypas), €",
+    "unit": "€",
+    "hand": 6472.639999999999,
+    "prog": 6472.5,
+    "dev": -0.000021629505116832996,
+    "st": "ok",
+    "f": "tvora 104 × 20,5 + vartai 2090 + veja (720 − 76,96) × 3,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-ar",
+    "label": "Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė",
+    "unit": "€",
+    "hand": 0,
+    "prog": -1.7053025658242404e-13,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-stages",
+    "label": "Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma",
+    "unit": "€",
+    "hand": 0,
+    "prog": 0,
+    "dev": 0,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-base",
+    "label": "Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių)",
+    "unit": "€",
+    "hand": 116961.98446676553,
+    "prog": 116971.9705,
+    "dev": 0.00008537845249459054,
+    "st": "ok",
+    "f": "Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-total",
+    "label": "Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių)",
+    "unit": "€",
+    "hand": 118716.414233767,
+    "prog": 118726.55005750003,
+    "dev": 0.00008537845249494418,
+    "st": "ok",
+    "f": "rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-x",
+    "label": "Aritmetinė patikra: E.total = E.base.total + priedų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": 2.8194335754960775e-11,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    }
   ]
  },
@@ -1301,8 +2374,8 @@
    "Pamatai: po rūsiu 1 a. išorinės sienos remiasi į rūsio sienas (PAM-05), todėl juostiniai pamatai – tik 18 m (š. 5 + r. 8 + p. 5 m) dalyje be rūsio, gilinami iki įšalo kaip vienaukštyje (20 cm). Iškasa – bent rūsio išorinis kontūras 7,4 × 8,4 m × gylis 3,2 m (aukštas + perdanga + 0,4 m – programos prielaida). Hidroizoliacija – išoriniame rūsio sienų paviršiuje.",
    "Energija: 1 a. dalis be rūsio (40 m²) – grindys ant grunto (U 0,105 × 0,6) su pamatų mazgu Ψ 0,10 per 18 m; rūsio sienos, grindys ir mazgas – programos duomenimis (0,072; 0,048; Ψ 0,08).",
    "Frontonų trikampiai – išorinių sienų mūre iki stogo (TK-251, pridėta 2026-12-14; anksčiau buvo tik fasade).",
-   "Kitos prielaidos – kaip l-istriza (PAR-04 × 1,6; viršutinio aukšto sienos + 25 cm; sąramos + 0,5 m; tinkavimas 0,5; STO × 0,75; šiltinimo storiai pagal U(A++)).",
-   "Netikrinama: gegnės ir lotos (STK), laiptų turėklai (LAI-04), inžinerija ir aplinka."
+   "Kitos prielaidos – kaip l-istriza (PAR-04 × 1,6; viršutinio aukšto sienos + 25 cm; sąramos + 0,5 m; tinkavimas – mūrinių sienų paviršius × 0,5 (T71); STO × 0,75; šiltinimo storiai pagal U(A++)).",
+   "Inžinerija (mep), šviestuvai ir laiptų turėklai (LAI-04) – tik aritmetinė patikra (kiekis × kaina = eilutė)."
   ],
   "rows": [
    {
@@ -1314,7 +2387,10 @@
     "dev": 0,
     "st": "ok",
     "f": "96 + 56",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "build",
@@ -1325,7 +2401,10 @@
     "dev": 0,
     "st": "ok",
     "f": "(96 + 40·0,2 + 0,16) + (56 + 30·0,2 + 0,16)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "naud",
@@ -1336,7 +2415,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ grynųjų plotų (rūsys + 1 a.)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "naudB",
@@ -1347,7 +2429,10 @@
     "dev": 0,
     "st": "ok",
     "f": "10,248 + 10,248 + 10,488 + 17,024",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "naud0",
@@ -1358,7 +2443,10 @@
     "dev": -1.746388807464165e-16,
     "st": "ok",
     "f": "Σ − laiptų anga 3,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "gyv",
@@ -1369,7 +2457,10 @@
     "dev": 0,
     "st": "ok",
     "f": "svetainė + 2 miegamieji + sporto kambarys",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pag",
@@ -1380,7 +2471,10 @@
     "dev": 1.2427898661612438e-16,
     "st": "ok",
     "f": "virtuvė, prieškambaris, vonia, techninė, sandėlis, koridorius",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-c1",
@@ -1391,7 +2485,10 @@
     "dev": 1.6722744760131898e-16,
     "st": "ok",
     "f": "1,88 × 4,74 − 3,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-m3",
@@ -1402,7 +2499,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1,38 × 7,60",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "r-m4",
@@ -1413,7 +2513,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2,24 × 7,60",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PAM-01",
@@ -1424,7 +2527,10 @@
     "dev": 0,
     "st": "ok",
     "f": "tik dalis be rūsio: 5 + 8 + 5",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PAM-04",
@@ -1435,7 +2541,10 @@
     "dev": -0.00006032818532833049,
     "st": "ok",
     "f": "7,4 × 8,4 × 3,2",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PAM-05",
@@ -1446,7 +2555,10 @@
     "dev": 0.005988023952095809,
     "st": "ok",
     "f": "30 × 2,80 − langas 0,5",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PAM-06",
@@ -1457,7 +2569,10 @@
     "dev": 0.005910434189588498,
     "st": "ok",
     "f": "išorinis perimetras 31,6 × 2,80 − 0,5",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PAM-07",
@@ -1468,7 +2583,10 @@
     "dev": 0,
     "st": "ok",
     "f": "7 × 8 (ašimis)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIE-06b",
@@ -1479,7 +2597,10 @@
     "dev": -0.0002511931675457928,
     "st": "ok",
     "f": "(7,6 + 2,74 + 7,6) × 2,5 − 3 × 1,68",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PER-01",
@@ -1490,7 +2611,10 @@
     "dev": 0,
     "st": "ok",
     "f": "56 − laiptų anga 3,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIE-01",
@@ -1501,7 +2625,10 @@
     "dev": 0.00034504503030792895,
     "st": "ok",
     "f": "40 × 3,05 − 16,65 + frontonai 2 × ½ × 8,4 × 4,2 × tg 40° (TK-251: frontonai – mūras; ankstesnis rankinis be jų, nors fasade jie įskaičiuoti)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIE-05",
@@ -1512,7 +2639,10 @@
     "dev": 0.00048508367693443324,
     "st": "ok",
     "f": "26,56 × 2,80 − 5 × 1,68 (ašimis 28 m)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SIE-07",
@@ -1523,7 +2653,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ (plotis + 0,5) per 9 1 a. angas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "PAR-04",
@@ -1534,7 +2667,10 @@
     "dev": 0,
     "st": "ok",
     "f": "round(96 × 1,6)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STO-01",
@@ -1545,7 +2681,10 @@
     "dev": -0.00017698913337579013,
     "st": "ok",
     "f": "13,4 × 9,4 / cos 40°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STD-09",
@@ -1556,7 +2695,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2 × 13,4",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STD-21",
@@ -1567,7 +2709,10 @@
     "dev": 0,
     "st": "ok",
     "f": "13,4",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "STD-22",
@@ -1578,7 +2723,10 @@
     "dev": -0.0016974012545233719,
     "st": "ok",
     "f": "4 × 4,7 / cos 40°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "gable",
@@ -1589,7 +2737,10 @@
     "dev": -4.800407358468355e-16,
     "st": "ok",
     "f": "8,4 × 4,2 × tg 40°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "FAS-01",
@@ -1600,7 +2751,10 @@
     "dev": -0.00023910581855690006,
     "st": "ok",
     "f": "41,6 × 3,05 − 16,65 + frontonai",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LAN-01",
@@ -1611,7 +2765,10 @@
     "dev": 1.180303547774253e-16,
     "st": "ok",
     "f": "14,55 + 0,5",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "DUR-01",
@@ -1622,7 +2779,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "DUR-04",
@@ -1633,7 +2793,10 @@
     "dev": 0,
     "st": "ok",
     "f": "3 rūsyje + 5 1 a.",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LAI-02",
@@ -1644,7 +2807,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "GRI-01",
@@ -1655,7 +2821,10 @@
     "dev": -0.0013912505796877942,
     "st": "ok",
     "f": "Σ grynųjų plotų",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "GRI-04",
@@ -1666,7 +2835,10 @@
     "dev": -0.0014097744360902788,
     "st": "ok",
     "f": "sporto kambarys",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "LUB-01",
@@ -1677,7 +2849,10 @@
     "dev": -0.0013912505796877942,
     "st": "ok",
     "f": "Σ (rūsio koridoriaus lubose – anga, prieškambario grindyse – anga)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SAP-02",
@@ -1688,7 +2863,10 @@
     "dev": -0.00033676598309073153,
     "st": "ok",
     "f": "Σ (grynasis perimetras × aukštis − angos), be vonios",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "SAP-04",
@@ -1699,7 +2877,10 @@
     "dev": 0.0016409134418160064,
     "st": "ok",
     "f": "vonia 11,24 × 2,80 − 2,22",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-prep",
@@ -1710,7 +2891,10 @@
     "dev": 0,
     "st": "ok",
     "f": "PAR-01…05",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-found",
@@ -1721,29 +2905,80 @@
     "dev": 0.0024709550621814357,
     "st": "ok",
     "f": "PAM-01 (+gilinimas) + PAM-04…07 + SIE-06 + PER-01",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-shell",
-    "label": "Etapas: sienos, €",
+    "label": "Etapas: sienos ir perdangos, €",
     "unit": "€",
-    "hand": 10925.158924336392,
+    "hand": 18125.158924336392,
     "prog": 18129,
-    "dev": 0.6593808955599406,
-    "st": "known",
-    "f": "SIE-01 + SIE-05 + SIE-07 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 96 m² – V2-E5, rankiniame jos nėra)",
-    "known": "V2-E5"
+    "dev": 0.0002119195577617953,
+    "st": "ok",
+    "f": "SIE-01 + SIE-05 + SIE-07 + lubų g/b perdanga po šaltu stogu PER-01 96 m² × 75 € (V2-E5 įtraukta 2026-12-14)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-roof",
     "label": "Etapas: stogas be STK, €",
     "unit": "€",
-    "hand": 23442.64863506344,
+    "hand": 23622.64863506344,
     "prog": 23617.94,
-    "dev": 0.007477455626510262,
+    "dev": -0.00019932714303901833,
     "st": "ok",
-    "f": "STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22",
-    "known": ""
+    "f": "STO-01 × 0,75 + SIL-04 × 2 + STD-01 + STD-09 + STD-21 + STD-22 + STD-23 4 × 45 (išvadai įtraukti 2026-12-14)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "STK-01",
+    "label": "Gegnių tūris (STK-01)",
+    "unit": "m³",
+    "hand": 2.208749133550216,
+    "prog": 2.21,
+    "dev": 0.000566323459185039,
+    "st": "ok",
+    "f": "36 gegnės × 6.135 m × 0,05 × 0,20",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "st-roof-all",
+    "label": "Etapas: stogas su konstrukcija (STK), €",
+    "unit": "€",
+    "hand": 26391.05389629355,
+    "prog": 26387.06,
+    "dev": -0.0001513352331150889,
+    "st": "ok",
+    "f": "+ gegnės, lotos (šlaitai ÷ 0,33), kontrlotos, plėvelė × 1,1",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "st-fac",
+    "label": "Etapas: fasadas, €",
+    "unit": "€",
+    "hand": 10806.956739700054,
+    "prog": 10804.74,
+    "dev": -0.00020512154841062822,
+    "st": "ok",
+    "f": "FAS-01 + SIL-01 (1 sluoksnis) + FAS-06 + išorinės palangės Σ (plotis + 0,1)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-open",
@@ -1754,18 +2989,38 @@
     "dev": 0,
     "st": "ok",
     "f": "LAN-01 + LAN-06 + DUR-01",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "st-int",
     "label": "Etapas: vidaus apdaila be elektros ir turėklų, €",
     "unit": "€",
-    "hand": 31109.171099999996,
-    "prog": 29071.1,
-    "dev": -0.06551351347320204,
-    "st": "known",
-    "f": "grindys, sienos, lubos, plytelės, durys, palangės, laiptai (likęs skirtumas – tinkavimas SAP-01: programa tinkuoja tik mūrinių sienų dalį, T71)",
-    "known": "T71"
+    "hand": 29197.133099999995,
+    "prog": 29182.899999999994,
+    "dev": -0.00048748279330210296,
+    "st": "ok",
+    "f": "grindys, sienos, lubos, plytelės, durys, palangės, laiptai; tinkas – tik mūrinių sienų paviršius × 0,5 (T71; SAP-01 skirtumas TK-705 – 0,4 % etapo)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SAP-01",
+    "label": "Sienų tinkavimas (SAP-01)",
+    "unit": "m²",
+    "hand": 80.325,
+    "prog": 80.4,
+    "dev": 0.0009337068160597926,
+    "st": "ok",
+    "f": "0,5 × mūrinių sienų paviršius be angų: 1 a. išorinės + rūsio vidinės SIE-06 (rūsio išorinės – monolitinis g/b, ne mūras). Programa rūsyje tinkuoja g/b išorines sienas (išorinė siena → exterior.structure SIE-01) ir netinkuoja vidinių, nors sąmatoje jos mūrinės SIE-06 (app/js/core/takeoff.js:507–512 wallCode; :143 SIE-06) – TK-705 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "Ah",
@@ -1776,7 +3031,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ grynųjų plotų",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "V",
@@ -1787,7 +3045,10 @@
     "dev": 0,
     "st": "ok",
     "f": "rūsys × 2,5 + 1 a. (su laiptų anga 3,6) × 2,8; STR 2.01.02:2016 7 priedo 4 p. – pagal vidinius patalpų matmenis (patikslinta TK-257, buvo 347,86)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-walls",
@@ -1798,7 +3059,10 @@
     "dev": 0,
     "st": "ok",
     "f": "83,5 × 0,072 + 107,35 × 0,104",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-roof",
@@ -1809,7 +3073,10 @@
     "dev": 0,
     "st": "ok",
     "f": "96 × 1,1 × 0,0906",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-floor",
@@ -1820,7 +3087,10 @@
     "dev": 0,
     "st": "ok",
     "f": "56 × 0,048 + 40 × 0,105 × 0,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-edge",
@@ -1831,7 +3101,10 @@
     "dev": 2.749123680024197e-15,
     "st": "ok",
     "f": "30 × 0,08 + 18 × 0,10",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ua-win",
@@ -1842,7 +3115,10 @@
     "dev": 1.3114483864158365e-16,
     "st": "ok",
     "f": "15,05 × 0,9",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "Henv",
@@ -1853,7 +3129,10 @@
     "dev": 1.2965887106353552e-16,
     "st": "ok",
     "f": "Σ U·A + Ψ·l + 51,6 × 0,05",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "HenvA",
@@ -1864,7 +3143,10 @@
     "dev": 0,
     "st": "ok",
     "f": "tie patys plotai su U(A++)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "H",
@@ -1875,7 +3157,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Htr (+0,02·Aenv) + Hve",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "C1",
@@ -1886,7 +3171,10 @@
     "dev": 0,
     "st": "ok",
     "f": "mėnesinis balansas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "Kers",
@@ -1897,7 +3185,332 @@
     "dev": 0,
     "st": "ok",
     "f": "aplinkos šiluma + PV / tinklo elektra",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "C2",
+    "label": "C2",
+    "unit": "",
+    "hand": 0.17993562119467657,
+    "prog": 0.17993562119467657,
+    "dev": 0,
+    "st": "ok",
+    "f": "karštas vanduo, mėnesinis PV paskirstymas",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "cls-hand",
+    "label": "Energinė klasė pagal rankinius C1, C2, Kers, Henv",
+    "unit": "",
+    "hand": "A++",
+    "prog": "A++",
+    "dev": null,
+    "st": "ok",
+    "f": "C1 0.118, C2 0.180, Kers 2.10",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "beton-bom",
+    "label": "Betonas C25/30 (juostiniai pamatai be rūsio) žiniaraštyje",
+    "unit": "m³",
+    "hand": 12.419999999999998,
+    "prog": 12.42,
+    "dev": 1.430239001127416e-16,
+    "st": "ok",
+    "f": "18 m × 0,69 m³/m (gilinta iki −1,70 kaip sąmatos gilinimo eilutė); programa su rūsiu ima tipinį −1,50 skerspjūvį 0,61 m³/m, o gilinimo eilutės betonas = 0 (app/js/quantities.js:145–148) – TK-704 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "beton-3037",
+    "label": "Betonas C30/37 (rūsio sienos ir plokštė) žiniaraštyje",
+    "unit": "m³",
+    "hand": 32.075,
+    "prog": 32.2,
+    "dev": 0.0038971161340607945,
+    "st": "ok",
+    "f": "0,25 × 83,5 + 0,20 × 56",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "rebar-bom",
+    "label": "Armatūra A500 žiniaraštyje",
+    "unit": "kg",
+    "hand": 3732.4615384615386,
+    "prog": 3746.528,
+    "dev": 0.003768682247227978,
+    "st": "ok",
+    "f": "24 × 18 × (1 + 20/130) + 28 × 83,5 + 16 × 56",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-mid-c",
+    "label": "Perdangos virš rūsio betonas (D.slabs)",
+    "unit": "m³",
+    "hand": 6.340400000000001,
+    "prog": 6.340400000000001,
+    "dev": 0,
+    "st": "ok",
+    "f": "52,4 × 0,22 × 0,55",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-top-c",
+    "label": "Lubų perdangos betonas (D.slabs)",
+    "unit": "m³",
+    "hand": 11.616000000000001,
+    "prog": 11.616000000000001,
+    "dev": 0,
+    "st": "ok",
+    "f": "96 × 0,22 × 0,55",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-rebar",
+    "label": "Perdangų armatūra (D.slabs)",
+    "unit": "kg",
+    "hand": 371,
+    "prog": 371,
+    "dev": 0,
+    "st": "ok",
+    "f": "(52,4 + 96) × 2,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-joint",
+    "label": "Sandūrų betonas žiniaraštyje",
+    "unit": "m³",
+    "hand": 2.226,
+    "prog": 2.226,
+    "dev": 0,
+    "st": "ok",
+    "f": "148,4 × 0,015",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-ring",
+    "label": "Žiedinės sijos armatūra žiniaraštyje",
+    "unit": "kg",
+    "hand": 371,
+    "prog": 371,
+    "dev": 0,
+    "st": "ok",
+    "f": "148,4 × 2,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-win",
+    "label": "Langų skaičius (žiniaraštis)",
+    "unit": "vnt",
+    "hand": 9,
+    "prog": 9,
+    "dev": 0,
+    "st": "ok",
+    "f": "8 + rūsio langas",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-door",
+    "label": "Durų skaičius (žiniaraštis: lauko + vidaus)",
+    "unit": "vnt",
+    "hand": 9,
+    "prog": 9,
+    "dev": 0,
+    "st": "ok",
+    "f": "1 + 3 + 5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-wa",
+    "label": "Langų plotas (žiniaraštis)",
+    "unit": "m²",
+    "hand": 15.049999999999999,
+    "prog": 15.05,
+    "dev": 1.180303547774253e-16,
+    "st": "ok",
+    "f": "14,55 + 0,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-ua",
+    "label": "Langų U·A (žiniaraštis)",
+    "unit": "W/K",
+    "hand": 13.545,
+    "prog": 13.545000000000002,
+    "dev": 1.3114483864158365e-16,
+    "st": "ok",
+    "f": "15,05 × 0,9",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-ud",
+    "label": "Lauko durų U·A (žiniaraštis)",
+    "unit": "W/K",
+    "hand": 2.52,
+    "prog": 2.52,
+    "dev": 0,
+    "st": "ok",
+    "f": "metalinės 2,1 × 1,2",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-sum",
+    "label": "Angų žiniaraščio suma",
+    "unit": "€",
+    "hand": 6078.95,
+    "prog": 6078.95,
+    "dev": 0,
+    "st": "ok",
+    "f": "langai + montavimas + palangės + DUR-01 + DUR-04 × 8",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-est",
+    "label": "Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": 9.094947017729282e-13,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "st-land",
+    "label": "Etapas: aplinka (numatytasis sklypas), €",
+    "unit": "€",
+    "hand": 6377.4400000000005,
+    "prog": 6378,
+    "dev": 0.00008780952858819379,
+    "st": "ok",
+    "f": "tvora 104 × 20,5 + vartai 2090 + veja (720 − 104,16) × 3,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-ar",
+    "label": "Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė",
+    "unit": "€",
+    "hand": 0,
+    "prog": -1.5631940186722204e-13,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-stages",
+    "label": "Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma",
+    "unit": "€",
+    "hand": 0,
+    "prog": 1.1641532182693481e-10,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-base",
+    "label": "Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių)",
+    "unit": "€",
+    "hand": 138142.75142956077,
+    "prog": 138215.6459999999,
+    "dev": 0.0005276756810239999,
+    "st": "ok",
+    "f": "Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-total",
+    "label": "Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių)",
+    "unit": "€",
+    "hand": 140214.89270100417,
+    "prog": 140288.88068999987,
+    "dev": 0.0005276756810239917,
+    "st": "ok",
+    "f": "rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-x",
+    "label": "Aritmetinė patikra: E.total = E.base.total + priedų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": 1.2732925824820995e-11,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    }
   ]
  },
@@ -1910,7 +3523,7 @@
    "Pastogės mūro aukštis ties išoriniu paviršiumi = stogo apačia = 120 + 30 (lubų sluoksnis) − 40·tg 45° = 110 cm. Frontonai – mūras iki pat stogo (fasadas jiems skaičiuojamas iki stogo, vadinasi, ten yra siena).",
    "Pertvaros pastogėje skersai karnizų – tik iki nuožulnių lubų (ašies linijoje 100 + y cm, ne daugiau 250 cm).",
    "Prielaidos iš programos, naudotos ta pačia konstanta: pamatų gilinimas iki įšalo – suapvalinta žemyn iki 10 cm; lotų žingsnis 33 cm, plėvelė ×1,10, gegnės 50×200 kas 80 cm; STO-01 lieka 75 % kainos (STK eilutės atskirai); grunto pataisa grindims 0,6; Ψ pamatams 0,10, angoms 0,05 W/(m·K).",
-   "Energinė klasė C1/Kers nepriklausomai neskaičiuota (mėnesinis STR 2 priedo balansas) – tikrinamas gaubtas, Σ U·A (Henv) ir šildomas plotas bei tūris."
+   "Energija: C1, C2, Kers, H ir klasė – nepriklausomas STR 2.01.02:2016 2 priedo mėnesinis balansas (_ranka-b.js); stoglangiai – 45° šlaituose, šešėliavimas 0,9 (programos prielaida). Inžinerija, šviestuvai ir turėklai – tik aritmetinė patikra."
   ],
   "rows": [
    {
@@ -1922,7 +3535,10 @@
     "dev": 0,
     "st": "ok",
     "f": "(6 − 0,2 − 0,06)(8 − 0,4) = 5,74 × 7,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "a-L0",
@@ -1933,7 +3549,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ (ilgis × plotis tarp sienų paviršių)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "a-be1",
@@ -1944,7 +3563,10 @@
     "dev": 0,
     "st": "ok",
     "f": "3,74 × 7,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "a-cor",
@@ -1955,7 +3577,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1,88 × 7,6 − 1,0 × 3,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "low-be1",
@@ -1966,7 +3591,10 @@
     "dev": -1.9295319946693896e-15,
     "st": "ok",
     "f": "2 karnizai × s(1,6 m) 0,40 m × 3,74 m; s = (160 − 120) / tg 45°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "low-be2",
@@ -1977,7 +3605,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1 karnizas × 0,40 × 3,74",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "low",
@@ -1988,7 +3619,10 @@
     "dev": -1.779203565104417e-15,
     "st": "ok",
     "f": "Σ 40 cm juostų prie karnizinių sienų",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "a-L1",
@@ -1999,7 +3633,10 @@
     "dev": 2.384403601927879e-16,
     "st": "ok",
     "f": "Σ grynųjų − anga − žemos dalys",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "naud",
@@ -2010,7 +3647,10 @@
     "dev": 2.1737511572046118e-16,
     "st": "ok",
     "f": "1 a. + pastogė be < 1,6 m",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "gyv",
@@ -2021,7 +3661,10 @@
     "dev": 0,
     "st": "ok",
     "f": "svetainė + miegamieji (be žemų dalių)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "bendr",
@@ -2032,7 +3675,10 @@
     "dev": 2.1737511572046118e-16,
     "st": "ok",
     "f": "= naudingasis (negyvenamųjų patalpų nėra)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "build",
@@ -2043,7 +3689,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2 × 10,4 × 8,4 (pastogė – visu kontūru)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "sie0",
@@ -2054,7 +3703,10 @@
     "dev": -0.0003958828186857309,
     "st": "ok",
     "f": "36 m × 3,1 m − angos 10,56 m²",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "sie1-knee",
@@ -2065,7 +3717,10 @@
     "dev": 1.2097433144804635e-16,
     "st": "ok",
     "f": "karnizinės 2 × 10 × 1,10 + frontonai iki 2,75 m (∫ min(275, 130 + y) dy) − angos",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "sie1",
@@ -2076,7 +3731,10 @@
     "dev": -0.0005575689991635356,
     "st": "ok",
     "f": "2 × 10 × 1,10 + 2 frontonai × 2 × ∫₀⁴⁰⁰ (130 + y) dy − angos 3,06",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "part0",
@@ -2087,7 +3745,10 @@
     "dev": 0.0007031968410235127,
     "st": "ok",
     "f": "laisvas ilgis 15,08 m × 2,8 − durys 5,25 (TK-101; ašimis 16 m)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "part1",
@@ -2098,7 +3759,10 @@
     "dev": -0.0007706139224248944,
     "st": "ok",
     "f": "2 × ∫₂₀⁷⁸⁰ min(250, 100 + y) dy + 3,74 × 2,5 − durys 5,04 (laisvas ilgis – TK-101)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "per",
@@ -2109,7 +3773,10 @@
     "dev": 0,
     "st": "ok",
     "f": "10 × 8 − 1,0 × 3,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "lint",
@@ -2120,7 +3787,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ (plotis + 0,5) per 8 išorines angas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pam",
@@ -2131,7 +3801,10 @@
     "dev": 0,
     "st": "ok",
     "f": "išorinių sienų perimetras ašimis (laikančių vidinių nėra)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pam-frost",
@@ -2142,7 +3815,10 @@
     "dev": 0.0009999999999996995,
     "st": "ok",
     "f": "žemė −45, padas ≥ 1,2 m žemiau → −165 → −170 (10 cm žingsnis); +20 cm iš 130 cm; 36 m × 168 € × 20/130",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "roof",
@@ -2153,7 +3829,10 @@
     "dev": -0.00031096164835802217,
     "st": "ok",
     "f": "(10,4 + 1,0)(8,4 + 1,0) / cos 45°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "raf",
@@ -2164,7 +3843,10 @@
     "dev": 0.0014211728240331298,
     "st": "ok",
     "f": "32 gegnės × 6.647 m × 0,05 × 0,2",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "rake",
@@ -2175,7 +3857,10 @@
     "dev": 0.0004808712533066255,
     "st": "ok",
     "f": "4 × 4,7 / cos 45°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "sky",
@@ -2186,7 +3871,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2 vnt.",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "fac1",
@@ -2197,7 +3885,10 @@
     "dev": 0.00027181299266099514,
     "st": "ok",
     "f": "išoriniu paviršiumi 22,88 + 53,76 − 3,06 (TK-102; mūras ašimis 22 + 52,8)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "fac0",
@@ -2208,7 +3899,10 @@
     "dev": 0,
     "st": "ok",
     "f": "išorinis perimetras 37,6 × 3,1 − 10,56 (TK-102; anksčiau ašimis 36 m)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "plinth",
@@ -2219,7 +3913,10 @@
     "dev": 0,
     "st": "ok",
     "f": "išorinis perimetras 37,6 × 0,5 (TK-102; anksčiau ašimis 36 m)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "fl1",
@@ -2230,7 +3927,10 @@
     "dev": 0.00019079645595580962,
     "st": "ok",
     "f": "Σ grynųjų plotų (grindys įrengiamos ir žemiau 1,6 m)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ceil-be1",
@@ -2241,7 +3941,10 @@
     "dev": 0.0014848883776823192,
     "st": "ok",
     "f": "3,74 × (2 × 1,30 × √2 + 5,0) – nuožulnos nuo vidinio sienos paviršiaus",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ceil-cor",
@@ -2252,7 +3955,10 @@
     "dev": -0.0007770578513866674,
     "st": "ok",
     "f": "1,88 × 8,677",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "ceil-liv",
@@ -2263,7 +3969,10 @@
     "dev": -0.0005996402158705004,
     "st": "ok",
     "f": "43,62 − 3,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "wall-be1",
@@ -2274,7 +3983,10 @@
     "dev": 0.0005929439667951604,
     "st": "ok",
     "f": "2 × 2 × ∫₀³⁸⁰ min(250, 120 + s) ds + 2 × 3,74 × 1,2 − angos 3,12",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "tile-bat2",
@@ -2285,7 +3997,10 @@
     "dev": -0.0009780634343998426,
     "st": "ok",
     "f": "2 × ∫₀³⁷⁴ min(250, 120 + s) ds + 3,74 × 1,2 + 3,74 × 2,5 − angos 2,22",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "wall-liv",
@@ -2296,7 +4011,10 @@
     "dev": 0.0002450830218737416,
     "st": "ok",
     "f": "vidinis perimetras 26,68 × 2,8 − angos 9,42",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "skirt-liv",
@@ -2307,7 +4025,10 @@
     "dev": 0.0008006405124099109,
     "st": "ok",
     "f": "vidinis perimetras 26,68 − durų plotis 1,7",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "win",
@@ -2318,7 +4039,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1 a. 8,46 + frontonai 3,06",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "sill",
@@ -2329,7 +4053,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ langų pločių",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "dint",
@@ -2340,7 +4067,10 @@
     "dev": 0,
     "st": "ok",
     "f": "3 + 3",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "c-open",
@@ -2351,18 +4081,248 @@
     "dev": 1.168511673329935e-16,
     "st": "ok",
     "f": "580 + rankena 40 + 11,52 × (230 + 54)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "c-roof",
     "label": "Sąmata: stogas",
     "unit": "€",
-    "hand": 25450.20154563647,
+    "hand": 25630.20154563647,
     "prog": 25626.060000000005,
-    "dev": 0.006909904192632413,
+    "dev": -0.00016158849274330864,
     "st": "ok",
-    "f": "Σ kiekis × kaina (STO-01 × 0,75, SIL-04 ×2, STD, STK, stoglangiai)",
-    "known": ""
+    "f": "Σ kiekis × kaina (STO-01 × 0,75, SIL-04 ×2, STD, STK, stoglangiai, lietvamzdžių išvadai 4 × 45 – pridėti 2026-12-14, ankstesniame rankiniame praleisti)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-prep",
+    "label": "Sąmata: paruošiamieji",
+    "unit": "€",
+    "hand": 7250,
+    "prog": 7250,
+    "dev": 0,
+    "st": "ok",
+    "f": "PAR-01…05 (PAR-04 = round(80 × 1,6))",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-found",
+    "label": "Sąmata: pamatai",
+    "unit": "€",
+    "hand": 6978.461538461539,
+    "prog": 6979.392,
+    "dev": 0.0001333333333332281,
+    "st": "ok",
+    "f": "36 × 168 × (1 + 20/130)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-fac",
+    "label": "Sąmata: fasadas",
+    "unit": "€",
+    "hand": 13222.153999999999,
+    "prog": 13223.48,
+    "dev": 0.0001002862317290308,
+    "st": "ok",
+    "f": "FAS-01 (1 a. + pastogė) + SIL-01 (20 → 25 cm) + cokolis + išorinės palangės Σ (plotis + 0,1)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-int",
+    "label": "Sąmata: vidaus apdaila be elektros ir turėklų",
+    "unit": "€",
+    "hand": 31329.580697648642,
+    "prog": 31312.199999999993,
+    "dev": -0.0005547695584050046,
+    "st": "ok",
+    "f": "grindys, dažymas, plytelės, hidroizoliacija, tinkas, lubos (pastogėje su nuožulnomis), grindjuostės, SIL-05, palangės, durys + rankenos, laiptai",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SAP-02",
+    "label": "Sienų dažymas (visos patalpos)",
+    "unit": "m²",
+    "hand": 230.91599999999997,
+    "prog": 231,
+    "dev": 0.000363768643143098,
+    "st": "ok",
+    "f": "1 a. per × 2,8 − angos; pastogėje sienos iki nuožulnių lubų (∫ min(250, 120 + s) ds)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SAP-04",
+    "label": "Sienų plytelės (abi vonios)",
+    "unit": "m²",
+    "hand": 58.06,
+    "prog": 58,
+    "dev": -0.001033413709955258,
+    "st": "ok",
+    "f": "11,24 × 2,8 − 2,04 + vonia 2 28,63",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "VON-06",
+    "label": "Hidroizoliacija (abi vonios)",
+    "unit": "m²",
+    "hand": 28.8788,
+    "prog": 28.9,
+    "dev": 0.0007341025250356777,
+    "st": "ok",
+    "f": "grindys + perimetras × 0,3",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "LUB-01",
+    "label": "Lubos (visos patalpos)",
+    "unit": "m²",
+    "hand": 148.31790125391166,
+    "prog": 148.1,
+    "dev": -0.0014691500625985017,
+    "st": "ok",
+    "f": "1 a. grindų plotai (svetainėje − anga) + pastogės lubos su nuožulnomis",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "GRI-09",
+    "label": "Grindjuostės (visos)",
+    "unit": "m",
+    "hand": 89.74,
+    "prog": 89.9,
+    "dev": 0.0017829284599956631,
+    "st": "ok",
+    "f": "grynieji perimetrai − durų pločiai (be plytelių patalpų)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SAP-01",
+    "label": "Sienų tinkavimas (T71)",
+    "unit": "m²",
+    "hand": 60.39149999999999,
+    "prog": 60.4,
+    "dev": 0.00014074828411291424,
+    "st": "ok",
+    "f": "0,5 × mūrinių sienų vidinis paviršius be angų (pastogėje karnizinės 1,2 m + frontonų profilis). Programa mūrinę dalį ima pagal patalpos ašinio kontūro kraštinių ILGIŲ santykį ir taiko visam sienų plotui, todėl pastogėje (žemos 1,2 m sienelės, aukštos pertvaros) tinkuojamas plotas pervertintas: miegamasis 1 13,5 vs 12,4, koridorius 3,4 vs 2,3 (app/js/core/takeoff.js:563–564 wallA × PL.frac × PS) – TK-706 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-land",
+    "label": "Sąmata: aplinka (sklypas 20 × 20 m be tvoros)",
+    "unit": "€",
+    "hand": 1094.24,
+    "prog": 1095.5,
+    "dev": 0.0011514841351074636,
+    "st": "ok",
+    "f": "veja (400 − 87,36) × 3,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-ar",
+    "label": "Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė",
+    "unit": "€",
+    "hand": 0,
+    "prog": -3.552713678800501e-14,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-stages",
+    "label": "Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma",
+    "unit": "€",
+    "hand": 0,
+    "prog": 0,
+    "dev": 0,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-base",
+    "label": "Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių)",
+    "unit": "€",
+    "hand": 108405.17778174665,
+    "prog": 108382.61200000001,
+    "dev": -0.0002081614753870306,
+    "st": "ok",
+    "f": "Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-total",
+    "label": "Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių)",
+    "unit": "€",
+    "hand": 110031.25544847285,
+    "prog": 110008.35117999997,
+    "dev": -0.0002081614753873586,
+    "st": "ok",
+    "f": "rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-x",
+    "label": "Aritmetinė patikra: E.total = E.base.total + priedų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": -3.9108272176235914e-11,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "c-shell",
@@ -2373,7 +4333,10 @@
     "dev": -0.0002398881363741788,
     "st": "ok",
     "f": "SIE-01 (1 a. + pastogė su frontonais) × 55 + pertvaros × 40 + perdanga 76,4 × 75 + sąramos × 54",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "uW",
@@ -2384,7 +4347,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1 / (1/0,125 − 0,20/0,031 + 0,25/0,031)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "uR",
@@ -2395,7 +4361,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1 / (1/0,12 − 0,30/0,037 + 0,40/0,037)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "en-wall",
@@ -2406,7 +4375,10 @@
     "dev": -1.7732536455205895e-16,
     "st": "ok",
     "f": "1 a. 101,04 + pastogė (22 + frontonai iki 2,8 m − 3,06)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "en-roof",
@@ -2417,7 +4389,10 @@
     "dev": -0.003948156771359376,
     "st": "ok",
     "f": "10 × (2 × 1,5 × √2 + 5,0) − stoglangiai 2,18",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "en-win",
@@ -2428,7 +4403,10 @@
     "dev": 1.296232369673271e-16,
     "st": "ok",
     "f": "11,52 + 2,18",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "henv",
@@ -2439,7 +4417,10 @@
     "dev": -0.0006576710697811766,
     "st": "ok",
     "f": "sienos, stogas, grindys × 0,6, langai 0,75, stoglangiai 1,1, durys 1,0, pamatai 36 × 0,10, angos × 0,05",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "en-Ah",
@@ -2450,7 +4431,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ grynųjų plotų (be laiptų angos) su < 1,6 m dalimis: STR 2.01.02:2016 7 priedo 3 p. – „apskaičiuojamas pagal vidinius pastato matmenis … visų šildomų pastato patalpų grindų plotų suma“, 1,6 m ribos nėra (patikslinta TK-257, buvo 130,75 – naudingasis plotas)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "en-V",
@@ -2461,7 +4445,10 @@
     "dev": -0.00025551127145932983,
     "st": "ok",
     "f": "1 a. 71,15 × 2,8 + pastogė ∫ lubų aukščio × ilgio",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "cls",
@@ -2472,7 +4459,276 @@
     "dev": null,
     "st": "ok",
     "f": "U ≤ U(A++), rekuperacija, šilumos siurblys, 3 kW SE",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "henvA",
+    "label": "Henv(A++)",
+    "unit": "W/K",
+    "hand": 51.954240687119295,
+    "prog": 51.918611570144066,
+    "dev": -0.000685778802731361,
+    "st": "ok",
+    "f": "tie patys plotai su U(A++): 0,11 / 0,10 / 0,12 × 0,6 / langai ir stoglangiai 0,8 / durys 1,2; Ψ",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "H",
+    "label": "H = Htr (Σ U·A + Ψ·l + 0,02·Aenv) + Hve",
+    "unit": "W/K",
+    "hand": 63.812759131809614,
+    "prog": 63.77241041367491,
+    "dev": -0.0006322985980179719,
+    "st": "ok",
+    "f": "Htr 53.56 + Hve 10.25 (rekuperacija 0,8, n50 0,6)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "C1",
+    "label": "C1 (mėnesinis balansas)",
+    "unit": "",
+    "hand": 0.1042052601511881,
+    "prog": 0.10415410890667276,
+    "dev": -0.0004908700812331748,
+    "st": "ok",
+    "f": "STR 2.01.02:2016 2 priedas; stoglangiai – 45° šlaituose (š. ir p.), šešėliavimas 0,9",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "C2",
+    "label": "C2 (karštas vanduo)",
+    "unit": "",
+    "hand": 0.16416045209347516,
+    "prog": 0.16406307471069562,
+    "dev": -0.0005931841776610844,
+    "st": "ok",
+    "f": "mėnesinis PV paskirstymas",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "Kers",
+    "label": "Kers",
+    "unit": "",
+    "hand": 2.2259526603362536,
+    "prog": 2.226948550513332,
+    "dev": 0.00044739953136645395,
+    "st": "ok",
+    "f": "aplinkos šiluma + PV / tinklo elektra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "cls-hand",
+    "label": "Energinė klasė pagal rankinius C1, C2, Kers, Henv",
+    "unit": "",
+    "hand": "A++",
+    "prog": "A++",
+    "dev": null,
+    "st": "ok",
+    "f": "C1 0.104 < 0,30, C2 0.164 ≤ 0,70, Kers 2.23 > 1, Henv 49.1 ≤ 52.0",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "beton-geo",
+    "label": "Juostinių pamatų betonas (pamatų modelis)",
+    "unit": "m³",
+    "hand": 24.839999999999996,
+    "prog": 24.839999999999982,
+    "dev": -5.720956004509664e-16,
+    "st": "ok",
+    "f": "36 × (0,40 × 1,20 + 0,70 × 0,30)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "beton-bom",
+    "label": "Betonas C25/30 žiniaraštyje",
+    "unit": "m³",
+    "hand": 24.839999999999996,
+    "prog": 24.839999999999982,
+    "dev": -5.720956004509664e-16,
+    "st": "ok",
+    "f": "= pamatų tūris",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "rebar-bom",
+    "label": "Armatūra A500 žiniaraštyje",
+    "unit": "kg",
+    "hand": 996.9230769230768,
+    "prog": 997.056,
+    "dev": 0.00013333333333350508,
+    "st": "ok",
+    "f": "24 × 36 × (1 + 20/130)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-c",
+    "label": "Perdangos po pastoge betonas (D.slabs)",
+    "unit": "m³",
+    "hand": 9.2444,
+    "prog": 9.2444,
+    "dev": 0,
+    "st": "ok",
+    "f": "76,4 × 0,22 × 0,55",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-r",
+    "label": "Perdangos po pastoge armatūra (D.slabs)",
+    "unit": "kg",
+    "hand": 191,
+    "prog": 191,
+    "dev": 0,
+    "st": "ok",
+    "f": "76,4 × 2,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-joint",
+    "label": "Sandūrų betonas žiniaraštyje",
+    "unit": "m³",
+    "hand": 1.1460000000000001,
+    "prog": 1.1460000000000001,
+    "dev": 0,
+    "st": "ok",
+    "f": "76,4 × 0,015",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-win",
+    "label": "Langų skaičius (žiniaraštis, be stoglangių)",
+    "unit": "vnt",
+    "hand": 7,
+    "prog": 7,
+    "dev": 0,
+    "st": "ok",
+    "f": "4 + 3",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-door",
+    "label": "Durų skaičius (žiniaraštis)",
+    "unit": "vnt",
+    "hand": 7,
+    "prog": 7,
+    "dev": 0,
+    "st": "ok",
+    "f": "1 + 6",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-wa",
+    "label": "Langų plotas (žiniaraštis)",
+    "unit": "m²",
+    "hand": 11.52,
+    "prog": 11.52,
+    "dev": 0,
+    "st": "ok",
+    "f": "8,46 + 3,06",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-ua",
+    "label": "Langų U·A (žiniaraštis)",
+    "unit": "W/K",
+    "hand": 8.64,
+    "prog": 8.64,
+    "dev": 0,
+    "st": "ok",
+    "f": "PVC A++ 0,75 × 11,52",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "ua-win",
+    "label": "Langų ir stoglangių U·A (energija)",
+    "unit": "W/K",
+    "hand": 11.0424,
+    "prog": 11.0424,
+    "dev": 0,
+    "st": "ok",
+    "f": "11,52 × 0,75 + 2,18 × 1,1",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-sum",
+    "label": "Angų žiniaraščio suma",
+    "unit": "€",
+    "hand": 5744.879999999999,
+    "prog": 5744.879999999999,
+    "dev": 0,
+    "st": "ok",
+    "f": "langai (230 + 54) + palangės + durys + rankenos 7 × 40",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-est",
+    "label": "Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": 0,
+    "dev": 0,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    }
   ]
  },
@@ -2497,7 +4753,10 @@
     "dev": 0,
     "st": "ok",
     "f": "5,74 × 4,74",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "a-war",
@@ -2508,7 +4767,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1,88 × 1,88",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "naud",
@@ -2519,7 +4781,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ 7 patalpų",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "gyv",
@@ -2530,7 +4795,10 @@
     "dev": 0,
     "st": "ok",
     "f": "svetainė + 2 miegamieji",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pag",
@@ -2541,7 +4809,10 @@
     "dev": 0,
     "st": "ok",
     "f": "virtuvė, drabužinė, vonia, prieškambaris",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "build",
@@ -2552,7 +4823,10 @@
     "dev": 0,
     "st": "ok",
     "f": "12,4 × 9,4",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "sie",
@@ -2563,7 +4837,10 @@
     "dev": -0.00013944693974050223,
     "st": "ok",
     "f": "42 × 2,95 − angos 15,12 (TK-251 ištaisius SIE-01 su frontonais – tikrinama dalis be jų)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "sie-g",
@@ -2574,7 +4851,10 @@
     "dev": -0.0001085711609514866,
     "st": "ok",
     "f": "+ 2 × 4,7² × tg 35°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "part",
@@ -2585,7 +4865,10 @@
     "dev": 0.000028902569438355714,
     "st": "ok",
     "f": "laisvas ilgis 29,44 m × 2,7 − durys 10,29 (TK-101; ašimis būtų 31 m)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "per",
@@ -2596,7 +4879,38 @@
     "dev": 0,
     "st": "ok",
     "f": "12 × 9 (ašimis)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "t77-def",
+    "label": "T77: numatytoji lubų perdanga po dvišlaičiu stogu (be slabType)",
+    "unit": "",
+    "hand": "PER-01",
+    "prog": "PER-01",
+    "dev": null,
+    "st": "ok",
+    "f": "savininko sprendimas T77: g/b plokštė (PER-01)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "t77-opt",
+    "label": "T77: medinės lubos tik pasirinkus (slabType PER-02)",
+    "unit": "",
+    "hand": "PER-02",
+    "prog": "PER-02",
+    "dev": null,
+    "st": "ok",
+    "f": "pasirinktinai – PER-02",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "lint",
@@ -2607,7 +4921,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ (plotis + 0,5)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pam",
@@ -2618,7 +4935,10 @@
     "dev": 0,
     "st": "ok",
     "f": "perimetras ašimis",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "roof",
@@ -2629,7 +4949,10 @@
     "dev": -0.0001595670668951045,
     "st": "ok",
     "f": "13,4 × 10,4 / cos 35°",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "fac",
@@ -2640,7 +4963,10 @@
     "dev": -0.0002434935918945319,
     "st": "ok",
     "f": "išorinis perimetras 43,6 × 2,95 − 15,12 + frontonai 30,93 (TK-102; anksčiau ašimis 42 m)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "win",
@@ -2651,7 +4977,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ 6 langų",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "sill",
@@ -2662,7 +4991,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ langų pločių",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "dint",
@@ -2673,7 +5005,10 @@
     "dev": 0,
     "st": "ok",
     "f": "6 vnt.",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "fl-kit",
@@ -2684,7 +5019,10 @@
     "dev": -0.00027933371557947235,
     "st": "ok",
     "f": "= grynasis plotas",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "wall-kit",
@@ -2695,7 +5033,10 @@
     "dev": -0.00003868322308619481,
     "st": "ok",
     "f": "vidinis perimetras 20,96 × 2,7 − angos 4,89",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "k-top",
@@ -2706,7 +5047,10 @@
     "dev": 0,
     "st": "ok",
     "f": "(360 + 330 − 62) + 244 cm",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "k-mods",
@@ -2717,7 +5061,10 @@
     "dev": 0,
     "st": "ok",
     "f": "13 apatinių/aukštų + 5 viršutinės + 4 salos",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "k-sum",
@@ -2728,7 +5075,10 @@
     "dev": 0,
     "st": "ok",
     "f": "Σ modulių (KAT dalys + montavimas) + stalviršiai 8,72 m × 150",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "k-est",
@@ -2739,7 +5089,10 @@
     "dev": 0,
     "st": "ok",
     "f": "ta pati suma",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "k-one",
@@ -2750,7 +5103,10 @@
     "dev": 0,
     "st": "ok",
     "f": "0",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "k-b90",
@@ -2761,7 +5117,10 @@
     "dev": 0,
     "st": "ok",
     "f": "KAT-VIR-009 115 × 1,12 ≈ 129 + 25",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "k-app",
@@ -2772,7 +5131,10 @@
     "dev": 0,
     "st": "ok",
     "f": "kaitlentė, indaplovė, plautuvė, orkaitė + MW, šaldytuvas, gartraukis",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "wardrobe",
@@ -2783,7 +5145,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2 m × 310 + 2,5 m × 310 × 1,25",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "stools",
@@ -2794,7 +5159,10 @@
     "dev": 0,
     "st": "ok",
     "f": "4 × 69",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "c-furn",
@@ -2805,7 +5173,10 @@
     "dev": 0,
     "st": "ok",
     "f": "virtuvė + kėdės + spintos",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "el-sock",
@@ -2816,7 +5187,10 @@
     "dev": 0,
     "st": "ok",
     "f": "0",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "el-user",
@@ -2827,7 +5201,10 @@
     "dev": 0,
     "st": "ok",
     "f": "3 rozetės + 2 pakabinami",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "el-pts",
@@ -2838,7 +5215,10 @@
     "dev": 0,
     "st": "ok",
     "f": "0",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "el-pend",
@@ -2849,7 +5229,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2 × 90 × 1,6",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "c-open",
@@ -2860,7 +5243,10 @@
     "dev": 0,
     "st": "ok",
     "f": "580 + 40 + 13,02 × 284",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "c-shell",
@@ -2871,7 +5257,10 @@
     "dev": -0.000039120748274480374,
     "st": "ok",
     "f": "(108,78 + 30,93) × 55 + 73,41 × 40 + 13,5 × 54 + perdanga 108 × 75",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "en-wall",
@@ -2882,7 +5271,10 @@
     "dev": 2.5632854825400443e-16,
     "st": "ok",
     "f": "42 × 3,0 − 15,12",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "en-roof",
@@ -2893,7 +5285,10 @@
     "dev": 0,
     "st": "ok",
     "f": "108 × 1,1",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "henv",
@@ -2904,7 +5299,10 @@
     "dev": 0,
     "st": "ok",
     "f": "sienos 0,104, stogas 0,0906, grindys 0,105 × 0,6, langai 0,75, durys 1,0, Ψ",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "en-Ah",
@@ -2915,7 +5313,10 @@
     "dev": 0,
     "st": "ok",
     "f": "= naudingasis",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "cls",
@@ -2926,7 +5327,486 @@
     "dev": null,
     "st": "ok",
     "f": "U ≤ U(A++), rekuperacija, šilumos siurblys, 3 kW SE",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "en-V",
+    "label": "Šildomas tūris",
+    "unit": "m³",
+    "hand": 259.81344,
+    "prog": 259.81344,
+    "dev": 0,
+    "st": "ok",
+    "f": "naudingasis plotas × 2,70",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "henvA",
+    "label": "Henv(A++)",
+    "unit": "W/K",
+    "hand": 51.058800000000005,
+    "prog": 51.058800000000005,
+    "dev": 0,
+    "st": "ok",
+    "f": "tie patys plotai su U(A++)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "H",
+    "label": "H = Htr (Σ U·A + Ψ·l + 0,02·Aenv) + Hve",
+    "unit": "W/K",
+    "hand": 59.454743146172845,
+    "prog": 59.45474314617286,
+    "dev": 2.3901969739006044e-16,
+    "st": "ok",
+    "f": "Htr 52.22 + Hve 7.23",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "C1",
+    "label": "C1 (mėnesinis balansas)",
+    "unit": "",
+    "hand": 0.10132245596619287,
+    "prog": 0.10132245596619291,
+    "dev": 4.1089966707217114e-16,
+    "st": "ok",
+    "f": "STR 2.01.02:2016 2 priedas (_ranka-b.js)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "C2",
+    "label": "C2 (karštas vanduo)",
+    "unit": "",
+    "hand": 0.1549882544512331,
+    "prog": 0.1549882544512331,
+    "dev": 0,
+    "st": "ok",
+    "f": "mėnesinis PV paskirstymas",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "Kers",
+    "label": "Kers",
+    "unit": "",
+    "hand": 2.4095495783472853,
+    "prog": 2.4095495783472844,
+    "dev": -3.6860765500800715e-16,
+    "st": "ok",
+    "f": "aplinkos šiluma + PV / tinklo elektra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "cls-hand",
+    "label": "Energinė klasė pagal rankinius C1, C2, Kers, Henv",
+    "unit": "",
+    "hand": "A++",
+    "prog": "A++",
+    "dev": null,
+    "st": "ok",
+    "f": "C1 0.101, C2 0.155, Kers 2.41, Henv 47.2 ≤ 51.1",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SAP-02",
+    "label": "Sienų dažymas (visos patalpos)",
+    "unit": "m²",
+    "hand": 210.60000000000002,
+    "prog": 210.6,
+    "dev": -1.3495588523458692e-16,
+    "st": "ok",
+    "f": "Σ (grynasis perimetras × 2,70 − angos), be vonios",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SAP-04",
+    "label": "Vonios sienų plytelės",
+    "unit": "m²",
+    "hand": 17.868000000000002,
+    "prog": 17.9,
+    "dev": 0.001790911126035173,
+    "st": "ok",
+    "f": "7,24 × 2,70 − durys 1,68",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SAP-01",
+    "label": "Sienų tinkavimas (T71)",
+    "unit": "m²",
+    "hand": 43.47,
+    "prog": 43.5,
+    "dev": 0.0006901311249137598,
+    "st": "ok",
+    "f": "0,5 × išorinių mūrinių sienų vidinis paviršius be TŲ sienų angų. Programa: (visų sienų plotas − VISOS angos, ir vidaus durys GK pertvarose) × mūrinių kraštinių ilgio dalis × 0,5 – pvz. prieškambaris 1,9 vs 1,49, svetainė 11,8 vs 11,2 (app/js/core/takeoff.js:563–564) – TK-706 ištaisyta 2026-12-14 (buvo žinomas radinys; dabar programa = rankinis)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "GRI-09",
+    "label": "Grindjuostės",
+    "unit": "m",
+    "hand": 53.50000000000001,
+    "prog": 53.60000000000001,
+    "dev": 0.0018691588785046992,
+    "st": "ok",
+    "f": "svetainė, miegamieji, drabužinė: perimetras − durų pločiai",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-int",
+    "label": "Sąmata: vidaus apdaila be elektros",
+    "unit": "€",
+    "hand": 20227.5666,
+    "prog": 20226.85,
+    "dev": -0.000035426901029199625,
+    "st": "ok",
+    "f": "grindys, sienos, tinkas, lubos, plytelės, SIL-05, palangės, durys + rankenos",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-prep",
+    "label": "Sąmata: paruošiamieji",
+    "unit": "€",
+    "hand": 7362.5,
+    "prog": 7362.5,
+    "dev": 0,
+    "st": "ok",
+    "f": "PAR-01…05 (PAR-04 = round(108 × 1,6))",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-found",
+    "label": "Sąmata: pamatai",
+    "unit": "€",
+    "hand": 8141.538461538462,
+    "prog": 8142.624,
+    "dev": 0.00013333333333326533,
+    "st": "ok",
+    "f": "42 × 168 × (1 + 20/130)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-fac",
+    "label": "Sąmata: fasadas",
+    "unit": "€",
+    "hand": 11050.051707226361,
+    "prog": 11047.72,
+    "dev": -0.0002110132412173989,
+    "st": "ok",
+    "f": "FAS-01 + SIL-01 + cokolis 43,6 × 0,5 + išorinės palangės",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-roof",
+    "label": "Sąmata: stogas",
+    "unit": "€",
+    "hand": 27270.104265543752,
+    "prog": 27270.439999999995,
+    "dev": 0.000012311447472791515,
+    "st": "ok",
+    "f": "STO-01 × 0,75 + SIL-04 × 2 + STD-01 + latakai 26,8 + kraigas 13,4 + vėjalentės 4 × 5,2 / cos 35° + STD-23 4 + STK (gegnės 50×200 kas 80 cm, lotos, kontrlotos, plėvelė)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-land",
+    "label": "Sąmata: aplinka (sklypas 22 × 21 m be tvoros)",
+    "unit": "€",
+    "hand": 1209.04,
+    "prog": 1207.5,
+    "dev": -0.0012737378415933,
+    "st": "ok",
+    "f": "veja (462 − 116,56) × 3,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "beton-bom",
+    "label": "Betonas C25/30 žiniaraštyje (pamatai)",
+    "unit": "m³",
+    "hand": 28.979999999999997,
+    "prog": 28.97999999999997,
+    "dev": -9.807353150587996e-16,
+    "st": "ok",
+    "f": "42 × (0,40 × 1,20 + 0,70 × 0,30)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "rebar-bom",
+    "label": "Armatūra A500 žiniaraštyje",
+    "unit": "kg",
+    "hand": 1163.0769230769229,
+    "prog": 1163.232,
+    "dev": 0.0001333333333334888,
+    "st": "ok",
+    "f": "24 × 42 × (1 + 20/130)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-c",
+    "label": "Lubų perdangos betonas (D.slabs)",
+    "unit": "m³",
+    "hand": 13.068000000000001,
+    "prog": 13.068000000000001,
+    "dev": 0,
+    "st": "ok",
+    "f": "108 × 0,22 × 0,55",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-r",
+    "label": "Lubų perdangos armatūra (D.slabs)",
+    "unit": "kg",
+    "hand": 270,
+    "prog": 270,
+    "dev": 0,
+    "st": "ok",
+    "f": "108 × 2,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-joint",
+    "label": "Sandūrų betonas žiniaraštyje",
+    "unit": "m³",
+    "hand": 1.6199999999999999,
+    "prog": 1.6199999999999999,
+    "dev": 0,
+    "st": "ok",
+    "f": "108 × 0,015",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-win",
+    "label": "Langų skaičius (žiniaraštis)",
+    "unit": "vnt",
+    "hand": 6,
+    "prog": 6,
+    "dev": 0,
+    "st": "ok",
+    "f": "6",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-door",
+    "label": "Durų skaičius (žiniaraštis)",
+    "unit": "vnt",
+    "hand": 7,
+    "prog": 7,
+    "dev": 0,
+    "st": "ok",
+    "f": "1 + 6",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-wa",
+    "label": "Langų plotas (žiniaraštis)",
+    "unit": "m²",
+    "hand": 13.02,
+    "prog": 13.02,
+    "dev": 0,
+    "st": "ok",
+    "f": "Σ 6 langų",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-ua",
+    "label": "Langų U·A (žiniaraštis)",
+    "unit": "W/K",
+    "hand": 9.765,
+    "prog": 9.765,
+    "dev": 0,
+    "st": "ok",
+    "f": "PVC A++ 0,75 × 13,02",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-ud",
+    "label": "Lauko durų U·A (žiniaraštis)",
+    "unit": "W/K",
+    "hand": 2.1,
+    "prog": 2.1,
+    "dev": 0,
+    "st": "ok",
+    "f": "2,1 × 1,0",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-sum",
+    "label": "Angų žiniaraščio suma",
+    "unit": "€",
+    "hand": 6189.68,
+    "prog": 6189.68,
+    "dev": 0,
+    "st": "ok",
+    "f": "langai (230 + 54) + palangės + durys + rankenos 7 × 40",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-est",
+    "label": "Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": 9.094947017729282e-13,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-ar",
+    "label": "Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė",
+    "unit": "€",
+    "hand": 0,
+    "prog": -1.0658141036401503e-13,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-stages",
+    "label": "Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma",
+    "unit": "€",
+    "hand": 0,
+    "prog": -2.9103830456733704e-11,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-base",
+    "label": "Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių)",
+    "unit": "€",
+    "hand": 107516.48533140436,
+    "prog": 107512.56400000003,
+    "dev": -0.00003647190839844724,
+    "st": "ok",
+    "f": "Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-total",
+    "label": "Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių)",
+    "unit": "€",
+    "hand": 109129.23261137541,
+    "prog": 109125.25246000006,
+    "dev": -0.000036471908398019204,
+    "st": "ok",
+    "f": "rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-x",
+    "label": "Aritmetinė patikra: E.total = E.base.total + priedų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": 2.7284841053187847e-11,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    }
   ]
  },
@@ -2950,7 +5830,10 @@
     "dev": -1.9956150667882785e-16,
     "st": "ok",
     "f": "5,74×7,6 + 3,74×4,24 + 1,88×3,24 + 1,74×3,24",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "foot",
@@ -2961,7 +5844,10 @@
     "dev": 0,
     "st": "ok",
     "f": "10,4 × 8,4",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "site",
@@ -2972,7 +5858,10 @@
     "dev": 0,
     "st": "ok",
     "f": "25 × 30",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "terr",
@@ -2983,7 +5872,10 @@
     "dev": 0,
     "st": "ok",
     "f": "6 × 3,5",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "sie",
@@ -2994,7 +5886,10 @@
     "dev": 0.0002806148307714318,
     "st": "ok",
     "f": "36 × 3,05 − 14,73 (TK-251: SIE-01 dabar su frontonais – tikrinama dalis be jų)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "win",
@@ -3005,7 +5900,10 @@
     "dev": 0,
     "st": "ok",
     "f": "HST 5,52 + 3 × 2,25 + 0,36",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "f-len",
@@ -3016,7 +5914,10 @@
     "dev": 0,
     "st": "ok",
     "f": "110 − 4 − 1",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "f-posts",
@@ -3027,7 +5928,10 @@
     "dev": 0,
     "st": "ok",
     "f": "(6+12+10+12+2) + 1 + 2 + 1",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "f-gate",
@@ -3038,7 +5942,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "f-gset",
@@ -3049,7 +5956,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1200 + 400 + 490",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "f-wick",
@@ -3060,7 +5970,10 @@
     "dev": 0,
     "st": "ok",
     "f": "1",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pav",
@@ -3071,7 +5984,10 @@
     "dev": 0,
     "st": "ok",
     "f": "28 + 25",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pav-b",
@@ -3082,7 +5998,10 @@
     "dev": 0,
     "st": "ok",
     "f": "28 + 25",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "exc",
@@ -3093,7 +6012,10 @@
     "dev": 0,
     "st": "ok",
     "f": "28 × 0,43 + 25 × 0,31 + 32 × 1,8",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "grav",
@@ -3104,7 +6026,10 @@
     "dev": 0,
     "st": "ok",
     "f": "28 × 0,3 + 25 × 0,2",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "sand",
@@ -3115,7 +6040,10 @@
     "dev": -1.67580833905684e-16,
     "st": "ok",
     "f": "53 × 0,05",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "brd",
@@ -3126,7 +6054,10 @@
     "dev": 0,
     "st": "ok",
     "f": "23 + 20",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "deck",
@@ -3137,7 +6068,10 @@
     "dev": 0,
     "st": "ok",
     "f": "6 × 3,5",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "joist",
@@ -3148,7 +6082,10 @@
     "dev": 0,
     "st": "ok",
     "f": "21 / 0,4",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "piles",
@@ -3159,7 +6096,10 @@
     "dev": 0,
     "st": "ok",
     "f": "(⌈6 / 1,5⌉ + 1)(⌈3,5 / 1,5⌉ + 1) = 5 × 4",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pool",
@@ -3170,18 +6110,38 @@
     "dev": 0,
     "st": "ok",
     "f": "1",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pool-type",
     "label": "Baseino gaminys pagal pasirinktą tipą (betoninis)",
     "unit": "",
     "hand": "betoninis",
-    "prog": "kompozitinis",
+    "prog": "betoninis",
     "dev": null,
-    "st": "known",
-    "f": "cfg.type = concrete",
-    "known": "TK-264"
+    "st": "ok",
+    "f": "cfg.type = concrete → sąmatos eilutė „Baseinas (betoninis)“ (TK-264 ištaisyta 2026-12-14; anksčiau visada kompozitinis BAS-01)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "pool-cost",
+    "label": "Betoninio baseino kaina (TK-264)",
+    "unit": "€",
+    "hand": 25000,
+    "prog": 25000,
+    "dev": 0,
+    "st": "ok",
+    "f": "kompozitinis BAS-01 20 000 € / 0,8 = 25 000 € (prielaida – tikslinama: betoninio baseino kainos lape nėra; senoji logika kompozitinis = 0,8 × betoninio)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pool-sh",
@@ -3192,7 +6152,10 @@
     "dev": 0,
     "st": "ok",
     "f": "32 + 24 × 1,5",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pool-ed",
@@ -3203,7 +6166,10 @@
     "dev": 0,
     "st": "ok",
     "f": "2 × (8 + 4)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "lawn",
@@ -3214,7 +6180,10 @@
     "dev": 0.0006467375682667678,
     "st": "ok",
     "f": "750 − 87,36 − 106 (TK-260 ištaisyta)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "pit",
@@ -3225,7 +6194,10 @@
     "dev": -0.010416666666666819,
     "st": "ok",
     "f": "0,8 × 0,8 × 0,6 (programa apvalina iki 0,01 m³)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "mulch",
@@ -3236,18 +6208,24 @@
     "dev": -0.0008606350342127088,
     "st": "ok",
     "f": "π × 0,6²",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "c-land",
     "label": "Sąmata: aplinka",
     "unit": "€",
-    "hand": 33341.754866776464,
-    "prog": 33343.01,
-    "dev": 0.00003764448597721168,
+    "hand": 38341.754866776464,
+    "prog": 38343.01,
+    "dev": 0.0000327354141170409,
     "st": "ok",
-    "f": "tvora 105 × 20,5 + vartai 2090 + varteliai 200 + terasa 21 × 67 + poliai 20 × 10 + trinkelės 53 × (27 + 25) + bortai 43 × 15 + iškasa 77,39 × 24 + medis 80 + mulčias + veja × 3,5 + baseinas 20 000",
-    "known": ""
+    "f": "tvora 105 × 20,5 + vartai 2090 + varteliai 200 + terasa 21 × 67 + poliai 20 × 10 + trinkelės 53 × (27 + 25) + bortai 43 × 15 + iškasa 77,39 × 24 + medis 80 + mulčias + veja × 3,5 + betoninis baseinas 25 000 (TK-264; iki 2026-12-14 rankinis klaidingai ėmė kompozitinio 20 000)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "cut",
@@ -3258,7 +6236,10 @@
     "dev": -0.00023600335935030687,
     "st": "ok",
     "f": "1280·∫₋₁₄₀⁸⁵⁰ dz − 1040·∫₋₂₀⁸²⁰ dz + šlaiteliai 2 × 0,345",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "cut-l",
@@ -3269,7 +6250,10 @@
     "dev": -0.0005243760482871912,
     "st": "ok",
     "f": "aikštelė 14,74 + po namu iki −45 cm 49,80",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "fill",
@@ -3280,7 +6264,10 @@
     "dev": 0,
     "st": "ok",
     "f": "aikštelė tik žeminama",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "rw-L",
@@ -3291,7 +6278,10 @@
     "dev": -6.287988812036285e-16,
     "st": "ok",
     "f": "12,8 + 2 × 4,9 (kol dz > 30 cm)",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "rw-A",
@@ -3302,7 +6292,10 @@
     "dev": 0.0019292467410652904,
     "st": "ok",
     "f": "12,8 × 0,894 + 2 × ∫₋₁₄₀³⁵⁰ (dz + 30) dy",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "rw-h",
@@ -3313,7 +6306,10 @@
     "dev": 0,
     "st": "ok",
     "f": "dz(−140) = 59,4 cm",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "frost",
@@ -3324,7 +6320,10 @@
     "dev": 0,
     "st": "ok",
     "f": "nereikia",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "henv",
@@ -3335,7 +6334,10 @@
     "dev": -1.7614087284247544e-16,
     "st": "ok",
     "f": "sienos, stogas (80 × 1,1), grindys × 0,6, langai 0,75 / HST 0,80, durys 1,0, Ψ",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    },
    {
     "k": "cls",
@@ -3346,7 +6348,500 @@
     "dev": null,
     "st": "ok",
     "f": "U ≤ U(A++), rekuperacija, šilumos siurblys, 3 kW SE",
-    "known": ""
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "en-V",
+    "label": "Šildomas tūris",
+    "unit": "m³",
+    "hand": 199.38912000000002,
+    "prog": 199.38912,
+    "dev": -1.4254393334201988e-16,
+    "st": "ok",
+    "f": "naudingasis plotas × 2,80",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "henvA",
+    "label": "Henv(A++)",
+    "unit": "W/K",
+    "hand": 43.2397,
+    "prog": 43.2397,
+    "dev": 0,
+    "st": "ok",
+    "f": "tie patys plotai su U(A++)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "H",
+    "label": "H = Htr (Σ U·A + Ψ·l + 0,02·Aenv) + Hve",
+    "unit": "W/K",
+    "hand": 49.55484215193316,
+    "prog": 49.55484215193316,
+    "dev": 0,
+    "st": "ok",
+    "f": "Htr 44.13 + Hve 5.42",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "C1",
+    "label": "C1 (mėnesinis balansas)",
+    "unit": "",
+    "hand": 0.09431261904131652,
+    "prog": 0.09431261904131652,
+    "dev": 0,
+    "st": "ok",
+    "f": "STR 2.01.02:2016 2 priedas (_ranka-b.js)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "C2",
+    "label": "C2 (karštas vanduo)",
+    "unit": "",
+    "hand": 0.13956776140377838,
+    "prog": 0.13956776140377838,
+    "dev": 0,
+    "st": "ok",
+    "f": "mėnesinis PV paskirstymas",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "Kers",
+    "label": "Kers",
+    "unit": "",
+    "hand": 2.626480554871097,
+    "prog": 2.626480554871097,
+    "dev": 0,
+    "st": "ok",
+    "f": "aplinkos šiluma + PV / tinklo elektra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "cls-hand",
+    "label": "Energinė klasė pagal rankinius C1, C2, Kers, Henv",
+    "unit": "",
+    "hand": "A++",
+    "prog": "A++",
+    "dev": null,
+    "st": "ok",
+    "f": "C1 0.094, C2 0.140, Kers 2.63, Henv 40.3 ≤ 43.2",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SIE-05",
+    "label": "Pertvaros (SIE-05)",
+    "unit": "m²",
+    "hand": 33.894,
+    "prog": 33.9,
+    "dev": 0.00017702248185520232,
+    "st": "ok",
+    "f": "laisvas ilgis 14,58 m × 2,8 − durys 3 × 1,68 − 1,89",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SIE-01g",
+    "label": "Išorinės sienos su frontonais (SIE-01)",
+    "unit": "m²",
+    "hand": 119.77332194803856,
+    "prog": 119.8,
+    "dev": 0.00022273784785742018,
+    "st": "ok",
+    "f": "36 × 3,05 − 14,73 + 2 × 4,2² × tg 35°",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "FAS-01",
+    "label": "Fasadas su frontonais (FAS-01)",
+    "unit": "m²",
+    "hand": 124.65332194803855,
+    "prog": 124.7,
+    "dev": 0.0003744629604087718,
+    "st": "ok",
+    "f": "išorinis perimetras 37,6 × 3,05 − 14,73 + 24,70",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SAP-02",
+    "label": "Sienų dažymas",
+    "unit": "m²",
+    "hand": 124.30000000000001,
+    "prog": 124.30000000000001,
+    "dev": 0,
+    "st": "ok",
+    "f": "Σ (grynasis perimetras × 2,8 − angos), be vonios",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SAP-01",
+    "label": "Sienų tinkavimas (T71)",
+    "unit": "m²",
+    "hand": 37.671,
+    "prog": 37.6,
+    "dev": -0.0018847389238405658,
+    "st": "ok",
+    "f": "0,5 × išorinių mūrinių sienų vidinis paviršius be angų",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "SAP-04",
+    "label": "Vonios sienų plytelės",
+    "unit": "m²",
+    "hand": 23.061999999999998,
+    "prog": 23.1,
+    "dev": 0.0016477322001562662,
+    "st": "ok",
+    "f": "10,24 × 2,8 − langas 0,36 − 3 durys",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-prep",
+    "label": "Sąmata: paruošiamieji (su žemės darbais šlaite)",
+    "unit": "€",
+    "hand": 8798.81216,
+    "prog": 8798,
+    "dev": -0.00009230336836733815,
+    "st": "ok",
+    "f": "PAR-01…05 + PAM-04 (14,74 + 49,80) × 24",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-found",
+    "label": "Sąmata: pamatai ir atraminės sienelės",
+    "unit": "€",
+    "hand": 8487.294,
+    "prog": 8492,
+    "dev": 0.0005544759024490174,
+    "st": "ok",
+    "f": "PAM-01 36 × 168 (gilinti nereikia) + PAM-08 18,8 × 130",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-shell",
+    "label": "Sąmata: sienos ir perdangos",
+    "unit": "€",
+    "hand": 14564.292707142122,
+    "prog": 14566,
+    "dev": 0.00011722456367832879,
+    "st": "ok",
+    "f": "SIE-01 su frontonais × 55 + SIE-05 × 40 + SIE-07 × 54 + lubų perdanga 80 × 75",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-roof",
+    "label": "Sąmata: stogas",
+    "unit": "€",
+    "hand": 21202.814895317453,
+    "prog": 21203.749999999996,
+    "dev": 0.0000441028555481887,
+    "st": "ok",
+    "f": "STO-01 × 0,75 + SIL-04 × 2 + STD-01 + latakai + kraigas + vėjalentės + STD-23 4 + STK",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-open",
+    "label": "Sąmata: langai ir lauko durys",
+    "unit": "€",
+    "hand": 7454.768648648648,
+    "prog": 7454.777599999999,
+    "dev": 0.0000012007550835082672,
+    "st": "ok",
+    "f": "DUR-02 + rankena 40 + HST 5,52 × (610 × 230 ÷ 185 + 60) + PVC A++ 7,11 × 230 + montavimas 12,63 × 54 (TK-311: HST PVC A++ profilis – medžiagos × rėmų kainų santykis; buvo 5,52 × 670 – 6 635,72 €)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-fac",
+    "label": "Sąmata: fasadas",
+    "unit": "€",
+    "hand": 9424.515245154955,
+    "prog": 9427.61,
+    "dev": 0.0003283728408882153,
+    "st": "ok",
+    "f": "FAS-01 + SIL-01 + cokolis 18,8 + išorinės palangės 5,5 m",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "c-int",
+    "label": "Sąmata: vidaus apdaila be elektros",
+    "unit": "€",
+    "hand": 15032.627300000002,
+    "prog": 15031.6,
+    "dev": -0.00006833802099261517,
+    "st": "ok",
+    "f": "grindys, sienos, tinkas, lubos, plytelės, SIL-05, palangės, durys + rankenos",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "beton-bom",
+    "label": "Betonas C25/30 žiniaraštyje (pamatai, be gilinimo)",
+    "unit": "m³",
+    "hand": 21.96,
+    "prog": 21.959999999999987,
+    "dev": -6.471245316576504e-16,
+    "st": "ok",
+    "f": "36 × (0,40 × 1,00 + 0,70 × 0,30): padas −1,50 (aikštelė −0,15, įšalas 1,2 m)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "rebar-bom",
+    "label": "Armatūra A500 žiniaraštyje",
+    "unit": "kg",
+    "hand": 864,
+    "prog": 864,
+    "dev": 0,
+    "st": "ok",
+    "f": "24 kg/m × 36 m",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-c",
+    "label": "Lubų perdangos betonas (D.slabs)",
+    "unit": "m³",
+    "hand": 9.680000000000001,
+    "prog": 9.680000000000001,
+    "dev": 0,
+    "st": "ok",
+    "f": "80 × 0,22 × 0,55",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "slab-r",
+    "label": "Lubų perdangos armatūra (D.slabs)",
+    "unit": "kg",
+    "hand": 200,
+    "prog": 200,
+    "dev": 0,
+    "st": "ok",
+    "f": "80 × 2,5",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-win",
+    "label": "Langų skaičius (žiniaraštis)",
+    "unit": "vnt",
+    "hand": 5,
+    "prog": 5,
+    "dev": 0,
+    "st": "ok",
+    "f": "HST + 4",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-door",
+    "label": "Durų skaičius (žiniaraštis)",
+    "unit": "vnt",
+    "hand": 5,
+    "prog": 5,
+    "dev": 0,
+    "st": "ok",
+    "f": "1 + 4",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-wa",
+    "label": "Langų plotas (žiniaraštis)",
+    "unit": "m²",
+    "hand": 12.629999999999999,
+    "prog": 12.629999999999999,
+    "dev": 0,
+    "st": "ok",
+    "f": "5,52 + 7,11",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-ua",
+    "label": "Langų U·A (žiniaraštis)",
+    "unit": "W/K",
+    "hand": 9.7485,
+    "prog": 9.7485,
+    "dev": 0,
+    "st": "ok",
+    "f": "7,11 × 0,75 + HST 5,52 × 0,80",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-sum",
+    "label": "Angų žiniaraščio suma",
+    "unit": "€",
+    "hand": 8634.368648648648,
+    "prog": 8634.3776,
+    "dev": 0.0000010367117407655947,
+    "st": "ok",
+    "f": "langai + montavimas + palangės + durys + rankenos 5 × 40",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "os-est",
+    "label": "Aritmetinė patikra: žiniaraštis − sąmatos angų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": 0,
+    "dev": 0,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-ar",
+    "label": "Aritmetinė patikra: inžinerija, šviestuvai, turėklai – kiekis × kaina = eilutė",
+    "unit": "€",
+    "hand": 0,
+    "prog": -4.973799150320701e-14,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra (kiekiai NEperskaičiuoti nepriklausomai): Σ (kiekis × (m + d) × daugiklis − eilutės suma)",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-stages",
+    "label": "Aritmetinė patikra: Σ etapų (be priedų) = tarpinė suma",
+    "unit": "€",
+    "hand": 0,
+    "prog": -2.9103830456733704e-11,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-base",
+    "label": "Tarpinė suma E.base.total (be aritmetiškai tikrinamų eilučių)",
+    "unit": "€",
+    "hand": 123306.87982303965,
+    "prog": 123316.74760000003,
+    "dev": 0.00008002616702769016,
+    "st": "ok",
+    "f": "Σ rankinių etapų sumų (paruošiamieji … aplinka); inžinerija, šviestuvai ir turėklai atimti iš abiejų pusių",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-total",
+    "label": "Sąmatos suma E.total (be grafiko priedų BRA/SIL ir aritmetinių eilučių)",
+    "unit": "€",
+    "hand": 125156.48302038523,
+    "prog": 125166.49881400005,
+    "dev": 0.00008002616702792561,
+    "st": "ok",
+    "f": "rankinė tarpinė suma × (1 + 1 % darbų, kurių nėra sąmatoje (grafiko etapas M13) + 0,5 % tarpinis sandarumo bandymas n50); programos pusėje atimtos aritmetinės eilutės × 1,015 ir grafiko priedai BRA/SIL",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
+   },
+   {
+    "k": "sum-x",
+    "label": "Aritmetinė patikra: E.total = E.base.total + priedų eilutės",
+    "unit": "€",
+    "hand": 0,
+    "prog": 1.6825651982799172e-11,
+    "dev": null,
+    "st": "ok",
+    "f": "aritmetinė patikra",
+    "known": "",
+    "owner": "",
+    "eur": null,
+    "noOwner": false
    }
   ]
  }

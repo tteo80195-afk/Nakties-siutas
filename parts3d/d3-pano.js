@@ -190,7 +190,7 @@
       const frames = Math.max(1, o.frames || 16);
       const eye = o.eye || 160;
       const t0 = performance.now();
-      const prog = (f, txt) => { if (o.onProgress) try { o.onProgress(Math.min(1, f), txt); } catch (e) {} };
+      const prog = (f, txt) => { if (o.onProgress) try { o.onProgress(Math.min(1, f), txt); } catch (e) { N.reportError('pano.onProgress', e); } };
       // būsena, kurią grąžinsime
       const w = this.walk;
       const saved = { mode: this.mode, walk: { x: w.x, y: w.y, level: w.level, yaw: w.yaw, pitch: w.pitch, fy: w.fy, tfy: w.tfy }, fov: this.cam.fov, near: this.cam.near, aspect: this.cam.aspect, uh: this.userHeight, day: Object.assign({}, this.daylight), exp: r.toneMappingExposure };

@@ -55,9 +55,26 @@
   // T32 / V2-E2: statybinis plotas (levelGross) – core/areas.js
   /** Grynasis kambario plotis, cm (T68): trumpiausia grynojo kontūro (vidiniai sienų paviršiai – core/areas.js netPolygon;
    *  išorinė siena atimama per pusę išorinės, vidinė – per pusę vidinės storio) gabarito kraštinė. Išsigimusiam kontūrui – kaip anksčiau. */
+  /** T65: grynojo kontūro vidinio ilgio mediana kertant jį 41 linija statmenai ašiai ax (0 – ilgis x kryptimi). Kontūre su
+   *  laipteliu (kraštinė dalinai prie storesnės sienos) gabaritas būtų platesnis už daugumą patalpos – mediana rodo tikrąjį plotį. */
+  function scanMedian(q, b, ax) {
+    const lo = ax ? b.x0 : b.y0, span = ax ? b.w : b.h, L = [];
+    for (let k = 1; k <= 41; k++) {
+      const c = lo + (span * k) / 42, xs = [];
+      q.forEach((A, i) => {
+        const B = q[(i + 1) % q.length], a = ax ? A[0] : A[1], bb = ax ? B[0] : B[1];
+        if ((a <= c) !== (bb <= c)) { const t = (c - a) / (bb - a); xs.push(ax ? A[1] + (B[1] - A[1]) * t : A[0] + (B[0] - A[0]) * t); }
+      });
+      xs.sort((u, v) => u - v);
+      let s = 0; for (let j = 0; j + 1 < xs.length; j += 2) s += xs[j + 1] - xs[j];
+      L.push(s);
+    }
+    L.sort((u, v) => u - v);
+    return L[20];
+  }
   function netWidth(p, r) {
     const q = CA.netPolygon ? CA.netPolygon(p, r) : null;
-    if (q && q.length >= 3) { const bq = G.bbox(q); return Math.min(bq.w, bq.h); }
+    if (q && q.length >= 3) { const bq = G.bbox(q); return q.length > 4 ? Math.min(scanMedian(q, bq, 0), scanMedian(q, bq, 1)) : Math.min(bq.w, bq.h); }
     const b = G.bbox(r.pts);
     return Math.min(b.w, b.h) - (p.settings.intWall || 12);
   }
@@ -144,7 +161,7 @@
     if (r && G.inPoly([q[0] + n[0] * 25, q[1] + n[1] * 25], r.pts)) n = [dy, -dx];
     const ox = q[0] + n[0] * 120, oy = q[1] + n[1] * 120;
     let gz = -45;
-    try { if (N.Terrain && N.Terrain.ground) gz = N.Terrain.ground(p, ox, oy); } catch (e) {}
+    try { if (N.Terrain && N.Terrain.ground) gz = N.Terrain.ground(p, ox, oy); } catch (e) { N.reportError('norms.reljefas', e); }
     return N.levelZ(p, x.o.level) - gz;
   }
   /** Kaimynų namų stačiakampiai – tie patys, kuriuos rodo planas ir 3D (siteui.js, view3d.js). */
@@ -537,7 +554,7 @@
     }
     // dūmų detektoriai: baldų sąraše (cat smoke) arba inžinerijos plane (elektra)
     const det = new Set(p.items.filter((it) => it.cat === 'smoke').map((it) => it.level));
-    try { const ev = N.Eng && N.Eng.view(p); ((ev && ev.elec) || []).forEach((q) => { if (q.t === 'smoke' || q.t === 'smokeco') det.add(q.level); }); } catch (e) {}
+    try { const ev = N.Eng && N.Eng.view(p); ((ev && ev.elec) || []).forEach((q) => { if (q.t === 'smoke' || q.t === 'smokeco') det.add(q.level); }); } catch (e) { N.reportError('norms.dumuDavikliai', e); }
     const noDet = levels.filter((li) => li >= 0 || indoor(p, li).some((r) => classOf(r) === 'gyv')).filter((li) => !det.has(li));
     if (noDet.length) add('įspėjimas', 'smoke', 'Dūmų detektoriai', `Gyvenamajame name privaloma įrengti autonominius dūmų detektorius – bent po vieną kiekviename aukšte. Nėra: ${noDet.map((li) => N.levelName(li).toLowerCase()).join(', ')}.`, `Reikės ${noDet.length} vnt. (~15 € vnt.) – geriausia koridoriuje ar holle.`, noDet.length === 1 ? noDet[0] : null, null, { fx: { k: 'smoke', levels: noDet } });
 
@@ -1406,7 +1423,7 @@
       'Dujiniam ar granulių katilui reikia pakankamai erdvios patalpos prie išorinės sienos – orui įtekėti ir dūmtraukiui.'],
     ['Dūmtraukis ir kuras', ['chimney'], `${GSPR} 38.3 p. (židiniai, krosnys, jų dūmtraukiai ir šildymo prietaisai neturi kelti gaisro pavojaus); išsamiau – Bendrosios gaisrinės saugos taisyklės`, (p) => ['INZ-22', 'INZ-33'].includes((p.utilities || {}).heat),
       'Katilui reikia tinkamo dūmtraukio, o granulėms – vietos kurui laikyti.'],
-    ['Konstrukcijos – patikrinti konstruktoriui', ['str-lintel', 'str-span', 'str-offset', 'str-beam', 'str-thick', 'str-nosupport', 'str-dir', 'str-rafter'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1992-1-1, LST EN 1995-1-1, LST EN 1996-1-1, LST EN 845-2, LST EN 1168; ribos – data/rules/structure (prielaida, tikslinama)', () => true,
+    ['Konstrukcijos – patikrinti konstruktoriui', ['str-lintel', 'str-span', 'str-offset', 'str-beam', 'str-thick', 'str-nosupport', 'str-dir', 'str-rafter', 'str-col', 'str-bigopen'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1992-1-1, LST EN 1995-1-1, LST EN 1996-1-1, LST EN 845-2, LST EN 1168; ribos – data/rules/structure (prielaida, tikslinama)', () => true,
       'Paprasta patikra, ne skaičiavimas: ar sąramos turi pakankamai atramos, ar perdangos tarpatramis neviršija tipinio jos tipui ir storiui, ar viršutinė laikanti siena remiasi į apatinę ir ar vamzdžiai nekerta sijų ar sąramų. Kiekvieną radinį turi įvertinti konstruktorius.'],
     ['Vamzdžiai ir ortakiai per sijas ir sąramas', ['str-mep'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1995-1-1 (medinių sijų susilpninimas), LST EN 845-2 (sąramos); ribos – data/rules/structure (prielaida, tikslinama)', () => true,
       'Vamzdis ar ortakis, prakirstas per medinę siją ar sąramą, ją susilpnina. Tikriname inžinerinių tinklų trasas, kai inžineriniai planai sugeneruoti; kiekvieną susikirtimą turi įvertinti konstruktorius.'],

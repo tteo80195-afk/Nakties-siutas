@@ -216,7 +216,7 @@
       mapLv = null;
       redraw();
       // kaimyninės panoramos įkeliamos iš anksto
-      pn.hot.forEach(function (h) { if (byId[h.to]) loadImg(byId[h.to]).catch(function () {}); });
+      pn.hot.forEach(function (h) { if (byId[h.to]) loadImg(byId[h.to]).catch(function () { /* išankstinis gretimos panoramos įkėlimas neprivalomas */ }); });
     }
     function anim(ms, step) {
       return new Promise(function (res) {
@@ -312,7 +312,7 @@
     });
     if (opts.fullscreen && root.requestFullscreen) {
       var fs = doc.createElement('button'); fs.type = 'button'; fs.className = 'pv-b'; fs.textContent = 'Visas ekranas';
-      fs.onclick = function () { if (doc.fullscreenElement) doc.exitFullscreen(); else root.requestFullscreen().catch(function () {}); };
+      fs.onclick = function () { if (doc.fullscreenElement) doc.exitFullscreen(); else root.requestFullscreen().catch(function () { /* naršyklė neleido viso ekrano – lieka įprastas langas */ }); };
       btns.appendChild(fs);
     }
     var api = {
@@ -395,7 +395,7 @@
       const G = N.G;
       const here = walking ? p.rooms.find((r) => r.level === v.walk.level && !N.isOutdoor(r) && r.pts.length >= 3 && G.inPoly([v.walk.x, v.walk.y], r.pts)) : null;
       const gi = v.canPathTrace && v.canPathTrace();
-      if (gi) N.View3D.loadPathTracer().catch(() => {});
+      if (gi) N.View3D.loadPathTracer().catch(() => { /* išankstinis įkėlimas; klaida bus pranešta, kai fotorealistinio režimo prireiks */ });
       const maxW = v.panoMaxWidth();
       const multi = p.levels.length > 1;
       const last = this.last && this.last.pid === p.id && this.last.rev === p._rev ? this.last : null;

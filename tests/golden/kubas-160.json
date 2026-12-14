@@ -1,17 +1,17 @@
 {
- "total": 289770.12,
+ "total": 297057.67,
  "stages": {
-  "extras": 12821.52,
+  "extras": 13093.24,
   "facade": 27233.38,
   "found": 8142.62,
   "furniture": 16428.8,
-  "interior": 57857.2,
+  "interior": 57762.6,
   "landscape": 18116.06,
-  "mep": 37326.7,
-  "openings": 23824.84,
+  "mep": 37433.9,
+  "openings": 29967.7,
   "prep": 7370,
   "roof": 44543.5,
-  "shell": 36105.5
+  "shell": 36965.86
  },
  "lines": {
   "extras:GRF-BRA": 13,
@@ -60,7 +60,7 @@
   "interior:LAI-04": 10.2,
   "interior:LAN-07": 11.2,
   "interior:LUB-01": 191.9,
-  "interior:SAP-01": 81.8,
+  "interior:SAP-01": 77.4,
   "interior:SAP-02": 414.5,
   "interior:SAP-04": 78,
   "interior:SIL-05": 98.5,
@@ -95,8 +95,8 @@
   "mep:ELE-06": 3,
   "mep:ELE-21": 1,
   "mep:ELE-23": 2,
-  "mep:ELE-40": 238,
-  "mep:ELE-41": 383,
+  "mep:ELE-40": 242,
+  "mep:ELE-41": 388,
   "mep:ELE-42": 30,
   "mep:ELE-43": 10,
   "mep:ELE-44": 18,
@@ -122,7 +122,7 @@
   "mep:INZ-67": 1,
   "mep:INZ-70": 1,
   "mep:INZ-71": 18.3,
-  "mep:INZ-72": 97.2,
+  "mep:INZ-72": 104.2,
   "mep:INZ-73": 11,
   "mep:INZ-74": 1,
   "mep:INZ-77": 2,
@@ -154,7 +154,8 @@
   "shell:PER-01": 216,
   "shell:SIE-01": 218.5,
   "shell:SIE-05": 156.7,
-  "shell:SIE-07": 30
+  "shell:SIE-07": 22,
+  "shell:SIJ-01": 8
  },
  "areas": {
   "naud": 191.99,
@@ -180,6 +181,8 @@
  },
  "cls": "A++",
  "struct": [
+  "str-bigopen",
+  "str-bigopen",
   "str-span",
   "str-span"
  ]

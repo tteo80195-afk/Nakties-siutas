@@ -26,9 +26,18 @@
       const a = (o.w * o.h) / 1e4, a2 = +a.toFixed(2);
       const kw = N.katWindow && N.katWindow(o); // tikslus kainų katalogo (KAT) langas – vieneto kaina
       const aF = `lango anga ${nf(o.w / 100)} × ${nf(o.h / 100)} m = ${nf(a)} m²`;
+      // TK-311 (TIKSLUMAS): stiliaus kodas (HST – LAN-05) kainų lape be profilio – laikomas PVC gaminio kaina; kitam rėmui medžiagų dalis
+      // dauginama iš rėmų kainų santykio (rėmo kodas ÷ LAN-01), kaip kitiems langams rėmas keičia kainą (prielaida – tikslinama;
+      // montavimas d nekinta). Anksčiau rėmas HST kainos nekeitė – aliuminis kainavo tiek pat kiek PVC.
+      const PB = C.PriceBook;
+      const sp = !kw && st.price && PB ? PB.get(st.price) : null, fp = sp && PB.get(fr.price), rp = sp && PB.get(N.WIN_FRAMES.pvc.price);
+      const k = sp && fp && rp && rp.m > 0 && fr.price !== N.WIN_FRAMES.pvc.price ? fp.m / rp.m : 1;
+      const sAdd = k !== 1 ? sp.m * (k - 1) : 0;
       const out = [kw
         ? { stage: 'openings', id: kw.id, qty: 1, name: kw.name, unit: 'vnt', f: `1 langas ${o.w}×${o.h} (katalogo gaminys)` }
-        : { stage: 'openings', id: st.price || fr.price, qty: a2, name: `${fr.name} langas, ${st.name.toLowerCase()} ${o.w}×${o.h}`, f: aF }];
+        : Object.assign({ stage: 'openings', id: st.price || fr.price, qty: a2, name: `${fr.name} langas, ${st.name.toLowerCase()} ${o.w}×${o.h}`,
+          f: aF + (sAdd ? `; ${fr.name} profilis: ${st.price} medžiagos ${nf(sp.m)} €/m² × rėmų kainų santykis ${fr.price} ÷ ${N.WIN_FRAMES.pvc.price} = ${nf(fp.m)} ÷ ${nf(rp.m)} (prielaida – tikslinama)` : '') },
+        sAdd ? { add: +sAdd.toFixed(2) } : null)];
       out.push({ stage: 'openings', id: 'LAN-06', qty: a2, f: aF });
       if (o.sill > 0) {
         const sF = `palangės ilgis = lango plotis ${nf(o.w / 100)} m`;

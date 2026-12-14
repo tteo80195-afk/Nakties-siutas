@@ -1055,11 +1055,31 @@
     if (FD && !(FD.profile && FD.profile.length && FD.profile[0].base != null)) FD = null;
     const fdNear = (x, y) => { let b = null, dm = Infinity; for (const q of FD.profile) { const d = (q.q[0] - x) ** 2 + (q.q[1] - y) ** 2; if (d < dm) { dm = d; b = q; } } return b; };
     const planAt = (h) => [h * pr.hx[0] + dCut * pr.v[0], h * pr.hx[1] + dCut * pr.v[1]];
-    const zBottomFound = lowest < 0 ? zOf(p, lowest) - 25 - 40 : found === 'PAM-03' ? -450 : found === 'PAM-02' ? -80 : FD ? Math.min(-150, FD.baseMin) : -150;
+    // T58: šiltintos pamatų plokštės (PAM-02) aukščiai: zB – plokštės apačia, zE – sustorinto krašto apačia, ins – EPS storis, bot – skaldos apačia po kraštu
+    const SPP = () => {
+      const FL = N.Layers ? N.Layers.floor(p) : null, ins = N.insulOf(p).floor;
+      const zB = FL ? -(FL[0].t + FL[1].t) : -11.5, base = FL ? FL[FL.length - 1].t : 20, zE = zB - 20;
+      return { zB, zE, ins, base, bot: zE - ins - base };
+    };
+    const zBottomFound = lowest < 0 ? zOf(p, lowest) - 25 - 40 : found === 'PAM-03' ? -450 : found === 'PAM-02' ? SPP().bot - 5 : FD ? Math.min(-150, FD.baseMin) : -150;
 
     // 1. žemė
     const gx0 = hMin - out.u(16), gx1 = hMax + out.u(16);
-    out.rect(gx0, zBottomFound - 60, gx1, TER, 'none', { f: 'url(#pat-earth)', pat: 'earth', L });
+    // T73: žemės paviršius pjūvio linijoje iš reljefo modelio – projektinis N.Terrain.ground, esamas N.Terrain.natural (punktyru), kaip fasaduose
+    let gProf = null;
+    if (N.Terrain && N.Terrain.ground && N.Terrain.natural) {
+      const n = 96, hs = [hMin, hMax];
+      for (let i = 0; i <= n; i++) hs.push(gx0 + ((gx1 - gx0) * i) / n);
+      const H = [...new Set(hs)].sort((a, b) => a - b), at = (f) => H.map((h) => { const q = planAt(h); return [h, f(p, q[0], q[1])]; });
+      const nw = at(N.Terrain.ground), exN = at(N.Terrain.natural);
+      gProf = { nw, ex: exN, flat: nw.every((q, i) => Math.abs(q[1] - TER) < 1 && Math.abs(exN[i][1] - TER) < 1), same: nw.every((q, i) => Math.abs(q[1] - exN[i][1]) < 1) };
+      const gz = (h) => { const q = planAt(h); return N.Terrain.ground(p, q[0], q[1]); };
+      gProf.mark = (gz(hMin) + gz(hMax)) / 2;
+    }
+    if (gProf && !gProf.flat) {
+      const bot = Math.min(zBottomFound - 60, ...gProf.nw.map((q) => q[1] - 60));
+      out.pl(gProf.nw.concat([[gx1, bot], [gx0, bot]]), 'none', { f: 'url(#pat-earth)', pat: 'earth', L });
+    } else out.rect(gx0, zBottomFound - 60, gx1, TER, 'none', { f: 'url(#pat-earth)', pat: 'earth', L });
     // 2. balti patalpų fonai
     levels.forEach((li) => {
       const z0 = zOf(p, li), h = LVL(p, li).height;
@@ -1129,12 +1149,52 @@
       const z0a = zOf(p, li), f = (h) => (w.ext ? Math.min(zt - z0a, N.Attic.under(p, ...secPt(h))) : Math.min(AKs.H, N.Attic.ceilAt(p, ...secPt(h))));
       return [z0a + Math.max(0, f(h0)), z0a + Math.max(0, f(h1))];
     };
+    // T57: perdangos tipas pjūvio vietoje – kaip core/structure.js slabsD: tarpaukštinė, viršutinio aukšto lubos po šlaitiniu stogu ir dalis po atskiru
+    // šlaitiniu stogu – projekto tipas (p.exterior.slabType); plokščias stogas, terasa ir atvira dalis – monolitinė g/b PER-01; pastogė – sąvaržos
+    const slabType = (p.exterior && p.exterior.slabType) || 'PER-01', rtS = (N.ROOF_TYPES || {})[p.roof.type] || {};
+    const RPs = N.RoofGeo && N.RoofGeo.parts ? N.RoofGeo.parts(p) : [];
+    const upIv = (li) => mergeIv((lvlIv[li + 1] || []).map((v) => [v[0] - ext, v[1] + ext]));
+    const slabCode = (li, h) => {
+      if (AKs && AKs.li === li) return 'attic';
+      if (inIv(upIv(li), h)) return slabType;
+      const q = secPt(h), rp = RPs.find((x) => x.level === li && x.rooms.some((r) => G.inPoly(q, r.pts)));
+      if (rp) return ((N.ROOF_TYPES || {})[(rp.R || {}).type] || {}).flat ? 'PER-01' : slabType;
+      if (li < top || rtS.flat) return 'PER-01';
+      return N.Core && N.Core.Structure && N.Core.Structure.ceilTimber && N.Core.Structure.ceilTimber(p, li) ? 'PER-03' : slabType; // T77: medinės lubos – tik pasirinkus
+    };
+    const slabRuns = (li, w) => {
+      const bp = [w[0], w[1]];
+      upIv(li).forEach((v) => bp.push(v[0], v[1]));
+      RPs.filter((x) => x.level === li).forEach((x) => x.rooms.forEach((r) => cutInterval(r.pts, sec).forEach((v) => bp.push(v[0], v[1]))));
+      const s = [...new Set(bp.filter((b) => b >= w[0] && b <= w[1]))].sort((a, b) => a - b), runs = [];
+      for (let i = 0; i + 1 < s.length; i++) {
+        if (s[i + 1] - s[i] < 0.5) continue;
+        const code = slabCode(li, (s[i] + s[i + 1]) / 2), l = runs[runs.length - 1];
+        if (l && l.code === code) l.v[1] = s[i + 1]; else runs.push({ v: [s[i], s[i + 1]], code });
+      }
+      return runs;
+    };
+    // sluoksniai – details.js N.Layers (medinė perdanga: grindys, OSB, sijos su vata, tašai, GK; laikantis sluoksnis užpildo likusį storį)
+    const LAYST = { floor: ['#e2c597', 'wood'], wood: ['#ecd9ae', 'wood'], wool: ['#f5ecbd', 'ins'], eps: ['#f7f2cf', 'eps'], screed: ['#e0e1e4', null], rc: [SLAB, 'conc'], air: ['#ffffff', null], gk: ['#fafafa', null], plaster: ['#f4efe6', null] };
+    const drawSlab = (li, w, z0, z1, code) => {
+      if (code === 'PER-01' || !N.Layers) return out.rect(w[0], z0, w[1], z1, 'cut', code === 'PER-01' ? { f: SLAB, pat: 'conc', L, slab: code } : { f: '#ecd9ae', pat: 'wood', L, slab: code });
+      const pp = Object.assign({}, p, { exterior: Object.assign({}, p.exterior, { slabType: 'PER-02' }) });
+      const Ls = (code === 'attic' ? N.Layers.ceiling(p, li) : N.Layers.slab(pp, li)).filter((x) => x.t > 0);
+      const rest = Ls.filter((x) => x.k !== 'str').reduce((s2, x) => s2 + x.t, 0);
+      const T = Ls.map((x) => (x.k === 'str' && code !== 'attic' ? Math.max(0, z1 - z0 - rest) : x.t));
+      let z = code === 'attic' ? Math.min(z1, z0 + T.reduce((a, b) => a + b, 0)) : z1; // pastogės sąvaržos – nuo lubų aukščio į viršų
+      const zTop = z;
+      Ls.forEach((x, i) => {
+        const zb = Math.max(z0, z - T[i]);
+        if (z - zb > 0.05) { const st = LAYST[x.m] || ['#ffffff', null]; out.rect(w[0], zb, w[1], z, 'thin', { f: st[0], pat: st[1], L, slab: code, mat: x.m }); }
+        z = zb;
+      });
+      out.rect(w[0], z0, w[1], zTop, 'cut', { L, slab: code });
+    };
     levels.forEach((li) => {
       const holes = (li < top || p.roof.type === 'terrace' ? stairsHoles(li) : []).concat(atticLow(li));
-      // T77: viršutinio aukšto lubos medinėmis sijomis (aukšto ceil: 'timber') – medienos užpildas vietoj betono
-      const tim = li === top && N.Core && N.Core.Structure && N.Core.Structure.ceilTimber && N.Core.Structure.ceilTimber(p, li) && !(N.ROOF_TYPES[p.roof.type] || {}).flat;
       slabOf(li).forEach(({ v, z0, z1 }) => {
-        subIv([v], holes).forEach((w) => out.rect(w[0], z0, w[1], z1, 'cut', tim ? { f: '#e9d6a8', pat: 'wood', L } : { f: SLAB, pat: 'conc', L }));
+        subIv([v], holes).forEach((w) => slabRuns(li, w).forEach((r) => drawSlab(li, r.v, z0, z1, r.code)));
       });
     });
     // grindų plokštė ant grunto / rūsio grindys
@@ -1153,11 +1213,18 @@
     } else {
       baseIv.forEach((v) => {
         if (found === 'PAM-02') {
-          out.rect(v[0], -30, v[1], 0, 'cut', { f: CONC, pat: 'conc', L });
-          out.rect(v[0], -50, v[1], -30, 'cut', { f: '#f1e6a6', pat: 'ins', L });
-          out.rect(v[0], -75, v[1], -50, 'thin', { f: '#e9e3d6', pat: 'gravel', L });
-          out.rect(v[0], -65, v[0] + 60, -30, 'cut', { f: CONC, pat: 'conc', L });
-          out.rect(v[1] - 60, -65, v[1], -30, 'cut', { f: CONC, pat: 'conc', L });
+          // T58: ŠPP sluoksniai iš N.Layers.floor (kaip mazge M-1): grindų danga + g/b plokštė, EPS = N.insulOf(p).floor, skalda; kraštas sustorintas 20 cm
+          const P2 = SPP(), ew = Math.min(60, (v[1] - v[0]) / 2);
+          out.rect(v[0], P2.zB, v[1], 0, 'cut', { f: CONC, pat: 'conc', L });
+          if (v[1] - v[0] > 2 * ew + 0.5) {
+            out.rect(v[0] + ew, P2.zB - P2.ins, v[1] - ew, P2.zB, 'cut', { f: '#f1e6a6', pat: 'ins', L, insul: P2.ins });
+            out.rect(v[0] + ew, P2.zB - P2.ins - P2.base, v[1] - ew, P2.zB - P2.ins, 'thin', { f: '#e9e3d6', pat: 'gravel', L });
+          }
+          [[v[0], v[0] + ew], [v[1] - ew, v[1]]].forEach(([a, b]) => {
+            out.rect(a, P2.zE, b, P2.zB, 'cut', { f: CONC, pat: 'conc', L });
+            out.rect(a, P2.zE - P2.ins, b, P2.zE, 'cut', { f: '#f1e6a6', pat: 'ins', L, insul: P2.ins });
+            out.rect(a, P2.zE - P2.ins - P2.base, b, P2.zE - P2.ins, 'thin', { f: '#e9e3d6', pat: 'gravel', L });
+          });
         } else {
           out.rect(v[0], -15, v[1], 0, 'cut', { f: SLAB, pat: 'conc', L });
           out.rect(v[0], -30, v[1], -15, 'cut', { f: '#f1e6a6', pat: 'ins', L });
@@ -1250,16 +1317,29 @@
               out.rect(h0, zb + 30, h1, z0 - (w.ext ? 0 : 15), 'cut', { f: CONC, pat: 'conc', L });
               out.rect(h0 - 15, zb, h1 + 15, zb + 30, 'cut', { f: CONC, pat: 'conc', L });
             } else if (found === 'PAM-03') {
-              out.rect(h0, -90, h1, z0 - 15, 'cut', { f: CONC, pat: 'conc', L });
-              const m = (h0 + h1) / 2;
-              out.rect(m - 15, -450, m + 15, -90, 'cut', { f: CONC, pat: 'conc', L });
-              const zz = -450, s = 8;
-              out.pl([[m - 25, zz], [m - 8, zz], [m - 3, zz + s], [m + 3, zz - s], [m + 8, zz], [m + 25, zz]], 'thin', { c: false, L, f: 'none' });
+              out.rect(h0, -90, h1, z0 - 15, 'cut', { f: CONC, pat: 'conc', L }); // rostverkas; poliai – žemiau, iš N.Core.piles (T60)
             }
           }
         }
       }
     });
+    // T60: poliai – tikras išdėstymas N.Core.piles (tas pats sąmatoje, pamatų plane ir 3D). Polis, kurį kerta pjūvio plokštuma (|d − d0| ≤ 15 cm), –
+    // pjūvis; už plokštumos (žiūrimoje pusėje) – nematomas kontūras punktyru, kiekvienoje vietoje tik artimiausias plokštumai
+    if (found === 'PAM-03' && lowest >= 0 && N.Core && N.Core.piles) {
+      const PR = 15, cutH = [], behind = [];
+      N.Core.piles(p).list.forEach((o) => {
+        const d = pr.d(o.x, o.y) - dCut, h = pr.h(o.x, o.y);
+        if (h < hMin - PR || h > hMax + PR) return;
+        if (Math.abs(d) <= PR) cutH.push(h);
+        else if (d < 0) { const b = behind.find((x) => Math.abs(x.h - h) < 2 * PR); if (!b) behind.push({ h, d }); else if (d > b.d) Object.assign(b, { h, d }); }
+      });
+      behind.filter((b) => !cutH.some((h) => Math.abs(h - b.h) < 2 * PR)).forEach((b) => out.rect(b.h - PR, -450, b.h + PR, -90, 'hid', { L, pile: 'behind' }));
+      cutH.forEach((m) => {
+        out.rect(m - PR, -450, m + PR, -90, 'cut', { f: CONC, pat: 'conc', L, pile: 'cut' });
+        const zz = -450, s = 8;
+        out.pl([[m - 25, zz], [m - 8, zz], [m - 3, zz + s], [m + 3, zz - s], [m + 8, zz], [m + 25, zz]], 'thin', { c: false, L, f: 'none' });
+      });
+    }
     // hidroizoliacija rūsio išorėje
     if (lowest < 0) {
       const zb = zOf(p, lowest) - 25;
@@ -1455,7 +1535,10 @@
         if (terr) out.ln([hh, z + 18], [hh, z + 110], 'cover', { L, col: '#5b5f66' });
       }));
     });
-    out.ln([gx0, TER], [gx1, TER], 'gr', { L });
+    if (gProf && !gProf.flat) {
+      out.pl(gProf.nw, 'gr', { L, c: false, ground: 'design' });
+      if (!gProf.same) out.pl(gProf.ex, 'thin', { L, c: false, dash: true, col: '#6b7280', ground: 'natural' });
+    } else out.ln([gx0, TER], [gx1, TER], 'gr', { L });
 
     // kambarių pavadinimai ir aukščiai
     levels.forEach((li) => {
@@ -1476,7 +1559,7 @@
     });
 
     // matmenys
-    const marks = [{ z: TER, t: 'Žemė' }];
+    const marks = [{ z: gProf && !gProf.flat ? Math.round(gProf.mark) : TER, t: gProf && !gProf.flat ? 'Vid. žemė' : 'Žemė' }];
     levels.forEach((li) => {
       marks.push({ z: zOf(p, li), t: N.levelShort(li) + (li < 0 ? ' rūsio grindys' : ' a. grindys') });
       marks.push({ z: zOf(p, li) + LVL(p, li).height, t: N.levelShort(li) + (li < 0 ? ' rūsio lubos' : ' a. lubos') });
@@ -1484,7 +1567,7 @@
     const rz = ex.slabs.filter((s) => s.kind === 'roof' || s.kind === 'flat').flatMap((s) => s.pts.map((q) => q[2]));
     if (rz.length) marks.push({ z: Math.max(...rz), t: rt.flat ? 'Stogas' : 'Kraigas' });
     if (lowest >= 0 && FD) { marks.push({ z: FD.baseMin, t: 'Pamatų padas' + (FD.stepped ? ' (žemiausia pakopa)' : '') }); if (FD.stepped && FD.baseMax !== FD.baseMin) marks.push({ z: FD.baseMax, t: 'Aukščiausia pakopa' }); }
-    else if (lowest >= 0) marks.push({ z: found === 'PAM-03' ? -450 : found === 'PAM-02' ? -75 : -150, t: 'Pamatų padas' });
+    else if (lowest >= 0) marks.push({ z: found === 'PAM-03' ? -450 : found === 'PAM-02' ? SPP().bot : -150, t: 'Pamatų padas' });
     else marks.push({ z: zOf(p, lowest) - 65, t: 'Pamatų padas' });
     marks.sort((a, b) => a.z - b.z);
     chain(out, marks.map((m) => m.z), { dir: 'v', at: hMin - out.u(9), from: hMin - out.u(3), side: 1 });
@@ -1825,7 +1908,7 @@
       out.tx(c[0], -c[1] + out.u(1.2), nr, { h: TXT.s, L: 'TEKSTAS', col: '#2340ff', b: true, halo: true });
       if (big) {
         out.tx(c[0], -c[1] - out.u(2), name, { h: TXT.s, L: 'TEKSTAS', b: true, halo: true });
-        out.tx(c[0], -c[1] - out.u(5), area.toFixed(2).replace('.', ',') + ' m²', { h: 1.8, L: 'TEKSTAS', col: '#5d6573', halo: true });
+        out.tx(c[0], -c[1] - out.u(5), (Math.round(area * 100 + 1e-7) / 100).toFixed(2).replace('.', ',') + ' m²' /* TIKSLUMAS: pusė – aukštyn, kaip plotų lentelėje (toFixed: 37,455 → 37,45) */, { h: 1.8, L: 'TEKSTAS', col: '#5d6573', halo: true });
       }
       // vidaus matmenys (stačiakampėms patalpoms)
       if (r.pts.length === 4 && bb.w > 140 && bb.h > 140 && Math.abs(G.absArea(r.pts) - bb.w * bb.h) < 1) {
@@ -2137,8 +2220,23 @@
     const bear = (w) => (N.isBearingWall ? N.isBearingWall(w) : w.ext || (w.t || 0) >= 15);
     const walls = g.walls.filter((w) => w.kind !== 'fence' && G.dist(w.a, w.b) > 1 && bear(w)).map((w) => ({ w, li: lowest }));
     if (lowest < 0 && levels.includes(0)) {
+      // T59: dalinis rūsys – 1 aukšto išorinė siena dalijama ties rūsio kontūru; pamatas – tik dalims už rūsio (virš rūsio – rūsio sienos)
       const base = N.levelPolys(p, lowest);
-      N.levelGeom(p, 0).walls.forEach((w) => { const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]; if (w.ext && !base.some((q) => G.inPoly(m, q))) walls.push({ w, li: 0 }); });
+      const over = (m) => base.some((q) => G.inPoly(m, q) || q.some((v, i) => G.proj(v, q[(i + 1) % q.length], m).d < 1));
+      N.levelGeom(p, 0).walls.forEach((w) => {
+        if (!w.ext) return;
+        const Lw = G.dist(w.a, w.b), at = (t) => [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t], ts = [0, 1];
+        if (Lw < 1) return;
+        base.forEach((q) => q.forEach((v, i) => { const x = G.segInter(w.a, w.b, v, q[(i + 1) % q.length]); if (x) ts.push(G.dist(w.a, x) / Lw); }));
+        ts.sort((x, y) => x - y);
+        const runs = [];
+        for (let i = 0; i + 1 < ts.length; i++) {
+          if ((ts[i + 1] - ts[i]) * Lw < 1 || over(at((ts[i] + ts[i + 1]) / 2))) continue;
+          const l = runs[runs.length - 1];
+          if (l && Math.abs(l[1] - ts[i]) < 1e-9) l[1] = ts[i + 1]; else runs.push([ts[i], ts[i + 1]]);
+        }
+        runs.forEach(([t0, t1]) => walls.push({ w: t0 === 0 && t1 === 1 ? w : Object.assign({}, w, { a: at(t0), b: at(t1) }), li: 0 }));
+      });
     }
     const CONC = '#b9bdc3';
     let pileN = 0; // S5: polių skaičius (PAM-03) – info.piles
@@ -2600,7 +2698,7 @@
       out.pl([[c[0] + ux * s1, c[1] + uy * s1], [c[0] + ux * s0 - uy * out.u(1.3), c[1] + uy * s0 + ux * out.u(1.3)], [c[0] + ux * s0 + uy * out.u(1.3), c[1] + uy * s0 - ux * out.u(1.3)]], 'thin', { f: '#111317', L: 'TEKSTAS' });
     });
     const area = N.Core.areas.roomArea(p, r);
-    out.tx(kx0, ky0 - out.u(7), (r.name || 'Patalpa') + ' · ' + area.toFixed(1).replace('.', ',') + ' m²', { h: TXT.m, a: 'start', b: true, L: 'TEKSTAS' });
+    out.tx(kx0, ky0 - out.u(7), (r.name || 'Patalpa') + ' · ' + (Math.round(area * 10 + 1e-7) / 10).toFixed(1).replace('.', ',') + ' m²', { h: TXT.m, a: 'start', b: true, L: 'TEKSTAS' });
     out.tx(kx0, ky0 - out.u(11), 'Schema be mastelio · h = ' + (Hroom / 100).toFixed(2).replace('.', ',') + ' m', { h: 1.8, a: 'start', L: 'TEKSTAS', col: '#5d6573' });
     // sienos dedamos eilėmis, kol telpa į A3 braižymo plotį (schema – pirmos eilės kairėje)
     const limit = out.u(limMm || widthMm || 325) - (bb.w * ks + out.u(24));

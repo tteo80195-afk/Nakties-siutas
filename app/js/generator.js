@@ -192,6 +192,7 @@
   }
   /** Juostą ištempia iki pločio: priedas paskirstomas gyvenamosioms patalpoms (jei jų nėra – visoms). */
   function fill(list, width) {
+    if (!list.length) return list; // TK-312: tuščia juosta (pvz., 1 miegamasis sparne, atvira virtuvė, be kabineto) – nėra ko ištempti
     const extra = width - sumW(list);
     let pool = list.filter((q) => HAB.includes(q[0]) && !(q[3] || {}).fixed);
     if (!pool.length) pool = list.filter((q) => !['wc', 'wardrobe'].includes(q[0]) && !(q[3] || {}).fixed);
