@@ -20,6 +20,23 @@ const sq = (v) => v * v;
 const T72_PLAN = sq(10.01 + 0.40 + 2 * 0.50);
 const T72 = [['gable', 35], ['gable', 22], ['gable', 45], ['hip', 30], ['hip', 22], ['shed', 12], ['shed', 22]].map(([type, pitch]) => ({ type, pitch, plan: T72_PLAN, area: T72_PLAN / Math.cos(pitch * DEG) }));
 
+// T61: iškilo daugiakampio praplėtimas d nuožulniais kampais: A' = A + P·d + d²·Σ tg(θᵢ/2), θᵢ – išorinis posūkio kampas viršūnėje
+function offsetArea(P, d) {
+  let A = 0, per = 0, tg = 0;
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], b = P[(i + 1) % P.length], c = P[(i + 2) % P.length];
+    A += a[0] * b[1] - b[0] * a[1]; per += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]];
+    const th = Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v));
+    tg += Math.tan(th / 2);
+  }
+  return Math.abs(A) / 2 + per * d + d * d * tg;
+}
+const TRI = [[0, 0], [10, 0], [0, 10]]; // m, ašys
+const TRI_PLAN = offsetArea(TRI, 0.20 + 0.50); // = ½·(10 + 0,7·(2 + √2))² = 76,755 m²
+const MIX = [[0, 0], [10, 0], [10, 6], [0, 10]]; // stačiakampis 10×6 + trikampis (0,6)-(10,6)-(0,10)
+const MIX_PLAN = offsetArea(MIX, 0.70);
+
 const checks = [];
 const near = (id, label, got, exp, tol = 0.005) => checks.push({ id, label, got, exp, ok: got != null && isFinite(got) && Math.abs(got - exp) <= tol });
 const truthy = (id, label, cond, info) => checks.push({ id, label, got: info, exp: true, ok: !!cond });
@@ -82,6 +99,32 @@ srv.listen(0, async () => {
     return out;
   });
   r72t.forEach((r) => near('T72', `šablonas ${r.id}: stogo plotas plane = karnizų stačiakampių sąjunga, m²`, r.plan, r.U, 0.01));
+
+  /* T61: įstrižas (trikampis) kontūras – ne tylus 0 */
+  const r61 = await pg.evaluate(() => {
+    const tri = [[0, 0], [1000, 0], [0, 1000]], out = {};
+    for (const [t, pitch, cover] of [['flat', 2, 'roof-pvc-grey'], ['hip', 30, 'roof-concrete-graphite'], ['gable', 35, 'roof-concrete-graphite'], ['butterfly', 10, 'roof-seam-zinc']]) {
+      const p = __mk([tri], { type: t, pitch, overhang: 50, cover });
+      const Q = N.RoofGeo.quantities(p), q = Q.main, E = N.estimate(p);
+      const st = E.lines.find((l) => l.stage === 'roof' && /^STO-0/.test(l.id));
+      out[t] = { plan: q ? q.plan : Q.legacyApprox && Q.legacyApprox.plan, area: q ? q.area : null, coping: q && q.coping, approx: q ? q.approx : !!Q.legacyApprox, sto: st ? st.qty : 0, stoName: st ? st.name : '' };
+    }
+    const p = __mk([[[0, 0], [1000, 0], [1000, 600], [0, 600]], [[0, 600], [1000, 600], [0, 1000]]], { type: 'hip', pitch: 30, overhang: 50 });
+    const q = N.RoofGeo.quantities(p).main;
+    out.mixed = { plan: q.plan, area: q.area, approx: q.approx };
+    return out;
+  });
+  near('T61', 'trikampis (0,0)-(10,0)-(0,10) m, plokščias: plotas pagal ašis ½·10² m² (buvo 0)', r61.flat.plan, 50, 0.001);
+  near('T61', 'trikampis plokščias: parapeto ilgis 10 + 10 + 10√2 m', r61.flat.coping, 20 + 10 * Math.SQRT2, 0.001);
+  near('T61', 'trikampis plokščias: sąmatos STO-04, m²', r61.flat.sto, 50, 0.05);
+  near('T61', 'trikampis keturšlaitis 30°, karnizas 50 cm: plotas plane ½·(10 + 0,7·(2+√2))² m² (buvo 0)', r61.hip.plan, TRI_PLAN, 0.001);
+  near('T61', 'trikampis keturšlaitis 30°: šlaitų plotas = plane / cos 30°', r61.hip.area, TRI_PLAN / Math.cos(30 * DEG), 0.001);
+  near('T61', 'trikampis keturšlaitis: sąmatos STO-02, m²', r61.hip.sto, TRI_PLAN / Math.cos(30 * DEG), 0.05);
+  near('T61', 'trikampis dvišlaitis 35°: šlaitų plotas = plane / cos 35°', r61.gable.area, TRI_PLAN / Math.cos(35 * DEG), 0.001);
+  near('T61', 'trikampis drugelio 10° (senasis kelias): sąmatos STO-03 = plane / cos 10°', r61.butterfly.sto, TRI_PLAN / Math.cos(10 * DEG), 0.05);
+  ['flat', 'hip', 'gable', 'butterfly'].forEach((t) => truthy('T61', `trikampis ${t}: kiekis pažymėtas „apytiksliai … prielaida – tikslinama“`, r61[t].approx && /apytiksliai.*prielaida – tikslinama/.test(r61[t].stoName), r61[t].stoName));
+  near('T61', 'stačiakampis 10×6 + trikampis (0,6)-(10,6)-(0,10), keturšlaitis 30°: plotas plane', r61.mixed.plan, MIX_PLAN, 0.001);
+  near('T61', 'stačiakampis + trikampis: šlaitų plotas', r61.mixed.area, MIX_PLAN / Math.cos(30 * DEG), 0.001);
 
   /* ---------- Ataskaita ---------- */
   let bad = 0;

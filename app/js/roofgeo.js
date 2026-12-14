@@ -278,6 +278,94 @@
     return segs.map((s) => Object.assign(s, { o: NOUT[s.k], L: G.dist(s.a, s.b) }));
   }
 
+  /* ---------- T61: įstrižas kontūras (daugiakampių sąjungos kontūras ir jo praplėtimas) ---------- */
+  /** Nepersidengiančių daugiakampių (patalpų pagal ašis) sąjungos kontūras: bendros kraštinės (ir jų dalys) panaikinamos.
+      Grąžina kilpas, kurių plotas teigiamas išorinėms ir neigiamas vidiniams kiemams. */
+  function unionOutline(polys) {
+    const P = polys.filter((q) => q.length >= 3).map((q) => (polyA(q) < 0 ? q.slice().reverse() : q));
+    const V = P.flat();
+    const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const key = (q) => Math.round(q[0] * 10) + ',' + Math.round(q[1] * 10);
+    const open = new Map();
+    P.forEach((q) => q.forEach((a, i) => {
+      const b = q[(i + 1) % q.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 0.01) return;
+      const ts = [0, 1];
+      V.forEach((v) => {
+        const t = ((v[0] - a[0]) * (b[0] - a[0]) + (v[1] - a[1]) * (b[1] - a[1])) / (L * L);
+        if (t > 1e-6 && t < 1 - 1e-6 && Math.abs((b[0] - a[0]) * (v[1] - a[1]) - (b[1] - a[1]) * (v[0] - a[0])) / L < 0.5) ts.push(t);
+      });
+      ts.sort((x, y) => x - y);
+      for (let k = 0; k < ts.length - 1; k++) {
+        if ((ts[k + 1] - ts[k]) * L < 0.01) continue;
+        const e = [lerp(a, b, ts[k]), lerp(a, b, ts[k + 1])], kf = key(e[0]) + '>' + key(e[1]), kr = key(e[1]) + '>' + key(e[0]);
+        if (open.has(kr) && open.get(kr).length) open.get(kr).pop(); // bendra kraštinė – abi pusės panaikinamos
+        else { if (!open.has(kf)) open.set(kf, []); open.get(kf).push(e); }
+      }
+    }));
+    const from = new Map();
+    for (const list of open.values()) list.forEach((e) => { const k = key(e[0]); if (!from.has(k)) from.set(k, []); from.get(k).push(e); });
+    const loops = [];
+    for (const list of from.values()) {
+      while (list.length) {
+        const loop = [];
+        let e = list.pop(), guard = 0;
+        const k0 = key(e[0]);
+        while (e && guard++ < 10000) {
+          loop.push(e[0]);
+          const k = key(e[1]);
+          if (k === k0) break;
+          const nx = from.get(k);
+          e = nx && nx.length ? nx.pop() : null;
+        }
+        // kolinearios tarpinės viršūnės – lauk
+        const L2 = loop.filter((q, i) => { const a = loop[(i + loop.length - 1) % loop.length], b = loop[(i + 1) % loop.length]; return Math.abs((q[0] - a[0]) * (b[1] - a[1]) - (q[1] - a[1]) * (b[0] - a[0])) > 1e-6 * Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])); });
+        if (L2.length >= 3) loops.push(L2);
+      }
+    }
+    return loops;
+  }
+  /** Kilpos praplėtimas į išorę (nuožulniais kampais – kaip sienos ir karnizai): kiekviena kraštinė pastumiama per dOf(vidurys, normalė, ilgis). */
+  function offsetLoop(L, dOf) {
+    const n = L.length, ed = [];
+    for (let i = 0; i < n; i++) {
+      const a = L[i], b = L[(i + 1) % n], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const nn = [(b[1] - a[1]) / len, -(b[0] - a[0]) / len]; // teigiamo ploto kilpai – išorinė normalė
+      const d = dOf([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], nn, len);
+      ed.push({ a, nn, d, c: nn[0] * a[0] + nn[1] * a[1] + d });
+    }
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const e1 = ed[(i + n - 1) % n], e2 = ed[i];
+      const det = e1.nn[0] * e2.nn[1] - e1.nn[1] * e2.nn[0];
+      if (Math.abs(det) < 1e-9) { out.push([e2.a[0] + e1.nn[0] * e1.d, e2.a[1] + e1.nn[1] * e1.d]); if (Math.abs(e1.d - e2.d) > 1e-6) out.push([e2.a[0] + e2.nn[0] * e2.d, e2.a[1] + e2.nn[1] * e2.d]); continue; }
+      out.push([(e1.c * e2.nn[1] - e2.c * e1.nn[1]) / det, (e1.nn[0] * e2.c - e2.nn[0] * e1.c) / det]);
+    }
+    return out;
+  }
+  const perim = (P) => P.reduce((s, a, i) => { const b = P[(i + 1) % P.length]; return s + Math.hypot(b[0] - a[0], b[1] - a[1]); }, 0);
+  /** Jei kontūre yra įstrižų kraštinių ir stačiakampiai jo nepadengia (> 0,05 m²) – plotas iš daugiakampio:
+      {axis – plotas pagal ašis m², plan – praplėsto (dExt išorinėms, dAbut prie kito stogo) kontūro plotas m², perExt – išorinių kraštinių ilgis pagal ašis m,
+       perOffExt – praplėsto kontūro išorinių kraštinių ilgis m}; kitaip null. */
+  function approxPlan(inc, abut, dExt, dAbut) {
+    const diag = inc.some((q) => q.some((a, i) => { const b = q[(i + 1) % q.length]; return Math.abs(b[0] - a[0]) > 0.5 && Math.abs(b[1] - a[1]) > 0.5; }));
+    if (!diag) return null;
+    const loops = unionOutline(inc);
+    const A0 = loops.reduce((s, L) => s + polyA(L), 0);
+    const Ar = N.coverRects(inc).reduce((s, r) => s + (r[2] - r[0]) * (r[3] - r[1]), 0);
+    if (!(A0 - Ar > 500)) return null;
+    const isAb = (pt) => (abut || []).some((q) => G.inPoly(pt, q));
+    let perExt = 0, plan = 0, perOffExt = 0;
+    loops.forEach((L) => {
+      const ab = [];
+      const O = offsetLoop(L, (m, nn, len) => { const a = isAb([m[0] + nn[0] * 20, m[1] + nn[1] * 20]); ab.push(a); if (!a) perExt += len; return a ? dAbut : dExt; });
+      plan += polyA(O);
+      if (O.length === L.length) O.forEach((a, i) => { if (!ab[i]) { const b = O[(i + 1) % O.length]; perOffExt += Math.hypot(b[0] - a[0], b[1] - a[1]); } });
+      else perOffExt += perim(O) * (perExt > 0 ? 1 : 0);
+    });
+    return { axis: A0 / 1e4, rects: Ar / 1e4, plan: plan / 1e4, perExt: perExt / 100, perOffExt: perOffExt / 100, loops };
+  }
+
   /* ---------- Šlaitinis stogas ---------- */
   function pitched(p, o) {
     const ext = p.settings.extWall || 40, e2 = ext / 2;
@@ -540,6 +628,7 @@
     const def = N.ROOF_TYPES[type];
     const P = parts(p);
     const mainInc = freePolys(p, top);
+    const e2 = (p.settings.extWall || 40) / 2;
     const partTop = [];
     P.forEach((q) => { if (q.level === top) q.rooms.forEach((r) => partTop.push(r.pts)); });
     let main = null;
@@ -550,9 +639,14 @@
         if (type === 'shed') pitch = Math.min(pitch, 22);
         if (type === 'barn') pitch = Math.max(pitch, 40);
         const ov = type === 'barn' ? 5 : Math.max(0, +R.overhang || 0); // T46: tas pats karnizas – geometrijai ir konstrukcijai (structure)
-        Object.assign(main, { pitched: true, ov }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov, thick: type === 'barn' ? 10 : 0, edges: R.edges }));
+        Object.assign(main, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov, thick: type === 'barn' ? 10 : 0, edges: R.edges }));
+        main.approx = approxPlan(mainInc, partTop, e2 + ov, e2);
       } else if (def.flat) {
         Object.assign(main, { flat: true }, flat(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, yb: main.yb, finish: type === 'green' ? 'green' : type === 'terrace' ? 'terrace' : 'membrane', parapet: R.parapet, fall: R.fall }));
+        main.approx = approxPlan(mainInc, partTop, 0, 0);
+      } else if (def.pitched) {
+        // legacy (drugelis, mansarda): sąmata skaičiuoja pagal stačiakampius – įstrižam kontūrui plotas plane iš daugiakampio
+        main.approx = approxPlan(mainInc, partTop, e2 + Math.max(0, +R.overhang || 0), e2);
       }
       roofs.push(main);
     }
@@ -566,12 +660,15 @@
       const abut = li < top ? upper.concat(freePolys(p, li)) : mainInc;
       const t2 = PART_TYPES[R2.type] ? R2.type : 'flat';
       const rec = { id: R2.id || 'part' + qi, level: li, type: t2, R: R2, part: true, yb: topZ(p, li), rooms: q.rooms.map((r) => r.id), cover: R2.cover || R.cover };
-      if (t2 === 'flat') Object.assign(rec, { flat: true }, flat(p, { id: rec.id, inc, exc: upper, abut: abut.concat(others), yb: rec.yb, finish: FINISHES[R2.finish] ? R2.finish : 'membrane', parapet: R2.parapet, fall: R2.fall }));
-      else {
+      if (t2 === 'flat') {
+        Object.assign(rec, { flat: true }, flat(p, { id: rec.id, inc, exc: upper, abut: abut.concat(others), yb: rec.yb, finish: FINISHES[R2.finish] ? R2.finish : 'membrane', parapet: R2.parapet, fall: R2.fall }));
+        rec.approx = approxPlan(inc, abut.concat(others), 0, 0);
+      } else {
         let pitch = clampPitch(R2.pitch, t2 === 'shed' ? 10 : 30);
         const shedLow = t2 === 'shed' && DIR_K[R2.dir] != null ? DIR_K[R2.dir] : null;
         const ov = Math.max(0, R2.overhang != null ? +R2.overhang : 30);
-        Object.assign(rec, { pitched: true, ov }, pitched(p, { id: rec.id, inc, exc: upper, abut: li < top ? upper : mainInc.concat(others), abutMode: li < top || !mainPitched ? 'wall' : 'extend', yb: rec.yb, type: t2, pitch, ov, edges: R2.edges, shedLow }));
+        Object.assign(rec, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: rec.id, inc, exc: upper, abut: li < top ? upper : mainInc.concat(others), abutMode: li < top || !mainPitched ? 'wall' : 'extend', yb: rec.yb, type: t2, pitch, ov, edges: R2.edges, shedLow }));
+        rec.approx = approxPlan(inc, li < top ? upper : mainInc.concat(others), e2 + ov, 0);
       }
       rec.area0 = inc.reduce((s2, pp) => s2 + G.absArea(pp), 0) / 1e4;
       roofs.push(rec);
@@ -753,6 +850,20 @@
         q.drains = (rf.drains || []).length;
         q.gable = 0;
       }
+      // T61: įstrižas kontūras – stačiakampių modelis jo nepadengia; plotas ir kraštų ilgiai iš daugiakampio, kiekiai žymimi „apytiksliai“
+      const A = rf.approx;
+      if (A && (rf.pitched || rf.flat)) {
+        if (rf.pitched) {
+          q.plan = A.plan;
+          q.area = A.plan / Math.cos((rf.basePitch || 35) * DEG); // visi šlaitai vieno nuolydžio: plotas = plotas plane / cos α
+          q.eave = A.perOffExt * (rf.type === 'hip' ? 1 : 0.5); // prielaida: keturšlaitis – karnizai visu perimetru, kiti – pusė perimetro
+        } else {
+          q.plan = q.area = A.axis; // plokščias – pagal sienų ašis, kaip stačiakampiams
+          if (rf.ph > 0) q.coping = A.perExt; else q.eave = A.perExt;
+          q.drains = A.axis >= 2.5 ? Math.max(1, Math.ceil(A.axis / 150)) : 0;
+        }
+        q.approx = true;
+      }
       rf.q = q;
     });
   }
@@ -788,6 +899,7 @@
       const q = Object.assign({ id: r.id, type: r.type, flat: !!r.flat, pitched: !!r.pitched, finish: r.finish, level: r.level, legacy: !!r.legacy, R: r.R, parapetH: r.ph }, r.q);
       if (r.id === 'main') { if (!r.legacy) out.main = q; } else out.parts.push(q);
     });
+    if (m.main && m.main.legacy && m.main.approx) out.legacyApprox = Object.assign({}, m.main.approx); // T61: drugelis / mansarda virš įstrižo kontūro
     return out;
   }
   /* ---------- CED-11: stogo konstrukcija ir kiekiai ----------
@@ -955,7 +1067,7 @@
   N.RoofGeo = {
     MODEL_TYPES, PART_TYPES, FINISHES, EDGE_MODES, DIRS: SIDE_DIR, FALL_PCT, PARAPET_DEF,
     PITCH_RANGE, COVER_MIN, pitchRange, coverMin, effPitch, fitPitch, pitchWarn,
-    model, parts, autoGarage, exposed, exposedRecs, covers, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
+    model, parts, autoGarage, exposed, exposedRecs, covers, unionOutline, offsetLoop, approxPlan, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
     /** Brėžiniams (drawings.js roofFaces): įrašo stogų paviršius per pateiktas funkcijas. Grąžina true, jei pagrindinis stogas nubraižytas. */
     drawInto(p, h) {
       const m = model(p);

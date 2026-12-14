@@ -191,10 +191,17 @@
         });
       }
       if (MQ) { plan = MQ.plan; surf = MQ.area; if (rt.flat) per = MQ.coping || per; }
+      // T61: įstrižas kontūras – plotas iš daugiakampio (ne tylus 0), eilutės žymimos „apytiksliai“
+      const LA = !MQ && RQ && RQ.legacyApprox;
+      if (LA) {
+        plan = LA.plan; per = LA.perOffExt; surf = plan / Math.cos(pitch);
+        if (R.type === 'mansard') { const a = Math.sqrt(plan), h1 = Math.min(1.7, (a / 2) * Math.tan(72 * Math.PI / 180) * 0.6), ins = h1 / Math.tan(72 * Math.PI / 180); surf = (4 * a - 4 * ins) * (h1 / Math.sin(72 * Math.PI / 180)) + ((a - 2 * ins) ** 2) / Math.cos(18 * Math.PI / 180); } // prielaida: kaip to paties ploto kvadratui
+      }
+      const ax = (MQ && MQ.approx) || LA ? ' – apytiksliai: įstrižas kontūras, plotas iš daugiakampio (prielaida – tikslinama)' : '';
       if (plan > 0.1) {
-      const stM = MQ && MQ.pitched && stOf('main');
-      const rB = B(`stogo šlaitų plotas ${nf(surf)} m² (plane ${nf(plan)} m², nuolydis ${Math.round(((N.RoofGeo && N.RoofGeo.effPitch ? N.RoofGeo.effPitch(R) : R.pitch) || 0) * 10) / 10}°, su karnizais) – iš to paties stogo modelio kaip 3D ir brėžiniuose`, [{ k: 'roof' }]);
-      add('roof', rt.price, +surf.toFixed(1), { mult: (rt.mult || 1) * (stM ? STK_REM : 1), tag: stM ? 'stk' : null, name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() + (stM ? ' (murlotai, garo izoliacija, tvirtinimai, montavimas)' : ''), b: rB });
+      const stM = MQ && MQ.pitched && !MQ.approx && stOf('main');
+      const rB = B(`stogo šlaitų plotas ${nf(surf)} m² (plane ${nf(plan)} m², nuolydis ${Math.round(((N.RoofGeo && N.RoofGeo.effPitch ? N.RoofGeo.effPitch(R) : R.pitch) || 0) * 10) / 10}°, su karnizais) – iš to paties stogo modelio kaip 3D ir brėžiniuose${ax}`, [{ k: 'roof' }]);
+      add('roof', rt.price, +surf.toFixed(1), { mult: (rt.mult || 1) * (stM ? STK_REM : 1), tag: stM ? 'stk' : null, name: 'Stogo konstrukcija – ' + rt.name.toLowerCase() + (stM ? ' (murlotai, garo izoliacija, tvirtinimai, montavimas)' : '') + ax, b: rB });
       const Ir = N.insulOf(p);
       if (Ir.roof !== Ir.roof0) add('roof', rt.flat ? 'SIL-05' : 'SIL-04', +(rt.flat ? plan : surf).toFixed(1), { b: RB(`stogo plotas ${N.fmtN(rt.flat ? plan : surf, 1)} m² × papildomas storis (${Ir.roof} − ${Ir.roof0}) ÷ 5 cm sluoksniai`), mult: (Ir.roof - Ir.roof0) / 5, hmult: (Ir.roof - Ir.roof0) / 5, name: `Stogo šiltinimas ${Ir.roof0} → ${Ir.roof} cm` });
       let cover = N.MAT[R.cover] || N.MAT['roof-concrete-graphite'];
@@ -214,8 +221,9 @@
         if (!(q.area > 0.3)) return;
         const nm = ' (' + N.RoofGeo.partLabel(p, q.R).toLowerCase() + ')';
         const price = q.flat ? (q.finish === 'terrace' ? 'STO-06' : 'STO-04') : q.type === 'shed' ? 'STO-03' : q.type === 'hip' ? 'STO-02' : 'STO-01';
-        const stP = !q.flat && stOf(q.id);
-        add('roof', price, +q.area.toFixed(1), { mult: stP ? STK_REM : 1, tag: stP ? 'stk' : null, name: 'Atskiras stogas' + nm, b: B(`atskiro stogo plotas ${nf(q.area)} m² (plane ${nf(q.plan)} m²) – iš stogo modelio`, [{ k: 'roof' }]) });
+        const stP = !q.flat && !q.approx && stOf(q.id);
+        const axP = q.approx ? ' – apytiksliai: įstrižas kontūras, plotas iš daugiakampio (prielaida – tikslinama)' : '';
+        add('roof', price, +q.area.toFixed(1), { mult: stP ? STK_REM : 1, tag: stP ? 'stk' : null, name: 'Atskiras stogas' + nm + axP, b: B(`atskiro stogo plotas ${nf(q.area)} m² (plane ${nf(q.plan)} m²) – iš stogo modelio${axP}`, [{ k: 'roof' }]) });
         const Ip = N.insulOf(p);
         if (Ip.roof !== Ip.roof0) add('roof', q.flat ? 'SIL-05' : 'SIL-04', +q.plan.toFixed(1), { b: RB(`atskiro stogo plotas plane ${N.fmtN(q.plan, 1)} m² × (${Ip.roof} − ${Ip.roof0}) ÷ 5 cm`), mult: (Ip.roof - Ip.roof0) / 5, hmult: (Ip.roof - Ip.roof0) / 5, name: `Stogo šiltinimas ${Ip.roof0} → ${Ip.roof} cm` + nm });
         if (q.flat) {
