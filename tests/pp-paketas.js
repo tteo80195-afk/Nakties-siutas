@@ -40,6 +40,15 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
   // meniu „Statybos leidimo paketas (PP)“ ir PDF lango mygtukas
   const menuOk = await pg.evaluate(() => { const m = document.querySelector('#menu [data-m="pp"]'); return !!m && /Statybos leidimo paketas \(PP\)/.test(m.textContent); });
   console.log((menuOk ? 'OK  ' : 'FAIL') + ' meniu punktas „Statybos leidimo paketas (PP)“');
+  // LKS-94 ribų taškų importas per sąsają (survey.js) → p.site.lks → situacijos plano koordinatės
+  await pg.evaluate(() => { const tp = N.TEMPLATES.find((x) => x.id === 'seimos-100'); N.App.setProject(N.normalize(tp.build()), true); N.App.showStart(false); N.Survey.coords(N.App); });
+  await pg.waitForSelector('#lks-t');
+  await pg.fill('#lks-t', '1  6061234.56  581234.12\n2  6061260.10  581240.55\n3  6061252.33  581275.90\n4  6061226.80  581269.40');
+  await pg.locator('button[value="ok"]').first().click(); await pg.waitForTimeout(400);
+  await pg.locator('button[value="ok"]').first().click(); await pg.waitForTimeout(600);
+  const lksImp = await pg.evaluate(() => { const m = N.PP.lksOf(N.App.p); return m ? m.map((q) => [q.X, q.Y]) : null; });
+  const lksOk = !!lksImp && lksImp.length === 4 && lksImp[0][0] === 6061234.56 && lksImp[2][1] === 581275.9;
+  console.log((lksOk ? 'OK  ' : 'FAIL') + ' LKS-94 importas → situacijos planas: ' + JSON.stringify(lksImp));
   const R = [];
   let shotsDone = false;
   for (const [id, reg, siteCfg] of CASES) {
@@ -50,7 +59,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
       const p = N.App.p;
       if (cfg) { p.site.reg = Object.assign({}, p.site.reg || {}, cfg); p._rev = (p._rev || 0) + 1; }
       if (sc && sc.far) { // sklypas pailginamas gatvės link – namas toliau nuo gatvės
-        const side = N.Norms.siteReg(p).street.side; p.site.poly = null; const s = p.site, k = sc.far;
+        const side = N.Norms.siteReg(p).street.side; p.site.poly = null; const s = p.site, k = sc.far; s.street = side; // gatvės pusė užfiksuojama (kitaip spėjama pagal įvažiavimą)
         if (side === 'S') s.d += k; else if (side === 'N') { s.y -= k; s.d += k; } else if (side === 'E') s.w += k; else { s.x -= k; s.w += k; }
         p._rev = (p._rev || 0) + 1;
       }
@@ -174,6 +183,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     'Ašys – išorinių ir ilgesnių nei 3 m vidaus sienų ašys (burbulai 1, 2… / A, B… abiejose pusėse, tarpašiai – grandine). Vertikaliajame plane – projektinės (juoda) ir esamos (pilka) žemės žymės, esamo reljefo horizontalės, nuolydžiai nuo pastato, atraminės sienutės, ±0,000 = absoliutinis aukštis (kai įvestas `p.site.z0`). Fasaduose – projektinis (ištisinė) ir esamas (punktyras) žemės paviršius prie fasado, vidutinė statinio zonos žemės žymė su LAS-07 altitudė.', '',
     '## 8 priedo 2.1.3 numeracija, situacijos planas, gaisrinių privažiavimas', '',
     'Aiškinamojo rašto skyriai sunumeruoti pagal STR 1.04.04:2017 8 priedo 2.1.3.1–2.1.3.14 punktus, sutikrintus su oficialiu tekstu e-seimas (aplinkos ministro 2024-07-10 įsak. Nr. D1-231 redakcija, galioja nuo 2024-11-01): 2.1.3.1 vieta, rūšis, paskirtis, kategorija; 2.1.3.2 sklypo aprašymas; 2.1.3.5 energinis aprūpinimas, vanduo, AEI; 2.1.3.6 susisiekimas; 2.1.3.7 architektūra (7.2–7.6); 2.1.3.8 gaisrinė, aplinkos, paveldo apsauga; 2.1.3.9 universalus dizainas; 2.1.3.12 visuomenės sveikata; 2.1.3.13–14 atitiktis TPD ir TPD registracija. Netaikomi vienbučiui naujam namui: 2.1.3.3, 2.1.3.4, 2.1.3.10, 2.1.3.11 – įvardyti rašte. Žymės „patikrinti“ prie numeracijos pašalintos; paliktos – kategorijos pagrindimui, 5 priedo lentelės formai, TPD duomenims ir kitiems PV duomenims.', '',
+    `LKS-94 importas per sąsają (Sklypas → Ribų taškai LKS-94, 4 taškai) → p.site.lks → situacijos plano koordinatės: ${lksOk ? 'OK' : '**NE**'}.`, '',
     'Situacijos planas (8 priedo 2.2.1, M 1:1000–1:20 000) – lapas PP-SP-01, schema M 1:2000 be topografinio pagrindo: sklypo riba su taškų numeriais, projektuojamas pastatas, gatvė, gretimų sklypų ribų tęsiniai ir kaimyniniai pastatai (sąlyginai, kai įjungti), šiaurės rodyklė, mastelio liniuotė, užrašas „Be topografinio pagrindo – papildyti iš REGIA / Geoportal“, LKS-94 ribų taškų koordinatės (kai importuotos: Sklypas → Ribų taškai LKS-94 arba geodezijos DXF; saugoma `p.site.lks`). Kontrolinio sąrašo būsena – „dalinai“.', '',
     'Gaisrų gesinimo automobilių privažiavimas (8 priedo 2.2.6): atstumas nuo gatvės sklypo ribos iki pastato ir iki įėjimo (artimiausios gatvei lauko durys). Riba – Gaisrinės saugos pagrindiniai reikalavimai (PAGD 2010-12-07 įsak. Nr. 1-338) 148.2 p.: pastatams, kurių aukščiausio aukšto grindų altitudė ≤ 15 m, kelias gali būti ne toliau kaip 25 m nuo pastato; viršijus – reikia privažiavimo sklype ≥ 3,5 m pločio, ≥ 4,5 m aukščio (148.6 p.) ir aklakelio gale ≥ 12×12 m aikštelės (148.7 p.). Tekstas patikrintas 2011–2014 m. suvestinėje redakcijoje; galiojanti redakcija – TODO-patikrinti (rašte pažymėta).', '',
     '| Šablonas | Iki pastato, m | Iki įėjimo, m | Vertinimas | Situacijos planas | LKS-94 taškų |', '|---|---|---|---|---|---|',
@@ -203,5 +213,5 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     errs.length ? '## Konsolės klaidos\n\n' + errs.map((e) => '- ' + e).join('\n') : ''];
   fs.writeFileSync(path.join(REP, 'pp-paketas.md'), md.join('\n') + '\n');
   console.log(`\n${pass}/${R.length}` + (errs.length ? '\n' + errs.join('\n') : ''));
-  process.exit(pass === R.length && !errs.length ? 0 : 1);
+  process.exit(pass === R.length && lksOk && !errs.length ? 0 : 1);
 })();

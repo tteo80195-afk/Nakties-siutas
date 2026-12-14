@@ -149,6 +149,9 @@
     storeThumb(id) {
       const app = N.App, v = this.v3();
       if (!v || !app.p || v._busy || v.mode !== 'orbit' || !$('#start').hidden) return;
+      // kol 3D dar ruošiamas (foninės tekstūros, šešėliuoklės) – palaukti, kad nuotrauka neužblokuotų puslapio (greitis-sablonas)
+      if (N.v3Preparing && N.v3Preparing(v) && (this._thTry = (this._thTry || 0) + 1) < 40) { setTimeout(() => this.storeThumb(id), 700); return; }
+      this._thTry = 0;
       try {
         const cut = v.cutaway;
         if (cut) { v.cutaway = false; v._updateVisibility && v._updateVisibility(); }

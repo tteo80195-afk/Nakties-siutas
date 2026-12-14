@@ -1,6 +1,6 @@
 # Testuotojo scenarijai SCN-08 „Mažas namas“ ir SCN-10 „Atšaukimas (50 žingsnių)“
 
-Sugeneruota: 2026-12-14 02:43 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
+Sugeneruota: 2026-12-14 02:55 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
 Veiksmai atliekami tikrais pelės paspaudimais, tempimais ir klaviatūra; N.* naudojama tik būsenai perskaityti ir plano vaizdo masteliui nustatyti (vartotojas tą padarytų ratuku).
 
 **Rezultatas: SCN-10 – OK, SCN-08 – OK.**
@@ -20,9 +20,9 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | Atšaukimai, kur JSON / 2D / 3D / sąmata / aukštas nesutapo | 0 iš 50 |
 | Pakartojimai, kur nesutapo | 0 iš 50 |
 | „Atšaukti“ neaktyvus po 50 atšaukimų | taip |
-| Garažas sukūrė atskirą stogą tame pačiame žingsnyje, atšaukimas pašalina abu | **ne** (stogų 0 → 0) |
+| Garažas sukūrė atskirą stogą tame pačiame žingsnyje, atšaukimas pašalina abu | taip (stogų 0 → 1) |
 | Klaidų konsolėje | 0 |
-| Laikas | 50 žingsnių 153 s, viskas 272 s |
+| Laikas | 50 žingsnių 141 s, viskas 294 s |
 
 | # | Žingsnis | Įrašų istorijoje | Aukštų | Stogų | Sąmata, T |
 |---|---|---|---|---|---|
@@ -51,37 +51,37 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | 23 | Kopijuoti sofą (Ctrl+D) | 1 | 1 | 0 | 116 860 |
 | 24 | Lango plotis 160 cm (skydelyje) | 1 | 1 | 0 | 117 033 |
 | 25 | Langas – pertempti | 1 | 1 | 0 | 117 038 |
-| 26 | + aukštas (kopijuoti kontūrą) | 1 | 2 | 0 | 154 413 |
-| 27 | 2 aukšte padalinti patalpą | 1 | 2 | 0 | 157 479 |
-| 28 | Laiptai 1 aukšte (koridoriuje) | 1 | 2 | 0 | 163 084 |
-| 29 | Garažas 4×6 m (automatinis garažo stogas) | 1 | 2 | 0 | 175 518 |
-| 30 | Garažo vartai | 1 | 2 | 0 | 176 250 |
-| 31 | Stogas: keturšlaitis | 1 | 2 | 0 | 176 179 |
-| 32 | Stogas: mansardinis | 1 | 2 | 0 | 183 430 |
-| 33 | Stogo nuolydis (→ klavišas) | 1 | 2 | 0 | 183 430 |
-| 34 | Stogo danga | 1 | 2 | 0 | 183 430 |
-| 35 | Fasadas | 1 | 2 | 0 | 183 430 |
-| 36 | Langų rėmų spalva | 1 | 2 | 0 | 183 430 |
-| 37 | Cokolio spalva | 1 | 2 | 0 | 183 430 |
-| 38 | Pamatai (sąrašas) | 1 | 2 | 0 | 187 624 |
-| 39 | Sklypo plotis 32 m | 1 | 2 | 0 | 187 992 |
-| 40 | Sklypo gylis 36 m | 1 | 2 | 0 | 192 138 |
-| 41 | Tvora | 1 | 2 | 0 | 182 538 |
-| 42 | Šiaurės kryptis (→ klavišas) | 1 | 2 | 0 | 182 538 |
-| 43 | Terasa (zona tempiant) | 1 | 2 | 0 | 184 044 |
-| 44 | Grindys svetainėje | 1 | 2 | 0 | 184 107 |
-| 45 | Sienų spalva visam aukštui | 1 | 2 | 0 | 184 107 |
-| 46 | Vonios plytelės iki 1,2 m | 1 | 2 | 0 | 183 804 |
-| 47 | + rūsys (pradėti tuščią) | 1 | 3 | 0 | 183 804 |
-| 48 | Ištrinti tuščią rūsį (dešinysis pelės klavišas) | 1 | 2 | 0 | 183 804 |
-| 49 | Ištrinti 2 aukštą (dialogas „Ištrinti“) | 1 | 1 | 0 | 156 549 |
-| 50 | Kambarys: WC prie garažo | 1 | 1 | 0 | 163 058 |
+| 26 | Garažas 4×6 m (automatinis garažo stogas) | 1 | 1 | 1 | 134 622 |
+| 27 | Garažo vartai | 1 | 1 | 1 | 135 354 |
+| 28 | + aukštas (kopijuoti kontūrą) | 1 | 2 | 1 | 188 560 |
+| 29 | 2 aukšte padalinti patalpą | 1 | 2 | 1 | 191 561 |
+| 30 | Laiptai 1 aukšte (koridoriuje) | 1 | 2 | 1 | 197 166 |
+| 31 | Stogas: keturšlaitis | 1 | 2 | 1 | 193 991 |
+| 32 | Stogas: mansardinis | 1 | 2 | 1 | 205 894 |
+| 33 | Stogo nuolydis (→ klavišas) | 1 | 2 | 1 | 205 894 |
+| 34 | Stogo danga | 1 | 2 | 1 | 205 894 |
+| 35 | Fasadas | 1 | 2 | 1 | 205 894 |
+| 36 | Langų rėmų spalva | 1 | 2 | 1 | 205 894 |
+| 37 | Cokolio spalva | 1 | 2 | 1 | 205 894 |
+| 38 | Pamatai (sąrašas) | 1 | 2 | 1 | 210 088 |
+| 39 | Sklypo plotis 32 m | 1 | 2 | 1 | 210 456 |
+| 40 | Sklypo gylis 36 m | 1 | 2 | 1 | 214 602 |
+| 41 | Tvora | 1 | 2 | 1 | 205 002 |
+| 42 | Šiaurės kryptis (→ klavišas) | 1 | 2 | 1 | 205 002 |
+| 43 | Terasa (zona tempiant) | 1 | 2 | 1 | 206 508 |
+| 44 | Grindys svetainėje | 1 | 2 | 1 | 206 571 |
+| 45 | Sienų spalva visam aukštui | 1 | 2 | 1 | 206 571 |
+| 46 | Vonios plytelės iki 1,2 m | 1 | 2 | 1 | 206 268 |
+| 47 | + rūsys (pradėti tuščią) | 1 | 3 | 1 | 206 268 |
+| 48 | Ištrinti tuščią rūsį (dešinysis pelės klavišas) | 1 | 2 | 1 | 206 268 |
+| 49 | Ištrinti 2 aukštą (dialogas „Ištrinti“) | 1 | 1 | 1 | 151 682 |
+| 50 | Kambarys: WC prie garažo | 1 | 1 | 1 | 161 572 |
 
 Ekrano nuotraukos: scn10-galutine.png (po 50 žingsnių), scn10-po-pakartojimu.png (po 50 atšaukimų ir 50 pakartojimų – turi būti tas pats).
 
 ## SCN-08: mažas namas nuo nulio (naujokas)
 
-Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **38 veiksmai**, 78 s.
+Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **38 veiksmai**, 88 s.
 
 | Patalpa | Atspėtas tipas | Reikėjo |
 |---|---|---|

@@ -1516,6 +1516,7 @@
         const cv = document.createElement('canvas');
         thumbR = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
         thumbR.setPixelRatio(1);
+        pbrHookRenderer(thumbR); // a-pbr.js: miniatiūros – su pilnomis tekstūromis
         thumbS = new T.Scene();
         thumbS.add(new T.HemisphereLight(0xffffff, 0x8a8478, 1.15));
         const dl = new T.DirectionalLight(0xffffff, 1.3); dl.position.set(3, 6, 4); thumbS.add(dl);

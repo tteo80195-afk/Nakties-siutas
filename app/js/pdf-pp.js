@@ -576,6 +576,7 @@
         p(s, o = {}) {
           setF(o.size || 2.75, !!o.b, o.col);
           const lines = doc.splitTextToSize(clean(s), CW - (o.ind || 0));
+          if (lines.length <= 8) need(lines.length * LH); // trumpa pastraipa neskaidoma per stulpelius (skaitomumas, teksto ištraukimas)
           lines.forEach((ln) => { need(LH); doc.text(ln, COLS[col] + (o.ind || 0), y); y += LH; });
           y += o.gap != null ? o.gap : 1;
         },

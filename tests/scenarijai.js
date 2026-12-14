@@ -48,7 +48,22 @@ function helpers(pg, S) {
     await pg.mouse.move(A[0], A[1]); await pg.mouse.down(); await pg.mouse.move(B[0], B[1], { steps: 8 }); await pg.mouse.up();
     note(label); await pause(450);
   };
-  const clickAt = async (w, label) => { const A = await scr(w); rec(label, await cover(null, A)); await pg.mouse.click(A[0], A[1]); note(label); await pause(500); };
+  // jei vietą uždengia kortelė ar minižemėlapis – naujokas pastumia planą (tarpas + vilkti) ir spusteli
+  const panTo = async (w) => {
+    const c = await pg.evaluate(([x, y]) => { const A = N.App, pl = A.plan, r = pl.svg.getBoundingClientRect(), I = A.insets; return [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s, r.left + I.l + (r.width - I.l - I.r) * 0.45, r.top + I.t + (r.height - I.t - I.b) * 0.4]; }, w);
+    await pg.mouse.move(c[0], c[1]); await pg.keyboard.down('Space'); await pg.mouse.down(); await pg.mouse.move(c[2], c[3], { steps: 6 }); await pg.mouse.up(); await pg.keyboard.up('Space');
+    note('Pastumti planą (tarpas + vilkti), nes vietą uždengė kortelė'); await pause(300);
+  };
+  const clickAt = async (w, label) => {
+    let A = await scr(w); const c = await cover(null, A);
+    if (c && !c.miss) {
+      rec(label, c);
+      if (/#mini/.test(c.by)) { await pg.mouse.click(A[0] + 400, A[1] + 300 > 860 ? A[1] - 300 : A[1] + 300); note('Spusteli tuščią vietą, kad dingtų pasirinkto elemento juosta'); await pause(300); }
+      const c2 = await cover(null, A);
+      if (c2 && !c2.miss) { await panTo(w); A = await scr(w); }
+    }
+    await pg.mouse.click(A[0], A[1]); note(label); await pause(500);
+  };
   // laisva kambario vieta (ne baldas, ne kortelė): ieškoma tinkle
   const roomSpot = (sel) => pg.evaluate((sel) => {
     const A = N.App, pl = A.plan, r = pl.svg.getBoundingClientRect();
@@ -84,7 +99,7 @@ const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y1]];
 const HOUSE = [R(0, 0, 700, 550), R(700, 0, 1160, 400), R(700, 400, 1160, 550), R(0, 550, 400, 960), R(400, 550, 780, 960), R(780, 550, 1160, 740), R(780, 740, 1160, 960)];
 const GARAGE = R(1160, 0, 1740, 350);
 const WINDOWS = [[350, 0], [930, 0], [0, 755], [590, 960]]; // svetainė, 3 miegamieji – išorinių sienų viduriai
-const ENTRANCE = [970, 960];
+const ENTRANCE = [1160, 475]; // koridoriaus išorinė siena
 
 /** Naujoko kelias per gidą iki tuščio lapo; grąžina, kai gidas – sienų žingsnyje (kambario įrankis parinktas). */
 async function guideToBlank(pg, h) {
@@ -118,6 +133,21 @@ async function drawHouse(pg, h, withGuide) {
   await h.click('#dock [data-tool="door"]', 'Įrankis „Durys“');
   await h.clickAt(ENTRANCE, 'Lauko durys');
 }
+// vidaus durys: kiekviena patalpa – su durimis į gretimą (sienų viduriai), garažui – lauko durys
+const DOORS = [[700, 475], [800, 400], [200, 550], [550, 550], [970, 550], [970, 740], [1450, 350]];
+/** Naujokas taiso normų klaidas: „Sąmata“ → „Normos ir energija“ → „Padidinti langus“ prie kiekvienos patalpos, tada vidaus durys. */
+async function fixNorms(pg, h) {
+  await h.click('#steps [data-step="cost"]', '„Sąmata“');
+  await h.click('#pb [data-act="norms"]', '„Normos ir energija – Plačiau“');
+  for (let k = 0; k < 8; k++) {
+    const sel = await pg.evaluate(() => { const b = [...document.querySelectorAll('#pb [data-nfix]')].find((x) => /Padidinti langus/.test(x.textContent)); if (!b) return null; b.setAttribute('data-scn', '1'); return '#pb [data-scn="1"]'; });
+    if (!sel) break;
+    await h.click(sel, '„Padidinti langus“ (normų pasiūlymas)', { wait: 600 });
+  }
+  await h.click('#steps [data-step="plan"]', '„Planas“');
+  await h.click('#dock [data-tool="door"]', 'Įrankis „Durys“');
+  for (const [k, w] of DOORS.entries()) await h.clickAt(w, k === DOORS.length - 1 ? 'Garažo lauko durys' : `Vidaus durys ${k + 1}`);
+}
 const state = (pg) => pg.evaluate(() => {
   const A = N.App, p = A.p, G = N.G, ch = N.Norms.check(p);
   const ar = N.Norms.areas(p);
@@ -131,11 +161,11 @@ const state = (pg) => pg.evaluate(() => {
   const inRoof = (pt) => M.roofs.some((rf) => (rf.faces || []).some((f) => { const P = (f.pts || []).map((q) => [q[0], q[1]]); return P.length > 2 && G.inPoly(pt, P); }));
   const est = N.estimate(p);
   return {
-    rooms: p.rooms.filter((r) => !N.isOutdoor(r)).map((r) => r.type), grossHeated: +grossHeated.toFixed(1), stats: N.templateStats(p),
+    ops: p.openings.map((o) => o.kind[0] + Math.round(o.x) + ',' + Math.round(o.y)).join(' '), rooms: p.rooms.filter((r) => !N.isOutdoor(r)).map((r) => r.type), grossHeated: +grossHeated.toFixed(1), stats: N.templateStats(p),
     garageCls: gar ? ((ar.levels[0].rooms.find((x) => x.id === gar.id) || {}).cls || '') : null, garageInStats: gar ? N.templateStats(p).area : null,
     roofHouse: inRoof(G.centroid(heated[0].pts)), roofGarage: gar ? inRoof(G.centroid(gar.pts)) : false,
     errors: ch.filter((x) => x.severity === 'klaida').map((x) => x.title), warnings: ch.filter((x) => x.severity === 'įspėjimas').map((x) => x.title),
-    estLines: est.lines.length, estTotal: Math.round(est.total), c1card: /C1/.test(N.Norms.ui.block(A)),
+    estLines: est.lines.length, estTotal: Math.round(est.total), c1card: /C1/.test(N.Norms.ui.panel(A)),
   };
 });
 
@@ -144,6 +174,8 @@ const SCN = [
   { id: 'SCN-01', title: 'Pirmas namas 120 m² su garažu', limit: 25, run: async (pg, h, S) => {
     await guideToBlank(pg, h);
     await drawHouse(pg, h, true);
+    S.drawn = S.actions;
+    await fixNorms(pg, h);
     await h.pause(800);
     await h.shot('scn01');
     const s = await state(pg);

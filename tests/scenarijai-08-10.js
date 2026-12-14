@@ -236,7 +236,9 @@ async function scn10(b) {
     undoBad: bad(undo, K), redoBad: bad(redo, K), undo, redo, errs: errs.slice(), fwdMs, totalMs,
     start: { est: S[0].est }, final: { est: final.est, net: final.net, roofs: final.roofs, d3: final.d3 && final.d3.meshes },
   };
-  res.ok = nSteps === 50 && res.oneCommitEach && res.undoEqualsStart && res.redoEqualsFinal && !res.undoBad.length && !res.redoBad.length && !errs.length && !extraUndo;
+  const gi = steps.findIndex((x) => /Garažas/.test(x.name));
+  res.garageRoof = gi > 0 && steps[gi].roofs === steps[gi - 1].roofs + 1;
+  res.ok = nSteps === 50 && res.garageRoof && res.oneCommitEach && res.undoEqualsStart && res.redoEqualsFinal && !res.undoBad.length && !res.redoBad.length && !errs.length && !extraUndo;
   REPORT.scn10 = res;
   console.log('SCN-10:', res.ok ? 'OK' : 'NEPAVYKO', `žingsnių ${nSteps}, po 1 įrašą: ${res.oneCommitEach}, atšaukus = pradžia: ${res.undoEqualsStart}, pakartojus = pabaiga: ${res.redoEqualsFinal}, blogi atšaukimai ${res.undoBad.length}, pakartojimai ${res.redoBad.length}, klaidų konsolėje ${errs.length}, ${(totalMs / 1000).toFixed(0)} s`);
   if (errs.length) console.log(errs.slice(0, 8).join('\n'));

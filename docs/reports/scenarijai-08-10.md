@@ -1,7 +1,7 @@
 # Scenarijai SCN-08 „Mažas namas“ ir SCN-10 „Atšaukimas (50 žingsnių)“
 
 Testuotojas šių dviejų scenarijų nebuvo vykdęs. Dabar juos vykdo automatinis testas
-`node tests/scenarijai-08-10.js` (Playwright, prievadas 8178, apie 8 min. su programiniu WebGL; `PHASES=10` arba `PHASES=08` – tik viena dalis).
+`node tests/scenarijai-08-10.js` (Playwright, laisvas prievadas, apie 7 min. su programiniu WebGL; `PHASES=10` arba `PHASES=08` – tik viena dalis).
 Visi veiksmai atliekami tikrais pelės paspaudimais, tempimais ir klaviatūra. N.* naudojama tik būsenai perskaityti ir plano vaizdo masteliui nustatyti (vartotojas tą padarytų ratuku).
 Visa lentelė su kiekvienu žingsniu, patikra ir UI būsena – [scenarijai-08-10-rezultatai.md](scenarijai-08-10-rezultatai.md) (generuoja testas).
 
@@ -12,8 +12,8 @@ Visa lentelė su kiekvienu žingsniu, patikra ir UI būsena – [scenarijai-08-1
 50 žingsnių nuo tuščio projekto:
 
 - **Planas:** 6 kambariai tempiant, pertvara, 4 durys, 4 langai, sofa ir lova iš katalogo, pasukimas (R), trynimas (Delete), pervadinimas, tipo keitimas, sienos patraukimas, kopija (Ctrl+D), lango plotis skydelyje, lango pertempimas.
+- **Garažas:** automatiškai sukuriamas atskiras garažo stogas (kol namas vieno aukšto), pridėti garažo vartai.
 - **Aukštai:** pridėtas 2 aukštas su kontūro kopija, padalyta patalpa, laiptai.
-- **Garažas:** automatiškai sukuriamas atskiras garažo stogas, pridėti garažo vartai.
 - **Išorė:** 2 kartus pakeistas stogo tipas, nuolydis, danga, fasadas, rėmų ir cokolio spalvos, pamatai.
 - **Sklypas:** plotis ir gylis, tvora, šiaurės kryptis, terasa.
 - **Apdaila:** grindys, sienų spalva visam aukštui, vonios plytelės.

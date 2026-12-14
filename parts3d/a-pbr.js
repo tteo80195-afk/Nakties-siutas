@@ -318,6 +318,116 @@
       default: return null;
     }
   }
+  /* ---- Generavimas dalimis (agentas F, docs/reports/greitis-sablonas.md) ----
+     Tekstūros sukuriamos iš karto su mažu vienspalviu pakaitalu (tie patys Texture objektai – medžiagų keisti nereikia),
+     o tikras vaizdas skaičiuojamas fone ~12 ms gabalais. Baigus vaizdas pakeičiamas ir PBR_V padidinamas – View3D perpiešia.
+     Ne pagrindinio ciklo atvaizdavimas (nuotrauka, PDF, vaizdo įrašas, spindulių sekimas, miniatiūros) prieš piešdamas
+     užbaigia visus darbus (pbrFlush), todėl eksportuojama visada su pilnomis tekstūromis. N.View3D.pbrSync = true – senas būdas. */
+  let PBR_V = 0, PBR_LOOP = false, PBR_MAIN = null, pbrTimer = 0;
+  const PBR_Q = [];
+  const pbrNow = () => performance.now();
+  const pbrLazy = () => !(N.View3D && N.View3D.pbrSync);
+  const PBR_LOG = (N.v3PrepLog = []);
+  function pbrLog(e) { if (PBR_LOG.length < 300) PBR_LOG.push(Object.assign({ t: Math.round(pbrNow()) }, e)); }
+  function pbrPump() {
+    pbrTimer = 0;
+    const t0 = pbrNow(), end = t0 + 12;
+    while (PBR_Q.length && pbrNow() < end) { if (PBR_Q[0].step(end)) PBR_Q.shift(); }
+    if (pbrNow() - t0 > 50) pbrLog({ k: 'tex', ms: Math.round(pbrNow() - t0) });
+    if (PBR_Q.length) pbrTimer = setTimeout(pbrPump, 0);
+  }
+  function pbrQueue(job) { PBR_Q.push(job); if (!pbrTimer) pbrTimer = setTimeout(pbrPump, 0); }
+  function pbrFlush() { while (PBR_Q.length) { const j = PBR_Q.shift(); while (!j.step(Infinity)); } }
+  function pbrSwap(t, canvas) {
+    t.image = canvas;
+    t.dispose(); // kitas dydis – GPU tekstūra kuriama iš naujo
+    t.needsUpdate = true;
+    if (PBR_MAIN && !PBR_LOOP) { try { PBR_MAIN.initTexture(t); } catch (e) {} }
+    PBR_V++;
+  }
+  /** Ar 3D vaizdas dar ruošiamas (foninės tekstūros ar šešėliuoklės) – kad miniatiūros ir pan. palauktų. */
+  N.v3Preparing = (v) => PBR_Q.length > 0 || !!(v && v._compiling);
+  function pbrPlaceholder(css) { const c = makeCanvas(4), x = c.getContext('2d'); x.fillStyle = css; x.fillRect(0, 0, 4, 4); return c; }
+  /** Atvaizduoklio apgaubimas: ne pagrindinio ciklo render() prieš piešdamas užbaigia tekstūras. main – pagrindinis vaizdas. */
+  function pbrHookRenderer(r, main) {
+    if (!r || r._pbrHook) return r;
+    r._pbrHook = true;
+    if (main) PBR_MAIN = r;
+    const orig = r.render;
+    r.render = function (scene, cam) {
+      const t0 = pbrNow();
+      if (!PBR_LOOP && PBR_Q.length) pbrFlush();
+      const t1 = pbrNow();
+      const res = orig.call(this, scene, cam);
+      const t2 = pbrNow();
+      if (t2 - t0 > 50) pbrLog({ k: 'render', ms: Math.round(t2 - t0), flush: Math.round(t1 - t0), loop: PBR_LOOP, main: !!main, rt: !!this.getRenderTarget() });
+      return res;
+    };
+    return r;
+  }
+  /** Po scenos sukūrimo: naujų medžiagų šešėliuoklės kompiliuojamos po vieną (~30 ms gabalais), kol jos ruošiamos,
+      pagrindinis ciklas nepiešia (lieka ankstesnis kadras) ir rodoma eiga. Su KHR_parallel_shader_compile (tikra GPU) –
+      renderer.compileAsync. N.View3D.syncCompile = true – senas būdas. */
+  function pbrAfterBuild(v) {
+    if ((N.View3D && N.View3D.syncCompile) || !v || !v.renderer || !v.renderer.compile) return;
+    const r = v.renderer, props = r.properties;
+    const reps = [], seen = new Set();
+    v.scene.traverse((o) => {
+      const ms = o.material;
+      if (!ms) return;
+      const one = Array.isArray(ms) ? ms : [ms];
+      const k = one.map((m) => m.uuid).join(',') + (o.isInstancedMesh ? 'i' : '') + (o.isPoints ? 'p' : o.isLine ? 'l' : o.isSprite ? 's' : '');
+      if (seen.has(k)) return;
+      seen.add(k);
+      if (one.every((m) => props.get(m).currentProgram)) return; // jau sukompiliuota
+      reps.push(o);
+    });
+    if (!reps.length) return;
+    const tok = (v._pbrTok = (v._pbrTok || 0) + 1);
+    const t0 = pbrNow();
+    v._compiling = true;
+    const finish = () => { if (v._pbrTok !== tok) return; v._compiling = false; v.dirty = true; v.compileMs = pbrNow() - t0; pbrProgress(v, 1); };
+    const par = r.extensions && r.extensions.get && r.extensions.get('KHR_parallel_shader_compile');
+    if (par && r.compileAsync) {
+      pbrProgress(v, 0);
+      r.compileAsync(v.scene, v.cam).then(finish, finish);
+      setTimeout(finish, 15000);
+      return;
+    }
+    const tmp = new T.Object3D();
+    let i = 0;
+    const step = () => {
+      if (v._pbrTok !== tok) return;
+      const end = pbrNow() + 30;
+      try {
+        while (i < reps.length && pbrNow() < end) {
+          const o = reps[i++], ts = pbrNow();
+          tmp.children = [o];
+          r.compile(tmp, v.cam, v.scene).forEach((m) => { const pr = props.get(m).currentProgram; if (pr) pr.getUniforms(); });
+          const dt = pbrNow() - ts;
+          if (dt > 50) pbrLog({ k: 'compile', ms: Math.round(dt), o: o.name || o.type, m: [].concat(o.material).map((m) => m.type + (m.name ? ':' + m.name : '')).join(',') });
+        }
+      } catch (e) { i = reps.length; }
+      tmp.children = [];
+      if (i < reps.length) { pbrProgress(v, i / reps.length); setTimeout(step, 0); } else finish();
+    };
+    pbrProgress(v, 0);
+    setTimeout(step, 0);
+  }
+  function pbrProgress(v, x) {
+    if (!v.el) return;
+    let el = v._prepEl;
+    if (x >= 1) { if (el) { el.remove(); v._prepEl = null; } return; }
+    if (!el) {
+      el = v._prepEl = document.createElement('div');
+      el.className = 'v3prep';
+      el.style.cssText = 'position:absolute;left:12px;bottom:12px;z-index:6;font:600 12px Inter,sans-serif;background:rgba(17,19,23,.72);color:#fff;border-radius:8px;padding:5px 9px;pointer-events:none';
+      if (getComputedStyle(v.el).position === 'static') v.el.style.position = 'relative';
+      v.el.appendChild(el);
+    }
+    const tr = N.t ? N.t('Ruošiamas 3D vaizdas…') : 'Ruošiamas 3D vaizdas…';
+    el.textContent = tr + ' ' + Math.round(x * 100) + ' %';
+  }
   function pbrField(mat, sp) {
     const key = mat.tex + '|' + (mat.tile || '');
     if (PBR_FIELDS.has(key)) return PBR_FIELDS.get(key);
@@ -326,35 +436,6 @@
     const fn = PBR_GEN[sp.gen](spec);
     const m = new Float32Array(n), k = new Float32Array(n), hs = new Float32Array(n), h = new Float32Array(n), ro = new Float32Array(n);
     const o = { m: 1, k: 0, hs: 0, h: 0, r: 0 };
-    for (let y = 0; y < S; y++) {
-      const v = (y + 0.5) / S;
-      for (let x = 0; x < S; x++) {
-        o.m = 1; o.k = 0; o.hs = 0; o.h = 0; o.r = 0;
-        fn((x + 0.5) / S, v, o, S);
-        const i = y * S + x;
-        m[i] = o.m; k[i] = o.k; hs[i] = o.hs; h[i] = o.h; ro[i] = o.r;
-      }
-    }
-    // normalės (drobės y žemyn = tekstūros v žemyn)
-    const nc = makeCanvas(S), nctx = nc.getContext('2d'), nimg = nctx.createImageData(S, S), nd = nimg.data;
-    const rc = makeCanvas(S), rctx = rc.getContext('2d'), rimg = rctx.createImageData(S, S), rd = rimg.data;
-    const pxmm = (sp.world * 1000) / S;
-    const kk = sp.depth / pxmm / 2;
-    for (let y = 0; y < S; y++) {
-      const yu = ((y - 1 + S) % S) * S, yd = ((y + 1) % S) * S, yr = y * S;
-      for (let x = 0; x < S; x++) {
-        const xl = (x - 1 + S) % S, xr = (x + 1) % S;
-        const dx = (h[yr + xr] - h[yr + xl]) * kk;
-        const dy = (h[yd + x] - h[yu + x]) * kk;
-        const nx = -dx, ny = dy, inv = 1 / Math.sqrt(nx * nx + ny * ny + 1);
-        const j = (yr + x) * 4;
-        nd[j] = (nx * inv * 0.5 + 0.5) * 255; nd[j + 1] = (ny * inv * 0.5 + 0.5) * 255; nd[j + 2] = (inv * 0.5 + 0.5) * 255; nd[j + 3] = 255;
-        const r = Math.min(1, Math.max(0.03, sp.rough + ro[yr + x])) * 255;
-        rd[j] = r; rd[j + 1] = r; rd[j + 2] = r; rd[j + 3] = 255;
-      }
-    }
-    nctx.putImageData(nimg, 0, 0);
-    rctx.putImageData(rimg, 0, 0);
     const mk = (c) => {
       const t = new T.CanvasTexture(c);
       t.wrapS = t.wrapT = T.RepeatWrapping;
@@ -363,8 +444,57 @@
       t.repeat.set(1 / sp.world, 1 / sp.world);
       return t;
     };
-    const f = { S, m, k, hs, normal: mk(nc), rough: mk(rc), world: sp.world };
+    const r0 = Math.round(Math.min(1, Math.max(0.03, sp.rough)) * 255);
+    const f = { S, m, k, hs, normal: mk(pbrPlaceholder('rgb(128,128,255)')), rough: mk(pbrPlaceholder(`rgb(${r0},${r0},${r0})`)), world: sp.world, ready: false };
+    let phase = 0, y = 0, nc, nctx, nimg, nd, rc, rctx, rimg, rd;
+    const pxmm = (sp.world * 1000) / S;
+    const kk = sp.depth / pxmm / 2;
+    f.job = {
+      step(end) {
+        if (f.ready) return true;
+        // 1) detalių laukas
+        while (phase === 0 && y < S) {
+          const v = (y + 0.5) / S;
+          for (let x = 0; x < S; x++) {
+            o.m = 1; o.k = 0; o.hs = 0; o.h = 0; o.r = 0;
+            fn((x + 0.5) / S, v, o, S);
+            const i = y * S + x;
+            m[i] = o.m; k[i] = o.k; hs[i] = o.hs; h[i] = o.h; ro[i] = o.r;
+          }
+          y++;
+          if (pbrNow() > end) return false;
+        }
+        if (phase === 0) {
+          phase = 1; y = 0;
+          nc = makeCanvas(S); nctx = nc.getContext('2d'); nimg = nctx.createImageData(S, S); nd = nimg.data;
+          rc = makeCanvas(S); rctx = rc.getContext('2d'); rimg = rctx.createImageData(S, S); rd = rimg.data;
+        }
+        // 2) normalės (drobės y žemyn = tekstūros v žemyn) ir šiurkštumas
+        while (y < S) {
+          const yu = ((y - 1 + S) % S) * S, yd = ((y + 1) % S) * S, yr = y * S;
+          for (let x = 0; x < S; x++) {
+            const xl = (x - 1 + S) % S, xr = (x + 1) % S;
+            const dx = (h[yr + xr] - h[yr + xl]) * kk;
+            const dy = (h[yd + x] - h[yu + x]) * kk;
+            const nx = -dx, ny = dy, inv = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+            const j = (yr + x) * 4;
+            nd[j] = (nx * inv * 0.5 + 0.5) * 255; nd[j + 1] = (ny * inv * 0.5 + 0.5) * 255; nd[j + 2] = (inv * 0.5 + 0.5) * 255; nd[j + 3] = 255;
+            const r = Math.min(1, Math.max(0.03, sp.rough + ro[yr + x])) * 255;
+            rd[j] = r; rd[j + 1] = r; rd[j + 2] = r; rd[j + 3] = 255;
+          }
+          y++;
+          if (y < S && pbrNow() > end) return false;
+        }
+        nctx.putImageData(nimg, 0, 0);
+        rctx.putImageData(rimg, 0, 0);
+        f.ready = true;
+        pbrSwap(f.normal, nc);
+        pbrSwap(f.rough, rc);
+        return true;
+      },
+    };
     PBR_FIELDS.set(key, f);
+    if (pbrLazy()) pbrQueue(f.job); else f.job.step(Infinity);
     return f;
   }
   function jointColor(mat) {
@@ -381,7 +511,7 @@
     const m = css.match(/\d+/g);
     return m ? m.slice(0, 3).map(Number) : [128, 128, 128];
   }
-  /** Grąžina {map, normalMap, roughnessMap} arba null (tada naudojama paprasta tekstūra). */
+  /** Grąžina {map, normalMap, roughnessMap} arba null (tada naudojama paprasta tekstūra). Tekstūros iš karto – su pakaitalu, žr. pbrField. */
   function pbrSet(mat) {
     if (N.View3D && N.View3D.noPBR) return null;
     const sp = pbrSpec(mat);
@@ -389,24 +519,35 @@
     const key = mat.tex + '|' + mat.color + '|' + (mat.tile || '');
     if (PBR_SETS.has(key)) return PBR_SETS.get(key);
     const f = pbrField(mat, sp);
-    const S = f.S, c = makeCanvas(S), ctx = c.getContext('2d'), img = ctx.createImageData(S, S), d = img.data;
-    const [br, bg, bb] = hexToRgb(mat.color || '#999999');
-    const [jr, jg, jb] = rgbOf(jointColor(mat));
-    for (let i = 0, n = S * S; i < n; i++) {
-      const m = f.m[i], hs = f.hs[i], k = f.k[i];
-      let r = br * m * (1 + hs * 0.05), g = bg * m * (1 + hs * 0.012), b = bb * m * (1 - hs * 0.07);
-      if (k > 0) { const jm = 0.9 + 0.2 * (m - 1) + 0.1; r = r * (1 - k) + jr * jm * k; g = g * (1 - k) + jg * jm * k; b = b * (1 - k) + jb * jm * k; }
-      const j = i * 4;
-      d[j] = r; d[j + 1] = g; d[j + 2] = b; d[j + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-    const map = new T.CanvasTexture(c);
+    const map = new T.CanvasTexture(pbrPlaceholder(mat.color || '#999999'));
     map.wrapS = map.wrapT = T.RepeatWrapping;
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 8;
     map.repeat.set(1 / f.world, 1 / f.world);
     const set = { map, normalMap: f.normal, roughnessMap: f.rough };
     PBR_SETS.set(key, set);
+    const job = {
+      done: false,
+      step(end) {
+        if (job.done) return true;
+        if (!f.ready && !f.job.step(end)) return false;
+        const S = f.S, c = makeCanvas(S), ctx = c.getContext('2d'), img = ctx.createImageData(S, S), d = img.data;
+        const [br, bg, bb] = hexToRgb(mat.color || '#999999');
+        const [jr, jg, jb] = rgbOf(jointColor(mat));
+        for (let i = 0, n = S * S; i < n; i++) {
+          const m = f.m[i], hs = f.hs[i], k = f.k[i];
+          let r = br * m * (1 + hs * 0.05), g = bg * m * (1 + hs * 0.012), b = bb * m * (1 - hs * 0.07);
+          if (k > 0) { const jm = 0.9 + 0.2 * (m - 1) + 0.1; r = r * (1 - k) + jr * jm * k; g = g * (1 - k) + jg * jm * k; b = b * (1 - k) + jb * jm * k; }
+          const j = i * 4;
+          d[j] = r; d[j + 1] = g; d[j + 2] = b; d[j + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+        job.done = true;
+        pbrSwap(map, c);
+        return true;
+      },
+    };
+    if (pbrLazy()) pbrQueue(job); else job.step(Infinity);
     return set;
   }
   /** Žolė: didelio mastelio dėmės be pasikartojančio raštelio (ta pati tekstūra, dvigubai atrinkta kitu masteliu). */

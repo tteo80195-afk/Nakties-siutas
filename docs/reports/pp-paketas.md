@@ -1,8 +1,8 @@
 # „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra
 
-Sugeneruota: 2026-12-14 02:50 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
+Sugeneruota: 2026-12-14 02:56 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
 
-**Rezultatas: 3/5 šablonų be klaidų, konsolės klaidų 0.**
+**Rezultatas: 5/5 šablonų be klaidų, konsolės klaidų 0.**
 
 PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba „Atsisiųsti PDF“ → „Statybos leidimo paketas (PP)“). Visi lapai A3 gulsti; kiekviename – tas pats spaudas kaip brėžiniuose su stadija **PP**, laida 0, lapo žymeniu (PP-BD, PP-AR, PP-SP, PP-A) ir **tuščiu projekto vadovo langeliu** – programa už architektą nepasirašo. Tituliniame lape PV ir architekto laukai tušti, o didelis įspėjimas sako: „Tai projektinių pasiūlymų juodraštis. Jį turi peržiūrėti ir pasirašyti atestuotas projekto vadovas.“
 
@@ -10,11 +10,11 @@ PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba 
 
 | Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | 8 priedo sąrašas | „patikrinti“ | Laikas |
 |---|---|---|---|---|---|---|---|---|---|---|
-| seimos-100 | cover 10, hRidge 5 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 2/2 | 21/21 | 16 punktų OK | 28 | 30 s |
-| su-garazu-120 | dist 12, green 85, line 20 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 4/5 | 21/21 | 16 punktų OK | 29 | 17 s |
-| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 2/3 | 22/22 | 16 punktų OK | 29 | 21 s |
-| mansarda-130 | — | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 25 | 21 s |
-| su-rusiu | hEave 2.5 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 28 | 21 s |
+| seimos-100 | cover 10, hRidge 5 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 2/2 | 21/21 | 16 punktų OK | 28 | 39 s |
+| su-garazu-120 | dist 12, green 85, line 20 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 5/5 | 21/21 | 16 punktų OK | 29 | 28 s |
+| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 3/3 | 22/22 | 16 punktų OK | 28 | 30 s |
+| mansarda-130 | — | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 25 | 25 s |
+| su-rusiu | hEave 2.5 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 28 | 27 s |
 
 ## Lapų sudėtis (mansarda-130)
 
@@ -73,14 +73,14 @@ Eilutės „calc“ (išorinis tūris, požeminiai aukštai, butų skaičius) �
 - klaida: Viršytas leistinas aukštis – Namo aukštis iki kraigo ~6,64 m (nuo žemiausios žemės prie namo), o reglamentas leidžia ne daugiau kaip 5 m.
 
 **su-garazu-120**: 
-- klaida: Arti šiaurės sklypo ribos – Iki šiaurės ribos 8,8 m, o reglamentas reikalauja ne mažiau kaip 12 m. **(NĖRA PDF)**
+- klaida: Arti šiaurės sklypo ribos – Iki šiaurės ribos 8,8 m, o reglamentas reikalauja ne mažiau kaip 12 m.
 - klaida: Arti rytų sklypo ribos – Iki rytų ribos 7,6 m, o reglamentas reikalauja ne mažiau kaip 12 m.
 - klaida: Arti vakarų sklypo ribos – Iki vakarų ribos 7,8 m, o reglamentas reikalauja ne mažiau kaip 12 m.
 - klaida: Namas peržengia statybos liniją – Iki gatvės ribos 14,7 m, o statybos linija nustatyta 20 m atstumu (gatvės pusė nustatyta pagal įvažiavimą – patikrinkite).
 - klaida: Per mažai želdynų – Želdynų plotas 79,7 % sklypo (907,7 m²: sklypas 1 139 − užstatymas 173,2 − kietosios dangos 58,1 m²), o reglamentas reikalauja ne mažiau kaip 85 %.
 
 **kubas-160**: 
-- klaida: Viršytas užstatymo intensyvumas – Užstatymo intensyvumas 0,11 (antžeminių aukštų bendrasis plotas 195,9 m² / sklypas 1 714,5 m²), o sklypo reglamentas leidžia ne daugiau kaip 0,1. **(NĖRA PDF)**
+- klaida: Viršytas užstatymo intensyvumas – Užstatymo intensyvumas 0,11 (antžeminių aukštų bendrasis plotas 195,9 m² / sklypas 1 714,5 m²), o sklypo reglamentas leidžia ne daugiau kaip 0,1.
 - klaida: Per daug aukštų – Name 2 antžeminiai aukštai (su mansarda), o reglamentas leidžia ne daugiau kaip 1.
 - klaida: Plokščias stogas neleidžiamas – Reglamentas leidžia stogo nuolydį nuo 30°, o name plokščias stogas.
 
@@ -119,7 +119,7 @@ Būsena: **yra** – sugeneruota iš modelio; **dalinai** – sugeneruota, bet r
 |---|---|---|---|---|---|
 | seimos-100 | lygus | 6×4 | 25 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | OK |
 | su-garazu-120 | lygus | 8×5 | 28 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | OK |
-| kubas-160 | far 3000, lks true | 5×4, 5×4 | 36 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | **NE** {"axes":true,"vert":true,"land":true,"elev":true,"annex":true,"numbering":true,"situ":true,"fire":false} |
+| kubas-160 | far 3000, lks true | 5×4, 5×4 | 36 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | OK |
 | mansarda-130 | slope slope10, z0 112.4 | 5×4, 4×4 | 25 žymių, 424 horiz. atkarpų | -54.8 / -54.8 / -54.8 / -54.8 | OK |
 | su-rusiu | slope street | 6×4, 7×4 | 25 žymių, 420 horiz. atkarpų | -47.2 / -47.2 / -47.2 / -47.2 | OK |
 
@@ -137,7 +137,7 @@ Gaisrų gesinimo automobilių privažiavimas (8 priedo 2.2.6): atstumas nuo gatv
 |---|---|---|---|---|---|
 | seimos-100 | 14.7 | 14.9 | atitinka (≤ 25 m) | OK (1:2000, užrašas, šiaurė, gatvė) | — |
 | su-garazu-120 | 14.7 | 14.9 | atitinka (≤ 25 m) | OK (1:2000, užrašas, šiaurė, gatvė) | — |
-| kubas-160 | 7.8 | 12.8 | atitinka (≤ 25 m) | OK (1:2000, užrašas, šiaurė, gatvė) | 4 |
+| kubas-160 | 44.3 | 44.5 | **> 25 m – NEATITINKA** | OK (1:2000, užrašas, šiaurė, gatvė) | 4 |
 | mansarda-130 | 14.7 | 14.9 | atitinka (≤ 25 m) | OK (1:2000, užrašas, šiaurė, gatvė) | — |
 | su-rusiu | 14.7 | 14.9 | atitinka (≤ 25 m) | OK (1:2000, užrašas, šiaurė, gatvė) | — |
 

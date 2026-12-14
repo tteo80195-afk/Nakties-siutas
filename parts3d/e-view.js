@@ -264,6 +264,7 @@
       this.ctx = null;
 
       const r = (this.renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false }));
+      pbrHookRenderer(r, true); // a-pbr.js: ne ciklo atvaizdavimas užbaigia fonines tekstūras
       r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       r.shadowMap.enabled = true;
       r.shadowMap.type = T.PCFSoftShadowMap;
@@ -339,7 +340,8 @@
         if (first || d.hour !== cur.hour || d.month !== cur.month || north !== cur.north) this.setDaylight({ hour: d.hour != null ? d.hour : 14, month: d.month || 6, north });
       }
       clearTimeout(this._deb);
-      if (!this.ctx) { this.rebuild(); this.fitView(); return; }
+      // pirmas projektas: scena kuriama kitame žingsnyje, kad pirma būtų nupieštas 2D planas (a-pbr.js, greitis-sablonas)
+      if (!this.ctx) { this._deb = setTimeout(() => { this.rebuild(); this.fitView(); }, 0); return; }
       this._deb = setTimeout(() => this.rebuild(), 120);
     }
     _clearRoot() {
@@ -366,6 +368,7 @@
       this._updateSel();
       this.buildMs = performance.now() - t0;
       this.dirty = true;
+      pbrAfterBuild(this); // a-pbr.js: šešėliuoklės kompiliuojamos dalimis
     }
     _bbox() {
       const p = this.p;
@@ -856,11 +859,13 @@
         if (this._walkStep(dt)) this.dirty = true;
         if (this.dirty) this._applyWalkCam();
       }
-      if (!this.dirty) return;
+      if (this._pbrV !== PBR_V) { this._pbrV = PBR_V; this.dirty = true; } // a-pbr.js: baigta foninė tekstūra
+      if (!this.dirty || this._compiling) return; // a-pbr.js: kol kompiliuojama – paliekamas ankstesnis kadras
       this.dirty = false;
       if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
       this.sky.position.copy(this.cam.position);
-      this.renderer.render(this.scene, this.cam);
+      PBR_LOOP = true;
+      try { this.renderer.render(this.scene, this.cam); } finally { PBR_LOOP = false; }
     }
     resize() {
       const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight);
