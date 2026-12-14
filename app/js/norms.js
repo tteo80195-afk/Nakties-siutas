@@ -1513,6 +1513,9 @@
     if (items.some((f) => f.severity === 'klaida' || f.severity === 'įspėjimas')) return { state: 'neatitinka' };
     if (items.length && codes.some((k) => ADVICE_FAILS.includes(k))) return { state: 'neatitinka' };
     if (!items.length && !applies(p)) return { state: 'netaikoma' };
+    // TIKSLUMAS (T67): radiniai su unverified (pvz. str-dir – perdangos klojimo kryptis nenurodyta) – sąlyga nepatikrinta, ne „Atitinka“
+    const unv = items.filter((f) => f.unverified);
+    if (unv.length) return { state: 'nepatikrinta', reason: MISS + unv.map((f) => f.title || f.text || f.code).join('; ') };
     const ev = EV[codes[0]];
     let r = { n: 1, what: 'taisyklė' };
     if (ev) { try { r = ev(p, x, items, list) || r; } catch (e) { r = { miss: 'patikra nepavyko (' + (e && e.message ? e.message : 'klaida') + ')' }; } }

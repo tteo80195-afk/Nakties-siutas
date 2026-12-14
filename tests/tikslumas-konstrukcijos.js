@@ -81,12 +81,13 @@ const LIB = `
     const Fb = N.Struct.check(big);
     return { n: D.length, all: F.map((f) => f.code), title: D[0] && D[0].title, text: D[0] && D[0].text, unv: D[0] && D[0].unverified, sev: D[0] && D[0].severity,
       q: N.Struct.check(q).filter((f) => f.code === 'str-dir').map((f) => f.title), s: N.Struct.check(s).length, big: Fb.map((f) => f.code),
-      norms: N.Norms.check(p).filter((f) => f.code === 'str-dir').length, warn: F.filter((f) => f.severity !== 'patarimas').length };
+      norms: N.Norms.check(p).filter((f) => f.code === 'str-dir').length, rule: (N.Norms.checklist ? N.Norms.checklist(p) : []).filter((c) => c.codes.includes('str-dir')).map((c) => c.state)[0], ruleS: (N.Norms.checklist ? N.Norms.checklist(s) : []).filter((c) => c.codes.includes('str-dir')).map((c) => c.state)[0], warn: F.filter((f) => f.severity !== 'patarimas').length };
   });
   chk(t67.n === 1 && t67.title === 'Nepatikrinta: perdangos klojimo kryptis nenurodyta – priimta trumpesnė (6,6 m)' && t67.unv === true && t67.sev === 'patarimas' && /16,2 m/.test(t67.text) && t67.warn === 0,
     'T67: 16,6 × 7 m – „Nepatikrinta: … priimta trumpesnė (6,6 m)“ (unverified, kita kryptimi 16,2 m > 7,2 m), įspėjimų 0', t67);
   chk(t67.q.length === 1 && /\(6,6 m\)$/.test(t67.q[0]) && t67.s === 0 && t67.big.includes('str-span') && !t67.big.includes('str-dir') && t67.norms === 1,
     'T67: 10 × 7 m – prielaida; 7 × 7 m – nieko; 16,6 × 10 m – tik tarpatramio įspėjimas; radinys normų sąraše', t67);
+  chk(t67.rule === 'nepatikrinta' && t67.ruleS === 'atitinka', 'T67: normų taisyklė „Konstrukcijos“ – „Nepatikrinta“ (ne „Atitinka“), kai yra tik unverified radinys; 7 × 7 m – „Atitinka“', { rule: t67.rule, ruleS: t67.ruleS });
 
   /* ---------- T46: barnhouse gegnių tarpatramis – tikras geometrijos karnizas ---------- */
   const t46 = await pg.evaluate(() => {
