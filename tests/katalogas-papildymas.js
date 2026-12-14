@@ -3,7 +3,7 @@
    2) kiekviena papildymo eilutė prijungta: baldai – N.ITEMS su KAT variantais (kaina iš eilutės, šaltinis ir data – tikra prekė), medžiagos – N.MAT;
       neprijungtų nėra; matmenys – tikri iš eilutės (3D modelis parametrinis: tas pats šablonas, matmenys iš prekės);
    3) N.catalogCountLine (T37): tikros prekės ir variantai padidėjo bent tiek, kiek papildyme yra baldų grupių ir jų spalvų; sumos sutampa su T37 skaičiavimu;
-   4) kortelės kaina = N.catalogQuote = sąmatos kaina (N.Core.itemQuote) kiekvienam naujam variantui; paieška randa „KIVIK“, „SKÅLSTA“, „Bindo“;
+   4) kortelės kaina = N.catalogQuote = sąmatos kaina (N.Core.itemQuote) kiekvienam naujam variantui; paieška randa „KIVIK“, „SKÅLSTA“, medžiagas „Bindo“, „Kronotex“;
    5) šablonų baldai nepasikeitė (naujų KAT-…-2xx ID šablonuose nėra).
    Paleidimas: node tests/katalogas-papildymas.js   (serveris listen(0)) */
 const { chromium } = require('playwright');
@@ -55,18 +55,19 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
     const S = N.catalogStats();
     const E = N.catalogEntries();
     const find = (q) => E.filter((e) => N.entryMatches(e, q)).length;
+    const findMat = (re) => Object.values(N.MAT).filter((m) => re.test(m.name || '')).length; // medžiagos – apdailos skydelio paieška pagal pavadinimą
     // šablonuose naujų ID nėra
     const used = new Set(); N.TEMPLATES.forEach((t) => { try { const p = N.normalize(t.build()); p.items.forEach((it) => used.add(it.cat)); Object.values(p.rooms || {}).forEach(() => 0); } catch (e) {} });
     const inTpl = Object.keys(items).filter((ref) => used.has(ref));
     const real = Object.values(items).length, varsN = Object.values(items).reduce((a, vs) => a + vs.length - 1, 0);
-    return { unm, nItems: Object.keys(items).length, nMats: mats.length, dimBad, priceBad, srcBad, matBad, S, line: N.catalogCountLine(), find: { KIVIK: find('KIVIK'), 'SKÅLSTA': find('SKÅLSTA'), Bindo: find('Bindo'), laminatas: find('Kronotex') }, inTpl, real, varsN };
+    return { unm, nItems: Object.keys(items).length, nMats: mats.length, dimBad, priceBad, srcBad, matBad, S, line: N.catalogCountLine(), find: { KIVIK: find('KIVIK'), 'SKÅLSTA': find('SKÅLSTA'), Bindo: findMat(/Bindo/), laminatas: findMat(/Kronotex/) }, inTpl, real, varsN };
   });
   chk(!r.unm.length && r.nItems >= 25 && r.nMats >= 20, `prijungta: ${r.nItems} baldų (N.ITEMS) ir ${r.nMats} medžiagų (N.MAT); neprijungtų ${r.unm.length}`, r.unm);
   chk(!r.dimBad.length, 'baldų matmenys = prekės eilutės (cm), 3D – parametrinis šablono modelis', r.dimBad.slice(0, 4));
   chk(!r.srcBad.length && !r.priceBad.length, 'kiekvienas variantas – tikra prekė (šaltinis ir data); kortelės kaina = sąmatos kaina (N.Core.itemQuote), PRICES m = eilutės kaina', { srcBad: r.srcBad.slice(0, 4), priceBad: r.priceBad.slice(0, 4) });
   chk(!r.matBad.length, `medžiagos: N.MAT ir kaina iš eilutės (${r.nMats})`, r.matBad.slice(0, 4));
   chk(r.S.products >= 99 + r.real && r.S.variants >= 87 + r.varsN && r.S.products + r.S.variants < 300, `T37 skaičiai: ${r.line} (papildymas: +${r.real} prekių, +${r.varsN} variantų)`, r.S);
-  chk(r.find.KIVIK >= 3 && r.find['SKÅLSTA'] >= 2 && r.find.Bindo >= 3 && r.find.laminatas >= 0, `paieška: KIVIK ${r.find.KIVIK}, SKÅLSTA ${r.find['SKÅLSTA']}, Bindo ${r.find.Bindo} įrašų`, r.find);
+  chk(r.find.KIVIK >= 3 && r.find['SKÅLSTA'] >= 2 && r.find.Bindo >= 3 && r.find.laminatas >= 2, `paieška: KIVIK ${r.find.KIVIK}, SKÅLSTA ${r.find['SKÅLSTA']} įrašų; medžiagos Bindo ${r.find.Bindo}, Kronotex ${r.find.laminatas}`, r.find);
   chk(!r.inTpl.length, 'šablonų baldai nepakeisti (naujų prekių šablonuose nėra)', r.inTpl);
   chk(!errs.length, 'be JS klaidų', errs.slice(0, 5));
   await b.close(); srv.close();
