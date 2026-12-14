@@ -244,3 +244,14 @@ Lygiagretūs srautai (kad agentai neliestų tų pačių failų):
   - F – GRK-11 kliento pasirinkimai, GRK-12 užsakymai tiekėjams, GRK-04 statybos eiliškumas;
   - E – GRK-16 pastabos ir klausimai (RFI).
 - Renderių specifikacija REN-01…04 – C1; stiliaus paketai STY-01…06 – D.
+
+### 05:05 – konteinerio perkrovimas
+- Konteineris buvo perkrautas: sustojo visi agentai, prarasti A, B, C1, C2, D, E (F pratęstas). Jų nebaigtas darbas įrašytas commit'e „Nebaigtas agentų darbas prieš konteinerio perkrovimą“.
+- Sukurti nauji agentai su bendru aprašu:
+  - A2 – ZIP, GRK-07, P2D-08, GRK-10, GRK-03;
+  - B2 – „Pataisyti visus“, GRK-13, GRK-14, GRK-06;
+  - C1b – REN-01…04, skenuotos tekstūros;
+  - D2 – šablonų laiptai ir baldai, STY;
+  - E2 – rozetės, apšvieta, UI tekstai, GRK-16;
+  - C2b – GRK-09, GRK-15.
+- Kandidatinės versijos cc394d5 patikra paleista iš naujo.
