@@ -56,7 +56,8 @@ const PA = Object.assign({}, PR, {
   'INZ-06': [1500, 1500], 'INZ-60': [2.5, 3], 'INZ-61': [3.5, 3], 'INZ-62': [3, 4], 'INZ-63': [6, 5], 'INZ-64': [350, 250], 'INZ-65': [25, 85],
   'INZ-66': [60, 60], 'INZ-67': [60, 50], 'INZ-68': [1950, 500], 'INZ-70': [2400, 400], 'INZ-71': [12, 8], 'INZ-72': [6, 6], 'INZ-73': [15, 10],
   'INZ-74': [450, 250], 'INZ-77': [250, 150], 'INZ-78': [60, 25], 'INZ-80': [5, 4], 'INZ-81': [12, 7], 'INZ-82': [220, 130], 'INZ-84': [16, 8],
-  'INZ-85': [1.3, 0.7], 'PAR-06': [12, 10], 'STD-20': [18, 14], 'STD-21': [14, 9], 'STD-22': [11, 8],
+  'INZ-85': [1.3, 0.7], 'PAR-06': [12, 10], 'APL-ZEM-01': [0, 24], // B8: tranšėjų kasimas (buvo PAM-04, ta pati kaina; prices.js „est“)
+  'STD-20': [18, 14], 'STD-21': [14, 9], 'STD-22': [11, 8],
 });
 /** Eilučių filtras (JS išraiška naršyklėje su l) aritmetiškai tikrinamoms eilutėms: inžinerija, šviestuvai (ELE), turėklai (LAI-04) + extra. */
 const arithF = (extra) => `(l.stage === 'mep' || (l.stage !== 'extras' && /^ELE-|^LAI-04$/.test(l.id))${extra ? ' || ' + extra : ''})`;

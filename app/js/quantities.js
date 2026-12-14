@@ -11,6 +11,7 @@
     'PAM-02': [['Betonas C25/30', 'm³', 0.13], ['Armatūra A500', 'kg', 11], ['EPS 150 šiltinimas', 'm³', 0.3], ['Skalda / smėlio pagrindas', 'm³', 0.35], ['Polietileno plėvelė 0,2 mm', 'm²', 1.15], ['Grindinio šildymo vamzdis 16 mm', 'm', 6.7]],
     'PAM-03': [['Betonas C25/30', 'm³', 0.28], ['Armatūra A500', 'kg', 22]],
     'PAM-04': [['Grunto kasimas ir išvežimas', 'm³', 1]],
+    'APL-ZEM-01': [['Grunto kasimas ir išvežimas', 'm³', 1]], // B8: reljefo žemės darbai, tranšėjos, aplinkos iškasa
     'PAM-05': [['Betonas C30/37', 'm³', 0.25], ['Armatūra A500', 'kg', 28], ['Klojiniai', 'm²', 2]],
     'PAM-06': [['Bituminė hidroizoliacija', 'm²', 1.15], ['XPS šiltinimas 15 cm', 'm²', 1.05], ['Drenažinė membrana', 'm²', 1.1]],
     'PAM-07': [['Betonas C30/37', 'm³', 0.2], ['Armatūra A500', 'kg', 16], ['Hidroizoliacija po plokšte', 'm²', 1.15]],
