@@ -123,27 +123,11 @@
   });
 
   /* ---------- Kortelės kaina = sąmatos kaina (ARCHITEKTURA-v2 E1: viena daikto kaina) ----------
-     N.catalogQuote(cat, opt) – daikto (su dydžiu / spalva / stalviršiu iš opt) kaina, tokia pati kaip sąmatoje.
-     TODO(S2, E1): kai app/js/core/takeoff-items.js apibrės N.Core.itemQuote(p, it), naudojamas tik jis; laikinas tempQuote
-     (estimate.js baldų šakos kopija: unitPrice × N.itemMult × kiekis + stalviršis) tada ištrinamas. */
-  const tempQuote = (it) => {
-    const c = F[it.cat];
-    if (!c || !c.price || c.stairs) return 0;
-    const dm = N.itemDims ? N.itemDims(it) : { w: it.w || c.w, d: it.d || c.d };
-    const q = c.perM ? dm.w / 100 : c.perM2 ? (dm.w * dm.d) / 1e4 : 1;
-    let t = N.unitPrice(c.price, N.itemMult ? N.itemMult(it) : c.mult || 1).t * +q.toFixed(2);
-    const tm = it.top && N.MAT && N.MAT[it.top];
-    if (tm && tm.price) t += N.unitPrice(tm.price, tm.mult || 1).t * +((c.model === 'kitchenL' ? dm.w + dm.d : dm.w) / 100).toFixed(2);
-    return t;
-  };
+     N.catalogQuote(cat, opt) – daikto (su dydžiu / spalva / stalviršiu iš opt) kaina: N.Core.itemQuote (core/takeoff-items.js) –
+     tos pačios eilutės kaip sąmatoje ir virtuvės planuotojuje (tests/viena-kaina.js). */
   N.catalogQuote = (cat, opt) => {
     const it = Object.assign({ id: '§quote', level: 0, x: 0, y: 0, rot: 0 }, opt || {}, { cat });
-    if (N.Core && typeof N.Core.itemQuote === 'function') {
-      const r = N.Core.itemQuote((N.App && N.App.p) || null, it);
-      const v = typeof r === 'number' ? r : r && (r.t != null ? r.t : r.total);
-      if (typeof v === 'number' && isFinite(v)) return v;
-    }
-    return tempQuote(it);
+    return N.Core.itemQuote((N.App && N.App.p) || null, it);
   };
 
   /** Įrašo pavadinimas: jei daikto pavadinime yra matmenys (pvz., „Dvigulė lova 160×200“) – jie pakeičiami dydžio pavadinimu. */
