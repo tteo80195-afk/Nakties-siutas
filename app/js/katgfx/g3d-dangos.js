@@ -142,7 +142,7 @@
     const base = new THREE.Mesh(new THREE.BoxGeometry(P.size, 0.001, P.size), new THREE.MeshStandardMaterial({ color: K.shade(P.hex, -0.55), roughness: 0.9 }));
     base.position.y = 0.0005; base.name = 'pagrindas';
     grp.add(base, mesh);
-    grp.userData = { pattern: P.pattern, count: planks.length, perM2: P.perM2, species: P.species, size: P.size, thickness: T };
+    grp.userData = { pattern: P.pattern, count: planks.length, area: Math.round(planks.reduce((a, p) => a + p.l * p.w, 0) * 1000) / 1000, rows: Math.ceil(P.size / (P.W / 1000)), perM2: P.perM2, species: P.species, size: P.size, thickness: T };
     return grp;
   };
 
