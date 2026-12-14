@@ -24,14 +24,14 @@
     if (o.kind === 'window') return ['L', o.style || 'single', o.frame || 'pvc', Math.round(o.w), Math.round(o.h), Math.round(o.sill || 0)].join('|');
     return ['D', o.type || 'int-flat', Math.round(o.w), Math.round(o.h), o.handle || 'lever'].join('|');
   }
-  /** Vieneto kaina – S5: ta pati funkcija kaip sąmatos „Langai ir durys“ eilutės (N.openingLines / N.openingCost, estimate.js). */
-  const unitPrice = (o) => (N.openingCost ? N.openingCost(o) : 0);
-  /** Uw (langams – N.Norms.U.winOf, ta pati funkcija kaip energijos skaičiavime ir šilumos nuostoliuose), Ud lauko durims; vidaus durims – nėra. */
+  /** Vieneto kaina – S5: ta pati funkcija kaip sąmatos „Langai ir durys“ eilutės (N.Core.openingCost, core/openings.js). */
+  const unitPrice = (o) => N.Core.openingCost(o);
+  /** Uw (langams – N.Core.winU, ta pati funkcija kaip energijos skaičiavime ir šilumos nuostoliuose), Ud lauko durims; vidaus durims – nėra. */
   function uOf(o) {
     const U = N.Norms && N.Norms.U;
     if (!U) return null;
     if (o.kind === 'window') {
-      return U.winOf(o); // S5: viena lango Uw formulė (norms.js U_WIN_OF)
+      return N.Core.winU(o); // S5: viena lango Uw formulė (core/openings.js)
     }
     return (N.DOOR_TYPES[o.type] || {}).ext ? U.door(o.type) : null;
   }

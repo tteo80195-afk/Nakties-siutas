@@ -1,6 +1,6 @@
 # „Pastatyk savo pirmą namą“ – vedlio patikra (CED-32)
 
-Sugeneruota: 2026-12-14 09:41 · `node tests/misija.js`
+Sugeneruota: 2026-12-14 09:52 · `node tests/misija.js`
 
 Vedlys (pirmo paleidimo gidas): 10 žingsnių paprasta kalba (sveiki → nuo ko pradėti → sklypas → sienos → kambariai → langai ir durys → stogas ir 3D → perspėjimai → kaina ir statyba → paketas statybininkui), be taškų ir lygių. 4–6 žingsniai laukia veiksmo (yra „Parodyk už mane“).
 Kiekvieno žingsnio atlikimas atpažįstamas iš projekto būsenos (tikrinama kas 0,6 s), reikiamas mygtukas paryškinamas pulsuojančiu rėmeliu. Galima praleisti, grįžti, užverti („×“ – tęsti vėliau);
@@ -8,7 +8,7 @@ būsena saugoma localStorage („nk-mission“). Pasiūlymas – pradžios ekran
 
 ## Automatinis naujoko perėjimas
 
-Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **109.1 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
+Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **115.3 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
 Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | # | Veiksmas | Spaudžiama | Tuo metu paryškinta |
@@ -24,7 +24,7 @@ Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 | 9 | „Parodyk už mane“ (langas) | `#mission [data-ms="demo"]` | tool window |
 | 10 | „Toliau“ (langas įdėtas) | `#mission [data-ms="ok"]:not([disabled])` | tool window |
 | 11 | Keturšlaitis stogas | `#pb [data-roof="hip"]` | rt |
-| 12 | „Toliau“ (perspėjimai) | `#mission [data-ms="ok"]` | nlist |
+| 12 | „Toliau“ (perspėjimai) | `#mission [data-ms="ok"]` | #pb |
 | 13 | „Toliau“ (kaina ir statyba) | `#mission [data-ms="ok"]` | tab build |
 | 14 | „Atsisiųsti PDF“ | `#menu [data-m="pdf"]` | menu pdf |
 | 15 | „Pristatymas klientui“ | `#pdf-kind [data-k="client"]` | #mbtn |
@@ -32,16 +32,16 @@ Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | Etapas | Laikas nuo pradžios, s | Veiksmų | Dabartinis žingsnis (0–10) |
 |---|---|---|---|
-| pradėta | 1.4 | 1 | 0 |
-| 2 pasirinktas šablonas | 4.5 | 3 | 2 |
-| 3 sklypas | 6.2 | 4 | 3 |
-| 4 sienos | 9.4 | 6 | 4 |
-| 5 kambariai | 11.2 | 8 | 5 |
-| 6 langai ir durys | 14.4 | 10 | 6 |
-| 7 stogas | 15.8 | 11 | 7 |
-| 8 perspėjimai | 16.7 | 12 | 8 |
-| 9 kaina | 17.5 | 13 | 9 |
-| 10 PDF | 109.0 | 16 | 10 |
+| pradėta | 3.8 | 1 | 0 |
+| 2 pasirinktas šablonas | 7.4 | 3 | 2 |
+| 3 sklypas | 8.8 | 4 | 3 |
+| 4 sienos | 12.8 | 6 | 4 |
+| 5 kambariai | 15.6 | 8 | 5 |
+| 6 langai ir durys | 19.8 | 10 | 6 |
+| 7 stogas | 21.2 | 11 | 7 |
+| 8 perspėjimai | 22.7 | 12 | 8 |
+| 9 kaina | 23.5 | 13 | 9 |
+| 10 PDF | 115.1 | 16 | 10 |
 
 Paskutinė kortelė: „Pirmo paleidimo gidas / × / Jūsų pirmasis namas paruoštas! / Per 1 min. susikūrėte namą, pamatėte jo kainą ir sužinojote, kaip atsisiųsti paketą statybininkui. Viską galite keisti toliau – kaina ir brėžiniai atsinaujins patys. / Baigti“
 
@@ -77,4 +77,18 @@ Ekrano nuotraukos: misija-t8-pradzia.png, misija-t8-site.png, misija-t8-walls.pn
 - Žmonių bandymas (5 naujokai) – laukia; įrašyta „Ryte savininkui“. Automatinis perėjimas parodo tik, kad kelias veikia ir kiek veiksmų minimaliai reikia, ne ar tekstai suprantami.
 - Naujokas, kuris piešia kambarius pats (be šablono), atliks daugiau veiksmų: 3 kambariai, 2 durys, 3 langai ≈ 10–14 papildomų veiksmų.
 
-**Rezultatas: vedlys baigtas, klaidų 0.**
+**KLAIDŲ: 3**
+
+PAGEERR: Cannot read properties of undefined (reading 'classOf')
+PAGEERR: Cannot read properties of undefined (reading 'classOf')
+ERR pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:45193/js/tarpatramis.js:73:7)
+    at http://localhost:45193/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:45193/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:45193/js/drawings.js:2875:12)
+    at cutPolys (http://localhost:45193/js/persp-section.js:19:30)
+    at PS.render (http://localhost:45193/js/persp-section.js:128:19)
+    at renders (http://localhost:45193/js/pdf-client.js:90:45)
+    at async N.exportClientPDF (http://localhost:45193/js/pdf-client.js:217:15)
+    at async N.exportPDF (http://localhost:45193/js/mission.js:355:53)

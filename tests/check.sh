@@ -66,5 +66,8 @@ echo "--- GRK-06 kainos neapibrėžtumas (agentas B2)"; OUT=$OUT/b2 timeout 400 
 echo "--- T33 viena kaina (bazinė + priedai), € dokumentuose, T41 trukmės apvalinimas (agentas S2)"; timeout 900 node $R/tests/t33-viena-kaina.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- S5 vienas šaltinis: angų kaina ir Uw, pakuotės, stogo mediena, ŠPP grindinis (agentas S5)"; timeout 400 node $R/tests/s5-vienas-saltinis.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- T34 perdangos tarpatramis: įspėjimas, pasiūlymai (siena, sija, kolona), šablonai, generatorius (agentas S1)"; OUT=$OUT/s1/t34 timeout 900 node $R/tests/t34-tarpatramis.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- T32 statybinis plotas vienas visur, kiekių pagrindai, patalpų plotai (agentas S3)"; timeout 900 node $R/tests/t32-plotai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- V2-E2 vienas plotas: core/areas.js vieneto testas, 29 šablonai (agentas S3)"; timeout 300 node $R/tests/e2-plotai-vienetas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- T38 baldų eilutė ir normų suvestinė, T40 pertvara už namo, T39 generatorius be tuščio projekto (agentas S3)"; mkdir -p $OUT/s3; OUT=$OUT/s3 timeout 600 node $R/tests/t38-40.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- auksiniai vaizdai (V2-E0)"; timeout 900 node "$R/tests/golden.js" --check 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 exit $bad

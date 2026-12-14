@@ -2002,7 +2002,7 @@
           if (!(x.ext || e.ext)) return;
           const a = (o.w * o.h) / 1e4;
           area.wall -= a;
-          if (o.kind === 'window') { const u = T.winOf ? T.winOf(o) : 0.9; /* S5: viena Uw formulė (norms.js) */ area.win += a; parts.win += a * u * dT; }
+          if (o.kind === 'window') { const u = N.Core.winU(o); /* S5: viena Uw formulė (core/openings.js) */ area.win += a; parts.win += a * u * dT; }
           else { const u = T.door ? T.door(o.type) : 1.0; area.door += a; parts.door += a * u * dT; }
         });
         area.wall = Math.max(0, area.wall);

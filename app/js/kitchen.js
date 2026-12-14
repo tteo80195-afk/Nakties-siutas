@@ -1184,5 +1184,5 @@
     });
   }
 
-  N.Kitchen = { MODS, missing: MISSING, eligible, context, innerEdges, plan, apply, generate, remove, checks, fixPassage, symOf, topCat, SHAPES, FILL, BW };
+  N.Kitchen = { MODS, missing: MISSING, eligible, context, innerEdges, plan, apply, generate, remove, checks, fixPassage, symOf, topCat, SHAPES, FILL, BW, summary }; // summary – viena kaina (tests/viena-kaina.js)
 })();

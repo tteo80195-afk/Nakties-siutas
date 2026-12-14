@@ -47,7 +47,7 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
       A.setStep('cost'); A.normsOpen = false; A.renderPanel();
       const S = N.Price.summary(A.p), e = N.estimate(A.p), M = A.simModel(A.simStartDate());
       const pb = document.querySelector('#pb'), pr = pb.querySelector('.price1');
-      const cost = { big: pb.querySelector('.big b').textContent, eq: (pr && pr.querySelector('.pr-eq') || {}).textContent, rows: pr ? [...pr.querySelectorAll('.pr-l > div')].map((d) => [d.className, d.querySelector('span').textContent, d.querySelector('b').textContent]) : [], range: (pr && pr.querySelector('.pr-r') || {}).textContent || '', dur: (pb.querySelector('.kpi-dur') || {}).textContent || '', txt: pb.innerText, eqText: N.Price.eqText(S) };
+      const cost = { big: pb.querySelector('.big b').textContent, eq: (pr && pr.querySelector('.pr-eq') || {}).textContent, rows: pr ? [...pr.querySelectorAll('.pr-l > div')].map((d) => [d.className, d.querySelector('span').textContent, d.querySelector('b').textContent]) : [], range: (pr && pr.querySelector('.pr-r') || {}).textContent || '', bars: [...pb.querySelectorAll('.bar em')].map((x) => x.textContent), dur: (pb.querySelector('.kpi-dur') || {}).textContent || '', txt: pb.innerText, eqText: N.Price.eqText(S) };
       A.setStep('build'); A.renderPanel();
       const bb = document.querySelector('#pb'), bp = bb.querySelector('.price1');
       const build = { kpi: (bb.querySelector('.kpi .hi b') || {}).textContent, p50: (bb.querySelectorAll('.simmc em')[0] || {}).textContent, p90: (bb.querySelectorAll('.simmc em')[1] || {}).textContent, eq: (bp && bp.querySelector('.pr-eq') || {}).textContent, total: bp && +bp.dataset.total, wallet: [...bb.querySelectorAll('.kpi > div')].map((d) => d.textContent).find((x) => /tereri/.test(x)) || '', dur: (bb.querySelector('.kpi-dur') || {}).textContent || '', txt: bb.innerText };
@@ -72,6 +72,9 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
     const topTxt = flat(norm(C.txt.split('Patikrintos kainos')[0]));
     const topSums = sums(topTxt), topOther = topSums.filter((v) => !allowed.has(v));
     chk(!topOther.length && topSums.length >= 6, `${id}: sąmatos viršuje visos € sumos – iš N.Price (ir medžiagos / darbai – bazinės kainos dalys), ${topSums.length} sumų`, topOther);
+    // apvalinama tik rodant: Σ rodomų etapų sumų ir rodoma bazinė kaina skiriasi ne daugiau kaip eilučių skaičius × 0,5 €
+    const barSum = C.bars.reduce((a, x) => a + rowNum(x), 0);
+    chk(C.bars.length > 3 && Math.abs(barSum - S.base) <= C.bars.length * 0.5, `${id}: Σ rodomų etapų (${C.bars.length}) ${barSum} vs bazinė ${S.base} – skirtumas ${Math.abs(barSum - S.base)} € ≤ ${C.bars.length} × 0,5 €`);
     const wl = norm(C.txt).replace(/Jūsų tererių: [\d ]+ T/, '');
     chk(!BAD_T.test(wl) && /Jūsų tererių: [\d ]+ T/.test(norm(C.txt)), `${id}: sąmatos skydelis – be „ T“ valiutos (piniginė – T)`, (wl.match(BAD_T) || [])[0]);
     // „Statybos“ skydelis

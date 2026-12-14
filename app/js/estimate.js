@@ -72,39 +72,7 @@
   };
   N.GROUP_NAMES = GROUP_NAMES;
 
-  /** S5: vienas angos (lango / durų) kainos šaltinis – sąmata (N.estimate) ir angų žiniaraštis (opening-sched.js) naudoja tas pačias eilutes.
-      Grąžina [{stage, id, qty, mult, add, name, unit, f}] (f – kiekio pagrindimo tekstas, GRK-13). Langas: KAT gaminys (vnt) arba m² pagal
-      stilių / rėmą + montavimas LAN-06 (m²) + palangės LAN-07 / LAN-08 (m, kai palangė > 0); durys: 1 vnt. × daugiklis + rankenos priedas. */
-  N.openingLines = (o) => {
-    const nf = (v) => N.fmtN(v, 2);
-    if (o.kind === 'window') {
-      const st = N.WIN_STYLES[o.style] || N.WIN_STYLES.single;
-      const fr = N.WIN_FRAMES[o.frame] || N.WIN_FRAMES.pvc;
-      const a = (o.w * o.h) / 1e4, a2 = +a.toFixed(2);
-      const kw = N.katWindow && N.katWindow(o); // tikslus kainų katalogo (KAT) langas – vieneto kaina
-      const aF = `lango anga ${nf(o.w / 100)} × ${nf(o.h / 100)} m = ${nf(a)} m²`;
-      const out = [kw
-        ? { stage: 'openings', id: kw.id, qty: 1, name: kw.name, unit: 'vnt', f: `1 langas ${o.w}×${o.h} (katalogo gaminys)` }
-        : { stage: 'openings', id: st.price || fr.price, qty: a2, name: `${fr.name} langas, ${st.name.toLowerCase()} ${o.w}×${o.h}`, f: aF }];
-      out.push({ stage: 'openings', id: 'LAN-06', qty: a2, f: aF });
-      if (o.sill > 0) {
-        const sF = `palangės ilgis = lango plotis ${nf(o.w / 100)} m`;
-        out.push({ stage: 'interior', id: 'LAN-07', qty: o.w / 100, f: sF }, { stage: 'facade', id: 'LAN-08', qty: o.w / 100, f: sF });
-      }
-      return out;
-    }
-    const dt = N.DOOR_TYPES[o.type] || N.DOOR_TYPES['int-flat'];
-    if (!dt.price) return [];
-    const hd = (N.HANDLES[o.handle] || N.HANDLES.lever).add || 0;
-    return [{ stage: dt.ext ? 'openings' : 'interior', id: dt.price, qty: 1, mult: dt.mult || 1, add: hd, name: dt.name + ` ${o.w}×${o.h}`, f: `1 vnt. ${o.w}×${o.h} cm` }];
-  };
-  /** Angos kaina (€) – ta pati formulė kaip sąmatos eilutės (m + d) × daugiklis × kiekis + priedas × kiekis. */
-  N.openingCost = (o) => N.openingLines(o).reduce((s, x) => {
-    const pr = N.PRICES[x.id];
-    if (!pr || !(x.qty > 0)) return s;
-    const mult = x.mult == null ? 1 : x.mult;
-    return s + (pr.m + pr.d) * mult * x.qty + (x.add || 0) * x.qty;
-  }, 0);
+  // S5: angos eilutės ir kaina – core/openings.js (N.Core.openingLines / openingCost; senieji vardai N.openingLines / N.openingCost)
 
   N.estimate = (p) => {
     const lines = [];
@@ -364,10 +332,10 @@
 
     /* Langai ir durys */
     allLevels.forEach((i) => {
-      // S5: eilutės – N.openingLines (tas pats šaltinis kaip angų žiniaraštis, opening-sched.js)
+      // S5: eilutės – N.Core.openingLines (core/openings.js; tas pats šaltinis kaip angų žiniaraštis, opening-sched.js)
       geo[i].openings.forEach(({ o }) => {
         const oEl = [{ k: 'opening', id: o.id }];
-        N.openingLines(o).forEach((x) => add(x.stage, x.id, x.qty, { mult: x.mult, add: x.add, name: x.name, unit: x.unit, level: i, b: B(x.f, oEl) }));
+        N.Core.openingLines(o).forEach((x) => add(x.stage, x.id, x.qty, { mult: x.mult, add: x.add, name: x.name, unit: x.unit, level: i, b: B(x.f, oEl) }));
       });
     });
 

@@ -1,8 +1,8 @@
 # T26: pamatai tik po laikančiomis sienomis
 
-Sugeneruota: 2026-12-14 09:41 · `node tests/pamatai-laikancios.js` · visi 30 šablonai su juostiniais pamatais (PAM-01).
+Sugeneruota: 2026-12-14 09:52 · `node tests/pamatai-laikancios.js` · visi 30 šablonai su juostiniais pamatais (PAM-01).
 
-**Rezultatas: 30/30, konsolės klaidų 0.**
+**Rezultatas: 30/30, konsolės klaidų 58.**
 
 Taisyklė (`N.isBearingWall`, model.js): pamatas – po išorine siena, po siena, pažymėta laikančia (`bearing: true` arba `kind: 'bearing'`), ir po vidine siena, ne plonesne kaip 15 cm (mūrinė). Lengvos pertvaros (< 15 cm, numatytoji 12 cm) stovi ant grindų plokštės. Taikoma pamatų planui, pjūviams, DXF (tie patys brėžinio primityvai), sąmatai (PAM-01 / PAM-03 kiekis) ir medžiagų žiniaraščiui. 3D pamatų po vidinėmis sienomis nebraižo (tik cokolis po išorinėmis) – keisti nereikėjo.
 
@@ -41,4 +41,527 @@ Medžiagos: pamatų gilinimo iki įšalo / pakopų priedas (antra PAM-01 eilutė
 | pusantro-160 | 60 | 0 | 36.8 | 60 | 0 / 0 iš 3 | 60 | 153 | 296.4 | 153 |
 | seimos-100 + laikanti 20 cm | 49.2 | 7.6 | 55.7 | 56.8 | 0 / 0 iš 3 | 56.8 | 142 | 265.5 | 142 |
 
+## Konsolės klaidos
 
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+- pjūvio papildinys TypeError: S.allBeams is not a function
+    at sectHook (http://localhost:42997/js/tarpatramis.js:73:7)
+    at http://localhost:42997/js/drawings.js:2694:62
+    at Array.forEach (<anonymous>)
+    at build (http://localhost:42997/js/drawings.js:2694:39)
+    at DR.primsFor (http://localhost:42997/js/drawings.js:2875:12)
+    at eval (eval at evaluate (:311:30), <anonymous>:33:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)

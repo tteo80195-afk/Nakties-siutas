@@ -727,7 +727,7 @@
   /* ---------- 3. Energinis naudingumas (supaprastintai pagal STR 2.01.02:2016) ---------- */
   // Šilumos perdavimo koeficientai U, W/(m²·K)
   const U_WALL = { 'SIE-01': 0.125, 'SIE-02': 0.105, 'SIE-03': 0.15, 'SIE-04': 0.09 };
-  const U_WIN = { pvc: 0.9, pvcl: 0.9, pvcAnt: 0.9, pvc2: 1.2, pvcA: 0.75, woodal: 0.8, alu: 1.0, wood: 0.9 };
+  const U_WIN = N.Core.U_WIN; // S5: rėmų Uw lentelė – core/openings.js
   const U_DOOR = (t) => {
     const dt = N.DOOR_TYPES[t] || {};
     if (t === 'ext-steel') return 1.2;
@@ -735,9 +735,7 @@
     if (dt.style === 'double') return 1.1;
     return 1.0;
   };
-  /** S5: lango Uw, W/(m²·K) – vienas šaltinis energiniam naudingumui, šilumos nuostoliams (engineering.js) ir angų žiniaraščiui (opening-sched.js):
-      rėmo U + 0,05 trigubo stiklo stiliui (LAN-05) − 0,05 neatidaromam langui. */
-  const U_WIN_OF = (o) => { const st = N.WIN_STYLES[o.style] || {}; return (U_WIN[o.frame] || 0.9) + (st.price === 'LAN-05' ? 0.05 : 0) - (st.opens === 0 ? 0.05 : 0); };
+  const U_WIN_OF = N.Core.winU; // S5: lango Uw – viena funkcija (core/openings.js): energija, šilumos nuostoliai, angų žiniaraštis
   const U_FLOOR = { 'PAM-01': 0.15, 'PAM-02': 0.1, 'PAM-03': 0.17 };
   // šildomo rūsio sienos ir grindys: U = U(A++) gruntui (STR 2.01.02:2016 6 lentelė, 0,12; anksčiau 0,20 / 0,25) – šiltinimas įskaičiuotas rūsio sprendinio kainoje
   const U_BASE = 0.12;

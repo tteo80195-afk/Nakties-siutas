@@ -105,10 +105,11 @@ const BANNED = /bendras plotas|plotas su sienomis|su sienomis ~/i;
       const lines = e.lines.map((l) => ({ id: l.id, qty: l.qty, f: (l.b && l.b.f) || '' }));
       const rooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3).map((r) => ({ id: r.id, li: r.level, name: r.name, a: N.Norms.roomArea(p, r), floor: N.roomNetArea(p, r) }));
       A.setStep('plan');
-      const list = [], kpi = [], sheets = [];
+      const list = [], kpi = [], sheets = [], axisKpi = [];
       for (const l of ar.levels) {
         A.setLevel(l.li); A.sel = null;
         const h = A.panelLevel();
+        const ax = /plotas pagal sienų ašis ([\d  ]+(?:,\d+)?) m²/.exec(h); axisKpi.push({ li: l.li, v: ax ? +ax[1].replace(/[  ]/g, '').replace(',', '.') : null, want: l.axis });
         for (const m of h.matchAll(/data-selroom="([^"]+)"><b[^>]*>[^<]*<\/b><span>([\d,]+) m²<\/span>/g)) list.push({ id: m[1], v: +m[2].replace(',', '.') });
         let svg = N.Drawings.sheetSVG(p, 'plan', l.li); svg = typeof svg === 'string' ? svg : (svg && (svg.svg || svg.outerHTML)) || '';
         const vals = [...svg.matchAll(/>(\d+,\d{2}) m²</g)].map((m) => +m[1].replace(',', '.'));
@@ -123,7 +124,7 @@ const BANNED = /bendras plotas|plotas su sienomis|su sienomis ~/i;
       }
       A.sel = null;
       const ifc = [...N.IFC.build(p).text.matchAll(/IFCQUANTITYAREA\('NetFloorArea',\$,\$,([\d.]+),\$\)/g)].map((m) => +m[1]);
-      return { lines, rooms, list, kpi, sheets, ifc, fp: ar.footprint, bend: ar.bend, gross: ar.gross };
+      return { lines, rooms, list, kpi, sheets, ifc, axisKpi, fp: ar.footprint, bend: ar.bend, gross: ar.gross };
     }, id);
     // 1) kiekių pagrindai
     R.lines.forEach((l) => {
@@ -134,6 +135,7 @@ const BANNED = /bendras plotas|plotas su sienomis|su sienomis ~/i;
       }
       if (['PAR-04', 'PAM-02', 'ELE-01', 'INZ-01', 'APL-05', 'SIL-06'].includes(l.id)) { Q.axis++; if (!/iki sienų ašių/.test(l.f)) Q.bad.push(`${id} ${l.id}: pagrindas be „iki sienų ašių“: ${l.f.slice(0, 80)}`); }
     });
+    R.axisKpi.forEach((x) => { Q.axisKpi = (Q.axisKpi || 0) + 1; if (x.v == null || Math.abs(x.v - x.want) > 0.051) Q.bad.push(`${id} ${x.li} a.: „plotas pagal sienų ašis“ ${x.v} ≠ N.Core.areas ${x.want.toFixed(2)}`); });
     // 2) patalpų plotai
     const byId = new Map(R.rooms.map((r) => [r.id, r]));
     const near = (a, b, d) => a != null && Math.abs(a - b) < d;
@@ -160,7 +162,7 @@ const BANNED = /bendras plotas|plotas su sienomis|su sienomis ~/i;
       else if (r.floor - r.a > 0.05 && !/žemiau 1,6 m/.test(l.f)) Q.bad.push(`${id} GRI-01 ${r.name}: be paaiškinimo apie dalį žemiau 1,6 m`);
     });
   }
-  chk(!Q.bad.length && Q.axis > 0 && Q.attic > 0 && Q.floorKpi === Q.attic, `kiekių pagrindai (${Q.axis} „iki sienų ašių“, ${Q.bases} su N.Norms plotu) ir patalpų plotai: ${Q.rooms} patalpų (${Q.attic} mansardoje su dalimi < 1,6 m) – aukšto sąrašas, patalpos skydelis (grindų plotas atskirai ${Q.floorKpi}), brėžinio eksplikacija ${Q.sheet}, IFC ${Q.ifc} = N.Norms.roomArea; GRI-01 ${Q.gri} – grindų plotas su užrašu`, Q.bad.slice(0, 5).join(' || '));
+  chk(!Q.bad.length && Q.axisKpi > 0 && Q.axis > 0 && Q.attic > 0 && Q.floorKpi === Q.attic, `aukšto skydelyje „plotas pagal sienų ašis“ (${Q.axisKpi} a.) = N.Core.areas axis; kiekių pagrindai (${Q.axis} „iki sienų ašių“, ${Q.bases} su N.Norms plotu) ir patalpų plotai: ${Q.rooms} patalpų (${Q.attic} mansardoje su dalimi < 1,6 m) – aukšto sąrašas, patalpos skydelis (grindų plotas atskirai ${Q.floorKpi}), brėžinio eksplikacija ${Q.sheet}, IFC ${Q.ifc} = N.Norms.roomArea; GRI-01 ${Q.gri} – grindų plotas su užrašu`, Q.bad.slice(0, 5).join(' || '));
   // vartotojui – be kūrėjų žymų
   const ui = await pg.evaluate(() => { const A = N.App; A.newFromTemplate('seimos-100'); return N.Norms.ui.panel(A) + A.panelCost(); });
   chk(!/TODO/.test(ui) && /prielaida – tikslinama/.test(ui), 'vartotojui rodoma „prielaida – tikslinama“, ne TODO');
