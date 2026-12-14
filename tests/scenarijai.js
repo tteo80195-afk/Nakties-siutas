@@ -58,7 +58,8 @@ function helpers(pg, S) {
     let A = await scr(w); const c = await cover(null, A);
     if (c && !c.miss) {
       rec(label, c);
-      if (/#mini/.test(c.by)) { await pg.mouse.click(A[0] + 400, A[1] + 300 > 860 ? A[1] - 300 : A[1] + 300); note('Spusteli tuščią vietą, kad dingtų pasirinkto elemento juosta'); await pause(300); }
+      if (/#mini/.test(c.by)) { const F = await pg.evaluate(() => { const A = N.App, r = A.plan.svg.getBoundingClientRect(), I = A.insets; return [r.left + I.l + 30, r.top + I.t + 60]; }); await pg.mouse.click(F[0], F[1]); note('Spusteli tuščią plano vietą, kad dingtų pasirinkto elemento juosta'); await pause(300); }
+      if (process.env.SCN_DEBUG) await pg.screenshot({ path: path.join(IMG, 'dbg-' + S.actions + '.png') });
       const c2 = await cover(null, A);
       if (c2 && !c2.miss) { await panTo(w); A = await scr(w); }
     }
@@ -77,7 +78,15 @@ function helpers(pg, S) {
     }
     return null;
   }, sel);
-  const clickRoom = async (sel, label) => { const xy = await roomSpot(sel); if (!xy) throw new Error('nerasta laisvos vietos kambaryje: ' + JSON.stringify(sel)); await pg.mouse.click(xy[0], xy[1]); note(label); await pause(500); };
+  const clickRoom = async (sel, label) => {
+    for (let k = 0; k < 2; k++) {
+      const xy = await roomSpot(sel); if (!xy) throw new Error('nerasta laisvos vietos kambaryje: ' + JSON.stringify(sel));
+      await pg.mouse.click(xy[0], xy[1]); note(k ? label + ' (dar kartą)' : label); await pause(500);
+      const ok = await pg.evaluate((sel) => { const A = N.App, s = A.sel, r = s && s.kind === 'room' && A.p.rooms.find((q) => q.id === s.id); return !!r && (sel.id ? r.id === sel.id : sel.type ? r.type === sel.type : true); }, sel);
+      if (ok) return;
+    }
+    throw new Error('nepavyko pažymėti kambario: ' + JSON.stringify(sel));
+  };
   // planas turi tilpti matomoje dalyje: naujokas spaudžia „Nutolinti“, kol telpa
   const fitView = async (bb) => {
     for (let k = 0; k < 6; k++) {
@@ -99,7 +108,7 @@ const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y1]];
 const HOUSE = [R(0, 0, 700, 550), R(700, 0, 1160, 400), R(700, 400, 1160, 550), R(0, 550, 400, 960), R(400, 550, 780, 960), R(780, 550, 1160, 740), R(780, 740, 1160, 960)];
 const GARAGE = R(1160, 0, 1740, 350);
 const WINDOWS = [[350, 0], [930, 0], [0, 755], [590, 960]]; // svetainė, 3 miegamieji – išorinių sienų viduriai
-const ENTRANCE = [1160, 475]; // koridoriaus išorinė siena
+const ENTRANCE = [970, 960]; // prieškambario išorinė siena
 
 /** Naujoko kelias per gidą iki tuščio lapo; grąžina, kai gidas – sienų žingsnyje (kambario įrankis parinktas). */
 async function guideToBlank(pg, h) {
@@ -116,6 +125,7 @@ async function drawHouse(pg, h, withGuide) {
   await h.fitView([-100, -100, 1840, 1060]);
   for (const [k, [a, b]] of HOUSE.entries()) await h.drag(a, b, `Nubrėžia kambarį ${k + 1} (${(b[0] - a[0]) / 100}×${(b[1] - a[1]) / 100} m)`);
   await h.drag(GARAGE[0], GARAGE[1], 'Nubrėžia garažą 5,8×3,5 m prie namo');
+  if (process.env.SCN_DEBUG) console.log('   kambariai', await pg.evaluate(() => N.App.p.rooms.map((r) => r.type + ' ' + JSON.stringify(N.G.bbox(r.pts))).join(' | ')));
   if (withGuide) {
     await h.click('#mission [data-ms="ok"]:not([disabled])', 'Gidas: „Toliau“ (sienos nubrėžtos)', { wait: 800 });
     await pg.waitForFunction(() => N.Mission.state().i === 4, null, { timeout: 10000 });
@@ -125,6 +135,8 @@ async function drawHouse(pg, h, withGuide) {
   const gid = await pg.evaluate(() => { const r = N.App.p.rooms.find((q) => N.G.bbox(q.pts).x0 >= 1159); return r && r.id; });
   await h.clickRoom({ id: gid }, 'Spusteli garažą');
   await h.click('#pb [data-settype="garage"]', 'Tipas „Garažas“');
+  const hid = await pg.evaluate(() => { const r = N.App.p.rooms.find((q) => { const b = N.G.bbox(q.pts); return b.x0 >= 779 && b.y0 >= 739 && b.x1 <= 1161; }); return r && r.type !== 'hall' ? r.id : null; });
+  if (hid) { await h.clickRoom({ id: hid }, 'Spusteli mažą kambarį prie įėjimo'); await h.click('#pb [data-settype="hall"]', 'Tipas „Prieškambaris“'); }
   if (withGuide) {
     await h.click('#mission [data-ms="ok"]:not([disabled])', 'Gidas: „Toliau“ (kambariai)', { wait: 900 });
     await pg.waitForFunction(() => N.Mission.state().i === 5 && N.App.plan.tool === 'window', null, { timeout: 10000 });

@@ -50,9 +50,9 @@ Visi skaičiai išmatuoti prieš 512 spp etaloną; paryškinta – su filtru.
 | Eksterjeras, diena | 32 | 27,92 dB / 0,552 | **32,54 dB / 0,888** |
 | Eksterjeras, diena | 64 | 30,75 dB / 0,682 | **33,52 dB / 0,901** |
 | Eksterjeras, diena | 128 | 33,33 dB / 0,786 | **33,97 dB / 0,909** |
-| Eksterjeras, naktis | 32 | 17,06 dB / 0,138 | **26,12 dB / 0,476** |
-| Eksterjeras, naktis | 64 | 19,69 dB / 0,203 | **26,48 dB / 0,494** |
-| Eksterjeras, naktis | 128 | 22,22 dB / 0,280 | **27,35 dB / 0,520** |
+| Eksterjeras, naktis | 32 | 23,35 dB / 0,364 | **30,24 dB / 0,786** |
+| Eksterjeras, naktis | 64 | 25,99 dB / 0,486 | **30,96 dB / 0,799** |
+| Eksterjeras, naktis | 128 | 28,37 dB / 0,599 | **31,58 dB / 0,809** |
 | Interjeras, diena | 32 | 21,49 dB / 0,238 | **30,11 dB / 0,694** |
 | Interjeras, diena | 64 | 24,03 dB / 0,332 | **31,03 dB / 0,720** |
 | Interjeras, diena | 128 | 26,47 dB / 0,443 | **31,56 dB / 0,735** |
@@ -76,10 +76,13 @@ Tai **įvertis, ne matavimas**: jis daro prielaidą, kad triukšmas nepriklausom
 | Scena | etalono triukšmo riba | 32 + filtras | 64 + filtras | 128 + filtras |
 |---|---|---|---|---|
 | Eksterjeras, diena | 40,2 dB | ≈ 33,4 dB | ≈ 34,6 dB | ≈ 35,2 dB |
-| Eksterjeras, naktis | 29,4 dB | ≈ 28,8 dB | ≈ 29,5 dB | ≈ 31,5 dB |
+| Eksterjeras, naktis | 35,8 dB | ≈ 31,7 dB | ≈ 32,7 dB | ≈ 33,7 dB |
 | Interjeras, diena | 33,9 dB | ≈ 32,4 dB | ≈ 34,1 dB | ≈ 35,3 dB |
 
-**Tikslas „filtruotas 64 spp ≥ 32 dB PSNR“:** eksterjere dieną **pasiektas** (33,52 dB prieš 512 spp etaloną; 33,98 dB prieš 1024 spp). Interjere 31,03 dB prieš 512 spp etaloną, o įvertinus etalono triukšmą ≈ 34,1 dB. Naktį **nepasiektas**: 26,5 dB, įvertis ≈ 29,5 dB. Nakties 512 spp etalonas per triukšmingas (jo paties riba 29,4 dB), kad parodytų daugiau. Tam reikėtų 2048+ spp etalono (≈ 1,5 val. šiame kompiuteryje) arba GPU.
+**Tikslas „filtruotas 64 spp ≥ 32 dB PSNR“:**
+- eksterjere dieną **pasiektas**: 33,52 dB prieš 512 spp etaloną, 33,98 dB prieš 1024 spp;
+- interjere 31,03 dB prieš 512 spp etaloną, o įvertinus etalono triukšmą ≈ 34,1 dB;
+- naktį 30,96 dB, o įvertinus etalono triukšmą ≈ 32,7 dB. Nakties tikslas „≥ 29 dB“ pasiektas, kai mėnulis tapo tikru šviestuvu (žr. žemiau); anksčiau buvo 26,5 dB.
 
 Iškarpos (×2, iš kairės: 32 spp, 64 spp, 32 spp + filtras, 64 spp + filtras, etalonas 512 spp):
 
@@ -91,9 +94,16 @@ Visi kadrai (64 spp be filtro | 64 spp su filtru | etalonas):
 
 ### Pastabos
 
-- **Interjeras su 16–32 spp.** Sienose nebėra vertikalių ruožų: ankstesnis gylio svoris įstrižoje sienoje leido lieti tik vertikaliai, dabar 1/gylis numatomas pagal plokštumą. Žemo dažnio dėmės smarkiai sumažėjo, nes vaikščiojimo režime filtras daro 7 žingsnius, iki 64 px. Su 16 spp dar matomos labai silpnos dėmės, su 32 spp – vos. Todėl **interjeras pagal nutylėjimą kaupia bent 32 mėginius** (`minSamples: 32` nuotraukos lange; laikas gali viršyti biudžetą, bet ne daugiau kaip 3 kartus, o „Baigti dabar“ veikia visada). 16 spp interjere: ≈ 29,7 dB / 0,71 su filtru (nefiltruotas – 18–19 dB; matuota su įjungtu šaltinio parinkimu pagal galią, kuris filtruoto rezultato beveik nekeičia).
+- **Interjeras su 16–32 spp.** Sienose nebėra vertikalių ruožų: ankstesnis gylio svoris įstrižoje sienoje leido lieti tik vertikaliai, dabar 1/gylis numatomas pagal plokštumą. Žemo dažnio dėmės smarkiai sumažėjo, nes vaikščiojimo režime filtras daro 7 žingsnius, iki 64 px. Su 16 spp dar matomos labai silpnos dėmės, su 32 spp – vos. Todėl **interjeras pagal nutylėjimą kaupia bent 32 mėginius** (`minSamples: 32` nuotraukos lange; laikas gali viršyti biudžetą, bet ne daugiau kaip 3 kartus, o „Baigti dabar“ veikia visada). 16 spp interjere: ≈ 29,6 dB / 0,708 su filtru (nefiltruotas – 18–19 dB).
+  - Kad su < 24 spp neliktų dėmių, interjere šviesumo riba kiekvienu filtro žingsniu didinama 1,25 karto. Didelius žingsnius tada stabdo tik geometrija, o ne likęs žemo dažnio triukšmas. Išmatuota su 1,3: 29,25 dB / 0,712, t. y. PSNR −0,3 dB, SSIM +0,004, ir vizualiai lygiau. Su 1,6 jau dingsta šviesos ratas lubose (28,3 dB), todėl pasirinkta 1,25.
+  - Mažesnė firefly riba (3 ir 1,5 vietoje 6) interjere nepadėjo: vaizdas tamsėja (−0,1…−0,8 dB).
 - **Kraštai.** Pikseliai, kur vienu metu matomos kelios plokštumos, nefiltruojami. Iki 64 spp eksterjere ir visada interjere juose naudojamas švelnus 3×3 vidurkis: interjere +0,9 dB prie 32 spp, o prie 64 spp eksterjere vidurkis jau tik sulietų smulkmenas.
-- **Šviesos šaltinio parinkimas** pagal galią ÷ atstumą² (pusė tikimybės tolygiai, `ptPatchLightPick`). Naktį +0,1 dB (26,58 prieš 26,48 dB su 64 spp, filtruota). Dieną interjere nefiltruotas kadras pablogėjo 0,45 dB, nes saulė gauna mažiau mėginių, todėl įjungta tik naktį. Nakties triukšmą daugiausia lemia ne lempų parinkimas, o silpnas mėnulio ir dangaus apšvietimas didelėje vejoje. Tai tolesnis darbas.
+- **Naktis: mėnulis kaip tikras šviestuvas.** Anksčiau mėnulis buvo tik dangaus žemėlapyje: į jį pataikydavo tik dangaus mėginiai, todėl veja naktį buvo labai grūdėta. Dabar mėnulis, kaip ir saulė, yra tolimas šviestuvas su ~0,6° kampiniu spinduliu. Į jį taikoma tiesiogiai (next-event estimation), o dangaus žemėlapis lieka be disko.
+  - Vieno mėginio dispersija sumažėjo **4,3 karto** (be etalono, iš 32 ir 128 spp skirtumo: 23 387 → 5 443).
+  - Filtruotas 64 spp: 26,48 → **30,96 dB**, SSIM 0,49 → 0,80.
+  - Vaizdas ~10 % šviesesnis nei su mėnuliu žemėlapyje. Šviesumą lemia ta pati mėnulio apšvieta; skirtumą, matyt, sukelia žemėlapio disko pikseliavimas.
+  - Nakties etalonas atvaizduotas iš naujo, su naujuoju mėnuliu. Lentelėse – jo 512 spp kadras; 1024 ir 2048 spp etalonai dar kuriami fone (`nice -n 19`), kompiuteris labai apkrautas.
+- **Šviesos šaltinio parinkimas** pagal galią ÷ atstumą² (pusė tikimybės tolygiai, `ptPatchLightPick`). Naktį +0,1 dB (26,58 prieš 26,48 dB su 64 spp, filtruota). Dieną interjere nefiltruotas kadras pablogėjo 0,45 dB, nes saulė gauna mažiau mėginių, todėl įjungta tik naktį. Nakties triukšmą daugiausia lėmė ne lempų parinkimas, o mėnulis dangaus žemėlapyje. Tai išspręsta – žr. ankstesnį punktą.
 - **Sobolio seka** (bibliotekos `RANDOM_TYPE 1`) prieš PCG interjere: 16 spp 29,78 dB, 32 spp 30,30 dB su filtru (+0,1–0,2 dB). Paleidimas buvo lėtesnis (kompiuteris tuo metu apkrautas, todėl neaišku, ar dėl sekos), todėl pagal nutylėjimą lieka PCG; įjungiama `renderPathTraced({ randomType: 1 })`. Stratifikuota seka (2) palieka nekintantį labirinto raštą, todėl nenaudojama.
 - **Filtro poslinkis.** Filtras šiek tiek nulygina smulkiausią tekstūros reljefą (žolė, čerpės) ir minkština kontaktinius šešėlius. Todėl filtruoto kadro PSNR auga lėčiau nei nefiltruoto, o prie 128 spp eksterjere skirtumas tik +0,6 dB. Filtras silpnėja didėjant spp, tad neblogina vaizdo.
 - **Lyginimo sąlygos.** Matavimo kompiuteris bendras su kitais agentais. Kokybės skaičiams tai įtakos neturi (mėginių skaičius fiksuotas), greičiui – turi (žr. žemiau).
@@ -105,8 +115,10 @@ Išmatuota 480×270 px, SwiftShader, 4 CPU branduoliai, be GPU. Mažiausios apkr
 | Scena | 32 spp | 64 spp | 128 spp | spp/s |
 |---|---|---|---|---|
 | Eksterjeras, diena | 67 s | 121 s | 216 s | ≈ 0,59 |
-| Eksterjeras, naktis | 100 s | 182 s | 335 s | ≈ 0,38 |
+| Eksterjeras, naktis* | 100 s | 182 s | 335 s | ≈ 0,38 |
 | Interjeras, diena | 250 s | 504 s | 1031 s | ≈ 0,12 |
+
+\* Matuota su mėnuliu žemėlapyje. Su mėnuliu kaip šviestuvu greitis tame pačiame paleidime nepamatuotas: kompiuteris buvo apkrautas (vidutinė apkrova 12–14, laikai ~2,2 karto ilgesni). Šviestuvų skaičius padidėjo vienu, todėl greitis turėtų būti panašus.
 
 Interjeras lėčiausias: uždaroje erdvėje spinduliai atšoka daugiau kartų, o šviesa per langus ir nuo lempų randama sunkiau.
 

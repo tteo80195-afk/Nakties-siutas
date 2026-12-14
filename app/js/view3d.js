@@ -818,9 +818,10 @@
     t.image = canvas;
     t.dispose(); // kitas dydis – GPU tekstūra kuriama iš naujo
     t.needsUpdate = true;
-    if (PBR_MAIN && !PBR_LOOP) { try { PBR_MAIN.initTexture(t); } catch (e) {} }
-    PBR_V++;
+    // perpiešti ne po kiekvienos tekstūros, o kartą per ~0,5 s (programinis GPU vieną kadrą piešia šimtus ms)
+    if (!pbrBumpT) pbrBumpT = setTimeout(() => { pbrBumpT = 0; PBR_V++; }, PBR_Q.length > 1 ? 500 : 0);
   }
+  let pbrBumpT = 0;
   /** Ar 3D vaizdas dar ruošiamas (foninės tekstūros ar šešėliuoklės) – kad miniatiūros ir pan. palauktų. */
   N.v3Preparing = (v) => PBR_Q.length > 0 || !!(v && v._compiling);
   function pbrPlaceholder(css) { const c = makeCanvas(4), x = c.getContext('2d'); x.fillStyle = css; x.fillRect(0, 0, 4, 4); return c; }
@@ -829,6 +830,7 @@
     if (!r || r._pbrHook) return r;
     r._pbrHook = true;
     if (main) PBR_MAIN = r;
+    try { r.capabilities.getMaxAnisotropy(); } catch (e) {} // sinchroninė užklausa dabar, kol GPU laisvas (vėliau ji lauktų visų GPU darbų)
     const orig = r.render;
     r.render = function (scene, cam) {
       const t0 = pbrNow();
@@ -897,20 +899,45 @@
           sm.autoUpdate = false; sm.needsUpdate = false; // šešėlių žemėlapis – tik galutiniame kadre (programinis GPU jį piešia ilgai)
           PBR_LOOP = true; // ne eksportas – tekstūrų neužbaiginėti
           try { r.render(warm, v.cam); } finally { PBR_LOOP = false; o.frustumCulled = fc; }
-          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          const tr = pbrNow();
+          r.readRenderTargetPixels(syncRT, 0, 0, 1, 1, px); // palaukti GPU: skaitome mažą atskirą buferį (drobės MSAA nuskaitymas brangus)
           const dt = pbrNow() - ts;
-          if (dt > 50) pbrLog({ k: 'warm', ms: Math.round(dt), o: o.name || o.type });
+          if (dt > 50) pbrLog({ k: 'warm', ms: Math.round(dt), render: Math.round(tr - ts), o: o.name || o.type, m: [].concat(o.material).map((m) => m.type + (m.map ? '+map' : '') + (m.normalMap ? '+n' : '') + (m.transparent ? '+t' : '')).join(',') });
         }
       } catch (e) { w = reps.length; }
       warm.children = [];
       r.setScissorTest(scT); r.setScissor(sc); r.setViewport(vp);
       sm.autoUpdate = smAuto; sm.needsUpdate = smNeeds;
-      if (w < reps.length) { pbrProgress(v, 0.5 + (0.5 * w) / reps.length); setTimeout(warmStep, 0); } else { sm.needsUpdate = true; finish(); }
+      if (w < reps.length) { pbrProgress(v, 0.5 + (0.5 * w) / reps.length); setTimeout(warmStep, 0); } else { sm.needsUpdate = true; if (syncRT) syncRT.dispose(); finish(); }
     };
+    let syncRT = null;
     const startWarm = () => {
+      syncRT = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
+      r.setRenderTarget(syncRT); r.clear(); r.setRenderTarget(null);
       v.scene.updateMatrixWorld();
       v.scene.traverse((o) => { if (o.isLight) lights.push(o); });
-      setTimeout(warmStep, 0);
+      // pradžia: paprasčiausias objektas atskirame žingsnyje – GPU paruošimas (kadro buferiai, JIT) neužsikrauna ant pirmos medžiagos
+      if (!r._pbrPrimed) {
+        r._pbrPrimed = true;
+        setTimeout(() => {
+          if (v._pbrTok !== tok) return;
+          const ts = pbrNow(), sc = new T.Vector4(), scT = r.getScissorTest(), sm = r.shadowMap, a0 = sm.autoUpdate, n0 = sm.needsUpdate;
+          r.getScissor(sc);
+          try {
+            const ps = new T.Scene(), pm = new T.Mesh(new T.PlaneGeometry(0.01, 0.01), new T.MeshBasicMaterial());
+            pm.frustumCulled = false; ps.add(pm);
+            sm.autoUpdate = false; sm.needsUpdate = false;
+            r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
+            PBR_LOOP = true;
+            try { r.render(ps, v.cam); } finally { PBR_LOOP = false; }
+            r.readRenderTargetPixels(syncRT, 0, 0, 1, 1, px);
+            pm.geometry.dispose(); pm.material.dispose();
+          } catch (e) {}
+          r.setScissorTest(scT); r.setScissor(sc); sm.autoUpdate = a0; sm.needsUpdate = n0;
+          pbrLog({ k: 'prime', ms: Math.round(pbrNow() - ts) });
+          setTimeout(warmStep, 0);
+        }, 0);
+      } else setTimeout(warmStep, 0);
     };
     const step = () => {
       if (v._pbrTok !== tok) return;

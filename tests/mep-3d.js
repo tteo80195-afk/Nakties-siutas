@@ -175,11 +175,11 @@ const GBASE = GSRC.match(/const BASE = `([\s\S]*?)`;/)[1];
   // generatoriaus variantai (tos pačios programos kaip tests/generatorius.js)
   const gen = await pg.evaluate(({ PROGS, GBASE }) => {
     const PR = new Function(PROGS + '; return PROGS;')(), out = [];
-    PR.forEach((pr) => N.Gen.variants(pr, eval(GBASE)).forEach((v) => { const p = v.p; p._rev = 1; p.eng = N.Eng.generate(p); const R = N.Eng.clashes(p, p.eng); out.push({ name: v.name, n: R.list.length, first: R.list[0] ? R.list[0].kind + ': ' + R.list[0].msg : '' }); }));
+    PR.forEach((pr) => N.Gen.variants(pr, eval(GBASE)).forEach((v) => { const p = v.p; p._rev = 1; p.eng = N.Eng.generate(p); const R = N.Eng.clashes(p, p.eng), E = N.Eng.checks(p, p.eng).filter((c) => c.lvl === 'err'); out.push({ name: v.name, n: R.list.length + E.length, first: R.list[0] ? R.list[0].kind + ': ' + R.list[0].msg : E[0] ? 'klaida: ' + E[0].msg : '' }); }));
     return out;
   }, { PROGS, GBASE });
   const genBad = gen.filter((g) => g.n);
-  console.log(`generatoriaus variantai: ${gen.length - genBad.length}/${gen.length} be kolizijų`);
+  console.log(`generatoriaus variantai: ${gen.length - genBad.length}/${gen.length} be kolizijų ir inžinerijos klaidų`);
   if (genBad.length) fails.push('generatoriaus variantai su kolizijomis: ' + genBad.slice(0, 3).map((g) => g.name + ' (' + g.n + ': ' + g.first + ')').join(' | '));
   // PDF puslapis
   const pdf = await pg.evaluate(async () => {

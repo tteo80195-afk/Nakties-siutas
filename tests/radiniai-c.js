@@ -84,6 +84,24 @@ const srv = http.createServer((q, s) => {
   ok(types.filter((t) => t === 'living').length === 1, 'tik viena svetainė (pirmoji didelė patalpa)');
   ok(types[0] === 'living' && types[1] === 'bedroom' && types[3] === 'corridor' && types[6] === 'storage', 'didelė → svetainė, 14 m² → miegamasis, 1,4×6 m → koridorius, 1,8 m² → sandėliukas');
   ok(types.includes('bath') && types.includes('wc'), 'mažos patalpos → vonia, WC');
+  // T14 papildymas (agentas D): virtuvė atspėjama – jos dar nėra, ~7–13,5 m², prie svetainės arba su išorine siena
+  const t14k = await pg.evaluate(() => {
+    const A = N.App;
+    const R = (x, y, w, d) => [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
+    const fresh = () => { A.setProject(N.newProject(), true); A.showStart(false); A.setStep('plan'); A.setLevel(0); };
+    const add = (pts) => { A.addRoom(pts); return A.p.rooms[A.p.rooms.length - 1].type; };
+    const c = {};
+    fresh(); add(R(0, 0, 520, 420)); c.adj = add(R(520, 0, 340, 300)); c.second = add(R(520, 300, 340, 300)); // 10,2 m² prie svetainės → virtuvė; dar viena 10,2 m² → ne virtuvė
+    fresh(); add(R(0, 0, 520, 420)); c.small = add(R(520, 0, 300, 250)); // 7,5 m² prie svetainės → virtuvė
+    fresh(); add(R(0, 0, 520, 420)); c.smallFar = add(R(900, 0, 300, 250)); // 7,5 m² atskirai → vonia
+    fresh(); add(R(0, 0, 520, 420)); c.big = add(R(520, 0, 400, 350)); // 14 m² → miegamasis (kaip T14)
+    fresh(); add(R(0, 0, 600, 500)); A.p.levels.push({ idx: 1, height: 270, slab: 30 }); N.sortLevels(A.p); A.setLevel(1); c.upper = add(R(0, 0, 340, 300)); // 2 aukšte be svetainės → ne virtuvė
+    fresh(); c.first = add(R(0, 0, 340, 300)); // pirma patalpa 10,2 m², išorinės sienos → virtuvė
+    return c;
+  });
+  console.log('     virtuvė: ' + JSON.stringify(t14k));
+  ok(t14k.adj === 'kitchen' && t14k.small === 'kitchen' && t14k.first === 'kitchen', 'T14: 7–13,5 m² prie svetainės ar su išorine siena → virtuvė (10,2 m², 7,5 m², pirma patalpa)');
+  ok(t14k.second !== 'kitchen' && t14k.smallFar === 'bath' && t14k.big === 'bedroom' && t14k.upper !== 'kitchen', `T14: antra virtuvė neatspėjama (${t14k.second}), 7,5 m² atskirai → vonia, 14 m² → miegamasis, 2 aukšte be svetainės → ${t14k.upper}`);
 
   /* ---------- T20: skirtukai ---------- */
   console.log('— T20 „Išorė ir aplinka“ skirtukai');

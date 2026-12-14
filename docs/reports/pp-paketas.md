@@ -1,6 +1,6 @@
 # „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra
 
-Sugeneruota: 2026-12-14 02:56 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
+Sugeneruota: 2026-12-14 03:02 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
 
 **Rezultatas: 5/5 šablonų be klaidų, konsolės klaidų 0.**
 
@@ -10,11 +10,11 @@ PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba 
 
 | Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | 8 priedo sąrašas | „patikrinti“ | Laikas |
 |---|---|---|---|---|---|---|---|---|---|---|
-| seimos-100 | cover 10, hRidge 5 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 2/2 | 21/21 | 16 punktų OK | 28 | 39 s |
-| su-garazu-120 | dist 12, green 85, line 20 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 5/5 | 21/21 | 16 punktų OK | 29 | 28 s |
-| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 3/3 | 22/22 | 16 punktų OK | 28 | 30 s |
-| mansarda-130 | — | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 25 | 25 s |
-| su-rusiu | hEave 2.5 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 28 | 27 s |
+| seimos-100 | cover 10, hRidge 5 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 2/2 | 21/21 | 16 punktų OK | 28 | 33 s |
+| su-garazu-120 | dist 12, green 85, line 20 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 5/5 | 21/21 | 16 punktų OK | 29 | 20 s |
+| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 3/3 | 22/22 | 16 punktų OK | 28 | 25 s |
+| mansarda-130 | — | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 25 | 28 s |
+| su-rusiu | hEave 2.5 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 28 | 22 s |
 
 ## Lapų sudėtis (mansarda-130)
 
@@ -129,6 +129,8 @@ Ašys – išorinių ir ilgesnių nei 3 m vidaus sienų ašys (burbulai 1, 2… 
 
 Aiškinamojo rašto skyriai sunumeruoti pagal STR 1.04.04:2017 8 priedo 2.1.3.1–2.1.3.14 punktus, sutikrintus su oficialiu tekstu e-seimas (aplinkos ministro 2024-07-10 įsak. Nr. D1-231 redakcija, galioja nuo 2024-11-01): 2.1.3.1 vieta, rūšis, paskirtis, kategorija; 2.1.3.2 sklypo aprašymas; 2.1.3.5 energinis aprūpinimas, vanduo, AEI; 2.1.3.6 susisiekimas; 2.1.3.7 architektūra (7.2–7.6); 2.1.3.8 gaisrinė, aplinkos, paveldo apsauga; 2.1.3.9 universalus dizainas; 2.1.3.12 visuomenės sveikata; 2.1.3.13–14 atitiktis TPD ir TPD registracija. Netaikomi vienbučiui naujam namui: 2.1.3.3, 2.1.3.4, 2.1.3.10, 2.1.3.11 – įvardyti rašte. Žymės „patikrinti“ prie numeracijos pašalintos; paliktos – kategorijos pagrindimui, 5 priedo lentelės formai, TPD duomenims ir kitiems PV duomenims.
 
+LKS-94 importas per sąsają (Sklypas → Ribų taškai LKS-94, 4 taškai) → p.site.lks → situacijos plano koordinatės: OK.
+
 Situacijos planas (8 priedo 2.2.1, M 1:1000–1:20 000) – lapas PP-SP-01, schema M 1:2000 be topografinio pagrindo: sklypo riba su taškų numeriais, projektuojamas pastatas, gatvė, gretimų sklypų ribų tęsiniai ir kaimyniniai pastatai (sąlyginai, kai įjungti), šiaurės rodyklė, mastelio liniuotė, užrašas „Be topografinio pagrindo – papildyti iš REGIA / Geoportal“, LKS-94 ribų taškų koordinatės (kai importuotos: Sklypas → Ribų taškai LKS-94 arba geodezijos DXF; saugoma `p.site.lks`). Kontrolinio sąrašo būsena – „dalinai“.
 
 Gaisrų gesinimo automobilių privažiavimas (8 priedo 2.2.6): atstumas nuo gatvės sklypo ribos iki pastato ir iki įėjimo (artimiausios gatvei lauko durys). Riba – Gaisrinės saugos pagrindiniai reikalavimai (PAGD 2010-12-07 įsak. Nr. 1-338) 148.2 p.: pastatams, kurių aukščiausio aukšto grindų altitudė ≤ 15 m, kelias gali būti ne toliau kaip 25 m nuo pastato; viršijus – reikia privažiavimo sklype ≥ 3,5 m pločio, ≥ 4,5 m aukščio (148.6 p.) ir aklakelio gale ≥ 12×12 m aikštelės (148.7 p.). Tekstas patikrintas 2011–2014 m. suvestinėje redakcijoje; galiojanti redakcija – TODO-patikrinti (rašte pažymėta).
@@ -161,7 +163,7 @@ Gaisrų gesinimo automobilių privažiavimas (8 priedo 2.2.6): atstumas nuo gatv
 
 ## Ekrano nuotraukos
 
-- `pp-paketas-visi-lapai.png` – visi pirmo šablono lapai;
+- `pp-paketas-visi-lapai.png` – visi mansarda-130 lapai; `pp-paketas-situacijos-planas.png` – situacijos planas;
 - `pp-paketas-titulinis.png`, `pp-paketas-rodikliai.png`, `pp-paketas-aiskinamasis.png`, `pp-paketas-sklypo-planas.png`, `pp-paketas-planas.png`, `pp-paketas-fasadas.png`, `pp-paketas-pjuvio-perspektyva.png`.
 
 ## Šaltiniai
