@@ -27,7 +27,7 @@
       roof: { type: 'object' },
       roofs: { type: 'array', note: 'V2-E9: atskiri stogai { id, rooms, type, pitch, overhang, finish, auto?, asm? }; visų stogų sąrašas – N.Core.roofs.list(p) (main + part + exposed)' },
       exterior: { type: 'object', note: 'structure (SIE-01…04) → ASM-EXT-*, partition (SIE-05/06) → ASM-INT-*' },
-      site: { type: 'object' },
+      site: { type: 'object', note: 'confirmed (bool, schema 2): sklypo duomenys įvesti ar patvirtinti – be jo sklypo taisyklės „Nepatikrinta“; north (°, pagal laikrodžio rodyklę nuo plano viršaus; nėra – nenurodyta, saulės taisyklė „Nepatikrinta“)' },
       wallProps: { type: 'object', def: {}, since: 2, note: 'raktas w:<A>|<B|ext>:<n> arba m:<sienos id> → { asm?, set?: { sluoksnis: mm }, bearing?: true }' },
       supports: { type: 'array', since: 2, note: '{ id, kind: beam|column, level, a, b | x, y, product, slab } (S1)' },
       bearing: { type: 'array', note: 'T34: laikančiomis pažymėtos linijos { level, a, b } (S1)' },
@@ -113,6 +113,11 @@
     if (p.supports != null) {
       if (!Array.isArray(p.supports)) E('supports nėra masyvas');
       else p.supports.forEach((s, i) => { if (!isObj(s) || !['beam', 'column'].includes(s.kind)) E('supports[' + i + '].kind – beam arba column'); });
+    }
+    if (isObj(p.site)) {
+      if (typeof p.site.confirmed !== 'boolean') E('site.confirmed nėra true/false – reikia N.Core.migrate');
+      const nr = p.site.north;
+      if (nr != null && nr !== '' && !(isNum(+nr) && +nr >= 0 && +nr < 360)) E('site.north – laipsniai 0–359');
     }
     const ex = p.exterior || {};
     if (ex.structure && N.STRUCTURES && !N.STRUCTURES[ex.structure]) W('exterior.structure „' + ex.structure + '“ nežinoma');

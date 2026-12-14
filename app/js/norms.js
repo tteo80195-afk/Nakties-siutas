@@ -1303,16 +1303,29 @@
   const STATE = { atitinka: 'Atitinka', neatitinka: 'Neatitinka', nepatikrinta: 'Nepatikrinta', netaikoma: 'Netaikoma' };
   const MISS = 'trūksta duomenų: ';
   const SITE_DEF = { w: 3000, d: 2400 }; // numatytasis sklypas (model.js newProject) – ne naudotojo duomenys
-  /** Ar sklypo duomenys įvesti (ne numatytasis 30 × 24 m stačiakampis): laisvos formos riba, kitas dydis, reglamentas ar matavimai. */
+  /** Ar sklypo duomenys įvesti (ne numatytasis 30 × 24 m stačiakampis): laisvos formos riba, kitas dydis, reglamentas ar matavimai.
+   *  Schema 2: p.site.confirmed === true – autorius patvirtino sklypą (ir numatytąjį); kitaip – ta pati taisyklė N.Core.migrate.siteEntered. */
   function siteKnown(p) {
     const S = p.site;
     if (!S) return false;
+    if (S.confirmed === true) return true;
+    if (N.Core && N.Core.migrate && N.Core.migrate.siteEntered) return N.Core.migrate.siteEntered(p);
     if (N.siteIsPoly && N.siteIsPoly(p)) return true;
     if (+S.w !== SITE_DEF.w || +S.d !== SITE_DEF.d) return true;
     if (Array.isArray(S.points) && S.points.length) return true;
     return Object.values(regOf(p)).some((v) => regNum(v) != null);
   }
   const SITE_MISS = 'sklypo dydis ir ribos neįvesti (naudojamas numatytasis 30 × 24 m sklypas)';
+  const NORTH_MISS = 'nenurodyta šiaurės kryptis';
+  /** „Nepatikrinta“ eilutės veiksmai (schema 2): trūkstama šiaurė – „Nurodyti šiaurę“ (atidaro lauką) / „Šiaurė – plano viršus“;
+   *  sklypo duomenys – „Patvirtinti sklypą“ (atidaro sklypo matmenis) / „Numatytasis tinka“ (p.site.confirmed = true). */
+  function uncAct(c) {
+    const r = String(c.reason || '');
+    const btn = (k, t, title) => `<button class="btn sm" data-ngo="${k}"${title ? ` title="${esc(tr(title))}"` : ''}>${esc(tr(t))}</button>`;
+    if (r.includes(NORTH_MISS)) return `<div class="row">${btn('north', 'Nurodyti šiaurę')}${btn('north0', 'Šiaurė – plano viršus', 'Šiaurės kryptis 0° – plano viršus')}</div>`;
+    if (r.includes(SITE_MISS)) return `<div class="row">${btn('site', 'Patvirtinti sklypą')}${btn('site-ok', 'Numatytasis tinka', 'Sklypas 30 × 24 m atitinka tikrąjį – patvirtinti')}</div>`;
+    return '';
+  }
   /** Taisyklių kontekstas: patalpos, angos, durys (vieną kartą kiekvienai projekto versijai). */
   function ruleCtx(p) {
     return cached(p, 'rx', () => {
@@ -2246,7 +2259,7 @@
       if (!list.length) h += `<p class="mu">${unc.length ? 'Klaidų nerasta, bet dalis taisyklių nepatikrinta (žr. žemiau).' : 'Klaidų nerasta.'}</p>`;
       if (unc.length) { // N1: trūksta duomenų – „Nepatikrinta“, ne „Atitinka“
         h += `<p class="ngh">${esc(tr('Nepatikrinta – trūksta duomenų'))}</p><div class="nlist">`;
-        unc.forEach((c) => { h += `<div class="nf nk-u" data-nunc="${esc(c.codes[0])}"><em>${esc(tr('Nepatikrinta'))}</em><b>${esc(c.name)}</b><span>${esc(c.reason)}</span></div>`; });
+        unc.forEach((c) => { h += `<div class="nf nk-u" data-nunc="${esc(c.codes[0])}"><em>${esc(tr('Nepatikrinta'))}</em><b>${esc(c.name)}</b><span>${esc(c.reason)}</span>${uncAct(c)}</div>`; });
         h += '</div>';
       }
       h += furnGroup(app, furn);
@@ -2283,6 +2296,16 @@
       if (d.act === 'normsback') { app.normsOpen = false; app.renderPanel(); return true; }
       if (d.nimp) { applyImprove(app, d.nimp); return true; }
       if (d.act === 'nfixall') { applyAll(app); return true; }
+      if (d.ngo) { // schema 2: šiaurė ir sklypo patvirtinimas – „Išorė ir aplinka“ skydelio laukas arba tiesioginis patvirtinimas
+        const S = app.p.site = app.p.site || {};
+        if (d.ngo === 'north0') { S.north = 0; app.commit(); return true; }
+        if (d.ngo === 'site-ok') { S.confirmed = true; app.commit(); return true; }
+        const id = d.ngo === 'north' ? 'f-north' : 'f-sw';
+        app.normsOpen = false;
+        if (app.step !== 'ext') app.setStep('ext'); else app.renderPanel();
+        setTimeout(() => { const el = document.getElementById(id); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 80);
+        return true;
+      }
       if (d.act === 'nfixall-undo') { app._fixAll = null; if (app.undo) app.undo(); return true; }
       if (d.nfix != null) { if (app._nf) applyFix(app, app._nf[+d.nfix]); return true; }
       if (d['nfix-2'] != null || d.nfix2 != null) { const f = app._nf && app._nf[+(d.nfix2 != null ? d.nfix2 : d['nfix-2'])]; if (f && f.fx2) applyFix(app, Object.assign({}, f, { fx: f.fx2 })); return true; }

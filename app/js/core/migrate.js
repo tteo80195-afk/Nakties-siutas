@@ -1,6 +1,6 @@
 /* N.Core.migrate (ARCHITEKTURA-v2, E3, agentas E3): projekto JSON v1 → schema 2. Idempotentiška: migrate(migrate(p)) = migrate(p).
    Papildanti (sprendimas S4): v1 laukai nekeičiami ir lieka senam kodui; pridedama:
-     schema: 2, wallProps: {} (jei nėra);
+     schema: 2, wallProps: {} (jei nėra), site.confirmed (bool: ar sklypo duomenys įvesti – siteEntered, N1 taisyklė);
      kambariams be id, su pasikartojančiu id ar id su sienų rakto skyrikliais („|“, „:“, „ext“) – deterministinis naujas id
      (iš jų sudaromi stabilūs sienų raktai, core/walls.js), nuorodos (items.kg, openings._into, site.objects ref, roofs.rooms)
      perrašomos pagal geometriją (rewriteRefs); rankinėms sienoms be id – id (raktas m:<id>).
@@ -58,6 +58,11 @@
         rids.add(id); note('roofs[' + i + '].id „' + R.id + '“ → „' + id + '“'); R.id = id;
       });
     }
+    // sklypo patvirtinimas (N1): ar sklypo duomenys įvesti – aiškus laukas p.site.confirmed (autoriaus sprendimas, kai jau bool, nekeičiamas)
+    if (isObj(p.site) && typeof p.site.confirmed !== 'boolean') {
+      p.site.confirmed = siteEntered(p);
+      note('site.confirmed = ' + p.site.confirmed);
+    }
     // V2-E8 kablys (agentas S4): aplinkos objektai p.site.objects iš v1 tvoros, lauko zonų ir lauko daiktų (core/site.js)
     if (Core.site && Core.site.migrate) Core.site.migrate(p, note);
     if (!isObj(p.wallProps)) { if (p.wallProps != null) note('wallProps nebuvo objektas – išvalyta'); p.wallProps = {}; }
@@ -65,6 +70,18 @@
     const V = Core.SCHEMA || 2;
     if (p.schema !== V) { note('schema ' + (p.schema == null ? '1' : p.schema) + ' → ' + V); p.schema = V; }
     return p;
+  }
+
+  /* ---------- Sklypas: ar duomenys įvesti (N1 taisyklė, norms.js siteKnown) ----------
+     Ne numatytasis 30 × 24 m stačiakampis (model.js newProject), laisvos formos riba (poly / NTR), matavimų taškai arba reglamento skaičiai. */
+  const SITE_DEF = { w: 3000, d: 2400 };
+  function siteEntered(p) {
+    const S = p && p.site;
+    if (!isObj(S)) return false;
+    if (N.siteIsPoly ? N.siteIsPoly(p) : Array.isArray(S.poly) && S.poly.length >= 3) return true;
+    if (+S.w !== SITE_DEF.w || +S.d !== SITE_DEF.d) return true;
+    if (Array.isArray(S.points) && S.points.length) return true;
+    return Object.values(isObj(S.reg) ? S.reg : {}).some((v) => v !== '' && v != null && isFinite(+v));
   }
 
   /* ---------- Nuorodos į pervadintus kambarius (architekto peržiūra rev 51, B2) ----------
@@ -155,11 +172,13 @@
     delete q.schema;
     delete q.wallProps;
     delete q._rev;
+    if (q.site && typeof q.site === 'object') delete q.site.confirmed; // v1 sklypo būsena išvedama iš duomenų (N1)
     // V2-E8 laukas site.objects (S4): susieti objektai v1 išreiškiami v1 šaltiniais (tvora, zonos, lauko daiktai), laisvų v1 nėra
     if (Core.site && Core.site.toV1) Core.site.toV1(q);
     else if (q.site && typeof q.site === 'object') delete q.site.objects;
     return q;
   };
 
+  migrate.siteEntered = siteEntered;
   Core.migrate = migrate;
 })();
