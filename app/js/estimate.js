@@ -11,7 +11,7 @@
   };
   N.PARTITIONS = { 'SIE-05': 'Gipso kartono pertvaros', 'SIE-06': 'Mūrinės pertvaros' };
   N.FOUNDATIONS = { 'PAM-01': 'Juostiniai pamatai', 'PAM-02': 'Šiltinta pamatų plokštė', 'PAM-03': 'Poliniai pamatai' };
-  N.SLABS = { 'PER-01': 'Gelžbetoninė perdanga', 'PER-02': 'Medinė perdanga' };
+  N.SLABS = { 'PER-01': 'Gelžbetoninė perdanga', 'PER-02': 'Medinė perdanga' }; // PER-03 (T77, medinės lubų sijos) – tik viršutinio aukšto lubų pasirinkimas, ne projekto perdangos tipas
   /* T71: sąmatos prielaidos – vienoje vietoje. */
   N.EST_RULES = {
     // tinkuojama mūrinių sienų vidinio paviršiaus dalis – prielaida – tikslinama (buvo įrašyta formulėje „× 0,5“)

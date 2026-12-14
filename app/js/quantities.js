@@ -28,6 +28,7 @@
     'KOL-01': [['Plieninis vamzdis □100×100×5 (S355)', 'm', 2.9], ['Kolonos padas ir galvutė (plienas)', 'kg', 12], ['Inkariniai varžtai M16', 'vnt', 4]],
     'KOL-02': [['Betonas C25/30 (padinis pamatas)', 'm³', 0.38], ['Armatūra A500 (padinis pamatas)', 'kg', 25], ['Klojiniai', 'm²', 1.9]],
     // plokščio stogo g/b plokštė (tag 'mono') – monolitinė ~200 mm: betonas, armatūra ~90 kg/m³, klojiniai (TODO-patikrinti)
+    'PER-03': [['Medinės sijos C24 50×200 (lubos)', 'm³', 0.017], ['Mineralinė vata 20 cm', 'm²', 1.05], ['Garo izoliacinė plėvelė', 'm²', 1.15]], // T77
     'PER-01-MONO': [['Betonas C25/30', 'm³', 0.2], ['Armatūra A500', 'kg', 18], ['Klojiniai', 'm²', 1.05]],
     'PER-01': [['Kanalinės perdangos plokštės', 'm²', 1.0], ['Sandūrų betonas', 'm³', 0.015], ['Žiedinio sijos armatūra', 'kg', 2.5]],
     'PER-02': [['Perdangos sijos C24', 'm³', 0.045], ['Garso izoliacinė vata 20 cm', 'm³', 0.2], ['OSB-3 plokštė 22 mm', 'm²', 1.08]],
