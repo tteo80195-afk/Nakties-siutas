@@ -872,6 +872,45 @@
     }
     const tmp = new T.Object3D();
     let i = 0;
+    // 2 etapas – „apšilimas“: kiekvienas objektas nupiešiamas į 1 taško (scissor) sritį ir palaukiama GPU (readPixels),
+    // nes programinis GPU (SwiftShader) tikrąjį šešėliuoklės kompiliavimą atlieka per pirmą piešimą – kitaip visa tai
+    // susikauptų į vieną pirmą kadrą (kelios sekundės).
+    const warm = new T.Scene();
+    warm.matrixWorldAutoUpdate = true;
+    const lights = [];
+    let w = 0;
+    const px = new Uint8Array(4);
+    const warmStep = () => {
+      if (v._pbrTok !== tok) return;
+      const end = pbrNow() + 40;
+      const gl = r.getContext(), sm = r.shadowMap, smNeeds = sm.needsUpdate;
+      const sc = new T.Vector4(), vp = new T.Vector4();
+      r.getScissor(sc); r.getViewport(vp);
+      const scT = r.getScissorTest();
+      try {
+        warm.fog = v.scene.fog; warm.environment = v.scene.environment; warm.background = null;
+        r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
+        while (w < reps.length && pbrNow() < end) {
+          const o = reps[w++], ts = pbrNow(), fc = o.frustumCulled;
+          o.frustumCulled = false;
+          warm.children = lights.concat([o]);
+          PBR_LOOP = true; // ne eksportas – tekstūrų neužbaiginėti
+          try { r.render(warm, v.cam); } finally { PBR_LOOP = false; o.frustumCulled = fc; }
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          const dt = pbrNow() - ts;
+          if (dt > 50) pbrLog({ k: 'warm', ms: Math.round(dt), o: o.name || o.type });
+        }
+      } catch (e) { w = reps.length; }
+      warm.children = [];
+      r.setScissorTest(scT); r.setScissor(sc); r.setViewport(vp);
+      sm.needsUpdate = smNeeds || sm.needsUpdate;
+      if (w < reps.length) { pbrProgress(v, 0.5 + (0.5 * w) / reps.length); setTimeout(warmStep, 0); } else { sm.needsUpdate = true; finish(); }
+    };
+    const startWarm = () => {
+      v.scene.updateMatrixWorld();
+      v.scene.traverse((o) => { if (o.isLight) lights.push(o); });
+      setTimeout(warmStep, 0);
+    };
     const step = () => {
       if (v._pbrTok !== tok) return;
       const end = pbrNow() + 30;
@@ -885,7 +924,7 @@
         }
       } catch (e) { i = reps.length; }
       tmp.children = [];
-      if (i < reps.length) { pbrProgress(v, i / reps.length); setTimeout(step, 0); } else finish();
+      if (i < reps.length) { pbrProgress(v, (0.5 * i) / reps.length); setTimeout(step, 0); } else if (N.View3D && N.View3D.noWarm) finish(); else startWarm();
     };
     pbrProgress(v, 0);
     setTimeout(step, 0);

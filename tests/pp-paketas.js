@@ -161,7 +161,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
   const r0 = R.find((x) => x.id === 'mansarda-130') || R[0];
   const md = [`# „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra`, '',
     `Sugeneruota: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · \`node tests/pp-paketas.js\` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).`, '',
-    `**Rezultatas: ${pass}/${R.length} šablonų be klaidų${errs.length ? `, konsolės klaidų ${errs.length}` : ', konsolės klaidų 0'}.**`, '',
+    `**Rezultatas: ${pass}/${R.length} šablonų be klaidų${lksOk ? '' : ', LKS importas NEPAVYKO'}${errs.length ? `, konsolės klaidų ${errs.length}` : ', konsolės klaidų 0'}.**`, '',
     'PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba „Atsisiųsti PDF“ → „Statybos leidimo paketas (PP)“). Visi lapai A3 gulsti; kiekviename – tas pats spaudas kaip brėžiniuose su stadija **PP**, laida 0, lapo žymeniu (PP-BD, PP-AR, PP-SP, PP-A) ir **tuščiu projekto vadovo langeliu** – programa už architektą nepasirašo. Tituliniame lape PV ir architekto laukai tušti, o didelis įspėjimas sako: „Tai projektinių pasiūlymų juodraštis. Jį turi peržiūrėti ir pasirašyti atestuotas projekto vadovas.“', '',
     '## Rezultatai', '',
     '| Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | 8 priedo sąrašas | „patikrinti“ | Laikas |', '|---|---|---|---|---|---|---|---|---|---|---|',
@@ -203,7 +203,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     '7. **Tyrimai ir TDP:** geologiniai tyrimai, konstrukcijų skaičiavimai, gaisrinės saugos, energinio naudingumo ir inžinerinių sistemų dalys – techninio darbo projekto etape; **ekspertizė** – kai privaloma pagal statinio kategoriją.',
     '8. **Visi punktai „patikrinti“** (STR 1.04.04:2017 8 priedo redakcija ir punktų numeracija, statinio kategorija, automobilių vietų norma, hidrantai, lietaus vanduo ir kt.) – sutikrinti pateikimo dieną.', '',
     '## Ekrano nuotraukos', '',
-    '- `pp-paketas-visi-lapai.png` – visi pirmo šablono lapai;',
+    '- `pp-paketas-visi-lapai.png` – visi mansarda-130 lapai; `pp-paketas-situacijos-planas.png` – situacijos planas;',
     '- `pp-paketas-titulinis.png`, `pp-paketas-rodikliai.png`, `pp-paketas-aiskinamasis.png`, `pp-paketas-sklypo-planas.png`, `pp-paketas-planas.png`, `pp-paketas-fasadas.png`, `pp-paketas-pjuvio-perspektyva.png`.', '',
     '## Šaltiniai', '',
     '- STR 1.04.04:2017 „Statinio projektavimas, projekto ekspertizė“ su 2024 m. pakeitimu (įsakymas D1-231, 2024-07-10): https://e-seimas.lrs.lt/rs/legalact/TAD/25ec49c2a58311e68987e8320e9a5185/ ir https://e-seimas.lrs.lt/rs/legalact/TAD/5ab4fb403ef311efb121d2fe3a0eff27/',
@@ -212,6 +212,6 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
     '- Statybos įstatymo 27 str. 5 d. (SLD dokumentai) – per kainų dokumentą.', '',
     errs.length ? '## Konsolės klaidos\n\n' + errs.map((e) => '- ' + e).join('\n') : ''];
   fs.writeFileSync(path.join(REP, 'pp-paketas.md'), md.join('\n') + '\n');
-  console.log(`\n${pass}/${R.length}` + (errs.length ? '\n' + errs.join('\n') : ''));
+  console.log(`\n${pass}/${R.length}${lksOk ? '' : ' (LKS importas NEPAVYKO)'}` + (errs.length ? '\n' + errs.join('\n') : ''));
   process.exit(pass === R.length && lksOk && !errs.length ? 0 : 1);
 })();
