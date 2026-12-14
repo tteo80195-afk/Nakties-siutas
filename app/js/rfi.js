@@ -185,7 +185,7 @@
   /* ================= Pastabų sąrašas ir būsenos ================= */
   R.list = (p) => (Array.isArray(p.rfi) ? p.rfi : []);
   R.who = () => { try { return localStorage.getItem(WHO_KEY) || ''; } catch (e) { return ''; } };
-  R.setWho = (s) => { try { localStorage.setItem(WHO_KEY, s); } catch (e) {} };
+  R.setWho = (s) => { try { localStorage.setItem(WHO_KEY, s); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ } };
   const defWho = () => R.who() || (N.App && N.App.viewOnly ? t('Svečias') : (N.Pro && N.Pro.s && N.Pro.s.company) || t('Projekto autorius'));
   const last = (n, st) => [...(n.log || [])].reverse().find((l) => l.state === st);
 
@@ -339,7 +339,7 @@
   /** Peržiūros režimas: modelis neredaguojamas (įrankiai užrakinti, bet koks pakeitimas atstatomas), pastabos – svečio naršyklėje. */
   R.enterView = (app, p) => {
     let mine = [];
-    try { mine = JSON.parse(localStorage.getItem(VIEW_KEY(p.id)) || '[]'); } catch (e) {}
+    try { mine = JSON.parse(localStorage.getItem(VIEW_KEY(p.id)) || '[]'); } catch (e) { /* nėra ar sugadintas vietinis įrašas – naudojama numatytoji reikšmė */ }
     app.viewOnly = true;
     app._viewId = p.id;
     app.setProject(p);
@@ -357,7 +357,7 @@
     app.viewOnly = false; app._viewSnap = null; app._viewId = null; app.locked = false;
     document.body.classList.remove('view-only');
     const b = document.getElementById('rfi-banner'); if (b) b.remove();
-    try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
+    try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { /* istorijos API neleidžiama (pvz. file://) – adresas tik kosmetinis */ }
   };
   const snap = (p) => { const { _rev, updated, sim, rfi, ...rest } = p; return JSON.stringify(rest); };
   /** Iškviečiama iš App.commit peržiūros režime: modelio pakeitimas atstatomas. Grąžina true, jei kažkas buvo atstatyta. */
@@ -373,7 +373,7 @@
     app.toast(t('Peržiūros režimas: modelio keisti negalima, galima rašyti pastabas.'));
     return true;
   };
-  R.saveLocal = (app) => { try { localStorage.setItem(VIEW_KEY(app.p.id), JSON.stringify(R.list(app.p))); } catch (e) {} };
+  R.saveLocal = (app) => { try { localStorage.setItem(VIEW_KEY(app.p.id), JSON.stringify(R.list(app.p))); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ } };
   function banner(app) {
     let b = document.getElementById('rfi-banner');
     if (!b) { b = document.createElement('div'); b.id = 'rfi-banner'; document.body.appendChild(b); }
@@ -514,7 +514,7 @@
       if (!L.ok) { out.innerHTML = `<div class="warn">${esc(t('Projektas per didelis nuorodai (> 1,8 MB). Nusiųskite projekto JSON failą.'))}</div>`; return; }
       out.innerHTML = `<label class="f">${esc(t('Nuoroda (be paskyros: galima žiūrėti ir rašyti pastabas, modelio keisti negalima)'))}<textarea readonly rows="3" id="rfi-link">${esc(L.url)}</textarea></label><p class="mu">${esc(t('Nuorodoje yra visas projektas ({k} KB), serveris nenaudojamas. Svečio pastabos lieka jo naršyklėje – jis jas atsiųs failu, kurį įkelsite mygtuku „Įkelti pastabų failą“.', { k: Math.round(L.bytes / 1024) }))}</p>`;
       const ta = document.getElementById('rfi-link'); ta.select();
-      try { await navigator.clipboard.writeText(L.url); app.toast(t('Nuoroda nukopijuota.')); } catch (e) {}
+      try { await navigator.clipboard.writeText(L.url); app.toast(t('Nuoroda nukopijuota.')); } catch (e) { /* naršyklė neleido rašyti į iškarpinę – nuoroda pažymėta laukelyje, kopijuojama ranka */ }
     }
   }
 

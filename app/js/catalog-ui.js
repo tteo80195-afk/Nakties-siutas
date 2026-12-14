@@ -9,7 +9,7 @@
   const inRange = (v, r) => { if (!r) return true; const [a, b] = r.split('-'); return v >= (+a || 0) && (b === '' || b == null || v <= +b); };
 
   const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter((k) => N.ITEMS[k]); } catch (e) { return []; } };
-  const pushRecent = (k) => { try { const r = [k, ...recent().filter((x) => x !== k)].slice(0, 10); localStorage.setItem(RECENT_KEY, JSON.stringify(r)); } catch (e) {} };
+  const pushRecent = (k) => { try { const r = [k, ...recent().filter((x) => x !== k)].slice(0, 10); localStorage.setItem(RECENT_KEY, JSON.stringify(r)); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ } };
   // kortelės kaina – ta pati kaip sąmatoje (catalog-variants.js N.catalogQuote → N.Core.itemQuote, kai S2 jį apibrės; ARCHITEKTURA-v2 E1)
   const itemPrice = (it) => (!it.price ? 0 : N.catalogQuote ? N.catalogQuote(it.id) : N.unitPrice(it.price, it.mult).t);
   /** T37: kortelės šaltinio eilutė – parduotuvė / kainų lentelė, data ir nuoroda (jei duomenyse yra) arba „šaltinio nėra“. */

@@ -4,7 +4,7 @@
   const LS = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
-    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ } },
   };
   N.LS = LS;
   // V2-E3: įkeliant ir saugant projektas migruojamas į schemą 2 (core/migrate.js; idempotentiška, v1 laukai lieka)
@@ -135,7 +135,7 @@
           // seniausios automatinės kopijos išvalomos; rankinės paliekamos
           const all = await this.listVersions(p.id);
           const autos = all.filter((x) => x.auto);
-          for (const old of autos.slice(this.VKEEP)) { try { await this.vcol(p.id).doc(old.id).delete(); } catch (e) {} }
+          for (const old of autos.slice(this.VKEEP)) { try { await this.vcol(p.id).doc(old.id).delete(); } catch (e) { /* senų automatinių kopijų valymas neprivalomas – bus pakartotas kitą kartą saugant */ } }
           return v;
         } catch (e) { console.warn(e); }
       }

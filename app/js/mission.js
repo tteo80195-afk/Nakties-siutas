@@ -10,7 +10,7 @@
   const KEY = 'nk-mission';
   const $ = (s) => document.querySelector(s);
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
-  const save = (st) => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const save = (st) => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ } };
 
   const A = () => N.App;
   const P = () => (N.App && N.App.p) || null;
@@ -26,7 +26,7 @@
 
   const OFF = 'nk-mission-off'; // „Neberodyti“ – pasiūlymas pradžios ekrane nebe rodomas (gidą galima paleisti iš „Pagalba“)
   const isOff = () => { try { return localStorage.getItem(OFF) === '1'; } catch (e) { return false; } };
-  const setOff = (v) => { try { if (v) localStorage.setItem(OFF, '1'); else localStorage.removeItem(OFF); } catch (e) {} };
+  const setOff = (v) => { try { if (v) localStorage.setItem(OFF, '1'); else localStorage.removeItem(OFF); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ } };
   const startVisible = () => !!($('#start') && !$('#start').hidden);
   const extTab = (k) => { const a = A(); if (!a) return; a.extTab = k; if (a.step !== 'ext') a.setStep('ext'); else a.renderPanel(); };
   const wallSig = (p) => indoor(p).length + (p.walls || []).filter((w) => w.kind !== 'fence' && w.kind !== 'rail').length;
@@ -130,7 +130,7 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
   };
   M.resume = () => { st = load(); if (!st) return M.start(true); M.start(false); };
   M.pause = () => { if (!st) return; st.on = false; save(st); stopUi(); if (A()) A().toast(t('Gidas sustabdytas. Tęsti galite meniu „Pagalba“ → „Pirmo paleidimo gidas“.')); };
-  M.stop = () => { st = null; try { localStorage.removeItem(KEY); } catch (e) {} stopUi(); };
+  M.stop = () => { st = null; try { localStorage.removeItem(KEY); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ } stopUi(); };
   /** „Praleisti gidą“ (Esc): gidas baigiamas; „Neberodyti“ – ir pasiūlymas pradžios ekrane nebe rodomas. */
   M.quit = () => { const off = el && el.querySelector('#ms-off'); if (off && off.checked) setOff(true); M.stop(); if (A()) A().toast(t('Gidas praleistas. Vėl paleisti galite meniu „Pagalba“ → „Pirmo paleidimo gidas“.')); };
   /** Iš naujo iš „Pagalba“ – ir tada, kai pažymėta „Neberodyti“. */

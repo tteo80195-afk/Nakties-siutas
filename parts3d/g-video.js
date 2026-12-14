@@ -79,11 +79,11 @@
   function projectFacts(p) {
     const rooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts && r.pts.length >= 3);
     let area = rooms.reduce((s, r) => s + Math.abs(G.area(r.pts)) / 1e4, 0);
-    try { const A = N.Norms && N.Norms.areas && N.Norms.areas(p); if (A && A.naud > 0) area = A.naud; } catch (e) {}
+    try { const A = N.Norms && N.Norms.areas && N.Norms.areas(p); if (A && A.naud > 0) area = A.naud; } catch (e) { N.reportError('video.plotas', e); }
     const beds = rooms.filter((r) => /bed|kids/.test(r.type)).length;
     let price = null;
-    try { const e = N.estimate && N.estimate(p); if (e && e.total > 0) price = e.total; } catch (e) {}
-    if (price && N.Pro && N.Pro.on && N.Pro.client) { try { price = N.Pro.client(price); } catch (e) {} }
+    try { const e = N.estimate && N.estimate(p); if (e && e.total > 0) price = e.total; } catch (e) { N.reportError('video.samata', e); }
+    if (price && N.Pro && N.Pro.on && N.Pro.client) { try { price = N.Pro.client(price); } catch (e) { N.reportError('video.klientoKaina', e); } }
     return { name: p.name || t_('Mano namas'), area, beds, levels: indoorLevels(p).filter((i) => i >= 0).length, price };
   }
   const fmtN = (v, d = 0) => (N.fmtN ? N.fmtN(v, d) : (+v).toFixed(d));
@@ -232,7 +232,7 @@
     list.push([`vp09.00.${vp9Level(W, H)}.08`, 'V_VP9', { latencyMode: 'quality' }], ['vp8', 'V_VP8', { latencyMode: 'quality' }]);
     for (const [codec, id, extra] of list) {
       const cfg = Object.assign({ codec, width: W, height: H, bitrate, framerate: fps }, extra);
-      try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return { cfg, id }; } catch (e) {}
+      try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return { cfg, id }; } catch (e) { /* kodeko konfigūracija nepalaikoma – bandoma kita */ }
     }
     return null;
   }
@@ -353,8 +353,8 @@
       this.lastVideoStats = Object.assign(stats, { w: W, h: H, fps, codec: pick.cfg.codec, seconds: total, bytes: blob.size, shots: shots.length, audio: audio ? audio.kind : null, samples: hq ? hq.K : 1 });
       return blob;
     } finally {
-      if (hq) { try { hq.dispose(); } catch (e) {} this.cam.clearViewOffset(); }
-      try { if (enc.state !== 'closed') enc.close(); } catch (e) {}
+      if (hq) { try { hq.dispose(); } catch (e) { /* atlaisvinimas ar sustabdymas – objektas jau gali būti uždarytas; skaičiavimų tai neveikia */ } this.cam.clearViewOffset(); }
+      try { if (enc.state !== 'closed') enc.close(); } catch (e) { /* atlaisvinimas ar sustabdymas – objektas jau gali būti uždarytas; skaičiavimų tai neveikia */ }
       r.setPixelRatio(oldPR);
       r.setSize(oldSize.x, oldSize.y, false);
       this.mode = keep.mode; this.cutaway = keep.cut; this.walk.level = keep.level;

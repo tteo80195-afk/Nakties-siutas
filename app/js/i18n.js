@@ -8,9 +8,18 @@
    Žodynui sudaryti: node tools/i18n-extract.js > app/i18n/lt.json */
 (function () {
   const N = (window.N = window.N || {});
+  /** T76: bendras klaidų registras – klaida nedingsta be pėdsakų (failas įkeliamas pirmas, todėl pasiekiamas visiems moduliams).
+   *  N.reportError('modulis.vieta', e) – console.error ir įrašas į N.errors [{where, msg, at}] (testai tikrina, kad tuščias).
+   *  Naudoti ten, kur klaida paveiktų skaičius, sąmatą, normas ar dokumentą; sąmoningai tylūs catch turi komentarą kodėl. */
+  N.errors = N.errors || [];
+  N.reportError = (where, e) => {
+    N.errors.push({ where: String(where), msg: String((e && e.message) || e), at: Date.now() });
+    if (N.errors.length > 200) N.errors.shift();
+    console.error('[' + where + ']', e);
+  };
   const LOCALES = { lt: 'lt-LT', en: 'en-GB', lv: 'lv-LV', pl: 'pl-PL', de: 'de-DE' };
   let lang = 'lt';
-  try { lang = localStorage.getItem('nk-lang') || 'lt'; } catch (e) {}
+  try { lang = localStorage.getItem('nk-lang') || 'lt'; } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ }
   if (!LOCALES[lang]) lang = 'lt';
   N.LANG = lang;
   N.LOCALE = LOCALES[lang];
@@ -43,7 +52,7 @@
   N.tp = (n, forms, vars) => N.t(N.plural(n, forms[0], forms[1], forms[2]), vars);
 
   /** Kalbos perjungimas (įsigalioja perkrovus puslapį). */
-  N.setLang = (l) => { try { localStorage.setItem('nk-lang', l); } catch (e) {} location.reload(); };
+  N.setLang = (l) => { try { localStorage.setItem('nk-lang', l); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ } location.reload(); };
 
   // --- Automatinis sąsajos vertimas, kai kalba ne lietuvių ---
   const ATTRS = ['title', 'placeholder', 'aria-label'];

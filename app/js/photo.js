@@ -49,7 +49,7 @@
   const fmtEv = (ev) => (ev > 0 ? '+' : ev < 0 ? '−' : '') + Math.abs(ev).toFixed(1).replace('.', ',') + ' EV';
   const LS_TONE = 'namas.tone', LS_HQ = 'namas.v3hq';
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ } };
 
   const P = (N.Photo = {
     init() {
@@ -95,7 +95,7 @@
       this.syncIcon();
       // įkėlus kitą projektą – jo paros laikas
       const orig = app.setProject;
-      app.setProject = function (...a) { const r = orig.apply(this, a); try { P.syncIcon(); if (!P.pop.hidden) P.syncPop(); } catch (e) {} return r; };
+      app.setProject = function (...a) { const r = orig.apply(this, a); try { P.syncIcon(); if (!P.pop.hidden) P.syncPop(); } catch (e) { N.reportError('photo.syncIcon', e); } return r; };
       // pradžios ekrano kortelėms – mažas 3D vaizdas, kai šablonas atidaromas redaktoriuje
       const origTpl = app.newFromTemplate;
       if (origTpl) app.newFromTemplate = function (id, ...a) { const r = origTpl.call(this, id, ...a); setTimeout(() => P.storeThumb(id), 1400); return r; };
@@ -105,7 +105,7 @@
       const v = this.v3();
       if (!v || !v.setTone) return;
       let t = null;
-      try { t = JSON.parse(lsGet(LS_TONE) || 'null'); } catch (e) {}
+      try { t = JSON.parse(lsGet(LS_TONE) || 'null'); } catch (e) { /* nėra ar sugadintas vietinis įrašas – naudojama numatytoji reikšmė */ }
       if (t) v.setTone(t.mode, t.ev);
       if (lsGet(LS_HQ) === '1' && v.setHighQuality) v.setHighQuality(true);
     },
@@ -209,7 +209,7 @@
             const url = c.toDataURL('image/jpeg', 0.7);
             const IDX = 'nk-th3d-idx';
             let idx = [];
-            try { idx = JSON.parse(localStorage.getItem(IDX) || '[]'); } catch (e) {}
+            try { idx = JSON.parse(localStorage.getItem(IDX) || '[]'); } catch (e) { /* nėra ar sugadintas vietinis įrašas – naudojama numatytoji reikšmė */ }
             idx = idx.filter((x) => x[0] !== id);
             idx.push([id, url.length]);
             // ne daugiau ~1 MB: seniausios išmetamos
@@ -344,7 +344,7 @@
       // sustingdytų langą kelioms sekundėms, nebėra. Jei dar nežinoma – trukmė parodoma kuriant (eigos juostoje).
       const q0 = document.querySelector('#d-q');
       if (q0) q0.addEventListener('change', upd);
-      if (v._ftBest && v.benchRasterAsync) v.benchRasterAsync().then(() => upd()).catch(() => {}); else setTimeout(upd, 0);
+      if (v._ftBest && v.benchRasterAsync) v.benchRasterAsync().then(() => upd()).catch(() => { /* spartos matavimas neprivalomas – laikas įvertinamas iš numatytųjų */ }); else setTimeout(upd, 0);
       this.bindTone(document.querySelector('#dlgf') || document, 'd');
     },
     async runPathTraced(o) {

@@ -144,7 +144,7 @@
     if (r && G.inPoly([q[0] + n[0] * 25, q[1] + n[1] * 25], r.pts)) n = [dy, -dx];
     const ox = q[0] + n[0] * 120, oy = q[1] + n[1] * 120;
     let gz = -45;
-    try { if (N.Terrain && N.Terrain.ground) gz = N.Terrain.ground(p, ox, oy); } catch (e) {}
+    try { if (N.Terrain && N.Terrain.ground) gz = N.Terrain.ground(p, ox, oy); } catch (e) { N.reportError('norms.reljefas', e); }
     return N.levelZ(p, x.o.level) - gz;
   }
   /** Kaimynų namų stačiakampiai – tie patys, kuriuos rodo planas ir 3D (siteui.js, view3d.js). */
@@ -537,7 +537,7 @@
     }
     // dūmų detektoriai: baldų sąraše (cat smoke) arba inžinerijos plane (elektra)
     const det = new Set(p.items.filter((it) => it.cat === 'smoke').map((it) => it.level));
-    try { const ev = N.Eng && N.Eng.view(p); ((ev && ev.elec) || []).forEach((q) => { if (q.t === 'smoke' || q.t === 'smokeco') det.add(q.level); }); } catch (e) {}
+    try { const ev = N.Eng && N.Eng.view(p); ((ev && ev.elec) || []).forEach((q) => { if (q.t === 'smoke' || q.t === 'smokeco') det.add(q.level); }); } catch (e) { N.reportError('norms.dumuDavikliai', e); }
     const noDet = levels.filter((li) => li >= 0 || indoor(p, li).some((r) => classOf(r) === 'gyv')).filter((li) => !det.has(li));
     if (noDet.length) add('įspėjimas', 'smoke', 'Dūmų detektoriai', `Gyvenamajame name privaloma įrengti autonominius dūmų detektorius – bent po vieną kiekviename aukšte. Nėra: ${noDet.map((li) => N.levelName(li).toLowerCase()).join(', ')}.`, `Reikės ${noDet.length} vnt. (~15 € vnt.) – geriausia koridoriuje ar holle.`, noDet.length === 1 ? noDet[0] : null, null, { fx: { k: 'smoke', levels: noDet } });
 

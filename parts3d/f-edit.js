@@ -194,7 +194,7 @@
     e.preventDefault();
     const el = this.renderer.domElement;
     el.focus();
-    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    try { el.setPointerCapture(e.pointerId); } catch (_) { /* rodyklės fiksavimas neprivalomas (pvz. jau atleista ar naršyklė nepalaiko) */ }
     this._drag = {
       id: it.id, it, li, yPlane: y, off: [it.x - f[0], it.y - f[1]], sx: e.clientX, sy: e.clientY, active: false,
       x0: it.x, y0: it.y, rot0: it.rot || 0, x: it.x, y: it.y, rot: it.rot || 0,
@@ -548,7 +548,7 @@
       up: (e) => {
         const d = this._drag;
         if (!d) return;
-        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        try { el.releasePointerCapture(e.pointerId); } catch (_) { /* rodyklės fiksavimas neprivalomas (pvz. jau atleista ar naršyklė nepalaiko) */ }
         if (!d.active) { this._drag = null; const a = hostOf(this); if (a) a.pick3d({ kind: 'item', id: d.id }); return; }
         this._dragEnd(e.type !== 'pointercancel');
       },
@@ -620,7 +620,7 @@
         if (CD !== c) return;
         c.ready = true;
         b.classList.add('v3-lifted');
-        if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
+        if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) { /* vibracija neprivaloma (nepalaikoma ar uždrausta) */ }
         activateCD({ clientX: c.sx, clientY: c.sy });
       }, LONG_MS);
     }
