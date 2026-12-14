@@ -10,7 +10,7 @@ kiekvienam radiniui – regresijos testas.
 |---|---|---|
 | 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6**, 297 patikros: **287 sutampa**, 10 žinomų radinių, 0 naujų nukrypimų (pradžioje 204 / 79) |
 | 2. Invariantai | `tests/tikslumas-invariantai.js` (38 projektai, 7 invariantai, 9/9 mutacijų) | žali; TK-303 (determinizmas) – taisoma |
-| 3. Radiniai T42–T76 | žr. lentelę „T42–T76 būsena“ | 29 ištaisyti (šioje šakoje arba pagrindinio darbininko), 6 taisomi |
+| 3. Radiniai T42–T76 | žr. lentelę „T42–T76 būsena“ | 34 ištaisyti (šioje šakoje arba pagrindinio darbininko), 2 taisomi (T65, T76) |
 | 4. Konstrukcijos | `tests/tikslumas-konstrukcijos.js` (15/15), `tests/t34-tarpatramis.js` (22/22) | T44, T46, T67, T68, T69, T70, T75 ištaisyti; rankiniai sijų/kolonų etalonai – vyksta |
 | 5. Vienetai ir apvalinimas | `tests/tikslumas-vienetai.js` (34/34) | TK-401…407 ištaisyti, TK-408…417 aprašyti |
 | Kiti tikslumo testai | `tikslumas-samata` 21/21, `-geometrija` 25/25, `-stogai` 88, `-zinarastis` 23/23, `-energija` 20/20 | visi `tests/check.sh` |
@@ -52,9 +52,9 @@ normų 3 būsenos ir T45 (N1). Šių temų čia netaisau, tik rašau testus, kur
 | T55 | Stogo mediena žiniaraštyje | ištaisyta (S5) | – |
 | T56 | Poliai sąmatoje ≠ plane | ištaisyta (S5) | `s5-poliai-laikancios.js`, invariantai |
 | T57 | Medinė perdanga pjūvyje kaip betonas | taisoma (brėžinių agentas) | `tikslumas-breziniai.js` |
-| T58 | ŠPP šiltinimas pjūvyje fiksuotas | taisoma | `tikslumas-breziniai.js` |
-| T59 | Dalinis rūsys – pamatai pagal vidurio tašką | taisoma | `tikslumas-breziniai.js` |
-| T60 | Polis pjūvyje kiekvienos sienos viduryje | taisoma | `tikslumas-breziniai.js` |
+| T58 | ŠPP šiltinimas pjūvyje fiksuotas | ištaisyta: šiltinimas = N.insulOf(p).floor (30 cm: −41,5…−11,5) | `tikslumas-breziniai.js` |
+| T59 | Dalinis rūsys – pamatai pagal vidurio tašką | ištaisyta: sienos dalijamos ties rūsio kontūru (46 → 44 m) | `tikslumas-breziniai.js` |
+| T60 | Polis pjūvyje kiekvienos sienos viduryje | ištaisyta: poliai iš N.Core.piles (pjauti / už plokštumos) | `tikslumas-breziniai.js` |
 | T61 | Įstrižas kontūras – stogas 0 € | ištaisyta: 0 → 50 m² (plokščias) | `tikslumas-stogai.js` |
 | T62 | Dangos nuolydis atskiram šlaitui | ištaisyta: `pitchWarns` | `tikslumas-stogai.js` |
 | T63 | Nuolydžio ribos vienoje vietoje | ištaisyta: `RoofGeo.PITCH_RANGE` | `tikslumas-stogai.js` |
@@ -67,7 +67,7 @@ normų 3 būsenos ir T45 (N1). Šių temų čia netaisau, tik rašau testus, kur
 | T70 | 2 a. durys – įėjimas | ištaisyta: „Nėra įėjimo į namą“ | `tikslumas-konstrukcijos.js` |
 | T71 | Tinkavimas `|| true` | ištaisyta: pagal sienos medžiagą | `tikslumas-samata.js` |
 | T72 | Stogo plotas rastru | ištaisyta: 129,96 → 130,19 m²; L forma be dvigubo skaičiavimo | `tikslumas-stogai.js` |
-| T73 | Gruntas pjūvyje fiksuotas | taisoma | `tikslumas-breziniai.js` |
+| T73 | Gruntas pjūvyje fiksuotas | ištaisyta: gruntas iš N.Terrain.ground / natural | `tikslumas-breziniai.js` |
 | T74 | npm test | ištaisyta (pagrindinis) | `tests/check.sh` |
 | T75 | Perdanga be atramų – tyliai | ištaisyta: `str-nosupport` | `tikslumas-konstrukcijos.js` |
 | T76 | 54 tušti `catch (e) {}` | taisoma | `tikslumas-klaidos.js` |
