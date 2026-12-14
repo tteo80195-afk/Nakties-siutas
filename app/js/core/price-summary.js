@@ -63,8 +63,8 @@
       const st = ctx.stages[i];
       const w = s.cold > 0 ? st.mapped * wp : 0, h = s.heat > 0 ? s.heat * ctx.heatPerDay : 0, dr = s.extra - w - h;
       if (w) L('winter', 'GRF-ZIE', t('Žiemos priemonės') + ' – ' + sn(st), 1, 'kompl.', w, t('{c} šaltų d. (< +5 °C): {k} % × etapo kaina {v}', { c: s.cold, k: nf(wp * 100, 1), v: E(st.mapped) }));
-      if (h) L('heat', 'GRF-SIL', t('Laikinas šildymas') + ' – ' + sn(st), s.heat * ctx.area, 'm²·d', ctx.heatPerDay / ctx.area, t('{d} d. × {a} m²', { d: s.heat, a: nf(ctx.area, 1) }));
-      if (Math.abs(dr) >= 0.005) L('drift', 'GRF-BRA', t('Medžiagų brangimas statybų metu') + ' – ' + sn(st), 1, 'kompl.', dr, t('medžiagos {m} × ((1 + {r} %)^(pradžia po {d} d. ÷ 30,44) − 1)', { m: E(st.base * ctx.matShare), r: nf(ctx.drift * 100, 2), d: Math.round(s.start) }));
+      if (h) L('heat', 'GRF-SIL', t('Laikinas šildymas') + ' – ' + sn(st), s.heat * ctx.area, 'm²·d', ctx.heatPerDay / ctx.area, t('{d} šildymo sezono d. × {a} m² × ≈ {k} €/m²·d – prielaida, tikslinama', { d: s.heat, a: nf(ctx.area, 1), k: nf(ctx.heatPerDay / ctx.area, 2) }));
+      if (Math.abs(dr) >= 0.005) L('drift', 'GRF-BRA', t('Medžiagų brangimas statybų metu') + ' – ' + sn(st), 1, 'kompl.', dr, t('medžiagos {m} × ≈ {r} %/m. × pusė statybos trukmės ({y} m. ÷ 2) – prielaida, tikslinama', { m: E(st.base * ctx.matShare), r: nf(ctx.drift * 100, 1), y: nf((x.finish || 0) / 365, 2) }));
     });
     xmemo.set(p, { key, lines: out });
     return out.map((l) => Object.assign({}, l));

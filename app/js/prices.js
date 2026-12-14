@@ -38,7 +38,7 @@
     'KOL-01': E(270, 140, 5, 'vnt', 'Plieninė kolona su padu ir inkarais'), // įvertinimas – TODO-patikrinti
     // T77: viršutinio aukšto lubos medinėmis sijomis (pasirinktinai vietoj g/b plokštės): C24 50×200 kas 60 cm (~0,017 m³/m² × ~450 €/m³),
     // mineralinė vata 20 cm, garo izoliacija, tvirtinimai; kainų lentelėje eilutės nėra – įvertinimas (prielaida – tikslinama), TODO-patikrinti
-    'PER-03': E(19, 14, 0.6, 'm²', 'Medinės lubų sijos su šiltinimu'), // įvertinimas – TODO-patikrinti
+    'PER-03': E(24, 18, 0.6, 'm²', 'Medinės lubų sijos su šiltinimu'), // ≈ kainų pokalbis 2026-12-14: LT rinka 40–45 €/m² → 42 (TODO-patikrinti)
     'KOL-02': E(110, 120, 3, 'vnt', 'Padinis pamatas po kolona 0,8×0,8×0,6 m'), // įvertinimas – TODO-patikrinti (~0,38 m³ betono, ~25 kg armatūros, klojiniai, kasimas)
     'PER-01': E(55, 25, 0.8, 'm²', 'Gelžbetoninė perdanga'),
     'PER-02': E(45, 25, 1.0, 'm²', 'Medinė perdanga'),
@@ -235,7 +235,7 @@
     'APL-GLN-01': E(15, 10, 0.5, 'm²', 'Gėlyno įrengimas (dirvos paruošimas)'), // įvertinimas – patikrinti
     'APL-AUG-01': E(4, 1, 0.05, 'vnt', 'Gėlyno augalai (daugiametės gėlės)'), // įvertinimas – patikrinti
     'APL-SNT-02': E(45, 35, 1, 'm', 'Atraminės sienutės pamatas'), // įvertinimas – patikrinti
-    'APL-ZEM-01': E(0, 24, 0.1, 'm³', 'Aplinkos žemės darbai: iškasa ir grunto išvežimas'), // įvertinimas (kaip PAM-04) – patikrinti; lape „Aplinka“ eilutės nėra. B8: ir reljefo žemės darbai šlaite, ir lauko tinklų tranšėjos (PAM-04 – tik rūsio iškasa)
+    'APL-ZEM-01': E(0, 16.5, 0.1, 'm³', 'Aplinkos žemės darbai: iškasa ir grunto išvežimas'), // ≈ kainų pokalbis 2026-12-14: LT rinka kasimas+išvežimas 11–16 €/m³, siūloma 15–18 → 16,5 (prielaida – tikslinama); lape „Aplinka“ eilutės nėra. B8: ir reljefo žemės darbai šlaite, ir lauko tinklų tranšėjos (PAM-04 – tik rūsio iškasa)
     // V2-E8 sistemos komponentai – kiekiai rodomi, kaina įskaičiuota į sistemos eilutę (DNG-02 pagrindą, terasą, augalą, baseiną), todėl 0
     'APL-PGR-01': E(0, 0, 0, 'm³', 'Skaldos pagrindas'),
     'APL-PGR-02': E(0, 0, 0, 'm³', 'Smėlio sluoksnis'),

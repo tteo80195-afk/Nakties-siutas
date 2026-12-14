@@ -361,7 +361,8 @@
       winterPct: SR.winterMeasures.costPct, winterF: SR.winterMeasures.durationFactor.value,
       groundMonths: new Set(SR.groundMonths.value.map((m) => m - 1)),
       heatPerDay: SR.temporaryHeating.eurPerM2Day.value * area,
-      drift: D.priceDrift.monthlyPct.value / 100,
+      drift: (D.priceDrift.annualPct ? D.priceDrift.annualPct.value : D.priceDrift.monthlyPct.value * 12) / 100, // metinis indeksas (kainų pokalbis): × pusė trukmės
+      heatMonths: (SR.temporaryHeating.heatMonths && SR.temporaryHeating.heatMonths.value) || [10, 11, 12, 1, 2, 3, 4],
     };
   }
 
@@ -401,7 +402,8 @@
     const extra = new Float64Array(n), cold = new Int32Array(n), heat = new Int32Array(n), idle = new Int32Array(n), workA = new Float64Array(n);
     // TIKSLUMAS (B7 priedai): laikinas šildymas – už kalendorinę dieną vieną kartą (lygiagretūs etapai ir džiūvimas tą pačią dieną šildo tą patį namą)
     const heatCal = new Uint8Array(H + 1);
-    const heatDay = (i, c) => { if (!heatCal[c]) { heatCal[c] = 1; heat[i]++; } };
+    const hm = new Set(ctx.heatMonths || []); // laikinas šildymas – tik šildymo sezono mėnesiais (kainų pokalbis)
+    const heatDay = (i, c) => { if (!heatCal[c] && (!hm.size || hm.has(cal.mon[c] + 1))) { heatCal[c] = 1; heat[i]++; } };
     const events = o.detail ? [] : null;
     let evCost = 0;
     const ev = (c, i, rid, addDays, addCost, unit) => {
@@ -510,10 +512,11 @@
       // iš anksto žinomos išlaidos
       if (cold[i] > 0) extra[i] += (s.mapped * between(ctx.winterPct, o.sample ? q[b + 9] : 0.5)) / 100;
       if (heat[i] > 0) extra[i] += heat[i] * ctx.heatPerDay;
-      if (!mit.prebuy && ctx.drift > 0) extra[i] += s.base * ctx.matShare * (Math.pow(1 + ctx.drift, stc[i] / 30.44) - 1);
     }
     let finish = 0;
     for (let i = 0; i < n; i++) if (fin[i] > finish) finish = fin[i];
+    // medžiagų brangimas (kainų pokalbis): medžiagos × metinis indeksas × pusė statybos trukmės (metais) – kiekvienam etapui pagal jo medžiagas
+    if (!mit.prebuy && ctx.drift > 0) for (let i = 0; i < n; i++) extra[i] += S[i].base * ctx.matShare * ctx.drift * (finish / 365) / 2;
     // R4: kainų šuolis – brangsta likusios medžiagos
     if (hitR4) {
       const tau = Math.floor(q[P + 8] * finish), pct = between(R.R4.costImpact, q[P + 9]) / 100;

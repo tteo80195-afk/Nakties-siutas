@@ -102,6 +102,10 @@
     "value": 0.3,
     "source": "TODO-patikrinti"
    },
+   "heatMonths": {
+    "value": [10, 11, 12, 1, 2, 3, 4],
+    "source": "kainų pokalbis 2026-12-14: laikinas šildymas tik šildymo sezono mėnesiais (spalis–balandis), kitais mėnesiais 0 € (≈, prielaida – tikslinama)"
+   },
    "note": "Vidaus šlapieji procesai žiemą galimi, kai namas uždarytas (langai sumontuoti) ir šildomas; laikinas šildymas – papildoma eilutė."
   },
   "screed": {
@@ -130,6 +134,12 @@
   }
  },
  "priceDrift": {
+  "annualPct": {
+   "value": 3.5,
+   "min": 2,
+   "max": 5,
+   "source": "kainų pokalbis 2026-12-14: brangimas = medžiagų suma × metinis indeksas (~2–5 %, ≈ 3,5 %) × pusė statybos trukmės (metais); LT indeksas – TODO-patikrinti (VDA)"
+  },
   "monthlyPct": {
    "value": 0.3,
    "source": "kaimynų statybos kainų indeksai 2025–2026 (PL +3,8–6,2 %, LV +1,9–2 %, EE +1,5 % per metus); LT indeksas – TODO (VDA)"

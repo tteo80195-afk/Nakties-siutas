@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 7 412 460 € (**+7,05 %**; šablonų pokytis +2,33 % … +10,24 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,9 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 7 386 372 € (**+6,67 %**; šablonų pokytis +1,97 % … +9,84 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,6 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 278 285 | +8,07 % | 7,5 % |
-| barn-15 | 248 894 | 258 932 | +4,03 % | 7,7 % |
-| barn-90 | 195 642 | 205 711 | +5,15 % | 6,6 % |
-| cabin-40 | 122 224 | 130 586 | +6,84 % | 6,3 % |
-| drugelis-110 | 206 824 | 217 646 | +5,23 % | 6,5 % |
-| dviaukstis-180 | 292 600 | 317 342 | +8,46 % | 9,7 % |
-| dviaukstis-terasa | 249 009 | 264 525 | +6,23 % | 7,2 % |
-| dvibutis | 327 747 | 353 836 | +7,96 % | 10,0 % |
-| erdvus-120 | 218 822 | 233 508 | +6,71 % | 8,5 % |
-| jaukus-80 | 158 862 | 169 006 | +6,39 % | 7,0 % |
-| keturslaitis-140 | 241 578 | 266 004 | +10,11 % | 8,3 % |
-| klasika-mansarda | 248 898 | 257 849 | +3,60 % | 7,9 % |
-| kompaktiskas-110 | 187 515 | 196 088 | +4,57 % | 7,0 % |
-| kubas-160 | 279 994 | 293 298 | +4,75 % | 6,5 % |
-| l-150 | 245 908 | 269 589 | +9,63 % | 8,9 % |
-| mansarda-130 | 243 807 | 249 484 | +2,33 % | 8,4 % |
-| miesto-3 | 252 416 | 270 107 | +7,01 % | 6,8 % |
-| mini-barn-60 | 151 209 | 163 119 | +7,88 % | 5,9 % |
-| pusantro-160 | 276 411 | 286 476 | +3,64 % | 9,2 % |
-| seimos-100 | 180 689 | 193 663 | +7,18 % | 7,3 % |
-| skandinaviskas-120 | 225 792 | 247 892 | +9,79 % | 8,1 % |
-| sodyba-pirtis | 214 193 | 235 150 | +9,78 % | 7,6 % |
-| su-garazu-120 | 193 824 | 208 213 | +7,42 % | 7,9 % |
-| su-garazu-180 | 306 709 | 334 058 | +8,92 % | 10,2 % |
-| su-kabinetu-garazu | 328 477 | 356 429 | +8,51 % | 10,3 % |
-| su-rusiu | 305 044 | 325 797 | +6,80 % | 8,4 % |
-| vienslaitis-100 | 185 833 | 199 906 | +7,57 % | 7,1 % |
-| vila-220 | 388 237 | 420 776 | +8,38 % | 9,2 % |
-| zalias-130 | 189 753 | 209 183 | +10,24 % | 6,7 % |
+| atriumas-170 | 257 501 | 277 298 | +7,69 % | 7,2 % |
+| barn-15 | 248 894 | 258 019 | +3,67 % | 7,4 % |
+| barn-90 | 195 642 | 205 000 | +4,78 % | 6,3 % |
+| cabin-40 | 122 224 | 130 108 | +6,45 % | 5,9 % |
+| drugelis-110 | 206 824 | 217 038 | +4,94 % | 6,2 % |
+| dviaukstis-180 | 292 600 | 316 372 | +8,12 % | 9,4 % |
+| dviaukstis-terasa | 249 009 | 263 730 | +5,91 % | 6,9 % |
+| dvibutis | 327 747 | 352 258 | +7,48 % | 9,6 % |
+| erdvus-120 | 218 822 | 232 516 | +6,26 % | 8,1 % |
+| jaukus-80 | 158 862 | 168 441 | +6,03 % | 6,7 % |
+| keturslaitis-140 | 241 578 | 265 250 | +9,80 % | 8,1 % |
+| klasika-mansarda | 248 898 | 256 998 | +3,25 % | 7,6 % |
+| kompaktiskas-110 | 187 515 | 195 377 | +4,19 % | 6,6 % |
+| kubas-160 | 279 994 | 292 303 | +4,40 % | 6,2 % |
+| l-150 | 245 908 | 268 781 | +9,30 % | 8,6 % |
+| mansarda-130 | 243 807 | 248 603 | +1,97 % | 8,1 % |
+| miesto-3 | 252 416 | 269 309 | +6,69 % | 6,5 % |
+| mini-barn-60 | 151 209 | 162 517 | +7,48 % | 5,6 % |
+| pusantro-160 | 276 411 | 285 363 | +3,24 % | 8,9 % |
+| seimos-100 | 180 689 | 193 071 | +6,85 % | 7,0 % |
+| skandinaviskas-120 | 225 792 | 247 207 | +9,48 % | 7,9 % |
+| sodyba-pirtis | 214 193 | 234 422 | +9,44 % | 7,3 % |
+| su-garazu-120 | 193 824 | 207 565 | +7,09 % | 7,6 % |
+| su-garazu-180 | 306 709 | 332 498 | +8,41 % | 9,7 % |
+| su-kabinetu-garazu | 328 477 | 355 085 | +8,10 % | 9,9 % |
+| su-rusiu | 305 044 | 325 250 | +6,62 % | 8,2 % |
+| vienslaitis-100 | 185 833 | 199 311 | +7,25 % | 6,9 % |
+| vila-220 | 388 237 | 418 262 | +7,73 % | 8,7 % |
+| zalias-130 | 189 753 | 208 419 | +9,84 % | 6,3 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -407,3 +407,38 @@ Laikas stulpelyje „Data“ – commit'o laikas UTC (su hash), ne apytikslis (�
 | 2026-12-14 | TIKSLUMAS TK-605 | 25 šablonai (visi, išskyrus 4 be angų > 2,4 m laikančiose sienose) | SIE-07 −3,5…−9,0 m; SIJ-01 +3,5…+9,0 m (HEB100…HEB240, daugiklis pagal masę); struct +1…+3 × str-bigopen; kitų radinių kodai nepakito | – | +0,08 % (atriumas-170) … +0,48 % (su-garazu-180) | `--write` nedaryta (auksiniai vaizdai derinami koordinatoriaus); skirtumas – `golden.js --check` po TK-605 su auksiniais vaizdais iš 0d73764 (tikslumas). TK-603/604 šablonų nekeičia (juose sijų ir kolonų nėra) |
 | 2026-12-14 | TIKSLUMAS B8 | visi 29 – suma be pokyčio | Lauko tinklų tranšėjų kasimas (etapas „mep“): kodas `mep:PAM-04` → `mep:APL-ZEM-01` (kiekis tas pats); reljefo žemės darbai šlaite (etapas „prep“, šablonuose nėra – tik etalonas sklypas) – taip pat APL-ZEM-01 | pvz. cabin-40 PAM-04 29,0 m³ = 696,00 €; kompaktiskas-110 43,6 m³ = 1 046,40 €; su-rusiu 28,5 m³ = 684,00 € | APL-ZEM-01 tie patys kiekiai ir sumos (24 €/m³ = lapo PAM-04 24 €/m³); visų 29 sumos Δ = 0,00 € | PAM-04 („Rūsio iškasa ir grunto išvežimas“) paliktas tik rūsio iškasai. Kainos sutampa, todėl permokėjimo nebuvo; klaida – bendras kodas: statybininko savas rūsio iškasos įkainis keitė tranšėjų ir šlaito darbų kainą (kompaktiskas-110 su PAM-04 50 €/m³: +1 133,60 € be rūsio). Šalutinis poveikis: tranšėjų eilutė dabar „prielaida – tikslinama“ (APL-ZEM-01 – prices.js įvertinimas, lape eilutės nėra) – preliminarių kainų dalis +0,15 (miesto-3) … +0,66 p. p. (erdvus-120), iš viso 27 696 € per 29 šablonus. Auksinių vaizdų skirtumai – tik eilutės rakto pervadinimas (2 rakto pokyčiai kiekviename šablone); `--write` nedaryta. |
 | 2026-12-14 | TIKSLUMAS TK-311 (patikslinta) | 9 šablonai su aliuminio / medžio–aliuminio HST: l-150, atriumas-170, barn-90, barn-15, kubas-160, vila-220, drugelis-110, zalias-130, mini-barn-60 | HST rėmo daugiklis ribojamas rinkos duomenimis: aliuminis ≤ ×1,6, medis–aliuminis ≤ ×1,5, medis ≤ ×1,4 (buvo langų rėmų santykis ×2,46 / ×2,16) | pvz. barn-90 209 458 €, mini-barn-60 166 112 € | 205 711 € (−1,79 %), 163 119 € (−1,80 %); visi 9: −0,89…−1,80 % | Šaltiniai (paieška): trade2base.com 2026 – 2 varčių PVC £1 300–2 200, aliuminis £2 500–5 000+ (~1,5–2×); vufold.co.uk aliuminio lift-and-slide ~£780–820/m² su montavimu. Programos ×2,46 davė ~1 500 €/m² vien medžiagų – per daug. Riba – prielaida, tikslinama kainų pokalbyje (LT gamintojų kainos) |
+
+### Kainų pokalbio prielaidos (2026-12-14 ~14:20 UTC)
+Kainų pokalbis patikrino 5 prielaidas su LT rinkos šaltiniais. Parametrai: `schedule-data.js` `temporaryHeating.heatMonths` [10…4], `priceDrift.annualPct` 3,5 (2–5); `prices.js` APL-ZEM-01 ≈ 16,5 €/m³ (buvo 24), PER-03 ≈ 42 €/m² (buvo 33; šablonuose nenaudojama – T77 pasirenkama). HST ×2,46 – tinka, nekeista. Testas `tests/kainu-prielaidos.js`.
+
+| Data | Pakeitimas | Šablonas | Kodai | Buvo | Dabar | Pastaba |
+|---|---|---|---|---|---|---|
+| 2026-12-14 | Kainų pokalbio prielaidos | cabin-40 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 130 586 € | 130 108 € (-0.37 %) | priedai 3 281 → 3 087 €; aplinka 15 281 → 15 215 €; inžinerija 24 934 → 24 717 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | jaukus-80 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 169 006 € | 168 441 € (-0.33 %) | priedai 4 895 → 4 628 €; aplinka 13 207 → 13 118 €; inžinerija 28 004 → 27 796 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | seimos-100 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 193 663 € | 193 071 € (-0.31 %) | priedai 6 035 → 5 747 €; aplinka 13 742 → 13 651 €; inžinerija 30 018 → 29 805 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | su-garazu-120 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 208 213 € | 207 565 € (-0.31 %) | priedai 6 317 → 6 006 €; aplinka 14 826 → 14 707 €; inžinerija 30 638 → 30 420 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | erdvus-120 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 233 508 € | 232 516 € (-0.42 %) | priedai 9 095 → 8 676 €; aplinka 14 126 → 14 038 €; inžinerija 34 592 → 34 108 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | l-150 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 269 589 € | 268 781 € (-0.30 %) | priedai 11 854 → 11 447 €; aplinka 14 315 → 14 228 €; inžinerija 35 665 → 35 350 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | su-garazu-180 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 334 058 € | 332 498 € (-0.47 %) | priedai 15 426 → 14 836 €; aplinka 34 992 → 34 365 €; inžinerija 38 894 → 38 549 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | atriumas-170 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 278 285 € | 277 298 € (-0.35 %) | priedai 12 546 → 12 077 €; aplinka 21 846 → 21 721 €; inžinerija 37 233 → 36 841 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | barn-90 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 205 711 € | 205 000 € (-0.35 %) | priedai 6 171 → 5 844 €; aplinka 19 563 → 19 472 €; inžinerija 29 837 → 29 545 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | barn-15 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 258 932 € | 258 019 € (-0.35 %) | priedai 12 151 → 11 628 €; aplinka 20 750 → 20 660 €; inžinerija 36 990 → 36 691 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | mansarda-130 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 249 484 € | 248 603 € (-0.35 %) | priedai 12 200 → 11 728 €; aplinka 20 444 → 20 353 €; inžinerija 35 975 → 35 658 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | klasika-mansarda | GRF-SIL, GRF-BRA, APL-ZEM-01 | 257 849 € | 256 998 € (-0.33 %) | priedai 11 972 → 11 455 €; aplinka 20 214 → 20 127 €; inžinerija 35 841 → 35 595 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | kubas-160 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 293 298 € | 292 303 € (-0.34 %) | priedai 12 951 → 12 349 €; aplinka 18 116 → 18 029 €; inžinerija 37 434 → 37 127 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | dviaukstis-terasa | GRF-SIL, GRF-BRA, APL-ZEM-01 | 264 525 € | 263 730 € (-0.30 %) | priedai 12 660 → 12 192 €; aplinka 13 603 → 13 516 €; inžinerija 36 429 → 36 188 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | su-rusiu | GRF-SIL, GRF-BRA, APL-ZEM-01 | 325 797 € | 325 250 € (-0.17 %) | priedai 17 106 → 16 864 €; aplinka 14 048 → 13 956 €; inžinerija 40 056 → 39 842 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | miesto-3 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 270 107 € | 269 309 € (-0.30 %) | priedai 14 471 → 13 897 €; aplinka 5 742 → 5 649 €; inžinerija 36 347 → 36 216 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | dvibutis | GRF-SIL, GRF-BRA, APL-ZEM-01 | 353 836 € | 352 258 € (-0.45 %) | priedai 22 605 → 21 825 €; aplinka 14 236 → 14 018 €; inžinerija 54 421 → 53 841 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | vila-220 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 420 776 € | 418 262 € (-0.60 %) | priedai 26 082 → 24 669 €; aplinka 41 242 → 40 620 €; inžinerija 49 367 → 48 888 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | keturslaitis-140 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 266 004 € | 265 250 € (-0.28 %) | priedai 10 911 → 10 457 €; aplinka 22 313 → 22 224 €; inžinerija 33 287 → 33 076 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | drugelis-110 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 217 646 € | 217 038 € (-0.28 %) | priedai 7 201 → 6 877 €; aplinka 13 859 → 13 771 €; inžinerija 29 558 → 29 362 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | vienslaitis-100 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 199 906 € | 199 311 € (-0.30 %) | priedai 6 249 → 5 942 €; aplinka 13 607 → 13 519 €; inžinerija 29 464 → 29 264 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | zalias-130 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 209 183 € | 208 419 € (-0.37 %) | priedai 8 166 → 7 799 €; aplinka 12 133 → 12 046 €; inžinerija 32 072 → 31 762 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | skandinaviskas-120 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 247 892 € | 247 207 € (-0.28 %) | priedai 9 728 → 9 347 €; aplinka 21 822 → 21 731 €; inžinerija 31 641 → 31 428 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | dviaukstis-180 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 317 342 € | 316 372 € (-0.31 %) | priedai 19 147 → 18 680 €; aplinka 15 114 → 14 995 €; inžinerija 44 115 → 43 731 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | kompaktiskas-110 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 196 088 € | 195 377 € (-0.36 %) | priedai 6 768 → 6 463 €; aplinka 9 790 → 9 710 €; inžinerija 32 149 → 31 822 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | sodyba-pirtis | GRF-SIL, GRF-BRA, APL-ZEM-01 | 235 150 € | 234 422 € (-0.31 %) | priedai 8 670 → 8 247 €; aplinka 22 513 → 22 423 €; inžinerija 31 717 → 31 500 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | su-kabinetu-garazu | GRF-SIL, GRF-BRA, APL-ZEM-01 | 356 429 € | 355 085 € (-0.38 %) | priedai 22 275 → 21 540 €; aplinka 17 108 → 16 917 €; inžinerija 47 639 → 47 222 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | mini-barn-60 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 163 119 € | 162 517 € (-0.37 %) | priedai 4 212 → 3 942 €; aplinka 16 379 → 16 315 €; inžinerija 27 224 → 26 957 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
+| 2026-12-14 | Kainų pokalbio prielaidos | pusantro-160 | GRF-SIL, GRF-BRA, APL-ZEM-01 | 286 476 € | 285 363 € (-0.39 %) | priedai 15 252 → 14 671 €; aplinka 14 464 → 14 349 €; inžinerija 41 952 → 41 535 €. Laikinas šildymas tik šildymo sezono mėn. (spal.–bal.), brangimas = medžiagos × ≈ 3,5 %/m. × pusė trukmės, APL-ZEM-01 24 → ≈ 16,5 €/m³ |
