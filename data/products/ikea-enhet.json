@@ -1,0 +1,26 @@
+{
+ "id": "ikea-enhet",
+ "name": "Virtuvė – IKEA ENHET",
+ "maker": "IKEA",
+ "kind": "run",
+ "rooms": ["kitchen", "living", "dining"],
+ "item": { "cat": "pf-enhet", "grp": "Virtuvė", "model": "kitchen", "sym": "kitchen", "w": 240, "d": 62, "h": 215 },
+ "note": "Lape yra tik dalies spintelių kainos; durų ir rankenėlių kainų nėra – tokios eilutės be kainos („Trūksta kainos“), ne tyliai praleidžiamos.",
+ "params": {
+  "baseWidths": { "values": [40, 60, 80], "src": "PS-02.1" },
+  "baseDepth": { "value": 60, "src": "PS-02.1" },
+  "baseHeight": { "value": 75, "src": "PS-02.1" },
+  "legs": { "value": 12.5, "src": "PS-02.1" },
+  "wallWidths": { "values": [40, 60, 80], "src": "PS-02.1" },
+  "wallHeight": { "value": 75, "src": "PS-02.1" },
+  "tallWidth": { "value": 30, "src": "PS-02.1" }
+ },
+ "prices": {
+  "base": { "60": 95, "src": "PS-02.1", "name": "ENHET grindinė spintelė su 3 stalčiais {w}×60×75" },
+  "wall": { "40": 40, "60": 45, "80": 50, "src": "PS-02.1", "name": "ENHET sieninė spintelė su lentyna {w}×30×75" },
+  "tall": { "30": 90, "src": "PS-02.1", "name": "ENHET aukšta spintelė 30×30×180" },
+  "legsPair": { "value": 5, "src": "PS-02.1", "name": "ENHET kojelės 12,5 cm (2 vnt.)" }
+ },
+ "missing": { "doors": "ENHET durys ir rankenėlės (lape kainos nėra)" },
+ "worktop": "VIR-02"
+}

@@ -179,6 +179,42 @@ const PROGS2 = [
   chk(dr.pads === dr.cols && dr.fp === dr.pads && (!dr.has3d || dr.pad3 === dr.pads) && dr.secPad > 0, `pamatai iš modelio: padiniai pamatai po ${dr.pads} apatinėmis kolonomis – pamatų plane ${dr.fp}, 3D ${dr.pad3}, pjūvyje`, dr);
   chk(dr.list.length === 1 && dr.info && dr.info.bearing >= 4 && dr.info.arrows > 0 && dr.info.over === 0 && dr.sheetLbl && dr.sheets === 1 && dr.tplOk === 29, `konstrukcijų schema K-11: laikančios sienos ${dr.info && dr.info.bearing}, pertvaros ${dr.info && dr.info.partitions}, perdangos kryptis ir tarpatramiai (${dr.info && dr.info.arrows} rodyklės, virš ribos ${dr.info && dr.info.over}), sijos ir kolonos; lapas yra visuose 29 šablonuose`, dr.info);
 
+  // 2e. įrankiai „Sija“ ir „Kolona“, plokščių kryptis patalpoje, padinio pamato eilutė (KOL-02) tik po apatine kolona
+  await pg.evaluate(async (CASE) => { const A = N.App; A.setProject(eval(CASE), true); if (A.showStart) A.showStart(false); A.setStep('plan'); await new Promise((r) => setTimeout(r, 300)); A.setTool('beam'); }, CASE);
+  const toScr = (x, y) => pg.evaluate(([x, y]) => { const m = document.querySelector('#svg polygon[data-k="r"]').getScreenCTM(); return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; }, [x, y]);
+  const pB = await toScr(553, 700);
+  await pg.keyboard.down('Shift'); await pg.mouse.click(pB[0], pB[1]); await pg.keyboard.up('Shift'); await pg.waitForTimeout(400);
+  const tb = await pg.evaluate(() => { const A = N.App, S = N.Core.Structure, b = S.allBeams(A.p)[0]; return { n: S.allBeams(A.p).length, b: b && { a: b.a, b: b.b, prod: b.product, clear: b.clear, slab: b.slab }, u: A.hist.u.length, ends: b && [b.a, b.b].every((q) => N.bearingWalls(A.p, 0).some((w) => N.G.proj(w.a, w.b, q).d < 1)), tools: [...document.querySelectorAll('#dock [data-tool]')].map((x) => x.dataset.tool) }; });
+  chk(tb.n === 1 && tb.ends && tb.b.slab === 'manual' && tb.u === 1 && tb.tools.includes('beam') && tb.tools.includes('column'), `įrankis „Sija“ (Shift – skersai ilgosios krypties): ${tb.b && tb.b.prod}, L = ${tb.b && tb.b.clear / 100} m, galai ant laikančių sienų, vienas žingsnis`, tb);
+  await pg.evaluate(() => N.App.setTool('column'));
+  const pC = await pg.evaluate(() => { const b = N.Core.Structure.allBeams(N.App.p)[0]; return [(b.a[0] + b.b[0]) / 2, (b.a[1] + b.b[1]) / 2 + 4]; });
+  const pc = await toScr(pC[0], pC[1]); await pg.mouse.click(pc[0], pc[1]); await pg.waitForTimeout(400);
+  const tc = await pg.evaluate(() => { const A = N.App, S = N.Core.Structure, e = A.est(), q = (id) => e.lines.filter((l) => l.id === id).reduce((s, l) => s + l.qty, 0); const c = S.allCols(A.p)[0], b = S.allBeams(A.p)[0]; return { cols: S.allCols(A.p).length, onBeam: c && N.G.proj(b.a, b.b, [c.x, c.y]).d < 1, u: A.hist.u.length, kol1: q('KOL-01'), kol2: q('KOL-02'), pads: S.pads(A.p).length }; });
+  chk(tc.cols === 1 && tc.onBeam && tc.u === 2 && tc.kol1 === 1 && tc.kol2 === 1 && tc.pads === 1, 'įrankis „Kolona“: spustelėjus ant sijos – kolona ant jos ašies, vienas žingsnis; sąmatoje KOL-01 1 vnt. ir padinis pamatas KOL-02 1 vnt.', tc);
+  // plokščių kryptis: visos patalpos „išilgai x“ → tarpatramis matuojamas ilgąja kryptimi (16,2 m); atgal „automatiškai“ – 9,6 m
+  const sd = await pg.evaluate(async () => {
+    const A = N.App, S = N.Core.Structure; A.p.supports = []; A.commit();
+    const v0 = S.findings(A.p).map((f) => f.val);
+    const r = A.p.rooms.find((x) => x.id === 'r4'); A.setTool('select'); A.select({ kind: 'room', id: r.id });
+    await new Promise((res) => setTimeout(res, 200));
+    const sel = document.getElementById('f-slabdir'), opts = sel ? [...sel.options].map((o) => o.value) : [];
+    A.p.rooms.forEach((q) => { q.slabDir = 'x'; }); A.commit();
+    const v1 = S.findings(A.p).map((f) => f.val), arrows = N.Drawings.sheetSVG(A.p, 'struct', 0, {}).svg.match(/L = 16,2 m/g);
+    A.p.rooms.forEach((q) => { delete q.slabDir; }); A.commit();
+    return { v0, v1, v2: S.findings(A.p).map((f) => f.val), opts, arrows: arrows ? arrows.length : 0 };
+  });
+  chk(sd.v0[0] === '9,6 m' && sd.v1[0] === '16,2 m' && sd.v2[0] === '9,6 m' && sd.opts.join() === 'auto,x,y' && sd.arrows > 0, 'plokščių kryptis patalpoje (skydelis „Perdanga virš patalpos“): „išilgai x“ – tarpatramis 16,2 m ir schemoje rodyklės išilgai, „automatiškai“ – 9,6 m', sd);
+  // sukrautos kolonos: dviejų aukštų šablone kolonos virš aukšto – iki pamato; KOL-02 tik po apatinėmis
+  const st = await pg.evaluate(() => {
+    const p = N.normalize(N.TEMPLATES.find((t) => t.id === 'kompaktiskas-110').build()), S = N.Core.Structure;
+    const f = S.findings(p).find((x) => x.level === 1), pr = f && S.proposals(p, f).find((x) => x.k === 'col');
+    if (!pr) return { none: true };
+    S.applyOps(p, pr.ops);
+    const e = N.estimate(p), q = (id) => e.lines.filter((l) => l.id === id).reduce((s, l) => s + l.qty, 0), C = S.allCols(p);
+    return { cols: C.length, up: C.filter((c) => c.level === 1).length, low: C.filter((c) => c.level === 0).length, kol1: q('KOL-01'), kol2: q('KOL-02'), pads: S.pads(p).length, foundPads: N.Drawings.contentSVG(p, 'found', 0, { S: 100 }).info.pads };
+  });
+  chk(!st.none && st.low >= 1 && st.kol1 === st.cols && st.kol2 === st.pads && st.pads === st.low && st.pads < st.cols && st.foundPads === st.pads, `sukrautos kolonos (kompaktiskas-110, lubų perdanga): kolonų ${st.cols} (${st.up} viršuje + ${st.low} apačioje), KOL-01 ${st.kol1} vnt., padinių pamatų KOL-02 ${st.kol2} – tik po apatinėmis`, st);
+
   // 3. generatorius: dviejų aukštų variantai be str-offset ir str-span
   const GV = [];
   for (const pr of PROGS2) {

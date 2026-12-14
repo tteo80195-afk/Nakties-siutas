@@ -187,19 +187,88 @@
       facts: { family: 'ikea-pax', L: c.L, len, door: c.door, ceil: c.ceil, height: c.height, depth: c.depth, frames: frames.map((w) => ({ w, allowed: F.params.frameWidths.values })), slidingMin: F.params.slidingCeilingMin.value } };
   }
 
+  /* ================= Bendros virtuvės linijos (ENHET, vietinė rinka) ir kaina už metrą ================= */
+  const tpl = (t, w) => String(t || '').replace('{w}', w);
+  function runResolve(id, c0) {
+    const F = D()[id], P = F.prices, Pa = F.params;
+    const c = Object.assign({ L: 240, wall: true, tall: false, ceil: 260 }, c0 || {});
+    const pre = id === 'ikea-enhet' ? 'ENHET' : 'VENTO';
+    const lines = [], parts = [], mods = [];
+    let L = c.L;
+    if (c.tall && Pa.tallWidth) { mods.push({ t: 'tall', w: Pa.tallWidth.value }); L -= Pa.tallWidth.value; }
+    const W = Pa.baseWidths.values;
+    const f = c.modules ? { ok: true, widths: c.modules.filter((m) => m.t === 'base').map((m) => m.w), filler: 0 } : C.Runs.fill(Math.max(0, L), { widths: W, pen: W.reduce((o, w) => Object.assign(o, { [w]: (P.base && P.base[w] != null ? 0 : 6) + (w === 60 ? 0 : 1) }), {}), maxFill: 5 }); // pirmenybė pločiams, kurių kaina lape yra
+    if (!f.ok) return { sku: 'PF-' + pre, name: F.name, dims: { w: 0, d: 60, h: 80 }, parts, lines, points: [], cfg: c, modules: [], layoutOk: false, why: f.why, facts: { family: id, L: c.L, len: 0, modules: [] } };
+    f.widths.forEach((w) => mods.push({ t: 'base', w }));
+    if (f.filler > 0.05) mods.push({ t: 'filler', w: f.filler });
+    // kodas registruojamas tik tada, kai lape yra kaina; kitaip – PriceBook.missing (sąmatoje „Trūksta kainos“)
+    const priced = (key, w, map, name, qty) => {
+      const has = map && map[w] != null;
+      const cd = 'PF-' + pre + '-' + key + w;
+      if (has) code(cd, map[w], 0, tpl(name || map.name, w), 'kat');
+      lines.push(C.Products.priceLine({ code: cd, qty, unit: 'vnt', name: tpl((map && map.name) || name, w) + (has ? '' : ' – trūksta kainos') }));
+      parts.push({ code: cd, name: tpl((map && map.name) || name, w), qty, missing: !has });
+    };
+    mods.forEach((m) => {
+      if (m.t === 'tall') priced('T', m.w, P.tall, 'Aukšta spintelė {w}', 1);
+      else if (m.t === 'base') {
+        priced('B', m.w, P.base, pre + ' apatinė spintelė {w}', 1);
+        if (c.wall && Pa.wallWidths.values.includes(m.w)) priced('W', m.w, P.wall, pre + ' pakabinama spintelė {w}', 1);
+      }
+    });
+    const nBase = mods.filter((m) => m.t === 'base').length;
+    if (P.legsPair && nBase) lines.push(line(code('PF-' + pre + '-LEGS', P.legsPair.value, 0, P.legsPair.name, 'kat'), nBase * 2, P.legsPair.name + ' (2 poros spintelei – prielaida)'));
+    if (F.missing && F.missing.doors) { const n = mods.filter((m) => m.t !== 'filler').length + (c.wall ? mods.filter((m) => m.t === 'base' && Pa.wallWidths.values.includes(m.w)).length : 0); lines.push(C.Products.priceLine({ code: 'PF-' + pre + '-DOORS', qty: n, unit: 'vnt', name: F.missing.doors })); }
+    if (F.missing && F.missing.wall && c.wall && !mods.some((m) => m.t === 'base' && Pa.wallWidths.values.includes(m.w))) lines.push(C.Products.priceLine({ code: 'PF-' + pre + '-W', qty: 1, unit: 'kompl.', name: F.missing.wall }));
+    const top = mods.filter((m) => m.t !== 'tall').reduce((a, m) => a + m.w, 0) / 100;
+    if (F.worktop && top > 0) lines.push(C.Products.priceLine({ code: F.worktop, qty: top, unit: 'm', name: 'Stalviršis', f: `ilgis ${top} m` }));
+    const len = mods.reduce((a, m) => a + m.w, 0);
+    const bh = Pa.baseHeight.value + (Pa.legs ? Pa.legs.value : 0);
+    return { sku: 'PF-' + pre, name: F.name, dims: { w: len, d: Pa.baseDepth.value + 2, h: c.wall ? bh + 55 + (Pa.wallHeight ? Pa.wallHeight.value : 72) : bh + 3 }, parts, lines: merge(lines), points: [], cfg: c, modules: mods, layoutOk: true,
+      facts: { family: id, L: c.L, len, missing: lines.filter((l) => l.src === 'missing').length, modules: mods.filter((m) => m.t !== 'filler').map((m) => ({ t: m.t, w: m.w, allowed: m.t === 'tall' ? [Pa.tallWidth.value] : W })) } };
+  }
+  function perMeterResolve(id, c0) {
+    const F = D()[id], P = F.prices;
+    const c = Object.assign({ L: 300, material: 'LMDP', ceil: 260 }, c0 || {});
+    const lines = [];
+    const q = c.L / 100;
+    lines.push(line(code('PF-UZS-M', P.perMeter.value, 0, P.perMeter.name, 'est'), q, P.perMeter.name + ' (kaina – vienas šaltinis, tikslinama)'));
+    if (c.material === 'MDF') lines.push(C.Products.priceLine({ code: 'PF-UZS-MDF', qty: q, unit: 'm', name: F.missing.mdf }));
+    const top = q;
+    lines.push(C.Products.priceLine({ code: 'VIR-02', qty: top, unit: 'm', name: 'Stalviršis', f: `ilgis ${top} m` }));
+    return { sku: 'PF-UZS', name: F.name, dims: { w: c.L, d: 62, h: 225 }, parts: [{ code: 'PF-UZS-M', name: 'Virtuvė pagal užsakymą, ' + c.material, qty: q }], lines, points: [], cfg: c, modules: [{ t: 'run', w: c.L }], layoutOk: true,
+      facts: { family: id, L: c.L, len: c.L, missing: lines.filter((l) => l.src === 'missing').length, modules: [] } };
+  }
+
   /* ================= registracija ================= */
   const famDef = (id, resolveFn) => ({ scope: 'family', facts: (r) => r.facts, resolve: resolveFn, cfgOf: (it) => Object.assign({}, it.pf || {}, { L: it.pfL || (it.pf && it.pf.L) || (N.itemDims ? N.itemDims(it).w : it.w) || 300 }) });
   function register() {
     if (!C.Products || !N.PRODUCT_FAMILIES) return;
     if (D()['ikea-metod']) C.Products.register('ikea-metod', famDef('ikea-metod', metodResolve));
     if (D()['ikea-pax']) C.Products.register('ikea-pax', famDef('ikea-pax', paxResolve));
+    Object.keys(D()).forEach((id) => {
+      const k = D()[id].kind;
+      if (k === 'run') C.Products.register(id, famDef(id, (c) => runResolve(id, c)));
+      else if (k === 'perMeter') C.Products.register(id, famDef(id, (c) => perMeterResolve(id, c)));
+    });
   }
   register();
 
   /** 3–5 variantai pagal taisykles: be block pažeidimų, surikiuoti pagal kainą. */
   function variants(id, ctx = {}) {
     const L = ctx.L || 300, ceil = ctx.ceil || 260;
-    const cands = id === 'ikea-metod' ? [
+    const kind = (D()[id] || {}).kind;
+    const cands = kind === 'run' ? [
+      { key: 'base', label: 'Tik apatinės spintelės', cfg: { wall: false } },
+      { key: 'wall', label: 'Apatinės ir pakabinamos', cfg: { wall: true } },
+      { key: 'compact', label: 'Trumpesnė (vieta šaldytuvui 60 cm)', cfg: { wall: true, L: Math.max(120, L - 60) } },
+    ].concat(D()[id].params.tallWidth ? [{ key: 'tall', label: 'Su aukšta spintele', cfg: { wall: true, tall: true } }] : [])
+      : kind === 'perMeter' ? [
+        { key: 'lmdp', label: 'LMDP, visa siena', cfg: { material: 'LMDP' } },
+        { key: 'compact', label: 'LMDP, vieta šaldytuvui 60 cm', cfg: { material: 'LMDP', L: Math.max(120, L - 60) } },
+        { key: 'mdf', label: 'Dažytas MDF (priedas – pagal užklausą)', cfg: { material: 'MDF' } },
+      ]
+      : id === 'ikea-metod' ? [
       { key: 'budget', label: 'Biudžetinė (ASKERSUND, žemos sieninės)', cfg: { line: 'ASKERSUND', wallH: 60 } },
       { key: 'white', label: 'Balta lygi (VEDDINGE)', cfg: { line: 'VEDDINGE', wallH: 80 } },
       { key: 'tall', label: 'Su aukšta spinta (STENSUND)', cfg: { line: 'STENSUND', wallH: 80, tall: true } },
@@ -227,6 +296,10 @@
   function defineItems() {
     if (!N.ITEMS || N.ITEMS['pf-metod']) return;
     const F = D();
+    Object.keys(F).forEach((id) => {
+      const it = F[id].item;
+      if (it && it.cat && !N.ITEMS[it.cat]) N.ITEMS[it.cat] = Object.assign({ name: F[id].name + ' (konfigūruojama)', price: 'VIR-02', family: id, hidden: true, noSizes: true, wall: true, colors: [['#f2f2ef', 'Balta'], ['#3b3f45', 'Grafito'], ['#c9a27a', 'Ąžuolas']] }, { grp: it.grp, w: it.w, d: it.d, h: it.h, model: it.model, sym: it.sym });
+    });
     if (F['ikea-metod']) N.ITEMS['pf-metod'] = { name: 'IKEA METOD virtuvė (konfigūruojama)', grp: 'Virtuvė', w: 300, d: 62, h: 225, model: 'kitchen', sym: 'kitchen', price: 'PF-METOD-B60x60', family: 'ikea-metod', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-metod'].params.frontColors).map(([k, v]) => [v, k]) };
     if (F['ikea-pax']) N.ITEMS['pf-pax'] = { name: 'IKEA PAX spinta (konfigūruojama)', grp: 'Miegamasis', w: 200, d: 60, h: 236, model: 'wardrobe', sym: 'wardrobe', price: 'PF-PAX-K100x58x236', family: 'ikea-pax', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-pax'].params.doorColors).map(([k, v]) => [v, k]) };
   }
@@ -235,9 +308,10 @@
     defineItems();
     const r = C.resolve(id, cfg);
     const F = D()[id];
-    const col = id === 'ikea-metod' ? F.params.frontColors[r.cfg.line] : F.params.doorColors[r.cfg.door] || '#f2f2ef';
-    const it = Object.assign(base || { id: N.uid ? N.uid('i') : 'pf' + Date.now(), level: 0, x: 0, y: 0, rot: 0 }, { cat: id === 'ikea-metod' ? 'pf-metod' : 'pf-pax', w: r.dims.w, d: r.dims.d, h: r.dims.h, color: col });
-    const keep = Object.assign({}, r.cfg); delete keep.modules; delete keep.frames;
+    const col = id === 'ikea-metod' ? F.params.frontColors[r.cfg.line] : id === 'ikea-pax' ? F.params.doorColors[r.cfg.door] || '#f2f2ef' : (base && base.color) || '#f2f2ef';
+    const cat = id === 'ikea-metod' ? 'pf-metod' : id === 'ikea-pax' ? 'pf-pax' : F.item.cat;
+    const it = Object.assign(base || { id: N.uid ? N.uid('i') : 'pf' + Date.now(), level: 0, x: 0, y: 0, rot: 0 }, { cat, w: Math.max(10, r.dims.w), d: r.dims.d, h: r.dims.h, color: col });
+    const keep = Object.assign({}, r.cfg); if (!(cfg && cfg.keepModules)) { delete keep.modules; delete keep.frames; } delete keep.keepModules;
     it.pf = keep; it.pfL = r.cfg.L;
     return it;
   }

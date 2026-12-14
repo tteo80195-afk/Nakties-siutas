@@ -522,6 +522,51 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
   // informacija (neskaičiuojama į rezultatą): lapo komplektų kaina su vidaus detalėmis, kurių kainų lape nėra – atotrūkis rodomas ataskaitoje
   console.log(`INFO IKEA komplektų patikra (be montavimo): ${FM.chk.map((k) => `${k.name}: IKEA ${k.ikea} €, mūsų ${k.ours} € (${(k.d * 100).toFixed(1)} %)`).join('; ')} – ±5 % nepasiekiama, kol lape nėra vidaus detalių (skersinių, lentynų) kainų`);
 
+  /* ---------- 9c. ENHET, vietinė rinka, gamyba pagal užsakymą; trūkstamos kainos; gyva peržiūra; METOD eilė ranka ---------- */
+  const FX = await pg.evaluate(() => {
+    const C = N.Core, I = N.Interior, Fm = C.Families, out = { fam: {}, bad: [] };
+    for (const id of ['ikea-enhet', 'vietine-vento', 'gamyba-uzsakymu']) {
+      const r = C.resolve(id, { L: 300 });
+      const miss = r.lines.filter((l) => l.src === 'missing');
+      const sum = r.lines.reduce((a, l) => a + l.t, 0);
+      const V = Fm.variants(id, { L: 300, ceil: 260 });
+      out.fam[id] = { price: Math.round(r.price), mods: r.modules.map((m) => m.w).join('+'), miss: miss.map((l) => l.name), v: V.map((v) => v.label + ' ' + Math.round(v.price) + (v.missing ? '*' : '')) };
+      if (Math.abs(sum - r.price) > 0.01 || V.length < 3 || V.length > 5 || miss.some((l) => l.t !== 0) || !r.lines.length) out.bad.push(id);
+    }
+    // trūkstama kaina sąmatoje nedingsta: eilutė su kiekiu, 0 €, src missing
+    N.App.newFromTemplate('seimos-100');
+    const p = N.App.p, kr = p.rooms.find((q) => q.type === 'living'), br = p.rooms.find((q) => q.type === 'bedroom');
+    const en = I.placeFamily(p, kr, 'ikea-enhet', { wall: true });
+    p._rev++;
+    const e = N.estimate(p);
+    const mine = e.lines.filter((l) => l.b && (l.b.el || []).some((x) => x.k === 'item' && x.id === en.id));
+    out.estMissing = mine.filter((l) => l.src === 'missing').map((l) => l.name + ' × ' + l.qty);
+    out.estOk = Math.abs(mine.reduce((a, l) => a + l.t, 0) - C.itemQuote(p, en)) < 0.01 && out.estMissing.length > 0;
+    p.items = p.items.filter((x) => x !== en);
+    // gyva peržiūra iš tų pačių parametrų
+    out.prev = ['ikea-metod', 'ikea-pax', 'ikea-enhet', 'vietine-vento', 'gamyba-uzsakymu'].map((id) => { const it = Fm.itemFor(id, { L: 300 }); const u = N.itemPreview(it, 200); return id + ':' + (u ? Math.round(u.length / 1024) : 0); });
+    const pa = N.itemPreview(Fm.itemFor('ikea-metod', { L: 300, line: 'SINARP' }), 200), pb2 = N.itemPreview(Fm.itemFor('ikea-metod', { L: 300, line: 'VEDDINGE' }), 200);
+    out.prevDiffers = !!pa && !!pb2 && pa !== pb2;
+    // METOD eilė ranka
+    const it = I.placeFamily(p, kr, 'ikea-metod', { line: 'VEDDINGE', L: 360 });
+    p._rev++;
+    const mods = () => C.resolve('ikea-metod', I.famCfg(it)).modules;
+    const m0 = mods(), q0 = C.itemQuote(p, it);
+    const iSink = m0.findIndex((m) => m.t === 'sink');
+    const ok1 = I.reorderFamily(it, iSink, 0);
+    const m1 = mods();
+    out.reorder = { before: m0.map((m) => m.t[0] + m.w).join(' '), after: m1.map((m) => m.t[0] + m.w).join(' '), sum0: m0.reduce((a, m) => a + m.w, 0), sum1: m1.reduce((a, m) => a + m.w, 0), q0, q1: C.itemQuote(p, it), ok1, kept: !!(it.pf && it.pf.modules), block: C.resolve('ikea-metod', I.famCfg(it)).violations.filter((v) => v.level === 'block').length };
+    // fasadų keitimas išlaiko rankinę eilę
+    const c2 = I.famCfg(it); c2.line = 'BODBYN'; c2.keepModules = true; Fm.itemFor('ikea-metod', c2, it);
+    out.reorder.keptAfterLine = mods().map((m) => m.t[0] + m.w).join(' ') === out.reorder.after;
+    p.items = p.items.filter((x) => x !== it);
+    return out;
+  });
+  Object.entries(FX.fam).forEach(([id, o]) => console.log(`     ${id}: ${o.price} € (${o.mods}); trūksta kainos: ${o.miss.join('; ') || '–'}; variantai: ${o.v.join('; ')}`));
+  chk(!FX.bad.length && FX.estOk, `ENHET, vietinė rinka (VENTO) ir gamyba pagal užsakymą – šeimos su 3–5 variantais; kurių kainos lape nėra – eilutės „Trūksta kainos“ (0 €, src missing) ir sąmatoje nedingsta: ${FX.estMissing.join('; ')}`, FX.bad);
+  chk(FX.prev.every((x) => +x.split(':')[1] >= 3) && FX.prevDiffers, `gyva 3D peržiūra konfigūratoriuje iš tų pačių parametrų (N.itemPreview, KB): ${FX.prev.join(', ')}; pakeitus fasadus vaizdas pasikeičia`);
+  chk(FX.reorder.ok1 && FX.reorder.before !== FX.reorder.after && FX.reorder.sum0 === FX.reorder.sum1 && Math.abs(FX.reorder.q0 - FX.reorder.q1) < 0.01 && FX.reorder.kept && !FX.reorder.block && FX.reorder.keptAfterLine, `METOD modulių eilė ranka: „${FX.reorder.before}“ → „${FX.reorder.after}“, suma ${FX.reorder.sum0} = ${FX.reorder.sum1} cm, kaina ta pati (${Math.round(FX.reorder.q1)} €), 0 block; pakeitus fasadus eilė išlieka`);
+
   /* ---------- 10. UI ---------- */
   const UI = await pg.evaluate(async () => {
     const A = N.App, K = N.Kitchen;
@@ -578,16 +623,51 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     if (db) db.click();
     await new Promise((s) => setTimeout(s, 200));
     const pf2 = A.selObj();
-    const famUi = { vBtns, pf, door2: pf2 && pf2.pf && pf2.pf.door, dq: pf2 ? N.Core.itemQuote(p, pf2) - q0 : 0 };
+    const famUi = { vBtns, pf, door2: pf2 && pf2.pf && pf2.pf.door, dq: pf2 ? N.Core.itemQuote(p, pf2) - q0 : 0, prevImg: !!pb.querySelector('img.ma-prev') };
+    // virtuvės šeima: peržiūros mygtukas keičia vaizdą; METOD eilė – mygtukas ▶
+    const kr = p.rooms.find((q) => N.Kitchen.eligible(p, q));
+    A.select({ kind: 'room', id: kr.id });
+    await new Promise((s) => setTimeout(s, 150));
+    const mb = pb.querySelector('[data-mafam="ikea-metod"]'); if (mb) mb.click();
+    await new Promise((s) => setTimeout(s, 250));
+    const img0 = (pb.querySelector('img.ma-prev') || {}).src || '';
+    const pr = [...pb.querySelectorAll('[data-maprev]')][2]; if (pr) pr.click();
+    await new Promise((s) => setTimeout(s, 250));
+    const img1 = (pb.querySelector('img.ma-prev') || {}).src || '';
+    famUi.prevChanged = !!img0 && !!img1 && img0 !== img1;
+    const add2 = pb.querySelector('[data-mafamadd]'); if (add2) add2.click();
+    await new Promise((s) => setTimeout(s, 250));
+    const mt = A.selObj();
+    famUi.metod = mt && mt.cat === 'pf-metod';
+    famUi.strip = pb.querySelectorAll('[data-mastrip]').length;
+    const order = () => N.Core.resolve('ikea-metod', N.Interior.famCfg(A.selObj())).modules.map((m) => m.t + m.w).join(' ');
+    const o0 = order();
+    const ms = N.Core.resolve('ikea-metod', N.Interior.famCfg(A.selObj())).modules;
+    const iDiff = ms.findIndex((m, i) => i + 1 < ms.length && (m.t !== ms[i + 1].t || m.w !== ms[i + 1].w));
+    const mv = pb.querySelector(`[data-mamv="${iDiff}|1"]`); if (mv) mv.click();
+    await new Promise((s) => setTimeout(s, 250));
+    famUi.moved = order() !== o0;
+    famUi.o1 = order();
     return { rulesH, pal, wrBtn, modBtns, changed, sumOk, wrPanel, door, famUi };
   });
   await pg.screenshot({ path: path.join(OUT, 'modulis-a-spinta.png') });
   chk(UI.rulesH && UI.pal >= 5 && UI.wrBtn && UI.modBtns >= 3 && UI.changed && UI.sumOk && UI.wrPanel && UI.door === 'sliding', `UI: virtuvės taisyklių ženkliukai, paletės blokas (${UI.pal} paletės), „Dėti spintą“; modulio pločio mygtukai (${UI.modBtns}) – paspaudus linija persiskirsto (suma = ilgis), spintos skydelis (durys → stumdomos)`);
+  // HTML5 tempimas modulių eilėje (Playwright dragTo)
+  let dragOk = false, dragInfo = '';
+  try {
+    const before = await pg.evaluate(() => N.Core.resolve('ikea-metod', N.Interior.famCfg(N.App.selObj())).modules.map((m) => m.t + m.w).join(' '));
+    await pg.locator('[data-mastrip="0"]').dragTo(pg.locator('[data-mastrip="3"]'));
+    await pg.waitForTimeout(300);
+    const after = await pg.evaluate(() => { const it = N.App.selObj(); const m = N.Core.resolve('ikea-metod', N.Interior.famCfg(it)).modules; return { o: m.map((x) => x.t + x.w).join(' '), s: m.reduce((a, x) => a + x.w, 0) }; });
+    dragOk = after.o !== before; dragInfo = `„${before}“ → „${after.o}“, ${after.s} cm`;
+  } catch (e) { dragInfo = e.message; }
+  await pg.screenshot({ path: path.join(OUT, 'modulis-a-metod.png') });
+  chk(UI.famUi.prevImg && UI.famUi.prevChanged && UI.famUi.metod && UI.famUi.strip >= 5 && UI.famUi.moved && dragOk, `UI: gyva peržiūra šeimos bloke ir daikto skydelyje (peržiūros mygtukas keičia vaizdą), METOD modulių eilė (${UI.famUi.strip} moduliai): ▶ ir tempimas perkelia modulį – ${dragInfo}`, UI.famUi);
   chk(UI.famUi.vBtns >= 3 && UI.famUi.pf && UI.famUi.door2 === 'TONSTAD' && UI.famUi.dq > 1, `UI šeima: PAX → ${UI.famUi.vBtns} variantai → „Dėti“ → daikto skydelis; durys → TONSTAD, kaina +${Math.round(UI.famUi.dq)} €`);
   chk(!errs.length, 'be konsolės klaidų', errs.slice(0, 3).join(' | '));
 
   const ok = out.every((c) => c.ok);
-  fs.writeFileSync(path.join(OUT, 'modulis-a.json'), JSON.stringify({ W, RZ, PT, RU, WRs, LV, PA: PA.length, FM }, null, 1));
+  fs.writeFileSync(path.join(OUT, 'modulis-a.json'), JSON.stringify({ W, RZ, PT, RU, WRs, LV, PA: PA.length, FM, FX }, null, 1));
   console.log(ok ? `MODULIS A: OK ${out.length}/${out.length}` : `MODULIS A: KLAIDA ${out.filter((c) => !c.ok).length}/${out.length}`);
   await b.close(); srv.close(); process.exit(ok ? 0 : 1);
 })();

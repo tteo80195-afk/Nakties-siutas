@@ -1,6 +1,6 @@
 # V2-E5 – perdangos kaip objektai, sijos ir kolonos 3D ir žiniaraštyje (agentas S1)
 
-Tęsinys po T34 (žr. `t34-tarpatramis.md`). Testas: `node tests/v2-perdangos.js` – **22/22** (įtrauktas į `tests/check.sh`).
+Tęsinys po T34 (žr. `t34-tarpatramis.md`). Testas: `node tests/v2-perdangos.js` – **26/26** (įtrauktas į `tests/check.sh`).
 
 ## 1. Perdangų kiekiai (D.slabs) ir sąmata
 
@@ -88,11 +88,15 @@ Buvo (po T34 / E5): laikančios sienos (wallProps), sijos ir kolonos `p.supports
 Testai (v2-perdangos 20–22): tempimas – 1 žingsnis, galai ant laikančių sienų, kolonos ant sijos, be įspėjimo; padai – pamatų planas = 3D = apatinių kolonų skaičius, pjūvyje betonas; schema – 29/29 šablonų. Kiekiai nepasikeitė: `golden.js --check` 29/29; `dxf-audit` – 0 klaidų.
 
 Kas lieka iki 10:
-- įrankis „Pridėti siją / koloną“ plane (dabar – per pasiūlymus); perdangos (plokščių) krypties pasirinkimas ranka (dabar – trumpesnė kryptis);
 - apkrovų kelias (load takedown) ir laikančių sienų storis pagal apkrovą – dabar storis = plano storis, ribos – lentelės prielaidos (TODO-patikrinti);
 - šablonai lieka su įspėjimais (savininko sprendimas) – vertinant pagal scenarijų (120 m² vieno aukšto) įspėjimas matomas, kol vartotojas nepaspaudžia „Pataisyti“;
-- sukrautų kolonų (virš kitos kolonos) KOL-01 kaina vis dar su padiniu pamatu – nedidelis permokėjimas; sprendžiant – atskira eilutė padui (kiekio pokytis → golden);
 - P įrodymui – vaizdo įrašas ar ekrano nuotraukos iš naudojimo (koordinatorius / vertinimas).
+
+## 7. Įrankiai „Sija“ ir „Kolona“, plokščių kryptis, padinio pamato eilutė
+
+- **Įrankiai plane** (1 žingsnio juosta: „Sija“, „Kolona“): sija – spustelėjus patalpoje statoma skersai perdangos tarpatramio tame taške (Shift – kita kryptimi), galai atsiremia į artimiausias laikančias sienas (`N.Core.Structure.manualBeam`), profilis – mažiausias pakankamas plieninis (jei nė vienas nepakankamas – didžiausias ir GRK-14 „profilis per silpnas“); peržiūra po pele (punktyras su profiliu ir L, raudona – profilio neužtenka). Kolona – spustelėjus ant sijos (≤ 40 cm), ant jos ašies; virš aukštesnio aukšto – ir žemiau iki pamato (`manualColumn`). Kiekvienas spustelėjimas – vienas atšaukimo žingsnis; patikra (tarpatramis, profilis) atsinaujina iškart.
+- **Plokščių kryptis patalpoje** – patalpos skydelyje „Perdanga virš patalpos“: automatiškai (trumpesne kryptimi), išilgai x ar išilgai y (`r.slabDir`). Tarpatramis toje patalpoje matuojamas pasirinkta kryptimi (patikra, pasiūlymai, konstrukcijų schemos rodyklės – `N.Core.Structure.spanAt`). Testas: testuotojo atvejis „išilgai x“ – 16,2 m, „automatiškai“ – 9,6 m.
+- **Padinis pamatas – atskira eilutė**: KOL-01 „Plieninė kolona su padu ir inkarais“ (410 €) kiekvienai kolonai, KOL-02 „Padinis pamatas po kolona 0,8×0,8×0,6 m“ (230 €, etapas „Pamatai“) tik po apatinėmis kolonomis (`N.Core.Structure.pads`) – apatinei kolonai suma kaip anksčiau (640 €), virš kitos kolonos stovinčiai – be pamato. Žiniaraštyje padinio pamato betonas, armatūra ir klojiniai – KOL-02. Testas: kompaktiskas-110 su kolonomis po lubų perdanga – KOL-01 = visos kolonos, KOL-02 = padai = apatinės. Šablonuose kolonų nėra – `golden.js --check` 29/29 (eilutė `docs/golden-changes.md`, `--write` nereikia).
 
 ## Kiti testai
 

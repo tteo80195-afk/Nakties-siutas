@@ -3734,6 +3734,28 @@
   "Schema – iš modelio, ne konstrukcijų skaičiavimas; ribos – prielaida, tikslina konstruktorius.": "The scheme comes from the model, not a structural calculation; limits are an assumption to be refined by a structural engineer.",
   "Matmenys metrais; laikančios sienos, perdangų kryptis ir atramos": "Dimensions in metres; load-bearing walls, slab direction and supports",
   "Konstrukcijų schema – {lv}": "Structural scheme – {lv}",
+  // V2-E5 įrankiai, plokščių kryptis, padiniai pamatai (agentas S1)
+  "Sija": "Beam",
+  "Kolona": "Column",
+  "Spustelėkite patalpoje – sija statoma skersai perdangos tarpatramio, galai atsiremia į laikančias sienas. Shift – kita kryptimi.": "Click inside a room – the beam is placed across the slab span, its ends rest on load-bearing walls. Shift – the other direction.",
+  "Spustelėkite ant sijos – kolona po ja (virš aukštesnio aukšto – iki pamato), su padiniu pamatu.": "Click on a beam – a column under it (on upper floors – down to the foundation), with a pad footing.",
+  "Čia sijos neatremsite į laikančias sienas – spustelėkite patalpoje tarp laikančių sienų.": "The beam cannot rest on load-bearing walls here – click inside a room between load-bearing walls.",
+  "Pridėta sija {s}, L = {l} m. Atšaukti – Ctrl+Z.": "Beam {s} added, L = {l} m. Undo – Ctrl+Z.",
+  "Profilio neužtenka – pridėkite koloną.": "The profile is not enough – add a column.",
+  "Kolona statoma po sija – spustelėkite ant sijos (įrankis „Sija“ ją prideda).": "A column goes under a beam – click on a beam (the “Beam” tool adds one).",
+  "Pridėta kolona{d}. Atšaukti – Ctrl+Z.": "Column added{d}. Undo – Ctrl+Z.",
+  " (ir {n} žemesniuose aukštuose iki pamato)": " (and {n} on lower floors down to the foundation)",
+  "tarpatramis {s} m (riba {m} m)": "span {s} m (limit {m} m)",
+  "Perdanga virš patalpos": "Slab above the room",
+  "Plokščių kryptis": "Plank direction",
+  "Automatiškai – trumpesne kryptimi": "Automatic – shorter direction",
+  "Išilgai x (rytai–vakarai)": "Along x (east–west)",
+  "Išilgai y (šiaurė–pietūs)": "Along y (north–south)",
+  "Padiniai pamatai po kolonomis ({s} cm)": "Pad footings under columns ({s} cm)",
+  "{n} padiniai pamatai – po kiekviena apatine kolona (virš kitos kolonos stovinčioms – nėra)": "{n} pad footings – under each bottom column (none for columns standing on another column)",
+  "Plieninė kolona □100×100×5 su padu ir inkarais": "Steel column □100×100×5 with base plate and anchors",
+  "Plieninė kolona su padu ir inkarais": "Steel column with base plate and anchors",
+  "Padinis pamatas po kolona 0,8×0,8×0,6 m": "Pad footing under a column 0.8×0.8×0.6 m",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
