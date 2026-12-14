@@ -18,33 +18,47 @@
   const inStep = (s) => A() && A().step === s;
   const finishSig = (p) => JSON.stringify([p.exterior && p.exterior.facade, p.exterior && p.exterior.upper, p.exterior && p.exterior.frame, p.rooms.map((r) => [r.floor, r.wall, r.ceil, r.tile && r.tile.mat])]);
   const roofSig = (p) => JSON.stringify([p.roof.type, p.roof.pitch, p.roof.cover, p.roof.overhang]);
+  // „Atidaryti“: perjungia skiltį / įrankį ir parodo reikiamą valdiklį (paryškina tick → hi)
+  const go = (s) => { if (A() && A().step !== s) A().setStep(s); };
+  const show = (sel, focus) => setTimeout(() => { const e = $(sel); if (!e) return; e.scrollIntoView({ block: 'center' }); if (focus && e.focus) { e.focus({ preventScroll: true }); if (e.select) e.select(); } tick(); place(); }, 80);
+  const tool = (t) => { if (A().p && $('#start') && !$('#start').hidden) A().showStart(false); go('plan'); if (A().plan && A().plan.tool !== t) A().setTool(t); setTimeout(tick, 50); };
 
   /* Žingsniai. snap(p) – būsena žingsnio pradžioje; done(p, snap, st) – ar atlikta; hi() – ką paryškinti. ok – mygtukas „Tinka taip“. */
   const STEPS = [
     { id: 'site', title: 'Sklypo dydis', text: 'Atidarykite „Išorė ir aplinka“ ir įrašykite sklypo plotį ir gylį metrais. Nežinote tiksliai – palikite, kaip yra, ir spauskite „Tinka taip“.',
       snap: (p) => ({ w: p.site && p.site.w, d: p.site && p.site.d }), done: (p, s) => !!p.site && (p.site.w !== s.w || p.site.d !== s.d),
-      hi: () => (inStep('ext') ? '#f-sw' : tab('ext')), ok: true },
+      hi: () => (inStep('ext') ? ($('#f-sw') ? '#f-sw' : '#pb') : tab('ext')), ok: true,
+      open: ['Atidaryti sklypo dydį', () => { go('ext'); show('#f-sw', true); }] },
     { id: 'rooms', title: 'Kambariai', text: 'Pasirinkite paruoštą namą arba nupieškite kambarius patys: plane spauskite „Kambarys“ ir tempkite pelę. Reikia bent 3 kambarių.',
       done: (p) => indoor(p).length >= 3 && area(p) >= 30,
-      hi: () => (inStep('plan') ? '[data-tool="room"]' : tab('plan')), btn: ['Rinktis paruoštą namą', () => A().showStart(true)] },
+      hi: () => (inStep('plan') ? '#dock [data-tool="room"]' : tab('plan')), btn: ['Rinktis paruoštą namą', () => A().showStart(true, 'templates')],
+      open: ['Atidaryti įrankį „Kambarys“', () => tool('room')] },
     { id: 'doors', title: 'Durys', text: 'Įstatykite lauko duris: įrankis „Durys“, tada spustelėkite ant išorinės sienos. Vidaus durys – tarp kambarių.',
       done: (p) => p.openings.some((o) => o.kind === 'door' && (N.DOOR_TYPES[o.type] || {}).ext) && p.openings.filter((o) => o.kind === 'door').length >= 2,
-      hi: () => (inStep('plan') ? '[data-tool="door"]' : tab('plan')) },
+      hi: () => (inStep('plan') ? '#dock [data-tool="door"]' : tab('plan')),
+      open: ['Atidaryti įrankį „Durys“', () => tool('door')] },
     { id: 'windows', title: 'Langai', text: 'Sudėkite langus: įrankis „Langas“, spustelėkite ant išorinės sienos. Kiekvienam kambariui – bent po vieną.',
       done: (p) => p.openings.filter((o) => o.kind === 'window').length >= 3,
-      hi: () => (inStep('plan') ? '[data-tool="window"]' : tab('plan')) },
+      hi: () => (inStep('plan') ? '#dock [data-tool="window"]' : tab('plan')),
+      open: ['Atidaryti įrankį „Langas“', () => tool('window')] },
     { id: 'roof', title: 'Stogas', text: 'Skiltyje „Išorė ir aplinka“ pasirinkite stogo formą ir dangą. Patinka dabartinis – spauskite „Tinka taip“.',
       snap: (p) => ({ s: roofSig(p) }), done: (p, s) => roofSig(p) !== s.s,
-      hi: () => (inStep('ext') ? '#pb .rt' : tab('ext')), ok: true },
+      hi: () => (inStep('ext') ? '#pb .rt' : tab('ext')), ok: true,
+      open: ['Atidaryti stogą', () => { go('ext'); show('#pb .rt'); }] },
     { id: 'finish', title: 'Apdaila', text: 'Išsirinkite fasado apdailą („Išorė ir aplinka“) arba grindis ir sienas kambariams („Apdaila“). Užtenka vieno pakeitimo.',
       snap: (p) => ({ s: finishSig(p) }), done: (p, s) => finishSig(p) !== s.s,
-      hi: () => (inStep('ext') ? '#pb [data-facade]' : inStep('finish') ? '#pb' : tab('ext')), ok: true },
+      hi: () => (inStep('ext') ? '#pb [data-facade]' : inStep('finish') ? '#pb' : tab('ext')), ok: true,
+      open: ['Atidaryti fasado apdailą', () => { go('ext'); show('#pb [data-facade]'); }] },
     { id: 'price', title: 'Kaina', text: 'Pažiūrėkite, kiek kainuotų statyba: atidarykite „Sąmata“. Kaina keičiasi iš karto, kai ką nors pakeičiate.',
-      done: () => inStep('cost'), hi: () => tab('cost') },
+      done: () => inStep('cost'), hi: () => tab('cost'),
+      open: ['Atidaryti sąmatą', () => go('cost')] },
     { id: 'walk', title: 'Pasivaikščiokite', text: 'Spauskite „Vaikščioti“ 3D lange ir apeikite namą iš vidaus (klavišai W A S D arba pelė).',
-      done: () => !!(A() && A().v3 && A().v3.mode === 'walk'), hi: () => '#v3walk' },
+      done: () => !!(A() && A().v3 && A().v3.mode === 'walk'), hi: () => '#v3walk',
+      open: ['Atidaryti 3D pasivaikščiojimą', () => { const b = $('#v3walk'); if (b) b.click(); }] },
     { id: 'pdf', title: 'PDF', text: 'Atsisiųskite namo pristatymą: „Projektas“ → „Atsisiųsti PDF“ → „Pristatymas klientui“.',
-      done: (p, s, st) => !!st.pdf, hi: () => ($('#menu') && !$('#menu').hidden ? '[data-m="pdf"]' : '#mbtn') },
+      done: (p, s, st) => !!st.pdf, hi: () => ($('#menu') && !$('#menu').hidden ? '[data-m="pdf"]' : '#mbtn'),
+      // po šio paspaudimo dokumento „click“ uždaro meniu – atidarome kitame cikle
+      open: ['Atidaryti PDF meniu', () => setTimeout(() => { const m = $('#menu'); if (!m || m.hidden) { const b = $('#mbtn'); if (b) b.click(); } setTimeout(tick, 50); }, 0)] },
   ];
   const M = (N.Mission = { STEPS, KEY });
   let st = null, el = null, timer = null, hiEl = null, msgUntil = 0;
@@ -61,6 +75,8 @@
 @keyframes mspulse{50%{outline-color:rgba(255,90,31,.25)}}
 .ms-offer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 16px;border-radius:14px;background:light-dark(#fff3ec,#2a1d17);border:1px solid var(--acc)}
 .ms-offer b{font-size:16px}.ms-offer span{color:var(--ink2);flex:1;min-width:200px}
+.ms-card.ms-dock{left:50%;top:auto;bottom:10px;transform:translateX(-50%);width:min(760px,calc(100vw - 20px));box-shadow:0 -6px 30px rgba(0,0,0,.18)}
+body.ms-docked .start{padding-bottom:var(--msh,0px)}
 @media (max-width:900px){.ms-card{left:8px;right:8px;top:auto;bottom:8px;width:auto}}`;
     document.head.appendChild(s);
   }
@@ -83,7 +99,7 @@
   M.pause = () => { if (!st) return; st.on = false; save(st); stopUi(); if (A()) A().toast(t('Gidas sustabdytas. Tęsti galite meniu „Projektas“ → „Pastatyk savo pirmą namą“.')); };
   M.stop = () => { st = null; try { localStorage.removeItem(KEY); } catch (e) {} stopUi(); };
   M.state = () => st;
-  function stopUi() { clearInterval(timer); timer = null; if (el) el.remove(); el = null; hi(null); }
+  function stopUi() { clearInterval(timer); timer = null; if (el) el.remove(); el = null; hi(null); document.body.classList.remove('ms-docked'); }
   function next(how) {
     const s = STEPS[st.i];
     if (s.id === 'site' && P() && P().site) st.site = { w: P().site.w, d: P().site.d }; // perkeliama, jei vėliau renkamasi šabloną
@@ -95,7 +111,7 @@
   function tick() {
     if (!st || !st.on) return;
     const p = P();
-    if (!p || !$('#start').hidden) { hi(st.i === 1 && !$('#start').hidden ? '#start .tc' : null); return; }
+    if (!p || !$('#start').hidden) { hi(st.i === 1 && !$('#start').hidden ? '#start .tc' : null); place(); return; }
     // pasirinktas kitas projektas (pvz., šablonas) – išsaugomas sklypo dydis iš 1 žingsnio
     if (st.pid !== p.id) {
       const had = st.pid != null; st.pid = p.id;
@@ -106,7 +122,37 @@
     if (!s) return;
     if (s.done(p, st.snap || {}, st)) { const last = s.title; next('done'); if (A()) A().toast('✓ ' + t(last)); }
     else hi(s.hi());
+    place();
   }
+  /* Kortelės vieta: neuždengia paryškinto valdiklio, tuščio plano kortelės, įrankių ir mygtukų.
+     Pradžios ekrane – apačioje kaip juosta, o ekranas gauna tiek pat vietos apačioje (niekas neuždengiama). */
+  const RECT = (e) => { if (!e || e.hidden || e.closest('[hidden]')) return null; const b = e.getBoundingClientRect(); return b.width > 1 && b.height > 1 ? b : null; };
+  function place() {
+    if (!el) return;
+    const start = !!($('#start') && !$('#start').hidden);
+    el.classList.toggle('ms-dock', start);
+    document.body.classList.toggle('ms-docked', start);
+    if (start) { document.body.style.setProperty('--msh', el.offsetHeight + 24 + 'px'); el.style.left = el.style.top = ''; return; }
+    if (innerWidth <= 900) { el.style.left = el.style.top = ''; return; }
+    const W = el.offsetWidth, H = el.offsetHeight, m = 10;
+    const q = (s) => RECT($(s));
+    const cv = q('#cv'), v3 = q('#v3'), pan = q('#panel'), lc = q('#dock') || q('#floors'), bar = q('.v3bar');
+    const C = [];
+    if (v3) C.push([v3.left + m, v3.bottom - m - H], [v3.right - m - W, v3.bottom - m - H]);
+    if (cv) { const bot = q('#bottom'); const yb = (bot ? bot.top : cv.bottom) - m - H; C.push([(lc ? lc.right : cv.left) + m, yb], [cv.right - m - W, yb], [cv.right - m - W, cv.top + m]); }
+    if (v3 && bar) C.push([v3.right - m - W, bar.bottom + m]);
+    if (pan) C.push([pan.left - m - W, pan.bottom - m - H]);
+    C.push([196, 66]);
+    const av = [[hiEl && RECT(hiEl), 100], [q('#empty'), 60], [q('#mini'), 20], [bar, 20], [q('#floors'), 15], [q('#dock'), 15], [q('.zoomw'), 10], [q('#bottom'), 6], [pan, 8], [q('#menu'), 40], [q('header'), 30], [q('#v3hint'), 10], [$('#main.walk') ? cv : null, 40]]; // pasivaikščiojant planas – minižemėlapis
+    const cost = ([x, y]) => {
+      if (x < 4 || y < 4 || x + W > innerWidth - 4 || y + H > innerHeight - 4) return 1e12;
+      return av.reduce((s, [b, w]) => (b ? s + w * Math.max(0, Math.min(x + W, b.right) - Math.max(x, b.left)) * Math.max(0, Math.min(y + H, b.bottom) - Math.max(y, b.top)) : s), 0);
+    };
+    let best = null, bc = Infinity;
+    C.forEach((c) => { const k = cost(c); if (k < bc - 1) { bc = k; best = c; } });
+    if (best) { el.style.left = Math.round(best[0]) + 'px'; el.style.top = Math.round(best[1]) + 'px'; }
+  }
+  M.place = place;
   function hi(sel) {
     const e = sel ? $(sel) : null;
     if (e === hiEl) return;
@@ -127,6 +173,7 @@
         else if (a === 'pause') M.pause();
         else if (a === 'close') M.stop();
         else if (a === 'btn' && STEPS[st.i].btn) STEPS[st.i].btn[1]();
+        else if (a === 'open' && STEPS[st.i].open) { STEPS[st.i].open[1](); setTimeout(place, 120); setTimeout(place, 500); }
       });
     }
     const n = STEPS.length;
@@ -136,6 +183,7 @@
       el.innerHTML = `<div class="ms-top"><span>${t('Pastatyk savo pirmą namą')}</span><button class="ms-x" data-ms="close" aria-label="${t('Uždaryti')}">×</button></div><div class="ms-dots">${dots}</div>
         <h3>${t('Jūsų pirmasis namas paruoštas!')}</h3><p>${t('Per {m} min. nupiešėte namą, pamatėte jo kainą, pasivaikščiojote 3D ir atsisiuntėte pristatymą. Viską galite keisti toliau – kaina ir brėžiniai atsinaujins patys.', { m: min })}</p>
         <div class="row"><button class="btn sm pri" data-ms="close">${t('Baigti')}</button></div>`;
+      place();
       return;
     }
     const s = STEPS[st.i];
@@ -143,7 +191,8 @@
       <div class="ms-dots">${dots}</div>
       ${Date.now() < msgUntil && st.i > 0 ? `<p class="ms-ok">✓ ${t('Puiku! Kitas žingsnis:')}</p>` : ''}
       <h3>${t(s.title)}</h3><p>${t(s.text)}</p>
-      <div class="row">${s.btn ? `<button class="btn sm pri" data-ms="btn">${t(s.btn[0])}</button>` : ''}${s.ok ? `<button class="btn sm${s.btn ? '' : ' pri'}" data-ms="ok">${t('Tinka taip')}</button>` : ''}<button class="btn sm ms-g" data-ms="skip">${t('Praleisti')}</button>${st.i > 0 ? `<button class="btn sm ms-g" data-ms="back">${t('Atgal')}</button>` : ''}</div>`;
+      <div class="row">${s.open ? `<button class="btn sm pri" data-ms="open">${t(s.open[0])}</button>` : ''}${s.btn ? `<button class="btn sm" data-ms="btn">${t(s.btn[0])}</button>` : ''}${s.ok ? `<button class="btn sm" data-ms="ok">${t('Tinka taip')}</button>` : ''}<button class="btn sm ms-g" data-ms="skip">${t('Praleisti')}</button>${st.i > 0 ? `<button class="btn sm ms-g" data-ms="back">${t('Atgal')}</button>` : ''}</div>`;
+    place();
   }
 
   // PDF atsisiuntimas pažymimas, kai sukuriamas bet kuris PDF

@@ -1,6 +1,6 @@
 # Mazgų sluoksnių patikra
 
-Data: 2026-12-13. Testas: `node tests/mazgai-sluoksniai.js` (Playwright + Chromium).
+Data: 2026-12-14. Testas: `node tests/mazgai-sluoksniai.js` (Playwright + Chromium).
 
 Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami statmenai sluoksniui (projekcija į sluoksnio normalę) ir lyginami su projekto konstrukcijos sluoksniais `N.Layers` (siena, grindys ant grunto, perdanga, stogas – iš `N.insulOf`, konstrukcijos, fasado, pamatų, perdangos ir stogo tipų). Leistinas nuokrypis ±1 mm. Plėvelės (0 mm) braižomos linija ir netikrinamos. Stulpelis „N.Layers“ – ar mazgo sluoksnių sąrašas tiksliai sutampa su `N.Layers` rezultatu.
 

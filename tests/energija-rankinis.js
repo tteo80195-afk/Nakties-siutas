@@ -8,7 +8,13 @@ const U_WIN = { pvc: 0.9, pvcl: 0.9, pvcAnt: 0.9, pvc2: 1.2, pvcA: 0.75, woodal:
 const U_DOOR = { 'ext-steel': 1.2, 'ext-pivot': 0.85, 'ext-alu-side': 0.85, 'ext-anthracite': 0.85 };
 const SOLAR = { N: 100, E: 230, S: 380, W: 230 };
 const HDD = 4000, SEASON_H = 225 * 24;
-const PLASTER = { 'fac-plaster-cream': 1, 'fac-plaster-grey': 1, 'fac-plaster-white': 1 }; // FAS-01 → EPS; kitaip – vata (×1,06)
+const PLASTER = { 'fac-plaster-cream': 1, 'fac-plaster-grey': 1, 'fac-plaster-white': 1, 'fac-plaster-sand': 1 }; // FAS-01 → EPS; kitaip – vata (×1,06)
+// Numatytasis šiltinimas – mažiausias standartinis storis, kuriam U ≤ U(A++) (STR 2.01.02:2016 6 lentelė: sienos 0,11, stogas 0,10, grindys 0,12).
+// Baziniai U (sienos 20 cm, stogas 30 cm, grindys 15 cm) perskaičiuojami storiui: R = 1/U0 − t0/λ0 + t/λ.
+const LAM = { eps: 0.031, wool: 0.035 }, Ut = (u0, t0, l0, t, l) => 1 / (1 / u0 - t0 / 100 / l0 + t / 100 / l);
+const pickT = (list, f, lim) => list.find((t) => f(t) <= lim + 1e-9) || list[list.length - 1];
+const U_ROOF = pickT([30, 35, 40].map((t) => Ut(0.12, 30, 0.037, t, 0.037)), (u) => u, 0.10);
+const U_FLR = pickT([15, 20, 25, 30].map((t) => Ut(0.15, 15, 0.035, t, 0.035)), (u) => u, 0.12);
 const out = {};
 for (const P of D) {
   const S = P.settings, ext = S.extWall, int = S.intWall;
@@ -29,7 +35,8 @@ for (const P of D) {
     });
     const h = (L.height + L.slab) / 100, per = (2 * (x1 - x0 + y1 - y0)) / 100;
     const fac = L.idx >= 1 && P.exterior.upper ? P.exterior.upper : P.exterior.facade;
-    const uW = (U_WALL[P.exterior.structure || 'SIE-01']) * (PLASTER[fac] ? 1 : 1.06);
+    const ty = PLASTER[fac] ? 'eps' : 'wool', u0 = U_WALL[P.exterior.structure || 'SIE-01'] * (ty === 'eps' ? 1 : 1.06);
+    const uW = pickT([20, 25, 30].map((t) => Ut(u0, 20, LAM[ty], t, LAM[ty])), (u) => u, 0.11);
     let aw = per * h, uaw = aw * uW;
     P.openings.filter((o) => o.level === L.idx && on(o.x, o.y)).forEach((o) => {
       const a = (o.w * o.h) / 1e4;
@@ -45,10 +52,10 @@ for (const P of D) {
     R['uWall L' + L.idx] = uW;
     if (k === 0) {
       const fa = ((x1 - x0) * (y1 - y0)) / 1e4;
-      Afloor += fa; UAfloor += fa * 0.15 * 0.6; edge += per;
+      Afloor += fa; UAfloor += fa * U_FLR * 0.6; edge += per;
     }
-    // stogas: viršutinis aukštas, šaltas dvišlaitis – perdanga ×1,1, U = 0,12
-    if (k === lv.length - 1) { const fa = (((x1 - x0) * (y1 - y0)) / 1e4) * 1.1; Aroof += fa; UAroof += fa * 0.12; }
+    // stogas: viršutinis aukštas, šaltas dvišlaitis – perdanga ×1,1, U = U_ROOF (40 cm)
+    if (k === lv.length - 1) { const fa = (((x1 - x0) * (y1 - y0)) / 1e4) * 1.1; Aroof += fa; UAroof += fa * U_ROOF; }
   });
   const UAedge = edge * 0.1;
   const Aenv = Awall + Awin + Adoor + Aroof + Afloor;
@@ -62,8 +69,10 @@ for (const P of D) {
   const persons = Math.max(2, P.rooms.filter((r) => r.type === 'bedroom' || r.type === 'kids').length + 1), Qdhw = persons * 800;
   const aux = 0.45 * V, delivered = Qh / 3.3 + Qdhw / 2.6, elec = delivered + aux, ep = (elec * 2.5) / Ah;
   const renew = Qh * (1 - 1 / 3.3) + Qdhw * (1 - 1 / 2.6), share = renew / (Qh + Qdhw + aux);
-  const CL = [['A++', 0.25], ['A+', 0.375], ['A', 0.5], ['B', 0.75], ['C', 1], ['D', 1.5]];
-  const cls = CL.find((c) => C1 <= c[1])[0];
+  // STR 2.01.02:2016 15 p.: A++ C1 < 0,30 ir C2 ≤ 0,70; A+ C1 < 0,50 ir C2 ≤ 0,80; A++ – AEI > 50 % (2 priedo 89 p.)
+  const C2 = (2.3 / 2.6) / (1.3 / 0.9);
+  const CL = [['A++', 0.30, 0.70], ['A+', 0.50, 0.80], ['A', 0.70, 0.85], ['B', 1.00, 0.99], ['C', 1.5, 9], ['D', 2.0, 9]];
+  const cls = CL.find((c) => C1 < c[1] && C2 <= c[2] && (c[0] !== 'A++' || share > 0.5))[0];
   Object.assign(R, { Ah, V, Awall, UAwall, Awin, UAwin, Adoor, UAdoor, Aroof, UAroof, Afloor, UAfloor, edge, UAedge, Aenv, Hbr, Htr, Hve, H, loss, gInt, gSol, gains, util, Qh, qh, compact, qRef, C1, Qdhw, elec, ep, share, cls });
   out[P.id] = R;
 }

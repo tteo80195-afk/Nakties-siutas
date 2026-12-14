@@ -884,6 +884,12 @@
       let x = pt[0], y = pt[1], rot = null;
       if (free) return { x: Math.round(x), y: Math.round(y) };
       x = N.round(x, 5); y = N.round(y, 5);
+      // laiptai: išilgai laisviausios krypties, šonu prie sienos, nekertant sienų (stairs.js)
+      if (c.stairs && N.stairPlace) {
+        const sp = N.stairPlace(this.p, this.li, it, pt, it.rot || 0);
+        if (!it.id && c.stairs !== 'spiral') it.d = sp.d;
+        return { x: sp.x, y: sp.y, rot: sp.rot, clash: sp.clash };
+      }
       if (c.wall || c.stairs) {
         const g = N.levelGeom(this.p, this.li);
         let best = null;
@@ -988,6 +994,7 @@
       const r = this.snapItem(it, w, e.altKey);
       it.x = r.x; it.y = r.y; if (r.rot != null) it.rot = r.rot;
       this.app.addItem(it, !e.shiftKey);
+      if (r.clash) this.app.toast('Laiptai čia netelpa – kerta sieną ar kitą patalpą. Perkelkite juos į erdvesnę vietą arba rinkitės L ar U formos laiptus.');
     }
 
     /* --- piešimas --- */
@@ -1145,19 +1152,32 @@
       const p = this.p, s = this.view.s;
       const fs = (px) => (px / s).toFixed(2);
       let o = '';
+      // užrašų vietos (T13): kiekvienas matmens užrašas užregistruojamas – kambario matmenys dedami ten, kur nesidengia
+      const boxes = [];
+      const dimGeom = (a, b, off, txt) => {
+        const L = G.dist(a, b);
+        const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]];
+        const A = [a[0] + n[0] * off, a[1] + n[1] * off], B = [b[0] + n[0] * off, b[1] + n[1] * off];
+        const sg = off < 0 ? -1 : 1; // užrašas – toliau nuo kraštinės (išorėje – išorėje, viduje – viduje)
+        const m = [(A[0] + B[0]) / 2 + n[0] * sg * (9 / s), (A[1] + B[1]) / 2 + n[1] * sg * (9 / s)];
+        const t = txt || f1(L / 100).replace(',0', '') + ' m';
+        const hl = (String(t).length * 6.6 + 6) / 2 / s, hh = 8 / s;
+        const ex = Math.abs(u[0]) * hl + Math.abs(n[0]) * hh, ey = Math.abs(u[1]) * hl + Math.abs(n[1]) * hh;
+        return { L, u, n, A, B, m, t, box: { x0: m[0] - ex, x1: m[0] + ex, y0: m[1] - ey, y1: m[1] + ey } };
+      };
+      const boxFree = (bx) => !boxes.some((q) => bx.x0 < q.x1 && q.x0 < bx.x1 && bx.y0 < q.y1 && q.y0 < bx.y1);
       const dimLine = (a, b, off, cls = 'dl', txt) => {
         const L = G.dist(a, b);
         if (L * s < 28) return '';
-        const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]];
-        const A = [a[0] + n[0] * off, a[1] + n[1] * off], B = [b[0] + n[0] * off, b[1] + n[1] * off];
-        const m = [(A[0] + B[0]) / 2 + n[0] * (9 / s), (A[1] + B[1]) / 2 + n[1] * (9 / s)];
+        const { u, n, A, B, m, t, box } = dimGeom(a, b, off, txt);
         let ang = (Math.atan2(u[1], u[0]) * 180) / Math.PI;
         if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
         const tk = 5 / s;
+        boxes.push(box);
         return `<line class="${cls}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>` +
           `<line class="${cls}" x1="${A[0] - n[0] * tk}" y1="${A[1] - n[1] * tk}" x2="${A[0] + n[0] * tk}" y2="${A[1] + n[1] * tk}"/>` +
           `<line class="${cls}" x1="${B[0] - n[0] * tk}" y1="${B[1] - n[1] * tk}" x2="${B[0] + n[0] * tk}" y2="${B[1] + n[1] * tk}"/>` +
-          `<text class="lb dm" x="${m[0]}" y="${m[1]}" dominant-baseline="middle" transform="rotate(${ang} ${m[0]} ${m[1]})" style="font-size:${fs(12)}px">${txt || f1(L / 100).replace(',0', '') + ' m'}</text>`;
+          (txt === false ? '' : `<text class="lb dm" x="${m[0]}" y="${m[1]}" dominant-baseline="middle" transform="rotate(${ang} ${m[0]} ${m[1]})" style="font-size:${fs(12)}px">${t}</text>`);
       };
       const g = N.levelGeom(p, this.li);
       // bendri matmenys
@@ -1175,8 +1195,27 @@
         const r = p.rooms.find((q) => q.id === sel.id);
         if (r) {
           const pts = G.ccw(r.pts);
-          // kraštinės matmenys (centrinė linija) – rodome viduje, grynasis vidinis
-          for (let i = 0; i < pts.length; i++) o += dimLine(pts[i], pts[(i + 1) % pts.length], -28 / s, 'dla');
+          // kraštinės matmenys (sienų ašimis): už patalpos, jei ten nėra kitos patalpos ir užrašas nesidengia su kitais;
+          // kitaip – patalpos viduje (T13: linija nekerta kaimyninės patalpos, užrašai nesidengia)
+          const others = g.rooms.filter((q) => q.id !== r.id).concat(p.rooms.filter((q) => q.level === this.li && q.id !== r.id && N.isOutdoor(q)));
+          const clearOut = (G2) => { for (let k = 0; k <= 6; k++) { const q = [G2.A[0] + (G2.B[0] - G2.A[0]) * k / 6, G2.A[1] + (G2.B[1] - G2.A[1]) * k / 6]; if (others.some((x) => G.inPoly(q, x.pts))) return false; } return !others.some((x) => G.inPoly(G2.m, x.pts)); };
+          const clearIn = (G2) => { for (let k = 1; k <= 5; k++) { const q = [G2.A[0] + (G2.B[0] - G2.A[0]) * k / 6, G2.A[1] + (G2.B[1] - G2.A[1]) * k / 6]; if (!G.inPoly(q, r.pts)) return false; } return G.inPoly(G2.m, r.pts); };
+          for (let i = 0; i < pts.length; i++) {
+            const a = pts[i], b = pts[(i + 1) % pts.length];
+            if (G.dist(a, b) * s < 28) continue;
+            const wt = (G.dist(a, b) > 0 && g.walls.find((w) => G.proj(w.a, w.b, a).d < 1 && G.proj(w.a, w.b, b).d < 1)) || null;
+            const t2 = (wt ? wt.t : p.settings.intWall) / 2;
+            const cands = [-(t2 + 18 / s), t2 + 22 / s, -(t2 + 44 / s), t2 + 46 / s];
+            let pick = null;
+            for (const off of cands) {
+              const G2 = dimGeom(a, b, off);
+              if (!(off < 0 ? clearOut(G2) : clearIn(G2))) continue;
+              if (!boxFree(G2.box)) continue;
+              pick = off; break;
+            }
+            if (pick != null) o += dimLine(a, b, pick, 'dla');
+            else { const off = cands.find((c) => c > 0 && clearIn(dimGeom(a, b, c))); if (off != null) o += dimLine(a, b, off, 'dla', false); }
+          }
         }
       }
       if (sel && sel.kind === 'wall' && sel.wall) o += dimLine(sel.wall.a, sel.wall.b, sel.wall.t / 2 + 22 / s, 'dla');
@@ -1256,8 +1295,11 @@
       if (d && d.type === 'rect') {
         const x0 = Math.min(d.a[0], d.b[0]), y0 = Math.min(d.a[1], d.b[1]), w = Math.abs(d.b[0] - d.a[0]), h = Math.abs(d.b[1] - d.a[1]);
         o += `<rect class="pv" x="${x0}" y="${y0}" width="${w}" height="${h}"/>`;
-        o += lbl(x0 + w / 2, y0 - 18 / s, f1(w / 100) + ' m') + lbl(x0 - 40 / s, y0 + h / 2, f1(h / 100) + ' m');
-        o += lbl(x0 + w / 2, y0 + h / 2, f1((w * h) / 1e4) + ' m²');
+        // užrašai už stačiakampio ir nesidengia (T13): plotis – viršuje ne arčiau kampo nei 40 px, aukštis – kairėje,
+        // plotas – viduje, o mažam stačiakampiui – po juo
+        o += lbl(Math.max(x0 + w / 2, x0 + 40 / s), y0 - 18 / s, f1(w / 100) + ' m') + lbl(x0 - 40 / s, y0 + h / 2, f1(h / 100) + ' m');
+        const small = w * s < 90 || h * s < 34;
+        o += lbl(small ? Math.max(x0 + w / 2, x0 + 40 / s) : x0 + w / 2, small ? y0 + h + 18 / s : y0 + h / 2, f1((w * h) / 1e4) + ' m²');
       }
       if (this.draft && this.draft.pts.length && (this.tool === 'poly' || this.tool === 'zonepoly' || this.tool === 'wall')) {
         const pts = this.draft.pts;
@@ -1281,11 +1323,15 @@
         }
       }
       if (this.tool === 'place' && this.toolOpt.cat && !d) {
-        const it = { cat: this.toolOpt.cat, x: this.cursor[0], y: this.cursor[1], rot: this.toolOpt.rot || 0 };
+        const it = { cat: this.toolOpt.cat, x: this.cursor[0], y: this.cursor[1], rot: this.toolOpt.rot || 0, level: this.li };
         const r = this.snapItem(it, this.cursor, false);
         const c = N.ITEMS[it.cat];
         const dm = N.itemDims(it);
         o += `<g class="it ghost-it" transform="translate(${r.x} ${r.y}) rotate(${r.rot != null ? r.rot : it.rot})">${sym(c.sym, dm.w, dm.d)}</g>`;
+        if (c.stairs && N.stairGeom) {
+          const sg = N.stairGeom(Object.assign({}, it, { x: r.x, y: r.y }), this.p);
+          if (sg) o += lbl(r.x, r.y, r.clash ? 'Netelpa – kerta sieną' : `${sg.n} pak. · h ${String(sg.h).replace('.', ',')} · b ${String(sg.b).replace('.', ',')} cm`);
+        }
       }
       return o;
     }

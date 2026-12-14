@@ -108,7 +108,14 @@
       vec4 a = albAt(vUv);
       vec3 f = texture2D(tIn, vUv).rgb;
       vec3 raw = texture2D(tColor, vUv).rgb;
-      gl_FragColor = vec4(a.a < 0.5 ? raw : mix(f * max(a.rgb, vec3(0.03)), raw, edgeAt(vUv) * edgeMix), 1.0);
+      float e = a.a < 0.5 ? 0.0 : edgeAt(vUv) * edgeMix;
+      if (e > 0.0) {
+        // kraštuose – ne nefiltruota spalva, o švelnus 3×3 vidurkis (≈ kraštų glotninimas, triukšmas ~2,5 karto mažesnis)
+        vec3 b = vec3(0.0);
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) b += texture2D(tColor, vUv + vec2(float(x), float(y)) * px).rgb * (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0);
+        raw = b / 16.0;
+      }
+      gl_FragColor = vec4(a.a < 0.5 ? texture2D(tColor, vUv).rgb : mix(f * max(a.rgb, vec3(0.03)), raw, e), 1.0);
     }`;
   const PTD_Z_VS = `
     varying float vD;
@@ -224,7 +231,9 @@
       /** spp – sukauptų mėginių skaičius: kuo jų daugiau, tuo švelnesnis filtras (mažesnis poslinkis nuo tikrojo vaizdo;
           parinkta pagal PSNR/SSIM matavimus, žr. docs/reports/renderis.md). */
       run(src, spp = 8, ov = null) {
-        const iters = (ov && ov.iters) || (spp >= 48 ? 4 : 5);
+        // interjere (lėtai konverguoja, didelės vienspalvės sienos) – daugiau žingsnių (iki 64 px), kad neliktų dėmių
+        const walk = view.mode === 'walk';
+        const iters = (ov && ov.iters) || (walk ? (spp < 48 ? 7 : spp < 96 ? 5 : 4) : spp >= 48 ? 4 : 5);
         mAt.uniforms.sigL.value = (ov && ov.sig) || Math.max(2, 4 * Math.sqrt(8 / Math.max(1, spp)));
         const sc = r.getScissorTest();
         r.setScissorTest(false);

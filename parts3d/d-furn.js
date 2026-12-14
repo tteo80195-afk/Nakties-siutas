@@ -1281,7 +1281,8 @@
     const tm = isWood ? MATS.wood(col) : plain(col, { roughness: col === '#8f8c88' ? 0.9 : 0.5 });
     const sm = plain(col === '#f2f2ef' ? '#f2f2ef' : '#3b3f45', { roughness: 0.5 });
     const rail = MATS.metal('#3b3f45');
-    const n = Math.max(3, Math.round(rise / 0.175));
+    const sgm = N.stairGeom && N.App && N.App.p ? N.stairGeom(it, N.App.p) : null;
+    const n = sgm && Math.abs(sgm.H - rise * 100) < 1 ? sgm.n : Math.max(3, Math.round(rise / 0.175));
     const r = rise / n;
     const path = stairLocalPath(def, w * 100, d * 100).map((q) => [q[0] / 100, q[1] / 100]);
     if (def.stairs === 'spiral') {

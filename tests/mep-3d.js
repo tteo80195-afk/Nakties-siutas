@@ -1,0 +1,126 @@
+// Inžinerija 3D ir kolizijos (agentas E): visi šablonai – geometrija, kolizijos, piešimo kvietimai, kadro laikas,
+// nepriklausomas vamzdžių × ortakių susikirtimų patikrinimas taškų tinkleliu, „nuskristi į koliziją“, PDF puslapis.
+// Naudojimas: node tests/mep-3d.js [šablonai]; OUT=katalogas (numatyta /tmp/mep-3d). Ataskaita: docs/reports/mep-3d.md
+const OUT = process.env.OUT || '/tmp/mep-3d'; require('fs').mkdirSync(OUT, { recursive: true });
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '../app');
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); }); }).listen(0);
+const SHOTS = { 'seimos-100': 'overview', 'dviaukstis-180': 'fly', 'mansarda-130': 'roof' };
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const pg = await b.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+  const errs = [];
+  pg.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForTimeout(2000);
+  const ids = process.argv[2] ? process.argv[2].split(',') : await pg.evaluate(() => N.TEMPLATES.map((t) => t.id));
+  const rows = [], fails = [];
+  for (const id of ids) {
+    await pg.evaluate((id) => { const A = N.App; A.newFromTemplate(id); A.p.eng = N.Eng.generate(A.p); A.commit(); if (A.v3) { A.v3.mepSet({ on: false }); A.v3.rebuild(); A.v3.fitView(); } }, id);
+    await pg.waitForTimeout(400);
+    const r = await pg.evaluate(() => {
+      const A = N.App, v = A.v3, p = A.p;
+      const gl = v.renderer.getContext();
+      v.renderer.info.autoReset = false;
+      const frame = (n = 6) => {
+        v.renderer.render(v.scene, v.cam); gl.finish();
+        let ms = Infinity;
+        for (let k = 0; k < 3; k++) { // mažiausias iš 3 serijų – mažiau triukšmo programinėje grafikoje
+          const t0 = performance.now();
+          for (let i = 0; i < n; i++) v.renderer.render(v.scene, v.cam);
+          gl.finish();
+          ms = Math.min(ms, (performance.now() - t0) / n);
+        }
+        v.renderer.info.reset(); v.renderer.render(v.scene, v.cam);
+        return { calls: v.renderer.info.render.calls, tris: v.renderer.info.render.triangles, ms };
+      };
+      const base = frame();
+      const tb = performance.now();
+      v.mepSet({ on: true, xray: false });
+      const buildMs = performance.now() - tb;
+      const mep = frame();
+      v.mepSet({ xray: true });
+      const xray = frame();
+      const S = v.mep, st = S.stats;
+      const d = N.Eng.view(p), geo = N.Eng.mep3d(p, d), R = N.Eng.clashes(p, d, geo);
+      // nepriklausomas patikrinimas: vamzdžių ir ortakių taškai kas 2 cm 10 cm tinklelyje
+      const PIPE = new Set(['cold', 'hot', 'sewer', 'stack']), DUCT = new Set(['sup', 'ext', 'fresh', 'exh', 'nat']);
+      const grid = new Map(), cell = 10;
+      const pts = (s) => { const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2]), n = Math.max(1, Math.ceil(L / 2)), o = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push([s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t, s.a[2] + (s.b[2] - s.a[2]) * t]); } return o; };
+      geo.segs.filter((s) => DUCT.has(s.s)).forEach((s) => pts(s).forEach((q) => { const k = q.map((x) => Math.floor(x / cell)).join(','); if (!grid.has(k)) grid.set(k, []); grid.get(k).push({ q, s }); }));
+      const found = new Map();
+      geo.segs.filter((s) => PIPE.has(s.s)).forEach((s) => pts(s).forEach((q) => {
+        const c = q.map((x) => Math.floor(x / cell));
+        for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) for (let dz = -2; dz <= 2; dz++) {
+          const arr = grid.get([c[0] + dx, c[1] + dy, c[2] + dz].join(','));
+          if (!arr) continue;
+          for (const o of arr) {
+            const dd = Math.hypot(q[0] - o.q[0], q[1] - o.q[1], q[2] - o.q[2]);
+            if (dd < s.r + o.s.r + N.Eng.MEP3D.clear - 1.5) { const k = s.id + '|' + o.s.id; if (!found.has(k)) found.set(k, { q, a: s.id, b: o.s.id }); }
+          }
+        }
+      }));
+      const pipeC = R.list.filter((c) => c.k === 'pipe');
+      const missed = [...found.values()].filter((f) => !pipeC.some((c) => c.ids.includes(f.a) && c.ids.includes(f.b)));
+      // kiekviena pranešta vamzdžio × ortakio kolizija – ar tikrai yra artimas taškas
+      const sampled = (a, b) => { let m = Infinity; const A2 = pts(a), B2 = pts(b); A2.forEach((q) => B2.forEach((w) => { const dd = Math.hypot(q[0] - w[0], q[1] - w[1], q[2] - w[2]); if (dd < m) m = dd; })); return m; };
+      const falsePos = pipeC.filter((c) => {
+        const sa = geo.segs.filter((s) => PIPE.has(s.s) && c.ids.includes(s.id)), sb = geo.segs.filter((s) => DUCT.has(s.s) && c.ids.includes(s.id));
+        return !sa.some((a) => sb.some((x) => sampled(a, x) < a.r + x.r + N.Eng.MEP3D.clear + 1.5));
+      }).length;
+      const bad = R.list.filter((c) => !c.at.every(Number.isFinite) || !p.levels.some((l) => l.idx === c.li) || !c.msg).length;
+      return { base, mep, xray, buildMs, st, n: R.list.length, raw: R.raw, cnt: N.Eng.clashCount(R.list), geoMs: geo.ms, clashMs: R.ms, found: found.size, missed: missed.length, falsePos, bad, first: R.list[0] || null, segs: geo.segs.length };
+    });
+    // nuskristi į pirmą koliziją
+    let fly = null;
+    if (r.first) {
+      await pg.evaluate(() => { const v = N.App.v3; v._flyC = v.mep.clashes[0]; N.Eng.focusClash(N.App, v._flyC); });
+      await pg.waitForTimeout(2200);
+      fly = await pg.evaluate(() => { const v = N.App.v3, o = v.orbit.target, c = v._flyC; return { d: Math.hypot(o.x - c.at[0] / 100, o.y - c.at[2] / 100, o.z - c.at[1] / 100), hl: !!(v.mep.hl && v.mep.hl.children.length), pop: !!document.querySelector('.v3mep .v3mep-c.on') }; });
+    }
+    // medinė perdanga (PER-02) – tik duomenys
+    const wood = await pg.evaluate((id) => { const p = N.normalize(N.TEMPLATES.find((t) => t.id === id).build()); p._rev = 1; p.exterior.slabType = 'PER-02'; p.eng = N.Eng.generate(p); const R = N.Eng.clashes(p, p.eng); return { n: R.list.length, cnt: N.Eng.clashCount(R.list) }; }, id);
+    const row = Object.assign({ id, fly, wood }, r);
+    rows.push(row);
+    const why = [];
+    if (r.missed) why.push('nepranešti susikirtimai ' + r.missed);
+    if (r.falsePos) why.push('klaidingos kolizijos ' + r.falsePos);
+    if (r.bad) why.push('netinkami kolizijų duomenys ' + r.bad);
+    if (r.first && !(fly && fly.d < 0.02 && fly.hl && fly.pop)) why.push('nuskridimas ' + JSON.stringify(fly));
+    if (r.st && r.st.meshes > 40) why.push('per daug piešimo kvietimų ' + r.st.meshes);
+    if (why.length) fails.push(id + ': ' + why.join('; '));
+    console.log(`${id}: ${r.n} kol. (${Object.entries(r.cnt).filter(([, v]) => v).map(([k, v]) => k + ' ' + v).join(', ')}), segm. ${r.segs}, +${r.mep.calls - r.base.calls} kvietimų, kadras ${r.base.ms.toFixed(1)}→${r.mep.ms.toFixed(1)} ms (rentgenas ${r.xray.ms.toFixed(1)} ms, ${r.xray.calls} kv.), PER-02 ${wood.n}`);
+    if (SHOTS[id]) {
+      const kind = SHOTS[id];
+      await pg.evaluate((kind) => {
+        const A = N.App, v = A.v3;
+        if (!A.big && A.toggleBig) A.toggleBig();
+        if (kind === 'overview') { A.cutaway = false; v.setCutaway(false); v.mepSet({ on: true }); v._mepHL(null); v.mep.min = true; v._mepUI(); v.fitView(); }
+        if (kind === 'roof') { const c = v.mep.clashes.find((x) => x.k === 'roof'); if (c) N.Eng.focusClash(A, c); }
+        if (kind === 'fly') { const c = v.mep.clashes.find((x) => x.k === 'pipe') || v.mep.clashes[0]; if (c) N.Eng.focusClash(A, c); }
+      }, kind);
+      await pg.waitForTimeout(1500);
+      await pg.screenshot({ path: path.join(OUT, `mep-${id}-${kind}.png`) });
+      await pg.evaluate(() => { const A = N.App; if (A.big && A.toggleBig) A.toggleBig(); });
+    }
+  }
+  // PDF puslapis
+  const pdf = await pg.evaluate(async () => {
+    if (!window.jspdf) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/jspdf.umd.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    const titles = [];
+    const doc = new jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const orig = doc.text.bind(doc);
+    doc.text = (t, ...a) => { if (typeof t === 'string') titles.push(t); return orig(t, ...a); };
+    await N.Eng.pdfPages(doc, N.App.p, (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, ''));
+    return titles.some((t) => /Inzineriniu sistemu kolizijos/.test(t));
+  });
+  if (!pdf) fails.push('PDF: nėra puslapio „Inžinerinių sistemų kolizijos“');
+  if (errs.length) fails.push('konsolės klaidos: ' + errs.slice(0, 3).join(' | '));
+  fs.writeFileSync(path.join(OUT, 'mep-3d.json'), JSON.stringify(rows, null, 1));
+  const tot = rows.reduce((s, r) => s + r.n, 0), maxCalls = Math.max(...rows.map((r) => r.mep.calls - r.base.calls));
+  const maxBuild = Math.max(...rows.map((r) => r.buildMs));
+  console.log(fails.length ? 'MEP 3D KLAIDA: ' + fails.join(' / ') : `MEP 3D OK (${rows.length}/${rows.length}) · ${tot} kolizijų, iki +${maxCalls} piešimo kvietimų, sluoksnis iki ${Math.round(maxBuild)} ms, PDF puslapis yra`);
+  await b.close(); srv.close();
+  process.exit(fails.length ? 1 : 0);
+})();

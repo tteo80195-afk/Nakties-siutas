@@ -3,6 +3,7 @@
   const N = window.N, G = N.G, esc = N.esc;
   const $ = (s) => document.querySelector(s);
   const f1 = (v) => N.fmtN(v, 1);
+  const FOCUSABLE = 'input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
 
   const TOOLS = {
     select: { name: 'Žymėti', key: 'V', ic: '<path d="M6 3l13 7-6 1.5L10 18z"/>' },
@@ -52,7 +53,7 @@
   const App = (N.App = {
     p: null, level: 0, sel: null, step: 'plan', locked: false, showDims: true, cutaway: false,
     get insets() { return document.getElementById('main').classList.contains('big') ? { l: 10, t: 10, r: 10, b: 10 } : { l: 200, t: 40, r: 70, b: 70 }; }, wallet: { balance: N.TER.start, spent: 0 },
-    catGroup: null, catQuery: '', roomType: 'living', zoneType: 'terrace', doorType: 'auto', winPreset: 1, wallT: 12,
+    catGroup: null, catQuery: '', roomType: 'auto', zoneType: 'terrace', doorType: 'auto', winPreset: 1, wallT: 12,
 
     init() {
       this.plan = new N.Plan2D($('#svg'), this);
@@ -183,6 +184,7 @@
       this.renderWallet();
       $('#v3cut').classList.toggle('on', this.cutaway);
       this.plan.render();
+      this.renderMini(); // kopijavimo / trynimo juosta – tik kai kas nors pažymėta
     },
 
     /* ---------- Įrankiai ---------- */
@@ -259,7 +261,7 @@
       const T = TOOLS[t] || { name: '' };
       h += `<div><h2>Įrankis</h2><h3>${esc(t === 'poly' ? 'Laisvos formos kambarys' : t === 'zonepoly' ? 'Laisvos formos zona' : T.name)}</h3><p class="mu">${esc(HINTS[t] || '')}</p></div>`;
       if (t === 'room' || t === 'poly') {
-        h += `<div><h2>Kokia patalpa</h2><div class="types">` + ['living', 'kitchen', 'bedroom', 'bath', 'wc', 'hall', 'corridor', 'office', 'kids', 'wardrobe', 'tech', 'garage', 'room']
+        h += `<div><h2>Kokia patalpa</h2><div class="types"><button class="ty${this.roomType === 'auto' ? ' on' : ''}" data-rt="auto" title="Tipas ir pavadinimas parenkami pagal patalpos dydį ir formą"><i style="background:linear-gradient(135deg,#ffe6b5,#c9e4ff)"></i>Pagal dydį</button>` + ['living', 'kitchen', 'bedroom', 'bath', 'wc', 'hall', 'corridor', 'office', 'kids', 'wardrobe', 'tech', 'garage', 'room']
           .map((k) => `<button class="ty${this.roomType === k ? ' on' : ''}" data-rt="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${N.ROOM_TYPES[k].name}</button>`).join('') + '</div></div>';
       }
       if (t === 'zone' || t === 'zonepoly') {
@@ -289,11 +291,15 @@
       let h = '';
       lv.forEach((l) => {
         if (l.idx === -1 || (l.idx === -2 && !p.levels.some((q) => q.idx === -1))) h += '<div class="gl">Žemės lygis</div>';
-        const area = p.rooms.filter((r) => r.level === l.idx && !N.isOutdoor(r)).reduce((s, r) => s + N.roomNetArea(p, r), 0);
+        const area = p.rooms.filter((r) => r.level === l.idx && !N.isOutdoor(r) && !(N.ROOM_TYPES[r.type] || {}).garage).reduce((s, r) => s + N.roomNetArea(p, r), 0);
         h += `<button class="flr${l.idx === this.level ? ' on' : ''}${l.idx < 0 ? ' bs' : ''}" data-lv="${l.idx}">${N.levelName(l.idx)}<span>${area ? f1(area) + ' m²' : 'tuščia'}</span></button>`;
       });
       if (!p.levels.some((l) => l.idx < 0)) h += '<div class="gl">Žemės lygis</div>';
-      $('#flist').innerHTML = h;
+      const fl = $('#flist');
+      fl.innerHTML = h;
+      const on = fl.querySelector('.flr.on'); // aukštų sąrašas fiksuoto aukščio – aktyvus aukštas visada matomas
+      const rel = on ? on.offsetTop - fl.offsetTop : 0;
+      if (on && (rel < fl.scrollTop || rel + on.offsetHeight > fl.scrollTop + fl.clientHeight)) fl.scrollTop = rel - 4;
       const ids = p.levels.map((l) => l.idx);
       $('#addUp').disabled = Math.max(...ids) >= N.LEVEL_RANGE.max || this.locked;
       $('#addDn').disabled = Math.min(...ids) <= N.LEVEL_RANGE.min || this.locked;
@@ -349,7 +355,7 @@
     /* ---------- Objektų kūrimas ---------- */
     addRoom(pts, outdoor) {
       if (this.locked) return this.lockedToast();
-      const type = outdoor ? this.zoneType : this.roomType;
+      const type = outdoor ? this.zoneType : this.roomType === 'auto' || !N.ROOM_TYPES[this.roomType] ? this.guessRoomType(pts, this.level) : this.roomType;
       const T = N.ROOM_TYPES[type];
       const level = outdoor ? 0 : this.level;
       const r = { id: N.uid('r'), level, type, name: this.uniqueName(T.name, level), pts: pts.map((v) => [Math.round(v[0]), Math.round(v[1])]) };
@@ -357,6 +363,22 @@
       this.p.rooms.push(r);
       this.commit();
       this.select({ kind: 'room', id: r.id });
+    },
+    /** T14: naujos patalpos tipas pagal dydį, formą ir tai, kas aukšte jau yra; neaišku – „Patalpa“. */
+    guessRoomType(pts, level) {
+      const A = Math.abs(G.area(pts)) / 1e4, bb = G.bbox(pts);
+      const mn = Math.min(bb.w, bb.h) / 100, mx = Math.max(bb.w, bb.h) / 100;
+      const fill = A / Math.max(0.01, (bb.w * bb.h) / 1e4);
+      const has = (...ts) => this.p.rooms.some((r) => r.level === level && ts.includes(r.type));
+      if (mn <= 1.6 && mx / Math.max(0.1, mn) >= 2.2 && fill > 0.8) return 'corridor';
+      if (A < 2.5) return 'storage';
+      if (level < 0) return A >= 6 ? 'tech' : 'storage';
+      if (A < 4.5) return has('wc', 'bath') ? 'storage' : 'wc';
+      if (A < 8) return has('bath') ? 'room' : 'bath';
+      if (A >= 25) return has('living') ? 'room' : 'living';
+      if (A >= 9 && (has('living') || level > 0)) return 'bedroom';
+      if (A >= 18 && !has('living')) return 'living';
+      return 'room';
     },
     uniqueName(base, level) {
       const names = this.p.rooms.filter((r) => r.level === level).map((r) => r.name);
@@ -405,6 +427,7 @@
       const o = { id: N.uid('i'), level: this.level, cat: it.cat, x: it.x, y: it.y, rot: it.rot || 0 };
       if (c.outdoor && this.level !== 0) o.level = 0;
       if (c.colors) o.color = c.colors[0][0];
+      if (c.stairs && c.stairs !== 'spiral' && N.stairFit) o.d = it.d || N.stairFit(o, this.p).d; // ilgis pagal aukštį (stairs.js, 2h + b)
       if (N.CatUI) N.CatUI.onAdd(o, c);
       this.p.items.push(o);
       this.commit();
@@ -596,10 +619,25 @@
       else if (this.step === 'ext') h = this.panelExt();
       else h = this.panelLevel();
       const st = pb.scrollTop;
-      const foc = document.activeElement && pb.contains(document.activeElement) ? document.activeElement.id : null;
+      let foc = document.activeElement && pb.contains(document.activeElement) ? document.activeElement.id : null;
+      // Tab / Shift+Tab: „change“ perpiešia skydelį anksčiau, nei naršyklė perkelia fokusą – kitas laukas būtų jau ištrintas
+      const tab = this._tabTo && performance.now() - this._tabTo.t < 800 ? this._tabTo : null;
+      this._tabTo = null;
       pb.innerHTML = h;
       pb.scrollTop = st;
-      if (foc) { const el = document.getElementById(foc); if (el) { el.focus(); if (el.setSelectionRange && el.type === 'text') { const L = el.value.length; el.setSelectionRange(L, L); } } }
+      if (tab) {
+        const all = [...pb.querySelectorAll(FOCUSABLE)].filter((x) => x.offsetParent);
+        const el = (tab.id && document.getElementById(tab.id)) || all[tab.i];
+        if (el && pb.contains(el)) { el.focus(); if (el.select && (el.type === 'number' || el.type === 'text')) { el.select(); this._selAll = el.id || null; } foc = null; }
+      }
+      if (foc) {
+        const el = document.getElementById(foc);
+        if (el) {
+          el.focus();
+          if (foc === this._selAll && el.select) el.select(); // po Tab – visas tekstas pažymėtas, kol naudotojas nepradėjo rašyti (kitaip vėlesnis perpiešimas pažymėjimą nuima)
+          else if (el.setSelectionRange && el.type === 'text') { const L = el.value.length; el.setSelectionRange(L, L); }
+        }
+      }
       pb.querySelectorAll('canvas[data-sw]').forEach((c) => swatch(c, N.MAT[c.dataset.sw]));
       if (N.CatUI) N.CatUI.after(pb);
       if (N.Norms) N.Norms.ui.badge(this);
@@ -608,13 +646,15 @@
       const p = this.p;
       const L = N.getLevel(p, this.level);
       const rooms = p.rooms.filter((r) => r.level === this.level && !N.isOutdoor(r));
-      const net = rooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
+      const isGar = (r) => !!(N.ROOM_TYPES[r.type] || {}).garage;
+      const net = rooms.filter((r) => !isGar(r)).reduce((s, r) => s + N.roomNetArea(p, r), 0);
+      const gar = rooms.filter(isGar).reduce((s, r) => s + N.roomNetArea(p, r), 0);
       const gross = rooms.reduce((s, r) => s + N.roomArea(r), 0);
       const est = this.est();
-      let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi"><div class="hi"><b>${f1(net)} m²</b><span>naudingasis plotas</span></div><div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
+      let h = `<div><h2>${esc(N.levelName(this.level))}</h2><div class="kpi"><div class="hi"><b>${f1(net)} m²</b><span>naudingasis plotas</span></div>${gar > 0.05 ? `<div><b>${f1(gar)} m²</b><span>garažas (negyvenamoji)</span></div>` : ''}<div><b>${rooms.length}</b><span>patalpos</span></div></div>`;
       h += `<div class="g2"><label class="f">Lubų aukštis, cm<input id="f-lh" type="number" min="200" max="450" step="5" value="${L.height}"></label><label class="f">Perdangos storis, cm<input id="f-ls" type="number" min="15" max="60" step="5" value="${L.slab}"></label></div>`;
       if (N.Attic) h += N.Attic.ui.levelBlock(this, L); // pastogė: pusaukštė sienelė, nuožulnios lubos
-      h += `<p class="mu">Bendras plotas su sienomis ~${f1(gross)} m². Viso namo naudingasis plotas ${f1(est.net)} m².</p></div>`;
+      h += `<p class="mu">Bendras plotas su sienomis ~${f1(gross)} m². Viso namo naudingasis plotas ${f1(est.net)} m²${est.garage > 0.05 ? ` (be garažo ${f1(est.garage)} m²)` : ''}.</p></div>`;
       if (rooms.length) {
         h += `<div><h2>Patalpos</h2><div class="list">` + rooms.map((r) => `<button data-selroom="${r.id}"><b style="font-weight:500">${esc(r.name)}</b><span>${f1(N.roomNetArea(p, r))} m²</span></button>`).join('') + '</div></div>';
       }
@@ -758,7 +798,9 @@
       let h = `<div><h2>${esc(c.grp || 'Daiktas')}</h2><h3>${esc(N.itemName ? N.itemName(o) : c.name || '')}</h3><p class="mu">${price ? N.fmtT(price) : 'Be kainos'}${c.sockets ? ` · ${c.sockets} rozet${c.sockets === 1 ? 'ė' : 'ės'} šalia` : ''}</p></div>`;
       if (c.colors) h += `<div><h2>Spalva / medžiaga</h2><div class="cols">${c.colors.map(([col, n]) => `<button class="col${(o.color || c.colors[0][0]) === col ? ' on' : ''}" style="background:${col}" title="${n}" data-icolor="${col}"></button>`).join('')}</div></div>`;
       if (N.CatUI) h += N.CatUI.itemExtra(this, o, c);
-      if (!c.stairs || true) h += `<div><h2>Matmenys, cm</h2><div class="g3"><label class="f">Plotis<input id="f-iw" type="number" min="5" max="3000" step="5" value="${dm.w}"></label><label class="f">Gylis<input id="f-id" type="number" min="2" max="3000" step="5" value="${dm.d}"></label><label class="f">Aukštis<input id="f-ih" type="number" min="1" max="1500" step="5" value="${dm.h}" ${c.stairs ? 'disabled' : ''}></label></div></div>`;
+      const sg = c.stairs && N.stairGeom ? N.stairGeom(o, this.p) : null;
+      h += `<div><h2>Matmenys, cm</h2><div class="g3"><label class="f">Plotis<input id="f-iw" type="number" min="5" max="3000" step="5" value="${dm.w}"></label><label class="f">${c.stairs ? 'Ilgis' : 'Gylis'}<input id="f-id" type="number" min="2" max="3000" step="5" value="${dm.d}"></label><label class="f">Aukštis<input id="f-ih" type="number" min="1" max="1500" step="5" value="${sg ? sg.H : dm.h}" ${c.stairs ? 'disabled title="Aukščių skirtumas: aukštas + perdanga"' : ''}></label></div></div>`;
+      if (sg) h += N.stairBlock(sg);
       h += `<div class="row"><button class="btn" data-act="rot">Pasukti 90°</button><button class="btn" data-act="dup">Kopijuoti</button><button class="btn danger" data-act="del">Ištrinti</button></div>`;
       if (c.stairs) h += `<div class="note">Laiptai veda į aukštą virš šio („${N.levelName(o.level + 1)}“). Viršutiniame aukšte virš jų paliekama anga.</div>`;
       if (N.FurnCheck) h += N.FurnCheck.itemBlock(this, o);
@@ -833,7 +875,7 @@
       const p = this.p;
       const max = Math.max(1, ...e.stages.map((s) => s.cost));
       const days = e.stages.reduce((s, x) => s + x.days, 0);
-      let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtT(e.total)}</b></div><p class="mu">Rinkos kaina: 1 T = 1 €. ${N.fmtT(e.total / Math.max(1, e.net))} už naudingo ploto m².</p></div>`;
+      let h = `<div><h2>Namo kaina</h2><div class="big"><b>${N.fmtT(e.total)}</b></div><p class="mu">Rinkos kaina: 1 T = 1 €. ${N.fmtT(e.total / Math.max(1, e.net))} už naudingojo ploto m²${e.garage > 0.05 ? ` (garažas ${f1(e.garage)} m² – į plotą neįskaičiuotas, jo kaina – sąmatoje)` : ''}.</p></div>`;
       h += `<div class="kpi"><div class="hi"><b>${f1(e.net)} m²</b><span>naudingasis plotas</span></div><div><b>${f1(e.gross)} m²</b><span>bendras plotas</span></div><div><b>${N.fmtT(e.totalM)}</b><span>medžiagos</span></div><div><b>${N.fmtT(e.totalD)}</b><span>darbai</span></div><div><b>${days} d. d.</b><span>statybos trukmė</span></div><div><b>${Math.round(e.hours).toLocaleString(N.LOCALE)} val.</b><span>darbo valandų</span></div></div>`;
       if (e.estShare > 0.02) h += `<div class="note">${Math.round(e.estShare * 100)} % sumos – preliminarios kainos. Kainų katalogas pildomas ir sąmata atsinaujins.</div>`;
       if (N.Pro) h += N.Pro.costBlock(this, e);
@@ -1200,16 +1242,21 @@
     },
 
     /* ---------- Pradžios ekranas ---------- */
-    showStart(on) { $('#start').hidden = !on; if (on) this.renderStart(); },
+    // where === 'templates': iškart parodomas šablonų sąrašas (T9 – „Rinktis paruoštą namą“)
+    showStart(on, where) {
+      $('#start').hidden = !on;
+      if (!on) return;
+      const pr = this.renderStart();
+      if (where === 'templates') Promise.resolve(pr).then(() => { const h = $('#st-tpl'); if (h) h.scrollIntoView({ block: 'start' }); });
+    },
     async renderStart() {
       const el = $('#start');
-      const tags = ['visi', ...new Set((N.TEMPLATES || []).flatMap((t) => t.tags || []))];
+      const tags = ['visi', 'su garažu', ...new Set((N.TEMPLATES || []).flatMap((t) => t.tags || []).filter((x) => x !== 'su garažu'))];
       const ft = this.tplTag || 'visi';
       const wz = (this.wiz = this.wiz || { bed: 0, floors: 'any', budget: 0, roof: 'any', garage: false });
       const wizOn = wz.bed || wz.floors !== 'any' || wz.budget || wz.roof !== 'any' || wz.garage;
-      let tpls = (N.TEMPLATES || []).filter((t) => ft === 'visi' || (t.tags || []).includes(ft));
-      // šablonų duomenys atitikimui: plotas, kaina, stogas
-      tpls.forEach((t) => {
+      // šablonų duomenys atitikimui: plotas, kaina, stogas, garažas
+      (N.TEMPLATES || []).forEach((t) => {
         try {
           if (!t._p) t._p = N.normalize(t.build());
           if (!t._s) {
@@ -1222,6 +1269,8 @@
           }
         } catch (e) { console.warn(t.id, e); }
       });
+      // filtras „su garažu“ – pagal patalpas (ne tik žymą), kad nepraleistų šablonų su garažu sparne
+      let tpls = (N.TEMPLATES || []).filter((t) => ft === 'visi' || (ft === 'su garažu' ? !!(t._s && t._s.garage) : (t.tags || []).includes(ft)));
       const fit = (t) => {
         const s = t._s; if (!s) return -99;
         let sc = 0;
@@ -1274,7 +1323,7 @@
       el.innerHTML = `<div class="sh"><div class="in"><h1>Susikurkite savo namą</h1><p>Nusibraižykite planą arba pradėkite nuo šablono. 3D vaizdą matysite iš karto, galėsite vaikščioti po namą, rinktis apdailą ir matyti kainą.</p>
         <div class="row"><button class="btn acc" data-act="newblank">Tuščias projektas</button><button class="btn ghost" data-act="newtrace">Perpiešti savo plano nuotrauką</button>${this.p ? '<button class="btn ghost" data-act="closestart">Grįžti į projektą</button>' : ''}</div></div></div>
         <div class="sb"><div class="in">${projects.length ? `<h2>Mano projektai</h2><div class="tg">${pcards}</div>` : ''}
-        <h2>Šablonai</h2>
+        <h2 id="st-tpl">Šablonai</h2>
         <div class="wiz card"><div><b>Padėsime išsirinkti</b><span class="mu">Pasirinkite, kas svarbu – tinkamiausi namai atsidurs pirmi.</span></div>
           <div class="wq"><span>Miegamieji</span>${[0, 1, 2, 3, 4, 5].map((n) => `<button class="chip${wz.bed === n ? ' on' : ''}" data-wz="bed:${n}">${n ? (n === 5 ? '5+' : n) : 'Nesvarbu'}</button>`).join('')}</div>
           <div class="wq"><span>Aukštai</span>${[['any', 'Nesvarbu'], ['1', 'Vieno aukšto'], ['2', 'Dviejų aukštų'], ['basement', 'Su rūsiu']].map(([k, n]) => `<button class="chip${wz.floors === k ? ' on' : ''}" data-wz="floors:${k}">${n}</button>`).join('')}</div>
@@ -1283,7 +1332,7 @@
           ${wizOn ? '<div><button class="btn sm ghost" data-wz="reset:1">Išvalyti</button></div>' : ''}</div>
         ${gcards ? `<h3 class="gh">Sukurta pagal jūsų norus</h3><div class="tg">${gcards}</div><h3 class="gh">Panašūs šablonai</h3>` : ''}
         <div class="flt">${tags.map((t) => `<button class="chip${t === ft ? ' on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-        <div class="tg" style="margin-top:12px">${tcards || '<p class="mu">Šablonai kraunasi…</p>'}</div></div></div>`;
+        <div class="tg" data-tpls style="margin-top:12px">${tcards || '<p class="mu">Šablonai kraunasi…</p>'}</div></div></div>`;
     },
     newFromTemplate(id) {
       const t = (N.TEMPLATES || []).find((x) => x.id === id);
@@ -1403,8 +1452,29 @@
       t.innerHTML = esc(msg) + (btn ? `<button>${esc(btn)}</button>` : '');
       if (btn) t.querySelector('button').onclick = () => { fn && fn(); t.classList.remove('on'); };
       t.classList.add('on');
+      this.placeToast(t);
       clearTimeout(this._tt);
       this._tt = setTimeout(() => t.classList.remove('on'), btn ? 7000 : 4200);
+    },
+    /** Pranešimas neuždengia mygtukų: plano viršus (tarp aukštų stulpelio ir 3D), kitaip – ekrano apačia. */
+    placeToast(t) {
+      const R = (e) => { if (!e || e.hidden || !e.offsetParent && getComputedStyle(e).position !== 'fixed') return null; const b = e.getBoundingClientRect(); return b.width && b.height ? b : null; };
+      const avoid = ['.v3bar', '#floors', '#dock', '#mini', '#mission', '#empty', '.zoomw', '#bottom'].map((q) => R($(q))).filter(Boolean);
+      const hit = (x0, y0, x1, y1) => avoid.some((b) => x0 < b.right && x1 > b.left && y0 < b.bottom && y1 > b.top);
+      const cv = R($('#cv')), lc = R($('#floors')) || R($('#dock'));
+      const cands = [];
+      if (cv && innerWidth > 900) { const x0 = Math.max(cv.left, lc ? lc.right : cv.left) + 8, x1 = cv.right - 8; if (x1 - x0 > 220) cands.push({ x0, x1, top: cv.top + 12 }); }
+      cands.push({ x0: 8, x1: innerWidth - 8, top: 66 }, { x0: 8, x1: innerWidth - 8, bottom: 16 });
+      Object.assign(t.style, { left: '', top: '', bottom: '', maxWidth: '', borderRadius: '' });
+      for (const c of cands) {
+        t.style.maxWidth = (c.x1 - c.x0) + 'px';
+        const w = t.offsetWidth, h = t.offsetHeight, cx = (c.x0 + c.x1) / 2;
+        const y0 = c.top != null ? c.top : innerHeight - c.bottom - h;
+        if (c === cands[cands.length - 1] || !hit(cx - w / 2, y0, cx + w / 2, y0 + h)) {
+          Object.assign(t.style, { left: cx + 'px', top: c.top != null ? c.top + 'px' : 'auto', bottom: c.bottom != null ? c.bottom + 'px' : '', borderRadius: h > 50 ? '18px' : '' });
+          return;
+        }
+      }
     },
     renderUndo() {
       $('#undo').disabled = !this.hist.u.length;
@@ -1495,7 +1565,7 @@
         const b = e.target.closest('button'); if (!b) return;
         $('#menu').hidden = true;
         const m = b.dataset.m;
-        if (m === 'projects' || m === 'templates') this.showStart(true);
+        if (m === 'projects' || m === 'templates') this.showStart(true, m === 'templates' ? 'templates' : null);
         if (m === 'new') { this.setProject(N.newProject(), true); this.showStart(false); }
         if (m === 'dup') { const c = N.clone(this.p); c.id = N.uid('p'); c.name += ' (kopija)'; c.sim = null; this.setProject(c, true); this.toast('Sukurta projekto kopija.'); }
         if (m === 'trace') $('#file').click();
@@ -1578,8 +1648,17 @@
       // skydelis
       const pb = $('#pb');
       pb.addEventListener('click', (e) => this.panelClick(e));
-      pb.addEventListener('input', (e) => this.panelInput(e, true));
+      pb.addEventListener('input', (e) => { this._selAll = null; this.panelInput(e, true); });
       pb.addEventListener('change', (e) => this.panelInput(e, false));
+      // Tab iš lauko: įsimenamas kitas laukas (renderPanel jį sufokusuos, jei „change“ perpieš skydelį)
+      pb.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return; // Enter – naršyklė pati siunčia „change“ (reikšmė išsaugoma, fokusas lieka)
+        const all = [...pb.querySelectorAll(FOCUSABLE)].filter((x) => x.offsetParent);
+        const i = all.indexOf(e.target);
+        if (i < 0) return;
+        const j = i + (e.shiftKey ? -1 : 1), nx = all[j];
+        this._tabTo = nx ? { id: nx.id || null, i: j, t: performance.now() } : null;
+      });
       // klaviatūra
       document.addEventListener('keydown', (e) => this.keydown(e));
       document.addEventListener('keyup', (e) => { if (e.code === 'Space') this.plan.spaceDown = false; });
@@ -1625,7 +1704,7 @@
       const b = e.target.closest('[data-act]'); if (!b) return;
       const a = b.dataset.act;
       if (a.startsWith('tool-')) return this.setTool(a.slice(5));
-      if (a === 'templates') return this.showStart(true);
+      if (a === 'templates') return this.showStart(true, 'templates');
       if (a === 'trace' || a === 'newtrace') {
         if (a === 'newtrace') { this.setProject(N.newProject(), true); this.showStart(false); }
         return $('#file').click();
@@ -1658,6 +1737,7 @@
         if (a === 'dup') return this.duplicateSel();
         if (a === 'splitv' || a === 'splith') return this.splitRoom(this.selObj(), a === 'splitv' ? 'x' : 'y');
         if (a === 'rot') return this.rotateSel(90);
+        if (a === 'stairfit' && o && N.stairFit) { const f = N.stairFit(o, p); o.d = f.d; return this.commit(); }
         if (a === 'gofinish') { const s = this.sel; this.setStep('finish'); this.select(s); return; }
         if (a === 'hinge' && o) { o.hinge = o.hinge === 'r' ? 'l' : 'r'; return this.commit(); }
         if (a === 'flip' && o) { o.flip = !o.flip; return this.commit(); }
@@ -1800,6 +1880,7 @@
       const mod = e.ctrlKey || e.metaKey;
       if (mod && k === 'z') { e.preventDefault(); return e.shiftKey ? this.redo() : this.undo(); }
       if (mod && k === 'y') { e.preventDefault(); return this.redo(); }
+      if (mod && k === 'a') { e.preventDefault(); return; } // be fokuso lauke – ne viso puslapio žymėjimas
       if (mod && k === 'd') { e.preventDefault(); return this.duplicateSel(); }
       if (mod && k === 'c' && this.sel && !String(window.getSelection && window.getSelection()).length) { e.preventDefault(); return this.copySel(); }
       if (mod && k === 'v' && this.clip) { e.preventDefault(); return this.pasteClip(); }

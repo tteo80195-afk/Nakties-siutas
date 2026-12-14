@@ -374,6 +374,7 @@
         <label class="f">Kokybė<select id="d-vq">${opt('1280x720', 'HD – 1280×720')}${opt('1920x1080', 'Full HD – 1920×1080')}${fr ? opt('3840x2160', '4K – 3840×2160') : ''}</select></label>
         ${fr ? `<label class="f">Kadrų dažnis<select id="d-fps">${opt('30', '30 kadrų/s')}${opt('60', '60 kadrų/s – sklandžiau')}</select></label>` : ''}
         ${fr ? `<label class="f">Formatas<select id="d-fmt"><option value="mp4"${last.fmt === 'webm' ? '' : ' selected'}>MP4 – tinka telefonams, PowerPoint (jei naršyklė moka; kitaip WebM)</option><option value="webm"${last.fmt === 'webm' ? ' selected' : ''}>WebM</option></select></label>` : ''}
+        ${fr ? `<label class="f">Vaizdo kokybė<select id="d-vql"><option value="high"${last.vql === 'fast' ? '' : ' selected'}>Aukšta – glotnūs kraštai, šešėliai kampuose (įrašoma kelis kartus ilgiau)</option><option value="fast"${last.vql === 'fast' ? ' selected' : ''}>Greita</option></select></label>` : ''}
         ${fr && N.VideoMusic && typeof AudioEncoder !== 'undefined' ? `<label class="f">Foninė muzika<select id="d-mus"><option value="calm"${!last.music || last.music === 'calm' ? ' selected' : ''}>Rami – švelnūs akordai ir varpeliai</option><option value="bright"${last.music === 'bright' ? ' selected' : ''}>Šviesi, gyvesnė</option><option value="none"${last.music === 'none' ? ' selected' : ''}>Be muzikos</option></select></label>` : ''}
         <label class="f"><span><input type="checkbox" id="d-ttl"${last.titles === false ? '' : ' checked'}> Pavadinimas, kambarių vardai, plotas ir kaina kadre</span></label>
         <p class="note">${fr ? 'Video kuriamas kadras po kadro – nestrigs net lėtame kompiuteryje; ilgesniam ar 4K įrašui gali prireikti kelių minučių.' : 'Įrašymo metu 3D vaizdas juda pats – nieko nespauskite, kol baigsis.'}</p>
@@ -392,8 +393,9 @@
         const kind = f.querySelector('#d-k').value, titles = f.querySelector('#d-ttl').checked;
         const fmt = f.querySelector('#d-fmt') ? f.querySelector('#d-fmt').value : 'mp4';
         const music = f.querySelector('#d-mus') ? f.querySelector('#d-mus').value : 'none';
-        this._vid = { kind, q, fps, titles, fmt, music };
-        this.runVideo({ kind, w, h, fps: +fps, titles, format: fmt, music });
+        const vql = f.querySelector('#d-vql') ? f.querySelector('#d-vql').value : 'fast';
+        this._vid = { kind, q, fps, titles, fmt, music, vql };
+        this.runVideo({ kind, w, h, fps: +fps, titles, format: fmt, music, quality: vql });
       });
     },
     async runVideo(o) {
@@ -403,7 +405,7 @@
       try {
         await sleep(30);
         const lbl = (f, x) => (x && x.frames ? `Kadras ${x.frame} iš ${x.frames} · ` : '') + (o.kind === 'keys' ? 'Mano maršrutas' : o.kind === 'sun' ? 'Diena nuo ryto iki vakaro' : x ? (x.walk ? (app.p.levels.length > 1 ? `Einama pro kambarius – ${N.levelName(x.level)}` : 'Einama pro kambarius') : 'Kamera skrenda aplink namą') : f < 0.3 || o.kind === 'orbit' ? 'Kamera skrenda aplink namą' : 'Einama pro kambarius');
-        blob = await v.recordVideo({ kind: o.kind, w: o.w, h: o.h, fps: o.fps || 30, titles: o.titles, format: o.format, music: o.music, signal: pr.signal, onProgress: (f, x) => pr.set(f, lbl(f, x)) });
+        blob = await v.recordVideo({ kind: o.kind, w: o.w, h: o.h, fps: o.fps || 30, titles: o.titles, format: o.format, music: o.music, quality: o.quality, signal: pr.signal, onProgress: (f, x) => pr.set(f, lbl(f, x)) });
       } catch (e) {
         pr.close();
         if (e && e.message === 'abort') return app.toast('Video įrašymas atšauktas.');

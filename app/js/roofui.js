@@ -200,6 +200,15 @@
     });
   };
 
+  /* T2: garažui – atskiras žemesnis stogas, jei jis keltų pagrindinį kraigą (prieš įrašant į istoriją: atšaukimas pašalina abu) */
+  wrap(A, 'commit', function (orig, ...a) {
+    let R = null;
+    try { R = RG.autoGarage && RG.autoGarage(this.p); } catch (e) { console.warn('autoGarage', e); }
+    const res = orig.apply(this, a);
+    if (R && this.toast) this.toast('Garažui sukurtas atskiras žemesnis stogas – pagrindinio namo kraigas nepakito. Keisti: „Išorė ir aplinka“ → „Atskiri stogai“.');
+    return res;
+  });
+
   /* ---------- App: pasirinkimas ---------- */
   wrap(A, 'selObj', function (orig) {
     const s = this.sel;

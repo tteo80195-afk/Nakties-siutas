@@ -164,6 +164,63 @@
     };
   }
 
+  /* Aukšta kokybė: kiekvienas video kadras = K sukauptų sub-kadrų (glotnūs kraštai + aplinkos užtamsinimas, kaip nuotraukoje).
+     Mėginių seka ta pati kiekvienam kadrui, todėl triukšmas nemirga. */
+  const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+  function makeHQ(view, W, H, K) {
+    const S = N._photoShaders;
+    if (!S || K < 2) return null;
+    const mk = (depth) => new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: depth, depthTexture: depth ? new T.DepthTexture(W, H) : null });
+    const fr = mk(true), acc = [mk(false), mk(false)];
+    const cam = view.cam;
+    const accMat = new T.ShaderMaterial({
+      vertexShader: S.QUAD_VS, fragmentShader: S.ACC_FS, depthTest: false, depthWrite: false,
+      uniforms: {
+        tColor: { value: fr.texture }, tDepth: { value: fr.depthTexture }, tPrev: { value: acc[0].texture },
+        proj: { value: cam.projectionMatrix }, invProj: { value: cam.projectionMatrixInverse }, res: { value: new T.Vector2(W, H) },
+        weight: { value: 1 }, frame: { value: 0 }, radius: { value: 1.1 }, strength: { value: 0.7 }, aoOn: { value: 1 }, dbg: { value: 0 },
+      },
+    });
+    const finMat = new T.ShaderMaterial({
+      vertexShader: S.QUAD_VS, fragmentShader: S.FINAL_FS, depthTest: false, depthWrite: false,
+      uniforms: { tAcc: { value: acc[0].texture }, vig: { value: 0.15 }, sharp: { value: 0.3 }, res: { value: new T.Vector2(W, H) } },
+    });
+    const quad = new T.Mesh(new T.PlaneGeometry(2, 2), accMat);
+    quad.frustumCulled = false;
+    const qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    qs.add(quad);
+    return {
+      K,
+      render(walk) {
+        const r = view.renderer;
+        accMat.uniforms.radius.value = walk ? 0.55 : 1.1;
+        let a = acc;
+        const sm = r.shadowMap, au = sm.autoUpdate; // šešėlių žemėlapis – vieną kartą kadrui, ne K kartų
+        sm.autoUpdate = false; sm.needsUpdate = true;
+        for (let i = 0; i < K; i++) {
+          cam.setViewOffset(W, H, halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5, W, H);
+          accMat.uniforms.proj.value = cam.projectionMatrix; accMat.uniforms.invProj.value = cam.projectionMatrixInverse;
+          r.setRenderTarget(fr);
+          r.render(view.scene, cam);
+          quad.material = accMat;
+          accMat.uniforms.tPrev.value = a[0].texture;
+          accMat.uniforms.weight.value = 1 / (i + 1);
+          accMat.uniforms.frame.value = i;
+          r.setRenderTarget(a[1]);
+          r.render(qs, qc);
+          a = [a[1], a[0]];
+        }
+        sm.autoUpdate = au;
+        cam.clearViewOffset();
+        r.setRenderTarget(null);
+        quad.material = finMat;
+        finMat.uniforms.tAcc.value = a[0].texture;
+        r.render(qs, qc);
+      },
+      dispose() { fr.dispose(); acc.forEach((t) => t.dispose()); accMat.dispose(); finMat.dispose(); quad.geometry.dispose(); },
+    };
+  }
+
   /* ---------- Įrašas kadras po kadro ---------- */
   const vp9Level = (w, h) => (w * h > 2.3e6 ? '51' : w * h > 1e6 ? '41' : '31');
   const avcLevel = (w, h) => (w * h > 2.3e6 ? '33' : w * h > 1e6 ? '28' : '1f');
@@ -220,12 +277,14 @@
       error: (e) => { err = e; },
     });
     const stats = { frames: 0, t0: performance.now() };
+    let hq = null;
     try {
       enc.configure(pick.cfg);
       r.setPixelRatio(1);
       r.setSize(W, H, false);
       this.cam.aspect = W / H;
       this.cutaway = false;
+      hq = o.quality === 'fast' ? null : makeHQ(this, W, H, o.samples || 8);
       let cur = null, lastHour = null;
       const capOn = o.titles !== false && o.roomTitles !== false;
       let cap = null, capT = -9, capCand = null, capCandT = 0;
@@ -253,7 +312,7 @@
         this.cam.updateProjectionMatrix();
         if (this.lampLights.length) this._assignLamps();
         this.sky.position.copy(this.cam.position);
-        r.render(this.scene, this.cam);
+        if (hq) hq.render(!!sh.walk); else r.render(this.scene, this.cam);
         ctx.drawImage(el3, 0, 0, W, H);
         overlay(ctx, W, H, tg, total, F, o.titles !== false);
         if (capOn) {
@@ -266,7 +325,8 @@
           }
           if (cap) {
             const left = sh.dur - tl;
-            const a = ease(capT, capT + 0.35, tg) * (1 - ease(capT + 2.6, capT + 3.0, tg)) * Math.min(1, left / 0.4);
+            const endA = total < 9 ? 0 : ease(total - 3.6, total - 3.0, tg); // pabaigos užrašas – kambario užrašą paslepiame
+            const a = ease(capT, capT + 0.35, tg) * (1 - ease(capT + 2.6, capT + 3.0, tg)) * Math.min(1, left / 0.4) * (1 - endA);
             roomCaption(ctx, W, H, cap, a);
           }
         }
@@ -290,9 +350,10 @@
       if (pick.id === 'mp4') blob = N.MP4.build(chunks, { w: W, h: H, fps, avcC, audio }); // dekodavimo tvarka (be B kadrų – realtime režimas)
       else { chunks.sort((a, b) => a.ts - b.ts); blob = N.WebM.build(chunks, { w: W, h: H, fps, codecId: pick.id, durMs: total * 1000, audio: audio && audio.kind === 'opus' ? audio : null }); }
       stats.ms = performance.now() - stats.t0;
-      this.lastVideoStats = Object.assign(stats, { w: W, h: H, fps, codec: pick.cfg.codec, seconds: total, bytes: blob.size, shots: shots.length, audio: audio ? audio.kind : null });
+      this.lastVideoStats = Object.assign(stats, { w: W, h: H, fps, codec: pick.cfg.codec, seconds: total, bytes: blob.size, shots: shots.length, audio: audio ? audio.kind : null, samples: hq ? hq.K : 1 });
       return blob;
     } finally {
+      if (hq) { try { hq.dispose(); } catch (e) {} this.cam.clearViewOffset(); }
       try { if (enc.state !== 'closed') enc.close(); } catch (e) {}
       r.setPixelRatio(oldPR);
       r.setSize(oldSize.x, oldSize.y, false);

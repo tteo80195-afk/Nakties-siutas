@@ -419,6 +419,24 @@
     }
     return `<g${extra || ''}><polygon class="t-rw ${cls}" points="${pts}"/>${sym}</g>`;
   }
+  const ad = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k];
+  /** Sklypo daugiakampio kraštas, kurio išorinė normalė arčiausiai gatvės pusės (S – +y, N – −y, E – +x, W – −x). */
+  function streetEdge(poly, side) {
+    const want = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[side] || [0, 1];
+    const c = poly.reduce((m, q) => [m[0] + q[0] / poly.length, m[1] + q[1] / poly.length], [0, 0]);
+    let best = null;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], L = G.dist(a, b);
+      if (L < 100) continue;
+      const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+      let n = [-u[1], u[0]];
+      const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if ((m[0] - c[0]) * n[0] + (m[1] - c[1]) * n[1] < 0) n = [-n[0], -n[1]];
+      const sc = n[0] * want[0] + n[1] * want[1] + L / 1e6;
+      if (!best || sc > best.sc) best = { a, b, u, n, sc };
+    }
+    return best && best.sc > 0.3 ? best : null;
+  }
   function layer(pl) {
     const p = pl.p, app = pl.app, s = pl.view.s;
     const S = T.siteOf(p), sd = site(p);
@@ -427,7 +445,17 @@
     let under = '', over = '';
     if (pl.li === 0 && ext) {
       // gatvė
-      if (sd.street) {
+      // T16: įkeltos ribos (daugiakampis) – gatvė brėžiama palei tą ribos kraštą, kuris atsuktas į gatvės pusę
+      const stE = sd.street && N.siteIsPoly && N.siteIsPoly(p) ? streetEdge(N.sitePolygon(p), sd.street) : null;
+      if (stE) {
+        const { a, b, u, n } = stE, far = 3000;
+        const P4 = (o0, o1) => [ad(ad(a, u, -far), n, o0), ad(ad(b, u, far), n, o0), ad(ad(b, u, far), n, o1), ad(ad(a, u, -far), n, o1)].map((q) => q[0].toFixed(0) + ',' + q[1].toFixed(0)).join(' ');
+        under += `<polygon class="t-walk" points="${P4(10, 210)}"/><polygon class="t-road" points="${P4(225, 925)}"/>`;
+        const l0 = ad(ad(a, u, -far), n, 575), l1 = ad(ad(b, u, far), n, 575);
+        under += `<line class="t-lane" x1="${l0[0].toFixed(0)}" y1="${l0[1].toFixed(0)}" x2="${l1[0].toFixed(0)}" y2="${l1[1].toFixed(0)}"/>`;
+        const lc = ad([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n, 450);
+        under += `<text class="t-stl" x="${lc[0].toFixed(0)}" y="${lc[1].toFixed(0)}" text-anchor="middle" style="font-size:${fz(12)}px">Gatvė</text>`;
+      } else if (sd.street) {
         const side = sd.street, far = 3000;
         const band = (a, b, cls) => {
           if (side === 'S') return `<rect class="${cls}" x="${S.x - far}" y="${S.y + S.d + a}" width="${S.w + 2 * far}" height="${b - a}"/>`;

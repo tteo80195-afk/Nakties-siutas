@@ -628,6 +628,20 @@
             await drawingPage('sect', sec, 'Pjūvis ' + sec.name + '–' + sec.name + ' (' + (D.lookName ? D.lookName(sec) : '') + ')', subD + ' Pjūvio linijos – aukštų planuose.', first ? 'Pjūviai' : null);
             first = false;
           }
+          // pjūvio perspektyva A–A (persp-section.js): 3D vaizdas, nupjautas ta pačia plokštuma kaip brėžinys
+          if (view3d && N.PerspSection && !N._pdfFast) {
+            try {
+              const ps = await N.PerspSection.render(view3d, p, { w: 1800, h: 1100, frames: opts.frames || 12 });
+              const j = ps && ps.url ? await toJpeg(ps.url, 1800, 0.86) : null;
+              if (j) {
+                page(N.PerspSection.caption(p), 'Pjūvio plokštuma – A–A linijoje, kaip brėžinyje. Pjūvio spalvos ir brūkšniuotė – pagal brėžinių legendą; žmonių figūros – masteliui.', 'Pjūvio perspektyva');
+                const bw = W - 2 * M, bh = H - 40 * K, ar = j.w / j.h;
+                let iw = bw, ih = bw / ar;
+                if (ih > bh) { ih = bh; iw = bh * ar; }
+                doc.addImage(j.url, 'JPEG', M + (bw - iw) / 2, 28 * K + (bh - ih) / 2, iw, ih, undefined, 'FAST');
+              }
+            } catch (e) { console.warn('Pjūvio perspektyva', e); }
+          }
           await drawingPage('found', 0, 'Pamatų planas', ((N.FOUNDATIONS || {})[p.exterior.foundation] || 'Pamatai') + '. Ašys ir matmenys milimetrais.', 'Pamatų planas');
         }
       } catch (e) { console.error('Brėžiniai PDF', e); }

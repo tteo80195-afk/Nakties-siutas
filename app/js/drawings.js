@@ -299,6 +299,15 @@
           const zz0 = z0 + sill, zz1 = Math.min(z0 + Lv.height, z0 + sill + o.h);
           void A;
           F.push(vface(pa, pb, zz0, zz1, e.o, { kind: o.kind === 'window' ? 'win' : 'door', o, frame: o.color || frameCol, li, base: li < 0 }));
+          // išorinė palangė (skarda) – kaip 3D (view3d.js buildWindow): ±3 cm už angos, 4,4 cm už fasado, 2,5 cm stora
+          if (o.kind === 'window' && sill > 5 && li >= 0) {
+            const dO = S.extWall / 2 + 5 - (S.extWall / 2 + 0.6), sa = s0 - 3, sb = s1 + 3, zs0 = zz0 - 4.5, zs1 = zz0 - 2;
+            const at = (sv, dv) => [base[0] + e.u[0] * sv + e.o[0] * dv, base[1] + e.u[1] * sv + e.o[1] * dv];
+            const sf = { kind: 'sill', f: '#4b4f55', li, trim: true };
+            F.push(vface(at(sa, dO), at(sb, dO), zs0, zs1, e.o, sf));
+            F.push(vface(at(sa, 0), at(sa, dO), zs0, zs1, [-e.u[0], -e.u[1]], sf));
+            F.push(vface(at(sb, dO), at(sb, 0), zs0, zs1, e.u, sf));
+          }
         }
         // parapetai virš žemesnio aukšto atvirų stogų
         if (li < top && above.length) {
@@ -775,7 +784,7 @@
     vis.sort((a, b) => a.d - b.d);
     // ribos
     let hMin = Infinity, hMax = -Infinity, zMax = 0;
-    vis.forEach(({ f }) => projFace(f, pr).forEach((q) => { if (f.base) return; hMin = Math.min(hMin, q[0]); hMax = Math.max(hMax, q[0]); zMax = Math.max(zMax, q[1]); }));
+    vis.forEach(({ f }) => projFace(f, pr).forEach((q) => { if (f.base || f.trim) return; hMin = Math.min(hMin, q[0]); hMax = Math.max(hMax, q[0]); zMax = Math.max(zMax, q[1]); }));
     if (hMin === Infinity) { hMin = 0; hMax = 1000; }
     // žemė
     const gx0 = hMin - out.u(14), gx1 = hMax + out.u(14);
@@ -1583,7 +1592,7 @@
       const bb = G.bbox(r.pts);
       const name = r.name || (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa';
       const area = N.roomNetArea(p, r);
-      table.push({ nr, name, area });
+      table.push({ nr, name, area, id: r.id, type: r.type });
       const big = Math.min(bb.w, bb.h) > out.u(16);
       out.tx(c[0], -c[1] + out.u(1.2), nr, { h: TXT.s, L: 'TEKSTAS', col: '#2340ff', b: true, halo: true });
       if (big) {
@@ -2470,8 +2479,9 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
 <rect width="420" height="297" fill="#fff"/>
 <rect x="20" y="10" width="390" height="277" fill="none" stroke="#111317" stroke-width="0.5"/>
 <g transform="${tr}">${svgStyle(S)}${body}</g>
-${notes}${tb}</svg>`;
-    return { svg, w: 420, h: 297, S, title };
+${opts.noNotes ? '' : notes}${opts.noTitleBlock ? '' : tb}</svg>`;
+    // noNotes / noTitleBlock – kai pastabas ir spaudą piešia PDF modulis (pdf-pp.js: vektorinis spaudas su stadija)
+    return { svg, w: 420, h: 297, S, title, info: r.info };
   };
 
   function sheetNotes(p, kind, arg, info) {

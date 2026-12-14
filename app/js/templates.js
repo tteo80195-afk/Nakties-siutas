@@ -909,6 +909,23 @@
     })
   );
 
+  // Dažniausias LT užsakymas: ~120 m² vieno aukšto namas su prijungtu vienviečiu garažu po atskiru žemesniu stogu (p.roofs – „Atskiri stogai“)
+  def('su-garazu-120', 'Vienaaukštis su garažu', 'Trijų miegamųjų ~120 m² vieno aukšto namas su prijungtu garažu po atskiru žemesniu stogu.', ['vienaaukštis', 'su garažu', 'populiarus'], () =>
+    house({
+      id: 'su-garazu-120', name: 'Vienaaukštis su garažu', W: 1420, D: 960, Lw: 580, Ht: 420, Cw: 150,
+      top: [['bedroom', 'Tėvų miegamasis', 300], ['kids', 'Vaikų kambarys', 270], ['kids', 'Vaikų kambarys', '*']],
+      bottom: [['hall', 'Prieškambaris', 250, { ext: {} }], ['wc', 'WC', 140], ['bath', 'Vonia', 280], ['tech', 'Techninė patalpa', '*']],
+      garage: { w: 400, d: 640, cars: 1 },
+      theme: { day: 'fl-oak-natural', night: 'fl-lam-oak', kids: 'paint-mint', bed: 'paint-sand', fabric: '#6b6f75', wood: '#c9a27a', kitchen: '#f2f2ef', tile: 'tile-grey-big', frameColor: '#2f3338' },
+      roof: { type: 'gable', pitch: 35, overhang: 50, cover: 'roof-concrete-graphite' },
+      exterior: { facade: 'fac-plaster-white', accent: 'fac-wood-natural', plinth: '#3b3f45' },
+      after: (P) => {
+        const gr = P.rooms.find((r) => r.type === 'garage');
+        if (gr) P.roofs = [{ id: 'rf-garage', rooms: [gr.id], type: 'gable', pitch: 22, overhang: 40, finish: 'membrane', parapet: 45, fall: 'auto' }];
+      },
+    })
+  );
+
   def('erdvus-120', 'Erdvus vienaaukštis', 'Vieno aukšto namas su trimis miegamaisiais, kabinetu ir keturšlaičiu stogu.', ['vienaaukštis'], () =>
     house({
       id: 'erdvus-120', name: 'Erdvus vienaaukštis', W: 1680, D: 1040, Lw: 620, Ht: 430, Cw: 150,

@@ -747,9 +747,48 @@
     return (PART_TYPES[R.type] || 'Stogas') + (nm.length ? ' – ' + nm.slice(0, 2).join(', ') + (nm.length > 2 ? ' ir kt.' : '') : '');
   };
 
+  /* T2 (testavimo radinys): prie vieno aukšto namo pridėtas garažas neturi perstatyti pagrindinio stogo (kraigas kildavo 2–6 m).
+     Jei garažas po pagrindiniu stogu pakelia kraigą > 30 cm, garažui automatiškai sukuriamas atskiras žemesnis stogas.
+     Kiekvienas garažas tikrinamas vieną kartą (p.roofAuto) – vartotojui pašalinus stogą, jis nebeatkuriamas. */
+  const roofTop = (p) => {
+    let hi = -Infinity;
+    model(p).roofs.forEach((r) => {
+      if (r.legacy) return;
+      (r.faces || []).forEach((f) => f.pts.forEach((q) => { hi = Math.max(hi, q[2]); }));
+      (r.slabs || []).forEach((sl) => { hi = Math.max(hi, sl.z + (sl.thick || 0)); });
+      (r.parapets || []).forEach((pa) => { hi = Math.max(hi, pa.z1); });
+    });
+    return hi;
+  };
+  function autoGarage(p) {
+    if (!p || !Array.isArray(p.rooms) || !p.roof || !MODEL_TYPES[p.roof.type]) return null;
+    const top = N.topLevel(p);
+    const taken = partRoomIds(p, null);
+    const done = new Set(p.roofAuto || []);
+    const gar = p.rooms.filter((r) => r.level === top && r.type === 'garage' && !taken.has(r.id) && !done.has(r.id) && r.pts && r.pts.length >= 3);
+    if (!gar.length) return null;
+    if (!p.rooms.some((r) => r.level === top && !N.isOutdoor(r) && r.type !== 'garage' && !taken.has(r.id))) return null;
+    cache.delete(p); // modelis galėjo likti iš prieš pakeitimą (tas pats _rev)
+    const h0 = roofTop(p);
+    p.roofs = Array.isArray(p.roofs) ? p.roofs : [];
+    const R = { id: N.uid('rf'), rooms: gar.map((r) => r.id), type: 'flat', pitch: 10, overhang: 30, finish: 'membrane', parapet: 45, fall: 'auto', auto: true };
+    p.roofs.push(R);
+    const hFlat = roofTop(p);
+    p.roofAuto = [...done, ...gar.map((r) => r.id)];
+    if (!(h0 - hFlat > 30)) { p.roofs.splice(p.roofs.indexOf(R), 1); if (!p.roofs.length) delete p.roofs; return null; } // garažas stogo nekelia – lieka po pagrindiniu
+    // dvišlaitis (kaip pagrindinis, tik žemesnis), kitaip vienšlaitis 10°, kitaip plokščias
+    const main = p.roof;
+    for (const [t, pitch] of [['gable', Math.min(45, Math.max(20, +main.pitch || 30))], ['shed', 10]]) {
+      R.type = t; R.pitch = pitch; R.cover = main.cover; R.finish = undefined;
+      if (roofTop(p) <= hFlat + 1) return R;
+    }
+    R.type = 'flat'; R.pitch = 10; R.finish = 'membrane'; delete R.cover;
+    return R;
+  }
+
   N.RoofGeo = {
     MODEL_TYPES, PART_TYPES, FINISHES, EDGE_MODES, DIRS: SIDE_DIR, FALL_PCT, PARAPET_DEF,
-    model, parts, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
+    model, parts, autoGarage, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
     /** Brėžiniams (drawings.js roofFaces): įrašo stogų paviršius per pateiktas funkcijas. Grąžina true, jei pagrindinis stogas nubraižytas. */
     drawInto(p, h) {
       const m = model(p);
@@ -772,7 +811,7 @@
           const e1 = [top[1][0] - top[0][0], top[1][1] - top[0][1], top[1][2] - top[0][2]], e2 = [top[2][0] - top[0][0], top[2][1] - top[0][1], top[2][2] - top[0][2]];
           const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], nl = Math.hypot(n[0], n[1], n[2]) || 1;
           const nn = n.map((v) => (v / nl) * (n[2] < 0 ? -1 : 1));
-          h.F.push({ P: top, n: nn, kind: 'fascia', f, st: 'view', L: 'FASADAI' });
+          h.F.push({ P: top, n: nn, kind: 'fascia', f, st: 'view', L: 'FASADAI', trim: true });
           const c = top.reduce((acc, q) => [acc[0] + q[0] / top.length, acc[1] + q[1] / top.length], [0, 0]);
           for (let i = 0; i < top.length; i++) {
             const A = top[i], B = top[(i + 1) % top.length];
@@ -780,7 +819,7 @@
             const l = Math.hypot(o[0], o[1]); if (l < 1e-6) continue;
             o = [o[0] / l, o[1] / l];
             if (((A[0] + B[0]) / 2 - c[0]) * o[0] + ((A[1] + B[1]) / 2 - c[1]) * o[1] < 0) o = [-o[0], -o[1]];
-            h.F.push({ P: [A, B, [B[0], B[1], B[2] - t], [A[0], A[1], A[2] - t]], n: [o[0], o[1], 0], kind: 'fascia', f, st: 'view', L: 'FASADAI' });
+            h.F.push({ P: [A, B, [B[0], B[1], B[2] - t], [A[0], A[1], A[2] - t]], n: [o[0], o[1], 0], kind: 'fascia', f, st: 'view', L: 'FASADAI', trim: true });
           }
         };
         if (r.pitched && r.lines) {

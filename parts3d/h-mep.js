@@ -44,63 +44,58 @@
     S.clashes = R.list;
     const SUB = N.Eng.MEP_SUB, CC = N.Eng.CABLE_COL;
     const G0 = geos();
-    // kibirai: sistema | aukštas (| kabelių grupė)
+    // kibirai: sistema (| kabelių grupė); egzemplioriai surikiuoti pagal aukštą – „Be stogo“ režime
+    // aukštesni aukštai nupjaunami per InstancedMesh.count, todėl piešimo kvietimų skaičius nepriklauso nuo aukštų
     const bk = new Map();
     const put = (k, o) => { if (!bk.has(k)) bk.set(k, []); bk.get(k).push(o); };
-    geo.segs.forEach((s) => put(s.s + '|' + s.li + '|' + (s.g || ''), s));
+    geo.segs.forEach((s) => put(s.s + '|' + (s.g || ''), s));
     const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), pos = new T.Vector3(), dir = new T.Vector3();
     let inst = 0, meshes = 0;
+    const byLv = (arr) => arr.sort((a, b) => a.li - b.li);
+    const levelsOf = (arr) => arr.map((o) => o.li);
+    const mk = (geoU, mat, arr, set, info, sub) => {
+      byLv(arr);
+      const im = new T.InstancedMesh(geoU, mat, arr.length);
+      arr.forEach((o, i) => im.setMatrixAt(i, set(o)));
+      im.instanceMatrix.needsUpdate = true;
+      im.computeBoundingSphere();
+      im.userData = { mep: info.L, sub, lv: levelsOf(arr) };
+      im.castShadow = false; im.receiveShadow = false;
+      S.grp.add(im); meshes++; inst += arr.length;
+      return im;
+    };
     for (const [k, arr] of bk) {
-      const [sub, li, g] = k.split('|');
+      const [sub, g] = k.split('|');
       const info = SUB[sub] || { L: 'water', col: '#888' };
       const col = sub === 'cable' ? CC[g] || info.col : info.col;
       const mat = matOf(col, sub === 'diff' ? { roughness: 0.4 } : sub === 'dhw' ? { metalness: 0.3, roughness: 0.35 } : {});
-      const im = new T.InstancedMesh(G0.cyl, mat, arr.length);
-      arr.forEach((s, i) => {
+      mk(G0.cyl, mat, arr, (s) => {
         const a = V3(s.a), b = V3(s.b);
         dir.subVectors(b, a);
         const L = dir.length();
         q.setFromUnitVectors(UP, dir.normalize());
         pos.addVectors(a, b).multiplyScalar(0.5);
         sc.set(M(s.r), L, M(s.r));
-        im.setMatrixAt(i, m4.compose(pos, q, sc));
-      });
-      im.instanceMatrix.needsUpdate = true;
-      im.computeBoundingSphere();
-      im.userData = { mep: info.L, level: +li, sub };
-      im.castShadow = false; im.receiveShadow = false;
-      S.grp.add(im); meshes++; inst += arr.length;
+        return m4.compose(pos, q, sc);
+      }, info, sub);
       if (JOINT.has(sub)) {
-        // sujungimai (alkūnės): sfera kiekviename vidiniame taške
+        // sujungimai (alkūnės): sfera kiekviename taške, kuriame susieina ≥ 2 atkarpos
         const seen = new Map();
-        arr.forEach((s) => [s.a, s.b].forEach((v) => { const kk = v.map((x) => Math.round(x)).join(','); const r = seen.get(kk); if (!r || r.r < s.r) seen.set(kk, { v, r: s.r, n: (r ? r.n : 0) + 1 }); else r.n++; }));
+        arr.forEach((s) => [s.a, s.b].forEach((v) => { const kk = v.map((x) => Math.round(x)).join(','); const r = seen.get(kk); if (!r) seen.set(kk, { v, r: s.r, n: 1, li: s.li }); else { r.n++; r.r = Math.max(r.r, s.r); r.li = Math.min(r.li, s.li); } }));
         const pts = [...seen.values()].filter((x) => x.n > 1);
-        if (pts.length) {
-          const js = new T.InstancedMesh(G0.sph, mat, pts.length);
-          pts.forEach((x, i) => { sc.setScalar(M(x.r)); js.setMatrixAt(i, m4.compose(V3(x.v), q.identity(), sc)); });
-          js.instanceMatrix.needsUpdate = true;
-          js.computeBoundingSphere();
-          js.userData = { mep: info.L, level: +li, sub };
-          S.grp.add(js); meshes++; inst += pts.length;
-        }
+        if (pts.length) mk(G0.sph, mat, pts, (x) => { sc.setScalar(M(x.r)); return m4.compose(V3(x.v), q.identity(), sc); }, info, sub);
       }
     }
     const bb = new Map();
-    geo.boxes.forEach((b) => { const k = b.s + '|' + b.li; if (!bb.has(k)) bb.set(k, []); bb.get(k).push(b); });
+    geo.boxes.forEach((b) => { if (!bb.has(b.s)) bb.set(b.s, []); bb.get(b.s).push(b); });
     const eu = new T.Euler();
-    for (const [k, arr] of bb) {
-      const [sub, li] = k.split('|');
+    for (const [sub, arr] of bb) {
       const info = SUB[sub] || { L: 'water', col: '#888' };
-      const im = new T.InstancedMesh(G0.box, matOf(info.col, sub === 'rad' ? { roughness: 0.35 } : {}), arr.length);
-      arr.forEach((b, i) => {
+      mk(G0.box, matOf(info.col, sub === 'rad' ? { roughness: 0.35 } : {}), arr, (b) => {
         q.setFromEuler(eu.set(0, (-(b.ang || 0) * Math.PI) / 180, 0));
         sc.set(M(b.w), M(b.h), M(b.d));
-        im.setMatrixAt(i, m4.compose(V3(b.c), q, sc));
-      });
-      im.instanceMatrix.needsUpdate = true;
-      im.computeBoundingSphere();
-      im.userData = { mep: info.L, level: +li, sub };
-      S.grp.add(im); meshes++; inst += arr.length;
+        return m4.compose(V3(b.c), q, sc);
+      }, info, sub);
     }
     S.stats = { meshes, inst, segs: geo.segs.length, boxes: geo.boxes.length, ms: performance.now() - t0, geoMs: geo.ms, clashMs: R.ms || 0 };
     this._mepVis();
@@ -115,7 +110,13 @@
     if (!S.grp) return;
     const cut = this.cutaway && this.mode !== 'walk';
     S.grp.visible = S.on;
-    S.grp.children.forEach((o) => { const u = o.userData; o.visible = !!S.L[u.mep] && !(cut && u.level > this.focus); });
+    S.grp.children.forEach((o) => {
+      const u = o.userData;
+      let n = u.lv.length;
+      if (cut) { n = 0; while (n < u.lv.length && u.lv[n] <= this.focus) n++; }
+      o.count = n;
+      o.visible = S.L[u.mep] !== false && n > 0;
+    });
     if (S.hl) S.hl.visible = S.on;
     this.dirty = true;
   };

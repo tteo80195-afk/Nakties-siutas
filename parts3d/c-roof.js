@@ -949,7 +949,23 @@
     const walk = matOf('out-slabs');
     const curb = plain('#b9b6ae', { roughness: 0.8 });
     // kraštinė ir kryptis į išorę
-    const E = { S: [[S.x, S.y + S.d], [1, 0], [0, 1], S.w], N: [[S.x, S.y], [1, 0], [0, -1], S.w], W: [[S.x, S.y], [0, 1], [-1, 0], S.d], E: [[S.x + S.w, S.y], [0, 1], [1, 0], S.d] }[side];
+    let E = { S: [[S.x, S.y + S.d], [1, 0], [0, 1], S.w], N: [[S.x, S.y], [1, 0], [0, -1], S.w], W: [[S.x, S.y], [0, 1], [-1, 0], S.d], E: [[S.x + S.w, S.y], [0, 1], [1, 0], S.d] }[side];
+    // įkeltos sklypo ribos (daugiakampis): gatvė – palei kraštą, atsuktą į gatvės pusę (kaip plane, siteui.js)
+    if (N.siteIsPoly && N.siteIsPoly(p)) {
+      const poly = N.sitePolygon(p), want = E[2];
+      const c = poly.reduce((m, q) => [m[0] + q[0] / poly.length, m[1] + q[1] / poly.length], [0, 0]);
+      let best = null;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], q = poly[(i + 1) % poly.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]);
+        if (L < 100) continue;
+        const u = [(q[0] - a[0]) / L, (q[1] - a[1]) / L];
+        let n = [-u[1], u[0]];
+        if (((a[0] + q[0]) / 2 - c[0]) * n[0] + ((a[1] + q[1]) / 2 - c[1]) * n[1] < 0) n = [-n[0], -n[1]];
+        const sc = n[0] * want[0] + n[1] * want[1] + L / 1e6;
+        if (!best || sc > best[4]) best = [a, u, n, L, sc];
+      }
+      if (best && best[4] > 0.3) E = best;
+    }
     const [o, u, n, L] = E;
     const ext = 3000;
     const gyE = (t) => GY(p, o[0] + u[0] * N.clamp(t, 0, L), o[1] + u[1] * N.clamp(t, 0, L));

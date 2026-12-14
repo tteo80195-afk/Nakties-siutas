@@ -22,7 +22,7 @@
   };
   N.INSUL_WALL = [15, 20, 25, 30];
   N.INSUL_ROOF = [25, 30, 35, 40];
-  N.INSUL_FLOOR = [15, 20, 30];
+  N.INSUL_FLOOR = [15, 20, 25, 30];
   /** Šiltinimas: {wall, type, defType, types (leidžiami), roof, floor, *0 – numatytieji}. facPrice – lygio fasado kainos ID. */
   N.insulOf = (p, facPrice) => {
     const ex = p.exterior || {};
@@ -33,7 +33,11 @@
     const defType = plaster ? 'eps' : 'wool';
     const type = types.includes(ex.insType) ? ex.insType : defType;
     const floor0 = (ex.foundation || 'PAM-01') === 'PAM-02' ? 30 : 15;
-    return { wall: +ex.insWall || 20, wall0: 20, type, defType, types, plaster, roof: +ex.insRoof || 30, roof0: 30, floor: +ex.insFloor || floor0, floor0 };
+    const I = { wall: +ex.insWall || 20, wall0: 20, type, defType, types, plaster, roof: +ex.insRoof || 30, roof0: 30, floor: +ex.insFloor || floor0, floor0 };
+    // numatytasis storis – mažiausias standartinis, kuriam U ≤ U(A++) (STR 2.01.02:2016 6 lentelė; norms.js insulAuto)
+    const A = N.Norms && N.Norms.insulAuto && N.Norms.insulAuto(p, I);
+    if (A) { if (!+ex.insWall) I.wall = A.wall; if (!+ex.insRoof) I.roof = A.roof; if (!+ex.insFloor) I.floor = A.floor; }
+    return I;
   };
   /** Šildymo sistemos (raktas – kainos ID). eff – sezoninis naudingumas šildymui, effW – karštam vandeniui. */
   N.HEATING = {
@@ -160,8 +164,9 @@
     p.items.forEach((it) => {
       const c = N.ITEMS[it.cat];
       if (!c || !c.stairs) return;
-      add('interior', c.price, 1, { mult: c.mult, name: c.name, level: it.level });
-      add('interior', 'LAI-04', 4, { name: 'Laiptų turėklai', level: it.level });
+      const sp = N.stairPrice ? N.stairPrice(it) : { id: c.price, mult: c.mult };
+      add('interior', sp.id, 1, { mult: sp.mult, name: c.name, level: it.level });
+      add('interior', 'LAI-04', N.stairRail ? N.stairRail(it, p) : 4, { name: 'Laiptų turėklai', level: it.level });
     });
 
     /* Stogas */
@@ -517,10 +522,15 @@
       const cost = ls.reduce((s, l) => s + l.t, 0);
       return Object.assign({}, st, { lines: ls, hours: h, cost, days: ls.length ? Math.max(1, Math.ceil(h / (st.crew * 8))) : 0 });
     }).filter((s) => s.lines.length);
-    const netArea = indoorRooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
-    const heated = indoorRooms.filter((r) => !(N.ROOM_TYPES[r.type] || {}).garage).reduce((s, r) => s + N.roomNetArea(p, r), 0);
+    // naudingasis plotas – be garažo (negyvenamoji patalpa, kaip N.Norms.areas 'neg'); garažas – atskirai (T1)
+    const isGar = (r) => !!(N.ROOM_TYPES[r.type] || {}).garage;
+    const garageArea = indoorRooms.filter(isGar).reduce((s, r) => s + N.roomNetArea(p, r), 0);
+    const heated = indoorRooms.filter((r) => !isGar(r)).reduce((s, r) => s + N.roomNetArea(p, r), 0);
+    // naudingasis plotas – kaip normų lentelėje (be žemesnių nei 1,6 m pastogės dalių ir be garažo), kad sąmata ir normos rodytų tą patį skaičių
+    let netArea = heated;
+    try { const A = N.Norms && N.Norms.areas && N.Norms.areas(p); if (A && A.naud > 0) netArea = A.naud; } catch (e) {}
     const est = lines.filter((l) => l.src !== 'sheet').reduce((s, l) => s + l.t, 0);
-    return { lines, total, totalM, totalD, hours, stages, gross: totalGross, net: netArea, heated, estShare: total ? est / total : 1 };
+    return { lines, total, totalM, totalD, hours, stages, gross: totalGross, net: netArea, heated, garage: garageArea, estShare: total ? est / total : 1 };
   };
 
   function outdoorArea(p) {

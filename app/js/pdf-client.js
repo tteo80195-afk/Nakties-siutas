@@ -33,7 +33,7 @@
   async function renders(p, v3, L, o) {
     let W = o.w || 1600, H = o.h || 1000;
     let frames = o.frames || 16;
-    const res = { cover: null, day: null, golden: null, living: null };
+    const res = { cover: null, day: null, golden: null, living: null, sect: null };
     const own = ((N.App && N.App.p === p && N.App.renders) || []).filter((r) => r.url && r.w && r.h);
     if (!v3) { // be 3D – naudotojo jau sukurti vaizdai
       if (own[0]) res.day = Object.assign({}, own[0]);
@@ -64,7 +64,7 @@
           const t0 = performance.now();
           try { await v3.renderPhoto({ w: W, h: H, frames: 2, quality: 0.5 }); } catch (e) {}
           const probe = performance.now() - t0, per = probe / 2;
-          const fit = (o.budget - probe) / 4 / Math.max(1, per); // 4 vaizdai: viršelis, diena, auksinė valanda, svetainė
+          const fit = (o.budget - probe) / 5 / Math.max(1, per); // 5 vaizdai: viršelis, diena, auksinė valanda, svetainė, pjūvio perspektyva
           frames = Math.max(5, Math.min(24, Math.floor(fit)));
           // lėtas (programinis) WebGL: mažiau nei 5 kadrai būtų triukšminga – mažiname raišką (iki ½ ploto)
           if (fit < 5) { const k = Math.sqrt(Math.max(0.5, fit / 5)); W = Math.round(W * k); H = Math.round(H * k); }
@@ -80,6 +80,13 @@
         res.cover = await shot('diena');
         ob.theta = th0 - 0.45; ob.phi = 1.24; v3._applyOrbit();
         res.golden = await shot('saulelydis');
+        // pjūvio perspektyva A–A (persp-section.js): ta pati plokštuma kaip 2D pjūvio
+        if (N.PerspSection && !N._pdfFast) {
+          try {
+            const ps = await N.PerspSection.render(v3, p, { w: W, h: H, frames, ao: frames >= 10 ? undefined : false });
+            if (ps && ps.url) { const j = await L.toJpeg(ps.url, W, 0.86); if (j) res.sect = Object.assign(j, { caption: N.PerspSection.caption(p) }); }
+          } catch (e) { console.warn('Pjūvio perspektyva', e); }
+        }
       }
       // svetainė: stovime prie trumposios sienos ir žiūrime per ilgąją kambario ašį
       const lv = (N.groundLevels ? N.groundLevels(p) : [0])[0] || 0;
@@ -224,14 +231,14 @@
     });
 
     /* 2–4. Vizualizacijos */
-    const vis = [[R.day, t('Vaizdas iš kiemo – diena')], [R.golden, t('Auksinė valanda')], [R.living, t('Svetainė') + (R.living && R.living.room && R.living.room !== t('Svetainė') ? ' – ' + R.living.room : '')]].filter((v) => v[0]);
+    const vis = [[R.day, t('Vaizdas iš kiemo – diena')], [R.golden, t('Auksinė valanda')], [R.living, t('Svetainė') + (R.living && R.living.room && R.living.room !== t('Svetainė') ? ' – ' + R.living.room : '')], [R.sect, R.sect && R.sect.caption]].filter((v) => v[0]);
     const visImgs = [];
     vis.forEach(([img, cap], i) => {
       doc.addPage(A3 ? 'a3' : 'a4', 'landscape');
       // vaizdas per visą plotį, apačioje antraštė
       visImgs.push([img, H - 20 * K, 'vis' + i, doc.internal.getNumberOfPages()]);
       setF(13, true, INK); T(cap, M, H - 9 * K);
-      setF(8.5, false, MUT); T(t('Vizualizacija – informacinio pobūdžio, galutinės medžiagos ir spalvos derinamos.'), W - M, H - 9 * K, { align: 'right' });
+      setF(8.5, false, MUT); T(img === R.sect ? t('Pjūvis toje pačioje vietoje kaip brėžinyje; žmonių figūros – masteliui.') : t('Vizualizacija – informacinio pobūdžio, galutinės medžiagos ir spalvos derinamos.'), W - M, H - 9 * K, { align: 'right' });
     });
 
     for (const [img, bh, alias, pg] of visImgs) { doc.setPage(pg); await imgCover(img, 0, 0, W, bh, alias); }

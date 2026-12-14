@@ -211,6 +211,84 @@
     app.commit();
     app.plan.fit();
     app.toast(`Importuota: ${R.pts.length} aukščio taškų${R.poly ? ', sklypas ' + N.fmtN(N.siteArea(p) / 100, 1) + ' a' : ''}.`);
+    if (R.poly && R.poly.length >= 3) setTimeout(() => offerOutside(app), 60);
+  }
+
+  /* ---------- T16: aplinkos elementai už naujų sklypo ribų ---------- */
+  /** Lauko daiktai (medžiai, šviestuvai…), kurių centras už ribos, ir lauko zonos (įvažiavimas, takai, veja), išeinančios už ribos. */
+  function outside(p) {
+    const poly = N.sitePolygon(p);
+    const items = p.items.filter((it) => { const c = N.ITEMS[it.cat]; return c && c.outdoor && !c.stairs && (it.level || 0) === 0 && !G.inPoly([it.x, it.y], poly); });
+    const zones = p.rooms.filter((r) => N.isOutdoor(r) && r.pts.some((q) => !G.inPoly(q, poly) && edgeDist(q, poly) > 5));
+    return { poly, items, zones };
+  }
+  const edgeDist = (q, poly) => { let d = Infinity; for (let i = 0; i < poly.length; i++) d = Math.min(d, G.proj(poly[i], poly[(i + 1) % poly.length], q).d); return d; };
+  const hull = (pts) => {
+    const P = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    P.forEach((q) => { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); });
+    P.slice().reverse().forEach((q) => { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); });
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  };
+  /** Sutherland–Hodgman: subject ∩ iškilas clip. */
+  function clipConvex(subject, clip) {
+    let out = subject.slice();
+    const C = G.area(clip) < 0 ? clip.slice().reverse() : clip;
+    for (let i = 0; i < C.length && out.length; i++) {
+      const a = C[i], b = C[(i + 1) % C.length];
+      const inside = (q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]) >= -1e-6;
+      const X = (p1, p2) => { const d1 = (b[0] - a[0]) * (p1[1] - a[1]) - (b[1] - a[1]) * (p1[0] - a[0]), d2 = (b[0] - a[0]) * (p2[1] - a[1]) - (b[1] - a[1]) * (p2[0] - a[0]); const t = d1 / (d1 - d2); return [p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t]; };
+      const inp = out; out = [];
+      inp.forEach((cur, k) => {
+        const prev = inp[(k + inp.length - 1) % inp.length];
+        if (inside(cur)) { if (!inside(prev)) out.push(X(prev, cur)); out.push(cur); } else if (inside(prev)) out.push(X(prev, cur));
+      });
+    }
+    return out;
+  }
+  /** mode 'fit' – daiktai perkeliami į sklypą, zonos apkarpomis pagal ribą; 'remove' – pašalinami. Grąžina {moved, clipped, removed}. */
+  function fixOutside(p, mode) {
+    const { poly, items, zones } = outside(p);
+    const res = { moved: 0, clipped: 0, removed: 0 };
+    const c = poly.reduce((m, q) => [m[0] + q[0] / poly.length, m[1] + q[1] / poly.length], [0, 0]);
+    const convex = hull(poly).length === poly.length;
+    items.forEach((it) => {
+      if (mode === 'fit') {
+        const dm = N.itemDims(it), mg = Math.min(dm.w, dm.d) / 2 + 60;
+        let best = null;
+        for (let i = 0; i < poly.length; i++) { const pr = G.proj(poly[i], poly[(i + 1) % poly.length], [it.x, it.y]); if (!best || pr.d < best.d) best = pr; }
+        let q = best ? best.q : c;
+        const v = [c[0] - q[0], c[1] - q[1]], L = Math.hypot(v[0], v[1]) || 1;
+        for (let k = 0; k < 40; k++) { const t = [q[0] + (v[0] / L) * mg, q[1] + (v[1] / L) * mg]; if (G.inPoly(t, poly) && edgeDist(t, poly) >= Math.min(mg, L / 2) - 1) { q = t; break; } q = [q[0] + (v[0] / L) * 20, q[1] + (v[1] / L) * 20]; }
+        if (G.inPoly(q, poly)) { it.x = Math.round(q[0]); it.y = Math.round(q[1]); res.moved++; return; }
+      }
+      p.items.splice(p.items.indexOf(it), 1); res.removed++;
+    });
+    zones.forEach((r) => {
+      if (mode === 'fit') {
+        let cp = clipConvex(r.pts, convex ? poly : hull(poly));
+        if (cp.length >= 3 && !convex) cp = G.inPoly(G.centroid(cp), poly) ? cp : [];
+        if (cp.length >= 3 && Math.abs(G.area(cp)) >= 1e4) { r.pts = cp.map((q) => [Math.round(q[0]), Math.round(q[1])]); res.clipped++; return; }
+      }
+      p.rooms.splice(p.rooms.indexOf(r), 1); res.removed++;
+    });
+    return res;
+  }
+  function offerOutside(app) {
+    const p = app.p, o = outside(p);
+    if (!o.items.length && !o.zones.length) return;
+    const nm = (x) => x.name || (N.ITEMS[x.cat] && N.ITEMS[x.cat].name) || (N.ROOM_TYPES[x.type] && N.ROOM_TYPES[x.type].name) || '';
+    const list = [...new Set(o.items.map(nm).concat(o.zones.map(nm)))].slice(0, 6).map(esc).join(', ');
+    app.dialog(`<h3>Už naujų sklypo ribų liko aplinkos elementų</h3><p class="mu">${o.items.length ? o.items.length + ' daikt. (medžiai, šviestuvai ir kt.)' : ''}${o.items.length && o.zones.length ? ' ir ' : ''}${o.zones.length ? o.zones.length + ' zon. (įvažiavimas, takai, veja)' : ''}: ${list}.</p>
+      <p class="mu">„Perkelti į sklypą“ – daiktai pastumiami už ribos į vidų, zonos apkarpomos pagal ribą. Gatvė jau nubrėžta palei naują ribą.</p>
+      <div class="row"><button class="btn pri" value="fit">Perkelti į sklypą</button><button class="btn" value="remove">Pašalinti</button><button class="btn" value="keep">Palikti</button></div>`, (v) => {
+      if (v !== 'fit' && v !== 'remove') return;
+      if (app.locked) return app.lockedToast();
+      const r = fixOutside(p, v);
+      app.commit();
+      app.toast(v === 'fit' ? `Perkelta ${r.moved}, apkarpyta ${r.clipped}${r.removed ? ', netilpo ir pašalinta ' + r.removed : ''}.` : `Pašalinta ${r.removed}.`);
+    });
   }
   function openText(app, txt, name) {
     let S;
@@ -247,6 +325,7 @@
       inp.click();
     },
     openText,
+    outside, fixOutside, offerOutside,
   };
 
   /** Ribų taškų koordinatės (LKS-94, iš NTR išrašo ar kadastro plano) → DXF tekstas → tas pats importo dialogas.

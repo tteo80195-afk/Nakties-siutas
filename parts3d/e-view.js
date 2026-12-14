@@ -245,6 +245,7 @@
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`;
+  N._photoShaders = { QUAD_VS, ACC_FS, FINAL_FS }; // video kokybės režimui (g-video.js)
   const sleep0 = () => new Promise((r) => setTimeout(r, 0));
 
   /* ================= N.View3D ================= */
@@ -1491,7 +1492,7 @@
         // galutinis apdorojimas: triukšmo mažinimas + tonai + vinjetė
         qs = new T.Scene();
         const qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-        finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: null }, vig: { value: 0.18 }, sharp: { value: o.sharp != null ? o.sharp : 0.0 }, res: { value: new T.Vector2(W, H) } } });
+        finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: null }, vig: { value: o.vignette != null ? o.vignette : 0.18 }, sharp: { value: o.sharp != null ? o.sharp : 0.0 }, res: { value: new T.Vector2(W, H) } } });
         quad = new T.Mesh(new T.PlaneGeometry(2, 2), finMat);
         quad.frustumCulled = false;
         qs.add(quad);

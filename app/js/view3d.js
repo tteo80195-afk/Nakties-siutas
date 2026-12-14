@@ -2578,7 +2578,23 @@
     const walk = matOf('out-slabs');
     const curb = plain('#b9b6ae', { roughness: 0.8 });
     // kraštinė ir kryptis į išorę
-    const E = { S: [[S.x, S.y + S.d], [1, 0], [0, 1], S.w], N: [[S.x, S.y], [1, 0], [0, -1], S.w], W: [[S.x, S.y], [0, 1], [-1, 0], S.d], E: [[S.x + S.w, S.y], [0, 1], [1, 0], S.d] }[side];
+    let E = { S: [[S.x, S.y + S.d], [1, 0], [0, 1], S.w], N: [[S.x, S.y], [1, 0], [0, -1], S.w], W: [[S.x, S.y], [0, 1], [-1, 0], S.d], E: [[S.x + S.w, S.y], [0, 1], [1, 0], S.d] }[side];
+    // įkeltos sklypo ribos (daugiakampis): gatvė – palei kraštą, atsuktą į gatvės pusę (kaip plane, siteui.js)
+    if (N.siteIsPoly && N.siteIsPoly(p)) {
+      const poly = N.sitePolygon(p), want = E[2];
+      const c = poly.reduce((m, q) => [m[0] + q[0] / poly.length, m[1] + q[1] / poly.length], [0, 0]);
+      let best = null;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], q = poly[(i + 1) % poly.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]);
+        if (L < 100) continue;
+        const u = [(q[0] - a[0]) / L, (q[1] - a[1]) / L];
+        let n = [-u[1], u[0]];
+        if (((a[0] + q[0]) / 2 - c[0]) * n[0] + ((a[1] + q[1]) / 2 - c[1]) * n[1] < 0) n = [-n[0], -n[1]];
+        const sc = n[0] * want[0] + n[1] * want[1] + L / 1e6;
+        if (!best || sc > best[4]) best = [a, u, n, L, sc];
+      }
+      if (best && best[4] > 0.3) E = best;
+    }
     const [o, u, n, L] = E;
     const ext = 3000;
     const gyE = (t) => GY(p, o[0] + u[0] * N.clamp(t, 0, L), o[1] + u[1] * N.clamp(t, 0, L));
@@ -3952,7 +3968,8 @@
     const tm = isWood ? MATS.wood(col) : plain(col, { roughness: col === '#8f8c88' ? 0.9 : 0.5 });
     const sm = plain(col === '#f2f2ef' ? '#f2f2ef' : '#3b3f45', { roughness: 0.5 });
     const rail = MATS.metal('#3b3f45');
-    const n = Math.max(3, Math.round(rise / 0.175));
+    const sgm = N.stairGeom && N.App && N.App.p ? N.stairGeom(it, N.App.p) : null;
+    const n = sgm && Math.abs(sgm.H - rise * 100) < 1 ? sgm.n : Math.max(3, Math.round(rise / 0.175));
     const r = rise / n;
     const path = stairLocalPath(def, w * 100, d * 100).map((q) => [q[0] / 100, q[1] / 100]);
     if (def.stairs === 'spiral') {
@@ -4385,6 +4402,565 @@
     },
   });
 
+/* ================= 360° panoramos ir virtuali ekskursija =================
+ * Savas IIFE, išplečia N.View3D.prototype. Failas rūšiuojamas po d2-kat.js, todėl atsiduria pagrindinio view3d.js IIFE
+ * viduje ir naudoja tuos pačius kaupimo šeiderius kaip fotorealistinis vaizdas (QUAD_VS, ACC_FS, FINAL_FS, halton, sleep0).
+ * N.View3D klasė apibrėžiama vėliau (e-view.js), todėl metodai prijungiami mikrotaske – kai visas view3d.js jau įvykdytas.
+ *
+ * Panorama: 6 kubo sienelės iš vieno taško (akių aukštis 1,6 m). Kiekviena sienelė piešiama su apsaugine juosta
+ * (platesnis matymo kampas), kad ekrano erdvės šešėliavimas (SSAO) ir ryškinimas ties kraštais nesiskirtų;
+ * tada šeideriu perkeliama į ekvidistantinę (equirectangular) 2:1 projekciją ir įrašoma JPG su XMP GPano žymomis.
+ * „Kokybiškas“ režimas kiekvienai sienelei kviečia C1 kelių spindulių sekimą (renderPathTraced) su bendra ekspozicija.
+ */
+(() => {
+  const EPS = 1e-4;
+  // sienelės: walk yaw/pitch (kryptis three: x = cos yaw, z = sin yaw); pirmoji – plano „viršus“ (−z), panoramos centras
+  const FACES = [
+    { yaw: -Math.PI / 2, pitch: 0 }, { yaw: 0, pitch: 0 }, { yaw: Math.PI / 2, pitch: 0 }, { yaw: Math.PI, pitch: 0 },
+    { yaw: -Math.PI / 2, pitch: Math.PI / 2 - EPS }, { yaw: -Math.PI / 2, pitch: -(Math.PI / 2 - EPS) },
+  ];
+  const PAD = 1.2; // apsauginė juosta: tan(pusė matymo kampo) = 1,2 vietoj 1 (sienelė 1,44 karto didesnė)
+  const PROJ_FS = `
+    uniform sampler2D tFace; uniform mat3 R; uniform float th; uniform vec3 fw[6]; uniform int face;
+    varying vec2 vUv;
+    void main(){
+      float lon = (vUv.x - 0.5) * 6.28318531, lat = (vUv.y - 0.5) * 3.14159265;
+      vec3 d = vec3(sin(lon) * cos(lat), sin(lat), -cos(lon) * cos(lat));
+      float best = -2.0; int bi = 0;
+      for (int i = 0; i < 6; i++) { float k = dot(fw[i], d); if (k > best) { best = k; bi = i; } }
+      if (bi != face) discard;
+      vec3 c = R * d;
+      vec2 uv = (c.xy / -c.z) / th * 0.5 + 0.5;
+      gl_FragColor = vec4(texture2D(tFace, uv).rgb, 1.0);
+    }`;
+
+  /* ---------- XMP GPano ---------- */
+  const NS_XMP = 'http://ns.adobe.com/xap/1.0/\0';
+  const utf8 = (s) => new TextEncoder().encode(s);
+  function gpanoXmp(W, H, o = {}) {
+    const a = {
+      UsePanoramaViewer: 'True', ProjectionType: 'equirectangular', CaptureSoftware: 'Namo konfigūratorius', StitchingSoftware: 'Namo konfigūratorius',
+      CroppedAreaImageWidthPixels: W, CroppedAreaImageHeightPixels: H, FullPanoWidthPixels: W, FullPanoHeightPixels: H,
+      CroppedAreaLeftPixels: 0, CroppedAreaTopPixels: 0,
+      PoseHeadingDegrees: (o.heading || 0).toFixed(1), PosePitchDegrees: '0.0', PoseRollDegrees: '0.0',
+      InitialViewHeadingDegrees: Math.round(o.initHeading != null ? o.initHeading : o.heading || 0), InitialViewPitchDegrees: 0, InitialViewRollDegrees: 0, InitialHorizontalFOVDegrees: 75,
+    };
+    const attrs = Object.entries(a).map(([k, v]) => ` GPano:${k}="${v}"`).join('');
+    return `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:GPano="http://ns.google.com/photos/1.0/panorama/"${attrs}/></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`;
+  }
+  /** Įterpia XMP (APP1) po SOI ir JFIF APP0. */
+  function addXmp(u8, xmp) {
+    if (u8[0] !== 0xff || u8[1] !== 0xd8) throw new Error('not-jpeg');
+    const body = utf8(NS_XMP + xmp);
+    const len = body.length + 2;
+    if (len > 65535) throw new Error('xmp-too-long');
+    let at = 2;
+    if (u8[2] === 0xff && u8[3] === 0xe0) at = 4 + ((u8[4] << 8) | u8[5]);
+    const out = new Uint8Array(u8.length + len + 2);
+    out.set(u8.subarray(0, at), 0);
+    out[at] = 0xff; out[at + 1] = 0xe1; out[at + 2] = len >> 8; out[at + 3] = len & 255;
+    out.set(body, at + 4);
+    out.set(u8.subarray(at), at + 4 + body.length);
+    return out;
+  }
+  /** Perskaito GPano laukus ir JPEG matmenis iš baitų (patikrai). */
+  function readGPano(u8) {
+    const res = { jpeg: u8[0] === 0xff && u8[1] === 0xd8, gpano: null, w: 0, h: 0, xmpSegments: 0 };
+    let i = 2;
+    const dec = new TextDecoder();
+    while (i + 4 < u8.length && u8[i] === 0xff) {
+      const m = u8[i + 1];
+      if (m === 0xd9 || m === 0xda) break;
+      const L = (u8[i + 2] << 8) | u8[i + 3];
+      if (m === 0xe1) {
+        const s = dec.decode(u8.subarray(i + 4, i + 2 + L));
+        if (s.startsWith(NS_XMP)) {
+          res.xmpSegments++;
+          const g = {};
+          s.replace(/GPano:(\w+)="([^"]*)"/g, (_, k, v) => { g[k] = v; return ''; });
+          res.gpano = g;
+        }
+      }
+      if (m >= 0xc0 && m <= 0xc3) { res.h = (u8[i + 5] << 8) | u8[i + 6]; res.w = (u8[i + 7] << 8) | u8[i + 8]; }
+      i += 2 + L;
+    }
+    return res;
+  }
+  const b64ToU8 = (url) => { const bin = atob(url.split(',')[1]); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
+  const u8ToB64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+
+  /* ---------- Ekskursijos planas ---------- */
+  const SKIP = new Set(['wardrobe', 'storage', 'tech', 'garage', 'laundry', 'wc']);
+  const roomName = (r) => (r && (r.name || (N.ROOM_TYPES[r.type] || {}).name)) || 'Patalpa';
+  const isMain = (r) => !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && !SKIP.has(r.type) && G.absArea(r.pts) >= 3e4;
+  /** Laisviausias kambario taškas (toliau nuo sienų ir baldų, arčiau vidurio) – kaip _walkShot. */
+  function panoPoint(p, r) {
+    let c0 = N.labelPoint ? N.labelPoint(r.pts) : G.centroid(r.pts);
+    if (!G.inPoly(c0, r.pts)) c0 = G.centroid(r.pts);
+    const its = p.items.filter((it) => {
+      const def = N.ITEMS[it.cat];
+      return it.level === r.level && def && !def.ceiling && it.cat !== 'rug' && G.inPoly([it.x, it.y], r.pts);
+    });
+    const b = G.bbox(r.pts);
+    let best = null;
+    const st = Math.max(10, Math.min(20, Math.min(b.w, b.h) / 8));
+    for (let x = b.x0 + 30; x <= b.x1 - 30; x += st) for (let y = b.y0 + 30; y <= b.y1 - 30; y += st) {
+      const q = [x, y];
+      if (!G.inPoly(q, r.pts)) continue;
+      let clr = 1e9;
+      for (let i = 0; i < r.pts.length; i++) clr = Math.min(clr, G.proj(r.pts[i], r.pts[(i + 1) % r.pts.length], q).d);
+      for (const it of its) {
+        const def = N.ITEMS[it.cat];
+        const w = it.w || def.w, d = it.d || def.d, a = -((it.rot || 0) * Math.PI) / 180;
+        const dx0 = x - it.x, dy0 = y - it.y;
+        const lx = dx0 * Math.cos(a) - dy0 * Math.sin(a), ly = dx0 * Math.sin(a) + dy0 * Math.cos(a);
+        clr = Math.min(clr, Math.hypot(Math.max(0, Math.abs(lx) - w / 2), Math.max(0, Math.abs(ly) - d / 2)));
+      }
+      const score = Math.min(clr, 110) - 0.12 * G.dist(q, c0);
+      if (!best || score > best.s) best = { s: score, q };
+    }
+    return best ? best.q : c0;
+  }
+  /** Kambariai, taškai, durų taškai (hotspots) ir mažasis planas. */
+  function tourPlan(p, opts = {}) {
+    const rooms = p.rooms.filter(isMain).filter((r) => !opts.rooms || opts.rooms.includes(r.id));
+    const set = new Set(rooms.map((r) => r.id));
+    const panos = rooms.map((r) => {
+      const q = panoPoint(p, r);
+      const c = G.centroid(r.pts);
+      const b = G.bbox(r.pts);
+      // pradinis žvilgsnis – į kambario vidurį (arba išilgai ilgesnės kraštinės)
+      const look = G.dist(q, c) > 60 ? Math.atan2(c[0] - q[0], -(c[1] - q[1])) : b.w > b.h ? Math.PI / 2 : 0;
+      return { id: r.id, name: roomName(r), level: r.level, x: Math.round(q[0]), y: Math.round(q[1]), eye: 160, look, hot: [] };
+    });
+    const byId = new Map(panos.map((x) => [x.id, x]));
+    const levels = [...new Set(rooms.map((r) => r.level))].sort((a, b) => a - b);
+    for (const li of levels) {
+      const g = N.levelGeom(p, li);
+      const lr = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
+      const roomAt = (pt) => lr.find((r) => G.inPoly(pt, r.pts));
+      for (const at of g.openings) {
+        if (!at.o || at.o.kind !== 'door' || !at.wall) continue;
+        const w = at.wall, Lw = G.dist(w.a, w.b);
+        if (Lw < 1) continue;
+        const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]];
+        const c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along];
+        const off = w.t / 2 + 30;
+        const r1 = roomAt([c[0] + n[0] * off, c[1] + n[1] * off]), r2 = roomAt([c[0] - n[0] * off, c[1] - n[1] * off]);
+        if (!r1 || !r2 || r1 === r2 || !set.has(r1.id) || !set.has(r2.id)) continue;
+        const h = Math.min(110, ((at.o.h || 210) * 0.5));
+        byId.get(r1.id).hot.push({ to: r2.id, x: Math.round(c[0]), y: Math.round(c[1]), z: h, door: at.o.id });
+        byId.get(r2.id).hot.push({ to: r1.id, x: Math.round(c[0]), y: Math.round(c[1]), z: h, door: at.o.id });
+      }
+    }
+    const plan = levels.map((li) => ({
+      idx: li,
+      name: N.levelName ? N.levelName(li) : li + 1 + ' aukštas',
+      rooms: p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3).map((r) => ({ id: r.id, name: roomName(r), pts: r.pts.map((q) => [Math.round(q[0]), Math.round(q[1])]) })),
+    }));
+    return { title: p.name || 'Namas', north: (p.site && p.site.north) || 0, panos, plan };
+  }
+
+  /* ---------- Prijungimas prie N.View3D ---------- */
+  function install() {
+    if (!N.View3D || N.View3D.prototype.renderPano360) return;
+    const P = N.View3D.prototype;
+    /** Didžiausias panoramos plotis, kurį leidžia vaizdo plokštė (8192, 4096 arba 2048). */
+    P.panoMaxWidth = function () {
+      const r = this.renderer, gl = r.getContext();
+      const tex = r.capabilities.maxTextureSize || 4096;
+      const rb = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096;
+      const vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS) || [4096, 4096];
+      const lim = Math.min(tex, rb, vp[0]);
+      return lim >= 8192 ? 8192 : lim >= 4096 ? 4096 : 2048;
+    };
+    /**
+     * 360° panorama iš plano taško. o: {x, y, level, eye (cm, 160), w (4096), frames (16), quality: 'fast'|'pt',
+     * preset, heading, look, jpegQuality, maxSeconds (pt, visoms sienelėms), signal, stopSignal, onProgress(f, txt)}.
+     * Grąžina {url (JPG su GPano), bytes, w, h, ms, faces}.
+     */
+    P.renderPano360 = async function (o = {}) {
+      if (this._busy) throw new Error('busy');
+      const p = this.p;
+      if (!p) throw new Error('noproject');
+      const r = this.renderer;
+      const maxW = this.panoMaxWidth();
+      const W = Math.min(maxW, Math.max(512, Math.round((o.w || 4096) / 256) * 256)), H = W / 2;
+      const F = Math.ceil((W / 4) * 1.1 / 8) * 8; // vidinė sienelės dalis (taškais): ~10 % tankiau nei pusiaujyje
+      const PS = Math.ceil((F * PAD) / 2) * 2;
+      const th = PS / F; // tan(pusė matymo kampo) su juosta
+      const fovPad = (2 * Math.atan(th) * 180) / Math.PI;
+      const pt = o.quality === 'pt' && this.canPathTrace();
+      const frames = Math.max(1, o.frames || 16);
+      const eye = o.eye || 160;
+      const t0 = performance.now();
+      const prog = (f, txt) => { if (o.onProgress) try { o.onProgress(Math.min(1, f), txt); } catch (e) {} };
+      // būsena, kurią grąžinsime
+      const w = this.walk;
+      const saved = { mode: this.mode, walk: { x: w.x, y: w.y, level: w.level, yaw: w.yaw, pitch: w.pitch, fy: w.fy, tfy: w.tfy }, fov: this.cam.fov, near: this.cam.near, aspect: this.cam.aspect, uh: this.userHeight, day: Object.assign({}, this.daylight), exp: r.toneMappingExposure };
+      const oldSize = r.getSize(new T.Vector2()), oldPR = r.getPixelRatio(), oldAuto = r.autoClear;
+      const sun = this.sun, oldMap = sun.shadow.mapSize.x;
+      const rts = [], mats = [], texs = [];
+      let quad = null;
+      const fw = FACES.map(() => new T.Vector3());
+      const Rs = FACES.map(() => new T.Matrix3());
+      const level = o.level != null ? o.level : this.focus;
+      try {
+        if (this.mode !== 'walk') this.setMode('walk');
+        w.keys.clear();
+        w.x = o.x; w.y = o.y; w.level = level;
+        w.fy = this._floorAt(o.x, o.y, level).y; w.tfy = w.fy;
+        this.userHeight = eye / 0.93; // _applyWalkCam: akys = grindys + 0,93 × ūgis
+        this.cam.fov = fovPad; this.cam.aspect = 1; this.cam.near = 0.05; this.cam.updateProjectionMatrix();
+        if (o.preset && N.PHOTO_PRESETS[o.preset]) {
+          const pr = N.PHOTO_PRESETS[o.preset];
+          this.setDaylight({ hour: pr.auto ? this.bestHour(pr.auto, pr.month) : pr.hour, month: pr.month });
+        }
+        const camFor = (k) => {
+          w.yaw = FACES[k].yaw; w.pitch = FACES[k].pitch;
+          this._applyWalkCam();
+          this.cam.updateMatrixWorld(true);
+          this.cam.matrixWorldInverse.copy(this.cam.matrixWorld).invert();
+          Rs[k].setFromMatrix4(this.cam.matrixWorldInverse);
+          fw[k].set(0, 0, -1).applyQuaternion(this.cam.quaternion);
+        };
+        FACES.forEach((_, k) => camFor(k));
+        const eq = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false });
+        eq.texture.wrapS = T.RepeatWrapping;
+        rts.push(eq);
+        const qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const projMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: PROJ_FS, depthTest: false, depthWrite: false, uniforms: { tFace: { value: null }, R: { value: new T.Matrix3() }, th: { value: th }, fw: { value: fw }, face: { value: 0 } } });
+        mats.push(projMat);
+        quad = new T.Mesh(new T.PlaneGeometry(2, 2), projMat);
+        quad.frustumCulled = false;
+        qs.add(quad);
+        r.setRenderTarget(eq); r.setClearColor(0x000000, 1); r.clear();
+        const project = (k, tex) => {
+          projMat.uniforms.tFace.value = tex;
+          projMat.uniforms.R.value.copy(Rs[k]);
+          projMat.uniforms.face.value = k;
+          quad.material = projMat;
+          r.autoClear = false;
+          r.setRenderTarget(eq);
+          r.render(qs, qc);
+          r.autoClear = oldAuto;
+        };
+        let samples = 0;
+        if (pt) {
+          // kiekvienai sienelei – C1 kelių spindulių sekimas; ekspozicija nustatoma pirmajai ir taikoma visoms (kitaip matytųsi siūlės)
+          const perFace = Math.max(8, (o.maxSeconds || 180) / 6);
+          let expo = null;
+          for (let k = 0; k < 6; k++) {
+            if (o.signal && o.signal.aborted) throw new Error('abort');
+            camFor(k);
+            let url = null;
+            // sienelė be nė vieno mėginio būtų juoda: kartojame su dvigubai ilgesniu laiku, po to – klaida (sąsaja pereina į greitą režimą)
+            for (let tryN = 0; tryN < 2; tryN++) {
+              const lim = perFace * (tryN + 1);
+              url = await this.renderPathTraced({
+                w: PS, h: PS, maxSamples: o.maxSamples || 600, maxSeconds: lim, denoise: true, vignette: 0, sharp: 0,
+                exposure: expo || undefined, signal: o.signal, stopSignal: o.stopSignal,
+                onProgress: (q) => prog((k + Math.min(1, (q.seconds || 0) / lim)) / 6.3, `Sienelė ${k + 1} iš 6 · šviesos mėginiai: ${q.samples || 0}`),
+              });
+              if ((this.lastSamples || 0) >= 1) break;
+              if (tryN === 1) throw new Error('pt-empty');
+            }
+            if (expo == null) expo = this.lastExposure || 1;
+            samples += this.lastSamples || 0;
+            const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('img')); im.src = url; });
+            const tex = new T.Texture(img);
+            tex.colorSpace = T.SRGBColorSpace; tex.minFilter = T.LinearFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+            texs.push(tex);
+            this._busy = true;
+            project(k, tex);
+            this._busy = false;
+          }
+          this._busy = true;
+        } else {
+          this._busy = true;
+          if (this.lampLights.length) { camFor(0); this._assignLamps(); }
+          const maxT = Math.min(r.capabilities.maxTextureSize || 4096, 8192);
+          this._shadowSize(Math.min(4096, maxT));
+          const b = this._bbox();
+          this._fitSunAt(new T.Vector3(M((b.x0 + b.x1) / 2), this.cam.position.y, M((b.y0 + b.y1) / 2)), Math.max(10, M(Math.max(b.w, b.h)) / 2 + 3));
+          const base = sun.position.clone().sub(sun.target.position);
+          const dist = base.length();
+          const dir0 = base.normalize();
+          const uu = new T.Vector3().crossVectors(dir0, Math.abs(dir0.y) < 0.95 ? new T.Vector3(0, 1, 0) : new T.Vector3(1, 0, 0)).normalize();
+          const vv = new T.Vector3().crossVectors(dir0, uu);
+          const cone = Math.tan(1.3 * D2R);
+          const fr = new T.WebGLRenderTarget(PS, PS, { type: T.HalfFloatType, depthBuffer: true, depthTexture: new T.DepthTexture(PS, PS) });
+          const acc = [new T.WebGLRenderTarget(PS, PS, { type: T.HalfFloatType, depthBuffer: false }), new T.WebGLRenderTarget(PS, PS, { type: T.HalfFloatType, depthBuffer: false })];
+          rts.push(fr, acc[0], acc[1]);
+          const cam = this.cam.clone();
+          const accMat = new T.ShaderMaterial({
+            vertexShader: QUAD_VS, fragmentShader: ACC_FS, depthTest: false, depthWrite: false,
+            uniforms: {
+              tColor: { value: fr.texture }, tDepth: { value: fr.depthTexture }, tPrev: { value: acc[0].texture },
+              proj: { value: cam.projectionMatrix }, invProj: { value: cam.projectionMatrixInverse }, res: { value: new T.Vector2(PS, PS) },
+              weight: { value: 1 }, frame: { value: 0 }, radius: { value: 0.55 }, strength: { value: 0.95 }, aoOn: { value: o.ao === false ? 0 : 1 }, dbg: { value: 0 },
+            },
+          });
+          mats.push(accMat);
+          for (let k = 0; k < 6; k++) {
+            camFor(k);
+            cam.position.copy(this.cam.position); cam.quaternion.copy(this.cam.quaternion);
+            cam.fov = fovPad; cam.aspect = 1; cam.near = 0.05; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+            for (let i = 0; i < frames; i++) {
+              if (o.signal && o.signal.aborted) throw new Error('abort');
+              cam.setViewOffset(PS, PS, halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5, PS, PS);
+              // saulės disko taškas – tas pats visoms sienelėms (šešėlių kraštai sutampa ties siūlėmis)
+              const a = halton(i + 1, 5) * Math.PI * 2, rr = Math.sqrt(halton(i + 1, 7)) * cone;
+              const d = dir0.clone().addScaledVector(uu, Math.cos(a) * rr).addScaledVector(vv, Math.sin(a) * rr).normalize();
+              sun.position.copy(sun.target.position).addScaledVector(d, dist);
+              sun.shadow.needsUpdate = true;
+              this.sky.position.copy(cam.position);
+              r.setRenderTarget(fr);
+              r.render(this.scene, cam);
+              accMat.uniforms.tPrev.value = acc[0].texture;
+              accMat.uniforms.weight.value = 1 / (i + 1);
+              accMat.uniforms.frame.value = i;
+              quad.material = accMat;
+              r.setRenderTarget(acc[1]);
+              r.render(qs, qc);
+              acc.reverse();
+              samples++;
+              prog((k * frames + i + 1) / (6 * frames) * 0.94, `Sienelė ${k + 1} iš 6 · kadras ${i + 1} iš ${frames}`);
+              if ((i & 3) === 3) await sleep0();
+            }
+            cam.clearViewOffset();
+            project(k, acc[0].texture);
+            await sleep0();
+          }
+        }
+        // tonai ir spalvų erdvė – į drobę, iš jos JPG
+        prog(0.96, 'Įrašoma panorama');
+        const finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: eq.texture }, vig: { value: 0 }, sharp: { value: pt ? 0 : 0.3 }, res: { value: new T.Vector2(W, H) } } });
+        finMat.toneMapped = !pt;
+        mats.push(finMat);
+        quad.material = finMat;
+        r.setRenderTarget(null);
+        r.setPixelRatio(1);
+        r.setSize(W, H, false);
+        r.render(qs, qc);
+        const jpg = r.domElement.toDataURL('image/jpeg', o.jpegQuality || 0.9);
+        const north = (p.site && p.site.north) || 0;
+        const heading = ((360 - north) % 360 + 360) % 360; // panoramos centras – plano „viršus“
+        const initHeading = (heading + ((o.look || 0) * 180) / Math.PI + 360) % 360;
+        const bytes = addXmp(b64ToU8(jpg), gpanoXmp(W, H, { heading, initHeading }));
+        const ms = performance.now() - t0;
+        this.lastPanoMs = ms;
+        prog(1, 'Baigta');
+        return { url: 'data:image/jpeg;base64,' + u8ToB64(bytes), bytes, w: W, h: H, ms, face: PS, samples, quality: pt ? 'pt' : 'fast' };
+      } finally {
+        r.setRenderTarget(null);
+        r.autoClear = oldAuto;
+        rts.forEach((t) => t.dispose());
+        mats.forEach((m) => m.dispose());
+        texs.forEach((t) => t.dispose());
+        if (quad) quad.geometry.dispose();
+        r.setPixelRatio(oldPR);
+        r.setSize(oldSize.x, oldSize.y, false);
+        r.toneMappingExposure = saved.exp;
+        this._shadowSize(oldMap);
+        Object.assign(w, saved.walk);
+        this.userHeight = saved.uh;
+        this._busy = false;
+        if (saved.mode !== 'walk') this.setMode(saved.mode);
+        this.cam.fov = saved.mode === 'walk' ? saved.fov : this.cam.fov;
+        this.cam.near = saved.mode === 'walk' ? saved.near : this.cam.near;
+        this.cam.aspect = saved.aspect;
+        this.cam.updateProjectionMatrix();
+        if (o.preset) this.setDaylight(saved.day); else this._fitSun();
+        if (this.mode === 'walk') this._applyWalkCam(); else this._applyOrbit();
+        this.dirty = true;
+      }
+    };
+    /**
+     * Virtuali ekskursija: panorama kiekvienam pagrindiniam kambariui. o: kaip renderPano360 + rooms (id sąrašas), onRoom(i, n, name).
+     * Grąžina tourPlan duomenis, kiekvienam kambariui pridėjus src (JPG dataURL) ir ms.
+     */
+    P.renderTour = async function (o = {}) {
+      const plan = tourPlan(this.p, { rooms: o.rooms });
+      const n = plan.panos.length;
+      const t0 = performance.now();
+      for (let i = 0; i < n; i++) {
+        const pn = plan.panos[i];
+        const res = await this.renderPano360(Object.assign({}, o, {
+          x: pn.x, y: pn.y, level: pn.level, eye: pn.eye, look: pn.look,
+          onProgress: (f, txt) => o.onProgress && o.onProgress((i + f) / n, `${pn.name} (${i + 1} iš ${n}) · ${txt}`),
+        }));
+        pn.src = res.url; pn.w = res.w; pn.h = res.h; pn.ms = Math.round(res.ms); pn.bytes = res.bytes.length;
+      }
+      plan.ms = Math.round(performance.now() - t0);
+      return plan;
+    };
+  }
+  N.Pano = Object.assign(N.Pano || {}, { tourPlan, panoPoint, isMain, gpanoXmp, addXmp, readGPano, b64ToU8, u8ToB64, FACES, PAD });
+  if (typeof queueMicrotask === 'function') queueMicrotask(install); else Promise.resolve().then(install);
+})();
+
+  /* ================= Virtuvės planuotojo moduliai (app/js/kitchen.js, kategorijos km-…) =================
+     Kiekvienas modulis – atskiras daiktas: apatinės (durelės / stalčiai), plautuvės, indaplovės, kaitlentės,
+     kampinė (L), aukštos (šaldytuvas / orkaitė / sandėliavimas), viršutinės, gartraukiai, užpildai ir ištisinis
+     stalviršis su išpjovomis (it.poly, it.cut – cm, vietinės koordinatės, rot 0). Matmenys m, priekis +z, siena −z. */
+  const KM = (() => {
+    const gapM = () => plain('#1d1d1f');
+    const hdl = () => MATS.metal('#9aa0a6');
+    const body = (c) => plain(c, { roughness: 0.42 });
+    // korpusas su cokoliu; grąžina fasado plokštumos z
+    const carcass = (g, w, d, h, c, plinth = 0.1) => {
+      const m = body(c), zf = d / 2 - 0.02;
+      bx(g, gapM(), -w / 2 + 0.004, 0, -d / 2, w / 2 - 0.004, plinth, zf - 0.05);
+      bx(g, m, -w / 2 + 0.002, plinth, -d / 2, w / 2 - 0.002, h, zf);
+      return zf;
+    };
+    // durelių / stalčių fasadai: rows – aukščių dalys iš apačios (pvz. [1] – vienos durelės, [0.4,0.3,0.3] – stalčiai)
+    const fronts = (g, x0, x1, y0, y1, zf, c, cols, rows, handleTop) => {
+      const m = body(c), gm = gapM(), hm = hdl();
+      const W = x1 - x0, H = y1 - y0;
+      let y = y0;
+      rows.forEach((fr, ri) => {
+        const ya = y, yb = y + H * fr; y = yb;
+        for (let i = 0; i < cols; i++) {
+          const xa = x0 + (W * i) / cols, xb = xa + W / cols;
+          bx(g, m, xa + 0.002, ya + 0.002, zf, xb - 0.002, yb - 0.002, zf + 0.018);
+          if (rows.length > 1 || handleTop) bx(g, hm, (xa + xb) / 2 - Math.min(0.08, (xb - xa) * 0.3), yb - 0.05, zf + 0.018, (xa + xb) / 2 + Math.min(0.08, (xb - xa) * 0.3), yb - 0.04, zf + 0.04);
+          else { const hx = cols > 1 ? (i % 2 ? xa + 0.04 : xb - 0.04) : xb - 0.04; bx(g, hm, hx - 0.006, yb - 0.2, zf + 0.018, hx + 0.006, yb - 0.06, zf + 0.04); }
+        }
+        if (ri < rows.length - 1) bx(g, gm, x0 + 0.004, yb - 0.002, zf, x1 - 0.004, yb + 0.002, zf + 0.004);
+      });
+    };
+    const cols = (w) => (w > 0.65 ? 2 : 1);
+    return { carcass, fronts, cols, gapM, hdl, body };
+  })();
+  Object.assign(FURN, {
+    kmBase: (g, w, d, h, c) => { const zf = KM.carcass(g, w, d, h, c); KM.fronts(g, -w / 2, w / 2, 0.1, h, zf, c, KM.cols(w), [1]); },
+    kmDrawer: (g, w, d, h, c) => { const zf = KM.carcass(g, w, d, h, c); KM.fronts(g, -w / 2, w / 2, 0.1, h, zf, c, 1, [0.42, 0.32, 0.26]); },
+    kmSink: (g, w, d, h, c) => { const zf = KM.carcass(g, w, d, h, c); KM.fronts(g, -w / 2, w / 2, 0.1, h, zf, c, KM.cols(w) > 1 || w > 0.55 ? 2 : 1, [1], true); },
+    kmDish: (g, w, d, h, c) => {
+      const zf = KM.carcass(g, w, d, h, c);
+      KM.fronts(g, -w / 2, w / 2, 0.1, h, zf, c, 1, [1], true);
+      bx(g, MATS.screen(), -w / 2 + 0.01, h - 0.012, zf - 0.02, w / 2 - 0.01, h, zf); // valdymo juosta po stalviršiu
+    },
+    kmHob: (g, w, d, h, c, def) => {
+      const zf = KM.carcass(g, w, d, h, c);
+      if (def && def.sub === 'oven') {
+        KM.fronts(g, -w / 2, w / 2, h - 0.14, h, zf, c, 1, [1], true);
+        const ov = MATS.metal('#b8babc');
+        bx(g, ov, -w / 2 + 0.01, 0.12, zf - 0.01, w / 2 - 0.01, h - 0.15, zf + 0.012);
+        bx(g, MATS.screen(), -w / 2 + 0.04, 0.16, zf + 0.012, w / 2 - 0.04, h - 0.3, zf + 0.016);
+        bx(g, plain('#1b1c1e', { roughness: 0.3 }), -w / 2 + 0.04, h - 0.27, zf + 0.012, w / 2 - 0.04, h - 0.18, zf + 0.016);
+        const hb = new T.Mesh(cylGeo(0.008, 0.008, w * 0.7, 10), MATS.chrome()); hb.rotation.z = Math.PI / 2; hb.position.set(0, h - 0.33, zf + 0.04); g.add(hb);
+      } else KM.fronts(g, -w / 2, w / 2, 0.1, h, zf, c, 1, [0.42, 0.32, 0.26]);
+    },
+    // Kampinė L spintelė: galinė siena −z, antroji siena +x (fx 'cR') arba −x ('cL'); pečių gylis 0,6 m
+    kmCorner: (g, w, d, h, c, def, it) => {
+      const s = it && it.fx === 'cL' ? -1 : 1, k = 0.6;
+      const m = KM.body(c), gm = KM.gapM();
+      const xs = s * (w / 2), xi = s * (w / 2 - k), zi = -d / 2 + k;
+      const X = (a, b) => [Math.min(a, b), Math.max(a, b)];
+      let [a0, a1] = X(-s * w / 2, xs);
+      bx(g, gm, a0 + 0.004, 0, -d / 2, a1 - 0.004, 0.1, zi - 0.05);
+      bx(g, m, a0, 0.1, -d / 2, a1, h, zi - 0.02);
+      [a0, a1] = X(xi + s * 0.05, xs);
+      bx(g, gm, a0, 0, zi - 0.05, a1, 0.1, d / 2 - 0.004);
+      [a0, a1] = X(xi + s * 0.02, xs);
+      bx(g, m, a0, 0.1, zi - 0.02, a1, h, d / 2);
+      // fasadai: priekinis petys (z = zi) ir šoninis (x = xi)
+      [a0, a1] = X(-s * w / 2, xi);
+      KM.fronts(g, a0, a1, 0.1, h, zi - 0.02, c, 1, [1], true);
+      const sf = new T.Group(); KM.fronts(sf, -(d - k) / 2, (d - k) / 2, 0.1, h, 0, c, 1, [1], true);
+      sf.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2; sf.position.set(xi + s * 0.02, 0, (zi + d / 2) / 2); g.add(sf);
+    },
+    kmTall: (g, w, d, h, c, def) => {
+      const zf = KM.carcass(g, w, d, h, c);
+      const sub = def && def.sub;
+      if (sub === 'oven') {
+        KM.fronts(g, -w / 2, w / 2, 0.1, 0.8, zf, c, 1, [0.5, 0.5]);
+        const ov = MATS.metal('#b8babc');
+        bx(g, ov, -w / 2 + 0.01, 0.82, zf - 0.01, w / 2 - 0.01, 1.42, zf + 0.012);
+        bx(g, MATS.screen(), -w / 2 + 0.04, 0.86, zf + 0.012, w / 2 - 0.04, 1.3, zf + 0.016);
+        bx(g, ov, -w / 2 + 0.01, 1.44, zf - 0.01, w / 2 - 0.01, 1.83, zf + 0.012);
+        bx(g, MATS.screen(), -w / 2 + 0.04, 1.48, zf + 0.012, w / 2 - 0.12, 1.79, zf + 0.016);
+        KM.fronts(g, -w / 2, w / 2, 1.85, h, zf, c, 1, [1], true);
+      } else if (sub === 'fridge') {
+        KM.fronts(g, -w / 2, w / 2, 0.1, 0.9, zf, c, 1, [1]);
+        KM.fronts(g, -w / 2, w / 2, 0.9, 1.85, zf, c, 1, [1]);
+        KM.fronts(g, -w / 2, w / 2, 1.85, h, zf, c, 1, [1], true);
+      } else {
+        KM.fronts(g, -w / 2, w / 2, 0.1, 1.2, zf, c, KM.cols(w), [1]);
+        KM.fronts(g, -w / 2, w / 2, 1.2, h, zf, c, KM.cols(w), [1]);
+      }
+    },
+    kmUpper: (g, w, d, h, c) => {
+      const m = KM.body(c), zf = d / 2 - 0.02;
+      bx(g, m, -w / 2 + 0.002, 0, -d / 2, w / 2 - 0.002, h, zf);
+      KM.fronts(g, -w / 2, w / 2, 0, h, zf, c, KM.cols(w), [1]);
+      bx(g, MATS.glow('#fff4dc'), -w / 2 + 0.02, -0.004, -d / 2 + 0.04, w / 2 - 0.02, 0, -d / 2 + 0.1);
+    },
+    kmHood: (g, w, d, h, c, def) => {
+      const st = MATS.metal('#b8babc');
+      if (def && def.sub === 'built') { // įmontuojamas po spintele
+        bx(g, st, -w / 2 + 0.01, 0, -d / 2, w / 2 - 0.01, 0.18, d / 2 - 0.02);
+        bx(g, plain('#2a2c30', { roughness: 0.5 }), -w / 2 + 0.03, -0.002, -d / 2 + 0.03, w / 2 - 0.03, 0, d / 2 - 0.05);
+        const m = KM.body(c), zf = d / 2 - 0.02;
+        bx(g, m, -w / 2 + 0.002, 0.18, -d / 2, w / 2 - 0.002, h, zf);
+        KM.fronts(g, -w / 2, w / 2, 0.18, h, zf, c, KM.cols(w), [1]);
+        return;
+      }
+      const isl = def && def.sub === 'island';
+      const cw = isl ? 0.3 : 0.26, cz = isl ? 0 : -d / 2 + cw / 2;
+      // gaubtas (nupjauta piramidė) ir kaminas iki lubų
+      const geo = new T.CylinderGeometry(Math.SQRT1_2, 1, 1, 4, 1, false, Math.PI / 4);
+      const cap = new T.Mesh(geo, st); cap.scale.set(w * 0.72, 0.16, d * 0.72); cap.position.set(0, 0.11, isl ? 0 : 0); g.add(cap);
+      bx(g, st, -w / 2, 0, -d / 2, w / 2, 0.03, d / 2);
+      bx(g, st, -cw / 2, 0.19, cz - cw / 2, cw / 2, Math.max(0.3, h), cz + cw / 2);
+    },
+    kmFiller: (g, w, d, h, c) => { const m = KM.body(c); bx(g, m, -w / 2, 0.1, -d / 2, w / 2, h, d / 2); bx(g, KM.gapM(), -w / 2, 0, -d / 2, w / 2, 0.1, d / 2 - 0.05); },
+    // Ištisinis stalviršis: it.poly (cm, vietinės), it.cut = [[tipas, cx, cy, w, d, rot]] – 'sink' / 'hob'
+    kmTop: (g, w, d, h, c, def, it) => {
+      const pts = it && it.poly;
+      const topM = topMat(c, it && it.top, def && def.topColor);
+      if (!pts || pts.length < 3) { bx(g, topM, -w / 2, 0, -d / 2, w / 2, h, d / 2); return; }
+      const sh = new T.Shape(pts.map((q) => new T.Vector2(q[0] / 100, -q[1] / 100)));
+      const cuts = (it.cut || []).map(([t, cx, cy0, cw, cd, rot]) => {
+        const a = ((rot || 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+        const loc = [[-cw / 2, -cd / 2], [cw / 2, -cd / 2], [cw / 2, cd / 2], [-cw / 2, cd / 2]].map(([x, y]) => [cx + x * ca - y * sa, cy0 + x * sa + y * ca]);
+        return { t, cx: cx / 100, cy: cy0 / 100, w: cw / 100, d: cd / 100, a, loc };
+      });
+      cuts.forEach((q) => sh.holes.push(new T.Path(q.loc.map((v) => new T.Vector2(v[0] / 100, -v[1] / 100)))));
+      const geo = new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      g.add(new T.Mesh(geo, topM));
+      cuts.forEach((q) => {
+        const f = new T.Group();
+        f.position.set(q.cx, 0, q.cy); f.rotation.y = -q.a;
+        if (q.t === 'sink') {
+          const st = MATS.metal('#c7cacc');
+          bx(f, st, -q.w / 2, -0.18, -q.d / 2, q.w / 2, -0.17, q.d / 2);
+          bx(f, st, -q.w / 2, -0.18, -q.d / 2, -q.w / 2 + 0.008, h, q.d / 2);
+          bx(f, st, q.w / 2 - 0.008, -0.18, -q.d / 2, q.w / 2, h, q.d / 2);
+          bx(f, st, -q.w / 2, -0.18, -q.d / 2, q.w / 2, h, -q.d / 2 + 0.008);
+          bx(f, st, -q.w / 2, -0.18, q.d / 2 - 0.008, q.w / 2, h, q.d / 2);
+          cy(f, plain('#5a5d61', { roughness: 0.4 }), 0, -0.169, 0, 0.03, 0.002, null, 20);
+          // maišytuvas už dubens
+          const ch = MATS.chrome(), tz = -q.d / 2 - 0.045;
+          cy(f, ch, 0, h, tz, 0.022, 0.06);
+          cy(f, ch, 0, h + 0.06, tz, 0.012, 0.24);
+          bx(f, ch, -0.011, h + 0.28, tz, 0.011, h + 0.3, tz + 0.2);
+          bx(f, ch, -0.011, h + 0.24, tz + 0.185, 0.011, h + 0.3, tz + 0.205);
+        } else if (q.t === 'hob') {
+          const glass = plain('#111214', { roughness: 0.08, metalness: 0.25 });
+          bx(f, glass, -q.w / 2 - 0.01, h - 0.004, -q.d / 2 - 0.01, q.w / 2 + 0.01, h + 0.006, q.d / 2 + 0.01);
+          const ring = plain('#3a3c40', { roughness: 0.3 });
+          const zz = q.w > 0.7 ? [[-0.24, -0.1, 0.1], [-0.24, 0.12, 0.08], [0.02, 0, 0.12], [0.26, -0.08, 0.09]] : [[-0.14, -0.1, 0.09], [-0.14, 0.12, 0.07], [0.14, -0.1, 0.08], [0.14, 0.12, 0.09]];
+          for (const [x, z, r] of zz) cy(f, ring, x, h + 0.006, z, r, 0.001, r, 28);
+        }
+        g.add(f);
+      });
+    },
+  });
 
   /* ================= Kelių spindulių sekimo pagalbininkai (C1) =================
      Kraštus išlaikantis triukšmo šalinimas (à-trous / SVGF be laiko istorijos):
@@ -4495,7 +5071,14 @@
       vec4 a = albAt(vUv);
       vec3 f = texture2D(tIn, vUv).rgb;
       vec3 raw = texture2D(tColor, vUv).rgb;
-      gl_FragColor = vec4(a.a < 0.5 ? raw : mix(f * max(a.rgb, vec3(0.03)), raw, edgeAt(vUv) * edgeMix), 1.0);
+      float e = a.a < 0.5 ? 0.0 : edgeAt(vUv) * edgeMix;
+      if (e > 0.0) {
+        // kraštuose – ne nefiltruota spalva, o švelnus 3×3 vidurkis (≈ kraštų glotninimas, triukšmas ~2,5 karto mažesnis)
+        vec3 b = vec3(0.0);
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) b += texture2D(tColor, vUv + vec2(float(x), float(y)) * px).rgb * (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0);
+        raw = b / 16.0;
+      }
+      gl_FragColor = vec4(a.a < 0.5 ? texture2D(tColor, vUv).rgb : mix(f * max(a.rgb, vec3(0.03)), raw, e), 1.0);
     }`;
   const PTD_Z_VS = `
     varying float vD;
@@ -4611,7 +5194,9 @@
       /** spp – sukauptų mėginių skaičius: kuo jų daugiau, tuo švelnesnis filtras (mažesnis poslinkis nuo tikrojo vaizdo;
           parinkta pagal PSNR/SSIM matavimus, žr. docs/reports/renderis.md). */
       run(src, spp = 8, ov = null) {
-        const iters = (ov && ov.iters) || (spp >= 48 ? 4 : 5);
+        // interjere (lėtai konverguoja, didelės vienspalvės sienos) – daugiau žingsnių (iki 64 px), kad neliktų dėmių
+        const walk = view.mode === 'walk';
+        const iters = (ov && ov.iters) || (walk ? (spp < 48 ? 7 : spp < 96 ? 5 : 4) : spp >= 48 ? 4 : 5);
         mAt.uniforms.sigL.value = (ov && ov.sig) || Math.max(2, 4 * Math.sqrt(8 / Math.max(1, spp)));
         const sc = r.getScissorTest();
         r.setScissorTest(false);
@@ -4896,6 +5481,7 @@
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`;
+  N._photoShaders = { QUAD_VS, ACC_FS, FINAL_FS }; // video kokybės režimui (g-video.js)
   const sleep0 = () => new Promise((r) => setTimeout(r, 0));
 
   /* ================= N.View3D ================= */
@@ -6142,7 +6728,7 @@
         // galutinis apdorojimas: triukšmo mažinimas + tonai + vinjetė
         qs = new T.Scene();
         const qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-        finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: null }, vig: { value: 0.18 }, sharp: { value: o.sharp != null ? o.sharp : 0.0 }, res: { value: new T.Vector2(W, H) } } });
+        finMat = new T.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: FINAL_FS, depthTest: false, depthWrite: false, uniforms: { tAcc: { value: null }, vig: { value: o.vignette != null ? o.vignette : 0.18 }, sharp: { value: o.sharp != null ? o.sharp : 0.0 }, res: { value: new T.Vector2(W, H) } } });
         quad = new T.Mesh(new T.PlaneGeometry(2, 2), finMat);
         quad.frustumCulled = false;
         qs.add(quad);
@@ -7451,6 +8037,63 @@
     };
   }
 
+  /* Aukšta kokybė: kiekvienas video kadras = K sukauptų sub-kadrų (glotnūs kraštai + aplinkos užtamsinimas, kaip nuotraukoje).
+     Mėginių seka ta pati kiekvienam kadrui, todėl triukšmas nemirga. */
+  const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+  function makeHQ(view, W, H, K) {
+    const S = N._photoShaders;
+    if (!S || K < 2) return null;
+    const mk = (depth) => new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: depth, depthTexture: depth ? new T.DepthTexture(W, H) : null });
+    const fr = mk(true), acc = [mk(false), mk(false)];
+    const cam = view.cam;
+    const accMat = new T.ShaderMaterial({
+      vertexShader: S.QUAD_VS, fragmentShader: S.ACC_FS, depthTest: false, depthWrite: false,
+      uniforms: {
+        tColor: { value: fr.texture }, tDepth: { value: fr.depthTexture }, tPrev: { value: acc[0].texture },
+        proj: { value: cam.projectionMatrix }, invProj: { value: cam.projectionMatrixInverse }, res: { value: new T.Vector2(W, H) },
+        weight: { value: 1 }, frame: { value: 0 }, radius: { value: 1.1 }, strength: { value: 0.7 }, aoOn: { value: 1 }, dbg: { value: 0 },
+      },
+    });
+    const finMat = new T.ShaderMaterial({
+      vertexShader: S.QUAD_VS, fragmentShader: S.FINAL_FS, depthTest: false, depthWrite: false,
+      uniforms: { tAcc: { value: acc[0].texture }, vig: { value: 0.15 }, sharp: { value: 0.3 }, res: { value: new T.Vector2(W, H) } },
+    });
+    const quad = new T.Mesh(new T.PlaneGeometry(2, 2), accMat);
+    quad.frustumCulled = false;
+    const qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    qs.add(quad);
+    return {
+      K,
+      render(walk) {
+        const r = view.renderer;
+        accMat.uniforms.radius.value = walk ? 0.55 : 1.1;
+        let a = acc;
+        const sm = r.shadowMap, au = sm.autoUpdate; // šešėlių žemėlapis – vieną kartą kadrui, ne K kartų
+        sm.autoUpdate = false; sm.needsUpdate = true;
+        for (let i = 0; i < K; i++) {
+          cam.setViewOffset(W, H, halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5, W, H);
+          accMat.uniforms.proj.value = cam.projectionMatrix; accMat.uniforms.invProj.value = cam.projectionMatrixInverse;
+          r.setRenderTarget(fr);
+          r.render(view.scene, cam);
+          quad.material = accMat;
+          accMat.uniforms.tPrev.value = a[0].texture;
+          accMat.uniforms.weight.value = 1 / (i + 1);
+          accMat.uniforms.frame.value = i;
+          r.setRenderTarget(a[1]);
+          r.render(qs, qc);
+          a = [a[1], a[0]];
+        }
+        sm.autoUpdate = au;
+        cam.clearViewOffset();
+        r.setRenderTarget(null);
+        quad.material = finMat;
+        finMat.uniforms.tAcc.value = a[0].texture;
+        r.render(qs, qc);
+      },
+      dispose() { fr.dispose(); acc.forEach((t) => t.dispose()); accMat.dispose(); finMat.dispose(); quad.geometry.dispose(); },
+    };
+  }
+
   /* ---------- Įrašas kadras po kadro ---------- */
   const vp9Level = (w, h) => (w * h > 2.3e6 ? '51' : w * h > 1e6 ? '41' : '31');
   const avcLevel = (w, h) => (w * h > 2.3e6 ? '33' : w * h > 1e6 ? '28' : '1f');
@@ -7507,12 +8150,14 @@
       error: (e) => { err = e; },
     });
     const stats = { frames: 0, t0: performance.now() };
+    let hq = null;
     try {
       enc.configure(pick.cfg);
       r.setPixelRatio(1);
       r.setSize(W, H, false);
       this.cam.aspect = W / H;
       this.cutaway = false;
+      hq = o.quality === 'fast' ? null : makeHQ(this, W, H, o.samples || 8);
       let cur = null, lastHour = null;
       const capOn = o.titles !== false && o.roomTitles !== false;
       let cap = null, capT = -9, capCand = null, capCandT = 0;
@@ -7540,7 +8185,7 @@
         this.cam.updateProjectionMatrix();
         if (this.lampLights.length) this._assignLamps();
         this.sky.position.copy(this.cam.position);
-        r.render(this.scene, this.cam);
+        if (hq) hq.render(!!sh.walk); else r.render(this.scene, this.cam);
         ctx.drawImage(el3, 0, 0, W, H);
         overlay(ctx, W, H, tg, total, F, o.titles !== false);
         if (capOn) {
@@ -7553,7 +8198,8 @@
           }
           if (cap) {
             const left = sh.dur - tl;
-            const a = ease(capT, capT + 0.35, tg) * (1 - ease(capT + 2.6, capT + 3.0, tg)) * Math.min(1, left / 0.4);
+            const endA = total < 9 ? 0 : ease(total - 3.6, total - 3.0, tg); // pabaigos užrašas – kambario užrašą paslepiame
+            const a = ease(capT, capT + 0.35, tg) * (1 - ease(capT + 2.6, capT + 3.0, tg)) * Math.min(1, left / 0.4) * (1 - endA);
             roomCaption(ctx, W, H, cap, a);
           }
         }
@@ -7577,9 +8223,10 @@
       if (pick.id === 'mp4') blob = N.MP4.build(chunks, { w: W, h: H, fps, avcC, audio }); // dekodavimo tvarka (be B kadrų – realtime režimas)
       else { chunks.sort((a, b) => a.ts - b.ts); blob = N.WebM.build(chunks, { w: W, h: H, fps, codecId: pick.id, durMs: total * 1000, audio: audio && audio.kind === 'opus' ? audio : null }); }
       stats.ms = performance.now() - stats.t0;
-      this.lastVideoStats = Object.assign(stats, { w: W, h: H, fps, codec: pick.cfg.codec, seconds: total, bytes: blob.size, shots: shots.length, audio: audio ? audio.kind : null });
+      this.lastVideoStats = Object.assign(stats, { w: W, h: H, fps, codec: pick.cfg.codec, seconds: total, bytes: blob.size, shots: shots.length, audio: audio ? audio.kind : null, samples: hq ? hq.K : 1 });
       return blob;
     } finally {
+      if (hq) { try { hq.dispose(); } catch (e) {} this.cam.clearViewOffset(); }
       try { if (enc.state !== 'closed') enc.close(); } catch (e) {}
       r.setPixelRatio(oldPR);
       r.setSize(oldSize.x, oldSize.y, false);
@@ -7640,63 +8287,58 @@
     S.clashes = R.list;
     const SUB = N.Eng.MEP_SUB, CC = N.Eng.CABLE_COL;
     const G0 = geos();
-    // kibirai: sistema | aukštas (| kabelių grupė)
+    // kibirai: sistema (| kabelių grupė); egzemplioriai surikiuoti pagal aukštą – „Be stogo“ režime
+    // aukštesni aukštai nupjaunami per InstancedMesh.count, todėl piešimo kvietimų skaičius nepriklauso nuo aukštų
     const bk = new Map();
     const put = (k, o) => { if (!bk.has(k)) bk.set(k, []); bk.get(k).push(o); };
-    geo.segs.forEach((s) => put(s.s + '|' + s.li + '|' + (s.g || ''), s));
+    geo.segs.forEach((s) => put(s.s + '|' + (s.g || ''), s));
     const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), pos = new T.Vector3(), dir = new T.Vector3();
     let inst = 0, meshes = 0;
+    const byLv = (arr) => arr.sort((a, b) => a.li - b.li);
+    const levelsOf = (arr) => arr.map((o) => o.li);
+    const mk = (geoU, mat, arr, set, info, sub) => {
+      byLv(arr);
+      const im = new T.InstancedMesh(geoU, mat, arr.length);
+      arr.forEach((o, i) => im.setMatrixAt(i, set(o)));
+      im.instanceMatrix.needsUpdate = true;
+      im.computeBoundingSphere();
+      im.userData = { mep: info.L, sub, lv: levelsOf(arr) };
+      im.castShadow = false; im.receiveShadow = false;
+      S.grp.add(im); meshes++; inst += arr.length;
+      return im;
+    };
     for (const [k, arr] of bk) {
-      const [sub, li, g] = k.split('|');
+      const [sub, g] = k.split('|');
       const info = SUB[sub] || { L: 'water', col: '#888' };
       const col = sub === 'cable' ? CC[g] || info.col : info.col;
       const mat = matOf(col, sub === 'diff' ? { roughness: 0.4 } : sub === 'dhw' ? { metalness: 0.3, roughness: 0.35 } : {});
-      const im = new T.InstancedMesh(G0.cyl, mat, arr.length);
-      arr.forEach((s, i) => {
+      mk(G0.cyl, mat, arr, (s) => {
         const a = V3(s.a), b = V3(s.b);
         dir.subVectors(b, a);
         const L = dir.length();
         q.setFromUnitVectors(UP, dir.normalize());
         pos.addVectors(a, b).multiplyScalar(0.5);
         sc.set(M(s.r), L, M(s.r));
-        im.setMatrixAt(i, m4.compose(pos, q, sc));
-      });
-      im.instanceMatrix.needsUpdate = true;
-      im.computeBoundingSphere();
-      im.userData = { mep: info.L, level: +li, sub };
-      im.castShadow = false; im.receiveShadow = false;
-      S.grp.add(im); meshes++; inst += arr.length;
+        return m4.compose(pos, q, sc);
+      }, info, sub);
       if (JOINT.has(sub)) {
-        // sujungimai (alkūnės): sfera kiekviename vidiniame taške
+        // sujungimai (alkūnės): sfera kiekviename taške, kuriame susieina ≥ 2 atkarpos
         const seen = new Map();
-        arr.forEach((s) => [s.a, s.b].forEach((v) => { const kk = v.map((x) => Math.round(x)).join(','); const r = seen.get(kk); if (!r || r.r < s.r) seen.set(kk, { v, r: s.r, n: (r ? r.n : 0) + 1 }); else r.n++; }));
+        arr.forEach((s) => [s.a, s.b].forEach((v) => { const kk = v.map((x) => Math.round(x)).join(','); const r = seen.get(kk); if (!r) seen.set(kk, { v, r: s.r, n: 1, li: s.li }); else { r.n++; r.r = Math.max(r.r, s.r); r.li = Math.min(r.li, s.li); } }));
         const pts = [...seen.values()].filter((x) => x.n > 1);
-        if (pts.length) {
-          const js = new T.InstancedMesh(G0.sph, mat, pts.length);
-          pts.forEach((x, i) => { sc.setScalar(M(x.r)); js.setMatrixAt(i, m4.compose(V3(x.v), q.identity(), sc)); });
-          js.instanceMatrix.needsUpdate = true;
-          js.computeBoundingSphere();
-          js.userData = { mep: info.L, level: +li, sub };
-          S.grp.add(js); meshes++; inst += pts.length;
-        }
+        if (pts.length) mk(G0.sph, mat, pts, (x) => { sc.setScalar(M(x.r)); return m4.compose(V3(x.v), q.identity(), sc); }, info, sub);
       }
     }
     const bb = new Map();
-    geo.boxes.forEach((b) => { const k = b.s + '|' + b.li; if (!bb.has(k)) bb.set(k, []); bb.get(k).push(b); });
+    geo.boxes.forEach((b) => { if (!bb.has(b.s)) bb.set(b.s, []); bb.get(b.s).push(b); });
     const eu = new T.Euler();
-    for (const [k, arr] of bb) {
-      const [sub, li] = k.split('|');
+    for (const [sub, arr] of bb) {
       const info = SUB[sub] || { L: 'water', col: '#888' };
-      const im = new T.InstancedMesh(G0.box, matOf(info.col, sub === 'rad' ? { roughness: 0.35 } : {}), arr.length);
-      arr.forEach((b, i) => {
+      mk(G0.box, matOf(info.col, sub === 'rad' ? { roughness: 0.35 } : {}), arr, (b) => {
         q.setFromEuler(eu.set(0, (-(b.ang || 0) * Math.PI) / 180, 0));
         sc.set(M(b.w), M(b.h), M(b.d));
-        im.setMatrixAt(i, m4.compose(V3(b.c), q, sc));
-      });
-      im.instanceMatrix.needsUpdate = true;
-      im.computeBoundingSphere();
-      im.userData = { mep: info.L, level: +li, sub };
-      S.grp.add(im); meshes++; inst += arr.length;
+        return m4.compose(V3(b.c), q, sc);
+      }, info, sub);
     }
     S.stats = { meshes, inst, segs: geo.segs.length, boxes: geo.boxes.length, ms: performance.now() - t0, geoMs: geo.ms, clashMs: R.ms || 0 };
     this._mepVis();
@@ -7711,7 +8353,13 @@
     if (!S.grp) return;
     const cut = this.cutaway && this.mode !== 'walk';
     S.grp.visible = S.on;
-    S.grp.children.forEach((o) => { const u = o.userData; o.visible = !!S.L[u.mep] && !(cut && u.level > this.focus); });
+    S.grp.children.forEach((o) => {
+      const u = o.userData;
+      let n = u.lv.length;
+      if (cut) { n = 0; while (n < u.lv.length && u.lv[n] <= this.focus) n++; }
+      o.count = n;
+      o.visible = S.L[u.mep] !== false && n > 0;
+    });
     if (S.hl) S.hl.visible = S.on;
     this.dirty = true;
   };

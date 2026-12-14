@@ -89,3 +89,26 @@ Spektras: `video-muzika-spektras.png`.
 **Pastabos**
 - Šiame Chromium nėra H.264 ir AAC koduotuvų. Todėl MP4 su garsu patikrintas per `tests/mp4-mux.js` su ffmpeg srautais. Realiame Chrome reikia patikrinti, kad AAC kelias įsijungia pats.
 - Muzikos skambesį vertinau tik pagal spektrą ir bangos formą. Vaizdo įrašo garso neklausiau.
+
+## Vaizdo kokybė „Aukšta“ (00:50)
+
+Nauja dialogo parinktis „Vaizdo kokybė“, numatytoji – „Aukšta“. Kiekvienas video kadras sudaromas iš 8 sukauptų sub-kadrų, kaip nuotraukos režime:
+- kraštai išlyginami (sub-pikselio poslinkiai pagal Halton seką);
+- kampuose ir sandūrose atsiranda aplinkos užtamsinimas (SSAO);
+- vaizdas švelniai paryškinamas ir pridedama vinjetė.
+
+Mėginių seka kiekvienam kadrui ta pati, todėl triukšmas tarp kadrų nemirga. Šešėlių žemėlapis skaičiuojamas vieną kartą kadrui, ne 8 kartus. AO stiprumas video režime 0,7, nuotraukoje 0,95: mažiau grūdėtumo.
+
+Palyginimas – seimos-100, 960×540, ekskursija 32 s, SwiftShader (lėtas programinis WebGL; kartu dirbo kiti agentai):
+
+| Kokybė | Laikas | Kadrų | Dydis |
+|---|---|---|---|
+| Greita | 268 s | 960/960 | 9,2 MB |
+| Aukšta (6 mėginiai) | 1 613 s | 960/960 | 9,7 MB |
+| Aukšta (8 mėginiai, AO 0,7), 16 s ištrauka | 973 s | 477/477 | 4,8 MB |
+
+Kadrai šalia: `video-kokybe.png` (kairėje greita, dešinėje aukšta). Koridoriuje matosi gylis: kampuose atsiranda šešėliai, kraštai lygūs. Su 6 mėginiais buvo matomas smulkus grūdas, todėl padidinta iki 8 ir sumažintas AO stiprumas.
+
+Su tikru GPU laikas priklauso nuo piešimo kvietimų skaičiaus ir didėja maždaug 8 kartus nuo režimo „Greita“. Išmatuoti reikia realiame kompiuteryje (punktas jau yra skiltyje „Ryte savininkui“).
+
+Kambario užrašas nebepersidengia su pabaigos užrašu: per paskutines 3,6 s jis paslepiamas.
