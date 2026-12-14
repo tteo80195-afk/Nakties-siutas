@@ -1252,13 +1252,15 @@
       const sum = sides.reduce((x, q) => x + q.d, 0), okSum = sum >= L.min - 0.5 && sum <= L.max + 0.5;
       let h = `<g class="km-tri" pointer-events="none">`;
       h += `<polygon points="${PS(P)}" style="fill:${okSum ? 'rgba(47,138,79,.08)' : 'rgba(192,57,43,.10)'};stroke:none"/>`;
+      const cen = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
       sides.forEach((q) => {
         const ok = q.d >= L.sMin - 0.5 && q.d <= L.sMax + 0.5, col = ok ? '#2f8a4f' : '#c0392b';
-        const m = [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2];
+        const m0 = [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2], ov = [m0[0] - cen[0], m0[1] - cen[1]], ol = Math.hypot(ov[0], ov[1]) || 1;
+        const m = [m0[0] + (ov[0] / ol) * (16 / sc), m0[1] + (ov[1] / ol) * (16 / sc)]; // užrašas – į išorę nuo trikampio centro
         h += `<line x1="${r1(q.a[0])}" y1="${r1(q.a[1])}" x2="${r1(q.b[0])}" y2="${r1(q.b[1])}" style="stroke:${col};stroke-width:${lw};stroke-dasharray:${6 / sc} ${4 / sc}"/>`;
         h += `<text x="${r1(m[0])}" y="${r1(m[1])}" data-kmtri="${f1(q.d / 100)}" text-anchor="middle" style="font-size:${fs}px;fill:${col};stroke:#fff;stroke-width:${3 / sc}px;paint-order:stroke;font-weight:600">${f1(q.d / 100)} m</text>`;
       });
-      const c = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+      const c = cen;
       h += `<text x="${r1(c[0])}" y="${r1(c[1])}" data-kmtrisum="${f1(sum / 100)}" text-anchor="middle" style="font-size:${fs * 1.1}px;fill:${okSum ? '#2f8a4f' : '#c0392b'};stroke:#fff;stroke-width:${3 / sc}px;paint-order:stroke;font-weight:700">Σ ${f1(sum / 100)} m</text>`;
       return h + '</g>';
     };
