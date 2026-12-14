@@ -298,15 +298,15 @@
     async runPathTraced(o) {
       const app = N.App, v = this.v3();
       const px = o.w * o.h;
-      const { budget: maxSeconds, target } = this.ptPlan(o.w, o.h);
+      const { budget: maxSeconds, target, minS } = this.ptPlan(o.w, o.h);
       const pr = this.progress('Kuriamas fotorealistinis vaizdas…', 'Ruošiama scena', true);
       const t0 = performance.now();
       let url, tr0 = 0, n0 = 0;
       try {
         await sleep(30);
         url = await v.renderPathTraced({
-          w: o.w, h: o.h, preset: o.preset, maxSamples: target, maxSeconds, minSamples: v.mode === 'walk' ? 32 : 16, denoise: o.denoise !== false, signal: pr.signal, stopSignal: pr.stopSignal,
-          onProgress: (q) => pr.set(...this.ptProgress(q, target, maxSeconds, (a, b) => { if (a != null) { tr0 = a; n0 = b; } return [tr0, n0]; })),
+          w: o.w, h: o.h, preset: o.preset, maxSamples: target, maxSeconds, minSamples: minS, denoise: o.denoise !== false, signal: pr.signal, stopSignal: pr.stopSignal,
+          onProgress: (q) => pr.set(...this.ptProgress(q, target, maxSeconds, (a, b) => { if (a != null) { tr0 = a; n0 = b; } return [tr0, n0]; }, minS)),
         });
       } catch (e) {
         pr.close();
@@ -337,15 +337,17 @@
       return `${t} šiame kompiuteryje${kind === 'pt' && e.spp < pl.target ? `, ≈ ${Math.max(1, e.spp)} mėginių` : ''}`;
     },
     /** Eigos juostos dalis ir tekstas: mėginiai n/tikslas ir likęs laikas (pagal tikrąjį greitį). mem – pirmojo mėginio laikas. */
-    ptProgress(q, target, budget, mem) {
+    ptProgress(q, target, budget, mem, minS = 0) {
       const t = q.seconds || 0, n = q.samplesF != null ? q.samplesF : q.samples || 0;
       if (q.phase === 'scene') return [0.01, 'Ruošiama scena'];
       if (n <= 0) return [Math.min(0.05, 0.01 + t / 600), 'Ruošiami šešėliai ir atspindžiai…'];
       let [tr0, n0] = mem();
       if (!tr0) [tr0, n0] = mem(t, n);
       const rate = n > n0 && t > tr0 ? (n - n0) / (t - tr0) : 0;
-      const left = rate > 0 ? Math.max(0, Math.min((target - n) / rate, Math.max(0, budget - t))) : null;
-      const f = Math.max(0.05, Math.min(1, Math.max(n / target, t / budget)));
+      // kaip renderPathTraced: iki tikslo, bet ne ilgiau biudžeto – nebent dar nesurinktas minimumas (tada iki 3× biudžeto)
+      const stopT = Math.max(budget, rate > 0 && n < minS ? Math.min(3 * budget, t + (minS - n) / rate) : 0);
+      const left = rate > 0 ? Math.max(0, Math.min((target - n) / rate, stopT - t)) : null;
+      const f = Math.max(0.05, Math.min(1, left != null ? t / (t + left) : Math.max(n / target, t / budget)));
       const lt = left == null ? '' : left >= 90 ? ` · liko ~${Math.round(left / 60)} min.` : ` · liko ~${Math.max(1, Math.round(left))} s`;
       return [f, `Šviesos mėginiai: ${n < 1 ? '<1' : Math.floor(n)}/${target}${lt} – vaizdas ryškėja`];
     },

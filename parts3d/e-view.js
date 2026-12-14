@@ -1182,7 +1182,10 @@
       const r = this.renderer, W = 640, H = 360;
       const rt = new T.WebGLRenderTarget(W, H);
       const asp = this.cam.aspect, px = new Uint8Array(4);
+      const loop0 = PBR_LOOP;
       try {
+        // be tekstūrų užbaigimo (pbrFlush užtruktų sekundes) – spartai matuoti užtenka ir pakaitalų
+        PBR_LOOP = true;
         this.cam.aspect = W / H; this.cam.updateProjectionMatrix();
         r.setRenderTarget(rt);
         r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px);
@@ -1191,6 +1194,7 @@
         for (let i = 0; i < 3; i++) { const t0 = performance.now(); r.render(this.scene, this.cam); r.readRenderTargetPixels(rt, 0, 0, 1, 1, px); best = Math.min(best, performance.now() - t0); }
         this._rasterMs = best;
       } finally {
+        PBR_LOOP = loop0;
         r.setRenderTarget(null); rt.dispose();
         this.cam.aspect = asp; this.cam.updateProjectionMatrix();
         this.dirty = true;

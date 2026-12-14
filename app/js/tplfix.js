@@ -76,6 +76,12 @@
         for (let s = 10; s <= 400 && !done; s += 10) for (const sg of [1, -1]) {
           const t = t0 + s * sg;
           if (t - o.w / 2 < 30 || t + o.w / 2 > Lw - 30 || others.some(([a2, b2]) => t - o.w / 2 < b2 + 20 && t + o.w / 2 > a2 - 20)) continue;
+          // ne arčiau kaip 70 cm nuo patalpos kampo (kitaip kampe stovinčios spintelės uždengtų langą)
+          const pc = [w.a[0] + wu[0] * t, w.a[1] + wu[1] * t], rr = p.rooms.find((q) => q.level === L.idx && !N.isOutdoor(q) && G.inPoly([pc[0] + f[0] * 30, pc[1] + f[1] * 30], q.pts));
+          if (!rr) continue;
+          const ts = rr.pts.filter((v) => G.proj(w.a, w.b, v).d < 3).map((v) => (v[0] - w.a[0]) * wu[0] + (v[1] - w.a[1]) * wu[1]);
+          const lo = Math.max(...ts.filter((x2) => x2 <= t), -1e9), hi = Math.min(...ts.filter((x2) => x2 >= t), 1e9);
+          if (t - o.w / 2 < lo + 70 || t + o.w / 2 > hi - 70) continue;
           o.x = r1(w.a[0] + wu[0] * t); o.y = r1(w.a[1] + wu[1] * t);
           p._rev = (p._rev || 0) + 1; // geometrija (angos) kešuojama pagal p._rev
           const g2 = N.levelGeom(p, L.idx);
