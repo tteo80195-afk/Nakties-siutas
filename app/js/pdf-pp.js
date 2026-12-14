@@ -217,6 +217,31 @@
   PP.tepRows = tepRows;
 
   /* ================= Dokumentas ================= */
+  /* STR 1.04.04:2017 8 priedo kontrolinis sąrašas (punktų redakcija – patikrinti). Būsena: yra | dalinai | trūksta;
+     ref – PP lapų žymenys (tik tie, kurie tikrai sugeneruoti). */
+  PP.annex8 = function (p, pages) {
+    const by = (k) => pages.filter((g) => g.kind === k).map((g) => g.num);
+    const ref = (...k) => k.flatMap(by);
+    const z0 = p.site && p.site.z0 !== '' && p.site.z0 != null && isFinite(+p.site.z0);
+    const it = (pt, name, st, r, why) => ({ pt, name, st: r && !r.length && st !== 'trūksta' ? 'trūksta' : st, ref: r || [], why: why || '' });
+    return [
+      it('2.1', 'Dokumentų sudėties žiniaraštis', 'yra', ref('list')),
+      it('2.1', 'Bendrieji statinio rodikliai (TEP)', 'yra', ref('tep')),
+      it('2.1.3', 'Aiškinamasis raštas (2.1.3.1–14)', 'dalinai', ref('text'), 'punktų numeracija ir dalis duomenų – patikrinti'),
+      it('2.2', 'Situacijos schema M 1:1000–1:20 000', 'trūksta', null, 'architektas (REGIA / Geoportal)'),
+      it('2.2', 'Sklypo planas M 1:500–1:1000: ribos, šiaurė, atstumai, P, tvoros', 'dalinai', ref('site'), 'koordinatės – iš topografinės nuotraukos'),
+      it('2.2', 'Vertikalusis planas M 1:200–1:1000', 'dalinai', ref('site'), 'žemės žymės sklypo plane (4 p. sujungimas)'),
+      it('2.2', 'Sklypo sutvarkymo (želdinimo) planas M 1:200–1:500', 'dalinai', ref('site'), 'dangos ir želdiniai sklypo plane (4 p.)'),
+      it('2.2', 'Gaisrinių automobilių privažiavimas, hidrantai', 'dalinai', ref('text'), 'tik tekstas – hidrantai pagal tinklų planą'),
+      it('2.2', 'Lietaus vandens tvarkymo principai', 'dalinai', ref('text'), 'tik tekstas'),
+      it('2.3', 'Aukštų planai M 1:100–1:200, eksplikacija, pjūvių žymos', 'dalinai', ref('plan'), 'konstrukcijų ašys – tik pamatų plane (TDP)'),
+      it('2.3', 'Pjūviai', 'yra', ref('sect', 'persp')),
+      it('2.3', 'Fasadai: apdaila, spalvos, aukščiai, žemės kontūras, ±0,000', z0 ? 'yra' : 'dalinai', ref('elev'), z0 ? '' : 'altitudė LAS-07 – kai įvestas ±0,000 aukštis'),
+      it('2.3', 'Stogo planas su nuolydžiais', 'yra', ref('roof')),
+      it('2.3', 'Vizualizacijos', 'yra', ref('vis')),
+    ];
+  };
+
   N.exportPPPDF = async (p, view3d, opts = {}) => {
     register();
     const L = N._pdfLib, D = N.Drawings;
@@ -625,16 +650,33 @@
         ['—', t('Detalusis planas / PP rengimo užduotis (jei yra)'), '', t('trūksta')],
       ]);
       all.forEach((r) => {
-        if (y > 238) { x = 214; y = 38; head(); }
         setF(2.8, r[0] !== '—'); T(r[0], x, y); setF(2.8, false, r[0] === '—' ? MUT : INK); T(doc.splitTextToSize(clean(r[1]), 120)[0], x + 26, y); T(r[2], x + 150, y); T(r[3], x + 172, y);
-        doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.line(x, y + 2, x + 180, y + 2); y += 6.4;
+        doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.line(x, y + 2, x + 180, y + 2); y += all.length > 30 ? 6.4 * 30 / all.length : 6.4;
       });
+    }
+    const annex = PP.annex8(p, pages);
+    {
+      const x = 214; let y = 32;
+      setF(3.6, true); T(t('8 priedo kontrolinis sąrašas'), x, y); y += 6;
+      setF(2.6, true, MUT); T(t('Punktas'), x, y); T(t('Sudėtis'), x + 14, y); T(t('Būsena'), x + 118, y); T(t('Lapai / pastaba'), x + 136, y); y += 2;
+      doc.setDrawColor(...INK); doc.setLineWidth(0.25); doc.line(x, y, x + 190, y); y += 5;
+      const COL = { yra: [30, 130, 60], dalinai: [190, 120, 0], 'trūksta': [200, 40, 40] };
+      annex.forEach((a) => {
+        setF(2.6, false, MUT); T(a.pt, x, y);
+        setF(2.6, false, INK); T(doc.splitTextToSize(clean(t(a.name)), 102)[0], x + 14, y);
+        setF(2.6, true, COL[a.st]); T(t(a.st), x + 118, y);
+        const rf = a.ref.length ? (a.ref.length > 3 ? a.ref[0] + '…' + a.ref[a.ref.length - 1] : a.ref.join(', ')) : '';
+        setF(2.4, false, MUT); T(doc.splitTextToSize(clean([rf, a.why ? t(a.why) : ''].filter(Boolean).join(' – ')), 54)[0] || '', x + 136, y);
+        doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.line(x, y + 2, x + 190, y + 2); y += 6.4;
+      });
+      y += 2; setF(2.4, false, MUT);
+      T(t('Yra – sugeneruota iš modelio; dalinai – sugeneruota, bet reikia architekto duomenų; trūksta – pridedama atskirai. Visa – patikrinti.'), x, y);
     }
     listPg.stamp();
 
     const n = doc.internal.getNumberOfPages();
     for (let i = 1; i <= n; i++) { doc.setPage(i); setF(2.2, false, MUT); T(`${i} / ${n}`, 410, 293, { align: 'right' }); }
-    PP.last = { pages: pages.map((g) => ({ num: g.num, title: g.title, kind: g.kind, page: g.page, scale: g.scale })), n, tep: tep.map((r) => ({ key: r.key, label: r.label, unit: r.unit, value: r.value, txt: r.txt, src: r.src })), findings: printed, regCount: regF.length, ms: Math.round(performance.now() - t0), rendersMs: Math.round(tR - t0), shots: shots.length };
+    PP.last = { pages: pages.map((g) => ({ num: g.num, title: g.title, kind: g.kind, page: g.page, scale: g.scale })), n, tep: tep.map((r) => ({ key: r.key, label: r.label, unit: r.unit, value: r.value, txt: r.txt, src: r.src })), findings: printed, regCount: regF.length, annex, ms: Math.round(performance.now() - t0), rendersMs: Math.round(tR - t0), shots: shots.length };
     return doc.output('blob');
   };
 })();
