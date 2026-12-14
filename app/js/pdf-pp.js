@@ -388,7 +388,7 @@
       `Žymės: viršuje – projektinis žemės paviršius (juoda), apačioje – esamas (pilka); ${z0 != null ? 'absoliutiniai aukščiai LAS-07, ±0,000 = ' + nf(z0, 2) + ' m' : 'santykiniai aukščiai nuo ±0,000 (absoliutinis aukštis – pagal topografinę nuotrauką, patikrinti)'}.`,
       I.contours ? `Esamo reljefo horizontalės kas ${nf((I.step || 0) / 100, 2)} m (rudas punktyras) – iš reljefo modelio taškų; tikslios – pagal topografinę nuotrauką (patikrinti).` : 'Sklypas modelyje lygus – horizontalių nėra; esamas reljefas – pagal topografinę nuotrauką (patikrinti).',
       `Nuolydžiai nuo pastato (mėlyna rodyklė – vandens nuotėkio kryptis): ${(I.slopes || []).length ? (I.slopes || []).map((v) => nf(Math.abs(v), 1) + ' %').join(', ') : '—'}; rekomenduojama ne mažiau kaip 2 % nuo pastato (patikrinti).`,
-      `Atraminės sienutės: ${I.retaining ? 'ilgis ~' + nf(I.rwLen || 0, 1) + ' m, aukštis iki ' + nf(I.rwH || 0, 2) + ' m' : 'nėra'}.${ew ? ` Žemės darbai (apytiksliai): iškasa ${nf(ew.cut || 0, 1)} m³, pylimas ${nf(ew.fill || 0, 1)} m³ (patikrinti).` : ''}`,
+      `Atraminės sienutės: ${I.retaining ? 'ilgis ~' + nf(I.rwLen || 0, 1) + ' m, aukštis iki ' + nf(I.rwH || 0, 2) + ' m' : 'nėra'}.${ew ? ` Žemės darbai (apytiksliai): iškasa ${nf(ew.cutAll != null ? ew.cutAll : ew.cut || 0, 1)} m³, pylimas ${nf(ew.fillAll != null ? ew.fillAll : ew.fill || 0, 1)} m³ (patikrinti).` : ''}`,
       'Lietaus vanduo – paviršiumi nuo pastato į vejas / infiltraciją sklype; ant kaimyninių sklypų nenukreipiamas (sprendžiama TDP; patikrinti).',
     ];
   }
