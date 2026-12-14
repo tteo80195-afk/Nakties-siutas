@@ -116,19 +116,9 @@
   const defOf = (it) => N.ITEMS[it.cat] || {};
 
   /* ================= Geometrija ================= */
-  const FILL = (() => {
-    const pen = { 60: 0, 80: 1, 40: 2, 45: 3, 30: 4, 90: 4 };
-    const cost = (a) => a.length * 10 + a.reduce((s, w) => s + pen[w], 0);
-    const best = [[]];
-    for (let g = 1; g <= 400; g++) {
-      let b = null;
-      for (const w of BW) { const u = w / 5; if (u <= g && best[g - u]) { const c = best[g - u].concat([w]); if (!b || cost(c) < cost(b)) b = c; } }
-      best[g] = b ? b.slice().sort((x, y) => y - x) : null;
-    }
-    best.cost = best.map((a) => (a ? cost(a) : Infinity));
-    return best;
-  })();
-  const fillU = (u) => (u >= 0 && u < FILL.length ? FILL[u] : u >= FILL.length ? Array(Math.floor(u / 12)).fill(60).concat(FILL[u % 12 + 12] ? [] : []) : null);
+  // standartinių pločių užpildymo lentelė – linijos sprendiklis (core/runs.js, ARCHITEKTURA-v2 c dalis): FILL[g] – pločiai g × 5 cm ilgiui, FILL.cost[g]
+  const FILL_PEN = { 60: 0, 80: 1, 40: 2, 45: 3, 30: 4, 90: 4 };
+  const FILL = N.Core.Runs.table(BW, FILL_PEN, 400);
 
   /** Vidiniai patalpos kraštai (sienų paviršiai): A, B, u, nIn, W, t, convA/convB (90° kampas), angos. */
   function innerEdges(p, r) {
@@ -498,7 +488,8 @@
   }
 
   /* ================= Moduliai → daiktai ================= */
-  function expand(ctx, L, k) {
+  /** Pagrindinės (apatinės) eilių spintelės iš paieškos rezultato (T, S, H blokai + standartiniai užpildai). */
+  function baseMods(L) {
     const { R, T, S, H } = L;
     const mods = [];
     R.forEach((q, ri) => {
@@ -538,6 +529,33 @@
       if (q.fB > 0.05) put('F', q.L - q.cB - q.fB, q.L - q.cB);
       if (q.cB) put('C90', q.L - 90, q.L);
     });
+    return mods;
+  }
+  const KOF = { tall: 'T', hob: 'H', sink: 'S', dish: 'W' };
+  /** Apatinės spintelės iš linijų sekų (k.runs[].seq, core/runs.js): moduliai išdėstomi iš eilės, suma = linijos ilgis. */
+  function seqMods(R, runs) {
+    const mods = [];
+    R.forEach((q, ri) => {
+      let x = 0;
+      runs[ri].seq.forEach((e) => {
+        const M = MODS[e.c];
+        mods.push(Object.assign({ q, ri, code: e.c, a: x, b: x + e.w }, M && KOF[M.km] ? { k: KOF[M.km] } : {}));
+        x += e.w;
+      });
+    });
+    return mods;
+  }
+  /** Linijų įrašas k.runs: [{role, len, seq: [{c, w}]}] – modulių seka kiekvienai eilei (taisyklės, pločio keitimas, kaina). */
+  function runsRecord(R, mods) {
+    return R.map((q, ri) => {
+      const own = mods.filter((m) => m.ri === ri).sort((a, b) => a.a - b.a);
+      own.forEach((m, si) => { m.si = si; });
+      return { role: q.role, len: r1(q.L), seq: own.map((m) => ({ c: m.code, w: r1(m.b - m.a) })) };
+    });
+  }
+  function expand(ctx, L, k) {
+    const R = L.R;
+    const mods = L.mods || baseMods(L);
     // viršutinės spintelės ir gartraukis
     const ups = [];
     R.forEach((q, ri) => {
@@ -573,9 +591,9 @@
   }
 
   const rotOf = (f) => Math.round((Math.atan2(-f[0], f[1]) * 180) / Math.PI * 1000) / 1000;
-  function buildItems(ctx, L, k) {
+  function buildItems(ctx, L, k, X) {
     const { r, p } = ctx;
-    const { mods, ups } = expand(ctx, L, k);
+    const { mods, ups } = X || expand(ctx, L, k);
     const col = k.front || FRONTS()[0][0];
     const out = [];
     const lvH = (N.getLevel(p, r.level) || { height: 270 }).height || 270;
@@ -594,13 +612,14 @@
         const u1 = atA ? e.u : [-e.u[0], -e.u[1]];
         const c = ad(ad(corner, u1, 45), e.nIn, 45);
         const rot = rotOf(e.nIn), ar = (rot * Math.PI) / 180, lx = [Math.cos(ar), Math.sin(ar)];
-        item('C90', c[0], c[1], rot, { kr: q.role, fx: dot(lx, u1) < 0 ? 'cR' : 'cL' });
+        item('C90', c[0], c[1], rot, Object.assign({ kr: q.role, fx: dot(lx, u1) < 0 ? 'cR' : 'cL' }, m.si != null ? { si: m.si } : {}));
         return;
       }
       const c = ad(SP(e, s), q.front, 0);
       const pos = q.isl ? SP(e, s, ISL_C) : ad(SP(e, s), e.nIn, M.d / 2);
       const extra = { kr: q.role };
-      if (m.code === 'F') { extra.w = r1(m.b - m.a); if (L.T.ri === m.ri && Math.abs(m.b - q.x0 - L.T.a * 5) < 1 || Math.abs(m.a - q.x0 - L.T.b * 5) < 1 && L.T.ri === m.ri) extra.h = TALLH; }
+      if (m.si != null) extra.si = m.si;
+      if (m.code === 'F') { extra.w = r1(m.b - m.a); if (mods.some((t) => t.ri === m.ri && MODS[t.code].km === 'tall' && (Math.abs(t.a - m.b) < 1 || Math.abs(t.b - m.a) < 1))) extra.h = TALLH; }
       if (M.km === 'sink') extra.fx = 'sink';
       if (M.km === 'hob') extra.fx = 'hob';
       void c;
@@ -714,7 +733,7 @@
     const k = r.kitchen || {};
     const its = p.items.filter((it) => it.kg === r.id);
     const out = [];
-    const add = (code, ok, msg, fix, fixLabel) => out.push({ code, ok, msg, fix: ok ? null : fix || null, fixLabel });
+    const add = (code, ok, msg, fix, fixLabel, val) => out.push({ code, ok, msg, fix: ok ? null : fix || null, fixLabel, val }); // val – skaitinė reikšmė taisyklėms (core/rules.js)
     if (!its.length) return out;
     const sink = its.find((it) => it.km === 'sink'), hob = its.find((it) => it.km === 'hob'), fr = its.find((it) => it.cat === 'km-tf60');
     // 1. darbo trikampis
@@ -723,7 +742,7 @@
       const P = (it) => [it.x, it.y];
       const a = G.dist(P(sink), P(hob)), b = G.dist(P(hob), P(fr)), c = G.dist(P(fr), P(sink)), s = a + b + c;
       const okS = [a, b, c].every((v) => v >= 119.5 && v <= 270.5), okT = s >= 359.5 && s <= 790.5;
-      add('tri', okS && okT, tt('Darbo trikampis {s} m (plautuvė–kaitlentė {a}, kaitlentė–šaldytuvas {b}, šaldytuvas–plautuvė {c} m); norma: suma 3,6–7,9 m, kiekviena kraštinė 1,2–2,7 m.', { s: f1(s / 100), a: f1(a / 100), b: f1(b / 100), c: f1(c / 100) }), 'relayout', 'Pataisyti');
+      add('tri', okS && okT, tt('Darbo trikampis {s} m (plautuvė–kaitlentė {a}, kaitlentė–šaldytuvas {b}, šaldytuvas–plautuvė {c} m); norma: suma 3,6–7,9 m, kiekviena kraštinė 1,2–2,7 m.', { s: f1(s / 100), a: f1(a / 100), b: f1(b / 100), c: f1(c / 100) }), 'relayout', 'Pataisyti', { sum: s, a, b, c });
     }
     // 2. darbinis paviršius tarp plautuvės ir kaitlentės
     if (sink && hob && sink.kr === hob.kr) {
@@ -742,7 +761,7 @@
           if (!G.inPoly(q, ctx.poly) || talls.some((P) => G.inPoly(q, P))) { min = Math.min(min, d); break; }
         }
       }
-      add('hob', min >= 29.5, min >= 29.5 ? tt('Kaitlentė ≥ 30 cm nuo aukštos spintos ir sienos.') : tt('Kaitlentė tik {d} cm nuo aukštos spintos arba sienos (reikia ≥ 30 cm).', { d: Math.round(min) }), 'relayout', 'Pataisyti');
+      add('hob', min >= 29.5, min >= 29.5 ? tt('Kaitlentė ≥ 30 cm nuo aukštos spintos ir sienos.') : tt('Kaitlentė tik {d} cm nuo aukštos spintos arba sienos (reikia ≥ 30 cm).', { d: Math.round(min) }), 'relayout', 'Pataisyti', min);
     }
     // 4. durys ir langai
     const bad = [];
@@ -762,6 +781,7 @@
         }
       }
     });
+    out.openBad = bad.map(([it, m]) => ({ id: it.id, why: m }));
     add('open', !bad.length, bad.length ? tt('Durys ir langai: {x}.', { x: bad.slice(0, 3).map(([it, m]) => `${defOf(it).name.split(' ').slice(0, 3).join(' ')} ${m}`).join('; ') + (bad.length > 3 ? tt(' ir dar {n}', { n: bad.length - 3 }) : '') }) : tt('Durys ir langai neužstoti, varstymo zonos laisvos.'), 'relayout', 'Pataisyti');
     // 5. praėjimai
     const P0 = k.shape === 'U' || k.shape === 'island' ? 120 : 100;
@@ -813,6 +833,7 @@
   function plan(p, r, opt = {}) {
     const ctx = context(p, r);
     const k0 = Object.assign({ front: defaultFront(p, r), top: null, upper: true }, r.kitchen || {}, opt);
+    if (opt.useSeq) return planSeq(p, r, ctx, k0, opt.runs || k0.runs);
     const shapes = opt.shape ? [opt.shape] : k0.shape && !opt.auto ? [k0.shape] : ctx.hadIsland ? ['island', 'L', 'line', 'U', 'par'] : ctx.open ? ['line', 'L', 'U', 'par', 'island'] : ['L', 'line', 'U', 'par', 'island'];
     let fallback = null, lastErr = null;
     for (const shape of shapes) {
@@ -835,7 +856,10 @@
           const a = L.R.find((q) => q.role === 'a'), b = L.R.find((q) => q.role === 'b'), isq = L.R.find((q) => q.isl);
           if (a) kk.la = r1(a.e.W - a.s0); if (b) kk.lb = r1(b.s1);
           if (isq) { kk.io = r1((isq.s0 + isq.s1) / 2); kk.il = r1(isq.L); }
-          const items = buildItems(ctx, L, kk);
+          const X = expand(ctx, L, kk);
+          kk.runs = runsRecord(L.R, X.mods);
+          delete kk.edited;
+          const items = buildItems(ctx, L, kk, X);
           const res = { ok: true, k: kk, items, L, shape };
           res.checks = trial(p, r, kk, items);
           if (res.checks.every((c) => c.ok)) return res;
@@ -845,6 +869,39 @@
     }
     if (fallback) { fallback.ok = false; fallback.err = 'Nepavyko išvengti visų pažeidimų – žr. patikras.'; return fallback; }
     return { ok: false, err: lastErr || 'Šioje patalpoje virtuvei nėra tinkamos sienos.' };
+  }
+  /** Išdėstymas pagal linijų sekas (pakeistas modulio plotis, perkeltas modulis, taisyklės pataisymas): ta pati siena, forma ir eilių ribos,
+      moduliai – iš k.runs[].seq (core/runs.js). Jei sekos netelpa į eiles (pasikeitė sienos) – {ok: false}. */
+  function planSeq(p, r, ctx, k0, runs) {
+    const fail = (err) => ({ ok: false, err });
+    const e = ctx.E.find((x) => x.i === k0.e);
+    if (!e || !runs || !runs.length) return fail('Virtuvės linijos nerastos – išdėstykite iš naujo.');
+    const kk = Object.assign({}, k0);
+    delete kk.useSeq; delete kk.auto; delete kk.old; delete kk.fixed;
+    const rr = buildRuns(ctx, e, kk.shape, kk.s0 != null ? kk : null, kk.side);
+    if (!rr) return fail('Virtuvės linijos nerastos – išdėstykite iš naujo.');
+    const R = rr.map((ru) => prep(ctx, ru));
+    if (R.some((q) => !q) || R.length !== runs.length) return fail('Virtuvės linijos pasikeitė – išdėstykite iš naujo.');
+    for (let i = 0; i < R.length; i++) {
+      if (R[i].role !== runs[i].role) return fail('Virtuvės linijos pasikeitė – išdėstykite iš naujo.');
+      const chk = N.Core.Runs.check(runs[i].seq, R[i].L, { isFiller: (x) => x.c === 'F' });
+      if (Math.abs(chk.diff) > 0.5) return fail(tt('Modulių suma {s} cm ≠ linijos ilgis {l} cm.', { s: chk.sum, l: r1(R[i].L) }));
+    }
+    const L = { R, mods: seqMods(R, runs) };
+    const X = expand(ctx, L, kk);
+    kk.runs = runsRecord(R, X.mods);
+    kk.edited = true;
+    const items = buildItems(ctx, L, kk, X);
+    const res = { ok: true, k: kk, items, L, shape: kk.shape };
+    res.checks = trial(p, r, kk, items);
+    return res;
+  }
+  /** Pritaiko naujas linijų sekas (išlaikant formą ir sienas). */
+  function rebuild(p, r, runs) {
+    const res = plan(p, r, { useSeq: true, runs });
+    if (!res.items) return res;
+    apply(p, r, res);
+    return res;
   }
   function islandFits(ctx, q) {
     const e = q.e;
@@ -1013,6 +1070,7 @@
     h += `<div class="row"><button class="btn sm${k.upper !== false ? ' on' : ''}" data-kmupper="1">Viršutinės spintelės: ${k.upper !== false ? 'yra' : 'nėra'}</button></div>`;
     const ch = checks(p, r);
     h += `<h3 style="margin-top:12px">Patikros</h3>${ch.map((c) => `<div class="kmck ${c.ok ? 'ok' : 'bad'}"><b>${c.ok ? '✓' : '✗'}</b><span>${esc(c.msg)}</span>${c.fix ? `<button class="btn sm" data-kmfix="${c.fix}">${esc(c.fixLabel || 'Pataisyti')}</button>` : ''}</div>`).join('')}`;
+    if (N.Interior && N.Interior.kitchenPanel) { try { h += N.Interior.kitchenPanel(app, r); } catch (e) { console.error('kitchen rules', e); } } // Modulis A: taisyklių ženkliukai ir „Pataisyti“
     h += `<details style="margin-top:8px"><summary>${tt('Moduliai ir kainos ({n})', { n: sm.rows.length })}</summary><table>${sm.rows.map((x) => `<tr><td>${esc(x.name)}${x.est ? ' <span class="mu" title="KAT kainos nėra – įvertinta">*</span>' : ''}</td><td class="n">${Math.round(x.w)} cm</td><td class="n">${eur(x.v)}</td></tr>`).join('')}</table>${sm.rows.some((x) => x.est) ? '<p class="mu">* KAT kainyne šio modulio nėra – kaina įvertinta pagal artimiausią.</p>' : ''}</details>`;
     h += `<p class="mu">Plane tempkite baltus taškus eilės galuose, mėlynas taškas perkelia virtuvę prie kitos sienos.</p>
       <div class="row"><button class="btn" data-kmgo="redo">Išdėstyti iš naujo</button><button class="btn" data-kmgo="auto">Parinkti formą automatiškai</button></div>
@@ -1037,7 +1095,7 @@
       if (o && o.kg) {
         const r = roomOfItem(this.p, o), c = defOf(o), dm = N.itemDims(o);
         if (r) return `<div><h2>Virtuvės modulis</h2><h3>${esc(N.itemName(o))}</h3><p class="mu">${Math.round(c.km === 'top' ? o.len || dm.w : dm.w)} cm${c.km === 'top' ? '' : ' × ' + Math.round(dm.d) + ' cm, aukštis ' + Math.round(dm.h) + ' cm'}. Modulis sugeneruotas virtuvės planuotojo: formą, fasadus ir stalviršį keiskite patalpos skydelyje, eilės ilgį – tempdami taškus plane.</p>
-          <div class="row"><button class="btn pri" data-kmroom="${esc(r.id)}">Virtuvės nustatymai</button></div></div>`;
+          ${N.Interior && N.Interior.modulePanel ? N.Interior.modulePanel(this, o, r) : ''}<div class="row"><button class="btn pri" data-kmroom="${esc(r.id)}">Virtuvės nustatymai</button></div></div>`;
       }
       return orig.call(this);
     });
@@ -1063,7 +1121,7 @@
       if (d.kmshape) return regen({ shape: d.kmshape });
       if (d.kmfront) { r.kitchen.front = d.kmfront; p.items.forEach((it) => { if (it.kg === r.id && it.km !== 'stool' && it.km !== 'hood') it.color = d.kmfront; }); return this.commit(); }
       if (d.kmtop) { r.kitchen.top = d.kmtop; const cat = topCat(d.kmtop); p.items.forEach((it) => { if (it.kg === r.id && it.km === 'top') { it.cat = cat; it.tmat = d.kmtop; } }); return this.commit(); }
-      if (d.kmupper) { r.kitchen.upper = r.kitchen.upper === false; return regen({}); }
+      if (d.kmupper) { r.kitchen.upper = r.kitchen.upper === false; return regen(r.kitchen.edited ? { useSeq: true } : {}); }
       if (d.kmdel) { remove(p, r); this.commit(); return this.toast(tt('Virtuvė pašalinta, ankstesni baldai atstatyti.')); }
       if (d.kmfix) {
         if (d.kmfix === 'pass') { if (fixPassage(p, r)) { this.commit(); return this.toast(tt('Baldai patraukti nuo virtuvės.')); } return regen({ auto: true }); }
@@ -1184,5 +1242,5 @@
     });
   }
 
-  N.Kitchen = { MODS, missing: MISSING, eligible, context, innerEdges, plan, apply, generate, remove, checks, fixPassage, symOf, topCat, SHAPES, FILL, BW, summary }; // summary – viena kaina (tests/viena-kaina.js)
+  N.Kitchen = { MODS, missing: MISSING, eligible, context, innerEdges, plan, apply, generate, remove, checks, fixPassage, symOf, topCat, SHAPES, FILL, FILL_PEN, BW, summary, rebuild, local, SP }; // summary – viena kaina (tests/viena-kaina.js)
 })();

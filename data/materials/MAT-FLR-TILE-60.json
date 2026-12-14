@@ -1,0 +1,48 @@
+{
+ "id": "MAT-FLR-TILE-60",
+ "name": "Akmens masės plytelės 60×60",
+ "legacyId": "fl-tile-light",
+ "slots": [
+  "floor",
+  "wall.in"
+ ],
+ "color": "#e8e5df",
+ "tint": true,
+ "pbr": {
+  "tex": "tile",
+  "set": "Tiles107",
+  "realSize": null,
+  "fit": "pattern",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "tiles",
+  "w": 600,
+  "h": 600,
+  "joint": 2
+ },
+ "hatch": "tile",
+ "build": {
+  "price": {
+   "code": "GRI-07",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 10,
+  "lambda": 1.3,
+  "density": 2300,
+  "fireClass": "A1fl",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG Tiles107",
+  "url": "https://ambientcg.com/view?id=Tiles107"
+ },
+ "sample": true
+}

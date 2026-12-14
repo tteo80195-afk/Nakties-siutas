@@ -1,0 +1,148 @@
+# V2-E8 ir Modulis B: aplinka ir sodas (agentas S4)
+
+Cedreo, HomeByMe ir Homestyler aplinką rodo kaip dekoraciją. Pas mus aplinka yra modelis: kiekvienas objektas turi:
+- geometriją;
+- išvestus kiekius su pagrindimu;
+- kainą iš kainų lentelės;
+- 3D vaizdą;
+- vietą sklypo sutvarkymo plane;
+- augimą per 0–20 metų ir vandens nubėgimą.
+
+Testai:
+- `node tests/e8-aplinka.js` – **OK 12/12**;
+- `node tests/b-sodas.js` – **OK 13/13**;
+- `tests/e2e-sklypas.js` – be klaidų.
+
+Ekrano nuotraukos: `e8-aplinka.png` (laisvi objektai plane ir 3D), `b-sodas.png` (skydelis „Sklypo sodas ir vanduo“, 20 metų, vandens sluoksnis).
+
+## Duomenų modelis (`app/js/core/site.js`, `N.Core.site`)
+
+- **Objektas.** `p.site.objects[i] = { id, kind, geom: { t: point | line | polygon, pts (absoliutūs cm), closed? }, cfg, ref? }`.
+- **11 rūšių:** plant, hedge, lawn, bed, paving, deck, fence, wall, pool, light, furniture.
+- **Susieti v1 objektai.** Turi `ref`: `fence`, `room:<id>`, `item:<id>` arba `lawn-rest`. Jų geometrija kaskart imama iš v1 šaltinio, todėl v1 UI, 3D ir planas veikia kaip anksčiau. `p.site.objects` saugo id ir autoriaus `cfg` (pagrindo tipą, stulpų žingsnį ir pan.).
+- **Migracija.** `N.Core.site.migrate(p)` kviečiama iš `core/migrate.js` per 2 eilučių kablį. Ji idempotentiška, v1 laukai nekeičiami. Testas: kompaktiskas-110 – 19 susietų objektų, antra migracija nieko nekeičia, sąmata ta pati.
+- **Kiekiai.** `N.Core.site.derive(p)` grąžina `{ objs: [{ q: kiekiai, lines: [{ code, qty, unit, basis, el }] }], lines }`.
+  - `estimate.js` skyrius „Aplinka“ dabar yra viena eilutė, kuri prideda `derive().lines`.
+  - Lauko daiktai baldų šakoje nebeskaičiuojami.
+  - Daikto kaina imama iš `N.Core.itemLines` (viena kaina su katalogo kortele).
+
+| Rūšis | Išvesti kiekiai | Eilutės (kodas) |
+|---|---|---|
+| fence | ilgis, tvora = ilgis − vartai, stulpai = Σ atkarpų (⌈l ÷ žingsnis⌉ + 1), vartai, varteliai | TVR-01 / TVR-03 (m²) / AUG-03 / APL-01 × 1,6; vartai TVR-04 + TVR-05 + TVR-06; varteliai TVR-07 |
+| paving | danga m², skalda, smėlis, iškasa m³ (pėsčiųjų 6 + 5 + 20 cm, automobilių 8 + 5 + 30, birios 5 + 0 + 15), bortai = perimetras | DNG-01 / 03 / 04, pagrindas DNG-02, iškasa PAM-04, bortai DNG-05; skalda ir smėlis – „kaina įskaičiuota“ |
+| deck | m², sijos m (žingsnis 40 cm), poliai (tinklelis 150 cm) | TER-01 / 02 / 03, poliai TER-04; sijos – „kaina įskaičiuota“ |
+| lawn | veja = poligono plotas − objektų plotai; augalinis gruntas = plotas × storis | AUG-05 / AUG-06, PAR-06 |
+| bed | m², augalai = ⌈m² × tankis⌉, bortelis = perimetras | APL-GLN-01, APL-AUG-01 (est), DNG-05, DNG-06 |
+| plant | vnt, sodinimo duobė m³, mulčias m², rūšis, sodinimo ir brandos aukštis | AUG-01 / 02 / 04 arba APL-07; APL-MUL-01 (est); duobė – „kaina įskaičiuota“ |
+| hedge | m, augalai = ⌈m × 2⌉ | AUG-03 |
+| wall | m, m², pamatas m | PAM-08, APL-SNT-02 (est) |
+| pool | iškasa m³, vonia m², kraštas m, įranga | BAS-01, PAM-04; komponentai – „kaina įskaičiuota“ |
+| light | vnt, W, kabelis = atstumas iki namo | LAP-01, ELE-41 |
+| furniture | vnt | katalogo kodas (LBA-02, TER-06, TER-07, KIT-01, BAS-02 ir kt.) |
+
+Priėmimo atvejai (tests/e8-aplinka.js):
+- **30 m tvora** su 2,5 m žingsniu ir 4 m vartais per vidurį: **14 stulpų** (2 × (⌈13 ÷ 2,5⌉ + 1)), 26 m tvoros. Eilutės: TVR-01 26 m, TVR-04, TVR-05 ir TVR-06 po 1.
+- **20 m² takas:**
+  - skalda 4,0 m³ (× 0,20);
+  - smėlis 1,0 m³ (× 0,05);
+  - iškasa 6,2 m³ (× 0,31);
+  - bortai 18 m.
+- **Veja** (tests/b-sodas.js): 80 m² − gėlynas 6 − danga 0,5 (viduje tik pusė) − suoliukas 0,8 = **72,7 m²**. Sąmatoje AUG-05 72,7 m².
+- **Sąmata = kiekiai.** Visos 38 aplinkos eilučių kodų sumos sutampa su `derive()`. Kitų aplinkos eilučių sąmatoje nėra.
+
+## Kainos: lentelės lapas „Aplinka“ (rev 65, 38 eilutės)
+
+- **Importas.** `node tools/prices-gen.js <eksportas> --tab=Aplinka` sukuria `app/js/prices-site.js` su eilutėmis, šaltiniu, data ir rev 65.
+- **Sujungimas.** `app/js/site-prices.js` sujungia jas į `N.PRICES` su `src: 'sheet'`.
+- **Valandos.** Lape valandų nėra, todėl jos skaičiuojamos taip: darbas € ÷ 30 €/h (prielaida).
+- **Lauko daiktai, zonų dangos ir tvoros gauna lapo kodus:**
+  - medis → AUG-01, pušis → AUG-02, krūmas ir alyva → AUG-04, gyvatvorė → AUG-03;
+  - lauko šviestuvas → LAP-01;
+  - pavėsinė → TER-06, pergolė → TER-07, riedulys → KIT-01, tvenkinys → BAS-02;
+  - lauko baldų komplektas → LBA-02;
+  - trinkelės → DNG-01, granitas → DNG-03, žvyras ir žievė → DNG-04;
+  - terasos → TER-01 / 02 / 03, veja → AUG-05, baseinas → BAS-01;
+  - tvoros: segmentinė → TVR-01, lamelių → TVR-03, gyvatvorė → AUG-03.
+- **Katalogo kortelė** rodo „Kainų lentelė AUG-01, lapas Aplinka (rev 65) · 2026-12-14“. Kortelė = sąmata (testas: medis 80 € = 80 €).
+- **Kas lieka „Katalogo“ lape (rev 42):** iškasa PAM-04, augalinis gruntas PAR-06, atraminė sienutė PAM-08, kabelis ELE-41, medinė tvora APL-01 × 1,6, tuja ir eglė APL-07.
+- **„est“ – tik 4 lapo neturimi kodai:** APL-MUL-01 mulčias, APL-GLN-01 gėlynas, APL-AUG-01 gėlyno augalai, APL-SNT-02 sienutės pamatas. Jie rodomi su GRK-06 neapibrėžtumu.
+
+**Sąmatos pokytis (golden, tik etapas „Aplinka“).** Įrašytas `docs/golden-changes.md`, po eilutę šablonui. Pavyzdžiai:
+
+| Šablonas | Buvo | Tapo |
+|---|---|---|
+| kompaktiskas-110 | 13 611 € | 9 818 € |
+| seimos-100 | 18 606 € | 13 777 € |
+| vila-220 | 49 771 € | 41 291 € |
+| miesto-3 | 5 780 € | 5 770 € |
+
+Daugiausia pokytį lėmė lapo kainos:
+- tvora 20,5 vietoj 50 €/m;
+- vartai 2 090 vietoj 3 000 €;
+- terasa 67 vietoj 95 €/m²;
+- trinkelės su pagrindu 52 vietoj 65 €/m² (tačiau pridėti bortai ir iškasa).
+
+## Modulis B: augimas, laikas, šešėliai
+
+- **Augalų biblioteka:** 10 rūšių (`N.Core.site.PLANTS`), kiekviena su sodinimo aukščiu, brandos aukščiu, metais iki 95 % brandos ir lajos santykiu.
+- **Augimo formulė:** h(t) = H / (1 + (H/h0 − 1)·e^(−r t)), r = ln((H/h0 − 1)/(1/0,95 − 1)) / Y. Lajos plotis auga proporcingai aukščiui.
+- **Patikra:** 10 rūšių – h(0) = h0, h(Y) ≥ 0,95 H, monotoniška. Po 20 metų, pavyzdžiui, liepa 12,1 m, beržas 15,8 m, tuja 3,9 m.
+- **Laikas ir sezonas.** Projekte – `p.site.time = { year: null | 0…20, season }`.
+  - `null` – „kaip nubraižyta“: v1 medžio dydis laikomas brandžiu, todėl esami šablonai atrodo kaip anksčiau.
+  - Slankiklis: Sodinimas / 3 / 5 / 10 / 20 m.
+  - Sezonas: žiemą lapuočiai be lapų, rudenį – oranžiniai.
+- **3D** (`parts3d/i-site.js`). Laisvi augalai piešiami InstancedMesh pagal rūšį. Slankiklis keičia tik matricas: 200 augalų – 33 InstancedMesh, perpiešimas – mediana 0,3 ms (riba 100 ms). v1 medžiai keičiami masteliu. Kiti laisvi objektai turi savo generatorius:
+  - poligonai išspaudžiami virš reljefo;
+  - tvora – su stulpais ir vartų anga;
+  - gyvatvorė ir sienutė – dėžės;
+  - baseinas – vanduo ir kraštas;
+  - šviestuvai ir baldai – `N.item3D`.
+- **Šešėliai ir saulės valandos.** `siteplan.js` medžių šešėliai imami pagal rodomus metus, laisvi augalai irgi meta šešėlį. Saulės valandų žemėlapio talpyklos raktas apima metus. Testas – taškas po medžiu 3 × 3 liepų grupėje, birželio 21 d.: 0 m. – 13,3 h, 20 m. – 4,3 h (32 %).
+  - **Pastaba:** vienas medis Lietuvos platumoje taškui po laja atima tik ~30 % valandų (19 m. ryto ir vakaro saulė ateina po laja). Todėl kriterijus „≤ 50 %“ tikrinamas medžių grupėje.
+
+## Modulis B: vanduo (`N.Core.site.water(p, opt)`)
+
+- **Skaičiavimas:**
+  - tinklelis 50 cm, aukščiai iš `N.Terrain.ground`; sintetiniams reljefams – `opt.h`;
+  - kryptis D8;
+  - balos – lokalių minimumų sritys, neliečiančios sklypo krašto;
+  - „srautas į pamatą“ – 1 m juostos langeliai, kurių srautas artėja prie sienos;
+  - Q = C · i · A, kur C: stogas 0,9, trinkelės 0,8, terasa 0,7, žvyras 0,5, gėlynas 0,2, veja 0,15, baseinas 1,0, o i = 130 l/(s·ha) (prielaida).
+- **Lietvamzdžiai** imami iš `N.Core.facade.downpipes(p)` (Modulis C). Kol jo nėra, naudojami namo kampai (prielaida). Testas su pakaitalu: 2 lietvamzdžiai, po pusę stogo Q.
+- **Sintetiniai testai:**
+  - 2 % plokštuma – 0 balų, 527 rodyklės, visos žemyn;
+  - dubė – 1 bala centre (nuokrypis 0 cm);
+  - nuolydis į namą – „srautas į pamatą“ (90 iš 159 juostos langelių);
+  - nuolydis nuo namo – 0 radinių;
+  - Q ±1 % – 5 baseinai su skirtingu C.
+- **Skydelis** „Išorė ir aplinka → Sklypas → Sklypo sodas ir vanduo“:
+  - metai ir sezonas;
+  - kiekių suvestinė;
+  - „Rodyti vandens nubėgimą ir balas“ (rodyklės, balos, lietvamzdžiai plane);
+  - radiniai su siūlomais pataisymais ir mygtuku „Pataisyti: lietaus talpa“, kuris prideda talpą (APL-50 sąmatoje);
+  - baseinų lentelė A, C, Q.
+
+## Sklypo sutvarkymo planas (PP-SP-04)
+
+- `pdf-pp.js` `landOut` piešia **visus** `site.objects`:
+  - zonas;
+  - laisvus poligonus;
+  - tvorą – tik ruožus be vartų, su stulpų taškais;
+  - gyvatvores ir sienutes;
+  - augalus su laja pagal rodomus metus ir numeriais Ž1…;
+  - šviestuvus ir lauko baldus.
+- Pastabose – augalų sąrašas su sodinimo ir brandos aukščiu ir kiekių eilutė „Kiekiai (tie patys kaip sąmatoje)“.
+- Testas: nupiešti 30 iš 30 objektų; stulpų suma plane = išvestų stulpų sumai.
+
+## Ko nėra / atviri klausimai
+
+- Laisvų objektų braižymo įrankių UI nėra. Laisvi objektai kuriami per `N.Core.site.add` (API, testai). Vartotojas toliau braižo v1 zonas ir deda katalogo augalus; jie migruojami į tą patį modelį.
+- Sezonas keičia tik laisvų augalų spalvą. v1 medžių 3D modelių lapų spalvos nekeičiamos.
+- Dangų projektiniai nuolydžiai į vandens tinklelį neįrašomi. Naudojamas reljefo modelis (zonų lyginimas `room.grade`).
+- Taisyklė „danga prie namo ≥ 2 %“ atskiru radiniu dar neišvesta. Ją dengia „srautas į pamatą“.
+- „Katalogo“ lapas pakartotinai neimportuotas (lieka rev 42). Dokumentų įrankiu nepavyko perskaityti jo langelių – importuotas tik lapas „Aplinka“ (rev 65). Moduliai-doc mini „kainos iš rev 42“, bet savininko nurodymu naudojamas lapas „Aplinka“.
+- Sprendimai savininkui (prielaidos):
+  - valandos = darbas ÷ 30 €/h;
+  - komponentų kiekiai su 0 € („kaina įskaičiuota“);
+  - automobilių pagrindo kaina = DNG-02 (storesnis pagrindas – tik kiekiais);
+  - lauko baldų komplektas = IKEA NÄMMARÖ (LBA-02).

@@ -1,0 +1,45 @@
+{
+ "id": "MAT-WOOL-035",
+ "name": "Akmens vata, λ 0,035",
+ "legacyId": null,
+ "layerKey": "wool",
+ "slots": [
+  "layer"
+ ],
+ "color": "#d9c27a",
+ "tint": false,
+ "pbr": {
+  "tex": "none",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "hatch"
+ },
+ "pattern": null,
+ "hatch": "insulation",
+ "visual": false,
+ "build": {
+  "price": {
+   "code": "SIL-02",
+   "mult": 1,
+   "perThicknessMM": 50
+  },
+  "unit": "m²",
+  "complex": false,
+  "insulation": true,
+  "lambda": 0.035,
+  "lambdaSource": "N.INSUL_TYPES (estimate.js)",
+  "density": 110,
+  "fireClass": "A1",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "own",
+  "name": "Nevizualinė sluoksnio medžiaga (tik pjūvio užpildas)"
+ },
+ "sample": true
+}

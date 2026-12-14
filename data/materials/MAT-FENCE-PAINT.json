@@ -1,0 +1,34 @@
+{
+ "id": "MAT-FENCE-PAINT",
+ "name": "Dažyta tvora (spalva pagal paletę)",
+ "legacyId": null,
+ "slots": [
+  "fence"
+ ],
+ "color": "#3b3f45",
+ "tint": true,
+ "pbr": {
+  "tex": "plaster",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "none",
+ "build": {
+  "price": null,
+  "pricedBy": "product",
+  "unit": "m²",
+  "complex": false
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – plaster"
+ },
+ "sample": false
+}

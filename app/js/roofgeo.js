@@ -832,7 +832,7 @@
         if (r.legacy) continue;
         const rfC = h.roofFill(r.pitched ? (N.MAT[r.cover] && !N.MAT[r.cover].flat ? r.cover : 'roof-concrete-graphite') : r.finish === 'green' ? 'roof-green' : 'roof-bitumen');
         (r.faces || []).forEach((f) => h.slab(f.pts, f.thick, rfC));
-        (r.walls || []).forEach((w) => h.gab(w.pts));
+        (r.walls || []).forEach((w) => h.gab(w.pts, r.level)); // Modulis C: frontono zona pagal stogo aukštą
         (r.slabs || []).forEach((s) => h.slabs.push({ pts: s.pts.map((q) => [q[0], q[1], s.z]), thick: s.thick, kind: 'flat', cover: rfC.f }));
         (r.parapets || []).forEach((s) => {
           const sh = s.t / 2;

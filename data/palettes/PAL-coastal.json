@@ -1,0 +1,106 @@
+{
+ "id": "PAL-coastal",
+ "kind": "style",
+ "style": "coastal",
+ "name": "Pajūrio",
+ "note": "Balintas ąžuolas, jūros ir smėlio tonai, mėlynos medinės sienos ir raudonas čerpių stogas.",
+ "generated": true,
+ "source": "app/js/styles.js N.STYLES.coastal",
+ "exterior": {
+  "facade.main": {
+   "mat": "MAT-N-FAC-WOOD-BLUE"
+  },
+  "facade.accent": null,
+  "plinth": {
+   "mat": "MAT-PLINTH-GRAPHITE",
+   "color": "#8d8a84"
+  },
+  "roof.cover": {
+   "mat": "MAT-ROOF-CERAMIC"
+  },
+  "roof.cover.flat": {
+   "mat": "MAT-N-ROOF-PVC-WHITE"
+  },
+  "frame.out": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#ffffff"
+  },
+  "paving": {
+   "mat": "MAT-PAV-BLOCK"
+  },
+  "fence": {
+   "mat": "MAT-FENCE-PAINT",
+   "color": "#1f3a5f"
+  }
+ },
+ "interior": {
+  "floor.day": {
+   "mat": "MAT-N-FL-OAK-WHITE"
+  },
+  "floor.night": {
+   "mat": "MAT-N-KAT-GRD-016"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-FL-T-WHITE-60"
+  },
+  "floor.hall": {
+   "mat": "MAT-N-FL-T-LGREY-60"
+  },
+  "floor.tech": {
+   "mat": "MAT-N-FL-CONCRETE"
+  },
+  "wall.in": {
+   "mat": "MAT-N-PAINT-KREIDA"
+  },
+  "wall.in.bed": {
+   "mat": "MAT-N-PAINT-JURA"
+  },
+  "wall.in.kids": {
+   "mat": "MAT-N-PAINT-LEDAS"
+  },
+  "wall.in.office": {
+   "mat": "MAT-N-PAINT-ZYDRA"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-PAINT-PETROLIS"
+  },
+  "ceiling": {
+   "mat": "MAT-CEIL-GK"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-TILE-ZELLIGE-WHITE"
+  },
+  "front": {
+   "mat": "MAT-FIN-LAMINATE",
+   "color": "#c7d6dc"
+  },
+  "top": {
+   "mat": "MAT-N-WT-QUARTZ-WHITE"
+  },
+  "fabric": {
+   "mat": "MAT-FABRIC-WOVEN",
+   "color": "#e9e6df"
+  },
+  "carcass": {
+   "mat": "MAT-FIN-OAK-VENEER",
+   "color": "#e4d6c2"
+  },
+  "frame.in": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#ffffff"
+  }
+ },
+ "products": {
+  "intDoor": "int-groove",
+  "door": "#f5f5f2",
+  "extDoor": "ext-glass",
+  "extDoorColor": "#1f3a5f"
+ },
+ "swatch": [
+  "#e4d6c2",
+  "#f2efe6",
+  "#c7d6dc",
+  "#2f5961",
+  "#3a5f8a"
+ ]
+}

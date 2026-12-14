@@ -21,6 +21,7 @@
     'PAM-07': E(55, 30, 1.2, 'm²', 'Rūsio grindų plokštė'),
     // Šlaitiniam sklypui: atraminės sienutės ties namo aikštele (plotas = ilgis × aukštis)
     'PAM-08': E(75, 55, 1.6, 'm²', 'Atraminė gelžbetonio sienutė'),
+    'PAM-09': E(14, 10, 0.3, 'm', 'Pamato atrama klinkerio apdailai'), // Modulis C (MC), įvertinimas
     'SIE-01': E(48, 30, 1.1, 'm²', 'Išorinės sienos – keraminiai blokeliai'),
     'SIE-02': E(42, 26, 0.9, 'm²', 'Išorinės sienos – akytasis betonas'),
     'SIE-03': E(30, 28, 1.0, 'm²', 'Išorinės sienos – silikatas'),
@@ -69,6 +70,8 @@
     'STD-20': E(18, 14, 0.5, 'm', 'Slėnio latakas'),
     'STD-21': E(14, 9, 0.3, 'm', 'Kraigo ir briaunų čerpės su vėdinama juosta'),
     'STD-22': E(11, 8, 0.25, 'm', 'Vėjalentės ir kraštų skarda'),
+    // Modulis C (MC): įvertinimas, kol kainų pokalbis neužpildė (docs/reports/modulis-c.md)
+    'STD-23': E(25, 20, 0.5, 'vnt', 'Lietvamzdžio išvadas (alkūnė, trapas su smėlio gaudykle, prijungimas)'),
     // CED-11 stogo konstrukcija (įvertinimas – patikrinti)
     'STK-01': E(420, 220, 9, 'm³', 'Stogo mediena C24 (gegnės, briaunos, slėniai)'),
     'STK-02': E(0.65, 0.45, 0.015, 'm', 'Lotos 25×50'),

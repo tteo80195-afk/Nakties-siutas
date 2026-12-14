@@ -1,0 +1,41 @@
+{
+ "id": "MAT-FLR-CARPET",
+ "name": "Kiliminė danga",
+ "legacyId": "fl-carpet-grey",
+ "slots": [
+  "floor"
+ ],
+ "color": "#8f8c88",
+ "tint": true,
+ "pbr": {
+  "tex": "carpet",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "fabric",
+ "build": {
+  "price": {
+   "code": "GRI-18",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 8,
+  "lambda": 0.06,
+  "density": 200,
+  "fireClass": "Dfl-s1",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – carpet"
+ },
+ "sample": true
+}

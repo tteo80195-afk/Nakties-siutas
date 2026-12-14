@@ -1,0 +1,47 @@
+{
+ "id": "MAT-FIBRE-GREY",
+ "name": "Fibrocementinės plokštės",
+ "legacyId": "fac-fc-grey",
+ "slots": [
+  "facade"
+ ],
+ "color": "#9a9b9b",
+ "tint": true,
+ "pbr": {
+  "tex": "panel",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "panels",
+  "w": 1200,
+  "h": 2500,
+  "joint": 8
+ },
+ "hatch": "concrete",
+ "build": {
+  "price": {
+   "code": "FAS-04",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 8,
+  "lambda": 0.6,
+  "density": 1600,
+  "fireClass": "A2-s1,d0",
+  "ventilated": true,
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – panel"
+ },
+ "sample": true
+}

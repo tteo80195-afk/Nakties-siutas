@@ -51,8 +51,10 @@ const HELP = `
     const p1 = two('PER-01'), p2 = two('PER-02');
     const dm = N.itemDims(p1.items[0]);
     const e1 = N.estimate(p1), e2 = N.estimate(p2), e3 = N.estimate(bas);
-    const l1 = e1.lines.find((l) => l.id === 'PER-01'), l3 = e3.lines.find((l) => /Perdanga virš rūsio/.test(l.name));
-    return { hole: (dm.w * dm.d) / 1e4, per1: qty(e1, 'PER-01'), per2: qty(e2, 'PER-02'), bas: l3 ? l3.qty : null, f1: l1 && l1.b && l1.b.f, f3: l3 && l3.b && l3.b.f };
+    // tik tarpaukštinė perdanga (sub 'slab:1'); V2-E5 viršutinio aukšto lubų perdanga (sub 'shell:1') – atskira eilutė be laiptų angos
+    const mid = (e, id) => e.lines.filter((l) => l.id === id && l.sub === 'slab:1').reduce((s, l) => s + l.qty, 0);
+    const l1 = e1.lines.find((l) => l.id === 'PER-01' && l.sub === 'slab:1'), l3 = e3.lines.find((l) => /Perdanga virš rūsio/.test(l.name));
+    return { hole: (dm.w * dm.d) / 1e4, per1: mid(e1, 'PER-01'), per2: mid(e2, 'PER-02'), bas: l3 ? l3.qty : null, f1: l1 && l1.b && l1.b.f, f3: l3 && l3.b && l3.b.f };
   }, HELP);
   chk(near(t48.hole, 3.6), 'T48: laiptų anga 1,00 × 3,60 m = 3,6 m²', t48.hole);
   chk(near(t48.per1, 96.4), 'T48: PER-01 po 2 aukštu = 100 − 3,6 = 96,4 m²', t48.per1);

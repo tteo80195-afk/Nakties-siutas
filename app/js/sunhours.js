@@ -26,7 +26,7 @@
   }
   /** {cols, rows, cell, x0, y0, hours: Float32Array (NaN – už sklypo arba po namu), dayHours, steps} */
   function compute(p, doy, opt = {}) {
-    const key = doy + '|' + ((p.site || {}).north || 0) + '|' + (opt.cell || 0);
+    const key = doy + '|' + ((p.site || {}).north || 0) + '|' + (opt.cell || 0) + '|' + (N.Core && N.Core.site ? N.Core.site.yearOf(p) : ''); // V2-E8: medžių šešėliai pagal metus
     const c0 = cache.get(p);
     if (c0 && c0.rev === p._rev && c0.key === key) return c0.res;
     const poly = N.sitePolygon(p);

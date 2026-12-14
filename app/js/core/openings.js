@@ -32,7 +32,8 @@
       out.push({ stage: 'openings', id: 'LAN-06', qty: a2, f: aF });
       if (o.sill > 0) {
         const sF = `palangės ilgis = lango plotis ${nf(o.w / 100)} m`;
-        out.push({ stage: 'interior', id: 'LAN-07', qty: o.w / 100, f: sF }, { stage: 'facade', id: 'LAN-08', qty: o.w / 100, f: sF });
+        const xF = `išorinė palangė = angos plotis ${nf(o.w / 100)} m + 2 × 5 cm = ${nf((o.w + 10) / 100)} m (R-WIN-SILL, Modulis C)`;
+        out.push({ stage: 'interior', id: 'LAN-07', qty: o.w / 100, f: sF }, { stage: 'facade', id: 'LAN-08', qty: (o.w + 10) / 100, f: xF });
       }
       return out;
     }

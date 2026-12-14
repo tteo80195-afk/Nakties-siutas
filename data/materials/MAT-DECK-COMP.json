@@ -1,0 +1,49 @@
+{
+ "id": "MAT-DECK-COMP",
+ "name": "Terasos lentos",
+ "legacyId": "out-deck",
+ "slots": [
+  "deck"
+ ],
+ "color": "#a77a50",
+ "tint": true,
+ "pbr": {
+  "tex": "deck",
+  "set": "WoodSiding008",
+  "realSize": [
+   1200,
+   1200
+  ],
+  "fit": "pattern",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "boards",
+  "w": 140,
+  "h": 4000,
+  "joint": 5
+ },
+ "hatch": "wood",
+ "build": {
+  "price": {
+   "code": "TER-01",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 25,
+  "density": 1300,
+  "fireClass": "Dfl-s1",
+  "note": "Kodas – kainų lentelės lapas „Aplinka“ (V2-E8, app/js/site-prices.js), kaip N.MAT out-deck; dokumento lentelėje – APL-06 (lapas „Katalogas“, rev 42). prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG WoodSiding008",
+  "url": "https://ambientcg.com/view?id=WoodSiding008"
+ },
+ "sample": true
+}

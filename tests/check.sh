@@ -3,6 +3,8 @@
 R="${R:-$(cd "$(dirname "$0")/.." && pwd)}"
 OUT="${OUT:-${TMPDIR:-/tmp}/namas-test-out}"
 mkdir -p "$OUT"
+# poaplankiai, kuriuos naudoja eilutės su OUT=$OUT/...
+for d in $(grep -o 'OUT=\$OUT/[A-Za-z0-9_/]*' "$0" | sed 's/OUT=\$OUT\///' | sort -u); do mkdir -p "$OUT/$d"; done
 # Sintaksė + programos paleidimas be klaidų
 cd $R/app/js || exit 1
 bad=0
@@ -40,7 +42,7 @@ echo "--- T26: pamatai tik po laikančiomis sienomis (agentas A)"; timeout 300 n
 echo "--- T27: fotorealistinio vaizdo eiga n/48 ir kadras kaip 3D lange (agentas C1)"; timeout 900 node $R/tests/t27-foto-eiga.js 2>&1 | grep "^T27" | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- REN-01/02: spalvos ΔE2000, tonų režimai be perrenderinimo (agentas C1b)"; timeout 600 node $R/tests/ren-spalvos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- REN-03: 6 HDRI (RGBE PNG), saulė pagal šiaurę ir laiką (agentas C1b)"; timeout 600 node $R/tests/ren-hdri.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
-echo "--- REN-04: tikras tekstūrų mastelis 60×120 (agentas C1b)"; timeout 400 node $R/tests/ren-mastelis.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- REN-04: tikras tekstūrų mastelis 60×120; E7 plytelė 60×60 ± 1 cm, lenta 180 ± 3 mm (agentai C1b, MM)"; timeout 400 node $R/tests/ren-mastelis.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- T24: stogo nuolydis keičiant tipą, dangos minimumas (agentas D)"; timeout 900 node $R/tests/stogo-nuolydis.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- T29: baldų kainos = kainų lentelė (agentas D)"; timeout 300 node $R/tests/baldu-kainos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- šablonų laiptai: aikštelės, durys, angos (agentas D2)"; timeout 400 node $R/tests/sablonu-laiptai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
@@ -48,6 +50,8 @@ echo "--- šablonų baldai 29/29 (agentas D2)"; SHOT=$OUT/agD2/sb.png timeout 40
 echo "--- interjero stiliaus paketai STY-01…06 (agentas D2)"; SHOT=$OUT/agD2/sty.png timeout 500 node $R/tests/stiliaus-paketai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- katalogo variantai: dydžiai, KAT rev 9, paieška, 3D (agentas D)"; OUT=$OUT/scn timeout 400 node $R/tests/katalogas-variantai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- T37 katalogas: tikros prekės, variantai, parametriniai; šaltinis ir data kortelėje (agentas S4)"; OUT=$OUT/t37 timeout 300 node $R/tests/t37-katalogas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- V2-E8 aplinka: objektai, kiekiai, kainos iš lapo „Aplinka“, PP planas (agentas S4)"; OUT=$OUT/e8 timeout 300 node $R/tests/e8-aplinka.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Modulis B sodas: augimas, slankiklis, šešėliai, vanduo, Q, veja (agentas S4)"; OUT=$OUT/msb timeout 400 node $R/tests/b-sodas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- PDF peržiūra programoje + kliento QR (agentas A)"; timeout 600 node $R/tests/pdf-perziura.js 2>&1 | tail -1
 echo "--- laiptų pjūvis, fasadų angų grandinės, mazgas M-6 (agentas A)"; timeout 600 node $R/tests/pjuviai-fasadai-mazgai.js 2>&1 | tail -1
 echo "--- pirmo šablono greitis (agentas F)"; timeout 500 node $R/tests/greitis-sablonas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
@@ -69,11 +73,18 @@ echo "--- E1 invariantas: trūkstama kaina neišmeta elemento (29 šablonai + ne
 echo "--- S5 vienas šaltinis: angų kaina ir Uw, pakuotės, stogo mediena, ŠPP grindinis (agentas S5)"; timeout 400 node $R/tests/s5-vienas-saltinis.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- S5 laikančios vidinės sienos pagal tipą, poliai: sąmata = pamatų planas = 3D (agentas S5)"; timeout 400 node $R/tests/s5-poliai-laikancios.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- TIKSLUMAS sąmata: T47 sąramos, T48 perdanga be laiptų angos, T50 tvoros, T52 naudingasis 0 m², T54 ŠPP vamzdis, T71 tinkavimas (agentas S6)"; timeout 300 node $R/tests/tikslumas-samata.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- V2-E4 kiekių ištrauka: Σ įkainotų takeoff eilučių = sąmata, 29 šablonai (agentas S5)"; timeout 600 node $R/tests/v2-takeoff.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- T34 perdangos tarpatramis: įspėjimas, pasiūlymai (siena, sija, kolona), šablonai, generatorius (agentas S1)"; OUT=$OUT/s1/t34 timeout 900 node $R/tests/t34-tarpatramis.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- V2-E5 perdangos: D.slabs ir sąmata, sijos ir kolonos 3D ir žiniaraštyje, generatorius be str-offset (agentas S1)"; timeout 900 node $R/tests/v2-perdangos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- T32 statybinis plotas vienas visur, kiekių pagrindai, patalpų plotai (agentas S3)"; timeout 900 node $R/tests/t32-plotai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- V2-E2 vienas plotas: core/areas.js vieneto testas, 29 šablonai (agentas S3)"; timeout 300 node $R/tests/e2-plotai-vienetas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- T38 baldų eilutė ir normų suvestinė, T40 pertvara už namo, T39 generatorius be tuščio projekto (agentas S3)"; mkdir -p $OUT/s3; OUT=$OUT/s3 timeout 600 node $R/tests/t38-40.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- V2-E3 schema 2: migracija 29/29, stabilūs sienų raktai, wallProps, kiekiai A/B, senas v1 projektas (agentas E3)"; OUT=$OUT/e3 timeout 600 node $R/tests/v2-schema.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- N1 normų būsenos: atitinka / neatitinka / nepatikrinta, evakuacinis langas, tuščios aibės, 29 šablonai, suvestinė = eilutės (agentas N1)"; timeout 600 node $R/tests/normu-busenos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- V2 išvesties objektas D: N.Core.derive, 29 šablonai, UI skaito D (agentas S3)"; timeout 900 node $R/tests/v2-derive.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- V2 branduolys be naršyklės: npm run test:core (agentas S3)"; timeout 60 node $R/tests/core.node.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- V2-E7 medžiagos be naršyklės: schema, 35+ pavyzdžiai, N.MAT aprėptis, €/m² = PriceBook, licencijos, R-MAT-COMPLEX-INSUL, paletės (agentas MM)"; timeout 120 node $R/tests/materials.node.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- V2-E7 medžiagos programoje: N.MAT aprėptis, kainos, 3D rinkinys iš įrašo, 15 stilių per paletes (agentas MM)"; timeout 400 node $R/tests/materials.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- auksiniai vaizdai (V2-E0)"; timeout 900 node "$R/tests/golden.js" --check 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 # V2: auksiniai vaizdai negali keistis be įrašo docs/golden-changes.md
 if [ -n "$(cd "$R" && git diff --name-only HEAD -- tests/golden 2>/dev/null)" ] && [ -z "$(cd "$R" && git diff --name-only HEAD -- docs/golden-changes.md 2>/dev/null)" ]; then echo "KRITO: tests/golden pakeisti be įrašo docs/golden-changes.md"; bad=1; fi

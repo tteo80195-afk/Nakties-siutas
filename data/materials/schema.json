@@ -1,0 +1,399 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "namas/data/materials/schema.json",
+ "title": "Medžiaga (ARCHITEKTURA-v2 d dalis, E7)",
+ "description": "Vienas įrašas = vaizdas (PBR rinkinys, tikras mastelis, raštas, atspalvis) + statyba (kainų lentelės kodas ir daugiklis, λ, tankis, degumo klasė). Kaina už m² nerašoma: ji skaičiuojama iš kainyno (m + d) × mult (N.Core.PriceBook). Failas data/materials/<id>.json – vienas įrašas; data/materials/legacy/*.json – rinkinys {\"generated\": true, \"materials\": [...]} (node tools/materials-gen.js).",
+ "type": "object",
+ "required": [
+  "id",
+  "name",
+  "legacyId",
+  "slots",
+  "color",
+  "tint",
+  "pbr",
+  "pattern",
+  "build",
+  "source"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^MAT-[A-Za-z0-9-]+$"
+  },
+  "name": {
+   "type": "string",
+   "minLength": 2
+  },
+  "short": {
+   "type": "string"
+  },
+  "code": {
+   "description": "Spalvos kodas (RAL, NCS)",
+   "type": "string"
+  },
+  "legacyId": {
+   "description": "N.MAT id (catalog.js, catalog-plus.js, kat-import.js), kurį šis įrašas atitinka; kiekvienas N.MAT id turi lygiai vieną atitikmenį",
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "layerKey": {
+   "description": "Sluoksnių rinkinio (data/assemblies) mat raktas / N.INSUL_TYPES raktas nevizualinėms medžiagoms",
+   "type": "string"
+  },
+  "group": {
+   "description": "N.MAT grupė (floor, wall, ceil, tile, facade, roof, out, worktop)",
+   "type": "string"
+  },
+  "slots": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/$defs/slot"
+   }
+  },
+  "color": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "tint": {
+   "description": "true – viena skenuota tekstūra daugeliui spalvų: santykinė tekstūra × color (a-scan.js scanTinted)",
+   "type": "boolean"
+  },
+  "pbr": {
+   "type": "object",
+   "required": [
+    "tex",
+    "set",
+    "realSize",
+    "fit",
+    "lod",
+    "fallback"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "tex": {
+     "description": "Procedūrinės tekstūros raktas (a-pbr.js pbrSpec) – naudojamas, kai skenuoto rinkinio nėra arba jis dar neįkeltas",
+     "type": "string"
+    },
+    "set": {
+     "description": "ambientCG rinkinys app/assets/pbr/<set>_{color,normal,rough}.jpg arba null (tik procedūrinė)",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "realSize": {
+     "description": "mm, kiek realaus pasaulio uždengia vienas skenuotos tekstūros pakartojimas (ambientCG nurodyti matmenys); null – pagal raštą",
+     "type": [
+      "array",
+      "null"
+     ],
+     "items": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "fit": {
+     "description": "real – kartojama realSize; pattern – pakartojimas parenkamas pagal raštą (lentos plotis × lentų skaičius tekstūroje, plytelės – sudedamos katalogo dydžiu)",
+     "enum": [
+      "real",
+      "pattern"
+     ]
+    },
+    "rotate": {
+     "description": "Tekstūra pasukama 90° (vertikalios dailylentės)",
+     "type": "boolean"
+    },
+    "lod": {
+     "type": "object",
+     "required": [
+      "preview",
+      "render"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "preview": {
+       "enum": [
+        "1K",
+        "2K",
+        "4K"
+       ]
+      },
+      "render": {
+       "enum": [
+        "1K",
+        "2K",
+        "4K"
+       ]
+      }
+     }
+    },
+    "fallback": {
+     "enum": [
+      "procedural",
+      "hatch"
+     ]
+    }
+   }
+  },
+  "pattern": {
+   "description": "Parametrinis raštas, mm. Plytelių dydis ir siūlė – iš raštos (produkto konfigūracijos), ne iš tekstūros",
+   "type": [
+    "object",
+    "null"
+   ],
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "enum": [
+      "boards",
+      "herringbone",
+      "tiles",
+      "bricks",
+      "siding",
+      "panels",
+      "rooftiles",
+      "seam",
+      "corrugated"
+     ]
+    },
+    "w": {
+     "description": "lentos / plytelės plotis (išilgai u) arba žingsnis, mm",
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "h": {
+     "description": "lentos / plytelės ilgis (išilgai v), mm",
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "joint": {
+     "description": "siūlė, mm",
+     "type": "number",
+     "minimum": 0
+    },
+    "dir": {
+     "enum": [
+      "h",
+      "v"
+     ]
+    }
+   }
+  },
+  "hatch": {
+   "description": "Brėžinio / pjūvio užpildas",
+   "enum": [
+    "none",
+    "wood",
+    "tile",
+    "concrete",
+    "plaster",
+    "gypsum",
+    "brick",
+    "stone",
+    "insulation",
+    "metal",
+    "rooftile",
+    "grass",
+    "earth",
+    "paving",
+    "fabric",
+    "water",
+    "glass"
+   ]
+  },
+  "visual": {
+   "description": "false – nevizualinė sluoksnio medžiaga (tik pjūviai, U, kiekiai)",
+   "type": "boolean"
+  },
+  "build": {
+   "type": "object",
+   "required": [
+    "price",
+    "unit",
+    "complex"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "price": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "required": [
+      "code",
+      "mult"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "code": {
+       "description": "Kainyno kodas (N.Core.PriceBook.get(code) ≠ null)",
+       "type": "string",
+       "pattern": "^[A-Z]{2,4}-[A-Z0-9-]+$"
+      },
+      "mult": {
+       "description": "Kainos daugiklis (N.MAT mult)",
+       "type": "number",
+       "minimum": 0
+      },
+      "perThicknessMM": {
+       "description": "Kaina nurodyta šiam storiui (SIL-* – už 5 cm); kiekis = plotas × storis / perThicknessMM",
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     }
+    },
+    "pricedBy": {
+     "description": "product – medžiaga neša tik vaizdą, kaina – produkto (KAT, langų ar baldų kainos)",
+     "enum": [
+      "product",
+      "none"
+     ]
+    },
+    "unit": {
+     "type": "string"
+    },
+    "complex": {
+     "description": "Kompleksinė eilutė (FAS-01, FAS-12): kaina jau apima šiltinimą – rinkinyje negali būti atskiro šiltinimo sluoksnio (R-MAT-COMPLEX-INSUL)",
+     "type": "boolean"
+    },
+    "includes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "code"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "thicknessMM": {
+        "type": "number"
+       },
+       "note": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "insulation": {
+     "type": "boolean"
+    },
+    "ventilated": {
+     "description": "Ventiliuojamas fasadas (R-FAC-EPS-VENT)",
+     "type": "boolean"
+    },
+    "needsShelf": {
+     "description": "Reikia atramos pamate (R-FAC-CLINKER-SHELF)",
+     "type": "boolean"
+    },
+    "pitchDeg": {
+     "description": "Stogo dangos leidžiamas nuolydis [min, max], °",
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "thicknessMM": {
+     "type": "number",
+     "minimum": 0
+    },
+    "lambda": {
+     "description": "W/(m·K)",
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "lambdaSource": {
+     "type": "string"
+    },
+    "density": {
+     "description": "kg/m³",
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "fireClass": {
+     "description": "Degumo klasė pagal LST EN 13501-1 / -5",
+     "type": "string"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "source": {
+   "type": "object",
+   "required": [
+    "license",
+    "name"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "license": {
+     "enum": [
+      "CC0",
+      "MIT",
+      "Zlib",
+      "own"
+     ]
+    },
+    "name": {
+     "type": "string"
+    },
+    "url": {
+     "type": "string",
+     "pattern": "^https://"
+    }
+   }
+  },
+  "kat": {
+   "description": "Katalogo (kat-data.js) eilutės duomenys KAT medžiagoms",
+   "type": "object"
+  },
+  "sample": {
+   "description": "Viena iš ARCHITEKTURA-v2-moduliai.txt pavyzdinių medžiagų",
+   "type": "boolean"
+  },
+  "generated": {
+   "description": "Sugeneruota iš N.MAT (tools/materials-gen.js)",
+   "type": "boolean"
+  }
+ },
+ "$defs": {
+  "slot": {
+   "enum": [
+    "wall.in",
+    "wall.out",
+    "floor",
+    "ceiling",
+    "facade",
+    "plinth",
+    "roof.cover",
+    "frame.in",
+    "frame.out",
+    "front",
+    "carcass",
+    "top",
+    "fabric",
+    "paving",
+    "deck",
+    "lawn",
+    "fence",
+    "water",
+    "layer"
+   ]
+  }
+ }
+}

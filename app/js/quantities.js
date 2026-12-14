@@ -21,6 +21,13 @@
     'SIE-05': [['Gipso kartono plokštė 12,5 mm', 'm²', 2.1], ['Metaliniai profiliai CW/UW', 'm', 3.4], ['Garso izoliacinė vata 5 cm', 'm²', 1.05], ['Glaistas siūlėms', 'kg', 0.6]],
     'SIE-06': [['Silikatiniai blokeliai 11,5 cm', 'vnt', 15.5], ['Plonasluoksniai klijai', 'kg', 2.4]],
     'SIE-07': [['Gelžbetoninės sąramos', 'm', 1.1]],
+    // V2-E5 (S1): sijos ir kolonos (p.supports). SIJ-01 – už 1 m HEB 200 (61,3 kg/m), kitiems profiliams – daugiklis kg/m ÷ 61,3 (SCALED);
+    // SIJ-02 – už 1 m GL24h 140×360 (0,0504 m³/m), daugiklis pagal tūrį; KOL-01 – 1 kolona ~2,9 m su padu ir padiniu pamatu (TODO-patikrinti)
+    'SIJ-01': [['Plieninis profilis HEB (S355), gruntuotas', 'kg', 61.3], ['Atramų plokštelės, varžtai ir suvirinimas', 'kg', 3.5]],
+    'SIJ-02': [['Klijuota mediena GL24h (sijos)', 'm³', 0.0504], ['Plieniniai atramų kampuočiai ir varžtai', 'kg', 1.5]],
+    'KOL-01': [['Plieninis vamzdis □100×100×5 (S355)', 'm', 2.9], ['Kolonos padas ir galvutė (plienas)', 'kg', 12], ['Inkariniai varžtai M16', 'vnt', 4], ['Betonas C25/30 (padinis pamatas)', 'm³', 0.38], ['Armatūra A500 (padinis pamatas)', 'kg', 25]],
+    // plokščio stogo g/b plokštė (tag 'mono') – monolitinė ~200 mm: betonas, armatūra ~90 kg/m³, klojiniai (TODO-patikrinti)
+    'PER-01-MONO': [['Betonas C25/30', 'm³', 0.2], ['Armatūra A500', 'kg', 18], ['Klojiniai', 'm²', 1.05]],
     'PER-01': [['Kanalinės perdangos plokštės', 'm²', 1.0], ['Sandūrų betonas', 'm³', 0.015], ['Žiedinio sijos armatūra', 'kg', 2.5]],
     'PER-02': [['Perdangos sijos C24', 'm³', 0.045], ['Garso izoliacinė vata 20 cm', 'm³', 0.2], ['OSB-3 plokštė 22 mm', 'm²', 1.08]],
     'LAI-04': [['Turėklai', 'm', 1]],
@@ -103,7 +110,7 @@
     'SIL-05': [['EPS 100 šiltinimas', 'm³', 0.05]],
     'SIL-06': [['EPS 150 šiltinimas', 'm³', 0.05]],
   };
-  const SCALED = new Set(['SIL-01', 'SIL-02', 'SIL-03', 'SIL-04', 'SIL-05', 'SIL-06', 'PAM-01']); // PAM-01 su mult – pamatų gilinimo / pakopų priedas (T26: anksčiau medžiagos skaičiuotos kaip pilnas pamatas)
+  const SCALED = new Set(['SIL-01', 'SIL-02', 'SIL-03', 'SIL-04', 'SIL-05', 'SIL-06', 'PAM-01', 'SIJ-01', 'SIJ-02']); // SIJ – profilio daugiklis (V2-E5) // PAM-01 su mult – pamatų gilinimo / pakopų priedas (T26: anksčiau medžiagos skaičiuotos kaip pilnas pamatas)
   // Kategorijų atsarginės normos naujiems ID
   const FALLBACK = (id, line) => {
     const pre = id.slice(0, 3);
@@ -116,7 +123,7 @@
   // S5: medžiagos, kurias stogo modelis duoda atskiromis STK eilutėmis – iš STO normų 1 m² neįtraukiamos (kitaip mediena ir plėvelė dubliuotųsi)
   const STK_COVERED = new Set(['Gegnės ir mūrlotas C24', 'Difuzinė plėvelė', 'Grebėstai 50×32', 'Kontragrebėstai 50×25']);
   const recOf = (l) => {
-    let rec = R[l.id] || ((l.unit === 'vnt' || l.unit === 'kompl.') ? null : FALLBACK(l.id, l));
+    let rec = (l.tag === 'mono' && R[l.id + '-MONO']) || R[l.id] || ((l.unit === 'vnt' || l.unit === 'kompl.') ? null : FALLBACK(l.id, l));
     if (rec && l.tag === 'stk') rec = rec.filter((x) => !STK_COVERED.has(x[0]));
     return rec;
   };

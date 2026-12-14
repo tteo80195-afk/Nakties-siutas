@@ -1,0 +1,51 @@
+{
+ "id": "MAT-LARCH-GREY",
+ "name": "Maumedžio dailylentė, pilkinta",
+ "legacyId": "fac-larch-grey",
+ "slots": [
+  "facade"
+ ],
+ "color": "#8c867c",
+ "tint": true,
+ "pbr": {
+  "tex": "sidingV",
+  "set": "WoodSiding008",
+  "realSize": [
+   1200,
+   1200
+  ],
+  "fit": "pattern",
+  "rotate": true,
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "siding",
+  "w": 120,
+  "dir": "v"
+ },
+ "hatch": "wood",
+ "build": {
+  "price": {
+   "code": "FAS-09",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 20,
+  "lambda": 0.13,
+  "density": 600,
+  "fireClass": "D-s2,d0",
+  "ventilated": true,
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG WoodSiding008",
+  "url": "https://ambientcg.com/view?id=WoodSiding008"
+ },
+ "sample": true
+}

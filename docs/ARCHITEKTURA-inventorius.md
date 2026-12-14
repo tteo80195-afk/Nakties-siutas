@@ -434,3 +434,17 @@ Testas: `tests/s5-poliai-laikancios.js` (įtrauktas į `tests/check.sh`).
 |---|---|---|---|
 | Vidinės laikančios sienos įkainotos kaip GK pertvaros | T34 (S1) jau skyrė laikančias sienas (SIE-06), bet visada vienu kodu | estimate.js: laikančios vidinės sienos grupuojamos pagal sienos rinkinį (`N.Core.walls`, `w.asm`). Laikantis rinkinys – jo kodas (ASM-INT-SIL175 → SIE-06; išorinis rinkinys vidinei sienai → SIE-01…04). Nelaikantis rinkinys, kai siena laikanti (≥ 15 cm ar pažymėta), – ASM-INT-SIL175. Kiekis = Σ ilgis × aukštis − angos tose sienose | pažymėta siena: SIE-06 +11,8 m² = 11,76 m², GK −11,7 m²; ASM-EXT-SIE03: SIE-03 = ilgis × aukštis − angos; atšaukus – pradinė sąmata |
 | Poliai: sąmata 19, planas 16 | Trys formulės: sąmata ⌈(perimetras + laikančios vidinės) ÷ 2,2⌉; pamatų planas kas ≤ 2,5 m kiekvienai sienai; 3D kas ~2,2 m tik po išorinėmis sienomis | `N.Core.piles(p)` (**core/foundation.js**): laikančių sienų galuose ir kas ≤ 2,2 m, sutampantys (< 60 cm) sujungiami. Naudoja sąmata (PAM-03 = `list.length`), pamatų planas (`drawings.js`, `info.piles`) ir 3D (`parts3d/b-build.js`, poliai ir po laikančiomis vidinėmis sienomis) | seimos-100 / keturslaitis-140 / dviaukstis-180 su PAM-03: sąmata = planas = 3D = 24 / 28 / 28 |
+
+### 11.2 V2-E4: konstrukcinių dalių kiekių ištrauka (S5)
+
+- **`app/js/core/takeoff.js` – `N.Core.takeoff(p)`.** Grąžina eilutes `{stage, code, qty, unit, basis, el, name, mult, hmult, add, level, sub, tag, opts}`. Dalys `found`, `shell`, `roof`, `terrain`, `facade`, kiekvieną galima kviesti atskirai (`N.Core.takeoff.found(p, X)` ir t. t.), `X = N.Core.takeoff.ctx(p)`. Kodas perkeltas iš estimate.js nepakeistas, todėl auksiniuose vaizduose šių etapų eilučių skirtumų nėra.
+- **estimate.js.** Tos vietos pakeistos kvietimu `TK.<dalis>(p, TX).forEach(addT)`, kur `addT` = `add(stage, code, qty, opts)` (kaina – `N.Core.PriceBook`). Eilučių tvarka nepakito. Failas sutrumpėjo nuo ~590 iki ~350 eil.
+- **Liko estimate.js.** Paruošiamieji darbai (PAR), laiptai, stogo langai, angos (`core/openings.js`), vidaus apdaila, baldai (`core/takeoff-items.js`, S2), inžinerija, aplinka (`core/site.js`, S4) ir priedai (S2).
+- **Su rūsiu polių nėra.** `N.Core.piles(p).basement = true`, sąrašas tuščias: polių nėra nei sąmatoje, nei pamatų plane, nei 3D.
+- **core/facade.js.** Kai MC zonos atsiras, `facade` dalis turi imti kiekius iš `N.Core.facade` (integracijos vieta pažymėta).
+- **Testas** `tests/v2-takeoff.js`, 29 šablonai: Σ įkainotų takeoff eilučių = atitinkamos sąmatos eilutės, sąmatos suma = takeoff + kitos eilutės. Konstrukcinių etapų eilutės ateina tik iš takeoff, pagrindimai (GRK-13) sutampa.
+- **E4 tęsinys (S5).** `N.Core.takeoff` turi visas ne S2/S4 dalis, sąmatos tvarka: `prep`, `found`, `shell`, `stairs`, `roof`, `terrain`, `roofWindows`, `facade`, `interior`, `mep`.
+  - **Inžinerija:** `mep` kviečia `N.Eng.quantities`, formulė nepakeista. Elektros taškų skaičius vidurkių atvejui skaičiuoja `elecCounts` – tos pačios taisyklės kaip S2 baldų cikle; tame cikle likę skaitikliai nebenaudojami, S2 juos išvalys.
+  - **Fasadas:** `facade` per MC kabliuką ima `N.Core.facade.takeoff(p, X)` (core/facade.js), o `roof` gale prideda `N.Core.facade.roofLines(p)`.
+  - **estimate.js:** ~230 eil., tik kainos ir core modulių sujungimas.
+  - **Testas:** `tests/v2-takeoff.js` praneša, iš kur ateina sąmatos suma. 29 šablonų suma: N.Core.takeoff 75,8 %, angos 6,3 %, baldai 7,4 %, aplinka 6,0 %, priedai 4,5 %, ne core – 0,00 %.

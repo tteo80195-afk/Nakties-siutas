@@ -1,0 +1,49 @@
+{
+ "id": "MAT-THERMOWOOD",
+ "name": "Termomedienos dailylentė",
+ "legacyId": "fac-thermowood",
+ "slots": [
+  "facade"
+ ],
+ "color": "#7a5639",
+ "tint": true,
+ "pbr": {
+  "tex": "sidingH",
+  "set": "WoodSiding008",
+  "realSize": [
+   1200,
+   1200
+  ],
+  "fit": "pattern",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "siding",
+  "w": 140
+ },
+ "hatch": "wood",
+ "build": {
+  "price": {
+   "code": "FAS-08",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 20,
+  "lambda": 0.11,
+  "density": 450,
+  "fireClass": "D-s2,d0",
+  "ventilated": true,
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG WoodSiding008",
+  "url": "https://ambientcg.com/view?id=WoodSiding008"
+ },
+ "sample": true
+}

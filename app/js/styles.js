@@ -204,13 +204,16 @@
       } else if (o.kind === 'window' && o.color) { delete o.color; n++; }
     });
     const ex = p.exterior;
-    set(ex, 'frame', S.frame);
-    if (N.MAT[S.facade]) set(ex, 'facade', S.facade);
-    set(ex, 'upper', S.upper && N.MAT[S.upper] ? S.upper : null);
-    set(ex, 'plinth', S.plinth);
-    const rt = N.ROOF_TYPES[p.roof.type] || {};
-    const cover = rt.flat ? S.roofFlat : S.roofPitched;
-    if (N.MAT[cover] && !(rt.green && cover !== 'roof-green')) set(p.roof, 'cover', cover);
+    if (N.Core && N.Core.facade) n += N.Core.facade.applyPalette(p, key); // Modulis C: išorės paletė per zonas (akcentai, cokolis, danga tik savo nuolydžio ribose)
+    else {
+      set(ex, 'frame', S.frame);
+      if (N.MAT[S.facade]) set(ex, 'facade', S.facade);
+      set(ex, 'upper', S.upper && N.MAT[S.upper] ? S.upper : null);
+      set(ex, 'plinth', S.plinth);
+      const rt = N.ROOF_TYPES[p.roof.type] || {};
+      const cover = rt.flat ? S.roofFlat : S.roofPitched;
+      if (N.MAT[cover] && !(rt.green && cover !== 'roof-green')) set(p.roof, 'cover', cover);
+    }
     p.style = key;
     return n;
   };

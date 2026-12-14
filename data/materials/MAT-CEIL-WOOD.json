@@ -1,0 +1,48 @@
+{
+ "id": "MAT-CEIL-WOOD",
+ "name": "Medinės dailylentės lubos",
+ "legacyId": "ceil-wood-light",
+ "slots": [
+  "ceiling"
+ ],
+ "color": "#d9bf98",
+ "tint": true,
+ "pbr": {
+  "tex": "sidingH",
+  "set": "WoodSiding008",
+  "realSize": [
+   1200,
+   1200
+  ],
+  "fit": "pattern",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "siding",
+  "w": 120
+ },
+ "hatch": "wood",
+ "build": {
+  "price": {
+   "code": "LUB-03",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 14,
+  "lambda": 0.13,
+  "density": 450,
+  "fireClass": "D-s2,d0",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG WoodSiding008",
+  "url": "https://ambientcg.com/view?id=WoodSiding008"
+ },
+ "sample": true
+}

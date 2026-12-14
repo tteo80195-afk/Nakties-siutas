@@ -725,7 +725,7 @@
       };
       est.stages.forEach((st) => {
         if (st.key === 'extras') { row('Tarpinė suma (sąmata be priedų)', N.fmtMoney(PS.base), null, true); y += 2; }
-        row(st.name, N.fmtT(cp(st.cost)), Math.round(st.hours) + ' darbo val.', true, true); // darbo apimtis, ne trukmė (trukmė – P50)
+        row(st.name, N.fmtT(cp(st.cost)), st.key === 'extras' ? 'pagal grafiką' : Math.round(st.hours) + ' darbo val.', true, true); // darbo apimtis, ne trukmė (trukmė – P50)
         const agg = {};
         st.lines.forEach((l) => { const k2 = l.id + '|' + l.name.split(' – ')[0]; if (!agg[k2]) agg[k2] = { name: l.name.split(' – ')[0], q: 0, u: l.unit, t: 0 }; agg[k2].q += l.qty; agg[k2].t += l.t; });
         Object.values(agg).sort((a, b) => b.t - a.t).forEach((a) => row('   ' + a.name, N.fmtT(cp(a.t)), N.fmtN(a.q, 1) + ' ' + (a.u || '')));

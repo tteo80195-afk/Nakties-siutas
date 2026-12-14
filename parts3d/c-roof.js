@@ -343,7 +343,10 @@
       if (cover.flat) cover = N.MAT['roof-concrete-graphite'];
       const coverM = matOf(cover.id);
       for (const f of r.faces) roofSlab(batch, meta, f.pts.map(V3), M(f.thick), coverM, r.type === 'barn' ? fascia : under, fascia);
-      for (const w of r.walls) batch.poly(meta, facM, w.pts.map(V3), new T.Vector3(w.o[0], 0, w.o[1]));
+      // Modulis C: frontono zona (N.Core.facade.gableMat – akcentas ant frontonų; tas pats brėžiniuose ir sąmatoje)
+      const gz = N.Core && N.Core.facade ? N.Core.facade.gableMat(p, r.level) : null;
+      const gM = gz ? matOf(gz.mat) : facM, gMeta = gz ? Object.assign({}, meta, { zone: 'gable' }) : meta;
+      for (const w of r.walls) batch.poly(gMeta, gM, w.pts.map(V3), new T.Vector3(w.o[0], 0, w.o[1]));
       const hipSet = new Set(r.lines.hip);
       for (const L0 of r.lines.ridge.concat(r.lines.hip)) {
         let L = L0;
@@ -527,7 +530,9 @@
       const slope = (d) => M(d) * tan; // aukščio prieaugis nuo atstumo (cm)
       const yEave0 = yb - slope(wr.ac0 - rr.ac0), yEave1 = yb - slope(rr.ac1 - wr.ac1);
       const yR = yb + slope(W / 2);
-      const gab = (al, pts) => batch.poly(meta, facM, pts, null);
+      const gz = (type === 'gable' || type === 'barn') && N.Core && N.Core.facade ? N.Core.facade.gableMat(p, top) : null; // Modulis C: frontonų zona
+      const gM = gz ? matOf(gz.mat) : facM, gMeta = gz ? Object.assign({}, meta, { zone: 'gable' }) : meta;
+      const gab = (al, pts) => batch.poly(gMeta, gM, pts, null);
 
       if (type === 'gable' || type === 'barn') {
         roofSlab(batch, meta, [V(rr.al0, rr.ac0, yEave0), V(rr.al1, rr.ac0, yEave0), V(rr.al1, mid, yR), V(rr.al0, mid, yR)], thick, coverM, type === 'barn' ? fascia : under, fascia);

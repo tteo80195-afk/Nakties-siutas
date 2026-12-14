@@ -1,0 +1,64 @@
+{
+ "id": "PACK-kaimo",
+ "kind": "pack",
+ "pack": "kaimo",
+ "name": "Kaimo / sodybos",
+ "note": "Rustikinis ąžuolas, masyvas, linas, džiutas, ratanas, alyvuogių žalia virtuvė.",
+ "generated": true,
+ "source": "data/styles/kaimo.json",
+ "interior": {
+  "wall.in": {
+   "mat": "MAT-N-KAT-SNA-002"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-KAT-SNA-007",
+   "qty": 12
+  },
+  "wall.accent.bed": null,
+  "floor.day": {
+   "mat": "MAT-N-KAT-GRD-012"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-KAT-GRD-043"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-KAT-SNA-021"
+  },
+  "top": {
+   "mat": "MAT-N-KAT-VIR-033"
+  },
+  "splash": {
+   "mat": "MAT-N-KAT-SNA-026"
+  },
+  "front": {
+   "product": "KAT-VIR-069"
+  }
+ },
+ "furniture": "data/styles/kaimo.json",
+ "swatch": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-002"
+  },
+  {
+   "role": "Grindys",
+   "id": "KAT-GRD-012"
+  },
+  {
+   "role": "Molis",
+   "id": "KAT-SNA-007"
+  },
+  {
+   "role": "Virtuvė – alyvuogių",
+   "id": "KAT-VIR-069"
+  },
+  {
+   "role": "Plytelės – žalia",
+   "id": "KAT-SNA-026"
+  },
+  {
+   "role": "Linas",
+   "id": "KAT-DEK-001"
+  }
+ ]
+}

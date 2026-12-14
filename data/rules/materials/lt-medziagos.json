@@ -1,0 +1,16 @@
+{
+ "note": "Medžiagų taisyklės (ARCHITEKTURA-v2 c dalies formatas: id, level block | warn | auto, kind, scope). Vertina core/materials.js checkAssembly(); sąlygos – sluoksnio laukai ir jo medžiagos build.* (taškais atskirtas kelias = reikšmė).",
+ "rules": [
+  {
+   "id": "R-MAT-COMPLEX-INSUL",
+   "level": "block",
+   "kind": "excludes",
+   "scope": "assembly",
+   "text": "Kompleksinė apdailos eilutė (pvz. FAS-01 tinkuojamas fasadas su šiltinimu, FAS-12) jau apima šiltinimą – rinkinyje negali būti atskiro šiltinimo sluoksnio, kitaip šiltinimo kaina dubliuojasi.",
+   "if": { "layer": { "build.complex": true } },
+   "excludes": { "layer": { "k": "ins" } },
+   "fix": "Apdailai naudoti FAS-10 (dekoratyvinis tinkas, MAT-PLASTER-EXT-W), šiltinimą – SIL-* sluoksniu po 5 cm; arba pašalinti atskirą šiltinimo sluoksnį.",
+   "source": "ARCHITEKTURA-v2-moduliai.txt, „Medžiagų katalogas“ – JSON schema"
+  }
+ ]
+}

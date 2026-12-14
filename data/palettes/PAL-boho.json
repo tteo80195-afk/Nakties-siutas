@@ -1,0 +1,108 @@
+{
+ "id": "PAL-boho",
+ "kind": "style",
+ "style": "boho",
+ "name": "Boho",
+ "note": "Šilti žemės tonai, natūralūs pluoštai, augalai ir garstyčių akcentai.",
+ "generated": true,
+ "source": "app/js/styles.js N.STYLES.boho",
+ "exterior": {
+  "facade.main": {
+   "mat": "MAT-N-FAC-PLASTER-SAND"
+  },
+  "facade.accent": {
+   "mat": "MAT-N-FAC-WOOD-HONEY"
+  },
+  "plinth": {
+   "mat": "MAT-PLINTH-GRAPHITE",
+   "color": "#8d8a84"
+  },
+  "roof.cover": {
+   "mat": "MAT-N-ROOF-CERAMIC-BROWN"
+  },
+  "roof.cover.flat": {
+   "mat": "MAT-ROOF-GREEN"
+  },
+  "frame.out": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#6b4a33"
+  },
+  "paving": {
+   "mat": "MAT-PAV-BLOCK"
+  },
+  "fence": {
+   "mat": "MAT-FENCE-PAINT",
+   "color": "#6b4a33"
+  }
+ },
+ "interior": {
+  "floor.day": {
+   "mat": "MAT-N-FL-OAK-HONEY"
+  },
+  "floor.night": {
+   "mat": "MAT-N-FL-HERRING-OAK"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-FL-T-PATCHWORK"
+  },
+  "floor.hall": {
+   "mat": "MAT-N-FL-T-TERRA-30"
+  },
+  "floor.tech": {
+   "mat": "MAT-N-FL-CONCRETE"
+  },
+  "wall.in": {
+   "mat": "MAT-N-PAINT-PIENAS"
+  },
+  "wall.in.bed": {
+   "mat": "MAT-N-PAINT-ROZES"
+  },
+  "wall.in.kids": {
+   "mat": "MAT-N-PAINT-PERSIKAS"
+  },
+  "wall.in.office": {
+   "mat": "MAT-N-PAINT-SAMANOS"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-WP-GRASSCLOTH"
+  },
+  "ceiling": {
+   "mat": "MAT-N-CEIL-GK-WARM"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-TILE-ZELLIGE-GREEN"
+  },
+  "front": {
+   "mat": "MAT-FIN-LAMINATE",
+   "color": "#b46a4a"
+  },
+  "top": {
+   "mat": "MAT-N-WT-LAM-OAK"
+  },
+  "fabric": {
+   "mat": "MAT-FABRIC-WOVEN",
+   "color": "#c4914f"
+  },
+  "carcass": {
+   "mat": "MAT-FIN-OAK-VENEER",
+   "color": "#a67b52"
+  },
+  "frame.in": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#6b4a33"
+  }
+ },
+ "products": {
+  "intDoor": "int-veneer",
+  "door": "#c08a52",
+  "extDoor": "ext-glass",
+  "extDoorColor": "#6b4a33"
+ },
+ "swatch": [
+  "#c08a52",
+  "#f3eee2",
+  "#e2bfb9",
+  "#c4914f",
+  "#5f8a76"
+ ]
+}

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "updated": "2026-12-14",
+  "note": "Modulis A: spintos (product family wardrobe) taisyklės. Faktus skaičiuoja N.Core.resolve('wardrobe', cfg) (app/js/core/products.js).",
+  "rules": [
+    {
+      "id": "R-WR-DEPTH",
+      "level": "block",
+      "scope": "wardrobe",
+      "title": "Stumdomų durų spintos gylis",
+      "text": "Stumdomoms durų spintoms gylis ≥ 60 cm",
+      "params": { "min": 60 },
+      "when": { "==": [{ "var": "door" }, "sliding"] },
+      "assert": { ">=": [{ "var": "d" }, { "var": "params.min" }] },
+      "msg": "Stumdomų durų spinta {d} cm gylio (reikia ≥ 60 cm: pakaba 50–55 cm + bėgeliai).",
+      "fix": { "action": "wr.depth", "label": "Padidinti gylį" },
+      "assumption": false,
+      "source": "Pakabos plotis 45–50 cm ir dviejų bėgelių sistema ~10 cm (gamintojų katalogai)"
+    },
+    {
+      "id": "R-WR-RAIL",
+      "level": "warn",
+      "scope": "wardrobe",
+      "title": "Skersinis ilgiems drabužiams",
+      "text": "Ilgiems drabužiams skersinis ≥ 160 cm nuo grindų bent viename modulyje (prielaida)",
+      "params": { "minZ": 160 },
+      "assert": { "some": [{ "var": "modules" }, { "and": [{ "var": "longHang" }, { ">=": [{ "var": "railZ" }, { "var": "params.minZ" }] }] }] },
+      "msg": "Nė viename modulyje nėra skersinio ≥ 160 cm su laisva vieta apačioje (paltams, suknelėms).",
+      "fix": { "action": "wr.rail", "label": "Pakeisti užpildymą" },
+      "assumption": true,
+      "source": "prielaida – tikslinama (ilgų drabužių ilgis iki 150 cm)"
+    }
+  ]
+}

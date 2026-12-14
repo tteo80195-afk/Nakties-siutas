@@ -1,0 +1,52 @@
+{
+ "id": "MAT-PLASTER-EPS",
+ "name": "Tinkuojamas fasadas su EPS 20 cm (kompleksinė)",
+ "legacyId": "fac-plaster-white",
+ "slots": [
+  "facade"
+ ],
+ "color": "#f3f1ec",
+ "tint": true,
+ "pbr": {
+  "tex": "plaster",
+  "set": "Plaster001",
+  "realSize": [
+   2000,
+   2000
+  ],
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "insulation",
+ "build": {
+  "price": {
+   "code": "FAS-01",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": true,
+  "includes": [
+   {
+    "code": "SIL-01",
+    "thicknessMM": 200,
+    "note": "Grafitinis EPS 20 cm įskaičiuotas FAS-01 kainoje"
+   }
+  ],
+  "thicknessMM": 205,
+  "lambda": 0.031,
+  "density": 20,
+  "fireClass": "B-s1,d0",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG Plaster001",
+  "url": "https://ambientcg.com/view?id=Plaster001"
+ },
+ "sample": true
+}

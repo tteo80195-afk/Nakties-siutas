@@ -1,0 +1,108 @@
+{
+ "id": "PAL-scandi",
+ "kind": "style",
+ "style": "scandi",
+ "name": "Skandinaviškas",
+ "note": "Šviesus medis, balta, švelnūs pilkšvai mėlyni akcentai.",
+ "generated": true,
+ "source": "app/js/styles.js N.STYLES.scandi",
+ "exterior": {
+  "facade.main": {
+   "mat": "MAT-PLASTER-EPS"
+  },
+  "facade.accent": {
+   "mat": "MAT-N-FAC-WOOD-WHITE"
+  },
+  "plinth": {
+   "mat": "MAT-PLINTH-GRAPHITE",
+   "color": "#8d8a84"
+  },
+  "roof.cover": {
+   "mat": "MAT-ROOF-CONC"
+  },
+  "roof.cover.flat": {
+   "mat": "MAT-N-ROOF-PVC-GREY"
+  },
+  "frame.out": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#ffffff"
+  },
+  "paving": {
+   "mat": "MAT-PAV-BLOCK"
+  },
+  "fence": {
+   "mat": "MAT-FENCE-PAINT",
+   "color": "#2f3338"
+  }
+ },
+ "interior": {
+  "floor.day": {
+   "mat": "MAT-N-FL-OAK-NORDIC"
+  },
+  "floor.night": {
+   "mat": "MAT-N-FL-OAK-NORDIC"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-FL-T-LGREY-60"
+  },
+  "floor.hall": {
+   "mat": "MAT-N-FL-T-LGREY-60"
+  },
+  "floor.tech": {
+   "mat": "MAT-N-FL-CONCRETE"
+  },
+  "wall.in": {
+   "mat": "MAT-N-PAINT-KREIDA"
+  },
+  "wall.in.bed": {
+   "mat": "MAT-N-PAINT-LEDAS"
+  },
+  "wall.in.kids": {
+   "mat": "MAT-N-PAINT-MENTA"
+  },
+  "wall.in.office": {
+   "mat": "MAT-N-PAINT-RUKAS"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-PAINT-DENIMAS"
+  },
+  "ceiling": {
+   "mat": "MAT-CEIL-GK"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-TILE-WHITE-METRO"
+  },
+  "front": {
+   "mat": "MAT-FIN-LAMINATE",
+   "color": "#f2f2ef"
+  },
+  "top": {
+   "mat": "MAT-N-WT-LAM-OAK"
+  },
+  "fabric": {
+   "mat": "MAT-FABRIC-WOVEN",
+   "color": "#c9b9a3"
+  },
+  "carcass": {
+   "mat": "MAT-FIN-OAK-VENEER",
+   "color": "#e4d6c2"
+  },
+  "frame.in": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#ffffff"
+  }
+ },
+ "products": {
+  "intDoor": "int-flat",
+  "door": "#f5f5f2",
+  "extDoor": "ext-classic",
+  "extDoorColor": "#2f3338"
+ },
+ "swatch": [
+  "#ead9c0",
+  "#f2efe6",
+  "#e3ecf1",
+  "#5b7896",
+  "#c9b9a3"
+ ]
+}

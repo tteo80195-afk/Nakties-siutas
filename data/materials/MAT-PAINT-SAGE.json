@@ -1,0 +1,39 @@
+{
+ "id": "MAT-PAINT-SAGE",
+ "name": "Dažai, šalavijo žalia",
+ "legacyId": "paint-sage",
+ "slots": [
+  "wall.in"
+ ],
+ "color": "#dfe6d8",
+ "tint": true,
+ "pbr": {
+  "tex": "plaster",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "none",
+ "build": {
+  "price": {
+   "code": "SAP-02",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 0.2,
+  "fireClass": "A2-s1,d0",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – plaster"
+ },
+ "sample": true
+}

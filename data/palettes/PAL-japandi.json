@@ -1,0 +1,108 @@
+{
+ "id": "PAL-japandi",
+ "kind": "style",
+ "style": "japandi",
+ "name": "Japandi",
+ "note": "Japonijos ir Skandinavijos derinys: šviesus ąžuolas, molio ir šalavijų tonai.",
+ "generated": true,
+ "source": "app/js/styles.js N.STYLES.japandi",
+ "exterior": {
+  "facade.main": {
+   "mat": "MAT-N-FAC-PLASTER-WARMWHITE"
+  },
+  "facade.accent": {
+   "mat": "MAT-LARCH-GREY"
+  },
+  "plinth": {
+   "mat": "MAT-PLINTH-GRAPHITE",
+   "color": "#55595f"
+  },
+  "roof.cover": {
+   "mat": "MAT-ROOF-SEAM"
+  },
+  "roof.cover.flat": {
+   "mat": "MAT-N-ROOF-GRAVEL"
+  },
+  "frame.out": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#2f3338"
+  },
+  "paving": {
+   "mat": "MAT-PAV-BLOCK"
+  },
+  "fence": {
+   "mat": "MAT-FENCE-PAINT",
+   "color": "#2f3338"
+  }
+ },
+ "interior": {
+  "floor.day": {
+   "mat": "MAT-FLR-OAK-1S"
+  },
+  "floor.night": {
+   "mat": "MAT-FLR-OAK-1S"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-FL-T-TRAVERTINE-60"
+  },
+  "floor.hall": {
+   "mat": "MAT-N-FL-T-BEIGE-60"
+  },
+  "floor.tech": {
+   "mat": "MAT-N-FL-CONCRETE"
+  },
+  "wall.in": {
+   "mat": "MAT-N-PAINT-KASMYRAS"
+  },
+  "wall.in.bed": {
+   "mat": "MAT-N-PAINT-GRIKIS"
+  },
+  "wall.in.kids": {
+   "mat": "MAT-N-PAINT-EUKALIPTAS"
+  },
+  "wall.in.office": {
+   "mat": "MAT-N-PAINT-GREIGE"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-ACOUSTIC-OAK"
+  },
+  "ceiling": {
+   "mat": "MAT-N-CEIL-GK-WARM"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-TILE-TRAVERTINE"
+  },
+  "front": {
+   "mat": "MAT-FIN-LAMINATE",
+   "color": "#e3dccf"
+  },
+  "top": {
+   "mat": "MAT-N-WT-CERAMIC"
+  },
+  "fabric": {
+   "mat": "MAT-FABRIC-WOVEN",
+   "color": "#c9b9a3"
+  },
+  "carcass": {
+   "mat": "MAT-FIN-OAK-VENEER",
+   "color": "#c9a27a"
+  },
+  "frame.in": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#2f3338"
+  }
+ },
+ "products": {
+  "intDoor": "int-veneer",
+  "door": "#b48a62",
+  "extDoor": "ext-anthracite",
+  "extDoorColor": "#2f3338"
+ },
+ "swatch": [
+  "#c9a57c",
+  "#ddd2c3",
+  "#b7c6b2",
+  "#b48a5e",
+  "#2f3338"
+ ]
+}

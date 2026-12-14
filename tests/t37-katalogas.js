@@ -77,13 +77,15 @@ srv.listen(0, async () => {
   // 3b. Kortelės kaina = sąmatos kaina (ARCHITEKTURA-v2 E1): kiekvienas grupių kortelės daiktas vienas tuščiame projekte → baldų / aplinkos eilučių suma
   const est = await pg.evaluate((cards) => {
     const base = JSON.parse(JSON.stringify(N.App.p)); base.items = [];
-    const sum = (p) => N.estimate(p).lines.filter((l) => l.stage === 'furniture' || l.stage === 'landscape').reduce((s, l) => s + l.t, 0);
-    const s0 = sum(base), bad = [];
+    // daikto eilutė (kodas = daikto kainos kodas); V2-E8: lauko daiktams sąmata dar prideda aplinkos darbų komponentus (mulčias, kabelis) – jie ne kortelės kaina
+    let code = null;
+    const sum = (p) => N.estimate(p).lines.filter((l) => (l.stage === 'furniture' || l.stage === 'landscape') && (!code || l.id === code)).reduce((s, l) => s + l.t, 0);
+    const s0 = 0, bad = [];
     let n = 0;
     cards.forEach((c) => {
       const it = N.ITEMS[c.cat];
       if (!it || !it.price || it.stairs || ['recup', 'heatpump-in'].includes(c.cat) || ['ELE-02', 'ELE-03', 'ELE-04'].includes(it.price)) return;
-      const p = JSON.parse(JSON.stringify(base)); p.items = [{ id: 'q1', level: 0, cat: c.cat, x: 0, y: 0, rot: 0 }];
+      code = it.price; const p = JSON.parse(JSON.stringify(base)); p.items = [{ id: 'q1', level: 0, cat: c.cat, x: 0, y: 0, rot: 0 }];
       const e = sum(p) - s0, q = N.catalogQuote(c.cat), shown = +String(c.price).replace(/[^\d,]/g, '').replace(',', '.');
       n++;
       if (Math.abs(e - q) > 0.01 || Math.abs(shown - Math.round(q)) > 1) bad.push(`${c.cat}: kortelė ${c.price}, catalogQuote ${q.toFixed(2)}, sąmata ${e.toFixed(2)}`);

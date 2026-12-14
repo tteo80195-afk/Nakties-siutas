@@ -448,10 +448,10 @@
       } else {
         const v = pts[0], c = o.item ? N.ITEMS[o.item.cat] || {} : N.ITEMS[o.cfg.cat] || {};
         if (o.kind === 'plant') {
-          const w = o.item ? (N.itemDims ? N.itemDims(o.item).w : o.item.w || c.w) : o.cfg.w || c.w || 200;
+          const w = N.Core.site.plantDims(p, o).w; // laja pagal rodomus metus (Modulis B)
           out.pl(circle(v, Math.max(30, (w || 200) / 2)), 'thin', { f: '#bcdcae', L: 'ZELDINIAI' });
           zn++; out.tx(v[0], -v[1] - u(0.8), 'Ž' + zn, { h: 1.4, L: 'TEKSTAS', col: '#2e6b2e', halo: true });
-          const nm = c.name || o.cfg.cat; cnt[nm] = (cnt[nm] || 0) + 1;
+          const nm = (q.species || c.name || o.cfg.cat) + (q.plantH ? ` (sodinant ~${nf(q.plantH / 100, 1)} m, brandus ~${nf(q.matureH / 100, 1)} m)` : ''); cnt[nm] = (cnt[nm] || 0) + 1;
         } else if (o.kind === 'light') {
           out.pl(circle(v, u(0.6), 10), 'thin', { f: '#ffd54f', L: 'APSVIETIMAS' });
           addQ('lauko šviestuvai, vnt.', 1); addQ('šviestuvų kabelis, m', q.cable);

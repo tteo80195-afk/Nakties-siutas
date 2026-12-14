@@ -1,0 +1,35 @@
+{
+ "note": "Lizdai (ARCHITEKTURA-v2 d dalis): medžiaga priskiriama lizdui, ne objektui. Produktų šeimos (core/products.js) aprašo, kokius lizdus turi, o paletės (data/palettes) užpildo lizdus pagal vaidmenį. ext: true – plėtinys, kurio dokumento lizdų sąraše nėra (lawn – MAT-LAWN pavyzdys, fence – išorės paletės vaidmuo, water – baseinas, layer – nevizualinės sluoksnių medžiagos).",
+ "slots": [
+  { "id": "wall.in", "name": "Vidaus siena", "nameEn": "Interior wall", "legacyGroups": ["wall", "tile"] },
+  { "id": "wall.out", "name": "Išorės sienos vidinė pusė (terasa, lodžija)", "nameEn": "Exterior wall (sheltered side)", "legacyGroups": [] },
+  { "id": "floor", "name": "Grindys", "nameEn": "Floor", "legacyGroups": ["floor"] },
+  { "id": "ceiling", "name": "Lubos", "nameEn": "Ceiling", "legacyGroups": ["ceil"] },
+  { "id": "facade", "name": "Fasadas", "nameEn": "Facade", "legacyGroups": ["facade"] },
+  { "id": "plinth", "name": "Cokolis", "nameEn": "Plinth", "legacyGroups": [] },
+  { "id": "roof.cover", "name": "Stogo danga", "nameEn": "Roof covering", "legacyGroups": ["roof"] },
+  { "id": "frame.in", "name": "Lango rėmas iš vidaus", "nameEn": "Window frame (inside)", "legacyGroups": [] },
+  { "id": "frame.out", "name": "Lango rėmas iš lauko", "nameEn": "Window frame (outside)", "legacyGroups": [] },
+  { "id": "front", "name": "Baldų fasadai", "nameEn": "Cabinet fronts", "legacyGroups": [] },
+  { "id": "carcass", "name": "Baldų korpusas", "nameEn": "Carcass", "legacyGroups": [] },
+  { "id": "top", "name": "Stalviršis", "nameEn": "Worktop", "legacyGroups": ["worktop"] },
+  { "id": "fabric", "name": "Audinys", "nameEn": "Fabric", "legacyGroups": [] },
+  { "id": "paving", "name": "Lauko danga", "nameEn": "Paving", "legacyGroups": ["out"] },
+  { "id": "deck", "name": "Terasa", "nameEn": "Deck", "legacyGroups": ["out"] },
+  { "id": "lawn", "name": "Veja", "nameEn": "Lawn", "legacyGroups": ["out"], "ext": true },
+  { "id": "fence", "name": "Tvora", "nameEn": "Fence", "legacyGroups": [], "ext": true },
+  { "id": "water", "name": "Vanduo (baseinas)", "nameEn": "Water", "legacyGroups": ["out"], "ext": true },
+  { "id": "layer", "name": "Sluoksnio medžiaga (nevizualinė)", "nameEn": "Layer material", "legacyGroups": [], "ext": true }
+ ],
+ "roles": {
+  "exterior": {
+   "facade.main": "facade", "facade.accent": "facade", "plinth": "plinth", "roof.cover": "roof.cover", "roof.cover.flat": "roof.cover",
+   "frame.out": "frame.out", "paving": "paving", "fence": "fence"
+  },
+  "interior": {
+   "floor.day": "floor", "floor.night": "floor", "floor.wet": "floor", "floor.hall": "floor", "floor.tech": "floor",
+   "wall.in": "wall.in", "wall.in.bed": "wall.in", "wall.in.kids": "wall.in", "wall.in.office": "wall.in", "wall.accent": "wall.in", "wall.accent.bed": "wall.in", "wall.in.wet": "wall.in",
+   "ceiling": "ceiling", "front": "front", "top": "top", "fabric": "fabric", "carcass": "carcass", "frame.in": "frame.in", "splash": "wall.in"
+  }
+ }
+}

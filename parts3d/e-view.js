@@ -9,6 +9,7 @@
       safe(() => buildFloors(ctx, li), 'grindys ' + li);
       safe(() => buildOpenings(ctx, li), 'angos ' + li);
     }
+    safe(() => buildSupports(ctx), 'sijos ir kolonos'); // V2-E5 (b2-struct.js)
     safe(() => buildOutdoor(ctx), 'lauko zonos');
     safe(() => buildItems(ctx), 'baldai');
     safe(() => buildRoof(ctx), 'stogas');

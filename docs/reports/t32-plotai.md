@@ -78,7 +78,14 @@ nepasikeičia; pasirinkus variantą – sukuriamas projektas. Pradžios ekrane g
 | tests/golden.js --check | 29/29 be skirtumų (įrašas docs/golden-changes.md; --write nereikėjo) |
 | tests/radiniai-b.js | 14/14 |
 
-Pakeisti seni testai: radiniai-b.js (T28 – „Statybinis plotas“ vietoj „Plotas su sienomis“; T31 – projektas nekuriamas atidarius generatorių),
+Visa patikra (tests/check.sh, paleista 2026-12-14 ~10:30–11:40 UTC, kartu dirbant kitiems agentams): S3 testai OK;
+`golden.js --check` paskutinį kartą – skirtumai tik aplinkos / priedų eilutėse (`landscape`, `extras` – kito agento E8 darbas), plotų,
+patalpų ir kitų sąmatos eilučių skirtumų 0. Kiti kritimai ne S3: `perziura-3d.js` (nėra `$OUT/v3d` katalogo švariame `$OUT`),
+`scenarijai-08-10.js` (sintaksės klaida 360 eil. – komentaras „// T33: kainos eurais“ praryja kodą), `generatorius.js` (laiko riba
+apkrovoje; atskirai 22/22), `viena-kaina.js` (atskirai OK). `braizymas.js` krito dėl T40 (testas brėžė pertvarą kieme) – pataisytas
+testas: pertvara brėžiama miegamajame, 14/14.
+
+Pakeisti seni testai: braizymas.js (T40 – pertvara namo viduje), radiniai-b.js (T28 – „Statybinis plotas“ vietoj „Plotas su sienomis“; T31 – projektas nekuriamas atidarius generatorių),
 scenarijai-08-10.js (ataskaitos žodis „bendras“ → „statybinis“).
 
 ## Atviri klausimai savininkui

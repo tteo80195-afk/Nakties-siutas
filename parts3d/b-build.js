@@ -101,7 +101,7 @@
     const walls = g.walls.filter((w) => w.kind !== 'fence');
     const basement = li < 0;
     let pileCtx = null; // S5: poliai (PAM-03)
-    const facadeId = li >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
+    const facadeId = N.Core && N.Core.facade ? N.Core.facade.levelMat(p, li) : li >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade;
     const facM0 = matOf(facadeId, { overlay: true });
     const reveal = matOf('reveal');
 
@@ -138,8 +138,16 @@
     for (const w of walls) {
       const Lw = G.dist(w.a, w.b);
       if (Lw < 2) continue;
-      const facW = w.ext && N.wallFacade ? N.wallFacade(p, li, w.a, w.b) : null; // atskirai nudažyta išorinė siena (3D dažymas)
+      // Modulis C: sienos fasado zona (N.Core.facade.wallMat – akcentai, wallProps.fac, 3D dažymas ex.wallFac); be modulio – kaip anksčiau
+      const FZ = N.Core && N.Core.facade;
+      const fz = w.ext && FZ ? FZ.wallMat(p, li, w) : null;
+      const facW = fz ? (fz.mat !== facadeId ? fz.mat : null) : w.ext && N.wallFacade ? N.wallFacade(p, li, w.a, w.b) : null; // atskirai nudažyta išorinė siena (3D dažymas)
       const facM = facW ? matOf(facW, { overlay: true }) : facM0;
+      const zRole = fz ? fz.role : 'main';
+      const fSpan = w.ext && FZ && li >= 0 ? FZ.faceSpan(p, li, w) : null;
+      const PZ = FZ && li === 0 && w.ext ? FZ.plinthInfo(p, fz ? fz.mat : facadeId) : null;
+      const plExt = PZ && PZ.ext > 0 ? PZ.ext : 0; // cokolis virš grindų (cm)
+      const plM = PZ ? (PZ.mat ? matOf(PZ.mat, { overlay: true }) : plain(PZ.color, { roughness: 0.85 })) : null;
       const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
       const n = [-u[1], u[0]];
       const t = w.t;
@@ -203,6 +211,18 @@
             const g = m2.part === 'facade' ? 0.6 : 0;
             batch.poly(m2, mat, [P(pc.s0 - g, yy0 - g), P(pc.s1 + g, yy0 - g), P(pc.s1 + g, yy1 + g), P(pc.s0 - g, yy1 + g)], new T.Vector3(n[0] * sg, 0, n[1] * sg));
           };
+          // Modulis C: fasado zona; pirmame aukšte cokolis gali užeiti ant sienos (plinthH > 45 cm)
+          const facQ = (qf, y0, y1, sa, sb) => {
+            // matoma fasado dalis (N.Core.facade.faceSpan): zona neužeina ant gretimos sienos ir į vidinius kampus
+            const s0 = pc.s0, s1 = pc.s1;
+            if (sa != null) { pc.s0 = sa; pc.s1 = sb; }
+            if (fSpan) { pc.s0 = Math.max(pc.s0, fSpan.s0); pc.s1 = Math.min(pc.s1, fSpan.s1); }
+            if (pc.s1 - pc.s0 > 0.3) {
+              if (plExt > 0) { qf(y0, Math.min(y1, plExt), plM, { stage: 'found', level: 0, part: 'plinth', baseY: M(z0), zone: 'plinth' }); y0 = Math.max(y0, plExt); }
+              if (y1 > y0) qf(y0, y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0), zone: zRole });
+            }
+            pc.s0 = s0; pc.s1 = s1;
+          };
           if (room) {
             const top = Math.min(pc.y1, L.height);
             const m2 = { stage: 'interior', level: li, part: 'finish', baseY: M(z0), shadow: false };
@@ -210,7 +230,7 @@
             for (const sgm of finishSegs(rooms, w, u, n, sg, t, pc.s0, pc.s1, room)) {
               const rm = sgm.room;
               const qd = (yy0, yy1, mat, mm) => { const s0 = pc.s0, s1 = pc.s1; pc.s0 = sgm.s0; pc.s1 = sgm.s1; quad(yy0, yy1, mat, mm || m2); pc.s0 = s0; pc.s1 = s1; };
-              if (!rm) { if (w.ext && !basement) qd(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) }); continue; }
+              if (!rm) { if (w.ext && !basement) facQ(quad, pc.y0, pc.y1, sgm.s0, sgm.s1); continue; }
               const tile = r_tile(rm);
               if (tile) {
                 const th = tile.h === 'full' ? L.height : Math.min(L.height, +tile.h || 120);
@@ -219,7 +239,7 @@
               } else qd(pc.y0, top, finMat(wallMatFor(rm, w)));
             }
           } else if (w.ext && !basement) {
-            quad(pc.y0, pc.y1, facM, { stage: 'facade', level: li, part: 'facade', baseY: M(z0) });
+            facQ(quad, pc.y0, pc.y1);
           } else if (w.ext && basement) {
             // cokolinis aukštas: atidengta rūsio siena šlaite
             const bm = p.site && p.site.walkout ? facM : plain(p.exterior.plinth || '#55595f', { roughness: 0.85 });
@@ -230,8 +250,8 @@
       // cokolis (iki žemės – šlaite žemoje pusėje matosi aukštesnis)
       if (li === 0 && w.ext) {
         const outSg = rPos ? -1 : 1;
-        const pm = { stage: 'found', level: 0, part: 'plinth', baseY: 0 };
-        const pl = plain(p.exterior.plinth || '#55595f', { roughness: 0.85 });
+        const pm = { stage: 'found', level: 0, part: 'plinth', baseY: 0, zone: 'plinth' };
+        const pl = plM || plain(p.exterior.plinth || '#55595f', { roughness: 0.85 }); // Modulis C: cokolio medžiaga (N.Core.facade.plinthInfo)
         const hasBase = p.levels.some((l) => l.idx < 0 && N.levelPolys(p, l.idx).length);
         let gmin = TERRAIN_Y;
         const samples = [];

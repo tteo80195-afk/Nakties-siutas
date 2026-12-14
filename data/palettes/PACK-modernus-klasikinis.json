@@ -1,0 +1,64 @@
+{
+ "id": "PACK-modernus-klasikinis",
+ "kind": "pack",
+ "pack": "modernus-klasikinis",
+ "name": "Modernus klasikinis",
+ "note": "Moldingai, marmuras, žalvaris, aksomas ir ąžuolo eglutė.",
+ "generated": true,
+ "source": "data/styles/modernus-klasikinis.json",
+ "interior": {
+  "wall.in": {
+   "mat": "MAT-N-KAT-SNA-002"
+  },
+  "wall.accent": {
+   "product": "KAT-SNA-035",
+   "qty": 20
+  },
+  "wall.accent.bed": null,
+  "floor.day": {
+   "mat": "MAT-N-KAT-GRD-054"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-KAT-GRD-039"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-KAT-SNA-022"
+  },
+  "top": {
+   "mat": "MAT-N-KAT-VIR-034"
+  },
+  "splash": {
+   "mat": "MAT-N-KAT-SNA-022"
+  },
+  "front": {
+   "product": "KAT-VIR-071"
+  }
+ },
+ "furniture": "data/styles/modernus-klasikinis.json",
+ "swatch": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-002"
+  },
+  {
+   "role": "Marmuras",
+   "id": "KAT-SVE-061"
+  },
+  {
+   "role": "Eglutė",
+   "id": "KAT-GRD-054"
+  },
+  {
+   "role": "Aksomas",
+   "id": "KAT-SVE-056"
+  },
+  {
+   "role": "Žalvaris",
+   "id": "KAT-DUR-024"
+  },
+  {
+   "role": "Smėlio",
+   "id": "KAT-SNA-006"
+  }
+ ]
+}

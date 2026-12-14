@@ -1,0 +1,51 @@
+{
+ "id": "MAT-ROOF-PROFILE",
+ "name": "Profiliuota skarda",
+ "legacyId": "roof-profile-graphite",
+ "slots": [
+  "roof.cover"
+ ],
+ "color": "#3a3d41",
+ "tint": true,
+ "pbr": {
+  "tex": "seam",
+  "set": "CorrugatedSteel007A",
+  "realSize": [
+   1000,
+   1000
+  ],
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "corrugated",
+  "w": 250
+ },
+ "hatch": "metal",
+ "build": {
+  "price": {
+   "code": "STD-04",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 0.5,
+  "density": 7850,
+  "fireClass": "Broof(t1)",
+  "pitchDeg": [
+   14,
+   60
+  ],
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG CorrugatedSteel007A",
+  "url": "https://ambientcg.com/view?id=CorrugatedSteel007A"
+ },
+ "sample": true
+}

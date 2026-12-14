@@ -1,0 +1,61 @@
+{
+ "id": "PACK-skandinaviskas",
+ "kind": "pack",
+ "pack": "skandinaviskas",
+ "name": "Skandinaviškas",
+ "note": "Šviesu, natūralus medis, minkšti pilki tekstilės tonai, jokio blizgesio.",
+ "generated": true,
+ "source": "data/styles/skandinaviskas.json",
+ "interior": {
+  "wall.in": {
+   "mat": "MAT-N-KAT-SNA-002"
+  },
+  "wall.accent": null,
+  "wall.accent.bed": null,
+  "floor.day": {
+   "mat": "MAT-N-KAT-GRD-008"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-KAT-GRD-030"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-KAT-SNA-017"
+  },
+  "top": {
+   "mat": "MAT-N-KAT-VIR-031"
+  },
+  "splash": {
+   "mat": "MAT-N-KAT-VIR-038"
+  },
+  "front": {
+   "product": "KAT-VIR-007"
+  }
+ },
+ "furniture": "data/styles/skandinaviskas.json",
+ "swatch": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-002"
+  },
+  {
+   "role": "Grindys",
+   "id": "KAT-GRD-008"
+  },
+  {
+   "role": "Tekstilė",
+   "id": "KAT-SVE-004"
+  },
+  {
+   "role": "Medis",
+   "id": "KAT-SVE-038"
+  },
+  {
+   "role": "Balta",
+   "id": "KAT-VIR-038"
+  },
+  {
+   "role": "Akcentas – šalavijas",
+   "id": "KAT-SNA-008"
+  }
+ ]
+}

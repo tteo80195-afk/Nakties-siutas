@@ -1,0 +1,108 @@
+{
+ "id": "PAL-dark",
+ "kind": "style",
+ "style": "dark",
+ "name": "Šiuolaikinis tamsus",
+ "note": "Riešutas, grafito ir naktinės mėlynos sienos, juodi rėmai, šiltas apšvietimas.",
+ "generated": true,
+ "source": "app/js/styles.js N.STYLES.dark",
+ "exterior": {
+  "facade.main": {
+   "mat": "MAT-N-FAC-WOOD-CHARRED"
+  },
+  "facade.accent": {
+   "mat": "MAT-N-FAC-PLASTER-GRAPHITE"
+  },
+  "plinth": {
+   "mat": "MAT-PLINTH-GRAPHITE",
+   "color": "#2f3338"
+  },
+  "roof.cover": {
+   "mat": "MAT-N-ROOF-SEAM-BLACK"
+  },
+  "roof.cover.flat": {
+   "mat": "MAT-N-ROOF-PVC-BLACK"
+  },
+  "frame.out": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#111214"
+  },
+  "paving": {
+   "mat": "MAT-PAV-BLOCK"
+  },
+  "fence": {
+   "mat": "MAT-FENCE-PAINT",
+   "color": "#111214"
+  }
+ },
+ "interior": {
+  "floor.day": {
+   "mat": "MAT-N-FL-WALNUT"
+  },
+  "floor.night": {
+   "mat": "MAT-N-FL-WALNUT"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-FL-T-SLATE"
+  },
+  "floor.hall": {
+   "mat": "MAT-N-FL-T-ANTH-120"
+  },
+  "floor.tech": {
+   "mat": "MAT-FLR-EPOXY"
+  },
+  "wall.in": {
+   "mat": "MAT-N-PAINT-SIDABRAS"
+  },
+  "wall.in.bed": {
+   "mat": "MAT-N-PAINT-LAIVYNAS"
+  },
+  "wall.in.kids": {
+   "mat": "MAT-N-PAINT-JURA"
+  },
+  "wall.in.office": {
+   "mat": "MAT-N-PAINT-BUTELIS"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-PAINT-ANGLIS"
+  },
+  "ceiling": {
+   "mat": "MAT-CEIL-GK"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-TILE-ANTH-BIG"
+  },
+  "front": {
+   "mat": "MAT-FIN-LAMINATE",
+   "color": "#1f2022"
+  },
+  "top": {
+   "mat": "MAT-N-WT-GRANITE-BLACK"
+  },
+  "fabric": {
+   "mat": "MAT-FABRIC-WOVEN",
+   "color": "#8b3a3a"
+  },
+  "carcass": {
+   "mat": "MAT-FIN-OAK-VENEER",
+   "color": "#6e4a32"
+  },
+  "frame.in": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#111214"
+  }
+ },
+ "products": {
+  "intDoor": "int-hidden",
+  "door": "#2f3338",
+  "extDoor": "ext-pivot",
+  "extDoorColor": "#111214"
+ },
+ "swatch": [
+  "#6e4a32",
+  "#283a52",
+  "#3c3e40",
+  "#8b3a3a",
+  "#1f1d1c"
+ ]
+}

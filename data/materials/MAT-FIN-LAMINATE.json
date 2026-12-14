@@ -1,0 +1,35 @@
+{
+ "id": "MAT-FIN-LAMINATE",
+ "name": "Laminuota plokštė (fasadai, korpusai)",
+ "legacyId": null,
+ "slots": [
+  "front",
+  "carcass"
+ ],
+ "color": "#f2f2ef",
+ "tint": true,
+ "pbr": {
+  "tex": "panel",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "wood",
+ "build": {
+  "price": null,
+  "pricedBy": "product",
+  "unit": "m²",
+  "complex": false
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – panel"
+ },
+ "sample": false
+}

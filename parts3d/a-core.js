@@ -40,13 +40,19 @@
   function tileDims(mat) {
     if (!mat || (mat.tex !== 'tile' && mat.tex !== 'marble')) return null;
     if (mat.tileWH) return mat.tileWH.slice(0, 2).map(Number);
+    const mm = matHook('tileMM', mat); // E7: plytelės dydis iš medžiagos rašto (core/materials.js, data/materials)
+    if (mm) return [mm[0] / 10, mm[1] / 10];
     const m = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || '');
     if (m) return [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))];
     const t = mat.tile || 60;
     return [t, t];
   }
   /** Tekstūros rakto dalis plytelės dydžiui: „60x120“ (stačiakampė) arba mat.tile. */
-  function tileKey(mat) { const d = tileDims(mat); return d ? (d[0] === d[1] ? String(d[0]) : d[0] + 'x' + d[1]) : String(mat.tile || ''); }
+  function tileKey(mat) { const d = tileDims(mat); return (d ? (d[0] === d[1] ? String(d[0]) : d[0] + 'x' + d[1]) : String(mat.tile || '')) + (matHook('keyExtra', mat) || ''); }
+  /** E7 kabliukas: N.Core.materials.<fn>(N.MAT objektas) – medžiagos raštas / mastelis / rinkinys; be medžiagų modulio – undefined (senas elgesys). */
+  function matHook(fn, mat) { const M = N.Core && N.Core.materials; return M && M[fn] && mat ? M[fn](mat) : undefined; }
+  /** Lentos / dailylentės plotis mm iš medžiagos rašto (E7) arba 0. */
+  function boardMM(mat) { return matHook('boardMM', mat) || 0; }
   /** Plytelių skaičius tekstūroje [u, v]: n išilgai trumpesnės kraštinės, pasaulio dydis apytiksliai kvadratas. */
   function tileGrid(d, n) {
     const a = Math.min(d[0], d[1]);
@@ -403,7 +409,7 @@
   class Batch {
     constructor() { this.b = new Map(); }
     bucket(meta, material) {
-      const k = meta.stage + '|' + meta.level + '|' + (meta.part || '') + '|' + material.uuid + '|' + (meta.shadow === false ? 0 : 1);
+      const k = meta.stage + '|' + meta.level + '|' + (meta.part || '') + '|' + (meta.zone || '') + '|' + material.uuid + '|' + (meta.shadow === false ? 0 : 1); // zone – Modulis C fasado zona (userData.zone)
       let bk = this.b.get(k);
       if (!bk) { bk = { meta, material, pos: [], nor: [], uv: [] }; this.b.set(k, bk); }
       return bk;

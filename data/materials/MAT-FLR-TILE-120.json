@@ -1,0 +1,47 @@
+{
+ "id": "MAT-FLR-TILE-120",
+ "name": "Didelio formato plytelės",
+ "legacyId": "fl-tile-xl-light",
+ "slots": [
+  "floor"
+ ],
+ "color": "#e2ddd5",
+ "tint": true,
+ "pbr": {
+  "tex": "tile",
+  "set": "Tiles107",
+  "realSize": null,
+  "fit": "pattern",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "tiles",
+  "w": 1200,
+  "h": 1200,
+  "joint": 2
+ },
+ "hatch": "tile",
+ "build": {
+  "price": {
+   "code": "GRI-15",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 10,
+  "lambda": 1.3,
+  "density": 2300,
+  "fireClass": "A1fl",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG Tiles107",
+  "url": "https://ambientcg.com/view?id=Tiles107"
+ },
+ "sample": true
+}

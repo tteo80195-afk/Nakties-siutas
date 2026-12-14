@@ -37,7 +37,7 @@ const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? 
   const all = await pg.evaluate(() => {
     const save = {}; Object.keys(N.PRICES).forEach((k) => { save[k] = [N.PRICES[k].checked, N.PRICES[k].src]; N.PRICES[k].checked = true; N.PRICES[k].src = 'sheet'; });
     const p = N.normalize(N.TEMPLATES.find((t) => t.id === 'su-garazu-120').build());
-    const S = N.PriceUnc.summary(N.estimate(p));
+    const S = N.PriceUnc.summary(N.estimate(p, { extras: false })); // katalogo kainų būsenos; priedai pagal grafiką (T33, prielaidos) – be jų
     Object.keys(save).forEach((k) => { N.PRICES[k].checked = save[k][0]; N.PRICES[k].src = save[k][1]; });
     return { reserve: S.reserve, share: S.checkedShare, lo: S.lo / S.total, hi: S.hi / S.total, un: S.unchecked.length };
   });

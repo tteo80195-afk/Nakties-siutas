@@ -583,12 +583,21 @@
       k = k2;
     }
     let total = N.estimate(p).total;
+    // T34: perdangos atramų (laikanti siena, sija) kaina įskaičiuojama į biudžetą – jos pridedamos pabaigoje (N.Core.Structure.auto)
+    const supOf = (pp, t0) => {
+      if (!q.budget || !(N.Core && N.Core.Structure) || t0 < q.budget * 0.95) return 0;
+      try { const c = N.clone(pp); c._rev = (c._rev || 0) + 1; return N.Core.Structure.auto(c).length ? Math.max(0, N.estimate(c).total - t0) : 0; } catch (e) { return 0; }
+    };
+    let sup = supOf(p, total);
+    total += sup;
+    // su atramomis – 1 % atsarga: sklypo, baldų ir apšvietos pataisymai po šio žingsnio kainą dar šiek tiek padidina
+    const bud = () => (sup > 0 ? q.budget * 0.99 : q.budget);
     // Biudžetas: mažiname iki apatinės ploto ribos
-    for (let i = 0; q.budget && total > q.budget && i < 3; i++) {
+    for (let i = 0; q.budget && total > bud() && i < 3; i++) {
       const kLo = k * Math.pow(q.area[0] / A, 0.75);
-      const k2 = Math.max(kLo, k * Math.pow(q.budget / total, 0.8) * 0.99, KMIN);
+      const k2 = Math.max(kLo, k * Math.pow(bud() / total, 0.8) * 0.99, KMIN);
       if (k2 >= k - 0.004) break;
-      k = k2; p = mk(k); builds++; A = N.Norms.areas(p).naud; total = N.estimate(p).total;
+      k = k2; p = mk(k); builds++; A = N.Norms.areas(p).naud; total = N.estimate(p).total; sup = supOf(p, total); total += sup;
     }
     // Sklypas ir reglamentas
     const place = () => {

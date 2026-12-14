@@ -1218,7 +1218,7 @@
   const CHECKS = [
     ['Patalpų aukštis', ['height'], `${S12} 43 p. 1 lentelė (kambarys ≥ 2,5 m, pagalbinės ≥ 2,2 m); ${S09} 14 p., 4 priedas`, () => true,
       'Lubos turi būti pakankamai aukštos, kad kambaryje būtų patogu ir užtektų oro: gyvenamuosiuose kambariuose ir virtuvėje – bent 2,5 m, pagalbinėse patalpose – bent 2,2 m.'],
-    ['Mansardos aukštis ir plotas žemiau 1,6 m', ['attic'], `${S09} 4 priedas 3–4 eil. (pastogėje 2,3 m, po nuožulniomis lubomis 2,0 m); STR 2.02.01:2004 4.24 p. (žemiau 1,6 m – neįskaičiuojama); 50 % ploto ≥ 2,3 m – rekomendacija`, (p) => N.topLevel(p) > 0 && isPitched(p),
+    ['Mansardos aukštis ir plotas žemiau 1,6 m', ['attic'], `${S09} 4 priedas 3–4 eil. (pastogėje 2,3 m, po nuožulniomis lubomis 2,0 m); STR 2.02.01:2004 4.24 p. (žemiau 1,6 m – neįskaičiuojama); 50 % ploto ≥ 2,3 m – rekomendacija`, (p) => N.topLevel(p) > 0 && isPitched(p) && !!(N.Attic && N.Attic.info(p)), // be pastogės (pilno aukščio sienos) lubos lygios – netaikoma
       'Po šlaitu lubos žemėja. Grindų dalis, virš kurios lubos žemesnės nei 1,6 m, į plotą neskaičiuojama. Kad mansardos kambaryje būtų patogu, bent pusėje jo grindų lubos turėtų būti ne žemesnės kaip 2,3 m.'],
     ['Mažiausi patalpų plotai', ['area'], `${S12} 43 p. 1 lentelė (vienas kambarys ≥ 16 m², kiti ≥ 9 m²; mansardai netaikoma); virtuvei, voniai, WC – rekomendacija`, () => true,
       'Per mažame kambaryje nebetelpa reikalingi baldai. Svetainė turi būti bent 16 m², kiti kambariai (miegamieji, kabinetai) – bent 9 m².'],
@@ -1242,7 +1242,7 @@
       'Aukštas cokolis reiškia laiptelius prie įėjimo. Vežimėliui ar riedančiam lagaminui patogiau, kai įėjimas žemas arba yra pandusas.'],
     ['Lauko durų aukštis ir garažo vartai', ['doorh', 'garagegate'], `${S12} 35.6 p. (bekliūtis durų aukštis ≥ 2 m); ${S12} 59 p. (garažo vartai ≥ 2,3 m); ${S09} 47.12 p.`, () => true,
       'Pro duris turi būti galima praeiti nepasilenkus – bent 2 m aukščio. Garažo vartai – bent 2,3 m pločio, kad automobilis įvažiuotų saugiai.'],
-    ['Aptvarai prie žemų palangių', ['winguard'], `${S12} 35.1 p. (palangė < 0,9 m, lauke > 1,5 m žemiau – aptvaras ≥ 0,9 m); ${S09} 47.2 p.`, () => true,
+    ['Aptvarai prie žemų palangių', ['winguard'], `${S12} 35.1 p. (palangė < 0,9 m, lauke > 1,5 m žemiau – aptvaras ≥ 0,9 m); ${S09} 47.2 p.`, (p) => allLevels(p).some((li) => N.levelZ(p, li) - N.levelZ(p, 0) > R.guardDrop),
       'Antrame aukšte ar mansardoje pro žemą atidaromą langą galima iškristi. Toks langas turi turėti tvirtą aptvarą (prancūzišką balkoną) arba aukštesnę palangę.'],
     ['Durų pločiai', ['doorw'], `${S12} 35.6 p. (bekliūtis durų plotis ≥ 0,85 m); ${S09} 47.12 p.; kambarių durims 80 cm – rekomendacija`, () => true,
       'Pro siauras duris sunku įnešti baldus ir pravažiuoti vežimėliu. Lauko durų laisvas praėjimas turi būti bent 0,85 m (durys ~95–100 cm), kambarių durys – bent 80 cm.'],
@@ -1323,12 +1323,12 @@
       return { rooms, levels, top, ops, extDoors, mainDoor, stairs };
     });
   }
-  /** n > 0 – patikrinta n elementų (įrodymas); n = 0 – nepatikrinta su priežastimi. */
+  /** n > 0 – patikrinta n elementų (įrodymas); n = 0 – nepatikrinta su priežastimi ({miss}); {na} – netaikoma su priežastimi. */
   const E = (n, what, miss) => (n > 0 ? { n, what } : { miss });
   // Kiekvienos taisyklės (pagal pirmą kodą) įrodymas arba trūkstami duomenys: (p, x – ruleCtx, items – radiniai, list – visi radiniai)
   const EV = {
     height: (p, x) => E(x.rooms.length, 'patalpos', 'nėra patalpų'),
-    attic: (p, x) => (!(N.Attic && N.Attic.info(p)) ? { miss: 'mansardos (pastogės) geometrija neapskaičiuota' } : E(x.rooms.filter((r) => r.level === x.top).length, 'mansardos patalpos', 'mansardoje nėra patalpų')),
+    attic: (p, x) => E(x.rooms.filter((r) => r.level === x.top).length, 'mansardos patalpos', 'mansardoje nėra patalpų'),
     area: (p, x) => E(x.rooms.filter((r) => R.minArea[r.type]).length, 'patalpos su mažiausio ploto riba', 'nėra patalpų, kurioms nustatytas mažiausias plotas'),
     width: (p, x) => E(x.rooms.filter((r) => R.minWidth[r.type]).length, 'patalpos su mažiausio pločio riba', 'nėra patalpų, kurioms nustatytas mažiausias plotis'),
     light: (p, x) => E(x.rooms.filter((r) => LIGHT.includes(r.type) && netArea(p, r) > 2).length, 'gyvenamieji kambariai ir virtuvė', 'nėra gyvenamųjų kambarių ar virtuvės'),
@@ -1346,7 +1346,8 @@
     entrance: (p, x) => E(x.rooms.length, 'patalpos', 'nėra patalpų'),
     access: (p, x) => E(x.mainDoor ? 1 : 0, 'įėjimo durys', 'nėra įėjimo durų – slenksčio aukščio nustatyti negalima'),
     doorh: (p, x) => E(x.ops.filter((o) => o.o.kind === 'door' && o.ext && o.rooms[0]).length, 'lauko durys ir vartai', 'nėra lauko durų'),
-    winguard: (p, x) => E(x.ops.filter((o) => o.o.kind === 'window' && o.ext && N.levelZ(p, o.o.level) - N.levelZ(p, 0) > R.guardDrop).length, 'langai aukštesniuose aukštuose', 'aukštesniuose aukštuose nėra langų'),
+    // draudžianti taisyklė (žema palangė be aptvaro): kai sienose langų nėra, pavojaus nėra – netaikoma (ne „atitinka“)
+    winguard: (p, x) => { const n = x.ops.filter((o) => o.o.kind === 'window' && o.ext && N.levelZ(p, o.o.level) - N.levelZ(p, 0) > R.guardDrop).length; return n ? E(n, 'langai aukštesniuose aukštuose') : { na: 'aukštesniuose aukštuose sienose langų nėra' }; },
     doorw: (p, x) => E(x.ops.filter((o) => o.o.kind === 'door').length, 'durys', 'nėra durų'),
     garage: (p, x) => E(x.rooms.filter((r) => r.type === 'garage').length, 'garažai'),
     stairs: (p, x) => E(Math.max(0, x.levels.length - 1), 'aukštų poros', 'vienas aukštas'),
@@ -1371,6 +1372,8 @@
       if (U.heat && !N.HEATING[U.heat]) bad.push('šildymo būdas ' + U.heat);
       return bad.length ? { miss: 'nežinoma medžiaga ar sistema (U ir energija skaičiuota pagal numatytąją): ' + bad.join(', ') } : E(1, 'energijos balansas');
     },
+    'reg-height': () => E(1, 'reglamento aukščio riba'), 'reg-floors': () => E(1, 'reglamento aukštų riba'), 'reg-dist': () => E(1, 'reglamento atstumas iki ribų'),
+    'reg-line': () => E(1, 'statybos linija'), 'reg-pitch': () => E(1, 'reglamento nuolydžio ribos'), 'reg-green': () => E(1, 'reglamento želdynų dalis'),
     boiler: () => E(1, 'katilinė'),
     chimney: () => ({ miss: 'dūmtraukio vieta, aukštis virš kraigo ir kuro sandėlis modelyje nebraižomi – tikrina projektuotojas' }),
     'str-lintel': (p, x, items, list) => {
@@ -1393,9 +1396,10 @@
     if (items.length && codes.some((k) => ADVICE_FAILS.includes(k))) return { state: 'neatitinka' };
     if (!items.length && !applies(p)) return { state: 'netaikoma' };
     const ev = EV[codes[0]];
-    let r = { n: 1, what: '' };
+    let r = { n: 1, what: 'taisyklė' };
     if (ev) { try { r = ev(p, x, items, list) || r; } catch (e) { r = { miss: 'patikra nepavyko (' + (e && e.message ? e.message : 'klaida') + ')' }; } }
     if (r.miss != null) return { state: 'nepatikrinta', reason: MISS + r.miss };
+    if (r.na != null) return { state: 'netaikoma', reason: r.na };
     return { state: 'atitinka', basis: r.what ? r.what + ': ' + r.n : '' };
   }
   /** Rodomas būsenos tekstas: „Neatitinka – klaida“, „Atitinka – su patarimu“, „Nepatikrinta“, „Netaikoma“. */
@@ -2223,7 +2227,9 @@
       }
       h += `<div><h2>Plotai</h2>${areaTable(A, false, p)}</div>`;
       if (p.site) h += `<div><h2>Sklypo rodikliai</h2>${siteInfoHTML(p)}</div>`;
-      const furn = furnItems(p), sc = summaryCounts(p, list, furn);
+      // V2 (S3): suvestinė ir baldų radiniai – iš išvesties objekto D (N.Core.derive → D.norms: tas pats check, furnItems, summaryCounts)
+      const DN = N.Core && N.Core.derive ? N.Core.derive(p).norms : null;
+      const furn = DN ? DN.furn : furnItems(p), sc = DN ? DN.counts : summaryCounts(p, list, furn);
       h += `<div><h2>Normų patikra</h2><p class="mu" data-nsum="${sc.shown}">${sumTxt(sc, ['klaida', 'įspėjimas', 'patarimas'])}${sc.nepatikrinta ? ', ' + sumTxt(sc, ['nepatikrinta']) : ''}. Spustelėkite eilutę – parodysime vietą plane.</p>` + fixAllHTML(app, list);
       const groups = new Map();
       list.forEach((f, i) => { const k = f.level == null ? 'all' : f.level; if (!groups.has(k)) groups.set(k, []); groups.get(k).push([f, i]); });
@@ -2416,8 +2422,9 @@
     doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23);
     doc.text(lt('Normų ataskaita'), 14, 16);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(93, 101, 115);
-    doc.text(lt(`${stateSumTxt(stateCounts(cl))}. „Nepatikrinta“ – trūksta duomenų (nelaikoma atitinkančia). Supaprastinta patikra pagal STR, ne oficiali ekspertizė.`), 14, 22);
-    let y = 30;
+    doc.text(lt(`${stateSumTxt(stateCounts(cl))}.`), 14, 22);
+    doc.text(lt('„Nepatikrinta“ – trūksta duomenų, taisyklė nelaikoma atitinkančia. Supaprastinta patikra pagal STR, ne oficiali ekspertizė.'), 14, 26);
+    let y = 33;
     doc.setFontSize(8); doc.setTextColor(93, 101, 115);
     doc.text('Nr.', 14, y); doc.text(lt('Taisyklė'), 22, y); doc.text(lt('Būsena'), 104, y); doc.text(lt('Pastabos'), 128, y);
     y += 2; doc.setDrawColor(223, 226, 230); doc.line(14, y, 283, y); y += 4.5;
@@ -2445,7 +2452,7 @@
     /** Rodomas patalpos plotas (be žemesnių nei 1,6 m dalių) – sumos sutampa su naudinguoju / bendruoju plotu. */
     roomArea: CA.roomArea,
     /** Aukšto plotai iš N.Norms.areas: {naud, bend, gyv, pag, neg, gross}. */
-    summaryCounts,
+    summaryCounts, furnItems, // furnItems – baldų patikros radiniai normų skydeliui (N.Core.derive → D.norms.furn)
     levelArea: CA.levelArea, check, checklist, stateCounts, STATES: STATE, siteKnown, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
   // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
   N.Norms.U = { win: U_WIN, winOf: U_WIN_OF, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, vo: STR_A.vo, fanW: STR_A.fanModel, eta: 0.8, nInf: (recup) => (recup ? STR_A.n50Model.recup : STR_A.n50Model.natural) / 20, str: STR_A, hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };

@@ -47,7 +47,7 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
       A.setStep('cost'); A.normsOpen = false; A.renderPanel();
       const S = N.Price.summary(A.p), e = N.estimate(A.p), M = A.simModel(A.simStartDate());
       const pb = document.querySelector('#pb'), pr = pb.querySelector('.price1');
-      const cost = { big: pb.querySelector('.big b').textContent, eq: (pr && pr.querySelector('.pr-eq') || {}).textContent, rows: pr ? [...pr.querySelectorAll('.pr-l > div')].map((d) => [d.className, d.querySelector('span').textContent, d.querySelector('b').textContent]) : [], range: (pr && pr.querySelector('.pr-r') || {}).textContent || '', bars: [...pb.querySelectorAll('.bar em')].map((x) => x.textContent), dur: (pb.querySelector('.kpi-dur') || {}).textContent || '', txt: pb.innerText, eqText: N.Price.eqText(S) };
+      const cost = { big: pb.querySelector('.big b').textContent, eq: (pr && pr.querySelector('.pr-eq') || {}).textContent, rows: pr ? [...pr.querySelectorAll('.pr-l > div')].map((d) => [d.className, d.querySelector('span').textContent, d.querySelector('b').textContent]) : [], range: (pr && pr.querySelector('.pr-r') || {}).textContent || '', bars: [...pb.querySelectorAll('.bar em')].map((x) => x.textContent), hasExtras: [...pb.querySelectorAll('.bar span')].some((x) => x.textContent === 'Priedai pagal statybų grafiką'), dur: (pb.querySelector('.kpi-dur') || {}).textContent || '', txt: pb.innerText, eqText: N.Price.eqText(S) };
       A.setStep('build'); A.renderPanel();
       const bb = document.querySelector('#pb'), bp = bb.querySelector('.price1');
       const build = { kpi: (bb.querySelector('.kpi .hi b') || {}).textContent, p50: (bb.querySelectorAll('.simmc em')[0] || {}).textContent, p90: (bb.querySelectorAll('.simmc em')[1] || {}).textContent, eq: (bp && bp.querySelector('.pr-eq') || {}).textContent, total: bp && +bp.dataset.total, wallet: [...bb.querySelectorAll('.kpi > div')].map((d) => d.textContent).find((x) => /tereri/.test(x)) || '', dur: (bb.querySelector('.kpi-dur') || {}).textContent || '', txt: bb.innerText };
@@ -57,29 +57,34 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
       N._pdfFast = true;
       try { full = await b64(await N.exportPDF(A.p, null, { kind: 'full', planai: false, samata: true, normos: false, galerija: false, apdaila: false, fasadai: false, pjuviai: false, mazgai: false, isklotines: false, inzinerija: false })); } catch (er) { full = 'ERR ' + er.message; } finally { N._pdfFast = false; }
       const xl = new TextDecoder().decode(N.XLSX.build(A.p));
-      return { S, estTotal: e.total, totM: e.totalM, totD: e.totalD, estSh: e.estShare, uncEst: e.lines.filter((l) => N.PriceUnc.status(l) === 'est').reduce((a, l) => a + l.t, 0) / e.total, stagesSum: M.plan.stages.reduce((a, s) => a + s.cost, 0), mcP50: Math.round(M.mc.p50.cost), mcP90: Math.round(M.mc.p90.cost), cost, build, cli, full, xl, bal: document.querySelector('#bal').textContent };
+      const xl0 = e.lines.filter((l) => l.stage === 'extras');
+      return { S, estTotal: e.total, sub: e.subtotal, xN: xl0.length, xSum: xl0.reduce((a, l) => a + l.t, 0), xOk: xl0.every((l) => l.qty > 0 && l.unit && l.b && l.b.f && Math.abs(l.t - l.qty * l.unitPrice) < 1e-6), nStages: M.plan.stages.length, mcRaw50: M.mc.p50.cost, mcRaw90: M.mc.p90.cost, totM: e.totalM, totD: e.totalD, estSh: e.estShare, uncEst: e.lines.filter((l) => N.PriceUnc.status(l) === 'est').reduce((a, l) => a + l.t, 0) / e.total, stagesSum: M.plan.stages.reduce((a, s) => a + s.cost, 0), mcP50: Math.round(M.mc.p50.cost), mcP90: Math.round(M.mc.p90.cost), cost, build, cli, full, xl, bal: document.querySelector('#bal').textContent };
     }, id);
-    const S = r.S, allowed = new Set([Math.round(r.totM), Math.round(r.totD), S.base, S.total, S.p50, S.p90, Math.abs(S.addSum), ...S.adds.map((a) => Math.abs(a.amount))].concat(S.unc ? [S.unc.reserve, S.unc.lo, S.unc.hi] : []));
-    const sumAdds = S.adds.reduce((a, x) => a + x.amount, 0);
-    chk(S.base === Math.round(r.estTotal) && S.base + sumAdds === S.total && S.addSum === sumAdds && S.adds.every((a) => Number.isInteger(a.amount) && a.name && a.amount !== 0), `${id}: bazinė ${S.base} + priedai ${sumAdds} = ${S.total} (tiksliai)`, S.adds.map((a) => a.key + ' ' + a.amount).join(', '));
+    const S0 = r.S, R0 = Math.round;
+    // N.Core.Price.summary – pilnu tikslumu; rodoma – suapvalinta tik per N.Core.money
+    const S = Object.assign({}, S0, { base: R0(S0.base), total: R0(S0.total), p50: R0(S0.p50), p90: R0(S0.p90), addSum: R0(S0.addSum), adds: S0.adds.map((a) => Object.assign({}, a, { amount: R0(a.amount) })) });
+    const allowed = new Set([R0(r.totM), R0(r.totD), S.base, S.total, S.p50, S.p90, Math.abs(S.addSum), ...S.adds.map((a) => Math.abs(a.amount))].concat(S0.unc ? [R0(S0.unc.reserve), R0(S0.unc.lo), R0(S0.unc.hi)] : []));
+    const sumAdds = S0.adds.reduce((a, x) => a + x.amount, 0);
+    chk(Math.abs(S0.total - r.estTotal) < 1e-9 && Math.abs(S0.base - r.sub) < 1e-9 && Math.abs(S0.base + sumAdds - S0.total) < 1e-6 && Math.abs(r.xSum - sumAdds) < 1e-6 && r.xN > 0 && r.xOk, `${id}: viena suma – sąmata ${S0.total.toFixed(2)} = tarpinė suma ${S0.base.toFixed(2)} + ${r.xN} priedų eilučių etape „extras“ (kiekis × vieneto kaina, pagrindimas) ${sumAdds.toFixed(2)}`, S.adds.map((a) => a.key + ' ' + a.amount).join(', '));
     chk(Math.abs(r.estSh - r.uncEst) < 1e-9, `${id}: preliminarių kainų dalis – viena taisyklė (estimate.estShare = GRK-06 būsena „įvertinimas“: ${(r.estSh * 100).toFixed(1)} %); fiksuoto „±10 %“ nebėra`);
-    chk(S.total === r.stagesSum && S.p50 === r.mcP50 && S.p90 === r.mcP90 && S.p50 > 0 && S.p90 >= S.p50, `${id}: statybos kaina = „Statybos“ etapų kainų suma (${r.stagesSum}); P50 ${S.p50} / P90 ${S.p90} – Monte Karlo`);
+    chk(Math.abs(S0.total - r.stagesSum) <= r.nStages * 0.5 && S0.p50 === r.mcRaw50 && S0.p90 === r.mcRaw90 && S.p50 > 0 && S.p90 >= S.p50, `${id}: sąmatos suma = „Statybos“ etapų kainų suma ${r.stagesSum} (žaidime apvalinama etapais, ≤ ${r.nStages} × 0,5 €); P50 ${S.p50} / P90 ${S.p90} – Monte Karlo`);
     // sąmatos skydelis
     const C = r.cost, rowNum = (x) => +x.replace(/\D/g, '');
-    const rowsOk = C.rows.length === S.adds.length + 2 && rowNum(C.rows[0][2]) === S.base && rowNum(C.rows[C.rows.length - 1][2]) === S.total && S.adds.every((a, i) => rowNum(C.rows[i + 1][2]) === Math.abs(a.amount));
-    chk(norm(C.big) === money(S.total) && norm(C.eq) === norm(C.eqText) && /^Bazinė kaina [\d ]+ € [+−] priedai [\d ]+ € = [\d ]+ €$/.test(norm(C.eq)) && rowsOk && norm(C.range).includes('P50 ' + money(S.p50)) && norm(C.range).includes('P90 ' + money(S.p90)), `${id}: sąmatos skydelis – ${norm(C.big)}, „${norm(C.eq)}“, ${C.rows.length} eil., P50/P90`);
+    const rowsOk = C.rows.length === S.adds.length + 2 && rowNum(C.rows[0][2]) === S.base && rowNum(C.rows[C.rows.length - 1][2]) === S.total && S.adds.every((a, i) => rowNum(C.rows[i + 1][2]) === Math.abs(a.amount))
+      && Math.abs(C.rows.slice(0, -1).reduce((a, x) => a + (/^\s*−/.test(x[1]) ? -1 : 1) * rowNum(x[2]), 0) - S.total) <= (C.rows.length - 1) * 0.5;
+    chk(norm(C.big) === money(S.total) && norm(C.eq) === norm(C.eqText) && /^Sąmata be priedų [\d ]+ € [+−] priedai pagal grafiką [\d ]+ € = [\d ]+ €$/.test(norm(C.eq)) && rowsOk && norm(C.range).includes('P50 ' + money(S.p50)) && norm(C.range).includes('P90 ' + money(S.p90)), `${id}: sąmatos skydelis – ${norm(C.big)}, „${norm(C.eq)}“, ${C.rows.length} eil., P50/P90`);
     // viršutinėje dalyje (iki „Pagal etapus“) kitos sumos – tik medžiagos/darbai ir kaina už m² (ne kainos variantai)
     const topTxt = flat(norm(C.txt.split('Patikrintos kainos')[0]));
     const topSums = sums(topTxt), topOther = topSums.filter((v) => !allowed.has(v));
     chk(!topOther.length && topSums.length >= 6, `${id}: sąmatos viršuje visos € sumos – iš N.Price (ir medžiagos / darbai – bazinės kainos dalys), ${topSums.length} sumų`, topOther);
-    // apvalinama tik rodant: Σ rodomų etapų sumų ir rodoma bazinė kaina skiriasi ne daugiau kaip eilučių skaičius × 0,5 €
+    // apvalinama tik rodant: Σ rodomų etapų sumų (su „Priedai pagal statybų grafiką“) ir rodoma suma skiriasi ≤ eilučių skaičius × 0,5 €
     const barSum = C.bars.reduce((a, x) => a + rowNum(x), 0);
-    chk(C.bars.length > 3 && Math.abs(barSum - S.base) <= C.bars.length * 0.5, `${id}: Σ rodomų etapų (${C.bars.length}) ${barSum} vs bazinė ${S.base} – skirtumas ${Math.abs(barSum - S.base)} € ≤ ${C.bars.length} × 0,5 €`);
+    chk(C.bars.length > 3 && C.hasExtras && Math.abs(barSum - S.total) <= C.bars.length * 0.5, `${id}: Σ rodomų etapų (${C.bars.length}, su priedų etapu) ${barSum} vs suma ${S.total} – skirtumas ${Math.abs(barSum - S.total)} € ≤ ${C.bars.length} × 0,5 €`);
     const wl = norm(C.txt).replace(/Jūsų tererių: [\d ]+ T/, '');
     chk(!BAD_T.test(wl) && /Jūsų tererių: [\d ]+ T/.test(norm(C.txt)), `${id}: sąmatos skydelis – be „ T“ valiutos (piniginė – T)`, (wl.match(BAD_T) || [])[0]);
     // „Statybos“ skydelis
     const B = r.build;
-    chk(norm(B.kpi) === money(S.total) && norm(B.p50) === money(S.p50) && norm(B.p90) === money(S.p90) && B.total === S.total && norm(B.eq) === norm(C.eq), `${id}: „Statybos“ skydelis – statybos kaina ${norm(B.kpi)}, P50 ${norm(B.p50)}, P90 ${norm(B.p90)}, ta pati eilutė „bazinė + priedai“`);
+    chk(norm(B.kpi) === money(S.total) && norm(B.p50) === money(S.p50) && norm(B.p90) === money(S.p90) && Math.round(B.total) === S.total && norm(B.eq) === norm(C.eq), `${id}: „Statybos“ skydelis – statybos kaina ${norm(B.kpi)}, P50 ${norm(B.p50)}, P90 ${norm(B.p90)}, ta pati eilutė „bazinė + priedai“`);
     const bt = norm(B.txt).replace(/[\d ]+ T\s*jūsų tereriai/, '');
     chk(/[\d ]+ T/.test(norm(B.wallet)) && !BAD_T.test(bt.replace(/sumokama tereriais/, '')), `${id}: „Statybos“ – kainos eurais, piniginė „${norm(B.wallet).replace(/\s+/g, ' ').trim()}“`, (bt.match(BAD_T) || [])[0]);
     chk(/ T$/.test(norm(r.bal)), `${id}: žaidimo piniginė viršuje – tereriais (${norm(r.bal)})`);
@@ -100,12 +105,12 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
     else {
       const tx = pdfText(r.full, id + '-full'), ft = flat(tx);
       const cover = ft, sam = ft;
-      chk(cover.includes('STATYBOS KAINA') && cover.includes(money(S.total)) && cover.includes(money(S.base)) && cover.includes(flat(norm(C.eq))) && sam.includes('Bazinė kaina – sąmatos suma') && sam.includes(money(S.base)) && sam.includes('Statybos kaina (bazinė + priedai) ' + money(S.total)) && sam.includes('P50 ' + money(S.p50)) && S.adds.every((a) => sam.includes(money(Math.abs(a.amount)))), `${id}: pilnas PDF – viršelis ${money(S.total)}, suvestinė ir sąmata: bazinė ${money(S.base)} + priedai = ${money(S.total)}, P50`);
+      chk(cover.includes('STATYBOS KAINA') && cover.includes(money(S.total)) && cover.includes(flat(norm(C.eq))) && sam.includes('Tarpinė suma (sąmata be priedų) ' + money(S.base)) && sam.includes('Priedai pagal statybų grafiką') && new RegExp('Iš viso (≈ [\\d,]+ mėn\\. )?' + money(S.total)).test(sam) && sam.includes('P50 ' + money(S.p50)), `${id}: pilnas PDF – viršelis ${money(S.total)}; sąmatoje etapas „Priedai pagal statybų grafiką“, tarpinė suma ${money(S.base)}, iš viso ${money(S.total)}, P50`);
       chk(!BAD_T.test(ft) && !monthsBad(tx).length, `${id}: pilnas PDF – be „ T“ valiutos ir „1 T = 1 €“, mėnesiai su 1 skaitmeniu po kablelio`, (ft.match(BAD_T) || monthsBad(tx))[0]);
     }
     // XLSX
-    const xl = norm(r.xl), cellNum = (v) => new RegExp('<v>' + v + '(\\.0+)?</v>').test(xl);
-    chk(cellNum(S.base) && cellNum(S.total) && cellNum(S.p50) && cellNum(S.p90) && S.adds.every((a) => cellNum(a.amount)) && xl.includes(flat(norm(C.eq)).replace(/&/g, '&amp;')) && !BAD_T.test(xl.replace(/<[^>]+>/g, ' ')), `${id}: XLSX – bazinė, priedai, statybos kaina, P50/P90 tos pačios; be „ T“`);
+    const xl = norm(r.xl), vs = [...xl.matchAll(/<v>(-?[\d.]+)<\/v>/g)].map((m) => +m[1]), cellNum = (v) => vs.some((x) => Math.abs(x - v) < 0.01);
+    chk(cellNum(S0.base) && cellNum(S0.total) && cellNum(S0.p50) && cellNum(S0.p90) && S0.adds.every((a) => cellNum(a.amount)) && /GRF-/.test(xl) && xl.includes(flat(norm(C.eq)).replace(/&/g, '&amp;')) && !BAD_T.test(xl.replace(/<[^>]+>/g, ' ')), `${id}: XLSX – tarpinė suma, priedai (ir eilutės GRF-*), suma, P50/P90 tos pačios; be „ T“`);
     report.push({ id, S });
   }
 
@@ -131,14 +136,14 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
     return { S, Sc, hi, eq, eqC: N.Price.eqText(Sc), cl, co, xl, fmtSame, uncMid, mk: N.fmtMoney(100, { markup: 15 }) };
   });
   const Sc = pro.Sc, S0 = pro.S;
-  chk(Sc.base + Sc.adds.reduce((a, x) => a + x.amount, 0) === Sc.total && Math.abs(Sc.base - S0.base * 1.15) <= 1 && norm(pro.hi) === money(Sc.total) && norm(pro.eq).includes(norm(pro.eqC)), `statybininkas: kaina užsakovui ${Sc.base} + priedai ${Sc.addSum} = ${Sc.total} (antkainis 15 %), skydelyje ta pati`);
+  chk(Math.abs(Sc.base + Sc.adds.reduce((a, x) => a + x.amount, 0) - Sc.total) < 1e-6 && Math.abs(Sc.total - S0.total * 1.15) < 1e-6 && norm(pro.hi) === money(Sc.total) && norm(pro.eq).includes(norm(pro.eqC)), `statybininkas: kaina užsakovui ${Sc.base} + priedai ${Sc.addSum} = ${Sc.total} (antkainis 15 %), skydelyje ta pati`);
   if (!/^ERR/.test(pro.cl) && !/^ERR/.test(pro.co)) {
     const cl = flat(pdfText(pro.cl, 'pro-client')), co = flat(pdfText(pro.co, 'pro-cost'));
     chk(cl.includes(money(Sc.total)) && cl.includes(money(Sc.base)) && cl.includes(flat(norm(pro.eqC))) && !cl.includes('Savikaina') && !BAD_T.test(cl), `komercinis pasiūlymas PDF – užsakovui: bazinė ${money(Sc.base)} + priedai = ${money(Sc.total)}, be savikainos ir „ T“`);
     chk(pro.fmtSame && pro.mk === '115 €' && cl.includes('Intervalas') && cl.includes(norm(pro.uncMid)), `antkainis – aiškiu parametru N.fmtMoney(v, {markup}) (100 → ${pro.mk}); globalus N.fmtT nekeičiamas, GRK-06 lapas užsakovui su antkainiu (${norm(pro.uncMid)})`);
     chk(co.includes(money(S0.total)) && co.includes(money(S0.base)) && co.includes(money(Sc.total)) && !BAD_T.test(co), `vidinė kalkuliacija PDF – savikaina ${money(S0.base)} → ${money(S0.total)}, užsakovui ${money(Sc.total)}`);
   } else chk(false, 'statybininko PDF', [pro.cl.slice(0, 80), pro.co.slice(0, 80)]);
-  chk(new RegExp('<v>' + Sc.total + '(\\.0+)?</v>').test(pro.xl), 'statybininko XLSX – statybos kaina užsakovui', Sc.total);
+  chk([...pro.xl.matchAll(/<v>(-?[\d.]+)<\/v>/g)].some((m) => Math.abs(+m[1] - Sc.total) < 0.01), 'statybininko XLSX – statybos kaina užsakovui', Sc.total);
   // žiemos pradžia su žiemos priemonėmis: priedas „Žiemos priemonės“, tapatybė vis tiek tiksli; „Statybos“ skydelis rodo tą pačią sumą
   const wi = await pg.evaluate(() => {
     const A = N.App, o = A.simOpts(), now = new Date(), k = [0, 1, 2, 3, 4, 5, 6, 7, 8].find((j) => new Date(now.getFullYear(), now.getMonth() + j, 1).getMonth() === 10);
@@ -151,22 +156,22 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
     return { S, st, kpi };
   });
   const W0 = wi.S, wAdd = W0.adds.find((a) => a.key === 'winter');
-  chk(wAdd && wAdd.amount > 0 && W0.base + W0.adds.reduce((a, x) => a + x.amount, 0) === W0.total && W0.total === wi.st && norm(wi.kpi) === money(W0.total), `pradžia lapkritį su žiemos priemonėmis: ${W0.adds.map((a) => a.key + ' ' + a.amount).join(', ')} → ${W0.total} („Statybos“: ${norm(wi.kpi)})`);
+  chk(wAdd && wAdd.amount > 0 && Math.abs(W0.base + W0.adds.reduce((a, x) => a + x.amount, 0) - W0.total) < 1e-6 && Math.abs(W0.total - wi.st) <= 13 * 0.5 && norm(wi.kpi) === money(W0.total), `pradžia lapkritį su žiemos priemonėmis: ${W0.adds.map((a) => a.key + ' ' + Math.round(a.amount)).join(', ')} → ${W0.total} („Statybos“: ${norm(wi.kpi)})`);
   // Pro.apply keičia N.PRICES vietoje be _rev++ → sąmata ir kainos santrauka vis tiek perskaičiuojamos (N.PRICES_REV)
   const ap = await pg.evaluate(() => {
     const A = N.App, P = N.Pro, save = JSON.stringify(P.s);
     const S0 = N.Price.summary(A.p), l = A.est().lines.find((x) => x.src === 'sheet' && x.t > 1000), pr = N.PRICES[l.id];
     P.s.on = true; P.s.markup = 0; P.s.overrides = { [l.id]: { m: (pr.m || 0) * 2 + 10, d: pr.d } }; P.apply();
-    const S1 = N.Price.summary(A.p), fresh = Math.round(N.estimate(A.p).total), st1 = A.simModel(A.simStartDate()).plan.stages.reduce((a, s) => a + s.cost, 0);
+    const S1 = N.Price.summary(A.p), fresh = N.estimate(A.p).subtotal, st1 = A.simModel(A.simStartDate()).plan.stages.reduce((a, s) => a + s.cost, 0);
     P.s = JSON.parse(save); P.apply();
     const S2 = N.Price.summary(A.p);
     return { id: l.id, b0: S0.base, b1: S1.base, fresh, b2: S2.base, t1: S1.total, st1 };
   });
-  chk(ap.b1 === ap.fresh && ap.b1 !== ap.b0 && ap.b2 === ap.b0 && ap.t1 === ap.st1, `savi įkainiai (Pro.apply be _rev) – kaina perskaičiuota: ${ap.id} ${ap.b0} → ${ap.b1} → atstatyta ${ap.b2}`, ap);
+  chk(Math.abs(ap.b1 - ap.fresh) < 1e-6 && Math.abs(ap.b1 - ap.b0) > 1 && Math.abs(ap.b2 - ap.b0) < 1e-6 && Math.abs(ap.t1 - ap.st1) <= 13 * 0.5, `savi įkainiai (Pro.apply be _rev) – kaina perskaičiuota: ${ap.id} ${ap.b0} → ${ap.b1} → atstatyta ${ap.b2}`, ap);
   chk(!errs.length, 'be konsolės klaidų', errs.slice(0, 3).join(' | '));
 
   out.forEach((c) => console.log((c.ok ? 'OK   ' : 'FAIL ') + c.name + (c.info ? ' – ' + c.info : '')));
-  report.forEach(({ id, S }) => console.log(`  ${id}: bazinė ${S.base} | ${S.adds.map((a) => a.name + ' ' + a.amount).join(' | ')} | = ${S.total} | P50 ${S.p50} P90 ${S.p90} | rezervas ${S.unc && S.unc.reservePct} % ${S.unc && S.unc.reserve}`));
+  report.forEach(({ id, S }) => console.log(`  ${id}: bazinė ${S.base} | ${S.adds.map((a) => a.name + ' ' + a.amount).join(' | ')} | = ${S.total} | P50 ${S.p50} P90 ${S.p90} | rezervas ${S.unc && S.unc.reservePct} % ${S.unc && Math.round(S.unc.reserve)}`));
   const ok = out.every((c) => c.ok);
   console.log(ok ? `T33 VIENA KAINA: OK ${out.length}/${out.length}` : `T33 VIENA KAINA: KLAIDA ${out.filter((c) => !c.ok).length}/${out.length}`);
   await b.close(); srv.close(); process.exit(ok ? 0 : 1);

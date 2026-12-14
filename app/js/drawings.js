@@ -284,8 +284,25 @@
           const L2 = G.dist(e.a2, e.b2), pr = N.Attic.wallProfile(p, e.a2, e.b2, 0, zTop - z0, 0, L2, 'under');
           const P = [[e.a2[0], e.a2[1], z0], [e.b2[0], e.b2[1], z0]].concat(pr.slice().reverse().map((q) => [e.a2[0] + e.u[0] * q.s, e.a2[1] + e.u[1] * q.s, z0 + q.top]));
           F.push({ P, n: [e.o[0], e.o[1], 0], kind: 'wall', st: 'view', L: 'FASADAI', f: fm.f, pat: fm.pat, li, base: false });
-        } else F.push(vface(e.a2, e.b2, z0, zTop, e.o, { f: fm.f, pat: fm.pat, li, base: li < 0 }));
-        if (li === 0) F.push(vface(e.a2, e.b2, TER, 0, e.o, { f: mix(p.exterior.plinth || '#55595f', 0.12), kind: 'plinth', li }));
+        } else {
+          // Modulis C: fasado zonos (N.Core.facade) – kraštinė dalijama pagal sienų medžiagas (akcentai), cokolis gali užeiti ant sienos
+          const FZ = N.Core && N.Core.facade;
+          const segs = FZ && li >= 0 ? FZ.edgeSegs(p, li, e) : [{ s0: 0, s1: e.L, mat: null, role: 'main' }];
+          const PI = FZ && li === 0 ? FZ.plinthInfo(p) : null, zp = PI && PI.ext > 0 ? PI.ext : 0;
+          const sA = (e.a2[0] - e.a[0]) * e.u[0] + (e.a2[1] - e.a[1]) * e.u[1], sB = (e.b2[0] - e.a[0]) * e.u[0] + (e.b2[1] - e.a[1]) * e.u[1];
+          const at = (sv) => [e.a[0] + e.u[0] * sv + e.o[0] * S.extWall / 2, e.a[1] + e.u[1] * sv + e.o[1] * S.extWall / 2];
+          segs.forEach((sg, k) => {
+            const pa = k === 0 ? e.a2 : at(sg.s0), pb = k === segs.length - 1 ? e.b2 : at(sg.s1);
+            const ff = sg.mat ? facFill(N.MAT[sg.mat] || facadeMat(p, li)) : fm;
+            F.push(vface(pa, pb, z0 + zp, zTop, e.o, { f: ff.f, pat: ff.pat, li, base: li < 0, zone: sg.role, mat: sg.mat }));
+            if (li === 0) {
+              const P2 = FZ ? FZ.plinthInfo(p, sg.mat) : null;
+              const pf = P2 && P2.mat ? facFill(N.MAT[P2.mat]) : { f: mix((P2 && P2.color) || p.exterior.plinth || '#55595f', 0.12) };
+              F.push(vface(pa, pb, TER, zp, e.o, { f: pf.f, pat: pf.pat, kind: 'plinth', li, zone: 'plinth', mat: P2 ? P2.mat : null }));
+            }
+          });
+          void sA; void sB;
+        }
         // angos
         for (const op of openingsOnEdge(p, li, e)) {
           const o = op.o;
@@ -387,11 +404,14 @@
       }
       slabs.push({ pts: top3, thick, kind: opts.kind || 'roof', cover: rf.f });
     };
-    const gab = (pts) => {
+    const gab = (pts, rlevel, notGable) => {
       let n = newell(pts);
       const c = cen3(pts);
       if ((c[0] - hc[0]) * n[0] + (c[1] - hc[1]) * n[1] < 0) n = n.map((v) => -v);
-      F.push({ P: pts, n: [n[0], n[1], 0], kind: 'wall', f: fm.f, pat: fm.pat, st: 'view', L: 'FASADAI' });
+      // Modulis C: frontono zona (akcentas ant frontonų – N.Core.facade.gableMat, tas pats kaip 3D ir sąmatoje)
+      const gm = !notGable && N.Core && N.Core.facade ? N.Core.facade.gableMat(p, rlevel == null ? top : rlevel) : null;
+      const gf = gm ? facFill(N.MAT[gm.mat] || facadeMat(p, top)) : fm;
+      F.push({ P: pts, n: [n[0], n[1], 0], kind: 'wall', f: gf.f, pat: gf.pat, st: 'view', L: 'FASADAI', zone: gm ? 'gable' : 'main', mat: gm ? gm.mat : null });
     };
     const vbox = (pts, z0, z1, f, pat) => {
       for (let i = 0; i < pts.length; i++) {
@@ -517,20 +537,20 @@
       } else if (type === 'shed') {
         const yHiW = ybR + slope(W);
         sl([V(rr.al0, rr.ac0, ybR - slope(wr.ac0 - rr.ac0)), V(rr.al1, rr.ac0, ybR - slope(wr.ac0 - rr.ac0)), V(rr.al1, rr.ac1, ybR + slope(rr.ac1 - wr.ac0)), V(rr.al0, rr.ac1, ybR + slope(rr.ac1 - wr.ac0))]);
-        if (!A.e0) gab([V(wr.al0, wr.ac0, ybOuter), V(wr.al0, wr.ac1, ybOuter), V(wr.al0, wr.ac1, yHiW - thick / cosP)]);
-        if (!A.e1) gab([V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac0, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP)]);
-        if (!A.s1) gab([V(wr.al0, wr.ac1, ybOuter), V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP), V(wr.al0, wr.ac1, yHiW - thick / cosP)]);
+        if (!A.e0) gab([V(wr.al0, wr.ac0, ybOuter), V(wr.al0, wr.ac1, ybOuter), V(wr.al0, wr.ac1, yHiW - thick / cosP)], null, true);
+        if (!A.e1) gab([V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac0, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP)], null, true);
+        if (!A.s1) gab([V(wr.al0, wr.ac1, ybOuter), V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP), V(wr.al0, wr.ac1, yHiW - thick / cosP)], null, true);
       } else if (type === 'butterfly') {
         const yHiW = ybR + slope(W / 2);
         sl([V(rr.al0, rr.ac0, ybR + slope(mid - rr.ac0)), V(rr.al1, rr.ac0, ybR + slope(mid - rr.ac0)), V(rr.al1, mid, ybR), V(rr.al0, mid, ybR)]);
         sl([V(rr.al1, rr.ac1, ybR + slope(rr.ac1 - mid)), V(rr.al0, rr.ac1, ybR + slope(rr.ac1 - mid)), V(rr.al0, mid, ybR), V(rr.al1, mid, ybR)]);
         for (const [al, e] of [[wr.al0, A.e0], [wr.al1, A.e1]]) {
           if (e) continue;
-          gab([V(al, wr.ac0, ybOuter), V(al, mid, ybOuter), V(al, wr.ac0, yHiW - thick / cosP)]);
-          gab([V(al, mid, ybOuter), V(al, wr.ac1, ybOuter), V(al, wr.ac1, yHiW - thick / cosP)]);
+          gab([V(al, wr.ac0, ybOuter), V(al, mid, ybOuter), V(al, wr.ac0, yHiW - thick / cosP)], null, true);
+          gab([V(al, mid, ybOuter), V(al, wr.ac1, ybOuter), V(al, wr.ac1, yHiW - thick / cosP)], null, true);
         }
-        if (!A.s0) gab([V(wr.al0, wr.ac0, ybOuter), V(wr.al1, wr.ac0, ybOuter), V(wr.al1, wr.ac0, yHiW - thick / cosP), V(wr.al0, wr.ac0, yHiW - thick / cosP)]);
-        if (!A.s1) gab([V(wr.al0, wr.ac1, ybOuter), V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP), V(wr.al0, wr.ac1, yHiW - thick / cosP)]);
+        if (!A.s0) gab([V(wr.al0, wr.ac0, ybOuter), V(wr.al1, wr.ac0, ybOuter), V(wr.al1, wr.ac0, yHiW - thick / cosP), V(wr.al0, wr.ac0, yHiW - thick / cosP)], null, true);
+        if (!A.s1) gab([V(wr.al0, wr.ac1, ybOuter), V(wr.al1, wr.ac1, ybOuter), V(wr.al1, wr.ac1, yHiW - thick / cosP), V(wr.al0, wr.ac1, yHiW - thick / cosP)], null, true);
       } else if (type === 'mansard') {
         const steep = Math.tan((72 * Math.PI) / 180);
         const h1 = (AKr && AKr.li === top ? N.Attic.mansardH1(p, W) * 100 : 0) || Math.min(170, (W / 2) * steep * 0.6);

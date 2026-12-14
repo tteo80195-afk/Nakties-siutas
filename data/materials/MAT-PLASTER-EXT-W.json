@@ -1,0 +1,45 @@
+{
+ "id": "MAT-PLASTER-EXT-W",
+ "name": "Dekoratyvinis fasado tinkas, baltas",
+ "legacyId": "fac-deco-plaster",
+ "slots": [
+  "facade"
+ ],
+ "color": "#e8e2d6",
+ "tint": true,
+ "pbr": {
+  "tex": "plaster",
+  "set": "Plaster001",
+  "realSize": [
+   2000,
+   2000
+  ],
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": null,
+ "hatch": "plaster",
+ "build": {
+  "price": {
+   "code": "FAS-10",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 3,
+  "lambda": 0.7,
+  "density": 1700,
+  "fireClass": "A2-s1,d0",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "CC0",
+  "name": "ambientCG Plaster001",
+  "url": "https://ambientcg.com/view?id=Plaster001"
+ },
+ "sample": true
+}

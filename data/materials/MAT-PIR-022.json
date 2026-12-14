@@ -1,0 +1,45 @@
+{
+ "id": "MAT-PIR-022",
+ "name": "PIR plokštės, λ 0,022",
+ "legacyId": null,
+ "layerKey": "pir",
+ "slots": [
+  "layer"
+ ],
+ "color": "#e8e2c8",
+ "tint": false,
+ "pbr": {
+  "tex": "none",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "hatch"
+ },
+ "pattern": null,
+ "hatch": "insulation",
+ "visual": false,
+ "build": {
+  "price": {
+   "code": "SIL-03",
+   "mult": 1,
+   "perThicknessMM": 50
+  },
+  "unit": "m²",
+  "complex": false,
+  "insulation": true,
+  "lambda": 0.022,
+  "lambdaSource": "N.INSUL_TYPES (estimate.js)",
+  "density": 32,
+  "fireClass": "B-s2,d0",
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "own",
+  "name": "Nevizualinė sluoksnio medžiaga (tik pjūvio užpildas)"
+ },
+ "sample": true
+}

@@ -91,6 +91,9 @@ Cedreo lenkia arba lygus 10 srityse: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11. Mes aiškia
 12. **Sujungimas:** šaka `naktis-cedreo` → `main` – tavo sprendimas (aš main neliečiau).
 13. **Grindys ant šiltintos pamatų plokštės (PAM-02):** sąmata dar prideda GRI-01 (šiltinimas + išlyginamasis sluoksnis 39 €/m²), nors plokštė jau šiltinta – galimas dvigubas šiltinimas; grindinis šildymas (GRI-02) ant PAM-02 jau ištaisytas (S5). Patikrinti PAM-02 įkainio sudėtį su kainų pokalbiu.
 14. **Pakuočių dydžiai** (vinilas 2,0 m², parketlentės 1,9 m², gipsinis tinkas 30 kg / 13 kg/m²) – prielaidos, patikrinti.
+15. **Statybinio ploto apibrėžimas:** STR šaltinio nerasta e-seime – žymima „prielaida – tikslinama“; patvirtink šaltinį.
+16. **Kiekių bazė:** PAM-02, PAR-04, APL-05 skaičiuojami iki sienų ašių (kaip ARCHITEKTURA-v2 „axis“); matuojant pagal išorinį kontūrą sąmata būtų +0,3–1 %. Palikta ašims (mano sprendimas, atitinka dokumentą).
+17. **PP „nesudėtingasis statinys“** lyginamas su statybiniu plotu ≤ 80 m² – gal turėtų būti STR „bendrasis plotas“; patikrinti.
 
 
 - Git: visas nakties darbas push'inamas į viešą repozitoriją tteo80195-afk/Nakties-siutas, šaka `naktis-cedreo` (bent kas valandą ir po kiekvieno didesnio etapo). Į `main` nepush'inu – sujungti (merge) nuspręsi tu. Prieš pirmą push'ą istorija patikrinta: slaptažodžių, raktų ir asmeninių duomenų nėra (autorius visur „Claude <noreply@anthropic.com>“). Trečiųjų šalių bibliotekos `app/vendor` – MIT/Apache (three.js, jsPDF, pdf.js, three-gpu-pathtracer), šriftas Work Sans – OFL; jas viešai platinti galima.
@@ -370,3 +373,16 @@ Kainų pokalbis per ChatGPT rado T42–T75 (dar tikrinama, ar tikri). Pavojingia
   - playwright devDependency – padaryta;
   - priedai kaip eilutės – S2;
   - vienas laikančios sienos šaltinis – S1 ir E3.
+
+### 11:00 – V2-E3 baigtas, nukrypimai nuo ARCHITEKTURA-v2 (E3 agentas, priimta)
+- Schema 2: `core/schema.js`, `core/migrate.js` (idempotentiška, yra ir v1 vaizdas), `core/walls.js` (stabilūs raktai `w:<A>|<B|ext>:<n>`), 6 sluoksnių rinkiniai. `p.bearing` perkeltas į `wallProps`.
+- Testai: v2-schema.js 33/33; viršūnių poslinkiai – 2 176 iš 2 176 atvejų raktai stabilūs (senieji `d0_5` id šiais atvejais 1 004 kartus rodytų kitą sieną). A/B auksiniai vaizdai 29/29 identiški; issaugojimas.js 14/14.
+- Nukrypimai (priimti, Architektas gali peržiūrėti):
+  1. Sujungtos kolinearios sienos turi `key` (pirma atkarpa) ir `keys` (visos); `wallProps` – pagal atkarpą, todėl skirtingų savybių atkarpos nesujungiamos. Sujungimas paliktas, kad kiekiai nesikeistų.
+  2. `:n` – eilė išilgai pirmo kambario kraštinės. Viršūnės poslinkis jos nekeičia, bet pridėjus ar pašalinus viršūnę porą galima pernumeruoti; dokumento kriterijus apima tik poslinkį.
+  3. Numatytieji sluoksnių rinkiniai projekte nesaugomi – išvedami iš v1 laukų, kol E4 juos pakeis; saugomi tik autoriaus sprendimai (`wallProps`).
+  4. Rinkinių storiai = plano storiai (400 / 120 mm), kaip reikalauja dokumentas; tikra sandara (~475 mm su šiltinimu) ir dokumento 525 mm pavyzdys bus suderinti vėliau (inventorizacijos D13).
+  5. Rinkinio `bearing` reiškia „gali laikyti“, automatiškai netaikomas; laikanti tik su `wallProps.bearing` arba ≥ 15 cm.
+  6. Angų šaltinis dar `x, y`; `key` ir `along` išvedami (plan2d keitimas vėliau).
+  7. Migracija vyksta ir `N.normalize` – visi atmintyje esantys projektai ir atšaukimo momentai yra schema 2.
+- Toliau E3 → V2-E9 (keli stogai, garažo stogas SCN-01).

@@ -1,0 +1,47 @@
+{
+ "id": "MAT-SLATE-FAC",
+ "name": "Skalūno fasadas",
+ "legacyId": "fac-slate",
+ "slots": [
+  "facade"
+ ],
+ "color": "#4b4f54",
+ "tint": true,
+ "pbr": {
+  "tex": "stone",
+  "set": null,
+  "realSize": null,
+  "fit": "real",
+  "lod": {
+   "preview": "1K",
+   "render": "1K"
+  },
+  "fallback": "procedural"
+ },
+ "pattern": {
+  "type": "tiles",
+  "w": 300,
+  "h": 600,
+  "joint": 2
+ },
+ "hatch": "stone",
+ "build": {
+  "price": {
+   "code": "FAS-07",
+   "mult": 1
+  },
+  "unit": "m²",
+  "complex": false,
+  "thicknessMM": 8,
+  "lambda": 2.2,
+  "density": 2700,
+  "fireClass": "A1",
+  "ventilated": true,
+  "note": "prielaida – tikslinama pagal gamintojo deklaraciją"
+ },
+ "source": {
+  "license": "own",
+  "name": "Procedūrinė tekstūra (parts3d/a-pbr.js) – stone"
+ },
+ "sample": true
+}
