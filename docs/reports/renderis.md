@@ -1,7 +1,7 @@
 # Fotorealistinis renderis: triukšmo šalinimas ir kokybės matavimas (C1, 3 ratas)
 
 **Tikslas:** švarus kelių spindulių sekimo (path tracing, PT) vaizdas jau prie mažo mėginių skaičiaus (spp), įrodytas matavimu.
-**Rezultatas trumpai:** <!--SUMMARY-->
+**Rezultatas trumpai:** filtras pakelia PSNR 5–9 dB, o SSIM – 1,6–3,4 karto. Dienos eksterjeras su 64 spp ir filtru – **33,5 dB / 0,901** (tikslas ≥ 32 dB pasiektas jau prie 32 spp: 32,5 dB). Interjeras su 32 spp – **30,1 dB** prieš triukšmingą 512 spp etaloną. Įvertinus paties etalono triukšmą, tai ≈ 32,4 dB (įvertis, žr. žemiau). Visos trys scenos telpa į 5 min. net šiame kompiuteryje be GPU (480×270).
 
 ## Kas padaryta
 
@@ -43,9 +43,43 @@
 
 ## Rezultatai
 
-<!--TABLE-->
+Visi skaičiai išmatuoti prieš 512 spp etaloną; paryškinta – su filtru.
 
-**Tikslas „filtruotas 64 spp ≥ 32 dB PSNR“:** <!--TARGET-->
+| Scena | spp | be filtro PSNR / SSIM | su filtru PSNR / SSIM |
+|---|---|---|---|
+| Eksterjeras, diena | 32 | 27,92 dB / 0,552 | **32,54 dB / 0,888** |
+| Eksterjeras, diena | 64 | 30,75 dB / 0,682 | **33,52 dB / 0,901** |
+| Eksterjeras, diena | 128 | 33,33 dB / 0,786 | **33,97 dB / 0,909** |
+| Eksterjeras, naktis | 32 | 17,06 dB / 0,138 | **26,12 dB / 0,476** |
+| Eksterjeras, naktis | 64 | 19,69 dB / 0,203 | **26,48 dB / 0,494** |
+| Eksterjeras, naktis | 128 | 22,22 dB / 0,280 | **27,35 dB / 0,520** |
+| Interjeras, diena | 32 | 21,49 dB / 0,238 | **30,11 dB / 0,694** |
+| Interjeras, diena | 64 | 24,03 dB / 0,332 | **31,03 dB / 0,720** |
+| Interjeras, diena | 128 | 26,47 dB / 0,443 | **31,56 dB / 0,735** |
+
+**Dienos scena prieš 1024 spp etaloną.** Etalonas atvaizduotas fone, žemiausiu prioritetu. Jo pirmieji 512 mėginių sutampa su 512 spp etalonu (ta pati sėkla), todėl eilutė „512 prieš 1024“ rodo tik viršutinę ribą.
+
+| Diena prieš 1024 spp | spp | be filtro | su filtru |
+|---|---|---|---|
+| 512 spp etalonas | 512 | 43,11 dB / 0,972 | – |
+| | 32 | 28,04 dB / 0,558 | **32,90 dB / 0,913** |
+| | 64 | 30,99 dB / 0,693 | **33,98 dB / 0,926** |
+| | 128 | 33,77 dB / 0,801 | **34,49 dB / 0,934** |
+
+**Etalono triukšmo pataisa (įvertis).** Naktį ir interjere 512 spp etalonas pats dar triukšmingas, todėl net tobulas vaizdas prieš jį negautų aukšto PSNR. Etalono triukšmo dispersija įvertinta iš nefiltruotų 32 ir 128 spp kadrų:
+
+- MSE(n) = σ²/n + σ²/512, iš to σ² = (MSE₃₂ − MSE₁₂₈) / (1/32 − 1/128);
+- ši dalis σ²/512 atimama iš filtruoto kadro MSE.
+
+Tai **įvertis, ne matavimas**: jis daro prielaidą, kad triukšmas nepriklausomas ir tonų atvaizdavimas jo neiškreipia.
+
+| Scena | etalono triukšmo riba | 32 + filtras | 64 + filtras | 128 + filtras |
+|---|---|---|---|---|
+| Eksterjeras, diena | 40,2 dB | ≈ 33,4 dB | ≈ 34,6 dB | ≈ 35,2 dB |
+| Eksterjeras, naktis | 29,4 dB | ≈ 28,8 dB | ≈ 29,5 dB | ≈ 31,5 dB |
+| Interjeras, diena | 33,9 dB | ≈ 32,4 dB | ≈ 34,1 dB | ≈ 35,3 dB |
+
+**Tikslas „filtruotas 64 spp ≥ 32 dB PSNR“:** eksterjere dieną **pasiektas** (33,52 dB prieš 512 spp etaloną; 33,98 dB prieš 1024 spp). Interjere 31,03 dB prieš 512 spp etaloną, o įvertinus etalono triukšmą ≈ 34,1 dB. Naktį **nepasiektas**: 26,5 dB, įvertis ≈ 29,5 dB. Nakties 512 spp etalonas per triukšmingas (jo paties riba 29,4 dB), kad parodytų daugiau. Tam reikėtų 2048+ spp etalono (≈ 1,5 val. šiame kompiuteryje) arba GPU.
 
 Iškarpos (×2, iš kairės: 32 spp, 64 spp, 32 spp + filtras, 64 spp + filtras, etalonas 512 spp):
 
@@ -57,11 +91,43 @@ Visi kadrai (64 spp be filtro | 64 spp su filtru | etalonas):
 
 ### Pastabos
 
-<!--NOTES-->
+- **Interjeras su 16–32 spp.** Sienose nebėra vertikalių ruožų: ankstesnis gylio svoris įstrižoje sienoje leido lieti tik vertikaliai, dabar 1/gylis numatomas pagal plokštumą. Žemo dažnio dėmės smarkiai sumažėjo, nes vaikščiojimo režime filtras daro 7 žingsnius, iki 64 px. Su 16 spp dar matomos labai silpnos dėmės, su 32 spp – vos. Todėl **interjeras pagal nutylėjimą kaupia bent 32 mėginius** (`minSamples: 32` nuotraukos lange; laikas gali viršyti biudžetą, bet ne daugiau kaip 3 kartus, o „Baigti dabar“ veikia visada). 16 spp interjere: ≈ 29,7 dB / 0,71 su filtru (nefiltruotas – 18–19 dB; matuota su įjungtu šaltinio parinkimu pagal galią, kuris filtruoto rezultato beveik nekeičia).
+- **Kraštai.** Pikseliai, kur vienu metu matomos kelios plokštumos, nefiltruojami. Iki 64 spp eksterjere ir visada interjere juose naudojamas švelnus 3×3 vidurkis: interjere +0,9 dB prie 32 spp, o prie 64 spp eksterjere vidurkis jau tik sulietų smulkmenas.
+- **Šviesos šaltinio parinkimas** pagal galią ÷ atstumą² (pusė tikimybės tolygiai, `ptPatchLightPick`). Naktį +0,1 dB (26,58 prieš 26,48 dB su 64 spp, filtruota). Dieną interjere nefiltruotas kadras pablogėjo 0,45 dB, nes saulė gauna mažiau mėginių, todėl įjungta tik naktį. Nakties triukšmą daugiausia lemia ne lempų parinkimas, o silpnas mėnulio ir dangaus apšvietimas didelėje vejoje. Tai tolesnis darbas.
+- **Sobolio seka** (bibliotekos `RANDOM_TYPE 1`) prieš PCG interjere: 16 spp 29,78 dB, 32 spp 30,30 dB su filtru (+0,1–0,2 dB). Paleidimas buvo lėtesnis (kompiuteris tuo metu apkrautas, todėl neaišku, ar dėl sekos), todėl pagal nutylėjimą lieka PCG; įjungiama `renderPathTraced({ randomType: 1 })`. Stratifikuota seka (2) palieka nekintantį labirinto raštą, todėl nenaudojama.
+- **Filtro poslinkis.** Filtras šiek tiek nulygina smulkiausią tekstūros reljefą (žolė, čerpės) ir minkština kontaktinius šešėlius. Todėl filtruoto kadro PSNR auga lėčiau nei nefiltruoto, o prie 128 spp eksterjere skirtumas tik +0,6 dB. Filtras silpnėja didėjant spp, tad neblogina vaizdo.
+- **Lyginimo sąlygos.** Matavimo kompiuteris bendras su kitais agentais. Kokybės skaičiams tai įtakos neturi (mėginių skaičius fiksuotas), greičiui – turi (žr. žemiau).
 
 ## Greitis
 
-<!--SPEED-->
+Išmatuota 480×270 px, SwiftShader, 4 CPU branduoliai, be GPU. Mažiausios apkrovos paleidimas (vidutinė apkrova ≈ 4); kitų paleidimų laikai buvo iki 1,5 karto ilgesni.
+
+| Scena | 32 spp | 64 spp | 128 spp | spp/s |
+|---|---|---|---|---|
+| Eksterjeras, diena | 67 s | 121 s | 216 s | ≈ 0,59 |
+| Eksterjeras, naktis | 100 s | 182 s | 335 s | ≈ 0,38 |
+| Interjeras, diena | 250 s | 504 s | 1031 s | ≈ 0,12 |
+
+Interjeras lėčiausias: uždaroje erdvėje spinduliai atšoka daugiau kartų, o šviesa per langus ir nuo lempų randama sunkiau.
+
+### „≤ 5 min.“ lentelė
+
+| Scena | Rekomenduojamas spp (be dėmių su filtru) | Šis kompiuteris (CPU), 480×270 – išmatuota | GPU, 1920×1080 – **įvertis** |
+|---|---|---|---|
+| Eksterjeras, diena | 32–64 | 67–121 s ✔ | ≈ 10–100 s |
+| Eksterjeras, naktis | 64 | 182 s ✔ | ≈ 15–150 s |
+| Interjeras, diena | 32 | 250 s ✔ | ≈ 20–200 s |
+
+**GPU įverčio metodas (neišmatuota).**
+
+1. Laikas šiame kompiuteryje padauginamas iš 16 (1920×1080 turi 16 kartų daugiau pikselių nei 480×270).
+2. Rezultatas padalijamas iš GPU ir SwiftShader pralaidumo santykio, kuris paimtas iš FP32 skaičiavimo galios:
+   - SwiftShader 4 branduoliuose – ≈ 0,1 TFLOPS;
+   - integruota grafika (pvz. Intel Iris Xe) – ≈ 2 TFLOPS → ×20;
+   - vidutinė diskreti plokštė (pvz. RTX 3060) – ≈ 13 TFLOPS → ×100 (mažesnis efektyvumas dėl spindulių išsišakojimo įskaičiuotas).
+3. Pvz. interjeras su 32 spp: 250 s × 16 = 4000 s; integruotai GPU ≈ 200 s, diskrečiai ≈ 40 s.
+
+Neapibrėžtis – iki 2–3 kartų į abi puses. Todėl GPU stulpelis yra intervalas, o tikrą skaičių reikia pamatuoti (žr. žemiau). Pagal šį įvertį 5 min. 1920×1080 kadrui užtenka ir integruotos grafikos.
 
 ### Kaip pamatuoti tikrą GPU greitį
 
@@ -81,9 +147,9 @@ Matavimo įrankis veikia bet kuriame kompiuteryje su Chrome / Edge. Programinio 
 
 ## Failai
 
-- `parts3d/e-pt.js` (naujas): triukšmo šalintuvas, firefly riba.
+- `parts3d/e-pt.js` (naujas): triukšmo šalintuvas, firefly riba, šviesos šaltinio parinkimas pagal galią.
 - `parts3d/e-view.js`: `renderPathTraced` – filtro prijungimas, ekspozicijos riba, kadrų fiksavimo kabliukas matavimams (`captureAt`, `onCapture`).
 - `parts3d/a-pbr.js`, `a-core.js`: Fresnel stiklas.
 - `parts3d/d-furn.js`: medžio modelis, lapų kortelės.
-- `app/js/photo.js`: jungiklis „Triukšmo šalinimas“.
+- `app/js/photo.js`: jungiklis „Triukšmo šalinimas“, interjerui bent 32 mėginiai (`minSamples`).
 - Matavimo įrankiai (ne repozitorijoje): `c1meas.js` (kadrai), `metrics.py` (PSNR / SSIM, iškarpos).

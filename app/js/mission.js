@@ -59,6 +59,7 @@
       snap: (p) => ({ t: JSON.stringify(indoor(p).map((r) => r.type + r.name)) }),
       done: (p, s) => !!(A().sel && A().sel.kind === 'room') || JSON.stringify(indoor(p).map((r) => r.type + r.name)) !== s.t, wait: true, demo: () => demoRooms(),
       hi: () => (inStep('plan') ? (A().sel && A().sel.kind === 'room' ? '#pb .types' : roomEl() || '#svg') : tab('plan')),
+      auto: () => { tool('select'); if (A().sel) A().select(null); },
       open: ['Rodyti kambarius', () => tool('select')] },
     { id: 'openings', title: 'Langai ir durys', text: 'Įrankiu „Langas“ arba „Durys“ spustelėkite ant sienos. Programa patikrins, ar kambariui pakanka šviesos, o durims – praėjimo.',
       snap: (p) => ({ n: p.openings.length }), done: (p, s) => p.openings.length > s.n, wait: true, demo: () => demoOpening(),

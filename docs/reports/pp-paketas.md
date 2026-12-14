@@ -1,6 +1,6 @@
 # „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra
 
-Sugeneruota: 2026-12-14 01:43 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
+Sugeneruota: 2026-12-14 01:56 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
 
 **Rezultatas: 5/5 šablonų be klaidų, konsolės klaidų 0.**
 
@@ -10,11 +10,11 @@ PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba 
 
 | Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | 8 priedo sąrašas | „patikrinti“ | Laikas |
 |---|---|---|---|---|---|---|---|---|---|---|
-| seimos-100 | cover 10, hRidge 5 | 17 (laukta 17) | OK | 0 skirtumų | visi 18 | 2/2 | 17/17 | 14 punktų OK | 25 | 34 s |
-| su-garazu-120 | dist 12, green 85, line 20 | 18 (laukta 18) | OK | 0 skirtumų | visi 18 | 5/5 | 18/18 | 14 punktų OK | 26 | 20 s |
-| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 3/3 | 19/19 | 14 punktų OK | 26 | 20 s |
-| mansarda-130 | — | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 1/1 | 19/19 | 14 punktų OK | 26 | 20 s |
-| su-rusiu | hEave 2.5 | 18 (laukta 18) | OK | 0 skirtumų | visi 18 | 1/1 | 18/18 | 14 punktų OK | 25 | 15 s |
+| seimos-100 | cover 10, hRidge 5 | 17 (laukta 17) | OK | 0 skirtumų | visi 18 | 2/2 | 17/17 | 14 punktų OK | 25 | 39 s |
+| su-garazu-120 | dist 12, green 85, line 20 | 18 (laukta 18) | OK | 0 skirtumų | visi 18 | 5/5 | 18/18 | 14 punktų OK | 26 | 30 s |
+| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 3/3 | 19/19 | 14 punktų OK | 26 | 31 s |
+| mansarda-130 | — | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 1/1 | 19/19 | 14 punktų OK | 26 | 34 s |
+| su-rusiu | hEave 2.5 | 18 (laukta 18) | OK | 0 skirtumų | visi 18 | 1/1 | 18/18 | 14 punktų OK | 25 | 34 s |
 
 ## Lapų sudėtis (seimos-100)
 
