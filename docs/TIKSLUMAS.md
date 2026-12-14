@@ -50,11 +50,31 @@ Išsamiai – `docs/golden-changes.md` skyrius „Suma nuo E0 – išskaidymas p
 |---|---:|---|
 | Grafiko priedai GRF-* įtraukti į sąmatos sumą (V2-E1 / T53) | +4,87 | apskaitos pakeitimas (anksčiau tik simuliacijoje); dubliavimo nėra; dydžiai GRF-SIL (~4 300 €/namui) ir GRF-BRA (~3 650 €) – įtartini, tikrinti kainų pokalbiui |
 | G/b lubų perdanga po šlaitiniu stogu (T77) | +4,35 | pagrįsta – savininko sprendimas |
-| TK-311 HST rėmo kainos santykis | +0,87 | įtartina – prielaida |
+| TK-311 HST rėmo kainos santykis | +0,87 → **+0,43** | patikslinta: riba pagal rinkos duomenis (aliuminis ≤ ×1,6, medis–aliuminis ≤ ×1,5); prielaida – tikslinti LT gamintojų kainomis |
 | Kiekių tikslumo korekcijos (aplinka, tinkavimas, apdaila, fasadas, sienos, sijos) | −2,61 | pagrįsta – etalonais įrodyti realūs kiekiai |
 
-**Santrauka:** sąmata be priedų +2,61 %, iš jos pagrįsta +1,74 % (T77 − korekcijos), įtartina +0,87 % (TK-311). Priedai +4,87 % – ne kiekių augimas.
+**Santrauka (po TK-311 patikslinimo suma nuo E0 = +7,05 %):** sąmata be priedų +2,17 %, iš jos pagrįsta +1,74 % (T77 − korekcijos), prielaida +0,43 % (TK-311 su rinkos riba). Priedai +4,87 % – ne kiekių augimas.
 B8 (PAM-04 ne rūsiui) ištaisyta, dvigubo skaičiavimo nerasta (išskyrus D3 – ~218 € šlaito projekte, ekspertui).
+
+## Reikia kainų lapo eilučių (Chat patikrinimui)
+
+| Kodas | Kas | Dabar | Ko reikia |
+|---|---|---|---|
+| APL-ZEM-01 | Grunto kasimas ir išvežimas: aplinkos dangų ir baseino iškasa, reljefo žemės darbai šlaite, lauko tinklų tranšėjos (B8 – nebe PAM-04) | prices.js įvertis **24 €/m³** (lygus PAM-04), rodoma „prielaida – tikslinama“ | eilutė kainų lape (skyrius „Aplinka“ arba „Paruošiamieji“) su šaltiniu ir data; atskirai įvertinti siauros tranšėjos (rankinis / mažas ekskavatorius) €/m³ – ji paprastai brangesnė už atvirą iškasą |
+| LAN-05 + rėmas | Pakeliamas-stumdomas langas (HST) aliuminio / medžio–aliuminio profiliu | LAN-05 610 €/m² laikoma PVC; kitiems rėmams × min(rėmų santykis; riba 1,6 / 1,5 / 1,4) | LT gamintojų kaina aliuminio ir medžio–aliuminio HST €/m² (arba atskiros eilutės LAN-05-AL, LAN-05-MA) |
+
+## Sprendimas savininkui: D3 – augalinis gruntas po namu šlaite
+
+Šlaite žemė po namu kasama iki grindų pagrindo (−45 cm, TK-262) ir apima augalinio grunto sluoksnį, kurį jau nuima PAR-04 („Augalinio grunto nukasimas“,
+pėdsakas × 1,6, 2,5 €/m²). Lygiame sklype (visi 29 šablonai) poveikio nėra – tik projektams šlaite.
+
+| Variantas | Kaip | Poveikis etalone `sklypas` (pėdsakas 87,36 m²) |
+|---|---|---|
+| **A** (paprastas) | PAR-04 plotas mažinamas pėdsaku, kai po namu kasama žemė (augalinis gruntas iškasamas kartu su kasimu) | −87,36 × 2,5 = **−218 €** |
+| **B** (tikslesnis) | Kasimo po namu tūris mažinamas augalinio sluoksnio tūriu (storis t – reikia sprendimo: 0,2 arba 0,3 m), PAR-04 lieka | t = 0,2 m: −87,36 × 0,2 × 24 = **−419 €**; t = 0,3 m: **−629 €** |
+| Dabar | abu skaičiuojami (dvigubai augalinio sluoksnio dalis) | 0 € |
+
+Rekomendacija: **B su t = 0,25 m** (tipinis LT augalinio sluoksnio storis – prielaida), jei savininkas pritaria; kitaip – A. Etalono rankinė reikšmė keičiama tik po sprendimo.
 
 ## T42–T76 būsena (kainų pokalbio sąrašas, tyrėjo verdiktai „patvirtinta“)
 

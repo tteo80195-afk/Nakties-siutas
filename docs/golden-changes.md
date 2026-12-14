@@ -3,17 +3,17 @@
 <!-- SUMA-NUO-E0:pradžia -->
 ## Suma nuo E0 (bazė – paskelbta versija ff227dd, jos auksiniai vaizdai fda8512 → dabartiniai tests/golden/*.json)
 
-Sugeneruota 2026-12-14 13:43 UTC komanda `node tools/golden-summary.js` (ją kviečia ir `node tests/golden.js --write`); ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
+Sugeneruota 2026-12-14 13:46 UTC komanda `node tools/golden-summary.js` (ją kviečia ir `node tests/golden.js --write`); ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 7 442 940 € (**+7,49 %**; šablonų pokytis +2,33 % … +11,76 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,9 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 7 412 460 € (**+7,05 %**; šablonų pokytis +2,33 % … +10,24 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,9 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 282 045 | +9,53 % | 7,5 % |
-| barn-15 | 248 894 | 261 829 | +5,20 % | 7,7 % |
-| barn-90 | 195 642 | 209 458 | +7,06 % | 6,5 % |
+| atriumas-170 | 257 501 | 278 285 | +8,07 % | 7,5 % |
+| barn-15 | 248 894 | 258 932 | +4,03 % | 7,7 % |
+| barn-90 | 195 642 | 205 711 | +5,15 % | 6,6 % |
 | cabin-40 | 122 224 | 130 586 | +6,84 % | 6,3 % |
-| drugelis-110 | 206 824 | 220 535 | +6,63 % | 6,4 % |
+| drugelis-110 | 206 824 | 217 646 | +5,23 % | 6,5 % |
 | dviaukstis-180 | 292 600 | 317 342 | +8,46 % | 9,7 % |
 | dviaukstis-terasa | 249 009 | 264 525 | +6,23 % | 7,2 % |
 | dvibutis | 327 747 | 353 836 | +7,96 % | 10,0 % |
@@ -22,11 +22,11 @@ Visų 29 šablonų sumų suma: 6 924 411 → 7 442 940 € (**+7,49 %**; šablon
 | keturslaitis-140 | 241 578 | 266 004 | +10,11 % | 8,3 % |
 | klasika-mansarda | 248 898 | 257 849 | +3,60 % | 7,9 % |
 | kompaktiskas-110 | 187 515 | 196 088 | +4,57 % | 7,0 % |
-| kubas-160 | 279 994 | 297 058 | +6,09 % | 6,5 % |
-| l-150 | 245 908 | 273 348 | +11,16 % | 8,9 % |
+| kubas-160 | 279 994 | 293 298 | +4,75 % | 6,5 % |
+| l-150 | 245 908 | 269 589 | +9,63 % | 8,9 % |
 | mansarda-130 | 243 807 | 249 484 | +2,33 % | 8,4 % |
 | miesto-3 | 252 416 | 270 107 | +7,01 % | 6,8 % |
-| mini-barn-60 | 151 209 | 166 112 | +9,86 % | 5,9 % |
+| mini-barn-60 | 151 209 | 163 119 | +7,88 % | 5,9 % |
 | pusantro-160 | 276 411 | 286 476 | +3,64 % | 9,2 % |
 | seimos-100 | 180 689 | 193 663 | +7,18 % | 7,3 % |
 | skandinaviskas-120 | 225 792 | 247 892 | +9,79 % | 8,1 % |
@@ -36,8 +36,8 @@ Visų 29 šablonų sumų suma: 6 924 411 → 7 442 940 € (**+7,49 %**; šablon
 | su-kabinetu-garazu | 328 477 | 356 429 | +8,51 % | 10,3 % |
 | su-rusiu | 305 044 | 325 797 | +6,80 % | 8,4 % |
 | vienslaitis-100 | 185 833 | 199 906 | +7,57 % | 7,1 % |
-| vila-220 | 388 237 | 424 559 | +9,36 % | 9,2 % |
-| zalias-130 | 189 753 | 212 076 | +11,76 % | 6,6 % |
+| vila-220 | 388 237 | 420 776 | +8,38 % | 9,2 % |
+| zalias-130 | 189 753 | 209 183 | +10,24 % | 6,7 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -105,7 +105,7 @@ Per šabloną (% nuo E0 sumos):
   GRF-BRA 106 003 € (~3 650 €), darbai ne sąmatoje GRF-NIE 71 054 €, priemonės GRF-MIT 35 527 €. **Įtartina:** GRF-SIL ir GRF-BRA dydžiai – tikrinti kainų pokalbiui;
   GRF-NIE – ar nedubliuoja sąmatos etapų (B8 patikra).
 - **+4,35 % – g/b lubų perdanga po šlaitiniu stogu** (V2-E5) – **pagrįsta**, savininko sprendimas T77 (realus konstrukcinis elementas).
-- **+0,87 % – TK-311** pakeliamų-stumdomų langų rėmo kainos santykis – **įtartina** (aliuminis ×2,46 – prielaida, tikslinti kainų pokalbyje).
+- **+0,87 % – TK-311** pakeliamų-stumdomų langų rėmo kainos santykis – buvo įtartina (aliuminis ×2,46). **Patikslinta 14:10:** riba pagal rinkos duomenis (aliuminis ≤ ×1,6, medis–aliuminis ≤ ×1,5) – 9 šablonai −0,89…−1,80 %; likęs TK-311 poveikis ≈ +0,43 % nuo E0 (suma nuo E0 7,49 → 7,05 %), prielaida tikslinama LT gamintojų kainomis.
 - **−2,61 % – kiekių tikslumo korekcijos** (etalonais įrodyti realūs kiekiai): aplinka −1,67 %, tinkavimas −1,28 %, apdaila −0,37 %, fasadas +0,35 %, sienos +0,30 %, sijos +0,20 %, kita ≈ 0.
 - Sąmata be priedų (E.base.total): **+2,61 %** = T77 +4,35 % + TK-311 +0,87 % − kiekių korekcijos 2,61 %.
 - **Dvigubo skaičiavimo patikra (`tests/tikslumas-dubliai.js` 10/10):** GRF-NIE = lygiai 1,0 % sąmatos be priedų (tik grafiko etapai be sąmatos eilučių:
@@ -395,3 +395,4 @@ Laikas stulpelyje „Data“ – commit'o laikas UTC (su hash), ne apytikslis (�
 | 2026-12-14 | TIKSLUMAS TK-605 | su-garazu-180 | SIE-07; SIJ-01; struct; suma | SIE-07 31,6 m; 332 468,76 € | SIE-07 22,6 m; SIJ-01 9,0 m (3,0 m HST – HEB180; 5,0 m garažo vartai – HEB240, M_Ed 179 kNm); +2 × str-bigopen; 334 058,38 € (+0,48 %) | Kaip jaukus-80 |
 | 2026-12-14 | TIKSLUMAS TK-605 | 25 šablonai (visi, išskyrus 4 be angų > 2,4 m laikančiose sienose) | SIE-07 −3,5…−9,0 m; SIJ-01 +3,5…+9,0 m (HEB100…HEB240, daugiklis pagal masę); struct +1…+3 × str-bigopen; kitų radinių kodai nepakito | – | +0,08 % (atriumas-170) … +0,48 % (su-garazu-180) | `--write` nedaryta (auksiniai vaizdai derinami koordinatoriaus); skirtumas – `golden.js --check` po TK-605 su auksiniais vaizdais iš 0d73764 (tikslumas). TK-603/604 šablonų nekeičia (juose sijų ir kolonų nėra) |
 | 2026-12-14 | TIKSLUMAS B8 | visi 29 – suma be pokyčio | Lauko tinklų tranšėjų kasimas (etapas „mep“): kodas `mep:PAM-04` → `mep:APL-ZEM-01` (kiekis tas pats); reljefo žemės darbai šlaite (etapas „prep“, šablonuose nėra – tik etalonas sklypas) – taip pat APL-ZEM-01 | pvz. cabin-40 PAM-04 29,0 m³ = 696,00 €; kompaktiskas-110 43,6 m³ = 1 046,40 €; su-rusiu 28,5 m³ = 684,00 € | APL-ZEM-01 tie patys kiekiai ir sumos (24 €/m³ = lapo PAM-04 24 €/m³); visų 29 sumos Δ = 0,00 € | PAM-04 („Rūsio iškasa ir grunto išvežimas“) paliktas tik rūsio iškasai. Kainos sutampa, todėl permokėjimo nebuvo; klaida – bendras kodas: statybininko savas rūsio iškasos įkainis keitė tranšėjų ir šlaito darbų kainą (kompaktiskas-110 su PAM-04 50 €/m³: +1 133,60 € be rūsio). Šalutinis poveikis: tranšėjų eilutė dabar „prielaida – tikslinama“ (APL-ZEM-01 – prices.js įvertinimas, lape eilutės nėra) – preliminarių kainų dalis +0,15 (miesto-3) … +0,66 p. p. (erdvus-120), iš viso 27 696 € per 29 šablonus. Auksinių vaizdų skirtumai – tik eilutės rakto pervadinimas (2 rakto pokyčiai kiekviename šablone); `--write` nedaryta. |
+| 2026-12-14 | TIKSLUMAS TK-311 (patikslinta) | 9 šablonai su aliuminio / medžio–aliuminio HST: l-150, atriumas-170, barn-90, barn-15, kubas-160, vila-220, drugelis-110, zalias-130, mini-barn-60 | HST rėmo daugiklis ribojamas rinkos duomenimis: aliuminis ≤ ×1,6, medis–aliuminis ≤ ×1,5, medis ≤ ×1,4 (buvo langų rėmų santykis ×2,46 / ×2,16) | pvz. barn-90 209 458 €, mini-barn-60 166 112 € | 205 711 € (−1,79 %), 163 119 € (−1,80 %); visi 9: −0,89…−1,80 % | Šaltiniai (paieška): trade2base.com 2026 – 2 varčių PVC £1 300–2 200, aliuminis £2 500–5 000+ (~1,5–2×); vufold.co.uk aliuminio lift-and-slide ~£780–820/m² su montavimu. Programos ×2,46 davė ~1 500 €/m² vien medžiagų – per daug. Riba – prielaida, tikslinama kainų pokalbyje (LT gamintojų kainos) |

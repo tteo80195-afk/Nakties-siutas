@@ -31,12 +31,18 @@
       // montavimas d nekinta). Anksčiau rėmas HST kainos nekeitė – aliuminis kainavo tiek pat kiek PVC.
       const PB = C.PriceBook;
       const sp = !kw && st.price && PB ? PB.get(st.price) : null, fp = sp && PB.get(fr.price), rp = sp && PB.get(N.WIN_FRAMES.pvc.price);
-      const k = sp && fp && rp && rp.m > 0 && fr.price !== N.WIN_FRAMES.pvc.price ? fp.m / rp.m : 1;
+      // TK-311 (2026-12-14, patikslinta): langų rėmų santykis HST gaminiui per didelis (aliuminis 455 ÷ 185 = ×2,46 → ~1 500 €/m² medžiagų).
+      // Rinkos duomenys: aliuminio pakeliamos-stumdomos durys ~1,5–2 × PVC (trade2base.com 2026: 2 varčių PVC £1 300–2 200, Al £2 500–5 000+;
+      // vufold.co.uk Al lift-and-slide ~£780–820/m²) – riba HST_K_MAX (prielaida – tikslinama kainų pokalbyje).
+      const HST_K_MAX = N.HST_K_MAX || { alu: 1.6, woodal: 1.5, wood: 1.4 };
+      const kRaw = sp && fp && rp && rp.m > 0 && fr.price !== N.WIN_FRAMES.pvc.price ? fp.m / rp.m : 1;
+      const kKey = Object.keys(N.WIN_FRAMES).find((key) => N.WIN_FRAMES[key] === fr);
+      const k = HST_K_MAX[kKey] ? Math.min(kRaw, HST_K_MAX[kKey]) : kRaw;
       const sAdd = k !== 1 ? sp.m * (k - 1) : 0;
       const out = [kw
         ? { stage: 'openings', id: kw.id, qty: 1, name: kw.name, unit: 'vnt', f: `1 langas ${o.w}×${o.h} (katalogo gaminys)` }
         : Object.assign({ stage: 'openings', id: st.price || fr.price, qty: a2, name: `${fr.name} langas, ${st.name.toLowerCase()} ${o.w}×${o.h}`,
-          f: aF + (sAdd ? `; ${fr.name} profilis: ${st.price} medžiagos ${nf(sp.m)} €/m² × rėmų kainų santykis ${fr.price} ÷ ${N.WIN_FRAMES.pvc.price} = ${nf(fp.m)} ÷ ${nf(rp.m)} (prielaida – tikslinama)` : '') },
+          f: aF + (sAdd ? `; ${fr.name} profilis: ${st.price} medžiagos ${nf(sp.m)} €/m² × rėmų kainų santykis ${fr.price} ÷ ${N.WIN_FRAMES.pvc.price} = ${nf(fp.m)} ÷ ${nf(rp.m)}${k < kRaw ? `, HST riba ×${nf(k, 2)} (rinkos duomenys)` : ''} (prielaida – tikslinama)` : '') },
         sAdd ? { add: +sAdd.toFixed(2) } : null)];
       out.push({ stage: 'openings', id: 'LAN-06', qty: a2, f: aF });
       if (o.sill > 0) {
