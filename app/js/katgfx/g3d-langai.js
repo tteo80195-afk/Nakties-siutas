@@ -17,7 +17,7 @@
     const roof = /stogo|mansard|stoglang/.test(sub + ' ' + name);
     // rėmas
     let frame = 'pvc';
-    if (/med(?:i|ž)\S*\s*[-–—/+ ]\s*alium|wood\s*[-–/ ]?\s*alu|medis-alu|mediena-alu/.test(t)) frame = 'woodalu';
+    if (/med(?:i|ž)\S*\s*[-\u2013\u2014/+ ]\s*alium|wood\s*[-\u2013/ ]?\s*alu|medis-alu|mediena-alu/.test(t)) frame = 'woodalu';
     else if (/alium|alu\b|aluminum|aluminium/.test(t)) frame = 'alu';
     else if (/medi|medž|ąžuol|pušie|pušis|eglė|maumed|wood|klijuoto|sosn/.test(t)) frame = 'wood';
     else if (/pvc|plast/.test(t)) frame = 'pvc';
