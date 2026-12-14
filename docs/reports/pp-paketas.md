@@ -1,8 +1,8 @@
 # „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra
 
-Sugeneruota: 2026-12-14 02:44 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
+Sugeneruota: 2026-12-14 02:50 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
 
-**Rezultatas: 5/5 šablonų be klaidų, konsolės klaidų 0.**
+**Rezultatas: 3/5 šablonų be klaidų, konsolės klaidų 0.**
 
 PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba „Atsisiųsti PDF“ → „Statybos leidimo paketas (PP)“). Visi lapai A3 gulsti; kiekviename – tas pats spaudas kaip brėžiniuose su stadija **PP**, laida 0, lapo žymeniu (PP-BD, PP-AR, PP-SP, PP-A) ir **tuščiu projekto vadovo langeliu** – programa už architektą nepasirašo. Tituliniame lape PV ir architekto laukai tušti, o didelis įspėjimas sako: „Tai projektinių pasiūlymų juodraštis. Jį turi peržiūrėti ir pasirašyti atestuotas projekto vadovas.“
 
@@ -10,11 +10,11 @@ PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba 
 
 | Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | 8 priedo sąrašas | „patikrinti“ | Laikas |
 |---|---|---|---|---|---|---|---|---|---|---|
-| seimos-100 | cover 10, hRidge 5 | 19 (laukta 19) | OK | 0 skirtumų | visi 18 | 2/2 | 19/19 | 14 punktų OK | 25 | 29 s |
-| su-garazu-120 | dist 12, green 85, line 20 | 20 (laukta 20) | OK | 0 skirtumų | visi 18 | 5/5 | 20/20 | 14 punktų OK | 26 | 17 s |
-| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 3/3 | 21/21 | 14 punktų OK | 26 | 17 s |
-| mansarda-130 | — | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 1/1 | 21/21 | 14 punktų OK | 22 | 18 s |
-| su-rusiu | hEave 2.5 | 20 (laukta 20) | OK | 0 skirtumų | visi 18 | 1/1 | 20/20 | 14 punktų OK | 25 | 19 s |
+| seimos-100 | cover 10, hRidge 5 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 2/2 | 21/21 | 16 punktų OK | 28 | 30 s |
+| su-garazu-120 | dist 12, green 85, line 20 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 4/5 | 21/21 | 16 punktų OK | 29 | 17 s |
+| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 2/3 | 22/22 | 16 punktų OK | 29 | 21 s |
+| mansarda-130 | — | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 25 | 21 s |
+| su-rusiu | hEave 2.5 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 28 | 21 s |
 
 ## Lapų sudėtis (mansarda-130)
 
@@ -23,9 +23,10 @@ PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba 
 - PP-BD-03 Bendrieji statinio rodikliai
 - PP-AR-01 Aiškinamasis raštas
 - PP-AR-02 Aiškinamasis raštas (tęsinys)
-- PP-SP-01 Sklypo planas (1:500)
-- PP-SP-02 Vertikalusis planas (1:200)
-- PP-SP-03 Sklypo sutvarkymo planas (1:200)
+- PP-SP-01 Situacijos planas (1:2000)
+- PP-SP-02 Sklypo planas (1:500)
+- PP-SP-03 Vertikalusis planas (1:200)
+- PP-SP-04 Sklypo sutvarkymo planas (1:200)
 - PP-A-01 1 aukštas – planas (1:100)
 - PP-A-02 2 aukštas – planas (1:100)
 - PP-A-03 Stogo planas (1:100)
@@ -72,14 +73,14 @@ Eilutės „calc“ (išorinis tūris, požeminiai aukštai, butų skaičius) �
 - klaida: Viršytas leistinas aukštis – Namo aukštis iki kraigo ~6,64 m (nuo žemiausios žemės prie namo), o reglamentas leidžia ne daugiau kaip 5 m.
 
 **su-garazu-120**: 
-- klaida: Arti šiaurės sklypo ribos – Iki šiaurės ribos 8,8 m, o reglamentas reikalauja ne mažiau kaip 12 m.
+- klaida: Arti šiaurės sklypo ribos – Iki šiaurės ribos 8,8 m, o reglamentas reikalauja ne mažiau kaip 12 m. **(NĖRA PDF)**
 - klaida: Arti rytų sklypo ribos – Iki rytų ribos 7,6 m, o reglamentas reikalauja ne mažiau kaip 12 m.
 - klaida: Arti vakarų sklypo ribos – Iki vakarų ribos 7,8 m, o reglamentas reikalauja ne mažiau kaip 12 m.
 - klaida: Namas peržengia statybos liniją – Iki gatvės ribos 14,7 m, o statybos linija nustatyta 20 m atstumu (gatvės pusė nustatyta pagal įvažiavimą – patikrinkite).
 - klaida: Per mažai želdynų – Želdynų plotas 79,7 % sklypo (907,7 m²: sklypas 1 139 − užstatymas 173,2 − kietosios dangos 58,1 m²), o reglamentas reikalauja ne mažiau kaip 85 %.
 
 **kubas-160**: 
-- klaida: Viršytas užstatymo intensyvumas – Užstatymo intensyvumas 0,22 (antžeminių aukštų bendrasis plotas 195,9 m² / sklypas 904,5 m²), o sklypo reglamentas leidžia ne daugiau kaip 0,1.
+- klaida: Viršytas užstatymo intensyvumas – Užstatymo intensyvumas 0,11 (antžeminių aukštų bendrasis plotas 195,9 m² / sklypas 1 714,5 m²), o sklypo reglamentas leidžia ne daugiau kaip 0,1. **(NĖRA PDF)**
 - klaida: Per daug aukštų – Name 2 antžeminiai aukštai (su mansarda), o reglamentas leidžia ne daugiau kaip 1.
 - klaida: Plokščias stogas neleidžiamas – Reglamentas leidžia stogo nuolydį nuo 30°, o name plokščias stogas.
 
@@ -95,20 +96,22 @@ Būsena: **yra** – sugeneruota iš modelio; **dalinai** – sugeneruota, bet r
 
 | Punktas | Sudėtis | Būsena | Lapai | Pastaba |
 |---|---|---|---|---|
-| 2.1 | Dokumentų sudėties žiniaraštis | yra | PP-BD-02 |  |
-| 2.1 | Bendrieji statinio rodikliai (TEP) | yra | PP-BD-03 |  |
-| 2.1.3 | Aiškinamasis raštas (2.1.3.1–14) | **dalinai** | PP-AR-01, PP-AR-02 | punktų numeracija ir dalis duomenų – patikrinti |
-| 2.2 | Situacijos schema M 1:1000–1:20 000 | **trūksta** | — | architektas (REGIA / Geoportal) |
-| 2.2 | Sklypo planas M 1:500–1:1000: ribos, šiaurė, atstumai, P, tvoros | **dalinai** | PP-SP-01 | koordinatės – iš topografinės nuotraukos |
-| 2.2 | Vertikalusis planas M 1:200–1:1000 | yra | PP-SP-02 |  |
-| 2.2 | Sklypo sutvarkymo (želdinimo) planas M 1:200–1:500 | yra | PP-SP-03 | rūšys ir dangų konstrukcijos – TDP |
-| 2.2 | Gaisrinių automobilių privažiavimas, hidrantai | **dalinai** | PP-AR-01, PP-AR-02 | tik tekstas – hidrantai pagal tinklų planą |
-| 2.2 | Lietaus vandens tvarkymo principai | **dalinai** | PP-AR-01, PP-AR-02 | tik tekstas |
-| 2.3 | Aukštų planai M 1:100–1:200: ašys, eksplikacija, pjūvių žymos | yra | PP-A-01, PP-A-02 |  |
-| 2.3 | Pjūviai | yra | PP-A-08, PP-A-09, PP-A-10 |  |
-| 2.3 | Fasadai: apdaila, spalvos, aukščiai, esama / nauja žemė, vid. altitudė, ±0,000 | yra | PP-A-04, PP-A-05, PP-A-06, PP-A-07 |  |
-| 2.3 | Stogo planas su nuolydžiais | yra | PP-A-03 |  |
-| 2.3 | Vizualizacijos | yra | PP-A-11, PP-A-12, PP-A-13 |  |
+| 2.1.1 | Dokumentų sudėties žiniaraštis | yra | PP-BD-02 |  |
+| 2.1.2 | Bendrieji statinio rodikliai (TEP) | yra | PP-BD-03 | 5 priedo lentelės forma – patikrinti |
+| 2.1.3 | Bendrasis aiškinamasis raštas (2.1.3.1–2.1.3.14) | **dalinai** | PP-AR-01, PP-AR-02 | kategorijos pagrindimas, TPD Nr. (2.1.3.14) – pildo PV |
+| 2.1.4–6 | Viešinimas, pritarimai, prisijungimo sąlygos | **trūksta** | — | IS „Infostatyba“ duomenys – PV |
+| 2.2.1 | Situacijos planas M 1:1000–1:20 000 | **dalinai** | PP-SP-01 | schema M 1:2000 be topografinio pagrindo, be LKS-94 |
+| 2.2.2 | Sklypo planas M 1:500–1:1000: ribos, šiaurė, atstumai, P, tvoros | **dalinai** | PP-SP-02 | topografinis pagrindas ir koordinatės – geodezininkas |
+| 2.2.3 | Vertikalusis planas M 1:200–1:1000 | yra | PP-SP-03 |  |
+| 2.2.4 | Sklypo sutvarkymo (želdinimo) planas M 1:200–1:500 | yra | PP-SP-04 | rūšys ir dangų konstrukcijos – TDP |
+| 2.2.5 | Specialiųjų žemės naudojimo sąlygų planas | **trūksta** | — | pagal NTR / TPDRIS – PV |
+| 2.2.6 | Gaisrų gesinimo automobilių privažiavimas, hidrantai | **dalinai** | PP-AR-01, PP-AR-02, PP-SP-02 | atstumas 14,7 m ≤ 25 m; hidrantai – tinklų planas |
+| 2.2.7 | Lietaus vandens tvarkymo principai | **dalinai** | PP-AR-01, PP-AR-02, PP-SP-03 | principas tekste ir nuolydžiai vert. plane |
+| 2.3.1.1 | Aukštų planai M 1:100–1:200: ašys, eksplikacija, pjūvių žymos | yra | PP-A-01, PP-A-02 |  |
+| 2.3.1.11 | Architektūriniai pjūviai | yra | PP-A-08, PP-A-09, PP-A-10 |  |
+| 2.3.1.12 | Fasadai: apdaila, spalvos, aukščiai, esama / nauja žemė, vid. altitudė, ±0,000 | yra | PP-A-04, PP-A-05, PP-A-06, PP-A-07 |  |
+| 2.3.1.13 | Stogo planas su nuolydžiais | yra | PP-A-03 |  |
+| 2.3.1.14 | Vizualizacijos | yra | PP-A-11, PP-A-12, PP-A-13 |  |
 
 ## PP spragų uždarymas: ašys, vertikalusis ir sutvarkymo planai, žemė fasaduose
 
@@ -116,11 +119,27 @@ Būsena: **yra** – sugeneruota iš modelio; **dalinai** – sugeneruota, bet r
 |---|---|---|---|---|---|
 | seimos-100 | lygus | 6×4 | 25 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | OK |
 | su-garazu-120 | lygus | 8×5 | 28 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | OK |
-| kubas-160 | lygus | 5×4, 5×4 | 25 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | OK |
+| kubas-160 | far 3000, lks true | 5×4, 5×4 | 36 žymių, 0 horiz. atkarpų | -45 / -45 / -45 / -45 | **NE** {"axes":true,"vert":true,"land":true,"elev":true,"annex":true,"numbering":true,"situ":true,"fire":false} |
 | mansarda-130 | slope slope10, z0 112.4 | 5×4, 4×4 | 25 žymių, 424 horiz. atkarpų | -54.8 / -54.8 / -54.8 / -54.8 | OK |
 | su-rusiu | slope street | 6×4, 7×4 | 25 žymių, 420 horiz. atkarpų | -47.2 / -47.2 / -47.2 / -47.2 | OK |
 
 Ašys – išorinių ir ilgesnių nei 3 m vidaus sienų ašys (burbulai 1, 2… / A, B… abiejose pusėse, tarpašiai – grandine). Vertikaliajame plane – projektinės (juoda) ir esamos (pilka) žemės žymės, esamo reljefo horizontalės, nuolydžiai nuo pastato, atraminės sienutės, ±0,000 = absoliutinis aukštis (kai įvestas `p.site.z0`). Fasaduose – projektinis (ištisinė) ir esamas (punktyras) žemės paviršius prie fasado, vidutinė statinio zonos žemės žymė su LAS-07 altitudė.
+
+## 8 priedo 2.1.3 numeracija, situacijos planas, gaisrinių privažiavimas
+
+Aiškinamojo rašto skyriai sunumeruoti pagal STR 1.04.04:2017 8 priedo 2.1.3.1–2.1.3.14 punktus, sutikrintus su oficialiu tekstu e-seimas (aplinkos ministro 2024-07-10 įsak. Nr. D1-231 redakcija, galioja nuo 2024-11-01): 2.1.3.1 vieta, rūšis, paskirtis, kategorija; 2.1.3.2 sklypo aprašymas; 2.1.3.5 energinis aprūpinimas, vanduo, AEI; 2.1.3.6 susisiekimas; 2.1.3.7 architektūra (7.2–7.6); 2.1.3.8 gaisrinė, aplinkos, paveldo apsauga; 2.1.3.9 universalus dizainas; 2.1.3.12 visuomenės sveikata; 2.1.3.13–14 atitiktis TPD ir TPD registracija. Netaikomi vienbučiui naujam namui: 2.1.3.3, 2.1.3.4, 2.1.3.10, 2.1.3.11 – įvardyti rašte. Žymės „patikrinti“ prie numeracijos pašalintos; paliktos – kategorijos pagrindimui, 5 priedo lentelės formai, TPD duomenims ir kitiems PV duomenims.
+
+Situacijos planas (8 priedo 2.2.1, M 1:1000–1:20 000) – lapas PP-SP-01, schema M 1:2000 be topografinio pagrindo: sklypo riba su taškų numeriais, projektuojamas pastatas, gatvė, gretimų sklypų ribų tęsiniai ir kaimyniniai pastatai (sąlyginai, kai įjungti), šiaurės rodyklė, mastelio liniuotė, užrašas „Be topografinio pagrindo – papildyti iš REGIA / Geoportal“, LKS-94 ribų taškų koordinatės (kai importuotos: Sklypas → Ribų taškai LKS-94 arba geodezijos DXF; saugoma `p.site.lks`). Kontrolinio sąrašo būsena – „dalinai“.
+
+Gaisrų gesinimo automobilių privažiavimas (8 priedo 2.2.6): atstumas nuo gatvės sklypo ribos iki pastato ir iki įėjimo (artimiausios gatvei lauko durys). Riba – Gaisrinės saugos pagrindiniai reikalavimai (PAGD 2010-12-07 įsak. Nr. 1-338) 148.2 p.: pastatams, kurių aukščiausio aukšto grindų altitudė ≤ 15 m, kelias gali būti ne toliau kaip 25 m nuo pastato; viršijus – reikia privažiavimo sklype ≥ 3,5 m pločio, ≥ 4,5 m aukščio (148.6 p.) ir aklakelio gale ≥ 12×12 m aikštelės (148.7 p.). Tekstas patikrintas 2011–2014 m. suvestinėje redakcijoje; galiojanti redakcija – TODO-patikrinti (rašte pažymėta).
+
+| Šablonas | Iki pastato, m | Iki įėjimo, m | Vertinimas | Situacijos planas | LKS-94 taškų |
+|---|---|---|---|---|---|
+| seimos-100 | 14.7 | 14.9 | atitinka (≤ 25 m) | OK (1:2000, užrašas, šiaurė, gatvė) | — |
+| su-garazu-120 | 14.7 | 14.9 | atitinka (≤ 25 m) | OK (1:2000, užrašas, šiaurė, gatvė) | — |
+| kubas-160 | 7.8 | 12.8 | atitinka (≤ 25 m) | OK (1:2000, užrašas, šiaurė, gatvė) | 4 |
+| mansarda-130 | 14.7 | 14.9 | atitinka (≤ 25 m) | OK (1:2000, užrašas, šiaurė, gatvė) | — |
+| su-rusiu | 14.7 | 14.9 | atitinka (≤ 25 m) | OK (1:2000, užrašas, šiaurė, gatvė) | — |
 
 ## Sudėtis pagal STR 1.04.04:2017 8 priedą (patikrinti)
 
@@ -148,7 +167,8 @@ Ašys – išorinių ir ilgesnių nei 3 m vidaus sienų ašys (burbulai 1, 2… 
 ## Šaltiniai
 
 - STR 1.04.04:2017 „Statinio projektavimas, projekto ekspertizė“ su 2024 m. pakeitimu (įsakymas D1-231, 2024-07-10): https://e-seimas.lrs.lt/rs/legalact/TAD/25ec49c2a58311e68987e8320e9a5185/ ir https://e-seimas.lrs.lt/rs/legalact/TAD/5ab4fb403ef311efb121d2fe3a0eff27/
-- 8 priedo turinys – iš kainų dokumento (patikrinta e-seime, koordinatoriaus nuoroda); 5 priedas – bendrųjų rodiklių lentelė (forma – patikrinti).
+- 8 priedo tekstas (2.1.3.1–2.1.3.14, 2.2.1–2.2.8, 2.3.1.1–2.3.1.14, 3–4 p.) – sutikrintas su D1-231 įsakymo tekstu e-seimas (aukščiau antra nuoroda), 2026-12-14; 5 priedas – bendrųjų rodiklių lentelė (forma – patikrinti).
+- Gaisrinės saugos pagrindiniai reikalavimai (PAGD 2010-12-07 įsak. Nr. 1-338), 148.2, 148.6, 148.7 p. – suvestinė redakcija 2011-06-22–2014-01-31: https://e-seimas.lrs.lt/rs/actualedition/TAIS.388658/VVoPUfJcQY/ (galiojanti redakcija – TODO-patikrinti; 2020 m. pakeitimas Nr. 1-127 keitė 148.10 p.).
 - Statybos įstatymo 27 str. 5 d. (SLD dokumentai) – per kainų dokumentą.
 
 
