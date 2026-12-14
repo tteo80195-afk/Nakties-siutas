@@ -110,7 +110,22 @@ const GBASE = GSRC.match(/const BASE = `([\s\S]*?)`;/)[1];
       const slope = tg.filter((q) => N.Attic.ceilAt(p, q.x, q.y) < L.H - 0.5);
       return { n: ducts.length, low: low.length, lowEx: low.slice(0, 2).map((s) => s.s + ' z ' + Math.round(Math.min(s.a[2], s.b[2]) - L.z0) + ' @' + Math.round(s.a[0]) + ',' + Math.round(s.a[1])), tg: tg.length, slope: slope.length, above: d.sum && d.sum.vent && d.sum.vent.atticAbove === AI.li };
     }, id);
-    const row = Object.assign({ id, fly, wood, att }, r);
+    // planas: ortakiai brėžiami su 3D apėjimais (PDF – routed: true)
+    const plan = await pg.evaluate(() => {
+      const p = N.App.p, d = N.Eng.view(p), g = N.Eng.mep3d(p, d), m = N.Eng.routedXY(p, d);
+      let changed = 0, drawn = 0;
+      (d.vent || []).filter((l) => l.k === 'ln').forEach((l) => {
+        const rp = m && m.get(l.id);
+        if (!rp) return;
+        const extra = rp.flat().filter((q) => !l.pts.some((v) => Math.hypot(v[0] - q[0], v[1] - q[1]) < 1));
+        if (!extra.length) return;
+        changed++;
+        const svg = N.Eng.drawSVG(p, l.level, { vent: true }, { scale: 1, data: d, routed: true });
+        if (svg.includes(extra[0][0].toFixed(1) + ',' + extra[0][1].toFixed(1))) drawn++;
+      });
+      return { jogs: g.route.jogs, changed, drawn };
+    });
+    const row = Object.assign({ id, fly, wood, att, plan }, r);
     rows.push(row);
     const why = [];
     if (r.n) why.push(r.n + ' kolizijų: ' + r.list.slice(0, 3).join(' | '));
@@ -121,10 +136,11 @@ const GBASE = GSRC.match(/const BASE = `([\s\S]*?)`;/)[1];
     if (r.first && !(fly && fly.d < 0.02 && fly.hl && fly.pop)) why.push('nuskridimas ' + JSON.stringify(fly));
     if (r.st && r.st.meshes > 40) why.push('per daug piešimo kvietimų ' + r.st.meshes);
     if (att && att.n && (!att.above || att.low || att.slope)) why.push(`pastogė: ${att.low} ortakio ruožų žemiau lubų (${att.lowEx.join(', ')}), ${att.slope} difuzorių po šlaitu${att.above ? '' : ', ortakiai ne virš lubų'}`);
+    if (plan.jogs && (!plan.changed || plan.drawn < plan.changed)) why.push(`plane neparodyti apėjimai (${plan.jogs} apėjimų, pakeistų linijų ${plan.changed}, nubrėžta ${plan.drawn})`);
     if (wood.n) why.push('PER-02 variante ' + wood.n + ' kolizijų: ' + wood.list.join(' | '));
     if (wood.thru) why.push('PER-02: ' + wood.thru + ' nuotekų Ø110 ruožai sijų zonoje');
     if (why.length) fails.push(id + ': ' + why.join('; '));
-    console.log(`${id}: ${r.n} kol. (be derinimo ${r.rawN}: ${Object.entries(r.rawCnt).filter(([, v]) => v).map(([k, v]) => k + ' ' + v).join(', ') || '–'}), apvadų ${r.route.dips}, apėjimų ${r.route.jogs}, angų ${r.pens}, segm. ${r.segs}, geometrija ${Math.round(r.geoMs)} ms, +${r.mep.calls - r.base.calls} kvietimų, kadras ${r.base.ms.toFixed(1)}→${r.mep.ms.toFixed(1)} ms, PER-02 ${wood.n} kol. (sijų ${wood.joists}, pakaitų ${wood.trims})${att ? `, pastogė: ${att.n} ortakio ruožų virš sąvarų lubų, žemiau – ${att.low}, difuzorių po šlaitu ${att.slope}` : ''}`);
+    console.log(`${id}: ${r.n} kol. (be derinimo ${r.rawN}: ${Object.entries(r.rawCnt).filter(([, v]) => v).map(([k, v]) => k + ' ' + v).join(', ') || '–'}), apvadų ${r.route.dips}, apėjimų ${r.route.jogs}, angų ${r.pens}, segm. ${r.segs}, geometrija ${Math.round(r.geoMs)} ms, +${r.mep.calls - r.base.calls} kvietimų, kadras ${r.base.ms.toFixed(1)}→${r.mep.ms.toFixed(1)} ms, PER-02 ${wood.n} kol. (sijų ${wood.joists}, pakaitų ${wood.trims}), plane su apėjimais ${plan.drawn} ${plan.drawn % 10 === 1 && plan.drawn % 100 !== 11 ? 'linija' : plan.drawn % 10 >= 2 && (plan.drawn % 100 < 10 || plan.drawn % 100 >= 20) ? 'linijos' : 'linijų'}${att ? `, pastogė: ${att.n} ortakio ruožų virš sąvarų lubų, žemiau – ${att.low}, difuzorių po šlaitu ${att.slope}` : ''}`);
     if (SHOTS[id]) {
       const kind = SHOTS[id];
       await pg.evaluate((kind) => {

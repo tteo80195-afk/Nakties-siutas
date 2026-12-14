@@ -1459,10 +1459,12 @@
   }
   /** Vėdinimo normos (gyvenamieji pastatai). m³/h; 1 l/s = 3,6 m³/h. */
   Eng.VENT_NORM = {
-    src: 'STR 2.02.01:2004 „Gyvenamieji pastatai“ 257.3 p. ir 19 lentelė (suvestinė redakcija nuo 2024-06-18)',
-    supM2: 0.35 * 3.6, // ≥ 0,35 l/s vienam m² patalpos ploto
+    src: 'STR 2.09.02:2005 „Šildymas, vėdinimas ir oro kondicionavimas“ 11 priedas, B kategorija; 36.3.2 p. – lauko oro paėmimas ir išmetimas ne arčiau kaip 1,5 m',
+    supM2: 0.28 * 3.6, // ≥ 0,28 l/s vienam m² patalpos ploto (11 priedas, B kategorija)
     person: 7 * 3.6, // 7 l/s žmogui – EN 16798-1 II kategorija (TODO-patikrinti)
-    ext: { kitchen: 10 * 3.6, niche: 15 * 3.6, bathWin: 10 * 3.6, bath: 15 * 3.6, wc: 10 * 3.6, laundry: 10 * 3.6 },
+    // 11 priedas, B kategorija: virtuvė 10 l/s, vonia ir tualetas 8 l/s; skalbykla – kaip vonia (TODO-patikrinti), virtuvės niša – kaip virtuvė
+    ext: { kitchen: 10 * 3.6, niche: 10 * 3.6, bathWin: 8 * 3.6, bath: 8 * 3.6, wc: 8 * 3.6, laundry: 8 * 3.6 },
+    airGap: 150, // 36.3.2 p.: tarp lauko oro paėmimo ir oro išmetimo angų ≥ 1,5 m
   };
   /** Ortakių skaičiavimo prielaidos (supaprastintai; tikslinti pagal gamintojo duomenis). */
   Eng.VENT_DUCT = {
@@ -1488,7 +1490,7 @@
         row.pers = persons(R);
         const byA = VN.supM2 * R.area, byP = row.pers * VN.person;
         row.reqS = Math.max(byA, byP);
-        row.rule = byP > byA ? `${row.pers} ${pl(row.pers, 'žmogus', 'žmonės', 'žmonių')} × 7 l/s` : '0,35 l/(s·m²)';
+        row.rule = byP > byA ? `${row.pers} ${pl(row.pers, 'žmogus', 'žmonės', 'žmonių')} × 7 l/s` : '0,28 l/(s·m²)';
         const rule = SUP[R.type];
         const comfort = rule === 'living' ? Math.max(40, v05) : rule === 'bed' ? Math.max(R.area >= 11 ? 50 : 25, v05) : Math.max(rule, v05);
         row.desS = r5(Math.max(row.reqS, comfort));
@@ -1497,7 +1499,7 @@
         const win = R.ops.some((x) => x.o.kind === 'window' && ((N.WIN_STYLES || {})[x.o.style] || {}).opens !== 0);
         const k = R.type === 'kitchen' ? 'kitchen' : R.type === 'bath' ? (win ? 'bathWin' : 'bath') : R.type === 'wc' ? 'wc' : R.type === 'laundry' ? 'laundry' : null;
         row.reqE = k ? VN.ext[k] : 0;
-        row.rule = k ? { kitchen: 'virtuvė 10 l/s', bathWin: 'vonia su atidaromu langu 10 l/s', bath: 'vonia be atidaromo lango 15 l/s', wc: 'tualetas 10 l/s', laundry: 'skalbykla 10 l/s' }[k] : 'norma nenustato';
+        row.rule = k ? { kitchen: 'virtuvė 10 l/s', bathWin: 'vonia 8 l/s', bath: 'vonia 8 l/s', wc: 'tualetas 8 l/s', laundry: 'skalbykla 8 l/s' }[k] : 'norma nenustato';
         row.desE = r5(Math.max(row.reqE, EXT[R.type]));
       }
       // virtuvė svetainėje (virtuvės niša): papildomas šalinimas virtuvės zonoje
@@ -1508,7 +1510,7 @@
         row.reqE = VN.ext.niche;
         row.kit = { q: r5(Math.max(VN.ext.niche, EXT.kitchen)), pt: kp };
         row.desE = row.kit.q;
-        row.rule += '; virtuvės niša 15 l/s';
+        row.rule += '; virtuvės niša 10 l/s';
       }
       if (row.t) rows.push(row);
     }));
@@ -1710,7 +1712,7 @@
     const add = (o) => { const q = Object.assign({ id: uid('v'), k: 'pt' }, o); items.push(q); return q; };
     let sup = 0, ext = 0, vol = 0;
     const diff = [];
-    // 1) poreikis kiekvienai patalpai (STR 2.02.01 257.3 p. ir 19 lentelė) ir projektinis kiekis
+    // 1) poreikis kiekvienai patalpai (STR 2.09.02 11 priedas, B kategorija) ir projektinis kiekis
     const BAL = ventReq(C);
     vol = BAL.vol;
     // 2) balansas: mažesnę pusę proporcingai padidiname iki didesnės (subalansuota sistema su rekuperatoriumi)
@@ -1866,7 +1868,10 @@
     // lauko oras ir išmetimas
     const f = extFace(C, unit.li, unit.pt);
     if (f) {
-      const s1 = N.clamp(f.s - 60, 30, f.e.len - 30), s2 = N.clamp(f.s + 60, 30, f.e.len - 30);
+      // STR 2.09.02 36.3.2 p.: paėmimas ir išmetimas ne arčiau kaip 1,5 m (imame 1,6 m)
+      const half = (Eng.VENT_NORM.airGap + 10) / 2;
+      const c = f.e.len - 60 >= 2 * half ? N.clamp(f.s, 30 + half, f.e.len - 30 - half) : f.e.len / 2;
+      const s1 = N.clamp(c - half, 30, f.e.len - 30), s2 = N.clamp(c + half, 30, f.e.len - 30);
       [[s1, 'sup', 'airin', 'Lauko oras'], [s2, 'ext', 'airout', 'Išmetamas oras']].forEach(([s, t, tt, lab]) => {
         const w = [f.e.a[0] + f.e.u[0] * s, f.e.a[1] + f.e.u[1] * s], o = ePt(f.e, s, -f.e.t - 14);
         const pts = [[r1(unit.pt[0]), r1(unit.pt[1])], [r1(w[0]), r1(w[1])], [r1(o[0]), r1(o[1])]];
@@ -4420,6 +4425,9 @@
     });
     // lubų koordinavimas: šviestuvai, detektoriai ir difuzoriai
     levels.forEach((li) => Eng.ceilingConflicts(p, li, d).forEach((c) => out.push(c)));
+    // lauko oro paėmimas ir išmetimas – ne arčiau kaip 1,5 m (STR 2.09.02 36.3.2 p.)
+    const ain = (d.vent || []).filter((q) => q.t === 'airin'), aout = (d.vent || []).filter((q) => q.t === 'airout');
+    ain.forEach((a) => aout.forEach((b) => { const g = G.dist([a.x, a.y], [b.x, b.y]); if (a.level === b.level && g < Eng.VENT_NORM.airGap - 0.5) out.push({ lvl: 'err', id: b.id, msg: `Lauko oro paėmimas ir oro išmetimas tik ${N.fmtN(g / 100, 2)} m vienas nuo kito – reikia ne mažiau kaip ${N.fmtN(Eng.VENT_NORM.airGap / 100, 1)} m (STR 2.09.02 36.3.2 p.).` }); }));
     if (B) out.push({ lvl: 'info', msg: `Rekomenduojamas įvadas 3×${B.main} A (≈ ${N.fmtN(B.mainKW, 1)} kW), skaičiuojamoji galia ${N.fmtN(B.demand, 1)} kW.` });
     return out;
   };

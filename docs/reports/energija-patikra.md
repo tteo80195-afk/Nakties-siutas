@@ -207,7 +207,7 @@ Aliuminio rėmų šablonuose langai nekeisti (kainų lape nėra A++ aliuminio va
 
 Tai – projektavimo eskizo įvertinimas, ne energinio naudingumo sertifikatas (jį išduoda atestuotas ekspertas pagal STR 2.01.02:2016 ir sertifikavimo programą). Ką programa supaprastina:
 
-- **Klimatas** – STR 2.6 lentelės mėnesio temperatūros ir 2.33–2.35 lentelių saulės spinduliuotė visai Lietuvai (vienas klimatas). `engineering.js` mėnesinė diagrama naudoja LHMT Vilniaus normą, todėl jos rezultatas gali kiek skirtis.
+- **Klimatas** – STR 2.6 lentelės mėnesio temperatūros ir 2.33–2.35 lentelių saulės spinduliuotė visai Lietuvai (vienas klimatas). `engineering.js` mėnesinė diagrama naudoja tą patį klimatą ir tas pačias konstantas (`N.STR_ENERGY`), todėl jos mėnesių suma sutampa su energinės klasės šildymo poreikiu.
 - **Langų g ir šešėliai** – fiksuoti (g 0,5, rėmas 0,7, šešėliai 0,8), saulės energija – 8 krypčių lentelė be pasvirimo.
 - **Klasė** – pagal STR 15 p. ir 1, 10 lentelių reikalavimus (C1, C2, n50, rekuperatorius, ventiliatoriai, A++ – Henv ir Kers > 1); C1 – palyginus su supaprastintu atskaitiniu pastatu (žr. nuokrypius aukščiau).
 - **Pirminės energijos koeficientai** – iš STR 2.18 lentelės; šilumos siurblio COP (3,3 / 2,6) – prielaida (STR 2.17 lentelė nenaudota).
