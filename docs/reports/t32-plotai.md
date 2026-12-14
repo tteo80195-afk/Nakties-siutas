@@ -71,11 +71,12 @@ nepasikeičia; pasirinkus variantą – sukuriamas projektas. Pradžios ekrane g
 ## Testai
 | Testas | Rezultatas |
 |---|---|
-| tests/t32-plotai.js | 8/8: 29 šablonai, 194 statybinio ploto reikšmės (planas 43 aukštai, sąmata, normos, CSV 29, XLSX 29, kliento PDF 29, pilnas PDF 3) = N.Core.areas ±0,05; 58 kiekių pagrindai „iki sienų ašių“; 346 patalpos (29 mansardoje) – sąrašas, skydelis, brėžinys, IFC = roomArea; GRI-01 346 |
+| tests/t32-plotai.js | 8/8: 29 šablonai, 194 statybinio ploto reikšmės (planas 43 aukštai, sąmata, normos, CSV 29, XLSX 29, kliento PDF 29, pilnas PDF 3) = N.Core.areas ±0,05; „plotas pagal sienų ašis“ 43 aukštai; 58 kiekių pagrindai „iki sienų ašių“; 346 patalpos (29 mansardoje) – sąrašas, skydelis (grindų plotas atskirai 29), brėžinio eksplikacija 314, IFC 346 = roomArea; GRI-01 346 |
 | tests/e2-plotai-vienetas.js | 4/4: 346 patalpų netArea = STR lentelės eilutė (29 šablonai), apvalkalai, bendr/build/axis, grep roomNetAreaRaw |
 | tests/t38-40.js | 16/16 |
-| tests/plotai-vienodi.js | žr. žemiau |
-| tests/golden.js --check | žr. žemiau |
+| tests/plotai-vienodi.js | 12/12 |
+| tests/golden.js --check | 29/29 be skirtumų (įrašas docs/golden-changes.md; --write nereikėjo) |
+| tests/radiniai-b.js | 14/14 |
 
 Pakeisti seni testai: radiniai-b.js (T28 – „Statybinis plotas“ vietoj „Plotas su sienomis“; T31 – projektas nekuriamas atidarius generatorių),
 scenarijai-08-10.js (ataskaitos žodis „bendras“ → „statybinis“).

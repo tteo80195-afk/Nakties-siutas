@@ -430,6 +430,7 @@
     ['rooms', 'walls', 'openings', 'items'].forEach((k) => (out[k] = Array.isArray(p[k]) ? p[k] : []));
     if (!Array.isArray(out.levels) || !out.levels.length) out.levels = [{ idx: 0, height: 280, slab: 30 }];
     out._rev = (p._rev || 0) + 1;
+    if (N.Core && N.Core.migrate) N.Core.migrate(out); // V2-E3: schema 2 (idempotentiška; v1 laukai lieka)
     return out;
   };
 

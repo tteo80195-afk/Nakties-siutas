@@ -147,7 +147,7 @@ const BASE = `(() => { const p = N.newProject('Sklypas'); p.site = Object.assign
   await pg.click('#dlgf [data-gengo]');
   await pg.waitForSelector('#dlgf .gnv button[value="pick:1"]', { timeout: 20000 });
   const cards = await pg.evaluate(() => [...document.querySelectorAll('#dlgf .gnv')].map((c) => ({ h: c.querySelector('h3').textContent, ok: !!c.querySelector('.rg-ok'), th: c.querySelectorAll('svg').length, txt: c.textContent })));
-  chk(cards.length === 3 && cards.every((c) => c.ok && c.th >= 1 && /T/.test(c.txt) && /A\+\+|A\+|B/.test(c.txt)), 'dialoge 3 kortelės su planu, kaina, klase ir normomis: ' + cards.map((c) => c.h).join(', '));
+  chk(cards.length === 3 && cards.every((c) => c.ok && c.th >= 1 && /€/.test(c.txt) && /A\+\+|A\+|B/.test(c.txt)), 'dialoge 3 kortelės su planu, kaina, klase ir normomis: ' + cards.map((c) => c.h).join(', '));
   if (IMG) await pg.locator('#dlg').screenshot({ path: path.join(IMG, 'gen-dialogas.png') });
   await pg.click('#dlgf .gnv button[value="pick:1"]');
   await pg.waitForTimeout(500);

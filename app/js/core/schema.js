@@ -1,0 +1,106 @@
+/* N.Core schema 2 (ARCHITEKTURA-v2, E3, agentas E3): projekto JSON laukų aprašai, numatytosios reikšmės ir N.Core.validate(p).
+   Migracija papildanti (sprendimas S4): v1 laukai lieka, v2 laukai pridedami šalia. Schema 2 prideda:
+     schema: 2                     – schemos versija (v1 laukas „v“ paliekamas senam kodui);
+     wallProps: { raktas: {…} }    – autoriaus sprendimai sienoms pagal stabilų raktą (core/walls.js): asm, set, bearing;
+     supports: [ … ]               – sijos ir kolonos absoliučiomis koordinatėmis (core/structure.js, agentas S1; čia tik tikrinama forma).
+   Kambarių id privalomi ir unikalūs (iš jų sudaromi sienų raktai) – juos užtikrina N.Core.migrate.
+   validate(p) → { ok, errors: [tekstas…], warnings: [tekstas…] }; ok = nėra errors. Įkeliamas PRIEŠ model.js. */
+(function () {
+  const N = (window.N = window.N || {});
+  const Core = (N.Core = N.Core || {});
+  Core.SCHEMA = 2;
+
+  /** Laukų aprašai: tipas, ar privalomas, numatytoji reikšmė, nuo kurios schemos versijos. */
+  Core.schema = {
+    version: 2,
+    fields: {
+      schema: { type: 'number', def: 2, since: 2, note: 'schemos versija' },
+      v: { type: 'number', def: 1, note: 'v1 versijos laukas – paliekamas senam kodui' },
+      id: { type: 'string', req: true },
+      name: { type: 'string', def: 'Mano namas' },
+      settings: { type: 'object', req: true, note: 'extWall / intWall (cm) – iki E4 pabaigos numatytųjų sienų storio (migracijos) šaltinis' },
+      levels: { type: 'array', req: true, note: '{ idx, height, slab } cm' },
+      rooms: { type: 'array', req: true, note: '{ id (unikalus), level, type, pts[[x,y]] sienų ašimis }' },
+      walls: { type: 'array', def: [], note: 'rankinės sienos ir tvoros { id, level, a, b, t, kind }' },
+      openings: { type: 'array', def: [], note: '{ id, level, kind, x, y, w, h }; išvestas sienos raktas – levelGeom(p, li).openings[].key' },
+      items: { type: 'array', def: [] },
+      roof: { type: 'object' },
+      roofs: { type: 'array' },
+      exterior: { type: 'object', note: 'structure (SIE-01…04) → ASM-EXT-*, partition (SIE-05/06) → ASM-INT-*' },
+      site: { type: 'object' },
+      wallProps: { type: 'object', def: {}, since: 2, note: 'raktas w:<A>|<B|ext>:<n> arba m:<sienos id> → { asm?, set?: { sluoksnis: mm }, bearing?: true }' },
+      supports: { type: 'array', since: 2, note: '{ id, kind: beam|column, level, a, b | x, y, product, slab } (S1)' },
+      bearing: { type: 'array', note: 'T34: laikančiomis pažymėtos linijos { level, a, b } (S1)' },
+    },
+  };
+
+  const isNum = (v) => typeof v === 'number' && isFinite(v);
+  const isPt = (v) => Array.isArray(v) && v.length >= 2 && isNum(v[0]) && isNum(v[1]);
+  const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
+
+  /** Tikrina projekto JSON pagal schemą 2. Klaidos – duomenys, su kuriais išvedimas negalimas ar raktai nestabilūs. */
+  Core.validate = function validate(p) {
+    const errors = [], warnings = [];
+    const E = (m) => errors.push(m), W = (m) => warnings.push(m);
+    if (!isObj(p)) return { ok: false, errors: ['projektas nėra objektas'], warnings };
+    if (p.schema !== 2) E('schema ≠ 2 (' + p.schema + ') – reikia N.Core.migrate');
+    if (typeof p.id !== 'string' || !p.id) E('nėra projekto id');
+    const S = p.settings;
+    if (!isObj(S)) E('nėra settings');
+    else ['extWall', 'intWall'].forEach((k) => { if (!isNum(S[k]) || S[k] <= 0) E('settings.' + k + ' turi būti teigiamas skaičius'); });
+    ['levels', 'rooms', 'walls', 'openings', 'items'].forEach((k) => { if (!Array.isArray(p[k])) E(k + ' nėra masyvas'); });
+    const lv = new Set();
+    (Array.isArray(p.levels) ? p.levels : []).forEach((l, i) => {
+      if (!isObj(l) || !Number.isInteger(l.idx)) return E('levels[' + i + '].idx nėra sveikasis skaičius');
+      if (lv.has(l.idx)) E('aukštas ' + l.idx + ' kartojasi');
+      lv.add(l.idx);
+      if (!isNum(l.height) || l.height <= 0) E('levels[' + i + '].height netinkamas');
+      if (l.slab != null && !isNum(l.slab)) E('levels[' + i + '].slab netinkamas');
+    });
+    if (Array.isArray(p.levels) && !p.levels.length) E('nėra nė vieno aukšto');
+    const rid = new Set();
+    (Array.isArray(p.rooms) ? p.rooms : []).forEach((r, i) => {
+      const at = 'rooms[' + i + ']';
+      if (!isObj(r)) return E(at + ' nėra objektas');
+      if (typeof r.id !== 'string' || !r.id) E(at + ' be id');
+      else {
+        if (rid.has(r.id)) E(at + ' id „' + r.id + '“ kartojasi');
+        if (/[|:]/.test(r.id)) E(at + ' id „' + r.id + '“ turi „|“ arba „:“ (sienų raktų skyrikliai)');
+        if (r.id === 'ext') E(at + ' id „ext“ rezervuotas sienų raktams');
+        rid.add(r.id);
+      }
+      if (!Array.isArray(r.pts) || r.pts.length < 3 || !r.pts.every(isPt)) E(at + ' pts – reikia ≥ 3 taškų [x, y]');
+      if (!isNum(r.level)) E(at + '.level nėra skaičius');
+      else if (lv.size && !lv.has(r.level)) W(at + ' aukštas ' + r.level + ' nėra levels sąraše');
+    });
+    (Array.isArray(p.walls) ? p.walls : []).forEach((w, i) => {
+      if (!isObj(w) || !isPt(w.a) || !isPt(w.b)) E('walls[' + i + '] – reikia a, b taškų');
+      else if (w.id == null) W('walls[' + i + '] be id (raktas m:<id> negalimas)');
+    });
+    (Array.isArray(p.openings) ? p.openings : []).forEach((o, i) => {
+      if (!isObj(o) || !isNum(o.x) || !isNum(o.y)) E('openings[' + i + '] – reikia x, y');
+      else if (!isNum(o.w) || o.w <= 0) W('openings[' + i + '] plotis netinkamas');
+    });
+    (Array.isArray(p.items) ? p.items : []).forEach((it, i) => {
+      if (!isObj(it) || !isNum(it.x) || !isNum(it.y)) W('items[' + i + '] – nėra x, y');
+    });
+    const KEY_RE = Core.walls ? Core.walls.KEY_RE : /^(w:[^:|]+(\|[^:|]+)+:\d+|m:.+)$/;
+    const LIB = Core.ASSEMBLIES || {};
+    if (p.wallProps != null && !isObj(p.wallProps)) E('wallProps nėra objektas');
+    else Object.entries(p.wallProps || {}).forEach(([k, v]) => {
+      if (!KEY_RE.test(k)) E('wallProps raktas „' + k + '“ netinkamo formato');
+      if (!isObj(v)) return E('wallProps[' + k + '] nėra objektas');
+      if (v.asm != null && !LIB[v.asm]) E('wallProps[' + k + '].asm „' + v.asm + '“ nėra bibliotekoje');
+      if (v.bearing != null && typeof v.bearing !== 'boolean') E('wallProps[' + k + '].bearing nėra true/false');
+      if (v.set != null && (!isObj(v.set) || !Object.values(v.set).every((t) => isNum(t) && t >= 0))) E('wallProps[' + k + '].set – reikia { sluoksnis: mm ≥ 0 }');
+      if (k.startsWith('w:')) { const ids = k.slice(2, k.lastIndexOf(':')).split('|').filter((x) => x !== 'ext'); if (ids.some((x) => !rid.has(x))) W('wallProps[' + k + '] – kambario nebėra (siena išnyko)'); }
+    });
+    if (p.supports != null) {
+      if (!Array.isArray(p.supports)) E('supports nėra masyvas');
+      else p.supports.forEach((s, i) => { if (!isObj(s) || !['beam', 'column'].includes(s.kind)) E('supports[' + i + '].kind – beam arba column'); });
+    }
+    const ex = p.exterior || {};
+    if (ex.structure && N.STRUCTURES && !N.STRUCTURES[ex.structure]) W('exterior.structure „' + ex.structure + '“ nežinoma');
+    return { ok: !errors.length, errors, warnings };
+  };
+})();

@@ -183,18 +183,21 @@
     return R.cells.filter((x) => x.pt[0] >= r.x0 && x.pt[0] <= r.x1 && x.pt[1] >= r.y0 && x.pt[1] <= r.y1).reduce((m, x) => Math.max(m, x.span), 0);
   }
   const strCount = (L) => { const m = {}; L.forEach((f) => { if (f.str && f.code !== 'str-span') m[f.code] = (m[f.code] || 0) + 1; }); return m; };
+  /** Lengva bandomoji kopija: nauji tik atramų masyvai ir objektas (levelGeom ir patikrų talpyklos – pagal objektą); be inžinerijos
+   *  (vamzdžių kolizijos atramų pasiūlymams neaktualios, o jų skaičiavimas brangus). Patalpos, sienos ir angos – tik skaitomos. */
+  const light = (p) => Object.assign({}, p, { eng: null, bearing: (p.bearing || []).slice(), supports: (p.supports || []).slice(), _rev: (p._rev || 0) + 1 });
+  const strCheck = (c) => (N.Struct ? N.Struct.check(c) : findings(c));
   const overlaps = (a, b) => a.x0 < b.x1 - 5 && a.x1 > b.x0 + 5 && a.y0 < b.y1 - 5 && a.y1 > b.y0 + 5;
   /** Bandymas kopijoje: ar laukas išnyko ir neatsirado naujų konstrukcijų radinių; kainos pokytis. */
   function trial(p, b, ops, base) {
-    const c = N.clone(p);
-    c._rev = (p._rev || 0) + 1;
+    const c = light(p);
     applyOps(c, ops);
-    const after = N.Struct ? N.Struct.check(c) : findings(c);
+    const after = strCheck(c);
     const left = after.filter((f) => f.code === 'str-span' && f.level === b.li && f.bay && f.bay.kind === b.kind && overlaps(f.bay.rect, b.rect));
     const s0 = strCount(base.list), s1 = strCount(after);
     const worse = Object.keys(s1).filter((k) => s1[k] > (s0[k] || 0));
     let cost = 0;
-    try { cost = N.estimate(c).total - base.total; } catch (e) { cost = 0; }
+    if (!base.noCost) try { cost = N.estimate(c).total - base.total; } catch (e) { cost = 0; }
     return { ok: !left.length && !worse.length, left: left.length, worse, cost, c };
   }
 
@@ -225,7 +228,7 @@
     for (let round = 0; round < 3; round++) {
       let best = null;
       cand.filter((w) => !pick.includes(w)).forEach((w) => {
-        const c = N.clone(p); c._rev = (p._rev || 0) + 1;
+        const c = light(p);
         applyOps(c, opsFor(pick.concat([w])));
         const rem = remain(c, b), m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
         const dc = Math.hypot(m[0] - mid[0], m[1] - mid[1]);
@@ -337,7 +340,7 @@
     let m = pmemo.get(p);
     if (!m || m.rev !== (p._rev || 0)) { m = { rev: p._rev || 0, v: {} }; pmemo.set(p, m); }
     if (m.v[key]) return m.v[key];
-    const base = { list: N.Struct ? N.Struct.check(p) : findings(p), total: 0 };
+    const base = { list: strCheck(light(p)), total: 0 };
     try { base.total = N.estimate(p).total; } catch (e) { base.total = 0; }
     const out = [];
     try { const a = propBear(p, b, base); if (a) out.push(a); } catch (e) { console.warn('T34 a', e); }
@@ -349,8 +352,7 @@
 
   /** Pirmas tinkamas pasiūlymas (a → b → c) – generatoriui, be visų trijų bandymų. */
   function firstProposal(p, f) {
-    const b = f.bay, base = { list: N.Struct ? N.Struct.check(p) : findings(p), total: 0 };
-    try { base.total = N.estimate(p).total; } catch (e) { base.total = 0; }
+    const b = f.bay, base = { list: strCheck(light(p)), total: 0, noCost: true }; // generatoriui kainos pokyčio nereikia
     return propBear(p, b, base) || propBeam(p, b, base, false) || propBeam(p, b, base, true);
   }
   /** Generatoriui: kol yra laukų virš ribos – taikomas pirmas tinkamas pasiūlymas (a → b → c). Grąžina pritaikytų sąrašą. */
@@ -358,7 +360,7 @@
     const done = [];
     for (let i = 0; i < max; i++) {
       p._rev = (p._rev || 0) + 1;
-      const F = (N.Struct ? N.Struct.check(p) : findings(p)).filter((f) => f.code === 'str-span' && f.bay);
+      const F = findings(p);
       if (!F.length) break;
       let ok = false;
       for (const f of F) {

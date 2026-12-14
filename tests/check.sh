@@ -70,5 +70,6 @@ echo "--- T34 perdangos tarpatramis: įspėjimas, pasiūlymai (siena, sija, kolo
 echo "--- T32 statybinis plotas vienas visur, kiekių pagrindai, patalpų plotai (agentas S3)"; timeout 900 node $R/tests/t32-plotai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- V2-E2 vienas plotas: core/areas.js vieneto testas, 29 šablonai (agentas S3)"; timeout 300 node $R/tests/e2-plotai-vienetas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- T38 baldų eilutė ir normų suvestinė, T40 pertvara už namo, T39 generatorius be tuščio projekto (agentas S3)"; mkdir -p $OUT/s3; OUT=$OUT/s3 timeout 600 node $R/tests/t38-40.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- V2-E3 schema 2: migracija 29/29, stabilūs sienų raktai, wallProps, kiekiai A/B, senas v1 projektas (agentas E3)"; OUT=$OUT/e3 timeout 600 node $R/tests/v2-schema.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- auksiniai vaizdai (V2-E0)"; timeout 900 node "$R/tests/golden.js" --check 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 exit $bad

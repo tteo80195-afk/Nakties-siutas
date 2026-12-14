@@ -7,6 +7,8 @@
     del(k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
   N.LS = LS;
+  // V2-E3: įkeliant ir saugant projektas migruojamas į schemą 2 (core/migrate.js; idempotentiška, v1 laukai lieka)
+  const mig = (p) => (p && N.Core && N.Core.migrate ? N.Core.migrate(p) : p);
 
   N.Store = {
     db: null, uid: null, mode: 'local', ready: false, listeners: [],
@@ -50,12 +52,12 @@
       if (this.mode === 'cloud') {
         try {
           const s = await this.col().doc(id).get();
-          if (s.exists) { const p = N.normalize(JSON.parse(s.data().json)); this.base(p.id, p.updated); return p; }
+          if (s.exists) { const p = mig(N.normalize(JSON.parse(s.data().json))); this.base(p.id, p.updated); return p; }
         } catch (e) { console.warn(e); }
       }
       const l = LS.get('nk-p-' + id);
       if (l) this.base(id, l.updated);
-      return l ? N.normalize(l) : null;
+      return l ? mig(N.normalize(l)) : null;
     },
     /* Konfliktai: jei kita kortelė ar įrenginys išsaugojo projektą po to, kai šis jį įkėlė ar paskutinį kartą išsaugojo,
        prieš perrašant jų variantas išsaugomas kaip versija (niekas neprarandama), lastConflict – pranešimui. */
@@ -70,6 +72,7 @@
       return l ? { updated: l.updated || 0, json: JSON.stringify(l) } : null;
     },
     async save(p) {
+      mig(p); // išsaugoma su schema: 2
       const { _rev, ...clean } = p;
       const known = this._base[p.id];
       if (known != null) {
@@ -120,6 +123,7 @@
       return (LS.get('nk-v-' + pid) || []).slice().sort((a, b) => b.at - a.at);
     },
     async saveVersion(p, label, auto) {
+      mig(p);
       const { _rev, ...clean } = p;
       const at = Date.now();
       const v = { id: p.id + '__v' + at, label: label || '', auto: !!auto, at, area: Math.round((N.estimate ? N.estimate(p).net : 0) * 10) / 10, json: JSON.stringify(clean) };

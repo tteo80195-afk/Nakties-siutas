@@ -86,14 +86,24 @@
     return { id: A.id, name: A.name, layers, mm: sumT(layers), fitted, bearing: !!A.bearing };
   }
 
-  /** Numatytasis projekto sienos tipas (be wallProps): rinkinys pagal v1 laukus, suderintas su settings.extWall / intWall. */
-  function defaultType(p, ext) {
-    const S = (p && p.settings) || {};
-    const cm = ext ? S.extWall : S.intWall;
-    const r = resolve(defaultAsmId(p, ext), null, num(cm) ? cm * 10 : null);
-    if (r) r.t = num(cm) ? cm : r.mm / 10; // v1 plano storis – tiksliai tas pats skaičius (kiekiai nesikeičia)
-    return r;
+  /** Numatytasis projekto sienos tipas (be wallProps): rinkinys pagal v1 laukus, suderintas su settings.extWall / intWall.
+   *  Atmintinė pagal projekto objektą ir v1 laukus (levelGeom kviečia kiekvienai sienai); grąžinama kopija. */
+  const dmemo = new WeakMap();
+  function defaultType0(p, ext) {
+    const S = (p && p.settings) || {}, ex = (p && p.exterior) || {};
+    const sg = [S.extWall, S.intWall, ex.structure, ex.partition, Object.keys(LIB()).length].join('|');
+    let m = p && typeof p === 'object' ? dmemo.get(p) : null;
+    if (!m || m.sg !== sg) { m = { sg }; if (p && typeof p === 'object') dmemo.set(p, m); }
+    const k = ext ? 'e' : 'i';
+    if (!(k in m)) {
+      const cm = ext ? S.extWall : S.intWall;
+      const r = resolve(defaultAsmId(p, ext), null, num(cm) ? cm * 10 : null);
+      if (r) r.t = num(cm) ? cm : r.mm / 10; // v1 plano storis – tiksliai tas pats skaičius (kiekiai nesikeičia)
+      m[k] = r;
+    }
+    return m[k];
   }
+  const defaultType = (p, ext) => { const r = defaultType0(p, ext); return r && Object.assign({}, r, { layers: r.layers.map((l) => Object.assign({}, l)) }); };
 
   /** Autoriaus sprendimai sienai: p.wallProps[key] arba null (tuščias įrašas = nėra). */
   function propsOf(p, key) {
@@ -113,7 +123,7 @@
   function segT(p, key, ext) {
     const P = propsOf(p, key);
     if (P && (P.asm || P.set)) { const r = resolve(segAsm(p, key, ext), P.set, null); if (r) return r.mm / 10; }
-    const d = defaultType(p, ext);
+    const d = defaultType0(p, ext);
     return d ? d.t : ext ? 40 : 12;
   }
 
