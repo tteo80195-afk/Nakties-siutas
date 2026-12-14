@@ -56,7 +56,6 @@ const INVS = ['I-KAINA', 'I-PLOTAS', 'I-KIEKIS', 'I-BEKAINOS', 'I-NORMOS', 'I-DE
 /* Žinomi radiniai (taiso kiti agentai). */
 const KNOWN = [
   { re: /^determ\.tvarka$/, t: 'TK-303', why: 'sąmata priklauso nuo p.rooms / p.items tvarkos (inžinerinių trasų pradžia – pirmoji tinkamo tipo patalpa; tests/tikslumas-invariantai.js)' },
-  { re: /^geom\.sienos\.grynasis$/, t: 'TK-103', why: 'vidaus sienų apdaila skaičiuojama pagal ašių perimetrą, ne grynąjį (core/takeoff.js interior: per = G.perimeter(r.pts)); taiso kiekių geometrijos agentas' },
 ];
 /* Šio testo radiniai (TK-31x). Užpildoma po paleidimo; hipotezės – failas:eilutė. */
 const TK = [
@@ -264,25 +263,42 @@ function pageLib() {
         const ops = g.openings.filter((x) => x.wall && bldg(x.wall) && x.wall.ext);
         const open = ops.reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0);
         const attic = !!(AK && AK.li === li);
+        // TK-102: išorinio paviršiaus ilgis – nepriklausomai: kiekvienos išorinės sienos ašis pastumiama per t/2 į lauką, galai – iki gretimos
+        // sienos pastumtos linijos sankirtos (kampuose), laisvas galas – be pratęsimo
+        const polysL = N.levelPolys(p, li), tH = (p.settings.extWall || 40) / 2;
+        const inB = (q) => polysL.some((P) => Gm.inPoly(q, P));
+        const offL = (w) => { const L = Gm.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L]; let n = [-u[1], u[0]];
+          const m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]; if (inB([m[0] + n[0] * 5, m[1] + n[1] * 5])) n = [-n[0], -n[1]];
+          return { u, L, o: [w.a[0] + n[0] * tH, w.a[1] + n[1] * tH] }; };
+        const xLine = (A, B) => { const d = A.u[0] * B.u[1] - A.u[1] * B.u[0]; if (Math.abs(d) < 1e-6) return null; const t = ((B.o[0] - A.o[0]) * B.u[1] - (B.o[1] - A.o[1]) * B.u[0]) / d; return t; };
+        const outerOf = (w) => { const A = offL(w); let s0 = 0, s1 = A.L;
+          ext.forEach((v) => { if (v === w) return; const B = offL(v);
+            const touch = (pt) => Gm.dist(pt, v.a) < 1 || Gm.dist(pt, v.b) < 1;
+            if (touch(w.a)) { const t = xLine(A, B); if (t != null) s0 = t; }
+            if (touch(w.b)) { const t = xLine(A, B); if (t != null) s1 = t; } });
+          return Math.max(0, s1 - s0) / 100; };
+        const lenOut = ext.reduce((s2, w) => s2 + outerOf(w), 0);
         // išorinių sienų eilutė
         const sl = E.lines.filter((l) => l.stage === 'shell' && l.sub === 'shell:' + li && l.id === struct && norm(l.name) === norm((N.STRUCTURES[struct] || 'Išorinės sienos') + ' – ' + N.levelName(li)));
-        const grossW = attic ? N.Attic.extAreas(p, h * 100).wall : len * h;
+        // TK-251: mūras ašimis su frontonais (viršutinio aukšto frontonų trikampiai – tas pats plotas kaip fasade)
+        const grossW = attic ? N.Attic.extAreas(p, 99999).wall : len * h + (li === top ? gable : 0); // TK-251: pastogėje – iki stogo su frontonais
         const expS = Math.max(0, grossW - open), gotS = sl.reduce((s, l) => s + l.qty, 0);
         if (!(sl.length <= 1 && near(gotS, expS, 0.05))) badS.push(`${N.levelName(li)}: ${struct} ${r2(gotS)} ≠ ${f2(grossW)} − angos ${f2(open)} = ${f2(expS)} m²`);
         // fasadas
         let expF;
-        if (attic) expF = N.Attic.extAreas(p, 99999).facade - open;
+        if (attic) expF = N.Attic.extAreas(p, 99999).facade * (len > 0 ? lenOut / len : 1) - open; // TK-102: pastogės fasadas išoriniu paviršiumi (ašinis profilis × išorinio ir ašinio ilgio santykis – apytiksliai)
         else {
-          expF = len * h - open + (li === top ? gable : 0);
-          if (li === g0 && plExt > 0) expF -= ext.reduce((s, w) => s + (Gm.dist(w.a, w.b) / 100) * (plExt / 100), 0) - ops.reduce((s, x) => { const y0 = Math.max(0, x.o.sill || 0); return s + (x.o.w * Math.max(0, Math.min(plExt, y0 + x.o.h) - y0)) / 1e4; }, 0);
+          expF = lenOut * h - open + (li === top ? gable : 0); // TK-102: išorinio paviršiaus ilgiu
+          if (li === g0 && plExt > 0) expF -= ext.reduce((s, w) => s + outerOf(w) * (plExt / 100), 0) - ops.reduce((s, x) => { const y0 = Math.max(0, x.o.sill || 0); return s + (x.o.w * Math.max(0, Math.min(plExt, y0 + x.o.h) - y0)) / 1e4; }, 0);
         }
         const fl = E.lines.filter((l) => l.stage === 'facade' && /^Fasadas:/.test(l.name) && l.level === li);
         const gotF = fl.reduce((s, l) => s + l.qty, 0);
         sumG += gotF; sumE += expF; nL += Math.max(1, fl.length);
         out.fac.push({ li, len: r2(len), h: r2(h), open: r2(open), gable: li === top && !attic ? r2(gable) : 0, attic, exp: r2(expF), got: r2(gotF) });
-        if (!near(gotF, Math.max(0, expF), 0.05 * Math.max(1, fl.length))) badF.push(`${N.levelName(li)}${attic ? ' (pastogė)' : ''}: „Fasadas:“ Σ ${r2(gotF)} ≠ ${attic ? `pastogės fasadas iki stogo ${f2(expF + open)}` : `${f2(len)} m × ${f2(h)} m = ${f2(len * h)}`} − angos ${f2(open)}${li === top && !attic && gable ? ` + frontonai ${f2(gable)}` : ''}${li === g0 && plExt > 0 ? ' − cokolis virš grindų' : ''} = ${f2(expF)} m²`);
+        // pastogės fasado išorinis paviršius vertinamas apytiksliai (santykiu) – tolerancija 2,5 %
+        if (!near(gotF, Math.max(0, expF), attic ? Math.max(0.05, 0.025 * expF) : 0.05 * Math.max(1, fl.length))) badF.push(`${N.levelName(li)}${attic ? ' (pastogė)' : ''}: „Fasadas:“ Σ ${r2(gotF)} ≠ ${attic ? `pastogės fasadas iki stogo ${f2(expF + open)}` : `${f2(lenOut)} m (išorinis) × ${f2(h)} m = ${f2(lenOut * h)}`} − angos ${f2(open)}${li === top && !attic && gable ? ` + frontonai ${f2(gable)}` : ''}${li === g0 && plExt > 0 ? ' − cokolis virš grindų' : ''} = ${f2(expF)} m²`);
       });
-      put('I9-GEOM', 'geom.isorines', !badS.length, 'išorinių sienų eilutė ≠ bendrasis − angos: ' + badS.join('; '));
+      put('I9-GEOM', 'geom.isorines', !badS.length, 'išorinių sienų eilutė ≠ bendrasis (ašimis) + frontonai − angos: ' + badS.join('; '));
       put('I9-GEOM', 'geom.fasadas', !badF.length, `fasadas (Σ ${f2(sumG)} ≠ ${f2(sumE)} m²): ` + badF.join('; '), { a: r2(sumG), b: r2(sumE) });
 
       // perdangos
@@ -516,7 +532,7 @@ const MUTS = [
   ['lokal-daiktas', 'I8-LOKAL', 'N.Core.itemLines: daikto kaina priklauso nuo visų daiktų dydžių (vieno daikto dydis keičia kitų daiktų kainas)', /^lokal\.daiktas-dydis$/, 'two'],
   ['geom-grindys', 'I9-GEOM', 'N.Core.areas.roomNetArea vienai patalpai +0,3 m² (grindų kiekis ≠ grynasis plotas)', /^geom\.grindys/, 'two'],
   ['geom-fasadas', 'I9-GEOM', 'pirmo aukšto fasado eilutėje neatimamos išorinės angos', /^geom\.fasadas$/, 'two'],
-  ['geom-sienos', 'I9-GEOM', 'vienos patalpos sienų dažymui neatimamos angos (+2 m²)', /^geom\.sienos\.ribos$/, 'two'],
+  ['geom-sienos', 'I9-GEOM', 'vienos patalpos sienų dažymui neatimamos angos (+2 m²)', /^geom\.sienos\.grynasis$/, 'two'], // TK-103 ištaisytas – tikrinama griežta lygybė
   ['geom-perdanga', 'I9-GEOM', 'tarpaukštinėje perdangoje neatimama laiptų anga', /^geom\.perdanga$/, 'two'],
 ];
 
