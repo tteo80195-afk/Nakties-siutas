@@ -219,7 +219,6 @@
   // r.sideMat = { [kambario kraštinės indeksas]: N.MAT id } (styles.js N.roomSideIdx / N.roomSideMat; 3D – b-build.js, kiekiai – core/takeoff.js:
   // tik tos sienos m², likusios – kambario medžiaga). Pasirenkama: plane spustelėjus sieną (sienos skydelis) arba kambario skydelyje „Viena siena“.
   const sideCur = (r, i) => (r.sideMat && r.sideMat[i]) || r.wall || (N.ROOM_TYPES[r.type] || {}).wall;
-  const dirOf = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return Math.abs(dx) >= Math.abs(dy) ? t('horizontali') : t('vertikali'); };
   /** Kambario sienos (kraštinės) su plano sienomis: [{i, len, wall}] – wall = N.levelGeom siena, kurią galima pažymėti plane. */
   function roomSides(p, r) {
     const g = N.levelGeom ? N.levelGeom(p, r.level) : null, out = [];
