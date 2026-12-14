@@ -1,5 +1,7 @@
-/* Namo konfigūratorius — CED-32 „Pastatyk savo pirmą namą“: vedlys pirmam projektui.
-   9 žingsniai paprasta kalba: sklypas → kambariai → durys → langai → stogas → apdaila → kaina → 3D → PDF.
+/* Namo konfigūratorius — CED-32 „Pastatyk savo pirmą namą“ + pirmo paleidimo gidas (10 žingsnių, kainų pokalbio tekstai):
+   sveiki → nuo ko pradėti → sklypas → sienos → kambariai → langai ir durys → stogas ir 3D → perspėjimai → kaina ir statyba → paketas.
+   Įėjus į žingsnį skiltis atsidaro pati (T8); 4–6 žingsniai laukia veiksmo („Parodyk už mane“ – animuotai atlieka programa).
+   Enter – toliau, Esc – praleisti gidą; antraštė ir tekstas – aria-live. „Nebeberodyti“ – localStorage „nk-mission-off“.
    Kiekvieno žingsnio atlikimas atpažįstamas iš projekto būsenos; paryškinamas reikiamas mygtukas.
    Galima praleisti, užverti ir tęsti vėliau – būsena localStorage („nk-mission“). Taškų ir lygių nėra. */
 (function () {
@@ -89,6 +91,8 @@
 .ms-card .ms-dots{display:flex;gap:4px;margin:6px 0 2px}.ms-card .ms-dots i{width:22px;height:5px;border-radius:3px;background:var(--line)}.ms-card .ms-dots i.d{background:var(--good)}.ms-card .ms-dots i.c{background:var(--acc)}
 .ms-card .row{display:flex;flex-wrap:wrap;gap:6px}.ms-card .ms-g{background:none;border-color:transparent;color:var(--ink2)}.ms-card .ms-x{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--mut);padding:2px 4px}
 .ms-card .ms-ok{color:var(--good);font-weight:600;margin:0 0 8px}
+.ms-card button[disabled]{opacity:.45;cursor:default}.ms-card .ms-offl{display:flex;gap:6px;align-items:center;margin:8px 0 0;font-size:12.5px;color:var(--ink2)}.ms-card .ms-keys{margin:6px 0 0;font-size:11.5px;color:var(--mut)}
+.ms-flash{animation:msflash .35s ease-in-out 3}@keyframes msflash{50%{filter:brightness(1.25) drop-shadow(0 0 6px rgba(255,90,31,.8))}}
 .ms-hi{outline:3px solid var(--acc)!important;outline-offset:2px;border-radius:10px;animation:mspulse 1.2s ease-in-out infinite}
 @keyframes mspulse{50%{outline-color:rgba(255,90,31,.25)}}
 .ms-offer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 16px;border-radius:14px;background:light-dark(#fff3ec,#2a1d17);border:1px solid var(--acc)}
@@ -102,44 +106,65 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
   function snapCur() {
     const s = STEPS[st.i], p = P();
     st.snap = s && s.snap && p ? s.snap(p) : {};
+    st.ready = false;
+  }
+  // įėjus į žingsnį – pats atidaro minimą skiltį (T8); pradžios ekranas uždaromas, kai jo nebereikia
+  function enter() {
+    const s = STEPS[st.i];
+    if (!s || !A()) return;
+    if (st.i >= 2 && startVisible()) { if (!A().p) A().setProject(N.newProject(), true); A().showStart(false); }
+    try {
+      if (s.id === 'start') { if (!st.chosen) A().showStart(true, 'templates'); }
+      else if (s.auto) s.auto();
+      else if (s.open && s.id !== 'pdf') s.open[1]();
+    } catch (e) { console.error('mission', e); }
+    setTimeout(() => { tick(); place(); }, 120);
   }
   M.start = (fresh = true) => {
     css();
     if (fresh || !st) st = { on: true, i: 0, done: [], skipped: [], snap: {}, t0: Date.now(), pdf: false };
     st.on = true;
-    // pradedant iš pradžios ekrano – tuščias projektas (šabloną galima pasirinkti 2 žingsnyje)
-    if (A() && !$('#start').hidden && (st.i !== 1 || A().p)) { if (!A().p || fresh) A().setProject(N.newProject(), true); A().showStart(false); }
     st.pid = A() && A().p ? A().p.id : null;
-    snapCur(); save(st); render(); tick();
+    snapCur(); save(st); render(true); enter();
     clearInterval(timer); timer = setInterval(tick, 600);
   };
   M.resume = () => { st = load(); if (!st) return M.start(true); M.start(false); };
-  M.pause = () => { if (!st) return; st.on = false; save(st); stopUi(); if (A()) A().toast(t('Gidas sustabdytas. Tęsti galite meniu „Projektas“ → „Pastatyk savo pirmą namą“.')); };
+  M.pause = () => { if (!st) return; st.on = false; save(st); stopUi(); if (A()) A().toast(t('Gidas sustabdytas. Tęsti galite meniu „Pagalba“ → „Pirmo paleidimo gidas“.')); };
   M.stop = () => { st = null; try { localStorage.removeItem(KEY); } catch (e) {} stopUi(); };
+  /** „Praleisti gidą“ (Esc): gidas baigiamas; „Nebeberodyti“ – ir pasiūlymas pradžios ekrane nebe rodomas. */
+  M.quit = () => { const off = el && el.querySelector('#ms-off'); if (off && off.checked) setOff(true); M.stop(); if (A()) A().toast(t('Gidas praleistas. Vėl paleisti galite meniu „Pagalba“ → „Pirmo paleidimo gidas“.')); };
+  /** Iš naujo iš „Pagalba“ – ir tada, kai pažymėta „Nebeberodyti“. */
+  M.rerun = () => { setOff(false); M.stop(); M.start(true); };
+  M.isOff = isOff;
   M.state = () => st;
-  function stopUi() { clearInterval(timer); timer = null; if (el) el.remove(); el = null; hi(null); document.body.classList.remove('ms-docked'); }
+  function stopUi() { clearInterval(timer); timer = null; if (el) el.remove(); el = null; hi(null); demoOff(); document.body.classList.remove('ms-docked'); }
   function next(how) {
     const s = STEPS[st.i];
     if (s.id === 'site' && P() && P().site) st.site = { w: P().site.w, d: P().site.d }; // perkeliama, jei vėliau renkamasi šabloną
     if (how === 'skip') st.skipped.push(s.id); else st.done.push(s.id);
     st.i++;
-    if (st.i >= STEPS.length) { st.on = false; st.finished = Date.now(); save(st); render(); hi(null); clearInterval(timer); return; }
-    snapCur(); msgUntil = Date.now() + 1500; save(st); render();
+    if (st.i >= STEPS.length) { st.on = false; st.finished = Date.now(); save(st); render(true); hi(null); clearInterval(timer); return; }
+    snapCur(); msgUntil = Date.now() + 1500; save(st); render(true); enter();
   }
+  M.next = () => { if (st && st.on && canNext()) next('done'); };
+  const canNext = () => { const s = STEPS[st.i]; return !!s && (!s.wait || st.ready) && !(s.choice && !st.chosen); };
   function tick() {
     if (!st || !st.on) return;
     const p = P();
-    if (!p || !$('#start').hidden) { hi(st.i === 1 && !$('#start').hidden ? '#start .tc' : null); place(); return; }
-    // pasirinktas kitas projektas (pvz., šablonas) – išsaugomas sklypo dydis iš 1 žingsnio
-    if (st.pid !== p.id) {
-      const had = st.pid != null; st.pid = p.id;
-      if (had && st.site && p.site && (p.site.w !== st.site.w || p.site.d !== st.site.d)) { p.site.w = st.site.w; p.site.d = st.site.d; A().commit(); A().toast(t('Sklypo dydis perkeltas į pasirinktą namą.')); }
-      snapCur(); save(st);
-    }
     const s = STEPS[st.i];
     if (!s) return;
-    if (s.done(p, st.snap || {}, st)) { const last = s.title; next('done'); if (A()) A().toast('✓ ' + t(last)); }
-    else hi(s.hi());
+    if (!p || startVisible()) { hi(s.id === 'start' ? '#st-tpl' : null); place(); return; }
+    // pasirinktas kitas projektas (pvz., šablonas) – išsaugomas sklypo dydis iš sklypo žingsnio
+    if (st.pid !== p.id) {
+      const had = st.pid != null; st.pid = p.id; st.chosen = true;
+      if (had && st.site && p.site && (p.site.w !== st.site.w || p.site.d !== st.site.d)) { p.site.w = st.site.w; p.site.d = st.site.d; A().commit(); A().toast(t('Sklypo dydis perkeltas į pasirinktą namą.')); }
+      if (!s.wait) snapCur();
+      save(st);
+    }
+    if (s.done && s.done(p, st.snap || {}, st)) {
+      if (s.wait) { if (!st.ready) { st.ready = true; save(st); render(true); } hi(s.hi()); }
+      else { const last = s.title; next('done'); if (A()) A().toast('✓ ' + t(last)); return; }
+    } else hi(s.hi());
     place();
   }
   /* Kortelės vieta: neuždengia paryškinto valdiklio, tuščio plano kortelės, įrankių ir mygtukų.
@@ -177,40 +202,150 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
     if (hiEl) hiEl.classList.remove('ms-hi');
     hiEl = e; if (e) e.classList.add('ms-hi');
   }
-  function render() {
+  function render(focus) {
     css();
     if (!el) {
-      el = document.createElement('div'); el.className = 'ms-card card'; el.id = 'mission'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', t('Pastatyk savo pirmą namą'));
+      el = document.createElement('div'); el.className = 'ms-card card'; el.id = 'mission'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', t('Pirmo paleidimo gidas'));
       document.body.appendChild(el);
       el.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-ms]'); if (!b) return;
+        const b = e.target.closest('[data-ms]'); if (!b || b.disabled) return;
         const a = b.dataset.ms;
-        if (a === 'ok') next('done');
+        if (a === 'ok') { if (canNext()) next('done'); }
         else if (a === 'skip') next('skip');
-        else if (a === 'back' && st.i > 0) { st.i--; st.done = st.done.filter((x) => x !== STEPS[st.i].id); st.skipped = st.skipped.filter((x) => x !== STEPS[st.i].id); snapCur(); save(st); render(); }
+        else if (a === 'back' && st.i > 0) { st.i--; st.done = st.done.filter((x) => x !== STEPS[st.i].id); st.skipped = st.skipped.filter((x) => x !== STEPS[st.i].id); snapCur(); save(st); render(true); enter(); }
         else if (a === 'pause') M.pause();
         else if (a === 'close') M.stop();
+        else if (a === 'quit') M.quit();
+        else if (a === 'demo' && STEPS[st.i].demo) STEPS[st.i].demo();
         else if (a === 'btn' && STEPS[st.i].btn) STEPS[st.i].btn[1]();
         else if (a === 'open' && STEPS[st.i].open) { STEPS[st.i].open[1](); setTimeout(place, 120); setTimeout(place, 500); }
       });
+      el.addEventListener('change', (e) => { if (e.target.id === 'ms-off') setOff(e.target.checked); });
     }
     const n = STEPS.length;
+    const ae = document.activeElement;
+    const keyFocus = focus && (!ae || ae === document.body || el.contains(ae) || ae.tagName === 'svg' || ae.closest('#svg'));
     const dots = STEPS.map((s, i) => `<i class="${st.done.includes(s.id) ? 'd' : i === st.i ? 'c' : ''}" title="${t(s.title)}"></i>`).join('');
     if (st.i >= n) {
       const min = Math.max(1, Math.round((st.finished - st.t0) / 60000));
-      el.innerHTML = `<div class="ms-top"><span>${t('Pastatyk savo pirmą namą')}</span><button class="ms-x" data-ms="close" aria-label="${t('Uždaryti')}">×</button></div><div class="ms-dots">${dots}</div>
-        <h3>${t('Jūsų pirmasis namas paruoštas!')}</h3><p>${t('Per {m} min. nupiešėte namą, pamatėte jo kainą, pasivaikščiojote 3D ir atsisiuntėte pristatymą. Viską galite keisti toliau – kaina ir brėžiniai atsinaujins patys.', { m: min })}</p>
+      el.innerHTML = `<div class="ms-top"><span>${t('Pirmo paleidimo gidas')}</span><button class="ms-x" data-ms="close" aria-label="${t('Uždaryti')}">×</button></div><div class="ms-dots">${dots}</div>
+        <div class="ms-live" aria-live="polite" aria-atomic="true"><h3>${t('Jūsų pirmasis namas paruoštas!')}</h3><p>${t('Per {m} min. susikūrėte namą, pamatėte jo kainą ir sužinojote, kaip atsisiųsti paketą statybininkui. Viską galite keisti toliau – kaina ir brėžiniai atsinaujins patys.', { m: min })}</p></div>
         <div class="row"><button class="btn sm pri" data-ms="close">${t('Baigti')}</button></div>`;
       place();
+      if (keyFocus) el.querySelector('[data-ms="close"]').focus({ preventScroll: true });
       return;
     }
     const s = STEPS[st.i];
-    el.innerHTML = `<div class="ms-top"><span>${t('Pastatyk savo pirmą namą')} · ${t('{i} iš {n}', { i: st.i + 1, n })}</span><button class="ms-x" data-ms="pause" title="${t('Tęsti vėliau')}" aria-label="${t('Tęsti vėliau')}">×</button></div>
+    const nextOn = canNext();
+    const okMsg = s.wait && st.ready ? `<p class="ms-ok">✓ ${t('Puiku! Spauskite „Toliau“.')}</p>` : Date.now() < msgUntil && st.i > 0 ? `<p class="ms-ok">✓ ${t('Puiku! Kitas žingsnis:')}</p>` : '';
+    const btns = [
+      `<button class="btn sm pri" data-ms="ok"${nextOn ? '' : ' disabled aria-disabled="true"'} title="${t('Enter')}">${t('Toliau')}</button>`,
+      s.demo && !st.ready ? `<button class="btn sm acc" data-ms="demo">${t('Parodyk už mane')}</button>` : '',
+      s.btn ? `<button class="btn sm" data-ms="btn">${t(s.btn[0])}</button>` : '',
+      s.open ? `<button class="btn sm" data-ms="open">${t(s.open[0])}</button>` : '',
+      st.i > 0 ? `<button class="btn sm ms-g" data-ms="back">${t('Atgal')}</button>` : '',
+      s.wait || s.choice ? `<button class="btn sm ms-g" data-ms="skip">${t('Praleisti žingsnį')}</button>` : '',
+      `<button class="btn sm ms-g" data-ms="quit" title="Esc">${t('Praleisti gidą')}</button>`,
+    ].join('');
+    el.innerHTML = `<div class="ms-top"><span>${t('Pirmo paleidimo gidas')} · ${t('{i} iš {n}', { i: st.i + 1, n })}</span><button class="ms-x" data-ms="pause" title="${t('Tęsti vėliau')}" aria-label="${t('Tęsti vėliau')}">×</button></div>
       <div class="ms-dots">${dots}</div>
-      ${Date.now() < msgUntil && st.i > 0 ? `<p class="ms-ok">✓ ${t('Puiku! Kitas žingsnis:')}</p>` : ''}
-      <h3>${t(s.title)}</h3><p>${t(s.text)}</p>
-      <div class="row">${s.open ? `<button class="btn sm pri" data-ms="open">${t(s.open[0])}</button>` : ''}${s.btn ? `<button class="btn sm" data-ms="btn">${t(s.btn[0])}</button>` : ''}${s.ok ? `<button class="btn sm" data-ms="ok">${t('Tinka taip')}</button>` : ''}<button class="btn sm ms-g" data-ms="skip">${t('Praleisti')}</button>${st.i > 0 ? `<button class="btn sm ms-g" data-ms="back">${t('Atgal')}</button>` : ''}</div>`;
+      ${okMsg}
+      <div class="ms-live" aria-live="polite" aria-atomic="true"><h3 id="ms-h">${t(s.title)}</h3><p id="ms-p">${t(s.text, { vat: vat() })}</p></div>
+      <div class="row">${btns}</div>
+      ${s.off ? `<label class="ms-offl"><input type="checkbox" id="ms-off"${isOff() ? ' checked' : ''}> ${t('Nebeberodyti gido pradžios ekrane')}</label>` : ''}
+      <p class="ms-keys">${t('Enter – toliau, Esc – praleisti gidą')}</p>`;
+    el.setAttribute('aria-describedby', 'ms-p');
     place();
+    if (keyFocus) { const f = el.querySelector('[data-ms="ok"]:not([disabled])') || el.querySelector('[data-ms="demo"]') || el.querySelector('[data-ms="btn"]') || el.querySelector('[data-ms="open"]'); if (f) f.focus({ preventScroll: true }); }
+  }
+
+  /* ---------- Klaviatūra: Enter – toliau, Esc – praleisti gidą ---------- */
+  document.addEventListener('keydown', (e) => {
+    if (!st || !st.on || !el || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key !== 'Enter' && e.key !== 'Escape') return;
+    const tg = e.target;
+    const inCard = el.contains(tg);
+    if ([...document.querySelectorAll('dialog')].some((d) => d.open) || ($('#drw') && !$('#drw').hidden)) return;
+    if (!inCard && tg && (tg.matches('input,textarea,select,[contenteditable]') || tg.closest('button,a,[role="button"]'))) return;
+    const a = A(), pl = a && a.plan;
+    if (e.key === 'Enter') {
+      if (inCard && tg.closest('button,input,label')) return; // sufokusuotas mygtukas spaudžiamas pats
+      if (pl && (pl.draft || pl.drag)) return;
+      e.preventDefault();
+      if (st.i >= STEPS.length) return M.stop();
+      if (canNext()) next('done');
+      else { const d = el.querySelector('[data-ms="demo"],[data-ms="btn"]'); if (d) d.focus(); }
+      return;
+    }
+    // Esc: piešimas, vaikščiojimas, kitas įrankis – pirmiausia jie (programos Esc)
+    if (!inCard && (a && (a.walking || (pl && (pl.draft || pl.drag || (pl.tool && pl.tool !== 'select')))))) return;
+    e.preventDefault(); e.stopPropagation();
+    if (st.i >= STEPS.length) M.stop(); else M.quit();
+  });
+
+  /* ---------- „Parodyk už mane“: veiksmą animuotai atlieka programa ---------- */
+  let demoT = null;
+  function demoOff() { if (demoT) { cancelAnimationFrame(demoT); demoT = null; } const g = $('#ms-demo'); if (g) g.remove(); }
+  const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+  function animate(ms, frame, end) {
+    demoOff();
+    const t0 = performance.now();
+    const f = (now) => { const k = Math.min(1, (now - t0) / ms); frame(ease(k)); if (k < 1) demoT = requestAnimationFrame(f); else { demoT = null; end(); } };
+    demoT = requestAnimationFrame(f);
+  }
+  function viewTo(bb) { const pl = A().plan; if (!pl) return; const r = pl.svg.getBoundingClientRect(), I = A().insets || { l: 0, r: 0, t: 0, b: 0 }; const W = r.width - I.l - I.r, H = r.height - I.t - I.b; const sc = Math.min(W / (bb.w + 300), H / (bb.h + 300), 1.2); pl.view.s = sc; pl.view.x = I.l + W / 2 - (bb.x0 + bb.w / 2) * sc; pl.view.y = I.t + H / 2 - (bb.y0 + bb.h / 2) * sc; pl.render(); }
+  function demoWalls() {
+    const a = A(); if (!a || a.locked) return;
+    if (startVisible()) a.showStart(false);
+    tool('room');
+    const p = P(), pts = indoor(p).filter((r) => r.level === a.level).flatMap((r) => r.pts);
+    let x0 = 0, y0 = 0, w = 500, h = 400;
+    if (pts.length) { const bb = N.G.bbox(pts); x0 = bb.x1; y0 = bb.y0; w = 300; h = 250; } // šalia esamo namo – nedidelė patalpa
+    viewTo(pts.length ? N.G.bbox(pts.concat([[x0 + w, y0 + h]])) : { x0, y0, w, h });
+    const pl = a.plan, A0 = [x0, y0];
+    animate(1100, (k) => { pl.drag = { type: 'rect', a: A0, b: [x0 + w * k, y0 + h * Math.min(1, k * 1.15)] }; pl.render(); }, () => {
+      pl.drag = null;
+      a.addRoom([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]]);
+      a.setTool('select');
+      setTimeout(tick, 60);
+    });
+  }
+  function demoRooms() {
+    const a = A(); if (!a) return;
+    tool('select');
+    const r = firstRoom();
+    if (!r) { a.toast(t('Pirmiausia nubrėžkite kambarį – grįžkite žingsniu atgal.')); return; }
+    const sel = roomEl();
+    const e = sel && $(sel);
+    if (e) e.classList.add('ms-flash');
+    setTimeout(() => { if (e) e.classList.remove('ms-flash'); a.select({ kind: 'room', id: r.id }); setTimeout(() => { const ty = $('#pb .types'); if (ty) { ty.scrollIntoView({ block: 'center' }); ty.classList.add('ms-flash'); setTimeout(() => ty.classList.remove('ms-flash'), 1200); } tick(); }, 80); }, 700);
+  }
+  function demoOpening() {
+    const a = A(); if (!a || a.locked) return;
+    tool('window');
+    const p = P(), g = N.levelGeom(p, a.level), G = N.G;
+    const r = firstRoom();
+    const ws = g.walls.filter((w) => w.kind !== 'fence' && w.kind !== 'rail' && G.dist(w.a, w.b) > 160);
+    const has = (w) => g.openings.some((x) => x.wall === w);
+    const pick = ws.filter((w) => w.ext && !has(w)).sort((u, v) => G.dist(v.a, v.b) - G.dist(u.a, u.b))[0] || ws.filter((w) => w.ext).sort((u, v) => G.dist(v.a, v.b) - G.dist(u.a, u.b))[0] || ws[0];
+    if (!pick) { a.toast(t('Pirmiausia nubrėžkite kambarį – grįžkite žingsniu atgal.')); return; }
+    const L = G.dist(pick.a, pick.b), u = [(pick.b[0] - pick.a[0]) / L, (pick.b[1] - pick.a[1]) / L];
+    const c = [pick.a[0] + u[0] * L / 2, pick.a[1] + u[1] * L / 2];
+    const pl = a.plan, s0 = Math.max(60, L * 0.15);
+    const world = pl.svg.querySelector('g.world') || pl.svg.querySelector(':scope > g');
+    animate(900, (k) => {
+      const q = [pick.a[0] + u[0] * (s0 + (L / 2 - s0) * k), pick.a[1] + u[1] * (s0 + (L / 2 - s0) * k)];
+      let m = $('#ms-demo');
+      if (!m && world) { world.insertAdjacentHTML('beforeend', `<g id="ms-demo" pointer-events="none"><rect x="-60" y="-12" width="120" height="24" rx="4" fill="rgba(79,157,224,.35)" stroke="#4f9de0" stroke-width="3" vector-effect="non-scaling-stroke"/></g>`); m = $('#ms-demo'); }
+      if (m) m.setAttribute('transform', `translate(${q[0]} ${q[1]}) rotate(${Math.atan2(u[1], u[0]) * 180 / Math.PI})`);
+    }, () => {
+      demoOff();
+      const ctr = r ? r.pts.reduce((acc, q) => [acc[0] + q[0] / r.pts.length, acc[1] + q[1] / r.pts.length], [0, 0]) : c;
+      pl.cursor = ctr;
+      a.addOpening('window', c, pick);
+      a.setTool('select');
+      setTimeout(tick, 60);
+    });
   }
 
   // PDF atsisiuntimas pažymimas, kai sukuriamas bet kuris PDF
@@ -223,27 +358,27 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
   // pasiūlymas pradžios ekrane ir meniu punktas
   function offer() {
     const s = $('#start');
-    if (!s || s.hidden || s.querySelector('.ms-offer')) return;
+    if (!s || s.hidden || s.querySelector('.ms-offer') || isOff() || (st && st.on)) return;
     const host = s.querySelector('.tg, .tpls, .grid') || s.firstElementChild;
     if (!host) return;
     const cur = load();
     const d = document.createElement('div'); d.className = 'ms-offer';
     d.innerHTML = cur && !cur.finished && cur.i > 0
       ? `<b>${t('Tęskite savo pirmą namą')}</b><span>${t('Liko {k} žingsniai iš {n}.', { k: STEPS.length - cur.i, n: STEPS.length })}</span><button class="btn acc" data-msgo="resume">${t('Tęsti')}</button>`
-      : `<b>${t('Pirmą kartą? Pastatyk savo pirmą namą')}</b><span>${t('9 trumpi žingsniai: nuo sklypo iki kainos, 3D pasivaikščiojimo ir PDF. Galima praleisti bet kurį.')}</span><button class="btn acc" data-msgo="start">${t('Pradėti')}</button>`;
+      : `<b>${t('Pirmą kartą? Pastatyk savo pirmą namą')}</b><span>${t('{n} trumpų žingsnių: nuo sklypo iki kainos ir paketo statybininkui. Galima praleisti bet kurį.', { n: STEPS.length })}</span><button class="btn acc" data-msgo="start">${t('Pradėti')}</button>`;
     host.parentNode.insertBefore(d, host);
   }
   function menuItem() {
     const m = $('#menu');
     if (!m || m.querySelector('[data-m="mission"]')) return;
-    const b = document.createElement('button'); b.dataset.m = 'mission'; b.textContent = t('Pastatyk savo pirmą namą (gidas)');
+    const b = document.createElement('button'); b.dataset.m = 'mission'; b.textContent = t('Pirmo paleidimo gidas');
     m.insertBefore(b, m.firstChild);
   }
   document.addEventListener('click', (e) => {
     const g = e.target.closest('[data-msgo]');
-    if (g) { e.stopPropagation(); if (g.dataset.msgo === 'resume') M.resume(); else M.start(true); return; }
+    if (g) { e.stopPropagation(); const o = g.closest('.ms-offer'); if (o) o.remove(); if (g.dataset.msgo === 'resume') M.resume(); else M.start(true); return; }
     const m = e.target.closest('#menu [data-m="mission"]');
-    if (m) { const cur = load(); if (cur && !cur.finished && cur.i > 0) M.resume(); else M.start(true); }
+    if (m) { const cur = load(); if (cur && !cur.finished && cur.i > 0) M.resume(); else M.rerun(); }
   }, true);
   function boot() {
     if (!N.App || !N.App.init) return setTimeout(boot, 200);
