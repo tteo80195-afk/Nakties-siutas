@@ -4223,52 +4223,49 @@
   };
 
   /* ================= MĖNESINIS ENERGIJOS BALANSAS (EN ISO 13790 / 52016-1, supaprastintai) ================= */
+  /* Klimatas – vienas šaltinis su norms.js (N.STR_ENERGY): STR 2.01.02:2016 2 priedo 2.6 lentelė (D1-209, 2025-12-23) – mėnesio
+     temperatūros ir dienos, θiH 20 °C (2.4 lentelė); saulė – 2.33–2.35 lentelės (a·γ² + b·γ + c, W/m²); vidiniai išsiskyrimai – 2.4 lentelė;
+     η = (1 − γ^a) / (1 − γ^(a+1)), a = 1 + τ/15, τ = Cm / H. Čia tik rodymas – skaičiai tie patys kaip energijos skydelio. */
+  const STRC = () => (N.STR_ENERGY && N.STR_ENERGY.climate) || { T: [], days: [], ti: 20 };
   Eng.CLIMATE = {
-    src: 'LHMT standartinė klimato norma 1991–2020 m., Vilniaus stotis (parengta 2021-12-15)',
-    T: [-3.7, -3.1, 0.7, 7.4, 12.9, 16.3, 18.5, 17.6, 12.6, 6.8, 1.9, -2.0], // vidutinė mėnesio oro temperatūra, °C
-    solSrc: 'PVGIS 5.2 (EK JRC), SARAH-2, 2005–2020 m. vidurkis, Vilnius (54,69° š., 25,28° r.), vertikali plokštuma',
-    // mėnesio saulės spinduliuotė vertikaliam paviršiui, kWh/m²; kryptys kas 45° nuo šiaurės pagal laikrodžio rodyklę: Š, ŠR, R, PR, P, PV, V, ŠV
-    sol: [
-      [5.1, 9.3, 18.5, 27.2, 41.0, 49.4, 46.3, 34.0, 21.8, 12.4, 5.7, 3.7],
-      [5.3, 10.6, 24.6, 41.6, 61.6, 69.4, 63.7, 50.8, 30.2, 15.0, 5.9, 3.7],
-      [13.5, 23.4, 45.8, 72.4, 92.5, 97.0, 90.1, 81.9, 55.0, 31.1, 11.6, 7.9],
-      [29.2, 42.2, 67.4, 94.7, 105.1, 103.9, 100.2, 100.2, 79.4, 53.4, 21.8, 17.4],
-      [35.8, 52.0, 78.9, 100.8, 99.5, 94.2, 95.7, 101.3, 91.7, 66.2, 27.3, 22.6],
-      [25.5, 40.1, 67.7, 93.9, 99.5, 100.2, 99.4, 97.7, 81.9, 53.5, 21.4, 17.5],
-      [10.6, 21.4, 45.6, 72.6, 89.6, 97.3, 93.8, 82.5, 58.3, 31.7, 11.3, 7.7],
-      [5.1, 10.2, 25.4, 45.1, 63.6, 73.4, 69.6, 55.3, 33.6, 15.3, 5.8, 3.7]],
-    days: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
-    ti: 20,
+    src: 'STR 2.01.02:2016 2 priedo 2.6 lentelė (D1-209, 2025-12-23), visai Lietuvai',
+    solSrc: 'STR 2.01.02:2016 2 priedo 2.33–2.35 lentelės',
+    get T() { return STRC().T; },
+    get days() { return STRC().days; },
+    get ti() { return STRC().ti; },
     names: ['Sausis', 'Vasaris', 'Kovas', 'Balandis', 'Gegužė', 'Birželis', 'Liepa', 'Rugpjūtis', 'Rugsėjis', 'Spalis', 'Lapkritis', 'Gruodis'],
     short: ['Sau', 'Vas', 'Kov', 'Bal', 'Geg', 'Bir', 'Lie', 'Rgp', 'Rgs', 'Spa', 'Lap', 'Grd'],
   };
-  /** Mėnesio spinduliuotė pagal azimutą (tiesinė interpoliacija tarp 8 krypčių). */
-  function solMonth(az, m) {
-    const S = Eng.CLIMATE.sol;
+  /** Mėnesio saulės energija plotui (kWh/m²) pagal azimutą ir pasvirimą – STR 2.33–2.35 lentelės, kaip norms.js. */
+  function solMonth(S, az, tilt, m) {
     az = ((az % 360) + 360) % 360;
     const k = Math.floor(az / 45) % 8, t = (az - k * 45) / 45;
-    return S[k][m] * (1 - t) + S[(k + 1) % 8][m] * t;
+    const I = (d) => { const c = S.sol[m][d]; return Math.max(0, c[0] * tilt * tilt + c[1] * tilt + c[2]); };
+    return ((I(k) * (1 - t) + I((k + 1) % 8) * t) * 24 * S.climate.days[m]) / 1000;
   }
-  /** Mėnesinis šildymo poreikis: Q = Qht − η·(Qint + Qsol); H, plotai ir langai – iš N.Norms.energy (tie patys kaip metiniame metode). */
+  /** Mėnesinis šildymo poreikis: Q = Qnuost − η·(Qvid + Qsaulės); H, plotai, langai ir konstantos – iš N.Norms.energy ir N.STR_ENERGY. */
   Eng.monthly = (p, e) => {
     e = e || (N.Norms && N.Norms.energy(p));
-    if (!e || !e.solW || !N.Norms.U) return null;
-    const K = Eng.CLIMATE, U = N.Norms.U, a = U.aT;
+    const S = N.STR_ENERGY;
+    if (!e || !e.solW || !S || !S.climate || !S.sol) return null;
+    const K = S.climate;
+    const qIntW = (S.people.w * S.people.h) / 24 / S.people.area + (S.psiE * S.fE * 1000) / 8760; // W/m²
+    const a = e.aGain || 1 + (S.Cm * e.Ah) / 3.6 / Math.max(1e-6, e.H) / 15;
     let DD = 0;
     const months = K.T.map((Te, m) => {
       const h = K.days[m] * 24;
       if (Te < K.ti) DD += (K.ti - Te) * K.days[m];
       const Qht = Math.max(0, (e.H * (K.ti - Te) * h) / 1000);
-      const Qint = (U.qInt * e.Ah * h) / 1000;
-      const Qsol = e.solW.reduce((s, [az, ae]) => s + ae * solMonth(az, m), 0);
+      const Qint = (qIntW * e.Ah * h) / 1000;
+      const Qsol = e.solW.reduce((s2, w) => s2 + w[1] * solMonth(S, w[0], w[2] == null ? 90 : w[2], m), 0);
       const Qgn = Qint + Qsol;
       const gam = Qht > 0 ? Qgn / Qht : Infinity;
-      const eta = Qht <= 0 ? 0 : Math.abs(gam - 1) < 1e-3 ? a / (a + 1) : (1 - Math.pow(gam, a)) / (1 - Math.pow(gam, a + 1));
+      const eta = Qht <= 0 ? 0 : Math.abs(gam - 1) < 1e-6 ? a / (a + 1) : (1 - Math.pow(gam, a)) / (1 - Math.pow(gam, a + 1));
       const Q = Math.max(0, Qht - eta * Qgn);
       return { m, Te, h, Qht, Qint, Qsol, gam, eta, Q };
     });
-    const Q = months.reduce((s, x) => s + x.Q, 0);
-    return { months, Q, qh: Q / e.Ah, annual: e.Qh, qhA: e.qh, diff: e.Qh > 0 ? (Q - e.Qh) / e.Qh : 0, DD, Ah: e.Ah, H: e.H, src: K.src, solSrc: K.solSrc };
+    const Q = months.reduce((s2, x) => s2 + x.Q, 0);
+    return { months, Q, qh: Q / e.Ah, annual: e.Qh, qhA: e.qh, diff: e.Qh > 0 ? (Q - e.Qh) / e.Qh : 0, DD, a, Ah: e.Ah, H: e.H, src: Eng.CLIMATE.src, solSrc: Eng.CLIMATE.solSrc };
   };
   /** Nedidelė mėnesinio šildymo poreikio stulpelinė diagrama (energijos skydeliui) su lentele. */
   Eng.monthlyHTML = (p, e) => {
@@ -4291,8 +4288,8 @@
     const svg = `<svg class="emon" viewBox="0 0 ${W0} ${H0}" style="width:100%;height:auto;display:block;max-width:420px" role="img" aria-label="Šildymo poreikis pagal mėnesius, kWh"><style>.emb{fill:light-dark(#e8710a,#e76624)}.eml,.emv{font:9px Inter,system-ui,sans-serif;text-anchor:middle;fill:currentColor}.eml{opacity:.65}.emv{font-weight:600}</style><line x1="2" y1="${base}" x2="${W0 - 2}" y2="${base}" stroke="currentColor" stroke-opacity=".25" stroke-width="1"/>${bars}</svg>`;
     const dif = Math.round(M.diff * 100);
     let h = `<p class="mu" style="margin-top:10px">Šildymo poreikis pagal mėnesius (mėnesinis metodas):</p>${svg}`;
-    h += `<p class="mu" style="font-size:12px">Per metus ${Math.round(M.Q)} kWh (${Math.round(M.qh)} kWh/m²) – ${dif === 0 ? 'tiek pat, kiek' : `${dif > 0 ? 'daugiau' : 'mažiau'} ${Math.abs(dif)} %, nei`} metinis metodas (${Math.round(M.qhA)} kWh/m²). Vilniaus klimatas: ${Math.round(M.DD)} laipsniadienių (20 °C), metiniame – 4000.</p>`;
-    h += `<details class="engdet"><summary>Mėnesių lentelė</summary><table class="engtbl"><tr><th>Mėnuo</th><th title="Vidutinė lauko temperatūra">°C</th><th title="Šilumos nuostoliai, kWh">Nuost.</th><th title="Vidaus ir saulės pritekėjimas, kWh">Pritek.</th><th title="Pritekėjimo panaudojimo koeficientas">η</th><th>kWh</th></tr>${M.months.map((x) => `<tr><td>${K.names[x.m]}</td><td>${N.fmtN(x.Te, 1)}</td><td>${Math.round(x.Qht)}</td><td>${Math.round(x.Qint + x.Qsol)}</td><td>${N.fmtN(x.eta, 2)}</td><td><b>${Math.round(x.Q)}</b></td></tr>`).join('')}</table><p class="mu" style="font-size:12px">Temperatūros – ${esc(K.src)}; saulės spinduliuotė – ${esc(K.solSrc)}. Q = Qnuost − η · (Qvidaus + Qsaulės), η pagal EN ISO 13790 (a = 4).</p></details>`;
+    h += `<p class="mu" style="font-size:12px">Per metus ${Math.round(M.Q)} kWh (${Math.round(M.qh)} kWh/m²) – ${dif === 0 ? 'tiek pat, kiek' : `${dif > 0 ? 'daugiau' : 'mažiau'} ${Math.abs(dif)} %, nei`} energinės klasės skaičiavimas (${Math.round(M.qhA)} kWh/m²). Klimatas – STR 2.6 lentelė: ${Math.round(M.DD)} ${pl(Math.round(M.DD), "laipsniadienis", "laipsniadieniai", "laipsniadienių")} (20 °C).</p>`;
+    h += `<details class="engdet"><summary>Mėnesių lentelė</summary><table class="engtbl"><tr><th>Mėnuo</th><th title="Vidutinė lauko temperatūra">°C</th><th title="Šilumos nuostoliai, kWh">Nuost.</th><th title="Vidaus ir saulės pritekėjimas, kWh">Pritek.</th><th title="Pritekėjimo panaudojimo koeficientas">η</th><th>kWh</th></tr>${M.months.map((x) => `<tr><td>${K.names[x.m]}</td><td>${N.fmtN(x.Te, 1)}</td><td>${Math.round(x.Qht)}</td><td>${Math.round(x.Qint + x.Qsol)}</td><td>${N.fmtN(x.eta, 2)}</td><td><b>${Math.round(x.Q)}</b></td></tr>`).join('')}</table><p class="mu" style="font-size:12px">Temperatūros – ${esc(K.src)}; saulės spinduliuotė – ${esc(K.solSrc)}. Q = Qnuost − η · (Qvidaus + Qsaulės), η = (1 − γ^a) / (1 − γ^(a+1)), a = ${N.fmtN(M.a, 1)} (STR 2 priedas).</p></details>`;
     return h;
   };
 

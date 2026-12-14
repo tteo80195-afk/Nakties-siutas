@@ -9,14 +9,14 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '../app');
-const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); }); }).listen(8186);
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); }); }).listen(0);
 (async () => {
   const b = await chromium.launch();
   const pg = await b.newPage();
   const errs = [];
   pg.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
   pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await pg.goto('http://localhost:8186/'); await pg.waitForTimeout(1500);
+  await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForTimeout(1500);
   const only = process.argv[2] ? process.argv[2].split(',') : null;
   const rows = await pg.evaluate((only) => {
     const G = N.G, K = N.Kitchen, E = N.Eng, out = [];
@@ -75,7 +75,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
         // seni „tipiniai“ virtuvės taškai (ne prie modulių) neturi likti
         fx.filter((q) => q.level === li && ['ksink', 'dw'].includes(q.ft) && G.inPoly([q.x, q.y], r.pts) && !its.some((it) => G.dist([q.x, q.y], [it.x, it.y]) <= reach(it, 10))).forEach((q) => o.why.push(r.name + ': perteklinis vandens taškas ' + q.ft));
         ['hob', 'dw', 'oven'].forEach((key) => ded(key).filter((q) => q.level === li && G.inPoly([q.x, q.y], r.pts) && !its.some((it) => G.dist([q.x, q.y], [it.x, it.y]) <= reach(it))).forEach(() => o.why.push(r.name + ': perteklinis galios išvadas ' + key)));
-        if (its.some((it) => !it.kr || it.kr !== 'i') && its.some((it) => ['base', 'drawer', 'corner', 'dish'].includes(it.km) && it.kr !== 'i')) {
+        if (its.some((it) => ['base', 'drawer', 'corner'].includes(it.km) && it.kr !== 'i')) {
           const top = sock.filter((q) => q.room === r.id && q.z === 110 && q.grp === 'kitchen').reduce((s, q) => s + (q.n || 1), 0);
           o.n.top = (o.n.top || 0) + top;
           if (!top) o.why.push(r.name + ': virš stalviršio nėra rozečių');

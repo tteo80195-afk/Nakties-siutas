@@ -130,6 +130,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       let prev = Infinity; L.forEach((v) => { const q = tpl('seimos-100'); q.exterior[k] = v; const c = E(q).C1; if (c > prev + 1e-9) { mono = false; worstM = k + ' ' + v; } prev = c; });
     });
     chk(mono, 'storinant sienas, stogą ar grindis C1 nedidėja', worstM);
+    E(tpl('vila-220')); // įšilimas
     const ts = []; for (let i = 0; i < 7; i++) { const q = tpl('vila-220'); q._rev = i + 1; const t0 = performance.now(); E(q); ts.push(performance.now() - t0); }
     ts.sort((a, b) => a - b); chk(ts[3] < 50, 'energijos perskaičiavimas < 50 ms (vila-220, mediana)', ts[3].toFixed(1) + ' ms');
 

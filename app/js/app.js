@@ -147,7 +147,6 @@
     restore(s) {
       const sim = this.p.sim;
       this.p = N.normalize(Object.assign(s, { sim, id: this.p.id }));
-      { const { _rev, updated, sim: _s, ...rest } = this.p; this.hist.last = JSON.stringify(rest); } // istorijos „dabartinė“ būsena = atkurta (po normalize), kitaip tuščias commit įrašytų fantominį žingsnį
       this.sel = null;
       // SCN-10: atšaukus aukšto pridėjimą (ar pakartojus jo trynimą) rodomas aukštas gali išnykti – pereinama į artimiausią esamą
       if (!this.p.levels.some((l) => l.idx === this.level)) {
@@ -158,6 +157,8 @@
       }
       this.renderAll();
       if (this.v3) this.v3.setProject(this.p);
+      // istorijos „dabartinė“ būsena = atkurta (po normalize ir piešimo papildytų laukų, pvz. sections: []), kitaip kitas commit įrašytų fantominį žingsnį
+      { const { _rev, updated, sim: _s, ...rest } = this.p; this.hist.last = JSON.stringify(rest); }
       this.save();
     },
 

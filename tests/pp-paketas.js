@@ -105,7 +105,7 @@ const norm = (s) => String(s).replace(/≈/g, '~').replace(/≤/g, '<=').replace
       shotsDone = true;
       // visų lapų miniatiūros ir pagrindiniai lapai
       execFileSync('pdftoppm', ['-r', '28', '-png', f, path.join(TMP, 'm')]);
-      const want = { title: 'titulinis', tep: 'rodikliai', text: 'aiskinamasis', site: 'sklypo-planas', plan: 'planas', elev: 'fasadas', persp: 'pjuvio-perspektyva' };
+      const want = { title: 'titulinis', list: 'ziniarastis-8-priedas', tep: 'rodikliai', text: 'aiskinamasis', site: 'sklypo-planas', plan: 'planas', elev: 'fasadas', persp: 'pjuvio-perspektyva' };
       const used = new Set();
       for (const x of L.pages) {
         const k = want[x.kind]; if (!k || used.has(k)) continue; used.add(k);
