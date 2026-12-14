@@ -1,0 +1,366 @@
+{
+ "note": "Dažų spalvų paletė (E7, agentas MM): ~60 dažniausių interjero spalvų. Projekto duomenys (licencija own); NCS / RAL nuorodos – apytiksliai atitikmenys (≈), ne gamintojo spalvynas – prielaida, tikslinama. Spalva taikoma lizdui wall.in / ceiling kaip atspalvis: medžiaga ir kaina nesikeičia.",
+ "license": "own",
+ "colours": [
+  {
+   "id": "sniego-balta",
+   "name": "Sniego balta",
+   "hex": "#f7f7f4",
+   "ref": "≈ RAL 9016"
+  },
+  {
+   "id": "grynai-balta",
+   "name": "Grynai balta",
+   "hex": "#f4f4ef",
+   "ref": "≈ RAL 9010"
+  },
+  {
+   "id": "silta-balta",
+   "name": "Šilta balta",
+   "hex": "#f3efe6",
+   "ref": "≈ NCS S 0502-Y"
+  },
+  {
+   "id": "kremine-balta",
+   "name": "Kreminė balta",
+   "hex": "#f1ead9",
+   "ref": "≈ RAL 9001"
+  },
+  {
+   "id": "pieno-balta",
+   "name": "Pieno balta",
+   "hex": "#efe9dd",
+   "ref": "≈ NCS S 0505-Y20R"
+  },
+  {
+   "id": "dramblio-kaulo",
+   "name": "Dramblio kaulo",
+   "hex": "#e9dfc8",
+   "ref": "≈ RAL 1015"
+  },
+  {
+   "id": "linas",
+   "name": "Linas",
+   "hex": "#e6ddcb",
+   "ref": "≈ NCS S 1005-Y20R"
+  },
+  {
+   "id": "vanile",
+   "name": "Vanilė",
+   "hex": "#efe3c2",
+   "ref": "≈ NCS S 0510-Y10R"
+  },
+  {
+   "id": "sviesiai-pilka",
+   "name": "Šviesiai pilka",
+   "hex": "#e3e3e0",
+   "ref": "≈ NCS S 1000-N"
+  },
+  {
+   "id": "perlu-pilka",
+   "name": "Perlų pilka",
+   "hex": "#d9d8d3",
+   "ref": "≈ NCS S 1502-Y"
+  },
+  {
+   "id": "ruko-pilka",
+   "name": "Rūko pilka",
+   "hex": "#cfd2d1",
+   "ref": "≈ NCS S 1502-B"
+  },
+  {
+   "id": "akmens-pilka",
+   "name": "Akmens pilka",
+   "hex": "#bdbbb5",
+   "ref": "≈ NCS S 2502-Y"
+  },
+  {
+   "id": "betono-pilka",
+   "name": "Betono pilka",
+   "hex": "#a9a7a1",
+   "ref": "≈ NCS S 3502-Y"
+  },
+  {
+   "id": "siferio-pilka",
+   "name": "Šiferio pilka",
+   "hex": "#8a8c8c",
+   "ref": "≈ NCS S 4502-B"
+  },
+  {
+   "id": "grafito",
+   "name": "Grafito",
+   "hex": "#4a4c50",
+   "ref": "≈ RAL 7024"
+  },
+  {
+   "id": "antracitas",
+   "name": "Antracitas",
+   "hex": "#383e42",
+   "ref": "≈ RAL 7016"
+  },
+  {
+   "id": "pelenu",
+   "name": "Pelenų",
+   "hex": "#c6c3bc",
+   "ref": "≈ NCS S 2002-Y50R"
+  },
+  {
+   "id": "greige",
+   "name": "Greige",
+   "hex": "#cfc6b8",
+   "ref": "≈ NCS S 2005-Y20R"
+  },
+  {
+   "id": "smelio",
+   "name": "Smėlio",
+   "hex": "#e8dcc4",
+   "ref": "≈ NCS S 1010-Y20R"
+  },
+  {
+   "id": "kopu-smelis",
+   "name": "Kopų smėlis",
+   "hex": "#ddcba8",
+   "ref": "≈ NCS S 1515-Y20R"
+  },
+  {
+   "id": "karamele",
+   "name": "Karamelė",
+   "hex": "#c9a77c",
+   "ref": "≈ NCS S 2020-Y30R"
+  },
+  {
+   "id": "kava-su-pienu",
+   "name": "Kava su pienu",
+   "hex": "#b59a80",
+   "ref": "≈ NCS S 3010-Y30R"
+  },
+  {
+   "id": "lazdyno-riesutas",
+   "name": "Lazdyno riešutas",
+   "hex": "#9c7e62",
+   "ref": "≈ NCS S 4020-Y30R"
+  },
+  {
+   "id": "sokoladas",
+   "name": "Šokoladas",
+   "hex": "#5e4637",
+   "ref": "≈ NCS S 7010-Y50R"
+  },
+  {
+   "id": "taupe",
+   "name": "Taupe",
+   "hex": "#a68a72",
+   "ref": "≈ NCS S 4010-Y50R"
+  },
+  {
+   "id": "molis",
+   "name": "Molis",
+   "hex": "#c98f6b",
+   "ref": "≈ NCS S 2030-Y60R"
+  },
+  {
+   "id": "terakota",
+   "name": "Terakota",
+   "hex": "#b96c4e",
+   "ref": "≈ NCS S 3040-Y70R"
+  },
+  {
+   "id": "salavijas",
+   "name": "Šalavijas",
+   "hex": "#c5cdb8",
+   "ref": "≈ NCS S 2010-G50Y"
+  },
+  {
+   "id": "sviesus-salavijas",
+   "name": "Šviesus šalavijas",
+   "hex": "#dfe6d8",
+   "ref": "≈ NCS S 1005-G50Y"
+  },
+  {
+   "id": "meta",
+   "name": "Mėta",
+   "hex": "#d8eee5",
+   "ref": "≈ NCS S 0907-B90G"
+  },
+  {
+   "id": "alyvuoge",
+   "name": "Alyvuogė",
+   "hex": "#9a9a6e",
+   "ref": "≈ NCS S 4020-G70Y"
+  },
+  {
+   "id": "samanos",
+   "name": "Samanos",
+   "hex": "#7c8a5e",
+   "ref": "≈ NCS S 4030-G50Y"
+  },
+  {
+   "id": "eukaliptas",
+   "name": "Eukaliptas",
+   "hex": "#a7b8a8",
+   "ref": "≈ NCS S 2510-B90G"
+  },
+  {
+   "id": "misko-zalia",
+   "name": "Miško žalia",
+   "hex": "#3d5446",
+   "ref": "≈ NCS S 7020-B90G"
+  },
+  {
+   "id": "pistacija",
+   "name": "Pistacija",
+   "hex": "#cfd9b0",
+   "ref": "≈ NCS S 1515-G60Y"
+  },
+  {
+   "id": "smaragdas",
+   "name": "Smaragdas",
+   "hex": "#2f5d50",
+   "ref": "≈ NCS S 6030-B70G"
+  },
+  {
+   "id": "ledas",
+   "name": "Ledas",
+   "hex": "#e6eef1",
+   "ref": "≈ NCS S 0505-B"
+  },
+  {
+   "id": "dangaus-melyna",
+   "name": "Dangaus mėlyna",
+   "hex": "#cfdff0",
+   "ref": "≈ NCS S 1010-R90B"
+  },
+  {
+   "id": "melsva-pilka",
+   "name": "Melsva pilka",
+   "hex": "#b5c3cc",
+   "ref": "≈ NCS S 2010-R90B"
+  },
+  {
+   "id": "plieno-melyna",
+   "name": "Plieno mėlyna",
+   "hex": "#7d93a3",
+   "ref": "≈ NCS S 3020-R90B"
+  },
+  {
+   "id": "dzinsas",
+   "name": "Džinsas",
+   "hex": "#5b7896",
+   "ref": "≈ NCS S 4030-R90B"
+  },
+  {
+   "id": "juros-melyna",
+   "name": "Jūros mėlyna",
+   "hex": "#3b5a72",
+   "ref": "≈ NCS S 6030-R90B"
+  },
+  {
+   "id": "tamsiai-melyna",
+   "name": "Tamsiai mėlyna",
+   "hex": "#2f3e57",
+   "ref": "≈ RAL 5011"
+  },
+  {
+   "id": "petrolis",
+   "name": "Petrolis",
+   "hex": "#2f5961",
+   "ref": "≈ NCS S 6020-B30G"
+  },
+  {
+   "id": "sviesi-citrina",
+   "name": "Šviesi citrina",
+   "hex": "#f3eab0",
+   "ref": "≈ NCS S 0520-G90Y"
+  },
+  {
+   "id": "garstycios",
+   "name": "Garstyčios",
+   "hex": "#d0a447",
+   "ref": "≈ NCS S 2050-Y10R"
+  },
+  {
+   "id": "ochra",
+   "name": "Ochra",
+   "hex": "#c1904f",
+   "ref": "≈ NCS S 3040-Y20R"
+  },
+  {
+   "id": "abrikosas",
+   "name": "Abrikosas",
+   "hex": "#efc9a6",
+   "ref": "≈ NCS S 1020-Y50R"
+  },
+  {
+   "id": "persikas",
+   "name": "Persikas",
+   "hex": "#f1d3be",
+   "ref": "≈ NCS S 0515-Y60R"
+  },
+  {
+   "id": "pudra",
+   "name": "Pudra",
+   "hex": "#f3e0dc",
+   "ref": "≈ NCS S 0505-Y80R"
+  },
+  {
+   "id": "senoji-roze",
+   "name": "Senoji rožė",
+   "hex": "#d3aaa4",
+   "ref": "≈ NCS S 2010-Y90R"
+  },
+  {
+   "id": "koralas",
+   "name": "Koralas",
+   "hex": "#e38b74",
+   "ref": "≈ NCS S 1050-Y70R"
+  },
+  {
+   "id": "vysnia",
+   "name": "Vyšnia",
+   "hex": "#7e2f35",
+   "ref": "≈ NCS S 5040-R"
+  },
+  {
+   "id": "bordo",
+   "name": "Bordo",
+   "hex": "#6b2d33",
+   "ref": "≈ RAL 3005"
+  },
+  {
+   "id": "levanda",
+   "name": "Levanda",
+   "hex": "#e6e0f0",
+   "ref": "≈ NCS S 0907-R50B"
+  },
+  {
+   "id": "alyva",
+   "name": "Alyva",
+   "hex": "#c8b8d3",
+   "ref": "≈ NCS S 1515-R50B"
+  },
+  {
+   "id": "slyva",
+   "name": "Slyva",
+   "hex": "#5c4460",
+   "ref": "≈ NCS S 6020-R40B"
+  },
+  {
+   "id": "anglies-juoda",
+   "name": "Anglies juoda",
+   "hex": "#2b2c2e",
+   "ref": "≈ RAL 9011"
+  },
+  {
+   "id": "gili-juoda",
+   "name": "Gili juoda",
+   "hex": "#1e1f21",
+   "ref": "≈ RAL 9005"
+  },
+  {
+   "id": "silta-juoda",
+   "name": "Šilta juoda",
+   "hex": "#2f2a27",
+   "ref": "≈ NCS S 8505-Y50R"
+  }
+ ]
+}

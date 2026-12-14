@@ -35,14 +35,35 @@
   /** Įrašas N.MAT objektui (atvaizdavimo kabliukams). Jei objektas pakeistas (kitas tex), įrašas netaikomas – lieka senas elgesys. */
   const recOfMat = (m) => {
     if (!m || !m.id) return null;
-    const r = byLegacy.get(m.id) || byId.get(m.id);
+    const r = byLegacy.get(m.id) || byId.get(m.id) || tinted(m.id);
     return r && r.pbr.tex === m.tex ? r : null;
   };
+  /* --- atspalvis (dažų spalvų paletė, savas HEX): „<N.MAT id>~rrggbb“ – ta pati medžiaga ir kaina, kita spalva --- */
+  const TINT = /^(.+)~([0-9a-f]{6})$/;
+  const PAINTS = D.paints || [];
+  const paintByHex = new Map(PAINTS.map((c) => [c.hex, c]));
+  /** Atspalvio įrašas (kuriamas pagal poreikį, į all() nepatenka): bazės kopija su kita spalva. */
+  function tinted(legacyId) {
+    const m = TINT.exec(String(legacyId || ''));
+    if (!m) return null;
+    if (byLegacy.has(legacyId)) return byLegacy.get(legacyId);
+    const b = byLegacy.get(m[1]);
+    if (!b) return null;
+    const c = paintByHex.get('#' + m[2]);
+    const r = Object.assign(JSON.parse(JSON.stringify(b)), { id: b.id + '~' + m[2], legacyId, color: '#' + m[2], tint: true, tintOf: b.id, generated: true });
+    r.name = b.name + ' – ' + (c ? c.name + ' (' + c.ref + ')' : '#' + m[2]);
+    delete r.sample;
+    byLegacy.set(legacyId, r); byId.set(r.id, r);
+    return r;
+  }
+  /** Atspalvio id N.MAT bazei (be ankstesnio atspalvio): tintId('paint-white', '#D8E2DC') → 'paint-white~d8e2dc'. */
+  const tintBase = (legacyId) => { const m = TINT.exec(String(legacyId || '')); return m ? m[1] : legacyId; };
+  const tintId = (legacyId, hex) => { const h = String(hex || '').toLowerCase().replace(/^#/, ''); return /^[0-9a-f]{6}$/.test(h) ? tintBase(legacyId) + '~' + h : null; };
 
   /* ================= Paieška ================= */
   const all = () => D.materials;
   const get = (id) => byId.get(id) || null;
-  const ofLegacy = (legacyId) => byLegacy.get(legacyId) || null;
+  const ofLegacy = (legacyId) => byLegacy.get(legacyId) || tinted(legacyId) || null;
   const legacyOf = (id) => { const r = recOf(id); return r ? r.legacyId : null; };
   const slotList = () => D.slots.slots.map((s) => ({ id: s.id, name: s.name, nameEn: s.nameEn, ext: !!s.ext }));
   const roles = (kind) => Object.assign({}, (D.slots.roles || {})[kind] || {});
@@ -58,8 +79,8 @@
   /** Aprėptis: kiekvienas N.MAT id turi lygiai vieną įrašą (legacyId). */
   function coverage() {
     const ids = N.MAT ? Object.keys(N.MAT) : [];
-    const missing = ids.filter((id) => !byLegacy.has(id));
-    const extra = [...byLegacy.keys()].filter((id) => !N.MAT || !N.MAT[id]);
+    const missing = ids.filter((id) => !ofLegacy(id));
+    const extra = [...byLegacy.keys()].filter((id) => (!N.MAT || !N.MAT[id]) && !TINT.test(id));
     return { total: ids.length, matched: ids.length - missing.length, missing, extra };
   }
 
@@ -315,5 +336,6 @@
     build, pricePerM2, priceLines, layers, checkAssembly, assemblyFacts,
     palettes, palette, paletteForStyle, paletteForPack, resolve, styleOf, packOf,
     facade, product,
+    paints: () => PAINTS.slice(), paintByHex: (hex) => paintByHex.get(String(hex || '').toLowerCase()) || null, tintId, tintBase,
   };
 })();

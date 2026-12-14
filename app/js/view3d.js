@@ -4882,6 +4882,64 @@ vec3 NamasAgX( vec3 color ) {
     } catch (e) { console.warn('itemPreview', e); return null; }
   };
 
+  /** Modulis A: konfigūratoriaus gyva 3D peržiūra, sukama pele (orbit). Vienas bendras WebGL kontekstas visam skydeliui:
+      mount(host, it) – parodo daiktą (ankstesnio geometrija atlaisvinama), close() – atlaisvina viską (renderer.dispose, kontekstas).
+      Piešiama tik pasikeitus vaizdui (be nuolatinio ciklo). state() – testams (geometrijų skaičius, ar aktyvus). */
+  const VW = { R: null, S: null, C: null, G: null, host: null, yaw: 0.65, pitch: 0.32, dist: 1, drag: null };
+  const vwDispose = (g) => { const shared = new Set(GEO.values()); g.traverse((m) => { if (m.isMesh && m.geometry && !shared.has(m.geometry)) m.geometry.dispose(); }); };
+  function vwRender() {
+    if (!VW.R || !VW.G) return;
+    const bb = new T.Box3().setFromObject(VW.G);
+    const ctr = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3());
+    const R = Math.max(sz.x, sz.y, sz.z, 0.1) * 1.9 * VW.dist;
+    VW.C.position.set(ctr.x + R * Math.sin(VW.yaw) * Math.cos(VW.pitch), ctr.y + R * Math.sin(VW.pitch), ctr.z + R * Math.cos(VW.yaw) * Math.cos(VW.pitch));
+    VW.C.lookAt(ctr);
+    VW.R.render(VW.S, VW.C);
+  }
+  N.itemViewer = {
+    mount(host, it, px = 260) {
+      const def = it && N.ITEMS[it.cat];
+      if (!host || !def || def.stairs) return false;
+      try {
+        if (!VW.R) {
+          const cv = document.createElement('canvas');
+          cv.className = 'ma-viewer-cv';
+          cv.style.cssText = 'display:block;width:100%;cursor:grab;touch-action:none;border-radius:8px';
+          VW.R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+          VW.R.setPixelRatio(1);
+          pbrHookRenderer(VW.R);
+          VW.S = new T.Scene();
+          VW.S.add(new T.HemisphereLight(0xffffff, 0x8a8478, 1.15));
+          const dl = new T.DirectionalLight(0xffffff, 1.3); dl.position.set(3, 6, 4); VW.S.add(dl);
+          VW.C = new T.PerspectiveCamera(30, 1 / 0.7, 0.01, 200);
+          cv.addEventListener('pointerdown', (e) => { VW.drag = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (er) {} cv.style.cursor = 'grabbing'; });
+          cv.addEventListener('pointermove', (e) => { if (!VW.drag) return; N.itemViewer.rotate(e.clientX - VW.drag[0], e.clientY - VW.drag[1]); VW.drag = [e.clientX, e.clientY]; });
+          const up = () => { VW.drag = null; cv.style.cursor = 'grab'; };
+          cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+          cv.addEventListener('wheel', (e) => { e.preventDefault(); VW.dist = Math.max(0.5, Math.min(2.5, VW.dist * (e.deltaY > 0 ? 1.1 : 0.9))); vwRender(); }, { passive: false });
+        }
+        if (VW.G) { VW.S.remove(VW.G); vwDispose(VW.G); VW.G = null; }
+        const col = it.color || (def.colors && def.colors[0][0]) || '#cccccc';
+        const dm = N.itemDims(it);
+        const g = new T.Group();
+        (FURN[def.model] || (N.FURN_EXT && N.FURN_EXT[def.model]) || FURN.table)(g, M(dm.w), M(dm.d), M(dm.h), col, def, it);
+        VW.S.add(g); VW.G = g;
+        VW.R.setSize(px, Math.round(px * 0.7), false);
+        if (VW.R.domElement.parentNode !== host) host.appendChild(VW.R.domElement);
+        VW.host = host;
+        vwRender();
+        return true;
+      } catch (e) { console.warn('itemViewer', e); return false; }
+    },
+    rotate(dx, dy) { VW.yaw -= dx * 0.01; VW.pitch = Math.max(-0.05, Math.min(1.35, VW.pitch + dy * 0.01)); vwRender(); },
+    close() {
+      if (VW.G) { VW.S.remove(VW.G); vwDispose(VW.G); VW.G = null; }
+      if (VW.R) { const cv = VW.R.domElement; VW.R.dispose(); if (VW.R.forceContextLoss) VW.R.forceContextLoss(); if (cv.parentNode) cv.parentNode.removeChild(cv); VW.R = null; VW.S = null; VW.C = null; }
+      VW.host = null;
+    },
+    state: () => ({ active: !!VW.R, hasItem: !!VW.G, yaw: VW.yaw, pitch: VW.pitch, geometries: VW.R ? VW.R.info.memory.geometries : 0 }),
+  };
+
   /** Durys stogo išėjimo paviljone. */
   function buildRoofDoors(ctx) {
     for (const rd of ctx.roofDoors) {

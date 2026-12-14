@@ -303,7 +303,9 @@ function main() {
     const bad = [!/^R-[A-Z]+-[A-Z-]+$/.test(r.id) && 'id', !['block', 'warn', 'auto'].includes(r.level) && 'level', !r.scope && 'scope', !r.assert && 'assert', !(r.fix && r.fix.action) && 'fix.action'].filter(Boolean);
     if (bad.length) { console.error('Taisyklė ' + r.id + ': ' + bad.join(', ')); process.exit(1); }
   }
-  const data = { sets: readJson(path.join(MDIR, 'sets.json')).sets, slots: B.slots, materials: B.all, palettes: B.pals, rules };
+  const paints = readJson(path.join(MDIR, 'paint-colours.json'));
+  if (paints.colours.some((c) => !/^#[0-9a-f]{6}$/.test(c.hex) || !c.id || !c.name)) { console.error('paint-colours.json: blogas įrašas'); process.exit(1); }
+  const data = { sets: readJson(path.join(MDIR, 'sets.json')).sets, slots: B.slots, materials: B.all, palettes: B.pals, rules, paints: paints.colours };
   const js = `/* Sugeneruota iš data/materials/*.json, data/materials/legacy/*.json ir data/palettes/*.json (node tools/materials-gen.js) – rankomis neredaguoti.
    ${B.all.length} medžiagos (${B.hand.length} rankinės, ${B.all.length - B.hand.length} sugeneruotos iš N.MAT), ${B.pals.length} paletės. API – core/materials.js (N.Core.materials). */
 (function () {
@@ -318,7 +320,8 @@ ${data.materials.map((r) => '   ' + JSON.stringify(r)).join(',\n')}
   "palettes": [
 ${data.palettes.map((r) => '   ' + JSON.stringify(r)).join(',\n')}
   ],
-  "rules": ${JSON.stringify(data.rules)}
+  "rules": ${JSON.stringify(data.rules)},
+  "paints": ${JSON.stringify(data.paints)}
   };
   // N.Core.Rules (core/rules.js): tik medžiagų skyrius – kitų skyrių (interior – tools/rules-gen.js) neliečiame
   N.RULES_DATA = N.RULES_DATA || {};

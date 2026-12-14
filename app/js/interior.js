@@ -458,7 +458,69 @@
   const KITCHEN_FAM = (id) => ['kitchen', 'run', 'perMeter'].includes((N.PRODUCT_FAMILIES[id] || {}).kind);
   const LAYOUT_KEYS = new Set(['tall', 'L', 'wall', 'depth', 'height', 'door', 'material']);
   /** Gyva peržiūra: tas pats 3D modelis ir parametrai kaip plane (parts3d N.itemPreview). */
-  const previewImg = (it, px) => { const url = N.itemPreview ? N.itemPreview(it, px || 240) : null; return url ? `<img class="ma-prev" alt="" src="${url}" style="display:block;width:100%;max-width:${px || 240}px;border:1px solid var(--line,#e3e5e8);border-radius:8px;background:#fafaf8;margin:4px 0 8px">` : ''; };
+  // peržiūros daiktai: pirmasis skydelyje rodomas sukamame 3D (N.itemViewer, vienas bendras WebGL kontekstas), kiti – paveikslėliai
+  const VIEW = new Map();
+  let viewSeq = 0;
+  const previewImg = (it0, px) => {
+    const it = it0 && (it0.cat === 'pf-pax' || it0.cat === 'pf-pax-l') ? Object.assign({}, it0, { __open: true }) : it0; // spinta – atidaryta, kad matytųsi vidus
+    const url = N.itemPreview ? N.itemPreview(it, px || 240) : null;
+    if (!url) return '';
+    const k = String(++viewSeq);
+    VIEW.set(k, { it, px: px || 240 });
+    if (VIEW.size > 20) VIEW.delete(VIEW.keys().next().value);
+    return `<div class="ma-viewer" data-maview="${k}" title="${esc(tt('Tempkite – sukti, ratukas – artinti'))}" style="max-width:${px || 240}px;border:1px solid var(--line,#e3e5e8);border-radius:8px;background:#fafaf8;margin:4px 0 8px"><img class="ma-prev" alt="" src="${url}" style="display:block;width:100%;border-radius:8px"></div>`;
+  };
+  /** Po skydelio perpiešimo: pirmas peržiūros langas – sukamas 3D; nėra – peržiūra uždaroma (WebGL kontekstas atlaisvinamas). */
+  function mountViewer() {
+    if (!N.itemViewer || typeof document === 'undefined') return;
+    const host = document.querySelector('#pb .ma-viewer');
+    const V = host && VIEW.get(host.dataset.maview);
+    if (!V) { N.itemViewer.close(); return; }
+    if (N.itemViewer.mount(host, V.it, V.px)) { const im = host.querySelector('img.ma-prev'); if (im) im.style.display = 'none'; }
+  }
+  /* ---------- PAX 3D: karkasai, vidaus organizatorius pagal sekcijas, durys (atidaryta peržiūroje) ---------- */
+  const MATC = new Map();
+  const T3 = () => window.THREE;
+  const mat3 = (hex, o) => { const k = hex + JSON.stringify(o || {}); if (!MATC.has(k)) MATC.set(k, new (T3().MeshStandardMaterial)(Object.assign({ color: hex, roughness: 0.7, metalness: 0 }, o || {}))); return MATC.get(k); };
+  const box3 = (g, m, x0, y0, z0, x1, y1, z1) => { const T = T3(); const me = new T.Mesh(new T.BoxGeometry(Math.max(0.002, x1 - x0), Math.max(0.002, y1 - y0), Math.max(0.002, z1 - z0)), m); me.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); me.castShadow = true; me.receiveShadow = true; g.add(me); return me; };
+  N.FURN_EXT = N.FURN_EXT || {};
+  N.FURN_EXT.paxSystem = (g, w, d, h, col, def, it) => {
+    const c = it && it.pf ? famCfg(Object.assign({}, it, { cat: 'pf-pax' })) : { family: 'ikea-pax', L: w * 100 };
+    const r = C.resolve('ikea-pax', c);
+    const frames = r.sections && r.sections.length ? r.sections : [{ w: w * 100, fill: 'rail' }];
+    const tot = frames.reduce((a, f) => a + f.w, 0) || 1, k = w / (tot / 100);
+    const body = mat3('#f2f1ec'), inner = mat3('#e8e5de'), metal = mat3('#a7abb0', { metalness: 0.6, roughness: 0.35 }), wire = mat3('#8d9196', { metalness: 0.5, roughness: 0.4 }), dr = mat3('#f6f5f1');
+    const t = 0.018, z0 = -d / 2, z1 = d / 2 - 0.02;
+    box3(g, inner, -w / 2, 0, z0, w / 2, h, z0 + 0.008); // nugara
+    let x = -w / 2;
+    frames.forEach((f) => {
+      const fw = (f.w / 100) * k, xa = x, xb = x + fw;
+      box3(g, body, xa, 0, z0, xa + t, h, z1); box3(g, body, xb - t, 0, z0, xb, h, z1); // šonai
+      box3(g, body, xa, 0, z0, xb, 0.1, z1); box3(g, body, xa, h - t, z0, xb, h, z1); // cokolis, viršus
+      const S = (N.Core.Families.PAX_FILL || {})[f.fill] || {};
+      const ia = xa + t, ib = xb - t;
+      let yTop = h - t, yBot = 0.1;
+      // stalčiai ir krepšiai – apačioje, lentynos – viršuje, skersiniai – tarp jų
+      for (let i = 0; i < (S.drawers || 0); i++) { const y = yBot + i * 0.2; box3(g, dr, ia + 0.004, y + 0.01, z1 - 0.03, ib - 0.004, y + 0.19, z1 - 0.012); box3(g, metal, (ia + ib) / 2 - 0.06, y + 0.12, z1 - 0.012, (ia + ib) / 2 + 0.06, y + 0.13, z1); }
+      yBot += (S.drawers || 0) * 0.2;
+      for (let i = 0; i < (S.baskets || 0); i++) { const y = yBot + i * 0.22 + 0.02; box3(g, wire, ia + 0.01, y, z0 + 0.04, ib - 0.01, y + 0.012, z1 - 0.03); box3(g, wire, ia + 0.01, y, z1 - 0.04, ib - 0.01, y + 0.14, z1 - 0.03); }
+      yBot += (S.baskets || 0) * 0.22;
+      const nSh = S.shelves || 0;
+      for (let i = 0; i < nSh; i++) { const y = yTop - 0.32 - i * (nSh > 2 ? 0.34 : 0.4); if (y > yBot + 0.05) box3(g, body, ia, y, z0 + 0.01, ib, y + t, z1 - 0.01); }
+      const nR = S.rails || 0;
+      for (let i = 0; i < nR; i++) {
+        const y = nR > 1 ? (i ? h - 0.42 : 1.0) : h - 0.42;
+        if (y > yBot + 0.05) box3(g, metal, ia, y - 0.012, -0.012, ib, y + 0.012, 0.012);
+      }
+      x = xb;
+    });
+    // durys: plane uždarytos, peržiūroje (it.__open) – nerodomos, kad matytųsi vidus
+    if (!(it && it.__open) && c.door !== 'open') {
+      const doorM = mat3(col || '#f4f3ef');
+      const n = Math.max(1, Math.round((tot / 100) / 0.5));
+      for (let i = 0; i < n; i++) { const xa = -w / 2 + (w * i) / n, xb = -w / 2 + (w * (i + 1)) / n; box3(g, doorM, xa + 0.002, 0.02, d / 2 - 0.02, xb - 0.002, h - 0.01, d / 2); box3(g, metal, (i % 2 ? xa + 0.04 : xb - 0.05), h * 0.45, d / 2, (i % 2 ? xa + 0.05 : xb - 0.04), h * 0.6, d / 2 + 0.02); }
+    }
+  };
   /* ---------- KAT serijų konfigūratorius (S5 katalogo eilutės, be antros kainų kopijos): forma × audinys ---------- */
   const SERIES = [
     { id: 'kat:KIVIK', name: 'Sofa – IKEA KIVIK (forma × audinys)', re: /IKEA KIVIK/, rooms: ['living', 'office', 'room', 'bedroom', 'kids'] },
@@ -551,6 +613,9 @@
     } else if (c.family === 'ikea-pax') {
       const dr = Object.keys(F0.params.doors.values).concat(['sliding', 'open']);
       h += `<h3>${esc(tt('Durys'))}</h3>${opt('door', dr, dr.map((x) => (x === 'sliding' ? tt('stumdomos') : x === 'open' ? tt('atvira') : x)))}<h3>${esc(tt('Karkaso aukštis ir gylis'))}</h3>${opt('height', F0.params.frameHeights.values, F0.params.frameHeights.values.map((x) => x + ' cm'))}${opt('depth', F0.params.frameDepths.values, F0.params.frameDepths.values.map((x) => x + ' cm'))}<h3>${esc(tt('Vidus'))}</h3>${opt('interior', ['rail', 'shelves', 'baskets'], [tt('skersiniai'), tt('lentynos'), tt('krepšiai')])}`;
+      // vidaus organizatorius kiekvienai sekcijai (karkasui): kaina šalia kiekvieno varianto
+      const PF = FAMS.PAX_FILL || {};
+      h += `<h3>${esc(tt('Sekcijų vidus'))}</h3>` + (r.sections || []).map((sec, i) => `<div class="ma-opts" data-masec="${i}"><span class="mu" style="font-size:11.5px;align-self:center;min-width:64px">${i + 1}. ${sec.w} cm</span>${Object.keys(PF).map((f) => { const c2 = Object.assign({}, c, { sections: r.sections.map((x) => x.fill) }); c2.sections[i] = f; const r2 = C.resolve(c.family, c2); const on = sec.fill === f; return `<button class="btn sm${on ? ' on' : ''}" data-mapsec="${i}|${esc(f)}">${esc(tt(PF[f].name))}<small>${on ? esc(tt('dabar')) : esc(dEur(r2.price - r.price))}</small></button>`; }).join('')}</div>`).join('');
     } else if (F0.kind === 'run') {
       h += `<h3>${esc(tt('Spintelės'))}</h3>${opt('wall', [false, true], [tt('tik apatinės'), tt('su pakabinamomis')])}${F0.params.tallWidth ? opt('tall', [false, true], [tt('be aukštos'), tt('su aukšta')]) : ''}<h3>${esc(tt('Ilgis'))}</h3>${len()}`;
     } else if (F0.kind === 'perMeter') {
@@ -703,6 +768,7 @@
   const A = N.App;
   if (A) {
     const wrap = (obj, name, fn) => { const o = obj[name]; obj[name] = function (...a) { return fn.call(this, o, ...a); }; };
+    if (A.renderPanel) wrap(A, 'renderPanel', function (orig, ...a) { const res = orig.apply(this, a); try { mountViewer(); } catch (e) { console.warn('viewer', e); } return res; });
     wrap(A, 'panelRoom', function (orig, r) {
       let h = orig.call(this, r);
       try {
@@ -724,11 +790,21 @@
     wrap(A, 'panelClick', function (orig, e) {
       const b = e.target.closest && e.target.closest('button');
       const d = b ? b.dataset : {};
-      if (!(d.mafix || d.mamod || d.mawr || d.mapal || d.mawradd || d.mafam || d.mafamadd || d.mapf || d.maprev || d.mamv || d.maser)) return orig.call(this, e);
+      if (!(d.mafix || d.mamod || d.mawr || d.mapal || d.mawradd || d.mafam || d.mafamadd || d.mapf || d.maprev || d.mamv || d.maser || d.mapsec)) return orig.call(this, e);
       if (d.maser) {
         const it = this.selObj();
         if (!it || !serOfItem(it)) return;
         if (d.maser === 'form') { it.cat = d.v; it.color = d.c || it.color; delete it.w; delete it.d; delete it.h; } else it.color = d.v;
+        return this.commit();
+      }
+      if (d.mapsec) {
+        const it = this.selObj();
+        if (!it || !it.pf) return;
+        const [i, f] = d.mapsec.split('|');
+        const c = famCfg(it), r = C.resolve(c.family, c);
+        c.sections = r.sections.map((x) => x.fill); c.sections[+i] = f;
+        const keep = { id: it.id, level: it.level, x: it.x, y: it.y, rot: it.rot };
+        FAMS.itemFor(c.family, c, Object.assign(it, keep));
         return this.commit();
       }
       if (d.maprev) { if (this._maFam) this._maFam.prev = d.maprev; return this.renderPanel ? this.renderPanel() : null; }
@@ -821,5 +897,5 @@
     });
   }
 
-  N.Interior = { SERIES, seriesForms, seriesVariants, placeSeries, seriesPanel, reorderFamily, familyVariants, placeFamily, familyContext, familyPanel, familyBlock, famCfg, kitchenFacts, kitchenRules, resizeModule, widthOptions, placeWardrobe, setWardrobe, wardrobeOptions, palettes, paletteFor, applyPalette, kitchenPanel, modulePanel, wardrobePanel, paletteBlock, runOpts, withState };
+  N.Interior = { mountViewer, SERIES, seriesForms, seriesVariants, placeSeries, seriesPanel, reorderFamily, familyVariants, placeFamily, familyContext, familyPanel, familyBlock, famCfg, kitchenFacts, kitchenRules, resizeModule, widthOptions, placeWardrobe, setWardrobe, wardrobeOptions, palettes, paletteFor, applyPalette, kitchenPanel, modulePanel, wardrobePanel, paletteBlock, runOpts, withState };
 })();
