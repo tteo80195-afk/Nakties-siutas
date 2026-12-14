@@ -65,6 +65,23 @@ const HELP = `
   chk(tk110.dp.length === 1 && near(tk110.dp[0][0], 18) && near(tk110.dp[0][1], 20 / 130, 0.002), 'TK-110: pamatai be rūsio gilinami iki įšalo – 18 m × 20/130', tk110.dp);
   chk(near(tk110.pam05, 30 * 2.8), 'TK-110: rūsio sienos PAM-05 = 30 × 2,8 = 84 m² (nepakito)', tk110.pam05);
 
+  /* ---------- TK-101: vidinių sienų laisvas ilgis tarp sienų paviršių ----------
+     12 × 9 m: pertvara y = 500 kiaurai (0…1200) → 12 − 2 × 0,2 = 11,6 m; pertvara x = 600 kiaurai (0…900), kerta y = 500 →
+     9 − 0,4 − 0,12 = 8,48 m (sankryžos kvadratas – ilgesniajai); pertvara x = 400 (y 500…900) – T sandūra su y = 500 ir išorine →
+     4 − 0,06 − 0,2 = 3,74 m. SIE-05 = (11,6 + 8,48 + 3,74) × 2,8 = 66,70 m². Laikanti 25 cm siena x = 900 (y 0…500, iki pertvaros y = 500):
+     5 − 0,2 − 0,06 = 4,74 m → SIE-06 = 4,74 × 2,8 = 13,27 m²; jos pamatas PAM-01 = 42 + 4,74 = 46,74 m. */
+  const tk101 = await pg.evaluate((HELP) => {
+    eval(HELP);
+    const p = mk('TK-101', [0], [['a', 0, 'living', R(0, 0, 600, 500)], ['b', 0, 'bedroom', R(600, 0, 1200, 500)], ['c', 0, 'bedroom', R(0, 500, 400, 900)],
+      ['d', 0, 'kitchen', R(400, 500, 600, 900)], ['e', 0, 'bedroom', R(600, 500, 1200, 900)]], (p) => { p.walls.push({ id: 'wb', level: 0, a: [900, 0], b: [900, 500], t: 25 }); p.roof.type = 'hip'; });
+    const e = N.estimate(p), X = N.Core.takeoff.ctx(p);
+    const fl = N.levelGeom(p, 0).walls.filter((w) => !w.ext).map((w) => [w.a, w.b, +(X.freeLen(0, w) / 100).toFixed(3)]);
+    return { sie05: qty(e, 'SIE-05'), sie06: qty(e, 'SIE-06'), pam: qty(e, 'PAM-01', (l) => l.mult === 1 || l.mult == null), fl };
+  }, HELP);
+  chk(near(tk101.sie05, (11.6 + 8.48 + 3.74) * 2.8), `TK-101: pertvaros SIE-05 = (11,6 + 8,48 + 3,74) × 2,8 = ${((11.6 + 8.48 + 3.74) * 2.8).toFixed(2)} m² (ašimis 25 × 2,8 = 70)`, tk101);
+  chk(near(tk101.sie06, 4.74 * 2.8), 'TK-101: laikanti siena SIE-06 = 4,74 × 2,8 = 13,27 m² (ašimis 5 × 2,8 = 14)', tk101.sie06);
+  chk(near(tk101.pam, 42 + 4.74), 'TK-101: pamatai PAM-01 = 42 + laikančios sienos laisvas ilgis 4,74 = 46,74 m', tk101.pam);
+
   await b.close(); srv.close();
   chk(!errs.length, 'puslapyje be klaidų', errs.slice(0, 3));
   out.forEach((r) => console.log((r.ok ? 'OK   ' : 'KLAIDA ') + r.name + (r.info ? ' — ' + r.info : '')));

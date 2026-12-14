@@ -130,7 +130,7 @@ module.exports = {
     { k: 'r-k5', label: 'Vonia – grynasis plotas', v: NET.k5.a, unit: 'm²', get: rm('k5'), f: '2,74 × 3,24' },
     // Sienos
     { k: 'SIE-01', label: 'Išorinės sienos (SIE-01)', v: extWall, unit: 'm²', abs: q, get: "L['SIE-01']", f: 'ašių perimetras 42,243 × (2,80 + 0,25) − angos 11,49' },
-    { k: 'SIE-05', label: 'Pertvaros (SIE-05)', v: partition, unit: 'm²', get: "L['SIE-05']", known: 'TK-101', f: 'laisvas ilgis 21,18 m × 2,80 − durys 4 × 1,68' },
+    { k: 'SIE-05', label: 'Pertvaros (SIE-05)', v: partition, unit: 'm²', get: "L['SIE-05']", f: 'laisvas ilgis 21,18 m × 2,80 − durys 4 × 1,68' },
     { k: 'SIE-07', label: 'Sąramos (SIE-07)', v: lintels, unit: 'm', abs: q, get: "L['SIE-07']", f: 'Σ (plotis + 0,5) per 7 išorines angas' },
     // Pamatai ir paruošiamieji
     { k: 'PAM-01', label: 'Juostiniai pamatai (PAM-01, pagrindinė eilutė)', v: Pax, unit: 'm', abs: q, get: "E.lines.filter((l) => l.id === 'PAM-01' && l.mult === 1).reduce((s, l) => s + l.qty, 0)", f: 'išorinių sienų ašių perimetras (vidinių laikančių nėra)' },
@@ -165,7 +165,7 @@ module.exports = {
     // Sąmata pagal etapus
     { k: 'st-prep', label: 'Etapas: paruošiamieji, €', v: prep, unit: '€', get: stage('prep'), f: 'PAR-01…05' },
     { k: 'st-found', label: 'Etapas: pamatai, €', v: found, unit: '€', get: stage('found'), f: 'PAM-01 × 168 €/m × (1 + 20/130)' },
-    { k: 'st-shell', label: 'Etapas: sienos ir perdangos, €', v: shell, unit: '€', get: stage('shell'), known: 'TK-101', f: 'SIE-01 + SIE-05 + SIE-07' },
+    { k: 'st-shell', label: 'Etapas: sienos ir perdangos, €', v: shell, unit: '€', get: stage('shell'), known: 'V2-E5', f: 'SIE-01 + SIE-05 + SIE-07 (programa dar prideda lubų g/b perdangą po šaltu stogu PER-01 90,5 m² – V2-E5, rankiniame jos nėra)' },
     { k: 'st-roof', label: 'Etapas: stogas be STK, kraigų ir slėnių, €', v: roofSt, unit: '€', get: stage('roof', '/^STK|^STD-2[01]/'), known: 'TK-105', f: 'STO-02 × 0,75 + SIL-04 × 2 + STD-01 + STD-09' },
     { k: 'st-open', label: 'Etapas: langai ir lauko durys, €', v: openings, unit: '€', get: stage('openings'), f: 'LAN-01 + LAN-06 + DUR-02' },
     { k: 'st-fac', label: 'Etapas: fasadas, €', v: facadeSt, unit: '€', get: stage('facade'), known: 'TK-102', f: 'FAS-01 + SIL-01 + FAS-06 + LAN-08' },

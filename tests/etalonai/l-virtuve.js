@@ -32,7 +32,10 @@ const hTop = (H + 25) / 100; // vienintelis (viršutinis) aukštas: aukštas + 2
 const tan35 = Math.tan((35 * Math.PI) / 180);
 const gables = 2 * ((9.4 / 2) * (9.4 / 2) * tan35); // 2 frontonų trikampiai, pagrindas – išorinis plotis 9,4 m
 const sieExt = extLen * hTop - extA;
-const intLen = 9 + 12 + 4 + 4 + 2; // x = 600, y = 500, x = 400, x = 800, y = 700
+// TK-101: pertvaros – laisvu ilgiu tarp sienų paviršių (kaip l-istriza, du-aukstai-poslinkis, rusys; anksčiau čia – ašimis 9 + 12 + 4 + 4 + 2 = 31 m):
+// y = 500 kiaurai 0…1200 → 12 − 2 × 0,2 = 11,6; x = 600 kerta y = 500 (sankryža – kvadratas ilgesniajai) → 9 − 0,4 − 0,12 = 8,48;
+// x = 400 ir x = 800 (y 500…900) → 4 − 0,06 − 0,2 = 3,74; y = 700 (x 400…600) → 2 − 2 × 0,06 = 1,88
+const intLen = 11.6 + 8.48 + 3.74 + 3.74 + 1.88; // 29,44 m
 const part = intLen * (H / 100) - intDoors;
 
 /* ---------- Stogas ---------- */
@@ -103,7 +106,7 @@ module.exports = {
     { k: 'build', label: 'Statybinis plotas', v: build, unit: 'm²', get: 'A.build', f: '12,4 × 9,4' },
     { k: 'sie', label: 'Išorinės sienos be frontonų (SIE-01 − frontonų plotas)', v: sieExt, unit: 'm²', get: ln('SIE-01') + ' - N.Core.facade.gableList(p).reduce((s,g)=>s+g.area,0)', f: '42 × 2,95 − angos 15,12 (TK-251 ištaisius SIE-01 su frontonais – tikrinama dalis be jų)' },
     { k: 'sie-g', label: 'Išorinės sienos su frontonais', v: sieExt + gables, unit: 'm²', get: ln('SIE-01'), f: '+ 2 × 4,7² × tg 35°' },
-    { k: 'part', label: 'Pertvaros', v: part, unit: 'm²', get: ln('SIE-05'), f: '31 m × 2,7 − durys 10,29' },
+    { k: 'part', label: 'Pertvaros', v: part, unit: 'm²', get: ln('SIE-05'), f: 'laisvas ilgis 29,44 m × 2,7 − durys 10,29 (TK-101; ašimis būtų 31 m)' },
     { k: 'lint', label: 'Sąramos', v: lintels, unit: 'm', get: ln('SIE-07'), f: 'Σ (plotis + 0,5)' },
     { k: 'pam', label: 'Juostiniai pamatai', v: extLen, unit: 'm', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult===1).reduce((s,l)=>s+l.qty,0)`, f: 'perimetras ašimis' },
     { k: 'roof', label: 'Stogo šlaitų plotas', v: roofA, unit: 'm²', get: ln('STD-01'), f: '13,4 × 10,4 / cos 35°' },

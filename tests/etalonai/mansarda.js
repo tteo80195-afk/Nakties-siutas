@@ -71,9 +71,12 @@ const fac1 = eaveWall + gableFull - ext1;
 // pertvaros: 1 a. – 16 m × 2,8; pastogėje x = 400 ir x = 600 sienos eina skersai po nuožulnomis lubomis (ašies linijoje lubos
 // 100 + y cm iki 250), y = 400 siena – po plokščiomis lubomis 2,5 m
 const doorsI0 = (90 * 210 + 2 * 80 * 210) / 1e4, doorsI1 = (3 * 80 * 210) / 1e4;
-const part0 = 16 * 2.8 - doorsI0;
-const crossWall = (2 * ((100 * 150 + (150 * 150) / 2) + 250 * 250)) / 1e4; // 17,75 m² vienai 8 m pertvarai
-const part1 = 2 * crossWall + 4 * 2.5 - doorsI1;
+// TK-101: laisvu ilgiu tarp sienų paviršių (ašimis 8 + 4 + 4 = 16 m): x = 600 – 8 − 0,4 = 7,6; y = 300 ir y = 500 – 4 − 0,06 − 0,2 = 3,74
+const part0 = (7.6 + 3.74 + 3.74) * 2.8 - doorsI0;
+// TK-101 + TK-252: laisvas ilgis tarp karnizinių sienų vidinių paviršių (y 20…780), aukštis – iki nuožulnių lubų ašies linijoje (100 + y, ≤ 250);
+// y = 400 siena (x 606…980) – 3,74 m × 2,5 (anksčiau ašimis: ∫₀⁸⁰⁰ ir 4 × 2,5)
+const crossWall = (2 * ((100 * 130 + (150 * 150 - 20 * 20) / 2) + 250 * 250)) / 1e4; // 17,31 m² vienai pertvarai
+const part1 = 2 * crossWall + 3.74 * 2.5 - doorsI1;
 
 /* ---------- Stogas ---------- */
 const planW = 10 + 0.4 + 2 * 0.5, planD = 8 + 0.4 + 2 * 0.5; // su iškyšomis 11,4 × 9,4 m
@@ -154,8 +157,8 @@ module.exports = {
     { k: 'sie0', label: '1 a. išorinės sienos (mūras)', v: sie0, unit: 'm²', get: ln('SIE-01', 0), f: '36 m × 3,1 m − angos 10,56 m²' },
     { k: 'sie1-knee', label: 'Pastogės sienų profilis iki 2,75 m (Attic.extAreas, sienelės + frontonų apačia)', v: eaveWall + gableTo(275) - ext1, unit: 'm²', get: `N.Attic.extAreas(p, 275).wall - ${ext1}`, f: 'karnizinės 2 × 10 × 1,10 + frontonai iki 2,75 m (∫ min(275, 130 + y) dy) − angos' },
     { k: 'sie1', label: 'Pastogės išorinės sienos su pilnais frontonais', v: sie1, unit: 'm²', get: ln('SIE-01', 1), f: '2 × 10 × 1,10 + 2 frontonai × 2 × ∫₀⁴⁰⁰ (130 + y) dy − angos 3,06' },
-    { k: 'part0', label: '1 a. pertvaros', v: part0, unit: 'm²', get: ln('SIE-05', 0), f: '16 m × 2,8 − durys 5,25' },
-    { k: 'part1', label: 'Pastogės pertvaros (iki nuožulnių lubų)', v: part1, unit: 'm²', get: ln('SIE-05', 1), known: 'TK-252', f: '2 × ∫₀⁸⁰⁰ min(250, 100 + y) dy + 4 × 2,5 − durys 5,04' },
+    { k: 'part0', label: '1 a. pertvaros', v: part0, unit: 'm²', get: ln('SIE-05', 0), f: 'laisvas ilgis 15,08 m × 2,8 − durys 5,25 (TK-101; ašimis 16 m)' },
+    { k: 'part1', label: 'Pastogės pertvaros (iki nuožulnių lubų)', v: part1, unit: 'm²', get: ln('SIE-05', 1), known: 'TK-252', f: '2 × ∫₂₀⁷⁸⁰ min(250, 100 + y) dy + 3,74 × 2,5 − durys 5,04 (laisvas ilgis – TK-101)' },
     { k: 'per', label: 'Perdanga po pastoge be laiptų angos', v: 80 - hole, unit: 'm²', get: ln('PER-01'), known: 'T48', f: '10 × 8 − 1,0 × 3,6' },
     { k: 'lint', label: 'Sąramos', v: lintels, unit: 'm', get: ln('SIE-07'), f: 'Σ (plotis + 0,5) per 8 išorines angas' },
     { k: 'pam', label: 'Juostiniai pamatai', v: extLen, unit: 'm', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult===1).reduce((s,l)=>s+l.qty,0)`, f: 'išorinių sienų perimetras ašimis (laikančių vidinių nėra)' },
