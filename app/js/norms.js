@@ -53,11 +53,13 @@
   const rnm = (r) => '„' + roomName(r) + '“';
 
   // T32 / V2-E2: statybinis plotas (levelGross) – core/areas.js
-  /** Grynasis kambario plotis (trumpiausia gabarito kraštinė atėmus sienas), cm. */
+  /** Grynasis kambario plotis, cm (T68): trumpiausia grynojo kontūro (vidiniai sienų paviršiai – core/areas.js netPolygon;
+   *  išorinė siena atimama per pusę išorinės, vidinė – per pusę vidinės storio) gabarito kraštinė. Išsigimusiam kontūrui – kaip anksčiau. */
   function netWidth(p, r) {
+    const q = CA.netPolygon ? CA.netPolygon(p, r) : null;
+    if (q && q.length >= 3) { const bq = G.bbox(q); return Math.min(bq.w, bq.h); }
     const b = G.bbox(r.pts);
-    const t = p.settings.intWall || 12;
-    return Math.min(b.w, b.h) - t;
+    return Math.min(b.w, b.h) - (p.settings.intWall || 12);
   }
 
   /** Angos centras ant sienos ašies. */
@@ -342,8 +344,12 @@
         }
       });
     });
-    const mainEntrance = extDoors.some(({ r }) => r.level >= 0 && r.type !== 'garage');
-    const mainDoor = extDoors.find(({ r }) => r.level === 0 && r.type !== 'garage') || extDoors.find(({ r }) => r.level >= 0 && r.type !== 'garage');
+    // T70: įėjimas – lauko durys, pasiekiamos nuo žemės: 1 aukšte (level 0) arba kitame aukšte, kai žemė prie durų ≤ 60 cm nuo grindų
+    // (rūsys su išėjimu į šlaitą); antro aukšto lauko durys (balkonas, terasa) – ne įėjimas
+    const fromGround = ({ x, r }) => r.type !== 'garage' && (r.level === 0 || Math.abs(entranceStep(p, x)) <= 60);
+    const entries = extDoors.filter(fromGround);
+    const mainEntrance = entries.length > 0;
+    const mainDoor = entries.find(({ r }) => r.level === 0) || entries[0];
     if (mainDoor) {
       const step = entranceStep(p, mainDoor.x);
       if (step > 2) {
@@ -352,7 +358,8 @@
           step > 30 ? `Planuokite ~${f1(ramp)} m pandusą arba žemesnį cokolį (šiltinta pamatų plokštė leidžia ~15–20 cm).` : 'Žemas slenkstis – užtenka nuožulnaus tako ar vienos pakopos.', mainDoor.r.level, mainDoor.r.id);
       }
     }
-    if (!mainEntrance) add('klaida', 'entrance', 'Nėra įėjimo į namą', 'Name nėra lauko durų į gyvenamąją dalį.', 'Įrankiu „Durys“ pridėkite lauko duris išorinėje sienoje, geriausia prieškambaryje.', 0, null, { fx: { k: 'doors' } });
+    const upDoors = extDoors.filter(({ r }) => r.type !== 'garage'); // be įėjimo – visos jos ne 1 aukšte ir nepasiekiamos nuo žemės
+    if (!mainEntrance) add('klaida', 'entrance', 'Nėra įėjimo į namą', upDoors.length ? `Name nėra lauko durų, pasiekiamų nuo žemės: lauko durys yra tik ${[...new Set(upDoors.map(({ r }) => (r.level < 0 ? 'rūsyje' : r.level + 1 + ' aukšte')))].join(', ')} – jos nėra įėjimas į namą.` : 'Name nėra lauko durų į gyvenamąją dalį.', 'Įrankiu „Durys“ pridėkite lauko duris išorinėje sienoje, geriausia prieškambaryje.', 0, null, { fx: { k: 'doors' } });
 
     // --- laiptai ir pasiekiamumas ---
     const stairs = p.items.filter((it) => (N.ITEMS[it.cat] || {}).stairs);
@@ -543,8 +550,15 @@
     return out;
   }
 
-  /** Apytikslis namo aukštis nuo žemės iki kraigo, cm. */
+  /** T69: pastato aukštis nuo žemiausios žemės prie namo iki aukščiausio stogo taško, cm – viena funkcija normoms (atstumas iki
+   *  sklypo ribos, „Aukštas namas“) ir sklypo reglamentui (siteReg().ridge): stogo geometrija N.RoofGeo (roofZ) ir reljefas (heightOf). */
   function buildingHeight(p) {
+    if (!N.groundLevels(p).length) return 0;
+    const H = heightOf(p);
+    return H.ridge - H.ground;
+  }
+  /** Apytikslis namo aukštis nuo −0,30 iki kraigo, cm – tik stogams be geometrijos modelio (mansardinis, drugelio: roofZ atsarginis kelias). */
+  function approxHeight(p) {
     const ground = N.groundLevels(p);
     if (!ground.length) return 0;
     let h = 30;
@@ -613,7 +627,7 @@
       });
     } catch (e) { ridge = null; }
     const top = N.topLevel(p), L = lvl(p, top), rt = (p.roof && p.roof.type) || '';
-    if (ridge == null) ridge = buildingHeight(p) - 30; // senieji stogai (mansardinis, drugelio): buildingHeight skaičiuoja nuo −0,30
+    if (ridge == null) ridge = approxHeight(p) - 30; // senieji stogai (mansardinis, drugelio): approxHeight skaičiuoja nuo −0,30
     if (eave == null) eave = rt === 'butterfly' ? ridge : N.levelZ(p, top) + (rt === 'mansard' ? 30 : L.height + 30);
     return { ridge, eave: Math.min(eave, ridge) };
   }
@@ -630,18 +644,12 @@
     }
     return { side: 'S', guessed: true };
   }
-  /** Sklypo rodikliai ir taikomos ribos. Plotai m², aukščiai ir atstumai m. */
-  function siteReg(p) {
-    return cached(p, 'sreg', () => {
-      const R0 = regOf(p), A = C.areas(p), num = (k) => regNum(R0[k]);
-      const plot = N.siteArea ? N.siteArea(p) : A.site;
-      const foot = A.footprint;
-      const gfa = A.levels.filter((l) => l.li >= 0).reduce((s, l) => s + l.bend, 0);
-      const floors = N.groundLevels(p).length;
-      // aukštis: nuo žemiausios žemės prie namo (8 taškai 1 m nuo kontūro)
-      const lv = N.groundLevels(p), pts = [];
-      lv.forEach((li) => N.levelPolys(p, li).forEach((q) => q.forEach((v) => pts.push(v))));
-      const e = (p.settings.extWall || 40) / 2;
+  /** T69: žemiausia žemė prie namo (8 taškai 1 m nuo kontūro, terrain.js) ir stogo aukščiai (roofZ), cm nuo ±0,00. */
+  function heightOf(p) {
+    return cached(p, 'hgt', () => {
+      const pts = [];
+      N.groundLevels(p).forEach((li) => N.levelPolys(p, li).forEach((q) => q.forEach((v) => pts.push(v))));
+      const e = ((p.settings && p.settings.extWall) || 40) / 2;
       let gmin = -45;
       if (pts.length) {
         const b = G.bbox(pts), m = e + 100, xs = [b.x0 - m, (b.x0 + b.x1) / 2, b.x1 + m], ys = [b.y0 - m, (b.y0 + b.y1) / 2, b.y1 + m];
@@ -651,7 +659,21 @@
         if (!isFinite(gmin)) gmin = -45;
       }
       const z = roofZ(p);
-      const ridge = (z.ridge - gmin) / 100, eave = (z.eave - gmin) / 100;
+      return { ground: gmin, ridge: z.ridge, eave: z.eave };
+    });
+  }
+  /** Sklypo rodikliai ir taikomos ribos. Plotai m², aukščiai ir atstumai m. */
+  function siteReg(p) {
+    return cached(p, 'sreg', () => {
+      const R0 = regOf(p), A = C.areas(p), num = (k) => regNum(R0[k]);
+      const plot = N.siteArea ? N.siteArea(p) : A.site;
+      const foot = A.footprint;
+      const gfa = A.levels.filter((l) => l.li >= 0).reduce((s, l) => s + l.bend, 0);
+      const floors = N.groundLevels(p).length;
+      const lv = N.groundLevels(p), e = (p.settings.extWall || 40) / 2;
+      // aukštis (T69 – ta pati funkcija kaip buildingHeight): nuo žemiausios žemės prie namo iki stogo geometrijos viršaus
+      const H = heightOf(p), gmin = H.ground;
+      const ridge = (H.ridge - gmin) / 100, eave = (H.eave - gmin) / 100;
       // atstumai iki kiekvienos sklypo kraštinės (iki sienos išorinio paviršiaus)
       const site = N.sitePolygon ? N.sitePolygon(p) : G.rectPts(p.site.x, p.site.y, p.site.w, p.site.d);
       const cw = G.area(site) > 0; // y žemyn: teigiamas plotas – pagal laikrodžio rodyklę ekrane
@@ -1384,7 +1406,7 @@
       'Dujiniam ar granulių katilui reikia pakankamai erdvios patalpos prie išorinės sienos – orui įtekėti ir dūmtraukiui.'],
     ['Dūmtraukis ir kuras', ['chimney'], `${GSPR} 38.3 p. (židiniai, krosnys, jų dūmtraukiai ir šildymo prietaisai neturi kelti gaisro pavojaus); išsamiau – Bendrosios gaisrinės saugos taisyklės`, (p) => ['INZ-22', 'INZ-33'].includes((p.utilities || {}).heat),
       'Katilui reikia tinkamo dūmtraukio, o granulėms – vietos kurui laikyti.'],
-    ['Konstrukcijos – patikrinti konstruktoriui', ['str-lintel', 'str-span', 'str-offset', 'str-beam'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1992-1-1, LST EN 1995-1-1, LST EN 1996-1-1, LST EN 845-2, LST EN 1168; ribos – data/rules/structure (prielaida, tikslinama)', () => true,
+    ['Konstrukcijos – patikrinti konstruktoriui', ['str-lintel', 'str-span', 'str-offset', 'str-beam', 'str-thick', 'str-nosupport', 'str-dir', 'str-rafter'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1992-1-1, LST EN 1995-1-1, LST EN 1996-1-1, LST EN 845-2, LST EN 1168; ribos – data/rules/structure (prielaida, tikslinama)', () => true,
       'Paprasta patikra, ne skaičiavimas: ar sąramos turi pakankamai atramos, ar perdangos tarpatramis neviršija tipinio jos tipui ir storiui, ar viršutinė laikanti siena remiasi į apatinę ir ar vamzdžiai nekerta sijų ar sąramų. Kiekvieną radinį turi įvertinti konstruktorius.'],
     ['Vamzdžiai ir ortakiai per sijas ir sąramas', ['str-mep'], 'STR 2.01.01(1):2005 (mechaninis atsparumas ir pastovumas) → LST EN 1995-1-1 (medinių sijų susilpninimas), LST EN 845-2 (sąramos); ribos – data/rules/structure (prielaida, tikslinama)', () => true,
       'Vamzdis ar ortakis, prakirstas per medinę siją ar sąramą, ją susilpnina. Tikriname inžinerinių tinklų trasas, kai inžineriniai planai sugeneruoti; kiekvieną susikirtimą turi įvertinti konstruktorius.'],

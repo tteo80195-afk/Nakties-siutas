@@ -504,7 +504,8 @@
         let pitch = clampPitch(R.pitch, 35);
         if (type === 'shed') pitch = Math.min(pitch, 22);
         if (type === 'barn') pitch = Math.max(pitch, 40);
-        Object.assign(main, { pitched: true }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov: type === 'barn' ? 5 : Math.max(0, +R.overhang || 0), thick: type === 'barn' ? 10 : 0, edges: R.edges }));
+        const ov = type === 'barn' ? 5 : Math.max(0, +R.overhang || 0); // T46: tas pats karnizas – geometrijai ir konstrukcijai (structure)
+        Object.assign(main, { pitched: true, ov }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov, thick: type === 'barn' ? 10 : 0, edges: R.edges }));
       } else if (def.flat) {
         Object.assign(main, { flat: true }, flat(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, yb: main.yb, finish: type === 'green' ? 'green' : type === 'terrace' ? 'terrace' : 'membrane', parapet: R.parapet, fall: R.fall }));
       }
@@ -524,7 +525,8 @@
       else {
         let pitch = clampPitch(R2.pitch, t2 === 'shed' ? 10 : 30);
         const shedLow = t2 === 'shed' && DIR_K[R2.dir] != null ? DIR_K[R2.dir] : null;
-        Object.assign(rec, { pitched: true }, pitched(p, { id: rec.id, inc, exc: upper, abut: li < top ? upper : mainInc.concat(others), abutMode: li < top || !mainPitched ? 'wall' : 'extend', yb: rec.yb, type: t2, pitch, ov: Math.max(0, R2.overhang != null ? +R2.overhang : 30), edges: R2.edges, shedLow }));
+        const ov = Math.max(0, R2.overhang != null ? +R2.overhang : 30);
+        Object.assign(rec, { pitched: true, ov }, pitched(p, { id: rec.id, inc, exc: upper, abut: li < top ? upper : mainInc.concat(others), abutMode: li < top || !mainPitched ? 'wall' : 'extend', yb: rec.yb, type: t2, pitch, ov, edges: R2.edges, shedLow }));
       }
       rec.area0 = inc.reduce((s2, pp) => s2 + G.absArea(pp), 0) / 1e4;
       roofs.push(rec);
@@ -758,7 +760,8 @@
     m.roofs.forEach((r) => {
       if (!r.pitched || r.legacy || !(r.faces || []).length) return;
       const R = r.R || {};
-      const ov = R.overhang != null ? R.overhang : 50;
+      // T46: karnizas – tas, kurį naudojo geometrija (barnhouse – 5 cm, ne R.overhang); tarpatramis = matoma gegnė plane − karnizas
+      const ov = r.ov != null ? r.ov : R.overhang != null ? R.overhang : 50;
       const faces = [];
       let spanMax = 0;
       r.faces.forEach((f) => {
