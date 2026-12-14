@@ -99,13 +99,13 @@ async function scn10(b) {
   const S = [await sig()];
   const steps = [];
   const step = async (name, fn) => {
-    const u0 = (await pg.evaluate(() => N.App.hist.u.length));
+    const u0 = (await pg.evaluate(() => N.App.hist.u.length)), tS = Date.now();
     let err = null;
     await H.fitView(-100, -100, 1500, 1300);
     try { await fn(); } catch (e) { err = e.message.split('\n')[0]; }
     await pg.waitForTimeout(150);
     const s = await sig();
-    steps.push({ i: steps.length + 1, name, commits: s.u - u0, err });
+    steps.push({ i: steps.length + 1, name, commits: s.u - u0, err, roofs: s.roofs, levels: s.nLevels, est: s.est, ms: Date.now() - tS });
     S.push(s);
     if (err || s.u - u0 !== 1) { console.log('  ŽINGSNIS', steps.length, name, 'įrašų:', s.u - u0, err || ''); await pg.screenshot({ path: path.join(OUT, 'scn10-klaida-' + steps.length + '.png') }); }
     if (!s.d2.r || !s.d2.o) console.log('  2D≠projektas po žingsnio', steps.length, s.d2.dr, '|', s.d2.do);
@@ -421,6 +421,50 @@ async function scn08(b) {
   console.log('SCN-08:', res.ok ? 'OK' : 'NEPAVYKO', `${actions} veiksmai, ${checks.filter((c) => c.ok).length}/${checks.length} patikrų, ${(res.ms / 1000).toFixed(0)} s`);
 }
 
+function writeReport() {
+  const A = REPORT.scn10, B = REPORT.scn08, yes = (x) => (x ? 'taip' : '**ne**');
+  const esc = (t) => String(t == null ? '' : t).replace(/\|/g, '/').replace(/\n/g, ' ');
+  const gar = A.steps.findIndex((s) => /Garažas/.test(s.name));
+  const L = [
+    '# Testuotojo scenarijai SCN-08 „Mažas namas“ ir SCN-10 „Atšaukimas (50 žingsnių)“', '',
+    `Sugeneruota: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · \`node tests/scenarijai-08-10.js\` (Playwright, programinis WebGL, prievadas 8178).`,
+    'Veiksmai atliekami tikrais pelės paspaudimais, tempimais ir klaviatūra; N.* naudojama tik būsenai perskaityti ir plano vaizdo masteliui nustatyti (vartotojas tą padarytų ratuku).', '',
+    `**Rezultatas: SCN-10 – ${A.ok ? 'OK' : 'NEPAVYKO'}, SCN-08 – ${B.ok ? 'OK' : 'NEPAVYKO'}.**`, '',
+    '## SCN-10: 50 mišrių žingsnių → 50 × Ctrl+Z → 50 × Ctrl+Y / Ctrl+Shift+Z', '',
+    'Po kiekvieno žingsnio įrašoma būsena: projekto JSON (be _rev, updated, sim), 2D plane nupieštų kambarių ir angų ID, 3D scenos tinklų skaičius ir gaubiamoji dėžė, sąmatos suma.',
+    'Po kiekvieno atšaukimo k tikrinama, kad visa tai lygu būsenai prieš atšaukiamą žingsnį (S[50−k]), o istorijos „dabartinė“ būsena sutampa su projektu (kitaip kitas veiksmas įrašytų fantominį žingsnį) ir rodomas aukštas egzistuoja.',
+    'Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – tolesni atšaukimai jį pašalina.', '',
+    '| Patikra | Rezultatas |', '|---|---|',
+    `| Žingsnių | ${A.nSteps} |`,
+    `| Kiekvienas žingsnis – lygiai vienas istorijos įrašas | ${yes(A.oneCommitEach)} |`,
+    `| Po 50 atšaukimų projektas = pradinis (JSON) | ${yes(A.undoEqualsStart)} |`,
+    `| Po 50 pakartojimų projektas = galutinis (JSON) | ${yes(A.redoEqualsFinal)} |`,
+    `| Atšaukimai, kur JSON / 2D / 3D / sąmata / aukštas nesutapo | ${A.undoBad.length} iš ${A.undo.length} |`,
+    `| Pakartojimai, kur nesutapo | ${A.redoBad.length} iš ${A.redo.length} |`,
+    `| „Atšaukti“ neaktyvus po 50 atšaukimų | ${yes(!A.extraUndo)} |`,
+    `| Garažas sukūrė atskirą stogą tame pačiame žingsnyje, atšaukimas pašalina abu | ${yes(gar >= 0 && A.steps[gar].roofs === (gar ? A.steps[gar - 1].roofs : 0) + 1)} (stogų ${gar ? A.steps[gar - 1].roofs : 0} → ${gar >= 0 ? A.steps[gar].roofs : '?'}) |`,
+    `| Klaidų konsolėje | ${A.errs.length} |`,
+    `| Laikas | 50 žingsnių ${(A.fwdMs / 1000).toFixed(0)} s, viskas ${(A.totalMs / 1000).toFixed(0)} s |`, '',
+    '| # | Žingsnis | Įrašų istorijoje | Aukštų | Stogų | Sąmata, T |', '|---|---|---|---|---|---|',
+    ...A.steps.map((s) => `| ${s.i} | ${esc(s.name)}${s.err ? ' – ' + esc(s.err) : ''} | ${s.commits} | ${s.levels} | ${s.roofs} | ${s.est.toLocaleString('lt')} |`), '',
+    ...(A.undoBad.length || A.redoBad.length ? ['Nesutapimai:', '', ...A.undoBad.map((r) => `- atšaukimas ${r.k} („${esc(r.step)}“): ${JSON.stringify(r.got)} ≠ ${JSON.stringify(r.want)}`), ...A.redoBad.map((r) => `- pakartojimas ${r.k} („${esc(r.step)}“)`), ''] : []),
+    'Ekrano nuotraukos: scn10-galutine.png (po 50 žingsnių), scn10-po-pakartojimu.png (po 50 atšaukimų ir 50 pakartojimų – turi būti tas pats).', '',
+    '## SCN-08: mažas namas nuo nulio (naujokas)', '',
+    `Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **${B.actions} veiksmai**, ${(B.ms / 1000).toFixed(0)} s.`, '',
+    '| Patalpa | Atspėtas tipas | Reikėjo |', '|---|---|---|',
+    ...B.guesses.map(([n, g]) => { const want = { 'Svetainė': 'living', 'Virtuvė': 'kitchen', 'Miegamasis': 'bedroom', 'WC': 'wc', 'Prieškambaris': 'hall' }[n.split(' ')[0]]; return `| ${n} | ${g ? g.type + ' („' + g.name + '“)' : '–'} | ${want}${g && g.type === want ? ' ✓' : ' – pataisyta skydelyje'} |`; }), '',
+    '| Patikra | Būsena | Duomenys |', '|---|---|---|',
+    ...B.checks.map((c) => `| ${esc(c.name)} | ${c.ok ? 'OK' : '**NEPAVYKO**'} | ${esc(c.info)} |`), '',
+    `Sąmata: ${Math.round(B.est.total).toLocaleString('lt')} T, naudingasis plotas ${B.est.net.toFixed(1)} m², bendras ${B.est.gross.toFixed(1)} m² → **${Math.round(B.est.perM2).toLocaleString('lt')} T/m²**; po A++ patobulinimų ${Math.round(B.est2.perM2).toLocaleString('lt')} T/m². Stogas: ${B.est.roof}, ${Math.round(B.est.roofCost).toLocaleString('lt')} T.`,
+    `Energinė klasė: ${B.energy[0].cls} → ${B.energy[1].cls} (${B.applied.join('; ') || '—'}).`, '',
+    'Galutiniai normų pranešimai (įspėjimai ir patarimai):', '', ...(B.msgs.length ? B.msgs.map((m) => '- ' + esc(m)) : ['- nėra']), '',
+    'UI dengimosi patikra (plūduriuojančios kortelės, plano sluoksnis, 3D, skydelis, pranešimas, skydelio mygtukai, horizontalus slinkimas):', '',
+    '| Būsena | Elementų | Dengiasi |', '|---|---|---|', ...B.ui.map((u) => `| ${esc(u.where)} | ${u.n} | ${u.bad.length ? esc(u.bad.join('; ')) : '—'} |`), '',
+    'Ekrano nuotraukos: scn08-1-normos-kambarys.png, scn08-2-langai.png, scn08-3-samata.png, scn08-4-normos.png, scn08-5-planas.png, scn08-6-1280.png, scn08-7-tuscias-1280.png.', '',
+  ];
+  fs.writeFileSync(path.join(OUT, 'scenarijai-08-10-rezultatai.md'), L.join('\n') + '\n');
+}
+
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   try {
@@ -428,6 +472,7 @@ async function scn08(b) {
     if (PHASES.includes('08')) await scn08(b);
   } finally { await b.close(); srv.close(); }
   fs.writeFileSync(path.join(process.env.TMPJ || '/tmp', 'scenarijai-08-10.json'), JSON.stringify(REPORT, null, 1));
+  if (REPORT.scn10 && REPORT.scn08) writeReport();
   const ok = (!REPORT.scn10 || REPORT.scn10.ok) && (!REPORT.scn08 || REPORT.scn08.ok);
   console.log('SCENARIJAI 08/10:', ok ? 'OK' : 'NEPAVYKO');
   process.exit(ok ? 0 : 1);

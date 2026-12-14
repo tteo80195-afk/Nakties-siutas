@@ -35,42 +35,61 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   await shot('0-pasiulymas');
   await click('#start [data-msgo="start"]', 'Pradėti gidą pradžios ekrane');
   await mark('pradėta');
-  await shot('1-sklypas');
-  // 1. sklypas
-  await click('#steps [data-step="ext"]', 'Atidaro „Išorė ir aplinka“ (paryškinta)');
-  await fill('#f-sw', '25', 'Sklypo plotis 25 m');
-  await mark('1 sklypas');
-  // 2. kambariai – paruoštas namas
-  await shot('2-kambariai');
-  await click('#mission [data-ms="btn"]', '„Rinktis paruoštą namą“');
+  await shot('1-sveiki');
+  await click('#mission [data-ms="ok"]', '„Toliau“ (sveiki)');
+  // 2. nuo ko pradėti – paruoštas namas
+  await shot('2-pradzia');
   await click('#start [data-tpl="seimos-100"]', 'Pasirenka „Šeimos namas“');
-  await mark('2 kambariai (+3 durys, 4 langai – jau yra šablone)');
-  // 5. stogas
-  await shot('5-stogas');
-  await click('#steps [data-step="ext"]', 'Atidaro „Išorė ir aplinka“');
+  await mark('2 pasirinktas šablonas');
+  // 3. sklypas (skiltis atsidaro pati)
+  await shot('3-sklypas');
+  await fill('#f-sw', '25', 'Sklypo plotis 25 m');
+  await mark('3 sklypas');
+  // 4. sienos: kambario įrankis jau parinktas – tempiama pele šalia namo
+  await pg.waitForFunction(() => N.Mission.state().i === 3, null, { timeout: 10000 }).catch(() => {});
+  await shot('4-sienos');
+  { const box = await pg.evaluate(() => { const A = N.App, pl = A.plan, r = pl.svg.getBoundingClientRect(); const P = A.p.rooms.filter((q) => !N.isOutdoor(q) && q.level === A.level).flatMap((q) => q.pts); const bb = N.G.bbox(P);
+      const S = (x, y) => [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; return [S(bb.x0 + 100, bb.y1 + 250), S(bb.x0 + 500, bb.y1 + 550)]; });
+    await pg.mouse.move(box[0][0], box[0][1]); await pg.mouse.down(); await pg.mouse.move(box[1][0], box[1][1], { steps: 8 }); await pg.mouse.up(); actions++; log.push([actions, 'Nubrėžia kambarį (4 sienos)', 'tempimas plane', await hiOf()]); await pg.waitForTimeout(900); }
+  await click('#mission [data-ms="ok"]:not([disabled])', '„Toliau“ (sienos nubrėžtos)');
+  await mark('4 sienos');
+  // 5. kambariai: spustelėja kambarį plane
+  { const c = await pg.evaluate(() => { // laisva kambario vieta (ne baldas, ne kortelė)
+      const A = N.App, pl = A.plan, r = pl.svg.getBoundingClientRect();
+      for (const q of A.p.rooms.filter((x) => !N.isOutdoor(x) && x.level === A.level)) {
+        const bb = N.G.bbox(q.pts);
+        for (let fy = 0.15; fy < 0.9; fy += 0.1) for (let fx = 0.15; fx < 0.9; fx += 0.1) {
+          const X = r.left + pl.view.x + (bb.x0 + bb.w * fx) * pl.view.s, Y = r.top + pl.view.y + (bb.y0 + bb.h * fy) * pl.view.s;
+          const e = document.elementFromPoint(X, Y), g = e && e.closest('[data-k]');
+          if (g && g.dataset.k === 'r' && g.dataset.id === q.id) return [X, Y];
+        }
+      }
+      return [0, 0]; });
+    await pg.mouse.click(c[0], c[1]); actions++; log.push([actions, 'Spustelėja kambarį', 'plane', await hiOf()]); await pg.waitForTimeout(900); }
+  await click('#mission [data-ms="ok"]:not([disabled])', '„Toliau“ (kambarys pasirinktas)');
+  await mark('5 kambariai');
+  // 6. langai ir durys – „Parodyk už mane“
+  await click('#mission [data-ms="demo"]', '„Parodyk už mane“ (langas)');
+  await pg.waitForSelector('#mission [data-ms="ok"]:not([disabled])', { timeout: 10000 });
+  await click('#mission [data-ms="ok"]:not([disabled])', '„Toliau“ (langas įdėtas)');
+  await mark('6 langai ir durys');
+  // 7. stogas
+  await shot('7-stogas');
   await click('#pb [data-roof="hip"]', 'Keturšlaitis stogas');
-  await mark('5 stogas');
-  // 6. apdaila – kita fasado apdaila
-  await shot('6-apdaila');
-  const fac = await pg.evaluate(() => { const cur = N.App.p.exterior.facade; const b = [...document.querySelectorAll('#pb [data-facade]')].find((x) => x.dataset.facade !== cur); return b ? b.dataset.facade : null; });
-  await click(`#pb [data-facade="${fac}"]`, 'Kita fasado apdaila');
-  await mark('6 apdaila');
-  // 7. kaina
-  await click('#steps [data-step="cost"]', 'Atidaro „Sąmata“');
-  await mark('7 kaina');
-  await shot('8-3d');
-  // 8. 3D
-  await click('#v3walk', '„Vaikščioti“');
-  await mark('8 pasivaikščiojimas');
-  // 9. PDF
-  await click('#mbtn', 'Meniu „Projektas“');
+  await mark('7 stogas');
+  // 8. perspėjimai, 9. kaina
+  await click('#mission [data-ms="ok"]', '„Toliau“ (perspėjimai)');
+  await mark('8 perspėjimai');
+  await click('#mission [data-ms="ok"]', '„Toliau“ (kaina ir statyba)');
+  await mark('9 kaina');
+  // 10. PDF – meniu atsidaro pats
   await click('#menu [data-m="pdf"]', '„Atsisiųsti PDF“');
   await click('#pdf-kind [data-k="client"]', '„Pristatymas klientui“');
   const dl = pg.waitForEvent('download', { timeout: 90000 }).catch(() => null);
   await click('#dlg button[value="ok"]', '„Kurti PDF“');
   const d = await dl;
   await pg.waitForFunction(() => { const s = N.Mission.state(); return s && s.finished; }, null, { timeout: 30000 }).catch(() => {});
-  await mark('9 PDF');
+  await mark('10 PDF');
   await shot('9-baigta');
   const fin = await step();
   const total = (Date.now() - t0) / 1000;
@@ -79,7 +98,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   const ctx2 = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const pg2 = await ctx2.newPage();
   await pg2.goto(`http://localhost:${PORT}/`); await pg2.waitForTimeout(1200);
-  await pg2.evaluate(() => localStorage.setItem('nk-mission', JSON.stringify({ on: true, i: 4, done: ['site', 'rooms', 'doors', 'windows'], skipped: [], snap: {}, t0: Date.now() })));
+  await pg2.evaluate(() => localStorage.setItem('nk-mission', JSON.stringify({ on: true, i: 4, done: ['welcome', 'start', 'site', 'walls'], skipped: [], snap: {}, t0: Date.now(), chosen: true })));
   await pg2.reload(); await pg2.waitForTimeout(2500);
   const resumed = await pg2.evaluate(() => { const c = document.querySelector('#mission'); return c ? c.innerText.split('\n').slice(0, 4).join(' | ') : 'nėra'; });
   await pg2.screenshot({ path: path.join(REP, 'misija-tesimas.png') });
@@ -100,7 +119,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     const c = R(document.querySelector('#mission')), hEl = document.querySelector('.ms-hi'), h = R(hEl), e = R(document.querySelector('#empty'));
     const vis = h && h[1] >= 0 && h[3] <= innerHeight && h[0] >= 0 && h[2] <= innerWidth;
     const st = N.Mission.state(), m = document.querySelector('#menu');
-    return { i: st ? st.i : null, step: N.App.step, tool: N.App.plan && N.App.plan.tool, walk: !!N.App.walking, focus: document.activeElement && document.activeElement.id, menu: !!(m && !m.hidden),
+    return { i: st ? st.i : null, step: N.App.step, norms: !!N.App.normsOpen, tpl: !!document.querySelector('#st-tpl') && !document.querySelector('#start').hidden, tool: N.App.plan && N.App.plan.tool, walk: !!N.App.walking, focus: document.activeElement && document.activeElement.id, menu: !!(m && !m.hidden),
       hi: hEl ? (hEl.id ? '#' + hEl.id : hEl.dataset.tool ? 'tool ' + hEl.dataset.tool : hEl.dataset.m ? 'menu ' + hEl.dataset.m : hEl.dataset.step ? 'tab ' + hEl.dataset.step : hEl.dataset.facade ? 'facade' : hEl.className.replace(' ms-hi', '')) : null,
       hiVisible: !!vis, coverHi: ov(c, h), coverEmpty: ov(c, e), open: !!document.querySelector('#mission [data-ms="open"]'), card: c && c.map(Math.round) };
   });
@@ -108,14 +127,15 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   await pg3.click('#start [data-msgo="start"]'); await pg3.waitForTimeout(800);
   // 2 žingsnis pradžios ekrane: kortelė – apačioje, o ekranas gauna tiek pat vietos
   const EXP = {
+    welcome: () => true,
+    start: (g) => g.tpl,
     site: (g) => g.step === 'ext' && g.focus === 'f-sw' && g.hi === '#f-sw',
-    rooms: (g) => g.step === 'plan' && g.tool === 'room' && g.hi === 'tool room' && g.hiVisible,
-    doors: (g) => g.tool === 'door' && g.hi === 'tool door' && g.hiVisible,
-    windows: (g) => g.tool === 'window' && g.hi === 'tool window' && g.hiVisible,
+    walls: (g) => g.step === 'plan' && g.tool === 'room' && g.hi === 'tool room' && g.hiVisible,
+    rooms: (g) => g.step === 'plan' && g.tool === 'select',
+    openings: (g) => g.tool === 'window' && g.hi === 'tool window' && g.hiVisible,
     roof: (g) => g.step === 'ext' && g.hi === 'rt' && g.hiVisible,
-    finish: (g) => g.step === 'ext' && g.hi === 'facade' && g.hiVisible,
-    price: (g) => g.step === 'cost',
-    walk: (g) => g.walk,
+    warnings: (g) => g.step === 'cost' && g.norms && g.hiVisible,
+    price: (g) => g.step === 'cost' && !g.norms,
     pdf: (g) => g.menu && g.hi === 'menu pdf',
   };
   const ids = await pg3.evaluate(() => N.Mission.STEPS.map((s) => s.id));
@@ -123,35 +143,34 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     const id = ids[k];
     const g0 = await G3();
     if (g0.i !== k) { t8.push([id, false, 'žingsnis ' + g0.i + ', laukta ' + k]); break; }
-    if (id === 'rooms') { // pradžios ekrane
-      await pg3.click('#mission [data-ms="btn"]'); await pg3.waitForTimeout(700);
+    if (id === 'start') { // pradžios ekrane
+      await pg3.waitForTimeout(700);
       const dock = await pg3.evaluate(() => { const c = document.querySelector('#mission').getBoundingClientRect(), s = document.querySelector('#start'); return { docked: document.querySelector('#mission').classList.contains('ms-dock'), atBottom: innerHeight - c.bottom < 30, pad: parseFloat(getComputedStyle(s).paddingBottom), h: c.height }; });
       await pg3.screenshot({ path: path.join(REP, 'misija-t8-pradzia.png') });
-      t8.push(['rooms (pradžios ekranas)', dock.docked && dock.atBottom && dock.pad >= dock.h, `kortelė apačioje: ${dock.atBottom ? 'taip' : 'ne'}, ekrano paraštė apačioje ${Math.round(dock.pad)} px ≥ kortelės ${Math.round(dock.h)} px`]);
+      t8.push(['start (pradžios ekranas)', dock.docked && dock.atBottom && dock.pad >= dock.h, `kortelė apačioje: ${dock.atBottom ? 'taip' : 'ne'}, ekrano paraštė apačioje ${Math.round(dock.pad)} px ≥ kortelės ${Math.round(dock.h)} px`]);
     }
-    await pg3.click('#mission [data-ms="open"]'); await pg3.waitForTimeout(900);
+    if (id !== 'welcome') { await pg3.click('#mission [data-ms="open"]'); await pg3.waitForTimeout(900); }
     const g = await G3();
-    if (id === 'rooms' || id === 'site' || id === 'roof') await pg3.screenshot({ path: path.join(REP, 'misija-t8-' + id + '.png') });
-    const pass = g0.open && EXP[id](g) && !g.coverHi && !g.coverEmpty;
+    if (id === 'walls' || id === 'site' || id === 'roof') await pg3.screenshot({ path: path.join(REP, 'misija-t8-' + id + '.png') });
+    const pass = (g0.open || id === 'welcome') && EXP[id](g) && !g.coverHi && !g.coverEmpty;
     t8.push([id, pass, `po „Atidaryti“: skiltis ${g.step}, įrankis ${g.tool}${g.walk ? ', vaikščiojama' : ''}${g.menu ? ', meniu atidarytas' : ''}; paryškinta ${g.hi || '—'}${g.hiVisible ? ' (matoma)' : ''}; kortelė uždengia paryškintą: ${g.coverHi ? 'TAIP' : 'ne'}, tuščio plano kortelę: ${g.coverEmpty ? 'TAIP' : 'ne'}; kortelė ${JSON.stringify(g.card)}`]);
-    if (id === 'walk') { await pg3.keyboard.press('Escape'); await pg3.waitForTimeout(400); }
     const g2 = await G3();
-    if (g2.i === k) { await pg3.click('#mission [data-ms="skip"]'); await pg3.waitForTimeout(400); }
+    if (g2.i === k) { await pg3.click(await pg3.$('#mission [data-ms="skip"]') ? '#mission [data-ms="skip"]' : '#mission [data-ms="ok"]'); await pg3.waitForTimeout(500); }
   }
   const t8fail = t8.filter((r) => !r[1]).length + (t8.length < ids.length + 1 ? 1 : 0);
   await b.close(); srv.close();
 
-  let fail = errs.length + (fin && fin.fin ? 0 : 1) + (resumed.includes('5 iš 9') ? 0 : 1) + (afterSkip === 5 ? 0 : 1) + (!paused.card && paused.on === false ? 0 : 1) + t8fail;
+  let fail = errs.length + (fin && fin.fin ? 0 : 1) + (resumed.includes('5 iš 10') ? 0 : 1) + (afterSkip === 5 ? 0 : 1) + (!paused.card && paused.on === false ? 0 : 1) + t8fail;
   const L = ['# „Pastatyk savo pirmą namą“ – vedlio patikra (CED-32)', '', `Sugeneruota: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · \`node tests/misija.js\``, '',
-    'Vedlys: 9 žingsniai paprasta kalba (sklypas → kambariai → durys → langai → stogas → apdaila → kaina → 3D pasivaikščiojimas → PDF), be taškų ir lygių.',
+    'Vedlys (pirmo paleidimo gidas): 10 žingsnių paprasta kalba (sveiki → nuo ko pradėti → sklypas → sienos → kambariai → langai ir durys → stogas ir 3D → perspėjimai → kaina ir statyba → paketas statybininkui), be taškų ir lygių. 4–6 žingsniai laukia veiksmo (yra „Parodyk už mane“).',
     'Kiekvieno žingsnio atlikimas atpažįstamas iš projekto būsenos (tikrinama kas 0,6 s), reikiamas mygtukas paryškinamas pulsuojančiu rėmeliu. Galima praleisti, grįžti, užverti („×“ – tęsti vėliau);',
-    'būsena saugoma localStorage („nk-mission“). Pasiūlymas – pradžios ekrane ir meniu „Projektas“ → „Pastatyk savo pirmą namą (gidas)“. Jei 2 žingsnyje renkamasi šabloną, 1 žingsnio sklypo dydis perkeliamas.', '',
+    'būsena saugoma localStorage („nk-mission“). Pasiūlymas – pradžios ekrane, meniu „Projektas“ → „Pirmo paleidimo gidas“ ir „Pagalba“ → „Pirmo paleidimo gidas“. Enter – toliau, Esc – praleisti gidą.', '',
     '## Automatinis naujoko perėjimas', '',
     `Pasiūlymas pradžios ekrane matomas: ${startVisible ? 'taip' : 'ne'}. Iš viso: **${actions} veiksmai** (spustelėjimai ir įvedimai), **${total.toFixed(1)} s** (įskaitant PDF su 4 vaizdais programiniu WebGL).`,
-    `Baigta: ${fin && fin.fin ? 'taip' : 'ne'}; atlikta ${fin ? fin.done.length : 0} iš 9, praleista ${fin ? fin.skipped.length : 0}. PDF atsisiųstas: ${d ? 'taip (' + d.suggestedFilename() + ')' : 'ne'}.`, '',
+    `Baigta: ${fin && fin.fin ? 'taip' : 'ne'}; atlikta ${fin ? fin.done.length : 0} iš 10, praleista ${fin ? fin.skipped.length : 0}. PDF atsisiųstas: ${d ? 'taip (' + d.suggestedFilename() + ')' : 'ne'}.`, '',
     '| # | Veiksmas | Spaudžiama | Tuo metu paryškinta |', '|---|---|---|---|',
     ...log.map(([n, w, s, h]) => `| ${n} | ${w} | \`${s.replace(/\|/g, '\\|')}\` | ${h} |`), '',
-    '| Etapas | Laikas nuo pradžios, s | Veiksmų | Dabartinis žingsnis (0–9) |', '|---|---|---|---|', ...stepLog.map((r) => `| ${r.join(' | ')} |`), '',
+    '| Etapas | Laikas nuo pradžios, s | Veiksmų | Dabartinis žingsnis (0–10) |', '|---|---|---|---|', ...stepLog.map((r) => `| ${r.join(' | ')} |`), '',
     'Paskutinė kortelė: „' + card.replace(/\n+/g, ' / ') + '“', '',
     '## Tęsimas, praleidimas, užvėrimas', '',
     `- Perkrovus puslapį su išsaugota būsena (5 žingsnis) kortelė atsidaro ten pat: „${resumed}“.`,
@@ -161,7 +180,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     'Testuotojo radinys T8: žingsniai liepė atidaryti skiltį, bet jos neatidarydavo; „Kaina“ turėjo tik „Praleisti“ ir „Atgal“; kortelė uždengdavo „Nubraižykite pirmą kambarį“ ir pradžios ekraną.',
     'Dabar kiekvienas žingsnis turi „Atidaryti …“ (perjungia skiltį ar įrankį, paslenka iki valdiklio, paryškina jį), o kortelė dedama automatiškai ten, kur neuždengia paryškinto valdiklio, tuščio plano kortelės, įrankių ir 3D mygtukų (pirmiausia 3D lango apatinis kampas). Pradžios ekrane kortelė – apačioje, ekranas gauna tiek pat vietos.', '',
     '| Žingsnis | Būsena | Patikra |', '|---|---|---|', ...t8.map(([n, ok, w]) => `| ${n} | ${ok ? 'OK' : '**NEPAVYKO**'} | ${w.replace(/\|/g, '/')} |`), '',
-    'Ekrano nuotraukos: misija-t8-pradzia.png, misija-t8-site.png, misija-t8-rooms.png, misija-t8-roof.png.', '',
+    'Ekrano nuotraukos: misija-t8-pradzia.png, misija-t8-site.png, misija-t8-walls.png, misija-t8-roof.png.', '',
     '## Dar nepadaryta', '',
     '- Žmonių bandymas (5 naujokai) – laukia; įrašyta „Ryte savininkui“. Automatinis perėjimas parodo tik, kad kelias veikia ir kiek veiksmų minimaliai reikia, ne ar tekstai suprantami.',
     '- Naujokas, kuris piešia kambarius pats (be šablono), atliks daugiau veiksmų: 3 kambariai, 2 durys, 3 langai ≈ 10–14 papildomų veiksmų.', '',

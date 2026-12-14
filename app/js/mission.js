@@ -126,7 +126,7 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
     if (fresh || !st) st = { on: true, i: 0, done: [], skipped: [], snap: {}, t0: Date.now(), pdf: false };
     st.on = true;
     st.pid = A() && A().p ? A().p.id : null;
-    snapCur(); save(st); render(true); enter();
+    render(true); enter(); snapCur(); save(st); // snap – po enter(): pradedant iš pradžios ekrano projektas sukuriamas ten
     clearInterval(timer); timer = setInterval(tick, 600);
   };
   M.resume = () => { st = load(); if (!st) return M.start(true); M.start(false); };

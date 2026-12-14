@@ -770,7 +770,7 @@
     }
     flush();
   }
-  function elevationOut(p, side, S) {
+  function elevationOut(p, side, S, o = {}) {
     const out = new Out(S);
     const pr = PROJ[side];
     const { faces, levels, top } = exteriorFaces(p);
@@ -788,7 +788,26 @@
     if (hMin === Infinity) { hMin = 0; hMax = 1000; }
     // žemė
     const gx0 = hMin - out.u(14), gx1 = hMax + out.u(14);
-    out.rect(gx0, TER - out.u(4), gx1, TER, 'none', { f: 'url(#pat-earth)', pat: 'earth', L: 'FASADAI' });
+    // PP (8 priedo 2.3): esamas (punktyru) ir projektinis žemės paviršius prie fasado iš reljefo modelio, vidutinė statinio zonos žemė
+    let gMean = null, prof = null;
+    if (o.groundProfile && N.Terrain && N.Terrain.houseRect) {
+      const hr = N.Terrain.houseRect(p);
+      if (hr) {
+        const C = [[hr.x0, hr.y0], [hr.x1, hr.y0], [hr.x1, hr.y1], [hr.x0, hr.y1]];
+        const dF = Math.max(...C.map((q) => pr.d(q[0], q[1]))) + 30;
+        const inv = { S: (h, d) => [h, d], N: (h, d) => [-h, -d], E: (h, d) => [d, -h], W: (h, d) => [-d, h] }[side];
+        const n = 48, ex = [], nw = [];
+        for (let i = 0; i <= n; i++) { const h = gx0 + ((gx1 - gx0) * i) / n, q = inv(h, dF); ex.push([h, N.Terrain.natural(p, q[0], q[1])]); nw.push([h, N.Terrain.ground(p, q[0], q[1])]); }
+        const flat = ex.every((q, i) => Math.abs(q[1] - TER) < 1 && Math.abs(nw[i][1] - TER) < 1);
+        prof = { ex, nw, flat, n, dF };
+        const zs = C.map((q) => N.Terrain.ground(p, q[0], q[1]));
+        gMean = zs.reduce((a, b) => a + b, 0) / zs.length;
+      }
+    }
+    if (prof && !prof.flat) {
+      const bot = Math.min(...prof.nw.map((q) => q[1])) - out.u(4);
+      out.pl(prof.nw.concat([[gx1, bot], [gx0, bot]]), 'none', { f: 'url(#pat-earth)', pat: 'earth', L: 'FASADAI' });
+    } else out.rect(gx0, TER - out.u(4), gx1, TER, 'none', { f: 'url(#pat-earth)', pat: 'earth', L: 'FASADAI' });
     // požeminės dalys – punktyru
     vis.forEach(({ f }) => {
       if (!f.base || f.kind === 'win' || f.kind === 'door') return;
@@ -801,11 +820,27 @@
         drawFace(out, f, projFace(f, pr), 'FASADAI');
       }
     } else drawShadowed(out, vis.filter((x) => !x.f.base), pr);
-    out.ln([gx0, TER], [gx1, TER], 'gr', { L: 'FASADAI' });
-
+    if (prof && !prof.flat) {
+      // atidengta cokolio / pamato dalis, kur projektinė žemė žemiau −0,45
+      let w0 = Infinity, w1 = -Infinity;
+      vis.forEach(({ f }) => { if (f.kind === 'wall' || f.base) projFace(f, pr).forEach((q) => { w0 = Math.min(w0, q[0]); w1 = Math.max(w1, q[0]); }); });
+      if (w0 === Infinity) { w0 = hMin; w1 = hMax; }
+      const seg = [[w0, 0]].concat(prof.nw.filter((q) => q[0] > w0 && q[0] < w1), [[w1, 0]]).map((q, i, A) => (i === 0 || i === A.length - 1 ? [q[0], N.Terrain.ground(p, ...({ S: (h, d) => [h, d], N: (h, d) => [-h, -d], E: (h, d) => [d, -h], W: (h, d) => [-d, h] }[side])(q[0], prof.dF))] : q));
+      if (seg.length > 1 && seg.some((q) => q[1] < TER - 1)) out.pl([[seg[0][0], TER]].concat(seg.map((q) => [q[0], Math.min(q[1], TER)])).concat([[seg[seg.length - 1][0], TER]]), 'thin', { f: '#7d8188', L: 'FASADAI' });
+      out.pl(prof.nw, 'gr', { L: 'FASADAI', c: false });
+      out.pl(prof.ex, 'thin', { L: 'FASADAI', c: false, dash: true, col: '#6b7280' });
+      const { ex, nw, n } = prof;
+      out.tx(ex[2][0] + out.u(1), ex[2][1] + out.u(1.6), 'Esamas žemės paviršius (punktyras)', { h: 1.6, L: 'TEKSTAS', a: 'start', col: '#5d6573', halo: true });
+      out.tx(nw[n - 2][0] - out.u(1), nw[n - 2][1] - out.u(3.4), 'Projektinis žemės paviršius', { h: 1.6, L: 'TEKSTAS', a: 'end', col: '#5d6573', halo: true });
+    } else {
+      out.ln([gx0, TER], [gx1, TER], 'gr', { L: 'FASADAI' });
+      if (prof) out.tx(gx0 + out.u(1), TER + out.u(1.6), 'Esamas = projektinis žemės paviršius', { h: 1.6, L: 'TEKSTAS', a: 'start', col: '#5d6573', halo: true });
+    }
     /* --- matmenys --- */
     // aukščiai
-    const marks = [{ z: TER, t: 'Žemė' }, { z: 0, t: '1 a. grindys' }];
+    const z0abs = p.site && p.site.z0 !== '' && p.site.z0 != null && isFinite(+p.site.z0) ? +p.site.z0 : null;
+    const marks = gMean != null && Math.abs(gMean - TER) > 1 ? [{ z: gMean, t: 'Vid. žemė' + (z0abs != null ? ' ' + (z0abs + gMean / 100).toFixed(2).replace('.', ',') : '') }, { z: 0, t: '1 a. grindys' + (z0abs != null ? ' ' + z0abs.toFixed(2).replace('.', ',') : '') }]
+      : [{ z: TER, t: gMean != null ? 'Vid. žemė' + (z0abs != null ? ' ' + (z0abs + TER / 100).toFixed(2).replace('.', ',') : '') : 'Žemė' }, { z: 0, t: '1 a. grindys' + (gMean != null && z0abs != null ? ' ' + z0abs.toFixed(2).replace('.', ',') : '') }];
     levels.filter((l) => l > 0).forEach((l) => marks.push({ z: zOf(p, l), t: N.levelShort(l) + ' a. grindys' }));
     const roofZ = [];
     vis.forEach(({ f }) => { if (f.kind === 'roof' || f.kind === 'fascia' || f.kind === 'parapet' || f.kind === 'rail') f.P.forEach((q) => roofZ.push(q[2])); });
@@ -843,10 +878,11 @@
     if (chainCrowded(out, tk)) tk = [];
     let zLow = TER;
     vis.forEach(({ f }) => { if (f.base) f.P.forEach((q) => { zLow = Math.min(zLow, q[2]); }); });
+    if (prof && !prof.flat) zLow = Math.min(zLow, ...prof.nw.map((q) => q[1]), ...prof.ex.map((q) => q[1])) - out.u(3);
     if (zLow < TER) zLow -= out.u(2);
     chain(out, tk, { dir: 'h', at: zLow - out.u(9), from: zLow - out.u(1.5), side: -1 });
     chain(out, [hMin, hMax], { dir: 'h', at: zLow - out.u(16), from: zLow - out.u(1.5), side: -1, h: TXT.m });
-    return { out, info: { hMin, hMax, zMax, eave, ridge } };
+    return { out, info: { hMin, hMax, zMax, eave, ridge, gMean } };
   }
 
   /* ================= PJŪVIS ================= */
@@ -1642,6 +1678,27 @@
       if (new Set(all.map((v) => Math.round(v))).size > 2) chain(out, all, { dir: sd.dir, at: at(15), from, side: sd.dir === 'v' ? -sd.sg : sd.sg });
       chain(out, [lo, hi], { dir: sd.dir, at: at(22), from, side: sd.dir === 'v' ? -sd.sg : sd.sg, h: TXT.m });
     }
+    // konstrukcijų ašys (tik kai prašoma – PP paketas): išorinių ir ilgų vidaus sienų ašys, burbulai už matmenų grandinių
+    const clipNoAxes = opts.axes ? out.bbox() : null;
+    if (opts.axes) {
+      const LET = 'ABCDEFGHIJKLMNOPRSTUVZ';
+      const uniq = (arr) => { const A = arr.sort((a, b) => a - b), r = []; A.forEach((v) => { if (!r.length || v - r[r.length - 1] > 60) r.push(v); }); return r; };
+      const W = g.walls.filter((w) => w.kind !== 'fence' && G.dist(w.a, w.b) > 100 && (w.ext || G.dist(w.a, w.b) > 300));
+      const xs = uniq(W.filter((w) => Math.abs(w.a[0] - w.b[0]) < 1).map((w) => (w.a[0] + w.b[0]) / 2));
+      const ys = uniq(W.filter((w) => Math.abs(w.a[1] - w.b[1]) < 1).map((w) => (w.a[1] + w.b[1]) / 2));
+      const R0 = out.u(3.5), top = -bb.y0, bot = -bb.y1, left = bb.x0, right = bb.x1;
+      const bub = (c, txt) => { out.pl(circ(c, R0), 'thin', { f: '#ffffff', L: 'MATMENYS' }); out.tx(c[0], c[1] - out.u(1.2), txt, { h: TXT.l, L: 'MATMENYS', b: true }); };
+      xs.forEach((x, i) => {
+        out.ln([x, top + out.u(28.5)], [x, bot - out.u(28.5)], 'axis', { L: 'MATMENYS', dash: 'dot', col: '#9aa0a8' });
+        bub([x, top + out.u(32)], String(i + 1)); bub([x, bot - out.u(32)], String(i + 1));
+      });
+      ys.forEach((y, i) => {
+        out.ln([left - out.u(28.5), -y], [right + out.u(28.5), -y], 'axis', { L: 'MATMENYS', dash: 'dot', col: '#9aa0a8' });
+        bub([left - out.u(32), -y], LET[i % LET.length]); bub([right + out.u(32), -y], LET[i % LET.length]);
+      });
+      if (xs.length > 1) chain(out, xs, { dir: 'h', at: bot - out.u(27), from: bot - out.u(24), side: -1 });
+      if (ys.length > 1) chain(out, ys.map((y) => -y), { dir: 'v', at: right + out.u(27), from: right + out.u(24), side: 1 });
+    }
     // pjūvių linijos
     if (opts.sections) {
       opts.sections.forEach((sec, i) => {
@@ -1662,9 +1719,9 @@
         });
       });
     }
-    const clipBB = out.bbox();
+    const clipBB = clipNoAxes || out.bbox(); // su ašimis aplinka apkarpoma kaip be jų
     // šiaurės rodyklė
-    const na = [bb.x1 + out.u(30), -bb.y0 + out.u(5)];
+    const na = [bb.x1 + out.u(opts.axes ? 44 : 30), -bb.y0 + out.u(5)];
     const s = out.u(4);
     out.pl([[na[0], na[1] + s], [na[0] + s * 0.45, na[1] - s * 0.6], [na[0], na[1] - s * 0.25], [na[0] - s * 0.45, na[1] - s * 0.6]], 'thin', { f: '#111317', L: 'TEKSTAS' });
     out.tx(na[0], na[1] + s + out.u(1.5), 'Š', { h: TXT.m, b: true });
@@ -2399,12 +2456,12 @@ text{font-family:Helvetica,Arial,sans-serif;fill:#111317}
   DR.kinds = DR.kinds || {};
   function build(kind, p, arg, S, o) {
     if (DR.kinds[kind]) return DR.kinds[kind].build(p, arg, S, o || {});
-    if (kind === 'elev') { COLOR = !!(o && o.color); try { return elevationOut(p, arg, S); } finally { COLOR = false; } }
+    if (kind === 'elev') { COLOR = !!(o && o.color); try { return elevationOut(p, arg, S, o || {}); } finally { COLOR = false; } }
     if (kind === 'int') return intElevOut(p, arg, S, o && o.widthMm);
     if (kind === 'sect') return sectionOut(p, arg, S);
     if (kind === 'roof') return roofPlanOut(p, S);
     if (kind === 'found') return foundPlanOut(p, S);
-    return planOut(p, arg, S, { geometry: false, walls: true, sections: DR.sectionsFor(p) });
+    return planOut(p, arg, S, { geometry: false, walls: true, sections: DR.sectionsFor(p), axes: !!(o && o.axes) }); // axes – PP paketui (pdf-pp.js)
   }
   function pickScale(kind, p, arg, area, o) {
     for (const S of DR.kinds[kind] ? DR.kinds[kind].scales || SCALES : kind === 'int' ? [20, 25, 50, 75].concat(SCALES.slice(1)) : SCALES) {

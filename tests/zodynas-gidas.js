@@ -207,6 +207,23 @@ const srv = http.createServer((q, s) => {
   const rr = await p2.evaluate(() => ({ on: !!(N.Mission.state() && N.Mission.state().on), off: localStorage.getItem('nk-mission-off') }));
   ok(rr.on && rr.off === null, 'paleidus iš „Pagalba“ žymė „Nebeberodyti“ panaikinama');
 
+  // EN: žodynas, gido ir virtuvės tekstai i18n-en.js
+  const ctx3 = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const p3 = await ctx3.newPage();
+  p3.on('pageerror', (e) => errs.push('PAGEERR(en): ' + e.message));
+  await p3.goto(`http://localhost:${PORT}/`); await p3.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-lang', 'en'); }); await p3.reload(); await p3.waitForTimeout(1500);
+  const en = await p3.evaluate(() => {
+    const d = N.I18N.en, miss = [];
+    N.GLOSSARY.forEach((g) => { if (!d[g.term]) miss.push(g.id + ' term'); if (!d[g.def]) miss.push(g.id + ' def'); });
+    N.Mission.STEPS.forEach((s) => { if (!d[s.title]) miss.push(s.id + ' title'); if (!d[s.text]) miss.push(s.id + ' text'); });
+    ['Virtuvės planuotojas', 'Suplanuoti virtuvę', 'Darbo trikampis: trūksta {x}.', 'Parodyk už mane', 'Praleisti gidą', 'Toliau'].forEach((k) => { if (!d[k]) miss.push(k); });
+    N.Glossary.open('uzstat');
+    const first = [...document.querySelectorAll('#gdlg .gi dt')].map((e) => e.textContent);
+    return { miss, first, def60: N.Glossary.def(N.GLOSSARY[59]) };
+  });
+  ok(!en.miss.length && en.first.length >= 3 && /C1 < 0\.30|C1 < 0,30/.test(en.def60) && /requires/.test(en.def60), `EN: visi 86 terminai, apibrėžimai, 10 gido žingsnių ir virtuvės tekstai išversti; paieška „uzstat“ EN režime: ${en.first.join(', ')}` + (en.miss.length ? ' – trūksta: ' + en.miss.slice(0, 6).join(', ') : ''));
+  await p3.screenshot({ path: path.join(OUT, 'zodynas-en.png') });
+
   ok(errs.length === 0, 'konsolės klaidų: ' + errs.length + (errs.length ? ' – ' + errs.slice(0, 3).join(' | ') : ''));
   fs.writeFileSync(path.join(OUT, 'gidas.json'), JSON.stringify(rows, null, 1));
   await b.close(); srv.close();
