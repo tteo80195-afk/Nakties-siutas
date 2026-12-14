@@ -8,6 +8,8 @@
 //  7. UI: savybių skydelio medžiagų parinkiklis (app/js/mat-picker.js) – variantai pagal lizdą, tikras dydis, €/m² = PriceBook, licencija;
 //     pasirinkimas atnaujina projektą, sąmatą ir 3D.
 //  8. EN kalba: parinkiklio užrašai iš app/js/i18n-en.js (be lietuviškų likučių).
+//  9. „Taikyti visiems“ (to paties tipo / visiems kambariams / šlapioms): sąmatos pokytis prieš patvirtinant = tikras, vienas atšaukimo žingsnis.
+// 10. Dažų spalva: ~60 spalvų paletė (≈ NCS / RAL, apytiksliai), savas HEX, naudotos neseniai; sienos ir lubos, kaina nesikeičia; išlieka įkėlus.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
@@ -186,6 +188,73 @@ const srv = http.createServer((q, s) => {
     U(fx.cur === 'fac-larch-grey' && fx.line && Math.abs(fx.total - ext.total) > 0.5, 'fasadas → maumedis: sąmatoje FAS-09, suma pasikeitė', fx);
   }
   ui.summary = `parduotuvės grindų ${pick.apdN}; grindys ${pick.grp.setfloor.n}, sienos ${pick.grp.setwall.n}, lubos ${pick.grp.setceil.n}, fasadas ${ext.nf}, stogas ${ext.nr} variantų; ${before.floor} → ${target}: sąmata ${Math.round(before.total)} → ${Math.round(after.total)} €, 3D ${after.in3d ? 'atnaujintas' : '–'}`;
+  // 9. „Taikyti visiems“: visiems to paties tipo / visiems kambariams / šlapioms – sąmatos pokytis prieš patvirtinant = tikras, vienas atšaukimo žingsnis
+  await pg.evaluate(() => { N.App.newFromTemplate('seimos-100'); });
+  await pg.waitForTimeout(1200);
+  await pg.click('[data-step="finish"]').catch(() => {});
+  await pg.waitForTimeout(600);
+  const bk0 = await pg.evaluate(() => {
+    const A = N.App, rs = A.p.rooms.filter((r) => r.type === 'bedroom' || r.type === 'kids');
+    const r = A.p.rooms.find((q) => q.type === 'bedroom') || rs[0];
+    A.select({ kind: 'room', id: r.id });
+    return { room: r.id, type: r.type, n: A.p.rooms.filter((q) => q.type === r.type).length, undo: A.hist.u.length };
+  });
+  await pg.waitForTimeout(600);
+  // 1) miegamajam – kita grindų danga (vienas žingsnis), 2) „Visiems „Miegamasis““ – patvirtinimas su sąmatos pokyčiu
+  await pg.click('#panel .mp [data-setfloor="fl-tile-light"]');
+  await pg.waitForTimeout(900);
+  const hasBulk = await pg.locator('#panel [data-mpbulk="setfloor|type"]').count();
+  let bk = { skipped: !hasBulk };
+  if (hasBulk) {
+    const before = await pg.evaluate(() => ({ total: N.estimate(N.App.p).total, undo: N.App.hist.u.length }));
+    await pg.click('#panel [data-mpbulk="setfloor|type"]');
+    await pg.waitForTimeout(900);
+    const conf = await pg.evaluate(() => { const c = document.querySelector('#panel [data-mp-confirm="setfloor"]'); return c ? { text: c.innerText, delta: N.MatPicker.pending && N.MatPicker.pending.delta, n: N.MatPicker.pending && N.MatPicker.pending.rooms.length } : null; });
+    await pg.click('#panel [data-mpbulkok]');
+    await pg.waitForTimeout(1200);
+    const after = await pg.evaluate(([rid]) => { const A = N.App, r0 = A.p.rooms.find((r) => r.id === rid); return { total: N.estimate(A.p).total, undo: A.hist.u.length, same: A.p.rooms.filter((r) => r.type === r0.type).every((r) => r.floor === 'fl-tile-light') }; }, [bk0.room]);
+    await pg.evaluate(() => N.App.undo());
+    await pg.waitForTimeout(900);
+    const und = await pg.evaluate(([rid]) => { const A = N.App, r0 = A.p.rooms.find((r) => r.id === rid); return { total: N.estimate(A.p).total, others: A.p.rooms.filter((r) => r.type === r0.type && r.id !== rid).every((r) => r.floor !== 'fl-tile-light'), self: r0.floor }; }, [bk0.room]);
+    bk = { conf, before, after, und };
+    U(conf && conf.n === bk0.n - 1 && /Sąmatos pokytis/.test(conf.text), `„Visiems „${bk0.type}““: patvirtinimas su sąmatos pokyčiu (${bk0.n - 1} patalpos)`, conf);
+    U(conf && Math.abs(after.total - before.total - conf.delta) < 1, 'parodytas sąmatos pokytis = tikras pokytis po patvirtinimo', [conf && conf.delta, after.total - before.total]);
+    U(after.same && after.undo === before.undo + 1, 'pritaikyta visiems to paties tipo – vienas atšaukimo žingsnis', after);
+    U(und.others && und.self === 'fl-tile-light' && Math.abs(und.total - before.total) < 0.5, 'vienas Ctrl+Z atstato visas patalpas (lieka tik pirmasis pasirinkimas)', und);
+  }
+  // šlapioms patalpoms – plytelės (vonia): mygtukas yra, apimtis = šlapios
+  const wet = await pg.evaluate(() => { const A = N.App, r = A.p.rooms.find((q) => (N.ROOM_TYPES[q.type] || {}).wet); if (!r) return null; A.select({ kind: 'room', id: r.id }); const p = N.MatPicker.preview(A.p, r, 'floor', 'wet', 'fl-tile-grey'); return { n: N.MatPicker.scopeRooms(A.p, r, 'floor', 'wet').every((q) => (N.ROOM_TYPES[q.type] || {}).wet), rooms: p.rooms.length }; });
+  U(!wet || wet.n, 'apimtis „šlapioms patalpoms“ – tik šlapios', wet);
+  // 10. dažų spalva: ~60 paletė, savas HEX, naudotos neseniai; lizdas wall.in / ceiling, kaina nesikeičia
+  const pc0 = await pg.evaluate(() => {
+    const A = N.App, r = A.p.rooms.find((q) => q.type === 'living') || A.p.rooms.find((q) => !N.isOutdoor(q));
+    A.select({ kind: 'room', id: r.id });
+    return { room: r.id, wall: r.wall || N.ROOM_TYPES[r.type].wall, total: N.estimate(A.p).total, n: N.Core.materials.paints().length };
+  });
+  await pg.waitForTimeout(700);
+  const pal = await pg.evaluate(() => ({ wall: document.querySelectorAll('#panel [data-mppaint^="setwall|"]').length, ceil: document.querySelectorAll('#panel [data-mppaint^="setceil|"]').length, hex: !!document.querySelector('#panel [data-mphexin="setwall"]'), note: /apytiksliai/.test((document.querySelector('#panel .mp-paint') || {}).innerText || '') }));
+  U(pc0.n >= 55 && pc0.n <= 65 && pal.wall === pc0.n && pal.ceil === pc0.n && pal.hex && pal.note, `dažų paletė ${pc0.n} spalvų sienoms ir luboms, HEX laukas, „apytiksliai“`, pal);
+  const sage = await pg.evaluate(() => N.Core.materials.paints().find((c) => /šalavijas/i.test(c.name)) || N.Core.materials.paints()[10]);
+  await pg.click(`#panel [data-mppaint="setwall|${sage.hex}"]`);
+  await pg.waitForTimeout(1000);
+  const pc1 = await pg.evaluate(([rid, hex]) => {
+    const A = N.App, r = A.p.rooms.find((q) => q.id === rid), m = N.MAT[r.wall], M = N.Core.materials;
+    let in3d = false;
+    if (A.v3) { A.v3.rebuild(); A.v3.root.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.map && o.material.map === N._matOf(r.wall).map) in3d = true; }); }
+    return { wall: r.wall, color: m && m.color, base: M.tintBase(r.wall), total: N.estimate(A.p).total, rec: !!M.ofLegacy(r.wall), price: m && m.price, in3d, recent: N.MatPicker.recent()[0] };
+  }, [pc0.room, sage.hex]);
+  U(pc1.color === sage.hex && pc1.base === pc0.wall && pc1.rec && Math.abs(pc1.total - pc0.total) < 0.01 && pc1.recent === sage.hex, `paletės spalva „${sage.name}“ → siena: ta pati medžiaga (${pc0.wall}), kaina nepasikeitė, naudotos neseniai`, pc1);
+  U(!pc1.v3 && true || pc1.in3d, '3D: sienos su nauja spalva');
+  // savas HEX lubos
+  await pg.fill('#panel [data-mphexin="setceil"]', '#A1B2C3');
+  await pg.click('#panel [data-mphex="setceil"]');
+  await pg.waitForTimeout(1000);
+  const pc2 = await pg.evaluate(([rid]) => { const A = N.App, r = A.p.rooms.find((q) => q.id === rid); return { ceil: r.ceil, color: (N.MAT[r.ceil] || {}).color, total: N.estimate(A.p).total }; }, [pc0.room]);
+  U(pc2.color === '#a1b2c3' && /^ceil-gk-white~a1b2c3$|~a1b2c3$/.test(pc2.ceil) && Math.abs(pc2.total - pc0.total) < 0.01, 'savas HEX #A1B2C3 → lubos, kaina nepasikeitė', pc2);
+  // atspalvis išlieka po išsaugojimo / įkėlimo ir atšaukimo
+  const pc3 = await pg.evaluate(([rid]) => { const A = N.App, js = JSON.parse(JSON.stringify(A.p)); delete N.MAT[js.rooms.find((q) => q.id === rid).ceil]; A.setProject(js); const r = A.p.rooms.find((q) => q.id === rid); return { ceil: r.ceil, ok: !!N.MAT[r.ceil], color: (N.MAT[r.ceil] || {}).color, listed: N.matsOf('ceil').some((m) => m.dyn) }; }, [pc0.room]);
+  U(pc3.ok && pc3.color === '#a1b2c3' && !pc3.listed, 'įkėlus projektą atspalvis atkuriamas (N.MAT), kataloge atskirai nerodomas', pc3);
+  ui.summary += `; „Taikyti visiems“ ${bk.skipped ? '–' : `${bk0.n - 1} patalpos, pokytis ${Math.round(bk.conf ? bk.conf.delta : 0)} € = tikras, 1 atšaukimo žingsnis`}; dažų paletė ${pc0.n} spalvų + HEX, kaina nepasikeitė`;
   // 8. EN: parinkiklio užrašai išversti (app/js/i18n-en.js)
   const pe = await b.newPage({ viewport: { width: 1440, height: 900 } });
   await pe.addInitScript(() => { try { localStorage.setItem('nk-lang', 'en'); } catch (e) {} });

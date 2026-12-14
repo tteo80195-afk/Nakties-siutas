@@ -77,7 +77,7 @@
     s.textContent = '.mp .mp-i{display:block;font-size:10px;line-height:1.25;color:var(--mut)}.mp .swb{min-height:96px}' +
       '.mp-pal .col,.mp-rec .col{width:22px;height:22px}.mp-hexrow{margin-top:6px;gap:6px}.mp-hex{width:96px;font:inherit;padding:3px 6px}.mp-note{font-size:10.5px}' +
       '.mp-confirm{margin-top:6px;padding:8px;border:1px solid var(--acc);border-radius:8px}.mp-confirm p{margin:0 0 6px}.mp-bulk{margin-top:6px;flex-wrap:wrap;gap:6px}' +
-      '.mp .mp-shop{align-self:flex-start;font-size:9.5px;line-height:1;padding:2px 5px;border-radius:6px;background:var(--acc);color:#fff;font-weight:600;letter-spacing:.02em}';
+      '.mp .mp-shop{align-self:flex-start}'; // tik išdėstymas – spalva ir forma iš bendro ženkliuko N.UI.badge (.bdg-shop, ui-kit.js)
     document.head.appendChild(s);
   }
   /** Suskleidžiamas parinkiklis (kaip Modulio C „Viršutinių aukštų fasadas“): <details> numatytai uždarytas, santraukoje – dabartinis

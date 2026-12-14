@@ -120,6 +120,7 @@
     setProject(p, fresh) {
       if (this.viewOnly && N.RFI && p && p.id !== this._viewId) N.RFI.leaveView(this);
       this.p = N.normalize(p);
+      if (N.MatPicker) N.MatPicker.ensure(this.p); // E7: dažų atspalviai (<medžiaga>~rrggbb) → N.MAT
       this.loadBg();
       const lv = N.groundLevels(this.p);
       this.level = lv.length ? lv[0] : 0;
@@ -188,6 +189,7 @@
     restore(s) {
       const sim = this.p.sim, rfi = this.p.rfi;
       this.p = N.normalize(Object.assign(s, { sim, rfi, id: this.p.id }));
+      if (N.MatPicker) N.MatPicker.ensure(this.p); // E7: atspalviai po atšaukimo
       this.sel = null;
       // SCN-10: atšaukus aukšto pridėjimą (ar pakartojus jo trynimą) rodomas aukštas gali išnykti – pereinama į artimiausią esamą
       if (!this.p.levels.some((l) => l.idx === this.level)) {

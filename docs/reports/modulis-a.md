@@ -90,6 +90,14 @@ Kainų pokalbio dokumente („Kainų pokalbiui – nurodymai“, naujausia versi
 
 ![Darbo trikampis plane](modulis-a-trikampis.png)
 
+## Papildymas 4: sukama 3D peržiūra ir PAX vidaus organizatorius
+
+- Konfigūratoriaus peržiūra sukama pele (tempti – sukti, ratukas – artinti): `N.itemViewer` (parts3d/d-furn.js) – vienas bendras WebGL kontekstas visam skydeliui; perpiešus skydelį ankstesnio daikto geometrija atlaisvinama, uždarius (nėra peržiūros lango) – `renderer.dispose()` ir konteksto atlaisvinimas; piešiama tik pasikeitus vaizdui. Testas: 12 perpiešimų – geometrijų skaičius stabilus (29–34), uždarius – kontekstas neaktyvus.
+- PAX vidaus organizatorius kiekvienai sekcijai (karkasui): skersinis + lentyna, du skersiniai, lentynos, stalčiai + skersinis, ištraukiami krepšiai, mišrus; kaina šalia kiekvieno varianto. Kainos: krepšiai 50 / 75 cm – lapas (PS-04.3), 100 cm – prielaida pagal 50 cm, skersinis ir lentyna – prielaidos, stalčiai – „Trūksta kainos“ (lape nėra). 3D – naujas modelis `paxSystem` (karkasai, vidus pagal sekcijas, durys; peržiūroje durys nerodomos, kad matytųsi vidus).
+- `tests/modulis-a.js` 30/30, `viena-kaina` 5/5, `golden.js --check` 29/29.
+
+![PAX vidus](modulis-a-pax-vidus.png)
+
 ### Likęs atotrūkis (silpniausi kriterijai)
 
 - **Interjero katalogas (3)**: šeimos – METOD, PAX, ENHET, VENTO, gamyba pagal užsakymą; sofos / stalai / kėdės – katalogo prekės (S5), be parametrinio konfigūratoriaus (KIVIK forma × audinys galėtų skaityti tas pačias KAT eilutes); nėra produktų nuotraukų ir tikrų 3D modelių (parametriniai „kitchen“, „wardrobe“).
