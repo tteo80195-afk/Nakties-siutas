@@ -112,8 +112,12 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     const gar = p.rooms.find((r) => r.type === 'garage');
     N.levelGeom(p, gar.level).openings.forEach((x) => { if (x.o.kind === 'door' && x.wall && !x.wall.ext && (x.wall.rooms || []).includes(gar.id)) x.o.type = plain; });
     o.gar = st(p, 'garage'); o.plain = plain;
+    // sklypo reglamentas įvestas: reglamento taisyklės taikomos, „atitinka“ – su įrodymu
+    p = tp('cabin-40'); p.site.reg = { hRidge: 12, hEave: 9, floors: 3, dist: 1, line: 0.5, pitchMin: 0, pitchMax: 60, green: 1 };
+    p._rev++; o.reg = N.Norms.checklist(p).filter((c) => c.codes.some((k) => /^reg-/.test(k))).map((c) => c.codes[0] + ':' + c.state + ':' + c.basis);
     return o;
   });
+  chk(T.reg.length === 7 && T.reg.every((x) => /:(neatitinka:|atitinka:.+: [1-9])/.test(x)), 'įvedus sklypo reglamentą – 7 reglamento taisyklės patikrintos (atitinka su įrodymu arba neatitinka)', T.reg.join(' | '));
   chk(T.light0 === 'neatitinka', 'šviesa su 0 langų – „neatitinka“', T.light0);
   chk(T.sunNo.state === 'nepatikrinta' && /šiaurės/.test(T.sunNo.reason) && T.sunYes !== 'nepatikrinta', 'insoliacija: nenurodyta šiaurė – „nepatikrinta“, nurodžius – patikrinta (' + T.sunYes + ')', T.sunNo.reason);
   chk(T.luxNo === 'nepatikrinta' && ['atitinka', 'neatitinka'].includes(T.luxYes.state) && (T.luxYes.state !== 'atitinka' || /: [1-9]/.test(T.luxYes.basis)) && T.mepYes !== 'nepatikrinta', `apšvieta: be inžinerinių planų – „nepatikrinta“, sugeneravus – „${T.luxYes.state}“ (${T.luxYes.basis}); kolizijos – ${T.mepYes}`);

@@ -1372,6 +1372,8 @@
       if (U.heat && !N.HEATING[U.heat]) bad.push('šildymo būdas ' + U.heat);
       return bad.length ? { miss: 'nežinoma medžiaga ar sistema (U ir energija skaičiuota pagal numatytąją): ' + bad.join(', ') } : E(1, 'energijos balansas');
     },
+    'reg-height': () => E(1, 'reglamento aukščio riba'), 'reg-floors': () => E(1, 'reglamento aukštų riba'), 'reg-dist': () => E(1, 'reglamento atstumas iki ribų'),
+    'reg-line': () => E(1, 'statybos linija'), 'reg-pitch': () => E(1, 'reglamento nuolydžio ribos'), 'reg-green': () => E(1, 'reglamento želdynų dalis'),
     boiler: () => E(1, 'katilinė'),
     chimney: () => ({ miss: 'dūmtraukio vieta, aukštis virš kraigo ir kuro sandėlis modelyje nebraižomi – tikrina projektuotojas' }),
     'str-lintel': (p, x, items, list) => {
@@ -1394,7 +1396,7 @@
     if (items.length && codes.some((k) => ADVICE_FAILS.includes(k))) return { state: 'neatitinka' };
     if (!items.length && !applies(p)) return { state: 'netaikoma' };
     const ev = EV[codes[0]];
-    let r = { n: 1, what: '' };
+    let r = { n: 1, what: 'taisyklė' };
     if (ev) { try { r = ev(p, x, items, list) || r; } catch (e) { r = { miss: 'patikra nepavyko (' + (e && e.message ? e.message : 'klaida') + ')' }; } }
     if (r.miss != null) return { state: 'nepatikrinta', reason: MISS + r.miss };
     if (r.na != null) return { state: 'netaikoma', reason: r.na };

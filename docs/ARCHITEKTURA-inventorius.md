@@ -443,3 +443,8 @@ Testas: `tests/s5-poliai-laikancios.js` (įtrauktas į `tests/check.sh`).
 - **Su rūsiu polių nėra.** `N.Core.piles(p).basement = true`, sąrašas tuščias: polių nėra nei sąmatoje, nei pamatų plane, nei 3D.
 - **core/facade.js.** Kai MC zonos atsiras, `facade` dalis turi imti kiekius iš `N.Core.facade` (integracijos vieta pažymėta).
 - **Testas** `tests/v2-takeoff.js`, 29 šablonai: Σ įkainotų takeoff eilučių = atitinkamos sąmatos eilutės, sąmatos suma = takeoff + kitos eilutės. Konstrukcinių etapų eilutės ateina tik iš takeoff, pagrindimai (GRK-13) sutampa.
+- **E4 tęsinys (S5).** `N.Core.takeoff` turi visas ne S2/S4 dalis, sąmatos tvarka: `prep`, `found`, `shell`, `stairs`, `roof`, `terrain`, `roofWindows`, `facade`, `interior`, `mep`.
+  - **Inžinerija:** `mep` kviečia `N.Eng.quantities`, formulė nepakeista. Elektros taškų skaičius vidurkių atvejui skaičiuoja `elecCounts` – tos pačios taisyklės kaip S2 baldų cikle; tame cikle likę skaitikliai nebenaudojami, S2 juos išvalys.
+  - **Fasadas:** `facade` per MC kabliuką ima `N.Core.facade.takeoff(p, X)` (core/facade.js), o `roof` gale prideda `N.Core.facade.roofLines(p)`.
+  - **estimate.js:** ~230 eil., tik kainos ir core modulių sujungimas.
+  - **Testas:** `tests/v2-takeoff.js` praneša, iš kur ateina sąmatos suma. 29 šablonų suma: N.Core.takeoff 75,8 %, angos 6,3 %, baldai 7,4 %, aplinka 6,0 %, priedai 4,5 %, ne core – 0,00 %.

@@ -1,0 +1,108 @@
+{
+ "id": "PAL-loft",
+ "kind": "style",
+ "style": "loft",
+ "name": "Loftas",
+ "note": "Mikrocementas, raudona plyta, juodas metalas, nerūdijantis plienas ir konjako spalvos oda.",
+ "generated": true,
+ "source": "app/js/styles.js N.STYLES.loft",
+ "exterior": {
+  "facade.main": {
+   "mat": "MAT-CLINKER-RED"
+  },
+  "facade.accent": {
+   "mat": "MAT-N-FAC-METAL-ANTH"
+  },
+  "plinth": {
+   "mat": "MAT-PLINTH-GRAPHITE",
+   "color": "#2f3338"
+  },
+  "roof.cover": {
+   "mat": "MAT-N-ROOF-PROFILE-BLACK"
+  },
+  "roof.cover.flat": {
+   "mat": "MAT-N-ROOF-BITUMEN"
+  },
+  "frame.out": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#111214"
+  },
+  "paving": {
+   "mat": "MAT-PAV-BLOCK"
+  },
+  "fence": {
+   "mat": "MAT-FENCE-PAINT",
+   "color": "#111214"
+  }
+ },
+ "interior": {
+  "floor.day": {
+   "mat": "MAT-N-KAT-GRD-050"
+  },
+  "floor.night": {
+   "mat": "MAT-N-FL-OAK-NATURAL"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-KAT-GRD-041"
+  },
+  "floor.hall": {
+   "mat": "MAT-N-KAT-GRD-040"
+  },
+  "floor.tech": {
+   "mat": "MAT-FLR-EPOXY"
+  },
+  "wall.in": {
+   "mat": "MAT-N-PAINT-RUKAS"
+  },
+  "wall.in.bed": {
+   "mat": "MAT-N-PAINT-BETONAS"
+  },
+  "wall.in.kids": {
+   "mat": "MAT-N-PAINT-LIETUS"
+  },
+  "wall.in.office": {
+   "mat": "MAT-N-PAINT-NAKTIS"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-KAT-SNA-034"
+  },
+  "ceiling": {
+   "mat": "MAT-N-CEIL-CONCRETE"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-TILE-CONCRETE-LOOK"
+  },
+  "front": {
+   "mat": "MAT-FIN-LAMINATE",
+   "color": "#2f3338"
+  },
+  "top": {
+   "mat": "MAT-N-WT-STEEL"
+  },
+  "fabric": {
+   "mat": "MAT-FABRIC-WOVEN",
+   "color": "#7a5a44"
+  },
+  "carcass": {
+   "mat": "MAT-FIN-OAK-VENEER",
+   "color": "#6e4a32"
+  },
+  "frame.in": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#111214"
+  }
+ },
+ "products": {
+  "intDoor": "int-glass",
+  "door": "#111214",
+  "extDoor": "ext-anthracite",
+  "extDoorColor": "#111214"
+ },
+ "swatch": [
+  "#b8b5ae",
+  "#9a4c34",
+  "#2f3338",
+  "#7a5a44",
+  "#e4e6e3"
+ ]
+}

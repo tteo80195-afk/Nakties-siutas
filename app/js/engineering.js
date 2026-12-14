@@ -794,7 +794,23 @@
         its.filter((i) => i.cat === 'fridge').forEach((it) => sock(itemBack(it).p, { n: 1, grp: 'kitchen' }));
         /* virtuvės planuotojo moduliai (kitchen.js, km-*): galios išvadai prie prietaisų, rozetės virš stalviršio */
         const kms = its.filter((i) => kmOf(i));
-        if (kms.length) {
+        if (kms.length && N.Core && N.Core.Points) {
+          // Modulis A: taškai iš produktų (N.Core.Points.room – D.points): prietaisų išvadai ir rozetės, stalviršio rozetės (2 lizdai kas 120 cm,
+          // ≥ 60 cm nuo plautuvės krašto arba IP44), salos grindų rozetė. Ištrynus modulį – jo taškų nebėra.
+          N.Core.Points.room(p, r, kms).forEach((q) => {
+            if (q.t === 'ded') {
+              if (q.key === 'hob') hob = true;
+              if (q.isl) atNearest(R, [q.x, q.y], { t: 'ded', key: q.key, z: q.z }, -1e9);
+              else ded(R, [q.x, q.y], q.key, { z: q.z });
+            } else if (q.t === 'socket') {
+              const o = { n: q.n, z: q.z, grp: 'kitchen' };
+              if (q.lab) o.lab = q.lab;
+              if (q.ip) o.ip = true;
+              if (q.floor) S.push(add(Object.assign({ t: 'socket', level: li, x: r1(q.x), y: r1(q.y), ang: 0, room: r.id, floor: true }, o)));
+              else sock([q.x, q.y], o, q.maxD);
+            }
+          });
+        } else if (kms.length) {
           const isl = (it) => it.kr === 'i';
           const at = (it, f = 0) => { const b = itemBack(it); return add2(b.p, mulv(b.dir, f * b.dm.w)); };
           const kded = (it, key, o, f) => (isl(it) ? atNearest(R, [it.x, it.y], Object.assign({ t: 'ded', key, z: 30 }, o), -1e9) : ded(R, at(it, f), key, o));
@@ -1212,7 +1228,10 @@
       const kb = R.its.filter((i) => i.cat === 'kit-base' || i.cat === 'kit-base-low').sort((a, b) => (a.fx === 'hob' || a.fx === 'none') - (b.fx === 'hob' || b.fx === 'none') || N.itemDims(b).w - N.itemDims(a).w)[0]; // plautuvė – ant „sink“ dalies (fx)
       const isl = R.its.find((i) => i.cat === 'kit-island');
       const kmS = R.its.filter((i) => kmOf(i) === 'sink'), kmD = R.its.filter((i) => kmOf(i) === 'dish');
-      if (kmS.length || kmD.length) {
+      if ((kmS.length || kmD.length) && N.Core && N.Core.Points) {
+        // Modulis A: vandens taškai iš produktų (plautuvė – šaltas, karštas vanduo, nuotekos DN50; indaplovė – šaltas vanduo, nuotekos)
+        N.Core.Points.fixtures(N.Core.Points.room(C.p, R.r, kmS.concat(kmD))).forEach((f) => F(R, f.fix, [f.x, f.y]));
+      } else if (kmS.length || kmD.length) {
         // virtuvės planuotojo moduliai: plautuvė ir indaplovė – prie modulio galinės sienelės (sala – modulio centre)
         const kpt = (it) => (it.kr === 'i' ? [it.x, it.y] : add2(itemBack(it).p, mulv(G.rot([0, 1], ((it.rot || 0) * Math.PI) / 180), 6)));
         kmS.forEach((it) => F(R, 'ksink', kpt(it)));

@@ -4,6 +4,8 @@
       kiekviena takeoff eilutė sąmatoje yra (etapas, kodas, kiekis, pavadinimas, suma), ir sąmatos suma = takeoff dalis + likusios eilutės;
    2) sąmatos konstrukcinių etapų (pamatai, sienos ir perdangos, stogas, fasadas) eilutės – tik iš takeoff (išskyrus stogo langus ir angų eilutes, pvz. išorinės palangės LAN-08);
    3) kiekviena takeoff eilutė su pagrindimu (basis.f) – tas pats tekstas sąmatos eilutėje (GRK-13).
+   4) sąmatos sumos kilmė: N.Core.takeoff + angos (core/openings.js) + baldai (core/takeoff-items.js) + aplinka (core/site.js) + priedai
+      (core/price-summary.js) – siekis 100 % (ne core eilučių dalis < 0,01 %);
    + namas su rūsiu ir PAM-03: polių nėra (sąmatoje, N.Core.piles, pamatų plane).
    Paleidimas: node tests/v2-takeoff.js   (serveris listen(0)) */
 const { chromium } = require('playwright');
@@ -55,7 +57,22 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
       const rest = e.lines.reduce((s, l, i) => s + (used.has(i) ? 0 : l.t), 0);
       const fromOpening = (l) => !!(l.b && l.b.el && l.b.el.length === 1 && l.b.el[0].k === 'opening'); // angų eilutės (core/openings.js), pvz. LAN-08 – etape „facade“
       const foreign = e.lines.filter((l, i) => !used.has(i) && STRUCT.has(l.stage) && !ROOFWIN.has(l.id) && !fromOpening(l)).map((l) => l.stage + ':' + l.id);
-      out.push({ id: t.id, n: T.length, tkSum, estSum, total: e.total, sub: e.base ? e.base.total : null, rest, sumAll: tkSum + rest, miss: miss.slice(0, 3), nMiss: miss.length, diff: diff.slice(0, 3), foreign: foreign.slice(0, 5), basisBad: basisBad.slice(0, 3), withBasis: T.filter((l) => l.basis).length });
+      // core modulių dalis sąmatos sumoje: likusios eilutės sutapdinamos su core/openings.js, core/takeoff-items.js, core/site.js ir priedais (core/price-summary.js)
+      const k6 = (st, id, q) => [st, id, (+q).toFixed(6)].join('|');
+      const cand = { openings: [], items: [], site: [] };
+      const TX = N.Core.takeoff.ctx(p);
+      TX.allLevels.forEach((li) => TX.geo[li].openings.forEach(({ o }) => N.Core.openingLines(o).forEach((x) => cand.openings.push(k6(x.stage, x.id, x.qty)))));
+      if (N.Core.itemLines) p.items.forEach((it) => N.Core.itemLines(p, it).forEach((x) => cand.items.push(k6(x.stage, x.id, x.qty))));
+      if (N.Core.site && N.Core.site.derive) N.Core.site.derive(p, { foot0: TX.foot0, built: TX.totalGross > 0 }).lines.forEach((x) => cand.site.push(k6('landscape', x.code, x.qty)));
+      const share = { takeoff: tkSum, openings: 0, items: 0, site: 0, extras: 0, other: 0 }, other = [];
+      e.lines.forEach((l, i) => {
+        if (used.has(i)) return;
+        if (l.stage === 'extras') { share.extras += l.t; return; }
+        const k = k6(l.stage, l.id, l.qty);
+        const src = ['openings', 'items', 'site'].find((s) => { const j = cand[s].indexOf(k); if (j >= 0) { cand[s].splice(j, 1); return true; } return false; });
+        if (src) share[src] += l.t; else { share.other += l.t; other.push(l.stage + ':' + l.id); }
+      });
+      out.push({ id: t.id, share, other: other.slice(0, 6), n: T.length, tkSum, estSum, total: e.total, sub: e.base ? e.base.total : null, rest, sumAll: tkSum + rest, miss: miss.slice(0, 3), nMiss: miss.length, diff: diff.slice(0, 3), foreign: foreign.slice(0, 5), basisBad: basisBad.slice(0, 3), withBasis: T.filter((l) => l.basis).length });
     });
     return out;
   });
@@ -63,6 +80,13 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
   chk(okT.length === res.length && res.length >= 29, `Σ įkainotų takeoff eilučių = sąmatos eilutės ${okT.length}/${res.length} šablonų (pvz. ${res[0].id}: ${res[0].n} eil., ${res[0].tkSum.toFixed(2)} € = ${res[0].estSum.toFixed(2)} €; sąmata ${res[0].total.toFixed(2)} € = takeoff + kitos ${res[0].rest.toFixed(2)} €)`, res.filter((r) => !okT.includes(r)).slice(0, 3));
   const noForeign = res.filter((r) => !r.foreign.length);
   chk(noForeign.length === res.length, `konstrukcinių etapų sąmatos eilutės – tik iš N.Core.takeoff (be stogo langų ir angų eilučių core/openings.js): ${noForeign.length}/${res.length}`, res.filter((r) => r.foreign.length).slice(0, 3));
+  // core modulių dalis: N.Core.takeoff + angos (core/openings.js), baldai (core/takeoff-items.js), aplinka (core/site.js), priedai (core/price-summary.js)
+  const tot = res.reduce((a, r) => a + r.total, 0), S = {};
+  ['takeoff', 'openings', 'items', 'site', 'extras', 'other'].forEach((k) => (S[k] = res.reduce((a, r) => a + r.share[k], 0)));
+  const pc = (v) => ((v / tot) * 100).toFixed(2).replace('.', ',') + ' %';
+  console.log(`    sąmatos sumos kilmė (29 šablonai): N.Core.takeoff ${pc(S.takeoff)}, angos ${pc(S.openings)}, baldai ${pc(S.items)}, aplinka ${pc(S.site)}, priedai ${pc(S.extras)}, ne core ${pc(S.other)}`);
+  const minCore = Math.min(...res.map((r) => 1 - r.share.other / r.total));
+  chk(S.other / tot < 1e-4 && minCore > 0.999, `iš core modulių – ${pc(tot - S.other)} sąmatos sumos (mažiausiai viename šablone ${(minCore * 100).toFixed(2).replace('.', ',')} %)`, res.filter((r) => r.other.length).map((r) => [r.id, r.share.other, r.other]).slice(0, 4));
   const bOK = res.filter((r) => !r.basisBad.length);
   chk(bOK.length === res.length && res.every((r) => r.withBasis > 5), `pagrindimas (GRK-13) takeoff eilutėse = sąmatos eilutėse: ${bOK.length}/${res.length} (pvz. ${res[0].withBasis} eil. su pagrindimu)`, res.filter((r) => r.basisBad.length).slice(0, 3));
 

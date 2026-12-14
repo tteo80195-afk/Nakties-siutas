@@ -78,7 +78,24 @@
         "maxSpanCm": 500,
         "src": "TODO-patikrinti: LST EN 1995-1-1, tipinės sijų tarpatramių lentelės"
       }
-    ]
+    ],
+    "qty": {
+      "PER-01": {
+        "solid": 0.55,
+        "rebarKgM2": 2.5,
+        "src": "TODO-patikrinti: kanalinių plokščių betono dalis ~55 % storio (tuštymės ~45 %, LST EN 1168), armatūra – siūlių ir žiedinės sijos ~2,5 kg/m² (įtemptieji lynai – plokščių kainoje)"
+      },
+      "PER-02": {
+        "timberM3M2": 0.025,
+        "src": "TODO-patikrinti: C24 sijos 50×200 kas 40 cm – 0,025 m³/m²"
+      },
+      "roof": {
+        "solid": 1,
+        "rebarKgM3": 90,
+        "src": "TODO-patikrinti: monolitinė plokščio stogo plokštė, armatūra ~90 kg/m³ (tipinė vienbučio namo plokštė)"
+      }
+    },
+    "note": "Perdangų kiekiai (V2-E5, N.Core.Structure.derive): plotas iki sienų ašių (core/areas.js); tarpaukštinė, viršutinio aukšto lubų (po šlaitiniu stogu be pastogės), plokščio stogo plokštė ir žemesnio aukšto dalis be aukštesnio aukšto. Kaina – PER-01 / PER-02 už m² per PriceBook."
   },
   "wallOffset": {
     "maxCm": 10,

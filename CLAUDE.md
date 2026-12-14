@@ -25,4 +25,10 @@ Kiekvienam pridėtam failui (biblioteka, tekstūra, HDRI, modelis) `docs/licenci
 ## Testai
 - Visa patikra: `npm ci && npx playwright install chromium && npm test` (tests/check.sh). Konteineryje Chromium jau įdiegtas – `npm test` pakanka.
 - Auksiniai vaizdai: `node tests/golden.js --check`. Tyčiniai sąmatos, kiekių ar plotų pokyčiai įrašomi `docs/golden-changes.md`, tada `node tests/golden.js --write`. check.sh krenta, jei `tests/golden/` pakeisti be įrašo.
+- Branduolys be naršyklės: `npm run test:core` (tests/core.node.js, vm, ≤ 10 s; projektai – `tests/golden/projects/<šablonas>.json`, eksportas `node tests/v2-derive.js --export`).
 - Commit'ų prefiksai: `V2-E<n>:` (etapas), tarpiniams – `V2-E<n> WIP:`.
+
+## Architektūra (V2)
+- **Naujas UI skaito D:** `const D = N.Core.derive(p)` (app/js/core/derive.js). Naujas UI kodas plotų, kiekių, kainų ir normų pats nebeskaičiuoja – rodo `D.areas`, `D.rooms`, `D.walls`, `D.slabs`, `D.takeoff`, `D.cost`, `D.price`, `D.norms`, `D.energy`, `D.site`, `D.facade`.
+- derive.js tik sujungia core/* ir senųjų modulių rezultatus (be savo skaičiavimų); dalys tingios, talpykla pagal `_rev`, `N.PRICES_REV`, priedų nustatymus ir kalbą. Pakeitus duomenis be `_rev` – `D.refresh(dalis)` arba `N.Core.derive.invalidate(p)`.
+- Plotai – tik `core/areas.js` (`N.Core.areas`): `axis` rodomas tik kaip „plotas pagal sienų ašis“, `build` – „statybinis plotas“, `bendr` – STR „bendrasis plotas“.

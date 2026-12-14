@@ -1,0 +1,64 @@
+{
+ "id": "PACK-industrinis",
+ "kind": "pack",
+ "pack": "industrinis",
+ "name": "Industrinis",
+ "note": "Betonas, plyta, juodas metalas, oda ir tamsus riešutas.",
+ "generated": true,
+ "source": "data/styles/industrinis.json",
+ "interior": {
+  "wall.in": {
+   "mat": "MAT-N-KAT-SNA-003"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-KAT-SNA-034",
+   "qty": 10
+  },
+  "wall.accent.bed": null,
+  "floor.day": {
+   "mat": "MAT-N-KAT-GRD-041"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-KAT-GRD-040"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-KAT-SNA-020"
+  },
+  "top": {
+   "mat": "MAT-N-KAT-VIR-032"
+  },
+  "splash": {
+   "mat": "MAT-N-KAT-SNA-025"
+  },
+  "front": {
+   "product": "KAT-VIR-070"
+  }
+ },
+ "furniture": "data/styles/industrinis.json",
+ "swatch": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-003"
+  },
+  {
+   "role": "Betonas",
+   "id": "KAT-GRD-041"
+  },
+  {
+   "role": "Plyta",
+   "id": "KAT-SNA-034"
+  },
+  {
+   "role": "Oda",
+   "id": "KAT-SVE-055"
+  },
+  {
+   "role": "Metalas",
+   "id": "KAT-DEK-006"
+  },
+  {
+   "role": "Riešutas",
+   "id": "KAT-VAL-008"
+  }
+ ]
+}

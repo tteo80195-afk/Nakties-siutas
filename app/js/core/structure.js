@@ -369,6 +369,76 @@
     const b = f.bay, base = { list: strCheck(light(p)), total: 0, noCost: true }; // generatoriui kainos pokyčio nereikia
     return propBear(p, b, base) || propBeam(p, b, base, false) || propBeam(p, b, base, true);
   }
+  /** V2-E5: „Laikanti siena be atramos apačioje“ (GRK-14 str-offset) – pasiūlymas generatoriui:
+   *  i) žemesnio aukšto pertvaros toje pačioje linijoje (≤ 10 cm) – laikančios (su tąsa žemyn); ii) kitaip – sija po siena tarp
+   *  žemesnio aukšto laikančių sienų (perduodančioji sija – vienu profiliu didesnė, nei perdangos lentelė duotų tam tarpatramiui);
+   *  iii) jei tokios sijos nėra – sija su kolonomis. Priimama, jei šių radinių sumažėja ir kitų konstrukcijų radinių nepadaugėja. */
+  function offsetFix(p, f) {
+    const wall = f.els && f.els[0], seg = f.els && f.els[1], li = f.level, below = li - 1;
+    if (!wall || !seg) return null;
+    const L = G.dist(wall.a, wall.b) || 1, u = [(wall.b[0] - wall.a[0]) / L, (wall.b[1] - wall.a[1]) / L];
+    const lv = lvls(p), WO = (RU().wallOffset || {}).maxCm || 10;
+    const codes = (P) => { const m = {}; strCheck(P).forEach((x) => { if (x.str) m[x.code] = (m[x.code] || 0) + 1; }); return m; };
+    const c0 = codes(light(p));
+    const accept = (ops) => {
+      const c = light(p); applyOps(c, ops);
+      const c1 = codes(c);
+      return (c1['str-offset'] || 0) < (c0['str-offset'] || 0) && Object.keys(c1).every((k) => k === 'str-offset' || c1[k] <= (c0[k] || 0)) ? ops : null;
+    };
+    const s0 = (v) => ((v[0] - wall.a[0]) * u[0] + (v[1] - wall.a[1]) * u[1]);
+    const segLo = Math.min(s0(seg.a), s0(seg.b)), segHi = Math.max(s0(seg.a), s0(seg.b));
+    // i) pertvaros po siena
+    const parts = N.levelGeom(p, below).walls.filter((v) => !v.ext && v.kind !== 'fence' && !N.isBearingWall(v) && Math.abs(unit(v.a, v.b)[0] * u[1] - unit(v.a, v.b)[1] * u[0]) < 0.05
+      && G.lineDist(wall.a, wall.b, v.a) <= WO + 0.5 && G.lineDist(wall.a, wall.b, v.b) <= WO + 0.5 && Math.min(segHi, Math.max(s0(v.a), s0(v.b))) - Math.max(segLo, Math.min(s0(v.a), s0(v.b))) > 30);
+    if (parts.length) {
+      const bear = [];
+      parts.forEach((v) => {
+        bear.push({ level: below, keys: keysOf(v) });
+        lv.filter((l) => l < below).forEach((l) => N.levelGeom(p, l).walls.forEach((x) => { if (!x.ext && x.kind !== 'fence' && !N.isBearingWall(x) && onLine({ a: v.a, b: v.b }, x)) bear.push({ level: l, keys: keysOf(x) }); }));
+      });
+      const ok = accept({ bear });
+      if (ok) return { k: 'bear', ops: ok };
+    }
+    // ii) sija po siena (tik ašinėms sienoms)
+    const ax = Math.abs(u[0]) > 0.999 ? 0 : Math.abs(u[1]) > 0.999 ? 1 : -1;
+    if (ax < 0) return null;
+    // nesuremtą atkarpą dengia viena ar kelios sijos – nuo vienos laikančios sienos iki kitos
+    const W = N.bearingWalls(p, below).map((w) => ({ a: w.a, b: w.b, half: (w.t || 20) / 2 }));
+    const R = (q) => [Math.round(q[0]), Math.round(q[1])];
+    const at = (s) => [wall.a[0] + u[0] * s, wall.a[1] + u[1] * s];
+    const pieces = [];
+    for (let pos = segLo + 5, k = 0; pos < segHi - 5 && k < 6; k++) {
+      const r = ray(W, at(pos), ax);
+      if (!isFinite(r.span) || r.span < 30) return null;
+      pieces.push(r);
+      pos = Math.max(s0(r.A), s0(r.B)) + r.hi.half + 5;
+    }
+    if (!pieces.length) return null;
+    const make = (withCols) => {
+      const sup = [];
+      for (const r of pieces) {
+        const A = R(r.A), B = R(r.B);
+        if (!withCols) {
+          const sec = pickSec('steel', r.span * 1.15);
+          if (!sec) return null;
+          sup.push({ id: nid('s'), kind: 'beam', level: below, a: A, b: B, mat: sec.mat, product: sec.id, slab: 'wall', clear: Math.round(r.span) });
+          continue;
+        }
+        const ref = pickSec('steel', 450) || BEAMS()[0], n = Math.max(1, Math.ceil(r.span / ref.maxSpanCm) - 1), sec = pickSec('steel', ((r.span - n * 10) / (n + 1)) * 1.15);
+        if (!sec) return null;
+        const id = nid('s'), Lb = G.dist(A, B), ub = unit(A, B), off = (Lb - r.span) / 2;
+        sup.push({ id, kind: 'beam', level: below, a: A, b: B, mat: sec.mat, product: sec.id, slab: 'wall', clear: Math.round(r.span), cols: n });
+        for (let k = 1; k <= n; k++) {
+          const s = off + (r.span * k) / (n + 1), xy = [Math.round(A[0] + ub[0] * s), Math.round(A[1] + ub[1] * s)];
+          sup.push({ id: nid('k'), kind: 'column', level: below, x: xy[0], y: xy[1], product: 'SHS100', beam: id });
+          lv.filter((l) => l < below).forEach((l) => { if (N.levelPolys(p, l).some((pp) => G.inPoly(xy, pp)) && !N.bearingWalls(p, l).some((w) => G.proj(w.a, w.b, xy).d <= (w.t || 20) / 2 + 5)) sup.push({ id: nid('k'), kind: 'column', level: l, x: xy[0], y: xy[1], product: 'SHS100', under: id }); });
+        }
+      }
+      return sup;
+    };
+    for (const wc of [false, true]) { const sup = make(wc); const ok = sup && accept({ supports: sup }); if (ok) return { k: wc ? 'col' : 'beam', ops: ok }; }
+    return null;
+  }
   /** Generatoriui: kol yra laukų virš ribos – taikomas pirmas tinkamas pasiūlymas (a → b → c). Grąžina pritaikytų sąrašą. */
   function autoSupport(p, max = 8) {
     const done = [];
@@ -387,8 +457,87 @@
       }
       if (!ok) break;
     }
+    // V2-E5: viršutinio aukšto laikančios sienos be atramos apačioje (str-offset)
+    for (let i = 0; i < max; i++) {
+      p._rev = (p._rev || 0) + 1;
+      const F = (N.Struct ? N.Struct.check(light(p)) : []).filter((f) => f.code === 'str-offset');
+      let ok = false;
+      for (const f of F) {
+        const pr = offsetFix(p, f);
+        if (!pr) continue;
+        applyOps(p, pr.ops);
+        done.push(pr.k);
+        ok = true;
+        break;
+      }
+      if (!ok) break;
+    }
     p._rev = (p._rev || 0) + 1;
     return done;
+  }
+
+  /* ---------- Perdangos kaip objektai (ARCHITEKTURA-v2 „Perdanga“): D.slabs ---------- */
+  /** Visos perdangos su kiekiais ir tarpatramio būsena:
+   *  [{ id, kind: 'mid'|'top'|'roof'|'part', li (aukštas, virš kurio), code (PER-01|PER-02), area m² (iki sienų ašių, core/areas.js),
+   *     tMm (konstrukcinis storis), concrete m³, rebarKg, timberM3, maxSpan cm, limit cm, ok, bays }].
+   *  mid – tarpaukštinė (plotas – aukštesnio aukšto, kaip iki šiol sąmatoje; „virš rūsio“ – rūsio plotas);
+   *  top – viršutinio aukšto lubų perdanga po šlaitiniu stogu (be pastogės); roof – plokščio stogo g/b plokštė (visada PER-01);
+   *  part – žemesnio aukšto dalis, virš kurios nėra aukštesnio aukšto (atvira dalis, priestatas). Pastogės lubos (sąvaržos) – stogo kainoje.
+   *  Kiekių koeficientai – lentelė slab.qty (lt-konstrukcijos.json, TODO-patikrinti). */
+  const QF = () => ((RU().slab || {}).qty || {});
+  function slabsD(p) {
+    const lv = lvls(p), att = N.Attic && N.Attic.info ? N.Attic.info(p) : null;
+    const rt = (N.ROOF_TYPES || {})[(p.roof || {}).type] || {};
+    const type = (p.exterior && p.exterior.slabType) || 'PER-01', fin = (RU().slab || {}).finishMm || 80;
+    const A = (i) => (N.Core.areas && N.Core.areas.levelArea ? N.Core.areas.levelArea(p, i).axis : N.levelPolys(p, i).reduce((s, q) => s + G.absArea(q), 0) / 1e4);
+    const ground = lv.filter((i) => i >= 0);
+    const out = [];
+    const push = (kind, li, code, area) => {
+      if (!(area > 0.05)) return;
+      const L = N.getLevel(p, kind === 'mid' ? li + 1 : li) || N.getLevel(p, li) || { slab: 30 };
+      const Lb = N.getLevel(p, li) || L;
+      const tMm = Math.max(0, (Lb.slab || 30) * 10 - fin), q = QF()[kind === 'roof' ? 'roof' : code] || {};
+      const concrete = code === 'PER-01' ? area * (tMm / 1000) * (q.solid != null ? q.solid : 1) : 0;
+      out.push({ id: 'slab:' + kind + ':' + li, kind, li, code, area, tMm, concrete, rebarKg: code === 'PER-01' ? (q.rebarKgM2 ? area * q.rebarKgM2 : concrete * (q.rebarKgM3 || 0)) : 0, timberM3: code === 'PER-02' ? area * (q.timberM3M2 || 0) : 0 });
+    };
+    ground.forEach((i) => { if (i > 0) push('mid', i - 1, type, A(i)); });
+    if (ground.length && lv.includes(-1)) push('mid', -1, type, A(-1));
+    lv.filter((li) => li >= 0 && !(att && att.li === li)).forEach((li) => {
+      if (lv.includes(li + 1)) push('part', li, rt.flat ? 'PER-01' : type, A(li) - A(li + 1) > 1 ? A(li) - A(li + 1) : 0);
+      else push(rt.flat ? 'roof' : 'top', li, rt.flat ? 'PER-01' : type, A(li));
+    });
+    // tarpatramio būsena: laukai virš ribos (bays) tai pačiai perdangai (aukštas li; tarpaukštinė, lubų ar plokščio stogo)
+    const SL = slabs(p);
+    out.forEach((d) => {
+      const sl = SL.find((x) => x.li === d.li && (d.kind === 'part' ? x.kind === 'mid' : x.kind === d.kind));
+      if (!sl) { d.ok = true; d.bays = 0; return; }
+      const R = slabBays(p, sl);
+      Object.assign(d, { limit: sl.row.maxSpanCm, maxSpan: Math.round(R.max), bays: R.bays.length, ok: !R.bays.length, row: sl.row.name });
+    });
+    return out;
+  }
+  const dmemo = new WeakMap();
+  /** D.slabs (talpykla pagal projektą ir _rev). */
+  function derive(p) {
+    const m = dmemo.get(p);
+    if (m && m.rev === (p._rev || 0)) return m.v;
+    const v = { slabs: slabsD(p), supports: (p.supports || []).slice() };
+    dmemo.set(p, { rev: p._rev || 0, v });
+    return v;
+  }
+  /** Perdangų sąmatos eilutės (core/takeoff.js shell kviečia su savo add ir B). Tarpaukštinės ir „virš rūsio“ – kaip iki V2-E5
+   *  (tas pats kodas, kiekis, pavadinimas, sub ir pagrindimas); naujos – viršutinio aukšto lubos, plokščio stogo plokštė, atviros dalys. */
+  function slabLines(p, add, B) {
+    const nf = (v, d = 2) => N.fmtN(v, d);
+    slabsD(p).forEach((d) => {
+      const nmT = (N.SLABS || {})[d.code] || 'Perdanga', lvN = N.levelName(d.li), q = +d.area.toFixed(1);
+      const extra = (d.code === 'PER-01' ? `; betonas ~${nf(d.concrete, 1)} m³, armatūra ~${nf(d.rebarKg, 0)} kg` : d.timberM3 ? `; mediena ~${nf(d.timberM3, 2)} m³` : '') + ` (${Math.round(d.tMm)} mm)`;
+      if (d.kind === 'mid' && d.li >= 0) add('shell', d.code, q, { sub: 'slab:' + (d.li + 1), level: d.li + 1, name: nmT + ' po ' + N.levelName(d.li + 1).toLowerCase(), b: B(`${N.levelName(d.li + 1)} – plotas iki sienų ašių ${nf(d.area)} m²`, [{ k: 'level', li: d.li + 1 }]) });
+      else if (d.kind === 'mid') add('found', d.code, q, { name: 'Perdanga virš rūsio', level: d.li, b: B(`rūsio plotas iki sienų ašių ${nf(d.area)} m²`, [{ k: 'level', li: d.li }]) });
+      else if (d.kind === 'top') add('shell', d.code, q, { sub: 'shell:' + d.li, level: d.li, name: nmT + ' – lubos virš ' + lvN.toLowerCase() + ' (po stogu)', b: B(`viršutinio aukšto lubų perdanga (pjūviai, mazgas M-6): ${lvN} – plotas iki sienų ašių ${nf(d.area)} m²${extra}`, [{ k: 'level', li: d.li }]) });
+      else if (d.kind === 'roof') add('shell', d.code, q, { sub: 'shell:' + d.li, level: d.li, tag: 'mono', name: 'Gelžbetoninė perdanga – plokščio stogo plokštė virš ' + lvN.toLowerCase(), b: B(`plokščio stogo g/b plokštė (stogo sluoksniai – stogo eilutėse): ${lvN} – plotas iki sienų ašių ${nf(d.area)} m²${extra}`, [{ k: 'level', li: d.li }]) });
+      else add('shell', d.code, q, { sub: 'shell:' + d.li, level: d.li, name: nmT + ' – ' + lvN.toLowerCase() + ' dalis be aukštesnio aukšto', b: B(`${lvN} plotas ${nf(d.area + (N.Core.areas ? N.Core.areas.levelArea(p, d.li + 1).axis : 0))} m² − ${N.levelName(d.li + 1).toLowerCase()} plotas = ${nf(d.area)} m² (virš jos – stogas)${extra}`, [{ k: 'level', li: d.li }]) });
+    });
   }
 
   /* ---------- Sąmata ---------- */
@@ -411,5 +560,5 @@
     }
   }
 
-  N.Core.Structure = { setBearing, keysOf, slabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
+  N.Core.Structure = { offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
 })();

@@ -1,0 +1,64 @@
+{
+ "id": "PACK-vidurzemio",
+ "kind": "pack",
+ "pack": "vidurzemio",
+ "name": "Viduržemio",
+ "note": "Balta, terakota, travertinas, ratanas ir žydri akcentai.",
+ "generated": true,
+ "source": "data/styles/vidurzemio.json",
+ "interior": {
+  "wall.in": {
+   "mat": "MAT-N-KAT-SNA-001"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-KAT-SNA-012",
+   "qty": 10
+  },
+  "wall.accent.bed": null,
+  "floor.day": {
+   "mat": "MAT-N-KAT-GRD-053"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-KAT-GRD-052"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-KAT-SNA-025"
+  },
+  "top": {
+   "mat": "MAT-N-KAT-VIR-031"
+  },
+  "splash": {
+   "mat": "MAT-N-KAT-SNA-025"
+  },
+  "front": {
+   "product": "KAT-VIR-007"
+  }
+ },
+ "furniture": "data/styles/vidurzemio.json",
+ "swatch": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-001"
+  },
+  {
+   "role": "Terakota",
+   "id": "KAT-SNA-012"
+  },
+  {
+   "role": "Travertinas",
+   "id": "KAT-GRD-053"
+  },
+  {
+   "role": "Ratanas",
+   "id": "KAT-SVS-021"
+  },
+  {
+   "role": "Žydra",
+   "id": "KAT-SNA-009"
+  },
+  {
+   "role": "Medis",
+   "id": "KAT-SVE-035"
+  }
+ ]
+}

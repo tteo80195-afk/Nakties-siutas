@@ -1,0 +1,64 @@
+{
+ "id": "PACK-siuolaikinis-tamsus",
+ "kind": "pack",
+ "pack": "siuolaikinis-tamsus",
+ "name": "Šiuolaikinis tamsus",
+ "note": "Grafitinės sienos, tamsus riešutas, aksomas, juodas metalas ir kryptinga šviesa.",
+ "generated": true,
+ "source": "data/styles/siuolaikinis-tamsus.json",
+ "interior": {
+  "wall.in": {
+   "mat": "MAT-N-KAT-SNA-003"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-KAT-SNA-032",
+   "qty": 6
+  },
+  "wall.accent.bed": null,
+  "floor.day": {
+   "mat": "MAT-N-KAT-GRD-010"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-KAT-GRD-035"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-KAT-SNA-020"
+  },
+  "top": {
+   "mat": "MAT-N-KAT-VIR-035"
+  },
+  "splash": {
+   "mat": "MAT-N-KAT-VIR-037"
+  },
+  "front": {
+   "product": "KAT-VIR-070"
+  }
+ },
+ "furniture": "data/styles/siuolaikinis-tamsus.json",
+ "swatch": [
+  {
+   "role": "Akcentinė siena",
+   "id": "KAT-SNA-005"
+  },
+  {
+   "role": "Kitos sienos",
+   "id": "KAT-SNA-003"
+  },
+  {
+   "role": "Grindys",
+   "id": "KAT-SNA-032"
+  },
+  {
+   "role": "Aksomas",
+   "id": "KAT-SVE-025"
+  },
+  {
+   "role": "Metalas",
+   "id": "KAT-DEK-006"
+  },
+  {
+   "role": "Plytelės",
+   "id": "KAT-SNA-020"
+  }
+ ]
+}

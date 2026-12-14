@@ -35,7 +35,11 @@
     const foot0 = ground.length ? grossArea(g0) : 0;
     const per0 = ground.length ? extLen(g0) : 0;
     const fnd = ex.foundation || 'PAM-01';
-    return { G, S, ex, ground, basements, allLevels, geo, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd };
+    const totalGross = allLevels.reduce((s, i) => s + grossArea(i), 0);
+    const U = Object.assign({ water: 'city', sewer: 'city', solar: 0, heat: 'INZ-02', recup: true }, p.utilities || {});
+    const part = ex.partition || 'SIE-05';
+    const indoorRooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3);
+    return { G, S, ex, ground, basements, allLevels, geo, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd, totalGross, U, part, indoorRooms };
   }
   /** Eilučių rinkiklis su tuo pačiu parašu kaip estimate.js add(stage, code, qty, opts); kiekis ≤ 0 – eilutės nėra (kaip sąmatoje). */
   function collector() {
@@ -115,9 +119,13 @@
           b: B(`laikančių vidinių sienų (${c}) ilgis ${nf(o.len)} m × aukštis ${nf(L.height / 100)} m − angos jose ${nf(o.op)} m² (pamatai po jomis – pamatų eilutėje)`, [{ k: 'walls', li: i, bear: true }]) }));
       }
       geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; });
-      if (i > 0) add('shell', slab, +grossArea(i).toFixed(1), { sub: 'slab:' + i, level: i, name: (N.SLABS[slab] || 'Perdanga') + ' po ' + N.levelName(i).toLowerCase(), b: B(`${N.levelName(i)} – plotas iki sienų ašių ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) });
     });
-    basements.forEach((i) => { if (ground.length && i === -1) add('found', slab, +grossArea(i).toFixed(1), { name: 'Perdanga virš rūsio', level: i, b: B(`rūsio plotas iki sienų ašių ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) }); });
+    // V2-E5 (S1): perdangos – N.Core.Structure.slabLines (D.slabs): tarpaukštinės ir virš rūsio kaip iki šiol + viršutinio aukšto lubos, plokščio stogo plokštė
+    if (N.Core && N.Core.Structure && N.Core.Structure.slabLines) N.Core.Structure.slabLines(p, add, B);
+    else {
+      ground.forEach((i) => { if (i > 0) add('shell', slab, +grossArea(i).toFixed(1), { sub: 'slab:' + i, level: i, name: (N.SLABS[slab] || 'Perdanga') + ' po ' + N.levelName(i).toLowerCase(), b: B(`${N.levelName(i)} – plotas iki sienų ašių ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) }); });
+      basements.forEach((i) => { if (ground.length && i === -1) add('found', slab, +grossArea(i).toFixed(1), { name: 'Perdanga virš rūsio', level: i, b: B(`rūsio plotas iki sienų ašių ${nf(grossArea(i))} m²`, [{ k: 'level', li: i }]) }); });
+    }
     // T34: sijos ir kolonos (tarpatramio pasiūlymai, tarpatramis.js)
     if (N.Core && N.Core.Structure && (p.supports || []).length) N.Core.Structure.estLines(p, add, B);
     { const lo = []; ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lo.push({ k: 'opening', id: x.o.id }); }));
@@ -239,6 +247,7 @@
         }
       });
     }
+    if (C.facade && C.facade.roofLines) C.facade.roofLines(p).forEach((l) => out.push(l)); // MC: lietvamzdžių išvadai (R-GUT-DOWNPIPE)
     return out;
   }
 
@@ -260,6 +269,7 @@
   }
 
   function facade(p, X) {
+    if (C.facade && C.facade.takeoff) return C.facade.takeoff(p, X); // Modulis C (MC): fasado zonos – core/facade.js; žemiau – atsarginis kelias
     const { G, ex, ground, geo, lvl, extLen, openArea, g0, nf, B, per0 } = X;
     const { out, add } = collector();
     const R = p.roof || {};
@@ -317,9 +327,184 @@
     return out;
   }
 
-  const SECTIONS = { found, shell, roof, terrain, facade };
-  /** Visos konstrukcinės eilutės sąmatos tvarka (pamatai, sienos ir perdangos, stogas, reljefas, fasadas). */
-  const takeoff = (p, X) => { X = X || ctx(p); return [].concat(found(p, X), shell(p, X), roof(p, X), terrain(p, X), facade(p, X)); };
+  function prep(p, X) {
+    const { g0, nf, B, foot0, totalGross } = X;
+    const { out, add } = collector();
+    if (totalGross > 0) {
+      add('prep', 'PAR-01', 1);
+      add('prep', 'PAR-02', 1);
+      add('prep', 'PAR-03', 1);
+      add('prep', 'PAR-04', Math.round(foot0 * 1.6), { b: B(`pirmo aukšto plotas iki sienų ašių ${nf(foot0)} m² × 1,6 (nuimamas plotas su darbo zona aplink namą – prielaida)`, [{ k: 'level', li: g0 }]) });
+      add('prep', 'PAR-05', 1);
+    }
+    return out;
+  }
+
+  /** Laiptai: gaminys pagal medžiagą ir formą (N.stairPrice) ir turėklai (N.stairRail). */
+  function stairs(p, X) {
+    const { B } = X;
+    const { out, add } = collector();
+    p.items.forEach((it) => {
+      const c = N.ITEMS[it.cat];
+      if (!c || !c.stairs) return;
+      const sp = N.stairPrice ? N.stairPrice(it) : { id: c.price, mult: c.mult };
+      add('interior', sp.id, 1, { mult: sp.mult, name: c.name, level: it.level, b: B('1 laiptai', [{ k: 'item', id: it.id }]) });
+      add('interior', 'LAI-04', N.stairRail ? N.stairRail(it, p) : 4, { name: 'Laiptų turėklai', level: it.level, b: B('turėklų ilgis atvirose laiptų pusėse ir angos aptvare (N.stairRail)', [{ k: 'item', id: it.id }]) });
+    });
+    return out;
+  }
+
+  /** Stogo langai: tik tie, kuriuos 3D sutalpino stoge (N.getRoofPlanes). */
+  function roofWindows(p, X) {
+    const { ground } = X;
+    const { out, add } = collector();
+    if (N.roofWindows && ground.length) {
+      const fit = N.getRoofPlanes && N.getRoofPlanes(p);
+      const cnt = {};
+      N.roofWindows(p).forEach((w) => {
+        const pr = N.ROOF_WIN[w.preset];
+        if (!pr || !N.roofWinAllowed(p, pr.kind)) return;
+        if (fit && fit.fits && !fit.fits[w.id]) return; // 3D nerado vietos stoge
+        (cnt[w.preset] = cnt[w.preset] || 0), cnt[w.preset]++;
+      });
+      Object.entries(cnt).forEach(([k, n]) => { const pr = N.ROOF_WIN[k]; add('roof', pr.price, n, { mult: pr.mult || 1, name: pr.name }); });
+    }
+    return out;
+  }
+
+  /** Vidaus apdaila kiekvienai patalpai: grindų pagrindas, grindinis šildymas, danga, grindjuostės, sienų plytelės, hidroizoliacija, tinkas, sienų ir lubų apdaila. */
+  function interior(p, X) {
+    const { G, geo, lvl, g0, nf, B, fnd, basements, U, part, indoorRooms } = X;
+    const { out, add } = collector();
+    indoorRooms.forEach((r) => {
+      const T = N.ROOM_TYPES[r.type] || N.ROOM_TYPES.room;
+      const L = lvl(r.level);
+      const area = N.Core.areas.roomNetArea(p, r);
+      const per = G.perimeter(r.pts) / 100;
+      const nm = r.name || T.name;
+      const cntA = N.Core.areas.roomArea(p, r);
+      const rEl = [{ k: 'room', id: r.id }], flB = B(area - cntA > 0.05 ? `${nm}: grindų plotas ${nf(area)} m² = patalpos plotas ${nf(cntA)} m² (plane, plotų lentelėje ir PDF) + ${nf(area - cntA)} m² žemiau 1,6 m (grindys įrengiamos, į naudingąjį plotą neįskaičiuojama)` : `${nm}: grindų plotas ${nf(area)} m² (grynasis – tas pats plane, plotų lentelėje ir PDF)`, rEl), peB = B(`${nm}: perimetras ${nf(per)} m`, rEl);
+      add('interior', 'GRI-01', +area.toFixed(1), { name: 'Grindų pagrindas – ' + nm, level: r.level, b: flB });
+      // S5: šiltinta pamatų plokštė (PAM-02) jau su grindinio šildymo vamzdžiais (kainų katalogas: „Su grindinio šildymo vamzdžiais“, N.BOM PAM-02 –
+      // 6,7 m/m²) – pirmo aukšto ant plokštės (be rūsio) patalpoms GRI-02 nebeskaičiuojamas (anksčiau vamzdžiai ir jų kaina – du kartus)
+      const ufhInSlab = fnd === 'PAM-02' && !basements.length && r.level === g0;
+      if (!ufhInSlab && !T.garage && r.type !== 'tech' && r.type !== 'storage' && !(N.HEATING[U.heat] || {}).noFloor && U.emit !== 'rad') add('mep', 'GRI-02', +area.toFixed(1), { name: 'Grindinis šildymas – ' + nm, level: r.level, b: flB });
+      const fm = N.MAT[r.floor || T.floor];
+      if (fm && fm.price) {
+        add('interior', fm.price, +area.toFixed(1), { mult: fm.mult, name: fm.name + ' – ' + nm, level: r.level, b: flB });
+        const sk = N.katSkirting && N.katSkirting(r); // pasirinktos KAT grindjuostės
+        if (sk) add('interior', sk.id, +per.toFixed(1), { name: sk.name + ' – ' + nm, level: r.level, b: peB });
+        else if (fm.tex !== 'tile' && fm.tex !== 'marble' && fm.tex !== 'stone') add('interior', 'GRI-09', +per.toFixed(1), { name: 'Grindjuostės – ' + nm, level: r.level, b: peB });
+      }
+      // sienos
+      let openings = 0;
+      // sujungtos kolinearios sienos turi kaimynų sąrašą – tikriname, ar angos centras ant šio kambario kraštinės
+      geo[r.level].openings.forEach(({ o, wall, along }) => {
+        if (!wall || !(wall.rooms || []).includes(r.id)) return;
+        const L = G.dist(wall.a, wall.b) || 1, t = (along || 0) / L;
+        const q = [wall.a[0] + (wall.b[0] - wall.a[0]) * t, wall.a[1] + (wall.b[1] - wall.a[1]) * t];
+        if (r.pts.some((a, k) => G.proj(a, r.pts[(k + 1) % r.pts.length], q).d < 2)) openings += (o.w * o.h) / 1e4;
+      });
+      const AS = N.Attic && N.Attic.roomSurf(p, r); // pastogė: sienos iki nuožulnių lubų, lubos didesnės už grindis
+      let wallA = Math.max(0, (AS ? AS.wall : per * (L.height / 100)) - openings);
+      const wallTxt = `${AS ? `sienos iki nuožulnių lubų ${nf(AS.wall)} m²` : `perimetras ${nf(per)} m × aukštis ${nf(L.height / 100)} m = ${nf(per * (L.height / 100))} m²`} − angos ${nf(openings)} m²`;
+      if (T.wet) {
+        const tile = r.tile || { mat: 'tile-white-big', h: 'full' };
+        const th = tile.h === 'full' ? L.height : Number(tile.h) || 0;
+        const ta = Math.min(wallA, per * (th / 100));
+        const tm = N.MAT[tile.mat] || N.MAT['tile-white-big'];
+        if (ta > 0) add('interior', tm.price, +ta.toFixed(1), { mult: tm.mult, name: 'Sienų plytelės: ' + tm.short.toLowerCase() + ' – ' + nm, level: r.level, b: B(`${nm}: perimetras ${nf(per)} m × plytelių aukštis ${nf(th / 100)} m, ne daugiau nei sienų plotas be angų (${wallTxt})`, rEl) });
+        add('interior', 'VON-06', +(area + per * 0.3).toFixed(1), { name: 'Hidroizoliacija – ' + nm, level: r.level, b: B(`${nm}: grindų plotas ${nf(area)} m² + perimetras ${nf(per)} m × 0,3 m užlaida ant sienų`, rEl) });
+        wallA -= ta;
+      }
+      if (part === 'SIE-06' || true) add('interior', 'SAP-01', +(wallA * 0.5).toFixed(1), { name: 'Sienų tinkavimas – ' + nm, level: r.level, b: B(`${nm}: (${wallTxt}${T.wet ? ' − plytelės' : ''}) × 0,5 (tinkuojama apie pusę sienų – prielaida, tikslinama)`, rEl) });
+      // atskirai nudažytos sienos (r.sideMat, 3D dažymas): plotas proporcingas kraštinės ilgiui
+      if (r.sideMat && wallA > 0) {
+        const base = wallA;
+        Object.entries(r.sideMat).forEach(([i, mid]) => {
+          const sm = N.MAT[mid], a = r.pts[+i], b = r.pts[(+i + 1) % r.pts.length];
+          if (!sm || !a || !b) return;
+          const sa = Math.min(wallA, (base * G.dist(a, b)) / 100 / (per || 1));
+          if (sm.price && sa > 0) add('interior', sm.price, +sa.toFixed(1), { mult: sm.mult, name: sm.name + ' – ' + nm + ' (viena siena)', level: r.level, b: B(`${nm}: sienų plotas be angų × kraštinės ilgis ${nf(G.dist(a, b) / 100)} m ÷ perimetras ${nf(per)} m`, rEl) });
+          wallA -= sa;
+        });
+      }
+      const wm = N.MAT[r.wall || T.wall];
+      if (wm && wm.price && wallA > 0) add('interior', wm.price, +wallA.toFixed(1), { mult: wm.mult, name: wm.name + ' – ' + nm, level: r.level, b: B(`${nm}: ${wallTxt}${T.wet ? ' − plytelės' : ''}${r.sideMat ? ' − atskirai dažytos sienos' : ''} = ${nf(wallA)} m²`, rEl) });
+      const cm = N.MAT[r.ceil || 'ceil-gk-white'];
+      const ceilA = AS && AS.floor > 0 ? area * (AS.ceil / AS.floor) : area;
+      if (cm && cm.price && !T.garage) add('interior', cm.price, +ceilA.toFixed(1), { mult: cm.mult, name: cm.name + (AS && ceilA > area * 1.02 ? ' (su nuožulniomis)' : '') + ' – ' + nm, level: r.level, b: B(AS && AS.floor > 0 ? `${nm}: grindų plotas ${nf(area)} m² × nuožulnių lubų santykis ${nf(AS.ceil / AS.floor, 3)}` : `${nm}: lubų plotas = grindų plotas ${nf(area)} m²`, rEl) });
+    });
+    return out;
+  }
+
+  /** Elektros taškų skaičiai vidurkių atvejui (be inžinerinių planų): tos pačios taisyklės kaip anksčiau sąmatos baldų cikle. */
+  function elecCounts(p, X) {
+    const { G, indoorRooms } = X;
+    let sockets = 0, switches = 0, lights = 0;
+    const roomsWithLight = new Set();
+    p.items.forEach((it) => {
+      const c = N.ITEMS[it.cat];
+      if (!c || c.stairs) return;
+      if (c.price === 'ELE-02') { sockets++; return; }
+      if (c.price === 'ELE-03') { switches++; return; }
+      if (c.light && c.kat) { // KAT šviestuvas: patalpai bendro šviestuvo nebereikia
+        const room = p.rooms.find((r) => r.level === it.level && G.inPoly([it.x, it.y], r.pts));
+        if (room) roomsWithLight.add(room.id);
+      }
+      if (c.price === 'ELE-04') {
+        lights += c.mult || 1;
+        const room = p.rooms.find((r) => r.level === it.level && G.inPoly([it.x, it.y], r.pts));
+        if (room) roomsWithLight.add(room.id);
+        return;
+      }
+      sockets += c.sockets || 0;
+    });
+    return { sockets, switches, lights, roomsWithLight, indoorRooms };
+  }
+
+  /** Inžinerija: kiekiai iš inžinerinių planų (N.Eng.quantities), kitaip – vidurkiai pagal plotą ir taškų skaičius; šildymo šaltinis, vanduo, nuotekos, PV. */
+  function mep(p, X) {
+    const { allLevels, nf, B, totalGross, U } = X;
+    const { out, add } = collector();
+    let { sockets, switches, lights, roomsWithLight, indoorRooms } = elecCounts(p, X);
+    indoorRooms.forEach((r) => {
+      switches += 1;
+      sockets += r.type === 'storage' || r.type === 'wardrobe' ? 0 : 2;
+      if (!roomsWithLight.has(r.id)) lights += 1;
+    });
+    // inžinerija: kiekiai iš sugeneruoto plano (engineering.js), kitaip – vidurkiai pagal plotą
+    let EQ = null;
+    if (totalGross > 0 && N.Eng && N.Eng.quantities) { try { EQ = N.Eng.quantities(p); } catch (e) { EQ = null; } }
+    if (totalGross > 0 && EQ) {
+      EQ.lines.forEach((l) => add(l.stage || 'mep', l.id, l.qty, { name: l.name, mult: l.mult, b: B('iš inžinerinių planų: trasų ilgiai, prietaisai ir taškai (Inžinerija)', []) }));
+      add('mep', 'ELE-05', 1);
+    } else if (totalGross > 0) {
+      add('mep', 'ELE-01', +totalGross.toFixed(1), { b: B(`visų aukštų plotas iki sienų ašių ${nf(totalGross)} m² (vidutinis įkainis už m²)`, allLevels.map((i) => ({ k: 'level', li: i }))) });
+      const iRooms = indoorRooms.map((r) => ({ k: 'room', id: r.id }));
+      add('mep', 'ELE-02', sockets, { name: 'Rozetės (pagal baldus ir patalpas)', b: B(`po 2 kiekvienoje patalpoje (be sandėliukų ir drabužinių) + pagal baldus ir prietaisus = ${sockets} vnt.`, iRooms) });
+      add('mep', 'ELE-03', switches, { name: 'Jungikliai', b: B(`po 1 kiekvienai patalpai = ${switches} vnt.`, iRooms) });
+      add('interior', 'ELE-04', Math.round(lights), { name: 'Šviestuvai', b: B('po 1 patalpai, kurioje nėra pasirinkto šviestuvo, + plane padėti šviestuvai', iRooms) });
+      add('mep', 'ELE-05', 1);
+      add('mep', 'INZ-01', +totalGross.toFixed(1), { b: B(`visų aukštų plotas iki sienų ašių ${nf(totalGross)} m² (vidutinis įkainis už m²)`, allLevels.map((i) => ({ k: 'level', li: i }))) });
+    }
+    if (totalGross > 0) {
+      const hs = N.HEATING[U.heat] || N.HEATING['INZ-02'];
+      add('mep', N.HEATING[U.heat] ? U.heat : 'INZ-02', 1, { name: hs.name });
+      if (hs.extra) add('mep', hs.extra, 1);
+      if (U.recup && !EQ) add('mep', 'INZ-03', 1);
+      if (U.water === 'well') add('mep', 'INZ-04', 1);
+      if (U.sewer === 'local') add('mep', 'INZ-05', 1);
+      if (U.water === 'city' || U.sewer === 'city') add('mep', 'INZ-06', 1);
+      if (U.solar > 0) add('mep', 'ELE-06', U.solar, { b: { f: `pasirinkta saulės elektrinės galia ${U.solar} kW (Išorė → Inžinerija)`, el: [{ k: 'roof' }] } });
+    }
+    return out;
+  }
+
+  const SECTIONS = { prep, found, shell, stairs, roof, terrain, roofWindows, facade, interior, mep };
+  /** Visos eilutės sąmatos tvarka: paruošiamieji, pamatai, sienos ir perdangos, laiptai, stogas, reljefas, stogo langai, fasadas, vidaus apdaila, inžinerija.
+      (Angos – core/openings.js, baldai – core/takeoff-items.js, aplinka – core/site.js, priedai – core/price-summary.js; jie įterpiami sąmatoje tarp šių dalių.) */
+  const takeoff = (p, X) => { X = X || ctx(p); return [].concat(...Object.values(SECTIONS).map((f) => f(p, X))); };
   Object.keys(SECTIONS).forEach((k) => { takeoff[k] = (p, X) => SECTIONS[k](p, X || ctx(p)); });
   takeoff.ctx = ctx;
   takeoff.SECTIONS = Object.keys(SECTIONS);

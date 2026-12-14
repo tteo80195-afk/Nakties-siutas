@@ -68,3 +68,33 @@ Auksiniai vaizdai (`tests/golden/*.json`) įrašyti iš paskelbtos versijos 1797
 | 2026-12-14 | V2-E1 (S2, T33) | pusantro-160 | Sąmatos etapas „extras“ (Priedai pagal statybų grafiką): eilutės GRF-NIE / GRF-MIT / GRF-ZIE / GRF-SIL / GRF-BRA (kiekis × vieneto kaina, pagrindimas iš grafiko) | etapo nėra; `stages.extras` – | `stages.extras` 15 224,33 € (įeina į `total`) | Architekto peržiūra 10:20 (I3, I5): viena suma – priedai (ne sąmatoje esantys etapai, priemonės, žiemos priemonės, laikinas šildymas, brangimas) tampa sąmatos eilutėmis; tarpinė suma `subtotal` = ankstesnė suma. Priklauso nuo statybų pradžios (šiandien / pasirinktas mėnuo) ir priemonių. Kiti šio šablono skirtumai (landscape) – ne S2 |
 | 2026-12-14 | V2-E4 (S5) | visi 29 | Pamatų, sienų ir perdangų, stogo, reljefo ir fasado kiekiai perkelti į `core/takeoff.js` (`N.Core.takeoff`); estimate.js juos tik įkainoja | – | – | Refaktoringas be pokyčio: `golden.js --check` šių etapų (found, shell, roof, facade, prep) eilučių skirtumų nėra; skirtumai tik `extras` (S2) ir `landscape` (S4) |
 | 2026-12-14 | V2-E4 (S5) | auksiniuose nėra (šablonai be PAM-03); patikrinta su-rusiu + PAM-03 | Namas su rūsiu ir poliniais pamatais: poliai nebeskaičiuojami (sąmata, `N.Core.piles`, pamatų planas) | PAM-03 eilutė pagal 1 aukšto sienas + rūsio PAM-05…07 | PAM-03 nėra; pamatai – rūsio sienos ir plokštė | S5 atviras klausimas: rūsio namas negali stovėti ir ant polių, ir ant rūsio sienų |
+| 2026-12-14 | V2-E8 (S4) | cabin-40 | sąmatos etapas „Aplinka“ (stages.landscape) | 16 419 € | 15 305 € | Aplinka – V2-E8 / Modulis B: visos aplinkos eilutės iš `core/site.js` (tvora, lauko zonos, lauko daiktai, likusi veja); kainos iš lentelės lapo „Aplinka“ rev 65 (TVR-01 segmentinė tvora 20,5 €/m vietoj APL-01 50 €/m; vartai TVR-04+05+06 = 2 090 € vietoj APL-02 3 000 €; trinkelės DNG-01 27 + pagrindas DNG-02 25 €/m² vietoj APL-03 65 €/m²; terasa TER-01 67 €/m² + poliai TER-04 vietoj APL-06 95 €/m²; medžiai AUG-01, krūmai AUG-04 15 € vietoj APL-08 28 €; lauko baldų komplektas LBA-02 291 € vietoj BAL-13 420 €); naujos eilutės: iškasa PAM-04, bortai DNG-05, mulčias APL-MUL-01 (est); komponentų kiekiai (skalda, smėlis, sijos, duobės) – 0 € „kaina įskaičiuota“. Kitų etapų pokyčiai (extras, shell) – ne E8 |
+| 2026-12-14 | V2-E8 (S4) | jaukus-80 | sąmatos etapas „Aplinka“ (stages.landscape) | 17 872 € | 13 239 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | seimos-100 | sąmatos etapas „Aplinka“ (stages.landscape) | 18 606 € | 13 777 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | su-garazu-120 | sąmatos etapas „Aplinka“ (stages.landscape) | 19 810 € | 14 865 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | erdvus-120 | sąmatos etapas „Aplinka“ (stages.landscape) | 19 142 € | 14 164 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | l-150 | sąmatos etapas „Aplinka“ (stages.landscape) | 19 514 € | 14 364 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | su-garazu-180 | sąmatos etapas „Aplinka“ (stages.landscape) | 39 826 € | 35 044 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | atriumas-170 | sąmatos etapas „Aplinka“ (stages.landscape) | 30 728 € | 21 902 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | barn-90 | sąmatos etapas „Aplinka“ (stages.landscape) | 27 581 € | 19 598 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | barn-15 | sąmatos etapas „Aplinka“ (stages.landscape) | 21 903 € | 20 781 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | mansarda-130 | sąmatos etapas „Aplinka“ (stages.landscape) | 21 599 € | 20 476 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | klasika-mansarda | sąmatos etapas „Aplinka“ (stages.landscape) | 21 372 € | 20 245 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | kubas-160 | sąmatos etapas „Aplinka“ (stages.landscape) | 25 642 € | 18 148 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | dviaukstis-terasa | sąmatos etapas „Aplinka“ (stages.landscape) | 18 422 € | 13 638 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | su-rusiu | sąmatos etapas „Aplinka“ (stages.landscape) | 19 008 € | 14 083 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | miesto-3 | sąmatos etapas „Aplinka“ (stages.landscape) | 5 780 € | 5 770 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | dvibutis | sąmatos etapas „Aplinka“ (stages.landscape) | 17 872 € | 14 278 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | vila-220 | sąmatos etapas „Aplinka“ (stages.landscape) | 49 771 € | 41 291 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | keturslaitis-140 | sąmatos etapas „Aplinka“ (stages.landscape) | 23 514 € | 22 355 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | drugelis-110 | sąmatos etapas „Aplinka“ (stages.landscape) | 18 756 € | 13 894 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | vienslaitis-100 | sąmatos etapas „Aplinka“ (stages.landscape) | 18 446 € | 13 642 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | zalias-130 | sąmatos etapas „Aplinka“ (stages.landscape) | 13 180 € | 12 172 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | skandinaviskas-120 | sąmatos etapas „Aplinka“ (stages.landscape) | 23 088 € | 21 864 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | dviaukstis-180 | sąmatos etapas „Aplinka“ (stages.landscape) | 20 180 € | 15 156 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | kompaktiskas-110 | sąmatos etapas „Aplinka“ (stages.landscape) | 13 610 € | 9 818 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | sodyba-pirtis | sąmatos etapas „Aplinka“ (stages.landscape) | 23 895 € | 22 551 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | su-kabinetu-garazu | sąmatos etapas „Aplinka“ (stages.landscape) | 22 404 € | 17 154 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | mini-barn-60 | sąmatos etapas „Aplinka“ (stages.landscape) | 17 520 € | 16 407 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E8 (S4) | pusantro-160 | sąmatos etapas „Aplinka“ (stages.landscape) | 19 372 € | 14 506 € | žr. pirmą E8 eilutę |
+| 2026-12-14 | V2-E4 (S5, tęsinys) | visi 29 | Į `core/takeoff.js` perkelti ir paruošiamieji darbai, laiptai, stogo langai, vidaus apdaila (grindys, GRI-02, sienos, plytelės, lubos) bei inžinerija (`N.Eng.quantities` arba vidurkiai, šildymo šaltinis, vanduo, PV); estimate.js juos tik įkainoja | – | – | Refaktoringas be pokyčio: `golden.js --check` – prep/interior/mep/roof eilučių skirtumų nėra (lieka tik `extras` S2, `landscape` S4 ir S1 perdangos PER-01) |

@@ -13,7 +13,7 @@ const root = path.join(__dirname, '../app');
 const EXPORT = process.argv.includes('--export');
 const EXP_TPL = ['seimos-100', 'mansarda-130', 'su-rusiu'];
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
-const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'text/html' }); s.end(d); }); }).listen(0);
+const srv = http.createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]); let p = u.startsWith('/__proj/') ? path.join(__dirname, 'golden/projects', path.basename(u)) : path.join(root, u); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'text/html' }); s.end(d); }); }).listen(0);
 const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? '' : String(info) });
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader'] });
@@ -38,11 +38,14 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
     const near = (a, b, d = 1e-9) => Math.abs(a - b) <= d;
     for (const t of N.TEMPLATES) {
       A.newFromTemplate(t.id); const p = A.p; S.tpl++;
-      const D = N.Core.derive(p);
-      if (D.has('cost') || D.has('areas')) bad.push(t.id + ': D ne tingus');
+      // tingumas ir trukmė – naujai kopijai (App.p jau perskaitė D: aukšto skydelis, sąmata)
+      const q = N.normalize(t.build()), Dq = N.Core.derive(q);
+      if (Dq.has('cost') || Dq.has('areas')) bad.push(t.id + ': D ne tingus');
       const t0 = performance.now();
-      D.parts.forEach((k) => { if (k !== 'price') void D[k]; });
+      Dq.parts.forEach((k) => { if (k !== 'price') void Dq[k]; });
       const ms = performance.now() - t0; S.ms += ms; if (ms > S.msMax) { S.msMax = ms; S.msId = t.id; }
+      const D = N.Core.derive(p);
+      D.parts.forEach((k) => { if (k !== 'price') void D[k]; });
       if (D.areas !== N.Core.areas(p)) bad.push(t.id + ': D.areas ≠ N.Core.areas');
       const rooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3);
       rooms.forEach((r) => { S.rooms++; const d = D.rooms[r.id]; if (!d || d.netArea !== N.Core.areas.netArea(p, r) || d.area !== N.Core.areas.roomArea(p, r) || d.level !== r.level) bad.push(`${t.id} ${r.name}: D.rooms`); });
@@ -89,6 +92,30 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
   chk(R.same && R.refreshed && R.byPrice && R.byRev && R.inv && R.estReset, 'talpykla: tas pats D tam pačiam raktui; nauja po _rev ir N.PRICES_REV; refresh / invalidate; App.est() po _est = null', JSON.stringify(R));
   chk(!R.bad.some((x) => /skydelis|est\(\)|suvestinė/.test(x)), 'UI skaito D: aukšto skydelis (plotai), sąmata (App.est() = D.cost), normų suvestinė (D.norms.counts)');
   chk(R.S.msMax < 3000, `pilnas D (be P50/P90): vid. ${Math.round(R.S.ms / R.S.tpl)} ms, ilgiausias ${Math.round(R.S.msMax)} ms (${R.S.msId}; architekto tikslas 150 ms – pagrinde sąmata ir normos)`);
+  // naršyklė ir branduolys be naršyklės (npm run test:core) – tas pats D tiems patiems projektams
+  let NJ = null, nerr = '';
+  try { NJ = JSON.parse(require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'core.node.js'), '--json'], { encoding: 'utf8', timeout: 60000 }).trim().split('\n').pop()); } catch (e) { nerr = e.message.split('\n')[0]; }
+  if (NJ) {
+    const BJ = await pg.evaluate(async (ids) => {
+      const o = {};
+      for (const id of ids) {
+        const j = await (await fetch('/__proj/' + id + '.json')).json();
+        const p = N.normalize(j); if (N.Core.migrate) N.Core.migrate(p);
+        const D = N.Core.derive(p);
+        o[id] = { naud: D.areas.naud, build: D.areas.build, total: D.cost.total, cls: D.energy && D.energy.cls, norms: D.norms.list.length, rooms: Object.fromEntries(Object.entries(D.rooms).map(([k, v]) => [k, v.netArea])) };
+      }
+      return o;
+    }, EXP_TPL);
+    const diff = [];
+    EXP_TPL.forEach((id) => {
+      const a = BJ[id], b = NJ[id];
+      if (!b) return diff.push(id + ': node nėra');
+      if (Math.abs(a.total - b.total) > 0.05) diff.push(`${id}: sąmata naršyklėje ${a.total.toFixed(2)}, be naršyklės ${b.total.toFixed(2)}`);
+      if (Math.abs(a.naud - b.naud) > 1e-6 || Math.abs(a.build - b.build) > 1e-6 || a.cls !== b.cls || a.norms !== b.norms) diff.push(`${id}: plotai / klasė / normos ${JSON.stringify([a.naud, a.build, a.cls, a.norms])} ≠ ${JSON.stringify([b.naud, b.build, b.cls, b.norms])}`);
+      Object.keys(a.rooms).forEach((k) => { if (Math.abs(a.rooms[k] - b.rooms[k]) > 1e-6) diff.push(`${id} ${k}: netArea ${a.rooms[k]} ≠ ${b.rooms[k]}`); });
+    });
+    chk(!diff.length, `branduolys be naršyklės (tests/core.node.js) = naršyklė: ${EXP_TPL.length} projektai (sąmata, plotai, kambariai, klasė, normų radiniai)`, diff.slice(0, 4).join(' || '));
+  } else chk(false, 'tests/core.node.js --json', nerr);
   const md = fs.readFileSync(path.join(__dirname, '../CLAUDE.md'), 'utf8');
   chk(/N\.Core\.derive/.test(md) && /naujas UI/i.test(md), 'CLAUDE.md: taisyklė „naujas UI skaito D (N.Core.derive)“');
   const proj = EXP_TPL.every((id) => fs.existsSync(path.join(__dirname, 'golden/projects', id + '.json')));

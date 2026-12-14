@@ -1,0 +1,106 @@
+{
+ "id": "PAL-mediterranean",
+ "kind": "style",
+ "style": "mediterranean",
+ "name": "Viduržemio",
+ "note": "Terakota, balti tinkuoti paviršiai, mėlyni akcentai, saulėtas jaukumas.",
+ "generated": true,
+ "source": "app/js/styles.js N.STYLES.mediterranean",
+ "exterior": {
+  "facade.main": {
+   "mat": "MAT-N-FAC-PLASTER-WARMWHITE"
+  },
+  "facade.accent": null,
+  "plinth": {
+   "mat": "MAT-PLINTH-GRAPHITE",
+   "color": "#b5ada0"
+  },
+  "roof.cover": {
+   "mat": "MAT-N-ROOF-CERAMIC-NATURAL"
+  },
+  "roof.cover.flat": {
+   "mat": "MAT-N-ROOF-PVC-WHITE"
+  },
+  "frame.out": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#ffffff"
+  },
+  "paving": {
+   "mat": "MAT-PAV-BLOCK"
+  },
+  "fence": {
+   "mat": "MAT-FENCE-PAINT",
+   "color": "#1f3a5f"
+  }
+ },
+ "interior": {
+  "floor.day": {
+   "mat": "MAT-N-FL-T-TERRA-60"
+  },
+  "floor.night": {
+   "mat": "MAT-N-FL-OAK-HONEY"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-FL-T-PATCHWORK"
+  },
+  "floor.hall": {
+   "mat": "MAT-N-FL-T-TERRA-60"
+  },
+  "floor.tech": {
+   "mat": "MAT-N-FL-CONCRETE"
+  },
+  "wall.in": {
+   "mat": "MAT-PLASTER-DECO"
+  },
+  "wall.in.bed": {
+   "mat": "MAT-N-PAINT-VANILE"
+  },
+  "wall.in.kids": {
+   "mat": "MAT-N-PAINT-ZYDRA"
+  },
+  "wall.in.office": {
+   "mat": "MAT-N-PAINT-ABRIKOSAS"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-PAINT-INDIGO"
+  },
+  "ceiling": {
+   "mat": "MAT-CEIL-WOOD"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-TILE-ZELLIGE-BLUE"
+  },
+  "front": {
+   "mat": "MAT-FIN-LAMINATE",
+   "color": "#f2f2ef"
+  },
+  "top": {
+   "mat": "MAT-N-WT-CERAMIC"
+  },
+  "fabric": {
+   "mat": "MAT-FABRIC-WOVEN",
+   "color": "#d8d0c4"
+  },
+  "carcass": {
+   "mat": "MAT-FIN-OAK-VENEER",
+   "color": "#a67b52"
+  },
+  "frame.in": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#ffffff"
+  }
+ },
+ "products": {
+  "intDoor": "int-panel",
+  "door": "#f5f5f2",
+  "extDoor": "ext-glass",
+  "extDoorColor": "#1f3a5f"
+ },
+ "swatch": [
+  "#b56a48",
+  "#e9e2d6",
+  "#f3e6c4",
+  "#3a4a6b",
+  "#4e6e8e"
+ ]
+}

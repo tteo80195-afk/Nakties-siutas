@@ -84,7 +84,8 @@
     levels.forEach((li) => {
       const below = li - 1;
       if (!levels.includes(below) || (att && att.li === li)) return; // pastogės sienelės – lengvos, stogas remiasi į apatines sienas
-      const BWb = N.bearingWalls(p, below), lowP = N.levelPolys(p, below);
+      // V2-E5: atrama apačioje – laikanti siena arba sija (p.supports) po viršutine siena
+      const BWb = N.bearingWalls(p, below).concat(N.Core && N.Core.Structure ? N.Core.Structure.beamsOf(p, below) : []), lowP = N.levelPolys(p, below);
       const thin = N.levelGeom(p, below).walls.filter((v) => v.kind !== 'fence' && !N.isBearingWall(v)); // pertvaros (< 15 cm)
       N.bearingWalls(p, li).forEach((w) => {
         const L = G.dist(w.a, w.b);

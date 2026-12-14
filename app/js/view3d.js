@@ -40,13 +40,19 @@
   function tileDims(mat) {
     if (!mat || (mat.tex !== 'tile' && mat.tex !== 'marble')) return null;
     if (mat.tileWH) return mat.tileWH.slice(0, 2).map(Number);
+    const mm = matHook('tileMM', mat); // E7: plytelės dydis iš medžiagos rašto (core/materials.js, data/materials)
+    if (mm) return [mm[0] / 10, mm[1] / 10];
     const m = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/.exec(mat.name || '');
     if (m) return [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))];
     const t = mat.tile || 60;
     return [t, t];
   }
   /** Tekstūros rakto dalis plytelės dydžiui: „60x120“ (stačiakampė) arba mat.tile. */
-  function tileKey(mat) { const d = tileDims(mat); return d ? (d[0] === d[1] ? String(d[0]) : d[0] + 'x' + d[1]) : String(mat.tile || ''); }
+  function tileKey(mat) { const d = tileDims(mat); return (d ? (d[0] === d[1] ? String(d[0]) : d[0] + 'x' + d[1]) : String(mat.tile || '')) + (matHook('keyExtra', mat) || ''); }
+  /** E7 kabliukas: N.Core.materials.<fn>(N.MAT objektas) – medžiagos raštas / mastelis / rinkinys; be medžiagų modulio – undefined (senas elgesys). */
+  function matHook(fn, mat) { const M = N.Core && N.Core.materials; return M && M[fn] && mat ? M[fn](mat) : undefined; }
+  /** Lentos / dailylentės plotis mm iš medžiagos rašto (E7) arba 0. */
+  function boardMM(mat) { return matHook('boardMM', mat) || 0; }
   /** Plytelių skaičius tekstūroje [u, v]: n išilgai trumpesnės kraštinės, pasaulio dydis apytiksliai kvadratas. */
   function tileGrid(d, n) {
     const a = Math.min(d[0], d[1]);
@@ -795,8 +801,9 @@
     const t = mat.tex;
     const tileCm = mat.tile || 60;
     switch (t) {
-      case 'wood': return { gen: 'planks', world: 2.4, S: 1024, depth: 0.5, rough: 0.5, rows: 12, minParts: 1, maxParts: 2, gapPx: 1.2, strength: 1 };
-      case 'deck': return { gen: 'planks', world: 1.4, S: 512, depth: 2.2, rough: 0.72, rows: 10, minParts: 1, maxParts: 1, gapPx: 3, groove: true, strength: 1.4 };
+      // lentos: tikras plotis iš medžiagos rašto (E7, 180 mm → 12 eilių = 2,16 m), kitaip 200 mm
+      case 'wood': return { gen: 'planks', world: boardMM(mat) ? (12 * boardMM(mat)) / 1000 : 2.4, S: 1024, depth: 0.5, rough: 0.5, rows: 12, minParts: 1, maxParts: 2, gapPx: 1.2, strength: 1 };
+      case 'deck': return { gen: 'planks', world: boardMM(mat) ? (10 * boardMM(mat)) / 1000 : 1.4, S: 512, depth: 2.2, rough: 0.72, rows: 10, minParts: 1, maxParts: 1, gapPx: 3, groove: true, strength: 1.4 };
       case 'woodfine': return { gen: 'woodfine', world: 0.8, S: 512, depth: 0.25, rough: 0.5 };
       case 'herring': return { gen: 'herring', world: 1.2, S: 1024, depth: 0.5, rough: 0.5 };
       case 'tile': case 'marble': {
@@ -808,8 +815,8 @@
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
       case 'plaster': return { gen: 'plaster', world: 1.0, S: 512, depth: 0.7, rough: 0.92 };
       case 'concrete': return { gen: 'plaster', world: 2.0, S: 512, depth: 0.8, rough: 0.82, concrete: true };
-      case 'sidingH': return { gen: 'siding', world: 1.2, S: 512, depth: 6, rough: 0.72 };
-      case 'sidingV': return { gen: 'siding', world: 1.2, S: 512, depth: 6, rough: 0.72, vertical: true };
+      case 'sidingH': return { gen: 'siding', world: boardMM(mat) ? (8 * boardMM(mat)) / 1000 : 1.2, S: 512, depth: 6, rough: 0.72 };
+      case 'sidingV': return { gen: 'siding', world: boardMM(mat) ? (8 * boardMM(mat)) / 1000 : 1.2, S: 512, depth: 6, rough: 0.72, vertical: true };
       case 'rooftile': return { gen: 'rooftile', world: 1.2, S: 512, depth: 14, rough: 0.62 };
       case 'seam': return { gen: 'seam', world: 1.0, S: 512, depth: 9, rough: 0.38 };
       case 'grass': return { gen: 'grass', world: 3.0, S: 1024, depth: 3, rough: 0.96 };
@@ -1341,10 +1348,12 @@
     for (const [key, set] of PBR_SETS) {
       if (SCAN_DONE.has(set)) continue;
       const [tex, color, tile] = key.split('|');
-      const sp = SCAN_PBR[tex];
+      const m = set.mat || { tex, color, tile: tile ? +tile : undefined };
+      // E7: rinkinys ir pakartojimas iš medžiagos įrašo (core/materials.js: lentos – lentų skaičius × plotis); be įrašo – SCAN_PBR
+      const ov = matHook('scanOf', m);
+      const sp = ov === undefined ? SCAN_PBR[tex] : ov && (ov.tiles ? [ov.set, 'tiles'] : [ov.set, ov.wx, ov.wy, ov.rot]);
       if (!sp) continue;
       jobs.push(scanAsset(sp[0]).then((a) => {
-        const m = set.mat || { tex, color, tile: tile ? +tile : undefined };
         let wx = sp[1], wy = sp[2], src = a, tag = sp[0];
         const rot = !!sp[3];
         if (sp[1] === 'tiles') {
@@ -2157,6 +2166,38 @@ vec3 NamasAgX( vec3 color ) {
     pg.rotation.y = hingeLeft ? -sw * openAng : sw * openAng;
     grp.add(pg);
   }
+  /* ---------- V2-E5 (agentas S1): sijos ir kolonos (p.supports, N.Core.Structure) ---------- */
+  /** Sija – po perdanga virš savo aukšto (apačia = lubos − profilio aukštis), kolona – nuo aukšto grindų iki sijos apačios.
+   *  Matmenys – iš lentelės (beam.rows / column.rows: bMm, hMm); medžiaga: plienas – tamsiai pilkas metalas, GL24h – mediena. */
+  function buildSupports(ctx) {
+    const { p, batch } = ctx, S = N.Core && N.Core.Structure;
+    if (!S || !(p.supports || []).length) { if (S) S.last3d = { beams: 0, cols: 0 }; return; }
+    const lv = new Set(p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length));
+    const steel = plain('#5d636b', { metalness: 0.6, roughness: 0.45 }), wood = plain('#c99a62', { roughness: 0.7 });
+    const top = (li) => zOf(p, li) + LVL(p, li).height; // cm – lubų (perdangos apačios) aukštis
+    let nb = 0, nc = 0;
+    S.allBeams(p).forEach((b) => {
+      if (!lv.has(b.level)) return;
+      const R = S.beamRow(b), L = G.dist(b.a, b.b);
+      if (L < 1) return;
+      const u = [(b.b[0] - b.a[0]) / L, (b.b[1] - b.a[1]) / L], n = [-u[1], u[0]], hw = (R.bMm || 200) / 20;
+      const y1 = M(top(b.level)) - 0.004, y0 = M(top(b.level) - (R.hMm || 200) / 10);
+      const m = R.mat === 'glulam' ? wood : steel, mats = { pn: m, nn: m, end0: m, end1: m, bot: m };
+      batch.obox({ stage: 'shell', level: b.level, part: 'beam' }, b.a, u, n, 0, L, -hw, hw, y0, y1, mats);
+      nb++;
+    });
+    S.allCols(p).forEach((c) => {
+      if (!lv.has(c.level)) return;
+      const R = S.colRow(c), hw = (R.bMm || 100) / 20;
+      const bm = S.allBeams(p).find((b) => b.id === c.beam);
+      const zt = top(c.level) - (bm && bm.level === c.level ? (S.beamRow(bm).hMm || 200) / 10 : 0);
+      const mats = { pn: steel, nn: steel, end0: steel, end1: steel, top: steel };
+      batch.obox({ stage: 'shell', level: c.level, part: 'column' }, [c.x, c.y], [1, 0], [0, 1], -hw, hw, -hw, hw, M(zOf(p, c.level)), M(zt), mats);
+      nc++;
+    });
+    S.last3d = { beams: nb, cols: nc };
+  }
+
 
   /* ================= Stogo langai ================= */
   // Aktyvus tik statant pagrindinį stogą: roofSlab išpjauna angas ir užregistruoja langų statybos darbus.
@@ -6032,6 +6073,7 @@ vec3 NamasAgX( vec3 color ) {
       safe(() => buildFloors(ctx, li), 'grindys ' + li);
       safe(() => buildOpenings(ctx, li), 'angos ' + li);
     }
+    safe(() => buildSupports(ctx), 'sijos ir kolonos'); // V2-E5 (b2-struct.js)
     safe(() => buildOutdoor(ctx), 'lauko zonos');
     safe(() => buildItems(ctx), 'baldai');
     safe(() => buildRoof(ctx), 'stogas');

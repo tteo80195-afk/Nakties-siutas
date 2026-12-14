@@ -1,0 +1,64 @@
+{
+ "id": "PACK-japandi",
+ "kind": "pack",
+ "pack": "japandi",
+ "name": "Japandi",
+ "note": "Šviesus ąžuolas, smėlio ir šalavijo tonai, žemi baldai, popieriaus šviesa, juodi akcentai.",
+ "generated": true,
+ "source": "data/styles/japandi.json",
+ "interior": {
+  "wall.in": {
+   "mat": "MAT-N-KAT-SNA-006"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-KAT-SNA-031",
+   "qty": 6
+  },
+  "wall.accent.bed": null,
+  "floor.day": {
+   "mat": "MAT-N-KAT-GRD-020"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-KAT-GRD-037"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-KAT-SNA-021"
+  },
+  "top": {
+   "mat": "MAT-N-KAT-VIR-036"
+  },
+  "splash": {
+   "mat": "MAT-N-KAT-SNA-021"
+  },
+  "front": {
+   "product": "KAT-VIR-068"
+  }
+ },
+ "furniture": "data/styles/japandi.json",
+ "swatch": [
+  {
+   "role": "Sienos",
+   "id": "KAT-SNA-006"
+  },
+  {
+   "role": "Grindys",
+   "id": "KAT-GRD-020"
+  },
+  {
+   "role": "Tekstilė",
+   "id": "KAT-SVE-057"
+  },
+  {
+   "role": "Akcentas – antracitas",
+   "id": "KAT-VIR-036"
+  },
+  {
+   "role": "Šalavijas",
+   "id": "KAT-SNA-008"
+  },
+  {
+   "role": "Popierius",
+   "id": "KAT-SVS-022"
+  }
+ ]
+}

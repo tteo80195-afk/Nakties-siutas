@@ -1,0 +1,106 @@
+{
+ "id": "PAL-eco",
+ "kind": "style",
+ "style": "eco",
+ "name": "Ekologiškas",
+ "note": "Natūralus ąžuolas ir kamštis, molio ir žolelių tonai, medinės lamelės, medinis fasadas.",
+ "generated": true,
+ "source": "app/js/styles.js N.STYLES.eco",
+ "exterior": {
+  "facade.main": {
+   "mat": "MAT-N-FAC-WOOD-NATURAL"
+  },
+  "facade.accent": null,
+  "plinth": {
+   "mat": "MAT-PLINTH-GRAPHITE",
+   "color": "#55595f"
+  },
+  "roof.cover": {
+   "mat": "MAT-N-ROOF-SEAM-GREEN"
+  },
+  "roof.cover.flat": {
+   "mat": "MAT-ROOF-GREEN"
+  },
+  "frame.out": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#6b4a33"
+  },
+  "paving": {
+   "mat": "MAT-PAV-BLOCK"
+  },
+  "fence": {
+   "mat": "MAT-FENCE-PAINT",
+   "color": "#6b4a33"
+  }
+ },
+ "interior": {
+  "floor.day": {
+   "mat": "MAT-N-KAT-GRD-022"
+  },
+  "floor.night": {
+   "mat": "MAT-N-FL-CORK"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-FL-T-BEIGE-60"
+  },
+  "floor.hall": {
+   "mat": "MAT-N-FL-T-TERRA-30"
+  },
+  "floor.tech": {
+   "mat": "MAT-N-FL-CONCRETE"
+  },
+  "wall.in": {
+   "mat": "MAT-N-PAINT-SMELIS-SVIESUS"
+  },
+  "wall.in.bed": {
+   "mat": "MAT-N-PAINT-EUKALIPTAS"
+  },
+  "wall.in.kids": {
+   "mat": "MAT-N-PAINT-MENTA"
+  },
+  "wall.in.office": {
+   "mat": "MAT-N-PAINT-SAMANOS"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-KAT-SNA-031"
+  },
+  "ceiling": {
+   "mat": "MAT-CEIL-WOOD"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-TILE-GREEN"
+  },
+  "front": {
+   "mat": "MAT-FIN-LAMINATE",
+   "color": "#a3a383"
+  },
+  "top": {
+   "mat": "MAT-N-WT-WOOD-OAK"
+  },
+  "fabric": {
+   "mat": "MAT-FABRIC-WOVEN",
+   "color": "#d8d0c4"
+  },
+  "carcass": {
+   "mat": "MAT-FIN-OAK-VENEER",
+   "color": "#c9a27a"
+  },
+  "frame.in": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#6b4a33"
+  }
+ },
+ "products": {
+  "intDoor": "int-oak",
+  "door": "#b48a62",
+  "extDoor": "ext-brown",
+  "extDoorColor": "#6b4a33"
+ },
+ "swatch": [
+  "#b48a62",
+  "#e9dcc4",
+  "#b7c6b2",
+  "#7c8462",
+  "#5e7354"
+ ]
+}

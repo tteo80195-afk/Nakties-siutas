@@ -1,0 +1,106 @@
+{
+ "id": "PAL-classic",
+ "kind": "style",
+ "style": "classic",
+ "name": "Klasikinis",
+ "note": "Eglutės parketas, šiltos kreminės sienos, filenginės durys, žalvaris.",
+ "generated": true,
+ "source": "app/js/styles.js N.STYLES.classic",
+ "exterior": {
+  "facade.main": {
+   "mat": "MAT-N-FAC-PLASTER-CREAM"
+  },
+  "facade.accent": null,
+  "plinth": {
+   "mat": "MAT-PLINTH-GRAPHITE",
+   "color": "#8d8a84"
+  },
+  "roof.cover": {
+   "mat": "MAT-N-ROOF-CERAMIC-ENGOBE"
+  },
+  "roof.cover.flat": {
+   "mat": "MAT-N-ROOF-BITUMEN"
+  },
+  "frame.out": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#ffffff"
+  },
+  "paving": {
+   "mat": "MAT-PAV-BLOCK"
+  },
+  "fence": {
+   "mat": "MAT-FENCE-PAINT",
+   "color": "#1f3a5f"
+  }
+ },
+ "interior": {
+  "floor.day": {
+   "mat": "MAT-N-FL-HERRING-OAK"
+  },
+  "floor.night": {
+   "mat": "MAT-N-FL-HERRING-LIGHT"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-FL-TILE-MARBLE"
+  },
+  "floor.hall": {
+   "mat": "MAT-N-FL-T-PATCHWORK"
+  },
+  "floor.tech": {
+   "mat": "MAT-N-FL-CONCRETE"
+  },
+  "wall.in": {
+   "mat": "MAT-N-RAL-9001"
+  },
+  "wall.in.bed": {
+   "mat": "MAT-N-PAINT-PUDRA"
+  },
+  "wall.in.kids": {
+   "mat": "MAT-N-PAINT-SALAVIJAS-SVIESUS"
+  },
+  "wall.in.office": {
+   "mat": "MAT-N-PAINT-BUTELIS"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-WP-DAMASK"
+  },
+  "ceiling": {
+   "mat": "MAT-N-CEIL-GK-WARM"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-TILE-MARBLE"
+  },
+  "front": {
+   "mat": "MAT-FIN-LAMINATE",
+   "color": "#e3dccf"
+  },
+  "top": {
+   "mat": "MAT-N-WT-QUARTZ-CALACATTA"
+  },
+  "fabric": {
+   "mat": "MAT-FABRIC-WOVEN",
+   "color": "#3e4a5c"
+  },
+  "carcass": {
+   "mat": "MAT-FIN-OAK-VENEER",
+   "color": "#6e4a32"
+  },
+  "frame.in": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#ffffff"
+  }
+ },
+ "products": {
+  "intDoor": "int-panel",
+  "door": "#f5f5f2",
+  "extDoor": "ext-classic",
+  "extDoorColor": "#1f3a5f"
+ },
+ "swatch": [
+  "#c39a70",
+  "#f4ecdc",
+  "#ecd8d2",
+  "#3e4a5c",
+  "#d9b26a"
+ ]
+}

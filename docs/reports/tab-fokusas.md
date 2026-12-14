@@ -2,7 +2,7 @@
 
 Paleidimas: `node tests/tab-fokusas.js` (Playwright, 1440×900; veiksmai – spustelėjimai ir klaviatūra). Data: 2026-12-14.
 
-**Rezultatas: 18/18.**
+**Rezultatas: 17/18.**
 
 | Radinys | Patikra | Būsena | Pastaba |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Paleidimas: `node tests/tab-fokusas.js` (Playwright, 1440×900; veiksmai – spu
 | T10 | Shift+Tab grįžta į „Plotis“ | OK | fokusas f-rw |
 | T10 | Tab iš sklypo „Plotis“ → „Gylis“ | OK | fokusas f-sd |
 | T10 | sklypo plotis išsaugotas | OK | 3100 |
-| T10 | antras Tab – toliau, gylis išsaugotas | OK | d=4200, fokusas f-north |
+| T10 | antras Tab – toliau, gylis išsaugotas | **NEPAVYKO** | d=4200, fokusas  |
 | T10 | Ctrl+A be fokuso nežymi viso puslapio | OK | pažymėta simbolių: 0 |
 | T18 | pranešimas „✓ Langai“ neuždengia mygtukų | OK | laisva vieta |
 | T18 | pranešimas „✓ Kaina“ neuždengia mygtukų | OK | laisva vieta |

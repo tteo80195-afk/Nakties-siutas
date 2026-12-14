@@ -1,0 +1,106 @@
+{
+ "id": "PAL-country",
+ "kind": "style",
+ "style": "country",
+ "name": "Kaimo / sodybos",
+ "note": "Pušis, medinės lubos, žalsvi ir smėlio tonai, raudoni fasado akcentai.",
+ "generated": true,
+ "source": "app/js/styles.js N.STYLES.country",
+ "exterior": {
+  "facade.main": {
+   "mat": "MAT-N-FAC-WOOD-RED"
+  },
+  "facade.accent": null,
+  "plinth": {
+   "mat": "MAT-PLINTH-GRAPHITE",
+   "color": "#55595f"
+  },
+  "roof.cover": {
+   "mat": "MAT-N-ROOF-CERAMIC-NATURAL"
+  },
+  "roof.cover.flat": {
+   "mat": "MAT-ROOF-GREEN"
+  },
+  "frame.out": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#ffffff"
+  },
+  "paving": {
+   "mat": "MAT-PAV-BLOCK"
+  },
+  "fence": {
+   "mat": "MAT-FENCE-PAINT",
+   "color": "#6b4a33"
+  }
+ },
+ "interior": {
+  "floor.day": {
+   "mat": "MAT-N-FL-PINE"
+  },
+  "floor.night": {
+   "mat": "MAT-N-FL-PINE"
+  },
+  "floor.wet": {
+   "mat": "MAT-N-FL-T-TERRA-30"
+  },
+  "floor.hall": {
+   "mat": "MAT-N-FL-T-TERRA-30"
+  },
+  "floor.tech": {
+   "mat": "MAT-N-FL-CONCRETE"
+  },
+  "wall.in": {
+   "mat": "MAT-N-PAINT-LINAS"
+  },
+  "wall.in.bed": {
+   "mat": "MAT-N-PAINT-SALAVIJAS-SVIESUS"
+  },
+  "wall.in.kids": {
+   "mat": "MAT-N-PAINT-VANILE"
+  },
+  "wall.in.office": {
+   "mat": "MAT-N-PAINT-ALYVMEDIS"
+  },
+  "wall.accent": {
+   "mat": "MAT-N-WOOD-PANEL-WHITE"
+  },
+  "ceiling": {
+   "mat": "MAT-CEIL-WOOD"
+  },
+  "wall.in.wet": {
+   "mat": "MAT-N-TILE-SAGE-METRO"
+  },
+  "front": {
+   "mat": "MAT-FIN-LAMINATE",
+   "color": "#8c9a82"
+  },
+  "top": {
+   "mat": "MAT-N-WT-WOOD-OAK"
+  },
+  "fabric": {
+   "mat": "MAT-FABRIC-WOVEN",
+   "color": "#6f7d5c"
+  },
+  "carcass": {
+   "mat": "MAT-FIN-OAK-VENEER",
+   "color": "#c9a27a"
+  },
+  "frame.in": {
+   "mat": "MAT-FRAME-PVC",
+   "color": "#ffffff"
+  }
+ },
+ "products": {
+  "intDoor": "int-panel",
+  "door": "#c08a52",
+  "extDoor": "ext-brown",
+  "extDoorColor": "#6b4a33"
+ },
+ "swatch": [
+  "#dcbb8a",
+  "#e8dfcf",
+  "#a8b8a0",
+  "#8f2f24",
+  "#6f7d5c"
+ ]
+}

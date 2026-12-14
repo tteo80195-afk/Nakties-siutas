@@ -134,10 +134,12 @@
     for (const [key, set] of PBR_SETS) {
       if (SCAN_DONE.has(set)) continue;
       const [tex, color, tile] = key.split('|');
-      const sp = SCAN_PBR[tex];
+      const m = set.mat || { tex, color, tile: tile ? +tile : undefined };
+      // E7: rinkinys ir pakartojimas iš medžiagos įrašo (core/materials.js: lentos – lentų skaičius × plotis); be įrašo – SCAN_PBR
+      const ov = matHook('scanOf', m);
+      const sp = ov === undefined ? SCAN_PBR[tex] : ov && (ov.tiles ? [ov.set, 'tiles'] : [ov.set, ov.wx, ov.wy, ov.rot]);
       if (!sp) continue;
       jobs.push(scanAsset(sp[0]).then((a) => {
-        const m = set.mat || { tex, color, tile: tile ? +tile : undefined };
         let wx = sp[1], wy = sp[2], src = a, tag = sp[0];
         const rot = !!sp[3];
         if (sp[1] === 'tiles') {

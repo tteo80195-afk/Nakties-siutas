@@ -28,7 +28,7 @@
   },
   "interior": {
    "floor.day": "floor", "floor.night": "floor", "floor.wet": "floor", "floor.hall": "floor", "floor.tech": "floor",
-   "wall.in": "wall.in", "wall.in.bed": "wall.in", "wall.in.kids": "wall.in", "wall.in.office": "wall.in", "wall.accent": "wall.in", "wall.in.wet": "wall.in",
+   "wall.in": "wall.in", "wall.in.bed": "wall.in", "wall.in.kids": "wall.in", "wall.in.office": "wall.in", "wall.accent": "wall.in", "wall.accent.bed": "wall.in", "wall.in.wet": "wall.in",
    "ceiling": "ceiling", "front": "front", "top": "top", "fabric": "fabric", "carcass": "carcass", "frame.in": "frame.in", "splash": "wall.in"
   }
  }

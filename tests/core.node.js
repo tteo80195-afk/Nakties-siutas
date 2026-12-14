@@ -3,11 +3,11 @@
 // N.Core.derive(p) 3 šablonams iš tests/golden/projects/<šablonas>.json (eksportuota iš naršyklės: node tests/v2-derive.js --export).
 // Tikrinama: D.areas (naud, bendr, statybinis) ir kiekvieno kambario grynasis plotas = auksinis vaizdas tests/golden/<šablonas>.json;
 // D.rooms, D.walls (core/walls.js raktai), D.slabs (core/structure.js), D.takeoff (core/takeoff.js), D tingumas ir talpykla; ≤ 10 s.
-// Jei įkeltas sąmatos ir normų kodas (estimate.js, norms.js) – ir D.cost.total = auksinė suma, D.energy klasė = auksinė.
+// D.cost, D.energy, D.norms – suskaičiuojami be naršyklės; jų sutapimą su naršykle tikrina tests/v2-derive.js (node tests/core.node.js --json).
 const vm = require('vm'), fs = require('fs'), path = require('path');
 const T0 = Date.now();
 const APP = path.join(__dirname, '../app');
-const TPL = (process.argv[2] || 'seimos-100,mansarda-130,su-rusiu').split(',');
+const TPL = ((process.argv.slice(2).find((a) => !a.startsWith('--'))) || 'seimos-100,mansarda-130,su-rusiu').split(',');
 const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? '' : String(info) });
 
 // --- smėlio dėžė: window = globalus objektas, minimalus document / localStorage
@@ -26,7 +26,7 @@ sb.window = sb; sb.self = sb; sb.globalThis = sb;
 vm.createContext(sb);
 const order = [...fs.readFileSync(path.join(APP, 'index.html'), 'utf8').matchAll(/src="(js\/[^"]+)"/g)].map((m) => m[1]);
 // minimalus modelis: branduolys + modelis, katalogas, kainos, pastogė, sąmata, reljefas, stogas, normos (be UI / 3D / PDF)
-const WANT = new Set(['js/i18n.js', 'js/model.js', 'js/catalog.js', 'js/catalog-plus.js', 'js/stairs.js', 'js/styles.js', 'js/prices-sheet.js', 'js/prices.js', 'js/prices-site.js', 'js/site-prices.js', 'js/kat-data.js', 'js/kat-import.js', 'js/catalog-variants.js', 'js/attic.js', 'js/estimate.js', 'js/terrain.js', 'js/roofgeo.js', 'js/norms.js', 'js/furncheck.js', 'js/struct-data.js', 'js/tarpatramis.js', 'js/structcheck.js', 'js/schedule-data.js', 'js/grk-data.js', 'js/schedule.js', 'js/templates.js', 'js/generator.js', 'js/price-unc.js', 'js/pro.js', 'js/renovacija.js', 'js/kitchen.js']);
+const WANT = new Set(['js/i18n.js', 'js/model.js', 'js/catalog.js', 'js/catalog-plus.js', 'js/stairs.js', 'js/styles.js', 'js/prices-sheet.js', 'js/prices.js', 'js/prices-site.js', 'js/site-prices.js', 'js/kat-data.js', 'js/kat-import.js', 'js/catalog-variants.js', 'js/attic.js', 'js/estimate.js', 'js/terrain.js', 'js/roofgeo.js', 'js/norms.js', 'js/plan2d.js', 'js/furncheck.js', 'js/struct-data.js', 'js/tarpatramis.js', 'js/structcheck.js', 'js/engineering.js', 'js/schedule-data.js', 'js/grk-data.js', 'js/schedule.js', 'js/templates.js', 'js/generator.js', 'js/price-unc.js', 'js/pro.js', 'js/renovacija.js', 'js/kitchen.js']);
 const loaded = [], failed = [];
 for (const f of order) {
   if (!f.startsWith('js/core/') && !WANT.has(f)) continue;
@@ -38,8 +38,7 @@ const N = sb.N;
 const core = loaded.filter((f) => f.startsWith('js/core/'));
 chk(N && N.Core && typeof N.Core.derive === 'function' && typeof N.Core.areas === 'function', `įkelta ${loaded.length} failų (core ${core.length}), N.Core.derive ir N.Core.areas yra`, failed.slice(0, 3).join(' || '));
 chk(!failed.some((f) => f.startsWith('js/core/')), 'visi core/*.js įsikelia be naršyklės', failed.filter((f) => f.startsWith('js/core/')).join(' || '));
-const hasCost = loaded.includes('js/estimate.js') && !failed.some((f) => /estimate\.js|prices\.js/.test(f));
-const hasNorms = loaded.includes('js/norms.js') && !failed.some((f) => /norms\.js/.test(f));
+const JSON_MODE = process.argv.includes('--json'), JSON_OUT = {};
 
 const near = (a, b, d = 0.011) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= d;
 for (const id of TPL) {
@@ -70,10 +69,12 @@ for (const id of TPL) {
   const slabsN = N.Core.Structure ? N.Core.Structure.slabs(p).length : 0;
   if (D.slabs.length !== slabsN) bad.push(`D.slabs ${D.slabs.length} ≠ ${slabsN}`);
   if (D.takeoff.src !== 'core/takeoff' || !D.takeoff.lines.length) bad.push(`D.takeoff ${D.takeoff.src} ${D.takeoff.lines.length}`);
+  // sąmata, normos, energija: turi būti suskaičiuojami ir sutapti su seniais keliais (N.estimate, N.Norms); su naršykle lygina tests/v2-derive.js (--json)
   let extra = '';
-  if (process.env.DBG) console.log(id, JSON.stringify(Object.fromEntries(D.cost.stages.map((s) => [s.key, Math.round(s.cost)]))));
-  if (hasCost) { const tot = D.cost.total; if (!near(tot, G.total, 0.02)) bad.push(`D.cost.total ${tot} ≠ auksinė ${G.total}`); extra += ` sąmata ${Math.round(tot)} €`; }
-  if (hasNorms) { const e = D.energy; if (G.cls && (!e || e.cls !== G.cls)) bad.push(`D.energy ${e && e.cls} ≠ ${G.cls}`); if (!D.norms || !Array.isArray(D.norms.list)) bad.push('D.norms'); extra += `, klasė ${e && e.cls}, normų radinių ${D.norms.list.length}`; }
+  const R = { naud: A.naud, bendr: A.bendr, build: A.build, axis: A.axis, rooms: Object.fromEntries(Object.entries(D.rooms).map(([k, v]) => [k, v.netArea])) };
+  try { const c = D.cost; R.total = c.total; R.stages = Object.fromEntries(c.stages.map((x) => [x.key, x.cost])); if (!(c.total > 0) || c !== D.cost) bad.push('D.cost'); extra += ` sąmata ${Math.round(c.total)} €`; } catch (e) { bad.push('D.cost: ' + e.message); }
+  try { const e = D.energy; R.cls = e && e.cls; const n = D.norms; R.norms = n && n.list.length; if (!e || !n || !Array.isArray(n.list) || !n.counts) bad.push('D.energy / D.norms'); extra += `, klasė ${R.cls}, normų radinių ${R.norms}`; } catch (e) { bad.push('D.norms: ' + e.message); }
+  JSON_OUT[id] = R;
   const same = N.Core.derive(p) === D;
   p._rev = (p._rev || 0) + 1;
   const fresh = N.Core.derive(p) !== D;
@@ -82,6 +83,7 @@ for (const id of TPL) {
 }
 const ms = Date.now() - T0;
 chk(ms <= 10000, `trukmė ${ms} ms ≤ 10 s`);
+if (JSON_MODE) { console.log(JSON.stringify(JSON_OUT)); process.exit(0); }
 out.forEach((c) => console.log((c.ok ? 'OK   ' : 'FAIL ') + c.name + (c.info ? ' – ' + c.info : '')));
 if (failed.length) console.log('Neįsikėlė (ne core):', failed.join(' | '));
 const ok = out.every((c) => c.ok);
