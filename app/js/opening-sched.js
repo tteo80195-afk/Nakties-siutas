@@ -82,7 +82,8 @@
   };
 
   const n2 = (v, d = 2) => (v == null ? '—' : v.toFixed(d).replace('.', ','));
-  const eur = (v) => Math.round(v).toLocaleString('lt-LT').replace(/ /g, ' ');
+  // TK-403: vieneto kaina ir suma – 2 skaitmenys po kablelio (eilučių suma = „Iš viso“; kainos – su PVM, kaip visos programos kainos)
+  const eur = (v) => (N.Core && N.Core.num2 ? N.Core.num2(v) : (Math.round(v * 100) / 100).toFixed(2).replace('.', ','));
   const lvNames = (ty) => ty.levels.map((li) => N.levelName(li)).join(', ');
   OS.HEAD = () => [t('Žymuo'), t('Tipas'), t('Rėmas / paskirtis'), t('Plotis × aukštis, mm'), t('Palangė h, mm'), t('Kiekis, vnt.'), t('Plotas, m²'), t('Uw, W/(m²·K)'), t('Vnt. kaina, €'), t('Suma, €'), t('Aukštai')];
   OS.rows = (p) => OS.marks(p).types.map((ty) => [ty.mark, ty.type, ty.frame, mm(ty.w) + ' × ' + mm(ty.h), ty.sill == null ? '—' : mm(ty.sill), ty.qty, n2(ty.area * ty.qty), ty.U == null ? '—' : n2(ty.U), eur(ty.unit), eur(ty.total), lvNames(ty)]);
@@ -146,7 +147,7 @@
     if (last) {
       const y = HH + RH * rows.length + 7;
       const aW = M.types.filter((x) => x.kind === 'window').reduce((s, x) => s + x.area * x.qty, 0);
-      out.tx(U(W / 2), -U(y), t('Iš viso: langų {w} vnt. ({a} m²), durų {d} vnt.; suma {s} € (su montavimu ir palangėmis, be PVM).', { w: M.win, a: n2(aW), d: M.door, s: eur(M.total) }), { h: 2.6, b: true, L: 'TEKSTAS' }); // centruota: Out.bbox teksto plotį skaičiuoja į abi puses
+      out.tx(U(W / 2), -U(y), t('Iš viso: langų {w} vnt. ({a} m²), durų {d} vnt.; suma {s} € (su montavimu ir palangėmis, su PVM).', { w: M.win, a: n2(aW), d: M.door, s: eur(M.total) }), { h: 2.6, b: true, L: 'TEKSTAS' }); // centruota: Out.bbox teksto plotį skaičiuoja į abi puses
     }
     return { out, info: { schedule: { page, rows: rows.length, types: M.types.length, win: M.win, door: M.door, total: M.total } } };
   }
