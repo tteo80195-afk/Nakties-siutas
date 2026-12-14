@@ -8,7 +8,7 @@ kiekvienam radiniui – regresijos testas.
 
 | Sritis | Testas | Būsena |
 |---|---|---|
-| 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6 projektų**, 297 patikros: 217 sutampa, 80 žinomų radinių (taisoma), 0 naujų nukrypimų; įtraukta į `tests/check.sh` |
+| 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6 projektų**, 297 patikros: 247 sutampa, 50 žinomų radinių (taisoma), 0 naujų nukrypimų; įtraukta į `tests/check.sh` |
 | 2. Invariantai (viena kaina, vienas plotas, kiekiai = sąmata, be kainos, 3 būsenos) | `tests/tikslumas-invariantai.js` | 7 invariantai × 29 šablonai, 9/9 tyčinių gedimų pagauti; TK-301…303; derinama prie naujo kainos modelio (priedai – eilutės „extras“) |
 | 3. Radiniai T42–T76 (patvirtinti) | `tests/tikslumas-samata.js` (21/21), `tests/tikslumas-konstrukcijos.js`, `tests/tikslumas-stogai.js` | T47 (sąramos), T48, T50, T52, T54, T71 ištaisyti; konstrukcijos ir stogai – vyksta |
 | 4. Konstrukcijų tikslumas | `tests/tikslumas-konstrukcijos.js` | vyksta |
@@ -56,6 +56,29 @@ balansas parašytas iš naujo). Iš `app/` nieko neimama.
 | T47 | Sąramos angoms laikančiose vidinėse sienose | 20 cm siena su 90 cm durimis: SIE-07 0 → 1,4 m | `tikslumas-samata.js` |
 | T71 | Tinkavimas pagal sienos medžiagą (`|| true` pašalintas) | 4 × 4 m tarp 2 mūrinių ir 2 GK sienų: SAP-01 22,4 → 11,2 m²; šablonų suma −0,6…−1,85 % | `tikslumas-samata.js` |
 | T54 | ŠPP grindinio šildymo vamzdis žiniaraštyje su oras–oras / radiatoriais | 100 m² ŠPP + INZ-32: 670 → 0 m | `tikslumas-samata.js` |
+
+### Ištaisyta (rankinių etalonų radiniai)
+
+| ID | Kas | Buvo → tapo | Rankinis | Testas |
+|---|---|---|---:|---|
+| TK-258 | Virtuvės moduliai B90/W45/U30/U45/U90 turėjo „būsimus“ KAT kodus, susiduriančius su kitomis prekėmis | B90 475 → 154 €; l-virtuve virtuvė 7 113 → 6 792 € | 154 / 6 792 € | `tikslumas-zinarastis.js` |
+| TK-107 | Pamatų modelyje padas skaičiuotas du kartus | l-istriza betonas 34,22 → 29,15 m³ | 29,15 | `tikslumas-zinarastis.js` |
+| TK-106 | Žiniaraščio betonas pagal normą 0,36 m³/m, ne pagal pamatų modelį | 17,53 → 29,15 m³ (seimos-100: 20,44 → 33,95) | 29,15 | `tikslumas-zinarastis.js` |
+| TK-260 | Veja – atimamas ašių plotas | 564 → 557 m² (šablonai −0,011…−0,021 %) | 556,64 | `tikslumas-zinarastis.js` |
+| TK-261 | Žemės darbai 50 cm tinkleliu | 17,93 → 14,735 m³ (25 cm suderintas tinklelis) | 14,738 | `tikslumas-zinarastis.js` |
+| TK-262 | Po namu su juostiniais pamatais žemė nenukasama iki grindų pagrindo | 0 → 49,795 m³; PAM-04 17,9 → 64,5 m³ | 64,53 | `tikslumas-zinarastis.js` |
+| TK-263 | Atraminių sienelių slenkstis atkarpų galuose | 23,2 → 22,6 m | 22,6 | `tikslumas-zinarastis.js` |
+| TK-112 | Dalinis rūsys: dalis be rūsio – „grindys virš lauko“, trūko Ψ | Henv 56,48 → 54,80; Kers 2,08 → 2,10 | 54,8 / 2,11 | `tikslumas-energija.js` |
+| TK-104 | Energijoje stogas iš coverRects (įstrižas kampas) | stogo U·A 8,57 → 9,02 W/K | 9,02 | `tikslumas-energija.js` |
+| TK-256 | Pastogės stogo gaubtas = planas / cos α | 110,95 → 89,89 m² (tinklelis 20 cm, −0,4 %) | 90,24 | `tikslumas-energija.js` |
+| TK-257 | Šildomas tūris – pagal vidinius matmenis, pastogėje po nuožulnomis | 366,94 → 360,03 m³ | 360,12 | `tikslumas-energija.js` |
+| TK-108 | Grynasis kontūras atima pusę `intWall`, ne tikro vidinės sienos storio | 37,884 → 37,455 m² | 37,455 | `tikslumas-energija.js` |
+| TK-301 | CSV be tarpinės sumos (sąmata be priedų) | pridėta eilutė „Tarpinė suma (sąmata be priedų)“ | – | `tikslumas-invariantai.js` |
+| TK-302 | PDF normų lape plotas apvalinamas dukart | 103,548 → „103,5“ (ne „103,6“) | – | `tikslumas-invariantai.js` |
+
+**Etalono rankinės reikšmės pakeistos (su STR citata, ne pagal programą):**
+- `mansarda` šildomas plotas Ap 130,75 → 138,24 m²: STR 2.01.02:2016 7 priedo 3 p. – „šildomas plotas apskaičiuojamas pagal vidinius pastato matmenis … visų šildomų pastato patalpų grindų plotų suma“; 1,6 m ribos nėra (ji – naudingojo ploto, STR 2.02.01). Naudingasis plotas lieka 130,75.
+- `rusys` šildomas tūris 347,86 → 357,94 m³: 7 priedo 4 p. – tūris „pagal vidinius šildomų patalpų matmenis“, laiptų anga grindyse patalpos tūrio nemažina. Ta pati pataisa – `tests/energija-rankinis.js`.
 
 ### Atviri (rankiniai etalonai) – taisoma
 
@@ -131,4 +154,13 @@ plotas, kraigai, latakai, vėjalentės, frontonai fasade, U·A sienoms ir langam
 
 ## Laukia eksperto
 
-_(pildoma)_
+**Energetikos auditoriui (STR 2.01.02:2016):**
+- TK-501: kai C1 > 1 (klasės C–G), STR skaičiuoja per atskaitinį pastatą (81 p., 2.602–2.604): C1 = 1 + (Q − Q_N)/(Q_R.H − Q_N.H); programa naudoja paprastą santykį. A++ neveikia.
+- TK-502: Kers (89 p., 2.613) vardiklyje tik šildymas, vėdinimo elektra ir vėsinimas; programa įtraukia ir karštą vandenį – Kers mažesnis (atsargu). Šablonų Kers 1,50–2,72, klasė nesikeistų.
+- TK-503: netikrinami trys A++ reikalavimai (1 lentelė): 7.4 pertvarų ir perdangų šiluminės savybės, 7.6 / 93.1 p. Q_H ≤ 451·Ap^−0,39, 7.9 / 93.2 p. Q_PR ≤ 546·Ap^−0,2. Pagal 93.1 p. visi šablonai turi atsargą (qh 21–53 kWh/m² prieš ribą 47–94).
+- C2 neįskaičiuoja karšto vandens cirkuliacijos nuostolių (39.1 p., 2.132).
+- Ar laiptų angą įskaičiuoti į šildomą plotą Ap (7 priedo 3.2 p. – laiptinės sumuojamos kiekviename aukšte); dabar atimama.
+
+**Konstruktoriui:**
+- Juostinio pamato skerspjūvis: viršus −0,20 m, siena išorinės sienos storio, padas (storis + 0,30) × 0,30 m, pado altitudė pagal įšalą (−0,45 − 1,20, apvalinama žemyn iki 10 cm) – inžinerinė prielaida.
+- Po juostiniais pamatais žemė lyginama ir užpilama iki −0,45 m (grindų pagrindas).
