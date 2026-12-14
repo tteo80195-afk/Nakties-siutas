@@ -18,7 +18,7 @@
   /* CED-02 pamatai ir įšalas. Įšalo gylis Lietuvoje 1,0–1,2 m (RSN 156-94 „Statybinė klimatologija“ – grunto įšalo gyliai;
      pamato pado gylio reikalavimas – LST EN 1997-1 „Eurokodas 7“, 6.4 p.). TODO-patikrinti: konkretų įšalo gylį vietovei ir šildomo pastato mažinimą. */
   const FROST_DEF = 120;
-  N.FROST_SRC = 'LT įšalo gylis 1,0–1,2 m (RSN 156-94 „Statybinė klimatologija“; pado gylis – LST EN 1997-1, 6.4 p.) – TODO-patikrinti';
+  N.FROST_SRC = 'LT įšalo gylis 1,0–1,2 m (RSN 156-94 „Statybinė klimatologija“; pado gylis – LST EN 1997-1, 6.4 p.) – prielaida, tikslinama'; // TODO-patikrinti vietovės įšalo gylį
   const STEP_H = 30; // pakopinių pamatų pakopos aukštis, cm
   const STEP_L = 100; // mažiausias pakopos ilgis, cm
   /** „1 pakopa, 2 pakopos, 10 pakopų“ (lietuvių k. daugiskaita). */
@@ -430,7 +430,7 @@
     } else if (fnd === 'PAM-02' && lo >= 0) {
       R.profile.forEach((q) => (q.base = base0));
       R.frostProtected = true;
-      R.msgs.push('Šiltinta plokštė – sekli, įšalo apsauga horizontaliu XPS sparnu aplink pastatą (LST EN ISO 13793 – TODO-patikrinti); gylio taisyklė netaikoma.');
+      R.msgs.push('Šiltinta plokštė – sekli, įšalo apsauga horizontaliu XPS sparnu aplink pastatą (LST EN ISO 13793; prielaida – tikslinama); gylio taisyklė netaikoma.');
       if (R.natVar > 50) { R.ok = false; R.msgs.push(`Žemė po namu skiriasi ${N.fmtN(R.natVar / 100, 2)} m – plokštei reikės aukšto užpylimo. Šlaite tinkamesni juostiniai (pakopiniai) pamatai.`); }
     } else {
       // juostiniai arba rūsio sienų pamatai

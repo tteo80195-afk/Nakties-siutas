@@ -2048,7 +2048,7 @@
       if (!list.length) h += '<p class="mu">Klaidų nerasta.</p>';
       h += furnGroup(app);
       const cl = checklist(p), ok = cl.filter((c) => c.status === 'Atitinka').length, app2 = cl.filter((c) => c.status !== 'Netaikoma').length;
-      h += `</div><div><h2>Normų ataskaita</h2><p class="mu">Patikrinta ${app2} taisyklių, ${ok} atitinka. Ataskaitą su visų taisyklių būsena galite pridėti prie užklausos statybininkui ar architektui.</p><div class="row"><button class="btn" data-act="nrep-print">Spausdinti ataskaitą</button><button class="btn" data-act="nrep-csv">Atsisiųsti CSV</button></div>`;
+      h += `</div><div><h2>Normų ataskaita</h2><p class="mu">Patikrinta ${app2} ${N.plural(app2, 'taisyklė', 'taisyklės', 'taisyklių')}, ${ok} atitinka. Ataskaitą su visų taisyklių būsena galite pridėti prie užklausos statybininkui ar architektui.</p><div class="row"><button class="btn" data-act="nrep-print">Spausdinti ataskaitą</button><button class="btn" data-act="nrep-csv">Atsisiųsti CSV</button></div>`;
       return h + '</div>';
     },
     /** Kviečiama po kiekvieno skydelio perpiešimo: ženkliukas ant „Sąmata“ žingsnio ir plano žymėjimas. */
@@ -2217,7 +2217,7 @@
     doc.text(lt('Normų ataskaita'), 14, 16);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(93, 101, 115);
     const ok = cl.filter((c) => c.status === 'Atitinka').length, on = cl.filter((c) => c.status !== 'Netaikoma').length;
-    doc.text(lt(`Patikrinta ${on} taisyklių, ${ok} atitinka. Supaprastinta patikra pagal STR, ne oficiali ekspertizė.`), 14, 22);
+    doc.text(lt(`Patikrinta ${on} ${N.plural(on, 'taisyklė', 'taisyklės', 'taisyklių')}, ${ok} atitinka. Supaprastinta patikra pagal STR, ne oficiali ekspertizė.`), 14, 22);
     let y = 30;
     doc.setFontSize(8); doc.setTextColor(93, 101, 115);
     doc.text('Nr.', 14, y); doc.text(lt('Taisyklė'), 22, y); doc.text(lt('Būsena'), 104, y); doc.text(lt('Pastabos'), 128, y);

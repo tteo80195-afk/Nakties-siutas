@@ -1,0 +1,197 @@
+/* Namo konfigūratorius — šablonų sutvarkymas prieš atidarant (nepriklausomo audito 9 radinys).
+   Šablonai sudaromi programiškai (templates.js), todėl kai kurie baldai atsiduria prieš langus ar užstoja praėjimus.
+   Čia – vienas bendras taisytojas:
+   1) virtuvės blokas su viršutinėmis spintelėmis prieš langą → apatinės spintelės + viršutinės tik tarp langų;
+      aukšta spinta ar spintelė prieš langą – pastumiama palei sieną;
+   2) baldų patikros (furncheck.js) pastabos – baldas pastumiamas (palei sieną arba nuo jos), jei nepavyksta ir baldas
+      neprivalomas (augalas, toršeras, lentyna…) – pašalinamas;
+   3) namas arčiau nei 3 m nuo sklypo ribos – sklypas pastumiamas (norms.js „Pastumti iki normos“) arba pažymimas kaimyno sutikimas.
+   Kad šablonų atidarymas nesulėtėtų, pataisos apskaičiuojamos iš anksto: `node tests/sablonu-baldai.js --write` įrašo jas į
+   js/tplfix-data.js (N.TPLFIX_DATA). Čia jos tik pritaikomos – su patikra, kad baldas tas pats (kategorija ir vieta);
+   pasikeitus šablonui pasenusi pataisa praleidžiama, o testas parodo, kad reikia sugeneruoti iš naujo. */
+(function () {
+  const N = window.N;
+  if (!N || !N.TEMPLATES || !N.G) return;
+  const G = N.G;
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const DEF = (cat) => N.ITEMS[cat] || {};
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const OPTIONAL = /^(plant|lamp-floor|armchair|pouf|shelf|nightstand|dresser|bench|toy|bookcase|side-table|lamp)/;
+  const TALL = /^(kit-tall|wardrobe|shelf|pantry|fridge|bookcase|closet|hall-wardrobe)/;
+
+  /* ---------- Geometrija ---------- */
+  const axes = (it) => { const a = ((it.rot || 0) * Math.PI) / 180; return { u: [Math.cos(a), Math.sin(a)], f: [-Math.sin(a), Math.cos(a)] }; };
+  const zOf = (it) => (it.z != null ? it.z : DEF(it.cat).z || 0);
+  /** Langai, prieš kuriuos stovi daiktas (nugarėlė prie lango sienos, persidengia išilgai, aukščiai kertasi). */
+  function windowsBehind(p, it, g) {
+    const dm = N.itemDims(it), { u, f } = axes(it);
+    const back = [it.x - f[0] * dm.d / 2, it.y - f[1] * dm.d / 2];
+    const z0 = zOf(it), z1 = z0 + dm.h;
+    const out = [];
+    g.openings.forEach((x) => {
+      if (!x.wall || x.o.kind !== 'window' || x.roof) return;
+      const fr = N.openingFrame(x);
+      const v = [fr.c[0] - back[0], fr.c[1] - back[1]];
+      const along = v[0] * u[0] + v[1] * u[1], off = Math.abs(v[0] * f[0] + v[1] * f[1]);
+      if (off > fr.t / 2 + 20 || Math.abs(fr.u[0] * u[0] + fr.u[1] * u[1]) < 0.9) return;
+      const a = along - x.o.w / 2, b = along + x.o.w / 2;
+      if (b < -dm.w / 2 + 3 || a > dm.w / 2 - 3) return;
+      const sill = +x.o.sill || 0, top = sill + (+x.o.h || 0);
+      if (!(z0 < top - 1 && z1 > sill + 1)) return;
+      out.push({ a, b, sill, top });
+    });
+    return out;
+  }
+  const roomOf = (p, it) => p.rooms.find((r) => r.level === it.level && !N.isOutdoor(r) && G.inPoly([it.x, it.y], r.pts));
+  const issuesOf = (p, li) => N.FurnCheck.compute(p, li);
+
+  /* ---------- Pataisų skaičiavimas (generatorius ir testas) ---------- */
+  /** raw – šablono build() rezultatas. Grąžina operacijų sąrašą. */
+  function compute(raw) {
+    const p = N.normalize(clone(raw));
+    if (!p.items || p.items.length !== (raw.items || []).length) return [];
+    const ops = [];
+    const idx = (it) => p.items.indexOf(it);
+    const key = (it) => ({ i: idx(it), cat: it.cat, x: r1(it.x), y: r1(it.y) });
+    const orig = new Map(p.items.map((it) => [it, key(it)]));
+    // 1) virtuvė ir aukšti baldai prieš langus
+    p.levels.forEach((L) => {
+      const g = N.levelGeom(p, L.idx);
+      p.items.filter((it) => it.level === L.idx).slice().forEach((it) => {
+        const c = DEF(it.cat);
+        if (c.outdoor || c.stairs) return;
+        const W = windowsBehind(p, it, g);
+        if (!W.length) return;
+        if (c.model === 'kitchen' && N.ITEMS['kit-base-low'] && N.ITEMS['kit-upper']) {
+          // apatinės lieka (langų palangės aukščiau stalviršio), viršutinės – tik sienos dalyse be langų
+          if (W.some((w) => w.sill < 90)) return;
+          const dm = N.itemDims(it), { u, f } = axes(it);
+          ops.push(Object.assign({ op: 'cat', to: 'kit-base-low' }, orig.get(it)));
+          it.cat = 'kit-base-low';
+          let free = [[-dm.w / 2, dm.w / 2]];
+          W.forEach((w) => { const a = w.a - 5, b = w.b + 5; free = free.flatMap(([s, e]) => [[s, Math.min(e, a)], [Math.max(s, b), e]]).filter(([s, e]) => e - s >= 40); });
+          free.forEach(([s, e]) => {
+            const m = (s + e) / 2, back = [it.x - f[0] * dm.d / 2, it.y - f[1] * dm.d / 2], ud = N.ITEMS['kit-upper'].d;
+            const ni = { id: N.uid('i'), level: it.level, cat: 'kit-upper', x: r1(back[0] + u[0] * m + f[0] * ud / 2), y: r1(back[1] + u[1] * m + f[1] * ud / 2), rot: it.rot || 0, w: Math.round(e - s), color: it.color };
+            ops.push({ op: 'add', item: ni });
+            p.items.push(ni);
+          });
+          return;
+        }
+        if (TALL.test(it.cat) || dm(it).h >= 150) {
+          const r = roomOf(p, it);
+          const { u } = axes(it), x0 = it.x, y0 = it.y;
+          const n0 = issuesOf(p, L.idx).length;
+          for (let s = 10; s <= 400; s += 10) {
+            let done = false;
+            for (const sg of [1, -1]) {
+              it.x = r1(x0 + u[0] * s * sg); it.y = r1(y0 + u[1] * s * sg);
+              const P = G.itemPts(it, N.itemDims(it).w, N.itemDims(it).d);
+              if (r && P.every((q) => G.inPoly(q, r.pts)) && !windowsBehind(p, it, g).length && issuesOf(p, L.idx).length <= n0) { done = true; break; }
+            }
+            if (done) break;
+            it.x = x0; it.y = y0;
+          }
+          if (it.x !== x0 || it.y !== y0) ops.push(Object.assign({ op: 'move', tx: it.x, ty: it.y }, orig.get(it)));
+        }
+      });
+    });
+    // 2) baldų patikros pastabos
+    const tryMoves = (it, li, accept) => {
+      const c = DEF(it.cat), { u, f } = axes(it), x0 = it.x, y0 = it.y, r = roomOf(p, it);
+      const cand = [];
+      for (let s = 10; s <= 150; s += 10) cand.push([u, s], [u, -s]);
+      if (!c.wall) for (let s = 10; s <= 60; s += 10) cand.push([f, s], [f, -s]);
+      for (const [d, s] of cand) {
+        it.x = r1(x0 + d[0] * s); it.y = r1(y0 + d[1] * s);
+        if (r && !G.inPoly([it.x, it.y], r.pts)) continue;
+        if (accept()) return true;
+      }
+      it.x = x0; it.y = y0;
+      return false;
+    };
+    p.levels.forEach((L) => {
+      for (let guard = 0; guard < 25; guard++) {
+        const iss = issuesOf(p, L.idx);
+        if (!iss.length) break;
+        const n0 = iss.length;
+        let progressed = false;
+        // a) konkretus baldas
+        for (const x of iss.filter((q) => q.id)) {
+          const it = p.items.find((q) => q.id === x.id);
+          if (!it || DEF(it.cat).stairs) continue;
+          const x0 = it.x, y0 = it.y;
+          if (tryMoves(it, L.idx, () => { const n = issuesOf(p, L.idx); return n.length < n0 && !n.some((q) => q.id === it.id); })) {
+            ops.push(Object.assign({ op: 'move', tx: it.x, ty: it.y }, orig.get(it) || key(it)));
+            progressed = true; break;
+          }
+          it.x = x0; it.y = y0;
+          if (OPTIONAL.test(it.cat) && orig.has(it)) {
+            const i = p.items.indexOf(it); p.items.splice(i, 1);
+            if (issuesOf(p, L.idx).length < n0) { ops.push(Object.assign({ op: 'del' }, orig.get(it))); progressed = true; break; }
+            p.items.splice(i, 0, it);
+          }
+        }
+        if (progressed) continue;
+        // b) patalpos praėjimas – ieškoma, kuris baldas trukdo
+        for (const x of iss.filter((q) => !q.id && q.room)) {
+          const r = p.rooms.find((q) => q.id === x.room);
+          if (!r) continue;
+          const cands = p.items.filter((it) => it.level === L.idx && G.inPoly([it.x, it.y], r.pts) && !DEF(it.cat).stairs && !DEF(it.cat).ceiling && zOf(it) < 60 && N.itemDims(it).h > 3 && orig.has(it))
+            .sort((a, b) => (OPTIONAL.test(a.cat) ? 0 : 1) - (OPTIONAL.test(b.cat) ? 0 : 1));
+          for (const it of cands) {
+            const x0 = it.x, y0 = it.y;
+            if (tryMoves(it, L.idx, () => issuesOf(p, L.idx).length < n0)) { ops.push(Object.assign({ op: 'move', tx: it.x, ty: it.y }, orig.get(it))); progressed = true; break; }
+            it.x = x0; it.y = y0;
+          }
+          if (progressed) break;
+          for (const it of cands.filter((q) => OPTIONAL.test(q.cat))) {
+            const i = p.items.indexOf(it); p.items.splice(i, 1);
+            if (issuesOf(p, L.idx).length < n0) { ops.push(Object.assign({ op: 'del' }, orig.get(it))); progressed = true; break; }
+            p.items.splice(i, 0, it);
+          }
+          if (progressed) break;
+        }
+        if (!progressed) break;
+      }
+    });
+    // perkelti ir vėliau pašalinti / dar kartą perkelti baldai: paliekama paskutinė operacija
+    const last = new Map();
+    ops.forEach((o, k) => { if (o.op === 'move' || o.op === 'del') last.set(o.i, k); });
+    const ops2 = ops.filter((o, k) => !(o.op === 'move' || o.op === 'del') || last.get(o.i) === k);
+    // 3) namas per arti sklypo ribos
+    const bd = N.Norms.check(p).find((x) => x.code === 'boundary' && x.severity === 'klaida');
+    if (bd) {
+      const v = N.Norms.siteFit && N.Norms.siteFit.plan(p, bd.fx && bd.fx.need);
+      if (v) ops2.push({ op: 'site', dx: v[0], dy: v[1] }); else ops2.push({ op: 'consent' });
+    }
+    return ops2;
+  }
+  // dm() trumpinys aukščiui
+  function dm(it) { return N.itemDims(it); }
+
+  /* ---------- Pataisų pritaikymas (šablono build) ---------- */
+  function apply(raw, ops) {
+    const items = raw.items || [];
+    const same = (o) => { const it = items[o.i]; return it && it.cat === o.cat && Math.abs(r1(it.x) - o.x) < 1.5 && Math.abs(r1(it.y) - o.y) < 1.5; };
+    let skipped = 0;
+    const del = [];
+    ops.forEach((o) => {
+      if (o.op === 'cat') { if (same(o)) items[o.i].cat = o.to; else skipped++; }
+      else if (o.op === 'move') { if (same(o)) { items[o.i].x = o.tx; items[o.i].y = o.ty; } else skipped++; }
+      else if (o.op === 'del') { if (same(o)) del.push(o.i); else skipped++; }
+      else if (o.op === 'add') items.push(Object.assign({}, o.item, { id: N.uid('i') }));
+      else if (o.op === 'site' && raw.site) { const s = raw.site; if (s.poly) s.poly = s.poly.map((v) => [v[0] + o.dx, v[1] + o.dy]); else { s.x = (s.x || 0) + o.dx; s.y = (s.y || 0) + o.dy; } if (Array.isArray(s.points)) s.points.forEach((q) => { q.x += o.dx; q.y += o.dy; }); }
+      else if (o.op === 'consent' && raw.site) raw.site.consent = true;
+    });
+    del.sort((a, b) => b - a).forEach((i) => items.splice(i, 1));
+    return skipped;
+  }
+  const DATA = () => N.TPLFIX_DATA || {};
+  N.TEMPLATES.forEach((t) => {
+    if (t.build0) return;
+    t.build0 = t.build;
+    t.build = function () { const raw = t.build0.apply(this, arguments); const ops = DATA()[t.id]; if (ops && ops.length) t.fixSkipped = apply(raw, ops); return raw; };
+  });
+  N.TplFix = { compute, apply, windowsBehind, OPTIONAL };
+})();

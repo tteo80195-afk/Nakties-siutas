@@ -155,7 +155,7 @@
       `Atstumai (m) – nuo labiausiai išsikišusio išorinio sienos paviršiaus iki sklypo ribos${L.line ? `; statybos linija ${nf(L.line.v, 2)} m nuo gatvės ribos` : ''}. Sklypo ribų taškų koordinatės LKS-94 – iš kadastro duomenų (patikrinti).`,
       `±0,000 – 1 aukšto švarių grindų lygis${z0 != null ? ` = ${nf(z0, 2)} m (LAS-07)` : '; absoliutinis aukštis LAS-07 – pagal topografinę nuotrauką (patikrinti)'}. Žemės žymės – santykinės, iš reljefo modelio.`,
       `Automobilių vietos: garaže ${pk.garage}, sklype ${pk.outside}. Įvažiavimas iš ${DIRN[SR.street.side] || ''} pusės. Tvora: ${fence ? fence.name.toLowerCase() : 'nenumatyta'}.`,
-      (() => { const F = fireAccess(p); return F.street ? `Gaisrų gesinimo automobilių privažiavimas – iš gatvės: iki pastato ${nf(F.dBuild, 1)} m${F.dEntr != null ? ', iki įėjimo ' + nf(F.dEntr, 1) + ' m' : ''} (${F.ok === false ? 'NEATITINKA – > 25 m, reikalingas privažiavimas sklype' : 'leidžiama ≤ 25 m'}, GSPR 148.2 p.); hidrantas – pagal inžinerinių tinklų planą (patikrinti).` : 'Gaisrų gesinimo automobilių privažiavimas – gatvės pusė nenustatyta (TODO-patikrinti).'; })(),
+      (() => { const F = fireAccess(p); return F.street ? `Gaisrų gesinimo automobilių privažiavimas – iš gatvės: iki pastato ${nf(F.dBuild, 1)} m${F.dEntr != null ? ', iki įėjimo ' + nf(F.dEntr, 1) + ' m' : ''} (${F.ok === false ? 'NEATITINKA – > 25 m, reikalingas privažiavimas sklype' : 'leidžiama ≤ 25 m'}, GSPR 148.2 p.); hidrantas – pagal inžinerinių tinklų planą (patikrinti).` : 'Gaisrų gesinimo automobilių privažiavimas – gatvės pusė nenustatyta (prielaida – tikslinama).'; })(),
       'Lietaus vanduo nuo stogo – lietvamzdžiais į infiltracinę sistemą sklype arba lietaus nuotekų tinklus (sprendžiama TDP; patikrinti).',
       'Situacijos planas – PP-SP-01, vertikalusis planas – PP-SP-03, sklypo sutvarkymo planas – PP-SP-04.',
     ];
@@ -192,14 +192,14 @@
   PP.fireAccess = fireAccess;
   function fireText(p) {
     const F = fireAccess(p);
-    if (!F.street) return { F, lines: ['Gatvės pusė nenustatyta – gaisrų gesinimo automobilių privažiavimo atstumo apskaičiuoti negalima (TODO-patikrinti).'], bad: false };
+    if (!F.street) return { F, lines: ['Gatvės pusė nenustatyta – gaisrų gesinimo automobilių privažiavimo atstumo apskaičiuoti negalima (prielaida – tikslinama).'], bad: false };
     const L = [];
     L.push(`Gaisrų gesinimo ir gelbėjimo automobiliai privažiuoja gatve${F.guessed ? ' (gatvės pusė nustatyta pagal įvažiavimą)' : ''}: atstumas nuo gatvės sklypo ribos iki pastato ${nf(F.dBuild, 1)} m${F.dEntr != null ? `, iki įėjimo (${String(F.door.name).toLowerCase()}) ${nf(F.dEntr, 1)} m` : ''}.`);
     const bad = F.ok === false;
     if (F.ok === true) L.push(`Atitinka: pastatui, kurio aukščiausio aukšto grindys ${nf(F.hTop, 2)} m ≤ 15 m, kelias gali būti ne toliau kaip 25 m nuo pastato (Gaisrinės saugos pagrindiniai reikalavimai, 148.2 p.).`);
     else if (bad) L.push(`NEATITINKA: ${nf(F.dBuild, 1)} m > 25 m (Gaisrinės saugos pagrindiniai reikalavimai, 148.2 p.) – sklype reikalingas privažiavimas gaisrų gesinimo automobiliams: ne siauresnis kaip 3,5 m, aukštis ne mažesnis kaip 4,5 m (148.6 p.), aklakelio gale – ne mažesnė kaip 12×12 m aikštelė (148.7 p.)${F.drvW != null ? `; įvažiavimo plotis modelyje ~${nf(F.drvW, 1)} m${F.drvW < 3.5 ? ' – per siauras' : ''}` : ''}.`);
-    else L.push('Aukščiausio aukšto grindys > 15 m – privažiavimo reikalavimai pagal 148.3–148.8 p. (TODO-patikrinti).');
-    L.push('Taikyta Gaisrinės saugos pagrindinių reikalavimų (PAGD 2010-12-07 įsak. Nr. 1-338) 148 p. redakcija – galiojanti redakcija TODO-patikrinti; artimiausias hidrantas – pagal inžinerinių tinklų planą (patikrinti).');
+    else L.push('Aukščiausio aukšto grindys > 15 m – privažiavimo reikalavimai pagal 148.3–148.8 p. (prielaida – tikslinama).');
+    L.push('Taikyta Gaisrinės saugos pagrindinių reikalavimų (PAGD 2010-12-07 įsak. Nr. 1-338) 148 p. redakcija – galiojanti redakcija – prielaida, tikslinama; artimiausias hidrantas – pagal inžinerinių tinklų planą (patikrinti).');
     return { F, lines: L, bad };
   }
   PP.fireText = fireText;

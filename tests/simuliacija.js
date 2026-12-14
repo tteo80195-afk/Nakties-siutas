@@ -268,15 +268,15 @@ function dataChecks() {
     const xl = new TextDecoder().decode(N.XLSX.build(p));
     // PDF tekstas: jsPDF text() perimamas
     await N._pdfLib.loadPdf();
-    const API = window.jspdf.jsPDF.API, origText = API.text, got = [];
-    API.text = function (txt, ...a) { got.push([].concat(txt).join(' ')); return origText.call(this, txt, ...a); };
+    const J = window.jspdf.jsPDF, got = [];
+    window.jspdf.jsPDF = function (...a) { const d = new J(...a), o = d.text; d.text = function (txt, ...x) { got.push([].concat(txt).join(' ')); return o.call(this, txt, ...x); }; return d; };
     let full = '', client = '';
     try {
       await N.exportPDF(p, null, { galerija: false, planai: false, apdaila: false, fasadai: false, pjuviai: false, isklotines: false, mazgai: false, samata: true, normos: false, inzinerija: false });
       full = got.splice(0).join('\n');
       await N.exportClientPDF(p, null, {});
       client = got.splice(0).join('\n');
-    } catch (e) { full = full || 'KLAIDA ' + e.message; } finally { API.text = origText; }
+    } catch (e) { full = full || 'KLAIDA ' + e.message; } finally { window.jspdf.jsPDF = J; }
     return { m50, m90: N.fmtMonths(f.m90), p50: fmtD(f.p50.date), build, endTxt, xl: xl.includes(N.durText(f, true)), full: full.includes(m50 + ' m'), fullN: (full.match(new RegExp(m50.replace(',', '[,.]') + ' m', 'g')) || []).length, client: client.includes(m50), old91: /≈ \d+ mėn\.\)?$/.test(full), todo: /TODO/.test(pbHTML), prl: (pbHTML.match(/prielaida – tikslinama/g) || []).length };
   });
   chk(dCost.includes(one.m50) && one.build.includes(one.m50) && one.endTxt.includes(one.p50), `trukmė vienoda: sąmata „${dCost}“, „Statybos“ „${one.build}“, pabaiga apie ${one.p50} = P50`);

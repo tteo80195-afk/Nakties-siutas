@@ -423,7 +423,7 @@
     const t0 = pbrNow();
     v._compiling = true;
     const finish = () => { if (v._pbrTok !== tok) return; if (par || (N.View3D && N.View3D.noWarm)) reps.forEach((o) => [].concat(o.material).forEach((m) => PBR_WARM.add(m))); v._compiling = false; v.dirty = true; v.compileMs = pbrNow() - t0; pbrProgress(v, 1); };
-    const par = r.extensions && r.extensions.get && r.extensions.get('KHR_parallel_shader_compile');
+    const par = r.extensions && r.extensions.has && r.extensions.has('KHR_parallel_shader_compile'); // has() – be įspėjimo konsolėje
     if (par && r.compileAsync) {
       pbrProgress(v, 0);
       r.compileAsync(v.scene, v.cam).then(finish, finish);

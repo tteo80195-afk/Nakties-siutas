@@ -899,7 +899,7 @@
     const t0 = pbrNow();
     v._compiling = true;
     const finish = () => { if (v._pbrTok !== tok) return; if (par || (N.View3D && N.View3D.noWarm)) reps.forEach((o) => [].concat(o.material).forEach((m) => PBR_WARM.add(m))); v._compiling = false; v.dirty = true; v.compileMs = pbrNow() - t0; pbrProgress(v, 1); };
-    const par = r.extensions && r.extensions.get && r.extensions.get('KHR_parallel_shader_compile');
+    const par = r.extensions && r.extensions.has && r.extensions.has('KHR_parallel_shader_compile'); // has() – be įspėjimo konsolėje
     if (par && r.compileAsync) {
       pbrProgress(v, 0);
       r.compileAsync(v.scene, v.cam).then(finish, finish);
@@ -5607,6 +5607,99 @@
     return true;
   }
 
+  /* ---- Fotografinis dangus (HDRI, Poly Haven, CC0 – docs/licencijos.md) spindulių sekimui ----
+     Įkeliamas tik fotorealistiniam vaizdui (ne 3D peržiūrai). Saulės diskas iš HDRI pašalinamas – saulė lieka mūsų tikras
+     šviestuvas pagal paros laiką ir vietą; dangus pasukamas taip, kad jo šviesesnė (aplink saulę) pusė sutaptų su mūsų saule,
+     ir pritaikomas prie procedūrinio dangaus šviesumo. */
+  const PT_HDRI = { url: 'assets/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr', sunU: 0.5947, data: null, W: 0, H: 0, p: null };
+  /** RGBE (.hdr, RLE) iškodavimas į Float32 RGB. */
+  function ptParseHdr(buf) {
+    const b = new Uint8Array(buf);
+    let pos = 0;
+    const line = () => { let s = ''; while (pos < b.length && b[pos] !== 10) s += String.fromCharCode(b[pos++]); pos++; return s; };
+    if (!/^#\?/.test(line())) throw new Error('ne HDR');
+    let l;
+    while ((l = line()) !== '') if (/FORMAT=/.test(l) && !/32-bit_rle_rgbe/.test(l)) throw new Error('HDR formatas');
+    const m = /-Y (\d+) \+X (\d+)/.exec(line());
+    if (!m) throw new Error('HDR matmenys');
+    const H = +m[1], W = +m[2];
+    const out = new Float32Array(W * H * 3), sc = new Uint8Array(W * 4);
+    for (let y = 0; y < H; y++) {
+      if (b[pos] !== 2 || b[pos + 1] !== 2) throw new Error('HDR be RLE');
+      pos += 4;
+      for (let c = 0; c < 4; c++) {
+        let x = 0;
+        while (x < W) {
+          let n = b[pos++];
+          if (n > 128) { n -= 128; const v = b[pos++]; for (let k = 0; k < n; k++) sc[(x + k) * 4 + c] = v; } else { for (let k = 0; k < n; k++) sc[(x + k) * 4 + c] = b[pos++]; }
+          x += n;
+        }
+      }
+      for (let x = 0; x < W; x++) {
+        const e = sc[x * 4 + 3], f = e ? Math.pow(2, e - 136) : 0, o = (y * W + x) * 3;
+        out[o] = sc[x * 4] * f; out[o + 1] = sc[x * 4 + 1] * f; out[o + 2] = sc[x * 4 + 2] * f;
+      }
+    }
+    return { data: out, W, H };
+  }
+  function ptLoadHdri() {
+    if (PT_HDRI.data) return Promise.resolve(true);
+    if (!PT_HDRI.p) {
+      PT_HDRI.p = fetch(PT_HDRI.url).then((r) => { if (!r.ok) throw new Error('HDRI ' + r.status); return r.arrayBuffer(); }).then((buf) => {
+        const h = ptParseHdr(buf);
+        // saulės disko pašalinimas: šviesumas apribojamas iki 4 (debesų viršūnės ~2–3; diskas ~70 000)
+        const d = h.data;
+        for (let i = 0; i < d.length; i += 3) {
+          const L = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+          if (L > 4) { const k = 4 / L; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
+        }
+        Object.assign(PT_HDRI, h);
+        return true;
+      }).catch((e) => { console.warn('HDRI dangus neįkeltas', e); PT_HDRI.p = null; return false; });
+    }
+    return PT_HDRI.p;
+  }
+  /** Spindulių sekimo aplinkos žemėlapis iš HDRI (tik dieną). Grąžina null, jei HDRI nėra arba naktis / prieblanda. */
+  function ptHdriSky(view, PT, W = 1024, H = 512) {
+    if (!PT_HDRI.data || (view._night || 0) > 0.05 || !view.sunPos || view.sunPos.alt < 8) return null;
+    const su = view.sky.material.uniforms;
+    const U = { top: su.top.value, hor: su.hor.value, gnd: su.gnd.value, sunDir: su.sunDir.value, sunCol: su.sunCol.value, glow: su.glow.value, clouds: su.clouds.value, night: su.night.value };
+    const sd = U.sunDir, hd = PT_HDRI.data, HW = PT_HDRI.W, HH = PT_HDRI.H;
+    // pasukimas: HDRI saulės azimutas → mūsų saulės azimutas (three.js equirect: u = atan2(z, x) / 2π + 0,5)
+    const rot = Math.atan2(sd.z, sd.x) / (2 * Math.PI) + 0.5 - PT_HDRI.sunU;
+    const look = (dx, dy, dz, c) => {
+      let u = Math.atan2(dz, dx) / (2 * Math.PI) + 0.5 - rot;
+      u -= Math.floor(u);
+      const v = Math.acos(Math.max(-1, Math.min(1, dy))) / Math.PI;
+      const x = Math.min(HW - 1, Math.floor(u * HW)), y = Math.min(HH - 1, Math.floor(v * HH)), o = (y * HW + x) * 3;
+      c[0] = hd[o]; c[1] = hd[o + 1]; c[2] = hd[o + 2];
+      return c;
+    };
+    // šviesumo pritaikymas: viršutinio pusrutulio vidurkis = procedūrinio dangaus vidurkis
+    const c = [0, 0, 0], dir = new T.Vector3();
+    let lp = 0, lh = 0;
+    for (let i = 0; i < 400; i++) {
+      const y = (i % 20 + 0.5) / 20, ph = Math.floor(i / 20) / 20 * 2 * Math.PI, r = Math.sqrt(1 - y * y);
+      dir.set(r * Math.cos(ph), y, r * Math.sin(ph));
+      skyColJS(dir, U, c); lp += 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      look(dir.x, dir.y, dir.z, c); lh += 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    }
+    const k = lh > 0 ? lp / lh : 1;
+    const tex = new PT.ProceduralEquirectTexture(W, H);
+    tex.generationCallback = (polar, uv, coord, color) => {
+      const s = Math.sin(polar.phi);
+      dir.set(s * Math.cos(polar.theta), Math.cos(polar.phi), s * Math.sin(polar.theta));
+      if (dir.y >= 0.02) { look(dir.x, dir.y, dir.z, c); color.setRGB(c[0] * k, c[1] * k, c[2] * k); return; }
+      // žemiau horizonto – procedūrinė žemė, sklandžiai sujungta
+      const g = [0, 0, 0];
+      skyColJS(dir, U, g);
+      if (dir.y > -0.02) { look(dir.x, 0.02, dir.z, c); const t = (dir.y + 0.02) / 0.04; color.setRGB(g[0] + (c[0] * k - g[0]) * t, g[1] + (c[1] * k - g[1]) * t, g[2] + (c[2] * k - g[2]) * t); } else color.setRGB(g[0], g[1], g[2]);
+    };
+    tex.update();
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   /* ================= Scenos surinkimas ================= */
   function safe(fn, what) { try { fn(); } catch (e) { console.error('3D: ' + what, e); } }
   function buildScene(p, root) {
@@ -7133,7 +7226,10 @@
         if (this._envT) { clearTimeout(this._envT); this._envT = 0; this._envKey = null; this._envFor(this.ls || lightState(40)); }
         const oldBg = this.scene.background, oldEnv = this.scene.environment;
         restore.push([this.scene, 'background', oldBg], [this.scene, 'environment', oldEnv]);
-        sky = this._ptSky(PT, 1024, 512, sunLight);
+        // dieną – fotografinis HDRI dangus (įkeliamas tik dabar), kitaip / jei nepavyko – procedūrinis
+        const useHdri = o.hdri !== false && sunLight && (this._night || 0) <= 0.05;
+        if (useHdri) await ptLoadHdri();
+        sky = (useHdri && ptHdriSky(this, PT, 2048, 1024)) || this._ptSky(PT, 1024, 512, sunLight);
         this.scene.background = sky;
         this.scene.environment = sky;
         if (o.onProgress) o.onProgress({ samples: 0, max: maxS, phase: 'scene' });
@@ -7142,6 +7238,9 @@
         pt.renderToCanvas = false;
         pt.synchronizeRenderSize = false;
         pt.rasterizeScene = false;
+        // be raster pakaitalo kol kompiliuojama (jis piešdavo stiklą su „transmission“ – rastro šešėliuoklės klaida, be to, gaišo laiką)
+        pt.dynamicLowRes = false;
+        pt.rasterizeSceneCallback = () => {};
         pt.renderDelay = 0; pt.minSamples = 0; pt.fadeDuration = 0;
         pt.textureSize.set(512, 512);
         pt.bounces = walk ? 6 : 4;

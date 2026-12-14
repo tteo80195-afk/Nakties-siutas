@@ -246,11 +246,11 @@
   const perM2 = (vs) => vs.reduce((s, r) => s + r.price / ((r.w * r.h) / 1e6), 0) / Math.max(1, vs.length);
   if (win.B.length) {
     P['KAT-LAN-B'] = { m: Math.round(perM2(win.B)), d: 0, h: 0, u: 'm²', name: 'PVC langas (biudžetinis, KAT vidurkis)', src: 'kat', status: winStatus(win.B), source: win.B[0].src, date: win.B[0].date };
-    N.WIN_FRAMES['kat-pvc'] = { name: 'PVC biudžetinis (KAT)', price: 'KAT-LAN-B', kat: 'B' };
+    N.WIN_FRAMES['kat-pvc'] = { name: 'PVC biudžetinis (pagal kainyną)', price: 'KAT-LAN-B', kat: 'B' };
   }
   if (win.A.length) {
     P['KAT-LAN-A'] = { m: Math.round(perM2(win.A)), d: 0, h: 0, u: 'm²', name: 'PVC langas A++ (3 stiklai, KAT vidurkis)', src: 'kat', status: winStatus(win.A), source: win.A[0].src, date: win.A[0].date };
-    N.WIN_FRAMES['kat-pvcA'] = { name: 'PVC A++, 3 stiklai (KAT)', price: 'KAT-LAN-A', kat: 'A' };
+    N.WIN_FRAMES['kat-pvcA'] = { name: 'PVC A++, 3 stiklai (pagal kainyną)', price: 'KAT-LAN-A', kat: 'A' };
   }
 
   /* ================= Pagalbinės ================= */

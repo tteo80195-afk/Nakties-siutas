@@ -2,7 +2,8 @@
    N.PdfPreview.show(app, blob, name, download): pdf.js (vendor/pdf.min.js) atvaizduoja visus puslapius dialoge;
    „Atsisiųsti“ kviečia download(), „Uždaryti“ – nieko nesiunčia. Testams: N.PdfPreview.last = {pages, rendered}.
    N.QR.matrix(text) → loginių reikšmių matrica (QR modelis 2, baitų režimas, klaidų taisymo lygis M, 1–10 versija),
-   N.QR.svg(text, sizePx) → SVG eilutė. Algoritmas – pagal ISO/IEC 18004 (kaip Nayuki „QR Code generator“, MIT). */
+   N.QR.svg(text, sizePx) → SVG eilutė. Algoritmas – pagal ISO/IEC 18004; Reed–Solomon ir išdėstymo struktūra – pagal Project Nayuki „QR Code generator library“
+   (© Project Nayuki, MIT licencija, https://www.nayuki.io/page/qr-code-generator-library); įrašas – docs/licencijos.md. */
 (function () {
   const N = (window.N = window.N || {});
   const esc = N.esc || ((s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));

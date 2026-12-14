@@ -1924,7 +1924,7 @@
   /* ================= ŠILUMOS NUOSTOLIAI PAGAL PATALPAS (EN 12831, supaprastintai) ================= */
   // Projektinė lauko temperatūra: šalčiausių 5 parų vidurkis. TODO-patikrinti: RSN 156-94 „Statybinė klimatologija“ / STR 2.09.04:2008 (Vilnius ~−23 °C, Kaunas ~−22 °C, pajūris ~−18 °C).
   Eng.HEAT_DESIGN = {
-    te: -23, teSrc: 'RSN 156-94 / STR 2.09.04:2008 (TODO-patikrinti)',
+    te: -23, teSrc: 'RSN 156-94 / STR 2.09.04:2008 (prielaida – tikslinama)',
     ti: { bath: 24, sauna: 24, tech: 15, storage: 15, garage: 5 }, // kitur 20 °C
     tiDef: 20,
     uInt: 1.0, // vidinė pertvara tarp skirtingos temperatūros patalpų, W/(m²·K) – TODO-patikrinti pagal konstrukciją
@@ -3229,6 +3229,12 @@
       const lab = r.shared ? `${D.short} ${N.fmtN(r.cab, 1)} m (bendra tranšėja ${N.fmtN(r.Lshared, 1)} m)` : `${D.short} ${N.fmtN(r.L, 1)} m · ${N.fmtN(r.depth, 1)} m`;
       // bendros tranšėjos kabelio užrašas – kitoje linijos pusėje, kad nesidengtų su vandentiekio užrašu
       const dy = r.shared ? px(5) + fz : -px(5);
+      // užrašas neišlenda už sklypo ribos (ten – gatvės užrašas): centras pastumiamas išilgai linijos į vidų
+      const SS = N.Terrain ? N.Terrain.siteOf(p) : null, tl = lab.length * fz * 0.56 / 2 + px(8);
+      if (SS) {
+        const k2 = vert ? 1 : 0, lo2 = (vert ? SS.y : SS.x) + tl, hi2 = (vert ? SS.y + SS.d : SS.x + SS.w) - tl;
+        if (lo2 < hi2) m[k2] = N.clamp(m[k2], lo2, hi2);
+      }
       h += vert ? `<g transform="translate(${m[0].toFixed(1)} ${m[1].toFixed(1)}) rotate(-90)">${tx(0, dy, lab, D.col)}</g>` : tx(m[0], m[1] + dy, lab, D.col);
       const k = r.end.kind + Math.round(r.end.x / 50) + ':' + Math.round(r.end.y / 50);
       if (!ends.has(k)) ends.set(k, r);
@@ -3257,7 +3263,7 @@
      stogo šlaitas ir medinės sijos, nuotekų nuolydis ir atšakų ilgis, ortakis per laikančią sieną.
      Koordinatės – cm: [x, y plane, z aukštis nuo 1 aukšto grindų]. 3D vaizdas (parts3d/h-mep.js) tik piešia šiuos duomenis. */
   Eng.MEP3D = {
-    src: 'Aukščiai – tipiniai individualaus namo sprendimai (TODO-patikrinti su projektuotoju). Nuotekų nuolydžiai: Ø50 ≥ 2 %, Ø110 1–2 % (imta 1 %; Ø50 atšakos – iki 3,5 m, toliau Ø110). Nevėdinamos atšakos ilgis ≤ 4 m – LST EN 12056-2, 5 lentelė (I sistema; TODO-patikrinti pagal standarto tekstą). Kiaurymė medinėje sijoje ≤ 0,25·h – supaprastinta taisyklė (TODO-patikrinti pagal LST EN 1995-1-1 ir sijų gamintoją).',
+    src: 'Aukščiai – tipiniai individualaus namo sprendimai (prielaida – tikslinama su projektuotoju). Nuotekų nuolydžiai: Ø50 ≥ 2 %, Ø110 1–2 % (imta 1 %; Ø50 atšakos – iki 3,5 m, toliau Ø110). Nevėdinamos atšakos ilgis ≤ 4 m – LST EN 12056-2, 5 lentelė (I sistema; prielaida – tikslinama pagal standarto tekstą). Kiaurymė medinėje sijoje ≤ 0,25·h – supaprastinta taisyklė (prielaida – tikslinama pagal LST EN 1995-1-1 ir sijų gamintoją).',
     slope: { 50: 0.02, 110: 0.01 },
     branchMax: 400,
     voidMax: 25,
@@ -4165,7 +4171,7 @@
       h += `<div class="warn" style="margin-top:6px">${esc(x.name)}: ${esc(why)}. <button class="btn sm" data-engfix="lux:${x.room}" title="Padidinamas srautas ir, jei reikia, pridedami šviestuvai (vienas atšaukimo žingsnis)">Pataisyti</button></div>`;
     });
     const X = Eng.LUX;
-    h += `<p class="mu" style="font-size:12px">Šviesos srauto metodas: E = Φ · UF · MF / A, MF ${N.fmtN(X.MF, 2)}, UF pagal patalpos indeksą (lubos 0,7, sienos 0,5, grindys 0,2; TODO-patikrinti). Lubinių šviestuvų srautas parinktas iki ${X.lmMax} lm; pakabinamas – ${X.lm.pendant} lm. Norma: ${esc(X.src)} – apatinė intervalo riba; atstumas iki artimiausio šviestuvo ≤ 4 m. „Pataisyti“ pirmiausia padidina srautą, tada prideda šviestuvų.</p></details>`;
+    h += `<p class="mu" style="font-size:12px">Šviesos srauto metodas: E = Φ · UF · MF / A, MF ${N.fmtN(X.MF, 2)}, UF pagal patalpos indeksą (lubos 0,7, sienos 0,5, grindys 0,2; prielaida – tikslinama). Lubinių šviestuvų srautas parinktas iki ${X.lmMax} lm; pakabinamas – ${X.lm.pendant} lm. Norma: ${esc(X.src)} – apatinė intervalo riba; atstumas iki artimiausio šviestuvo ≤ 4 m. „Pataisyti“ pirmiausia padidina srautą, tada prideda šviestuvų.</p></details>`;
     return h;
   }
   /** Vėdinimo oro balansas (dabartinis aukštas), rekuperatoriaus darbo taškas ir slėgis iki toliausio difuzoriaus. */
@@ -4191,7 +4197,7 @@
       h += `<table class="engtbl"><tr><th>Toliausias difuzorius</th><th title="Kelias nuo rekuperatoriaus, m">m</th><th title="Ortakių trintis ir vietiniai nuostoliai, Pa">Ortak.</th><th title="Difuzorius, Pa">Dif.</th><th>Pa</th></tr>${row('Tiekimas', P.sup)}${row('Šalinimas', P.ext)}</table>`;
       h += `<p class="mu" style="font-size:12px">Išorinis slėgis: tiekimo pusė ${P.pSup} Pa (su lauko oro ortakiu ${P.fresh ? P.fresh.dp : 0} Pa ir slopintuvu ${Eng.VENT_DUCT.silencer} Pa), šalinimo – ${P.pExt} Pa. Ortakiai: ${(B.ducts || []).map((d) => `Ø${d.d} – ${f1(d.L)} m`).join(', ')}. Skersmuo parinktas pagal greitį: atšakos ≤ ${Eng.VENT_DUCT.vBranch} m/s, magistralės ≤ ${Eng.VENT_DUCT.vMain} m/s (didžiausias ${f1(B.vmax)} m/s). Rekuperatorius parinktas su 25 % atsarga.</p>`;
     }
-    h += `<p class="mu" style="font-size:12px">Norma: ${esc(B.src)} – tiekti ≥ 0,28 l/s m², šalinti: virtuvė ir virtuvės niša 10 l/s, vonia, tualetas ir skalbykla 8 l/s; lauko oro paėmimas ir išmetimas – ne arčiau kaip 1,5 m. Miegamiesiems – 7 l/s žmogui (EN 16798-1, TODO-patikrinti).</p></details>`;
+    h += `<p class="mu" style="font-size:12px">Norma: ${esc(B.src)} – tiekti ≥ 0,28 l/s m², šalinti: virtuvė ir virtuvės niša 10 l/s, vonia, tualetas ir skalbykla 8 l/s; lauko oro paėmimas ir išmetimas – ne arčiau kaip 1,5 m. Miegamiesiems – 7 l/s žmogui (EN 16798-1, prielaida – tikslinama).</p></details>`;
     return h;
   }
   function trenchHTML(app) {
@@ -4941,7 +4947,7 @@
         if (P.fresh) notes.push(`Lauko oro ortakis Ø${P.fresh.d}, ${f1(P.fresh.L)} m: ${P.fresh.dp} Pa (su grotelėmis ${P.fresh.grille} Pa); išmetimo – ${P.exh ? P.exh.dp : 0} Pa; slopintuvas ${Eng.VENT_DUCT.silencer} Pa kiekvienoje pusėje. Išorinis slėgis: tiekimo ${P.pSup} Pa, šalinimo ${P.pExt} Pa.`);
         notes.push(`Ortakiai: ${(VB.ducts || []).map((x) => `Ø${x.d} – ${f1(x.L)} m`).join(', ')}. Skersmuo pagal greitį: atšakos <= ${Eng.VENT_DUCT.vBranch} m/s, magistralės <= ${Eng.VENT_DUCT.vMain} m/s (didžiausias ${f1(VB.vmax)} m/s). Trintis – Altšulio λ (cinkuota skarda, k = 0,15 mm); kiekviena atkarpa baigiasi jungtimi (posūkis ar trišakis), ζ = ${Eng.VENT_DUCT.zBend}; atšakos į difuzorių atsišakojimas ζ = ${Eng.VENT_DUCT.zTee}.`);
       }
-      notes.push(`Norma: ${VB.src}: tiekti >= 0,28 l/s m²; šalinti – virtuvė ir virtuvės niša 10 l/s, vonia, tualetas ir skalbykla 8 l/s; lauko oro paėmimas ir išmetimas – ne arčiau kaip 1,5 m. Miegamiesiems – 7 l/s žmogui (EN 16798-1, TODO-patikrinti). Projektiniai kiekiai ne mažesni už normą ir komforto taisykles.`);
+      notes.push(`Norma: ${VB.src}: tiekti >= 0,28 l/s m²; šalinti – virtuvė ir virtuvės niša 10 l/s, vonia, tualetas ir skalbykla 8 l/s; lauko oro paėmimas ir išmetimas – ne arčiau kaip 1,5 m. Miegamiesiems – 7 l/s žmogui (EN 16798-1, prielaida – tikslinama). Projektiniai kiekiai ne mažesni už normą ir komforto taisykles.`);
       tablePage('Vėdinimo balansas', `${VB.recup ? 'Mechaninis vėdinimas su rekuperacija' : 'Natūrali ventiliacija'}. Kiekiai m³/h (1 l/s = 3,6 m³/h).`,
         [['Patalpa', 14, 'l'], ['A, m²', 84], ['Žm.', 96], ['Norma', 104, 'l'], ['Reikia T', 214], ['Reikia Š', 232], ['Projektas T', 256], ['Projektas Š', W - 14]], rows, sum, notes);
     }
@@ -4959,7 +4965,7 @@
         [['Patalpa', 14, 'l'], ['A, m²', 84], ['Plokšt., m', 102], ['k', 116], ['UF', 130], ['Norma, lx', 152], ['Reikia, lm', 174], ['Šv.', 186], ['Yra, lm', 206], ['E, lx', 222], ['Iki šv., m', 244], ['Išvada', 250, 'l']], rows,
         [nb ? `Per tamsios ar per toli nuo šviestuvo: ${nb} ${pl(nb, 'patalpa', 'patalpos', 'patalpų')} – plane spauskite „Pataisyti“.` : 'Visos patalpos atitinka normą.'],
         [`Normuojama apšvieta – lentelės intervalo apatinė riba (svetainė 150–300, miegamasis ir virtuvė 100–200 lx); vaikų kambarys, kino kambarys – kaip miegamasis, techninė patalpa – kaip skalbykla. Vonia ir tualetas – 75 lx (norma – vertikali plokštuma virš praustuvo; čia supaprastintai horizontali 0,8 m).`,
-          `UF – pagal patalpos indeksą k = A / (hm × (a + b)), atspindžiai lubos 0,7, sienos 0,5, grindys 0,2 (TODO-patikrinti pagal šviestuvo gamintojo lentelę); MF ${N.fmtN(X.MF, 2)}. Lubinių šviestuvų srautas parinktas iš eilės ${X.steps.join(', ')} lm (ne daugiau ${X.lmMax} lm vienam); pakabinamas ${X.lm.pendant} lm, taškinis ${X.lm.spot} lm.`,
+          `UF – pagal patalpos indeksą k = A / (hm × (a + b)), atspindžiai lubos 0,7, sienos 0,5, grindys 0,2 (prielaida – tikslinama pagal šviestuvo gamintojo lentelę); MF ${N.fmtN(X.MF, 2)}. Lubinių šviestuvų srautas parinktas iš eilės ${X.steps.join(', ')} lm (ne daugiau ${X.lmMax} lm vienam); pakabinamas ${X.lm.pendant} lm, taškinis ${X.lm.spot} lm.`,
           `216.1 p.: atstumas nuo bet kurio patalpos taško iki artimiausio šviestuvo – ne daugiau kaip 4 m (tikrinama 25 cm tinkleliu).`]);
     }
     // inžinerinių sistemų kolizijos (3D patikra)
@@ -5118,7 +5124,7 @@
       y += 7;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.4); doc.setTextColor(93, 101, 115);
       ['Kabelio ilgis: nuo skydo iki artimiausio taško ir toliau iki kito artimiausio (stačiakampiai atstumai plane), su nuleidimais nuo lubų iki taško aukščio ir pakilimais tarp aukštų, + 1,5 m skyde, × 1,15 atsarga.',
-        'Vonios ir kitų drėgnų patalpų grandinės – per 30 mA nuotėkio srovės relę (HD 60364-7-701; TODO-patikrinti punktą). Rozečių grandinės iki 32 A – per 30 mA relę (HD 60364-4-41).'].forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { if (y < 204) { doc.text(ln, 14, y); y += 3.4; } }));
+        'Vonios ir kitų drėgnų patalpų grandinės – per 30 mA nuotėkio srovės relę (HD 60364-7-701; punktas – prielaida, tikslinamas). Rozečių grandinės iki 32 A – per 30 mA relę (HD 60364-4-41).'].forEach((t) => doc.splitTextToSize(lt(t), W - 28).forEach((ln) => { if (y < 204) { doc.text(ln, 14, y); y += 3.4; } }));
     }
     // kiekių lentelė
     const Q = Eng.quantities(p);

@@ -295,11 +295,19 @@
         const avail = bb.w * s - 14;
         let name = r.name || T.name;
         const tw = (t, kk) => t.length * 0.58 * kk;
-        if (tw(name, k) > avail) k = Math.max(8.5, avail / (name.length * 0.58));
-        while (name.length > 4 && tw(name, k) > avail) name = name.slice(0, -2).replace(/\s+$/, '') + '…';
-        if (name.length <= 4 && tw(name, k) > avail) return;
-        const showArea = bb.h * s > k * 3;
-        out += `<text class="lb" x="${c[0]}" y="${c[1]}" style="font-size:${fs(k)}px"><tspan x="${c[0]}" font-weight="600">${esc(name)}</tspan>${showArea ? `<tspan x="${c[0]}" dy="${fs(k * 1.25)}" class="mu2">${f1(area)} m²</tspan>` : ''}</text>`;
+        // ilgas pavadinimas – pirmiausia į dvi eilutes ties tarpu (ne nukirpti „Tėvų miegam…“), jei patalpa pakankamai aukšta
+        let name2 = '';
+        if (tw(name, k) > avail && / /.test(name.trim()) && bb.h * s > k * 4.4) {
+          const ws = name.trim().split(/\s+/);
+          let best = null;
+          for (let i = 1; i < ws.length; i++) { const a = ws.slice(0, i).join(' '), b = ws.slice(i).join(' '), m = Math.max(a.length, b.length); if (!best || m < best.m) best = { a, b, m }; }
+          if (best) { const k2 = Math.max(8.5, Math.min(k, avail / (best.m * 0.58))); if (tw(best.a, k2) <= avail && tw(best.b, k2) <= avail) { name = best.a; name2 = best.b; k = k2; } }
+        }
+        if (!name2 && tw(name, k) > avail) k = Math.max(8.5, avail / (name.length * 0.58));
+        while (!name2 && name.length > 4 && tw(name, k) > avail) name = name.slice(0, -2).replace(/\s+$/, '') + '…';
+        if (!name2 && name.length <= 4 && tw(name, k) > avail) return;
+        const showArea = bb.h * s > k * (name2 ? 4.3 : 3);
+        out += `<text class="lb" x="${c[0]}" y="${c[1] - (name2 ? fs(k * 0.6) : 0)}" style="font-size:${fs(k)}px"><tspan x="${c[0]}" font-weight="600">${esc(name)}</tspan>${name2 ? `<tspan x="${c[0]}" dy="${fs(k * 1.15)}" font-weight="600">${esc(name2)}</tspan>` : ''}${showArea ? `<tspan x="${c[0]}" dy="${fs(k * 1.25)}" class="mu2">${f1(area)} m²</tspan>` : ''}</text>`;
       });
     }
     return out;
@@ -424,7 +432,19 @@
     snap(pt, opts = {}) {
       const tol = 12 / this.view.s;
       this.guides = [];
+      this.snapInfo = null; // {q, k: end|mid|perp|edge|angle|align|grid} – rodomas žymeklis (braizymas)
       if (opts.free) return [Math.round(pt[0]), Math.round(pt[1])];
+      // Shift – kampas kas 15° nuo paskutinio taško, ilgis – tinkleliu
+      if (opts.angle && opts.from) {
+        const dx = pt[0] - opts.from[0], dy = pt[1] - opts.from[1], L0 = Math.hypot(dx, dy);
+        if (L0 > 1) {
+          const st = Math.PI / 12, a0 = Math.atan2(dy, dx), a = Math.round(a0 / st) * st;
+          const L = Math.max(this.grid, N.round(L0 * Math.cos(a0 - a), this.grid));
+          const q = [Math.round(opts.from[0] + Math.cos(a) * L), Math.round(opts.from[1] + Math.sin(a) * L)];
+          this.snapInfo = { q, k: 'angle', deg: ((Math.round((-a * 180) / Math.PI) % 360) + 360) % 360, from: opts.from };
+          return q;
+        }
+      }
       const verts = [];
       this.p.rooms.filter((r) => r.level === this.li && r.id !== opts.except).forEach((r) => r.pts.forEach((v) => { if (!opts.skip || !opts.skip.has(v)) verts.push(v); }));
       this.p.walls.filter((w) => w.level === this.li).forEach((w) => verts.push(w.a, w.b));
@@ -434,7 +454,27 @@
       if (this.li > N.LEVEL_RANGE.min) this.p.rooms.filter((r) => r.level === below && !N.isOutdoor(r)).forEach((r) => r.pts.forEach((v) => verts.push(v)));
       let best = null;
       for (const v of verts) { const d = G.dist(v, pt); if (d < tol && (!best || d < best.d)) best = { v, d }; }
-      if (best) return [best.v[0], best.v[1]];
+      if (best) { this.snapInfo = { q: [best.v[0], best.v[1]], k: 'end' }; return [best.v[0], best.v[1]]; }
+      // braižant: sienų vidurio taškai ir statmuo iš paskutinio taško į sieną
+      if (opts.draw && !opts.noEdge) {
+        const g = N.levelGeom(this.p, this.li);
+        let bm = null;
+        for (const w of g.walls) {
+          const m = [Math.round((w.a[0] + w.b[0]) / 2), Math.round((w.a[1] + w.b[1]) / 2)], d = G.dist(m, pt);
+          if (d < tol * 0.85 && (!bm || d < bm.d)) bm = { q: m, d };
+        }
+        if (bm) { this.snapInfo = { q: bm.q, k: 'mid' }; return bm.q; }
+        if (opts.from) {
+          let bp = null;
+          for (const w of g.walls) {
+            const pr = G.proj(w.a, w.b, opts.from);
+            if (pr.t <= 0.001 || pr.t >= 0.999 || pr.d < 5) continue;
+            const q = [Math.round(pr.q[0]), Math.round(pr.q[1])], d = G.dist(q, pt);
+            if (d < tol && (!bp || d < bp.d)) bp = { q, d, w };
+          }
+          if (bp) { this.snapInfo = { q: bp.q, k: 'perp', w: bp.w, from: opts.from }; return bp.q; }
+        }
+      }
       // ant kraštinių
       if (!opts.noEdge) {
         const g = N.levelGeom(this.p, this.li);
@@ -444,6 +484,7 @@
             const q = [Math.round(pr.q[0]), Math.round(pr.q[1])];
             if (Math.abs(w.a[0] - w.b[0]) < 0.5) q[1] = N.round(q[1], this.grid);
             else if (Math.abs(w.a[1] - w.b[1]) < 0.5) q[0] = N.round(q[0], this.grid);
+            this.snapInfo = { q, k: 'edge' };
             return q;
           }
         }
@@ -460,6 +501,7 @@
         if (Math.abs(x - opts.from[0]) < Math.abs(y - opts.from[1]) * 0.25) x = opts.from[0];
         else if (Math.abs(y - opts.from[1]) < Math.abs(x - opts.from[0]) * 0.25) y = opts.from[1];
       }
+      this.snapInfo = { q: [x, y], k: bx || by ? 'align' : 'grid' };
       return [x, y];
     }
 
@@ -501,7 +543,7 @@
       const t = this.tool;
       if (t === 'select') return this.downSelect(e, w);
       if (t === 'room' || t === 'zone') {
-        const a = this.snap(w, { free: e.altKey });
+        const a = this.snap(w, { free: e.altKey, draw: true });
         this.drag = { type: 'rect', a, b: a };
         return;
       }
@@ -600,6 +642,8 @@
     move(e) {
       const w = this.toWorld(e);
       this.cursor = w;
+      this.shift = e.shiftKey; this.alt = e.altKey; // braizymas: Shift – kampas kas 15°, Alt – be prisitraukimo
+      if (this.typed) this.renderType();
       this.app.onCursor(w);
       const d = this.drag;
       const p = this.p;
@@ -619,7 +663,7 @@
           if (Math.abs(e.clientX - d.sx) + Math.abs(e.clientY - d.sy) > 3) d.click = false;
           return this.viewSoon(); // tik transformacija – plano turinys nesikeičia
         case 'rect': case 'measure':
-          d.b = this.tool === 'calib' ? this.calibPt(w, e) : this.snap(w, { free: e.altKey });
+          d.b = this.tool === 'calib' ? this.calibPt(w, e) : this.snap(w, { free: e.altKey, draw: true });
           if (d.type === 'measure') this.measure = { a: d.a, b: d.b };
           break;
         case 'moveroom': {
@@ -813,6 +857,8 @@
       if (h && h.kind === 'room') this.app.focusName();
     }
     key(e) {
+      if (e.key === 'Shift' && (this.draft || this.typeMode())) { this.shift = true; this.renderSoon(); }
+      if (this.typeKey(e)) return true;
       if (e.key === 'Escape') {
         if (this.draft) { this.draft = null; this.render(); return true; }
         if (this.tool !== 'select') { this.app.setTool('select'); return true; }
@@ -823,11 +869,116 @@
       return false;
     }
 
+    /* --- skaičiai klaviatūra (agentas F, braizymas) ---
+       Braižant sieną ar daugiakampį: surinkus skaičių ir Enter – kitas taškas tuo ilgiu žymeklio kryptimi.
+       Kambario įrankiu: „5x4“ ir Enter – kambarys 5 × 4 m nuo žymeklio (arba nuo tempimo pradžios).
+       Iki 30 – metrai, nuo 30 – centimetrai, su kableliu – metrai. Esc – atšaukti įvestį. */
+    typeMode() {
+      const t = this.tool;
+      if ((t === 'poly' || t === 'zonepoly' || t === 'wall') && this.draft && this.draft.pts.length) return 'len';
+      if (t === 'room' || t === 'zone') return 'size';
+      return null;
+    }
+    typeKey(e) {
+      const tm = this.typeMode();
+      if (!tm || e.ctrlKey || e.metaKey || e.altKey) { if (this.typed) { this.typed = ''; this.renderType(); } return false; }
+      const k = e.key;
+      if (/^[0-9]$/.test(k) || ((k === ',' || k === '.') && !/[.,]\d*$/.test(this.typed || '')) || (tm === 'size' && this.typed && /^[xX×*]$/.test(k) && !/[x×*]/i.test(this.typed))) {
+        this.typed = (this.typed || '') + (/^[xX×*]$/.test(k) ? '×' : k);
+        this.renderType(); this.renderSoon();
+        return true;
+      }
+      if (!this.typed) return false;
+      if (k === 'Backspace') { this.typed = this.typed.slice(0, -1); this.renderType(); this.renderSoon(); return true; }
+      if (k === 'Escape') { this.typed = ''; this.renderType(); this.renderSoon(); return true; }
+      if (k === 'Enter') { this.applyTyped(); return true; }
+      return false;
+    }
+    /** „4,5“ → 450 cm; „450“ → 450 cm; „5“ → 500 cm. */
+    typedCm(str) {
+      const t = String(str || '').trim();
+      if (!t) return null;
+      const v = parseFloat(t.replace(',', '.'));
+      if (!(v > 0)) return null;
+      return Math.round(/[.,]/.test(t) || v < 30 ? v * 100 : v);
+    }
+    typedSize() {
+      const parts = String(this.typed || '').split('×');
+      const w = this.typedCm(parts[0]), h = parts.length > 1 ? this.typedCm(parts[1]) : w;
+      return w && h ? [w, h] : null;
+    }
+    /** Kryptis nuo paskutinio taško į žymeklį (su tomis pačiomis taisyklėmis kaip peržiūra) ir taškas surinktu ilgiu. */
+    typedPoint() {
+      const pts = this.draft && this.draft.pts;
+      const L = this.typedCm(this.typed);
+      if (!pts || !pts.length || !L) return null;
+      const last = pts[pts.length - 1];
+      const cur = this.snap(this.cursor, { ortho: !this.shift, angle: !!this.shift, from: last, draw: true });
+      let dx = cur[0] - last[0], dy = cur[1] - last[1], d = Math.hypot(dx, dy);
+      if (d < 1) { dx = 1; dy = 0; d = 1; }
+      return [Math.round(last[0] + (dx / d) * L), Math.round(last[1] + (dy / d) * L)];
+    }
+    typedRect() {
+      const sz = this.typedSize();
+      if (!sz) return null;
+      const [w, h] = sz;
+      const dr = this.drag && this.drag.type === 'rect' ? this.drag : null;
+      const a = dr ? dr.a : this.snap(this.cursor, { free: this.alt, draw: true });
+      const sx = dr && dr.b[0] < dr.a[0] ? -1 : 1, sy = dr && dr.b[1] < dr.a[1] ? -1 : 1;
+      return { x0: sx > 0 ? a[0] : a[0] - w, y0: sy > 0 ? a[1] : a[1] - h, w, h };
+    }
+    applyTyped() {
+      const tm = this.typeMode();
+      if (tm === 'len') {
+        const q = this.typedPoint();
+        this.typed = ''; this.renderType();
+        if (!q) return;
+        const pts = this.draft.pts, last = pts[pts.length - 1];
+        if (this.tool === 'wall') { this.app.addWall(last, q, this.toolOpt.wallKind || 'wall'); this.draft = { pts: [q] }; this.render(); return; }
+        if (pts.length >= 3 && G.dist(q, pts[0]) < 2) { this.finishPoly(); return; }
+        pts.push(q);
+        this.render();
+        return;
+      }
+      if (tm === 'size') {
+        const r = this.typedRect();
+        this.typed = ''; this.renderType();
+        if (!r) return;
+        this.drag = null; // tempimas baigtas skaičiais – atleidus pelę antro kambario nebus
+        this.app.addRoom(G.rectPts(r.x0, r.y0, r.w, r.h), this.tool === 'zone');
+        this.render();
+      }
+    }
+    /** Įvesties langelis prie žymeklio. */
+    renderType() {
+      let el = this._typeEl;
+      const tm = this.typeMode();
+      if (!this.typed || !tm) { if (el) el.hidden = true; if (!tm) this.typed = ''; return; }
+      if (!el) {
+        el = this._typeEl = document.createElement('div');
+        el.className = 'plantype';
+        el.style.cssText = 'position:fixed;z-index:40;pointer-events:none;background:var(--ink,#111);color:var(--paper,#fff);border-radius:8px;padding:4px 9px;font:600 13px Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap';
+        document.body.appendChild(el);
+      }
+      const r = this.svg.getBoundingClientRect();
+      el.style.left = Math.round(r.left + this.cursor[0] * this.view.s + this.view.x + 18) + 'px';
+      el.style.top = Math.round(r.top + this.cursor[1] * this.view.s + this.view.y + 18) + 'px';
+      const tt = (x) => (N.t ? N.t(x) : x);
+      let val = '';
+      if (tm === 'len') { const L = this.typedCm(this.typed); val = L ? ' = ' + N.fmtN(L / 100, 2) + ' m' : ''; }
+      else { const sz = this.typedSize(); val = sz ? ' = ' + N.fmtN(sz[0] / 100, 2) + ' × ' + N.fmtN(sz[1] / 100, 2) + ' m' : ''; }
+      el.innerHTML = `<span class="pt-v"></span><span style="opacity:.75;font-weight:500"></span><div style="opacity:.65;font-weight:500;font-size:11px"></div>`;
+      el.children[0].textContent = this.typed;
+      el.children[1].textContent = val;
+      el.children[2].textContent = tt(tm === 'len' ? 'Ilgis: Enter – patvirtinti, Esc – atšaukti' : 'Dydis (pvz. 5x4): Enter – patvirtinti, Esc – atšaukti');
+      el.hidden = false;
+    }
+
     /* --- daugiakampis --- */
     clickPoly(w, e) {
       const free = e.altKey;
       const last = this.draft && this.draft.pts[this.draft.pts.length - 1];
-      let q = this.snap(w, { free, ortho: !e.shiftKey && !!last, from: last });
+      let q = this.snap(w, { free, ortho: !e.shiftKey && !!last, angle: e.shiftKey && !!last, from: last, draw: true });
       if (!this.draft) { this.draft = { pts: [q] }; this.render(); return; }
       const first = this.draft.pts[0];
       if (G.dist(q, first) < 14 / this.view.s && this.draft.pts.length >= 3) { this.finishPoly(); return; }
@@ -844,7 +995,7 @@
     /* --- laisva siena --- */
     clickWall(w, e) {
       const last = this.draft && this.draft.pts[this.draft.pts.length - 1];
-      const q = this.snap(w, { free: e.altKey, ortho: !e.shiftKey && !!last, from: last });
+      const q = this.snap(w, { free: e.altKey, ortho: !e.shiftKey && !!last, angle: e.shiftKey && !!last, from: last, draw: true });
       if (!this.draft) { this.draft = { pts: [q] }; this.render(); return; }
       if (G.dist(q, last) < 10) { this.draft = null; this.render(); return; }
       this.app.addWall(last, q, this.toolOpt.wallKind || 'wall');
@@ -1302,15 +1453,35 @@
         const small = w * s < 90 || h * s < 34;
         o += lbl(small ? Math.max(x0 + w / 2, x0 + 40 / s) : x0 + w / 2, small ? y0 + h + 18 / s : y0 + h / 2, f1((w * h) / 1e4) + ' m²');
       }
+      const drawTool = ['poly', 'zonepoly', 'wall', 'room', 'zone', 'measure'].includes(this.tool);
+      if (drawTool && !this.draft && !d) this.snap(this.cursor, { free: this.alt, draw: true }); // žymeklis prieš pirmą tašką
+      if (this.typed && (this.tool === 'room' || this.tool === 'zone')) {
+        const r = this.typedRect();
+        if (r) o += `<rect class="pv" x="${r.x0}" y="${r.y0}" width="${r.w}" height="${r.h}"/>` + lbl(r.x0 + r.w / 2, r.y0 + r.h / 2, f1((r.w * r.h) / 1e4) + ' m²');
+      }
       if (this.draft && this.draft.pts.length && (this.tool === 'poly' || this.tool === 'zonepoly' || this.tool === 'wall')) {
         const pts = this.draft.pts;
         const last = pts[pts.length - 1];
-        const cur = this.snap(this.cursor, { ortho: true, from: last });
+        const cur = (this.typed && this.typedPoint()) || this.snap(this.cursor, { free: this.alt, ortho: !this.shift, angle: !!this.shift, from: last, draw: true });
         const all = pts.concat([cur]);
         o += `<polyline class="pvl" points="${P(all)}"/>`;
         pts.forEach((v) => (o += `<circle class="hd" cx="${v[0]}" cy="${v[1]}" r="${(4 / s).toFixed(2)}"/>`));
         const L = G.dist(last, cur);
         if (L > 1) o += lbl((last[0] + cur[0]) / 2, (last[1] + cur[1]) / 2 - 16 / s, f1(L / 100) + ' m');
+      }
+      // prisitraukimo žymeklis: galas – kvadratas, vidurys – trikampis, statmuo – stačiojo kampo ženklas, siena – kryžiukas, kampas – laipsniai
+      const si = this.snapInfo;
+      if (si && (drawTool || (d && (d.type === 'rect' || d.type === 'measure'))) && si.k !== 'grid' && !this.alt) {
+        const [x, y] = si.q, r = 6 / s, st = `style="fill:none;stroke:var(--acc,#ff5a1f);stroke-width:2px;vector-effect:non-scaling-stroke;pointer-events:none"`;
+        if (si.k === 'end') o += `<rect class="snapm" data-snap="end" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" ${st}/>`;
+        else if (si.k === 'mid') o += `<path class="snapm" data-snap="mid" d="M${x} ${y - r * 1.2}L${x + r * 1.1} ${y + r * 0.8}L${x - r * 1.1} ${y + r * 0.8}Z" ${st}/>`;
+        else if (si.k === 'perp') {
+          const w = si.w, L = Math.max(1, G.dist(w.a, w.b)), u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], f = si.from;
+          const dn = Math.hypot(f[0] - x, f[1] - y) || 1, n = [(f[0] - x) / dn, (f[1] - y) / dn], k = 9 / s;
+          o += `<path class="snapm" data-snap="perp" d="M${x + u[0] * k} ${y + u[1] * k}L${x + u[0] * k + n[0] * k} ${y + u[1] * k + n[1] * k}L${x + n[0] * k} ${y + n[1] * k}" ${st}/>`;
+        } else if (si.k === 'edge') o += `<path class="snapm" data-snap="edge" d="M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}" ${st}/>`;
+        else if (si.k === 'angle') o += `<circle class="snapm" data-snap="angle" cx="${x}" cy="${y}" r="${r}" ${st}/>` + lbl(x + 40 / s, y - 22 / s, si.deg + '°');
+        else if (si.k === 'align') o += `<circle class="snapm" data-snap="align" cx="${x}" cy="${y}" r="${r * 0.6}" ${st}/>`;
       }
       if ((this.tool === 'door' || this.tool === 'window') && !d) {
         const ow = this.toolOpt.w || 90;

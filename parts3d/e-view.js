@@ -1537,6 +1537,9 @@
         pt.renderToCanvas = false;
         pt.synchronizeRenderSize = false;
         pt.rasterizeScene = false;
+        // be raster pakaitalo kol kompiliuojama (jis piešdavo stiklą su „transmission“ – rastro šešėliuoklės klaida, be to, gaišo laiką)
+        pt.dynamicLowRes = false;
+        pt.rasterizeSceneCallback = () => {};
         pt.renderDelay = 0; pt.minSamples = 0; pt.fadeDuration = 0;
         pt.textureSize.set(512, 512);
         pt.bounces = walk ? 6 : 4;

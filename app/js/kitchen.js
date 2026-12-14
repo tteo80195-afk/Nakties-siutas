@@ -38,7 +38,7 @@
   const KP = (n) => (katRow(n) || { price: 0 }).price;
   const FRONTS = () => {
     const base = (N.ITEMS['kit-base'] && N.ITEMS['kit-base'].colors) || [['#f2f2ef', 'Balti matiniai']];
-    return base.some((c) => c[0] === '#9ea0a1') ? base : base.concat([['#9ea0a1', 'Pilki matiniai (KAT)']]);
+    return base.some((c) => c[0] === '#9ea0a1') ? base : base.concat([['#9ea0a1', 'Pilki matiniai']]);
   };
   const MODS = {};
   const MISSING = [];

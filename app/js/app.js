@@ -51,11 +51,11 @@
   const HINTS = {
     secline: 'Spustelėkite pjūvio linijos pradžią ir pabaigą. Rodyklės rodo žiūrėjimo kryptį.',
     select: 'Spustelėkite kambarį, sieną, duris ar baldą. Sienas galima tempti.',
-    room: 'Vilkite pele, kad nupieštumėte kambarį. Kraštai prilimpa prie kitų kambarių.',
+    room: 'Vilkite pele, kad nupieštumėte kambarį, arba įrašykite dydį (pvz. 5x4) ir Enter. Kraštai prilimpa prie kitų kambarių.',
     zone: 'Vilkite pele lauko zonai: terasai, trinkelėms, vejai.',
-    poly: 'Spustelėkite kampus. Uždarykite spustelėję pirmą tašką arba Enter.',
+    poly: 'Spustelėkite kampus arba įrašykite ilgį (pvz. 4,5) ir Enter. Shift – kampas kas 15°. Uždarykite spustelėję pirmą tašką arba Enter.',
     zonepoly: 'Spustelėkite zonos kampus. Uždarykite spustelėję pirmą tašką.',
-    wall: 'Spustelėkite pradžią ir pabaigą. Esc – baigti.',
+    wall: 'Spustelėkite pradžią ir pabaigą arba įrašykite ilgį ir Enter. Shift – kampas kas 15°. Esc – baigti.',
     door: 'Spustelėkite ant sienos. Durys atsidarys į tą pusę, kur spustelėjote.',
     window: 'Spustelėkite ant išorinės sienos.',
     place: 'Spustelėkite plane. Prie sienos baldas prilimpa pats. R – pasukti, Shift – dėti kelis.',
@@ -113,6 +113,7 @@
       this.sel = null;
       this.hist.reset(this.p);
       $('#pname').value = this.p.name;
+      this.fitName();
       this.locked = !!(this.p.sim && this.p.sim.status === 'running');
       if (this.v3) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); setTimeout(() => this.v3 && this.v3.fitView(), 250); }
       this.setStep(this.p.sim && this.p.sim.status && this.p.sim.status !== 'idle' ? 'build' : 'plan');
@@ -136,6 +137,13 @@
       this.plan.render(); // planas pirmas: normų ženklai matomi iškart (< 100 ms), skydelis – po jo
       this.renderPanel();
       if (this.v3) this.v3.setProject(this.p);
+    },
+    /** Projekto pavadinimo laukas – plotis pagal tekstą (ne nukirptas „Kubas su terasa ant st“), visas pavadinimas – užuominoje. */
+    fitName() {
+      const el = $('#pname');
+      if (!el) return;
+      el.title = el.value;
+      el.style.width = Math.round(Math.min(Math.max(170, el.value.length * 8.6 + 26), Math.max(170, Math.min(340, innerWidth * 0.24)))) + 'px';
     },
     save() {
       clearTimeout(this._st);
@@ -900,7 +908,7 @@
         <label class="f">Rekuperacija<select id="f-recup"><option value="1" ${U.recup ? 'selected' : ''}>Taip</option><option value="0" ${!U.recup ? 'selected' : ''}>Ne</option></select></label>
         <div class="row"><button class="btn" data-act="tool-eng">Elektros, vandens ir vėdinimo planai</button></div></div>`;
       if (N.Norms) h += N.Norms.ui.extBlock(this); // šiltinimas, šildymas, saulės elektrinė, pamatų palyginimas
-      h += `<div><h2>Sklypas</h2><div class="g2"><label class="f">Plotis, m<input id="f-sw" type="number" min="10" max="200" step="1" value="${S.w / 100}"></label><label class="f">Gylis, m<input id="f-sd" type="number" min="10" max="200" step="1" value="${S.d / 100}"></label></div>
+      h += `<div><h2>Sklypas</h2><div class="g2"><label class="f">Plotis, m<input id="f-sw" type="text" inputmode="decimal" value="${String(+(S.w / 100).toFixed(2)).replace('.', ',')}"></label><label class="f">Gylis, m<input id="f-sd" type="text" inputmode="decimal" value="${String(+(S.d / 100).toFixed(2)).replace('.', ',')}"></label></div>
         <p class="mu">Sklypo plotas ${f1((S.w * S.d) / 1e6)} a. Sklypo kraštą matote plane punktyru.</p>
         <label class="f">Šiaurės kryptis: <b id="nv">${Math.round(+S.north || 0)}°</b> <span class="mu">(pagal laikrodžio rodyklę nuo plano viršaus – nuo jos priklauso saulė, šešėliai ir langų orientacija)</span><input id="f-north" type="range" min="0" max="355" step="5" value="${Math.round(+S.north || 0)}"></label>
         <h2 style="margin-top:12px">Tvora</h2><div class="chips">${Object.entries(N.FENCES).map(([k, v]) => `<button class="chip${S.fence === k ? ' on' : ''}" data-fence="${k}">${v.name}</button>`).join('')}</div>
@@ -1304,12 +1312,13 @@
           if (!t._p) t._p = N.normalize(t.build());
           if (!t._s) {
             const st = N.templateStats(t._p);
-            st.total = N.estimate(t._p).total;
             st.flat = ['flat', 'terrace', 'green'].includes(t._p.roof.type);
             st.basement = t._p.rooms.some((r) => r.level < 0);
             st.garage = t._p.rooms.some((r) => r.type === 'garage');
             t._s = st;
           }
+          // kaina (sąmata ~0,1–0,2 s šablonui) – tik kai reikia biudžeto filtrui; kitaip skaičiuojama fone po pradžios ekrano (tplPricesSoon)
+          if (t._s.total == null && wz.budget) t._s.total = N.estimate(t._p).total;
         } catch (e) { console.warn(t.id, e); }
       });
       // filtras „su garažu“ – pagal patalpas (ne tik žymą), kad nepraleistų šablonų su garažu sparne
@@ -1359,7 +1368,7 @@
           const s = N.templateStats ? N.templateStats(t._p) : null;
           if (s) st = `${f1(s.area)} m² · ${s.floors} aukšt. · ${s.bedrooms} miegam.`;
         } catch (e) { console.warn(t.id, e); }
-        const price = t._s ? `<span class="tp">~${N.fmtT(Math.round(t._s.total / 1000) * 1000)}</span>` : '';
+        const price = t._s && t._s.total != null ? `<span class="tp">~${N.fmtT(Math.round(t._s.total / 1000) * 1000)}</span>` : '<span class="tp" data-tpp></span>';
         const badge = wizOn ? (t._fit >= -1 ? '<span class="tf ok">Tinka</span>' : t._fit >= -5 ? '<span class="tf">Beveik tinka</span>' : '') : '';
         return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}" data-tpl="${t.id}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b>${price}<p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
       }).join('');
@@ -1370,12 +1379,27 @@
         <div class="wiz card"><div><b>Padėsime išsirinkti</b><span class="mu">Pasirinkite, kas svarbu – tinkamiausi namai atsidurs pirmi.</span></div>
           <div class="wq"><span>Miegamieji</span>${[0, 1, 2, 3, 4, 5].map((n) => `<button class="chip${wz.bed === n ? ' on' : ''}" data-wz="bed:${n}">${n ? (n === 5 ? '5+' : n) : 'Nesvarbu'}</button>`).join('')}</div>
           <div class="wq"><span>Aukštai</span>${[['any', 'Nesvarbu'], ['1', 'Vieno aukšto'], ['2', 'Dviejų aukštų'], ['basement', 'Su rūsiu']].map(([k, n]) => `<button class="chip${wz.floors === k ? ' on' : ''}" data-wz="floors:${k}">${n}</button>`).join('')}</div>
-          <div class="wq"><span>Stogas</span>${[['any', 'Nesvarbu'], ['pitched', 'Šlaitinis'], ['flat', 'Plokščias']].map(([k, n]) => `<button class="chip${wz.roof === k ? ' on' : ''}" data-wz="roof:${k}">${n}</button>`).join('')}<button class="chip${wz.garage ? ' on' : ''}" data-wz="garage:${wz.garage ? 0 : 1}">Reikia garažo</button></div>
+          <div class="wq"><span>Stogas</span>${[['any', 'Nesvarbu'], ['pitched', 'Šlaitinis'], ['flat', 'Plokščias']].map(([k, n]) => `<button class="chip${wz.roof === k ? ' on' : ''}" data-wz="roof:${k}">${n}</button>`).join('')}</div>
+          <div class="wq"><span>Garažas</span><button class="chip${!wz.garage ? ' on' : ''}" data-wz="garage:0">Nesvarbu</button><button class="chip${wz.garage ? ' on' : ''}" data-wz="garage:1">Reikia garažo</button></div>
           <div class="wq"><span>Biudžetas</span>${[0, 120000, 180000, 250000, 350000, 500000].map((n) => `<button class="chip${wz.budget === n ? ' on' : ''}" data-wz="budget:${n}">${n ? 'iki ' + N.fmtT(n) : 'Nesvarbu'}</button>`).join('')}</div>
           ${wizOn ? '<div><button class="btn sm ghost" data-wz="reset:1">Išvalyti</button></div>' : ''}</div>
         ${gcards ? `<h3 class="gh">Sukurta pagal jūsų norus</h3><div class="tg">${gcards}</div><h3 class="gh">Panašūs šablonai</h3>` : ''}
         <div class="flt">${tags.map((t) => `<button class="chip${t === ft ? ' on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
         <div class="tg" data-tpls style="margin-top:12px">${tcards || '<p class="mu">Šablonai kraunasi…</p>'}</div></div></div>`;
+      this.tplPricesSoon();
+    },
+    /** Šablonų kainos fone: po vieną šabloną per žingsnį, kad pradžios ekranas nebūtų užblokuotas (greitis-sablonas). */
+    tplPricesSoon() {
+      clearTimeout(this._tplPT);
+      const next = () => {
+        const t = (N.TEMPLATES || []).find((x) => x._p && x._s && x._s.total == null);
+        if (!t) return;
+        try { t._s.total = N.estimate(t._p).total; } catch (e) { t._s.total = 0; }
+        const sp = document.querySelector(`#start [data-tpl="${t.id}"] .tp`);
+        if (sp && t._s.total) sp.textContent = '~' + N.fmtT(Math.round(t._s.total / 1000) * 1000);
+        this._tplPT = setTimeout(next, 0);
+      };
+      this._tplPT = setTimeout(next, 0);
     },
     newFromTemplate(id) {
       const t = (N.TEMPLATES || []).find((x) => x.id === id);
@@ -1557,15 +1581,20 @@
         const blob = await N.exportPDF(this.p, this.v3, opts);
         const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
         const name = (this.p.name || 'namas').replace(/[^\w\-ąčęėįšųūžĄČĘĖĮŠŲŪŽ ]+/g, '').trim() + (opts && opts.kind === 'client' ? ' – ' + N.t('pristatymas') : opts && opts.kind === 'pp' ? ' – ' + N.t('projektiniai pasiūlymai') : '') + '.pdf';
-        if (dl) {
-          const buf = new Uint8Array(await blob.arrayBuffer());
-          await dl.save({ filename: name, data: buf });
-          this.toast('PDF paruoštas.');
-        } else {
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob); a.download = name; a.click();
-          this.toast('Jei atsisiuntimas neprasidėjo, ši naršyklės vieta jo neleidžia.');
-        }
+        const save = async () => {
+          if (dl) {
+            const buf = new Uint8Array(await blob.arrayBuffer());
+            await dl.save({ filename: name, data: buf });
+            this.toast('PDF paruoštas.');
+          } else {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = name; a.click();
+            this.toast('Jei atsisiuntimas neprasidėjo, ši naršyklės vieta jo neleidžia.');
+          }
+        };
+        // peržiūra programoje prieš atsisiunčiant (pdf-preview.js, pdf.js); atsisiunčiama tik paspaudus mygtuką
+        if (N.PdfPreview && !(opts && opts.preview === false)) await N.PdfPreview.show(this, blob, name, save);
+        else await save();
       } catch (e) {
         console.error(e);
         this.toast('PDF sukurti nepavyko.');
@@ -1601,7 +1630,8 @@
       on('#help', 'click', () => this.help());
       on('#wallet', 'click', () => this.walletDialog());
       on('#home', 'click', () => this.showStart(true));
-      on('#pname', 'change', (e) => { this.p.name = e.target.value.trim() || 'Mano namas'; this.commit(); this.save(); });
+      on('#pname', 'change', (e) => { this.p.name = e.target.value.trim() || 'Mano namas'; this.commit(); this.save(); this.fitName(); });
+      on('#pname', 'input', () => this.fitName());
       on('#mbtn', 'click', (e) => { e.stopPropagation(); const m = $('#menu'); m.hidden = !m.hidden; $('#mbtn').setAttribute('aria-expanded', String(!m.hidden)); });
       document.addEventListener('click', (e) => { if (!e.target.closest('#menu') && !e.target.closest('#mbtn')) $('#menu').hidden = true; });
       on('#menu', 'click', (e) => {
@@ -1909,8 +1939,8 @@
       if (id === 'f-sewer') { U.sewer = v; return this.commit(); }
       if (id === 'f-solar') { U.solar = N.clamp(v, 0, 30); return this.commit(); }
       if (id === 'f-recup') { U.recup = v === '1'; return this.commit(); }
-      if (id === 'f-sw') { p.site.w = N.clamp(v, 10, 200) * 100; return this.commit(); }
-      if (id === 'f-sd') { p.site.d = N.clamp(v, 10, 200) * 100; return this.commit(); }
+      // sklypo matmenys – teksto laukai su kableliu (33,5), kad trupmena būtų rodoma lietuviškai nepriklausomai nuo naršyklės kalbos
+      if (id === 'f-sw' || id === 'f-sd') { const x = parseFloat(String(v).replace(',', '.')); if (!isFinite(x)) return; p.site[id === 'f-sw' ? 'w' : 'd'] = N.clamp(x, 10, 200) * 100; return this.commit(); }
     },
     changedQuiet(live) {
       this.p._rev++;

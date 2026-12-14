@@ -111,7 +111,7 @@
       h += `<p class="mu">${extra.join(' · ')}. Tarpatramis ${N.fmtN(r.spanMax / 100, 2)} m${r.sec.support ? ' – reikalinga tarpinė atrama (statramstis ar sąvarža)' : ''}.</p>`;
     });
     h += `<div class="row"><button class="btn${app.showRafters ? ' on' : ''}" data-rshow="1">${app.showRafters ? 'Slėpti gegnes plane' : 'Rodyti gegnių išdėstymą plane'}</button></div>`;
-    h += `<p class="mu">Skerspjūvis – iš lentelės pagal tarpatramį (C24, sniego apkrova LT): iki 3,0 m – 50×150, 4,0 m – 50×175, 4,8 m – 50×200, 5,6 m – 63×200, 6,4 m – 75×225. Įvertinimas, ne konstrukcinis skaičiavimas – TODO-patikrinti su konstruktoriumi.</p>`;
+    h += `<p class="mu">Skerspjūvis – iš lentelės pagal tarpatramį (C24, sniego apkrova LT): iki 3,0 m – 50×150, 4,0 m – 50×175, 4,8 m – 50×200, 5,6 m – 63×200, 6,4 m – 75×225. Įvertinimas, ne konstrukcinis skaičiavimas (prielaida – tikslinama su konstruktoriumi).</p>`;
     return h;
   }
   function partsBlock(app) {

@@ -227,7 +227,7 @@
       dayName: q.open ? 'Virtuvė su svetaine' : 'Svetainė su valgomuoju',
     };
     // Garažas: sparne (wing forma, 1 vieta) arba rytinėje pusėje
-    let wingGarage = form === 'wing' && q.garage === 1;
+    let wingGarage = (form === 'wing' && q.garage === 1) || (!!q._wingGar && q.garage > 0); // _wingGar – siauram sklypui garažas sparne (namas siauresnis)
     const wingRoom = form === 'wing' && !wingGarage; // sparne – kambarys (1 aukšte miegamasis, kitaip kabinetas / svečių)
     const garW = q.garage === 2 ? 620 : 400;
     let top, bot, utop, ubot;
@@ -596,11 +596,22 @@
       const mg = margins(p, P);
       p = mk(k, mg.m); builds++;
       placeOn(p, P, mg.dist - 40);
+      // atstumas iki ribos – kaip normų patikroje (N.Norms.siteFit): jei per arti, pastumiame namą sklype
+      if (N.Norms.siteFit && N.siteBoundaryDist) {
+        const need = Math.max((mg.dist || 340) - 40, 300), d0 = N.siteBoundaryDist(p);
+        if (d0 != null && d0 >= 0 && d0 < need - 0.5) { const v = N.Norms.siteFit.plan(p, need); if (v) N.Norms.siteFit.shift(p, v[0], v[1]); }
+      }
     };
     place();
     let issues = N.Norms.check(p), errs = issues.filter((x) => x.severity === 'klaida');
     // Reglamento klaidos: per aukštas ar per didelis plotui sklypas – mažiname nuolydį ar plotą
     for (let i = 0; i < 8 && errs.length; i++) {
+      // per arti sklypo ribos (atstumas – nuo labiausiai išsikišusių dalių): pirmiausia pastumiame namą sklype (N.Norms siteFit)
+      const bf = errs.find((x) => x.code === 'boundary' && x.fx && x.fx.k === 'siteFit');
+      if (bf && N.Norms.applyFix({ p, commit() { p._rev = (p._rev || 0) + 1; }, renderAll() {}, render() {}, toast() {} }, bf)) {
+        p._rev = (p._rev || 0) + 1; issues = N.Norms.check(p); errs = issues.filter((x) => x.severity === 'klaida');
+        if (!errs.some((x) => x.code === 'boundary')) continue;
+      }
       const codes = errs.map((x) => x.code);
       const knee0 = kneeAdj || 100, minP = Math.max(pMin || 0, fl === 1.5 ? 30 : 15);
       if (codes.includes('reg-height') && p.roof.type !== 'flat' && p.roof.pitch > minP) {
@@ -611,7 +622,7 @@
         k = Math.max(KMIN, k * 0.94); // siauresnis namas – žemesnis kraigas
       } else if (codes.includes('attic') && fl === 1.5 && knee0 < 160) {
         kneeAdj = Math.min(160, knee0 + 20);
-      } else if (codes.some((c) => ['cover', 'reg-intens', 'reg-green', 'reg-dist', 'site'].includes(c)) && k > KMIN + 0.01) {
+      } else if (codes.some((c) => ['cover', 'reg-intens', 'reg-green', 'reg-dist', 'site', 'boundary'].includes(c)) && k > KMIN + 0.01) {
         k = Math.max(KMIN, k * 0.93);
       } else if (codes.length && !codes.every((c) => c.startsWith('reg') || c === 'cover')) {
         k = N.clamp(k * (i % 2 ? 0.97 : 1.03), KMIN, KMAX); // kitos klaidos: nežymiai keičiame matmenis
@@ -680,6 +691,7 @@
   }
 
   N.Gen = {
+    _variant: (q, f, fl, P) => variant(q, f, fl, P), _plotOf: (q, base) => plotOf(q, base), // testams ir derinimui
     STYLES, norm, spec, stats, wetGrouped,
     /** 3 variantai. base – dabartinis projektas (jei plot: 'current'). */
     variants(prog, base) {
@@ -691,6 +703,19 @@
         const alt = variant(q, 'wing', 1, P);
         if (alt.errors.length <= list[2].errors.length) list[2] = alt;
       }
+      // variantas su klaidomis (pvz., per platus sklypui – arčiau nei 3 m iki ribos): bandome kitą formą tuo pačiu aukštų skaičiumi
+      list.forEach((v, i) => {
+        if (!v.errors.length) return;
+        const used = new Set(list.map((x) => x.form + '-' + x.fl));
+        // pirmiausia ta pati forma su garažu sparne (siauresnis namas), tada kitos formos
+        const tries = (q.garage ? [[v.form, true]] : []).concat(['compact', 'row', 'wing', 'L', 'split'].filter((f) => !used.has(f + '-' + v.fl) && !(f === 'row' && v.fl !== 1) && !(f === 'split' && v.fl === 1)).map((f) => [f, false]));
+        // dviejų aukštų namui siaurame sklype – ir mansardinis (antras aukštas pastogėje)
+        const tries2 = tries.map((t) => [t[0], t[1], v.fl]).concat(v.fl === 2 ? ['compact', 'L'].filter((f) => !used.has(f + '-1.5')).map((f) => [f, false, 1.5]) : []);
+        for (const [f, wg, fl2] of tries2) {
+          const alt = variant(wg ? Object.assign({}, q, { _wingGar: true }) : q, f, fl2, P);
+          if (!alt.errors.length) { list[i] = alt; break; }
+        }
+      });
       return describe(list, q);
     },
     /** Pasirinktą variantą paverčia projektu: vienas atšaukimo žingsnis. */

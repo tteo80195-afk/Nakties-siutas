@@ -253,7 +253,7 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
       ${okMsg}
       <div class="ms-live" aria-live="polite" aria-atomic="true"><h3 id="ms-h">${t(s.title)}</h3><p id="ms-p">${t(s.text, { vat: vat() })}</p></div>
       <div class="row">${btns}</div>
-      ${s.off ? `<label class="ms-offl"><input type="checkbox" id="ms-off"${isOff() ? ' checked' : ''}> ${t('Nebeberodyti gido pradžios ekrane')}</label>` : ''}
+      ${s.off ? `<label class="ms-offl"><input type="checkbox" id="ms-off"${isOff() ? ' checked' : ''}> ${t('Daugiau nerodyti gido pradžios ekrane')}</label>` : ''}
       <p class="ms-keys">${t('Enter – toliau, Esc – praleisti gidą')}</p>`;
     el.setAttribute('aria-describedby', 'ms-p');
     place();

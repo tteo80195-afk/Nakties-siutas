@@ -70,16 +70,18 @@ function scan(text) {
   await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(2500);
   const parts = [];
   const grab = async (where) => {
-    const t = await pg.evaluate(() => document.body.innerText + '\n' + [...document.querySelectorAll('[title],[aria-label],[placeholder]')].filter((e) => e.offsetParent !== null || e.closest('#panel,#pb,.modal,dialog')).map((e) => [e.title, e.getAttribute('aria-label'), e.placeholder].filter(Boolean).join(' · ')).join('\n'));
+    const t = await pg.evaluate(() => document.body.innerText + '\n' + [...document.querySelectorAll('svg text')].map((e) => e.textContent).join('\n') + '\n' + [...document.querySelectorAll('input[type=text],input:not([type])')].filter((e) => e.offsetParent !== null).map((e) => e.value).join('\n') + '\n' + [...document.querySelectorAll('[title],[aria-label],[placeholder]')].filter((e) => e.offsetParent !== null || e.closest('#panel,#pb,.modal,dialog')).map((e) => [e.title, e.getAttribute('aria-label'), e.placeholder].filter(Boolean).join(' · ')).join('\n'));
     parts.push({ where, t });
   };
   const click = async (sel, wait = 900) => { const el = pg.locator(sel).first(); if (await el.count()) { await el.click({ timeout: 3000 }).catch(() => {}); await pg.waitForTimeout(wait); return true; } return false; };
   await grab('pradžia');
   // filtrai pradžioje: eilutė „Stogas“ neturi turėti „Reikia garažo“
   const filt = await pg.evaluate(() => [...document.querySelectorAll('*')].filter((e) => e.children.length < 40 && /^\s*Stogas\b/.test(e.firstChild && e.firstChild.textContent || '') && /Reikia garažo/.test(e.textContent)).length);
-  // gidas (pagalba)
+  // gidas: pasiūlymas pradžios ekrane → pirmas žingsnis (žymimasis langelis „Daugiau nerodyti…“)
+  if (await click('.ms-offer button', 1200)) { await grab('gidas'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(600); if (await pg.locator('[data-tpl="seimos-100"]').count() === 0) { await pg.evaluate(() => N.App.showStart && N.App.showStart()); await pg.waitForTimeout(800); } }
   await pg.click('[data-tpl="seimos-100"]').catch(() => {}); await pg.waitForTimeout(4500);
   await grab('šablonas');
+  await pg.evaluate(() => { N.App.p.site.d = 3350; N.App.commit(); }); // sklypo gylis 33,5 m – laukelyje turi būti kablelis
   for (const st of ['finish', 'ext', 'cost', 'build']) { await click(`[data-step="${st}"]`, 1500); await grab('žingsnis ' + st); }
   await click('[data-step="ext"]', 800);
   for (const t of ['relief', 'roof', 'fac', 'eng']) { await click(`[data-extab=${t}]`, 1200); await grab('išorė ' + t); }

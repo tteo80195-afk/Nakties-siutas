@@ -552,4 +552,6 @@
   N.fmtT = (v) => Math.round(v).toLocaleString(N.LOCALE).replace(/ /g, ' ') + ' T';
   N.fmtE = (v) => Math.round(v).toLocaleString(N.LOCALE).replace(/ /g, ' ') + ' €';
   N.fmtN = (v, d = 1) => Number(v).toLocaleString(N.LOCALE, { maximumFractionDigits: d }).replace(/ /g, ' ');
+  /** Lietuviška daiktavardžio forma po skaičiaus: 1, 21, 31… – one; 2–9, 22–29… – few; 0, 10–20, 30… – many. */
+  N.plural = (n, one, few, many) => { n = Math.abs(Math.round(n)); return n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && (n % 100 < 10 || n % 100 >= 20) ? few : many; };
 })();
