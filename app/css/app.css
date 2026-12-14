@@ -596,8 +596,10 @@ body[data-zone=in] #dock{box-shadow:inset 0 3px 0 var(--zone-in)}
 body[data-zone=out] #dock{box-shadow:inset 0 3px 0 var(--zone-out)}
 body[data-zone=site] #dock{box-shadow:inset 0 3px 0 var(--zone-site)}
 #dock button.oz{opacity:.45}#dock button.oz:hover,#dock button.oz.on{opacity:1}
-.extnav .zlab{flex:none;align-self:center;font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);padding:0 var(--sp-1) 0 var(--sp-2)}
-.extnav .zlab:first-child{padding-left:0}
+.extnav .zgrp{display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-width:0}
+.extnav .zgrp+.zgrp{border-left:1px solid var(--line);padding-left:var(--sp-1)}
+.extnav .zrow{display:flex;gap:3px}
+.extnav .zlab{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);padding-left:2px}
 .extnav[data-zone=site] .zlab[data-zlab=site]{color:var(--zone-site)}.extnav[data-zone=out] .zlab[data-zlab=out]{color:var(--zone-out)}
 .extnav[data-zone=site] button.on{background:var(--zone-site);border-color:var(--zone-site)}
 .extnav[data-zone=out] button.on{background:var(--zone-out);border-color:var(--zone-out)}

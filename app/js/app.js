@@ -755,12 +755,17 @@
         const nav = pb.querySelector('.extnav');
         if (nav && !nav.dataset.zones) {
           nav.dataset.zones = '1';
-          const first = (tabs) => [...nav.querySelectorAll('button[data-extab]')].find((b) => tabs.includes(b.dataset.extab));
-          const lab = (txt, z) => { const s = document.createElement('span'); s.className = 'zlab'; s.dataset.zlab = z; s.textContent = N.t ? N.t(txt) : txt; return s; };
-          const a = first(SITE_TABS), b = first(OUT_TABS);
-          if (a) nav.insertBefore(lab('Aplinka', 'site'), a);
-          if (b) nav.insertBefore(lab('Išorė', 'out'), b);
-          nav.querySelectorAll('button[data-extab]').forEach((x) => { x.dataset.zone = OUT_TABS.includes(x.dataset.extab) ? 'out' : 'site'; });
+          // grupė = zonos pavadinimas (viršuje) + jos skirtukai; mygtukai lieka .extnav viduje (extnav.js, testų selektoriai)
+          const grp = (txt, z, tabs) => {
+            const bs = [...nav.querySelectorAll('button[data-extab]')].filter((x) => tabs.includes(x.dataset.extab));
+            if (!bs.length) return;
+            const g = document.createElement('div'); g.className = 'zgrp'; g.dataset.zone = z; g.style.flexGrow = bs.length;
+            const l = document.createElement('span'); l.className = 'zlab'; l.dataset.zlab = z; l.textContent = N.t ? N.t(txt) : txt;
+            const row = document.createElement('div'); row.className = 'zrow';
+            nav.insertBefore(g, bs[0]); bs.forEach((x) => { x.dataset.zone = z; row.appendChild(x); });
+            g.append(l, row);
+          };
+          grp('Aplinka', 'site', SITE_TABS); grp('Išorė', 'out', OUT_TABS);
         }
         const cur = nav && nav.querySelector('button.on');
         if (cur) { if (OUT_TABS.includes(cur.dataset.extab)) this._outTab = cur.dataset.extab; else this._siteTab = cur.dataset.extab; this.extTab = cur.dataset.extab; }

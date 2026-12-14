@@ -1,5 +1,45 @@
 # Tyčiniai auksinių vaizdų pokyčiai (V2)
 
+<!-- SUMA-NUO-E0:pradžia -->
+## Suma nuo E0 (bazė fda8512 → dabartiniai tests/golden, atnaujinta 2026-12-14 12:29 UTC)
+
+Visų 29 šablonų sumų suma: 6 924 411 → 7 370 211 € (**+6,44 %**; šablonų pokytis +1,88 % … +9,73 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+
+| Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
+|---|---:|---:|---:|---:|
+| atriumas-170 | 257 501 | 275 544 | +7,01 % | 6,9 % |
+| barn-15 | 248 894 | 256 483 | +3,05 % | 7,2 % |
+| barn-90 | 195 642 | 202 838 | +3,68 % | 5,9 % |
+| cabin-40 | 122 224 | 129 573 | +6,01 % | 5,8 % |
+| drugelis-110 | 206 824 | 215 227 | +4,06 % | 5,9 % |
+| dviaukstis-180 | 292 600 | 316 525 | +8,18 % | 8,9 % |
+| dviaukstis-terasa | 249 009 | 264 310 | +6,14 % | 6,7 % |
+| dvibutis | 327 747 | 353 993 | +8,01 % | 9,5 % |
+| erdvus-120 | 218 822 | 233 173 | +6,56 % | 7,6 % |
+| jaukus-80 | 158 862 | 167 621 | +5,51 % | 6,3 % |
+| keturslaitis-140 | 241 578 | 264 244 | +9,38 % | 7,9 % |
+| klasika-mansarda | 248 898 | 256 488 | +3,05 % | 7,4 % |
+| kompaktiskas-110 | 187 515 | 195 580 | +4,30 % | 6,1 % |
+| kubas-160 | 279 994 | 289 770 | +3,49 % | 5,7 % |
+| l-150 | 245 908 | 266 953 | +8,56 % | 8,4 % |
+| mansarda-130 | 243 807 | 248 383 | +1,88 % | 7,8 % |
+| miesto-3 | 252 416 | 270 065 | +6,99 % | 6,7 % |
+| mini-barn-60 | 151 209 | 161 089 | +6,53 % | 5,4 % |
+| pusantro-160 | 276 411 | 285 097 | +3,14 % | 8,5 % |
+| seimos-100 | 180 689 | 192 236 | +6,39 % | 6,7 % |
+| skandinaviskas-120 | 225 792 | 247 771 | +9,73 % | 7,6 % |
+| sodyba-pirtis | 214 193 | 233 508 | +9,02 % | 7,1 % |
+| su-garazu-120 | 193 824 | 207 594 | +7,10 % | 7,1 % |
+| su-garazu-180 | 306 709 | 334 818 | +9,16 % | 9,5 % |
+| su-kabinetu-garazu | 328 477 | 354 946 | +8,06 % | 9,3 % |
+| su-rusiu | 305 044 | 324 848 | +6,49 % | 8,0 % |
+| vienslaitis-100 | 185 833 | 198 610 | +6,88 % | 6,6 % |
+| vila-220 | 388 237 | 416 145 | +7,19 % | 8,3 % |
+| zalias-130 | 189 753 | 206 782 | +8,97 % | 6,0 % |
+
+Kiekvienas `node tests/golden.js --write` šią suvestinę perrašo (`tools/golden-summary.js`); atskirų pokyčių priežastys – lentelėje žemiau.
+<!-- SUMA-NUO-E0:pabaiga -->
+
 Auksiniai vaizdai (`tests/golden/*.json`) įrašyti iš paskelbtos versijos 1797234659-3031 (commit ff227dd). Kiekvienas tyčinis sąmatos, kiekio ar ploto pokytis įrašomas čia ir po to `node tests/golden.js --write`.
 
 Laikas stulpelyje „Data“ – commit'o laikas UTC (su hash), ne apytikslis („~“) – architekto peržiūra C4; tikrina `tests/bc-perziura.js`.
