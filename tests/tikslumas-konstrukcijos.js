@@ -102,6 +102,25 @@ const LIB = `
   chk(t46.n === 1 && t46.title === 'Gegnių tarpatramis 6,75 m > 6,4 m – patikrinti konstruktoriui' && /75×225/.test(t46.text) && t46.norms === 1 && near(t46.qspan, 6.2) && t46.qn === 0,
     'T46: įspėjimas „Gegnių tarpatramis 6,75 m > 6,4 m“ (normų sąraše); 12 × 12 m – 6,20 m, be įspėjimo', t46);
 
+  /* ---------- T68: grynasis plotis – pagal grynąjį kontūrą ---------- */
+  const t68 = await pg.evaluate(() => {
+    const W = (p, id) => N.Norms.check(p).filter((f) => f.code === 'width' && f.roomId === id).map((f) => f.val);
+    // a) miegamasis 2,80 × 4,00 m ašimis – visos sienos išorinės (40 cm): 2,80 − 2 × 0,20 = 2,40 m
+    const a = TK.mk(280, 400, { type: 'bedroom', name: 'Miegamasis' });
+    // b) miegamasis tarp dviejų patalpų (12 cm pertvaros abiejose pusėse): 2,80 − 2 × 0,06 = 2,68 m ≥ 2,6
+    const pb = N.newProject('b');
+    [['l', 'living', 0, 400], ['m', 'bedroom', 400, 680], ['k', 'office', 680, 1080]].forEach(([id, type, x0, x1]) => pb.rooms.push({ id, level: 0, type, name: id, pts: TK.R(x0, 0, x1, 400) }));
+    const b2 = N.normalize(pb);
+    // c) viena pusė išorinė, kita – pertvara: 2,80 − 0,20 − 0,06 = 2,54 m
+    const pc = N.newProject('c');
+    [['m', 'bedroom', 0, 280], ['l', 'living', 280, 700]].forEach(([id, type, x0, x1]) => pc.rooms.push({ id, level: 0, type, name: id, pts: TK.R(x0, 0, x1, 400) }));
+    const c = N.normalize(pc);
+    const bb = (p, id) => { const q = N.Core.areas.netPolygon(p, p.rooms.find((r) => r.id === id)); const g = N.G.bbox(q); return Math.min(g.w, g.h); };
+    return { a: W(a, 'a'), aw: bb(a, 'a'), b: W(b2, 'm'), bw: bb(b2, 'm'), c: W(c, 'm'), cw: bb(c, 'm'), lim: N.Norms.RULES.minWidth.bedroom };
+  });
+  chk(t68.lim === 260 && near(t68.aw, 240, 0.5) && t68.a.length === 1 && t68.a[0] === '~2,4 m', 'T68: miegamasis 2,80 m ašimis tarp 40 cm išorinių sienų – grynasis 2,40 m < 2,6 m → „Siaura patalpa“ (buvo 2,68 m, be įspėjimo)', t68);
+  chk(near(t68.bw, 268, 0.5) && t68.b.length === 0 && near(t68.cw, 254, 0.5) && t68.c.length === 1 && t68.c[0] === '~2,5 m', 'T68: tarp pertvarų 2,68 m – gerai; išorinė + pertvara 2,54 m – įspėjimas', t68);
+
   await b.close(); srv.close();
   const bad = out.filter((x) => !x.ok);
   out.forEach((x) => console.log((x.ok ? 'OK   ' : 'FAIL ') + x.name + (x.ok ? '' : '\n      ' + x.info)));

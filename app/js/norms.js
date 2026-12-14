@@ -53,11 +53,13 @@
   const rnm = (r) => '„' + roomName(r) + '“';
 
   // T32 / V2-E2: statybinis plotas (levelGross) – core/areas.js
-  /** Grynasis kambario plotis (trumpiausia gabarito kraštinė atėmus sienas), cm. */
+  /** Grynasis kambario plotis, cm (T68): trumpiausia grynojo kontūro (vidiniai sienų paviršiai – core/areas.js netPolygon;
+   *  išorinė siena atimama per pusę išorinės, vidinė – per pusę vidinės storio) gabarito kraštinė. Išsigimusiam kontūrui – kaip anksčiau. */
   function netWidth(p, r) {
+    const q = CA.netPolygon ? CA.netPolygon(p, r) : null;
+    if (q && q.length >= 3) { const bq = G.bbox(q); return Math.min(bq.w, bq.h); }
     const b = G.bbox(r.pts);
-    const t = p.settings.intWall || 12;
-    return Math.min(b.w, b.h) - t;
+    return Math.min(b.w, b.h) - (p.settings.intWall || 12);
   }
 
   /** Angos centras ant sienos ašies. */
