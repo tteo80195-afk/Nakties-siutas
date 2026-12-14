@@ -146,6 +146,98 @@
     return { push(it, size, cb) { const j = { it, size, cb, cancelled: false }; q.push(j); if (!running) { running = true; idle(pump); } return () => (j.cancelled = true); }, clear() { q = []; }, get length() { return q.length; } };
   })();
 
+  /* ---------- Asinchroninės miniatiūros (Web Worker telkinys) ---------- */
+  // K.thumbAsync(it, size, { signal }) → Promise<ImageBitmap|canvas> su .cancel(). Ta pati LRU talpykla ir tas pats raktas kaip K.thumb.
+  // Worker'iai (hardwareConcurrency − 1, ≤ 4) piešia tais pačiais generatoriais į OffscreenCanvas → vaizdas identiškas sinchroniniam.
+  // Eilė pagrindinėje gijoje: kiekvienam worker'iui ≤ 2 užklausos vykdomos; atšaukta dar neišsiųsta užklausa tiesiog išmetama.
+  // Be Worker / OffscreenCanvas (arba K.workers.enabled = false) – per esamą K.queue.
+  const thumbKey = (it, size) => it.id + '|' + size + '|' + it.hex + '|' + it.dimsRaw + '|' + it.material + '|' + it.sub;
+  const SRC = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : '';
+  const W = (K.workers = { enabled: true, pool: [], url: SRC ? SRC.replace(/core\.js(\?.*)?$/, 'worker.js') : '', broken: false, cats: null, mainOnly: new Set(),
+    stats: { requested: 0, hits: 0, posted: 0, received: 0, drawn: 0, cancelledQueued: 0, cancelledInFlight: 0, skippedInWorker: 0, fallback: 0, failed: 0 } });
+  const AW = W.stats;
+  W.supported = () => W.enabled && !W.broken && !!W.url && typeof Worker === 'function' && typeof OffscreenCanvas === 'function' && typeof createImageBitmap === 'function';
+  let pend = [], jobs = new Map(), seq = 0, pumpQ = false;
+  const PER = 2;
+  const plain = (it) => { const o = {}; for (const k in it) if (k[0] !== '_' && typeof it[k] !== 'function') o[k] = it[k]; return o; };
+  const settle = (job, ok, v) => { jobs.delete(job.key); for (const r of job.refs) if (!r.done) { r.done = true; ok ? r.res(v) : r.rej(v); } job.refs = []; };
+  const toMain = (job) => { // atsarginis kelias – sinchroninė eilė pagrindinėje gijoje
+    AW.fallback++;
+    job.state = 'main';
+    job.mainCancel = K.queue.push(job.it, job.size, (it, bmp) => settle(job, true, bmp));
+  };
+  const spawn = () => {
+    const n = Math.max(1, Math.min(4, ((typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 2) - 1));
+    for (let i = 0; i < n; i++) {
+      let w; try { w = new Worker(W.url); } catch (e) { W.broken = true; break; }
+      const slot = { w, busy: new Map(), ready: false };
+      w.onmessage = (e) => onMsg(slot, e.data);
+      w.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); breakAll(); };
+      W.pool.push(slot);
+    }
+    if (W.broken && !W.pool.length) breakAll();
+  };
+  const breakAll = () => { // worker'io įkelti nepavyko (pvz. file://) – visa eilė į pagrindinę giją
+    W.broken = true;
+    const left = pend.concat(...W.pool.map((s) => [...s.busy.values()])); pend = [];
+    W.pool.forEach((s) => { try { s.w.terminate(); } catch (e) { /* jau baigtas */ } }); W.pool = [];
+    left.forEach((job) => { if (job.refs.some((r) => !r.done)) toMain(job); });
+  };
+  const onMsg = (slot, m) => {
+    if (m.ready !== undefined) { slot.ready = !!m.ready; if (!m.ready) return breakAll(); W.cats = new Set(m.cats); return schedule(); }
+    const job = slot.busy.get(m.id); slot.busy.delete(m.id);
+    AW.received++; if (m.drawn) slot.drawn = m.drawn; AW.drawn = W.pool.reduce((a, s) => a + (s.drawn || 0), 0);
+    if (job) {
+      if (m.skipped) { AW.skippedInWorker++; }
+      else if (m.fail) { AW.failed++; W.mainOnly.add(job.it.cat); if (job.refs.some((r) => !r.done)) toMain(job); else jobs.delete(job.key); }
+      else if (m.bmp) { K.cache.set(job.key, m.bmp); settle(job, true, m.bmp); } // ir atšaukus vykdomą – rezultatas lieka talpykloje
+    } else if (m.bmp) m.bmp.close();
+    schedule();
+  };
+  const schedule = () => { if (!pumpQ) { pumpQ = true; queueMicrotask(pump); } };
+  const pump = () => {
+    pumpQ = false;
+    if (!pend.length) return;
+    for (const slot of W.pool) {
+      if (!slot.ready) continue;
+      while (slot.busy.size < PER && pend.length) {
+        const job = pend.shift();
+        if (job.state !== 'queued') continue;
+        const cat = job.it.cat; // worker'yje nėra šios kategorijos generatoriaus arba jis ten lūžta – piešiame pagrindinėje gijoje
+        if (W.mainOnly.has(cat) || (W.cats && !W.cats.has(cat) && K.registered().includes(cat))) { toMain(job); continue; }
+        job.state = 'posted'; job.slot = slot; job.id = ++seq; slot.busy.set(job.id, job); AW.posted++;
+        slot.w.postMessage({ id: job.id, item: plain(job.it), size: job.size });
+      }
+    }
+  };
+  const cancelRef = (job, r) => {
+    if (r.done) return; r.done = true; r.rej(Object.assign(new Error('atšaukta'), { name: 'AbortError' }));
+    if (job.refs.some((x) => !x.done)) return; // kiti dar laukia to paties vaizdo
+    if (job.state === 'queued') { job.state = 'cancelled'; AW.cancelledQueued++; jobs.delete(job.key); }
+    else if (job.state === 'posted') { AW.cancelledInFlight++; job.slot.w.postMessage({ cancel: job.id }); jobs.delete(job.key); job.refs = []; }
+    else if (job.state === 'main') { if (job.mainCancel) job.mainCancel(); AW.cancelledQueued++; jobs.delete(job.key); }
+  };
+  K.thumbAsync = (it, size = 128, opts = {}) => {
+    AW.requested++;
+    const key = thumbKey(it, size), hit = K.cache.get(key);
+    let r = {}; const p = new Promise((res, rej) => { r.res = res; r.rej = rej; });
+    p.cancel = () => {}; p.catch(() => {});
+    if (hit) { AW.hits++; r.res(hit); return p; }
+    let job = jobs.get(key);
+    if (!job) {
+      job = { key, it, size, refs: [], state: 'queued' }; jobs.set(key, job);
+      if (W.supported()) { if (!W.pool.length) spawn(); }
+      if (W.supported() && W.pool.length) { pend.push(job); schedule(); } else toMain(job);
+    }
+    job.refs.push(r);
+    p.cancel = () => cancelRef(job, r);
+    if (opts.signal) { if (opts.signal.aborted) p.cancel(); else opts.signal.addEventListener('abort', p.cancel, { once: true }); }
+    return p;
+  };
+  K.thumbAsync.pending = () => pend.filter((j) => j.state === 'queued').length + W.pool.reduce((a, s) => a + s.busy.size, 0);
+  /** Atšaukia visas laukiančias (dar neišsiųstas) užklausas. */
+  K.thumbAsync.clear = () => { for (const job of pend) if (job.state === 'queued') { job.state = 'cancelled'; AW.cancelledQueued++; jobs.delete(job.key); for (const r of job.refs) if (!r.done) { r.done = true; r.rej(Object.assign(new Error('atšaukta'), { name: 'AbortError' })); } } pend = []; };
+
   /* ---------- Atsarginis generatorius ---------- */
   K.register('fallback', { label: 'Bendras', thumb(ctx, it, s, R) {
     ctx.fillStyle = '#f3f2ef'; ctx.fillRect(0, 0, s, s);

@@ -109,7 +109,10 @@
   const want = (c) => {
     const it = c.it; if (!it || c.lod === 'full' || c.cancel) return;
     if (K.cache.m.has(keyOf(it))) return full(c, it, K.thumb(it, THUMB)); // jau talpykloje – iškart
-    c.cancel = K.queue.push(it, THUMB, (j, bmp) => full(c, j, bmp));
+    if (K.thumbAsync) { // worker'ių telkinys (arba ta pati eilė, jei nepalaikoma); nuritus langelį – užklausa atšaukiama
+      const p = K.thumbAsync(it, THUMB); c.cancel = p.cancel;
+      p.then((bmp) => { if (c.it === it) c.cancel = null; full(c, it, bmp); }, () => {});
+    } else c.cancel = K.queue.push(it, THUMB, (j, bmp) => full(c, j, bmp));
   };
   function render() {
     const s = scroller(); if (!s || !pool.length) return;
@@ -138,7 +141,7 @@
     const s = scroller(), now = performance.now(), dt = Math.max(1, now - lastT), v = Math.abs(s.scrollTop - lastTop) / dt;
     lastTop = s.scrollTop; lastT = now;
     const wasFast = fast; fast = v > FAST && dt < 200;
-    if (fast && !wasFast) K.queue.clear(), pool.forEach((c) => { c.cancel = null; if (c.lod !== 'full') c.lod = ''; });
+    if (fast && !wasFast) pool.forEach((c) => { if (c.cancel) c.cancel(); c.cancel = null; if (c.lod !== 'full') c.lod = ''; }), K.queue.clear();
     render();
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => { fast = false; render(); }, 120);
@@ -169,7 +172,7 @@
   G.close = () => { if (detailHandle && detailHandle.dispose) try { detailHandle.dispose(); } catch (e) { (N.reportError || console.error)('katgfx.dispose', e); } detailHandle = null; const b = $('#kg-detail'); if (b) { b.hidden = true; $('#kg-dview').innerHTML = ''; } };
 
   /* ---------- Statistika ---------- */
-  G.stats = () => ({ hits: K.cache.hits, miss: K.cache.miss, size: K.cache.size, max: K.cache.max, queue: K.queue.length, cells: document.querySelectorAll('.kg-cell').length });
+  G.stats = () => ({ hits: K.cache.hits, miss: K.cache.miss, size: K.cache.size, max: K.cache.max, queue: K.queue.length + (K.thumbAsync ? K.thumbAsync.pending() : 0), workers: K.workers ? K.workers.pool.length : 0, cells: document.querySelectorAll('.kg-cell').length });
   const showStats = () => { const s = G.stats(), tot = s.hits + s.miss;
     $('#kg-stats').textContent = `Talpykla: ${s.size} / ${s.max} · pataikymai ${s.hits.toLocaleString('lt-LT')} · nepataikymai ${s.miss.toLocaleString('lt-LT')}${tot ? ' (' + Math.round((100 * s.hits) / tot) + ' %)' : ''} · eilėje ${s.queue} · langelių DOM'e ${s.cells}`; };
 

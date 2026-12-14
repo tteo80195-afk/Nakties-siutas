@@ -120,6 +120,7 @@ echo "--- KatGfx dažai ir parametriniai šablonai"; timeout 300 node $R/tests/k
 echo "--- KatGfx šviestuvai ir paveikslai"; timeout 300 node $R/tests/katgfx-sviestuvai-paveikslai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- KatGfx plytelės ir grindys"; timeout 300 node $R/tests/katgfx-plyteles.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- KatGfx branduolys"; timeout 300 node $R/tests/katgfx-branduolys.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- KatGfx miniatiūros Web Worker'iuose (thumbAsync, atšaukimas, ilgos užduotys)"; timeout 300 node $R/tests/katgfx-worker.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- auksiniai vaizdai (V2-E0)"; timeout 900 node "$R/tests/golden.js" --check 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 # V2: auksiniai vaizdai negali keistis be įrašo docs/golden-changes.md
 if [ -n "$(cd "$R" && git diff --name-only HEAD -- tests/golden 2>/dev/null)" ] && [ -z "$(cd "$R" && git diff --name-only HEAD -- docs/golden-changes.md 2>/dev/null)" ]; then echo "KRITO: tests/golden pakeisti be įrašo docs/golden-changes.md"; bad=1; fi
