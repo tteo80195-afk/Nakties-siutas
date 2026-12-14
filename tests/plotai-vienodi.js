@@ -12,7 +12,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'plotai-'));
 const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? '' : String(info) });
 const num = (s) => +s.replace(/\s/g, '').replace(',', '.');
 // visi „naudingasis / bendrasis plotas … X m²“ tekste (tarp žodžio ir skaičiaus – ne daugiau kaip 40 simbolių be skaičių)
-const NUM = String.raw`(\d{1,3}(?:[  ]?\d{3})*[,.]\d{1,2})`;
+const NUM = String.raw`(\d{1,3}(?:[  ]?\d{3})*(?:[,.]\d{1,2})?)`; // N.fmtN be ,0 (pvz. „166 m²“)
 const grab = (txt) => {
   const r = [];
   // A: „naudingasis plotas … X m²“ (tarp jų – be skaičių); atmetama, jei po X iškart eina kita etiketė (KPI: reikšmė priklauso kitai etiketei)
