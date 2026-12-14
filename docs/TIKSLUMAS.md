@@ -4,15 +4,17 @@ Rašo „Tikslumo darbininkas“ (antra Code sesija), šaka `tikslumas` (iš `na
 Principas: kiekvienas skaičius įrodomas nepriklausomu rankiniu skaičiavimu arba invariantu; nukrypimas > 1 % – klaida;
 kiekvienam radiniui – regresijos testas.
 
-## Būsena (atnaujinama)
+## Būsena (atnaujinama, 2026-12-14 ~13:00 UTC)
 
 | Sritis | Testas | Būsena |
 |---|---|---|
-| 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6 projektų**, 297 patikros: 247 sutampa, 50 žinomų radinių (taisoma), 0 naujų nukrypimų; įtraukta į `tests/check.sh` |
-| 2. Invariantai (viena kaina, vienas plotas, kiekiai = sąmata, be kainos, 3 būsenos) | `tests/tikslumas-invariantai.js` | 7 invariantai × 29 šablonai, 9/9 tyčinių gedimų pagauti; TK-301…303; derinama prie naujo kainos modelio (priedai – eilutės „extras“) |
-| 3. Radiniai T42–T76 (patvirtinti) | `tests/tikslumas-samata.js` (21/21), `tests/tikslumas-konstrukcijos.js`, `tests/tikslumas-stogai.js` | T47 (sąramos), T48, T50, T52, T54, T71 ištaisyti; konstrukcijos ir stogai – vyksta |
-| 4. Konstrukcijų tikslumas | `tests/tikslumas-konstrukcijos.js` | vyksta |
-| 5. Vienetai ir apvalinimas | `tests/tikslumas-vienetai.js` (34/34), `docs/reports/tikslumas-vienetai.md` | TK-401…407 ištaisyti, TK-408…417 aprašyti |
+| 1. Rankiniai etalonai (6 projektai) | `tests/etalonai.js`, `tests/etalonai/*.js`, `tests/golden/projects/*.json` | **6/6**, 297 patikros: **287 sutampa**, 10 žinomų radinių, 0 naujų nukrypimų (pradžioje 204 / 79) |
+| 2. Invariantai | `tests/tikslumas-invariantai.js` (38 projektai, 7 invariantai, 9/9 mutacijų) | žali; TK-303 (determinizmas) – taisoma |
+| 3. Radiniai T42–T76 | žr. lentelę „T42–T76 būsena“ | 29 ištaisyti (šioje šakoje arba pagrindinio darbininko), 6 taisomi |
+| 4. Konstrukcijos | `tests/tikslumas-konstrukcijos.js` (15/15), `tests/t34-tarpatramis.js` (22/22) | T44, T46, T67, T68, T69, T70, T75 ištaisyti; rankiniai sijų/kolonų etalonai – vyksta |
+| 5. Vienetai ir apvalinimas | `tests/tikslumas-vienetai.js` (34/34) | TK-401…407 ištaisyti, TK-408…417 aprašyti |
+| Kiti tikslumo testai | `tikslumas-samata` 21/21, `-geometrija` 25/25, `-stogai` 88, `-zinarastis` 23/23, `-energija` 20/20 | visi `tests/check.sh` |
+| Auksiniai vaizdai | `node tests/golden.js --check` | 29/29 (perrašyta tik dėl įrašytų tyčinių pokyčių, `docs/golden-changes.md`) |
 
 ## Darbo pasidalijimas su pagrindiniu darbininku
 
@@ -29,6 +31,46 @@ normų 3 būsenos ir T45 (N1). Šių temų čia netaisau, tik rašau testus, kur
   Tie vaizdai – programos momentinė kopija, todėl tik rodo pokyčius. Teisingumą įrodo tik `tests/etalonai.js`: jo rankinės reikšmės
   niekada neperrašomos iš programos; jei etalonas ir programa skiriasi > 1 %, pirmiausia aiškinamasi, kas teisus, ir sprendimas įrašomas čia.
 - **Radinių numeracija:** T42–T76 – kainų pokalbio sąrašas; TK-1xx/2xx – rankiniai etalonai, TK-3xx – invariantai, TK-4xx – vienetai ir apvalinimas.
+
+## T42–T76 būsena (kainų pokalbio sąrašas, tyrėjo verdiktai „patvirtinta“)
+
+| ID | Kas | Būsena | Kur / testas |
+|---|---|---|---|
+| T42 | Viršutinės perdangos tarpatramis | ištaisyta (pagrindinis, S1) | `t34-tarpatramis.js` |
+| T43 | Normų būsena „Nepatikrinta“ | ištaisyta (N1) + `unverified` radiniai → „Nepatikrinta“ (čia) | `normu-busenos.js`, `tikslumas-konstrukcijos.js` |
+| T44 | Per plona perdanga | ištaisyta: klaida `str-thick` | `tikslumas-konstrukcijos.js` |
+| T45 | Miegamasis be lango – evakuacinis | ištaisyta (N1) | `normu-busenos.js` |
+| T46 | Barnhouse karnizas konstrukcijoje | ištaisyta: 6,30 → 6,75 m, įspėjimas `str-rafter` | `tikslumas-konstrukcijos.js` |
+| T47 | Laikančios vidinės sienos kaina ir sąramos | kaina – S5; sąramos – čia (0 → 1,4 m) | `tikslumas-samata.js` |
+| T48 | Perdanga be laiptų angos | ištaisyta: 100 → 96,4 m² | `tikslumas-samata.js`, etalonai |
+| T49 | Eilutė be kainos dingsta | ištaisyta (S2) | `kaina-nedingsta.js`, invariantai |
+| T50 | Tvora – ne pastato siena | ištaisyta: +1 144 € → 0 | `tikslumas-samata.js` |
+| T51 | Du bendrieji plotai | ištaisyta (S3) | `t32-plotai.js` |
+| T52 | Naudingasis 0 m² pakeičiamas | ištaisyta | `tikslumas-samata.js` |
+| T53 | Bazinė sąmata ir priedai | ištaisyta (S2, priedai – eilutės „extras“); CSV tarpinė suma (TK-301) – čia | `t33-viena-kaina.js`, invariantai |
+| T54 | ŠPP vamzdis su oras–oras | ištaisyta: 670 → 0 m | `tikslumas-samata.js` |
+| T55 | Stogo mediena žiniaraštyje | ištaisyta (S5) | – |
+| T56 | Poliai sąmatoje ≠ plane | ištaisyta (S5) | `s5-poliai-laikancios.js`, invariantai |
+| T57 | Medinė perdanga pjūvyje kaip betonas | taisoma (brėžinių agentas) | `tikslumas-breziniai.js` |
+| T58 | ŠPP šiltinimas pjūvyje fiksuotas | taisoma | `tikslumas-breziniai.js` |
+| T59 | Dalinis rūsys – pamatai pagal vidurio tašką | taisoma | `tikslumas-breziniai.js` |
+| T60 | Polis pjūvyje kiekvienos sienos viduryje | taisoma | `tikslumas-breziniai.js` |
+| T61 | Įstrižas kontūras – stogas 0 € | ištaisyta: 0 → 50 m² (plokščias) | `tikslumas-stogai.js` |
+| T62 | Dangos nuolydis atskiram šlaitui | ištaisyta: `pitchWarns` | `tikslumas-stogai.js` |
+| T63 | Nuolydžio ribos vienoje vietoje | ištaisyta: `RoofGeo.PITCH_RANGE` | `tikslumas-stogai.js` |
+| T64 | Mansardinio / drugelio stogo konstrukcija | ištaisyta: 0 → 104 gegnės (10 × 10 m) | `tikslumas-stogai.js` |
+| T65 | Laiptų anga ir sienos storis pagal vidurio tašką | taisoma | `tikslumas-klaidos.js` |
+| T66 | levelGeom bearing požymis | ištaisyta (pagrindinis) | – |
+| T67 | Tik trumpesnė perdangos kryptis | ištaisyta: „Nepatikrinta: … priimta trumpesnė“ + būsena „Nepatikrinta“ | `tikslumas-konstrukcijos.js` |
+| T68 | Kambario grynasis plotis | ištaisyta: 2,68 → 2,40 m | `tikslumas-konstrukcijos.js` |
+| T69 | Du pastato aukščio skaičiavimai | ištaisyta: viena `heightOf` | `tikslumas-konstrukcijos.js` |
+| T70 | 2 a. durys – įėjimas | ištaisyta: „Nėra įėjimo į namą“ | `tikslumas-konstrukcijos.js` |
+| T71 | Tinkavimas `|| true` | ištaisyta: pagal sienos medžiagą | `tikslumas-samata.js` |
+| T72 | Stogo plotas rastru | ištaisyta: 129,96 → 130,19 m²; L forma be dvigubo skaičiavimo | `tikslumas-stogai.js` |
+| T73 | Gruntas pjūvyje fiksuotas | taisoma | `tikslumas-breziniai.js` |
+| T74 | npm test | ištaisyta (pagrindinis) | `tests/check.sh` |
+| T75 | Perdanga be atramų – tyliai | ištaisyta: `str-nosupport` | `tikslumas-konstrukcijos.js` |
+| T76 | 54 tušti `catch (e) {}` | taisoma | `tikslumas-klaidos.js` |
 
 ## Etalonų projektai
 
@@ -80,40 +122,30 @@ balansas parašytas iš naujo). Iš `app/` nieko neimama.
 - `mansarda` šildomas plotas Ap 130,75 → 138,24 m²: STR 2.01.02:2016 7 priedo 3 p. – „šildomas plotas apskaičiuojamas pagal vidinius pastato matmenis … visų šildomų pastato patalpų grindų plotų suma“; 1,6 m ribos nėra (ji – naudingojo ploto, STR 2.02.01). Naudingasis plotas lieka 130,75.
 - `rusys` šildomas tūris 347,86 → 357,94 m³: 7 priedo 4 p. – tūris „pagal vidinius šildomų patalpų matmenis“, laiptų anga grindyse patalpos tūrio nemažina. Ta pati pataisa – `tests/energija-rankinis.js`.
 
-### Atviri (rankiniai etalonai) – taisoma
+### Ištaisyta (kiekių geometrija, stogai, konstrukcijos)
 
-| ID | Projektas: dydis | Rankinis | Programa | Nukrypimas | Priežastis |
-|---|---|---:|---:|---:|---|
-| TK-101 | visi: pertvaros / laikančios vidinės sienos | 52,58 m² | 56,3 m² | +6…+8 % | ilgis ašimis, su dalimi kitos sienos storyje; turi būti laisvas ilgis |
-| TK-102 | visi: fasadas, cokolis, rūsio hidroizoliacija | 122,02 m² | 117,4 m² | −3,5…−5 % | ašių perimetras, turi būti išorinio paviršiaus |
-| TK-103 / TK-255 | visi: dažymas, plytelės, grindjuostės | 173,7 m² | 185,2 m² | +6…+18 % | ašių perimetras, turi būti grynojo kontūro; grindjuostėms neatimamos durys |
-| TK-104 | l-istriza: stogo U·A energijoje | 9,02 W/K | 8,57 W/K | −5 % | coverRects numeta įstrižą langelį |
-| TK-105 | l-istriza: stogo plotas | 140,81 m² | 146,2 m² | +3,8 % | įstrižas kontūras aproksimuojamas stačiakampiais (T61/T72 šeima) |
-| TK-106 | l-istriza: betonas žiniaraštyje | 29,15 m³ | 17,53 m³ | −40 % | norma 0,36 m³/m prieštarauja pamato skerspjūviui 0,69 m³/m |
-| TK-107 | l-istriza: pamatų modelio betonas | 29,15 m³ | 34,22 m³ | +17 % | padas skaičiuojamas du kartus |
-| TK-108 | du-aukstai-poslinkis: patalpos prie 25 cm laikančios sienos | 37,455 m² | 37,884 m² | +1,1…+1,8 % | grynasis kontūras atima pusę `intWall`, ne tikro storio |
-| TK-109 | du-aukstai-poslinkis: plokščias stogas virš 1 a. dalies | 29,6 m² | 28,0 m² | −5,4 % | ašimis, turi būti išoriniais matmenimis |
-| TK-110 | rusys: juostiniai pamatai | 18,0 m | 40,0 m | +122 % | skaičiuojami ir virš rūsio sienų (dvigubai); dalis be rūsio be gilinimo |
-| TK-111 | rusys: rūsio iškasa | 198,91 m³ | 179,2 m³ | −9,9 % | ašių plotas, turi būti bent išorinis kontūras |
-| TK-112 | rusys: grindų U·A / pamatų Ψ·l | 5,21 / 4,20 W/K | 8,69 / 2,40 W/K | Henv +3,1 %, Kers −1,3 % | dalis be rūsio – „virš lauko“, turi būti ant grunto; trūksta Ψ |
-| TK-251 | mansarda, l-virtuve: išorinių sienų mūras su frontonais | 139,72 m² | 108,8 m² | −18…−22 % | frontonai fasade yra, mūre – ne (sisteminis visiems šlaitiniams stogams) |
-| TK-252 | mansarda: pastogės pertvaros | 40,46 m² | 45 m² | +11 % | visu aukščiu, ne iki nuožulnių lubų |
-| TK-253 | mansarda: nuožulnios lubos | 32,45 m² | 32,8 m² | +1,1 % | santykis ašių daugiakampiu |
-| TK-254 | mansarda: lubos su laiptų anga | 16,31 / 40,02 m² | 12,3 / 43,6 m² | −25 / +9 % | anga atimama iš viršutinio kambario lubų, ne iš ten, kur ji yra |
-| TK-256 | mansarda: pastogės stogo gaubtas | 90,24 m² | 110,95 m² | +23 % (Henv +3,8 %) | visas planas / cos α, sąvaros ignoruojamos |
-| TK-257 | mansarda: šildomas plotas Ap | 130,75 m² | 138,24 m² | +5,7 % | Ap su < 1,6 m dalimis (interpretacija – tikrinama pagal STR) |
-| TK-258 | l-virtuve: salos 90 cm spintelė | 154 € | 475 € | +208 % (virtuvė +4,7 %) | kitchen.js KAT kodai '068'–'071' susiduria su kitomis KAT-VIR prekėmis |
-| TK-260 | sklypas: likusi veja | 556,64 m² | 564 m² | +1,3 % | atimamas plotas iki ašių, ne užstatymo |
-| TK-261 | sklypas: iškasa šlaite | 14,74 m³ | 17,93 m³ | +21,6 % | 50 cm tinklelis nesuderintas su kraštais |
-| TK-262 | sklypas: iškasa po namu (PAM-04) | 64,53 m³ | 17,9 m³ | −72 % | su juostiniais pamatais žemė virš grindų pagrindo nenukasama (interpretacija) |
-| TK-263 | sklypas: atraminių sienelių ilgis | 22,6 m | 23,2 m | +2,7 % | slenkstis tikrinamas atkarpos galuose |
-| TK-264 | sklypas: baseino tipas | betoninis | kompozitinis (BAS-01) | – | V2-E8 aplinkoje `cfg.type` nebeturi įtakos (core/site.js) |
+| ID | Kas | Buvo → tapo (etalonas) | Šablonai |
+|---|---|---|---|
+| TK-251 | Frontonai išorinių sienų mūre | mansarda 58,7 → 71,7 m²; l-virtuve 108,8 → 139,7 m² | 17/29, suma +0,3…+1,5 % |
+| TK-110 | Rūsio name juostiniai pamatai ir virš rūsio sienų | rusys 40 → 18 m + gilinimas iki įšalo | su-rusiu −1,41 % |
+| TK-101 | Vidinės sienos laisvu ilgiu tarp paviršių | l-istriza SIE-05 56,3 → 52,6 m² | 29/29, −0,2…−0,1 % |
+| TK-103 / 253 / 255 | Apdaila grynuoju kontūru, grindjuostės be durų | l-istriza SAP-02 185,2 → 173 m²; GRI-09 56,2 → 47,2 m | −0,6…−0,2 % |
+| TK-102 | Fasadas, cokolis, rūsio hidroizoliacija – išoriniu paviršiumi | l-istriza FAS-01 117,4 → 122 m² | +0,1…+0,7 % |
+| TK-109 / 111 | Atvira žemesnio aukšto dalis ir rūsio iškasa – išoriniais matmenimis | 28 → 29,6 m²; 179,2 → 198,9 m³ | ≤ +0,23 % |
+| TK-252 | Pastogės pertvaros iki nuožulnių lubų | 45 → 38,9 m² | 4 šablonai |
+| TK-254 | Laiptų anga – iš apatinio kambario lubų | koridorius 12,3 → 16,3 m² | – |
+| TK-105 | Įstrižo kontūro stogo plotas (per T61/T72) | l-istriza 146,2 → 140,8 m² | – |
 
-Taip pat etalonai patvirtino žinomus T47, T48 ir T65 (laiptų anga ir sienos storis pagal kraštinės vidurio tašką).
-Sutampa (≤ 1 %): STR plotų formulės ir < 1,6 m dalis, išorinės sienos ašimis, langai ir durys (kiekiai ir kainos), dvišlaičio stogo
-plotas, kraigai, latakai, vėjalentės, frontonai fasade, U·A sienoms ir langams, du-aukstai-poslinkis Henv ir C1, virtuvės viena kaina
-(planuotojas = sąmata), rozetės plane = sąmatoje (24), tvora 105 m ir 46 stulpai, dangų sluoksniai, baseinas.
+Visų kiekių geometrijos taisymų bendras poveikis šablonų sąmatai: −0,80…+1,43 %.
 
+### Atviri
+
+| ID | Kas | Skaičiai | Būsena |
+|---|---|---|---|
+| TK-303 | Sąmata priklauso nuo patalpų ir daiktų tvarkos (inžinerija) | su-garazu-180 −2 049 € (−0,67 %) | taisoma |
+| TK-264 | Baseino tipas neturi įtakos (visada kompozitinis) | – | taisoma |
+| T65 | Laiptų anga ant 2 kambarių ribos atimama iš vieno | svetainė 31,83 vs 31,45 m² | taisoma |
+| T71 / V2-E5 / TK-105 etalonuose | Rankinis skaičiavimas derinamas prie priimtų taisyklių (tinkavimas pagal medžiagą, lubų perdanga po stogu, lietvamzdžių išvadai) | – | etalonų agentas |
 
 ### Ištaisyta (vienetai, PVM, apvalinimas)
 
@@ -128,7 +160,7 @@ plotas, kraigai, latakai, vėjalentės, frontonai fasade, U·A sienoms ir langam
 | TK-407 | Kraigai, slėniai, vėjalentės (m) žiniaraštyje virsdavo „m²“ × 1,12 (22,5 m → „25,3 m²“) | metrais × 1,05 → 23,7 m (prielaida – tikslinama) |
 | PDF plotai | PDF patalpų žiniaraščio „Iš viso“ – suapvalintų eilučių suma (19 šablonų ±0,01–0,03 m²) | nesuapvalintų plotų suma = bendrasis plotas (invariantų agentas) |
 
-### Atviri (invariantai)
+### Invariantų radiniai (TK-301, TK-302 ištaisyti; TK-303 – taisoma)
 
 | ID | Kas | Skaičiai | Priežastis |
 |---|---|---|---|
