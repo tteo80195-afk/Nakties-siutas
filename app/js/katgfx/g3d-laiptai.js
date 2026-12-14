@@ -166,7 +166,7 @@
       flight(THREE, g, P, m, n2, e.y + h, W + gap, e.z, '-z', W);
     }
     // centravimas: pagrindas y = 0, centras x = z = 0
-    const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(new THREE.Vector3());
+    const bb = new THREE.Box3().setFromObject(g, true), c = bb.getCenter(new THREE.Vector3());
     const root = new THREE.Group(); root.name = 'laiptai'; g.position.set(-c.x, -bb.min.y, -c.z); root.add(g); root.userData.params = P;
     return root;
   }
