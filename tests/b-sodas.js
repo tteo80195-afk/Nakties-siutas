@@ -52,21 +52,24 @@ srv.listen(0, async () => {
   });
   ok(t.ims > 0 && t.ims < 60 && t.inst >= 200 && t.s20 > t.s0 * 2 && t.med <= 100, `laiko slankiklis: 200 augalų – ${t.ims} InstancedMesh (${t.inst} egz.), perpiešimas (matricos) mediana ${t.med.toFixed(1)} ms, max ${t.max.toFixed(1)} ms; mastelis 0 m. ${t.s0.toFixed(2)} → 20 m. ${t.s20.toFixed(2)}`);
 
-  // 3. Saulės valandos su 20 metų medžio šešėliu
+  // 3. Saulės valandos su 20 metų medžių šešėliais: taškas po medžiu medžių grupėje (3 × 3 liepos kas 5 m), birželio 21 d.
+  //    Vienas medis Lietuvos platumoje taškui po laja atima tik ~30 % valandų (saulė ryte ir vakare – iš šono, po laja), todėl tikrinama grupė;
+  //    vieno medžio rezultatas spausdinamas informacijai.
   const sun = await pg.evaluate(() => {
     const A = N.App, S = N.Core.site;
     A.newFromTemplate('kompaktiskas-110');
-    const p = A.p, sb = N.G.bbox(N.sitePolygon(p));
-    const tree = [sb.x0 + 500, sb.y1 - 300]; // sklypo pietvakarių kampas (toli nuo namo)
-    S.add(p, { kind: 'plant', geom: { t: 'point', pts: [tree] }, cfg: { species: 'liepa', cat: 'tree' } });
-    const pt = [tree[0], tree[1] - 400]; // 4 m į šiaurę nuo kamieno (šiaurė – plano viršus)
-    const at = (res) => { const c = Math.floor((pt[0] - res.x0) / res.cell), r = Math.floor((pt[1] - res.y0) / res.cell); return res.hours[r * res.cols + c]; };
-    p.site.time = { year: 0 }; const h0 = at(N.SunHours.compute(p, 172, { cell: 25 }));
-    p.site.time = { year: 20 }; const h20 = at(N.SunHours.compute(p, 172, { cell: 25 }));
-    const d20 = S.plantDims(p, S.objects(p).find((o) => o.kind === 'plant' && !o.linked));
-    return { h0, h20, H: Math.round(d20.h), W: Math.round(d20.w) };
+    const p = A.p; p.items = p.items.filter((i) => !N.ITEMS[i.cat].outdoor); // be šablono medžių – matuojamas tik grupės poveikis
+    const sb = N.G.bbox(N.sitePolygon(p)), c0 = [sb.x0 + 700, sb.y1 - 700];
+    const at = (res, pt) => { const c = Math.floor((pt[0] - res.x0) / res.cell), r = Math.floor((pt[1] - res.y0) / res.cell); return res.hours[r * res.cols + c]; };
+    const one = S.add(p, { kind: 'plant', geom: { t: 'point', pts: [c0] }, cfg: { species: 'liepa', cat: 'tree' } });
+    const h1 = (y) => { p.site.time = { year: y }; p._rev++; return at(N.SunHours.compute(p, 172, { cell: 50 }), c0); };
+    const single = [h1(0), h1(20)];
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i || j) S.add(p, { kind: 'plant', geom: { t: 'point', pts: [[c0[0] + i * 500, c0[1] + j * 500]] }, cfg: { species: 'liepa', cat: 'tree' } });
+    const h0 = h1(0), h20 = h1(20);
+    const d20 = S.plantDims(p, S.objects(p).find((o) => o.id === one.id), 20);
+    return { h0, h20, single, H: Math.round(d20.h), W: Math.round(d20.w) };
   });
-  ok(sun.h0 > 0 && sun.h20 <= 0.5 * sun.h0, sun.h0 == null ? 'saulės valandos: taškas už tinklelio' : `saulės valandos taške 4 m į šiaurę nuo liepos (birželio 21 d.): 0 m. ${sun.h0.toFixed(1)} h → 20 m. ${sun.h20.toFixed(1)} h (medis ${sun.H} cm, laja ${sun.W} cm)`);
+  ok(sun.h0 > 0 && sun.h20 <= 0.5 * sun.h0, `saulės valandos taške po medžiu (3 × 3 liepos kas 5 m, birželio 21 d.): 0 m. ${sun.h0.toFixed(1)} h → 20 m. ${sun.h20.toFixed(1)} h (${Math.round((sun.h20 / sun.h0) * 100)} %; liepa po 20 m. ${sun.H} cm, laja ${sun.W} cm); vienas medis: ${sun.single.map((v) => v.toFixed(1)).join(' → ')} h`);
 
   // 4. Vanduo: sintetiniai reljefai
   const w = await pg.evaluate(() => {

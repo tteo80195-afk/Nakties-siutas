@@ -1,0 +1,88 @@
+// V2 (agentas S3): branduolio testas BE NARŠYKLĖS – `npm run test:core`.
+// vm smėlio dėžėje įkeliami app/js/core/*.js (index.html tvarka) ir minimalūs modelio failai (be UI, be 3D), tada
+// N.Core.derive(p) 3 šablonams iš tests/golden/projects/<šablonas>.json (eksportuota iš naršyklės: node tests/v2-derive.js --export).
+// Tikrinama: D.areas (naud, bendr, statybinis) ir kiekvieno kambario grynasis plotas = auksinis vaizdas tests/golden/<šablonas>.json;
+// D.rooms, D.walls (core/walls.js raktai), D.slabs (core/structure.js), D.takeoff (core/takeoff.js), D tingumas ir talpykla; ≤ 10 s.
+// Jei įkeltas sąmatos ir normų kodas (estimate.js, norms.js) – ir D.cost.total = auksinė suma, D.energy klasė = auksinė.
+const vm = require('vm'), fs = require('fs'), path = require('path');
+const T0 = Date.now();
+const APP = path.join(__dirname, '../app');
+const TPL = (process.argv[2] || 'seimos-100,mansarda-130,su-rusiu').split(',');
+const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info: info == null ? '' : String(info) });
+
+// --- smėlio dėžė: window = globalus objektas, minimalus document / localStorage
+const noop = () => {};
+const el = () => ({ style: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false }, setAttribute: noop, getAttribute: () => null, appendChild: noop, addEventListener: noop, removeEventListener: noop, querySelector: () => null, querySelectorAll: () => [], getContext: () => null, dataset: {}, children: [], hidden: true });
+const sb = {
+  console, Math, Date, JSON, Promise, setTimeout, clearTimeout, setInterval, clearInterval, Intl, Map, Set, WeakMap, Float32Array, Float64Array, Uint8Array, Uint16Array, Uint32Array, Int32Array, ArrayBuffer, DataView,
+  performance: { now: () => Date.now() }, requestAnimationFrame: (f) => setTimeout(f, 0),
+  localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
+  navigator: { userAgent: 'node', language: 'lt' }, location: { href: 'http://localhost/', search: '', hash: '', reload: noop },
+  addEventListener: noop, removeEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }),
+  document: { readyState: 'complete', documentElement: el(), body: el(), head: el(), createElement: el, createElementNS: el, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: noop, write: noop, fonts: { ready: Promise.resolve() } },
+  innerWidth: 1400, innerHeight: 900, devicePixelRatio: 1,
+};
+sb.window = sb; sb.self = sb; sb.globalThis = sb;
+vm.createContext(sb);
+const order = [...fs.readFileSync(path.join(APP, 'index.html'), 'utf8').matchAll(/src="(js\/[^"]+)"/g)].map((m) => m[1]);
+// minimalus modelis: branduolys + modelis, katalogas, kainos, pastogė, sąmata, reljefas, stogas, normos (be UI / 3D / PDF)
+const WANT = new Set(['js/i18n.js', 'js/model.js', 'js/catalog.js', 'js/catalog-plus.js', 'js/stairs.js', 'js/styles.js', 'js/prices-sheet.js', 'js/prices.js', 'js/prices-site.js', 'js/site-prices.js', 'js/kat-data.js', 'js/kat-import.js', 'js/catalog-variants.js', 'js/attic.js', 'js/estimate.js', 'js/terrain.js', 'js/roofgeo.js', 'js/norms.js', 'js/furncheck.js', 'js/struct-data.js', 'js/tarpatramis.js', 'js/structcheck.js', 'js/engineering.js', 'js/schedule-data.js', 'js/grk-data.js', 'js/schedule.js', 'js/templates.js', 'js/generator.js', 'js/price-unc.js', 'js/pro.js', 'js/renovacija.js', 'js/kitchen.js']);
+const loaded = [], failed = [];
+for (const f of order) {
+  if (!f.startsWith('js/core/') && !WANT.has(f)) continue;
+  const fp = path.join(APP, f);
+  if (!fs.existsSync(fp)) continue;
+  try { vm.runInContext(fs.readFileSync(fp, 'utf8'), sb, { filename: f }); loaded.push(f); } catch (e) { failed.push(f + ': ' + e.message.split('\n')[0]); }
+}
+const N = sb.N;
+const core = loaded.filter((f) => f.startsWith('js/core/'));
+chk(N && N.Core && typeof N.Core.derive === 'function' && typeof N.Core.areas === 'function', `įkelta ${loaded.length} failų (core ${core.length}), N.Core.derive ir N.Core.areas yra`, failed.slice(0, 3).join(' || '));
+chk(!failed.some((f) => f.startsWith('js/core/')), 'visi core/*.js įsikelia be naršyklės', failed.filter((f) => f.startsWith('js/core/')).join(' || '));
+const hasCost = loaded.includes('js/estimate.js') && !failed.some((f) => /estimate\.js|prices\.js/.test(f));
+const hasNorms = loaded.includes('js/norms.js') && !failed.some((f) => /norms\.js/.test(f));
+
+const near = (a, b, d = 0.011) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= d;
+for (const id of TPL) {
+  const fp = path.join(__dirname, 'golden/projects', id + '.json'), gp = path.join(__dirname, 'golden', id + '.json');
+  if (!fs.existsSync(fp)) { chk(false, `${id}: nėra ${path.relative(path.join(__dirname, '..'), fp)} (node tests/v2-derive.js --export)`); continue; }
+  const p = N.normalize(JSON.parse(fs.readFileSync(fp, 'utf8')));
+  if (N.Core.migrate) N.Core.migrate(p);
+  const G = JSON.parse(fs.readFileSync(gp, 'utf8'));
+  const t0 = Date.now();
+  const D = N.Core.derive(p);
+  const lazy = !D.has('cost') && !D.has('areas');
+  const A = D.areas;
+  const bad = [];
+  if (!near(A.naud, G.areas.naud) || !near(A.bendr, G.areas.bendr) || !near(A.build, G.areas.gross)) bad.push(`plotai ${A.naud}/${A.bendr}/${A.build} ≠ auksiniai ${G.areas.naud}/${G.areas.bendr}/${G.areas.gross}`);
+  if (!(A.axis > A.bendr && A.build > A.axis)) bad.push('statybinis > ašys > bendrasis nesilaiko');
+  let nr = 0;
+  Object.entries(G.rooms).forEach(([rid, v]) => {
+    const r = p.rooms.find((q) => q.id === rid);
+    if (!r) return bad.push('nėra kambario ' + rid);
+    if (N.isOutdoor(r)) return;
+    nr++;
+    const d = D.rooms[rid];
+    if (!d || !near(d.netArea, v)) bad.push(`${rid}: D.rooms.netArea ${d && d.netArea} ≠ ${v}`);
+  });
+  const W = D.walls, wk = N.Core.walls ? N.Core.walls.keys(p) : [];
+  const covered = wk.filter((k) => Object.values(W).some((w) => w.keys.includes(k))).length;
+  if (wk.length && covered !== wk.length) bad.push(`D.walls aprėpia ${covered}/${wk.length} raktų`);
+  const slabsN = N.Core.Structure ? N.Core.Structure.slabs(p).length : 0;
+  if (D.slabs.length !== slabsN) bad.push(`D.slabs ${D.slabs.length} ≠ ${slabsN}`);
+  if (D.takeoff.src !== 'core/takeoff' || !D.takeoff.lines.length) bad.push(`D.takeoff ${D.takeoff.src} ${D.takeoff.lines.length}`);
+  let extra = '';
+  if (hasCost) { const tot = D.cost.total; if (!near(tot, G.total, 0.02)) bad.push(`D.cost.total ${tot} ≠ auksinė ${G.total}`); extra += ` sąmata ${Math.round(tot)} €`; }
+  if (hasNorms) { const e = D.energy; if (G.cls && (!e || e.cls !== G.cls)) bad.push(`D.energy ${e && e.cls} ≠ ${G.cls}`); if (!D.norms || !Array.isArray(D.norms.list)) bad.push('D.norms'); extra += `, klasė ${e && e.cls}, normų radinių ${D.norms.list.length}`; }
+  const same = N.Core.derive(p) === D;
+  p._rev = (p._rev || 0) + 1;
+  const fresh = N.Core.derive(p) !== D;
+  if (!lazy || !same || !fresh) bad.push(`tingumas ${lazy}, talpykla ${same}, nauja po _rev ${fresh}`);
+  chk(!bad.length, `${id}: D (${Date.now() - t0} ms) – plotai = auksiniai (naud ${A.naud.toFixed(2)}, statybinis ${A.build.toFixed(2)}), ${nr} kambarių netArea, ${covered} sienų raktų, ${D.slabs.length} perdangos, takeoff ${D.takeoff.lines.length} eil.${extra}`, bad.slice(0, 4).join(' || '));
+}
+const ms = Date.now() - T0;
+chk(ms <= 10000, `trukmė ${ms} ms ≤ 10 s`);
+out.forEach((c) => console.log((c.ok ? 'OK   ' : 'FAIL ') + c.name + (c.info ? ' – ' + c.info : '')));
+if (failed.length) console.log('Neįsikėlė (ne core):', failed.join(' | '));
+const ok = out.every((c) => c.ok);
+console.log(ok ? `CORE (node): OK ${out.length}/${out.length}` : `CORE (node): KLAIDA ${out.filter((c) => !c.ok).length}/${out.length}`);
+process.exit(ok ? 0 : 1);
