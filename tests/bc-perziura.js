@@ -38,8 +38,8 @@ function staticChecks() {
   const mods = fs.readdirSync(EDIR).filter((f) => f.endsWith('.js') && !f.startsWith('_')).map((f) => require(path.join(EDIR, f)));
   const known = mods.flatMap((m) => m.checks.filter((c) => c.known).map((c) => ({ m: m.id, k: c.k, known: c.known, owner: c.owner })));
   const kmax = JSON.parse(fs.readFileSync(path.join(EDIR, 'known-max.json'), 'utf8')).max;
-  chk(known.length && known.every((c) => c.owner), `etalonų known įrašai – visi su savininku (${known.length}: ${[...new Set(known.map((c) => c.known + '→' + c.owner))].join(', ')})`);
-  chk(Number.isInteger(kmax) && kmax > 0, `tests/etalonai/known-max.json riba ${kmax}`);
+  chk(known.every((c) => c.owner) && known.length <= kmax, /* TIKSLUMAS: visi radiniai ištaisyti – known gali būti 0 */ `etalonų known įrašai – visi su savininku (${known.length}: ${[...new Set(known.map((c) => c.known + '→' + c.owner))].join(', ')})`);
+  chk(Number.isInteger(kmax) && kmax >= 0 && kmax <= 10, `tests/etalonai/known-max.json riba ${kmax}`);
 }
 
 // etalonų paleidiklis su laikinu modulių aplanku (projektas l-virtuve iš tests/golden/projects)

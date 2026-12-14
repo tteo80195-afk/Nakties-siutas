@@ -611,7 +611,7 @@ body[data-zone=site] #dock{box-shadow:inset 0 3px 0 var(--zone-site)}
 .bdg-unchecked{background:var(--warn-bg);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
 .bdg-shop{background:var(--info-bg);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 30%,transparent)}
 .lines .bdg.est{color:inherit}.lines .bdg-noprice.est{color:var(--bad)}.lines .bdg-unchecked.est{color:var(--warn)}.lines .bdg-assume.est{color:var(--mut)}
-.nf .bdg{margin-bottom:2px}
+.nf .bdg,.nf span.bdg{display:inline-flex;margin-bottom:2px}
 /* „Dokumentai“ */
 .docs{display:flex;flex-direction:column;gap:var(--sp-2)}
 .doc-b{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:var(--sp-2) var(--sp-3);height:auto;min-height:44px}
@@ -620,3 +620,9 @@ body[data-zone=site] #dock{box-shadow:inset 0 3px 0 var(--zone-site)}
 
 /* SCN-08: įrankių kortelė telpa 1280×720 ekrane (E3 radinys) */
 @media (max-height:800px){#dock button{min-height:44px;gap:1px;font-size:11px}}
+/* N1 zonų skaitikliai ir tuščios zonos */
+.steps li .zc{position:absolute;top:-5px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:var(--r-pill);font:700 10.5px/17px Inter,system-ui,sans-serif;text-align:center;cursor:pointer;z-index:1}
+.steps li .zc-p{background:var(--bad);color:#fff}.steps li .zc-u{background:#f2b320;color:#1d1a10}
+.steps li .zc:hover{outline:2px solid #fff}
+.zempty{border:1px dashed var(--line);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-3);background:var(--soft2)}
+.zempty b{display:block;font-size:var(--fs-lg)}.zempty p{margin:var(--sp-1) 0 var(--sp-2)}

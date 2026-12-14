@@ -3,7 +3,7 @@
 <!-- SUMA-NUO-E0:pradžia -->
 ## Suma nuo E0 (bazė – paskelbta versija ff227dd, jos auksiniai vaizdai fda8512 → dabartiniai tests/golden/*.json)
 
-Sugeneruota 2026-12-14 13:46 UTC komanda `node tools/golden-summary.js` (ją kviečia ir `node tests/golden.js --write`); ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
+Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
 Visų 29 šablonų sumų suma: 6 924 411 → 7 412 460 € (**+7,05 %**; šablonų pokytis +2,33 % … +10,24 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,9 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
@@ -41,6 +41,17 @@ Visų 29 šablonų sumų suma: 6 924 411 → 7 412 460 € (**+7,05 %**; šablon
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
+
+## Naujos sąnaudų grupės (Architekto A1)
+
+Dvi sąmatos grupės, kurių ff227dd etalone nebuvo. Kiekvienas šablonas turi savo eilutę žemiau („V2-E1 (S2, T33)“ ir „E8 (S4)“); čia – grupės aprašas ir bendras poveikis (29 šablonai, dabartinis etalonas).
+
+| Grupė | Atsirado (commit, laikas) | Kodai | Kiekių šaltinis | Kainų šaltinis | Dalis visų 29 šablonų sumoje |
+|---|---|---|---|---|---|
+| Priedai pagal statybų grafiką (etapas `extras`) | 11ac722, 10:39 | GRF-NIE, GRF-MIT, GRF-ZIE, GRF-SIL, GRF-BRA, GRF-GEO | `N.Core.extrasLines` (core/price-summary.js) iš sąmatos be priedų ir projekto grafiko `p.schedule` (pradžia – `N.SCHEDULE_DATA.checkedAt`, ne šiandienos data; B7) | grafiko duomenys (schedule-data.js), kiekis × vieneto kaina | 337 534 € iš 7 442 940 € (4,53 %) |
+| Aplinka (etapas `landscape`, lapas „Aplinka“) | 51593ca, 10:31 | APL-*, APL-ZEM-01 (B8), AUG-*, DNG-*, TER-*, TVR-* | `N.Core.site.derive` (core/site.js, site.objects) | kainų lentelės lapas „Aplinka“ (rev 65, 38 eil.) → prices-site.js; 5 kodai – est | 509 396 € (6,84 %) |
+
+Abi grupės įtrauktos į etaloną 11:04 (663ccc1). Sąmata be šių grupių ir be kitų pokyčių – „Suma nuo E0“ bloke viršuje.
 
 ## Suma nuo E0 – išskaidymas pagal priežastį (TIKSLUMAS, 2026-12-14 ~14:00 UTC)
 

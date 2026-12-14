@@ -3,7 +3,8 @@
    1) kiekviena N.BOM_LINES eilutė, kilusi iš takeoff, turi tą patį kodą ir kiekį kaip D.takeoff eilutė (ta pati tvarka), neatitikimų nėra;
    2) Σ N.BOM_LINES = sąmatos suma (±0,05 €);
    3) žiniaraščio kiekvienos medžiagos bazinis kiekis = Σ (eilutės kiekis × sąnaudos 1 vienetui × daugiklis), išskyrus du žinomus receptus
-      (N.BOM_LINE_MATS): PAM-01 betonas – iš pamatų modelio (TK-106, tas pats skerspjūvis kaip pjūviuose), PAM-02 vamzdis – tik su grindiniu šildymu (T54);
+      (N.BOM_LINE_MATS): PAM-01 betonas – iš pamatų modelio (TK-106, tas pats skerspjūvis kaip pjūviuose), monolitinės plokštės (tag 'mono')
+      betonas ir armatūra – iš D.slabs (TK-703: storis ir armatūra iš plokštės modelio), PAM-02 vamzdis – tik su grindiniu šildymu (T54);
       pakuotės = ⌈kiekis ÷ pakuotė⌉;
       vienetiniai gaminiai – Σ eilučių kiekių;
    4) užsakymų eilučių kiekiai = N.BOM_LINES kiekiai, užsakymų suma = sąmatos medžiagos.
@@ -50,7 +51,7 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
           const m = mats.find((x) => x.name === name && x.unit === unit);
           if (!m) { if (!(l.id === 'PAM-02' && /vamzdis/.test(name))) foreign.push(l.id + ':' + name + ' (praleista)'); return; }
           if (Math.abs(m.norm - per * l.qty * scale) > 1e-9) foreign.push(l.id + ':' + name + ' (norma)');
-          if (Math.abs(m.qty - m.norm) > 1e-9) { if (m.rule === 'strip' && l.id === 'PAM-01') recipes++; else foreign.push(l.id + ':' + name + ' (' + m.rule + ')'); }
+          if (Math.abs(m.qty - m.norm) > 1e-9) { if ((m.rule === 'strip' && l.id === 'PAM-01') || (m.rule === 'mono' && l.tag === 'mono')) recipes++; else foreign.push(l.id + ':' + name + ' (' + m.rule + ')'); }
           const k = name + '|' + unit; exp.set(k, (exp.get(k) || 0) + m.qty);
         });
       });
@@ -78,7 +79,7 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
   const s2 = res.filter((r) => Math.abs(r.sum - r.total) <= 0.05);
   chk(s2.length === res.length, `Σ N.BOM_LINES = sąmatos suma ±0,05 € ${s2.length}/${res.length} (pvz. ${r0.id}: ${r0.sum.toFixed(2)} = ${r0.total.toFixed(2)} €)`, res.filter((r) => !s2.includes(r)).map((r) => [r.id, r.sum, r.total]).slice(0, 3));
   const s3 = res.filter((r) => !r.nQ && !r.pBad.length && !r.missing.length && r.packed > 5 && !r.foreign.length);
-  chk(s3.length === res.length, `žiniaraštis: bazinis kiekis = Σ takeoff kiekis × sąnaudos × daugiklis (receptai – tik PAM-01 betonas iš pamatų modelio TK-106 ir PAM-02 vamzdis su grindiniu šildymu T54), pakuotės = ⌈kiekis ÷ pakuotė⌉ ${s3.length}/${res.length} (pvz. ${r0.id}: ${r0.rows} medžiagų, ${r0.packed} su pakuotėmis, receptų ${r0.recipes})`, res.filter((r) => !s3.includes(r)).slice(0, 3));
+  chk(s3.length === res.length, `žiniaraštis: bazinis kiekis = Σ takeoff kiekis × sąnaudos × daugiklis (receptai – tik PAM-01 betonas iš pamatų modelio TK-106, monolitinės plokštės betonas ir armatūra iš D.slabs TK-703 ir PAM-02 vamzdis su grindiniu šildymu T54), pakuotės = ⌈kiekis ÷ pakuotė⌉ ${s3.length}/${res.length} (pvz. ${r0.id}: ${r0.rows} medžiagų, ${r0.packed} su pakuotėmis, receptų ${r0.recipes})`, res.filter((r) => !s3.includes(r)).slice(0, 3));
   const s4 = res.filter((r) => !r.oBad && Math.abs(r.oSum - r.mat) < 0.01);
   chk(s4.length === res.length, `užsakymai tiekėjams: eilučių kiekiai = N.BOM_LINES, suma = sąmatos medžiagos ${s4.length}/${res.length}`, res.filter((r) => !s4.includes(r)).slice(0, 3));
   chk(!errs.length, 'be JS klaidų', errs.slice(0, 5));

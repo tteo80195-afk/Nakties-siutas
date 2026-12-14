@@ -98,6 +98,14 @@ Kainų pokalbio dokumente („Kainų pokalbiui – nurodymai“, naujausia versi
 
 ![PAX vidus](modulis-a-pax-vidus.png)
 
+## Papildymas 5: METOD išklotinė ir kampinės PAX vidus 3D
+
+- Gamintojų virtuvės linija (METOD, ENHET, VENTO) išklotinėje (brėžiniai ir PDF – tas pats `N.Drawings` lapas) piešiama moduliais: kiekvieno modulio fasadas (durys, plautuvė su maišytuvu, indaplovė, orkaitė po kaitlente, aukšta spinta), sieninės spintelės ir gartraukis virš kaitlentės, stalviršis; matmenų grandinėse – kiekvieno modulio plotis, vertikaliai – stalviršio aukštis 900 mm, tarpas iki sieninių 550 mm, sieninių aukštis. Siauras kabliukas `drawings.js` (wallElev) → `N.Interior.elevModules`; braižoma tuo pačiu kitchen.js modulių fasadų piešimu.
+- Kampinė PAX 3D – modelis `paxSystemL`: abi kraštinės su tuo pačiu vidaus organizatoriumi pagal sekcijas, kampinis modulis su lentynomis; peržiūroje durys nerodomos.
+- `tests/modulis-a.js` 32/32, `virtuve-isklotine` 3/3, `viena-kaina` 5/5, `golden.js --check` 29/29.
+
+![METOD išklotinė](modulis-a-metod-isklotine.png)
+
 ### Likęs atotrūkis (silpniausi kriterijai)
 
 - **Interjero katalogas (3)**: šeimos – METOD, PAX, ENHET, VENTO, gamyba pagal užsakymą; sofos / stalai / kėdės – katalogo prekės (S5), be parametrinio konfigūratoriaus (KIVIK forma × audinys galėtų skaityti tas pačias KAT eilutes); nėra produktų nuotraukų ir tikrų 3D modelių (parametriniai „kitchen“, „wardrobe“).

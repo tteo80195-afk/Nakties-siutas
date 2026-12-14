@@ -36,6 +36,9 @@
     'SIJ-02': E(50, 22, 0.5, 'm', 'Klijuotos medienos sija GL24h su montavimu'), // įvertinimas – TODO-patikrinti
     // V2-E5: kolona ir jos padinis pamatas – atskiros eilutės (virš kitos kolonos stovinti kolona pamato neturi); suma apatinei kolonai – kaip iki šiol 640 €
     'KOL-01': E(270, 140, 5, 'vnt', 'Plieninė kolona su padu ir inkarais'), // įvertinimas – TODO-patikrinti
+    // T77: viršutinio aukšto lubos medinėmis sijomis (pasirinktinai vietoj g/b plokštės): C24 50×200 kas 60 cm (~0,017 m³/m² × ~450 €/m³),
+    // mineralinė vata 20 cm, garo izoliacija, tvirtinimai; kainų lentelėje eilutės nėra – įvertinimas (prielaida – tikslinama), TODO-patikrinti
+    'PER-03': E(19, 14, 0.6, 'm²', 'Medinės lubų sijos su šiltinimu'), // įvertinimas – TODO-patikrinti
     'KOL-02': E(110, 120, 3, 'vnt', 'Padinis pamatas po kolona 0,8×0,8×0,6 m'), // įvertinimas – TODO-patikrinti (~0,38 m³ betono, ~25 kg armatūros, klojiniai, kasimas)
     'PER-01': E(55, 25, 0.8, 'm²', 'Gelžbetoninė perdanga'),
     'PER-02': E(45, 25, 1.0, 'm²', 'Medinė perdanga'),

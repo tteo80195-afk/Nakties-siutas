@@ -73,7 +73,7 @@ function dataChecks() {
       // atvirų dalių sąmata = RoofGeo.exposed
       const est = N.estimate(p);
       const estA = est.lines.filter((l) => (l.id === 'STO-04' || l.id === 'STO-06') && l.b && /neuždengta viršutiniu aukštu dalis/.test(l.b.f || '')).reduce((s, l) => s + l.qty, 0);
-      const expA = RG.exposed(p).filter((e) => !e.ground && e.area >= 0.5).reduce((s, e) => s + +e.area.toFixed(1), 0);
+      const expA = RG.exposed(p).filter((e) => !e.ground && e.area >= 0.5).reduce((s, e) => s + +(e.areaOut != null ? e.areaOut : e.area).toFixed(1), 0); // TK-109: sąmata – išoriniais matmenimis (areaOut)
       Object.assign(o, { estA: +estA.toFixed(1), expA: +expA.toFixed(1), exp: RG.exposed(p).map((e) => e.id + ' ' + e.area.toFixed(1) + ' m²').join(', ') });
       out.push(o);
     }

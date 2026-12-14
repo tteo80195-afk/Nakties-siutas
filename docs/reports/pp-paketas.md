@@ -1,6 +1,6 @@
 # „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra
 
-Sugeneruota: 2026-12-14 11:39 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
+Sugeneruota: 2026-12-14 13:39 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
 
 **Rezultatas: 5/5 šablonų be klaidų, konsolės klaidų 0.**
 
@@ -10,11 +10,11 @@ PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba 
 
 | Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | 8 priedo sąrašas | „patikrinti“ | Laikas |
 |---|---|---|---|---|---|---|---|---|---|---|
-| seimos-100 | cover 10, hRidge 5 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 2/2 | 21/21 | 16 punktų OK | 28 | 38 s |
-| su-garazu-120 | dist 12, green 85, line 20 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 5/5 | 21/21 | 17 punktų OK | 28 | 32 s |
-| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 3/3 | 22/22 | 16 punktų OK | 28 | 39 s |
-| mansarda-130 | — | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 24 | 38 s |
-| su-rusiu | hEave 2.5 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 29 | 46 s |
+| seimos-100 | cover 10, hRidge 5 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 2/2 | 21/21 | 16 punktų OK | 29 | 20 s |
+| su-garazu-120 | dist 12, green 85, line 20 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 5/5 | 21/21 | 17 punktų OK | 30 | 16 s |
+| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 3/3 | 22/22 | 16 punktų OK | 30 | 17 s |
+| mansarda-130 | — | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 25 | 18 s |
+| su-rusiu | hEave 2.5 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 30 | 19 s |
 
 ## Lapų sudėtis (mansarda-130)
 
@@ -55,7 +55,7 @@ PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba 
 | Gyvenamasis plotas | 111,3 | 111.3131 | areas.gyv |
 | Negyvenamųjų patalpų plotas | 0 | 0 | areas.neg |
 | Šildomas plotas | 211,7 | 211.7256 | energy.Ah |
-| Šildomas vidaus tūris | 562 | 561.929 | energy.V |
+| Šildomas vidaus tūris | 557 | 556.5186 | energy.V |
 | Pastato tūris (išorinis, apytiksliai) | 1 130 | — (PP įvertis) | calc |
 | Antžeminių aukštų skaičius | 2 | 2 | siteReg.floors |
 | Požeminių aukštų skaičius | 0 | — (PP įvertis) | calc |
@@ -85,7 +85,7 @@ Eilutės „calc“ (išorinis tūris, požeminiai aukštai, butų skaičius) �
 - klaida: Plokščias stogas neleidžiamas – Reglamentas leidžia stogo nuolydį nuo 30°, o name plokščias stogas.
 
 **mansarda-130**: 
-- patarimas: Aukštas namas – Namo aukštis ~9,3 m. Daugelis detaliųjų planų individualiems namams leidžia iki 8,5 m – pasitikrinkite savo sklypo reglamentą.
+- patarimas: Aukštas namas – Namo aukštis ~10 m. Daugelis detaliųjų planų individualiems namams leidžia iki 8,5 m – pasitikrinkite savo sklypo reglamentą.
 
 **su-rusiu**: 
 - klaida: Viršytas karnizo aukštis – Karnizo aukštis ~3,72 m, o reglamentas leidžia ne daugiau kaip 2,5 m.

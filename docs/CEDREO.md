@@ -70,6 +70,23 @@ Sumos:
 
 **Galutinė publikuota versija: 1797234659-3031** (2026-12-14 07:51 UTC, iš commit ff227dd, šaka `naktis-cedreo`). Patikra: **visa `check.sh` – EXIT 0, visos 53 dalys žalios** (baigta 07:54, po publikavimo; programos kodas tas pats); papildomai atskirai praėjo 11 naujų testų: GRK-04 10/10, GRK-11 11/11, GRK-12 7/7, išsaugojimas 14/14, leidimo ZIP 2/2, angų žiniaraštis 3/3, pakeitimai ir revizijos, rangovų paketai 2/2, GRK-09 28, GRK-15 17, RFI 15/15. SCN-08 testo lūkestis pritaikytas automatiniam lango dydžiui. Tab fokuso testas apkrautame kompiuteryje kartais krenta, atskirai – 18/18.
 
+## V2 etapo suvestinė (2026-12-14, 09:20–14:20 UTC)
+
+**Pamatai (ARCHITEKTURA-v2 E0–E9) – padaryta**
+- E0 saugos tinklas: auksiniai vaizdai 29 šablonams (`tests/golden.js`), `docs/golden-changes.md` su suvestine nuo E0 (+6,44 %, prielaidinių kainų dalis ~7,3 %), check.sh sargas.
+- E1 viena kaina (PriceBook, viena daikto kaina, viena pinigų funkcija, trūkstama kaina – matoma eilutė, priedai – kiekių eilutės, deterministinė data). E2 vienas plotas (`core/areas.js`). E3 schema v2 ir stabilios sienos, migracija su `toV1`.
+- E4 kiekių ištrauka: 100 % sąmatos iš core modulių; žiniaraštis, užsakymai ir rangovų paketai iš tos pačios ištraukos. `N.Core.derive(p)` – vienas skaitymo taškas (vid. ~100 ms).
+- E5 perdangos, sijos, kolonos (3D, plane, žiniaraštyje; įrankiai, tempimas, padai, konstrukcijų schema). E6 produktai ir taisyklės (METOD/PAX/ENHET/VENTO, KIVIK/VIMLE, 24 interjero taisyklės). E7 medžiagos (544 įrašai, PBR, tikras mastelis, parinkiklis, dažai). E8 aplinka (site.objects, lapas „Aplinka“, augalų augimas, sodo braižymas, pirkinių sąrašas). E9 keli stogai.
+- Moduliai A (interjeras), B (aplinka ir vanduo), C (fasadai) – priimti pagal kriterijus.
+- Normos: 3 būsenos, evakuacinis langas; sąsaja: zonų navigacija, bendros žymos.
+- Tikslumas (antra Code sesija) sulieta 3 kartus; T42–T76 radiniai – `docs/TIKSLUMAS.md`.
+
+**Kas lieka (kitam etapui)**
+- Interjero katalogo dydis (131 tikras produktas; 7+ reikia tūkstančių – duomenų darbas).
+- Kainos, kurių lapuose nėra: PAX stalčiai ir slankiojančios durys, ENHET dalis, STD-25 sniego užtvarai, medinės lubos (T77).
+- Konstrukcijos: apkrovų kelias ir laikančių sienų storis iš apkrovos; ribos – konstruktoriui.
+- Pilna check.sh trunka >40 min., kai dirba 6+ agentai; reikia skaidyti į lygiagrečias dalis su mažesniu atminties poreikiu.
+
 ## Dabartinė būsena
 
 Cedreo lenkia arba lygus 10 srityse: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11. Mes aiškiai lenkiame statybai ir LT svarbiose srityse (8, 13–15, 18–23). Didžiausi atsilikimai: 6 renderiai, 7 katalogas, 9 PDF (kol nepatikrintas turinys).
@@ -452,3 +469,17 @@ Publikavimo taisyklė (B13): prieš `publish` – `npm test` EXIT 0 ant to patie
 - Nauja: zonų navigacija (Planas · Vidus · Išorė · Aplinka · Sąmata · Statyba · Dokumentai) ir bendros žymos; virtuvės planuoklio taisyklės ir darbo trikampis plane; METOD/PAX/ENHET/VENTO šeimos, KIVIK/VIMLE konfigūratorius, kampinė PAX ir PAX vidus, sukama 3D peržiūra; sijų/kolonų įrankiai ir konstrukcijų schema; augalų augimas, filtrai, sodo objektų braižymas, aplinkos pirkinių sąrašas; fasadų taisyklės, zonų lapas, išorės konfigūratorius; lapo „Apdaila“ medžiagos, „Taikyti visiems“, dažų spalvos; antras tikslumas suliejimas.
 - Patikra prieš skelbiant: visos check.sh eilutės praėjo per dvi dalis (pirma pusė 11:00–11:40, antra – nuosekliai 12:05–12:30); visi kritę testai ištaisyti ir pakartoti atskirai (v2-bom, v2-perdangos, scenarijai-08-10 SCN-08 19/19 ir SCN-10 OK, misija, tab-fokusas, radiniai-c, virtuve-inzinerija 38/38), kiti kritimai – apkrovos (Chromium „Target crashed“) ir pakartojus žali. Paskutinis commit: etalonas 29/29, įkėlimas be klaidų, dūmų testas be klaidų.
 - Savininkui: ar „Dokumentai“ turi pakeisti „Statybą“, ar likti šalia (dabar abu).
+
+### Savininko sprendimas T77 (2026-12-14 ~13:15 UTC)
+- Viršutinio aukšto lubų perdanga **pagal nutylėjimą lieka gelžbetoninė plokštė, ir po dvišlaičiu stogu** (V2-E5 eilutė „Perdanga – lubos virš … (po stogu)“ nekeičiama). Šablonai nekeičiami, etalonas nesikeičia.
+- Medinės lubos (medinės sijos su šiltinimu) – tik pasirenkamas variantas: lubų tipo pasirinkimas su kainos pokyčiu šalia (S1, `core/structure.js` + savybių panelis). Pasirinkus – keičiasi sąmatos eilutė, 3D ir pjūviai.
+
+### Artefakto versija 1797254616-eceb (2026-12-14 13:23 UTC, commit ccc1be1)
+- Nauja: T77 lubų tipo pasirinkimas (g/b numatyta, medinės – su kainos pokyčiu), zonų skaitikliai ir filtras, tuščių zonų būsenos, sodo objektų redagavimas, katalogo paieška ir filtrai, akcentinė siena, šeimų virtuvių išklotinė, kampinės PAX vidus 3D, trečias tikslumas suliejimas (TK-603…605, TK-703, T57).
+- Patikra prieš skelbiant: etalonas 29/29, įkėlimas be klaidų, v2-perdangos 30/30, v2-bom 5/5, pjuviai-3d 29/29, ui-zonos 27/27, scenarijai-08-10 OK, tab-fokusas 18/18, misija 0 klaidų, radiniai-c OK, dūmų testas be klaidų.
+
+### Artefakto versija 1797256577-0241 (2026-12-14 13:56 UTC, commit 6999839)
+- Nauja: ketvirtas tikslumas suliejimas – B8 (PAM-04 tik rūsio iškasai, reljefo žemės darbai ir tranšėjos – APL-ZEM-01; sumos nekinta), dublių testas 10/10, +7,49 % nuo E0 išskaidymas pagal priežastį (docs/golden-changes.md, TIKSLUMAS.md); T76 tušti catch su komentarais; Architekto A1 – naujų sąnaudų grupių aprašas golden-changes.md.
+- Patikra: etalonas 29/29, įkėlimas be klaidų; pilnos check.sh (dvi lygiagrečios dalys) kritę testai pakartoti po taisymų: tikslumas-klaidos 18/18, t32-plotai 8/8 (testo regex – PDF stulpelis), v2-schema 41/41, v2-stogai 18/18 (lygina su areaOut, TK-109), bc-perziura 13/13 (known = 0 leidžiama).
+- Atvira: t32 tikrinamų kiekių eilučių su „iki sienų ašių“ pagrindu skaičius sumažėjo 58 → 29 (S3) – patikrinti, ar neprarasta patikra.
+- Pilna check.sh (102 testai, dvi lygiagrečios dalys, 13:25–13:58 UTC, agentai nedirbo): pirma dalis EXIT 0; antroje kritę 5 (tikslumas-klaidos, t32-plotai, v2-schema, v2-stogai, bc-perziura) – visi po taisymų pakartoti atskirai ir žali (žr. aukščiau). Sintaksės klaidų nėra, view3d.js = parts3d.

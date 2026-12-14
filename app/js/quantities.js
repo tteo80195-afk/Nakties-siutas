@@ -30,6 +30,7 @@
     'KOL-02': [['Betonas C25/30 (padinis pamatas)', 'm³', 0.38], ['Armatūra A500 (padinis pamatas)', 'kg', 25], ['Klojiniai', 'm²', 1.9]],
     // plokščio stogo g/b plokštė (tag 'mono') – monolitinė: betonas ir armatūra iš D.slabs (TK-703: storis tMm = perdangos storis − grindų
     // sluoksniai, armatūra slab.qty; žr. monoSlab) – lentelės normos (~200 mm, ~90 kg/m³) tik atsarginis kelias; klojiniai (prielaida – tikslinama)
+    'PER-03': [['Medinės sijos C24 50×200 (lubos)', 'm³', 0.017], ['Mineralinė vata 20 cm', 'm²', 1.05], ['Garo izoliacinė plėvelė', 'm²', 1.15]], // T77
     'PER-01-MONO': [['Betonas C25/30', 'm³', 0.2], ['Armatūra A500', 'kg', 18], ['Klojiniai', 'm²', 1.05]],
     'PER-01': [['Kanalinės perdangos plokštės', 'm²', 1.0], ['Sandūrų betonas', 'm³', 0.015], ['Žiedinio sijos armatūra', 'kg', 2.5]],
     'PER-02': [['Perdangos sijos C24', 'm³', 0.045], ['Garso izoliacinė vata 20 cm', 'm³', 0.2], ['OSB-3 plokštė 22 mm', 'm²', 1.08]],

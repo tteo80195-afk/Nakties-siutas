@@ -95,6 +95,11 @@ window.N.STRUCT_RULES = {
     "solid": 1,
     "rebarKgM3": 90,
     "src": "TODO-patikrinti: monolitinė plokščio stogo plokštė, armatūra ~90 kg/m³ (tipinė vienbučio namo plokštė)"
+   },
+   "PER-03": {
+    "timberM3M2": 0.017,
+    "woolM2": 1.05,
+    "src": "TODO-patikrinti: T77 viršutinio aukšto lubos medinėmis sijomis C24 50×200 kas 60 cm – 0,017 m³/m², mineralinė vata 20 cm; tarpatramis tikrinamas pagal PER-02 lentelę"
    }
   },
   "note": "Perdangų kiekiai (V2-E5, N.Core.Structure.derive): plotas iki sienų ašių (core/areas.js); tarpaukštinė, viršutinio aukšto lubų (po šlaitiniu stogu be pastogės), plokščio stogo plokštė ir žemesnio aukšto dalis be aukštesnio aukšto. Kaina – PER-01 / PER-02 už m² per PriceBook."

@@ -50,6 +50,9 @@
 
   /** Tikrinamos perdangos: [{li, kind: 'mid'|'top'|'roof', type, tMm, row}] – li: aukštas, virš kurio perdanga. */
   const slabs = (p) => slabList(p).filter((s) => s.row);
+  /** T77 (savininko sprendimas): viršutinio aukšto lubų perdanga po šlaitiniu stogu – numatyta g/b plokštė; pasirinktinai – medinės sijos
+   *  su šiltinimu (aukšto laukas ceil: 'timber'; kaina PER-03, mediena – slab.qty['PER-03']). */
+  const ceilTimber = (p, li) => ((N.getLevel(p, li) || {}).ceil === 'timber');
   /** T44: perdangos, kurių konstrukcinis storis mažesnis už lentelės minimumą: [{li, kind, type, tMm, row: null, min}]. */
   const thinSlabs = (p) => slabList(p).filter((s) => !s.row && s.min);
   function slabList(p) {
@@ -60,7 +63,8 @@
     lv.forEach((li) => {
       if (att && att.li === li) return; // pastogė: lubos – sąvaržos, stogas remiasi į išorines sienas
       const kind = lv.includes(li + 1) ? 'mid' : rt.flat ? 'roof' : 'top';
-      const type = kind === 'roof' ? 'PER-01' : (p.exterior && p.exterior.slabType) || 'PER-01';
+      // T77: viršutinio aukšto lubos – g/b plokštė (numatyta) arba medinės sijos su šiltinimu (L.ceil === 'timber' – tarpatramis pagal PER-02 lentelę)
+      const type = kind === 'roof' ? 'PER-01' : kind === 'top' && ceilTimber(p, li) ? 'PER-02' : (p.exterior && p.exterior.slabType) || 'PER-01';
       const L = N.getLevel(p, li) || { slab: 30 };
       const tMm = (L.slab || 30) * 10 - fin;
       const row = slabRow(type, tMm), min = row ? null : slabMinRow(type);
@@ -855,7 +859,7 @@
       const mono = kind === 'roof' || cover === 'flat';
       const tMm = Math.max(0, (Lb.slab || 30) * 10 - fin), q = QF()[mono ? 'roof' : code] || {};
       const concrete = code === 'PER-01' ? area * (tMm / 1000) * (q.solid != null ? q.solid : 1) : 0;
-      out.push({ id: 'slab:' + kind + ':' + li + (cover ? ':' + cover : ''), kind, li, code, area, cover: cover || (kind === 'roof' ? 'flat' : kind === 'top' ? 'pitched' : null), mono, tMm, concrete, rebarKg: code === 'PER-01' ? (q.rebarKgM2 ? area * q.rebarKgM2 : concrete * (q.rebarKgM3 || 0)) : 0, timberM3: code === 'PER-02' ? area * (q.timberM3M2 || 0) : 0 });
+      out.push({ id: 'slab:' + kind + ':' + li + (cover ? ':' + cover : ''), kind, li, code, area, cover: cover || (kind === 'roof' ? 'flat' : kind === 'top' ? 'pitched' : null), mono, tMm, concrete, rebarKg: code === 'PER-01' ? (q.rebarKgM2 ? area * q.rebarKgM2 : concrete * (q.rebarKgM3 || 0)) : 0, timberM3: code === 'PER-02' || code === 'PER-03' ? area * (q.timberM3M2 || 0) : 0 });
     };
     // T48 (TIKSLUMAS): laiptų anga perdangoje virš aukšto i − 1 (laiptai aukšte i − 1, centras aukšto i patalpoje, anga w × d – kaip core/areas.js)
     const hole = (i) => p.items.filter((it) => (it.level || 0) === i - 1 && (N.ITEMS[it.cat] || {}).stairs && N.levelPolys(p, i).some((P) => G.inPoly([it.x, it.y], P)))
@@ -884,7 +888,7 @@
         // viršutinis aukštas: pagrindinis stogas ir atskiri stogai (šlaitiniai – lubų perdanga, plokšti – g/b plokštė)
         const fl = partArea(li, true), pi = partArea(li, false), main = Math.max(0, A(li) - fl - pi);
         push('roof', li, 'PER-01', (rt.flat ? main : 0) + fl);
-        push('top', li, type, (rt.flat ? 0 : main) + pi);
+        push('top', li, ceilTimber(p, li) ? 'PER-03' : type, (rt.flat ? 0 : main) + pi);
       }
     });
     // tarpatramio būsena: laukai virš ribos (bays) tai pačiai perdangai (aukštas li; tarpaukštinė, lubų ar plokščio stogo)
@@ -917,7 +921,7 @@
       const hT = d.hole > 0 ? `${nf(d.gross)} m² − laiptų anga ${nf(d.hole)} m² = ${nf(d.area)} m²` : `${nf(d.area)} m²`; // T48
       if (d.kind === 'mid' && d.li >= 0) add('shell', d.code, q, { sub: 'slab:' + (d.li + 1), level: d.li + 1, name: nmT + ' po ' + N.levelName(d.li + 1).toLowerCase(), b: B(`${N.levelName(d.li + 1)} – plotas iki sienų ašių ${hT}`, [{ k: 'level', li: d.li + 1 }]) });
       else if (d.kind === 'mid') add('found', d.code, q, { name: 'Perdanga virš rūsio', level: d.li, b: B(`rūsio plotas iki sienų ašių ${hT}`, [{ k: 'level', li: d.li }]) });
-      else if (d.kind === 'top') add('shell', d.code, q, { sub: 'shell:' + d.li, level: d.li, name: nmT + ' – lubos virš ' + lvGen(d.li) + ' (po stogu)', b: B(`viršutinio aukšto lubų perdanga (pjūviai, mazgas M-6): ${lvN} – plotas iki sienų ašių ${nf(d.area)} m²${extra}`, [{ k: 'level', li: d.li }]) });
+      else if (d.kind === 'top') add('shell', d.code, q, { sub: 'shell:' + d.li, level: d.li, name: (d.code === 'PER-03' ? t('Medinės lubų sijos su šiltinimu') : nmT) + ' – lubos virš ' + lvGen(d.li) + ' (po stogu)', b: B(`viršutinio aukšto lubų perdanga (pjūviai, mazgas M-6): ${lvN} – plotas iki sienų ašių ${nf(d.area)} m²${extra}`, [{ k: 'level', li: d.li }]) });
       else if (d.kind === 'roof') add('shell', d.code, q, { sub: 'shell:' + d.li, level: d.li, tag: 'mono', name: 'Gelžbetoninė perdanga – plokščio stogo plokštė virš ' + lvGen(d.li), b: B(`plokščio stogo g/b plokštė (stogo sluoksniai – stogo eilutėse): ${lvN} – plotas iki sienų ašių ${nf(d.area)} m²${extra}`, [{ k: 'level', li: d.li }]) });
       else add('shell', d.code, q, { sub: 'shell:' + d.li, level: d.li, tag: d.mono ? 'mono' : undefined, name: (d.mono ? 'Gelžbetoninė perdanga' : nmT) + ' – ' + lvGen(d.li) + ' dalis be aukštesnio aukšto' + (d.cover === 'flat' ? ' (po plokščiu stogu ar terasa)' : ' (po šlaitiniu stogu)'), b: B(`${lvN} plotas iki sienų ašių ${nf(d.area + (N.Core.areas ? N.Core.areas.levelArea(p, d.li + 1).axis : 0))} m² − ${N.levelName(d.li + 1).toLowerCase()} plotas = ${nf(d.area)} m² (virš šios dalies – stogas ar terasa)${extra}`, [{ k: 'level', li: d.li }]) });
     });
@@ -952,5 +956,5 @@
     }
   }
 
-  N.Core.Structure = { bigOpenings, lintelLines, colLoads, lineLoad, transferLoad, steelNeed, spanAt, manualBeam, manualColumn, pads, refitBeam, beamLine, beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, thinSlabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
+  N.Core.Structure = { ceilTimber, bigOpenings, lintelLines, colLoads, lineLoad, transferLoad, steelNeed, spanAt, manualBeam, manualColumn, pads, refitBeam, beamLine, beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, thinSlabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
 })();

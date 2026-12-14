@@ -653,7 +653,7 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
     return out;
   });
   chk(SR.kivik.n === 21 && SR.kivik.exact === 21 && SR.noCopy && SR.vk.length >= 3 && SR.vv.length >= 3 && SR.place.ok && SR.place.prevDiff, `KIVIK konfigūratorius: ${SR.kivik.forms} – ${SR.kivik.exact}/${SR.kivik.n} derinių kaina = katalogo eilutė (KAT, S5), kainų kopijos šeimose nėra; variantai KIVIK: ${SR.vk.join('; ')}; VIMLE: ${SR.vv.join('; ')}; plane audinys → oda: sąmata „${SR.place.cat0}“ → „${SR.place.cat1}“, peržiūra pasikeičia`);
-  chk(SR.corner.blk === 0 && SR.corner.est && SR.corner.model === 'wardrobeL' && SR.corner.estEq && SR.corner.inVariants, `kampinė PAX (L, parametrinė): ${SR.corner.dims} cm, karkasai ${SR.corner.legs}, ${SR.corner.price} €; kampinis modulis – „prielaida – tikslinama“ (lape kampinės nėra); 3D „${SR.corner.model}“; sąmata = itemQuote; tarp ${SR.corner.n} variantų`);
+  chk(SR.corner.blk === 0 && SR.corner.est && SR.corner.model === 'paxSystemL' && SR.corner.estEq && SR.corner.inVariants, `kampinė PAX (L, parametrinė): ${SR.corner.dims} cm, karkasai ${SR.corner.legs}, ${SR.corner.price} €; kampinis modulis – „prielaida – tikslinama“ (lape kampinės nėra); 3D „${SR.corner.model}“; sąmata = itemQuote; tarp ${SR.corner.n} variantų`);
 
   /* ---------- 9e. PAX vidaus organizatorius pagal sekcijas; sukama 3D peržiūra (vienas WebGL kontekstas, be nutekėjimo) ---------- */
   const PX = await pg.evaluate(() => {
@@ -695,6 +695,31 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
   VWs.s2 = await pg.evaluate(() => N.itemViewer.state());
   const gMax = Math.max(...VWs.geo), gMin = Math.min(...VWs.geo);
   chk(cvBox && VWs.s0.active && Math.abs(VWs.s1.yaw - VWs.s0.yaw) > 0.3 && gMax - gMin <= 15 && !VWs.s2.active, `sukama 3D peržiūra: tempiant pele posūkis ${VWs.s0.yaw.toFixed(2)} → ${VWs.s1.yaw.toFixed(2)} rad; 12 perpiešimų – geometrijų ${gMin}–${gMax} (nenuteka, vienas bendras kontekstas); uždarius skydelį – kontekstas atlaisvintas`, VWs);
+
+  /* ---------- 9f. METOD išklotinė (brėžiniai ir PDF lapas) ir kampinės PAX vidus 3D ---------- */
+  const EL = await pg.evaluate(() => {
+    const C = N.Core, I = N.Interior, A = N.App, out = {};
+    A.newFromTemplate('seimos-100');
+    const p = A.p, r = p.rooms.find((q) => q.type === 'living');
+    p.items = p.items.filter((it) => !(N.ITEMS[it.cat] && /^kitchen/.test(N.ITEMS[it.cat].model || '') && N.G.inPoly([it.x, it.y], r.pts)));
+    const it = I.placeFamily(p, r, 'ikea-metod', { line: 'BODBYN', L: 360, wallH: 80, tall: true }); p._rev++;
+    const mods = C.resolve('ikea-metod', I.famCfg(it)).modules;
+    const txt = (on) => { const save = I.elevModules; if (!on) I.elevModules = null; try { return N.Drawings.primsFor(p, 'int', r.id, 50).a.filter((e) => e.t !== 'pl' && e.s).map((e) => String(e.s)); } finally { I.elevModules = save; } };
+    const t1 = txt(true), t0 = txt(false);
+    const cnt = (t, v) => t.filter((x) => x === v).length;
+    out.mods = mods.map((m) => m.t + m.w).join(' ');
+    out.in = { rooms: N.Drawings.intRooms(p).some((q) => q.id === r.id), w600: cnt(t1, '600'), w600gen: cnt(t0, '600'), h900: t1.includes('900'), h1450: t1.includes('550'), dish: t1.includes('indaplovė'), dims: t1.length, dimsGen: t0.length };
+    const sh = N.Drawings.sheetSVG(p, 'int', r.id, {});
+    out.sheet = !!(sh && sh.svg && sh.svg.length > 5000 && /indaplovė/.test(sh.svg));
+    // kampinė PAX: tas pats vidaus organizatorius 3D (abi kraštinės, kampinis modulis)
+    const T = window.THREE, meshes = (model, it2) => { const g = new T.Group(); const dm = N.itemDims(it2); N.FURN_EXT[model](g, dm.w / 100, dm.d / 100, dm.h / 100, '#f4f3ef', N.ITEMS[it2.cat], Object.assign({}, it2, { __open: true })); let n = 0; g.traverse((m) => { if (m.isMesh) { n++; m.geometry.dispose(); } }); return n; };
+    const cA = C.Families.itemFor('ikea-pax', { shape: 'corner', L: 240, L2: 200, sections: ['rail', 'rail', 'rail'] });
+    const cB = C.Families.itemFor('ikea-pax', { shape: 'corner', L: 240, L2: 200, sections: ['drawers', 'baskets', 'rail2'] });
+    out.corner = { model: N.ITEMS[cA.cat].model, nA: meshes('paxSystemL', cA), nB: meshes('paxSystemL', cB), secs: C.resolve('ikea-pax', I.famCfg(cB)).sections.map((x) => x.w + ':' + x.fill).join(' '), prevDiff: N.itemPreview(Object.assign({}, cA, { __open: true }), 160) !== N.itemPreview(Object.assign({}, cB, { __open: true }), 160), dq: Math.round(C.itemQuote(p, cB) - C.itemQuote(p, cA)) };
+    return out;
+  });
+  chk(EL.in.rooms && EL.in.w600 > EL.in.w600gen && EL.in.h900 && EL.in.h1450 && EL.in.dish && EL.sheet, `METOD išklotinė: moduliai „${EL.mods}“ – kiekvieno fasadas ir plotis matmenų grandinėje (600 mm žymų ${EL.in.w600}, be modulių ${EL.in.w600gen}), stalviršio aukštis 900 mm, tarpas iki sieninių 550 mm (apačia 1450), indaplovė; tas pats lapas – brėžiniuose ir PDF (sheetSVG)`, EL.in);
+  chk(EL.corner.model === 'paxSystemL' && EL.corner.nB > EL.corner.nA && EL.corner.prevDiff && EL.corner.dq !== 0, `kampinė PAX 3D – tas pats vidaus organizatorius (sekcijos ${EL.corner.secs}): ${EL.corner.nA} → ${EL.corner.nB} detalių, peržiūra keičiasi, kaina ${EL.corner.dq >= 0 ? '+' : ''}${EL.corner.dq} €`, EL.corner);
 
   /* ---------- 10. UI ---------- */
   const UI = await pg.evaluate(async () => {

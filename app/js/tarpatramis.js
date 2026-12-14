@@ -142,6 +142,28 @@
     const c = cs[0], hw = 8;
     return `<rect pointer-events="none" x="${c.x - hw}" y="${c.y - hw}" width="${2 * hw}" height="${2 * hw}" fill="#111317" fill-opacity="0.5"/>`;
   }
+  /** T77: aukšto skydelyje (viršutinis aukštas po šlaitiniu stogu) – „Lubų tipas: g/b plokštė (numatyta) | medinės sijos su šiltinimu“
+   *  su kainos pokyčiu prie kiekvieno pasirinkimo (sąmata kopijoje, kaip „Kaina dabar“). */
+  function ceilOptions(p, li) {
+    const L = N.getLevel(p, li), sl = L && CS.slabsD(p).find((d) => d.li === li && d.kind === 'top');
+    if (!sl) return null;
+    const cur = L.ceil === 'timber' ? 'timber' : 'rc', t0 = N.estimate(p).total;
+    const alt = (v) => { const c = N.clone(p), Lc = N.getLevel(c, li); if (v === 'timber') Lc.ceil = 'timber'; else delete Lc.ceil; c._rev = (c._rev || 0) + 1; return N.estimate(c).total - t0; };
+    return { cur, opts: [{ v: 'rc', label: t('G/b plokštė (numatyta)'), d: cur === 'rc' ? 0 : alt('rc') }, { v: 'timber', label: t('Medinės sijos su šiltinimu'), d: cur === 'timber' ? 0 : alt('timber') }] };
+  }
+  function ceilPanelHTML(app, li) {
+    const O = ceilOptions(app.p, li);
+    if (!O) return '';
+    const m = (d) => (Math.abs(d) < 0.5 ? '' : ' (' + (d > 0 ? '+' : '−') + (N.fmtE ? N.fmtE(Math.round(Math.abs(d))) : Math.round(Math.abs(d)) + ' €') + ')');
+    return `<label class="f">${esc(t('Lubų tipas (perdanga po stogu)'))}<select id="f-ceiltype">${O.opts.map((o) => `<option value="${o.v}"${o.v === O.cur ? ' selected' : ''}>${esc(o.label + m(o.d))}</option>`).join('')}</select></label>${O.cur === 'timber' ? `<p class="mu">${esc(t('Medinės sijos C24 kas 60 cm su mineraline vata; tarpatramis tikrinamas pagal medinių sijų lentelę (kaina – prielaida, tikslinama).'))}</p>` : ''}`;
+  }
+  function setCeil(app, v) {
+    const L = N.getLevel(app.p, app.level);
+    if (!L || app.locked) return true;
+    if (v === 'timber') L.ceil = 'timber'; else delete L.ceil;
+    app.commit();
+    return true;
+  }
   /** Patalpos skydelyje: perdangos virš jos plokščių kryptis (tarpatramis skaičiuojamas ta kryptimi). */
   function roomPanelHTML(app, r) {
     const p = app.p, sl = CS.slabs(p).find((x) => x.li === r.level);
@@ -404,5 +426,5 @@
   }
 
   // N.Span – UI ir suderinamumas: branduolio funkcijos (N.Core.Structure) + plano, pjūvio ir normų sąrašo dalis
-  N.Span = Object.assign({}, CS, { toolClick, toolPreview, roomPanelHTML, dragStart, dragTo, dragEnd, supInfo, supportPanelHTML, setProduct, removeSupport, wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
+  N.Span = Object.assign({}, CS, { ceilOptions, ceilPanelHTML, setCeil, toolClick, toolPreview, roomPanelHTML, dragStart, dragTo, dragEnd, supInfo, supportPanelHTML, setProduct, removeSupport, wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
 })();

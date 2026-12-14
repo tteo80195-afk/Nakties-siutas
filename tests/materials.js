@@ -9,6 +9,7 @@
 //     pasirinkimas atnaujina projektą, sąmatą ir 3D.
 //  8. EN kalba: parinkiklio užrašai iš app/js/i18n-en.js (be lietuviškų likučių).
 //  9. „Taikyti visiems“ (to paties tipo / visiems kambariams / šlapioms): sąmatos pokytis prieš patvirtinant = tikras, vienas atšaukimo žingsnis.
+// 11. Akcentinė siena: viena kambario siena (pažymėta plane) kita medžiaga / spalva; sąmatoje tik tos sienos m²; 3D; vienas atšaukimas.
 // 10. Dažų spalva: ~60 spalvų paletė (≈ NCS / RAL, apytiksliai), savas HEX, naudotos neseniai; sienos ir lubos, kaina nesikeičia; išlieka įkėlus.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -257,6 +258,54 @@ const srv = http.createServer((q, s) => {
   const pc3 = await pg.evaluate(([rid]) => { const A = N.App, js = JSON.parse(JSON.stringify(A.p)); delete N.MAT[js.rooms.find((q) => q.id === rid).ceil]; A.setProject(js); const r = A.p.rooms.find((q) => q.id === rid); return { ceil: r.ceil, ok: !!N.MAT[r.ceil], color: (N.MAT[r.ceil] || {}).color, listed: N.matsOf('ceil').some((m) => m.dyn) }; }, [pc0.room]);
   U(pc3.ok && pc3.color === '#a1b2c3' && !pc3.listed, 'įkėlus projektą atspalvis atkuriamas (N.MAT), kataloge atskirai nerodomas', pc3);
   ui.summary += `; „Taikyti visiems“ ${bk.skipped ? '–' : `${bk0.n - 1} patalpos, pokytis ${Math.round(bk.conf ? bk.conf.delta : 0)} € = tikras, 1 atšaukimo žingsnis`}; dažų paletė ${pc0.n} spalvų + HEX, kaina nepasikeitė`;
+  // 11. Akcentinė siena: viena kambario siena kita medžiaga (spustelėjus sieną plane → sienos skydelis); sąmatoje tik tos sienos m², 3D, vienas atšaukimas
+  await pg.evaluate(() => { N.App.newFromTemplate('seimos-100'); });
+  await pg.waitForTimeout(1200);
+  await pg.click('[data-step="finish"]').catch(() => {});
+  await pg.waitForTimeout(600);
+  const ac0 = await pg.evaluate(() => {
+    const A = N.App, r = A.p.rooms.find((q) => q.type === 'living') || A.p.rooms.find((q) => !N.isOutdoor(q));
+    A.select({ kind: 'room', id: r.id });
+    const S = N.MatPicker.roomSides(A.p, r).filter((x) => x.wall).sort((a, b) => b.len - a.len);
+    const e = N.estimate(A.p), wm = N.MAT[r.wall || N.ROOM_TYPES[r.type].wall];
+    const baseQ = e.lines.filter((l) => l.id === wm.price && (l.name || '').endsWith(' – ' + r.name)).reduce((s2, l) => s2 + l.qty, 0);
+    return { room: r.id, name: r.name, wall: r.wall || N.ROOM_TYPES[r.type].wall, side: S[0] && S[0].i, len: S[0] && S[0].len, total: e.total, baseQ, undo: A.hist.u.length, btns: document.querySelectorAll('#panel [data-mpgoside]').length };
+  });
+  await pg.waitForTimeout(400);
+  // kambario skydelyje „Viena siena“ → pažymima siena plane (tas pats kaip spustelėti sieną plane)
+  await pg.click(`#panel [data-mpgoside="${ac0.room}|${ac0.side}"]`);
+  await pg.waitForTimeout(900);
+  const acSel = await pg.evaluate(() => ({ kind: N.App.sel && N.App.sel.kind, box: document.querySelectorAll('#panel [data-mp-side]').length, mats: document.querySelectorAll('#panel [data-mp-side] [data-mpsidemat]').length, pal: document.querySelectorAll('#panel [data-mp-side] [data-mpsidepaint]').length }));
+  U(ac0.btns > 0 && acSel.kind === 'wall' && acSel.box >= 1 && acSel.mats > 0 && acSel.pal >= 55, 'kambario skydelyje „Viena siena“ → plane pažymėta siena, sienos skydelyje – medžiagos ir spalvos', [ac0.btns, acSel]);
+  await pg.click(`#panel [data-mp-side="${ac0.room}|${ac0.side}"] [data-mpsidemat="clinker-red"]`);
+  await pg.waitForTimeout(1100);
+  const ac1 = await pg.evaluate(([rid, i]) => {
+    const A = N.App, r = A.p.rooms.find((q) => q.id === rid), e = N.estimate(A.p);
+    const one = e.lines.filter((l) => l.id === 'SAP-07' && /viena siena/.test(l.name || ''));
+    const wm = N.MAT[r.wall || N.ROOM_TYPES[r.type].wall];
+    const baseQ = e.lines.filter((l) => l.id === wm.price && (l.name || '').endsWith(' – ' + r.name)).reduce((s2, l) => s2 + l.qty, 0);
+    let in3d = false;
+    if (A.v3) { A.v3.rebuild(); const tex = N._matOf('clinker-red').map; A.v3.root.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.map === tex) in3d = true; }); }
+    return { side: r.sideMat && r.sideMat[i], wall: r.wall, total: e.total, qty: one.reduce((s, l) => s + l.qty, 0), baseQ, undo: A.hist.u.length, in3d, v3: !!A.v3 };
+  }, [ac0.room, ac0.side]);
+  const pr = await pg.evaluate(([w]) => ({ cl: N.Core.materials.pricePerM2(N.Core.materials.ofLegacy('clinker-red').id), base: N.Core.materials.pricePerM2(N.Core.materials.ofLegacy(w).id) }), [ac0.wall]);
+  const expect = ac1.qty * (pr.cl - pr.base);
+  U(ac1.side === 'clinker-red' && ac1.wall === ac0.wall, 'tik viena siena – klinkeris, kitos – kambario medžiaga', ac1);
+  // kiekiai: kambario sienų dangos eilutė sumažėja lygiai tiek, kiek atsiranda „viena siena“ eilutėje (±0,1 m²); suma – tiesioginis pokytis + sąmatos priedai
+  U(ac1.qty > 0.5 && Math.abs(ac0.baseQ - ac1.baseQ - ac1.qty) <= 0.15, `sąmatoje tik tos sienos ${ac1.qty} m² (kambario sienos ${ac0.baseQ} → ${ac1.baseQ} m²)`, [ac0.baseQ, ac1.baseQ, ac1.qty]);
+  U(ac1.total - ac0.total >= expect - 1 && ac1.total - ac0.total <= expect * 1.15 + 1, `sąmatos pokytis ${Math.round(ac1.total - ac0.total)} € = ${Math.round(expect)} € tiesioginių + priedai`, [ac0.total, ac1.total, expect]);
+  U(ac1.undo === ac0.undo + 1 && (!ac1.v3 || ac1.in3d), 'vienas atšaukimo žingsnis; 3D – akcentinė siena', ac1);
+  // spalva tai pačiai sienai (atspalvis) – kaina nesikeičia
+  const hex = await pg.evaluate(() => N.Core.materials.paints()[20].hex);
+  await pg.click(`#panel [data-mp-side="${ac0.room}|${ac0.side}"] [data-mpsidepaint="${ac0.room}|${ac0.side}|${hex}"]`);
+  await pg.waitForTimeout(1000);
+  const ac2 = await pg.evaluate(([rid, i]) => { const A = N.App, r = A.p.rooms.find((q) => q.id === rid); return { side: r.sideMat && r.sideMat[i], total: N.estimate(A.p).total, color: (N.MAT[r.sideMat && r.sideMat[i]] || {}).color }; }, [ac0.room, ac0.side]);
+  U(ac2.side === 'clinker-red~' + hex.slice(1) && ac2.color === hex && Math.abs(ac2.total - ac1.total) < 0.01, 'akcentinės sienos spalva – kaina nepasikeitė', ac2);
+  await pg.evaluate(() => { N.App.undo(); N.App.undo(); });
+  await pg.waitForTimeout(900);
+  const ac3 = await pg.evaluate(([rid]) => { const A = N.App, r = A.p.rooms.find((q) => q.id === rid); return { sideMat: r.sideMat || null, total: N.estimate(A.p).total }; }, [ac0.room]);
+  U(!ac3.sideMat && Math.abs(ac3.total - ac0.total) < 0.5, 'du atšaukimai – siena vėl kaip kitos, sąmata kaip pradžioje', ac3);
+  ui.summary += `; akcentinė siena „${ac0.name}“ ${String(Math.round(ac0.len) / 100).replace('.', ',')} m: klinkeris ${ac1.qty} m², sąmata +${Math.round(ac1.total - ac0.total)} €, 3D ${ac1.in3d ? 'taip' : '–'}`;
   // 8. EN: parinkiklio užrašai išversti (app/js/i18n-en.js)
   const pe = await b.newPage({ viewport: { width: 1440, height: 900 } });
   await pe.addInitScript(() => { try { localStorage.setItem('nk-lang', 'en'); } catch (e) {} });

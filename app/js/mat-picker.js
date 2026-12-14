@@ -56,7 +56,8 @@
   function html(group, cur, attr, filter, extraAttr) {
     css();
     const list = options(group, filter);
-    const extra = (attr === 'setwall' || attr === 'setceil' ? paintBlock(attr, cur) : '') + (FIELD[attr] ? bulkBar(attr) : '');
+    const selR = attr === 'setwall' && N.App && N.App.sel && N.App.sel.kind === 'room' && N.App.p ? N.App.p.rooms.find((r) => r.id === N.App.sel.id) : null;
+    const extra = (attr === 'setwall' || attr === 'setceil' ? paintBlock(attr, cur) : '') + (FIELD[attr] ? bulkBar(attr) : '') + (selR ? sideList(selR) : '');
     return `<div class="sw mp" data-mp-group="${esc(group)}">${list.map((m) => {
       const I = info(m);
       const price = I.price != null ? money(I.price) + '/' + I.unit : '';
@@ -116,7 +117,7 @@
   if (N.matsOf && !N.matsOf._mp) { const base = N.matsOf; N.matsOf = (g) => base(g).filter((m) => !m.dyn); N.matsOf._mp = true; }
   const RECENT_KEY = 'nk-paint-recent';
   const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter((h) => /^#[0-9a-f]{6}$/.test(h)).slice(0, 8); } catch (e) { return []; } };
-  const pushRecent = (hex) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify([hex].concat(recent().filter((h) => h !== hex)).slice(0, 8))); } catch (e) {} };
+  const pushRecent = (hex) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify([hex].concat(recent().filter((h) => h !== hex)).slice(0, 8))); } catch (e) { /* localStorage gali būti išjungtas – neseniai naudotos spalvos tik šioje sesijoje */ } };
   /** Dažų spalvos pasirinkimas lizdui (sienos / lubos): paletė, savas HEX, naudotos neseniai. Medžiaga ir kaina nesikeičia. */
   function paintBlock(attr, cur) {
     const C = M();
@@ -214,5 +215,87 @@
   }
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', onClick);
 
-  N.MatPicker = { SLOTS, options, info, sizeLabel, html, details, open, paintBlock, bulkBar, ensure, ensureId, preview, scopeRooms, recent, get pending() { return pending; } };
+  /* ================= Akcentinė siena: viena kambario siena kita medžiaga / spalva (r.sideMat) ================= */
+  // r.sideMat = { [kambario kraštinės indeksas]: N.MAT id } (styles.js N.roomSideIdx / N.roomSideMat; 3D – b-build.js, kiekiai – core/takeoff.js:
+  // tik tos sienos m², likusios – kambario medžiaga). Pasirenkama: plane spustelėjus sieną (sienos skydelis) arba kambario skydelyje „Viena siena“.
+  const sideCur = (r, i) => (r.sideMat && r.sideMat[i]) || r.wall || (N.ROOM_TYPES[r.type] || {}).wall;
+  /** Kambario sienos (kraštinės) su plano sienomis: [{i, len, wall}] – wall = N.levelGeom siena, kurią galima pažymėti plane. */
+  function roomSides(p, r) {
+    const g = N.levelGeom ? N.levelGeom(p, r.level) : null, out = [];
+    for (let i = 0; i < r.pts.length; i++) {
+      const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], len = N.G.dist(a, b);
+      if (len < 30) continue;
+      const w = g && g.walls.find((x) => (x.rooms || []).includes(r.id) && N.roomSideIdx(r, x.a, x.b) === i);
+      out.push({ i, len, wall: w || null });
+    }
+    return out;
+  }
+  /** Kambario skydelyje: „Viena siena“ – sienų mygtukai (pažymi sieną plane → sienos skydelyje medžiaga tik jai). */
+  function sideList(r) {
+    const A = N.App;
+    if (!A || !A.p || !r || (N.isOutdoor && N.isOutdoor(r))) return '';
+    const S = roomSides(A.p, r).filter((s) => s.wall);
+    if (!S.length) return '';
+    return `<div class="mp-sides"><p class="mu" style="margin-top:10px">${esc(t('Akcentinė siena – pasirinkite vieną sieną (arba spustelėkite ją plane):'))}</p><div class="row mp-sidebtns">${S.map((s) => {
+      const on = r.sideMat && r.sideMat[s.i], m = on && N.MAT[r.sideMat[s.i]];
+      return `<button class="btn sm${on ? ' on' : ''}" data-mpgoside="${esc(r.id)}|${s.i}" title="${esc(m ? m.name : '')}">${esc(t('Siena {n}', { n: s.i + 1 }))} · ${esc(String(Math.round(s.len) / 100).replace('.', ','))} m${m ? ' · ' + esc(m.short || m.name) : ''}</button>`;
+    }).join('')}</div></div>`;
+  }
+  /** Sienos skydelyje (plane pažymėta siena): kiekvienam besiribojančiam kambariui – tos pusės medžiaga ir spalva. Kaina – tik tos sienos m². */
+  function sideBlock(app, w) {
+    if (!app || !app.p || !w) return '';
+    const rooms = (w.rooms || []).map((id) => app.p.rooms.find((r) => r.id === id)).filter((r) => r && !(N.isOutdoor && N.isOutdoor(r)));
+    let h = '';
+    for (const r of rooms) {
+      const i = N.roomSideIdx(r, w.a, w.b);
+      if (i < 0) continue;
+      const cur = sideCur(r, i), own = !!(r.sideMat && r.sideMat[i]), m = N.MAT[cur];
+      const key = esc(r.id) + '|' + i;
+      h += `<div class="mp-side" data-mp-side="${key}"><h2 style="margin-top:14px">${esc(t('Akcentinė siena – „{r}“', { r: r.name }))}</h2>` +
+        `<p class="mu">${esc(own ? t('Ši siena: {m}. Kitos kambario sienos – {b}.', { m: m ? m.name : cur, b: (N.MAT[r.wall || (N.ROOM_TYPES[r.type] || {}).wall] || {}).name || '' }) : t('Dabar kaip visos kambario sienos: {m}.', { m: m ? m.name : cur }))} ${esc(t('Sąmatoje – tik šios sienos plotas.'))}</p>` +
+        (own ? `<div class="row"><button class="btn sm" data-mpsideset="${key}|-">${esc(t('Kaip kitos sienos'))}</button></div>` : '');
+      // spalva (atspalvis tos sienos medžiagai, kaina nesikeičia) ir kitos dangos
+      const C = M();
+      if (C && C.paints().length) {
+        const ch = ((m && m.color) || '').toLowerCase();
+        h += `<div class="cols mp-pal">${C.paints().map((c) => `<button class="col mp-pc${ch === c.hex ? ' on' : ''}" style="background:${c.hex}" title="${esc(c.name + ' · ' + c.ref + ' (' + t('apytiksliai') + ')')}" data-mpsidepaint="${key}|${c.hex}"></button>`).join('')}</div>`;
+      }
+      h += html('wall', cur, 'mpsidemat', (x) => !x.paint);
+      h += '</div>';
+    }
+    return h;
+  }
+  /** Vienos sienos medžiaga: id = null / '-' / sutampa su kambario siena → grąžinama kambario medžiaga. Vienas N.App.commit(). */
+  function setSide(A, rid, i, id) {
+    const r = A.p.rooms.find((x) => x.id === rid);
+    if (!r || i < 0) return false;
+    const base = r.wall || (N.ROOM_TYPES[r.type] || {}).wall, sm = Object.assign({}, r.sideMat || {});
+    if (!id || id === '-' || id === base) delete sm[i]; else sm[i] = id;
+    if (Object.keys(sm).length) r.sideMat = sm; else delete r.sideMat;
+    return true;
+  }
+  function onSideClick(e) {
+    const A = N.App, b = e.target && e.target.closest && e.target.closest('[data-mpsidemat],[data-mpsidepaint],[data-mpsideset],[data-mpgoside]');
+    if (!A || !b || !A.p || A.locked) return;
+    const d = b.dataset;
+    if (d.mpgoside) {
+      const [rid, si] = d.mpgoside.split('|'), r = A.p.rooms.find((x) => x.id === rid), s = r && roomSides(A.p, r).find((x) => x.i === +si);
+      if (s && s.wall) A.select({ kind: 'wall', key: N.wallKey ? N.wallKey(s.wall) : null, wall: s.wall });
+      return;
+    }
+    const box = b.closest('[data-mp-side]');
+    let rid, i, id;
+    if (d.mpsideset) { const q = d.mpsideset.split('|'); rid = q[0]; i = +q[1]; id = q[2]; }
+    else if (box) {
+      const q = box.dataset.mpSide.split('|'); rid = q[0]; i = +q[1];
+      if (d.mpsidemat) id = d.mpsidemat;
+      else if (d.mpsidepaint) { const r = A.p.rooms.find((x) => x.id === rid), C = M(); id = r && C ? C.tintId(sideCur(r, i), d.mpsidepaint.split('|')[2]) : null; if (id && !ensureId(id)) id = null; if (id) pushRecent('#' + id.split('~')[1]); }
+    }
+    if (rid == null || !(i >= 0) || id == null) return;
+    e.stopPropagation();
+    if (setSide(A, rid, i, id)) A.commit();
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', onSideClick, true);
+
+  N.MatPicker = { SLOTS, options, info, sizeLabel, html, details, open, paintBlock, bulkBar, ensure, ensureId, preview, scopeRooms, recent, sideBlock, sideList, roomSides, setSide, get pending() { return pending; } };
 })();

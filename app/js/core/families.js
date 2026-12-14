@@ -126,7 +126,7 @@
     const top = mods.filter((m) => m.t !== 'tall').reduce((s, m) => s + m.w, 0) / 100;
     if (top > 0 && A.worktop) add(C.Products.priceLine({ code: A.worktop, qty: top, unit: 'm', name: 'Stalviršis', f: `ilgis ${top} m` }));
     const len = mods.reduce((s, m) => s + m.w, 0);
-    const worktopZ = 80 + 10 + 3; // korpusas 80 + kojelės ~10 + stalviršis 3
+    const worktopZ = 90; // stalviršio viršus: korpusas 80 + kojelės ~7 + stalviršis 3 (kaip išklotinėje)
     return { sku: 'IKEA-METOD-' + ln, name: `IKEA METOD virtuvė, ${ln}`, dims: { w: len, d: 62, h: c.wallH ? c.wallZ + c.wallH : 93 }, parts, lines: merge(lines), points: [], cfg: c, modules: mods, layoutOk: lay.ok, why: lay.why,
       facts: { family: 'ikea-metod', L: c.L, len, modules: mods.filter((m) => m.t !== 'filler').map((m) => ({ t: m.t, w: m.w, d: m.d, allowed: m.t === 'sink' || m.t === 'hob' ? F.params.applianceWidths.values : m.t === 'tall' ? [60] : F.params.baseWidths.values, appliance: ['sink', 'hob', 'dw'].includes(m.t) })), wallGap: c.wallH ? c.wallZ - worktopZ : 99, ceil: c.ceil, top: c.wallH ? c.wallZ + c.wallH : 93, layoutOk: lay.ok } };
   }
@@ -334,7 +334,7 @@
       if (it && it.cat && !N.ITEMS[it.cat]) N.ITEMS[it.cat] = Object.assign({ name: F[id].name + ' (konfigūruojama)', price: 'VIR-02', family: id, hidden: true, noSizes: true, wall: true, colors: [['#f2f2ef', 'Balta'], ['#3b3f45', 'Grafito'], ['#c9a27a', 'Ąžuolas']] }, { grp: it.grp, w: it.w, d: it.d, h: it.h, model: it.model, sym: it.sym });
     });
     if (F['ikea-metod']) N.ITEMS['pf-metod'] = { name: 'IKEA METOD virtuvė (konfigūruojama)', grp: 'Virtuvė', w: 300, d: 62, h: 225, model: 'kitchen', sym: 'kitchen', price: 'PF-METOD-B60x60', family: 'ikea-metod', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-metod'].params.frontColors).map(([k, v]) => [v, k]) };
-    if (F['ikea-pax']) N.ITEMS['pf-pax-l'] = { name: 'IKEA PAX kampinė spinta (konfigūruojama)', grp: 'Miegamasis', w: 240, d: 200, h: 236, model: 'wardrobeL', sym: 'deskL', price: 'PF-PAX-K100x58x236', family: 'ikea-pax', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-pax'].params.doorColors).map(([k, v]) => [v, k]) };
+    if (F['ikea-pax']) N.ITEMS['pf-pax-l'] = { name: 'IKEA PAX kampinė spinta (konfigūruojama)', grp: 'Miegamasis', w: 240, d: 200, h: 236, model: 'paxSystemL', sym: 'deskL', price: 'PF-PAX-K100x58x236', family: 'ikea-pax', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-pax'].params.doorColors).map(([k, v]) => [v, k]) };
     if (F['ikea-pax']) N.ITEMS['pf-pax'] = { name: 'IKEA PAX spinta (konfigūruojama)', grp: 'Miegamasis', w: 200, d: 60, h: 236, model: 'paxSystem', sym: 'wardrobe', price: 'PF-PAX-K100x58x236', family: 'ikea-pax', hidden: true, noSizes: true, wall: true, colors: Object.entries(F['ikea-pax'].params.doorColors).map(([k, v]) => [v, k]) };
   }
   /** Variantas → plano daiktas (matmenys iš resolve). */

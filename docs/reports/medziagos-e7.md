@@ -78,3 +78,18 @@
 - **Ženkliukas.** „parduotuvė“ – bendras `N.UI.badge('shop')` (.bdg-shop); savas spalvos taisyklės pašalintos, liko tik išdėstymas.
 
 ![Dažų spalvos ir „Taikyti visiems“](medziagos-e7-dazai.png)
+
+## Akcentinė siena (5 dalis)
+- **Pasirinkimas.** Spustelėjus sieną plane, sienos skydelyje kiekvienam besiribojančiam kambariui yra „Akcentinė siena – „<kambarys>““:
+  - 60 spalvų paletė (atspalvis, kaina nesikeičia);
+  - sienų dangų tinklelis (dydis, €/m², licencija);
+  - „Kaip kitos sienos“.
+- Kambario skydelyje po sienų parinkikliu – „Viena siena“ mygtukai (Siena n · ilgis · dabartinė danga), kurie pažymi tą sieną plane. 3D – esamas dažymo įrankis (spustelėjus sieną, `parts3d/f-edit.js`), tas pats `r.sideMat`.
+- **Duomenys.** Esamas modelis `r.sideMat = {kraštinės indeksas: N.MAT id}` (`styles.js`): 3D jį jau rodo (`b-build.js`), kiekiai – `core/takeoff.js`.
+  - Sąmatoje: tos sienos m² su jos medžiaga (eilutė „… (viena siena)“), likusios – kambario medžiaga.
+  - Kiekvienas pasirinkimas – vienas `N.App.commit()` (vienas Ctrl+Z).
+- **Testas** (seimos-100, „Virtuvė su svetaine“, ilgiausia siena 9,6 m → klinkeris SAP-07):
+  - eilutė „viena siena“ 21,4 m², o kambario sienų dangos eilutė sumažėja tiek pat;
+  - sąmata +908 €: 877 € tiesioginių + sąmatos priedai;
+  - 3D – klinkerio tekstūra; spalva tai pačiai sienai – kaina nepasikeitė; du atšaukimai grąžina pradinę būseną.
+- Šablonų kiekiai nepasikeitė, golden 29/29.
