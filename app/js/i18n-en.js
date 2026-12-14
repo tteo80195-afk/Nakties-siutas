@@ -3725,6 +3725,14 @@
   "tekstūra {w}×{h} m": "texture {w}×{h} m",
   "savas raštas": "own pattern",
   "Licencija: {l}": "Licence: {l}",
+  // V2-E5 konstrukcijų schema, tempimas (agentas S1)
+  "Čia sijos neatremsite į laikančias sienas – grąžinta.": "The beam cannot rest on load-bearing walls here – moved back.",
+  "Laikančios sienos – užpildytos; pertvaros (perdangos nelaiko) – punktyru; sijos – dviguba punktyrinė linija, kolonos – juodi kvadratai.": "Load-bearing walls are filled; partitions (not carrying the slab) dashed; beams – double dashed line, columns – black squares.",
+  "Perdanga virš aukšto: {n} ({th} mm), tipinis tarpatramis iki {m} m; rodyklė – trumpesnė kryptis tarp atramų (plokščių kryptis), raudona – virš ribos.": "Slab above the floor: {n} ({th} mm), typical span up to {m} m; arrow – shorter direction between supports (plank direction), red – over the limit.",
+  "Virš šio aukšto perdangos nėra (pastogė – stogo konstrukcija).": "There is no slab above this floor (attic – roof structure).",
+  "Schema – iš modelio, ne konstrukcijų skaičiavimas; ribos – prielaida, tikslina konstruktorius.": "The scheme comes from the model, not a structural calculation; limits are an assumption to be refined by a structural engineer.",
+  "Matmenys metrais; laikančios sienos, perdangų kryptis ir atramos": "Dimensions in metres; load-bearing walls, slab direction and supports",
+  "Konstrukcijų schema – {lv}": "Structural scheme – {lv}",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

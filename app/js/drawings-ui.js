@@ -180,6 +180,7 @@
         if (lv.some((li) => li >= 0)) h += card('roof', 'Stogo planas', 'Nuolydžiai, kraigas, slėniai, stoglangiai');
         lv.forEach((li) => { h += card(li, N.levelName(li), 'Sienų sluoksniai, angos, matmenys'); });
         h += card('found', 'Pamatų planas', (N.FOUNDATIONS || {})[p.exterior.foundation] || 'Pamatai su ašimis');
+        if (D.kinds.struct) D.kinds.struct.list(p).forEach((li) => { h += card('struct:' + li, D.kinds.struct.title(p, li), 'Laikančios sienos, perdangos kryptis, sijos, kolonos'); }); // V2-E5
         if (N.OpenSched && N.OpenSched.marks(p).types.length) { const M = N.OpenSched.marks(p); h += card('wsched', 'Langų ir durų žiniaraštis', `L ${M.win} vnt., D ${M.door} vnt. · žymenys plane`); } // P2D-08
         h += '</div>';
       }
@@ -213,6 +214,7 @@
         const st = this.state(p); return ['sect', Object.assign({ name: this.sec }, st[this.sec])];
       }
       if (this.lvl === 'roof' || this.lvl === 'found' || this.lvl === 'wsched') return [this.lvl, 0];
+      if (/^struct:/.test(String(this.lvl))) return ['struct', +String(this.lvl).slice(7)]; // V2-E5: konstrukcijų schema
       return ['plan', this.lvl];
     },
 
@@ -286,7 +288,7 @@
       if ('close' in d) return this.close();
       if (d.tab) { this.tab = d.tab; this.zoom = 1; return this.render(); }
       if (d.side) { this.side = d.side; this.zoom = 1; return this.render(); }
-      if (d.lvl != null && d.lvl !== '') { this.lvl = d.lvl === 'roof' || d.lvl === 'found' || d.lvl === 'wsched' ? d.lvl : +d.lvl; this.zoom = 1; return this.render(); }
+      if (d.lvl != null && d.lvl !== '') { this.lvl = d.lvl === 'roof' || d.lvl === 'found' || d.lvl === 'wsched' || /^struct:/.test(d.lvl) ? d.lvl : +d.lvl; this.zoom = 1; return this.render(); }
       if (d.sec) { this.sec = d.sec; return this.render(); }
       if (d.usec) { this.sec = d.usec; this.zoom = 1; return this.render(); }
       if (d.room) { this.room = d.room; this.zoom = 1; return this.render(); }

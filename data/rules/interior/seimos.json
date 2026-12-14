@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "updated": "2026-12-14",
+  "note": "Modulis A, GRK-25/26: gamintojų produktų šeimų (IKEA METOD, IKEA PAX) taisyklės iš lapo „Produktų šeimos“ (stulpelis „Taisyklė variantų varikliui“). Faktus pateikia N.Core.resolve(šeima, cfg).facts (app/js/core/families.js).",
+  "rules": [
+    {
+      "id": "R-METOD-WIDTH",
+      "level": "block",
+      "scope": "family",
+      "title": "METOD modulių pločiai tik iš sąrašo",
+      "text": "Plotis tik iš sąrašo (grindinės 20 / 30 / 40 / 60 / 80, technikai 60 / 80)",
+      "params": {},
+      "when": { "==": [{ "var": "family" }, "ikea-metod"] },
+      "each": { "var": "modules" },
+      "assert": { "in": [{ "var": "w" }, { "var": "allowed" }] },
+      "msg": "Modulio plotis {w} cm – METOD tokio nėra.",
+      "fix": { "action": "fam.snapWidths", "label": "Perskirstyti standartiniais pločiais" },
+      "assumption": false,
+      "source": "Lapas „Produktų šeimos“ PS-01.2, PS-01.3"
+    },
+    {
+      "id": "R-METOD-SHALLOW",
+      "level": "block",
+      "scope": "family",
+      "title": "Technika – tik 60 cm gylio korpusuose",
+      "text": "Gylis 37 – seklioms vietoms, be įmontuojamos technikos; plautuvė ir kaitlentė – tik į technikos korpusus",
+      "params": { "depth": 60 },
+      "when": { "==": [{ "var": "family" }, "ikea-metod"] },
+      "each": { "var": "modules" },
+      "assert": { "or": [{ "!": { "var": "appliance" } }, { "==": [{ "var": "d" }, { "var": "params.depth" }] }] },
+      "msg": "Technikos modulis ({t}) {d} cm gylio – reikia 60 cm.",
+      "fix": { "action": "fam.depth60", "label": "Pakeisti į 60 cm gylį" },
+      "assumption": false,
+      "source": "Lapas „Produktų šeimos“ PS-01.2, PS-01.3"
+    },
+    {
+      "id": "R-METOD-WALLGAP",
+      "level": "block",
+      "scope": "family",
+      "title": "Tarpas tarp stalviršio ir sieninių spintelių",
+      "text": "Tarp stalviršio ir sieninių spintelių ≥ 50 cm",
+      "params": { "min": 50 },
+      "when": { "==": [{ "var": "family" }, "ikea-metod"] },
+      "assert": { ">=": [{ "var": "wallGap" }, { "var": "params.min" }] },
+      "msg": "Tarpas tarp stalviršio ir sieninių spintelių {wallGap} cm (reikia ≥ 50 cm).",
+      "fix": { "action": "fam.wallGap", "label": "Pakelti sienines spinteles" },
+      "assumption": false,
+      "source": "Lapas „Produktų šeimos“ PS-01.1, PS-01.4"
+    },
+    {
+      "id": "R-PAX-SLIDING",
+      "level": "block",
+      "scope": "family",
+      "title": "Stumdomos durys – lubos ≥ 240 cm",
+      "text": "Durims su stumdomomis durimis lubų aukštis ≥ 240 cm",
+      "params": {},
+      "when": { "and": [{ "==": [{ "var": "family" }, "ikea-pax"] }, { "==": [{ "var": "door" }, "sliding"] }] },
+      "assert": { ">=": [{ "var": "ceil" }, { "var": "slidingMin" }] },
+      "msg": "Stumdomoms durims reikia ≥ {slidingMin} cm lubų, patalpoje {ceil} cm.",
+      "fix": { "action": "fam.hinged", "label": "Varstomos durys" },
+      "assumption": false,
+      "source": "Lapas „Produktų šeimos“ PS-04.1"
+    },
+    {
+      "id": "R-PAX-75",
+      "level": "block",
+      "scope": "family",
+      "title": "75 cm karkasas – tik stumdomoms durims arba atviras",
+      "text": "75 cm karkasas – stumdomoms durims arba atviras (varstomos durys 50 cm pločio)",
+      "params": {},
+      "when": { "and": [{ "==": [{ "var": "family" }, "ikea-pax"] }, { "not": { "in": [{ "var": "door" }, ["sliding", "open"]] } }] },
+      "assert": { "none": [{ "var": "frames" }, { "==": [{ "var": "w" }, 75] }] },
+      "msg": "Varstomoms durims netinka 75 cm karkasas.",
+      "fix": { "action": "fam.no75", "label": "Perskirstyti karkasus (50 / 100)" },
+      "assumption": false,
+      "source": "Lapas „Produktų šeimos“ PS-04.1, PS-04.2"
+    },
+    {
+      "id": "R-PAX-HEIGHT",
+      "level": "block",
+      "scope": "family",
+      "title": "Karkaso aukštis telpa po lubomis",
+      "text": "Karkaso aukštis + 2 cm ≤ lubų aukštis (prielaida)",
+      "params": { "margin": 2 },
+      "when": { "==": [{ "var": "family" }, "ikea-pax"] },
+      "assert": { "<=": [{ "+": [{ "var": "height" }, { "var": "params.margin" }] }, { "var": "ceil" }] },
+      "msg": "{height} cm karkasas netelpa po {ceil} cm lubomis.",
+      "fix": { "action": "fam.lowFrame", "label": "Žemesnis karkasas (201 cm)" },
+      "assumption": true,
+      "source": "Lapas „Produktų šeimos“ PS-04.1 (aukščiai 201 / 236); 2 cm atsargos – prielaida, tikslinama"
+    }
+  ]
+}

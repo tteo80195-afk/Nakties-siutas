@@ -12,6 +12,9 @@
   const F = N.ITEMS, M = N.MAT, P = N.PRICES;
   const C = D.cols;
   const rows = D.rows.map((a) => { const o = {}; C.forEach((k, i) => (o[k] = a[i])); return o; });
+  // S5: papildymas iš lapų „Produktų šeimos“ ir „Apdaila“ (data/catalog/kat-papildymas.json → kat-data-extra.js): tikros prekės su kaina ir šaltiniu
+  const X = window.KAT_DATA_EXTRA;
+  if (X && Array.isArray(X.rows)) X.rows.forEach((a) => { const o = {}; X.cols.forEach((k, i) => (o[k] = a[i])); if (!rows.some((r) => r.id === o.id)) rows.push(o); });
   const byId = {};
   rows.forEach((r) => (byId[r.id] = r));
   const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);

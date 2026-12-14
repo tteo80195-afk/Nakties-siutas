@@ -260,7 +260,8 @@
     for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [t0, v0] = pts[i - 1], [t1, v1] = pts[i]; return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0 || 1); }
     const last = pts[pts.length - 1], prev = pts[pts.length - 2] || last;
     const mt = parseMature(r.mature), M = mt ? Math.max(last[1], (key === 'h' ? mt.h : mt.w) * 100) : last[1];
-    const slope = (last[1] - prev[1]) / Math.max(1, last[0] - prev[0]);
+    let slope = (last[1] - prev[1]) / Math.max(1, last[0] - prev[0]);
+    if (!(slope > 0)) slope = (last[1] - pts[0][1]) / Math.max(1, last[0] - pts[0][0]) / 4; // paskutinis ruožas plokščias – lėtas artėjimas (ketvirtis vidutinio greičio)
     if (!(M > last[1]) || !(slope > 0)) return last[1];
     return M - (M - last[1]) * Math.exp((-slope / (M - last[1])) * (t - last[0]));
   }

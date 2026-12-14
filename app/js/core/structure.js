@@ -290,6 +290,17 @@
     }
     return true;
   }
+  /** V2-E5: padiniai pamatai – po kiekviena apatine kolona (žemiau jos toje vietoje nėra kitos kolonos):
+   *  [{ col, x, y, level, size (cm), z0, z1 (cm, pado apačia ir viršus) }]. Matmenys – column.rows padCm / padDepthCm. */
+  function pads(p) {
+    const C = allCols(p);
+    return C.filter((c) => !C.some((d) => d !== c && d.level < c.level && Math.hypot(d.x - c.x, d.y - c.y) < 3)).map((c) => {
+      const R = colRow(c), size = R.padCm || 80, h = R.padDepthCm || 60;
+      const zf = c.level < 0 ? N.levelZ(p, c.level) - 25 : -30; // grindų plokštės apačia (rūsyje – rūsio plokštė)
+      const z0 = c.level < 0 ? zf - h : -150; // įšalo gylis kaip juostiniams pamatams (pjūvio prielaida)
+      return { col: c, x: c.x, y: c.y, level: c.level, size, z0, z1: z0 + h };
+    });
+  }
   const pickSec = (mat, span) => BEAMS().filter((x) => x.mat === mat).sort((x, y) => x.maxSpanCm - y.maxSpanCm).find((x) => x.maxSpanCm >= span);
   /** Kiek sijų reikia, kad laukas būtų ≤ ribos, ir jų padėtys tarpatramio atkarpoje. */
   function beamPositions(r, lim, bw) {
@@ -620,5 +631,5 @@
     }
   }
 
-  N.Core.Structure = { refitBeam, beamLine, beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
+  N.Core.Structure = { pads, refitBeam, beamLine, beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
 })();
