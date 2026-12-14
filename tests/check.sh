@@ -58,6 +58,7 @@ echo "--- GRK-27 augalų augimas (node): lapo importas, kreivės, kainos (agenta
 echo "--- GRK-27 augalai naršyklėje: slankiklis, 3D / planas / PP, saulė, įspėjimai, sąmata (agentas S4)"; OUT=$OUT/aug timeout 400 node $R/tests/b-augalai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- Modulis B: sodo objektų braižymas plane, vienas atšaukimas, sezonai v1 medžiams (agentas S4)"; OUT=$OUT/sbr timeout 400 node $R/tests/b-sodo-braizymas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- GRK-26/27 augalų filtrai ir aplinkos pirkinių sąrašas (CSV / Excel / PDF) (agentas S4)"; OUT=$OUT/pirk timeout 400 node $R/tests/b-pirkiniai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- Modulis B: aplinkos objektų redagavimas (pažymėti, tempti, rūšis, danga, augalas, trinti, atšaukimas) (agentas S4)"; OUT=$OUT/sred timeout 400 node $R/tests/b-sodo-redagavimas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- PDF peržiūra programoje + kliento QR (agentas A)"; timeout 600 node $R/tests/pdf-perziura.js 2>&1 | tail -1
 echo "--- laiptų pjūvis, fasadų angų grandinės, mazgas M-6 (agentas A)"; timeout 600 node $R/tests/pjuviai-fasadai-mazgai.js 2>&1 | tail -1
 echo "--- pirmo šablono greitis (agentas F)"; timeout 500 node $R/tests/greitis-sablonas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
