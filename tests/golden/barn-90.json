@@ -1,7 +1,7 @@
 {
- "total": 201638.39,
+ "total": 201427.88,
  "stages": {
-  "extras": 6041.46,
+  "extras": 6035.75,
   "facade": 17386,
   "found": 9538.5,
   "furniture": 10338.3,
@@ -10,7 +10,7 @@
   "mep": 29811.75,
   "openings": 13915.34,
   "prep": 7447.5,
-  "roof": 37048.5,
+  "roof": 36843.7,
   "shell": 21908.8
  },
  "lines": {
@@ -142,7 +142,7 @@
   "roof:STD-21": 17.5,
   "roof:STD-22": 22.9,
   "roof:STD-23": 4,
-  "roof:STK-01": 2.63,
+  "roof:STK-01": 2.31,
   "roof:STK-02": 573,
   "roof:STK-03": 263,
   "roof:STK-04": 220.5,
@@ -170,5 +170,7 @@
   "rg0001w": 26.97
  },
  "cls": "A++",
- "struct": []
+ "struct": [
+  "str-dir"
+ ]
 }

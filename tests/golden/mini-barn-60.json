@@ -163,5 +163,7 @@
   "rg0001i": 18.86
  },
  "cls": "A++",
- "struct": []
+ "struct": [
+  "str-dir"
+ ]
 }

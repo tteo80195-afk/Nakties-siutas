@@ -168,5 +168,9 @@
   "rg0002y": 10.85
  },
  "cls": "A++",
- "struct": []
+ "struct": [
+  "str-dir",
+  "str-dir",
+  "str-dir"
+ ]
 }

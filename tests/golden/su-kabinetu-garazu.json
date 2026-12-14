@@ -197,6 +197,7 @@
  },
  "cls": "A++",
  "struct": [
+  "str-dir",
   "str-offset",
   "str-span",
   "str-span"

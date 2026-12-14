@@ -172,6 +172,7 @@
  },
  "cls": "A++",
  "struct": [
+  "str-rafter",
   "str-span"
  ]
 }
