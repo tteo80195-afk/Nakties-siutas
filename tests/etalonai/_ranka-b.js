@@ -39,6 +39,7 @@ const PR = {
   // papildyta 2026-12-14 (pilnos sąmatos patikrai): aplinka (kainų lapo skyrius „Aplinka“), PVC A++ langai, stoglangiai, laminatas
   'LAN-11': [230, 0], 'LAN-15': [470, 135], 'GRI-03': [13, 7], 'LAI-04': [110, 40], 'STD-23': [25, 20],
   'STK-01': [420, 220], 'STK-02': [0.65, 0.45], 'STK-03': [0.6, 0.35], 'STK-04': [2.4, 0.9], 'PER-01': [60, 15],
+  'SIJ-01': [150, 45], // prices.js „est“ (už 1 m HEB200, kitiems profiliams × kg/m ÷ 61,3) – TK-605 sija virš didelės angos
   'TVR-01': [14.5, 6], 'TVR-04': [900, 300], 'TVR-05': [150, 250], 'TVR-06': [340, 150], 'AUG-05': [1.5, 2], 'BAS-01': [15000, 5000],
 };
 const HANDLE = { lever: 0, minimal: 40 }; // N.HANDLES (catalog.js) – rankenos priedas prie durų kainos

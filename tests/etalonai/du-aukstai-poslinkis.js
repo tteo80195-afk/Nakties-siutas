@@ -42,7 +42,12 @@ const extOpen = (lv) => Object.keys(O).filter((k) => O[k][2] === lv).reduce((s, 
 const wins = Object.keys(O).filter((k) => k[0] === 'w');
 const winHst = a('w3'), winPvc = wins.reduce((s, k) => s + a(k), 0) - winHst;
 const lintExt = Object.keys(O).reduce((s, k) => s + O[k][0] + 0.5, 0); // 23,2 m
-const lintels = lintExt + 0.9 + 0.5; // + durys laikančioje sienoje (T47)
+// TK-605 (2026-12-14): anga > 2,4 m laikančioje sienoje – plieninė sija SIJ-01 (ilgis anga + 0,5 m), ne SIE-07. 3,0 m HST (x 150…450, y = 7 m):
+// virš jos – plokščias stogas, g/b plokštė klojama x kryptimi (0 … laikanti x = 6 m: 5,68 m < 6,60 m) – į šią sieną nesiremia; 2 a. siena prasideda
+// x = 4 m (angos vidurys x = 3 m – po ja sienos nėra). Apkrova – mūras virš angos (2,80 − 2,30) × 4,8 kN/m² = 2,4 kN/m (+ savasis 0,2):
+// L = 3,25 m, M_Ed = 1,35 × 2,6 × 3,25² / 8 = 4,6 kNm, Ireq(L/250) ≈ 138 cm⁴ → HEB100 (20,4 kg/m) – daugiklis 20,4 / 61,3 (prielaida – tikslina konstruktorius)
+const lintSij = O.w3[0] + 0.5, sijMult = 20.4 / 61.3;
+const lintels = lintExt + 0.9 + 0.5 - lintSij; // + durys laikančioje sienoje (T47); − HST (TK-605)
 const sills = wins.filter((k) => k !== 'w3').reduce((s, k) => s + O[k][0], 0); // HST be palangės
 const d80 = 0.8 * 2.1;
 
@@ -103,7 +108,7 @@ const found = cost([['PAM-01', pam], ['PAM-01', P0, deepMult]]);
 /* V2-E5 perdangos (realūs elementai, plotas iki ašių): lubų perdanga po šaltu stogu virš 2 a. – 56 m²; 1 a. dalies, virš kurios nėra 2 a.,
    g/b plokštė po plokščiu stogu – x 0…400 → 4 × 7 = 28 m² (2 a. pasislinkęs: 1 a. plotas − 2 a. plotas = 70 − 56 = 14 netinka, nes 14 m² 2 a. – konsolė) */
 const topSlab = A1, partSlab = free0;
-const shell = cost([['SIE-01', ext0 + ext1], ['SIE-05', part0 + part1], ['SIE-06', bear], ['SIE-07', lintels], ['PER-01', slab], ['PER-01', topSlab], ['PER-01', partSlab]]);
+const shell = cost([['SIE-01', ext0 + ext1], ['SIE-05', part0 + part1], ['SIE-06', bear], ['SIE-07', lintels], ['SIJ-01', lintSij, sijMult], ['PER-01', slab], ['PER-01', topSlab], ['PER-01', partSlab]]);
 const roofSt = cost([['STO-01', roofArea, 0.75], ['SIL-04', roofArea, (INS.roof - 30) / 5], ['STD-01', roofArea], ['STD-09', eave], ['STD-21', ridge], ['STD-22', rake], ['STO-04', flat], ['STD-06', flat]]);
 // gegnės 50×175 kas 80 cm (programos parinktas skerspjūvis), lotos, kontrlotos, plėvelė; lietvamzdžiai – 2 karnizai po 9,4 m → ⌈9,4/10⌉ = 1 kiekvienam
 const STK = stkGable(Lr, Wr, 35, [0.05, 0.175]);
@@ -183,7 +188,9 @@ module.exports = {
     { k: 'SIE-01', label: 'Išorinės sienos (SIE-01), abu aukštai', v: ext0 + ext1, unit: 'm²', abs: 0.1, get: "L['SIE-01']", f: '34 × 3,10 − 17,55 + 30 × 3,05 − 10,71 + frontonai 2 × ½ × 7,4 × 3,7 × tg 35° (TK-251: frontonai – mūras; ankstesnis rankinis be jų)' },
     { k: 'SIE-06', label: 'Laikanti vidinė siena (SIE-06)', v: bear, unit: 'm²', get: "L['SIE-06']", f: '6,60 × 2,80 − 1,89' },
     { k: 'SIE-05', label: 'Pertvaros (SIE-05), abu aukštai', v: part0 + part1, unit: 'm²', get: "L['SIE-05']", f: '3,675 × 2,8 − 1,68 + 20,18 × 2,8 − 4 × 1,68' },
-    { k: 'SIE-07', label: 'Sąramos (SIE-07)', v: lintels, unit: 'm', abs: q, get: "L['SIE-07']", f: 'Σ (plotis + 0,5) per 12 išorinių angų + laikančios sienos durys 0,9 + 0,5 (T47 ištaisyta)' },
+    { k: 'SIE-07', label: 'Sąramos (SIE-07)', v: lintels, unit: 'm', abs: q, get: "L['SIE-07']", f: 'Σ (plotis + 0,5) per 11 išorinių angų ≤ 2,4 m + laikančios sienos durys 0,9 + 0,5 (T47 ištaisyta); 3,0 m HST – SIJ-01 (TK-605, 2026-12-14: rankinis 24,6 → 21,1 m pagal priimtą taisyklę, ne klaida)' },
+    { k: 'SIJ-ang', label: 'Plieninė sija virš 3,0 m HST (SIJ-01, TK-605)', v: lintSij, unit: 'm', abs: 0.01, get: "E.lines.filter((l) => l.id === 'SIJ-01' && /virš angos/.test(l.name || '')).reduce((s, l) => s + l.qty, 0)", f: '3,00 + 2 × 0,25 m atramos = 3,5 m; HEB100 (M_Ed 4,6 kNm – tik mūras virš angos)' },
+    { k: 'SIJ-ang-k', label: 'SIJ-01 virš HST: daugiklis (profilio masė ÷ 61,3)', v: sijMult, unit: '', abs: 0.001, get: "(E.lines.find((l) => l.id === 'SIJ-01' && /virš angos/.test(l.name || '')) || {}).mult", f: 'HEB100 20,4 kg/m ÷ 61,3' },
     { k: 'PER-01', label: 'G/b perdanga po 2 a. (PER-01)', v: slab, unit: 'm²', abs: q, get: "E.lines.filter((l) => l.id === 'PER-01' && l.sub === 'slab:1').reduce((s, l) => s + l.qty, 0)", f: '56 − laiptų anga 3,6 (tik tarpaukštinė perdanga; plokščio stogo plokštė – atskira eilutė)' },
     { k: 'PAM-01', label: 'Juostiniai pamatai (PAM-01, pagrindinė eilutė)', v: pam, unit: 'm', abs: q, get: "E.lines.filter((l) => l.id === 'PAM-01' && l.mult === 1).reduce((s, l) => s + l.qty, 0)", f: '34 + laikanti siena 6,60' },
     { k: 'PAR-04', label: 'Augalinio grunto nukasimas (PAR-04)', v: Math.round(A0 * 1.6), unit: 'm²', get: "L['PAR-04']", f: 'round(70 × 1,6)' },
@@ -209,7 +216,7 @@ module.exports = {
     { k: 'SIL-05', label: 'Grindų šiltinimas (SIL-05)', v: naud0, unit: 'm²', abs: q, get: "L['SIL-05']", f: '1 a. grindų plotas' },
     { k: 'st-prep', label: 'Etapas: paruošiamieji, €', v: prep, unit: '€', get: stage('prep'), f: 'PAR-01…05' },
     { k: 'st-found', label: 'Etapas: pamatai, €', v: found, unit: '€', get: stage('found'), f: 'PAM-01 (40,6 m) + gilinimas 34 m × 20/130' },
-    { k: 'st-shell', label: 'Etapas: sienos ir perdangos, €', v: shell, unit: '€', get: stage('shell'), f: 'SIE-01 + SIE-05 + SIE-06 + SIE-07 + PER-01 (52,4 + lubos po šaltu stogu 56 + plokščio stogo plokštė 28 m²) × 75 € (V2-E5 perdangos įtrauktos 2026-12-14; likęs skirtumas – plokštė 28 vs 14 m², TK-702) – TK-702 ištaisyta (TK-310) (buvo žinomas radinys; dabar programa = rankinis)' },
+    { k: 'st-shell', label: 'Etapas: sienos ir perdangos, €', v: shell, unit: '€', get: stage('shell'), f: 'SIE-01 + SIE-05 + SIE-06 + SIE-07 + SIJ-01 virš HST (TK-605) + PER-01 (52,4 + lubos po šaltu stogu 56 + plokščio stogo plokštė 28 m²) × 75 € (V2-E5 perdangos įtrauktos 2026-12-14; likęs skirtumas – plokštė 28 vs 14 m², TK-702) – TK-702 ištaisyta (TK-310) (buvo žinomas radinys; dabar programa = rankinis)' },
     { k: 'slab-part', label: 'G/b plokštė virš 1 a. dalies be 2 a. (po plokščiu stogu)', v: partSlab, unit: 'm²', get: `${sd('part')}.reduce((s, d) => s + d.area, 0)`, f: '1 a. dalis x 0…400 (ašimis) 4 × 7 = 28 m²; programa ima 1 a. plotas − 2 a. plotas = 70 − 56 = 14, bet 14 m² 2 a. ploto yra konsolė už 1 a. ribų (app/js/core/structure.js:653–662) – TK-702 ištaisyta (TK-310) (buvo žinomas radinys; dabar programa = rankinis)' },
     { k: 'slab-mid-c', label: 'Tarpaukštinės perdangos betonas (D.slabs)', v: slab * tS * 0.55, unit: 'm³', get: `${sd('mid')}.reduce((s, d) => s + d.concrete, 0)`, f: '52,4 × 0,22 × 0,55 (kanalinės plokštės)' },
     { k: 'slab-mid-r', label: 'Tarpaukštinės perdangos armatūra (D.slabs)', v: slab * 2.5, unit: 'kg', get: `${sd('mid')}.reduce((s, d) => s + d.rebarKg, 0)`, f: '52,4 × 2,5 kg/m²' },

@@ -25,9 +25,9 @@ const nf = (v, d = 2) => (v == null || !isFinite(v) ? String(v) : (Math.round(v 
 const RADINIAI = [
   ['TK-601', 'A', 'ištaisyta', 'Dviaukštis su „sija su kolonomis“ abiem perdangoms: 1 a. tame pačiame taške – dvi kolonos (KOL-01 1 a. 4 → 2 vnt., k5). Esanti kolona dabar tęsiasi (core/structure.js colAt).'],
   ['TK-602', 'A', 'ištaisyta', 'Sijų lentelė numato krovinio plotį ≤ 5 m, programa jo netikrino: k2 b) 2 sijos per 9,6 m, krovinio plotis 5,53 m – HEB400 (Ireq L/250 62 673 > 57 680 cm⁴, 109 %) → HEB450. Reikalingas tarpatramis × √(b / 5); krovinio plotis įrašomas sijai (trib), naudojamas ir „Sijos profilis per silpnas“ radinyje.'],
-  ['TK-603', 'A', 'aprašyta', 'Kolonos skerspjūvis visada □100×100×5, apkrova netikrinama: k5 1 a. kolona laiko 2 sijas (1 a. ir 2 a. per kolonas) – N_Ed ≈ 463 kN > N_b,Rd 335 kN (S235) / 418 kN (S355). Reikia kolonų eilutės pagal apkrovą (pvz., □120×120×6,3 – ~554 kN (S235)) ir apkrovos sumavimo per aukštus – konstruktoriui.'],
-  ['TK-604', 'A/B', 'aprašyta', 'Perduodančioji sija po viršutinio aukšto laikančia siena parenkama kaip perdangos sija × 1,15: k4 HEB360 – S235: M 106 % (rankinis HEB400), S355 (kaip medžiagų žiniaraštyje) – tinka (M 70 %, įlinkis 93 %). Sienos ir jos nešamos perdangos apkrova į parinkimą neįeina – konstruktoriui.'],
-  ['TK-605', 'B', 'aprašyta', 'Didelės angos (> 2,4 m) laikančiose sienose – ta pati SIE-07 g/b sąrama €/m kaip 1 m angai, be radinio ir be sijos: k1 2,5 m anga vidinėje laikančioje sienoje – M_Ed ≈ 53 kNm (plieninė ≥ HEB140 / IPE220); 3,0 m HST išorinėje – M_Ed ≈ 23 kNm.'],
+  ['TK-603', 'A', 'ištaisyta', 'Kolona buvo visada □100×100×5, apkrova netikrinta: k5 1 a. kolona laiko 2 sijas – N_Ed ≈ 463 kN > N_b,Rd 418 kN (□100, S355). Dabar N_Ed = Σ sijų atramų reakcijų (krovinio plotis × tarpatramis × (γG·g + γQ·q), tolydžios sijos koeficientas) šiame ir aukštesniuose aukštuose + savasis svoris; kolona parenkama iš lentelės □100 … □200 (EN 10210-2, kreivė a, Lcr = aukštas + perdanga, S355): k5 1 a. → □120×120×6,3 (N_b,Rd 740 kN), 2 a. – □100×100×5. KOL-01 kaina × masės santykis; jei netinka net didžiausia – radinys „Kolonos apkrova viršija lentelę“ (str-col).'],
+  ['TK-604', 'A/B', 'ištaisyta', 'Perduodančioji sija buvo parenkama kaip perdangos sija × 1,15. Dabar apkrova = siena × aukštis (vidinė – storis × 18 kN/m³) + jos nešama viršutinė perdanga ir aukštesni aukštai + žemesnė perdanga, jei pagal trumpesnės krypties prielaidą remiasi į siją; profilis – lengviausias sijų lentelės HEB, kurio Wpl ir Iy (EN 10365) pakanka (S355, L/250). k4: g = 53,05, q = 28 kN/m (= rankiniam) → HEB360 (S355: M 70 %, įlinkis 93 %). Plieno klasė visur S355 – kaip medžiagų žiniaraštyje (lt-konstrukcijos.json steel).'],
+  ['TK-605', 'B', 'ištaisyta', 'Angos > 2,4 m laikančiose sienose buvo SIE-07 kaip 1 m angai. Dabar – radinys „Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)“ (str-bigopen) su apkrova, M_Ed, Wreq, Ireq ir siūlomu HEB (arba IPE), o sąmatoje – SIJ-01 (anga + 0,5 m, daugiklis pagal masę) vietoj SIE-07 tai angai. k1: 2,5 m durys vidinėje laikančioje – M_Ed 53,6 kNm → HEB140 (rankinis 52,6 kNm, ≥ HEB140); 3,0 m HST išorinėje po karnizu – 25,9 kNm → HEB120 (rankinis 22,6 kNm, ≥ HEB120).'],
   ['TK-606', 'B', 'aprašyta', 'Sijų lentelės maxSpanCm neatitinka nurodytų prielaidų (S355, L/300, 7 kN/m², 5 m): esant 5 m krovinio pločiui ir rankinėms prielaidoms (7,5 kN/m² + savasis svoris, L = laisvas + 0,2 m, L/250) įlinkis 104–110 %, pagal pačios lentelės L/300 – ~105 %. Lentelę kalibruoti (≈ −5 %) arba tikrinti pagal Iy ir Wpl – konstruktoriui.'],
   ['TK-607', 'B', 'aprašyta', 'Plokščio stogo plokštė: tarpatramio riba imama iš kanalinių plokščių eilutės (7,2 m), o sąmatoje ji – monolitinė g/b (betonas 100 %, armatūra 90 kg/m³). Monolitinei 220 mm vienkryptei laisvai atremtai plokštei l/d ≈ 22 → ~4,3 m (LST EN 1992-1-1 7.4.2). Suderinti tipą.'],
   ['TK-608', 'B', 'aprašyta', 'PER-02 eilutė 200 mm → 4,0 m: C24 50×200 kas 40 cm (details.js) wfin = 116 % L/300 (q 2,0) – 134 % (q 2,5); stiprumas – 68–79 %. Tikslinti eilutę (~3,6–3,8 m) arba sijos plotį 75 mm.'],
@@ -37,7 +37,7 @@ const RADINIAI = [
 ];
 const LIEKA = [
   'Apkrovų, plieno klasės (S235 ar S355), įlinkio ribos ir perdangos klojimo krypties prielaidas patvirtina konstruktorius; programa jų nenurodo modelyje.',
-  'Kolonų skerspjūvis pagal apkrovą ir jų pamatai (TK-603); perduodančiųjų sijų skaičiavimas (TK-604); sąramos didelėms angoms (TK-605).',
+  'Kolonų, perduodančiųjų sijų ir sąramų didelėms angoms parinkimas – programos įvertis (TK-603…605): apkrovų kelią, plieno klasę S355, padinius pamatus po sunkesnėmis kolonomis (0,8 × 0,8 m – nepriklausomai nuo apkrovos), mūro atramas po sijomis ir šoninį klupumą tikrina konstruktorius.',
   'Sijų lentelės kalibravimas arba skaičiavimas pagal Iy ir Wpl (TK-606); plokščio stogo plokštės tipas (TK-607); PER-02 eilutės (TK-608).',
   'Šoninis klupumas, šlytis, vietinis gniuždymas atramose, mūro atramų laikomoji galia po sijomis – netikrinta.',
 ];
@@ -56,7 +56,7 @@ function progOf(B) {
   (B.asm || []).forEach((ln) => onL(ln, ln.level).forEach((w) => CS.keysOf(w).forEach((k) => N.Core.walls.setProps(p, k, { asm: ln.asm }))));
   (B.flag || []).forEach((ln) => onL(ln, ln.level).forEach((w) => CS.setBearing(p, CS.keysOf(w), true)));
   p._rev = (p._rev || 0) + 1;
-  const S = (s) => ({ id: s.id, kind: s.kind, level: s.level, a: s.a, b: s.b, x: s.x, y: s.y, product: s.product, clear: s.clear, slab: s.slab, beam: s.beam, under: s.under, trib: s.trib });
+  const S = (s) => ({ id: s.id, kind: s.kind, level: s.level, a: s.a, b: s.b, x: s.x, y: s.y, product: s.product, clear: s.clear, slab: s.slab, beam: s.beam, under: s.under, trib: s.trib, wl: s.wl });
   const applied = [], CSd = (q) => CS.slabsD(q).map((d) => ({ kind: d.kind, li: d.li, code: d.code, maxSpan: d.maxSpan, limit: d.limit, bays: d.bays, ok: d.ok }));
   const before = B.applyCol ? { slabs: CSd(p), F: N.Struct.check(p).map((f) => ({ code: f.code, level: f.level, kind: f.bay ? f.bay.kind : null })) } : null;
   if (B.applyCol) for (let k = 0; k < 4; k++) {
@@ -74,14 +74,18 @@ function progOf(B) {
   const E = N.estimate(p);
   const line = (re, name) => E.lines.filter((l) => re.test(l.id) && (!name || name.test(l.name || ''))).map((l) => ({ id: l.id, qty: l.qty, mult: l.mult, level: l.level, name: l.name }));
   const slabs = CS.slabsD(p).map((d) => ({ kind: d.kind, li: d.li, code: d.code, maxSpan: d.maxSpan, limit: d.limit, bays: d.bays, ok: d.ok, area: d.area }));
-  const props = F.filter((f) => f.code === 'str-span').map((f) => ({ val: f.val, li: f.level, kind: f.bay.kind, props: CS.proposals(p, f).map((x) => ({ k: x.k, label: x.label, sup: (x.ops.supports || []).map(S) })) }));
+  // TK-603: pasiūlymo kolonų profilis ir apkrova – kopijoje su pasiūlymo atramomis
+  const withCols = (q, sup) => { const c = Object.assign({}, q, { supports: (q.supports || []).concat(sup), _rev: (q._rev || 0) + 1000 }), L = CS.colLoads(c); return sup.map((s) => Object.assign(S(s), s.kind === 'column' && L.get(s.id) ? { row: L.get(s.id).row.id, N: L.get(s.id).N } : {})); };
+  const props = F.filter((f) => f.code === 'str-span').map((f) => ({ val: f.val, li: f.level, kind: f.bay.kind, props: CS.proposals(p, f).map((x) => ({ k: x.k, label: x.label, sup: withCols(p, x.ops.supports || []) })) }));
   const off = F.filter((f) => f.code === 'str-offset').map((f) => { const o = CS.offsetFix(p, f); return { val: f.val, fix: o && { k: o.k, sup: (o.ops.supports || []).map(S) } }; });
   // didelės angos laikančiose sienose: ar programa jas kuo nors išskiria (radinys, kita eilutė ar sija)
   const big = [];
-  B.levels.forEach((li) => N.levelGeom(p, li).openings.forEach((x) => { if (x.wall && N.isBearingWall(x.wall) && x.o.w > 240) big.push({ id: x.o.id, w: x.o.w, ext: !!x.wall.ext, flagged: F.filter((f) => (f.els || []).some((e) => e.k === 'opening' && e.id === x.o.id)).map((f) => f.code) }); }));
+  const BO = CS.bigOpenings ? CS.bigOpenings(p) : [];
+  B.levels.forEach((li) => N.levelGeom(p, li).openings.forEach((x) => { if (x.wall && N.isBearingWall(x.wall) && x.o.w > 240) { const q = BO.find((y) => y.o.id === x.o.id); big.push({ id: x.o.id, w: x.o.w, ext: !!x.wall.ext, flagged: F.filter((f) => (f.els || []).some((e) => e.k === 'opening' && e.id === x.o.id)).map((f) => f.code), sec: q && q.heb ? q.heb.id : null, alt: q && q.ipe ? q.ipe.id : null, M: q ? q.need.M : null }); } }));
+  const CL = CS.colLoads ? CS.colLoads(p) : new Map(), cols = (p.supports || []).filter((s) => s.kind === 'column').map((s) => Object.assign(S(s), CL.get(s.id) ? { row: CL.get(s.id).row.id, N: CL.get(s.id).N } : {}));
   const rows = (N.STRUCT_RULES.beam.rows || []).filter((r) => r.mat === 'steel').map((r) => ({ id: r.id, kgm: r.kgm, hMm: r.hMm, maxSpanCm: r.maxSpanCm }));
   return { before, bw, codes: F.map((f) => f.code), F: F.map((f) => ({ code: f.code, level: f.level, val: f.val, kind: f.bay ? f.bay.kind : null })), slabs, props, off, applied,
-    pam: line(/^PAM-01$/, /^Juostiniai/), sie07: line(/^SIE-07$/), sij: line(/^SIJ-/), kol: line(/^KOL-/), sup: (p.supports || []).map(S), big, rows };
+    pam: line(/^PAM-01$/, /^Juostiniai/), sie07: line(/^SIE-07$/), sij: line(/^SIJ-/, /^Sija /), sijO: line(/^SIJ-/, /virš angos/), kol: line(/^KOL-/), sup: (p.supports || []).map(S), cols, big, rows, fy: (N.STRUCT_RULES.steel || {}).fy || 235, grade: (N.STRUCT_RULES.steel || {}).grade || 'S235' };
 }
 
 (async () => {
@@ -115,9 +119,11 @@ function progOf(B) {
     const u = C.util;
     const hp = H.prof(C.minHEB), pp = H.prof(bm.product);
     beamRows.push({ h: h.id, tag, product: bm.product, clear: bm.clear, L: C.L, b: C.b, spans: C.spans, qd: u.qd, M: u.M, Wreq: u.Wreq, Ireq: u.Ireq, minHEB: C.minHEB, lightest: C.lightest, safe: C.safe, safe355: C355.safe, um: u.m, ud: u.d, min355: C355.minHEB, cols: cols.length, reac: C.reac });
-    add(h.id, 'beam:' + tag, `${tag}: sija ${bm.product} (laisvas ${nf(bm.clear / 100)} m, L = ${nf(C.L / 100)} m, krovinio plotis ${nf(C.b)} m) – ar ne silpnesnė už rankinį HEB`,
-      `${C.minHEB} (${nf(hp && hp.kg, 1)} kg/m)`, `${bm.product} (${nf(pp && pp.kg, 1)} kg/m)`,
-      { pass: C.safe, known: o.known, tk: o.tk, f: `qd = ${nf(u.qd, 1)} kN/m, M = ${nf(u.M, 1)} kNm, Wreq = ${nf(u.Wreq, 0)} cm³ (${bm.product} – ${nf(u.m * 100, 0)} %), Ireq(L/250) = ${nf(u.Ireq, 0)} cm⁴ (${nf(u.d * 100, 0)} %); lengviausias tinkamas – ${C.lightest}; S355 – ${C355.safe ? 'tinka' : 'netinka'} (min. ${C355.minHEB})` });
+    const S3 = o.fy === 355; // TK-604: perduodančioji sija – tikrinama programos plieno klase (S355, kaip medžiagų žiniaraštyje)
+    const hp3 = S3 ? H.prof(C355.minHEB) : hp;
+    add(h.id, 'beam:' + tag, `${tag}: sija ${bm.product} (laisvas ${nf(bm.clear / 100)} m, L = ${nf(C.L / 100)} m, krovinio plotis ${nf(C.b)} m) – ar ne silpnesnė už rankinį HEB${S3 ? ' (S355)' : ''}`,
+      `${S3 ? C355.minHEB : C.minHEB} (${nf(hp3 && hp3.kg, 1)} kg/m)`, `${bm.product} (${nf(pp && pp.kg, 1)} kg/m)`,
+      { pass: S3 ? C355.safe : C.safe, known: o.known, tk: o.tk, f: `qd = ${nf(u.qd, 1)} kN/m, M = ${nf(u.M, 1)} kNm, Wreq = ${nf(u.Wreq, 0)} cm³ (${bm.product} – ${nf(u.m * 100, 0)} %), Ireq(L/250) = ${nf(u.Ireq, 0)} cm⁴ (${nf(u.d * 100, 0)} %); lengviausias tinkamas – ${C.lightest}; S235 – ${C.safe ? 'tinka' : 'netinka'} (min. ${C.minHEB}); S355 – ${C355.safe ? 'tinka' : 'netinka'} (min. ${C355.minHEB}, M ${nf(C355.util.m * 100, 0)} %, įlinkis ${nf(C355.util.d * 100, 0)} %)` });
     return C;
   };
 
@@ -142,26 +148,42 @@ function progOf(B) {
       add(h.id, 'bw-int', `${+li + 1} a.: laikančių vidinių sienų ilgis`, hb.int, pb.int, { unit: 'm', f: hb.f });
     });
     add(h.id, 'pam', 'PAM-01 juostiniai pamatai', H.r2(hd.pam), p.pam.reduce((s, l) => s + l.qty, 0), { unit: 'm', f: hd.pamF });
-    if (hd.sie07) add(h.id, 'sie07', 'SIE-07 sąramos Σ (anga + 0,5 m)', H.r2(hd.sie07), p.sie07.reduce((s, l) => s + l.qty, 0), { unit: 'm', f: hd.sie07F });
+    if (hd.sie07) add(h.id, 'sie07', 'SIE-07 sąramos Σ (anga + 0,5 m), angos ≤ 2,4 m', H.r2(hd.sie07), p.sie07.reduce((s, l) => s + l.qty, 0), { unit: 'm', f: hd.sie07F, tk: hd.lintSij ? 'TK-605' : '' });
+    if (hd.lintSij) {
+      add(h.id, 'sij-ang', 'SIJ-01 virš didelių angų: ilgiai (anga + 0,5 m)', hd.lintSij.map(H.r2).join(' + '), p.sijO.map((l) => H.r2(l.qty)).sort((a, c) => c - a).join(' + '), { tk: 'TK-605', f: 'kiekvienai angai > 2,4 m laikančioje sienoje – plieninė sija, ilgis kaip SIE-07' });
+      add(h.id, 'lint-all', 'Sąramos ir sijos virš angų iš viso (SIE-07 + SIJ-01 virš angų)', H.r2(hd.lintAll), H.r2(p.sie07.reduce((s, l) => s + l.qty, 0) + p.sijO.reduce((s, l) => s + l.qty, 0)), { unit: 'm', tk: 'TK-605', f: hd.lintAllF });
+    }
     /* 5. Didelės angos laikančiose sienose */
     (hd.big || []).forEach((x) => {
-      const L = H.lintel(x.w, x.b, x.ld, x.line), pb = p.big.find((q) => q.w === x.w);
-      add(h.id, 'lintel', `anga ${nf(x.w / 100)} m – ${x.wall}: programa siūlo stipresnę sąramą ar siją`, `taip (M = ${nf(L.M, 1)} kNm, plieninė ≥ ${L.minHEB} / ${L.lightest})`, pb && pb.flagged.length ? 'taip: ' + pb.flagged.join(',') : 'ne – SIE-07 kaip ir kitoms',
-        { pass: !!(pb && pb.flagged.length), known: true, tk: 'TK-605', f: x.f + `; Wreq = ${nf(L.Wreq, 0)} cm³, Ireq = ${nf(L.Ireq, 0)} cm⁴` });
+      // TK-605: programa turi pažymėti angą (str-bigopen) ir pasiūlyti profilį, kuris atlaiko RANKINĘ apkrovą programos plieno klase (S355)
+      const L = H.lintel(x.w, x.b, x.ld, x.line), L3 = H.beam(x.w + 25, x.b, x.ld, x.line, p.fy), pb = p.big.find((q) => q.w === x.w);
+      const okSec = !!(pb && pb.sec && L3.ok(pb.sec)), u3 = pb && pb.sec ? L3.util(pb.sec) : null;
+      add(h.id, 'lintel', `anga ${nf(x.w / 100)} m – ${x.wall}: programa siūlo plieninę siją, ne silpnesnę už rankinę`, `taip (M = ${nf(L.M, 1)} kNm; S235 ≥ ${L.minHEB} / ${L.lightest}, ${p.grade} ≥ ${L3.minHEB} / ${L3.lightest})`,
+        pb && pb.flagged.length ? `taip: ${pb.flagged.join(',')} – ${pb.sec}${pb.alt ? ' / ' + pb.alt : ''} (M = ${nf(pb.M, 1)} kNm)` : 'ne – SIE-07 kaip ir kitoms',
+        { pass: !!(pb && pb.flagged.includes('str-bigopen')) && okSec, tk: 'TK-605', f: x.f + `; Wreq = ${nf(L.Wreq, 0)} cm³, Ireq = ${nf(L.Ireq, 0)} cm⁴ (S235)` + (u3 ? `; programos ${pb.sec} rankinei apkrovai (${p.grade}): M ${nf(u3.m * 100, 0)} %, įlinkis ${nf(u3.d * 100, 0)} %` : '') });
     });
     /* 3–4. Sijų pasiūlymai ir kolonos */
     p.props.forEach((pr, i) => pr.props.filter((x) => x.sup.length).forEach((x) => {
       x.sup.filter((s) => s.kind === 'beam').forEach((bm, j) => {
         const tag = `${x.k === 'col' ? 'c) sija su kolonomis' : 'b) sija'} ${j + 1}`;
         const C = doBeam(h, tag, bm, x.sup, h, { tk: 'TK-602' }); // TK-602 ištaisytas (krovinio plotis) – tikrinama griežtai
-        C.reac.forEach((R, k) => add(h.id, 'col', `${tag}: kolona ${k + 1} (□100×100×5) – N_Ed ≤ N_b,Rd`, `≤ ${nf(col235.NbRd, 0)} kN`, `${nf(R + 0.6, 1)} kN`,
-          { pass: R + 0.6 <= col235.NbRd, known: true, tk: 'TK-603', f: `reakcija ${H.CONT(C.reac.length).toString().replace('.', ',')} × qd × vid. tarpatramis + savasis 0,6 kN; S235 λ̄ = ${nf(col235.lam, 3)}, χ = ${nf(col235.chi, 3)}` }));
+        // TK-603: programos parinkta kolona (pagal apkrovą) turi atlaikyti rankinę N_Ed (programos plieno klase)
+        const pc = x.sup.filter((s) => s.kind === 'column' && s.beam === bm.id).sort((a, c) => a.x - c.x || a.y - c.y);
+        C.reac.forEach((R, k) => { const c = pc[k] || {}, cap = H.column(H.K.storeyCm, H.COLS[c.row] || H.SHS100, p.fy), c235 = H.column(H.K.storeyCm, H.COLS[c.row] || H.SHS100);
+          add(h.id, 'col', `${tag}: kolona ${k + 1} (${c.row || '–'}) – rankinė N_Ed ≤ N_b,Rd`, `${nf(R + 0.6, 1)} kN`, `${c.row}: N_b,Rd ${nf(cap.NbRd, 0)} kN (${p.grade}); programos N_Ed ${nf(c.N, 1)} kN`,
+            { pass: !!c.row && R + 0.6 <= cap.NbRd, tk: 'TK-603', f: `reakcija ${H.CONT(C.reac.length).toString().replace('.', ',')} × qd × vid. tarpatramis + savasis 0,6 kN; ${p.grade} λ̄ = ${nf(cap.lam, 3)}, χ = ${nf(cap.chi, 3)}; S235 – ${nf(c235.NbRd, 0)} kN` }); });
       });
     }));
     if (hd.offset) {
       add(h.id, 'offset', 'str-offset: „Laikanti siena be atramos apačioje“ (radinių skaičius)', hd.offset.n, p.F.filter((f) => f.code === 'str-offset').length, { unit: 'vnt.', f: hd.offset.f });
       const o = p.off[0];
-      if (o && o.fix) o.fix.sup.filter((s) => s.kind === 'beam').forEach((bm) => doBeam(h, 'perduodančioji sija', bm, o.fix.sup, h, { line: hd.transfer.line, known: true, tk: 'TK-604' }));
+      if (o && o.fix) o.fix.sup.filter((s) => s.kind === 'beam').forEach((bm) => {
+        // TK-604: programos linijinė apkrova = rankinei (siena + 2 a. lubos + 1 a. perdanga), parinkimas – programos plieno klase
+        const tl = hd.transfer, hg = tl.line.g + H.AREA[tl.type].g * tl.b, hq = tl.line.q + H.AREA[tl.type].q * tl.b;
+        add(h.id, 'wl-g', 'perduodančioji sija: nuolatinė linijinė apkrova gk (be savojo svorio)', H.r2(hg), H.r2((bm.wl || {}).g || 0), { unit: 'kN/m', tk: 'TK-604', f: tl.f });
+        add(h.id, 'wl-q', 'perduodančioji sija: kintamoji linijinė apkrova qk', H.r2(hq), H.r2((bm.wl || {}).q || 0), { unit: 'kN/m', tk: 'TK-604', f: tl.f });
+        doBeam(h, 'perduodančioji sija', bm, o.fix.sup, h, { line: tl.line, tk: 'TK-604', fy: p.fy });
+      });
       else add(h.id, 'offset-fix', 'str-offset: programa siūlo perduodančiąją siją', 'taip', 'ne', { pass: false });
     }
     if (h.build.applyCol) {
@@ -171,16 +193,23 @@ function progOf(B) {
       beams.forEach((bm, j) => {
         const C = doBeam(h, `pritaikyta sija S-${j + 1} (${bm.level + 1} a.)`, bm, p.sup, h);
         const own = p.sup.filter((s) => s.kind === 'column' && s.beam === bm.id).sort((a, c) => a.x - c.x || a.y - c.y);
-        own.forEach((c, k) => { for (let l = bm.level; l >= 0; l--) { const key = l + ':' + Math.round(c.x / 10) + ',' + Math.round(c.y / 10); reacAt[key] = (reacAt[key] || { n: 0, R: 0, l }); reacAt[key].R += C.reac[k] + 0.6 * (bm.level - l + 1); reacAt[key].n++; } });
+        own.forEach((c, k) => { for (let l = bm.level; l >= 0; l--) { const xy = Math.round(c.x / 10) + ',' + Math.round(c.y / 10), key = l + ':' + xy; reacAt[key] = (reacAt[key] || { n: 0, R: 0, l, key: xy }); reacAt[key].R += C.reac[k] + 0.6 * (bm.level - l + 1); reacAt[key].n++; } });
         add(h.id, 'sij', `SIJ-01 S-${j + 1}: ilgis (laisvas ${nf(bm.clear / 100)} + 2 × 0,20 m atramos)`, H.r2(bm.clear / 100 + 0.4), (p.sij[j] || {}).qty, { unit: 'm' });
         add(h.id, 'sij-kg', `SIJ-01 S-${j + 1}: kg/m (daugiklis × 61,3)`, H.prof(bm.product).kg, H.r2(((p.sij[j] || {}).mult || 0) * 61.3), { unit: 'kg/m' });
       });
       h.build.levels.forEach((li) => {
         const locs = Object.values(reacAt).filter((q) => q.l === li);
+        const kl = p.kol.filter((l) => l.level === li && /^KOL-01$/.test(l.id));
+        kl.forEach((l) => { const pc = p.cols.find((c) => c.level === li) || {}; add(h.id, 'kol-kg', `KOL-01 ${li + 1} a.: kainos daugiklis = profilio masė ÷ 14,7 kg/m (□100×100×5)`, H.r2((H.COLS[pc.row] || H.SHS100).kg / 14.7), H.r2(l.mult || 1), { tk: 'TK-603', f: `${pc.row}: ${(H.COLS[pc.row] || H.SHS100).kg} kg/m (EN 10210-2)` }); });
         add(h.id, 'kol', `KOL-01 ${li + 1} a.: kolonų (fizinių vietų) skaičius`, hd.colLocations, p.kol.filter((l) => l.level === li).reduce((s, l) => s + l.qty, 0), { unit: 'vnt.', tk: 'TK-601',
           f: 'kiekvienoje vietoje – viena kolona per aukštą (žemesniame aukšte kolona tęsiasi po aukštesnio aukšto sija ir kartu laiko žemesniojo siją)' });
-        locs.forEach((q, k) => add(h.id, 'col', `${li + 1} a. kolona ${k + 1} (□100×100×5): N_Ed (${q.n} ${q.n > 1 ? 'sijos' : 'sija'}) ≤ N_b,Rd`, `≤ ${nf(col235.NbRd, 0)} kN (S355 – ${nf(col355.NbRd, 0)})`, `${nf(q.R, 1)} kN`,
-          { pass: q.R <= col235.NbRd, known: true, tk: 'TK-603', f: `S235: λ̄ = ${nf(col235.lam, 3)}, χ = ${nf(col235.chi, 3)}; □120×120×6,3 – N_b,Rd = ${nf(H.column(H.K.storeyCm, H.SHS120).NbRd, 0)} kN` }));
+        locs.forEach((q, k) => {
+          const pc = p.cols.find((c) => c.level === li && Math.round(c.x / 10) + ',' + Math.round(c.y / 10) === q.key) || {};
+          const cap = H.column(H.K.storeyCm, H.COLS[pc.row] || H.SHS100, p.fy), c235 = H.column(H.K.storeyCm, H.COLS[pc.row] || H.SHS100);
+          add(h.id, 'col-n', `${li + 1} a. kolona ${k + 1}: N_Ed (${q.n} ${q.n > 1 ? 'sijos' : 'sija'} + savasis svoris)`, H.r2(q.R), H.r2(pc.N || 0), { unit: 'kN', tk: 'TK-603', f: 'Σ sijų atramų reakcijų toje vietoje šiame ir aukštesniame aukšte (tolydžios sijos koeficientas × qd × vid. gretimų tarpatramių) + kolonų savasis svoris' });
+          add(h.id, 'col', `${li + 1} a. kolona ${k + 1} (${pc.row || '–'}): rankinė N_Ed ≤ N_b,Rd`, `${nf(q.R, 1)} kN (□100×100×5: ${nf(col235.NbRd, 0)} kN S235 / ${nf(col355.NbRd, 0)} kN S355)`, `${pc.row}: N_b,Rd ${nf(cap.NbRd, 0)} kN (${p.grade})`,
+            { pass: !!pc.row && q.R <= cap.NbRd, tk: 'TK-603', f: `${p.grade}: λ̄ = ${nf(cap.lam, 3)}, χ = ${nf(cap.chi, 3)}; S235 – ${nf(c235.NbRd, 0)} kN; rankinis: □120×120×6,3 ar didesnė, kai N_Ed > ${nf(col355.NbRd, 0)} kN` });
+        });
       });
     }
   }

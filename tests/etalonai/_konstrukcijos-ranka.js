@@ -76,7 +76,9 @@ const PRIELAIDOS = [
   'Kolona □100×100×5 (EN 10210-2, karštai formuotas: A = 18,7 cm², i = 3,86 cm), S235, klupumo kreivė a (α = 0,21), Lcr = 3,10 m (aukštas + perdanga, lankstiniai galai); apkrova – sijos atramos reakcija (tolydžios sijos vidurinės atramos koeficientas 1,25 / 1,10 / 1,143 esant 1 / 2 / 3 kolonoms) + kolonos virš jos + savasis svoris.',
   'Perduodančioji sija po viršutinio aukšto laikančia siena: siena 12 cm mūras × 18 kN/m³ × 2,80 m + jos nešama viršutinė perdanga (pusė gretimų laukų) + apatinė perdanga, jei pagal programos trumpesnės krypties prielaidą ji remiasi į siją.',
   'Pamatų PAM-01 ilgis – išorinių sienų ašinis perimetras + laikančių vidinių sienų LAISVAS ilgis tarp išorinių sienų paviršių (sprendimas TK-101, docs/TIKSLUMAS.md: vidinė juosta remiasi į išorinę, sankirta neskaičiuojama dukart).',
-  'Sąramos SIE-07: ilgis = angos plotis + 0,5 m (≥ 25 cm atramos kiekvienoje pusėje, kai anga > 3 m – lt-konstrukcijos.json lintel.minBearing). Didelė anga – > 2,4 m.',
+  'Sąramos SIE-07: ilgis = angos plotis + 0,5 m (≥ 25 cm atramos kiekvienoje pusėje, kai anga > 3 m – lt-konstrukcijos.json lintel.minBearing). Didelė anga – > 2,4 m: laikančioje sienoje vietoj SIE-07 – plieninė sija SIJ-01 tokio pat ilgio (TK-605).',
+  'Plieno klasė – tikrinant programos parinktus profilius – ta pati, kurią nurodo programa ir medžiagų žiniaraštis (S355, lt-konstrukcijos.json steel; quantities.js SIJ-01, KOL-01); rankinis mažiausias HEB ir kolonų patikra S235 rodomi palyginimui (atsargiau).',
+  'Kolonų eilutės □100×100×5 … □200×200×10 (EN 10210-2, COLS), klupumo kreivė a, Lcr = aukštas + perdanga 3,10 m; kolonos savasis svoris – 0,6 kN aukštui (□100) – programa skaičiuoja pagal parinkto profilio masę (skirtumas < 0,5 %).',
 ];
 
 /* ---------- Formulės ---------- */
@@ -108,6 +110,9 @@ function column(Lcr, C, fy) {
 }
 /** Kolona □120×120×6,3 (EN 10210-2: A = 28,2 cm², i = 4,55 cm, 22,2 kg/m) – palyginimui, kai □100×100×5 nepakanka. */
 const SHS120 = { A: 28.2, I: 584, i: 4.55, kg: 22.2 };
+/** TK-603: kolonų eilutės (EN 10210-2, karštai formuoti kvadratiniai vamzdžiai; A cm², I cm⁴, i cm, kg/m) – perrašyta rankomis,
+ *  A patikrinta formule A = 4t(b − t) − (4 − π)(r0² − ri²), r0 = 1,5t, ri = t (prielaida – tikslina konstruktorius). */
+const COLS = { SHS100: SHS100, SHS120: SHS120, SHS140: { A: 41.6, I: 1186, i: 5.34, kg: 32.6 }, SHS160: { A: 47.9, I: 1801, i: 6.13, kg: 37.6 }, SHS200: { A: 74.9, I: 4410, i: 7.67, kg: 58.8 } };
 /** Sąrama virš angos w (cm): L = w + 25 cm (atrama ≥ 25 cm, centras 12,5 cm), b – perdangos krovinio plotis (m), line – siena virš ir kt.
  *  → beam() rezultatas (reikalingi W ir I plieninei alternatyvai). */
 const lintel = (w, b, ld, line) => beam(w + 25, b, ld, line);
@@ -163,7 +168,10 @@ const HOUSES = [
           f: `lubų perdanga: kairysis ir dešinysis laukai 500 − 20 − 20,5/2 = ${String(r2(clear)).replace('.', ',')} cm (x kryptimi), kita kryptis 800 − 40 = 760 cm; ${String(r2(clear)).replace('.', ',')} ≤ ${lim220} → radinio nėra; 760 > 720 → „Nepatikrinta: klojimo kryptis“` }],
         bearing: { 0: { ext: per(1000, 800), int: 8.0, f: 'išorinės 2 × (10 + 8) = 36,0 m (visos laikančios) + vidinė 20,5 cm ≥ 15 cm – 8,0 m' } },
         pam: per(1000, 800) + 7.6, pamF: 'išorinis ašinis perimetras 2 × (10 + 8) = 36,0 m + laikanti vidinė laisvas ilgis 8,0 − 2 × 0,20 = 7,6 m (TK-101) = 43,6 m',
-        sie07: (300 + 50 + 100 + 50 + 250 + 50) / 100, sie07F: '(3,00 + 0,5) + (1,00 + 0,5) + vidinė laikanti (2,50 + 0,5) = 8,0 m',
+        // TK-605 (sprendimas 2026-12-14): angos > 2,4 m laikančiose sienose – plieninė sija (SIJ-01, ilgis anga + 0,5 m), ne SIE-07;
+        // sąramų ir sijų virš angų bendras ilgis nesikeičia: (3,00 + 0,5) + (1,00 + 0,5) + (2,50 + 0,5) = 8,0 m
+        sie07: (100 + 50) / 100, sie07F: 'tik angos ≤ 2,4 m: durys (1,00 + 0,5) = 1,5 m (3,0 m HST ir 2,5 m durys laikančiose sienose – SIJ-01, TK-605)',
+        lintSij: [(300 + 50) / 100, (250 + 50) / 100], lintAll: (300 + 50 + 100 + 50 + 250 + 50) / 100, lintAllF: 'SIE-07 1,5 m + SIJ-01 virš angų (3,00 + 0,5) + (2,50 + 0,5) = 8,0 m (= Σ (anga + 0,5 m) visoms angoms)',
         // didelės angos laikančiose sienose (> 2,4 m): apkrova sąramai
         big: [
           { w: 300, wall: 'išorinė y = 8 m (lygiagreti perdangos klojimui – perdanga į ją nesiremia; ant jos remiasi gegnės)', b: 0, ld: AREA['PER-01'],
@@ -278,4 +286,4 @@ function checkBeam(house, bm, cols, others, slabKind, type, extraLine, fy) {
   return { ax, c0, b: tr.b, trib: tr, spans: spans.map(r2), L, B, minHEB: B.minHEB, lightest: B.lightest, safe: B.ok(bm.product), util: B.util(bm.product), reac };
 }
 
-module.exports = { SLAB_LIM, slabLimit, PROF, prof, SHS100, SHS120, lintel, joist, rcSlab, tributaryMax, K, AREA, areaLoad, PRIELAIDOS, beam, column, CONT, tributary, HOUSES, checkBeam, r2 };
+module.exports = { SLAB_LIM, slabLimit, PROF, prof, SHS100, SHS120, COLS, lintel, joist, rcSlab, tributaryMax, K, AREA, areaLoad, PRIELAIDOS, beam, column, CONT, tributary, HOUSES, checkBeam, r2 };

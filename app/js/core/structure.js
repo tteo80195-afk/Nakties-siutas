@@ -34,7 +34,8 @@
   const colsOf = (p, li) => allCols(p).filter((c) => c.level === li);
   const BEAMS = () => ((RU().beam || {}).rows || []);
   const beamRow = (b) => BEAMS().find((r) => r.id === b.product) || { id: b.product, name: b.product, mat: 'steel', bMm: 200, hMm: 300, kgm: 61.3, maxSpanCm: 0, price: 'SIJ-01' };
-  const colRow = (c) => (((RU().column || {}).rows || []).find((r) => r.id === c.product)) || { id: c.product, name: c.product, bMm: 100, price: 'KOL-01' };
+  /** Kolonos lentelės eilutė; su projektu p – TK-603 parinkta pagal apkrovą (ne mažesnė už nurodytą c.product). */
+  const colRow = (c, p) => (p && c.id && colLoads(p).get(c.id) ? colLoads(p).get(c.id).row : null) || (((RU().column || {}).rows || []).find((r) => r.id === c.product)) || { id: c.product, name: c.product, bMm: 100, kgm: 14.7, price: 'KOL-01' };
   const lvls = (p) => p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length).sort((a, b) => a - b);
 
   /** Perdangos lentelės eilutė pagal tipą ir konstrukcinį storį (mm): didžiausia, kurios storis ≤ turimo.
@@ -229,7 +230,7 @@
         val: f1(b.span / 100) + ' m', lim: '≤ ' + f1(b.row.maxSpanCm / 100) + ' m', at: b.pt, bay: b,
         els: [{ k: 'pt', li: b.li, x: b.pt[0], y: b.pt[1] }, { k: 'seg', li: b.li, a: b.A, b: b.B, t: 8 }].concat(inR.map((r) => ({ k: 'room', id: r.id }))), // lauko patalpos – plane ir 3D
       };
-    }));
+    }), colFindings(p), bigOpenFindings(p)); // TK-603 kolonos, TK-605 didelės angos
   }
 
   /* ---------- Pasiūlymai ---------- */
@@ -249,7 +250,7 @@
     const r = b.rect, R = slabBays(c, sl);
     return R.cells.filter((x) => x.pt[0] >= r.x0 && x.pt[0] <= r.x1 && x.pt[1] >= r.y0 && x.pt[1] <= r.y1).reduce((m, x) => Math.max(m, x.span), 0);
   }
-  const strCount = (L) => { const m = {}; L.forEach((f) => { if (f.str && !f.unverified && f.code !== 'str-span') m[f.code] = (m[f.code] || 0) + 1; }); return m; }; // T67: informaciniai (unverified) – ne pablogėjimas
+  const strCount = (L) => { const m = {}; L.forEach((f) => { if (f.str && !f.unverified && !f.big && f.code !== 'str-span') m[f.code] = (m[f.code] || 0) + 1; }); return m; }; // TK-605: didelės angos (big) – ne pablogėjimas // T67: informaciniai (unverified) – ne pablogėjimas
   /** Lengva bandomoji kopija: nauji tik atramų masyvai ir objektas (levelGeom ir patikrų talpyklos – pagal objektą); be inžinerijos
    *  (vamzdžių kolizijos atramų pasiūlymams neaktualios, o jų skaičiavimas brangus). Patalpos, sienos ir angos – tik skaitomos. */
   const light = (p) => Object.assign({}, p, { eng: null, wallProps: Object.assign({}, p.wallProps || {}), supports: (p.supports || []).slice(), _rev: (p._rev || 0) + 1 });
@@ -393,6 +394,200 @@
     });
   }
   const pickSec = (mat, span) => BEAMS().filter((x) => x.mat === mat).sort((x, y) => x.maxSpanCm - y.maxSpanCm).find((x) => x.maxSpanCm >= span);
+
+  /* ---------- TK-603 / TK-604 / TK-605: apkrovų įverčiai, kolonų ir plieninių sijų parinkimas (prielaida – tikslina konstruktorius) ----------
+     Lentelės – lt-konstrukcijos.json: loads (apkrovos, deriniai), steel (S355 – kaip medžiagų žiniaraštyje), sections (EN 10365 Iy, Wpl),
+     column.rows (EN 10210-2 A, i), bigOpening. */
+  const LD = () => RU().loads || { gG: 1.35, gQ: 1.5 };
+  const STL = () => Object.assign({ grade: 'S355', fy: 355, gM0: 1, gM1: 1, E: 210000, deflL: 250 }, RU().steel || {});
+  const SECS = () => ((RU().sections || {}).rows || []);
+  const secOf = (id) => SECS().find((s) => s.id === id) || null;
+  const areaLd = (sl) => (sl ? (sl.kind === 'roof' ? LD().roof : LD()[sl.type]) : null) || { g: 0, q: 0 };
+  const storeyCm = (p, l) => { const L = N.getLevel(p, l) || { height: 280, slab: 30 }; return (L.height || 280) + (L.slab || 30); };
+  /** Plieninė sija: L (cm, skaičiuojamasis), ld {g, q} kN/m be savojo svorio, P – profilis (sections) → {gk, qk, qd, M kNm, Wreq cm³, Ireq cm⁴}. */
+  function steelNeed(Lcm, ld, P) {
+    const S = STL(), K = LD(), gk = ld.g + (P ? (P.kgm || 0) * 9.81 / 1000 : 0), qk = ld.q, qd = K.gG * gk + K.gQ * qk, Lm = Lcm / 100, M = (qd * Lm * Lm) / 8;
+    return { gk, qk, qd, M, Wreq: (M * 1e3) / (S.fy / S.gM0), Ireq: (5 * (gk + qk) * Math.pow(Lcm * 10, 3) * S.deflL) / (384 * S.E) / 1e4 };
+  }
+  const steelFits = (Lcm, ld, P) => { const n = steelNeed(Lcm, ld, P); return !!P && P.Wpl >= n.Wreq - 1e-9 && P.Iy >= n.Ireq - 1e-9; };
+  /** Lengviausias tinkamas profilis iš sąrašo (pagal masę). */
+  const pickSteel = (Lcm, ld, list) => list.slice().sort((x, y) => x.kgm - y.kgm || x.hMm - y.hMm).find((P) => steelFits(Lcm, ld, P)) || null;
+  /** Perdangos virš aukšto li krovinio plotis linijai (siena ar sija) taške pt: abiejose pusėse, jei plokštė ten klojama statmenai linijai
+   *  (tarpatramis – nuo šios linijos iki kitos atramos), pusė ašių atstumo. extra – papildomos atramos (pvz., dar nepridėta sija). */
+  function tribAt(p, li, pt, u, half, extra) {
+    const sl = slabList(p).find((s) => s.li === li) || null;
+    if (!sl) return { b: 0, sl: null };
+    const SP = supports(p, li).concat(extra || []), DR = dirRooms(p, li), polys = N.levelPolys(p, li), nrm = [-u[1], u[0]];
+    const ax = Math.abs(nrm[0]) > 0.99 ? 0 : Math.abs(nrm[1]) > 0.99 ? 1 : -1;
+    if (ax < 0) return { b: 0, sl };
+    let b = 0;
+    [-1, 1].forEach((sg) => {
+      const q = [pt[0] + nrm[0] * sg * (half + 15), pt[1] + nrm[1] * sg * (half + 15)];
+      if (!polys.some((P) => G.inPoly(q, P))) return;
+      const g = spanPick(SP, q, DR);
+      if (isFinite(g.span) && g.axis === ax) b += G.dist(g.A, g.B) / 200;
+    });
+    return { b, sl };
+  }
+  const wallKN = (w) => (w.ext ? LD().extWallKNm2 || 4.8 : ((w.t || 12) / 100) * (LD().wallKNm3 || 18)); // kN/m² sienos ploto
+  /** Ar išorinė siena po stogo karnizu (šlaitinis stogas remiasi į ją): lygiagreti karnizo linija ≤ t/2 + iškyša + 40 cm. */
+  function eavesWall(p, w, pt) {
+    let M = null;
+    try { M = N.RoofGeo && N.RoofGeo.model ? N.RoofGeo.model(p) : null; } catch (e) { M = null; }
+    if (!M) return true; // stogo modelio nėra – atsargiai
+    const u = unit(w.a, w.b), lim = (w.t || 40) / 2 + ((p.roof || {}).overhang || 0) + 40;
+    return (M.roofs || []).some((r) => r.pitched && ((r.lines || {}).eave || []).some((e) => {
+      const v = unit(e.a, e.b);
+      if (Math.abs(u[0] * v[1] - u[1] * v[0]) > 0.1) return false;
+      const pr = G.proj(e.a, e.b, pt);
+      return pr.t >= -0.01 && pr.t <= 1.01 && pr.d <= lim; // t – neapribota projekcija (tc ribojama 0…1)
+    }));
+  }
+  /** Linijinė apkrova {g, q, f: [tekstai]} kN/m, kurią laikanti siena w aukšte li perduoda žemyn taške pt (be pačios sienos aukšte li):
+   *  perdanga virš li (krovinio plotis) + aukštesnio aukšto siena toje pačioje linijoje ir jos apkrova (rekursiškai) + šlaitinis stogas virš
+   *  išorinės sienos po karnizu (jei aukščiau sienos nėra). */
+  function lineLoad(p, li, w, pt, depth) {
+    const out = { g: 0, q: 0, f: [] };
+    const tr = tribAt(p, li, pt, unit(w.a, w.b), (w.t || 20) / 2);
+    if (tr.b > 0.05) { const a = areaLd(tr.sl); out.g += a.g * tr.b; out.q += a.q * tr.b; out.f.push(t('{sl}: {b} m × ({g} + {q} kN/m²)', { sl: slabName(tr.sl).toLowerCase(), b: f2(tr.b), g: N.fmtN(a.g, 2), q: N.fmtN(a.q, 2) })); }
+    const up = (depth || 0) < 6 && lvls(p).includes(li + 1) ? N.bearingWalls(p, li + 1).find((v) => Math.abs(unit(v.a, v.b)[0] * unit(w.a, w.b)[1] - unit(v.a, v.b)[1] * unit(w.a, w.b)[0]) < 0.05 && G.proj(v.a, v.b, pt).d <= ((RU().wallOffset || {}).maxCm || 10) + 0.5 && G.proj(v.a, v.b, pt).t > 0 && G.proj(v.a, v.b, pt).t < 1) : null;
+    if (up) {
+      const h = (N.getLevel(p, li + 1) || { height: 280 }).height / 100, gw = wallKN(up) * h;
+      out.g += gw; out.f.push(t('{lv} siena {k} kN/m² × {h} m', { lv: N.levelName(li + 1), k: N.fmtN(wallKN(up), 2), h: f2(h) }));
+      const U = lineLoad(p, li + 1, up, G.proj(up.a, up.b, pt).q, (depth || 0) + 1);
+      out.g += U.g; out.q += U.q; out.f = out.f.concat(U.f);
+    } else if (w.ext && !((N.ROOF_TYPES || {})[(p.roof || {}).type] || {}).flat && eavesWall(p, w, pt)) {
+      const L = LD(), R = L.pitchedRoof || { gSlope: 1.0, snow: 1.28 }, pitch = ((p.roof || {}).pitch || 35) * Math.PI / 180, ov = ((p.roof || {}).overhang || 0) / 100;
+      // pastato gylis statmenai sienai: iki artimiausios lygiagrečios išorinės sienos per pastatą (vidurio taškas – aukšto kontūre)
+      const u = unit(w.a, w.b), polys = N.levelPolys(p, li);
+      const d = N.bearingWalls(p, li).filter((v) => v.ext && v !== w && Math.abs(unit(v.a, v.b)[0] * u[1] - unit(v.a, v.b)[1] * u[0]) < 0.05).reduce((m, v) => {
+        const pr = G.proj(v.a, v.b, pt), mid = [(pt[0] + pr.q[0]) / 2, (pt[1] + pr.q[1]) / 2];
+        return pr.t > -0.01 && pr.t < 1.01 && pr.d > 30 && pr.d < m && polys.some((P) => G.inPoly(mid, P)) ? pr.d : m;
+      }, Infinity);
+      const b = (isFinite(d) ? d / 200 : 0) + ov, g = R.gSlope / Math.cos(pitch);
+      if (b > 0.05) { out.g += g * b; out.q += R.snow * b; out.f.push(t('šlaitinis stogas {b} m × ({g} + sniegas {s} kN/m²)', { b: f2(b), g: N.fmtN(g, 2), s: N.fmtN(R.snow, 2) })); }
+    }
+    return out;
+  }
+
+  /** TK-605: angos > bigOpening.minCm laikančiose sienose – apkrova ir siūlomas plieninis profilis (talpykla pagal projektą ir _rev). */
+  const bomemo = new WeakMap();
+  function bigOpenings(p) {
+    const m = bomemo.get(p);
+    if (m && m.rev === (p._rev || 0)) return m.v;
+    const BO = RU().bigOpening || {}, min = BO.minCm || 240, out = [];
+    lvls(p).filter((li) => li >= 0).forEach((li) => N.levelGeom(p, li).openings.forEach((x) => { // kaip SIE-07 (core/takeoff.js) – antžeminiai aukštai
+      const w = x.wall;
+      if (!w || w.kind === 'fence' || w.kind === 'rail' || !N.isBearingWall(w) || !(x.o.w > min + 0.5)) return;
+      const Lw = G.dist(w.a, w.b) || 1, pt = [w.a[0] + ((w.b[0] - w.a[0]) * x.along) / Lw, w.a[1] + ((w.b[1] - w.a[1]) * x.along) / Lw];
+      const H = (N.getLevel(p, li) || { height: 280 }).height, hOver = Math.max(0, H - (x.o.sill || 0) - (x.o.h || 210)) / 100;
+      const own = wallKN(w) * hOver, LL = lineLoad(p, li, w, pt);
+      const ld = { g: own + LL.g, q: LL.q }, Lc = x.o.w + (BO.bearingCm || 25);
+      const heb = pickSteel(Lc, ld, SECS().filter((s) => /^HEB/.test(s.id))), ipe = pickSteel(Lc, ld, SECS().filter((s) => /^IPE/.test(s.id)));
+      const n = steelNeed(Lc, ld, heb);
+      out.push({ li, o: x.o, wall: w, pt, L: Lc, len: (x.o.w + 2 * (BO.bearingCm || 25)) / 100, ld, need: n, heb, ipe,
+        f: [t('mūras virš angos {k} kN/m² × {h} m', { k: N.fmtN(wallKN(w), 2), h: f2(hOver) })].concat(LL.f) });
+    }));
+    bomemo.set(p, { rev: p._rev || 0, v: out });
+    return out;
+  }
+  const secName = (P) => (P ? P.id.replace(/^(HEB|IPE)/, '$1 ') : '–');
+  function bigOpenFindings(p) {
+    const S = STL();
+    return bigOpenings(p).map((q) => ({
+      severity: 'įspėjimas', code: 'str-bigopen', str: true, big: true, level: q.li, roomId: null,
+      title: t('Didelė anga laikančioje sienoje – reikia plieninės sąramos/sijos (patikrinti konstruktoriui)'),
+      text: t('{kind} {w} cm {wall} sienoje: anga > {m} m, tipinės g/b sąramos (SIE-07) nepakanka. Apkrova (prielaida – tikslina konstruktorius): {f} → gk = {gk}, qk = {qk} kN/m; L = {L} m, M_Ed = qd·L²/8 = {M} kNm, Wreq = {W} cm³ ({st}), Ireq (L/{dl}) = {I} cm⁴ → siūloma {heb}{ipe}.', {
+        kind: q.o.kind === 'window' ? t('Langas') : t('Durys'), w: q.o.w, wall: q.wall.ext ? t('išorinėje laikančioje') : t('vidinėje laikančioje'), m: f1((RU().bigOpening || {}).minCm / 100 || 2.4), f: q.f.join(' + '),
+        gk: f1(q.need.gk), qk: f1(q.need.qk), L: f2(q.L / 100), M: f1(q.need.M), W: Math.round(q.need.Wreq), st: S.grade, dl: S.deflL, I: Math.round(q.need.Ireq),
+        heb: q.heb ? secName(q.heb) : t('profilis didesnis už lentelę'), ipe: q.ipe ? t(' (arba {s})', { s: secName(q.ipe) }) : '' }),
+      fix: t('Patikrinti konstruktoriui') + ': ' + t('numatykite plieninę siją virš angos (sąmatoje – SIJ-01 {s}, {l} m vietoj SIE-07) arba siaurinkite angą iki {m} m.', { s: secName(q.heb), l: f2(q.len), m: f1(((RU().bigOpening || {}).minCm || 240) / 100) }),
+      val: f2(q.o.w / 100) + ' m', lim: '≤ ' + f1(((RU().bigOpening || {}).minCm || 240) / 100) + ' m', at: q.pt,
+      els: [{ k: 'opening', id: q.o.id }, { k: 'seg', li: q.li, a: q.wall.a, b: q.wall.b, t: q.wall.t, wallId: q.wall.id }],
+    }));
+  }
+  /** TK-605: sąmatos eilutės – SIJ-01 kiekvienai didelei angai (core/takeoff.js jas išskiria iš SIE-07). */
+  function lintelLines(p, add, B) {
+    bigOpenings(p).forEach((q) => {
+      const P = q.heb || SECS().filter((s) => /^HEB/.test(s.id)).pop();
+      if (!P) return;
+      add('shell', 'SIJ-01', +q.len.toFixed(2), { mult: +(P.kgm / 61.3).toFixed(3), level: q.li, sub: 'shell:' + q.li, name: t('Plieninė sija virš angos {w} cm {s} – {lv}', { w: q.o.w, s: secName(P), lv: N.levelName(q.li) }),
+        b: B(t('anga {w} m > {m} m laikančioje sienoje – plieninė sija vietoj SIE-07: ilgis {w} + 2 × {a} m atramos = {L} m; {s} {kg} kg/m (M_Ed ≈ {M} kNm, {st}; prielaida – tikslina konstruktorius)', { w: f2(q.o.w / 100), m: f1(((RU().bigOpening || {}).minCm || 240) / 100), a: f2(((RU().bigOpening || {}).bearingCm || 25) / 100), L: f2(q.len), s: secName(P), kg: f1(P.kgm), M: f1(q.need.M), st: STL().grade }), [{ k: 'opening', id: q.o.id }, { k: 'seg', li: q.li, a: q.wall.a, b: q.wall.b, t: q.wall.t }]) }); // angos ir sienos žymė – ne angos kainos eilutė (angų žiniaraštis)
+    });
+  }
+
+  /** TK-603: sijos linijinė apkrova {g, q} kN/m be savojo svorio – perduodančiajai sijai įrašyta (wl), kitoms – krovinio plotis × perdangos apkrova. */
+  function beamLoad(p, b) {
+    if (b.wl) return b.wl;
+    const sl = slabList(p).find((s) => s.li === b.level) || null, a = areaLd(sl);
+    const tr = b.trib != null ? b.trib : tribAt(p, b.level, [(b.a[0] + b.b[0]) / 2, (b.a[1] + b.b[1]) / 2], unit(b.a, b.b), (beamRow(b).bMm || 200) / 20).b;
+    return { g: a.g * tr, q: a.q * tr, trib: tr };
+  }
+  const COLS = () => (((RU().column || {}).rows || []).slice().sort((x, y) => (x.A || 0) - (y.A || 0)));
+  /** Kolonos klupumas (LST EN 1993-1-1 6.3.1): N_b,Rd kN; Lcr cm. */
+  function colCap(R, Lcr) {
+    const S = STL(), l1 = 93.9 * Math.sqrt(235 / S.fy), lam = Lcr / ((R.i || 1) * l1), al = (RU().column || {}).alpha || 0.21;
+    const phi = 0.5 * (1 + al * (lam - 0.2) + lam * lam), chi = Math.min(1, 1 / (phi + Math.sqrt(Math.max(0, phi * phi - lam * lam))));
+    return { lam, chi, N: (chi * (R.A || 0) * 100 * S.fy) / S.gM1 / 1000 };
+  }
+  /** TK-603: kolonų apkrovos ir parinkimas: Map(id → {N, row, cap, over, n, Lcr}) – talpykla pagal projektą ir _rev. */
+  const cmemo = new WeakMap();
+  function colLoads(p) {
+    const m = cmemo.get(p);
+    if (m && m.rev === (p._rev || 0)) return m.v;
+    const C = allCols(p), K = LD(), reac = new Map(), res = new Map(), brg = ((RU().beam || {}).bearingCm || 20) / 2;
+    const CT = K.contReaction || [1.25, 1.1, 1.143];
+    allBeams(p).forEach((b) => {
+      const own = C.filter((c) => c.beam === b.id);
+      if (!own.length) return;
+      const e = unit(b.a, b.b), s = (c) => (c.x - b.a[0]) * e[0] + (c.y - b.a[1]) * e[1];
+      own.sort((x, y) => s(x) - s(y));
+      const Lax = G.dist(b.a, b.b), off = (Lax - (b.clear || Lax)) / 2, pts = [off - brg].concat(own.map(s), [Lax - off + brg]);
+      const sp = pts.slice(1).map((v, i) => v - pts[i]), ld = beamLoad(p, b), qd = K.gG * (ld.g + (beamRow(b).kgm || 0) * 9.81 / 1000) + K.gQ * ld.q;
+      own.forEach((c, i) => reac.set(c.id, (CT[Math.min(own.length, CT.length) - 1] * qd * (sp[i] + sp[i + 1])) / 200));
+    });
+    const rows = COLS();
+    C.forEach((c) => {
+      let R0 = 0, n = 0, H = 0;
+      for (let l = c.level; l < c.level + 12; l++) {
+        const d = C.filter((x) => x.level === l && Math.hypot(x.x - c.x, x.y - c.y) <= 5);
+        if (!d.length) break;
+        d.forEach((x) => { if (reac.has(x.id)) { R0 += reac.get(x.id); n++; } });
+        H += storeyCm(p, l);
+      }
+      const Lcr = storeyCm(p, c.level), i0 = Math.max(0, rows.findIndex((r) => r.id === c.product));
+      const NEd = (R) => R0 + (K.gG * (R.kgm || 0) * 9.81 / 1000) * (H / 100);
+      let pick = null;
+      for (let k = i0; k < rows.length && !pick; k++) { const cap = colCap(rows[k], Lcr); if (cap.N >= NEd(rows[k]) - 1e-6) pick = { row: rows[k], cap }; }
+      const over = !pick, row = pick ? pick.row : rows[rows.length - 1] || colRow(c);
+      res.set(c.id, { N: NEd(row), row, cap: pick ? pick.cap : colCap(row, Lcr), over, n, Lcr });
+    });
+    cmemo.set(p, { rev: p._rev || 0, v: res });
+    return res;
+  }
+  /** TK-603: kolona, kuriai netinka net didžiausia lentelės eilutė. */
+  function colFindings(p) {
+    const L = colLoads(p);
+    return allCols(p).filter((c) => (L.get(c.id) || {}).over).map((c) => {
+      const q = L.get(c.id), k = allCols(p).indexOf(c) + 1;
+      return { severity: 'įspėjimas', code: 'str-col', str: true, level: c.level, roomId: null,
+        title: t('Kolonos apkrova viršija lentelę – patikrinti konstruktoriui'),
+        text: t('Kolona K-{k} ({lv}): N_Ed ≈ {n} kN ({s} sijų atramų reakcijos ir kolonos virš jos) > N_b,Rd {c} kN didžiausiai lentelės kolonai {r} ({st}, Lcr = {l} m; prielaida – tikslina konstruktorius).', { k, lv: N.levelName(c.level), n: Math.round(q.N), s: q.n, c: Math.round(q.cap.N), r: t(q.row.name).replace(/^Plieninė kolona | su padu ir inkarais$/g, ''), st: STL().grade, l: f2(q.Lcr / 100) }),
+        fix: t('Patikrinti konstruktoriui') + ': ' + t('pridėkite daugiau kolonų po sija (trumpesni tarpatramiai) arba numatykite didesnio skerspjūvio koloną pagal skaičiavimą.'),
+        val: Math.round(q.N) + ' kN', lim: '≤ ' + Math.round(q.cap.N) + ' kN', at: [c.x, c.y], els: [{ k: 'pt', li: c.level, x: c.x, y: c.y }] };
+    });
+  }
+  /** TK-604: perduodančiosios sijos linijinė apkrova po viršutinio aukšto laikančia siena (aukštas li, siena wall {a, b, t, wallId}):
+   *  siena × aukštis + jos nešama apkrova (lineLoad) + žemesnio aukšto perdanga, jei ji (pagal trumpesnės krypties prielaidą) remiasi į siją. */
+  function transferLoad(p, li, wall, A, B) {
+    const w = N.bearingWalls(p, li).find((v) => v.id === wall.wallId) || Object.assign({ ext: false, t: wall.t || 12 }, wall);
+    const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], ptW = G.proj(w.a, w.b, mid).q, h = (N.getLevel(p, li) || { height: 280 }).height / 100;
+    const own = wallKN(w) * h, LL = lineLoad(p, li, w, ptW);
+    const lo = tribAt(p, li - 1, mid, unit(A, B), 15, [{ a: A, b: B, half: 15, k: 'beam' }]), a = areaLd(lo.sl);
+    return { g: +(own + LL.g + a.g * lo.b).toFixed(2), q: +(LL.q + a.q * lo.b).toFixed(2) };
+  }
+  /** TK-604: lengviausias sijų lentelės plieninis profilis (su sections Iy, Wpl), tinkamas skaičiuojamajam tarpatramiui Lcm ir apkrovai ld. */
+  const pickBeamRow = (Lcm, ld) => BEAMS().filter((r) => r.mat === 'steel' && secOf(r.id)).sort((x, y) => x.kgm - y.kgm).find((r) => steelFits(Lcm, ld, secOf(r.id))) || null;
   /** TK-602: sijų lentelės krovinio plotis (beam.note – „krovinio plotis ≤ 5 m“); platesniam – reikalingas tarpatramis × √(b / 5)
    *  (stiprumas ∝ qL², įlinkis ∝ qL³ – kvadratinė šaknis apima abu). */
   const BW0 = () => (RU().beam || {}).loadWidthM || 5;
@@ -510,7 +705,7 @@
     if (!wall || !seg) return null;
     const L = G.dist(wall.a, wall.b) || 1, u = [(wall.b[0] - wall.a[0]) / L, (wall.b[1] - wall.a[1]) / L];
     const lv = lvls(p), WO = (RU().wallOffset || {}).maxCm || 10;
-    const codes = (P) => { const m = {}; strCheck(P).forEach((x) => { if (x.str) m[x.code] = (m[x.code] || 0) + 1; }); return m; };
+    const codes = (P) => { const m = {}; strCheck(P).forEach((x) => { if (x.str && !x.big) m[x.code] = (m[x.code] || 0) + 1; }); return m; };
     const c0 = codes(light(p));
     const accept = (ops) => {
       const c = light(p); applyOps(c, ops);
@@ -550,16 +745,19 @@
       const sup = [];
       for (const r of pieces) {
         const A = R(r.A), B = R(r.B);
+        // TK-604: apkrova – siena ir jos nešama perdanga (+ žemesnio aukšto perdanga), ne „perdangos sija × 1,15“; plienas – steel (S355)
+        const wl = transferLoad(p, li, wall, A, B), brg = ((RU().beam || {}).bearingCm || 20) / 2;
         if (!withCols) {
-          const sec = pickSec('steel', r.span * 1.15);
+          const sec = pickBeamRow(r.span + 2 * brg, wl);
           if (!sec) return null;
-          sup.push({ id: nid('s'), kind: 'beam', level: below, a: A, b: B, mat: sec.mat, product: sec.id, slab: 'wall', clear: Math.round(r.span) });
+          sup.push({ id: nid('s'), kind: 'beam', level: below, a: A, b: B, mat: sec.mat, product: sec.id, slab: 'wall', clear: Math.round(r.span), wl });
           continue;
         }
-        const ref = pickSec('steel', 450) || BEAMS()[0], n = Math.max(1, Math.ceil(r.span / ref.maxSpanCm) - 1), sec = pickSec('steel', ((r.span - n * 10) / (n + 1)) * 1.15);
+        const ref = pickSec('steel', 450) || BEAMS()[0], n = Math.max(1, Math.ceil(r.span / ref.maxSpanCm) - 1);
+        const sec = pickBeamRow(r.span / (n + 1) + brg, wl); // kraštinis tarpatramis: nuo atramos centro iki kolonos centro
         if (!sec) return null;
         const id = nid('s'), Lb = G.dist(A, B), ub = unit(A, B), off = (Lb - r.span) / 2;
-        sup.push({ id, kind: 'beam', level: below, a: A, b: B, mat: sec.mat, product: sec.id, slab: 'wall', clear: Math.round(r.span), cols: n });
+        sup.push({ id, kind: 'beam', level: below, a: A, b: B, mat: sec.mat, product: sec.id, slab: 'wall', clear: Math.round(r.span), cols: n, wl });
         for (let k = 1; k <= n; k++) {
           const s = off + (r.span * k) / (n + 1), xy = [Math.round(A[0] + ub[0] * s), Math.round(A[1] + ub[1] * s)];
           sup.push({ id: nid('k'), kind: 'column', level: below, x: xy[0], y: xy[1], product: 'SHS100', beam: id });
@@ -612,6 +810,16 @@
   function beamFindings(p) {
     return allBeams(p).map((b) => {
       const R = beamRow(b), nc = allCols(p).filter((c) => c.beam === b.id).length, span = (b.clear || G.dist(b.a, b.b)) / (nc + 1);
+      if (b.wl && secOf(b.product)) { // TK-604: perduodančioji sija – pagal apkrovą (Wpl, Iy, steel.fy)
+        const Lc = span + ((nc ? 1 : 2) * ((RU().beam || {}).bearingCm || 20)) / 2, P = secOf(b.product), nd = steelNeed(Lc, b.wl, P);
+        if (steelFits(Lc, b.wl, P)) return null;
+        const n = allBeams(p).indexOf(b) + 1;
+        return { severity: 'įspėjimas', code: 'str-beam', str: true, level: b.level, roomId: null,
+          title: t('Sijos S-{n} profilis per silpnas – patikrinti konstruktoriui', { n }),
+          text: t('{s} (perduodančioji, po siena): L = {l} m, gk = {g}, qk = {q} kN/m, M_Ed = {M} kNm – Wreq {W} cm³ (profilio {Wp}), Ireq {I} cm⁴ (profilio {Ip}; {st}, L/{d}; prielaida – tikslina konstruktorius).', { s: t(R.name), l: f2(Lc / 100), g: f1(nd.gk), q: f1(nd.qk), M: f1(nd.M), W: Math.round(nd.Wreq), Wp: Math.round(P.Wpl), I: Math.round(nd.Ireq), Ip: Math.round(P.Iy), st: STL().grade, d: STL().deflL }),
+          fix: t('Patikrinti konstruktoriui') + ': ' + t('pažymėkite siją plane ar 3D ir parinkite stipresnį profilį arba pridėkite koloną.'),
+          val: Math.round(nd.M) + ' kNm', lim: '≤ ' + f1((P.Wpl * STL().fy) / STL().gM0 / 1e3) + ' kNm', at: [(b.a[0] + b.b[0]) / 2, (b.a[1] + b.b[1]) / 2], els: [{ k: 'seg', li: b.level, a: b.a, b: b.b, t: (R.bMm || 200) / 10 }] };
+      }
       const need = (b.slab === 'wall' ? span * 1.15 : span) * tribK(b.trib); // TK-602: krovinio plotis > 5 m
       if (!R.maxSpanCm || need <= R.maxSpanCm + 0.5) return null;
       const n = allBeams(p).indexOf(b) + 1;
@@ -726,11 +934,14 @@
     });
     const cols = allCols(p);
     if (cols.length) {
-      const by = {};
-      cols.forEach((c) => { (by[c.level] = by[c.level] || []).push(c); });
-      Object.keys(by).forEach((li) => {
-        const cs = by[li], r = colRow(cs[0]);
-        add('shell', r.price || 'KOL-01', cs.length, { level: +li, sub: 'shell:' + li, name: t('Kolonos – {lv}', { lv: N.levelName(+li) }), b: B(t('{n} kolonos {s} (po sija ar žemesnio aukšto kolona)', { n: cs.length, s: t(r.name) }), cs.map((c) => ({ k: 'pt', li: +li, x: c.x, y: c.y }))) });
+      // TK-603: kolonos parenkamos pagal apkrovą (colLoads); eilutė – aukštui ir profiliui, kaina × masės santykis su □100×100×5 (kaip SIJ)
+      const by = {}, CL = colLoads(p), base = (((RU().column || {}).rows || [])[0] || {}).kgm || 14.7;
+      cols.forEach((c) => { const r = colRow(c, p), k = c.level + '|' + r.id; (by[k] = by[k] || { li: c.level, r, cs: [] }).cs.push(c); });
+      Object.values(by).sort((x, y) => x.li - y.li || (x.r.A || 0) - (y.r.A || 0)).forEach(({ li, r, cs }) => {
+        const mult = +((r.kgm || base) / base).toFixed(3), Nmax = Math.max(...cs.map((c) => (CL.get(c.id) || {}).N || 0)), cap = Math.min(...cs.map((c) => ((CL.get(c.id) || {}).cap || {}).N || 0));
+        const sh = t(r.name).replace(/^Plieninė kolona | su padu ir inkarais$/g, '');
+        add('shell', r.price || 'KOL-01', cs.length, { mult, level: li, sub: 'shell:' + li, name: t('Kolonos – {lv}', { lv: N.levelName(li) }) + (r.id !== ((RU().column || {}).rows || [{}])[0].id ? ' ' + sh : ''),
+          b: B(t('{n} kolonos {s} (po sija ar žemesnio aukšto kolona); apkrova N_Ed iki {N} kN {rel} N_b,Rd {c} kN ({st}, klupumo ilgis {l} m; prielaida – tikslina konstruktorius){m}', { n: cs.length, s: t(r.name), N: Math.round(Nmax), rel: Nmax <= cap + 0.5 ? '≤' : '>', c: Math.round(cap), st: STL().grade, l: f2(storeyCm(p, li) / 100), m: mult !== 1 ? t('; kaina × {k} pagal masę {kg} kg/m', { k: N.fmtN(mult, 3), kg: f1(r.kgm) }) : '' }), cs.map((c) => ({ k: 'pt', li, x: c.x, y: c.y }))) });
       });
       // V2-E5: padinis pamatas – atskira eilutė tik po apatinėmis kolonomis (virš kitos kolonos stovinti kolona pamato neturi)
       const P = pads(p);
@@ -741,5 +952,5 @@
     }
   }
 
-  N.Core.Structure = { spanAt, manualBeam, manualColumn, pads, refitBeam, beamLine, beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, thinSlabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
+  N.Core.Structure = { bigOpenings, lintelLines, colLoads, lineLoad, transferLoad, steelNeed, spanAt, manualBeam, manualColumn, pads, refitBeam, beamLine, beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, thinSlabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
 })();

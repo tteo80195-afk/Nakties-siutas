@@ -152,6 +152,7 @@
     const part = ex.partition || 'SIE-05';
     const slab = ex.slabType || 'PER-01';
     let extWallArea = 0, lintels = 0, lintI = 0, nLintI = 0; // T47: lintI – sąramos angoms laikančiose vidinėse sienose
+    const BIGO = new Set(N.Core && N.Core.Structure && N.Core.Structure.bigOpenings ? N.Core.Structure.bigOpenings(p).map((q) => q.o.id) : []); // TK-605: angos > 2,4 m laikančiose sienose – SIJ-01, ne SIE-07
     ground.forEach((i, k) => {
       const L = lvl(i);
       const h = (L.height + (k < ground.length - 1 ? L.slab : 25)) / 100;
@@ -197,7 +198,7 @@
           name: 'Vidinės laikančios sienos – ' + (c === 'SIE-06' ? 'mūrinės' : String(N.STRUCTURES[c] || c).toLowerCase()) + ' – ' + N.levelName(i),
           b: B(`laikančių vidinių sienų (${c}) laisvas ilgis ${nf(o.len)} m × ${atticI ? 'aukštis iki nuožulnių lubų' : `aukštis ${nf(L.height / 100)} m`} = ${nf(o.a)} m² − angos jose ${nf(o.op)} m² (pamatai po jomis – pamatų eilutėje)`, [{ k: 'walls', li: i, bear: true }]) }));
       }
-      geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; else if (bldg(x.wall) && N.isBearingWall(x.wall)) { lintI += (x.o.w + 50) / 100; nLintI++; } });
+      geo[i].openings.forEach((x) => { if (BIGO.has(x.o.id)) return; if (x.wall && x.wall.ext) lintels += (x.o.w + 50) / 100; else if (bldg(x.wall) && N.isBearingWall(x.wall)) { lintI += (x.o.w + 50) / 100; nLintI++; } });
     });
     // V2-E5 (S1): perdangos – N.Core.Structure.slabLines (D.slabs): tarpaukštinės ir virš rūsio kaip iki šiol + viršutinio aukšto lubos, plokščio stogo plokštė
     if (N.Core && N.Core.Structure && N.Core.Structure.slabLines) N.Core.Structure.slabLines(p, add, B);
@@ -207,9 +208,10 @@
     }
     // T34: sijos ir kolonos (tarpatramio pasiūlymai, tarpatramis.js)
     if (N.Core && N.Core.Structure && (p.supports || []).length) N.Core.Structure.estLines(p, add, B);
-    { const lo = []; ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext) lo.push({ k: 'opening', id: x.o.id }); }));
-      ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && !x.wall.ext && bldg(x.wall) && N.isBearingWall(x.wall)) lo.push({ k: 'opening', id: x.o.id }); }));
-      add('shell', 'SIE-07', +(lintels + lintI).toFixed(1), { b: B(`Σ (angos plotis + 0,5 m atramoms): ${lo.length - nLintI} išorinės angos ${nf(lintels, 1)} m${nLintI ? ` + ${nLintI} angos laikančiose vidinėse sienose ${nf(lintI, 1)} m` : ''}`, lo) }); }
+    if (BIGO.size) N.Core.Structure.lintelLines(p, add, B); // TK-605
+    { const lo = []; ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && x.wall.ext && !BIGO.has(x.o.id)) lo.push({ k: 'opening', id: x.o.id }); }));
+      ground.forEach((i) => geo[i].openings.forEach((x) => { if (x.wall && !x.wall.ext && bldg(x.wall) && N.isBearingWall(x.wall) && !BIGO.has(x.o.id)) lo.push({ k: 'opening', id: x.o.id }); }));
+      add('shell', 'SIE-07', +(lintels + lintI).toFixed(1), { b: B(`Σ (angos plotis + 0,5 m atramoms): ${lo.length - nLintI} išorinės angos ${nf(lintels, 1)} m${nLintI ? ` + ${nLintI} angos laikančiose vidinėse sienose ${nf(lintI, 1)} m` : ''}${BIGO.size ? `; ${BIGO.size} ${BIGO.size === 1 ? 'anga' : 'angos'} > 2,4 m laikančiose sienose – plieninės sijos (SIJ-01)` : ''}`, lo) }); }
     return out;
   }
 
