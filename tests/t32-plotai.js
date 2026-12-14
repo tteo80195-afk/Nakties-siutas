@@ -90,8 +90,8 @@ const BANNED = /bendras plotas|plotas su sienomis|su sienomis ~/i;
   const js = fs.readdirSync(path.join(root, 'js')).filter((f) => f.endsWith('.js') && f !== 'view3d.js' && f !== 'i18n-en.js');
   const old = js.filter((f) => /['"`][^'"`\n]*(Bendras plotas|Plotas su sienomis|su sienomis ~)/.test(fs.readFileSync(path.join(root, 'js', f), 'utf8')));
   chk(!old.length, 'programos tekstuose nebėra „Bendras plotas“ / „Plotas su sienomis“', old.join(', '));
-  const nj = fs.readFileSync(path.join(root, 'js/norms.js'), 'utf8');
-  chk(/T32: STATYBINIS PLOTAS/.test(nj) && /TODO-patikrinti/.test(nj.slice(nj.indexOf('T32: STATYBINIS PLOTAS'), nj.indexOf('function levelGross'))), 'apibrėžimas – N.Norms (levelGross), šaltinis pažymėtas TODO-patikrinti');
+  const nj = fs.readFileSync(path.join(root, 'js/core/areas.js'), 'utf8'); // V2-E2: vienintelis plotų kodas
+  chk(/T32: STATYBINIS PLOTAS/.test(nj) && /TODO-patikrinti/.test(nj.slice(nj.indexOf('T32: STATYBINIS PLOTAS'), nj.indexOf('function levelGross'))), 'apibrėžimas – core/areas.js (levelGross), šaltinis pažymėtas TODO-patikrinti');
   // ---------- Koordinatoriaus papildymas (S5 inventorius) ----------
   // 1) kiekių pagrindai: plotai iki sienų ašių (PAR-04, PAM-02, SIL-06, perdangos, ELE-01/INZ-01, APL-05) pavadinti „iki sienų ašių“;
   //    „užstatymo / bendrasis / statybinis plotas“ pagrinduose – tik su N.Norms.areas reikšme.
@@ -162,7 +162,7 @@ const BANNED = /bendras plotas|plotas su sienomis|su sienomis ~/i;
       else if (r.floor - r.a > 0.05 && !/žemiau 1,6 m/.test(l.f)) Q.bad.push(`${id} GRI-01 ${r.name}: be paaiškinimo apie dalį žemiau 1,6 m`);
     });
   }
-  chk(!Q.bad.length && Q.axisKpi > 0 && Q.axis > 0 && Q.attic > 0 && Q.floorKpi === Q.attic, `aukšto skydelyje „plotas pagal sienų ašis“ (${Q.axisKpi} a.) = N.Core.areas axis; kiekių pagrindai (${Q.axis} „iki sienų ašių“, ${Q.bases} su N.Norms plotu) ir patalpų plotai: ${Q.rooms} patalpų (${Q.attic} mansardoje su dalimi < 1,6 m) – aukšto sąrašas, patalpos skydelis (grindų plotas atskirai ${Q.floorKpi}), brėžinio eksplikacija ${Q.sheet}, IFC ${Q.ifc} = N.Norms.roomArea; GRI-01 ${Q.gri} – grindų plotas su užrašu`, Q.bad.slice(0, 5).join(' || '));
+  chk(!Q.bad.length && Q.axisKpi > 0 && Q.axis > 0 && Q.attic > 0 && Q.floorKpi === Q.attic, `aukšto skydelyje „plotas pagal sienų ašis“ (${Q.axisKpi} a.) = N.Core.areas axis; kiekių pagrindai (${Q.axis} „iki sienų ašių“, ${Q.bases} su N.Norms plotu) ir patalpų plotai: ${Q.rooms} patalpų (${Q.attic} mansardoje su dalimi < 1,6 m) – aukšto sąrašas, patalpos skydelis (grindų plotas atskirai ${Q.floorKpi}), brėžinio eksplikacija ${Q.sheet}, IFC ${Q.ifc} = N.Core.areas.roomArea; GRI-01 ${Q.gri} – grindų plotas su užrašu`, Q.bad.slice(0, 5).join(' || '));
   // vartotojui – be kūrėjų žymų
   const ui = await pg.evaluate(() => { const A = N.App; A.newFromTemplate('seimos-100'); return N.Norms.ui.panel(A) + A.panelCost(); });
   chk(!/TODO/.test(ui) && /prielaida – tikslinama/.test(ui), 'vartotojui rodoma „prielaida – tikslinama“, ne TODO');

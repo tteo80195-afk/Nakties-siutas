@@ -5,7 +5,7 @@
         buttonsHTML(p, f, list, i), click(app, d), wallPanelHTML(app, w), toggleBear(app, w), hi }. */
 (function () {
   const N = (window.N = window.N || {});
-  const G = N.G, S = N.Core.Structure;
+  const G = N.G, CS = N.Core.Structure;
   const t = (s, v) => (N.t ? N.t(s, v) : s);
   const f1 = (v) => N.fmtN(v, 1);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -18,9 +18,9 @@
   /** Pritaiko pasiūlymą: vienas app.commit() – vienas atšaukimo žingsnis. */
   function apply(app, f, k) {
     if (!app || app.locked || !f || !f.bay) return false;
-    const pr = S.proposals(app.p, f).find((x) => x.k === k);
+    const pr = CS.proposals(app.p, f).find((x) => x.k === k);
     if (!pr) return false;
-    S.applyOps(app.p, pr.ops);
+    CS.applyOps(app.p, pr.ops);
     N.Span.hi = null;
     app.commit();
     if (app.toast) app.toast(t('Pritaikyta: {l}. Atšaukti – Ctrl+Z.', { l: pr.label }));
@@ -36,13 +36,13 @@
       if (w.ext || w.kind === 'fence' || !N.isBearingWall(w)) return;
       h += `<line x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}" stroke="#111317" stroke-width="${((w.t || 12) * 0.55).toFixed(1)}" stroke-dasharray="${px(3)} ${px(3)}" stroke-opacity="0.85"/>`;
     });
-    S.beamsOf(p, li).forEach((b, i) => {
-      const r = S.beamRow(b), hw = (r.bMm || 200) / 20, u = unit(b.a, b.b), n = [-u[1] * hw, u[0] * hw];
+    CS.beamsOf(p, li).forEach((b, i) => {
+      const r = CS.beamRow(b), hw = (r.bMm || 200) / 20, u = unit(b.a, b.b), n = [-u[1] * hw, u[0] * hw];
       [1, -1].forEach((sg) => { h += `<line x1="${(b.a[0] + n[0] * sg).toFixed(1)}" y1="${(b.a[1] + n[1] * sg).toFixed(1)}" x2="${(b.b[0] + n[0] * sg).toFixed(1)}" y2="${(b.b[1] + n[1] * sg).toFixed(1)}" stroke="#7a2e8e" stroke-width="${px(1.6)}" stroke-dasharray="${px(7)} ${px(4)}"/>`; });
       const m = [(b.a[0] + b.b[0]) / 2, (b.a[1] + b.b[1]) / 2], ang = (Math.atan2(u[1], u[0]) * 180) / Math.PI, a2 = ang > 90 || ang < -90 ? ang + 180 : ang;
-      h += `<text x="${m[0].toFixed(1)}" y="${(m[1] - hw - 4).toFixed(1)}" font-size="${px(11)}" fill="#7a2e8e" text-anchor="middle" transform="rotate(${a2.toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)})">S-${S.allBeams(p).indexOf(b) + 1} ${esc(r.id)}</text>`;
+      h += `<text x="${m[0].toFixed(1)}" y="${(m[1] - hw - 4).toFixed(1)}" font-size="${px(11)}" fill="#7a2e8e" text-anchor="middle" transform="rotate(${a2.toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)})">S-${CS.allBeams(p).indexOf(b) + 1} ${esc(r.id)}</text>`;
     });
-    S.colsOf(p, li).forEach((c) => { const hw = (S.colRow(c).bMm || 100) / 20 + 2; h += `<rect x="${c.x - hw}" y="${c.y - hw}" width="${2 * hw}" height="${2 * hw}" fill="#111317"/>`; });
+    CS.colsOf(p, li).forEach((c) => { const hw = (CS.colRow(c).bMm || 100) / 20 + 2; h += `<rect x="${c.x - hw}" y="${c.y - hw}" width="${2 * hw}" height="${2 * hw}" fill="#111317"/>`; });
     const H = N.Span.hi;
     if (H && H.p === p && H.li === li) h += `<polygon points="${rectPts(H.rect).map((v) => v.join(',')).join(' ')}" fill="${COL}" fill-opacity="0.14" stroke="${COL}" stroke-width="${px(2.5)}" stroke-dasharray="${px(9)} ${px(5)}"/><line x1="${H.A[0]}" y1="${H.A[1]}" x2="${H.B[0]}" y2="${H.B[1]}" stroke="${COL}" stroke-width="${px(2.5)}"/>`;
     return h + '</g>';
@@ -51,18 +51,18 @@
   /* ---------- Brėžiniai: plano lapas ir pjūviai ---------- */
   const Yf = (q) => [q[0], -q[1]];
   function planHook(r, p, li, S) {
-    const out = r.out, bm = S.beamsOf(p, li), cs = S.colsOf(p, li);
+    const out = r.out, bm = CS.beamsOf(p, li), cs = CS.colsOf(p, li);
     if (!bm.length && !cs.length) return;
     const u = (mm) => (mm * S) / 10;
     bm.forEach((b) => {
-      const R = S.beamRow(b), hw = (R.bMm || 200) / 20, e = unit(b.a, b.b), n = [-e[1] * hw, e[0] * hw];
+      const R = CS.beamRow(b), hw = (R.bMm || 200) / 20, e = unit(b.a, b.b), n = [-e[1] * hw, e[0] * hw];
       const q = [[b.a[0] + n[0], b.a[1] + n[1]], [b.b[0] + n[0], b.b[1] + n[1]], [b.b[0] - n[0], b.b[1] - n[1]], [b.a[0] - n[0], b.a[1] - n[1]]].map(Yf);
       out.ln(q[0], q[1], 'hid', { L: 'KONSTRUKCIJOS', dash: true, col: '#111317' });
       out.ln(q[3], q[2], 'hid', { L: 'KONSTRUKCIJOS', dash: true, col: '#111317' });
       const m = [(b.a[0] + b.b[0]) / 2, (b.a[1] + b.b[1]) / 2], ang = (Math.atan2(-e[1], e[0]) * 180) / Math.PI, a2 = ang > 90 || ang < -90 ? ang + 180 : ang;
-      out.tx(m[0] - n[0] * 1.6, -(m[1] - n[1] * 1.6) + u(0.8), 'S-' + (S.allBeams(p).indexOf(b) + 1) + ' ' + R.id + ', L = ' + Math.round(G.dist(b.a, b.b) * 10) + ' mm', { h: 1.9, rot: a2, L: 'KONSTRUKCIJOS', halo: true });
+      out.tx(m[0] - n[0] * 1.6, -(m[1] - n[1] * 1.6) + u(0.8), 'S-' + (CS.allBeams(p).indexOf(b) + 1) + ' ' + R.id + ', L = ' + Math.round(G.dist(b.a, b.b) * 10) + ' mm', { h: 1.9, rot: a2, L: 'KONSTRUKCIJOS', halo: true });
     });
-    cs.forEach((c) => { const hw = (S.colRow(c).bMm || 100) / 20; out.rect(c.x - hw, -(c.y - hw), c.x + hw, -(c.y + hw), 'cut', { f: '#111317', L: 'KONSTRUKCIJOS' }); out.tx(c.x + hw + u(1), -c.y - u(2.6), 'K-' + (S.allCols(p).indexOf(c) + 1), { h: 1.8, a: 'start', L: 'KONSTRUKCIJOS', halo: true }); });
+    cs.forEach((c) => { const hw = (CS.colRow(c).bMm || 100) / 20; out.rect(c.x - hw, -(c.y - hw), c.x + hw, -(c.y + hw), 'cut', { f: '#111317', L: 'KONSTRUKCIJOS' }); out.tx(c.x + hw + u(1), -c.y - u(2.6), 'K-' + (CS.allCols(p).indexOf(c) + 1), { h: 1.8, a: 'start', L: 'KONSTRUKCIJOS', halo: true }); });
   }
   /** Pjūvis: perkirstos sijos – užpildyti stačiakampiai po perdanga, matomos – kontūras; kolonos; paryškintas laukas (tik programoje). */
   function sectHook(r, p, sec, S, o) {
@@ -70,9 +70,9 @@
     const lv = lvls(p);
     const u = (mm) => (mm * S) / 10;
     const zTop = (li) => { const L = N.getLevel(p, li) || { height: 280, slab: 30 }; return N.levelZ(p, li) + L.height; };
-    S.allBeams(p).forEach((b, i) => {
+    CS.allBeams(p).forEach((b, i) => {
       if (!lv.includes(b.level)) return;
-      const R = S.beamRow(b), z1 = zTop(b.level), z0 = z1 - (R.hMm || 200) / 10, hw = (R.bMm || 200) / 20;
+      const R = CS.beamRow(b), z1 = zTop(b.level), z0 = z1 - (R.hMm || 200) / 10, hw = (R.bMm || 200) / 20;
       const da = fr.d(b.a[0], b.a[1]) - fr.d0, db = fr.d(b.b[0], b.b[1]) - fr.d0;
       const fill = R.mat === 'glulam' ? { f: '#e9d6a8', pat: 'wood' } : { f: '#4b505a' };
       if (da * db < 0) { // perkirsta
@@ -86,10 +86,10 @@
         else out.rect(Math.min(ha, hb), z0, Math.max(ha, hb), z1, 'hid', { L: 'PJUVIAI' });
       }
     });
-    S.allCols(p).forEach((c, i) => {
+    CS.allCols(p).forEach((c, i) => {
       if (!lv.includes(c.level)) return;
-      const R = S.colRow(c), hw = (R.bMm || 100) / 20, d = fr.d(c.x, c.y) - fr.d0, h = fr.h(c.x, c.y), z0 = N.levelZ(p, c.level);
-      const bm = S.allBeams(p).find((b) => b.id === c.beam || b.id === c.under), zt = c.beam && bm ? zTop(c.level) - (S.beamRow(bm).hMm || 200) / 10 : zTop(c.level);
+      const R = CS.colRow(c), hw = (R.bMm || 100) / 20, d = fr.d(c.x, c.y) - fr.d0, h = fr.h(c.x, c.y), z0 = N.levelZ(p, c.level);
+      const bm = CS.allBeams(p).find((b) => b.id === c.beam || b.id === c.under), zt = c.beam && bm ? zTop(c.level) - (CS.beamRow(bm).hMm || 200) / 10 : zTop(c.level);
       if (Math.abs(d) <= hw) out.rect(h - hw, z0, h + hw, zt, 'cut', { f: '#4b505a', L: 'PJUVIAI' });
       else if (d < 0) out.rect(h - hw, z0, h + hw, zt, 'thin', { L: 'PJUVIAI' });
       else return;
@@ -138,7 +138,7 @@
   /** Pasiūlymų mygtukai po radiniu (norms.js findingExtra). list – 'nf' | 'nfr', i – radinio indeksas. */
   function buttonsHTML(p, f, list, i) {
     if (!f || !f.bay) return '';
-    const P = S.proposals(p, f);
+    const P = CS.proposals(p, f);
     let h = `<div class="nspan"><small>${esc(t('Pasiūlymai (vienas atšaukimo žingsnis, sąmata atsinaujina):'))}</small>`;
     P.forEach((x) => { h += `<button class="btn sm nfix" data-nspan="${list}:${i}:${x.k}" title="${esc(t('Vienas atšaukimo žingsnis (Ctrl+Z)'))}">${esc(t('Pataisyti:'))} ${esc(x.label)}</button>`; });
     if (!P.length) h += `<small>${esc(t('Tinkamo automatinio pasiūlymo nėra – sprendimą parinks konstruktorius.'))}</small>`;
@@ -177,5 +177,5 @@
   }
 
   // N.Span – UI ir suderinamumas: branduolio funkcijos (N.Core.Structure) + plano, pjūvio ir normų sąrašo dalis
-  N.Span = Object.assign({}, S, { wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
+  N.Span = Object.assign({}, CS, { wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
 })();

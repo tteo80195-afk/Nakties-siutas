@@ -198,7 +198,7 @@
     const est = N.estimate(p);
     let A = null; try { A = N.Core.areas(p); } catch (e) {}
     const levels = p.levels.map((l) => l.idx).filter((i) => p.rooms.some((r) => r.level === i && !N.isOutdoor(r) && r.pts.length >= 3)).sort((a, b) => a - b);
-    // T33: vienas kainos šaltinis – bazinė kaina (sąmata) + pavadinti priedai = statybos kaina; P50 / P90 – simuliacija (price-summary.js)
+    // T33: vienas kainos šaltinis – bazinė kaina (sąmata) + pavadinti priedai = statybos kaina; P50 / P90 – simuliacija (core/price-summary.js)
     const PS = N.Price ? N.Price.summary(p, pro && opts.offer !== 'cost' ? { est, cp } : { est }) : { base: Math.round(cp(est.total)), adds: [], addSum: 0, total: Math.round(cp(est.total)), p50: null, p90: null, unc: null };
     const E = (v) => N.fmtMoney(v);
     const naud = A ? A.naud : est.net;

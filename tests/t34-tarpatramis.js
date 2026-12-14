@@ -136,7 +136,7 @@ const PROGS = [
       // ekrano kopija po pasiūlymo „sija su kolonomis“: planas su punktyrine sija ir kolonomis, pjūvis su sija ir kolonomis
       await pg.evaluate(async () => { const btn = [...document.querySelectorAll('#pb [data-nspan]')].find((x) => x.dataset.nspan.endsWith(':col')); btn.click(); await new Promise((r) => setTimeout(r, 250)); });
       await pg.screenshot({ path: path.join(REP, 't34-tarpatramis-3-sija-kolonos.png') });
-      await pg.evaluate(async () => { const A = N.App, D = N.Drawings; N.DrawingsUI.state(A.p).A = { axis: 'y', pos: 553 }; N.DrawingsUI.sec = 'A'; N.DrawingsUI.open(A, 'sect'); await new Promise((r) => setTimeout(r, 600)); });
+      await pg.evaluate(async () => { const A = N.App, D = N.Drawings; N.DrawingsUI.state(A.p).A = { axis: 'y', pos: 830 }; // per koloną K-2 N.DrawingsUI.sec = 'A'; N.DrawingsUI.open(A, 'sect'); await new Promise((r) => setTimeout(r, 600)); });
       await pg.screenshot({ path: path.join(REP, 't34-tarpatramis-4-pjuvis-sija.png') });
       await pg.evaluate(async () => { N.DrawingsUI.close(); N.DrawingsUI.lvl = 0; N.DrawingsUI.open(N.App, 'plan'); await new Promise((r) => setTimeout(r, 600)); });
       await pg.screenshot({ path: path.join(REP, 't34-tarpatramis-5-planas-sija.png') });

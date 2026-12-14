@@ -126,7 +126,7 @@
       if (c.address) R.push(['Statybos vieta', c.address]);
       R.push(['Pasiūlymas galioja, d.', Pro.s.validity]);
     }
-    // T33: vienas kainos šaltinis – bazinė kaina + pavadinti priedai = statybos kaina; P50 / P90 (price-summary.js)
+    // T33: vienas kainos šaltinis – bazinė kaina + pavadinti priedai = statybos kaina; P50 / P90 (core/price-summary.js)
     const PS = N.Price ? N.Price.summary(p, { est }) : null;
     if (PS) {
       R.push([]);

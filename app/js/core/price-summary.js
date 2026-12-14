@@ -1,4 +1,4 @@
-/* T33. Vienas kainos šaltinis (agentas S2).
+/* T33. Vienas kainos šaltinis (agentas S2). Failas: app/js/core/price-summary.js (kraunamas prieš model.js; viską skaito kvietimo metu).
    Bazinė kaina = sąmatos suma (N.estimate). Priedai – aiškiai pavadinti ir su suma, iš to paties statybų grafiko kaip „Statybos“ skiltis
    (N.Schedule, 2 modelis, be netikėtumų): darbai, kurių nėra sąmatoje, pasirinktos rizikų mažinimo priemonės, žiemos priemonės,
    laikinas šildymas, medžiagų brangimas statybų metu. Bazinė kaina + priedai = statybos kaina (tiek sumokama statybų žaidime be netikėtumų).
@@ -123,5 +123,8 @@
     return R;
   }
 
-  N.Price = { summary, eqText, rangeText, uncText, addLines, html, xlsxRows };
+  // ARCHITEKTURA-v2: kainos santrauka – core sluoksnyje (N.Core.priceSummary); N.Price – tas pats objektas UI ir dokumentų kodui
+  N.Core = N.Core || {};
+  N.Price = N.Core.Price = { summary, eqText, rangeText, uncText, addLines, html, xlsxRows };
+  N.Core.priceSummary = summary;
 })();

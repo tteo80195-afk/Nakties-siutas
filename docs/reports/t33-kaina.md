@@ -15,7 +15,7 @@ P50 213 904, PDF „205 000 € ±10 %“ ir „184–225 tūkst. €“. Priež
 | Kliento PDF | `est.total`, suapvalinta iki tūkstančio, ±10 % (fiksuota taisyklė, nesusijusi su GRK-06) |
 | Pilnas PDF, XLSX, pasiūlymas | `est.total` |
 
-## Sprendimas: `N.Price.summary(p)` (app/js/price-summary.js)
+## Sprendimas: `N.Price.summary(p)` (app/js/core/price-summary.js)
 
 Viena funkcija grąžina:
 
@@ -64,7 +64,7 @@ Pradžia lapkritį su žiemos priemonėmis (kubas-160): + žiemos priemonės 2 7
 
 ## € dokumentuose, T – tik žaidime (savininko sprendimas)
 
-- `N.fmtMoney(v, {markup})` – € dokumentams ir sąmatai; antkainis perduodamas aiškiu parametru.
+- Viena funkcija `N.Core.money(v, ctx)` (app/js/core/format.js): ctx `'doc'` – €, `'game'` – T, arba `{ctx, markup}` – antkainis aiškiu parametru. `N.fmtMoney(v, {markup})`, `N.fmtTer`, `N.fmtT`, `N.fmtE` – ploni apvalkalai į ją.
 - `N.fmtTer(v)` – T, tik žaidimo balansui: piniginė (`#bal`, piniginės langas), „jūsų tereriai“, mokėjimai ir įvykiai vykstant statyboms (simui.js runPanel, senas 1 modelis app.js).
 - `N.fmtT` – istorinis vardas (naudoja ~90 vietų), dabar = `N.fmtMoney` (€); `N.fmtE` – irgi €.
 - export.js nebekeičia globalaus `N.fmtT` kitų modulių lapams: `N.PriceUnc.pdfPage`, `N.Norms.pdfPage`, `N.Eng.pdfPages` gauna `{money}` parametrą.
@@ -75,16 +75,32 @@ Pradžia lapkritį su žiemos priemonėmis (kubas-160): + žiemos priemonės 2 7
 
 - **Preliminarių kainų taisyklė**: fiksuotas „±10 %“ kliento PDF pašalintas; `est.estShare` dabar skaičiuoja tas pačias eilutes kaip GRK-06 būsena „įvertinimas“ (anksčiau savi įkainiai buvo laikomi preliminariais); PDF slenkstis suvienodintas su skydeliu (2 %).
 - **Pro.apply** keičia `N.PRICES` vietoje nedidindamas `_rev` → dabar didina `N.PRICES_REV`; jį tikrina `App.est()` talpykla, `simModel` ir `N.Price` raktai.
-- **T41**: `N.fmtMonths` perkeltas į estimate.js, visada 1 skaitmuo po kablelio (14 → „14,0“); atsarginiai keliai (export.js, pdf-client.js, senas „Statybos“ skydelis) naudoja tą pačią funkciją.
+- **T41**: `N.Core.months` (core/format.js; `N.fmtMonths` – apvalkalas), visada 1 skaitmuo po kablelio (14 → „14,0“); atsarginiai keliai (export.js, pdf-client.js, senas „Statybos“ skydelis) naudoja tą pačią funkciją.
 
-## Testas `tests/t33-viena-kaina.js` – OK 58/58
+## ARCHITEKTURA-v2 E1 (koordinatoriaus nurodymu)
+
+- `app/js/core/pricebook.js` – `N.Core.PriceBook.get(code)` → {m, d, h, u, name, src, from: PRICES | SHEET | KAT | OWN, checked}, `PriceBook.unit(code, mult)`;
+  `N.unitPrice` ir `estimate.js` `add()` skaito per jį.
+- `app/js/core/takeoff-items.js` – baldų šaka perkelta iš estimate.js: `N.Core.itemLines(p, it)` (pagrindinė eilutė + stalviršis, kiekiai pilnu tikslumu, b.el = daiktas),
+  `N.Core.itemQuote(p, it)` = Σ eilučių. estimate.js baldų šaka kviečia itemLines; kitchen.js `summary()` – itemQuote; katalogo kortelė – per S4 `N.catalogQuote` → itemQuote
+  (S4 laikinas `tempQuote` catalog-variants.js nebenaudojamas – gali būti ištrintas).
+- Vienas `N.itemMult` (catalog-plus.js); kat-import.js (KAT spalvos kaina) ir kitchen.js (stalviršio ilgis) registruoja taisykles `N.itemMultRules`. `grep -c "N.itemMult ="` = 1.
+- Kainos santrauka perkelta į `app/js/core/price-summary.js` (`N.Core.priceSummary`, `N.Price` – tas pats objektas).
+- core/format.js, pricebook.js, takeoff-items.js, price-summary.js kraunami app/index.html prieš model.js.
+- Apvalinama tik rodant: itemLines kiekių nebeapvalina (`toFixed(2)` pašalintas). 29 šablonų sąmatos prieš / po – 0 skirtumų; `node tests/golden.js --check` –
+  skirtumai tik `struct` kodai (str-span, S1 T34 darbas), sumų ir kiekių pokyčių nėra, todėl docs/golden-changes.md įrašų ir `--write` iš S2 nereikia.
+- `tests/viena-kaina.js` – OK 5/5: 1124 deriniai (kiekvienas katalogo daiktas su kaina × dydis × su stalviršiu ir be): kortelė = itemQuote = Σ sąmatos eilučių su to daikto b.el
+  (51 virtuvės modulis – ir = virtuvės eilutė), didžiausias skirtumas 0,0000 €; PriceBook 809 kodai (PRICES 61, SHEET 285, KAT 463); vienas N.itemMult; core failų tvarka.
+  Elektros taškai (ELE-02/03/04) sąmatoje sumuojami bendroje eilutėje – jiems tikrinama kortelė = itemQuote.
+
+## Testas `tests/t33-viena-kaina.js` – OK 61/61
 
 3 šablonams (seimos-100, su-garazu-120, kubas-160): base + Σ adds = total tiksliai; total = „Statybos“ etapų suma; P50/P90 = MC;
 sąmatos skydelio DOM (didelis skaičius, eilutė, eilutės, P50/P90; visos € sumos viršuje – iš N.Price arba medžiagos/darbai);
 „Statybos“ skydelis; kliento PDF ir pilnas PDF (pdftotext: visos € sumos kliento PDF – iš N.Price; nėra „±10 %“, „tūkst. €“);
 XLSX reikšmės; jokios „ T“ valiutos ar „1 T = 1 €“ sąmatoje, PDF, XLSX; piniginė – T; T41 mėnesiai su 1 skaitmeniu po kablelio.
 Papildomai: žiemos pradžia su žiemos priemonėmis; statybininko kaina užsakovui (antkainis 15 %) skydelyje, komerciniame PDF, vidinėje kalkuliacijoje, XLSX;
-antkainis – aiškiu parametru, globalus `N.fmtT` nekeičiamas; `Pro.apply` be `_rev` – kaina perskaičiuojama; `estShare` = GRK-06 „įvertinimas“.
+antkainis – aiškiu parametru, globalus `N.fmtT` nekeičiamas; Σ rodomų etapų sumų vs bazinė kaina ≤ etapų × 0,5 €; `Pro.apply` be `_rev` – kaina perskaičiuojama; `estShare` = GRK-06 „įvertinimas“.
 
 Pakeisti kitų testų lūkesčiai: `tests/scenarijai-08-10.js` – kaina už m² skydelyje ieškoma su „€“ vietoj „T“.
 

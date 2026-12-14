@@ -157,5 +157,7 @@
   "0:11:driveway": 27.65
  },
  "cls": "A++",
- "struct": []
+ "struct": [
+  "str-span"
+ ]
 }

@@ -59,7 +59,7 @@
       const p = app.p, c = p.client || {};
       const mk = +this.s.markup || 0;
       const own = e.lines.filter((l) => l.src === 'own').length;
-      // T33: tas pats kainos šaltinis (price-summary.js): savikaina ir kaina užsakovui = bazinė + priedai
+      // T33: tas pats kainos šaltinis (core/price-summary.js): savikaina ir kaina užsakovui = bazinė + priedai
       const PS = N.Price ? N.Price.summary(p, { est: e }) : null, PSc = PS ? N.Price.summary(p, { est: e, cp: (v) => this.client(v) }) : null;
       return `<div><h2>Statybininkui</h2>
         <div class="kpi"><div><b>${N.fmtMoney(PS ? PS.base : e.total)}</b><span>bazinė savikaina</span></div><div><b>${N.fmtMoney(PS ? PSc.base - PS.base : e.total * mk / 100)}</b><span>antkainis ${mk} %</span></div><div class="hi" style="grid-column:1/-1"><b>${N.fmtMoney(PSc ? PSc.total : this.client(e.total))}</b><span>statybos kaina užsakovui${this.s.company ? ' · ' + esc(this.s.company) : ''}</span></div></div>

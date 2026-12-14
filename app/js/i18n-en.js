@@ -3509,7 +3509,7 @@
   "Excel su lapu „Pagrindimas“": "Excel with the “Basis” sheet",
   "Užverti": "Close",
   "Patikrintos kainos: {p} % sumos": "Verified prices: {p} % of the total",
-  // T33 vienas kainos šaltinis, € dokumentuose (agentas S2): app/js/price-summary.js, simui.js, pdf-client.js
+  // T33 vienas kainos šaltinis, € dokumentuose (agentas S2): app/js/core/price-summary.js, simui.js, pdf-client.js
   "Darbai, kurių nėra sąmatoje: {s}": "Work not in the estimate: {s}",
   "Geologiniai tyrimai neužsakyti (išbraukta iš sąmatos)": "Geological survey not ordered (removed from the estimate)",
   "Kiti grafiko pokyčiai": "Other schedule changes",

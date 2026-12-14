@@ -89,6 +89,8 @@ Cedreo lenkia arba lygus 10 srityse: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11. Mes aiškia
 10. **Statybų simuliacija:** 5 cm išlyginamasis sluoksnis (6 sav. džiūvimas), mūrinio namo apdailos dalis 6 %, fiksuotos kainos etapams be sąmatos eilutės.
 11. **Patikrinti specialistams:** A++ (energinio naudingumo ekspertas), gaisrinė sauga, konstrukcijų ribos, inžinerijos prielaidos.
 12. **Sujungimas:** šaka `naktis-cedreo` → `main` – tavo sprendimas (aš main neliečiau).
+13. **Grindys ant šiltintos pamatų plokštės (PAM-02):** sąmata dar prideda GRI-01 (šiltinimas + išlyginamasis sluoksnis 39 €/m²), nors plokštė jau šiltinta – galimas dvigubas šiltinimas; grindinis šildymas (GRI-02) ant PAM-02 jau ištaisytas (S5). Patikrinti PAM-02 įkainio sudėtį su kainų pokalbiu.
+14. **Pakuočių dydžiai** (vinilas 2,0 m², parketlentės 1,9 m², gipsinis tinkas 30 kg / 13 kg/m²) – prielaidos, patikrinti.
 
 
 - Git: visas nakties darbas push'inamas į viešą repozitoriją tteo80195-afk/Nakties-siutas, šaka `naktis-cedreo` (bent kas valandą ir po kiekvieno didesnio etapo). Į `main` nepush'inu – sujungti (merge) nuspręsi tu. Prieš pirmą push'ą istorija patikrinta: slaptažodžių, raktų ir asmeninių duomenų nėra (autorius visur „Claude <noreply@anthropic.com>“). Trečiųjų šalių bibliotekos `app/vendor` – MIT/Apache (three.js, jsPDF, pdf.js, three-gpu-pathtracer), šriftas Work Sans – OFL; jas viešai platinti galima.

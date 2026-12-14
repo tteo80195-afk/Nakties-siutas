@@ -158,6 +158,7 @@
  },
  "cls": "A++",
  "struct": [
+  "str-span",
   "str-span"
  ]
 }

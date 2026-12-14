@@ -1,0 +1,15 @@
+{
+ "id": "ASM-INT-SIL175",
+ "name": "Mūrinė pertvara – silikatiniai blokeliai 175 mm",
+ "kind": "wall",
+ "role": "int",
+ "partition": "SIE-06",
+ "bearing": true,
+ "fit": "core",
+ "layers": [
+  { "id": "fin-a", "name": "Kalkių-cementinis tinkas", "t": 15, "mat": "plaster", "k": "fin" },
+  { "id": "core", "name": "Silikatiniai blokeliai", "t": 175, "mat": "sil", "k": "str" },
+  { "id": "fin-b", "name": "Kalkių-cementinis tinkas", "t": 15, "mat": "plaster", "k": "fin" }
+ ],
+ "note": "Σ 205 mm (≥ 15 cm – laikanti, N.BEARING_T). Priskiriama sienai per wallProps. Kai projekto pertvaros v1 tipas SIE-06, numatytoji pertvara naudoja šį rinkinį, bet storis derinamas prie settings.intWall (fit), kad kiekiai nesikeistų."
+}

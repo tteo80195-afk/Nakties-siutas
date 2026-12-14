@@ -2554,6 +2554,36 @@
     "pdf-pp"
    ],
    "notes": "not linked to settings.extWall/U_WALL/BOM"
+  },
+  {
+   "id": "N.Core.openingLines/openingCost/winU",
+   "file": "core/openings.js",
+   "line": 1,
+   "computes": "opening takeoff lines, cost, window Uw (single source)",
+   "inputs": "o",
+   "outputs": "lines / EUR / W/m2K",
+   "units": "m2,m,vnt,EUR",
+   "consumers": [
+    "N.estimate",
+    "OpenSched",
+    "Norms.energy",
+    "Eng.heatLoss"
+   ],
+   "notes": "S5"
+  },
+  {
+   "id": "N.Packs",
+   "file": "quantities.js",
+   "line": 1,
+   "computes": "pack table lookup and counts (single source)",
+   "inputs": "material/line",
+   "outputs": "packs",
+   "units": "",
+   "consumers": [
+    "N.BOM",
+    "N.Orders"
+   ],
+   "notes": "table data/orders/lt-uzsakymai.json packs keyed by material"
   }
  ],
  "duplicates": [
@@ -2660,7 +2690,7 @@
    ],
    "severity": "medium",
    "note": "copied logic",
-   "status": "unified: N.openingLines/N.openingCost (estimate.js) used by estimate and OpenSched"
+   "status": "unified: N.Core.openingLines/openingCost (app/js/core/openings.js) used by estimate and OpenSched"
   },
   {
    "id": "D10",
@@ -2744,7 +2774,7 @@
    ],
    "severity": "low",
    "note": "",
-   "status": "unified: N.Norms.U.winOf (norms.js U_WIN_OF) used by energy, Eng.heatLoss, OpenSched"
+   "status": "unified: N.Core.winU + N.Core.U_WIN (app/js/core/openings.js) used by norms energy, Eng.heatLoss, OpenSched"
   },
   {
    "id": "D17",

@@ -66,7 +66,7 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
   await pg.click('#start [data-act="genwish"]', { timeout: 5000 }).catch((e) => chk(false, 'T31: paspaudimas', e.message.split('\n')[0]));
   await pg.waitForTimeout(800);
   const s31 = await pg.evaluate(() => ({ start: !document.querySelector('#start').hidden, dlg: !!(document.querySelector('#dlg') || {}).open, gen: !!document.querySelector('#dlg [data-gengo]'), id: N.App.p && N.App.p.id, rooms: N.App.p ? N.App.p.rooms.length : -1 }));
-  chk(!s31.start && s31.dlg && s31.gen && s31.id !== before31 && s31.rooms === 0, 'T31: sukurtas naujas projektas ir atidarytas generatoriaus dialogas', JSON.stringify(s31));
+  chk(s31.dlg && s31.gen && s31.id === before31, 'T31/T39: atidarytas generatoriaus dialogas; projektas kuriamas tik pasirinkus variantą (tuščio nėra)', JSON.stringify(s31));
   const closeBtn = await pg.$('#dlg button[value="close"], #dlg [value="no"], #dlg .x');
   await pg.evaluate(() => { const d = document.querySelector('#dlg'); if (d && d.open) d.close(); });
 

@@ -1,0 +1,19 @@
+{
+ "id": "ASM-EXT-SIE04",
+ "name": "Išorinė siena – medinis karkasas",
+ "kind": "wall",
+ "role": "ext",
+ "structure": "SIE-04",
+ "bearing": true,
+ "fit": "ins",
+ "layers": [
+  { "id": "fin-out", "name": "Plonasluoksnis tinkas su armuotu klijų sluoksniu", "t": 10, "mat": "render", "k": "fin" },
+  { "id": "ins", "name": "Akmens vata", "t": 162.5, "mat": "wool", "k": "ins", "lambda": 0.035 },
+  { "id": "osb", "name": "OSB plokštė", "t": 15, "mat": "wood", "k": "str" },
+  { "id": "core", "name": "Medinis karkasas 45×150 su mineraline vata", "t": 150, "mat": "wool", "k": "str" },
+  { "id": "vcl", "name": "Garo izoliacinė plėvelė", "t": 0, "mat": "mem", "k": "mem" },
+  { "id": "service", "name": "Instaliacinis sluoksnis su mineraline vata", "t": 50, "mat": "wool", "k": "fin" },
+  { "id": "fin-in", "name": "Gipso kartono plokštė", "t": 12.5, "mat": "gk", "k": "fin" }
+ ],
+ "note": "Σ 400 mm = v1 plano storis settings.extWall 40 cm. Karkaso sluoksniai – kaip details.js N.Layers (SIE-04); išorinis šiltinimas (fit) derinamas prie plano storio."
+}

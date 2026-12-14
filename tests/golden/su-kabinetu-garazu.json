@@ -179,6 +179,7 @@
  "cls": "A++",
  "struct": [
   "str-offset",
+  "str-span",
   "str-span"
  ]
 }

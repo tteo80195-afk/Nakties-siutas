@@ -217,7 +217,7 @@
     const pro = N.Pro && N.Pro.on ? N.Pro : null;
     const offer = pro ? (opts.offer === 'cost' ? 'cost' : 'client') : null;
     const cp = (v) => (offer === 'client' ? pro.client(v) : v);
-    // T33: vienas kainos šaltinis – bazinė kaina (sąmata) + pavadinti priedai = statybos kaina; P50 / P90 – simuliacija (price-summary.js)
+    // T33: vienas kainos šaltinis – bazinė kaina (sąmata) + pavadinti priedai = statybos kaina; P50 / P90 – simuliacija (core/price-summary.js)
     const PS = N.Price ? N.Price.summary(p, offer === 'client' ? { est, cp } : { est }) : { base: Math.round(cp(est.total)), adds: [], addSum: 0, total: Math.round(cp(est.total)), p50: null, p90: null, unc: null };
     const PSc = pro && offer === 'cost' && N.Price ? N.Price.summary(p, { est, cp: (v) => pro.client(v) }) : null; // vidinėje kalkuliacijoje – ir kaina užsakovui
     const addRow = (a) => [(a.amount < 0 ? '− ' : '+ ') + a.name, (a.amount < 0 ? '− ' : '') + N.fmtMoney(Math.abs(a.amount))];

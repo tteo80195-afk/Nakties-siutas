@@ -186,12 +186,15 @@
           if (G.dist(p1, p2) < 0.5) continue;
           const kk = segKey(p1, p2);
           let e = map.get(kk);
-          if (!e) { e = { a: p1, b: p2, rooms: [] }; map.set(kk, e); }
-          if (!e.rooms.includes(r.id)) e.rooms.push(r.id);
+          if (!e) { e = { a: p1, b: p2, rooms: [], at: {} }; map.set(kk, e); }
+          if (!e.rooms.includes(r.id)) { e.rooms.push(r.id); e.at[r.id] = [i, sp[k].t, sp[k + 1].t]; } // V2-E3: kraštinė ir padėtis – sienos raktui
         }
       }
     });
-    const raw = [...map.values()].map((e) => ({ a: e.a, b: e.b, rooms: e.rooms, ext: e.rooms.length === 1 }));
+    const raw = [...map.values()].map((e) => ({ a: e.a, b: e.b, rooms: e.rooms, ext: e.rooms.length === 1, at: e.at }));
+    // V2-E3: stabilūs sienų raktai w:<A>|<B|ext>:<n> ir wallProps (core/walls.js); be jo – kaip v1
+    const W = N.Core && N.Core.walls;
+    if (W) { W.assignKeys(raw); raw.forEach((s) => (s.sig = W.sig(p, s.key))); }
 
     // Išorės kontūrai iš išorinių atkarpų
     const loops = chainLoops(raw.filter((s) => s.ext));
@@ -205,10 +208,12 @@
       ext: s.ext,
       derived: true,
       rooms: s.rooms,
+      ...(W && s.keys ? { key: s.keys[0], keys: s.keys } : null),
     }));
     p.walls.filter((w) => w.level === li).forEach((w) =>
-      walls.push({ id: w.id, a: w.a, b: w.b, t: w.t || S.intWall, ext: !!w.ext, derived: false, rooms: [], kind: w.kind || 'wall', bearing: w.bearing === true })
+      walls.push({ id: w.id, a: w.a, b: w.b, t: w.t || S.intWall, ext: !!w.ext, derived: false, rooms: [], kind: w.kind || 'wall', bearing: w.bearing === true, ...(W ? { key: 'm:' + w.id } : null) })
     );
+    if (W) walls.forEach((w) => W.apply(p, w)); // storis = Σ sluoksnių (numatytieji – 40 / 12 cm kaip v1), bearing iš wallProps
     // T34: vidinės sienos, pažymėtos laikančiomis (p.bearing – absoliučios linijos; tarpatramio pasiūlymas ar ranka): keičiasi tipas (pamatas, sąmata), ne geometrija
     const BO = (p.bearing || []).filter((q) => q.level === li);
     if (BO.length) walls.forEach((w) => { if (!w.ext && w.kind !== 'fence' && BO.some((q) => N.onBearLine(q, w))) w.bearing = true; });

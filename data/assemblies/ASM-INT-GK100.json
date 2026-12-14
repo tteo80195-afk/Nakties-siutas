@@ -1,0 +1,15 @@
+{
+ "id": "ASM-INT-GK100",
+ "name": "Pertvara – gipso kartonas ant metalinio karkaso CW100",
+ "kind": "wall",
+ "role": "int",
+ "partition": "SIE-05",
+ "bearing": false,
+ "fit": "core",
+ "layers": [
+  { "id": "fin-a", "name": "Gipso kartono plokštė", "t": 10, "mat": "gk", "k": "fin" },
+  { "id": "core", "name": "Metalinis karkasas CW100 su mineraline vata", "t": 100, "mat": "wool", "k": "str" },
+  { "id": "fin-b", "name": "Gipso kartono plokštė", "t": 10, "mat": "gk", "k": "fin" }
+ ],
+ "note": "Σ 120 mm = v1 plano storis settings.intWall 12 cm (sąmatos kiekiai nesikeičia). Plokštės 10 mm – plano storio prielaida (tipinė 12,5 mm), tikslinama medžiagų etape."
+}

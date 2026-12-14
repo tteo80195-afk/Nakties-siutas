@@ -11,12 +11,12 @@ Sugeneruota 2026-12-14 programa „Namo konfigūratorius“. Tai projektinių pa
 ## Failai
 
 - 01 Projektiniai pasiūlymai.pdf – projektiniai pasiūlymai su spaudais, aiškinamuoju raštu ir brėžiniais (2,8 MB)
-- 02 Brėžiniai.dxf – visi brėžiniai (AutoCAD 2000, sluoksniai, matmenys) (904 kB)
+- 02 Brėžiniai.dxf – visi brėžiniai (AutoCAD 2000, sluoksniai, matmenys) (912 kB)
 - 03 Modelis.ifc – BIM modelis IFC4 (Revit, ArchiCAD) (48 kB)
-- 04 Sąmata.xlsx – sąmata su formulėmis, medžiagų kiekiai, etapai (222 kB)
+- 04 Sąmata.xlsx – sąmata su formulėmis, medžiagų kiekiai, etapai (361 kB)
 - 05 Prielaidos.md – prielaidų sąrašas: kas paimta iš numatytųjų reikšmių ar įvertinta (3 kB)
 - 06 Duomenų kilmė.csv – kilmės ataskaita: kas įvesta naudotojo, kas iš šablono ar numatyta (1 kB)
-- 07 Normų patikra.csv – normų patikrų rezultatai (supaprastinta patikra, ne ekspertizė) (12 kB)
+- 07 Normų patikra.csv – normų patikrų rezultatai (supaprastinta patikra, ne ekspertizė) (13 kB)
 
 ## STR 1.04.04:2017 8 priedo kontrolinis sąrašas
 

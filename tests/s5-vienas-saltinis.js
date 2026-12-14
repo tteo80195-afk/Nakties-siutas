@@ -1,6 +1,6 @@
 /* S5: vieno šaltinio pataisos iš kodo inventoriaus (docs/ARCHITEKTURA-inventorius.md, D5/D7/D9/D16/D21).
-   1) Langų ir durų kaina: angų žiniaraštis (N.OpenSched) = sąmatos „Langai ir durys“ eilutės (N.openingLines) – 3 šablonai;
-      lango Uw – viena funkcija N.Norms.U.winOf: žiniaraštis, energinis naudingumas (el.windows) ir šilumos nuostoliai (Eng, EN 12831).
+   1) Langų ir durų kaina (core/openings.js): angų žiniaraštis (N.OpenSched) = sąmatos „Langai ir durys“ eilutės (N.Core.openingLines) – 3 šablonai;
+      lango Uw – viena funkcija N.Core.winU: žiniaraštis, energinis naudingumas (el.windows) ir šilumos nuostoliai (Eng, EN 12831).
    2) Pakuotės – viena lentelė (N.ORDERS_DATA.packs) ir viena funkcija (N.Packs): medžiagų žiniaraščio (N.BOM, CSV) pakuočių skaičius =
       užsakymų tiekėjams (N.Orders, CSV) pakuočių skaičius kiekvienai medžiagai, kurią užsako vienas užsakymas.
    3) Stogo mediena ir plėvelė: medžiagų žiniaraščio m³ = sąmatos STK-01 m³ (N.RoofGeo.structure), plėvelė = STK-04, lotos = STK-02;
@@ -23,6 +23,8 @@ const TPL = ['seimos-100', 'keturslaitis-140', 'kubas-160'];
   await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForTimeout(1000);
   await pg.waitForFunction(() => window.N && N.App && N.OpenSched && N.Packs && N.Orders && N.openingLines, null, { timeout: 60000 });
   await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
+  const core = await pg.evaluate(() => ({ lines: N.openingLines === N.Core.openingLines, cost: N.openingCost === N.Core.openingCost, u: N.Norms.U.winOf === N.Core.winU, tbl: N.Norms.U.win === N.Core.U_WIN }));
+  chk(core.lines && core.cost && core.u && core.tbl, 'core/openings.js: N.Core.openingLines / openingCost / winU / U_WIN – vieninteliai; N.openingLines, N.Norms.U.winOf ir N.Norms.U.win – tik apvalkalai', core);
   const open = (id) => pg.evaluate(async (id) => { N.App.newFromTemplate(id); await new Promise((r) => setTimeout(r, 500)); return N.App.p.name; }, id);
 
   for (const id of TPL) {

@@ -1,0 +1,16 @@
+{
+ "id": "ASM-EXT-SIE02",
+ "name": "Išorinė siena – akytojo betono blokeliai, tinkuojamas fasadas",
+ "kind": "wall",
+ "role": "ext",
+ "structure": "SIE-02",
+ "bearing": true,
+ "fit": "ins",
+ "layers": [
+  { "id": "fin-out", "name": "Plonasluoksnis tinkas su armuotu klijų sluoksniu", "t": 10, "mat": "render", "k": "fin" },
+  { "id": "ins", "name": "Grafitinis EPS", "t": 75, "mat": "eps", "k": "ins", "lambda": 0.031 },
+  { "id": "core", "name": "Akytojo betono blokeliai", "t": 300, "mat": "aer", "k": "str" },
+  { "id": "fin-in", "name": "Vidinis kalkių-cementinis tinkas", "t": 15, "mat": "plaster", "k": "fin" }
+ ],
+ "note": "Σ 400 mm = v1 plano storis settings.extWall 40 cm. Šiltinimo sluoksnis (fit) derinamas prie plano storio; tikras storis pagal N.insulOf – vėlesnis etapas (D13)."
+}
