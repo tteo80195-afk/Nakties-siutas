@@ -84,8 +84,30 @@
       if (hasAttic(p)) L.push(Lr('Tašai 25×50 (instaliacinis tarpas)', 2.5, 'air', 'air'), Lr('Gipso kartono plokštė', 1.25, 'gk'));
       return L;
     },
+    /** Viršutinio aukšto lubos iš viršaus į apačią (M-6): tikroji perdanga (PER-01 g/b / PER-02 medinė; plokščiame stoge ji – stogo
+     *  sluoksniuose), pastogėje – sąvaržos, ir lubų apdaila pagal patalpų lubų tipą (r.ceil: GK / įtempiamos / medinės). */
+    ceiling(p, li) {
+      const top = li == null ? N.topLevel(p) : li, rt = roofType(p), LS = lvl(p, top).slab || 30;
+      const ct = ceilType(p, top), timber = (p.exterior || {}).slabType === 'PER-02';
+      const fin = ct.price === 'LUB-02' ? [Lr('Ertmė iki įtempiamų lubų (perimetro profilis)', 5, 'air', 'air'), Lr('Įtempiamų lubų plėvelė', 0.1, 'gk')]
+        : ct.price === 'LUB-03' ? [Lr('Tašai 25×50', 2.5, 'air', 'air'), Lr('Medinės dailylentės', 2, 'wood')]
+        : timber || hasAttic(p) ? [Lr('Lubų tašai 25×50', 2.5, 'air', 'air'), Lr('Gipso kartono plokštė', 1.25, 'gk')]
+        : [Lr('Pakabinamų lubų profiliai CD60 (instaliacinis tarpas)', 5, 'air', 'air'), Lr('Gipso kartono plokštė', 1.25, 'gk')];
+      if (rt.flat) return fin; // perdanga – stogo sluoksnių dalis
+      if (hasAttic(p)) return [Lr('Sąvaržos 50×150 (horizontalios lubos)', 15, 'wood', 'str')].concat(fin);
+      if (timber) return [Lr('OSB plokštė 22 mm (pastogės paklotas)', 2.2, 'wood'), Lr('Medinės sijos 50×200 su mineraline vata', Math.max(15, +(LS - 7.95).toFixed(2)), 'wool', 'str'), MEM('Garo izoliacinė plėvelė')].concat(fin);
+      return [Lr('Gelžbetoninė perdanga', Math.max(16, +(LS - 10.5).toFixed(2)), 'rc', 'str')].concat(fin);
+    },
     sum: (L) => +L.reduce((s, x) => s + x.t, 0).toFixed(2),
   };
+  /** Vyraujantis viršutinio aukšto patalpų lubų tipas (pagal plotą). */
+  function ceilType(p, li) {
+    const acc = {};
+    (p.rooms || []).filter((r) => r.level === li && !N.isOutdoor(r) && r.pts && r.pts.length >= 3).forEach((r) => { const k = r.ceil || 'ceil-gk-white'; acc[k] = (acc[k] || 0) + N.G.absArea(r.pts); });
+    const id = Object.keys(acc).sort((a, b) => acc[b] - acc[a])[0] || 'ceil-gk-white';
+    return Object.assign({ id }, N.MAT[id] || { name: 'Gipso kartono lubos', price: 'LUB-01' });
+  }
+  N.Layers.ceilType = ceilType;
 
   /* ================= Braižymo pagalbinės ================= */
   const ST = {
@@ -593,6 +615,65 @@
     return { out, info: { warn, e, layers: { floor: F.FL } } };
   }
 
+  /* ================= M-6: stogas–lubos (tikroji perdanga ir lubų tipas) ================= */
+  function dRoofCeil(p, S) {
+    const out = new Out(S), warn = [];
+    const top = N.topLevel(p), rt = roofType(p), attic = hasAttic(p);
+    const RL = N.Layers.roof(p), ro = offsOf(RL), TR = ro[ro.length - 1];
+    const CL = N.Layers.ceiling(p, top), co = offsOf(CL), TC = co[co.length - 1];
+    const ct = ceilType(p, top), e = energyOf(p);
+    const AK = attic && N.Attic ? N.Attic.info(p) : null;
+    const zCeilAbs = N.levelZ(p, top) + (AK && AK.H ? AK.H : lvl(p, top).height); // lubų apačia nuo ±0,000
+    const W = 210;
+    if (rt.flat) {
+      // plokščias stogas: stogo sluoksniai su g/b perdanga, po ja – lubų apdaila
+      band(out, RL, [0, TR], [1, 0], [0, -1], () => [0, W], 'roof');
+      band(out, CL, [0, 0], [1, 0], [0, -1], () => [0, W], 'ceiling');
+      brk(out, [0, TR + 6], [0, -TC - 6]); brk(out, [W, TR + 6], [W, -TC - 6]);
+      stackCallout(out, RL, ro, 40, TR, [-30, TR + 30], -1);
+      stackCallout(out, CL, co, 150, 0, [W + 20, -TC - 24], 1);
+      vDims(out, RL.concat(CL), offsOf(RL.concat(CL)), TR, W + 12, W);
+      levelMark(out, 90, -TC, lvTxt(zCeilAbs), true, 'lubos');
+    } else {
+      const a = ((p.roof && +p.roof.pitch) || 30) * Math.PI / 180, ta = Math.tan(a), u = [Math.cos(a), Math.sin(a)], n = [Math.sin(a), -Math.cos(a)];
+      if (attic) {
+        // pastogė: nuožulnios lubos (stogo sluoksniai su GK) susikerta su horizontaliomis lubomis po sąvaržomis
+        const xk = 90, zIn = (x) => -TC + (x - xk) * ta; // stogo vidinis paviršius (GK apačia)
+        const x0 = -20, x1 = W, s1 = (x1 - x0) / u[0];
+        const Pin = [x0, zIn(x0)], B = [Pin[0] - n[0] * TR, Pin[1] - n[1] * TR];
+        band(out, RL, B, u, n, () => [0, s1], 'roof');
+        band(out, CL, [xk, 0], [1, 0], [0, -1], (i) => { const o = co[i]; const xs = xk + Math.max(0, (TC - o)) / ta + 2; return xs < x1 - 10 ? [xs - xk, x1 - xk] : null; }, 'ceiling');
+        // ertmė virš horizontalių lubų
+        out.tx(x1 - 40, 18, 'Ertmė virš sąvaržų', { h: 1.8, L: 'TEKSTAS', col: '#5d6573', halo: true });
+        brk(out, [x1, zIn(x1) + 6], [x1, -TC - 6]);
+        const sm = s1 * 0.25, Pm = [B[0] + u[0] * sm, B[1] + u[1] * sm];
+        const dots = RL.map((l, i) => [Pm[0] + n[0] * (ro[i] + l.t / 2), Pm[1] + n[1] * (ro[i] + l.t / 2)]);
+        callout(out, dots.slice().reverse(), [Pm[0] - 60, Pm[1] + 40], RL.map((l, i) => (i + 1) + '. ' + label(l)), -1);
+        stackCallout(out, CL, co, x1 - 30, 0, [x1 + 20, -TC - 30], 1);
+        vDims(out, CL, co, 0, x1 + 12, x1);
+        levelMark(out, xk + 30, -TC, lvTxt(zCeilAbs), true, 'horizontalios lubos');
+        out.tx(xk - 40, -TC - 26, 'Nuožulnios lubos ' + Math.round(a * 180 / Math.PI) + '°', { h: 1.8, L: 'TEKSTAS', col: '#5d6573', halo: true });
+      } else {
+        // šlaitinis stogas virš nešildomos ertmės: lubos – tikroji perdanga su apdaila
+        const zU0 = 30, zIn = (x) => zU0 + x * ta, x0 = -10, x1 = W, s1 = (x1 - x0) / u[0];
+        const Pin = [x0, zIn(x0)], B = [Pin[0] - n[0] * TR, Pin[1] - n[1] * TR];
+        band(out, RL, B, u, n, () => [0, s1], 'roof');
+        band(out, CL, [0, 0], [1, 0], [0, -1], () => [0, W], 'ceiling');
+        brk(out, [0, 6], [0, -TC - 6]); brk(out, [W, zIn(W) + 6], [W, -TC - 6]);
+        out.tx(110, zU0 * 0.55 + 40, 'Ertmė virš perdangos (šiltinimas – stogo šlaite)', { h: 1.8, L: 'TEKSTAS', col: '#5d6573', halo: true });
+        const sm = s1 * 0.3, Pm = [B[0] + u[0] * sm, B[1] + u[1] * sm];
+        const dots = RL.map((l, i) => [Pm[0] + n[0] * (ro[i] + l.t / 2), Pm[1] + n[1] * (ro[i] + l.t / 2)]);
+        callout(out, dots.slice().reverse(), [Pm[0] - 50, Pm[1] + 40], RL.map((l, i) => (i + 1) + '. ' + label(l)), -1);
+        stackCallout(out, CL, co, 150, 0, [W + 20, -TC - 24], 1);
+        vDims(out, CL, co, 0, W + 12, W);
+        levelMark(out, 60, -TC, lvTxt(zCeilAbs), true, 'lubos');
+      }
+    }
+    const slabName = rt.flat ? 'g/b perdanga – stogo dalis' : attic ? 'sąvaržos (pastogė)' : ((N.SLABS || {})[(p.exterior || {}).slabType || 'PER-01'] || 'Perdanga').toLowerCase() + ' ' + fmtMM(lvl(p, top).slab || 30) + ' mm (modelyje)';
+    infoBox(out, attic && !rt.flat ? 120 : -40, attic && !rt.flat ? -TC - 70 : -TC - 40, ['Lubos ir stogas', 'Lubų tipas: ' + (ct.name || 'GK'), 'Laikanti dalis: ' + slabName, 'Stogas U = ' + fU(e && e.uRoof) + ' W/(m²·K)']);
+    return { out, info: { warn, e, ceil: ct.id, slabType: (p.exterior || {}).slabType || 'PER-01', attic, flat: !!rt.flat, layers: { roof: RL, ceiling: CL } } };
+  }
+
   /* ================= Registracija ================= */
   const DEF = [
     { k: 'found', no: 1, t: 'Pamatas–siena–grindys ant grunto', f: dFound },
@@ -600,6 +681,7 @@
     { k: 'eave', no: 3, t: 'Siena–stogas', f: dEave },
     { k: 'window', no: 4, t: 'Langas–siena', f: dWindow },
     { k: 'door', no: 5, t: 'Durys–slenkstis', f: dDoor },
+    { k: 'roofceil', no: 6, t: 'Stogas–lubos', f: dRoofCeil },
   ];
   const byK = (k) => DEF.find((d) => d.k === k) || DEF[0];
   N.Details = {
@@ -608,6 +690,7 @@
     title: (p, k) => {
       const d = byK(k);
       let t = d.t;
+      if (k === 'roofceil') t = roofType(p).flat ? 'Plokščias stogas–lubos' : hasAttic(p) ? 'Nuožulnios ir horizontalios pastogės lubos' : 'Stogas–lubos (perdanga po stogu)';
       if (k === 'eave') t = roofType(p).flat ? 'Siena–plokščias stogas (parapetas)' : (p.roof || {}).type === 'barn' ? 'Siena–stogas (be karnizo)' : 'Siena–stogas (karnizas)';
       return 'Mazgas M-' + d.no + ': ' + t;
     },

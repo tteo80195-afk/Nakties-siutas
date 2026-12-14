@@ -28,9 +28,12 @@ async function measure(b, port, mode, tpl) {
     window._lt = [];
     try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window._lt.push([e.startTime, e.duration]))).observe({ entryTypes: ['longtask'] }); } catch (e) {}
   });
+  const g0 = Date.now();
   await pg.goto(`http://localhost:${port}/`, { timeout: 90000 });
   await pg.waitForSelector('[data-tpl]', { timeout: 90000 });
+  const startMs = Date.now() - g0; // pradžios ekranas su šablonais
   await pg.waitForTimeout(1500);
+  const startLT = await pg.evaluate(() => Math.max(0, ...window._lt.map((x) => Math.round(x[1]))));
   const t0 = await pg.evaluate(({ mode, tpl }) => {
     if (mode === 'pries') { N.View3D.pbrSync = true; N.View3D.syncCompile = true; N.View3D.syncFirstBuild = true; }
     window._lt = [];
@@ -80,7 +83,7 @@ async function measure(b, port, mode, tpl) {
   await pg.screenshot({ path: shot });
   // eksportas, kol tekstūros dar ruošiamos, gauna pilnas tekstūras (pbrFlush) – tikrinama naujame puslapyje „po“ režime
   await pg.close();
-  return Object.assign(r, { mode, tpl, tPlan: Math.round(tPlan), clickMs, maxProbe: Math.max(...probes), probes: probes.length, tReady: Math.round(tReady), errs });
+  return Object.assign(r, { mode, tpl, startMs, startLT, tPlan: Math.round(tPlan), clickMs, maxProbe: Math.max(...probes), probes: probes.length, tReady: Math.round(tReady), errs });
 }
 
 async function exportCheck(b, port) {
@@ -116,6 +119,7 @@ async function exportCheck(b, port) {
   } catch (e) { chk(false, e.message); }
   const P = res.pries, Q = res.po;
   if (P && Q) {
+    console.log(`  pradžios ekranas: šablonai matomi po ${Q.startMs} ms, ilgiausia užduotis ${Q.startLT} ms`);
     const fmt = (x) => `ilgiausia ${x.max} ms, suma ${x.sum} ms, > 1 s: ${x.over1s}; planas po ${x.tPlan} ms, paspaudimas atsako per ${x.clickMs} ms, srauto atsakas maks. ${x.maxProbe} ms; 3D paruoštas po ${x.tReady} ms`;
     console.log('  prieš: ' + fmt(P) + '\n        ' + JSON.stringify(P.lt));
     console.log('  po:    ' + fmt(Q) + '\n        ' + JSON.stringify(Q.lt));

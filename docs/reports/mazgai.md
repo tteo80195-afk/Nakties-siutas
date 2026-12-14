@@ -4,7 +4,7 @@ Data: 2026-12-14. Testas: `node tests/mazgai-sluoksniai.js` (Playwright + Chromi
 
 Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami statmenai sluoksniui (projekcija į sluoksnio normalę) ir lyginami su projekto konstrukcijos sluoksniais `N.Layers` (siena, grindys ant grunto, perdanga, stogas – iš `N.insulOf`, konstrukcijos, fasado, pamatų, perdangos ir stogo tipų). Leistinas nuokrypis ±1 mm. Plėvelės (0 mm) braižomos linija ir netikrinamos. Stulpelis „N.Layers“ – ar mazgo sluoksnių sąrašas tiksliai sutampa su `N.Layers` rezultatu.
 
-**Rezultatas: 193 / 193 sluoksnių sutampa, klaidų 0.**
+**Rezultatas: 234 / 234 sluoksnių sutampa, klaidų 0.**
 
 ## seimos-100
 
@@ -46,6 +46,14 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | door | floor | 4 | EPS 100 šiltinimas | 250.0 | 250.0 | taip | ✓ |
 | door | floor | 6 | Betono pagrindas C16/20 | 100.0 | 100.0 | taip | ✓ |
 | door | floor | 7 | Sutankinta skalda 16/32 | 150.0 | 150.0 | taip | ✓ |
+| roofceil | roof | 1 | Betoninės čerpės – rudos | 25.0 | 25.0 | taip | ✓ |
+| roofceil | roof | 2 | Grebėstai 40×50 | 40.0 | 40.0 | taip | ✓ |
+| roofceil | roof | 3 | Kontragrebėstai 25×50 (vėdinamas tarpas) | 25.0 | 25.0 | taip | ✓ |
+| roofceil | roof | 5 | Gegnės 50×200 su mineraline vata | 200.0 | 200.0 | taip | ✓ |
+| roofceil | roof | 6 | Papildomas šiltinimas – mineralinė vata | 200.0 | 200.0 | taip | ✓ |
+| roofceil | ceiling | 1 | Gelžbetoninė perdanga | 195.0 | 195.0 | taip | ✓ |
+| roofceil | ceiling | 2 | Pakabinamų lubų profiliai CD60 (instaliacinis tarpas) | 50.0 | 50.0 | taip | ✓ |
+| roofceil | ceiling | 3 | Gipso kartono plokštė | 12.5 | 12.5 | taip | ✓ |
 
 ## kubas-160
 
@@ -88,6 +96,12 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | door | floor | 4 | EPS 100 šiltinimas | 300.0 | 300.0 | taip | ✓ |
 | door | floor | 6 | Betono pagrindas C16/20 | 100.0 | 100.0 | taip | ✓ |
 | door | floor | 7 | Sutankinta skalda 16/32 | 150.0 | 150.0 | taip | ✓ |
+| roofceil | roof | 1 | Terasos plytelės ant atramų | 60.0 | 60.0 | taip | ✓ |
+| roofceil | roof | 3 | EPS / PIR šiltinimas su nuolydžiu | 400.0 | 400.0 | taip | ✓ |
+| roofceil | roof | 5 | Gelžbetoninė perdanga | 200.0 | 200.0 | taip | ✓ |
+| roofceil | roof | 6 | Lubų glaistas | 10.0 | 10.0 | taip | ✓ |
+| roofceil | ceiling | 1 | Pakabinamų lubų profiliai CD60 (instaliacinis tarpas) | 50.0 | 50.0 | taip | ✓ |
+| roofceil | ceiling | 2 | Gipso kartono plokštė | 12.5 | 12.5 | taip | ✓ |
 
 ## mansarda-130
 
@@ -131,6 +145,16 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | door | floor | 4 | EPS 100 šiltinimas | 300.0 | 300.0 | taip | ✓ |
 | door | floor | 6 | Betono pagrindas C16/20 | 100.0 | 100.0 | taip | ✓ |
 | door | floor | 7 | Sutankinta skalda 16/32 | 150.0 | 150.0 | taip | ✓ |
+| roofceil | roof | 1 | Keraminės čerpės – raudonos | 25.0 | 25.0 | taip | ✓ |
+| roofceil | roof | 2 | Grebėstai 40×50 | 40.0 | 40.0 | taip | ✓ |
+| roofceil | roof | 3 | Kontragrebėstai 25×50 (vėdinamas tarpas) | 25.0 | 25.0 | taip | ✓ |
+| roofceil | roof | 5 | Gegnės 50×200 su mineraline vata | 200.0 | 200.0 | taip | ✓ |
+| roofceil | roof | 6 | Papildomas šiltinimas – mineralinė vata | 200.0 | 200.0 | taip | ✓ |
+| roofceil | roof | 8 | Tašai 25×50 (instaliacinis tarpas) | 25.0 | 25.0 | taip | ✓ |
+| roofceil | roof | 9 | Gipso kartono plokštė | 12.5 | 12.5 | taip | ✓ |
+| roofceil | ceiling | 1 | Sąvaržos 50×150 (horizontalios lubos) | 150.0 | 150.0 | taip | ✓ |
+| roofceil | ceiling | 2 | Lubų tašai 25×50 | 25.0 | 25.0 | taip | ✓ |
+| roofceil | ceiling | 3 | Gipso kartono plokštė | 12.5 | 12.5 | taip | ✓ |
 
 ## seimos-100+karkasas
 
@@ -182,6 +206,15 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | door | floor | 2 | G/b plokštė C25/30 su grindinio šildymo vamzdžiais | 100.0 | 100.0 | taip | ✓ |
 | door | floor | 4 | EPS 150 po plokšte | 300.0 | 300.0 | taip | ✓ |
 | door | floor | 6 | Sutankinta skalda 16/32 | 200.0 | 200.0 | taip | ✓ |
+| roofceil | roof | 1 | Falcinė skarda – grafito | 6.0 | 6.0 | taip | ✓ |
+| roofceil | roof | 2 | Ištisinis lentų paklotas | 25.0 | 25.0 | taip | ✓ |
+| roofceil | roof | 3 | Kontragrebėstai 25×50 (vėdinamas tarpas) | 25.0 | 25.0 | taip | ✓ |
+| roofceil | roof | 5 | Gegnės 50×200 su mineraline vata | 200.0 | 200.0 | taip | ✓ |
+| roofceil | roof | 6 | Papildomas šiltinimas – mineralinė vata | 200.0 | 200.0 | taip | ✓ |
+| roofceil | ceiling | 1 | OSB plokštė 22 mm (pastogės paklotas) | 22.0 | 22.0 | taip | ✓ |
+| roofceil | ceiling | 2 | Medinės sijos 50×200 su mineraline vata | 220.5 | 220.5 | taip | ✓ |
+| roofceil | ceiling | 4 | Lubų tašai 25×50 | 25.0 | 25.0 | taip | ✓ |
+| roofceil | ceiling | 5 | Gipso kartono plokštė | 12.5 | 12.5 | taip | ✓ |
 
 ## l-150+akytasis
 
@@ -223,6 +256,14 @@ Kiekvienam mazgui (M-1…M-5) nubraižyti sluoksnių daugiakampiai matuojami sta
 | door | floor | 4 | EPS 100 šiltinimas | 200.0 | 200.0 | taip | ✓ |
 | door | floor | 6 | Betono pagrindas C16/20 | 100.0 | 100.0 | taip | ✓ |
 | door | floor | 7 | Sutankinta skalda 16/32 | 150.0 | 150.0 | taip | ✓ |
+| roofceil | roof | 1 | Falcinė skarda – juoda | 6.0 | 6.0 | taip | ✓ |
+| roofceil | roof | 2 | Ištisinis lentų paklotas | 25.0 | 25.0 | taip | ✓ |
+| roofceil | roof | 3 | Kontragrebėstai 25×50 (vėdinamas tarpas) | 25.0 | 25.0 | taip | ✓ |
+| roofceil | roof | 5 | Gegnės 50×200 su mineraline vata | 200.0 | 200.0 | taip | ✓ |
+| roofceil | roof | 6 | Papildomas šiltinimas – mineralinė vata | 200.0 | 200.0 | taip | ✓ |
+| roofceil | ceiling | 1 | Gelžbetoninė perdanga | 195.0 | 195.0 | taip | ✓ |
+| roofceil | ceiling | 2 | Pakabinamų lubų profiliai CD60 (instaliacinis tarpas) | 50.0 | 50.0 | taip | ✓ |
+| roofceil | ceiling | 3 | Gipso kartono plokštė | 12.5 | 12.5 | taip | ✓ |
 
 ## Pastabos
 

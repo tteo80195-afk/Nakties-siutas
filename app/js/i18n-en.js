@@ -2275,7 +2275,7 @@
   "Pagrindiniai sprendiniai; detalizuojama sutartyje ir darbo projekte.": "Main solutions; detailed in the contract and the working design.",
   "Pamatai ir perdangos": "Foundations and floor slabs",
   "Patalpa": "Room",
-  "Patalpų plotas {a} m², lubų aukštis {h} cm": "Room area {a} m², ceiling height {h} cm",
+  "Bendrasis plotas {a} m², lubų aukštis {h} cm": "Total area {a} m², ceiling height {h} cm",
   "Rekuperacinė vėdinimo sistema": "Heat-recovery ventilation",
   "Sienos ir lubos: dažytas tinkas / gipso kartonas; šlapios patalpos – plytelės": "Walls and ceilings: painted plaster / plasterboard; wet rooms tiled",
   "Skaičiuota {v} € ±10 %": "Estimated {v} € ±10 %",

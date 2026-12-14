@@ -118,7 +118,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     const qw = JSON.parse(JSON.stringify(base)); qw.openings.forEach((o) => { if (o.kind === 'window') o.frame = 'pvc2'; });
     const ew = E(qw); chk(ew.cls !== 'A++' && ew.failA.includes('henv') && /Henv/.test(ew.blocks.join()), 'langai U 1,2 → Henv viršija A++ normą, ne A++', Math.round(ew.Henv) + '/' + Math.round(ew.HenvA) + ' ' + ew.cls);
     const pk = N.Norms.ui.panel({ p: base });
-    chk(/Kers ≈/.test(pk) && /apytiksliai/.test(pk) && /paveikslu/.test(pk) && (e0.Kers >= 1 || /su ~3 kW saulės elektrine Kers &gt; 1|su ~3 kW saulės elektrine Kers > 1/.test(pk)), 'skydelyje Kers ≈ … (apytiksliai, formulė – paveikslas) ir patarimas „su ~3 kW saulės elektrine Kers > 1“');
+    chk(/Kers ≈/.test(pk) && /apytikslis įvertis, tikslinama/.test(pk) && !/paveikslu/.test(pk) && (e0.Kers >= 1 || /su ~3 kW saulės elektrine Kers &gt; 1|su ~3 kW saulės elektrine Kers > 1/.test(pk)), 'skydelyje Kers ≈ … (apytikslis įvertis, tikslinama; be techninės pastabos) ir patarimas „su ~3 kW saulės elektrine Kers > 1“');
     chk(/Henv = /.test(pk), 'skydelyje Henv ir A++ norma');
     const q3 = JSON.parse(JSON.stringify(base)); q3.utilities = Object.assign({}, q3.utilities, { solar: 3 });
     chk(E(q3).Kers > 1, 'su 3 kW saulės elektrine Kers > 1', E(q3).Kers.toFixed(2));

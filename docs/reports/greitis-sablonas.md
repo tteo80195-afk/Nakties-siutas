@@ -3,21 +3,30 @@
 **Problema.** Atidarius pirmą šabloną, pagrindinis naršyklės srautas būdavo užblokuotas kelias sekundes: planas
 nesileido spaudžiamas, puslapis „užšaldavo“. Matuota programiniame GPU (Chromium + SwiftShader, kaip testuose).
 
-**Rezultatas** (`node tests/greitis-sablonas.js`, „Šeimos namas“, 1440×900, ta pati mašina, pakaitomis po 2 kartus,
-imamas geresnis; mašiną tuo metu dalijosi kitų agentų testai – apkrova ~22 su 4 branduoliais, t. y. laikai ~5× ilgesni nei laisvoje mašinoje):
+**Rezultatas** (`node tests/greitis-sablonas.js`, „Šeimos namas“, 1440×900, ta pati mašina, „prieš“ ir „po“ pakaitomis po 2 kartus,
+imamas geresnis; mašiną dalijosi kitų agentų testai – apkrova ~12,6 su 4 branduoliais):
 
 | | Prieš | Po |
 |---|---|---|
-| Ilgiausia užduotis (`longtask`) | **9 483 ms** (kitame bandyme 7 374 ms) | **1 250 ms** (kitame 1 400 ms) |
-| Užduotys > 1 s | 4 | 4 (po ~1,0–1,25 s, visos – programinio GPU kadrai / šešėliuoklių paruošimas) |
-| 2D planas matomas po | 17 674 ms | **2 850 ms** |
-| Paspaudimas plane atsako per | 1 581 ms (po visko) | **317 ms** |
-| Ilgiausias srauto atsako laikas (zondas kas 250 ms) | 1 944 ms | 1 054 ms |
-| 3D visiškai paruoštas (visos tekstūros) | 25,3 s | 31,4 s |
-| Galutinis 3D vaizdas | – | toks pats (ekrano kopijos `greitis-sablonas-pries.png` ir `-po.png`), visos 166 tekstūros pilnos |
+| Ilgiausia užduotis (`longtask`) | **5 130 ms** (kitas bandymas – 7–9 s) | **872 ms** (kitas – 945 ms) |
+| Užduotys > 1 s | 2 | **0** |
+| 2D planas matomas po | 9 944 ms | **2 183 ms** |
+| Paspaudimas plane atsako per | 1 652 ms | **270 ms** |
+| Ilgiausias srauto atsako laikas (zondas kas 250 ms) | – (planas dar nematomas) | 632 ms |
+| 3D visiškai paruoštas (visos tekstūros) | 17,4 s | 17,2 s |
+| Galutinis 3D vaizdas | – | toks pats (`greitis-sablonas-pries.png`, `-po.png`), visos 170 tekstūrų pilnos |
 
-Mažiau apkrautoje mašinoje (apkrova ~11–12) „po“ režimu ilgiausia užduotis buvo 0,87–0,98 s, „prieš“ – 3,9 s ir 6,2 s.
-Testas absoliučią 1 s ribą tikrina tik tada, kai apkrova ≤ 2 × branduolių; kitaip – santykinai („po“ ≤ pusė „prieš“).
+Labai apkrautoje mašinoje (apkrova ~22) „po“ ilgiausia užduotis – 1,25–1,4 s, „prieš“ – 7,4–9,5 s. Testas absoliučią 1 s ribą
+tikrina, kai apkrova ≤ 2 × branduolių; kitaip – santykinai („po“ ≤ pusė „prieš“).
+
+**Pradžios ekranas** (auditas: 8,1 s): šablonai matomi po **3,7–3,9 s** (buvo 7,7 s), ilgiausia užduotis **1,6–1,8 s** (buvo 6,0 s).
+Priežastis – pradžios ekranas skaičiuodavo visų 29 šablonų sąmatas (su inžinerinėmis sistemomis) vienoje užduotyje (~4,2 s).
+Dabar kortelės nupiešiamos iškart, kainos skaičiuojamos fone po vieną šabloną ir įrašomos į korteles (`app.js` `tplPricesSoon`);
+biudžeto filtrui kainos skaičiuojamos iškart. Likusi dalis – `View3D` sukūrimas ir šablonų miniatiūros (~0,9 s JS).
+Sunkieji moduliai (jsPDF, pdf.js, spindulių sekimas) jau įkeliami tik prireikus; likęs ~3,3 MB programos kodas – visi moduliai
+registruoja savo sąsają įkeliant, todėl jų atidėjimas – atskiras darbas.
+
+**„Didinti 3D“ anksti**: kol 3D ruošiamas, 3D lange rodoma „Ruošiamas 3D vaizdas… N %“ (ne tuščias langas).
 
 ## Profilis prieš pakeitimus (CDP Profiler, `longtask`)
 
@@ -33,7 +42,7 @@ Dvi ilgos užduotys: 3,85 s ir 6,19 s.
 
 ## Pakeitimai
 
-`parts3d/a-pbr.js` (didžioji dalis), keturios eilutės `parts3d/e-view.js`, viena `parts3d/d-furn.js`, trys eilutės `app/js/photo.js`;
+`parts3d/a-pbr.js` (didžioji dalis), penkios eilutės `parts3d/e-view.js` (konstruktorius, `setProject`, `rebuild`, `_tick`), viena `parts3d/d-furn.js` (miniatiūrų atvaizduoklis), trys eilutės `app/js/photo.js`, pradžios ekranas `app/js/app.js` (`renderStart`, `tplPricesSoon`);
 `app/js/view3d.js` perrinktas `cat parts3d/*.js`.
 
 1. **2D pirma, 3D vėliau.** Pirmo projekto 3D scena kuriama kitame žingsnyje (`setTimeout 0`), todėl planas ir skydelis nupiešiami iškart (`e-view.js` `setProject`).

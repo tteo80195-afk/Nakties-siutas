@@ -34,8 +34,11 @@ const srv = http.createServer((q, s) => {
 
   const R = await pg.evaluate(() => {
     const out = [];
+    const CAB = /^(kit-|km-|wardrobe|shelf|pantry|closet|bookcase|fridge|hall-wardrobe|dresser)/;
     for (const t of N.TEMPLATES) {
+      // kaip atidarant iš pradžios ekrano (app.js newFromTemplate: build + baldų patikros taisymas)
       const p = N.normalize(t.build());
+      if (N.furnCheckFix) N.furnCheckFix(p, { any: true });
       const fc = [], over = [];
       p.levels.forEach((L) => {
         N.FurnCheck.compute(p, L.idx).forEach((x) => { const it = p.items.find((i) => i.id === x.id); fc.push(`${N.levelName(L.idx)}: ${x.msg}${it ? ' [' + it.cat + ']' : ''}`); });
@@ -44,7 +47,7 @@ const srv = http.createServer((q, s) => {
           const c = N.ITEMS[it.cat] || {};
           if (c.outdoor || c.stairs || c.ceiling) return;
           const dm = N.itemDims(it);
-          if (!(c.model === 'kitchen' || c.model === 'kitchenUpper' || /^(kit-|km-)/.test(it.cat) || dm.h >= 150)) return;
+          if (!CAB.test(it.cat)) return; // spintelės ir spintos (dušo sienelė, siurblio blokas – ne spintelės)
           if (N.TplFix.windowsBehind(p, it, g).length) over.push(`${N.levelName(L.idx)}: ${c.name || it.cat}`);
         });
       });

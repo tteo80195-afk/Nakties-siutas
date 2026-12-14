@@ -54,6 +54,41 @@
     const idx = (it) => p.items.indexOf(it);
     const key = (it) => ({ i: idx(it), cat: it.cat, x: r1(it.x), y: r1(it.y) });
     const orig = new Map(p.items.map((it) => [it, key(it)]));
+    // 0) langas už aukštos spintos ar virtuvės bloko – pastumiamas palei sieną ten, kur už jo nėra spintelių (dažniausiai – virš stalviršio)
+    const CAB = /^(kit-|km-|wardrobe|shelf|pantry|closet|bookcase|fridge|hall-wardrobe|dresser)/;
+    const isCab = (it) => CAB.test(it.cat) && !DEF(it.cat).outdoor;
+    const tallBlock = (it, W) => (DEF(it.cat).model === 'kitchen' ? W.some((w) => w.sill < 90) : true); // virtuvės blokas – tik jei palangė žemiau stalviršio
+    p.levels.forEach((L) => {
+      for (let guard = 0; guard < 12; guard++) {
+        const g = N.levelGeom(p, L.idx);
+        const blocked = (q, gg) => { const W = windowsBehind(p, q, gg); return W.length && tallBlock(q, W); };
+        const bad = p.items.filter((it) => it.level === L.idx && isCab(it) && blocked(it, g));
+        if (!bad.length) break;
+        const it = bad[0], { u, f } = axes(it), dmi = N.itemDims(it);
+        const back = [it.x - f[0] * dmi.d / 2, it.y - f[1] * dmi.d / 2];
+        const x = g.openings.find((q) => { if (!q.wall || q.o.kind !== 'window') return false; const fr = N.openingFrame(q); const v = [fr.c[0] - back[0], fr.c[1] - back[1]]; return Math.abs(v[0] * f[0] + v[1] * f[1]) <= fr.t / 2 + 20 && Math.abs(v[0] * u[0] + v[1] * u[1]) < dmi.w / 2 + q.o.w / 2; });
+        if (!x) break;
+        const o = x.o, oi = p.openings.indexOf(o), w = x.wall, Lw = G.dist(w.a, w.b), wu = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
+        const t0 = (o.x - w.a[0]) * wu[0] + (o.y - w.a[1]) * wu[1], ox = o.x, oy = o.y;
+        const others = g.openings.filter((q) => q.o !== o && q.wall === w).map((q) => { const tq = (q.o.x - w.a[0]) * wu[0] + (q.o.y - w.a[1]) * wu[1]; return [tq - q.o.w / 2, tq + q.o.w / 2]; });
+        const rIn = (pt) => p.rooms.some((r) => r.level === L.idx && !N.isOutdoor(r) && G.inPoly([pt[0] + f[0] * 30, pt[1] + f[1] * 30], r.pts) && G.inPoly([pt[0] + f[0] * 30, pt[1] + f[1] * 30], r.pts));
+        let done = false;
+        for (let s = 10; s <= 400 && !done; s += 10) for (const sg of [1, -1]) {
+          const t = t0 + s * sg;
+          if (t - o.w / 2 < 30 || t + o.w / 2 > Lw - 30 || others.some(([a2, b2]) => t - o.w / 2 < b2 + 20 && t + o.w / 2 > a2 - 20)) continue;
+          o.x = r1(w.a[0] + wu[0] * t); o.y = r1(w.a[1] + wu[1] * t);
+          p._rev = (p._rev || 0) + 1; // geometrija (angos) kešuojama pagal p._rev
+          const g2 = N.levelGeom(p, L.idx);
+          if (rIn([o.x, o.y]) && !blocked(it, g2)) {
+            // naujoje vietoje už lango – jokios aukštos spintelės
+            const still = p.items.filter((q) => q.level === L.idx && isCab(q) && blocked(q, g2));
+            if (still.length < bad.length) { ops.push({ op: 'opmove', oi, kind: o.kind, x: r1(ox), y: r1(oy), tx: o.x, ty: o.y }); done = true; break; }
+          }
+          o.x = ox; o.y = oy; p._rev = (p._rev || 0) + 1;
+        }
+        if (!done) { o.x = ox; o.y = oy; p._rev = (p._rev || 0) + 1; break; }
+      }
+    });
     // 1) virtuvė ir aukšti baldai prieš langus
     p.levels.forEach((L) => {
       const g = N.levelGeom(p, L.idx);
@@ -78,7 +113,7 @@
           });
           return;
         }
-        if (TALL.test(it.cat) || dm(it).h >= 150) {
+        if (TALL.test(it.cat) || CAB.test(it.cat) || dm(it).h >= 150) {
           const r = roomOf(p, it);
           const { u } = axes(it), x0 = it.x, y0 = it.y;
           const n0 = issuesOf(p, L.idx).length;
@@ -119,7 +154,7 @@
         // a) konkretus baldas
         for (const x of iss.filter((q) => q.id)) {
           const it = p.items.find((q) => q.id === x.id);
-          if (!it || DEF(it.cat).stairs) continue;
+          if (!it || DEF(it.cat).stairs || !orig.has(it)) continue;
           const x0 = it.x, y0 = it.y;
           if (tryMoves(it, L.idx, () => { const n = issuesOf(p, L.idx); return n.length < n0 && !n.some((q) => q.id === it.id); })) {
             ops.push(Object.assign({ op: 'move', tx: it.x, ty: it.y }, orig.get(it) || key(it)));
@@ -137,11 +172,13 @@
         for (const x of iss.filter((q) => !q.id && q.room)) {
           const r = p.rooms.find((q) => q.id === x.room);
           if (!r) continue;
-          const cands = p.items.filter((it) => it.level === L.idx && G.inPoly([it.x, it.y], r.pts) && !DEF(it.cat).stairs && !DEF(it.cat).ceiling && zOf(it) < 60 && N.itemDims(it).h > 3 && orig.has(it))
+          const cands = p.items.filter((it) => it.level === L.idx && G.inPoly([it.x, it.y], r.pts) && !DEF(it.cat).ceiling && zOf(it) < 60 && (N.itemDims(it).h > 3 || DEF(it.cat).stairs) && orig.has(it))
             .sort((a, b) => (OPTIONAL.test(a.cat) ? 0 : 1) - (OPTIONAL.test(b.cat) ? 0 : 1));
           for (const it of cands) {
             const x0 = it.x, y0 = it.y;
-            if (tryMoves(it, L.idx, () => issuesOf(p, L.idx).length < n0)) { ops.push(Object.assign({ op: 'move', tx: it.x, ty: it.y }, orig.get(it))); progressed = true; break; }
+            const sc0 = DEF(it.cat).stairs && N.stairClash ? N.stairClash(p, it).bad : 0;
+            const okStair = () => !DEF(it.cat).stairs || !N.stairClash || !(N.stairClash(p, it).bad > sc0);
+            if (tryMoves(it, L.idx, () => okStair() && issuesOf(p, L.idx).length < n0)) { ops.push(Object.assign({ op: 'move', tx: it.x, ty: it.y }, orig.get(it))); progressed = true; break; }
             it.x = x0; it.y = y0;
           }
           if (progressed) break;
@@ -149,6 +186,56 @@
             const i = p.items.indexOf(it); p.items.splice(i, 1);
             if (issuesOf(p, L.idx).length < n0) { ops.push(Object.assign({ op: 'del' }, orig.get(it))); progressed = true; break; }
             p.items.splice(i, 0, it);
+          }
+          if (progressed) break;
+          // patalpa apstatoma iš naujo (autofurnish.js), jei liko tie patys pagrindiniai baldai (lovos, stalai, spintos)
+          if (N.furnishRoom && N.canFurnish && N.canFurnish(r)) {
+            const before = p.items.slice(), inRoom = before.filter((it) => it.level === L.idx && G.inPoly([it.x, it.y], r.pts) && !DEF(it.cat).stairs && !DEF(it.cat).ceiling);
+            const main = (list) => list.filter((it) => /^(bed|dining|sofa|kit-)/.test(it.cat)).map((it) => it.cat).sort().join(','); // lovos, stalas, sofa, virtuvė – tie patys
+            try { N.furnishRoom(p, r, { mode: 'replace' }); } catch (e) { p.items = before; }
+            const now = p.items.filter((it) => it.level === L.idx && G.inPoly([it.x, it.y], r.pts) && !DEF(it.cat).stairs && !DEF(it.cat).ceiling);
+            if (issuesOf(p, L.idx).length < n0 && main(now) === main(inRoom) && inRoom.every((it) => orig.has(it))) {
+              inRoom.forEach((it) => { if (!p.items.includes(it)) ops.push(Object.assign({ op: 'del' }, orig.get(it))); });
+              now.forEach((it) => { if (!before.includes(it)) ops.push({ op: 'add', item: clone(it) }); });
+              progressed = true; break;
+            }
+            p.items = before;
+          }
+        }
+        if (!progressed) break;
+      }
+    });
+    // 2b) durys: jei patalpos praėjimas vis dar per siauras – durų varstymo pusė, vyriai arba nedidelis poslinkis palei sieną
+    const nErr = () => N.Norms.check(p).filter((x) => x.severity === 'klaida').length;
+    p.levels.forEach((L) => {
+      for (let guard = 0; guard < 10; guard++) {
+        const iss = issuesOf(p, L.idx);
+        const roomIss = iss.filter((q) => q.room || q.kind === 'door');
+        if (!roomIss.length) break;
+        const n0 = iss.length, e0 = nErr();
+        let progressed = false;
+        for (const x of roomIss) {
+          const it0 = x.id && p.items.find((q) => q.id === x.id);
+          const r = p.rooms.find((q) => q.id === x.room) || (it0 && roomOf(p, it0));
+          if (!r) continue;
+          const g = N.levelGeom(p, L.idx);
+          const doors = g.openings.filter((q) => q.wall && q.o.kind === 'door' && r.pts.some((a2, i2) => G.proj(a2, r.pts[(i2 + 1) % r.pts.length], N.openingFrame(q).c).d < 30));
+          for (const d of doors) {
+            const o = d.o, oi = p.openings.indexOf(o), st = { x: o.x, y: o.y, flip: !!o.flip, hinge: o.hinge || 'l' };
+            const w = d.wall, Lw = G.dist(w.a, w.b), wu = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], t0 = (o.x - w.a[0]) * wu[0] + (o.y - w.a[1]) * wu[1];
+            const others = g.openings.filter((q) => q.o !== o && q.wall === w).map((q) => { const tq = (q.o.x - w.a[0]) * wu[0] + (q.o.y - w.a[1]) * wu[1]; return [tq - q.o.w / 2, tq + q.o.w / 2]; });
+            const cand = [{ flip: !st.flip }, { hinge: st.hinge === 'l' ? 'r' : 'l' }, { flip: !st.flip, hinge: st.hinge === 'l' ? 'r' : 'l' }];
+            for (let s2 = 10; s2 <= 100; s2 += 10) cand.push({ dt: s2 }, { dt: -s2 });
+            for (const c of cand) {
+              const t = t0 + (c.dt || 0);
+              if (c.dt && (t - o.w / 2 < 15 || t + o.w / 2 > Lw - 15 || others.some(([a3, b3]) => t - o.w / 2 < b3 + 10 && t + o.w / 2 > a3 - 10))) continue;
+              o.x = r1(w.a[0] + wu[0] * t); o.y = r1(w.a[1] + wu[1] * t);
+              if (c.flip != null) o.flip = c.flip; if (c.hinge) o.hinge = c.hinge;
+              p._rev = (p._rev || 0) + 1;
+              if (issuesOf(p, L.idx).length < n0 && nErr() <= e0) { ops.push({ op: 'door', oi, kind: o.kind, x: r1(st.x), y: r1(st.y), tx: o.x, ty: o.y, flip: !!o.flip, hinge: o.hinge || 'l' }); progressed = true; break; }
+              Object.assign(o, { x: st.x, y: st.y, flip: st.flip, hinge: st.hinge }); p._rev = (p._rev || 0) + 1;
+            }
+            if (progressed) break;
           }
           if (progressed) break;
         }
@@ -181,6 +268,8 @@
       else if (o.op === 'move') { if (same(o)) { items[o.i].x = o.tx; items[o.i].y = o.ty; } else skipped++; }
       else if (o.op === 'del') { if (same(o)) del.push(o.i); else skipped++; }
       else if (o.op === 'add') items.push(Object.assign({}, o.item, { id: N.uid('i') }));
+      else if (o.op === 'door') { const op = (raw.openings || [])[o.oi]; if (op && op.kind === o.kind && Math.abs(r1(op.x) - o.x) < 1.5 && Math.abs(r1(op.y) - o.y) < 1.5) { op.x = o.tx; op.y = o.ty; op.flip = o.flip; op.hinge = o.hinge; } else skipped++; }
+      else if (o.op === 'opmove') { const op = (raw.openings || [])[o.oi]; if (op && op.kind === o.kind && Math.abs(r1(op.x) - o.x) < 1.5 && Math.abs(r1(op.y) - o.y) < 1.5) { op.x = o.tx; op.y = o.ty; } else skipped++; }
       else if (o.op === 'site' && raw.site) { const s = raw.site; if (s.poly) s.poly = s.poly.map((v) => [v[0] + o.dx, v[1] + o.dy]); else { s.x = (s.x || 0) + o.dx; s.y = (s.y || 0) + o.dy; } if (Array.isArray(s.points)) s.points.forEach((q) => { q.x += o.dx; q.y += o.dy; }); }
       else if (o.op === 'consent' && raw.site) raw.site.consent = true;
     });

@@ -1,6 +1,6 @@
 # Testuotojo scenarijai SCN-08 „Mažas namas“ ir SCN-10 „Atšaukimas (50 žingsnių)“
 
-Sugeneruota: 2026-12-14 03:56 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
+Sugeneruota: 2026-12-14 04:13 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
 Veiksmai atliekami tikrais pelės paspaudimais, tempimais ir klaviatūra; N.* naudojama tik būsenai perskaityti ir plano vaizdo masteliui nustatyti (vartotojas tą padarytų ratuku).
 
 **Rezultatas: SCN-10 – OK, SCN-08 – OK.**
@@ -22,7 +22,7 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | „Atšaukti“ neaktyvus po 50 atšaukimų | taip |
 | Garažas sukūrė atskirą stogą tame pačiame žingsnyje, atšaukimas pašalina abu | taip (stogų 0 → 1) |
 | Klaidų konsolėje | 0 |
-| Laikas | 50 žingsnių 178 s, viskas 336 s |
+| Laikas | 50 žingsnių 165 s, viskas 285 s |
 
 | # | Žingsnis | Įrašų istorijoje | Aukštų | Stogų | Sąmata, T |
 |---|---|---|---|---|---|
@@ -81,7 +81,7 @@ Ekrano nuotraukos: scn10-galutine.png (po 50 žingsnių), scn10-po-pakartojimu.p
 
 ## SCN-08: mažas namas nuo nulio (naujokas)
 
-Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **37 veiksmai**, 88 s.
+Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **37 veiksmai**, 75 s.
 
 | Patalpa | Atspėtas tipas | Reikėjo |
 |---|---|---|
@@ -102,18 +102,18 @@ Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 pa
 | Normos: langų ir grindų santykis – svetainei vieno lango per mažai | OK | Per mažai šviesos: Svetainė: Langų plotas 1,3 m² – tik 1:15 grindų ploto. Reikia bent 1:8. → Padidinkite langus arba pridėkite dar vieną: reikia ~2,4 m² langų. / Mažoka šviesos: Miegamasis: Langų plotas 1,3 m² – 1:9 grindų ploto. Rekomenduojama bent 1:8. → Padidinkite langus iki ~1,4 m². |
 | Pataisius langus šviesos pranešimų nebelieka | OK |  |
 | Pridėjus dušą „Nėra vonios“ nebelieka | OK |  |
-| Namas ~50–60 m², 1 aukštas, 2 kambariai + WC + virtuvė | OK | naudingasis 50.5 m², bendras 58.5 m²; living 19.4, kitchen 8.5, bedroom 11.0, wc 3.3, hall 7.9 |
+| Namas ~50–60 m², 1 aukštas, 2 kambariai + WC + virtuvė | OK | naudingasis 50.5 m², bendras 58.5 m²; living 19.5, kitchen 8.6, bedroom 11.1, wc 3.4, hall 7.9 |
 | Stogas sukurtas automatiškai (3D ir sąmatoje) | OK | tipas gable, 4 3D dalys, stogas 16100 T |
-| Sąmata už m² – protinga (1 100–3 500 T/m²) | OK | 93 268 T / 50.5 m² = 1848 T/m² (skydelyje 1848) |
+| Sąmata už m² – protinga (1 100–3 500 T/m²) | OK | 93 328 T / 50.5 m² = 1849 T/m² (skydelyje 1849) |
 | A++ patikra: klasė rodoma, jei ne A++ – klaida su paaiškinimu | OK | klasė A+: Nuo 2021 m. nauji namai Lietuvoje turi būti A++ klasės (STR 2.01.02). Pagal mūsų skaičiavimą šis namas – A+ klasės: atsinaujinančios energijos per mažai: Kers = |
 | A++ pasiekiama mygtukais „Taikyti“, klaida dingsta | OK | A+ → A++ (Pridėti ~3 kW saulės elektrinę) |
-| Po A++ patobulinimų sąmata už m² vis dar protinga | OK | 1883 T/m² (+1 770 T) |
+| Po A++ patobulinimų sąmata už m² vis dar protinga | OK | 1885 T/m² (+1 770 T) |
 | Galutiniame projekte normų klaidų nėra | OK |  |
 | Visi normų pranešimai turi pavadinimą, paaiškinimą ir patarimą (be undefined/NaN) | OK |  |
 | UI elementai nesidengia (17 būsenos) | OK |  |
 | Konsolėje klaidų nėra | OK |  |
 
-Sąmata: 93 268 T, naudingasis plotas 50.5 m², bendras 58.5 m² → **1 848 T/m²**; po A++ patobulinimų 1 883 T/m². Stogas: gable, 16 100 T.
+Sąmata: 93 328 T, naudingasis plotas 50.5 m², bendras 58.5 m² → **1 849 T/m²**; po A++ patobulinimų 1 885 T/m². Stogas: gable, 16 100 T.
 Energinė klasė: A+ → A++ (Pridėti ~3 kW saulės elektrinę).
 
 Galutiniai normų pranešimai (įspėjimai ir patarimai):

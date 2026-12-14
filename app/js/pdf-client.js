@@ -251,7 +251,7 @@
     for (const li of planLv) {
       const rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3);
       const area = N.Norms ? N.Norms.levelArea(p, li).bend : rooms.reduce((s, r) => s + N.roomNetArea(p, r), 0);
-      page(N.levelName(li), t('Patalpų plotas {a} m², lubų aukštis {h} cm', { a: N.fmtN(area, 1), h: N.getLevel(p, li).height }));
+      page(N.levelName(li), t('Bendrasis plotas {a} m², lubų aukštis {h} cm', { a: N.fmtN(area, 1), h: N.getLevel(p, li).height }));
       const pts = []; rooms.forEach((r) => r.pts.forEach((v) => pts.push(v)));
       const bb = N.G.bbox(pts), pad = 140;
       const vbW = bb.w + 2 * pad, vbH = bb.h + 2 * pad;

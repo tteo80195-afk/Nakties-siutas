@@ -1392,6 +1392,7 @@
     tplPricesSoon() {
       clearTimeout(this._tplPT);
       const next = () => {
+        if ($('#start').hidden) return; // projektas atidarytas – baigsime kitą kartą parodžius pradžios ekraną
         const t = (N.TEMPLATES || []).find((x) => x._p && x._s && x._s.total == null);
         if (!t) return;
         try { t._s.total = N.estimate(t._p).total; } catch (e) { t._s.total = 0; }

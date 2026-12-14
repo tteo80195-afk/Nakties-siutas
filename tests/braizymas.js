@@ -40,7 +40,15 @@ const typeStr = (s) => { klm.add('H'); klm.add('K', s.length + 1); klm.add('H');
   const moveTo = async (x, y, opt) => { const [sx, sy] = await scr(x, y); await pg.mouse.move(sx, sy, opt); return [sx, sy]; };
   const tool = async (t) => { klm.add('M'); click(); await pg.click(`#dock [data-tool="${t}"]`); await pg.waitForTimeout(150); };
   // pradžios taškas – ekrano centras, suapvalintas iki metro
-  const A = await pg.evaluate(() => { const P = N.App.plan, r = P.svg.getBoundingClientRect(); P.view.s = Math.min(r.width, r.height) / 1500; P.view.x = r.width / 2 - 500 * P.view.s; P.view.y = r.height / 2 - 500 * P.view.s; P.render(); return [0, 0]; });
+  // matoma plano sritis: be kairiųjų skydelių, apatinės juostos ir 3D lango; pasaulis x −100…1200, y −100…1900 cm
+  const A = await pg.evaluate(() => {
+    const P = N.App.plan, r = P.svg.getBoundingClientRect(), v3 = document.querySelector('#v3c');
+    const vr = v3 ? v3.getBoundingClientRect() : { left: r.right };
+    const L = r.left + 215, T = r.top + 50, R = Math.min(r.right, vr.left > r.left + 300 ? vr.left : r.right) - 25, B = r.bottom - 90;
+    const s = Math.min((R - L) / 1300, (B - T) / 2000);
+    P.view.s = s; P.view.x = L - r.left + 100 * s; P.view.y = T - r.top + 100 * s; P.render();
+    return [0, 0];
+  });
 
   console.log('1. Naujoko planas (KLM)');
   const ROOMS = [
@@ -86,18 +94,18 @@ const typeStr = (s) => { klm.add('H'); klm.add('K', s.length + 1); klm.add('H');
   // daugiakampis: pradžia (1200, 0), „4“ Enter dešinėn → (1600, 0); „3,5“ Enter žemyn → (1600, 350); Esc atšaukia įvestį, ne piešinį
   await pg.click('#dock [data-tool="poly"]').catch(async () => { await pg.evaluate(() => N.App.setTool('poly')); });
   await pg.evaluate(() => N.App.setTool('poly'));
-  const [px0, py0] = await scr(1200, 0);
+  const [px0, py0] = await scr(100, 1300);
   await pg.mouse.click(px0, py0);
-  await moveTo(1500, 5, { steps: 3 });
+  await moveTo(400, 1305, { steps: 3 });
   await pg.keyboard.type('4');
   const box = await pg.evaluate(() => { const el = document.querySelector('.plantype'); return el && !el.hidden ? el.textContent : null; });
   await pg.keyboard.press('Enter');
-  await moveTo(1605, 300, { steps: 3 });
+  await moveTo(505, 1600, { steps: 3 });
   await pg.keyboard.type('3,5'); await pg.keyboard.press('Enter');
   await pg.keyboard.type('9'); await pg.keyboard.press('Escape');
   const poly = await pg.evaluate(() => ({ pts: N.App.plan.draft && N.App.plan.draft.pts, typed: N.App.plan.typed, box: (document.querySelector('.plantype') || {}).hidden }));
   chk(box && /4/.test(box) && /Enter/.test(box), `įvesties langelis prie žymeklio: „${box}“`);
-  chk(poly.pts && poly.pts.length === 3 && poly.pts[1][0] === 1600 && poly.pts[1][1] === 0 && poly.pts[2][0] === 1600 && poly.pts[2][1] === 350, `ilgiai klaviatūra: ${JSON.stringify(poly.pts)}`);
+  chk(poly.pts && poly.pts.length === 3 && poly.pts[1][0] === 500 && poly.pts[1][1] === 1300 && poly.pts[2][0] === 500 && poly.pts[2][1] === 1650, `ilgiai klaviatūra („4“ dešinėn, „3,5“ žemyn): ${JSON.stringify(poly.pts)}`);
   chk(!poly.typed && poly.box === true && poly.pts.length === 3, 'Esc atšaukia tik įvestį (piešinys lieka)');
   // Shift: kampas kas 15° (žymeklis ~40° kryptimi → 45°)
   const ang = await pg.evaluate(() => {
@@ -107,7 +115,7 @@ const typeStr = (s) => { klm.add('H'); klm.add('K', s.length + 1); klm.add('H');
     return { a, k: P.snapInfo && P.snapInfo.k, deg: P.snapInfo && P.snapInfo.deg };
   });
   await pg.keyboard.down('Shift');
-  const [lx, ly] = await scr(1600 + 230, 350 - 193);
+  const [lx, ly] = await scr(500 + 230, 1650 - 193);
   await pg.mouse.move(lx, ly, { steps: 3 });
   await pg.waitForTimeout(200);
   const angUI = await pg.evaluate(() => { const m = document.querySelector('.snapm[data-snap="angle"]'); return !!m; });
@@ -122,25 +130,25 @@ const typeStr = (s) => { klm.add('H'); klm.add('K', s.length + 1); klm.add('H');
   await moveTo(305, 6, { steps: 2 }); await pg.waitForTimeout(150);
   marks.mid = await pg.evaluate(() => (document.querySelector('.snapm') || {}).dataset ? document.querySelector('.snapm').dataset.snap : null);
   await pg.evaluate(() => N.App.setTool('wall'));
-  const [wx, wy] = await scr(1200, 300); await pg.mouse.click(wx, wy);
-  await moveTo(1003, 297, { steps: 3 }); await pg.waitForTimeout(150);
+  const [wx, wy] = await scr(300, 1200); await pg.mouse.click(wx, wy);
+  await moveTo(303, 1006, { steps: 3 }); await pg.waitForTimeout(150);
   marks.perp = await pg.evaluate(() => { const m = document.querySelector('.snapm'); return m && m.dataset.snap; });
   const perpPt = await pg.evaluate(() => N.App.plan.snapInfo && N.App.plan.snapInfo.q);
   await pg.keyboard.type('2'); await pg.keyboard.press('Enter');
   const wallAdded = await pg.evaluate(() => N.App.p.walls.filter((w) => w.level === 0).map((w) => [w.a, w.b]));
   await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape');
   chk(marks.end === 'end' && marks.mid === 'mid', `žymekliai: kampas – ${marks.end}, sienos vidurys – ${marks.mid}`);
-  chk(marks.perp === 'perp' && perpPt && perpPt[0] === 1000 && perpPt[1] === 300, `statmuo iš sienos pradžios į esamą sieną: ${marks.perp} ${JSON.stringify(perpPt)}`);
-  chk(wallAdded.some(([a, bq]) => a[0] === 1200 && a[1] === 300 && bq[0] === 1000 && bq[1] === 300), `laisva siena ilgiu „2“ (m) žymeklio kryptimi: ${JSON.stringify(wallAdded)}`);
+  chk(marks.perp === 'perp' && perpPt && perpPt[0] === 300 && perpPt[1] === 1000, `statmuo iš sienos pradžios į esamą sieną: ${marks.perp} ${JSON.stringify(perpPt)}`);
+  chk(wallAdded.some(([a, bq]) => a[0] === 300 && a[1] === 1200 && bq[0] === 300 && bq[1] === 1000), `laisva siena ilgiu „2“ (m) žymeklio kryptimi: ${JSON.stringify(wallAdded)}`);
   // kambario dydis tempiant: pradėjus tempti, įrašyti „3x2“ ir Enter
   await pg.evaluate(() => N.App.setTool('room'));
-  const [rx, ry] = await scr(1200, 600);
+  const [rx, ry] = await scr(900, 1400);
   await pg.mouse.move(rx, ry); await pg.mouse.down();
-  await moveTo(1100, 700, { steps: 4 });
+  await moveTo(800, 1500, { steps: 4 });
   await pg.keyboard.type('3x2'); await pg.keyboard.press('Enter');
   await pg.mouse.up();
   const rr = await pg.evaluate(() => { const r = N.App.p.rooms[N.App.p.rooms.length - 1]; return { n: N.App.p.rooms.length, bb: N.G.bbox(r.pts) }; });
-  chk(rr.n === 8 && rr.bb.x0 === 900 && rr.bb.y0 === 600 && rr.bb.w === 300 && rr.bb.h === 200, `tempiant įrašytas dydis 3×2 m į tempimo pusę: ${JSON.stringify(rr.bb)}`);
+  chk(rr.n === 8 && rr.bb.x0 === 600 && rr.bb.y0 === 1400 && rr.bb.w === 300 && rr.bb.h === 200, `tempiant įrašytas dydis 3×2 m į tempimo pusę: ${JSON.stringify(rr.bb)}`);
   await pg.screenshot({ path: path.join(OUT, 'braizymas-zymekliai.png') });
   chk(!errs.length, 'konsolėje klaidų nėra ' + errs.slice(0, 3).join(' | '));
   fs.writeFileSync(path.join(OUT, 'braizymas.json'), JSON.stringify({ klm: klm.ops, tKLM: klm.t, sim, wall, rooms, ops, marks, poly, ang }, null, 1));

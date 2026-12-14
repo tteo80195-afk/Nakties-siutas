@@ -1924,7 +1924,7 @@
     if (!e || e.Kers == null) return '';
     const okH = e.Henv <= e.HenvA + 1e-6;
     let h = `<p class="mu" style="font-size:12.5px;margin-top:8px">Sandarumas n50 = ${N.fmtN(e.n50, 1)} 1/h (A++ ≤ 0,6), rekuperatorius η = ${e.etaRec != null ? N.fmtN(e.etaRec, 2) : '—'} (A++ ≥ 0,80). Atitvarų šilumos nuostoliai Henv = <b>${Math.round(e.Henv)} W/K</b> (A++ norma ${Math.round(e.HenvA)} W/K – ${okH ? 'atitinka' : 'viršija'}; STR 2.01.02:2016 2 priedo 88 p., 6–7 lentelės). `;
-    h += `Atsinaujinančios energijos rodiklis Kers ≈ <b>${N.fmtN(Math.min(e.Kers, 9.99), 2)}</b> (A++ reikia > 1 – ${e.Kers > 1 ? 'atitinka' : 'neatitinka'}; skaičiuota apytiksliai, nes 2.613 formulė e-seime paskelbta paveikslu)`;
+    h += `Atsinaujinančios energijos rodiklis Kers ≈ <b>${N.fmtN(Math.min(e.Kers, 9.99), 2)}</b> (A++ reikia > 1 – ${e.Kers > 1 ? 'atitinka' : 'neatitinka'}; apytikslis įvertis, tikslinama)`;
     if (e.Kers <= 1 && !(p.utilities && +p.utilities.solar >= 3)) {
       const e3 = energy(variant(p, (q) => { q.utilities = Object.assign({}, q.utilities || {}, { solar: 3 }); }));
       h += e3 && e3.Kers > 1 ? '; su ~3 kW saulės elektrine Kers > 1' : '; Kers > 1 reikėtų didesnės saulės elektrinės ar efektyvesnio šildymo';

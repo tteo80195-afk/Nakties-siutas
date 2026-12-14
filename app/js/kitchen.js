@@ -798,10 +798,20 @@
     const freeLen = (e) => Math.max(0, ...freeOf(blocks(ctx, e).base, 0, e.W).map((q) => q[1] - q[0]));
     return list.sort((a, b) => (ctx.hint && ctx.hint.e === b ? 1 : 0) - (ctx.hint && ctx.hint.e === a ? 1 : 0) || freeLen(b) - freeLen(a));
   }
+  /** Numatyta fasadų spalva – kontrastinga sienai (audito radinys: balta virtuvė ant baltos sienos 3D beveik nematoma).
+      Pirmenybė – medžio tonas, tada kitos katalogo spalvos; santykis ≥ 1,6:1 pagal santykinį skaistį. */
+  const lum = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return 0.9; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0); };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  function defaultFront(p, r) {
+    const wall = (N.MAT[r.wall] || {}).color || '#f4f3ef';
+    const F = FRONTS().map((c) => c[0]);
+    const pref = F.filter((c) => /^#(c9a27a|b8|a0|9ea0a1|3b3f45)/i.test(c)).concat(F);
+    return pref.find((c) => contrast(c, wall) >= 1.6) || F[0];
+  }
   /** Suplanuoja virtuvę (be pakeitimų projekte): { ok, k, items, L, checks, err }. */
   function plan(p, r, opt = {}) {
     const ctx = context(p, r);
-    const k0 = Object.assign({ front: FRONTS()[0][0], top: null, upper: true }, r.kitchen || {}, opt);
+    const k0 = Object.assign({ front: defaultFront(p, r), top: null, upper: true }, r.kitchen || {}, opt);
     const shapes = opt.shape ? [opt.shape] : k0.shape && !opt.auto ? [k0.shape] : ctx.hadIsland ? ['island', 'L', 'line', 'U', 'par'] : ctx.open ? ['line', 'L', 'U', 'par', 'island'] : ['L', 'line', 'U', 'par', 'island'];
     let fallback = null, lastErr = null;
     for (const shape of shapes) {

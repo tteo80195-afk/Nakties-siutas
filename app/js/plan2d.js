@@ -459,8 +459,10 @@
       if (opts.draw && !opts.noEdge) {
         const g = N.levelGeom(this.p, this.li);
         let bm = null;
-        for (const w of g.walls) {
-          const m = [Math.round((w.a[0] + w.b[0]) / 2), Math.round((w.a[1] + w.b[1]) / 2)], d = G.dist(m, pt);
+        const segs = g.walls.map((w) => [w.a, w.b]); // sujungtos sienos ir kiekvieno kambario kraštinės (vidurys – kambario sienos vidurys)
+        this.p.rooms.filter((r) => r.level === this.li && r.id !== opts.except).forEach((r) => r.pts.forEach((v, i) => segs.push([v, r.pts[(i + 1) % r.pts.length]])));
+        for (const [a, b] of segs) {
+          const m = [Math.round((a[0] + b[0]) / 2), Math.round((a[1] + b[1]) / 2)], d = G.dist(m, pt);
           if (d < tol * 0.85 && (!bm || d < bm.d)) bm = { q: m, d };
         }
         if (bm) { this.snapInfo = { q: bm.q, k: 'mid' }; return bm.q; }
