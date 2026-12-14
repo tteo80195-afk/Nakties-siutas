@@ -100,7 +100,7 @@ module.exports = {
     // dangos ir terasa
     { k: 'pav', label: 'Trinkelių dangos (įvažiavimas + aikštelė)', v: drv + pat, unit: 'm²', get: ln('DNG-01'), f: '28 + 25' },
     { k: 'pav-b', label: 'Trinkelių pagrindas', v: drv + pat, unit: 'm²', get: ln('DNG-02'), f: '28 + 25' },
-    { k: 'exc', label: 'Dangų ir baseino iškasa', v: exc, unit: 'm³', get: `LS['landscape:PAM-04']`, f: '28 × 0,43 + 25 × 0,31 + 32 × 1,8' },
+    { k: 'exc', label: 'Dangų ir baseino iškasa', v: exc, unit: 'm³', get: `LS['landscape:APL-ZEM-01'] || LS['landscape:PAM-04']`, f: '28 × 0,43 + 25 × 0,31 + 32 × 1,8' },
     { k: 'grav', label: 'Skaldos pagrindas', v: gravel, unit: 'm³', get: ln('APL-PGR-01'), f: '28 × 0,3 + 25 × 0,2' },
     { k: 'sand', label: 'Smėlio sluoksnis', v: sand, unit: 'm³', get: ln('APL-PGR-02'), f: '53 × 0,05' },
     { k: 'brd', label: 'Bortai', v: drvPer + patPer, unit: 'm', get: ln('DNG-05'), f: '23 + 20' },
