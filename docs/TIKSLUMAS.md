@@ -4,7 +4,7 @@ Rašo „Tikslumo darbininkas“ (antra Code sesija), šaka `tikslumas` (iš `na
 Principas: kiekvienas skaičius įrodomas nepriklausomu rankiniu skaičiavimu arba invariantu; nukrypimas > 1 % – klaida;
 kiekvienam radiniui – regresijos testas.
 
-## Būsena (atnaujinama, 2026-12-14 ~13:00 UTC)
+## Būsena (atnaujinama, 2026-12-14 ~13:40 UTC)
 
 | Sritis | Testas | Būsena |
 |---|---|---|
@@ -13,7 +13,7 @@ kiekvienam radiniui – regresijos testas.
 | 3. Radiniai T42–T76 | žr. lentelę „T42–T76 būsena“ | 36 ištaisyti (visi patvirtinti; šioje šakoje arba pagrindinio darbininko) |
 | 4. Konstrukcijos | `tests/tikslumas-konstrukcijos.js` (17/17), `tests/tikslumas-konstrukcijos-etalonai.js` (7 namai, 133 patikros: 119 sutampa, 14 žinomų), `tests/t34-tarpatramis.js` (22/22) | T44, T46, T67, T68, T69, T70, T75, TK-601, TK-602 ištaisyti; TK-603…611 – konstruktoriui |
 | 5. Vienetai ir apvalinimas | `tests/tikslumas-vienetai.js` (34/34) | TK-401…407 ištaisyti, TK-408…417 aprašyti |
-| Kiti tikslumo testai | `tikslumas-samata` 21/21, `-geometrija` 25/25, `-stogai` 88, `-zinarastis` 23/23, `-energija` 20/20 | visi `tests/check.sh` |
+| Kiti tikslumo testai | `tikslumas-samata` 21/21, `-geometrija` 25/25, `-stogai` 88, `-zinarastis` 23/23, `-energija` 20/20, `-breziniai` 19/19, `-klaidos` 18/18, `-likutis` 19/19, `-baseinas` 4/4, `-vienetai` 34/34 | visi `tests/check.sh` |
 | Auksiniai vaizdai | `node tests/golden.js --check` | 29/29 (perrašyta tik dėl įrašytų tyčinių pokyčių, `docs/golden-changes.md`) |
 
 ## Darbo pasidalijimas su pagrindiniu darbininku
@@ -30,6 +30,12 @@ normų 3 būsenos ir T45 (N1). Šių temų čia netaisau, tik rašau testus, kur
 - **Apsauga nuo etalono kopijavimo iš programos.** Pagrindinis darbininkas perrašo auksinius sąmatos vaizdus (`tests/golden/*.json`, A1).
   Tie vaizdai – programos momentinė kopija, todėl tik rodo pokyčius. Teisingumą įrodo tik `tests/etalonai.js`: jo rankinės reikšmės
   niekada neperrašomos iš programos; jei etalonas ir programa skiriasi > 1 %, pirmiausia aiškinamasi, kas teisus, ir sprendimas įrašomas čia.
+- **TK-705 – rūsio sienų tinkavimas.** Monolitinės g/b rūsio išorinės sienos (PAM-05) netinkuojamos, vidinės mūrinės (SIE-06) – tinkuojamos
+  (prielaida – tikslinama; jei g/b sienas tinkuotume, rusys 80,3 → ~112 m²).
+- **TK-311 – HST lango profilio kaina.** Kainų lapo LAN-05 laikoma PVC HST kaina; kitam rėmui medžiagų dalis × (rėmo kodo ir LAN-01 kainų santykis),
+  montavimas nekinta. Aliuminiui – ×2,46 (~1 500 €/m² medžiagų) – brangu, todėl 6 šablonų sąmata +1,5…+3,1 %. Prielaida – perduoti kainų pokalbiui patikrinti.
+- **TK-303 – inžinerijos vieta.** Kai aukšte kelios tinkamos patalpos, skydas, šilumos šaltinis ir rekuperatorius dedami arčiausiai įvadų (gatvės) pusės;
+  gatvė – `p.site.street`, kitaip pagal įvažiavimą, kitaip pietūs (prielaida, ta pati kaip tranšėjoms).
 - **Radinių numeracija:** T42–T76 – kainų pokalbio sąrašas; TK-1xx/2xx – rankiniai etalonai, TK-3xx – invariantai, TK-4xx – vienetai ir apvalinimas.
 
 ## T42–T76 būsena (kainų pokalbio sąrašas, tyrėjo verdiktai „patvirtinta“)
@@ -147,18 +153,14 @@ balansas parašytas iš naujo). Iš `app/` nieko neimama.
 
 Visų kiekių geometrijos taisymų bendras poveikis šablonų sąmatai: −0,80…+1,43 %.
 
-### Atviri
+### Atviri (kiekiai ir plotai)
 
-| ID | Kas | Skaičiai | Būsena |
-|---|---|---|---|
-| TK-303 | Sąmata priklauso nuo patalpų ir daiktų tvarkos (inžinerija) | su-garazu-180 −2 049 € (−0,67 %) | taisoma |
-| TK-701 | l-istriza: lietvamzdžių išvadai (STD-23): rankinis 5 vnt, programa 6 vnt | +20 % → 0 | ištaisyta – uždaras karnizas (be frontonų, viršutinių kraštų ir sandūrų su siena) – vienas latako ruožas, ilgis = karnizų ilgis kaip STD-09 (core/facade.js gutters); 6 → 5 vnt. |
-| TK-702 | du-aukstai-poslinkis: g/b plokštė virš 1 a. dalies be 2 a.: rankinis 28 m², programa 14 m² | −50 % (sienų etapas −4,2 %) | ištaisyta (TK-310) – plotas = 1 a. − 2 a. (70 − 56), neatsižvelgiant, kad 14 m² 2 a. – konsolė už 1 a. ribų (core/structure.js:653–662) |
-| TK-703 | du-aukstai-poslinkis: monolitinės plokštės betonas žiniaraštyje: rankinis 0,22 m³/m², programa 0,20 m³/m² | −9 % → 0 | ištaisyta – betonas ir armatūra iš D.slabs (storis − grindų sluoksniai; quantities.js monoSlab): 31,8 → 32,36 m³, armatūra 1 604 → 1 654 kg |
-| TK-704 | rusys: juostinių pamatų betonas su rūsiu: rankinis 12,42 m³, programa 10,98 m³ | −11,6 % → 0 | ištaisyta – dalinio rūsio gilinimo eilutė (tag 'strip') – tipinis skerspjūvis iki gilinto pado − iki −1,50: +18 × 0,08 m³ |
-| TK-705 | rusys: rūsio sienų tinkavimas: rankinis 80,33 m², programa 75,2 m² | −6,4 % → 0 | ištaisyta – rūsyje išorinės sienos PAM-05 g/b (netinkuojamos), vidinės SIE-06 (tinkuojamos) (core/takeoff.js wallCode) |
-| TK-706 | mansarda, l-virtuve, l-istriza: tinkavimo plotas (T71): rankinis 60,39 / 43,47 / 42,14 m², programa 63,0 / 44,1 / 42,6 m² | +4,3 / +1,45 / +1,09 % → < 1 % | ištaisyta – Σ per grynojo kontūro kraštines prie mūrinių sienų (ilgis × aukštis, pastogėje iki nuožulnių lubų) − angos TOSE sienose × 0,5 (core/takeoff.js plasterOf) |
-| T71 / V2-E5 / TK-105 etalonuose | Rankinis skaičiavimas derinamas prie priimtų taisyklių (tinkavimas pagal medžiagą, lubų perdanga po stogu, lietvamzdžių išvadai) | – | etalonų agentas |
+Rankinių etalonų ir invariantų atvirų radinių nebeliko (etalonai 479/0/0). Ištaisyti TK-701, TK-703…706 ir TK-311 – lentelėje „Ištaisyta (rankinių etalonų radiniai)“,
+TK-702 – kartu su TK-310, TK-303 – „Invariantų radiniai“. Liko tik konstrukcijų (TK-603…611) ir eksperto klausimai (žr. „Laukia eksperto“) ir:
+
+| ID | Kas | Būsena |
+|---|---|---|
+| mep-3d | mansarda-130: nuotekų stovas per stogą kerta gegnę (atsirado po T64 – mansardai pridėtos gegnės) | atviras (inžinerijos išdėstymas) |
 
 ### Konstrukcijų rankiniai etalonai (TK-6xx)
 
@@ -194,13 +196,13 @@ skaičiuojamasis tarpatramis = laisvas + 0,2 m; kolona – klupumo kreivė a, l 
 | TK-407 | Kraigai, slėniai, vėjalentės (m) žiniaraštyje virsdavo „m²“ × 1,12 (22,5 m → „25,3 m²“) | metrais × 1,05 → 23,7 m (prielaida – tikslinama) |
 | PDF plotai | PDF patalpų žiniaraščio „Iš viso“ – suapvalintų eilučių suma (19 šablonų ±0,01–0,03 m²) | nesuapvalintų plotų suma = bendrasis plotas (invariantų agentas) |
 
-### Invariantų radiniai (TK-301, TK-302 ištaisyti; TK-303 – taisoma)
+### Invariantų radiniai (TK-301, TK-302, TK-303, TK-311, TK-312 ištaisyti)
 
 | ID | Kas | Skaičiai | Priežastis |
 |---|---|---|---|
 | TK-301 | CSV „Iš viso“ – tik bazinė sąmata, be priedų | cabin-40: CSV 122 254 €, kitur 125 402 € | `quantities.js` `N.estimateCSV` nenaudoja kainos suvestinės (S2 sritis) |
 | TK-302 | PDF normų lape plotas apvalinamas dukart | 103,548 → 103,55 → „103,6“, santraukoje „103,5“ | `norms.js` ima jau suapvalintą reikšmę (N1 sritis) |
-| TK-303 | Sąmata priklauso nuo patalpų ir daiktų tvarkos masyve | su-garazu-180 −2 049 € (−0,67 %), l-150 −1 384 € | `engineering.js` `pickRoom()` ima pirmą tinkamą patalpą; godus taškų jungimas |
+| TK-303 | Sąmata priklausė nuo patalpų ir daiktų tvarkos masyve | su-garazu-180 −2 049 € (−0,67 %), l-150 −1 384 € | **ištaisyta**: stabili rikiuotė (N.Eng.canon), pickRoom – arčiausiai įvado (gatvės pusė), fasado q1 apvalinimas; 29 × 3 permutacijos identiškos (`tikslumas-determinizmas.js` 179/179); šablonai −0,66…+0,06 % |
 
 ### Aprašyta, netaisoma (vienetai)
 
