@@ -4161,7 +4161,7 @@
     let h = `<details class="engdet"><summary>Oro balansas – ${B.recup ? `tiekiama ${B.S}, šalinama ${B.E} m³/h` : `reikia ${B.reqS} / ${B.reqE} m³/h`}</summary>`;
     const rs = B.rows.filter((r) => r.li === app.level);
     if (rs.length) {
-      h += `<table class="engtbl"><tr><th>Patalpa</th><th title="Norma (STR 2.02.01), m³/h: tiekimas / šalinimas">Norma</th><th title="Projektinis tiekimas, m³/h">T</th><th title="Projektinis šalinimas, m³/h">Š</th></tr>`;
+      h += `<table class="engtbl"><tr><th>Patalpa</th><th title="Norma (STR 2.09.02 11 priedas), m³/h: tiekimas / šalinimas">Norma</th><th title="Projektinis tiekimas, m³/h">T</th><th title="Projektinis šalinimas, m³/h">Š</th></tr>`;
       rs.forEach((r) => { h += `<tr title="${esc(r.rule)}"><td>${esc(r.name)}</td><td>${r.reqS ? 'T ' + r.reqS : ''}${r.reqS && r.reqE ? ' / ' : ''}${r.reqE ? 'Š ' + r.reqE : ''}${!r.reqS && !r.reqE ? '—' : ''}</td><td>${r.desS || ''}</td><td>${r.desE || ''}</td></tr>`; });
       h += '</table>';
     }
@@ -4175,7 +4175,7 @@
       h += `<table class="engtbl"><tr><th>Toliausias difuzorius</th><th title="Kelias nuo rekuperatoriaus, m">m</th><th title="Ortakių trintis ir vietiniai nuostoliai, Pa">Ortak.</th><th title="Difuzorius, Pa">Dif.</th><th>Pa</th></tr>${row('Tiekimas', P.sup)}${row('Šalinimas', P.ext)}</table>`;
       h += `<p class="mu" style="font-size:12px">Išorinis slėgis: tiekimo pusė ${P.pSup} Pa (su lauko oro ortakiu ${P.fresh ? P.fresh.dp : 0} Pa ir slopintuvu ${Eng.VENT_DUCT.silencer} Pa), šalinimo – ${P.pExt} Pa. Ortakiai: ${(B.ducts || []).map((d) => `Ø${d.d} – ${f1(d.L)} m`).join(', ')}. Skersmuo parinktas pagal greitį: atšakos ≤ ${Eng.VENT_DUCT.vBranch} m/s, magistralės ≤ ${Eng.VENT_DUCT.vMain} m/s (didžiausias ${f1(B.vmax)} m/s). Rekuperatorius parinktas su 25 % atsarga.</p>`;
     }
-    h += `<p class="mu" style="font-size:12px">Norma: ${esc(B.src)} – tiekti ≥ 0,35 l/s m², šalinti: virtuvė 10 l/s, virtuvės niša 15 l/s, vonia 10 l/s (su atidaromu langu) arba 15 l/s, tualetas ir skalbykla 10 l/s. Miegamiesiems – 7 l/s žmogui (EN 16798-1, TODO-patikrinti).</p></details>`;
+    h += `<p class="mu" style="font-size:12px">Norma: ${esc(B.src)} – tiekti ≥ 0,28 l/s m², šalinti: virtuvė ir virtuvės niša 10 l/s, vonia, tualetas ir skalbykla 8 l/s; lauko oro paėmimas ir išmetimas – ne arčiau kaip 1,5 m. Miegamiesiems – 7 l/s žmogui (EN 16798-1, TODO-patikrinti).</p></details>`;
     return h;
   }
   function trenchHTML(app) {
@@ -4925,7 +4925,7 @@
         if (P.fresh) notes.push(`Lauko oro ortakis Ø${P.fresh.d}, ${f1(P.fresh.L)} m: ${P.fresh.dp} Pa (su grotelėmis ${P.fresh.grille} Pa); išmetimo – ${P.exh ? P.exh.dp : 0} Pa; slopintuvas ${Eng.VENT_DUCT.silencer} Pa kiekvienoje pusėje. Išorinis slėgis: tiekimo ${P.pSup} Pa, šalinimo ${P.pExt} Pa.`);
         notes.push(`Ortakiai: ${(VB.ducts || []).map((x) => `Ø${x.d} – ${f1(x.L)} m`).join(', ')}. Skersmuo pagal greitį: atšakos <= ${Eng.VENT_DUCT.vBranch} m/s, magistralės <= ${Eng.VENT_DUCT.vMain} m/s (didžiausias ${f1(VB.vmax)} m/s). Trintis – Altšulio λ (cinkuota skarda, k = 0,15 mm); kiekviena atkarpa baigiasi jungtimi (posūkis ar trišakis), ζ = ${Eng.VENT_DUCT.zBend}; atšakos į difuzorių atsišakojimas ζ = ${Eng.VENT_DUCT.zTee}.`);
       }
-      notes.push(`Norma: ${VB.src}: tiekti >= 0,35 l/s m²; šalinti – virtuvė 10 l/s, virtuvės niša 15 l/s, vonia 10 l/s (su atidaromu langu) arba 15 l/s, tualetas ir skalbykla 10 l/s. Miegamiesiems – 7 l/s žmogui (EN 16798-1, TODO-patikrinti). Projektiniai kiekiai ne mažesni už normą ir komforto taisykles.`);
+      notes.push(`Norma: ${VB.src}: tiekti >= 0,28 l/s m²; šalinti – virtuvė ir virtuvės niša 10 l/s, vonia, tualetas ir skalbykla 8 l/s; lauko oro paėmimas ir išmetimas – ne arčiau kaip 1,5 m. Miegamiesiems – 7 l/s žmogui (EN 16798-1, TODO-patikrinti). Projektiniai kiekiai ne mažesni už normą ir komforto taisykles.`);
       tablePage('Vėdinimo balansas', `${VB.recup ? 'Mechaninis vėdinimas su rekuperacija' : 'Natūrali ventiliacija'}. Kiekiai m³/h (1 l/s = 3,6 m³/h).`,
         [['Patalpa', 14, 'l'], ['A, m²', 84], ['Žm.', 96], ['Norma', 104, 'l'], ['Reikia T', 214], ['Reikia Š', 232], ['Projektas T', 256], ['Projektas Š', W - 14]], rows, sum, notes);
     }
