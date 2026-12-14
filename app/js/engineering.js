@@ -2722,8 +2722,8 @@
       if (o.routed) Eng.mep3d(p, d);
       const RX = o.routed || !d._transient ? routedXY(p, d) : null;
       if (!RX && o.interactive && !d._transient && V.some((q) => q.k === 'ln') && typeof setTimeout !== 'undefined') {
-        clearTimeout(Eng._rxT);
-        Eng._rxT = setTimeout(() => { try { Eng.mep3d(p, d); if (routedXY(p, d) && N.App && N.App.p === p && N.App.plan) N.App.plan.render(); } catch (e) { /* plane lieka tiesios linijos */ } }, 500);
+        // vienas laukiantis skaičiavimas (planas persipiešia dažnai – laikmačio nenaikiname)
+        if (!Eng._rxT) Eng._rxT = setTimeout(() => { Eng._rxT = null; try { const dd = Eng.view(N.App.p); Eng.mep3d(N.App.p, dd); if (routedXY(N.App.p, dd) && N.App.plan) N.App.plan.render(); } catch (e) { /* plane lieka tiesios linijos */ } }, 500);
       }
       V.filter((q) => q.k === 'ln').forEach((l) => {
         const dash = l.t === 'fresh' || l.t === 'exh' ? `${px(6)} ${px(3)}` : '';
