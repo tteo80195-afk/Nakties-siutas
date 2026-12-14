@@ -57,6 +57,9 @@
     D.objs.forEach((o) => { const q = o.q || {}; if (o.kind === 'fence') { Q.fence = (Q.fence || 0) + (q.fence || 0); Q.posts = (Q.posts || 0) + (q.posts || 0); } if (o.kind === 'paving') { Q.pav = (Q.pav || 0) + (q.area || 0); Q.base = (Q.base || 0) + (q.gravel || 0) + (q.sand || 0); } if (o.kind === 'lawn') Q.lawn = (Q.lawn || 0) + (q.area || 0); if (o.kind === 'plant') Q.plants = (Q.plants || 0) + 1; });
     const cost = D.lines.reduce((t, l) => { const pr = N.PRICES[l.code]; return t + (pr ? (pr.m + pr.d) * (l.mult || 1) * l.qty : 0); }, 0);
     h += `<p class="mu">Kiekiai: tvora ${nf(Q.fence || 0)} m (${Q.posts || 0} stulpų), dangos ${nf(Q.pav || 0)} m² (pagrindas ${nf(Q.base || 0)} m³), veja ${nf(Q.lawn || 0, 0)} m², augalų ${Q.plants || 0}. Aplinka sąmatoje ≈ ${N.fmtT ? N.fmtT(cost) : Math.round(cost)}.</p>`;
+    // GRK-27: augalų įspėjimai (brandi laja prie namo / ribos, šaknys prie pamato)
+    const PF = S.plantFindings ? S.plantFindings(p) : [];
+    if (PF.length) h += `<ul class="site-wf site-pf">${PF.slice(0, 6).map((f, i) => `<li><b>${esc(f.text)}</b> <button class="btn sm" data-siteplant="${i}">Pataisyti: perkelti toliau</button></li>`).join('')}</ul>${PF.length > 6 ? `<p class="mu">Ir dar ${PF.length - 6}.</p>` : ''}`;
     h += `<label class="f"><span><input type="checkbox" id="f-sitewater" ${app.siteWater ? 'checked' : ''}> Rodyti vandens nubėgimą ir balas</span></label>`;
     if (app.siteWater) {
       const R = waterOf(p);
@@ -87,6 +90,26 @@
       const d = b ? b.dataset : {};
       if (b && 'sitey' in d) return setTime(this, { year: d.sitey === '' ? null : +d.sitey });
       if (b && d.sites) return setTime(this, { season: d.sites });
+      if (b && d.siteplant != null) {
+        if (this.locked) return this.lockedToast && this.lockedToast();
+        const f = N.Core.site.plantFindings(this.p)[+d.siteplant];
+        if (!f) return;
+        const p = this.p, q = f.at;
+        let to = null;
+        if (f.code === 'crown-boundary') {
+          const c = N.G.centroid(N.sitePolygon(p)), dd = Math.hypot(c[0] - q[0], c[1] - q[1]) || 1, k = (f.need - f.dist + 30) / dd;
+          to = [q[0] + (c[0] - q[0]) * k, q[1] + (c[1] - q[1]) * k];
+        } else {
+          let best = null;
+          p.rooms.filter((r) => (r.level || 0) === 0 && !N.isOutdoor(r) && r.pts && r.pts.length >= 3).forEach((r) => r.pts.forEach((a, i) => { const pr = N.G.proj(a, r.pts[(i + 1) % r.pts.length], q); if (!best || pr.d < best.d) best = { d: pr.d, pt: [a[0] + (r.pts[(i + 1) % r.pts.length][0] - a[0]) * pr.tc, a[1] + (r.pts[(i + 1) % r.pts.length][1] - a[1]) * pr.tc] }; }));
+          if (best) { const dx = q[0] - best.pt[0], dy = q[1] - best.pt[1], L = Math.hypot(dx, dy) || 1; to = [best.pt[0] + (dx / L) * (f.need + 30), best.pt[1] + (dy / L) * (f.need + 30)]; }
+        }
+        if (!to) return;
+        if (f.item) { const it = p.items.find((x) => x.id === f.item); if (it) { it.x = Math.round(to[0]); it.y = Math.round(to[1]); } }
+        else { const o = (p.site.objects || []).find((x) => x.id === f.id); if (o && o.geom) o.geom.pts[0] = [Math.round(to[0]), Math.round(to[1])]; }
+        this.toast && this.toast('Augalas perkeltas: ' + f.text.split(':')[0] + '.');
+        return this.commit();
+      }
       if (b && d.sitefix != null) {
         if (this.locked) return this.lockedToast && this.lockedToast();
         const f = waterOf(this.p).findings[+d.sitefix];

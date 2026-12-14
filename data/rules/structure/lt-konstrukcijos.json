@@ -248,7 +248,7 @@
     ]
   },
   "column": {
-    "note": "Kolona remia siją; virš aukštesnio aukšto – kolonos tęsiasi per visus žemesnius aukštus iki pamato (po kiekviena – padinis pamatas).",
+    "note": "Kolona remia siją; virš aukštesnio aukšto – kolonos tęsiasi per visus žemesnius aukštus iki pamato (po kiekviena – padinis pamatas). Padinis pamatas po apatine kolona: padCm × padCm, aukštis padDepthCm (pamatų plane, pjūviuose ir 3D; kaina – KOL-01 eilutėje).",
     "rows": [
       {
         "id": "SHS100",
@@ -256,7 +256,9 @@
         "name": "Plieninė kolona □100×100×5 su padu ir padiniu pamatu",
         "bMm": 100,
         "price": "KOL-01",
-        "src": "TODO-patikrinti: LST EN 1993-1-1 (klupumas, aukštis ≤ 3 m, ašinė jėga ≤ 250 kN), padinis pamatas ~0,8×0,8×0,6 m"
+        "src": "TODO-patikrinti: LST EN 1993-1-1 (klupumas, aukštis ≤ 3 m, ašinė jėga ≤ 250 kN), padinis pamatas ~0,8×0,8×0,6 m",
+        "padCm": 80,
+        "padDepthCm": 60
       }
     ]
   }

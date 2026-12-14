@@ -631,6 +631,7 @@
         return;
       }
       this.app.select(h);
+      if (h.kind === 'support' && N.Span && !this.app.locked) { this.drag = N.Span.dragStart(p, h.id, w); return; } // V2-E5: sijos / kolonos tempimas
       if (h.kind === 'room') {
         const r = p.rooms.find((q) => q.id === h.id);
         const inside = p.items.filter((it) => it.level === r.level && G.inPoly([it.x, it.y], r.pts)).map((it) => it.id);
@@ -720,6 +721,9 @@
         }
         case 'movewall':
           this.moveSegment(d, d.wall.a, d.wall.b, dx, dy, e);
+          break;
+        case 'movesup':
+          if (N.Span && N.Span.dragTo(p, d, w)) this.app.changed(true);
           break;
         case 'moveeng':
           if (Math.abs(dx) + Math.abs(dy) < 2 / this.view.s && !d.moved) break;
@@ -861,6 +865,7 @@
           return;
         }
       }
+      if (d.type === 'movesup' && N.Span && N.Span.dragEnd(this.app, d)) { this.app.commit(); this.render(); return; } // V2-E5
       if (['moveroom', 'vertex', 'edge', 'movewall', 'moveitem', 'moveopen', 'owidth', 'rotate', 'iresize', 'movefw', 'fwall'].includes(d.type) || (d.type === 'moveeng' && d.moved)) {
         this.app.commit();
       }

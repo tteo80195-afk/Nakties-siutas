@@ -269,6 +269,27 @@
     const R = (q) => [Math.round(q[0]), Math.round(q[1])];
     return { a: R(r.A), b: R(r.B), clear: r.span };
   }
+  /** V2-E5: sijos perstatymas (tempiant plane): ta pati kryptis, naujas vidurio taškas mid – galai vėl ant artimiausių laikančių sienų
+   *  ašių, laisvas tarpatramis perskaičiuojamas; jos kolonos (ir kolonos po jomis žemesniuose aukštuose) išdėstomos tolygiai iš naujo.
+   *  Grąžina true, jei pavyko (tarp sienų rasta atrama abiejuose galuose); kitaip sija nekeičiama. */
+  function refitBeam(p, b, mid) {
+    const u = unit(b.a, b.b), ax = Math.abs(u[0]) > 0.9 ? 1 : Math.abs(u[1]) > 0.9 ? 0 : -1;
+    if (ax < 0) return false;
+    const q = [Math.round(mid[0] / 5) * 5, Math.round(mid[1] / 5) * 5];
+    const ln = beamLine(p, b.level, q, ax);
+    if (!ln || ln.clear < 50) return false;
+    b.a = ln.a; b.b = ln.b; b.clear = Math.round(ln.clear);
+    const cols = allCols(p).filter((c) => c.beam === b.id), n = cols.length;
+    if (n) {
+      const L = G.dist(b.a, b.b), e = unit(b.a, b.b), off = (L - ln.clear) / 2;
+      cols.forEach((c, k) => {
+        const s = off + (ln.clear * (k + 1)) / (n + 1), x = Math.round(b.a[0] + e[0] * s), y = Math.round(b.a[1] + e[1] * s);
+        allCols(p).filter((d) => d.under === b.id && d.x === c.x && d.y === c.y).forEach((d) => { d.x = x; d.y = y; });
+        c.x = x; c.y = y;
+      });
+    }
+    return true;
+  }
   const pickSec = (mat, span) => BEAMS().filter((x) => x.mat === mat).sort((x, y) => x.maxSpanCm - y.maxSpanCm).find((x) => x.maxSpanCm >= span);
   /** Kiek sijų reikia, kad laukas būtų ≤ ribos, ir jų padėtys tarpatramio atkarpoje. */
   function beamPositions(r, lim, bw) {
@@ -599,5 +620,5 @@
     }
   }
 
-  N.Core.Structure = { beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
+  N.Core.Structure = { refitBeam, beamLine, beamFindings, offsetFix, derive, slabsD, slabLines, setBearing, keysOf, slabs, supports, bays, findings, proposals, firstProposal, applyOps, auto: autoSupport, autoSupport, estLines, slabRow, beamRow, colRow, beamsOf, colsOf, allBeams, allCols, ray };
 })();

@@ -70,8 +70,9 @@
       auto: () => { extTab('roof'); show('#pb .rt'); },
       open: ['Atidaryti stogą', () => { extTab('roof'); show('#pb .rt'); }] },
     { id: 'warnings', title: 'Perspėjimai', text: 'Geltona žymė yra patarimas, raudona – normos pažeidimas. Paspaudus perspėjimą, programa parodo vietą plane ir pasiūlo sprendimą.',
-      hi: () => (inStep('cost') && A().normsOpen ? ($('#pb .nlist') ? '#pb .nlist' : '#pb') : tab('cost')), ok: true,
-      open: ['Atidaryti perspėjimus', () => { const a = A(); a.normsOpen = true; if (a.step !== 'cost') a.setStep('cost'); else a.renderPanel(); show('#pb .nlist'); }] },
+      // paryškinama pirma normų eilutė (visas sąrašas gali būti aukštesnis už ekraną)
+      hi: () => (inStep('cost') && A().normsOpen ? ($('#pb .nlist .nf') ? '#pb .nlist .nf' : $('#pb .nlist') ? '#pb .nlist' : '#pb') : tab('cost')), ok: true,
+      open: ['Atidaryti perspėjimus', () => { const a = A(); a.normsOpen = true; if (a.step !== 'cost') a.setStep('cost'); else a.renderPanel(); show($('#pb .nlist .nf') ? '#pb .nlist .nf' : '#pb .nlist'); }] },
     { id: 'price', title: 'Kaina ir statyba', text: 'Sąmata skaičiuojama iš jūsų namo, kainos jau su {vat} % PVM. Skiltyje „Statyba“ matysite grafiką, mokėjimus ir galimas rizikas.',
       hi: () => (inStep('cost') ? tab('build') : tab('cost')), ok: true,
       open: ['Atidaryti sąmatą', () => { const a = A(); a.normsOpen = false; if (a.step !== 'cost') a.setStep('cost'); else a.renderPanel(); setTimeout(tick, 50); }] },

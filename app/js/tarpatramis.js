@@ -107,6 +107,44 @@
     app.commit();
     return true;
   }
+  /** V2-E5: tempimas plane. Sija – slenkama (kartu su kolonomis), paleidus – galai vėl ant laikančių sienų (CS.refitBeam);
+   *  kolona – slenka išilgai savo sijos (kartu su kolonomis po ja žemesniuose aukštuose). Vienas app.commit() paleidus. */
+  function dragStart(p, id, w) {
+    const x = supOf(p, id);
+    if (!x) return null;
+    return { type: 'movesup', id, start: w, orig: JSON.parse(JSON.stringify(p.supports || [])), moved: false };
+  }
+  function dragTo(p, d, w) {
+    const dx = w[0] - d.start[0], dy = w[1] - d.start[1];
+    if (!d.moved && Math.hypot(dx, dy) < 3) return false;
+    d.moved = true;
+    const O = new Map(d.orig.map((q) => [q.id, q])), x = supOf(p, d.id), o = O.get(d.id);
+    if (!x || !o) return false;
+    if (x.kind === 'beam') {
+      const e = unit(o.a, o.b), n = [-e[1], e[0]], k = dx * n[0] + dy * n[1]; // tik statmenai sijai (išilgai ji vis tiek remiasi į sienas)
+      x.a = [o.a[0] + n[0] * k, o.a[1] + n[1] * k]; x.b = [o.b[0] + n[0] * k, o.b[1] + n[1] * k];
+      (p.supports || []).forEach((c) => { if (c.kind === 'column' && (c.beam === x.id || c.under === x.id)) { const oc = O.get(c.id); c.x = oc.x + n[0] * k; c.y = oc.y + n[1] * k; } });
+    } else {
+      const bm = CS.allBeams(p).find((b) => b.id === x.beam);
+      let nx = o.x + dx, ny = o.y + dy;
+      if (bm) { const pr = G.proj(bm.a, bm.b, [nx, ny]); const tc = Math.min(0.95, Math.max(0.05, pr.tc)); nx = bm.a[0] + (bm.b[0] - bm.a[0]) * tc; ny = bm.a[1] + (bm.b[1] - bm.a[1]) * tc; }
+      nx = Math.round(nx); ny = Math.round(ny);
+      (p.supports || []).forEach((c) => { const oc = O.get(c.id); if (c.kind === 'column' && c.under && c.under === x.beam && oc && oc.x === o.x && oc.y === o.y) { c.x = nx; c.y = ny; } });
+      x.x = nx; x.y = ny;
+    }
+    return true;
+  }
+  /** Paleidus: sija – CS.refitBeam (nepavykus – grąžinama, kur buvo); true – reikia commit. */
+  function dragEnd(app, d) {
+    const p = app.p;
+    if (!d || !d.moved) return false;
+    const x = supOf(p, d.id);
+    if (x && x.kind === 'beam') {
+      const mid = [(x.a[0] + x.b[0]) / 2, (x.a[1] + x.b[1]) / 2];
+      if (!CS.refitBeam(p, x, mid)) { p.supports = d.orig; if (app.toast) app.toast(t('Čia sijos neatremsite į laikančias sienas – grąžinta.')); return true; }
+    }
+    return true;
+  }
   /** Šalinimas: sija – kartu su jos kolonomis (ir kolonomis po jomis žemesniuose aukštuose). */
   function removeSupport(app, id) {
     const p = app.p, x = supOf(p, id);
@@ -249,5 +287,5 @@
   }
 
   // N.Span – UI ir suderinamumas: branduolio funkcijos (N.Core.Structure) + plano, pjūvio ir normų sąrašo dalis
-  N.Span = Object.assign({}, CS, { supInfo, supportPanelHTML, setProduct, removeSupport, wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
+  N.Span = Object.assign({}, CS, { dragStart, dragTo, dragEnd, supInfo, supportPanelHTML, setProduct, removeSupport, wallPanelHTML, toggleBear, apply, planOverlay, planHook, sectHook, focus, showSection, buttonsHTML, click, hi: null });
 })();

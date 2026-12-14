@@ -474,6 +474,7 @@
       `Želdynai ${nf(I.green || 0, 1)} m² (${nf((I.greenShare || 0) * 100, 1)} % sklypo): veja ir želdiniai; ${pl ? 'želdiniai (Ž1…): ' + pl : 'naujų želdinių modelyje nėra'}`.replace(/\.?$/, '.'),
       `Tvora: ${fence ? fence.name.toLowerCase() : 'nenumatyta'}; vartai ir varteliai – įvažiavimo vietoje (patikrinti).`,
       ...(Object.keys(I.qty || {}).length ? [`Kiekiai (tie patys kaip sąmatoje): ${Object.entries(I.qty).map(([k, v]) => k + ' ' + nf(v, /vnt/.test(k) ? 0 : 1)).join('; ')}.`] : []),
+      ...(N.Core && N.Core.site && N.Core.site.plantFindings ? N.Core.site.plantFindings(p) : []).slice(0, 4).map((f) => `Želdiniai: ${f.text} (prielaida – tikslinama).`),
       'Esami medžiai, jų kirtimas ar persodinimas – pagal topografinę nuotrauką ir savivaldybės leidimą (patikrinti).',
       'Želdinių rūšys, dangų konstrukcijos ir mažoji architektūra – sprendžiama TDP (patikrinti).',
     ];
