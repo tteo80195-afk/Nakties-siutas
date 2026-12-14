@@ -1,21 +1,24 @@
 /* TIKSLUMAS: invariantų testas – tas pats skaičius visuose rodiniuose ir eksportuose.
    Tikrinama 29 šablonuose (N.TEMPLATES) ir visuose tests/golden/projects/*.json (be failų, prasidedančių „_“).
    Invariantai:
-     I-KAINA     viena kaina: N.estimate(p).total ir etapų sumos = sąmatos skydelis (DOM), PDF tekstas (jsPDF text kvietimai),
-                 XLSX (N.XLSX.build → ZIP → lapų XML), CSV (N.estimateCSV), simuliacija (N.Price.summary, „Statybos“ skydelis,
-                 N.Schedule paskirstymas); priedai – atskiros įvardytos eilutės (T53); statybininko režimas (antkainis) – bazė + priedai.
+     I-KAINA     du skaičiai visur (ARCHITEKTURA-v2 E1): tarpinė suma = Σ ne-„extras“ eilučių = E.base.total (= E.subtotal) ir
+                 statybos kaina = E.total = tarpinė + Σ priedų eilučių (etapas „extras“, N.Core.extrasLines: pavadinimas, kiekis × vieneto
+                 kaina, pagrindimas); tie patys skaičiai – sąmatos skydelyje (DOM), PDF tekste (jsPDF text kvietimai), XLSX (N.XLSX.build →
+                 ZIP → lapų XML), CSV (N.estimateCSV), simuliacijoje (N.Price.summary, „Statybos“ skydelis, N.Schedule paskirstymas);
+                 statybininko režimas (antkainis) – tie patys du skaičiai × antkainis, priedai įvardyti (T53).
      I-PLOTAS    vienas plotas: naudingasis / bendrasis / statybinis ir kiekvienos patalpos plotas = N.Core.areas(p):
                  sąmatos skydelis ir plotų lentelė (DOM), plano užrašai (N.drawLevel), PDF, XLSX, CSV, IFC (IfcSpace NetFloorArea),
                  DXF (plano užrašai) ir brėžinio lapo eksplikacija.
      I-KIEKIS    kiekiai plane = sąmatoje: poliai (pamatų planas – PAM-03, žinomas T56), rozetės, jungikliai, šviestuvai,
                  dūmų detektoriai (inžinerinis planas – ELE eilutės), langai ir durys (angų žiniaraštis – sąmatos eilutės), laiptai.
-     I-BEKAINOS  joks elementas be kainos nedingsta tyliai: kiekvienas add() prašytas kodas turi kainą (N.Core.PriceBook.get);
-                 statinė patikra – estimate.js kodai, šablonų daiktų ir apdailos kodai.
+     I-BEKAINOS  joks elementas be kainos nedingsta tyliai: kodas be kainos lieka eilute su žyma „Trūksta kainos“ (src 'missing') ir
+                 perspėjimu skydelyje; projekto kodai (add() eilutės, daiktai, apdaila) turi kainą N.Core.PriceBook; „extras“ (GRF-*) –
+                 ne kainyno prekės: turi vieneto kainą ir pagrindimą; statinė patikra – estimate.js kodai.
      I-NORMOS    kiekvienos normų taisyklės būsena ∈ {Atitinka, Neatitinka, Nepatikrinta, Netaikoma}; klaida patikroje → Nepatikrinta.
      I-BALANSAS  Σ etapų = total = Σ eilučių t; Σ m + Σ d = total; rodomų suapvalintų sumų skirtumas ≤ eilučių sk. × 0,5 €.
      I-DETERM    N.estimate du kartus – tas pats; sumaišius p.rooms ir p.items – tos pačios sumos ir plotai (±0,01).
    Kiekvienam invariantui – bent viena TYČINĖ mutacija (programos funkcija laikinai sugadinama naršyklėje), kurią testas turi pagauti.
-   Būsenos: ok; known (žinomas radinys T43/T49/T56 – taiso kiti agentai); radinys TK-3xx (šio testo rastas, aprašytas ataskaitoje);
+   Būsenos: ok; known (žinomas radinys iš KNOWN sąrašo – taiso kiti agentai; T43/T49/T56 jau ištaisyti); radinys TK-3xx (šio testo rastas, aprašytas ataskaitoje);
    KLAIDA – naujas neužregistruotas pažeidimas.
    Paleidimas: node tests/tikslumas-invariantai.js [--only=šablonas1,šablonas2] [--tk-known]
      --tk-known – TK-3xx radinius laikyti žinomais (exit 0, jei nėra kitų pažeidimų); numatytai TK-3xx = nauji pažeidimai → exit 1.
@@ -38,19 +41,25 @@ const INVS = ['I-KAINA', 'I-PLOTAS', 'I-KIEKIS', 'I-BEKAINOS', 'I-NORMOS', 'I-BA
 
 /* Žinomi radiniai (taiso kiti agentai): tikrinimo ID šablonas → bilietas. */
 const KNOWN = [
-  { re: /^kiekis\.poliai$/, t: 'T56', why: 'polių kiekis sąmatoje (PAM-03, ⌈L/2,2⌉) ≠ pamatų plano brėžinys (kas ≤ 2,5 m kiekvienai sienai) – taiso S5' },
-  { re: /^normos\.(busenos|mutacija)/, t: 'T43', why: 'normų taisyklės neturi 3 būsenų (Atitinka / Neatitinka / Nepatikrinta); patikros klaida tampa „Atitinka“ – diegia N1' },
-  { re: /^bekainos\.mutacija\.programa$/, t: 'T49', why: 'eilutė be kainos tyliai dingsta (estimate.js add(): if (!pr) return) – taiso S2' },
+  // Ištaisyta ir žalia ant tikslumas (po naktis-cedreo suliejimo): T56 (poliai – viena funkcija sąmatai ir planui), T49 (eilutė be kainos lieka su žyma
+  // „Trūksta kainos“, src 'missing'), T43 (normų būsenos atitinka / neatitinka / nepatikrinta / netaikoma; išimtis → nepatikrinta).
+  // Formatas: { re: /^patikrinimo\.id$/, t: 'T00', why: 'kas ir kas taiso' }
 ];
 /* Šio testo radiniai (TK-3xx). Užpildyta po pirmo paleidimo; hipotezės – failas:eilutė. */
 const TK = [
-  { id: 'TK-301', re: /^kaina\.csv\.priedai$/, title: 'CSV sąmata rodo tik bazinę kainą („Iš viso, €“) be priedų ir be statybos kainos',
-    hyp: 'app/js/quantities.js:193 (N.estimateCSV) rašo tik Math.round(est.total); N.Price.summary (bazinė + priedai = statybos kaina), kurį naudoja sąmatos skydelis, PDF ir XLSX, CSV nenaudojamas. Skydelio antraštė „Namo kaina“ = statybos kaina, o CSV „Iš viso, €“ = bazinė – dvi skirtingos sumos panašiu pavadinimu, priedai CSV neįvardyti (T53 principas). Taisymas: CSV santraukoje pridėti N.Price.xlsxRows(PS) eilutes (kaip xlsx.js:134) ir „Iš viso, €“ pervadinti „Bazinė kaina (sąmata), €“. Nepataisyta – kainos santrauka yra S2 (T33) tema.' },
+  { id: 'TK-301', re: /^kaina\.csv\.baze$/, title: 'CSV sąmata nerodo tarpinės sumos (sąmatos be priedų) – rodo tik „Iš viso, €“ (statybos kaina)',
+    hyp: 'app/js/quantities.js:206 (N.estimateCSV) santraukoje rašo tik Math.round(est.total); priedų eilutės CSV yra (etapas „Priedai pagal statybų grafiką“), bet antrasis skaičius – tarpinė suma est.base.total, kurią rodo sąmatos ir „Statybos“ skydeliai, PDF ir XLSX („Tarpinė suma (sąmata be priedų)“), – CSV neįvardytas. Taisymas: prieš „Iš viso, €“ pridėti eilutę „Tarpinė suma (sąmata be priedų), €“ = est.base.total (arba N.Price.xlsxRows(PS), kaip xlsx.js:134). Ankstesnė TK-301 versija (CSV be priedų) išspręsta V2-E1 modeliu. Nepataisyta – kainos santrauka yra S2 (T33 / V2-E1) tema.' },
   { id: 'TK-302', re: /^plotas\.pdf\.normu-lapas$/, title: 'PDF normų lape naudingasis / bendrasis plotas apvalinamas dukart (103,548 → 103,55 → „103,6 m²“), santraukoje – „103,5 m²“',
-    hyp: 'app/js/norms.js:2184–2185 (pdfPage): plotai imami iš areaRows(p).rows[kind=total].area, kurie jau suapvalinti iki 0,01 (core/areas.js:312 r2), ir dar kartą formatuojami N.fmtN(v, 1). Taisymas: ar.forEach – imti nesuapvalintus A.naud / A.bend / A.gross (arba areaRows grąžinti ir nesuapvalintą reikšmę). Nepataisyta – norms.js šiuo metu keičia N1.' },
+    hyp: 'app/js/norms.js:2336–2337 (pdfPage): plotai imami iš areaRows(p).rows[kind=total].area, kurie jau suapvalinti iki 0,01 (core/areas.js:312 r2), ir dar kartą formatuojami N.fmtN(v, 1). Taisymas: ar.forEach – imti nesuapvalintus A.naud / A.bend / A.gross (arba areaRows grąžinti ir nesuapvalintą reikšmę). Nepataisyta – norms.js šiuo metu keičia N1.' },
   { id: 'TK-303', re: /^determ\.tvarka$/, title: 'Sąmata priklauso nuo p.rooms ir p.items tvarkos: inžinerinių sistemų kiekiai (kabeliai ELE-40/41/42, vamzdžiai INZ-60…63, ortakiai INZ-72, tranšėjos PAM-04/PAR-06/INZ-81/84) keičiasi sumaišius masyvus',
-    hyp: 'app/js/engineering.js:150–151 pickRoom() grąžina PIRMĄ tinkamo tipo patalpą pagal p.rooms tvarką (elektros skydo – engineering.js:1015, šilumos šaltinio ir kolektoriaus – :1249, rekuperatoriaus – :1466 vieta), todėl kai name dvi tokio paties tipo patalpos (du koridoriai, dvi vonios), sumaišius patalpas keičiasi trasų pradžia ir ilgiai; daiktų tvarka keičia p.items.find() pasirinkimus (pvz. rekuperatorius – engineering.js:1460) ir godžiai jungiamų taškų (prietaisų, stovų – engineering.js:1376–1420) eilę. Pataisymas – stabilus rūšiavimas (pvz. pagal patalpos plotą / koordinates / id) prieš pickRoom ir taškų jungimą. Netrivialu, nepataisyta.' },
+    hyp: 'app/js/engineering.js:150–151 pickRoom() grąžina PIRMĄ tinkamo tipo patalpą pagal p.rooms tvarką (elektros skydo – engineering.js:1031, šilumos šaltinio ir kolektoriaus – :1268, rekuperatoriaus – :1485 vieta), todėl kai name dvi tokio paties tipo patalpos (du koridoriai, dvi vonios), sumaišius patalpas keičiasi trasų pradžia ir ilgiai; daiktų tvarka keičia p.items.find() pasirinkimus (pvz. rekuperatorius – engineering.js:1480) ir godžiai jungiamų taškų (prietaisų, stovų – engineering.js:1395–1440) eilę. Pataisymas – stabilus rūšiavimas (pvz. pagal patalpos plotą / koordinates / id) prieš pickRoom ir taškų jungimą. Netrivialu, nepataisyta.' },
 ];
+/* Patikrinta, ne defektas (aprašoma ataskaitoje). */
+const NOTES = [
+  { id: 'TK-304', title: 'GRF-* priedų kodai (GRF-NIE, GRF-MIT, GRF-BRA, GRF-SIL, GRF-ZIE, GRF-GEO, GRF-KIT) neturi N.Core.PriceBook įrašo – patikrinta, ne defektas',
+    text: 'Priedų eilutes kuria core/price-summary.js extrasLines (ne estimate.js add()), jų kaina – grafiko vieneto kaina (l.unitPrice) su pagrindimu (l.b.f), kiekis × vieneto kaina = suma, src „est“. Kainyno (PriceBook) įrašas jiems nereikalingas: N.PriceUnc.status() juos laiko preliminariomis („est“, ne „missing“ – „Trūksta kainos“ neperspėja), užsakymai tiekėjams (grk.js) juos praleidžia (m = 0), statybininko įkainiai (pro.js) jų neperrašo – teisinga, nes kaina išvestinė iš grafiko. Ankstesnis „bekainos.projekto-kodai“ pažeidimas buvo testo taisyklės klaida: dabar kainyno patikra taikoma tik add() eilutėms ir projekto daiktų / apdailos kodams, o „extras“ eilutėms – atskira taisyklė „bekainos.priedai“ (pavadinimas, kiekis > 0, baigtinė vieneto kaina, kiekis × vieneto kaina = suma ±0,01 €, pagrindimas, ne „missing“). Liekamoji rizika: jei kas nors GRF-* eilutę pridėtų per add(), ji taptų „Trūksta kainos“ (0 €) – tai pagautų bekainos.perspejimas / kaina.modelis.' },
+];
+
 /* ======================= Naršyklės pusė ======================= */
 function pageLib() {
   const INV = (window.INV = {});
@@ -139,29 +148,35 @@ function pageLib() {
     const needPdf = want('I-KAINA') || want('I-PLOTAS') || want('I-KIEKIS') || want('I-BALANSAS');
     const T = needPdf ? await INV.pdfTexts(p) : [];
     const idx = (s, from = 0) => { for (let i = from; i < T.length; i++) if (T[i] === s) return i; return -1; };
-    const ui = want('I-KAINA') || want('I-PLOTAS') || want('I-BALANSAS') ? INV.renderPanel('cost') : null;
+    const ui = want('I-KAINA') || want('I-PLOTAS') || want('I-BALANSAS') || want('I-BEKAINOS') ? INV.renderPanel('cost') : null;
     const X = want('I-KAINA') || want('I-PLOTAS') ? INV.xlsx(p) : null;
     const xFind = (sheet, label) => { const rows = (X && X[sheet]) || []; for (const r of rows) if (r && r[0] && typeof r[0].v === 'string' && norm(r[0].v) === norm(label)) return r; return null; };
     const csv = want('I-KAINA') || want('I-PLOTAS') ? csvParse(N.estimateCSV(p)) : null;
     const cFind = (label, col = 0) => (csv || []).find((r) => norm(r[col]) === label);
 
     /* ===== I-KAINA ===== */
+    // ARCHITEKTURA-v2 E1: priedai pagal grafiką – sąmatos etapo „extras“ eilutės; bazė (tarpinė suma) = Σ ne-extras = E.base.total; statybos kaina = E.total
+    const XL = E.lines.filter((l) => l.stage === 'extras');
+    const base = E.base && E.base.total != null ? E.base.total : E.subtotal != null ? E.subtotal : E.total - XL.reduce((a, l) => a + l.t, 0);
     if (want('I-KAINA')) {
-      const base = Math.round(E.total);
-      put('I-KAINA', 'kaina.suvestine.baze', PS && PS.base === base, `N.Price.summary bazė ${PS && PS.base} ≠ round(N.estimate total) ${base}`);
+      const sNon = E.lines.filter((l) => l.stage !== 'extras').reduce((a, l) => a + l.t, 0), sX = XL.reduce((a, l) => a + l.t, 0);
+      put('I-KAINA', 'kaina.modelis', near(base, sNon, 0.01) && near(E.total, base + sX, 0.01) && (E.subtotal == null || near(E.subtotal, base, 0.01)), `bazė (E.base.total) ${f2(base)}, Σ ne-extras eilučių ${f2(sNon)}, E.subtotal ${f2(E.subtotal)}; E.total ${f2(E.total)} ≠ bazė + Σ extras ${f2(base + sX)}`);
+      { const bad = XL.filter((l) => !norm(l.name) || !(l.qty > 0) || !isFinite(l.unitPrice) || !near(l.qty * l.unitPrice, l.t, 0.01) || !(l.b && norm(l.b.f)) || (l.sub === 'other' && Math.abs(l.t) > 1));
+        put('I-KAINA', 'kaina.priedai.eilutes', !bad.length, 'priedų eilutės be pavadinimo, kiekio × vieneto kainos ar pagrindimo (arba neįvardyti „kiti pokyčiai“ > 1 €): ' + bad.map((l) => `${l.id} „${l.name}“ ${f2(l.t)} €`).join('; ')); }
+      put('I-KAINA', 'kaina.suvestine', PS && near(PS.base, base, 0.01) && near(PS.total, E.total, 0.01), `N.Price.summary bazė ${PS && f2(PS.base)} / iš viso ${PS && f2(PS.total)} ≠ sąmata be priedų ${f2(base)} / E.total ${f2(E.total)}`);
       if (PS) {
-        const bad = PS.adds.filter((a) => !norm(a.name) || ((a.key === 'other' || a.key === 'round') && Math.abs(a.amount) > 1));
-        put('I-KAINA', 'kaina.priedai.ivardyti', !bad.length, 'neįvardyti priedai: ' + bad.map((a) => `„${a.name}“ ${a.amount} €`).join('; '));
+        const bad = PS.adds.filter((a) => !norm(a.name) || (a.key === 'other' && Math.abs(a.amount) > 1));
+        put('I-KAINA', 'kaina.priedai.ivardyti', !bad.length, 'neįvardyti priedai: ' + bad.map((a) => `„${a.name}“ ${f2(a.amount)} €`).join('; '));
         const s = PS.base + PS.adds.reduce((a, x) => a + x.amount, 0);
-        put('I-KAINA', 'kaina.baze+priedai', near(s, PS.total, 0.01), `bazė ${PS.base} + priedai = ${f2(s)} ≠ statybos kaina ${f2(PS.total)}`);
+        put('I-KAINA', 'kaina.baze+priedai', near(s, PS.total, 0.01), `bazė ${f2(PS.base)} + priedai = ${f2(s)} ≠ statybos kaina ${f2(PS.total)}`);
       }
       // sąmatos skydelis (DOM)
       { const pr = ui.querySelector('.price1');
         const db = pr ? +pr.dataset.base : NaN, dt = pr ? +pr.dataset.total : NaN;
-        put('I-KAINA', 'kaina.ui.baze', near(db, E.total, 0.5), `skydelio bazinė ${db} ≠ sąmatos suma ${f2(E.total)}`);
-        put('I-KAINA', 'kaina.ui.statybos', PS ? near(dt, PS.total, 0.5) : null, `skydelio statybos kaina ${dt} ≠ ${PS && f2(PS.total)}`);
+        put('I-KAINA', 'kaina.ui.baze', near(db, base, 0.5), `skydelio tarpinė suma ${db} ≠ sąmata be priedų ${f2(base)}`);
+        put('I-KAINA', 'kaina.ui.statybos', near(dt, E.total, 0.5), `skydelio statybos kaina ${dt} ≠ E.total ${f2(E.total)}`);
         const big = money((ui.querySelector('.big b') || {}).textContent);
-        put('I-KAINA', 'kaina.ui.antraste', near(big, PS ? PS.total : E.total, 0.5), `antraštė „Namo kaina“ ${big} ≠ ${f2(PS ? PS.total : E.total)}`);
+        put('I-KAINA', 'kaina.ui.antraste', near(big, E.total, 0.5), `antraštė „Namo kaina“ ${big} ≠ ${f2(E.total)}`);
         const bars = [...ui.querySelectorAll('button.bar[data-ost]')];
         const bs = bars.map((b) => { const st = E.stages.find((s) => s.key === b.dataset.ost); const v = money(b.querySelector('em').textContent); return { k: b.dataset.ost, v, c: st ? st.cost : NaN }; });
         const bb = bs.filter((x) => !near(x.v, x.c, 0.5));
@@ -172,64 +187,71 @@ function pageLib() {
       }
       // PDF
       { const iS = (() => { for (let i = 0; i < T.length - 1; i++) if (T[i] === 'Sąmata' && /^(Darbai ir medžiagos|Savikaina)/.test(T[i + 1])) return i; return -1; })();
-        let cur = iS, bad = [];
-        const pst = [];
+        let cur = iS; const bad = [], pst = [];
         if (iS < 0) bad.push('PDF nerastas skyrius „Sąmata“');
         else E.stages.forEach((st) => { const j = idx(st.name, cur + 1); if (j < 0) { bad.push(`etapas „${st.name}“ nerastas`); return; } const v = money(T[j + 2]); pst.push({ st, v, j }); if (!near(v, st.cost, 0.5)) bad.push(`${st.name}: PDF ${T[j + 2]} ≠ ${f2(st.cost)}`); cur = j; });
         put('I-KAINA', 'kaina.pdf.etapai', iS >= 0 && !bad.length, bad.join('; '));
         INV._pdfStages = pst;
-        const ib = T.findIndex((t, i) => i > iS && /^Bazinė kaina – sąmatos suma/.test(t));
-        const bv = ib >= 0 ? money(T[ib + 2]) : NaN;
-        put('I-KAINA', 'kaina.pdf.baze', near(bv, E.total, 0.5), `PDF „Bazinė kaina – sąmatos suma“ ${ib >= 0 ? T[ib + 2] : 'nerasta'} ≠ ${f2(E.total)}`);
+        const it = T.findIndex((t, i) => i > cur && (t === 'Iš viso' || t === 'Iš viso (su PVM)'));
+        INV._pdfTotal = it >= 0 ? money(T[it + 2]) : NaN;
+        put('I-KAINA', 'kaina.pdf.suma', near(INV._pdfTotal, E.total, 0.5), `PDF sąmatos „Iš viso“ ${it >= 0 ? T[it + 2] : 'nerasta'} ≠ E.total ${f2(E.total)}`);
+        const tb = []; T.forEach((t, i) => { if (t === 'Tarpinė suma (sąmata be priedų)') tb.push(money(T[i + 1])); });
+        put('I-KAINA', 'kaina.pdf.baze', XL.length ? tb.length >= 2 && tb.every((v) => near(v, base, 0.5)) : null, `PDF „Tarpinė suma (sąmata be priedų)“ ${tb.join(' / ') || 'nerasta'} (laukta santraukoje ir sąmatoje) ≠ ${f2(base)}`);
         const is = idx('Statybos kaina'), sv = is >= 0 ? money(T[is + 1]) : NaN;
-        put('I-KAINA', 'kaina.pdf.statybos', PS ? near(sv, PS.total, 0.5) : null, `PDF santraukos „Statybos kaina“ ${is >= 0 ? T[is + 1] : 'nerasta'} ≠ ${PS && f2(PS.total)}`);
+        put('I-KAINA', 'kaina.pdf.statybos', near(sv, E.total, 0.5), `PDF santraukos „Statybos kaina“ ${is >= 0 ? T[is + 1] : 'nerasta'} ≠ ${f2(E.total)}`);
         const ik = idx('STATYBOS KAINA'), kv = ik >= 0 ? money(T[ik + 1]) : NaN;
-        put('I-KAINA', 'kaina.pdf.virselis', PS ? near(kv, PS.total, 0.5) : null, `PDF viršelio KPI ${ik >= 0 ? T[ik + 1] : 'nerasta'} ≠ ${PS && f2(PS.total)}`);
+        put('I-KAINA', 'kaina.pdf.virselis', near(kv, E.total, 0.5), `PDF viršelio KPI ${ik >= 0 ? T[ik + 1] : 'nerasta'} ≠ ${f2(E.total)}`);
         if (PS) { const miss = PS.adds.filter((a) => !T.some((t, i) => i > iS && t.includes(norm(a.name))));
-          put('I-KAINA', 'kaina.pdf.priedai', !miss.length, 'PDF sąmatoje neįvardyti priedai: ' + miss.map((a) => `${a.name} ${a.amount} €`).join('; ')); }
+          put('I-KAINA', 'kaina.pdf.priedai', !miss.length, 'PDF sąmatoje neįvardyti priedai: ' + miss.map((a) => `${a.name} ${f2(a.amount)} €`).join('; ')); }
       }
       // XLSX
       { const b5 = X['Santrauka'] && X['Santrauka'][4] && X['Santrauka'][4][1];
         put('I-KAINA', 'kaina.xlsx.santrauka', b5 && near(b5.v, E.total, 0.01), `XLSX Santrauka B5 ${b5 && b5.v} ≠ ${f2(E.total)}`);
         const S = X['Sąmata'] || []; const tot = S.find((r) => r && r[2] && r[2].v === 'IŠ VISO');
-        const sumH = S.slice(1).filter((r) => r && r[1] && r !== tot).reduce((a, r) => a + (r[7] && typeof r[7].v === 'number' ? r[7].v : 0), 0);
-        put('I-KAINA', 'kaina.xlsx.samata', tot && near(tot[7].v, E.total, 0.01) && near(sumH, E.total, 0.01), `XLSX Sąmata IŠ VISO ${tot && tot[7] && tot[7].v}, Σ eilučių H ${f2(sumH)} ≠ ${f2(E.total)}`);
+        const body = S.slice(1).filter((r) => r && r[1] && r !== tot);
+        const sumH = body.reduce((a, r) => a + (r[7] && typeof r[7].v === 'number' ? r[7].v : 0), 0);
+        const nX = body.filter((r) => r[0] && r[0].v === (E.stages.find((s) => s.key === 'extras') || {}).name).length;
+        put('I-KAINA', 'kaina.xlsx.samata', tot && near(tot[7].v, E.total, 0.01) && near(sumH, E.total, 0.01) && nX === XL.length, `XLSX Sąmata IŠ VISO ${tot && tot[7] && tot[7].v}, Σ eilučių H ${f2(sumH)} ≠ ${f2(E.total)}; priedų eilučių ${nX}/${XL.length}`);
         const R0 = X['Santrauka'] || []; const hi = R0.findIndex((r) => r && r[0] && r[0].v === 'Etapas');
         const bad = [];
         E.stages.forEach((st) => { const r = R0.slice(hi + 1).find((x) => x && x[0] && x[0].v === st.name); if (!r) bad.push(st.name + ' nerastas'); else if (!near(r[1].v, st.cost, 0.01)) bad.push(`${st.name}: ${r[1].v} ≠ ${f2(st.cost)}`); });
         put('I-KAINA', 'kaina.xlsx.etapai', hi >= 0 && !bad.length, bad.join('; '));
         if (PS) {
-          const rb = xFind('Santrauka', 'Bazinė kaina (sąmata), €'), rt = xFind('Santrauka', 'Statybos kaina (bazinė + priedai), €');
+          const rb = xFind('Santrauka', 'Tarpinė suma (sąmata be priedų), €'), rt = xFind('Santrauka', 'Iš viso (statybos kaina), €');
           const nAdd = R0.filter((r) => r && r[0] && typeof r[0].v === 'string' && /^[+−] .+, €$/.test(r[0].v)).length;
-          put('I-KAINA', 'kaina.xlsx.priedai', rb && rt && rb[1].v === PS.base && near(rt[1].v, PS.total, 0.01) && nAdd === PS.adds.length, `XLSX bazė ${rb && rb[1].v} (laukta ${PS.base}), statybos ${rt && rt[1].v} (laukta ${f2(PS.total)}), priedų eilučių ${nAdd}/${PS.adds.length}`);
+          put('I-KAINA', 'kaina.xlsx.priedai', rb && rt && near(rb[1].v, base, 0.01) && near(rt[1].v, E.total, 0.01) && nAdd === PS.adds.length, `XLSX tarpinė suma ${rb && rb[1].v} (laukta ${f2(base)}), iš viso ${rt && rt[1].v} (laukta ${f2(E.total)}), priedų eilučių ${nAdd}/${PS.adds.length}`);
           const Et = X['Etapai'] || []; const tr = Et.find((r) => r && r[2] && /^Statybos kaina/.test(String(r[2].v)));
-          put('I-KAINA', 'kaina.xlsx.grafikas', tr && tr[7] && near(tr[7].v, PS.total, 0.01), `XLSX Etapai „Statybos kaina (bazinė + priedai)“ ${tr && tr[7] && tr[7].v} ≠ ${f2(PS.total)}`);
+          const nE = Et.filter((r) => r && typeof (r[0] || {}).v === 'number').length;
+          put('I-KAINA', 'kaina.xlsx.grafikas', tr && tr[7] && near(tr[7].v, E.total, nE * 0.5), `XLSX Etapai „${tr && tr[2].v}“ ${tr && tr[7] && tr[7].v} ≠ E.total ${f2(E.total)} (leistina ±${nE * 0.5} – ${nE} etapų sumos suapvalintos)`);
         }
       }
       // CSV
       { const r = cFind('Iš viso, €'); const tr = (csv || []).find((x) => x[2] === 'IŠ VISO');
         put('I-KAINA', 'kaina.csv.suma', r && csvNum(r[1]) === Math.round(E.total) && tr && near(csvNum(tr[7]), E.total, 0.006), `CSV „Iš viso, €“ ${r && r[1]}, IŠ VISO ${tr && tr[7]} ≠ ${f2(E.total)}`);
-        const lines = (csv || []).slice((csv || []).findIndex((x) => x[0] === 'Etapas') + 1, (csv || []).indexOf(tr));
+        const h0 = (csv || []).findIndex((x) => x[0] === 'Etapas');
+        const lines = (csv || []).slice(h0 + 1, (csv || []).indexOf(tr));
         const s = lines.reduce((a, x) => a + csvNum(x[7]), 0);
-        put('I-KAINA', 'kaina.csv.eilutes', lines.length === E.lines.length && near(s, E.total, 0.005 * lines.length + 0.01), `CSV eilučių ${lines.length}/${E.lines.length}, Σ ${f2(s)} ≠ ${f2(E.total)}`);
-        if (PS && PS.adds.length) { const txt = N.estimateCSV(p); const miss = PS.adds.filter((a) => !norm(txt).includes(norm(a.name)));
-          put('I-KAINA', 'kaina.csv.priedai', !miss.length, `CSV „Iš viso, €“ = bazinė ${Math.round(E.total)} €; statybos kaina ${Math.round(PS.total)} € ir priedai (${PS.adds.map((a) => a.name + ' ' + a.amount + ' €').join('; ')}) CSV neįvardyti`); }
+        const xName = (E.stages.find((st) => st.key === 'extras') || {}).name;
+        const nX = lines.filter((x) => x[0] === xName && norm(x[2])).length;
+        put('I-KAINA', 'kaina.csv.eilutes', lines.length === E.lines.length && near(s, E.total, 0.005 * lines.length + 0.01) && nX === XL.length, `CSV eilučių ${lines.length}/${E.lines.length}, Σ ${f2(s)} ≠ ${f2(E.total)}; priedų eilučių su pavadinimu ${nX}/${XL.length}`);
+        if (XL.length) { const rb = (csv || []).find((x) => /tarpinė suma|be priedų/i.test(x[0] || ''));
+          put('I-KAINA', 'kaina.csv.baze', rb && Math.abs(csvNum(rb[1]) - base) <= 0.5, `CSV nerodo tarpinės sumos (sąmatos be priedų) ${Math.round(base)} €${rb ? ': rodoma ' + rb[1] : ''}; rodoma tik „Iš viso, €“ ${Math.round(E.total)} €`); }
       }
       // simuliacija („Statybos“ skydelis ir grafikas)
       if (PS && A.simModel && A.p === p) {
         const sb = INV.renderPanel('build');
         const pr = sb.querySelector('.price1');
-        put('I-KAINA', 'kaina.sim.ui', pr && +pr.dataset.base === PS.base && near(+pr.dataset.total, PS.total, 0.5), `„Statybos“ skydelio bazė ${pr && pr.dataset.base} / statybos ${pr && pr.dataset.total} ≠ ${PS.base} / ${f2(PS.total)}`);
+        put('I-KAINA', 'kaina.sim.ui', pr && near(+pr.dataset.base, base, 0.5) && near(+pr.dataset.total, E.total, 0.5), `„Statybos“ skydelio tarpinė suma ${pr && pr.dataset.base} / statybos ${pr && pr.dataset.total} ≠ ${f2(base)} / ${f2(E.total)}`);
         const kv = money((sb.querySelector('.kpi .hi b') || {}).textContent);
-        put('I-KAINA', 'kaina.sim.kpi', near(kv, PS.total, 0.5), `„Statybos“ KPI ${kv} ≠ ${f2(PS.total)}`);
+        put('I-KAINA', 'kaina.sim.kpi', near(kv, E.total, 0.5), `„Statybos“ KPI ${kv} ≠ ${f2(E.total)}`);
         const M = A.simModel(A.simStartDate());
         const ss = M.plan.stages.reduce((a, s) => a + s.cost, 0);
-        put('I-KAINA', 'kaina.sim.grafikas', near(ss, PS.total, 0.01), `Σ grafiko etapų ${f2(ss)} ≠ statybos kaina ${f2(PS.total)}`);
+        put('I-KAINA', 'kaina.sim.grafikas', near(ss, E.total, M.plan.stages.length * 0.5), `Σ grafiko etapų ${f2(ss)} ≠ statybos kaina ${f2(E.total)} (leistina ±${M.plan.stages.length * 0.5} – etapų sumos suapvalintos)`);
         const ctx = M.ctx, geo = ctx.mit.geology ? 0 : ctx.geologyCost || 0;
         const mapped = ctx.stages.filter((s) => !s.notInEst).reduce((a, s) => a + s.mapped, 0);
-        put('I-KAINA', 'kaina.sim.bazinis', near(mapped, E.total - geo, 0.01), `grafiko etapams paskirstyta ${f2(mapped)} ≠ sąmata ${f2(E.total)} − geologija ${f2(geo)}`);
+        put('I-KAINA', 'kaina.sim.bazinis', near(mapped, base - geo, 0.01), `grafiko etapams paskirstyta ${f2(mapped)} ≠ sąmata be priedų ${f2(base)} − geologija ${f2(geo)}`);
       }
-      // statybininko režimas (antkainis): bazė = round(cp(total)), priedai įvardyti
+      // statybininko režimas (antkainis): tie patys du skaičiai × antkainis, priedai įvardyti
       if (N.Pro && N.Price) {
         const was = N.Pro.s.on; N.Pro.s.on = true;
         try {
@@ -237,7 +259,7 @@ function pageLib() {
           const P2 = N.Price.summary(p, { est: E, cp });
           const s = P2.base + P2.adds.reduce((a, x) => a + x.amount, 0);
           const bad = P2.adds.filter((a) => !norm(a.name));
-          put('I-KAINA', 'kaina.pro.baze', P2.base === Math.round(cp(E.total)) && near(s, P2.total, 0.01) && !bad.length, `antkainio režime bazė ${P2.base} (laukta ${Math.round(cp(E.total))}), bazė + priedai ${f2(s)} ≠ ${f2(P2.total)}, neįvardytų priedų ${bad.length}`);
+          put('I-KAINA', 'kaina.pro.baze', near(P2.base, cp(base), 0.01) && near(P2.total, cp(E.total), 0.01) && near(s, P2.total, 0.01) && !bad.length, `antkainio režime tarpinė ${f2(P2.base)} (laukta ${f2(cp(base))}), iš viso ${f2(P2.total)} (laukta ${f2(cp(E.total))}), bazė + priedai ${f2(s)}, neįvardytų priedų ${bad.length}`);
           const c2 = csvParse(N.estimateCSV(p)); const rc = c2.find((r) => r[0] === 'Kaina užsakovui, €');
           const X2 = INV.xlsx(p); const rx = (X2['Santrauka'] || []).find((r) => r && r[0] && r[0].v === 'Statybos kaina užsakovui (su antkainiu), €');
           put('I-KAINA', 'kaina.pro.eksportai', rc && csvNum(rc[1]) === Math.round(cp(E.total)) && rx && near(rx[1].v, P2.total, 0.5), `antkainio režime CSV „Kaina užsakovui“ ${rc && rc[1]} (laukta ${Math.round(cp(E.total))}), XLSX statybos kaina užsakovui ${rx && rx[1].v} (laukta ${f2(P2.total)})`);
@@ -377,27 +399,35 @@ function pageLib() {
       const PB = N.Core.PriceBook, og = PB.get; const asked = new Map();
       PB.get = function (id) { const r = og.apply(this, arguments); if (!asked.has(id)) asked.set(id, !!r); return r; };
       let E2; try { E2 = N.estimate(clone(p)); } finally { PB.get = og; }
-      const lost = [...asked].filter(([id, ok]) => !ok).map(([id]) => id).filter((id) => !E2.lines.some((l) => l.id === id));
-      put('I-BEKAINOS', 'bekainos.add', !lost.length, 'kodai be kainos, eilutė tyliai dingo: ' + lost.join(', '));
-      const ids = new Set(E.lines.map((l) => l.id));
+      // kodas be kainos turi likti eilute (kiekis, 0 €, src 'missing' – perspėjimas „Trūksta kainos“), ne dingti tyliai
+      const lost = [...asked].filter(([id, ok]) => !ok).map(([id]) => id).filter((id) => !E2.lines.some((l) => l.id === id && l.src === 'missing'));
+      put('I-BEKAINOS', 'bekainos.add', !lost.length, 'kodai be kainos, eilutė tyliai dingo (nėra eilutės su žyma „Trūksta kainos“): ' + lost.join(', '));
+      const miss0 = E.lines.filter((l) => l.src === 'missing');
+      const warn = ui ? [...ui.querySelectorAll('.pmiss')].map((w) => norm(w.textContent)) : null;
+      put('I-BEKAINOS', 'bekainos.perspejimas', !miss0.length ? true : warn ? miss0.every((l) => warn.some((w) => /Trūksta kainos/.test(w) && w.includes(norm(l.name || l.id)))) : null, 'sąmatoje eilutės be kainos, bet skydelyje nėra perspėjimo „Trūksta kainos“: ' + miss0.map((l) => l.id).join(', '));
+      // kainyno kodai: sąmatos eilutės iš add() (ne „extras“) ir projekto daiktų bei apdailos kainos
+      const ids = new Set(E.lines.filter((l) => l.stage !== 'extras').map((l) => l.id));
       p.items.forEach((it) => { const c = N.ITEMS[it.cat]; if (c && c.price) ids.add(c.price); });
       p.rooms.forEach((r) => ['floor', 'wall', 'ceil'].forEach((k) => { const m = N.MAT[r[k]]; if (m && m.price) ids.add(m.price); }));
       const miss = [...ids].filter((id) => !og.call(PB, id));
       put('I-BEKAINOS', 'bekainos.projekto-kodai', !miss.length, 'projekte naudojami kodai be kainos: ' + miss.join(', '));
+      // „extras“ (GRF-*) – ne kainyno prekės: kaina = grafiko vieneto kaina; reikia kiekio, vieneto kainos ir pagrindimo
+      const xb = E.lines.filter((l) => l.stage === 'extras' && !(isFinite(l.unitPrice) && l.qty > 0 && near(l.qty * l.unitPrice, l.t, 0.01) && l.b && norm(l.b.f) && l.src !== 'missing'));
+      put('I-BEKAINOS', 'bekainos.priedai', !xb.length, 'priedų eilutės be vieneto kainos ar pagrindimo: ' + xb.map((l) => l.id + ' „' + l.name + '“').join('; '));
     }
 
     /* ===== I-NORMOS ===== */
     if (want('I-NORMOS')) {
-      const OK = ['Atitinka', 'Neatitinka', 'Nepatikrinta', 'Netaikoma'];
+      const OK = ['atitinka', 'neatitinka', 'nepatikrinta', 'netaikoma'];
       let cl = null, err = null;
       try { cl = N.Norms.checklist(p); } catch (e) { err = e; }
-      const st = (c) => c.state || c.status3 || c.status;
+      const st = (c) => String(c.state || c.status3 || c.status || '').toLowerCase();
       const bad = cl ? cl.filter((c) => !OK.includes(st(c))) : [];
       const dist = {}; bad.forEach((c) => (dist[st(c)] = (dist[st(c)] || 0) + 1));
       put('I-NORMOS', 'normos.busenos', cl && !bad.length, err ? 'N.Norms.checklist klaida: ' + err.message : `${bad.length} iš ${cl.length} taisyklių būsena ne iš {${OK.join(', ')}}: ` + Object.entries(dist).map(([k, v]) => `${k} ×${v}`).join(', '));
-      let ck = []; try { ck = N.Norms.check(p) || []; } catch (e) {}
-      const withSt = ck.filter((f) => f && (f.state || f.status) != null);
-      if (withSt.length) { const b2 = withSt.filter((f) => !OK.includes(f.state || f.status)); put('I-NORMOS', 'normos.check-busenos', !b2.length, `N.Norms.check: ${b2.length} radinių be leistinos būsenos`); }
+      // rodoma etiketė (status) turi atitikti būseną: „Atitinka“ – tik kai state = atitinka
+      const lie = cl ? cl.filter((c) => /^atitinka$/i.test(String(c.status || '')) && st(c) !== 'atitinka') : [];
+      put('I-NORMOS', 'normos.etikete', cl ? !lie.length : null, 'taisyklės rodomos „Atitinka“, nors būsena kita: ' + lie.map((c) => `${c.name} (${st(c)})`).join('; '));
     }
 
     /* ===== I-BALANSAS ===== */
@@ -405,23 +435,25 @@ function pageLib() {
       const sL = E.lines.reduce((a, l) => a + l.t, 0), sS = E.stages.reduce((a, s) => a + s.cost, 0);
       const sM = E.lines.reduce((a, l) => a + l.m, 0), sD = E.lines.reduce((a, l) => a + l.d, 0);
       put('I-BALANSAS', 'balansas.sumos', near(sL, E.total, 0.01) && near(sS, E.total, 0.01) && near(sM + sD, E.total, 0.01) && near(E.totalM + E.totalD, E.total, 0.01), `Σ eilučių ${f2(sL)}, Σ etapų ${f2(sS)}, Σ m + Σ d ${f2(sM + sD)}, total ${f2(E.total)}`);
+      const sB = E.stages.filter((s) => s.key !== 'extras').reduce((a, s) => a + s.cost, 0);
+      put('I-BALANSAS', 'balansas.baze', near(sB, base, 0.01) && (!E.base || near(E.base.totalM + E.base.totalD, base, 0.01)), `Σ ne-extras etapų ${f2(sB)}, bazės m + d ${E.base ? f2(E.base.totalM + E.base.totalD) : '–'} ≠ bazė ${f2(base)}`);
       const badL = E.lines.filter((l) => !isFinite(l.t) || !near(l.m + l.d, l.t, 1e-6));
       put('I-BALANSAS', 'balansas.eilutes', !badL.length, 'eilutės, kur m + d ≠ t: ' + badL.slice(0, 5).map((l) => l.id).join(', '));
-      // rodomos suapvalintos sumos: skydelio etapai ir bazinė kaina
+      // rodomos suapvalintos sumos: skydelio etapai ir rodoma statybos kaina
       { const bars = [...ui.querySelectorAll('button.bar[data-ost] em')].map((e) => money(e.textContent));
-        const pb = ui.querySelector('.price1 .pr-b b'); const base = pb ? money(pb.textContent) : Math.round(E.total);
-        const d = bars.reduce((a, v) => a + v, 0) - base;
-        put('I-BALANSAS', 'balansas.ui', Math.abs(d) <= bars.length * 0.5 + 1e-9, `skydelyje Σ rodomų etapų − rodoma bazinė = ${f2(d)} € (leistina ±${bars.length * 0.5})`);
+        const pt = ui.querySelector('.price1 .pr-t b'); const tot = pt ? money(pt.textContent) : NaN;
+        const d = bars.reduce((a, v) => a + v, 0) - tot;
+        put('I-BALANSAS', 'balansas.ui', Math.abs(d) <= bars.length * 0.5 + 1e-9, `skydelyje Σ rodomų etapų − rodoma „Iš viso (statybos kaina)“ = ${f2(d)} € (leistina ±${bars.length * 0.5})`);
       }
-      // PDF sąmata: etapo eilučių suma − etapo suma; etapų suma − bazinė
+      // PDF sąmata: etapo eilučių suma − etapo suma; etapų suma − „Iš viso“
       { const pst = INV._pdfStages || []; const bad = [];
-        pst.forEach((x, k) => { const end = k + 1 < pst.length ? pst[k + 1].j : T.findIndex((t, i) => i > x.j && /^Bazinė kaina – sąmatos suma/.test(t));
+        const iEnd = T.findIndex((t, i) => pst.length && i > pst[pst.length - 1].j && (t === 'Iš viso' || t === 'Iš viso (su PVM)'));
+        pst.forEach((x, k) => { const end = k + 1 < pst.length ? pst[k + 1].j : iEnd;
           // eilutė: pavadinimas, kiekis („44,4 m“), suma („7 459 €“); puslapio lūžyje įsiterpia „Sąmata (tęsinys)“
           let s = 0, n = 0; for (let i = x.j + 3; i < end - 2; i++) if (/€$/.test(T[i + 2]) && !/€$/.test(T[i + 1]) && !/€$/.test(T[i]) && /^[\d−-]/.test(T[i + 1]) && T[i] !== 'Sąmata (tęsinys)') { s += money(T[i + 2]); n++; i += 2; }
           if (!n) bad.push(`${x.st.name}: PDF eilučių nerasta`); else if (Math.abs(s - x.v) > n * 0.5 + 1e-9) bad.push(`${x.st.name}: Σ ${n} eilučių ${s} − etapas ${x.v} = ${f2(s - x.v)}`); });
-        const ib = T.findIndex((t) => /^Bazinė kaina – sąmatos suma/.test(t)); const base = ib >= 0 ? money(T[ib + 2]) : NaN;
-        const d = pst.reduce((a, x) => a + x.v, 0) - base;
-        if (pst.length && !(Math.abs(d) <= pst.length * 0.5 + 1e-9)) bad.push(`Σ PDF etapų − bazinė = ${f2(d)}`);
+        const d = pst.reduce((a, x) => a + x.v, 0) - INV._pdfTotal;
+        if (pst.length && !(Math.abs(d) <= pst.length * 0.5 + 1e-9)) bad.push(`Σ PDF etapų − „Iš viso“ = ${f2(d)}`);
         put('I-BALANSAS', 'balansas.pdf', pst.length > 0 && !bad.length, bad.join('; ') || 'PDF etapai nerasti');
       }
     }
@@ -472,19 +504,24 @@ function pageLib() {
         patch(N.Core.areas, 'roomArea', (o) => function (pp, r) { const v = o.apply(this, arguments); return r && r.id === id0 ? v + 0.5 : v; }); only = ['I-PLOTAS'];
       } else if (name === 'kiekis') { // inžinerinio plano kiekiuose dingsta vienas jungiklis
         patch(N.Eng, 'quantities', (o) => function (...a) { const Q = o.apply(this, a); if (Q) { const l = Q.lines.find((x) => x.id === 'ELE-03' && x.qty >= 1); if (l) l.qty -= 1; } return Q; }); only = ['I-KIEKIS'];
-      } else if (name === 'bekainos') { // laikinai pašalinama PAR-01 kaina
+      } else if (name === 'bekainos') { // PAR-01 kaina pašalinama; programa turi palikti eilutę su žyma „Trūksta kainos“ (T49)
         patch(N.Core.PriceBook, 'get', (o) => function (id) { return id === 'PAR-01' ? null : o.apply(this, arguments); }); only = ['I-BEKAINOS'];
         const E = N.estimate(INV.clone(p));
         const l = E.lines.find((x) => x.id === 'PAR-01');
-        const flagged = !!(l && (l.missing || l.noPrice || l.priceMissing || /trūksta kainos|be kainos/i.test([l.name, l.tag, l.src, l.note, l.flag].filter(Boolean).join(' '))));
-        extra.push({ inv: 'I-BEKAINOS', id: 'bekainos.mutacija.programa', st: flagged ? 'ok' : 'bad', msg: flagged ? '' : l ? 'PAR-01 eilutė yra, bet be žymos „Trūksta kainos“' : 'PAR-01 be kainos: sąmatoje eilutės nėra, žymos „Trūksta kainos“ nėra (dingo tyliai)' });
+        const flagged = !!(l && (l.src === 'missing' || l.missing || /trūksta kainos|be kainos/i.test([l.name, l.tag, l.note, l.flag].filter(Boolean).join(' '))));
+        extra.push({ inv: 'I-BEKAINOS', id: 'bekainos.mutacija.programa', st: flagged ? 'ok' : 'bad', msg: flagged ? '' : l ? 'PAR-01 eilutė yra, bet be žymos „Trūksta kainos“' : 'PAR-01 be kainos: sąmatoje eilutės nėra (dingo tyliai)' });
+        // tyčinis T49 regresas: sąmata išmeta eilutes be kainos – testas turi tai pagauti
+        patch(N, 'estimate', (o) => function () { const E = o.apply(this, arguments); return Object.assign({}, E, { lines: E.lines.filter((x) => x.src !== 'missing') }); });
       } else if (name === 'normos') { // priverstinė išimtis konstrukcijų patikroje
         patch(N.Struct, 'check', () => function () { throw new Error('tyčinė mutacija'); }); only = ['I-NORMOS'];
-        const q = INV.clone(p); let cl = null, err = null;
-        try { cl = N.Norms.checklist(q); } catch (e) { err = e; }
-        const rule = cl && cl.find((c) => (c.codes || []).includes('str-span'));
-        const s = rule && (rule.state || rule.status3 || rule.status);
-        extra.push({ inv: 'I-NORMOS', id: 'normos.mutacija', st: s === 'Nepatikrinta' ? 'ok' : 'bad', msg: err ? 'patikros klaida nutraukė visą normų patikrą: ' + err.message : `N.Struct.check išimtis → taisyklės „${rule && rule.name}“ būsena „${s}“ (turi būti „Nepatikrinta“)` });
+        const ruleState = () => { const q = INV.clone(p); let cl = null, err = null; try { cl = N.Norms.checklist(q); } catch (e) { err = e; } const rule = cl && cl.find((c) => (c.codes || []).includes('str-span')); return { err, rule, s: rule && String(rule.state || rule.status3 || rule.status || '').toLowerCase() }; };
+        const msgOf = (r) => (r.err ? 'patikros klaida nutraukė visą normų patikrą: ' + r.err.message : `N.Struct.check išimtis → taisyklės „${r.rule && r.rule.name}“ būsena „${r.s}“ (turi būti „nepatikrinta“)`);
+        const r1 = ruleState(); // programos elgesys (N1)
+        extra.push({ inv: 'I-NORMOS', id: 'normos.mutacija.programa', st: r1.s === 'nepatikrinta' ? 'ok' : 'bad', msg: r1.s === 'nepatikrinta' ? '' : msgOf(r1) });
+        // tyčinis N1 regresas: „nepatikrinta“ rodoma kaip „atitinka“ – testas turi tai pagauti
+        patch(N.Norms, 'checklist', (o) => function () { return o.apply(this, arguments).map((c) => (String(c.state).toLowerCase() === 'nepatikrinta' ? Object.assign({}, c, { state: 'atitinka', status: 'Atitinka' }) : c)); });
+        const r2 = ruleState();
+        extra.push({ inv: 'I-NORMOS', id: 'normos.mutacija', st: r2.s === 'nepatikrinta' ? 'ok' : 'bad', msg: r2.s === 'nepatikrinta' ? '' : msgOf(r2) });
       } else if (name === 'balansas') { // etapo suma nebesutampa su eilutėmis
         patch(N, 'estimate', (o) => function (...a) { const E = o.apply(this, a); if (E.stages[0]) E.stages[0] = Object.assign({}, E.stages[0], { cost: E.stages[0].cost + 5 }); return E; }); only = ['I-BALANSAS'];
       } else if (name === 'determ') { // N.estimate nedeterministinis: kiekvienas kvietimas – kita suma
@@ -517,8 +554,8 @@ const MUTS = [
   ['kaina-priedas', 'I-KAINA', 'N.Price.summary pridedamas priedas be pavadinimo (+250 €)', /^kaina\.(priedai|ui\.priedai|pdf\.priedai|xlsx\.priedai)/],
   ['plotas', 'I-PLOTAS', 'N.Core.areas.roomArea vienai patalpai +0,5 m²', /^plotas\./],
   ['kiekis', 'I-KIEKIS', 'N.Eng.quantities ELE-03 kiekis −1 (dingsta jungiklis)', /^kiekis\.jungikliai$/],
-  ['bekainos', 'I-BEKAINOS', 'N.Core.PriceBook.get(„PAR-01“) → nėra kainos', /^bekainos\.add$/],
-  ['normos', 'I-NORMOS', 'N.Struct.check meta išimtį', /^normos\.mutacija$/],
+  ['bekainos', 'I-BEKAINOS', 'N.Core.PriceBook.get(„PAR-01“) → nėra kainos, o N.estimate išmeta eilutes be kainos (tyčinis T49 regresas)', /^bekainos\.add$/],
+  ['normos', 'I-NORMOS', 'N.Struct.check meta išimtį, o N.Norms.checklist „nepatikrinta“ rodo kaip „atitinka“ (tyčinis N1 regresas)', /^normos\.mutacija$/],
   ['balansas', 'I-BALANSAS', 'N.estimate: pirmo etapo suma +5 € (eilutės nepakeistos)', /^balansas\.sumos$/],
   ['determ', 'I-DETERM', 'N.estimate: kiekvienas kvietimas grąžina vis kitą sumą (+0,05 €)', /^determ\.kartojimas$/],
   ['determ-tvarka', 'I-DETERM', 'N.Core.areas: naudingasis plotas priklauso nuo p.rooms tvarkos (+0,01…0,97 m²)', /^determ\.plotai$/],
@@ -563,7 +600,7 @@ const MUTS = [
     try { R = await pg.evaluate(({ nm, src }) => INV.mutate(nm, src), { nm, src: mSrc }); } catch (e) { R = [{ inv, id: 'vykdymas', st: 'bad', msg: String(e.message || e) }]; }
     // pagauta – tik tie patikrinimai, kurie be mutacijos tame pačiame projekte buvo ok (arba yra tik mutacijos patikrinimai)
     const caught = R.filter((r) => r.st === 'bad' && re.test(r.id) && (!base0.has(r.id) || base0.get(r.id) === 'ok'));
-    const prog = R.filter((r) => /mutacija\.programa$|^normos\.mutacija$/.test(r.id)).map((r) => classify(Object.assign({}, r)));
+    const prog = R.filter((r) => /mutacija\.programa$/.test(r.id)).map((r) => classify(Object.assign({}, r)));
     muts.push({ nm, inv, desc, caught: caught.length > 0, ids: caught.map((r) => r.id), msg: caught.length ? caught[0].msg : '', prog });
   }
   await b.close(); srv.close();
@@ -573,7 +610,7 @@ const MUTS = [
   const table = all.map((P) => [P.name, ...INVS.map((iv) => cell(P.res.filter((r) => r.inv === iv)))]);
   const flat = all.flatMap((P) => P.res.map((r) => Object.assign({ proj: P.name }, r))).concat(statRes.map((r) => Object.assign({ proj: '(statinė)' }, r)));
   const mutProg = muts.flatMap((m) => m.prog.map((r) => Object.assign({ proj: '(mutacija ' + m.nm + ')' }, r)));
-  const bad = flat.filter((r) => r.st === 'bad'), tk = flat.filter((r) => r.st === 'tk'), known = flat.concat(mutProg).filter((r) => r.st === 'known');
+  const bad = flat.concat(mutProg).filter((r) => r.st === 'bad'), tk = flat.filter((r) => r.st === 'tk'), known = flat.concat(mutProg).filter((r) => r.st === 'known');
   const mutMiss = muts.filter((m) => !m.caught);
   const W = Math.max(...table.map((r) => r[0].length), 10);
   const line = (r) => r[0].padEnd(W) + ' | ' + r.slice(1).map((c, i) => c.padEnd(Math.max(INVS[i].length, 7))).join(' | ');
@@ -589,18 +626,18 @@ const MUTS = [
   const esc = (s) => String(s).replace(/\|/g, '/').replace(/\n/g, ' ');
   const md = ['# Tikslumo invariantai: tas pats skaičius visur', '',
     `Sugeneruota ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC (\`node tests/tikslumas-invariantai.js\`), ${((Date.now() - t0) / 1000).toFixed(0)} s. Projektai: ${all.length} (${tpl.filter((id) => all.some((P) => P.name === id)).length} šablonai${gp.length ? ', ' + gp.length + ' auksiniai projektai' : '; tests/golden/projects/ – tik _bandymas, praleistas'}).`, '',
-    `**Suvestinė:** patikrinimų ${flat.length}: ${flat.filter((r) => r.st === 'ok').length} ok, ${flat.filter((r) => r.st === 'na').length} netaikoma, ${known.length} žinomi radiniai (T43/T49/T56), ${tk.length} radiniai TK-3xx, ${bad.length} nauji neužregistruoti pažeidimai. Mutacijų pagauta ${muts.length - mutMiss.length}/${muts.length}.`, '',
+    `**Suvestinė:** patikrinimų ${flat.length}: ${flat.filter((r) => r.st === 'ok').length} ok, ${flat.filter((r) => r.st === 'na').length} netaikoma, ${known.length} žinomi radiniai, ${tk.length} radiniai TK-3xx, ${bad.length} nauji neužregistruoti pažeidimai. Mutacijų pagauta ${muts.length - mutMiss.length}/${muts.length}.`, '',
     'Tolerancijos: sumos ±0,01 €, rodomos (suapvalintos iki euro) – ±0,5 €; plotai ±0,01 m² (rodomi 1 skaitmens tikslumu – ±0,05 m², 2 skaitmenų – ±0,005 m²).', '',
     '## Invariantai × projektai', '', '| Projektas | ' + INVS.join(' | ') + ' |', '|---|' + INVS.map(() => '---').join('|') + '|',
     ...table.map((r) => '| ' + r.map(esc).join(' | ') + ' |'), '',
-    'Žymėjimas: ok – visi patikrinimai sutampa; žinomas – tik žinomi radiniai (T43, T49, T56); TK – šio testo radinys (žr. žemiau); KLAIDA – naujas neužregistruotas pažeidimas; – – netaikoma.', '',
+    'Žymėjimas: ok – visi patikrinimai sutampa; žinomas – tik žinomi radiniai (KNOWN sąrašas); TK – šio testo radinys (žr. žemiau); KLAIDA – naujas neužregistruotas pažeidimas; – – netaikoma.', '',
     '## Kas tikrinama', '',
-    '- **I-KAINA:** `N.Price.summary` bazė = round(`N.estimate` total); priedai įvardyti; bazė + priedai = statybos kaina; sąmatos skydelis (DOM `.price1`, antraštė, etapų juostos, priedų eilutės); PDF (pilnas paketas be brėžinių – jsPDF `text` kvietimai: etapai sąmatos skyriuje, „Bazinė kaina – sąmatos suma“, santraukos ir viršelio statybos kaina, priedų pavadinimai); XLSX (Santrauka B5, Sąmata IŠ VISO ir Σ eilučių, etapų SUMIF reikšmės, bazė / priedai / statybos kaina, Etapai lapo suma); CSV („Iš viso, €“, IŠ VISO, Σ eilučių, priedai); simuliacija („Statybos“ skydelio `.price1` ir KPI, Σ grafiko etapų, sąmatos paskirstymas grafiko etapams); statybininko režimas (antkainis 15 %): bazė, priedai, CSV ir XLSX kaina užsakovui.',
+    '- **I-KAINA:** du skaičiai (ARCHITEKTURA-v2 E1): tarpinė suma = Σ ne-„extras“ eilučių = `E.base.total` (= `E.subtotal`), statybos kaina = `E.total` = tarpinė + Σ „extras“ eilučių; kiekviena priedo eilutė – pavadinimas, kiekis × vieneto kaina = suma, pagrindimas („kiti grafiko pokyčiai“ > 1 € – neįvardytas priedas); `N.Price.summary` (tarpinė, priedai, iš viso); sąmatos skydelis (DOM `.price1` data-base/data-total, antraštė, etapų juostos su „Priedai pagal statybų grafiką“, priedų eilutės); PDF (jsPDF `text` kvietimai: etapai sąmatos skyriuje, „Tarpinė suma (sąmata be priedų)“ santraukoje ir sąmatoje, sąmatos „Iš viso“, santraukos ir viršelio statybos kaina, priedų pavadinimai); XLSX (Santrauka B5, Sąmata IŠ VISO, Σ eilučių ir priedų eilučių sk., etapų SUMIF, tarpinė / priedai / iš viso, Etapai lapo suma ±n × 0,5 €); CSV („Iš viso, €“, IŠ VISO, Σ eilučių, priedų eilutės, tarpinė suma); simuliacija („Statybos“ skydelio `.price1` ir KPI, Σ grafiko etapų ±n × 0,5 €, sąmata be priedų paskirstyta grafiko etapams); statybininko režimas (antkainis 15 %): tie patys du skaičiai × antkainis, CSV ir XLSX kaina užsakovui.',
     '- **I-PLOTAS:** etalonas `N.Core.areas(p)` (naud, bend, build ir `levels[].rooms[].area`); skydelio KPI, plotų lentelė ir patalpų lentelė (DOM), plano užrašai (`N.drawLevel`), PDF (santrauka, normų lapas, patalpų žiniaraštis ir „Iš viso“, plotai pagal aukštus), XLSX Santrauka B3/B4, CSV, IFC `IfcSpace` `NetFloorArea` (kiekis, reikšmės, Σ = bendrasis), DXF plano užrašai ir brėžinio lapo eksplikacijos „iš viso“.',
     '- **I-KIEKIS:** poliai – projektas su `PAM-03`: sąmatos kiekis vs apskritimai `N.Drawings.primsFor(p, \'found\')`; elektra – `N.Eng.forEstimate(p).elec` simboliai + baldų sąrašo elektros taškai vs ELE eilutės (rozetės ELE-02/57/58, jungikliai ELE-03, šviestuvai ELE-04/50/52/53/54, dūmų detektoriai ELE-23/65); langai ir durys – `N.OpenSched.marks` vs sąmatos angų eilutės (vnt., m², €) ir PDF „Kiekis ir plotas“; laiptai – plane vs sąmatoje (laiptai ir turėklai).',
-    '- **I-BEKAINOS:** `N.Core.PriceBook.get` įrašomas per `N.estimate` – kodas be kainos, kurio eilutės nėra, = tylus dingimas; projekto kodai (sąmatos eilutės, daiktų ir apdailos kainos); statinė patikra – visi `estimate.js` `add()` kodai.',
-    '- **I-NORMOS:** `N.Norms.checklist(p)` kiekvienos taisyklės būsena ∈ {Atitinka, Neatitinka, Nepatikrinta, Netaikoma}.',
-    '- **I-BALANSAS:** Σ eilučių t = Σ etapų = total; Σ m + Σ d = total; kiekvienos eilutės m + d = t; skydelyje ir PDF Σ rodomų suapvalintų sumų − rodoma suma ≤ n × 0,5 €.',
+    '- **I-BEKAINOS:** `N.Core.PriceBook.get` įrašomas per `N.estimate` – kodas be kainos turi likti eilute su `src: \'missing\'` (0 €) ir perspėjimu „Trūksta kainos“ skydelyje, kitaip – tylus dingimas; projekto kodai (add() eilutės, daiktų ir apdailos kainos) turi kainyno įrašą; „extras“ (GRF-*) eilutės – vieneto kaina ir pagrindimas (žr. TK-304); statinė patikra – visi `estimate.js` `add()` kodai.',
+    '- **I-NORMOS:** `N.Norms.checklist(p)` kiekvienos taisyklės būsena ∈ {atitinka, neatitinka, nepatikrinta, netaikoma}; rodoma etiketė „Atitinka“ – tik kai būsena atitinka.',
+    '- **I-BALANSAS:** Σ eilučių t = Σ etapų = total; Σ m + Σ d = total; Σ ne-extras etapų = bazė; kiekvienos eilutės m + d = t; skydelyje ir PDF Σ rodomų suapvalintų etapų sumų − rodoma „Iš viso“ ≤ n × 0,5 €, PDF etapo eilučių suma − etapo suma ≤ n × 0,5 €.',
     '- **I-DETERM:** du `N.estimate` kvietimai sutampa; sumaišius `p.rooms` ir `p.items` (fiksuota sėkla) – ta pati suma, etapai, kiekiai pagal kodą ir plotai.', '',
     `## Mutacijos (projektas \`${mName}\`)`, '', '| Invariantas | Tyčinis gedimas | Pagauta | Kuo | Programos elgesys |', '|---|---|---|---|---|',
     ...muts.map((m) => `| ${m.inv} | ${esc(m.desc)} | ${m.caught ? 'taip' : '**NE**'} | ${esc([...new Set(m.ids)].join(', '))}${m.msg ? ': ' + esc(m.msg).slice(0, 160) : ''} | ${m.prog.map((r) => (r.st === 'ok' ? 'teisingas' : r.st === 'known' ? 'žinomas radinys ' + r.known + ': ' + esc(r.msg) : '**KLAIDA**: ' + esc(r.msg))).join('; ') || '–'} |`), '',
@@ -612,11 +649,14 @@ const MUTS = [
     if (rs[0]) md.push(`- Pavyzdys (${rs[0].proj}): ${rs[0].msg}`);
     md.push(`- Hipotezė: ${t.hyp}`, '');
   });
+  md.push('## Patikrinta, ne defektas', '');
+  NOTES.forEach((x) => md.push(`### ${x.id}. ${x.title}`, '', x.text, ''));
   md.push('## Žinomi radiniai (taiso kiti agentai)', '');
+  if (!KNOWN.length) md.push('Nėra. Anksčiau žinomi T43 (normų 3 būsenos), T49 (eilutė be kainos nedingsta) ir T56 (poliai sąmatoje = pamatų plane) ištaisyti – atitinkami patikrinimai žali visuose projektuose ir mutacijose (programos elgesys „teisingas“).', '');
   KNOWN.forEach((k) => { const rs = known.filter((r) => r.known === k.t); md.push(`- **${k.t}** – ${k.why}. Pasikartoja: ${rs.length}${rs[0] ? `; pvz. ${rs[0].proj}: ${esc(rs[0].msg)}` : ''}.`); });
   md.push('');
   const pol = flat.filter((r) => r.id === 'kiekis.poliai');
-  if (pol.length) { md.push('### T56 poliai: sąmata vs pamatų planas (projektas perjungtas į PAM-03)', '', '| Projektas | Sąmata PAM-03, vnt. | Pamatų planas, vnt. |', '|---|---:|---:|'); pol.forEach((r) => md.push(`| ${r.proj} | ${r.a} | ${r.b} |`)); md.push(''); }
+  if (pol.length) { md.push('### Poliai: sąmata vs pamatų planas (projektas perjungtas į PAM-03; buvęs T56)', '', '| Projektas | Sąmata PAM-03, vnt. | Pamatų planas, vnt. |', '|---|---:|---:|'); pol.forEach((r) => md.push(`| ${r.proj} | ${r.a} | ${r.b} |`)); md.push(''); }
   const det = flat.filter((r) => r.id === 'determ.tvarka' && r.a != null);
   if (det.length) { md.push('### TK-303: sąmatos suma prieš ir po p.rooms / p.items sumaišymo', '', '| Projektas | Suma, € | Sumaišius, € | Skirtumas, € | % |', '|---|---:|---:|---:|---:|');
     det.forEach((r) => md.push(`| ${r.proj} | ${fmt(r.a)} | ${fmt(r.b)} | ${fmt(r.b - r.a)} | ${fmt(((r.b - r.a) / r.a) * 100)} |`)); md.push(''); }
@@ -630,5 +670,7 @@ const MUTS = [
   fs.writeFileSync(path.join(REP, 'tikslumas-invariantai.md'), md.join('\n'));
   fs.writeFileSync(path.join(REP, 'tikslumas-invariantai.json'), JSON.stringify({ table, muts, stat, results: all }, null, 1));
   console.log(`\nINVARIANTAI: ${all.length} projektai, ${flat.filter((r) => r.st === 'ok').length} ok, ${known.length} žinomi, ${tk.length} TK-3xx, ${bad.length} nauji; mutacijos ${muts.length - mutMiss.length}/${muts.length}${errs.length ? ` · puslapio klaidų ${errs.length}: ${errs[0]}` : ''}`);
-  process.exit(bad.length || tk.length || mutMiss.length ? 1 : 0);
+  const code = bad.length || tk.length || mutMiss.length ? 1 : 0; // nauji (ne KNOWN) pažeidimai ir nepagautos mutacijos – visada 1; TK – 1, nebent --tk-known
+  console.log(`exit ${code}: nauji ${bad.length}, TK ${tk.length}${TK_KNOWN ? ' (laikomi žinomais)' : ''}, nepagautų mutacijų ${mutMiss.length}`);
+  process.exit(code);
 })().catch((e) => { console.error(e); process.exit(2); });
