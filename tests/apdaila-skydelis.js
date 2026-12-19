@@ -102,6 +102,32 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     return e ? { types: e.querySelectorAll('[data-ap-o="type"] option').length } : { types: 0 };
   });
   chk(!dr || dr.types >= 2, 'durų dalis rodo gaminių sąrašą', JSON.stringify(dr));
+  // ---------- palangės, laiptai, bendros eilutės ----------
+  const sl = await pg.evaluate(async (oid) => {
+    const A = N.App, SL = N.Apdaila.sills, o = A.p.openings.find((x) => x.id === oid) || A.p.openings.find((x) => x.kind === 'window');
+    A.select({ kind: 'opening', id: o.id });
+    await new Promise((r) => setTimeout(r, 500));
+    const el = document.querySelector('#pb [data-ap-o="sill-in"]');
+    const pr = SL.list('in')[0], po = SL.list('out')[0];
+    el.value = pr.id; el.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 400));
+    const oo = A.p.openings.find((x) => x.id === o.id);
+    A.p.openings.find((x) => x.id === o.id).sillMat = { in: pr.id, out: po.id }; A.commit();
+    const L = N.Apdaila.finishLines(A.p).filter((l) => /^sill/.test(l.kind));
+    return { sel: SL.of(oo).in === pr.id, n: SL.list('in').length, nOut: SL.list('out').length, lines: L.length, tot: L.reduce((a, l) => a + l.total, 0), w: o.w };
+  }, oid);
+  chk(sl.sel && sl.n >= 30 && sl.nOut >= 10 && sl.lines === 2 && sl.tot > 5, 'palangės: pasirinkimas skydelyje, vidaus + išorės eilutės su kaina', JSON.stringify(sl));
+  const st = await pg.evaluate(() => {
+    const A = N.App, ST = N.Apdaila.stairs, D = N.APDAILA;
+    A.p.items.push({ id: 'ap-stairs', level: 0, cat: 'stairs-straight', x: 300, y: 300, rot: 0 });
+    const it = A.p.items[A.p.items.length - 1], tr = ST.list('pakopa')[0], rl = ST.list('tureklas')[0];
+    it.finish = { tread: tr.id, rail: rl.id }; A.commit();
+    const L = ST.lines(A.p).filter((l) => l.item === 'ap-stairs');
+    return { n: ST.steps(A.p, it), lines: L.length, kinds: L.map((l) => l.kind).join(','), tot: L.reduce((a, l) => a + l.total, 0), ncol: D.paintColours.length, ral: D.paintColours.filter((c) => c.sys === 'RAL').length, ncs: D.paintColours.filter((c) => c.sys === 'NCS').length, trims: D.trims.length, stairs: D.stairFinish.length };
+  });
+  chk(st.n >= 4 && st.lines === 2 && st.tot > 0 && st.ral >= 60 && st.ncs >= 60 && st.trims >= 90 && st.stairs >= 30, 'laiptų apdaila: eilutės, RAL / NCS spalvos, grindjuostės duomenys', JSON.stringify(st));
+  const sk = await pg.evaluate(() => { N.App.select({ kind: 'item', id: 'ap-stairs' }); return new Promise((r) => setTimeout(() => r(!!document.querySelector('#pb [data-ip="apdaila-laiptai"] [data-ap-st="tread"]')), 600)); });
+  chk(sk, 'laiptų skydelio dalis rodoma', '');
   chk(errs.length === 0, 'be klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log('APDAILA SKYDELIS: ' + (failN ? 'KLAIDA ' : 'OK ') + okN + '/' + (okN + failN));
   await b.close(); srv.close(); process.exit(failN ? 1 : 0);

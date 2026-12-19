@@ -19,7 +19,7 @@
     'Šis kambarys': 'This room', 'Visiems panašiems (to paties tipo)': 'All similar (same room type)', 'Šlapioms patalpoms': 'Wet rooms', 'Visiems kambariams': 'All rooms',
     'Taikyti': 'Apply', 'Grindjuostė': 'Skirting board', 'Karnizas': 'Cornice', 'be': 'none', 'Rodoma {n} iš {m}': 'Showing {n} of {m}', 'Nieko nerasta – keiskite filtrus': 'Nothing found – change the filters',
     'Dydis': 'Size', 'Rėmas': 'Frame', 'Varstymas': 'Opening type', 'Durų gaminys': 'Door product', 'Kaina': 'Price', 'Taikyti visiems panašiems': 'Apply to all similar',
-    'Langas': 'Window', 'Durys': 'Door', 'Plotis, cm': 'Width, cm', 'Aukštis, cm': 'Height, cm', 'Pokytis': 'Change', 'Pasirinkta: ': 'Selected: ', 'Gamintojas': 'Maker', 'Kambarių: {n}': 'Rooms: {n}', 'Langas / durys': 'Window / door',
+    'Langas': 'Window', 'Durys': 'Door', 'Plotis, cm': 'Width, cm', 'Aukštis, cm': 'Height, cm', 'Pokytis': 'Change', 'Pasirinkta: ': 'Selected: ', 'Gamintojas': 'Maker', 'Kambarių: {n}': 'Rooms: {n}', 'Langas / durys': 'Window / door', 'Vidaus palangė': 'Interior sill', 'Išorės palangė': 'Exterior sill', 'Laiptų apdaila': 'Stair finish', 'Pakopos': 'Treads', 'Pakopų danga / profiliai': 'Tread covering / profiles', 'Turėklas': 'Handrail', 'Pakopų: {n}': 'Steps: {n}',
   });
 
   const S = { slot: 'floor', q: '', type: '', colour: '', maker: '', min: '', max: '', sort: 'price', cand: null, scope: 'room', trim: { skirting: '', cornice: '' }, scopeT: 'room', dq: '' };
@@ -121,6 +121,11 @@
     if (win) {
       h += `<label>${esc(t('Rėmas'))}<select data-ap-o="frame">${Object.keys(N.WIN_FRAMES).map((k) => `<option value="${esc(k)}"${k === o.frame ? ' selected' : ''}>${esc(t(N.WIN_FRAMES[k].name || k))}</option>`).join('')}</select></label>` +
         `<label>${esc(t('Varstymas'))}<select data-ap-o="style">${Object.keys(N.WIN_STYLES).map((k) => `<option value="${esc(k)}"${k === o.style ? ' selected' : ''}>${esc(t(N.WIN_STYLES[k].name || k))}</option>`).join('')}</select></label>`;
+      const SLm = N.Apdaila.sills, sm = SLm ? SLm.of(o) : { in: null, out: null };
+      if (SLm && N.APDAILA && N.APDAILA.sills) {
+        const so = (side) => `<select data-ap-o="sill-${side}"><option value="">${esc(t('be'))}</option>${SLm.list(side).map((x) => `<option value="${esc(x.id)}"${x.id === sm[side] ? ' selected' : ''}>${esc(x.n.slice(0, 48))}${x.d ? ' ' + x.d + ' mm' : ''} – ${money(x.eurM)}/m</option>`).join('')}</select>`;
+        h += `<label>${esc(t('Vidaus palangė'))}${so('in')}</label><label>${esc(t('Išorės palangė'))}${so('out')}</label>`;
+      }
     } else {
       const q = String(WIN.dq || '').toLowerCase();
       const ext = (N.DOOR_TYPES[o.type] || {}).ext;
@@ -142,6 +147,13 @@
     if (!k) return false;
     const o = N.Apdaila.openings.get(p, sel.id);
     if (!o) return true;
+    if (k === 'sill-in' || k === 'sill-out') {
+      const cur = N.Apdaila.sills.of(o), side = k.slice(5), nx = { in: cur.in, out: cur.out };
+      nx[side] = e.target.value || null;
+      if (nx.in || nx.out) o.sillMat = nx; else delete o.sillMat;
+      N.App.commit();
+      return true;
+    }
     if (k === 'dq') { WIN.dq = e.target.value; N.ItemPanel.refresh(); return true; }
     const patch = Object.assign({}, WIN.cand && WIN.cand.id === o.id ? WIN.cand.patch : {});
     if (k === 'size') { const [w, h] = e.target.value.split('x').map(Number); patch.w = w; patch.h = h; }
@@ -160,9 +172,31 @@
     return true;
   }
 
+  /* ================= laiptai ================= */
+  function renderStairs(sel, p) {
+    css();
+    const it = p.items.find((x) => x.id === sel.id), ST = N.Apdaila.stairs;
+    if (!it || !ST || !ST.isStairs(it) || !N.APDAILA || !N.APDAILA.stairFinish) return '';
+    const f = ST.of(it), n = ST.steps(p, it);
+    const so = (slot, kind, lbl) => `<label>${esc(t(lbl))}<select data-ap-st="${slot}"><option value="">${esc(t('be'))}</option>${ST.list(kind).map((x) => `<option value="${esc(x.id)}"${x.id === f[slot] ? ' selected' : ''}>${esc(x.n.slice(0, 52))} – ${money(x.eur)}/${x.per}</option>`).join('')}</select></label>`;
+    const tot = ST.lines(p).filter((l) => l.item === it.id).reduce((a, l) => a + l.total, 0);
+    return `<div class="apd">${so('tread', 'pakopa', 'Pakopos')}${so('riser', 'danga', 'Pakopų danga / profiliai')}${so('rail', 'tureklas', 'Turėklas')}<div class="q">${esc(t('Pakopų: {n}', { n: n }))} · ${esc(t('Kaina'))}: <b>${money(tot)}</b></div></div>`;
+  }
+  function onStairsInput(e, sel, p) {
+    const slot = e.target.dataset && e.target.dataset.apSt;
+    if (!slot) return false;
+    const it = p.items.find((x) => x.id === sel.id), f = Object.assign({}, N.Apdaila.stairs.of(it));
+    f[slot] = e.target.value || null;
+    Object.keys(f).forEach((k) => !f[k] && delete f[k]);
+    if (Object.keys(f).length) it.finish = f; else delete it.finish;
+    N.App.commit();
+    return true;
+  }
+
   function register() {
     if (!N.ItemPanel || !N.ItemPanel.register) return false;
     N.ItemPanel.register('apdaila-apdaila', { kinds: ['room'], order: 30, title: t('Apdaila'), render: renderRoom, onInput: onRoomInput, onClick: onRoomClick });
+    N.ItemPanel.register('apdaila-laiptai', { kinds: ['item'], order: 30, title: t('Laiptų apdaila'), render: renderStairs, onInput: onStairsInput });
     N.ItemPanel.register('apdaila-angos', { kinds: ['opening'], order: 30, title: t('Langas / durys'), render: renderOpening, onInput: onOpeningInput, onClick: onOpeningClick });
     return true;
   }

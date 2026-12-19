@@ -93,4 +93,50 @@
     if (p._rev != null) p._rev++;
     return r;
   };
+
+  /* ================= palangės ================= */
+  const SL = (A.sills = {});
+  D.sillLabour = D.sillLabour || { in: 8, out: 8 }; // €/m montavimas – prielaida – tikslinama
+  SL.list = (kind) => (D.sills || []).filter((x) => x.kind === kind);
+  SL.product = (id) => (D.sills || []).find((x) => x.id === id) || null;
+  SL.of = (o) => { const v = o && o.sillMat; if (!v) return { in: null, out: null }; return typeof v === 'string' ? { in: v, out: null } : { in: v.in || null, out: v.out || null }; };
+  SL.cost = (o, side) => { const id = SL.of(o)[side], pr = id && SL.product(id); if (!pr) return 0; const len = ((o.w || 0) + (side === 'in' ? 8 : 6)) / 100; return Math.round(len * (pr.eurM * 1.1 + D.sillLabour[side]) * 100) / 100; };
+  SL.lines = (p) => {
+    const out = [];
+    for (const o of p.openings || []) {
+      if (o.kind !== 'window') continue;
+      for (const side of ['in', 'out']) {
+        const id = SL.of(o)[side], pr = id && SL.product(id);
+        if (!pr) continue;
+        const qty = Math.round(((o.w || 0) + (side === 'in' ? 8 : 6))) / 100;
+        out.push({ opening: o.id, kind: 'sill-' + side, id, name: pr.n, qty, unit: 'm', price: Math.round((pr.eurM * 1.1 + D.sillLabour[side]) * 100) / 100, total: SL.cost(o, side), src: { url: pr.u, date: pr.dt, maker: pr.g } });
+      }
+    }
+    return out;
+  };
+
+  /* ================= laiptų apdaila ================= */
+  const ST = (A.stairs = {});
+  ST.isStairs = (it) => !!(it && N.ITEMS && N.ITEMS[it.cat] && N.ITEMS[it.cat].stairs);
+  ST.of = (it) => { const v = it && it.finish; if (!v) return {}; return typeof v === 'string' ? { tread: v } : { tread: v.tread || null, riser: v.riser || null, rail: v.rail || null }; };
+  ST.steps = (p, it) => { try { const g = N.stairGeom ? N.stairGeom(it, p) : null; return g && g.n ? g.n : Math.max(4, Math.round(((N.getLevel && (N.getLevel(p, it.level || 0) || {}).height) || 280) / 17)); } catch (e) { return 15; } };
+  ST.railLen = (p, it) => Math.round((((N.itemDims && N.itemDims(it).d) || 300) / 100) * 1.1 * 100) / 100; // prielaida: vienas turėklas išilgai
+  ST.product = (id) => (D.stairFinish || []).find((x) => x.id === id) || null;
+  ST.list = (kind) => (D.stairFinish || []).filter((x) => x.kind === kind);
+  ST.lines = (p) => {
+    const out = [];
+    for (const it of p.items || []) {
+      if (!ST.isStairs(it)) continue;
+      const f = ST.of(it), n = ST.steps(p, it);
+      for (const [slot, id] of Object.entries(f)) {
+        const pr = id && ST.product(id);
+        if (!pr) continue;
+        const qty = pr.per === 'm' ? ST.railLen(p, it) : n;
+        out.push({ item: it.id, kind: 'stair-' + slot, id, name: pr.n, qty, unit: pr.per, price: pr.eur, total: Math.round(qty * pr.eur * 100) / 100, src: { url: pr.u, date: pr.dt, maker: pr.g } });
+      }
+    }
+    return out;
+  };
+  /** Visos šio modulio sąmatos eilutės (grindjuostės, karnizai, palangės, laiptų apdaila) – K gali sumuoti į sąmatą. */
+  A.finishLines = (p) => T.lines(p).concat(SL.lines(p), ST.lines(p));
 })();
