@@ -1679,6 +1679,9 @@
           m.updateMatrixWorld();
           const mats = Array.isArray(m.material) ? m.material : [m.material];
           if (Array.isArray(m.material)) continue; // tokių d-furn.js nekuria
+          // žolės kuokštai (i-site.js, ~1000 mažų neindeksuotų kopijų) bibliotekos geometrijų sujungime lūžta („Invalid typed array length“,
+          // ren-spalvos) – kelio sekimo vaizde jie tik paslepiami (smulki dekoracija)
+          if (m.userData.part === 'tufts') { setTmp(m, 'visible', false); continue; }
           for (let i = 0; i < m.count; i++) {
             m.getMatrixAt(i, im4);
             const sm = new T.Mesh(m.geometry, mats[0]);
