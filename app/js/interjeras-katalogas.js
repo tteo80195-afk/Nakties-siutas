@@ -39,7 +39,7 @@
   IK.PAL = PAL;
 
   /* ---------- Parametrinės šeimos ---------- */
-  const catKw = (t, st) => norm([t.lt, t.sub, t.grp, st[1]].join(' ')) + ' ik param';
+  const catKw = (t, st) => norm([t.lt, t.sub, t.grp, st[1]].join(' ')) + ' ikparam';
   IK.registerGeneric = () => {
     let n = 0;
     IK.ORDER_ALL = IK.ORDER_ALL || [];
@@ -254,7 +254,7 @@
       const def = {
         id, mult: 1, colors: vs.map((r, i) => [hexes[i], colorLabel(r)]), sockets: t.sockets || 0,
         name: (r0.brand && !new RegExp('^' + r0.brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(baseOf(r0)) ? r0.brand + ' ' : '') + baseOf(r0), grp: r0.cat || t.grp, sub: t.sub, w, d, h,
-        model: t.model, sym: t.sym, price: r0.id, kw: norm([r0.brand, r0.series, r0.name, r0.mat, t.lt, t.sub].join(' ')) + ' ik ' + vs.map((r) => r.id).join(' '),
+        model: t.model, sym: t.sym, price: r0.id, kw: norm([r0.brand, r0.series, r0.name, r0.mat, t.lt, t.sub].join(' ')) + ' ikreal ' + vs.map((r) => r.id).join(' '),
         ik: { type: t.id, p: IK.guessParams(t, r0), real: true, brand: r0.brand || '', series: r0.series || '' },
       };
       ['wall', 'ceiling', 'outdoor', 'z', 'perM', 'light', 'seats'].forEach((k) => { if (t[k] !== undefined) def[k] = t[k]; });
@@ -309,6 +309,52 @@
     const byGrp = {};
     items.forEach((it) => { byGrp[it.grp] = byGrp[it.grp] || { families: 0, real: 0, variants: 0 }; const b = byGrp[it.grp]; b.families++; if (it.ik.real) b.real++; b.variants += it.kat ? it.kat.vars.length : (it.colors ? it.colors.length : 1) * (it.sizes ? it.sizes.length : 1); });
     return { families: items.length, realFamilies: real.length, genericFamilies: gen.length, realRows: real.reduce((s, it) => s + it.kat.vars.length, 0), skipped: IK.stats0.skipped, byGrp };
+  };
+
+  /* ================= Keitimas iš daikto skydelio (P prijungia prie dukart paspaudus atsidarančio skydelio) =================
+     N.IK.swapCandidates(it, opt) – siūlymai to paties tipo daiktui: [{ key, cat, color?, size?, name, w, d, h, price, delta, real, same }]
+        (delta = kaina − dabartinė kaina; same – tas pats gaminys kita spalva / dydis); rikiuojama pagal artimiausią matmenų atitiktį.
+     N.IK.swapPatch(it, cand) – laukai, kuriuos reikia priskirti plano daiktui (cat, color, size, w, d, h; vieta, posūkis, aukštis z ir kambarys išlieka).
+     N.IK.swap(it, cand) – pritaiko pataisą (grąžina senų reikšmių kopiją atšaukimui). Pakeitimo istoriją ir perpiešimą daro skydelis. */
+  const typeKey = (def) => (def && def.ik && def.ik.type) || (def ? (def.grp || '') + '|' + (def.sym || '') + '|' + (def.model || '') : '');
+  IK.swapClass = (it) => { const d = F[it.cat]; return d ? typeKey(d) : ''; };
+  IK.swapCandidates = (it, opt) => {
+    opt = opt || {};
+    const cur = F[it.cat];
+    if (!cur) return [];
+    const key = typeKey(cur), dm = N.itemDims ? N.itemDims(it) : { w: cur.w, d: cur.d, h: cur.h };
+    const curPrice = N.catalogQuote ? N.catalogQuote(it.cat, { color: it.color, size: it.size, w: it.w, d: it.d, h: it.h }) : 0;
+    const out = [];
+    const E = N.catalogEntries();
+    for (const e of E) {
+      const def = F[e.cat];
+      if (!def || def.hidden || typeKey(def) !== key) continue;
+      if (e.cat === it.cat && !e.color && !e.size) continue;
+      const w = e.w || def.w, d = e.d || def.d, h = e.h || def.h;
+      const dist = Math.abs(Math.log(w / dm.w)) + 0.6 * Math.abs(Math.log(d / dm.d)) + (it.cat === e.cat ? -0.3 : 0);
+      if (opt.maxDist != null && dist > opt.maxDist) continue;
+      out.push({ key: e.key, cat: e.cat, color: e.color || '', size: e.size || '', kat: e.kat || '', name: e.name, w, d, h, price: e.price, delta: Math.round((e.price - curPrice) * 100) / 100, real: !!e.real, same: e.cat === it.cat, dist });
+    }
+    out.sort((a, b) => a.dist - b.dist || a.price - b.price);
+    return out.slice(0, opt.limit || 60);
+  };
+  IK.swapPatch = (it, cand) => {
+    const def = F[cand.cat] || {};
+    const patch = { cat: cand.cat, color: cand.color || (def.colors && def.colors[0][0]) || undefined, size: cand.size || undefined, w: cand.size ? cand.w : undefined, d: cand.size ? cand.d : undefined, h: cand.size && cand.h !== def.h ? cand.h : undefined };
+    return patch;
+  };
+  IK.swap = (it, cand) => {
+    const patch = IK.swapPatch(it, cand), old = {};
+    ['cat', 'color', 'size', 'w', 'd', 'h'].forEach((k) => { old[k] = it[k]; if (patch[k] === undefined) delete it[k]; else it[k] = patch[k]; });
+    if (N.Core && N.Core.derive && N.Core.derive.invalidate && N.App && N.App.p) N.Core.derive.invalidate(N.App.p);
+    return old;
+  };
+  /** Šviestuvo šviesos duomenys 3D šviesoms (e-view.js): { kind, lm, K, W, beam, power, color } arba null, jei daiktas – ne šviestuvas. */
+  IK.lampOf = (it) => {
+    const def = F[it.cat];
+    if (!def || !def.lamp) return null;
+    const L = def.lamp, v = def.kat && def.kat.vars ? def.kat.vars[0] : null, hexK = (K) => { const t = Math.max(1000, Math.min(12000, K || 3000)) / 100, cl = (x) => Math.max(0, Math.min(255, Math.round(x))); const r = t <= 66 ? 255 : 329.698727446 * Math.pow(t - 60, -0.1332047592), g = t <= 66 ? 99.4708025861 * Math.log(t) - 161.1195681661 : 288.1221695283 * Math.pow(t - 60, -0.0755148492), b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307; return '#' + [cl(r), cl(g), cl(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); };
+    return { kind: L.kind, lm: L.lm, K: L.K, W: L.W || Math.round(L.lm / 90), beam: L.beam || 120, power: Math.max(0.6, Math.round((L.lm / 300) * 10) / 10), color: hexK(L.K), ip: L.ip || '', variant: v && v.id };
   };
 
   /* ---------- paleidimas ---------- */
