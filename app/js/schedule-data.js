@@ -76,7 +76,7 @@
    "costPct": {
     "min": 5,
     "max": 10,
-    "source": "TODO-patikrinti"
+    "source": "TODO-patikrinti: paieška 2026-12-19 – viešo LT šaltinio su procentu nerasta (finonamai.lt Cramo straipsnis: šildymas lyginamas su prastovų nuostoliais); 5–10 % – prielaida, tikslinti rangovo pasiūlyme"
    },
    "durationFactor": {
     "value": 1.2,
@@ -100,7 +100,7 @@
   "temporaryHeating": {
    "eurPerM2Day": {
     "value": 0.3,
-    "source": "TODO-patikrinti"
+    "source": "TODO-patikrinti: skaičiavimas, ne rinkos šaltinis (2026-12-19): ~130 m² namas, ~350 m³, ΔT ≈ 15 K, nesandarus apvalkalas ~2 oro keitimai/val. ≈ 3,5–6 kW elektros šildytuvais × 24 val. × ~0,2 €/kWh ≈ 17–29 €/parą ≈ 0,13–0,22 €/m²/d.; 0,3 – su atsarga (šlapių darbų džiovinimas)"
    },
    "note": "Vidaus šlapieji procesai žiemą galimi, kai namas uždarytas (langai sumontuoti) ir šildomas; laikinas šildymas – papildoma eilutė.",
    "heatMonths": {
@@ -132,7 +132,7 @@
    },
    "defaultCm": {
     "value": 5,
-    "source": "TODO-patikrinti",
+    "source": "finonamai.lt (2026): grindų betonas kietėja 7–28 d., šildomas – pirmas kaitinimas po 21 d.; 5 cm – prielaida (vidutinis storis su grindiniu šildymu)",
     "note": "Numatytasis storis, kai yra grindinis šildymas; karkasiniam namui ant polių – be lyginamojo sluoksnio."
    }
   },

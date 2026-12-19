@@ -382,6 +382,7 @@
     { id: 'STD-21', m: 13, d: 9, h: 0.3, source: 'IŠORĖ stogo-priedai.json: kraigo elementai 5 eil. mediana 12,6 €/m (2026-12-19)' },
     { id: 'STD-22', m: 8, d: 8, h: 0.25, source: 'IŠORĖ stogo-priedai.json: vėjalentės 4 eil. mediana 7,8 €/m (2026-12-19)' },
     // tvoros: tvora.eu medžiaga (su PVM) 3D 4 mm 10,9; 3D 5 mm 14,7; 2D 6/5/6 21–24; 2DS 36,6 €/m (segmentas + stulpas); montavimas 8–15 €/m; surenkamas pamatas ~8 €/m
+    { id: 'LAN-07', m: 12, d: 18, h: 0.4, est: true, source: 'informatoriai darbai.csv (paslaugos.lt kainų lentelė 2026): palangių montavimas 10–20 €/m (vid. 13); lapo „Reikia patikrinti“ buvo 24 €/m; vidinė palangė su sandarinimu ~18 €/m – prielaida' },
     { id: 'TVR-01B', m: 22.5, d: 12, h: 0.4, u: 'm', name: 'Segmentinė 2D tvora 6/5/6 su stulpais', est: true, source: 'tvora.eu 2026-12-19: 2D 6/5/6 H1430–1630 + stulpas 21,3–24 €/m medžiaga; montavimas 8–15 €/m (data/isore/tvoros.json priceCheck)' },
     { id: 'TVR-01C', m: 36.5, d: 13, h: 0.45, u: 'm', name: 'Segmentinė 2DS tvora (sustiprinta) su stulpais', est: true, source: 'tvora.eu 2026-12-19: 2DS H1830 + stulpas 36,6 €/m medžiaga; montavimas 8–15 €/m' },
     { id: 'TVR-PAM', m: 8, d: 2, h: 0.1, u: 'm', name: 'Tvoros surenkamas pamatas (DOX / pamatėlis)', est: true, source: 'tvora.eu 2026-12-19: surenkamas pamatas DOX20 ~8,1 €/m; montavimas ~2 €/m – prielaida' },
