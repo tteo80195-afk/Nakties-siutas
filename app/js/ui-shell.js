@@ -307,7 +307,7 @@
       if (!p || key !== this._price.key) return;
       let f = null;
       try {
-        if (N.buildForecast) {
+        if (N.buildForecast && this._price.total > 0) { // tuščias projektas – trukmės nėra („–“)
           // A.simForecast papildo p.schedule (simOpts) – projekto be grafiko nustatymų nekeičiame: skaičiuojama jo kopijai su ta pačia sąmata
           f = p.schedule && typeof p.schedule === 'object' ? N.buildForecast(p) : N.buildForecast(Object.assign({}, p), A.est ? A.est() : undefined);
         }

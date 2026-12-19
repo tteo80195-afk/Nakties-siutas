@@ -716,7 +716,7 @@ body[data-walk] .steps li.on{background:none;color:var(--ink2);font-weight:500}
 @media(max-width:1380px){.steps li{padding:0 6px}}
 .steps li .nbad{position:static;min-width:0;height:auto;padding:0;border-radius:0;background:none;color:var(--bad);font:600 10px/1.2 var(--font);white-space:nowrap;pointer-events:auto}
 /* tuščio plano kortelė 2D langelyje – tarp kairio krašto ir mastelio mygtukų */
-#empty{left:16px;right:72px;width:auto;max-width:440px;margin:0 auto;top:calc(50% + 17px);transform:translateY(-50%);max-height:calc(100% - 60px)}
+#empty{left:16px;right:112px;width:auto;max-width:440px;margin:0 auto;top:calc(50% + 17px);transform:translateY(-50%);max-height:calc(100% - 60px)}
 /* siauri ekranai (≤ 1250 px): antraštė telpa be horizontalaus slinkimo */
 @media(max-width:1250px){header{gap:4px;padding:0 8px}.pname{max-width:110px}.steps{flex:0 1 auto;overflow-x:auto}.steps li{padding:0 5px;font-size:13px}.steps li[data-zone=cost]{margin-left:6px}.whereb .crumb{display:none}.hb{min-width:32px;padding:0 4px}}
 @media(max-width:1100px){.wallet .wl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.wallet{padding:0 6px}}

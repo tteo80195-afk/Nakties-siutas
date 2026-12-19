@@ -30,5 +30,6 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)
 - → K: paprastoje versijoje (`body.v-simple`, žymėti klase `builder-only`) paslėpti žargoną: `simui.js` (~96, 140, 146 eil.: „P50, P90“, PERT paaiškinimas – rodyti vieną trukmę), `core/price-summary.js` (`.pr-r`/`.pr-u` – P50/P90 ir rezervo eilutės; dabar slepiama tik CSS), `qbasis.js` / kainų lentelės šaltiniai (kodai, „rev 42“ eilutės detalėse). Kodėl: KELIONE 1, kritikas 1 (5), (14).
 - → I: `catalog-ui.js` (~181 eil.) „Kainos šaltinis … (lentelė rev …)“ – paprastoje versijoje `builder-only`.
+- → L: `site2d.js` editPanel tekstas „Tempkite viršūnes arba visą objektą plane“ → „Dukart spustelėkite, tada tempkite viršūnes arba visą objektą“ (E1.4: vienu paspaudimu niekas nejuda).
 - → L: sklypo skydeliai – užstatymo intensyvumas, SŽNS, LKS-94, „Importuoti geodeziją (DXF)“ – paprastoje versijoje `builder-only`.
 

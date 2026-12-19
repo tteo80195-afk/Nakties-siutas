@@ -1,6 +1,6 @@
 # Testuotojo scenarijai SCN-08 „Mažas namas“ ir SCN-10 „Atšaukimas (50 žingsnių)“
 
-Sugeneruota: 2026-12-19 12:03 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
+Sugeneruota: 2026-12-19 12:06 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
 Veiksmai atliekami tikrais pelės paspaudimais, tempimais ir klaviatūra; N.* naudojama tik būsenai perskaityti ir plano vaizdo masteliui nustatyti (vartotojas tą padarytų ratuku).
 
 **Rezultatas: SCN-10 – OK, SCN-08 – NEPAVYKO.**
@@ -22,7 +22,7 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | „Atšaukti“ neaktyvus po 50 atšaukimų | taip |
 | Garažas sukūrė atskirą stogą tame pačiame žingsnyje, atšaukimas pašalina abu | taip (stogų 0 → 1) |
 | Klaidų konsolėje | 0 |
-| Laikas | 50 žingsnių 130 s, viskas 283 s |
+| Laikas | 50 žingsnių 138 s, viskas 291 s |
 
 | # | Žingsnis | Įrašų istorijoje | Aukštų | Stogų | Sąmata, T |
 |---|---|---|---|---|---|
@@ -81,7 +81,7 @@ Ekrano nuotraukos: scn10-galutine.png (po 50 žingsnių), scn10-po-pakartojimu.p
 
 ## SCN-08: mažas namas nuo nulio (naujokas)
 
-Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **37 veiksmai**, 54 s.
+Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **37 veiksmai**, 58 s.
 
 | Patalpa | Atspėtas tipas | Reikėjo |
 |---|---|---|
@@ -110,7 +110,7 @@ Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 pa
 | Po A++ patobulinimų sąmata už m² vis dar protinga | OK | 1938 T/m² (+1 818 T) |
 | Galutiniame projekte normų klaidų nėra | OK |  |
 | Visi normų pranešimai turi pavadinimą, paaiškinimą ir patarimą (be undefined/NaN) | OK |  |
-| UI elementai nesidengia (17 būsenos) | **NEPAVYKO** | tuščias planas: mastelis ∩ tuščio plano kortelė (410 px²) / sąmata: 3D ∩ skydelis (147456 px²) / normų skydelis: 3D ∩ skydelis (147456 px²) / sąmata 1280×720: 3D ∩ skydelis (102312 px²) / tuščias planas 1280×720: mastelis ∩ tuščio plano kortelė (2495 px²) / tuščias planas 1024×768: mastelis ∩ tuščio plano kortelė (3526 px²) |
+| UI elementai nesidengia (17 būsenos) | **NEPAVYKO** | tuščias planas: mastelis ∩ tuščio plano kortelė (410 px²) / tuščias planas 1280×720: mastelis ∩ tuščio plano kortelė (2495 px²) / tuščias planas 1024×768: mastelis ∩ tuščio plano kortelė (3526 px²) |
 | Konsolėje klaidų nėra | OK |  |
 
 Sąmata: 95 956 T, naudingasis plotas 50.5 m², statybinis 64.8 m² → **1 902 T/m²**; po A++ patobulinimų 1 938 T/m². Stogas: gable, 16 190 T.
@@ -131,14 +131,14 @@ UI dengimosi patikra (plūduriuojančios kortelės, plano sluoksnis, 3D, skydeli
 | miegamasis pažymėtas, normų pranešimai | 10 | — |
 | durų įrankis | 9 | — |
 | baldų katalogas | 9 | — |
-| sąmata | 7 | 3D ∩ skydelis (147456 px²) |
-| normų skydelis | 7 | 3D ∩ skydelis (147456 px²) |
+| sąmata | 7 | — |
+| normų skydelis | 7 | — |
 | išorė – sklypas | 10 | — |
 | išorė – stogas | 10 | — |
 | apdaila | 9 | — |
 | planas (pabaiga) | 9 | — |
 | planas 1280×720 | 9 | — |
-| sąmata 1280×720 | 7 | 3D ∩ skydelis (102312 px²) |
+| sąmata 1280×720 | 7 | — |
 | planas 1024×768 | 9 | — |
 | sąmata 1024×768 | 7 | — |
 | tuščias planas 1280×720 | 10 | mastelis ∩ tuščio plano kortelė (2495 px²) |
