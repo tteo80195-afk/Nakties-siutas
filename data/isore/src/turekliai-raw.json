@@ -1,0 +1,1028 @@
+{
+ "sukurta": "2026-12-19",
+ "eilutes": [
+  {
+   "id": "ISO-TUR-AKCENTO-STIKLAS8",
+   "kategorija": "rail-glass",
+   "pavadinimas": "Balkono turėklai su stiklu 8 mm",
+   "gamintojas": "Akcento",
+   "serija": "Aliuminio profiliai + grūdintas stiklas 8 mm",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "aliuminis (miltelinis dažymas) + grūdintas stiklas 8 mm"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL paletė (pagal užsakymą)",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 330,
+   "kaina_salt": "https://akcento.lt/tureklai-su-stiklu",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'nuo', už bėginį metrą su montavimu. Stiklas skaidrus arba tonuotas (ruda/pilka). Aukštis puslapyje nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-AKCENTO-STIKLAS10",
+   "kategorija": "rail-glass",
+   "pavadinimas": "Balkono turėklai su stiklu 10 mm (galimi be stulpų)",
+   "gamintojas": "Akcento",
+   "serija": "Aliuminio profiliai + grūdintas stiklas 10 mm",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "aliuminis (miltelinis dažymas) + grūdintas stiklas 10 mm"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL paletė (pagal užsakymą)",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 360,
+   "kaina_salt": "https://akcento.lt/tureklai-su-stiklu",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'nuo', už bėginį metrą su montavimu. 10 mm stiklas gali būti montuojamas be stulpų. Aukštis nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-STIKLOSPRENDIMAI-VSG-5M",
+   "kategorija": "rail-glass",
+   "pavadinimas": "Balkono / terasos stiklo turėklai, tipinis 5 m",
+   "gamintojas": "Stiklo sprendimai (UAB Kevalita)",
+   "serija": "VSG laminuotas stiklas",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": 5000,
+    "medziaga": "laminuotas VSG stiklas"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 4560,
+   "kaina_salt": "https://stiklosprendimai.lt/en/paslaugos/stikliniai-tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'nuo' 4560 € tipiniam 5 m balkono/terasos turėklui, su montavimu Vilniuje; už Vilniaus transportas 1 €/km. Sistemos tipas kainoje nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-STIKLOSPRENDIMAI-SONINIS-PROFILIS",
+   "kategorija": "rail-glass",
+   "pavadinimas": "Stiklo turėklai su šonu tvirtinamu aliuminio profiliu",
+   "gamintojas": "Stiklo sprendimai (UAB Kevalita)",
+   "serija": "Šoninis aliuminio profilis, VSG 8+8 / 10+10",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "aliuminio profilis + laminuotas VSG stiklas 8+8 arba 10+10 mm"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 250,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://stiklosprendimai.lt/patarimai/stikliniai-tureklai-kaina-sistemos-2026",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapyje nurodyta 250–300 €/m (rašoma apatinė riba). Montavimas, PVM, aukštis nenurodyti."
+  },
+  {
+   "id": "ISO-TUR-TUREKLAIEU-STIKLAS",
+   "kategorija": "rail-glass",
+   "pavadinimas": "Stiklo turėklai (berėmiai arba ant stulpų)",
+   "gamintojas": "Tureklai.eu (UAB Ergostatas)",
+   "serija": "Stiklo turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "grūdintas arba grūdintas-laminuotas stiklas; stulpai metalo/medžio"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 200,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://tureklai.eu/en/glass-railings/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Price from EUR 200.00/m.' Aukštis, stiklo storis, spalvos nenurodyti."
+  },
+  {
+   "id": "ISO-TUR-TUREKLUELEMENTAI-STIKLAS",
+   "kategorija": "rail-glass",
+   "pavadinimas": "Stiklo turėklai",
+   "gamintojas": "Turėklų elementai (turekluelementai.lt)",
+   "serija": "Stiklo turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "stiklas (įvairių atspalvių, su plėvele ar be)"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 140,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.turekluelementai.lt/Tur%C4%97klai/Stiklo-tur%C4%97klai/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kainuos nuo 140 eur/m'. Montavimas, PVM, aukštis nenurodyti."
+  },
+  {
+   "id": "ISO-TUR-ERGOSTATAS-BEREMIS",
+   "kategorija": "rail-glass",
+   "pavadinimas": "Berėmio stiklo turėklai (be stulpų)",
+   "gamintojas": "UAB Ergostatas",
+   "serija": "Berėmiai stiklo turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "grūdintas stiklas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 300,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/uab-ergostatas-el140",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo 300 € už m.' (paslaugos.lt skelbimas). Montavimas nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-GRSINDUSTRY-STIKLAS",
+   "kategorija": "rail-glass",
+   "pavadinimas": "Balkonų turėklai (grūdintas stiklas)",
+   "gamintojas": "GRS Industry",
+   "serija": "Stiklo turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "grūdintas stiklas; siūlomos ir inox/aliuminio/medžio sistemos"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/grs-industry-gm558",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo 100 € už m.' (paslaugos.lt skelbimas). Montavimas nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-IVAIRIOSKONSTR-STIKLAS",
+   "kategorija": "rail-glass",
+   "pavadinimas": "Stiklo turėklai (pavyzdinis projektas)",
+   "gamintojas": "ĮVAIRIOS KONSTRUKCIJOS",
+   "serija": "Stiklo turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "grūdintas arba tonuotas/laminuotas stiklas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 300,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/ivairios-konstrukcijos-om179",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Skelbimo pavyzdinio projekto kaina 'Glass railings: 300 €/m'. Montavimas nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-ERGOSTATAS-INOX-STIKLAS",
+   "kategorija": "rail-glass",
+   "pavadinimas": "Nerūdijančio plieno turėklai su stiklu (be montavimo)",
+   "gamintojas": "UAB Ergostatas",
+   "serija": "Inox + stiklas",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas + stiklas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 150,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/uab-ergostatas-el140",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 150.00 eur/m' be montavimo (aprašyme)."
+  },
+  {
+   "id": "ISO-TUR-XV-INOX-STIKLAS",
+   "kategorija": "rail-glass",
+   "pavadinimas": "Nerūdijančio plieno turėklai su stiklo plokštėmis",
+   "gamintojas": "xv.lt skelbėjas (laiptų/balkonų turėklų gamyba)",
+   "serija": "Inox + stiklas",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas + stiklas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 180,
+   "kaina_salt": "https://www.xv.lt/laiptu-balkonu-tureklu-gamyba/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 180 EUR/m' su montavimu."
+  },
+  {
+   "id": "ISO-TUR-TUREKLAIEU-INOX",
+   "kategorija": "rail-inox",
+   "pavadinimas": "Nerūdijančio plieno turėklai (horizontalūs strypai / vertikalus užpildas)",
+   "gamintojas": "Tureklai.eu (UAB Ergostatas)",
+   "serija": "Inox turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 130,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://tureklai.eu/en/stainless-steel-railings/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Price from 130.00 EUR/m.' Aukštis, plieno rūšis nenurodyti."
+  },
+  {
+   "id": "ISO-TUR-ERGOSTATAS-INOX-STRYPAI",
+   "kategorija": "rail-inox",
+   "pavadinimas": "Nerūdijančio plieno turėklai su strypais (be montavimo)",
+   "gamintojas": "UAB Ergostatas",
+   "serija": "Inox su strypais",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/uab-ergostatas-el140",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 100.00 eur/m' be montavimo."
+  },
+  {
+   "id": "ISO-TUR-ERGOSTATAS-INOX-TROSAI",
+   "kategorija": "rail-inox",
+   "pavadinimas": "Nerūdijančio plieno turėklai su trosais (be montavimo)",
+   "gamintojas": "UAB Ergostatas",
+   "serija": "Inox su trosais",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas, trosai"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/uab-ergostatas-el140",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 100.00 eur/m' be montavimo."
+  },
+  {
+   "id": "ISO-TUR-ERGOSTATAS-INOX-STATRAMSCIAI",
+   "kategorija": "rail-inox",
+   "pavadinimas": "Nerūdijančio plieno statramsčiai",
+   "gamintojas": "UAB Ergostatas",
+   "serija": "Statramsčiai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_medziaga_eur": 47,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/uab-ergostatas-el140",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 47.00 eur' (vienetas puslapyje nenurodytas, laikoma €/vnt.)."
+  },
+  {
+   "id": "ISO-TUR-XV-INOX-STRYPAI",
+   "kategorija": "rail-inox",
+   "pavadinimas": "Nerūdijančio plieno turėklai su horizontaliais strypais",
+   "gamintojas": "xv.lt skelbėjas (laiptų/balkonų turėklų gamyba)",
+   "serija": "Inox su horizontaliais strypais",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 130,
+   "kaina_salt": "https://www.xv.lt/laiptu-balkonu-tureklu-gamyba/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 130 EUR/m' su montavimu."
+  },
+  {
+   "id": "ISO-TUR-XV-INOX-BALIUSTRAI",
+   "kategorija": "rail-inox",
+   "pavadinimas": "Nerūdijančio plieno turėklai su vertikaliais strypais (baliustrais)",
+   "gamintojas": "xv.lt skelbėjas (laiptų/balkonų turėklų gamyba)",
+   "serija": "Inox su baliustrais",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 140,
+   "kaina_salt": "https://www.xv.lt/laiptu-balkonu-tureklu-gamyba/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 140 EUR/m' su montavimu."
+  },
+  {
+   "id": "ISO-TUR-XV-INOX-STATRAMSCIAI",
+   "kategorija": "rail-inox",
+   "pavadinimas": "Nerūdijančio plieno statramsčiai",
+   "gamintojas": "xv.lt skelbėjas (laiptų/balkonų turėklų gamyba)",
+   "serija": "Statramsčiai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_medziaga_eur": 45,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.xv.lt/laiptu-balkonu-tureklu-gamyba/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 45.00 EUR už vnt.'"
+  },
+  {
+   "id": "ISO-TUR-TUREKLUELEMENTAI-INOX",
+   "kategorija": "rail-inox",
+   "pavadinimas": "Nerūdijančio plieno turėklai",
+   "gamintojas": "Turėklų elementai (turekluelementai.lt)",
+   "serija": "Inox turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 95,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.turekluelementai.lt/Tur%C4%97klai/Stiklo-tur%C4%97klai/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kainuos nuo 95 eur/m'. Montavimas, PVM nenurodyti."
+  },
+  {
+   "id": "ISO-TUR-TUREKLUELEMENTAI-FASTFIX",
+   "kategorija": "rail-inox",
+   "pavadinimas": "FAST FIX nerūdijančio plieno trosų sistema",
+   "gamintojas": "Turėklų elementai (turekluelementai.lt)",
+   "serija": "FAST FIX",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijančio plieno trosai"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.turekluelementai.lt/Tur%C4%97klai/FAST-FIX-ner%C5%ABdijan%C4%8Dio-plieno-tros%C5%B3-sistema/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kainuos nuo 100 eur/m'; tarpatramis iki 10 m. Montavimas, PVM nenurodyti."
+  },
+  {
+   "id": "ISO-TUR-ARLOKS-INOX",
+   "kategorija": "rail-inox",
+   "pavadinimas": "Nerūdijančio plieno turėklai",
+   "gamintojas": "UAB Arloks",
+   "serija": "Inox turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/uab-arloks-as1365",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo 100 € už m.' Ar kaina apima montavimą - nenurodyta."
+  },
+  {
+   "id": "ISO-TUR-TAMETAL-INOX-BALKONAI",
+   "kategorija": "rail-inox",
+   "pavadinimas": "Balkonų turėklai iš nerūdijančio plieno",
+   "gamintojas": "MB Tametal",
+   "serija": "Inox balkonų turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "nerūdijantis plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 160,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/mb-tametal-mm3936",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo 160 € už m.' Montavimas balkonų eilutėje nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-VEVOR-SSH1S150-5",
+   "kategorija": "rail-inox",
+   "pavadinimas": "VEVOR laiptų/lauko turėklas su 5 skersiniais, reguliuojamas kampas 0-45 laipsnių",
+   "gamintojas": "VEVOR",
+   "serija": "SSH-1S-150-5 (BXGSLZFS150C5SAPEV0)",
+   "matmenys": {
+    "aukstis_mm": 1060,
+    "sekcijos_ilgis_mm": 1500,
+    "medziaga": "nerūdijantis plienas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "sidabrinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_medziaga_eur": 90.58,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/kita-statybine-iranga/lauko-tureklai-laiptams-nerudijancio-plieno-reguliuojamas--48896826.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tai laiptų turėklas (ne balkono sekcija); varle.lt pardavėjas Kodustaar LT. Matmenys 1500 x 104 x 1060 mm, stulpų ašių atstumas 1200 mm."
+  },
+  {
+   "id": "ISO-TUR-AIPEMA-BALKONAI",
+   "kategorija": "rail-steel",
+   "pavadinimas": "Balkonų turėklai (juodas arba nerūdijantis plienas)",
+   "gamintojas": "MB Aipema",
+   "serija": "Balkonų turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "juodas arba nerūdijantis plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 130,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/mb-aipema-mm3360",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo 130 € už m.'; atskirai 'Turėklų montavimas nuo 30 eurų už metrą'. Balkonų gamyba: nuo 180 €/m."
+  },
+  {
+   "id": "ISO-TUR-PIRATUSMUKLE-JUODAS",
+   "kategorija": "rail-steel",
+   "pavadinimas": "Turėklai iš juodo metalo (vidaus/lauko)",
+   "gamintojas": "MB Piratų Smuklė",
+   "serija": "Juodo metalo turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "juodas plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/sergei-em893",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Skelbime: 'Turėklų kaina nuo 100 € už metrą'."
+  },
+  {
+   "id": "ISO-TUR-PINTAS-TERASOS-BALKONAI",
+   "kategorija": "rail-steel",
+   "pavadinimas": "Terasų ir balkonų turėklai (suvirintas plieno vamzdis)",
+   "gamintojas": "MB Pintas vamzdis",
+   "serija": "Plieninis vamzdis 10-160 mm, sienelė 4 mm",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "plienas (suvirintas vamzdis)"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 85,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/mb-pintas-vamzdis-mk480",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Aprašyme: 'Terasų ir balkonų turėklai nuo 85 euru metras'; balkonų turėklai nuo 90 €/m; kalti/dekoratyviniai nuo 75 €/m2. Galima be montavimo ir dažymo."
+  },
+  {
+   "id": "ISO-TUR-IVAIRIOSKONSTR-METALAS",
+   "kategorija": "rail-steel",
+   "pavadinimas": "Metaliniai turėklai (dažyti / gruntuoti / cinkuoti)",
+   "gamintojas": "ĮVAIRIOS KONSTRUKCIJOS",
+   "serija": "Metaliniai turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "plienas (dažytas, gruntuotas ar cinkuotas)"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/ivairios-konstrukcijos-om179",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo 100 € už m.'; pavyzdiniai projektai: 100 €/m paprasti, 120 €/m pilnai dažyti. Montavimas nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-ARLOKS-PLAZMA",
+   "kategorija": "rail-steel",
+   "pavadinimas": "Balkonų turėklai, CNC plazma pjaustyti metalo",
+   "gamintojas": "UAB Arloks",
+   "serija": "CNC plazma",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 60,
+   "kaina_salt": "https://paslaugos.lt/balkonu-tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Katalogo lentelėje 60 €/m, 'Gamyba, montavimas, konsultavimas'. Medžiaga 'metalas' nurodyta bendrai."
+  },
+  {
+   "id": "ISO-TUR-METAMA-METALAS",
+   "kategorija": "rail-steel",
+   "pavadinimas": "Balkonų turėklai iš metalo",
+   "gamintojas": "MB Metama",
+   "serija": "Metaliniai turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "metalas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 50,
+   "kaina_salt": "https://paslaugos.lt/balkonu-tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Katalogo lentelėje 50 €/m, nurodytas montavimas."
+  },
+  {
+   "id": "ISO-TUR-KUZNIA-METALAS",
+   "kategorija": "rail-steel",
+   "pavadinimas": "Balkonų turėklai iš metalo",
+   "gamintojas": "UAB KUZNIA",
+   "serija": "Metaliniai turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "metalas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 190,
+   "kaina_salt": "https://paslaugos.lt/balkonu-tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Katalogo lentelėje 190 €/m, nurodytas montavimas."
+  },
+  {
+   "id": "ISO-TUR-VELNIOKALVIAI-METALAS",
+   "kategorija": "rail-steel",
+   "pavadinimas": "Balkonų turėklai iš metalo",
+   "gamintojas": "UAB Velnio kalviai",
+   "serija": "Metaliniai turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "metalas"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 200,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/balkonu-tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Katalogo lentelėje 200 €/m; montavimas nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-AKCENTO-ALU-HORIZ-PLOKSC",
+   "kategorija": "rail-aluminium",
+   "pavadinimas": "Aliuminio balkono turėklai: horizontalūs plokšti profiliai (30/50/60/90 mm)",
+   "gamintojas": "Akcento",
+   "serija": "Aliuminio turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "aliuminis (miltelinis dažymas), porankis 80x40 mm, stulpai 40x40 mm"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL paletė (pagal užsakymą)",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 290,
+   "kaina_salt": "https://akcento.lt/aliuminiai-tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "'nuo 290' už bėginį metrą, su PVM ir montavimu. Aukštis nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-AKCENTO-ALU-HORIZ-APVALUS",
+   "kategorija": "rail-aluminium",
+   "pavadinimas": "Aliuminio balkono turėklai: horizontalūs apvalūs vamzdžiai Ø20 mm",
+   "gamintojas": "Akcento",
+   "serija": "Aliuminio turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "aliuminis (miltelinis dažymas), porankis 80x40 mm, stulpai 40x40 mm"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL paletė (pagal užsakymą)",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 210,
+   "kaina_salt": "https://akcento.lt/aliuminiai-tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "'nuo 210' už bėginį metrą, su PVM ir montavimu. Aukštis nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-AKCENTO-ALU-VERT-APVALUS",
+   "kategorija": "rail-aluminium",
+   "pavadinimas": "Aliuminio balkono turėklai: vertikalūs apvalūs vamzdžiai Ø20 mm",
+   "gamintojas": "Akcento",
+   "serija": "Aliuminio turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "aliuminis (miltelinis dažymas), porankis 80x40 mm, stulpai 40x40 mm"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL paletė (pagal užsakymą)",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 250,
+   "kaina_salt": "https://akcento.lt/aliuminiai-tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "'nuo 250' už bėginį metrą, su PVM ir montavimu. Aukštis nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-AKCENTO-ALU-GA110",
+   "kategorija": "rail-aluminium",
+   "pavadinimas": "Aliuminio balkono turėklai: GA110 horizontalūs profiliai, reguliuojamas aukštis",
+   "gamintojas": "Akcento",
+   "serija": "Aliuminio turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "aliuminis (miltelinis dažymas), porankis 80x40 mm, stulpai 40x40 mm"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL paletė (pagal užsakymą)",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 290,
+   "kaina_salt": "https://akcento.lt/aliuminiai-tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "'nuo 290' už bėginį metrą, su PVM ir montavimu. Aukštis nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-AKCENTO-ALU-VERT-40X10",
+   "kategorija": "rail-aluminium",
+   "pavadinimas": "Aliuminio balkono turėklai: vertikalūs profiliai 40x10 mm",
+   "gamintojas": "Akcento",
+   "serija": "Aliuminio turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "aliuminis (miltelinis dažymas), porankis 80x40 mm, stulpai 40x40 mm"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL paletė (pagal užsakymą)",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 270,
+   "kaina_salt": "https://akcento.lt/aliuminiai-tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "'nuo 270' už bėginį metrą, su PVM ir montavimu. Aukštis nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-ESBALTIC-SAPAFRONT",
+   "kategorija": "rail-aluminium",
+   "pavadinimas": "Aliuminio baliustrada SapaFront",
+   "gamintojas": "UAB ES Baltic",
+   "serija": "SapaFront",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "aliuminis"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 50,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://esbaltic.lt/prekes/aliuminio-baliustrada/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "50 € už bėginį metrą be PVM; užpildas ir dažymas neįskaičiuoti; montavimas nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-GAJAUSTA-ALU",
+   "kategorija": "rail-aluminium",
+   "pavadinimas": "Balkonų turėklai iš aliuminio (stačiakampiai profiliai, apvalūs vamzdžiai ar stiklas)",
+   "gamintojas": "UAB Gajausta",
+   "serija": "Aliuminio turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "aliuminis, miltelinis dažymas; užpildas: profiliai/vamzdžiai/stiklas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL paletė (pagal užsakymą)",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 120,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.ekspertai.lt/gajausta/kainos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "120 €/m (ekspertai.lt); montavimas nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-DOLLE-PROVA5-2M",
+   "kategorija": "rail-aluminium",
+   "pavadinimas": "PROVA 5 turėklų komplektas 2 m",
+   "gamintojas": "DOLLE",
+   "serija": "PROVA 5",
+   "matmenys": {
+    "aukstis_mm": 1000,
+    "sekcijos_ilgis_mm": 2000,
+    "medziaga": "anoduotas aliuminis; porankis Ø40 mm aliuminis arba mediena; užpildas Ø10 mm inox vamzdis arba Ø3 mm inox trosas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "aliuminio natūrali (komplektas); kampinis 9006 pilka metalinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 349.49,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.dolle.lt/tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 349.49' (vienetas nenurodytas, laikyta €/kompl.). Aukštis 95-100 cm reguliuojamas. Kampinis komplektas 9006 PS20: 48.29 €/vnt."
+  },
+  {
+   "id": "ISO-TUR-TUREKLAIEU-MEDIS",
+   "kategorija": "rail-wood",
+   "pavadinimas": "Mediniai turėklai (uosis/ąžuolas pagal paveikslėlių pavadinimus)",
+   "gamintojas": "Tureklai.eu (UAB Ergostatas)",
+   "serija": "Mediniai turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "mediena (rūšis puslapyje tekstu nenurodyta)"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 150,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://tureklai.eu/en/wooden-railings/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Price from 150.00 EUR/m.' Mediena dažoma ar beicuojama; aukštis nenurodytas."
+  },
+  {
+   "id": "ISO-TUR-TUREKLUELEMENTAI-MEDIS",
+   "kategorija": "rail-wood",
+   "pavadinimas": "Mediniai turėklai",
+   "gamintojas": "Turėklų elementai (turekluelementai.lt)",
+   "serija": "Mediniai turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "mediena + nerūdijančio plieno elementai"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 120,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.turekluelementai.lt/Tur%C4%97klai/Mediniai-tur%C4%97klai/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kainuos nuo 120 eur/m'; dažyti ar beicuoti. Montavimas, PVM, aukštis nenurodyti."
+  },
+  {
+   "id": "ISO-TUR-IVAIRIOSKONSTR-MEDPORANKIS",
+   "kategorija": "rail-wood",
+   "pavadinimas": "Metaliniai turėklai su mediniu porankiu (pavyzdinis projektas)",
+   "gamintojas": "ĮVAIRIOS KONSTRUKCIJOS",
+   "serija": "Plienas + medinis porankis",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "plienas + medinis porankis"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 160,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/ivairios-konstrukcijos-om179",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Pavyzdinio projekto kaina 160 €/m (turėklai su mediniu porankiu). Tai ne pilnai medinis turėklas."
+  },
+  {
+   "id": "ISO-TUR-INOWOOD-TUREKLAI",
+   "kategorija": "rail-composite",
+   "pavadinimas": "Laiptų turėklai (INOWOOD LITHUANIA, kompozito gamintojas)",
+   "gamintojas": "INOWOOD LITHUANIA, UAB",
+   "serija": "Turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "medžiaga puslapyje nenurodyta"
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/inowood-lithuania-uab-jm283",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo 100 € už m.' Medžiaga/kompozito sistema nenurodyta - kategorija nepatvirtinta; tai laiptų turėklai."
+  },
+  {
+   "id": "ISO-TUR-AKCENTO-PRANCUZISKI",
+   "kategorija": "rail-aluminium",
+   "pavadinimas": "Prancūziški turėklai",
+   "gamintojas": "Akcento",
+   "serija": "Prancūziški turėklai",
+   "matmenys": {
+    "aukstis_mm": null,
+    "sekcijos_ilgis_mm": null,
+    "medziaga": "aliuminis; porankis 80x40 mm, stulpai 40x40 mm"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL paletė (pagal užsakymą)",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://akcento.lt/prancuziski-tureklai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina puslapyje nenurodyta."
+  }
+ ]
+}

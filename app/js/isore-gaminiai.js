@@ -129,7 +129,31 @@
     form: (p, formId, opts) => delta(p, (q) => I.roofs.applyForm(q, formId, opts)),
     cover: (p, ref, opts) => delta(p, (q) => setCover(q, ref, opts)),
     zone: (p, zone, ref, opts) => delta(p, (q) => setZone(q, zone, ref, opts)),
+    fn: (p, fn) => delta(p, fn), // bet koks pakeitimas: fn(klonas) → { ok } – kainos pokytis prieš taikant
   };
+  /* ---------- Turėklai (3D stilius + gaminių duomenys; kaina į sąmatą – K) ---------- */
+  const RAIL_STYLE = { glass: ['rail-glass'], steel: ['rail-steel', 'rail-inox'], wood: ['rail-wood', 'rail-composite'], cable: ['rail-inox'] };
+  I.railings = {
+    styles: () => Object.keys(RAIL_STYLE),
+    rows: () => (D().turekliai || {}).rows || [],
+    /** Orientacinė kaina €/m pagal stilių (mediana iš duomenų eilučių su €/m ir šaltiniu; null jei duomenų nėra). */
+    medianPerM(style) {
+      const kinds = RAIL_STYLE[style] || [];
+      const v = this.rows().filter((r) => kinds.includes(r.kind) && /€\/m(?!²)/.test((r.price || {}).unit || '') && (r.price.installed || r.price.material)).map((r) => r.price.installed || r.price.material).sort((a, b) => a - b);
+      return v.length ? v[Math.floor(v.length / 2)] : null;
+    },
+    /** 3D stilius (c-roof.js drawRailStyle): p.exterior.railing / railColor. style=null – grąžina į stiklą. */
+    setStyle(p, style, color) {
+      if (style && !RAIL_STYLE[style]) return { ok: false, why: 'nežinomas turėklo stilius: ' + style };
+      p.exterior = p.exterior || {};
+      if (!style || style === 'glass') delete p.exterior.railing; else p.exterior.railing = style;
+      if (color) p.exterior.railColor = color; else delete p.exterior.railColor;
+      p._rev = (p._rev || 0) + 1;
+      if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
+      return { ok: true, style: style || 'glass' };
+    },
+  };
+
   /** Duomenys kraunami tingiai (isore-data/*.js): ready('facade'|'roof'|'outdoor'|…) → Promise, po kurio products.* grąžina eilutes. */
   const ready = (kind) => (I.load ? I.load(kind == null ? ['facade', 'roof', 'outdoor'] : kind) : Promise.resolve(N.ISORE_DATA));
   /** Atkuria išsaugoto projekto „iso:…“ medžiagas (N.MAT įrašai gyvena tik sesijoje). Kviesti po projekto įkėlimo / atšaukimo. Promise → registruotų skaičius. */

@@ -121,13 +121,15 @@ function accessories(raw) {
   return { _apie: 'Stogo ir fasado priedai (X / Išorė): latakai, lietvamzdžiai, palangės, stoglangiai, kaminai, sniego užtvarai, kraigo ir vėjalenčių elementai. Šaltinis – interneto paieška 2026-12-19; žaliavinis failas data/isore/src/stogo-priedai-raw.json. perM – €/m, išvesta iš vieneto kainos ir ilgio. verified=false → „prielaida – tikslinama“.', version: 1, date: raw.sukurta, notFound: raw.neradau, rows };
 }
 
-const JOBS = { fasadai: facade, 'stogai-dangos': roofCovers, 'lauko-dangos': outdoor, tvoros: fences, 'stogo-priedai': accessories };
+const JOBS = { fasadai: facade, 'stogai-dangos': roofCovers, 'lauko-dangos': outdoor, tvoros: fences, turekliai: fences, 'garazo-vartai': fences, 'stogo-priedai': accessories };
 const only = process.argv[2];
 for (const k of Object.keys(JOBS)) {
   if (only && only !== k) continue;
   const f = path.join(SRC, k + '-raw.json');
   if (!fs.existsSync(f)) { console.log('praleista (nėra ' + path.basename(f) + ')'); continue; }
   const out = JOBS[k](JSON.parse(fs.readFileSync(f, 'utf8')));
+  const ABOUT = { turekliai: 'Balkonų ir terasų turėklai kaip gaminiai (X / Išorė): stiklo, nerūdijančio plieno, plieno, aliuminio, medžio, kompozito.', 'garazo-vartai': 'Garažo vartai kaip gaminiai (X / Išorė): segmentiniai, ritininiai, atverčiami, šoniniai, pasukami, pavaros.' };
+  if (ABOUT[k]) out._apie = ABOUT[k] + ' Šaltinis – interneto paieška 2026-12-19; žaliavinis failas data/isore/src/' + k + '-raw.json; konvertuota tools/isore-import.js; visos kainos – su šaltiniu ir data, verified=false – prielaida, tikslinama.';
   fs.writeFileSync(path.join(OUT, k + '.json'), JSON.stringify(out, null, 1) + '\n');
   console.log(k + ': ' + out.rows.length + ' eilučių');
 }
