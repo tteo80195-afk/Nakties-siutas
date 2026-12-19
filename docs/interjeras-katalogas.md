@@ -1,6 +1,6 @@
 # Interjero katalogas (N.IK)
 
-Kategorija → subkategorija → šeima → variantai. Failai (savininkas – I): `app/js/interjeras-tipai.js` (46 tipai: raktažodžiai, numatyti matmenys, kainų lentelės pozicija, stiliai), `app/js/interjeras-katalogas.js` (CSV importas, registravimas, keitimas, šviesos duomenys), `parts3d/d5-interjeras.js` (36 procedūriniai 3D konstruktoriai, `ik*`), `app/js/ik-data-*.js` (sugeneruota), `data/catalog/ik/*.csv` (šaltinis).
+Kategorija → subkategorija → šeima → variantai. Failai (savininkas – I): `app/js/interjeras-tipai.js` (51 tipai: raktažodžiai, numatyti matmenys, kainų lentelės pozicija, stiliai), `app/js/interjeras-katalogas.js` (CSV importas, registravimas, keitimas, šviesos duomenys), `parts3d/d5-interjeras.js` (36 procedūriniai 3D konstruktoriai, `ik*`), `app/js/ik-data-*.js` (sugeneruota), `data/catalog/ik/*.csv` (šaltinis).
 
 **Dvi rūšys.** Parametrinės šeimos (`ik-<tipas>-<stilius>`, N.ITEMS be `kat`): 3D modelis + spalvos + dydžiai, kaina = kainų lentelės pozicija × daugiklis („orientacinė kaina“, prekėmis neskaičiuojama). Tikros prekės (`IK-…`, N.ITEMS su `kat.vars`): CSV eilutė su parduotuve, nuoroda, data, kaina; kaina = parduotuvės kaina (kortelė = konfigūratorius = sąmata).
 

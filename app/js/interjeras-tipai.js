@@ -109,6 +109,17 @@
   add('mirror', { lt: 'Veidrodis', sub: 'Veidrodžiai', grp: 'Dekoras', re: /\b(veidrod)/, dims: [60, 3, 80], model: 'ikMirror', sym: 'thin', ref: 'BAL-43', wall: true, z: 90,
     styles: [['rect', 'stačiakampis', { shape: 'rect' }], ['round', 'apvalus', { shape: 'round' }, 1.0], ['arch', 'arkos formos', { shape: 'arch' }, 1.3], ['floor', 'grindų, aukštas', { shape: 'floor' }, 1.5], ['oval', 'ovalus', { shape: 'oval' }, 1.1]] });
 
+  add('bath-tall', { lt: 'Aukšta vonios spintelė', sub: 'Vonios baldai', grp: 'Vonia', re: /\b(aukst.* vonios spintel|vonios (stulpel|kolon)|vonios kambario kolon)/, dims: [35, 32, 170], model: 'ikCabinet', sym: 'rect', ref: 'VON-22', wall: true, tall: true,
+    styles: [['doors', 'su durelėmis', { doors: 1, legs: 'legs', door: 'flat', tall: 1 }], ['open', 'su atviromis lentynomis', { open: 1, shelves: 5, legs: 'legs', tall: 1 }, 0.85], ['mix', 'stalčiai ir durelės', { doors: 1, drawers: 2, cols: 1, legs: 'legs', door: 'frame', tall: 1 }, 1.2]] });
+  add('mirror-cab', { lt: 'Veidrodinė spintelė', sub: 'Vonios baldai', grp: 'Vonia', re: /\b(veidrodin.* spintel)/, dims: [60, 15, 70], model: 'ikCabinet', sym: 'thin', ref: 'VON-09', mult: 1.3, wall: true, z: 110, sockets: 1,
+    styles: [['one', 'su viena durele', { doors: 1, legs: 'wall', door: 'mirror' }], ['two', 'su dviem durelėmis', { doors: 2, legs: 'wall', door: 'mirror' }, 1.5]] });
+  add('kids-desk', { lt: 'Vaikiškas stalas', sub: 'Vaikų baldai', grp: 'Vaikų kambarys', re: /\b(vaik.* stal|mokyklin.* stal|vaik.* staliuk)/, dims: [100, 55, 60], model: 'ikTable', sym: 'rect', ref: 'BAL-05', mult: 0.5, kind: 'desk',
+    styles: [['simple', 'medinis', { shape: 'rect', legs: '4' }], ['round', 'apvalus žaidimų', { shape: 'round', legs: '3' }, 0.8]] });
+  add('kids-chair', { lt: 'Vaikiška kėdutė', sub: 'Vaikų baldai', grp: 'Vaikų kambarys', re: /\b(vaik.* kedut|vaik.* kede|kedute)/, dims: [32, 34, 56], model: 'ikChair', sym: 'chair', ref: 'BAL-25', mult: 0.6,
+    styles: [['wood', 'medinė', { back: 'slat', seat: 'wood', legs: 'tapered' }], ['solid', 'su atlošu', { back: 'solid', seat: 'wood', legs: 'tapered' }, 1.0]] });
+  add('toys', { lt: 'Žaislų lentyna', sub: 'Vaikų baldai', grp: 'Vaikų kambarys', re: /\b(zaislu|zaisl.* lentyn|zaisl.* deze)/, dims: [90, 35, 70], model: 'ikShelf', sym: 'rect', ref: 'BAL-38', wall: true,
+    styles: [['low', 'žema, 3 skyriai', { kind: 'grid', cols: 3, shelves: 2, books: 0 }], ['tall', 'aukšta, 2 stulpeliai', { kind: 'grid', cols: 2, shelves: 4, books: 0 }, 1.3]] });
+
   /* ================= DEKORAS ================= */
   add('art', { lt: 'Paveikslas', sub: 'Paveikslai', grp: 'Dekoras', re: /\b(paveiksl|plakat|drobe|remel|nuotrauku rem|foto rem)/, dims: [70, 3, 50], model: 'ikArt', sym: 'thin', ref: 'BAL-41', wall: true, z: 135,
     styles: [['blocks', 'abstraktus – spalvų blokai', { motif: 'blocks' }], ['circles', 'abstraktus – apskritimai', { motif: 'circles' }], ['lines', 'linijinis', { motif: 'lines' }], ['land', 'peizažas – horizontai', { motif: 'land' }], ['arch', 'geometrinis – arkos', { motif: 'arches' }], ['botanic', 'botanika – lapai', { motif: 'leaves' }]] });
@@ -133,7 +144,7 @@
 
   /** Tipas pagal tekstą (subkategorija + pavadinimas + tipo užuominos): pirmas atitikimas pagal ORDER specifiškumo eilę. */
   const PRIORITY = ['l-out-wall', 'l-bollard', 'l-strip', 'l-recessed', 'l-track', 'l-pendant', 'l-ceiling', 'l-wall', 'l-floor', 'l-table',
-    'sofa-corner', 'sofa', 'armchair', 'mattress', 'mirror', 'art', 'bed-kids', 'bed', 'nightstand', 'dressing', 'wardrobe-hall', 'wardrobe', 'dresser', 'vanity', 'shoe', 'coat', 'console',
+    'sofa-corner', 'sofa', 'armchair', 'mattress', 'mirror', 'art', 'bed-kids', 'bed', 'nightstand', 'dressing', 'wardrobe-hall', 'wardrobe', 'dresser', 'bath-tall', 'mirror-cab', 'vanity', 'kids-desk', 'kids-chair', 'toys', 'shoe', 'coat', 'console',
     'chair-office', 'stool', 'chair', 'bench', 'tv', 'shelf-wall', 'shelf', 'sideboard', 'desk', 'table-side', 'table-coffee', 'table-dining', 'rug', 'blind', 'curtain', 'plant', 'cushion', 'vase', 'pouf'];
   IK.PRIORITY = PRIORITY;
   IK.typeOf = (text, hint) => {

@@ -6224,7 +6224,7 @@ vec3 NamasAgX( vec3 color ) {
       const hh = h - 0.06 - t;
       for (let i = 1; i < n; i++) bx(g, wood, x0 + t, 0.06 + t + (hh * i) / n - t / 2, zb, x1 - t, 0.06 + t + (hh * i) / n + t / 2, zf);
       const doorRows = ikP(def, 'doors', 0) ? 2 : 0;
-      for (let i = 0; i < n; i++) { const y = 0.06 + t + (hh * i) / n + (i ? t / 2 : 0); if (R() < 0.7 || kind === 'book') for (let ci = 0; ci < cols; ci++) if (R() < 0.75) books(x0 + t + (ci * (w - 2 * t)) / cols, x0 + t + ((ci + 1) * (w - 2 * t)) / cols, y, d, hh / n - 0.02); }
+      for (let i = 0; i < n && ikP(def, 'books', 1); i++) { const y = 0.06 + t + (hh * i) / n + (i ? t / 2 : 0); if (R() < 0.7 || kind === 'book') for (let ci = 0; ci < cols; ci++) if (R() < 0.75) books(x0 + t + (ci * (w - 2 * t)) / cols, x0 + t + ((ci + 1) * (w - 2 * t)) / cols, y, d, hh / n - 0.02); }
       if (doorRows) for (let ci = 0; ci < cols; ci++) { rb(g, wood, x0 + t + (ci * (w - 2 * t)) / cols + 0.003, 0.07, zf - 0.015, x0 + t + ((ci + 1) * (w - 2 * t)) / cols - 0.003, 0.06 + hh * 0.42, zf + 0.005, 0.004); sph(g, plain('#b8a58c', { metalness: 0.8, roughness: 0.3 }), x0 + t + ((ci + 0.5) * (w - 2 * t)) / cols, 0.06 + hh * 0.3, zf + 0.012, 0.011); }
     },
   });
