@@ -7,6 +7,7 @@
      products.ensure(rowId, colorIdx) → N.MAT id (registruoja)
      facade.zoneList(p) / facade.setZone(p, zone, ref, opts) – zone: main | upper | accent | plinth | wall:<raktas>; ref – N.MAT id arba gaminio id
      delta.form / delta.cover / delta.zone (p, …) → { ok, delta € } – kainos pokytis prieš pritaikant (klonas + N.estimate)
+     products.ready(kind) → Promise (duomenys kraunami tingiai); products.restore(p) → Promise: atkuria išsaugoto projekto iso:… medžiagas (kviesti po projekto įkėlimo)
      roofs.setCover(p, ref, opts) – tikrina dangos nuolydžio ribas (N.Core.facade.coverOk); netinkamai dangai grąžina { ok:false, reason, suggest } */
 (function () {
   const N = (window.N = window.N || {});
@@ -129,5 +130,25 @@
     cover: (p, ref, opts) => delta(p, (q) => setCover(q, ref, opts)),
     zone: (p, zone, ref, opts) => delta(p, (q) => setZone(q, zone, ref, opts)),
   };
-  I.products = { rows, get, all, price, ensure, resolve, kindOf, BASE };
+  /** Duomenys kraunami tingiai (isore-data/*.js): ready('facade'|'roof'|'outdoor'|…) → Promise, po kurio products.* grąžina eilutes. */
+  const ready = (kind) => (I.load ? I.load(kind == null ? ['facade', 'roof', 'outdoor'] : kind) : Promise.resolve(N.ISORE_DATA));
+  /** Atkuria išsaugoto projekto „iso:…“ medžiagas (N.MAT įrašai gyvena tik sesijoje). Kviesti po projekto įkėlimo / atšaukimo. Promise → registruotų skaičius. */
+  function restore(p) {
+    const ids = Array.from(new Set((JSON.stringify(p || {}).match(/iso:[a-z0-9-]+(?::[a-z0-9-]+)?/g) || [])));
+    const need = ids.filter((id) => !(N.MAT && N.MAT[id]));
+    if (!need.length) return Promise.resolve(0);
+    const kinds = {}; need.forEach((id) => { const m = /^iso:(fas|stg|lau)-/.exec(id); if (m) kinds[{ fas: 'facade', stg: 'roof', lau: 'outdoor' }[m[1]]] = 1; });
+    return ready(Object.keys(kinds)).then(() => {
+      let n = 0;
+      const byId = {}; all().forEach((x) => { byId[x.row.id.toLowerCase()] = x.row; });
+      need.forEach((id) => {
+        const parts = id.split(':'), row = byId[('iso-' + parts[1])];
+        if (!row) return;
+        const ci = parts[2] ? (row.colors || []).findIndex((c) => slug(c.name) === parts[2]) : null;
+        if (ensure(row.id, ci != null && ci >= 0 ? ci : null) === id) n++;
+      });
+      return n;
+    });
+  }
+  I.products = { rows, get, all, price, ensure, resolve, kindOf, BASE, ready, restore };
 })();

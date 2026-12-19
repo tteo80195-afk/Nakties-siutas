@@ -18,6 +18,13 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
   await pg.goto(`http://localhost:${srv.address().port}/`, { timeout: 90000 });
   await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.RoofGeo && N.Core && N.Core.facade, null, { timeout: 90000 });
   for (const f of ['js/isore-data.js', 'js/isore-stogai.js', 'js/isore-gaminiai.js']) await pg.addScriptTag({ url: '/' + f });
+  console.log('0. Tingus duomenų krovimas');
+  const L0 = await pg.evaluate(async () => {
+    const before = N.Isore.loaded(), pre = Object.keys(N.ISORE_DATA);
+    const t0 = performance.now(); await N.Isore.load(); return { before, pre, ms: Math.round(performance.now() - t0), after: N.Isore.loaded(), keys: Object.keys(N.ISORE_DATA).sort() };
+  });
+  chk(!L0.before && L0.pre.join() === 'stogaiFormos', 'prieš krovimą tik formos (' + L0.pre + ')');
+  chk(L0.after && L0.keys.length === 6, 'po load() visi 6 raktai (' + L0.ms + ' ms)');
 
   console.log('1. Registravimas ir kaina');
   const A = await pg.evaluate(() => {
@@ -117,6 +124,17 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
   });
   ['zone', 'cover', 'form'].forEach((k) => chk(F[k][0] != null && Math.abs(F[k][0] - F[k][1]) < 0.02, `delta.${k}: rodomas ${F[k][0]} € = tikras ${F[k][1] != null ? F[k][1].toFixed(2) : ''} €`));
   chk(F.bad.ok === false, 'delta nežinomai medžiagai atmestas');
+  console.log('6. Projekto atkūrimas (restore)');
+  const R = await pg.evaluate(async () => {
+    const P = N.Isore.products, p = N.normalize(N.TEMPLATES.find((x) => x.id === 'seimos-100').build());
+    const clink = P.rows('facade').find((r) => r.kind === 'clinker' && P.price(r.id)), conc = P.rows('roof').find((r) => r.kind === 'concrete' && P.price(r.id));
+    N.Isore.facade.setZone(p, 'main', clink.id); N.Isore.roofs.setCover(p, conc.id, { force: true });
+    const ids = [p.exterior.facade, p.roof.cover], saved = JSON.parse(JSON.stringify(p));
+    ids.forEach((i) => delete N.MAT[i]);                      // „nauja sesija“: N.MAT be iso įrašų
+    const n = await N.Isore.products.restore(saved);
+    return { ids, n, back: ids.map((i) => !!N.MAT[i]), again: await N.Isore.products.restore(saved) };
+  });
+  chk(R.n === 2 && R.back.every(Boolean) && R.again === 0, 'restore atkuria ' + R.n + ' iso medžiagas, pakartotinis kvietimas – 0');
   chk(errs.length === 0, 'puslapio klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   console.log(bad ? `\nISORE-GAMINIAI: ${bad} KLAIDŲ (${ok} ✓)` : `\nISORE-GAMINIAI: OK (${ok} ✓)`);
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);
