@@ -1176,10 +1176,40 @@
     return R;
   }
 
+  /* ---------- Kaminai (X / Išorė): stogo paviršiaus aukštis taške ir kamino viršaus aukštis ----------
+     Taisyklė (prielaida – tikslinama pagal projektuotojo dūmtraukio sprendimą): kaminas ≤ 1,5 m nuo kraigo – bent 0,5 m virš kraigo;
+     1,5–3 m – ne žemiau kraigo; toliau – ne žemiau linijos 10° žemyn nuo kraigo; plokščiame stoge ir bet kuriuo atveju – bent 0,5 m virš stogo paviršiaus. */
+  function surfaceAt(m, x, y) {
+    let best = null;
+    m.roofs.forEach((r) => {
+      if (r.pitched) (r.faces || []).forEach((f) => { if (f.pl && G.inPoly([x, y], f.pts.map((q) => [q[0], q[1]]))) { const z = f.pl.a * x + f.pl.b * y + f.pl.c; if (best == null || z > best) best = z; } });
+      else if (r.flat) (r.slabs || []).forEach((s) => { if (G.inPoly([x, y], s.pts.map((q) => [q[0], q[1]])) && (best == null || s.z > best)) best = s.z; });
+    });
+    return best;
+  }
+  function chimneyTop(p, x, y) {
+    const m = model(p), z0 = surfaceAt(m, x, y);
+    if (z0 == null) return null;
+    let rd = null, rz = null;
+    m.roofs.forEach((r) => ((r.lines && r.lines.ridge) || []).forEach((L) => {
+      const d = G.proj(L.a, L.b, [x, y]).d;
+      if (rd == null || d < rd) { rd = d; rz = Math.max(L.a[2], L.b[2]); }
+    }));
+    let top = z0 + 50, rule = 'bent 0,5 m virš stogo paviršiaus';
+    if (rd != null) {
+      let need, why;
+      if (rd <= 150) { need = rz + 50; why = '≤ 1,5 m nuo kraigo – bent 0,5 m virš kraigo'; }
+      else if (rd <= 300) { need = rz; why = '1,5–3 m nuo kraigo – ne žemiau kraigo'; }
+      else { need = rz - (rd - 300) * Math.tan((10 * Math.PI) / 180); why = '> 3 m nuo kraigo – ne žemiau 10° linijos nuo kraigo'; }
+      if (need > top) { top = need; rule = why; }
+    }
+    return { z0: Math.round(z0), top: Math.round(top), height: Math.round(top - z0), ridgeDist: rd == null ? null : Math.round(rd), rule };
+  }
+
   N.RoofGeo = {
     MODEL_TYPES, PART_TYPES, FINISHES, EDGE_MODES, DIRS: SIDE_DIR, FALL_PCT, PARAPET_DEF,
     PITCH_RANGE, COVER_MIN, pitchRange, coverMin, effPitch, fitPitch, pitchWarn, pitchWarns,
-    model, parts, autoGarage, exposed, exposedRecs, covers, unionOutline, offsetLoop, approxPlan, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, legacyFaces, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
+    surfaceAt, chimneyTop, model, parts, autoGarage, exposed, exposedRecs, covers, unionOutline, offsetLoop, approxPlan, freePolys, mainPolys, inPart, partRoomIds, mainHandled, edges, findEdge, edgeCfg, setEdge, roofObj, quantities, parapetH, partLabel, envLine, structure, legacyFaces, rafterSec, RAFTER_TABLE, RAFTER_STEPS, rafterStep,
     /** Brėžiniams (drawings.js roofFaces): įrašo stogų paviršius per pateiktas funkcijas. Grąžina true, jei pagrindinis stogas nubraižytas. */
     drawInto(p, h) {
       const m = model(p);

@@ -2603,6 +2603,7 @@ vec3 NamasAgX( vec3 color ) {
         catch (e) { console.error('3D: stogo langas', e); }
       }
       try { buildGutters(ctx); } catch (e) { console.error('3D: latakai', e); }
+      try { buildChimneys(ctx); } catch (e) { console.error('3D: kaminai', e); }
       for (const ce of ctx.ceils || []) if (ce.dirty) { ce.mesh.geometry.dispose(); ce.mesh.geometry = ce.geo ? ce.geo(ce.holes) : flatGeo(ce.room.pts, ce.y, ce.holes); ce.dirty = false; }
       if (N.setRoofPlanes) N.setRoofPlanes(p, { planes: R.planes, fits: R.fits, skipped: R.skipped });
     }
@@ -2845,6 +2846,42 @@ vec3 NamasAgX( vec3 color ) {
     }
   }
   const recMeta = (rec, top) => ({ stage: rec.level < 0 ? 'found' : 'roof', level: rec.level, part: rec.level < top ? 'exproof' : 'roof', baseY: M(rec.yb) });
+  /* ---------- Kaminai: p.roof.chimneys = [{id, x, y, w, d, kind: 'brick'|'steel'|'vent', mat?, top?}] (cm; viršaus aukštis – N.RoofGeo.chimneyTop) ---------- */
+  function buildChimneys(ctx) {
+    const p = ctx.p, list = (p.roof && p.roof.chimneys) || [];
+    if (!list.length || !N.RoofGeo || !N.RoofGeo.chimneyTop) return;
+    const b = ctx.batch, mR = N.RoofGeo.model(p), main = mR.roofs.find((r) => r.id === 'main') || mR.roofs[0];
+    if (!main) return;
+    const metal = plain('#7a7e84', { metalness: 0.55, roughness: 0.4 }), cap = plain('#9c9c97', { roughness: 0.85 }), pot = plain('#8c4b35', { roughness: 0.8 });
+    const dark = plain('#2a2c2f', { roughness: 0.9 });
+    for (const c of list) {
+      const w = c.w || 51, d = c.d || w, kind = c.kind || 'brick';
+      const t = N.RoofGeo.chimneyTop(p, c.x, c.y);
+      if (!t) continue;
+      const zTop = c.top != null ? c.top : t.top;
+      const cs = [[c.x - w / 2, c.y - d / 2], [c.x + w / 2, c.y - d / 2], [c.x + w / 2, c.y + d / 2], [c.x - w / 2, c.y + d / 2]];
+      const zs = cs.map((q) => N.RoofGeo.surfaceAt(mR, q[0], q[1])).filter((v) => v != null).concat([t.z0]);
+      const zLo = Math.min.apply(null, zs) - 25, zHi = Math.max.apply(null, zs);
+      const meta = { stage: 'roof', level: main.level, part: main.level < N.topLevel(p) ? 'exproof' : 'roof', baseY: M(main.yb) };
+      const A = [c.x - w / 2, c.y - d / 2], u = [1, 0], n = [0, 1];
+      if (kind === 'steel') {
+        const r = M(w / 2), C = (z) => new T.Vector3(M(c.x), M(z), M(c.y));
+        pipeTube(b, meta, metal, C(zLo), C(zTop), r);
+        pipeTube(b, meta, metal, C(zTop), C(zTop + 8), r * 1.25);            // lietaus gaubtas
+        pipeTube(b, meta, metal, C(zHi - 2), C(zHi + 14), r * 1.35);         // apskardos apvadas prie stogo
+        continue;
+      }
+      const sm = kind === 'vent' ? plain('#d8d8d4', { roughness: 0.8 }) : matOf(c.mat || 'fac-plaster-white');
+      const shaft = { pn: sm, nn: sm, end0: sm, end1: sm };
+      b.obox(meta, A, u, n, 0, w, 0, d, M(zLo), M(zTop), shaft);
+      b.obox(meta, A, u, n, -3, w + 3, -3, d + 3, M(zHi - 2), M(zHi + 9), { pn: metal, nn: metal, end0: metal, end1: metal, top: metal }); // apskarda prie stogo
+      if (kind === 'vent') { b.obox(meta, A, u, n, -4, w + 4, -4, d + 4, M(zTop - 2), M(zTop + 4), { pn: cap, nn: cap, end0: cap, end1: cap, top: cap }); continue; }
+      b.obox(meta, A, u, n, -5, w + 5, -5, d + 5, M(zTop - 3), M(zTop + 5), { pn: cap, nn: cap, end0: cap, end1: cap, top: cap, bot: cap }); // viršutinė plokštė
+      const C = (z) => new T.Vector3(M(c.x), M(z), M(c.y));
+      pipeTube(b, meta, pot, C(zTop + 5), C(zTop + 32), M(Math.min(w, d) * 0.22));
+      pipeTube(b, meta, dark, C(zTop + 32), C(zTop + 33), M(Math.min(w, d) * 0.17));
+    }
+  }
   function buildRoofParts(ctx) {
     if (!N.RoofGeo) return;
     for (const r of N.RoofGeo.model(ctx.p).roofs) {

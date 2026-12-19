@@ -149,5 +149,61 @@
   }
   const MODEL_EDGE = (ty) => ty === 'gable' || ty === 'hip' || ty === 'shed' || ty === 'barn';
 
+  /* ---------- Kaminai (p.roof.chimneys) ---------- */
+  const CHIM = {
+    brick: { name: 'Mūrinis / moduliniai blokai, tinkuotas', w: 51, d: 51, note: 'prielaida: 51×51 cm (kamino blokai Schiedel Isokern/Rondo + apdaila); vidinis skerspjūvis pagal katilą' },
+    steel: { name: 'Izoliuotas plieninis dūmtraukis (Ø150 vidinis, dvisienis)', w: 25, d: 25, note: 'Jeremias DW13 Ø150: išorinis ≈ 20–25 cm (duomenys: stogo-priedai.json, chimney)' },
+    vent: { name: 'Ventiliacinis kaminėlis', w: 30, d: 30, note: 'prielaida' },
+  };
+  const chimneys = {
+    kinds: () => Object.keys(CHIM).map((k) => Object.assign({ kind: k }, CHIM[k])),
+    list: (p) => ((p.roof && p.roof.chimneys) || []).map((c) => Object.assign({}, c, { info: RG().chimneyTop(p, c.x, c.y) })),
+    /** Aukštis ir taisyklė taške (cm) – prieš dedant. */
+    info: (p, x, y) => RG().chimneyTop(p, x, y),
+    add(p, spec) {
+      spec = spec || {};
+      const kind = CHIM[spec.kind] ? spec.kind : 'brick', K = CHIM[kind];
+      const t = RG().chimneyTop(p, spec.x, spec.y);
+      if (!t) return { ok: false, why: 'taškas už stogo kontūro' };
+      p.roof = p.roof || {};
+      p.roof.chimneys = p.roof.chimneys || [];
+      const id = spec.id || 'ch' + (1 + p.roof.chimneys.reduce((m, c) => Math.max(m, +String(c.id).replace(/\D/g, '') || 0), 0));
+      const c = { id, x: Math.round(spec.x), y: Math.round(spec.y), w: spec.w || K.w, d: spec.d || spec.w || K.d, kind };
+      if (spec.mat) c.mat = spec.mat;
+      p.roof.chimneys.push(c);
+      if (p._rev != null) p._rev++;
+      if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
+      return { ok: true, id, chimney: c, info: t };
+    },
+    remove(p, id) {
+      const L = (p.roof && p.roof.chimneys) || [], i = L.findIndex((c) => c.id === id);
+      if (i < 0) return { ok: false, why: 'nėra kamino ' + id };
+      L.splice(i, 1);
+      if (!L.length) delete p.roof.chimneys;
+      if (p._rev != null) p._rev++;
+      if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
+      return { ok: true };
+    },
+  };
+  I.chimneys = chimneys;
+
+  /* ---------- Stoglangių dydžiai (Velux / Fakro standartiniai kodai, cm) → N.ROOF_WIN presetai ---------- */
+  const SKY = [['CK02', 55, 78], ['CK04', 55, 98], ['MK04', 78, 98], ['MK06', 78, 118], ['MK08', 78, 140], ['PK06', 94, 118], ['PK08', 94, 140], ['SK06', 114, 118], ['SK08', 114, 140], ['UK04', 134, 98]];
+  const EXIST = { 'sky-78x118': 1, 'sky-78x140': 1, 'sky-114x118': 1 };
+  function registerSkylights() {
+    if (!N.ROOF_WIN) return 0;
+    let n = 0;
+    SKY.forEach(([code, w, h]) => {
+      const id = 'sky-' + w + 'x' + h;
+      if (EXIST[id] || N.ROOF_WIN[id]) return;
+      // kaina: bazinis STD-10 (78×118) × ploto santykis (prielaida – tikslinama; Velux/Fakro kainos pagal dydį žr. data/isore/stogo-priedai.json)
+      N.ROOF_WIN[id] = { kind: 'skylight', name: 'Stoglangis ' + w + '×' + h + ' (Velux ' + code + ')', short: w + '×' + h, w, h, price: 'STD-10', mult: Math.round(((w * h) / (78 * 118)) * 100) / 100, iso: true };
+      n++;
+    });
+    return n;
+  }
+  I.skylights = { sizes: SKY.map(([code, w, h]) => ({ code, w, h, preset: 'sky-' + w + 'x' + h })), register: registerSkylights };
+  registerSkylights();
+
   I.roofs = Object.assign(I.roofs || {}, { forms, form, planShape, suitable, currentForm, applyForm, placeDormers, removeIsoDormers });
 })();
