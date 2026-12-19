@@ -232,7 +232,7 @@
     AW.requested++;
     const key = thumbKey(it, size), hit = K.cache.get(key);
     let r = {}; const p = new Promise((res, rej) => { r.res = res; r.rej = rej; });
-    p.cancel = () => {}; p.catch(() => {});
+    p.cancel = () => {}; p.catch(() => { /* atšaukta miniatiūra – atmetimas tyčinis, nereikia „unhandled rejection“ */ });
     if (hit) { AW.hits++; r.res(hit); return p; }
     let job = jobs.get(key);
     if (!job) {
