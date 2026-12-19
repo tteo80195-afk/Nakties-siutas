@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 7 388 281 € (**+6,70 %**; šablonų pokytis +1,97 % … +9,84 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,6 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 7 356 385 € (**+6,24 %**; šablonų pokytis +0,85 % … +9,58 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,4 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 277 298 | +7,69 % | 7,2 % |
-| barn-15 | 248 894 | 258 019 | +3,67 % | 7,4 % |
-| barn-90 | 195 642 | 205 000 | +4,78 % | 6,3 % |
-| cabin-40 | 122 224 | 130 108 | +6,45 % | 5,9 % |
-| drugelis-110 | 206 824 | 217 038 | +4,94 % | 6,2 % |
-| dviaukstis-180 | 292 600 | 316 372 | +8,12 % | 9,4 % |
-| dviaukstis-terasa | 249 009 | 263 730 | +5,91 % | 6,9 % |
-| dvibutis | 327 747 | 352 258 | +7,48 % | 9,6 % |
-| erdvus-120 | 218 822 | 232 516 | +6,26 % | 8,1 % |
-| jaukus-80 | 158 862 | 168 441 | +6,03 % | 6,7 % |
-| keturslaitis-140 | 241 578 | 265 250 | +9,80 % | 8,1 % |
-| klasika-mansarda | 248 898 | 256 998 | +3,25 % | 7,6 % |
-| kompaktiskas-110 | 187 515 | 195 377 | +4,19 % | 6,6 % |
-| kubas-160 | 279 994 | 292 303 | +4,40 % | 6,2 % |
-| l-150 | 245 908 | 268 781 | +9,30 % | 8,6 % |
-| mansarda-130 | 243 807 | 248 603 | +1,97 % | 8,1 % |
-| miesto-3 | 252 416 | 269 309 | +6,69 % | 6,5 % |
-| mini-barn-60 | 151 209 | 162 517 | +7,48 % | 5,6 % |
-| pusantro-160 | 276 411 | 285 363 | +3,24 % | 8,9 % |
-| seimos-100 | 180 689 | 193 071 | +6,85 % | 7,0 % |
-| skandinaviskas-120 | 225 792 | 247 207 | +9,48 % | 7,9 % |
-| sodyba-pirtis | 214 193 | 234 422 | +9,44 % | 7,3 % |
-| su-garazu-120 | 193 824 | 207 565 | +7,09 % | 7,6 % |
-| su-garazu-180 | 306 709 | 334 407 | +9,03 % | 10,0 % |
-| su-kabinetu-garazu | 328 477 | 355 085 | +8,10 % | 9,9 % |
-| su-rusiu | 305 044 | 325 250 | +6,62 % | 8,2 % |
-| vienslaitis-100 | 185 833 | 199 311 | +7,25 % | 6,9 % |
-| vila-220 | 388 237 | 418 262 | +7,73 % | 8,7 % |
-| zalias-130 | 189 753 | 208 419 | +9,84 % | 6,3 % |
+| atriumas-170 | 257 501 | 276 602 | +7,42 % | 7,3 % |
+| barn-15 | 248 894 | 255 999 | +2,85 % | 6,8 % |
+| barn-90 | 195 642 | 204 598 | +4,58 % | 6,4 % |
+| cabin-40 | 122 224 | 129 918 | +6,30 % | 6,0 % |
+| drugelis-110 | 206 824 | 216 103 | +4,49 % | 6,1 % |
+| dviaukstis-180 | 292 600 | 313 088 | +7,00 % | 8,8 % |
+| dviaukstis-terasa | 249 009 | 261 771 | +5,12 % | 6,5 % |
+| dvibutis | 327 747 | 349 971 | +6,78 % | 9,3 % |
+| erdvus-120 | 218 822 | 231 373 | +5,74 % | 8,0 % |
+| jaukus-80 | 158 862 | 168 088 | +5,81 % | 6,8 % |
+| keturslaitis-140 | 241 578 | 263 936 | +9,26 % | 7,9 % |
+| klasika-mansarda | 248 898 | 254 993 | +2,45 % | 7,0 % |
+| kompaktiskas-110 | 187 515 | 194 768 | +3,87 % | 6,6 % |
+| kubas-160 | 279 994 | 291 426 | +4,08 % | 6,2 % |
+| l-150 | 245 908 | 267 035 | +8,59 % | 8,4 % |
+| mansarda-130 | 243 807 | 245 883 | +0,85 % | 7,2 % |
+| miesto-3 | 252 416 | 266 717 | +5,67 % | 5,9 % |
+| mini-barn-60 | 151 209 | 162 408 | +7,41 % | 5,8 % |
+| pusantro-160 | 276 411 | 283 296 | +2,49 % | 8,3 % |
+| seimos-100 | 180 689 | 192 732 | +6,67 % | 7,1 % |
+| skandinaviskas-120 | 225 792 | 245 731 | +8,83 % | 7,6 % |
+| sodyba-pirtis | 214 193 | 233 856 | +9,18 % | 7,4 % |
+| su-garazu-120 | 193 824 | 207 892 | +7,26 % | 8,0 % |
+| su-garazu-180 | 306 709 | 336 092 | +9,58 % | 10,7 % |
+| su-kabinetu-garazu | 328 477 | 352 796 | +7,40 % | 9,6 % |
+| su-rusiu | 305 044 | 325 142 | +6,59 % | 8,4 % |
+| vienslaitis-100 | 185 833 | 198 920 | +7,04 % | 6,9 % |
+| vila-220 | 388 237 | 418 353 | +7,76 % | 9,0 % |
+| zalias-130 | 189 753 | 206 897 | +9,03 % | 5,9 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -553,3 +553,4 @@ Kainų pokalbis patikrino 5 prielaidas su LT rinkos šaltiniais. Parametrai: `sc
 | 2026-12-19 | Difuzinė plėvelė STK-04 2,4→1,3 €/m² (K) | su-kabinetu-garazu | extras, roof | 353 082 € | 352 796 € (-0.08 %) | kaina24.lt / Ermitažas 2026: 0,6–2,25 €/m², standartinė 90–130 g/m² ~0,8 (kainos-saltiniai.md) |
 | 2026-12-19 | Difuzinė plėvelė STK-04 2,4→1,3 €/m² (K) | mini-barn-60 | extras, roof | 162 582 € | 162 408 € (-0.11 %) | kaina24.lt / Ermitažas 2026: 0,6–2,25 €/m², standartinė 90–130 g/m² ~0,8 (kainos-saltiniai.md) |
 | 2026-12-19 | Difuzinė plėvelė STK-04 2,4→1,3 €/m² (K) | pusantro-160 | extras, roof | 283 589 € | 283 296 € (-0.10 %) | kaina24.lt / Ermitažas 2026: 0,6–2,25 €/m², standartinė 90–130 g/m² ~0,8 (kainos-saltiniai.md) |
+| 2026-12-19 | P: 3 suliejimo ratas – ISORE stogo modelis (roofgeo.js) + K kainos kartu | su-garazu-180 | STD-01, SIL-04, STO-02, STK-03, STK-04 | 334 191 € | 336 092 € (+0.57 %) | K etalonas sudarytas be X stogo pataisos; tas pats +0,57 % kaip X įraše, dabar su K kainomis |

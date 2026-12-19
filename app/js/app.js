@@ -895,7 +895,7 @@
       let h = `<div><h2>Dokumentai</h2><p class="mu">Visi projekto dokumentai vienoje vietoje. Brėžiniai, sąmata ir normų ataskaita sudaromi iš to paties modelio.</p>`;
       if (nu || nk) h += `<p class="doc-st">${nk ? B('noprice', nk + ' ' + N.plural(nk, 'normos neatitiktis', 'normų neatitiktys', 'normų neatitikčių')) + ' ' : ''}${nu ? B('unchecked', nu + ' ' + N.plural(nu, 'taisyklė nepatikrinta', 'taisyklės nepatikrintos', 'taisyklių nepatikrinta')) : ''}</p>`;
       h += '</div>';
-      h += `<div class="doc-top" data-doctop="1"><button class="btn pri" data-act="docsave">Išsaugoti</button><button class="btn" data-act="docvers">Palyginti variantus</button><button class="btn" data-act="xlsx" title="Excel: sąmata, kiekiai (pirkinių sąrašas), etapai">Sąmata ir pirkinių sąrašas</button></div>`; // E1 (kritikas 1, 20)
+      h += `<div class="doc-top" data-doctop="1"><button class="btn pri" data-act="docsave">Išsaugoti</button><button class="btn" data-act="docvers">Palyginti variantus</button><button class="btn" data-act="xlsx" title="Excel: sąmata, kiekiai (pirkinių sąrašas), etapai">Sąmata ir pirkinių sąrašas</button><button class="btn" data-act="shopping" title="Pirkinių sąrašas su nuorodomis į parduotuves">Pirkinių sąrašas</button></div>`; // E1 (kritikas 1, 20)
       h += `<div><h2>Brėžiniai ir PDF</h2><div class="docs">${btn('pdf', 'Planai, fasadai, pjūviai, sąmata, normos')}${btn('drawings', 'Fasadai, pjūviai, DXF')}${btn('pp', 'STR 1.04.04 8 priedas – juodraštis architektui')}${btn('ppzip', 'PDF, DXF, IFC, Excel ir README')}${btn('trades')}${btn('changes')}</div></div>`;
       h += `<div><h2>Sąmata ir kiekiai</h2><div class="docs"><button class="btn w doc-b" data-act="xlsx"><b>Sąmata Excel</b></button><button class="btn w doc-b" data-act="bom"><b>Medžiagų kiekiai</b></button><button class="btn w doc-b" data-act="nrep-print"><b>Normų ataskaita</b><small>Visų taisyklių būsena: atitinka, neatitinka, nepatikrinta</small></button></div></div>`;
       h += `<div><h2>3D<span class="builder-only"> ir BIM</span></h2><div class="docs">${btn('viewer3d')}${btn('glb')}${btn('obj')}${btn('ifc')}${btn('json')}</div></div>`;
@@ -2083,6 +2083,7 @@
       }
       if (a === 'bom') return this.bomDialog();
       if (a === 'docsave') { this.save(); return this.toast('Projektas išsaugotas. Variantus palyginsite „Palyginti variantus“.'); } // E1: Dokumentai – Išsaugoti
+      if (a === 'shopping') return N.Shopping && N.Shopping.open ? N.Shopping.open(this) : this.toast('Pirkinių sąrašas dar kraunamas'); // K: pirkiniai.js
       if (a === 'docvers') return this.versionsDialog(); // E1: Dokumentai – Palyginti variantus (versijų istorija ir palyginimas)
       if (a === 'csv') return this.csv();
       if (a === 'xlsx') return N.XLSX ? N.XLSX.export(this) : this.csv();
