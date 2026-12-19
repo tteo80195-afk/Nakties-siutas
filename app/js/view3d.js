@@ -9968,8 +9968,36 @@ vec3 NamasAgX( vec3 color ) {
     if (!a || !a.plan || !a.plan.length) { this._bOff(); return; }
     const first = !this.bAnim;
     this.bAnim = { plan: a.plan, day: a.day || 0, speed: a.speed || 0, total: a.total || Math.max(...a.plan.map((s) => s.t1)), t0: performance.now() };
-    if (first) { this.renderer.localClippingEnabled = true; this._bGB = null; this._bH = null; }
+    if (first) { this.renderer.localClippingEnabled = true; this._bGB = null; this._bH = null; this._bFit(); }
     this._bStep(true);
+  };
+  /** Sklypo paruošimo žymėjimas (išžemintas plotas, kuoliukai) lieka, kol pamatai kyla – rūsio / požeminiai pamatai kitaip būtų nematomi. */
+  const stageVis0 = P._stageVis;
+  P._stageVis = function (ud) {
+    if (this.bAnim && ud && ud.stage === 'prep' && this._bF) {
+      const F = this._bF;
+      if (F.rises.some((r) => r.g === 'found' && r.f < 0.999)) return 1;
+    }
+    return stageVis0.call(this, ud);
+  };
+  /** Pirmą kartą paleidus statybas – namas ir sklypas 3/4 kampu iš viršaus; platesniame lange namas pastumiamas į kairę (dešinėje atsidaro „Statybos“ skydelis). */
+  P._bFit = function () {
+    try {
+      if (this.mode === 'walk' || !this.fitView) return;
+      this.fitView();
+      const o = this.orbit, cv = this.renderer.domElement, cr = cv.getBoundingClientRect();
+      const pn = document.getElementById('panel'), pr = pn && pn.getBoundingClientRect();
+      const ov = pr && pr.width > 0 && pr.left > cr.left + 80 ? Math.max(0, cr.right - pr.left) : 0; // skydelis uždengia dešinę drobės dalį
+      if (ov > 40 && cr.width > 300) {
+        const vis = Math.max(120, cr.width - ov);
+        o.radius *= Math.min(1.25, Math.sqrt(cr.width / vis)); // šiek tiek atitolinama, kad namas tilptų į matomą dalį
+        const wh = 2 * o.radius * Math.tan((this.cam.fov * Math.PI) / 360) * this.cam.aspect; // matomas pasaulio plotis ties taikiniu
+        const sh = (ov / 2 / cr.width) * wh;
+        o.target.x += Math.cos(o.theta) * sh; o.target.z -= Math.sin(o.theta) * sh; // taikinys į dešinę = namas ekrane kairėn
+      }
+      this._applyOrbit();
+      this.dirty = true;
+    } catch (e) { /* kadravimas neprivalomas */ }
   };
   P._bOff = function () {
     if (!this.bAnim && !this._bGroup) return;
