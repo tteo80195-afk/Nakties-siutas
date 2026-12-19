@@ -116,6 +116,17 @@
   };
 
   /** Mėnesių lentelė: mėnuo, išlaidos, kaupiamoji suma (išskleidžiama). */
+  /** E11: dabartinė fazė (etapas · fazė) – iš N.Schedule.animPlan; planas talpinamas pagal sim.stages. */
+  function animOf(app, sim) {
+    if (app._animFor !== sim.stages) { app._animFor = sim.stages; app._animPlan = S.animPlan(sim); }
+    return app._animPlan;
+  }
+  function phaseNow(app, sim) {
+    if (sim.status === 'done') return '';
+    const pl = animOf(app, sim).filter((s) => sim.day >= s.t0 && sim.day < s.t1);
+    if (!pl.length) return '';
+    return pl.map((s) => { const ph = (s.phases || []).find((f) => sim.day >= f.t0 && sim.day < f.t1); return t(s.name) + (ph ? ' – ' + t(ph.label) : ''); }).join(' · ');
+  }
   function monthTable(cf) {
     if (!cf.months || !cf.months.length) return '';
     return `<details class="simd cashd"><summary>${t('Išlaidos pagal mėnesius – lentelė')}</summary><div class="lines">${cf.months.map((m) => `<div><span>${m.year} ${esc(m.label)}</span><b>${Eu(m.cost)}</b><small>${t('iš viso')} ${Eu(m.cum)}</small></div>`).join('')}</div></details>`;
@@ -320,6 +331,7 @@
     } else {
       h += `<div class="note">${N.tp(Math.ceil(sim.day), ['Statybos baigtos per {d} darbo dieną. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienas. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienų. Pasivaikščiokite po savo namą!'], { d: Math.ceil(sim.day) })}</div><div class="row"><button class="btn acc" data-act="walk">${t('Vaikščioti po namą')}</button></div>`;
     }
+    h += `<p class="simphase">${esc(phaseNow(app, sim))}</p>`;
     if (sim.mc) h += `<p class="mu simmcs">${t('Prognozė pradedant: P50 {a}, P90 {b}', { a: fmtM(sim.mc.p50.date), b: fmtM(sim.mc.p90.date) })}</p>`;
     if (sim.status !== 'done') h += `<div class="simwaitw">${waitHTML(sim)}</div>`;
     h += `<div class="tl">${sim.stages.map((s) => {
@@ -327,6 +339,7 @@
       return `<div class="st ${z.cls}" data-k="${esc(s.key)}" style="--p:${z.pr}"><span class="d"></span><span>${esc(t(s.name))}${s.winter ? ` <i class="wn" title="${esc(t('Žiema – lėčiau'))}">❄</i>` : ''}</span><em>${N.fmtN(s.days, 0)} ${t('d.')} · ${T(s.cost)}</em>${z.cls === 'cur' ? `<span class="pg"><b style="width:${z.pr}%"></b></span>` : ''}</div>`;
     }).join('')}</div>`;
     if (sim.log && sim.log.length) h += `<h3>${t('Statybų žurnalas')}</h3><div class="slog">${sim.log.slice().reverse().map((l) => `<div><b>${((d) => S.MONTHS[d.getMonth()] + ' ' + d.getDate())(S.wdDate(sim.startDate, l.day))}</b> ${esc(t(l.text))}${l.addDays ? ` <em>+${l.addDays} ${l.unit === 'calendar' ? t('d.') : t('d. d.')}</em>` : ''}${l.addCost ? ` <em class="${l.addCost > 0 ? 'neg' : 'pos'}">${l.addCost > 0 ? '+' : '−'}${T(Math.abs(l.addCost))}</em>` : ''}</div>`).join('')}</div>`;
+    { const cf = S.cash(sim, sim.day); h += `<h3>${t('Išlaidos pagal mėnesius')}</h3><div class="cashw">${cf.svg}</div><p class="mu cashinfo">${t('išleista')} ${T(sim.spent)} ${t("iš")} ${T(cf.total)}</p>`; }
     h += `<h3>${t('Grafikas')}</h3><div class="ganttw">${S.gantt(sim, sim.day, N.Orders ? N.Orders.marks(app) : null)}</div>${ordLegend(app)}`;
     h += `<div class="row"><button class="btn danger sm" data-act="simreset">${sim.status === 'done' ? t('Statyti iš naujo') : t('Atšaukti statybas')}</button></div>`;
     return h;
@@ -433,6 +446,10 @@
     clock.textContent = Math.floor(sim.day) + ' ' + t('diena');
     const d = root.querySelector('.simdate');
     if (d) d.textContent = S.wdDate(sim.startDate, sim.day).toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long', day: 'numeric' }) + ' · ' + t('išleista') + ' ' + T(sim.spent);
+    const ph = root.querySelector('.simphase');
+    if (ph) { const tx = phaseNow(this, sim); if (ph.textContent !== tx) ph.textContent = tx; }
+    const cw = root.querySelector('.cashw');
+    if (cw && Math.floor(sim.day) !== this._cDay) { this._cDay = Math.floor(sim.day); const cf = S.cash(sim, sim.day); cw.innerHTML = cf.svg; const ci = root.querySelector('.cashinfo'); if (ci) ci.textContent = t("išleista") + " " + T(sim.spent) + " " + t("iš") + " " + T(cf.total); }
     const gw = root.querySelector('.ganttw');
     if (gw && Math.floor(sim.day) !== this._gDay) { this._gDay = Math.floor(sim.day); gw.innerHTML = S.gantt(sim, sim.day, this._ordMarks || (this._ordMarks = N.Orders ? N.Orders.marks(this) : null)); }
     root.querySelectorAll('.tl .st.cur').forEach((el) => {
@@ -449,8 +466,15 @@
   A.applyStage = function () {
     const sim = this.p && this.p.sim;
     // K: kol statybos nepradėtos, „Statybų“ žingsnyje rodomas pastatytas namas (peržiūra), o ne tuščias sklypas (kritiko radinys)
+    if (this.v3 && this.v3.setBuildAnim && !(this.step === 'build' && isM2(sim) && sim.status !== 'idle' && sim.status !== 'done')) this.v3.setBuildAnim(null); // animacija tik vykstant statyboms
     if (this.v3 && this.step === 'build' && (!sim || sim.status === 'idle')) { this.v3.setStage(null); return; }
     if (!isM2(sim) || !this.v3 || this.step !== 'build' || sim.status === 'idle' || sim.status === 'done') return orig.applyStage.call(this);
+    // E11: etapų animacija (parts3d/g-statyba.js): technika, dirbantieji, sienos kyla eilėmis, stogas – karkasas ir danga; planas iš N.Schedule.animPlan
+    if (this.v3.setBuildAnim) {
+      if (this._animFor !== sim.stages) { this._animFor = sim.stages; this._animPlan = S.animPlan(sim); }
+      this.v3.setBuildAnim({ plan: this._animPlan, day: sim.day, speed: sim.status === 'running' ? sim.speed : 0, total: sim.total });
+      return;
+    }
     const done = new Set();
     let cur = null;
     const keysOf = (s) => [].concat(...(s.view || []).map((k) => N.stageKeys(this.p, k)));
@@ -530,7 +554,7 @@
 .glg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin:0 3px 0 0;vertical-align:0}
 .glg .lg-b{background:light-dark(#c9d1ff,#2b3570)}.glg .lg-i{border-top:2px dotted #9aa0aa;height:0}.glg .lg-q{background:light-dark(#e3d3a8,#5a4a23);height:5px}.glg .lg-w{border:1.5px dashed #5aa9e6}
 details.simd{margin-top:10px;font-size:13px}
-.kpi div{min-width:0}.kpi-dur b{font-size:17px}.kpi b{overflow:hidden;text-overflow:ellipsis}
+.simphase{margin:2px 0 6px;font-size:13px;color:#2f5d8a;min-height:1.2em}.cashw svg{display:block}.kpi div{min-width:0}.kpi-dur b{font-size:17px}.kpi b{overflow:hidden;text-overflow:ellipsis}
 .simbig{margin:8px 0 2px}.simbig .big{min-height:52px;font-size:19px;letter-spacing:.01em}
 .cashd .lines div{display:grid;grid-template-columns:1fr auto auto;gap:10px}
 .gantt .cc,.cash .cc{stroke:#e8590c}

@@ -123,7 +123,8 @@
   }
 
   /** Išlaidos pagal mėnesius (SVG): stulpeliai – mėnesio išlaidos, linija – kaupiamoji suma. */
-  function cash(sim) {
+  /** Išlaidos pagal mėnesius; cur – dabartinė darbo diena (statybų eigoje): vertikali žymė šiandienos mėnesyje ir „šiandien“ taškas kaupiamojoje linijoje. */
+  function cash(sim, cur) {
     const M = monthly(sim), all = M.months;
     if (!all.length) return { svg: '', max: 0, maxLabel: '', months: [], total: 0 };
     const max = M.max;
@@ -140,6 +141,13 @@
       pts.push([xx + bw / 2, H - 16 - (M.total ? (m.cum / M.total) * (H - 46) : 0)]);
     });
     if (pts.length > 1) o += `<polyline points="${pts.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" class="cc" fill="none" stroke="#e8590c" stroke-width="1.4"/>`;
+    if (cur != null && sim.startDate) {
+      const d = wdDate(sim.startDate, cur), i = all.findIndex((m) => m.year === d.getFullYear() && m.month === d.getMonth());
+      if (i >= 0) {
+        const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), xx = 2 + i * (bw + 3) + bw * ((d.getDate() - 1) / dim);
+        o += `<line x1="${xx.toFixed(1)}" y1="4" x2="${xx.toFixed(1)}" y2="${H - 16}" class="cnow" stroke="#2f5d8a" stroke-width="1.2" stroke-dasharray="3 2"><title>${d.toLocaleDateString(N.LOCALE, { month: 'long', day: 'numeric' })}</title></line>`;
+      }
+    }
     const mk = all.find((x) => x.cost === max);
     return { svg: o + '</svg>', max, maxLabel: MONTHS[mk.month] + ' ' + mk.year, months: all, total: M.total };
   }
