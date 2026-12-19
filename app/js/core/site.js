@@ -155,7 +155,7 @@
     const F = (N.FENCES || {})[s.fence];
     if (F && F.price !== undefined && s.fence !== 'none' && N.sitePolygon) {
       const pts = N.sitePolygon(p);
-      out.push({ ref: 'fence', kind: 'fence', geom: { t: 'line', pts, closed: true }, cfg: { family: s.fence, h: s.fenceH || 150, gates: [{ at: along(pts, true, gatePoint(p)), w: 400, kind: F.style === 'hedge' ? 'gap' : 'gate' }] } });
+      out.push({ ref: 'fence', kind: 'fence', geom: { t: 'line', pts, closed: true }, cfg: { family: s.fence, h: s.fenceH || 150, product: s.fenceProduct, gateProduct: s.fenceGateProduct, gates: [{ at: along(pts, true, gatePoint(p)), w: 400, kind: F.style === 'hedge' ? 'gap' : 'gate' }] } });
     }
     (p.rooms || []).filter((r) => N.isOutdoor && N.isOutdoor(r) && r.pts && r.pts.length >= 3).forEach((r) => {
       const [kind, cfg] = zoneKind(r);
@@ -253,6 +253,23 @@
   const yearOf = (p) => { const t = p && p.site && p.site.time; return t && t.year != null && isFinite(+t.year) ? +t.year : null; };
   const seasonOf = (p) => (p && p.site && p.site.time && p.site.time.season) || 'summer';
   /** Augalo parametrai: { species, h0, H, W, Y }. o – aplinkos objektas (susietas su daiktu arba laisvas). Susieto daikto nubraižytas dydis – brandus. */
+  /* ---- Tvorų gaminiai (X / Išorė: data/isore/tvoros.json → N.ISORE_DATA.tvoros, kraunama N.Isore.load('fences')) ----
+     Gaminys keičia tik medžiagos dalį: kaina = gaminio medžiaga + bazinio kodo (APL-01, TVR-04, TVR-07) įrengimo darbas (prielaida – tikslinama). */
+  const fenceRows = (kinds) => { const r = (N.ISORE_DATA && N.ISORE_DATA.tvoros && N.ISORE_DATA.tvoros.rows) || []; return kinds ? r.filter((x) => kinds.includes(x.kind)) : r; };
+  const fenceRow = (id) => (id ? fenceRows().find((r) => r.id === id) || null : null);
+  /** Medžiaga €/m tvoros: €/m – kaip yra; €/m² × aukštis; €/vnt segmentas ÷ segmento plotis. Kitaip – null (gaminio į tvorą nepaverčiame). */
+  function fenceMatPerM(r, hm) {
+    const P = (r && r.price) || {};
+    if (P.material == null || !(P.material > 0)) return null;
+    if (P.unit === '€/m') return P.material;
+    if (P.unit === '€/m²') return P.material * hm;
+    if (P.unit === '€/vnt' && r.kind === 'fence-panel' && r.dims && r.dims.plotis_mm) return P.material / (r.dims.plotis_mm / 1000);
+    return null;
+  }
+  /** Vartų / vartelių gaminio kaina €/vnt (įranga – automatika – atmetama). */
+  const gateMat = (r) => { const P = (r && r.price) || {}; return P.material > 0 && /vnt|kompl/.test(P.unit || '') && !/automatik/i.test(r.name || '') ? P.material : null; };
+  const fenceProd = { rows: fenceRows, row: fenceRow, perM: fenceMatPerM, gate: gateMat };
+
   /* ---- GRK-27: lentelės lapas „Augalų augimas“ (plants-growth.js, window.SHEET_PLANTS) – rūšių dydžiai sodinant ir po 5, 10, 20 m. ----
      Tarp lentelės taškų – tiesinė interpoliacija (monotoniška, nes lentelės dydžiai nemažėja); po 20 m. – artėjimas prie suaugusio dydžio
      M − (M − v20)·e^(−k(t − 20)), k = (v20 − v10) / 10 / (M − v20) (tas pats nuolydis ties 20 m.). Dydžiai cm. */
@@ -673,17 +690,27 @@
           const basis = o.ref === 'fence' ? `sklypo perimetras ${nf(q.len)} m − ${nf(P.gatesLen / 100)} m vartams; stulpų ${q.posts} (žingsnis ${nf(q.step / 100)} m)` : `ilgis ${nf(q.len)} m − vartai ${nf(P.gatesLen / 100)} m; stulpų ${q.posts} (⌈ruožas ÷ ${nf(q.step / 100)} m⌉ + 1)`;
           const hm = (cfg.h || 150) / 100, m2 = F.perM2 ? ` × aukštis ${nf(hm)} m` : '';
           const qq = F.perM2 ? r2(q.fence * hm) : o.ref === 'fence' ? +q.fence.toFixed(1) : q.fence;
-          L(F.price, qq, F.perM2 ? 'm²' : 'm', F.name || KINDS.fence.name, basis + m2, { mult: F.mult || 1, el: o.ref === 'fence' ? [{ k: 'site' }] : el });
+          let mult = F.mult || 1, nm = F.name || KINDS.fence.name, bs = basis + m2;
+          const pr = cfg.product && !F.perM2 && F.style !== 'hedge' ? fenceRow(cfg.product) : null, pm = pr ? fenceMatPerM(pr, hm) : null, bp = PRICE(F.price);
+          if (pm != null && bp && (bp.m || 0) + (bp.d || 0) > 0) {
+            mult = (pm + (bp.d || 0)) / ((bp.m || 0) + (bp.d || 0)); nm = `${F.name || KINDS.fence.name}: ${pr.name}`; q.product = pr.id; q.productPerM = r2(pm);
+            bs += `; gaminys „${pr.name}“ ${nf(pm)} €/m (medžiaga${pr.price.verified ? '' : ', nepatikrinta'}; ${pr.price.unit}) + įrengimas ${nf(bp.d || 0)} €/m (bazinio kodo darbas – prielaida, tikslinama)`;
+          }
+          L(F.price, qq, F.perM2 ? 'm²' : 'm', nm, bs, { mult, el: o.ref === 'fence' ? [{ k: 'site' }] : el });
         }
         const gEl = { el: o.ref === 'fence' ? [{ k: 'site' }] : el };
         if (F.style !== 'hedge' && q.gates) {
           if (PRICE('TVR-04')) {
-            L('TVR-04', q.gates, 'vnt', 'Stumdomi kiemo vartai', q.gates + ' vnt.', gEl);
+            const gr = fenceRow(cfg.gateProduct), gm = gr ? gateMat(gr) : null, g4 = PRICE('TVR-04'), gt = (g4.m || 0) + (g4.d || 0);
+            if (gm != null && gt > 0) { q.gateProduct = gr.id; L('TVR-04', q.gates, 'vnt', 'Vartai: ' + gr.name, `${q.gates} vnt. × ${nf(gm)} € (gaminio kaina; įrengimas – pagal bazinį kodą, prielaida)`, Object.assign({ mult: gm / gt }, gEl)); }
+            else L('TVR-04', q.gates, 'vnt', 'Stumdomi kiemo vartai', q.gates + ' vnt.', gEl);
             L('TVR-05', q.gates, 'vnt', 'Vartų pamatas', q.gates + ' vnt.', gEl);
             if (cfg.auto !== false) L('TVR-06', q.gates, 'kompl.', 'Vartų automatika', q.gates + ' kompl.', gEl);
           } else L('APL-02', q.gates, 'vnt', (PRICE('APL-02') || {}).name, q.gates + ' vnt.', gEl);
         }
-        L('TVR-07', q.wickets, 'vnt', 'Varteliai', q.wickets + ' vnt.');
+        { const wr = fenceRow(cfg.wicketProduct), wm = wr ? gateMat(wr) : null, w7 = PRICE('TVR-07'), wt = w7 ? (w7.m || 0) + (w7.d || 0) : 0;
+          if (wm != null && wt > 0) { q.wicketProduct = wr.id; L('TVR-07', q.wickets, 'vnt', 'Varteliai: ' + wr.name, `${q.wickets} vnt. × ${nf(wm)} € (gaminio kaina; įrengimas – pagal bazinį kodą, prielaida)`, { mult: wm / wt }); }
+          else L('TVR-07', q.wickets, 'vnt', 'Varteliai', q.wickets + ' vnt.'); }
         break;
       }
       case 'hedge': {
@@ -811,5 +838,5 @@
     return S.objects.length < n;
   }
 
-  C.site = { stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();

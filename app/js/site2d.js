@@ -166,25 +166,10 @@
     const K = S.KINDS[rec.kind] || {};
     let h = `<div class="site-edit"><h2>Aplinkos objektas</h2><h3>${esc(K.name || rec.kind)}${q.species ? ' – ' + esc(q.species) : ''}</h3>`;
     const qs = [q.area != null ? `${N.fmtN(q.area, 1)} m²` : '', q.len != null ? `${N.fmtN(q.len, 1)} m` : '', q.posts ? `${q.posts} stulpų` : '', q.plants ? `${q.plants} augalų` : ''].filter(Boolean).join(', ');
-    h += `<p class="mu">${esc(qs || '1 vnt.')} · sąmatoje ${money(cost)}. Tempkite viršūnes arba visą objektą plane; Delete – ištrinti; atšaukti – Ctrl+Z.</p>`;
+    h += `<p class="mu">${esc(qs || '1 vnt.')} · sąmatoje ${money(cost)}. Dukart spustelėkite, tada tempkite viršūnes arba visą objektą; Delete – ištrinti; atšaukti – Ctrl+Z.</p>`;
     const types = TYPES[rec.geom.t] || [];
     if (types.length > 1) h += `<div class="chips">${types.map((k) => `<button class="chip${rec.kind === k ? ' on' : ''}" data-sitekind="${k}">${esc(S.KINDS[k].name)}</button>`).join('')}</div>`;
-    if (rec.kind === 'paving' || rec.kind === 'deck' || rec.kind === 'path') {
-      const mats = (N.matsOf ? N.matsOf('out') : []).filter((m) => m.price && (rec.kind === 'deck' ? /deck|TER-/.test(m.id + m.price) : !/water|grass|deck/.test(m.id) && !/^TER-/.test(m.price)));
-      const cur = (rec.cfg && rec.cfg.mat) || S.DEF[rec.kind].mat;
-      h += `<label class="f">Danga<select id="f-siteemat">${mats.map((m) => `<option value="${esc(m.id)}" ${cur === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`;
-    }
-    if (rec.kind === 'path') {
-      const lamps = pathLamps(p, rec.id).length;
-      h += `<label class="f">Tako plotis, cm<input type="number" id="f-sitepw" min="40" max="400" step="10" value="${(rec.cfg && rec.cfg.w) || 100}"></label>`;
-      h += `<div class="row"><button class="btn" data-sitelamp="${lamps ? 'off' : 'on'}">${lamps ? `Pašalinti apšvietimą (${lamps} šviestuvai)` : 'Apšviesti taką (šviestuvas kas 4 m)'}</button></div>`;
-    }
-    if (rec.kind === 'pond') h += `<label class="f">Gylis, cm<input type="number" id="f-sitepd" min="30" max="200" step="10" value="${(rec.cfg && rec.cfg.depth) || 80}"></label>`;
-    if (rec.kind === 'plant' || rec.kind === 'hedge') {
-      const cur = (rec.cfg && rec.cfg.species) || '';
-      const list = sheetPlants().filter((r) => rec.kind === 'plant' || /gyvatvor|bordiūr/i.test((r.group || '') + ' ' + (r.spacing || '')));
-      h += `<label class="f">Augalas (lapas „Augalų augimas“)<select id="f-siteesp">${rec.kind === 'hedge' ? `<option value="" ${!cur ? 'selected' : ''}>Gyvatvorė (AUG-03, už m)</option>` : ''}${list.map((r) => `<option value="${esc(r.id)}" ${cur === r.id ? 'selected' : ''}>${esc(r.name)} – ${esc(r.id)}</option>`).join('')}</select></label>`;
-    }
+    // dangos, tako plotis, apšvietimas, gylis, augalas, tvora, sienutė, šviestuvas – daikto skydelio dalys (registerParts žemiau)
     h += `<div class="row"><button class="btn danger" data-sitedel="1">Ištrinti</button></div></div>`;
     return h;
   }
@@ -218,6 +203,145 @@
     app.p._rev = (app.p._rev || 0) + 1;
     app.commit();
   };
+
+  /* ---------- Daikto skydelio dalys (N.ItemPanel – P: ui-item.js; dukart spustelėjus aplinkos objektą) ----------
+     Kiekviena dalis rodoma tik savo rūšiai (render grąžina '' kitoms). Pakeitus p – vienas N.App.commit(). */
+  const PAV_K = ['paver', 'stone-paver', 'slab', 'tile', 'gravel', 'grid'], DECK_K = ['deck-wood', 'deck-composite'];
+  const KIND_LT = { paver: 'Trinkelės', 'stone-paver': 'Akmens trinkelės', slab: 'Plokštės', tile: 'Plytelės', gravel: 'Žvyras', grid: 'Vejos grotelės', 'deck-wood': 'Medinė terasa', 'deck-composite': 'Kompozitinė terasa',
+    'fence-panel': 'Segmentinės tvoros', 'fence-slat': 'Lamelinės tvoros', 'fence-wood': 'Medinės tvoros', 'gate-sliding': 'Stumdomi vartai', 'gate-swing': 'Varstomi vartai', 'gate-pedestrian': 'Varteliai' };
+  const isoPending = {};
+  /** Gaminių duomenys kraunami tingiai; kai atkeliauja – skydelis perpiešiamas. true – jau yra. */
+  function isoReady(what) {
+    const I = N.Isore;
+    if (!I || !I.load) return false;
+    if (I.loaded && I.loaded(what)) return true;
+    if (!isoPending[what]) isoPending[what] = I.load(what).then(() => { if (N.App && N.App.p) { if (N.Isore.products && N.Isore.products.restore) N.Isore.products.restore(N.App.p); if (N.ItemPanel) N.ItemPanel.refresh(); } }).catch(() => { delete isoPending[what]; });
+    return false;
+  }
+  const money1 = (v) => (N.fmtN ? N.fmtN(v, v < 10 ? 2 : 0) : String(v)) + ' €';
+  /** Dangos pasirinkimas: katalogo dangos + išorės gaminiai (value – N.MAT id arba ISO-… gaminio id). kinds – leidžiami gaminių tipai. */
+  function matOptions(kind, cur) {
+    const deck = kind === 'deck';
+    const mats = (N.matsOf ? N.matsOf('out') : []).filter((m) => m.price && !m.dyn && (deck ? /deck|TER-/.test(m.id + m.price) : !/water|grass|deck/.test(m.id) && !/^TER-/.test(m.price)));
+    let h = `<optgroup label="${esc(N.t ? N.t('Katalogo dangos') : 'Katalogo dangos')}">${mats.map((m) => `<option value="${esc(m.id)}" ${cur === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</optgroup>`;
+    const PR = N.Isore && N.Isore.products, curRow = cur && N.MAT && N.MAT[cur] && N.MAT[cur].iso;
+    if (isoReady('outdoor') && PR) {
+      const kinds = deck ? DECK_K : PAV_K, rows = PR.rows('outdoor').filter((r) => kinds.includes(r.kind) && PR.price(r.id));
+      kinds.forEach((k) => {
+        const L = rows.filter((r) => r.kind === k);
+        if (L.length) h += `<optgroup label="Gaminiai: ${esc(KIND_LT[k] || k)}">${L.map((r) => `<option value="${esc(r.id)}" ${curRow === r.id ? 'selected' : ''}>${esc((r.series || r.name).slice(0, 60))} · ${money1(PR.price(r.id).total)}/m²</option>`).join('')}</optgroup>`;
+      });
+    } else h += `<optgroup label="Gaminiai"><option disabled>kraunama…</option></optgroup>`;
+    return h;
+  }
+  /** Pasirinkta reikšmė → N.MAT id (gaminys registruojamas su pirma spalva). null – nepavyko. */
+  const matFromValue = (v, ci) => (/^ISO-/.test(v) ? (N.Isore.products.ensure(v, ci) || null) : v);
+  const isoRowOf = (cur) => { const m = cur && N.MAT && N.MAT[cur]; return m && m.iso && N.Isore && N.Isore.products ? N.Isore.products.get(m.iso) : null; };
+  const numF = (id, label, v, min, max, step) => `<label class="f">${esc(label)}<input type="number" id="${id}" min="${min}" max="${max}" step="${step || 1}" value="${v}"></label>`;
+  const clampN = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || 0));
+  const partRec = (sel, p) => (sel && sel.kind === 'siteobj' ? recOf(p, sel.id) : null);
+  const guard = (fn) => (e, sel, p) => { const A = N.App; if (A.locked) { A.lockedToast && A.lockedToast(); return true; } return fn(e, sel, p, partRec(sel, p), A); };
+  const apply = (A, rec, fn) => { rec.cfg = Object.assign({}, rec.cfg || {}); fn(rec.cfg); A.p._rev = (A.p._rev || 0) + 1; A.commit(); return true; };
+
+  function fenceProdOptions(kinds, cur, hm) {
+    const F = N.Core.site.fenceProd;
+    if (!isoReady('fences')) return `<option disabled>kraunama…</option>`;
+    let h = '';
+    kinds.forEach((k) => {
+      const L = F.rows([k]).filter((r) => (k.startsWith('fence') ? F.perM(r, hm) != null : F.gate(r) != null));
+      if (L.length) h += `<optgroup label="${esc(KIND_LT[k] || k)}">${L.map((r) => { const v = k.startsWith('fence') ? F.perM(r, hm) : F.gate(r); return `<option value="${esc(r.id)}" ${cur === r.id ? 'selected' : ''}>${esc((r.name || '').slice(0, 64))} · ${money1(v)}${k.startsWith('fence') ? '/m' : ''}${r.price.verified ? '' : ' (nepatikrinta)'}</option>`; }).join('')}</optgroup>`;
+    });
+    return h;
+  }
+  const FENCE_K = ['fence-panel', 'fence-slat', 'fence-wood'];
+
+  function registerParts() {
+    const IP = N.ItemPanel; if (!IP || IP._aplinka) return;
+    IP._aplinka = true;
+    const S = N.Core.site;
+    IP.register('aplinka-danga', { kinds: ['siteobj'], order: 30, title: 'Danga',
+      render(sel, p) {
+        const rec = partRec(sel, p); if (!rec || !['paving', 'deck', 'path'].includes(rec.kind)) return '';
+        const cur = (rec.cfg && rec.cfg.mat) || S.DEF[rec.kind].mat, row = isoRowOf(cur);
+        let h = `<label class="f">Danga<select id="sp-mat">${matOptions(rec.kind, cur)}</select></label>`;
+        const cols = row ? (row.colors || []).map((c, i) => [c, i]).filter((x) => x[0].hex) : [];
+        if (cols.length > 1) h += `<label class="f">Spalva<select id="sp-col">${cols.map(([c, i]) => `<option value="${i}" ${N.Isore.products.ensure(row.id, i) === cur ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>`;
+        if (row) { const pr = N.Isore.products.price(row.id); h += `<p class="mu">${esc(row.maker || '')} · ${money1(pr.total)}/m²${pr.assumed ? ' · įrengimas – prielaida' : ''} · <a href="${esc((row.price || {}).source || '#')}" target="_blank" rel="noopener">šaltinis</a></p>`; }
+        if (rec.kind === 'path') {
+          const lamps = pathLamps(p, rec.id).length;
+          h += numF('sp-w', 'Tako plotis, cm', (rec.cfg && rec.cfg.w) || 100, 40, 400, 10);
+          h += `<div class="row"><button class="btn" data-sp-lamp="${lamps ? 'off' : 'on'}">${lamps ? `Pašalinti apšvietimą (${lamps} šviestuvai)` : 'Apšviesti taką (šviestuvas kas 4 m)'}</button></div>`;
+        }
+        return h;
+      },
+      onInput: guard((e, sel, p, rec, A) => {
+        if (!rec) return false;
+        const id = e.target.id, v = e.target.value;
+        if (id === 'sp-mat') { const m = matFromValue(v); if (!m) { A.toast && A.toast('Šio gaminio kainos nėra – pasirinkite kitą.'); A.renderPanel(); return true; } return apply(A, rec, (c) => { c.mat = m; }); }
+        if (id === 'sp-col') { const cur = (rec.cfg && rec.cfg.mat), row = isoRowOf(cur); if (!row) return true; const m = N.Isore.products.ensure(row.id, +v); return m ? apply(A, rec, (c) => { c.mat = m; }) : true; }
+        if (id === 'sp-w') { const w = clampN(v, 40, 400), id0 = rec.id; return apply(A, rec, (c) => { c.w = w; if (pathLamps(p, id0).length) placeLights(p, rec, true); }); }
+        return false;
+      }),
+      onClick: guard((e, sel, p, rec, A) => { const b = e.target.closest && e.target.closest('[data-sp-lamp]'); if (!b || !rec) return false; pathLights(A, rec.id, b.dataset.spLamp === 'on'); return true; }),
+    });
+    IP.register('aplinka-tvenkinys', { kinds: ['siteobj'], order: 30, title: 'Tvenkinys',
+      render(sel, p) { const rec = partRec(sel, p); return rec && rec.kind === 'pond' ? numF('sp-d', 'Gylis, cm', (rec.cfg && rec.cfg.depth) || 80, 30, 200, 10) : ''; },
+      onInput: guard((e, sel, p, rec, A) => (rec && e.target.id === 'sp-d' ? apply(A, rec, (c) => { c.depth = clampN(e.target.value, 30, 200); }) : false)),
+    });
+    IP.register('aplinka-augalas', { kinds: ['siteobj'], order: 30, title: 'Augalas',
+      render(sel, p) {
+        const rec = partRec(sel, p); if (!rec || !['plant', 'hedge'].includes(rec.kind)) return '';
+        const cur = (rec.cfg && rec.cfg.species) || '';
+        const list = sheetPlants().filter((r) => rec.kind === 'plant' || /gyvatvor|bordiūr/i.test((r.group || '') + ' ' + (r.spacing || '')));
+        const groups = Array.from(new Set(list.map((r) => r.group || 'Kita')));
+        let h = `<label class="f">Rūšis (${list.length})<select id="sp-sp">${rec.kind === 'hedge' ? `<option value="" ${!cur ? 'selected' : ''}>Gyvatvorė (AUG-03, už m)</option>` : ''}${groups.map((g) => `<optgroup label="${esc(g)}">${list.filter((r) => (r.group || 'Kita') === g).map((r) => `<option value="${esc(r.id)}" ${cur === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
+        const r = cur && sheetPlants().find((x) => x.id === cur);
+        if (r) h += `<p class="mu"><i>${esc(r.latin || '')}</i> · suaugęs ${esc(r.mature || '')} m · ${esc(r.light || '')} · ${r.price != null ? money1(r.price) : 'kaina – prielaida'}${r.priceSrc ? ' · ' + esc(String(r.priceSrc).slice(0, 90)) : ''}</p>`;
+        return h;
+      },
+      onInput: guard((e, sel, p, rec, A) => (rec && e.target.id === 'sp-sp' ? apply(A, rec, (c) => { const v = e.target.value; if (v) { c.species = v; if (rec.kind === 'plant') c.cat = v; } else delete c.species; }) : false)),
+    });
+    IP.register('aplinka-sienute', { kinds: ['siteobj'], order: 30, title: 'Atraminė sienutė',
+      render(sel, p) { const rec = partRec(sel, p); return rec && rec.kind === 'wall' ? numF('sp-h', 'Aukštis, cm', (rec.cfg && rec.cfg.h) || 60, 20, 300, 5) : ''; },
+      onInput: guard((e, sel, p, rec, A) => (rec && e.target.id === 'sp-h' ? apply(A, rec, (c) => { c.h = clampN(e.target.value, 20, 300); }) : false)),
+    });
+    IP.register('aplinka-tvora', { kinds: ['siteobj'], order: 30, title: 'Tvora',
+      render(sel, p) {
+        const rec = partRec(sel, p); if (!rec || rec.kind !== 'fence') return '';
+        const c = rec.cfg || {}, hm = (c.h || 150) / 100, fam = c.family || 'fence-panel';
+        let h = `<label class="f">Tvoros tipas<select id="sp-fam">${Object.entries(N.FENCES || {}).filter(([k, v]) => k !== 'none' && v.price).map(([k, v]) => `<option value="${esc(k)}" ${fam === k ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>`;
+        h += numF('sp-h', 'Aukštis, cm', c.h || 150, 60, 300, 10);
+        if (!/hedge/.test(fam)) h += `<label class="f">Gaminys (išorės katalogas)<select id="sp-prod"><option value="" ${!c.product ? 'selected' : ''}>Standartinė tvora (bazinė kaina)</option>${fenceProdOptions(FENCE_K, c.product, hm)}</select></label>`;
+        const gates = (c.gates || []).filter((g) => g.kind === 'gate').length, wick = (c.gates || []).filter((g) => g.kind === 'wicket').length;
+        if (gates) h += `<label class="f">Vartai<select id="sp-gate"><option value="">Standartiniai</option>${fenceProdOptions(['gate-sliding', 'gate-swing'], c.gateProduct, hm)}</select></label>`;
+        if (wick) h += `<label class="f">Varteliai<select id="sp-wicket"><option value="">Standartiniai</option>${fenceProdOptions(['gate-pedestrian'], c.wicketProduct, hm)}</select></label>`;
+        return h;
+      },
+      onInput: guard((e, sel, p, rec, A) => {
+        if (!rec) return false;
+        const id = e.target.id, v = e.target.value, F = S.fenceProd;
+        if (id === 'sp-fam') return apply(A, rec, (c) => { c.family = v; if (/hedge/.test(v)) delete c.product; });
+        if (id === 'sp-h') return apply(A, rec, (c) => { c.h = clampN(v, 60, 300); });
+        if (id === 'sp-prod') return apply(A, rec, (c) => { if (!v) delete c.product; else { c.product = v; const r = F.row(v), hh = r && r.dims && r.dims.aukstis_mm; if (hh) c.h = clampN(hh / 10, 60, 300); } });
+        if (id === 'sp-gate' || id === 'sp-wicket') return apply(A, rec, (c) => { const k = id === 'sp-gate' ? 'gateProduct' : 'wicketProduct'; if (v) c[k] = v; else delete c[k]; });
+        return false;
+      }),
+    });
+    IP.register('aplinka-sviestuvas', { kinds: ['siteobj'], order: 30, title: 'Lauko šviestuvas',
+      render(sel, p) {
+        const rec = partRec(sel, p); if (!rec || rec.kind !== 'light') return '';
+        const c = rec.cfg || {}, solar = c.solar != null ? c.solar : /solar/.test(c.cat || '');
+        return numF('sp-watt', 'Galia, W', c.watt || 10, 1, 200, 1) + `<label class="f chk"><input type="checkbox" id="sp-solar" ${solar ? 'checked' : ''}> Saulės baterija (be kabelio)</label>`;
+      },
+      onInput: guard((e, sel, p, rec, A) => {
+        if (!rec) return false;
+        if (e.target.id === 'sp-watt') return apply(A, rec, (c) => { c.watt = clampN(e.target.value, 1, 200); });
+        if (e.target.id === 'sp-solar') return apply(A, rec, (c) => { c.solar = !!e.target.checked; });
+        return false;
+      }),
+    });
+  }
+  if (N.ItemPanel) registerParts(); else document.addEventListener('DOMContentLoaded', registerParts);
   function deleteSel(app) {
     const id = app.sel && app.sel.id;
     if (!recOf(app.p, id)) return false;
@@ -280,7 +404,7 @@
     let h = `<div class="site-draw"><h2>Sklypo sodo objektai</h2><p class="mu">Spustelėkite taškus plane. Enter, dvigubas spustelėjimas arba pirmasis taškas – baigti; Backspace – atšaukti tašką, Esc – nutraukti. Kiekis ir kaina sąmatoje atsinaujina iškart, atšaukti – Ctrl+Z.</p>`;
     h += `<div class="chips">${Object.entries(DRAW).map(([k, v]) => `<button class="chip${d.kind === k ? ' on' : ''}" data-sitedraw="${k}">${esc(v.name)}</button>`).join('')}</div>`;
     if (d.kind === 'path') h += `<label class="f">Tako plotis, cm<input type="number" id="f-sitepw0" min="40" max="400" step="10" value="${d.pathW || 100}"></label>`;
-    if (d.kind === 'paving' || d.kind === 'path') h += `<label class="f">Danga<select id="f-sitemat">${(N.matsOf ? N.matsOf('out') : []).filter((m) => m.price && !/water|grass/.test(m.id)).map((m) => `<option value="${esc(m.id)}" ${d.mat === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`;
+    if (d.kind === 'paving' || d.kind === 'path') h += `<label class="f">Danga<select id="f-sitemat">${matOptions('paving', d.mat)}</select></label>`;
     if (d.kind === 'plants' || d.kind === 'hedge') {
       // GRK-26: filtrai pagal lapo „Augalų augimas“ duomenis
       const PF = (app.plantF = app.plantF || {});
@@ -342,21 +466,9 @@
       return orig.call(this, e);
     });
     wrap(A, 'panelInput', function (orig, e, live) {
-      if ((e.target.id === 'f-siteemat' || e.target.id === 'f-siteesp') && !live) {
-        const v = e.target.value, isMat = e.target.id === 'f-siteemat';
-        return editCommit(this, (rec) => { rec.cfg = Object.assign({}, rec.cfg || {}); if (isMat) rec.cfg.mat = v; else if (v) { rec.cfg.species = v; if (rec.kind === 'plant') rec.cfg.cat = v; } else { delete rec.cfg.species; } });
-      }
-      if ((e.target.id === 'f-sitepw' || e.target.id === 'f-sitepd') && !live) {
-        const v = Math.max(e.target.id === 'f-sitepw' ? 40 : 30, Math.min(e.target.id === 'f-sitepw' ? 400 : 200, Math.round(+e.target.value) || 0)), isW = e.target.id === 'f-sitepw', id0 = this.sel && this.sel.id;
-        return editCommit(this, (rec) => {
-          rec.cfg = Object.assign({}, rec.cfg || {}); rec.cfg[isW ? 'w' : 'depth'] = v;
-          if (isW && pathLamps(this.p, id0).length) placeLights(this.p, rec, true); // šviestuvai laikosi nuo tako krašto
-        });
-      }
       if (e.target.id === 'f-sitepw0') { this.siteDraw = Object.assign({}, DRAW_DEF, this.siteDraw || {}, { pathW: Math.max(40, Math.min(400, Math.round(+e.target.value) || 100)) }); return; }
-      if (e.target.id === 'f-sitepw' || e.target.id === 'f-sitepd' || e.target.id === 'f-siteemat' || e.target.id === 'f-siteesp') return;
       if (/^f-pf-/.test(e.target.id || '')) { const k = e.target.id.slice(5); this.plantF = Object.assign({}, this.plantF || {}, { [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); if (!live || e.target.type === 'checkbox') this.renderPanel(); return; }
-      if (e.target.id === 'f-sitesp' || e.target.id === 'f-sitemat') { const cur = Object.assign({}, DRAW_DEF, this.siteDraw || {}); this.siteDraw = Object.assign(cur, e.target.id === 'f-sitemat' ? { mat: e.target.value } : cur.kind === 'hedge' ? { hedgeSpecies: e.target.value } : { species: e.target.value }); this.renderPanel(); return; }
+      if (e.target.id === 'f-sitesp' || e.target.id === 'f-sitemat') { const cur = Object.assign({}, DRAW_DEF, this.siteDraw || {}); this.siteDraw = Object.assign(cur, e.target.id === 'f-sitemat' ? { mat: matFromValue(e.target.value) || cur.mat } : cur.kind === 'hedge' ? { hedgeSpecies: e.target.value } : { species: e.target.value }); this.renderPanel(); return; }
       if (e.target.id !== 'f-sitewater') return orig.call(this, e, live);
       this.siteWater = e.target.checked; this.renderPanel(); this.plan.render();
     });
@@ -364,7 +476,6 @@
       const b = e.target.closest && e.target.closest('button');
       const d = b ? b.dataset : {};
       if (b && d.sitedel) { deleteSel(this); return; }
-      if (b && d.sitelamp) { pathLights(this, this.sel && this.sel.id, d.sitelamp === 'on'); return; }
       if (b && d.sitekind) {
         const k = d.sitekind;
         return editCommit(this, (rec) => {
@@ -462,7 +573,7 @@
     }
     return orig.call(this, e);
   });
-  N.Site2D.pathLights = pathLights; N.Site2D.pathLamps = pathLamps;
+  N.Site2D.pathLights = pathLights; N.Site2D.pathLamps = pathLamps; N.Site2D.fenceProdOptions = fenceProdOptions; N.Site2D.FENCE_K = FENCE_K;
   N.Site2D.draw = { DRAW, finish: finishDraw, spacingOf, plantGrid };
   // pasirinkimas ir tempimas (įrankis „Žymėti“, aplinkos žingsnis): viena operacija = vienas commit (vienas atšaukimas)
   wrapP('down', function (orig, e) {

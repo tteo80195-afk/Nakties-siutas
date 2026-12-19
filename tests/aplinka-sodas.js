@@ -39,23 +39,23 @@ srv.listen(0, async () => {
 
   // 2) skydelis: plotis ir apšvietimas
   await pg.evaluate((i) => { N.App.setTool('select'); N.App.select({ kind: 'siteobj', id: i }); }, id); await pg.waitForTimeout(400);
-  ok(await pg.evaluate(() => !!document.querySelector('#f-sitepw') && !!document.querySelector('[data-sitelamp="on"]')), 'skydelyje yra tako plotis ir mygtukas „Apšviesti taką“');
-  await setv('#f-sitepw', '150'); await pg.waitForTimeout(500);
+  ok(await pg.evaluate(() => !!document.querySelector('#sp-w') && !!document.querySelector('[data-sp-lamp="on"]')), 'skydelyje yra tako plotis ir mygtukas „Apšviesti taką“');
+  await setv('#sp-w', '150'); await pg.waitForTimeout(500);
   o = (await D()).find((x) => x.id === id);
   ok(o.cfg.w === 150 && Math.abs(o.q.area - len * 1.5) < 0.05, `plotį pakeitus į 150 cm plotas ${o.q.area} m²`);
-  await pg.click('[data-sitelamp="on"]'); await pg.waitForTimeout(500);
+  await pg.click('[data-sp-lamp="on"]'); await pg.waitForTimeout(500);
   const lamps = () => pg.evaluate((i) => N.App.p.site.objects.filter((x) => x.kind === 'light' && x.cfg.pathId === i).map((x) => x.geom.pts[0]), id);
   let L = await lamps();
   ok(L.length >= 3 && L.length <= 4, `šviestuvų prie tako: ${L.length} (kas 4 m)`);
   const near = await pg.evaluate((i) => { const r = N.App.p.site.objects.find((x) => x.id === i); const P = r.geom.pts; return N.App.p.site.objects.filter((x) => x.kind === 'light' && x.cfg.pathId === i).every((l) => { let d = 1e9; for (let k = 0; k < P.length - 1; k++) d = Math.min(d, N.G.proj(P[k], P[k + 1], l.geom.pts[0]).d); return d > 75 && d < 120; }); }, id);
   ok(near, 'šviestuvai stovi prie tako krašto (75–120 cm nuo ašies)');
-  await setv('#f-sitepw', '100'); await pg.waitForTimeout(500);
+  await setv('#sp-w', '100'); await pg.waitForTimeout(500);
   const L2 = await lamps();
   ok(L2.length === L.length, 'pakeitus plotį šviestuvų skaičius išlieka');
   await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(300);
   ok((await pg.evaluate((i) => N.App.p.site.objects.find((x) => x.id === i).cfg.w, id)) === 150, 'plotis atšaukiamas vienu žingsniu');
   await pg.evaluate((i) => N.App.select({ kind: 'siteobj', id: i }), id); await pg.waitForTimeout(300);
-  await pg.click('[data-sitelamp="off"]'); await pg.waitForTimeout(400);
+  await pg.click('[data-sp-lamp="off"]'); await pg.waitForTimeout(400);
   ok((await lamps()).length === 0, 'apšvietimas pašalinamas');
 
   // 3) 2D
@@ -71,8 +71,8 @@ srv.listen(0, async () => {
   ok(bas && Math.abs(bas[2] - Math.max(0.5, pd.q.area / 7)) < 0.02, `tvenkinys ${pd.q.area} m²: BAS-02 × ${bas && bas[2]}`);
   ok(ex && Math.abs(ex[1] - pd.q.area * 0.95) < 0.1, `iškasa ${ex && ex[1]} m³ = plotas × (0,8 + 0,15)`);
   await pg.evaluate((i) => { N.App.select({ kind: 'siteobj', id: i }); }, pid); await pg.waitForTimeout(300);
-  ok(await pg.evaluate(() => !!document.querySelector('#f-sitepd')), 'tvenkinio gylio laukas');
-  await setv('#f-sitepd', '120'); await pg.waitForTimeout(400);
+  ok(await pg.evaluate(() => !!document.querySelector('#sp-d')), 'tvenkinio gylio laukas');
+  await setv('#sp-d', '120'); await pg.waitForTimeout(400);
   ok(Math.abs((await D()).find((x) => x.id === pid).q.excavation - pd.q.area * 1.35) < 0.1, 'gylį pakeitus iškasa perskaičiuota');
 
   // 5) 3D

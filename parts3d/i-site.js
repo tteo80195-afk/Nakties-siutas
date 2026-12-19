@@ -138,13 +138,13 @@
       return g;
     },
     fence: (p, o, D) => {
-      const g = new T.Group(), F = (N.FENCES || {})[o.cfg.family] || {}, h = M(o.cfg.h || 150), pm = mat(F.color || '#3b3f45', { metalness: 0.3, roughness: 0.5 });
+      const g = new T.Group(), F = (N.FENCES || {})[o.cfg.family] || {}, h = M(o.cfg.h || 150), pr = o.cfg.product && N.Core.site.fenceProd ? N.Core.site.fenceProd.row(o.cfg.product) : null, pc = pr && (pr.colors || []).find((c) => c.hex), fcol = (pc && pc.hex) || F.color || '#3b3f45', pm = mat(fcol, { metalness: 0.3, roughness: 0.5 });
       if (F.style === 'hedge') return GEN.hedge(p, Object.assign({}, o, { geom: { pts: o.geom.pts }, cfg: { h: o.cfg.h } }));
       const q = (D && D.q) || {}, pts = o.geom.pts, closed = !!o.geom.closed;
       (q.postsAt || []).forEach((v) => { const y = M(ground(p, v[0], v[1])); g.add(bar([v[0] - 4, v[1]], [v[0] + 4, v[1]], 8, y - 0.05, y + h + 0.05, pm)); });
       // segmentai tarp gretimų stulpų; tarpas, kurio vidurys patenka į ruožą be tvoros (vartai), – be segmento
       const S = q.postsS || [], Ltot = (q.len || 0) * 100, inRun = (m) => (q.runs || []).some(([s0, s1]) => (m >= s0 && m <= s1) || (m - Ltot >= s0 && m - Ltot <= s1));
-      const panel = mat(F.color || '#3b3f45', { transparent: true, opacity: 0.55, metalness: 0.3, roughness: 0.5, side: T.DoubleSide });
+      const panel = mat(fcol, { transparent: true, opacity: 0.55, metalness: 0.3, roughness: 0.5, side: T.DoubleSide });
       const pl = [];
       for (let i = 0; i < S.length - (closed ? 0 : 1); i++) {
         const s0 = S[i], s1 = i + 1 < S.length ? S[i + 1] : S[0] + Ltot, m = (s0 + s1) / 2;
