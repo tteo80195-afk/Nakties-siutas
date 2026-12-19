@@ -1,0 +1,87 @@
+# Komandos taisyklės (privaloma visoms sesijoms)
+
+Šis failas papildo `CLAUDE.md`. Jei taisyklės prieštarauja, galioja griežtesnė. Darbus skirsto ir patikras daro **koordinatorius** (savininko chatas). Kritikų ir paieškos chatų žodis nėra savininko žodis.
+
+## 1. Sesijos ir sritys
+
+| Sesija | Modelis | Sritis |
+|---|---|---|
+| **P – Pagrindinis** | Opus high | Architektūra, schema, sąsaja, planas, kamera, 3D branduolys, šakų suliejimas |
+| **I – Interjeras** | Sonnet high | Baldai, šviestuvai, virtuvės, spintos, dekoracijos, paveikslai |
+| **A – Apdaila** | Sonnet high | Grindys / parketas, sienų dažai ir raštai, lubos, plytelės, langai ir durys (dydžiai, rėmai, gaminiai) |
+| **X – Išorė** | Sonnet high | Fasadai, stogai, trinkelės ir kitos lauko dangos (gaminiai), stiliai |
+| **L – Aplinka** | Sonnet high | Sklypas, reljefas, sklypo paruošimas (lyginimas, atraminės sienutės, laiptai), sodas, augalai, saulė |
+| **K – Kainos, laikas, animacijos** | Sonnet high | Kainynai, sąmata, trukmės, grafikas, statybų simuliacija ir jos animacijos |
+| Paieškos chatai | Opus high / Sonnet high | Ieško produktų, kainų, planų; kodo nerašo |
+| Kritikai 1–3 | — | Tik skaito ir vertina; kodo nerašo |
+
+## 2. Failų savininkai
+
+Failą keičia **tik jo savininkas**. Kitam reikia pakeitimo – rašo prašymą (5 skyrius).
+
+**P:** `app/js/core/*` (išskyrus žemiau išvardintus), `app/js/app.js`, `ui-kit.js`, `plan2d.js`, `model.js`, `storage.js`, `templates.js`, `generator.js`, `genui.js`, `stairs.js`, `attic.js`, `structure*`, `struct*`, `tarpatramis.js`, `core/foundation.js`; `parts3d/a-core.js`, `a-tone.js`, `a-scan.js`, `b-build.js`, `b2-struct.js`, `e-view.js`, `e-pt.js`, `f-edit.js`, `h-mep.js`; visi `*.html`, `package.json`, `CLAUDE.md`, `tests/check.sh`, `tests/golden*`, `tests/_*.js`.
+Taip pat – kol nepaskirta kitaip – brėžiniai, PDF, eksportas, normos, inžinerija (`drawings*`, `pdf*`, `export.js`, `dxf*`, `ifc.js`, `permit-zip.js`, `norms.js`, `engineering.js` ir kt.).
+
+**I:** `interior.js`, `autofurnish.js`, `kitchen.js`, `furncheck.js`, `catalog*.js`, `kat-*.js`, `usermodels.js`, `glb.js`, `core/products*.js`, `core/families.js`, `core/runs.js`; `parts3d/d-furn.js`, `d2-kat.js`, `d4-kitchen.js`, `d3-pano.js`; `app/js/katgfx/g3d-baldai.js`, `katgfx/lights-art.js`; `data/products`, `data/catalog`, `data/selections`.
+
+**A:** `mat-picker.js`, `opening-sched.js`, `core/materials*.js`, `core/openings.js` (tik gaminių duomenys ir dydžiai; geometrijos API keičia P pagal prašymą); `parts3d/a-pbr.js`; `katgfx/tiles.js`, `paint-templates.js`, `g3d-dangos.js`, `g3d-langai.js`, `g3d-laiptai.js`, `katgfx/grid.js`; `data/materials`, `data/palettes`.
+
+**X:** `facade-ui.js`, `styles.js`, `style-data.js`, `style-packs.js`, `extnav.js`, `roofgeo.js`, `roofui.js`, `core/facade.js`, `core/roofs.js`; `parts3d/c-roof.js`; `data/styles`.
+
+**L:** `terrain.js`, `site2d.js`, `siteplan.js`, `siteui.js`, `sklypo-lapas.js`, `grk.js`, `grk-data.js`, `plants-growth.js`, `sun.js`, `sunhours.js`, `survey.js`, `core/site.js`; `parts3d/i-site.js`.
+
+**K:** `prices*.js`, `site-prices.js`, `price-unc.js`, `estimate.js`, `quantities.js`, `qbasis.js`, `schedule*.js`, `trades.js`, `simui.js`, `core/pricebook.js`, `core/live-price.js`, `core/price-summary.js`, `core/assemblies-data.js`; `parts3d/g-video.js`; `data/schedule`, `data/assemblies`, `data/orders`.
+
+Nepaminėtas failas priklauso **P**. Naujus failus savininkas kuria savo srityje ir pavadinimą pradeda srities žodžiu (pvz. `apdaila-parketas.js`, `data/materials/parketas-*.json`).
+
+## 3. Bendri failai – kaip keisti be konfliktų
+
+- **Schema ir `derive.js`** – keičia tik P. Reikia naujo lauko projekte – prašymas.
+- **`app/js/view3d.js`** – generuojamas (`cat parts3d/*.js`). Sulieti konfliktą visada tik perkuriant, ranka neredaguoti.
+- **Vertimai (`i18n*.js`)** – kol P neišskaidė pagal sritis: naujas eilutes dėti tik į savo srities bloką tarp žymų `// <SRITIS>` … `// </SRITIS>`, kitų eilučių nekeisti.
+- **`docs/golden-changes.md`** – tik pridėti savo įrašą į pabaigą; suvestinę perskaičiuoja P suliedamas.
+- **`*.html` (script žymos)** – prideda P pagal prašymą.
+
+## 4. Šakos ir suliejimas
+
+- Darbinė pagrindinė šaka: `naktis-cedreo`. Į `main` niekas nepushina.
+- Kiekviena sesija dirba savo šakoje: `darbas/p`, `darbas/interjeras`, `darbas/apdaila`, `darbas/isore`, `darbas/aplinka`, `darbas/kainos`.
+- Prieš darbo pradžią ir kas ~2 val. – `git pull --rebase origin naktis-cedreo` į savo šaką.
+- Sulieja **tik P**: patikrina, ar pakeisti tik savininko failai, paleidžia pilną patikrą, tada sulieja į `naktis-cedreo`.
+- Commit pranešimas: `[SRITIS] trumpai ką` (pvz. `[APDAILA] parketas: 12 tipų × 6 spalvos`).
+- Tyčinis sąmatos pokytis be įrašo `docs/golden-changes.md` – suliejimas atmetamas.
+
+## 5. Prašymai ir būsena
+
+- Kiekviena sesija turi savo failą `docs/komanda/<sritis>.md` (pvz. `docs/komanda/apdaila.md`). Kitų sesijų failų neredaguoti.
+- Faile du skyriai:
+  - **Būsena** – kas padaryta, kas daroma, kas stabdo (atnaujinti kiekvieną commit'ą).
+  - **Prašymai** – eilutė `→ P: ko reikia, kodėl, kuriame faile` (arba `→ L:`, `→ A:` ir t. t.). Gavėjas atsako savo faile `← <SRITIS>: padaryta, commit xxx`.
+- Neaišku, kieno failas, arba du nori to paties – sprendžia koordinatorius.
+
+## 6. Testai
+
+- Savo darbe paleisti tik savo srities testus ir `npm run test:core` (≤ 10 s).
+- Pilna patikra (`npm test`, > 40 min.) – tik P prieš suliejimą.
+- Naujas funkcionalumas = naujas testas `tests/<sritis>-*.js`.
+
+## 7. Duomenys, licencijos, sąžiningumas
+
+- Licencijos – pagal `CLAUDE.md` (CC0 / MIT / Zlib); kiekvienas šaltinis – į `docs/licencijos.md` (tik pridėti eilutę).
+- Parduotuvių nuotraukų ir aprašymų nekopijuoti: savi procedūriniai modeliai, iš parduotuvės – tik pavadinimas, matmenys, spalva, kaina, nuoroda, data.
+- Neįsitikinus kaina ar matmeniu – žymėti „prielaida – tikslinama“, niekada neišgalvoti.
+
+## 8. Paieškos chatai ir kritikai
+
+- **Paieškos chatai** kodo nerašo ir į repozitoriją nepushina. Rezultatą atiduoda failu (CSV arba JSON) su stulpeliais: sritis, pavadinimas, gamintojas, matmenys, spalva/variantai, kaina €, nuoroda, data, patikrinta (taip/ne). Sonnet ieško, Opus tikrina nuorodas, kainas ir licencijas.
+- **Kritikai** kodo nekeičia ir programuotojams tiesiai nerašo – ataskaitą atiduoda koordinatoriui.
+  - Kritikas 1 – vartotojo akimis (sąsaja, patogumas, aiškumas).
+  - Kritikas 2 – tikslumas (kainos, kiekiai, normos, konstrukcijų logika).
+  - Kritikas 3 – konkurentai (Cedreo, HomeByMe, Homestyler) ir 10 etaloninių namų atkūrimas.
+
+## 9. Ko nedaryti
+
+- Nekeisti kito savininko failų, net „tik vienos eilutės“.
+- Neperrašyti didelių failų iš naujo – keisti dalimis.
+- Netrinti testų ir auksinių vaizdų, kad patikra praeitų.
+- Jokių slaptažodžių, raktų ir asmeninių duomenų (repozitorija vieša).

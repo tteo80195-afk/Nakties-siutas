@@ -1,0 +1,9 @@
+{
+  "_apie": "Testai pagal sritis (docs/KOMANDA.md 2 ir 6 sk.). npm run test:<sritis> = npm run test:core + šie testai + visi tests/<sritis>-*.js. Sąrašą keičia P. Pilna patikra – npm test (tik P prieš suliejimą).",
+  "interjeras": ["baldu-kainos", "katalogas-paieska", "katalogas-papildymas", "katalogas-variantai", "katgfx-3d-baldai", "katgfx-katalogas", "katgfx-sviestuvai-paveikslai", "modulis-a", "sablonu-baldai", "t37-katalogas", "t78-virtuves-taskai", "virtuve", "virtuve-isklotine", "virtuve-inzinerija"],
+  "apdaila": ["materials", "ren-mastelis", "ren-spalvos", "katgfx-plyteles", "katgfx-dazai-sablonai", "katgfx-3d-dangos", "katgfx-3d-langai", "katgfx-3d-laiptai"],
+  "isore": ["modulis-c", "modulis-c2", "stiliaus-paketai", "stogo-nuolydis", "v2-stogai", "tikslumas-stogai"],
+  "aplinka": ["augalai.node", "b-augalai", "b-pirkiniai", "b-sodas", "b-sodo-braizymas", "b-sodo-redagavimas", "e8-aplinka", "saules-valandos", "reglamentas", "tikslumas-baseinas"],
+  "kainos": ["kaina-nedingsta", "kainu-neapibreztumas", "kainu-prielaidos", "t33-viena-kaina", "viena-kaina", "simuliacija", "v2-bom", "v2-takeoff", "rangovas", "tikslumas-samata", "tikslumas-zinarastis", "kiekiu-pagrindimas", "elektra-samata"],
+  "p": ["_load", "v2-schema", "v2-derive", "v2-perdangos", "t32-plotai", "t34-tarpatramis", "ui-zonos", "tab-fokusas", "misija", "radiniai-c", "scenarijai-08-10", "bc-perziura", "katgfx-branduolys", "katgfx-worker", "i18n-en-ikelimas", "ui-tekstai", "golden"]
+}

@@ -6,7 +6,13 @@
   "scripts": {
     "test": "bash tests/check.sh",
     "golden": "node tests/golden.js --check",
-    "test:core": "node tests/core.node.js && if [ -f tests/materials.node.js ]; then node tests/materials.node.js; fi"
+    "test:core": "node tests/core.node.js && if [ -f tests/materials.node.js ]; then node tests/materials.node.js; fi",
+    "test:p": "node tools/test-sritis.js p",
+    "test:interjeras": "node tools/test-sritis.js interjeras",
+    "test:apdaila": "node tools/test-sritis.js apdaila",
+    "test:isore": "node tools/test-sritis.js isore",
+    "test:aplinka": "node tools/test-sritis.js aplinka",
+    "test:kainos": "node tools/test-sritis.js kainos"
   },
   "keywords": [],
   "author": "",

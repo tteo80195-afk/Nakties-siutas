@@ -26,7 +26,12 @@
   N.I18N = N.I18N || {};
   N.I18N.lt = N.I18N.lt || {};
   // Kitos kalbos žodynas įkeliamas tik tada, kai jos reikia (lietuviškai – nieko papildomai).
-  if (lang !== 'lt' && document.readyState === 'loading') document.write('<script src="js/i18n-' + lang + '.js"><\/script>');
+  // Srities vertimai (docs/KOMANDA.md 3 sk.): bendras i18n-<kalba>.js (P) + i18n-<kalba>-<sritis>.js (kiekviena sesija tik savo failą).
+  const I18N_AREAS = { en: ['interjeras', 'apdaila', 'isore', 'aplinka', 'kainos'] };
+  if (lang !== 'lt' && document.readyState === 'loading') {
+    document.write('<script src="js/i18n-' + lang + '.js"><\/script>');
+    (I18N_AREAS[lang] || []).forEach((a) => document.write('<script src="js/i18n-' + lang + '-' + a + '.js"><\/script>'));
+  }
 
   const dict = () => N.I18N[N.LANG] || {};
   const fill = (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s);
