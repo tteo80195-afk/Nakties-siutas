@@ -114,12 +114,13 @@
     const d = { orig: N.clone(p.rooms), origO: N.clone(p.openings), origI: N.clone(p.items) };
     const pl = app.plan, li = pl.li;
     pl.li = app.level;
-    pl.moveSegment(d, w.a, w.b, n[0] * k, n[1] * k, { altKey: true });
-    pl.li = li;
+    // E3.2: bendra siena – vienas kambarys mažėja, kitas didėja (plan2d.js moveSegment); netinkamas pastūmimas atmetamas
+    const ok = pl.moveSegment(d, w.a, w.b, n[0] * k, n[1] * k, { altKey: true });
     // pažymėta siena pasislinko – atnaujiname jos geometriją (raktas pagal naujas koordinates)
-    const a2 = [w.a[0] + n[0] * k, w.a[1] + n[1] * k], b2 = [w.b[0] + n[0] * k, w.b[1] + n[1] * k];
-    const nw = N.levelGeom(p, app.level).walls.find((q) => q.derived && G.proj(a2, b2, q.a).d < 1 && G.proj(a2, b2, q.b).d < 1);
-    if (nw) { const was = MM && MM.is(app.sel); app.sel = { kind: 'wall', key: N.wallKey(nw), wall: nw }; if (was) MM.key = MM.k(app.sel); }
+    if (ok && d.mid2 && pl.reselWall) pl.reselWall(d.mid2, u);
+    pl.li = li;
+    if (!ok) app.toast(t('Sienos taip toli pastumti negalima – kambarys išnyktų.'));
+    return ok;
   }
   /** true – laukas apdorotas. */
   function input(app, el) {
@@ -150,7 +151,7 @@
     }
     if (s.kind === 'wall' && s.wall) {
       if (id === 'lh') { N.getLevel(p, app.level).height = N.clamp(v, 200, 450); return app.commit(), true; }
-      if (id === 'push' && v) { pushWall(app, s.wall, v); return app.commit(), true; }
+      if (id === 'push' && v) { if (pushWall(app, s.wall, v)) app.commit(); else app.renderPanel(); return true; }
       return true;
     }
     if (s.kind === 'fwall' && o) {
@@ -267,6 +268,7 @@
   }
   /** Antraštė objektams, kurių senasis skydelis neturi (stogas, fasado zona). */
   function headFor(app, s) {
+    if (typeof HEAD[s.kind] === 'function') return HEAD[s.kind](app, s) || ''; // E3.4: N.ItemPanel.head(kind, fn) – naujų rūšių antraštė (nuovaža)
     if (s.kind === 'roof') {
       const r = N.Core.roofs.list(app.p).find((q) => q.id === s.id), ty = N.ROOF_TYPES && N.ROOF_TYPES[r.type];
       const nm = r.kind === 'main' ? t('Pagrindinis stogas') : r.kind === 'part' ? t('Atskiras stogas') : t('Atvira dalis (plokščias stogas)');
@@ -290,6 +292,8 @@
       this.refresh();
       return this;
     },
+    /** Naujos pažymėjimo rūšies (pvz. 'ramp') antraštė: fn(app, sel) → HTML; skydelyje – antraštė ir šios rūšies dalys (be senojo skydelio). */
+    head(kind, fn) { if (kind && typeof fn === 'function') HEAD[kind] = fn; return this; },
     unregister(id) { const had = PARTS.delete(id); if (had) this.refresh(); return had; },
     list() { return [...PARTS.values()].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1)).map((x) => ({ id: x.id, kinds: x.kinds.slice(), order: x.order, title: x.title || '' })); },
     /** Dalys, rodomos šiam pažymėjimui (numatytai – dabartiniam). */

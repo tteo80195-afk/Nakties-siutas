@@ -8,6 +8,10 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 
 ## Būsena
 
+- **Suvienyta artefakto versija 1797689861-ef0c** (2026-12-19, commit 5ff4ec7): https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM – E1 + apdaila, išorė, aplinka, interjeras. Kainos nesulietos (žr. kainos.md). Pilna patikra žalia (vienintelis kritimas SCN-08 – ilgi durų pavadinimai – ištaisytas), auksiniai vaizdai 29/29.
+- **E3.3 / E3.4 (2026-12-19, šaka work):** „Slaptas kambarys“ (`app/js/ui-slaptas.js`, 3D `parts3d/b4-slaptas.js`) ir „Nuovaža“ (`app/js/nuovaza.js`, 3D `parts3d/b3-nuovaza.js`) – plano įrankiai abiejose versijose; registracija `app/js/plan-ext.js` (`N.PlanExt.tool/layer`), kabliukai po 1 eilutę app.js / plan2d.js / b-build.js / takeoff.js (`N.Core.takeoff.ext`), `N.ItemPanel.head(kind, fn)`. Schema: `p.ramps`, `r.secret`/`secretKind`/`hatch`, `o.secretOf`. Testai `tests/p-slaptas-kambarys.js` 32/32, `tests/p-nuovaza.js` 43/43.
+- **VISIEMS:** `git pull --rebase origin naktis-cedreo` į savo šaką prieš tęsiant. Daikto skydelio API – žemiau („Daikto skydelio API (E1)“).
+
 - **2026-12-19 – E0 baigtas.** Specialistai gali pradėti darbą savo šakose.
   - `docs/KOMANDA.md`, `docs/KELIONE.md` įdėti; `CLAUDE.md` pradžioje – „Privaloma perskaityti docs/KOMANDA.md ir docs/KELIONE.md“.
   - Sulieta į `naktis-cedreo`: `katalogas-grafika` (prekių katalogo grafika, `app/js/katgfx/*`, 10 testų); `tikslumas` naujų commit'ų neturėjo.
@@ -39,6 +43,9 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 ## Prašymai
 
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)
+- → K: kainos kodai E3.4 nuovažai (sąmatoje dabar „Trūksta kainos“, kiekiai jau skaičiuojami `app/js/nuovaza.js` takeoffLines): `NUO-01` „Nuovažos gelžbetoninė plokštė (šiurkštinta, su pagrindu)“, m²; `NUO-02` „Lietaus latakas su grotelėmis (nuovažos apačioje)“, m. Iškasa (APL-ZEM-01) ir atraminės sienutės (PAM-08) – esami kodai; jei nuovažai tinka kiti – praneškite.
+- → K: kainos kodas E3.3 slaptam kambariui: `SLP-01` „Sulankstomos kopėčios į liuką“, vnt (dabar „Trūksta kainos“; `app/js/ui-slaptas.js`). Liukas – `N.DOOR_TYPES['secret-hatch']` (DUR-06 × 1,3, Apdailos prielaida).
+- → L: `parts3d/i-site.js` žolės kuokštai (`noGrassTest`) ir gyvatvorės auga ant nuovažos – prašau praleisti `p.ramps` kontūrus: `N.Nuovaza.offset(r.pts, r.width / 2 + N.Nuovaza.WALL)` + atvirkščias `offset(r.pts, -(r.width / 2 + WALL))`.
 - → K: paprastoje versijoje (`body.v-simple`, žymėti klase `builder-only`) paslėpti žargoną: `simui.js` (~96, 140, 146 eil.: „P50, P90“, PERT paaiškinimas – rodyti vieną trukmę), `core/price-summary.js` (`.pr-r`/`.pr-u` – P50/P90 ir rezervo eilutės; dabar slepiama tik CSS), `qbasis.js` / kainų lentelės šaltiniai (kodai, „rev 42“ eilutės detalėse). Kodėl: KELIONE 1, kritikas 1 (5), (14).
 - → I: `catalog-ui.js` (~181 eil.) „Kainos šaltinis … (lentelė rev …)“ – paprastoje versijoje `builder-only`.
 - → L: `site2d.js` editPanel tekstas „Tempkite viršūnes arba visą objektą plane“ → „Dukart spustelėkite, tada tempkite viršūnes arba visą objektą“ (E1.4: vienu paspaudimu niekas nejuda).

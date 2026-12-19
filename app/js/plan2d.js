@@ -403,8 +403,9 @@
     const vars = { w: m(bb.w), h: m(bb.h), s: M.side / 100, a: N.fmtN ? N.fmtN(M.area / 1e4, 0) : M.area / 1e4 };
     return N.t ? N.t(msg, vars) : msg.replace(/\{(\w)\}/g, (x, k) => vars[k]);
   };
-  // tempimo tipai, kurie daikto nejudina (vaizdas, piešimas, matavimas)
-  const NOMOVE = new Set(['pan', 'rect', 'measure']);
+  // tempimo tipai, kurie vartuose (gateDown) nepaverčiami vaizdo stumdymu: daikto nejudina (vaizdas, piešimas, matavimas,
+  // kelių daiktų rėmelis) arba judina tik per aiškią kelių daiktų rankenėlę (ui-kelios.js)
+  const NOMOVE = new Set(['pan', 'rect', 'measure', 'box', 'multimove']);
   const tr = (x, v) => (N.t ? N.t(x, v) : x);
 
   /* ---------- Redaktorius ---------- */
@@ -635,6 +636,7 @@
       if (k === 'h') return { kind: 'handle', h: el.dataset.h, i: +el.dataset.i };
       if (k === 'e') return { kind: 'eng', id: el.dataset.id };
       if (k === 'sup') return { kind: 'support', id: el.dataset.id }; // V2-E5: sija ar kolona (tarpatramis.js)
+      if (k === 'x') return { kind: el.dataset.kind, id: el.dataset.id, level: this.li }; // E3.4: papildomi objektai (plan-ext.js; nuovaža)
       return { kind: { r: 'room', i: 'item', o: 'opening' }[k], id: el.dataset.id };
     }
     isCeil(el) {
@@ -654,6 +656,7 @@
       }
       const t = this.tool;
       if (t === 'select') return this.downSelect(e, w);
+      if (N.PlanExt && N.PlanExt.down && N.PlanExt.down(this, t, w, e)) return; // E3.3 / E3.4: slaptas kambarys, nuovaža (plan-ext.js)
       if (t === 'room' || t === 'zone') {
         const a = this.snap(w, { free: e.altKey, draw: true });
         this.drag = { type: 'rect', a, b: a };
@@ -903,12 +906,33 @@
       }
       this.renderSoon();
     }
+    /** E3.2: sienos atkarpos A–B pastūmimas statmenai (tempiant sieną arba skaičiumi „Pastumti statmenai“).
+        Keičiami tik kambariai, kurių kraštinė guli ant šios atkarpos (bendra siena – abu): vienas mažėja, kitas didėja.
+        Ilgesnė kraštinė (9 m siena prie 1 m sienos) padalijama ties atkarpos galais – susidaro laiptelis (koridorius).
+        Galai slysta kaimyninėmis kraštinėmis (penkiakampio nuožulni siena lieka tiesi); jei kraštinės nesutampa – statmenai.
+        Kambarys neapverčiamas ir nesutraukiamas (< 0,5 m²) – tada lieka paskutinė gera padėtis; grąžina false. */
     moveSegment(d, A, B, dx, dy, e) {
       const p = this.p;
       const L = G.dist(A, B) || 1;
       const u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-u[1], u[0]];
       let k = dx * n[0] + dy * n[1];
-      const onSeg = (v) => { const pr = G.proj(A, B, v); return pr.d < 0.6 && pr.t > -1e-6 && pr.t < 1 + 1e-6; };
+      const tol = 0.6;
+      const onLine = (v) => Math.abs((v[0] - A[0]) * n[0] + (v[1] - A[1]) * n[1]) < tol;
+      const tOf = (v) => (v[0] - A[0]) * u[0] + (v[1] - A[1]) * u[1];
+      const onSeg = (v) => onLine(v) && tOf(v) > -tol && tOf(v) < L + tol;
+      const same = (a, b) => Math.abs(a[0] - b[0]) < tol && Math.abs(a[1] - b[1]) < tol;
+      // kambariai su kraštine ant atkarpos (persidengimas > 1 cm)
+      const owners = new Set();
+      p.rooms.forEach((q, qi) => {
+        const o = d.orig[qi];
+        if (!o || q.level !== this.li || !o.pts || o.pts.length < 3) return;
+        o.pts.forEach((a, i) => {
+          const b = o.pts[(i + 1) % o.pts.length];
+          if (!onLine(a) || !onLine(b)) return;
+          const t0 = Math.min(tOf(a), tOf(b)), t1 = Math.max(tOf(a), tOf(b));
+          if (Math.min(t1, L) - Math.max(t0, 0) > 1) owners.add(qi);
+        });
+      });
       if (!e.altKey) {
         // prisitraukimas prie kitų linijų (be pačių judinamų taškų)
         const skip = new Set();
@@ -919,16 +943,69 @@
         k = this.guides.length ? k2 : N.round(k, this.grid);
       }
       const mv = [n[0] * k, n[1] * k];
+      // savininkų poligonai su įterptais atkarpos galais (jei galas – kraštinės viduje)
+      const polys = new Map();
+      owners.forEach((qi) => {
+        const src = d.orig[qi].pts, out = [];
+        src.forEach((a, i) => {
+          const b = src[(i + 1) % src.length];
+          out.push(a.slice());
+          if (!onLine(a) || !onLine(b)) return;
+          const ta = tOf(a), tb = tOf(b), ins = [A, B].filter((P) => { const tp = tOf(P); return tp > Math.min(ta, tb) + tol && tp < Math.max(ta, tb) - tol; });
+          ins.sort((P, Q) => Math.abs(tOf(P) - ta) - Math.abs(tOf(Q) - ta)).forEach((P) => out.push(P.slice()));
+        });
+        polys.set(qi, out);
+      });
+      // galo P nauja vieta: slysta kampo kraštinėmis (ne ant atkarpos tiesės), jei jos visos lygiagrečios
+      const endPos = (P) => {
+        const dirs = [];
+        polys.forEach((pts) => pts.forEach((v, i) => {
+          if (!same(v, P)) return;
+          [pts[(i + pts.length - 1) % pts.length], pts[(i + 1) % pts.length]].forEach((w) => {
+            if (onLine(w)) return;
+            const l = G.dist(P, w); if (l > 0.5) dirs.push([(w[0] - P[0]) / l, (w[1] - P[1]) / l]);
+          });
+        }));
+        const d0 = dirs[0];
+        if (d0 && dirs.every((q) => Math.abs(q[0] * d0[1] - q[1] * d0[0]) < 0.02)) {
+          const dn = d0[0] * n[0] + d0[1] * n[1];
+          if (Math.abs(dn) > 0.2) return [P[0] + d0[0] * (k / dn), P[1] + d0[1] * (k / dn)];
+        }
+        return [P[0] + mv[0], P[1] + mv[1]];
+      };
+      const PA = endPos(A), PB = endPos(B);
+      const moved = (v) => (same(v, A) ? PA : same(v, B) ? PB : [v[0] + mv[0], v[1] + mv[1]]);
+      const R = (v) => [Math.round(v[0]), Math.round(v[1])];
+      const next = new Map();
+      polys.forEach((pts, qi) => {
+        if (!k) { next.set(qi, d.orig[qi].pts.map((v) => v.slice())); return; }
+        const res = [], m = pts.length;
+        pts.forEach((v, i) => {
+          if (!onSeg(v)) { res.push(v.slice()); return; }
+          // galas, už kurio kraštinė tęsiasi ta pačia tiese – lieka ir nejudantis taškas (laiptelis)
+          const pv = pts[(i + m - 1) % m], nx = pts[(i + 1) % m];
+          const outP = onLine(pv) && !onSeg(pv), outN = onLine(nx) && !onSeg(nx);
+          if (outP) res.push(v.slice());
+          res.push(R(moved(v)));
+          if (outN) res.push(v.slice());
+        });
+        // be pasikartojančių taškų
+        next.set(qi, res.filter((v, i) => !same(v, res[(i + 1) % res.length])));
+      });
+      // apsauga: kambarys neapsiverčia ir nesusitraukia
+      for (const [qi, pts] of next) {
+        const a0 = G.area(d.orig[qi].pts), a1 = G.area(pts);
+        if (pts.length < 3 || Math.sign(a0) !== Math.sign(a1) || Math.abs(a1) < 0.5e4) return false;
+      }
       p.rooms.forEach((q, qi) => {
-        if (q.level !== this.li) return;
-        const o = d.orig[qi];
-        q.pts = o.pts.map((v) => (onSeg(v) ? [Math.round(v[0] + mv[0]), Math.round(v[1] + mv[1])] : v.slice()));
+        if (q.level !== this.li || !d.orig[qi]) return;
+        q.pts = next.has(qi) ? next.get(qi) : d.orig[qi].pts.map((v) => v.slice());
       });
       p.openings.forEach((q, qi) => {
         const o = d.origO[qi];
         if (!o || q.level !== this.li) return;
         const pr = G.proj(A, B, [o.x, o.y]);
-        if (pr.d < 30 && pr.t > 0 && pr.t < 1) { q.x = o.x + mv[0]; q.y = o.y + mv[1]; }
+        if (pr.d < 30 && pr.t > 0 && pr.t < 1) { q.x = o.x + mv[0]; q.y = o.y + mv[1]; } else { q.x = o.x; q.y = o.y; }
       });
       if (d.origI) p.items.forEach((q, qi) => {
         const o = d.origI[qi];
@@ -938,7 +1015,20 @@
         const pr = G.proj(A, B, [o.x, o.y]);
         if (pr.d < dm.d / 2 + 30 && pr.t > 0 && pr.t < 1) { q.x = o.x + mv[0]; q.y = o.y + mv[1]; }
       });
+      d.moved = !!k;
+      d.mid2 = [(PA[0] + PB[0]) / 2, (PA[1] + PB[1]) / 2];
       this.app.changed(true);
+      return true;
+    }
+    /** E3.2: pastumtos bendros sienos naujas raktas (siena per tašką mid lygiagreti u) – pažymėjimas ir judinimo režimas išlieka. */
+    reselWall(mid, u) {
+      const A = this.app, g = N.levelGeom(this.p, this.li);
+      const nw = g.walls.find((q) => { if (!q.derived) return false; const L = G.dist(q.a, q.b) || 1, c = Math.abs(((q.b[0] - q.a[0]) * u[1] - (q.b[1] - q.a[1]) * u[0]) / L); return c < 0.02 && G.proj(q.a, q.b, mid).d < 1.5; });
+      if (!nw) return null;
+      const was = MM.is(A.sel);
+      A.sel = { kind: 'wall', key: N.wallKey(nw), wall: nw };
+      if (was) MM.key = MM.k(A.sel);
+      return nw;
     }
     up(e) {
       const d = this.drag;
@@ -974,6 +1064,7 @@
         }
       }
       if (d.type === 'movesup' && N.Span && N.Span.dragEnd(this.app, d)) { this.app.commit(); this.render(); return; } // V2-E5
+      if (d.type === 'movewall' && d.mid2) { const L = G.dist(d.wall.a, d.wall.b) || 1; this.reselWall(d.mid2, [(d.wall.b[0] - d.wall.a[0]) / L, (d.wall.b[1] - d.wall.a[1]) / L]); }
       if (['moveroom', 'vertex', 'edge', 'movewall', 'moveitem', 'moveopen', 'owidth', 'rotate', 'iresize', 'movefw', 'fwall'].includes(d.type) || (d.type === 'moveeng' && d.moved)) {
         this.app.commit();
       }
@@ -1340,6 +1431,7 @@
       if (N.Norms && N.Norms.planOverlay) try { world += N.Norms.planOverlay(p, this.li, s, { live: this.app.normsLive !== false }); } catch (e) { console.warn('Normų sluoksnis', e); }
       if (N.Span && N.Span.planOverlay) try { world += N.Span.planOverlay(p, this.li, s); } catch (e) { console.warn('T34 sluoksnis', e); } // laikančios vidinės sienos, sijos, kolonos, paryškintas laukas
       if (this.app.engOn && N.Eng) world += N.Eng.drawSVG(p, this.li, this.app.engLayers, { scale: s, sel, interactive: this.tool === 'select' && !this.app.engPlace, ghost: this.app.engPlace ? { k: this.app.engPlace, w: this.cursor } : null });
+      if (N.PlanExt && N.PlanExt.draw) world += N.PlanExt.draw(this, p, this.li, s); // E3.3 / E3.4: slapti kambariai, nuovažos (plan-ext.js)
       // matmenys
       world += this.dims();
       // rankenėlės

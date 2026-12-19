@@ -17,3 +17,9 @@
 
 Sąmatos eilutės naujiems elementams (nuovaža, slaptas kambarys) – per K (prašymas `→ K`), kol jų nėra – „Trūksta kainos“ eilutė (niekada tyliai neprapuola).
 Ribotuvai (kas leidžiama) – E12.
+
+## Papildyta pagal kritiko palyginimą su Cedreo / HomeByMe / Homestyler (2026-12-19)
+- **E2:** (6) pirmo asmens režime spustelėjus grindis – nueinama ten, ūgis keičiamas, žvilgsnis tempiant; (9) išsaugomi kameros taškai + trys aiškūs kameros tipai; (7) 2D langelis vienu paspaudimu apkeičiamas su pagrindiniu 3D vaizdu.
+- **E3:** (2) judinimo rankenos pažymėtam daiktui 2D ir 3D (judinimo režime) + kelių daiktų pažymėjimas (Shift / rėmelis).
+- **E5:** (1) pradžios vedlys „forma + dydis + aukštų skaičius“ greitam startui; (10) šablonai su 3D miniatiūra ir pasirinkimu „palikti / nuimti baldus“.
+- **Vėliau:** (14) 360° panoramos ir trumpas pasivaikščiojimo video bendrinimui.
