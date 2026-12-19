@@ -6,6 +6,19 @@ Vertimai (EN): `app/js/i18n-en-aplinka.js`.
 
 Šį failą keičia tik ši sesija. Atsakymai į kitų prašymus – jų failuose, eilute `← <SRITIS>: padaryta, commit xxx`.
 
+## Ką padariau šiandien (2026-12-19, paprastai)
+- Lauko zonos (veja, terasa) nebegali užlipti ant namo; „Kalva“ plane ir 3D rodo tą patį.
+- Reljefą renkate iš paveikslėlių su slankikliu (aukščių skirtumas, kryptis) arba tinkleliu 1–20 m; 3D šlaitas matomas **visiems 29 šablonams** (yra testas).
+- Matote sklypą prieš namą ir po jo, oro tarpą po namu ir tris paruošimo pasiūlymus su kaina ir žemės darbais.
+- 3D žemė tikroviškesnė: žolės lopai ir kuokštai, šlaitų gruntas, sienučių antdėklai, įėjimo laiptai su turėklais.
+- Tvoros, gyvatvorės ir žemos sienelės 3D seka šlaitą.
+- Sodas: takai (su plotu ir apšvietimu), tvenkinys, girliandos, prožektoriai; tvoros ir lauko dangos – iš išorės gaminių katalogo.
+- Augalų katalogas padidėjo nuo 31 iki 147 rūšių (kaina ir šaltinis prie kiekvienos; 70 reikia patikrinti).
+- Dukart paspaudus sodo objektą – skydelis su jo nustatymais (danga, tvora, augalas, šviestuvas, laiptai…).
+- Specialistų mygtukai (geodezijos DXF, LKS-94) paprastoje versijoje paslėpti.
+- Angliški vertimai pridėti. Testai: `npm run test:aplinka` – 22/22 žali.
+- Dar laukia: P turi įdėti `plants-extra.js` žymą į `index.html`; K – laiptų betono kiekį į sąmatą.
+
 ## Būsena
 
 Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu būdu ir užrašau čia):
@@ -92,4 +105,5 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 - → K: įėjimo laiptai (`N.Terrain.entranceStairs(p)`: `vol` m³ betono, `steps` pakopų, `w` m) – pridėti sąmatos eilutę (betoniniai laiptai, kaina už m³ arba pakopą) ir turėklus (`rise` > 50 cm).
 - → X: kai patogu, perkelti `buildTerrain` / sienučių piešimą iš `parts3d/c-roof.js` į `parts3d/i-site.js` (arba palikti; mano detalės veikia ir taip).
 - → P: `app/index.html` – po `<script src="js/plants-growth.js">` (prieš `site-prices.js`) įdėti `<script src="js/plants-extra.js"></script>` (papildo `window.SHEET_PLANTS`, kainos ir katalogas – per `site-prices.js`). Kodėl: augalų katalogo plėtra; be žymos nauji augalai nerodomi. Testas `aplinka-augalai` ją įdeda pats.
+- → P: galima sulieti `darbas/aplinka` (22/22 `test:aplinka`; sulieta su `darbas/p` iki e4d049e; sklypo skydelių „Importuoti geodeziją (DXF)“ ir „Ribų taškai LKS-94“ – `builder-only`; užstatymo intensyvumas / SŽNS tekstų mano failuose nėra – `norms.js` (P), lentelės eilutė jau `builder-only`).
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)
