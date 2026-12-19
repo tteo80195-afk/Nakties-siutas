@@ -5,7 +5,7 @@
   const N = (window.N = window.N || {});
   N.I18N = N.I18N || {};
   const d = {
-    "Statyti": "Build",
+    "Statyti": "Start construction",
     "statybos trukmė": "construction time",
     "val.": "h",
     "brigada": "crew",

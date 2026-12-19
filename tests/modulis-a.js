@@ -42,6 +42,8 @@ const chk = (ok, name, info) => { out.push({ ok: !!ok, name }); console.log((ok 
   pg.on('console', (m) => { if (m.type() === 'error' && !/GL Driver|favicon/.test(m.text())) errs.push(m.text()); });
   await pg.goto('http://localhost:' + srv.address().port + '/', { waitUntil: 'domcontentloaded', timeout: 180000 });
   await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.Interior && N.Core.Rules && N.Core.Runs, null, { timeout: 60000 });
+  // 2026-12-19: K įrašė PF-PAX-DRAWER*/SLIDE, PF-ENHET-*, PF-VENTO-* kainas į N.PRICES; šis testas tikrina „trūksta kainos“ mechaniką – kodai laikinai pašalinami
+  await pg.evaluate(() => { Object.keys(N.PRICES).filter((k) => /^PF-(PAX-(DRAWER|SLIDE)|ENHET-(DOORS|B40|B80)|VENTO-W)/.test(k)).forEach((k) => { delete N.PRICES[k]; }); N.PRICES_REV = (N.PRICES_REV || 0) + 1; });
 
   /* ---------- 2. Vertintojas ir linijos sprendiklis ---------- */
   const U = await pg.evaluate(() => {

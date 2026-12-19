@@ -42,7 +42,7 @@ const hard = drv + pat + deck + pool;
 const lawn = site - foot - hard; // veja = sklypas − užstatymas (išorinis kontūras) − kietosios dangos ir baseinas
 const treePit = 0.8 * 0.8 * 0.6, mulch = Math.PI * 0.6 * 0.6; // medžio laja 400 cm: duobė 0,3 × laja ≤ 80 cm, gylis 60; mulčias Ø 0,6 × laja ≤ 120 cm
 /* Kainos (m + d) – N.Core.PriceBook, kainų lapo skyrius „Aplinka“ (prices.js / prices-sheet.js), perrašyta 2026-12-14 po V2-E8 sulyjimo */
-const PR = { 'TVR-01': 20.5, 'TVR-04': 1200, 'TVR-05': 400, 'TVR-06': 490, 'TVR-07': 200, 'TER-01': 67, 'TER-04': 10, 'DNG-01': 27, 'DNG-02': 25, 'DNG-05': 15, 'PAM-04': 24, 'APL-ZEM-01': 16.5, 'AUG-01': 80, 'APL-MUL-01': 5, 'AUG-05': 3.5, 'BAS-01': 20000 };
+const PR = { 'TVR-01': 20.5, 'TVR-04': 1200, 'TVR-05': 400, 'TVR-06': 490, 'TVR-07': 200, 'TER-01': 67, 'TER-04': 10, 'DNG-01': 31, 'DNG-02': 25, 'DNG-05': 15, 'PAM-04': 24, 'APL-ZEM-01': 16.5, 'AUG-01': 80, 'APL-MUL-01': 5, 'AUG-05': 3.5, 'BAS-01': 20000 };
 /* TK-264: projekte baseinas betoninis (cfg.type = concrete); kainų lape „Aplinka“ yra tik kompozitinis BAS-01 (20 000 €), betoninio kodo nėra –
    prielaida (kaip senojoje programos logikoje: kompozitinis = 0,8 × betoninio): betoninis = 20 000 / 0,8 = 25 000 €. Iki 2026-12-14 rankinis čia
    klaidingai ėmė kompozitinio kainą (atkartojo TK-264). */
