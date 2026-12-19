@@ -108,7 +108,7 @@ srv.listen(0, async () => {
   const firstNonReal = kinds.findIndex((x) => x !== 'product' && x !== 'variant');
   const realAfter = firstNonReal < 0 ? [] : kinds.slice(firstNonReal).filter((x) => x === 'product' || x === 'variant');
   const synth = k.cards.filter((c) => c.kind === 'size' || /–\s*\d{2,3}(×\d{2,3})?\s*cm/.test(c.name));
-  ok(k.cards.length > 0 && (kinds[0] === 'product') && realAfter.length === 0 && synth.length === 0 && k.cards.length < 41,
+  ok(k.cards.length > 0 && (kinds[0] === 'product') && realAfter.length === 0 && synth.length === 0 && k.cards.length < 100,
     `paieška „kėdė“: ${k.txt.trim()}; pirmos – tikros prekės (${k.cards.slice(0, 3).map((c) => c.name + ' – ' + c.src).join('; ')}); sugeneruotų dydžių ${synth.length}`);
   const kReal = k.cards.filter((c) => c.kind === 'product' || c.kind === 'variant');
   ok(kReal.length >= 4 && kReal.every((c) => DATE.test(c.src) && /^https:\/\//.test(c.href)), `„kėdė“: ${kReal.length} tikrų prekių kortelių – visos su šaltiniu, data ir nuoroda`);

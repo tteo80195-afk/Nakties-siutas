@@ -82,6 +82,22 @@ srv.listen(0, async () => {
   const tr = await pg.evaluate(() => { const t = N.IK.tree(); return { g: Object.keys(t), sofos: (t['Svetainė'] || {})['Sofos'] || [], lights: Object.keys(t['Šviestuvai'] || {}) }; });
   ok(tr.g.includes('Svetainė') && tr.g.includes('Šviestuvai') && tr.sofos.length >= 6 && tr.sofos.every((f) => f.variants.length >= 1), `schema: ${tr.g.join(', ')}; Sofos šeimų ${tr.sofos.length}; šviestuvų subkategorijos: ${tr.lights.join(', ')}`);
 
+  // 5b. Keitimas ir šviesa
+  const sw = await pg.evaluate(() => {
+    const it = { id: 'q1', cat: 'ik-sofa-skand', color: '#cfcac1', level: 0, x: 100, y: 100, rot: 90, z: 5 };
+    const C = N.IK.swapCandidates(it, { limit: 40 });
+    const pick = C.find((c) => c.cat === 'ik-sofa-modern');
+    const old = pick ? N.IK.swap(it, pick) : null;
+    const lamp = N.IK.lampOf({ cat: 'ik-l-pendant-dome' }), none = N.IK.lampOf({ cat: 'ik-sofa-skand' });
+    const ids = Object.keys(N.ITEMS).filter((k) => k.startsWith('ik-'));
+    const bad = ids.filter((k) => !N.itemThumb(k, null, 48));
+    return { n: C.length, sameClass: C.every((c) => N.IK.swapClass({ cat: c.cat }) === N.IK.swapClass({ cat: 'ik-sofa-skand' })), hasDelta: C.every((c) => typeof c.delta === 'number'), pick: !!pick, after: { cat: it.cat, rot: it.rot, x: it.x, z: it.z }, old: old && old.cat, lamp, none, bad, total: ids.length };
+  });
+  ok(sw.n >= 8 && sw.sameClass && sw.hasDelta && sw.pick, `keitimo siūlymai: ${sw.n}, visi to paties tipo, su kainos skirtumu`);
+  ok(sw.after.cat === 'ik-sofa-modern' && sw.after.rot === 90 && sw.after.x === 100 && sw.after.z === 5 && sw.old === 'ik-sofa-skand', 'keitimas išlaiko vietą, posūkį ir aukštį');
+  ok(sw.lamp && sw.lamp.kind === 'ceil' && sw.lamp.lm > 0 && /^#[0-9a-f]{6}$/.test(sw.lamp.color) && sw.none === null, `šviestuvo šviesos duomenys: ${JSON.stringify(sw.lamp)}`);
+  ok(sw.bad.length === 0, `visų ${sw.total} parametrinių šeimų 3D modeliai nupiešiami` + (sw.bad.length ? ': ' + sw.bad.slice(0, 5).join(', ') : ''));
+
   // 6. Vartotojui matomi tekstai: be vidinio žargono
   await pg.evaluate(() => { const A = N.App; if (A && A.plan) { A.plan.toolOpt.cat = 'ik-sofa-skand'; } });
   const txt = await pg.evaluate(() => {
