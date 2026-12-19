@@ -15,7 +15,7 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 4. [x] Tinklelis kas 1–20 m su taškų aukščiais (`p.site.points`) – 2026-12-19.
 5. [x] Sklypas prieš namą ir po jo; oro tarpas po namu 3D – 2026-12-19.
 6. [x] Paruošimo pasiūlymai be AI (lyginimas + sienutės, cokolinis aukštas, aukšti pamatai) su kaina ir kiekiais – 2026-12-19.
-7. [ ] `parts3d/i-site.js` – tikroviškas reljefas 3D.
+7. [x] `parts3d/i-site.js` – tikroviškas reljefas 3D (žolė, šlaito gruntas, sienučių antdėklai, įėjimo laiptai) – 2026-12-19.
 8. [ ] Sodas: augalų katalogo plėtra, takai, tvoros, vandens telkiniai, apšvietimas.
 
 ### 1. Lauko zonos negali dengti namo (Kritikas 1, KRITINĖ) – padaryta
@@ -49,6 +49,11 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 ### 6. Paruošimo pasiūlymai – padaryta
 - `T.prepOptions(p)` (taisyklės, be AI): A išlyginti + atraminės sienutės, B cokolinis aukštas, C aukšti pamatai (poliai). Kiekviena eilutė – kiekis + kaina iš sąmatos kodų (APL-ZEM-01, PAR-06, PAM-08, APL-SNT-02, PAM-01, PAM-03); pliusai / minusai, „pigiausias“. Skydelis „Sklypo paruošimas – pasiūlymai“ (rodomas, kai žemė po namu skiriasi ≥ 15 cm; su rūsiu – tik pastaba). „Pritaikyti“ nustato `exterior.foundation` + `site.talus` + `site.prep` (vienas atšaukimas). Kainos – lentelės prielaida, tikslinama. Testas `tests/aplinka-paruosimas.js`.
 
+### 7. Tikroviškas reljefas 3D – padaryta (pirmas etapas)
+- `parts3d/i-site.js` po kiekvieno `rebuild`: (1) žemės viršūnių spalvos – lėti žolės lopai, stati dalis (> 22°) pereina į gruntą; (2) žolės kuokštai (`InstancedMesh`, ≤ 5000, lopais, ne po namu / dangomis / šlaituose); (3) atraminių sienučių antdėklas + pamato juosta; (4) įėjimo laiptai: `T.entranceStairs(p)` (aikštelė + pakopos ≤ 17 cm, protakis 30 cm, turėklai kai kritimas > 50 cm). Jungiklis `p.site.detail3d === false`. Ramus stilius, be animacijos. Testas `tests/aplinka-realus-reljefas.js`.
+- X failo reljefo tinklas ir sienutės nekeisti – mano sluoksnis tik papildo. Kai X sutiks, `buildTerrain` galima perkelti čia (→ X: žr. Prašymai).
+- Įėjimo laiptų kiekiai (`T.entranceStairs(p).vol` m³ betono, `steps`) dar neina į sąmatą.
+
 ## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
 
 Šaltiniai (skaityta 2026-12-19): [Atviri duomenys](https://www.geoportal.lt/geoportal/atviri-duomenys), [2025 m. Lidar_DR_LT](https://www.geoportal.lt/geoportal/subscribe/-/asset_publisher/I0YH9ZsWns4x/content/2025-m-lidar_dr_lt). Puslapių tekstą skaitė pagalbinis agentas; pati patikrinau, kad ZIP nuoroda atsako 200 ir viduje yra Esri `.gdb`.
@@ -76,4 +81,6 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 - → P: `app/js/app.js` `renderEmpty()` – nerodyti „Nubraižykite pirmą kambarį“ žingsnyje `ext` (Aplinka), kai pasirinktas sklypo / reljefo skirtukas: dengia sklypo planą, o sklypą galima formuoti prieš namą (Kritikas 1).
 - → P: pasiūlymas B (cokolinis aukštas) turi papildomą cokolio plotą (`T.prepOptions(p).options[1].q.plinth`, m²) – `core/takeoff.js` / `core/foundation.js` jo nemato; kai `p.site.prep === 'B'`, pridėti sąmatos eilutę PAM-08 × cokolio m² (kiekis „iš `N.Terrain`“). Poliai (C) jau skaičiuojami `N.Core.piles`.
 - → K: (1) `data/schedule/lt-vienbutis.json` K01 „Paruošiamieji…“ – pervadinti „Sklypo paruošimas“ ir trukmę susieti su žemės darbais: `T.prepOptions(p)` pasirinkto varianto `q.cut + q.fill` (m³) ir `q.walls` (m); (2) kainų lentelei: atskiri kodai cokoliui (m²), aikštelės lyginimui ir pjūvio išvežimui – dabar naudoju PAM-08, APL-ZEM-01, PAR-06.
+- → K: įėjimo laiptai (`N.Terrain.entranceStairs(p)`: `vol` m³ betono, `steps` pakopų, `w` m) – pridėti sąmatos eilutę (betoniniai laiptai, kaina už m³ arba pakopą) ir turėklus (`rise` > 50 cm).
+- → X: kai patogu, perkelti `buildTerrain` / sienučių piešimą iš `parts3d/c-roof.js` į `parts3d/i-site.js` (arba palikti; mano detalės veikia ir taip).
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)

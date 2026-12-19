@@ -840,6 +840,36 @@
     return out;
   }
   N.Terrain.reliefPoints = reliefPoints; N.Terrain.airGap = airGap; N.Terrain.prepOptions = prepOptions; N.Terrain.gridPoints = gridPoints; N.Terrain.gridCount = gridCount; N.Terrain.gridInfo = gridInfo; N.Terrain.GRID_MAX = GRID_MAX;
+
+  /** Įėjimo laiptai sklype: nuo lauko durų slenksčio (±0,00) iki žemės. Aukštis > 8 cm → pakopos ≤ 17 cm (LT: pakopos 15–17 cm, protakis ≥ 30 cm) + aikštelė.
+      Grąžina { x, y, n:[nx,ny] (į lauką), w, rise, steps, riser, tread, landing, vol (m³ betono), cx, cy } arba null (nėra durų / aukštis mažas). Be AI, taisyklės. */
+  const ST_RISER = 17, ST_TREAD = 30, ST_LAND = 110, ST_MIN = 8;
+  function entranceStairs(p) {
+    if (!p || !p.openings || !p.levels) return null;
+    let g0; try { g0 = N.levelGeom(p, 0); } catch (e) { return null; }
+    if (!g0 || !g0.openings) return null;
+    const polys = N.levelPolys(p, 0);
+    if (!polys.length) return null;
+    const at = g0.openings.find((a) => a.wall && a.o.kind === 'door' && N.DOOR_TYPES && N.DOOR_TYPES[a.o.cat || a.o.type] && N.DOOR_TYPES[a.o.cat || a.o.type].ext);
+    if (!at) return null;
+    const w = at.wall, L = G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L];
+    const pr = G.proj(w.a, w.b, [at.o.x, at.o.y]);
+    const c = [w.a[0] + u[0] * pr.t * L, w.a[1] + u[1] * pr.t * L];
+    let nrm = [-u[1], u[0]];
+    const inside = (q) => polys.some((pg) => G.inPoly(q, pg));
+    const probe = (n) => [c[0] + n[0] * ((w.t || 30) / 2 + 40), c[1] + n[1] * ((w.t || 30) / 2 + 40)];
+    if (inside(probe(nrm)) && !inside(probe([-nrm[0], -nrm[1]]))) nrm = [-nrm[0], -nrm[1]];
+    else if (inside(probe(nrm))) return null;
+    const out = (d) => [c[0] + nrm[0] * ((w.t || 30) / 2 + d), c[1] + nrm[1] * ((w.t || 30) / 2 + d)];
+    const foot = out(ST_LAND + 30), gz = ground(p, foot[0], foot[1]);
+    const rise = -gz; // slenkstis 0
+    if (!(rise > ST_MIN) || rise > 400) return null;
+    const steps = Math.ceil(rise / ST_RISER - 1e-9), riser = rise / steps;
+    const wd = Math.max(120, (at.o.w || 100) + 40), depth = ST_LAND + (steps - 1) * ST_TREAD;
+    const vol = (wd * ST_LAND * (rise - riser / 2) + wd * ST_TREAD * riser * ((steps - 1) * steps / 2)) / 1e6;
+    return { x: c[0], y: c[1], n: nrm, w: wd, rise: Math.round(rise * 10) / 10, steps, riser: Math.round(riser * 10) / 10, tread: ST_TREAD, landing: ST_LAND, depth, vol: Math.round(vol * 100) / 100, door: at.o.id, t: (w.t || 30) / 2 };
+  }
+  N.Terrain.entranceStairs = entranceStairs;
   N.Terrain.zoneOverlap = zoneOverlap;
   N.Terrain.zoneConflicts = zoneConflicts;
   N.Terrain.ZONE_OVERLAP_OK = OVERLAP_OK;
