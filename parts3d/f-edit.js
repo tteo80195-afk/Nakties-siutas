@@ -136,6 +136,7 @@
       g.updateMatrix();
       for (const [m, i] of d.inst) { m.setMatrixAt(i, g.matrix); m.instanceMatrix.needsUpdate = true; m.frustumCulled = false; }
     }
+    if (this._gz && this._gz.visible) { this._gz.position.x = M(d.x); this._gz.position.z = M(d.y); }
     this.dirty = true;
   };
   P._dragSnap = function (e) {
@@ -147,9 +148,11 @@
     const f = ev && planeHit(this, ev, d.yPlane);
     if (!f) return;
     const it = d.it;
-    const r = N.snapItemAt(a.p, d.li, Object.assign({}, it, { rot: d.rot }), [f[0] + d.off[0], f[1] + d.off[1]], !!ev.altKey);
-    d.x = r.x; d.y = r.y;
-    if (r.rot != null) d.rot = r.rot;
+    if (!axisMove(d, f, !!ev.altKey)) {
+      const r = N.snapItemAt(a.p, d.li, Object.assign({}, it, { rot: d.rot }), [f[0] + d.off[0], f[1] + d.off[1]], !!ev.altKey);
+      d.x = r.x; d.y = r.y;
+      if (r.rot != null) d.rot = r.rot;
+    }
     this._dragApply();
     this._editTip(`${ev.altKey ? 'Laisvai' : 'Pritraukiama'} · Δ ${Math.round(Math.hypot(d.x - d.x0, d.y - d.y0))} cm · ${Math.round(d.rot)}°  —  Alt – be pritraukimo, R – 90°, Shift+R – 15°, Esc – atšaukti`);
     (this._dragStats = this._dragStats || []).push(performance.now() - t0);
@@ -178,9 +181,11 @@
     if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || this._paint || !editable(this)) return;
     const a = hostOf(this);
     const s = a.sel;
+    // E3 (kritikas 2): judinimo rankenėlė (rodyklės X / Z, žiedas – laisvai) – tik judinimo režime pažymėtam baldui ar medžiui
+    const gz = s && s.kind === 'item' && this._gzHit ? this._gzHit(e) : null;
     // vilkti galima bet kurį baldą be išankstinio pažymėjimo: tempimas prasideda po 4 px, kitaip – tik pažymima;
     // kamera sukasi tik paspaudus tuščią vietą. Lietimu – tik jau pažymėtą (vienas pirštas kitaip suka vaizdą).
-    const hit = this._surfHit(e, true);
+    const hit = gz ? { kind: 'item', id: s.id } : this._surfHit(e, true);
     if (!hit || hit.kind !== 'item') return;
     // E1.4 (KELIONE 6): vienu paspaudimu niekas nejuda – baldas ar medis tempiamas tik judinimo režime (dukart paspaudus);
     // kitaip paspaudimas tik pažymi, o tempimas suka kamerą (e-view.js).
@@ -207,7 +212,9 @@
       id: it.id, it, li, yPlane: y, off: [it.x - f[0], it.y - f[1]], sx: e.clientX, sy: e.clientY, active: false,
       x0: it.x, y0: it.y, rot0: it.rot || 0, x: it.x, y: it.y, rot: it.rot || 0,
       grp: this.ctx.pick.get(it.id), inst: this._instOf(it.id), last: { clientX: e.clientX, clientY: e.clientY, altKey: e.altKey },
+      axis: gz ? gz.axis : null,
     };
+    if (gz) { this._drag.active = true; this.selGroup.visible = false; el.style.cursor = 'grabbing'; } // rankenėlė – tempimas iškart
   };
   const planeY = (d) => d.yPlane;
   P._dragMove = function (e) {
@@ -227,9 +234,11 @@
     const f = planeHit(this, d.last, planeY(d));
     if (!f) return true;
     const a = hostOf(this);
-    const r = N.snapItemAt(a.p, d.li, Object.assign({}, d.it, { rot: d.rot }), [f[0] + d.off[0], f[1] + d.off[1]], !!e.altKey);
-    d.x = r.x; d.y = r.y;
-    if (r.rot != null) d.rot = r.rot;
+    if (!axisMove(d, f, !!e.altKey)) {
+      const r = N.snapItemAt(a.p, d.li, Object.assign({}, d.it, { rot: d.rot }), [f[0] + d.off[0], f[1] + d.off[1]], !!e.altKey);
+      d.x = r.x; d.y = r.y;
+      if (r.rot != null) d.rot = r.rot;
+    }
     this._dragApply();
     this._editTip(`${e.altKey ? 'Laisvai' : 'Pritraukiama'} · pastumta ${Math.round(Math.hypot(d.x - d.x0, d.y - d.y0))} cm · ${Math.round(d.rot)}°  —  Alt – be pritraukimo, R – 90°, Shift+R – 15°, Esc – atšaukti`);
     (this._dragStats = this._dragStats || []).push(performance.now() - t0);
@@ -541,6 +550,71 @@
     const a = hostOf(this);
     if (iss.length && a) a.toast(iss[0].msg + (iss.length > 1 ? ` (dar ${iss.length - 1})` : ''));
   };
+
+  /* ---------- E3 (kritikas 2): judinimo rankenėlė 3D (judinimo režime pažymėtam baldui ar medžiui) ----------
+     Raudona rodyklė – tik X kryptimi, mėlyna – tik Z (plano Y), žiedas – laisvai (su pritraukimu kaip 2D). Matoma per daiktus.
+     Rodoma, kai N.MoveMode.is(pažymėtas daiktas) ir redaguoti galima (apžvalga, neužrakinta). */
+  /** Ašinis tempimas: true – padėtis nustatyta (be pritraukimo; 1 cm, be Alt – 5 cm žingsnis). */
+  function axisMove(d, f, alt) {
+    if (!d.axis || d.axis === 'xz') return false;
+    const st = alt ? 1 : 5, raw = [f[0] + d.off[0], f[1] + d.off[1]];
+    if (d.axis === 'x') { d.x = d.x0 + Math.round((raw[0] - d.x0) / st) * st; d.y = d.y0; }
+    else { d.y = d.y0 + Math.round((raw[1] - d.y0) / st) * st; d.x = d.x0; }
+    return true;
+  }
+  const gzMat = (c, o) => new T.MeshBasicMaterial({ color: c, depthTest: false, depthWrite: false, transparent: true, opacity: o == null ? 0.95 : o });
+  P._gzBuild = function () {
+    const g = new T.Group();
+    g.name = 'e3-gizmo';
+    const add = (geo, mat, axis, fn) => { const m = new T.Mesh(geo, mat); m.renderOrder = 999; m.userData.gzAxis = axis; if (fn) fn(m); g.add(m); return m; };
+    [['x', '#e5484d'], ['z', '#2f6fed']].forEach(([ax, c]) => {
+      const rot = (m) => { if (ax === 'x') m.rotation.z = -Math.PI / 2; else m.rotation.x = Math.PI / 2; };
+      const sh = add(new T.CylinderGeometry(0.022, 0.022, 1.6, 8), gzMat(c), ax, rot);
+      sh.userData.part = 'shaft';
+      [-1, 1].forEach((k) => add(new T.ConeGeometry(0.07, 0.18, 14), gzMat(c), ax, (m) => {
+        rot(m); if (k < 0) m.rotation[ax === 'x' ? 'z' : 'x'] += Math.PI;
+        m.position[ax] = k * 0.86; m.userData.part = 'tip';
+      }));
+      add(new T.CylinderGeometry(0.1, 0.1, 1.9, 6), gzMat(c, 0), ax, rot).userData.part = 'hit'; // platesnė paspaudimo zona
+    });
+    add(new T.RingGeometry(0.13, 0.21, 28), gzMat('#f5a524'), 'xz', (m) => { m.rotation.x = -Math.PI / 2; m.material.side = T.DoubleSide; m.userData.part = 'ring'; });
+    g.visible = false;
+    this.scene.add(g);
+    return (this._gz = g);
+  };
+  /** Rankenėlės matomumas ir vieta pagal pažymėjimą ir judinimo režimą. */
+  P._gzUpdate = function () {
+    if (!this.scene) return;
+    const a = hostOf(this), MMx = N.MoveMode, s = a && a.sel;
+    const it = s && s.kind === 'item' && MMx && MMx.is(s) && editable(this) ? a.p.items.find((q) => q.id === s.id) : null;
+    const g = this._gz || (it ? this._gzBuild() : null);
+    if (!g) return;
+    const was = g.visible;
+    g.visible = !!it;
+    if (it) {
+      const dm = N.itemDims ? N.itemDims(it) : { w: 100, d: 100 }, sc = N.clamp ? N.clamp(Math.max(dm.w, dm.d) / 100 * 0.7 + 0.4, 0.6, 3) : 1;
+      g.position.set(M(it.x), M(N.levelZ(a.p, it.level || 0)) + 0.06, M(it.y));
+      g.scale.setScalar(sc);
+    }
+    if (was !== g.visible || it) this.dirty = true;
+  };
+  /** Paspausta rankenėlė: { axis: 'x' | 'z' | 'xz' } arba null. */
+  P._gzHit = function (e) {
+    const g = this._gz;
+    if (!g || !g.visible) return null;
+    g.updateMatrixWorld(true);
+    const hits = rayFrom(this, e).intersectObjects(g.children, false);
+    const h = hits.find((x) => x.object.userData.gzAxis);
+    return h ? { axis: h.object.userData.gzAxis } : null;
+  };
+  const _updSel = P._updateSel;
+  if (_updSel) P._updateSel = function () { const r = _updSel.apply(this, arguments); try { this._gzUpdate(); } catch (err) { console.error('3D rankenėlė', err); } return r; };
+  const _setMode = P.setMode;
+  if (_setMode) P.setMode = function () { const r = _setMode.apply(this, arguments); if (this._gz) this._gzUpdate(); return r; };
+  if (N.MoveMode && typeof N.MoveMode.changed === 'function') {
+    const _mmc = N.MoveMode.changed;
+    N.MoveMode.changed = function () { const r = _mmc.apply(this, arguments); const v = N.App && N.App.v3; if (v && v._gzUpdate) v._gzUpdate(); return r; };
+  }
 
   /* ---------- Apgaubiami e-view.js metodai ---------- */
   const _bind = P._bind;

@@ -450,6 +450,7 @@
 
   /* ---------- Lauko zonos ---------- */
   function buildOutdoor(ctx) {
+    safe(() => buildRamps(ctx), 'nuovažos'); safe(() => buildSecretHatches(ctx), 'slapti liukai'); // E3.4 / E3.3 (b3-nuovaza.js, b4-slaptas.js)
     const { p, root } = ctx;
     for (const r of p.rooms) {
       if (!N.isOutdoor(r) || r.pts.length < 3) continue;
@@ -515,7 +516,7 @@
       const grp = new T.Group();
       grp.position.set(M(c[0]), M(z0 + (o.sill || 0)), M(c[1]));
       grp.rotation.y = Math.atan2(-u[1], u[0]);
-      const dims = { w: M(o.w), h: M(o.h), t: M(w.t), ext: extSide };
+      const dims = { w: M(o.w), h: M(o.h), t: M(w.t), ext: extSide, rp, rn }; // rp / rn – kambariai +n / −n pusėje (E3.3 slaptos durys)
       try {
         if (o.kind === 'window') buildWindow(grp, o, dims, p);
         else buildDoor(grp, o, dims, p);
@@ -604,6 +605,7 @@
   }
   function buildDoor(grp, o, D, p) {
     const dt = N.DOOR_TYPES[o.cat] || N.DOOR_TYPES[o.type] || N.DOOR_TYPES['int-flat'];
+    if (dt.secret && typeof buildSecretDoor === 'function' && buildSecretDoor(grp, o, D, p, dt)) return; // E3.3: slapto kambario maskuotė (b4-slaptas.js)
     const style = dt.style;
     if (style === 'opening') return;
     const w = D.w, h = D.h, t = D.t;

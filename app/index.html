@@ -80,17 +80,23 @@
   <section id="v3" class="v3 card" aria-label="3D vaizdas">
     <div id="v3c" class="v3c"></div>
     <div class="v3bar">
-      <button id="v3walk" class="vb" title="Vaikščioti po namą (W, A, S, D)"><svg class="ic" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 2v4M7 12l3-4h4l2 4M11 8l-1 7"/></svg><span>Vaikščioti</span></button>
+      <div id="v3cam" class="vseg" role="group" aria-label="Kameros vaizdas">
+        <button type="button" data-cam="top" class="vb on" aria-pressed="true" title="Iš viršaus: sukite, artinkite ir apžiūrėkite namą"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/><path d="M12 1v3"/></svg><span>Iš viršaus</span></button>
+        <button type="button" data-cam="third" class="vb" aria-pressed="false" title="Trečiu asmeniu: kamera seka figūrėlę iš už nugaros (spustelėkite grindis – eiti ten)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="5" r="2"/><path d="M15 8v7l-2 6M15 15l2 6M12 11h6"/><path d="M3 15l5-3v6z"/></svg><span>Trečiu asmeniu</span></button>
+        <button type="button" id="v3walk" data-cam="first" class="vb" aria-pressed="false" title="Pirmu asmeniu: žiūrite figūrėlės akimis (spustelėkite grindis – eiti, W A S D)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Pirmu asmeniu</span></button>
+      </div>
       <button id="v3cut" class="vb" title="Rodyti tik šį aukštą be stogo"><svg class="ic" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M3 10h18" stroke-dasharray="2 2"/></svg><span>Be stogo</span></button>
       <button id="v3fit" class="vb" title="Rodyti visą namą" aria-label="Rodyti visą namą"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button id="v3views" class="vb" aria-expanded="false" aria-controls="v3pop" title="Išsaugoti vaizdai, figūrėlės ūgis ir spalva"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Vaizdai</span></button>
       <button id="v3big" class="vb" title="Suskleisti arba išskleisti 2D plano langelį (3)" aria-label="Suskleisti arba išskleisti 2D planą"><svg class="ic" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
     </div>
+    <div id="v3pop" class="v3pop card" hidden role="dialog" aria-label="Vaizdai ir figūrėlė"></div>
     <div id="v3hint" class="v3hint" hidden></div>
     <div id="v3load" class="v3load">3D vaizdas kraunasi…</div>
   </section>
 
   <section id="cv" class="cv" aria-label="2D planas">
-    <div class="inbar" id="inbar"><span class="inttl" id="inTitle">2D planas</span><button id="inFold" class="inb" aria-expanded="true" title="Suskleisti 2D plano langelį (3)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span>Suskleisti</span></button></div>
+    <div class="inbar" id="inbar"><span class="inttl" id="inTitle">2D planas</span><span class="inbs"><button id="inSwap" class="inb" aria-pressed="false" title="Apkeisti 2D ir 3D: 2D planas – didelis vaizdas, 3D – langelyje"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8"/></svg><span>Apkeisti 2D ir 3D</span></button><button id="inFold" class="inb" aria-expanded="true" title="Suskleisti 2D plano langelį (3)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span>Suskleisti</span></button></span></div>
     <svg id="svg" role="img" aria-label="Aukšto planas"></svg>
     <div class="zoomw"><div id="scale"><span></span></div>
       <div class="zoom card">
@@ -261,5 +267,11 @@
 <script src="js/ui-start.js"></script>
 <!-- E1 ui-item (pasirinkimas: dukart – judinti; skydelio padėtis ir matmenys) -->
 <script src="js/ui-item.js"></script>
+<!-- E3.3 / E3.4: plano įrankiai „Slaptas kambarys“ ir „Nuovaža“ (plan-ext.js – registracija) -->
+<script src="js/plan-ext.js"></script>
+<script src="js/ui-slaptas.js"></script>
+<script src="js/nuovaza.js"></script>
+<!-- E3 ui-kelios (kelių daiktų pažymėjimas: Shift / rėmelis; judinimo rankenėlės) -->
+<script src="js/ui-kelios.js"></script>
 </body>
 </html>

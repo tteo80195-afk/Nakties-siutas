@@ -466,6 +466,13 @@
       add('interior', sp.id, 1, { mult: sp.mult, name: c.name, level: it.level, b: B('1 laiptai', [{ k: 'item', id: it.id }]) });
       add('interior', 'LAI-04', N.stairRail ? N.stairRail(it, p) : 4, { name: 'Laiptų turėklai', level: it.level, b: B('turėklų ilgis atvirose laiptų pusėse ir angos aptvare (N.stairRail)', [{ k: 'item', id: it.id }]) });
     });
+    return out.concat(extras(p, X)); // E3.3 / E3.4: nuovažos, slapto kambario liukas (estimate.js kviečia stairs)
+  }
+  /** E3.3 / E3.4: papildomų elementų eilutės – C.takeoff.ext(fn), fn(p, X, add); be kainos kodo – „Trūksta kainos“ (PriceBook.missing). */
+  const EXT = [];
+  function extras(p, X) {
+    const { out, add } = collector();
+    EXT.forEach((f) => { try { f(p, X, add); } catch (e) { console.error('takeoff ext', e); } });
     return out;
   }
 
@@ -694,6 +701,7 @@
   const takeoff = (p, X) => { X = X || ctx(p); return [].concat(...Object.values(SECTIONS).map((f) => f(p, X))); };
   Object.keys(SECTIONS).forEach((k) => { takeoff[k] = (p, X) => SECTIONS[k](p, X || ctx(p)); });
   takeoff.ctx = ctx;
+  takeoff.ext = (fn) => { if (typeof fn === 'function' && !EXT.includes(fn)) EXT.push(fn); };
   /** Takeoff eilutės kaina – ta pati formulė kaip estimate.js add(): (m + d) × daugiklis × kiekis + priedas × kiekis (N.Core.PriceBook);
       be kainos – 0 € (src 'missing'). Grąžina sąmatos formos eilutę {stage, id, code, name, qty, unit, m, d, t, h, src, level, mult, tag, b, origin}. */
   takeoff.priced = (l) => {

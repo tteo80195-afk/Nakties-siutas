@@ -19,7 +19,7 @@
       v: { type: 'number', def: 1, note: 'v1 versijos laukas – paliekamas senam kodui' },
       id: { type: 'string', req: true },
       name: { type: 'string', def: 'Mano namas' },
-      settings: { type: 'object', req: true, note: 'extWall / intWall (cm) – iki E4 pabaigos numatytųjų sienų storio (migracijos) šaltinis' },
+      settings: { type: 'object', req: true, note: 'extWall / intWall (cm) – iki E4 pabaigos numatytųjų sienų storio (migracijos) šaltinis; userHeight (cm, 100–230) ir figColor (yellow | white | black) – E2 figūrėlė' },
       levels: { type: 'array', req: true, note: '{ idx, height, slab } cm' },
       rooms: { type: 'array', req: true, note: '{ id (unikalus), level, type, pts[[x,y]] sienų ašimis }' },
       walls: { type: 'array', def: [], note: 'rankinės sienos ir tvoros { id, level, a, b, t, kind }' },
@@ -32,6 +32,8 @@
       wallProps: { type: 'object', def: {}, since: 2, note: 'raktas w:<A>|<B|ext>:<n> arba m:<sienos id> → { asm?, set?: { sluoksnis: mm }, bearing?: true }' },
       supports: { type: 'array', since: 2, note: '{ id, kind: beam|column, level, a, b | x, y, product, slab } (S1)' },
       bearing: { type: 'array', note: 'T34: laikančiomis pažymėtos linijos { level, a, b } (S1)' },
+      ramps: { type: 'array', since: 2, note: 'E3.4: nuovažos { id, type: straight|turn90|curved|zigzag, fromLevel (−2|−1), toLevel (−1|0), pts [[x,y]] ašis nuo apačios (namo) į viršų, width cm; x, y, dir, len, len2, side, rad, ang, legs – parametrai (app/js/nuovaza.js) }; neprivalomas' },
+      views: { type: 'array', note: 'E2: išsaugoti kameros vaizdai [{ name, type: top | third | first, pos: [x, y, h], target: [x, y, h], level? }] – plano cm, h – aukštis cm; neprivalomas (nėra – nėra vaizdų); sąmatos nekeičia' },
       ui: { type: 'object', def: { version: 'simple' }, note: 'E1.3: sąsajos versija { version: simple | builder } (ui-start.js; builder = statybininko režimas N.Pro); sąmatos nekeičia' },
     },
     /* E1 (Apdaila prašymas): neprivalomi apdailos lizdai įrašų viduje. Numatytoji – nėra (migracija nieko neprideda; nėra = „nėra“).
@@ -40,6 +42,7 @@
       'rooms[].skirting': { type: 'string|object', note: 'grindjuostė: N.APDAILA.trims id (kind skirting) arba { id, h? (mm) }; „none“ – be grindjuostės' },
       'rooms[].cornice': { type: 'string|object', note: 'karnizas / lubų juostelė: N.APDAILA.trims id (kind cornice) arba { id, h? (mm) }; „none“ – be' },
       'openings[].sillMat': { type: 'string|object', note: 'palangė: gaminio id (LAN-07/08 …) arba { in?: id, out?: id } – vidaus / išorės' },
+      'rooms[].secret': { type: 'boolean', note: 'E3.3: slaptas kambarys; secretKind: wall|bookcase|mirror|hatch; įėjimas – durys N.DOOR_TYPES secret-<kind> (apdaila-durys.js) su o.secretOf = kambario id arba r.hatch { x, y, w, d } cm (grindų liukas virš kambario)' },
       'items[stairs].finish': { type: 'string|object', note: 'laiptų (N.ITEMS[cat].stairs) apdaila: medžiagos id arba { tread?, riser?, rail? } – pakopos, kylis, turėklas' },
     },
   };
@@ -110,6 +113,24 @@
       if (N.ITEMS && N.ITEMS[it.cat] && !N.ITEMS[it.cat].stairs) W('items[' + i + '].finish – tik laiptams');
       slot(it.finish, 'items[' + i + '].finish', ['tread', 'riser', 'rail'], null);
     });
+    // E3.3 / E3.4: slaptas kambarys ir nuovažos – neprivalomi; netinkama forma – įspėjimas
+    (Array.isArray(p.rooms) ? p.rooms : []).forEach((r, i) => {
+      if (!isObj(r) || r.secret == null) return;
+      if (typeof r.secret !== 'boolean') W('rooms[' + i + '].secret – true/false');
+      if (r.secretKind != null && !['wall', 'bookcase', 'mirror', 'hatch'].includes(r.secretKind)) W('rooms[' + i + '].secretKind – wall|bookcase|mirror|hatch');
+      if (r.hatch != null && !(isObj(r.hatch) && isNum(r.hatch.x) && isNum(r.hatch.y))) W('rooms[' + i + '].hatch – reikia { x, y }');
+    });
+    if (p.ramps != null) {
+      if (!Array.isArray(p.ramps)) E('ramps nėra masyvas');
+      else p.ramps.forEach((R, i) => {
+        const at = 'ramps[' + i + ']';
+        if (!isObj(R)) return E(at + ' nėra objektas');
+        if (!['straight', 'turn90', 'curved', 'zigzag'].includes(R.type)) W(at + '.type – straight|turn90|curved|zigzag');
+        if (!Number.isInteger(R.fromLevel) || !Number.isInteger(R.toLevel) || R.fromLevel >= R.toLevel) W(at + ' – fromLevel < toLevel (sveikieji)');
+        if (!Array.isArray(R.pts) || R.pts.length < 2 || !R.pts.every(isPt)) W(at + '.pts – reikia ≥ 2 taškų');
+        if (!isNum(R.width) || R.width <= 0) W(at + '.width – plotis cm > 0');
+      });
+    }
     const KEY_RE = Core.walls ? Core.walls.KEY_RE : /^(w:[^:|]+(\|[^:|]+)+:\d+|m:.+)$/;
     const LIB = Core.ASSEMBLIES || {};
     if (p.wallProps != null && !isObj(p.wallProps)) E('wallProps nėra objektas');
@@ -145,6 +166,10 @@
       if (p.site.confirmedBy != null && !['user', 'data'].includes(p.site.confirmedBy)) E('site.confirmedBy – user arba data');
       const nr = p.site.north;
       if (nr != null && nr !== '' && !(isNum(+nr) && +nr >= 0 && +nr < 360)) E('site.north – laipsniai 0–359');
+    }
+    if (p.views != null) {
+      if (!Array.isArray(p.views)) W('views – reikia masyvo (E2)');
+      else p.views.forEach((v, i) => { if (!isObj(v) || !isPt(v.pos) || !isPt(v.target) || !['top', 'third', 'first'].includes(v.type)) W('views[' + i + '] – { name, type: top|third|first, pos, target } (E2)'); });
     }
     if (p.ui != null && !(isObj(p.ui) && (p.ui.version == null || ['simple', 'builder'].includes(p.ui.version)))) W('ui.version – simple arba builder (E1.3)');
     const ex = p.exterior || {};

@@ -35,6 +35,7 @@
     build: [],
     docs: [],
   };
+  N.PlanExt = Object.assign(N.PlanExt || {}, { TOOLS, STEP_TOOLS }); // E3.3 / E3.4: papildomi plano įrankiai (plan-ext.js)
   // N1 zonos (ui-kit.js N.UI.ZONES): „Išorė ir aplinka“ žingsnyje kiekviena zona turi savo įrankius; kitos zonos įrankiai – po skyrikliu, pritemdyti
   const ZONE_TOOLS = { out: ['window', 'door', 'roofwin'], site: ['zone', 'zonepoly', 'road', 'outdoor', 'siteobj', 'epoint'] };
   const OUT_TABS = ['roof', 'fac', 'eng'], SITE_TABS = ['site', 'relief'];
@@ -97,6 +98,8 @@
         this.v3 = new N.View3D($('#v3c'), {
           onPick: (sel) => this.pick3d(sel),
           onWalk: (x, y, level, yaw) => this.onWalk(x, y, level, yaw),
+          // E2: kameros tipas pakeistas pačiame 3D (Esc, išsaugotas vaizdas) – sąsaja seka
+          onCamType: (t) => { if (t === 'top') { if (this.walking) this.stopWalk(); } else if (!this.walking) this._walkUI(); if (N.Shell && N.Shell.renderCam) N.Shell.renderCam(); },
         });
         $('#v3load').classList.add('off');
       } catch (e) {
@@ -796,6 +799,7 @@
       else if (this.step === 'docs') h = this.panelDocs();
       else if (this.sel) h = this.panelSel();
       else if (this.engOn && N.Eng) h = N.Eng.panelHTML(this);
+      else if (N.PlanExt && N.PlanExt.has && N.PlanExt.has(this.plan.tool)) h = N.PlanExt.panel(this); // E3.3 / E3.4 (plan-ext.js)
       else if (['room', 'poly', 'zone', 'zonepoly', 'door', 'window', 'wall', 'measure', 'calib'].includes(this.plan.tool)) h = this.panelTool();
       else if (this.step === 'finish') h = this.panelFinishOverview();
       else if (this.step === 'ext') h = this.panelExt();
@@ -1335,17 +1339,34 @@
     lockedToast() { if (this.viewOnly) return this.toast('Peržiūros režimas: modelio keisti negalima, galima rašyti pastabas (meniu → Pastabos ir klausimai).'); this.toast('Vyksta statybos: planas užrakintas. Atšaukite statybas 5 žingsnyje, jei norite keisti.'); },
 
     /* ---------- Vaikščiojimas ---------- */
-    startWalkAt(w) {
+    /** E2: kameros tipas – 'top' (iš viršaus), 'third' (trečiu asmeniu), 'first' (pirmu asmeniu); w – [x, y] figūrėlei (neprivaloma). */
+    setCamType(t, w) {
       if (!this.v3) return;
+      if (t === 'top') { if (this.walking) this.stopWalk(); else this.v3.setCamType('top'); }
+      else if (!this.walking || w) this.startWalkAt(w || null, t);
+      else this.v3.setCamType(t);
+      if (N.Shell && N.Shell.renderCam) N.Shell.renderCam();
+    },
+    startWalkAt(w, type) {
+      if (!this.v3) return;
+      const resume = !w && !this.walking;
       this.walking = true;
       $('#main').classList.add('walk', 'big');
-      this.v3.setMode('walk');
-      this.v3.setUserHeight(this.p.settings.userHeight);
-      this.v3.walkStart(w ? w[0] : undefined, w ? w[1] : undefined, this.level);
-      $('#v3walk').classList.add('on');
+      this.v3.setUserHeight(N.clamp(this.p.settings.userHeight || 180, 100, 230));
+      if (this.p.settings.figColor && this.v3.setFigColor) this.v3.setFigColor(this.p.settings.figColor);
+      type = type || (this.v3.camType !== 'top' ? this.v3.camType : 'first');
+      if (w || !resume) { this.v3.camType = type; this.v3.setMode('walk'); this.v3.walkStart(w ? w[0] : undefined, w ? w[1] : undefined, this.level); }
+      else this.v3.setCamType(type); // E2: figūrėlė tęsia ten, kur stovėjo (tame pačiame aukšte), perėjimas sklandus
+      this._walkUI();
+    },
+    /** Vaikščiojimo (pirmu ar trečiu asmeniu) sąsaja: 3D per visą puslapį, planas – minižemėlapis, užuomina. */
+    _walkUI() {
+      this.walking = true;
+      $('#main').classList.add('walk', 'big');
+      if (N.Shell && N.Shell.renderCam) N.Shell.renderCam();
       if (N.Shell) N.Shell.renderWhere(); // E1.5: vaikštant – kur stovi figūrėlė (Lauke / Viduje · aukštas · kambarys)
       const hint = $('#v3hint');
-      hint.textContent = 'W A S D – eiti, pelė – dairytis, Shift – greičiau, Esc – baigti';
+      hint.textContent = N.t ? N.t('Spustelėkite grindis – eiti ten; tempkite – dairytis; W A S D – eiti, Esc – baigti') : 'Spustelėkite grindis – eiti ten; tempkite – dairytis; W A S D – eiti, Esc – baigti';
       hint.hidden = false;
       setTimeout(() => (hint.hidden = true), 6000);
       setTimeout(() => { this.v3.resize(); this.plan.fit(); }, 60);
@@ -1354,8 +1375,8 @@
       this.walking = false;
       $('#main').classList.remove('walk');
       $('#main').classList.toggle('big', this.step === 'build' || this.big === true);
-      if (this.v3) this.v3.setMode('orbit');
-      $('#v3walk').classList.remove('on');
+      if (this.v3) this.v3.setCamType('top');
+      if (N.Shell && N.Shell.renderCam) N.Shell.renderCam();
       $('#v3hint').hidden = true;
       this.plan.walker = null;
       if (N.Shell) N.Shell.renderWhere();
@@ -1939,7 +1960,6 @@
         this.act(e);
       });
       // 3D juosta
-      on('#v3walk', 'click', () => (this.walking ? this.stopWalk() : this.startWalkAt(null)));
       on('#v3cut', 'click', () => { this.cutaway = !this.cutaway; if (this.v3) this.v3.setCutaway(this.cutaway); $('#v3cut').classList.toggle('on', this.cutaway); });
       on('#v3fit', 'click', () => this.v3 && this.v3.fitView());
       on('#v3big', 'click', () => this.toggleBig());
