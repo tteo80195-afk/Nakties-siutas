@@ -46,6 +46,7 @@ function dataChecks() {
   // EN vertimai: visi simui.js t('…') tekstai ir duomenų pavadinimai
   const we = {};
   new Function('window', fs.readFileSync(path.join(APP, 'js/i18n-en.js'), 'utf8'))(we);
+  new Function('window', fs.readFileSync(path.join(APP, 'js/i18n-en-kainos.js'), 'utf8'))(we); // srities vertimai (K)
   const en = we.N.I18N.en || {};
   const ui = fs.readFileSync(path.join(APP, 'js/simui.js'), 'utf8');
   const keys = [...ui.matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]);
