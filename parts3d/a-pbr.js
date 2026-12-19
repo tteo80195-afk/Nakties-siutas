@@ -407,7 +407,22 @@
   };
 
   // tipas → generatorius, pasaulio dydis (m), raiška, reljefo gylis (mm), bazinis šiurkštumas
+  /** APDAILA: blizgesys – mat.gloss ('matt' | 'semi' | 'gloss') arba iš pavadinimo žodžių (blizgi / poliruota → blizgus; matinė → matinis); perrašo šiurkštumą. */
+  function glossOf(mat) {
+    if (mat.gloss) return mat.gloss;
+    const n = String(mat.name || '');
+    if (/blizg|poliruot|lakuot|glossy|\bgloss/i.test(n)) return 'gloss';
+    if (/pusiau\s*mat|satin|semi/i.test(n)) return 'semi';
+    if (/\bmat(in|t)|matin/i.test(n)) return 'matt';
+    return null;
+  }
+  const GLOSS_R = { matt: 0.78, semi: 0.4, gloss: 0.1 };
   function pbrSpec(mat) {
+    const sp = pbrSpec0(mat);
+    if (sp && ['tile', 'marble', 'brick', 'herring', 'plaster', 'stone', 'wood'].includes(mat.tex)) { const g = glossOf(mat); if (g) sp.rough = GLOSS_R[g]; }
+    return sp;
+  }
+  function pbrSpec0(mat) {
     const t = mat.tex;
     const tileCm = mat.tile || 60;
     switch (t) {
@@ -705,7 +720,7 @@
     el.textContent = tr + ' ' + Math.round(x * 100) + ' %';
   }
   function pbrField(mat, sp) {
-    const key = mat.tex + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.lay ? '|' + mat.lay : '');
+    const key = mat.tex + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + (mat.lay ? '|' + mat.lay : '');
     if (PBR_FIELDS.has(key)) return PBR_FIELDS.get(key);
     const S = sp.S, n = S * S;
     const spec = Object.assign({ seed: hashStr('pbr' + key) % 100000 }, sp);
@@ -774,6 +789,7 @@
     return f;
   }
   function jointColor(mat) {
+    if (mat.joint) return mat.joint; // APDAILA: pasirinkta siūlių spalva
     const col = mat.color || '#999999';
     switch (mat.tex) {
       case 'tile': case 'marble': return lum(col) > 0.45 ? shade(col, -0.18) : shade(col, 0.35);
@@ -792,7 +808,7 @@
     if (N.View3D && N.View3D.noPBR) return null;
     const sp = pbrSpec(mat);
     if (!sp) return null;
-    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.lay ? '|' + mat.lay : '');
+    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '') + (mat.joint ? '|j' + mat.joint : '') + (glossOf(mat) ? '|g' + glossOf(mat) : '') + (mat.lay ? '|' + mat.lay : '');
     if (PBR_SETS.has(key)) return PBR_SETS.get(key);
     const f = pbrField(mat, sp);
     const map = new T.CanvasTexture(pbrPlaceholder(mat.color || '#999999'));
