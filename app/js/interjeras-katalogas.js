@@ -262,7 +262,7 @@
       });
       const def = {
         id, mult: 1, colors: vs.map((r, i) => [hexes[i], colorLabel(r)]), sockets: t.sockets || 0,
-        name: (r0.brand && !new RegExp('^' + r0.brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(baseOf(r0)) ? r0.brand + ' ' : '') + baseOf(r0), grp: r0.cat || t.grp, sub: t.sub, w, d, h,
+        name: (r0.brand && !new RegExp('^' + r0.brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(baseOf(r0)) ? r0.brand + ' ' : '') + baseOf(r0), grp: (r0.cat === 'Dekoras' && t.grp !== 'Dekoras') || (t.grp === 'Šviestuvai') ? t.grp : r0.cat || t.grp, sub: t.sub, w, d, h,
         model: t.model, sym: t.sym, price: r0.id, kw: norm([r0.brand, r0.series, r0.name, r0.mat, t.lt, t.sub].join(' ')) + ' ikreal ' + vs.map((r) => r.id).join(' '),
         ik: { type: t.id, p: IK.guessParams(t, r0), real: true, brand: r0.brand || '', series: r0.series || '' },
       };
