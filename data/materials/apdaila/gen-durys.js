@@ -62,6 +62,18 @@ const js = `/* APDAILA (A): durų gaminiai (Porta Doors kainoraštis, vidaXL, H�
   const en = (N.I18N = N.I18N || {}).en = (N.I18N.en || {});
   const PRODUKTAI = ${JSON.stringify(out).replace(/\},\{/g, '},\n    {').replace(/^\[/, '[\n    ').replace(/\]$/, '\n  ]')};
   A.doorProducts = [];
+  /* ---------- slaptų durų variantai (slaptam kambariui) – KAINA PRIELAIDA: patikrintų LT kainų nėra (paieška: Hidden Door Co, Murphy Door – tik USD); kaina = DUR-06 × daugiklis (prielaida – tikslinama).
+     secret – vaizdavimo žymė P / I 3D (wall = sienos plokštė, bookcase = knygų lentyna, mirror = veidrodis, hatch = grindų liukas); style – esamas 'hidden' (kol nėra savo 3D). ---------- */
+  const SECRET = [
+    ['secret-wall', 'Slaptos durys – sienos plokštė (apdaila kaip siena)', 'Secret door – wall panel', 1.6, 'wall'],
+    ['secret-bookcase', 'Slaptos durys – knygų lentyna', 'Secret door – bookcase', 2.4, 'bookcase'],
+    ['secret-mirror', 'Slaptos durys – veidrodis', 'Secret door – mirror', 1.9, 'mirror'],
+    ['secret-hatch', 'Slaptas grindų liukas', 'Secret floor hatch', 1.3, 'hatch'],
+  ];
+  for (const [k, nm, e, mult, kind] of SECRET) {
+    D[k] = { name: nm, ext: false, price: 'DUR-06', mult, w: kind === 'hatch' ? 80 : 90, h: kind === 'hatch' ? 80 : 210, style: 'hidden', secret: kind, assumed: true };
+    en[nm] = e;
+  }
   for (const q of PRODUKTAI) {
     const name = q.lt + ' – ' + q.n;
     D[q.k] = { name, ext: q.ext, price: q.p, mult: q.m, w: q.w, h: q.h, style: q.s, maker: q.g,

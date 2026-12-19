@@ -17,6 +17,10 @@ const drift = L.filter((m) => { const pr = P[m.price]; return Math.abs((pr.m + p
 chk(!drift.length, 'kaina = CSV kaina + d (±0,6 €)', drift.slice(0, 2).map((m) => m.id));
 chk(L.every((m) => en[m.name]), 'EN vertimai');
 chk(L.every((m) => ['plaster', 'tile'].includes(m.tex) && /^#[0-9a-f]{6}$/i.test(m.color) && ['wall', 'tile', 'ceil'].includes(m.group)), 'tex, spalva, grupė');
+const C = Object.values(N.MAT).filter((m) => /^lb-/.test(m.id));
+chk(C.length >= 4 && C.every((m) => m.src && /^https:\/\//.test(m.src.url) && m.src.eur > 0 && P[m.price] && en[m.name]), 'lubų priedai (niša / šešėlinė siūlė / LED): ' + C.length + ', šaltinis, EN');
+const cd = C.filter((m) => Math.abs((P[m.price].m + P[m.price].d) * m.mult - ((P[m.price].m + P[m.price].d) + m.src.eur)) > 0.2);
+chk(!cd.length, 'lubų priedų kaina = bazė + priedas €/m²', cd.map((m) => m.id));
 const a = fs.readFileSync(path.join(root, 'app/js/apdaila-sienos.js'), 'utf8');
 cp.execFileSync(process.execPath, [path.join(root, 'data/materials/apdaila/gen-sienos-lubos.js')], { stdio: 'pipe' });
 chk(a === fs.readFileSync(path.join(root, 'app/js/apdaila-sienos.js'), 'utf8'), 'generatorius deterministiškas');

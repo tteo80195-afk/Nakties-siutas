@@ -83,6 +83,25 @@ for (const r of rows) {
   out.push({ id, g: K.group, f: fam, fn: lt + ' ' + r.gamintojas, fe: en + ' ' + r.gamintojas, n: title, x: K.tex, p: K.code, m: mult, h: hexOf(r.pavadinimas + ' ' + r.spalva_variantai, K.def),
     t: dm ? dm.map((v) => Math.round(v * 10) / 10) : undefined, e: Math.round(eur * 100) / 100, u: r.nuoroda, d: r.data, s: (() => { try { return new URL(r.nuoroda).hostname.replace(/^www\./, ''); } catch (e) { return 'parduotuvė'; } })() });
 }
+
+/* ---------- lubos su nišomis, šešėline siūle ir LED (patikrintos darbo / gaminių kainos iš lubos.csv) ----------
+   Prielaida – tikslinama: 1 m nišos / siūlės / LED juostos 1 m² lubų (kambarys ~4 × 4 m: perimetras ≈ plotas). Kaina = LUB-01 / LUB-02 + priedai €/m² → daugiklis. */
+const lub = read('lubos.csv');
+const rowOf = (re) => lub.find((r) => re.test(r.pavadinimas));
+const nisa = rowOf(/GK nišos užuolaidoms ir apšvietimui/), sesel = rowOf(/šešėlinės siūlės/), ledStrip = rowOf(/V-tac 10W\/m/), ledProf = rowOf(/LUMINES Lum-A2-Sur/), stretchLed = rowOf(/įtempiamos lubos su LED juostomis/);
+const eurOf = (r) => (r ? num(r.kaina_eur) : 0);
+const ledPerM = (ledStrip ? eurOf(ledStrip) / 5 : 0) + (ledProf ? eurOf(ledProf) / 2 : 0); // juosta ritė 5 m; profilis vnt. 2 m (prielaida)
+const CEIL_EXTRA = [];
+const addCeil = (k, nm, en, code, extra, src, hex) => {
+  if (!(extra > 0) || !src) return;
+  const pr = P[code], mult = Math.round(((pr.m + pr.d + extra) / (pr.m + pr.d)) * 1000) / 1000;
+  CEIL_EXTRA.push({ id: 'lb-' + k, n: nm, ne: en, p: code, m: mult, h: hex, e: Math.round(extra * 100) / 100, u: src.nuoroda, d: src.data, s: (() => { try { return new URL(src.nuoroda).hostname.replace(/^www\./, ''); } catch (e) { return 'parduotuvė'; } })() });
+};
+addCeil('gk-nisa', 'GK lubos su perimetro niša (užuolaidoms / apšvietimui)', 'Plasterboard ceiling with perimeter niche', 'LUB-01', eurOf(nisa), nisa, '#efede8');
+addCeil('gk-sesel', 'GK lubos su šešėline siūle', 'Plasterboard ceiling with shadow gap', 'LUB-01', eurOf(sesel), sesel, '#efede8');
+addCeil('gk-nisa-led', 'GK lubos su niša ir LED juosta', 'Plasterboard ceiling with niche and LED strip', 'LUB-01', eurOf(nisa) + ledPerM, ledStrip, '#f1ede4');
+addCeil('intemp-led', 'Įtempiamos lubos su LED / niša', 'Stretch ceiling with LED / niche', 'LUB-02', eurOf(stretchLed) - P['LUB-02'].d, stretchLed, '#f4f2ee');
+
 const js = `/* APDAILA (A): sienų ir lubų gaminiai (plytelės, tapetai, tinkas, 3D / medinės plokštės, akmens imitacija, lubų plokštės) – SUGENERUOTA:
    node data/materials/apdaila/gen-sienos-lubos.js (${out.length} patikrintų eilučių iš sienos.csv ir lubos.csv; rankomis neredaguoti). Papildo N.MAT po catalog-plus.js.
    €/m² = CSV kaina (įprasta, ne akcijos; Moki Veži, Varlė, LT) + kainyno darbo dalis d; spalva apytikslė (prielaida – tikslinama). */
@@ -93,6 +112,12 @@ const js = `/* APDAILA (A): sienų ir lubų gaminiai (plytelės, tapetai, tinkas
   const A = (N.APDAILA = N.APDAILA || {});
   const en = (N.I18N = N.I18N || {}).en = (N.I18N.en || {});
   const PRODUKTAI = ${JSON.stringify(out).replace(/\},\{/g, '},\n    {').replace(/^\[/, '[\n    ').replace(/\]$/, '\n  ]')};
+  const CEIL_EXTRA = ${JSON.stringify(CEIL_EXTRA)};
+  for (const q of CEIL_EXTRA) {
+    M[q.id] = { id: q.id, group: 'ceil', name: q.n, short: q.n, tex: 'plaster', color: q.h, price: q.p, mult: q.m, fam: 'lb-nisos', famName: 'Lubos su nišomis ir LED', colName: q.n,
+      src: { shop: q.s, country: 'LT', eur: q.e, url: q.u, date: q.d, kind: 'priedas €/m² (1 m nišos / LED 1 m² lubų; prielaida – tikslinama)' } };
+    en[q.n] = q.ne;
+  }
   A.wallSeries = [];
   const seen = new Map();
   for (const q of PRODUKTAI) {

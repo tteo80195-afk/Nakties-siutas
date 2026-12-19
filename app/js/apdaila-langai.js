@@ -33,6 +33,15 @@
     en[q.n] = q.en;
     A.windowFrames.push(q.k);
   }
+  /* ---------- rėmų spalvos ir laminatai (RAL – skelbiamos hex reikšmės; laminatų hex apytikslis, prielaida – tikslinama) ---------- */
+  const COLORS = [['#383e42', 'Antracitas RAL 7016'], ['#0e0e10', 'Juoda RAL 9005'], ['#cbd0cc', 'Šviesiai pilka RAL 7035'], ['#2f4538', 'Tamsiai žalia RAL 6005'], ['#1a2b3c', 'Tamsiai mėlyna RAL 5011'],
+    ['#f1f0ea', 'Balta RAL 9016'], ['#49392d', 'Ruda RAL 8014'], ['#8c5a3c', 'Laminatas Winchester'], ['#5a3a29', 'Laminatas tamsus ąžuolas'], ['#7a3b2e', 'Laminatas mahagonis'],
+    ['#c9a977', 'Laminatas natūralus ąžuolas'], ['#9b9c98', 'Laminatas betono pilka']];
+  if (N.FRAME_COLORS) for (const c of COLORS) if (!N.FRAME_COLORS.some((x) => x[0].toLowerCase() === c[0])) N.FRAME_COLORS.push(c);
+  /** Stiklo paketai (Ug, W/m²K) iš patikrintų pardavėjų / gamintojų duomenų (langai.csv: „2 stiklai (Ug 1,1)“, „3 stiklai (Ug 0,5 / 0,6)“). Kaina – per rėmo variantą / stilių (kainyne atskiros eilutės nėra). */
+  A.glazing = [{ id: '2', name: '2 stiklai', Ug: 1.1, note: 'Ug 1,1 (pardavėjų duomenys)' }, { id: '3', name: '3 stiklai', Ug: 0.6, UgBest: 0.5, note: 'Ug 0,5–0,6 (pardavėjų duomenys)' }];
+  /** Gamintojų nurodytas Uw (sistemos; ne projekto skaičiavimas): PVC 0,77–0,81 (3 stiklai) … 0,9–1,3; vertės – langai.csv stulpelis Uw. */
+  A.windowUwReported = { 'PVC': '0,77–1,3', 'mediena-aliuminis': '0,9–1,3', 'aliuminis': 'nuo 0,67' };
   /** Patikrinti kainų taškai: f – rėmo medžiaga, g – profilis, w × h mm, v – varčios, gl – stiklai, e – € (t – kainos tipas: gaminys / su montavimu), u – nuoroda. */
   A.windowRef = [
     {"f":"PVC","g":"VEKA Softline (serija nenurodyta kainini","w":600,"h":600,"v":"fiksuotas","gl":"","e":95.44,"t":"gaminys","u":"https://veka-langai.lt/langu-kainininkas"},

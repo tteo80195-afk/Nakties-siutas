@@ -133,6 +133,12 @@
     {"id":"sp-vevor-vevor-pvc-lubu-plyteles-605x1210-mm-10-vnt","g":"ceil","f":"sp-lubu-plokstes-vevor","fn":"Lubų plokštės VEVOR","fe":"Ceiling panels VEVOR","n":"VEVOR PVC lubų plytelės 605x1210 mm, 10 vnt.","x":"plaster","p":"LUB-01","m":1.298,"h":"#a9553f","e":21.31,"u":"https://www.varle.lt/pakabinamos-lubos/vevor-pvc-lubu-plyteles-605x1210-mm-10-vnt--56453084.html","d":"2026-12-19","s":"varle.lt"},
     {"id":"sp-vevor-lubu-plyteles-vevor-ha-001-605x1215-mm-12-vnt","g":"ceil","f":"sp-lubu-plokstes-vevor","fn":"Lubų plokštės VEVOR","fe":"Ceiling panels VEVOR","n":"Lubų plytelės VEVOR HA-001, 605x1215 mm, 12 vnt.","x":"plaster","p":"LUB-01","m":1.021,"h":"#a9553f","e":10.79,"u":"https://www.varle.lt/pakabinamos-lubos/lubu-plyteles-vevor-ha-001-605x1215-mm-12-vnt--56827507.html","d":"2026-12-19","s":"varle.lt"}
   ];
+  const CEIL_EXTRA = [{"id":"lb-gk-nisa","n":"GK lubos su perimetro niša (užuolaidoms / apšvietimui)","ne":"Plasterboard ceiling with perimeter niche","p":"LUB-01","m":1.658,"h":"#efede8","e":25,"u":"https://paslaugos.lt/gipspro-pv181","d":"2026-12-19","s":"paslaugos.lt"},{"id":"lb-gk-sesel","n":"GK lubos su šešėline siūle","ne":"Plasterboard ceiling with shadow gap","p":"LUB-01","m":1.184,"h":"#efede8","e":7,"u":"https://paslaugos.lt/gipspro-pv181","d":"2026-12-19","s":"paslaugos.lt"},{"id":"lb-gk-nisa-led","n":"GK lubos su niša ir LED juosta","ne":"Plasterboard ceiling with niche and LED strip","p":"LUB-01","m":1.915,"h":"#f1ede4","e":34.77,"u":"https://www.varle.lt/led-sviesos-juostos-profiliai/v-tac-10wm-led-cob-juosta-280ledm-6500k-5-metru--36255625.html","d":"2026-12-19","s":"varle.lt"},{"id":"lb-intemp-led","n":"Įtempiamos lubos su LED / niša","ne":"Stretch ceiling with LED / niche","p":"LUB-02","m":2.944,"h":"#f4f2ee","e":35,"u":"https://paslaugos.lt/piotras-pt258","d":"2026-12-19","s":"paslaugos.lt"}];
+  for (const q of CEIL_EXTRA) {
+    M[q.id] = { id: q.id, group: 'ceil', name: q.n, short: q.n, tex: 'plaster', color: q.h, price: q.p, mult: q.m, fam: 'lb-nisos', famName: 'Lubos su nišomis ir LED', colName: q.n,
+      src: { shop: q.s, country: 'LT', eur: q.e, url: q.u, date: q.d, kind: 'priedas €/m² (1 m nišos / LED 1 m² lubų; prielaida – tikslinama)' } };
+    en[q.n] = q.ne;
+  }
   A.wallSeries = [];
   const seen = new Map();
   for (const q of PRODUKTAI) {

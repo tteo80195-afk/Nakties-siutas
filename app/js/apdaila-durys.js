@@ -163,6 +163,18 @@
     {"k":"dp-isorines-buto-durys-domoletti-style-desinine-ruda-86","n":"Išorinės buto durys Domoletti STYLE, dešininė, ruda, 860×2050×110 mm (plotis×auk","lt":"Lauko durys","en":"Exterior door","p":"DUR-02","m":0.997,"ext":true,"s":"classic","w":86,"h":205,"e":438,"u":"https://www.kaina24.lt/s/domoletti-durys/","d":"2026-12-16","g":"Domoletti","c":"LT","s2":"kaina24.lt"}
   ];
   A.doorProducts = [];
+  /* ---------- slaptų durų variantai (slaptam kambariui) – KAINA PRIELAIDA: patikrintų LT kainų nėra (paieška: Hidden Door Co, Murphy Door – tik USD); kaina = DUR-06 × daugiklis (prielaida – tikslinama).
+     secret – vaizdavimo žymė P / I 3D (wall = sienos plokštė, bookcase = knygų lentyna, mirror = veidrodis, hatch = grindų liukas); style – esamas 'hidden' (kol nėra savo 3D). ---------- */
+  const SECRET = [
+    ['secret-wall', 'Slaptos durys – sienos plokštė (apdaila kaip siena)', 'Secret door – wall panel', 1.6, 'wall'],
+    ['secret-bookcase', 'Slaptos durys – knygų lentyna', 'Secret door – bookcase', 2.4, 'bookcase'],
+    ['secret-mirror', 'Slaptos durys – veidrodis', 'Secret door – mirror', 1.9, 'mirror'],
+    ['secret-hatch', 'Slaptas grindų liukas', 'Secret floor hatch', 1.3, 'hatch'],
+  ];
+  for (const [k, nm, e, mult, kind] of SECRET) {
+    D[k] = { name: nm, ext: false, price: 'DUR-06', mult, w: kind === 'hatch' ? 80 : 90, h: kind === 'hatch' ? 80 : 210, style: 'hidden', secret: kind, assumed: true };
+    en[nm] = e;
+  }
   for (const q of PRODUKTAI) {
     const name = q.lt + ' – ' + q.n;
     D[q.k] = { name, ext: q.ext, price: q.p, mult: q.m, w: q.w, h: q.h, style: q.s, maker: q.g,
