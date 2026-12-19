@@ -43,11 +43,11 @@
     styles: [['post', 'stulpelis 60 cm', { shape: 'post' }], ['tall', 'aukštas stulpelis 90 cm', { shape: 'tall' }, 1.3], ['mushroom', 'grybukas', { shape: 'mush' }, 0.9]] });
 
   /* ================= SVETAINĖ ================= */
-  add('sofa', { lt: 'Sofa', sub: 'Sofos', grp: 'Svetainė', re: /\b(sofa|sofos|sofa-lov|kampin.* sof|moduline sof)/, dims: [210, 92, 84], model: 'ikSofa', sym: 'sofa', ref: 'BAL-01', sockets: 1,
+  add('sofa', { minW: 90, lt: 'Sofa', sub: 'Sofos', grp: 'Svetainė', re: /\b(sofa|sofos|sofa-lov|kampin.* sof|moduline sof)/, dims: [210, 92, 84], model: 'ikSofa', sym: 'sofa', ref: 'BAL-01', sockets: 1,
     styles: [['skand', 'skandinaviška, medinės kojos', { arm: 'slim', back: 'low', legs: 'wood' }], ['modern', 'moderni, siauros metalinės kojos', { arm: 'slim', back: 'high', legs: 'metal' }, 1.1], ['plush', 'minkšta, plačiais porankiais', { arm: 'wide', back: 'high', legs: 'plinth' }, 1.2], ['classic', 'klasikinė, rulonų porankiai', { arm: 'roll', back: 'tufted', legs: 'wood' }, 1.35], ['lowline', 'žema, be porankių', { arm: 'none', back: 'low', legs: 'sled' }, 1.0], ['chaise', 'su gulimuoju moduliu', { arm: 'slim', back: 'high', legs: 'metal', chaise: 1 }, 1.4]] });
-  add('sofa-corner', { lt: 'Kampinė sofa', sub: 'Sofos', grp: 'Svetainė', re: /\b(kampin.* sof|l formos.* sof|u formos.* sof|modulin.* sof|sof.* modulin|sof.* kampin|sof.* l formos|sof.* u formos)/, dims: [290, 190, 85], model: 'ikSofa', sym: 'sofaL', ref: 'BAL-07', sockets: 1, corner: true,
+  add('sofa-corner', { minW: 140, lt: 'Kampinė sofa', sub: 'Sofos', grp: 'Svetainė', re: /\b(kampin.* sof|l formos.* sof|u formos.* sof|modulin.* sof|sof.* modulin|sof.* kampin|sof.* l formos|sof.* u formos)/, dims: [290, 190, 85], model: 'ikSofa', sym: 'sofaL', ref: 'BAL-07', sockets: 1, corner: true,
     styles: [['skand', 'skandinaviška', { arm: 'slim', back: 'low', legs: 'wood', corner: 1 }], ['modern', 'moderni', { arm: 'slim', back: 'high', legs: 'metal', corner: 1 }, 1.1], ['plush', 'minkšta', { arm: 'wide', back: 'high', legs: 'plinth', corner: 1 }, 1.2]] });
-  add('armchair', { lt: 'Fotelis', sub: 'Foteliai', grp: 'Svetainė', re: /\b(fotel|krasl)/, dims: [80, 85, 85], model: 'ikSofa', sym: 'armchair', ref: 'BAL-08', seats: 1,
+  add('armchair', { minW: 45, lt: 'Fotelis', sub: 'Foteliai', grp: 'Svetainė', re: /\b(fotel|krasl)/, dims: [80, 85, 85], model: 'ikSofa', sym: 'armchair', ref: 'BAL-08', seats: 1,
     styles: [['skand', 'skandinaviškas', { arm: 'slim', back: 'low', legs: 'wood', seats: 1 }], ['lounge', 'poilsio, atlošiamas', { arm: 'wide', back: 'high', legs: 'plinth', seats: 1 }, 1.4], ['wing', 'su ausimis', { arm: 'roll', back: 'wing', legs: 'wood', seats: 1 }, 1.5], ['tub', 'apvalus', { arm: 'tub', back: 'high', legs: 'metal', seats: 1 }, 1.2], ['rattan', 'pintas', { arm: 'slim', back: 'rattan', legs: 'wood', seats: 1 }, 1.3]] });
   add('pouf', { lt: 'Pufas', sub: 'Pufai ir suoliukai', grp: 'Svetainė', re: /\b(pufas|puf|taburet|suolel|suoliuk|pakoja)/, dims: [50, 50, 42], model: 'ikPouf', sym: 'circle', ref: 'BAL-32',
     styles: [['round', 'apvalus', { shape: 'round' }], ['square', 'kvadratinis', { shape: 'square' }, 1.1], ['cyl', 'cilindras su dangteliu', { shape: 'cyl' }, 1.2], ['bench', 'suoliukas', { shape: 'bench' }, 1.6]] });
@@ -77,14 +77,14 @@
     styles: [['wood', 'medinis', { shape: 'bench', wood: 1 }], ['upholstered', 'minkštas', { shape: 'bench' }, 1.3]] });
 
   /* ================= MIEGAMASIS ================= */
-  add('bed', { lt: 'Lova', sub: 'Lovos', grp: 'Miegamasis', re: /\b(lova|lovos|lovelis|lovyt|dvigul|viengul)/, dims: [165, 215, 100], model: 'ikBed', sym: 'bed', ref: 'BAL-02', sockets: 2, wall: true,
+  add('bed', { minW: 70, lt: 'Lova', sub: 'Lovos', grp: 'Miegamasis', re: /\b(lova|lovos|lovelis|lovyt|dvigul|viengul)/, dims: [165, 215, 100], model: 'ikBed', sym: 'bed', ref: 'BAL-02', sockets: 2, wall: true,
     styles: [['panel', 'su medine galvūgalio plokšte', { head: 'panel', base: 'legs' }], ['upholstered', 'su minkštu galvūgaliu', { head: 'upholstered', base: 'platform' }, 1.3], ['slat', 'su lentelių galvūgaliu', { head: 'slat', base: 'legs' }, 1.1], ['storage', 'su patalynės dėžėmis', { head: 'upholstered', base: 'storage' }, 1.5], ['minimal', 'minimalistinė platforma', { head: 'none', base: 'platform' }, 0.9], ['metal', 'metalinis rėmas', { head: 'metal', base: 'metal' }, 0.85], ['wing', 'su ausimis', { head: 'wing', base: 'platform' }, 1.5]] });
-  add('mattress', { lt: 'Čiužinys', sub: 'Čiužiniai', grp: 'Miegamasis', re: /\b(ciuzin|matras)/, dims: [160, 200, 22], model: 'katMattress', sym: 'bed', ref: 'BAL-02', mult: 0.5, wall: false, styles: [] });
+  add('mattress', { minW: 60, lt: 'Čiužinys', sub: 'Čiužiniai', grp: 'Miegamasis', re: /\b(ciuzin|matras)/, dims: [160, 200, 22], model: 'katMattress', sym: 'bed', ref: 'BAL-02', mult: 0.5, wall: false, styles: [] });
   add('nightstand', { lt: 'Naktinė spintelė', sub: 'Naktinės spintelės', grp: 'Miegamasis', re: /\b(naktin.* spintel|naktinis stal)/, dims: [45, 38, 50], model: 'ikCabinet', sym: 'rect', ref: 'BAL-11', wall: true,
     styles: [['drawer2', 'su 2 stalčiais', { drawers: 2, legs: 'legs', door: 'flat' }], ['drawer1', 'su stalčiumi ir lentyna', { drawers: 1, open: 1, legs: 'legs', door: 'flat' }, 1.05], ['wall', 'kabinama', { drawers: 1, legs: 'wall', door: 'flat' }, 0.95], ['round', 'apvali', { doors: 1, legs: 'legs', door: 'flat', round: 1 }, 1.1]] });
-  add('dresser', { lt: 'Komoda', sub: 'Komodos ir bufetai', grp: 'Miegamasis', re: /\b(komod)/, dims: [110, 45, 85], model: 'ikCabinet', sym: 'rect', ref: 'BAL-10', wall: true,
+  add('dresser', { minW: 30, lt: 'Komoda', sub: 'Komodos ir bufetai', grp: 'Miegamasis', re: /\b(komod)/, dims: [110, 45, 85], model: 'ikCabinet', sym: 'rect', ref: 'BAL-10', wall: true,
     styles: [['d4', 'su 4 stalčiais', { drawers: 4, legs: 'legs', door: 'flat' }], ['d6', 'su 6 stalčiais (2 stulpeliai)', { drawers: 3, cols: 2, legs: 'plinth', door: 'flat' }, 1.25], ['d3', 'su 3 stalčiais ir kojelėmis', { drawers: 3, legs: 'legs', door: 'frame' }, 1.1], ['tall', 'aukšta, 5 stalčiai', { drawers: 5, legs: 'plinth', door: 'flat' }, 1.2]] });
-  add('wardrobe', { lt: 'Spinta', sub: 'Spintos', grp: 'Miegamasis', re: /\b(spinta|spintos|drabuzin|pax)/, dims: [150, 58, 230], model: 'ikCabinet', sym: 'wardrobe', ref: 'BAL-03', perM: true, wall: true, tall: true,
+  add('wardrobe', { minW: 30, lt: 'Spinta', sub: 'Spintos', grp: 'Miegamasis', re: /\b(spinta|spintos|drabuzin|pax)/, dims: [150, 58, 230], model: 'ikCabinet', sym: 'wardrobe', ref: 'BAL-03', perM: true, wall: true, tall: true,
     styles: [['hinged', 'varstomomis durimis', { doors: 3, legs: 'plinth', door: 'flat', tall: 1 }], ['slide', 'stumdomomis durimis', { doors: 2, legs: 'plinth', door: 'slide', tall: 1 }, 1.25], ['mirror', 'su veidrodinėmis durimis', { doors: 2, legs: 'plinth', door: 'mirror', tall: 1 }, 1.4], ['frame', 'su rėminiais fasadais', { doors: 3, legs: 'plinth', door: 'frame', tall: 1 }, 1.3], ['open', 'atvira su kabykla', { open: 1, legs: 'legs', tall: 1, rail: 1 }, 0.8]] });
   add('dressing', { lt: 'Tualetinis staliukas', sub: 'Staliukai', grp: 'Miegamasis', re: /\b(tualetin|makiaz)/, dims: [100, 42, 75], model: 'ikTable', sym: 'rect', ref: 'BAL-35', kind: 'desk', wall: true,
     styles: [['drawer', 'su stalčiumi', { shape: 'rect', legs: '4', drawers: 1 }]] });
@@ -100,7 +100,7 @@
     styles: [['rail', 'sieninė su kabliukais', { kind: 'hooks' }], ['stand', 'su lentyna ir kabliukais', { kind: 'hooks', shelf: 1 }, 1.3]] });
   add('wardrobe-hall', { lt: 'Prieškambario spinta', sub: 'Prieškambaris', grp: 'Prieškambaris', re: /\b(prieskambar.* spinta|spinta.* prieskambar)/, dims: [120, 40, 200], model: 'ikCabinet', sym: 'wardrobe', ref: 'BAL-12', wall: true, tall: true,
     styles: [['shelf', 'su veidrodžiu', { doors: 2, legs: 'plinth', door: 'mirror', tall: 1 }]] });
-  add('bed-kids', { lt: 'Vaikiška lova', sub: 'Vaikų baldai', grp: 'Vaikų kambarys', re: /\b(vaik.* lov|dviaukst|vaik.* kambar.* lov)/, dims: [100, 210, 90], model: 'ikBed', sym: 'bed', ref: 'BAL-23', wall: true,
+  add('bed-kids', { minW: 60, lt: 'Vaikiška lova', sub: 'Vaikų baldai', grp: 'Vaikų kambarys', re: /\b(vaik.* lov|dviaukst|vaik.* kambar.* lov)/, dims: [100, 210, 90], model: 'ikBed', sym: 'bed', ref: 'BAL-23', wall: true,
     styles: [['house', 'su stogeliu', { head: 'panel', base: 'legs', kids: 1 }], ['simple', 'paprasta', { head: 'slat', base: 'legs' }, 0.9]] });
 
   /* ================= VONIA ================= */

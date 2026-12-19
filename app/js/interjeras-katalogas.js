@@ -239,6 +239,7 @@
       const t = T[r.type] || IK.typeOf([r.sub, r.name].join(' '));
       if (!t || !IK.READY.has(t.model)) { skipped++; return; }
       r.type = t.id;
+      if (t.minW && r.w && r.w / 10 < t.minW) { skipped++; return; } // per mažas šio tipo gaminiui – greičiausiai priedas (kojelės, lentynėlė)
       const key = [t.id, r.brand, baseOf(r), r.w + 'x' + r.d + 'x' + r.h].join('|');
       if (!groups.has(key)) groups.set(key, { t, rows: [] });
       groups.get(key).rows.push(r);
