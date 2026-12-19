@@ -35,6 +35,7 @@
       this.ins = { w: st && st.w > 0 ? st.w : Math.round(Math.max(r.w * 0.5, Math.min(560, r.w - 300))), h: st && st.h > 0 ? st.h : Math.round(r.h * 0.6), off: !!(st && st.off) };
       this.apply(false);
       this.bind();
+      if (app.v3) setTimeout(() => app.v3 && app.v3.resize(), 0); // 3D dydis – pagal galutinį išdėstymą (kamera kadruojama setProject → fitView)
       if (N.UI && N.UI.a11y) { N.UI.a11y(document.body); this.watchA11y(); }
     },
 
