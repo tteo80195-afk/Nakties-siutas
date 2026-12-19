@@ -8,12 +8,13 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '../../..');
 const N = require(path.join(root, 'tools/materials-gen.js')).loadApp();
 const P = N.PRICES;
-function parseCsv(t) {
+function parseCsv(t, D = ',') {
+  t = t.replace(/^\uFEFF/, '');
   const rows = []; let row = [], f = '', q = false;
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
     if (q) { if (c === '"' && t[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
-    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '"') q = true; else if (c === D) { row.push(f); f = ''; }
     else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; if (row.length > 1 || row[0]) rows.push(row); row = []; }
     else f += c;
   }
@@ -21,10 +22,16 @@ function parseCsv(t) {
   const h = rows.shift();
   return rows.map((r) => Object.fromEntries(h.map((k, i) => [k, r[i] || ''])));
 }
-const rows = parseCsv(fs.readFileSync(path.join(__dirname, 'durys.csv'), 'utf8')).filter((r) => r.patikrinta === 'taip' && parseFloat(r.kaina_eur) > 0);
+const agentRows = parseCsv(fs.readFileSync(path.join(__dirname, 'durys.csv'), 'utf8')).filter((r) => r.patikrinta === 'taip' && parseFloat(r.kaina_eur) > 0);
+/* informatorių CSV (LT: Ermitažas per kaina24.lt; „;“, kaina „55,99“, matmenys „744×2030×40“ mm) */
+const INF_KIND = { 'Vidaus durų varčia': 'vidaus varstomos', 'Lauko durys': 'lauko durys', 'Durys išorinės buto': 'lauko durys' };
+const infRows = parseCsv(fs.readFileSync(path.join(__dirname, 'informatoriai-durys.csv'), 'utf8'), ';').filter((r) => r['patikrinta (taip/ne)'] === 'taip' && INF_KIND[r.kategorija] && parseFloat(String(r['kaina €']).replace(',', '.')) > 0)
+  .map((r) => ({ pavadinimas: r.pavadinimas, gamintojas: r.gamintojas || r.serija || 'be gamintojo', tipas: INF_KIND[r.kategorija], matmenys_mm: r['matmenys (mm)'], kaina_eur: String(parseFloat(String(r['kaina €']).replace(',', '.'))), nuoroda: r.nuoroda, data: r.data }));
+const rows = agentRows.concat(infRows);
 const slug = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const KIND = {
   'vidaus varstomos': { lt: 'Vidaus durys', en: 'Interior door', code: 'DUR-05', ext: false, style: 'flat', w: 80, h: 210 },
+  'lauko durys': { lt: 'Lauko durys', en: 'Exterior door', code: 'DUR-02', ext: true, style: 'classic', w: 100, h: 210 },
   'vidaus stumdomos': { lt: 'Stumdomos durys', en: 'Sliding door', code: 'DUR-07', ext: false, style: 'sliding', w: 90, h: 210 },
   'vidaus paslėptos staktos': { lt: 'Vidaus durys, paslėptos staktos', en: 'Interior door, hidden frame', code: 'DUR-06', ext: false, style: 'hidden', w: 80, h: 220 },
   'garažo vartai': { lt: 'Garažo vartai', en: 'Garage door', code: 'DUR-08', ext: true, style: 'garage', w: 250, h: 212 },
@@ -43,7 +50,7 @@ for (const r of rows) {
   used.add(key);
   const nm = r.pavadinimas.replace(/\s+/g, ' ').slice(0, 80);
   out.push({ k: key, n: nm, lt: K.lt, en: K.en, p: K.code, m: Math.round(((eur + pr.d) / (pr.m + pr.d)) * 1000) / 1000, ext: K.ext, s: K.style, w, h, e: eur, u: r.nuoroda, d: r.data, g: r.gamintojas,
-    s2: (() => { try { return new URL(r.nuoroda).hostname.replace(/^www\./, ''); } catch (e) { return 'gamintojo kainoraštis'; } })() });
+    c: /\.lt\/|portadoors\.com\/lt\//.test(r.nuoroda) ? 'LT' : /\.si\//.test(r.nuoroda) ? 'SI' : '–', s2: (() => { try { return new URL(r.nuoroda).hostname.replace(/^www\./, ''); } catch (e) { return 'gamintojo kainoraštis'; } })() });
 }
 const js = `/* APDAILA (A): durų gaminiai (Porta Doors kainoraštis, vidaXL, Hörmann ir kt.) – SUGENERUOTA: node data/materials/apdaila/gen-durys.js
    (${out.length} patikrintų eilučių iš durys.csv; rankomis neredaguoti). Papildo N.DOOR_TYPES. Kaina = gaminio (varčios) kaina su PVM + kainyno įrengimo dalis d. */
@@ -58,7 +65,7 @@ const js = `/* APDAILA (A): durų gaminiai (Porta Doors kainoraštis, vidaXL, H�
   for (const q of PRODUKTAI) {
     const name = q.lt + ' – ' + q.n;
     D[q.k] = { name, ext: q.ext, price: q.p, mult: q.m, w: q.w, h: q.h, style: q.s, maker: q.g,
-      src: { shop: q.s2, country: 'LT', eur: q.e, url: q.u, date: q.d, kind: 'varčios kaina su PVM (be staktos; prielaida – tikslinama)' } };
+      src: { shop: q.s2, country: q.c, eur: q.e, url: q.u, date: q.d, kind: 'varčios kaina su PVM (be staktos; prielaida – tikslinama)' } };
     en[name] = q.en + ' – ' + q.n;
     A.doorProducts.push(q.k);
   }

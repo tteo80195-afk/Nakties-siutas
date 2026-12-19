@@ -12,13 +12,14 @@ const gen = require(path.join(root, 'tools/materials-gen.js'));
 const N = gen.loadApp();
 const P = N.PRICES;
 
-function parseCsv(t) {
+function parseCsv(t, D = ',') {
+  t = t.replace(/^\uFEFF/, '');
   const rows = []; let row = [], f = '', q = false;
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
     if (q) { if (c === '"' && t[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
     else if (c === '"') q = true;
-    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === D) { row.push(f); f = ''; }
     else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; if (row.length > 1 || row[0]) rows.push(row); row = []; }
     else f += c;
   }
@@ -26,12 +27,27 @@ function parseCsv(t) {
   const h = rows.shift();
   return rows.map((r) => Object.fromEntries(h.map((k, i) => [k, r[i] || ''])));
 }
-const rows = parseCsv(fs.readFileSync(path.join(__dirname, 'grindys.csv'), 'utf8')).filter((r) => r.patikrinta === 'taip' && r.kaina_eur_m2);
+const num = (s) => parseFloat(String(s).replace(',', '.'));
+const agentRows = parseCsv(fs.readFileSync(path.join(__dirname, 'grindys.csv'), 'utf8')).filter((r) => r.patikrinta === 'taip' && r.kaina_eur_m2);
+/* informatorių CSV (LT parduotuvės; „;“, kaina „9,99“, matmenys „1375×188×12“ mm) → ta pati vidinė forma */
+const INF_TYPE = { 'Parketlentė': 'parketlentė', 'Laminatas': 'laminatas', 'Vinilas': 'vinilas', 'Vinilas (SPC)': 'vinilas SPC', 'Hibridinė danga': 'hibridinė', 'Plytelės grindų': 'plytelės',
+  'Medinė grindų lenta': 'masyvas', 'Kamštinė danga': 'kamštis' };
+const infRows = parseCsv(fs.readFileSync(path.join(__dirname, 'informatoriai-grindys.csv'), 'utf8'), ';').filter((r) => r['patikrinta (taip/ne)'] === 'taip' && INF_TYPE[r.kategorija] && /^€\/m²/.test(r.vienetas) && num(r['kaina €']) > 0)
+  .map((r) => {
+    const dm = /(\d+)\s*[×x]\s*(\d+)/.exec(r['matmenys (mm)']);
+    const dec = r.pavadinimas.replace(/^(Laminatas|Vinilas|Parketlentė|Kamštinė danga|Hibridinė danga|Grindų plytelės|Medinė grindų lenta)\s*(SPC)?\s*/i, '').trim() || r.pavadinimas;
+    return { gamintojas: r.gamintojas, serija: r.serija, tipas: INF_TYPE[r.kategorija], matmenys: r.kategorija === 'Plytelės grindų' && dm ? dm[1] + 'x' + dm[2] : '', rastas: /eglut|herring/i.test(r.pavadinimas) ? 'eglute' : 'tiesiai',
+      spalva_variantai: (r['spalva/variantai'] && r['spalva/variantai'] + ' ' || '') + dec, kaina_eur_m2: String(num(r['kaina €'])), nuoroda: r.nuoroda, data: r.data };
+  });
+const rows = agentRows.concat(infRows);
 
 const TYPE = {
   'laminatas': { lt: 'Laminatas', en: 'Laminate', tex: 'wood', code: 'GRI-03' },
   'vinilas SPC': { lt: 'Vinilas SPC', en: 'SPC vinyl', tex: 'wood', code: 'GRI-04' },
   'vinilas LVT': { lt: 'Vinilas LVT', en: 'LVT vinyl', tex: 'wood', code: 'GRI-04' },
+  'parketlentė': { lt: 'Parketlentė', en: 'Engineered plank', tex: 'wood', code: 'GRI-05' },
+  'vinilas': { lt: 'Vinilas', en: 'Vinyl', tex: 'wood', code: 'GRI-04' },
+  'hibridinė': { lt: 'Hibridinė danga', en: 'Hybrid flooring', tex: 'wood', code: 'GRI-04' },
   'trisluoksnis': { lt: 'Trisluoksnė parketlentė', en: 'Three-layer engineered plank', tex: 'wood', code: 'GRI-05' },
   'dvisluoksnis': { lt: 'Dvisluoksnė parketlentė', en: 'Two-layer engineered plank', tex: 'wood', code: 'GRI-05' },
   'masyvas': { lt: 'Masyvo lenta', en: 'Solid wood plank', tex: 'wood', code: 'GRI-05' },
@@ -50,7 +66,6 @@ const hexOf = (s, tex, wood) => {
   return tex === 'carpet' ? '#8f8c88' : wood ? '#c3a27a' : '#c9c5be';
 };
 const slug = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const num = (s) => parseFloat(String(s).replace(',', '.'));
 
 const used = new Set(), out = [];
 for (const r of rows) {

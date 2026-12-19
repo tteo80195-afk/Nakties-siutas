@@ -1,4 +1,4 @@
-/* APDAILA (A): langų rėmų variantai ir patikrintų kainų taškai – SUGENERUOTA: node data/materials/apdaila/gen-langai.js (18 variantai, 236 kainų taškai iš langai.csv; rankomis neredaguoti).
+/* APDAILA (A): langų rėmų variantai ir patikrintų kainų taškai – SUGENERUOTA: node data/materials/apdaila/gen-langai.js (18 variantai, 247 kainų taškai iš langai.csv; rankomis neredaguoti).
    Papildo N.WIN_FRAMES (kaina: LAN-01 / LAN-03 × daugiklis, core/openings.js taiko fr.mult) ir N.Core.U_WIN (Uw – bazinio rėmo; prielaida – tikslinama). */
 (function () {
   const N = (window.N = window.N || {});
@@ -270,6 +270,17 @@
     {"f":"PVC","g":"VEKA 70 mm profilis (pagal puslapį)","w":800,"h":1000,"v":"nenurodyta","gl":"","e":141,"t":"gaminys (nuo)","u":"https://www.fensterversand.com/fenster/kunststoff/veka.php"},
     {"f":"PVC","g":"VEKA 70 mm profilis (pagal puslapį)","w":1000,"h":1000,"v":"nenurodyta","gl":"","e":160,"t":"gaminys (nuo)","u":"https://www.fensterversand.com/fenster/kunststoff/veka.php"},
     {"f":"PVC","g":"VEKA 70 mm profilis (pagal puslapį)","w":1000,"h":1200,"v":"nenurodyta","gl":"","e":187,"t":"gaminys (nuo)","u":"https://www.fensterversand.com/fenster/kunststoff/veka.php"},
-    {"f":"PVC","g":"VEKA 70 mm profilis (pagal puslapį)","w":1200,"h":1000,"v":"nenurodyta","gl":"","e":187,"t":"gaminys (nuo)","u":"https://www.fensterversand.com/fenster/kunststoff/veka.php"}
+    {"f":"PVC","g":"VEKA 70 mm profilis (pagal puslapį)","w":1200,"h":1000,"v":"nenurodyta","gl":"","e":187,"t":"gaminys (nuo)","u":"https://www.fensterversand.com/fenster/kunststoff/veka.php"},
+    {"f":"PVC","g":"PVC","w":500,"h":530,"v":"","gl":"","e":85,"t":"gaminys (LT)","u":"https://pigu.lt/lt/santechnika-remontas-sildymas/durys-stoglangiai-ju-priedai/plastikiniai-langai"},
+    {"f":"PVC","g":"PVC","w":600,"h":630,"v":"","gl":"","e":95,"t":"gaminys (LT)","u":"https://pigu.lt/lt/santechnika-remontas-sildymas/durys-stoglangiai-ju-priedai/plastikiniai-langai"},
+    {"f":"PVC","g":"PVC","w":700,"h":730,"v":"","gl":"","e":106,"t":"gaminys (LT)","u":"https://pigu.lt/lt/santechnika-remontas-sildymas/durys-stoglangiai-ju-priedai/plastikiniai-langai"},
+    {"f":"PVC","g":"PVC","w":800,"h":830,"v":"","gl":"","e":119,"t":"gaminys (LT)","u":"https://pigu.lt/lt/santechnika-remontas-sildymas/durys-stoglangiai-ju-priedai/plastikiniai-langai"},
+    {"f":"PVC","g":"PVC","w":900,"h":930,"v":"","gl":"","e":134,"t":"gaminys (LT)","u":"https://pigu.lt/lt/santechnika-remontas-sildymas/durys-stoglangiai-ju-priedai/plastikiniai-langai"},
+    {"f":"PVC","g":"PVC","w":1000,"h":1030,"v":"","gl":"","e":157,"t":"gaminys (LT)","u":"https://pigu.lt/lt/santechnika-remontas-sildymas/durys-stoglangiai-ju-priedai/plastikiniai-langai"},
+    {"f":"PVC","g":"PVC","w":1100,"h":1130,"v":"","gl":"","e":173,"t":"gaminys (LT)","u":"https://pigu.lt/lt/santechnika-remontas-sildymas/durys-stoglangiai-ju-priedai/plastikiniai-langai"},
+    {"f":"PVC","g":"Best Windows","w":1000,"h":530,"v":"","gl":"","e":120,"t":"gaminys (LT)","u":"https://pigu.lt/lt/santechnika-remontas-sildymas/durys-stoglangiai-ju-priedai/plastikiniai-langai"},
+    {"f":"PVC","g":"Best Window","w":600,"h":1230,"v":"","gl":"","e":126,"t":"gaminys (LT)","u":"https://pigu.lt/lt/santechnika-remontas-sildymas/durys-stoglangiai-ju-priedai/plastikiniai-langai"},
+    {"f":"PVC","g":"Arutech","w":1200,"h":630,"v":"","gl":"","e":145,"t":"gaminys (LT)","u":"https://pigu.lt/lt/santechnika-remontas-sildymas/durys-stoglangiai-ju-priedai/plastikiniai-langai"},
+    {"f":"PVC","g":"Arutech","w":600,"h":630,"v":"","gl":"","e":71,"t":"gaminys (LT)","u":"https://pigu.lt/lt/santechnika-remontas-sildymas/durys-stoglangiai-ju-priedai/plastikiniai-langai"}
   ];
 })();

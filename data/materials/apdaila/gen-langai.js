@@ -7,12 +7,13 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '../../..');
-function parseCsv(t) {
+function parseCsv(t, D = ',') {
+  t = t.replace(/^\uFEFF/, '');
   const rows = []; let row = [], f = '', q = false;
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
     if (q) { if (c === '"' && t[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
-    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '"') q = true; else if (c === D) { row.push(f); f = ''; }
     else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; if (row.length > 1 || row[0]) rows.push(row); row = []; }
     else f += c;
   }
@@ -20,7 +21,12 @@ function parseCsv(t) {
   const h = rows.shift();
   return rows.map((r) => Object.fromEntries(h.map((k, i) => [k, r[i] || ''])));
 }
-const rows = parseCsv(fs.readFileSync(path.join(__dirname, 'langai.csv'), 'utf8')).filter((r) => r.patikrinta === 'taip' && parseFloat(r.kaina_eur) > 0);
+const agentRows = parseCsv(fs.readFileSync(path.join(__dirname, 'langai.csv'), 'utf8')).filter((r) => r.patikrinta === 'taip' && parseFloat(r.kaina_eur) > 0);
+/* informatorių CSV (LT: Pigu, termolangai.lt; „;“, kaina „85,00“, matmenys „500×530“ mm) – tik kainos taškai */
+const infRows = parseCsv(fs.readFileSync(path.join(__dirname, 'informatoriai-langai.csv'), 'utf8'), ';').filter((r) => r['patikrinta (taip/ne)'] === 'taip' && /^PVC langas/.test(r.kategorija) && parseFloat(String(r['kaina €']).replace(',', '.')) > 0)
+  .map((r) => ({ remo_medziaga: 'PVC', profilis_serija: r.serija || r.gamintojas || 'PVC', matmenys_mm: r['matmenys (mm)'].replace('×', 'x'), varcios: '', stiklo_paketas: '', kaina_eur: String(parseFloat(String(r['kaina €']).replace(',', '.'))),
+    kainos_tipas: 'gaminys (LT)', nuoroda: r.nuoroda, data: r.data, pavadinimas: r.pavadinimas, spalvos_laminatai: r['spalva/variantai'], pastaba: '' }));
+const rows = agentRows.concat(infRows);
 const slug = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const med = (a) => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const size = (r) => { const m = /(\d{3,4})\s*[x×]\s*(\d{3,4})/.exec(r.matmenys_mm); return m ? [+m[1], +m[2]] : null; };

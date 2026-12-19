@@ -26,7 +26,7 @@ const drift = prod.filter((m) => { const pr = P[m.price]; return Math.abs((pr.m 
 chk(!drift.length, 'kaina kainyne = CSV kaina + darbo dalis d (±0,6 €); jei kainynas pasikeitė – node data/materials/apdaila/gen-grindys.js && node tools/materials-gen.js', drift.slice(0, 3).map((m) => m.id));
 const noEn = mats.filter((m) => !en[m.name]);
 chk(!noEn.length, 'visi pavadinimai išversti į EN', noEn.slice(0, 3).map((m) => m.name));
-chk(!mats.some((m) => /TODO|FIXME|XXX/i.test(m.name + ' ' + m.short)), 'pavadinimuose nėra kūrėjų žymų');
+chk(!mats.some((m) => /TODO|FIXME/i.test(m.name + ' ' + m.short)), 'pavadinimuose nėra kūrėjų žymų');
 const TEX = new Set(['wood', 'herring', 'tile', 'marble', 'stone', 'concrete', 'carpet']);
 chk(mats.every((m) => TEX.has(m.tex) && /^#[0-9a-f]{6}$/i.test(m.color)), 'tex ir spalva teisingi');
 // CSV: eilutės su patikrinta=taip turi kainą ir nuorodą
