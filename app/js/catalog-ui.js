@@ -36,10 +36,13 @@
   // kortelės kaina – ta pati kaip sąmatoje (catalog-variants.js N.catalogQuote → N.Core.itemQuote, kai S2 jį apibrės; ARCHITEKTURA-v2 E1)
   const itemPrice = (it) => (!it.price ? 0 : N.catalogQuote ? N.catalogQuote(it.id) : N.unitPrice(it.price, it.mult).t);
   /** T37: kortelės šaltinio eilutė – parduotuvė / kainų lentelė, data ir nuoroda (jei duomenyse yra) arba „šaltinio nėra“. */
+  /** Tooltip šaltinis: paprastoje versijoje – be lentelių kodų ir „rev“ (jie tik statybininko versijoje). */
+  const isBuilder = () => !!(document.body && document.body.classList.contains('v-builder'));
+  const srcTip = (S) => (S.kind === 'sheet' && !isBuilder() ? 'orientacinė kaina' : S.full || S.text);
   const srcHTML = (S) => {
     if (!S) return '';
     const L = S.links && S.links[0];
-    const txt = S.kind === 'sheet' ? 'orientacinė kaina' : S.date && S.label ? `${esc(S.label)} · <span class="nw">${esc(S.date)}</span>` : esc(S.text);
+    const txt = S.kind === 'sheet' ? 'orientacinė kaina' + (S.full ? `<span class="builder-only"> · ${esc(S.full)}</span>` : '') : S.date && S.label ? `${esc(S.label)} · <span class="nw">${esc(S.date)}</span>` : esc(S.text);
     return `<span class="cu-src ${S.real ? 'real' : S.kind === 'sheet' ? 'sheet' : 'none'}">${txt}${L ? ` <a href="${esc(L.url)}" target="_blank" rel="noopener noreferrer" data-ext="1" title="${esc('Ieškoti: ' + L.label)}">${esc(L.label === S.label ? 'nuoroda' : L.label)} ↗</a>` : ''}</span>`;
   };
   /* „Pakeisti kitu“ – interjeras-skydelis.js (N.ItemPanel dalis) */
@@ -174,7 +177,7 @@
         h += `<div class="cat">${ents.slice(0, MAXE).map((e) => {
           const it = N.ITEMS[e.cat], vb = Math.max(e.w, e.d) * 0.6 + 10;
           const [tc, tt] = KIND_TAG[e.kind] || ['gen', ''];
-          return `<button class="ci ci-${e.kind}" data-cat="${e.cat}" data-kind="${e.kind}"${e.size ? ` data-isz="${esc(e.size)}"` : ''}${e.color ? ` data-icol="${esc(e.color)}"` : ''} title="${esc(e.name)} · ${e.w}×${e.d} cm · ${e.source.kind === 'sheet' ? 'orientacinė kaina' : esc(e.source.full || e.source.text)}${e.approx ? ' · apytikslė kaina' : ''}"><i class="kat-b ${tc}">${tt}</i>${e.color ? `<i class="cu-tag" style="background:${esc(e.color)};color:transparent;width:12px;height:12px;padding:0;border:1px solid #0003">·</i>` : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, e.w, e.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${e.cat}"${e.color ? ` data-tcol="${esc(e.color)}"` : ''} alt="">` : ''}</span>${esc(e.name)}<em>${e.price ? (e.approx ? '≈ ' : '') + N.fmtT(e.price) : ''}</em>${e.approx ? '<i class="cu-approx">apytikslė kaina</i>' : ''}${N.UI ? (!e.price ? N.UI.badge('noprice') : e.source && e.source.real ? N.UI.badge('shop') : e.approx ? N.UI.badge('assume', 'apytikslė kaina') : '') : ''}${srcHTML(e.source)}</button>`;
+          return `<button class="ci ci-${e.kind}" data-cat="${e.cat}" data-kind="${e.kind}"${e.size ? ` data-isz="${esc(e.size)}"` : ''}${e.color ? ` data-icol="${esc(e.color)}"` : ''} title="${esc(e.name)} · ${e.w}×${e.d} cm · ${esc(srcTip(e.source))}${e.approx ? ' · apytikslė kaina' : ''}"><i class="kat-b ${tc}">${tt}</i>${e.color ? `<i class="cu-tag" style="background:${esc(e.color)};color:transparent;width:12px;height:12px;padding:0;border:1px solid #0003">·</i>` : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, e.w, e.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${e.cat}"${e.color ? ` data-tcol="${esc(e.color)}"` : ''} alt="">` : ''}</span>${esc(e.name)}<em>${e.price ? (e.approx ? '≈ ' : '') + N.fmtT(e.price) : ''}</em>${e.approx ? '<i class="cu-approx">apytikslė kaina</i>' : ''}${N.UI ? (!e.price ? N.UI.badge('noprice') : e.source && e.source.real ? N.UI.badge('shop') : e.approx ? N.UI.badge('assume', 'apytikslė kaina') : '') : ''}${srcHTML(e.source)}</button>`;
         }).join('')}</div></div>`;
         return h + `<div class="note">Kataloge: ${esc(N.catalogCountLine())}. Parametriniai dydžiai (${N.catalogStats().sizes}) – to paties modelio kiti matmenys su apytiksle kaina, prekėmis neskaičiuojami.</div>`;
       }
@@ -183,7 +186,7 @@
         const pr = itemPrice(it);
         const vb = Math.max(it.w, it.d) * 0.6 + 10;
         const tag = it.sizes ? `<i class="cu-tag" title="Parametriniai dydžiai: tas pats modelis, kaina apytikslė">${it.sizes.length} dydž.</i>` : recSet.has(it.id) && g === '__pop' && !q ? '<i class="cu-tag">neseniai</i>' : '';
-        return `<button class="ci${app.plan.toolOpt.cat === it.id ? ' on' : ''}" data-cat="${it.id}" title="${esc(it.name)}${it.w ? ` · ${it.w}×${it.d} cm` : ''}${it.kat && N.KAT ? esc(N.KAT.cardTitle(it)) : N.priceSource ? ' · ' + esc(N.priceSource(it).full || N.priceSource(it).text) : ''}">${tag}${it.kat && N.KAT ? N.KAT.cardExtra(it) : N.priceSource && !it.stairs ? '<i class="kat-b gen">parametrinis</i>' : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, it.w, it.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${it.id}" alt="">` : ''}</span>${esc(it.name)}<em>${pr ? N.fmtT(pr) : ''}</em>${N.priceSource ? srcHTML(N.priceSource(it)) : ''}</button>`;
+        return `<button class="ci${app.plan.toolOpt.cat === it.id ? ' on' : ''}" data-cat="${it.id}" title="${esc(it.name)}${it.w ? ` · ${it.w}×${it.d} cm` : ''}${it.kat && N.KAT ? esc(N.KAT.cardTitle(it)) : N.priceSource ? ' · ' + esc(srcTip(N.priceSource(it))) : ''}">${tag}${it.kat && N.KAT ? N.KAT.cardExtra(it) : N.priceSource && !it.stairs ? '<i class="kat-b gen">parametrinis</i>' : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, it.w, it.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${it.id}" alt="">` : ''}</span>${esc(it.name)}<em>${pr ? N.fmtT(pr) : ''}</em>${N.priceSource ? srcHTML(N.priceSource(it)) : ''}</button>`;
       }).join('')}</div></div>`;
       if (mode === 'stairs') h += `<div class="note">Laiptai dedami apatiniame aukšte ir veda į aukštą virš jo. Viršuje automatiškai paliekama anga.</div>`;
       else h += (N.catalogCountLine ? `<p class="mu cu-count" style="margin-top:6px">Kataloge: ${esc(N.catalogCountLine())}. Parametriniai dydžiai prekėmis neskaičiuojami. Paieška, pvz., „lova 140“.</p>` : '') + `<div class="note">Rozetės skaičiuojamos kartu su baldais: prie lovos, virtuvės, TV ir darbo stalo jos pridedamos automatiškai.</div>`;

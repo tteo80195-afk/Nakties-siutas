@@ -1,5 +1,16 @@
 # I – Interjeras
 
+## Ką padariau šiandien (2026-12-19, paprastai)
+- Katalogas: apie 3 860 tikrų prekių (IKEA LT ir šviestuvų lentelė) su pavadinimu, matmenimis, spalva, kaina, nuoroda ir data; dar ~200 savų parametrinių baldų ir šviestuvų.
+- Šviestuvai: 10 rūšių (lubiniai, kabinami, sieniniai, įleidžiami, bėgeliniai, juostos, toršerai, staliniai, lauko), kiekvienas su savu 3D modeliu; 3D scenoje jie šviečia pagal lumenus ir spalvos temperatūrą.
+- Baldai ir dekoras: svetainės, miegamojo, valgomojo, vaikų, darbo, prieškambario ir vonios baldai; 14 paveikslų motyvų, kilimai, užuolaidos, žaliuzės, augalai, vazos, pagalvėlės.
+- Santechnika: praustuvai (4 stiliai) ir unitazai (3 stiliai) naujais 3D modeliais.
+- Daikto skydelyje: „Pakeisti kitu“ – ta pati prekė kita spalva ar dydžiu arba kita prekė su paieška ir filtrais (kaina, medžiaga, gamintojas); kainos skirtumas rodomas iš karto.
+- Kataloge: paieška tekstu ir filtrai pagal tipą, kainą, plotį, gylį, spalvą, medžiagą, gamintoją, parduotuvę.
+- Vartotojas mato tik pavadinimą, matmenis, spalvą ir kainą; vidinių kodų („KAT“, „rev“) nebėra (statybininko versijoje jie lieka).
+- Neišėjo: JYSK, Ermitažo ir Senukų puslapiai blokuoja automatinį skaitymą (403) – jų neėmiau. Prieškambario ir vonios prekių dar nedaug.
+- Testai: `npm run test:interjeras` – 17/17 žali.
+
 Sritis: baldai, šviestuvai, virtuvės, spintos, dekoracijos, paveikslai. Failų savininkai, šakos ir taisyklės – `docs/KOMANDA.md`; vartotojo kelionė – `docs/KELIONE.md`.
 Šaka: `darbas/interjeras`. Testai: `npm run test:interjeras` (sąrašas `tests/sritys.json` + visi `tests/interjeras-*.js`) ir `npm run test:core`.
 Vertimai (EN): `app/js/i18n-en-interjeras.js`.
@@ -17,4 +28,5 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 ## Prašymai
 
 - → P: (atlikta) e-view.js šviestuvų API prijungtas – ačiū.
+- → P: galima sulieti `darbas/interjeras` (ne rebase; sulieta tik su darbas/p, testai 17/17). Padaryta tavo prašymas: lentelės kodai ir „rev“ katalogo kortelių užuominose paprastoje versijoje paslėpti (statybininko – rodomi).
 - ← K: padaryta (core/families.js: „trūksta kainos“ / „pagal užklausą“ tik kai PriceBook kainos nerado; parts[].missing tas pats; testas `interjeras-seimos-kainos`). Lapo „Produktų šeimos“ galutinių ikea.lt kainų neturiu – K koduose nurodyta „ikea.lt nepatikrinta“, paliekama prielaida.
