@@ -117,6 +117,12 @@
       const cur2 = (p.exterior || {}).railing || 'glass';
       h += `<h3>${esc(t('Stogo terasos turėklai'))}</h3><div class="chips">` + I.railings.styles().map((s) => { const m = need('railings') ? I.railings.medianPerM(s) : null; return `<button class="chip${s === cur2 ? ' on' : ''}" data-act="rail" data-id="${s}">${esc(t(({ glass: 'Stiklas', steel: 'Plienas', wood: 'Mediena', cable: 'Kabeliai' })[s]))}${m ? ' · ~' + Math.round(m) + ' €/m' : ''}</button>`; }).join('') + '</div>';
     }
+    /* karnizų apdaila (pakalės, vėjalentės) */
+    if (pitched && sel.id === 'main') {
+      const SO = [['', 'Numatytoji'], ['fac-wood-natural', 'Mediena'], ['fac-wood-grey', 'Pilka mediena'], ['fac-paint-white', 'Balta']], FC = [['#3a3d41', 'Grafitas'], ['#f1f0ea', 'Balta'], ['#45322e', 'Ruda'], ['#8d9094', 'Pilka']];
+      const ex = p.exterior || {};
+      h += `<h3>${esc(t('Karnizų apdaila'))}</h3><div class="f">${esc(t('Pakalės (po iškyša)'))}</div><div class="chips">` + SO.map(([id, n]) => { const d = null; return `<button class="chip${id === (ex.soffit || '') ? ' on' : ''}" data-act="soffit" data-id="${esc(id)}">${esc(t(n))}${d && d.ok && d.delta ? ' ' + sgn(d.delta) : ''}</button>`; }).join('') + `</div><div class="f">${esc(t('Vėjalentės ir latakai'))}</div><div class="chips">` + FC.map(([hex, n]) => `<button class="chip${hex === (ex.fasciaColor || '#3a3d41') ? ' on' : ''}" data-act="fascia" data-id="${hex}">${sw(hex)}${esc(t(n))}</button>`).join('') + '</div>';
+    }
     /* priestatai */
     if (sel.id === 'main' && I.attach) h += attachBlock(p);
     return h;
@@ -127,7 +133,10 @@
     h += L.length ? '<ul class="mu">' + L.map((a) => `<li>${esc(t(I.attach.kinds()[a.kind].name))} ${a.w}×${a.d} cm${a.level ? ' · ' + esc(N.levelName ? N.levelName(a.level) : a.level + ' a.') : ''} <button class="btn sm" data-act="att-del" data-id="${esc(a.id)}">${esc(t('Šalinti'))}</button></li>`).join('') + '</ul>' : `<p class="mu">${esc(t('Nėra'))}</p>`;
     const K = I.attach.kinds();
     h += `<label class="f">${esc(t('Tipas'))}<select data-act="att-kind">${Object.keys(K).map((k) => opt(k, K[k].name, k === ST.att.kind)).join('')}</select></label>`;
-    h += `<button class="btn" data-act="att-add">${esc(t('Pridėti prie pietinio fasado'))}</button>`;
+    const SIDES = { S: 'Pietų', N: 'Šiaurės', E: 'Rytų', W: 'Vakarų' };
+    h += `<label class="f">${esc(t('Pusė'))}<select data-act="att-side">${Object.keys(SIDES).map((k) => opt(k, t(SIDES[k]), k === (ST.att.side || 'S'))).join('')}</select></label>`;
+    h += `<label class="f">${esc(t('Plotis, cm'))}<input type="number" step="10" min="100" max="1200" data-act="att-w" value="${ST.att.w || K[ST.att.kind].w}"></label><label class="f">${esc(t('Gylis, cm'))}<input type="number" step="10" min="60" max="800" data-act="att-d" value="${ST.att.d || K[ST.att.kind].d}"></label>`;
+    h += `<button class="btn" data-act="att-add">${esc(t('Pridėti'))}</button>`;
     return h;
   }
   function onRoofClick(e, sel, p) {
@@ -155,8 +164,10 @@
     }
     if (a === 'chim-del') { I.chimneys.remove(p, b.dataset.id); return done(''); }
     if (a === 'rail') { I.railings.setStyle(p, b.dataset.id); return done(''); }
-    if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: 'S' }); return done(r.ok ? t('Pridėta') : r.why); }
+    if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? Math.max(1, N.topLevel(p)) : undefined }); return done(r.ok ? t('Pridėta') : r.why); }
     if (a === 'att-del') { I.attach.remove(p, b.dataset.id); return done(''); }
+    if (a === 'soffit') { p.exterior = p.exterior || {}; if (b.dataset.id) p.exterior.soffit = b.dataset.id; else delete p.exterior.soffit; p._rev = (p._rev || 0) + 1; return done(''); }
+    if (a === 'fascia') { p.exterior = p.exterior || {}; if (b.dataset.id === '#3a3d41') delete p.exterior.fasciaColor; else p.exterior.fasciaColor = b.dataset.id; p._rev = (p._rev || 0) + 1; return done(''); }
     return false;
   }
   function onRoofInput(e, sel, p) {
@@ -167,7 +178,10 @@
     else if (a === 'roof-col') ST.roof.col = +el.value;
     else if (a === 'sky') ST.sky = el.value;
     else if (a === 'chim') ST.chim = el.value;
-    else if (a === 'att-kind') ST.att.kind = el.value;
+    else if (a === 'att-kind') { ST.att.kind = el.value; ST.att.w = null; ST.att.d = null; }
+    else if (a === 'att-side') ST.att.side = el.value;
+    else if (a === 'att-w') ST.att.w = +el.value || null;
+    else if (a === 'att-d') ST.att.d = +el.value || null;
     else return false;
     N.ItemPanel.refresh();
     return true;

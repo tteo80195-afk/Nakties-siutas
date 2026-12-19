@@ -37,6 +37,11 @@ Vertimai (EN): `app/js/i18n-en-isore.js`.
 - **2026-12-19 – turėklų ir garažo vartų duomenys.** `data/isore/turekliai.json` (44 eil.: stiklas 11, inox 12, plienas 8, aliuminis 9, mediena 3, kompozitas 1; 29 patikrintos; medianos €/m: stiklas 250, plienas 100, mediena 150, inox 100 – „nuo“ kainos, dalis su montavimu), `garazo-vartai.json` (35 eil., tik 12 su matyta kaina, daugiausia „nuo“ kainos be dydžio – **patikimos kainos už 2500×2125 vartus nėra**; Alutech/Krispol/DoorHan/Ometa puslapiai neprieinami). Abu – su šaltiniu/data, `verified=false` = „prielaida – tikslinama“.
   - API: `N.Isore.railings` (rows, medianPerM, setStyle → 3D), duomenys kraunami `N.Isore.load('railings'|'garageDoors')`.
   - 3D: dangos eilės/falcai dabar visiems šlaitams (ir mansardai, kukulėms), turėklų stiliai glass|steel|wood|cable, segmentiniai garažo vartai.
+- **2026-12-19 (vėliau) – skydelis prijungtas + nauji dalykai.** Sulieta `darbas/p` (konfliktai tik mano failuose – paimta mano versija). `app/js/isore-skydelis.js` (`<script>` po `ui-item.js`) per `N.ItemPanel.register`: stogas (forma, danga gaminiais, stoglangiai/kukulės, kaminai, latakų santrauka, turėklai, karnizų apdaila, priestatai), fasado zona/siena (gaminiai), garažo vartai (raštas, stiklas, spalva), tvora (gaminys → šeima + aukštis). Kainos pokytis rodomas prieš taikant. Testas `tests/isore-skydelis.js` (21 ✓).
+  - Kukulės: dvišlaitė, vienšlaitė, „bakselis“ (`dormer-box`, plokščias stogelis); `N.Isore.windows.add/remove/list`.
+  - Priestatai `N.Isore.attach` (core/facade.js): balkonas, veranda, stogelis virš įėjimo, carport, pavėsinė – parametrai (pusė, plotis, gylis), 3D, sąmatos eilutės per `roofLines` (esamų kodų derinys – prielaida, tikslinama).
+  - Karnizų apdaila: `p.exterior.soffit` (pakalės), `p.exterior.fasciaColor`; slėnių cinko apvadai; lietvamzdžiai prie sienos.
+  - Kritiko pastaba (Cedreo/Homestyler): slėnių ir latakų išdėstymas jau automatinis (stogo modelis → `gutters`), skydelyje rodoma santrauka.
 
 ## Prašymai
 

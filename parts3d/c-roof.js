@@ -332,6 +332,7 @@
       }
       try { buildGutters(ctx); } catch (e) { console.error('3D: latakai', e); }
       try { buildChimneys(ctx); } catch (e) { console.error('3D: kaminai', e); }
+      try { buildAttach(ctx); } catch (e) { console.error('3D: priestatai', e); }
       for (const ce of ctx.ceils || []) if (ce.dirty) { ce.mesh.geometry.dispose(); ce.mesh.geometry = ce.geo ? ce.geo(ce.holes) : flatGeo(ce.room.pts, ce.y, ce.holes); ce.dirty = false; }
       if (N.setRoofPlanes) N.setRoofPlanes(p, { planes: R.planes, fits: R.fits, skipped: R.skipped });
     }
@@ -398,8 +399,8 @@
     const top = N.topLevel(p);
     const meta = { stage: r.level < 0 ? 'found' : 'roof', level: r.level, part: r.level < top ? 'exproof' : 'roof', baseY: M(r.yb) };
     const facM = matOf(r.level >= 1 && p.exterior.upper ? p.exterior.upper : p.exterior.facade);
-    const under = matOf('roof-under');
-    const fascia = plain('#3a3d41', { roughness: 0.6 });
+    const under = matOf((p.exterior || {}).soffit && N.MAT[p.exterior.soffit] ? p.exterior.soffit : 'roof-under'); // pakalės (X / Išorė)
+    const fascia = plain((p.exterior || {}).fasciaColor || '#3a3d41', { roughness: 0.6 });
     const metal = plain('#5b5f66', { metalness: 0.5, roughness: 0.4 });
     const V3 = (q) => new T.Vector3(M(q[0]), M(q[2]), M(q[1]));
     const strip = (L, z0, z1) => {
@@ -432,6 +433,14 @@
         const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);
         const n = [(-d[1] / l) * 12, (d[0] / l) * 12];
         roofSlab(batch, meta, [[L.a[0] + n[0], L.a[1] + n[1], L.a[2] + 2], [L.b[0] + n[0], L.b[1] + n[1], L.b[2] + 2], [L.b[0] - n[0], L.b[1] - n[1], L.b[2] + 2], [L.a[0] - n[0], L.a[1] - n[1], L.a[2] + 2]].map(V3), 0.06, capM, capM, capM);
+      }
+      // slėniai: plokščias cinko apvadas (slėnio latakas) – 2 × 14 cm
+      const valM = plain('#9ba1a7', { metalness: 0.6, roughness: 0.4 });
+      for (const L of r.lines.valley || []) {
+        const d = [L.b[0] - L.a[0], L.b[1] - L.a[1]], l = Math.hypot(d[0], d[1]);
+        if (l < 8) continue;
+        const n = [(-d[1] / l) * 14, (d[0] / l) * 14];
+        roofSlab(batch, meta, [[L.a[0] + n[0], L.a[1] + n[1], L.a[2] + 1], [L.b[0] + n[0], L.b[1] + n[1], L.b[2] + 1], [L.b[0] - n[0], L.b[1] - n[1], L.b[2] + 1], [L.a[0] - n[0], L.a[1] - n[1], L.a[2] + 1]].map(V3), 0.03, valM, valM, valM);
       }
       for (const L of r.lines.flash) strip(L, -2, 16);
       return;
@@ -485,7 +494,7 @@
     const faces = [];
     Object.keys(recs).forEach((id) => recs[id].faces.forEach((f) => faces.push({ id, xy: f.pts.map((q) => [q[0], q[1]]), pl: f.pl })));
     const inRoof = (id, x, y) => faces.some((f) => f.id === id && G.inPoly([x, y], f.xy));
-    const metal = plain('#3d4146', { metalness: 0.55, roughness: 0.38 });
+    const metal = plain((p.exterior || {}).fasciaColor || '#3d4146', { metalness: 0.55, roughness: 0.38 });
     const V3 = (x, y, z) => new T.Vector3(M(x), M(z), M(y));
     const segs = [];
     const R = GUT.R, NA = 8;
@@ -562,12 +571,18 @@
       });
       if (!best || bd > 30) continue;
       const { s, t } = best, nrm = s.n, zE = s.a[2] + (s.b[2] - s.a[2]) * t;
-      const ex = s.a[0] + (s.b[0] - s.a[0]) * t, ey = s.a[1] + (s.b[1] - s.a[1]) * t;
+      const ex0 = s.a[0] + (s.b[0] - s.a[0]) * t, ey0 = s.a[1] + (s.b[1] - s.a[1]) * t;
       const rec = recs[q.roof];
       // atstumas nuo karnizo iki sienos išorinio paviršiaus (pasvirimas į vidų, kol pasiekiamas aukšto kontūras + pusė sienos storio)
       const polys = N.levelPolys(p, rec.level);
       const near = (x, y) => polys.some((Pp) => G.inPoly([x, y], Pp) || Pp.some((v, i) => G.proj(v, Pp[(i + 1) % Pp.length], [x, y]).d <= e2 + 1));
-      let dw = 0; while (dw < 200 && !near(ex - nrm[0] * dw, ey - nrm[1] * dw)) dw += 5;
+      let dw = 0, ex = ex0, ey = ey0;
+      const wallDist = (x, y) => { let d = 0; while (d < 200 && !near(x - nrm[0] * d, y - nrm[1] * d)) d += 5; return d; };
+      dw = wallDist(ex, ey);
+      if (dw >= 200) { // karnizo galas už sienos kampo (frontono iškyša) – lietvamzdis stumiamas atkarpa į vidų, kol atsiranda siena
+        const mx = (s.a[0] + s.b[0]) / 2 - ex0, my = (s.a[1] + s.b[1]) / 2 - ey0, ml = Math.hypot(mx, my) || 1;
+        for (let sh = 10; sh <= 160 && dw >= 200; sh += 10) { const x = ex0 + (mx / ml) * sh, y = ey0 + (my / ml) * sh, d2 = wallDist(x, y); if (d2 < 200) { ex = x; ey = y; dw = d2; } }
+      }
       const sw = dw >= 200 ? GUT.s0 + R : -dw + GUT.pipeOff + GUT.pipeR;    // vamzdžio ašis nuo karnizo linijos (išorėn +)
       const pxy = (sOff) => [ex + nrm[0] * sOff, ey + nrm[1] * sOff];
       const [gx, gy] = pxy(GUT.s0 + R), [wx, wy] = pxy(sw);
@@ -655,6 +670,54 @@
     const hm = MATS.chrome();
     bx(hm, -0.06, 0.95, z + tk / 2, 0.06, 0.99, z + tk / 2 + 0.012);                                // rankenėlė
     return true;
+  }
+  /* ---------- Priestatai: balkonas, veranda, stogelis, carport, pavėsinė (p.exterior.attach, core/facade.js attach) ---------- */
+  function buildAttach(ctx) {
+    const p = ctx.p, list = (p.exterior && p.exterior.attach) || [];
+    if (!list.length || !(N.Core && N.Core.facade && N.Core.facade.attach)) return;
+    const b = ctx.batch, ATT = N.Core.facade.attach.kinds();
+    const timber = plain('#8a6a46', { roughness: 0.75 }), steel = MATS.metal('#2f3338'), conc = plain('#b9b7b1', { roughness: 0.9 });
+    const deckM = matOf('out-deck-grey'), under = matOf('roof-under'), fascia = plain('#3a3d41', { roughness: 0.6 });
+    const cov = N.MAT[(p.roof || {}).cover] && !N.MAT[p.roof.cover].flat ? N.MAT[p.roof.cover] : N.MAT['roof-seam-graphite'] || N.MAT['roof-concrete-graphite'];
+    const coverM = matOf(cov.id); regCover(coverM, cov);
+    const facM = matOf(p.exterior.facade);
+    for (const a of list) {
+      const K = ATT[a.kind];
+      if (!K) continue;
+      const z0 = zOf(p, a.level), A = a.a, u = a.u, n = a.n, w = a.w, d = a.d, H = a.h || K.h || 250;
+      const meta = { stage: 'roof', level: a.level, part: 'exproof', baseY: M(z0) };
+      const V = (s, h, z) => new T.Vector3(M(A[0] + u[0] * s + n[0] * h), M(z), M(A[1] + u[1] * s + n[1] * h));
+      const box = (s0, s1, h0, h1, za, zb, mat, top) => b.obox(meta, A, u, n, s0, s1, h0, h1, M(za), M(zb), { pn: mat, nn: mat, end0: mat, end1: mat, top: top || mat, bot: mat });
+      const rail = (a.rail || (p.exterior || {}).railing) ? null : null;
+      const panels = (hRail) => {
+        const g = (aa, uu, nn, s1, h) => ctx.glassPanels.push({ a: aa, u: uu, nn, s0: 0, s1, h, y0: M(z0 + 3), y1: M(z0 + hRail), level: a.level, part: 'exproof', stage: 'roof' });
+        g(A, u, n, w, d - 3);
+        g(A, n, u, d, 3);
+        g([A[0] + u[0] * w, A[1] + u[1] * w], n, u, d, -3);
+      };
+      const posts = (s0, cnt, sz, mat) => { for (let i = 0; i < cnt; i++) { const s = cnt === 1 ? w / 2 : s0 + (i * (w - 2 * s0)) / (cnt - 1); box(s - sz, s + sz, d - 2 * sz, d, z0 - 2, z0 + H, mat); } };
+      const slope = (zw, ze, hOut) => [V(-20, 0, zw), V(w + 20, 0, zw), V(w + 20, d + hOut, ze), V(-20, d + hOut, ze)];
+      if (a.kind === 'balcony') {
+        box(0, w, 0, d, z0 - 22, z0 - 4, facM, deckM);
+        box(0, w, 0, d, z0 - 4, z0, deckM);
+        panels(105);
+      } else if (a.kind === 'veranda' || a.kind === 'canopy') {
+        const tan = Math.tan((8 * Math.PI) / 180), zw = z0 + H + d * tan, ze = z0 + H - 25 * tan;
+        if (a.kind === 'veranda') { box(0, w, 0, d, z0 - 14, z0 - 4, conc, deckM); box(0, w, 0, d, z0 - 4, z0, deckM); posts(8, Math.max(2, Math.ceil(w / 250) + 1), 5, timber); }
+        else { box(w * 0.02, w * 0.02 + 6, d - 8, d - 2, z0 + 20, z0 + H, steel); box(w * 0.98 - 6, w * 0.98, d - 8, d - 2, z0 + 20, z0 + H, steel); }
+        roofSlab(b, meta, slope(zw, ze, 25), 0.12, coverM, under, fascia);
+      } else if (a.kind === 'carport') {
+        const tan = Math.tan((3 * Math.PI) / 180);
+        [[0, 0], [w - 12, 0], [0, d - 12], [w - 12, d - 12]].forEach(([s, h]) => box(s, s + 12, h, h + 12, z0, z0 + H, steel));
+        box(-10, w + 10, 0, 12, z0 + H - 22, z0 + H, timber); box(-10, w + 10, d - 12, d, z0 + H - 22, z0 + H, timber);
+        const zw = z0 + H + 8, ze = zw - d * tan;
+        roofSlab(b, meta, [V(-25, -25, zw + 25 * tan), V(w + 25, -25, zw + 25 * tan), V(w + 25, d + 25, ze - 25 * tan), V(-25, d + 25, ze - 25 * tan)], 0.1, coverM, under, fascia);
+      } else if (a.kind === 'pergola') {
+        [[0, 0], [w - 12, 0], [0, d - 12], [w - 12, d - 12]].forEach(([s, h]) => box(s, s + 12, h, h + 12, z0, z0 + H, timber));
+        box(-10, w + 10, -2, 10, z0 + H, z0 + H + 16, timber); box(-10, w + 10, d - 10, d + 2, z0 + H, z0 + H + 16, timber);
+        for (let s = 0; s <= w; s += 25) box(s - 3, s + 3, -10, d + 10, z0 + H + 16, z0 + H + 22, timber);
+      }
+    }
   }
   function buildRoofParts(ctx) {
     if (!N.RoofGeo) return;

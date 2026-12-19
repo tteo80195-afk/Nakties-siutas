@@ -129,6 +129,7 @@
     form: (p, formId, opts) => delta(p, (q) => I.roofs.applyForm(q, formId, opts)),
     cover: (p, ref, opts) => delta(p, (q) => setCover(q, ref, opts)),
     zone: (p, zone, ref, opts) => delta(p, (q) => setZone(q, zone, ref, opts)),
+    fn: (p, fn) => delta(p, fn), // bet koks pakeitimas: fn(klonas) → { ok } – kainos pokytis prieš taikant
   };
   /* ---------- Turėklai (3D stilius + gaminių duomenys; kaina į sąmatą – K) ---------- */
   const RAIL_STYLE = { glass: ['rail-glass'], steel: ['rail-steel', 'rail-inox'], wood: ['rail-wood', 'rail-composite'], cable: ['rail-inox'] };
