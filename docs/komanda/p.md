@@ -22,6 +22,9 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
   - E1.4 – pasirinkimas dukart paspaudus, vienu paspaudimu niekas nejuda, matmenys skaičiais (`plan2d.js`, `parts3d/e-view.js`, `f-edit.js`, `ui-item.js`).
   - Specialistams: E1 keičia tik P failus; jūsų failų neliečia. Jei jūsų testas tempia daiktus pele, E1.4 jį pataisys (pirma dukart paspaudžiama).
 
+- **Kritikas 1 (2026-12-19) – paskirstyta į E1:** kritinės (1) apsauga nuo užstrigimo įvedant nerealius matmenis ir (2) vienas vienetas (m) visur – E1.4; (4), (5), (13), (14) pradžios ekranas, versija Paprasta / Statybininkams, žargonas paslėptas paprastoje versijoje, šablonai ramiame pradžios ekrane, „Ištrinti“ su patvirtinimu – E1.3; (6), (9), (16), (17), (20) „Vidus“ kamera į vidų, „Lauke / Viduje · aukštas · kambarys“ (ir pirmo asmens režime), kainos juostelė ir „Tereriai“ atskirai nuo €, viena rami paletė, skaičius + žodis prie žingsnių, Dokumentų stalčius – E1.1/E1.2/E1.5/E1.6; (7), (8), (18), (19) dukart paspaudus 3D sieną – tik ta siena, vienas paspaudimas nieko nežymi, skydelis nuo viršaus, mažesnis kameros jautrumas – E1.4. (3), (10), (11) – aplinkai, (12) – P E5, (15) – kainoms.
+- **„Kubas su terasa ant stogo“ 0 m² „Sandėliukas“:** šablonas nepakitęs (`templates.js` paskutinis pakeitimas dar iki V2; auksiniai vaizdai tikrina kiekvieno šablono kambarius – 29/29). Kambarys liko tik kritiko projekte jo naršyklėje – šablono atstatyti nereikia; ištrinkite tą projektą arba atidarykite šabloną iš naujo.
+
 ## Prašymai
 
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)
