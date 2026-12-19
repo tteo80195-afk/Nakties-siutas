@@ -40,6 +40,36 @@
     me.userData.disposable = true;
     return me;
   }
+  /** Juosta (siena / gyvatvorė / tvoros skydas), sekanti žemę: pjūvis kas ≤ step cm, viršus = žemė + h, apačia = žemė + yb (m).
+      list: [{ a, b, th (cm), yb, h }] → vienas tinklas (be apačios; galai uždengti). */
+  function strips(p, list, m, step) {
+    const pos = [], st = step || 60;
+    const quad = (A, B, C, D) => { pos.push(...A, ...B, ...C, ...A, ...C, ...D); };
+    list.forEach((s) => {
+      const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], L = Math.hypot(dx, dy);
+      if (L < 1) return;
+      const ux = dx / L, uy = dy / L, nx = -uy * s.th / 2, ny = ux * s.th / 2, n = Math.max(1, Math.ceil(L / st));
+      const sec = [];
+      for (let k = 0; k <= n; k++) {
+        const cx = s.a[0] + ux * L * k / n, cy = s.a[1] + uy * L * k / n, g = M(ground(p, cx, cy)), y0 = g + s.yb, y1 = g + s.h;
+        sec.push({ l: [M(cx + nx), M(cy + ny)], r: [M(cx - nx), M(cy - ny)], y0, y1 });
+      }
+      for (let k = 0; k < n; k++) {
+        const A = sec[k], B = sec[k + 1], v = (q, w, y) => [q[w][0], y, q[w][1]];
+        quad(v(A, 'l', A.y0), v(B, 'l', B.y0), v(B, 'l', B.y1), v(A, 'l', A.y1)); // kairė
+        quad(v(B, 'r', B.y0), v(A, 'r', A.y0), v(A, 'r', A.y1), v(B, 'r', B.y1)); // dešinė
+        quad(v(A, 'l', A.y1), v(B, 'l', B.y1), v(B, 'r', B.y1), v(A, 'r', A.y1)); // viršus
+      }
+      const E0 = sec[0], E1 = sec[n], v = (q, w, y) => [q[w][0], y, q[w][1]];
+      quad(v(E0, 'r', E0.y0), v(E0, 'l', E0.y0), v(E0, 'l', E0.y1), v(E0, 'r', E0.y1));
+      quad(v(E1, 'l', E1.y0), v(E1, 'r', E1.y0), v(E1, 'r', E1.y1), v(E1, 'l', E1.y1));
+    });
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.computeVertexNormals();
+    const me = new T.Mesh(geo, m); me.userData.disposable = true; me.userData.followsGround = true;
+    return me;
+  }
   const centroid = (pts) => [pts.reduce((s, q) => s + q[0], 0) / pts.length, pts.reduce((s, q) => s + q[1], 0) / pts.length];
   const segs = (pts, closed) => { const r = []; for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) r.push([pts[i], pts[(i + 1) % pts.length]]); return r; };
 
@@ -99,12 +129,12 @@
     },
     wall: (p, o) => {
       const g = new T.Group(), h = M(o.cfg.h || 60);
-      segs(o.geom.pts, !!o.geom.closed).forEach(([a, b]) => { const y = M(ground(p, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)); g.add(bar(a, b, 20, y - 0.1, y + h, mat(COL.wall))); });
+      g.add(strips(p, segs(o.geom.pts, !!o.geom.closed).map(([a, b]) => ({ a, b, th: 20, yb: -0.1, h })), mat(COL.wall, { side: T.DoubleSide })));
       return g;
     },
     hedge: (p, o) => {
-      const g = new T.Group(), h = M(o.cfg.h || 160), m = mat(COL.hedge, { roughness: 1 });
-      segs(o.geom.pts, false).forEach(([a, b]) => { const y = M(ground(p, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)); g.add(bar(a, b, 70, y, y + h, m)); });
+      const g = new T.Group(), h = M(o.cfg.h || 160), m = mat(COL.hedge, { roughness: 1, side: T.DoubleSide });
+      g.add(strips(p, segs(o.geom.pts, false).map(([a, b]) => ({ a, b, th: 70, yb: -0.05, h })), m, 50));
       return g;
     },
     fence: (p, o, D) => {
@@ -114,15 +144,16 @@
       (q.postsAt || []).forEach((v) => { const y = M(ground(p, v[0], v[1])); g.add(bar([v[0] - 4, v[1]], [v[0] + 4, v[1]], 8, y - 0.05, y + h + 0.05, pm)); });
       // segmentai tarp gretimų stulpų; tarpas, kurio vidurys patenka į ruožą be tvoros (vartai), – be segmento
       const S = q.postsS || [], Ltot = (q.len || 0) * 100, inRun = (m) => (q.runs || []).some(([s0, s1]) => (m >= s0 && m <= s1) || (m - Ltot >= s0 && m - Ltot <= s1));
-      const panel = mat(F.color || '#3b3f45', { transparent: true, opacity: 0.55, metalness: 0.3, roughness: 0.5 });
+      const panel = mat(F.color || '#3b3f45', { transparent: true, opacity: 0.55, metalness: 0.3, roughness: 0.5, side: T.DoubleSide });
+      const pl = [];
       for (let i = 0; i < S.length - (closed ? 0 : 1); i++) {
         const s0 = S[i], s1 = i + 1 < S.length ? S[i + 1] : S[0] + Ltot, m = (s0 + s1) / 2;
         if (!inRun(m)) continue;
         const a = N.Core.site.pointAt(pts, closed, s0), b = N.Core.site.pointAt(pts, closed, s1 % Ltot);
         if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 5) continue;
-        const y = M(ground(p, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2));
-        g.add(bar(a, b, 3, y + 0.05, y + h, panel));
+        pl.push({ a, b, th: 3, yb: 0.05, h });
       }
+      if (pl.length) g.add(strips(p, pl, panel, 60));
       return g;
     },
   };
