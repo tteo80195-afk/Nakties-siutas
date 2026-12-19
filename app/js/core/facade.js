@@ -492,7 +492,15 @@
   /** Stogo sąmatos priedas (core/takeoff.js roof): lietvamzdžių išvadai pagal R-GUT-DOWNPIPE. */
   function roofLines(p) {
     const g = gutters(p);
-    if (!g.pipes) return [];
+    const ex = attach.lines(p);
+    // karnizų apdaila (pakalės): p.exterior.soffit = N.MAT id (mediena / dažyta) – plotas = karnizų ilgis × iškyša (prielaida – tikslinama)
+    const sf = (p.exterior || {}).soffit;
+    if (sf && g.eave > 0.5) {
+      const ov = Math.max(10, +((p.roof || {}).overhang) || 50) / 100, area = g.eave * ov, wood = /wood|larch|thermo/.test(sf);
+      const bs = { f: `pakalės: karnizų ilgis ${nf(g.eave, 1)} m × iškyša ${nf(ov, 2)} m (prielaida – tikslinama)`, el: [{ k: 'roof' }] };
+      if (!C.PriceBook || !C.PriceBook.get || C.PriceBook.get('FAS-02')) ex.push({ stage: 'roof', code: 'FAS-02', qty: +area.toFixed(1), unit: 'm²', basis: bs, el: bs.el, name: t('Karnizų pakalės'), mult: wood ? 1 : 0.7, opts: { b: bs, name: t('Karnizų pakalės'), mult: wood ? 1 : 0.7 } });
+    }
+    if (!g.pipes) return ex;
     const f = g.legacy && !g.runs.length
       ? `drugelio stogas: vanduo išleidžiamas slėnio galuose – ${g.pipes} lietvamzdžiai`
       : `R-GUT-DOWNPIPE: ${g.runs.length} latakų ruožai, karnizų ilgis ${nf(g.eave, 1)} m; kiekvienam ruožui ⌈ilgis ÷ ${PIPE_MAX} m⌉ lietvamzdžių = ${g.pipes} vnt.${g.legacy ? ' (senasis stogo tipas – karnizai pagal stogo stačiakampius, apytiksliai)' : ''}`;
@@ -501,7 +509,7 @@
     // R-ROOF-SNOW: sniego užtvarai virš įėjimų (tik kai pasirinkta – p.exterior.snowGuards)
     const sg = snowGuards(p);
     if (sg.on && sg.len > 0.05) { const b2 = { f: `R-ROOF-SNOW: stogo kraštas virš ${sg.list.length} įėjimų / įvažiavimų, po angos plotį + 2 × 1 m = ${nf(sg.len, 1)} m`, el: [{ k: 'roof' }] }; out.push({ stage: 'roof', code: 'STD-25', qty: +sg.len.toFixed(1), unit: 'm', basis: b2, el: b2.el, name: t('Sniego užtvarai virš įėjimų'), opts: { b: b2, name: t('Sniego užtvarai virš įėjimų') } }); }
-    return out;
+    return out.concat(ex);
   }
 
   /* ---------- R-ROOF-SNOW: įėjimai po šlaitinio stogo karnizu ---------- */
@@ -884,10 +892,119 @@
     return out;
   }
 
+  /* ---------- Priestatai (X / Išorė): balkonas, veranda, stogelis virš įėjimo, carport, pavėsinė – p.exterior.attach[] ----------
+     { id, kind, level, a:[x,y] (kairysis kampas prie sienos išorinio paviršiaus), u:[ux,uy] (išilgai sienos), n:[nx,ny] (į išorę),
+       w, d (cm), rail?: 'glass'|'steel'|'wood'|'cable', h? (cm, stogo viršus virš grindų), free?: true (be sienos) }.
+     Kaina (prielaida – tikslinama, sudaryta iš esamų kainyno kodų): plokštė STO-06, danga STD-08, turėklai STO-07, stogas STO-03 + danga, atramos SIJ-02. */
+  const ATT = {
+    balcony: { name: 'Balkonas', w: 300, d: 120, level: 1, rail: true },
+    veranda: { name: 'Veranda (dengta terasa)', w: 400, d: 300, level: 0, roof: 'shed', posts: true, h: 270 },
+    canopy: { name: 'Stogelis virš įėjimo', w: 200, d: 100, level: 0, roof: 'shed', h: 250 },
+    carport: { name: 'Automobilio stoginė (carport)', w: 300, d: 550, level: 0, roof: 'flat', posts: true, free: true, h: 250 },
+    pergola: { name: 'Pavėsinė', w: 360, d: 360, level: 0, roof: 'slats', posts: true, free: true, h: 250 },
+  };
+  const attList = (p) => ((p.exterior && p.exterior.attach) || []).slice();
+  function attPlace(p, kind, level, side, w) {
+    const polys = N.levelPolys(p, level);
+    if (!polys.length) return null;
+    const bb = N.G.bbox([].concat(...polys)), e2 = ((p.settings && p.settings.extWall) || 40) / 2;
+    const near = (x, y) => polys.some((P) => N.G.inPoly([x, y], P) || P.some((v, i) => N.G.proj(v, P[(i + 1) % P.length], [x, y]).d <= e2 + 1));
+    const D = { S: { n: [0, 1], u: [1, 0] }, N: { n: [0, -1], u: [-1, 0] }, E: { n: [1, 0], u: [0, 1] }, W: { n: [-1, 0], u: [0, -1] } }[side] || { n: [0, 1], u: [1, 0] };
+    const cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2;
+    // viduriniame taške paieška iš išorės į vidų, kol pasiekiamas sienos išorinis paviršius
+    let mid = side === 'N' || side === 'S' ? [cx, cy] : [cx, cy];
+    const start = [mid[0] + D.n[0] * 2000, mid[1] + D.n[1] * 2000];
+    let q = start, hit = null;
+    for (let s = 0; s < 4000; s += 5) { q = [start[0] - D.n[0] * s, start[1] - D.n[1] * s]; if (near(q[0], q[1])) { hit = q; break; } }
+    if (!hit) return null;
+    const a = [hit[0] - D.u[0] * (w / 2), hit[1] - D.u[1] * (w / 2)];
+    return { a: [Math.round(a[0]), Math.round(a[1])], u: D.u, n: D.n };
+  }
+  const attach = {
+    kinds: () => ATT,
+    list: attList,
+    add(p, spec) {
+      spec = spec || {};
+      const K = ATT[spec.kind];
+      if (!K) return { ok: false, why: 'nežinomas priestato tipas ' + spec.kind };
+      const top = N.topLevel(p);
+      const level = spec.level != null ? spec.level : K.level;
+      if (level > top) return { ok: false, why: 'tokio aukšto nėra' };
+      if (spec.kind === 'balcony' && level < 1) return { ok: false, why: 'balkonui reikia antro ar aukštesnio aukšto' };
+      const w = N.clamp(+spec.w || K.w, 100, 1200), d = N.clamp(+spec.d || K.d, 60, 800);
+      const pl = attPlace(p, spec.kind, level, spec.side || 'S', w);
+      if (!pl) return { ok: false, why: 'nepavyko rasti sienos' };
+      let a = pl.a;
+      if (K.free) a = [pl.a[0] + pl.n[0] * 120, pl.a[1] + pl.n[1] * 120];
+      p.exterior = p.exterior || {};
+      p.exterior.attach = p.exterior.attach || [];
+      const rec = { id: N.uid('at'), kind: spec.kind, level, a, u: pl.u, n: pl.n, w, d };
+      if (spec.rail) rec.rail = spec.rail;
+      if (K.free) rec.free = true;
+      p.exterior.attach.push(rec);
+      if (p._rev != null) p._rev++;
+      if (C.derive && C.derive.invalidate) C.derive.invalidate(p);
+      return { ok: true, id: rec.id, attach: rec };
+    },
+    update(p, id, patch) {
+      const r = attList(p).find((x) => x.id === id);
+      if (!r) return { ok: false, why: 'nėra priestato ' + id };
+      ['w', 'd'].forEach((k) => { if (patch[k] != null) r[k] = N.clamp(+patch[k], k === 'w' ? 100 : 60, k === 'w' ? 1200 : 800); });
+      if (patch.rail !== undefined) { if (patch.rail) r.rail = patch.rail; else delete r.rail; }
+      if (p._rev != null) p._rev++;
+      if (C.derive && C.derive.invalidate) C.derive.invalidate(p);
+      return { ok: true };
+    },
+    remove(p, id) {
+      const L = (p.exterior && p.exterior.attach) || [], i = L.findIndex((x) => x.id === id);
+      if (i < 0) return { ok: false, why: 'nėra priestato ' + id };
+      L.splice(i, 1);
+      if (!L.length) delete p.exterior.attach;
+      if (p._rev != null) p._rev++;
+      if (C.derive && C.derive.invalidate) C.derive.invalidate(p);
+      return { ok: true };
+    },
+    /** Sąmatos eilutės (formatas kaip roofLines). */
+    lines(p) {
+      const out = [], PB = C.PriceBook;
+      const has = (c) => !PB || !PB.get || !!PB.get(c);
+      const cov = (N.MAT || {})[(p.roof || {}).cover] || null, covCode = cov && cov.price && has(cov.price) ? cov.price : 'STD-01', covMult = cov && cov.mult ? cov.mult : 1;
+      attList(p).forEach((a) => {
+        const K = ATT[a.kind];
+        if (!K) return;
+        const A = (a.w * a.d) / 1e4, per = (a.w + 2 * a.d) / 100, nm = t(K.name);
+        const push = (code, qty, unit, name, f, mult) => {
+          if (!has(code) || !(qty > 0)) return;
+          const b = { f: nm + ': ' + f + ' (prielaida – tikslinama)', el: [{ k: 'roof' }] };
+          const opts = { b, name: nm + ' – ' + name };
+          if (mult && mult !== 1) opts.mult = mult;
+          out.push({ stage: 'roof', code, qty: +qty.toFixed(2), unit, basis: b, el: b.el, name: opts.name, mult: opts.mult, opts });
+        };
+        if (a.kind === 'balcony') {
+          push('STO-06', A, 'm²', t('plokštė'), `${nf(a.w / 100, 1)} × ${nf(a.d / 100, 1)} m`);
+          push('STD-08', A, 'm²', t('grindų danga'), `${nf(A, 1)} m²`);
+          push('STO-07', per, 'm', t('turėklai'), `${nf(a.w / 100, 1)} + 2 × ${nf(a.d / 100, 1)} m`);
+        } else if (a.kind === 'veranda' || a.kind === 'canopy') {
+          if (a.kind === 'veranda') { push('STD-08', A, 'm²', t('grindys'), `${nf(A, 1)} m²`); }
+          push('STO-03', A * 1.1, 'm²', t('stogo konstrukcija'), `${nf(A, 1)} m² × 1,1 (nuolydis)`);
+          push(covCode, A * 1.1, 'm²', t('stogo danga'), `${nf(A, 1)} m² × 1,1`, covMult);
+          const posts = a.kind === 'veranda' ? Math.max(2, Math.ceil(a.w / 250) + 1) : 0;
+          push('SIJ-02', posts * (a.h || K.h) / 100 + a.w / 100, 'm', t('atramos ir sija'), `${posts} stulpai × ${nf((a.h || K.h) / 100, 1)} m + sija ${nf(a.w / 100, 1)} m`);
+        } else if (a.kind === 'carport') {
+          push('STO-04', A, 'm²', t('plokščias stogas'), `${nf(A, 1)} m²`);
+          push('SIJ-02', 4 * (a.h || K.h) / 100 + 2 * a.d / 100, 'm', t('atramos ir sijos'), '4 stulpai + 2 išilginės sijos');
+        } else if (a.kind === 'pergola') {
+          push('SIJ-02', 4 * (a.h || K.h) / 100 + (2 * a.w + 2 * a.d) / 100 + (a.w / 25) * a.d / 100, 'm', t('stulpai, sijos ir lataka'), '4 stulpai, perimetro sijos, skersinės kas 25 cm');
+        }
+      });
+      return out;
+    },
+  };
+
   C.facade = {
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
-    takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
+    attach, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check, uLevel, uShares,
     variantGroups, variants, applyVariant, styleOptions,
     RULES, rules, factsOf, comboPairs, comboFix, clashOf, snowGuards, hstFacts, winStyleOk, hstNeed,

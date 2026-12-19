@@ -362,8 +362,16 @@
   wrap(A, 'panelExt', function (orig) {
     const t = this.plan.tool;
     if (KINDS[t]) return toolPanel(this, t);
-    return orig.call(this) + sitePanel(this);
+    return orig.call(this) + sitePanel(this) + fenceProdPanel(this);
   });
+  /** Sklypo tvoros gaminys (išorės katalogas, X) – p.site.fenceProduct / fenceGateProduct; kaina – core/site.js (medžiaga + bazinis įrengimas). */
+  function fenceProdPanel(app) {
+    const s = app.p.site || {}, F = (N.FENCES || {})[s.fence], S2 = N.Site2D;
+    if (!F || !F.price || s.fence === 'none' || /hedge/.test(F.style || '') || !S2 || !S2.fenceProdOptions) return '';
+    const hm = (s.fenceH || 150) / 100;
+    return `<div><h2>Tvoros gaminys</h2><label class="f">Gaminys (išorės katalogas)<select id="f-fprod"><option value="" ${!s.fenceProduct ? 'selected' : ''}>Standartinė tvora (bazinė kaina)</option>${S2.fenceProdOptions(S2.FENCE_K, s.fenceProduct, hm)}</select></label>
+      <label class="f">Vartai<select id="f-fgate"><option value="">Standartiniai</option>${S2.fenceProdOptions(['gate-sliding', 'gate-swing'], s.fenceGateProduct, hm)}</select></label></div>`;
+  }
 
   wrap(A, 'setTool', function (orig, t, opt) {
     if (KINDS[t] && this.sel) { this.sel = null; if (this.v3) this.v3.select(null); this.renderMini(); }
@@ -398,6 +406,15 @@
   });
   wrap(A, 'panelInput', function (orig, e, live) {
     const el = e.target, id = el.id, p = this.p;
+    if (id === 'f-fprod' || id === 'f-fgate') {
+      if (live) return;
+      if (this.locked) return this.lockedToast();
+      const v = el.value, F = N.Core.site.fenceProd, s = site(p);
+      if (id === 'f-fprod') { if (v) { s.fenceProduct = v; const r = F.row(v), hh = r && r.dims && r.dims.aukstis_mm; if (hh) s.fenceH = Math.max(60, Math.min(300, Math.round(hh / 10))); } else delete s.fenceProduct; }
+      else if (v) s.fenceGateProduct = v; else delete s.fenceGateProduct;
+      p._rev = (p._rev || 0) + 1;
+      return this.commit();
+    }
     if (id !== 'f-snb' && id !== 'f-swo' && id !== 'f-epz' && id !== 'f-sgap') return orig.call(this, e, live);
     if (live && id === 'f-epz') return;
     if (this.locked) return this.lockedToast();

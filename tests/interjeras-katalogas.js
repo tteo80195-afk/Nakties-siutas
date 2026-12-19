@@ -104,12 +104,68 @@ srv.listen(0, async () => {
     const p = N.App.p, r = p.rooms.find((q) => q.type === 'living') || p.rooms[0];
     const it = { id: 'swq', level: r.level, cat: 'ik-sofa-skand', x: Math.round(r.pts[0][0] + 150), y: Math.round(r.pts[0][1] + 150), rot: 0, color: '#cfcac1' };
     p.items.push(it); p._rev++; N.App.select({ kind: 'item', id: 'swq' });
-    return { n: document.querySelectorAll('[data-iswap]').length, txt: (document.querySelector('.cu-swap') || {}).textContent || '' };
+    const part = document.querySelector('.ip-part[data-ip="interjeras-keitimas"]');
+    return { n: part ? part.querySelectorAll('[data-iswap]').length : 0, txt: part ? part.textContent : '', reg: N.ItemPanel.list().some((x) => x.id === 'interjeras-keitimas'), filt: part ? part.querySelectorAll('[data-ik]').length : 0 };
   });
-  ok(sp.n >= 6 && /Pakeisti kitu/.test(sp.txt) && /[+−±]/.test(sp.txt), `skydelyje „Pakeisti kitu“: ${sp.n} siūlymų (pvz. „${sp.txt.replace('Pakeisti kitu', '').trim().slice(0, 60)}“)`);
-  await pg.click('[data-iswap]'); await pg.waitForTimeout(300);
+  ok(sp.reg && sp.n >= 6 && /Pakeisti kitu/.test(sp.txt) && /[+−±]/.test(sp.txt), `N.ItemPanel dalis „Pakeisti kitu“: ${sp.n} siūlymų (pvz. „${sp.txt.replace('Pakeisti kitu', '').trim().slice(0, 60)}“)`);
+  ok(sp.filt >= 3, `skydelyje paieška ir filtrai (${sp.filt} laukai)`);
+  // paieška ir filtrai: tekstas sumažina sąrašą, „Pigiau“ palieka tik pigesnes
+  const fl = await pg.evaluate(async () => {
+    const part = () => document.querySelector('.ip-part[data-ip="interjeras-keitimas"]');
+    const cnt = () => (part().querySelector('h3:last-of-type, h3') ? [...part().querySelectorAll('h3')].map((h) => h.textContent).find((t) => /Kitos prekės/.test(t)) : '');
+    const before = cnt();
+    const q = part().querySelector('[data-ik="q"]'); q.value = 'zzzneegzistuoja'; q.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 150));
+    const none = /nieko nerasta/.test(part().textContent);
+    const q2 = part().querySelector('[data-ik="q"]'); q2.value = ''; q2.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 150));
+    const pr = part().querySelector('[data-ik="price"]'); pr.value = 'lower'; pr.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 150));
+    const deltas = [...part().querySelectorAll('.ik-others [data-iswap]')].map((b) => b.textContent.split('·').pop().trim());
+    const pr2 = part().querySelector('[data-ik="price"]'); pr2.value = ''; pr2.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 150));
+    return { before, none, deltas, n: deltas.length };
+  });
+  ok(fl.none, 'paieška be rezultatų rodo pranešimą');
+  ok(fl.n === 0 || fl.deltas.every((d) => /^[−-]|±/.test(d)), `filtras „Pigiau“ rodo tik pigesnes prekes (${fl.n})`);
+  await pg.evaluate(() => N.App.select({ kind: 'item', id: 'swq' })); await pg.waitForTimeout(200);
+  await pg.click('.ip-part[data-ip="interjeras-keitimas"] .ik-others [data-iswap]'); await pg.waitForTimeout(300);
   const after = await pg.evaluate(() => { const it = N.App.p.items.find((x) => x.id === 'swq'); return { cat: it.cat, x: it.x, rot: it.rot }; });
   ok(after.cat !== 'ik-sofa-skand' && after.rot === 0, `paspaudus siūlymą daiktas pakeistas (${after.cat}), vieta išlikusi`);
+
+  // 5d. Katalogo paieška ir filtrai: tipas, medžiaga, gamintojas
+  const cf = await pg.evaluate(() => {
+    const A = N.App, cnt = (h) => { const m = /Rasta: (\d+)/.exec(h); return m ? +m[1] : -1; };
+    A.catQuery = ''; A.catGroup = 'Svetainė'; A.catSort = 'pa';
+    const html0 = N.CatUI.catalog(A);
+    const has = (h, k) => new RegExp('data-cuf="' + k + '"').test(h);
+    const opts = (h, k) => { const m = new RegExp('data-cuf="' + k + '"[^>]*>([\\s\\S]*?)</select>').exec(h); return m ? [...m[1].matchAll(/value="([^"]+)"/g)].map((x) => x[1]) : []; };
+    A.catKind = 'real'; // jau su filtru → per katalogo įrašus
+    const h1 = N.CatUI.catalog(A), n1 = cnt(h1), subs = opts(h1, 'sub'), mats = opts(h1, 'mat'), brands = opts(h1, 'brand');
+    A.catSubG = A._catG; A.catSub = subs[0]; const n2 = cnt(N.CatUI.catalog(A));
+    A.catSub = ''; A.catMat = mats[0]; const n3 = cnt(N.CatUI.catalog(A));
+    A.catMat = ''; A.catBrand = brands[0]; const n4 = cnt(N.CatUI.catalog(A));
+    A.catBrand = 'Nėra tokio'; const n5 = cnt(N.CatUI.catalog(A));
+    A.catBrand = ''; A.catMat = ''; A.catSub = ''; A.catKind = ''; A.catSort = '';
+    return { has: has(h1, 'sub') && has(h1, 'mat') && has(h1, 'brand'), n1, n2, n3, n4, n5, subs: subs.length, mats: mats.length, brands: brands.length };
+  });
+  ok(cf.has && cf.subs > 1 && cf.mats > 1 && cf.brands > 1, `katalogo filtrai: tipas (${cf.subs}), medžiaga (${cf.mats}), gamintojas (${cf.brands})`);
+  ok(cf.n2 > 0 && cf.n2 < cf.n1 && cf.n3 > 0 && cf.n3 < cf.n1 && cf.n4 > 0 && cf.n4 <= cf.n1 && cf.n5 === 0, `filtrai siaurina rezultatus: ${cf.n1} → tipas ${cf.n2}, medžiaga ${cf.n3}, gamintojas ${cf.n4}, nėra ${cf.n5}`);
+
+  // 5e. Šviestuvai 3D: scena juos surenka (rūšis, galia iš lm, spalva iš K)
+  const lp = await pg.evaluate(() => {
+    const A = N.App, p = A.p, r = p.rooms.find((q) => q.type === 'living') || p.rooms[0];
+    const ids = Object.keys(N.ITEMS).filter((k) => N.ITEMS[k].lamp);
+    const pick = (kind) => ids.find((k) => N.ITEMS[k].lamp.kind === kind);
+    const kinds = ['ceil', 'wall', 'floor', 'out'].map((k) => pick(k)).filter(Boolean);
+    kinds.forEach((cat, i) => p.items.push({ id: 'lmp' + i, level: r.level, cat, x: Math.round(r.pts[0][0] + 100 + i * 60), y: Math.round(r.pts[0][1] + 100), rot: 0 }));
+    p._rev++; A.commit();
+    const V = A.v3; if (!V || !V._collectLamps) return { skip: true };
+    V._collectLamps();
+    const mine = V.lamps.filter((l) => l.color);
+    return { n: mine.length, want: kinds.length, kinds: mine.map((l) => l.kind + ':' + l.power + ':' + l.color), badColor: mine.some((l) => !/^#[0-9a-f]{6}$/i.test(l.color)) };
+  });
+  if (!lp.skip) ok(lp.n >= lp.want && lp.want >= 3 && !lp.badColor, `3D scena surenka šviestuvus (${lp.n}): ${(lp.kinds || []).join(', ')}`);
 
   // 6. Vartotojui matomi tekstai: be vidinio žargono
   await pg.evaluate(() => { const A = N.App; if (A && A.plan) { A.plan.toolOpt.cat = 'ik-sofa-skand'; } });

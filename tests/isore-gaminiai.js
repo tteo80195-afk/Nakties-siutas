@@ -24,7 +24,7 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
     const t0 = performance.now(); await N.Isore.load(); return { before, pre, ms: Math.round(performance.now() - t0), after: N.Isore.loaded(), keys: Object.keys(N.ISORE_DATA).sort() };
   });
   chk(!L0.before && L0.pre.join() === 'stogaiFormos', 'prieš krovimą tik formos (' + L0.pre + ')');
-  chk(L0.after && L0.keys.length === 6, 'po load() visi 6 raktai (' + L0.ms + ' ms)');
+  chk(L0.after && L0.keys.length >= 7, 'po load() visi raktai (' + L0.keys.length + ') (' + L0.ms + ' ms)');
 
   console.log('1. Registravimas ir kaina');
   const A = await pg.evaluate(() => {
@@ -135,6 +135,15 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
     return { ids, n, back: ids.map((i) => !!N.MAT[i]), again: await N.Isore.products.restore(saved) };
   });
   chk(R.n === 2 && R.back.every(Boolean) && R.again === 0, 'restore atkuria ' + R.n + ' iso medžiagas, pakartotinis kvietimas – 0');
+  console.log('7. Turėklai');
+  const RL = await pg.evaluate(async () => {
+    await N.Isore.load('railings');
+    const p = N.normalize(N.TEMPLATES.find((x) => x.id === 'kubas-160').build());
+    const r1 = N.Isore.railings.setStyle(p, 'wood', '#8b6a45'), s1 = p.exterior.railing, r2 = N.Isore.railings.setStyle(p, 'glass'), bad = N.Isore.railings.setStyle(p, 'nera');
+    return { n: N.Isore.railings.rows().length, med: N.Isore.railings.styles().map((s) => N.Isore.railings.medianPerM(s)), r1: r1.ok, s1, glassClean: p.exterior.railing === undefined && p.exterior.railColor === undefined, bad: bad.ok };
+  });
+  chk(RL.n >= 40 && RL.med.every((v) => v > 20 && v < 1000), `turėklų duomenys: ${RL.n} eil., medianos €/m ${RL.med.map((v) => Math.round(v)).join('/')}`);
+  chk(RL.r1 && RL.s1 === 'wood' && RL.glassClean && !RL.bad, 'turėklo stilius nustatomas / grąžinamas į stiklą / nežinomas atmetamas');
   chk(errs.length === 0, 'puslapio klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   console.log(bad ? `\nISORE-GAMINIAI: ${bad} KLAIDŲ (${ok} ✓)` : `\nISORE-GAMINIAI: OK (${ok} ✓)`);
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);

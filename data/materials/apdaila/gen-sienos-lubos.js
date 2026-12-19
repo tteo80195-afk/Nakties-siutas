@@ -80,7 +80,7 @@ for (const r of rows) {
   used.add(id);
   const dm = K.tex === 'tile' ? dims(r.matmenys) : null;
   const title = r.pavadinimas.replace(/\s+/g, ' ').slice(0, 90);
-  out.push({ id, g: K.group, f: fam, fn: lt + ' ' + r.gamintojas, fe: en + ' ' + r.gamintojas, n: title, x: K.tex, p: K.code, m: mult, h: hexOf(r.pavadinimas + ' ' + r.spalva_variantai, K.def),
+  out.push({ id, k: r.gamintojas, g: K.group, f: fam, fn: lt + ' ' + r.gamintojas, fe: en + ' ' + r.gamintojas, n: title, x: K.tex, p: K.code, m: mult, h: hexOf(r.pavadinimas + ' ' + r.spalva_variantai, K.def),
     t: dm ? dm.map((v) => Math.round(v * 10) / 10) : undefined, e: Math.round(eur * 100) / 100, u: r.nuoroda, d: r.data, s: (() => { try { return new URL(r.nuoroda).hostname.replace(/^www\./, ''); } catch (e) { return 'parduotuvė'; } })() });
 }
 

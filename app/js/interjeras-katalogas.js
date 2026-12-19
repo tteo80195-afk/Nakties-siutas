@@ -32,9 +32,10 @@
     rug: [['#d8cbb6', 'Smėlio'], ['#8c8f94', 'Pilka'], ['#3e4a5c', 'Mėlyna'], ['#b0623f', 'Rūdžių'], ['#e9e6df', 'Pieno'], ['#6f7d5c', 'Žalsva']],
     art: [['#2b2b2c', 'Juodas rėmas'], ['#c9a27a', 'Ąžuolo rėmas'], ['#f2f2ef', 'Baltas rėmas'], ['#d9b26a', 'Auksinis rėmas'], ['#9a9ca0', 'Aliuminio rėmas']],
     plant: [['#e9e6df', 'Balta keramika'], ['#8c8f94', 'Pilka keramika'], ['#b0623f', 'Terakota'], ['#2b2b2c', 'Juoda keramika']],
+    ceramic: [['#f4f3ef', 'Balta'], ['#e8e2d4', 'Dramblio kaulo'], ['#2b2b2c', 'Juoda matinė'], ['#c9c4b8', 'Smėlio']],
     mirror: [['#2b2b2c', 'Juodas rėmas'], ['#c9a27a', 'Ąžuolo rėmas'], ['#d9b26a', 'Žalvario rėmas'], ['#f2f2ef', 'Baltas rėmas']],
   };
-  const PAL_OF = { ikSofa: 'fabric', ikPouf: 'fabric', ikBed: 'fabric', ikTable: 'wood', ikCabinet: 'wood', ikShelf: 'wood', ikChair: 'wood', ikOfficeChair: 'fabric', ikRug: 'rug', ikCurtain: 'shade', ikArt: 'art', ikMirror: 'mirror', ikPlant: 'plant', ikCushion: 'fabric', ikVase: 'plant',
+  const PAL_OF = { ikBasin: 'ceramic', ikToilet: 'ceramic', ikSofa: 'fabric', ikPouf: 'fabric', ikBed: 'fabric', ikTable: 'wood', ikCabinet: 'wood', ikShelf: 'wood', ikChair: 'wood', ikOfficeChair: 'fabric', ikRug: 'rug', ikCurtain: 'shade', ikArt: 'art', ikMirror: 'mirror', ikPlant: 'plant', ikCushion: 'fabric', ikVase: 'plant',
     ikCeilingLight: 'paint', ikPendant: 'shade', ikWallLight: 'paint', ikRecessed: 'paint', ikTrack: 'paint', ikStrip: 'paint', ikFloorLamp: 'shade', ikTableLamp: 'shade', ikBollard: 'metal' };
   IK.PAL = PAL;
 
@@ -199,6 +200,8 @@
       case 'ikBed': if (has(/minksta galvug|minkstu galvug|audin/)) p.head = 'upholstered'; if (has(/metal/)) { p.head = 'metal'; p.base = 'metal'; } if (has(/dezem|talpykl|stalci/)) p.base = 'storage'; if (has(/dviauk|dviaukst/)) p.bunk = 1; break;
       case 'ikCabinet': { const w = (r.w || t.dims[0] * 10) / 10; const d = n.match(/(\d+)\s*(?:durel|durys|dureliu)/); const dr = n.match(/(\d+)\s*(?:stalci)/); if (d) p.doors = +d[1]; if (dr) { p.drawers = +dr[1]; if (!d) p.doors = 0; } if (has(/stumdom/)) { p.door = 'slide'; p.doors = Math.max(2, Math.round(w / 100)); } if (has(/stikl/)) p.door = 'glass'; if (has(/veidrod/)) p.door = 'mirror'; if (!d && !dr && !has(/atvir/)) p.doors = p.doors != null ? p.doors : Math.max(1, Math.round(w / 50)); break; }
       case 'ikShelf': { const s = n.match(/(\d+)\s*lentyn/); if (s) p.shelves = +s[1]; if (has(/laiptel|ladder/)) p.kind = 'ladder'; break; }
+      case 'ikBasin': p.style = has(/ant kojos|kolon|pedestal/) ? 'pedestal' : has(/dubuo|dubens|ant stalo|virs stalvirsio|vessel/) ? 'vessel' : has(/siaur|kampin/) ? 'counter' : has(/kabinam|pakabin|sienin/) ? 'hung' : 'pedestal'; break;
+      case 'ikToilet': p.style = has(/kabinam|pakabin|potinkin/) ? 'wall' : has(/prie sienos|back to wall|btw/) ? 'btw' : 'floor'; break;
       case 'ikMirror': if (has(/apval|round/) || r.round) p.shape = 'round'; else if (has(/arkos|arch/)) p.shape = 'arch'; else if (has(/ovalu/)) p.shape = 'oval'; break;
       case 'ikPendant': p.shape = has(/rutul|globe|burbul/) ? 'globe' : has(/kugi|cone/) ? 'cone' : has(/cilindr|vamzd/) ? 'cylinder' : has(/pint|rotang|bambuk/) ? 'basket' : has(/lekst|bowl/) ? 'bowl' : has(/varpel|bell/) ? 'bell' : has(/lini/) ? 'linear' : p.shape; break;
       case 'ikCeilingLight': p.shape = has(/kvadrat/) ? 'square' : has(/panel/) ? 'panel' : has(/bugn|drum|audin|gaubt/) ? 'drum' : has(/kupol|dome/) ? 'dome' : has(/spot|3 spot|keli spot/) ? 'cluster' : 'disc'; break;
@@ -239,6 +242,7 @@
       const t = T[r.type] || IK.typeOf([r.sub, r.name].join(' '));
       if (!t || !IK.READY.has(t.model)) { skipped++; return; }
       r.type = t.id;
+      if (t.minW && r.w && r.w / 10 < t.minW) { skipped++; return; } // per mažas šio tipo gaminiui – greičiausiai priedas (kojelės, lentynėlė)
       const key = [t.id, r.brand, baseOf(r), r.w + 'x' + r.d + 'x' + r.h].join('|');
       if (!groups.has(key)) groups.set(key, { t, rows: [] });
       groups.get(key).rows.push(r);
@@ -258,7 +262,7 @@
       });
       const def = {
         id, mult: 1, colors: vs.map((r, i) => [hexes[i], colorLabel(r)]), sockets: t.sockets || 0,
-        name: (r0.brand && !new RegExp('^' + r0.brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(baseOf(r0)) ? r0.brand + ' ' : '') + baseOf(r0), grp: r0.cat || t.grp, sub: t.sub, w, d, h,
+        name: (r0.brand && !new RegExp('^' + r0.brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(baseOf(r0)) ? r0.brand + ' ' : '') + baseOf(r0), grp: (r0.cat === 'Dekoras' && t.grp !== 'Dekoras') || (t.grp === 'Šviestuvai') ? t.grp : r0.cat || t.grp, sub: t.sub, w, d, h,
         model: t.model, sym: t.sym, price: r0.id, kw: norm([r0.brand, r0.series, r0.name, r0.mat, t.lt, t.sub].join(' ')) + ' ikreal ' + vs.map((r) => r.id).join(' '),
         ik: { type: t.id, p: IK.guessParams(t, r0), real: true, brand: r0.brand || '', series: r0.series || '' },
       };
@@ -337,7 +341,9 @@
       const w = e.w || def.w, d = e.d || def.d, h = e.h || def.h;
       const dist = Math.abs(Math.log(w / dm.w)) + 0.6 * Math.abs(Math.log(d / dm.d)) + (it.cat === e.cat ? -0.3 : 0);
       if (opt.maxDist != null && dist > opt.maxDist) continue;
-      out.push({ key: e.key, cat: e.cat, color: e.color || '', size: e.size || '', kat: e.kat || '', name: e.name, w, d, h, price: e.price, delta: Math.round((e.price - curPrice) * 100) / 100, real: !!e.real, same: e.cat === it.cat, dist });
+      const kv = def.kat && def.kat.vars && e.kat ? def.kat.vars.find((v) => v.id === e.kat) : null;
+      out.push({ key: e.key, cat: e.cat, color: e.color || '', size: e.size || '', kat: e.kat || '', name: e.name, w, d, h, price: e.price, delta: Math.round((e.price - curPrice) * 100) / 100, real: !!e.real, same: e.cat === it.cat, dist,
+        mat: (kv && kv.mat) || '', brand: (def.ik && def.ik.brand) || '', colorName: (def.colors && (def.colors.find((c) => c[0] === e.color) || [])[1]) || '', kw: def.kw || '' });
     }
     out.sort((a, b) => a.dist - b.dist || a.price - b.price);
     return out.slice(0, opt.limit || 60);

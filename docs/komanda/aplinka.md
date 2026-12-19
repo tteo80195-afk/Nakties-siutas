@@ -16,7 +16,7 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 5. [x] Sklypas prieš namą ir po jo; oro tarpas po namu 3D – 2026-12-19.
 6. [x] Paruošimo pasiūlymai be AI (lyginimas + sienutės, cokolinis aukštas, aukšti pamatai) su kaina ir kiekiais – 2026-12-19.
 7. [x] `parts3d/i-site.js` – tikroviškas reljefas 3D (žolė, šlaito gruntas, sienučių antdėklai, įėjimo laiptai) – 2026-12-19.
-8. [ ] Sodas: augalų katalogo plėtra, takai, tvoros, vandens telkiniai, apšvietimas.
+8. [x] Sodas: augalų katalogo plėtra (+116 rūšių, viso 147), takai, tvoros (X gaminiai), vandens telkiniai, apšvietimas (prožektoriai, girliandos) – 2026-12-19; laukia P žymos `plants-extra.js`.
 
 ### 1. Lauko zonos negali dengti namo (Kritikas 1, KRITINĖ) – padaryta
 - `terrain.js`: `N.Terrain.zoneOverlap(p, pts)` ir `zoneConflicts(p)` – zonos dalis, patenkanti į bet kurio aukšto (taip pat rūsio) kambario poligoną, m² (mėginių tinklelis ≥ 10 cm). Iki 0,3 m² (prisišliejimas prie sienos ašies) leidžiama.
@@ -54,6 +54,14 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - X failo reljefo tinklas ir sienutės nekeisti – mano sluoksnis tik papildo. Kai X sutiks, `buildTerrain` galima perkelti čia (→ X: žr. Prašymai).
 - Įėjimo laiptų kiekiai (`T.entranceStairs(p).vol` m³ betono, `steps`) dar neina į sąmatą.
 
+### 8. Sodas – padaryta (2026-12-19, po darbas/p suliejimo)
+- Reljefas 3D (kritikas, 8): `tests/aplinka-reljefas-visas.js` – visiems 29 šablonams plokščias sklypas lygus, „Šlaitas 20 %“ ir „Šlaitas“ duoda >3 m / >2 m aukščių skirtumą 3D tinkle. Sienelės, gyvatvorės ir tvoros skydai (`i-site.js` `strips`) seka šlaitą (viršus lygiagretus žemei ±12 cm). Sklypo tvora (`c-roof.js`, X) jau sekė žemę.
+- Tvoros ir lauko dangos iš išorės katalogo (X): `core/site.js` `fenceProd` (tvora `cfg.product`, vartai `gateProduct`, `wicketProduct`; kaina = gaminio medžiaga + bazinio kodo darbas, „prielaida – tikslinama“), sklypo tvora – `p.site.fenceProduct` (laukas „Tvoros gaminys“ Aplinka → Sklypas), dangos / takai / terasos – `N.Isore.products` (optgroup „Gaminiai“, spalva, šaltinio nuoroda). Testas `aplinka-gaminiai`.
+- Daikto skydelis (`N.ItemPanel`, dukart spustelėjus): `aplinka-danga` (danga, spalva, tako plotis, apšvietimas), `-tvenkinys`, `-augalas` (rūšys grupėmis), `-sienute`, `-tvora`, `-girlianda`, `-sviestuvas` (tipas: stulpelis, saulės, įsmeigiamas prožektorius; W; saulės), `-laiptai` (įėjimo laiptai, 3D paspaudžiami: plotis, turėklai auto/visada/nėra – `p.site.stairs`).
+- Apšvietimas: prožektorius (katalogo `IK-L-O-02X9FY6`, kaina iš informatoriaus), nauja rūšis `garland` (girlianda: ilgis → komplektai APL-GIR-01/02 su šaltiniu varle.lt, kabelis ELE-41 ne saulės; 3D – nusvirusi styga su lemputėmis, plane – punktyras).
+- EN: `i18n-en-aplinka.js` – 165 pilnos eilutės (fragmentai su kintamaisiais DOM vertimu neverčiami).
+- Augalų katalogas (+116 rūšių, visos su kaina ir šaltiniu: medeliai.lt, VMU Raudondvario kainynas 2024, RHS, NC State, MBG; 70 eilučių „Reikia patikrinti“): `tools/augalai-gen.js` + `data/aplinka/augalai-papildomi.json` (faktai su šaltiniais) → `app/js/plants-extra.js` (AUG-N…). Trūkstami h5/h10/h20 skaičiuojami modeliu pagal suaugusį dydį ir žodinį augimo greitį – pažymėta `growthSrc`, būsena „Reikia patikrinti“. **Reikia P**: `<script src="js/plants-extra.js">` po `plants-growth.js` (žr. Prašymai).
+
 ## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
 
 Šaltiniai (skaityta 2026-12-19): [Atviri duomenys](https://www.geoportal.lt/geoportal/atviri-duomenys), [2025 m. Lidar_DR_LT](https://www.geoportal.lt/geoportal/subscribe/-/asset_publisher/I0YH9ZsWns4x/content/2025-m-lidar_dr_lt). Puslapių tekstą skaitė pagalbinis agentas; pati patikrinau, kad ZIP nuoroda atsako 200 ir viduje yra Esri `.gdb`.
@@ -83,4 +91,5 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 - → K: (1) `data/schedule/lt-vienbutis.json` K01 „Paruošiamieji…“ – pervadinti „Sklypo paruošimas“ ir trukmę susieti su žemės darbais: `T.prepOptions(p)` pasirinkto varianto `q.cut + q.fill` (m³) ir `q.walls` (m); (2) kainų lentelei: atskiri kodai cokoliui (m²), aikštelės lyginimui ir pjūvio išvežimui – dabar naudoju PAM-08, APL-ZEM-01, PAR-06.
 - → K: įėjimo laiptai (`N.Terrain.entranceStairs(p)`: `vol` m³ betono, `steps` pakopų, `w` m) – pridėti sąmatos eilutę (betoniniai laiptai, kaina už m³ arba pakopą) ir turėklus (`rise` > 50 cm).
 - → X: kai patogu, perkelti `buildTerrain` / sienučių piešimą iš `parts3d/c-roof.js` į `parts3d/i-site.js` (arba palikti; mano detalės veikia ir taip).
+- → P: `app/index.html` – po `<script src="js/plants-growth.js">` (prieš `site-prices.js`) įdėti `<script src="js/plants-extra.js"></script>` (papildo `window.SHEET_PLANTS`, kainos ir katalogas – per `site-prices.js`). Kodėl: augalų katalogo plėtra; be žymos nauji augalai nerodomi. Testas `aplinka-augalai` ją įdeda pats.
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)

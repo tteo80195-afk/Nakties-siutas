@@ -1,0 +1,1213 @@
+{
+ "sukurta": "2026-12-19",
+ "eilutes": [
+  {
+   "id": "ISO-GAR-HORMANN-RENOMATIC-NUO",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Hörmann RenoMatic segmentiniai garažo vartai (akcija, kaina nuo)",
+   "gamintojas": "Hörmann",
+   "serija": "RenoMatic",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": null
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 9002 pilkšvai balta",
+     "hex": "#E7EBDA"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 645,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.hormann.lt/ep/garazo-vartu-pasiulymai-patraukliomis-kainomis/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapyje: 'Garažo vartai nuo 645 €'; konfigūracija ir dydis nenurodyti; >20 standartinių dydžių; vidinė pusė RAL 9002; akcija 2026-03-01..2026-12-31; individualus pasiūlymas po matavimo."
+  },
+  {
+   "id": "ISO-GAR-HORMANN-LPU42-5000X2125",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Hörmann LPU 42",
+   "gamintojas": "Hörmann",
+   "serija": "LPU 42",
+   "matmenys": {
+    "plotis_mm": 5000,
+    "aukstis_mm": 2125,
+    "plokstes_storis_mm": 42,
+    "plokstes_tipas": "Woodgrain / Silkgrain / Slategrain Matt / Plaingrain / Decograin / Duragrain"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 9016 balta",
+     "hex": "#F1F0EA"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.hormann.lt/privati-statyba-ir-renovacija/garazo-vartai/segmentiniai-garazo-vartai/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "5000x2125 yra puslapio atskaitinis dydis U-vertei (1,0 W/m2K); standartinė RAL 9016, 15 standartinių spalvų, ~200 RAL pagal užsakymą; Decograin/Duragrain iki 5500 mm pločio. Kainos puslapyje nėra."
+  },
+  {
+   "id": "ISO-GAR-HORMANN-LPU42PP",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Hörmann LPU 42 PremiumPlus",
+   "gamintojas": "Hörmann",
+   "serija": "LPU 42 PremiumPlus",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 42,
+    "plokstes_tipas": "Woodgrain / Silkgrain"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 9016 balta",
+     "hex": "#F1F0EA"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.hormann.lt/privati-statyba-ir-renovacija/garazo-vartai/segmentiniai-garazo-vartai/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Sustiprinta apsauga nuo korozijos; spalvos kaip LPU 42 (standartinė RAL 9016). Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-HORMANN-LPU67-THERMO",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Hörmann LPU 67 Thermo",
+   "gamintojas": "Hörmann",
+   "serija": "LPU 67 Thermo",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 67,
+    "plokstes_tipas": "dvisluoksnė, terminis tarpelis, PU"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 9016 balta",
+     "hex": "#F1F0EA"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.hormann.lt/privati-statyba-ir-renovacija/garazo-vartai/segmentiniai-garazo-vartai/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Decograin ir individualios RAL nėra galimos; standartinė RAL 9016, vidus RAL 9002. Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-HORMANN-LTH42",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Hörmann LTH 42 (medinė apdaila)",
+   "gamintojas": "Hörmann",
+   "serija": "LTH 42",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": "natūrali mediena (šiaurinė pušis, 8 lazūros atspalviai)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Pušis",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Maumedis",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Riešutas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Sidabras",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Smėlio",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Pilkai balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Kreminė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Šviesiai pilka",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.hormann.lt/privati-statyba-ir-renovacija/garazo-vartai/segmentiniai-garazo-vartai/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Plokštės storis puslapyje nenurodytas. Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-HORMANN-ART42",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Hörmann ART 42 aliuminio rėmo vartai",
+   "gamintojas": "Hörmann",
+   "serija": "ART 42 / Thermo / Vitraplan",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 42,
+    "plokstes_tipas": "aliuminio rėmas su stiklu/PU/skarda užpildu"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.hormann.lt/privati-statyba-ir-renovacija/garazo-vartai/aliuminio-remo-vartai/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Užpildai: dvigubas polikarbonatas, PU (lygus/Stucco), perforuota nerūdijanti skarda, tinklas. Storis 42 mm pagal serijos pavadinimą (puslapyje nenurodytas). Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-ALUTECH-TREND",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Alutech Trend",
+   "gamintojas": "Alutech",
+   "serija": "Trend",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "S/M/L rievė, Microwave, kasetinė; Woodgrain arba Smooth"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 9016 balta",
+     "hex": "#F1F0EA"
+    },
+    {
+     "pavadinimas": "RAL 9006 balto aliuminio",
+     "hex": "#A5A8A6"
+    },
+    {
+     "pavadinimas": "RAL 8017 šokolado ruda",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL 8014 sepijos ruda",
+     "hex": "#4A3526"
+    },
+    {
+     "pavadinimas": "RAL 7016 antracito pilka",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL 6005 samanų žalia",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 5010 gencijono mėlyna",
+     "hex": "#0E4C92"
+    },
+    {
+     "pavadinimas": "RAL 3004 purpurinė raudona",
+     "hex": "#6A1F2B"
+    },
+    {
+     "pavadinimas": "RAL 1015 dramblio kaulo",
+     "hex": "#E6D2B5"
+    },
+    {
+     "pavadinimas": "RAL 9007 pilkas aliuminis",
+     "hex": "#8F8F8C"
+    },
+    {
+     "pavadinimas": "RAL 7024 grafito pilka",
+     "hex": "#474A51"
+    },
+    {
+     "pavadinimas": "RAL 8019 pilkai ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL 9005 juoda",
+     "hex": "#0E0E10"
+    },
+    {
+     "pavadinimas": "Vyšnia",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Tamsus ąžuolas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Auksinis ąžuolas",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://alutech-group.com/global/en/dealer/sectional-garage-doors/trend/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Gamintojo dilerių puslapis (ne LT pardavėjas): 40 mm sendvičiniai skydai, >200 papildomų RAL/DB spalvų; didžiausi dydžiai ir kainos nenurodyti."
+  },
+  {
+   "id": "ISO-GAR-WISNIOWSKI-UNIPRO",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Wiśniowski UniPro",
+   "gamintojas": "Wiśniowski",
+   "serija": "UniPro",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "Woodgrain / Smoothgrain / Sandgrain / Silkline / Silkline-V"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 7040 lango pilka",
+     "hex": "#9DA3A6"
+    },
+    {
+     "pavadinimas": "RAL 7016 antracito pilka",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL 9005 juoda",
+     "hex": "#0E0E10"
+    },
+    {
+     "pavadinimas": "RAL 9016 balta",
+     "hex": "#F1F0EA"
+    },
+    {
+     "pavadinimas": "Auksinis ąžuolas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Riešutas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Irish Oak",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.wisniowski.lt/namams/garazo-vartai/sekcijiniai-vartai/unipro",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "PU putų užpildas, Up=0,48 W/m2K, ~58 spalvos/dekorai; stiklinimas VISUAL iki 3 m pločio, aliuminio plokštė dvigubiems vartams iki 6 m. Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-WISNIOWSKI-UNITHERM",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Wiśniowski UniTherm",
+   "gamintojas": "Wiśniowski",
+   "serija": "UniTherm",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 60,
+    "plokstes_tipas": "Smoothgrain / Sandgrain / Silkline (INNOVO 60 mm)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 7016 antracito pilka",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL 9016 balta",
+     "hex": "#F1F0EA"
+    },
+    {
+     "pavadinimas": "RAL 9002 pilkšvai balta",
+     "hex": "#E7EBDA"
+    },
+    {
+     "pavadinimas": "Natūralus ąžuolas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Riešutas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Auksinis ąžuolas",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.wisniowski.lt/namams/garazo-vartai/sekcijiniai-vartai/unitherm",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Standartinė - cinkuotas plienas, pasirenkamai RAL 9002 miltelinis dažymas. Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-WISNIOWSKI-PRIME",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Wiśniowski PRIME",
+   "gamintojas": "Wiśniowski",
+   "serija": "PRIME",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 60,
+    "plokstes_tipas": "lygi plokštė arba lygi su aukštomis rievėmis; Smoothgrain/Sandgrain/Silkline"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 9002 pilkšvai balta",
+     "hex": "#E7EBDA"
+    },
+    {
+     "pavadinimas": "RAL 9005 juoda",
+     "hex": "#0E0E10"
+    },
+    {
+     "pavadinimas": "RAL 7016 antracito pilka",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL 9016 balta",
+     "hex": "#F1F0EA"
+    },
+    {
+     "pavadinimas": "Riešutas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Auksinis ąžuolas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Tamsus ąžuolas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Rustic Oak",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.wisniowski.lt/namams/garazo-vartai/sekcijiniai-vartai/prime",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "INNOVO 60 mm, Uw=0,33 W/m2K; ~50 spalvų/dekorų. Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-KRISPOL-K2RC",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Krispol K2 RC",
+   "gamintojas": "Krispol",
+   "serija": "K2 RC",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "siaura rievė"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.krispol.eu/en/garage-doors",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": ">200 RAL ir 2050 NCS spalvų, laminuoti dekorai; PU putos. Kainos nėra. Lietuvos puslapis krispol.lt neatsidarė (503), naudotas krispol.eu."
+  },
+  {
+   "id": "ISO-GAR-KRISPOL-K2RFS60",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Krispol K2 RFS 60",
+   "gamintojas": "Krispol",
+   "serija": "K2 RFS 60",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 60,
+    "plokstes_tipas": "lygi (be rievių)"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.krispol.eu/en/garage-doors",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "60 mm plokštė, 'šilčiausias modelis'; šilumos skaičiavimo atskaitinis dydis 5000x2250. Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-KRISPOL-K2RA",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Krispol K2 RA",
+   "gamintojas": "Krispol",
+   "serija": "K2 RA",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "kasetinė"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.krispol.eu/en/garage-doors",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Kasetinė plokštė tradiciniams/kaimiškiems namams. Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-KRISPOL-K2RS",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Krispol K2 RS",
+   "gamintojas": "Krispol",
+   "serija": "K2 RS",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "plati rievė"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.krispol.eu/en/garage-doors",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-KRONWAY-OPTIMAL-L40-2500X2125",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Kronway Optimal L40 (Fakro) 2500x2125",
+   "gamintojas": "Kronway (Fakro)",
+   "serija": "Optimal L40",
+   "matmenys": {
+    "plotis_mm": 2500,
+    "aukstis_mm": 2125,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "plienas/plienas, PU putos"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.kainos.lt/tvoros-vartai-priedai/kronway",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapis (kainos.lt) man grąžino 403 - kaina nematyta. Paieškos santraukoje buvo nurodyta 779 EUR (senukai.lt); NEPATIKRINTA, todėl kaina nerašoma. 40 mm iš pavadinimo/Gamma aprašo (ne LT)."
+  },
+  {
+   "id": "ISO-GAR-MACHERMANN-2000X2600",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Machermann segmentiniai vartai (be automatikos)",
+   "gamintojas": "Machermann",
+   "serija": "segmentiniai 40 mm",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "plačios juostos (rievė)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 7016 antracito pilka",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL 8019 pilkai ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "Auksinis ąžuolas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Balta",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 730,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://garazo-vartai.eu/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Standartinis dydis puslapyje užrašytas '2,00 x 2,60 m' (plotis/aukštis eilė neaiški - nerašyta). Vidus balta. Kiti dydžiai - pagal užklausą."
+  },
+  {
+   "id": "ISO-GAR-MACHERMANN-2000X2600-AUTO",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Machermann segmentiniai vartai su automatika",
+   "gamintojas": "Machermann",
+   "serija": "segmentiniai 40 mm",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "plačios juostos (rievė)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 7016 antracito pilka",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL 8019 pilkai ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "Auksinis ąžuolas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Balta",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 820,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://garazo-vartai.eu/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Komplektas su automatika (800 N variklis, bėgelis, 2 pultai); dydis '2,00 x 2,60 m'. Atskirai: automatika 800 N 180 EUR, 1000 N 200 EUR, spyna 60 EUR."
+  },
+  {
+   "id": "ISO-GAR-TECSEDO-VARTUTECHNIKA",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Šveicariški Tecsedo segmentai (Vartų Technika)",
+   "gamintojas": "Vartų Technika (Tecsedo segmentai)",
+   "serija": "pakeliami 40 mm",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "gamyba pagal individualius matmenis"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 600,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/vartu-technika-uab-gt323",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapyje: 'Kaina nuo 600 € už projektą' (skiltis Pakeliami garažo vartai); dydis nenurodytas; bet kuri RAL; 10 m. garantija segmentams."
+  },
+  {
+   "id": "ISO-GAR-VARTAI-VISIEMS-NUO580",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Pakeliami šiltinti 4 cm garažo vartai (Vartai Visiems)",
+   "gamintojas": "Vartai Visiems",
+   "serija": "pakeliami 40 mm",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "pagal užsakymą"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 580,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/vartai-visiems-mt296",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 580 EUR'; gamintojas, dydis nenurodyti."
+  },
+  {
+   "id": "ISO-GAR-EXPERTDOOR-NUO500",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Pakeliami segmentiniai vartai (EXPERTDOOR)",
+   "gamintojas": "EXPERTDOOR",
+   "serija": "segmentiniai",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": "pagal užsakymą"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 500,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/expertdoor-ug150",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 500 už projektą'; dydis nenurodytas."
+  },
+  {
+   "id": "ISO-GAR-PROMADA-NUO300",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Pakeliami garažo vartai (MB Promada)",
+   "gamintojas": "MB Promada (daugiausia Hörmann)",
+   "serija": "pakeliami",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": "pagal užsakymą"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 300,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/mb-promada-mg839",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo 300 € už vnt.'; dydis ir komplektacija nenurodyti."
+  },
+  {
+   "id": "ISO-GAR-ALFAVARTAI-ISO40",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Alfa vartai ISO 40 segmentiniai",
+   "gamintojas": "Alfa vartai",
+   "serija": "ISO 40",
+   "matmenys": {
+    "plotis_mm": 3000,
+    "aukstis_mm": 2200,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "mikroprofilis, PU putos"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.alfavartai.lt/duk-dazniausiai-uzduodami-klausimai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "DUK: standartinių 3x2,2 m vartų su montavimu orientacinė kaina ~700-1000 EUR (intervalas, ne vienas skaičius; PVM nenurodytas), todėl kaina nerašoma. RAL spalvos, gamyba 3-5 sav. ISO 60 ir ISO 80 taip pat siūlomi."
+  },
+  {
+   "id": "ISO-GAR-RYTERNA-PAKELIAMI",
+   "kategorija": "garage-sectional",
+   "pavadinimas": "Ryterna pakeliami garažo vartai",
+   "gamintojas": "Ryterna",
+   "serija": "pakeliami 40 mm PU",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 40,
+    "plokstes_tipas": "PU plokštės; aliuminio 2,5 mm, okoume mediena, nerūdijantis, akrilas"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.ryterna.lt/garazo-vartai/pakeliami",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Pločio apribojimų nėra (pagal užsakymą); varteliai iki 1,2 m; RAL bet kuri. Kainos nėra (puslapis nukreipia į pardavimus)."
+  },
+  {
+   "id": "ISO-GAR-HORMANN-BERRY",
+   "kategorija": "garage-tilt",
+   "pavadinimas": "Hörmann Berry plokštuminiai vartai",
+   "gamintojas": "Hörmann",
+   "serija": "Berry",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": "plienas / Decograin / masyvi mediena (eglė, 6 atspalviai)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 9016 balta",
+     "hex": "#F1F0EA"
+    },
+    {
+     "pavadinimas": "RAL 9006 balto aliuminio",
+     "hex": "#A5A8A6"
+    },
+    {
+     "pavadinimas": "RAL 7035 šviesiai pilka",
+     "hex": "#CBD0CC"
+    },
+    {
+     "pavadinimas": "RAL 7040 lango pilka",
+     "hex": "#9DA3A6"
+    },
+    {
+     "pavadinimas": "RAL 7016 antracito pilka",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL 8028 terakotos ruda",
+     "hex": "#4E3B31"
+    },
+    {
+     "pavadinimas": "RAL 6009 eglių žalia",
+     "hex": "#31372B"
+    },
+    {
+     "pavadinimas": "RAL 1015 dramblio kaulo",
+     "hex": "#E6D2B5"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.hormann.lt/privati-statyba-ir-renovacija/garazo-vartai/plokstuminiai-garazo-vartai-berry/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Standartinė RAL 9016 be priemokos, +7 standartinės spalvos, ~200 kitų RAL. Kainos ir dydžių nėra."
+  },
+  {
+   "id": "ISO-GAR-WISNIOWSKI-PAKELIAMI-SELECT",
+   "kategorija": "garage-tilt",
+   "pavadinimas": "Wiśniowski atverčiami vartai (CONNECT/KOMFORT/NOVUM/CITY/PROGRESS/SELECT)",
+   "gamintojas": "Wiśniowski",
+   "serija": "Connect / Komfort / Novum / City / Progress / Select",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": "cinkuota skarda su poliesterio danga"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 7016 antracito pilka",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL 7035 šviesiai pilka",
+     "hex": "#CBD0CC"
+    },
+    {
+     "pavadinimas": "RAL 8014 sepijos ruda",
+     "hex": "#4A3526"
+    },
+    {
+     "pavadinimas": "RAL 8017 šokolado ruda",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL 9005 juoda",
+     "hex": "#0E0E10"
+    },
+    {
+     "pavadinimas": "RAL 9006 balto aliuminio",
+     "hex": "#A5A8A6"
+    },
+    {
+     "pavadinimas": "RAL 9016 balta",
+     "hex": "#F1F0EA"
+    },
+    {
+     "pavadinimas": "Auksinis ąžuolas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Riešutas",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.wisniowski.lt/namams/garazo-vartai/pakeliami-vartai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Storis ir dydžiai nenurodyti; DECOR spalvos tik V ir H raštams. Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-WISNIOWSKI-BR77S",
+   "kategorija": "garage-roller",
+   "pavadinimas": "Wiśniowski ritininiai vartai BR-77S",
+   "gamintojas": "Wiśniowski",
+   "serija": "BR-77S",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 77,
+    "plokstes_tipas": "aliuminio profilis AW 77, PU užpildas, pilna dėžė"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 3003 rubino raudona",
+     "hex": "#8D1D2C"
+    },
+    {
+     "pavadinimas": "RAL 5012 šviesiai mėlyna",
+     "hex": "#3B83BD"
+    },
+    {
+     "pavadinimas": "RAL 6005 samanų žalia",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 6009 eglių žalia",
+     "hex": "#31372B"
+    },
+    {
+     "pavadinimas": "RAL 7016 antracito pilka",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL 7038 agato pilka",
+     "hex": "#B0B0A9"
+    },
+    {
+     "pavadinimas": "RAL 7040 lango pilka",
+     "hex": "#9DA3A6"
+    },
+    {
+     "pavadinimas": "RAL 8014 sepijos ruda",
+     "hex": "#4A3526"
+    },
+    {
+     "pavadinimas": "RAL 8019 pilkai ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL 9005 juoda",
+     "hex": "#0E0E10"
+    },
+    {
+     "pavadinimas": "RAL 9006 balto aliuminio",
+     "hex": "#A5A8A6"
+    },
+    {
+     "pavadinimas": "RAL 9010 grynai balta",
+     "hex": "#F1EDE1"
+    },
+    {
+     "pavadinimas": "Auksinis ąžuolas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Tamsus ąžuolas",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.wisniowski.lt/namams/garazo-vartai/ritininiai-vartai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Dydžiai ir kainos nenurodyti. BR-77E - dalinė dėžė."
+  },
+  {
+   "id": "ISO-GAR-WISNIOWSKI-BR100E",
+   "kategorija": "garage-roller",
+   "pavadinimas": "Wiśniowski ritininiai vartai BR-100E",
+   "gamintojas": "Wiśniowski",
+   "serija": "BR-100E",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 100,
+    "plokstes_tipas": "aliuminio profilis AW 100, PU užpildas, dalinė dėžė"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.wisniowski.lt/namams/garazo-vartai/ritininiai-vartai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Spalvos AW 100 profiliui nenurodytos. Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-KRISPOL-RGZ",
+   "kategorija": "garage-roller",
+   "pavadinimas": "Krispol RGZ ritininiai vartai",
+   "gamintojas": "Krispol",
+   "serija": "RGZ",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": "aliuminio užuolaida ir kreipiančiosios, vientisa aliuminio dėžė"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://krispol.eu/en/rgz-rolling-doors/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Dėžė montuojama išorėje/viduje; dydžiai, profilis ir kainos nenurodyti."
+  },
+  {
+   "id": "ISO-GAR-HORMANN-HST",
+   "kategorija": "garage-side-sectional",
+   "pavadinimas": "Hörmann HST šoniniai segmentiniai vartai",
+   "gamintojas": "Hörmann",
+   "serija": "HST",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": 42,
+    "plokstes_tipas": "sendvičinės PU plokštės"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.hoermann.de/fileadmin/_country/DE/kataloge/Seiten-Sectionaltor_86324_DE.pdf",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Katalogo PDF nepavyko perskaityti; 42 mm ir PU - tik iš paieškos santraukos, NEPATIKRINTA. LT puslapyje (hormann.lt) šoninių segmentinių vartų aprašo nėra. Kainos nėra."
+  },
+  {
+   "id": "ISO-GAR-WISNIOWSKI-VARSTOMI",
+   "kategorija": "garage-hinged",
+   "pavadinimas": "Wiśniowski varstomi garažo vartai (1 ar 2 varčių)",
+   "gamintojas": "Wiśniowski",
+   "serija": "Varstomi, raštai 0/1/2/4/6/7/8/9/H",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": "šaltai cinkuoti profiliai; pasirenkamas EPS šiltinimas su baltu PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 7016 antracito pilka",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL 7035 šviesiai pilka",
+     "hex": "#CBD0CC"
+    },
+    {
+     "pavadinimas": "RAL 8014 sepijos ruda",
+     "hex": "#4A3526"
+    },
+    {
+     "pavadinimas": "RAL 8017 šokolado ruda",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL 9005 juoda",
+     "hex": "#0E0E10"
+    },
+    {
+     "pavadinimas": "RAL 9006 balto aliuminio",
+     "hex": "#A5A8A6"
+    },
+    {
+     "pavadinimas": "RAL 9016 balta",
+     "hex": "#F1F0EA"
+    },
+    {
+     "pavadinimas": "Auksinis ąžuolas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Riešutas",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.wisniowski.lt/namams/garazo-vartai/varstomi-vartai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Montavimas angoje arba prieš angą; dydžiai ir kainos nenurodyti."
+  },
+  {
+   "id": "ISO-GAR-SOMMER-S9060-PRO",
+   "kategorija": "garage-automation",
+   "pavadinimas": "Garažo vartų automatika Sommer S9060 pro+",
+   "gamintojas": "Sommer",
+   "serija": "Sommer S9060 pro+",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": null
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 360,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.alfavartai.lt/e-parduotuve/garazo-vartu-automatika-sommer-s9060-pro/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Alfa vartai e. parduotuvė; PVM ir montavimas nenurodyti."
+  },
+  {
+   "id": "ISO-GAR-SOMMER-S9060-BASE",
+   "kategorija": "garage-automation",
+   "pavadinimas": "Garažo vartų automatika Sommer S9060 base+",
+   "gamintojas": "Sommer",
+   "serija": "Sommer S9060 base+",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": null
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 340,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.alfavartai.lt/e-parduotuve/garazo-vartu-automatika-sommer-s9060-base/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Alfa vartai e. parduotuvė; PVM ir montavimas nenurodyti."
+  },
+  {
+   "id": "ISO-GAR-SOMMER-S9110-BASE",
+   "kategorija": "garage-automation",
+   "pavadinimas": "Garažo vartų automatika Sommer S9110 base+",
+   "gamintojas": "Sommer",
+   "serija": "Sommer S9110 base+",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": null
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 410,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.alfavartai.lt/e-parduotuve/garazo-vartu-automatika-sommer-s9110-base/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Alfa vartai e. parduotuvė; PVM ir montavimas nenurodyti."
+  },
+  {
+   "id": "ISO-GAR-APERTO-A800XL",
+   "kategorija": "garage-automation",
+   "pavadinimas": "Garažo vartų automatika Aperto A 800 XL",
+   "gamintojas": "Aperto",
+   "serija": "Aperto A 800 XL",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": null
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 275,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.alfavartai.lt/e-parduotuve/garazo-vartu-automatika-aperto-a-800-xl/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Alfa vartai e. parduotuvė; PVM ir montavimas nenurodyti."
+  },
+  {
+   "id": "ISO-GAR-APERTO-A550L",
+   "kategorija": "garage-automation",
+   "pavadinimas": "Garažo vartų automatika Aperto A 550 L",
+   "gamintojas": "Aperto",
+   "serija": "Aperto A 550 L",
+   "matmenys": {
+    "plotis_mm": null,
+    "aukstis_mm": null,
+    "plokstes_storis_mm": null,
+    "plokstes_tipas": null
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 230,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.alfavartai.lt/e-parduotuve/garazo-vartu-automatika-aperto-a-550-l/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Alfa vartai e. parduotuvė; PVM ir montavimas nenurodyti."
+  }
+ ]
+}

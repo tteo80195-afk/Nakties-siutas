@@ -13,8 +13,8 @@ const rd = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 const gen = cp.spawnSync('node', [path.join(root, 'tools/isore-gen.js'), '--check'], { encoding: 'utf8' });
 chk(gen.status === 0, 'isore-data.js atnaujintas', gen.stdout);
 
-const LIMITS = { fasadai: [1, 400], 'stogai-dangos': [1, 400], 'lauko-dangos': [0.3, 800], tvoros: [0.3, 12000], 'stogo-priedai': [0.1, 12000] };
-for (const f of ['fasadai', 'stogai-dangos', 'lauko-dangos', 'tvoros', 'stogo-priedai']) {
+const LIMITS = { fasadai: [1, 400], 'stogai-dangos': [1, 400], 'lauko-dangos': [0.3, 800], tvoros: [0.3, 12000], turekliai: [0.3, 12000], 'garazo-vartai': [0.3, 12000], 'stogo-priedai': [0.1, 12000] };
+for (const f of ['fasadai', 'stogai-dangos', 'lauko-dangos', 'tvoros', 'turekliai', 'garazo-vartai', 'stogo-priedai'].filter((n) => fs.existsSync(path.join(root, 'data/isore', n + '.json')))) {
   if (!fs.existsSync(path.join(dir, f + '.json'))) continue;
   const d = rd(f + '.json'), rows = d.rows || [], ids = new Set();
   chk(rows.length >= 5, f + ': eilučių ≥ 5', rows.length);
