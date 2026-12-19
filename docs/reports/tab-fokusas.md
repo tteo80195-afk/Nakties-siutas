@@ -1,6 +1,6 @@
 # Testuotojo radiniai T10, T15, T18, T19 – regresijos testas
 
-Paleidimas: `node tests/tab-fokusas.js` (Playwright, 1440×900; veiksmai – spustelėjimai ir klaviatūra). Data: 2026-12-14.
+Paleidimas: `node tests/tab-fokusas.js` (Playwright, 1440×900; veiksmai – spustelėjimai ir klaviatūra). Data: 2026-12-19.
 
 **Rezultatas: 18/18.**
 
