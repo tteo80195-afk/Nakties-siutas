@@ -420,7 +420,7 @@
   /* ================= Populiarumas ================= */
   const POP = ['sofa3', 'sofaL', 'bed160', 'dining6', 'kit-base', 'wardrobe', 'coffee', 'tv', 'armchair', 'kit-island', 'fridge', 'nightstand', 'desk', 'sink', 'toilet', 'shower', 'bathtub', 'washer', 'rug', 'plant', 'chair', 'bed90', 'shelf', 'hall-wardrobe', 'ceiling-light', 'pendant', 'car', 'tree', 'hedge', 'out-table', 'lounger', 'grill', 'hot-tub', 'radiator'];
   POP.forEach((k, i) => { if (F[k]) F[k].pop = POP.length - i; });
-  N.ITEM_GROUPS = ['Svetainė', 'Valgomasis', 'Virtuvė', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys', 'Vonia', 'Pirtis', 'Sportas', 'Techninė', 'Garažas', 'Laiptai', 'Elektra', 'Dekoras', 'Aplinka'];
+  N.ITEM_GROUPS = ['Svetainė', 'Valgomasis', 'Virtuvė', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys', 'Vonia', 'Pirtis', 'Sportas', 'Techninė', 'Garažas', 'Laiptai', 'Šviestuvai', 'Elektra', 'Dekoras', 'Aplinka'];
 
   /* ================= Paieška ================= */
   const strip = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -433,6 +433,6 @@
     if (!qs.length) return true;
     let ws = IDX.get(itm.id);
     if (!ws) { ws = words([itm.name, itm.grp, itm.kw || ''].join(' ')); IDX.set(itm.id, ws); }
-    return qs.every((x) => ws.some((w) => w.startsWith(x) || (x.length >= 4 && x.startsWith(w))));
+    return qs.every((x) => ws.some((w) => w.startsWith(x) || (x.length >= 4 && w.length >= 3 && x.startsWith(w))));
   };
 })();

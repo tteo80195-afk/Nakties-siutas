@@ -415,7 +415,7 @@
   it('heatpump-out', { name: 'Šilumos siurblio lauko blokas', grp: 'Aplinka', w: 100, d: 40, h: 90, model: 'acUnit', sym: 'rect', price: null, outdoor: true });
   it('mailbox', { name: 'Pašto dėžutė', grp: 'Aplinka', w: 40, d: 30, h: 120, model: 'mailbox', sym: 'rect', price: null, outdoor: true });
 
-  N.ITEM_GROUPS = ['Svetainė', 'Valgomasis', 'Virtuvė', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys', 'Vonia', 'Techninė', 'Garažas', 'Laiptai', 'Elektra', 'Aplinka'];
+  N.ITEM_GROUPS = ['Svetainė', 'Valgomasis', 'Virtuvė', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys', 'Vonia', 'Techninė', 'Garažas', 'Laiptai', 'Šviestuvai', 'Elektra', 'Aplinka'];
   N.itemDims = (o) => {
     const d = F[o.cat] || {};
     return { w: o.w || d.w || 50, d: o.d || d.d || 50, h: o.h || d.h || 50 };
