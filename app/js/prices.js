@@ -389,6 +389,7 @@
     // --- 5) stogo karkaso mediena ir plėvelė (paieška 2026-12-19; skelbimų / parduotuvių orientyrai, ne statistika) ---
     { id: 'STK-01', m: 420, d: 220, h: 9, est: true, source: 'paslaugos.lt / skelbiu.lt 2026-12-19: kalibruota C24 nuo 320–370 €/m³ (be PVM), mažmena 45×145×4800 ≈ 420 €/m³; nekalibruota 165–240 €/m³; 420 – C24 mažmena su PVM, darbas 220 €/m³ – prielaida' },
     { id: 'INZ-81', m: 12, d: 7, h: 0.15, u: 'm', name: 'Lauko nuotekų vamzdis PVC Ø160', est: true, source: 'kaina24.lt / kainos.lt 2026-12-19: PVC Ø160 SN8 3 m 24,90–29,90 € ⇒ 8,3–10 €/m (SN4 ≈ 6,7 €/m); 12 €/m = vamzdis + jungtys / lenkiniai ~20 %; montavimas (7 €/m) ir šulinių kaina – prielaida, tikslinama' },
+    { id: 'STD-18', m: 16, d: 11, h: 0.35, u: 'm', name: 'Parapeto skarda', est: true, source: 'informatoriai darbai.csv (paslaugos.lt, cpm-construction): PVC parapeto apdaila – darbas 12 €/m (mūsų darbas 11); medžiaga 16 €/m – prielaida, tikslinama' },
     { id: 'STK-04', m: 1.3, d: 0.9, h: 0.02, est: true, source: 'kaina24.lt (Ermitažas) 2026: difuzinė plėvelė 90–130 g/m² 0,6–0,9 €/m², Tyvek Pro 124 g/m² ≈ 2,25 €/m², Strotex Q 170 g/m² 1,13 €/m²; 1,3 €/m² su 10 % užlaidomis (buvo 2,4 – Tyvek klasė)' },
   ] };
   N.applyPriceRev = () => {

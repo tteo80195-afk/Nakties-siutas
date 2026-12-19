@@ -73,3 +73,15 @@ Informatorių palyginimas – `kainos-informatoriai.md` (generuojama `node data/
 |---|---|---|---|
 | INZ-81 PVC Ø160 vamzdis | 12 + 7 €/m (nekeista) | kaina24.lt / kainos.lt: Ø160 SN8 3 m 24,90–29,90 € ⇒ 8,3–10 €/m; SN4 6,7 €/m; skirtumas – jungtys, lenkiniai | medžiaga patikrinta, montavimas – prielaida |
 | INZ-82 šulinys Ø400, SIJ-01 HEB 180 | nekeista | viešų LT kainų neradau (rasti tik dangčiai ~31 €, betoniniai šuliniai 140–170 €; HEB – tik skelbimas be kainos €/m) | prielaida – tikslinama (reikia tiekėjo pasiūlymo) |
+
+## 2026-12-19 (4) – informatorių „medziagos.csv“ (83 eil.) ir „pataisos_ir_spragos.csv“
+| Tema | Informatoriai | Mūsų kaina | Išvada |
+|---|---|---|---|
+| Betonas C12–C30 su pristatymu | 95–115 €/m³ | PAM-01/03 medžiaga (lapas) | tinka, nekeista |
+| Mediena C24 | 370–450 €/m³ (UAB Medžio aibė) | STK-01 420 €/m³ | tinka |
+| Smėlis / žvyras | 11,5–14 €/m³ (+ pristatymas ~10) | INZ-84 medžiaga 16 €/m³ | šiek tiek aukščiau (užlaida) – palikta |
+| Armatūra D12 | 1,3–2,0 €/kg (1272–1986 €/t) | pagal betono receptą | tinka |
+| Fasado grafitinis EPS | 70–91 €/m³ (7–9 €/m² 10 cm) | SIL-01 4,3 €/m² (lapas, „Užpildyta“) | **klausimas savininkui:** kokiam storiui 4,3 €/m²? |
+| Plieninė stogo danga | 3,65–14,7 €/m² | STO-01 66 + 30 €/m² (viso su konstrukcija) | tinka |
+| Regioninė pataisa, sezoniškumas | **nerasta** (paslaugos.lt lentelės vienodos visoms savivaldybėms; žiemos priemonių % šaltinio nėra) | žiemos % 5–10 % – prielaida | lieka „prielaida – tikslinama“ |
+| Parapeto skarda STD-18 | darbas 12 €/m (cpm-construction) | darbas 11 €/m | tinka; medžiaga 16 €/m – prielaida |

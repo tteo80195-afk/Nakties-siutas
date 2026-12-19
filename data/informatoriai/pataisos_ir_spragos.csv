@@ -1,0 +1,14 @@
+tipas,tema,rezultatas,skaicius,vienetas,saltinis,nuoroda,data,patikrinta,pastaba
+pataisa,Regionine pataisa darbams (Vilnius/Kaunas/Klaipeda vs regionai),"TIESIOGIAI NERASTA: paslaugos.lt kainu lenteles (pvz. grindu lyginimas 4-10 EUR/m2, vid. 7) vienodos Klaipedos raj. ir visos Lietuvos puslapiuose; skirtumo tarp miestu nera",,,"paslaugos.lt kainu lenteles (Klaipedos rajonas, Vilnius)",https://paslaugos.lt/atramines-sieneles/klaipedos-rajone,2026 (n/d),dalinai,"lenteles nera skirstomos pagal regiona; tai ne irodymas, kad skirtumo nera"
+pataisa,"Darbo uzmokesciu skirtumas (netiesioginis rodiklis, VISI sektoriai)",Vilniaus apskr. vid. bruto 2657.2 EUR vs Marijampoles 1997.7 EUR,1.33,santykis (isvestinis),LRT/BNS 2025-12-02 (regionu atlyginimu skirtumas siaureja iki 414 EUR/men.),https://www.lrt.lt/en/news-in-english/19/2763078/lithuania-s-regional-wage-gap-narrows-to-eur414-a-month,2025-12-02,dalinai,"NERA statybos rodiklis; naudoti tik kaip krypti, ne kaip koeficienta"
+sezoniskumas,Sezoniskumas statybos darbu kainoms,NERASTA: skaiciu neradau,,,-,-,2026 (n/d),nerasta,rastas tik NT sandoriu sezoniskumas (zr. kita eilute)
+sezoniskumas,NT sandoriu sezoniskumas (ne statybos),Ziema sandoriu apie 30 proc. maziau nei vasara/ruden,30,proc.,Lietuvos bankas 2026-03-23 (per paieskos santrauka),-,2026-03-23,dalinai,"tai NT rinka, ne statybos darbai; tiksli nuoroda neissaugota (Lietuvos banko pranesimas)"
+sprauga,Nuovaziu (rampu) i pozemini garaza irengimas,"kaina nerasta; galima sudeti is monolito (nuo 600 EUR/m3 darbas+betonas), hidroizoliacijos (nuo 13 EUR/m2) ir drenazo (vid. 16 EUR/m)",,,-,-,2026 (n/d),nerasta,
+sprauga,Rusio sienu hidroizoliacija (vertikali) ir skysta guma,kaina nerasta (skysta guma - teikejas nenurode kainos),,,-,-,2026 (n/d),nerasta,
+sprauga,"Grunto kasimas, pylimas, tankinimas EUR/m3",nerasta (tik valandiniai ekskavatoriaus ikainiai),,,-,-,2026 (n/d),nerasta,
+sprauga,Naujos plytos EUR/vnt,nerasta (tik naudotos/likuciu),,,-,-,2026 (n/d),nerasta,
+sprauga,Keramikines cerpes EUR/m2,nerasta,,,-,-,2026 (n/d),nerasta,
+sprauga,Langu gaminiu EUR/m2 pagal tipa (PVC/aliuminis/mediena),tik 'nuo' kainos is paslaugos.lt teikeju,,,-,-,2026 (n/d),nerasta,
+sprauga,Silumos siurblio ikainiai pagal gamintojus,"Buderus 2026 kainininko PDF rastas, bet skaiciai neissaugoti",,,-,-,2026 (n/d),nerasta,
+sprauga,"Nasumas LT salygomis (stogo konstrukcija, fasado siltinimas ir tinkas, juostiniai/plokstes pamatai, gipso kartonas su karkasu)",LT saltiniu nerasta; naudoti uzsienio normatyvai nasumas.csv (DALINAI),,,-,-,2026 (n/d),nerasta,
+sprauga,Elektra ir santechnika taskais per diena LT salygomis,nerasta; JAV forumu duomenys nasumas.csv,,,-,-,2026 (n/d),nerasta,

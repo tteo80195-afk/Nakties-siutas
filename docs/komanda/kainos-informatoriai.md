@@ -23,4 +23,6 @@ Generuota: `node data/informatoriai/palyginimas.js --write` (K, 2026-12-19). Ša
 | DNG-01 | Betoninės trinkelės, pilkos (m², darbas) | 15 | 11–30 (15) | ok |  |
 | SAP-04 | Sienų plytelės (m², darbas) | 24 | 15–25 (21) | ok | lapo 24 €/m² (didelio formato / sienų plytelės, hidroizoliacija) – tarp 21 (standartinės) ir 28–30 (dekoratyvinės) €/m²; paliekama |
 | SIE-05 | Vidinės pertvaros – gipso kartonas (m², darbas) | 22 | 9–14 (11) | skirtumas | pertvara su rėmu, dviem plokštėmis ir garso izoliacija (10–12 cm) – ne vien GK montavimas |
-| PAM-08 | Atraminė gelžbetonio sienutė (m², viso) | 230 | 30–200 (–) | skirtumas | informatorių 120–800 €/m³ × 0,25 m storio ≈ 30–200 €/m²; mūsų 230 €/m² su armatūra, klojiniais ir pamatu – viršutinė riba (PAM-08 patikslinta 2026-12-19) |
+| PAM-08 | Atraminė gelžbetonio sienutė (m², viso) | 130 | 30–200 (–) | ok | informatorių 120–800 €/m³ × 0,25 m storio ≈ 30–200 €/m²; lapo „Aplinka“ 130 €/m² (Užpildyta) paliekama; informatoriai ~230 €/m² su armatūra ir pamatu – klausimas savininkui |
+| STD-18 | Parapeto skarda (m, darbas) | 11 | 12–– (–) | ok |  |
+| INZ-81 | Lauko nuotekų vamzdis PVC Ø160 (m, darbas) | 7 | 35–– (–) | skirtumas | informatorius 35 €/m apima kasimą, vamzdžio klojimą ir užpylimą; mūsų 7 €/m – tik klojimas, kasimas (APL-ZEM-01/02) ir smėlio pagrindas (INZ-84) – atskiros sąmatos eilutės |
