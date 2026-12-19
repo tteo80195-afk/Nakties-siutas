@@ -6,6 +6,7 @@
      products.rows(kind) / products.get(rowId) / products.price(rowId) → {total, code, mult, assumed, basis}
      products.ensure(rowId, colorIdx) → N.MAT id (registruoja)
      facade.zoneList(p) / facade.setZone(p, zone, ref, opts) – zone: main | upper | accent | plinth | wall:<raktas>; ref – N.MAT id arba gaminio id
+     delta.form / delta.cover / delta.zone (p, …) → { ok, delta € } – kainos pokytis prieš pritaikant (klonas + N.estimate)
      roofs.setCover(p, ref, opts) – tikrina dangos nuolydžio ribas (N.Core.facade.coverOk); netinkamai dangai grąžina { ok:false, reason, suggest } */
 (function () {
   const N = (window.N = window.N || {});
@@ -112,5 +113,21 @@
     return { ok: true, cover: id, pitch: chk.pitch };
   }
   I.roofs = Object.assign(I.roofs || {}, { setCover });
+
+  /* ---------- Kainos pokytis iš anksto (klonas + N.estimate; tas pats skaičius, kaip pritaikius) ---------- */
+  let seq = 0;
+  function delta(p, fn) {
+    const q = N.clone(p); q._rev = (p._rev || 0) + 700000 + ++seq;
+    const base = N.estimate(p).total;
+    const r = fn(q);
+    if (r && r.ok === false) return { ok: false, why: r.why || r.reason, delta: null };
+    q._rev = (q._rev || 0) + 1;
+    return { ok: true, delta: Math.round((N.estimate(q).total - base) * 100) / 100 };
+  }
+  I.delta = {
+    form: (p, formId, opts) => delta(p, (q) => I.roofs.applyForm(q, formId, opts)),
+    cover: (p, ref, opts) => delta(p, (q) => setCover(q, ref, opts)),
+    zone: (p, zone, ref, opts) => delta(p, (q) => setZone(q, zone, ref, opts)),
+  };
   I.products = { rows, get, all, price, ensure, resolve, kindOf, BASE };
 })();
