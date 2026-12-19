@@ -6372,6 +6372,14 @@ vec3 NamasAgX( vec3 color ) {
       else if (motif === 'lines') { x.lineWidth = 3 + R() * 3; for (let i = 0; i < 11; i++) { x.strokeStyle = pick(); x.beginPath(); const y0 = (i + 0.5) * (Hh / 11); x.moveTo(0, y0); for (let k = 0; k <= 8; k++) x.lineTo((k / 8) * W, y0 + Math.sin(k * 0.9 + i) * Hh * 0.05); x.stroke(); } }
       else if (motif === 'land') { const sky = x.createLinearGradient(0, 0, 0, Hh * 0.6); sky.addColorStop(0, pal[3]); sky.addColorStop(1, pal[0]); x.fillStyle = sky; x.fillRect(0, 0, W, Hh); x.fillStyle = pick(); x.globalAlpha = 0.9; x.beginPath(); x.arc(W * (0.3 + R() * 0.4), Hh * 0.42, Hh * 0.13, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1; for (let i = 0; i < 4; i++) { x.fillStyle = pal[(i + 1) % 5]; x.beginPath(); x.moveTo(0, Hh); x.lineTo(0, Hh * (0.55 + i * 0.1)); for (let k = 1; k <= 6; k++) x.lineTo((k / 6) * W, Hh * (0.5 + i * 0.1) + Math.sin(k * 1.7 + i * 2) * Hh * 0.06); x.lineTo(W, Hh); x.closePath(); x.fill(); } }
       else if (motif === 'arches') { const n = 4; for (let i = 0; i < n; i++) { x.fillStyle = pick(); const aw = W / (n + 1) * 0.9, ax = (i + 0.6) * (W / (n + 0.4)); x.beginPath(); x.moveTo(ax - aw / 2, Hh * 0.95); x.lineTo(ax - aw / 2, Hh * 0.45); x.arc(ax, Hh * 0.45, aw / 2, Math.PI, 0); x.lineTo(ax + aw / 2, Hh * 0.95); x.closePath(); x.fill(); } }
+      else if (motif === 'sun') { const g1 = x.createLinearGradient(0, 0, 0, Hh); g1.addColorStop(0, pal[3]); g1.addColorStop(1, pal[0]); x.fillStyle = g1; x.fillRect(0, 0, W, Hh); x.fillStyle = pal[1]; x.beginPath(); x.arc(W * 0.5, Hh * 0.58, Hh * 0.26, 0, Math.PI * 2); x.fill(); x.fillStyle = pal[2]; x.fillRect(0, Hh * 0.58, W, Hh * 0.42); x.fillStyle = pal[3]; for (let i = 0; i < 4; i++) x.fillRect(W * 0.2, Hh * (0.64 + i * 0.08), W * 0.6, Hh * 0.018); }
+      else if (motif === 'dots') { const n = 6, m = 4; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { x.fillStyle = (i + j) % 3 === 0 ? pal[1] : (i + j) % 3 === 1 ? pal[0] : pal[4]; x.beginPath(); x.arc(W * (i + 0.5) / n, Hh * (j + 0.5) / m, Math.min(W / n, Hh / m) * (0.22 + 0.12 * R()), 0, Math.PI * 2); x.fill(); } }
+      else if (motif === 'mountains') { const sky = x.createLinearGradient(0, 0, 0, Hh); sky.addColorStop(0, pal[3]); sky.addColorStop(1, pal[0]); x.fillStyle = sky; x.fillRect(0, 0, W, Hh); [[0.55, pal[4], 0.7], [0.7, pal[2], 0.9], [0.85, pal[1], 1.1]].forEach(([yb, col, a], k) => { x.fillStyle = col; x.globalAlpha = 0.9; x.beginPath(); x.moveTo(0, Hh); let px = -W * 0.1; x.lineTo(px, Hh * yb + 20); while (px < W * 1.1) { const pw = W * (0.2 + R() * 0.25); x.lineTo(px + pw / 2, Hh * (yb - 0.18 * a * (0.6 + R() * 0.6))); x.lineTo(px + pw, Hh * yb + 10); px += pw; } x.lineTo(W, Hh); x.fill(); }); x.globalAlpha = 1; }
+      else if (motif === 'bars') { const n = 9; for (let i = 0; i < n; i++) { x.fillStyle = [pal[0], pal[1], pal[2], pal[4]][i % 4]; const bh = Hh * (0.35 + 0.55 * R()); x.fillRect(W * (i + 0.12) / n, Hh - bh - Hh * 0.05, W * 0.76 / n, bh); } }
+      else if (motif === 'orbs') { const g1 = x.createLinearGradient(0, 0, W, Hh); g1.addColorStop(0, pal[0]); g1.addColorStop(1, pal[3]); x.fillStyle = g1; x.fillRect(0, 0, W, Hh); for (let i = 0; i < 4; i++) { x.fillStyle = pick(); x.globalAlpha = 0.45; x.beginPath(); x.arc(W * (0.2 + 0.2 * i), Hh * (0.35 + 0.3 * R()), Hh * (0.25 + 0.15 * R()), 0, Math.PI * 2); x.fill(); } x.globalAlpha = 1; }
+      else if (motif === 'grid') { x.fillStyle = pal[3]; x.fillRect(0, 0, W, Hh); const xs = [0, W * 0.3, W * 0.62, W], ys = [0, Hh * 0.35, Hh * 0.72, Hh]; [[0, 0, pal[1]], [2, 1, pal[2]], [1, 2, pal[4]], [2, 2, pal[0]]].forEach(([i, j, col]) => { x.fillStyle = col; x.fillRect(xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j]); }); x.fillStyle = pal[3] === '#f2efe8' ? '#2d2e30' : '#2d2e30'; xs.slice(1, -1).forEach((v) => x.fillRect(v - 2, 0, 4, Hh)); ys.slice(1, -1).forEach((v) => x.fillRect(0, v - 2, W, 4)); }
+      else if (motif === 'waves') { for (let r = 0; r < 7; r++) { x.fillStyle = [pal[0], pal[2], pal[4], pal[1]][r % 4]; x.beginPath(); x.moveTo(0, Hh); for (let k = 0; k <= 24; k++) x.lineTo(W * k / 24, Hh * (0.25 + r * 0.1) + Math.sin(k * 0.5 + r) * Hh * 0.05); x.lineTo(W, Hh); x.fill(); } }
+      else if (motif === 'arcs') { x.fillStyle = pal[3]; x.fillRect(0, 0, W, Hh); for (let i = 5; i >= 1; i--) { x.fillStyle = [pal[0], pal[1], pal[4], pal[2], pal[0]][i - 1]; x.beginPath(); x.arc(W * 0.5, Hh * 1.0, Hh * 0.18 * i, Math.PI, 0); x.fill(); } }
       else { x.strokeStyle = pal[4]; x.lineWidth = 3; x.beginPath(); x.moveTo(W * 0.5, Hh); x.quadraticCurveTo(W * 0.45, Hh * 0.5, W * 0.5, Hh * 0.08); x.stroke(); for (let i = 0; i < 8; i++) { const yy = Hh * (0.9 - i * 0.1), sd = i % 2 ? 1 : -1; x.fillStyle = i % 3 ? pal[4] : pal[1]; x.beginPath(); x.ellipse(W * 0.5 + sd * W * 0.12, yy, W * 0.11, Hh * 0.04, sd * 0.5, 0, Math.PI * 2); x.fill(); } }
       const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const m = new T.MeshStandardMaterial({ map: t, roughness: 0.8 }); return m;
     });
@@ -6384,6 +6392,62 @@ vec3 NamasAgX( vec3 color ) {
       bx(g, plain('#f5f3ee', { roughness: 0.9 }), -w / 2 + fw, fw, z0 + 0.003, w / 2 - fw, h - fw, z0 + 0.006);
       const iw = w - 2 * fw - 2 * mat, ih = h - 2 * fw - 2 * mat, tm = ikArtTex((def && def.id) || 'art', motif, iw / ih);
       const o = new T.Mesh(new T.PlaneGeometry(iw, ih), tm); o.position.set(0, h / 2, z0 + 0.0075); g.add(o);
+    },
+    /* ---------- SANTECHNIKA: praustuvai ir unitazai ---------- */
+    ikBasin: (g, w, d, h, c, def) => {
+      const st = ikP(def, 'style', 'pedestal'), cer = plain(c || '#f4f3ef', { roughness: 0.12 }), ch = MATS.chrome(), z0 = -d / 2;
+      const tap = (x, y, z) => { cy(g, ch, x, y, z, 0.014, 0.12); ikTube(g, ch, [[x, y + 0.11, z], [x, y + 0.17, z + 0.02], [x, y + 0.17, z + 0.1], [x, y + 0.12, z + 0.14]], 0.011, 16); };
+      if (st === 'pedestal') {
+        const bw = w / 2, top = h;
+        ikLathe(g, cer, [[0.001, 0.0], [0.06, 0.0], [0.065, 0.03], [0.045, 0.1], [0.04, top - 0.25], [0.06, top - 0.12], [0.1, top - 0.06]], 0, 0, z0 + 0.12, 28);
+        const bowl = bx(g, cer, -bw, top - 0.14, z0, bw, top - 0.015, z0 + d * 0.98); bowl.scale.set(1, 1, 1);
+        bx(g, plain('#dcdbd6', { roughness: 0.25 }), -bw + 0.04, top - 0.016, z0 + 0.1, bw - 0.04, top - 0.012, z0 + d * 0.92);
+        bx(g, cer, -bw, top - 0.015, z0, bw, top + 0.045, z0 + 0.05);
+        cy(g, ch, 0, top - 0.012, z0 + 0.12, 0.022, 0.004);
+        tap(0, top + 0.045, z0 + 0.05);
+      } else if (st === 'hung') {
+        const bw = w / 2, y = h - 0.18;
+        bx(g, cer, -bw, y, z0, bw, y + 0.16, z0 + d);
+        bx(g, plain('#dcdbd6', { roughness: 0.25 }), -bw + 0.035, y + 0.158, z0 + 0.06, bw - 0.035, y + 0.162, z0 + d - 0.04);
+        cy(g, cer, 0, y - 0.12, z0 + 0.07, 0.035, 0.12, 0.045, 14);
+        ikTube(g, ch, [[0, y - 0.1, z0 + 0.07], [0, y - 0.18, z0 + 0.1], [0, y - 0.3, z0 + 0.08]], 0.014, 12);
+        tap(0, y + 0.16, z0 + 0.04);
+      } else if (st === 'vessel') {
+        const top = h - 0.12, wood = MATS.wood('#a98763');
+        bx(g, wood, -w / 2, top - 0.04, z0, w / 2, top, z0 + d);
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => bx(g, plain('#1d1d1f', { roughness: 0.5 }), a * (w / 2 - 0.04) - 0.012, 0, z0 + (b < 0 ? 0.03 : d - 0.05), a * (w / 2 - 0.04) + 0.012, top - 0.04, z0 + (b < 0 ? 0.05 : d - 0.03)));
+        ikLathe(g, cer, [[0.001, 0.0], [0.07, 0.0], [0.15, 0.04], [0.19, 0.1], [0.2, 0.14], [0.185, 0.145], [0.18, 0.11], [0.12, 0.05], [0.001, 0.03]], 0, top, z0 + d * 0.55, 32);
+        tap(0, top, z0 + 0.06);
+      } else { // 'counter' – siauras sieninis praustuvas su rankšluosčių strype
+        const bw = w / 2, y = h - 0.2;
+        bx(g, cer, -bw, y, z0, bw, y + 0.2, z0 + d);
+        bx(g, plain('#dcdbd6', { roughness: 0.25 }), -bw + 0.04, y + 0.198, z0 + 0.1, bw - 0.04, y + 0.202, z0 + d - 0.04);
+        ikRod(g, ch, [-bw + 0.02, y + 0.12, z0 + d + 0.04], [bw - 0.02, y + 0.12, z0 + d + 0.04], 0.008, 8);
+        tap(0, y + 0.2, z0 + 0.05);
+      }
+    },
+    ikToilet: (g, w, d, h, c, def) => {
+      const st = ikP(def, 'style', 'floor'), cer = plain(c || '#f4f3ef', { roughness: 0.12 }), z0 = -d / 2, btn = plain('#c9ccce', { roughness: 0.2, metalness: 0.6 });
+      const bowl = (y0, zc, len) => {
+        const b = cy(g, cer, 0, y0 + 0.02, zc, 0.13, 0.36, 0.19, 28); b.scale.z = len / 0.38;
+        const rim = cy(g, plain('#ededea', { roughness: 0.2 }), 0, y0 + 0.4 - 0.02, zc, 0.195, 0.03, 0.195, 28); rim.scale.z = len / 0.39;
+        cy(g, plain('#e2e1dc', { roughness: 0.25 }), 0, y0 + 0.4 + 0.005, zc, 0.15, 0.004, 0.15, 24).scale.z = len / 0.31;
+      };
+      if (st === 'floor') { // pastatomas su bakeliu
+        bowl(0, z0 + 0.35, 0.52);
+        cy(g, cer, 0, 0, z0 + 0.38, 0.1, 0.05, 0.13, 18).scale.z = 1.4;
+        bx(g, cer, -0.19, 0.4, z0 + 0.02, 0.19, 0.82, z0 + 0.2);
+        bx(g, btn, -0.045, 0.82, z0 + 0.09, 0.045, 0.835, z0 + 0.13);
+      } else if (st === 'wall') { // kabinamas su dengtu bakeliu
+        bowl(0.18, z0 + 0.35, 0.52);
+        bx(g, plain('#eceae5', { roughness: 0.7 }), -0.2, 0, z0, 0.2, 1.0, z0 + 0.14);
+        bx(g, plain('#222', { roughness: 0.3 }), -0.1, 0.9, z0 + 0.14, 0.1, 0.98, z0 + 0.145);
+      } else { // „back-to-wall“ – pastatomas, bakelis paslėptas
+        bowl(0, z0 + 0.35, 0.54);
+        bx(g, cer, -0.2, 0, z0 + 0.0, 0.2, 0.4, z0 + 0.5);
+        bx(g, cer, -0.2, 0.4, z0, 0.2, 0.86, z0 + 0.16);
+        bx(g, btn, -0.045, 0.86, z0 + 0.06, 0.045, 0.875, z0 + 0.12);
+      }
     },
     ikMirror: (g, w, d, h, c, def) => {
       const shape = ikP(def, 'shape', 'rect'), fm = plain(c, { roughness: 0.4, metalness: lum(c) > 0.5 && lum(c) < 0.8 ? 0.7 : 0.15 }), mir = cached('ikmirror', () => new T.MeshStandardMaterial({ color: '#dde5e9', metalness: 0.55, roughness: 0.06 })), fw = 0.022, z0 = -d / 2, dz = Math.max(0.02, d);
