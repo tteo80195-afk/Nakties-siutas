@@ -20,6 +20,10 @@ function load(extra) {
     if (!fs.existsSync(fp)) continue;
     try { vm.runInContext(fs.readFileSync(fp, 'utf8'), sb, { filename: f }); } catch (e) { failed.push(f + ': ' + e.message.split('\n')[0]); }
   }
+  // naujus K failus, kurių dar nėra index.html (laukia P), įkeliame po visų: load(['js/sprendimu-lygiai.js'])
+  (extra || []).filter((f) => !order.includes(f)).forEach((f) => {
+    try { vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), sb, { filename: f }); } catch (e) { failed.push(f + ': ' + e.message.split('\n')[0]); }
+  });
   return { N: sb.N, sb, failed };
 }
 /** Golden projektai (tests/golden/projects/*.json) → normalizuoti projektai. */
