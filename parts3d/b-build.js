@@ -615,6 +615,7 @@
     const fd = dt.ext ? Math.min(t, 0.12) : Math.min(t + 0.02, 0.2);
     const zc = dt.ext ? D.ext * (t / 2 - 0.14) : 0;
     if (style === 'garage') {
+      if (typeof isoGarageDoor === 'function' && isoGarageDoor(grp, o, D, col, zc)) return; // X / Išorė: realesni segmentiniai vartai (c-roof.js)
       const gm = plain(col, { roughness: 0.5, metalness: 0.2 });
       const z = zc;
       const n = Math.max(3, Math.round(h / 0.5));

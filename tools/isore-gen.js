@@ -21,7 +21,7 @@ outs['app/js/isore-data.js'] = head + `(function () {
   const I = (N.Isore = N.Isore || {});
   N.ISORE_DATA = Object.assign(N.ISORE_DATA || {}, ${JSON.stringify(eager)});
   const KEYS = ${JSON.stringify(lazyKeys)};
-  const KIND = { facade: 'fasadai', roof: 'stogaiDangos', outdoor: 'laukoDangos', fences: 'tvoros', accessories: 'stogoPriedai' };
+  const KIND = { facade: 'fasadai', roof: 'stogaiDangos', outdoor: 'laukoDangos', fences: 'tvoros', accessories: 'stogoPriedai', railings: 'turekliai', garageDoors: 'garazoVartai' };
   const cs = document.currentScript, src = cs && cs.src ? cs.src : '';
   const base = src ? src.replace(/[^/]*$/, '') : 'js/';
   const pending = {};
