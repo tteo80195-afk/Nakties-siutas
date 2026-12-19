@@ -71,10 +71,10 @@ srv.listen(0, async () => {
   const uniq = [...new Map(cards.map((c) => [c.cat, c])).values()];
   const realCards = uniq.filter((c) => c.real);
   const badRealCard = realCards.filter((c) => !DATE.test(c.txt) || !/real/.test(c.cls) || !/^https:\/\//.test(c.href));
-  const badOther = uniq.filter((c) => !c.real && !(DATE.test(c.txt) && /Kainų lentelė/.test(c.txt)) && !/šaltinio nėra|be kainos/.test(c.txt));
+  const badOther = uniq.filter((c) => !c.real && !/orientacinė kaina/.test(c.txt) && !/šaltinio nėra|be kainos/.test(c.txt));
   const nuo = uniq.filter((c) => /nuo/.test(c.price));
   ok(realCards.length >= 40 && badRealCard.length === 0, `${realCards.length} kortelių su tikra preke grupėse: visos rodo šaltinį, datą ir nuorodą (pvz., „${(realCards[0] || {}).txt}“)${badRealCard.length ? ': ' + badRealCard.slice(0, 4).map((c) => c.cat + ' „' + c.txt + '“').join('; ') : ''}`);
-  ok(uniq.length >= 300 && badOther.length === 0 && nuo.length === 0, `kitos ${uniq.length - realCards.length} kortelių: kainų lentelė su data arba „šaltinio nėra“; kainos be proporcingos „nuo …“${badOther.length ? ': ' + badOther.slice(0, 4).map((c) => c.cat + ' „' + c.txt + '“').join('; ') : ''}${nuo.length ? ' | nuo: ' + nuo.slice(0, 3).map((c) => c.cat).join(', ') : ''}`);
+  ok(uniq.length >= 300 && badOther.length === 0 && nuo.length === 0, `kitos ${uniq.length - realCards.length} kortelių: „orientacinė kaina“ (be lentelių kodų) arba „šaltinio nėra“; kainos be proporcingos „nuo …“${badOther.length ? ': ' + badOther.slice(0, 4).map((c) => c.cat + ' „' + c.txt + '“').join('; ') : ''}${nuo.length ? ' | nuo: ' + nuo.slice(0, 3).map((c) => c.cat).join(', ') : ''}`);
 
   // 3b. Kortelės kaina = sąmatos kaina (ARCHITEKTURA-v2 E1): kiekvienas grupių kortelės daiktas vienas tuščiame projekte → baldų / aplinkos eilučių suma
   const est = await pg.evaluate((cards) => {
@@ -143,7 +143,7 @@ srv.listen(0, async () => {
     const pb = document.querySelector('#pb');
     return { chips: [...pb.querySelectorAll('[data-isize]')].map((x) => x.textContent), note: /apytikslė/.test(pb.textContent), src: (pb.querySelector('.cu-srcblk') || {}).textContent || '' };
   });
-  ok(panel.chips.length >= 2 && panel.chips.some((t) => /≈/.test(t)) && panel.note && /Kainų lentelė BAL-25/.test(panel.src) && DATE.test(panel.src), `daikto „Kėdė“ skydelis: parametriniai dydžiai „${panel.chips.slice(0, 2).join('“, „')}“…, šaltinis „${panel.src.trim()}“`);
+  ok(panel.chips.length >= 2 && panel.chips.some((t) => /≈/.test(t)) && panel.note && /apytikslė/.test(panel.src) && !/BAL-25|rev \d|lentel/i.test(panel.src), `daikto „Kėdė“ skydelis: parametriniai dydžiai „${panel.chips.slice(0, 2).join('“, „')}“…, šaltinis „${panel.src.trim()}“`);
 
   ok(!errs.length, 'konsolėje klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   console.log(fails.length ? `T37 KATALOGAS: ${fails.length} KLAIDOS` : `T37 KATALOGAS: OK (${d.line}; ${d.S.sizes} parametrinių dydžių ne prekės)`);

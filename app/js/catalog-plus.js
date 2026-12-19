@@ -420,7 +420,7 @@
   /* ================= Populiarumas ================= */
   const POP = ['sofa3', 'sofaL', 'bed160', 'dining6', 'kit-base', 'wardrobe', 'coffee', 'tv', 'armchair', 'kit-island', 'fridge', 'nightstand', 'desk', 'sink', 'toilet', 'shower', 'bathtub', 'washer', 'rug', 'plant', 'chair', 'bed90', 'shelf', 'hall-wardrobe', 'ceiling-light', 'pendant', 'car', 'tree', 'hedge', 'out-table', 'lounger', 'grill', 'hot-tub', 'radiator'];
   POP.forEach((k, i) => { if (F[k]) F[k].pop = POP.length - i; });
-  N.ITEM_GROUPS = ['Svetainė', 'Valgomasis', 'Virtuvė', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys', 'Vonia', 'Pirtis', 'Sportas', 'Techninė', 'Garažas', 'Laiptai', 'Elektra', 'Dekoras', 'Aplinka'];
+  N.ITEM_GROUPS = ['Svetainė', 'Valgomasis', 'Virtuvė', 'Miegamasis', 'Prieškambaris', 'Kabinetas', 'Vaikų kambarys', 'Vonia', 'Pirtis', 'Sportas', 'Techninė', 'Garažas', 'Laiptai', 'Šviestuvai', 'Elektra', 'Dekoras', 'Aplinka'];
 
   /* ================= Paieška ================= */
   const strip = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');

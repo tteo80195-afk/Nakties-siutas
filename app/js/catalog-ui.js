@@ -37,7 +37,7 @@
   const srcHTML = (S) => {
     if (!S) return '';
     const L = S.links && S.links[0];
-    const txt = S.date && S.label ? `${esc(S.label)} · <span class="nw">${esc(S.date)}</span>` : esc(S.text);
+    const txt = S.kind === 'sheet' ? 'orientacinė kaina' : S.date && S.label ? `${esc(S.label)} · <span class="nw">${esc(S.date)}</span>` : esc(S.text);
     return `<span class="cu-src ${S.real ? 'real' : S.kind === 'sheet' ? 'sheet' : 'none'}">${txt}${L ? ` <a href="${esc(L.url)}" target="_blank" rel="noopener noreferrer" data-ext="1" title="${esc('Ieškoti: ' + L.label)}">${esc(L.label === S.label ? 'nuoroda' : L.label)} ↗</a>` : ''}</span>`;
   };
   const KIND_TAG = { product: ['ok', 'tikra prekė'], variant: ['ok', 'tikra prekė'], generic: ['gen', 'parametrinis'], option: ['gen', 'parametrinis'], size: ['approx', 'parametrinis dydis'] };
@@ -159,7 +159,7 @@
         h += `<div class="cat">${ents.slice(0, MAXE).map((e) => {
           const it = N.ITEMS[e.cat], vb = Math.max(e.w, e.d) * 0.6 + 10;
           const [tc, tt] = KIND_TAG[e.kind] || ['gen', ''];
-          return `<button class="ci ci-${e.kind}" data-cat="${e.cat}" data-kind="${e.kind}"${e.size ? ` data-isz="${esc(e.size)}"` : ''}${e.color ? ` data-icol="${esc(e.color)}"` : ''} title="${esc(e.name)} · ${e.w}×${e.d} cm · ${esc(e.source.full || e.source.text)}${e.approx ? ' · apytikslė kaina' : ''}"><i class="kat-b ${tc}">${tt}</i>${e.color ? `<i class="cu-tag" style="background:${esc(e.color)};color:transparent;width:12px;height:12px;padding:0;border:1px solid #0003">·</i>` : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, e.w, e.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${e.cat}"${e.color ? ` data-tcol="${esc(e.color)}"` : ''} alt="">` : ''}</span>${esc(e.name)}<em>${e.price ? (e.approx ? '≈ ' : '') + N.fmtT(e.price) : ''}</em>${e.approx ? '<i class="cu-approx">apytikslė kaina</i>' : ''}${N.UI ? (!e.price ? N.UI.badge('noprice') : e.source && e.source.real ? N.UI.badge('shop') : e.approx ? N.UI.badge('assume', 'apytikslė kaina') : '') : ''}${srcHTML(e.source)}</button>`;
+          return `<button class="ci ci-${e.kind}" data-cat="${e.cat}" data-kind="${e.kind}"${e.size ? ` data-isz="${esc(e.size)}"` : ''}${e.color ? ` data-icol="${esc(e.color)}"` : ''} title="${esc(e.name)} · ${e.w}×${e.d} cm · ${e.source.kind === 'sheet' ? 'orientacinė kaina' : esc(e.source.full || e.source.text)}${e.approx ? ' · apytikslė kaina' : ''}"><i class="kat-b ${tc}">${tt}</i>${e.color ? `<i class="cu-tag" style="background:${esc(e.color)};color:transparent;width:12px;height:12px;padding:0;border:1px solid #0003">·</i>` : ''}<span class="cu-pic"><svg viewBox="${-vb} ${-vb} ${vb * 2} ${vb * 2}">${N.itemSymbol(it.sym, e.w, e.d)}</svg>${N.itemThumb && !it.stairs ? `<img data-thumb="${e.cat}"${e.color ? ` data-tcol="${esc(e.color)}"` : ''} alt="">` : ''}</span>${esc(e.name)}<em>${e.price ? (e.approx ? '≈ ' : '') + N.fmtT(e.price) : ''}</em>${e.approx ? '<i class="cu-approx">apytikslė kaina</i>' : ''}${N.UI ? (!e.price ? N.UI.badge('noprice') : e.source && e.source.real ? N.UI.badge('shop') : e.approx ? N.UI.badge('assume', 'apytikslė kaina') : '') : ''}${srcHTML(e.source)}</button>`;
         }).join('')}</div></div>`;
         return h + `<div class="note">Kataloge: ${esc(N.catalogCountLine())}. Parametriniai dydžiai (${N.catalogStats().sizes}) – to paties modelio kiti matmenys su apytiksle kaina, prekėmis neskaičiuojami.</div>`;
       }
@@ -178,7 +178,7 @@
     /** Daikto skydelio priedai: dydžių šeima ir stalviršis. */
     itemExtra(app, o, c) {
       let h = c.kat && N.KAT ? N.KAT.itemBlock(o, c) : '';
-      if (!c.kat && N.priceSource && c.price) { const S = N.priceSource(c); h += `<div class="cu-srcblk"><p class="mu">Kainos šaltinis: ${srcHTML(S)}${S.kind === 'sheet' ? `${S.rev ? ` (lentelės rev ${S.rev})` : ''} – bendrinė pozicija: parametrinis baldas, ne konkreti prekė` : ''}</p></div>`; }
+      if (!c.kat && c.price && !c.noPrice) h += `<div class="cu-srcblk"><p class="mu">Kaina apytikslė (pagal vidutines rinkos kainas) – tikslinama pasirinkus konkrečią prekę.</p></div>`;
       if (c.sizes) {
         const cur = N.itemSize(o);
         const anyApprox = c.sizes.some((s) => s.approx);

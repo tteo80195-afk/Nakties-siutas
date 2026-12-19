@@ -42,8 +42,8 @@
   }
   /** Nuorodos į parduotuves (catalog-variants.js N.shopLinks) – tik jei šaltinyje nurodyta žinoma LT parduotuvė. */
   const shopHTML = (inf, r) => {
-    const L = N.shopLinks && r ? N.shopLinks(r.src, r.name, r.note) : [];
-    return L.length ? `<p class="mu kat-shops">Parduotuvėse: ${L.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)} ↗</a>`).join(' · ')}</p>` : '';
+    const L = r && r.url ? [{ label: 'Parduotuvėje', url: r.url }] : N.shopLinks && r ? N.shopLinks(r.src, r.name, r.note) : [];
+    return L.length ? `<p class="mu kat-shops">${L.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)} ↗</a>`).join(' · ')}</p>` : '';
   };
   const labour = (id) => { const p = P[id]; return p ? { d: p.d, h: p.h } : { d: 0, h: 0 }; };
 
@@ -328,12 +328,12 @@
       const inf = info(def.id);
       return ` · ${def.id} · ${stTxt(inf.status)} · ${srcLine(inf)}${inf.range ? ' · intervalas ' + inf.range + ' €' : ''}`;
     },
-    /** Daikto skydelio blokas: KAT ID, kaina, šaltinis, data, būsena. */
+    /** Daikto skydelio blokas (paprastam vartotojui): kaina ir, jei yra, parduotuvė su data ir nuoroda. Jokių vidinių kodų. */
     itemBlock(o, c) {
       if (!c || !c.kat) return '';
-      const v = variant(c, o) || c.kat.vars[0], inf = info(v.id);
-      return `<div class="kat-info"><h2>Kainų katalogas</h2><p>${badge(inf)} <b>${esc(v.id)}</b> · ${N.fmtT(inf.price)}${c.perM ? '/m' : ''} su PVM</p>
-        <p class="mu">Šaltinis: ${esc(srcLine(inf))}${inf.range ? ` · intervalas ${esc(inf.range)} €` : ''}</p>${inf.note ? `<p class="mu">${esc(inf.note)}</p>` : ''}${shopHTML(inf, byId[v.id])}</div>`;
+      const v = variant(c, o) || c.kat.vars[0], inf = info(v.id), r = byId[v.id];
+      const real = !!(inf && inf.src && inf.date);
+      return `<div class="kat-info"><p><b>${N.fmtT(inf.price)}${c.perM ? '/m' : ''}</b> su PVM${inf.todo ? ' · <i class="kat-b todo">prielaida – tikslinama</i>' : ''}</p>${real ? `<p class="mu">${esc(inf.src)} · ${esc(inf.date)}</p>` : ''}${shopHTML(inf, r)}</div>`;
     },
     /** Grindjuosčių pasirinkimas apdailos skydelyje. */
     skirtBlock(r) {
@@ -342,4 +342,12 @@
       return `<div><h2>Grindjuostės</h2><div class="cols"><button class="col cu-none${!cur ? ' on' : ''}" title="Įprastos (pagal grindis)" data-setskirt="-">✕</button>${SKIRT.map((x) => `<button class="col${cur === x.id ? ' on' : ''}" style="background:${x.hex}" title="${esc(P[x.id].name)} · ${N.fmtT(x.price)}/m" data-setskirt="${x.id}"></button>`).join('')}</div></div>`;
     },
   };
+
+  /* Interjero katalogas (N.IK, interjeras-*.js): tipai, CSV importas, parametrinės šeimos ir duomenų failai (ik-data-*.js) kraunami iškart po šio failo,
+     prieš catalog-variants.js (document.write – sinchroniškai, išlaikant eilę; tas pats kelias, kaip šis failas). Failų sąrašas – vienintelė vieta, kur jis keičiamas. */
+  if (typeof document !== 'undefined' && document.currentScript && document.readyState === 'loading' && !window.__IK_LOADED) {
+    window.__IK_LOADED = 1;
+    const base = document.currentScript.src.replace(/[^/]*$/, '');
+    ['interjeras-tipai.js', 'interjeras-katalogas.js'].forEach((f) => document.write('<script src="' + base + f + '"><\/script>'));
+  }
 })();
