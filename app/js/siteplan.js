@@ -410,9 +410,93 @@
     let h = `<div><h2>Sklypo riba</h2><div class="kpi"><div class="hi"><b>${f1(a / 100)} a</b><span>${Math.round(a).toLocaleString('lt-LT')} m²</span></div><div><b>${f1(per / 100)} m</b><span>perimetras</span></div><div><b>${poly.length}</b><span>kampai</span></div></div>`;
     h += distNote(p);
     h += `<p class="mu">Tempkite kampus. „+“ kraštinės viduryje – naujas kampas. Alt + spustelėti kampą arba Delete – pašalinti kampą.</p></div>`;
-    h += `<div class="row">${N.siteIsPoly(p) ? '<button class="btn" data-srect="1">Grąžinti stačiakampį</button>' : ''}<button class="btn builder-only" data-survey="1">Importuoti geodeziją (DXF)</button><button class="btn builder-only" data-lks="1">Ribų taškai LKS-94</button></div>`;
+    h += `<div class="row">${N.siteIsPoly(p) ? '<button class="btn" data-srect="1">Grąžinti stačiakampį</button>' : ''}<button class="btn" data-sedit="1">Įvesti ribas ilgiais ir kampais</button><button class="btn builder-only" data-survey="1">Importuoti geodeziją (DXF)</button><button class="btn builder-only" data-lks="1">Ribų taškai LKS-94</button></div>`;
     return h;
   }
+
+  /* ---------- Sklypo ribų įvedimas be kadastro: kraštinės ilgiais ir kampais arba taškais (m) ----------
+     N.SiteEdit.fromEdges(tekstas) – eilutė „ilgis_m  vidinis_kampas_°“ (kampas – kraštinės pabaigoje; paskutinėje neprivalomas); pirma kraštinė – į dešinę,
+       vidus – dešinėje judėjimo krypties; neužsidarymas ≤ max(0,5 m; 2 % perimetro) išskirstomas proporcingai ilgiams (Bowditch), daugiau – klaida.
+     N.SiteEdit.fromPoints(tekstas) – eilutė „x y“ (m, y žemyn kaip plane).
+     N.SiteEdit.apply(app, pts) – ribos taškai (plano cm, centruojami ties dabartiniu sklypu), vienas atšaukimo žingsnis.
+     Rezultatas: { ok, pts (cm), area (m²), per (m), gap (m), n, msg }. */
+  const nums = (l) => String(l).replace(/,/g, '.').match(/-?\d+(?:\.\d+)?/g) || [];
+  function finish(pts, gap, extra) {
+    const per = pts.reduce((t, v, i) => t + G.dist(v, pts[(i + 1) % pts.length]), 0) / 100;
+    let a = 0; pts.forEach((v, i) => { const w = pts[(i + 1) % pts.length]; a += v[0] * w[1] - w[0] * v[1]; });
+    a = Math.abs(a) / 2 / 1e4;
+    // savaiminis susikirtimas: ne-gretimų kraštinių sankirta
+    const X = (a1, a2, b1, b2) => { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return o(a1, a2, b1) * o(a1, a2, b2) < 0 && o(b1, b2, a1) * o(b1, b2, a2) < 0; };
+    const n = pts.length; let cross = false;
+    for (let i = 0; i < n && !cross; i++) for (let j = i + 2; j < n && !cross; j++) { if (i === 0 && j === n - 1) continue; if (X(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n])) cross = true; }
+    if (cross) return { ok: false, msg: 'Kraštinės kertasi – patikrinkite kampus (vidinis kampas – sklypo viduje, ne išorėje).', gap };
+    return Object.assign({ ok: true, pts, area: Math.round(a * 10) / 10, per: Math.round(per * 100) / 100, gap, n }, extra || {});
+  }
+  function fromEdges(txt) {
+    const rows = String(txt || '').split(/\n/).map(nums).filter((r) => r.length >= 1);
+    if (rows.length < 3) return { ok: false, msg: 'Reikia bent 3 kraštinių (eilutė: ilgis m, kampas °).' };
+    const L = rows.map((r) => +r[0]), A = rows.map((r) => (r[1] != null ? +r[1] : null));
+    if (L.some((v) => !(v > 0.2 && v < 2000))) return { ok: false, msg: 'Kraštinės ilgis turi būti 0,2–2000 m.' };
+    if (A.slice(0, -1).some((v) => v == null || !(v > 5 && v < 355))) return { ok: false, msg: 'Kiekvienos kraštinės (išskyrus paskutinę) pabaigoje reikia vidinio kampo 5–355°.' };
+    let x = 0, y = 0, ang = 0;
+    const raw = [[0, 0]];
+    for (let i = 0; i < L.length; i++) {
+      x += Math.cos((ang * Math.PI) / 180) * L[i] * 100; y += Math.sin((ang * Math.PI) / 180) * L[i] * 100;
+      raw.push([x, y]);
+      if (i < L.length - 1) ang += 180 - A[i];
+    }
+    const gapV = [raw[raw.length - 1][0], raw[raw.length - 1][1]], gap = Math.hypot(gapV[0], gapV[1]) / 100, per = L.reduce((t, v) => t + v, 0);
+    if (gap > Math.max(0.5, 0.02 * per)) return { ok: false, msg: `Kontūras neužsidaro: tarpas ${f1(gap)} m (leidžiama ${f1(Math.max(0.5, 0.02 * per))} m). Patikrinkite ilgius ir kampus.`, gap };
+    // Bowditch: tarpas išskirstomas proporcingai nueitam keliui
+    let run = 0; const adj = raw.slice(0, -1).map((v, i) => { if (i) run += L[i - 1]; const k = run / per; return [v[0] - gapV[0] * k, v[1] - gapV[1] * k]; });
+    return finish(adj, gap);
+  }
+  function fromPoints(txt) {
+    const rows = String(txt || '').split(/\n/).map(nums).filter((r) => r.length >= 2).map((r) => [+r[r.length - 2] * 100, +r[r.length - 1] * 100]);
+    if (rows.length < 3) return { ok: false, msg: 'Reikia bent 3 taškų (eilutė: x y metrais).' };
+    return finish(rows, 0);
+  }
+  /** Centruoja ties dabartiniu sklypu (namas lieka toje pačioje vietoje sklypo vidurio atžvilgiu) ir įrašo p.site.poly. */
+  function applyPoly(app, res) {
+    if (!res || !res.ok) return false;
+    if (app.locked) { app.lockedToast && app.lockedToast(); return false; }
+    const p = app.p, s = site(p), c = N.sitePolygon(p), cb = G.bbox(c), nb = G.bbox(res.pts);
+    const dx = (cb.x0 + cb.x1) / 2 - (nb.x0 + nb.x1) / 2, dy = (cb.y0 + cb.y1) / 2 - (nb.y0 + nb.y1) / 2;
+    s.poly = res.pts.map((v) => [Math.round(v[0] + dx), Math.round(v[1] + dy)]);
+    N.siteSync(p); p._rev = (p._rev || 0) + 1; app.commit();
+    return true;
+  }
+  N.SiteEdit = { fromEdges, fromPoints, apply: applyPoly };
+  function openEdit(app) {
+    const exE = '30   90\n20   90\n30   90\n20', exP = '0 0\n30 0\n30 20\n0 20';
+    app.dialog(`<h3>Sklypo ribos be kadastro</h3><p class="mu">Įveskite sklypo kontūrą iš matavimų. Pirmoji kraštinė brėžiama į dešinę, kontūras eina pagal laikrodžio rodyklę.</p>
+      <div class="chips"><button type="button" class="chip on" data-sem="e">Kraštinės ir kampai</button><button type="button" class="chip" data-sem="p">Taškai (x, y m)</button></div>
+      <textarea id="se-t" rows="8" style="width:100%;font-family:monospace" placeholder="${exE}"></textarea>
+      <p class="mu" id="se-h">Eilutė – viena kraštinė: <b>ilgis m</b>, tarpas, <b>vidinis kampas °</b> kraštinės pabaigoje (paskutinei kampo nereikia).</p>
+      <div class="note" id="se-r">Įveskite bent 3 kraštines.</div>
+      <div class="row"><button class="btn" value="cancel">Atšaukti</button><button class="btn pri" value="ok" id="se-ok" disabled>Taikyti sklypui</button></div>`, (v, f) => {
+      if (v !== 'ok') return;
+      const R = f.dataset.mode === 'p' ? fromPoints(f.querySelector('#se-t').value) : fromEdges(f.querySelector('#se-t').value);
+      if (applyPoly(app, R)) app.toast(`Sklypo riba pakeista: ${f1(R.area / 100)} a (${R.area} m²), ${R.n} kampai. Atšaukti – Ctrl+Z.`);
+    });
+    const f = document.getElementById('dlgf'), t = f.querySelector('#se-t'), r = f.querySelector('#se-r'), ok = f.querySelector('#se-ok'), hint = f.querySelector('#se-h');
+    f.dataset.mode = 'e';
+    const upd = () => {
+      const R = f.dataset.mode === 'p' ? fromPoints(t.value) : fromEdges(t.value);
+      ok.disabled = !R.ok;
+      r.className = R.ok ? 'note' : 'warn';
+      r.textContent = R.ok ? `Plotas ${R.area} m² (${f1(R.area / 100)} a), perimetras ${R.per} m, ${R.n} kampai${R.gap > 0.005 ? `; neužsidarymas ${f1(R.gap)} m išskirstytas` : ''}.` : (t.value.trim() ? R.msg : (f.dataset.mode === 'p' ? 'Įveskite bent 3 taškus.' : 'Įveskite bent 3 kraštines.'));
+    };
+    t.addEventListener('input', upd);
+    f.querySelectorAll('[data-sem]').forEach((b) => b.addEventListener('click', () => {
+      f.dataset.mode = b.dataset.sem;
+      f.querySelectorAll('[data-sem]').forEach((x) => x.classList.toggle('on', x === b));
+      t.placeholder = b.dataset.sem === 'p' ? exP : exE;
+      hint.innerHTML = b.dataset.sem === 'p' ? 'Eilutė – vienas kampas: <b>x y</b> metrais (y – žemyn, kaip plane), eilės tvarka aplink sklypą.' : 'Eilutė – viena kraštinė: <b>ilgis m</b>, tarpas, <b>vidinis kampas °</b> kraštinės pabaigoje (paskutinei kampo nereikia).';
+      upd();
+    }));
+  }
+  N.SiteEdit.open = openEdit;
   function panelRoadTool(app) {
     const ws = app.roadKind === 'driveway' ? [250, 300, 350, 400] : [90, 120, 150, 200];
     let h = `<div><h2>Įrankis</h2><h3>Įvažiavimas ar takas</h3><p class="mu">Spustelėkite kelio taškus nuo gatvės iki namo. Kelias seka reljefą; nuolydis rodomas kiekvienoje atkarpoje, virš ${MAX_SLOPE} % – raudonai.</p></div>`;
@@ -456,7 +540,7 @@
       h = h.replace(/<div class="g2"><label class="f">Plotis, m<input id="f-sw"[\s\S]*?<\/p>/, `<p class="mu">Laisvos formos sklypas: ${f1(N.siteArea(p) / 100)} a (${Math.round(N.siteArea(p)).toLocaleString('lt-LT')} m²), ${N.sitePolygon(p).length} kampai.</p>`);
     }
     // sklypo ribos veiksmai – po tvoros mygtukais
-    const extra = `<div class="row"><button class="btn" data-ssel="1">Keisti sklypo ribas</button><button class="btn builder-only" data-survey="1">Importuoti geodeziją (DXF)</button><button class="btn builder-only" data-lks="1">Ribų taškai LKS-94</button></div>${distNote(p)}`;
+    const extra = `<div class="row"><button class="btn" data-ssel="1">Keisti sklypo ribas</button><button class="btn" data-sedit="1">Įvesti ribas ilgiais ir kampais</button><button class="btn builder-only" data-survey="1">Importuoti geodeziją (DXF)</button><button class="btn builder-only" data-lks="1">Ribų taškai LKS-94</button></div>${distNote(p)}`;
     const k = h.indexOf('<div class="row"><button class="btn" data-act="tool-zone">');
     h = k >= 0 ? h.slice(0, k) + extra + h.slice(k) : h + extra;
     return h + panelSun(this);
@@ -470,6 +554,7 @@
       if (f) N.Norms.applyFix(this, d.sfit ? f : Object.assign({}, f, { fx: f.fx2 }));
       return;
     }
+    if (d.sedit) return openEdit(this);
     if (!(d.ssel || d.srect || d.survey || d.rdk || d.rdw || d.rdend || d.sunday || d.sunh)) return orig.call(this, e);
     const p = this.p;
     if (d.sunday || d.sunh) {
