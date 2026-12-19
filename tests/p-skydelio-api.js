@@ -109,7 +109,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(r.a, 'Klaida dalies onClick skydelio nesugadina', JSON.stringify(r));
 
   // ---------- quote, for, unregister ----------
-  r = await pg.evaluate(() => ({ q: N.ItemPanel.quote('test-a', { x: 1 }), none: N.ItemPanel.quote('test-bad', {}), fr: N.ItemPanel.for().join(',') }));
+  r = await pg.evaluate(() => ({ q: N.ItemPanel.quote('test-a', { x: 1 }), none: N.ItemPanel.quote('test-bad', {}), fr: N.ItemPanel.for().filter((id) => /^test-/.test(id)).join(',') /* kitų sričių dalys – ne šio testo */ }));
   chk(r.q && r.q.delta === 120 && r.none === null && r.fr === 'test-bad,test-a,test-boom', 'quote() grąžina { delta }, for() – dalys šiam pažymėjimui', JSON.stringify(r));
   await pg.evaluate(() => { N.ItemPanel.unregister('test-bad'); N.ItemPanel.unregister('test-boom'); }); await wait(300);
   r = await pg.evaluate(() => ({ bad: !!document.querySelector('#pb [data-ip="test-bad"]'), a: !!document.querySelector('#pb [data-ip="test-a"]') }));
