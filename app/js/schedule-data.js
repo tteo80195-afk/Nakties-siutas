@@ -2310,6 +2310,62 @@
     "unit": "m³",
     "label": "Rūsio iškasa (ekskavatorius + savivarčiai)",
     "source": "TODO-patikrinti: prielaida – 100–200 m³ per dieną"
+   },
+   {
+    "id": "N-ZEM02",
+    "codes": [
+     "APL-ZEM-02"
+    ],
+    "stages": [
+     "prep"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 150,
+    "unit": "m³",
+    "label": "Grunto kasimas ir sukrovimas (ekskavatorius)",
+    "source": "TODO-patikrinti: prielaida – ~15–20 m³/val. be išvežimo (paslaugos.lt ekskavatoriai 25–45 €/val.)"
+   },
+   {
+    "id": "N-ZEM03",
+    "codes": [
+     "APL-ZEM-03"
+    ],
+    "stages": [
+     "prep"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 300,
+    "unit": "m³",
+    "label": "Grunto išvežimas savivarčiais (vyksta lygiagrečiai su kasimu)",
+    "source": "TODO-patikrinti: prielaida – 2–3 savivarčiai, ~30 reisų per dieną po 10 m³; dalis laiko sutampa su kasimu"
+   },
+   {
+    "id": "N-LYG01",
+    "codes": [
+     "APL-LYG-01"
+    ],
+    "stages": [
+     "prep"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 1500,
+    "unit": "m²",
+    "label": "Aikštelės lyginimas (greideris / buldozeris)",
+    "source": "TODO-patikrinti: prielaida – 1 000–2 000 m² per dieną"
+   },
+   {
+    "id": "N-COK01",
+    "codes": [
+     "APL-COK-01"
+    ],
+    "stages": [
+     "found"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 8,
+    "unit": "m²",
+    "label": "Cokolio / atraminė monolitinė juosta (klojiniai, armatūra, betonas)",
+    "source": "TODO-patikrinti: prielaida – kaip atraminė sienutė PAM-08 (6–10 m² per dieną)"
    }
   ]
  },

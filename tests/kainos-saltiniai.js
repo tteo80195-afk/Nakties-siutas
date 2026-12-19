@@ -28,5 +28,11 @@ const noSrc = R.rows.filter((r) => !(r.source && r.source.length > 20));
 chk(!noSrc.length, 'kiekviena pataisa turi šaltinį (' + noSrc.map((r) => r.id).join(',') + ')');
 chk(R.rows.every((r) => P[r.id] && P[r.id].date === R.date && P[r.id].source === r.source), 'N.PRICES saugo šaltinį ir datą');
 chk(R.rows.filter((r) => r.est).every((r) => P[r.id].src === 'est' && !P[r.id].checked), 'prielaidos – src „est“, nepatikrinta');
+// 4) APLINKA / IŠORĖ prašymai: atskiri žemės darbų kodai, trinkelių ir priedų kainos
+const tot = (id) => (P[id] ? P[id].m + P[id].d : 0);
+chk(['APL-ZEM-02', 'APL-ZEM-03', 'APL-LYG-01', 'APL-COK-01', 'DNG-02B', 'TVR-01B', 'TVR-01C', 'TVR-PAM', 'TVR-MED'].every((c) => P[c] && tot(c) > 0 && P[c].src === 'est' && P[c].source), 'nauji kodai (žemės darbai, tvoros) su kaina, šaltiniu ir žyma „prielaida“');
+chk(Math.abs(tot('APL-ZEM-02') + tot('APL-ZEM-03') - tot('APL-ZEM-01')) < 0.5, 'kasimas + išvežimas = APL-ZEM-01 (' + (tot('APL-ZEM-02') + tot('APL-ZEM-03')) + ' €/m³)');
+chk(P['DNG-01'].m === 16 && tot('DNG-01') + tot('DNG-02') === 56, 'trinkelės: medžiaga 16, įrengta su pagrindu 56 €/m²');
+chk(tot('TVR-01') < tot('TVR-01B') && tot('TVR-01B') < tot('TVR-01C'), 'tvoros: 3D < 2D < 2DS');
 console.log(bad ? `KAINŲ ŠALTINIAI: KLAIDA ${bad}` : `KAINŲ ŠALTINIAI: OK ${ok}/${ok + bad}`);
 process.exit(bad ? 1 : 0);
