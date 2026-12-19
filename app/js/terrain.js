@@ -612,4 +612,40 @@
   };
 
   N.Terrain = { BASE, MARGIN, info, padRect: (p) => { const I = info(p); return I.rect ? I.pad || (I.pad = padRect(I)) : null; }, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, wallSummary, earthworks, foundation, stripSection, zoneAt: (p, x, y) => zoneAt(info(p), x, y), presetPoints, contours, fmtZ, siteOf, RET, isFlat: (p) => info(p).flat && info(p).zb == null && !info(p).zones.length };
+  /* ---------- Lauko zonos ir namo kontūras (Kritikas 1, KRITINĖ) ----------
+     Lauko zona (trinkelės, terasa, veja ...) negali dengti namo kambarių: persidengimas = zonos ploto dalis, kuri patenka į bet kurio aukšto
+     (rūsio ir antžeminių) kambario poligoną. Tikrinama mėginių tinkleliu (≥ 10 cm); iki 0,3 m² (prisišliejimas prie sienos ašies) – leidžiama. */
+  const OVERLAP_OK = 0.3; // m²
+  /** Zonos taškų persidengimo su namo kambariais plotas, m². */
+  function zoneOverlap(p, pts) {
+    if (!polyOk(pts)) return 0;
+    const house = [];
+    (p.rooms || []).forEach((r) => { if (!N.isOutdoor(r) && polyOk(r.pts)) house.push({ pts: r.pts, bb: G.bbox(r.pts) }); });
+    if (!house.length) return 0;
+    const zb = G.bbox(pts);
+    const hit = house.filter((h) => h.bb.x0 < zb.x1 && h.bb.x1 > zb.x0 && h.bb.y0 < zb.y1 && h.bb.y1 > zb.y0);
+    if (!hit.length) return 0;
+    const x0 = Math.max(zb.x0, Math.min(...hit.map((h) => h.bb.x0))), x1 = Math.min(zb.x1, Math.max(...hit.map((h) => h.bb.x1)));
+    const y0 = Math.max(zb.y0, Math.min(...hit.map((h) => h.bb.y0))), y1 = Math.min(zb.y1, Math.max(...hit.map((h) => h.bb.y1)));
+    const step = Math.max(10, Math.sqrt(((x1 - x0) * (y1 - y0)) / 9000));
+    let n = 0;
+    for (let y = y0 + step / 2; y < y1; y += step) for (let x = x0 + step / 2; x < x1; x += step) {
+      const q = [x, y];
+      if (hit.some((h) => x > h.bb.x0 && x < h.bb.x1 && y > h.bb.y0 && y < h.bb.y1 && G.inPoly(q, h.pts)) && G.inPoly(q, pts)) n++;
+    }
+    return (n * step * step) / 1e4;
+  }
+  /** Lauko zonos, kurios dengia namo kambarius: [{ id, name, area (m²) }]. */
+  function zoneConflicts(p) {
+    const out = [];
+    (p.rooms || []).forEach((r) => {
+      if (!N.isOutdoor(r) || !polyOk(r.pts)) return;
+      const a = zoneOverlap(p, r.pts);
+      if (a > OVERLAP_OK) out.push({ id: r.id, name: r.name || (N.ROOM_TYPES[r.type] || {}).name || r.type, area: Math.round(a * 10) / 10 });
+    });
+    return out;
+  }
+  N.Terrain.zoneOverlap = zoneOverlap;
+  N.Terrain.zoneConflicts = zoneConflicts;
+  N.Terrain.ZONE_OVERLAP_OK = OVERLAP_OK;
 })();

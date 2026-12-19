@@ -8,7 +8,45 @@ Vertimai (EN): `app/js/i18n-en-aplinka.js`.
 
 ## Būsena
 
-- (atnaujinti kiekvieną commit'ą: kas padaryta, kas daroma, kas stabdo)
+Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu būdu ir užrašau čia):
+1. [x] Lauko zonų ir namo persidengimo draudimas + testas – 2026-12-19.
+2. [ ] „Kalva“ 2D/3D neatitikimas + testas.
+3. [ ] Reljefo šablonai SVG paveikslėliais + aukščių skirtumo slankiklis + kryptis.
+4. [ ] Tinklelis kas 1–20 m su taškų aukščiais (`p.site.points`).
+5. [ ] Sklypas prieš namą ir po jo; oro tarpas po namu 3D.
+6. [ ] Paruošimo pasiūlymai be AI (lyginimas + sienutės, cokolinis aukštas, aukšti pamatai) su kaina ir kiekiais.
+7. [ ] `parts3d/i-site.js` – tikroviškas reljefas 3D.
+8. [ ] Sodas: augalų katalogo plėtra, takai, tvoros, vandens telkiniai, apšvietimas.
+
+### 1. Lauko zonos negali dengti namo (Kritikas 1, KRITINĖ) – padaryta
+- `terrain.js`: `N.Terrain.zoneOverlap(p, pts)` ir `zoneConflicts(p)` – zonos dalis, patenkanti į bet kurio aukšto (taip pat rūsio) kambario poligoną, m² (mėginių tinklelis ≥ 10 cm). Iki 0,3 m² (prisišliejimas prie sienos ašies) leidžiama.
+- `siteui.js`: apgaubtas `A.commit`. Nauja ar pakeista lauko zona, kuri dengia namą, **atšaukiama** (tas pats žingsnis kaip „Atšaukti“, „Pakartoti“ steko neužteršia) ir rodomas pranešimas. Veikia visiems keliams (braižymas pele, `addRoom`, viršūnės / briaunos / visos zonos tempimas, skaičių įvedimas), nes tikrinama commit'e; P failų (`app.js`, `plan2d.js`) neliečiau.
+- Saugiausias sprendimas dėl atvejų, kurių užduotis nenurodė: **namo pastūmimas ant zonos neatmetamas** (tai būtų aklavietė – pirmiausia reikėtų trinti zoną), vietoj to zonos skydelyje rodomas įspėjimas „Ši zona dengia namo kambarius“. Sena (jau persidengianti) zona: sumažinti galima, padidinti – ne.
+- Visi šablonai patikrinti: nė viena jų lauko zona nedengia kambarių.
+- Testas: `tests/aplinka-zona-namas.js` (virš namo – atmesta, prie sienos – leista, pastūmimas – grąžinamas, pele, sena zona, šablonai).
+- Pakeistas `tests/saules-valandos.js`: kietai įrašytas kelias `/home/user/namas/app` → `path.join(__dirname, '..', 'app')` (testas kritęs ne dėl kodo).
+
+## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
+
+Šaltiniai (skaityta 2026-12-19): [Atviri duomenys](https://www.geoportal.lt/geoportal/atviri-duomenys), [2025 m. Lidar_DR_LT](https://www.geoportal.lt/geoportal/subscribe/-/asset_publisher/I0YH9ZsWns4x/content/2025-m-lidar_dr_lt). Puslapių tekstą skaitė pagalbinis agentas; pati patikrinau, kad ZIP nuoroda atsako 200 ir viduje yra Esri `.gdb`.
+
+**Sprendimas: NEnaudoju, kol savininkas nepatvirtins CC BY 4.0 (koordinatorius, 2026-12-19).** `CLAUDE.md` leidžia tik CC0 / MIT / Zlib.
+
+| | Kadastro ribos (žemės sklypai) | Aukščiai (LiDAR) |
+|---|---|---|
+| Šaltinis | VĮ Registrų centras, NTK žemės sklypų atviri duomenys (`RC_atviri_sklypai.zip`, kas mėnesį) | NŽT Lidar_DR_LT taškų debesys (LAZ), 2025 ir 2026 m. rinkiniai |
+| Licencija | **CC BY 4.0**: nurodyti autorių, nuoroda į licenciją, nurodyti pakeitimus | **Puslapyje nenurodyta** (tik nuoroda į „Valstybinių erdvinių duomenų rinkinių ir žemėlapių naudojimo tvarkos aprašą“) – laikau neleistinu, kol NŽT raštu nepatvirtins |
+| Prieiga | Atsisiuntimas be registracijos, nemokamai; ~0,8 GB ZIP su Esri `.gdb` (vienas ~575 MB lentelės failas). Viešos WMS/WFS atvirų duomenų puslapyje nerasta (nepatikrinta, ar NŽT turi) | Sklypo lapai per geoportalą arba visas rinkinys (2,3 TB) FTP / diskas pagal pasirašytą prašymą; aprėpia tik dalį Lietuvos |
+| Techniškai | Naršyklėje neįmanoma (dydis, formatas). Reikia vienkartinio paruošimo: iš GDB išrinkti sklypą ir paduoti kaip mažą tekstą. Ką įraše yra (geometrija, atributai, asmens duomenys) – **nepatikrinta** (nėra GDAL) | ≥ 15 taškų/m², paklaida iki 30 cm (horiz.) ir 10 cm (vert.); paruošto DEM atviruose duomenyse nėra (tik 1:100 000 EuroDEM, 2008 m. – per grubus). Naršyklėje apdoroti neįmanoma |
+| Ką duotų | Tikra sklypo riba pagal kadastro numerį vietoje ranka įvedamų ar atsektų ribų (`ntr.js` jau priima LKS-94 tekstą, tad integracija maža) | Tikras reljefas be matininko; dabar jį pakeičia geodezijos DXF (`survey.js`) ir tinklelis (4 užduotis) |
+| Kaina savininkui | Autoriaus nurodymas UI ir `docs/licencijos.md` | Be licencijos patvirtinimo – jokių duomenų repozitorijoje |
+
+Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.md`; (2) patikrinti GDB turinį (`ogrinfo`, GDAL); (3) įrankis `tools/` – sklypo išrinkimas pagal kadastro numerį į GeoJSON; (4) UI – šaltinio ir licencijos nuoroda. LiDAR – tik po raštiško NŽT licencijos patvirtinimo.
+
+## Žinomi trūkumai (užrašyta, ne mano failai)
+- Reljefo 3D (`buildTerrain`, atraminės sienutės) dabar yra `parts3d/c-roof.js` (X failas); `parts3d/i-site.js` mano, bet joje dabar tik laisvi sodo objektai (`buildSiteObjects`). 7 užduotyje perkelsiu reljefo 3D į `i-site.js` ir paprašysiu X / P pašalinti seną kodą.
+- `package-lock.json` neatitinka `package.json` (trūksta playwright 1.63.0) – `npm ci` krenta. Testai veikia su aplinkos playwright. P failas.
+- `tests/` dar 4 failai turi kietai įrašytą `/home/user/namas` (ne mano).
 
 ## Prašymai
 

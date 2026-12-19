@@ -385,6 +385,45 @@
     this.render();
   });
 
+  /* Lauko zona negali dengti namo kambarių (Kritikas 1): nauja ar pakeista zona, kuri patenka į namo kontūrą, atšaukiama (istorija – tas pats
+     žingsnis, kaip „Atšaukti“), rodomas pranešimas. Anksčiau buvusio persidengimo (senas projektas) tai neliečia, jei jis nepadidėja;
+     namo pastūmimas ant zonos neatmetamas – rodomas įspėjimas zonos skydelyje (zoneWarn). */
+  wrap(A, 'commit', function (orig, ...a) {
+    const prev = this.hist ? this.hist.last : null;
+    const r = orig.apply(this, a);
+    if (this._zoneGuard || !prev || this.hist.last === prev) return r;
+    const bad = T.zoneConflicts(this.p);
+    if (!bad.length) return r;
+    let before;
+    try { before = JSON.parse(prev); } catch (e) { return r; }
+    if (before.id !== this.p.id) return r;
+    const old = new Map((before.rooms || []).map((q) => [q.id, q.pts]));
+    const mine = bad.filter((z) => {
+      if (!old.has(z.id)) return true;
+      const q = this.p.rooms.find((x) => x.id === z.id);
+      if (JSON.stringify(q.pts) === JSON.stringify(old.get(z.id))) return false; // zona nekeista – kaltas namas
+      return z.area > T.zoneOverlap(before, old.get(z.id)) + 0.05; // jau dengė – blogiau neleidžiama
+    });
+    if (!mine.length) return r;
+    this._zoneGuard = true;
+    try { this.undo(); this.hist.r = []; } finally { this._zoneGuard = false; }
+    const z = mine[0];
+    this.toast(`Lauko zona „${z.name}“ negali dengti namo: ${N.fmtN(z.area, 1)} m² patektų ant kambarių. Pakeitimas atšauktas – zoną braižykite šalia namo.`);
+    return r;
+  });
+  /** Įspėjimas zonos skydelyje, jei zona dengia namo kontūrą (pvz. namas pastumtas ant jos). */
+  function zoneWarn(p, room) {
+    if (!room || !N.isOutdoor(room)) return '';
+    const a = T.zoneOverlap(p, room.pts);
+    return a > T.ZONE_OVERLAP_OK ? `<div class="warn">Ši zona dengia namo kambarius (${N.fmtN(a, 1)} m²). Lauko zona turi būti už namo kontūro – patraukite ją arba sumažinkite.</div>` : '';
+  }
+  T.zoneWarn = zoneWarn;
+  wrap(A, 'panelSel', function (orig) {
+    const h = orig.call(this), s = this.sel;
+    if (typeof h !== 'string' || !s || s.kind !== 'room') return h;
+    return zoneWarn(this.p, this.p.rooms.find((q) => q.id === s.id)) + h;
+  });
+
   /* Sluoksnis: horizontalės, gatvė, kaimynai, atraminės sienutės, taškai, stogo langai. */
   const contCache = new WeakMap();
   const contoursOf = (p) => { const c = contCache.get(p); if (c && c.rev === p._rev) return c.v; const v = T.contours(p); contCache.set(p, { rev: p._rev, v }); return v; };
