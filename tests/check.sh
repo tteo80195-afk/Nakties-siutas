@@ -133,6 +133,13 @@ echo "--- E1.3 pradžios ekranas: šablonas / tuščias lapas, versija Paprasta 
 echo "--- E1 vienas puslapis: 3D + 2D langelis, stalčiai, Lauke / Viduje, kainos juostelė, mygtukų pavadinimai (P, UI-SHELL)"; timeout 500 node $R/tests/p-ui-puslapis.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- E1.4 pasirinkimas: vienu paspaudimu niekas nejuda, dukart – skydelis ir judinimas, padėtis ir matmenys skaičiais; kritikas 1, 2, 7, 8, 18, 19 (P, UI-SELECT)"; timeout 500 node $R/tests/p-ui-pasirinkimas.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- kritiko pakartotinė peržiūra: Vidus akių lygyje, tuščia pradžia be 3D įrankių, skydelis be horizontalios slinkties, pasiūlymas vietoj klaidos, „tikrinti“, versija, 2D langelis, sienos pusės, tereriai (P)"; timeout 600 node $R/tests/p-kritikas2.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- daikto skydelio API: register/for/quote/unregister (P)"; timeout 600 node $R/tests/p-skydelio-api.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- E2 kamera: trys kameros tipai, išsaugoti vaizdai, figūra (P)"; timeout 600 node $R/tests/p-kamera.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- E3 kelių daiktų pažymėjimas ir judinimo rankenėlės (P)"; timeout 600 node $R/tests/p-kelios-pazymos.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- E3 aukštai +3/−2 (P)"; timeout 600 node $R/tests/p-aukstai.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- E3 bendros sienos tempimas (P)"; timeout 600 node $R/tests/p-bendra-siena.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- E3 slaptas kambarys (P)"; timeout 600 node $R/tests/p-slaptas-kambarys.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
+echo "--- E3 nuovažos ir požeminis garažas (P)"; timeout 600 node $R/tests/p-nuovaza.js 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 echo "--- auksiniai vaizdai (V2-E0)"; timeout 900 node "$R/tests/golden.js" --check 2>&1 | tail -1; rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || { echo "KRITO: rc $rc"; bad=1; }
 # V2: auksiniai vaizdai negali keistis be įrašo docs/golden-changes.md
 if [ -n "$(cd "$R" && git diff --name-only HEAD -- tests/golden 2>/dev/null)" ] && [ -z "$(cd "$R" && git diff --name-only HEAD -- docs/golden-changes.md 2>/dev/null)" ]; then echo "KRITO: tests/golden pakeisti be įrašo docs/golden-changes.md"; bad=1; fi
