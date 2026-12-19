@@ -195,7 +195,37 @@
    "estLines": [
     "PAM-08"
    ],
-   "estLinesOnly": true
+   "estLinesOnly": true,
+   "anim": {
+    "phases": [
+     {
+      "id": "setout",
+      "label": "Nužymėjimas",
+      "share": 10
+     },
+     {
+      "id": "dig",
+      "label": "Kasimas ir nuimamas augalinis gruntas",
+      "share": 35
+     },
+     {
+      "id": "level",
+      "label": "Lyginimas ir užpylimas",
+      "share": 30
+     },
+     {
+      "id": "walls",
+      "label": "Atraminės sienutės",
+      "share": 25
+     }
+    ],
+    "machines": [
+     "ekskavatorius",
+     "savivartis"
+    ],
+    "workers": 2,
+    "kind": "prep"
+   }
   },
   {
    "id": "K02",
@@ -240,7 +270,37 @@
    "qtyGroup": "cellar",
    "fixedDays": 0,
    "crew": 3.1,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 148 val. ÷ tyrimo trukmė 7.9 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 148 val. ÷ tyrimo trukmė 7.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "dig",
+      "label": "Kasimas",
+      "share": 25
+     },
+     {
+      "id": "form",
+      "label": "Klojiniai ir armatūra",
+      "share": 40
+     },
+     {
+      "id": "pour",
+      "label": "Betonavimas",
+      "share": 20
+     },
+     {
+      "id": "cure",
+      "label": "Kietėjimas (laukimas)",
+      "share": 15
+     }
+    ],
+    "machines": [
+     "betono maišyklė",
+     "ekskavatorius"
+    ],
+    "workers": 5,
+    "kind": "found"
+   }
   },
   {
    "id": "K03",
@@ -277,7 +337,31 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 12.7,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 754 val. ÷ tyrimo trukmė 9.9 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 754 val. ÷ tyrimo trukmė 9.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "walls",
+      "label": "Karkaso sienos",
+      "share": 45
+     },
+     {
+      "id": "slab",
+      "label": "Perdangos",
+      "share": 20
+     },
+     {
+      "id": "roof",
+      "label": "Stogo konstrukcija ir danga",
+      "share": 35
+     }
+    ],
+    "machines": [
+     "kranas"
+    ],
+    "workers": 6,
+    "kind": "frame"
+   }
   },
   {
    "id": "K04",
@@ -318,7 +402,24 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 2.2,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 39 val. ÷ tyrimo trukmė 3 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 39 val. ÷ tyrimo trukmė 3 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "windows",
+      "label": "Langai",
+      "share": 70
+     },
+     {
+      "id": "doors",
+      "label": "Lauko durys",
+      "share": 30
+     }
+    ],
+    "machines": [],
+    "workers": 3,
+    "kind": "openings"
+   }
   },
   {
    "id": "K05",
@@ -351,7 +452,29 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 1.6,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 67 val. ÷ tyrimo trukmė 6.9 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 67 val. ÷ tyrimo trukmė 6.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "wind",
+      "label": "Vėjo izoliacija",
+      "share": 30
+     },
+     {
+      "id": "wool",
+      "label": "Šiltinimas",
+      "share": 50
+     },
+     {
+      "id": "vapor",
+      "label": "Garo izoliacija",
+      "share": 20
+     }
+    ],
+    "machines": [],
+    "workers": 3,
+    "kind": "insul"
+   }
   },
   {
    "id": "K06",
@@ -386,7 +509,24 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 3.6,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 253 val. ÷ tyrimo trukmė 11.9 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 253 val. ÷ tyrimo trukmė 11.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "rough",
+      "label": "Vamzdžiai ir kabeliai",
+      "share": 55
+     },
+     {
+      "id": "equipment",
+      "label": "Įranga (šildymas, rekuperacija)",
+      "share": 45
+     }
+    ],
+    "machines": [],
+    "workers": 3,
+    "kind": "mep"
+   }
   },
   {
    "id": "K07",
@@ -417,7 +557,19 @@
     "paymentShare": "TODO-patikrinti",
     "requirement": "STR 2.01.02:2016 (A++ – sandarumo bandymas privalomas)"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "anim": {
+    "phases": [
+     {
+      "id": "test",
+      "label": "Sandarumo bandymas",
+      "share": 100
+     }
+    ],
+    "machines": [],
+    "workers": 2,
+    "kind": "test"
+   }
   },
   {
    "id": "K08",
@@ -470,7 +622,26 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 4,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 239 val. ÷ tyrimo trukmė 9.9 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 239 val. ÷ tyrimo trukmė 9.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "insul",
+      "label": "Fasado šiltinimas ir armavimas",
+      "share": 55
+     },
+     {
+      "id": "finish",
+      "label": "Tinkas / dailylentės",
+      "share": 45
+     }
+    ],
+    "machines": [
+     "pastoliai"
+    ],
+    "workers": 4,
+    "kind": "facade"
+   }
   },
   {
    "id": "K09",
@@ -511,7 +682,21 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 4.3,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 52 val. ÷ tyrimo trukmė 2 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 52 val. ÷ tyrimo trukmė 2 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "screed",
+      "label": "Lyginamasis sluoksnis",
+      "share": 100
+     }
+    ],
+    "machines": [
+     "maišyklė-siurblys"
+    ],
+    "workers": 3,
+    "kind": "screed"
+   }
   },
   {
    "id": "K10",
@@ -549,7 +734,34 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 2.9,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 522 val. ÷ tyrimo trukmė 29.8 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 522 val. ÷ tyrimo trukmė 29.8 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "gk",
+      "label": "Gipso kartonas ir tinkas",
+      "share": 30
+     },
+     {
+      "id": "paint",
+      "label": "Glaistymas ir dažymas",
+      "share": 25
+     },
+     {
+      "id": "floor",
+      "label": "Grindys ir plytelės",
+      "share": 30
+     },
+     {
+      "id": "doors",
+      "label": "Durys, baldai",
+      "share": 15
+     }
+    ],
+    "machines": [],
+    "workers": 4,
+    "kind": "interior"
+   }
   },
   {
    "id": "K11",
@@ -584,7 +796,32 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 5.1,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 181 val. ÷ tyrimo trukmė 6 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 181 val. ÷ tyrimo trukmė 6 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "drain",
+      "label": "Nuogrinda ir lietaus vanduo",
+      "share": 30
+     },
+     {
+      "id": "paths",
+      "label": "Takai ir dangos",
+      "share": 45
+     },
+     {
+      "id": "green",
+      "label": "Veja ir sodinimas",
+      "share": 25
+     }
+    ],
+    "machines": [
+     "savivartis",
+     "volelis"
+    ],
+    "workers": 3,
+    "kind": "landscape"
+   }
   },
   {
    "id": "K12",
@@ -614,7 +851,19 @@
     "durationWorkdays": "TODO-patikrinti",
     "paymentShare": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "anim": {
+    "phases": [
+     {
+      "id": "cert",
+      "label": "Sertifikatai, matavimai, deklaracija",
+      "share": 100
+     }
+    ],
+    "machines": [],
+    "workers": 1,
+    "kind": "final"
+   }
   },
   {
    "id": "M01",
@@ -653,7 +902,37 @@
    "estLines": [
     "PAM-08"
    ],
-   "estLinesOnly": true
+   "estLinesOnly": true,
+   "anim": {
+    "phases": [
+     {
+      "id": "setout",
+      "label": "Nužymėjimas",
+      "share": 10
+     },
+     {
+      "id": "dig",
+      "label": "Kasimas ir nuimamas augalinis gruntas",
+      "share": 35
+     },
+     {
+      "id": "level",
+      "label": "Lyginimas ir užpylimas",
+      "share": 30
+     },
+     {
+      "id": "walls",
+      "label": "Atraminės sienutės",
+      "share": 25
+     }
+    ],
+    "machines": [
+     "ekskavatorius",
+     "savivartis"
+    ],
+    "workers": 2,
+    "kind": "prep"
+   }
   },
   {
    "id": "M02",
@@ -698,7 +977,37 @@
    "qtyGroup": "cellar",
    "fixedDays": 0,
    "crew": 1.8,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 148 val. ÷ tyrimo trukmė 13.9 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 148 val. ÷ tyrimo trukmė 13.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "dig",
+      "label": "Kasimas",
+      "share": 25
+     },
+     {
+      "id": "form",
+      "label": "Klojiniai ir armatūra",
+      "share": 40
+     },
+     {
+      "id": "pour",
+      "label": "Betonavimas",
+      "share": 20
+     },
+     {
+      "id": "cure",
+      "label": "Kietėjimas (laukimas)",
+      "share": 15
+     }
+    ],
+    "machines": [
+     "betono maišyklė",
+     "ekskavatorius"
+    ],
+    "workers": 5,
+    "kind": "found"
+   }
   },
   {
    "id": "M03",
@@ -734,7 +1043,26 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 2.1,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 226 val. ÷ tyrimo trukmė 17.9 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 226 val. ÷ tyrimo trukmė 17.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "walls",
+      "label": "Sienų mūrijimas",
+      "share": 75
+     },
+     {
+      "id": "lintels",
+      "label": "Sąramos ir pertvaros",
+      "share": 25
+     }
+    ],
+    "machines": [
+     "kranas"
+    ],
+    "workers": 3,
+    "kind": "walls"
+   }
   },
   {
    "id": "M04",
@@ -775,7 +1103,26 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 2.5,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 75 val. ÷ tyrimo trukmė 5 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 75 val. ÷ tyrimo trukmė 5 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "form",
+      "label": "Klojiniai",
+      "share": 40
+     },
+     {
+      "id": "pour",
+      "label": "Žiedas / perdanga",
+      "share": 60
+     }
+    ],
+    "machines": [
+     "betono siurblys"
+    ],
+    "workers": 4,
+    "kind": "ring"
+   }
   },
   {
    "id": "M05",
@@ -810,7 +1157,26 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 6.6,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 473 val. ÷ tyrimo trukmė 11.9 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 473 val. ÷ tyrimo trukmė 11.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "truss",
+      "label": "Gegnės ir apkalimas",
+      "share": 50
+     },
+     {
+      "id": "cover",
+      "label": "Stogo danga",
+      "share": 50
+     }
+    ],
+    "machines": [
+     "kranas"
+    ],
+    "workers": 4,
+    "kind": "roof"
+   }
   },
   {
    "id": "M06",
@@ -851,7 +1217,24 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 2.2,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 39 val. ÷ tyrimo trukmė 3 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 39 val. ÷ tyrimo trukmė 3 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "windows",
+      "label": "Langai",
+      "share": 70
+     },
+     {
+      "id": "doors",
+      "label": "Lauko durys",
+      "share": 30
+     }
+    ],
+    "machines": [],
+    "workers": 3,
+    "kind": "openings"
+   }
   },
   {
    "id": "M07",
@@ -886,7 +1269,24 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 3.6,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 253 val. ÷ tyrimo trukmė 11.9 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 253 val. ÷ tyrimo trukmė 11.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "rough",
+      "label": "Vamzdžiai ir kabeliai",
+      "share": 55
+     },
+     {
+      "id": "equipment",
+      "label": "Įranga (šildymas, rekuperacija)",
+      "share": 45
+     }
+    ],
+    "machines": [],
+    "workers": 3,
+    "kind": "mep"
+   }
   },
   {
    "id": "M08",
@@ -926,7 +1326,21 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 4.2,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 223 val. ÷ tyrimo trukmė 8.9 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 223 val. ÷ tyrimo trukmė 8.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "plaster",
+      "label": "Vidaus tinkas",
+      "share": 100
+     }
+    ],
+    "machines": [
+     "tinko mašina"
+    ],
+    "workers": 3,
+    "kind": "plaster"
+   }
   },
   {
    "id": "M09",
@@ -967,7 +1381,21 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 4.3,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 52 val. ÷ tyrimo trukmė 2 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 52 val. ÷ tyrimo trukmė 2 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "screed",
+      "label": "Lyginamasis sluoksnis",
+      "share": 100
+     }
+    ],
+    "machines": [
+     "maišyklė-siurblys"
+    ],
+    "workers": 3,
+    "kind": "screed"
+   }
   },
   {
    "id": "M10",
@@ -1013,7 +1441,26 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 2.9,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 244 val. ÷ tyrimo trukmė 13.9 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 244 val. ÷ tyrimo trukmė 13.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "insul",
+      "label": "Fasado šiltinimas ir armavimas",
+      "share": 55
+     },
+     {
+      "id": "finish",
+      "label": "Tinkas / dailylentės",
+      "share": 45
+     }
+    ],
+    "machines": [
+     "pastoliai"
+    ],
+    "workers": 4,
+    "kind": "facade"
+   }
   },
   {
    "id": "M11",
@@ -1054,7 +1501,34 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 1.8,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 324 val. ÷ tyrimo trukmė 29.8 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 324 val. ÷ tyrimo trukmė 29.8 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "gk",
+      "label": "Gipso kartonas ir tinkas",
+      "share": 30
+     },
+     {
+      "id": "paint",
+      "label": "Glaistymas ir dažymas",
+      "share": 25
+     },
+     {
+      "id": "floor",
+      "label": "Grindys ir plytelės",
+      "share": 30
+     },
+     {
+      "id": "doors",
+      "label": "Durys, baldai",
+      "share": 15
+     }
+    ],
+    "machines": [],
+    "workers": 4,
+    "kind": "interior"
+   }
   },
   {
    "id": "M12",
@@ -1089,7 +1563,32 @@
    },
    "checkedAt": "2026-12-13",
    "crew": 5.1,
-   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 181 val. ÷ tyrimo trukmė 6 d. – prielaida, tikslinama"
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 181 val. ÷ tyrimo trukmė 6 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "drain",
+      "label": "Nuogrinda ir lietaus vanduo",
+      "share": 30
+     },
+     {
+      "id": "paths",
+      "label": "Takai ir dangos",
+      "share": 45
+     },
+     {
+      "id": "green",
+      "label": "Veja ir sodinimas",
+      "share": 25
+     }
+    ],
+    "machines": [
+     "savivartis",
+     "volelis"
+    ],
+    "workers": 3,
+    "kind": "landscape"
+   }
   },
   {
    "id": "M13",
@@ -1119,7 +1618,19 @@
     "durationWorkdays": "TODO-patikrinti",
     "paymentShare": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "anim": {
+    "phases": [
+     {
+      "id": "cert",
+      "label": "Sertifikatai, matavimai, deklaracija",
+      "share": 100
+     }
+    ],
+    "machines": [],
+    "workers": 1,
+    "kind": "final"
+   }
   }
  ],
  "risks": [
@@ -1801,6 +2312,10 @@
     "source": "TODO-patikrinti: prielaida – 100–200 m³ per dieną"
    }
   ]
+ },
+ "animation": {
+  "note": "K, 2026-12-19. Duomenų struktūra etapų animacijoms (E11): kiekvienas etapas – fazės (dalis % etapo darbo trukmės), technika ir dirbančiųjų skaičius vaizdui; N.Schedule.animPlan(sim) sudeda juos į laiko juostą (darbo dienos). 3D rodiniai – etapo view3d. Animacijos kodas dar nerašytas.",
+  "version": 1
  }
 };
 })();

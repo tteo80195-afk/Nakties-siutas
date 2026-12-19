@@ -12,7 +12,8 @@ Vertimai (EN): `app/js/i18n-en-kainos.js`.
   - Golden: 28/29 šablonų pasikeitė −1,0…+0,2 % (tik priedai pagal grafiką; įrašas golden-changes.md). **P:** suvestinės bloką (SUMA-NUO-E0) perkurti suliejant – čia nėra E0 bazės, paliktas senas.
   - HST: LT viešų kainų nerasta, ribos nekeistos – „prielaida – tikslinama“. Kitos TODO prielaidos (žiemos priemonės %, normos) – be šaltinio; patikrinti: 10 d. d. pranešimas (Statybos įst. 27²), priežiūra, mediena.
   - 4 sprendimų lygiai padaryti: `app/js/sprendimu-lygiai.js` (`N.Levels`: 8 mazgai × 3 lygiai, kaina / trukmė / energija iš sąmatos, grafiko ir normų), lentelė `docs/komanda/kainos-lygiai.md`, testas `kainos-lygiai` 12/12.
-  - Liko: 3 (likusios prielaidos), informatorių CSV (`data/informatoriai/`) įtraukti kai atsiras, animacijų duomenų struktūra (E11).
+  - Informatorių CSV palyginti (`kainos-saltiniai.md`): PAM-08 atraminė sienutė 130 → 230 €/m² (nuo šlaito projektų), kitos sutampa. Animacijų duomenys: `N.Schedule.animPlan(sim)` + `stage.anim` JSON (fazės, technika, dirbantieji) – E11.
+  - Liko: 3 (likusios prielaidos: žiemos priemonės %, normos), lygiai.csv palyginti su `N.Levels` tekstais.
 
 ## Prašymai
 

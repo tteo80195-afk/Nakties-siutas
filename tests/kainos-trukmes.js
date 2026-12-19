@@ -34,5 +34,10 @@ chk(Math.abs(sum - stSum) < 1 && Math.abs(mo.months[mo.months.length - 1].cum - 
 chk(mo.months.length >= 8 && mo.months.every((m, i, a) => !i || m.k === a[i - 1].k + 1), `mėnesiai be spragų (${mo.months.length})`);
 const cf = S.cash(base);
 chk(cf.svg.includes('<svg') && cf.svg.includes('class="cc"') && cf.max === mo.max && cf.months.length === mo.months.length, 'cash(): stulpeliai + kaupiamoji linija, API išlaikytas');
+// animacijų duomenų struktūra (E11)
+const ap = S.animPlan(slope);
+chk(ap.length === slope.stages.length && ap.every((a) => a.phases.length && a.workers > 0 && a.phases[0].t0 >= a.t0 - 1e-6 && Math.abs(a.phases[a.phases.length - 1].t1 - a.t1) < 0.05), `animPlan: ${ap.length} etapų, fazės užpildo etapo laiką`);
+const a1 = ap.find((a) => a.key === 'M01');
+chk(a1.phases.map((f) => f.id).join() === 'setout,dig,level,walls' && a1.machines.includes('ekskavatorius') && a1.phases[3].t1 - a1.phases[3].t0 > a1.phases[1].t1 - a1.phases[1].t0, 'sklypo paruošimas: fazės nužymėjimas → kasimas → lyginimas → atraminės sienutės (sienutės ilgesnės už kasimą šlaite)');
 console.log(bad ? `TRUKMĖS: KLAIDA ${bad}` : `TRUKMĖS: OK ${ok}/${ok + bad}`);
 process.exit(bad ? 1 : 0);

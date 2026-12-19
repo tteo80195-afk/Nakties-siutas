@@ -667,7 +667,26 @@
   /** Numatytoji (duomenų) etapų tvarka sistemai. */
   function defaultOrder(ctx) { return (ctx.D.stages || []).filter((s) => s.system === ctx.system && ctx.stages.some((x) => x.id === s.id)).map((s) => s.id); }
 
-  Object.assign(N.Schedule, { prepare, run, monteCarlo, simulate, calendar, systemOf, plasterOf, screedDays, tri, pert, isTodo, TODO, data, prob, checkSequence, defaultOrder });
+  /** Animacijų duomenys (E11): sim → [{key, name, kind, t0, t1, release, winter, idle, view, machines, workers, phases: [{id, label, t0, t1}]}] darbo dienomis.
+      Fazių ilgis – etapo darbo trukmės dalis (anim.phases[].share); sklypo paruošime fazių ilgis – pagal žemės darbų normas (siteRows). Kietėjimas – etapo „release“. */
+  function animPlan(sim) {
+    const D = data();
+    return (sim.stages || []).map((s) => {
+      const def = ((D && D.stages) || []).find((x) => x.id === s.key) || {}, an = def.anim || { phases: [], machines: [], workers: 2 };
+      const t0 = s.start, t1 = Math.max(s.end, s.start + 0.5), len = t1 - t0;
+      let sh = an.phases.map((f) => f.share);
+      if (an.kind === 'prep' && s.siteRows && s.siteRows.length) { // kasimas / lyginimas / sienutės – pagal normų dienas
+        const dd = (code) => s.siteRows.filter((r) => code.includes(r.code)).reduce((a, r) => a + r.days, 0), fix = 0.2 * len, rest = Math.max(0.01, len - fix);
+        const w = [fix / len * 100, dd(['PAR-04', 'APL-ZEM-01']), dd(['PAR-06']), dd(['PAM-08'])], tot = w.slice(1).reduce((a, x) => a + x, 0) || 1;
+        sh = [w[0], ...w.slice(1).map((x) => (x / tot) * (100 - w[0]))];
+      }
+      const tot = sh.reduce((a, x) => a + x, 0) || 1;
+      let at = t0;
+      const phases = an.phases.map((f, i) => { const a = at; at += (len * sh[i]) / tot; return { id: f.id, label: f.label, t0: +a.toFixed(2), t1: +at.toFixed(2) }; });
+      return { key: s.key, name: s.name, kind: an.kind || null, t0, t1, release: s.release || t1, winter: !!s.winter, idle: s.idle || 0, view: s.view || [], machines: an.machines.slice(), workers: an.workers, phases };
+    });
+  }
+  Object.assign(N.Schedule, { animPlan, prepare, run, monteCarlo, simulate, calendar, systemOf, plasterOf, screedDays, tri, pert, isTodo, TODO, data, prob, checkSequence, defaultOrder });
 
   /** Ganto diagrama 2 modeliui: lygiagretūs etapai, laukimas prieš pradžią (taškai) ir po etapo (kietėjimas, džiūvimas). */
   function gantt2(sim, cur, marks) {

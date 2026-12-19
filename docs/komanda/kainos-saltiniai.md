@@ -11,6 +11,7 @@ Kiekviena K pataisyta kaina: reikšmė, šaltinis, data, patikimumas. Kodas – 
 | PF-ENHET-DOORS | ENHET durys + rankenėlė | 13 + 3 € | IKEA AT 2026-10: durys 40×75 – 11 €; DRAGSMARK 2 vnt. 3–4 € | 2026-12-19 | prielaida |
 | PF-ENHET-B40 / B80 | ENHET apatinė spintelė 40 / 80 | 75 / 115 € | proporcingai lapo ENHET 60 (95 €) | 2026-12-19 | prielaida |
 | PF-VENTO-W30…W80 | VENTO pakabinamos spintelės | 33 / 44 / 50 / 62 € | ≈ 75 % tos linijos apatinių (lapas PS-03.1) | 2026-12-19 | prielaida |
+| PAM-08 | Atraminė gelžbetonio sienutė | 110 + 120 = 230 €/m² | informatoriai darbai.csv: ~230 €/m², monolitas ~800 €/m³ (0,3 m ⇒ 240) | 2026-12-19 | prielaida (dalinai patikrinta) |
 | STD-25 | Sniego užtvarai | 18 + 11,5 €/m | paslaugos.lt (sniego gaudyklių montavimas nuo 10–13 €/m); medžiagos – prielaida (skelbiu.lt 19,99 €, vienetas nenurodytas) | 2026-12-19 | darbas patikrintas, medžiagos prielaida |
 | PER-03 | Medinės lubos su šiltinimu | 24 + 18 = 42 €/m² | sijos C24 ~8 + darbas ~8; biri vata 10–12 €/m² ir garo barjeras nuo 7 €/m² (paslaugos.lt perdangos šiltinimas); kainų pokalbis 2026-12-14: 40–45 | 2026-12-19 | prielaida (komponentų patikra 35–45) |
 | APL-ZEM-01 | Kasimas + grunto išvežimas | 16,5 €/m³ | paslaugos.lt: mini ekskavatorius 35–55 €/h, savivartis nuo 30 € pristatymas; mažiems kiekiams skelbiama ~25 €/m³; namo mastelio kiekiams 12–18 | 2026-12-19 | prielaida |
@@ -25,3 +26,22 @@ Kiekviena K pataisyta kaina: reikšmė, šaltinis, data, patikimumas. Kodas – 
 | Trinkelės 6 cm | DNG-01 27 + DNG-02 pagrindas 25 = 52 (+ bortai DNG-05 7 + 8 €/m, + kasimas APL-ZEM-01) | APL-03 65 | 23–50 su medžiagomis, „sumuštinis“ 42–48 | APL-03 → 52 |
 | Pušies terasa | TER-01 67 + poliai 4,4 = 71 | – | 50–90 | nekeista |
 | Maumedis / WPC terasa | TER-02/03 85 + 4,4 = 89 | APL-06 95 | 90–115 | APL-06 → 89 |
+
+## Informatorių duomenų palyginimas (data/informatoriai/darbai.csv, nasumas.csv; 2026-12-19)
+
+| Kodas | Mūsų darbas (d) | Informatoriai | Išvada |
+|---|---|---|---|
+| PAM-08 atraminė sienutė | 60 → **120** €/m² (m 70 → 110) | ~230 €/m² įrengta; monolitas ~800 €/m³ (≈ 240 €/m² 0,3 m) – dalinai patikrinta | **pakeista** (buvo ~45 % per pigi); nuo šlaito projektų |
+| APL-ZEM-01 kasimas | 16,5 €/m³ | ekskavatorius 36 €/h (30–45), mini 32, savivartis 35 €/h, išvežimas 8–20 €/m³ | sutampa, nekeista |
+| DNG-01 trinkelių klojimas | 15 €/m² | 15 €/m² (11–30) | sutampa |
+| APL-05 veja | 2 €/m² | 2 €/m² (0–4) | sutampa |
+| STD-01 stogo dengimas | 14 €/m² | 16 (9–20); slaitinis stogas gegnės + danga 25 (23–30) | sutampa |
+| STD-09 lietaus sistema | 10 €/m | 8 (6–10) | sutampa |
+| SAP-01 vidaus tinkas | 9 €/m² | 9 (6–11) | sutampa |
+| SAP-02 glaistymas + dažymas | 7 €/m² | glaistymas 8 + dažymas 8 = 16 (be medžiagų) | **mažas** (lentelė) – rodoma kaip „prielaida“, tikrinti su rangovu |
+| SAP-04 sienų plytelės | 30 €/m² | 21 (15–25) | lentelė šiek tiek aukštesnė |
+| LAN-06 langų montavimas | 54 €/m² | 25 (15–40) | lentelė aukštesnė (šiltas montavimas su juostomis) |
+| SIE-01 keramikos mūras | 30 €/m² | 16 (12–17), tik mūrijimas | lentelė apima ir sąramas, pastolius |
+| INZ-02 šilumos siurblys | 7 500 + 1 500 € kompl. | įranga 3 423 € monoblokas (3 300–7 200 split su boileriu) + montavimas 300–600 € | lentelė viršutinė riba |
+
+Našumas (`nasumas.csv`): keraminių blokelių mūras ~16 m²/d vienam mūrininkui (tiekėjo teiginys, ~30 min/m²); glaistymas 120 m²/d rankiniu, 600 mechanizuotu; betonas 7 d. iki apkrovos, 28 d. projektinis stiprumas, grindų betonas džiūsta 28 d., šildomų grindų pirmas kaitinimas po 21 d. (patikrinta) – sutampa su `data/schedule` laukimais (betonas 7, perdanga 14–28, lyginamasis sluoksnis ~1 sav./cm). K sklypo darbų normos (`productivity.siteNorms`) informatorių dar neturi – lieka „prielaida – tikslinama“.
