@@ -1,0 +1,98 @@
+/* Interjero katalogas (N.IK): schema, CSV importas, parametrinės šeimos, kainos, paieška, vartotojui matomi tekstai be vidinio žargono.
+   Paleidimas: node tests/interjeras-katalogas.js */
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..', 'app');
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(d); }); });
+const fails = [];
+const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails.push(m); };
+
+const CSV = [
+  'sritis;pavadinimas;gamintojas;matmenys;spalva/variantai;kaina €;nuoroda;data;patikrinta',
+  'Svetainė;"Sofa trivietė TESTAS, audinys";Bandomasis;2280×950×830;"smėlio #d8c8ae | pilka #8c8f94 =349,5";329,00;https://example.com/p/sofa-1;2026-12-19;taip',
+  'Šviestuvai;Pakabinamas šviestuvas LEMPA gaubtas;Bandomasis;Ø400×250;balta | juoda;59,90;https://example.com/p/lempa-1;2026-12-19;ne',
+  'Miegamasis;Dvigulė lova RAMUS;Bandomasis;1650×2100×900|1850×2100×900;ąžuolas;499;https://example.com/p/lova-1;2026-12-19;taip',
+  'Svetainė;Kažkoks nežinomas daiktas;Bandomasis;100×100×100;balta;10;https://example.com/p/x;2026-12-19;taip',
+  'Svetainė;Fotelis be kainos;Bandomasis;800×850×850;balta;;https://example.com/p/f;2026-12-19;taip',
+  'Šviestuvai;"Sieninis šviestuvas ""ARKA""; lankstomas";Bandomasis;150×200×250;juoda;34,00;https://example.com/p/arka;2026-12-19;taip',
+].join('\n');
+
+srv.listen(0, async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const pg = await b.newPage({ viewport: { width: 1600, height: 1000 } });
+  const errs = [];
+  pg.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
+  pg.on('console', (m) => { if (m.type() === 'error' && !/GPU stall|GL Driver|WebGL/i.test(m.text())) errs.push(m.text()); });
+  pg.on('response', (r) => { if (r.status() === 404) errs.push('404 ' + r.url()); });
+  await pg.goto(`http://localhost:${srv.address().port}/`);
+  await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-mission', JSON.stringify({ on: false, i: 0, done: [], skipped: [] })); });
+  await pg.reload(); await pg.waitForTimeout(1500);
+
+  await pg.evaluate(() => { N.IK.TYPE_ORDER.forEach((id) => N.IK.READY.add(N.IK.TYPES[id].model)); N.IK.registerGeneric(); });
+  // 1. Įkėlimas
+  const s0 = await pg.evaluate(() => ({ ik: !!(N.IK && N.IK.register), types: Object.keys(N.IK.TYPES).length, st: N.IK.stats(), groups: N.ITEM_GROUPS.includes('Šviestuvai') }));
+  ok(s0.ik && s0.types >= 40, `N.IK įkeltas, tipų: ${s0.types}`);
+  ok(s0.groups, 'grupė „Šviestuvai“ yra N.ITEM_GROUPS');
+  ok(s0.st.genericFamilies >= 100, `parametrinių šeimų: ${s0.st.genericFamilies}`);
+
+  // 2. Tipo atpažinimas
+  const ty = await pg.evaluate(() => ['Pakabinamas šviestuvas', 'Trivietė sofa-lova', 'Kampinė sofa', 'Knygų lentyna', 'Rašomasis stalas', 'Valgomojo stalas', 'Baro kėdė', 'Biuro kėdė', 'Kėdė', 'Veidrodis', 'Žaliuzės', 'LED juosta 5 m', 'Toršeras', 'Dvigulė lova', 'Naktinė spintelė', 'Spinta su stumdomomis durimis', 'Kavos staliukas', 'Stalinė lempa', 'Lauko sieninis šviestuvas IP44'].map((t) => (N.IK.typeOf(t) || {}).id));
+  ok(JSON.stringify(ty) === JSON.stringify(['l-pendant', 'sofa', 'sofa-corner', 'shelf', 'desk', 'table-dining', 'stool', 'chair-office', 'chair', 'mirror', 'blind', 'l-strip', 'l-floor', 'bed', 'nightstand', 'wardrobe', 'table-coffee', 'l-table', 'l-out-wall']), `tipų atpažinimas: ${ty.join(', ')}`);
+
+  // 3. Matmenų skaitymas
+  const dm = await pg.evaluate(() => [N.IK.parseDims('160×200').mm, N.IK.parseDims('Ø400×250'), N.IK.parseDims('60×80×50 cm').mm, N.IK.parseDims('')]);
+  ok(JSON.stringify(dm[0]) === '[160,200]' && dm[1].round && dm[1].mm[0] === 400 && JSON.stringify(dm[2]) === '[600,800,500]' && dm[3] === null, 'matmenų skaitymas (mm, Ø, cm)');
+
+  // 4. CSV importas
+  const imp = await pg.evaluate((csv) => {
+    const before = Object.keys(N.ITEMS).length;
+    const r = N.IK.fromCSV(csv);
+    const res = N.IK.register(r.rows);
+    const items = Object.values(N.ITEMS).filter((it) => it.ik && it.ik.real);
+    const byName = (re) => items.find((it) => re.test(it.name));
+    const sofa = byName(/TESTAS/), lamp = byName(/LEMPA/), bed = items.filter((it) => /RAMUS/.test(it.name)), arka = byName(/ARKA/);
+    const out = {
+      rows: r.rows.length, skipped: r.skipped.map((x) => x.why), res,
+      sofa: sofa && { grp: sofa.grp, vars: sofa.kat.vars.map((v) => [v.color, v.price, v.hex]), w: sofa.w, d: sofa.d, h: sofa.h, model: sofa.model, price: sofa.price, type: sofa.ik.type },
+      lamp: lamp && { grp: lamp.grp, w: lamp.w, d: lamp.d, h: lamp.h, vars: lamp.kat.vars.length, lamp: lamp.lamp, ceiling: lamp.ceiling, shape: lamp.ik.p.shape },
+      bedN: bed.length, bedW: bed.map((x) => x.w).sort(), arka: arka && arka.name,
+      pr: sofa ? [N.PRICES[sofa.kat.vars[0].id].m, N.PRICES[sofa.kat.vars[1].id].m, N.PRICES[sofa.kat.vars[0].id].status] : null,
+      added: Object.keys(N.ITEMS).length - before,
+    };
+    N.catalogEntries.reset();
+    const E = N.catalogEntries();
+    out.entries = E.filter((e) => /TESTAS|LEMPA|RAMUS/.test(e.name)).map((e) => [e.kind, e.real, e.price]);
+    out.sofaQuote = sofa ? [N.catalogQuote(sofa.id, { color: sofa.kat.vars[0].hex }), N.catalogQuote(sofa.id, { color: sofa.kat.vars[1].hex })] : null;
+    out.src = sofa ? N.priceSource(sofa, sofa.kat.vars[0].id) : null;
+    out.dupe = N.IK.register(r.rows).rows;
+    return out;
+  }, CSV);
+  ok(imp.rows === 2 + 2 + 2 + 1 + 0 && imp.skipped.length === 2, `CSV: ${imp.rows} eilutės, praleista ${imp.skipped.length} (${imp.skipped.join('; ')})`);
+  ok(imp.sofa && imp.sofa.grp === 'Svetainė' && imp.sofa.vars.length === 2 && imp.sofa.w === 228 && imp.sofa.d === 95 && imp.sofa.h === 83 && imp.sofa.model === 'ikSofa', `sofa: ${JSON.stringify(imp.sofa)}`);
+  ok(imp.pr && imp.pr[0] === 329 && imp.pr[1] === 349.5 && imp.pr[2] === 'Patikrinta', `kainos iš CSV (vieneto kaina ir „=kaina“ variantui): ${imp.pr}`);
+  ok(imp.lamp && imp.lamp.grp === 'Šviestuvai' && imp.lamp.ceiling && imp.lamp.vars === 2 && imp.lamp.w === 40 && imp.lamp.d === 40 && imp.lamp.h === 75 && imp.lamp.shape, `šviestuvas: ${JSON.stringify(imp.lamp)}`);
+  ok(imp.bedN === 2 && imp.bedW.join() === '165,185', `lova: dydžiai kaip atskiros šeimos (${imp.bedW})`);
+  ok(imp.arka && /ARKA/.test(imp.arka), `kabutėse esantis ; ir „“: ${imp.arka}`);
+  ok(imp.entries.some((e) => e[0] === 'product' && e[1]) && imp.entries.every((e) => e[2] > 0), `katalogo įrašai: ${imp.entries.map((e) => e.join('/')).join(', ')}`);
+  ok(imp.sofaQuote && Math.abs(imp.sofaQuote[0] - 329) < 0.5 && Math.abs(imp.sofaQuote[1] - 349.5) < 0.5, `kortelės kaina = N.catalogQuote: ${imp.sofaQuote}`);
+  ok(imp.src && imp.src.real && imp.src.links.length >= 1 && /example\.com\/p\/sofa-1/.test(imp.src.links[0].url), `šaltinis: ${imp.src && imp.src.text}, tiesioginė nuoroda`);
+  ok(imp.dupe === 0, 'pakartotinis importas dublikatų nesukuria');
+
+  // 5. Schema
+  const tr = await pg.evaluate(() => { const t = N.IK.tree(); return { g: Object.keys(t), sofos: (t['Svetainė'] || {})['Sofos'] || [], lights: Object.keys(t['Šviestuvai'] || {}) }; });
+  ok(tr.g.includes('Svetainė') && tr.g.includes('Šviestuvai') && tr.sofos.length >= 6 && tr.sofos.every((f) => f.variants.length >= 1), `schema: ${tr.g.join(', ')}; Sofos šeimų ${tr.sofos.length}; šviestuvų subkategorijos: ${tr.lights.join(', ')}`);
+
+  // 6. Vartotojui matomi tekstai: be vidinio žargono
+  await pg.evaluate(() => { const A = N.App; if (A && A.plan) { A.plan.toolOpt.cat = 'ik-sofa-skand'; } });
+  const txt = await pg.evaluate(() => {
+    const c = N.ITEMS['ik-sofa-skand'], o = { cat: 'ik-sofa-skand', id: 'x', level: 0, x: 0, y: 0, rot: 0 };
+    const h = (N.CatUI && N.CatUI.itemExtra ? N.CatUI.itemExtra(N.App || { plan: { toolOpt: {} } }, o, c) : '') + (N.KAT.itemBlock ? N.KAT.itemBlock(o, c) : '');
+    return h.replace(/<[^>]+>/g, ' ');
+  });
+  ok(!/ELE-\d|BAL-\d|rev \d+|bendrinė pozicija|Kainų lentelė|KAT-/.test(txt), `skydelio tekste nėra vidinio žargono: „${txt.replace(/\s+/g, ' ').trim().slice(0, 140)}“`);
+
+  ok(errs.length === 0, 'konsolėje klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
+  await b.close(); srv.close();
+  console.log(fails.length ? `INTERJERAS KATALOGAS: KRITO ${fails.length}` : 'INTERJERAS KATALOGAS: OK');
+  process.exit(fails.length ? 1 : 0);
+});
