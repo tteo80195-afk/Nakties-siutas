@@ -2447,6 +2447,7 @@ vec3 NamasAgX( vec3 color ) {
   }
   function fitDormer(B, poly2, uc, vc, win, def, pts) {
     const W = M(N.clamp(+win.w || def.w || 200, 100, 500));
+    const box = def.style === 'box'; // „bakselis“: stačiakampė kukulė su plokščiu stogeliu
     const shed = def.style === 'shed';
     const tanP = B.tan, sinP = B.sin, cosP = B.cos;
     if (!B.dH || tanP < 0.27) return null; // per plokščias stogas frontonėliui
@@ -2459,22 +2460,23 @@ vec3 NamasAgX( vec3 color ) {
     for (let it = 0; it < 120; it++) {
       const yf0 = B.at(uc, vc).y;
       if (yf0 < RWIN.yb + minF) { vc -= (RWIN.yb + minF - yf0) / sinP + 0.01; continue; }
-      let hf = 1.45, rise = shed ? 0 : W / 2;
+      let hf = box ? 1.6 : 1.45, rise = shed || box ? 0 : W / 2;
       const room = ymax - topM - yf0;
       if (shed) { const need = hf * tanP / (tanP - tan2); if (need > room) hf = room * (tanP - tan2) / tanP; }
+      else if (box) { if (hf > room) hf = room; }
       else if (hf + rise > room) { hf = Math.max(1.0, room - rise); if (hf + rise > room) rise = Math.max(W * 0.22, room - hf); }
-      const ok = hf >= 0.95 && (shed || hf + rise <= room + 1e-3);
+      const ok = hf >= 0.95 && (shed || box || hf + rise <= room + 1e-3);
       if (!ok) { vc += 0.08; if (B.at(uc, vc).y < RWIN.yb + minF) return null; continue; }
       const sBack = shed ? hf / (tanP - tan2) : hf / tanP;
-      const sR = shed ? sBack : (hf + rise) / tanP;
+      const sR = shed || box ? sBack : (hf + rise) / tanP;
       const vBack = vc - sBack / cosP, vR = vc - sR / cosP;
       const m = 0.14;
       const mb = steep ? -0.005 : 0.05; // status šlaitas: stogelis gali siekti pat lūžį
       const test = [[uc - W / 2 - m, vBack - mb], [uc + W / 2 + m, vBack - mb], [uc + W / 2 + m, vc + 0.05], [uc - W / 2 - m, vc + 0.05], [uc, vR - mb]];
       if (test.every((q) => G.inPoly(q, poly2))) {
         const hole = [[uc - W / 2, vBack], [uc + W / 2, vBack], [uc + W / 2, vc], [uc - W / 2, vc]];
-        const foot = shed ? hole.map(([u, v]) => B.at(u, v)) : [[uc - W / 2, vc], [uc + W / 2, vc], [uc + W / 2, vBack], [uc, vR], [uc - W / 2, vBack]].map(([u, v]) => B.at(u, v));
-        return { uc, vc, W, hf, rise, shed, tan2, sBack, sR, yf0, hole, foot };
+        const foot = shed || box ? hole.map(([u, v]) => B.at(u, v)) : [[uc - W / 2, vc], [uc + W / 2, vc], [uc + W / 2, vBack], [uc, vR], [uc - W / 2, vBack]].map(([u, v]) => B.at(u, v));
+        return { uc, vc, W, hf, rise, shed, box, tan2, sBack, sR, yf0, hole, foot };
       }
       const dx = cen[0] - uc, L = Math.abs(dx) || 1;
       uc += (dx / L) * Math.min(0.05, Math.abs(dx));
@@ -2606,7 +2608,7 @@ vec3 NamasAgX( vec3 color ) {
     lightWell(ctx, job, top);
   }
   function buildDormer(ctx, job, top, facM) {
-    const { B, W, hf, rise, shed, tan2, sBack, sR } = job;
+    const { B, W, hf, rise, shed, box, tan2, sBack, sR } = job;
     const tanP = B.tan;
     const F0 = B.at(job.uc, job.vc);
     const yf0 = F0.y, yf1 = yf0 + hf, yr = yf1 + rise;
@@ -2623,7 +2625,7 @@ vec3 NamasAgX( vec3 color ) {
     face(-W / 2, W / 2, wy1, yf1);
     face(-W / 2, -ww / 2, wy0, wy1);
     face(ww / 2, W / 2, wy0, wy1);
-    if (!shed) b.poly(meta, facM, [wpt(-W / 2, 0, yf1), wpt(W / 2, 0, yf1), wpt(0, 0, yr)], out);
+    if (!shed && !box) b.poly(meta, facM, [wpt(-W / 2, 0, yf1), wpt(W / 2, 0, yf1), wpt(0, 0, yr)], out);
     // angokraščiai, rėmas, stiklas
     const rv = matOf('reveal');
     const inn = out.clone().negate();
@@ -2654,7 +2656,10 @@ vec3 NamasAgX( vec3 color ) {
     // stogelis
     const coverM = job.topM, under = job.botM, fascia = job.edgeM;
     const ov = 0.1;
-    if (shed) {
+    if (box) {
+      const yt = yf1 + 0.05, roofM = matOf('roof-bitumen');
+      roofSlab(b, meta, [wpt(-W / 2 - ov, -0.2, yt), wpt(W / 2 + ov, -0.2, yt), wpt(W / 2 + ov, sBack, yt), wpt(-W / 2 - ov, sBack, yt)], 0.1, roofM, under, fascia);
+    } else if (shed) {
       const ym = yf0 + sBack * tanP;
       roofSlab(b, meta, [wpt(-W / 2 - ov, -0.15, yf1 - 0.15 * tan2), wpt(W / 2 + ov, -0.15, yf1 - 0.15 * tan2), wpt(W / 2 + ov, sBack, ym), wpt(-W / 2 - ov, sBack, ym)], 0.08, coverM, under, fascia);
     } else {
@@ -2674,7 +2679,7 @@ vec3 NamasAgX( vec3 color ) {
     iface(-W / 2, W / 2, wy1, yf1);
     iface(-W / 2, -ww / 2, wy0, wy1);
     iface(ww / 2, W / 2, wy0, wy1);
-    if (!shed) b.poly(im, wi, [wpt(W / 2, d, yf1), wpt(-W / 2, d, yf1), wpt(0, d, yr - 0.08)], inn);
+    if (!shed && !box) b.poly(im, wi, [wpt(W / 2, d, yf1), wpt(-W / 2, d, yf1), wpt(0, d, yr - 0.08)], inn);
     lightWell(ctx, job, top);
   }
 

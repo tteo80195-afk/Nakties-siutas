@@ -205,5 +205,58 @@
   I.skylights = { sizes: SKY.map(([code, w, h]) => ({ code, w, h, preset: 'sky-' + w + 'x' + h })), register: registerSkylights };
   registerSkylights();
 
+  /* ---------- Stogo langai / kukulės: vieno dėjimas, sąrašas, šalinimas (skydeliui) ---------- */
+  function registerDormerPresets() {
+    if (!N.ROOF_WIN) return;
+    if (!N.ROOF_WIN['dormer-box']) N.ROOF_WIN['dormer-box'] = { kind: 'dormer', style: 'box', name: 'Kukulė „bakselis“ (plokščias stogelis)', short: 'Bakselis', w: 220, price: 'STO-08', mult: 1.1, iso: true };
+  }
+  registerDormerPresets();
+  /** Sąrašas: { id, preset, kind, name, x, y, w }. */
+  const windows = (p) => ((p.roof && p.roof.windows) || []).map((w) => { const d = (N.ROOF_WIN || {})[w.preset] || {}; return { id: w.id, preset: w.preset, kind: d.kind || w.kind, name: d.name || w.preset, x: w.x, y: w.y, w: w.w || d.w, iso: !!w.iso }; });
+  /** Prideda vieną stogo langą / kukulę ant tinkamiausio šlaito laisvoje vietoje. Grąžina { ok, why, win }. */
+  function addWindow(p, preset) {
+    const def = (N.ROOF_WIN || {})[preset];
+    if (!def) return { ok: false, why: 'nežinomas stogo lango tipas ' + preset };
+    const m = RG().model(p), r = (m.roofs || []).find((x) => x.id === 'main');
+    if (!r || !r.faces || !r.faces.length) return { ok: false, why: 'stogas be šlaitų (ne šlaitinis arba senasis tipas)' };
+    const need = def.kind === 'dormer' ? 0.27 : 0.12;
+    const cand = r.faces.filter((fc) => fc.pl && Math.hypot(fc.pl.a, fc.pl.b) >= need && fc.pts && fc.pts.length >= 3);
+    if (!cand.length) return { ok: false, why: 'šlaitai per lėkšti šiam langui' };
+    const G = N.G, ex = (p.roof.windows || []).filter((w) => w && w.x != null);
+    const area = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const q = P[i], w = P[(i + 1) % P.length]; a += q[0] * w[1] - w[0] * q[1]; } return Math.abs(a) / 2; };
+    cand.sort((a, b) => area(b.pts) - area(a.pts));
+    const w0 = def.w || 78, h0 = def.h || 118;
+    for (const fc of cand) {
+      const P2 = fc.pts.map((q) => [q[0], q[1]]), g = Math.hypot(fc.pl.a, fc.pl.b), gx = fc.pl.a / g, gy = fc.pl.b / g, ux = -gy, uy = gx;
+      const pr = (q, ax, ay) => q[0] * ax + q[1] * ay;
+      const u0 = Math.min(...P2.map((q) => pr(q, ux, uy))), u1 = Math.max(...P2.map((q) => pr(q, ux, uy)));
+      const g0 = Math.min(...P2.map((q) => pr(q, gx, gy))), g1 = Math.max(...P2.map((q) => pr(q, gx, gy)));
+      const fr = def.kind === 'dormer' ? 0.4 : 0.55;
+      for (let k = 0; k < 24; k++) {
+        const uu = u0 + (((k % 2 ? 1 : 0) + (k >> 1) * 2 + 1) / 26) * (u1 - u0), gg = g0 + fr * (g1 - g0);
+        const x = Math.round(ux * uu + gx * gg), y = Math.round(uy * uu + gy * gg);
+        if (!G.inPoly([x, y], P2)) continue;
+        const gap = (def.kind === 'dormer' ? def.w : w0) / 2 + 90;
+        if (ex.some((w) => Math.hypot(w.x - x, w.y - y) < gap + ((w.w || 78) / 2))) continue;
+        const win = { id: N.uid('w'), x, y, preset, kind: def.kind, w: def.w || w0 };
+        if (def.kind !== 'dormer') win.h = h0;
+        p.roof.windows = (Array.isArray(p.roof.windows) ? p.roof.windows : []).concat([win]);
+        if (p._rev != null) p._rev++;
+        if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
+        return { ok: true, why: '', win };
+      }
+    }
+    return { ok: false, why: 'nepavyko rasti laisvos vietos' };
+  }
+  function removeWindow(p, id) {
+    const L = (p.roof && p.roof.windows) || [], i = L.findIndex((w) => w.id === id);
+    if (i < 0) return { ok: false, why: 'nėra lango ' + id };
+    L.splice(i, 1);
+    if (p._rev != null) p._rev++;
+    if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
+    return { ok: true };
+  }
+  I.windows = { list: windows, add: addWindow, remove: removeWindow, presets: () => Object.keys(N.ROOF_WIN || {}).filter((k) => /^(sky|dormer)-/.test(k)).map((k) => Object.assign({ preset: k }, N.ROOF_WIN[k])) };
+
   I.roofs = Object.assign(I.roofs || {}, { forms, form, planShape, suitable, currentForm, applyForm, placeDormers, removeIsoDormers });
 })();
