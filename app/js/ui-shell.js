@@ -87,6 +87,7 @@
       if (save) ls.set(LS, JSON.stringify(this.ins));
       const A = this.app;
       if (A && A.plan && A.p) { A.plan.render(); if (A.renderMini) A.renderMini(); }
+      this.frame3d();
     },
     inset() { return Object.assign({}, this.ins); },
     setInset(o, save = true) { Object.assign(this.ins, o || {}); this.apply(save); const A = this.app; if (A && A.plan && !this.ins.off) setTimeout(() => A.plan.fit(), 30); },
@@ -118,7 +119,7 @@
       }
       if (save) ls.set('nk-swap', on ? '1' : '0');
       const A = this.app;
-      setTimeout(() => { if (A && A.v3) A.v3.resize(); if (A && A.plan && A.p) A.plan.fit(); }, 30);
+      setTimeout(() => { this.frame3d(); if (A && A.v3) A.v3.resize(); if (A && A.plan && A.p) A.plan.fit(); }, 30);
       return on;
     },
     toggleSwap() { return this.setSwap(!this._swap); },
@@ -135,8 +136,11 @@
     },
     camType() { const v = this.app && this.app.v3; return v ? v.camType || 'top' : 'top'; },
     renderCam() {
+      this.frame3d();
       const ct = this.camType();
-      document.querySelectorAll('#v3cam [data-cam]').forEach((b) => { const on = b.dataset.cam === ct; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      const ins = !!(this.app && this.app.v3 && this.app.v3.inside && this.app.v3.inside()); // kritikas 2 (7): „Viduje“ akių lygyje – ne „Iš viršaus“
+      if (!ins && this._inHint && this.app.setHint && ($('#hint') || {}).textContent === this._inHint) { this.app.setHint(''); this._inHint = null; } // išėjus iš kambario – „Viduje …“ užuomina nebetinka
+      document.querySelectorAll('#v3cam [data-cam]').forEach((b) => { const on = b.dataset.cam === ct && !ins; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
       if (this.popOpen) this.renderPop3();
     },
     setPop3(on) {
@@ -251,6 +255,7 @@
       $('#panel').setAttribute('aria-label', d ? t(DRAWERS[d]) : t('Skydelis'));
       this.zoneWords(A);
       this.syncFig();
+      this.frame3d();
       this.insideView(A, z);
       this.renderWhere();
       this.renderPrice();
@@ -277,24 +282,61 @@
         b.closest('li').classList.add('hz');
       });
     },
-    /** Kritikas 1 (6): „Vidus“ – 3D kamera į vidų: tik dabartinis aukštas be stogo, žiūrima iš viršaus į jo (ar pažymėto kambario) vidų. */
+    /** Kritikas 1 (6), kritikas 2 (7): „Vidus“ / „Viduje“ – 3D kamera kambaryje akių lygyje (pažymėtas arba didžiausias šio aukšto
+        kambarys, figūrėlės akių aukštis), tik šis aukštas be stogo; tempiant – apsidairoma, ratukas – žengti. „Lauke“ (ir Planas) –
+        atgal į namo vaizdą iš lauko. Grįžus iš stalčiaus (Sąmata / Statyba / Dokumentai) kamera lieka ten pat. */
     insideView(A, z) {
       if (DRAWERS[z]) return; // stalčiai kameros nekeičia
       const prev = this._zone, back = this._fromDrawer;
       this._zone = z;
       this._fromDrawer = false;
-      if (z !== 'in' || (prev === 'in' && !back)) return;
       const v = A.v3;
+      if (z !== 'in') {
+        if (prev !== z && v && !A.walking && v.inside && v.inside()) this.outsideView(A, z);
+        return;
+      }
+      if (prev === 'in' && !back) return;
       if (!v || !A.p) return;
+      if (prev !== 'in') this._cutPrev = !!A.cutaway;
       A.cutaway = true;
       v.setFocusLevel(A.level);
       v.setCutaway(true);
       const b = $('#v3cut'); if (b) b.classList.toggle('on', true);
       if (back) return; // grįžus iš stalčiaus – kamera ten pat
+      this.enterInside(A);
+    },
+    /** Kambarys „Viduje“ vaizdui: pažymėtas (ar jame esantis daiktas) šiame aukšte, kitaip – didžiausias šio aukšto kambarys. */
+    insideRoom(A, id) {
+      const rooms = A.p.rooms.filter((r) => r.level === A.level && !N.isOutdoor(r) && r.pts && r.pts.length >= 3);
+      if (id) { const r = rooms.find((q) => q.id === id); if (r) return r; }
+      const s = A.sel, o = s && A.selObj ? A.selObj() : null;
+      if (o && s.kind === 'room' && rooms.includes(o)) return o;
+      if (o && (s.kind === 'item' || s.kind === 'opening') && o.x != null) { const r = this.roomAt(o.x, o.y, A.level); if (r) return r; }
+      return rooms.reduce((best, r) => { const a = Math.abs(N.G.area(r.pts)); return !best || a > best.a ? { r, a } : best; }, null)?.r || null;
+    },
+    /** Kamera į kambarį akių lygyje (kritikas 2 (7)). Grąžina kambarį arba null (šiame aukšte kambarių nėra – lieka vaizdas iš viršaus be stogo). */
+    enterInside(A, id) {
+      A = A || this.app;
+      const v = A && A.v3;
+      if (!v || !A.p) return null;
+      if (A.walking) A.stopWalk();
+      const r = this.insideRoom(A, id);
+      if (!r || !v.insideView) { this.topInside(A); return null; }
+      if (!A.cutaway) { A.cutaway = true; v.setFocusLevel(A.level); v.setCutaway(true); const b = $('#v3cut'); if (b) b.classList.add('on'); }
+      const eye = N.clamp((A.p.settings && A.p.settings.userHeight) || 180, 100, 230) * 0.93;
+      v.insideView(r, eye);
+      this._inRoom = r.id;
+      // užuomina – įrankių užuominos vietoje (ne 3D apačioje, kur ją dengtų 2D langelis); po setStep → setTool('select')
+      const tx = t('Viduje: „{r}“, akių lygyje. Tempkite – apsidairyti, ratukas – žengti; „Pirmu asmeniu“ – vaikščioti.', { r: r.name || t('Kambarys') });
+      setTimeout(() => { if (A.setHint && A.v3 && A.v3.inside && A.v3.inside()) { A.setHint(tx, true); this._inHint = tx; } }, 0);
+      this.renderCam();
+      return r;
+    },
+    /** Atsarginis: aukšte kambarių nėra – iš viršaus į aukštą be stogo (kaip E1). */
+    topInside(A) {
+      const v = A.v3;
       try {
-        const rooms = A.p.rooms.filter((r) => r.level === A.level && !N.isOutdoor(r) && r.pts && r.pts.length >= 3);
-        const sel = A.sel && A.sel.kind === 'room' ? rooms.find((r) => r.id === A.sel.id) : null;
-        const pts = (sel ? [sel] : rooms).flatMap((r) => r.pts);
+        const pts = A.p.rooms.filter((r) => r.level === A.level && !N.isOutdoor(r) && r.pts && r.pts.length >= 3).flatMap((r) => r.pts);
         const o = v.orbit;
         if (!pts.length || !o || !o.target || !v._applyOrbit) return;
         const bb = N.G.bbox(pts), m = (c) => c / 100;
@@ -306,6 +348,34 @@
         v._applyOrbit();
         v.dirty = true;
       } catch (e) { console.warn('N.Shell vidus', e); }
+    },
+    /** „Lauke“ (ir Planas) po „Viduje“: namas iš lauko, „Be stogo“ – kaip buvo prieš „Vidų“. */
+    outsideView(A, z) {
+      const v = A.v3;
+      if (!v) return;
+      this._inRoom = null;
+      if (z === 'plan' && this._cutPrev === false && A.cutaway) { A.cutaway = false; v.setCutaway(false); const b = $('#v3cut'); if (b) b.classList.remove('on'); }
+      v.fitView();
+      this.renderCam();
+    },
+    /** Kritikas 2 (16): atvertas 2D langelis – 3D kadras (namas) centruojamas likusioje matomoje 3D dalyje (N.App.v3.setFrame). */
+    frame3d() {
+      const A = this.app, v = A && A.v3, main = $('#main');
+      if (!v || !v.setFrame || !main) return null;
+      let f = null;
+      if (!main.classList.contains('walk') && !this._swap && this.ins && !this.ins.off) {
+        const R = $('#v3').getBoundingClientRect(), C = $('#cv').getBoundingClientRect(), bar = $('#v3 .v3bar'), B = bar ? bar.getBoundingClientRect() : null;
+        if (R.width > 0 && R.height > 0 && C.width > 0 && C.height > 0) {
+          const W = R.width, H = R.height, top = B && B.height ? Math.max(0, B.bottom - R.top + 4) : 0;
+          const iw = C.right - R.left + 8, ih = R.bottom - C.top + 8;
+          const right = { x0: iw, y0: top, x1: W, y1: H }, above = { x0: 0, y0: top, x1: W, y1: H - ih };
+          const sc = (r) => { const w = r.x1 - r.x0, h = r.y1 - r.y0; return w > 80 && h > 80 ? Math.min(w / 1.5, h) : 0; }; // namas ~1,5 : 1
+          const r = sc(right) >= sc(above) ? right : above;
+          if (sc(r) > 0) f = { dx: (r.x0 + r.x1) / 2 - W / 2, dy: (r.y0 + r.y1) / 2 - H / 2, w: r.x1 - r.x0, h: r.y1 - r.y0 };
+        }
+      }
+      v.setFrame(f);
+      return f;
     },
     /** Vaikštant – „Lauke / Viduje · aukštas · kambarys“ pagal figūrėlės vietą (ne dažniau nei kas 150 ms). */
     onWalk() {
@@ -380,16 +450,17 @@
       const A = this.app;
       if (!A || !A.p) return;
       const z = this.drawer() ? this.last.zone : A.zone();
-      if (b.dataset.wio === 'in') { if (z === 'out' || z === 'site' || this.drawer()) A.setStep(z === 'plan' ? 'plan' : 'finish'); }
+      if (b.dataset.wio === 'in') { if (z === 'out' || z === 'site' || this.drawer()) A.setStep(z === 'plan' ? 'plan' : 'finish'); else this.enterInside(A); } // kritikas 2 (7): kamera – kambaryje akių lygyje
       else if (b.dataset.wio === 'out') { if (!(z === 'out' || z === 'site') || this.drawer()) A.setStep(this.lastOut || 'out'); }
       else if (b.dataset.wzone) A.setStep(b.dataset.wzone);
-      else if (b.dataset.wlv != null) { if (this.drawer()) this.closeDrawer(); A.setLevel(+b.dataset.wlv); }
+      else if (b.dataset.wlv != null) { if (this.drawer()) this.closeDrawer(); A.setLevel(+b.dataset.wlv); if (this._zone === 'in' && A.v3 && A.v3.inside && A.v3.inside()) this.enterInside(A); }
       else if (b.dataset.wroom) {
         const r = A.p.rooms.find((q) => q.id === b.dataset.wroom);
         if (!r) return;
         if (z === 'out' || z === 'site' || this.drawer()) A.setStep(z === 'plan' ? 'plan' : 'finish');
         if (r.level !== A.level) A.setLevel(r.level);
         A.select({ kind: 'room', id: r.id });
+        if (this._zone === 'in' || (A.v3 && A.v3.inside && A.v3.inside())) this.enterInside(A, r.id); // kritikas 2 (7): į tą kambarį
       }
       this.renderWhere();
     },

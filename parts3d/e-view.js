@@ -438,7 +438,7 @@
     setCutaway(b) {
       this.cutaway = !!b;
       // iš per žemo kampo sienos uždengia vidų – šiek tiek pakeliame kamerą
-      if (this.cutaway && this.mode === 'orbit' && this.orbit.phi > 0.9) { this.orbit.phi = 0.85; this._applyOrbit(); }
+      if (this.cutaway && this.mode === 'orbit' && !this.orbit.look && this.orbit.phi > 0.9) { this.orbit.phi = 0.85; this._applyOrbit(); }
       this._updateVisibility();
     }
     setStage(st) { this.stage = st || null; this._updateVisibility(); }
@@ -561,6 +561,7 @@
         this.renderer.domElement.focus();
       } else {
         this.camType = 'top';
+        this.orbit.look = false; // kritikas 2 (7): „Viduje“ vaizdas baigtas
         this.cam.fov = 42; this.cam.near = 0.1;
         this.headLamp.intensity = 0;
         this._applyOrbit();
@@ -876,6 +877,12 @@
       if (!['top', 'third', 'first'].includes(t)) return this.camType;
       const w = this.walk;
       const same = t === this.camType && (t === 'top') === (this.mode !== 'walk');
+      if (same && t === 'top' && this.orbit.look) { // kritikas 2 (7): iš „Viduje“ akių lygio – atgal į vaizdą iš viršaus
+        if (o.tween !== false) this._twStart(o.dur || 0.6);
+        this.fitView();
+        if (this.opts.onCamType) { try { this.opts.onCamType(this.camType); } catch (e) { console.error(e); } }
+        return t;
+      }
       if (same) return t;
       if (o.tween !== false) this._twStart(o.dur || 0.6);
       if (t === 'top') {
@@ -944,6 +951,7 @@
       if (type === 'top') {
         this._twStart(0.8);
         if (this.mode === 'walk') this.setCamType('top', { tween: false, center: false });
+        this._lookOff();
         const o = this.orbit, d = P.clone().sub(Tg), r = d.length() || 10;
         o.target.copy(Tg); o.radius = r; o.phi = Math.acos(N.clamp(d.y / r, -1, 1)); o.theta = Math.atan2(d.x, d.z);
         this._applyOrbit();
@@ -974,13 +982,14 @@
     _applyOrbit() {
       const o = this.orbit;
       o.phi = N.clamp(o.phi, 0.08, 1.52);
-      o.radius = N.clamp(o.radius, 2, 400);
+      o.radius = N.clamp(o.radius, o.look ? 0.4 : 2, 400);
       const sp = Math.sin(o.phi);
       this.cam.position.set(o.target.x + o.radius * sp * Math.sin(o.theta), o.target.y + o.radius * Math.cos(o.phi), o.target.z + o.radius * sp * Math.cos(o.theta));
       this.cam.lookAt(o.target);
     }
     fitView() {
       if (this.mode === 'walk') return;
+      this._lookOff();
       const p = this.p;
       // tuščias projektas – rodome visą sklypą 3/4 kampu iš viršaus
       if (p && p.site && !p.rooms.some((r) => !N.isOutdoor(r) && r.pts.length >= 3)) {
@@ -1004,12 +1013,78 @@
       const o = this.orbit;
       o.target.set(cx, Math.min(H * 0.35, 3), cz);
       o.theta = 0.62; o.phi = 1.08;
-      const fov = (this.cam.fov * Math.PI) / 180;
-      const asp = Math.max(0.5, this.cam.aspect);
+      // kritikas 2 (16): atvertas 2D langelis – kadruojama pagal likusią matomą 3D dalį (setFrame)
+      const fs = this._fsOn(), kh = fs ? N.clamp(fs.h / fs.H, 0.5, 1) : 1; // ne mažiau nei pusė vaizdo aukščio – namas nesumažėja per daug
+      const fov = 2 * Math.atan(Math.tan((this.cam.fov * Math.PI) / 360) * kh);
+      const asp = Math.max(0.5, fs ? fs.w / Math.max(1, fs.h) : this.cam.aspect);
       o.radius = (R / Math.sin(fov / 2)) * (asp < 1 ? 1 / asp : 1) * 0.95;
       this._applyOrbit();
       this.dirty = true;
     }
+    /** Ekrano taškas → NDC be 2D langelio poslinkio (raycast'ai sutampa su tuo, kas matoma ekrane). */
+    _ndc(cx, cy, r) {
+      const v = new T.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      const fs = this._fsOn();
+      if (fs) { v.x -= (2 * fs.dx) / fs.W; v.y += (2 * fs.dy) / fs.H; }
+      return v;
+    }
+    /** Kritikas 2 (16): laisva 3D dalis šalia 2D langelio – { dx, dy } (vaizdo centro poslinkis, px; + į dešinę / žemyn),
+        { w, h } (laisvos dalies dydis), W, H – 3D drobės dydis (CSS px). null – be poslinkio. Taikoma tik orbitinei kamerai. */
+    setFrame(f) {
+      const ok = f && isFinite(f.dx) && isFinite(f.dy) && (Math.abs(f.dx) >= 1 || Math.abs(f.dy) >= 1);
+      const nf = ok ? { dx: Math.round(f.dx), dy: Math.round(f.dy), w: Math.max(1, f.w), h: Math.max(1, f.h) } : null;
+      const same = JSON.stringify(nf) === JSON.stringify(this._fs || null);
+      this._fs = nf;
+      if (!same) this.dirty = true;
+      return !same;
+    }
+    frame() { return this._fs ? Object.assign({}, this._fs) : null; }
+    _fsOn() {
+      const f = this._fs;
+      if (!f || this.mode === 'walk' || this._busy) return null;
+      const el = this.renderer && this.renderer.domElement, R = el && el.getBoundingClientRect();
+      if (!R || !R.width || !R.height) return null;
+      return { dx: f.dx, dy: f.dy, w: f.w, h: f.h, W: R.width, H: R.height };
+    }
+    /** Kritikas 2 (7): „Viduje“ – kamera kambaryje akių lygyje (orbitinė, tempiant – apsidairoma vietoje, ratukas – žengti pirmyn / atgal).
+        r – kambarys, eye – akių aukštis virš grindų, cm (figūrėlės ūgis × 0,93). Grąžina true, jei kamera pastatyta. */
+    insideView(r, eye) {
+      const p = this.p;
+      if (!p || !r || !r.pts || r.pts.length < 3) return false;
+      if (this.mode === 'walk') this.setMode('orbit');
+      const pts = r.pts;
+      let c = N.labelPoint ? N.labelPoint(pts) : G.centroid(pts);
+      if (!G.inPoly(c, pts)) c = G.centroid(pts);
+      // kamera – kambario kampe (toliausia viršūnė, kurios link 0,7 / 0,55 / 0,4 kelio dar kambaryje), žvilgsnis – per kambarį
+      const vs = pts.map((v) => [v, G.dist(v, c)]).sort((a, b) => b[1] - a[1]);
+      let cam = null;
+      for (const k of [0.7, 0.55, 0.4, 0.25]) {
+        for (const [v] of vs) { const q = [c[0] + (v[0] - c[0]) * k, c[1] + (v[1] - c[1]) * k]; if (G.inPoly(q, pts)) { cam = q; break; } }
+        if (cam) break;
+      }
+      if (!cam) cam = [c[0] + 1, c[1] + 1];
+      const fy = this._floorAt ? this._floorAt(c[0], c[1], r.level).y : M(N.levelZ(p, r.level));
+      const L = N.getLevel(p, r.level) || { height: 270 };
+      const ey = fy + Math.min(N.clamp(eye || 167, 90, 215) / 100, M(L.height) - 0.25);
+      const o = this.orbit;
+      this._twStart(0.6);
+      o.look = true;
+      o.target.set(M(c[0]), Math.max(fy + 0.6, ey - 0.45), M(c[1]));
+      const d = new T.Vector3(M(cam[0]) - o.target.x, ey - o.target.y, M(cam[1]) - o.target.z), rr = Math.max(0.45, d.length());
+      o.radius = rr; o.phi = Math.acos(N.clamp(d.y / rr, -1, 1)); o.theta = Math.atan2(d.x, d.z);
+      if (this.cam.fov !== 60) { this.cam.fov = 60; this.cam.updateProjectionMatrix(); }
+      this._applyOrbit();
+      this.dirty = true;
+      return true;
+    }
+    /** Išeinama iš „Viduje“ vaizdo: įprasta orbitinė kamera. */
+    _lookOff() {
+      const o = this.orbit;
+      if (!o || !o.look) return;
+      o.look = false;
+      if (this.mode !== 'walk' && this.cam.fov !== 42) { this.cam.fov = 42; this.cam.updateProjectionMatrix(); }
+    }
+    inside() { return !!(this.orbit && this.orbit.look); }
 
     /* ---------- Įvykiai ---------- */
     _bind() {
@@ -1037,6 +1112,12 @@
             const right = new T.Vector3().setFromMatrixColumn(this.cam.matrix, 0);
             const fwd = new T.Vector3(Math.sin(o.theta), 0, Math.cos(o.theta));
             o.target.addScaledVector(right, -dx * s).addScaledVector(fwd, -dy * s);
+            this._applyOrbit();
+          } else if (this.orbit.look) { // kritikas 2 (7): viduje – apsidairoma (kamera stovi, sukasi žvilgsnis)
+            const o = this.orbit, c = this.cam.position.clone();
+            o.theta -= dx * 0.0042; o.phi = N.clamp(o.phi - dy * 0.0035, 0.08, 1.52);
+            const sp = Math.sin(o.phi);
+            o.target.set(c.x - o.radius * sp * Math.sin(o.theta), c.y - o.radius * Math.cos(o.phi), c.z - o.radius * sp * Math.cos(o.theta));
             this._applyOrbit();
           } else {
             const o = this.orbit;
@@ -1068,6 +1149,7 @@
           const hit = f < 1 ? this._ray(e, true) : null;
           if (hit) o.target.lerp(hit.point, 1 - f);
           o.radius *= f;
+          if (o.look && o.radius > 6) this._lookOff();
           this._applyOrbit();
           this.dirty = true;
         },
@@ -1109,7 +1191,7 @@
     _ray(e, any) {
       const el = this.renderer.domElement;
       const r = el.getBoundingClientRect();
-      const v = new T.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      const v = this._ndc(e.clientX, e.clientY, r);
       const rc = (this._rc = this._rc || new T.Raycaster());
       rc.setFromCamera(v, this.cam);
       const objs = this.root.children.filter((o) => o.visible);
@@ -1133,7 +1215,7 @@
       const hits = (() => {
         const el = this.renderer.domElement;
         const r = el.getBoundingClientRect();
-        const v = new T.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+        const v = this._ndc(e.clientX, e.clientY, r);
         const rc = (this._rc = this._rc || new T.Raycaster());
         rc.setFromCamera(v, this.cam);
         return rc.intersectObjects(this.root.children.filter((o) => o.visible), true);
@@ -1197,7 +1279,9 @@
       PBR_LOOP = true;
       const tf = performance.now();
       const fig = this._figPre ? this._figPre() : null; // E2: figūrėlė (e2-figura.js) – tik šiame kadre, ne nuotraukose ir video
-      try { this.renderer.render(this.scene, this.cam); } finally { PBR_LOOP = false; if (fig) this.scene.remove(fig); }
+      const fs = this._fsOn(); // kritikas 2 (16): atvertas 2D langelis – namas likusios 3D dalies centre (tik šiame kadre)
+      if (fs) { const c = this.renderer.domElement; this.cam.setViewOffset(c.width, c.height, -fs.dx * c.width / fs.W, -fs.dy * c.height / fs.H, c.width, c.height); }
+      try { this.renderer.render(this.scene, this.cam); } finally { PBR_LOOP = false; if (fig) this.scene.remove(fig); if (fs) this.cam.clearViewOffset(); }
       this._ftMark(tf);
     }
     /** Pasyvus spartos matas (nuotraukos trukmės įverčiui): įprasto kadro trukmė iki GPU pabaigos, matuojama WebGL2 „fence“

@@ -751,3 +751,35 @@ main.swap #inSwap{color:var(--accent)}
 /* E2: 3D mygtukų juosta – tik turinio pločio, niekada po stalčiumi (Sąmata / Statyba / Dokumentai dengia 3D dešinę dalį) */
 body[data-drawer] #v3 .v3bar{max-width:calc(100% - var(--dw) + var(--side) - 28px)}
 .vseg{flex-wrap:wrap;max-width:100%}
+/* Kritikas 2 (9): tuščioje pradžioje (nėra nė vieno kambario) 3D įrankiai paslėpti – lieka „Rodyti visą“ ir 2D langelio mygtukas */
+body.p-norooms #v3 .v3bar>:not(#v3fit):not(#v3big),body.p-norooms #v3pop{display:none!important}
+/* Kritikas 2 (10): dešinė juosta niekada neslenka horizontaliai – turinys telpa pločiu (ilgi žodžiai, lentelės, laukai, žymos) */
+.pb{overflow-x:hidden;overflow-wrap:break-word}
+.pb>*,.pb div,.pb section,.pb label,.pb details,.pb form,.pb fieldset,.pb li,.pb p{min-width:0;max-width:100%}
+.pb img,.pb svg:not(.ic),.pb canvas,.pb video,.pb iframe{max-width:100%;height:auto}
+.pb input,.pb select,.pb textarea{max-width:100%;min-width:0}
+.pb table{max-width:100%}
+.pb td,.pb th{overflow-wrap:anywhere}
+.pb pre,.pb code{white-space:pre-wrap;overflow-wrap:anywhere}
+.pb .chip,.pb .ty,.pb .btn{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.pb .chip{flex:0 1 auto;text-align:left}
+.pb .row>*,.pb .nf>*{min-width:0}
+.pb .engtbl,.pb table.cmp{table-layout:auto;font-size:11.5px}
+.pb .engtbl td,.pb .engtbl th,.pb table.cmp td,.pb table.cmp th{padding-left:2px;padding-right:2px;white-space:normal}
+/* Kritikas 2 (6): sienos skydelis – vidinė pusė (kambarys) ir išorinė pusė (fasadas) atskirai */
+.ip-side{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;margin-top:12px;background:var(--paper)}
+.ip-side>h2{margin:0 0 6px;color:var(--ink2)}
+.ip-side .mp-side>h2{margin-top:6px!important;font-size:12px}
+.ip-side .ip-sidenote{margin:0;font-size:12.5px}
+/* Kritikas 2 (12): pasiūlymas (projektas dar kuriamas) – ramus, ne klaida */
+.nf.nk-s{border-color:light-dark(#cfe0f5,#2b3b52);background:light-dark(#f4f8fd,#1b2330)}
+.nf.nk-s em{color:var(--blue,#2f6fd6)}
+/* Kritikas 2 (13): zonos „tikrinti“ sąrašas – vienas sakinys ir mygtukas */
+.zi-u .zi-why{display:block;margin:2px 0 0;font-size:12.5px;color:var(--ink2)}
+.zi-u .zi-miss{display:block;font-size:12px;color:var(--mut)}
+.zi-u .row{margin-top:6px}
+/* Kritikas 2: versijos paaiškinimas ir tererių paaiškinimas */
+.us-vq{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);font:600 12px/1 var(--font,Inter);padding:0;margin-left:2px;cursor:pointer;flex:none}
+.us-vq:hover{color:var(--ink)}
+.hpop{position:fixed;z-index:60;max-width:320px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 8px 28px var(--shadow)}
+.hpop p{margin:0 0 8px}.hpop .row{margin-top:6px}

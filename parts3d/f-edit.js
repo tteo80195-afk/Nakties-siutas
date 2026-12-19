@@ -23,7 +23,7 @@
   };
   const rayFrom = (v, e) => {
     const r = v.renderer.domElement.getBoundingClientRect();
-    const q = new T.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    const q = v._ndc ? v._ndc(e.clientX, e.clientY, r) : new T.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); // kritikas 2 (16): su 2D langelio poslinkiu
     const rc = (v._erc = v._erc || new T.Raycaster());
     rc.setFromCamera(q, v.cam);
     return rc;

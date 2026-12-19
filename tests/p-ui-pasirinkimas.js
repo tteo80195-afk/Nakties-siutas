@@ -145,7 +145,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
       const v = N.App.v3, o = v.ctx.pick.get(id); if (!o) return null;
       o.updateMatrixWorld(true);
       const bx = new THREE.Box3().setFromObject(o), r = v.renderer.domElement.getBoundingClientRect();
-      const S = (x, y, z) => { const q = new THREE.Vector3(x, y, z).project(v.cam); return [r.left + (q.x + 1) / 2 * r.width, r.top + (1 - q.y) / 2 * r.height]; };
+      const fo = (v.frame && v.frame()) || { dx: 0, dy: 0 }; // kritikas 2 (16): 2D langelio poslinkis
+      const S = (x, y, z) => { const q = new THREE.Vector3(x, y, z).project(v.cam); return [r.left + (q.x + 1) / 2 * r.width + fo.dx, r.top + (1 - q.y) / 2 * r.height + fo.dy]; };
       const c = bx.getCenter(new THREE.Vector3()), sc = S(c.x, c.y, c.z);
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const X of [bx.min.x, bx.max.x]) for (const Y of [bx.min.y, bx.max.y]) for (const Z of [bx.min.z, bx.max.z]) { const q = S(X, Y, Z); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
@@ -223,7 +224,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
         return { key: N.wallKey(w), P: [P.x, P.y, P.z] };
       });
       await wait(700);
-      const wpt = () => pg.evaluate((P) => { const v = N.App.v3, q = new THREE.Vector3(...P).project(v.cam), r = v.renderer.domElement.getBoundingClientRect(), x = r.left + (q.x + 1) / 2 * r.width, y = r.top + (1 - q.y) / 2 * r.height; return { x, y, on: document.elementFromPoint(x, y) === v.renderer.domElement }; }, W.P);
+      const wpt = () => pg.evaluate((P) => { const v = N.App.v3, q = new THREE.Vector3(...P).project(v.cam), r = v.renderer.domElement.getBoundingClientRect(), fo = (v.frame && v.frame()) || { dx: 0, dy: 0 }, x = r.left + (q.x + 1) / 2 * r.width + fo.dx, y = r.top + (1 - q.y) / 2 * r.height + fo.dy; return { x, y, on: document.elementFromPoint(x, y) === v.renderer.domElement }; }, W.P);
       let WP = await wpt();
       for (let k = 0; k < 10 && !WP.on; k++) { await pg.evaluate(() => { const v = N.App.v3, rt = new THREE.Vector3().setFromMatrixColumn(v.cam.matrix, 0), up = new THREE.Vector3().setFromMatrixColumn(v.cam.matrix, 1); v.orbit.target.addScaledVector(rt, -1).addScaledVector(up, -0.5); v._applyOrbit(); v.dirty = true; }); await wait(300); WP = await wpt(); }
       await pg.evaluate(() => { const pb = document.getElementById('pb'); pb.scrollTop = 400; });

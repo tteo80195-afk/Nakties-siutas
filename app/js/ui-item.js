@@ -231,7 +231,10 @@
      pertvara { kind: 'fwall', id, level }; sija / kolona { kind: 'support', id }; sklypo objektas { kind: 'siteobj', id } ('site' –
      sinonimas); stogas { kind: 'roof', id } (id iš N.Core.roofs.list(p): main, rf-…, exp<aukštas>); fasado zona
      { kind: 'facadeZone', key: wallProps raktas, role: 'main' | 'accent' | 'gable' | 'plinth' }. Stogą ir fasado zoną 3D
-     paspaudimu dar nepažymi (stogo / fasado tinkleliai be userData.pick) – kol kas N.App.select({ kind: 'roof', id: 'main' }). */
+     paspaudimu dar nepažymi (stogo / fasado tinkleliai be userData.pick) – kol kas N.App.select({ kind: 'roof', id: 'main' }).
+     Kritikas 2 (6): sienos dalis gali nurodyti side: 'in' | 'out' – tada ji rodoma sienos pusės skyriuje: 'in' – „Vidinė pusė (kambarys)“
+     (vidinei sienai – kiekvienam iš dviejų kambarių atskirai), 'out' – „Išorinė pusė (fasadas)“ (tik išorinei sienai). render / onInput /
+     onClick gauna sel su side ir room (kambario id; 'out' – null). Dalis be side – bendroje skydelio dalyje. N.ItemPanel.sides(sel). */
   const PARTS = new Map();
   const ALIAS = { site: 'siteobj' };
   const HEAD = { roof: 1, facadeZone: 1 };
@@ -247,15 +250,15 @@
     if (s.kind === 'facadeZone') return !!s.key;
     return true;
   }
-  function partsFor(sel) {
+  const SIDES = ['in', 'out'];
+  /** Dalys šiam pažymėjimui. side: undefined – visos; null – be pusės (sienai – bendros); 'in' / 'out' – tos pusės (tik sienai). */
+  function partsFor(sel, side) {
     if (!sel) return [];
-    return [...PARTS.values()].filter((x) => x.kinds.includes('*') || x.kinds.includes(sel.kind)).sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
+    const wall = sel.kind === 'wall';
+    return [...PARTS.values()].filter((x) => (x.kinds.includes('*') || x.kinds.includes(sel.kind)) && (!wall || side === undefined || (side === null ? !x.side : x.side === side)))
+      .sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
   }
-  function renderParts(app) {
-    const s = app.sel, L = partsFor(s);
-    if (!L.length || !alive(app, s)) return '';
-    let D = null;
-    try { D = N.Core && N.Core.derive ? N.Core.derive(app.p) : null; } catch (err) { console.error('ItemPanel derive', err); }
+  function renderList(app, s, L, D, extra) {
     return L.map((x) => {
       let h;
       try { h = x.render(s, app.p, D); } catch (err) { console.error('ItemPanel ' + x.id, err); return `<div class="ip-part" data-ip="${esc(x.id)}">${errNote(x.title || x.id)}</div>`; }
@@ -263,7 +266,40 @@
       const tp = document.createElement('template');
       tp.innerHTML = String(h);
       tp.content.querySelectorAll('input, select, textarea, button').forEach((el) => el.setAttribute('data-ip', x.id));
-      return `<div class="ip-part" data-ip="${esc(x.id)}">${x.title ? `<h2>${esc(x.title)}</h2>` : ''}${tp.innerHTML}</div>`;
+      return `<div class="ip-part" data-ip="${esc(x.id)}"${extra || ''}>${x.title ? `<h2>${esc(x.title)}</h2>` : ''}${tp.innerHTML}</div>`;
+    }).join('');
+  }
+  const derive = (app) => { try { return N.Core && N.Core.derive ? N.Core.derive(app.p) : null; } catch (err) { console.error('ItemPanel derive', err); return null; } };
+  function renderParts(app) {
+    const s = app.sel, L = partsFor(s, s && s.kind === 'wall' ? null : undefined);
+    if (!L.length || !alive(app, s)) return '';
+    return renderList(app, s, L, derive(app));
+  }
+  /** Kritikas 2 (6): sienos pusės – kiekvienai pusei atskiras skyrius. Išorinė siena: „Vidinė pusė (kambarys)“ ir „Išorinė pusė (fasadas)“;
+      vidinė siena – abu kambariai („Pusė į kambarį „…““). Skyriuje – akcentinės sienos parinktys (N.MatPicker.sideBlock) ir dalys su
+      side: 'in' (kiekvienam kambariui; sel.side = 'in', sel.room = kambario id) arba side: 'out' (sel.side = 'out'). */
+  function sides(app, s) {
+    const w = s && s.wall, p = app.p;
+    if (!w || !p) return [];
+    const rooms = (w.rooms || []).map((id) => p.rooms.find((r) => r.id === id)).filter((r) => r && !(N.isOutdoor && N.isOutdoor(r)));
+    const L = rooms.map((r) => ({ side: 'in', room: r, title: w.ext || rooms.length < 2 ? t('Vidinė pusė ({r})', { r: r.name || t('kambarys') }) : t('Pusė į kambarį „{r}“', { r: r.name || t('kambarys') }) }));
+    if (w.ext) L.push({ side: 'out', room: null, title: t('Išorinė pusė (fasadas)') });
+    return L;
+  }
+  function wallSides(app, s) {
+    s = s || app.sel;
+    if (!s || s.kind !== 'wall' || !s.wall) return '';
+    const D = derive(app), w = s.wall;
+    return sides(app, s).map((x) => {
+      const ss = Object.assign({}, s, { side: x.side, room: x.room ? x.room.id : null });
+      const attr = ` data-side="${x.side}"${x.room ? ` data-room="${esc(x.room.id)}"` : ''}`;
+      let body = '';
+      if (x.side === 'in' && N.MatPicker && N.MatPicker.sideBlock) { try { body += N.MatPicker.sideBlock(app, Object.assign({}, w, { rooms: [x.room.id] })); } catch (err) { console.error('ui-item sideBlock', err); } }
+      body += renderList(app, ss, partsFor(s, x.side), D, attr);
+      if (!body) body = x.side === 'out'
+        ? `<p class="mu ip-sidenote">${esc(t('Fasado apdaila keičiama „Išorė“ → „Fasadas“.'))}</p><div class="row"><button type="button" class="btn sm" data-ipgo="out">${esc(t('Atidaryti išorę'))}</button></div>`
+        : `<p class="mu ip-sidenote">${esc(t('Šios pusės apdaila – kaip viso kambario.'))}</p>`;
+      return `<section class="ip-side"${attr} aria-label="${esc(x.title)}"><h2>${esc(x.title)}</h2>${body}</section>`;
     }).join('');
   }
   /** Antraštė objektams, kurių senasis skydelis neturi (stogas, fasado zona). */
@@ -278,7 +314,9 @@
   }
   /** Dalies tvarkyklė – klaida rodoma pranešimu, skydelis veikia toliau. */
   function call(app, x, fn, e) {
-    try { return x[fn](e, app.sel, app.p) === true; } catch (err) {
+    const sec = e && e.target && e.target.closest && e.target.closest('[data-side]'); // sienos pusė: sel.side, sel.room
+    const sel = sec && app.sel ? Object.assign({}, app.sel, { side: sec.dataset.side, room: sec.dataset.room || null }) : app.sel;
+    try { return x[fn](e, sel, app.p) === true; } catch (err) {
       console.error('ItemPanel ' + x.id + '.' + fn, err);
       if (app.toast) app.toast(t('Dalies „{n}“ veiksmas nepavyko. Pabandykite dar kartą.', { n: x.title || x.id }));
       return true;
@@ -288,16 +326,18 @@
     register(id, def) {
       if (!id || typeof id !== 'string' || !def || typeof def.render !== 'function') throw new Error('N.ItemPanel.register(id, { kinds, render }) – reikia id ir render');
       const kinds = (Array.isArray(def.kinds) && def.kinds.length ? def.kinds : ['item']).map((k) => ALIAS[k] || k);
-      PARTS.set(id, Object.assign({}, def, { id, kinds, order: isFinite(def.order) ? +def.order : 100 }));
+      PARTS.set(id, Object.assign({}, def, { id, kinds, order: isFinite(def.order) ? +def.order : 100, side: SIDES.includes(def.side) ? def.side : null }));
       this.refresh();
       return this;
     },
     /** Naujos pažymėjimo rūšies (pvz. 'ramp') antraštė: fn(app, sel) → HTML; skydelyje – antraštė ir šios rūšies dalys (be senojo skydelio). */
     head(kind, fn) { if (kind && typeof fn === 'function') HEAD[kind] = fn; return this; },
     unregister(id) { const had = PARTS.delete(id); if (had) this.refresh(); return had; },
-    list() { return [...PARTS.values()].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1)).map((x) => ({ id: x.id, kinds: x.kinds.slice(), order: x.order, title: x.title || '' })); },
+    list() { return [...PARTS.values()].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1)).map((x) => ({ id: x.id, kinds: x.kinds.slice(), order: x.order, title: x.title || '', side: x.side || null })); },
     /** Dalys, rodomos šiam pažymėjimui (numatytai – dabartiniam). */
     for(sel) { return partsFor(sel === undefined ? A.sel : sel).map((x) => x.id); },
+    /** Kritikas 2 (6): sienos pusės [{ side: 'in' | 'out', room: kambario id | null, title }] pažymėtai (ar nurodytai) sienai. */
+    sides(sel) { const s = sel === undefined ? A.sel : sel; return sides(A, s).map((x) => ({ side: x.side, room: x.room ? x.room.id : null, title: x.title })); },
     /** Perpiešia skydelį, jei kas nors pažymėta (pvz., kai dalies duomenys įkelti vėliau). */
     refresh() { if (A.p && A.sel && A.renderPanel) A.renderPanel(); },
     /** Dalies kainos pokytis: { delta } € arba null (dalis be quote ar klaida). */
@@ -319,7 +359,19 @@
     let blk = '', parts = '';
     try { blk = block(this); } catch (err) { console.error('ui-item', err); }
     try { parts = renderParts(this); } catch (err) { console.error('ItemPanel', err); }
-    try { return inject(h, blk + parts); } catch (err) { console.error('ui-item', err); return h; }
+    let out;
+    try { out = inject(h, blk + parts); } catch (err) { console.error('ui-item', err); out = h; }
+    if (this.sel.kind === 'wall') { // kritikas 2 (6): pusių skyriai – prieš apatinę pastabą
+      let sd = '';
+      try { sd = wallSides(this, this.sel); } catch (err) { console.error('ui-item wallSides', err); }
+      if (sd) {
+        const tp = document.createElement('template');
+        tp.innerHTML = out;
+        const notes = [...tp.content.children].filter((el) => el.classList.contains('note'));
+        if (notes.length) { notes[notes.length - 1].insertAdjacentHTML('beforebegin', sd); out = tp.innerHTML; } else out += sd;
+      }
+    }
+    return out;
   });
   wrap(A, 'panelInput', function (orig, e, live) {
     const el = e && e.target;
@@ -332,6 +384,8 @@
     return orig.call(this, e, live);
   });
   wrap(A, 'panelClick', function (orig, e) {
+    const go = e && e.target && e.target.closest && e.target.closest('[data-ipgo]');
+    if (go) { this.setStep(go.dataset.ipgo); return; } // sienos išorinė pusė → „Išorė“
     const x = partOf(e && e.target);
     if (x && typeof x.onClick === 'function' && call(this, x, 'onClick', e)) return;
     return orig.call(this, e);
@@ -352,5 +406,5 @@
     return orig.call(this, e);
   });
 
-  N.UIItem = { fields, block, input, MoveMode: MM };
+  N.UIItem = { fields, block, input, wallSides, MoveMode: MM };
 })();

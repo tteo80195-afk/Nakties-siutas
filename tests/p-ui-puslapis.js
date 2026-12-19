@@ -159,13 +159,12 @@ function staticCheck() {
   chk(w.io === 'Viduje' && w.zone === 'in' && /^1 aukštas/.test(w.crumb), '„Viduje“ grąžina į vidaus įrankius', JSON.stringify(w));
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(200); w = await W();
   chk(!w.pop && w.cv, 'Esc uždaro „Kur esu“ langą (kelias lieka matomas)', JSON.stringify(w));
-  // kritikas 1 (6): „Vidus“ – 3D kamera į vidų (dabartinis aukštas be stogo, iš viršaus)
+  // kritikas 1 (6), kritikas 2 (7): „Vidus“ – 3D kamera kambaryje akių lygyje (dabartinis aukštas be stogo)
   await click('#steps [data-zone="plan"]', 500);
   await pg.evaluate(() => { const A = N.App; A.cutaway = false; if (A.v3) { A.v3.setCutaway(false); A.v3.fitView(); } });
-  const cam0 = await pg.evaluate(() => (N.App.v3 ? N.App.v3.orbit.phi : null));
   await click('#steps [data-zone="in"]', 700);
-  const cam = await pg.evaluate(() => { const A = N.App, v = A.v3; return v ? { cut: A.cutaway && v.cutaway, focus: v.focus === A.level, phi: v.orbit.phi, btn: document.querySelector('#v3cut').classList.contains('on'), ty: +v.orbit.target.y.toFixed(2) } : null; });
-  chk(cam && cam.cut && cam.focus && cam.btn && cam.phi < cam0 && cam.phi <= 0.8, '„Vidus“ perjungia 3D kamerą į vidų: tik šis aukštas be stogo, žiūrima iš viršaus į kambarius', JSON.stringify({ cam0, cam }));
+  const cam = await pg.evaluate(() => { const A = N.App, v = A.v3; if (!v) return null; const c = v.cam.position, r = A.p.rooms.find((q) => q.level === A.level && !N.isOutdoor(q) && N.G.inPoly([c.x * 100, c.z * 100], q.pts)); return { cut: A.cutaway && v.cutaway, focus: v.focus === A.level, inside: v.inside(), room: r ? r.name : null, eye: +(c.y - N.levelZ(A.p, A.level) / 100).toFixed(2), btn: document.querySelector('#v3cut').classList.contains('on') }; });
+  chk(cam && cam.cut && cam.focus && cam.btn && cam.inside && cam.room && cam.eye > 1.3 && cam.eye < 2, '„Vidus“ perjungia 3D kamerą į vidų: tik šis aukštas be stogo, kamera kambaryje akių lygyje', JSON.stringify(cam));
   await click('#steps [data-zone="cost"]', 600); await click('#dclose', 600);
   const cam2 = await pg.evaluate(() => { const A = N.App, v = A.v3; return v ? { cut: A.cutaway && v.cutaway, step: A.step } : null; });
   chk(cam2 && cam2.cut && cam2.step === 'finish', 'uždarius stalčių grįžtama į Vidų, vaizdas lieka viduje', JSON.stringify(cam2));

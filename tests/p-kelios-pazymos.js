@@ -193,7 +193,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     const g = v._gz; if (!g || !g.visible) return { vis: false };
     g.updateMatrixWorld(true); v.cam.updateMatrixWorld(true);
     const r = v.renderer.domElement.getBoundingClientRect();
-    const S = (p) => { const q = p.clone().project(v.cam); return [r.left + (q.x + 1) / 2 * r.width, r.top + (1 - q.y) / 2 * r.height]; };
+    const fo = (v.frame && v.frame()) || { dx: 0, dy: 0 }; // kritikas 2 (16): 2D langelio poslinkis
+    const S = (p) => { const q = p.clone().project(v.cam); return [r.left + (q.x + 1) / 2 * r.width + fo.dx, r.top + (1 - q.y) / 2 * r.height + fo.dy]; };
     const c = g.position.clone(), sc = g.scale.x, a = S(c.clone().add(new THREE.Vector3(0.45 * sc, 0, 0))), b = S(c.clone().add(new THREE.Vector3(0.75 * sc, 0, 0)));
     const el = document.elementFromPoint(a[0], a[1]);
     return { vis: true, a, b, on: el === v.renderer.domElement, el: el && (el.tagName + '#' + el.id + ' ' + (el.closest('[id]') || {}).id), cv: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], x: it.x, y: it.y, hit: v._gzHit({ clientX: a[0], clientY: a[1] }) };

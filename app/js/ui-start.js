@@ -16,6 +16,7 @@
   const VERS = ['simple', 'builder'];
   const ok = (v) => VERS.includes(v);
   const NAME = { simple: 'Paprasta', builder: 'Statybininkams' };
+  const VHELP = { simple: 'Paprasta: planas, apdaila, išorė ir aplinka, viena aiški kaina ir statybos laikas.', builder: 'Statybininkams: savikaina, antkainis, kaina užsakovui, savi įkainiai, PP, IFC' };
   const ICON = {
     tpl: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22L18 12l12 10"/><path d="M9 20v16h18V20"/><path d="M15 36v-7h6v7"/><path d="M28 18l8-6 8 6"/><path d="M30 17v19h12V17" opacity=".55"/></svg>',
     blank: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6h17l9 9v27H12z"/><path d="M29 6v9h9"/><path d="M25 24v12M19 30h12"/></svg>',
@@ -110,7 +111,9 @@
       const d = document.createElement('div');
       d.id = 'us-ver'; d.className = 'us-ver'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', t('Versija'));
       d.title = t('Versija: Paprasta arba Statybininkams (savikaina, antkainis, savi įkainiai). Keičiama bet kada, saugoma projekte.');
-      d.innerHTML = `<span class="us-vl">${t('Versija')}</span>` + VERS.map((k) => `<button type="button" data-usver="${k}" aria-pressed="false">${t(NAME[k])}</button>`).join('');
+      // Kritikas 2 (14): vienintelė versijos vieta – šis jungiklis; trumpas paaiškinimas prie jo
+      d.innerHTML = `<span class="us-vl">${t('Versija')}</span>` + VERS.map((k) => `<button type="button" data-usver="${k}" aria-pressed="false" title="${esc(t(VHELP[k]))}">${t(NAME[k])}</button>`).join('')
+        + `<button type="button" class="us-vq" data-usvq="1" aria-label="${esc(t('Kuo skiriasi versijos?'))}" title="${esc(t(VHELP.builder))}">?</button>`;
       host.insertBefore(d, host.firstChild);
       U.paint();
     },
@@ -118,7 +121,20 @@
     markMenu() {
       U.BUILDER_MENU.forEach((m) => { const b = document.querySelector(`#menu [data-m="${m}"]`); if (b) b.classList.add('builder-only'); });
     },
-    BUILDER_MENU: ['pp', 'ppzip', 'ifc', 'trades', 'changes', 'rfi'],
+    BUILDER_MENU: ['pp', 'ppzip', 'ifc', 'trades', 'changes', 'rfi', 'pro'],
+    /** Kritikas 2 (14): versijų paaiškinimas prie jungiklio (b – „?“ mygtukas; null – uždaryti). */
+    help(b) {
+      if (U._help) { U._help.remove(); U._help = null; if (!b) return; }
+      if (!b) return;
+      const d = document.createElement('div');
+      d.className = 'card hpop'; d.id = 'us-vhelp'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', t('Versijos'));
+      d.innerHTML = `<p><b>${esc(t('Paprasta'))}</b> – ${esc(t('planas, apdaila, išorė ir aplinka, viena aiški kaina ir statybos laikas.'))}</p><p><b>${esc(t('Statybininkams'))}</b> – ${esc(t('savikaina, antkainis, kaina užsakovui, savi įkainiai, statybos leidimo paketas (PP), BIM modelis (IFC).'))}</p><p class="mu">${esc(t('Abi versijos dirba su tuo pačiu projektu – perjunkite bet kada.'))}</p>`;
+      document.body.appendChild(d);
+      const r = b.getBoundingClientRect();
+      d.style.top = Math.round(r.bottom + 8) + 'px';
+      d.style.left = Math.round(Math.max(8, Math.min(innerWidth - d.offsetWidth - 8, r.right - d.offsetWidth))) + 'px';
+      U._help = d;
+    },
 
     /** Kabliukai: projekto atidarymas, atšaukimas, statybininko režimo dialogas. */
     install() {
@@ -151,6 +167,9 @@
         N.Pro.save._us = true;
       }
       document.addEventListener('click', (e) => {
+        const vq = e.target.closest('[data-usvq]');
+        if (vq) { e.preventDefault(); U.help(vq); return; }
+        if (U._help && !e.target.closest('.hpop')) U.help(null);
         const vb = e.target.closest('[data-usver]');
         if (vb) { e.preventDefault(); U.setVersion(vb.dataset.usver); return; }
         const vw = e.target.closest('#start [data-usv]');

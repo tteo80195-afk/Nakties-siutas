@@ -33,7 +33,7 @@
   </ol>
   <div class="hr">
     <span id="saved" class="saved">Išsaugota</span>
-    <button class="wallet" id="wallet" title="Tereriai – statybų žaidimo valiuta (ne namo kaina eurais). 1 T atitinka 1 €"><span class="wl">Tereriai</span><b id="bal">1 000 000 T</b></button>
+    <button class="wallet" id="wallet" title="Tereriai – statybų žaidimo pinigai: jais apmokate statybų simuliaciją; tikroji kaina – eurais juostelėje." aria-label="Tereriai – statybų žaidimo pinigai. Spustelėkite – paaiškinimas"><span class="wl">Tereriai</span><b id="bal">1 000 000 T</b></button>
     <button class="hb" id="undo" title="Atšaukti (Ctrl+Z)" aria-label="Atšaukti"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button>
     <button class="hb" id="redo" title="Pakartoti (Ctrl+Y)" aria-label="Pakartoti"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/></svg></button>
     <button class="hb" id="help" title="Spartieji klavišai (?)" aria-label="Pagalba"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5"/><path d="M12 17.5v.01"/></svg></button>
@@ -45,7 +45,7 @@
       <button data-m="new">Naujas tuščias projektas</button>
       <button data-m="dup">Kopijuoti šį projektą</button>
       <button data-m="versions">Versijų istorija</button>
-      <button data-m="pro">Statybininko režimas</button>
+      <button data-m="pro" class="builder-only" title="Įmonė, kontaktai, logotipas ir antkainis – PDF pasiūlymui (versija „Statybininkams“ – jungiklis viršuje)">Įmonės duomenys ir antkainis</button>
       <button data-m="rfi" title="Pastabos ir klausimai ant plano elementų, peržiūros nuoroda be paskyros, RFI sąrašas PDF ir CSV">Pastabos ir klausimai (RFI)</button>
       <hr>
       <button data-m="umodel">Įkelti savo 3D baldą (GLB, OBJ)</button>

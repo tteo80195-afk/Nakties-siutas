@@ -2145,9 +2145,11 @@
     const iss = liveIssues(p, li);
     if (!iss.size) return h;
     const r0 = px(9);
-    iss.forEach((list, id) => {
+    iss.forEach((list0, id) => {
       const r = p.rooms.find((q) => q.id === id);
       if (!r || r.level !== li) return;
+      const list = list0.filter((f) => !softOf(f)); // kritikas 2 (12): patalpa dar be lango – pasiūlymas skydelyje, ne raudonas kontūras plane
+      if (!list.length) return;
       const pts = r.pts.map((v) => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' ');
       const tip = JSON.stringify(list.map((f) => { const ru = ruleOf(f.code); return [f.severity, f.title, ru ? tr(ru[0]) : '', f.val || '', f.lim || '', ru ? ru[2] : '']; }));
       const c = G.centroid(r.pts), b = G.bbox(r.pts);
@@ -2211,6 +2213,17 @@
     return h + `</div><p class="mu builder-only" style="font-size:12px">Ergonominės rekomendacijos, ne STR reikalavimas: praėjimas tarp durų ≥ ${pass} cm, priėjimas prie baldų ≥ ${reach} cm, durų varstymo zona laisva. Plane tokie baldai apvesti raudonu punktyru.</p>`;
   }
   const SEV = { klaida: ['Klaida', 'nk-e'], 'įspėjimas': ['Įspėjimas', 'nk-w'], patarimas: ['Patarimas', 'nk-t'] };
+  /** Kritikas 2 (12): projektas dar kuriamas – patalpa, kurioje dar nėra nė vieno lango, redaguojant rodoma kaip švelnus pasiūlymas
+   *  („Pasiūlymas: pridėkite langą“ su „Pataisyti“), ne klaida. Radinio sunkumas nekeičiamas: galutinėje patikroje (Sąmata → Normų patikra),
+   *  normų ataskaitoje, PDF ir eksportuose – klaida. Rūsio patalpa be lango (pataisymo nėra) – lieka klaida. */
+  const softOf = (f) => !!(f && (f.code === 'light' || f.code === 'escape') && f.val === 'langų nėra' && f.fx && f.fx.k === 'addwin');
+  const SOFT = ['Pasiūlymas', 'nk-t nk-s'];
+  const sevUI = (f) => (softOf(f) ? SOFT : SEV[f.severity]);
+  const titleUI = (f) => {
+    if (!softOf(f)) return f.title;
+    const r = String(f.title || '').replace(/^[^:]*:\s*/, '');
+    return (f.code === 'escape' ? tr('Pridėkite evakuacinį langą') : tr('Pridėkite langą')) + (r ? ' – ' + r : '');
+  };
   const count = (list, s) => list.filter((x) => x.severity === s).length;
   /** T38: vienas skaičiavimas normų suvestinei ir rodomam sąrašui. Baldų patikros radiniai rodomi tame pačiame skydelyje
    *  kaip „Patarimas“ (furnGroup), todėl įskaičiuojami į patarimų skaičių. Grąžina ir rodomų eilučių skaičių (shown). */
@@ -2333,7 +2346,7 @@
       if (rh.sloped) h += `<div class="nri"><span>Laisvas aukštis</span><b>${f1(rh.min / 100)}–${f1(rh.max / 100)} m</b><small>iš jų žemesnė nei 1,6 m – ${f1(a * rh.low)} m² (į plotą neįskaičiuojama)${classOf(r) === 'gyv' ? ` · ≥ 2,3 m – ${Math.round(rh.okLiving * 100)} % ploto` : ''}</small></div>`;
       const mine = C.check(p).filter((f) => f.roomId === r.id);
       app._nfr = mine;
-      if (mine.length) h += `<div class="nlist">${mine.map((f, k) => `<div class="nf ${SEV[f.severity][1]}"><em>${SEV[f.severity][0]}</em><b>${esc(f.title)}</b><small>${esc(f.fix)}</small></div>` + findingExtra(p, f, 'data-nfixr="' + k + '"')).join('')}</div>`;
+      if (mine.length) h += `<div class="nlist">${mine.map((f, k) => `<div class="nf ${sevUI(f)[1]}"${softOf(f) ? ' data-nsoft="1"' : ''}><em>${esc(tr(sevUI(f)[0]))}</em><b>${esc(titleUI(f))}</b><small>${esc(f.fix)}</small></div>` + findingExtra(p, f, 'data-nfixr="' + k + '"')).join('')}</div>`;
       return h + '</div>';
     },
     /** Eksterjero laukų pakeitimai. Grąžina true, jei laukas mūsų. */
@@ -2423,7 +2436,7 @@
       if (!li) return;
       clearTimeout(ui._bt);
       ui._bt = setTimeout(() => {
-        const n = indoor(p).length ? count(C.check(p), 'klaida') : 0;
+        const n = indoor(p).length ? count(C.check(p).filter((f) => !softOf(f)), 'klaida') : 0; // kritikas 2 (12): patalpa be lango – pasiūlymas
         let b = li.querySelector('.nbad');
         if (!n) { if (b) b.remove(); return; }
         if (!b) { b = document.createElement('b'); b.className = 'nbad'; li.appendChild(b); }

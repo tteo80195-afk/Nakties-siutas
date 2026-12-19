@@ -91,16 +91,16 @@
     /* Nustatymų langas */
     dialog(app) {
       const s = this.s;
-      app.dialog(`<h2>Statybininko režimas</h2>
-        <p class="mu">Įjungus sąmatoje matysite savikainą, antkainį ir kainą užsakovui, galėsite naudoti savo įkainius, o PDF pasiūlyme bus jūsų įmonės duomenys.</p>
-        <label class="f"><span><input type="checkbox" id="d-pon" ${s.on ? 'checked' : ''}> Įjungti statybininko režimą</span></label>
+      // Kritikas 2 (14): versija (Paprasta / Statybininkams) keičiama tik antraštės jungikliu – čia tik įmonės duomenys ir antkainis
+      app.dialog(`<h2>Įmonės duomenys ir antkainis</h2>
+        <p class="mu">Versijoje „Statybininkams“ sąmatoje matote savikainą, antkainį ir kainą užsakovui, galite naudoti savo įkainius, o PDF pasiūlyme bus jūsų įmonės duomenys. Versija keičiama viršuje: „Paprasta / Statybininkams“.</p>
         <div class="g2"><label class="f">Įmonė<input id="d-pco" type="text" value="${esc(s.company)}" placeholder="UAB „Statyba“"></label><label class="f">Įmonės kodas<input id="d-pcd" type="text" value="${esc(s.code)}"></label></div>
         <label class="f">Kontaktai (rodomi PDF)<input id="d-pct" type="text" value="${esc(s.contacts)}" placeholder="+370 600 00000 · info@imone.lt · imone.lt"></label>
         <div class="g2"><label class="f">Antkainis, %<input id="d-pmk" type="number" min="0" max="100" step="1" value="${s.markup}"></label><label class="f">Pasiūlymas galioja, d.<input id="d-pva" type="number" min="1" max="365" step="1" value="${s.validity}"></label></div>
         <div class="f"><span>Logotipas</span><div class="row" style="margin-top:4px;align-items:center">${s.logo ? `<img src="${s.logo}" alt="Logotipas" style="max-height:44px;max-width:160px;border-radius:6px">` : '<span class="mu">Neįkeltas</span>'}<button class="btn sm" type="button" id="d-plg">Įkelti (PNG, JPG)</button>${s.logo ? '<button class="btn sm" type="button" id="d-plx">Pašalinti</button>' : ''}</div></div>
         <div class="row"><button class="btn pri" value="ok">Išsaugoti</button><button class="btn" value="no">Atšaukti</button></div>`, async (v, f) => {
         if (v !== 'ok') return;
-        s.on = f.querySelector('#d-pon').checked;
+        const pon = f.querySelector('#d-pon'); if (pon) s.on = pon.checked; // jungiklio dialoge nebėra (kritikas 2 (14))
         s.company = f.querySelector('#d-pco').value.trim();
         s.code = f.querySelector('#d-pcd').value.trim();
         s.contacts = f.querySelector('#d-pct').value.trim();
@@ -110,7 +110,7 @@
         await this.save();
         app.p._rev++;
         app.renderAll();
-        app.toast(s.on ? 'Statybininko režimas įjungtas.' : 'Statybininko režimas išjungtas.');
+        app.toast('Įmonės duomenys išsaugoti.');
       });
       const f = document.getElementById('dlgf');
       const up = f.querySelector('#d-plg');

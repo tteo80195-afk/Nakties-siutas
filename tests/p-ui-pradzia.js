@@ -113,10 +113,15 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(s.ver === 'simple' && !s.pro && s.hdr === 'simple:true,builder:false', '„Paprasta“: statybininko režimas išjungtas; atšaukus plano veiksmą versija lieka', JSON.stringify(s));
   const costTxt = await pg.evaluate(async () => { N.App.setStep('cost'); await new Promise((r) => setTimeout(r, 900)); const el = document.querySelector('#pb'); if (!el) return ''; const c = el.cloneNode(true); c.querySelectorAll('.kpi-dur').forEach((x) => x.remove()); document.body.appendChild(c); c.style.cssText = 'position:absolute;left:-9999px;width:360px'; const tx = c.innerText; c.remove(); return tx; }); // .kpi-dur (simui.js, K) – prašymas K
   chk(costTxt.length > 50 && !/P50|P90|PERT|IFC|BIM/.test(costTxt), 'paprasta versija: sąmatos skydelyje viena kaina, be P50/P90/PERT', (costTxt.match(/.{0,40}(P50|P90|PERT|IFC|BIM).{0,40}/) || [''])[0]);
+  // kritikas 2 (14): versija – tik antraštės jungiklis; meniu „Statybininko režimas“ jos nebedubliuoja (įmonės duomenys – tik „Statybininkams“)
+  const mp = await pg.evaluate(() => { const m = document.querySelector('#menu [data-m="pro"]'); return { disp: m ? getComputedStyle(m).display : 'nėra', dup: [...document.querySelectorAll('#menu button')].some((x) => /Statybininko režimas/.test(x.textContent)) }; });
+  chk(mp.disp === 'none' && !mp.dup, 'meniu nebedubliuoja versijos jungiklio („Statybininko režimas“ nebėra; įmonės duomenys – tik „Statybininkams“)', JSON.stringify(mp));
+  await pg.click('#us-ver [data-usver="builder"]'); await pg.waitForTimeout(1200);
   await pg.click('#mbtn'); await pg.click('#menu [data-m="pro"]'); await pg.waitForTimeout(300);
-  await pg.check('#d-pon'); await pg.click('#dlg button[value="ok"]'); await pg.waitForTimeout(500);
+  const pon = await pg.evaluate(() => !!document.querySelector('#dlg #d-pon'));
+  await pg.click('#dlg button[value="ok"]'); await pg.waitForTimeout(500);
   s = await st();
-  chk(s.ver === 'builder' && s.pro && s.hdr === 'simple:false,builder:true', 'meniu „Statybininko režimas“ įjungus – versija „Statybininkams“', JSON.stringify(s));
+  chk(!pon && s.ver === 'builder' && s.pro && s.hdr === 'simple:false,builder:true', '„Įmonės duomenys ir antkainis“ išsaugojus – versija lieka „Statybininkams“ (dialoge jungiklio nėra)', JSON.stringify(s));
   await pg.click('#us-ver [data-usver="simple"]'); await pg.waitForTimeout(1500);
   await pg.reload(); await pg.waitForTimeout(2500);
   s = await st();

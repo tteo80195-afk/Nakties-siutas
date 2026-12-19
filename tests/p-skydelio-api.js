@@ -42,7 +42,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     N.ItemPanel.register('test-room', { kinds: ['room'], title: 'Kambario dalis', render: () => '<p id="tst-room">kambarys</p>' });
     N.ItemPanel.register('test-roof', { kinds: ['roof'], title: 'Stogo dalis', render: (sel) => `<p id="tst-roof">${sel.id}</p>` });
   });
-  const L = await pg.evaluate(() => N.ItemPanel.list().map((x) => x.id + ':' + x.order).join(','));
+  const L = await pg.evaluate(() => N.ItemPanel.list().filter((x) => /^test-/.test(x.id)).map((x) => x.id + ':' + x.order).join(',')); // E3: P pačios dalys (p-nuovaza, p-slaptas) – ne šio testo
   chk(L === 'test-bad:10,test-a:20,test-roof:100,test-room:100', 'list() – dalys pagal order, tada id', L);
 
   // ---------- 2D: dukart paspaudus baldą ----------

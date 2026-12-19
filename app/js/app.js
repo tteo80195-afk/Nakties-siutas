@@ -45,6 +45,15 @@
     vent: 'in', lux: 'in', smoke: 'in', doorw: 'in', garage: 'in', boiler: 'in', chimney: 'in', 'str-mep': 'in',
     light: 'out', sun: 'out', escape: 'out', winguard: 'out', doorh: 'out', energy: 'out', 'str-lintel': 'out', height8: 'out',
     site: 'site', boundary: 'site', fire: 'site', cover: 'site', 'reg-intens': 'site', 'reg-height': 'site', 'reg-floors': 'site', 'reg-dist': 'site', 'reg-line': 'site', 'reg-pitch': 'site', 'reg-green': 'site', access: 'site' };
+  /** Kritikas 2 (13): kur eiti nepatikrintai taisyklei patikrinti – [zona, įrankis | laukas, mygtuko tekstas]. */
+  const NORM_GO = {
+    light: ['plan', 'window', 'Pridėti langą'], sun: ['plan', 'window', 'Pridėti langą'], escape: ['plan', 'window', 'Pridėti langą'], winguard: ['plan', 'window', 'Langai plane'],
+    door: ['plan', 'door', 'Pridėti duris'], doorw: ['plan', 'door', 'Durys plane'], entrance: ['plan', 'door', 'Pridėti lauko duris'], doorh: ['plan', 'door', 'Durys plane'], access: ['plan', 'door', 'Lauko durys plane'],
+    stairs: ['plan', 'stairs', 'Pridėti laiptus'], stairw: ['plan', 'stairs', 'Laiptai plane'], kitchen: ['plan', 'room', 'Pridėti kambarį'], bath: ['plan', 'room', 'Pridėti kambarį'],
+    area: ['plan', 'select', 'Kambariai plane'], width: ['plan', 'select', 'Kambariai plane'], height: ['plan', 'select', 'Aukšto aukštis'], attic: ['plan', 'select', 'Mansarda plane'], roofaccess: ['plan', 'select', 'Planas'],
+    vent: ['finish', 'eng', 'Atidaryti inžineriją'], lux: ['finish', 'eng', 'Atidaryti inžineriją'], smoke: ['finish', 'eng', 'Atidaryti inžineriją'], boiler: ['finish', 'eng', 'Atidaryti inžineriją'], chimney: ['finish', 'eng', 'Atidaryti inžineriją'], 'str-mep': ['finish', 'eng', 'Atidaryti inžineriją'], garage: ['plan', 'door', 'Garažo durys'],
+    energy: ['out', 'eng', 'Šiltinimas ir energija'], 'str-lintel': ['plan', 'select', 'Sienos plane'], height8: ['out', 'roof', 'Stogas'],
+  };
   /** Ženkliukas sąmatos eilutėje (N.UI.badge; klasė est – suderinamumui su ankstesniu žymėjimu). */
   const BDG = (k, tx) => (N.UI ? N.UI.badge(k, tx, 'est') : `<span class="est">${tx}</span>`);
   /** Bendros kraštinių atkarpos ilgis (cm) tarp daugiakampių a ir b (kolinearios kraštinės, ≤ 3 cm atstumu); open – a yra atkarpa, ne daugiakampis. */
@@ -295,10 +304,30 @@
       const T = (q, o) => (N.t ? N.t(q, o) : q.replace(/\{(\w+)\}/g, (m, w) => o[w]));
       let h = `<div><button class="btn sm" data-zfilter="">← ${esc(T('Visi'))}</button><h2 style="margin-top:12px">${esc(T('{z}: trūkumai', { z: T(Z.name) }))}</h2><p class="mu" data-zfn="${x.price.length + x.norm.length}">${esc(T('Rodoma tik ši zona: {a} be kainos, {b} nepatikrintų taisyklių.', { a: x.price.length, b: x.norm.length }))}</p></div>`;
       if (x.price.length) h += `<div><h2>Trūksta kainos</h2><div class="nlist">${x.price.map((l) => `<div class="nf zi-p">${B('noprice')}<b>${esc(l.name || l.id)}</b><span>${esc(l.id)} · ${f1(l.qty)} ${esc(l.unit || '')} – į sumą įtraukta 0 €</span></div>`).join('')}</div></div>`;
-      if (x.norm.length) h += `<div><h2>Nepatikrinta</h2><div class="nlist">${x.norm.map((c) => `<div class="nf nk-u zi-u">${B('unchecked')}<b>${esc(c.name)}</b><span>${esc(c.reason)}</span></div>`).join('')}</div></div>`;
+      if (x.norm.length) h += `<div><h2>${esc(T('Ką patikrinti'))}</h2><p class="mu">${esc(T('Šių taisyklių dar negalime patikrinti – trūksta duomenų. Prie kiekvienos: kodėl ji svarbi, ko trūksta ir kur tai įvesti.'))}</p><div class="nlist">${x.norm.map((c) => this.zoneNormRow(c, T)).join('')}</div></div>`;
       if (!x.price.length && !x.norm.length) h += `<p class="mu">${esc(T('Šioje zonoje trūkumų nėra.'))}</p>`;
       h += `<div class="row"><button class="btn w" data-zgo="${esc(Z.id === 'out' ? 'out' : Z.id === 'site' ? 'site' : Z.step || k)}">${esc(T('Atidaryti zoną „{z}“', { z: T(Z.name) }))}</button>${x.price.length ? '<button class="btn w" data-zgo="cost">Sąmata</button>' : ''}</div>`;
       return h;
+    },
+    /** Kritikas 2 (13): viena „tikrinti“ eilutė – kodėl taisyklė svarbi (vienas sakinys), ko trūksta ir mygtukas ten, kur tai įvedama. */
+    zoneNormRow(c, T) {
+      const B = (kind, tx) => (N.UI ? N.UI.badge(kind, tx) : esc(tx || ''));
+      const one = String(c.plain || '').split(/(?<=[.!?])\s+/)[0] || '';
+      const miss = String(c.reason || '').replace(/^trūksta duomenų:\s*/i, '').replace(/^missing data:\s*/i, '');
+      const code = (c.codes || [])[0], r = String(c.reason || '');
+      let go;
+      if (/šiaurės kryptis|north/i.test(r)) go = `<button class="btn sm" data-zfocus="f-north">${esc(T('Nurodyti šiaurę'))}</button>`;
+      else if (/sklypo dydis|numatytasis 30/i.test(r) || NORM_ZONE[code] === 'site') go = `<button class="btn sm" data-zfocus="f-sw">${esc(T('Įvesti sklypo dydį'))}</button>`;
+      else { const g = NORM_GO[code] || [NORM_ZONE[code] === 'out' ? 'out' : NORM_ZONE[code] === 'in' ? 'finish' : 'plan', 'select', 'Atidaryti']; go = `<button class="btn sm" data-zigo="${esc(g[0] + '|' + g[1])}">${esc(T(g[2]))} →</button>`; }
+      return `<div class="nf nk-u zi-u" data-zirule="${esc(code || '')}">${B('unchecked')}<b>${esc(c.name)}</b>${one ? `<span class="zi-why">${esc(one)}</span>` : ''}${miss ? `<span class="zi-miss">${esc(T('Ko trūksta:'))} ${esc(miss)}</span>` : ''}<div class="row">${go}</div></div>`;
+    },
+    /** Kritikas 2 (13): „tikrinti“ eilutės mygtukas – zona ir įrankis (pvz. Planas → Langas, Vidus → Inžinerija, Išorė → energija). */
+    zoneGo(v) {
+      const [st, tool] = String(v || '').split('|');
+      this.zoneFilter = null;
+      if (st === 'out') { this._outTab = tool === 'roof' || tool === 'fac' ? tool : 'eng'; this.setStep('out'); return; }
+      this.setStep(st || 'plan');
+      if (tool && tool !== 'select' && (TOOLS[tool] || tool === 'eng')) this.setTool(tool);
     },
     /** N1: tuščia zona – ką daryti pirmiausia (1–2 mygtukai); rodoma virš skydelio, turinio nepakeičia. */
     zoneEmpty() {
@@ -767,6 +796,8 @@
     renderEmpty() {
       const e = $('#empty');
       const p = this.p;
+      // Kritikas 2 (9): kol nėra nė vieno kambario – 3D įrankiai (kameros tipai, Be stogo, Dažyti, Inžinerija, saulė, foto, video) paslėpti (app.css body.p-norooms)
+      { const none = !!p && !p.rooms.some((r) => !N.isOutdoor(r) && r.pts && r.pts.length >= 3); if (document.body.classList.contains('p-norooms') !== none) { document.body.classList.toggle('p-norooms', none); if (none && N.Shell && N.Shell.setPop3) N.Shell.setPop3(false); } }
       if (!p || this.step === 'cost' || this.step === 'build' || $('#main').classList.contains('big')) { e.hidden = true; return; }
       const has = p.rooms.some((r) => r.level === this.level && !N.isOutdoor(r));
       if (has || this.plan.bg || this.plan.tool !== 'select' || this.catMode) { e.hidden = true; return; }
@@ -913,7 +944,7 @@
         const w = s.wall;
         const L = G.dist(w.a, w.b);
         return `<div><h2>${w.ext ? 'Išorinė siena' : 'Vidinė siena'}</h2><h3>${f1(L / 100)} m</h3><p class="mu">Storis ${w.t} cm. Siena susidaro iš kambarių kraštų: tempkite ją pele, kad pakeistumėte kambarių dydį.</p>
-          <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div>${N.Span && N.Span.wallPanelHTML ? N.Span.wallPanelHTML(this, w) : ''}${N.MatPicker && N.MatPicker.sideBlock ? N.MatPicker.sideBlock(this, w) : ''}</div>
+          <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div>${N.Span && N.Span.wallPanelHTML ? N.Span.wallPanelHTML(this, w) : ''}${N.UIItem && N.UIItem.wallSides ? '' : N.MatPicker && N.MatPicker.sideBlock ? N.MatPicker.sideBlock(this, w) : ''}</div>
           <div class="note">Išorinių sienų storis ${p.settings.extWall} cm, vidinių ${p.settings.intWall} cm. Konstrukciją galima pasirinkti 3 žingsnyje.</div>`;
       }
       if (s.kind === 'support' && N.Span) { const h = N.Span.supportPanelHTML(this, s.id); if (h) return h; } // V2-E5: sijos / kolonos savybės
@@ -1391,9 +1422,30 @@
 
     /* ---------- Piniginė ---------- */
     renderWallet() { $('#bal').textContent = N.fmtTer(this.wallet.balance); },
+    /** Kritikas 2: tereriai – pirmą kartą paspaudus trumpas paaiškinimas šalia piniginės, vėliau – piniginės langas. */
+    walletClick() {
+      if (this._terPop) return this.walletPop(false);
+      const seen = N.LS ? N.LS.get('nk-ter-seen') : null;
+      if (!seen) { if (N.LS) N.LS.set('nk-ter-seen', 1); return this.walletPop(true); }
+      this.walletDialog();
+    },
+    walletPop(on) {
+      if (this._terPop) { this._terPop.remove(); this._terPop = null; }
+      if (!on) return;
+      const T = (s) => (N.t ? N.t(s) : s), b = $('#wallet'), d = document.createElement('div');
+      d.id = 'terPop'; d.className = 'card hpop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', T('Tereriai'));
+      d.innerHTML = `<p><b>${esc(T('Tereriai'))}</b> – ${esc(T('statybų žaidimo pinigai: jais apmokate statybų simuliaciją; tikroji kaina – eurais juostelėje.'))}</p><div class="row"><button type="button" class="btn sm pri" data-terok="1">${esc(T('Supratau'))}</button><button type="button" class="btn sm" data-termore="1">${esc(T('Piniginė'))}</button></div>`;
+      document.body.appendChild(d);
+      const r = b.getBoundingClientRect();
+      d.style.top = Math.round(r.bottom + 8) + 'px';
+      d.style.left = Math.round(Math.max(8, Math.min(innerWidth - d.offsetWidth - 8, r.left + r.width / 2 - d.offsetWidth / 2))) + 'px';
+      d.addEventListener('click', (e) => { const x = e.target.closest('button'); if (!x) return; this.walletPop(false); if (x.dataset.termore) this.walletDialog(); });
+      this._terPop = d;
+      const ok = d.querySelector('[data-terok]'); if (ok) ok.focus();
+    },
     walletDialog() {
       this.dialog(`<h2>Tereriai</h2><p>Jūsų piniginėje: <b>${N.fmtTer(this.wallet.balance)}</b>. Išleista statyboms: ${N.fmtTer(this.wallet.spent || 0)}.</p>
-        <p class="mu">Tereriai – statybų žaidimo valiuta: jais mokama už etapus statybų simuliacijoje (1 T atitinka 1 €). Sąmata, kainos ir dokumentai rodomi eurais. 1 000 000 tererių kainuos 10 €.</p>
+        <p class="mu">Tereriai – statybų žaidimo pinigai: jais apmokate statybų simuliaciją (1 T atitinka 1 €); tikroji kaina – eurais juostelėje. Sąmata, kainos ir dokumentai rodomi eurais. 1 000 000 tererių kainuos 10 €.</p>
         <div class="note">Tererių pirkimas veiks, kai konfigūratorius persikels į savo svetainę. Kol kas kiekvienas pradeda su 1 000 000 T.</div>
         <div class="row"><button class="btn pri" value="ok" disabled>Pirkti 1 000 000 T už 10 €</button><button class="btn" value="ok">Uždaryti</button></div>`);
     },
@@ -1870,7 +1922,8 @@
       on('#undo', 'click', () => this.undo());
       on('#redo', 'click', () => this.redo());
       on('#help', 'click', () => this.help());
-      on('#wallet', 'click', () => this.walletDialog());
+      on('#wallet', 'click', (e) => { e.stopPropagation(); this.walletClick(); });
+      document.addEventListener('click', (e) => { if (this._terPop && !e.target.closest('#terPop')) this.walletPop(false); });
       on('#home', 'click', () => this.showStart(true));
       on('#pname', 'change', (e) => { this.p.name = e.target.value.trim() || 'Mano namas'; this.commit(); this.save(); this.fitName(); });
       on('#pname', 'input', () => this.fitName());
@@ -2045,6 +2098,7 @@
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.zfilter != null) { this.zoneFilter = b.dataset.zfilter || null; return this.renderPanel(); }
       if (b.dataset.zgo) { this.zoneFilter = null; return this.setStep(b.dataset.zgo); }
+      if (b.dataset.zigo) return this.zoneGo(b.dataset.zigo); // kritikas 2 (13)
       if (b.dataset.zfocus) { this.zoneFilter = null; if (this.step !== 'ext') this.setStep('site'); this.extTab = 'site'; this.renderPanel(); const el = document.getElementById(b.dataset.zfocus); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); if (el.select) el.select(); } return; }
       if (b.dataset.docm) { const m = document.querySelector(`#menu [data-m="${b.dataset.docm}"]`); if (m) m.click(); return; } // N1 „Dokumentai“
       if (N.Norms && N.Norms.ui.click(this, b)) return;
