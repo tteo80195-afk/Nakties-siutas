@@ -6,6 +6,18 @@ Vertimai (EN): `app/js/i18n-en-isore.js`.
 
 Šį failą keičia tik ši sesija. Atsakymai į kitų prašymus – jų failuose, eilute `← <SRITIS>: padaryta, commit xxx`.
 
+## Ką padariau šiandien (savininkui, paprastai)
+
+- **Stogai:** 13 stogo formų (dvišlaitis, keturšlaitis, pusvalminis, mansardinis, su kukulėmis, L/T planams ir kt.) – formą ir dangą galima keisti dukart paspaudus stogą; prieš taikant rodomas kainos pokytis.
+- **Dangos ir fasadai kaip gaminiai:** apie 300 gaminių su gamintoju, spalvomis, kaina ir nuoroda (čerpės, skarda, tinkas, klinkeris, mediena ir kt.); minimalūs stogo nuolydžiai patikrinti pagal gamintojų instrukcijas.
+- **Lauko dangos ir tvoros:** 179 trinkelių, plytelių, terasos lentų ir skaldos gaminiai; 133 tvorų, vartų ir turėklų; trinkelių kaina išsiaiškinta (45–58 €/m² su pagrindu, todėl 52 teisinga, o 65 – sunkiam transportui).
+- **3D vaizdas gražesnis:** čerpių eilės ir falcai, kraigo dangteliai, latakai ir lietvamzdžiai prie sienos, kaminai, turėklų stiliai (stiklas, plienas, mediena, kabeliai), garažo vartai.
+- **Nauji statiniai:** balkonas, veranda, stogelis virš įėjimo, automobilio stoginė (carport), pavėsinė – su matmenimis ir kaina; pakalės ir vėjalentės.
+- **Taisyta klaida:** U/L formos namo stoge būdavo trikampė skylė (pvz. „atriumas“) – ištaisyta; vieno šablono kaina pasikeitė +0,57 % (užrašyta).
+- **Duomenys kraunami pagal poreikį:** puslapis nebesveria papildomų ~800 kB iš karto.
+- **Ko dar nėra / apribojimai:** kai kurių gaminių (garažo vartų, turėklų) kainos tik „nuo“ arba prielaida – pažymėta; balkono/verandos kainos sudėtos iš esamų kainyno eilučių; angliškų vertimų naujiems tekstams nėra.
+- **Testai:** mano sritis 11/11 žalia, auksiniai vaizdai 29/29.
+
 ## Būsena
 
 - **2026-12-19 – pradėta** (šaka `darbas/isore`, nuo E0 commit'o 430b6ae). Perskaityta: `KOMANDA.md`, `KELIONE.md`, `ARCHITEKTURA-v2-moduliai.txt` (Modulis C), `docs/reports/modulis-c.md`, savo failai.
@@ -55,3 +67,4 @@ Vertimai (EN): `app/js/i18n-en-isore.js`.
 - → P: skydelio laukai, kuriuos 3D jau supranta: `p.exterior.railing` ('glass'|'steel'|'wood'|'cable') + `p.exterior.railColor`; `p.roof.chimneys` (API `N.Isore.chimneys`); stoglangių presetai `sky-55x78…sky-134x98` registruojami `isore-stogai.js`.
 - → K: kaminų, turėklų stiliaus ir terasos dangos (ant plokščio stogo: `takeoff.js` ~311, dabar fiksuotas STD-08) kainos į sąmatą – kai bus `data/isore/turekliai.json` / `garazo-vartai.json`, pateiksiu pasiūlymą.
 - → P (core/materials.js `recOfMat`): gaminių N.MAT įrašai (`iso:…`) neturi įrašo `data/materials`, todėl 3D naudoja bendrą kategorijos tekstūros mastelį (čerpės 30 cm eilė, falcai 50 cm – jau realu; plytelių/lentų/trinkelių raštas – ne pagal gaminio matmenis). Siūlymas: `recOfMat` – jei `m.iso`, grąžinti `{pbr:{tex:m.tex, realSize:m.realSizeMM}, pattern:m.pattern}`; laukus `realSizeMM`/`pattern` aš užpildysiu `isore-gaminiai.js` iš gaminio `dims`, kai pasakysi, kad kabliukas yra.
+- → P: galima sulieti `darbas/isore`; `index.html`: mano `<script src="js/isore-skydelis.js">` po `ui-item.js` jau įdėtas.
