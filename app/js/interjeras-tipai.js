@@ -125,6 +125,9 @@
   add('vase', { lt: 'Vaza', sub: 'Vazos ir dekoras', grp: 'Dekoras', re: /\b(vaza|zvakid|dekor)/, dims: [20, 20, 40], model: 'ikVase', sym: 'circle', ref: 'BAL-44', mult: 0.5, z: 0,
     styles: [['bottle', 'butelio formos', { shape: 'bottle' }], ['bulb', 'rutulinė', { shape: 'bulb' }, 1.1], ['cyl', 'cilindrinė', { shape: 'cyl' }, 0.9]] });
 
+  /** Šviestuvo rūšis (def.lamp.kind) → e-view.js lempų rūšis (ceil / wall / floor / out) – žr. docs/komanda/interjeras.md prašymą P. */
+  IK.LAMP_KIND = { ceil: 'ceil', rec: 'ceil', strip: 'ceil', wall: 'wall', floor: 'floor', table: 'floor', out: 'out' };
+
   /** Tipų sąrašas pagal grupę (UI ir testams). */
   IK.typesOf = (grp) => ORDER.map((k) => T[k]).filter((t) => !grp || t.grp === grp);
 
