@@ -335,4 +335,44 @@
     }
   };
   if (window.SHEET_PRICES) N.mergeSheetPrices(window.SHEET_PRICES);
+
+  /* ---- K, 2026-12-19: kainų pataisos su šaltiniais (prices-sheet.js generuojamas iš lentelės ir ranka nekeičiamas, todėl pataisos – čia,
+     kraunamos PO lentelės sujungimo; site-prices.js kviečia N.applyPriceRev dar kartą po lapo „Aplinka“) ----
+     Eilutė: id, m, d (€/vnt), h; u, name – tik naujoms; source – šaltinis (paieška 2026-12-19; „±“ – skelbimų intervalas, ne statistika);
+     est: true – prielaida (src 'est', „prielaida – tikslinama“), kitaip eilutė lieka lentelės (src 'sheet').
+     Palyginimui: įrengtos dangos – pagrindas + danga (docs/komanda/kainos-saltiniai.md). */
+  const REV_DATE = '2026-12-19';
+  N.PRICE_REV = { date: REV_DATE, rows: [
+    // --- 1) kainų lapo spragos (ATASKAITA-2026-12-14, 5 sk.) ---
+    { id: 'PF-PAX-DRAWER50', m: 25, d: 0, h: 0, u: 'vnt', name: 'KOMPLEMENT stalčius 50×58', est: true, source: 'IKEA AT (ikea.com/at), 2026-02: 25 € (balta / tamsiai pilka); ikea.lt nepatikrinta' },
+    { id: 'PF-PAX-DRAWER75', m: 30, d: 0, h: 0, u: 'vnt', name: 'KOMPLEMENT stalčius 75×58', est: true, source: 'IKEA AT, 2026-02: 30 € (balta; akcija 27 €); ikea.lt nepatikrinta' },
+    { id: 'PF-PAX-DRAWER100', m: 35, d: 0, h: 0, u: 'vnt', name: 'KOMPLEMENT stalčius 100×58', est: true, source: 'IKEA BE / DE, 2026-03: 35 €; ikea.lt nepatikrinta' },
+    { id: 'PF-PAX-SLIDE', m: 85, d: 12, h: 0.4, u: 'vnt', name: 'PAX stumdomos durys (1 varstas su bėgeliu) ir montavimas', est: true, source: 'IKEA EE / LV, 2026: HASVIK 150×236 pora 170 € ⇒ ~85 € varstui su bėgeliu; AULI su veidrodžiu 270 € / pora (premium ~135 €); montavimas 12 € / varstui – prielaida' },
+    { id: 'PF-ENHET-DOORS', m: 13, d: 3, h: 0.1, u: 'vnt', name: 'ENHET durys su rankenėle ir pakabinimu', est: true, source: 'IKEA AT 2026-10: ENHET durys 40×75 – 11 €; DRAGSMARK rankenėlės 2 vnt. 3–4 €; kabinimas – prielaida' },
+    { id: 'PF-ENHET-B40', m: 75, d: 0, h: 0, u: 'vnt', name: 'ENHET apatinė spintelė 40', est: true, source: 'proporcingai lapo ENHET 60 (95 €); prielaida – tikslinama pagal ikea.lt' },
+    { id: 'PF-ENHET-B80', m: 115, d: 0, h: 0, u: 'vnt', name: 'ENHET apatinė spintelė 80', est: true, source: 'proporcingai lapo ENHET 60 (95 €); prielaida – tikslinama pagal ikea.lt' },
+    { id: 'PF-VENTO-W30', m: 33, d: 0, h: 0, u: 'vnt', name: 'VENTO pakabinama spintelė 30', est: true, source: '≈ 75 % tos pačios linijos apatinės D-30 (44,92 €, lapas PS-03.1); prielaida – tikslinama' },
+    { id: 'PF-VENTO-W50', m: 44, d: 0, h: 0, u: 'vnt', name: 'VENTO pakabinama spintelė 50', est: true, source: '≈ 75 % apatinės linijos (D-40 51,11 → D-60 68,15 €); prielaida – tikslinama' },
+    { id: 'PF-VENTO-W60', m: 50, d: 0, h: 0, u: 'vnt', name: 'VENTO pakabinama spintelė 60', est: true, source: '≈ 75 % apatinės D-60 (68,15 €); prielaida – tikslinama' },
+    { id: 'PF-VENTO-W80', m: 62, d: 0, h: 0, u: 'vnt', name: 'VENTO pakabinama spintelė 80', est: true, source: '≈ 75 % apatinės linijos (~80 cm ≈ 83 €); prielaida – tikslinama' },
+    { id: 'PF-VENTO-W', m: 50, d: 0, h: 0, u: 'kompl.', name: 'VENTO pakabinamos spintelės (komplektas)', est: true, source: 'kaip PF-VENTO-W60; prielaida – tikslinama' },
+    { id: 'STD-25', m: 18, d: 11.5, h: 0.3, source: 'paslaugos.lt (sniego gaudyklių montavimas nuo 10–13 €/m, 2026-12-19); medžiagos 18 €/m – prielaida (skelbimas 19,99 €/vnt., vienetas nenurodytas)', est: true },
+    { id: 'PER-03', m: 24, d: 18, h: 0.6, source: 'sijos C24 ~8 €/m² medžiagų + ~8 € darbo; šiltinimas bire vata 10–12 €/m² (paslaugos.lt perdangos šiltinimas, 2026-12-19); garo plėvelė nuo 7 €/m²; kainų pokalbis 2026-12-14: 40–45 €/m² → 42', est: true },
+    { id: 'APL-ZEM-01', m: 0, d: 16.5, h: 0.1, source: 'paslaugos.lt (2026-12-19): mini ekskavatorius su operatoriumi nuo 35–55 €/h, savivartis nuo 30 € pristatymas; mažiems kiekiams (< 30 m³) skelbiama ~25 €/m³; namo mastelio kiekiams ~12–18 €/m³ → 16,5', est: true },
+    // --- 2) lauko dangos: įrengta danga = pagrindas + danga (lapo „Aplinka“ DNG / TER; APL-* – senas lapas „Katalogas“) ---
+    // trinkelės: DNG-01 27 + DNG-02 25 = 52 €/m² (rinka su medžiagomis 23–50, „sumuštinis“ nuo 42–48; granitas / klinkeris nuo 50); APL-03 buvo 65 (be pagrindo ir tos pačios kokybės)
+    { id: 'APL-03', m: 27, d: 25, h: 0.8, source: 'DNG-01 (12 + 15) + DNG-02 pagrindas (15 + 10) = 52 €/m² įrengta; paslaugos.lt 2026-12-19: pilkos trinkelės su medžiagomis nuo 23–50 €/m², pilnas „sumuštinis“ nuo 42–48 €/m². Anksčiau 65 €/m² (lapas „Katalogas“, rev 42) – per daug' },
+    // terasa: pušis TER-01 67 + poliai ~4,4 = ~71; maumedis / WPC TER-02/03 85 + 4,4 = ~89; APL-06 „Terasa prie namo“ = maumedis / WPC klasė (89), buvo 95
+    { id: 'APL-06', m: 48.5, d: 40.5, h: 1.3, source: 'TER-02 maumedis / TER-03 WPC (45 + 40 = 85 €/m²) + poliai TER-04 ~4,4 €/m² = ~89 €/m²; paslaugos.lt 2026-12-19: pušis su medžiagomis 50–90 €/m², maumedis / WPC 115 €/m² (įrengta neaišku). Anksčiau 95' },
+  ] };
+  N.applyPriceRev = () => {
+    (N.PRICE_REV.rows || []).forEach((r) => {
+      const cur = N.PRICES[r.id] || {};
+      N.PRICES[r.id] = Object.assign({}, cur, {
+        m: r.m, d: r.d, h: r.h != null ? r.h : cur.h || 0, u: r.u || cur.u, name: r.name || cur.name,
+        src: r.est ? 'est' : cur.src || 'sheet', checked: r.est ? false : cur.checked, source: r.source, date: N.PRICE_REV.date, revK: true,
+      });
+    });
+  };
+  N.applyPriceRev();
 })();
