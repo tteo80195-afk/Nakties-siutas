@@ -338,7 +338,9 @@
       const w = e.w || def.w, d = e.d || def.d, h = e.h || def.h;
       const dist = Math.abs(Math.log(w / dm.w)) + 0.6 * Math.abs(Math.log(d / dm.d)) + (it.cat === e.cat ? -0.3 : 0);
       if (opt.maxDist != null && dist > opt.maxDist) continue;
-      out.push({ key: e.key, cat: e.cat, color: e.color || '', size: e.size || '', kat: e.kat || '', name: e.name, w, d, h, price: e.price, delta: Math.round((e.price - curPrice) * 100) / 100, real: !!e.real, same: e.cat === it.cat, dist });
+      const kv = def.kat && def.kat.vars && e.kat ? def.kat.vars.find((v) => v.id === e.kat) : null;
+      out.push({ key: e.key, cat: e.cat, color: e.color || '', size: e.size || '', kat: e.kat || '', name: e.name, w, d, h, price: e.price, delta: Math.round((e.price - curPrice) * 100) / 100, real: !!e.real, same: e.cat === it.cat, dist,
+        mat: (kv && kv.mat) || '', brand: (def.ik && def.ik.brand) || '', colorName: (def.colors && (def.colors.find((c) => c[0] === e.color) || [])[1]) || '', kw: def.kw || '' });
     }
     out.sort((a, b) => a.dist - b.dist || a.price - b.price);
     return out.slice(0, opt.limit || 60);

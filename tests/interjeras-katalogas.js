@@ -104,10 +104,32 @@ srv.listen(0, async () => {
     const p = N.App.p, r = p.rooms.find((q) => q.type === 'living') || p.rooms[0];
     const it = { id: 'swq', level: r.level, cat: 'ik-sofa-skand', x: Math.round(r.pts[0][0] + 150), y: Math.round(r.pts[0][1] + 150), rot: 0, color: '#cfcac1' };
     p.items.push(it); p._rev++; N.App.select({ kind: 'item', id: 'swq' });
-    return { n: document.querySelectorAll('[data-iswap]').length, txt: (document.querySelector('.cu-swap') || {}).textContent || '' };
+    const part = document.querySelector('.ip-part[data-ip="interjeras-keitimas"]');
+    return { n: part ? part.querySelectorAll('[data-iswap]').length : 0, txt: part ? part.textContent : '', reg: N.ItemPanel.list().some((x) => x.id === 'interjeras-keitimas'), filt: part ? part.querySelectorAll('[data-ik]').length : 0 };
   });
-  ok(sp.n >= 6 && /Pakeisti kitu/.test(sp.txt) && /[+−±]/.test(sp.txt), `skydelyje „Pakeisti kitu“: ${sp.n} siūlymų (pvz. „${sp.txt.replace('Pakeisti kitu', '').trim().slice(0, 60)}“)`);
-  await pg.click('[data-iswap]'); await pg.waitForTimeout(300);
+  ok(sp.reg && sp.n >= 6 && /Pakeisti kitu/.test(sp.txt) && /[+−±]/.test(sp.txt), `N.ItemPanel dalis „Pakeisti kitu“: ${sp.n} siūlymų (pvz. „${sp.txt.replace('Pakeisti kitu', '').trim().slice(0, 60)}“)`);
+  ok(sp.filt >= 3, `skydelyje paieška ir filtrai (${sp.filt} laukai)`);
+  // paieška ir filtrai: tekstas sumažina sąrašą, „Pigiau“ palieka tik pigesnes
+  const fl = await pg.evaluate(async () => {
+    const part = () => document.querySelector('.ip-part[data-ip="interjeras-keitimas"]');
+    const cnt = () => (part().querySelector('h3:last-of-type, h3') ? [...part().querySelectorAll('h3')].map((h) => h.textContent).find((t) => /Kitos prekės/.test(t)) : '');
+    const before = cnt();
+    const q = part().querySelector('[data-ik="q"]'); q.value = 'zzzneegzistuoja'; q.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 150));
+    const none = /nieko nerasta/.test(part().textContent);
+    const q2 = part().querySelector('[data-ik="q"]'); q2.value = ''; q2.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 150));
+    const pr = part().querySelector('[data-ik="price"]'); pr.value = 'lower'; pr.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 150));
+    const deltas = [...part().querySelectorAll('.ik-others [data-iswap]')].map((b) => b.textContent.split('·').pop().trim());
+    const pr2 = part().querySelector('[data-ik="price"]'); pr2.value = ''; pr2.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 150));
+    return { before, none, deltas, n: deltas.length };
+  });
+  ok(fl.none, 'paieška be rezultatų rodo pranešimą');
+  ok(fl.n === 0 || fl.deltas.every((d) => /^[−-]|±/.test(d)), `filtras „Pigiau“ rodo tik pigesnes prekes (${fl.n})`);
+  await pg.evaluate(() => N.App.select({ kind: 'item', id: 'swq' })); await pg.waitForTimeout(200);
+  await pg.click('.ip-part[data-ip="interjeras-keitimas"] .ik-others [data-iswap]'); await pg.waitForTimeout(300);
   const after = await pg.evaluate(() => { const it = N.App.p.items.find((x) => x.id === 'swq'); return { cat: it.cat, x: it.x, rot: it.rot }; });
   ok(after.cat !== 'ik-sofa-skand' && after.rot === 0, `paspaudus siūlymą daiktas pakeistas (${after.cat}), vieta išlikusi`);
 
