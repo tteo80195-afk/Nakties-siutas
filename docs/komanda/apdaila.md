@@ -6,6 +6,20 @@ Vertimai (EN): `app/js/i18n-en-apdaila.js`.
 
 Šį failą keičia tik ši sesija. Atsakymai į kitų prašymus – jų failuose, eilute `← <SRITIS>: padaryta, commit xxx`.
 
+## Ką padariau šiandien (santrauka savininkui)
+
+- **Grindys:** 82 tipai po 5–6 spalvas + 488 tikri gaminiai su kaina, gamintoju ir nuoroda; raštai – tiesiai, eglutė, prancūziška eglutė, kvadratai.
+- **Sienos ir plytelės:** dažai, tapetai, dekoratyvinis tinkas, 3D plokštės, akmens imitacija; plytelių išdėstymas (tiesiai, perstumtos, eglutė, įstrižai). 147 RAL / NCS spalvos.
+- **Lubos:** 16 šablonų (nuožulnios, su LED juostomis, apvadais, pakopinės, kasetinės, sijos, lamelės…), akustinės plokštės.
+- **Langai ir durys:** 18 rėmų variantų, stiklo paketai su Ug, 220 durų gaminių (iš jų 93 lauko), 4 slaptų durų variantai (siena, knygų lentyna, veidrodis, liukas).
+- **Grindjuostės, karnizai, palangės, laiptų apdaila:** 94 grindjuostės / karnizai, 69 palangės, 40 laiptų gaminių, kainos €/m.
+- **Skydelis (dukart paspaudus):** apdailos sąrašas su paieška ir filtrais (tipas, spalva, kaina, gamintojas); „taikyti šiam kambariui / visiems panašiems / šlapioms / visiems“ su kainos pokyčiu prieš patvirtinant; langų ir durų dydis, rėmas, palangė su „taikyti visiems panašiems“.
+- **3D:** grindjuostės, karnizai, palangės, slaptos durys, lubų šablonai.
+- **Kainos prielaidos (tikslinamos):** lubų šablonai, slaptų durų kainos, montavimas €/m. Visos kitos kainos – su šaltiniu ir data.
+- **Trūksta:** laiptų kyliai ir balustrai, aliuminio palangės, akmens palangės; Senukai / Ermitažas buvo užblokuoti.
+- **Testai:** `npm run test:apdaila` 16/16 žalia (su P pakeitimais iš prašymų žemiau).
+- **→ P: galima sulieti** `darbas/apdaila` (script žymos, `loadApp`, `p-skydelio-api` testo pataisa – žr. „Prašymai“ apačioje).
+
 ## Būsena
 
 - 2026-12-19 (2). Sulietas `darbas/p`; **skydelis prijungtas** (`apdaila-skydelis.js`, `N.ItemPanel`): kambarys – grindys / sienos / plytelės / lubos su **paieška ir filtrais** (tipas, spalva, kaina, gamintojas; `apdaila-paieska.js`), taikymas šiam | **visiems panašiems** | šlapioms | visiems su kainos pokyčiu; grindjuostė + karnizas; langas / durys – dydis, rėmas, varstymas, durų gaminys, vidaus / išorės palangė, **„Taikyti visiems panašiems“** (ta pati rūšis + dydis + rėmas / tipas); laiptų apdaila.
