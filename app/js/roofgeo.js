@@ -417,9 +417,10 @@
       const L = [x0, y0, x1, y1];
       const span = (k) => (k === 0 || k === 2 ? [y0, y1] : [x0, x1]);
       const samp = (k, d) => [0.2, 0.5, 0.8].map((f) => (k === 0 ? [x0 - d, y0 + (y1 - y0) * f] : k === 1 ? [x0 + (x1 - x0) * f, y0 - d] : k === 2 ? [x1 + d, y0 + (y1 - y0) * f] : [x0 + (x1 - x0) * f, y1 + d]));
-      const inn = [0, 1, 2, 3].map((k) => samp(k, 20).filter(inside).length >= 2);
       // greta atskiro stogo: ≥ 2 iš 3 taškų, o pagrindiniam stogui (noov) – bet kuris tankus taškas (karnizas neuždengia atskiro stogo patalpos)
       const sampD = (k, d) => { const W = (k === 0 || k === 2 ? y1 - y0 : x1 - x0), n = Math.max(3, Math.ceil(W / 60)); return Array.from({ length: n }, (_, i) => { const f = (i + 0.5) / n; return k === 0 ? [x0 - d, y0 + (y1 - y0) * f] : k === 1 ? [x0 + (x1 - x0) * f, y0 - d] : k === 2 ? [x1 + d, y0 + (y1 - y0) * f] : [x0 + (x1 - x0) * f, y1 + d]; }); };
+      // kraštinė „vidinė“ (jungiasi su kitu stogu), tik jei ≥ 85 % jos ilgio ribojasi su namo plotu; kitaip dalis kraštinės – išorinė siena (U formos planas: be to, tarp sparnų ties kraštine likdavo atvira trikampė skylė)
+      const inn = [0, 1, 2, 3].map((k) => { const sm = sampD(k, 20); return sm.filter(inside).length >= 0.85 * sm.length; });
       const abK = [0, 1, 2, 3].map((k) => !inn[k] && (samp(k, 20).filter(inAb).length >= 2 || (o.abutMode === 'noov' && ab.length > 0 && sampD(k, 20).some(inAb))));
       const axI = (k) => inn[k] || (o.abutMode !== 'noov' && abK[k]);
       const iX = axI(0) || axI(2), iY = axI(1) || axI(3);
