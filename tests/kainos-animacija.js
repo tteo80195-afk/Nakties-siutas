@@ -79,9 +79,11 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
   const dInt = ph('interior', 'paint');
   await seek(dInt); I = await info();
   chk(I.on && I.rises.length === 0, 'vidaus darbai: kirpimo nebėra (visi korpusai pastatyti)');
+  chk(await pg.evaluate(() => N.App.v3.cutaway === true), 'vidaus darbų etape automatiškai rodomas pjūvis');
+  await shot('6-vidus');
   await seek(plan[plan.length - 1].t1 + 0.1); await pg.evaluate(() => { N.App.p.sim.status = 'done'; N.App.applyStage(); });
   I = await info();
-  chk(!I.on && I.clipped === 0 && !(await pg.evaluate(() => !!N.App.v3._bGroup)), 'baigus: animacija išjungta, technikos ir kirpimo nėra');
+  chk(!I.on && I.clipped === 0 && (await pg.evaluate(() => N.App.v3.cutaway === false)) && !(await pg.evaluate(() => !!N.App.v3._bGroup)), 'baigus: animacija išjungta, technikos ir kirpimo nėra');
   // pagrindinis krūvis: nėra klaidų, 3D matomi objektai
   chk(!errs.length, 'be klaidų konsolėje ' + errs.slice(0, 3).join(' | '));
   await b.close(); srv.close();

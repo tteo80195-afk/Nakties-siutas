@@ -147,6 +147,7 @@
   P._bOff = function () {
     if (!this.bAnim && !this._bGroup) return;
     this.bAnim = null;
+    if (this._bCut) { const pv = this._bCut.prev; this._bCut = null; if (this.cutaway !== pv) this.setCutaway(pv); }
     for (const o of this.root.children) clipOff(o);
     if (this._bGroup) { this.scene.remove(this._bGroup); this._bGroup = null; this._bItems = null; }
     this._bGB = null;
@@ -166,6 +167,9 @@
     this._bF = F;
     const sig = [...F.done].length + '|' + (F.cur ? F.cur.key + Math.round(F.cur.progress * 20) : '') + '|' + F.rises.map((r) => r.g + Math.round(r.f * 120) + Math.round(r.ghost * 120)).join(',');
     if (force || sig !== this._bSig) { this._bSig = sig; this.stage = { done: F.done, cur: F.cur, rise: F.rises }; this._updateVisibility(); }
+    // vidaus darbų etape automatiškai rodomas pjūvis (be stogo) – kitaip vidaus nesimato; baigus grąžinama ankstesnė vartotojo būsena
+    const inside = F.act.some((x) => x.s.kind === 'interior' || x.s.kind === 'screed');
+    if (inside && !this._bCut) { this._bCut = { prev: !!this.cutaway }; if (!this.cutaway) this.setCutaway(true); } else if (!inside && this._bCut) { const pv = this._bCut.prev; this._bCut = null; if (this.cutaway !== pv) this.setCutaway(pv); }
     this._bProps(F);
     this._bMove(day, now);
     if (a.speed > 0) this.dirty = true;
@@ -326,7 +330,7 @@
       if (s.kind === 'found' && id === 'form') add({ m: MODEL.forms(H), x: H.cx, z: H.cz, ground: true, static: true });
       if ((s.kind === 'frame' || s.kind === 'walls') && (id === 'walls' || id === 'slab' || id === 'lintels')) add({ m: MODEL.pallet(), x: H.cx - H.hx - 4, z: H.cz + H.hz + 2.5, ground: true, static: true });
       const n = clamp(Math.round(s.workers || 0), 0, 6);
-      for (let i = 0; i < n; i++) add({ m: MODEL.worker(), wk: i, n, ring: s.kind === 'facade' || s.kind === 'frame' || s.kind === 'walls' || s.kind === 'roof', ground: true });
+      for (let i = 0; i < n; i++) add({ m: MODEL.worker(), wk: i, n, ring: s.kind === 'facade' || s.kind === 'frame' || s.kind === 'walls' || s.kind === 'roof', inside: s.kind === 'interior' || s.kind === 'screed', ground: true });
     });
     // pastoliai fasado etape stovi ir prieš tai, kai jau pradėti darbai prie sienų – tik fasado fazėje (aukščiau)
     this._bGroup.visible = true;
@@ -346,9 +350,9 @@
         m.position.y = ground(p, m.position.x, m.position.z);
       } else if (it.wk != null) { // dirbantys lėtai vaikšto aplink namą
         const sp = 0.05 + it.wk * 0.011, ph = (it.wk / Math.max(1, it.n)) * Math.PI * 2 + t * sp;
-        const rx = H.hx + (it.ring ? 1.4 : 5), rz = H.hz + (it.ring ? 1.4 : 4.5);
+        const rx = it.inside ? H.hx * 0.55 : H.hx + (it.ring ? 1.4 : 5), rz = it.inside ? H.hz * 0.5 : H.hz + (it.ring ? 1.4 : 4.5);
         const x = H.cx + Math.cos(ph) * rx, z = H.cz + Math.sin(ph) * rz;
-        m.position.set(x, ground(p, x, z) + Math.abs(Math.sin(t * 2.2 + it.wk)) * 0.04, z);
+        m.position.set(x, ground(p, x, z) + (it.inside ? 0.35 : 0) + Math.abs(Math.sin(t * 2.2 + it.wk)) * 0.04, z);
         m.rotation.y = -ph - Math.PI / 2;
         if (it.ring && rise && rise.g !== 'facade') m.position.y = Math.max(m.position.y, H.base + 0.0 + (rise.f || 0) * (H.top - H.base) * (rise.g === 'shell' ? 1 : 0.8));
       } else if (it.roll) { m.position.x = it.x + Math.sin(t * 0.3) * 4; m.position.z = it.z; m.position.y = ground(p, m.position.x, m.position.z); m.rotation.y = Math.cos(t * 0.3) > 0 ? 0 : Math.PI; } else if (it.x != null && !it.placed) { m.position.set(it.x, it.ground ? ground(p, it.x, it.z) : 0, it.z); if (it.static) it.placed = true; m.rotation.y = it.rot || 0; }
