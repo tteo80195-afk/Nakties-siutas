@@ -397,11 +397,10 @@
     "kaina.pdf.statybos",
     "kaina.pdf.virselis",
     "kaina.xlsx.priedai",
-    "kaina.sim.ui",
     "kaina.sim.kpi",
     "kaina.pro.baze"
    ],
-   "msg": "N.Price.summary bazė 127404.11 / iš viso 130685.55 ≠ sąmata be priedų 127304.11 / E.total 130585.55",
+   "msg": "N.Price.summary bazė 126862.67 / iš viso 130018.49 ≠ sąmata be priedų 126762.67 / E.total 129918.49",
    "prog": []
   },
   {
@@ -484,7 +483,7 @@
    "ids": [
     "balansas.sumos"
    ],
-   "msg": "Σ eilučių 130585.55, Σ etapų 130590.55, Σ m + Σ d 130585.55, total 130585.55",
+   "msg": "Σ eilučių 129918.49, Σ etapų 129923.49, Σ m + Σ d 129918.49, total 129918.49",
    "prog": []
   },
   {
@@ -495,7 +494,7 @@
    "ids": [
     "determ.kartojimas"
    ],
-   "msg": "du N.estimate kvietimai: 130585.60 ≠ 130585.65 arba skiriasi eilutės",
+   "msg": "du N.estimate kvietimai: 129918.54 ≠ 129918.59 arba skiriasi eilutės",
    "prog": []
   },
   {
@@ -506,7 +505,7 @@
    "ids": [
     "determ.plotai"
    ],
-   "msg": "sumaišius: naud. 55.79 → 56.07, bendr. 55.61 → 55.61, statyb. 70.72 → 70.72",
+   "msg": "sumaišius: naud. 56.39 → 55.98, bendr. 55.61 → 55.61, statyb. 70.72 → 70.72",
    "prog": []
   }
  ],
@@ -669,8 +668,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 126762.67 / 129918.49"
     },
     {
      "inv": "I-KAINA",
@@ -915,8 +914,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 130585.55275261152,
-     "b": 130585.55275261152
+     "a": 129918.48739458155,
+     "b": 129918.48739458155
     },
     {
      "inv": "I-DETERM",
@@ -1076,8 +1075,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 163433.90 / 168087.99"
     },
     {
      "inv": "I-KAINA",
@@ -1322,8 +1321,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 169005.9924732682,
-     "b": 169005.9924732682
+     "a": 168087.98685702498,
+     "b": 168087.98685702498
     },
     {
      "inv": "I-DETERM",
@@ -1483,8 +1482,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 186865.16 / 192732.08"
     },
     {
      "inv": "I-KAINA",
@@ -1729,8 +1728,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 193663.22102414092,
-     "b": 193663.2210241409
+     "a": 192732.08256922534,
+     "b": 192732.08256922537
     },
     {
      "inv": "I-DETERM",
@@ -1890,8 +1889,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 201056.62 / 207892.18"
     },
     {
      "inv": "I-KAINA",
@@ -2136,8 +2135,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 208213.03199203624,
-     "b": 208213.0319920362
+     "a": 207892.1806972231,
+     "b": 207892.1806972231
     },
     {
      "inv": "I-DETERM",
@@ -2297,8 +2296,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 223356.28 / 231372.91"
     },
     {
      "inv": "I-KAINA",
@@ -2543,8 +2542,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 233507.70869821977,
-     "b": 233507.7086982198
+     "a": 231372.91039557912,
+     "b": 231372.91039557918
     },
     {
      "inv": "I-DETERM",
@@ -2704,8 +2703,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 256632.85 / 267035.40"
     },
     {
      "inv": "I-KAINA",
@@ -2950,8 +2949,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 269589.3601482863,
-     "b": 269589.3601482863
+     "a": 267035.3995932004,
+     "b": 267035.3995932004
     },
     {
      "inv": "I-DETERM",
@@ -3111,8 +3110,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 318918.96 / 336092.26"
     },
     {
      "inv": "I-KAINA",
@@ -3357,8 +3356,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 334058.3826999587,
-     "b": 334058.3826999587
+     "a": 336092.26363795804,
+     "b": 336092.26363795804
     },
     {
      "inv": "I-DETERM",
@@ -3518,8 +3517,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 265045.41 / 276602.02"
     },
     {
      "inv": "I-KAINA",
@@ -3764,8 +3763,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 278284.8656990692,
-     "b": 278284.8656990692
+     "a": 276602.019281877,
+     "b": 276602.019281877
     },
     {
      "inv": "I-DETERM",
@@ -3925,8 +3924,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 198685.40 / 204598.47"
     },
     {
      "inv": "I-KAINA",
@@ -4171,8 +4170,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 205711.2568130037,
-     "b": 205711.2568130037
+     "a": 204598.47138010847,
+     "b": 204598.47138010847
     },
     {
      "inv": "I-DETERM",
@@ -4332,8 +4331,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 246031.93 / 255998.67"
     },
     {
      "inv": "I-KAINA",
@@ -4578,8 +4577,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 258931.69698783942,
-     "b": 258931.69698783942
+     "a": 255998.6658323618,
+     "b": 255998.6658323618
     },
     {
      "inv": "I-DETERM",
@@ -4739,8 +4738,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 236534.11 / 245882.78"
     },
     {
      "inv": "I-KAINA",
@@ -4985,8 +4984,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 249484.26406375098,
-     "b": 249484.264063751
+     "a": 245882.77536424797,
+     "b": 245882.77536424802
     },
     {
      "inv": "I-DETERM",
@@ -5146,8 +5145,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 245137.04 / 254993.05"
     },
     {
      "inv": "I-KAINA",
@@ -5392,8 +5391,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 257848.56432290716,
-     "b": 257848.56432290713
+     "a": 254993.0480239066,
+     "b": 254993.04802390657
     },
     {
      "inv": "I-DETERM",
@@ -5553,8 +5552,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 279772.29 / 291426.21"
     },
     {
      "inv": "I-KAINA",
@@ -5799,8 +5798,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 293297.5919291959,
-     "b": 293297.5919291959
+     "a": 291426.2140457542,
+     "b": 291426.2140457542
     },
     {
      "inv": "I-DETERM",
@@ -5960,8 +5959,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 251139.06 / 261770.58"
     },
     {
      "inv": "I-KAINA",
@@ -6206,8 +6205,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 264525.1334237836,
-     "b": 264525.1334237836
+     "a": 261770.57621878883,
+     "b": 261770.57621878883
     },
     {
      "inv": "I-DETERM",
@@ -6367,8 +6366,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 307851.15 / 325142.21"
     },
     {
      "inv": "I-KAINA",
@@ -6613,8 +6612,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 325797.4033749848,
-     "b": 325797.4033749848
+     "a": 325142.2082438439,
+     "b": 325142.2082438439
     },
     {
      "inv": "I-DETERM",
@@ -6774,8 +6773,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 255245.41 / 266716.85"
     },
     {
      "inv": "I-KAINA",
@@ -7020,8 +7019,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 270107.34213535744,
-     "b": 270107.34213535744
+     "a": 266716.8540176829,
+     "b": 266716.8540176829
     },
     {
      "inv": "I-DETERM",
@@ -7181,8 +7180,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 329893.60 / 349970.94"
     },
     {
      "inv": "I-KAINA",
@@ -7427,8 +7426,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 353835.8977383335,
-     "b": 353835.8977383335
+     "a": 349970.9384187207,
+     "b": 349970.9384187207
     },
     {
      "inv": "I-DETERM",
@@ -7588,8 +7587,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 393416.13 / 418352.92"
     },
     {
      "inv": "I-KAINA",
@@ -7834,8 +7833,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 420776.25079980004,
-     "b": 420776.2507998
+     "a": 418352.9209355708,
+     "b": 418352.92093557067
     },
     {
      "inv": "I-DETERM",
@@ -7995,8 +7994,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 254262.49 / 263936.16"
     },
     {
      "inv": "I-KAINA",
@@ -8241,8 +8240,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 266003.503831519,
-     "b": 266003.503831519
+     "a": 263936.15939556237,
+     "b": 263936.15939556237
     },
     {
      "inv": "I-DETERM",
@@ -8402,8 +8401,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 209774.68 / 216102.88"
     },
     {
      "inv": "I-KAINA",
@@ -8648,8 +8647,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 217646.11341066158,
-     "b": 217646.11341066155
+     "a": 216102.880956052,
+     "b": 216102.880956052
     },
     {
      "inv": "I-DETERM",
@@ -8809,8 +8808,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 192987.67 / 198920.14"
     },
     {
      "inv": "I-KAINA",
@@ -9055,8 +9054,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 199906.20676411473,
-     "b": 199906.20676411467
+     "a": 198920.1437245721,
+     "b": 198920.14372457206
     },
     {
      "inv": "I-DETERM",
@@ -9216,8 +9215,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 200493.65 / 206896.69"
     },
     {
      "inv": "I-KAINA",
@@ -9462,8 +9461,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 209183.2907915282,
-     "b": 209183.2907915282
+     "a": 206896.68551721572,
+     "b": 206896.6855172157
     },
     {
      "inv": "I-DETERM",
@@ -9623,8 +9622,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 237209.76 / 245730.78"
     },
     {
      "inv": "I-KAINA",
@@ -9869,8 +9868,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 247892.4123138409,
-     "b": 247892.4123138409
+     "a": 245730.78340411943,
+     "b": 245730.78340411943
     },
     {
      "inv": "I-DETERM",
@@ -10030,8 +10029,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 297067.13 / 313087.92"
     },
     {
      "inv": "I-KAINA",
@@ -10276,8 +10275,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 317341.9218455919,
-     "b": 317341.9218455919
+     "a": 313087.92067542695,
+     "b": 313087.92067542695
     },
     {
      "inv": "I-DETERM",
@@ -10437,8 +10436,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 188563.40 / 194767.82"
     },
     {
      "inv": "I-KAINA",
@@ -10683,8 +10682,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 196088.2746897582,
-     "b": 196088.2746897582
+     "a": 194767.81826906052,
+     "b": 194767.81826906052
     },
     {
      "inv": "I-DETERM",
@@ -10844,8 +10843,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 225559.64 / 233856.08"
     },
     {
      "inv": "I-KAINA",
@@ -11090,8 +11089,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 235150.46571777345,
-     "b": 235150.46571777348
+     "a": 233856.07852386354,
+     "b": 233856.07852386357
     },
     {
      "inv": "I-DETERM",
@@ -11251,8 +11250,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 333031.89 / 352795.56"
     },
     {
      "inv": "I-KAINA",
@@ -11497,8 +11496,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 356428.90046487557,
-     "b": 356428.90046487557
+     "a": 352795.5572892607,
+     "b": 352795.5572892607
     },
     {
      "inv": "I-DETERM",
@@ -11658,8 +11657,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 158231.57 / 162408.19"
     },
     {
      "inv": "I-KAINA",
@@ -11904,8 +11903,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 163118.96943232036,
-     "b": 163118.96943232036
+     "a": 162408.18904270025,
+     "b": 162408.18904270025
     },
     {
      "inv": "I-DETERM",
@@ -12065,8 +12064,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 270319.05 / 283296.41"
     },
     {
      "inv": "I-KAINA",
@@ -12311,8 +12310,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 286476.4922443392,
-     "b": 286476.4922443392
+     "a": 283296.4051991138,
+     "b": 283296.4051991138
     },
     {
      "inv": "I-DETERM",
@@ -12472,8 +12471,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 149593.47 / 153854.63"
     },
     {
      "inv": "I-KAINA",
@@ -12718,8 +12717,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 154725.08565611497,
-     "b": 154725.08565611497
+     "a": 153854.62898968748,
+     "b": 153854.62898968748
     },
     {
      "inv": "I-DETERM",
@@ -12879,8 +12878,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 118196.57 / 121069.04"
     },
     {
      "inv": "I-KAINA",
@@ -13125,8 +13124,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 121630.70377178091,
-     "b": 121630.70377178091
+     "a": 121069.04078234477,
+     "b": 121069.04078234477
     },
     {
      "inv": "I-DETERM",
@@ -13286,8 +13285,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 133795.55 / 137330.25"
     },
     {
      "inv": "I-KAINA",
@@ -13532,8 +13531,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 138171.88960092736,
-     "b": 138171.88960092736
+     "a": 137330.25372133224,
+     "b": 137330.25372133224
     },
     {
      "inv": "I-DETERM",
@@ -13693,8 +13692,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 236534.11 / 245882.78"
     },
     {
      "inv": "I-KAINA",
@@ -13939,8 +13938,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 249484.26406375098,
-     "b": 249484.264063751
+     "a": 245882.77536424797,
+     "b": 245882.77536424802
     },
     {
      "inv": "I-DETERM",
@@ -14100,8 +14099,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 138606.19 / 142511.34"
     },
     {
      "inv": "I-KAINA",
@@ -14346,8 +14345,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 144282.28681961697,
-     "b": 144282.28681961697
+     "a": 142511.34414082186,
+     "b": 142511.34414082186
     },
     {
      "inv": "I-DETERM",
@@ -14507,8 +14506,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 168756.01 / 174461.68"
     },
     {
      "inv": "I-KAINA",
@@ -14753,8 +14752,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 174729.76718207885,
-     "b": 174729.76718207888
+     "a": 174461.68080017038,
+     "b": 174461.6808001704
     },
     {
      "inv": "I-DETERM",
@@ -14914,8 +14913,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 186865.16 / 192732.08"
     },
     {
      "inv": "I-KAINA",
@@ -15160,8 +15159,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 193663.22102414092,
-     "b": 193663.2210241409
+     "a": 192732.08256922534,
+     "b": 192732.08256922537
     },
     {
      "inv": "I-DETERM",
@@ -15321,8 +15320,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 146452.08 / 150025.67"
     },
     {
      "inv": "I-KAINA",
@@ -15567,8 +15566,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 151640.57719266604,
-     "b": 151640.57719266604
+     "a": 150025.6670877114,
+     "b": 150025.6670877114
     },
     {
      "inv": "I-DETERM",
@@ -15728,8 +15727,8 @@
     {
      "inv": "I-KAINA",
      "id": "kaina.sim.ui",
-     "st": "ok",
-     "msg": ""
+     "st": "na",
+     "msg": "„Statybos“ skydelio tarpinė suma null / statybos null ≠ 307851.15 / 325142.21"
     },
     {
      "inv": "I-KAINA",
@@ -15974,8 +15973,8 @@
      "id": "determ.tvarka",
      "st": "ok",
      "msg": "",
-     "a": 325797.4033749848,
-     "b": 325797.4033749848
+     "a": 325142.2082438439,
+     "b": 325142.2082438439
     },
     {
      "inv": "I-DETERM",

@@ -1,6 +1,6 @@
 # T26: pamatai tik po laikančiomis sienomis
 
-Sugeneruota: 2026-12-19 14:01 · `node tests/pamatai-laikancios.js` · visi 30 šablonai su juostiniais pamatais (PAM-01).
+Sugeneruota: 2026-12-19 17:20 · `node tests/pamatai-laikancios.js` · visi 30 šablonai su juostiniais pamatais (PAM-01).
 
 **Rezultatas: 29/30, konsolės klaidų 0.**
 

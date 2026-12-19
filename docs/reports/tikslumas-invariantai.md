@@ -1,8 +1,8 @@
 # Tikslumo invariantai: tas pats skaičius visur
 
-Sugeneruota 2026-12-14 13:48 UTC (`node tests/tikslumas-invariantai.js`), 64 s. Projektai: 38 (29 šablonai, 9 auksiniai projektai).
+Sugeneruota 2026-12-19 17:28 UTC (`node tests/tikslumas-invariantai.js`), 38 s. Projektai: 38 (29 šablonai, 9 auksiniai projektai).
 
-**Suvestinė:** patikrinimų 2433: 2433 ok, 0 netaikoma, 0 žinomi radiniai, 0 radiniai TK-3xx, 0 nauji neužregistruoti pažeidimai. Mutacijų pagauta 9/9.
+**Suvestinė:** patikrinimų 2433: 2395 ok, 38 netaikoma, 0 žinomi radiniai, 0 radiniai TK-3xx, 0 nauji neužregistruoti pažeidimai. Mutacijų pagauta 9/9.
 
 Tolerancijos: sumos ±0,01 €, rodomos (suapvalintos iki euro) – ±0,5 €; plotai ±0,01 m² (rodomi 1 skaitmens tikslumu – ±0,05 m², 2 skaitmenų – ±0,005 m²).
 
@@ -65,15 +65,15 @@ Tolerancijos: sumos ±0,01 €, rodomos (suapvalintos iki euro) – ±0,5 €; p
 
 | Invariantas | Tyčinis gedimas | Pagauta | Kuo | Programos elgesys |
 |---|---|---|---|---|
-| I-KAINA | N.Price.summary bazė ir statybos kaina +100 € (dokumentai nebeatitinka sąmatos) | taip | kaina.suvestine, kaina.ui.baze, kaina.ui.statybos, kaina.ui.antraste, kaina.pdf.suma, kaina.pdf.baze, kaina.pdf.statybos, kaina.pdf.virselis, kaina.xlsx.priedai, kaina.sim.ui, kaina.sim.kpi, kaina.pro.baze: N.Price.summary bazė 127404.11 / iš viso 130685.55 ≠ sąmata be priedų 127304.11 / E.total 130585.55 | – |
+| I-KAINA | N.Price.summary bazė ir statybos kaina +100 € (dokumentai nebeatitinka sąmatos) | taip | kaina.suvestine, kaina.ui.baze, kaina.ui.statybos, kaina.ui.antraste, kaina.pdf.suma, kaina.pdf.baze, kaina.pdf.statybos, kaina.pdf.virselis, kaina.xlsx.priedai, kaina.sim.kpi, kaina.pro.baze: N.Price.summary bazė 126862.67 / iš viso 130018.49 ≠ sąmata be priedų 126762.67 / E.total 129918.49 | – |
 | I-KAINA | N.Price.summary pridedamas priedas be pavadinimo (+250 €) | taip | kaina.priedai.ivardyti, kaina.xlsx.priedai: neįvardyti priedai: „“ 250.00 € | – |
 | I-PLOTAS | N.Core.areas.roomArea vienai patalpai +0,5 m² | taip | plotas.pdf, plotas.ifc, plotas.dxf: patalpų žiniaraštis (5/5): nesutampa 30.14; trūksta 29.64; žiniaraščio „Iš viso“ 56,11 ≠ bendrasis 55.61 | – |
 | I-KIEKIS | N.Eng.quantities ELE-03 kiekis −1 (dingsta jungiklis) | taip | kiekis.jungikliai: jungikliai: plane 6 vnt. (iš jų baldų sąraše 0), sąmatoje (ELE-03) 5 vnt. | – |
 | I-BEKAINOS | N.Core.PriceBook.get(„PAR-01“) → nėra kainos, o N.estimate išmeta eilutes be kainos (tyčinis T49 regresas) | taip | bekainos.add: kodai be kainos, eilutė tyliai dingo (nėra eilutės su žyma „Trūksta kainos“): PAR-01 | teisingas |
 | I-NORMOS | N.Struct.check meta išimtį, o N.Norms.checklist „nepatikrinta“ rodo kaip „atitinka“ (tyčinis N1 regresas) | taip | normos.mutacija: N.Struct.check išimtis → taisyklės „Konstrukcijos – patikrinti konstruktoriui“ būsena „atitinka“ (turi būti „nepatikrinta“) | teisingas |
-| I-BALANSAS | N.estimate: pirmo etapo suma +5 € (eilutės nepakeistos) | taip | balansas.sumos: Σ eilučių 130585.55, Σ etapų 130590.55, Σ m + Σ d 130585.55, total 130585.55 | – |
-| I-DETERM | N.estimate: kiekvienas kvietimas grąžina vis kitą sumą (+0,05 €) | taip | determ.kartojimas: du N.estimate kvietimai: 130585.60 ≠ 130585.65 arba skiriasi eilutės | – |
-| I-DETERM | N.Core.areas: naudingasis plotas priklauso nuo p.rooms tvarkos (+0,01…0,97 m²) | taip | determ.plotai: sumaišius: naud. 55.79 → 56.07, bendr. 55.61 → 55.61, statyb. 70.72 → 70.72 | – |
+| I-BALANSAS | N.estimate: pirmo etapo suma +5 € (eilutės nepakeistos) | taip | balansas.sumos: Σ eilučių 129918.49, Σ etapų 129923.49, Σ m + Σ d 129918.49, total 129918.49 | – |
+| I-DETERM | N.estimate: kiekvienas kvietimas grąžina vis kitą sumą (+0,05 €) | taip | determ.kartojimas: du N.estimate kvietimai: 129918.54 ≠ 129918.59 arba skiriasi eilutės | – |
+| I-DETERM | N.Core.areas: naudingasis plotas priklauso nuo p.rooms tvarkos (+0,01…0,97 m²) | taip | determ.plotai: sumaišius: naud. 56.39 → 55.98, bendr. 55.61 → 55.61, statyb. 70.72 → 70.72 | – |
 
 ## Radiniai TK-3xx
 
@@ -150,44 +150,44 @@ Nėra. Anksčiau žinomi T43 (normų 3 būsenos), T49 (eilutė be kainos nedings
 
 | Projektas | Suma, € | Sumaišius, € | Skirtumas, € | % |
 |---|---:|---:|---:|---:|
-| cabin-40 | 130585,55 | 130585,55 | 0 | 0 |
-| jaukus-80 | 169005,99 | 169005,99 | 0 | 0 |
-| seimos-100 | 193663,22 | 193663,22 | 0 | 0 |
-| su-garazu-120 | 208213,03 | 208213,03 | 0 | 0 |
-| erdvus-120 | 233507,71 | 233507,71 | 0 | 0 |
-| l-150 | 269589,36 | 269589,36 | 0 | 0 |
-| su-garazu-180 | 334058,38 | 334058,38 | 0 | 0 |
-| atriumas-170 | 278284,87 | 278284,87 | 0 | 0 |
-| barn-90 | 205711,26 | 205711,26 | 0 | 0 |
-| barn-15 | 258931,7 | 258931,7 | 0 | 0 |
-| mansarda-130 | 249484,26 | 249484,26 | 0 | 0 |
-| klasika-mansarda | 257848,56 | 257848,56 | 0 | 0 |
-| kubas-160 | 293297,59 | 293297,59 | 0 | 0 |
-| dviaukstis-terasa | 264525,13 | 264525,13 | 0 | 0 |
-| su-rusiu | 325797,4 | 325797,4 | 0 | 0 |
-| miesto-3 | 270107,34 | 270107,34 | 0 | 0 |
-| dvibutis | 353835,9 | 353835,9 | 0 | 0 |
-| vila-220 | 420776,25 | 420776,25 | 0 | 0 |
-| keturslaitis-140 | 266003,5 | 266003,5 | 0 | 0 |
-| drugelis-110 | 217646,11 | 217646,11 | 0 | 0 |
-| vienslaitis-100 | 199906,21 | 199906,21 | 0 | 0 |
-| zalias-130 | 209183,29 | 209183,29 | 0 | 0 |
-| skandinaviskas-120 | 247892,41 | 247892,41 | 0 | 0 |
-| dviaukstis-180 | 317341,92 | 317341,92 | 0 | 0 |
-| kompaktiskas-110 | 196088,27 | 196088,27 | 0 | 0 |
-| sodyba-pirtis | 235150,47 | 235150,47 | 0 | 0 |
-| su-kabinetu-garazu | 356428,9 | 356428,9 | 0 | 0 |
-| mini-barn-60 | 163118,97 | 163118,97 | 0 | 0 |
-| pusantro-160 | 286476,49 | 286476,49 | 0 | 0 |
-| projektas:du-aukstai-poslinkis | 154725,09 | 154725,09 | 0 | 0 |
-| projektas:l-istriza | 121630,7 | 121630,7 | 0 | 0 |
-| projektas:l-virtuve | 138171,89 | 138171,89 | 0 | 0 |
-| projektas:mansarda-130 | 249484,26 | 249484,26 | 0 | 0 |
-| projektas:mansarda | 144282,29 | 144282,29 | 0 | 0 |
-| projektas:rusys | 174729,77 | 174729,77 | 0 | 0 |
-| projektas:seimos-100 | 193663,22 | 193663,22 | 0 | 0 |
-| projektas:sklypas | 151640,58 | 151640,58 | 0 | 0 |
-| projektas:su-rusiu | 325797,4 | 325797,4 | 0 | 0 |
+| cabin-40 | 129918,49 | 129918,49 | 0 | 0 |
+| jaukus-80 | 168087,99 | 168087,99 | 0 | 0 |
+| seimos-100 | 192732,08 | 192732,08 | 0 | 0 |
+| su-garazu-120 | 207892,18 | 207892,18 | 0 | 0 |
+| erdvus-120 | 231372,91 | 231372,91 | 0 | 0 |
+| l-150 | 267035,4 | 267035,4 | 0 | 0 |
+| su-garazu-180 | 336092,26 | 336092,26 | 0 | 0 |
+| atriumas-170 | 276602,02 | 276602,02 | 0 | 0 |
+| barn-90 | 204598,47 | 204598,47 | 0 | 0 |
+| barn-15 | 255998,67 | 255998,67 | 0 | 0 |
+| mansarda-130 | 245882,78 | 245882,78 | 0 | 0 |
+| klasika-mansarda | 254993,05 | 254993,05 | 0 | 0 |
+| kubas-160 | 291426,21 | 291426,21 | 0 | 0 |
+| dviaukstis-terasa | 261770,58 | 261770,58 | 0 | 0 |
+| su-rusiu | 325142,21 | 325142,21 | 0 | 0 |
+| miesto-3 | 266716,85 | 266716,85 | 0 | 0 |
+| dvibutis | 349970,94 | 349970,94 | 0 | 0 |
+| vila-220 | 418352,92 | 418352,92 | 0 | 0 |
+| keturslaitis-140 | 263936,16 | 263936,16 | 0 | 0 |
+| drugelis-110 | 216102,88 | 216102,88 | 0 | 0 |
+| vienslaitis-100 | 198920,14 | 198920,14 | 0 | 0 |
+| zalias-130 | 206896,69 | 206896,69 | 0 | 0 |
+| skandinaviskas-120 | 245730,78 | 245730,78 | 0 | 0 |
+| dviaukstis-180 | 313087,92 | 313087,92 | 0 | 0 |
+| kompaktiskas-110 | 194767,82 | 194767,82 | 0 | 0 |
+| sodyba-pirtis | 233856,08 | 233856,08 | 0 | 0 |
+| su-kabinetu-garazu | 352795,56 | 352795,56 | 0 | 0 |
+| mini-barn-60 | 162408,19 | 162408,19 | 0 | 0 |
+| pusantro-160 | 283296,41 | 283296,41 | 0 | 0 |
+| projektas:du-aukstai-poslinkis | 153854,63 | 153854,63 | 0 | 0 |
+| projektas:l-istriza | 121069,04 | 121069,04 | 0 | 0 |
+| projektas:l-virtuve | 137330,25 | 137330,25 | 0 | 0 |
+| projektas:mansarda-130 | 245882,78 | 245882,78 | 0 | 0 |
+| projektas:mansarda | 142511,34 | 142511,34 | 0 | 0 |
+| projektas:rusys | 174461,68 | 174461,68 | 0 | 0 |
+| projektas:seimos-100 | 192732,08 | 192732,08 | 0 | 0 |
+| projektas:sklypas | 150025,67 | 150025,67 | 0 | 0 |
+| projektas:su-rusiu | 325142,21 | 325142,21 | 0 | 0 |
 
 ## Nauji neužregistruoti pažeidimai
 
