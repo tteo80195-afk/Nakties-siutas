@@ -8,12 +8,13 @@ Vertimai (EN): `app/js/i18n-en-kainos.js`.
 
 ## Būsena
 
-- **2026-12-19 – 1 ir 2 užduotys (kainų lapo spragos, lauko dangos) padarytos.** Šaka `darbas/kainos`; pataisų lentelė – `app/js/prices.js` (`N.PRICE_REV`, kraunama PO lentelės `prices-sheet.js`, nes jis generuojamas ir ranka nekeičiamas); šaltinių registras – `docs/komanda/kainos-saltiniai.md`; testas `tests/kainos-saltiniai.js` (16/16), įrankis `tests/kainos-load.js` (įkėlimas be naršyklės).
-  - Užpildyta: PAX stalčiai 50/75/100 (25 / 30 / 35 €, IKEA AT/BE/DE 2026), PAX stumdomos durys (85 €/varstui, IKEA EE/LV HASVIK 170 €/pora), ENHET durys (13 €) ir 40/80 spintelės, VENTO pakabinamos spintelės, STD-25 sniego užtvarai (darbas 11,5 €/m – paslaugos.lt 10–13), PER-03 (42 €/m², komponentų patikra 35–45), APL-ZEM-01 (16,5 €/m³ – namo mastelio kiekiams; mažiems ~25).
-  - HST rėmai: LT viešų aliuminio HST kainų nerasta (tik skelbimai); daugiklių ribos (alu ×1,6) **nekeistos**, žymima „prielaida – tikslinama“, reikia 3 rangovų pasiūlymų.
-  - Lauko dangos: įrengtos kainos lygintos su pagrindu. Trinkelės: DNG-01 27 + DNG-02 pagrindas 25 = **52 €/m²** (rinka 42–50 pilnas „sumuštinis“); APL-03 65 → 52. Terasa: pušis TER-01 67 + poliai 4,4 = 71; maumedis / WPC 85 + 4,4 = 89; APL-06 95 → 89. Aplinkos zonos jau naudojo DNG/TER – auksiniai vaizdai nepasikeitė (29/29).
+- **2026-12-19.** Padaryta (šaka `darbas/kainos`, testai `npm run test:kainos` 17/17): 1–2 kainų spragos ir lauko dangos (`prices.js` `N.PRICE_REV`, šaltiniai `kainos-saltiniai.md`); 5 trukmės pagal kiekius ir brigadas (`schedule.js`, `data/schedule` `productivity`, kalibravimas `data/schedule/kalibravimas.js`), sklypo paruošimas (kasimas, užpylimas, atraminės sienutės) – pirmas etapas K01/M01, išlaidos pagal mėnesius (`N.Schedule.monthly/cash`); 6 `simui.js`: „▶ Statyti“ viršuje, 3D peržiūra be tuščio ekrano, KPI neberėžiami; 7 `N.Sim.isBuilder` (paprasta versija – tik P50).
+  - Golden: 28/29 šablonų pasikeitė −1,0…+0,2 % (tik priedai pagal grafiką; įrašas golden-changes.md). **P:** suvestinės bloką (SUMA-NUO-E0) perkurti suliejant – čia nėra E0 bazės, paliktas senas.
+  - HST: LT viešų kainų nerasta, ribos nekeistos – „prielaida – tikslinama“. Kitos TODO prielaidos (žiemos priemonės %, normos) – be šaltinio; patikrinti: 10 d. d. pranešimas (Statybos įst. 27²), priežiūra, mediena.
+  - Liko: 3 (likusios prielaidos), 4 sprendimų lygiai (laukiu `data/informatoriai/lygiai.csv`, `nasumas.csv`), animacijų duomenų struktūra.
 
 ## Prašymai
 
 - → I: `app/js/core/families.js` – priced() ENHET / VENTO eilutės pavadinime visada prideda „ – trūksta kainos“, ir PAX stalčių / stumdomų durų pavadinimai („… – trūksta kainos (lape nėra)“, „… kaina pagal užklausą“) liko, nors kaina jau yra (K įrašė kodus PF-PAX-DRAWER50/75/100, PF-PAX-SLIDE, PF-ENHET-DOORS, PF-ENHET-B40/B80, PF-VENTO-W30/50/60/80 į `N.PRICES` – prices.js `N.PRICE_REV`). Prašau pavadinimą „trūksta kainos“ rodyti tik kai `PriceBook.get(code)` nerado kainos; `parts[].missing` – taip pat.
 - → I: lapo „Produktų šeimos“ galutinės kainos šioms eilutėms (ikea.lt) – kai turėsite, nurodykite, K pakeis `N.PRICE_REV` arba perkelkite į lapą.
+- → P: (a) `app/index.html` nereikia keisti; (b) versijos laukas: `p.ui.version = 'simple' | 'builder'` (E1.3) – K jau skaito (`N.Sim.isBuilder(p)`; nėra lauko = statybininko vaizdas); (c) didelį „Statyti“ mygtuką dėti kur reikia: `N.App.simBuildBtn()` grąžina `<button data-act="simstart">▶ Statyti</button>`; (d) `app.css` `.kpi b{white-space:nowrap}` kerta ilgas reikšmes – K pridėjo `.kpi-dur b{font-size:17px}` simui.js.
