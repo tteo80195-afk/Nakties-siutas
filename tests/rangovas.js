@@ -36,6 +36,7 @@ function xlsx(rows) {
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = []; pg.on('pageerror', (e) => errs.push('PAGEERR: ' + e.message)); pg.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) errs.push(m.text()); });
   await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForTimeout(1500);
+  await pg.click('#start [data-act="templates"]'); await pg.waitForTimeout(800); // E1.3: šablonų sąrašas – per „Pradėti nuo šablono“
   await (await pg.$(`[data-tpl="${TPL}"]`)).click(); await pg.waitForTimeout(2000);
   let ok = 0, bad = 0; const chk = (c, m) => { if (c) ok++; else { bad++; console.log('KLAIDA:', m); } };
 

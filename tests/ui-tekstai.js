@@ -79,6 +79,7 @@ function scan(text) {
   const filt = await pg.evaluate(() => [...document.querySelectorAll('*')].filter((e) => e.children.length < 40 && /^\s*Stogas\b/.test(e.firstChild && e.firstChild.textContent || '') && /Reikia garažo/.test(e.textContent)).length);
   // gidas: pasiūlymas pradžios ekrane → pirmas žingsnis (žymimasis langelis „Daugiau nerodyti…“)
   if (await click('.ms-offer button', 1200)) { await grab('gidas'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(600); if (await pg.locator('[data-tpl="seimos-100"]').count() === 0) { await pg.evaluate(() => N.App.showStart && N.App.showStart()); await pg.waitForTimeout(800); } }
+  await pg.evaluate(() => N.App.showStart(true, 'templates')); await pg.waitForTimeout(800); // E1.3: šablonų sąrašas – atskiras pradžios ekrano vaizdas
   await pg.click('[data-tpl="seimos-100"]').catch(() => {}); await pg.waitForTimeout(4500);
   await grab('šablonas');
   await pg.evaluate(() => { N.App.p.site.d = 3350; N.App.commit(); }); // sklypo gylis 33,5 m – laukelyje turi būti kablelis

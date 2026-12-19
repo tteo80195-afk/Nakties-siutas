@@ -25,6 +25,7 @@ const chk = (name, ok, info) => { res.push({ name, ok: !!ok, info }); console.lo
   const watch = (P) => { P.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); P.on('console', (m) => { if (m.type() === 'error' && !/favicon|404|Failed to load resource/.test(m.text())) errs.push(m.text()); }); };
   watch(pg);
   await pg.goto(base); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(2000);
+  await pg.click('#start [data-act="templates"]'); await pg.waitForTimeout(800); // E1.3: šablonų sąrašas – per „Pradėti nuo šablono“
   await pg.click('[data-tpl="seimos-100"]'); await pg.waitForTimeout(4000);
   await pg.evaluate(() => { const A = N.App; A.p.eng = N.Eng.generate(A.p); A.commit(); A.plan.fit(); });
   await pg.waitForTimeout(600);
@@ -32,6 +33,7 @@ const chk = (name, ok, info) => { res.push({ name, ok: !!ok, info }); console.lo
   /* 1. Per sąsają: pastaba ant durų */
   const door = await pg.evaluate(() => { const A = N.App, o = A.p.openings.find((x) => x.level === A.level && x.kind === 'door'); const v = A.plan.view, r = A.plan.svg.getBoundingClientRect(); return { id: o.id, sx: r.left + v.x + o.x * v.s, sy: r.top + v.y + o.y * v.s }; });
   await pg.click('#mbtn'); await pg.waitForTimeout(300);
+  await pg.evaluate(() => N.UIStart && N.UIStart.setVersion('builder')); // RFI – statybininko versijos funkcija (E1.3)
   await pg.click('#menu [data-m="rfi"]'); await pg.waitForTimeout(600);
   const dlgOpen = await pg.evaluate(() => document.getElementById('dlg').open && /Pastabos ir klausimai/.test(document.getElementById('dlgf').textContent));
   await pg.click('#dlgf [data-rfi-act="place"]'); await pg.waitForTimeout(400);

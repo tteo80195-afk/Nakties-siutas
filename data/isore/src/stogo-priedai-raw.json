@@ -1,0 +1,2658 @@
+{
+ "sukurta": "2026-12-19",
+ "eilutes": [
+  {
+   "id": "ISO-PRI-SCALA-LATAKAS-125-400",
+   "kategorija": "gutter",
+   "pavadinimas": "Latakas Scala 125 mm, 400 cm, PVC",
+   "gamintojas": "Scala Plastics",
+   "serija": "Scala 125",
+   "matmenys": {
+    "skersmuo_mm": 125,
+    "ilgis_mm": 4000,
+    "medziaga": "PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ruda",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 14.5,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.senukai.lt/p/latakas-scala-400-cm-o-12-5-cm-polivinilchloridas-pvc-ruda-sp/e1mh",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Senukai kaina su lojalumo kortele 14,50, įprasta 17,50 (kaina24 cituotas tekstas). Kaina už 4 m.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 3.62
+  },
+  {
+   "id": "ISO-PRI-SCALA-LATAKAS-125-200",
+   "kategorija": "gutter",
+   "pavadinimas": "Latakas Scala 125 mm, 200 cm, PVC",
+   "gamintojas": "Scala Plastics",
+   "serija": "Scala 125",
+   "matmenys": {
+    "skersmuo_mm": 125,
+    "ilgis_mm": 2000,
+    "medziaga": "PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ruda",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 8.69,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.senukai.lt/p/latakas-scala-200-cm-o-12-5-cm-polivinilchloridas-pvc-ruda-sp/b55t",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Lojalumo kaina 8,69; įprasta 10,90.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 4.34
+  },
+  {
+   "id": "ISO-PRI-SCALA-LATAKAS-G125-400",
+   "kategorija": "gutter",
+   "pavadinimas": "Latakas Scala G125, 400 cm, PVC",
+   "gamintojas": "Scala Plastics",
+   "serija": "Scala G125",
+   "matmenys": {
+    "skersmuo_mm": 125,
+    "ilgis_mm": 4000,
+    "medziaga": "PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "grafito",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 14.5,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.senukai.lt/p/latakas-scala-g125-400-cm-polivinilchloridas-pvc-grafito-sp/ivjp",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Lojalumo kaina 14,50; įprasta 17,50.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 3.62
+  },
+  {
+   "id": "ISO-PRI-SCALA-LIETVAMZDIS-80-280",
+   "kategorija": "downpipe",
+   "pavadinimas": "Lietvamzdis Scala Ø80 mm, 280 cm, PVC",
+   "gamintojas": "Scala Plastics",
+   "serija": "Scala 80",
+   "matmenys": {
+    "skersmuo_mm": 80,
+    "ilgis_mm": 2800,
+    "medziaga": "PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ruda",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 15.9,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.senukai.lt/p/lietvamzdis-scala-280-cm-o-8-cm-polivinilchloridas-pvc-ruda-sp/e1mj",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Pavadinime nurodytas Ø8 cm; juoda spalva 16,50.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 5.68
+  },
+  {
+   "id": "ISO-PRI-SCALA-LATAKO-LAIKIKLIS-G125",
+   "kategorija": "gutter",
+   "pavadinimas": "Latako laikiklis Scala G125, PVC",
+   "gamintojas": "Scala Plastics",
+   "serija": "Scala G125",
+   "matmenys": {
+    "skersmuo_mm": 125
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "grafito",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 1.69,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.senukai.lt/p/latako-laikiklis-scala-g125-polivinilchloridas-pvc-grafito-sp/ehm6",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Jungtis Scala Ø12,5 cm ruda 3,29; dangtelis 3,29; kampas (juodas) 6,49.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)"
+  },
+  {
+   "id": "ISO-PRI-GAMRAT-LATAKAS-125-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Latakas 125 mm, 3 m, PVC",
+   "gamintojas": "Gamrat",
+   "serija": "Gamrat 125",
+   "matmenys": {
+    "skersmuo_mm": 125,
+    "ilgis_mm": 3000,
+    "medziaga": "PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8019 tamsi ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL7016 grafitinė",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL9010 balta",
+     "hex": "#F1EDE1"
+    },
+    {
+     "pavadinimas": "RAL9017 juoda",
+     "hex": "#2A2A2C"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 16.26,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/125-mm-latakas-3-m-gamrat-pvc-380",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 19,36. Sujungimas 7,52; laikiklis 2,87; kampas 90° 9,19; santaka į Ø90 8,70; dangtelis 2,67-3,67.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 5.42
+  },
+  {
+   "id": "ISO-PRI-GAMRAT-LATAKAS-100-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Latakas 100 mm, 3 m, PVC",
+   "gamintojas": "Gamrat",
+   "serija": "Gamrat 100",
+   "matmenys": {
+    "skersmuo_mm": 100,
+    "ilgis_mm": 3000,
+    "medziaga": "PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8019 tamsi ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL7016 grafitinė",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL9010 balta",
+     "hex": "#F1EDE1"
+    },
+    {
+     "pavadinimas": "RAL9017 juoda",
+     "hex": "#2A2A2C"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 12.87,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/100-mm-latakas-3-m-gamrat-pvc-630",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 15,32.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 4.29
+  },
+  {
+   "id": "ISO-PRI-GAMRAT-LATAKAS-75-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Latakas 75 mm, 3 m, PVC",
+   "gamintojas": "Gamrat",
+   "serija": "Gamrat 75",
+   "matmenys": {
+    "skersmuo_mm": 75,
+    "ilgis_mm": 3000,
+    "medziaga": "PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8019 tamsi ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL7016 grafitinė",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL9010 balta",
+     "hex": "#F1EDE1"
+    },
+    {
+     "pavadinimas": "RAL9017 juoda",
+     "hex": "#2A2A2C"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 9.67,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/75-mm-latakas-3-m-gamrat-pvc-633",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 11,51.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 3.22
+  },
+  {
+   "id": "ISO-PRI-GAMRAT-LIETVAMZDIS-90-300",
+   "kategorija": "downpipe",
+   "pavadinimas": "Lietvamzdis Ø90 mm, 3 m, PVC",
+   "gamintojas": "Gamrat",
+   "serija": "Gamrat 90",
+   "matmenys": {
+    "skersmuo_mm": 90,
+    "ilgis_mm": 3000,
+    "medziaga": "PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8019 tamsi ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL7016 grafitinė",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL9010 balta",
+     "hex": "#F1EDE1"
+    },
+    {
+     "pavadinimas": "RAL9017 juoda",
+     "hex": "#2A2A2C"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 18.53,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/90-mm-lietvamzdis-3-m-gamrat-pvc-390",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "1 m – 6,19; alkūnė 67,5° 6,01; apkaba 2,67; trišakis 9,89.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 6.18
+  },
+  {
+   "id": "ISO-PRI-GAMRAT-LIETVAMZDIS-63-300",
+   "kategorija": "downpipe",
+   "pavadinimas": "Lietvamzdis Ø63 mm, 3 m, PVC",
+   "gamintojas": "Gamrat",
+   "serija": "Gamrat 63",
+   "matmenys": {
+    "skersmuo_mm": 63,
+    "ilgis_mm": 3000,
+    "medziaga": "PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8019 tamsi ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL7016 grafitinė",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL9010 balta",
+     "hex": "#F1EDE1"
+    },
+    {
+     "pavadinimas": "RAL9017 juoda",
+     "hex": "#2A2A2C"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 14.65,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/63-mm-lietvamzdis-3-m-gamrat-pvc-641",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "1 m – 4,91.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 4.88
+  },
+  {
+   "id": "ISO-PRI-GALECO-EXTRA-110-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Latakas Galeco Extra 110/124, 3 m, PVC",
+   "gamintojas": "Galeco",
+   "serija": "Extra 110/124",
+   "matmenys": {
+    "skersmuo_mm": 110,
+    "ilgis_mm": 3000,
+    "medziaga": "PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "grafito",
+     "hex": null
+    },
+    {
+     "pavadinimas": "ruda",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 15.59,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.ermitazas.lt/p/pvc-latakas-galeco-extra-110-124-3-m-rudos-sp-82kbg5np",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "2 m – 11,49. Jsm.lt: Extra 110 3 m ruda 10,49 (https://www.jsm.lt/latakas-galeco-extra-110-3m-rudas).",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 5.2
+  },
+  {
+   "id": "ISO-PRI-GALECO-STAL-120-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Metalinis latakas Galeco STAL 120, 3 m",
+   "gamintojas": "Galeco",
+   "serija": "STAL",
+   "matmenys": {
+    "skersmuo_mm": 120,
+    "ilgis_mm": 3000,
+    "medziaga": "plienas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ruda",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 27.49,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.ermitazas.lt/p/metalinis-latakas-galeco-stal-120-3-m-rudos-sp-hhpfd2ey",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Galeco STAL2 125 mm, 4 m (juoda RAL9005 / grafito RAL7015) – 59,95 (mimeta.lt).",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 9.16
+  },
+  {
+   "id": "ISO-PRI-GALECO-STAL2-125-400",
+   "kategorija": "gutter",
+   "pavadinimas": "Latakas Galeco STAL2 125 mm, 4 m",
+   "gamintojas": "Galeco",
+   "serija": "STAL2",
+   "matmenys": {
+    "skersmuo_mm": 125,
+    "ilgis_mm": 4000,
+    "medziaga": "plienas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL9005 juoda",
+     "hex": "#0E0E10"
+    },
+    {
+     "pavadinimas": "RAL7015 grafito",
+     "hex": "#4D5059"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 59.95,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://mimeta.lt/3823-latakas-galeco-stal2-125-mm-4-m-iv-spalvos-038375.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 14.99
+  },
+  {
+   "id": "ISO-PRI-MARLEY-LATAKAS-100-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Latakas Marley 100 mm, 3 m, PVC",
+   "gamintojas": "Marley",
+   "serija": "Marley 100",
+   "matmenys": {
+    "skersmuo_mm": 100,
+    "ilgis_mm": 3000,
+    "medziaga": "PVC"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "antracito metalo",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 15.29,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://mokivezi.lt/1067670-latakas-marley-matmenys-100-x-3000-mm-ruda-spalva-075334",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "2 m – 10,99; 75 mm 3 m – 13,99; laikiklis 3,49; jungtis 7,79; dangtelis 4,59.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 5.1
+  },
+  {
+   "id": "ISO-PRI-PLASTMO-JUNGTIS-100",
+   "kategorija": "gutter",
+   "pavadinimas": "Latako jungtis Plastmo 100 mm (Nr.10)",
+   "gamintojas": "Plastmo",
+   "serija": "Plastmo 100 / Nr.10",
+   "matmenys": {
+    "plotis_mm": 100
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "grafito",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 0.99,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://mokivezi.lt/1064092-latako-jungtis-plastmo-plotis-100-mm-rudos-spalvos-nr-10-5140400",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Rasti tik Plastmo priedai (kampas 6,99; galinis dangtelis 1,29). Paties latako €/m nerasta.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)"
+  },
+  {
+   "id": "ISO-PRI-STRUGA-LATAKAS-125-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Plieninis latakas 125 mm, 3 m",
+   "gamintojas": "Struga",
+   "serija": "Struga",
+   "matmenys": {
+    "skersmuo_mm": 125,
+    "ilgis_mm": 3000,
+    "medziaga": "plienas, dažytas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL3005 raudono vyno",
+     "hex": "#5E2129"
+    },
+    {
+     "pavadinimas": "RAL3009 raudonų plytų",
+     "hex": "#5E2F28"
+    },
+    {
+     "pavadinimas": "RAL7024 grafitinė",
+     "hex": "#474A51"
+    },
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 16.49,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/125-mm-latakas-3m-struga-411",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 23,56 (statybapigiau.lt rodo 30% nuolaidą). 2 m – 11,00; 4 m – 21,98.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 5.5
+  },
+  {
+   "id": "ISO-PRI-STRUGA-LATAKAS-150-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Plieninis latakas 150 mm, 3 m",
+   "gamintojas": "Struga",
+   "serija": "Struga",
+   "matmenys": {
+    "skersmuo_mm": 150,
+    "ilgis_mm": 3000,
+    "medziaga": "plienas, dažytas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL3005 raudono vyno",
+     "hex": "#5E2129"
+    },
+    {
+     "pavadinimas": "RAL3009 raudonų plytų",
+     "hex": "#5E2F28"
+    },
+    {
+     "pavadinimas": "RAL7024 grafitinė",
+     "hex": "#474A51"
+    },
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 22.64,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/150-mm-latakas-3m-struga-490",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 31,01.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 7.55
+  },
+  {
+   "id": "ISO-PRI-STRUGA-LIETVAMZDIS-90-300",
+   "kategorija": "downpipe",
+   "pavadinimas": "Plieninis lietvamzdis Ø90 mm, 3 m",
+   "gamintojas": "Struga",
+   "serija": "Struga",
+   "matmenys": {
+    "skersmuo_mm": 90,
+    "ilgis_mm": 3000,
+    "medziaga": "plienas, dažytas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL3005 raudono vyno",
+     "hex": "#5E2129"
+    },
+    {
+     "pavadinimas": "RAL3009 raudonų plytų",
+     "hex": "#5E2F28"
+    },
+    {
+     "pavadinimas": "RAL7024 grafitinė",
+     "hex": "#474A51"
+    },
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 20.88,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/90-mm-lietvamzdis-3m-struga-431",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "1 m – 6,97; alkūnė 70° 5,36; laikiklis 2,63; trišakis 29,32.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 6.96
+  },
+  {
+   "id": "ISO-PRI-STRUGA-LIETVAMZDIS-100-300",
+   "kategorija": "downpipe",
+   "pavadinimas": "Plieninis lietvamzdis Ø100 mm, 3 m",
+   "gamintojas": "Struga",
+   "serija": "Struga",
+   "matmenys": {
+    "skersmuo_mm": 100,
+    "ilgis_mm": 3000,
+    "medziaga": "plienas, dažytas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL3005 raudono vyno",
+     "hex": "#5E2129"
+    },
+    {
+     "pavadinimas": "RAL3009 raudonų plytų",
+     "hex": "#5E2F28"
+    },
+    {
+     "pavadinimas": "RAL7024 grafitinė",
+     "hex": "#474A51"
+    },
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 26.67,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/100-mm-lietvamzdis-3m-struga-503",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "1 m – 9,09.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 8.89
+  },
+  {
+   "id": "ISO-PRI-MIKKO-LATAKAS-125-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Plieninis latakas 125 mm, 3 m",
+   "gamintojas": "Mikko",
+   "serija": "Mikko",
+   "matmenys": {
+    "skersmuo_mm": 125,
+    "ilgis_mm": 3000,
+    "medziaga": "plienas, dažytas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL8019 tamsi ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL7016 grafitinė",
+     "hex": "#293133"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 8.16,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/125-mm-latakas-3m-mikko-338",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 18,14 – akcija/išpardavimas (per didelis skirtumas, tikrinti prieš naudojant).",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 2.72
+  },
+  {
+   "id": "ISO-PRI-MIKKO-LIETVAMZDIS-90-300",
+   "kategorija": "downpipe",
+   "pavadinimas": "Plieninis lietvamzdis Ø90 mm, 3 m",
+   "gamintojas": "Mikko",
+   "serija": "Mikko",
+   "matmenys": {
+    "skersmuo_mm": 90,
+    "ilgis_mm": 3000,
+    "medziaga": "plienas, dažytas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL8019 tamsi ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL7016 grafitinė",
+     "hex": "#293133"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 10.46,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/90-mm-lietvamzdis-3m-mikko-364",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 23,24 (akcija).",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 3.49
+  },
+  {
+   "id": "ISO-PRI-ALUCINKAS-LATAKAS-125-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Cinkuotas latakas 125 mm, 3 m",
+   "gamintojas": "Alucinkas",
+   "serija": "Alucinkas",
+   "matmenys": {
+    "skersmuo_mm": 125,
+    "ilgis_mm": 3000,
+    "medziaga": "alucinkas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "natūrali alucinko",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 9.71,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/125-mm-latakas-3m-alucinkas-451",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 13,87. Lietvamzdis Ø90 3 m – 11,01.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 3.24
+  },
+  {
+   "id": "ISO-PRI-BUDMAT-FLAMINGO-LATAKAS-125-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Latakas Budmat Flamingo 125/90, plieninis, 3 m",
+   "gamintojas": "Budmat",
+   "serija": "Flamingo",
+   "matmenys": {
+    "skersmuo_mm": 125,
+    "ilgis_mm": 3000,
+    "medziaga": "plienas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL8019 tamsi ruda",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL7016 antracito",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL7011 grafito",
+     "hex": "#52595D"
+    },
+    {
+     "pavadinimas": "RAL9006 sidabrinė",
+     "hex": "#A5A5A5"
+    },
+    {
+     "pavadinimas": "RAL9005 juoda",
+     "hex": "#0E0E10"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 19.27,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://lemora.lt/stogo-danga-priedai/lietaus-vandens-surinkimo-sistemos/3343-plieninis-latakas-flamingo-125-90",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Lietaussistema.lt: tas pats latakas 3 m – 15,25 (https://lietaussistema.lt/latakas-3-metrai-flamingo-budmat-125-90/).",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 6.42
+  },
+  {
+   "id": "ISO-PRI-BUDMAT-FLAMINGO-LIETVAMZDIS-90-300",
+   "kategorija": "downpipe",
+   "pavadinimas": "Lietvamzdis Budmat Flamingo Ø90, plieninis, 3 m",
+   "gamintojas": "Budmat",
+   "serija": "Flamingo",
+   "matmenys": {
+    "skersmuo_mm": 90,
+    "ilgis_mm": 3000,
+    "medziaga": "plienas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Magnelis",
+     "hex": null
+    },
+    {
+     "pavadinimas": "ruda RAL8017",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "antracito",
+     "hex": null
+    },
+    {
+     "pavadinimas": "juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "grafito",
+     "hex": null
+    },
+    {
+     "pavadinimas": "sidabrinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 25.35,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://mimeta.lt/2668-lietvamzdis-budmat-flamingo-ivspalvos-ir-dydziai-032474.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "1 m – 8,34 (Magnelis 7,38); 3 m Magnelis 22,15.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 8.45
+  },
+  {
+   "id": "ISO-PRI-RUUKKI-LATAKAS-125-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Ruukki plieninis latakas 125 mm, 3 m",
+   "gamintojas": "Ruukki",
+   "serija": "Ruukki lietaus nuvedimas",
+   "matmenys": {
+    "skersmuo_mm": 125,
+    "ilgis_mm": 3000,
+    "medziaga": "plienas, karštai cinkuotas, dažytas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RR20 balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR23 tamsi pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR29 raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR2H3 antracitas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR32 tamsi ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR33 juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR40 sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR41 tamsi sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR750 raudonos plytos",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR887 šokoladinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 16.1,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://stoginukas.lt/ruukki_plieninis_latakas_125mm_%203m",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "Perbraukta kaina 23,00. Su 21% PVM ≈ 19,48 (apskaičiuota). 150 mm 3 m – 20,71.",
+   "kainos_matymo_vieta": "stoginukas.lt paieška (be PVM nurodyta)",
+   "kaina_eur_per_m_isvesta": 5.37
+  },
+  {
+   "id": "ISO-PRI-RUUKKI-LIETVAMZDIS-90-250",
+   "kategorija": "downpipe",
+   "pavadinimas": "Ruukki plieninis lietvamzdis 90 mm, 2,5 m",
+   "gamintojas": "Ruukki",
+   "serija": "Ruukki lietaus nuvedimas",
+   "matmenys": {
+    "skersmuo_mm": 90,
+    "ilgis_mm": 2500,
+    "medziaga": "plienas, dažytas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RR20 balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR23 tamsi pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR29 raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR2H3 antracitas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR32 tamsi ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR33 juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR40 sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR41 tamsi sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR750 raudonos plytos",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR887 šokoladinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 20.28,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://stoginukas.lt/Ruukki_plieninis_lietvamzdis_90mm_2_5m",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "Perbraukta kaina 28,97. 1 m – 10,72; 100 mm 2,5 m – 23,55.",
+   "kainos_matymo_vieta": "stoginukas.lt produkto puslapis (be PVM)",
+   "kaina_eur_per_m_isvesta": 8.11
+  },
+  {
+   "id": "ISO-PRI-LUXOCYNK-LATAKAS-120-300",
+   "kategorija": "gutter",
+   "pavadinimas": "Latakas LUXOCYNK 120, plieninis, 3 m",
+   "gamintojas": "Luxocynk",
+   "serija": "LUXOCYNK",
+   "matmenys": {
+    "skersmuo_mm": 120,
+    "ilgis_mm": 3000,
+    "medziaga": "plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 21.68,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://bikuva.lt/p/338929-latakas-luxocynk-120-3-m-plieninis.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Lietvamzdis LUXOCYNK 90V 3 m – 29,19.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 7.23
+  },
+  {
+   "id": "ISO-PRI-ERMITAZAS-PALANGE-150",
+   "kategorija": "sill",
+   "pavadinimas": "Išorinė palangė 150×2000 mm",
+   "gamintojas": "nenurodyta (Ermitazas)",
+   "serija": "",
+   "matmenys": {
+    "plotis_mm": 150,
+    "ilgis_mm": 2000,
+    "medziaga": "nenurodyta (tikėtina dažyta skarda)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL7016 antracito",
+     "hex": "#293133"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 9.59,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.ermitazas.lt/p/palange-ral8017-ruda-sp-150-x-2000-mm-lr35mz85",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Pavadinime medžiaga nenurodyta. 200×2000 – 9,99.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 4.79
+  },
+  {
+   "id": "ISO-PRI-ERMITAZAS-PALANGE-200",
+   "kategorija": "sill",
+   "pavadinimas": "Išorinė palangė 200×2000 mm",
+   "gamintojas": "nenurodyta (Ermitazas)",
+   "serija": "",
+   "matmenys": {
+    "plotis_mm": 200,
+    "ilgis_mm": 2000,
+    "medziaga": "nenurodyta"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL7016 antracito",
+     "hex": "#293133"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 9.99,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.ermitazas.lt/p/palange-ral8017-ruda-sp-200-x-2000-mm-dkprb5ag",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 5.0
+  },
+  {
+   "id": "ISO-PRI-MOKIVEZI-PALANGE-100",
+   "kategorija": "sill",
+   "pavadinimas": "Palangė 100×2000 mm RAL8017",
+   "gamintojas": "nenurodyta (Mokivezi)",
+   "serija": "",
+   "matmenys": {
+    "plotis_mm": 100,
+    "ilgis_mm": 2000,
+    "medziaga": "nenurodyta"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 7.29,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://mokivezi.lt/1066231-palange-matmenys-100-x-2000-mm-rudos-spalvos-ral-8017",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 3.65
+  },
+  {
+   "id": "ISO-PRI-TECHNORAMA-PALANGE-100-CINK",
+   "kategorija": "sill",
+   "pavadinimas": "Palangė 100×2000 cinkuota",
+   "gamintojas": "nenurodyta (Technorama)",
+   "serija": "",
+   "matmenys": {
+    "plotis_mm": 100,
+    "ilgis_mm": 2000,
+    "medziaga": "cinkuota skarda"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 13.46,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.technorama.lt/product/4032818-palange-100x2000-cinkuota",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "60×2000 cinkuota – 12,33; 60×2000 RAL8017 – 13,59.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 6.73
+  },
+  {
+   "id": "ISO-PRI-KINGKLINKER-PALANGE-NOC-POLARNA",
+   "kategorija": "sill",
+   "pavadinimas": "Klinkerio palangė langams King Klinker Noc Polarna 08",
+   "gamintojas": "King Klinker",
+   "serija": "Noc Polarna 08",
+   "matmenys": {
+    "matmenys": "įv. dydžiai (lapuose nenurodyti)",
+    "medziaga": "klinkeris"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Noc Polarna 08 (tamsiai pilka)",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 2.42,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://lemora.lt/fasado-apdaila/apdailos-plyteles/10186-klinkerio-palange-langams-king-klinker-noc-polarna-08",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kainos 2,42 / 2,60 / 2,84 už skirtingus dydžius (dydžių pavadinimai kaina24 sąraše nerodomi) – imta mažiausia.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)"
+  },
+  {
+   "id": "ISO-PRI-STOGINUKAS-PALANGE-NESTAND",
+   "kategorija": "sill",
+   "pavadinimas": "Palangė – nestandartinė (1,25–2,5 m), skarda 0,5 mm",
+   "gamintojas": "Stoginukas (Ruukki spalvos)",
+   "serija": "",
+   "matmenys": {
+    "plotis_mm": "5–600 (parametras)",
+    "ilgis_mm": "1250–2500",
+    "storis_mm": 0.5
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RR20 balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR23 tamsi pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR29 raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR2H3 antracitas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR32 tamsi ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR33 juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR40 sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR41 tamsi sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR750 raudonos plytos",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR887 šokoladinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": null,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://stoginukas.lt/palange_nestandartine",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "be PVM",
+   "pastaba": "Kaina priklauso nuo pasirinkto pločio – paieškos sąraše kaina nematoma (null).",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-GZL-1051-MK06",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX GZL 1051 MK06 (78x118)",
+   "gamintojas": "VELUX",
+   "serija": "GZL 1051",
+   "matmenys": {
+    "plotis_mm": 780,
+    "aukstis_mm": 1180,
+    "velux_kodas": "MK06",
+    "tipas": "Standard (GZL 1051)"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 334.05,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-stogo-langas-gzl-1051-z-950",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 334.05 (perbraukta 393.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-GZL-1051-MK08",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX GZL 1051 MK08 (78x140)",
+   "gamintojas": "VELUX",
+   "serija": "GZL 1051",
+   "matmenys": {
+    "plotis_mm": 780,
+    "aukstis_mm": 1400,
+    "velux_kodas": "MK08",
+    "tipas": "Standard (GZL 1051)"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 357.0,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-stogo-langas-gzl-1051-z-950",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 357 (perbraukta 420.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-GZL-1051-SK06",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX GZL 1051 SK06 (114x118)",
+   "gamintojas": "VELUX",
+   "serija": "GZL 1051",
+   "matmenys": {
+    "plotis_mm": 1140,
+    "aukstis_mm": 1180,
+    "velux_kodas": "SK06",
+    "tipas": "Standard (GZL 1051)"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 410.55,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-stogo-langas-gzl-1051-z-950",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 410.55 (perbraukta 483.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-GLL-1061-MK06",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX GLL 1061 MK06 (78x118)",
+   "gamintojas": "VELUX",
+   "serija": "GLL 1061",
+   "matmenys": {
+    "plotis_mm": 780,
+    "aukstis_mm": 1180,
+    "velux_kodas": "MK06",
+    "tipas": "Standard Plus su 2 kamerų stiklo paketu (GLL 1061)"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 417.35,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-stogo-langas-gll-1061-z-967",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 417.35 (perbraukta 491.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-GLL-1061-MK08",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX GLL 1061 MK08 (78x140)",
+   "gamintojas": "VELUX",
+   "serija": "GLL 1061",
+   "matmenys": {
+    "plotis_mm": 780,
+    "aukstis_mm": 1400,
+    "velux_kodas": "MK08",
+    "tipas": "Standard Plus su 2 kamerų stiklo paketu (GLL 1061)"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 446.25,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-stogo-langas-gll-1061-z-967",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 446.25 (perbraukta 525.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-GLL-1061-SK06",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX GLL 1061 SK06 (114x118)",
+   "gamintojas": "VELUX",
+   "serija": "GLL 1061",
+   "matmenys": {
+    "plotis_mm": 1140,
+    "aukstis_mm": 1180,
+    "velux_kodas": "SK06",
+    "tipas": "Standard Plus su 2 kamerų stiklo paketu (GLL 1061)"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 513.4,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-stogo-langas-gll-1061-z-967",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 513.4 (perbraukta 604.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-GGL-3066-MK06",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX GGL 3066 MK06 (78x118)",
+   "gamintojas": "VELUX",
+   "serija": "GGL 3066",
+   "matmenys": {
+    "plotis_mm": 780,
+    "aukstis_mm": 1180,
+    "velux_kodas": "MK06",
+    "tipas": "GGL 3066"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 634.1,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-stogo-langas-ggl-3066-1085",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 634.1 (perbraukta 746.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-GGL-3066-MK08",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX GGL 3066 MK08 (78x140)",
+   "gamintojas": "VELUX",
+   "serija": "GGL 3066",
+   "matmenys": {
+    "plotis_mm": 780,
+    "aukstis_mm": 1400,
+    "velux_kodas": "MK08",
+    "tipas": "GGL 3066"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 678.3,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-stogo-langas-ggl-3066-1085",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 678.3 (perbraukta 798.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-GGL-3066-SK06",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX GGL 3066 SK06 (114x118)",
+   "gamintojas": "VELUX",
+   "serija": "GGL 3066",
+   "matmenys": {
+    "plotis_mm": 1140,
+    "aukstis_mm": 1180,
+    "velux_kodas": "SK06",
+    "tipas": "GGL 3066"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 780.3,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-stogo-langas-ggl-3066-1085",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 780.3 (perbraukta 918.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-INTEGRA-GGL-306621-MK06",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX INTEGRA GGL 306621 MK06 (78x118)",
+   "gamintojas": "VELUX",
+   "serija": "INTEGRA GGL 306621",
+   "matmenys": {
+    "plotis_mm": 780,
+    "aukstis_mm": 1180,
+    "velux_kodas": "MK06",
+    "tipas": "INTEGRA GGL 306621"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 1037.85,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-integra-stogo-langas-ggl-306621-1091",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 1037.85 (perbraukta 1221.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-INTEGRA-GGL-306621-MK08",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX INTEGRA GGL 306621 MK08 (78x140)",
+   "gamintojas": "VELUX",
+   "serija": "INTEGRA GGL 306621",
+   "matmenys": {
+    "plotis_mm": 780,
+    "aukstis_mm": 1400,
+    "velux_kodas": "MK08",
+    "tipas": "INTEGRA GGL 306621"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 1082.05,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-integra-stogo-langas-ggl-306621-1091",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 1082.05 (perbraukta 1273.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-INTEGRA-GGL-306621-SK06",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX INTEGRA GGL 306621 SK06 (114x118)",
+   "gamintojas": "VELUX",
+   "serija": "INTEGRA GGL 306621",
+   "matmenys": {
+    "plotis_mm": 1140,
+    "aukstis_mm": 1180,
+    "velux_kodas": "SK06",
+    "tipas": "INTEGRA GGL 306621"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 1184.05,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-integra-stogo-langas-ggl-306621-1091",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Statybapigiau rodoma kaina 1184.05 (perbraukta 1393.00). Stoglangis be montavimo paketo (EDW 2000 MK06 161,50; MK08 170,85; SK06 190,40). Nuolaida registruotam pirkėjui deklaruojama puslapyje.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-EDW2000-MK06",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX montavimo paketas EDW 2000 (+BDX) MK06 – apvadas banguotai dangai iki 120 mm",
+   "gamintojas": "VELUX",
+   "serija": "EDW 2000 + BDX",
+   "matmenys": {
+    "plotis_mm": 780,
+    "aukstis_mm": 1180,
+    "velux_kodas": "MK06"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 161.5,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/paketas-montavimo-edw-2000-bdx-iki-120-mm-1094",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 190.00.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-EDW2000-MK08",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX montavimo paketas EDW 2000 (+BDX) MK08 – apvadas banguotai dangai iki 120 mm",
+   "gamintojas": "VELUX",
+   "serija": "EDW 2000 + BDX",
+   "matmenys": {
+    "plotis_mm": 780,
+    "aukstis_mm": 1400,
+    "velux_kodas": "MK08"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 170.85,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/paketas-montavimo-edw-2000-bdx-iki-120-mm-1094",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 201.00.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-EDW2000-SK06",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX montavimo paketas EDW 2000 (+BDX) SK06 – apvadas banguotai dangai iki 120 mm",
+   "gamintojas": "VELUX",
+   "serija": "EDW 2000 + BDX",
+   "matmenys": {
+    "plotis_mm": 1140,
+    "aukstis_mm": 1180,
+    "velux_kodas": "SK06"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 190.4,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/paketas-montavimo-edw-2000-bdx-iki-120-mm-1094",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 224.00.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-VELUX-CFP-90X120",
+   "kategorija": "skylight",
+   "pavadinimas": "VELUX plokščio stogo langas CFP, nevarstomas, 90×120",
+   "gamintojas": "VELUX",
+   "serija": "CFP",
+   "matmenys": {
+    "plotis_mm": 900,
+    "aukstis_mm": 1200,
+    "tipas": "plokščiam stogui, lygus stiklas"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 646.85,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/velux-stogo-langas-ploksciam-lygus-nevarstomas-11767",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 761,00; 60×60 – 419,05.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-FAKRO-FTU-V-U4-78X118",
+   "kategorija": "skylight",
+   "pavadinimas": "Fakro SUNROOF FTU-V U4 78×118",
+   "gamintojas": "Fakro",
+   "serija": "FTU-V U4 Sunroof",
+   "matmenys": {
+    "plotis_mm": 780,
+    "aukstis_mm": 1180
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 560.08,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.varle.lt/ivairios-prekes/fakro-sunroof-ftu-v-u4-78x118-cm--55010799.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)"
+  },
+  {
+   "id": "ISO-PRI-FAKRO-FTS-V-U2",
+   "kategorija": "skylight",
+   "pavadinimas": "FAKRO stoglangis FTS-V U2, rankena apačioje (diapazonas pagal dydį)",
+   "gamintojas": "Fakro",
+   "serija": "FTS-V U2",
+   "matmenys": {
+    "dydziai": "nenurodyta sąraše (kainos 214,50–348,00 už 5+ dydžių)"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 214.5,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.stoglangiai.biz/stoglangiai-fakro/7970-fakro-stoglangis-rankena-apacioje-fts-v-u2",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Mažiausia kaina; didžiausia 348,00 – dydžių atitikmenys nepatikrinti (parduotuvė užblokavo atsisiuntimą).",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)"
+  },
+  {
+   "id": "ISO-PRI-JEREMIAS-DW13-150-1M",
+   "kategorija": "chimney",
+   "pavadinimas": "Dvisienis izoliuotas dūmtraukis Jeremias DW13 Dn150, 1 m",
+   "gamintojas": "Jeremias",
+   "serija": "DW13",
+   "matmenys": {
+    "vidinis_skersmuo_mm": 150,
+    "ilgis_mm": 1000,
+    "medziaga": "nerūdijantis plienas, dvisienis"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 159.0,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://enoriu.lt/c-izoliuoti-kaminai-ir-jungtys/33170-dvisienis-izoliuotas-nerudijancio-plieno-dumtraukis-jeremias-dw13-dn150x1m-240000024071.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Dn100 1 m – 112; Dn130 – 137; Dn160 – 170; Dn180 – 181; Dn200 – 205; Dn250 – 280; Dn300 – 352. Parduotuvės žyma: prekės nėra sandėlyje (kai kurios).",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 159.0
+  },
+  {
+   "id": "ISO-PRI-JEREMIAS-DW13-200-1M",
+   "kategorija": "chimney",
+   "pavadinimas": "Dvisienis izoliuotas dūmtraukis Jeremias DW13 Dn200, 1 m",
+   "gamintojas": "Jeremias",
+   "serija": "DW13",
+   "matmenys": {
+    "vidinis_skersmuo_mm": 200,
+    "ilgis_mm": 1000,
+    "medziaga": "nerūdijantis plienas, dvisienis"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 205.0,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://enoriu.lt/c-izoliuoti-kaminai-ir-jungtys/33173-dvisienis-izoliuotas-nerudijancio-plieno-dumtraukis-jeremias-dw13-dn200x1m-240000024077.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina matyta enoriu.lt paieškos sąraše.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 205.0
+  },
+  {
+   "id": "ISO-PRI-JEREMIAS-DW15-150-025M",
+   "kategorija": "chimney",
+   "pavadinimas": "Dvisienis izoliuotas dūmtraukis Jeremias DW15 Dn150, 0,25 m",
+   "gamintojas": "Jeremias",
+   "serija": "DW15",
+   "matmenys": {
+    "vidinis_skersmuo_mm": 150,
+    "ilgis_mm": 250,
+    "medziaga": "nerūdijantis plienas, dvisienis"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 62.0,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://enoriu.lt/c-izoliuoti-kaminai-ir-jungtys/33198-dvisienis-izoliuotas-nerudijancio-plieno-dumtraukis-jeremias-dw15-dn150x025m-240000024137.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Dn100 – 47; Dn130 – 56; Dn160 – 66; Dn200 – 87; Dn250 – 117.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 248.0
+  },
+  {
+   "id": "ISO-PRI-JEREMIAS-FU03-150-05M",
+   "kategorija": "chimney",
+   "pavadinimas": "Vienasienis nerūdijančio plieno dūmtraukis Jeremias FU03 Dn150, 0,5 m",
+   "gamintojas": "Jeremias",
+   "serija": "FU03",
+   "matmenys": {
+    "vidinis_skersmuo_mm": 150,
+    "ilgis_mm": 500,
+    "medziaga": "nerūdijantis plienas, vienasienis"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 48.0,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://enoriu.lt/c-nerudijancio-plieno-ideklai-ir-jungtys/35079-vienasienis-nerudijancio-plieno-dumtraukis-jeremias-fu03-dn150-x-05m-240000027363.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Dn100 – 34; Dn130 – 42; Dn200 – 62.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 96.0
+  },
+  {
+   "id": "ISO-PRI-SCHIEDEL-ISOKERN-EM-200-025",
+   "kategorija": "chimney",
+   "pavadinimas": "Schiedel Isokern EM kamino blokelis Ø200, 0,25 m",
+   "gamintojas": "Schiedel",
+   "serija": "Isokern EM",
+   "matmenys": {
+    "skersmuo_mm": 200,
+    "aukstis_mm": 250,
+    "medziaga": "keramzito/pumzos betono modulinis kaminas"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 57.0,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://ronali.lt/preke/schiedel-isokern-em-kamino-blokelis-o200-mm-025-m-ron1051044/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Dengiančioji plokštė Ø180–200 54×54 – 159,00; apsauga nuo kritulių Ø200 – 252,00; dūmų sklendė – 379,00.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 228.0
+  },
+  {
+   "id": "ISO-PRI-SCHIEDEL-ISOKERN-NEM-BLOKELIS",
+   "kategorija": "chimney",
+   "pavadinimas": "Schiedel Isokern NEM blokelis Ø160–200",
+   "gamintojas": "Schiedel",
+   "serija": "Isokern NEM",
+   "matmenys": {
+    "skersmuo_mm": "160–200"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 27.12,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://lemora.lt/stogo-danga-priedai/kaminai/1593-modulinis-kaminas-schiedel-isokern",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Aukštis nenurodytas sąraše.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)"
+  },
+  {
+   "id": "ISO-PRI-SCHIEDEL-RONDO-PLUS-BLOKELIS",
+   "kategorija": "chimney",
+   "pavadinimas": "Schiedel Rondo PLUS blokelis Ø120–200 (be vatos ir įdėklo)",
+   "gamintojas": "Schiedel",
+   "serija": "Rondo Plus",
+   "matmenys": {
+    "skersmuo_mm": "120–200",
+    "medziaga": "keramikinis modulinis"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 16.19,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://lemora.lt/stogo-danga-priedai/kaminai/6277-blokelis-rondo-plus",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kainos 16,19–31,16 pagal variantą (skersmenį); keramikinis įdėklas Ø160–200 – 16,25–19,43; sandarinimo plokštė 27,39–31,17.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)"
+  },
+  {
+   "id": "ISO-PRI-KETAUS-KAMINAS-NERUD-1M",
+   "kategorija": "chimney",
+   "pavadinimas": "Kaminas nerūdijančio plieno 1 m",
+   "gamintojas": "nenurodyta (Ketaus.lt)",
+   "serija": "",
+   "matmenys": {
+    "ilgis_mm": 1000,
+    "medziaga": "nerūdijantis plienas"
+   },
+   "spalvos": [],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 22.0,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.ketaus.lt/produktas/kaminas-nerudijancio-plieno-1m/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Skersmuo nenurodytas; su apsauga 60,00.",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 22.0
+  },
+  {
+   "id": "ISO-PRI-VENTOS-X-150",
+   "kategorija": "chimney",
+   "pavadinimas": "Ventiliacinis kaminėlis VENTOS X, 150D",
+   "gamintojas": "Ventos",
+   "serija": "VENTOS X 150",
+   "matmenys": {
+    "skersmuo_mm": 150
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL3009",
+     "hex": "#5E2F28"
+    },
+    {
+     "pavadinimas": "RAL7021",
+     "hex": "#2F353B"
+    },
+    {
+     "pavadinimas": "RAL8004",
+     "hex": "#8E402A"
+    },
+    {
+     "pavadinimas": "RAL8017",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL8019",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL9005",
+     "hex": "#0E0E10"
+    },
+    {
+     "pavadinimas": "RAL6020",
+     "hex": "#2E3A23"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 37.82,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/ventiliacinis-kaminelis-ventos-x-150d-ral8004-plytine-597",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Stogo ventiliacinis kaminėlis (ne dūmtraukis). Perbraukta kaina 50,42.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-FLEXLINE-PRISLIEJIMAS-KAMINUI",
+   "kategorija": "chimney",
+   "pavadinimas": "Prišliejimo juosta prie kamino FLEX LINE 80×2000, aliuminis",
+   "gamintojas": "nenurodyta",
+   "serija": "FLEX LINE",
+   "matmenys": {
+    "plotis_mm": 80,
+    "ilgis_mm": 2000,
+    "medziaga": "aliuminis"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7021",
+     "hex": "#2F353B"
+    },
+    {
+     "pavadinimas": "RAL8004",
+     "hex": "#8E402A"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 3.74,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/prisliejimo-juosta-prie-kamino-is-aliuminio-flex-line-80x2000-mm-611",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 5,67.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 1.87
+  },
+  {
+   "id": "ISO-PRI-RUUKKI-SNIEGO-UZTVARA-VAMZDIS-3000",
+   "kategorija": "snowguard",
+   "pavadinimas": "Ruukki sniego užtvaros apvalus vamzdis, 3000 mm",
+   "gamintojas": "Ruukki",
+   "serija": "Sniego užtvaros",
+   "matmenys": {
+    "ilgis_mm": 3000,
+    "profilis": "apvalus vamzdis"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RR20 balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR23 tamsi pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR29 raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR2H3 antracitas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR32 tamsi ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR33 juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR40 sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR41 tamsi sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR750 raudonos plytos",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR887 šokoladinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 33.6,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://stoginukas.lt/ruukki_sniego_uztvaros_apvalus_vamzdis",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "Perbraukta kaina 42,00. Kojelės (4 tipai) 37,60; UniSeam kojelės 47,20. Skaičiuota 180 kg/m² apkrovai; privaloma kai nuolydis >7° (1:8).",
+   "kainos_matymo_vieta": "stoginukas.lt produkto puslapis (be PVM)",
+   "kaina_eur_per_m_isvesta": 11.2
+  },
+  {
+   "id": "ISO-PRI-EUROVENT-SNIEGO-VAMZDIS-2000",
+   "kategorija": "snowguard",
+   "pavadinimas": "Sniego užtvaros vamzdis TUBE su dangteliu 2000 mm, 1,6 mm",
+   "gamintojas": "Eurovent",
+   "serija": "TUBE",
+   "matmenys": {
+    "ilgis_mm": 2000,
+    "storis_mm": 1.6
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7024",
+     "hex": "#474A51"
+    },
+    {
+     "pavadinimas": "RAL8004",
+     "hex": "#8E402A"
+    },
+    {
+     "pavadinimas": "RAL8017",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL9005",
+     "hex": "#0E0E10"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 11.3,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/vamzdis-sniego-uztvarai-tube-su-dangteliu-11559",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 16,14. Laikiklis FIX TUBE METAL 350 – 6,15; CLIP TUBE jungtis 1,50.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 5.65
+  },
+  {
+   "id": "ISO-PRI-EUROVENT-SNIEGO-LAIKIKLIS-FIX-TUBE-METAL350",
+   "kategorija": "snowguard",
+   "pavadinimas": "Laikiklis sniego užtvarai Eurovent FIX TUBE METAL 350",
+   "gamintojas": "Eurovent",
+   "serija": "FIX TUBE METAL 350",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7024",
+     "hex": "#474A51"
+    },
+    {
+     "pavadinimas": "RAL8004",
+     "hex": "#8E402A"
+    },
+    {
+     "pavadinimas": "RAL8017",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL8019",
+     "hex": "#3B3332"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 6.15,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/laikiklis-sniego-uztvarai-eurovent-fix-tube-metal-350-614",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 8,78.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-SKARDINIS-SNIEGO-GAUDYTUVAS",
+   "kategorija": "snowguard",
+   "pavadinimas": "Skardinis sniego gaudytuvas",
+   "gamintojas": "nenurodyta",
+   "serija": "",
+   "matmenys": {
+    "vienetas": "vnt. (ilgis nenurodytas)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7016",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL8017",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL8019",
+     "hex": "#3B3332"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 1.46,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/skardinis-sniego-gaudytuvas-7383",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 1,83.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-RUUKKI-STOGO-TILTELIS",
+   "kategorija": "roof_access",
+   "pavadinimas": "Ruukki stogo tiltelis (600/1400/3000 mm)",
+   "gamintojas": "Ruukki",
+   "serija": "Stogo tiltelis",
+   "matmenys": {
+    "ilgiai_mm": [
+     600,
+     1400,
+     3000
+    ]
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RR20 balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR23 tamsi pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR29 raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR2H3 antracitas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR32 tamsi ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR33 juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR40 sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR41 tamsi sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR750 raudonos plytos",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR887 šokoladinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 39.5,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://stoginukas.lt/ruukki_stogo_tiltelis",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "Perbraukta kaina 49,37; sąraše nurodyta viena kaina, atskira kaina pagal ilgį nematyta – tikrinti. Tvirtinimo plokštelės (2 vnt.) 18,73.",
+   "kainos_matymo_vieta": "stoginukas.lt produkto puslapis (be PVM)"
+  },
+  {
+   "id": "ISO-PRI-RUUKKI-KOPECIOS-SAFEGRIP",
+   "kategorija": "roof_access",
+   "pavadinimas": "Ruukki kopėčios SafeGrip",
+   "gamintojas": "Ruukki",
+   "serija": "SafeGrip",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RR20 balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR23 tamsi pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR29 raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR2H3 antracitas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR32 tamsi ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR33 juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR40 sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR41 tamsi sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR750 raudonos plytos",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR887 šokoladinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 55.46,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://stoginukas.lt/ruukki_kopecios_safegrip",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "Perbraukta kaina 69,33. Kojelių komplektas 69,11; sieninis tvirtinimo komplektas 192,92.",
+   "kainos_matymo_vieta": "stoginukas.lt produkto puslapis (be PVM)"
+  },
+  {
+   "id": "ISO-PRI-EUROVENT-STOGO-LAIPTELIS-SET-STEP",
+   "kategorija": "roof_access",
+   "pavadinimas": "Stogo kopėtėlė Eurovent SET STEP NORD (pakopa)",
+   "gamintojas": "Eurovent",
+   "serija": "SET STEP NORD",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7021",
+     "hex": "#2F353B"
+    },
+    {
+     "pavadinimas": "RAL8004",
+     "hex": "#8E402A"
+    },
+    {
+     "pavadinimas": "RAL8019",
+     "hex": "#3B3332"
+    },
+    {
+     "pavadinimas": "RAL9005",
+     "hex": "#0E0E10"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 12.0,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/stogo-kopetele-eurovent-set-step-nord-624",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 16,00. Stogo aikštelė SET PLATFORM 0,8 – 49,00.",
+   "kainos_matymo_vieta": "pardavėjo puslapis"
+  },
+  {
+   "id": "ISO-PRI-STOGINUKAS-KRAIGAS-145-2M",
+   "kategorija": "ridge",
+   "pavadinimas": "Kraigas 145×145, 2 m (skarda 0,5 mm)",
+   "gamintojas": "Stoginukas",
+   "serija": "Kraigas 145",
+   "matmenys": {
+    "profilis_mm": "145×145",
+    "ilgis_mm": 2000,
+    "storis_mm": 0.5
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RR20 balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR23 tamsi pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR29 raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR2H3 antracitas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR32 tamsi ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR33 juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR40 sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR41 tamsi sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR750 raudonos plytos",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR887 šokoladinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 20.74,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://stoginukas.lt/kraigas_145_2m",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "1,25 m – 15,22; 200×200 2 m – 26,36.",
+   "kainos_matymo_vieta": "stoginukas.lt produkto puslapis (be PVM)",
+   "kaina_eur_per_m_isvesta": 10.37
+  },
+  {
+   "id": "ISO-PRI-STOGINUKAS-KRAIGAS-FIGURINIS-110-2M",
+   "kategorija": "ridge",
+   "pavadinimas": "Kraigas figūrinis 110×110, 2 m",
+   "gamintojas": "Stoginukas",
+   "serija": "Kraigas figūrinis",
+   "matmenys": {
+    "profilis_mm": "110×110",
+    "ilgis_mm": 2000
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RR20 balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR23 tamsi pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR29 raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR2H3 antracitas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR32 tamsi ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR33 juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR40 sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR41 tamsi sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR750 raudonos plytos",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR887 šokoladinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 23.18,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://stoginukas.lt/kraigas_figurinis_2m",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "1,25 m – 17,88.",
+   "kainos_matymo_vieta": "stoginukas.lt produkto puslapis (be PVM)",
+   "kaina_eur_per_m_isvesta": 11.59
+  },
+  {
+   "id": "ISO-PRI-STOGINUKAS-KRAIGAS-APVALUS-265",
+   "kategorija": "ridge",
+   "pavadinimas": "Apvalus kraigas 265 mm, 1,95 m",
+   "gamintojas": "Stoginukas",
+   "serija": "Apvalus kraigas",
+   "matmenys": {
+    "skersmuo_mm": 265,
+    "ilgis_mm": 1950
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RR20 balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR23 tamsi pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR29 raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR2H3 antracitas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR32 tamsi ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR33 juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR40 sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR41 tamsi sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR750 raudonos plytos",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR887 šokoladinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 32.37,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://stoginukas.lt/apvalus_kraigas_265_1950",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "",
+   "kainos_matymo_vieta": "stoginukas.lt produkto puslapis (be PVM)",
+   "kaina_eur_per_m_isvesta": 16.6
+  },
+  {
+   "id": "ISO-PRI-ARCELORMITTAL-KRAIGAS-PLUS-2000",
+   "kategorija": "ridge",
+   "pavadinimas": "Kraigas Plus, tiesus, ArcelorMittal Ultramat, L=2000",
+   "gamintojas": "ArcelorMittal",
+   "serija": "Ultramat",
+   "matmenys": {
+    "ilgis_mm": 2000
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7016",
+     "hex": "#293133"
+    },
+    {
+     "pavadinimas": "RAL9005",
+     "hex": "#0E0E10"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 15.03,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/kraigas-plus-tiesus-arcelormittal-ultramat-13037",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 18,79. Čerpinis apvalus kraigas matinis (SUPER MATT) – 9,94 (ilgis nenurodytas).",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 7.51
+  },
+  {
+   "id": "ISO-PRI-KRAIGO-VENT-JUOSTA-ROLL-STANDARD-310",
+   "kategorija": "ridge",
+   "pavadinimas": "Kraigo ventiliacinė juosta ROLL STANDARD 310 mm × 5 m",
+   "gamintojas": "nenurodyta",
+   "serija": "ROLL STANDARD",
+   "matmenys": {
+    "plotis_mm": 310,
+    "ilgis_mm": 5000
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8004",
+     "hex": "#8E402A"
+    },
+    {
+     "pavadinimas": "RAL7021",
+     "hex": "#2F353B"
+    },
+    {
+     "pavadinimas": "RAL8019",
+     "hex": "#3B3332"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 10.94,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/kraigo-ventiliacine-juosta-roll-standard-310-mm-x-5-bm-550",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 21,45 (akcija).",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 2.19
+  },
+  {
+   "id": "ISO-PRI-STOGINUKAS-VEJALENTE-105X95-2M",
+   "kategorija": "bargeboard",
+   "pavadinimas": "Vėjalentė 105×95, 2 m (skarda 0,5 mm)",
+   "gamintojas": "Stoginukas",
+   "serija": "Vėjalentė",
+   "matmenys": {
+    "profilis_mm": "105×95",
+    "ilgis_mm": 2000,
+    "storis_mm": 0.5
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RR20 balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR23 tamsi pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR29 raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR2H3 antracitas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR32 tamsi ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR33 juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR40 sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR41 tamsi sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR750 raudonos plytos",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR887 šokoladinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 18.0,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://stoginukas.lt/vejalente_2m",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "1,25 m – 14,00.",
+   "kainos_matymo_vieta": "stoginukas.lt produkto puslapis (be PVM)",
+   "kaina_eur_per_m_isvesta": 9.0
+  },
+  {
+   "id": "ISO-PRI-STOGINUKAS-VEJALENTE-FIGURINE-95-2M",
+   "kategorija": "bargeboard",
+   "pavadinimas": "Vėjalentė figūrinė 95×95, 2 m",
+   "gamintojas": "Stoginukas",
+   "serija": "Vėjalentė figūrinė",
+   "matmenys": {
+    "profilis_mm": "95×95",
+    "ilgis_mm": 2000
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RR20 balta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR23 tamsi pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR29 raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR2H3 antracitas",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR32 tamsi ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR33 juoda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR40 sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR41 tamsi sidabrinė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR750 raudonos plytos",
+     "hex": null
+    },
+    {
+     "pavadinimas": "RR887 šokoladinė",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 21.0,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://stoginukas.lt/vejalente_figurine_2m",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "1,25 m – 16,00.",
+   "kainos_matymo_vieta": "stoginukas.lt produkto puslapis (be PVM)",
+   "kaina_eur_per_m_isvesta": 10.5
+  },
+  {
+   "id": "ISO-PRI-LYTAGRA-VEJALENTE-90X120-2M",
+   "kategorija": "bargeboard",
+   "pavadinimas": "Vėjalentė 90×120, 2 m, RAL3009 poliesteris",
+   "gamintojas": "Lytagra (tiekėjas)",
+   "serija": "",
+   "matmenys": {
+    "profilis_mm": "90×120",
+    "ilgis_mm": 2000
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL3009 raudonai rudas",
+     "hex": "#5E2F28"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 8.25,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://lytagra.lt/statybines-medziagos-apdaila/stogu-danga/kraigai-vejalentes-palanges/vejalente-90x120-2m-ral-3009-raudonai-rudas-poliesteris",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "",
+   "kainos_matymo_vieta": "kaina24.lt paieškos sąrašas (kaina matyta agregatoriuje, nuoroda – pardavėjo)",
+   "kaina_eur_per_m_isvesta": 4.12
+  },
+  {
+   "id": "ISO-PRI-EAVES-PLANK-PLUS-63X120",
+   "kategorija": "bargeboard",
+   "pavadinimas": "Laštakis iš aliuminio EAVES PLANK PLUS 63×120×2000, 0,5 mm",
+   "gamintojas": "nenurodyta",
+   "serija": "EAVES PLANK PLUS",
+   "matmenys": {
+    "profilis_mm": "63×120",
+    "ilgis_mm": 2000,
+    "storis_mm": 0.5,
+    "medziaga": "aliuminis"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7021",
+     "hex": "#2F353B"
+    },
+    {
+     "pavadinimas": "RAL8004",
+     "hex": "#8E402A"
+    }
+   ],
+   "vienetas": "€/vnt.",
+   "kaina_eur": 9.25,
+   "kaina_irengimas_eur": null,
+   "kaina_salt": "https://www.statybapigiau.lt/lastakis-is-aliuminio-eaves-plank-plus-63x120x2000-050-mm-564",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Perbraukta kaina 10,28. Karnizo juosta (ne vėjalentė) – įtraukta kaip artimiausia.",
+   "kainos_matymo_vieta": "pardavėjo puslapis",
+   "kaina_eur_per_m_isvesta": 4.62
+  }
+ ],
+ "neradau": [
+  "Plastmo: paties latako ir lietvamzdžio €/m nerasta (rasti tik jungtis 0,99, kampai 6,99, dangtelis 1,29 – Mokivezi per kaina24).",
+  "Lindab Rainline, Plannja, Ruukki (be Ruukki lietvamzdžio/latako) – LT kainų €/m nerasta; Lindab 125 laikiklis 27,02 ir Kfk 150 kabliukas 30,60 (Pigu) yra tik priedai – neįtraukta.",
+  "Vario ir cinko-titano latakai/lietvamzdžiai: €/m LT nerasta (rasti tik dušo/grindų latakai).",
+  "Fakro: tikslios kainos pagal dydį (78×118, 78×140, 114×118) nerastos – stoglangiai.biz užblokuotas; įtraukta tik FTU-V U4 78×118 ir FTS-V U2 diapazonas.",
+  "Roto stoglangiai: nerasta LT kaina (rasta tik priedai: žaliuzė 89, Rotomatic jutiklis 268,94 – neįtraukta). Velux 114×118 (SK06) rasta tik GZL, GLL, GGL ir Integra modeliams.",
+  "Aliumininės ir plieninės lauko palangės su aiškia medžiaga, betoninės / natūralaus akmens palangės: nerastos (rasta tik palangės be nurodytos medžiagos, cinkuotos ir klinkerio palangė; PVC palangės yra vidinės).",
+  "Leier kaminai ir Kaminsta: LT kainų nerasta; Schiedel Isokern/Rondo – tik blokeliai/detalės, komplektų (€/komplektas) kainos nerastos; Stoginukas Schiedel kategorijos tuščios.",
+  "Įrengimo kainos (kaina_irengimas_eur) – nė vienai eilutei nerastos (null).",
+  "Statybapigiau.lt kainos: rodoma kaina + perbraukta (sena); registruotam pirkėjui deklaruojama papildoma nuolaida. Stoginukas.lt kainos – BE PVM (×1,21 su PVM).",
+  "Sniego užtvarai/kopėčios/tiltelis: sąraše nematyti kainos pagal tiltelio ilgį (600/1400/3000) – imta vienintelė rodoma kaina."
+ ]
+}

@@ -5,6 +5,7 @@
   const N = (window.N = window.N || {});
   N.I18N = N.I18N || {};
   const d = {
+    'Šaltinis: {s} ({c}), {d}; gaminys {p} €/m² (be įrengimo; prielaida – tikslinama)': 'Source: {s} ({c}), {d}; product {p} €/m² (installation excluded; assumption – to be refined)',
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

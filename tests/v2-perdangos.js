@@ -159,6 +159,9 @@ const PROGS2 = [
     const P = (x, y) => [M.a * x + M.c * y + M.e, M.b * x + M.d * y + M.f], x = x1 + (x2 - x1) * 0.13, y = y1 + (y2 - y1) * 0.13;
     return { from: P(x, y), to: P(x, y + 70), u0: N.App.hist.u.length, b0: N.App.p.supports.find((q) => q.kind === 'beam').a[1] };
   });
+  // E1.4: vienu paspaudimu niekas nejuda – sija pirma aktyvuojama dukart paspaudus
+  await pg.mouse.dblclick(...dr0.from); await pg.waitForTimeout(600);
+  dr0.u0 = await pg.evaluate(() => N.App.hist.u.length);
   await pg.mouse.move(...dr0.from); await pg.mouse.down(); await pg.mouse.move(dr0.to[0], dr0.to[1], { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(600);
   const dr = await pg.evaluate(async (b0) => {
     const A = N.App, S = N.Core.Structure, b = A.p.supports.find((q) => q.kind === 'beam'), C = S.allCols(A.p);

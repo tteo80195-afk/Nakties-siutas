@@ -30,7 +30,7 @@ async function measure(b, port, mode, tpl) {
   });
   const g0 = Date.now();
   await pg.goto(`http://localhost:${port}/`, { timeout: 90000 });
-  await pg.waitForSelector('[data-tpl]', { timeout: 90000 });
+  await pg.waitForSelector('[data-tpl]', { state: 'attached', timeout: 90000 });
   const startMs = Date.now() - g0; // pradžios ekranas su šablonais
   await pg.waitForTimeout(1500);
   const startLT = await pg.evaluate(() => Math.max(0, ...window._lt.map((x) => Math.round(x[1]))));
@@ -89,7 +89,7 @@ async function measure(b, port, mode, tpl) {
 async function exportCheck(b, port) {
   const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
   await pg.goto(`http://localhost:${port}/`, { timeout: 90000 });
-  await pg.waitForSelector('[data-tpl]', { timeout: 90000 });
+  await pg.waitForSelector('[data-tpl]', { state: 'attached', timeout: 90000 });
   await pg.evaluate(() => document.querySelector('[data-tpl="kubas-160"]').click());
   await pg.waitForFunction(() => N.App.v3 && N.App.v3.ctx, null, { timeout: 90000, polling: 50 });
   const r = await pg.evaluate(() => {

@@ -7,33 +7,37 @@
 <title>Namo konfigūratorius</title>
 <meta name="claude:search" content="Namo konfigūratorius naršyklėje: nusibraižote aukšto planą, iškart matote namą 3D, vaikštote po jį savo ūgio akimis, renkatės apdailą, stogą, fasadą ir aplinką, matote sąmatą ir paleidžiate pagreitintą statybų simuliaciją už tererius. Yra daug paruoštų namų šablonų, iki 3 aukštų ir 2 rūsių. Panašus į namų projektavimo programas: mėlyna įrankių juosta, oranžiniai akcentai, 2D brėžinys ir 3D vaizdas viename ekrane.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/drawings.css">
 </head>
 <body>
 <header id="hdr">
-  <button class="brand" id="home" title="Mano projektai ir šablonai">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11L12 3.5l9.5 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 10v10h14V10l-7-5.5z" fill="#ff5a1f"/><path d="M10 20v-5h4v5" fill="#2340ff"/></svg>
-    <span>Namo konfigūratorius</span>
+  <button class="brand" id="home" title="Mano projektai ir šablonai" aria-label="Namo konfigūratorius – mano projektai ir šablonai">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11L12 3.5l9.5 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 10v10h14V10l-7-5.5z" fill="var(--accent)"/><path d="M10 20v-5h4v5" fill="var(--card)"/></svg>
+    <span class="bt">Namo konfigūratorius</span>
   </button>
   <input id="pname" class="pname" value="Mano namas" aria-label="Projekto pavadinimas" spellcheck="false">
-  <ol class="steps" id="steps">
-    <li data-step="plan" data-zone="plan"><span>1</span><em>Planas</em></li>
-    <li data-step="finish" data-zone="in" class="zn" title="Vidus: apdaila, baldai, durys, inžinerija"><span>2</span><em>Vidus</em></li>
-    <li data-step="out" data-zone="out" class="zn" title="Išorė: stogas, fasadas, konstrukcija, inžinerija, energija"><span>3</span><em>Išorė</em></li>
-    <li data-step="ext" data-zone="site" class="zn" title="Aplinka: sklypas, reljefas, tvora, takai, augalai"><span>4</span><em>Aplinka</em></li>
-    <li data-step="cost" data-zone="cost"><span>5</span><em>Sąmata</em></li>
-    <li data-step="build" data-zone="build"><span>6</span><em>Statyba</em></li>
-    <li data-step="docs" data-zone="docs" title="Dokumentai: PDF, brėžiniai, statybos leidimo paketas, BIM"><span>7</span><em>Dokumentai</em></li>
+  <div class="where" id="where">
+    <button id="whereBtn" class="whereb" aria-haspopup="true" aria-expanded="false" title="Kur esu: lauke ar viduje. Spustelėkite – aukštas ir kambarys"><i class="wdot" aria-hidden="true"></i><b id="whereIO">Viduje</b><span id="whereCrumb" class="crumb" hidden></span></button>
+    <div id="wherePop" class="card wpop" role="dialog" aria-label="Kur esu ir kur pereiti" hidden></div>
+  </div>
+  <ol class="steps" id="steps" aria-label="Įrankių rinkiniai ir ataskaitos">
+    <li data-step="plan" data-zone="plan" role="button" tabindex="0" title="Planas: kambariai, sienos, durys, langai, laiptai"><span>1</span><em>Planas</em></li>
+    <li data-step="finish" data-zone="in" class="zn" role="button" tabindex="0" title="Vidus: apdaila, baldai, durys, inžinerija"><span>2</span><em>Vidus</em></li>
+    <li data-step="out" data-zone="out" class="zn" role="button" tabindex="0" title="Išorė: stogas, fasadas, konstrukcija, inžinerija, energija"><span>3</span><em>Išorė</em></li>
+    <li data-step="ext" data-zone="site" class="zn" role="button" tabindex="0" title="Aplinka: sklypas, reljefas, tvora, takai, augalai"><span>4</span><em>Aplinka</em></li>
+    <li data-step="cost" data-zone="cost" class="dr" role="button" tabindex="0" title="Sąmata – atsidaro šalia plano ir 3D (Esc – uždaryti)"><span>5</span><em>Sąmata</em></li>
+    <li data-step="build" data-zone="build" class="dr" role="button" tabindex="0" title="Statyba: grafikas ir simuliacija – atsidaro šalia (Esc – uždaryti)"><span>6</span><em>Statyba</em></li>
+    <li data-step="docs" data-zone="docs" class="dr" role="button" tabindex="0" title="Dokumentai: PDF, brėžiniai, statybos leidimo paketas, BIM (Esc – uždaryti)"><span>7</span><em>Dokumentai</em></li>
   </ol>
   <div class="hr">
     <span id="saved" class="saved">Išsaugota</span>
-    <button class="wallet" id="wallet" title="Tereriai: statybų žaidimo valiuta, 1 T atitinka 1 €"><b id="bal">1 000 000 T</b></button>
+    <button class="wallet" id="wallet" title="Tereriai – statybų žaidimo valiuta (ne namo kaina eurais). 1 T atitinka 1 €"><span class="wl">Tereriai</span><b id="bal">1 000 000 T</b></button>
     <button class="hb" id="undo" title="Atšaukti (Ctrl+Z)" aria-label="Atšaukti"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button>
     <button class="hb" id="redo" title="Pakartoti (Ctrl+Y)" aria-label="Pakartoti"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/></svg></button>
     <button class="hb" id="help" title="Spartieji klavišai (?)" aria-label="Pagalba"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5"/><path d="M12 17.5v.01"/></svg></button>
-    <button class="hb" id="mbtn" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="tx">Projektas</span></button>
+    <button class="hb" id="mbtn" aria-haspopup="true" aria-expanded="false" aria-label="Projektas: meniu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="tx">Projektas</span></button>
     <div id="menu" class="card menu" hidden>
       <button data-m="projects">Mano projektai</button>
       <button data-m="templates">Šablonai</button>
@@ -46,25 +50,23 @@
       <hr>
       <button data-m="umodel">Įkelti savo 3D baldą (GLB, OBJ)</button>
       <button data-m="trace">Įkelti plano nuotrauką perpiešimui</button>
-      <button data-m="drawings">Brėžiniai: fasadai, pjūviai, DXF</button>
+      <button data-m="drawings" class="builder-only">Brėžiniai: fasadai, pjūviai, DXF</button>
       <button data-m="pdf">Atsisiųsti PDF</button>
-      <button data-m="pp" title="Projektiniai pasiūlymai pagal STR 1.04.04 8 priedą su kontroliniu sąrašu – juodraštis architektui">Statybos leidimo paketas (PP)</button>
-      <button data-m="ppzip" title="Vienas ZIP: projektiniai pasiūlymai (PDF), DXF brėžiniai, IFC modelis, sąmata (Excel) ir README su kontroliniu sąrašu">Statybos leidimo paketas (ZIP)</button>
+      <button data-m="pp" class="builder-only" title="Projektiniai pasiūlymai pagal STR 1.04.04 8 priedą su kontroliniu sąrašu – juodraštis architektui">Statybos leidimo paketas (PP)</button>
+      <button data-m="ppzip" class="builder-only" title="Vienas ZIP: projektiniai pasiūlymai (PDF), DXF brėžiniai, IFC modelis, sąmata (Excel) ir README su kontroliniu sąrašu">Statybos leidimo paketas (ZIP)</button>
       <button data-m="changes" title="Pakeitimas Nr. N: pasiūlyta → patvirtinta → įtraukta į brėžinius; revizijos ir debesėliai lapuose, pakeitimų nurodymas su Δ €">Pakeitimų žurnalas ir revizijos</button>
       <button data-m="trades" title="Vienu paspaudimu – lapai, kiekiai ir prielaidos vienam rangovui (PDF + CSV)">Paketai rangovams pagal darbų rūšį</button>
       <button data-m="viewer3d">Atsisiųsti 3D peržiūrą (HTML)</button>
       <button data-m="glb">3D modelis (GLB – Blender, SketchUp, Twinmotion)</button>
       <button data-m="obj">3D modelis (OBJ)</button>
-      <button data-m="ifc">BIM modelis (IFC – Revit, ArchiCAD)</button>
+      <button data-m="ifc" class="builder-only">BIM modelis (IFC – Revit, ArchiCAD)</button>
       <button data-m="json">Projekto JSON (kopijuoti / įkelti)</button>
     </div>
   </div>
 </header>
 
-<main id="main" class="split">
-  <section id="cv" class="cv">
-    <svg id="svg" role="img" aria-label="Aukšto planas"></svg>
-    <div class="lcol">
+<main id="main" class="split one">
+  <div class="lcol">
     <div class="flo card" id="floors">
       <h2>Aukštai</h2>
       <button class="fadd" id="addUp">+ aukštas</button>
@@ -73,7 +75,23 @@
       <button class="fadd" id="addDn">+ rūsys</button>
     </div>
     <nav id="dock" aria-label="Įrankiai"></nav>
+  </div>
+
+  <section id="v3" class="v3 card" aria-label="3D vaizdas">
+    <div id="v3c" class="v3c"></div>
+    <div class="v3bar">
+      <button id="v3walk" class="vb" title="Vaikščioti po namą (W, A, S, D)"><svg class="ic" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 2v4M7 12l3-4h4l2 4M11 8l-1 7"/></svg><span>Vaikščioti</span></button>
+      <button id="v3cut" class="vb" title="Rodyti tik šį aukštą be stogo"><svg class="ic" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M3 10h18" stroke-dasharray="2 2"/></svg><span>Be stogo</span></button>
+      <button id="v3fit" class="vb" title="Rodyti visą namą" aria-label="Rodyti visą namą"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button id="v3big" class="vb" title="Suskleisti arba išskleisti 2D plano langelį (3)" aria-label="Suskleisti arba išskleisti 2D planą"><svg class="ic" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
     </div>
+    <div id="v3hint" class="v3hint" hidden></div>
+    <div id="v3load" class="v3load">3D vaizdas kraunasi…</div>
+  </section>
+
+  <section id="cv" class="cv" aria-label="2D planas">
+    <div class="inbar" id="inbar"><span class="inttl" id="inTitle">2D planas</span><button id="inFold" class="inb" aria-expanded="true" title="Suskleisti 2D plano langelį (3)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span>Suskleisti</span></button></div>
+    <svg id="svg" role="img" aria-label="Aukšto planas"></svg>
     <div class="zoomw"><div id="scale"><span></span></div>
       <div class="zoom card">
         <button id="zin" aria-label="Priartinti" title="Priartinti"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -81,28 +99,22 @@
         <button id="zfit" aria-label="Rodyti visą planą" title="Rodyti visą planą (F)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       </div>
     </div>
-    <div class="bottom" id="bottom">
-      <div id="hint"></div>
-      <div id="opts" class="card"></div>
-    </div>
     <div id="mini" class="card" hidden></div>
     <div id="empty" class="card" hidden></div>
+    <div id="inRs" class="inrs" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Keisti 2D plano langelio dydį (tempkite arba rodyklės)" title="Tempkite, kad pakeistumėte 2D plano langelio dydį"></div>
   </section>
 
-  <div id="split" class="splitter" title="Tempkite, kad pakeistumėte plano ir 3D dydį"></div>
-  <section id="v3" class="v3 card">
-    <div id="v3c" class="v3c"></div>
-    <div class="v3bar">
-      <button id="v3walk" class="vb" title="Vaikščioti po namą (W, A, S, D)"><svg class="ic" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 2v4M7 12l3-4h4l2 4M11 8l-1 7"/></svg><span>Vaikščioti</span></button>
-      <button id="v3cut" class="vb" title="Rodyti tik šį aukštą be stogo"><svg class="ic" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M3 10h18" stroke-dasharray="2 2"/></svg><span>Be stogo</span></button>
-      <button id="v3fit" class="vb" title="Rodyti visą namą"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
-      <button id="v3big" class="vb" title="Didinti 3D vaizdą (3)"><svg class="ic" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
-    </div>
-    <div id="v3hint" class="v3hint" hidden></div>
-    <div id="v3load" class="v3load">3D vaizdas kraunasi…</div>
-  </section>
+  <div class="bottom" id="bottom">
+    <div id="hint"></div>
+    <div id="opts" class="card"></div>
+  </div>
 
-  <aside id="panel" class="panel card">
+  <div id="split" class="splitter" hidden></div>
+
+  <button id="pstrip" class="pstrip" hidden title="Namo kaina (sąmata su priedais) ir statybos trukmė (P50). Spustelėkite – sąmata"><span class="ps-i"><span class="ps-k">Kaina</span><b id="psum">–</b></span><span class="ps-i"><span class="ps-k">Trukmė</span><b id="pdur">–</b></span><span class="ps-go" aria-hidden="true">Sąmata ›</span></button>
+
+  <aside id="panel" class="panel card" aria-label="Skydelis">
+    <div class="dbar" id="dbar" hidden><h2 id="dtitle">Sąmata</h2><button id="dclose" class="btn sm" title="Uždaryti (Esc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Uždaryti</span></button></div>
     <div id="pb" class="pb"></div>
   </aside>
 </main>
@@ -147,10 +159,15 @@
 <script src="js/model.js"></script>
 <script src="js/catalog.js"></script>
 <script src="js/catalog-plus.js"></script>
+<script src="js/apdaila-grindys.js"></script>
+<script src="js/apdaila-sienos.js"></script>
+<script src="js/apdaila-durys.js"></script>
+<script src="js/apdaila-langai.js"></script>
 <script src="js/stairs.js"></script>
 <script src="js/styles.js"></script>
 <script src="js/catalog-ui.js"></script>
 <script src="js/mat-picker.js"></script>
+<script src="js/apdaila-angos.js"></script>
 <script src="js/autofurnish.js"></script>
 <script src="js/prices-sheet.js"></script>
 <script src="js/prices.js"></script>
@@ -165,6 +182,9 @@
 <script src="js/estimate.js"></script>
 <script src="js/terrain.js"></script>
 <script src="js/roofgeo.js"></script>
+<script src="js/isore-data.js"></script>
+<script src="js/isore-stogai.js"></script>
+<script src="js/isore-gaminiai.js"></script>
 <script src="js/norms.js"></script>
 <script src="js/plan2d.js"></script>
 <script src="js/engineering.js"></script>
@@ -201,6 +221,7 @@
 <script src="js/permit-zip.js"></script>
 <script src="js/trades.js"></script>
 <script src="js/app.js"></script>
+<script src="js/ui-shell.js"></script>
 <script src="js/facade-ui.js"></script>
 <script src="js/qbasis.js"></script>
 <script src="js/price-unc.js"></script>
@@ -235,5 +256,10 @@
 <script src="js/renovacija.js"></script>
 <script src="js/style-data.js"></script>
 <script src="js/style-packs.js"></script>
+<!-- E1 ui-start -->
+<link rel="stylesheet" href="css/ui-start.css">
+<script src="js/ui-start.js"></script>
+<!-- E1 ui-item (pasirinkimas: dukart – judinti; skydelio padėtis ir matmenys) -->
+<script src="js/ui-item.js"></script>
 </body>
 </html>

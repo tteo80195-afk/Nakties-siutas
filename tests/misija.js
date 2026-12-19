@@ -49,7 +49,10 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   await pg.waitForFunction(() => N.Mission.state().i === 3, null, { timeout: 10000 }).catch(() => {});
   await shot('4-sienos');
   { const box = await pg.evaluate(() => { const A = N.App, pl = A.plan, r = pl.svg.getBoundingClientRect(); const P = A.p.rooms.filter((q) => !N.isOutdoor(q) && q.level === A.level).flatMap((q) => q.pts); const bb = N.G.bbox(P);
-      const S = (x, y) => [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; return [S(bb.x0 + 100, bb.y1 + 250), S(bb.x0 + 500, bb.y1 + 550)]; });
+      let S = (x, y) => [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s];
+      // E1.2: planas – langelis šalia 3D; jei tempimo vieta už langelio ribų, vaizdas atitolinamas (kaip vartotojas ratuku)
+      if (S(bb.x0 + 500, bb.y1 + 550)[1] > r.bottom - 20) { const ex = { x0: bb.x0 - 50, y0: bb.y0 - 50, x1: bb.x1 + 50, y1: bb.y1 + 650 }; const s = Math.min((r.width - 90) / (ex.x1 - ex.x0), (r.height - 90) / (ex.y1 - ex.y0)); pl.view.s = s; pl.view.x = 20 - ex.x0 * s; pl.view.y = 44 - ex.y0 * s; pl.render(); S = (x, y) => [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; }
+      return [S(bb.x0 + 100, bb.y1 + 250), S(bb.x0 + 500, bb.y1 + 550)]; });
     await pg.mouse.move(box[0][0], box[0][1]); await pg.mouse.down(); await pg.mouse.move(box[1][0], box[1][1], { steps: 8 }); await pg.mouse.up(); actions++; log.push([actions, 'Nubrėžia kambarį (4 sienos)', 'tempimas plane', await hiOf()]); await pg.waitForTimeout(900); }
   await click('#mission [data-ms="ok"]:not([disabled])', '„Toliau“ (sienos nubrėžtos)');
   await mark('4 sienos');

@@ -37,5 +37,26 @@
     if (step !== 'ext') { const z = ZONES.find((x) => x.step === step); return z ? z.id : step; }
     return ZONES.find((x) => x.id === 'out').tabs.includes(tab) ? 'out' : 'site';
   }
-  N.UI = Object.assign(N.UI || {}, { badge, BADGES, ZONES, zoneOf });
+  /* E1.1: kiekvienas mygtukas ir laukas turi aiškų pavadinimą – kad programą galėtų valdyti ir vartotojo AI per Chrome.
+     Mygtukas be matomo teksto (tik piktograma) gauna aria-label iš „title“; laukas be <label> – iš placeholder, title arba
+     šalia esančio teksto (.lab). Esami pavadinimai nekeičiami. Grąžina pataisytų elementų skaičių. */
+  const txt = (e) => (e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : '');
+  function a11y(root) {
+    let n = 0;
+    (root || document).querySelectorAll('button,[role=button],a[href]').forEach((b) => {
+      if (b.hasAttribute('aria-label') || b.hasAttribute('aria-labelledby')) return;
+      const vis = b.isConnected && b.innerText != null ? b.innerText.replace(/\s+/g, ' ').trim() : txt(b); // matomas tekstas (paslėptas CSS – nesiskaito)
+      if (vis && /[\p{L}\p{N}]/u.test(vis)) return;
+      const tt = b.getAttribute('title') || (b.querySelector('svg title') ? txt(b.querySelector('svg title')) : '') || (b.querySelector('img[alt]') ? b.querySelector('img[alt]').alt : '');
+      if (tt) { b.setAttribute('aria-label', tt.trim()); n++; }
+    });
+    (root || document).querySelectorAll('input:not([type=hidden]),select,textarea').forEach((e) => {
+      if (e.hasAttribute('aria-label') || e.hasAttribute('aria-labelledby') || (e.labels && [...e.labels].some((l) => txt(l)))) return;
+      let s = e.getAttribute('placeholder') || e.getAttribute('title') || '';
+      if (!s) { const pv = e.previousElementSibling; if (pv && /^(SPAN|B|EM|SMALL|STRONG)$/.test(pv.tagName)) s = txt(pv); }
+      if (s) { e.setAttribute('aria-label', s.trim()); n++; }
+    });
+    return n;
+  }
+  N.UI = Object.assign(N.UI || {}, { badge, BADGES, ZONES, zoneOf, a11y });
 })();

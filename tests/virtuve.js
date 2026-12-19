@@ -168,6 +168,8 @@ const SHOTS = ['seimos-100', 'erdvus-120', 'su-rusiu', 'dvibutis', 'mini-barn-60
     // laisvas eilės galas tempiamas 80 cm link eilės vidurio
     const dir = await pg.evaluate((h) => { const k = N.App.selObj().kitchen; const ctx = N.Kitchen.context(N.App.p, N.App.selObj()); const e = ctx.E.find((x) => x.i === k.e); return h === 's1' ? [-e.u[0], -e.u[1]] : e.u; }, hp.h);
     const dpx = 80 * hp.s;
+    // E1.4: vienu paspaudimu niekas nejuda – virtuvė (kambarys) pirma aktyvuojama dukart paspaudus tempimo tašką
+    await pg.mouse.dblclick(hp.x, hp.y); await pg.waitForTimeout(600);
     await pg.mouse.move(hp.x, hp.y); await pg.mouse.down();
     await pg.mouse.move(hp.x + dir[0] * dpx, hp.y + dir[1] * dpx, { steps: 6 }); await pg.mouse.up();
     await pg.waitForTimeout(400);

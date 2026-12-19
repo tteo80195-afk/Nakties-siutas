@@ -1,5 +1,5 @@
 {
- "date": "2026-12-14T06:30:13.769Z",
+ "date": "2026-12-19T12:42:42.309Z",
  "results": [
   {
    "name": "Sąsaja: meniu → RFI → „Pridėti pastabą plane“ → spustelėjimas ant durų → išsaugota",
@@ -9,7 +9,7 @@
   {
    "name": "Pastaba prie sienos, angos, inžinerijos taško ir vamzdžio (elemento ID)",
    "ok": true,
-   "info": "wall→wall, opening→opening, eng→eng, pipe→pipe · Vidinė siena – Virtuvė su svetaine, 9,6 m [ra63x0ou#1] · Langas 150×150 [oztoxsms] · Rozetė [esp8coex] · Šalto vandens vamzdis Ø20 [lyzhwg8a]"
+   "info": "wall→wall, opening→opening, eng→eng, pipe→pipe · Vidinė siena – Virtuvė su svetaine, 9,6 m [raplqdgz#1] · Langas 150×150 [om1x0s8n] · Rozetė [evzjxy9y] · Šalto vandens vamzdis Ø20 [lawy5xyv]"
   },
   {
    "name": "Elementą perkėlus pastaba juda kartu (4 elementai)",
@@ -24,12 +24,12 @@
   {
    "name": "Būsenos atvira → atsakyta → uždaryta su vardu ir laiku; neleistini perėjimai atmetami",
    "ok": true,
-   "info": "atvira: Inžinierius Petras 06:29 → atsakyta: Konstruktorius Ona 06:29 → uždaryta: Rangovas Jonas 06:29; „uždaryti atvirą“ ir „atsakyti be teksto“ atmesti: taip; atvertas iš naujo: atvira"
+   "info": "atvira: Inžinierius Petras 12:42 → atsakyta: Konstruktorius Ona 12:42 → uždaryta: Rangovas Jonas 12:42; „uždaryti atvirą“ ir „atsakyti be teksto“ atmesti: taip; atvertas iš naujo: atvira"
   },
   {
    "name": "Kortelėje „Atsakyti“: būsena ir kas / kada matomi",
    "ok": true,
-   "info": "atsakyta: Architektė Rūta; kortelėje „Atsakyta · Architektė Rūta · 2026-12-14 06:29“"
+   "info": "atsakyta: Architektė Rūta; kortelėje „Atsakyta · Architektė Rūta · 2026-12-19 12:42“"
   },
   {
    "name": "Ctrl+Z atšaukia modelio pakeitimą, bet ne pastabas",
@@ -44,7 +44,7 @@
   {
    "name": "CSV: antraštė + po eilutę pastabai, lapai, atsakė / uždarė",
    "ok": true,
-   "info": "5 eilučių; pvz.: 1;Atvira;Durys 80×210;anga oispac6y;1 aukštas;\"B-11 1 aukštas – planas su matmenimis; PP-A-01 1 aukštas – planas\";Kokia durų slenksčio medžiaga ir aukštis?;Rangovas Jonas"
+   "info": "5 eilučių; pvz.: 1;Atvira;Durys 80×210;anga oy8mefhk;1 aukštas;\"B-11 1 aukštas – planas su matmenimis; PP-A-01 1 aukštas – planas\";Kokia durų slenksčio medžiaga ir aukštis?;Rangovas Jonas"
   },
   {
    "name": "PDF: RFI sąrašas su lapų nuorodomis",
@@ -54,7 +54,7 @@
   {
    "name": "Peržiūros nuoroda atidaro projektą be paskyros (peržiūros režimas)",
    "ok": true,
-   "info": "nuoroda 15 KB; režimas peržiūra; pastabų 5"
+   "info": "nuoroda 17 KB; režimas peržiūra; pastabų 5"
   },
   {
    "name": "Peržiūros režime modelio keisti negalima",

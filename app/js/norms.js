@@ -2208,7 +2208,7 @@
     L.forEach((x, i) => { // T38: rodomi visi – tiek, kiek suskaičiuota suvestinėje (summaryCounts)
       h += `<button class="nf nk-t" data-nfc="${i}"><em>Patarimas</em><b>${esc(FC_KIND[x.kind] || 'Baldai')}${app.p.levels.length > 1 ? ' · ' + esc(N.levelName(x.li)) : ''}</b><span>${esc(x.msg)}</span><small>${x.id ? 'Patraukite ar pasukite baldą (Alt – laisvas statymas).' : 'Perstatykite baldus, kad liktų laisvas praėjimas.'}</small></button>`;
     });
-    return h + `</div><p class="mu" style="font-size:12px">Ergonominės rekomendacijos, ne STR reikalavimas: praėjimas tarp durų ≥ ${pass} cm, priėjimas prie baldų ≥ ${reach} cm, durų varstymo zona laisva. Plane tokie baldai apvesti raudonu punktyru.</p>`;
+    return h + `</div><p class="mu builder-only" style="font-size:12px">Ergonominės rekomendacijos, ne STR reikalavimas: praėjimas tarp durų ≥ ${pass} cm, priėjimas prie baldų ≥ ${reach} cm, durų varstymo zona laisva. Plane tokie baldai apvesti raudonu punktyru.</p>`;
   }
   const SEV = { klaida: ['Klaida', 'nk-e'], 'įspėjimas': ['Įspėjimas', 'nk-w'], patarimas: ['Patarimas', 'nk-t'] };
   const count = (list, s) => list.filter((x) => x.severity === s).length;
@@ -2234,8 +2234,8 @@
   function siteInfoHTML(p) {
     const S = siteReg(p), ok = (b) => (b == null ? '' : b ? '<b class="rg-ok">✓</b>' : '<b class="rg-bad">✕</b>');
     const rows = siteInfoRows(p, (t) => `<small>${t}</small>`);
-    return `<table class="atab rgtab"><tr><th>Rodiklis</th><th>Projekte</th><th>Riba</th><th></th></tr>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${ok(r[3])}</td></tr>`).join('')}</table>
-      <p class="mu" style="font-size:12px">Ribos – iš „Išorė ir aplinka → Sklypo reglamentas“; „STR“ – bendroji norma, kai detalusis planas nenustato (STR 2.02.12:2026 1 priedas, 10 p.). Aukštis – nuo žemiausios žemės prie namo (${N.fmtN(S.ground / 100, 2)} m nuo ±0,00); kietosios dangos ${f1(S.hard)} m².</p>`;
+    return `<table class="atab rgtab"><tr><th>Rodiklis</th><th>Projekte</th><th>Riba</th><th></th></tr>${rows.map((r) => `<tr${r[4] ? ` class="${r[4]}"` : ''}><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${ok(r[3])}</td></tr>`).join('')}</table>
+      <p class="mu builder-only" style="font-size:12px">Ribos – iš „Išorė ir aplinka → Sklypo reglamentas“; „STR“ – bendroji norma, kai detalusis planas nenustato (STR 2.02.12:2026 1 priedas, 10 p.). Aukštis – nuo žemiausios žemės prie namo (${N.fmtN(S.ground / 100, 2)} m nuo ±0,00); kietosios dangos ${f1(S.hard)} m².</p>`;
   }
   /** Sklypo rodiklių eilutės [pavadinimas, reikšmė, riba, atitinka|null]; sm – smulkaus teksto žymė (HTML arba PDF). */
   function siteInfoRows(p, sm) {
@@ -2244,7 +2244,7 @@
     const rows = [
       ['Sklypo plotas', f1(S.plot) + ' m²', '', null],
       ['Užstatymo tankis', N.fmtN(S.cover * 100, 1) + ' %', lim(L.cover, (l) => '≤ ' + l.v + ' %'), S.cover * 100 <= L.cover.v + 1e-6],
-      ['Užstatymo intensyvumas', n2(S.intens), lim(L.intens, (l) => '≤ ' + n2(l.v)), S.intens <= L.intens.v + 1e-6],
+      ['Užstatymo intensyvumas', n2(S.intens), lim(L.intens, (l) => '≤ ' + n2(l.v)), S.intens <= L.intens.v + 1e-6, 'builder-only'], // E1.3: žargonas – tik „Statybininkams“
       ['Aukštis iki kraigo', n2(S.ridge) + ' m', lim(L.hRidge, (l) => '≤ ' + n2(l.v) + ' m'), L.hRidge ? S.ridge <= L.hRidge.v + 0.005 : null],
       ['Aukštis iki karnizo', n2(S.eave) + ' m', lim(L.hEave, (l) => '≤ ' + n2(l.v) + ' m'), L.hEave ? S.eave <= L.hEave.v + 0.005 : null],
       ['Antžeminių aukštų', String(S.floors), lim(L.floors, (l) => '≤ ' + l.v), L.floors ? S.floors <= L.floors.v : null],
@@ -2262,7 +2262,7 @@
     if (lab) h += `<button class="btn sm nfix" ${attr} title="${esc(tr('Vienas atšaukimo žingsnis (Ctrl+Z)'))}">${/^Taikyti: /.test(lab) ? esc(tr('Taikyti:')) + ' ' + esc(tr(lab.slice(9))) : esc(tr('Pataisyti:')) + ' ' + esc(tr(lab))}</button>`;
     if (f.fx2) { const l2 = fixLabel(p, Object.assign({}, f, { fx: f.fx2 })); if (l2) h += `<button class="btn sm nfix" ${attr.replace(/data-nfix(r?)=/, 'data-nfix$1-2=')}>${esc(tr(l2))}</button>`; }
     if (f.bay && N.Span && N.Span.buttonsHTML) { const m = /data-nfix(r?)="(\d+)"/.exec(attr); if (m) h += N.Span.buttonsHTML(p, f, m[1] ? 'nfr' : 'nf', +m[2]); } // T34: tarpatramio pasiūlymai
-    if (ru) h += `<details class="nwhy"><summary>${esc(tr('Kodėl?'))}</summary><p>${esc(tr(ru[4]))}</p><small>${esc(tr('Šaltinis:'))} ${esc(ru[2])}</small></details>`;
+    if (ru) h += `<details class="nwhy"><summary>${esc(tr('Kodėl?'))}</summary><p>${esc(tr(ru[4]))}</p><small class="builder-only">${esc(tr('Šaltinis:'))} ${esc(ru[2])}</small></details>`;
     return h + '</div>';
   }
   const opt = (v, cur, label) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${label}</option>`;
@@ -2271,7 +2271,7 @@
   function kersHTML(p, e) {
     if (!e || e.Kers == null) return '';
     const okH = e.Henv <= e.HenvA + 1e-6;
-    let h = `<p class="mu" style="font-size:12.5px;margin-top:8px">Sandarumas n50 = ${N.fmtN(e.n50, 1)} 1/h (A++ ≤ 0,6), rekuperatorius η = ${e.etaRec != null ? N.fmtN(e.etaRec, 2) : '—'} (A++ ≥ 0,80). Atitvarų šilumos nuostoliai Henv = <b>${Math.round(e.Henv)} W/K</b> (A++ norma ${Math.round(e.HenvA)} W/K – ${okH ? 'atitinka' : 'viršija'}; STR 2.01.02:2016 2 priedo 88 p., 6–7 lentelės). `;
+    let h = `<p class="mu builder-only" style="font-size:12.5px;margin-top:8px">Sandarumas n50 = ${N.fmtN(e.n50, 1)} 1/h (A++ ≤ 0,6), rekuperatorius η = ${e.etaRec != null ? N.fmtN(e.etaRec, 2) : '—'} (A++ ≥ 0,80). Atitvarų šilumos nuostoliai Henv = <b>${Math.round(e.Henv)} W/K</b> (A++ norma ${Math.round(e.HenvA)} W/K – ${okH ? 'atitinka' : 'viršija'}; STR 2.01.02:2016 2 priedo 88 p., 6–7 lentelės). `;
     h += `Atsinaujinančios energijos rodiklis Kers ≈ <b>${N.fmtN(Math.min(e.Kers, 9.99), 2)}</b> (A++ reikia > 1 – ${e.Kers > 1 ? 'atitinka' : 'neatitinka'}; apytikslis įvertis, tikslinama)`;
     if (e.Kers <= 1 && !(p.utilities && +p.utilities.solar >= 3)) {
       const e3 = energy(variant(p, (q) => { q.utilities = Object.assign({}, q.utilities || {}, { solar: 3 }); }));
@@ -2378,7 +2378,7 @@
         if (N.Eng && N.Eng.monthlyHTML) h += N.Eng.monthlyHTML(p, e); // mėnesinis metodas ir diagrama (engineering.js)
         const imp = C.improve(p);
         if (imp.length) h += `<p class="mu" style="margin-top:10px">Kaip pagerinti:</p><div class="eimp">${imp.map((x) => `<div><button class="btn sm" data-nimp="${x.key}">Taikyti</button><b>${esc(x.name)}</b><span>${x.cost >= 0 ? '+' : '−'}${N.fmtT(Math.abs(x.cost))}${x.gain > 0 ? ` · klasė ${x.from} → ${x.to}` : ''}${x.dYear > 30 ? ` · −${N.fmtE(x.dYear)} per metus` : ''}</span></div>`).join('')}</div>`;
-        h += `<p class="mu" style="font-size:12px">Skaičiuota: sienų U = ${N.fmtN(e.uWall, 3)} (${e.ins.wall} cm), stogo ${N.fmtN(e.uRoof, 3)} (${e.ins.roof} cm), grindų ${N.fmtN(e.uFloor, 3)} W/(m²·K); ${esc(N.HEATING[e.heat].name.toLowerCase())}; ${e.recup ? 'rekuperacija 80 %' : 'natūralus vėdinimas'}; sandarumas n50 = ${N.fmtN(e.n50, 1)} 1/h; vėdinimas ${N.fmtN(STR_A.vo, 1)} m³/(h·m²) (${Math.round(e.qv)} m³/h), ventiliatoriai ${N.fmtN(e.fanW || 0, 2)} Wh/m³; A++ ribos (STR 2.01.02:2016 15 p., 1, 6, 7 ir 10 lentelės): C1 < 0,30, C2 ≤ 0,70, Henv ≤ Henv(A++), U sienų ≤ 0,11, stogo ≤ 0,10, grindų ≤ 0,12, langų ≤ 0,8, n50 ≤ 0,6, rekuperatorius ≥ 0,80, ventiliatoriai ≤ 0,45 Wh/m³, Kers > 1; saulės pritekėjimas pagal langų kryptis (${Object.entries(e.sol).sort((a, b) => b[1].a - a[1].a).map(([k, v]) => k + ' ' + f1(v.a) + ' m²').join(', ')}); neatsinaujinanti pirminė energija ~${Math.round(e.ep)} kWh/m² (fPRn: elektra 2,3, dujos 1,1, biokuras 0,2 – 2.18 lentelė); mėnesinis balansas pagal STR klimatą (2.6 lentelė, D1-209) ir saulės spinduliuotę (2.33–2.35 lentelės); C1 – palyginus su atskaitiniu C klasės pastatu (norminė pirminė ~${Math.round(e.qRef)} kWh/m²); elektra 0,25 €/kWh.</p></div>`;
+        h += `<p class="mu builder-only" style="font-size:12px">Skaičiuota: sienų U = ${N.fmtN(e.uWall, 3)} (${e.ins.wall} cm), stogo ${N.fmtN(e.uRoof, 3)} (${e.ins.roof} cm), grindų ${N.fmtN(e.uFloor, 3)} W/(m²·K); ${esc(N.HEATING[e.heat].name.toLowerCase())}; ${e.recup ? 'rekuperacija 80 %' : 'natūralus vėdinimas'}; sandarumas n50 = ${N.fmtN(e.n50, 1)} 1/h; vėdinimas ${N.fmtN(STR_A.vo, 1)} m³/(h·m²) (${Math.round(e.qv)} m³/h), ventiliatoriai ${N.fmtN(e.fanW || 0, 2)} Wh/m³; A++ ribos (STR 2.01.02:2016 15 p., 1, 6, 7 ir 10 lentelės): C1 < 0,30, C2 ≤ 0,70, Henv ≤ Henv(A++), U sienų ≤ 0,11, stogo ≤ 0,10, grindų ≤ 0,12, langų ≤ 0,8, n50 ≤ 0,6, rekuperatorius ≥ 0,80, ventiliatoriai ≤ 0,45 Wh/m³, Kers > 1; saulės pritekėjimas pagal langų kryptis (${Object.entries(e.sol).sort((a, b) => b[1].a - a[1].a).map(([k, v]) => k + ' ' + f1(v.a) + ' m²').join(', ')}); neatsinaujinanti pirminė energija ~${Math.round(e.ep)} kWh/m² (fPRn: elektra 2,3, dujos 1,1, biokuras 0,2 – 2.18 lentelė); mėnesinis balansas pagal STR klimatą (2.6 lentelė, D1-209) ir saulės spinduliuotę (2.33–2.35 lentelės); C1 – palyginus su atskaitiniu C klasės pastatu (norminė pirminė ~${Math.round(e.qRef)} kWh/m²); elektra 0,25 €/kWh.</p></div>`;
       }
       h += `<div><h2>Plotai</h2>${areaTable(A, false, p)}</div>`;
       if (p.site) h += `<div><h2>Sklypo rodikliai</h2>${siteInfoHTML(p)}</div>`;

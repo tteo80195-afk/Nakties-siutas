@@ -99,7 +99,7 @@
       const r = varId ? katRow(varId) : it.kat.vars.map((v) => katRow(v.id)).find(katReal) || katRow((it.kat.vars[0] || {}).id); // daiktui – pirmoji eilutė su šaltiniu
       if (katReal(r)) {
         const label = shopLabel(r.src);
-        return { real: true, kind: 'shop', label, full: r.src, date: r.date, status: r.status, links: N.shopLinks(r.src, r.name, r.note), text: label + ' · ' + r.date };
+        return { real: true, kind: 'shop', label, full: r.src, date: r.date, status: r.status, links: r.url ? [{ label, url: r.url }] : N.shopLinks(r.src, r.name, r.note), text: label + ' · ' + r.date };
       }
       return { real: false, kind: 'none', label: '', date: '', status: r && r.status, links: [], text: 'šaltinio nėra', note: 'baldų katalogo eilutė be šaltinio – kaina prielaida, tikslinama' };
     }

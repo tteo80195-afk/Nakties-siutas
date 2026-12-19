@@ -32,7 +32,7 @@ const HANG = 60000; // ilgiau – laikome, kad puslapis užstrigo
     const t0 = Date.now();
     await pg.goto(`http://localhost:${PORT}/`, { timeout: HANG });
     const loadMs = Date.now() - t0;
-    await pg.waitForSelector('[data-tpl]', { timeout: HANG });
+    await pg.waitForSelector('[data-tpl]', { state: 'attached', timeout: HANG }); // E1.3: šablonų sąrašas – atskiras pradžios ekrano vaizdas (kortelės DOM, paspaudžiamos per DOM)
     const st = await within(pg.evaluate(() => ({ lang: N.LANG, dict: Object.keys((N.I18N && N.I18N.en) || {}).length, dcl: Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd), load: Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd), html: document.documentElement.lang })), HANG, 'pradžios ekranas');
     res.loads.push({ what: 'pradžia', loadMs, ...st });
     chk(st.lang === 'en' && st.html === 'en' && st.dict > 100, `EN įkelta: žodyne ${st.dict} tekstų, DOMContentLoaded ${st.dcl} ms, load ${st.load} ms (goto ${loadMs} ms)`);

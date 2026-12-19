@@ -24,7 +24,7 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
   pg.on('pageerror', (e) => errs.push('PAGEERR: ' + e.message));
   pg.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) errs.push(m.text()); });
   await pg.goto(`http://localhost:${srv.address().port}/`, { timeout: 90000 });
-  await pg.waitForSelector('[data-tpl]', { timeout: 90000 });
+  await pg.waitForSelector('[data-tpl]', { state: 'attached', timeout: 90000 });
   await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
   await pg.evaluate(() => document.querySelector('[data-tpl="seimos-100"]').click());
   await pg.waitForFunction(() => N.App.p && document.getElementById('start').hidden, null, { timeout: 60000 });
