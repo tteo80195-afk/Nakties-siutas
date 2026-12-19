@@ -31,7 +31,7 @@
     styles: [['round', 'apvalus', { shape: 'round' }], ['square', 'kvadratinis', { shape: 'square' }, 1.1], ['gimbal', 'pasukamas', { shape: 'gimbal' }, 1.3], ['trimless', 'be rėmelio', { shape: 'trimless' }, 1.4], ['deep', 'gilus (antirefleksinis)', { shape: 'deep' }, 1.25]] });
   add('l-track', { lt: 'Bėgelinė šviestuvų sistema', sub: 'Bėgeliniai', grp: LG, re: /\b(begelin|track|bega)/, dims: [200, 6, 14], model: 'ikTrack', sym: 'light', ref: 'ELE-04', mult: 2.4, ceiling: true, light: true, lamp: { kind: 'rec', lm: 1200, K: 3000, W: 15, beam: 36 },
     styles: [['spots3', '3 spotai', { n: 3 }], ['spots5', '5 spotų', { n: 5 }, 1.5], ['mix', 'spotai ir cilindrai', { n: 4, mix: 1 }, 1.4]] });
-  add('l-strip', { lt: 'LED šviesos juosta', sub: 'Šviesos juostos', grp: LG, re: /\b(led juost|juosta|profil.* led|linijin.* led|strip)/, dims: [200, 2, 2], model: 'ikStrip', sym: 'thin', ref: 'ELE-51', perM: true, wall: true, z: 140, light: true, lamp: { kind: 'strip', lm: 800, K: 3000, W: 10, beam: 120 },
+  add('l-strip', { lt: 'LED šviesos juosta', sub: 'Šviesos juostos', grp: LG, re: /\b(led juost|juosta|profil.* led|linijin.* led|strip|girliand|lempuciu girl)/, dims: [200, 2, 2], model: 'ikStrip', sym: 'thin', ref: 'ELE-51', perM: true, wall: true, z: 140, light: true, lamp: { kind: 'strip', lm: 800, K: 3000, W: 10, beam: 120 },
     styles: [['warm', 'šilta 2700K', { K: 2700 }], ['neutral', 'neutrali 4000K', { K: 4000 }, 1.05], ['profile', 'su aliuminio profiliu', { profile: 1 }, 1.4]] });
   add('l-floor', { lt: 'Toršeras', sub: 'Toršerai', grp: LG, re: /\b(torser|grindin|stovin|floor lamp)/, dims: [35, 35, 165], model: 'ikFloorLamp', sym: 'circle', ref: 'BAL-29', light: true, sockets: 1, lamp: { kind: 'floor', lm: 800, K: 2700, W: 9, beam: 110 },
     styles: [['arc', 'lankas', { shape: 'arc' }, 2.2], ['tripod', 'trikojis', { shape: 'tripod' }, 1.6], ['torch', 'aukštyn šviečiantis', { shape: 'torch' }, 1.3], ['reading', 'skaitymo su lanksčiu kakleliu', { shape: 'reading' }, 1.2], ['column', 'kolona su audiniu', { shape: 'column' }, 1.0]] });
@@ -45,7 +45,7 @@
   /* ================= SVETAINĖ ================= */
   add('sofa', { lt: 'Sofa', sub: 'Sofos', grp: 'Svetainė', re: /\b(sofa|sofos|sofa-lov|kampin.* sof|moduline sof)/, dims: [210, 92, 84], model: 'ikSofa', sym: 'sofa', ref: 'BAL-01', sockets: 1,
     styles: [['skand', 'skandinaviška, medinės kojos', { arm: 'slim', back: 'low', legs: 'wood' }], ['modern', 'moderni, siauros metalinės kojos', { arm: 'slim', back: 'high', legs: 'metal' }, 1.1], ['plush', 'minkšta, plačiais porankiais', { arm: 'wide', back: 'high', legs: 'plinth' }, 1.2], ['classic', 'klasikinė, rulonų porankiai', { arm: 'roll', back: 'tufted', legs: 'wood' }, 1.35], ['lowline', 'žema, be porankių', { arm: 'none', back: 'low', legs: 'sled' }, 1.0], ['chaise', 'su gulimuoju moduliu', { arm: 'slim', back: 'high', legs: 'metal', chaise: 1 }, 1.4]] });
-  add('sofa-corner', { lt: 'Kampinė sofa', sub: 'Sofos', grp: 'Svetainė', re: /\b(kampin|l formos|u formos|modulin)/, dims: [290, 190, 85], model: 'ikSofa', sym: 'sofaL', ref: 'BAL-07', sockets: 1, corner: true,
+  add('sofa-corner', { lt: 'Kampinė sofa', sub: 'Sofos', grp: 'Svetainė', re: /\b(kampin.* sof|l formos.* sof|u formos.* sof|modulin.* sof|sof.* modulin|sof.* kampin|sof.* l formos|sof.* u formos)/, dims: [290, 190, 85], model: 'ikSofa', sym: 'sofaL', ref: 'BAL-07', sockets: 1, corner: true,
     styles: [['skand', 'skandinaviška', { arm: 'slim', back: 'low', legs: 'wood', corner: 1 }], ['modern', 'moderni', { arm: 'slim', back: 'high', legs: 'metal', corner: 1 }, 1.1], ['plush', 'minkšta', { arm: 'wide', back: 'high', legs: 'plinth', corner: 1 }, 1.2]] });
   add('armchair', { lt: 'Fotelis', sub: 'Foteliai', grp: 'Svetainė', re: /\b(fotel|krasl)/, dims: [80, 85, 85], model: 'ikSofa', sym: 'armchair', ref: 'BAL-08', seats: 1,
     styles: [['skand', 'skandinaviškas', { arm: 'slim', back: 'low', legs: 'wood', seats: 1 }], ['lounge', 'poilsio, atlošiamas', { arm: 'wide', back: 'high', legs: 'plinth', seats: 1 }, 1.4], ['wing', 'su ausimis', { arm: 'roll', back: 'wing', legs: 'wood', seats: 1 }, 1.5], ['tub', 'apvalus', { arm: 'tub', back: 'high', legs: 'metal', seats: 1 }, 1.2], ['rattan', 'pintas', { arm: 'slim', back: 'rattan', legs: 'wood', seats: 1 }, 1.3]] });
@@ -71,7 +71,7 @@
     styles: [['rect4', 'stačiakampis, 4 kojos', { shape: 'rect', legs: '4' }], ['trestle', 'su ašigaliais', { shape: 'rect', legs: 'trestle' }, 1.15], ['round', 'apvalus, centrinė koja', { shape: 'round', legs: 'pedestal' }, 1.1], ['oval', 'ovalus', { shape: 'oval', legs: 'pedestal' }, 1.25], ['metal', 'metalinės kojos', { shape: 'rect', legs: 'metal4' }, 1.0], ['marble', 'marmurinis viršus', { shape: 'rect', legs: 'trestle', top: 'marble' }, 2.1]] });
   add('chair', { lt: 'Kėdė', sub: 'Kėdės', grp: 'Valgomasis', re: /\b(kede|kedes|kedziu|kedut)/, dims: [45, 52, 85], model: 'ikChair', sym: 'chair', ref: 'BAL-25',
     styles: [['slat', 'su lentelių atlošu', { back: 'slat', seat: 'wood', legs: 'tapered' }], ['solid', 'viengubo lankstyto atlošu', { back: 'bent', seat: 'wood', legs: 'tapered' }, 1.1], ['upholstered', 'minkšta', { back: 'solid', seat: 'upholstered', legs: 'tapered' }, 1.25], ['metal', 'metalinis rėmas', { back: 'rounded', seat: 'upholstered', legs: 'metal' }, 1.2], ['rattan', 'pintu atlošu', { back: 'rattan', seat: 'wood', legs: 'tapered' }, 1.35], ['arm', 'su porankiais', { back: 'solid', seat: 'upholstered', legs: 'tapered', arms: 1 }, 1.5]] });
-  add('stool', { lt: 'Baro kėdė', sub: 'Baro kėdės', grp: 'Valgomasis', re: /\b(baro|bar kede|taburet)/, dims: [40, 42, 100], model: 'ikChair', sym: 'circle', ref: 'BAL-25', mult: 1.1, stool: true,
+  add('stool', { lt: 'Baro kėdė', sub: 'Baro kėdės', grp: 'Valgomasis', re: /\b(baro kede|baro taburet|baro stal|bar kede|taburet)/, dims: [40, 42, 100], model: 'ikChair', sym: 'circle', ref: 'BAL-25', mult: 1.1, stool: true,
     styles: [['low', 'su nugarėle', { back: 'rounded', seat: 'upholstered', legs: 'metal', bar: 1 }], ['open', 'be nugarėlės', { back: 'none', seat: 'wood', legs: 'tapered', bar: 1 }, 0.9], ['wood', 'medinė su atlošu', { back: 'slat', seat: 'wood', legs: 'tapered', bar: 1 }, 1.05]] });
   add('bench', { lt: 'Suolas', sub: 'Suolai', grp: 'Valgomasis', re: /\b(suol)/, dims: [130, 38, 45], model: 'ikPouf', sym: 'rect', ref: 'BAL-25', mult: 1.5,
     styles: [['wood', 'medinis', { shape: 'bench', wood: 1 }], ['upholstered', 'minkštas', { shape: 'bench' }, 1.3]] });
@@ -110,7 +110,7 @@
     styles: [['rect', 'stačiakampis', { shape: 'rect' }], ['round', 'apvalus', { shape: 'round' }, 1.0], ['arch', 'arkos formos', { shape: 'arch' }, 1.3], ['floor', 'grindų, aukštas', { shape: 'floor' }, 1.5], ['oval', 'ovalus', { shape: 'oval' }, 1.1]] });
 
   /* ================= DEKORAS ================= */
-  add('art', { lt: 'Paveikslas', sub: 'Paveikslai', grp: 'Dekoras', re: /\b(paveiksl|plakat|drobe|rame|rem(as|elis))/, dims: [70, 3, 50], model: 'ikArt', sym: 'thin', ref: 'BAL-41', wall: true, z: 135,
+  add('art', { lt: 'Paveikslas', sub: 'Paveikslai', grp: 'Dekoras', re: /\b(paveiksl|plakat|drobe|remel|nuotrauku rem|foto rem)/, dims: [70, 3, 50], model: 'ikArt', sym: 'thin', ref: 'BAL-41', wall: true, z: 135,
     styles: [['blocks', 'abstraktus – spalvų blokai', { motif: 'blocks' }], ['circles', 'abstraktus – apskritimai', { motif: 'circles' }], ['lines', 'linijinis', { motif: 'lines' }], ['land', 'peizažas – horizontai', { motif: 'land' }], ['arch', 'geometrinis – arkos', { motif: 'arches' }], ['botanic', 'botanika – lapai', { motif: 'leaves' }]] });
   add('rug', { lt: 'Kilimas', sub: 'Kilimai', grp: 'Dekoras', re: /\b(kilim)/, dims: [200, 290, 1], model: 'ikRug', sym: 'rug', ref: 'BAL-27',
     styles: [['plain', 'vienspalvis', { pattern: 'plain' }], ['border', 'su apvadu', { pattern: 'border' }, 1.1], ['stripe', 'dryžuotas', { pattern: 'stripe' }, 1.1], ['shag', 'ilgo vilnos', { pattern: 'shag' }, 1.3], ['round', 'apvalus', { pattern: 'plain', round: 1 }, 0.9]] });
@@ -120,9 +120,9 @@
     styles: [['roller', 'ritinėlinės', { kind: 'roller' }], ['venetian', 'horizontalios', { kind: 'venetian' }, 1.1], ['pleat', 'plisuotos', { kind: 'pleat' }, 1.2]] });
   add('plant', { lt: 'Augalas vazone', sub: 'Augalai', grp: 'Dekoras', re: /\b(augal|gele|fikus|monster|kaktus|palme|vazon|orchid|sansevier)/, dims: [45, 45, 120], model: 'ikPlant', sym: 'plant', ref: 'BAL-28', mult: 0.7,
     styles: [['ficus', 'fikusas', { kind: 'ficus' }], ['monstera', 'monstera', { kind: 'monstera' }, 1.1], ['snake', 'sansevjera', { kind: 'snake' }, 0.7], ['palm', 'palmė', { kind: 'palm' }, 1.2], ['cactus', 'kaktusas', { kind: 'cactus' }, 0.6], ['olive', 'alyvmedis', { kind: 'olive' }, 1.5]] });
-  add('cushion', { lt: 'Dekoratyvinė pagalvėlė', sub: 'Pagalvėlės', grp: 'Dekoras', re: /\b(pagalv|uzvalkal)/, dims: [50, 50, 12], model: 'ikCushion', sym: 'circle', ref: 'BAL-32', mult: 0.18, z: 45,
+  add('cushion', { lt: 'Dekoratyvinė pagalvėlė', sub: 'Pagalvėlės', grp: 'Dekoras', re: /\bpagalvel/, dims: [50, 50, 12], model: 'ikCushion', sym: 'circle', ref: 'BAL-32', mult: 0.18, z: 45,
     styles: [['square', 'kvadratinė', { shape: 'square' }], ['lumbar', 'pailga', { shape: 'lumbar' }, 1.0], ['round', 'apvali', { shape: 'round' }, 0.9]] });
-  add('vase', { lt: 'Vaza', sub: 'Vazos ir dekoras', grp: 'Dekoras', re: /\b(vaza|zvakid|dekor)/, dims: [20, 20, 40], model: 'ikVase', sym: 'circle', ref: 'BAL-44', mult: 0.5, z: 0,
+  add('vase', { lt: 'Vaza', sub: 'Vazos ir dekoras', grp: 'Dekoras', re: /\b(vaza|vazos|zvakid|zibint|zvakes laikikl|zvake\b|zvakes)/, dims: [20, 20, 40], model: 'ikVase', sym: 'circle', ref: 'BAL-44', mult: 0.5, z: 0,
     styles: [['bottle', 'butelio formos', { shape: 'bottle' }], ['bulb', 'rutulinė', { shape: 'bulb' }, 1.1], ['cyl', 'cilindrinė', { shape: 'cyl' }, 0.9]] });
 
   /** Šviestuvo rūšis (def.lamp.kind) → e-view.js lempų rūšis (ceil / wall / floor / out) – žr. docs/komanda/interjeras.md prašymą P. */
@@ -139,8 +139,15 @@
   IK.typeOf = (text, hint) => {
     const t = norm(text);
     if (hint && T[hint]) return T[hint];
-    for (const k of PRIORITY) if (T[k].re && T[k].re.test(t)) return T[k];
-    return null;
+    // gaminio tipo žodis paprastai arčiausiai pavadinimo pradžios: imamas ankstyviausias atitikimas, lygiais – PRIORITY eilė
+    let best = null, bi = 1e9;
+    for (const k of PRIORITY) { const m = T[k].re && T[k].re.exec(t); if (m && m.index < bi) { bi = m.index; best = T[k]; } }
+    if (best && !(best.id[0] === 'l' && best.id[1] === '-') && /\bsviestuv/.test(t)) { // šviestuvas, kurio pavadinime yra kito tipo žodis („Spintos LED šviestuvas“)
+      let lb = null, li = 1e9;
+      for (const k of PRIORITY) if (k[0] === 'l' && k[1] === '-') { const m = T[k].re.exec(t); if (m && m.index < li) { li = m.index; lb = T[k]; } }
+      return lb || (/vonios|veidrod|spint/.test(t) ? T['l-wall'] : T['l-ceiling']);
+    }
+    return best;
   };
 
   /** Matmenų išskyrimas iš teksto: „160×200“, „60×80×50 cm“, „Ø40×50“, „ plotis 120 cm“. Grąžina mm masyvą [w, d, h] arba null. */

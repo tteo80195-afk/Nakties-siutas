@@ -150,9 +150,9 @@
     const price0 = num(o.price);
     if (!(price0 > 0) && !opt.allowNoPrice) return { error: 'nėra kainos' };
     const grpA = IK.areaGrp(o.area);
-    const hintText = [o.cat, o.sub, o.area].filter(Boolean).join(' ') + ' ' + o.name;
+    const hintText = [o.cat, o.sub].filter(Boolean).join(' ');
     if (/\b(sviestuvo gaubt|gaubtas\b|laikiklis|skersinis|stalvirsis|dalys)/.test(norm(o.name)) && !/\bsu\b/.test(norm(o.name).split(' - ')[0])) return { error: 'dalis, ne gaminys' };
-    const type = IK.typeOf(hintText);
+    const type = IK.typeOf(o.name) || (hintText && IK.typeOf(hintText));
     if (!type) return { error: 'nepavyko nustatyti tipo (' + (o.sub || o.area || '?') + ')' };
     const grp = type.grp === 'Šviestuvai' ? 'Šviestuvai' : (grpA && grpA !== 'Šviestuvai' ? grpA : type.grp);
     const dimsList = splitTop(o.dims, ['|']).map(IK.parseDims).filter(Boolean);
