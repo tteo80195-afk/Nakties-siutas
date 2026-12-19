@@ -27,6 +27,9 @@
   }
   const line = (c, qty, name, f) => C.Products.priceLine({ code: c, qty, unit: (PR[c] && PR[c].u) || 'vnt', name: name || (PR[c] && PR[c].name), f });
 
+  /** Kaina yra (lape, katalogo ar kainų lentelėje – N.PRICES): „trūksta kainos“ rodoma tik jei PriceBook jos nerado. */
+  const known = (cd) => { const b = C.PriceBook && C.PriceBook.get(cd); return !!(b && b.src !== 'missing'); };
+
   /** Tos pačios eilutės (kodas, pavadinimas, daugiklis) sujungiamos – kiekis sumuojamas. */
   const merge = (ls) => {
     const out = [], idx = new Map();
@@ -191,8 +194,9 @@
     }
     if (c.door === 'sliding') {
       const len = frames.reduce((s, w) => s + w, 0);
-      add(C.Products.priceLine({ code: 'PF-PAX-SLIDE', qty: Math.max(2, Math.round(len / 100)), unit: 'vnt', name: 'Stumdomos durys – kaina pagal užklausą' }));
-      parts.push({ code: 'PF-PAX-SLIDE', name: 'Stumdomos durys (pagal užklausą)', qty: Math.max(2, Math.round(len / 100)) });
+      const sl = known('PF-PAX-SLIDE');
+      add(C.Products.priceLine({ code: 'PF-PAX-SLIDE', qty: Math.max(2, Math.round(len / 100)), unit: 'vnt', name: sl ? 'Stumdomos durys' : 'Stumdomos durys – kaina pagal užklausą' }));
+      parts.push({ code: 'PF-PAX-SLIDE', name: sl ? 'Stumdomos durys' : 'Stumdomos durys (pagal užklausą)', qty: Math.max(2, Math.round(len / 100)), missing: !sl });
     }
     // vidaus organizatorius kiekvienam karkasui (sekcijai): lentynos, skersiniai, stalčiai, ištraukiami krepšiai
     const secs = paxSections(c, frames);
@@ -204,7 +208,7 @@
       }
       if (S.rails) add(line(code('PF-PAX-RAIL', A.rail.value, 0, 'KOMPLEMENT drabužių skersinis', 'est'), S.rails));
       if (S.shelves) add(line(code('PF-PAX-SH', A.shelf.value, 0, 'KOMPLEMENT lentyna', 'est'), S.shelves));
-      if (S.drawers) add(C.Products.priceLine({ code: 'PF-PAX-DRAWER' + w, qty: S.drawers, unit: 'vnt', name: `KOMPLEMENT stalčius ${w}×58 – trūksta kainos (lape nėra)` }));
+      if (S.drawers) add(C.Products.priceLine({ code: 'PF-PAX-DRAWER' + w, qty: S.drawers, unit: 'vnt', name: `KOMPLEMENT stalčius ${w}×58` + (known('PF-PAX-DRAWER' + w) ? '' : ' – trūksta kainos (lape nėra)') }));
     });
     if (frames.length) add(line(code('PF-MONT-PAX-K', 0, A.labor.frame, 'PAX karkaso surinkimas ir tvirtinimas', 'est'), frames.length));
     if (nDoor) add(line(code('PF-MONT-PAX-D', 0, A.labor.door, 'PAX durų montavimas', 'est'), nDoor));
@@ -242,9 +246,9 @@
     }
     // kodas registruojamas tik tada, kai lape yra kaina; kitaip – PriceBook.missing (sąmatoje „Trūksta kainos“)
     const priced = (key, w, map, name, qty) => {
-      const has = map && map[w] != null;
       const cd = 'PF-' + pre + '-' + key + w;
-      if (has) code(cd, map[w], 0, tpl(name || map.name, w), 'kat');
+      const inMap = !!(map && map[w] != null), has = inMap || known(cd); // kaina gali būti ir N.PRICES (K), ne tik lape
+      if (inMap) code(cd, map[w], 0, tpl(name || map.name, w), 'kat');
       lines.push(C.Products.priceLine({ code: cd, qty, unit: 'vnt', name: tpl((map && map.name) || name, w) + (has ? '' : ' – trūksta kainos') }));
       parts.push({ code: cd, name: tpl((map && map.name) || name, w), qty, missing: !has });
     };
@@ -257,8 +261,8 @@
     });
     const nBase = mods.filter((m) => m.t === 'base').length;
     if (P.legsPair && nBase) lines.push(line(code('PF-' + pre + '-LEGS', P.legsPair.value, 0, P.legsPair.name, 'kat'), nBase * 2, P.legsPair.name + ' (2 poros spintelei – prielaida)'));
-    if (F.missing && F.missing.doors) { const n = mods.filter((m) => m.t !== 'filler').length + (c.wall ? mods.filter((m) => m.t === 'base' && Pa.wallWidths.values.includes(m.w)).length : 0); lines.push(C.Products.priceLine({ code: 'PF-' + pre + '-DOORS', qty: n, unit: 'vnt', name: F.missing.doors })); }
-    if (F.missing && F.missing.wall && c.wall && !mods.some((m) => m.t === 'base' && Pa.wallWidths.values.includes(m.w))) lines.push(C.Products.priceLine({ code: 'PF-' + pre + '-W', qty: 1, unit: 'kompl.', name: F.missing.wall }));
+    if (F.missing && F.missing.doors) { const n = mods.filter((m) => m.t !== 'filler').length + (c.wall ? mods.filter((m) => m.t === 'base' && Pa.wallWidths.values.includes(m.w)).length : 0); lines.push(C.Products.priceLine({ code: 'PF-' + pre + '-DOORS', qty: n, unit: 'vnt', name: known('PF-' + pre + '-DOORS') ? F.missing.doors.replace(/\s*\([^)]*\)\s*$/, '') : F.missing.doors })); }
+    if (F.missing && F.missing.wall && c.wall && !mods.some((m) => m.t === 'base' && Pa.wallWidths.values.includes(m.w))) lines.push(C.Products.priceLine({ code: 'PF-' + pre + '-W', qty: 1, unit: 'kompl.', name: known('PF-' + pre + '-W') ? F.missing.wall.replace(/\s*\([^)]*\)\s*$/, '') : F.missing.wall }));
     const top = mods.filter((m) => m.t !== 'tall').reduce((a, m) => a + m.w, 0) / 100;
     if (F.worktop && top > 0) lines.push(C.Products.priceLine({ code: F.worktop, qty: top, unit: 'm', name: 'Stalviršis', f: `ilgis ${top} m` }));
     const len = mods.reduce((a, m) => a + m.w, 0);

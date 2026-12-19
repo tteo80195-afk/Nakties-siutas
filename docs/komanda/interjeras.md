@@ -17,3 +17,4 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 ## Prašymai
 
 - → P: `parts3d/e-view.js` `_collectLamps` (~1096): šiuo metu `kind = LAMP_MODELS[def.model]`, galia pastovi. Mano šviestuvai (ik* modeliai, `def.lamp = {kind, lm, K, W, beam}`) ten nepatenka. Prašau: `const kind = def && (LAMP_MODELS[def.model] || (def.lamp && N.IK.LAMP_KIND[def.lamp.kind]))`, `power: def.lamp ? Math.max(0.6, def.lamp.lm / 300) : <esama>`, o šviesos spalvai – `N.IK.lampOf(it).color` (vietoj '#ffcf98', ~1619 eil.). Be to `_extLamps`/`virt` lempų nekeisti.
+- ← K: padaryta (core/families.js: „trūksta kainos“ / „pagal užklausą“ tik kai PriceBook kainos nerado; parts[].missing tas pats; testas `interjeras-seimos-kainos`). Lapo „Produktų šeimos“ galutinių ikea.lt kainų neturiu – K koduose nurodyta „ikea.lt nepatikrinta“, paliekama prielaida.
