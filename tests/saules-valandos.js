@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const root = '/home/user/namas/app';
+const root = path.join(__dirname, '..', 'app');
 const srv = http.createServer((q, s) => {
   let p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
   if (p.endsWith('/')) p += 'index.html';

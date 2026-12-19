@@ -10120,15 +10120,193 @@ vec3 NamasAgX( vec3 color ) {
     view.siteObjCount = n;
     return n;
   }
+  /** Oro tarpas po namu (N.Terrain.airGap): permatomi gintaro spalvos stulpeliai nuo žemės iki grindų konstrukcijos apačios (p.site.gapView === false – išjungta). */
+  function buildAirGap(view) {
+    const p = view.p, s = (p && p.site) || {};
+    if (!p || !N.Terrain || !N.Terrain.airGap || s.gapView === false) return 0;
+    const g = N.Terrain.airGap(p);
+    if (!g || g.max < 15 || !g.cells.length) return 0;
+    const geo = new T.BoxGeometry(1, 1, 1), m = new T.MeshBasicMaterial({ color: 0xffb300, transparent: true, opacity: 0.38, depthWrite: false });
+    const im = new T.InstancedMesh(geo, m, g.cells.length), mx = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), ps = new T.Vector3();
+    g.cells.forEach((c, i) => {
+      const h = M(c.gap);
+      ps.set(M(c.x), M(g.bottom) - h / 2, M(c.y)); sc.set(M(40) * 0.98, h, M(40) * 0.98);
+      mx.compose(ps, q, sc); im.setMatrixAt(i, mx);
+    });
+    im.instanceMatrix.needsUpdate = true;
+    im.userData.disposable = true; im.userData.airGap = true; im.castShadow = false; im.receiveShadow = false; im.renderOrder = 5;
+    view.root.add(im);
+    view.airGapCells = g.cells.length;
+    return g.cells.length;
+  }
+
+  /* ================= Tikroviškas reljefas (7 užduotis): žolės spalvų lopai, šlaitų gruntas, žolės kuokštai, sienučių antdėklai, įėjimo laiptai =================
+   * Ramus stilius: be vėjo animacijos, be pilnų žolės plotų – tik švelnūs pokyčiai ir smulki detalė. Viskas – po P.rebuild; X failo (c-roof.js) reljefo tinklas nekeičiamas.
+   * Išjungimas: p.site.detail3d === false. Kuokštų skaičius ≤ TUFT_MAX. */
+  const G = N.G;
+  const TUFT_MAX = 5000, TUFT_DENS = 0.9; // kuokštų / m²
+  const rng = (seed) => { let a = seed >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const hash2 = (ix, iy) => { let h = (ix * 374761393 + iy * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const vnoise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1); return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; };
+  const fbm = (x, y) => 0.6 * vnoise(x, y) + 0.3 * vnoise(x * 2.3 + 11, y * 2.3 + 5) + 0.1 * vnoise(x * 5.1 + 3, y * 5.1 + 9);
+  const EARTH = new T.Color('#9a7d5c');
+  const vcMats = new Map();
+  const SYNC = ['map', 'normalMap', 'roughnessMap', 'aoMap', 'bumpMap', 'envMapIntensity', 'roughness', 'metalness', 'normalScale', 'bumpScale'];
+  const vcSync = (m, src) => { let ch = false; for (const k of SYNC) if (m[k] !== src[k]) { m[k] = src[k]; ch = true; } if (!m.color.equals(src.color)) { m.color.copy(src.color); ch = true; } if (ch) m.needsUpdate = true; };
+  const vcMat = (src) => { // žolės medžiaga su viršūnių spalvomis (viena kopija kiekvienai pagrindinei; tekstūros sinchronizuojamos – jos įkeliamos vėliau)
+    if (src.vertexColors) return src;
+    if (!vcMats.has(src.uuid)) {
+      const m = src.clone(); m.vertexColors = true; m.userData.cached = true; m.userData.vcSrc = src;
+      m.onBeforeCompile = src.onBeforeCompile; m.customProgramCacheKey = src.customProgramCacheKey;
+      vcMats.set(src.uuid, m);
+    }
+    const m = vcMats.get(src.uuid); vcSync(m, src);
+    return m;
+  };
+  /** Viršūnių spalvos: lėtai kintantys žolės lopai (±10 %), stati dalis (> 22°) pereina į gruntą. Visi reljefo tinklai dalijasi tomis pačiomis viršūnėmis. */
+  function terrainColors(view) {
+    const ctx = view.ctx, meshes = [ctx && ctx.terrain, ctx && ctx.terrainPlot, ctx && ctx.terrainCut].filter(Boolean);
+    if (!meshes.length) return 0;
+    const g0 = meshes[0].geometry, pos = g0.getAttribute('position'), nor = g0.getAttribute('normal');
+    if (!pos || !nor) return 0;
+    const n = pos.count, col = new Float32Array(n * 3), c = new T.Color();
+    let steep = 0;
+    for (let i = 0; i < n; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), ny = Math.max(-1, Math.min(1, nor.getY(i)));
+      const ang = Math.acos(ny) * 180 / Math.PI, fv = fbm(x * 0.35, z * 0.35), v = 0.84 + 0.3 * fv;
+      const e = Math.max(0, Math.min(1, (ang - 22) / 18)); // 0 – žolė, 1 – gruntas
+      if (e > 0.5) steep++;
+      c.setRGB(v * (1 + 0.08 * (fv - 0.5)), v, v * (1 - 0.14 * (fv - 0.5))).lerp(EARTH, e * 0.65);
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    }
+    const A = new T.BufferAttribute(col, 3);
+    meshes.forEach((m) => { const src = m.material; m.geometry.setAttribute('color', A); m.material = vcMat(src); const vm = m.material; if (vm.userData.vcSrc) m.onBeforeRender = () => vcSync(vm, vm.userData.vcSrc); });
+    view.terrainSteep = steep;
+    return n;
+  }
+  const edgeNear = (pts, x, y, d) => { for (let i = 0; i < pts.length; i++) { const pr = G.proj(pts[i], pts[(i + 1) % pts.length], [x, y]); if (pr.d < d) return true; } return false; };
+  /** Taškas ne žolei: namas (+60 cm), kietos dangos / baseinas / gėlynas / sienutė, lauko zonos, išskyrus veją. */
+  function noGrassTest(p, D) {
+    const polys = [];
+    p.levels.forEach((l) => { if (l.idx <= 0) N.levelPolys(p, l.idx).forEach((q) => polys.push({ pts: q, pad: 60 })); });
+    p.rooms.forEach((r) => { if (N.isOutdoor && N.isOutdoor(r) && r.type !== 'lawn' && r.pts && r.pts.length >= 3) polys.push({ pts: r.pts, pad: 15 }); });
+    ((D && D.objs) || []).forEach((o) => { if (['paving', 'deck', 'pool', 'bed', 'wall'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3) polys.push({ pts: o.geom.pts, pad: 10 }); });
+    const boxes = polys.map((q) => ({ b: G.bbox(q.pts), q }));
+    return (x, y) => boxes.some(({ b, q }) => x >= b.x0 - q.pad && x <= b.x1 + q.pad && y >= b.y0 - q.pad && y <= b.y1 + q.pad && (G.inPoly([x, y], q.pts) || edgeNear(q.pts, x, y, q.pad)));
+  }
+  /** Žolės kuokštas: 5 susiaurėjantys lapeliai, spalva nuo tamsios šaknies iki šviesios viršūnės. */
+  function tuftGeo() {
+    const pos = [], col = [], dark = new T.Color('#3e5f2a'), light = new T.Color('#9bc06a');
+    const blade = (ang, lean, h) => {
+      const ca = Math.cos(ang), sa = Math.sin(ang), w = 0.016;
+      const P = (u, y, k) => [ca * u + sa * lean * k, y, sa * u - ca * lean * k];
+      pos.push(...P(-w, 0, 0), ...P(w, 0, 0), ...P(0, h, 1)); col.push(dark.r, dark.g, dark.b, dark.r, dark.g, dark.b, light.r, light.g, light.b);
+    };
+    [[0, 0.04, 0.22], [1.05, 0.05, 0.18], [2.1, 0.03, 0.25], [0.5, -0.04, 0.15], [1.6, -0.05, 0.2]].forEach(([a, l, h]) => blade(a, l, h));
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    return g;
+  }
+  let TUFT_M = null;
+  function buildTufts(view, D) {
+    const p = view.p, S = N.Terrain.siteOf(p), poly = N.siteIsPoly && N.siteIsPoly(p) ? N.sitePolygon(p) : null;
+    const area = (poly ? G.absArea(poly) : S.w * S.d) / 1e4;
+    const cnt = Math.min(TUFT_MAX, Math.round(area * TUFT_DENS));
+    if (cnt < 5) return 0;
+    const bad = noGrassTest(p, D), R = rng(Math.round(S.w * 7 + S.d * 13 + (p.site && p.site.points ? p.site.points.length : 0)));
+    const mx = [], q = new T.Quaternion(), sc = new T.Vector3(), ps = new T.Vector3(), e = new T.Euler();
+    for (let tries = 0; tries < cnt * 3 && mx.length < cnt; tries++) {
+      const x = S.x + R() * S.w, y = S.y + R() * S.d, patch = fbm(x * 0.012, y * 0.012);
+      if (R() > 0.25 + patch) continue; // kuokštai telkiasi lopais
+      if (poly && !G.inPoly([x, y], poly)) continue;
+      if (bad(x, y)) continue;
+      const z = ground(p, x, y), dz = Math.abs(ground(p, x + 40, y) - z) + Math.abs(ground(p, x, y + 40) - z);
+      if (dz > 55) continue; // per statu – gruntas
+      const k = 1 + R() * 1.1;
+      e.set((R() - 0.5) * 0.25, R() * 6.283, (R() - 0.5) * 0.25); q.setFromEuler(e);
+      ps.set(M(x), M(z) - 0.01, M(y)); sc.set(k, k * (0.8 + R() * 0.7), k);
+      mx.push(new T.Matrix4().compose(ps, q, sc));
+    }
+    if (!mx.length) return 0;
+    if (!TUFT_M) { TUFT_M = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 1, metalness: 0 }); TUFT_M.userData.cached = true; }
+    const im = new T.InstancedMesh(tuftGeo(), TUFT_M, mx.length);
+    mx.forEach((m, i) => im.setMatrixAt(i, m));
+    im.instanceMatrix.needsUpdate = true;
+    im.castShadow = false; im.receiveShadow = true;
+    Object.assign(im.userData, { disposable: true, stage: 'ground', part: 'tufts' });
+    view.root.add(im);
+    view.tuftCount = mx.length;
+    return mx.length;
+  }
+  /** Atraminių sienučių viršaus antdėklas (28 cm, +5 cm) ir pamato juosta – ta pati geometrija kaip c-roof.js sienutė, tik papildoma detalė. */
+  function buildCoping(view) {
+    const p = view.p, rw = N.Terrain.retainingWalls(p);
+    if (!rw.length) return 0;
+    const cm = mat('#b9b5ab', { roughness: 0.9 }), fm = mat('#6f6c66', { roughness: 1 });
+    let n = 0;
+    for (const w of rw) {
+      const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (L < 5) continue;
+      const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], nn = [-u[1], u[0]], sg = w.n ? (w.n[0] * nn[0] + w.n[1] * nn[1] > 0 ? 1 : -1) : 1;
+      const off = sg * 11, top = Math.max(...w.top), bot = Math.min(...w.bot);
+      const A = [w.a[0] + nn[0] * off - u[0] * 2, w.a[1] + nn[1] * off - u[1] * 2], B = [w.b[0] + nn[0] * off + u[0] * 2, w.b[1] + nn[1] * off + u[1] * 2];
+      const cap = bar(A, B, 28, M(top) + 0.08, M(top) + 0.13, cm), ft = bar(A, B, 34, M(bot) - 0.12, M(bot) + 0.02, fm);
+      [cap, ft].forEach((o) => { o.castShadow = true; o.receiveShadow = true; Object.assign(o.userData, { stage: 'landscape', level: 0, part: 'retain' }); view.root.add(o); n++; });
+    }
+    view.copingCount = n;
+    return n;
+  }
+  /** Įėjimo laiptai (N.Terrain.entranceStairs): aikštelė + pakopos iš betono, kiekviena – dėžė nuo žemės iki pakopos viršaus. */
+  function buildStairs(view) {
+    const p = view.p, S = N.Terrain.entranceStairs && N.Terrain.entranceStairs(p);
+    if (!S) return 0;
+    const m = mat('#aaa79f', { roughness: 0.92 }), m2 = mat('#c3c0b7', { roughness: 0.9 });
+    const g = new T.Group(), n = S.n, ang = -Math.atan2(n[1], n[0]);
+    const box = (d0, d1, topZ, mm) => { // d0..d1 – atstumas nuo sienos išorės į lauką (cm); topZ cm
+      const cx = S.x + n[0] * (S.t + (d0 + d1) / 2), cy = S.y + n[1] * (S.t + (d0 + d1) / 2), gz = Math.min(ground(p, cx, cy), topZ - 5);
+      const me = new T.Mesh(new T.BoxGeometry(M(d1 - d0), M(topZ - gz) + 0.05, M(S.w)), mm);
+      me.position.set(M(cx), M((topZ + gz) / 2) - 0.025, M(cy)); me.rotation.y = ang;
+      me.castShadow = true; me.receiveShadow = true; me.userData.disposable = true;
+      g.add(me);
+    };
+    box(-S.t + 2, S.landing, -2, m2);
+    for (let k = 1; k < S.steps; k++) box(S.landing + (k - 1) * S.tread, S.landing + k * S.tread, -k * S.riser, k % 2 ? m : m2);
+    if (S.rise > 50) { // turėklai (kritimas > 50 cm): stulpeliai ir sklandus rankenos strypas abiejose pusėse
+      const rm = mat('#2f3338', { roughness: 0.5, metalness: 0.4 }), x0 = S.landing, x1 = S.landing + (S.steps - 1) * S.tread, y0 = -2, y1 = -(S.steps - 1) * S.riser;
+      const L = Math.hypot(x1 - x0, y1 - y0), pitch = Math.atan2(y0 - y1, x1 - x0), hh = 90;
+      [-1, 1].forEach((sd) => {
+        const off = sd * (S.w / 2 - 4), at = (d) => [S.x + n[0] * (S.t + d) - n[1] * off, S.y + n[1] * (S.t + d) + n[0] * off];
+        const mid = at((x0 + x1) / 2), rail = new T.Mesh(new T.BoxGeometry(M(L), 0.04, 0.04), rm);
+        rail.rotation.order = 'YXZ'; rail.rotation.y = ang; rail.rotation.z = -pitch;
+        rail.position.set(M(mid[0]), M((y0 + y1) / 2 + hh), M(mid[1]));
+        const post = (d, z) => { const q = at(d), pm = new T.Mesh(new T.BoxGeometry(0.04, M(hh), 0.04), rm); pm.position.set(M(q[0]), M(z + hh / 2), M(q[1])); pm.castShadow = true; pm.userData.disposable = true; g.add(pm); };
+        rail.castShadow = true; rail.userData.disposable = true; g.add(rail);
+        post(x0, y0); post(x1, y1); for (let k = 1; k < S.steps - 1; k += 2) post(x0 + (k - 0.5) * S.tread, -k * S.riser);
+      });
+    }
+    Object.assign(g.userData, { stage: 'landscape', level: 0, part: 'siteobj', stairs: true });
+    view.root.add(g);
+    view.stairsInfo = S;
+    return S.steps;
+  }
+  function buildGroundDetail(view) {
+    const p = view.p;
+    view.tuftCount = 0; view.copingCount = 0; view.stairsInfo = null; view.groundDetail = null;
+    if (!p || !N.Terrain || (p.site && p.site.detail3d === false)) return;
+    const D = N.Core && N.Core.site ? N.Core.site.derive(p) : null;
+    view.groundDetail = { colors: terrainColors(view), tufts: buildTufts(view, D), coping: buildCoping(view), stairs: buildStairs(view) };
+  }
   P.rebuild = function (...a) {
     const r = _rebuild.apply(this, a);
     try {
       const n = buildSiteObjects(this);
+      buildAirGap(this);
+      buildGroundDetail(this);
       if (n || N.Core.site.yearOf(this.p) != null || N.Core.site.seasonOf(this.p) !== 'summer') setTime(this);
       if (n) this._updateVisibility();
       this.dirty = true;
     } catch (e) { console.error('3D aplinka', e); }
     return r;
   };
-  N.Site3D = { GEN, build: buildSiteObjects, setTime };
+  N.Site3D = { GEN, build: buildSiteObjects, setTime, airGap: buildAirGap, detail: buildGroundDetail };
 })();
