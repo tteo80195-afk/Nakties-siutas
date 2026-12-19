@@ -23,6 +23,12 @@
   .t-zg{fill:light-dark(#3d5f2a,#cfe6b8);font-weight:700;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
   .t-zgb{fill:none;stroke:light-dark(#4f7a3a,#9fcf7f);stroke-width:1.4px;stroke-dasharray:7 4;vector-effect:non-scaling-stroke;pointer-events:none}
   .fd-prof{width:100%;height:auto;display:block;margin-top:6px;background:light-dark(#f6f7f8,#24272b);border-radius:8px}
+  .gd-wrap{max-height:280px;overflow:auto;margin-top:8px;border:1px solid light-dark(#dfe2e6,#3a3e44);border-radius:8px}
+  .gd-tbl{border-collapse:collapse;font-size:11px}
+  .gd-tbl th{position:sticky;top:0;left:0;background:light-dark(#f3f5f7,#2b3138);font-weight:600;padding:2px 5px;color:#6b7280;z-index:1}
+  .gd-tbl td{padding:0}
+  .gd-tbl input{width:52px;box-sizing:border-box;border:0;border-bottom:1px solid light-dark(#e6e9ed,#3a3e44);background:transparent;color:inherit;font:inherit;padding:3px 3px;text-align:right}
+  .gd-tbl input:focus{outline:2px solid #2d7ff9;background:light-dark(#fff,#1d1f22)}
   .rl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .rl-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 7px;border:1.5px solid light-dark(#dfe2e6,#3a3e44);border-radius:10px;background:light-dark(#fff,#24272b);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
   .rl-card svg{width:100%;height:auto;display:block;border-radius:6px;background:light-dark(#eef4fb,#2b3138)}
@@ -123,6 +129,11 @@
       const S = T.siteOf(p);
       if (w[0] < S.x || w[0] > S.x + S.w || w[1] < S.y || w[1] > S.y + S.d) { this.toast('Aukščio taškas turi būti sklype.'); return; }
       const x = Math.round(w[0]), y = Math.round(w[1]);
+      if (T.gridInfo(p)) { // tikslus režimas: naujų taškų nededame – pasirenkamas artimiausias tinklelio mazgas
+        const near = (site(p).points || []).reduce((b, q) => (Math.hypot(q.x - x, q.y - y) < b.d ? { q, d: Math.hypot(q.x - x, q.y - y) } : b), { q: null, d: Infinity }).q;
+        if (near) this.select({ kind: 'epoint', id: near.id });
+        return;
+      }
       const pt = { id: N.uid('e'), x, y, z: Math.round(T.natural(p, x, y) / 5) * 5 };
       (site(p).points = site(p).points || []).push(pt);
       markCustom(p);
@@ -145,7 +156,7 @@
   /** Šablonas (flat, slope, hill, bowl, terraces – su dz ir kryptimi; senieji street, yard, slope10, slope20 – be jų). */
   A.applySlope = function (key, opts) {
     const p = this.p, s = site(p), D = N.RELIEF[key];
-    s.slope = key;
+    s.slope = key; delete s.grid;
     if (D && key !== 'flat') {
       const prev = s.relief || {};
       s.relief = { key, dz: opts && opts.dz != null ? opts.dz : D.dz };
@@ -155,7 +166,7 @@
     if (key === 'flat') s.walkout = false;
   };
   /** Rankinis taškų keitimas: šablonas nebegalioja. */
-  const markCustom = (p) => { markCustom(p); delete site(p).relief; };
+  const markCustom = (p) => { site(p).slope = 'custom'; delete site(p).relief; };
 
   /* ---------- App: pasirinkimas ---------- */
   wrap(A, 'selObj', function (orig) {
@@ -169,6 +180,7 @@
     if (!s || !KINDS[s.kind]) return orig.call(this);
     if (this.locked) return this.lockedToast();
     const p = this.p;
+    if (s.kind === 'epoint' && ((site(p).points || []).find((q) => q.id === s.id) || {}).src === 'grid') return this.toast('Tinklelio taško ištrinti negalima – pakeiskite tinklelio žingsnį arba pasirinkite reljefo šabloną.');
     if (s.kind === 'roofwin') p.roof.windows = N.roofWindows(p).filter((q) => q.id !== s.id);
     else { site(p).points = (site(p).points || []).filter((q) => q.id !== s.id); markCustom(p); }
     this.sel = null;
@@ -218,6 +230,7 @@
     h += `<label class="f">Žemės aukštis, m (±0,00 – 1 aukšto grindys)<input id="f-epz" type="number" step="0.05" min="-20" max="20" value="${(o.z / 100).toFixed(2)}"></label>`;
     h += `<div class="chips">${[-50, -10, 10, 50].map((d) => `<button class="chip" data-epdz="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)} cm</button>`).join('')}</div>`;
     if (Math.abs(nat - nat0) > 4) h += `<p class="mu">Po žemės darbų čia bus ${esc(fmtM(nat))}.</p>`;
+    if (o.src === 'grid') return h + `</div><p class="mu">Tinklelio taškas: keičiamas tik aukštis. Tarp taškų žemė išlyginama tolygiai, plane rodomos horizontalės.</p>`;
     h += `</div><div class="row"><button class="btn danger" data-act="del">Ištrinti tašką</button></div>`;
     h += `<p class="mu">Taškus galima tempti. Tarp taškų žemė išlyginama tolygiai, plane rodomos horizontalės.</p>`;
     return h;
@@ -273,6 +286,35 @@
     }
     return h;
   }
+  /** Tinklelio sukūrimas žingsniu step (cm); pradinės reikšmės – iš dabartinio paviršiaus. */
+  function buildGrid(app, step) {
+    if (app.locked) return app.lockedToast();
+    const p = app.p;
+    if (!isFinite(step) || step < 100 || step > 2000) return app.toast('Tinklelio žingsnis – nuo 1 iki 20 m.');
+    step = Math.round(step / 100) * 100;
+    const pts = T.gridPoints(p, step);
+    if (!pts) return app.toast(`Per tankus tinklelis (daugiau nei ${T.GRID_MAX} taškų) – pasirinkite didesnį žingsnį.`);
+    const s = site(p);
+    s.points = pts; s.grid = { step }; s.slope = 'custom'; delete s.relief;
+    app.commit();
+  }
+  function gridBlock(app) {
+    const p = app.p, s = site(p), G0 = T.gridInfo(p), step = s.grid && G0 ? s.grid.step : null;
+    let h = `<h2 style="margin-top:14px">Tikslus režimas</h2><p class="mu">Tinklelis su taškų aukščiais: įveskite kiekvieno taško aukštį (matininko nuotrauka, GPS, rulete išmatuota). Žingsnis 1–20 m.</p>`;
+    h += `<div class="chips">${[1, 2, 5, 10, 20].map((m) => `<button class="chip${step === m * 100 ? ' on' : ''}" data-gstep="${m}">${m} m</button>`).join('')}</div>`;
+    h += `<label class="f">Žingsnis, m<input id="f-gstep" type="number" min="1" max="20" step="1" value="${step ? step / 100 : ''}" placeholder="pvz. 5"></label>`;
+    if (!G0 || !step) return h;
+    h += `<p class="mu">${G0.nx} × ${G0.ny} = ${G0.nx * G0.ny} taškų. Aukščiai – m nuo 1 aukšto grindų (±0,00); lygi žemė −0,45.</p>`;
+    if (G0.nx * G0.ny <= 300) {
+      const S = T.siteOf(p), at = {};
+      (s.points || []).forEach((q) => { at[Math.round(q.x) + ',' + Math.round(q.y)] = q; });
+      h += `<div class="gd-wrap"><table class="gd-tbl" role="grid" aria-label="Aukščių tinklelis"><tr><th>y \\ x, m</th>${G0.xs.map((x) => `<th>${N.fmtN((x - S.x) / 100, 0)}</th>`).join('')}</tr>`;
+      G0.ys.forEach((y) => { h += `<tr><th>${N.fmtN((y - S.y) / 100, 0)}</th>` + G0.xs.map((x) => { const q = at[x + ',' + y]; return `<td><input id="f-gz-${q.id}" type="number" step="0.05" value="${(q.z / 100).toFixed(2)}" aria-label="Aukštis x ${N.fmtN((x - S.x) / 100, 0)} m, y ${N.fmtN((y - S.y) / 100, 0)} m"></td>`; }).join('') + '</tr>'; });
+      h += `</table></div>`;
+    } else h += `<p class="mu">Tinklelis per tankus lentelei – spustelėkite tašką plane ir keiskite jo aukštį skydelyje.</p>`;
+    h += `<div class="row"><button class="btn" data-gclear="1">Išvalyti tinklelį</button></div>`;
+    return h;
+  }
   const presetBlock = (app) => `<div><h2>Reljefo šablonas</h2>${presetChips2(app)}</div>`;
   function sitePanel(app) {
     const p = app.p, s = site(p), R = p.roof;
@@ -284,7 +326,7 @@
     h += `<div class="row"><button class="btn" data-act="tool-roofwin">Pridėti stogo langą</button></div></div>`;
     // reljefas
     const I = T.info(p);
-    h += `<div><h2>Reljefas</h2>${presetChips2(app)}`;
+    h += `<div><h2>Reljefas</h2>${presetChips2(app)}${gridBlock(app)}`;
     h += `<h2 style="margin-top:12px">Gatvė</h2><div class="chips"><button class="chip${!s.street ? ' on' : ''}" data-sstreet="">Nerodyti</button>${Object.entries(N.STREET_SIDES).map(([k, v]) => `<button class="chip${s.street === k ? ' on' : ''}" data-sstreet="${k}">${esc(v)}</button>`).join('')}</div>`;
     h += `<label class="f"><span><input type="checkbox" id="f-snb" ${s.neighbors ? 'checked' : ''}> Rodyti kaimyninius namus</span></label>`;
     if (hasBasement(p)) h += `<label class="f"><span><input type="checkbox" id="f-swo" ${s.walkout ? 'checked' : ''} ${I.flat ? 'disabled' : ''}> Rūsio išėjimas į kiemą (žemoje pusėje)</span></label>${I.flat ? '<p class="mu">Išėjimui į kiemą reikia nuolydžio – pasirinkite šlaito šabloną.</p>' : ''}`;
@@ -322,13 +364,15 @@
   wrap(A, 'panelClick', function (orig, e) {
     const b = e.target.closest('button');
     const d = b ? b.dataset : {};
-    const mine = d.sslope != null || d.rdir != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
+    const mine = d.sslope != null || d.rdir != null || d.gstep != null || d.gclear != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
     if (!mine) return orig.call(this, e);
     const p = this.p;
     if (d.srw) return this.select({ kind: 'roofwin', id: d.srw });
     if (d.rwpre) { this.rwPreset = d.rwpre; this.renderPanel(); this.plan.render(); return; }
     if (this.locked) return this.lockedToast();
     if (d.sslope != null) { this.applySlope(d.sslope); return this.commit(); }
+    if (d.gstep != null) return buildGrid(this, +d.gstep * 100);
+    if (d.gclear != null) { this.applySlope('flat'); return this.commit(); }
     if (d.rdir != null) { const R = site(p).relief; if (R) { R.dir = +d.rdir; site(p).points = T.presetPoints(p, R.key, R); } return this.commit(); }
     if (d.sstreet != null) {
       const s = site(p);
@@ -413,6 +457,7 @@
     this.app.onCursor(w);
     const o = this.app.selObj();
     if (!o) return;
+    if (d.type === 'moveep' && o.src === 'grid') return; // tinklelio taškas – tik aukštis (skydelyje), vieta nekeičiama
     let x = Math.round(d.orig.x + w[0] - d.start[0]), y = Math.round(d.orig.y + w[1] - d.start[1]);
     if (d.type === 'moveep') {
       const S = T.siteOf(this.p);
@@ -590,11 +635,14 @@
       if ((sd.points || []).length) over += `<text class="t-clab" x="${S.x}" y="${(S.y - 42 / s).toFixed(0)}" style="font-size:${fz(11)}px">Aukščiai nuo 1 aukšto grindų (±0,00); lygi žemė – ${T.fmtZ(T.BASE)}</text>`;
       // aukščio taškai
       ensureIds(p);
-      const sel = app.sel;
+      const sel = app.sel, I0 = T.info(p);
+      // tankiame tinkleliui žymos – tik kai mazgai ≥ 42 px vienas nuo kito (arba pažymėtas taškas)
+      const roomy = !I0.lat || Math.min(...I0.lat.xs.slice(1).map((v, i) => v - I0.lat.xs[i]), ...I0.lat.ys.slice(1).map((v, i) => v - I0.lat.ys[i])) * s >= 42;
       (sd.points || []).forEach((q) => {
         const on = sel && sel.kind === 'epoint' && sel.id === q.id;
         const r = 6 / s;
-        over += `<g class="t-ep${on ? ' on' : ''}" data-k="ep" data-id="${q.id}" transform="translate(${q.x} ${q.y})"><circle r="${r.toFixed(2)}"/><path d="M${(-r * 1.8).toFixed(2)} 0H${(r * 1.8).toFixed(2)}M0 ${(-r * 1.8).toFixed(2)}V${(r * 1.8).toFixed(2)}"/><text x="${(r * 1.9).toFixed(2)}" y="${(-r * 1.2).toFixed(2)}" style="font-size:${fz(11)}px">${T.fmtZ(q.z)}</text></g>`;
+        const lab = !I0.lat || on || roomy;
+        over += `<g class="t-ep${on ? ' on' : ''}" data-k="ep" data-id="${q.id}" transform="translate(${q.x} ${q.y})"><circle r="${r.toFixed(2)}"/><path d="M${(-r * 1.8).toFixed(2)} 0H${(r * 1.8).toFixed(2)}M0 ${(-r * 1.8).toFixed(2)}V${(r * 1.8).toFixed(2)}"/>${lab ? `<text x="${(r * 1.9).toFixed(2)}" y="${(-r * 1.2).toFixed(2)}" style="font-size:${fz(11)}px">${T.fmtZ(q.z)}</text>` : ''}</g>`;
       });
     }
     // stogo langai: 3 žingsnyje – aktyvūs; kitur – tik viršutiniame aukšte, punktyru
@@ -768,6 +816,14 @@
   /* Aukščių skirtumas: slankiklis (gyvai – tik planas ir 3D, skydelis nepiešiamas iš naujo) ir skaičius metrais. */
   wrap(A, 'panelInput', function (orig, e, live) {
     const el = e.target;
+    if (el.id === 'f-gstep') { if (live) return; return buildGrid(this, parseFloat(String(el.value).replace(',', '.')) * 100); }
+    if (/^f-gz-/.test(el.id)) {
+      if (live) return;
+      if (this.locked) return this.lockedToast();
+      const q = (site(this.p).points || []).find((u) => u.id === el.id.slice(5)), v = parseFloat(String(el.value).replace(',', '.'));
+      if (q && isFinite(v)) { q.z = Math.round(Math.max(-2000, Math.min(2000, v * 100))); markCustom(this.p); this.commit(); }
+      return;
+    }
     if (el.id !== 'f-rdz' && el.id !== 'f-rdzn') return orig.call(this, e, live);
     if (this.locked) return this.lockedToast();
     const p = this.p, R = site(p).relief, v = parseFloat(String(el.value).replace(',', '.'));

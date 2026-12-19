@@ -198,7 +198,14 @@
     };
     return (2 * u3 - 3 * u2 + 1) * vs[i] + (u3 - 2 * u2 + u) * h * m(i) + (-2 * u3 + 3 * u2) * vs[i + 1] + (u3 - u2) * h * m(i + 1);
   }
-  const latticeZ = (L, x, y) => herm(L.ys, L.z.map((row) => herm(L.xs, row, x)), y);
+  /** Tinklelio langas aplink t: tik 4 gretimi mazgai kiekvienoje ašyje (+ jų kaimynai liestinėms) – O(1) net su 1 m tinkleliu. */
+  function seg(ts, t) { if (t <= ts[0]) return 0; let lo = 0, hi = ts.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= t) lo = m; else hi = m; } return lo; }
+  function latticeZ(L, x, y) {
+    const j = seg(L.ys, y), i = seg(L.xs, x), ya = Math.max(0, j - 1), yb = Math.min(L.ys.length, j + 3), xa = Math.max(0, i - 1), xb = Math.min(L.xs.length, i + 3);
+    const xs = L.xs.slice(xa, xb), vs = [];
+    for (let r = ya; r < yb; r++) vs.push(herm(xs, L.z[r].slice(xa, xb), x));
+    return herm(L.ys.slice(ya, yb), vs, y);
+  }
 
   /** Natūrali žemė (be namo aikštelės), cm. Už sklypo ribų – kraštų aukščiai. */
   function natural(p, x, y, I) {
@@ -575,6 +582,23 @@
     return Object.assign(res, { L: len / 100, base: b, extraAvg: res.base0 - b });
   }
 
+  /* ---------- Tikslus režimas (4 užduotis): tinklelis kas 1–20 m su taškų aukščiais ----------
+     p.site.grid = { step (cm) }; taškai – p.site.points (src 'grid'), pradinės reikšmės paimtos iš dabartinio paviršiaus (šablono, geodezijos ar ankstesnio tinklelio). */
+  const GRID_MAX = 2500;
+  function gridNodes(a0, len, step) { const o = []; for (let c = a0; c < a0 + len - step * 0.25; c += step) o.push(Math.round(c)); o.push(Math.round(a0 + len)); return o; }
+  /** Tinklelio mazgų skaičius žingsniui (cm). */
+  function gridCount(p, step) { const S = siteOf(p); return gridNodes(S.x, S.w, step).length * gridNodes(S.y, S.d, step).length; }
+  /** Nauji tinklelio taškai žingsniu step (cm); null – per tankus (> GRID_MAX). */
+  function gridPoints(p, step) {
+    step = Math.max(100, Math.min(2000, Math.round(step)));
+    if (gridCount(p, step) > GRID_MAX) return null;
+    const S = siteOf(p), I = info(p), px = gridNodes(S.x, S.w, step), py = gridNodes(S.y, S.d, step), o = [];
+    py.forEach((y) => px.forEach((x) => o.push({ id: N.uid('e'), x, y, z: Math.round(natural(p, x, y, I)), src: 'grid' })));
+    return o;
+  }
+  /** Tinklelio ašys, jei visi taškai sudaro pilną tinklelį: { xs, ys, nx, ny, step } arba null. */
+  function gridInfo(p) { const I = info(p); return I.lat ? { xs: I.lat.xs, ys: I.lat.ys, nx: I.lat.xs.length, ny: I.lat.ys.length, step: (p.site.grid && p.site.grid.step) || null } : null; }
+
   /* ---------- Reljefo šablonai (3 užduotis): lygus, šlaitas, kalva, dauba, terasos + aukščių skirtumas (dz, cm) + kryptis ----------
      p.site.relief = { key, dz, dir }: dir – laipsniai pagal laikrodžio rodyklę nuo plano viršaus, ĮKALNĖS → žemyn kryptis (0 = į planą viršuje, 180 = į apačią).
      Kalva ir dauba krypties neturi; terasos – tik 0 / 90 / 180 / 270. Namas lieka ant natūralaus (−0,45) lygio: žemė aukštyn ar žemyn nuo jo. */
@@ -733,7 +757,7 @@
     });
     return out;
   }
-  N.Terrain.reliefPoints = reliefPoints;
+  N.Terrain.reliefPoints = reliefPoints; N.Terrain.gridPoints = gridPoints; N.Terrain.gridCount = gridCount; N.Terrain.gridInfo = gridInfo; N.Terrain.GRID_MAX = GRID_MAX;
   N.Terrain.zoneOverlap = zoneOverlap;
   N.Terrain.zoneConflicts = zoneConflicts;
   N.Terrain.ZONE_OVERLAP_OK = OVERLAP_OK;

@@ -12,7 +12,7 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 1. [x] Lauko zonų ir namo persidengimo draudimas + testas – 2026-12-19.
 2. [x] „Kalva“ 2D/3D neatitikimas + testas – 2026-12-19.
 3. [x] Reljefo šablonai SVG paveikslėliais + aukščių skirtumo slankiklis + kryptis – 2026-12-19.
-4. [ ] Tinklelis kas 1–20 m su taškų aukščiais (`p.site.points`).
+4. [x] Tinklelis kas 1–20 m su taškų aukščiais (`p.site.points`) – 2026-12-19.
 5. [ ] Sklypas prieš namą ir po jo; oro tarpas po namu 3D.
 6. [ ] Paruošimo pasiūlymai be AI (lyginimas + sienutės, cokolinis aukštas, aukšti pamatai) su kaina ir kiekiais.
 7. [ ] `parts3d/i-site.js` – tikroviškas reljefas 3D.
@@ -36,7 +36,11 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - Skydelis „Reljefas“: 5 kortelės su SVG skerspjūviais (lygus, šlaitas, kalva, dauba, terasos), slankiklis 0–4 m + skaičius m, 8 krypčių rodyklės (terasoms tik 4). Namas visada ant −0,45; žemė kyla ar leidžiasi nuo jo.
 - Modelis: `p.site.relief = { key, dz (cm), dir (° nuo plano viršaus, kryptis žemyn) }` + `p.site.points` (tinklelis, `src: 'grid'`). Rankinis taško keitimas relief išjungia. Seni šablonai (street, yard, slope10, slope20) veikia kaip anksčiau.
 - Terasos: lygūs ruožai + ~60 cm šlaitai, namas viename ruože; interpoliacija monotoninė (be peršaudymo). Testas `tests/aplinka-reljefo-sablonai.js`.
-- Žinoma: gretimų tinklelio mazgų žymos plane susikloja – tvarkysiu 4 užduotyje.
+- Pataisyta 4 užduotyje: `markCustom` rekursija (rankinis taško keitimas lūždavo), dabar tikrinama testu.
+
+### 4. Tikslus režimas (tinklelis 1–20 m) – padaryta
+- Skydelis „Reljefas“ → „Tikslus režimas“: žingsnis 1/2/5/10/20 m (kortelės arba skaičius), pradinės aukščių reikšmės – iš dabartinio paviršiaus; lentelė su įvedamais aukščiais (≤ 300 taškų), kitaip taškas pasirenkamas plane. `p.site.grid = { step }`, taškai `src: 'grid'`, interpoliacija – lango Ermito kreivė (20 000 skaičiavimų su 1 m tinkleliu – 11 ms).
+- Tinklelio taškų nei tempti, nei trinti, nauji nededami (parenkamas artimiausias mazgas); tankiam tinkleliui žymos plane retinamos. Testas `tests/aplinka-tinklelis.js`.
 
 ## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
 
