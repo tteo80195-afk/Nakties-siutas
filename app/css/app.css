@@ -722,3 +722,7 @@ body[data-walk] .steps li.on{background:none;color:var(--ink2);font-weight:500}
 /* siauri ekranai (≤ 1250 px): antraštė telpa be horizontalaus slinkimo */
 @media(max-width:1250px){header{gap:4px;padding:0 8px}.pname{max-width:110px}.steps{flex:0 1 auto;overflow-x:auto}.steps li{padding:0 5px;font-size:13px}.steps li[data-zone=cost]{margin-left:6px}.whereb .crumb{display:none}.hb{min-width:32px;padding:0 4px}}
 @media(max-width:1100px){.wallet .wl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.wallet{padding:0 6px}}
+
+/* SCN-08: ilgi gaminių pavadinimai (pvz. Apdailos durų modeliai) mygtukuose lūžta, skydelio neišplečia */
+.chips{min-width:0;max-width:100%}
+.chips .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
