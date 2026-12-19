@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katalogas – 3D peržiūra</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: #222; background: #f3f2ef; display: flex; height: 100vh; }
+  #kaire { width: 340px; display: flex; flex-direction: column; border-right: 1px solid #ddd; background: #fff; }
+  #kaire header { padding: 10px 12px; border-bottom: 1px solid #eee; }
+  #kaire h1 { font-size: 16px; margin: 0 0 8px; }
+  #kaire input, #kaire select { width: 100%; padding: 6px 8px; margin: 3px 0; border: 1px solid #ccc; border-radius: 4px; font: inherit; }
+  #sarasas { flex: 1; overflow: auto; margin: 0; padding: 0; list-style: none; }
+  #sarasas li { padding: 7px 12px; border-bottom: 1px solid #f0f0f0; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+  #sarasas li:hover { background: #f6f6f3; }
+  #sarasas li.akt { background: #e8efe9; }
+  #sarasas li .sp { width: 14px; height: 14px; border-radius: 3px; flex: none; border: 1px solid rgba(0,0,0,.15); }
+  #sarasas li small { color: #777; display: block; }
+  #sarasas li.be3d { opacity: .55; }
+  #desine { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #vaizdas { flex: 1; position: relative; min-height: 0; cursor: grab; }
+  #vaizdas canvas { display: block; width: 100%; height: 100%; }
+  #etiketes { position: absolute; inset: 0; pointer-events: none; }
+  #etiketes span { position: absolute; transform: translate(-50%, -50%); background: rgba(255,255,255,.88); padding: 1px 6px; border-radius: 3px; font-size: 12px; white-space: nowrap; border: 1px solid #ccc; }
+  #pastaba { position: absolute; left: 12px; top: 10px; color: #666; font-size: 12px; }
+  #info { height: 210px; overflow: auto; border-top: 1px solid #ddd; background: #fff; padding: 8px 14px; display: flex; gap: 24px; }
+  #info h2 { font-size: 15px; margin: 0 0 4px; }
+  #info table { border-collapse: collapse; font-size: 13px; }
+  #info td { padding: 2px 10px 2px 0; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  #info td:first-child { color: #666; }
+</style>
+</head>
+<body>
+<aside id="kaire">
+  <header>
+    <h1>Katalogas – 3D peržiūra</h1>
+    <input id="paieska" type="search" placeholder="Paieška pagal pavadinimą, gamintoją…">
+    <select id="kategorija"><option value="">Visos kategorijos</option></select>
+    <label style="font-size:12px;color:#555"><input id="tik3d" type="checkbox" style="width:auto"> tik prekės su 3D modeliu</label>
+    <div id="kiekis" style="font-size:12px;color:#777"></div>
+  </header>
+  <ul id="sarasas"></ul>
+</aside>
+<main id="desine">
+  <div id="vaizdas"><div id="etiketes"></div><div id="pastaba">Tempkite pele – sukti, ratukas – priartinti</div></div>
+  <section id="info"><div id="aprasas"></div><div id="param"></div></section>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="js/katgfx/core.js"></script>
+<script src="js/katgfx/draw.js"></script>
+<script>
+/* 3D generatoriai rašomi lygiagrečiai – trūkstami failai praleidžiami. */
+window.KAT3D_GEN = ['baldai', 'langai', 'laiptai', 'dangos']; // app/js/katgfx/g3d-<vardas>.js (laiptai – ir turėklai, dangos – parketas ir stogų dangos)
+window.KAT3D_READY = Promise.all(window.KAT3D_GEN.map((n) => new Promise((res) => {
+  const s = document.createElement('script'); s.src = 'js/katgfx/g3d-' + n + '.js'; s.onload = () => res(n); s.onerror = () => { s.remove(); res(null); }; document.head.appendChild(s);
+})));
+</script>
+<script>
+(function () {
+  const K = N.KatGfx, $ = (id) => document.getElementById(id);
+  const host = $('vaizdas'), labels = $('etiketes');
+  const ST = { items: [], sel: null, obj: null, yaw: 0.7, pitch: 0.45, dist: 4, target: new THREE.Vector3(0, 0.5, 0), dims: null };
+  window.KAT3D = ST;
+
+  /* ---------- three.js scena ---------- */
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.localClippingEnabled = true; // parketo eglutės / ševrono kraštų nukirpimas (g3d-dangos.js)
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true;
+  if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+  host.insertBefore(renderer.domElement, labels);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#e9e7e2');
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.01, 200);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8478, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(3, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.4); fill.position.set(-4, 2, -3); scene.add(fill);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: '#d8d4cc', roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const grid = new THREE.GridHelper(20, 40, 0xb5b0a6, 0xc9c4ba); grid.position.y = 0.001; scene.add(grid);
+
+  function resize() { const w = host.clientWidth || 600, h = host.clientHeight || 400; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); draw(); }
+  function place() {
+    const cp = Math.cos(ST.pitch);
+    cam.position.set(ST.target.x + ST.dist * cp * Math.sin(ST.yaw), ST.target.y + ST.dist * Math.sin(ST.pitch), ST.target.z + ST.dist * cp * Math.cos(ST.yaw));
+    cam.lookAt(ST.target);
+  }
+  function draw() { place(); renderer.render(scene, cam); drawLabels(); }
+
+  /* ---------- paprastas orbitinis valdymas: tempimas pele ir ratukas ---------- */
+  let drag = null;
+  host.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; host.setPointerCapture(e.pointerId); host.style.cursor = 'grabbing'; });
+  host.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    ST.yaw -= (e.clientX - drag.x) * 0.008; ST.pitch = Math.max(0.03, Math.min(1.5, ST.pitch + (e.clientY - drag.y) * 0.008));
+    drag = { x: e.clientX, y: e.clientY }; draw();
+  });
+  const end = () => { drag = null; host.style.cursor = 'grab'; };
+  host.addEventListener('pointerup', end); host.addEventListener('pointercancel', end);
+  host.addEventListener('wheel', (e) => { e.preventDefault(); ST.dist = Math.max(0.3, Math.min(60, ST.dist * Math.exp(e.deltaY * 0.001))); draw(); }, { passive: false });
+
+  /* ---------- matmenų etiketės ---------- */
+  const fmt = (m) => Math.round(m * 1000) + ' mm';
+  function drawLabels() {
+    labels.innerHTML = '';
+    if (!ST.dims) return;
+    const b = ST.dims, w = host.clientWidth, h = host.clientHeight;
+    const pts = [
+      ['P ' + fmt(b.max.x - b.min.x), new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y, b.max.z + 0.05)],
+      ['A ' + fmt(b.max.y - b.min.y), new THREE.Vector3(b.max.x + 0.05, (b.min.y + b.max.y) / 2, b.max.z)],
+      ['G ' + fmt(b.max.z - b.min.z), new THREE.Vector3(b.max.x + 0.05, b.min.y, (b.min.z + b.max.z) / 2)],
+    ];
+    pts.forEach(([t, v]) => { const p = v.clone().project(cam); if (p.z > 1) return; const s = document.createElement('span'); s.textContent = t; s.style.left = ((p.x + 1) / 2 * w) + 'px'; s.style.top = ((1 - p.y) / 2 * h) + 'px'; labels.appendChild(s); });
+  }
+
+  function disposeObj(o) { o.traverse((x) => { if (x.geometry) x.geometry.dispose(); if (x.material) [].concat(x.material).forEach((m) => m.dispose()); }); }
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const NAMES = { tipas: 'Tipas', plotis: 'Plotis, mm', gylis: 'Gylis, mm', aukstis: 'Aukštis, mm', medziaga: 'Medžiaga', isdestymas: 'Išdėstymas', moduliai: 'Moduliai', moduliuSk: 'Modulių sk.', vietos: 'Sėdimų vietų', ciuzinys: 'Čiužinys, mm', galvugalis: 'Galvūgalis', forma: 'Forma', kojos: 'Kojos', durys: 'Durų sk.', duruTipas: 'Durys', stumdomos: 'Stumdomos', stalciai: 'Stalčių sk.', eilutes: 'Stalčių eilės', stulpeliai: 'Stalčių stulpeliai', lentynos: 'Lentynų sk.', sedynesAukstis: 'Sėdynės aukštis, mm', minksta: 'Minkšta sėdynė' };
+  const val = (v) => Array.isArray(v) ? v.join(' + ') : v === true ? 'taip' : v === false ? 'ne' : typeof v === 'object' && v ? JSON.stringify(v) : v;
+
+  function show(it) {
+    ST.sel = it;
+    [...$('sarasas').children].forEach((li) => li.classList.toggle('akt', li.dataset.id === it.id));
+    if (ST.obj) { scene.remove(ST.obj); disposeObj(ST.obj); ST.obj = null; ST.dims = null; }
+    const g = K.gen3d(it);
+    $('aprasas').innerHTML = `<h2>${esc(it.name)}</h2><table>
+      <tr><td>Kategorija</td><td>${esc((K.CATS[it.cat] || {}).name || it.cat)}${it.sub ? ' · ' + esc(it.sub) : ''}</td></tr>
+      <tr><td>Gamintojas</td><td>${esc(it.maker)}</td></tr><tr><td>Parduotuvė</td><td>${esc(it.shop)}</td></tr>
+      <tr><td>Kaina</td><td>${it.price.toFixed(2).replace('.', ',')} € / ${esc(it.unit)}</td></tr>
+      <tr><td>Matmenys</td><td>${esc(it.dimsRaw)} mm</td></tr><tr><td>Medžiaga</td><td>${esc(it.material)}</td></tr>
+      <tr><td>Nuoroda</td><td><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url)}</a></td></tr></table>`;
+    if (!g) { $('param').innerHTML = '<h2>Parametrai</h2><p>Šiai kategorijai 3D modelis dar ruošiamas.</p>'; draw(); return; }
+    let p = {};
+    try { p = g.params(it) || {}; ST.obj = g.build(it, THREE); } catch (e) { console.warn('3D modelio klaida', e); $('param').innerHTML = '<h2>Parametrai</h2><p>Modelio sukurti nepavyko.</p>'; draw(); return; }
+    $('param').innerHTML = '<h2>Parametrai</h2><table>' + Object.keys(p).filter((k) => k !== 'type').map((k) => `<tr><td>${esc(NAMES[k] || k)}</td><td>${esc(val(p[k]))}</td></tr>`).join('') + '</table>';
+    ST.obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    scene.add(ST.obj);
+    const b = new THREE.Box3().setFromObject(ST.obj); ST.dims = b;
+    const sz = b.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z, 0.2);
+    ST.target.set((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2);
+    ST.dist = r * 2.2;
+    draw();
+  }
+
+  function renderList() {
+    const q = $('paieska').value.trim().toLowerCase(), c = $('kategorija').value, only = $('tik3d').checked;
+    const list = ST.items.filter((it) => (!c || it.cat === c) && (!only || K.gen3d(it)) && (!q || (it.name + ' ' + it.maker + ' ' + it.sub + ' ' + it.id).toLowerCase().includes(q)));
+    $('kiekis').textContent = `Rodoma ${list.length} iš ${ST.items.length}`;
+    const ul = $('sarasas'); ul.innerHTML = '';
+    list.forEach((it) => {
+      const li = document.createElement('li'); li.dataset.id = it.id; if (!K.gen3d(it)) li.classList.add('be3d'); if (ST.sel === it) li.classList.add('akt');
+      li.innerHTML = `<span class="sp" style="background:${esc(it.hex)}"></span><span>${esc(it.name)}<small>${esc(it.maker)} · ${esc(it.dimsRaw)}${K.gen3d(it) ? '' : ' · be 3D'}</small></span>`;
+      li.onclick = () => show(it); ul.appendChild(li);
+    });
+  }
+
+  async function load(name) {
+    for (const u of ['../data/katalogas/' + name, 'data/katalogas/' + name]) {
+      try { const r = await fetch(u, { cache: 'no-cache' }); if (r.ok) { const t = await r.text(); const x = K.parseCSV(t); if (x.length) return x; } } catch (e) { /* kitas kelias */ }
+    }
+    return [];
+  }
+  window.addEventListener('resize', resize);
+  ST.ready = (async () => {
+    await window.KAT3D_READY;
+    const [a, b] = await Promise.all([load('pavyzdys-3d.csv'), load('pavyzdys.csv')]);
+    const seen = new Set(); ST.items = [...a, ...b].filter((it) => !seen.has(it.id) && seen.add(it.id));
+    const cats = [...new Set(ST.items.map((i) => i.cat))];
+    cats.forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = (K.CATS[k] || {}).name || k; $('kategorija').appendChild(o); });
+    ['paieska', 'kategorija', 'tik3d'].forEach((id) => $(id).addEventListener('input', renderList));
+    renderList(); resize();
+    const first = ST.items.find((it) => K.gen3d(it) && it.cat === 'furniture') || ST.items.find((it) => K.gen3d(it)) || ST.items[0];
+    if (first) show(first);
+    return ST.items.length;
+  })();
+  ST.show = show;
+})();
+</script>
+</body>
+</html>
