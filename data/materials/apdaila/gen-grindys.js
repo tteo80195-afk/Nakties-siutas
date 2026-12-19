@@ -84,7 +84,7 @@ for (const r of rows) {
   for (let k = 2; used.has(id); k++) id = fam + '-' + slug(r.spalva_variantai).slice(0, 36) + '-' + k;
   used.add(id);
   const tex = herring ? 'herring' : T.tex;
-  out.push({ id, f: fam, n: [T.lt, r.gamintojas, ser].filter(Boolean).join(' '), ne: [T.en, r.gamintojas, ser].filter(Boolean).join(' '), x: tex, p: T.code, m: mult,
+  out.push({ id, k: r.gamintojas, f: fam, n: [T.lt, r.gamintojas, ser].filter(Boolean).join(' '), ne: [T.en, r.gamintojas, ser].filter(Boolean).join(' '), x: tex, p: T.code, m: mult,
     h: hexOf(r.spalva_variantai, tex, T.tex === 'wood'), c: r.spalva_variantai, e: eur, u: r.nuoroda, d: r.data, t: tile || undefined });
 }
 const block = '  /* <PRODUKTAI> sugeneruota: node data/materials/apdaila/gen-grindys.js (' + out.length + ' patikrintos eilutės iš grindys.csv) – rankomis neredaguoti */\n  const PRODUKTAI = ' +
