@@ -11,7 +11,7 @@ const N = gen.loadApp(['apdaila-grindys.js']);
 const A = N.APDAILA, P = N.PRICES, en = (N.I18N && N.I18N.en) || {};
 const bad = []; let n = 0;
 const chk = (ok, msg, x) => { n++; if (!ok) bad.push(msg + (x !== undefined ? ' – ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
-const mats = Object.values(N.MAT).filter((m) => m.fam);
+const mats = Object.values(N.MAT).filter((m) => m.fam && /^f[ap]-/.test(m.id)); // tik grindų (fa- bendri, fp- tikri gaminiai); sienų ir lubų – tests/apdaila-sienos.js
 chk(A && A.floorTypes && A.floorTypes.length >= 50 && A.floorTypes.every((t) => t.colors >= 5), 'bendri tipai: ≥ 50, kiekvienas ≥ 5 spalvų', A && A.floorTypes && [A.floorTypes.length, A.floorTypes.filter((t) => t.colors < 5).length]);
 const real = (A.floorSeries || []).filter((s) => s.colors >= 5);
 chk(real.length >= 15, 'tikros serijos su ≥ 5 dekorų: ' + real.length);
