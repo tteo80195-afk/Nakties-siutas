@@ -1407,15 +1407,9 @@
     "plotis_mm": 780,
     "aukstis_mm": 1180,
     "velux_kodas": "MK06",
-    "tipas": "Standard, mediena, 2 stiklų paketas, viršutinė rankena"
+    "tipas": "Standard (GZL 1051)"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 334.05,
@@ -1439,15 +1433,9 @@
     "plotis_mm": 780,
     "aukstis_mm": 1400,
     "velux_kodas": "MK08",
-    "tipas": "Standard, mediena, 2 stiklų paketas, viršutinė rankena"
+    "tipas": "Standard (GZL 1051)"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 357,
@@ -1471,15 +1459,9 @@
     "plotis_mm": 1140,
     "aukstis_mm": 1180,
     "velux_kodas": "SK06",
-    "tipas": "Standard, mediena, 2 stiklų paketas, viršutinė rankena"
+    "tipas": "Standard (GZL 1051)"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 410.55,
@@ -1503,15 +1485,9 @@
     "plotis_mm": 780,
     "aukstis_mm": 1180,
     "velux_kodas": "MK06",
-    "tipas": "Standard Plus, mediena, 3 stiklų paketas? (nenurodyta)"
+    "tipas": "Standard Plus su 2 kamerų stiklo paketu (GLL 1061)"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 417.35,
@@ -1535,15 +1511,9 @@
     "plotis_mm": 780,
     "aukstis_mm": 1400,
     "velux_kodas": "MK08",
-    "tipas": "Standard Plus, mediena, 3 stiklų paketas? (nenurodyta)"
+    "tipas": "Standard Plus su 2 kamerų stiklo paketu (GLL 1061)"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 446.25,
@@ -1567,15 +1537,9 @@
     "plotis_mm": 1140,
     "aukstis_mm": 1180,
     "velux_kodas": "SK06",
-    "tipas": "Standard Plus, mediena, 3 stiklų paketas? (nenurodyta)"
+    "tipas": "Standard Plus su 2 kamerų stiklo paketu (GLL 1061)"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 513.4,
@@ -1599,15 +1563,9 @@
     "plotis_mm": 780,
     "aukstis_mm": 1180,
     "velux_kodas": "MK06",
-    "tipas": "Premium, mediena su poliuretano danga"
+    "tipas": "GGL 3066"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 634.1,
@@ -1631,15 +1589,9 @@
     "plotis_mm": 780,
     "aukstis_mm": 1400,
     "velux_kodas": "MK08",
-    "tipas": "Premium, mediena su poliuretano danga"
+    "tipas": "GGL 3066"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 678.3,
@@ -1663,15 +1615,9 @@
     "plotis_mm": 1140,
     "aukstis_mm": 1180,
     "velux_kodas": "SK06",
-    "tipas": "Premium, mediena su poliuretano danga"
+    "tipas": "GGL 3066"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 780.3,
@@ -1695,15 +1641,9 @@
     "plotis_mm": 780,
     "aukstis_mm": 1180,
     "velux_kodas": "MK06",
-    "tipas": "Integra elektrinis, saulės energija"
+    "tipas": "INTEGRA GGL 306621"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 1037.85,
@@ -1727,15 +1667,9 @@
     "plotis_mm": 780,
     "aukstis_mm": 1400,
     "velux_kodas": "MK08",
-    "tipas": "Integra elektrinis, saulės energija"
+    "tipas": "INTEGRA GGL 306621"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 1082.05,
@@ -1759,15 +1693,9 @@
     "plotis_mm": 1140,
     "aukstis_mm": 1180,
     "velux_kodas": "SK06",
-    "tipas": "Integra elektrinis, saulės energija"
+    "tipas": "INTEGRA GGL 306621"
    },
-   "colors": [
-    {
-     "name": "balta lakuota pušis / mediena (pagal modelį)",
-     "code": null,
-     "hex": null
-    }
-   ],
+   "colors": [],
    "price": {
     "unit": "€/vnt.",
     "material": 1184.05,
@@ -1971,12 +1899,12 @@
     "perM": 205,
     "install": null,
     "pvm": "nenurodyta",
-    "source": "https://enoriu.lt/c-izoliuoti-kaminai-ir-jungtys/33173-dvisienis-izoliuotas-nerudijancio-plieno-dumtraukis-jeremias-dw13-dn200x1m",
+    "source": "https://enoriu.lt/c-izoliuoti-kaminai-ir-jungtys/33173-dvisienis-izoliuotas-nerudijancio-plieno-dumtraukis-jeremias-dw13-dn200x1m-240000024077.html",
     "seenAt": "pardavėjo puslapis",
     "date": "2026-12-19",
     "verified": true
    },
-   "note": "Nuoroda – kategorijos tipo prekė; kainos matytos enoriu.lt paieškos sąraše."
+   "note": "Kaina matyta enoriu.lt paieškos sąraše."
   },
   {
    "id": "ISO-PRI-JEREMIAS-DW15-150-025M",
@@ -2021,7 +1949,7 @@
     "perM": 96,
     "install": null,
     "pvm": "nenurodyta",
-    "source": "https://enoriu.lt/c-nerudijancio-plieno-ideklai-ir-jungtys/35079",
+    "source": "https://enoriu.lt/c-nerudijancio-plieno-ideklai-ir-jungtys/35079-vienasienis-nerudijancio-plieno-dumtraukis-jeremias-fu03-dn150-x-05m-240000027363.html",
     "seenAt": "pardavėjo puslapis",
     "date": "2026-12-19",
     "verified": true
@@ -2231,7 +2159,52 @@
    },
    "colors": [
     {
-     "name": "žr. Ruukki spalvų paletę",
+     "name": "RR20 balta",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR23 tamsi pilka",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR29 raudona",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR2H3 antracitas",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR32 tamsi ruda",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR33 juoda",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR40 sidabrinė",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR41 tamsi sidabrinė",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR750 raudonos plytos",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR887 šokoladinė",
      "code": null,
      "hex": null
     }
@@ -2390,7 +2363,52 @@
    },
    "colors": [
     {
-     "name": "žr. Ruukki spalvų paletę",
+     "name": "RR20 balta",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR23 tamsi pilka",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR29 raudona",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR2H3 antracitas",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR32 tamsi ruda",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR33 juoda",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR40 sidabrinė",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR41 tamsi sidabrinė",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR750 raudonos plytos",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR887 šokoladinė",
      "code": null,
      "hex": null
     }
@@ -2417,7 +2435,52 @@
    "dims": {},
    "colors": [
     {
-     "name": "žr. Ruukki spalvų paletę",
+     "name": "RR20 balta",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR23 tamsi pilka",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR29 raudona",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR2H3 antracitas",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR32 tamsi ruda",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR33 juoda",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR40 sidabrinė",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR41 tamsi sidabrinė",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR750 raudonos plytos",
+     "code": null,
+     "hex": null
+    },
+    {
+     "name": "RR887 šokoladinė",
      "code": null,
      "hex": null
     }
