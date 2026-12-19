@@ -4549,12 +4549,18 @@ vec3 NamasAgX( vec3 color ) {
         for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2 + Math.PI / 4; cy(g, MATS.black(), x + Math.sin(a) * 0.12, 0, d / 2 + 0.18 + Math.cos(a) * 0.12, 0.012, 0.62); }
       }
     },
-    fridge: (g, w, d, h, c) => {
-      const m = plain(c, { roughness: 0.25, metalness: lum(c) > 0.7 && c !== '#f2f2ef' ? 0.7 : 0.1 });
-      rb(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.02);
-      bx(g, plain('#1d1d1f'), -w / 2 + 0.01, h * 0.62, d / 2 - 0.004, w / 2 - 0.01, h * 0.625, d / 2 + 0.002);
-      bx(g, MATS.chrome(), w / 2 - 0.08, h * 0.66, d / 2, w / 2 - 0.06, h * 0.86, d / 2 + 0.04);
-      bx(g, MATS.chrome(), w / 2 - 0.08, h * 0.35, d / 2, w / 2 - 0.06, h * 0.58, d / 2 + 0.04);
+    fridge: (g, w, d, h, c, def) => {
+      const wine = def && def.id === 'wine-cooler', two = !wine;
+      const m = plain(c, { roughness: 0.22, metalness: lum(c) > 0.7 && c !== '#f2f2ef' ? 0.7 : 0.15 });
+      rb(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.02, 0.022);
+      const dm = wine ? cached('winegl', () => new T.MeshStandardMaterial({ color: '#16191c', roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.88 })) : m;
+      rb(g, dm, -w / 2 + 0.004, 0.02, d / 2 - 0.045, w / 2 - 0.004, h - 0.01, d / 2, 0.018);
+      if (wine) { for (let i = 0; i < 5; i++) bx(g, MATS.wood('#8b6a4a'), -w / 2 + 0.05, 0.12 + i * (h - 0.22) / 5, -d / 2 + 0.06, w / 2 - 0.05, 0.13 + i * (h - 0.22) / 5, d / 2 - 0.12); bx(g, MATS.chrome(), w / 2 - 0.05, h * 0.25, d / 2, w / 2 - 0.038, h * 0.75, d / 2 + 0.03); return; }
+      bx(g, plain('#1d1d1f'), -w / 2 + 0.01, h * 0.6, d / 2 - 0.012, w / 2 - 0.01, h * 0.607, d / 2 + 0.002);
+      bx(g, MATS.chrome(), w / 2 - 0.075, h * 0.64, d / 2, w / 2 - 0.062, h * 0.88, d / 2 + 0.035);
+      bx(g, MATS.chrome(), w / 2 - 0.075, h * 0.33, d / 2, w / 2 - 0.062, h * 0.56, d / 2 + 0.035);
+      bx(g, plain('#3a3f45', { roughness: 0.2 }), -w * 0.12, h * 0.74, d / 2, w * 0.12, h * 0.78, d / 2 + 0.003); // ekranėlis
+      if (w > 0.8) bx(g, plain('#1d1d1f'), -0.004, 0.02, d / 2 - 0.012, 0.004, h - 0.01, d / 2 + 0.002); // dvidurio šaldytuvo siūlė
     },
     stool: (g, w, d, h, c) => {
       cy(g, MATS.wood(c), 0, h - 0.05, 0, w / 2, 0.05, w / 2, 20);
@@ -4664,26 +4670,54 @@ vec3 NamasAgX( vec3 color ) {
       }
     },
     shower: (g, w, d, h, c) => {
-      bx(g, MATS.ceramic(), -w / 2, 0, -d / 2, w / 2, 0.04, d / 2);
-      bx(g, plain('#55595f'), -0.06, 0.04, -0.06, 0.06, 0.042, 0.06);
-      const gl = bx(g, MATS.glass(), -w / 2, 0.04, d / 2 - 0.01, -w / 2 + w * 0.65, 2.0, d / 2); gl.castShadow = false;
-      bx(g, MATS.chrome(), -w / 2, 1.98, d / 2 - 0.012, -w / 2 + w * 0.65, 2.0, d / 2 + 0.002);
-      bx(g, MATS.chrome(), -w / 2 + w * 0.65 - 0.02, 0.04, d / 2 - 0.015, -w / 2 + w * 0.65, 2.0, d / 2 + 0.005);
-      cy(g, MATS.chrome(), 0, 0.9, -d / 2 + 0.04, 0.012, 1.15);
-      bx(g, MATS.chrome(), -0.012, 2.03, -d / 2 + 0.04, 0.012, 2.05, -d / 2 + 0.3);
-      cy(g, MATS.chrome(), 0, 1.99, -d / 2 + 0.3, 0.12, 0.03, 0.12, 24);
-      bx(g, MATS.chrome(), -0.06, 1.0, -d / 2 + 0.02, 0.06, 1.12, -d / 2 + 0.06);
+      const cer = MATS.ceramic(), ch = MATS.chrome(), cabin = w <= d * 1.15; // kabina su durimis arba walk-in sienelė
+      rb(g, cer, -w / 2, 0, -d / 2, w / 2, 0.05, d / 2, 0.012);
+      const dr = bx(g, plain('#6b6f75', { roughness: 0.3, metalness: 0.6 }), -0.07, 0.05, -0.012 + (d / 2 - 0.3) * 0.4, 0.07, 0.052, 0.012 + (d / 2 - 0.3) * 0.4);
+      const gm = MATS.glass(), fr = (x0, x1, z0, z1) => { const o = bx(g, gm, x0, 0.05, z0, x1, 2.0, z1); o.castShadow = false; return o; };
+      const t = 0.008;
+      if (cabin) { // dvi stiklo sienelės + durys su rankenėle
+        fr(-w / 2, -w / 2 + t, -d / 2 + 0.02, d / 2); // šoninė
+        fr(-w / 2, w / 2 - 0.02, d / 2 - t, d / 2);   // priekinė (durys)
+        bx(g, ch, -w / 2, 1.99, d / 2 - 0.014, w / 2 - 0.02, 2.01, d / 2 + 0.002); bx(g, ch, -w / 2, 0.05, d / 2 - 0.014, w / 2 - 0.02, 0.07, d / 2 + 0.002);
+        bx(g, ch, -w / 2, 0.05, -d / 2 + 0.02, -w / 2 + 0.014, 2.01, -d / 2 + 0.034);
+        bx(g, ch, w / 2 - 0.03, 0.05, d / 2 - 0.014, w / 2 - 0.016, 2.01, d / 2 + 0.002);
+        cy(g, ch, w * 0.12, 0.9, d / 2 + 0.03, 0.01, 0.3);
+      } else {
+        fr(-w / 2, -w / 2 + w * 0.68, d / 2 - t, d / 2);
+        bx(g, ch, -w / 2, 1.99, d / 2 - 0.014, -w / 2 + w * 0.68, 2.01, d / 2 + 0.002);
+        bx(g, ch, -w / 2 + w * 0.68 - 0.016, 0.05, d / 2 - 0.014, -w / 2 + w * 0.68, 2.01, d / 2 + 0.002);
+        { const st = new T.Mesh(cylGeo(0.008, 0.008, d * 0.55, 8), ch); st.rotation.x = Math.PI / 2; st.position.set(-w / 2 + w * 0.34, 1.9, d / 2 - d * 0.275); g.add(st); }
+      }
+      // dušo kolonėlė: termostatas, lietaus galva, rankinis dušas ant bėgelio
+      const zc = -d / 2 + 0.03, xc = w * 0.5 - (cabin ? 0.18 : 0.3);
+      bx(g, ch, xc - 0.005, 0.2, zc - 0.01, xc + 0.005, 2.1, zc + 0.002);
+      bx(g, plain('#e9e9e7', { roughness: 0.15, metalness: 0.7 }), xc - 0.1, 1.0, zc, xc + 0.1, 1.14, zc + 0.045);
+      cy(g, ch, xc - 0.055, 1.14, zc + 0.045, 0.02, 0.03); cy(g, ch, xc + 0.055, 1.14, zc + 0.045, 0.02, 0.03);
+      bx(g, ch, xc - 0.008, 2.08, zc, xc + 0.008, 2.1, zc + 0.26);
+      cy(g, ch, xc, 2.065, zc + 0.26, 0.13, 0.025, 0.13, 28);
+      cy(g, plain('#cfd2d4', { roughness: 0.25, metalness: 0.6 }), xc, 2.062, zc + 0.26, 0.12, 0.004, 0.12, 28);
+      bx(g, ch, xc - 0.075, 1.45, zc + 0.002, xc - 0.07, 1.8, zc + 0.03);
+      cy(g, plain('#d8dadb', { roughness: 0.2, metalness: 0.7 }), xc - 0.0725, 1.55, zc + 0.045, 0.014, 0.17);
     },
     bathtub: (g, w, d, h, c) => {
-      const cer = MATS.ceramic();
-      bx(g, cer, -w / 2, 0, -d / 2, w / 2, 0.08, d / 2);
-      bx(g, cer, -w / 2, 0, -d / 2, w / 2, h, -d / 2 + 0.07);
-      bx(g, cer, -w / 2, 0, d / 2 - 0.07, w / 2, h, d / 2);
-      bx(g, cer, -w / 2, 0, -d / 2, -w / 2 + 0.07, h, d / 2);
-      bx(g, cer, w / 2 - 0.07, 0, -d / 2, w / 2, h, d / 2);
-      bx(g, plain('#e9eef0', { roughness: 0.1 }), -w / 2 + 0.07, 0.08, -d / 2 + 0.07, w / 2 - 0.07, 0.081, d / 2 - 0.07);
-      cy(g, MATS.chrome(), w / 2 - 0.03, h, 0, 0.015, 0.2);
-      bx(g, MATS.chrome(), w / 2 - 0.2, h + 0.18, -0.012, w / 2 - 0.03, h + 0.2, 0.012);
+      const cer = MATS.ceramic(), ch = MATS.chrome(), wall = 0.055, r = Math.min(0.12, d / 3.5);
+      const k = 'tub|' + w.toFixed(2) + '|' + d.toFixed(2) + '|' + h.toFixed(2);
+      if (!GEO.has(k)) {
+        const rr = (sh, x0, z0, x1, z1, rad) => { sh.moveTo(x0 + rad, z0); sh.lineTo(x1 - rad, z0); sh.absarc(x1 - rad, z0 + rad, rad, -Math.PI / 2, 0, false); sh.lineTo(x1, z1 - rad); sh.absarc(x1 - rad, z1 - rad, rad, 0, Math.PI / 2, false); sh.lineTo(x0 + rad, z1); sh.absarc(x0 + rad, z1 - rad, rad, Math.PI / 2, Math.PI, false); sh.lineTo(x0, z0 + rad); sh.absarc(x0 + rad, z0 + rad, rad, Math.PI, Math.PI * 1.5, false); return sh; };
+        const sh = rr(new T.Shape(), -w / 2, -d / 2, w / 2, d / 2, r), hole = rr(new T.Path(), -w / 2 + wall, -d / 2 + wall, w / 2 - wall, d / 2 - wall, Math.max(0.04, r - wall * 0.5));
+        sh.holes.push(hole);
+        const geo = new T.ExtrudeGeometry(sh, { depth: h - 0.1, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 10 });
+        geo.rotateX(-Math.PI / 2); geo.translate(0, 0.1, 0); GEO.set(k, geo);
+      }
+      const shell = new T.Mesh(GEO.get(k), cer); g.add(shell);
+      rb(g, cer, -w / 2 + 0.01, 0, -d / 2 + 0.01, w / 2 - 0.01, 0.11, d / 2 - 0.01, 0.04);
+      bx(g, plain('#e4eaec', { roughness: 0.08 }), -w / 2 + wall, 0.108, -d / 2 + wall, w / 2 - wall, 0.112, d / 2 - wall);
+      cy(g, ch, -w / 2 + 0.14, 0.111, 0, 0.022, 0.004);
+      cy(g, ch, 0, h - 0.04, -d / 2 + 0.03, 0.012, 0.004);
+      // bortinis maišytuvas (pastatomas ant krašto) ir snapelis
+      cy(g, ch, w / 2 - 0.09, h, -d / 2 + wall / 2, 0.014, 0.16);
+      bx(g, ch, w / 2 - 0.098, h + 0.15, -d / 2 + wall / 2, w / 2 - 0.082, h + 0.17, -d / 2 + wall / 2 + 0.12);
+      bx(g, ch, w / 2 - 0.15, h + 0.04, -d / 2 + wall / 2 - 0.012, w / 2 - 0.03, h + 0.06, -d / 2 + wall / 2 + 0.012);
     },
     bathFree: (g, w, d, h, c) => {
       const pts = [new T.Vector2(0, 0.0), new T.Vector2(0.3, 0.0), new T.Vector2(0.38, 0.15), new T.Vector2(0.4, h), new T.Vector2(0.36, h), new T.Vector2(0.34, 0.15), new T.Vector2(0.28, 0.07), new T.Vector2(0, 0.07)];
@@ -5149,13 +5183,20 @@ vec3 NamasAgX( vec3 color ) {
       cy(g, MATS.fabric('#e9e6df'), 0, 0, 0, w * 0.4, 0.04, null, 24);
     },
     bathCorner: (g, w, d, h, c) => {
-      const s = new T.Shape();
+      const s = new T.Shape(), q = 0.06;
       s.moveTo(-w / 2, -d / 2); s.lineTo(w / 2, -d / 2); s.lineTo(w / 2, -d / 2 + 0.5); s.quadraticCurveTo(w / 2 - 0.1, d / 2 - 0.1, -w / 2 + 0.5, d / 2); s.lineTo(-w / 2, d / 2); s.lineTo(-w / 2, -d / 2);
-      const k = 'bc|' + w.toFixed(2) + '|' + d.toFixed(2) + '|' + h.toFixed(2);
-      if (!GEO.has(k)) { const eg = new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 16 }); eg.rotateX(-Math.PI / 2); eg.computeVertexNormals(); GEO.set(k, eg); }
+      const hole = new T.Path();
+      hole.moveTo(-w / 2 + q, -d / 2 + q); hole.lineTo(w / 2 - q, -d / 2 + q); hole.lineTo(w / 2 - q, -d / 2 + 0.5); hole.quadraticCurveTo(w / 2 - 0.14, d / 2 - 0.14, -w / 2 + 0.5, d / 2 - q); hole.lineTo(-w / 2 + q, d / 2 - q); hole.lineTo(-w / 2 + q, -d / 2 + q);
+      s.holes.push(hole);
+      const k = 'bc2|' + w.toFixed(2) + '|' + d.toFixed(2) + '|' + h.toFixed(2);
+      if (!GEO.has(k)) { const eg = new T.ExtrudeGeometry(s, { depth: h - 0.1, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 20 }); eg.rotateX(-Math.PI / 2); eg.translate(0, 0.1, 0); GEO.set(k, eg); }
       const o = new T.Mesh(GEO.get(k), MATS.ceramic()); o.scale.z = -1; g.add(o);
-      bx(g, plain('#bfe0ee', { roughness: 0.1, transparent: true, opacity: 0.6 }), -w / 2 + 0.12, h - 0.12, -d / 2 + 0.12, w / 2 - 0.35, h - 0.11, d / 2 - 0.35);
-      cy(g, MATS.chrome(), -w / 2 + 0.25, h, -d / 2 + 0.08, 0.015, 0.2);
+      const fl = new T.Shape(); fl.moveTo(-w / 2 + 0.01, -d / 2 + 0.01); fl.lineTo(w / 2 - 0.01, -d / 2 + 0.01); fl.lineTo(w / 2 - 0.01, -d / 2 + 0.5); fl.quadraticCurveTo(w / 2 - 0.1, d / 2 - 0.1, -w / 2 + 0.5, d / 2 - 0.01); fl.lineTo(-w / 2 + 0.01, d / 2 - 0.01); fl.lineTo(-w / 2 + 0.01, -d / 2 + 0.01);
+      const k2 = 'bc2f|' + w.toFixed(2) + '|' + d.toFixed(2);
+      if (!GEO.has(k2)) { const eg = new T.ExtrudeGeometry(fl, { depth: 0.1, bevelEnabled: false, curveSegments: 20 }); eg.rotateX(-Math.PI / 2); GEO.set(k2, eg); }
+      const f = new T.Mesh(GEO.get(k2), MATS.ceramic()); f.scale.z = -1; g.add(f);
+      cy(g, MATS.chrome(), -w / 2 + 0.25, h, -d / 2 + 0.03, 0.014, 0.16);
+      bx(g, MATS.chrome(), -w / 2 + 0.2, h + 0.15, -d / 2 + 0.02, -w / 2 + 0.34, h + 0.17, -d / 2 + 0.05);
     },
     washerColumn: (g, w, d, h, c) => {
       const a = new T.Group(); FURN.washer(a, w - 0.04, d - 0.04, 0.85, c); a.position.y = 0.05; g.add(a);

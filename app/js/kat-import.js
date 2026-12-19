@@ -326,6 +326,7 @@
     cardTitle(def) {
       if (!def || !def.kat) return '';
       const inf = info(def.id);
+      if (!(document.body && document.body.classList.contains('v-builder'))) return inf.src ? ` · ${srcLine(inf)}` : ''; // paprastoje versijoje – be kodų ir būsenų
       return ` · ${def.id} · ${stTxt(inf.status)} · ${srcLine(inf)}${inf.range ? ' · intervalas ' + inf.range + ' €' : ''}`;
     },
     /** Daikto skydelio blokas (paprastam vartotojui): kaina ir, jei yra, parduotuvė su data ir nuoroda. Jokių vidinių kodų. */
