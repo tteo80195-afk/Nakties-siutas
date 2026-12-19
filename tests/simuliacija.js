@@ -71,7 +71,7 @@ function dataChecks() {
   pg.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) errs.push(m.text()); });
   await pg.goto(`http://localhost:${PORT}/`);
   await pg.waitForTimeout(1500);
-  await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
+  await pg.evaluate(() => { try { localStorage.clear(); if (window.N && N.LS) N.LS.set('nk-ui-version', 'builder'); } catch (e) {} });
   await pg.click('#start [data-act="templates"]'); await pg.waitForTimeout(800); // E1.3: šablonų sąrašas – per „Pradėti nuo šablono“
   await (await pg.$('[data-tpl="seimos-100"]')).click();
   await pg.waitForTimeout(1500);

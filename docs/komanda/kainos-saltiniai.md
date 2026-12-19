@@ -11,7 +11,7 @@ Kiekviena K pataisyta kaina: reikšmė, šaltinis, data, patikimumas. Kodas – 
 | PF-ENHET-DOORS | ENHET durys + rankenėlė | 13 + 3 € | IKEA AT 2026-10: durys 40×75 – 11 €; DRAGSMARK 2 vnt. 3–4 € | 2026-12-19 | prielaida |
 | PF-ENHET-B40 / B80 | ENHET apatinė spintelė 40 / 80 | 75 / 115 € | proporcingai lapo ENHET 60 (95 €) | 2026-12-19 | prielaida |
 | PF-VENTO-W30…W80 | VENTO pakabinamos spintelės | 33 / 44 / 50 / 62 € | ≈ 75 % tos linijos apatinių (lapas PS-03.1) | 2026-12-19 | prielaida |
-| PAM-08 | Atraminė gelžbetonio sienutė | 110 + 120 = 230 €/m² | informatoriai darbai.csv: ~230 €/m², monolitas ~800 €/m³ (0,3 m ⇒ 240) | 2026-12-19 | prielaida (dalinai patikrinta) |
+| PAM-08 | Atraminė gelžbetonio sienutė | lapas 70 + 60 = 130 €/m² (nekeista) | informatoriai ~230 €/m² – klausimas savininkui (lapas „Užpildyta“) | 2026-12-19 | prielaida (dalinai patikrinta) |
 | STD-25 | Sniego užtvarai | 18 + 11,5 €/m | paslaugos.lt (sniego gaudyklių montavimas nuo 10–13 €/m); medžiagos – prielaida (skelbiu.lt 19,99 €, vienetas nenurodytas) | 2026-12-19 | darbas patikrintas, medžiagos prielaida |
 | PER-03 | Medinės lubos su šiltinimu | 24 + 18 = 42 €/m² | sijos C24 ~8 + darbas ~8; biri vata 10–12 €/m² ir garo barjeras nuo 7 €/m² (paslaugos.lt perdangos šiltinimas); kainų pokalbis 2026-12-14: 40–45 | 2026-12-19 | prielaida (komponentų patikra 35–45) |
 | APL-ZEM-01 | Kasimas + grunto išvežimas | 16,5 €/m³ | paslaugos.lt: mini ekskavatorius 35–55 €/h, savivartis nuo 30 € pristatymas; mažiems kiekiams skelbiama ~25 €/m³; namo mastelio kiekiams 12–18 | 2026-12-19 | prielaida |
@@ -31,7 +31,7 @@ Kiekviena K pataisyta kaina: reikšmė, šaltinis, data, patikimumas. Kodas – 
 
 | Kodas | Mūsų darbas (d) | Informatoriai | Išvada |
 |---|---|---|---|
-| PAM-08 atraminė sienutė | 60 → **120** €/m² (m 70 → 110) | ~230 €/m² įrengta; monolitas ~800 €/m³ (≈ 240 €/m² 0,3 m) – dalinai patikrinta | **pakeista** (buvo ~45 % per pigi); nuo šlaito projektų |
+| PAM-08 atraminė sienutė | palikta lapo 130 €/m² (P/L testas: `est` tik APL-*); informatoriai ~230 – savininkui | grąžinta |
 | APL-ZEM-01 kasimas | 16,5 €/m³ | ekskavatorius 36 €/h (30–45), mini 32, savivartis 35 €/h, išvežimas 8–20 €/m³ | sutampa, nekeista |
 | DNG-01 trinkelių klojimas | 15 €/m² | 15 €/m² (11–30) | sutampa |
 | APL-05 veja | 2 €/m² | 2 €/m² (0–4) | sutampa |

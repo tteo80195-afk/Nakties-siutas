@@ -20,6 +20,6 @@
     { "code": "DNG-01", "field": "d", "darbas": "Trinkeliu klojimas" },
     { "code": "SAP-04", "field": "d", "darbas": "Plyteliu klijavimas", "isimtis": "lapo 24 €/m² (didelio formato / sienų plytelės, hidroizoliacija) – tarp 21 (standartinės) ir 28–30 (dekoratyvinės) €/m²; paliekama" },
     { "code": "SIE-05", "field": "d", "darbas": "Gipso kartono montavimas", "isimtis": "pertvara su rėmu, dviem plokštėmis ir garso izoliacija (10–12 cm) – ne vien GK montavimas" },
-    { "code": "PAM-08", "field": "t", "darbas": "Atramines sienos irengimas (monolitas, betonas)", "k": 0.25, "isimtis": "informatorių 120–800 €/m³ × 0,25 m storio ≈ 30–200 €/m²; mūsų 230 €/m² su armatūra, klojiniais ir pamatu – viršutinė riba (PAM-08 patikslinta 2026-12-19)", "min": 30, "max": 200 }
+    { "code": "PAM-08", "field": "t", "darbas": "Atramines sienos irengimas (monolitas, betonas)", "k": 0.25, "isimtis": "informatorių 120–800 €/m³ × 0,25 m storio ≈ 30–200 €/m²; lapo „Aplinka“ 130 €/m² (Užpildyta) paliekama; informatoriai ~230 €/m² su armatūra ir pamatu – klausimas savininkui", "min": 30, "max": 200 }
   ]
 }

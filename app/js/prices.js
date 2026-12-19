@@ -359,7 +359,6 @@
     { id: 'PER-03', m: 24, d: 18, h: 0.6, source: 'sijos C24 ~8 €/m² medžiagų + ~8 € darbo; šiltinimas bire vata 10–12 €/m² (paslaugos.lt perdangos šiltinimas, 2026-12-19); garo plėvelė nuo 7 €/m²; kainų pokalbis 2026-12-14: 40–45 €/m² → 42', est: true },
     { id: 'APL-ZEM-01', m: 0, d: 16.5, h: 0.1, source: 'paslaugos.lt (2026-12-19): mini ekskavatorius su operatoriumi nuo 35–55 €/h, savivartis nuo 30 € pristatymas; mažiems kiekiams (< 30 m³) skelbiama ~25 €/m³; namo mastelio kiekiams ~12–18 €/m³ → 16,5', est: true },
     // --- 3) informatorių duomenys (data/informatoriai/darbai.csv, šaka duomenys/informatoriai): atraminė sienutė buvo per pigi ---
-    { id: 'PAM-08', m: 110, d: 120, h: 4, source: 'informatoriai darbai.csv (paslaugos.lt / forumai, 2026): atraminės sienutės įrengimas ~230 €/m² (dalinai patikrinta); monolitinė siena su medžiagomis ~800 €/m³ ⇒ ~240 €/m² (0,3 m storio). Lentelėje buvo 130 €/m² (70 + 60); 230 = medžiagos 110 + darbas 120', est: true },
     // --- 2) lauko dangos: įrengta danga = pagrindas + danga (lapo „Aplinka“ DNG / TER; APL-* – senas lapas „Katalogas“) ---
     // trinkelės: DNG-01 27 + DNG-02 25 = 52 €/m² (rinka su medžiagomis 23–50, „sumuštinis“ nuo 42–48; granitas / klinkeris nuo 50); APL-03 buvo 65 (be pagrindo ir tos pačios kokybės)
     // terasa: pušis TER-01 67 + poliai ~4,4 = ~71; maumedis / WPC TER-02/03 85 + 4,4 = ~89; APL-06 „Terasa prie namo“ = maumedis / WPC klasė (89), buvo 95

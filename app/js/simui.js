@@ -16,7 +16,7 @@
   /* ---------- Versija: paprasta / statybininkams (K → P, žr. docs/komanda/kainos.md) ----------
      Paprasta versija rodo vieną kainą ir vieną terminą (P50); rizikos, P90, intervalai ir priemonių sąrašas – tik statybininkui.
      Versijos laukas (P, E1.3): p.ui.version = 'simple' | 'builder'. Kol jo nėra – kaip iki šiol (statybininko vaizdas). */
-  const isBuilder = (p) => { const v = p && p.ui && p.ui.version; return v !== 'simple'; };
+  const isBuilder = (p) => { if (N.UIStart && N.UIStart.version) return N.UIStart.version(p) === 'builder'; const v = p && p.ui && p.ui.version; return v !== 'simple'; };
   N.Sim = N.Sim || {};
   N.Sim.isBuilder = isBuilder;
   const orig = {};
