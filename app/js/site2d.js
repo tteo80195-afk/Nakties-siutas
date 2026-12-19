@@ -6,7 +6,7 @@
   const N = window.N, P2 = N.Plan2D && N.Plan2D.prototype;
   if (!N.Core || !N.Core.site) return;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const FILL = { lawn: '#cfe8bf', bed: '#e7d3b5', paving: '#dcd7cd', deck: '#e9d4b2', pool: '#bfe3f5' };
+  const FILL = { lawn: '#cfe8bf', bed: '#e7d3b5', paving: '#dcd7cd', deck: '#e9d4b2', pool: '#bfe3f5', pond: '#7fc4e8' };
   const pts = (a) => a.map((v) => v[0] + ',' + v[1]).join(' ');
   /** Aplinkos kiekiai – iš bendro D (core/derive.js D.site), jei jis yra; kitaip tiesiai iš core/site.js. */
   const siteD = (p) => { try { const D = N.Core.derive ? N.Core.derive(p) : null; if (D && D.site) return D.site; } catch (e) { /* be derive */ } return N.Core.site.derive(p); };
@@ -17,6 +17,11 @@
       const P = o.geom.pts, q = o.q || {}, t = esc((N.Core.site.KINDS[o.kind] || {}).name || o.kind);
       if (o.geom.t === 'polygon') h += `<polygon data-site="${esc(o.id)}" points="${pts(P)}" fill="${FILL[o.kind] || '#eee'}" fill-opacity=".75" stroke="#6b7280" stroke-width="${w}"><title>${t} ${N.fmtN ? N.fmtN(q.area || 0, 1) : q.area} m²</title></polygon>`;
       else if (o.geom.t === 'line') {
+        if (o.kind === 'path') { // L (sodas): takas – juosta, kurios plotis = cfg.w, spalva – dangos
+          const pc = ((N.MAT || {})[o.cfg.mat] || {}).color || '#cfc9bd';
+          h += `<polyline data-site="${esc(o.id)}" points="${pts(P)}" fill="none" stroke="#8d877b" stroke-opacity=".55" stroke-width="${(o.cfg.w || 100) + 8}" stroke-linecap="round" stroke-linejoin="round"/><polyline data-site="${esc(o.id)}" points="${pts(P)}" fill="none" stroke="${pc}" stroke-width="${o.cfg.w || 100}" stroke-linecap="round" stroke-linejoin="round"><title>${t} ${N.fmtN ? N.fmtN(q.len || 0, 1) : q.len} m × ${N.fmtN ? N.fmtN(q.width || 0, 1) : q.width} m</title></polyline>`;
+          return;
+        }
         const col = o.kind === 'hedge' ? '#4f7a3a' : o.kind === 'wall' ? '#5d4037' : '#37474f', sw = o.kind === 'hedge' ? 50 : o.kind === 'wall' ? 20 : 4;
         h += `<polyline data-site="${esc(o.id)}" points="${pts(o.geom.closed ? P.concat([P[0]]) : P)}" fill="none" stroke="${col}" stroke-opacity="${o.kind === 'hedge' ? 0.6 : 1}" stroke-width="${sw}"${o.kind === 'fence' ? ` stroke-dasharray="${30} ${12}"` : ''}><title>${t}</title></polyline>`;
         if (o.kind === 'fence') (q.postsAt || []).forEach((v) => (h += `<circle cx="${v[0]}" cy="${v[1]}" r="${Math.max(6, 3 / (s || 1))}" fill="#37474f"/>`));
@@ -151,7 +156,7 @@
   }
 
   /* ---------- Laisvų aplinkos objektų redagavimas: pažymėti, tempti viršūnes / visą objektą, trinti, keisti rūšį / dangą / augalą ---------- */
-  const TYPES = { polygon: ['paving', 'deck', 'bed', 'lawn', 'pool'], line: ['hedge', 'fence', 'wall'], point: ['plant', 'light', 'furniture'] };
+  const TYPES = { polygon: ['paving', 'deck', 'bed', 'lawn', 'pool', 'pond'], line: ['hedge', 'fence', 'wall', 'path'], point: ['plant', 'light', 'furniture'] };
   const recOf = (p, id) => ((p.site && p.site.objects) || []).find((o) => o.id === id && !o.ref);
   function editPanel(app) {
     const p = app.p, rec = recOf(p, app.sel.id);
@@ -164,11 +169,17 @@
     h += `<p class="mu">${esc(qs || '1 vnt.')} · sąmatoje ${money(cost)}. Tempkite viršūnes arba visą objektą plane; Delete – ištrinti; atšaukti – Ctrl+Z.</p>`;
     const types = TYPES[rec.geom.t] || [];
     if (types.length > 1) h += `<div class="chips">${types.map((k) => `<button class="chip${rec.kind === k ? ' on' : ''}" data-sitekind="${k}">${esc(S.KINDS[k].name)}</button>`).join('')}</div>`;
-    if (rec.kind === 'paving' || rec.kind === 'deck') {
+    if (rec.kind === 'paving' || rec.kind === 'deck' || rec.kind === 'path') {
       const mats = (N.matsOf ? N.matsOf('out') : []).filter((m) => m.price && (rec.kind === 'deck' ? /deck|TER-/.test(m.id + m.price) : !/water|grass|deck/.test(m.id) && !/^TER-/.test(m.price)));
       const cur = (rec.cfg && rec.cfg.mat) || S.DEF[rec.kind].mat;
       h += `<label class="f">Danga<select id="f-siteemat">${mats.map((m) => `<option value="${esc(m.id)}" ${cur === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`;
     }
+    if (rec.kind === 'path') {
+      const lamps = pathLamps(p, rec.id).length;
+      h += `<label class="f">Tako plotis, cm<input type="number" id="f-sitepw" min="40" max="400" step="10" value="${(rec.cfg && rec.cfg.w) || 100}"></label>`;
+      h += `<div class="row"><button class="btn" data-sitelamp="${lamps ? 'off' : 'on'}">${lamps ? `Pašalinti apšvietimą (${lamps} šviestuvai)` : 'Apšviesti taką (šviestuvas kas 4 m)'}</button></div>`;
+    }
+    if (rec.kind === 'pond') h += `<label class="f">Gylis, cm<input type="number" id="f-sitepd" min="30" max="200" step="10" value="${(rec.cfg && rec.cfg.depth) || 80}"></label>`;
     if (rec.kind === 'plant' || rec.kind === 'hedge') {
       const cur = (rec.cfg && rec.cfg.species) || '';
       const list = sheetPlants().filter((r) => rec.kind === 'plant' || /gyvatvor|bordiūr/i.test((r.group || '') + ' ' + (r.spacing || '')));
@@ -176,6 +187,28 @@
     }
     h += `<div class="row"><button class="btn danger" data-sitedel="1">Ištrinti</button></div></div>`;
     return h;
+  }
+  /** Tako šviestuvai: light objektai su cfg.pathId = tako id. */
+  const pathLamps = (p, id) => (p.site && Array.isArray(p.site.objects) ? p.site.objects : []).filter((o) => o.kind === 'light' && o.cfg && o.cfg.pathId === id);
+  /** Šviestuvai kas `step` cm tako dešiniajame krašte (pirmas – po 1,5 m), 1 atšaukimas. on=false – pašalina. */
+  function placeLights(p, rec, on, step) {
+    const S = N.Core.site;
+    p.site.objects = p.site.objects.filter((o) => !(o.kind === 'light' && o.cfg && o.cfg.pathId === rec.id));
+    if (!on) return;
+    const pts = rec.geom.pts, L = S.lineLen(pts, false), off = ((rec.cfg && rec.cfg.w) || 100) / 2 + 30, st = step || 400;
+    for (let s0 = Math.min(150, L / 2); s0 <= L + 0.1; s0 += st) {
+      const a = S.pointAt(pts, false, Math.max(0, s0 - 5)), b = S.pointAt(pts, false, Math.min(L, s0 + 5)), c = S.pointAt(pts, false, s0);
+      const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
+      S.add(p, { kind: 'light', geom: { t: 'point', pts: [[Math.round(c[0] - (dy / d) * off), Math.round(c[1] + (dx / d) * off)]] }, cfg: { cat: 'lamp-out', pathId: rec.id } });
+    }
+  }
+  function pathLights(app, id, on, step) {
+    const p = app.p, rec = recOf(p, id);
+    if (!rec || rec.kind !== 'path' || app.locked) return false;
+    placeLights(p, rec, on, step);
+    p._rev = (p._rev || 0) + 1;
+    app.commit();
+    return true;
   }
   const editCommit = (app, fn) => {
     if (app.locked) { app.lockedToast && app.lockedToast(); return; }
@@ -204,7 +237,7 @@
       const P = o.geom.pts;
       let d = Infinity;
       if (o.geom.t === 'point') { const r = o.kind === 'plant' ? Math.max(30, N.Core.site.plantDims(p, o).w / 2) : 25; d = N.G.dist(P[0], w) <= r ? 0 : Infinity; }
-      else if (o.geom.t === 'line') { for (let i = 0; i < P.length - (o.geom.closed ? 0 : 1); i++) d = Math.min(d, N.G.proj(P[i], P[(i + 1) % P.length], w).d); d = d <= tol + (o.kind === 'hedge' ? 35 : 10) ? d : Infinity; }
+      else if (o.geom.t === 'line') { for (let i = 0; i < P.length - (o.geom.closed ? 0 : 1); i++) d = Math.min(d, N.G.proj(P[i], P[(i + 1) % P.length], w).d); d = d <= tol + (o.kind === 'hedge' ? 35 : o.kind === 'path' ? ((o.cfg && o.cfg.w) || 100) / 2 : 10) ? d : Infinity; }
       else d = N.G.inPoly(w, P) ? 1 + N.G.absArea(P) / 1e8 : Infinity;
       const rank = o.geom.t === 'point' ? 0 : o.geom.t === 'line' ? 1 : 2;
       if (isFinite(d) && (!best || rank < best.rank || (rank === best.rank && d < best.d))) best = { o, d, rank };
@@ -220,8 +253,10 @@
     hedge: { name: 'Gyvatvorė', geom: 'line', cfg: (d) => (d.species ? { species: d.species } : {}) },
     bed: { name: 'Gėlynas', geom: 'polygon', cfg: () => ({ mulch: true }) },
     plants: { name: 'Augalų grupė', geom: 'polygon', cfg: () => ({}) },
+    path: { name: 'Takas (linija + plotis)', geom: 'line', cfg: (d) => ({ mat: d.mat || 'out-paving', w: d.pathW || 100, base: 'foot' }) },
+    pond: { name: 'Tvenkinys', geom: 'polygon', cfg: () => ({ depth: 80 }) },
   };
-  const DRAW_DEF = { kind: 'paving', species: 'AUG-K01', hedgeSpecies: 'AUG-S07', mat: 'out-paving' };
+  const DRAW_DEF = { kind: 'paving', species: 'AUG-K01', hedgeSpecies: 'AUG-S07', mat: 'out-paving', pathW: 100 };
   const sheetPlants = () => (Array.isArray(window.SHEET_PLANTS) ? window.SHEET_PLANTS : []);
   /** Sodinimo žingsnis (cm) iš lapo „Sodinimo atstumas“: „1,5 m“, „2–3 m“, „≥ 8 m“, „gyvatvorei 50–70 cm“; nėra – 150 cm. */
   const spacingOf = (id) => {
@@ -244,7 +279,8 @@
     const d = (app.siteDraw = Object.assign({}, DRAW_DEF, app.siteDraw || {}));
     let h = `<div class="site-draw"><h2>Sklypo sodo objektai</h2><p class="mu">Spustelėkite taškus plane. Enter, dvigubas spustelėjimas arba pirmasis taškas – baigti; Backspace – atšaukti tašką, Esc – nutraukti. Kiekis ir kaina sąmatoje atsinaujina iškart, atšaukti – Ctrl+Z.</p>`;
     h += `<div class="chips">${Object.entries(DRAW).map(([k, v]) => `<button class="chip${d.kind === k ? ' on' : ''}" data-sitedraw="${k}">${esc(v.name)}</button>`).join('')}</div>`;
-    if (d.kind === 'paving') h += `<label class="f">Danga<select id="f-sitemat">${(N.matsOf ? N.matsOf('out') : []).filter((m) => m.price && !/water|grass/.test(m.id)).map((m) => `<option value="${esc(m.id)}" ${d.mat === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`;
+    if (d.kind === 'path') h += `<label class="f">Tako plotis, cm<input type="number" id="f-sitepw0" min="40" max="400" step="10" value="${d.pathW || 100}"></label>`;
+    if (d.kind === 'paving' || d.kind === 'path') h += `<label class="f">Danga<select id="f-sitemat">${(N.matsOf ? N.matsOf('out') : []).filter((m) => m.price && !/water|grass/.test(m.id)).map((m) => `<option value="${esc(m.id)}" ${d.mat === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`;
     if (d.kind === 'plants' || d.kind === 'hedge') {
       // GRK-26: filtrai pagal lapo „Augalų augimas“ duomenis
       const PF = (app.plantF = app.plantF || {});
@@ -310,7 +346,15 @@
         const v = e.target.value, isMat = e.target.id === 'f-siteemat';
         return editCommit(this, (rec) => { rec.cfg = Object.assign({}, rec.cfg || {}); if (isMat) rec.cfg.mat = v; else if (v) { rec.cfg.species = v; if (rec.kind === 'plant') rec.cfg.cat = v; } else { delete rec.cfg.species; } });
       }
-      if (e.target.id === 'f-siteemat' || e.target.id === 'f-siteesp') return;
+      if ((e.target.id === 'f-sitepw' || e.target.id === 'f-sitepd') && !live) {
+        const v = Math.max(e.target.id === 'f-sitepw' ? 40 : 30, Math.min(e.target.id === 'f-sitepw' ? 400 : 200, Math.round(+e.target.value) || 0)), isW = e.target.id === 'f-sitepw', id0 = this.sel && this.sel.id;
+        return editCommit(this, (rec) => {
+          rec.cfg = Object.assign({}, rec.cfg || {}); rec.cfg[isW ? 'w' : 'depth'] = v;
+          if (isW && pathLamps(this.p, id0).length) placeLights(this.p, rec, true); // šviestuvai laikosi nuo tako krašto
+        });
+      }
+      if (e.target.id === 'f-sitepw0') { this.siteDraw = Object.assign({}, DRAW_DEF, this.siteDraw || {}, { pathW: Math.max(40, Math.min(400, Math.round(+e.target.value) || 100)) }); return; }
+      if (e.target.id === 'f-sitepw' || e.target.id === 'f-sitepd' || e.target.id === 'f-siteemat' || e.target.id === 'f-siteesp') return;
       if (/^f-pf-/.test(e.target.id || '')) { const k = e.target.id.slice(5); this.plantF = Object.assign({}, this.plantF || {}, { [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); if (!live || e.target.type === 'checkbox') this.renderPanel(); return; }
       if (e.target.id === 'f-sitesp' || e.target.id === 'f-sitemat') { const cur = Object.assign({}, DRAW_DEF, this.siteDraw || {}); this.siteDraw = Object.assign(cur, e.target.id === 'f-sitemat' ? { mat: e.target.value } : cur.kind === 'hedge' ? { hedgeSpecies: e.target.value } : { species: e.target.value }); this.renderPanel(); return; }
       if (e.target.id !== 'f-sitewater') return orig.call(this, e, live);
@@ -320,6 +364,7 @@
       const b = e.target.closest && e.target.closest('button');
       const d = b ? b.dataset : {};
       if (b && d.sitedel) { deleteSel(this); return; }
+      if (b && d.sitelamp) { pathLights(this, this.sel && this.sel.id, d.sitelamp === 'on'); return; }
       if (b && d.sitekind) {
         const k = d.sitekind;
         return editCommit(this, (rec) => {
@@ -417,6 +462,7 @@
     }
     return orig.call(this, e);
   });
+  N.Site2D.pathLights = pathLights; N.Site2D.pathLamps = pathLamps;
   N.Site2D.draw = { DRAW, finish: finishDraw, spacingOf, plantGrid };
   // pasirinkimas ir tempimas (įrankis „Žymėti“, aplinkos žingsnis): viena operacija = vienas commit (vienas atšaukimas)
   wrapP('down', function (orig, e) {

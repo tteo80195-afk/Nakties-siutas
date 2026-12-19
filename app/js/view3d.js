@@ -9801,6 +9801,41 @@ vec3 NamasAgX( vec3 color ) {
       segs(o.geom.pts, true).forEach(([a, b]) => g.add(bar(a, b, 30, y - 0.02, y + 0.04, mat('#d9d6cf'))));
       return g;
     },
+    /** Takas: juosta virš reljefo (sekama žemė kas ≤ 60 cm), po ja – tamsesnis kraštelis; spalva – dangos (N.MAT). */
+    path: (p, o) => {
+      const g = new T.Group(), P = o.geom.pts, w = o.cfg.w || 100, col = matCol(o.cfg.mat, '#cfc9bd');
+      const S = []; // atrama: taškai kas ≤ 60 cm
+      for (let i = 0; i < P.length - 1; i++) { const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]), n = Math.max(1, Math.ceil(L / 60)); for (let k = 0; k < n; k++) S.push([P[i][0] + ((P[i + 1][0] - P[i][0]) * k) / n, P[i][1] + ((P[i + 1][1] - P[i][1]) * k) / n]); }
+      S.push(P[P.length - 1]);
+      const ribbon = (half, y, m) => {
+        const pos = [], idx = [];
+        S.forEach((q, i) => {
+          const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)];
+          let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+          [[q[0] - dy * half, q[1] + dx * half], [q[0] + dy * half, q[1] - dx * half]].forEach((v) => pos.push(M(v[0]), M(ground(p, v[0], v[1])) + y, M(v[1])));
+          if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+        });
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('normal', new T.Float32BufferAttribute(pos.map((v, i) => (i % 3 === 1 ? 1 : 0)), 3));
+        geo.setIndex(idx);
+        const me = new T.Mesh(geo, m); me.receiveShadow = true; me.userData.disposable = true;
+        return me;
+      };
+      const edge = ribbon(w / 2 + 4, 0.012, mat('#7b766b', { side: T.DoubleSide })), top = ribbon(w / 2, 0.026, mat(col, { side: T.DoubleSide }));
+      g.add(edge, top);
+      return g;
+    },
+    /** Tvenkinys: akmeninis kraštas (kraštinėmis juostomis) + permatomas vandens paviršius. */
+    pond: (p, o) => {
+      const g = new T.Group(), P = o.geom.pts, c = centroid(P);
+      let lo = Infinity; P.forEach((q) => { lo = Math.min(lo, ground(p, q[0], q[1])); });
+      const y = M(lo);
+      g.add(slab(P, y + 0.015, 0.02, mat('#2c4a52', { roughness: 0.9 })));
+      g.add(slab(P.map((q) => [c[0] + (q[0] - c[0]) * 0.97, c[1] + (q[1] - c[1]) * 0.97]), y + 0.05, 0.015, mat('#3f8db5', { roughness: 0.05, metalness: 0.15, transparent: true, opacity: 0.88 })));
+      segs(P, true).forEach(([a, b]) => g.add(bar(a, b, 26, y - 0.02, y + 0.11, mat('#9a948a', { roughness: 0.95 }))));
+      return g;
+    },
     wall: (p, o) => {
       const g = new T.Group(), h = M(o.cfg.h || 60);
       segs(o.geom.pts, !!o.geom.closed).forEach(([a, b]) => { const y = M(ground(p, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)); g.add(bar(a, b, 20, y - 0.1, y + h, mat(COL.wall))); });
@@ -10033,7 +10068,7 @@ vec3 NamasAgX( vec3 color ) {
     const polys = [];
     p.levels.forEach((l) => { if (l.idx <= 0) N.levelPolys(p, l.idx).forEach((q) => polys.push({ pts: q, pad: 60 })); });
     p.rooms.forEach((r) => { if (N.isOutdoor && N.isOutdoor(r) && r.type !== 'lawn' && r.pts && r.pts.length >= 3) polys.push({ pts: r.pts, pad: 15 }); });
-    ((D && D.objs) || []).forEach((o) => { if (['paving', 'deck', 'pool', 'bed', 'wall'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3) polys.push({ pts: o.geom.pts, pad: 10 }); });
+    ((D && D.objs) || []).forEach((o) => { if (['paving', 'deck', 'pool', 'pond', 'bed', 'wall'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3) polys.push({ pts: o.geom.pts, pad: 10 }); else if (o.kind === 'path' && o.geom && o.geom.pts && o.geom.pts.length >= 2) polys.push({ pts: N.Core.site.stripPoly(o.geom.pts, ((o.cfg && o.cfg.w) || 100) + 10), pad: 5 }); });
     const boxes = polys.map((q) => ({ b: G.bbox(q.pts), q }));
     return (x, y) => boxes.some(({ b, q }) => x >= b.x0 - q.pad && x <= b.x1 + q.pad && y >= b.y0 - q.pad && y <= b.y1 + q.pad && (G.inPoly([x, y], q.pts) || edgeNear(q.pts, x, y, q.pad)));
   }

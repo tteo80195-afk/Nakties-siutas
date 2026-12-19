@@ -54,6 +54,11 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - X failo reljefo tinklas ir sienutės nekeisti – mano sluoksnis tik papildo. Kai X sutiks, `buildTerrain` galima perkelti čia (→ X: žr. Prašymai).
 - Įėjimo laiptų kiekiai (`T.entranceStairs(p).vol` m³ betono, `steps`) dar neina į sąmatą.
 
+### 8. Sodas – dalis padaryta (takas, tvenkinys, tako apšvietimas)
+- `core/site.js`: nauja rūšis `path` (linija + `cfg.w` plotis; kiekiai kaip dangos: plotas = ilgis × plotis, pagrindas, iškasa, bortai; vejos likutis mažinamas) ir `pond` (laisvos formos poligonas, gylis; BAS-02 × plotas/7 m², min. 0,5 – prielaida; iškasa APL-ZEM-01). `N.Core.site.stripPoly`.
+- `site2d.js`: įrankiai „Takas (linija + plotis)“ ir „Tvenkinys“, plane takas piešiamas tikro pločio juosta, skydelyje plotis / gylis / danga; mygtukas „Apšviesti taką“ (šviestuvas kas 4 m prie krašto, 1 atšaukimas, keičiant plotį perstatomi). 3D (`i-site.js`): takas – juosta virš reljefo, tvenkinys – akmeninis kraštas + vanduo; žolės kuokštų ant tako / tvenkinio nėra. Testas `tests/aplinka-sodas.js`.
+- Liko: (1) tvoros iš `data/isore/tvoros.json` (X šaka `darbas/isore`, mano šakoje dar nėra; API `N.Isore.products` – po P suliejimo prijungsiu tvorų pasirinkimą); (2) augalų katalogo plėtra – `plants-growth.js` generuojamas iš kainų lapo „Augalų augimas“ (K; kainos ir augimas su šaltiniais), be šaltinių duomenų neplečiu → prašymas žemiau; (3) kitas apšvietimas (prožektoriai, girliandos).
+
 ## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
 
 Šaltiniai (skaityta 2026-12-19): [Atviri duomenys](https://www.geoportal.lt/geoportal/atviri-duomenys), [2025 m. Lidar_DR_LT](https://www.geoportal.lt/geoportal/subscribe/-/asset_publisher/I0YH9ZsWns4x/content/2025-m-lidar_dr_lt). Puslapių tekstą skaitė pagalbinis agentas; pati patikrinau, kad ZIP nuoroda atsako 200 ir viduje yra Esri `.gdb`.
@@ -83,4 +88,5 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 - → K: (1) `data/schedule/lt-vienbutis.json` K01 „Paruošiamieji…“ – pervadinti „Sklypo paruošimas“ ir trukmę susieti su žemės darbais: `T.prepOptions(p)` pasirinkto varianto `q.cut + q.fill` (m³) ir `q.walls` (m); (2) kainų lentelei: atskiri kodai cokoliui (m²), aikštelės lyginimui ir pjūvio išvežimui – dabar naudoju PAM-08, APL-ZEM-01, PAR-06.
 - → K: įėjimo laiptai (`N.Terrain.entranceStairs(p)`: `vol` m³ betono, `steps` pakopų, `w` m) – pridėti sąmatos eilutę (betoniniai laiptai, kaina už m³ arba pakopą) ir turėklus (`rise` > 50 cm).
 - → X: kai patogu, perkelti `buildTerrain` / sienučių piešimą iš `parts3d/c-roof.js` į `parts3d/i-site.js` (arba palikti; mano detalės veikia ir taip).
+- → koordinatorius: augalų katalogui plėsti reikia informatoriaus CSV (rūšis, lotyniškas pavadinimas, grupė, aukštis / plotis po 5 / 10 / 20 m, šviesa, dirvožemis, zona, sodinimo atstumas, kaina + nuoroda ir data) – formatas kaip `plants-growth.js`; K sugeneruos lentelę. Be šaltinių skaičių nerašau.
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)

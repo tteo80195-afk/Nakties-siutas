@@ -29,6 +29,7 @@
     bed: { geom: 'polygon', name: 'Gėlynas' }, paving: { geom: 'polygon', name: 'Danga' }, deck: { geom: 'polygon', name: 'Terasa' },
     fence: { geom: 'line', name: 'Tvora' }, wall: { geom: 'line', name: 'Atraminė sienutė' }, pool: { geom: 'polygon', name: 'Baseinas' },
     light: { geom: 'point', name: 'Lauko šviestuvas' }, furniture: { geom: 'point', name: 'Lauko baldas' },
+    path: { geom: 'line', name: 'Takas' }, pond: { geom: 'polygon', name: 'Tvenkinys' }, // L (sodas): takas = linija + plotis; tvenkinys = laisvos formos poligonas
   };
   /** Numatytosios konfigūracijos (prielaidos – tikslinamos). Ilgiai – cm, storiai – cm. */
   const DEF = {
@@ -43,6 +44,8 @@
     pool: { depth: 150, type: 'concrete', heat: false },
     light: { cat: 'lamp-out', watt: 10 },
     furniture: { cat: 'bench' },
+    path: { w: 100, mat: 'out-paving', base: 'foot' },
+    pond: { depth: 80 },
   };
   /** Dangos pagrindas (cm): danga, smėlis, skalda. foot – pėsčiųjų, car – automobilių, gravel – birios dangos. */
   const BASE = { foot: { cover: 6, sand: 5, gravel: 20, name: 'pėsčiųjų' }, car: { cover: 8, sand: 5, gravel: 30, name: 'automobilių' }, gravel: { cover: 5, sand: 0, gravel: 15, name: 'birios dangos' } };
@@ -187,9 +190,20 @@
     return res;
   }
 
+  /** Tako juosta: polilinija, išplėsta į abi puses per w/2 (cm) – poligonas (kairysis kraštas pirmyn, dešinysis atgal). Aštrių posūkių kampai – pagal vidurinę normalę. */
+  function stripPoly(pts, w) {
+    const h = (w || 100) / 2, n = pts.length, L = [], R = [];
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+      L.push([pts[i][0] - dy * h, pts[i][1] + dx * h]); R.push([pts[i][0] + dy * h, pts[i][1] - dx * h]);
+    }
+    return L.concat(R.reverse()).map((v) => [Math.round(v[0]), Math.round(v[1])]);
+  }
   /** Objekto pėdsakas (poligonas cm): poligonai – patys, baldai ir kiti taškiniai – katalogo stačiakampis, linijos – juosta. */
   function footprint(o) {
     if (o.geom.t === 'polygon') return o.geom.pts;
+    if (o.kind === 'path' && o.geom.pts.length >= 2) return stripPoly(o.geom.pts, (o.cfg && o.cfg.w) || DEF.path.w);
     const c = (N.ITEMS || {})[o.item ? o.item.cat : o.cfg.cat] || {};
     if (o.geom.t === 'point') {
       const it = o.item || { x: o.geom.pts[0][0], y: o.geom.pts[0][1], rot: o.cfg.rot || 0 }, dm = o.dm || { w: o.cfg.w || c.w || 50, d: o.cfg.d || c.d || 50 };
@@ -432,7 +446,7 @@
      Kryptis D8: stačiausio nuolydžio kaimynas; lokalūs minimumai, kurių sritis neliečia sklypo krašto, – balos; langelis ≤ 1 m nuo namo,
      kurio srautas artėja prie sienos (arba stovi prie jos), – „srautas į pamatą“. Kiekis – racionalusis metodas Q = C · i · A
      (i – projektinis lietaus intensyvumas, l/(s·ha), numatyta 130 – prielaida; C pagal dangą). Lietvamzdžiai – N.Core.facade.downpipes(p) (Modulis C), jei yra. */
-  const RUNOFF_C = { roof: 0.9, paving: 0.8, gravel: 0.5, deck: 0.7, lawn: 0.15, bed: 0.2, pool: 1.0 };
+  const RUNOFF_C = { roof: 0.9, paving: 0.8, gravel: 0.5, deck: 0.7, lawn: 0.15, bed: 0.2, pool: 1.0, pond: 1.0, path: 0.8 };
   const RAIN_I = 130;
   function water(p, opt) {
     opt = opt || {};
@@ -521,7 +535,7 @@
     if (roofA > 0) catchments.push({ id: 'roof', kind: 'roof', name: 'Stogas', C: RUNOFF_C.roof, A: r2(roofA), Q: Q(RUNOFF_C.roof, roofA) });
     let objs = [];
     try { objs = opt.objs || derive(p).objs; } catch (e) { objs = []; }
-    objs.filter((o) => o.geom.t === 'polygon' && o.q).forEach((o) => {
+    objs.filter((o) => (o.geom.t === 'polygon' || o.kind === 'path') && o.q).forEach((o) => {
       const gravel = o.kind === 'paving' && (o.cfg.base === 'gravel');
       const C = o.cfg.C != null ? o.cfg.C : gravel ? RUNOFF_C.gravel : RUNOFF_C[o.kind] != null ? RUNOFF_C[o.kind] : 0.5;
       const A = o.q.area || 0;
@@ -558,7 +572,8 @@
     const lines = [], q = {};
     const L = (code, qty, unit, name, basis, extra) => { if (qty > 0 && PRICE(code)) lines.push(Object.assign({ code, qty, unit, name, basis, el, level: lv, mult: 1 }, extra || {})); };
     const inc = (code, qty, unit, name, basis, of, extra) => L(code, r2(qty), unit, name + ' (kaina įskaičiuota: ' + String((PRICE(of) || {}).name || of) + ')', basis, Object.assign({ incl: of }, extra || {}));
-    const pts = o.geom.pts, A = o.geom.t === 'polygon' ? area(pts) : 0, per = o.geom.t === 'polygon' ? lineLen(pts, true) / 100 : 0;
+    const pts = o.geom.pts, isPath = o.kind === 'path', pathW = (cfg.w || DEF.path.w) / 100, pathL = isPath ? lineLen(pts, false) / 100 : 0;
+    const A = o.geom.t === 'polygon' ? area(pts) : isPath ? pathL * pathW : 0, per = o.geom.t === 'polygon' ? lineLen(pts, true) / 100 : isPath ? 2 * pathL : 0;
     const zoneName = o.room ? o.room.name || ((N.ROOM_TYPES || {})[o.room.type] || {}).name || o.room.type : KINDS[o.kind].name;
     const itemLines = (it) => (C.itemLines ? C.itemLines(p, it) : []).map((l) => ({ code: l.id, qty: l.qty, unit: l.unit, name: l.name, mult: l.mult, basis: l.b ? l.b.f : '', el: l.b ? l.b.el : el, level: l.level }));
     const inst = () => o.item || { id: o.id, cat: cfg.cat, level: 0, x: pts[0][0], y: pts[0][1], rot: cfg.rot || 0, w: cfg.w, d: cfg.d, h: cfg.h };
@@ -570,7 +585,9 @@
       return m.price;
     };
     switch (o.kind) {
+      case 'path':
       case 'paving': {
+        if (isPath) q.len = r2(pathL), q.width = r2(pathW);
         const B = BASE[cfg.base] || BASE.foot, sys = surface() || 'DNG-01', bulk = cfg.base === 'gravel' || sys === 'DNG-04';
         q.area = r2(A); q.border = r2(per);
         q.gravel = r2((A * B.gravel) / 100); q.sand = r2((A * B.sand) / 100); q.excavation = r2((A * (B.cover + B.sand + B.gravel)) / 100);
@@ -620,6 +637,14 @@
         L('APL-AUG-01', q.plants, 'vnt', zoneName + ': augalai', `⌈plotas ${nf(q.area)} m² × ${cfg.density || 6} vnt/m²⌉`);
         L('DNG-05', q.border, 'm', zoneName + ': bortelis', `perimetras ${nf(q.border)} m`);
         if (cfg.mulch) L('DNG-06', q.area, 'm²', zoneName + ': dekoratyvinė skalda', `plotas ${nf(q.area)} m²`);
+        break;
+      }
+      case 'pond': {
+        // laisvos formos dekoratyvinis tvenkinys: BAS-02 – bazinio ~7 m² (3,5 × 2,0 m) tvenkinio komplektas; kaina proporcinga plotui (prielaida – tikslinama), iškasa atskirai
+        const dep = (cfg.depth || 80) / 100;
+        q.area = r2(A); q.excavation = r2(A * (dep + 0.15)); q.edge = r2(per);
+        L('BAS-02', 1, 'kompl.', zoneName + ': dekoratyvinis tvenkinys', `plotas ${nf(A)} m² ÷ bazinis 7 m² – kaina proporcinga plotui (prielaida – tikslinama), mažiausiai 0,5 komplekto`, { mult: Math.max(0.5, r2(A / 7)) });
+        L('APL-ZEM-01', q.excavation, 'm³', zoneName + ': iškasa ir grunto išvežimas', `plotas ${nf(A)} m² × (gylis ${nf(dep)} + 0,15) m`);
         break;
       }
       case 'pool': {
@@ -716,7 +741,7 @@
     const X = Object.assign(ctxOf(p), ctx || {});
     const objs = objects(p);
     // likusi veja: atimamos visos poligonų zonos (v1 lauko zonos ir laisvi poligonai, išskyrus pačią likusią veją)
-    X.others = objs.filter((o) => o.geom.t === 'polygon' && !(o.cfg && o.cfg.rest) && !o.item).reduce((s, o) => s + area(o.geom.pts), 0);
+    X.others = objs.filter((o) => (o.geom.t === 'polygon' || (o.kind === 'path' && o.geom.pts.length >= 2)) && !(o.cfg && o.cfg.rest) && !o.item).reduce((s, o) => s + (o.kind === 'path' ? (lineLen(o.geom.pts, false) / 100) * ((o.cfg.w || DEF.path.w) / 100) : area(o.geom.pts)), 0);
     X.objs = objs;
     const res = objs.map((o) => Object.assign(o, deriveOne(p, o, X)));
     // smulkių komponentų eilutės (agg: duobės, mulčias, kabelis) sąmatoje sujungiamos pagal kodą ir pavadinimą; objekto eilutės lieka objs[i].lines
@@ -786,5 +811,5 @@
     return S.objects.length < n;
   }
 
-  C.site = { toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();
