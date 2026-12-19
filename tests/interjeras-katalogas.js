@@ -98,6 +98,19 @@ srv.listen(0, async () => {
   ok(sw.lamp && sw.lamp.kind === 'ceil' && sw.lamp.lm > 0 && /^#[0-9a-f]{6}$/.test(sw.lamp.color) && sw.none === null, `šviestuvo šviesos duomenys: ${JSON.stringify(sw.lamp)}`);
   ok(sw.bad.length === 0, `visų ${sw.total} parametrinių šeimų 3D modeliai nupiešiami` + (sw.bad.length ? ': ' + sw.bad.slice(0, 5).join(', ') : ''));
 
+  // 5c. Keitimas iš daikto skydelio (tikras paspaudimas)
+  await pg.evaluate((t) => N.App.newFromTemplate(t), 'kompaktiskas-110'); await pg.waitForTimeout(1200);
+  const sp = await pg.evaluate(() => {
+    const p = N.App.p, r = p.rooms.find((q) => q.type === 'living') || p.rooms[0];
+    const it = { id: 'swq', level: r.level, cat: 'ik-sofa-skand', x: Math.round(r.pts[0][0] + 150), y: Math.round(r.pts[0][1] + 150), rot: 0, color: '#cfcac1' };
+    p.items.push(it); p._rev++; N.App.select({ kind: 'item', id: 'swq' });
+    return { n: document.querySelectorAll('[data-iswap]').length, txt: (document.querySelector('.cu-swap') || {}).textContent || '' };
+  });
+  ok(sp.n >= 6 && /Pakeisti kitu/.test(sp.txt) && /[+−±]/.test(sp.txt), `skydelyje „Pakeisti kitu“: ${sp.n} siūlymų (pvz. „${sp.txt.replace('Pakeisti kitu', '').trim().slice(0, 60)}“)`);
+  await pg.click('[data-iswap]'); await pg.waitForTimeout(300);
+  const after = await pg.evaluate(() => { const it = N.App.p.items.find((x) => x.id === 'swq'); return { cat: it.cat, x: it.x, rot: it.rot }; });
+  ok(after.cat !== 'ik-sofa-skand' && after.rot === 0, `paspaudus siūlymą daiktas pakeistas (${after.cat}), vieta išlikusi`);
+
   // 6. Vartotojui matomi tekstai: be vidinio žargono
   await pg.evaluate(() => { const A = N.App; if (A && A.plan) { A.plan.toolOpt.cat = 'ik-sofa-skand'; } });
   const txt = await pg.evaluate(() => {

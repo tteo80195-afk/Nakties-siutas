@@ -40,6 +40,14 @@
     const txt = S.kind === 'sheet' ? 'orientacinė kaina' : S.date && S.label ? `${esc(S.label)} · <span class="nw">${esc(S.date)}</span>` : esc(S.text);
     return `<span class="cu-src ${S.real ? 'real' : S.kind === 'sheet' ? 'sheet' : 'none'}">${txt}${L ? ` <a href="${esc(L.url)}" target="_blank" rel="noopener noreferrer" data-ext="1" title="${esc('Ieškoti: ' + L.label)}">${esc(L.label === S.label ? 'nuoroda' : L.label)} ↗</a>` : ''}</span>`;
   };
+  /** „Pakeisti kitu“ (daikto skydelis): to paties tipo kiti baldai / šviestuvai su kainos skirtumu; pakeitimas išlaiko vietą, posūkį ir aukštį. */
+  const swapBlock = (o, c) => {
+    if (!N.IK || !N.IK.swapCandidates || c.stairs || c.hidden || c.outdoor && !c.ik) return '';
+    const C = N.IK.swapCandidates(o, { limit: 80 }).filter((x) => x.cat !== o.cat).slice(0, 12);
+    if (!C.length) return '';
+    const fmt = (v) => (Math.abs(v) < 0.5 ? '±0 €' : (v > 0 ? '+' : '−') + N.fmtT(Math.abs(v)).replace(/^[-−]/, ''));
+    return `<div class="cu-swap"><h2>Pakeisti kitu</h2><div class="chips">${C.map((x) => `<button class="chip" data-iswap="${esc(x.key)}" title="${esc(x.name)} · ${x.w}×${x.d} cm · ${N.fmtT(x.price)}">${esc(x.name.length > 34 ? x.name.slice(0, 33) + '…' : x.name)} · ${fmt(x.delta)}</button>`).join('')}</div></div>`;
+  };
   const KIND_TAG = { product: ['ok', 'tikra prekė'], variant: ['ok', 'tikra prekė'], generic: ['gen', 'parametrinis'], option: ['gen', 'parametrinis'], size: ['approx', 'parametrinis dydis'] };
   const KIND_RANK = { product: 0, variant: 0, generic: 1, option: 1, size: 2 };
 
@@ -179,6 +187,7 @@
     itemExtra(app, o, c) {
       let h = c.kat && N.KAT ? N.KAT.itemBlock(o, c) : '';
       if (!c.kat && c.price && !c.noPrice) h += `<div class="cu-srcblk"><p class="mu">Kaina apytikslė (pagal vidutines rinkos kainas) – tikslinama pasirinkus konkrečią prekę.</p></div>`;
+      h += swapBlock(o, c);
       if (c.sizes) {
         const cur = N.itemSize(o);
         const anyApprox = c.sizes.some((s) => s.approx);
@@ -311,6 +320,12 @@
       }
       if (o && app.sel && app.sel.kind === 'item') {
         const c = N.ITEMS[o.cat] || {};
+        if (d.iswap) {
+          if (app.locked) { app.lockedToast(); return true; }
+          const cand = N.IK && N.IK.swapCandidates(o, { limit: 120 }).find((x) => x.key === d.iswap);
+          if (cand) { N.IK.swap(o, cand); app.commit(); app.toast && app.toast('Pakeista: ' + cand.name + '. Atšaukti – Ctrl+Z.'); }
+          return true;
+        }
         if (d.isize && c.sizes) {
           if (app.locked) { app.lockedToast(); return true; }
           const s = c.sizes.find((x) => x.k === d.isize);
