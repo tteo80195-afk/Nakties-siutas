@@ -94,6 +94,21 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
   });
   chk(vid.skip || (vid.bytes > 500 && vid.anim && vid.day === 5), 'statybų video (laiko skritulys, po įrašo grąžinama simuliacijos diena): ' + JSON.stringify(vid));
   // pagrindinis krūvis: nėra klaidų, 3D matomi objektai
+  // šablonų įvairovė: rūsys, mansarda, plokščias / vienšlaitis / drugelio stogas, 3 aukštai – animacija per visą statybų laiką be klaidų
+  const VAR = ['su-rusiu', 'mansarda-130', 'vienslaitis-100', 'atriumas-170', 'miesto-3', 'drugelis-110'];
+  const vr = [];
+  for (const id of VAR) {
+    await pg.evaluate((id) => { N.App.newFromTemplate(id); }, id); await pg.waitForTimeout(500);
+    await pg.click('#steps li[data-step="build"]'); await pg.waitForTimeout(300);
+    const has = await pg.$('[data-act="simstart"]'); if (has) { await has.click(); await pg.waitForTimeout(300); }
+    vr.push(await pg.evaluate((id) => {
+      const A = N.App, v = A.v3, plan = N.Schedule.animPlan(A.p.sim), tot = Math.max(...plan.map((s) => s.t1));
+      A.p.sim.status = 'paused'; let bad = '';
+      for (let i = 0; i <= 12 && !bad; i++) { try { A.p.sim.day = (tot * i) / 12; A.applyStage(); v._bStep(true); v.renderer.render(v.scene, v.cam); } catch (e) { bad = i + ': ' + String(e).slice(0, 80); } }
+      return { id, stages: plan.length, bad, on: !!v.bAnim };
+    }, id));
+  }
+  chk(vr.every((x) => x.stages >= 8 && !x.bad && x.on), 'įvairūs šablonai (' + VAR.join(', ') + '): animacija per visą laiką be klaidų', vr);
   chk(!errs.length, 'be klaidų konsolėje ' + errs.slice(0, 3).join(' | '));
   await b.close(); srv.close();
   console.log(bad ? `ANIMACIJA: KLAIDA ${bad}` : `ANIMACIJA: OK ${ok}/${ok + bad}`);

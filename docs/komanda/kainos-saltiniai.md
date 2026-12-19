@@ -67,3 +67,9 @@ Visos eilutės – `N.PRICE_REV` (`app/js/prices.js`); šaltiniai – skelbimų 
 | INZ-81 / INZ-82 (nuotekų vamzdis, šulinys) | – | LT kainų nerasta paieškoje; lieka „įvertinimas“ |
 
 Informatorių palyginimas – `kainos-informatoriai.md` (generuojama `node data/informatoriai/palyginimas.js --write`).
+
+## 2026-12-19 (3) – nuotekos
+| Kodas | Kaina | Šaltinis | Būsena |
+|---|---|---|---|
+| INZ-81 PVC Ø160 vamzdis | 12 + 7 €/m (nekeista) | kaina24.lt / kainos.lt: Ø160 SN8 3 m 24,90–29,90 € ⇒ 8,3–10 €/m; SN4 6,7 €/m; skirtumas – jungtys, lenkiniai | medžiaga patikrinta, montavimas – prielaida |
+| INZ-82 šulinys Ø400, SIJ-01 HEB 180 | nekeista | viešų LT kainų neradau (rasti tik dangčiai ~31 €, betoniniai šuliniai 140–170 €; HEB – tik skelbimas be kainos €/m) | prielaida – tikslinama (reikia tiekėjo pasiūlymo) |
