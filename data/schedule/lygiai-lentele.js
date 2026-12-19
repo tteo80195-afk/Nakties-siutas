@@ -20,4 +20,6 @@ for (const n of T.nodes) {
   out.push('');
 }
 out.push('\\* priedas – prielaida, tikslinama.\n');
+out.push('## Informatorių siūlomos alternatyvos (data/informatoriai/lygiai.csv, dalinai patikrinta)\n');
+out.push('Šios parinktys NĖRA N.Levels lygiuose (kainyne nėra atitinkamų eilučių arba kaina nepatikrinta); pridėti, kai bus kainos: sienos – ekonomiškai keramzitbetonio blokeliai (Fibo), premium – plytų / klinkerio mūras; stogas – optimaliai modulinė metalo čerpė (nuo 14,7 €/m² + dengimas nuo 27 €/m²), premium – keramikinės čerpės; vidaus apdaila (glaistymas ir dažymas, plytelės) ir fasado apdaila (tinkas / klinkeris) – trijų lygių rinkiniai.\n');
 console.log(out.join('\n'));
