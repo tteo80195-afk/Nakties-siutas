@@ -149,5 +149,5 @@
   }
   const MODEL_EDGE = (ty) => ty === 'gable' || ty === 'hip' || ty === 'shed' || ty === 'barn';
 
-  I.roofs = { forms, form, planShape, suitable, currentForm, applyForm, placeDormers, removeIsoDormers };
+  I.roofs = Object.assign(I.roofs || {}, { forms, form, planShape, suitable, currentForm, applyForm, placeDormers, removeIsoDormers });
 })();

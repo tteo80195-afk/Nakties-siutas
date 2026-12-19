@@ -1,0 +1,116 @@
+/* N.Isore.products / N.Isore.facade / N.Isore.roofs.setCover – išorės gaminiai (X / Išorė). Duomenys: data/isore/{fasadai,stogai-dangos,lauko-dangos}.json (→ isore-data.js).
+   Gaminys (eilutė) → N.MAT įrašas (tingiai, pagal poreikį; dyn:true – kad nepatektų į senuosius sąrašus), kurio kaina = bazinis kainyno kodas × daugiklis:
+     fasadas – FAS-xx (tinkas: FAS-01 komplekso kaina, kurioje keičiamas tik apdailos sluoksnis), stogas – STD-xx, lauko danga – DNG-xx / TER-xx.
+   Kaina = gaminio medžiaga + įrengimas; kur įrengimo kainos šaltinio nėra – bazinio kodo darbas (price.assumed = true → „prielaida – tikslinama“).
+   API (be UI; skydelis jungiamas vėliau):
+     products.rows(kind) / products.get(rowId) / products.price(rowId) → {total, code, mult, assumed, basis}
+     products.ensure(rowId, colorIdx) → N.MAT id (registruoja)
+     facade.zoneList(p) / facade.setZone(p, zone, ref, opts) – zone: main | upper | accent | plinth | wall:<raktas>; ref – N.MAT id arba gaminio id
+     roofs.setCover(p, ref, opts) – tikrina dangos nuolydžio ribas (N.Core.facade.coverOk); netinkamai dangai grąžina { ok:false, reason, suggest } */
+(function () {
+  const N = (window.N = window.N || {});
+  const I = (N.Isore = N.Isore || {});
+  const D = () => N.ISORE_DATA || {};
+  const SETS = { facade: () => (D().fasadai || {}).rows || [], roof: () => (D().stogaiDangos || {}).rows || [], outdoor: () => (D().laukoDangos || {}).rows || [] };
+  const BASE = {
+    facade: { plaster: 'FAS-01', wood: 'FAS-02', thermowood: 'FAS-08', clinker: 'FAS-03', 'fibre-cement': 'FAS-04', stone: 'FAS-07', metal: 'FAS-04', hpl: 'FAS-04' },
+    roof: { concrete: 'STD-01', ceramic: 'STD-02', 'standing-seam': 'STD-03', profile: 'STD-04', 'metal-tile': 'STD-12', 'bitumen-shingle': 'STD-11', 'fibre-cement': 'STD-13', membrane: 'STD-06', green: 'STD-07' },
+    outdoor: { paver: 'DNG-01', 'stone-paver': 'DNG-03', slab: 'DNG-01', tile: 'DNG-01', 'deck-wood': 'TER-01', 'deck-composite': 'TER-03', gravel: 'DNG-04', grid: 'DNG-04', edge: 'DNG-05' },
+  };
+  const GROUP = { facade: 'facade', roof: 'roof', outdoor: 'out' };
+  // spalva, kai gaminio eilutėje hex nėra (neutrali, pažymima colorAssumed – ne gamintojo spalva)
+  const NEUTRAL = { facade: '#c9c3b8', roof: '#6d6a66', outdoor: '#a8a49c' };
+  const kindOf = (id) => (/^ISO-FAS-/.test(id) ? 'facade' : /^ISO-STG-/.test(id) ? 'roof' : /^ISO-LAU-/.test(id) ? 'outdoor' : null);
+  const all = () => ['facade', 'roof', 'outdoor'].reduce((a, k) => a.concat(SETS[k]().map((r) => ({ set: k, row: r }))), []);
+  const rows = (kind) => SETS[kind]();
+  const get = (id) => { const k = kindOf(id); return k ? (SETS[k]().find((r) => r.id === id) || null) : null; };
+  const PB = () => (N.Core && N.Core.PriceBook) || null;
+  const unitT = (code) => { const pb = PB(); const u = pb && pb.get(code) ? pb.unit(code, 1) : null; return u ? u.t : null; };
+  const labour = (code) => { const pb = PB(), g = pb && pb.get(code); return g ? g.d : null; };
+
+  /** Gaminio vieneto kaina ir daugiklis bazinio kodo atžvilgiu. null – jei kainos nėra. */
+  function price(rowId) {
+    const r = get(rowId), k = kindOf(rowId);
+    if (!r || !k) return null;
+    const code = BASE[k][r.kind];
+    const baseT = code ? unitT(code) : null;
+    const P = r.price || {};
+    if (!code || !baseT || P.material == null) return null;
+    let assumed = !P.verified, basis, total;
+    const hasInstall = P.install != null;
+    const inst = hasInstall ? P.install : labour(code);
+    if (!hasInstall) assumed = true;
+    if (k === 'outdoor' && r.kind !== 'edge') total = P.material + (inst == null ? 0 : inst); // pagrindą (DNG-02) skaičiuoja core/site.js atskirai
+    else total = P.material + (inst == null ? 0 : inst);
+    basis = 'medžiaga ' + P.material + (hasInstall ? ' + įrengimas ' + P.install : ' + bazinio kodo darbas ' + (inst == null ? 0 : inst) + ' (prielaida)') + ' €';
+    let sys = total;
+    if (k === 'facade' && r.kind === 'plaster') { // FAS-01 apima šiltinimą: keičiame tik apdailos sluoksnį (FAS-10 – dekoratyvinis tinkas)
+      const fin = unitT('FAS-10') != null ? unitT('FAS-10') : 23;
+      sys = baseT - fin + total; basis += '; sistema = FAS-01 − apdaila ' + fin + ' + gaminys';
+    }
+    return { total: Math.round(sys * 100) / 100, product: Math.round(total * 100) / 100, code, mult: sys / baseT, assumed, basis };
+  }
+  const slug = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
+  const FLATS = { membrane: 1, green: 1 };
+  /** Registruoja gaminį (ir spalvą) kaip N.MAT įrašą; grąžina id arba null (be kainos). */
+  function ensure(rowId, colorIdx) {
+    const r = get(rowId), k = kindOf(rowId), pr = price(rowId);
+    if (!r || !pr || !N.MAT) return null;
+    const cols = (r.colors || []);
+    const ci = colorIdx != null && cols[colorIdx] ? colorIdx : Math.max(0, cols.findIndex((c) => c.hex));
+    const c = cols[ci] || null;
+    const id = 'iso:' + rowId.replace(/^ISO-/, '').toLowerCase() + (c ? ':' + slug(c.name) : '');
+    if (N.MAT[id]) { N.MAT[id].mult = pr.mult; return id; } // kaina atnaujinama (kainynas galėjo pasikeisti)
+    const name = (r.maker && !/nenurodytas/.test(r.maker) ? r.maker + ' ' : '') + (r.series || r.name) + (c ? ' – ' + c.name : '');
+    N.MAT[id] = { id, group: GROUP[k], name, short: name.length > 34 ? name.slice(0, 33) + '…' : name, tex: r.render.tex, color: (c && c.hex) || NEUTRAL[k], price: pr.code, mult: pr.mult, flat: !!FLATS[r.kind], dyn: true, iso: rowId, colorAssumed: !(c && c.hex), priceAssumed: pr.assumed };
+    return id;
+  }
+  const resolve = (ref) => (ref && N.MAT && N.MAT[ref] ? ref : kindOf(String(ref || '')) ? ensure(ref) : null);
+
+  /* ---------- Fasadas ---------- */
+  const ZONES = { main: 'facade', upper: 'upper', accent: 'accent', plinth: 'plinthMat' };
+  function zoneList(p) {
+    const ex = p.exterior || {};
+    const Z = (N.Core && N.Core.facade && N.Core.facade.zones) ? N.Core.facade.zones(p) : null;
+    const out = Object.keys(ZONES).map((z) => ({ zone: z, mat: ex[ZONES[z]] || null, area: null }));
+    if (Z && Z.byRole) out.forEach((o) => { o.area = (Z.byRole[o.zone === 'main' ? 'main' : o.zone] || {}).area || null; });
+    return out;
+  }
+  function setZone(p, zone, ref, opts) {
+    opts = opts || {};
+    const id = ref == null ? null : resolve(ref);
+    if (ref != null && !id) return { ok: false, why: 'nežinoma medžiaga / gaminys: ' + ref };
+    p.exterior = p.exterior || {};
+    if (/^wall:/.test(zone)) {
+      const key = zone.slice(5);
+      p.wallProps = p.wallProps || {};
+      const w = (p.wallProps[key] = p.wallProps[key] || {});
+      if (id) w.fac = id; else delete w.fac;
+    } else if (ZONES[zone]) {
+      if (id) p.exterior[ZONES[zone]] = id; else delete p.exterior[ZONES[zone]];
+      if (zone === 'accent' && id && opts.accentOn) p.exterior.accentOn = opts.accentOn;
+      if (zone === 'plinth' && id && opts.plinthH) p.exterior.plinthH = opts.plinthH;
+    } else return { ok: false, why: 'nežinoma zona: ' + zone };
+    p._rev = (p._rev || 0) + 1;
+    if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
+    return { ok: true, mat: id };
+  }
+  I.facade = { zoneList, setZone };
+
+  /* ---------- Stogo danga ---------- */
+  function setCover(p, ref, opts) {
+    opts = opts || {};
+    const id = resolve(ref);
+    if (!id) return { ok: false, reason: 'nežinoma danga: ' + ref };
+    const R = opts.roofId && opts.roofId !== 'main' ? (p.roofs || []).find((x) => x.id === opts.roofId) : p.roof;
+    if (!R) return { ok: false, reason: 'stogo nėra' };
+    const F = N.Core && N.Core.facade, chk = F && F.coverOk ? F.coverOk(p, id, R) : { ok: true };
+    if (!chk.ok && !opts.force) return { ok: false, reason: chk.reason, pitch: chk.pitch, min: chk.min, max: chk.max, suggest: F && F.suggestCover ? F.suggestCover(p, R, id) : null };
+    R.cover = id;
+    p._rev = (p._rev || 0) + 1;
+    if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
+    return { ok: true, cover: id, pitch: chk.pitch };
+  }
+  I.roofs = Object.assign(I.roofs || {}, { setCover });
+  I.products = { rows, get, all, price, ensure, resolve, kindOf, BASE };
+})();
