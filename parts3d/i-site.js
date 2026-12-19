@@ -40,6 +40,36 @@
     me.userData.disposable = true;
     return me;
   }
+  /** Juosta (siena / gyvatvorė / tvoros skydas), sekanti žemę: pjūvis kas ≤ step cm, viršus = žemė + h, apačia = žemė + yb (m).
+      list: [{ a, b, th (cm), yb, h }] → vienas tinklas (be apačios; galai uždengti). */
+  function strips(p, list, m, step) {
+    const pos = [], st = step || 60;
+    const quad = (A, B, C, D) => { pos.push(...A, ...B, ...C, ...A, ...C, ...D); };
+    list.forEach((s) => {
+      const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], L = Math.hypot(dx, dy);
+      if (L < 1) return;
+      const ux = dx / L, uy = dy / L, nx = -uy * s.th / 2, ny = ux * s.th / 2, n = Math.max(1, Math.ceil(L / st));
+      const sec = [];
+      for (let k = 0; k <= n; k++) {
+        const cx = s.a[0] + ux * L * k / n, cy = s.a[1] + uy * L * k / n, g = M(ground(p, cx, cy)), y0 = g + s.yb, y1 = g + s.h;
+        sec.push({ l: [M(cx + nx), M(cy + ny)], r: [M(cx - nx), M(cy - ny)], y0, y1 });
+      }
+      for (let k = 0; k < n; k++) {
+        const A = sec[k], B = sec[k + 1], v = (q, w, y) => [q[w][0], y, q[w][1]];
+        quad(v(A, 'l', A.y0), v(B, 'l', B.y0), v(B, 'l', B.y1), v(A, 'l', A.y1)); // kairė
+        quad(v(B, 'r', B.y0), v(A, 'r', A.y0), v(A, 'r', A.y1), v(B, 'r', B.y1)); // dešinė
+        quad(v(A, 'l', A.y1), v(B, 'l', B.y1), v(B, 'r', B.y1), v(A, 'r', A.y1)); // viršus
+      }
+      const E0 = sec[0], E1 = sec[n], v = (q, w, y) => [q[w][0], y, q[w][1]];
+      quad(v(E0, 'r', E0.y0), v(E0, 'l', E0.y0), v(E0, 'l', E0.y1), v(E0, 'r', E0.y1));
+      quad(v(E1, 'l', E1.y0), v(E1, 'r', E1.y0), v(E1, 'r', E1.y1), v(E1, 'l', E1.y1));
+    });
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.computeVertexNormals();
+    const me = new T.Mesh(geo, m); me.userData.disposable = true; me.userData.followsGround = true;
+    return me;
+  }
   const centroid = (pts) => [pts.reduce((s, q) => s + q[0], 0) / pts.length, pts.reduce((s, q) => s + q[1], 0) / pts.length];
   const segs = (pts, closed) => { const r = []; for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) r.push([pts[i], pts[(i + 1) % pts.length]]); return r; };
 
@@ -62,32 +92,88 @@
       segs(o.geom.pts, true).forEach(([a, b]) => g.add(bar(a, b, 30, y - 0.02, y + 0.04, mat('#d9d6cf'))));
       return g;
     },
+    /** Takas: juosta virš reljefo (sekama žemė kas ≤ 60 cm), po ja – tamsesnis kraštelis; spalva – dangos (N.MAT). */
+    path: (p, o) => {
+      const g = new T.Group(), P = o.geom.pts, w = o.cfg.w || 100, col = matCol(o.cfg.mat, '#cfc9bd');
+      const S = []; // atrama: taškai kas ≤ 60 cm
+      for (let i = 0; i < P.length - 1; i++) { const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]), n = Math.max(1, Math.ceil(L / 60)); for (let k = 0; k < n; k++) S.push([P[i][0] + ((P[i + 1][0] - P[i][0]) * k) / n, P[i][1] + ((P[i + 1][1] - P[i][1]) * k) / n]); }
+      S.push(P[P.length - 1]);
+      const ribbon = (half, y, m) => {
+        const pos = [], idx = [];
+        S.forEach((q, i) => {
+          const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)];
+          let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+          [[q[0] - dy * half, q[1] + dx * half], [q[0] + dy * half, q[1] - dx * half]].forEach((v) => pos.push(M(v[0]), M(ground(p, v[0], v[1])) + y, M(v[1])));
+          if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+        });
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('normal', new T.Float32BufferAttribute(pos.map((v, i) => (i % 3 === 1 ? 1 : 0)), 3));
+        geo.setIndex(idx);
+        const me = new T.Mesh(geo, m); me.receiveShadow = true; me.userData.disposable = true;
+        return me;
+      };
+      const edge = ribbon(w / 2 + 4, 0.012, mat('#7b766b', { side: T.DoubleSide })), top = ribbon(w / 2, 0.026, mat(col, { side: T.DoubleSide }));
+      g.add(edge, top);
+      return g;
+    },
+    /** Tvenkinys: akmeninis kraštas (kraštinėmis juostomis) + permatomas vandens paviršius. */
+    pond: (p, o) => {
+      const g = new T.Group(), P = o.geom.pts, c = centroid(P);
+      let lo = Infinity; P.forEach((q) => { lo = Math.min(lo, ground(p, q[0], q[1])); });
+      const y = M(lo);
+      g.add(slab(P, y + 0.015, 0.02, mat('#2c4a52', { roughness: 0.9 })));
+      g.add(slab(P.map((q) => [c[0] + (q[0] - c[0]) * 0.97, c[1] + (q[1] - c[1]) * 0.97]), y + 0.05, 0.015, mat('#3f8db5', { roughness: 0.05, metalness: 0.15, transparent: true, opacity: 0.88 })));
+      segs(P, true).forEach(([a, b]) => g.add(bar(a, b, 26, y - 0.02, y + 0.11, mat('#9a948a', { roughness: 0.95 }))));
+      return g;
+    },
+    /** Girlianda: laisvai nusvirusi styga (parabolė tarp taškų, įlinkis ~ 3 % ilgio) su švytinčiomis lemputėmis kas ~40 cm. */
+    garland: (p, o) => {
+      const g = new T.Group(), P = o.geom.pts, hh = M(o.cfg.h || 250), bulb = new T.MeshStandardMaterial({ color: '#fff2c4', emissive: '#ffcf6b', emissiveIntensity: 1.4, roughness: 0.4 });
+      const bg = new T.SphereGeometry(0.035, 8, 6), pos = [], bulbs = [];
+      for (let i = 0; i < P.length - 1; i++) {
+        const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.ceil(L / 20)), sag = Math.min(0.9, M(L) * 0.03);
+        const ya = M(ground(p, a[0], a[1])) + hh, yb = M(ground(p, b[0], b[1])) + hh;
+        for (let k = 0; k <= n; k++) {
+          const t = k / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, y = ya + (yb - ya) * t - sag * 4 * t * (1 - t);
+          pos.push(M(x), y, M(z));
+          if (k < n && k % 2 === 0) bulbs.push([M(x), y - 0.03, M(z)]);
+        }
+        pos.push(NaN, NaN, NaN); // skirtukas tarp atkarpų
+      }
+      const segs2 = []; for (let i = 0; i + 5 < pos.length; i += 3) { if (isNaN(pos[i]) || isNaN(pos[i + 3])) continue; segs2.push(pos[i], pos[i + 1], pos[i + 2], pos[i + 3], pos[i + 4], pos[i + 5]); }
+      const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(segs2, 3));
+      const line = new T.LineSegments(lg, new T.LineBasicMaterial({ color: '#222222' })); line.userData.disposable = true; g.add(line);
+      if (bulbs.length) { const im = new T.InstancedMesh(bg, bulb, bulbs.length), m4 = new T.Matrix4(); bulbs.forEach((b, i) => { m4.makeTranslation(b[0], b[1], b[2]); im.setMatrixAt(i, m4); }); im.userData.disposable = true; im.castShadow = false; g.add(im); g.userData.bulbs = bulbs.length; }
+      return g;
+    },
     wall: (p, o) => {
       const g = new T.Group(), h = M(o.cfg.h || 60);
-      segs(o.geom.pts, !!o.geom.closed).forEach(([a, b]) => { const y = M(ground(p, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)); g.add(bar(a, b, 20, y - 0.1, y + h, mat(COL.wall))); });
+      g.add(strips(p, segs(o.geom.pts, !!o.geom.closed).map(([a, b]) => ({ a, b, th: 20, yb: -0.1, h })), mat(COL.wall, { side: T.DoubleSide })));
       return g;
     },
     hedge: (p, o) => {
-      const g = new T.Group(), h = M(o.cfg.h || 160), m = mat(COL.hedge, { roughness: 1 });
-      segs(o.geom.pts, false).forEach(([a, b]) => { const y = M(ground(p, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)); g.add(bar(a, b, 70, y, y + h, m)); });
+      const g = new T.Group(), h = M(o.cfg.h || 160), m = mat(COL.hedge, { roughness: 1, side: T.DoubleSide });
+      g.add(strips(p, segs(o.geom.pts, false).map(([a, b]) => ({ a, b, th: 70, yb: -0.05, h })), m, 50));
       return g;
     },
     fence: (p, o, D) => {
-      const g = new T.Group(), F = (N.FENCES || {})[o.cfg.family] || {}, h = M(o.cfg.h || 150), pm = mat(F.color || '#3b3f45', { metalness: 0.3, roughness: 0.5 });
+      const g = new T.Group(), F = (N.FENCES || {})[o.cfg.family] || {}, h = M(o.cfg.h || 150), pr = o.cfg.product && N.Core.site.fenceProd ? N.Core.site.fenceProd.row(o.cfg.product) : null, pc = pr && (pr.colors || []).find((c) => c.hex), fcol = (pc && pc.hex) || F.color || '#3b3f45', pm = mat(fcol, { metalness: 0.3, roughness: 0.5 });
       if (F.style === 'hedge') return GEN.hedge(p, Object.assign({}, o, { geom: { pts: o.geom.pts }, cfg: { h: o.cfg.h } }));
       const q = (D && D.q) || {}, pts = o.geom.pts, closed = !!o.geom.closed;
       (q.postsAt || []).forEach((v) => { const y = M(ground(p, v[0], v[1])); g.add(bar([v[0] - 4, v[1]], [v[0] + 4, v[1]], 8, y - 0.05, y + h + 0.05, pm)); });
       // segmentai tarp gretimų stulpų; tarpas, kurio vidurys patenka į ruožą be tvoros (vartai), – be segmento
       const S = q.postsS || [], Ltot = (q.len || 0) * 100, inRun = (m) => (q.runs || []).some(([s0, s1]) => (m >= s0 && m <= s1) || (m - Ltot >= s0 && m - Ltot <= s1));
-      const panel = mat(F.color || '#3b3f45', { transparent: true, opacity: 0.55, metalness: 0.3, roughness: 0.5 });
+      const panel = mat(fcol, { transparent: true, opacity: 0.55, metalness: 0.3, roughness: 0.5, side: T.DoubleSide });
+      const pl = [];
       for (let i = 0; i < S.length - (closed ? 0 : 1); i++) {
         const s0 = S[i], s1 = i + 1 < S.length ? S[i + 1] : S[0] + Ltot, m = (s0 + s1) / 2;
         if (!inRun(m)) continue;
         const a = N.Core.site.pointAt(pts, closed, s0), b = N.Core.site.pointAt(pts, closed, s1 % Ltot);
         if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 5) continue;
-        const y = M(ground(p, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2));
-        g.add(bar(a, b, 3, y + 0.05, y + h, panel));
+        pl.push({ a, b, th: 3, yb: 0.05, h });
       }
+      if (pl.length) g.add(strips(p, pl, panel, 60));
       return g;
     },
   };
@@ -294,7 +380,7 @@
     const polys = [];
     p.levels.forEach((l) => { if (l.idx <= 0) N.levelPolys(p, l.idx).forEach((q) => polys.push({ pts: q, pad: 60 })); });
     p.rooms.forEach((r) => { if (N.isOutdoor && N.isOutdoor(r) && r.type !== 'lawn' && r.pts && r.pts.length >= 3) polys.push({ pts: r.pts, pad: 15 }); });
-    ((D && D.objs) || []).forEach((o) => { if (['paving', 'deck', 'pool', 'bed', 'wall'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3) polys.push({ pts: o.geom.pts, pad: 10 }); });
+    ((D && D.objs) || []).forEach((o) => { if (['paving', 'deck', 'pool', 'pond', 'bed', 'wall'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3) polys.push({ pts: o.geom.pts, pad: 10 }); else if (o.kind === 'path' && o.geom && o.geom.pts && o.geom.pts.length >= 2) polys.push({ pts: N.Core.site.stripPoly(o.geom.pts, ((o.cfg && o.cfg.w) || 100) + 10), pad: 5 }); });
     const boxes = polys.map((q) => ({ b: G.bbox(q.pts), q }));
     return (x, y) => boxes.some(({ b, q }) => x >= b.x0 - q.pad && x <= b.x1 + q.pad && y >= b.y0 - q.pad && y <= b.y1 + q.pad && (G.inPoly([x, y], q.pts) || edgeNear(q.pts, x, y, q.pad)));
   }
@@ -375,7 +461,7 @@
     };
     box(-S.t + 2, S.landing, -2, m2);
     for (let k = 1; k < S.steps; k++) box(S.landing + (k - 1) * S.tread, S.landing + k * S.tread, -k * S.riser, k % 2 ? m : m2);
-    if (S.rise > 50) { // turėklai (kritimas > 50 cm): stulpeliai ir sklandus rankenos strypas abiejose pusėse
+    if (S.rail) { // turėklai (kritimas > 50 cm): stulpeliai ir sklandus rankenos strypas abiejose pusėse
       const rm = mat('#2f3338', { roughness: 0.5, metalness: 0.4 }), x0 = S.landing, x1 = S.landing + (S.steps - 1) * S.tread, y0 = -2, y1 = -(S.steps - 1) * S.riser;
       const L = Math.hypot(x1 - x0, y1 - y0), pitch = Math.atan2(y0 - y1, x1 - x0), hh = 90;
       [-1, 1].forEach((sd) => {
@@ -388,7 +474,7 @@
         post(x0, y0); post(x1, y1); for (let k = 1; k < S.steps - 1; k += 2) post(x0 + (k - 0.5) * S.tread, -k * S.riser);
       });
     }
-    Object.assign(g.userData, { stage: 'landscape', level: 0, part: 'siteobj', stairs: true });
+    Object.assign(g.userData, { stage: 'landscape', level: 0, part: 'siteobj', stairs: true, pick: { kind: 'siteobj', id: '@stairs' } });
     view.root.add(g);
     view.stairsInfo = S;
     return S.steps;

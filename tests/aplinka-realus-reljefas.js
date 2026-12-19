@@ -66,6 +66,19 @@ srv.listen(0, async () => {
   ok(S.inHouse === 0, 'ant šlaito kuokštų po namu nėra');
   ok(await pg.evaluate(() => N.App.v3.terrainSteep > 0), 'statūs šlaitų taškai nuspalvinti gruntu');
 
+  // 2b) laiptų nustatymai daikto skydelyje (3D laiptai pažymimi kaip „@stairs“): plotis, turėklai
+  await pg.evaluate(() => { N.App.select({ kind: 'siteobj', id: '@stairs' }); }); await pg.waitForTimeout(500);
+  ok(await pg.evaluate(() => !!document.querySelector('#sp-rail') && !!document.querySelector('#sp-sw') && /Įėjimo laiptai/.test(document.body.textContent)), 'laiptų skydelyje – plotis ir turėklai');
+  const setv = (sel, v) => pg.evaluate(([q, val]) => { const el = document.querySelector(q); el.value = val; el.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
+  await setv('#sp-rail', 'off'); await pg.waitForTimeout(500); await rb();
+  const k0 = await state();
+  ok(k0.stairsKids <= k0.st.steps + 4, `„Nėra“ turėklų – turėklų nėra (vaikų ${k0.stairsKids})`);
+  await setv('#sp-sw', '200'); await pg.waitForTimeout(500);
+  ok((await pg.evaluate(() => N.Terrain.entranceStairs(N.App.p).w)) === 200, 'laiptų plotis 200 cm');
+  await pg.evaluate(() => { N.App.p.site.stairs = {}; N.App.commit(); }); await pg.waitForTimeout(400); await rb();
+  S = await state();
+  ok(S.stairsKids > S.st.steps + 4, 'atstačius „auto“ turėklai grįžta');
+
   // 3) išjungimas ir nėra durų
   await pg.evaluate(() => { N.App.p.site.detail3d = false; N.App.commit(); }); await pg.waitForTimeout(500); await rb();
   S = await state();

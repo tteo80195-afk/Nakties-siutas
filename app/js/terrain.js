@@ -865,11 +865,13 @@
     const rise = -gz; // slenkstis 0
     if (!(rise > ST_MIN) || rise > 400) return null;
     const steps = Math.ceil(rise / ST_RISER - 1e-9), riser = rise / steps;
-    const wd = Math.max(120, (at.o.w || 100) + 40), depth = ST_LAND + (steps - 1) * ST_TREAD;
+    const cs = (p.site && p.site.stairs) || {}, wd = cs.w > 0 ? Math.max(60, Math.min(400, Math.round(cs.w))) : Math.max(120, (at.o.w || 100) + 40), depth = ST_LAND + (steps - 1) * ST_TREAD;
     const vol = (wd * ST_LAND * (rise - riser / 2) + wd * ST_TREAD * riser * ((steps - 1) * steps / 2)) / 1e6;
     return { x: c[0], y: c[1], n: nrm, w: wd, rise: Math.round(rise * 10) / 10, steps, riser: Math.round(riser * 10) / 10, tread: ST_TREAD, landing: ST_LAND, depth, vol: Math.round(vol * 100) / 100, door: at.o.id, t: (w.t || 30) / 2 };
   }
-  N.Terrain.entranceStairs = entranceStairs;
+  /** Turėklai: p.site.stairs.rail 'on' | 'off' | 'auto' (numatyta – kai kritimas > 50 cm). */
+  const entranceStairsR = (p) => { const S = entranceStairs(p); if (!S) return S; const m = ((p.site && p.site.stairs) || {}).rail; S.rail = m === 'on' ? true : m === 'off' ? false : S.rise > 50; return S; };
+  N.Terrain.entranceStairs = entranceStairsR;
   N.Terrain.zoneOverlap = zoneOverlap;
   N.Terrain.zoneConflicts = zoneConflicts;
   N.Terrain.ZONE_OVERLAP_OK = OVERLAP_OK;

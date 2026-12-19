@@ -65,13 +65,13 @@ srv.listen(0, async () => {
   ok(s4u.rec.kind === 'paving', 'rūšies keitimas atšaukiamas vienu Ctrl+Z');
   // 5. Danga: granitas
   await pg.mouse.click(c[0], c[1]); await pg.waitForTimeout(300);
-  await pg.selectOption('#f-siteemat', 'out-granite'); await pg.waitForTimeout(600);
+  await pg.selectOption('#sp-mat', 'out-granite'); await pg.waitForTimeout(600);
   const s5 = await st();
   ok(s5.rec.cfg.mat === 'out-granite' && Math.abs((s5.L['DNG-03'] || 0) - 8) < 0.01, `danga pakeista į granitą: DNG-03 ${s5.L['DNG-03']} m²`);
   // 6. Augalas: hortenzija → šilauogė
   const cp = await scr([base.x + 700, base.y + 100]); await pg.mouse.click(cp[0], cp[1]); await pg.waitForTimeout(300);
   const selPl = await pg.evaluate(() => N.App.sel && N.App.sel.id);
-  await pg.selectOption('#f-siteesp', 'AUG-V01'); await pg.waitForTimeout(600);
+  await pg.selectOption('#sp-sp', 'AUG-V01'); await pg.waitForTimeout(600);
   const s6 = await st();
   ok(selPl === base.pl && (s6.L['AUG-V01'] || 0) === 1 && !(s6.L['AUG-K01'] > 0), `augalas pažymėtas ir pakeistas: AUG-V01 ${s6.L['AUG-V01']} vnt., AUG-K01 ${s6.L['AUG-K01'] || 0}`);
   // 7. Ištrinti (Delete) ir atšaukti

@@ -29,6 +29,7 @@
     bed: { geom: 'polygon', name: 'Gėlynas' }, paving: { geom: 'polygon', name: 'Danga' }, deck: { geom: 'polygon', name: 'Terasa' },
     fence: { geom: 'line', name: 'Tvora' }, wall: { geom: 'line', name: 'Atraminė sienutė' }, pool: { geom: 'polygon', name: 'Baseinas' },
     light: { geom: 'point', name: 'Lauko šviestuvas' }, furniture: { geom: 'point', name: 'Lauko baldas' },
+    garland: { geom: 'line', name: 'Girlianda' }, path: { geom: 'line', name: 'Takas' }, pond: { geom: 'polygon', name: 'Tvenkinys' }, // L (sodas): takas = linija + plotis; tvenkinys = laisvos formos poligonas
   };
   /** Numatytosios konfigūracijos (prielaidos – tikslinamos). Ilgiai – cm, storiai – cm. */
   const DEF = {
@@ -43,6 +44,9 @@
     pool: { depth: 150, type: 'concrete', heat: false },
     light: { cat: 'lamp-out', watt: 10 },
     furniture: { cat: 'bench' },
+    path: { w: 100, mat: 'out-paving', base: 'foot' },
+    pond: { depth: 80 },
+    garland: { type: 'led', h: 250 },
   };
   /** Dangos pagrindas (cm): danga, smėlis, skalda. foot – pėsčiųjų, car – automobilių, gravel – birios dangos. */
   const BASE = { foot: { cover: 6, sand: 5, gravel: 20, name: 'pėsčiųjų' }, car: { cover: 8, sand: 5, gravel: 30, name: 'automobilių' }, gravel: { cover: 5, sand: 0, gravel: 15, name: 'birios dangos' } };
@@ -152,7 +156,7 @@
     const F = (N.FENCES || {})[s.fence];
     if (F && F.price !== undefined && s.fence !== 'none' && N.sitePolygon) {
       const pts = N.sitePolygon(p);
-      out.push({ ref: 'fence', kind: 'fence', geom: { t: 'line', pts, closed: true }, cfg: { family: s.fence, h: s.fenceH || 150, gates: [{ at: along(pts, true, gatePoint(p)), w: 400, kind: F.style === 'hedge' ? 'gap' : 'gate' }] } });
+      out.push({ ref: 'fence', kind: 'fence', geom: { t: 'line', pts, closed: true }, cfg: { family: s.fence, h: s.fenceH || 150, product: s.fenceProduct, gateProduct: s.fenceGateProduct, gates: [{ at: along(pts, true, gatePoint(p)), w: 400, kind: F.style === 'hedge' ? 'gap' : 'gate' }] } });
     }
     (p.rooms || []).filter((r) => N.isOutdoor && N.isOutdoor(r) && r.pts && r.pts.length >= 3).forEach((r) => {
       const [kind, cfg] = zoneKind(r);
@@ -187,9 +191,20 @@
     return res;
   }
 
+  /** Tako juosta: polilinija, išplėsta į abi puses per w/2 (cm) – poligonas (kairysis kraštas pirmyn, dešinysis atgal). Aštrių posūkių kampai – pagal vidurinę normalę. */
+  function stripPoly(pts, w) {
+    const h = (w || 100) / 2, n = pts.length, L = [], R = [];
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+      L.push([pts[i][0] - dy * h, pts[i][1] + dx * h]); R.push([pts[i][0] + dy * h, pts[i][1] - dx * h]);
+    }
+    return L.concat(R.reverse()).map((v) => [Math.round(v[0]), Math.round(v[1])]);
+  }
   /** Objekto pėdsakas (poligonas cm): poligonai – patys, baldai ir kiti taškiniai – katalogo stačiakampis, linijos – juosta. */
   function footprint(o) {
     if (o.geom.t === 'polygon') return o.geom.pts;
+    if (o.kind === 'path' && o.geom.pts.length >= 2) return stripPoly(o.geom.pts, (o.cfg && o.cfg.w) || DEF.path.w);
     const c = (N.ITEMS || {})[o.item ? o.item.cat : o.cfg.cat] || {};
     if (o.geom.t === 'point') {
       const it = o.item || { x: o.geom.pts[0][0], y: o.geom.pts[0][1], rot: o.cfg.rot || 0 }, dm = o.dm || { w: o.cfg.w || c.w || 50, d: o.cfg.d || c.d || 50 };
@@ -239,6 +254,36 @@
   const yearOf = (p) => { const t = p && p.site && p.site.time; return t && t.year != null && isFinite(+t.year) ? +t.year : null; };
   const seasonOf = (p) => (p && p.site && p.site.time && p.site.time.season) || 'summer';
   /** Augalo parametrai: { species, h0, H, W, Y }. o – aplinkos objektas (susietas su daiktu arba laisvas). Susieto daikto nubraižytas dydis – brandus. */
+  /* ---- Girliandos (L / sodas): komplektai su šaltiniu; kainos registruojamos N.PRICES (PriceBook skaito kvietimo metu).
+     Kaina iš paieškos rezultatų puslapio (varle.lt, 2026-12-19) – būsena „Reikia patikrinti“; montavimas – savarankiškas (darbas 0 €, prielaida). */
+  const GARLAND = {
+    led: { code: 'APL-GIR-01', name: 'Lauko LED girlianda, 9,5 m (ProGarden)', len: 950, price: 28.99, solar: false, src: 'varle.lt: ProGarden lauko lempučių girlianda LED 9,5 m (10 vnt.) – 28,99 €', url: 'https://www.varle.lt/kaledines-girliandos/progarden-lauko-lempuciu-girlianda-led-95-m-10-vnt--41475015.html' },
+    solar: { code: 'APL-GIR-02', name: 'Girlianda su saulės baterija, 10 m (LQWELL)', len: 1000, price: 21.99, solar: true, src: 'varle.lt: LQWELL lauko girliandos su saulės energija 10 m – 21,99 €', url: 'https://www.varle.lt/kaledines-girliandos/lqwell-lauko-girliandos-su-saules-energija-10-m--49832083.html' },
+  };
+  function regGarland() {
+    if (!N.PRICES) return;
+    Object.values(GARLAND).forEach((g) => {
+      if (N.PRICES[g.code]) return;
+      N.PRICES[g.code] = { m: g.price, d: 0, h: 0, u: 'kompl.', name: g.name, src: 'est', checked: false, status: 'Reikia patikrinti', source: g.src + ' (' + g.url + ')', date: '2026-12-19', tab: 'Aplinka (L)', note: 'kaina iš paieškos rezultato; montavimas savarankiškas – darbas 0 € (prielaida, tikslinama)' };
+    });
+  }
+  /* ---- Tvorų gaminiai (X / Išorė: data/isore/tvoros.json → N.ISORE_DATA.tvoros, kraunama N.Isore.load('fences')) ----
+     Gaminys keičia tik medžiagos dalį: kaina = gaminio medžiaga + bazinio kodo (APL-01, TVR-04, TVR-07) įrengimo darbas (prielaida – tikslinama). */
+  const fenceRows = (kinds) => { const r = (N.ISORE_DATA && N.ISORE_DATA.tvoros && N.ISORE_DATA.tvoros.rows) || []; return kinds ? r.filter((x) => kinds.includes(x.kind)) : r; };
+  const fenceRow = (id) => (id ? fenceRows().find((r) => r.id === id) || null : null);
+  /** Medžiaga €/m tvoros: €/m – kaip yra; €/m² × aukštis; €/vnt segmentas ÷ segmento plotis. Kitaip – null (gaminio į tvorą nepaverčiame). */
+  function fenceMatPerM(r, hm) {
+    const P = (r && r.price) || {};
+    if (P.material == null || !(P.material > 0)) return null;
+    if (P.unit === '€/m') return P.material;
+    if (P.unit === '€/m²') return P.material * hm;
+    if (P.unit === '€/vnt' && r.kind === 'fence-panel' && r.dims && r.dims.plotis_mm) return P.material / (r.dims.plotis_mm / 1000);
+    return null;
+  }
+  /** Vartų / vartelių gaminio kaina €/vnt (įranga – automatika – atmetama). */
+  const gateMat = (r) => { const P = (r && r.price) || {}; return P.material > 0 && /vnt|kompl/.test(P.unit || '') && !/automatik/i.test(r.name || '') ? P.material : null; };
+  const fenceProd = { rows: fenceRows, row: fenceRow, perM: fenceMatPerM, gate: gateMat };
+
   /* ---- GRK-27: lentelės lapas „Augalų augimas“ (plants-growth.js, window.SHEET_PLANTS) – rūšių dydžiai sodinant ir po 5, 10, 20 m. ----
      Tarp lentelės taškų – tiesinė interpoliacija (monotoniška, nes lentelės dydžiai nemažėja); po 20 m. – artėjimas prie suaugusio dydžio
      M − (M − v20)·e^(−k(t − 20)), k = (v20 − v10) / 10 / (M − v20) (tas pats nuolydis ties 20 m.). Dydžiai cm. */
@@ -432,7 +477,7 @@
      Kryptis D8: stačiausio nuolydžio kaimynas; lokalūs minimumai, kurių sritis neliečia sklypo krašto, – balos; langelis ≤ 1 m nuo namo,
      kurio srautas artėja prie sienos (arba stovi prie jos), – „srautas į pamatą“. Kiekis – racionalusis metodas Q = C · i · A
      (i – projektinis lietaus intensyvumas, l/(s·ha), numatyta 130 – prielaida; C pagal dangą). Lietvamzdžiai – N.Core.facade.downpipes(p) (Modulis C), jei yra. */
-  const RUNOFF_C = { roof: 0.9, paving: 0.8, gravel: 0.5, deck: 0.7, lawn: 0.15, bed: 0.2, pool: 1.0 };
+  const RUNOFF_C = { roof: 0.9, paving: 0.8, gravel: 0.5, deck: 0.7, lawn: 0.15, bed: 0.2, pool: 1.0, pond: 1.0, path: 0.8 };
   const RAIN_I = 130;
   function water(p, opt) {
     opt = opt || {};
@@ -521,7 +566,7 @@
     if (roofA > 0) catchments.push({ id: 'roof', kind: 'roof', name: 'Stogas', C: RUNOFF_C.roof, A: r2(roofA), Q: Q(RUNOFF_C.roof, roofA) });
     let objs = [];
     try { objs = opt.objs || derive(p).objs; } catch (e) { objs = []; }
-    objs.filter((o) => o.geom.t === 'polygon' && o.q).forEach((o) => {
+    objs.filter((o) => (o.geom.t === 'polygon' || o.kind === 'path') && o.q).forEach((o) => {
       const gravel = o.kind === 'paving' && (o.cfg.base === 'gravel');
       const C = o.cfg.C != null ? o.cfg.C : gravel ? RUNOFF_C.gravel : RUNOFF_C[o.kind] != null ? RUNOFF_C[o.kind] : 0.5;
       const A = o.q.area || 0;
@@ -558,7 +603,8 @@
     const lines = [], q = {};
     const L = (code, qty, unit, name, basis, extra) => { if (qty > 0 && PRICE(code)) lines.push(Object.assign({ code, qty, unit, name, basis, el, level: lv, mult: 1 }, extra || {})); };
     const inc = (code, qty, unit, name, basis, of, extra) => L(code, r2(qty), unit, name + ' (kaina įskaičiuota: ' + String((PRICE(of) || {}).name || of) + ')', basis, Object.assign({ incl: of }, extra || {}));
-    const pts = o.geom.pts, A = o.geom.t === 'polygon' ? area(pts) : 0, per = o.geom.t === 'polygon' ? lineLen(pts, true) / 100 : 0;
+    const pts = o.geom.pts, isPath = o.kind === 'path', pathW = (cfg.w || DEF.path.w) / 100, pathL = isPath ? lineLen(pts, false) / 100 : 0;
+    const A = o.geom.t === 'polygon' ? area(pts) : isPath ? pathL * pathW : 0, per = o.geom.t === 'polygon' ? lineLen(pts, true) / 100 : isPath ? 2 * pathL : 0;
     const zoneName = o.room ? o.room.name || ((N.ROOM_TYPES || {})[o.room.type] || {}).name || o.room.type : KINDS[o.kind].name;
     const itemLines = (it) => (C.itemLines ? C.itemLines(p, it) : []).map((l) => ({ code: l.id, qty: l.qty, unit: l.unit, name: l.name, mult: l.mult, basis: l.b ? l.b.f : '', el: l.b ? l.b.el : el, level: l.level }));
     const inst = () => o.item || { id: o.id, cat: cfg.cat, level: 0, x: pts[0][0], y: pts[0][1], rot: cfg.rot || 0, w: cfg.w, d: cfg.d, h: cfg.h };
@@ -570,7 +616,9 @@
       return m.price;
     };
     switch (o.kind) {
+      case 'path':
       case 'paving': {
+        if (isPath) q.len = r2(pathL), q.width = r2(pathW);
         const B = BASE[cfg.base] || BASE.foot, sys = surface() || 'DNG-01', bulk = cfg.base === 'gravel' || sys === 'DNG-04';
         q.area = r2(A); q.border = r2(per);
         q.gravel = r2((A * B.gravel) / 100); q.sand = r2((A * B.sand) / 100); q.excavation = r2((A * (B.cover + B.sand + B.gravel)) / 100);
@@ -622,6 +670,14 @@
         if (cfg.mulch) L('DNG-06', q.area, 'm²', zoneName + ': dekoratyvinė skalda', `plotas ${nf(q.area)} m²`);
         break;
       }
+      case 'pond': {
+        // laisvos formos dekoratyvinis tvenkinys: BAS-02 – bazinio ~7 m² (3,5 × 2,0 m) tvenkinio komplektas; kaina proporcinga plotui (prielaida – tikslinama), iškasa atskirai
+        const dep = (cfg.depth || 80) / 100;
+        q.area = r2(A); q.excavation = r2(A * (dep + 0.15)); q.edge = r2(per);
+        L('BAS-02', 1, 'kompl.', zoneName + ': dekoratyvinis tvenkinys', `plotas ${nf(A)} m² ÷ bazinis 7 m² – kaina proporcinga plotui (prielaida – tikslinama), mažiausiai 0,5 komplekto`, { mult: Math.max(0.5, r2(A / 7)) });
+        L('APL-ZEM-01', q.excavation, 'm³', zoneName + ': iškasa ir grunto išvežimas', `plotas ${nf(A)} m² × (gylis ${nf(dep)} + 0,15) m`);
+        break;
+      }
       case 'pool': {
         const dep = (cfg.depth || 150) / 100;
         q.area = r2(A); q.excavation = r2(A * (dep + 0.3)); q.shell = r2(A + per * dep); q.edge = r2(per); q.equipment = 1;
@@ -648,17 +704,27 @@
           const basis = o.ref === 'fence' ? `sklypo perimetras ${nf(q.len)} m − ${nf(P.gatesLen / 100)} m vartams; stulpų ${q.posts} (žingsnis ${nf(q.step / 100)} m)` : `ilgis ${nf(q.len)} m − vartai ${nf(P.gatesLen / 100)} m; stulpų ${q.posts} (⌈ruožas ÷ ${nf(q.step / 100)} m⌉ + 1)`;
           const hm = (cfg.h || 150) / 100, m2 = F.perM2 ? ` × aukštis ${nf(hm)} m` : '';
           const qq = F.perM2 ? r2(q.fence * hm) : o.ref === 'fence' ? +q.fence.toFixed(1) : q.fence;
-          L(F.price, qq, F.perM2 ? 'm²' : 'm', F.name || KINDS.fence.name, basis + m2, { mult: F.mult || 1, el: o.ref === 'fence' ? [{ k: 'site' }] : el });
+          let mult = F.mult || 1, nm = F.name || KINDS.fence.name, bs = basis + m2;
+          const pr = cfg.product && !F.perM2 && F.style !== 'hedge' ? fenceRow(cfg.product) : null, pm = pr ? fenceMatPerM(pr, hm) : null, bp = PRICE(F.price);
+          if (pm != null && bp && (bp.m || 0) + (bp.d || 0) > 0) {
+            mult = (pm + (bp.d || 0)) / ((bp.m || 0) + (bp.d || 0)); nm = `${F.name || KINDS.fence.name}: ${pr.name}`; q.product = pr.id; q.productPerM = r2(pm);
+            bs += `; gaminys „${pr.name}“ ${nf(pm)} €/m (medžiaga${pr.price.verified ? '' : ', nepatikrinta'}; ${pr.price.unit}) + įrengimas ${nf(bp.d || 0)} €/m (bazinio kodo darbas – prielaida, tikslinama)`;
+          }
+          L(F.price, qq, F.perM2 ? 'm²' : 'm', nm, bs, { mult, el: o.ref === 'fence' ? [{ k: 'site' }] : el });
         }
         const gEl = { el: o.ref === 'fence' ? [{ k: 'site' }] : el };
         if (F.style !== 'hedge' && q.gates) {
           if (PRICE('TVR-04')) {
-            L('TVR-04', q.gates, 'vnt', 'Stumdomi kiemo vartai', q.gates + ' vnt.', gEl);
+            const gr = fenceRow(cfg.gateProduct), gm = gr ? gateMat(gr) : null, g4 = PRICE('TVR-04'), gt = (g4.m || 0) + (g4.d || 0);
+            if (gm != null && gt > 0) { q.gateProduct = gr.id; L('TVR-04', q.gates, 'vnt', 'Vartai: ' + gr.name, `${q.gates} vnt. × ${nf(gm)} € (gaminio kaina; įrengimas – pagal bazinį kodą, prielaida)`, Object.assign({ mult: gm / gt }, gEl)); }
+            else L('TVR-04', q.gates, 'vnt', 'Stumdomi kiemo vartai', q.gates + ' vnt.', gEl);
             L('TVR-05', q.gates, 'vnt', 'Vartų pamatas', q.gates + ' vnt.', gEl);
             if (cfg.auto !== false) L('TVR-06', q.gates, 'kompl.', 'Vartų automatika', q.gates + ' kompl.', gEl);
           } else L('APL-02', q.gates, 'vnt', (PRICE('APL-02') || {}).name, q.gates + ' vnt.', gEl);
         }
-        L('TVR-07', q.wickets, 'vnt', 'Varteliai', q.wickets + ' vnt.');
+        { const wr = fenceRow(cfg.wicketProduct), wm = wr ? gateMat(wr) : null, w7 = PRICE('TVR-07'), wt = w7 ? (w7.m || 0) + (w7.d || 0) : 0;
+          if (wm != null && wt > 0) { q.wicketProduct = wr.id; L('TVR-07', q.wickets, 'vnt', 'Varteliai: ' + wr.name, `${q.wickets} vnt. × ${nf(wm)} € (gaminio kaina; įrengimas – pagal bazinį kodą, prielaida)`, { mult: wm / wt }); }
+          else L('TVR-07', q.wickets, 'vnt', 'Varteliai', q.wickets + ' vnt.'); }
         break;
       }
       case 'hedge': {
@@ -671,6 +737,14 @@
           q.plants = Math.ceil(q.len * dn - 1e-9);
           L(cfg.species, q.plants, 'vnt', `${KINDS.hedge.name}: ${r.name}${r.size ? ' (' + r.size + ')' : ''}`, `⌈ilgis ${nf(q.len)} m × ${nf(dn, 2)} vnt/m⌉ = ${q.plants}`);
         } else L(cfg.price || 'AUG-03', q.len, 'm', KINDS.hedge.name, `ilgis ${nf(q.len)} m; augalų ⌈${nf(q.len)} m × ${cfg.density || 2} vnt/m⌉ = ${q.plants}`, { mult: cfg.mult || 1 });
+        break;
+      }
+      case 'garland': {
+        const g = GARLAND[cfg.type] || GARLAND.led, len = lineLen(pts, false) / 100;
+        q.len = r2(len); q.sets = Math.max(len > 0 ? 1 : 0, Math.ceil(len / (g.len / 100) - 1e-9)); q.solar = g.solar; q.type = cfg.type in GARLAND ? cfg.type : 'led';
+        regGarland();
+        L(g.code, q.sets, 'kompl.', `${KINDS.garland.name}: ${g.name}`, `⌈ilgis ${nf(len)} m ÷ komplekto ${nf(g.len / 100)} m⌉ = ${q.sets} kompl.; ${g.src}`);
+        if (!g.solar) { q.cable = r2(distToHouse(p, pts[0]) / 100); L('ELE-41', q.cable, 'm', 'Girliandos maitinimo kabelis 3×2,5 mm²', `atstumas nuo namo iki pirmo taško ${nf(q.cable)} m`, { agg: true }); }
         break;
       }
       case 'wall': {
@@ -716,7 +790,7 @@
     const X = Object.assign(ctxOf(p), ctx || {});
     const objs = objects(p);
     // likusi veja: atimamos visos poligonų zonos (v1 lauko zonos ir laisvi poligonai, išskyrus pačią likusią veją)
-    X.others = objs.filter((o) => o.geom.t === 'polygon' && !(o.cfg && o.cfg.rest) && !o.item).reduce((s, o) => s + area(o.geom.pts), 0);
+    X.others = objs.filter((o) => (o.geom.t === 'polygon' || (o.kind === 'path' && o.geom.pts.length >= 2)) && !(o.cfg && o.cfg.rest) && !o.item).reduce((s, o) => s + (o.kind === 'path' ? (lineLen(o.geom.pts, false) / 100) * ((o.cfg.w || DEF.path.w) / 100) : area(o.geom.pts)), 0);
     X.objs = objs;
     const res = objs.map((o) => Object.assign(o, deriveOne(p, o, X)));
     // smulkių komponentų eilutės (agg: duobės, mulčias, kabelis) sąmatoje sujungiamos pagal kodą ir pavadinimą; objekto eilutės lieka objs[i].lines
@@ -786,5 +860,5 @@
     return S.objects.length < n;
   }
 
-  C.site = { toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();
