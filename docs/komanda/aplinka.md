@@ -13,7 +13,7 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 2. [x] „Kalva“ 2D/3D neatitikimas + testas – 2026-12-19.
 3. [x] Reljefo šablonai SVG paveikslėliais + aukščių skirtumo slankiklis + kryptis – 2026-12-19.
 4. [x] Tinklelis kas 1–20 m su taškų aukščiais (`p.site.points`) – 2026-12-19.
-5. [ ] Sklypas prieš namą ir po jo; oro tarpas po namu 3D.
+5. [x] Sklypas prieš namą ir po jo; oro tarpas po namu 3D – 2026-12-19.
 6. [ ] Paruošimo pasiūlymai be AI (lyginimas + sienutės, cokolinis aukštas, aukšti pamatai) su kaina ir kiekiais.
 7. [ ] `parts3d/i-site.js` – tikroviškas reljefas 3D.
 8. [ ] Sodas: augalų katalogo plėtra, takai, tvoros, vandens telkiniai, apšvietimas.
@@ -42,6 +42,10 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - Skydelis „Reljefas“ → „Tikslus režimas“: žingsnis 1/2/5/10/20 m (kortelės arba skaičius), pradinės aukščių reikšmės – iš dabartinio paviršiaus; lentelė su įvedamais aukščiais (≤ 300 taškų), kitaip taškas pasirenkamas plane. `p.site.grid = { step }`, taškai `src: 'grid'`, interpoliacija – lango Ermito kreivė (20 000 skaičiavimų su 1 m tinkleliu – 11 ms).
 - Tinklelio taškų nei tempti, nei trinti, nauji nededami (parenkamas artimiausias mazgas); tankiam tinkleliui žymos plane retinamos. Testas `tests/aplinka-tinklelis.js`.
 
+### 5. Sklypas prieš / po namo, oro tarpas – padaryta
+- Be namo (tuščias projektas) reljefo kortelės, tinklelis ir taškai veikia; namas vėliau braižomas ant suformuoto sklypo. `T.airGap(p)`: tarpas tarp žemės ir grindų konstrukcijos apačios (ant grunto −45, poliai −plokštės storis; rūsio namui nėra); skydelyje kiekiai, plane užrašas, 3D gintaro stulpeliai (`parts3d/i-site.js`, `view3d.js` perkurtas), jungiklis `p.site.gapView`. Testas `tests/aplinka-sklypas-pries-nama.js`.
+- → P: `renderEmpty()` (app.js) dengia sklypo planą užrašu „Nubraižykite pirmą kambarį“ ir „Aplinka“ žingsnyje – paprašyti nerodyti ext žingsnyje (žr. Prašymai).
+
 ## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
 
 Šaltiniai (skaityta 2026-12-19): [Atviri duomenys](https://www.geoportal.lt/geoportal/atviri-duomenys), [2025 m. Lidar_DR_LT](https://www.geoportal.lt/geoportal/subscribe/-/asset_publisher/I0YH9ZsWns4x/content/2025-m-lidar_dr_lt). Puslapių tekstą skaitė pagalbinis agentas; pati patikrinau, kad ZIP nuoroda atsako 200 ir viduje yra Esri `.gdb`.
@@ -66,4 +70,5 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 
 ## Prašymai
 
+- → P: `app/js/app.js` `renderEmpty()` – nerodyti „Nubraižykite pirmą kambarį“ žingsnyje `ext` (Aplinka), kai pasirinktas sklypo / reljefo skirtukas: dengia sklypo planą, o sklypą galima formuoti prieš namą (Kritikas 1).
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)

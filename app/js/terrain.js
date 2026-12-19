@@ -724,6 +724,40 @@
   };
 
   N.Terrain = { BASE, MARGIN, info, padRect: (p) => { const I = info(p); return I.rect ? I.pad || (I.pad = padRect(I)) : null; }, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, wallSummary, earthworks, foundation, stripSection, zoneAt: (p, x, y) => zoneAt(info(p), x, y), presetPoints, contours, fmtZ, siteOf, RET, isFlat: (p) => info(p).flat && info(p).zb == null && !info(p).zones.length };
+  /* ---------- Oro tarpas po namu (5 užduotis) ----------
+     Tarpas = atstumas nuo grindų konstrukcijos apačios iki žemės po namo kontūru (ten, kur žemė žemesnė). Grindų konstrukcijos apačia: ant grunto
+     (PAM-01 / PAM-02) – grindų pagrindas −45 cm, ant polių (PAM-03) – perdangos apačia (−plokštės storis). Rūsio namui tarpo nėra (rūsio sienos).
+     { max, avg (tik ≥ 10 cm vietose), area (m²), vol (m³), bottom, piles, cells: [{x, y, gap}] (40 cm tinklelis, 3D žymėjimui), sides: {N,E,S,W} didžiausias tarpas prie sienos } */
+  const gapCache = new WeakMap();
+  function airGap(p) {
+    const c = gapCache.get(p);
+    if (c && c.rev === p._rev) return c.v;
+    const I = info(p);
+    let v = null;
+    const lv = p.levels.map((l) => l.idx).filter((i) => i >= 0 && N.levelPolys(p, i).length).sort((a, b) => a - b);
+    if (I.rect && lv.length && !I.basements.length) {
+      const polys = N.levelPolys(p, lv[0]), piles = I.fnd === 'PAM-03';
+      const L0 = p.levels.find((l) => l.idx === 0) || {};
+      const bottom = piles ? -(L0.slab || 30) : BASE, ST = 40, r = I.rect;
+      const cells = []; let sum = 0, area = 0, vol = 0, max = 0;
+      const sides = { N: 0, E: 0, S: 0, W: 0 };
+      for (let y = r.y0 + ST / 2; y < r.y1; y += ST) for (let x = r.x0 + ST / 2; x < r.x1; x += ST) {
+        if (!polys.some((q) => G.inPoly([x, y], q))) continue;
+        const gap = Math.max(0, bottom - ground(p, x, y));
+        if (gap < 10) continue;
+        cells.push({ x, y, gap });
+        sum += gap; area += (ST * ST) / 1e4; vol += (gap * ST * ST) / 1e6; max = Math.max(max, gap);
+        if (y < r.y0 + ST) sides.N = Math.max(sides.N, gap);
+        if (y > r.y1 - ST) sides.S = Math.max(sides.S, gap);
+        if (x < r.x0 + ST) sides.W = Math.max(sides.W, gap);
+        if (x > r.x1 - ST) sides.E = Math.max(sides.E, gap);
+      }
+      v = { max: Math.round(max), avg: cells.length ? Math.round(sum / cells.length) : 0, area: Math.round(area * 10) / 10, vol: Math.round(vol * 10) / 10, bottom, piles, cells, sides };
+    }
+    gapCache.set(p, { rev: p._rev, v });
+    return v;
+  }
+
   /* ---------- Lauko zonos ir namo kontūras (Kritikas 1, KRITINĖ) ----------
      Lauko zona (trinkelės, terasa, veja ...) negali dengti namo kambarių: persidengimas = zonos ploto dalis, kuri patenka į bet kurio aukšto
      (rūsio ir antžeminių) kambario poligoną. Tikrinama mėginių tinkleliu (≥ 10 cm); iki 0,3 m² (prisišliejimas prie sienos ašies) – leidžiama. */
@@ -757,7 +791,7 @@
     });
     return out;
   }
-  N.Terrain.reliefPoints = reliefPoints; N.Terrain.gridPoints = gridPoints; N.Terrain.gridCount = gridCount; N.Terrain.gridInfo = gridInfo; N.Terrain.GRID_MAX = GRID_MAX;
+  N.Terrain.reliefPoints = reliefPoints; N.Terrain.airGap = airGap; N.Terrain.gridPoints = gridPoints; N.Terrain.gridCount = gridCount; N.Terrain.gridInfo = gridInfo; N.Terrain.GRID_MAX = GRID_MAX;
   N.Terrain.zoneOverlap = zoneOverlap;
   N.Terrain.zoneConflicts = zoneConflicts;
   N.Terrain.ZONE_OVERLAP_OK = OVERLAP_OK;

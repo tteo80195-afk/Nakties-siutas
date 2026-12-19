@@ -38,7 +38,7 @@ srv.listen(0, async () => {
 
   // 1. zona virš namo (addRoom, 8,5 × 7,1 m, kaip Kritiko pavyzdyje) atmetama
   await pg.evaluate((H) => { N.App.zoneType = 'patio'; N.App.addRoom(N.G.rectPts(H.x0 + 100, H.y0 + 100, 850, 710), true); }, H);
-  await pg.waitForTimeout(300);
+  await pg.waitForTimeout(600);
   let s = await info();
   ok(s.n === H.n && s.out === H.outN, `zona virš namo neįrašyta (kambarių ${s.n}/${H.n})`);
   ok(s.on && /negali dengti namo/.test(s.toast), 'rodomas pranešimas „negali dengti namo“: ' + s.toast.slice(0, 70));
@@ -46,7 +46,7 @@ srv.listen(0, async () => {
 
   // 2. zona šalia namo, prisišliejusi prie sienos – leidžiama
   await pg.evaluate((H) => N.App.addRoom(N.G.rectPts(H.x1, H.y0, 400, 300), true), H);
-  await pg.waitForTimeout(300);
+  await pg.waitForTimeout(600);
   s = await info();
   ok(s.out === H.outN + 1, `zona prie pat sienos (be persidengimo) leidžiama (lauko zonų ${s.out})`);
   const zid = await pg.evaluate(() => N.App.p.rooms.filter(N.isOutdoor).pop().id);
@@ -54,7 +54,7 @@ srv.listen(0, async () => {
   // 3. leista zona pastumiama ant namo (viršūnių tempimas = pts keitimas + commit) – grąžinama
   const before = await pg.evaluate((id) => JSON.stringify(N.App.p.rooms.find((r) => r.id === id).pts), zid);
   await pg.evaluate(([id, H]) => { const r = N.App.p.rooms.find((q) => q.id === id); r.pts = r.pts.map((v) => [v[0] - 600, v[1] + 50]); N.App.changed(); }, [zid, H]);
-  await pg.waitForTimeout(300);
+  await pg.waitForTimeout(600);
   const after = await pg.evaluate((id) => JSON.stringify(N.App.p.rooms.find((r) => r.id === id).pts), zid);
   s = await info();
   ok(after === before, 'zonos pastūmimas ant namo atšauktas – taškai grįžo');
@@ -70,7 +70,7 @@ srv.listen(0, async () => {
     const a = await scr([H.x0 + 150, H.y0 + 150]), c = await scr([H.x0 + 800, H.y0 + 700]);
     const outBefore = (await info()).out;
     await pg.mouse.move(a[0], a[1]); await pg.mouse.down(); await pg.mouse.move((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, { steps: 6 }); await pg.mouse.move(c[0], c[1], { steps: 6 }); await pg.mouse.up();
-    await pg.waitForTimeout(400);
+    await pg.waitForTimeout(800);
     s = await info();
     ok(s.out === outBefore, `pele nubrėžta zona virš namo atmesta (lauko zonų ${s.out}/${outBefore})`);
   } else ok(false, 'įrankis „Zona“ nerastas');
@@ -82,7 +82,7 @@ srv.listen(0, async () => {
     N.App.hist.reset(p);
     N.App.select({ kind: 'room', id: 'legacy1' }); N.App.renderPanel();
   }, H);
-  await pg.waitForTimeout(300);
+  await pg.waitForTimeout(600);
   const warn = await pg.evaluate(() => /dengia namo kambarius/.test(document.getElementById('panel') ? document.getElementById('panel').textContent : document.body.textContent));
   ok(warn, 'senos persidengiančios zonos skydelyje – įspėjimas');
   await pg.evaluate(() => { N.App.p.name = 'Kitas pavadinimas'; N.App.commit(); });

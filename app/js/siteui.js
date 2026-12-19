@@ -345,6 +345,7 @@
         : 'Juostiniai pamatai: žemoje pusėje cokolis aukštesnis (cokolinis aukštas).';
       h += `<p class="mu">${tip}${c.step ? ` Horizontalės kas ${c.step} cm.` : ''}</p>`;
     }
+    h += gapBlock(p);
     h += formingBlock(p);
     h += `<div class="row"><button class="btn" data-act="tool-epoint">Aukščio taškas</button></div></div>`;
     return h;
@@ -387,9 +388,10 @@
   });
   wrap(A, 'panelInput', function (orig, e, live) {
     const el = e.target, id = el.id, p = this.p;
-    if (id !== 'f-snb' && id !== 'f-swo' && id !== 'f-epz') return orig.call(this, e, live);
+    if (id !== 'f-snb' && id !== 'f-swo' && id !== 'f-epz' && id !== 'f-sgap') return orig.call(this, e, live);
     if (live && id === 'f-epz') return;
     if (this.locked) return this.lockedToast();
+    if (id === 'f-sgap') { site(p).gapView = el.checked; return this.commit(); }
     if (id === 'f-snb') { site(p).neighbors = el.checked; return this.commit(); }
     if (id === 'f-swo') {
       site(p).walkout = el.checked;
@@ -631,6 +633,8 @@
         under += `<path class="t-zgb" d="M${Z.pts.map((v) => v[0].toFixed(0) + ' ' + v[1].toFixed(0)).join('L')}Z"/>`;
         over += `<text class="t-zg" x="${c[0].toFixed(0)}" y="${(c[1] + 16 / s).toFixed(0)}" text-anchor="middle" style="font-size:${fz(11)}px">▽ ${T.fmtZ(Z.z)}</text>`;
       });
+      // oro tarpas po namu: užrašas po namo kontūru
+      { const g = T.airGap(p), r = T.houseRect(p); if (g && r && g.max >= 15) over += `<text class="t-zg" x="${S.x}" y="${(S.y - 24 / s).toFixed(0)}" style="font-size:${fz(11)}px;fill:#b26a00">Oro tarpas po namu iki ${N.fmtN(g.max / 100, 2)} m</text>`; }
       // aukščių pastaba: žymos – nuo 1 aukšto grindų, todėl lygi žemė (−0,45) ir „kalva“ rodo neigiamus skaičius
       if ((sd.points || []).length) over += `<text class="t-clab" x="${S.x}" y="${(S.y - 42 / s).toFixed(0)}" style="font-size:${fz(11)}px">Aukščiai nuo 1 aukšto grindų (±0,00); lygi žemė – ${T.fmtZ(T.BASE)}</text>`;
       // aukščio taškai
@@ -747,6 +751,17 @@
       <path d="${line('g')}" fill="none" stroke="#4f7a3a" stroke-width="2"/>
       <path d="${line('zr')}" fill="none" stroke="#2a6fb0" stroke-width="1.2" stroke-dasharray="4 3"/>
       <text x="10" y="${H - 3}" font-size="9" fill="#4f7a3a">— žemė prie sienų</text><text x="105" y="${H - 3}" font-size="9" fill="#2a6fb0">- - įšalo riba</text><text x="190" y="${H - 3}" font-size="9" fill="#6d6d6d">▇ pamatai (išklotinė)</text></svg>`;
+  }
+  /** Oro tarpas po namu: kiekiai ir paaiškinimas pagal pamatus; 3D žymėjimo jungiklis. */
+  function gapBlock(p) {
+    const g = T.airGap(p);
+    if (!g || g.max < 15) return '';
+    const m = (v) => N.fmtN(v / 100, 2), sd = { N: 'šiaurėje (plano viršuje)', S: 'plano apačioje', W: 'kairėje', E: 'dešinėje' };
+    const worst = Object.entries(g.sides).sort((a, b) => b[1] - a[1])[0];
+    let h = `<div><h2>Oro tarpas po namu</h2><div class="kpi"><div><b>iki ${m(g.max)} m</b><span>didžiausias</span></div><div><b>${f1(g.vol)} m³</b><span>oro tūris</span></div><div><b>${f1(g.area)} m²</b><span>plotas po namu</span></div></div>`;
+    h += `<p class="mu">Tarpas tarp žemės ir grindų konstrukcijos apačios (${T.fmtZ(g.bottom)})${worst[1] >= 15 ? `; didžiausias ${sd[worst[0]]} – ${m(worst[1])} m` : ''}. ${g.piles ? 'Poliai: tarpas lieka atviras – jį galima uždengti cokolio juosta ar užpildyti (žr. paruošimo pasiūlymus).' : 'Pamatai ant grunto: tarpą užpildo žemės užpylimas (įskaičiuota žemės balanse) arba aukštesnis cokolis.'}</p>`;
+    h += `<label class="f"><span><input type="checkbox" id="f-sgap" ${site(p).gapView === false ? '' : 'checked'}> Rodyti tarpą 3D vaizde (gintaro spalva)</span></label></div>`;
+    return h;
   }
   function formingBlock(p) {
     const I = T.info(p), s = site(p), fnd = (p.exterior || {}).foundation || 'PAM-01';

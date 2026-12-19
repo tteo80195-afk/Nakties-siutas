@@ -9963,15 +9963,35 @@ vec3 NamasAgX( vec3 color ) {
     view.siteObjCount = n;
     return n;
   }
+  /** Oro tarpas po namu (N.Terrain.airGap): permatomi gintaro spalvos stulpeliai nuo žemės iki grindų konstrukcijos apačios (p.site.gapView === false – išjungta). */
+  function buildAirGap(view) {
+    const p = view.p, s = (p && p.site) || {};
+    if (!p || !N.Terrain || !N.Terrain.airGap || s.gapView === false) return 0;
+    const g = N.Terrain.airGap(p);
+    if (!g || g.max < 15 || !g.cells.length) return 0;
+    const geo = new T.BoxGeometry(1, 1, 1), m = new T.MeshBasicMaterial({ color: 0xffb300, transparent: true, opacity: 0.38, depthWrite: false });
+    const im = new T.InstancedMesh(geo, m, g.cells.length), mx = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(), ps = new T.Vector3();
+    g.cells.forEach((c, i) => {
+      const h = M(c.gap);
+      ps.set(M(c.x), M(g.bottom) - h / 2, M(c.y)); sc.set(M(40) * 0.98, h, M(40) * 0.98);
+      mx.compose(ps, q, sc); im.setMatrixAt(i, mx);
+    });
+    im.instanceMatrix.needsUpdate = true;
+    im.userData.disposable = true; im.userData.airGap = true; im.castShadow = false; im.receiveShadow = false; im.renderOrder = 5;
+    view.root.add(im);
+    view.airGapCells = g.cells.length;
+    return g.cells.length;
+  }
   P.rebuild = function (...a) {
     const r = _rebuild.apply(this, a);
     try {
       const n = buildSiteObjects(this);
+      buildAirGap(this);
       if (n || N.Core.site.yearOf(this.p) != null || N.Core.site.seasonOf(this.p) !== 'summer') setTime(this);
       if (n) this._updateVisibility();
       this.dirty = true;
     } catch (e) { console.error('3D aplinka', e); }
     return r;
   };
-  N.Site3D = { GEN, build: buildSiteObjects, setTime };
+  N.Site3D = { GEN, build: buildSiteObjects, setTime, airGap: buildAirGap };
 })();
