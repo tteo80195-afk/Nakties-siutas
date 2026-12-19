@@ -54,6 +54,11 @@
       if (e.hasAttribute('aria-label') || e.hasAttribute('aria-labelledby') || (e.labels && [...e.labels].some((l) => txt(l)))) return;
       let s = e.getAttribute('placeholder') || e.getAttribute('title') || '';
       if (!s) { const pv = e.previousElementSibling; if (pv && /^(SPAN|B|EM|SMALL|STRONG)$/.test(pv.tagName)) s = txt(pv); }
+      if (!s) { // E1: kitų sričių skydeliai – artimiausio konteinerio užrašas (pvz. <div><b>Durų tipas</b> … <select>), kitaip – pasirinkta reikšmė
+        const box = e.parentElement, lab = box && [...box.children].find((c) => c !== e && /^(SPAN|B|EM|SMALL|STRONG|LABEL|H3|H4|DIV)$/.test(c.tagName) && !c.querySelector('input,select,textarea') && txt(c));
+        if (lab) s = txt(lab).slice(0, 60);
+        else if (e.tagName === 'SELECT' && e.selectedOptions && e.selectedOptions[0]) s = 'Pasirinkimas: ' + txt(e.selectedOptions[0]).slice(0, 50);
+      }
       if (s) { e.setAttribute('aria-label', s.trim()); n++; }
     });
     return n;
