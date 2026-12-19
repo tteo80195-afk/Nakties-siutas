@@ -15,6 +15,7 @@
       src: 'sheet', checked: r.status === 'Užpildyta', status: r.status, source: r.src, date: r.date, rev: META.rev, tab: 'Aplinka', note: r.note,
     };
   });
+  if (N.applyPriceRev) N.applyPriceRev(); // K: pataisos (prices.js N.PRICE_REV) – ir lapo „Aplinka“ kodams (DNG-01 …)
   const has = (id) => !!N.PRICES[id];
   /** Lauko daiktai: [katalogo id, lapo kodas, daugiklis (null – palikti esamą)]. */
   const ITEMS = [
