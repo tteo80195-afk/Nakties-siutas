@@ -25,6 +25,7 @@ const chk = (name, ok, info) => { res.push({ name, ok: !!ok, info }); console.lo
   const watch = (P) => { P.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); P.on('console', (m) => { if (m.type() === 'error' && !/favicon|404|Failed to load resource/.test(m.text())) errs.push(m.text()); }); };
   watch(pg);
   await pg.goto(base); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(2000);
+  await pg.click('#start [data-act="templates"]'); await pg.waitForTimeout(800); // E1.3: šablonų sąrašas – per „Pradėti nuo šablono“
   await pg.click('[data-tpl="seimos-100"]'); await pg.waitForTimeout(4000);
   await pg.evaluate(() => { const A = N.App; A.p.eng = N.Eng.generate(A.p); A.commit(); A.plan.fit(); });
   await pg.waitForTimeout(600);

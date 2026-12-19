@@ -1,6 +1,6 @@
 # „Pastatyk savo pirmą namą“ – vedlio patikra (CED-32)
 
-Sugeneruota: 2026-12-19 11:06 · `node tests/misija.js`
+Sugeneruota: 2026-12-19 11:51 · `node tests/misija.js`
 
 Vedlys (pirmo paleidimo gidas): 10 žingsnių paprasta kalba (sveiki → nuo ko pradėti → sklypas → sienos → kambariai → langai ir durys → stogas ir 3D → perspėjimai → kaina ir statyba → paketas statybininkui), be taškų ir lygių. 4–6 žingsniai laukia veiksmo (yra „Parodyk už mane“).
 Kiekvieno žingsnio atlikimas atpažįstamas iš projekto būsenos (tikrinama kas 0,6 s), reikiamas mygtukas paryškinamas pulsuojančiu rėmeliu. Galima praleisti, grįžti, užverti („×“ – tęsti vėliau);
@@ -8,7 +8,7 @@ būsena saugoma localStorage („nk-mission“). Pasiūlymas – pradžios ekran
 
 ## Automatinis naujoko perėjimas
 
-Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **112.2 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
+Pasiūlymas pradžios ekrane matomas: taip. Iš viso: **16 veiksmai** (spustelėjimai ir įvedimai), **118.1 s** (įskaitant PDF su 4 vaizdais programiniu WebGL).
 Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | # | Veiksmas | Spaudžiama | Tuo metu paryškinta |
@@ -32,16 +32,16 @@ Baigta: taip; atlikta 10 iš 10, praleista 0. PDF atsisiųstas: ne.
 
 | Etapas | Laikas nuo pradžios, s | Veiksmų | Dabartinis žingsnis (0–10) |
 |---|---|---|---|
-| pradėta | 1.1 | 1 | 0 |
-| 2 pasirinktas šablonas | 4.3 | 3 | 2 |
-| 3 sklypas | 6.2 | 4 | 3 |
-| 4 sienos | 10.0 | 6 | 4 |
-| 5 kambariai | 12.6 | 8 | 5 |
-| 6 langai ir durys | 16.8 | 10 | 6 |
-| 7 stogas | 18.9 | 11 | 7 |
-| 8 perspėjimai | 19.8 | 12 | 8 |
-| 9 kaina | 20.5 | 13 | 9 |
-| 10 PDF | 112.1 | 16 | 10 |
+| pradėta | 1.2 | 1 | 0 |
+| 2 pasirinktas šablonas | 5.5 | 3 | 2 |
+| 3 sklypas | 7.7 | 4 | 3 |
+| 4 sienos | 12.0 | 6 | 4 |
+| 5 kambariai | 14.6 | 8 | 5 |
+| 6 langai ir durys | 20.0 | 10 | 6 |
+| 7 stogas | 23.1 | 11 | 7 |
+| 8 perspėjimai | 24.5 | 12 | 8 |
+| 9 kaina | 26.4 | 13 | 9 |
+| 10 PDF | 118.0 | 16 | 10 |
 
 Paskutinė kortelė: „Pirmo paleidimo gidas / × / Jūsų pirmasis namas paruoštas! / Per 1 min. susikūrėte namą, pamatėte jo kainą ir sužinojote, kaip atsisiųsti paketą statybininkui. Viską galite keisti toliau – kaina ir brėžiniai atsinaujins patys. / Baigti“
 
@@ -61,14 +61,14 @@ Dabar kiekvienas žingsnis turi „Atidaryti …“ (perjungia skiltį ar įrank
 | welcome | OK | po „Atidaryti“: skiltis plan, įrankis select; paryškinta —; kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [340,663,1100,890] |
 | start (pradžios ekranas) | OK | kortelė apačioje: taip, ekrano paraštė apačioje 232 px ≥ kortelės 208 px |
 | start | OK | po „Atidaryti“: skiltis plan, įrankis select; paryškinta #st-tpl (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [340,682,1100,890] |
-| site | OK | po „Atidaryti“: skiltis ext, įrankis select; paryškinta #f-sw (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,591,967,878] |
-| walls | OK | po „Atidaryti“: skiltis plan, įrankis room; paryškinta tool room (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,531,967,878] |
-| rooms | OK | po „Atidaryti“: skiltis plan, įrankis select; paryškinta #svg (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,551,967,878] |
-| openings | OK | po „Atidaryti“: skiltis plan, įrankis window; paryškinta tool window (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,551,967,878] |
-| roof | OK | po „Atidaryti“: skiltis ext, įrankis select; paryškinta rt (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,571,967,878] |
-| warnings | OK | po „Atidaryti“: skiltis cost, įrankis select; paryškinta nf nk-u (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,571,967,878] |
-| price | OK | po „Atidaryti“: skiltis cost, įrankis select; paryškinta tab build (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,591,967,878] |
-| pdf | OK | po „Atidaryti“: skiltis cost, įrankis select, meniu atidarytas; paryškinta menu pdf (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [637,571,967,878] |
+| site | OK | po „Atidaryti“: skiltis ext, įrankis select; paryškinta #f-sw (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [758,591,1088,878] |
+| walls | OK | po „Atidaryti“: skiltis plan, įrankis room; paryškinta tool room (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [758,531,1088,878] |
+| rooms | OK | po „Atidaryti“: skiltis plan, įrankis select; paryškinta #svg (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [758,551,1088,878] |
+| openings | OK | po „Atidaryti“: skiltis plan, įrankis window; paryškinta tool window (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [758,551,1088,878] |
+| roof | OK | po „Atidaryti“: skiltis ext, įrankis select; paryškinta rt (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [758,571,1088,878] |
+| warnings | OK | po „Atidaryti“: skiltis cost, įrankis select; paryškinta nf nk-u (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [196,66,526,373] |
+| price | OK | po „Atidaryti“: skiltis cost, įrankis select; paryškinta tab build (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [196,66,526,353] |
+| pdf | OK | po „Atidaryti“: skiltis cost, įrankis select, meniu atidarytas; paryškinta menu pdf (matoma); kortelė uždengia paryškintą: ne, tuščio plano kortelę: ne; kortelė [196,66,526,373] |
 
 Ekrano nuotraukos: misija-t8-pradzia.png, misija-t8-site.png, misija-t8-walls.png, misija-t8-roof.png.
 

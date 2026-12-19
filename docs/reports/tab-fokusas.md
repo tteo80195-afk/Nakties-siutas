@@ -22,7 +22,7 @@ Paleidimas: `node tests/tab-fokusas.js` (Playwright, 1440×900; veiksmai – spu
 | T18 | pranešimas „✓ Kaina“ neuždengia mygtukų | OK | laisva vieta |
 | T18 | pranešimas „Šablonas „Šeimos namas“ “ neuždengia mygtukų | OK | laisva vieta |
 | T18 | mygtukuose nėra „Pataisyti: Taikyti:“ | OK | mygtukų 2, pasikartojančių 0 |
-| T19 | įrankis „Kambarys“ toje pačioje vietoje (5 aukštai) | OK | pradžia: 438; + aukštas: 438; + rūsys: 438; + aukštas (3): 438; + rūsys (2): 438 |
+| T19 | įrankis „Kambarys“ toje pačioje vietoje (5 aukštai) | OK | pradžia: 443; + aukštas: 443; + rūsys: 443; + aukštas (3): 443; + rūsys (2): 443 |
 | — | be konsolės klaidų | OK |  |
 
 Pranešimo vietos: ✓ Langai → nieko; ✓ Kaina → nieko; Šablonas „Še → nieko.

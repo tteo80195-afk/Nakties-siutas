@@ -185,9 +185,10 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
     if (v3) C.push([v3.left + m, v3.bottom - m - H], [v3.right - m - W, v3.bottom - m - H]);
     if (cv) { const bot = q('#bottom'); const yb = (bot ? bot.top : cv.bottom) - m - H; C.push([(lc ? lc.right : cv.left) + m, yb], [cv.right - m - W, yb], [cv.right - m - W, cv.top + m]); }
     if (v3 && bar) C.push([v3.right - m - W, bar.bottom + m]);
+    if (v3 && cv) C.push([cv.right + m, v3.bottom - m - H], [v3.right - m - W, cv.top - m - H]); // E1.2: šalia 2D langelio arba virš jo
     if (pan) C.push([pan.left - m - W, pan.bottom - m - H]);
     C.push([196, 66]);
-    const av = [[hiEl && RECT(hiEl), 100], [q('#empty'), 60], [q('#mini'), 20], [bar, 20], [q('#floors'), 15], [q('#dock'), 15], [q('.zoomw'), 10], [q('#bottom'), 6], [pan, 8], [q('#menu'), 40], [q('header'), 30], [q('#v3hint'), 10], [$('#main.walk') ? cv : null, 40]]; // pasivaikščiojant planas – minižemėlapis
+    const av = [[hiEl && RECT(hiEl), 100], [q('#empty'), 60], [q('#mini'), 20], [bar, 20], [q('#floors'), 15], [q('#dock'), 15], [q('.zoomw'), 10], [q('#bottom'), 6], [pan, 8], [q('#menu'), 40], [q('header'), 30], [q('#v3hint'), 10], [cv, 40]]; // E1.2: 2D planas – langelis 3D kampe, gidas jo neuždengia (ir pasivaikščiojant – minižemėlapis)
     const cost = ([x, y]) => {
       if (x < 4 || y < 4 || x + W > innerWidth - 4 || y + H > innerHeight - 4) return 1e12;
       return av.reduce((s, [b, w]) => (b ? s + w * Math.max(0, Math.min(x + W, b.right) - Math.max(x, b.left)) * Math.max(0, Math.min(y + H, b.bottom) - Math.max(y, b.top)) : s), 0);

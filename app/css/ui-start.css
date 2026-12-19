@@ -1,0 +1,79 @@
+/* E1.3 ramus pradžios ekranas ir versijos jungiklis (app/js/ui-start.js). Spalvos, tarpai ir spinduliai – app.css kintamieji. */
+#start{background:var(--soft2)}
+/* vaizdai: home | templates | projects */
+#start[data-view=home] .us-chooser,#start:not([data-view]) .us-chooser{display:none}
+#start[data-view=templates] .us-home,#start[data-view=projects] .us-home{display:none}
+#start[data-view=templates] .us-sp,#start[data-view=projects] .us-st{display:none}
+#start[data-view=templates] .us-none{display:none}
+
+/* pradžia */
+#start .us-home{min-height:100%;display:flex;align-items:center;justify-content:center;padding:var(--sp-6,32px) var(--sp-5,24px)}
+#start .us-hero{background:none;color:var(--ink);padding:0;width:100%}
+#start .us-hero .in{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:var(--sp-5,24px)}
+#start .us-hero h1{font:700 clamp(28px,3.4vw,40px)/1.1 Archivo,Inter,system-ui,sans-serif;font-stretch:110%;margin:0;max-width:none;color:var(--ink);letter-spacing:-.01em}
+#start .us-hero .us-lead{margin:calc(var(--sp-3,12px) * -1) 0 0;color:var(--ink2);font-size:var(--fs-lg,16px);max-width:62ch}
+#start .us-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--sp-4,16px);margin:0}
+#start .us-card,#start .us-choices>[data-act=genwish]{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:150px;padding:var(--sp-5,24px);border:1px solid var(--line);border-radius:var(--r-lg,16px);background:var(--card);color:var(--ink);font-size:var(--fs-md,14px);transition:border-color .15s,box-shadow .15s,transform .15s}
+#start .us-card svg{width:40px;height:40px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:var(--sp-2,8px)}
+#start .us-card b{font-size:var(--fs-xl,20px);font-weight:600}
+#start .us-card span{color:var(--mut)}
+#start .us-card:hover,#start .us-choices>[data-act=genwish]:hover{border-color:var(--blue);box-shadow:0 8px 24px var(--shadow);transform:translateY(-1px)}
+#start .us-choices>[data-act=genwish]{font-weight:600;font-size:var(--fs-xl,20px);line-height:1.3}
+#start .us-choices>[data-act=genwish]::before{content:"";width:40px;height:40px;margin-bottom:var(--sp-2,8px);background:var(--blue);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8 14h20M36 14h4M8 24h6M22 24h18M8 34h16M32 34h8'/%3E%3Ccircle cx='32' cy='14' r='4'/%3E%3Ccircle cx='18' cy='24' r='4'/%3E%3Ccircle cx='28' cy='34' r='4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8 14h20M36 14h4M8 24h6M22 24h18M8 34h16M32 34h8'/%3E%3Ccircle cx='32' cy='14' r='4'/%3E%3Ccircle cx='18' cy='24' r='4'/%3E%3Ccircle cx='28' cy='34' r='4'/%3E%3C/svg%3E") center/contain no-repeat}
+#start .us-links{display:flex;flex-wrap:wrap;gap:var(--sp-2,8px) var(--sp-4,16px);margin-top:calc(var(--sp-3,12px) * -1)}
+#start .us-link{border:0;background:none;padding:4px 0;color:var(--blue);font-size:var(--fs-md,14px);font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--blue) 35%,transparent)}
+#start .us-link:hover{text-decoration-color:currentColor}
+/* versija */
+#start .us-version{display:flex;flex-direction:column;gap:var(--sp-2,8px);padding-top:var(--sp-4,16px);border-top:1px solid var(--line)}
+#start .us-version h2,#start .us-recent h2{font:600 var(--fs-md,14px)/1.3 Inter,system-ui,sans-serif;margin:0;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+#start .us-vopts{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3,12px)}
+#start .us-vopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:var(--sp-3,12px) var(--sp-4,16px);border:1px solid var(--line);border-radius:var(--r-md,10px);background:var(--card);color:var(--ink)}
+#start .us-vopt b{font-weight:600;font-size:var(--fs-lg,16px);display:flex;align-items:center;gap:8px}
+#start .us-vopt b::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+#start .us-vopt span{color:var(--mut);font-size:var(--fs-sm,12.5px)}
+#start .us-vopt.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset;background:var(--soft)}
+#start .us-vopt.on b::before{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 2px var(--card)}
+#start .us-note{margin:0;color:var(--mut);font-size:var(--fs-sm,12.5px)}
+/* paskutiniai projektai */
+#start .us-recent{display:flex;flex-direction:column;gap:var(--sp-2,8px)}
+#start .us-rh{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3,12px)}
+#start .us-recent ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--sp-2,8px)}
+#start .us-proj{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-md,10px);background:var(--card);color:var(--ink)}
+#start .us-proj b{font-weight:600;font-size:var(--fs-md,14px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#start .us-proj span{color:var(--mut);font-size:var(--fs-sm,12.5px)}
+#start .us-proj:hover,#start .us-vopt:hover{border-color:var(--blue)}
+/* mission.js pasiūlymas ramiame ekrane */
+#start .us-hero .ms-offer{margin:0;border-color:var(--line);background:var(--card)}
+/* šablonų / projektų vaizdas */
+#start .us-chooser{background:var(--soft2);min-height:100%}
+#start .us-bar{display:flex;align-items:center;gap:var(--sp-4,16px);flex-wrap:wrap;margin-bottom:var(--sp-2,8px)}
+#start .us-back{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#start .us-chooser .us-sp h2,#start .us-chooser .us-st h2{margin-top:var(--sp-3,12px)}
+@media (max-width:640px){#start .us-vopts{grid-template-columns:1fr}#start .us-home{align-items:flex-start}}
+
+/* antraštės jungiklis */
+.us-ver{display:flex;align-items:center;gap:2px;padding:3px;border-radius:var(--r-pill,999px);background:color-mix(in srgb,currentColor 12%,transparent);white-space:nowrap;flex:none}
+.us-ver .us-vl{font-size:var(--fs-sm,12.5px);opacity:.8;padding:0 6px 0 8px}
+.us-ver button{height:30px;padding:0 12px;border:0;border-radius:var(--r-pill,999px);background:none;color:inherit;font-size:13px;font-weight:500}
+.us-ver button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+.us-ver button.on{background:var(--paper);color:var(--blue);font-weight:600;box-shadow:0 1px 3px var(--shadow)}
+@media (max-width:1700px){.us-ver .us-vl{display:none}}
+@media (max-width:1100px){.us-ver button{padding:0 8px;font-size:12.5px}}
+
+/* versijos: paprastoje paslepiamas statybininko žargonas (tą pačią taisyklę turi ir app.css – UI-SHELL) */
+body.v-simple .builder-only{display:none!important}
+/* mission.js pasiūlymas – rami nuoroda tarp kitų nuorodų */
+#start .us-links .ms-offer{display:flex;align-items:baseline;gap:6px;margin:0;padding:0;border:0;border-radius:0;background:none;flex-wrap:nowrap}
+#start .us-links .ms-offer b{font-size:var(--fs-md,14px);font-weight:400;color:var(--mut)}
+#start .us-links .ms-offer span{display:none}
+#start .us-links .ms-offer .btn{min-height:0;height:auto;padding:4px 0;border:0;background:none;box-shadow:none;color:var(--blue);font-size:var(--fs-md,14px);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+#start .us-ms{display:none}
+/* šablonų filtrai „Padėsime išsirinkti“ – suskleidžiami */
+#start details.wiz>summary{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;cursor:pointer;list-style:none}
+#start details.wiz>summary::-webkit-details-marker{display:none}
+#start details.wiz>summary::before{content:"▸";color:var(--mut);transition:transform .15s}
+#start details.wiz[open]>summary::before{transform:rotate(90deg)}
+#start details.wiz>summary b{font-size:var(--fs-lg,16px)}
+#start details.wiz:not([open]){padding-top:12px;padding-bottom:12px}
+/* paprasta versija – viena kaina: rizikų intervalas P50/P90 ir nepatikrintų kainų rezervas (core/price-summary.js, K) nerodomi */
+body.v-simple .price1 .pr-r,body.v-simple .price1 .pr-u{display:none}

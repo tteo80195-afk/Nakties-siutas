@@ -352,6 +352,61 @@
     return `<svg class="thumb" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="${cid}"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}"/></clipPath></defs><g clip-path="url(#${cid})">${N.drawLevel(p, li, { scale: sc, labels: false, noFurniture: false })}</g></svg>`;
   };
 
+  /* ---------- E1.4 judinimo režimas (KELIONE 6): vienu paspaudimu niekas nejuda ----------
+     Vienas paspaudimas tik pažymi; tempimas ant daikto ar tuščioje vietoje – stumdo vaizdą (2D) ar suka kamerą (3D).
+     Daiktas (baldas, augalas, sodo objektas, anga, siena, kambarys, sija) judinamas tik po dvigubo paspaudimo –
+     tada jis „aktyvus“: galima tempti pele, rodyklėmis ir keisti skaičiais skydelyje. Pažymėjus kitą daiktą ar Esc – režimas baigiasi.
+     Bendra 2D (plan2d.js) ir 3D (parts3d/e-view.js, f-edit.js). */
+  const MM = (N.MoveMode = {
+    key: null,
+    k(sel) { return sel && sel.kind ? sel.kind + ':' + (sel.id != null ? sel.id : sel.key != null ? sel.key : '') : null; },
+    /** Ar šis pažymėjimas (numatytai – dabartinis N.App.sel) yra judinimo režime. */
+    is(sel) { if (sel === undefined) sel = N.App && N.App.sel; const k = this.k(sel); return !!k && k === this.key; },
+    on(sel) {
+      const k = this.k(sel);
+      if (!k || k === this.key) return;
+      this.key = k;
+      this.changed();
+    },
+    off() { if (this.key == null) return; this.key = null; this.changed(); },
+    /** Pažymėjimas pasikeitė ne į aktyvų daiktą – režimas baigiamas. */
+    sync(sel) { if (sel === undefined) sel = N.App && N.App.sel; if (this.key != null && this.k(sel) !== this.key) this.off(); },
+    changed() {
+      const A = N.App;
+      if (!A || !A.plan) return;
+      A.plan.svg.classList.toggle('movemode', this.key != null);
+      A.plan.render();
+      if (A.renderPanel && A.sel) A.renderPanel();
+    },
+    /** Dvigubas paspaudimas: tas pats daiktas paspaustas antrą kartą per 450 ms netoli pirmo paspaudimo. */
+    last: null,
+    press(sel, x, y) {
+      const k = this.k(sel), t = performance.now(), L = this.last;
+      this.last = { k, x, y, t };
+      if (k && L && L.k === k && t - L.t < 450 && Math.hypot(x - L.x, y - L.y) < 8) { this.last = null; this.on(sel); return true; }
+      return false;
+    },
+  });
+  /* E1 (kritikas 1): apsauga nuo užstrigimo – nerealaus dydžio kambarys (pvz. 50 × 40 m) neįdedamas, rodomas aiškus pranešimas.
+     Ribos laikinos (tikslūs ribotuvai – E12): kraštinė iki 50 m, plotas iki 1 000 m². */
+  N.SIZE_MAX = { side: 5000, area: 1000 * 1e4 };
+  /** Matmuo metrais su kableliu: 500 cm → „5“, 455 cm → „4,55“. */
+  N.fmtM = (cm) => String(Math.round(cm) / 100).replace('.', ',');
+  /** „4,5“, „4.5“, „4,5 m“, „-2“ → 450, 450, 450, −200 (cm); netinkamas – null. */
+  N.parseM = (str) => { const t = String(str == null ? '' : str).replace(/\s|m$/g, '').replace(',', '.'); const v = Number(t); return t !== '' && isFinite(v) ? Math.round(v * 100) : null; };
+  N.roomSizeErr = (pts) => {
+    if (!pts || pts.length < 3 || pts.some((v) => !isFinite(v[0]) || !isFinite(v[1]))) return N.t ? N.t('Netinkami matmenys.') : 'Netinkami matmenys.';
+    const bb = G.bbox(pts), A = G.absArea(pts), M = N.SIZE_MAX;
+    if (bb.w <= M.side && bb.h <= M.side && A <= M.area) return null;
+    const m = (v) => (N.fmtN ? N.fmtN(v / 100, 1) : (v / 100).toFixed(1));
+    const msg = 'Per didelis kambarys: {w} × {h} m. Didžiausias – {s} m kraštinė ir {a} m² plotas.';
+    const vars = { w: m(bb.w), h: m(bb.h), s: M.side / 100, a: N.fmtN ? N.fmtN(M.area / 1e4, 0) : M.area / 1e4 };
+    return N.t ? N.t(msg, vars) : msg.replace(/\{(\w)\}/g, (x, k) => vars[k]);
+  };
+  // tempimo tipai, kurie daikto nejudina (vaizdas, piešimas, matavimas)
+  const NOMOVE = new Set(['pan', 'rect', 'measure']);
+  const tr = (x, v) => (N.t ? N.t(x, v) : x);
+
   /* ---------- Redaktorius ---------- */
   N.Plan2D = class {
     constructor(svg, app) {
@@ -512,11 +567,17 @@
     /* --- įvykiai --- */
     bind() {
       const svg = this.svg;
-      svg.addEventListener('pointerdown', (e) => this.down(e));
+      svg.addEventListener('pointerdown', (e) => this.gateDown(e));
       svg.addEventListener('pointermove', (e) => this.move(e));
       svg.addEventListener('pointerup', (e) => this.up(e));
       svg.addEventListener('pointercancel', (e) => this.up(e));
-      svg.addEventListener('dblclick', (e) => this.dbl(e));
+      svg.addEventListener('dblclick', (e0) => {
+        const e = this.evAt(e0);
+        this.dbl(e);
+        if (this.tool !== 'select' || this.draft) return;
+        this.dblSelect(e);
+        if (this.app.sel) MM.on(this.app.sel);
+      });
       svg.addEventListener('contextmenu', (e) => e.preventDefault());
       svg.addEventListener('wheel', (e) => {
         e.preventDefault();
@@ -525,15 +586,61 @@
         else { this.view.x -= e.deltaX; this.viewSoon(); }
       }, { passive: false });
     }
+    /** E1.4: paspaudimas per visą apgaubtų down() grandinę (kitų modulių tempimai – sodo objektai, virtuvė, sijos…),
+        po jo – vartai: įrankiu „Žymėti“ daiktas tempiamas tik judinimo režime (dukart paspaudus), kitaip – stumdomas vaizdas. */
+    gateDown(e) {
+      const A = this.app;
+      if (this.tool !== 'select' || e.button !== 0 || this.spaceDown || A.locked || A.engPlace) return this.down(e);
+      MM.sync(); // pažymėjimas pasikeitė kitur (sąrašas, Esc) – ankstesnis aktyvus daiktas nebeaktyvus
+      this.down(e);
+      const moving = this.siteDrag || (this.drag && !NOMOVE.has(this.drag.type));
+      if (MM.press(A.sel, e.clientX, e.clientY)) { // antras greitas paspaudimas – aktyvuota, tempimas leidžiamas iškart
+        if (this.dblSelect(this.evAt(e))) { this.siteDrag = null; this.drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: this.view.x, vy: this.view.y, click: false, gated: true }; }
+        return;
+      }
+      MM.sync();
+      if (!moving || MM.is(A.sel)) return;
+      // neaktyvus daiktas: niekas nejuda – tempimas stumdo planą, pažymėjimas lieka
+      this.siteDrag = null;
+      this.drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: this.view.x, vy: this.view.y, click: false, gated: true };
+    }
+    /** Įvykis su tikruoju elementu po žymekliu: su rodyklės fiksavimu (setPointerCapture) click / dblclick taikinys – visas SVG;
+        rankenėlės, atsiradusios po antro paspaudimo, praleidžiamos. */
+    evAt(e0) {
+      const svg = this.svg;
+      const tg = (document.elementsFromPoint ? document.elementsFromPoint(e0.clientX, e0.clientY) : [document.elementFromPoint(e0.clientX, e0.clientY)]).find((x) => x && svg.contains(x) && !(x.closest && x.closest('[data-k="h"]')));
+      return { target: tg || e0.target, clientX: e0.clientX, clientY: e0.clientY, shiftKey: e0.shiftKey, altKey: e0.altKey, preventDefault: () => e0.preventDefault && e0.preventDefault() };
+    }
+    /** Dukart paspaustas lubinis šviestuvas (vienu paspaudimu jis „praleidžiamas“) – pažymimas jis pats. true – pažymėjimas pakeistas. */
+    dblSelect(e) {
+      this._ceilOk = true;
+      const h = this.hit(e);
+      this._ceilOk = false;
+      if (!(h && h.kind === 'item' && this.isCeil(e.target && e.target.closest && e.target.closest('[data-k]')) && MM.k(h) !== MM.k(this.app.sel))) return false;
+      this.app.select(h);
+      MM.on(h);
+      return true;
+    }
     hit(e) {
-      const el = e.target.closest('[data-k]');
+      let el = e.target && e.target.closest ? e.target.closest('[data-k]') : null;
       if (!el) return null;
+      // E1 (kritikas 8): lubinis šviestuvas ar detektorius vienu paspaudimu nepažymimas – paspaudimas „praeina“ į tai, kas po juo
+      // (kambarys, baldas); pats šviestuvas pažymimas dukart paspaudus (dbl → this._ceilOk)
+      if (!this._ceilOk && this.isCeil(el) && e.clientX != null && document.elementsFromPoint) {
+        el = document.elementsFromPoint(e.clientX, e.clientY).map((x) => (x.closest ? x.closest('[data-k]') : null)).find((x) => x && this.svg.contains(x) && !this.isCeil(x)) || null;
+        if (!el) return null;
+      }
       const k = el.dataset.k;
       if (k === 'w') return { kind: 'wall', key: el.dataset.key };
       if (k === 'h') return { kind: 'handle', h: el.dataset.h, i: +el.dataset.i };
       if (k === 'e') return { kind: 'eng', id: el.dataset.id };
       if (k === 'sup') return { kind: 'support', id: el.dataset.id }; // V2-E5: sija ar kolona (tarpatramis.js)
       return { kind: { r: 'room', i: 'item', o: 'opening' }[k], id: el.dataset.id };
+    }
+    isCeil(el) {
+      if (!el || el.dataset.k !== 'i') return false;
+      const it = this.p && this.p.items.find((q) => q.id === el.dataset.id), c = it && N.ITEMS[it.cat];
+      return !!(c && c.ceiling);
     }
     down(e) {
       if (this.app.locked) return;
@@ -884,6 +991,7 @@
       if (e.key === 'Escape') {
         if (this.draft) { this.draft = null; this.render(); return true; }
         if (this.tool !== 'select') { this.app.setTool('select'); return true; }
+        if (MM.key != null) { MM.off(); return true; } // E1.4: pirmas Esc baigia judinimo režimą, antras – nuima pažymėjimą
         this.app.select(null); return true;
       }
       if (e.key === 'Enter' && this.draft && (this.tool === 'poly' || this.tool === 'zonepoly')) { this.finishPoly(); return true; }
@@ -894,7 +1002,8 @@
     /* --- skaičiai klaviatūra (agentas F, braizymas) ---
        Braižant sieną ar daugiakampį: surinkus skaičių ir Enter – kitas taškas tuo ilgiu žymeklio kryptimi.
        Kambario įrankiu: „5x4“ ir Enter – kambarys 5 × 4 m nuo žymeklio (arba nuo tempimo pradžios).
-       Iki 30 – metrai, nuo 30 – centimetrai, su kableliu – metrai. Esc – atšaukti įvestį. */
+       Visada metrais (kaip pagalboje): „5x4“ – 5 × 4 m, „4,5“ – 4,5 m (E1, kritikas: „50x40“ nebesuprantamas kaip cm).
+       Nerealūs dydžiai atmetami su pranešimu (N.roomSizeErr). Esc – atšaukti įvestį. */
     typeMode() {
       const t = this.tool;
       if ((t === 'poly' || t === 'zonepoly' || t === 'wall') && this.draft && this.draft.pts.length) return 'len';
@@ -921,8 +1030,8 @@
       const t = String(str || '').trim();
       if (!t) return null;
       const v = parseFloat(t.replace(',', '.'));
-      if (!(v > 0)) return null;
-      return Math.round(/[.,]/.test(t) || v < 30 ? v * 100 : v);
+      if (!(v > 0) || !isFinite(v)) return null;
+      return Math.round(v * 100);
     }
     typedSize() {
       const parts = String(this.typed || '').split(/[×xX*]/);
@@ -952,6 +1061,8 @@
     applyTyped() {
       const tm = this.typeMode();
       if (tm === 'len') {
+        const Lt = this.typedCm(this.typed);
+        if (Lt > N.SIZE_MAX.side) { this.typed = ''; this.renderType(); this.app.toast(tr('Per ilga: {a} m. Didžiausias ilgis – {b} m.', { a: N.fmtN ? N.fmtN(Lt / 100, 1) : Lt / 100, b: N.SIZE_MAX.side / 100 })); return; }
         const q = this.typedPoint();
         this.typed = ''; this.renderType();
         if (!q) return;
@@ -992,7 +1103,7 @@
       el.innerHTML = `<span class="pt-v"></span><span style="opacity:.75;font-weight:500"></span><div style="opacity:.65;font-weight:500;font-size:11px"></div>`;
       el.children[0].textContent = this.typed;
       el.children[1].textContent = val;
-      el.children[2].textContent = tt(tm === 'len' ? 'Ilgis: Enter – patvirtinti, Esc – atšaukti' : 'Dydis (pvz. 5x4): Enter – patvirtinti, Esc – atšaukti');
+      el.children[2].textContent = tt(tm === 'len' ? 'Ilgis metrais (pvz. 4,5): Enter – patvirtinti, Esc – atšaukti' : 'Dydis metrais (pvz. 5x4 arba 4,5x3): Enter – patvirtinti, Esc – atšaukti');
       el.hidden = false;
     }
 
@@ -1210,6 +1321,7 @@
     render() {
       const p = this.p;
       if (!p) return;
+      if (MM.key != null && MM.k(this.app.sel) !== MM.key) MM.key = null; // pažymėjimas pasikeitė be select() – judinimo režimas baigtas
       const v = this.view, s = v.s;
       const fs = (px) => (px / s).toFixed(2);
       const sel = this.app.sel;
@@ -1420,7 +1532,8 @@
       if (!sel || this.tool !== 'select') return '';
       const r8 = (7 / s).toFixed(2);
       let o = '';
-      if (sel.kind === 'room') {
+      const act = MM.is(sel); // E1.4: rankenėlės – tik judinimo režime (dukart paspaudus); vienas paspaudimas tik pažymi
+      if (sel.kind === 'room' && act) {
         const r = p.rooms.find((q) => q.id === sel.id);
         if (!r) return '';
         const n = r.pts.length;
@@ -1439,16 +1552,16 @@
         const pts = G.itemPts(it, dm.w, dm.d);
         o += `<polygon class="selbox" points="${P(pts)}"/>`;
         const top = G.rot([0, -dm.d / 2 - 30 / s], a);
-        o += `<line class="selbox" x1="${it.x}" y1="${it.y}" x2="${it.x + top[0]}" y2="${it.y + top[1]}"/>`;
-        o += `<circle data-k="h" data-h="rot" class="hd hr" cx="${it.x + top[0]}" cy="${it.y + top[1]}" r="${r8}"/>`;
+        if (act) o += `<line class="selbox" x1="${it.x}" y1="${it.y}" x2="${it.x + top[0]}" y2="${it.y + top[1]}"/>`;
+        if (act) o += `<circle data-k="h" data-h="rot" class="hd hr" cx="${it.x + top[0]}" cy="${it.y + top[1]}" r="${r8}"/>`;
         const c = N.ITEMS[it.cat];
-        if (c && !['socket', 'switch'].includes(c.model)) {
+        if (act && c && !['socket', 'switch'].includes(c.model)) {
           const rx = G.rot([dm.w / 2, 0], a), ry = G.rot([0, dm.d / 2], a);
           o += `<rect data-k="h" data-h="iw" data-i="0" class="hd he" x="${it.x + rx[0] - 5 / s}" y="${it.y + rx[1] - 5 / s}" width="${10 / s}" height="${10 / s}"/>`;
           o += `<rect data-k="h" data-h="iw" data-i="1" class="hd he" x="${it.x + ry[0] - 5 / s}" y="${it.y + ry[1] - 5 / s}" width="${10 / s}" height="${10 / s}"/>`;
         }
       }
-      if (sel.kind === 'opening') {
+      if (sel.kind === 'opening' && act) {
         const x = N.levelGeom(p, this.li).openings.find((q) => q.o.id === sel.id);
         if (x && x.wall) {
           const fr = N.openingFrame(x);
@@ -1458,7 +1571,7 @@
           });
         }
       }
-      if (sel.kind === 'fwall') {
+      if (sel.kind === 'fwall' && act) {
         const w = p.walls.find((q) => q.id === sel.id);
         if (w) [w.a, w.b].forEach((v, i) => (o += `<circle data-k="h" data-h="fw" data-i="${i}" class="hd" cx="${v[0]}" cy="${v[1]}" r="${r8}"/>`));
       }

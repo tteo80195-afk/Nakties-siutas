@@ -6972,7 +6972,7 @@ vec3 NamasAgX( vec3 color ) {
             this._applyOrbit();
           } else {
             const o = this.orbit;
-            o.theta -= dx * 0.006; o.phi -= dy * 0.005;
+            o.theta -= dx * 0.0042; o.phi -= dy * 0.0035; // E1 (kritikas 19): ramesnis sukimas – 200 px ≈ 48° (buvo ≈ 69°)
             this._applyOrbit();
           }
           this.dirty = true;
@@ -6997,6 +6997,10 @@ vec3 NamasAgX( vec3 color ) {
         },
         dbl: (e) => {
           if (this.mode === 'walk') return;
+          // E1.4 (KELIONE 6): dukart paspaudus daiktą – jis pažymimas, atsidaro jo skydelis ir jį galima judinti (N.MoveMode);
+          // dukart paspaudus tuščią vietą ar žemę – kamera nukreipiama į tą tašką (kaip anksčiau)
+          const pk = this.opts.onPick && N.MoveMode && !this._paint ? this._pickAt(e, true) : null;
+          if (pk) { this.opts.onPick(pk); N.MoveMode.on(pk); return; }
           const hit = this._ray(e, true);
           if (hit) { this.orbit.target.copy(hit.point); this._applyOrbit(); this.dirty = true; }
         },
@@ -7043,7 +7047,13 @@ vec3 NamasAgX( vec3 color ) {
       }
       return null;
     }
+    /** E1.4 (KELIONE 6, kritikas 8): vienas paspaudimas nieko nepažymi (pvz. lubinio šviestuvo) – daiktas pažymimas dukart paspaudus;
+        paspaudus tuščią vietą (dangų, žemę) pažymėjimas nuimamas. Dažymo režime paspaudimas dažo (f-edit.js). */
     _pick(e) {
+      if (this.opts.onPick && !this._pickAt(e) && N.App && N.App.sel) this.opts.onPick(null);
+    }
+    /** Kas po žymekliu: { kind, id } (baldas, kambarys, anga, sija…) arba null. exact – siena pažymima pati (savo aukšte), ne patalpa už jos. */
+    _pickAt(e, exact) {
       const hits = (() => {
         const el = this.renderer.domElement;
         const r = el.getBoundingClientRect();
@@ -7060,12 +7070,20 @@ vec3 NamasAgX( vec3 color ) {
         const mat = h.object.material;
         if (mat && mat.transparent && mat.opacity < 0.35 && !pk) continue;
         if (!pk) { if (h.object.userData.stage === 'ground') { sel = null; break; } continue; }
-        if (pk.kind === 'wallbatch') sel = this._wallAt(h, pk.level);
+        if (pk.kind === 'wallbatch') sel = exact ? this._wallSel(h, pk.level) : this._wallAt(h, pk.level);
         else if (h.object.isInstancedMesh && h.object.userData.instIds && h.instanceId != null) sel = { kind: 'item', id: h.object.userData.instIds[h.instanceId] };
         else sel = { kind: pk.kind, id: pk.id };
         if (sel) break;
       }
-      if (this.opts.onPick) this.opts.onPick(sel);
+      return sel;
+    }
+    /** Siena po žymekliu: { kind:'wall', key, wall, level } (iš patalpų kraštų) arba { kind:'fwall', id, level } (pertvara). */
+    _wallSel(h, li) {
+      const p = this.p, pt = [h.point.x * 100, h.point.z * 100];
+      let best = null;
+      for (const w of N.levelGeom(p, li).walls) { const pr = G.proj(w.a, w.b, pt); if (!best || pr.d < best.d) best = { d: pr.d, w }; }
+      if (!best) return null;
+      return best.w.derived ? { kind: 'wall', key: N.wallKey(best.w), wall: best.w, level: li } : { kind: 'fwall', id: best.w.id, level: li };
     }
     _wallAt(h, li) {
       const p = this.p;
@@ -7074,7 +7092,7 @@ vec3 NamasAgX( vec3 color ) {
       let best = null;
       for (const w of g.walls) { const pr = G.proj(w.a, w.b, pt); if (!best || pr.d < best.d) best = { d: pr.d, w }; }
       if (!best) return null;
-      if (!best.w.derived) return { kind: 'wall', id: best.w.id };
+      if (!best.w.derived) return { kind: 'fwall', id: best.w.id };
       // atvaizduojamos sienos (iš patalpų) – grąžiname patalpą, į kurią žiūri kamera
       const cam = [this.cam.position.x * 100, this.cam.position.z * 100];
       const dx = cam[0] - pt[0], dy = cam[1] - pt[1], L = Math.hypot(dx, dy) || 1;
@@ -8563,7 +8581,15 @@ vec3 NamasAgX( vec3 color ) {
     // kamera sukasi tik paspaudus tuščią vietą. Lietimu – tik jau pažymėtą (vienas pirštas kitaip suka vaizdą).
     const hit = this._surfHit(e, true);
     if (!hit || hit.kind !== 'item') return;
-    if (e.pointerType === 'touch' && !(s && s.kind === 'item' && s.id === hit.id)) return;
+    // E1.4 (KELIONE 6): vienu paspaudimu niekas nejuda – baldas ar medis tempiamas tik judinimo režime (dukart paspaudus);
+    // kitaip paspaudimas tik pažymi, o tempimas suka kamerą (e-view.js).
+    const MM = N.MoveMode, me = { kind: 'item', id: hit.id };
+    if (MM) {
+      if (!MM.is(me)) MM.press(me, e.clientX, e.clientY);
+      if (!MM.is(me)) return;
+      if (!(s && s.kind === 'item' && s.id === hit.id)) a.pick3d(me);
+    }
+    if (e.pointerType === 'touch' && !(s && s.kind === 'item' && s.id === hit.id) && !(MM && MM.is(me))) return;
     const it = a.p.items.find((x) => x.id === hit.id);
     const def = it && N.ITEMS[it.cat];
     if (!def) return;

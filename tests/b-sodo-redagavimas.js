@@ -34,7 +34,8 @@ srv.listen(0, async () => {
   const scr = (w) => pg.evaluate(([x, y]) => { const pl = N.App.plan, r = pl.svg.getBoundingClientRect(); return [r.left + pl.view.x + x * pl.view.s, r.top + pl.view.y + y * pl.view.s]; }, w);
   const st = () => pg.evaluate((id) => { const p = N.App.p, rec = (p.site.objects || []).find((o) => o.id === id); const m = {}; N.estimate(p).lines.filter((l) => l.stage === 'landscape').forEach((l) => (m[l.id] = Math.round(((m[l.id] || 0) + l.qty) * 100) / 100)); return { rec: rec ? JSON.parse(JSON.stringify(rec)) : null, L: m, sel: N.App.sel, v3: N.App.v3 ? N.App.v3.siteObjCount : null, panel: (document.querySelector('#pb .site-edit h3') || {}).textContent || '' }; }, base.pav);
   const undo = async () => { await pg.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await pg.keyboard.press('Control+z'); await pg.waitForTimeout(500); };
-  const drag = async (a, bb) => { const p1 = await scr(a), p2 = await scr(bb); await pg.mouse.move(p1[0], p1[1]); await pg.mouse.down(); await pg.mouse.move((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, { steps: 4 }); await pg.mouse.move(p2[0], p2[1], { steps: 4 }); await pg.mouse.up(); await pg.waitForTimeout(600); };
+  // E1.4: vienu paspaudimu niekas nejuda – prieš tempiant objektas aktyvuojamas dukart paspaudus
+  const drag = async (a, bb) => { const p1 = await scr(a), p2 = await scr(bb); await pg.mouse.dblclick(p1[0], p1[1]); await pg.waitForTimeout(600); await pg.mouse.move(p1[0], p1[1]); await pg.mouse.down(); await pg.mouse.move((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, { steps: 4 }); await pg.mouse.move(p2[0], p2[1], { steps: 4 }); await pg.mouse.up(); await pg.waitForTimeout(600); };
 
   // 1. Pažymėti
   const c = await scr([base.x + 200, base.y + 100]); await pg.mouse.click(c[0], c[1]); await pg.waitForTimeout(400);

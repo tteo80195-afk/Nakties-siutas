@@ -182,7 +182,15 @@
     // kamera sukasi tik paspaudus tuščią vietą. Lietimu – tik jau pažymėtą (vienas pirštas kitaip suka vaizdą).
     const hit = this._surfHit(e, true);
     if (!hit || hit.kind !== 'item') return;
-    if (e.pointerType === 'touch' && !(s && s.kind === 'item' && s.id === hit.id)) return;
+    // E1.4 (KELIONE 6): vienu paspaudimu niekas nejuda – baldas ar medis tempiamas tik judinimo režime (dukart paspaudus);
+    // kitaip paspaudimas tik pažymi, o tempimas suka kamerą (e-view.js).
+    const MM = N.MoveMode, me = { kind: 'item', id: hit.id };
+    if (MM) {
+      if (!MM.is(me)) MM.press(me, e.clientX, e.clientY);
+      if (!MM.is(me)) return;
+      if (!(s && s.kind === 'item' && s.id === hit.id)) a.pick3d(me);
+    }
+    if (e.pointerType === 'touch' && !(s && s.kind === 'item' && s.id === hit.id) && !(MM && MM.is(me))) return;
     const it = a.p.items.find((x) => x.id === hit.id);
     const def = it && N.ITEMS[it.cat];
     if (!def) return;

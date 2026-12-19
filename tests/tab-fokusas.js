@@ -42,6 +42,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   };
 
   /* --- šablonas pradžios ekrane --- */
+  await pg.click('#start [data-act="templates"]'); await pg.waitForTimeout(800); // E1.3: šablonų sąrašas – per „Pradėti nuo šablono“
   await pg.click('#start [data-tpl="seimos-100"]'); await pg.waitForTimeout(1800);
 
   /* --- T15: juosta tik su žymėjimu --- */
@@ -62,14 +63,14 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   const hasRw = await pg.$('#f-rw');
   if (hasRw) {
     const w0 = await pg.evaluate(() => { const r = N.App.selObj(); return Math.round(N.G.bbox(r.pts).w); });
-    await pg.click('#f-rw', { clickCount: 3 }); await pg.keyboard.type(String(w0 + 20)); await pg.keyboard.press('Tab'); await pg.waitForTimeout(500);
+    await pg.click('#f-rw', { clickCount: 3 }); await pg.keyboard.type(String((w0 + 20) / 100).replace('.', ',')); await pg.keyboard.press('Tab'); // E1: kambario dydis metrais await pg.waitForTimeout(500);
     const a1 = await act();
     const w1 = await pg.evaluate(() => { const r = N.App.selObj(); return r ? Math.round(N.G.bbox(r.pts).w) : null; });
     ok('T10', 'Tab iš kambario „Plotis“ → „Ilgis“', a1 === 'f-rh', 'fokusas ' + a1);
     ok('T10', 'kambario plotis išsaugotas po Tab', w1 === w0 + 20, w0 + ' → ' + w1 + ' cm');
     const h0 = await pg.evaluate(() => Math.round(N.G.bbox(N.App.selObj().pts).h));
     const u0 = await pg.evaluate(() => N.App.hist.u.length);
-    await pg.keyboard.type(String(h0 + 10)); await pg.keyboard.press('Enter'); await pg.waitForTimeout(500);
+    await pg.keyboard.type(String((h0 + 10) / 100).replace('.', ',')); await pg.keyboard.press('Enter'); await pg.waitForTimeout(500);
     const h1 = await pg.evaluate(() => Math.round(N.G.bbox(N.App.selObj().pts).h)), u1 = await pg.evaluate(() => N.App.hist.u.length);
     ok('T10', 'Enter išsaugo „Ilgis“, fokusas lieka, vienas atšaukimo žingsnis', h1 === h0 + 10 && (await act()) === 'f-rh' && u1 - u0 === 1, h0 + ' → ' + h1 + ' cm, žingsnių +' + (u1 - u0) + ', fokusas ' + (await act()));
     await pg.keyboard.down('Shift'); await pg.keyboard.press('Tab'); await pg.keyboard.up('Shift'); await pg.waitForTimeout(300);

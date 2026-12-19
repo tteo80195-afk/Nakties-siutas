@@ -1,0 +1,386 @@
+/* E1 sąsajos apvalkalas (P, UI-SHELL, 2026-12-19) – docs/KELIONE.md 1, 5, 6, 8 p.
+   Vienas puslapis: 3D – pagrindinis vaizdas; 2D planas – keičiamo dydžio, suskleidžiamas langelis 3D apačioje kairėje
+   (niekada neužlenda ant įrankių stulpelio #dock / #floors, 3D mygtukų ir skydelio #panel). Planas / Vidus / Išorė / Aplinka –
+   įrankių rinkiniai tame pačiame puslapyje (N.App.setStep ir #steps li[data-step] veikia kaip anksčiau, išdėstymas nesikeičia);
+   Sąmata / Statyba / Dokumentai – stalčiai virš puslapio (uždaromi mygtuku, Esc arba dar kartą paspaudus).
+   Viršuje: „Lauke / Viduje“ (paspaudus – „1 aukštas · Virtuvė“ ir kur pereiti) ir kainos bei laiko juostelė (spustelėjus – sąmata).
+   API: N.Shell.sync(app) – kviečia app.js renderSteps; N.Shell.toggleInset(), N.Shell.escape(), N.Shell.planInsets(),
+        N.Shell.inset() → {w, h, off}; N.Shell.where() → {io: 'in'|'out', text, crumb}; N.Shell.price() → {total, months}.
+   Langelio dydis ir suskleidimas – localStorage „nk-inset“. */
+(function () {
+  const N = (window.N = window.N || {});
+  const $ = (q) => document.querySelector(q);
+  const t = (s, v) => (N.t ? N.t(s, v) : v ? s.replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m)) : s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LS = 'nk-inset';
+  const DRAWERS = { cost: 'Sąmata', build: 'Statyba', docs: 'Dokumentai' };
+  const TOOL_STEPS = ['plan', 'finish', 'ext'];
+  const MIN_W = 260, MIN_H = 180, OFF_W = 200, OFF_H = 36;
+  const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* privatus režimas */ } } };
+
+  const S = (N.Shell = {
+    app: null,
+    last: { step: 'plan', zone: 'plan' }, // paskutinis įrankių rinkinys (stalčiui uždarius – grįžtama į jį)
+    lastOut: 'out',
+    ins: null, // {w, h, off}
+    open: false, // „Lauke / Viduje“ iššokantis langas
+    _price: { key: null, total: null, months: null, durKey: null },
+
+    init(app) {
+      if (this.app) return;
+      this.app = app;
+      let st = null;
+      try { st = JSON.parse(ls.get(LS) || 'null'); } catch (e) { st = null; }
+      const r = this.area();
+      this.ins = { w: st && st.w > 0 ? st.w : Math.round(Math.max(r.w * 0.5, Math.min(560, r.w - 300))), h: st && st.h > 0 ? st.h : Math.round(r.h * 0.6), off: !!(st && st.off) };
+      this.apply(false);
+      this.bind();
+      if (N.UI && N.UI.a11y) { N.UI.a11y(document.body); this.watchA11y(); }
+    },
+
+    /* ---------- 2D langelis ---------- */
+    /** 3D sritis (kur gali būti langelis): kairė ir apačia – 12 px nuo 3D kraštų, viršus – po 3D mygtukų juosta. */
+    area() {
+      const v3 = $('#v3'), bar = $('#v3 .v3bar');
+      const R = v3 ? v3.getBoundingClientRect() : { left: 0, top: 0, right: 800, bottom: 600, width: 800, height: 600 };
+      const B = bar ? bar.getBoundingClientRect() : null;
+      const top = B && B.height ? B.bottom + 8 : R.top + 56;
+      return { w: Math.max(MIN_W, R.width - 24), h: Math.max(MIN_H, R.bottom - 12 - top), r: R };
+    },
+    clamp() {
+      const a = this.area();
+      this.ins.w = Math.round(Math.min(Math.max(MIN_W, this.ins.w), a.w));
+      this.ins.h = Math.round(Math.min(Math.max(MIN_H, this.ins.h), a.h));
+    },
+    apply(save) {
+      const main = $('#main');
+      if (!main || !this.ins) return;
+      this.clamp();
+      const { w, h, off } = this.ins;
+      main.style.setProperty('--in-w', w + 'px');
+      main.style.setProperty('--in-h', h + 'px');
+      main.classList.toggle('inoff', off);
+      const ex = off ? OFF_W : w;
+      main.style.setProperty('--in-x', ex + 'px');
+      // užuomina ir parinktys – 3D apačioje dešinėje nuo langelio; jei ten per siaura – 3D viršuje po mygtukų juosta
+      const a = this.area(), room = a.r.width - 24 - ex - 12;
+      const bot = $('#bottom');
+      if (bot) {
+        if (room >= 300) Object.assign(bot.style, { left: `calc(var(--tools) + ${ex + 24}px)`, right: 'calc(var(--side) + 12px)', top: '', bottom: '24px' });
+        else {
+          const bar = $('#v3 .v3bar'), B = bar ? bar.getBoundingClientRect() : null, mr = main.getBoundingClientRect();
+          Object.assign(bot.style, { left: 'calc(var(--tools) + 12px)', right: 'calc(var(--side) + 12px)', bottom: 'auto', top: Math.round((B ? B.bottom : a.r.top + 48) - mr.top + 8) + 'px' });
+        }
+      }
+      // stalčius (Sąmata / Statyba / Dokumentai) platesnis už skydelį, bet neuždengia 2D langelio
+      { const mr = main.getBoundingClientRect(), tools = parseFloat(getComputedStyle(main).getPropertyValue('--tools')) || 194, pw = innerWidth <= 1350 ? 324 : 356;
+        main.style.setProperty('--dw', Math.round(Math.max(pw, Math.min(560, mr.width - 12 - (tools + 12 + ex + 12)))) + 'px'); }
+      const fold = $('#inFold');
+      if (fold) {
+        fold.setAttribute('aria-expanded', String(!off));
+        fold.title = off ? t('Išskleisti 2D plano langelį (3)') : t('Suskleisti 2D plano langelį (3)');
+        const sp = fold.querySelector('span'); if (sp) sp.textContent = off ? t('Išskleisti') : t('Suskleisti');
+      }
+      if (save) ls.set(LS, JSON.stringify(this.ins));
+      const A = this.app;
+      if (A && A.plan && A.p) { A.plan.render(); if (A.renderMini) A.renderMini(); }
+    },
+    inset() { return Object.assign({}, this.ins); },
+    setInset(o, save = true) { Object.assign(this.ins, o || {}); this.apply(save); const A = this.app; if (A && A.plan && !this.ins.off) setTimeout(() => A.plan.fit(), 30); },
+    toggleInset() {
+      const A = this.app;
+      if (A && A.walking) { A.stopWalk(); return; }
+      this.setInset({ off: !this.ins.off });
+    },
+    /** Plano „rodyti viską“ paraštės langelyje: viršuje – langelio juosta, dešinėje apačioje – mastelio mygtukai. */
+    planInsets() {
+      const main = $('#main');
+      if (main && main.classList.contains('walk')) return { l: 10, t: 10, r: 10, b: 10 };
+      return { l: 16, t: 46, r: 62, b: 16 };
+    },
+
+    /* ---------- Stalčiai ---------- */
+    drawer() { const A = this.app; return A && DRAWERS[A.step] ? A.step : null; },
+    closeDrawer() {
+      const A = this.app;
+      if (!A || !this.drawer()) return false;
+      const z = this.last.zone;
+      A.setStep(z === 'out' ? 'out' : z === 'site' ? 'site' : this.last.step || 'plan');
+      return true;
+    },
+    escape() {
+      if (this.open) { this.setWhere(false); return true; }
+      return this.closeDrawer();
+    },
+
+    /* ---------- Sinchronizavimas (app.js renderSteps) ---------- */
+    sync(app) {
+      if (!this.app) this.init(app);
+      const A = this.app, z = A.zone ? A.zone() : A.step;
+      if (TOOL_STEPS.includes(A.step)) {
+        this.last = { step: A.step, zone: z };
+        if (z === 'out' || z === 'site') this.lastOut = z;
+      }
+      const d = this.drawer(), bar = $('#dbar');
+      if (d) this._fromDrawer = this._zone === 'in';
+      if (d) document.body.dataset.drawer = d; else delete document.body.dataset.drawer;
+      if (bar) {
+        bar.hidden = !d;
+        if (d) $('#dtitle').textContent = t(DRAWERS[d]);
+      }
+      $('#panel').setAttribute('aria-label', d ? t(DRAWERS[d]) : t('Skydelis'));
+      this.zoneWords(A);
+      this.insideView(A, z);
+      this.renderWhere();
+      this.renderPrice();
+    },
+    /** Kritikas 1 (17): prie zonų – ne pliki skaičiai, o „2 be kainos“ / „1 tikrinti“ (skaičius + žodis, paaiškinimas – užuominoje). */
+    zoneWords(A) {
+      const v = A.zoneIssues ? A.zoneIssues() : {};
+      document.querySelectorAll('#steps .zc').forEach((b) => {
+        const x = v[b.dataset.zc] || { price: [], norm: [] }, n = x.price.length + x.norm.length;
+        const w = x.price.length && x.norm.length ? t('trūkumai') : x.price.length ? t('be kainos') : t('tikrinti');
+        b.textContent = n + ' ' + w;
+        b.closest('li').classList.add('hz');
+      });
+      document.querySelectorAll('#steps li.hz').forEach((li) => { if (!li.querySelector('.zc,.nbad')) li.classList.remove('hz'); });
+      this.badgeWords();
+    },
+    /** Normų klaidų ženklelis (norms.js, „Sąmata“) – irgi skaičius su žodžiu: „1 klaida“, „3 klaidos“. */
+    badgeWords() {
+      document.querySelectorAll('#steps .nbad').forEach((b) => {
+        const tx = b.textContent.trim();
+        if (!/^\d+$/.test(tx)) return;
+        const n = +tx, w = N.plural ? N.plural(n, 'klaida', 'klaidos', 'klaidų') : 'klaidos';
+        b.textContent = n + ' ' + t(w);
+        b.closest('li').classList.add('hz');
+      });
+    },
+    /** Kritikas 1 (6): „Vidus“ – 3D kamera į vidų: tik dabartinis aukštas be stogo, žiūrima iš viršaus į jo (ar pažymėto kambario) vidų. */
+    insideView(A, z) {
+      if (DRAWERS[z]) return; // stalčiai kameros nekeičia
+      const prev = this._zone, back = this._fromDrawer;
+      this._zone = z;
+      this._fromDrawer = false;
+      if (z !== 'in' || (prev === 'in' && !back)) return;
+      const v = A.v3;
+      if (!v || !A.p) return;
+      A.cutaway = true;
+      v.setFocusLevel(A.level);
+      v.setCutaway(true);
+      const b = $('#v3cut'); if (b) b.classList.toggle('on', true);
+      if (back) return; // grįžus iš stalčiaus – kamera ten pat
+      try {
+        const rooms = A.p.rooms.filter((r) => r.level === A.level && !N.isOutdoor(r) && r.pts && r.pts.length >= 3);
+        const sel = A.sel && A.sel.kind === 'room' ? rooms.find((r) => r.id === A.sel.id) : null;
+        const pts = (sel ? [sel] : rooms).flatMap((r) => r.pts);
+        const o = v.orbit;
+        if (!pts.length || !o || !o.target || !v._applyOrbit) return;
+        const bb = N.G.bbox(pts), m = (c) => c / 100;
+        const z0 = N.levelZ ? m(N.levelZ(A.p, A.level)) : 0;
+        o.target.set(m((bb.x0 + bb.x1) / 2), z0 + 1.0, m((bb.y0 + bb.y1) / 2));
+        const R = Math.max(3, Math.hypot(m(bb.x1 - bb.x0), m(bb.y1 - bb.y0)) / 2), fov = ((v.cam && v.cam.fov) || 50) * Math.PI / 180;
+        o.phi = 0.72;
+        o.radius = (R / Math.sin(fov / 2)) * 0.95;
+        v._applyOrbit();
+        v.dirty = true;
+      } catch (e) { console.warn('N.Shell vidus', e); }
+    },
+    /** Vaikštant – „Lauke / Viduje · aukštas · kambarys“ pagal figūrėlės vietą (ne dažniau nei kas 150 ms). */
+    onWalk() {
+      if (this._wt) return;
+      this._wt = setTimeout(() => { this._wt = null; this.renderWhere(); }, 150);
+    },
+
+    /* ---------- „Lauke / Viduje“ ---------- */
+    roomAt(x, y, level) {
+      const A = this.app;
+      return (A.p.rooms || []).find((r) => r.level === level && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && N.G.inPoly([x, y], r.pts)) || null;
+    },
+    /** Kur esu: io – 'in' (Viduje) arba 'out' (Lauke); crumb – „1 aukštas · Virtuvė“ arba „Išorė“ / „Aplinka“. */
+    where() {
+      const A = this.app;
+      if (!A || !A.p) return { io: 'in', text: t('Viduje'), crumb: '' };
+      let io, room = null;
+      const W = A.walking && A.plan && A.plan.walker;
+      if (W) { room = this.roomAt(W.x, W.y, W.level); io = room ? 'in' : 'out'; }
+      else {
+        const z = this.drawer() ? this.last.zone : A.zone ? A.zone() : 'plan';
+        io = z === 'out' || z === 'site' ? 'out' : 'in';
+        const s = A.sel, o = s && A.selObj ? A.selObj() : null;
+        if (o && s.kind === 'room') room = o;
+        else if (o && (s.kind === 'item' || s.kind === 'opening') && o.x != null) room = this.roomAt(o.x, o.y, o.level != null ? o.level : A.level);
+      }
+      let crumb;
+      if (io === 'in') crumb = [N.levelName ? t(N.levelName(A.level)) : '', room && !N.isOutdoor(room) ? room.name : ''].filter(Boolean).join(' · ');
+      else {
+        const z = W ? 'site' : this.drawer() ? this.last.zone : A.zone ? A.zone() : 'out';
+        crumb = [z === 'site' ? t('Aplinka') : t('Išorė'), room ? room.name : ''].filter(Boolean).join(' · ');
+      }
+      return { io, text: io === 'in' ? t('Viduje') : t('Lauke'), crumb };
+    },
+    renderWhere() {
+      const b = $('#whereBtn');
+      if (!b) return;
+      const w = this.where();
+      b.dataset.io = w.io;
+      $('#whereIO').textContent = w.text;
+      const c = $('#whereCrumb');
+      c.textContent = w.crumb;
+      c.hidden = !w.crumb; // kritikas 1 (6): „Viduje · 1 aukštas · Virtuvė“ matoma visada; paspaudus – kur pereiti
+      const A = this.app;
+      if (A && A.walking) document.body.dataset.walk = '1'; else delete document.body.dataset.walk;
+      b.setAttribute('aria-expanded', String(this.open));
+      b.setAttribute('aria-label', t('Kur esu: {w}', { w: w.text }) + (w.crumb ? ' – ' + w.crumb : '') + '. ' + t('Spustelėkite, kad pereitumėte į kitą aukštą ar kambarį'));
+      if (this.open) this.renderPop(w);
+    },
+    renderPop(w) {
+      const A = this.app, pop = $('#wherePop');
+      if (!A || !A.p || !pop) return;
+      const levels = (A.p.levels || []).map((l) => l.idx).sort((a, b) => b - a);
+      const rooms = A.p.rooms.filter((r) => r.level === A.level && !N.isOutdoor(r) && r.pts && r.pts.length >= 3).sort((a, b) => String(a.name).localeCompare(String(b.name), 'lt'));
+      const selId = A.sel && A.sel.kind === 'room' ? A.sel.id : null;
+      const z = this.drawer() ? this.last.zone : A.zone();
+      let h = `<p class="wcr" id="wherePath">${esc(w.text)}${w.crumb ? ' · ' + esc(w.crumb) : ''}</p>`;
+      h += `<div class="wseg" role="group" aria-label="${esc(t('Lauke ar viduje'))}"><button type="button" data-wio="in" class="${w.io === 'in' ? 'on' : ''}" aria-pressed="${w.io === 'in'}">${esc(t('Viduje'))}</button><button type="button" data-wio="out" class="${w.io === 'out' ? 'on' : ''}" aria-pressed="${w.io === 'out'}">${esc(t('Lauke'))}</button></div>`;
+      if (w.io === 'out') {
+        h += `<h3>${esc(t('Lauke'))}</h3><div class="wlist">` + [['out', 'Išorė'], ['site', 'Aplinka']].map(([k, n]) => `<button type="button" data-wzone="${k}" class="${z === k ? 'on' : ''}">${esc(t(n))}</button>`).join('') + '</div>';
+      }
+      h += `<h3>${esc(t('Aukštas'))}</h3><div class="wlist">` + levels.map((i) => `<button type="button" data-wlv="${i}" class="${i === A.level ? 'on' : ''}">${esc(t(N.levelName(i)))}</button>`).join('') + '</div>';
+      h += `<h3>${esc(t('Kambarys'))}</h3>` + (rooms.length ? '<div class="wlist wrooms">' + rooms.map((r) => `<button type="button" data-wroom="${esc(r.id)}" class="${r.id === selId ? 'on' : ''}">${esc(r.name || t('Kambarys'))}</button>`).join('') + '</div>' : `<p class="mu">${esc(t('Šiame aukšte kambarių dar nėra.'))}</p>`);
+      pop.innerHTML = h;
+    },
+    setWhere(open) {
+      this.open = !!open;
+      $('#wherePop').hidden = !this.open;
+      this.renderWhere();
+    },
+    whereClick(b) {
+      const A = this.app;
+      if (!A || !A.p) return;
+      const z = this.drawer() ? this.last.zone : A.zone();
+      if (b.dataset.wio === 'in') { if (z === 'out' || z === 'site' || this.drawer()) A.setStep(z === 'plan' ? 'plan' : 'finish'); }
+      else if (b.dataset.wio === 'out') { if (!(z === 'out' || z === 'site') || this.drawer()) A.setStep(this.lastOut || 'out'); }
+      else if (b.dataset.wzone) A.setStep(b.dataset.wzone);
+      else if (b.dataset.wlv != null) { if (this.drawer()) this.closeDrawer(); A.setLevel(+b.dataset.wlv); }
+      else if (b.dataset.wroom) {
+        const r = A.p.rooms.find((q) => q.id === b.dataset.wroom);
+        if (!r) return;
+        if (z === 'out' || z === 'site' || this.drawer()) A.setStep(z === 'plan' ? 'plan' : 'finish');
+        if (r.level !== A.level) A.setLevel(r.level);
+        A.select({ kind: 'room', id: r.id });
+      }
+      this.renderWhere();
+    },
+
+    /* ---------- Kainos ir laiko juostelė ---------- */
+    /** Suma – sąmata (N.Core.derive(p).cost.total, ta pati kaip „Sąmata“), trukmė – P50 iš statybų grafiko (Monte Karlo, kaip sąmatos KPI). */
+    price() { return { total: this._price.total, months: this._price.months }; },
+    renderPrice() {
+      const A = this.app, el = $('#pstrip');
+      if (!A || !el) return;
+      const p = A.p;
+      if (!p) { el.hidden = true; return; }
+      el.hidden = false;
+      const key = [p.id, p._rev || 0, N.PRICES_REV || 0, N.LANG || ''].join('|');
+      if (key === this._price.key) return;
+      this._price.key = key;
+      clearTimeout(this._pt);
+      this._pt = setTimeout(() => this.computePrice(key), 30);
+    },
+    computePrice(key) {
+      const A = this.app, p = A && A.p;
+      if (!p || key !== this._price.key) return;
+      let total = null;
+      try { total = A.est ? A.est().total : N.Core.derive(p).cost.total; } catch (e) { console.warn('N.Shell kaina', e); }
+      this._price.total = total;
+      const el = $('#pstrip');
+      $('#psum').textContent = total != null ? N.Core.money(total) : '–';
+      el.dataset.total = total != null ? String(total) : '';
+      el.dataset.rev = String(p._rev || 0);
+      // trukmė (Monte Karlo 500 scenarijų) – vėliau, kad redaguojant sąsaja neužstrigtų
+      clearTimeout(this._dt);
+      this._dt = setTimeout(() => this.computeDur(key), 350);
+    },
+    computeDur(key) {
+      const A = this.app, p = A && A.p;
+      if (!p || key !== this._price.key) return;
+      let f = null;
+      try {
+        if (N.buildForecast) {
+          // A.simForecast papildo p.schedule (simOpts) – projekto be grafiko nustatymų nekeičiame: skaičiuojama jo kopijai su ta pačia sąmata
+          f = p.schedule && typeof p.schedule === 'object' ? N.buildForecast(p) : N.buildForecast(Object.assign({}, p), A.est ? A.est() : undefined);
+        }
+      } catch (e) { console.warn('N.Shell trukmė', e); }
+      this._price.months = f ? f.m50 : null;
+      this._price.durKey = key;
+      const el = $('#pstrip');
+      $('#pdur').textContent = f ? (N.durText ? N.durText(f) : '≈ ' + N.fmtMonths(f.m50) + ' mėn.') : '–';
+      el.dataset.months = f ? String(f.m50) : '';
+      const simple = document.body.classList.contains('v-simple'); // paprastoje versijoje – viena kaina ir vienas terminas, be P50 / P90
+      el.title = simple ? t('Namo kaina ir statybos trukmė. Spustelėkite – sąmata') : t('Namo kaina (sąmata su priedais) ir statybos trukmė (P50). Spustelėkite – sąmata') + (f && N.durText ? '. ' + N.durText(f, true) : '');
+    },
+
+    /* ---------- Įvykiai ---------- */
+    bind() {
+      const A = this.app;
+      // 2D langelio dydis: rankenėlė viršutiniame dešiniajame kampe (pelė, lietimas, rodyklės)
+      const rs = $('#inRs');
+      rs.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        rs.setPointerCapture(e.pointerId);
+        rs.classList.add('on');
+        const cv = $('#cv').getBoundingClientRect(), dx = cv.right - e.clientX, dy = e.clientY - cv.top;
+        const mv = (ev) => { this.ins.w = ev.clientX + dx - cv.left; this.ins.h = cv.bottom - (ev.clientY - dy); this.apply(false); };
+        const up = () => {
+          rs.classList.remove('on');
+          rs.removeEventListener('pointermove', mv); rs.removeEventListener('pointerup', up); rs.removeEventListener('pointercancel', up);
+          this.apply(true);
+          if (A.plan) A.plan.fit();
+          if (A.v3) A.v3.resize();
+        };
+        rs.addEventListener('pointermove', mv); rs.addEventListener('pointerup', up); rs.addEventListener('pointercancel', up);
+      });
+      rs.addEventListener('keydown', (e) => {
+        const d = { ArrowRight: [40, 0], ArrowLeft: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key];
+        if (!d) return;
+        e.preventDefault(); e.stopPropagation();
+        this.setInset({ w: this.ins.w + d[0], h: this.ins.h + d[1] });
+      });
+      $('#inFold').addEventListener('click', () => this.toggleInset());
+      $('#inbar').addEventListener('dblclick', (e) => { if (!e.target.closest('button')) this.toggleInset(); });
+      // stalčiai
+      $('#dclose').addEventListener('click', () => this.closeDrawer());
+      $('#steps').addEventListener('click', (e) => { // tas pats stalčio mygtukas dar kartą – uždaro
+        const li = e.target.closest('li');
+        if (!li || e.target.closest('.zc')) return;
+        if (DRAWERS[li.dataset.step] && A.step === li.dataset.step && !A.zoneFilter) { e.stopPropagation(); this.closeDrawer(); }
+      }, true);
+      $('#steps').addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const li = e.target.closest('li[role=button]');
+        if (li) { e.preventDefault(); li.click(); }
+      });
+      // kur esu
+      $('#whereBtn').addEventListener('click', (e) => { e.stopPropagation(); this.setWhere(!this.open); });
+      $('#wherePop').addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('button'); if (b) this.whereClick(b); });
+      document.addEventListener('click', (e) => { if (this.open && !e.target.closest('#where')) this.setWhere(false); });
+      // kainos juostelė
+      $('#pstrip').addEventListener('click', () => { if (A.p) A.setStep('cost'); });
+      window.addEventListener('resize', () => { this.apply(false); });
+    },
+    /** Nauji mygtukai be pavadinimo (kitų modulių piktogramos) – aria-label iš „title“ (N.UI.a11y), pigiai: vienas praėjimas per kadrą. */
+    watchA11y() {
+      if (!window.MutationObserver) return;
+      let q = false;
+      new MutationObserver(() => {
+        if (q) return;
+        q = true;
+        requestAnimationFrame(() => { q = false; N.UI.a11y(document.body); S.badgeWords(); });
+      }).observe(document.body, { childList: true, subtree: true });
+    },
+  });
+
+  // apvalkalas paruošiamas, kai app.js baigia init (pirmas renderSteps), arba po DOMContentLoaded
+  window.addEventListener('DOMContentLoaded', () => setTimeout(() => { if (N.App && !S.app && N.App.plan) S.init(N.App); }, 0));
+})();

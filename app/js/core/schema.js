@@ -31,6 +31,7 @@
       wallProps: { type: 'object', def: {}, since: 2, note: 'raktas w:<A>|<B|ext>:<n> arba m:<sienos id> → { asm?, set?: { sluoksnis: mm }, bearing?: true }' },
       supports: { type: 'array', since: 2, note: '{ id, kind: beam|column, level, a, b | x, y, product, slab } (S1)' },
       bearing: { type: 'array', note: 'T34: laikančiomis pažymėtos linijos { level, a, b } (S1)' },
+      ui: { type: 'object', def: { version: 'simple' }, note: 'E1.3: sąsajos versija { version: simple | builder } (ui-start.js; builder = statybininko režimas N.Pro); sąmatos nekeičia' },
     },
   };
 
@@ -120,6 +121,7 @@
       const nr = p.site.north;
       if (nr != null && nr !== '' && !(isNum(+nr) && +nr >= 0 && +nr < 360)) E('site.north – laipsniai 0–359');
     }
+    if (p.ui != null && !(isObj(p.ui) && (p.ui.version == null || ['simple', 'builder'].includes(p.ui.version)))) W('ui.version – simple arba builder (E1.3)');
     const ex = p.exterior || {};
     if (ex.structure && N.STRUCTURES && !N.STRUCTURES[ex.structure]) W('exterior.structure „' + ex.structure + '“ nežinoma');
     return { ok: !errors.length, errors, warnings };
