@@ -89,10 +89,10 @@
     return rows;
   };
   const HEAD = {
-    id: ['id'], area: ['sritis', 'sritis/kategorija'], cat: ['kategorija'], sub: ['subkategorija'], name: ['pavadinimas', 'prekes pavadinimas', 'name'], brand: ['gamintojas', 'prekes zenklas'], series: ['serija'],
-    dims: ['matmenys', 'matmenys mm', 'matmenys, mm'], color: ['spalva/variantai', 'spalva', 'spalva / variantai', 'spalvos', 'variantai'], hex: ['spalva hex', 'hex'], mat: ['medziaga', 'medziaga/pavirsius'],
-    price: ['kaina eur', 'kaina', 'kaina €', 'kaina, eur'], unit: ['vnt', 'vnt.', 'vienetas'], lm: ['lm', 'liumenai'], K: ['k', 'kelvinai', 'spalvine temperatura'], W: ['w', 'galia'], ip: ['ip'],
-    url: ['nuoroda', 'url'], date: ['data'], checked: ['patikrinta'], sku: ['artikulas', 'sku'], shop: ['parduotuve', 'saltinis'],
+    id: ['id'], area: ['sritis', 'sritis/kategorija'], cat: ['kategorija', 'tipas'], sub: ['subkategorija', 'potipis'], name: ['pavadinimas', 'prekes pavadinimas', 'name'], brand: ['gamintojas', 'prekes zenklas'], series: ['serija'],
+    dims: ['matmenys', 'matmenys mm', 'matmenys, mm', 'matmenys (mm)'], color: ['spalva/variantai', 'spalva', 'spalva / variantai', 'spalvos', 'variantai'], hex: ['spalva hex', 'hex'], mat: ['medziaga', 'medziaga/pavirsius'],
+    price: ['kaina eur', 'kaina', 'kaina €', 'kaina, eur'], unit: ['vnt', 'vnt.', 'vienetas'], lm: ['lm', 'liumenai', 'srautas lm'], K: ['k', 'kelvinai', 'spalvine temperatura', 'spalvos temperatura k'], W: ['w', 'galia', 'galia w viso (apskaiciuota)', 'galia w (kaip nurodyta)'], ip: ['ip'],
+    url: ['nuoroda', 'url'], date: ['data'], checked: ['patikrinta', 'patikrinta (taip/ne)'], sku: ['artikulas', 'sku'], shop: ['parduotuve', 'saltinis'],
   };
   const HEADN = {};
   Object.keys(HEAD).forEach((k) => HEAD[k].forEach((a) => (HEADN[norm(a).replace(/[€]/g, 'eur').trim()] = k)));
@@ -151,6 +151,7 @@
     if (!(price0 > 0) && !opt.allowNoPrice) return { error: 'nėra kainos' };
     const grpA = IK.areaGrp(o.area);
     const hintText = [o.cat, o.sub, o.area].filter(Boolean).join(' ') + ' ' + o.name;
+    if (/\b(sviestuvo gaubt|gaubtas\b|laikiklis|skersinis|stalvirsis|dalys)/.test(norm(o.name)) && !/\bsu\b/.test(norm(o.name).split(' - ')[0])) return { error: 'dalis, ne gaminys' };
     const type = IK.typeOf(hintText);
     if (!type) return { error: 'nepavyko nustatyti tipo (' + (o.sub || o.area || '?') + ')' };
     const grp = type.grp === 'Šviestuvai' ? 'Šviestuvai' : (grpA && grpA !== 'Šviestuvai' ? grpA : type.grp);
@@ -247,10 +248,14 @@
       const r0 = vs[0];
       const id = F[r0.id] ? 'ikp-' + r0.id : r0.id;
       const [w, d, h0] = fixDims(t, r0);
-      const light = t.id[0] === 'l' && t.id[1] === '-';
       let h = h0;
       if (t.id === 'l-pendant' && r0.h && r0.h < 700) h = r1(r0.h / 10 + 50); // gaubto aukštis + pakabos ilgis
-      const hexes = vs.map((r) => r.hex || (PAL[PAL_OF[t.model]] || [])[0] && PAL[PAL_OF[t.model]][0][0] || '#cccccc');
+      const hexes = [], used = new Set();
+      vs.forEach((r) => { // vienodos spalvos variantai (skirtinga kaina / artikulas) išskiriami nepastebimu atspalvio poslinkiu – spalva yra variantų raktas
+        let hx = r.hex || (PAL[PAL_OF[t.model]] || [])[0] && PAL[PAL_OF[t.model]][0][0] || '#cccccc', n = parseInt(hx.slice(1), 16);
+        while (used.has(hx)) { n = (n & 0xffff00) | (((n & 255) + 1) & 255); hx = '#' + n.toString(16).padStart(6, '0'); }
+        used.add(hx); hexes.push(hx);
+      });
       const def = {
         id, mult: 1, colors: vs.map((r, i) => [hexes[i], colorLabel(r)]), sockets: t.sockets || 0,
         name: (r0.brand && !new RegExp('^' + r0.brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(baseOf(r0)) ? r0.brand + ' ' : '') + baseOf(r0), grp: r0.cat || t.grp, sub: t.sub, w, d, h,
@@ -264,9 +269,8 @@
       def.real = def.kat.vars.some((v) => v.real);
       def.productKind = def.real ? 'product' : 'generic';
       F[id] = def;
-      const lab = t.ref && P[t.ref] ? { d: P[t.ref].d || 0, h: P[t.ref].h || 0 } : { d: 0, h: 0 };
       vs.forEach((r) => {
-        P[r.id] = { m: r.price, d: light ? lab.d : 0, h: light ? lab.h : 0, u: t.perM ? 'm' : 'vnt', name: r.name, src: 'kat', checked: r.status === 'Patikrinta', status: r.status, source: r.src, date: r.date, range: r.range || '', kat: r.price, katUnit: r.unit || 'vnt.' };
+        P[r.id] = { m: r.price, d: 0, h: 0, u: t.perM ? 'm' : 'vnt', name: r.name, src: 'kat', checked: r.status === 'Patikrinta', status: r.status, source: r.src, date: r.date, range: r.range || '', kat: r.price, katUnit: r.unit || 'vnt.' };
         if (K) { K.rows.push(r); K.byId[r.id] = r; K.map[r.id] = { kind: 'item', ref: id }; }
         IK.stats0.registered++;
       });

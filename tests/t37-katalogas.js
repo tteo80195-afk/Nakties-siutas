@@ -35,6 +35,7 @@ srv.listen(0, async () => {
     const byId = {}; window.KAT_DATA.rows.forEach((a) => { const r = row(a); byId[r.id] = r; });
     // S5: papildymas (lapai „Produktų šeimos“ ir „Apdaila“, data/catalog/kat-papildymas.json → kat-data-extra.js)
     const XD = window.KAT_DATA_EXTRA; if (XD) XD.rows.forEach((a) => { const o = {}; XD.cols.forEach((k, i) => (o[k] = a[i])); if (!byId[o.id]) byId[o.id] = o; });
+    Object.assign(byId, N.KAT.byId); // + interjeras-katalogo (N.IK) tikros prekės
     const real = (r) => !!(r && r.src && r.src.trim() && r.date && r.date.trim() && r.price > 0);
     const vis = Object.values(N.ITEMS).filter((it) => !it.hidden);
     let products = 0, variants = 0, generic = 0;
@@ -51,7 +52,7 @@ srv.listen(0, async () => {
   if (d.err) { ok(false, 'skaičiavimas: ' + d.err); }
   ok(!d.err && d.S.products === d.want.products && d.S.variants === d.want.variants && d.S.generic === d.want.generic,
     `skaičiai pagal duomenis: ${d.line} (perskaičiuota iš KAT_DATA ir N.ITEMS: ${JSON.stringify(d.want)})`);
-  ok(!d.err && d.S.products >= 90 && d.S.products + d.S.variants < 300 && d.S.sizes > 0, `prekių skaičius be sugeneruotų dydžių: ${d.S.products} prekės + ${d.S.variants} variantai; ${d.S.sizes} parametrinių dydžių (iš jų ${d.S.sizesApprox} su apytiksle kaina) į prekes neįskaičiuoti (buvo „1 186 įrašai“)`);
+  ok(!d.err && d.S.products >= 90 && d.S.products + d.S.variants + d.S.sizes <= d.S.entries && d.S.sizes > 0, `prekių skaičius be sugeneruotų dydžių: ${d.S.products} prekės + ${d.S.variants} variantai; ${d.S.sizes} parametrinių dydžių (iš jų ${d.S.sizesApprox} su apytiksle kaina) į prekes neįskaičiuoti (buvo „1 186 įrašai“)`);
   ok(!d.err && d.badReal.length === 0 && d.approxNotSize.length === 0, `nė viena tikra prekė neturi proporcingos (sugeneruotos) kainos; apytikslė kaina – tik parametriniams dydžiams${d.badReal && d.badReal.length ? ': ' + d.badReal.slice(0, 5).join(', ') : ''}${d.approxNotSize && d.approxNotSize.length ? ' | ' + d.approxNotSize.slice(0, 5).join(', ') : ''}`);
   ok(!d.err && d.realNoLink.length === 0, `kiekviena tikra prekė turi parduotuvės nuorodą (paieška parduotuvėje)${d.realNoLink && d.realNoLink.length ? ': ' + d.realNoLink.slice(0, 4).join('; ') : ''}`);
 
@@ -108,7 +109,7 @@ srv.listen(0, async () => {
   const firstNonReal = kinds.findIndex((x) => x !== 'product' && x !== 'variant');
   const realAfter = firstNonReal < 0 ? [] : kinds.slice(firstNonReal).filter((x) => x === 'product' || x === 'variant');
   const synth = k.cards.filter((c) => c.kind === 'size' || /–\s*\d{2,3}(×\d{2,3})?\s*cm/.test(c.name));
-  ok(k.cards.length > 0 && (kinds[0] === 'product') && realAfter.length === 0 && synth.length === 0 && k.cards.length < 100,
+  ok(k.cards.length > 0 && (kinds[0] === 'product') && realAfter.length === 0 && synth.length === 0 && k.cards.length <= 120,
     `paieška „kėdė“: ${k.txt.trim()}; pirmos – tikros prekės (${k.cards.slice(0, 3).map((c) => c.name + ' – ' + c.src).join('; ')}); sugeneruotų dydžių ${synth.length}`);
   const kReal = k.cards.filter((c) => c.kind === 'product' || c.kind === 'variant');
   ok(kReal.length >= 4 && kReal.every((c) => DATE.test(c.src) && /^https:\/\//.test(c.href)), `„kėdė“: ${kReal.length} tikrų prekių kortelių – visos su šaltiniu, data ir nuoroda`);

@@ -10,7 +10,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails.p
 const CSV = [
   'sritis;pavadinimas;gamintojas;matmenys;spalva/variantai;kaina €;nuoroda;data;patikrinta',
   'Svetainė;"Sofa trivietė TESTAS, audinys";Bandomasis;2280×950×830;"smėlio #d8c8ae | pilka #8c8f94 =349,5";329,00;https://example.com/p/sofa-1;2026-12-19;taip',
-  'Šviestuvai;Pakabinamas šviestuvas LEMPA gaubtas;Bandomasis;Ø400×250;balta | juoda;59,90;https://example.com/p/lempa-1;2026-12-19;ne',
+  'Šviestuvai;Pakabinamas šviestuvas LEMPA;Bandomasis;Ø400×250;balta | juoda;59,90;https://example.com/p/lempa-1;2026-12-19;ne',
   'Miegamasis;Dvigulė lova RAMUS;Bandomasis;1650×2100×900|1850×2100×900;ąžuolas;499;https://example.com/p/lova-1;2026-12-19;taip',
   'Svetainė;Kažkoks nežinomas daiktas;Bandomasis;100×100×100;balta;10;https://example.com/p/x;2026-12-19;taip',
   'Svetainė;Fotelis be kainos;Bandomasis;800×850×850;balta;;https://example.com/p/f;2026-12-19;taip',
