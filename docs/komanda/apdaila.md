@@ -13,7 +13,7 @@ Vertimai (EN): `app/js/i18n-en-apdaila.js`.
 - **Durys:** 107 gaminiai į `N.DOOR_TYPES` (Porta kainoraštis, vidaXL, Hörmann). **Langai:** 18 rėmų variantų (PVC profiliai × kaina, medis–aliuminis pagal rūšį) + 236 patikrinti kainos taškai (`N.APDAILA.windowRef`); `core/openings.js` taiko `fr.mult`.
 - **Funkcijos P skydeliui:** `N.Apdaila.finish` (kambarys / tipas / šlapios / visi / akcentinė siena) ir `N.Apdaila.openings` (dydis, rėmas, kaina, masinis keitimas). Testai `apdaila-*` žali.
 - Duomenų generatoriai: `data/materials/apdaila/gen-*.js` (CSV → JS). Sienų duomenis agentas ištraukė per santraukos įrankį – reikia antro patikrinimo (Opus). Trūksta: dažai su NCS/RAL (29 iš 40), mikrocementas, medinės / akustinės lubos, lauko durys (nėra patikrintų kainų), slaptos durys, tikras kamštis.
-- Kitas: apdailos pasirinkimų bendri kainų patikrinimai, laiptų apdaila, vidaus palangės, grindjuostės, karnizai; informatorių CSV (`duomenys/informatoriai`).
+- **Kitas (pirmas):** integruoti informatorių CSV (`origin/duomenys/informatoriai:data/informatoriai/{grindys 246, langai 42, durys 59}.csv`; formatas `;`, kaina `9,99`, matmenys `1375×188×12` mm, LT parduotuvės Ermitažas / Pigu / kaina24) į `data/materials/apdaila/gen-*.js` – LT kainos pakeis Slovėnijos (Merkur.si) kainas. Toliau: laiptų apdaila, vidaus palangės, grindjuostės, karnizai; sienų duomenų antras patikrinimas.
 
 ## Prašymai
 
