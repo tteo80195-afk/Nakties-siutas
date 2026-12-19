@@ -99,7 +99,29 @@ function outdoor(raw) {
   return { _apie: 'Lauko dangos kaip gaminiai (X / Išorė): trinkelės, plokštės, plytelės, terasų lentos, skalda, bordiūrai. Šaltinis – interneto paieška 2026-12-19; žaliavinis failas data/isore/src/lauko-dangos-raw.json; konvertuota tools/isore-import.js. price.installed = medžiaga + klojimas + pagrindas (kur tie skaičiai turi šaltinius); bordiūrams – €/m. verified=false → „prielaida – tikslinama“.', version: 1, date: raw.sukurta, vatNote: raw.pvm_pastaba, paverPriceCheck: raw.trinkeliu_kainu_sutikrinimas, baseConstructions: raw.pagrindo_konstrukcijos, layingPatterns: raw.klojimo_rastai_trumpai, notFound: raw.neradau, rows };
 }
 
-const JOBS = { fasadai: facade, 'stogai-dangos': roofCovers, 'lauko-dangos': outdoor };
+/* ---------- Tvoros, vartai, turėklai ---------- */
+function fences(raw) {
+  const rows = raw.eilutes.map((r) => ({
+    id: r.id, kind: r.kategorija, name: r.pavadinimas, maker: r.gamintojas || 'gamintojas nenurodytas (pardavėjo gaminys)', series: r.serija || null, dims: r.matmenys || null,
+    colors: (r.spalvos || []).map((c) => ({ name: c.pavadinimas, code: c.kodas || null, hex: c.hex || null })),
+    price: { unit: r.vienetas, material: num(r.kaina_medziaga_eur), install: num(r.kaina_irengimas_eur), installed: num(r.irengta_eur), pvm: r.pvm || 'nenurodyta', source: Array.isArray(r.kaina_salt) ? r.kaina_salt[0] : r.kaina_salt || null, date: r.kaina_data || null, verified: !!r.patikrinta && num(r.kaina_medziaga_eur) != null },
+    note: r.pastaba || null,
+  }));
+  return { _apie: 'Tvoros, vartai, vartelės ir turėklai kaip gaminiai (X / Išorė). Šaltinis – interneto paieška 2026-12-19; žaliavinis failas data/isore/src/tvoros-raw.json; konvertuota tools/isore-import.js. Vienetas – price.unit (€/m, €/m², €/vnt, €/kompl.). verified=false → „prielaida – tikslinama“.', version: 1, date: raw.sukurta, priceCheck: raw.tvoru_kainu_sutikrinimas, notFound: raw.neradau, rows };
+}
+
+/* ---------- Stogo ir fasado priedai (latakai, palangės, stoglangiai, kaminai, ...) ---------- */
+function accessories(raw) {
+  const rows = raw.eilutes.map((r) => ({
+    id: r.id, kind: r.kategorija, name: r.pavadinimas, maker: r.gamintojas || 'gamintojas nenurodytas (pardavėjo gaminys)', series: r.serija || null, dims: r.matmenys || null,
+    colors: (r.spalvos || []).map((c) => ({ name: c.pavadinimas, code: c.kodas || null, hex: c.hex || null })),
+    price: { unit: r.vienetas, material: num(r.kaina_eur), perM: num(r.kaina_eur_per_m_isvesta), install: num(r.kaina_irengimas_eur), pvm: r.pvm || 'nenurodyta', source: Array.isArray(r.kaina_salt) ? r.kaina_salt[0] : r.kaina_salt || null, seenAt: r.kainos_matymo_vieta || null, date: r.kaina_data || null, verified: !!r.patikrinta && num(r.kaina_eur) != null },
+    note: r.pastaba || null,
+  }));
+  return { _apie: 'Stogo ir fasado priedai (X / Išorė): latakai, lietvamzdžiai, palangės, stoglangiai, kaminai, sniego užtvarai, kraigo ir vėjalenčių elementai. Šaltinis – interneto paieška 2026-12-19; žaliavinis failas data/isore/src/stogo-priedai-raw.json. perM – €/m, išvesta iš vieneto kainos ir ilgio. verified=false → „prielaida – tikslinama“.', version: 1, date: raw.sukurta, notFound: raw.neradau, rows };
+}
+
+const JOBS = { fasadai: facade, 'stogai-dangos': roofCovers, 'lauko-dangos': outdoor, tvoros: fences, 'stogo-priedai': accessories };
 const only = process.argv[2];
 for (const k of Object.keys(JOBS)) {
   if (only && only !== k) continue;

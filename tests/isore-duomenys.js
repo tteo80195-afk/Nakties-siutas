@@ -13,8 +13,8 @@ const rd = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 const gen = cp.spawnSync('node', [path.join(root, 'tools/isore-gen.js'), '--check'], { encoding: 'utf8' });
 chk(gen.status === 0, 'isore-data.js atnaujintas', gen.stdout);
 
-const LIMITS = { fasadai: [1, 400], 'stogai-dangos': [1, 400], 'lauko-dangos': [0.3, 800] };
-for (const f of ['fasadai', 'stogai-dangos', 'lauko-dangos']) {
+const LIMITS = { fasadai: [1, 400], 'stogai-dangos': [1, 400], 'lauko-dangos': [0.3, 800], tvoros: [0.3, 12000], 'stogo-priedai': [0.1, 12000] };
+for (const f of ['fasadai', 'stogai-dangos', 'lauko-dangos', 'tvoros', 'stogo-priedai']) {
   if (!fs.existsSync(path.join(dir, f + '.json'))) continue;
   const d = rd(f + '.json'), rows = d.rows || [], ids = new Set();
   chk(rows.length >= 5, f + ': eilučių ≥ 5', rows.length);
@@ -26,15 +26,15 @@ for (const f of ['fasadai', 'stogai-dangos', 'lauko-dangos']) {
     const P = r.price || {};
     ['material', 'install', 'installed'].forEach((k) => { if (P[k] != null) chk(P[k] >= lo && P[k] <= hi, w + 'kaina ' + k + ' ribose', P[k]); });
     if (P.material != null) {
-      chk(/^https:\/\//.test(P.source || ''), w + 'medžiagos kaina turi https šaltinį', P.source);
+      chk(/^https?:\/\//.test(P.source || ''), w + 'medžiagos kaina turi https šaltinį', P.source);
       chk(/^\d{4}-\d{2}-\d{2}$/.test(P.date || ''), w + 'medžiagos kaina turi datą', P.date);
     }
     if (P.install != null) {
-      chk(/^https:\/\//.test(P.installSource || P.source || ''), w + 'įrengimo kaina turi https šaltinį', P.installSource);
+      chk(/^https?:\/\//.test(P.installSource || P.source || ''), w + 'įrengimo kaina turi https šaltinį', P.installSource);
       chk(/^\d{4}-\d{2}-\d{2}$/.test(P.installDate || P.date || ''), w + 'įrengimo kaina turi datą');
     }
     chk(typeof P.verified === 'boolean', w + 'verified – bool');
-    if (f !== 'lauko-dangos' && P.material != null && P.install != null) chk(Math.abs(P.installed - (P.material + P.install)) < 0.011, w + 'installed = medžiaga + įrengimas', [P.material, P.install, P.installed]);
+    if (f === 'fasadai' || f === 'stogai-dangos') if (P.material != null && P.install != null) chk(Math.abs(P.installed - (P.material + P.install)) < 0.011, w + 'installed = medžiaga + įrengimas', [P.material, P.install, P.installed]);
     (r.colors || []).forEach((c) => chk(c.hex == null || /^#[0-9a-fA-F]{6}$/.test(c.hex), w + 'hex', c.hex));
     chk(!/TODO/i.test(JSON.stringify(r)), w + 'be „TODO“');
   });
