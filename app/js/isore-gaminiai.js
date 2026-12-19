@@ -30,6 +30,37 @@
   const unitT = (code) => { const pb = PB(); const u = pb && pb.get(code) ? pb.unit(code, 1) : null; return u ? u.t : null; };
   const labour = (code) => { const pb = PB(), g = pb && pb.get(code); return g ? g.d : null; };
 
+  /* ---------- Tikras tekstūros mastelis (X / Išorė): gaminio matmenys → 3D rašto dydis ----------
+     Klinkeris: m.tile (cm) = plytos ilgis → plytų raštas tikro dydžio (a-pbr.js 'brick'); lentos: boardMM (plotis); tinkas: grūdelio dydis → procWorldMM;
+     akmens plytelės ir plokštės: patternOf {type:'tiles'|'panels', w, h, joint}. Kabliukai papildo N.Core.materials (core/materials.js) tik gaminiams (m.iso), kuriems įrašo nėra. */
+  const mmOf = (v) => { const m = String(v == null ? '' : v).match(/(\d+(?:[.,]\d+)?)/); return m ? +m[1].replace(',', '.') : null; };
+  const fmtOf = (s) => { const m = String(s || '').match(/(\d{2,4})\s*[x×]\s*(\d{2,4})/); return m ? [+m[1], +m[2]] : null; };
+  function realScale(r) {
+    const o = {}, d = r.dims || {};
+    if (r.kind === 'clinker') { const f = fmtOf(d.formatas || d.formatas_mm); if (f && f[0] >= 100 && f[0] <= 400) o.tile = Math.round(f[0] / 10); }
+    return o;
+  }
+  function boardW(r) { const d = r.dims || {}; return ['wood', 'thermowood', 'fibre-cement'].includes(r.kind) ? mmOf(d.plotis_mm) : null; }
+  function grainMM(r) { const g = (r.dims || {}).grudelis_mm; return r.kind === 'plaster' ? (Array.isArray(g) ? g[Math.min(1, g.length - 1)] : mmOf(g)) : null; }
+  function patternFor(r) {
+    const d = r.dims || {};
+    if (r.kind === 'stone') { const f = fmtOf(d.formatas_mm); return f ? { type: 'tiles', w: Math.max(f[0], f[1]), h: Math.min(f[0], f[1]), joint: 3 } : null; }
+    if (r.kind === 'hpl') { const f = fmtOf(Array.isArray(d.formatai_mm) ? d.formatai_mm[0] : d.formatai_mm); return f ? { type: 'panels', w: f[0], h: f[1], joint: 8 } : null; }
+    if (r.kind === 'fibre-cement') { const w = mmOf(d.plotis_mm), L = mmOf(d.ilgis_mm); return w && L ? { type: 'panels', w: Math.min(L, 3600), h: w, joint: 3 } : null; }
+    return null;
+  }
+  (function patchHooks() {
+    const M = N.Core && N.Core.materials;
+    if (!M || M.__iso) return;
+    M.__iso = true;
+    const rowOf = (m) => (m && m.iso ? get(m.iso) : null);
+    const wrap = (fn, f) => { const o = M[fn]; M[fn] = function (m) { const r = typeof o === 'function' ? o.apply(this, arguments) : undefined; if (r) return r; const row = rowOf(m); const v = row ? f(row, m) : undefined; return v == null ? r : v; }; };
+    wrap('boardMM', (r) => boardW(r) || undefined);
+    wrap('procWorldMM', (r) => { const g = grainMM(r); return g ? Math.round(g * 220) : undefined; }); // 220 grūdelių langelių vienam pasaulio ilgiui (a-pbr.js plaster)
+    wrap('patternOf', (r) => patternFor(r) || undefined);
+    wrap('keyExtra', (r) => { const b = boardW(r), g = grainMM(r), pt = patternFor(r); return (b ? 'b' + b : '') + (g ? 'g' + g : '') + (pt ? 'p' + pt.w + 'x' + pt.h : ''); });
+  })();
+
   /** Gaminio vieneto kaina ir daugiklis bazinio kodo atžvilgiu. null – jei kainos nėra. */
   function price(rowId) {
     const r = get(rowId), k = kindOf(rowId);
@@ -64,7 +95,7 @@
     const id = 'iso:' + rowId.replace(/^ISO-/, '').toLowerCase() + (c ? ':' + slug(c.name) : '');
     if (N.MAT[id]) { N.MAT[id].mult = pr.mult; return id; } // kaina atnaujinama (kainynas galėjo pasikeisti)
     const name = (r.maker && !/nenurodytas/.test(r.maker) ? r.maker + ' ' : '') + (r.series || r.name) + (c ? ' – ' + c.name : '');
-    N.MAT[id] = { id, group: GROUP[k], name, short: name.length > 34 ? name.slice(0, 33) + '…' : name, tex: r.render.tex, color: (c && c.hex) || NEUTRAL[k], price: pr.code, mult: pr.mult, flat: !!FLATS[r.kind], dyn: true, iso: rowId, colorAssumed: !(c && c.hex), priceAssumed: pr.assumed };
+    N.MAT[id] = Object.assign({ id, group: GROUP[k], name, short: name.length > 34 ? name.slice(0, 33) + '…' : name, tex: r.render.tex, color: (c && c.hex) || NEUTRAL[k], price: pr.code, mult: pr.mult, flat: !!FLATS[r.kind], dyn: true, iso: rowId, colorAssumed: !(c && c.hex), priceAssumed: pr.assumed }, realScale(r));
     return id;
   }
   const resolve = (ref) => (ref && N.MAT && N.MAT[ref] ? ref : kindOf(String(ref || '')) ? ensure(ref) : null);
