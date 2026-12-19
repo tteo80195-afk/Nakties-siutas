@@ -724,6 +724,54 @@
   };
 
   N.Terrain = { BASE, MARGIN, info, padRect: (p) => { const I = info(p); return I.rect ? I.pad || (I.pad = padRect(I)) : null; }, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, wallSummary, earthworks, foundation, stripSection, zoneAt: (p, x, y) => zoneAt(info(p), x, y), presetPoints, contours, fmtZ, siteOf, RET, isFlat: (p) => info(p).flat && info(p).zb == null && !info(p).zones.length };
+  /* ---------- Sklypo paruošimo pasiūlymai be AI (6 užduotis) ----------
+     Taisyklės pagal natūralaus reljefo aukščių skirtumą po namu (dz): A – aikštelė išlyginama iki grindų pagrindo (−45) su atraminėmis sienutėmis;
+     B – cokolinis aukštas: žemė keičiama tik po namu, žemoje pusėje aukštesnis cokolis ir gilesni pamatai; C – aukšti pamatai: poliai, žemė nekeičiama,
+     po namu lieka oro tarpas. Kainos – iš tų pačių kainų kodų kaip sąmata (APL-ZEM-01 iškasa, PAR-06 užpylimas, PAM-08 sienutės, PAM-01 / PAM-03 pamatai).
+     Kiekviena eilutė: { code, label, qty, unit, eur }. apply = { foundation, talus } (A.applyPrep). */
+  const prepPrice = (code, q) => { const pr = (N.PRICES || {})[code]; return pr ? (pr.m + pr.d) * q : 0; };
+  function prepOptions(p) {
+    const I = info(p), r = I.rect;
+    if (!r) return null;
+    const Pd = I.pad || (I.pad = padRect(I)), nat = (x, y) => natural(p, x, y, I), L0 = BASE;
+    const cells = (R) => { const o = []; for (let y = R.y0 + 25; y < R.y1; y += 50) for (let x = R.x0 + 25; x < R.x1; x += 50) o.push([x, y]); return o; };
+    const edge = (R) => { const o = []; for (let x = R.x0 + 25; x < R.x1; x += 50) o.push([x, R.y0], [x, R.y1]); for (let y = R.y0 + 25; y < R.y1; y += 50) o.push([R.x0, y], [R.x1, y]); return o; };
+    const cf = (R) => { let cut = 0, fill = 0; cells(R).forEach(([x, y]) => { const d = nat(x, y) - L0; if (d > 0) cut += (d * 2500) / 1e6; else fill += (-d * 2500) / 1e6; }); return { cut, fill }; };
+    const zs = cells(r).map(([x, y]) => nat(x, y));
+    const dz = Math.round(Math.max(...zs) - Math.min(...zs));
+    const out = { dz, basement: I.basements.length > 0, options: [] };
+    if (dz < 15 || out.basement) return out;
+    const FD = foundation(p), Lstrip = FD.L || 0; // pamatų juostos ilgis – iš foundation()
+    const L = (code, label, qty, unit) => ({ code, label, qty: Math.round(qty * 100) / 100, unit, eur: Math.round(prepPrice(code, qty)) });
+    const fin = (o) => { o.lines = o.lines.filter((x) => x.qty > 0.005); o.cost = o.lines.reduce((a, x) => a + x.eur, 0); return o; };
+    // A
+    const a = cf(Pd);
+    let wl = 0, wa = 0; edge(Pd).forEach(([x, y]) => { const d = Math.abs(nat(x, y) - L0); if (d > RET) { wl += 0.5; wa += (0.5 * (d + 30)) / 100; } });
+    out.options.push(fin({ id: 'A', name: 'Išlyginti aikštelę su atraminėmis sienutėmis', apply: { foundation: 'PAM-01', talus: false },
+      lines: [L('APL-ZEM-01', 'Iškasa ir išvežimas', a.cut, 'm³'), L('PAR-06', 'Užpylimas ir sutankinimas', a.fill, 'm³'), L('PAM-08', 'Atraminės sienutės', wa, 'm²'), L('APL-SNT-02', 'Sienučių pamatas', wl, 'm'), L('PAM-01', 'Juostiniai pamatai', Lstrip, 'm')],
+      pros: ['Lygi aikštelė aplink namą, paprasti pamatai', 'Namas pastatomas ant vienodo grunto'], cons: ['Daugiausia žemės darbų', `Atraminės sienelės ${N.fmtN ? N.fmtN(wl, 1) : wl} m`], q: { cut: a.cut, fill: a.fill, walls: wl } }));
+    // B
+    const b = cf(r);
+    let pa = 0; edge(r).forEach(([x, y]) => { const ex = Math.max(0, -nat(x, y) - 45); if (ex > 0) pa += (0.5 * ex) / 100; });
+    const ext = FD.extraAvg >= 5 ? (Lstrip * FD.extraAvg) / 130 : 0;
+    out.options.push(fin({ id: 'B', name: 'Cokolinis aukštas (žemė keičiama tik po namu)', apply: { foundation: 'PAM-01', talus: true },
+      lines: [L('APL-ZEM-01', 'Iškasa po namu', b.cut, 'm³'), L('PAR-06', 'Užpylimas po namu', b.fill, 'm³'), L('PAM-08', 'Aukštesnis cokolis žemoje pusėje', pa, 'm²'), L('PAM-01', 'Juostiniai pamatai', Lstrip, 'm'), L('PAM-01', 'Pamatų gilinimas (įšalas, pakopos)', ext, 'm')],
+      pros: ['Mažai žemės darbų', 'Natūralus sklypo reljefas aplink namą'], cons: [`Aukštas cokolis žemoje pusėje (+${N.fmtN ? N.fmtN(pa, 1) : pa} m²)`, 'Gilesni pamatai'], q: { cut: b.cut, fill: b.fill, plinth: pa } }));
+    // C
+    const piles = N.Core && N.Core.piles ? N.Core.piles(p).list.length : 0;
+    if (piles) {
+      const L0s = (p.levels.find((l) => l.idx === 0) || {}).slab || 30;
+      let air = 0, amax = 0; cells(r).forEach(([x, y]) => { const g = Math.max(0, -L0s - nat(x, y)); air += (g * 2500) / 1e6; amax = Math.max(amax, g); });
+      out.options.push(fin({ id: 'C', name: 'Aukšti pamatai (poliai, žemė nekeičiama)', apply: { foundation: 'PAM-03', talus: true },
+        lines: [L('PAM-03', 'Poliniai pamatai su rostverku', piles, 'vnt')],
+        pros: ['Beveik jokių žemės darbų', 'Tinka stačiam šlaitui'], cons: [`Po namu lieka oro tarpas iki ${N.fmtN ? N.fmtN(amax / 100, 2) : amax / 100} m (${N.fmtN ? N.fmtN(air, 1) : air} m³) – uždengti cokolio juosta`], q: { piles, air, airMax: amax } }));
+    }
+    const best = out.options.reduce((x, y) => (y.cost < x.cost ? y : x));
+    out.cheapest = best.id;
+    out.options.forEach((o) => { o.cheapest = o.id === best.id; });
+    return out;
+  }
+
   /* ---------- Oro tarpas po namu (5 užduotis) ----------
      Tarpas = atstumas nuo grindų konstrukcijos apačios iki žemės po namo kontūru (ten, kur žemė žemesnė). Grindų konstrukcijos apačia: ant grunto
      (PAM-01 / PAM-02) – grindų pagrindas −45 cm, ant polių (PAM-03) – perdangos apačia (−plokštės storis). Rūsio namui tarpo nėra (rūsio sienos).
@@ -791,7 +839,7 @@
     });
     return out;
   }
-  N.Terrain.reliefPoints = reliefPoints; N.Terrain.airGap = airGap; N.Terrain.gridPoints = gridPoints; N.Terrain.gridCount = gridCount; N.Terrain.gridInfo = gridInfo; N.Terrain.GRID_MAX = GRID_MAX;
+  N.Terrain.reliefPoints = reliefPoints; N.Terrain.airGap = airGap; N.Terrain.prepOptions = prepOptions; N.Terrain.gridPoints = gridPoints; N.Terrain.gridCount = gridCount; N.Terrain.gridInfo = gridInfo; N.Terrain.GRID_MAX = GRID_MAX;
   N.Terrain.zoneOverlap = zoneOverlap;
   N.Terrain.zoneConflicts = zoneConflicts;
   N.Terrain.ZONE_OVERLAP_OK = OVERLAP_OK;

@@ -286,6 +286,14 @@
     }
     return h;
   }
+  function applyPrep(app, id) {
+    if (app.locked) return app.lockedToast();
+    const p = app.p, R = T.prepOptions(p), o = R && R.options.find((x) => x.id === id);
+    if (!o) return;
+    p.exterior = p.exterior || {};
+    p.exterior.foundation = o.apply.foundation; site(p).talus = o.apply.talus; site(p).prep = id;
+    app.commit();
+  }
   /** Tinklelio sukūrimas žingsniu step (cm); pradinės reikšmės – iš dabartinio paviršiaus. */
   function buildGrid(app, step) {
     if (app.locked) return app.lockedToast();
@@ -345,6 +353,7 @@
         : 'Juostiniai pamatai: žemoje pusėje cokolis aukštesnis (cokolinis aukštas).';
       h += `<p class="mu">${tip}${c.step ? ` Horizontalės kas ${c.step} cm.` : ''}</p>`;
     }
+    h += prepBlock(p);
     h += gapBlock(p);
     h += formingBlock(p);
     h += `<div class="row"><button class="btn" data-act="tool-epoint">Aukščio taškas</button></div></div>`;
@@ -365,13 +374,14 @@
   wrap(A, 'panelClick', function (orig, e) {
     const b = e.target.closest('button');
     const d = b ? b.dataset : {};
-    const mine = d.sslope != null || d.rdir != null || d.gstep != null || d.gclear != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
+    const mine = d.sslope != null || d.rdir != null || d.prep != null || d.gstep != null || d.gclear != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
     if (!mine) return orig.call(this, e);
     const p = this.p;
     if (d.srw) return this.select({ kind: 'roofwin', id: d.srw });
     if (d.rwpre) { this.rwPreset = d.rwpre; this.renderPanel(); this.plan.render(); return; }
     if (this.locked) return this.lockedToast();
     if (d.sslope != null) { this.applySlope(d.sslope); return this.commit(); }
+    if (d.prep != null) return applyPrep(this, d.prep);
     if (d.gstep != null) return buildGrid(this, +d.gstep * 100);
     if (d.gclear != null) { this.applySlope('flat'); return this.commit(); }
     if (d.rdir != null) { const R = site(p).relief; if (R) { R.dir = +d.rdir; site(p).points = T.presetPoints(p, R.key, R); } return this.commit(); }
@@ -751,6 +761,20 @@
       <path d="${line('g')}" fill="none" stroke="#4f7a3a" stroke-width="2"/>
       <path d="${line('zr')}" fill="none" stroke="#2a6fb0" stroke-width="1.2" stroke-dasharray="4 3"/>
       <text x="10" y="${H - 3}" font-size="9" fill="#4f7a3a">— žemė prie sienų</text><text x="105" y="${H - 3}" font-size="9" fill="#2a6fb0">- - įšalo riba</text><text x="190" y="${H - 3}" font-size="9" fill="#6d6d6d">▇ pamatai (išklotinė)</text></svg>`;
+  }
+  /** Sklypo paruošimo pasiūlymai (taisyklės, be AI): kiekiai ir kaina; „Pritaikyti“ nustato pamatus ir šlaitų / sienelių režimą. Paruošimas – pirmas statybų etapas (K01). */
+  function prepBlock(p) {
+    const R = T.prepOptions(p);
+    if (!R || !R.options.length) return R && R.basement && R.dz >= 15 ? `<div><h2>Sklypo paruošimas</h2><p class="mu">Namas su rūsiu: žemės darbai pagal rūsio sienas (iškasa įskaičiuota sąmatoje); aukščių skirtumas po namu ${N.fmtN(R.dz / 100, 2)} m.</p></div>` : '';
+    const e = (v) => eur(v), pick = site(p).prep, cur = R.options.some((o) => o.id === pick && o.apply.foundation === ((p.exterior || {}).foundation || 'PAM-01') && !!o.apply.talus === !!site(p).talus) ? pick : null;
+    let h = `<div><h2>Sklypo paruošimas – pasiūlymai</h2><p class="mu">Žemė po namu skiriasi ${N.fmtN(R.dz / 100, 2)} m. Trys būdai, palyginkite kainą ir žemės darbus. Paruošimas – pirmas statybų etapas.</p>`;
+    R.options.forEach((o) => {
+      h += `<div class="note" style="margin-top:8px"><b>${esc(o.name)}</b>${o.cheapest ? ' <span class="mu">· pigiausias</span>' : ''}${cur === o.id ? ' <span class="mu">· pasirinkta</span>' : ''}<div class="kpi" style="margin-top:6px"><div><b>${e(o.cost)}</b><span>kaina</span></div></div>`;
+      h += `<div class="list">${o.lines.map((x) => `<span class="mu" style="display:flex;justify-content:space-between"><span>${esc(x.label)} · ${N.fmtN(x.qty, 1)} ${x.unit}</span><span>${e(x.eur)}</span></span>`).join('')}</div>`;
+      h += `<p class="mu">+ ${o.pros.map(esc).join('; ')}<br>− ${o.cons.map(esc).join('; ')}</p>`;
+      h += `<div class="row"><button class="btn${cur === o.id ? '' : ' pri'}" data-prep="${o.id}">${cur === o.id ? 'Pasirinkta' : 'Pritaikyti'}</button></div></div>`;
+    });
+    return h + `</div>`;
   }
   /** Oro tarpas po namu: kiekiai ir paaiškinimas pagal pamatus; 3D žymėjimo jungiklis. */
   function gapBlock(p) {
