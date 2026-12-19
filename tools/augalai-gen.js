@@ -45,7 +45,7 @@ rows.sort((a, b) => a.group.localeCompare(b.group, 'lt') || a.name.localeCompare
 const out = rows.map((r, i) => {
   const o = { id: 'AUG-N' + String(i + 1).padStart(3, '0'), name: r.name, latin: r.latin, group: r.group, h0: r.h0, w0: r.w0, h5: r.h5, w5: r.w5, h10: r.h10, w10: r.w10, h20: r.h20, w20: r.w20,
     mature: r.mature, rate: r.rate || '', light: r.light, zone: r.zone == null ? '' : String(r.zone), spacing: r.spacing || spacingOf(r), price: num(r.price), size: r.size || '', priceSrc: r.priceSrc || '', growthSrc: r.growthSrc,
-    date: r.date || '2026-12-19', status: r.price == null ? 'Nėra kainos' : r.status || 'Reikia patikrinti', note: [r.note || '', r.soil ? 'Dirva: ' + r.soil + '.' : ''].filter(Boolean).join(' ') };
+    date: r.date || '2026-12-19', status: r.price == null ? 'Nėra kainos' : r.status || 'Reikia patikrinti', note: [r.note || '', r.soil === 'rūgšti' ? 'Reikia rūgščios dirvos.' : ''].filter(Boolean).join(' ') };
   if (r.soil) o.soil = r.soil;
   return JSON.stringify(o);
 });
