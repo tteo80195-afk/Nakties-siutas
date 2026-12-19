@@ -126,7 +126,8 @@ const srv = http.createServer((q, s) => {
   await pg.screenshot({ path: OUT + '-t20.png' });
   await pg.click('#pb .extnav button:has-text("Sklypas")');
   await pg.waitForTimeout(200);
-  ok(await pg.$eval('[data-lks="1"]', (e) => e.offsetHeight > 0), 'skirtuke „Sklypas“ matomas mygtukas „Ribų taškai LKS-94“');
+  await pg.evaluate(() => N.UIStart.setVersion('builder')); await pg.waitForTimeout(200); // L: „Ribų taškai LKS-94“ – tik Statybininkams versijoje (T16 jį spaudžia)
+  ok(await pg.$eval('[data-lks="1"]', (e) => e.offsetHeight > 0), 'Statybininkams versijoje skirtuke „Sklypas“ matomas mygtukas „Ribų taškai LKS-94“');
 
   /* ---------- T16: elementai už naujų ribų ---------- */
   console.log('— T16 aplinka už naujų sklypo ribų');
