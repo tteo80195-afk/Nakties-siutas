@@ -10,7 +10,7 @@ Vertimai (EN): `app/js/i18n-en-aplinka.js`.
 
 Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu būdu ir užrašau čia):
 1. [x] Lauko zonų ir namo persidengimo draudimas + testas – 2026-12-19.
-2. [ ] „Kalva“ 2D/3D neatitikimas + testas.
+2. [x] „Kalva“ 2D/3D neatitikimas + testas – 2026-12-19.
 3. [ ] Reljefo šablonai SVG paveikslėliais + aukščių skirtumo slankiklis + kryptis.
 4. [ ] Tinklelis kas 1–20 m su taškų aukščiais (`p.site.points`).
 5. [ ] Sklypas prieš namą ir po jo; oro tarpas po namu 3D.
@@ -25,6 +25,12 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - Visi šablonai patikrinti: nė viena jų lauko zona nedengia kambarių.
 - Testas: `tests/aplinka-zona-namas.js` (virš namo – atmesta, prie sienos – leista, pastūmimas – grąžinamas, pele, sena zona, šablonai).
 - Pakeistas `tests/saules-valandos.js`: kietai įrašytas kelias `/home/user/namas/app` → `path.join(__dirname, '..', 'app')` (testas kritęs ne dėl kodo).
+
+### 2. „Kalva“ 2D / 3D – padaryta
+- Radinys: skaičiai 2D ir 3D **sutapo** (3D viršūnės = `T.ground`, 0 cm skirtumas visiems šablonams), bet „Kalva“ buvo 9 taškai su IDW interpoliacija (plokščias „stalas“, vienodas −1,30 m kritimas), žymos plane – vien neigiamos, todėl 3D atrodė lygus, o 2D – kaip duobė.
+- Pakeista: `T.presetPoints(p, 'hill', { dz })` – glotni kalva, 5 × 5 tinklelis (mazgai ties namo ašimis), viršūnė ties namu (−0,45), pakraščiuose −dz (numatyta 1,5 m). Taškai žymimi `src: 'grid'` → `terrain.js` visą paviršių interpoliuoja kubine Ermito kreive per kiekvieną tašką (tik kai VISI taškai `src: 'grid'`; rankinių ir geodezijos taškų IDW nepakeistas, auksiniai vaizdai 29/29).
+- Planas: aukščių pastaba „Aukščiai nuo 1 aukšto grindų (±0,00); lygi žemė – −0,45“, kad neigiami skaičiai nebūtų painūs.
+- Testas: `tests/aplinka-reljefas-2d3d.js` – 6 šablonai + daugiakampis sklypas: 3D viršūnės = 2D aukštis, paviršius eina per taškus, žymų skaičius = taškų skaičius, kalva ≥ 1,2 m ir aukščiausia ties namu.
 
 ## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
 

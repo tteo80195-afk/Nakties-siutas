@@ -541,6 +541,8 @@
         under += `<path class="t-zgb" d="M${Z.pts.map((v) => v[0].toFixed(0) + ' ' + v[1].toFixed(0)).join('L')}Z"/>`;
         over += `<text class="t-zg" x="${c[0].toFixed(0)}" y="${(c[1] + 16 / s).toFixed(0)}" text-anchor="middle" style="font-size:${fz(11)}px">▽ ${T.fmtZ(Z.z)}</text>`;
       });
+      // aukščių pastaba: žymos – nuo 1 aukšto grindų, todėl lygi žemė (−0,45) ir „kalva“ rodo neigiamus skaičius
+      if ((sd.points || []).length) over += `<text class="t-clab" x="${S.x}" y="${(S.y - 42 / s).toFixed(0)}" style="font-size:${fz(11)}px">Aukščiai nuo 1 aukšto grindų (±0,00); lygi žemė – ${T.fmtZ(T.BASE)}</text>`;
       // aukščio taškai
       ensureIds(p);
       const sel = app.sel;
