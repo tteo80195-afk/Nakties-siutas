@@ -33,6 +33,8 @@
   const price = (id) => { const pr = I.products.price(id); return pr ? pr : null; };
   const done = (text) => { ST.msg = text || ''; A().commit(); return true; };
 
+  /** Eilučių (core/facade.js roofLines formatas) kaina € pagal kainyną. */
+  function linesCost(L) { const PB = N.Core && N.Core.PriceBook; if (!PB) return null; return L.reduce((a, l) => { const u = PB.get(l.code) ? PB.unit(l.code, l.mult || 1).t : 0; return a + u * l.qty; }, 0); }
   const KIND_LT = {
     plaster: 'Tinkas', clinker: 'Klinkeris / plyta', wood: 'Mediena', thermowood: 'Terminė mediena', 'fibre-cement': 'Fibrocementas', stone: 'Akmuo', metal: 'Metalo kasetės', hpl: 'HPL plokštės',
     concrete: 'Betoninės čerpės', ceramic: 'Keraminės čerpės', 'metal-tile': 'Plieninės čerpės', 'standing-seam': 'Falcinė skarda', profile: 'Profiliuota skarda', 'bitumen-shingle': 'Bituminės čerpelės', membrane: 'Membrana', green: 'Žaliasis stogas',
@@ -96,16 +98,18 @@
       }
     }
     /* stoglangiai / kukulės */
-    if (pitched && sel.id === 'main') {
+    if (pitched) {
       h += `<h3>${esc(t('Stoglangiai ir kukulės'))}</h3>`;
       const L = I.windows.list(p);
       h += L.length ? '<ul class="mu">' + L.map((w) => `<li>${esc(w.name)} <button class="btn sm" data-act="win-del" data-id="${esc(w.id)}">${esc(t('Šalinti'))}</button></li>`).join('') + '</ul>' : `<p class="mu">${esc(t('Nėra'))}</p>`;
       h += `<label class="f">${esc(t('Tipas'))}<select data-act="sky">${I.windows.presets().map((x) => opt(x.preset, x.name, x.preset === ST.sky)).join('')}</select></label><button class="btn" data-act="win-add">${esc(t('Pridėti'))}</button>`;
       /* kaminai */
+      if (sel.id === 'main') {
       h += `<h3>${esc(t('Kaminai'))}</h3>`;
       const C = I.chimneys.list(p);
       h += C.length ? '<ul class="mu">' + C.map((c) => `<li>${esc(c.kind)} ${c.w}×${c.d} cm · ${c.info ? esc(t('virš stogo') + ' ' + c.info.height + ' cm') : ''} <button class="btn sm" data-act="chim-del" data-id="${esc(c.id)}">${esc(t('Šalinti'))}</button></li>`).join('') + '</ul>' : `<p class="mu">${esc(t('Nėra'))}</p>`;
       h += `<label class="f">${esc(t('Kamino tipas'))}<select data-act="chim">${I.chimneys.kinds().map((k) => opt(k.kind, k.name, k.kind === ST.chim)).join('')}</select></label><button class="btn" data-act="chim-add">${esc(t('Pridėti kaminą'))}</button>`;
+      }
     }
     /* latakai */
     if (sel.id === 'main') {
@@ -153,7 +157,7 @@
       ST.msg = r.reason + (r.suggest ? ' ' + t('Siūloma') + ': ' + (r.suggest.name || r.suggest.id || '') : '');
       N.ItemPanel.refresh(); return true;
     }
-    if (a === 'win-add') { const r = I.windows.add(p, ST.sky); return done(r.ok ? t('Pridėta') : r.why); }
+    if (a === 'win-add') { const r = I.windows.add(p, ST.sky, sel.id); return done(r.ok ? t('Pridėta') : r.why); }
     if (a === 'win-del') { I.windows.remove(p, b.dataset.id); return done(''); }
     if (a === 'chim-add') {
       const m = N.RoofGeo.model(p), r0 = m.roofs.find((x) => x.id === 'main'), L = r0 && r0.lines && r0.lines.ridge && r0.lines.ridge[0];
@@ -206,9 +210,18 @@
       h += d && d.ok ? `<p class="note">${esc(t('Kainos pokytis'))}: <b>${sgn(d.delta)}</b></p>` : `<p class="note">${esc(t('Šiam gaminiui kainos nėra'))}</p>`;
       h += `<button class="btn" data-act="fac-apply"${ref ? '' : ' disabled'}>${esc(t('Taikyti'))}</button>`;
     }
+    if (sel.kind === 'facadeZone' && sel.role === 'main') {
+      const tr = (p.exterior || {}).winTrim, cur = tr && tr.style ? (tr.mat || 'fac-paint-white') : '';
+      const TM = [['', 'Be apvadų'], ['fac-paint-white', 'Balti apvadai'], ['fac-plaster-anthracite', 'Grafito apvadai'], ['fac-wood-natural', 'Mediniai apvadai']];
+      h += `<h3>${esc(t('Langų apvadai'))}</h3><div class="chips">` + TM.map(([id, n]) => `<button class="chip${id === cur ? ' on' : ''}" data-act="trim" data-id="${esc(id)}">${esc(t(n))}</button>`).join('') + '</div>';
+      const c = linesCost(N.Core.facade.trimLines(p));
+      if (c) h += `<p class="mu">${esc(t('Apvadų kaina'))}: ~${eur(c)} (${esc(t('prielaida – tikslinama'))})</p>`;
+    }
     return h;
   }
   function onFacClick(e, sel, p) {
+    const tb = e.target.closest('[data-act="trim"]');
+    if (tb) { p.exterior = p.exterior || {}; if (tb.dataset.id) p.exterior.winTrim = { style: 'frame', w: 12, mat: tb.dataset.id }; else delete p.exterior.winTrim; p._rev = (p._rev || 0) + 1; return done(''); }
     const b = e.target.closest('[data-act="fac-apply"]');
     if (!b) return false;
     const ref = I.products.ensure(ST.fac.row, ST.fac.col), zone = ST.fac.scope === 'wall' && sel.key ? 'wall:' + sel.key : zoneOf(sel);
@@ -259,6 +272,32 @@
     return done('');
   }
   N.ItemPanel.register('isore-vartai', { kinds: ['opening'], order: 30, title: 'Garažo vartai', render: renderGarage, onClick: (e, s, p) => (e.target.type === 'checkbox' ? false : onGarage(e, s, p)), onInput: (e, s, p) => (e.target.type === 'checkbox' ? onGarage(e, s, p) : false) });
+
+  /* ================= ĮĖJIMO DURYS SU STOGELIU ================= */
+  const extDoor = (p, sel) => { const x = N.Core.facade.extOpenings(p).find((q) => q.o.id === sel.id && q.o.kind === 'door'); return x && !/garage/.test(x.o.type) ? x : null; };
+  function renderDoor(sel, p) {
+    const x = extDoor(p, sel);
+    if (!x) return '';
+    const cur = ((p.exterior && p.exterior.attach) || []).find((a) => a.opening === sel.id);
+    const cs = cur ? (cur.style === 'glass' ? 'glass' : 'roof') : '';
+    const O = [['', 'Be stogelio'], ['roof', 'Šlaitinis stogelis'], ['glass', 'Stiklinis stogelis']];
+    let h = msg() + `<div class="f">${esc(t('Stogelis virš durų'))}</div><div class="chips">` + O.map(([id, n]) => `<button class="chip${id === cs ? ' on' : ''}" data-act="canopy" data-id="${id}">${esc(t(n))}</button>`).join('') + '</div>';
+    if (cur) h += `<label class="f">${esc(t('Gylis, cm'))}<input type="number" min="60" max="300" step="10" data-act="canopy-d" value="${cur.d}"></label><p class="mu">${esc(t('Kaina') + ': ~' + eur(linesCost(N.Core.facade.attach.lines(Object.assign({}, p, { exterior: Object.assign({}, p.exterior, { attach: [cur] }) })))) + ' (' + t('prielaida – tikslinama') + ')')}</p>`;
+    return h;
+  }
+  function onDoor(e, sel, p) {
+    const el = e.target, b = el.closest && el.closest('[data-act]');
+    if (!b || !extDoor(p, sel)) return false;
+    const a = b.dataset.act;
+    if (a === 'canopy') {
+      if (!b.dataset.id) { const L = (p.exterior && p.exterior.attach) || []; p.exterior.attach = L.filter((q) => q.opening !== sel.id); if (!p.exterior.attach.length) delete p.exterior.attach; p._rev = (p._rev || 0) + 1; return done(''); }
+      const r = I.attach.add(p, { opening: sel.id, style: b.dataset.id === 'glass' ? 'glass' : 'roof' });
+      return done(r.ok ? '' : r.why);
+    }
+    if (a === 'canopy-d') { const cur = ((p.exterior && p.exterior.attach) || []).find((q) => q.opening === sel.id); if (cur) { cur.d = N.clamp(+el.value || 120, 60, 300); p._rev = (p._rev || 0) + 1; } return done(''); }
+    return false;
+  }
+  N.ItemPanel.register('isore-durys', { kinds: ['opening'], order: 25, title: 'Įėjimo durys', render: renderDoor, onClick: (e, s, p) => (e.target.type === 'number' ? false : onDoor(e, s, p)), onInput: (e, s, p) => (e.target.type === 'number' ? onDoor(e, s, p) : false) });
 
   /* ================= TVORA ================= */
   const FAM = { 'fence-panel': 'fence-panel', 'fence-slat': 'fence-slat', 'fence-wood': 'fence-wood', 'fence-masonry': 'fence-panel' };

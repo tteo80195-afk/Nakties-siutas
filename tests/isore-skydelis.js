@@ -16,7 +16,7 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓ ' + m); } else { bad++
   const html = () => pg.evaluate(() => (document.getElementById('pb') || document.body).innerHTML);
   console.log('1. Registracija');
   const L = await pg.evaluate(() => N.ItemPanel.list().filter((x) => /^isore-/.test(x.id)).map((x) => x.id).sort());
-  chk(L.join() === 'isore-fasadas,isore-stogas,isore-tvora,isore-vartai', 'dalys: ' + L.join(', '));
+  chk(L.join() === 'isore-durys,isore-fasadas,isore-stogas,isore-tvora,isore-vartai', 'dalys: ' + L.join(', '));
   await pg.evaluate(() => { N.App.newFromTemplate('seimos-100'); });
   await wait(1200);
   console.log('2. Stogas');
@@ -107,6 +107,24 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓ ' + m); } else { bad++
   await wait(800);
   h = await html();
   chk(/data-act="att-add"/.test(h) && /data-act="soffit"/.test(h) && /Karnizų apdaila/.test(h), 'skydelyje – priestatai ir karnizų apdaila');
+  console.log('6. Apvadai, stogelis virš durų, kraigas');
+  await pg.evaluate(() => { N.App.newFromTemplate('seimos-100'); });
+  await wait(1200);
+  const TR = await pg.evaluate(() => {
+    const p = N.App.p, e0 = N.estimate(p).total;
+    p.exterior.winTrim = { style: 'frame', w: 12, mat: 'fac-paint-white' }; p._rev++;
+    const e1 = N.estimate(p).total, nOp = N.Core.facade.extOpenings(p).length;
+    const door = N.Core.facade.extOpenings(p).find((x) => x.o.kind === 'door' && !/garage/.test(x.o.type));
+    const r = N.Core.facade.attach.add(p, { opening: door.o.id, style: 'glass' });
+    const r2 = N.Core.facade.attach.add(p, { opening: door.o.id, style: 'roof' }); // pakeičia, nedubliuoja
+    p._rev++;
+    const e2 = N.estimate(p).total;
+    const w = N.Isore.windows.add(p, 'dormer-box', 'main');
+    return { e0, e1, e2, nOp, ok: r.ok && r2.ok, n: N.Core.facade.attach.list(p).filter((a) => a.opening).length, w: w.ok };
+  });
+  chk(TR.e1 > TR.e0 && TR.nOp > 3, `langų apvadai didina sąmatą (+${Math.round(TR.e1 - TR.e0)} €, išorinių angų ${TR.nOp})`);
+  chk(TR.ok && TR.n === 1 && TR.e2 > TR.e1, 'stogelis virš durų: vienas, keičiamas, didina sąmatą');
+  chk(TR.w, 'bakselio kukulė prie stogo');
   chk(errs.length === 0, 'puslapio klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   console.log(bad ? `\nISORE-SKYDELIS: ${bad} KLAIDŲ (${ok} ✓)` : `\nISORE-SKYDELIS: OK (${ok} ✓)`);
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);

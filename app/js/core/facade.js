@@ -492,7 +492,7 @@
   /** Stogo sąmatos priedas (core/takeoff.js roof): lietvamzdžių išvadai pagal R-GUT-DOWNPIPE. */
   function roofLines(p) {
     const g = gutters(p);
-    const ex = attach.lines(p);
+    const ex = attach.lines(p).concat(trimLines(p));
     // karnizų apdaila (pakalės): p.exterior.soffit = N.MAT id (mediena / dažyta) – plotas = karnizų ilgis × iškyša (prielaida – tikslinama)
     const sf = (p.exterior || {}).soffit;
     if (sf && g.eave > 0.5) {
@@ -892,6 +892,43 @@
     return out;
   }
 
+  /* ---------- Išorinės angos (langai, durys) su išorės normale – langų apvadams ir stogeliams virš durų (X / Išorė) ----------
+     [{ o, li, c:[x,y] (angos centras sienos ašyje), u (išilgai sienos), n (į išorę), t (sienos storis), wall }] */
+  function extOpenings(p) {
+    return cached(p, 'extOpenings', () => {
+      const out = [];
+      (p.levels || []).forEach((L) => {
+        const li = L.idx, g = N.levelGeom(p, li);
+        if (!g || !g.openings) return;
+        g.openings.forEach((at) => {
+          if (!at.wall) return;
+          const w = at.wall, o = at.o, Lw = N.G.dist(w.a, w.b);
+          if (!Lw) return;
+          const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]], c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along], off = w.t / 2 + 15;
+          const inR = (pt) => g.rooms.some((r) => N.G.inPoly(pt, r.pts));
+          const rp = inR([c[0] + n[0] * off, c[1] + n[1] * off]), rn = inR([c[0] - n[0] * off, c[1] - n[1] * off]);
+          const side = !rp && rn ? 1 : !rn && rp ? -1 : 0;
+          if (!side) return;
+          out.push({ o, li, c, u: [u[0] * side, u[1] * side].map((v) => v * 1), n: [n[0] * side, n[1] * side], t: w.t, wall: w, flip: side });
+        });
+      });
+      return out;
+    });
+  }
+  /** Langų apvadai: p.exterior.winTrim = { style: 'frame', w (cm, numatyta 12), mat: N.MAT id (numatyta fac-paint-white) }. Kaina – m² × medžiagos kaina. */
+  function trimLines(p) {
+    const T0 = (p.exterior || {}).winTrim;
+    if (!T0 || !T0.style || T0.style === 'none') return [];
+    const tw = T0.w || 12, mid = T0.mat || 'fac-paint-white', m = (N.MAT || {})[mid];
+    if (!m || !m.price) return [];
+    let area = 0, n = 0;
+    extOpenings(p).forEach((x) => { if (x.o.kind !== 'window') return; area += (2 * (x.o.h + tw) + 2 * x.o.w + 2 * tw) * (tw / 100) / 100 * 1; n++; });
+    if (area < 0.05) return [];
+    const b = { f: `langų apvadai: ${n} langų, juosta ${tw} cm (prielaida – tikslinama)`, el: [{ k: 'facade' }] };
+    const name = t('Langų apvadai');
+    return [{ stage: 'facade', code: m.price, qty: +area.toFixed(2), unit: 'm²', basis: b, el: b.el, name, mult: m.mult, opts: { b, name, mult: m.mult } }];
+  }
+
   /* ---------- Priestatai (X / Išorė): balkonas, veranda, stogelis virš įėjimo, carport, pavėsinė – p.exterior.attach[] ----------
      { id, kind, level, a:[x,y] (kairysis kampas prie sienos išorinio paviršiaus), u:[ux,uy] (išilgai sienos), n:[nx,ny] (į išorę),
        w, d (cm), rail?: 'glass'|'steel'|'wood'|'cable', h? (cm, stogo viršus virš grindų), free?: true (be sienos) }.
@@ -925,8 +962,23 @@
     list: attList,
     add(p, spec) {
       spec = spec || {};
+      if (spec.opening && !spec.kind) spec = Object.assign({}, spec, { kind: 'canopy' });
       const K = ATT[spec.kind];
       if (!K) return { ok: false, why: 'nežinomas priestato tipas ' + spec.kind };
+      if (spec.opening) { // stogelis virš konkrečių išorinių durų
+        const x = extOpenings(p).find((q) => q.o.id === spec.opening);
+        if (!x || x.o.kind !== 'door') return { ok: false, why: 'nėra išorinių durų ' + spec.opening };
+        p.exterior = p.exterior || {};
+        p.exterior.attach = (p.exterior.attach || []).filter((q) => q.opening !== spec.opening);
+        const w = Math.round(x.o.w + 60), d = N.clamp(+spec.d || 120, 60, 300);
+        const rec = { id: N.uid('at'), kind: 'canopy', level: x.li, a: [Math.round(x.c[0] + x.n[0] * x.t / 2 - x.u[0] * w / 2), Math.round(x.c[1] + x.n[1] * x.t / 2 - x.u[1] * w / 2)], u: x.u, n: x.n, w, d, h: Math.round((x.o.sill || 0) + x.o.h + 35), opening: spec.opening };
+        if (spec.style === 'glass') rec.style = 'glass';
+        p.exterior.attach.push(rec);
+        if (!p.exterior.attach.length) delete p.exterior.attach;
+        if (p._rev != null) p._rev++;
+        if (C.derive && C.derive.invalidate) C.derive.invalidate(p);
+        return { ok: true, id: rec.id, attach: rec };
+      }
       const top = N.topLevel(p);
       const level = spec.level != null ? spec.level : K.level;
       if (level > top) return { ok: false, why: 'tokio aukšto nėra' };
@@ -984,6 +1036,9 @@
           push('STO-06', A, 'm²', t('plokštė'), `${nf(a.w / 100, 1)} × ${nf(a.d / 100, 1)} m`);
           push('STD-08', A, 'm²', t('grindų danga'), `${nf(A, 1)} m²`);
           push('STO-07', per, 'm', t('turėklai'), `${nf(a.w / 100, 1)} + 2 × ${nf(a.d / 100, 1)} m`);
+        } else if (a.kind === 'canopy' && a.style === 'glass') {
+          push('STD-10', Math.max(1, Math.ceil(A / 0.92)), 'vnt', t('stiklinis stogelis'), `${nf(A, 1)} m² ÷ 0,92 m² (78×118 stoglangio analogas)`);
+          push('SIJ-02', 2.0, 'm', t('kronšteinai'), '2 plieniniai kronšteinai po ~1 m');
         } else if (a.kind === 'veranda' || a.kind === 'canopy') {
           if (a.kind === 'veranda') { push('STD-08', A, 'm²', t('grindys'), `${nf(A, 1)} m²`); }
           push('STO-03', A * 1.1, 'm²', t('stogo konstrukcija'), `${nf(A, 1)} m² × 1,1 (nuolydis)`);
@@ -1004,7 +1059,7 @@
   C.facade = {
     PL_VIS, PL_BASE, PL_MAX, SILL_ADD, PIPE_MAX, COMPLEX, ACCENT_ON, ROLE_NAME, COVER_MAX,
     cfg, levelMat, wallMat, gableMat, plinthInfo, edgeSegs, edgesOf, faceSpan, outward, zones, gableList, entrance, placement, isClinker, isWood,
-    attach, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
+    attach, extOpenings, trimLines, takeoff, roofLines, gutters, downpipes, sills, coverRange, coverOk, pitchOf, suggestCover,
     palette, applyPalette, paletteDelta, windowsU, massWindows, check, uLevel, uShares,
     variantGroups, variants, applyVariant, styleOptions,
     RULES, rules, factsOf, comboPairs, comboFix, clashOf, snowGuards, hstFacts, winStyleOk, hstNeed,
