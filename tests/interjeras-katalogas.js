@@ -152,6 +152,21 @@ srv.listen(0, async () => {
   ok(cf.has && cf.subs > 1 && cf.mats > 1 && cf.brands > 1, `katalogo filtrai: tipas (${cf.subs}), medžiaga (${cf.mats}), gamintojas (${cf.brands})`);
   ok(cf.n2 > 0 && cf.n2 < cf.n1 && cf.n3 > 0 && cf.n3 < cf.n1 && cf.n4 > 0 && cf.n4 <= cf.n1 && cf.n5 === 0, `filtrai siaurina rezultatus: ${cf.n1} → tipas ${cf.n2}, medžiaga ${cf.n3}, gamintojas ${cf.n4}, nėra ${cf.n5}`);
 
+  // 5e. Šviestuvai 3D: scena juos surenka (rūšis, galia iš lm, spalva iš K)
+  const lp = await pg.evaluate(() => {
+    const A = N.App, p = A.p, r = p.rooms.find((q) => q.type === 'living') || p.rooms[0];
+    const ids = Object.keys(N.ITEMS).filter((k) => N.ITEMS[k].lamp);
+    const pick = (kind) => ids.find((k) => N.ITEMS[k].lamp.kind === kind);
+    const kinds = ['ceil', 'wall', 'floor', 'out'].map((k) => pick(k)).filter(Boolean);
+    kinds.forEach((cat, i) => p.items.push({ id: 'lmp' + i, level: r.level, cat, x: Math.round(r.pts[0][0] + 100 + i * 60), y: Math.round(r.pts[0][1] + 100), rot: 0 }));
+    p._rev++; A.commit();
+    const V = A.v3; if (!V || !V._collectLamps) return { skip: true };
+    V._collectLamps();
+    const mine = V.lamps.filter((l) => l.color);
+    return { n: mine.length, want: kinds.length, kinds: mine.map((l) => l.kind + ':' + l.power + ':' + l.color), badColor: mine.some((l) => !/^#[0-9a-f]{6}$/i.test(l.color)) };
+  });
+  if (!lp.skip) ok(lp.n >= lp.want && lp.want >= 3 && !lp.badColor, `3D scena surenka šviestuvus (${lp.n}): ${(lp.kinds || []).join(', ')}`);
+
   // 6. Vartotojui matomi tekstai: be vidinio žargono
   await pg.evaluate(() => { const A = N.App; if (A && A.plan) { A.plan.toolOpt.cat = 'ik-sofa-skand'; } });
   const txt = await pg.evaluate(() => {
