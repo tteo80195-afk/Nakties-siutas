@@ -11545,20 +11545,58 @@ vec3 NamasAgX( vec3 color ) {
     if (!meshes.length) return 0;
     const g0 = meshes[0].geometry, pos = g0.getAttribute('position'), nor = g0.getAttribute('normal');
     if (!pos || !nor) return 0;
-    const n = pos.count, col = new Float32Array(n * 3), c = new T.Color();
-    let steep = 0;
+    const n = pos.count, col = new Float32Array(n * 3), c = new T.Color(), hv = !!(view.p.site && view.p.site.heightViz);
+    let steep = 0, ymin = Infinity, ymax = -Infinity;
+    if (hv) for (let i = 0; i < n; i++) { const y = pos.getY(i); if (y < ymin) ymin = y; if (y > ymax) ymax = y; }
+    const hr = Math.max(0.3, ymax - ymin), hc = new T.Color();
     for (let i = 0; i < n; i++) {
       const x = pos.getX(i), z = pos.getZ(i), ny = Math.max(-1, Math.min(1, nor.getY(i)));
       const ang = Math.acos(ny) * 180 / Math.PI, fv = fbm(x * 0.35, z * 0.35), v = 0.84 + 0.3 * fv;
       const e = Math.max(0, Math.min(1, (ang - 22) / 18)); // 0 – žolė, 1 – gruntas
       if (e > 0.5) steep++;
       c.setRGB(v * (1 + 0.08 * (fv - 0.5)), v, v * (1 - 0.14 * (fv - 0.5))).lerp(EARTH, e * 0.65);
+      if (hv) { hypso((pos.getY(i) - ymin) / hr, hc); c.lerp(hc, 0.85); } // aukščio spalvos (įjungiamos p.site.heightViz)
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     const A = new T.BufferAttribute(col, 3);
     meshes.forEach((m) => { const src = m.material; m.geometry.setAttribute('color', A); m.material = vcMat(src); const vm = m.material; if (vm.userData.vcSrc) m.onBeforeRender = () => vcSync(vm, vm.userData.vcSrc); });
+    // lengvo šlaito matomumas: apšvietimo normalės pagrąžinamos (geometrija nekeičiama) – šešėliavimas ryškesnis, kai nuolydis nedidelis
+    meshes.forEach((m) => { const nn = m.geometry.getAttribute('normal'); if (!nn || m.geometry.userData.nExag) return; for (let i = 0; i < nn.count; i++) { const x = nn.getX(i) * 2.6, z = nn.getZ(i) * 2.6, y = nn.getY(i), l = Math.hypot(x, y, z) || 1; nn.setXYZ(i, x / l, y / l, z / l); } nn.needsUpdate = true; m.geometry.userData.nExag = true; });
     view.terrainSteep = steep;
     return n;
+  }
+  /** Hipsometrinė skalė: 0 (žemiausia) – mėlsva, žalia, geltona, oranžinė, ruda (aukščiausia). */
+  const HYP = ['#3f7fbf', '#5aa860', '#c4cc5a', '#e0a23c', '#a0602f'].map((h) => new T.Color(h));
+  function hypso(t, out) { const k = Math.max(0, Math.min(0.9999, t)) * (HYP.length - 1), i = Math.floor(k); return out.copy(HYP[i]).lerp(HYP[i + 1], k - i); }
+  /** Horizontalės 3D: linijos ant žemės kas N.Terrain.contours žingsnį (spalva pagal aukštį) + aukščio užrašai (≤ 14). */
+  function buildContours3D(view) {
+    const p = view.p;
+    if (!(p.site && p.site.heightViz)) return 0;
+    const C = N.Terrain.contours(p);
+    if (!C || !C.segs || !C.segs.length) return 0;
+    const pos = [], col = [], cc = new T.Color(), zr = Math.max(1, C.zmax - C.zmin);
+    C.segs.forEach(([a, b, lv]) => { hypso((lv - C.zmin) / zr, cc); cc.multiplyScalar(0.55); [a, b].forEach((q) => { pos.push(M(q[0]), M(ground(p, q[0], q[1])) + 0.045, M(q[1])); col.push(cc.r, cc.g, cc.b); }); });
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    const ln = new T.LineSegments(geo, new T.LineBasicMaterial({ vertexColors: true }));
+    Object.assign(ln.userData, { disposable: true, stage: 'ground', part: 'contours' });
+    view.root.add(ln);
+    const lv = []; C.segs.forEach((sg) => { if (!lv.includes(sg[2])) lv.push(sg[2]); });
+    const stepL = Math.max(1, Math.ceil(lv.length / 14)); let labels = 0;
+    lv.sort((x, y) => x - y).forEach((l, i) => {
+      if (i % stepL) return;
+      const sgs = C.segs.filter((sg) => sg[2] === l); if (!sgs.length) return;
+      const hr0 = N.Terrain.houseRect(p), hcx = hr0 ? (hr0.x0 + hr0.x1) / 2 : 0, hcy = hr0 ? (hr0.y0 + hr0.y1) / 2 : 0;
+      const sg = sgs.slice().sort((a, b) => Math.hypot((b[0][0] + b[1][0]) / 2 - hcx, (b[0][1] + b[1][1]) / 2 - hcy) - Math.hypot((a[0][0] + a[1][0]) / 2 - hcx, (a[0][1] + a[1][1]) / 2 - hcy))[Math.min(sgs.length - 1, Math.floor(sgs.length * 0.15))], q = [(sg[0][0] + sg[1][0]) / 2, (sg[0][1] + sg[1][1]) / 2]; // užrašai toliau nuo namo
+      const cv = document.createElement('canvas'); cv.width = 128; cv.height = 48;
+      const cx = cv.getContext('2d'); cx.fillStyle = 'rgba(255,255,255,0.85)'; cx.fillRect(0, 0, 128, 48); cx.fillStyle = '#222'; cx.font = 'bold 30px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(N.Terrain.fmtZ(l), 64, 26);
+      const tx = new T.CanvasTexture(cv), sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: true, transparent: true }));
+      sp.scale.set(1.3, 0.49, 1); sp.position.set(M(q[0]), M(ground(p, q[0], q[1])) + 0.3, M(q[1])); sp.renderOrder = 5; sp.userData.label = true; if (view.ctx && view.ctx.ownMats) view.ctx.ownMats.push({ dispose() { tx.dispose(); sp.material.dispose(); } });
+      Object.assign(sp.userData, { stage: 'ground', part: 'contours' });
+      view.root.add(sp); labels++;
+    });
+    view.contourLabels = labels; view.contourSegs = C.segs.length;
+    return C.segs.length;
   }
   const edgeNear = (pts, x, y, d) => { for (let i = 0; i < pts.length; i++) { const pr = G.proj(pts[i], pts[(i + 1) % pts.length], [x, y]); if (pr.d < d) return true; } return false; };
   /** Taškas ne žolei: namas (+60 cm), kietos dangos / baseinas / gėlynas / sienutė, lauko zonos, išskyrus veją. */
@@ -11670,7 +11708,8 @@ vec3 NamasAgX( vec3 color ) {
     view.tuftCount = 0; view.copingCount = 0; view.stairsInfo = null; view.groundDetail = null;
     if (!p || !N.Terrain || (p.site && p.site.detail3d === false)) return;
     const D = N.Core && N.Core.site ? N.Core.site.derive(p) : null;
-    view.groundDetail = { colors: terrainColors(view), tufts: buildTufts(view, D), coping: buildCoping(view), stairs: buildStairs(view) };
+    view.contourSegs = 0; view.contourLabels = 0;
+    view.groundDetail = { contours: buildContours3D(view), colors: terrainColors(view), tufts: buildTufts(view, D), coping: buildCoping(view), stairs: buildStairs(view) };
   }
   P.rebuild = function (...a) {
     const r = _rebuild.apply(this, a);

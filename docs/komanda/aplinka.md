@@ -83,6 +83,11 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - **Augalų augimas pagal metus ir sezonus 3D:** medžiai ir krūmai (jau buvo), dabar ir **gyvatvorės** (aukštis / plotis pagal rūšį ir metus), žolė ir kuokštai pagal sezoną (ruduo – gelsva, žiema – balkšva, kuokštai paslėpti), lapuočių gyvatvorė keičia spalvą. Testas `aplinka-augimas`.
 - **Lietus nuo stogo → talpa:** sodo skydelyje „Lietaus vanduo nuo stogo“: stogo plotas, metinė išeiga (650 mm × 0,9 × 0,9 – prielaida), rekomenduojama talpa (~6 % išeigos; APL-50 ~3 m³), mygtukas „Pridėti talpą ir nuvesti lietvamzdžius“ (talpa žemiausioje pusėje, `raindrain` objektas nuo kiekvieno lietvamzdžio; sąmata INZ-63 + tranšėja). `N.Core.site.rainHarvest / rainConnect / rainDisconnect`. Testas `aplinka-lietus`.
 
+### 10. Reljefo matomumas ir kaina (kritikas ef0c) – padaryta
+- „Šlaitas“ 1,5 m: lengvo šlaito apšvietimo normalės sustiprintos (geometrija nekeičiama) – šešėliavimas ryškesnis; 3D jungiklis „Rodyti aukščio spalvas ir horizontales“ (`p.site.heightViz`): hipsometrinės spalvos (mėlsva → žalia → geltona → ruda) ir horizontalės su aukščio užrašais ant žemės (`i-site.js`).
+- Pasirinkus reljefo šabloną 3D kamera pasuka statmenai nuolydžiui ir žemai (`N.Terrain.focusRelief`), rodomas pranešimas ir eilutė reljefo skydelyje „**+X € žemės darbai**“ (`N.Terrain.reliefDelta(p)` = sąmata su reljefu − ta pati su lygiu sklypu; įskaičiuoja iškasą, užpylimą, sienutes, pamatų gilinimą). Testas `aplinka-reljefo-vaizdas`.
+- → P (jei norite): kainos juostelėje (`#pstrip`) laikinas „+X €“ po bet kokio keitimo – bendras `N.Core.Live` / `ui-shell.js`; mano eilutė rodoma tik reljefo skydelyje ir pranešime.
+
 ## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
 
 Šaltiniai (skaityta 2026-12-19): [Atviri duomenys](https://www.geoportal.lt/geoportal/atviri-duomenys), [2025 m. Lidar_DR_LT](https://www.geoportal.lt/geoportal/subscribe/-/asset_publisher/I0YH9ZsWns4x/content/2025-m-lidar_dr_lt). Puslapių tekstą skaitė pagalbinis agentas; pati patikrinau, kad ZIP nuoroda atsako 200 ir viduje yra Esri `.gdb`.

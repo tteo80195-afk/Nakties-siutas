@@ -323,6 +323,54 @@
     h += `<div class="row"><button class="btn" data-gclear="1">Išvalyti tinklelį</button></div>`;
     return h;
   }
+  /** Reljefo kainos pokytis: projekto sąmata (N.Core.derive) su dabartiniu reljefu − ta pati su lygiu sklypu (žemės darbai, atraminės sienutės, pamatų gilinimas). € arba null. */
+  const relCost = new WeakMap();
+  function reliefDelta(p) {
+    const c = relCost.get(p);
+    if (c && c.rev === p._rev) return c.v;
+    let v = null;
+    try {
+      const flat = T.isFlat(p) || !((p.site || {}).points || []).length;
+      if (flat) v = 0;
+      else {
+        const q = JSON.parse(JSON.stringify(p)), s = q.site = q.site || {};
+        s.points = []; s.slope = 'flat'; delete s.relief; delete s.grid; s.walkout = false; q._rev = (p._rev || 0) + 0.5;
+        v = Math.round(N.Core.derive(p).cost.total - N.Core.derive(q).cost.total);
+      }
+    } catch (e) { v = null; }
+    relCost.set(p, { rev: p._rev, v });
+    return v;
+  }
+  const eurS = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + (N.fmtN ? N.fmtN(Math.abs(v), 0) : Math.abs(v)) + ' €';
+  T.reliefDelta = reliefDelta;
+  /** Pasirinkus reljefą – 3D kamera arčiau namo iš šono, kad matytųsi pakilimas (statmenai nuolydžio krypčiai, žemai). */
+  function focusRelief(app) {
+    const v = app.v3, p = app.p;
+    if (!v || !v.orbit || v.mode !== 'orbit') return false;
+    const r = T.houseRect(p);
+    if (!r) return false;
+    const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, k = 500;
+    const gx = (T.ground(p, cx + k, cy) - T.ground(p, cx - k, cy)) / (2 * k), gy = (T.ground(p, cx, cy + k) - T.ground(p, cx, cy - k)) / (2 * k), mag = Math.hypot(gx, gy);
+    if (mag < 0.004) return false;
+    let ux = -gy / mag, uz = gx / mag;
+    if (uz < 0 || (Math.abs(uz) < 1e-6 && ux < 0)) { ux = -ux; uz = -uz; }
+    const o = v.orbit;
+    o.target.set(cx / 100, T.ground(p, cx, cy) / 100 + 2.5, cy / 100);
+    o.radius = Math.max(18, Math.max(r.x1 - r.x0, r.y1 - r.y0) / 100 * 2.1);
+    o.theta = Math.atan2(ux, uz); o.phi = 1.1;
+    if (v._applyOrbit) v._applyOrbit();
+    v.dirty = true;
+    return true;
+  }
+  T.focusRelief = focusRelief;
+  function relief3dBlock(app) {
+    const p = app.p, s = site(p), I = T.info(p);
+    if (I.flat && !I.zones.length && I.zb == null && !(I.ramps || []).length) return '';
+    const d = reliefDelta(p);
+    let h = `<div class="relief3d"><label class="f"><span><input type="checkbox" id="f-hviz" ${s.heightViz ? 'checked' : ''}> Rodyti aukščio spalvas ir horizontales 3D</span></label>`;
+    if (d != null && d !== 0) h += `<p class="rl-cost"><b>${eurS(d)}</b> žemės darbai <span class="mu">(palyginti su lygiu sklypu: iškasa, užpylimas, sienutės, pamatų gilinimas)</span></p>`;
+    return h + '</div>';
+  }
   const presetBlock = (app) => `<div><h2>Reljefo šablonas</h2>${presetChips2(app)}</div>`;
   function sitePanel(app) {
     const p = app.p, s = site(p), R = p.roof;
@@ -334,7 +382,7 @@
     h += `<div class="row"><button class="btn" data-act="tool-roofwin">Pridėti stogo langą</button></div></div>`;
     // reljefas
     const I = T.info(p);
-    h += `<div><h2>Reljefas</h2>${presetChips2(app)}${gridBlock(app)}`;
+    h += `<div><h2>Reljefas</h2>${presetChips2(app)}${relief3dBlock(app)}${gridBlock(app)}`;
     h += `<h2 style="margin-top:12px">Gatvė</h2><div class="chips"><button class="chip${!s.street ? ' on' : ''}" data-sstreet="">Nerodyti</button>${Object.entries(N.STREET_SIDES).map(([k, v]) => `<button class="chip${s.street === k ? ' on' : ''}" data-sstreet="${k}">${esc(v)}</button>`).join('')}</div>`;
     h += `<label class="f"><span><input type="checkbox" id="f-snb" ${s.neighbors ? 'checked' : ''}> Rodyti kaimyninius namus</span></label>`;
     if (hasBasement(p)) h += `<label class="f"><span><input type="checkbox" id="f-swo" ${s.walkout ? 'checked' : ''} ${I.flat ? 'disabled' : ''}> Rūsio išėjimas į kiemą (žemoje pusėje)</span></label>${I.flat ? '<p class="mu">Išėjimui į kiemą reikia nuolydžio – pasirinkite šlaito šabloną.</p>' : ''}`;
@@ -388,7 +436,12 @@
     if (d.srw) return this.select({ kind: 'roofwin', id: d.srw });
     if (d.rwpre) { this.rwPreset = d.rwpre; this.renderPanel(); this.plan.render(); return; }
     if (this.locked) return this.lockedToast();
-    if (d.sslope != null) { this.applySlope(d.sslope); return this.commit(); }
+    if (d.sslope != null) {
+      this.applySlope(d.sslope); this.commit();
+      const dl = reliefDelta(this.p), nm = (N.RELIEF[d.sslope] || {}).name || '';
+      if (d.sslope !== 'flat') { try { focusRelief(this); } catch (e) { console.warn('focusRelief', e); } if (dl) this.toast(`${nm}: ${eurS(dl)} žemės darbai. Atšaukti – Ctrl+Z.`); }
+      return;
+    }
     if (d.prep != null) return applyPrep(this, d.prep);
     if (d.gstep != null) return buildGrid(this, +d.gstep * 100);
     if (d.gclear != null) { this.applySlope('flat'); return this.commit(); }
@@ -415,6 +468,7 @@
       p._rev = (p._rev || 0) + 1;
       return this.commit();
     }
+    if (id === 'f-hviz') { if (live) return; site(p).heightViz = !!el.checked; p._rev = (p._rev || 0) + 1; return this.commit(); }
     if (id !== 'f-snb' && id !== 'f-swo' && id !== 'f-epz' && id !== 'f-sgap') return orig.call(this, e, live);
     if (live && id === 'f-epz') return;
     if (this.locked) return this.lockedToast();
