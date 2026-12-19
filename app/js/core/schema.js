@@ -3,6 +3,7 @@
      schema: 2                     – schemos versija (v1 laukas „v“ paliekamas senam kodui);
      wallProps: { raktas: {…} }    – autoriaus sprendimai sienoms pagal stabilų raktą (core/walls.js): asm, set, bearing;
      supports: [ … ]               – sijos ir kolonos absoliučiomis koordinatėmis (core/structure.js, agentas S1; čia tik tikrinama forma).
+   E1: neprivalomi apdailos lizdai (Core.schema.nested) – r.skirting, r.cornice, o.sillMat, laiptų it.finish (Apdaila).
    Kambarių id privalomi ir unikalūs (iš jų sudaromi sienų raktai) – juos užtikrina N.Core.migrate.
    validate(p) → { ok, errors: [tekstas…], warnings: [tekstas…] }; ok = nėra errors. Įkeliamas PRIEŠ model.js. */
 (function () {
@@ -32,6 +33,14 @@
       supports: { type: 'array', since: 2, note: '{ id, kind: beam|column, level, a, b | x, y, product, slab } (S1)' },
       bearing: { type: 'array', note: 'T34: laikančiomis pažymėtos linijos { level, a, b } (S1)' },
       ui: { type: 'object', def: { version: 'simple' }, note: 'E1.3: sąsajos versija { version: simple | builder } (ui-start.js; builder = statybininko režimas N.Pro); sąmatos nekeičia' },
+    },
+    /* E1 (Apdaila prašymas): neprivalomi apdailos lizdai įrašų viduje. Numatytoji – nėra (migracija nieko neprideda; nėra = „nėra“).
+       Reikšmė – gaminio id tekstu arba objektas; nežinomas id – tik įspėjimas (ne klaida). Kiekius ir kainą sudaro K / A. */
+    nested: {
+      'rooms[].skirting': { type: 'string|object', note: 'grindjuostė: N.APDAILA.trims id (kind skirting) arba { id, h? (mm) }; „none“ – be grindjuostės' },
+      'rooms[].cornice': { type: 'string|object', note: 'karnizas / lubų juostelė: N.APDAILA.trims id (kind cornice) arba { id, h? (mm) }; „none“ – be' },
+      'openings[].sillMat': { type: 'string|object', note: 'palangė: gaminio id (LAN-07/08 …) arba { in?: id, out?: id } – vidaus / išorės' },
+      'items[stairs].finish': { type: 'string|object', note: 'laiptų (N.ITEMS[cat].stairs) apdaila: medžiagos id arba { tread?, riser?, rail? } – pakopos, kylis, turėklas' },
     },
   };
 
@@ -84,6 +93,22 @@
     });
     (Array.isArray(p.items) ? p.items : []).forEach((it, i) => {
       if (!isObj(it) || !isNum(it.x) || !isNum(it.y)) W('items[' + i + '] – nėra x, y');
+    });
+    // E1 (Apdaila): apdailos lizdai – neprivalomi; netinkama forma ar nežinomas id – tik įspėjimas
+    const TR = N.APDAILA && Array.isArray(N.APDAILA.trims) ? new Set(N.APDAILA.trims.map((x) => x.id)) : null;
+    const slot = (v, at, keys, known) => {
+      if (v == null || v === 'none') return;
+      if (typeof v === 'string') { if (!v) W(at + ' – tuščias id'); else if (known && !known.has(v)) W(at + ' „' + v + '“ – nežinomas gaminys'); return; }
+      if (!isObj(v)) return W(at + ' – reikia id tekstu arba objekto');
+      keys.forEach((k) => { const x = v[k]; if (x != null && x !== 'none' && typeof x !== 'string') W(at + '.' + k + ' – reikia id tekstu'); else if (k === 'id' && typeof x === 'string' && known && !known.has(x)) W(at + '.id „' + x + '“ – nežinomas gaminys'); });
+      if (v.h != null && !(isNum(v.h) && v.h > 0)) W(at + '.h – aukštis mm > 0');
+    };
+    (Array.isArray(p.rooms) ? p.rooms : []).forEach((r, i) => { if (!isObj(r)) return; slot(r.skirting, 'rooms[' + i + '].skirting', ['id'], TR); slot(r.cornice, 'rooms[' + i + '].cornice', ['id'], TR); });
+    (Array.isArray(p.openings) ? p.openings : []).forEach((o, i) => { if (isObj(o)) slot(o.sillMat, 'openings[' + i + '].sillMat', ['in', 'out'], null); });
+    (Array.isArray(p.items) ? p.items : []).forEach((it, i) => {
+      if (!isObj(it) || it.finish == null) return;
+      if (N.ITEMS && N.ITEMS[it.cat] && !N.ITEMS[it.cat].stairs) W('items[' + i + '].finish – tik laiptams');
+      slot(it.finish, 'items[' + i + '].finish', ['tread', 'riser', 'rail'], null);
     });
     const KEY_RE = Core.walls ? Core.walls.KEY_RE : /^(w:[^:|]+(\|[^:|]+)+:\d+|m:.+)$/;
     const LIB = Core.ASSEMBLIES || {};

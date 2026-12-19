@@ -187,7 +187,9 @@ main.nopanel{--side:12px}
 .kpi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .kpi div{background:var(--soft);border-radius:12px;padding:10px 12px}
 .kpi div.hi{background:var(--blue);color:#fff}.kpi div.hi span{color:#dce2ff}
-.kpi b{display:block;font:650 21px/1.15 var(--font-head);white-space:nowrap}
+.kpi b{display:block;font:650 21px/1.15 var(--font-head);overflow-wrap:break-word;text-wrap:balance}
+/* kainos.md: ilgos KPI reikšmės (pvz. „≈ 9 mėn.“, ilgos sumos) nebekerpamos – laužiamos per tarpą; skaičiai su nepertraukiamu tarpu nelaužomi */
+.simbig .btn.big{font-size:18px;padding:14px 18px;min-height:52px;font-weight:700;letter-spacing:.01em}
 .kpi span{font-size:12.5px;color:var(--mut)}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:7px 0;border:0;background:none;width:100%;text-align:left;font-size:14px;border-bottom:1px solid var(--line)}
 .bar i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}

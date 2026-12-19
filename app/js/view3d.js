@@ -8039,8 +8039,10 @@ vec3 NamasAgX( vec3 color ) {
       const lit = new Set();
       for (const it of p.items) {
         const def = N.ITEMS[it.cat];
-        const kind = def && LAMP_MODELS[def.model];
+        // interjero katalogo šviestuvai (ik* modeliai): def.lamp = { kind, lm, K, W, beam } – rūšis, galia ir spalva iš N.IK (interjeras.md)
+        const kind = def && (LAMP_MODELS[def.model] || (def.lamp && N.IK && N.IK.LAMP_KIND && N.IK.LAMP_KIND[def.lamp.kind]));
         if (!kind) continue;
+        const lo = def.lamp && N.IK && N.IK.lampOf ? N.IK.lampOf(it) : null;
         const L = N.getLevel(p, it.level);
         if (!L) continue;
         const z0 = M(N.levelZ(p, it.level));
@@ -8048,7 +8050,7 @@ vec3 NamasAgX( vec3 color ) {
         const y = kind === 'ceil' ? z0 + M(L.height) - 0.4 : kind === 'floor' ? z0 + h - 0.25 : GY(p, it.x, it.y) + h - 0.08;
         const room = p.rooms.find((r) => r.level === it.level && G.inPoly([it.x, it.y], r.pts));
         if (room && kind !== 'out') lit.add(room.id);
-        out.push({ x: M(it.x), y, z: M(it.y), level: it.level, kind, power: kind === 'out' ? 2.5 : kind === 'floor' ? 3 : 5 });
+        out.push({ x: M(it.x), y, z: M(it.y), level: it.level, kind, power: def.lamp ? Math.max(0.6, def.lamp.lm / 300) : kind === 'out' ? 2.5 : kind === 'floor' ? 3 : 5, color: (lo && lo.color) || null });
       }
       // kambariai be šviestuvų – numanomas lubinis šviestuvas
       for (const r of p.rooms) {
@@ -8162,6 +8164,7 @@ vec3 NamasAgX( vec3 color ) {
         if (!l) { L.intensity = 0; return; }
         L.position.set(l.x, l.y, l.z);
         L.intensity = l.power * n;
+        L.color.set(l.color || '#ffcf98');
         L.distance = l.kind === 'out' || l.kind === 'wall' ? 7 : 8;
       });
       // pro langus krintanti šviesa – tik žiūrint iš lauko (viduje ją atstoja tikri šviestuvai)
@@ -8562,7 +8565,7 @@ vec3 NamasAgX( vec3 color ) {
           this.lamps.filter((l) => (!walk || inRoom(l)) && (furnOk || l.kind === 'wall') && !(cut && l.level > this.focus) && (!dayIn || (l.level === this.walk.level && l.kind !== 'out' && l.kind !== 'wall')))
             .map((l) => ({ l, d: (l.x - cp.x) ** 2 + (l.y - cp.y) ** 2 + (l.z - cp.z) ** 2 + (walk && l.level !== this.walk.level ? 900 : 0) }))
             .sort((a, b) => a.d - b.d).slice(0, 12).map((e) => e.l).forEach((l) => {
-            const L = new T.PointLight(dayIn ? '#fff3e4' : '#ffcf98', l.power * k, 0, 2);
+            const L = new T.PointLight(dayIn ? '#fff3e4' : l.color || '#ffcf98', l.power * k, 0, 2);
             // šviesa po gaubtu, ne jo viduje – kitaip ji sklinda tik atspindžiais ir vaizdas grūdėtas
             L.position.set(l.x, l.y - (l.kind === 'ceil' ? 0.32 : l.kind === 'floor' ? 0.22 : l.kind === 'virt' ? 0.1 : 0), l.z);
             this.scene.add(L); temp.push(L);
