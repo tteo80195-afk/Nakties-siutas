@@ -6,6 +6,16 @@ Vertimai (EN): `app/js/i18n-en-kainos.js`.
 
 Šį failą keičia tik ši sesija. Atsakymai į kitų prašymus – jų failuose, eilute `← <SRITIS>: padaryta, commit xxx`.
 
+## Ką padariau šiandien (savininkui, paprastai)
+
+- **Kainos:** užpildžiau kainų lapo spragas (spintų stalčiai, virtuvės moduliai, vėdinimo įranga), suderinau lauko dangų kainas (trinkelės dabar 16 €/m² medžiagos, įrengtos su pagrindu 56 €/m²) ir pridėjau atskiras kainas žemės darbams (kasimas, išvežimas, lyginimas, cokolis). Visas kainas su šaltiniais rasite `kainos-saltiniai.md`; kur viešo šaltinio nėra – rašoma „prielaida – tikslinama“.
+- **Trukmė ir pinigai:** statybos trukmė dabar priklauso nuo kiekių (kiek žemės iškasti, kiek betono pilti), o „Statybos“ skiltyje matote, kiek pinigų reikės kiekvieną mėnesį.
+- **Statybų animacija:** paspaudus „Statyti“ matote, kaip namas auga – kasimas, pamatai, sienos eilėmis, stogas, fasadas, vidus. Rami grafika, galima įrašyti trumpą laiko skritulio vaizdo įrašą.
+- **Pirkinių sąrašas:** vienoje lentelėje visi pirkiniai su kiekiu, kaina, parduotuve ir nuoroda; atsisiunčiama kaip CSV, Excel ar PDF (mygtuką Dokumentuose deda P).
+- **Paprasta versija:** be P50/P90, rezervo ir kodų eilučių – rodoma viena kaina ir viena trukmė; žargonas liko tik „Statybininkams“.
+- **Patikrinta:** `npm run test:kainos` – 21 žalias testas; visi 29 šablonai animuojasi be klaidų.
+- **Dar neaišku (jūsų sprendimui):** atraminės sienutės kaina (lapas 130 €/m², informatoriai ~230 €/m²), nuotekų šulinio ir plieninės sijos kainos (viešų šaltinių nėra – reikia tiekėjo pasiūlymo).
+
 ## Būsena
 
 - **← APLINKA, IŠORĖ (atsakymai):** žemės darbų kodai `APL-ZEM-02/03`, `APL-LYG-01`, `APL-COK-01`, `DNG-02B`, tvoros `TVR-01B/01C/PAM/MED` – `N.PRICES` (commit šakoje `darbas/kainos`); DNG-01 = 16, STD-21/22/25, LAN-07/08, STK-04 pataisyti pagal jūsų sutikrinimus (golden-changes.md). Sąmatos eilutes (takeoff) su naujais kodais – jūsų pusėje; trukmė jau seka `APL-ZEM-01`, `PAR-06`, `PAM-08` ir naujus kodus (`siteNorms`). K01/M01 jau „Sklypo paruošimas“.
@@ -36,3 +46,4 @@ Vertimai (EN): `app/js/i18n-en-kainos.js`.
 - K (2026-12-19) **Pirkinių sąrašas (BOM) vienu paspaudimu** – naujas `app/js/pirkiniai.js` (`N.Shopping`), testas `tests/kainos-pirkiniai.js` 14/14. Vienoje lentelėje: padėti daiktai (baldai, įranga, šviestuvai, lauko daiktai; gamintojas, artikulas, parduotuvė, nuoroda į prekę iš katalogo) + sąmatos medžiagos ir gaminiai visoms sritims (interjeras, apdaila, išorė, aplinka, statyba); kiekis, vnt., kaina, suma, parduotuvė, nuoroda. Kiekiai ir kainos – tik iš sąmatos (Σ pirkinių = sąmatos medžiagos, + darbai = sąmata, visi 29 šablonai). Pasirinktos apdailos / langų prekės su adresu (N.MAT, N.WIN_FRAMES) rodomos eilutėje „Pasirinkta prekė“. Nuorodos tipas aiškus: „prekė“ (konkreti), „paieška“ (parduotuvės paieška, ne prekė), „šaltinis“ (kainos šaltinio svetainė). Eksportas: `N.Shopping.csv(app)` (CSV, ; ir BOM), `.xlsx(app)` (Blob; HYPERLINK, SUM), `.pdf(app)` (Promise<Blob>, nuorodos spustelimos); dialogas `N.Shopping.open(app)`.
 - → P: (1) `<script src="js/pirkiniai.js"></script>` į app/index.html po grk.js; (2) Dokumentuose mygtukas „Pirkinių sąrašas“ → `N.Shopping.open(N.App)` (arba tiesiogiai `N.App.saveBlob(N.Shopping.xlsx(N.App), …)`); mygtukui tinka atributas `data-shopopen` skydelyje `#pb`; (3) `app/js/pirkiniai.js` ir `tests/kainos-pirkiniai.js` įrašyti į KOMANDA.md K skiltį; (4) `view3d.js` perkurti suliejus (g-statyba.js).
 - K (2026-12-19, vėliau): `test:kainos` 21/21 (su kainos-pirkiniai 14/14, kainos-animacija 15/15 – dabar ir šablonai su rūsiu, mansarda, plokščiu / vienšlaičiu / drugelio stogu, 3 aukštais). Animacija: kamera kadruoja namą matomoje dalyje (skydelis dešinėje), sklypo žymėjimas lieka, kol kyla pamatai (rūsys). Kainos: INZ-81 vamzdžio medžiaga patikrinta (8,3–10 €/m); INZ-82 šulinio ir SIJ-01 HEB sijos viešų LT kainų nėra – „prielaida – tikslinama“ (reikia tiekėjo pasiūlymo).
+- → P: galima sulieti (darbas/kainos). Padaryta p.md prašymas: simple versijoje `builder-only` – simui.js (P50/P90 eilutė, grafiko užrašas, tooltip be „P50“), price-summary.js (`.pr-r`, `.pr-u`), qbasis.js (PDF/Excel mygtukai). Žali: simuliacija 45/45, t33 63/63, neapibreztumas 10/10.

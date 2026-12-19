@@ -55,6 +55,8 @@
     "Stogo danga": "Roof covering",
     "Vidaus tinkas": "Interior plaster",
     "iš": "of",
+    "Tikėtina statybos trukmė: pusė scenarijų baigiasi anksčiau. Pradžia {d}.": "Expected construction time: half of the scenarios finish earlier. Start {d}.",
+    "Tikėtinas scenarijus be netikėtumų (baigiasi {d}).": "Expected scenario without surprises (ends {d}).",
     "Pirkinių sąrašas": "Shopping list",
     "Pirkiniai (medžiagos ir prekės)": "Purchases (materials and products)",
     "Pirkiniai iš viso": "Purchases total",

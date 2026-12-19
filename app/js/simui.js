@@ -103,7 +103,7 @@
   N.durationKPI = (app) => {
     const f = N.buildForecast(app.p);
     if (!f) return null;
-    if (!isBuilder(app.p)) return `<div class="kpi-dur" title="${esc(t('Tikėtina statybos trukmė (P50): pusė scenarijų baigiasi anksčiau. Pradžia {d}.', { d: fmtD(f.start) }))}"><b>${N.durText(f)}</b><span>${t('statybos trukmė')}</span></div>`;
+    if (!isBuilder(app.p)) return `<div class="kpi-dur" title="${esc(t('Tikėtina statybos trukmė: pusė scenarijų baigiasi anksčiau. Pradžia {d}.', { d: fmtD(f.start) }))}"><b>${N.durText(f)}</b><span>${t('statybos trukmė')}</span></div>`;
     return `<div class="kpi-dur" title="${esc(t('Tikimybinė prognozė (500 scenarijų): pradžia {d}; P50 – pusė scenarijų baigiasi anksčiau, P90 – 9 iš 10.', { d: fmtD(f.start) }))}"><b>${N.durText(f)}</b><span>${t('statybos trukmė (P50), P90 – {b} mėn.', { b: N.fmtMonths(f.m90) })}</span></div>`;
   };
 
@@ -195,7 +195,7 @@
 
     h += seqHTML(app, ctx, o);
     }
-    h += `<h3>${t('Grafikas')}</h3><p class="mu">${t('Tikėtinas scenarijus be netikėtumų (baigiasi {d}); su rizikomis – P50 aukščiau.', { d: fmtD(end) })}</p>${S.gantt(plan, null, N.Orders ? N.Orders.marks(app) : null)}${ordLegend(app)}<p class="mu glg"><span><i class="lg-b"></i>${t('darbai')}</span> <span><i class="lg-i"></i>${t('laukia (šalta, brigada, tiekėjas)')}</span> <span><i class="lg-q"></i>${t('kietėja, džiūsta')}</span> <span><i class="lg-w"></i>${t('žiema')}</span></p>`;
+    h += `<h3>${t('Grafikas')}</h3><p class="mu">${bld ? t('Tikėtinas scenarijus be netikėtumų (baigiasi {d}); su rizikomis – P50 aukščiau.', { d: fmtD(end) }) : t('Tikėtinas scenarijus be netikėtumų (baigiasi {d}).', { d: fmtD(end) })}</p>${S.gantt(plan, null, N.Orders ? N.Orders.marks(app) : null)}${ordLegend(app)}<p class="mu glg"><span><i class="lg-b"></i>${t('darbai')}</span> <span><i class="lg-i"></i>${t('laukia (šalta, brigada, tiekėjas)')}</span> <span><i class="lg-q"></i>${t('kietėja, džiūsta')}</span> <span><i class="lg-w"></i>${t('žiema')}</span></p>`;
     h += `<h3>${t('Išlaidos pagal mėnesius')}</h3>${cf.svg}<p class="mu">${t('Daugiausia teks mokėti {m} – {v}. Stulpeliai – mėnesio išlaidos (etapo kaina paskirstyta jo darbo dienoms), oranžinė linija – kaupiamoji suma iki {s}.', { m: cf.maxLabel, v: Eu(cf.max), s: Eu(cf.total) })}</p>${monthTable(cf)}`;
 
     // etapai ir rizikos
@@ -332,7 +332,7 @@
       h += `<div class="note">${N.tp(Math.ceil(sim.day), ['Statybos baigtos per {d} darbo dieną. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienas. Pasivaikščiokite po savo namą!', 'Statybos baigtos per {d} darbo dienų. Pasivaikščiokite po savo namą!'], { d: Math.ceil(sim.day) })}</div><div class="row"><button class="btn acc" data-act="walk">${t('Vaikščioti po namą')}</button></div>`;
     }
     h += `<p class="simphase">${esc(phaseNow(app, sim))}</p>`;
-    if (sim.mc) h += `<p class="mu simmcs">${t('Prognozė pradedant: P50 {a}, P90 {b}', { a: fmtM(sim.mc.p50.date), b: fmtM(sim.mc.p90.date) })}</p>`;
+    if (sim.mc) h += `<p class="mu simmcs builder-only">${t('Prognozė pradedant: P50 {a}, P90 {b}', { a: fmtM(sim.mc.p50.date), b: fmtM(sim.mc.p90.date) })}</p>`;
     if (sim.status !== 'done') h += `<div class="simwaitw">${waitHTML(sim)}</div>`;
     h += `<div class="tl">${sim.stages.map((s) => {
       const z = stageState(sim, s);
