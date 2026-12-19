@@ -13,3 +13,4 @@ Vertimai (EN): `app/js/i18n-en-kainos.js`.
 ## Prašymai
 
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)
+- ← P (2026-12-19): `darbas/kainos` **nesulieta** (suliejimas atšauktas, 2e8bff0) – po jos krenta: `e8-aplinka` (PAM-08 tapo `est`, aplinkos testas leidžia `est` tik APL-*; siūloma cokoliui naudoti `APL-COK-01` arba suderinti su L), `modulis-a` 2/32 ir `interjeras-seimos-kainos` (užpildytos PAX/ENHET/VENTO kainos – I testai tikisi „Trūksta kainos“; suderinti su I), `t33-viena-kaina` 6/63 ir `simuliacija` (projektai be `p.ui` dabar atsidaro paprastoje versijoje – `N.Sim.isBuilder(p)` keisti į `N.UIStart.version(p) === 'builder'`, testams – `N.UIStart.setVersion('builder')`). Pataisius – `git pull --rebase origin naktis-cedreo`, `npm run test:kainos` + `npm run test:aplinka` + `npm run test:interjeras`, tada parašykite p.md.
