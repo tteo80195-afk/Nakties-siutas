@@ -17,11 +17,12 @@
       const P = o.geom.pts, q = o.q || {}, t = esc((N.Core.site.KINDS[o.kind] || {}).name || o.kind);
       if (o.geom.t === 'polygon') h += `<polygon data-site="${esc(o.id)}" points="${pts(P)}" fill="${FILL[o.kind] || '#eee'}" fill-opacity=".75" stroke="#6b7280" stroke-width="${w}"><title>${t} ${N.fmtN ? N.fmtN(q.area || 0, 1) : q.area} m²</title></polygon>`;
       else if (o.geom.t === 'line') {
-        if (o.kind === 'path') { // L (sodas): takas – juosta, kurios plotis = cfg.w, spalva – dangos
+        if (o.kind === 'path' || o.kind === 'ramp') { // L (sodas): takas / įkasta nuovaža – juosta, kurios plotis = cfg.w, spalva – dangos
           const pc = ((N.MAT || {})[o.cfg.mat] || {}).color || '#cfc9bd';
-          h += `<polyline data-site="${esc(o.id)}" points="${pts(P)}" fill="none" stroke="#8d877b" stroke-opacity=".55" stroke-width="${(o.cfg.w || 100) + 8}" stroke-linecap="round" stroke-linejoin="round"/><polyline data-site="${esc(o.id)}" points="${pts(P)}" fill="none" stroke="${pc}" stroke-width="${o.cfg.w || 100}" stroke-linecap="round" stroke-linejoin="round"><title>${t} ${N.fmtN ? N.fmtN(q.len || 0, 1) : q.len} m × ${N.fmtN ? N.fmtN(q.width || 0, 1) : q.width} m</title></polyline>`;
+          h += `<polyline data-site="${esc(o.id)}" points="${pts(P)}" fill="none" stroke="#8d877b" stroke-opacity=".55" stroke-width="${(o.cfg.w || (o.kind === 'ramp' ? 300 : 100)) + 8}" stroke-linecap="round" stroke-linejoin="round"/><polyline data-site="${esc(o.id)}" points="${pts(P)}" fill="none" stroke="${pc}" stroke-width="${o.cfg.w || (o.kind === 'ramp' ? 300 : 100)}" stroke-linecap="round" stroke-linejoin="round"><title>${t} ${N.fmtN ? N.fmtN(q.len || 0, 1) : q.len} m × ${N.fmtN ? N.fmtN(q.width || 0, 1) : q.width} m</title></polyline>`;
           return;
         }
+        if (o.kind === 'raindrain') { h += `<polyline data-site="${esc(o.id)}" points="${pts(P)}" fill="none" stroke="#1e88e5" stroke-width="6" stroke-dasharray="18 8"><title>${t} ${N.fmtN ? N.fmtN(q.len || 0, 1) : ''} m</title></polyline>`; return; }
         if (o.kind === 'garland') { // girlianda: punktyrinė šiltos šviesos linija su lemputėmis kas ~40 cm
           h += `<polyline data-site="${esc(o.id)}" points="${pts(P)}" fill="none" stroke="#e0a400" stroke-width="5" stroke-dasharray="3 14" stroke-linecap="round"><title>${t} ${N.fmtN ? N.fmtN(q.len || 0, 1) : q.len || ''} m</title></polyline>`;
           return;
@@ -79,6 +80,16 @@
     { const SL = N.Core.site.shopping(p, D); h += `<p class="mu site-shop-sum">Pirkinių sąrašas: medžiagos ${money(SL.materials)}, su darbu ${money(SL.total)}${SL.missing.length ? ` · <b class="site-miss">trūksta kainos: ${SL.missing.length}</b>` : ''}.</p>`; }
     h += `<div class="row"><button class="btn sm" data-siteshop="1">${app.siteShop ? 'Slėpti pirkinių sąrašą' : 'Pirkinių sąrašas'}</button></div>`;
     if (app.siteShop) h += shopHTML(app);
+    { // lietaus vanduo nuo stogo → talpa
+      const RH = S.rainHarvest(p);
+      if (RH.roofA > 0) {
+        h += `<div class="site-rain"><h3>Lietaus vanduo nuo stogo</h3><p class="mu">Stogo plotas ${nf(RH.roofA, 0)} m² · per metus ~${nf(RH.yield, 1)} m³ (${RH.mm} mm/m. – prielaida, tikslinama) · rekomenduojama talpa ~${nf(RH.need, 1)} m³ (${RH.kits} kompl. po ~3 m³); plane: ${RH.have} kompl.</p>`;
+        h += RH.connected ? `<p class="mu">Nuvesta: ${RH.drains} lietvamzdžiai → talpa, vamzdžių ${nf(RH.total, 1)} m.</p><div class="row"><button class="btn sm" data-rainconn="0">Pašalinti nuvedimą</button></div>`
+          : `<div class="row"><button class="btn sm" data-rainconn="1">${RH.tank ? 'Nuvesti lietvamzdžius į talpą' : 'Pridėti talpą ir nuvesti lietvamzdžius'}</button></div>`;
+        if (RH.have && RH.have < RH.kits) h += `<p class="mu">Talpos gali nepakakti: yra ${RH.have} kompl., rekomenduojama ${RH.kits}.</p>`;
+        h += '</div>';
+      }
+    }
     h += `<label class="f"><span><input type="checkbox" id="f-sitewater" ${app.siteWater ? 'checked' : ''}> Rodyti vandens nubėgimą ir balas</span></label>`;
     if (app.siteWater) {
       const R = waterOf(p);
@@ -160,7 +171,7 @@
   }
 
   /* ---------- Laisvų aplinkos objektų redagavimas: pažymėti, tempti viršūnes / visą objektą, trinti, keisti rūšį / dangą / augalą ---------- */
-  const TYPES = { polygon: ['paving', 'deck', 'bed', 'lawn', 'pool', 'pond'], line: ['hedge', 'fence', 'wall', 'path', 'garland'], point: ['plant', 'light', 'furniture'] };
+  const TYPES = { polygon: ['paving', 'deck', 'bed', 'lawn', 'pool', 'pond'], line: ['hedge', 'fence', 'wall', 'path', 'ramp', 'garland', 'raindrain'], point: ['plant', 'light', 'furniture'] };
   const recOf = (p, id) => ((p.site && p.site.objects) || []).find((o) => o.id === id && !o.ref);
   function editPanel(app) {
     const p = app.p, rec = recOf(p, app.sel.id);
@@ -272,7 +283,7 @@
     const S = N.Core.site;
     IP.register('aplinka-danga', { kinds: ['siteobj'], order: 30, title: 'Danga',
       render(sel, p) {
-        const rec = partRec(sel, p); if (!rec || !['paving', 'deck', 'path'].includes(rec.kind)) return '';
+        const rec = partRec(sel, p); if (!rec || !['paving', 'deck', 'path', 'ramp'].includes(rec.kind)) return '';
         const cur = (rec.cfg && rec.cfg.mat) || S.DEF[rec.kind].mat, row = isoRowOf(cur);
         let h = `<label class="f">Danga<select id="sp-mat">${matOptions(rec.kind, cur)}</select></label>`;
         const cols = row ? (row.colors || []).map((c, i) => [c, i]).filter((x) => x[0].hex) : [];
@@ -294,6 +305,24 @@
         return false;
       }),
       onClick: guard((e, sel, p, rec, A) => { const b = e.target.closest && e.target.closest('[data-sp-lamp]'); if (!b || !rec) return false; pathLights(A, rec.id, b.dataset.spLamp === 'on'); return true; }),
+    });
+    IP.register('aplinka-nuovaza', { kinds: ['siteobj'], order: 25, title: 'Įkasta nuovaža',
+      render(sel, p) {
+        const rec = partRec(sel, p); if (!rec || rec.kind !== 'ramp') return '';
+        const c = rec.cfg || {}, RI = N.Terrain.rampInfo(p, rec);
+        let h = numF('sp-rw', 'Plotis, cm', c.w || 300, 150, 800, 10) + numF('sp-rz', 'Grindų aukštis gale, cm (nuo ±0,00)', c.z1 != null ? c.z1 : -300, -600, 0, 10)
+          + `<label class="f chk"><input type="checkbox" id="sp-rwall" ${c.wall !== false ? 'checked' : ''}> Atraminės sienutės šonuose (kitaip – šlaitai 1 : 1,5)</label>`;
+        if (RI) h += `<p class="mu">Ilgis ${N.fmtN(RI.len, 1)} m · nuolydis ${N.fmtN(RI.slope, 1)} % · gylis iki ${N.fmtN(RI.depth / 100, 2)} m · iškasa ${N.fmtN(RI.cut, 1)} m³${RI.wall ? ' · sienutės ' + N.fmtN(RI.wallArea, 1) + ' m²' : ''}</p>${RI.warn ? `<div class="warn">${esc(RI.warn)}</div>` : ''}`;
+        return h;
+      },
+      onInput: guard((e, sel, p, rec, A) => {
+        if (!rec) return false;
+        const id = e.target.id;
+        if (id === 'sp-rw') return apply(A, rec, (c) => { c.w = clampN(e.target.value, 150, 800); });
+        if (id === 'sp-rz') return apply(A, rec, (c) => { c.z1 = clampN(e.target.value, -600, 0); });
+        if (id === 'sp-rwall') return apply(A, rec, (c) => { c.wall = !!e.target.checked; });
+        return false;
+      }),
     });
     IP.register('aplinka-tvenkinys', { kinds: ['siteobj'], order: 30, title: 'Tvenkinys',
       render(sel, p) { const rec = partRec(sel, p); return rec && rec.kind === 'pond' ? numF('sp-d', 'Gylis, cm', (rec.cfg && rec.cfg.depth) || 80, 30, 200, 10) : ''; },
@@ -407,7 +436,7 @@
       const P = o.geom.pts;
       let d = Infinity;
       if (o.geom.t === 'point') { const r = o.kind === 'plant' ? Math.max(30, N.Core.site.plantDims(p, o).w / 2) : 25; d = N.G.dist(P[0], w) <= r ? 0 : Infinity; }
-      else if (o.geom.t === 'line') { for (let i = 0; i < P.length - (o.geom.closed ? 0 : 1); i++) d = Math.min(d, N.G.proj(P[i], P[(i + 1) % P.length], w).d); d = d <= tol + (o.kind === 'hedge' ? 35 : o.kind === 'path' ? ((o.cfg && o.cfg.w) || 100) / 2 : 10) ? d : Infinity; }
+      else if (o.geom.t === 'line') { for (let i = 0; i < P.length - (o.geom.closed ? 0 : 1); i++) d = Math.min(d, N.G.proj(P[i], P[(i + 1) % P.length], w).d); d = d <= tol + (o.kind === 'hedge' ? 35 : o.kind === 'path' || o.kind === 'ramp' ? ((o.cfg && o.cfg.w) || (o.kind === 'ramp' ? 300 : 100)) / 2 : 10) ? d : Infinity; }
       else d = N.G.inPoly(w, P) ? 1 + N.G.absArea(P) / 1e8 : Infinity;
       const rank = o.geom.t === 'point' ? 0 : o.geom.t === 'line' ? 1 : 2;
       if (isFinite(d) && (!best || rank < best.rank || (rank === best.rank && d < best.d))) best = { o, d, rank };
@@ -425,6 +454,7 @@
     plants: { name: 'Augalų grupė', geom: 'polygon', cfg: () => ({}) },
     path: { name: 'Takas (linija + plotis)', geom: 'line', cfg: (d) => ({ mat: d.mat || 'out-paving', w: d.pathW || 100, base: 'foot' }) },
     pond: { name: 'Tvenkinys', geom: 'polygon', cfg: () => ({ depth: 80 }) },
+    ramp: { name: 'Įkasta nuovaža (garažo, rūsio)', geom: 'line', cfg: () => ({ w: 300, z1: -300, wall: true, mat: 'out-paving', base: 'foot' }) },
     garland: { name: 'Girlianda (linija)', geom: 'line', cfg: () => ({ type: 'led', h: 250 }) },
   };
   const DRAW_DEF = { kind: 'paving', species: 'AUG-K01', hedgeSpecies: 'AUG-S07', mat: 'out-paving', pathW: 100 };
@@ -558,6 +588,12 @@
         if (f.item) { const it = p.items.find((x) => x.id === f.item); if (it) { it.x = Math.round(to[0]); it.y = Math.round(to[1]); } }
         else { const o = (p.site.objects || []).find((x) => x.id === f.id); if (o && o.geom) o.geom.pts[0] = [Math.round(to[0]), Math.round(to[1])]; }
         this.toast && this.toast('Augalas perkeltas: ' + f.text.split(':')[0] + '.');
+        return this.commit();
+      }
+      if (b && d.rainconn != null) {
+        if (this.locked) return this.lockedToast && this.lockedToast();
+        if (d.rainconn === '1') { const r = N.Core.site.rainConnect(this.p); if (!r.ok) return this.toast && this.toast(r.msg); this.toast && this.toast(`Nuvesta: ${r.drains} lietvamzdžiai į lietaus talpą. Atšaukti – Ctrl+Z.`); }
+        else N.Core.site.rainDisconnect(this.p), (this.p._rev = (this.p._rev || 0) + 1);
         return this.commit();
       }
       if (b && d.sitefix != null) {

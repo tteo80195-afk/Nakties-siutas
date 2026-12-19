@@ -155,6 +155,7 @@
       .map((r) => ({ id: r.id, name: r.name, pts: r.pts, z: +r.grade, bb: G.bbox(r.pts) }));
     const I = { rev: p._rev, pts, plane, res, site, rect, basements, fnd, flat: !pts.length, lowSide: null, zb: null, zones, ret: s.talus ? RET_TALUS : RET, lat: lattice(pts) };
     cache.set(p, I);
+    I.ramps = [];
     if (rect && basements.length && s.walkout) {
       const lo = Math.min(...basements);
       I.zb = N.levelZ(p, lo) - 5;
@@ -166,6 +167,7 @@
       };
       I.lowSide = Object.keys(sides).sort((a, b) => sides[a] - sides[b])[0];
     }
+    I.ramps = rampsOf(p, I);
     return I;
   }
 
@@ -257,7 +259,10 @@
   }
   /** Suformuota žemė su lygintomis zonomis (p.rooms[].grade): zonoje – jos lygis; prie krašto, kai skirtumas ≤ RET, – šlaitelis. */
   function ground(p, x, y) {
-    const I = info(p);
+    const I = info(p), g = ground1(p, x, y, I);
+    return I.ramps && I.ramps.length ? applyRamps(I, x, y, g) : g;
+  }
+  function ground1(p, x, y, I) {
     if (!I.zones.length) return ground0(p, x, y, I);
     const Z = zoneAt(I, x, y);
     if (Z) return Z.z;
@@ -287,6 +292,87 @@
     if (dz > I.ret || dz < -I.ret) return nat; // atraminė sienutė ties aikštelės kraštu
     const t = smooth(d / (60 + 1.6 * Math.abs(dz)));
     return pl + dz * t;
+  }
+
+
+  /* ---------- Įkastos nuovažos (požeminio garažo, rūsio įvažiavimo): p.site.objects kind 'ramp' ----------
+     geom.pts – ašis nuo įvažiavimo (žemės lygyje) iki garažo durų; cfg: w (plotis, cm, numatyta 300), z1 (grindų aukštis gale, cm nuo ±0,00), z0 (pradžios aukštis; nėra – žemė pradžioje),
+     wall (true – atraminės sienutės šonuose, false – šlaitai 1 : talus), talus (horizontalus ilgis vienam aukščio vienetui, 1,5).
+     Žemė (N.Terrain.ground) koridoriuje = nuovažos paviršius (z0 → z1 tiesiškai pagal ilgį), už koridoriaus pereina į natūralią žemę (sienutė ~12 cm, šlaitas – talus × gylis).
+     N.Terrain.rampCut(p, { from, to | dir + length, w, floorZ, wall, mat }) – sukuria nuovažą (viena funkcija iš P E3); N.Terrain.rampInfo(p, obj) – kiekiai ir nuolydis. */
+  function rampsOf(p, I) {
+    const objs = ((p.site && p.site.objects) || []).filter((o) => o.kind === 'ramp' && o.geom && Array.isArray(o.geom.pts) && o.geom.pts.length >= 2 && o.geom.pts.every((v) => v && isFinite(v[0]) && isFinite(v[1])));
+    return objs.map((o) => {
+      const P = o.geom.pts, cum = [0];
+      for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + G.dist(P[i - 1], P[i]));
+      const c = o.cfg || {}, L = cum[cum.length - 1];
+      if (!(L > 20)) return null;
+      const z0 = c.z0 != null && isFinite(c.z0) ? +c.z0 : ground1(p, P[0][0], P[0][1], I), z1 = c.z1 != null && isFinite(c.z1) ? +c.z1 : z0 - L * 0.12;
+      const wall = c.wall !== false && !(p.site && p.site.talus && c.wall == null);
+      return { id: o.id, P, cum, L, w: Math.max(150, Math.min(800, c.w || 300)), z0, z1, wall, talus: c.talus > 0 ? c.talus : 1.5 };
+    }).filter(Boolean);
+  }
+  /** Artimiausias ašies taškas: { d, s (atstumas išilgai, cm), z (nuovažos grindys) }. */
+  function rampNear(R, x, y) {
+    let best = null;
+    for (let i = 0; i < R.P.length - 1; i++) {
+      const a = R.P[i], b = R.P[i + 1], pr = G.proj(a, b, [x, y]);
+      if (!best || pr.d < best.d) best = { d: pr.d, s: R.cum[i] + pr.tc * (R.cum[i + 1] - R.cum[i]), i };
+    }
+    best.z = R.z0 + (R.z1 - R.z0) * (best.s / R.L);
+    return best;
+  }
+  function applyRamps(I, x, y, g) {
+    if (I.rect && inRect(I.rect, x, y)) return g; // po namu – namo žemės darbai
+    for (const R of I.ramps) {
+      const b = rampNear(R, x, y), hw = R.w / 2;
+      if (b.d <= hw) { g = b.z; continue; }
+      const run = R.wall ? 12 : Math.max(20, Math.abs(g - b.z) * R.talus), du = b.d - hw;
+      if (du < run) g = b.z + (g - b.z) * (du / run);
+    }
+    return g;
+  }
+  /** Nuovažos kiekiai: { len, slope (%), cut (m³ iškasos su grunto išvežimu), wallLen (m), wallArea (m²), area (m² dangos), depth (cm, giliausias), warn }. */
+  function rampInfo(p, o) {
+    const I = info(p), R = I.ramps.find((r) => r.id === (o && o.id || o));
+    if (!R) return null;
+    const step = 25, n = Math.max(2, Math.ceil(R.L / step)), ds = R.L / n, hw = R.w / 2;
+    let cut = 0, wallL = 0, wallA = 0, depth = 0;
+    const at = (s) => { // taškas ir kryptis ašyje
+      let i = 0; while (i < R.P.length - 2 && R.cum[i + 1] < s) i++;
+      const a = R.P[i], b = R.P[i + 1], l = R.cum[i + 1] - R.cum[i] || 1, t = Math.max(0, Math.min(1, (s - R.cum[i]) / l)), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+      return { c: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], u };
+    };
+    for (let k = 0; k < n; k++) {
+      const s = (k + 0.5) * ds, q = at(s), fl = R.z0 + (R.z1 - R.z0) * (s / R.L), nat = [1, -1].map((sg) => ground1(p, q.c[0] - sg * q.u[1] * (hw + 15), q.c[1] + sg * q.u[0] * (hw + 15), I));
+      const nc = ground1(p, q.c[0], q.c[1], I), hc = Math.max(0, nc - fl);
+      depth = Math.max(depth, hc);
+      let area = R.w * hc;
+      nat.forEach((ng) => {
+        const h = Math.max(0, ng - fl);
+        if (R.wall) { if (h > 0.5) { wallL += ds / 100; wallA += (h * ds) / 1e4; } } else area += 0.5 * h * h * R.talus;
+      });
+      cut += (area * ds) / 1e6;
+    }
+    return { len: Math.round(R.L) / 100, slope: Math.round(((R.z0 - R.z1) / R.L) * 1000) / 10, cut: Math.round(cut * 100) / 100, wallLen: Math.round(wallL * 100) / 100, wallArea: Math.round(wallA * 100) / 100, area: Math.round(((R.L * R.w) / 1e4) * 100) / 100, depth: Math.round(depth), z0: Math.round(R.z0), z1: Math.round(R.z1), wall: R.wall,
+      warn: Math.abs((R.z0 - R.z1) / R.L) > 0.15 ? 'Nuolydis > 15 % – nuovažai statu (įprasta riba ~15 %; tikslina projektuotojas): ilginkite nuovažą arba mažinkite gylį.' : null };
+  }
+  const RAMP_MAX_SLOPE = 0.15;
+  /** Sukuria nuovažos objektą (kviečia P E3 požeminiam garažui): opts { from:[x,y] (įvažiavimo pradžia), to:[x,y] arba dir:[dx,dy] + length (cm), w (cm, 300), floorZ (cm nuo ±0,00; numatyta −300), wall (true), mat }.
+      Grąžina { ok, id, obj, info } arba { ok:false, msg }. Vienas p._rev padidinimas; commit kviečia kvietėjas (N.App.commit()). */
+  function rampCut(p, opts) {
+    const o = opts || {}, S = N.Core && N.Core.site;
+    if (!S || !o.from || !isFinite(o.from[0])) return { ok: false, msg: 'Reikia pradžios taško from: [x, y] (cm).' };
+    const fz = o.floorZ != null ? +o.floorZ : -300;
+    let to = o.to;
+    if (!to) {
+      const d = o.dir || [0, 1], l = Math.hypot(d[0], d[1]) || 1, I0 = info(p), z0 = ground1(p, o.from[0], o.from[1], I0);
+      const len = o.length > 0 ? o.length : Math.ceil(Math.abs(z0 - fz) / RAMP_MAX_SLOPE / 10) * 10; // ilgis pagal 15 % ribą
+      to = [o.from[0] + (d[0] / l) * len, o.from[1] + (d[1] / l) * len];
+    }
+    const obj = S.add(p, { kind: 'ramp', geom: { t: 'line', pts: [o.from.slice(0, 2), to.slice(0, 2)] }, cfg: Object.assign({ w: o.w || 300, z1: fz, wall: o.wall !== false }, o.mat ? { mat: o.mat } : {}) });
+    p._rev = (p._rev || 0) + 1;
+    return { ok: true, id: obj.id, obj, info: rampInfo(p, obj), to };
   }
 
   /** Atraminės sienelės: aikštelės kraštu ir lygintų zonų kraštais, kur aukščių skirtumas > RET.
@@ -355,6 +441,19 @@
         }
         void cw;
       }
+    });
+    (I.ramps || []).filter((R) => R.wall).forEach((R) => { // nuovažų šoninės sienutės: nuo natūralios žemės iki nuovažos grindų
+      const hw = R.w / 2, n = Math.max(1, Math.ceil(R.L / 40));
+      const pt = (s) => { let i = 0; while (i < R.P.length - 2 && R.cum[i + 1] < s) i++; const a = R.P[i], b = R.P[i + 1], l = R.cum[i + 1] - R.cum[i] || 1, t = (s - R.cum[i]) / l; return { c: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }; };
+      [1, -1].forEach((sg) => {
+        for (let j = 0; j < n; j++) {
+          const A = pt((R.L * j) / n), B = pt((R.L * (j + 1)) / n), off = (q, d) => [q.c[0] - sg * q.u[1] * d, q.c[1] + sg * q.u[0] * d];
+          const fa = R.z0 + (R.z1 - R.z0) * (j / n), fb = R.z0 + (R.z1 - R.z0) * ((j + 1) / n);
+          const ga = ground1(p, off(A, hw + 15)[0], off(A, hw + 15)[1], I), gb = ground1(p, off(B, hw + 15)[0], off(B, hw + 15)[1], I);
+          if (ga - fa <= I.ret && gb - fb <= I.ret) continue;
+          push(off(A, hw), off(B, hw), [ga, fa], [gb, fb], [-sg * A.u[1], sg * A.u[0]]);
+        }
+      });
     });
     I.rw = out;
     return out;
@@ -723,7 +822,7 @@
     return Math.abs(m) < 0.005 ? '±0,00' : s;
   };
 
-  N.Terrain = { BASE, MARGIN, info, padRect: (p) => { const I = info(p); return I.rect ? I.pad || (I.pad = padRect(I)) : null; }, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, wallSummary, earthworks, foundation, stripSection, zoneAt: (p, x, y) => zoneAt(info(p), x, y), presetPoints, contours, fmtZ, siteOf, RET, isFlat: (p) => info(p).flat && info(p).zb == null && !info(p).zones.length };
+  N.Terrain = { BASE, MARGIN, info, padRect: (p) => { const I = info(p); return I.rect ? I.pad || (I.pad = padRect(I)) : null; }, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, wallSummary, earthworks, foundation, stripSection, zoneAt: (p, x, y) => zoneAt(info(p), x, y), presetPoints, contours, fmtZ, siteOf, RET, isFlat: (p) => info(p).flat && info(p).zb == null && !info(p).zones.length && !(info(p).ramps || []).length, rampCut, rampInfo, rampsOf: (p) => info(p).ramps };
   /* ---------- Sklypo paruošimo pasiūlymai be AI (6 užduotis) ----------
      Taisyklės pagal natūralaus reljefo aukščių skirtumą po namu (dz): A – aikštelė išlyginama iki grindų pagrindo (−45) su atraminėmis sienutėmis;
      B – cokolinis aukštas: žemė keičiama tik po namu, žemoje pusėje aukštesnis cokolis ir gilesni pamatai; C – aukšti pamatai: poliai, žemė nekeičiama,

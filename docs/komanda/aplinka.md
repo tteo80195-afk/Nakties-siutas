@@ -6,6 +6,21 @@ Vertimai (EN): `app/js/i18n-en-aplinka.js`.
 
 Šį failą keičia tik ši sesija. Atsakymai į kitų prašymus – jų failuose, eilute `← <SRITIS>: padaryta, commit xxx`.
 
+## Ką padariau šiandien (2026-12-19, paprastai)
+- Lauko zonos (veja, terasa) nebegali užlipti ant namo; „Kalva“ plane ir 3D rodo tą patį.
+- Reljefą renkate iš paveikslėlių su slankikliu (aukščių skirtumas, kryptis) arba tinkleliu 1–20 m; 3D šlaitas matomas **visiems 29 šablonams** (yra testas).
+- Matote sklypą prieš namą ir po jo, oro tarpą po namu ir tris paruošimo pasiūlymus su kaina ir žemės darbais.
+- 3D žemė tikroviškesnė: žolės lopai ir kuokštai, šlaitų gruntas, sienučių antdėklai, įėjimo laiptai su turėklais.
+- Tvoros, gyvatvorės ir žemos sienelės 3D seka šlaitą.
+- Sodas: takai (su plotu ir apšvietimu), tvenkinys, girliandos, prožektoriai; tvoros ir lauko dangos – iš išorės gaminių katalogo.
+- Augalų katalogas padidėjo nuo 31 iki 147 rūšių (kaina ir šaltinis prie kiekvienos; 70 reikia patikrinti).
+- Dukart paspaudus sodo objektą – skydelis su jo nustatymais (danga, tvora, augalas, šviestuvas, laiptai…).
+- Specialistų mygtukai (geodezijos DXF, LKS-94) paprastoje versijoje paslėpti.
+- Angliški vertimai pridėti. Testai: `npm run test:aplinka` žali.
+- Sklypo ribas galima įvesti be kadastro (kraštinių ilgiais ir kampais arba taškais).
+- Paruošta įkasta nuovaža požeminiam garažui (funkcija P) – žemė, sienutės, kiekiai; gyvatvorės auga pagal metus, žolė keičiasi pagal sezoną; lietus nuo stogo nuvedamas į talpą.
+- Dar laukia: P turi įdėti `plants-extra.js` žymą į `index.html`; K – laiptų betono kiekį į sąmatą.
+
 ## Būsena
 
 Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu būdu ir užrašau čia):
@@ -62,6 +77,17 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - EN: `i18n-en-aplinka.js` – 165 pilnos eilutės (fragmentai su kintamaisiais DOM vertimu neverčiami).
 - Augalų katalogas (+116 rūšių, visos su kaina ir šaltiniu: medeliai.lt, VMU Raudondvario kainynas 2024, RHS, NC State, MBG; 70 eilučių „Reikia patikrinti“): `tools/augalai-gen.js` + `data/aplinka/augalai-papildomi.json` (faktai su šaltiniais) → `app/js/plants-extra.js` (AUG-N…). Trūkstami h5/h10/h20 skaičiuojami modeliu pagal suaugusį dydį ir žodinį augimo greitį – pažymėta `growthSrc`, būsena „Reikia patikrinti“. **Reikia P**: `<script src="js/plants-extra.js">` po `plants-growth.js` (žr. Prašymai).
 
+### 9. Sklypo ribos, nuovaža, augimas, lietus – padaryta (2026-12-19, po „galima sulieti“)
+- **Sklypo ribos be kadastro:** Aplinka → Sklypas → „Įvesti ribas ilgiais ir kampais“ (`N.SiteEdit`, `siteplan.js`): eilutė „ilgis m, vidinis kampas °“ arba taškai „x y“ (m). Neužsidarymas ≤ 2 % perimetro išskirstomas proporcingai, daugiau – klaida; besikertantis kontūras atmetamas; vienas atšaukimas. Testas `aplinka-ribos`.
+- **Įkasta nuovaža požeminiam garažui – funkcija P E3:** `N.Terrain.rampCut(p, { from:[x,y] (pradžia žemės lygyje), to:[x,y] arba dir:[dx,dy] (+ length cm), w (cm, 300), floorZ (cm nuo ±0,00, −300), wall (true – atraminės sienutės, false – šlaitai 1 : 1,5), mat })` → `{ ok, id, obj, info, to }`; po jos kviesti `N.App.commit()`. Be `to`/`length` ilgis parenkamas pagal 15 % nuolydžio ribą (ilgis ≈ gylis / 0,15). `N.Terrain.rampInfo(p, obj)` → `{ len, slope %, cut m³, wallLen, wallArea, depth, area, warn }` (įspėjimas, kai nuolydis > 15 %). Nuovaža yra sklypo objektas `kind: 'ramp'` (geom.pts – ašis, cfg: w, z1, z0 (nėra – žemė pradžioje), wall, mat): `N.Terrain.ground` koridoriuje grąžina nuovažos paviršių, 3D reljefas ir atraminės sienutės (`retainingWalls`) pasikeičia pačios; sąmata – APL-ZEM-01 (iškasa), PAM-08 + APL-SNT-02 (sienutės), danga kaip takas. Pašalinti: `N.Core.site.remove(p, id)`. Rankomis – įrankis „Įkasta nuovaža“ ir skydelio dalis (plotis, gylis, sienutės). Namo viduje (po namo kontūru) žemė nekeičiama – garažo duobė yra P (pamatai). Testas `aplinka-nuovaza`.
+- **Augalų augimas pagal metus ir sezonus 3D:** medžiai ir krūmai (jau buvo), dabar ir **gyvatvorės** (aukštis / plotis pagal rūšį ir metus), žolė ir kuokštai pagal sezoną (ruduo – gelsva, žiema – balkšva, kuokštai paslėpti), lapuočių gyvatvorė keičia spalvą. Testas `aplinka-augimas`.
+- **Lietus nuo stogo → talpa:** sodo skydelyje „Lietaus vanduo nuo stogo“: stogo plotas, metinė išeiga (650 mm × 0,9 × 0,9 – prielaida), rekomenduojama talpa (~6 % išeigos; APL-50 ~3 m³), mygtukas „Pridėti talpą ir nuvesti lietvamzdžius“ (talpa žemiausioje pusėje, `raindrain` objektas nuo kiekvieno lietvamzdžio; sąmata INZ-63 + tranšėja). `N.Core.site.rainHarvest / rainConnect / rainDisconnect`. Testas `aplinka-lietus`.
+
+### 10. Reljefo matomumas ir kaina (kritikas ef0c) – padaryta
+- „Šlaitas“ 1,5 m: lengvo šlaito apšvietimo normalės sustiprintos (geometrija nekeičiama) – šešėliavimas ryškesnis; 3D jungiklis „Rodyti aukščio spalvas ir horizontales“ (`p.site.heightViz`): hipsometrinės spalvos (mėlsva → žalia → geltona → ruda) ir horizontalės su aukščio užrašais ant žemės (`i-site.js`).
+- Pasirinkus reljefo šabloną 3D kamera pasuka statmenai nuolydžiui ir žemai (`N.Terrain.focusRelief`), rodomas pranešimas ir eilutė reljefo skydelyje „**+X € žemės darbai**“ (`N.Terrain.reliefDelta(p)` = sąmata su reljefu − ta pati su lygiu sklypu; įskaičiuoja iškasą, užpylimą, sienutes, pamatų gilinimą). Testas `aplinka-reljefo-vaizdas`.
+- → P (jei norite): kainos juostelėje (`#pstrip`) laikinas „+X €“ po bet kokio keitimo – bendras `N.Core.Live` / `ui-shell.js`; mano eilutė rodoma tik reljefo skydelyje ir pranešime.
+
 ## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
 
 Šaltiniai (skaityta 2026-12-19): [Atviri duomenys](https://www.geoportal.lt/geoportal/atviri-duomenys), [2025 m. Lidar_DR_LT](https://www.geoportal.lt/geoportal/subscribe/-/asset_publisher/I0YH9ZsWns4x/content/2025-m-lidar_dr_lt). Puslapių tekstą skaitė pagalbinis agentas; pati patikrinau, kad ZIP nuoroda atsako 200 ir viduje yra Esri `.gdb`.
@@ -92,4 +118,5 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 - → K: įėjimo laiptai (`N.Terrain.entranceStairs(p)`: `vol` m³ betono, `steps` pakopų, `w` m) – pridėti sąmatos eilutę (betoniniai laiptai, kaina už m³ arba pakopą) ir turėklus (`rise` > 50 cm).
 - → X: kai patogu, perkelti `buildTerrain` / sienučių piešimą iš `parts3d/c-roof.js` į `parts3d/i-site.js` (arba palikti; mano detalės veikia ir taip).
 - → P: `app/index.html` – po `<script src="js/plants-growth.js">` (prieš `site-prices.js`) įdėti `<script src="js/plants-extra.js"></script>` (papildo `window.SHEET_PLANTS`, kainos ir katalogas – per `site-prices.js`). Kodėl: augalų katalogo plėtra; be žymos nauji augalai nerodomi. Testas `aplinka-augalai` ją įdeda pats.
+- → P: galima sulieti `darbas/aplinka` (22/22 `test:aplinka`; sulieta su `darbas/p` iki e4d049e; sklypo skydelių „Importuoti geodeziją (DXF)“ ir „Ribų taškai LKS-94“ – `builder-only`; užstatymo intensyvumas / SŽNS tekstų mano failuose nėra – `norms.js` (P), lentelės eilutė jau `builder-only`).
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)

@@ -169,7 +169,23 @@
     "Veja": "Lawn",
     "Baseinas": "Pool",
     "Lauko šviestuvas ": "Outdoor luminaire",
-    "Reikia patikrinti": "Needs checking"
+    "Reikia patikrinti": "Needs checking",
+    "Įvesti ribas ilgiais ir kampais": "Enter the boundary by lengths and angles",
+    "Sklypo ribos be kadastro": "Plot boundary without a cadastre",
+    "Kraštinės ir kampai": "Edges and angles",
+    "Taškai (x, y m)": "Points (x, y m)",
+    "Taikyti sklypui": "Apply to the plot",
+    "Įveskite sklypo kontūrą iš matavimų. Pirmoji kraštinė brėžiama į dešinę, kontūras eina pagal laikrodžio rodyklę.": "Enter the plot outline from your measurements. The first edge is drawn to the right and the outline runs clockwise.",
+    "Įveskite bent 3 kraštines.": "Enter at least 3 edges.",
+    "Įveskite bent 3 taškus.": "Enter at least 3 points.",
+    "Įkasta nuovaža (garažo, rūsio)": "Sunken ramp (garage, basement)",
+    "Įkasta nuovaža": "Sunken ramp",
+    "Grindų aukštis gale, cm (nuo ±0,00)": "Floor level at the end, cm (from ±0.00)",
+    "Atraminės sienutės šonuose (kitaip – šlaitai 1 : 1,5)": "Retaining walls at the sides (otherwise 1 : 1.5 slopes)",
+    "Lietaus vanduo nuo stogo": "Rainwater from the roof",
+    "Pašalinti nuvedimą": "Remove the connection",
+    "Nuvesti lietvamzdžius į talpą": "Connect downpipes to the tank",
+    "Pridėti talpą ir nuvesti lietvamzdžius": "Add a tank and connect the downpipes"
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();
