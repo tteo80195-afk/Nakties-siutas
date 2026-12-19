@@ -5,6 +5,7 @@
      N.Isore.roofs.planShape(p)            → { shape: 'rect'|'L'|'TU'|'other', n } pagrindinio stogo plano forma
      N.Isore.roofs.suitable(p, formId, roofId) → { ok, why } (plano forma, dalinio stogo tipai)
      N.Isore.roofs.currentForm(p, roofId)  → formos id, atitinkantis dabartinį stogą (arba null)
+     N.Isore.roofs.placeDormers(p, formId) → kukulių dėjimas (ir kviečiamas iš applyForm); removeIsoDormers(p) – pašalina tik šios logikos dėtas kukules
      N.Isore.roofs.applyForm(p, formId, opts) → { ok, why, changes } – keičia p (stogo tipas, nuolydis, iškyša, kraštai, danga); kviesti p._rev++ / N.App.commit() po to.
    Kraunamas po roofgeo.js ir isore-data.js. */
 (function () {
@@ -56,6 +57,46 @@
     return (cand.find((f) => (f.ends && f.ends.mode === 'half') === half && !f.dormers && !/SKERSINIS|KOMBINUOTAS/.test(f.id)) || cand[0]).id;
   }
 
+
+  /** Kukulių (frontonėlių) išdėstymas: didžiausias į pietus (y žemyn → +y) nukreiptas šlaitas, k vienodais tarpais išilgai karnizo ~40 % šlaito aukščio.
+      Prielaida (tikslinama): kukulė – N.ROOF_WIN preset (numatytasis dormer-gable); pažymimos iso:true, kad pakeitus formą būtų pašalintos. */
+  function removeIsoDormers(p) {
+    if (p.roof && Array.isArray(p.roof.windows)) p.roof.windows = p.roof.windows.filter((w) => !w.iso);
+  }
+  function placeDormers(p, formId, opts) {
+    opts = opts || {};
+    const f = form(formId);
+    const spec = (f && f.dormers) || null;
+    if (!spec) return { ok: false, why: 'forma be kukulių', n: 0 };
+    const preset = opts.preset || spec.preset || 'dormer-gable', def = (N.ROOF_WIN || {})[preset];
+    if (!def) return { ok: false, why: 'nežinomas stogo lango tipas ' + preset, n: 0 };
+    const m = RG().model(p), r = (m.roofs || []).find((x) => x.id === 'main');
+    if (!r || !r.faces || !r.faces.length) return { ok: false, why: 'stogas be šlaitų (ne šlaitinis arba senasis tipas)', n: 0 };
+    removeIsoDormers(p);
+    const G = N.G;
+    // tinkami šlaitai: pakankamai statūs (fitDormer: tg ≥ 0,27)
+    const cand = r.faces.filter((fc) => fc.pl && Math.hypot(fc.pl.a, fc.pl.b) >= 0.27 && fc.pts && fc.pts.length >= 3);
+    if (!cand.length) return { ok: false, why: 'šlaitai per lėkšti kukulėms (nuolydis < 15°)', n: 0 };
+    const area = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const q = P[i], w = P[(i + 1) % P.length]; a += q[0] * w[1] - w[0] * q[1]; } return Math.abs(a) / 2; };
+    const score = (fc) => { const g = Math.hypot(fc.pl.a, fc.pl.b), dy = -fc.pl.b / g; return area(fc.pts) * (dy > 0.5 ? 1.6 : 1); }; // žemyn (nuo kraigo) į +y = pietai
+    cand.sort((a, b) => score(b) - score(a));
+    const fc = cand[0], P2 = fc.pts.map((q) => [q[0], q[1]]);
+    const g = Math.hypot(fc.pl.a, fc.pl.b), gx = fc.pl.a / g, gy = fc.pl.b / g, ux = -gy, uy = gx; // g – į viršų, u – išilgai karnizo
+    const proj = (q, ax, ay) => q[0] * ax + q[1] * ay;
+    const u0 = Math.min(...P2.map((q) => proj(q, ux, uy))), u1 = Math.max(...P2.map((q) => proj(q, ux, uy)));
+    const g0 = Math.min(...P2.map((q) => proj(q, gx, gy))), g1 = Math.max(...P2.map((q) => proj(q, gx, gy)));
+    const L = u1 - u0, n = Math.max(1, Math.min((spec.perSide || 1) * 3, Math.floor((L - 100) / (def.w + 150))));
+    const wins = [];
+    for (let i = 0; i < n; i++) {
+      const uu = u0 + ((i + 0.5) / n) * L, gg = g0 + 0.4 * (g1 - g0);
+      const x = Math.round(ux * uu + gx * gg), y = Math.round(uy * uu + gy * gg);
+      if (G.inPoly([x, y], P2)) wins.push({ id: N.uid('w'), x, y, preset, kind: def.kind, w: def.w, iso: true });
+    }
+    if (!wins.length) return { ok: false, why: 'nepavyko rasti vietos kukulėms', n: 0 };
+    p.roof.windows = (Array.isArray(p.roof.windows) ? p.roof.windows : []).concat(wins);
+    return { ok: true, why: '', n: wins.length, windows: wins };
+  }
+
   function applyForm(p, formId, opts) {
     opts = opts || {};
     const f = form(formId), changes = [];
@@ -98,11 +139,15 @@
       if (R.edges.length) changes.push('kraštai: ' + R.edges.map((e) => e.dir + ':' + e.mode).join(' '));
       else delete R.edges;
     }
+    if (id === 'main') {
+      removeIsoDormers(p);
+      if (f.dormers && opts.dormers !== false) { const d = placeDormers(p, formId, opts); changes.push(d.ok ? 'kukulės ' + d.n : 'kukulių nėra: ' + d.why); }
+    }
     if (p._rev != null) p._rev++;
     if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
     return { ok: true, why: '', changes, form: f.id };
   }
   const MODEL_EDGE = (ty) => ty === 'gable' || ty === 'hip' || ty === 'shed' || ty === 'barn';
 
-  I.roofs = { forms, form, planShape, suitable, currentForm, applyForm };
+  I.roofs = { forms, form, planShape, suitable, currentForm, applyForm, placeDormers, removeIsoDormers };
 })();
