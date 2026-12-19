@@ -756,7 +756,7 @@
             this._applyOrbit();
           } else {
             const o = this.orbit;
-            o.theta -= dx * 0.006; o.phi -= dy * 0.005;
+            o.theta -= dx * 0.0042; o.phi -= dy * 0.0035; // E1 (kritikas 19): ramesnis sukimas – 200 px ≈ 48° (buvo ≈ 69°)
             this._applyOrbit();
           }
           this.dirty = true;
@@ -781,6 +781,10 @@
         },
         dbl: (e) => {
           if (this.mode === 'walk') return;
+          // E1.4 (KELIONE 6): dukart paspaudus daiktą – jis pažymimas, atsidaro jo skydelis ir jį galima judinti (N.MoveMode);
+          // dukart paspaudus tuščią vietą ar žemę – kamera nukreipiama į tą tašką (kaip anksčiau)
+          const pk = this.opts.onPick && N.MoveMode && !this._paint ? this._pickAt(e, true) : null;
+          if (pk) { this.opts.onPick(pk); N.MoveMode.on(pk); return; }
           const hit = this._ray(e, true);
           if (hit) { this.orbit.target.copy(hit.point); this._applyOrbit(); this.dirty = true; }
         },
@@ -827,7 +831,13 @@
       }
       return null;
     }
+    /** E1.4 (KELIONE 6, kritikas 8): vienas paspaudimas nieko nepažymi (pvz. lubinio šviestuvo) – daiktas pažymimas dukart paspaudus;
+        paspaudus tuščią vietą (dangų, žemę) pažymėjimas nuimamas. Dažymo režime paspaudimas dažo (f-edit.js). */
     _pick(e) {
+      if (this.opts.onPick && !this._pickAt(e) && N.App && N.App.sel) this.opts.onPick(null);
+    }
+    /** Kas po žymekliu: { kind, id } (baldas, kambarys, anga, sija…) arba null. exact – siena pažymima pati (savo aukšte), ne patalpa už jos. */
+    _pickAt(e, exact) {
       const hits = (() => {
         const el = this.renderer.domElement;
         const r = el.getBoundingClientRect();
@@ -844,12 +854,20 @@
         const mat = h.object.material;
         if (mat && mat.transparent && mat.opacity < 0.35 && !pk) continue;
         if (!pk) { if (h.object.userData.stage === 'ground') { sel = null; break; } continue; }
-        if (pk.kind === 'wallbatch') sel = this._wallAt(h, pk.level);
+        if (pk.kind === 'wallbatch') sel = exact ? this._wallSel(h, pk.level) : this._wallAt(h, pk.level);
         else if (h.object.isInstancedMesh && h.object.userData.instIds && h.instanceId != null) sel = { kind: 'item', id: h.object.userData.instIds[h.instanceId] };
         else sel = { kind: pk.kind, id: pk.id };
         if (sel) break;
       }
-      if (this.opts.onPick) this.opts.onPick(sel);
+      return sel;
+    }
+    /** Siena po žymekliu: { kind:'wall', key, wall, level } (iš patalpų kraštų) arba { kind:'fwall', id, level } (pertvara). */
+    _wallSel(h, li) {
+      const p = this.p, pt = [h.point.x * 100, h.point.z * 100];
+      let best = null;
+      for (const w of N.levelGeom(p, li).walls) { const pr = G.proj(w.a, w.b, pt); if (!best || pr.d < best.d) best = { d: pr.d, w }; }
+      if (!best) return null;
+      return best.w.derived ? { kind: 'wall', key: N.wallKey(best.w), wall: best.w, level: li } : { kind: 'fwall', id: best.w.id, level: li };
     }
     _wallAt(h, li) {
       const p = this.p;
@@ -858,7 +876,7 @@
       let best = null;
       for (const w of g.walls) { const pr = G.proj(w.a, w.b, pt); if (!best || pr.d < best.d) best = { d: pr.d, w }; }
       if (!best) return null;
-      if (!best.w.derived) return { kind: 'wall', id: best.w.id };
+      if (!best.w.derived) return { kind: 'fwall', id: best.w.id };
       // atvaizduojamos sienos (iš patalpų) – grąžiname patalpą, į kurią žiūri kamera
       const cam = [this.cam.position.x * 100, this.cam.position.z * 100];
       const dx = cam[0] - pt[0], dy = cam[1] - pt[1], L = Math.hypot(dx, dy) || 1;
@@ -1093,8 +1111,10 @@
       const lit = new Set();
       for (const it of p.items) {
         const def = N.ITEMS[it.cat];
-        const kind = def && LAMP_MODELS[def.model];
+        // interjero katalogo šviestuvai (ik* modeliai): def.lamp = { kind, lm, K, W, beam } – rūšis, galia ir spalva iš N.IK (interjeras.md)
+        const kind = def && (LAMP_MODELS[def.model] || (def.lamp && N.IK && N.IK.LAMP_KIND && N.IK.LAMP_KIND[def.lamp.kind]));
         if (!kind) continue;
+        const lo = def.lamp && N.IK && N.IK.lampOf ? N.IK.lampOf(it) : null;
         const L = N.getLevel(p, it.level);
         if (!L) continue;
         const z0 = M(N.levelZ(p, it.level));
@@ -1102,7 +1122,7 @@
         const y = kind === 'ceil' ? z0 + M(L.height) - 0.4 : kind === 'floor' ? z0 + h - 0.25 : GY(p, it.x, it.y) + h - 0.08;
         const room = p.rooms.find((r) => r.level === it.level && G.inPoly([it.x, it.y], r.pts));
         if (room && kind !== 'out') lit.add(room.id);
-        out.push({ x: M(it.x), y, z: M(it.y), level: it.level, kind, power: kind === 'out' ? 2.5 : kind === 'floor' ? 3 : 5 });
+        out.push({ x: M(it.x), y, z: M(it.y), level: it.level, kind, power: def.lamp ? Math.max(0.6, def.lamp.lm / 300) : kind === 'out' ? 2.5 : kind === 'floor' ? 3 : 5, color: (lo && lo.color) || null });
       }
       // kambariai be šviestuvų – numanomas lubinis šviestuvas
       for (const r of p.rooms) {
@@ -1216,6 +1236,7 @@
         if (!l) { L.intensity = 0; return; }
         L.position.set(l.x, l.y, l.z);
         L.intensity = l.power * n;
+        L.color.set(l.color || '#ffcf98');
         L.distance = l.kind === 'out' || l.kind === 'wall' ? 7 : 8;
       });
       // pro langus krintanti šviesa – tik žiūrint iš lauko (viduje ją atstoja tikri šviestuvai)
@@ -1616,7 +1637,7 @@
           this.lamps.filter((l) => (!walk || inRoom(l)) && (furnOk || l.kind === 'wall') && !(cut && l.level > this.focus) && (!dayIn || (l.level === this.walk.level && l.kind !== 'out' && l.kind !== 'wall')))
             .map((l) => ({ l, d: (l.x - cp.x) ** 2 + (l.y - cp.y) ** 2 + (l.z - cp.z) ** 2 + (walk && l.level !== this.walk.level ? 900 : 0) }))
             .sort((a, b) => a.d - b.d).slice(0, 12).map((e) => e.l).forEach((l) => {
-            const L = new T.PointLight(dayIn ? '#fff3e4' : '#ffcf98', l.power * k, 0, 2);
+            const L = new T.PointLight(dayIn ? '#fff3e4' : l.color || '#ffcf98', l.power * k, 0, 2);
             // šviesa po gaubtu, ne jo viduje – kitaip ji sklinda tik atspindžiais ir vaizdas grūdėtas
             L.position.set(l.x, l.y - (l.kind === 'ceil' ? 0.32 : l.kind === 'floor' ? 0.22 : l.kind === 'virt' ? 0.1 : 0), l.z);
             this.scene.add(L); temp.push(L);
@@ -1658,6 +1679,9 @@
           m.updateMatrixWorld();
           const mats = Array.isArray(m.material) ? m.material : [m.material];
           if (Array.isArray(m.material)) continue; // tokių d-furn.js nekuria
+          // žolės kuokštai (i-site.js, ~1000 mažų neindeksuotų kopijų) bibliotekos geometrijų sujungime lūžta („Invalid typed array length“,
+          // ren-spalvos) – kelio sekimo vaizde jie tik paslepiami (smulki dekoracija)
+          if (m.userData.part === 'tufts') { setTmp(m, 'visible', false); continue; }
           for (let i = 0; i < m.count; i++) {
             m.getMatrixAt(i, im4);
             const sm = new T.Mesh(m.geometry, mats[0]);

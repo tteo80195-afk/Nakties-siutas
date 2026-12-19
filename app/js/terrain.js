@@ -1,7 +1,7 @@
 /* Namo konfigūratorius — sklypo reljefas ir stogo langai (be THREE, naudojama plane, 3D ir sąmatoje).
    Aukščiai – cm nuo ±0,00 (1 aukšto grindų). Natūralus lygus sklypas yra −45 cm.
    Modelis:
-     p.site.points   = [{id, x, y, z}]   aukščio taškai (cm)
+     p.site.points   = [{id, x, y, z, src?}]   aukščio taškai (cm); src 'grid' – visi taškai sudaro stačiakampį tinklelį → glotni interpoliacija
      p.site.slope    = 'flat' | 'street' | 'yard' | 'hill' | 'slope10' | 'slope20'   (paskutinis pasirinktas šablonas)
      p.site.street   = 'S' | 'N' | 'E' | 'W' | null   gatvės pusė (S = plano apačia, +y)
      p.site.neighbors= true | false      kaimyninių namų tūriai
@@ -31,6 +31,9 @@
     street: { name: 'Nuolydis į gatvę' },
     yard: { name: 'Nuolydis į kiemą' },
     hill: { name: 'Kalva' },
+    slope: { name: 'Šlaitas' },
+    bowl: { name: 'Dauba' },
+    terraces: { name: 'Terasos' },
     slope10: { name: 'Šlaitas 10 %' },
     slope20: { name: 'Šlaitas 20 %' },
   };
@@ -150,7 +153,7 @@
     const fnd = (p.exterior && p.exterior.foundation) || 'PAM-01';
     const zones = (p.rooms || []).filter((r) => (r.level || 0) === 0 && isFinite(r.grade) && r.grade !== null && r.pts && r.pts.length >= 3 && N.isOutdoor && N.isOutdoor(r))
       .map((r) => ({ id: r.id, name: r.name, pts: r.pts, z: +r.grade, bb: G.bbox(r.pts) }));
-    const I = { rev: p._rev, pts, plane, res, site, rect, basements, fnd, flat: !pts.length, lowSide: null, zb: null, zones, ret: s.talus ? RET_TALUS : RET };
+    const I = { rev: p._rev, pts, plane, res, site, rect, basements, fnd, flat: !pts.length, lowSide: null, zb: null, zones, ret: s.talus ? RET_TALUS : RET, lat: lattice(pts) };
     cache.set(p, I);
     if (rect && basements.length && s.walkout) {
       const lo = Math.min(...basements);
@@ -166,6 +169,44 @@
     return I;
   }
 
+  /* ---------- Taškų tinklelis (src: 'grid') – glotni interpoliacija ----------
+     Visi aukščio taškai pažymėti src 'grid' ir sudaro pilną (nebūtinai tolygų) stačiakampį tinklelį → paviršius eina per kiekvieną tašką
+     (kubinė monotoninė Ermito kreivė pagal x, paskui y; liestinės – baigtiniai skirtumai). Kitų taškų (rankiniai, geodezija) IDW elgsena nekeičiama. */
+  function lattice(pts) {
+    if (pts.length < 4 || !pts.every((q) => q.src === 'grid')) return null;
+    const xs = [...new Set(pts.map((q) => Math.round(q.x)))].sort((a, b) => a - b), ys = [...new Set(pts.map((q) => Math.round(q.y)))].sort((a, b) => a - b);
+    if (xs.length < 2 || ys.length < 2 || xs.length * ys.length !== pts.length) return null;
+    const z = ys.map(() => xs.map(() => null));
+    for (const q of pts) { const i = xs.indexOf(Math.round(q.x)), j = ys.indexOf(Math.round(q.y)); if (z[j][i] != null) return null; z[j][i] = q.z; }
+    return { xs, ys, z };
+  }
+  /** Kubinė Ermito interpoliacija vienoje ašyje (nelygiais žingsniais). */
+  function herm(ts, vs, t) {
+    const n = ts.length;
+    if (t <= ts[0]) return vs[0];
+    if (t >= ts[n - 1]) return vs[n - 1];
+    let i = 0; while (t > ts[i + 1]) i++;
+    const h = ts[i + 1] - ts[i], u = (t - ts[i]) / h, u2 = u * u, u3 = u2 * u;
+    const d = (k) => (vs[k + 1] - vs[k]) / (ts[k + 1] - ts[k]);
+    const m = (k) => { // monotoninė (Fritsch–Carlson) liestinė: plokščiose vietose 0, be peršaudymo; tiesėje – tikslus nuolydis
+      if (k <= 0) return d(0);
+      if (k >= n - 1) return d(n - 2);
+      const d0 = d(k - 1), d1 = d(k);
+      if (d0 * d1 <= 0) return 0;
+      const h0 = ts[k] - ts[k - 1], h1 = ts[k + 1] - ts[k], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
+      return (w1 + w2) / (w1 / d0 + w2 / d1);
+    };
+    return (2 * u3 - 3 * u2 + 1) * vs[i] + (u3 - 2 * u2 + u) * h * m(i) + (-2 * u3 + 3 * u2) * vs[i + 1] + (u3 - u2) * h * m(i + 1);
+  }
+  /** Tinklelio langas aplink t: tik 4 gretimi mazgai kiekvienoje ašyje (+ jų kaimynai liestinėms) – O(1) net su 1 m tinkleliu. */
+  function seg(ts, t) { if (t <= ts[0]) return 0; let lo = 0, hi = ts.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= t) lo = m; else hi = m; } return lo; }
+  function latticeZ(L, x, y) {
+    const j = seg(L.ys, y), i = seg(L.xs, x), ya = Math.max(0, j - 1), yb = Math.min(L.ys.length, j + 3), xa = Math.max(0, i - 1), xb = Math.min(L.xs.length, i + 3);
+    const xs = L.xs.slice(xa, xb), vs = [];
+    for (let r = ya; r < yb; r++) vs.push(herm(xs, L.z[r].slice(xa, xb), x));
+    return herm(L.ys.slice(ya, yb), vs, y);
+  }
+
   /** Natūrali žemė (be namo aikštelės), cm. Už sklypo ribų – kraštų aukščiai. */
   function natural(p, x, y, I) {
     I = I || info(p);
@@ -173,6 +214,7 @@
     const S = I.site;
     x = Math.max(S.x, Math.min(S.x + S.w, x));
     y = Math.max(S.y, Math.min(S.y + S.d, y));
+    if (I.lat) return latticeZ(I.lat, x, y);
     let z = I.plane.a * x + I.plane.b * y + I.plane.c;
     if (I.res.length) {
       let sw = 1 / (1000 * 1000), sr = 0;
@@ -540,8 +582,82 @@
     return Object.assign(res, { L: len / 100, base: b, extraAvg: res.base0 - b });
   }
 
+  /* ---------- Tikslus režimas (4 užduotis): tinklelis kas 1–20 m su taškų aukščiais ----------
+     p.site.grid = { step (cm) }; taškai – p.site.points (src 'grid'), pradinės reikšmės paimtos iš dabartinio paviršiaus (šablono, geodezijos ar ankstesnio tinklelio). */
+  const GRID_MAX = 2500;
+  function gridNodes(a0, len, step) { const o = []; for (let c = a0; c < a0 + len - step * 0.25; c += step) o.push(Math.round(c)); o.push(Math.round(a0 + len)); return o; }
+  /** Tinklelio mazgų skaičius žingsniui (cm). */
+  function gridCount(p, step) { const S = siteOf(p); return gridNodes(S.x, S.w, step).length * gridNodes(S.y, S.d, step).length; }
+  /** Nauji tinklelio taškai žingsniu step (cm); null – per tankus (> GRID_MAX). */
+  function gridPoints(p, step) {
+    step = Math.max(100, Math.min(2000, Math.round(step)));
+    if (gridCount(p, step) > GRID_MAX) return null;
+    const S = siteOf(p), I = info(p), px = gridNodes(S.x, S.w, step), py = gridNodes(S.y, S.d, step), o = [];
+    py.forEach((y) => px.forEach((x) => o.push({ id: N.uid('e'), x, y, z: Math.round(natural(p, x, y, I)), src: 'grid' })));
+    return o;
+  }
+  /** Tinklelio ašys, jei visi taškai sudaro pilną tinklelį: { xs, ys, nx, ny, step } arba null. */
+  function gridInfo(p) { const I = info(p); return I.lat ? { xs: I.lat.xs, ys: I.lat.ys, nx: I.lat.xs.length, ny: I.lat.ys.length, step: (p.site.grid && p.site.grid.step) || null } : null; }
+
+  /* ---------- Reljefo šablonai (3 užduotis): lygus, šlaitas, kalva, dauba, terasos + aukščių skirtumas (dz, cm) + kryptis ----------
+     p.site.relief = { key, dz, dir }: dir – laipsniai pagal laikrodžio rodyklę nuo plano viršaus, ĮKALNĖS → žemyn kryptis (0 = į planą viršuje, 180 = į apačią).
+     Kalva ir dauba krypties neturi; terasos – tik 0 / 90 / 180 / 270. Namas lieka ant natūralaus (−0,45) lygio: žemė aukštyn ar žemyn nuo jo. */
+  N.RELIEF = {
+    flat: { name: 'Lygus', dz: 0, dir: false },
+    slope: { name: 'Šlaitas', dz: 150, dir: 8, dir0: 180 },
+    hill: { name: 'Kalva', dz: 150, dir: false },
+    bowl: { name: 'Dauba', dz: 100, dir: false },
+    terraces: { name: 'Terasos', dz: 180, dir: 4, dir0: 180 },
+  };
+  const dirVec = (deg) => { const a = (deg * Math.PI) / 180; return [Math.sin(a), -Math.cos(a)]; };
+  /** Namo centras ir sklypo mazgai (tinklelio ašys eina per namo centrą). */
+  function reliefNodes(S, cx, cy) {
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    cx = clamp(cx, S.x + 200, S.x + S.w - 200); cy = clamp(cy, S.y + 200, S.y + S.d - 200);
+    const mid = (a, b) => Math.round((a + b) / 2);
+    return { cx, cy, px: [S.x, mid(S.x, cx), Math.round(cx), mid(cx, S.x + S.w), S.x + S.w], py: [S.y, mid(S.y, cy), Math.round(cy), mid(cy, S.y + S.d), S.y + S.d] };
+  }
+  const gridPts = (px, py, zf) => { const o = []; py.forEach((y) => px.forEach((x) => o.push({ id: N.uid('e'), x, y, z: Math.round(zf(x, y) / 5) * 5, src: 'grid' }))); return o; };
+  /** Aukščio taškai (tinklelis, src 'grid') pagal šabloną. */
+  function reliefPoints(p, o) {
+    const key = o.key, D = N.RELIEF[key];
+    if (!D || key === 'flat') return [];
+    const S = siteOf(p), r = houseRect(p) || { x0: S.x + S.w / 2, x1: S.x + S.w / 2, y0: S.y + S.d / 2, y1: S.y + S.d / 2 };
+    const dz = Math.max(0, o.dz != null && isFinite(+o.dz) ? +o.dz : D.dz);
+    const { cx, cy, px, py } = reliefNodes(S, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2);
+    if (key === 'hill' || key === 'bowl') {
+      const Rx = Math.max(cx - S.x, S.x + S.w - cx, 1), Ry = Math.max(cy - S.y, S.y + S.d - cy, 1), sg = key === 'hill' ? -1 : 1;
+      return gridPts(px, py, (x, y) => BASE + sg * (dz * (1 - Math.cos(Math.PI * Math.min(1, Math.hypot((x - cx) / Rx, (y - cy) / Ry))))) / 2);
+    }
+    let deg = o.dir != null && isFinite(+o.dir) ? +o.dir : D.dir0;
+    if (key === 'terraces') deg = Math.round(deg / 90) * 90;
+    const v = dirVec(deg);
+    if (key === 'slope') {
+      const L = Math.max(1, Math.abs(S.w * v[0]) + Math.abs(S.d * v[1])), g = dz / L;
+      return gridPts(px, py, (x, y) => BASE - g * ((x - cx) * v[0] + (y - cy) * v[1]));
+    }
+    // terasos: lygūs ruožai ir ~60 cm pločio šlaitai tarp jų; namas – viename ruože (lygis −0,45)
+    const horiz = Math.abs(v[0]) > 0.5, sg = horiz ? v[0] : v[1];
+    const L = horiz ? S.w : S.d, a0 = horiz ? S.x : S.y, ah = horiz ? cx : cy;
+    const hw = horiz ? (r.x1 - r.x0) / 2 : (r.y1 - r.y0) / 2;
+    const u = (c) => (sg > 0 ? c - a0 : a0 + L - c); // atstumas nuo viršutinio krašto žemyn
+    const uH = u(ah), n = Math.max(2, Math.min(6, Math.round(dz / 60))), h = dz / (n - 1);
+    let b = []; for (let k = 1; k < n; k++) b.push((L * k) / n);
+    b = b.map((x) => (x > uH - hw - 150 && x < uH + hw + 150 ? (uH - x < 0 ? uH + hw + 150 : uH - hw - 150) : x)).sort((x, y) => x - y);
+    b = b.filter((x, i) => x > 60 && x < L - 60 && (!i || x - b[i - 1] > 130));
+    const tread = (uu) => b.filter((x) => uu > x).length, iH = tread(uH);
+    const nodes = [0]; b.forEach((x) => nodes.push(x - 30, x + 30)); nodes.push(L);
+    const zOf = (uu) => BASE + (iH - tread(uu)) * h;
+    const coord = (uu) => Math.round(sg > 0 ? a0 + uu : a0 + L - uu);
+    const along = [...new Set(nodes.map(coord))].sort((x, y) => x - y);
+    const across = horiz ? [S.y, S.y + S.d] : [S.x, S.x + S.w];
+    const val = (c) => zOf(sg > 0 ? c - a0 : a0 + L - c);
+    return horiz ? gridPts(along, across, (x) => val(x)) : gridPts(across, along, (x, y) => val(y));
+  }
+
   /** Šablonų taškai (3×3 tinklelis sklype). */
-  function presetPoints(p, key) {
+  function presetPoints(p, key, opts) {
+    opts = opts || {};
     const S = siteOf(p);
     const r = houseRect(p) || { x0: S.x + S.w / 2, x1: S.x + S.w / 2, y0: S.y + S.d / 2, y1: S.y + S.d / 2 };
     const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
@@ -554,15 +670,11 @@
     else if (key === 'slope10') g = 0.1;
     else if (key === 'slope20') g = 0.2;
     if (key === 'flat') return [];
+    if (N.RELIEF[key]) return reliefPoints(p, Object.assign({ key }, opts));
     const out = [];
     for (const fx of [0, 0.5, 1]) for (const fy of [0, 0.5, 1]) {
       const x = S.x + S.w * fx, y = S.y + S.d * fy;
       let z = BASE - g * ((x - cx) * dir[0] + (y - cy) * dir[1]);
-      if (key === 'hill') {
-        const ex = Math.abs(fx - 0.5) * 2, ey = Math.abs(fy - 0.5) * 2;
-        z = BASE - 130 * Math.min(1, Math.hypot(ex, ey) / 1.2);
-        if (fx === 0.5 && fy === 0.5) { out.push({ id: N.uid('e'), x: cx, y: cy, z: BASE }); continue; }
-      }
       out.push({ id: N.uid('e'), x: Math.round(x), y: Math.round(y), z: Math.round(z / 5) * 5 });
     }
     return out;
@@ -612,4 +724,153 @@
   };
 
   N.Terrain = { BASE, MARGIN, info, padRect: (p) => { const I = info(p); return I.rect ? I.pad || (I.pad = padRect(I)) : null; }, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, wallSummary, earthworks, foundation, stripSection, zoneAt: (p, x, y) => zoneAt(info(p), x, y), presetPoints, contours, fmtZ, siteOf, RET, isFlat: (p) => info(p).flat && info(p).zb == null && !info(p).zones.length };
+  /* ---------- Sklypo paruošimo pasiūlymai be AI (6 užduotis) ----------
+     Taisyklės pagal natūralaus reljefo aukščių skirtumą po namu (dz): A – aikštelė išlyginama iki grindų pagrindo (−45) su atraminėmis sienutėmis;
+     B – cokolinis aukštas: žemė keičiama tik po namu, žemoje pusėje aukštesnis cokolis ir gilesni pamatai; C – aukšti pamatai: poliai, žemė nekeičiama,
+     po namu lieka oro tarpas. Kainos – iš tų pačių kainų kodų kaip sąmata (APL-ZEM-01 iškasa, PAR-06 užpylimas, PAM-08 sienutės, PAM-01 / PAM-03 pamatai).
+     Kiekviena eilutė: { code, label, qty, unit, eur }. apply = { foundation, talus } (A.applyPrep). */
+  const prepPrice = (code, q) => { const pr = (N.PRICES || {})[code]; return pr ? (pr.m + pr.d) * q : 0; };
+  function prepOptions(p) {
+    const I = info(p), r = I.rect;
+    if (!r) return null;
+    const Pd = I.pad || (I.pad = padRect(I)), nat = (x, y) => natural(p, x, y, I), L0 = BASE;
+    const cells = (R) => { const o = []; for (let y = R.y0 + 25; y < R.y1; y += 50) for (let x = R.x0 + 25; x < R.x1; x += 50) o.push([x, y]); return o; };
+    const edge = (R) => { const o = []; for (let x = R.x0 + 25; x < R.x1; x += 50) o.push([x, R.y0], [x, R.y1]); for (let y = R.y0 + 25; y < R.y1; y += 50) o.push([R.x0, y], [R.x1, y]); return o; };
+    const cf = (R) => { let cut = 0, fill = 0; cells(R).forEach(([x, y]) => { const d = nat(x, y) - L0; if (d > 0) cut += (d * 2500) / 1e6; else fill += (-d * 2500) / 1e6; }); return { cut, fill }; };
+    const zs = cells(r).map(([x, y]) => nat(x, y));
+    const dz = Math.round(Math.max(...zs) - Math.min(...zs));
+    const out = { dz, basement: I.basements.length > 0, options: [] };
+    if (dz < 15 || out.basement) return out;
+    const FD = foundation(p), Lstrip = FD.L || 0; // pamatų juostos ilgis – iš foundation()
+    const L = (code, label, qty, unit) => ({ code, label, qty: Math.round(qty * 100) / 100, unit, eur: Math.round(prepPrice(code, qty)) });
+    const fin = (o) => { o.lines = o.lines.filter((x) => x.qty > 0.005); o.cost = o.lines.reduce((a, x) => a + x.eur, 0); return o; };
+    // A
+    const a = cf(Pd);
+    let wl = 0, wa = 0; edge(Pd).forEach(([x, y]) => { const d = Math.abs(nat(x, y) - L0); if (d > RET) { wl += 0.5; wa += (0.5 * (d + 30)) / 100; } });
+    out.options.push(fin({ id: 'A', name: 'Išlyginti aikštelę su atraminėmis sienutėmis', apply: { foundation: 'PAM-01', talus: false },
+      lines: [L('APL-ZEM-01', 'Iškasa ir išvežimas', a.cut, 'm³'), L('PAR-06', 'Užpylimas ir sutankinimas', a.fill, 'm³'), L('PAM-08', 'Atraminės sienutės', wa, 'm²'), L('APL-SNT-02', 'Sienučių pamatas', wl, 'm'), L('PAM-01', 'Juostiniai pamatai', Lstrip, 'm')],
+      pros: ['Lygi aikštelė aplink namą, paprasti pamatai', 'Namas pastatomas ant vienodo grunto'], cons: ['Daugiausia žemės darbų', `Atraminės sienelės ${N.fmtN ? N.fmtN(wl, 1) : wl} m`], q: { cut: a.cut, fill: a.fill, walls: wl } }));
+    // B
+    const b = cf(r);
+    let pa = 0; edge(r).forEach(([x, y]) => { const ex = Math.max(0, -nat(x, y) - 45); if (ex > 0) pa += (0.5 * ex) / 100; });
+    const ext = FD.extraAvg >= 5 ? (Lstrip * FD.extraAvg) / 130 : 0;
+    out.options.push(fin({ id: 'B', name: 'Cokolinis aukštas (žemė keičiama tik po namu)', apply: { foundation: 'PAM-01', talus: true },
+      lines: [L('APL-ZEM-01', 'Iškasa po namu', b.cut, 'm³'), L('PAR-06', 'Užpylimas po namu', b.fill, 'm³'), L('PAM-08', 'Aukštesnis cokolis žemoje pusėje', pa, 'm²'), L('PAM-01', 'Juostiniai pamatai', Lstrip, 'm'), L('PAM-01', 'Pamatų gilinimas (įšalas, pakopos)', ext, 'm')],
+      pros: ['Mažai žemės darbų', 'Natūralus sklypo reljefas aplink namą'], cons: [`Aukštas cokolis žemoje pusėje (+${N.fmtN ? N.fmtN(pa, 1) : pa} m²)`, 'Gilesni pamatai'], q: { cut: b.cut, fill: b.fill, plinth: pa } }));
+    // C
+    const piles = N.Core && N.Core.piles ? N.Core.piles(p).list.length : 0;
+    if (piles) {
+      const L0s = (p.levels.find((l) => l.idx === 0) || {}).slab || 30;
+      let air = 0, amax = 0; cells(r).forEach(([x, y]) => { const g = Math.max(0, -L0s - nat(x, y)); air += (g * 2500) / 1e6; amax = Math.max(amax, g); });
+      out.options.push(fin({ id: 'C', name: 'Aukšti pamatai (poliai, žemė nekeičiama)', apply: { foundation: 'PAM-03', talus: true },
+        lines: [L('PAM-03', 'Poliniai pamatai su rostverku', piles, 'vnt')],
+        pros: ['Beveik jokių žemės darbų', 'Tinka stačiam šlaitui'], cons: [`Po namu lieka oro tarpas iki ${N.fmtN ? N.fmtN(amax / 100, 2) : amax / 100} m (${N.fmtN ? N.fmtN(air, 1) : air} m³) – uždengti cokolio juosta`], q: { piles, air, airMax: amax } }));
+    }
+    const best = out.options.reduce((x, y) => (y.cost < x.cost ? y : x));
+    out.cheapest = best.id;
+    out.options.forEach((o) => { o.cheapest = o.id === best.id; });
+    return out;
+  }
+
+  /* ---------- Oro tarpas po namu (5 užduotis) ----------
+     Tarpas = atstumas nuo grindų konstrukcijos apačios iki žemės po namo kontūru (ten, kur žemė žemesnė). Grindų konstrukcijos apačia: ant grunto
+     (PAM-01 / PAM-02) – grindų pagrindas −45 cm, ant polių (PAM-03) – perdangos apačia (−plokštės storis). Rūsio namui tarpo nėra (rūsio sienos).
+     { max, avg (tik ≥ 10 cm vietose), area (m²), vol (m³), bottom, piles, cells: [{x, y, gap}] (40 cm tinklelis, 3D žymėjimui), sides: {N,E,S,W} didžiausias tarpas prie sienos } */
+  const gapCache = new WeakMap();
+  function airGap(p) {
+    const c = gapCache.get(p);
+    if (c && c.rev === p._rev) return c.v;
+    const I = info(p);
+    let v = null;
+    const lv = p.levels.map((l) => l.idx).filter((i) => i >= 0 && N.levelPolys(p, i).length).sort((a, b) => a - b);
+    if (I.rect && lv.length && !I.basements.length) {
+      const polys = N.levelPolys(p, lv[0]), piles = I.fnd === 'PAM-03';
+      const L0 = p.levels.find((l) => l.idx === 0) || {};
+      const bottom = piles ? -(L0.slab || 30) : BASE, ST = 40, r = I.rect;
+      const cells = []; let sum = 0, area = 0, vol = 0, max = 0;
+      const sides = { N: 0, E: 0, S: 0, W: 0 };
+      for (let y = r.y0 + ST / 2; y < r.y1; y += ST) for (let x = r.x0 + ST / 2; x < r.x1; x += ST) {
+        if (!polys.some((q) => G.inPoly([x, y], q))) continue;
+        const gap = Math.max(0, bottom - ground(p, x, y));
+        if (gap < 10) continue;
+        cells.push({ x, y, gap });
+        sum += gap; area += (ST * ST) / 1e4; vol += (gap * ST * ST) / 1e6; max = Math.max(max, gap);
+        if (y < r.y0 + ST) sides.N = Math.max(sides.N, gap);
+        if (y > r.y1 - ST) sides.S = Math.max(sides.S, gap);
+        if (x < r.x0 + ST) sides.W = Math.max(sides.W, gap);
+        if (x > r.x1 - ST) sides.E = Math.max(sides.E, gap);
+      }
+      v = { max: Math.round(max), avg: cells.length ? Math.round(sum / cells.length) : 0, area: Math.round(area * 10) / 10, vol: Math.round(vol * 10) / 10, bottom, piles, cells, sides };
+    }
+    gapCache.set(p, { rev: p._rev, v });
+    return v;
+  }
+
+  /* ---------- Lauko zonos ir namo kontūras (Kritikas 1, KRITINĖ) ----------
+     Lauko zona (trinkelės, terasa, veja ...) negali dengti namo kambarių: persidengimas = zonos ploto dalis, kuri patenka į bet kurio aukšto
+     (rūsio ir antžeminių) kambario poligoną. Tikrinama mėginių tinkleliu (≥ 10 cm); iki 0,3 m² (prisišliejimas prie sienos ašies) – leidžiama. */
+  const OVERLAP_OK = 0.3; // m²
+  /** Zonos taškų persidengimo su namo kambariais plotas, m². */
+  function zoneOverlap(p, pts) {
+    if (!polyOk(pts)) return 0;
+    const house = [];
+    (p.rooms || []).forEach((r) => { if (!N.isOutdoor(r) && polyOk(r.pts)) house.push({ pts: r.pts, bb: G.bbox(r.pts) }); });
+    if (!house.length) return 0;
+    const zb = G.bbox(pts);
+    const hit = house.filter((h) => h.bb.x0 < zb.x1 && h.bb.x1 > zb.x0 && h.bb.y0 < zb.y1 && h.bb.y1 > zb.y0);
+    if (!hit.length) return 0;
+    const x0 = Math.max(zb.x0, Math.min(...hit.map((h) => h.bb.x0))), x1 = Math.min(zb.x1, Math.max(...hit.map((h) => h.bb.x1)));
+    const y0 = Math.max(zb.y0, Math.min(...hit.map((h) => h.bb.y0))), y1 = Math.min(zb.y1, Math.max(...hit.map((h) => h.bb.y1)));
+    const step = Math.max(10, Math.sqrt(((x1 - x0) * (y1 - y0)) / 9000));
+    let n = 0;
+    for (let y = y0 + step / 2; y < y1; y += step) for (let x = x0 + step / 2; x < x1; x += step) {
+      const q = [x, y];
+      if (hit.some((h) => x > h.bb.x0 && x < h.bb.x1 && y > h.bb.y0 && y < h.bb.y1 && G.inPoly(q, h.pts)) && G.inPoly(q, pts)) n++;
+    }
+    return (n * step * step) / 1e4;
+  }
+  /** Lauko zonos, kurios dengia namo kambarius: [{ id, name, area (m²) }]. */
+  function zoneConflicts(p) {
+    const out = [];
+    (p.rooms || []).forEach((r) => {
+      if (!N.isOutdoor(r) || !polyOk(r.pts)) return;
+      const a = zoneOverlap(p, r.pts);
+      if (a > OVERLAP_OK) out.push({ id: r.id, name: r.name || (N.ROOM_TYPES[r.type] || {}).name || r.type, area: Math.round(a * 10) / 10 });
+    });
+    return out;
+  }
+  N.Terrain.reliefPoints = reliefPoints; N.Terrain.airGap = airGap; N.Terrain.prepOptions = prepOptions; N.Terrain.gridPoints = gridPoints; N.Terrain.gridCount = gridCount; N.Terrain.gridInfo = gridInfo; N.Terrain.GRID_MAX = GRID_MAX;
+
+  /** Įėjimo laiptai sklype: nuo lauko durų slenksčio (±0,00) iki žemės. Aukštis > 8 cm → pakopos ≤ 17 cm (LT: pakopos 15–17 cm, protakis ≥ 30 cm) + aikštelė.
+      Grąžina { x, y, n:[nx,ny] (į lauką), w, rise, steps, riser, tread, landing, vol (m³ betono), cx, cy } arba null (nėra durų / aukštis mažas). Be AI, taisyklės. */
+  const ST_RISER = 17, ST_TREAD = 30, ST_LAND = 110, ST_MIN = 8;
+  function entranceStairs(p) {
+    if (!p || !p.openings || !p.levels) return null;
+    let g0; try { g0 = N.levelGeom(p, 0); } catch (e) { return null; }
+    if (!g0 || !g0.openings) return null;
+    const polys = N.levelPolys(p, 0);
+    if (!polys.length) return null;
+    const at = g0.openings.find((a) => a.wall && a.o.kind === 'door' && N.DOOR_TYPES && N.DOOR_TYPES[a.o.cat || a.o.type] && N.DOOR_TYPES[a.o.cat || a.o.type].ext);
+    if (!at) return null;
+    const w = at.wall, L = G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L];
+    const pr = G.proj(w.a, w.b, [at.o.x, at.o.y]);
+    const c = [w.a[0] + u[0] * pr.t * L, w.a[1] + u[1] * pr.t * L];
+    let nrm = [-u[1], u[0]];
+    const inside = (q) => polys.some((pg) => G.inPoly(q, pg));
+    const probe = (n) => [c[0] + n[0] * ((w.t || 30) / 2 + 40), c[1] + n[1] * ((w.t || 30) / 2 + 40)];
+    if (inside(probe(nrm)) && !inside(probe([-nrm[0], -nrm[1]]))) nrm = [-nrm[0], -nrm[1]];
+    else if (inside(probe(nrm))) return null;
+    const out = (d) => [c[0] + nrm[0] * ((w.t || 30) / 2 + d), c[1] + nrm[1] * ((w.t || 30) / 2 + d)];
+    const foot = out(ST_LAND + 30), gz = ground(p, foot[0], foot[1]);
+    const rise = -gz; // slenkstis 0
+    if (!(rise > ST_MIN) || rise > 400) return null;
+    const steps = Math.ceil(rise / ST_RISER - 1e-9), riser = rise / steps;
+    const wd = Math.max(120, (at.o.w || 100) + 40), depth = ST_LAND + (steps - 1) * ST_TREAD;
+    const vol = (wd * ST_LAND * (rise - riser / 2) + wd * ST_TREAD * riser * ((steps - 1) * steps / 2)) / 1e6;
+    return { x: c[0], y: c[1], n: nrm, w: wd, rise: Math.round(rise * 10) / 10, steps, riser: Math.round(riser * 10) / 10, tread: ST_TREAD, landing: ST_LAND, depth, vol: Math.round(vol * 100) / 100, door: at.o.id, t: (w.t || 30) / 2 };
+  }
+  N.Terrain.entranceStairs = entranceStairs;
+  N.Terrain.zoneOverlap = zoneOverlap;
+  N.Terrain.zoneConflicts = zoneConflicts;
+  N.Terrain.ZONE_OVERLAP_OK = OVERLAP_OK;
 })();

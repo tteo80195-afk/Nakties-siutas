@@ -509,7 +509,7 @@
     if (bg && bg.src === 'pdf' && bg.pdf100 && !W.lks) h += `<div class="chips" style="margin-top:4px">${[500, 1000, 2000].map((S) => `<button class="chip" data-ntrsc="${S}">${t('PDF mastelis')} 1:${S}</button>`).join('')}</div>`;
     if (has.trace && !W.lks) h += ` <button class="btn sm" data-ntrcal="1">${t('Nustatyti mastelį')}</button>`;
     h += `</li>`;
-    h += `<li>${ok(!!W.lks)}${t('LKS-94 koordinatės iš išrašo (neprivaloma, turi pirmumą)')}<textarea id="ntr-lks" rows="4" style="width:100%;font-family:monospace;margin-top:4px" placeholder="1  6061234.56  581234.12">${esc(W.lksTxt || '')}</textarea><button class="btn sm" data-ntrlks="1">${t('Taikyti koordinates')}</button></li>`;
+    h += `<li class="builder-only">${ok(!!W.lks)}${t('LKS-94 koordinatės iš išrašo (neprivaloma, turi pirmumą)')}<textarea id="ntr-lks" rows="4" style="width:100%;font-family:monospace;margin-top:4px" placeholder="1  6061234.56  581234.12">${esc(W.lksTxt || '')}</textarea><button class="btn sm" data-ntrlks="1">${t('Taikyti koordinates')}</button></li>`;
     h += `</ol>`;
     if (W.err) h += `<div class="warn">${esc(W.err)}</div>`;
     if (W.dev) {
@@ -525,7 +525,7 @@
         h += `</table><p class="mu">${t('Pagal STR 2.02.12:2026 10 p.: iki 8,5 m aukščio namui – ne mažiau kaip 3 m; arčiau – tik su kaimyno sutikimu.')}</p>`;
       }
       const okC = SR.cover <= L.cover.v / 100 + 1e-9, okI = SR.intens <= L.intens.v + 1e-9;
-      h += `<table class="cmp"><tr><td>${t('Sklypo plotas')}</td><td><b>${N.fmtN(SR.plot, 1)} m²</b></td></tr><tr><td>${t('Užstatymo tankis')}</td><td><b>${N.fmtN(SR.cover * 100, 1)} %</b> (≤ ${N.fmtN(L.cover.v, 0)} %) ${okC ? '✓' : '✕'}</td></tr><tr><td>${t('Užstatymo intensyvumas')}</td><td><b>${f2(SR.intens)}</b> (≤ ${f2(L.intens.v)}) ${okI ? '✓' : '✕'}</td></tr></table>`;
+      h += `<table class="cmp"><tr><td>${t('Sklypo plotas')}</td><td><b>${N.fmtN(SR.plot, 1)} m²</b></td></tr><tr><td>${t('Užstatymo tankis')}</td><td><b>${N.fmtN(SR.cover * 100, 1)} %</b> (≤ ${N.fmtN(L.cover.v, 0)} %) ${okC ? '✓' : '✕'}</td></tr><tr class="builder-only"><td>${t('Užstatymo intensyvumas')}</td><td><b>${f2(SR.intens)}</b> (≤ ${f2(L.intens.v)}) ${okI ? '✓' : '✕'}</td></tr></table>`;
       h += `<div class="g2"><label class="f">${t('Namą pastumti į dešinę, m')}<input id="ntr-dx" type="number" step="0.1" value="${N.fmtN(-(W.off[0] || 0) / 100, 2).replace(',', '.')}"></label><label class="f">${t('Namą pastumti žemyn, m')}<input id="ntr-dy" type="number" step="0.1" value="${N.fmtN(-(W.off[1] || 0) / 100, 2).replace(',', '.')}"></label></div>`;
       h += `<div class="row"><button class="btn pri" data-ntrpdf="1">${t('Lapas M 1:500 (PDF)')}</button><button class="btn" data-ntrdxf="1">DXF</button><button class="btn" data-ntrend="1">${t('Baigti')}</button></div>`;
     } else h += `<div class="row"><button class="btn" data-ntrend="1">${t('Atšaukti')}</button></div>`;

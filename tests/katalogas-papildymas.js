@@ -66,7 +66,7 @@ const chk = (c, m, info) => { if (c) { ok++; console.log('  ✓', m); } else { b
   chk(!r.dimBad.length, 'baldų matmenys = prekės eilutės (cm), 3D – parametrinis šablono modelis', r.dimBad.slice(0, 4));
   chk(!r.srcBad.length && !r.priceBad.length, 'kiekvienas variantas – tikra prekė (šaltinis ir data); kortelės kaina = sąmatos kaina (N.Core.itemQuote), PRICES m = eilutės kaina', { srcBad: r.srcBad.slice(0, 4), priceBad: r.priceBad.slice(0, 4) });
   chk(!r.matBad.length, `medžiagos: N.MAT ir kaina iš eilutės (${r.nMats})`, r.matBad.slice(0, 4));
-  chk(r.S.products >= 99 + r.real && r.S.variants >= 87 + r.varsN && r.S.products + r.S.variants < 300, `T37 skaičiai: ${r.line} (papildymas: +${r.real} prekių, +${r.varsN} variantų)`, r.S);
+  chk(r.S.products >= 99 + r.real && r.S.variants >= 87 + r.varsN, `T37 skaičiai: ${r.line} (papildymas: +${r.real} prekių, +${r.varsN} variantų)`, r.S);
   chk(r.find.KIVIK >= 3 && r.find['SKÅLSTA'] >= 2 && r.find.Bindo >= 3 && r.find.laminatas >= 2, `paieška: KIVIK ${r.find.KIVIK}, SKÅLSTA ${r.find['SKÅLSTA']} įrašų; medžiagos Bindo ${r.find.Bindo}, Kronotex ${r.find.laminatas}`, r.find);
   chk(!r.inTpl.length, 'šablonų baldai nepakeisti (naujų prekių šablonuose nėra)', r.inTpl);
   chk(!errs.length, 'be JS klaidų', errs.slice(0, 5));

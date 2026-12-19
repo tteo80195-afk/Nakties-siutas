@@ -78,7 +78,7 @@
     const c = DEF(cat), s = k ? sizeOf(cat, k) : null;
     return { w: (over && over.w) || (s ? s.w : c.w), d: (over && over.d) || (s ? s.d : c.d), h: (s && s.h) || c.h };
   };
-  const isFurniture = (it) => { const c = DEF(it.cat); return c && !c.stairs && !c.ceiling && !c.outdoor && c.grp !== 'Elektra'; };
+  const isFurniture = (it) => { const c = DEF(it.cat); return c && !c.stairs && !c.ceiling && !c.outdoor && c.grp !== 'Elektra' && c.grp !== 'Šviestuvai'; };
   const vRange = (cat, h, zz) => { const c = DEF(cat) || {}; const z = zz != null ? zz : c.z || 0; return [z, z + (h || c.h || 50)]; };
   const vOver = (a, b) => a[0] < b[1] - 1 && b[0] < a[1] - 1;
 

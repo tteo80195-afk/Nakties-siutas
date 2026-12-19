@@ -1,0 +1,581 @@
+  /* ================= Interjero katalogo konstruktoriai (N.IK, app/js/interjeras-*.js) =================
+     Parametriniai baldų, šviestuvų ir dekoracijų modeliai: tas pats konstruktorius – daug variantų (stilius, matmenys, spalva).
+     Parametrai – def.ik.p (iš tipo stiliaus arba tikros prekės pavadinimo / medžiagos); matmenys w × d × h metrais, priekis +z, siena −z.
+     Lubiniai šviestuvai: grupės viršus liečia lubas, apačia – žemiausias taškas. Šviečiančios dalys – MATS.glow / cached(emissive), todėl naktį jas ryškina e-view.js.
+     Visas atsitiktinumas – rng(hashStr(id)); to paties ID modelis visada vienodas. */
+  const ikHex = (c, k) => { const [r, g, b] = hexToRgb(c); const f = (v) => Math.max(0, Math.min(255, Math.round(v * k))); return '#' + [f(r), f(g), f(b)].map((v) => v.toString(16).padStart(2, '0')).join(''); };
+  const ikMix = (a, b, t) => { const A = hexToRgb(a), B = hexToRgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  /** Spalvinė temperatūra (K) → šviesos spalva (hex), T. Helland aproksimacija. */
+  function ikKelvin(K) {
+    const t = Math.max(1000, Math.min(12000, K || 3000)) / 100, cl = (v) => Math.max(0, Math.min(255, Math.round(v)));
+    const r = t <= 66 ? 255 : 329.698727446 * Math.pow(t - 60, -0.1332047592);
+    const g = t <= 66 ? 99.4708025861 * Math.log(t) - 161.1195681661 : 288.1221695283 * Math.pow(t - 60, -0.0755148492);
+    const b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+    return '#' + [cl(r), cl(g), cl(b)].map((v) => v.toString(16).padStart(2, '0')).join('');
+  }
+  const ikLamp = (def) => (def && def.lamp) || {};
+  /** Šviečianti medžiaga pagal K; difuzorius (pusiau permatomas) – švelnesnis. */
+  const ikGlow = (def, soft) => { const col = ikMix(ikKelvin(ikLamp(def).K || 3000), '#ffffff', soft ? 0.35 : 0.15); return MATS.glow(col); };
+  /** Audinio / popieriaus gaubtas, pro kurį prašviečia šviesa (spalva c). */
+  const ikShadeMat = (c, def) => cached('ikshade|' + c + '|' + (ikLamp(def).K || 3000), () => new T.MeshStandardMaterial({ color: c, roughness: 0.92, side: T.DoubleSide, emissive: ikMix(ikKelvin(ikLamp(def).K || 3000), c, 0.55), emissiveIntensity: 0.38 }));
+  const ikOpal = (def) => cached('ikopal|' + (ikLamp(def).K || 3000), () => new T.MeshStandardMaterial({ color: '#f6f1e6', roughness: 0.3, emissive: ikMix(ikKelvin(ikLamp(def).K || 3000), '#ffffff', 0.4), emissiveIntensity: 0.75 }));
+  const ikBody = (c, o) => plain(c, Object.assign({ roughness: 0.38, metalness: lum(c) > 0.5 && lum(c) < 0.8 ? 0.55 : 0.25 }, o || {}));
+  /** Sukamasis paviršius pagal profilį [[spindulys, y], …]; profilis cache'inamas pagal rakto tekstą. */
+  function ikLathe(g, m, pts, x, y, z, seg) {
+    const k = 'ikl|' + (seg || 40) + '|' + pts.map((p) => p[0].toFixed(3) + ',' + p[1].toFixed(3)).join(';');
+    if (!GEO.has(k)) GEO.set(k, new T.LatheGeometry(pts.map(([r, yy]) => new T.Vector2(Math.max(r, 0.0005), yy)), seg || 40));
+    const o = new T.Mesh(GEO.get(k), m); o.position.set(x || 0, y || 0, z || 0); g.add(o); return o;
+  }
+  function ikTube(g, m, pts, r, seg) { // vamzdis per taškus (glotni kreivė)
+    const cv = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(p[0], p[1], p[2])));
+    const o = new T.Mesh(new T.TubeGeometry(cv, seg || 24, r, 8, false), m); g.add(o); return o;
+  }
+  function ikRod(g, m, a, b, r, seg) { // strypas tarp dviejų taškų
+    const va = new T.Vector3(a[0], a[1], a[2]), vb = new T.Vector3(b[0], b[1], b[2]), len = va.distanceTo(vb);
+    const o = new T.Mesh(cylGeo(r, r, Math.max(len, 1e-3), seg || 8), m); o.position.copy(va).add(vb).multiplyScalar(0.5);
+    o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); g.add(o); return o;
+  }
+  function ikTorus(g, m, x, y, z, R, r, rotX) {
+    const o = new T.Mesh(new T.TorusGeometry(R, r, 8, 40), m); o.position.set(x, y, z); o.rotation.x = rotX == null ? Math.PI / 2 : rotX; g.add(o); return o;
+  }
+  const ikP = (def, k, dv) => (def && def.ik && def.ik.p && def.ik.p[k] != null ? def.ik.p[k] : dv);
+
+  Object.assign(FURN, {
+    /* ---------- LUBINIAI ---------- */
+    ikCeilingLight: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'disc'), R = Math.max(0.05, Math.min(w, d) / 2), body = ikBody(c), gl = ikGlow(def, true), op = ikOpal(def);
+      const H = Math.max(0.02, Math.min(h, 0.22));
+      if (shape === 'disc') {
+        cy(g, body, 0, H - 0.018, 0, R, 0.018, R, 48); // lubų plokštė
+        cy(g, op, 0, H * 0.28, 0, R * 0.93, H * 0.72 - 0.018, R * 0.9, 48);
+        cy(g, gl, 0, H * 0.28 - 0.003, 0, R * 0.86, 0.003, R * 0.86, 48);
+        ikTorus(g, body, 0, H * 0.28, 0, R * 0.935, 0.007, Math.PI / 2);
+      } else if (shape === 'square') {
+        const s = R;
+        rb(g, body, -s, H - 0.02, -s, s, H, s, 0.01);
+        rb(g, op, -s * 0.95, H * 0.3, -s * 0.95, s * 0.95, H - 0.02, s * 0.95, 0.012);
+        bx(g, gl, -s * 0.88, H * 0.3 - 0.003, -s * 0.88, s * 0.88, H * 0.3, s * 0.88);
+      } else if (shape === 'drum') {
+        const Hd = Math.max(H, 0.14);
+        cy(g, body, 0, Hd - 0.015, 0, R * 0.55, 0.015, R * 0.55, 32);
+        const sh = ikShadeMat(c === '#2b2b2c' ? '#f2eee4' : c, def);
+        cy(g, sh, 0, 0.02, 0, R, Hd - 0.035, R, 56);
+        cy(g, gl, 0, 0.017, 0, R * 0.95, 0.003, R * 0.95, 56);
+        ikTorus(g, body, 0, 0.02, 0, R, 0.004); ikTorus(g, body, 0, Hd - 0.015, 0, R, 0.004);
+      } else if (shape === 'dome') {
+        const Hd = Math.max(H, R * 0.62);
+        cy(g, body, 0, Hd - 0.012, 0, R * 0.5, 0.012, R * 0.5, 32);
+        ikLathe(g, op, [[R, 0.0], [R * 0.97, Hd * 0.22], [R * 0.82, Hd * 0.55], [R * 0.48, Hd * 0.85], [0.012, Hd - 0.012]], 0, 0, 0, 56);
+      } else if (shape === 'ring') {
+        ikTorus(g, gl, 0, H * 0.4, 0, R * 0.78, Math.max(0.012, R * 0.07), Math.PI / 2);
+        cy(g, body, 0, H - 0.012, 0, R * 0.2, 0.012, R * 0.2, 24);
+        for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + 0.5; bx(g, body, Math.cos(a) * R * 0.38 - 0.003, H * 0.4, Math.sin(a) * R * 0.38 - 0.003, Math.cos(a) * R * 0.38 + 0.003, H - 0.012, Math.sin(a) * R * 0.38 + 0.003); }
+      } else if (shape === 'panel') {
+        rb(g, body, -R, 0, -R * 0.7, R, 0.025, R * 0.7, 0.004);
+        bx(g, gl, -R * 0.95, -0.002, -R * 0.65, R * 0.95, 0.002, R * 0.65);
+      } else { // cluster – trys spotai ant plokštės
+        const ph = 0.018;
+        rb(g, body, -R, H - ph, -R * 0.35, R, H, R * 0.35, 0.008);
+        for (let i = -1; i <= 1; i++) {
+          const o = new T.Group(); o.position.set(i * R * 0.62, H - ph, 0); o.rotation.z = -i * 0.22; g.add(o);
+          cy(o, body, 0, -0.07, 0, 0.026, 0.07, 0.022, 20); cy(o, gl, 0, -0.072, 0, 0.02, 0.003, 0.02, 20);
+        }
+      }
+    },
+    ikRecessed: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'round'), R = Math.max(0.025, Math.min(w, d) / 2), body = ikBody(c, { roughness: 0.3 }), gl = ikGlow(def, false), top = Math.max(0.012, Math.min(h, 0.06));
+      if (shape === 'square') { rb(g, body, -R, top - 0.008, -R, R, top, R, 0.003); bx(g, MATS.black(), -R * 0.72, top - 0.011, -R * 0.72, R * 0.72, top - 0.008, R * 0.72); bx(g, gl, -R * 0.55, top - 0.014, -R * 0.55, R * 0.55, top - 0.011, R * 0.55); return; }
+      if (shape === 'trimless') { cy(g, plain('#f2f2ef', { roughness: 0.8 }), 0, top - 0.004, 0, R * 1.0, 0.004, R * 1.0, 40); cy(g, gl, 0, top - 0.007, 0, R * 0.62, 0.003, R * 0.62, 32); return; }
+      cy(g, body, 0, top - 0.008, 0, R, 0.008, R, 40);
+      if (shape === 'deep') { cy(g, MATS.black(), 0, top - 0.03, 0, R * 0.72, 0.022, R * 0.78, 32); cy(g, gl, 0, top - 0.034, 0, R * 0.5, 0.003, R * 0.5, 28); return; }
+      if (shape === 'gimbal') { const o = new T.Group(); o.position.set(0, top - 0.008, 0); o.rotation.set(0.26, 0, 0); g.add(o); cy(o, MATS.black(), 0, -0.03, 0, R * 0.66, 0.03, R * 0.66, 28); cy(o, gl, 0, -0.032, 0, R * 0.5, 0.003, R * 0.5, 24); return; }
+      cy(g, MATS.black(), 0, top - 0.02, 0, R * 0.78, 0.012, R * 0.82, 32); cy(g, gl, 0, top - 0.024, 0, R * 0.58, 0.003, R * 0.58, 28);
+    },
+    ikTrack: (g, w, d, h, c, def) => {
+      const n = ikP(def, 'n', 3), mix = ikP(def, 'mix', 0), body = ikBody(c, { roughness: 0.35 }), gl = ikGlow(def, false), H = Math.max(0.1, h), L = Math.max(0.4, w);
+      bx(g, body, -L / 2, H - 0.022, -0.016, L / 2, H, 0.016); bx(g, MATS.black(), -L / 2 + 0.01, H - 0.024, -0.006, L / 2 - 0.01, H - 0.022, 0.006);
+      for (let i = 0; i < n; i++) {
+        const x = -L / 2 + (L * (i + 0.5)) / n, o = new T.Group(); o.position.set(x, H - 0.024, 0); o.rotation.set(0.35 + (i % 2) * 0.12, 0, (i - (n - 1) / 2) * 0.1); g.add(o);
+        bx(o, body, -0.012, -0.03, -0.012, 0.012, 0, 0.012);
+        if (mix && i % 2) { cy(o, body, 0, -0.14, 0, 0.032, 0.11, 0.032, 24); cy(o, gl, 0, -0.142, 0, 0.026, 0.003, 0.026, 20); }
+        else { cy(o, body, 0, -0.1, 0, 0.034, 0.07, 0.02, 24); cy(o, gl, 0, -0.102, 0, 0.026, 0.003, 0.026, 20); }
+      }
+    },
+    /* ---------- PAKABINAMI ---------- */
+    ikPendant: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'dome'), R = Math.max(0.06, Math.min(w, d) / 2), H = Math.max(0.3, h), body = ikBody(c), gl = ikGlow(def, false), op = ikOpal(def), sh = ikShadeMat(c, def);
+      const cord = plain('#171819', { roughness: 0.7 });
+      const SH = shape === 'globe' ? R * 2 : shape === 'cylinder' ? R * 1.3 : shape === 'cone' ? R * 1.0 : shape === 'bell' ? R * 1.25 : shape === 'bowl' ? R * 0.5 : shape === 'basket' ? R * 1.15 : R * 0.85;
+      cy(g, body, 0, H - 0.014, 0, 0.05, 0.014, 0.05, 28); // lubų taurelė
+      if (shape === 'cluster') {
+        const n = Math.max(2, ikP(def, 'n', 3)), RR = hashStr(def.id || 'pend');
+        const rr = rng(RR);
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + 0.3, rad = n > 1 ? R * 0.55 : 0, drop = H * (0.35 + 0.5 * (i / n) + rr() * 0.05), gr = Math.max(0.045, R * 0.34);
+          const x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+          cy(g, cord, x, drop + gr * 2, z, 0.003, H - 0.014 - drop - gr * 2, 0.003, 6);
+          sph(g, op, x, drop + gr, z, gr);
+          cy(g, body, x, drop + gr * 2 - 0.02, z, 0.014, 0.03, 0.01, 12);
+        }
+        return;
+      }
+      if (shape === 'linear') {
+        const L = Math.max(0.5, w), y = Math.max(0.15, H * 0.35);
+        for (const sx of [-1, 1]) cy(g, cord, sx * L * 0.38, y + 0.04, 0, 0.003, H - 0.014 - y - 0.04, 0.003, 6);
+        rb(g, body, -L / 2, y, -0.025, L / 2, y + 0.05, 0.025, 0.006);
+        bx(g, gl, -L / 2 + 0.02, y - 0.002, -0.017, L / 2 - 0.02, y + 0.001, 0.017);
+        bx(g, op, -L / 2 + 0.02, y + 0.001, -0.017, L / 2 - 0.02, y + 0.008, 0.017);
+        return;
+      }
+      if (shape === 'ringp') {
+        const y = Math.max(0.2, H * 0.3);
+        for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; ikRod(g, cord, [Math.cos(a) * R * 0.86, y, Math.sin(a) * R * 0.86], [0, H - 0.014, 0], 0.0028, 6); }
+        ikTorus(g, body, 0, y, 0, R, Math.max(0.014, R * 0.07)); ikTorus(g, gl, 0, y - 0.004, 0, R, Math.max(0.008, R * 0.05));
+        return;
+      }
+      const y0 = Math.max(0.02, H - SH - Math.min(0.9, H * 0.55)); // gaubto apačia (pakabos ilgis ne mažesnis nei ~ pusė bendro aukščio)
+      const yT = y0 + SH;
+      cy(g, cord, 0, yT, 0, 0.003, H - 0.014 - yT, 0.003, 6);
+      if (shape === 'globe') { sph(g, op, 0, y0 + R, 0, R); cy(g, body, 0, y0 + R * 2 - 0.012, 0, R * 0.2, 0.03, R * 0.14, 20); }
+      else if (shape === 'dome') {
+        ikLathe(g, plain(c, { roughness: 0.4, metalness: 0.3, side: T.DoubleSide }), [[R, 0], [R * 0.985, SH * 0.25], [R * 0.86, SH * 0.58], [R * 0.55, SH * 0.88], [R * 0.12, SH]].map((p) => [p[0], p[1]]), 0, y0, 0, 48);
+        cy(g, gl, 0, y0 + 0.004, 0, R * 0.8, 0.003, R * 0.8, 40); cy(g, body, 0, yT - 0.012, 0, R * 0.13, 0.03, R * 0.1, 16);
+      } else if (shape === 'cone') {
+        cy(g, plain(c, { roughness: 0.4, metalness: 0.3, side: T.DoubleSide }), 0, y0, 0, R, SH, R * 0.16, 48);
+        cy(g, gl, 0, y0 + 0.004, 0, R * 0.84, 0.003, R * 0.84, 40);
+        cy(g, body, 0, yT - 0.01, 0, R * 0.16, 0.026, R * 0.12, 16);
+      } else if (shape === 'cylinder') {
+        cy(g, sh, 0, y0, 0, R, SH, R, 56); cy(g, gl, 0, y0 + 0.003, 0, R * 0.96, 0.003, R * 0.96, 48); ikTorus(g, body, 0, y0, 0, R, 0.004); ikTorus(g, body, 0, y0 + SH, 0, R, 0.004);
+        cy(g, body, 0, yT - 0.01, 0, R * 0.12, 0.03, R * 0.1, 16);
+      } else if (shape === 'bowl') {
+        ikLathe(g, plain(c, { roughness: 0.4, metalness: 0.2, side: T.DoubleSide }), [[R, SH], [R * 0.97, SH * 0.55], [R * 0.8, SH * 0.12], [R * 0.5, 0], [R * 0.1, 0]].map((p) => [p[0], p[1]]), 0, y0, 0, 48);
+        cy(g, gl, 0, y0 + 0.01, 0, R * 0.62, 0.003, R * 0.62, 40); cy(g, body, 0, y0 + SH - 0.004, 0, R * 0.08, 0.03, R * 0.06, 12);
+      } else if (shape === 'bell') {
+        ikLathe(g, sh, [[R * 0.98, 0], [R * 0.92, SH * 0.2], [R * 0.7, SH * 0.55], [R * 0.4, SH * 0.82], [R * 0.12, SH]].map((p) => [p[0], p[1]]), 0, y0, 0, 48);
+        cy(g, gl, 0, y0 + 0.004, 0, R * 0.9, 0.003, R * 0.9, 40); cy(g, body, 0, yT - 0.01, 0, R * 0.12, 0.03, R * 0.1, 16);
+      } else { // basket – pintas gaubtas: apvalus rėmas ir daug siaurų lentelių
+        const slat = plain('#b99a6b', { roughness: 0.9 }), n = 26;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2, rb0 = R, rt = R * 0.3;
+          const o = new T.Mesh(boxGeo(0.006, SH * 1.03, 0.012), slat);
+          o.position.set(Math.cos(a) * (rb0 + rt) / 2, y0 + SH / 2, Math.sin(a) * (rb0 + rt) / 2); o.rotation.set(0, -a, Math.atan2(rb0 - rt, SH)); g.add(o);
+        }
+        ikTorus(g, slat, 0, y0 + 0.004, 0, R, 0.005); ikTorus(g, slat, 0, y0 + SH * 0.5, 0, (R + R * 0.3) / 2, 0.004);
+        sph(g, op, 0, y0 + SH * 0.4, 0, R * 0.28);
+      }
+    },
+    /* ---------- SIENINIAI ---------- */
+    ikWallLight: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'half'), body = ikBody(c), gl = ikGlow(def, false), op = ikOpal(def), sh = ikShadeMat(c === '#2b2b2c' ? '#f2eee4' : c, def);
+      const R = Math.max(0.05, Math.min(w, h) / 2), D = Math.max(0.06, d), bz = -d / 2, ru = Math.max(0.04, Math.min(w, 0.3) / 2);
+      const back = (r) => { cy(g, body, 0, h / 2 - 0.006, bz + 0.003, r, 0.012, r, 28).rotation.x = Math.PI / 2; };
+      if (shape === 'half') { back(0.045); const rr = Math.min(R, D * 0.95); ikLathe(g, op, Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI / 2; return [Math.max(0.001, rr * Math.cos(a)), rr * Math.sin(a)]; }), 0, h / 2, bz + 0.008, 36).rotation.x = Math.PI / 2; }
+      else if (shape === 'cyl') {
+        const r = Math.max(0.035, Math.min(w, d) / 2 * 0.9), HH = Math.max(0.12, h);
+        bx(g, body, -0.035, h / 2 - 0.09, bz, 0.035, h / 2 + 0.09, bz + 0.012); cy(g, body, 0, 0, bz + r + 0.012, r, HH, r, 28);
+        cy(g, gl, 0, HH - 0.003, bz + r + 0.012, r * 0.82, 0.004, r * 0.82, 24); cy(g, gl, 0, -0.001, bz + r + 0.012, r * 0.82, 0.004, r * 0.82, 24);
+      } else if (shape === 'arm') {
+        back(0.05); const y = h * 0.55;
+        ikTube(g, body, [[0, y, bz + 0.012], [0, y, bz + 0.12], [0.02, y + 0.06, bz + 0.2], [0.02, y + 0.07, bz + Math.max(0.22, D * 0.85)]], 0.008, 20);
+        const o = new T.Group(); o.position.set(0.02, y + 0.02, bz + Math.max(0.22, D * 0.85)); o.rotation.x = 0.35; g.add(o);
+        cy(o, body, 0, -0.06, 0, 0.07, 0.11, 0.035, 28); cy(o, gl, 0, -0.062, 0, 0.062, 0.003, 0.062, 24);
+      } else if (shape === 'shade') {
+        back(0.05); const y = h * 0.2; cy(g, body, 0, y, bz + 0.012, 0.012, 0.0, 0.012, 8);
+        bx(g, body, -0.018, y + 0.02, bz, 0.018, y + 0.1, bz + 0.03);
+        cy(g, sh, 0, y, bz + 0.03 + ru, ru, h * 0.65, ru * 0.8, 40); cy(g, gl, 0, y + 0.002, bz + 0.03 + ru, ru * 0.9, 0.003, ru * 0.9, 32);
+      } else if (shape === 'bar') {
+        const L = Math.max(0.3, w); bx(g, body, -L / 2, h / 2 - 0.02, bz, L / 2, h / 2 + 0.02, bz + 0.035); bx(g, gl, -L / 2 + 0.01, h / 2 - 0.016, bz + 0.035, L / 2 - 0.01, h / 2 + 0.016, bz + 0.037);
+      } else if (shape === 'lantern') {
+        const r = Math.max(0.05, Math.min(w, d) / 2 * 0.9), HH = Math.max(0.15, h * 0.8);
+        bx(g, body, -0.04, h * 0.1, bz, 0.04, h * 0.1 + HH + 0.04, bz + 0.012); const y = h * 0.1 + 0.02;
+        bx(g, body, -r, y, bz + 0.02, r, y + 0.015, bz + 0.02 + r * 2); bx(g, body, -r, y + HH - 0.015, bz + 0.02, r, y + HH, bz + 0.02 + r * 2);
+        bx(g, MATS.glass(), -r * 0.92, y + 0.015, bz + 0.03, r * 0.92, y + HH - 0.015, bz + 0.02 + r * 2 - 0.01); bx(g, gl, -r * 0.3, y + HH * 0.35, bz + 0.05, r * 0.3, y + HH * 0.65, bz + 0.05 + r * 0.9);
+        for (const sx of [-1, 1]) for (const sz of [0, 1]) bx(g, body, sx * r - 0.004, y, bz + 0.02 + sz * (r * 2 - 0.008), sx * r + 0.004, y + HH, bz + 0.02 + sz * (r * 2 - 0.008) + 0.008);
+      } else { // wdome – kupolas, atvertas žemyn
+        const r = Math.max(0.06, Math.min(w, 0.3) / 2), HH = Math.max(0.08, Math.min(h * 0.7, r * 1.1)), y = h * 0.28;
+        back(0.045); bx(g, body, -0.014, y + HH * 0.5, bz, 0.014, y + HH * 0.5 + 0.1, bz + 0.03);
+        ikLathe(g, plain(c, { roughness: 0.4, metalness: 0.3, side: T.DoubleSide }), [[r, 0], [r * 0.97, HH * 0.3], [r * 0.8, HH * 0.65], [r * 0.4, HH * 0.93], [0.012, HH]], 0, y, bz + 0.03 + r, 40);
+        cy(g, gl, 0, y + 0.004, bz + 0.03 + r, r * 0.88, 0.003, r * 0.88, 32);
+      }
+    },
+    ikStrip: (g, w, d, h, c, def) => {
+      const L = Math.max(0.1, w), prof = ikP(def, 'profile', 0), t = Math.max(0.012, Math.min(0.03, Math.max(d, h)));
+      if (prof) { bx(g, plain('#c9cbcf', { roughness: 0.35, metalness: 0.9 }), -L / 2, 0, -t / 2, L / 2, t, t / 2); bx(g, ikGlow(def, true), -L / 2 + 0.002, t - 0.004, -t / 2 + 0.004, L / 2 - 0.002, t, t / 2 - 0.004); }
+      else { bx(g, plain('#e9e9e6', { roughness: 0.6 }), -L / 2, 0, -0.005, L / 2, 0.006, 0.005); bx(g, ikGlow(def, false), -L / 2, 0.006, -0.004, L / 2, 0.009, 0.004); }
+    },
+    /* ---------- TORŠERAI ---------- */
+    ikFloorLamp: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'torch'), R = Math.max(0.06, Math.min(w, d) / 2), body = ikBody('#2b2b2c', { metalness: 0.5 }), metal = ikBody(c === '#f2eee4' || c === '#d9c9a8' ? '#d9b26a' : c, { metalness: 0.7, roughness: 0.3 }), sh = ikShadeMat(c, def), gl = ikGlow(def, false);
+      if (shape === 'arc') {
+        const bw = Math.min(w, 0.32); cy(g, plain('#d8d5ce', { roughness: 0.25 }), 0, 0, -w * 0.25, bw / 2, 0.06, bw / 2, 40);
+        ikTube(g, metal, [[0, 0.06, -w * 0.25], [0, h * 0.55, -w * 0.25], [0, h * 0.97, -w * 0.1], [0, h * 0.97, w * 0.25], [0, h * 0.8, w * 0.42]], 0.011, 36);
+        const o = new T.Group(); o.position.set(0, h * 0.8, w * 0.42); g.add(o); ikLathe(o, plain(c === '#2b2b2c' ? '#2b2b2c' : '#f2eee4', { roughness: 0.4, metalness: 0.4, side: T.DoubleSide }), [[0.2, -0.14], [0.19, -0.06], [0.1, 0], [0.02, 0.01]], 0, 0, 0, 40); cy(o, gl, 0, -0.139, 0, 0.18, 0.003, 0.18, 32);
+      } else if (shape === 'tripod') {
+        const top = h * 0.7;
+        for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + 0.4; ikRod(g, plain('#b88f5d', { roughness: 0.6 }), [Math.cos(a) * R * 0.85, 0, Math.sin(a) * R * 0.85], [0, top, 0], 0.014, 8); }
+        const sr = Math.min(0.24, R * 1.0); cy(g, sh, 0, top - 0.02, 0, sr, h - top + 0.02, sr * 0.9, 48); cy(g, gl, 0, top - 0.018, 0, sr * 0.92, 0.003, sr * 0.92, 40);
+      } else if (shape === 'reading') {
+        cy(g, body, 0, 0, 0, R * 0.7, 0.03, R * 0.7, 36); cy(g, metal, 0, 0.03, 0, 0.011, h * 0.62, 0.011, 12);
+        ikTube(g, metal, [[0, h * 0.64, 0], [0.05, h * 0.82, 0.06], [0.1, h * 0.93, 0.17]], 0.008, 16);
+        const o = new T.Group(); o.position.set(0.1, h * 0.93, 0.17); o.rotation.x = 0.5; g.add(o); cy(o, plain(c, { roughness: 0.4, metalness: 0.3 }), 0, -0.1, 0, 0.09, 0.1, 0.03, 32); cy(o, gl, 0, -0.102, 0, 0.082, 0.003, 0.082, 28);
+      } else if (shape === 'column') {
+        cy(g, body, 0, 0, 0, R * 0.55, 0.025, R * 0.55, 32); const sr = Math.max(0.07, Math.min(w, d) / 2);
+        cy(g, sh, 0, 0.05, 0, sr, h - 0.05, sr, 48); cy(g, gl, 0, h - 0.004, 0, sr * 0.9, 0.004, sr * 0.9, 40);
+      } else { // torch – aukštyn šviečiantis
+        cy(g, body, 0, 0, 0, R * 0.7, 0.025, R * 0.7, 36); cy(g, metal, 0, 0.025, 0, 0.012, h - 0.25, 0.012, 12);
+        ikLathe(g, plain(c === '#2b2b2c' ? '#2b2b2c' : '#f2eee4', { roughness: 0.45, metalness: 0.3, side: T.DoubleSide }), [[0.02, 0], [0.06, 0.04], [0.15, 0.12], [0.2, 0.22]], 0, h - 0.24, 0, 40); cy(g, gl, 0, h - 0.019, 0, 0.19, 0.003, 0.19, 36);
+      }
+    },
+    ikTableLamp: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'drum'), R = Math.max(0.05, Math.min(w, d) / 2), body = ikBody('#2b2b2c', { metalness: 0.45 }), sh = ikShadeMat(c, def), gl = ikGlow(def, false), metal = ikBody('#d9b26a', { metalness: 0.8, roughness: 0.3 }), op = ikOpal(def);
+      if (shape === 'desk') {
+        cy(g, body, 0, 0, 0, R * 0.6, 0.02, R * 0.6, 28); ikTube(g, body, [[0, 0.02, 0], [0, h * 0.5, -R * 0.2], [0, h * 0.78, R * 0.25]], 0.007, 16);
+        const o = new T.Group(); o.position.set(0, h * 0.78, R * 0.25); o.rotation.x = 0.6; g.add(o); cy(o, plain(c, { roughness: 0.4, metalness: 0.3 }), 0, -0.09, 0, 0.06, 0.09, 0.025, 28); cy(o, gl, 0, -0.092, 0, 0.055, 0.003, 0.055, 24);
+      } else if (shape === 'globe') {
+        cy(g, metal, 0, 0, 0, R * 0.45, 0.012, R * 0.45, 28); cy(g, metal, 0, 0.012, 0, 0.01, h - 2 * R - 0.012, 0.01, 12); sph(g, op, 0, h - R, 0, R);
+      } else if (shape === 'mushroom') {
+        cy(g, body, 0, 0, 0, R * 0.5, 0.015, R * 0.5, 28); cy(g, plain(c, { roughness: 0.5 }), 0, 0.015, 0, R * 0.3, h * 0.45, R * 0.22, 24);
+        ikLathe(g, ikOpal(def), [[0.001, h], [R * 0.5, h * 0.975], [R * 0.95, h * 0.89], [R, h * 0.79], [R * 0.9, h * 0.71]], 0, 0, 0, 44);
+      } else if (shape === 'ceramic') {
+        const bh = h * 0.55; ikLathe(g, plain('#e9e6df', { roughness: 0.18 }), [[0.001, 0], [R * 0.55, 0.004], [R * 0.7, bh * 0.35], [R * 0.6, bh * 0.75], [R * 0.2, bh]], 0, 0, 0, 36);
+        cy(g, sh, 0, bh - 0.01, 0, R * 0.95, h - bh + 0.01, R * 0.75, 40); cy(g, gl, 0, bh - 0.008, 0, R * 0.85, 0.003, R * 0.85, 32);
+      } else { // drum / cone
+        const cone = shape === 'cone', bh = h * 0.42;
+        cy(g, metal, 0, 0, 0, R * 0.5, 0.012, R * 0.5, 28); cy(g, metal, 0, 0.012, 0, 0.011, bh, 0.011, 12); sph(g, metal, 0, bh * 0.5, 0, 0.026);
+        cy(g, sh, 0, bh * 0.8, 0, cone ? R * 1.0 : R * 0.9, h - bh * 0.8, cone ? R * 0.55 : R * 0.9, 44); cy(g, gl, 0, bh * 0.8 + 0.004, 0, (cone ? R * 0.9 : R * 0.85), 0.003, cone ? R * 0.9 : R * 0.85, 36);
+      }
+    },
+    ikBollard: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'post'), R = Math.max(0.04, Math.min(w, d) / 2), body = ikBody(c, { metalness: 0.5, roughness: 0.45 }), gl = ikGlow(def, false);
+      if (shape === 'mush') { cy(g, body, 0, 0, 0, R * 0.25, h * 0.7, R * 0.25, 20); ikLathe(g, body, [[0.001, h], [R * 0.95, h * 0.9], [R, h * 0.76], [R * 0.85, h * 0.72]], 0, 0, 0, 40); cy(g, gl, 0, h * 0.71, 0, R * 0.8, 0.004, R * 0.8, 32); return; }
+      cy(g, body, 0, 0, 0, R * 0.9, 0.03, R * 0.9, 32); cy(g, body, 0, 0.03, 0, R * 0.7, h * 0.76, R * 0.7, 32);
+      const y = h * 0.8; cy(g, gl, 0, y, 0, R * 0.62, h * 0.12, R * 0.62, 32); cy(g, body, 0, h - 0.025, 0, R * 0.8, 0.025, R * 0.8, 32);
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; bx(g, body, Math.cos(a) * R * 0.62 - 0.003, y, Math.sin(a) * R * 0.62 - 0.003, Math.cos(a) * R * 0.62 + 0.003, y + h * 0.12, Math.sin(a) * R * 0.62 + 0.003); }
+    },
+  });
+
+  /* ================= BALDAI ================= */
+  const ikDark = (c, k) => ikHex(c, k == null ? 0.78 : k);
+  const ikWoodLeg = () => MATS.wood('#8a6a46');
+  const ikLeg = (g, kind, x, z, hgt, r, c) => { // viena koja: wood / metal
+    const m = kind === 'metal' ? plain('#202123', { roughness: 0.35, metalness: 0.8 }) : ikWoodLeg();
+    cy(g, m, x, 0, z, r, hgt, r * 0.62, kind === 'metal' ? 10 : 12);
+  };
+  Object.assign(FURN, {
+    ikSofa: (g, w, d, h, c, def) => {
+      const arm = ikP(def, 'arm', 'slim'), back = ikP(def, 'back', 'low'), legs = ikP(def, 'legs', 'wood'), corner = ikP(def, 'corner', 0) || (def.ik && def.ik.type === 'sofa-corner'), chaise = ikP(def, 'chaise', 0) || corner;
+      const fab = MATS.fabric(c), fabD = MATS.fabric(ikDark(c, 0.9)), seatsP = ikP(def, 'seats', 0);
+      const lh = legs === 'plinth' ? 0.045 : legs === 'sled' ? 0.06 : 0.15, seatTop = Math.max(0.36, Math.min(0.46, h * 0.52)), ct = 0.13, deck = seatTop - ct;
+      const aw = arm === 'none' ? 0 : arm === 'slim' ? 0.09 : arm === 'wide' ? 0.2 : arm === 'roll' ? 0.17 : 0.1, bt = back === 'low' ? 0.17 : 0.21;
+      const mainD = chaise ? Math.min(d, Math.max(0.85, Math.min(0.98, d * 0.55))) : d, W = w, x0 = -W / 2, x1 = W / 2, zb = -d / 2, zf = zb + mainD;
+      if (arm === 'tub') { // apvalus fotelis
+        const R = Math.min(w, d) / 2;
+        cy(g, fab, 0, lh, 0, R, deck - lh, R, 40); cy(g, fabD, 0, deck, 0, R * 0.86, ct, R * 0.86, 40).scale.set(1, 1, 1);
+        ikLathe(g, fab, [[R, deck], [R * 1.0, h * 0.7], [R * 0.96, h * 0.95], [R * 0.9, h]].map((p) => [p[0], p[1]]), 0, 0, 0, 40);
+        for (const a of [0.7, 2.4, 3.9, 5.5]) ikLeg(g, legs === 'metal' ? 'metal' : 'wood', Math.cos(a) * R * 0.62, Math.sin(a) * R * 0.62, lh, 0.022);
+        return;
+      }
+      // karkasas
+      rb(g, fab, x0, lh, zb, x1, deck + 0.01, zf, 0.03);
+      if (chaise) rb(g, fab, x1 - (corner ? 0.95 : 0.82), lh, zb, x1, deck + 0.01, d / 2, 0.03);
+      // porankiai
+      const armTop = Math.min(h * 0.86, seatTop + (arm === 'wide' ? 0.13 : 0.2));
+      const doArm = (xa, xb, depthTo) => {
+        if (arm === 'roll') { rb(g, fab, xa, lh, zb, xb, armTop - 0.07, depthTo, 0.03); const o = new T.Mesh(cylGeo(0.085, 0.085, depthTo - zb, 20), fab); o.rotation.x = Math.PI / 2; o.position.set((xa + xb) / 2, armTop - 0.05, (zb + depthTo) / 2); g.add(o); }
+        else rb(g, fab, xa, lh, zb, xb, armTop, depthTo, arm === 'wide' ? 0.06 : 0.035);
+      };
+      if (aw > 0) { doArm(x0, x0 + aw, zf); if (!chaise) doArm(x1 - aw, x1, zf); else if (corner) doArm(x1 - 0.06, x1, d / 2); }
+      // atlošas
+      const bh = back === 'low' ? seatTop + 0.22 : back === 'tufted' ? h : h;
+      const bxa = x0 + (arm === 'none' ? 0 : aw * 0.6), bxb = x1 - (arm === 'none' ? 0 : aw * 0.6);
+      rb(g, fab, x0, deck, zb, x1, bh, zb + bt, 0.04);
+      // sėdynių pagalvės
+      const inner0 = x0 + aw, inner1 = (chaise ? x1 - (corner ? 0.95 : 0.82) : x1 - aw), span = inner1 - inner0;
+      const n = seatsP || Math.max(1, Math.round(span / 0.64)), cw = span / n;
+      for (let i = 0; i < n; i++) {
+        const a = inner0 + i * cw + 0.003, b = inner0 + (i + 1) * cw - 0.003;
+        rb(g, fabD, a, deck + 0.005, zb + bt - 0.01, b, seatTop, zf - 0.005, 0.045);
+        const bk = rb(g, fab, a + 0.005, seatTop - 0.02, zb + bt * 0.35, b - 0.005, Math.min(h * 0.97, bh + (back === 'low' ? 0.04 : 0.02)), zb + bt + 0.115, 0.06);
+        bk.rotation.x = -0.1; bk.position.z -= 0.0; bk.position.y += 0.0;
+        if (back === 'tufted') for (let k = 0; k < 3; k++) sph(g, MATS.fabric(ikDark(c, 0.7)), (a + b) / 2 - cw * 0.2 + k * cw * 0.2, (seatTop + bh) / 2 + 0.02, zb + bt + 0.115, 0.012);
+      }
+      if (chaise) { const a = x1 - (corner ? 0.95 : 0.82) + 0.003; rb(g, fabD, a, deck + 0.005, zf - 0.01, x1 - 0.003 - (corner ? 0 : aw * 0), seatTop, d / 2 - 0.005, 0.045); }
+      if (back === 'wing') { rb(g, fab, x0 + aw, seatTop, zb, x0 + aw + 0.07, h * 0.97, zb + 0.3, 0.04); rb(g, fab, x1 - aw - 0.07, seatTop, zb, x1 - aw, h * 0.97, zb + 0.3, 0.04); }
+      if (back === 'rattan') for (let i = 0; i < 9; i++) bx(g, plain('#b99a6b', { roughness: 0.9 }), x0 + aw + (i + 0.5) * ((span) / 9) - 0.004, seatTop + 0.08, zb + bt + 0.001, x0 + aw + (i + 0.5) * (span / 9) + 0.004, bh - 0.04, zb + bt + 0.006);
+      // kojos
+      if (legs === 'plinth') bx(g, MATS.black(), x0 + 0.04, 0, zb + 0.04, x1 - 0.04, lh, zf - 0.04);
+      else if (legs === 'sled') for (const sx of [x0 + 0.1, x1 - 0.1]) bx(g, plain('#202123', { metalness: 0.8, roughness: 0.35 }), sx - 0.012, 0.015, zb + 0.05, sx + 0.012, 0.045, zf - 0.05);
+      else for (const sx of [x0 + 0.1, x1 - 0.1]) for (const sz of [zb + 0.09, zf - 0.09]) ikLeg(g, legs, sx, sz, lh, 0.024);
+      if (n >= 3 && legs !== 'plinth' && legs !== 'sled') ikLeg(g, legs, 0, zf - 0.09, lh, 0.024);
+    },
+    ikPouf: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'round'), fab = MATS.fabric(c);
+      if (shape === 'bench') {
+        const woodTop = ikP(def, 'wood', 0), top = woodTop ? MATS.wood(c) : fab, tt = woodTop ? 0.04 : 0.09;
+        rb(g, top, -w / 2, h - tt, -d / 2, w / 2, h, d / 2, woodTop ? 0.01 : 0.04);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) ikLeg(g, 'wood', sx * (w / 2 - 0.07), sz * (d / 2 - 0.06), h - tt, 0.024);
+      } else if (shape === 'square') { rb(g, fab, -w / 2, 0.03, -d / 2, w / 2, h, d / 2, 0.07); cy(g, MATS.black(), 0, 0, 0, Math.min(w, d) * 0.4, 0.03, Math.min(w, d) * 0.35, 12); }
+      else if (shape === 'cyl') { cy(g, fab, 0, 0.03, 0, Math.min(w, d) / 2, h - 0.08, Math.min(w, d) / 2, 36); rb(g, MATS.wood('#d8c8ae'), -w / 2 - 0.004, h - 0.05, -d / 2 - 0.004, w / 2 + 0.004, h, d / 2 + 0.004, 0.02).scale.set(1, 1, 1); }
+      else { const R = Math.min(w, d) / 2; ikLathe(g, fab, [[0.001, 0.02], [R * 0.9, 0.03], [R, h * 0.4], [R * 0.97, h * 0.8], [R * 0.7, h * 0.99], [0.001, h]], 0, 0, 0, 40); }
+    },
+    ikTable: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'rect'), legs = ikP(def, 'legs', '4'), topK = ikP(def, 'top', 'wood'), shelf = ikP(def, 'shelf', 0), drawers = ikP(def, 'drawers', 0), nest = ikP(def, 'nest', 0);
+      const type = def.ik && def.ik.type, desk = type === 'desk' || type === 'dressing';
+      const wood = MATS.wood(c), top = topK === 'marble' ? plain('#ebe8e2', { roughness: 0.12 }) : topK === 'glass' ? MATS.glass() : topK === 'tray' ? ikBody('#d9b26a', { metalness: 0.7, roughness: 0.3 }) : wood;
+      const tt = topK === 'glass' ? 0.012 : topK === 'marble' ? 0.03 : type === 'coffee' || type === 'side' ? 0.035 : 0.03;
+      const legM = legs === 'metal4' || legs === 'hairpin' ? plain('#1d1e20', { roughness: 0.35, metalness: 0.8 }) : legs === 'pedestal' && topK === 'marble' ? plain('#1d1e20', { roughness: 0.4 }) : wood;
+      const yT = h - tt;
+      const mkTop = (W, D, yy, t) => {
+        if (shape === 'round') cy(g, top, 0, yy, 0, Math.min(W, D) / 2, t, Math.min(W, D) / 2, 56);
+        else if (shape === 'oval') { const o = cy(g, top, 0, yy, 0, D / 2, t, D / 2, 56); o.scale.x = W / D; }
+        else rb(g, top, -W / 2, yy, -D / 2, W / 2, yy + t, D / 2, shape === 'square' ? 0.012 : 0.008);
+      };
+      mkTop(w, d, yT, tt);
+      if (topK === 'glass') { if (shape === 'round') ikTorus(g, legM, 0, yT, 0, Math.min(w, d) / 2, 0.006); else { bx(g, legM, -w / 2, yT - 0.012, -d / 2, w / 2, yT, -d / 2 + 0.02); bx(g, legM, -w / 2, yT - 0.012, d / 2 - 0.02, w / 2, yT, d / 2); bx(g, legM, -w / 2, yT - 0.012, -d / 2, -w / 2 + 0.02, yT, d / 2); bx(g, legM, w / 2 - 0.02, yT - 0.012, -d / 2, w / 2, yT, d / 2); } }
+      const ins = 0.07;
+      if (legs === '4' || legs === 'metal4') { for (const sx of [-1, 1]) for (const sz of [-1, 1]) { if (legs === 'metal4') bx(g, legM, sx * (w / 2 - ins) - 0.014, 0, sz * (d / 2 - ins) - 0.014, sx * (w / 2 - ins) + 0.014, yT, sz * (d / 2 - ins) + 0.014); else cy(g, legM, sx * (w / 2 - ins), 0, sz * (d / 2 - ins), 0.028, yT, 0.019, 12); } }
+      else if (legs === '3') { const R = Math.min(w, d) / 2 - ins * 0.8; for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + Math.PI / 6; ikRod(g, legM, [Math.cos(a) * R * 1.15, 0, Math.sin(a) * R * 1.15], [Math.cos(a) * R * 0.5, yT, Math.sin(a) * R * 0.5], 0.017, 10); } }
+      else if (legs === 'pedestal') { const R = Math.min(w, d) / 2; cy(g, legM, 0, 0, 0, R * 0.42, 0.03, R * 0.42, 40); cy(g, legM, 0, 0.03, 0, R * 0.12, yT - 0.03, R * 0.12, 24); }
+      else if (legs === 'trestle') { for (const sx of [-1, 1]) { const x = sx * (w / 2 - 0.12); bx(g, legM, x - 0.025, 0, -d / 2 * 0.55, x + 0.025, yT, d / 2 * 0.55); bx(g, legM, x - 0.025, 0, -d / 2 * 0.6, x + 0.025, 0.04, d / 2 * 0.6); } bx(g, legM, -w / 2 + 0.12, yT - 0.1, -0.02, w / 2 - 0.12, yT - 0.06, 0.02); }
+      else if (legs === 'panel') { bx(g, wood, -w / 2 + 0.03, 0, -d / 2 + 0.04, -w / 2 + 0.05, yT, d / 2 - 0.04); if (!drawers) bx(g, wood, w / 2 - 0.05, 0, -d / 2 + 0.04, w / 2 - 0.03, yT, d / 2 - 0.04); }
+      if (shelf) { const y = Math.max(0.1, yT * 0.3); if (shape === 'round') cy(g, wood, 0, y, 0, Math.min(w, d) / 2 - ins, 0.02, Math.min(w, d) / 2 - ins, 40); else rb(g, wood, -w / 2 + ins * 0.6, y, -d / 2 + ins * 0.6, w / 2 - ins * 0.6, y + 0.02, d / 2 - ins * 0.6, 0.006); }
+      if (drawers) { const bw = legs === 'panel' ? w * 0.38 : w * 0.8, bxa = legs === 'panel' ? w / 2 - 0.04 - bw : -bw / 2, dh = Math.min(0.2, yT * 0.3); const n = Math.min(3, drawers); for (let i = 0; i < n; i++) { const y1 = yT - (i * (legs === 'panel' ? (yT - 0.05) / n : dh)), hh = legs === 'panel' ? (yT - 0.05) / n - 0.01 : dh - 0.01; rb(g, wood, bxa, y1 - hh, d / 2 - 0.06, bxa + bw, y1, d / 2 - 0.04, 0.004); cy(g, ikBody('#b8a58c'), bxa + bw / 2, y1 - hh / 2 - 0.01, d / 2 - 0.035, 0.012, 0.012, 0.012, 10).rotation.x = Math.PI / 2; } if (legs !== 'panel') bx(g, wood, bxa, yT - dh * 1, -d / 2 + 0.06, bxa + bw, yT, d / 2 - 0.06); }
+      if (nest) { const w2 = w * 0.66, y2 = h * 0.72; if (shape === 'round') { cy(g, top, w * 0.78, 0, 0, w2 / 2, 0.03, w2 / 2, 40).position.y = y2 - 0.03 + 0.015; for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + 0.8; ikRod(g, legM, [w * 0.78 + Math.cos(a) * w2 * 0.38, 0, Math.sin(a) * w2 * 0.38], [w * 0.78 + Math.cos(a) * w2 * 0.3, y2 - 0.03, Math.sin(a) * w2 * 0.3], 0.014, 8); } } }
+    },
+    ikChair: (g, w, d, h, c, def) => {
+      const back = ikP(def, 'back', 'slat'), seatK = ikP(def, 'seat', 'wood'), legs = ikP(def, 'legs', 'tapered'), arms = ikP(def, 'arms', 0), bar = ikP(def, 'bar', 0);
+      const sh = back === 'none' ? h : bar ? h * 0.68 : h * 0.54, wood = MATS.wood(c), fab = MATS.fabric(seatK === 'upholstered' ? (lum(c) > 0.7 ? '#cfc9bd' : ikDark(c, 1.15)) : c);
+      const frame = legs === 'metal' ? plain('#202123', { roughness: 0.35, metalness: 0.8 }) : wood, hw = w / 2 - 0.025, hd = d / 2 - 0.03, st = seatK === 'upholstered' ? 0.07 : 0.035;
+      rb(g, seatK === 'upholstered' ? fab : wood, -w / 2, sh - st, -d / 2, w / 2, sh, d / 2, seatK === 'upholstered' ? 0.03 : 0.012);
+      if (seatK === 'upholstered') bx(g, frame, -hw, sh - st - 0.03, -hd, hw, sh - st, hd);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const top = [sx * hw, sh - st, sz * hd], bot = [sx * (hw + 0.025), 0, sz * (hd + 0.035)];
+        if (sz < 0 && back !== 'none') ikRod(g, frame, bot, [sx * hw, h - 0.01, -hd - 0.005], legs === 'metal' ? 0.011 : 0.016, 10);
+        else ikRod(g, frame, bot, top, legs === 'metal' ? 0.011 : 0.017, 10);
+      }
+      if (bar) for (const sz of [-1, 1]) ikRod(g, frame, [-hw - 0.02, sh * 0.3, sz * (hd + 0.02)], [hw + 0.02, sh * 0.3, sz * (hd + 0.02)], 0.008, 6);
+      const bt = h - sh;
+      if (back === 'slat') for (let i = 0; i < 3; i++) bx(g, wood, -hw, sh + bt * (0.45 + i * 0.18), -hd - 0.012, hw, sh + bt * (0.45 + i * 0.18) + 0.05, -hd + 0.006);
+      else if (back === 'solid') rb(g, seatK === 'upholstered' ? fab : wood, -hw, sh + bt * 0.35, -hd - 0.02, hw, h, -hd + 0.02, 0.02);
+      else if (back === 'bent') { const n = 6, sw = (2 * hw) / n; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5, zc = -hd - 0.012 + 0.05 * (4 * t * t - 0.0); bx(g, wood, -hw + i * sw + 0.001, sh + bt * 0.38, zc - 0.011, -hw + (i + 1) * sw - 0.001, h, zc + 0.011); } }
+      else if (back === 'rounded') { const o = new T.Mesh(new T.CylinderGeometry(hw * 1.0, hw * 1.0, bt * 0.55, 24, 1, true, Math.PI * 0.6, Math.PI * 0.8), seatK === 'upholstered' ? fab : frame); o.material = (o.material.clone && o.material); o.position.set(0, sh + bt * 0.68, -hd + hw * 0.55); o.rotation.y = 0; g.add(o); const mm = plain(ikDark(c, 1), { side: T.DoubleSide, roughness: 0.7 }); o.material = seatK === 'upholstered' ? new T.MeshStandardMaterial({ color: lum(c) > 0.7 ? '#cfc9bd' : c, roughness: 0.9, side: T.DoubleSide }) : mm; }
+      else if (back === 'rattan') { const rt = plain('#b99a6b', { roughness: 0.9 }); bx(g, wood, -hw, sh + bt * 0.38, -hd - 0.012, hw, sh + bt * 0.38 + 0.03, -hd + 0.006); bx(g, wood, -hw, h - 0.03, -hd - 0.012, hw, h, -hd + 0.006); for (let i = 0; i < 6; i++) bx(g, rt, -hw + (i + 0.5) * (2 * hw / 6) - 0.006, sh + bt * 0.38 + 0.03, -hd - 0.008, -hw + (i + 0.5) * (2 * hw / 6) + 0.006, h - 0.03, -hd + 0.002); }
+      if (arms) for (const sx of [-1, 1]) { bx(g, wood, sx * (hw + 0.02) - 0.02, sh + 0.17, -hd, sx * (hw + 0.02) + 0.02, sh + 0.2, hd * 0.7); ikRod(g, frame, [sx * (hw + 0.02), sh, hd * 0.65], [sx * (hw + 0.02), sh + 0.17, hd * 0.65], 0.012, 8); }
+    },
+    ikOfficeChair: (g, w, d, h, c, def) => {
+      const back = ikP(def, 'back', 'mesh'), fab = MATS.fabric(lum(c) > 0.8 ? '#8c8f94' : c), blk = plain('#1d1e20', { roughness: 0.45 }), met = plain('#303236', { roughness: 0.35, metalness: 0.8 });
+      const sh = Math.min(0.5, h * 0.48), R = Math.min(w, d) / 2;
+      cy(g, met, 0, sh - 0.16, 0, 0.022, 0.14, 0.022, 12); cy(g, blk, 0, sh - 0.045, 0, 0.05, 0.025, 0.07, 16);
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; ikRod(g, blk, [0, 0.06, 0], [Math.cos(a) * R * 0.95, 0.055, Math.sin(a) * R * 0.95], 0.016, 8); sph(g, blk, Math.cos(a) * R * 0.95, 0.03, Math.sin(a) * R * 0.95, 0.028); }
+      cy(g, met, 0, 0.06, 0, 0.03, 0.04, 0.03, 12);
+      rb(g, fab, -w * 0.4, sh - 0.075, -d * 0.4, w * 0.4, sh, d * 0.42, 0.035);
+      const meshMat = back === 'mesh' ? plain('#2a2c30', { roughness: 0.95 }) : fab;
+      const bh = back === 'high' ? h - sh - 0.02 : h - sh - 0.1, bz = -d * 0.4;
+      rb(g, meshMat, -w * 0.38, sh + 0.08, bz - 0.04, w * 0.38, sh + 0.08 + bh, bz + 0.0, 0.03).rotation.x = -0.07;
+      if (back === 'high') rb(g, fab, -w * 0.2, h - 0.2, bz - 0.06, w * 0.2, h - 0.02, bz - 0.02, 0.03);
+      bx(g, blk, -0.02, sh - 0.01, bz + 0.02, 0.02, sh + 0.22, bz + 0.05);
+      for (const sx of [-1, 1]) { bx(g, blk, sx * w * 0.4 - 0.015, sh + 0.04, -d * 0.1, sx * w * 0.4 + 0.015, sh + 0.2, -d * 0.1 + 0.03); bx(g, blk, sx * w * 0.4 - 0.02, sh + 0.2, -d * 0.2, sx * w * 0.4 + 0.02, sh + 0.225, d * 0.15); }
+    },
+    ikBed: (g, w, d, h, c, def) => {
+      const head = ikP(def, 'head', 'panel'), base = ikP(def, 'base', 'legs'), kids = ikP(def, 'kids', 0), bunk = ikP(def, 'bunk', 0);
+      const wood = MATS.wood(lum(c) < 0.25 ? '#6e4a32' : '#c9a27a'), fab = MATS.fabric(c), linen = MATS.fabric('#efece6'), duvet = MATS.fabric(ikMix(c, '#ffffff', 0.55));
+      const frameM = head === 'upholstered' || head === 'wing' ? fab : head === 'metal' ? plain('#26272a', { roughness: 0.4, metalness: 0.8 }) : wood;
+      const lh = base === 'platform' ? 0.05 : base === 'storage' ? 0.04 : base === 'metal' ? 0.28 : 0.2, mt = base === 'metal' ? 0.2 : 0.22, W = w, zb = -d / 2, zf = d / 2, yM = lh + (base === 'storage' ? 0.28 : base === 'platform' ? 0.14 : 0.13);
+      const bedFrame = (y0) => {
+        const fw = W - 0.04;
+        rb(g, base === 'storage' || base === 'platform' ? frameM : base === 'metal' ? frameM : wood, -fw / 2, y0 - (base === 'storage' ? 0.28 : base === 'platform' ? 0.14 : 0.13), zb + 0.03, fw / 2, y0, zf - 0.03, 0.012);
+        if (base === 'legs' || base === 'metal') for (const sx of [-1, 1]) for (const sz of [-1, 1]) ikLeg(g, base === 'metal' ? 'metal' : 'wood', sx * (fw / 2 - 0.04), sz * (zf - 0.08), y0 - 0.13, base === 'metal' ? 0.016 : 0.032);
+        rb(g, linen, -fw / 2 + 0.02, y0, zb + 0.07, fw / 2 - 0.02, y0 + mt, zf - 0.04, 0.05);
+        rb(g, duvet, -fw / 2 + 0.005, y0 + mt - 0.02, zb + d * 0.32, fw / 2 - 0.005, y0 + mt + 0.045, zf - 0.02, 0.035);
+        const np = W > 1.3 ? 2 : 1, pw = np === 2 ? (fw - 0.2) / 2 - 0.02 : Math.min(0.5, fw - 0.2);
+        for (let i = 0; i < np; i++) { const cx = np === 2 ? (i ? 1 : -1) * ((pw + 0.04) / 2) : 0; rb(g, linen, cx - pw / 2, y0 + mt - 0.01, zb + 0.1, cx + pw / 2, y0 + mt + 0.1, zb + 0.5, 0.04).rotation.x = -0.08; }
+      };
+      bedFrame(yM);
+      const hb = head === 'none' ? 0 : Math.max(0.4, Math.min(h, head === 'wing' || head === 'upholstered' ? 1.15 : 0.95));
+      if (head === 'panel' || head === 'upholstered') rb(g, frameM, -W / 2, 0.05, zb - 0.0, W / 2, hb, zb + (head === 'upholstered' ? 0.09 : 0.04), head === 'upholstered' ? 0.04 : 0.012);
+      else if (head === 'slat') { for (let i = 0; i < 9; i++) bx(g, wood, -W / 2 + 0.03 + i * ((W - 0.1) / 8), 0.12, zb, -W / 2 + 0.07 + i * ((W - 0.1) / 8), hb, zb + 0.035); bx(g, wood, -W / 2, hb - 0.05, zb, W / 2, hb, zb + 0.045); }
+      else if (head === 'metal') { for (const sx of [-1, 1]) cy(g, frameM, sx * (W / 2 - 0.02), 0.0, zb + 0.02, 0.016, hb, 0.016, 10); for (let i = 1; i < 8; i++) cy(g, frameM, -W / 2 + 0.02 + i * ((W - 0.04) / 8), yM - 0.1, zb + 0.02, 0.008, hb - yM + 0.1, 0.008, 6); bx(g, frameM, -W / 2 + 0.02, hb - 0.03, zb + 0.005, W / 2 - 0.02, hb, zb + 0.035); }
+      else if (head === 'wing') { rb(g, frameM, -W / 2 - 0.12, 0.05, zb, W / 2 + 0.12, hb, zb + 0.1, 0.05); for (const sx of [-1, 1]) rb(g, frameM, sx * (W / 2 + 0.05) - 0.06, 0.05, zb, sx * (W / 2 + 0.05) + 0.06, hb * 0.72, zb + 0.5, 0.04); }
+      if (bunk || kids === 2) { const y2 = 1.3; bedFrame(y2); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cy(g, wood, sx * (W / 2 - 0.03), 0, sz * (zf - 0.04), 0.025, y2 + 0.5, 0.025, 8); }
+      else if (kids) { for (const sx of [-1, 1]) for (const sz of [-1, 1]) cy(g, wood, sx * (W / 2 - 0.02), 0, sz * (zf - 0.03), 0.02, 1.1, 0.02, 8); for (const sz of [-1, 1]) ikRod(g, wood, [-W / 2 + 0.02, 1.1, sz * (zf - 0.03)], [0, 1.28, sz * (zf - 0.03)], 0.018, 6), ikRod(g, wood, [W / 2 - 0.02, 1.1, sz * (zf - 0.03)], [0, 1.28, sz * (zf - 0.03)], 0.018, 6); }
+    },
+  });
+
+  /* ---------- spintos, komodos, lentynos ---------- */
+  const ikHandle = (g, kind, x, y, z, vertical) => {
+    const m = plain('#b8a58c', { roughness: 0.3, metalness: 0.85 });
+    if (kind === 'knob') { sph(g, m, x, y, z + 0.012, 0.011); return; }
+    const L = 0.12; ikRod(g, m, vertical ? [x, y - L / 2, z + 0.02] : [x - L / 2, y, z + 0.02], vertical ? [x, y + L / 2, z + 0.02] : [x + L / 2, y, z + 0.02], 0.005, 6);
+    ikRod(g, m, [x, y, z], [x, y, z + 0.02], 0.004, 6);
+  };
+  Object.assign(FURN, {
+    ikCabinet: (g, w, d, h, c, def) => {
+      const doors = ikP(def, 'doors', 0), drawers = ikP(def, 'drawers', 0), cols = ikP(def, 'cols', 1), doorK = ikP(def, 'door', 'flat'), legs = ikP(def, 'legs', 'legs'), open = ikP(def, 'open', 0), tall = ikP(def, 'tall', 0), vanity = def.ik && def.ik.type === 'vanity', basin = ikP(def, 'basin', 0), round = ikP(def, 'round', 0), low = ikP(def, 'low', 0), rail = ikP(def, 'rail', 0);
+      const wood = MATS.wood(c), body = wood, dark = plain('#242527', { roughness: 0.5 });
+      const lh = legs === 'legs' ? Math.min(0.16, h * 0.18) : legs === 'plinth' ? Math.min(0.08, h * 0.05) : 0, top = h, x0 = -w / 2, x1 = w / 2, zb = -d / 2, zf = d / 2, gap = 0.003, handleKind = tall || doors > 3 ? 'bar' : 'knob';
+      if (round) { cy(g, wood, 0, lh, 0, Math.min(w, d) / 2, top - lh, Math.min(w, d) / 2, 40); for (const a of [0.8, 2.4, 4.0, 5.5]) ikLeg(g, 'wood', Math.cos(a) * w * 0.34, Math.sin(a) * w * 0.34, lh, 0.02); sph(g, plain('#b8a58c', { metalness: 0.8, roughness: 0.3 }), 0, top * 0.7, zf + 0.0, 0.015); return; }
+      if (legs === 'legs') for (const sx of [-1, 1]) for (const sz of [-1, 1]) ikLeg(g, 'wood', sx * (w / 2 - 0.06), sz * (d / 2 - 0.06), lh, 0.026);
+      if (legs === 'plinth') bx(g, dark, x0 + 0.02, 0, zb + 0.02, x1 - 0.02, lh, zf - 0.04);
+      const yb = lh, bodyH = top - lh;
+      if (open) { // atvira (lentynos)
+        const sv = ikP(def, 'shelves', tall ? 5 : 2);
+        bx(g, body, x0, yb, zb, x0 + 0.02, top, zf); bx(g, body, x1 - 0.02, yb, zb, x1, top, zf); bx(g, body, x0, yb, zb, x1, yb + 0.02, zf); bx(g, body, x0, top - 0.02, zb, x1, top, zf); bx(g, body, x0, yb, zb, x1, top, zb + 0.008);
+        if (rail) { cy(g, plain('#aaa', { metalness: 0.9, roughness: 0.3 }), 0, top - 0.12, 0, 0.01, 0.0, 0.01, 8); const r = new T.Mesh(cylGeo(0.011, 0.011, w - 0.06, 8), plain('#9a9ca0', { metalness: 0.9, roughness: 0.3 })); r.rotation.z = Math.PI / 2; r.position.set(0, top - 0.1, 0); g.add(r); const R = rng(hashStr(def.id || 'rail')); for (let i = 0; i < 9; i++) bx(g, MATS.fabric(['#cfc9bd', '#8c8f94', '#3e4a5c', '#b0623f'][Math.floor(R() * 4)]), -w / 2 + 0.06 + i * ((w - 0.12) / 9), top - 0.95, -0.12, -w / 2 + 0.06 + i * ((w - 0.12) / 9) + 0.03, top - 0.1, 0.12); }
+        for (let i = 1; i <= sv; i++) bx(g, body, x0, yb + (bodyH * i) / (sv + 1) - 0.01, zb, x1, yb + (bodyH * i) / (sv + 1) + 0.01, zf);
+        return;
+      }
+      rb(g, body, x0, yb, zb, x1, top, zf - 0.02, 0.008); // korpusas
+      if (vanity) { // stalviršis, praustuvas ir maišytuvas
+        rb(g, plain('#ecebe7', { roughness: 0.15 }), x0 - 0.01, top - 0.03, zb - 0.01, x1 + 0.01, top + 0.01, zf + 0.012, 0.006);
+        const nb = Math.max(1, basin || 1), bw = Math.min(0.5, (w - 0.1) / nb - 0.06);
+        for (let i = 0; i < nb; i++) { const cx = nb === 1 ? 0 : (i ? 1 : -1) * w * 0.25; const o = cy(g, MATS.ceramic(), cx, top + 0.005, 0.0, bw / 2, 0.012, bw / 2 * 0.95, 32); o.scale.z = 0.8; cy(g, plain('#cfd2d4', { roughness: 0.1 }), cx, top + 0.017, 0, bw / 2 * 0.78, 0.001, bw / 2 * 0.78, 28).scale.z = 0.8; const ch = MATS.chrome(); cy(g, ch, cx, top + 0.01, zb + 0.06, 0.016, 0.16, 0.012, 12); ikRod(g, ch, [cx, top + 0.17, zb + 0.06], [cx, top + 0.15, zb + 0.14], 0.01, 8); }
+      }
+      const fy0 = yb + 0.006, fy1 = top - 0.006 - (vanity ? 0.03 : 0), fz = zf - 0.02;
+      const doorsN = Math.max(0, doors), mixed = doorsN > 0 && drawers > 0 && cols >= 1;
+      const drawerW = mixed ? w * 0.45 : drawers ? w : 0, doorW = w - drawerW;
+      if (drawers) { // stalčių stulpeliai
+        const cN = mixed ? 1 : Math.max(1, cols), cwid = drawerW / cN, rowsN = Math.max(1, drawers);
+        for (let ci = 0; ci < cN; ci++) for (let ri = 0; ri < rowsN; ri++) {
+          const fa = x0 + ci * cwid + gap, fb = x0 + (ci + 1) * cwid - gap, ya = fy0 + ((fy1 - fy0) * ri) / rowsN + gap, yb2 = fy0 + ((fy1 - fy0) * (ri + 1)) / rowsN - gap;
+          rb(g, wood, fa, ya, fz, fb, yb2, fz + 0.02, 0.004); if (doorK === 'frame') { bx(g, ikBody(ikDark(c, 0.86), { roughness: 0.7 }), fa + 0.04, ya + 0.03, fz + 0.02, fb - 0.04, yb2 - 0.03, fz + 0.0215); }
+          ikHandle(g, handleKind === 'bar' ? 'bar' : 'knob', (fa + fb) / 2, (ya + yb2) / 2 + (yb2 - ya) * 0.12, fz + 0.02, false);
+        }
+      }
+      if (doorsN) {
+        const xs = x0 + drawerW, dw = doorW / doorsN, sl = doorK === 'slide' || doorK === 'mirror';
+        if (sl) { bx(g, dark, x0, top - 0.02, fz - 0.02, x1, top, fz + 0.03); bx(g, dark, x0, yb, fz - 0.02, x1, yb + 0.02, fz + 0.03); }
+        for (let i = 0; i < doorsN; i++) {
+          const fa = xs + i * dw + (sl ? -0.01 : gap), fb = xs + (i + 1) * dw - (sl ? -0.01 : gap), z0 = sl ? fz - 0.005 + (i % 2) * 0.022 : fz;
+          const dm = doorK === 'mirror' ? cached('ikmirror', () => new T.MeshStandardMaterial({ color: '#dde5e9', metalness: 0.55, roughness: 0.06 })) : doorK === 'glass' ? MATS.glass() : wood, ya = fy0 + (sl ? 0.02 : 0), yb2 = fy1 - (sl ? 0.02 : 0);
+          if (doorK === 'glass') { bx(g, wood, fa, ya, z0, fa + 0.03, yb2, z0 + 0.02); bx(g, wood, fb - 0.03, ya, z0, fb, yb2, z0 + 0.02); bx(g, wood, fa, ya, z0, fb, ya + 0.03, z0 + 0.02); bx(g, wood, fa, yb2 - 0.03, z0, fb, yb2, z0 + 0.02); bx(g, dm, fa + 0.03, ya + 0.03, z0 + 0.008, fb - 0.03, yb2 - 0.03, z0 + 0.012); }
+          else if (doorK === 'slat') { rb(g, dark, fa, ya, z0, fb, yb2, z0 + 0.012, 0.003); const n = Math.max(4, Math.round((fb - fa) / 0.04)); for (let k = 0; k < n; k++) bx(g, wood, fa + k * ((fb - fa) / n) + 0.004, ya + 0.01, z0 + 0.012, fa + (k + 1) * ((fb - fa) / n) - 0.004, yb2 - 0.01, z0 + 0.03); }
+          else if (doorK === 'frame') { rb(g, wood, fa, ya, z0, fb, yb2, z0 + 0.02, 0.004); bx(g, ikBody(ikDark(c, 0.88), { roughness: 0.7 }), fa + 0.05, ya + 0.05, z0 + 0.02, fb - 0.05, yb2 - 0.05, z0 + 0.0215); }
+          else rb(g, dm, fa, ya, z0, fb, yb2, z0 + 0.02, 0.004);
+          if (!sl) ikHandle(g, handleKind, i % 2 ? fa + 0.04 : fb - 0.04, tall ? (ya + yb2) / 2 : yb2 - 0.1, z0 + 0.02, tall);
+          else bx(g, plain('#2a2b2e', { metalness: 0.7 }), (i % 2 ? fa + 0.03 : fb - 0.03) - 0.004, (ya + yb2) / 2 - 0.12, z0 + 0.02, (i % 2 ? fa + 0.03 : fb - 0.03) + 0.004, (ya + yb2) / 2 + 0.12, z0 + 0.026);
+        }
+      }
+    },
+    ikShelf: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'grid'), wood = MATS.wood(c), n = Math.max(1, ikP(def, 'shelves', 4)), cols = Math.max(1, ikP(def, 'cols', 1)), t = 0.022, R = rng(hashStr(def.id || 'shelf')), x0 = -w / 2, x1 = w / 2, zb = -d / 2, zf = d / 2;
+      const books = (xa, xb, y, dep, hmax) => { let x = xa + 0.01; const pal = ['#8c8f94', '#3e4a5c', '#b0623f', '#d8cbb6', '#6f7d5c', '#2d2e30', '#e9e6df', '#c9a27a']; while (x < xb - 0.03) { const bw = 0.02 + R() * 0.025, bh = Math.min(hmax - 0.03, 0.18 + R() * 0.14); if (R() < 0.12) { x += 0.05 + R() * 0.1; continue; } bx(g, plain(pal[Math.floor(R() * pal.length)], { roughness: 0.8 }), x, y, zb + 0.03, x + bw, y + bh, zb + 0.03 + Math.min(dep - 0.06, 0.14 + R() * 0.08)); x += bw + 0.002; } };
+      if (kind === 'float') { for (let i = 0; i < n; i++) bx(g, wood, x0, i * (h / n) - 0.0, zb, x1, i * (h / n) + 0.04, zf); return; }
+      if (kind === 'bracket') { bx(g, wood, x0, 0.05, zb, x1, 0.075, zf); for (const sx of [-0.7, 0.7]) { const x = sx * w / 2 * 0.8; bx(g, ikBody('#202123'), x - 0.008, 0.0, zb, x + 0.008, 0.05, zb + 0.01); bx(g, ikBody('#202123'), x - 0.008, 0.045, zb, x + 0.008, 0.05, zf - 0.02); } return; }
+      if (kind === 'hooks') { rb(g, wood, x0, 0, zb, x1, h, zb + 0.02, 0.006); const hk = Math.max(3, Math.round(w / 0.18)); for (let i = 0; i < hk; i++) { const x = x0 + (i + 0.5) * (w / hk); ikRod(g, ikBody('#202123', { metalness: 0.7 }), [x, h * 0.72, zb + 0.02], [x, h * 0.72, zb + 0.07], 0.007, 6); sph(g, ikBody('#202123'), x, h * 0.72, zb + 0.075, 0.013); } if (ikP(def, 'shelf', 0)) bx(g, wood, x0, h * 0.9, zb, x1, h * 0.9 + 0.025, zb + Math.max(0.12, d * 0.8)); return; }
+      if (kind === 'ladder') {
+        const lean = Math.min(0.28, d * 0.9);
+        for (const sx of [-1, 1]) ikRod(g, wood, [sx * (w / 2 - 0.02), 0, zf - 0.02], [sx * (w / 2 - 0.02), h, zb + 0.02], 0.02, 8);
+        for (let i = 0; i < n; i++) { const y = 0.2 + (h - 0.3) * (i / Math.max(1, n - 1)), k = 1 - y / h, dep = Math.max(0.06, (zf - zb) * k * 0.9 + 0.05); bx(g, wood, x0 + 0.01, y, zb + (1 - k) * (zf - zb) * 0 + 0.02 + (y / h) * 0, x1 - 0.01, y + 0.03, zb + 0.02 + Math.min(d, dep)); }
+        return;
+      }
+      if (kind === 'metal') { const m = plain('#1d1e20', { roughness: 0.4, metalness: 0.8 }); for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, m, sx * (w / 2 - 0.015) - 0.013, 0, sz * (d / 2 - 0.015) - 0.013, sx * (w / 2 - 0.015) + 0.013, h, sz * (d / 2 - 0.015) + 0.013); for (let i = 0; i <= n; i++) { const y = 0.05 + (h - 0.07) * (i / n); bx(g, wood, x0, y, zb, x1, y + 0.03, zf); if (i < n) books(x0, x1, y + 0.03, d, (h - 0.07) / n - 0.03); } for (const sz of [-1, 1]) bx(g, m, x0, 0.3, sz * (d / 2 - 0.015) - 0.004, x1, 0.32, sz * (d / 2 - 0.015) + 0.004); return; }
+      // grid / book
+      bx(g, wood, x0, 0, zb, x0 + t, h, zf); bx(g, wood, x1 - t, 0, zb, x1, h, zf); bx(g, wood, x0, 0.06, zb, x1, 0.06 + t, zf); bx(g, wood, x0, h - t, zb, x1, h, zf); bx(g, wood, x0, 0, zb, x1, h, zb + 0.008);
+      bx(g, ikBody('#202123', { roughness: 0.6 }), x0 + t, 0, zb + 0.02, x1 - t, 0.06, zf - 0.04);
+      for (let i = 1; i <= cols - 1; i++) bx(g, wood, x0 + (i * w) / cols - t / 2, 0.06, zb, x0 + (i * w) / cols + t / 2, h - t, zf);
+      const hh = h - 0.06 - t;
+      for (let i = 1; i < n; i++) bx(g, wood, x0 + t, 0.06 + t + (hh * i) / n - t / 2, zb, x1 - t, 0.06 + t + (hh * i) / n + t / 2, zf);
+      const doorRows = ikP(def, 'doors', 0) ? 2 : 0;
+      for (let i = 0; i < n && ikP(def, 'books', 1); i++) { const y = 0.06 + t + (hh * i) / n + (i ? t / 2 : 0); if (R() < 0.7 || kind === 'book') for (let ci = 0; ci < cols; ci++) if (R() < 0.75) books(x0 + t + (ci * (w - 2 * t)) / cols, x0 + t + ((ci + 1) * (w - 2 * t)) / cols, y, d, hh / n - 0.02); }
+      if (doorRows) for (let ci = 0; ci < cols; ci++) { rb(g, wood, x0 + t + (ci * (w - 2 * t)) / cols + 0.003, 0.07, zf - 0.015, x0 + t + ((ci + 1) * (w - 2 * t)) / cols - 0.003, 0.06 + hh * 0.42, zf + 0.005, 0.004); sph(g, plain('#b8a58c', { metalness: 0.8, roughness: 0.3 }), x0 + t + ((ci + 0.5) * (w - 2 * t)) / cols, 0.06 + hh * 0.3, zf + 0.012, 0.011); }
+    },
+  });
+
+  /* ================= DEKORACIJOS ================= */
+  const IK_PAL = [['#d8cbb6', '#b0623f', '#3e4a5c', '#f2efe8', '#6f7d5c'], ['#2b2b2c', '#d9b26a', '#f2efe8', '#8c8f94', '#b0623f'], ['#cfd6d8', '#6e8c8a', '#f2efe8', '#3e4a5c', '#d8cbb6'], ['#e9d8c4', '#c58f6a', '#8a5a4a', '#f2efe8', '#6f7d5c'], ['#f2efe8', '#d9a6a0', '#8c8f94', '#2d2e30', '#d8cbb6'], ['#1f3a5f', '#d8b84a', '#f2efe8', '#6e8c8a', '#b0623f']];
+  function ikArtTex(seed, motif, aspect) {
+    return cached('ikart|' + seed + '|' + motif + '|' + aspect.toFixed(2), () => {
+      const W = 256, Hh = Math.max(64, Math.round(256 / aspect)), cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+      const x = cv.getContext('2d'), R = rng(hashStr(seed + motif)), pal = IK_PAL[Math.floor(R() * IK_PAL.length)], pick = () => pal[Math.floor(R() * pal.length)];
+      x.fillStyle = pal[3]; x.fillRect(0, 0, W, Hh);
+      if (motif === 'blocks') { const cs = 3 + Math.floor(R() * 2); let xx = 0; for (let i = 0; i < cs; i++) { const ww = (W / cs) * (0.7 + R() * 0.6); let yy = 0; const rs = 2 + Math.floor(R() * 2); for (let j = 0; j < rs; j++) { const hh = (Hh / rs) * (0.7 + R() * 0.6); x.fillStyle = pick(); x.fillRect(xx, yy, ww, hh); yy += hh; } xx += ww; } }
+      else if (motif === 'circles') { for (let i = 0; i < 5; i++) { x.fillStyle = pick(); x.globalAlpha = 0.55 + R() * 0.4; x.beginPath(); x.arc(W * (0.15 + R() * 0.7), Hh * (0.2 + R() * 0.6), Hh * (0.14 + R() * 0.28), 0, Math.PI * 2); x.fill(); } x.globalAlpha = 1; }
+      else if (motif === 'lines') { x.lineWidth = 3 + R() * 3; for (let i = 0; i < 11; i++) { x.strokeStyle = pick(); x.beginPath(); const y0 = (i + 0.5) * (Hh / 11); x.moveTo(0, y0); for (let k = 0; k <= 8; k++) x.lineTo((k / 8) * W, y0 + Math.sin(k * 0.9 + i) * Hh * 0.05); x.stroke(); } }
+      else if (motif === 'land') { const sky = x.createLinearGradient(0, 0, 0, Hh * 0.6); sky.addColorStop(0, pal[3]); sky.addColorStop(1, pal[0]); x.fillStyle = sky; x.fillRect(0, 0, W, Hh); x.fillStyle = pick(); x.globalAlpha = 0.9; x.beginPath(); x.arc(W * (0.3 + R() * 0.4), Hh * 0.42, Hh * 0.13, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1; for (let i = 0; i < 4; i++) { x.fillStyle = pal[(i + 1) % 5]; x.beginPath(); x.moveTo(0, Hh); x.lineTo(0, Hh * (0.55 + i * 0.1)); for (let k = 1; k <= 6; k++) x.lineTo((k / 6) * W, Hh * (0.5 + i * 0.1) + Math.sin(k * 1.7 + i * 2) * Hh * 0.06); x.lineTo(W, Hh); x.closePath(); x.fill(); } }
+      else if (motif === 'arches') { const n = 4; for (let i = 0; i < n; i++) { x.fillStyle = pick(); const aw = W / (n + 1) * 0.9, ax = (i + 0.6) * (W / (n + 0.4)); x.beginPath(); x.moveTo(ax - aw / 2, Hh * 0.95); x.lineTo(ax - aw / 2, Hh * 0.45); x.arc(ax, Hh * 0.45, aw / 2, Math.PI, 0); x.lineTo(ax + aw / 2, Hh * 0.95); x.closePath(); x.fill(); } }
+      else { x.strokeStyle = pal[4]; x.lineWidth = 3; x.beginPath(); x.moveTo(W * 0.5, Hh); x.quadraticCurveTo(W * 0.45, Hh * 0.5, W * 0.5, Hh * 0.08); x.stroke(); for (let i = 0; i < 8; i++) { const yy = Hh * (0.9 - i * 0.1), sd = i % 2 ? 1 : -1; x.fillStyle = i % 3 ? pal[4] : pal[1]; x.beginPath(); x.ellipse(W * 0.5 + sd * W * 0.12, yy, W * 0.11, Hh * 0.04, sd * 0.5, 0, Math.PI * 2); x.fill(); } }
+      const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const m = new T.MeshStandardMaterial({ map: t, roughness: 0.8 }); return m;
+    });
+  }
+  Object.assign(FURN, {
+    ikArt: (g, w, d, h, c, def, it) => {
+      const motif = ikP(def, 'motif', 'blocks'), fm = c && lum(c) > 0.9 ? plain('#f2f2ef', { roughness: 0.5 }) : /^#d9b26a$/i.test(c) ? plain('#d9b26a', { roughness: 0.3, metalness: 0.85 }) : plain(c, { roughness: 0.45, metalness: lum(c) > 0.55 && lum(c) < 0.8 ? 0.6 : 0.1 });
+      const fw = Math.max(0.018, Math.min(0.05, Math.min(w, h) * 0.06)), dz = Math.max(0.02, Math.min(d, 0.04)), z0 = -d / 2, mat = Math.min(0.05, Math.min(w, h) * 0.08);
+      bx(g, fm, -w / 2, 0, z0, w / 2, fw, z0 + dz); bx(g, fm, -w / 2, h - fw, z0, w / 2, h, z0 + dz); bx(g, fm, -w / 2, fw, z0, -w / 2 + fw, h - fw, z0 + dz); bx(g, fm, w / 2 - fw, fw, z0, w / 2, h - fw, z0 + dz);
+      bx(g, plain('#f5f3ee', { roughness: 0.9 }), -w / 2 + fw, fw, z0 + 0.003, w / 2 - fw, h - fw, z0 + 0.006);
+      const iw = w - 2 * fw - 2 * mat, ih = h - 2 * fw - 2 * mat, tm = ikArtTex((def && def.id) || 'art', motif, iw / ih);
+      const o = new T.Mesh(new T.PlaneGeometry(iw, ih), tm); o.position.set(0, h / 2, z0 + 0.0075); g.add(o);
+    },
+    ikMirror: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'rect'), fm = plain(c, { roughness: 0.4, metalness: lum(c) > 0.5 && lum(c) < 0.8 ? 0.7 : 0.15 }), mir = cached('ikmirror', () => new T.MeshStandardMaterial({ color: '#dde5e9', metalness: 0.55, roughness: 0.06 })), fw = 0.022, z0 = -d / 2, dz = Math.max(0.02, d);
+      if (shape === 'round' || shape === 'oval') {
+        const R = Math.min(w, h) / 2, sx = shape === 'oval' ? w / h : 1, hh = shape === 'oval' ? h / 2 : R;
+        const m = new T.Mesh(cylGeo(hh, hh, 0.006, 48), mir); m.rotation.x = Math.PI / 2; m.position.set(0, h / 2, z0 + dz - 0.004); m.scale.x = shape === 'oval' ? w / h : 1; g.add(m);
+        const r = new T.Mesh(new T.TorusGeometry(hh, fw / 2, 10, 56), fm); r.position.set(0, h / 2, z0 + dz - 0.01); r.scale.x = shape === 'oval' ? w / h : 1; g.add(r);
+        bx(g, plain('#222', { roughness: 0.8 }), -0.001, 0, z0, 0.001, 0.001, z0 + 0.001);
+        return;
+      }
+      const sh = new T.Shape(); const arch = shape === 'arch' || shape === 'floor';
+      sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); if (arch) { sh.lineTo(w / 2, h - w / 2); sh.absarc(0, h - w / 2, w / 2, 0, Math.PI, false); } else { sh.lineTo(w / 2, h); sh.lineTo(-w / 2, h); } sh.lineTo(-w / 2, 0);
+      const hole = new T.Path(); const iw = w / 2 - fw; hole.moveTo(-iw, fw); hole.lineTo(-iw, arch ? h - w / 2 : h - fw); if (arch) hole.absarc(0, h - w / 2, iw, Math.PI, 0, true); else { hole.lineTo(iw, h - fw); } hole.lineTo(iw, fw); hole.lineTo(-iw, fw); sh.holes.push(hole);
+      const fr = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.022, bevelEnabled: false }), fm); fr.position.z = z0 + dz - 0.022; g.add(fr);
+      const ms = new T.Shape(); ms.moveTo(-iw, fw); ms.lineTo(iw, fw); if (arch) { ms.lineTo(iw, h - w / 2); ms.absarc(0, h - w / 2, iw, 0, Math.PI, false); } else { ms.lineTo(iw, h - fw); ms.lineTo(-iw, h - fw); } ms.lineTo(-iw, fw);
+      const mm = new T.Mesh(new T.ShapeGeometry(ms), mir); mm.position.z = z0 + dz - 0.012; g.add(mm);
+      if (shape === 'floor') { bx(g, fm, -w / 2 + 0.03, 0, z0 + dz - 0.03, -w / 2 + 0.05, 0.02, z0 + dz + 0.3); bx(g, fm, w / 2 - 0.05, 0, z0 + dz - 0.03, w / 2 - 0.03, 0.02, z0 + dz + 0.3); }
+    },
+    ikRug: (g, w, d, h, c, def) => {
+      const pat = ikP(def, 'pattern', 'plain'), round = ikP(def, 'round', 0), th = pat === 'shag' ? 0.03 : 0.014, fab = MATS.fabric(c), dk = MATS.fabric(ikDark(c, 0.78)), lt = MATS.fabric(ikMix(c, '#ffffff', 0.45));
+      if (round) { const R = Math.min(w, d) / 2; cy(g, fab, 0, 0, 0, R, th, R, 56); if (pat === 'border') { ikTorus(g, dk, 0, th, 0, R * 0.9, 0.012, Math.PI / 2); } else if (pat === 'stripe') for (let i = 1; i <= 4; i++) ikTorus(g, i % 2 ? dk : lt, 0, th, 0, R * (0.2 + i * 0.17), 0.01, Math.PI / 2); return; }
+      rb(g, fab, -w / 2, 0, -d / 2, w / 2, th, d / 2, 0.004);
+      if (pat === 'border') { const e = 0.07; bx(g, dk, -w / 2 + e, th, -d / 2 + e, w / 2 - e, th + 0.003, -d / 2 + e + 0.025); bx(g, dk, -w / 2 + e, th, d / 2 - e - 0.025, w / 2 - e, th + 0.003, d / 2 - e); bx(g, dk, -w / 2 + e, th, -d / 2 + e, -w / 2 + e + 0.025, th + 0.003, d / 2 - e); bx(g, dk, w / 2 - e - 0.025, th, -d / 2 + e, w / 2 - e, th + 0.003, d / 2 - e); }
+      else if (pat === 'stripe') { const n = Math.max(5, Math.round(d / 0.22)); for (let i = 0; i < n; i += 2) bx(g, dk, -w / 2, th, -d / 2 + (i * d) / n, w / 2, th + 0.002, -d / 2 + ((i + 1) * d) / n); }
+      else if (pat === 'shag') { const R = rng(hashStr(def.id || 'rug')); for (let i = 0; i < 90; i++) bx(g, lt, -w / 2 + R() * w * 0.96, th, -d / 2 + R() * d * 0.96, -w / 2 + R() * w * 0.96 + 0.05, th + 0.004, -d / 2 + R() * d * 0.96 + 0.05); }
+    },
+    ikCurtain: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'linen'), z0 = -d / 2, rod = ikBody('#2b2b2c', { metalness: 0.6 });
+      const fm = kind === 'sheer' ? new T.MeshStandardMaterial({ color: c, roughness: 0.95, transparent: true, opacity: 0.55, side: T.DoubleSide, depthWrite: false }) : kind === 'blackout' ? new T.MeshStandardMaterial({ color: ikDark(c, 0.7), roughness: 0.98, side: T.DoubleSide }) : new T.MeshStandardMaterial({ color: c, roughness: 0.95, side: T.DoubleSide });
+      const cm = cached('ikcurt|' + kind + '|' + c, () => fm);
+      if (kind === 'roller') { cy(g, rod, 0, h - 0.04, z0 + 0.03, 0.022, 0.0, 0.022, 14); const r = new T.Mesh(cylGeo(0.022, 0.022, w, 16), plain('#e9e6df')); r.rotation.z = Math.PI / 2; r.position.set(0, h - 0.03, z0 + 0.03); g.add(r); bx(g, cm, -w / 2, h * 0.28, z0 + 0.04, w / 2, h - 0.04, z0 + 0.044); bx(g, plain('#e9e6df'), -w / 2, h * 0.28 - 0.015, z0 + 0.035, w / 2, h * 0.28 + 0.005, z0 + 0.05); return; }
+      if (kind === 'venetian') { const n = Math.round(h / 0.03); for (let i = 0; i < n * 0.8; i++) { const o = bx(g, cm, -w / 2 + 0.01, h - 0.06 - i * 0.03, z0 + 0.02, w / 2 - 0.01, h - 0.06 - i * 0.03 + 0.024, z0 + 0.05); o.rotation.x = 0.35; } bx(g, rod, -w / 2, h - 0.05, z0 + 0.015, w / 2, h, z0 + 0.06); return; }
+      if (kind === 'pleat') { const n = Math.round(h * 0.75 / 0.03); for (let i = 0; i < n; i++) { const y = h - 0.06 - i * 0.03; const o1 = bx(g, cm, -w / 2, y - 0.03, z0 + 0.03, w / 2, y, z0 + 0.033); o1.rotation.x = i % 2 ? 0.55 : -0.55; } bx(g, rod, -w / 2, h - 0.05, z0 + 0.015, w / 2, h, z0 + 0.06); return; }
+      const rl = new T.Mesh(cylGeo(0.011, 0.011, w + 0.12, 10), rod); rl.rotation.z = Math.PI / 2; rl.position.set(0, h - 0.04, z0 + 0.05); g.add(rl); sph(g, rod, -w / 2 - 0.07, h - 0.04, z0 + 0.05, 0.022); sph(g, rod, w / 2 + 0.07, h - 0.04, z0 + 0.05, 0.022);
+      const pw = w * 0.34, n = Math.max(8, Math.round(pw / 0.045));
+      for (const sd of [-1, 1]) for (let i = 0; i < n; i++) { const t = i / n, x = sd * (w / 2 - t * pw) , amp = 0.03 + 0.012 * Math.sin(i * 1.3), zz = z0 + 0.05 + Math.sin(i * Math.PI * 0.9) * amp; const o = bx(g, cm, x - pw / n * 0.85, 0.02, zz - 0.006, x + pw / n * 0.85, h - 0.05, zz + 0.006); o.position.y += 0.0; }
+      if (kind !== 'sheer') for (const sd of [-1, 1]) bx(g, plain(ikDark(c, 0.55), { roughness: 0.9 }), sd * (w / 2 - pw * 0.5) - 0.02, h * 0.42, z0 + 0.0, sd * (w / 2 - pw * 0.5) + 0.02, h * 0.42 + 0.035, z0 + 0.11);
+    },
+    ikPlant: (g, w, d, h, c, def) => {
+      const kind = ikP(def, 'kind', 'ficus'), R = rng(hashStr((def.id || 'plant') + kind)), pr = Math.max(0.08, Math.min(w, d) * (kind === 'cactus' ? 0.32 : 0.3)), ph = Math.min(0.42, h * 0.3), cer = plain(c, { roughness: 0.25 });
+      ikLathe(g, cer, [[pr * 0.7, 0], [pr, ph * 0.2], [pr * 1.08, ph * 0.7], [pr * 1.04, ph]], 0, 0, 0, 36); cy(g, MATS.soil(), 0, ph - 0.025, 0, pr * 1.0, 0.02, pr * 1.0, 28);
+      const lf = (col) => MATS.leaf(col);
+      const leaf = (x, y, z, sx, sy, sz, col, rx, ry, rz) => { const o = sph(g, lf(col), x, y, z, 1, sx, sy, sz, 1); o.rotation.set(rx || 0, ry || 0, rz || 0); return o; };
+      const g1 = ['#3e6b2c', '#4f7f35', '#5a8c3a', '#2f5a28'];
+      if (kind === 'ficus' || kind === 'olive') {
+        const olive = kind === 'olive', tc = olive ? '#6b5a47' : '#5a4330';
+        ikTube(g, plain(tc, { roughness: 1 }), [[0, ph - 0.01, 0], [olive ? 0.03 : 0.0, ph + (h - ph) * 0.35, olive ? -0.02 : 0.0], [olive ? -0.03 : 0.02, ph + (h - ph) * 0.65, olive ? 0.03 : 0.0]], olive ? 0.02 : 0.015, 12);
+        const n = olive ? 44 : 34, cr = Math.min(w, d) * (olive ? 0.5 : 0.46);
+        for (let i = 0; i < n; i++) { const a = R() * Math.PI * 2, t = R(), rad = cr * Math.sqrt(R()) * (0.4 + 0.6 * Math.sin(t * Math.PI)), y = ph + (h - ph) * (0.42 + 0.56 * t); const col = olive ? ['#7d8f6b', '#8da079', '#6f8160'][Math.floor(R() * 3)] : g1[Math.floor(R() * 4)]; leaf(Math.cos(a) * rad, y, Math.sin(a) * rad, olive ? 0.07 : 0.11, olive ? 0.02 : 0.045, olive ? 0.03 : 0.07, col, R() * 1.2, R() * 6, R() * 1.2); }
+      } else if (kind === 'monstera') {
+        for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + R(), len = (h - ph) * (0.5 + R() * 0.5), tip = [Math.cos(a) * Math.min(w, d) * 0.42 * (0.4 + R() * 0.6), ph + len, Math.sin(a) * Math.min(w, d) * 0.42 * (0.4 + R() * 0.6)]; ikRod(g, plain('#4a6a38', { roughness: 0.9 }), [0, ph, 0], tip, 0.006, 6); const o = sph(g, lf(g1[i % 4]), tip[0], tip[1], tip[2], 1, 0.15, 0.008, 0.12, 1); o.rotation.set(0.5 * (R() - 0.5), a, 0.5 * (R() - 0.5)); }
+      } else if (kind === 'snake') {
+        for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + R(), r0 = pr * 0.35 * R(), hh = (h - ph) * (0.5 + R() * 0.5); const o = bx(g, lf(i % 2 ? '#3d6b3a' : '#4d7a3c'), -0.03, 0, -0.006, 0.03, hh, 0.006); o.position.set(Math.cos(a) * r0, ph + hh / 2, Math.sin(a) * r0); o.rotation.set(Math.sin(a) * 0.12, a * 2, -Math.cos(a) * 0.12); }
+      } else if (kind === 'palm') {
+        ikTube(g, plain('#6b5640', { roughness: 1 }), [[0, ph, 0], [0.02, ph + (h - ph) * 0.5, 0.01], [0.0, h * 0.86, 0]], 0.02, 10);
+        for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + 0.2, L = Math.min(w, d) * 0.55; ikTube(g, lf('#4f7f35'), [[0, h * 0.86, 0], [Math.cos(a) * L * 0.5, h * 0.93, Math.sin(a) * L * 0.5], [Math.cos(a) * L, h * 0.82, Math.sin(a) * L]], 0.012, 12); const o = sph(g, lf(g1[i % 4]), Math.cos(a) * L * 0.62, h * 0.9, Math.sin(a) * L * 0.62, 1, 0.16, 0.012, 0.045, 1); o.rotation.y = -a; }
+      } else { // kaktusas
+        const hh = h - ph; const body = new T.Mesh(cylGeo(pr * 0.5, pr * 0.55, hh, 18), lf('#4a7a4a')); body.position.set(0, ph + hh / 2, 0); g.add(body); sph(g, lf('#4a7a4a'), 0, h, 0, pr * 0.5, 1, 0.6, 1, 1);
+        for (const sd of [-1, 1]) { ikTube(g, lf('#4a7a4a'), [[sd * pr * 0.5, ph + hh * 0.35, 0], [sd * pr * 1.1, ph + hh * 0.38, 0], [sd * pr * 1.15, ph + hh * 0.7, 0]], pr * 0.22, 12); sph(g, lf('#4a7a4a'), sd * pr * 1.15, ph + hh * 0.7, 0, pr * 0.22); }
+      }
+    },
+    ikCushion: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'square'), fab = MATS.fabric(c);
+      if (shape === 'round') { cy(g, fab, 0, 0, 0, Math.min(w, d) / 2, Math.max(h, 0.1), Math.min(w, d) / 2 * 0.96, 32).rotation.x = 0; return; }
+      const o = rb(g, fab, -w / 2, 0, -d * 0.2, w / 2, Math.max(h, 0.1), d * 0.2, Math.min(0.05, h * 0.45)); o.rotation.x = -0.2; o.position.y += 0.12;
+      bx(g, MATS.fabric(ikDark(c, 0.8)), -w / 2 + 0.01, 0.1 + 0.12 * 0.5, -0.004, w / 2 - 0.01, 0.1 + 0.12 * 0.5 + 0.003, 0.004);
+    },
+    ikVase: (g, w, d, h, c, def) => {
+      const shape = ikP(def, 'shape', 'bottle'), R = Math.min(w, d) / 2, cer = plain(c, { roughness: 0.18 });
+      const prof = shape === 'bulb' ? [[R * 0.45, 0], [R * 0.9, h * 0.25], [R, h * 0.45], [R * 0.7, h * 0.7], [R * 0.3, h * 0.82], [R * 0.34, h]] : shape === 'cyl' ? [[R * 0.7, 0], [R * 0.78, h * 0.5], [R * 0.74, h]] : [[R * 0.6, 0], [R * 0.95, h * 0.25], [R * 0.7, h * 0.5], [R * 0.2, h * 0.75], [R * 0.2, h * 0.95], [R * 0.28, h]];
+      ikLathe(g, cer, prof, 0, 0, 0, 32);
+      const Rr = rng(hashStr(def.id || 'vase')); for (let i = 0; i < 5; i++) { const tip = [(Rr() - 0.5) * R * 1.6, h + 0.25 + Rr() * 0.25, (Rr() - 0.5) * R * 1.2]; ikRod(g, plain('#8a7a5a', { roughness: 1 }), [0, h - 0.02, 0], tip, 0.0035, 5); sph(g, MATS.leaf('#b8a584'), tip[0], tip[1], tip[2], 0.02, 1, 1.6, 1, 0); }
+    },
+  });

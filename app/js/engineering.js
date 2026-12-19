@@ -715,7 +715,8 @@
       const E = (flux * nd.UF * X.MF) / A;
       const bb = G.bbox(r.pts);
       let dmax = 0, far = null;
-      for (let x = bb.x0 + 12.5; x < bb.x1; x += 25) for (let y = bb.y0 + 12.5; y < bb.y1; y += 25) {
+      const stL = 25 * Math.max(1, Math.sqrt(Math.max(1, bb.w * bb.h) / 625 / 3000)); // E1: labai didelėje patalpoje (> ~190 m²) – retesnis tinklelis (apsauga nuo užstrigimo)
+      for (let x = bb.x0 + 12.5; x < bb.x1; x += stL) for (let y = bb.y0 + 12.5; y < bb.y1; y += stL) {
         if (!G.inPoly([x, y], r.pts)) continue;
         const dd = pts.length ? Math.min(...pts.map((q) => Math.hypot(q.x - x, q.y - y))) : Infinity;
         if (dd > dmax) { dmax = dd; far = [x, y]; }
@@ -919,7 +920,7 @@
         });
         // likusios vietos tolygiai palei sienas
         let target = SOCK[type] != null ? SOCK[type] : 2;
-        if (['living', 'dining', 'kitchen', 'gym', 'garage'].includes(type)) target = Math.max(target, Math.round(R.area / (type === 'kitchen' ? 12 : 9)));
+        if (['living', 'dining', 'kitchen', 'gym', 'garage'].includes(type)) target = Math.max(target, Math.min(40, Math.round(R.area / (type === 'kitchen' ? 12 : 9)))); // E1: ne daugiau 40 (apsauga nuo užstrigimo labai didelėje patalpoje)
         const have = S.filter((q) => !(type === 'kitchen' && q.grp === 'kitchen')).length + userS.length;
         const need = Math.max(0, target - have);
         if (need) {
@@ -2681,11 +2682,14 @@
       const lp = d.elec.filter((q) => q.level === li && q.room === roomId && LUXT.has(q.t)).map((q) => [q.x, q.y]).concat(itemsIn(p, r).filter((it) => (N.ITEMS[it.cat] || {}).price === 'ELE-04').map((it) => [it.x, it.y]));
       const wd = (pt) => Math.min(...r.pts.map((v, i) => G.proj(v, r.pts[(i + 1) % r.pts.length], pt).d));
       const samp = [];
-      for (let x = bb.x0 + 20; x < bb.x1; x += 40) for (let y = bb.y0 + 20; y < bb.y1; y += 40) if (G.inPoly([x, y], r.pts)) samp.push([x, y, lp.length ? Math.min(...lp.map((v) => Math.hypot(v[0] - x, v[1] - y))) : 1e9]);
+      // E1 (kritikas, T-užstrigimas): labai didelėje patalpoje (pvz. 50 × 40 m) tinklelis retinamas, kad paieška neužkabintų programos;
+      // iki ~190 m² (vertinimo taškai) ir ~135 m² (kandidatai) žingsnis nepakitęs – rezultatas toks pat kaip anksčiau
+      const ar = Math.max(1, bb.w * bb.h), stS = 40 * Math.max(1, Math.sqrt(ar / 1600 / 1200)), stP = 30 * Math.max(1, Math.sqrt(ar / 900 / 1500));
+      for (let x = bb.x0 + 20; x < bb.x1; x += stS) for (let y = bb.y0 + 20; y < bb.y1; y += stS) if (G.inPoly([x, y], r.pts)) samp.push([x, y, lp.length ? Math.min(...lp.map((v) => Math.hypot(v[0] - x, v[1] - y))) : 1e9]);
       // pirmiausia griežti atstumai (80 cm nuo sienų ašių, 60 cm tarp šviestuvų), nepavykus – sušvelninti (50 / 40 cm)
       const pick = (wMin, gMin) => {
         let best = null;
-        for (let x = bb.x0 + 15; x < bb.x1; x += 30) for (let y = bb.y0 + 15; y < bb.y1; y += 30) {
+        for (let x = bb.x0 + 15; x < bb.x1; x += stP) for (let y = bb.y0 + 15; y < bb.y1; y += stP) {
           const pt = [x, y];
           if (!G.inPoly(pt, r.pts) || wd(pt) < wMin) continue;
           if (vent.some((v) => G.dist(pt, [v.x, v.y]) < 40) || det.some((q) => G.dist(pt, [q.x, q.y]) < 55)) continue;

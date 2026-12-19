@@ -105,7 +105,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const zc = await pg.evaluate(() => {
     const v = N.App.zoneIssues(), cl = N.Norms.checklist(N.App.p), D = N.Core.derive(N.App.p);
     const miss = (D.cost.lines || []).filter((l) => l.src === 'missing' || N.PriceUnc.status(l) === 'missing').length;
-    const shown = {}; document.querySelectorAll('#steps .zc').forEach((b) => { shown[b.dataset.zc] = +b.textContent; });
+    const shown = {}; document.querySelectorAll('#steps .zc').forEach((b) => { shown[b.dataset.zc] = parseInt(b.textContent, 10); /* E1: „2 be kainos“ – skaičius + žodis */ });
     const tot = Object.values(v).reduce((a, x) => a + x.price.length + x.norm.length, 0);
     return { shown, tot, want: cl.filter((c) => c.state === 'nepatikrinta').length + miss, sum: Object.values(shown).reduce((a, n) => a + n, 0) };
   });

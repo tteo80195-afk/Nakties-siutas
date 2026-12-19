@@ -23,6 +23,23 @@
   .t-zg{fill:light-dark(#3d5f2a,#cfe6b8);font-weight:700;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
   .t-zgb{fill:none;stroke:light-dark(#4f7a3a,#9fcf7f);stroke-width:1.4px;stroke-dasharray:7 4;vector-effect:non-scaling-stroke;pointer-events:none}
   .fd-prof{width:100%;height:auto;display:block;margin-top:6px;background:light-dark(#f6f7f8,#24272b);border-radius:8px}
+  .gd-wrap{max-height:280px;overflow:auto;margin-top:8px;border:1px solid light-dark(#dfe2e6,#3a3e44);border-radius:8px}
+  .gd-tbl{border-collapse:collapse;font-size:11px}
+  .gd-tbl th{position:sticky;top:0;left:0;background:light-dark(#f3f5f7,#2b3138);font-weight:600;padding:2px 5px;color:#6b7280;z-index:1}
+  .gd-tbl td{padding:0}
+  .gd-tbl input{width:52px;box-sizing:border-box;border:0;border-bottom:1px solid light-dark(#e6e9ed,#3a3e44);background:transparent;color:inherit;font:inherit;padding:3px 3px;text-align:right}
+  .gd-tbl input:focus{outline:2px solid #2d7ff9;background:light-dark(#fff,#1d1f22)}
+  .rl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .rl-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 7px;border:1.5px solid light-dark(#dfe2e6,#3a3e44);border-radius:10px;background:light-dark(#fff,#24272b);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
+  .rl-card svg{width:100%;height:auto;display:block;border-radius:6px;background:light-dark(#eef4fb,#2b3138)}
+  .rl-card.on{border-color:#2d7ff9;box-shadow:0 0 0 2px rgba(45,127,249,.25);font-weight:600}
+  .rl-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .rl-row input[type=range]{flex:1}
+  .rl-row input[type=number]{width:74px}
+  .rl-dirs{display:grid;grid-template-columns:repeat(3,38px);gap:4px;margin-top:6px}
+  .rl-dirs button{height:34px;border:1.5px solid light-dark(#dfe2e6,#3a3e44);border-radius:8px;background:light-dark(#fff,#24272b);color:inherit;font-size:17px;cursor:pointer}
+  .rl-dirs button.on{background:#2d7ff9;color:#fff;border-color:#2d7ff9}
+  .rl-dirs button:disabled{opacity:.3;cursor:default}
   .t-ret{stroke:light-dark(#6d6d6d,#a3a3a3);stroke-width:4px;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
   .t-ep{cursor:move}
   .t-ep circle{fill:light-dark(#fff,#24272b);stroke:#a0522d;stroke-width:1.6px;vector-effect:non-scaling-stroke}
@@ -112,9 +129,14 @@
       const S = T.siteOf(p);
       if (w[0] < S.x || w[0] > S.x + S.w || w[1] < S.y || w[1] > S.y + S.d) { this.toast('Aukščio taškas turi būti sklype.'); return; }
       const x = Math.round(w[0]), y = Math.round(w[1]);
+      if (T.gridInfo(p)) { // tikslus režimas: naujų taškų nededame – pasirenkamas artimiausias tinklelio mazgas
+        const near = (site(p).points || []).reduce((b, q) => (Math.hypot(q.x - x, q.y - y) < b.d ? { q, d: Math.hypot(q.x - x, q.y - y) } : b), { q: null, d: Infinity }).q;
+        if (near) this.select({ kind: 'epoint', id: near.id });
+        return;
+      }
       const pt = { id: N.uid('e'), x, y, z: Math.round(T.natural(p, x, y) / 5) * 5 };
       (site(p).points = site(p).points || []).push(pt);
-      site(p).slope = 'custom';
+      markCustom(p);
       this.commit();
       this.select({ kind: 'epoint', id: pt.id });
       return;
@@ -131,12 +153,20 @@
       this.select({ kind: 'roofwin', id: o.id });
     }
   };
-  A.applySlope = function (key) {
-    const p = this.p, s = site(p);
-    s.slope = key;
-    s.points = T.presetPoints(p, key);
+  /** Šablonas (flat, slope, hill, bowl, terraces – su dz ir kryptimi; senieji street, yard, slope10, slope20 – be jų). */
+  A.applySlope = function (key, opts) {
+    const p = this.p, s = site(p), D = N.RELIEF[key];
+    s.slope = key; delete s.grid;
+    if (D && key !== 'flat') {
+      const prev = s.relief || {};
+      s.relief = { key, dz: opts && opts.dz != null ? opts.dz : D.dz };
+      if (D.dir) s.relief.dir = opts && opts.dir != null ? opts.dir : prev.dir != null ? prev.dir : D.dir0;
+    } else delete s.relief;
+    s.points = T.presetPoints(p, key, s.relief || {});
     if (key === 'flat') s.walkout = false;
   };
+  /** Rankinis taškų keitimas: šablonas nebegalioja. */
+  const markCustom = (p) => { site(p).slope = 'custom'; delete site(p).relief; };
 
   /* ---------- App: pasirinkimas ---------- */
   wrap(A, 'selObj', function (orig) {
@@ -150,8 +180,9 @@
     if (!s || !KINDS[s.kind]) return orig.call(this);
     if (this.locked) return this.lockedToast();
     const p = this.p;
+    if (s.kind === 'epoint' && ((site(p).points || []).find((q) => q.id === s.id) || {}).src === 'grid') return this.toast('Tinklelio taško ištrinti negalima – pakeiskite tinklelio žingsnį arba pasirinkite reljefo šabloną.');
     if (s.kind === 'roofwin') p.roof.windows = N.roofWindows(p).filter((q) => q.id !== s.id);
-    else { site(p).points = (site(p).points || []).filter((q) => q.id !== s.id); site(p).slope = 'custom'; }
+    else { site(p).points = (site(p).points || []).filter((q) => q.id !== s.id); markCustom(p); }
     this.sel = null;
     this.commit();
   });
@@ -199,6 +230,7 @@
     h += `<label class="f">Žemės aukštis, m (±0,00 – 1 aukšto grindys)<input id="f-epz" type="number" step="0.05" min="-20" max="20" value="${(o.z / 100).toFixed(2)}"></label>`;
     h += `<div class="chips">${[-50, -10, 10, 50].map((d) => `<button class="chip" data-epdz="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)} cm</button>`).join('')}</div>`;
     if (Math.abs(nat - nat0) > 4) h += `<p class="mu">Po žemės darbų čia bus ${esc(fmtM(nat))}.</p>`;
+    if (o.src === 'grid') return h + `</div><p class="mu">Tinklelio taškas: keičiamas tik aukštis. Tarp taškų žemė išlyginama tolygiai, plane rodomos horizontalės.</p>`;
     h += `</div><div class="row"><button class="btn danger" data-act="del">Ištrinti tašką</button></div>`;
     h += `<p class="mu">Taškus galima tempti. Tarp taškų žemė išlyginama tolygiai, plane rodomos horizontalės.</p>`;
     return h;
@@ -223,11 +255,73 @@
     h += `<div class="row"><button class="btn" data-act="tool-select">Baigti (Esc)</button></div>`;
     return h;
   }
+  /* Reljefo šablonai paveikslėliais: skerspjūvis (žemė žalia, namas – langelis ant −0,45 lygio). */
+  const RL_SVG = {
+    flat: 'M0 38H96V56H0Z',
+    slope: 'M0 22L96 54V56H0Z',
+    hill: 'M0 50C20 50 28 36 48 36S76 50 96 50V56H0Z',
+    bowl: 'M0 26C20 26 28 44 48 44S76 26 96 26V56H0Z',
+    terraces: 'M0 20H24V30H44V40H64V50H96V56H0Z',
+  };
+  const RL_HOUSE = { flat: 38, slope: 36, hill: 36, bowl: 44, terraces: 40 };
+  function reliefSvg(k) {
+    const hy = RL_HOUSE[k], hx = k === 'terraces' ? 44 : 38;
+    return `<svg viewBox="0 0 96 56" aria-hidden="true"><path d="${RL_SVG[k]}" fill="#8dbb6a" stroke="#4f7a3a" stroke-width="1.6" stroke-linejoin="round"/><rect x="${hx}" y="${hy - 11}" width="16" height="11" fill="#f4efe6" stroke="#6b5f4a" stroke-width="1.2"/><path d="M${hx - 2} ${hy - 11}L${hx + 8} ${hy - 18}L${hx + 18} ${hy - 11}Z" fill="#4a4f57"/></svg>`;
+  }
+  const RL_DIRS = [315, 0, 45, 270, null, 90, 225, 180, 135];
+  const RL_ARROW = { 0: '↑', 45: '↗', 90: '→', 135: '↘', 180: '↓', 225: '↙', 270: '←', 315: '↖' };
   function presetChips2(app) {
-    const s = site(app.p);
-    const cur = s.points && s.points.length ? s.slope || 'custom' : 'flat';
-    return `<div class="chips">${Object.entries(N.SLOPE_PRESETS).map(([k, v]) => `<button class="chip${cur === k ? ' on' : ''}" data-sslope="${k}">${esc(v.name)}</button>`).join('')}</div>` +
-      (cur === 'survey' ? '<p class="mu">Reljefas iš geodezinės nuotraukos.</p>' : !N.SLOPE_PRESETS[cur] ? '<p class="mu">Reljefas pakeistas rankiniu būdu (aukščio taškais).</p>' : '');
+    const p = app.p, s = site(p), R = s.relief;
+    const cur = R ? R.key : s.points && s.points.length ? s.slope || 'custom' : 'flat';
+    const D = N.RELIEF[cur];
+    let h = `<div class="rl-grid">${Object.entries(N.RELIEF).map(([k, v]) => `<button class="rl-card${cur === k ? ' on' : ''}" data-sslope="${k}" aria-label="Reljefas: ${esc(v.name)}">${reliefSvg(k)}<span>${esc(v.name)}</span></button>`).join('')}</div>`;
+    if (R && D && cur !== 'flat') {
+      h += `<div class="rl-row"><label for="f-rdz" style="min-width:96px">Aukščių skirtumas</label><input type="range" id="f-rdz" min="0" max="400" step="10" value="${R.dz}" aria-label="Aukščių skirtumas, cm"><input type="number" id="f-rdzn" min="0" max="6" step="0.1" value="${(R.dz / 100).toFixed(1)}" aria-label="Aukščių skirtumas, m"><span>m</span></div>`;
+      if (D.dir) {
+        const ok = (d) => d != null && (D.dir === 8 || d % 90 === 0);
+        h += `<div style="margin-top:8px"><span class="mu">Žemė leidžiasi į (plano kryptimi):</span><div class="rl-dirs">${RL_DIRS.map((d) => d == null ? '<span></span>' : `<button data-rdir="${d}" class="${+R.dir === d ? 'on' : ''}"${ok(d) ? '' : ' disabled'} aria-label="Kryptis ${RL_ARROW[d]}">${RL_ARROW[d]}</button>`).join('')}</div></div>`;
+      } else h += `<p class="mu">${cur === 'hill' ? 'Namas stovi kalvos viršūnėje, žemė leidžiasi į visas puses.' : 'Namas stovi dauboje, žemė kyla į visas puses.'}</p>`;
+    } else if (cur !== 'flat' && !N.RELIEF[cur]) {
+      h += cur === 'survey' ? '<p class="mu">Reljefas iš geodezinės nuotraukos.</p>' : `<p class="mu">${N.SLOPE_PRESETS[cur] ? 'Senas šablonas „' + esc(N.SLOPE_PRESETS[cur].name) + '“.' : 'Reljefas pakeistas rankiniu būdu (aukščio taškais).'} Pasirinkite šabloną, kad pakeistumėte iš naujo.</p>`;
+    }
+    return h;
+  }
+  function applyPrep(app, id) {
+    if (app.locked) return app.lockedToast();
+    const p = app.p, R = T.prepOptions(p), o = R && R.options.find((x) => x.id === id);
+    if (!o) return;
+    p.exterior = p.exterior || {};
+    p.exterior.foundation = o.apply.foundation; site(p).talus = o.apply.talus; site(p).prep = id;
+    app.commit();
+  }
+  /** Tinklelio sukūrimas žingsniu step (cm); pradinės reikšmės – iš dabartinio paviršiaus. */
+  function buildGrid(app, step) {
+    if (app.locked) return app.lockedToast();
+    const p = app.p;
+    if (!isFinite(step) || step < 100 || step > 2000) return app.toast('Tinklelio žingsnis – nuo 1 iki 20 m.');
+    step = Math.round(step / 100) * 100;
+    const pts = T.gridPoints(p, step);
+    if (!pts) return app.toast(`Per tankus tinklelis (daugiau nei ${T.GRID_MAX} taškų) – pasirinkite didesnį žingsnį.`);
+    const s = site(p);
+    s.points = pts; s.grid = { step }; s.slope = 'custom'; delete s.relief;
+    app.commit();
+  }
+  function gridBlock(app) {
+    const p = app.p, s = site(p), G0 = T.gridInfo(p), step = s.grid && G0 ? s.grid.step : null;
+    let h = `<h2 style="margin-top:14px">Tikslus režimas</h2><p class="mu">Tinklelis su taškų aukščiais: įveskite kiekvieno taško aukštį (matininko nuotrauka, GPS, rulete išmatuota). Žingsnis 1–20 m.</p>`;
+    h += `<div class="chips">${[1, 2, 5, 10, 20].map((m) => `<button class="chip${step === m * 100 ? ' on' : ''}" data-gstep="${m}">${m} m</button>`).join('')}</div>`;
+    h += `<label class="f">Žingsnis, m<input id="f-gstep" type="number" min="1" max="20" step="1" value="${step ? step / 100 : ''}" placeholder="pvz. 5"></label>`;
+    if (!G0 || !step) return h;
+    h += `<p class="mu">${G0.nx} × ${G0.ny} = ${G0.nx * G0.ny} taškų. Aukščiai – m nuo 1 aukšto grindų (±0,00); lygi žemė −0,45.</p>`;
+    if (G0.nx * G0.ny <= 300) {
+      const S = T.siteOf(p), at = {};
+      (s.points || []).forEach((q) => { at[Math.round(q.x) + ',' + Math.round(q.y)] = q; });
+      h += `<div class="gd-wrap"><table class="gd-tbl" role="grid" aria-label="Aukščių tinklelis"><tr><th>y \\ x, m</th>${G0.xs.map((x) => `<th>${N.fmtN((x - S.x) / 100, 0)}</th>`).join('')}</tr>`;
+      G0.ys.forEach((y) => { h += `<tr><th>${N.fmtN((y - S.y) / 100, 0)}</th>` + G0.xs.map((x) => { const q = at[x + ',' + y]; return `<td><input id="f-gz-${q.id}" type="number" step="0.05" value="${(q.z / 100).toFixed(2)}" aria-label="Aukštis x ${N.fmtN((x - S.x) / 100, 0)} m, y ${N.fmtN((y - S.y) / 100, 0)} m"></td>`; }).join('') + '</tr>'; });
+      h += `</table></div>`;
+    } else h += `<p class="mu">Tinklelis per tankus lentelei – spustelėkite tašką plane ir keiskite jo aukštį skydelyje.</p>`;
+    h += `<div class="row"><button class="btn" data-gclear="1">Išvalyti tinklelį</button></div>`;
+    return h;
   }
   const presetBlock = (app) => `<div><h2>Reljefo šablonas</h2>${presetChips2(app)}</div>`;
   function sitePanel(app) {
@@ -240,7 +334,7 @@
     h += `<div class="row"><button class="btn" data-act="tool-roofwin">Pridėti stogo langą</button></div></div>`;
     // reljefas
     const I = T.info(p);
-    h += `<div><h2>Reljefas</h2>${presetChips2(app)}`;
+    h += `<div><h2>Reljefas</h2>${presetChips2(app)}${gridBlock(app)}`;
     h += `<h2 style="margin-top:12px">Gatvė</h2><div class="chips"><button class="chip${!s.street ? ' on' : ''}" data-sstreet="">Nerodyti</button>${Object.entries(N.STREET_SIDES).map(([k, v]) => `<button class="chip${s.street === k ? ' on' : ''}" data-sstreet="${k}">${esc(v)}</button>`).join('')}</div>`;
     h += `<label class="f"><span><input type="checkbox" id="f-snb" ${s.neighbors ? 'checked' : ''}> Rodyti kaimyninius namus</span></label>`;
     if (hasBasement(p)) h += `<label class="f"><span><input type="checkbox" id="f-swo" ${s.walkout ? 'checked' : ''} ${I.flat ? 'disabled' : ''}> Rūsio išėjimas į kiemą (žemoje pusėje)</span></label>${I.flat ? '<p class="mu">Išėjimui į kiemą reikia nuolydžio – pasirinkite šlaito šabloną.</p>' : ''}`;
@@ -259,6 +353,8 @@
         : 'Juostiniai pamatai: žemoje pusėje cokolis aukštesnis (cokolinis aukštas).';
       h += `<p class="mu">${tip}${c.step ? ` Horizontalės kas ${c.step} cm.` : ''}</p>`;
     }
+    h += prepBlock(p);
+    h += gapBlock(p);
     h += formingBlock(p);
     h += `<div class="row"><button class="btn" data-act="tool-epoint">Aukščio taškas</button></div></div>`;
     return h;
@@ -278,13 +374,17 @@
   wrap(A, 'panelClick', function (orig, e) {
     const b = e.target.closest('button');
     const d = b ? b.dataset : {};
-    const mine = d.sslope != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
+    const mine = d.sslope != null || d.rdir != null || d.prep != null || d.gstep != null || d.gclear != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
     if (!mine) return orig.call(this, e);
     const p = this.p;
     if (d.srw) return this.select({ kind: 'roofwin', id: d.srw });
     if (d.rwpre) { this.rwPreset = d.rwpre; this.renderPanel(); this.plan.render(); return; }
     if (this.locked) return this.lockedToast();
     if (d.sslope != null) { this.applySlope(d.sslope); return this.commit(); }
+    if (d.prep != null) return applyPrep(this, d.prep);
+    if (d.gstep != null) return buildGrid(this, +d.gstep * 100);
+    if (d.gclear != null) { this.applySlope('flat'); return this.commit(); }
+    if (d.rdir != null) { const R = site(p).relief; if (R) { R.dir = +d.rdir; site(p).points = T.presetPoints(p, R.key, R); } return this.commit(); }
     if (d.sstreet != null) {
       const s = site(p);
       s.street = d.sstreet || null;
@@ -294,13 +394,14 @@
     const o = this.selObj();
     if (!o) return;
     if (d.rwset) { const def = N.ROOF_WIN[d.rwset]; o.preset = d.rwset; o.kind = def.kind; o.w = def.w; if (def.h) o.h = def.h; else delete o.h; this.rwPreset = d.rwset; return this.commit(); }
-    if (d.epdz) { o.z = Math.round(o.z + +d.epdz); site(p).slope = 'custom'; return this.commit(); }
+    if (d.epdz) { o.z = Math.round(o.z + +d.epdz); markCustom(p); return this.commit(); }
   });
   wrap(A, 'panelInput', function (orig, e, live) {
     const el = e.target, id = el.id, p = this.p;
-    if (id !== 'f-snb' && id !== 'f-swo' && id !== 'f-epz') return orig.call(this, e, live);
+    if (id !== 'f-snb' && id !== 'f-swo' && id !== 'f-epz' && id !== 'f-sgap') return orig.call(this, e, live);
     if (live && id === 'f-epz') return;
     if (this.locked) return this.lockedToast();
+    if (id === 'f-sgap') { site(p).gapView = el.checked; return this.commit(); }
     if (id === 'f-snb') { site(p).neighbors = el.checked; return this.commit(); }
     if (id === 'f-swo') {
       site(p).walkout = el.checked;
@@ -310,7 +411,7 @@
     }
     const o = this.selObj();
     const v = parseFloat(String(el.value).replace(',', '.'));
-    if (o && isFinite(v)) { o.z = Math.round(Math.max(-2000, Math.min(2000, v * 100))); site(p).slope = 'custom'; this.commit(); }
+    if (o && isFinite(v)) { o.z = Math.round(Math.max(-2000, Math.min(2000, v * 100))); markCustom(p); this.commit(); }
   });
 
   /* 3D perskaičiavo stogo langų vietas → atnaujinti planą ir sąmatą. */
@@ -368,6 +469,7 @@
     this.app.onCursor(w);
     const o = this.app.selObj();
     if (!o) return;
+    if (d.type === 'moveep' && o.src === 'grid') return; // tinklelio taškas – tik aukštis (skydelyje), vieta nekeičiama
     let x = Math.round(d.orig.x + w[0] - d.start[0]), y = Math.round(d.orig.y + w[1] - d.start[1]);
     if (d.type === 'moveep') {
       const S = T.siteOf(this.p);
@@ -381,8 +483,47 @@
     const d = this.drag;
     if (!d || (d.type !== 'moverw' && d.type !== 'moveep')) return orig.call(this, e);
     this.drag = null;
-    if (d.moved) { if (d.type === 'moveep') site(this.p).slope = 'custom'; this.app.commit(); }
+    if (d.moved) { if (d.type === 'moveep') markCustom(this.p); this.app.commit(); }
     this.render();
+  });
+
+  /* Lauko zona negali dengti namo kambarių (Kritikas 1): nauja ar pakeista zona, kuri patenka į namo kontūrą, atšaukiama (istorija – tas pats
+     žingsnis, kaip „Atšaukti“), rodomas pranešimas. Anksčiau buvusio persidengimo (senas projektas) tai neliečia, jei jis nepadidėja;
+     namo pastūmimas ant zonos neatmetamas – rodomas įspėjimas zonos skydelyje (zoneWarn). */
+  wrap(A, 'commit', function (orig, ...a) {
+    const prev = this.hist ? this.hist.last : null;
+    const r = orig.apply(this, a);
+    if (this._zoneGuard || !prev || this.hist.last === prev) return r;
+    const bad = T.zoneConflicts(this.p);
+    if (!bad.length) return r;
+    let before;
+    try { before = JSON.parse(prev); } catch (e) { return r; }
+    if (before.id !== this.p.id) return r;
+    const old = new Map((before.rooms || []).map((q) => [q.id, q.pts]));
+    const mine = bad.filter((z) => {
+      if (!old.has(z.id)) return true;
+      const q = this.p.rooms.find((x) => x.id === z.id);
+      if (JSON.stringify(q.pts) === JSON.stringify(old.get(z.id))) return false; // zona nekeista – kaltas namas
+      return z.area > T.zoneOverlap(before, old.get(z.id)) + 0.05; // jau dengė – blogiau neleidžiama
+    });
+    if (!mine.length) return r;
+    this._zoneGuard = true;
+    try { this.undo(); this.hist.r = []; } finally { this._zoneGuard = false; }
+    const z = mine[0];
+    this.toast(`Lauko zona „${z.name}“ negali dengti namo: ${N.fmtN(z.area, 1)} m² patektų ant kambarių. Pakeitimas atšauktas – zoną braižykite šalia namo.`);
+    return r;
+  });
+  /** Įspėjimas zonos skydelyje, jei zona dengia namo kontūrą (pvz. namas pastumtas ant jos). */
+  function zoneWarn(p, room) {
+    if (!room || !N.isOutdoor(room)) return '';
+    const a = T.zoneOverlap(p, room.pts);
+    return a > T.ZONE_OVERLAP_OK ? `<div class="warn">Ši zona dengia namo kambarius (${N.fmtN(a, 1)} m²). Lauko zona turi būti už namo kontūro – patraukite ją arba sumažinkite.</div>` : '';
+  }
+  T.zoneWarn = zoneWarn;
+  wrap(A, 'panelSel', function (orig) {
+    const h = orig.call(this), s = this.sel;
+    if (typeof h !== 'string' || !s || s.kind !== 'room') return h;
+    return zoneWarn(this.p, this.p.rooms.find((q) => q.id === s.id)) + h;
   });
 
   /* Sluoksnis: horizontalės, gatvė, kaimynai, atraminės sienutės, taškai, stogo langai. */
@@ -502,13 +643,20 @@
         under += `<path class="t-zgb" d="M${Z.pts.map((v) => v[0].toFixed(0) + ' ' + v[1].toFixed(0)).join('L')}Z"/>`;
         over += `<text class="t-zg" x="${c[0].toFixed(0)}" y="${(c[1] + 16 / s).toFixed(0)}" text-anchor="middle" style="font-size:${fz(11)}px">▽ ${T.fmtZ(Z.z)}</text>`;
       });
+      // oro tarpas po namu: užrašas po namo kontūru
+      { const g = T.airGap(p), r = T.houseRect(p); if (g && r && g.max >= 15) over += `<text class="t-zg" x="${S.x}" y="${(S.y - 24 / s).toFixed(0)}" style="font-size:${fz(11)}px;fill:#b26a00">Oro tarpas po namu iki ${N.fmtN(g.max / 100, 2)} m</text>`; }
+      // aukščių pastaba: žymos – nuo 1 aukšto grindų, todėl lygi žemė (−0,45) ir „kalva“ rodo neigiamus skaičius
+      if ((sd.points || []).length) over += `<text class="t-clab" x="${S.x}" y="${(S.y - 42 / s).toFixed(0)}" style="font-size:${fz(11)}px">Aukščiai nuo 1 aukšto grindų (±0,00); lygi žemė – ${T.fmtZ(T.BASE)}</text>`;
       // aukščio taškai
       ensureIds(p);
-      const sel = app.sel;
+      const sel = app.sel, I0 = T.info(p);
+      // tankiame tinkleliui žymos – tik kai mazgai ≥ 42 px vienas nuo kito (arba pažymėtas taškas)
+      const roomy = !I0.lat || Math.min(...I0.lat.xs.slice(1).map((v, i) => v - I0.lat.xs[i]), ...I0.lat.ys.slice(1).map((v, i) => v - I0.lat.ys[i])) * s >= 42;
       (sd.points || []).forEach((q) => {
         const on = sel && sel.kind === 'epoint' && sel.id === q.id;
         const r = 6 / s;
-        over += `<g class="t-ep${on ? ' on' : ''}" data-k="ep" data-id="${q.id}" transform="translate(${q.x} ${q.y})"><circle r="${r.toFixed(2)}"/><path d="M${(-r * 1.8).toFixed(2)} 0H${(r * 1.8).toFixed(2)}M0 ${(-r * 1.8).toFixed(2)}V${(r * 1.8).toFixed(2)}"/><text x="${(r * 1.9).toFixed(2)}" y="${(-r * 1.2).toFixed(2)}" style="font-size:${fz(11)}px">${T.fmtZ(q.z)}</text></g>`;
+        const lab = !I0.lat || on || roomy;
+        over += `<g class="t-ep${on ? ' on' : ''}" data-k="ep" data-id="${q.id}" transform="translate(${q.x} ${q.y})"><circle r="${r.toFixed(2)}"/><path d="M${(-r * 1.8).toFixed(2)} 0H${(r * 1.8).toFixed(2)}M0 ${(-r * 1.8).toFixed(2)}V${(r * 1.8).toFixed(2)}"/>${lab ? `<text x="${(r * 1.9).toFixed(2)}" y="${(-r * 1.2).toFixed(2)}" style="font-size:${fz(11)}px">${T.fmtZ(q.z)}</text>` : ''}</g>`;
       });
     }
     // stogo langai: 3 žingsnyje – aktyvūs; kitur – tik viršutiniame aukšte, punktyru
@@ -614,6 +762,31 @@
       <path d="${line('zr')}" fill="none" stroke="#2a6fb0" stroke-width="1.2" stroke-dasharray="4 3"/>
       <text x="10" y="${H - 3}" font-size="9" fill="#4f7a3a">— žemė prie sienų</text><text x="105" y="${H - 3}" font-size="9" fill="#2a6fb0">- - įšalo riba</text><text x="190" y="${H - 3}" font-size="9" fill="#6d6d6d">▇ pamatai (išklotinė)</text></svg>`;
   }
+  /** Sklypo paruošimo pasiūlymai (taisyklės, be AI): kiekiai ir kaina; „Pritaikyti“ nustato pamatus ir šlaitų / sienelių režimą. Paruošimas – pirmas statybų etapas (K01). */
+  function prepBlock(p) {
+    const R = T.prepOptions(p);
+    if (!R || !R.options.length) return R && R.basement && R.dz >= 15 ? `<div><h2>Sklypo paruošimas</h2><p class="mu">Namas su rūsiu: žemės darbai pagal rūsio sienas (iškasa įskaičiuota sąmatoje); aukščių skirtumas po namu ${N.fmtN(R.dz / 100, 2)} m.</p></div>` : '';
+    const e = (v) => eur(v), pick = site(p).prep, cur = R.options.some((o) => o.id === pick && o.apply.foundation === ((p.exterior || {}).foundation || 'PAM-01') && !!o.apply.talus === !!site(p).talus) ? pick : null;
+    let h = `<div><h2>Sklypo paruošimas – pasiūlymai</h2><p class="mu">Žemė po namu skiriasi ${N.fmtN(R.dz / 100, 2)} m. Trys būdai, palyginkite kainą ir žemės darbus. Paruošimas – pirmas statybų etapas.</p>`;
+    R.options.forEach((o) => {
+      h += `<div class="note" style="margin-top:8px"><b>${esc(o.name)}</b>${o.cheapest ? ' <span class="mu">· pigiausias</span>' : ''}${cur === o.id ? ' <span class="mu">· pasirinkta</span>' : ''}<div class="kpi" style="margin-top:6px"><div><b>${e(o.cost)}</b><span>kaina</span></div></div>`;
+      h += `<div class="list">${o.lines.map((x) => `<span class="mu" style="display:flex;justify-content:space-between"><span>${esc(x.label)} · ${N.fmtN(x.qty, 1)} ${x.unit}</span><span>${e(x.eur)}</span></span>`).join('')}</div>`;
+      h += `<p class="mu">+ ${o.pros.map(esc).join('; ')}<br>− ${o.cons.map(esc).join('; ')}</p>`;
+      h += `<div class="row"><button class="btn${cur === o.id ? '' : ' pri'}" data-prep="${o.id}">${cur === o.id ? 'Pasirinkta' : 'Pritaikyti'}</button></div></div>`;
+    });
+    return h + `</div>`;
+  }
+  /** Oro tarpas po namu: kiekiai ir paaiškinimas pagal pamatus; 3D žymėjimo jungiklis. */
+  function gapBlock(p) {
+    const g = T.airGap(p);
+    if (!g || g.max < 15) return '';
+    const m = (v) => N.fmtN(v / 100, 2), sd = { N: 'šiaurėje (plano viršuje)', S: 'plano apačioje', W: 'kairėje', E: 'dešinėje' };
+    const worst = Object.entries(g.sides).sort((a, b) => b[1] - a[1])[0];
+    let h = `<div><h2>Oro tarpas po namu</h2><div class="kpi"><div><b>iki ${m(g.max)} m</b><span>didžiausias</span></div><div><b>${f1(g.vol)} m³</b><span>oro tūris</span></div><div><b>${f1(g.area)} m²</b><span>plotas po namu</span></div></div>`;
+    h += `<p class="mu">Tarpas tarp žemės ir grindų konstrukcijos apačios (${T.fmtZ(g.bottom)})${worst[1] >= 15 ? `; didžiausias ${sd[worst[0]]} – ${m(worst[1])} m` : ''}. ${g.piles ? 'Poliai: tarpas lieka atviras – jį galima uždengti cokolio juosta ar užpildyti (žr. paruošimo pasiūlymus).' : 'Pamatai ant grunto: tarpą užpildo žemės užpylimas (įskaičiuota žemės balanse) arba aukštesnis cokolis.'}</p>`;
+    h += `<label class="f"><span><input type="checkbox" id="f-sgap" ${site(p).gapView === false ? '' : 'checked'}> Rodyti tarpą 3D vaizde (gintaro spalva)</span></label></div>`;
+    return h;
+  }
   function formingBlock(p) {
     const I = T.info(p), s = site(p), fnd = (p.exterior || {}).foundation || 'PAM-01';
     let h = `<div><h2>Reljefo formavimas</h2>`;
@@ -678,6 +851,33 @@
     else if (d.zg === 'house') r.grade = -15;
     else r.grade = Math.round((isFinite(r.grade) ? r.grade : T.natural(p, ...G.centroid(r.pts))) + +d.zg);
     return this.commit();
+  });
+  /* Aukščių skirtumas: slankiklis (gyvai – tik planas ir 3D, skydelis nepiešiamas iš naujo) ir skaičius metrais. */
+  wrap(A, 'panelInput', function (orig, e, live) {
+    const el = e.target;
+    if (el.id === 'f-gstep') { if (live) return; return buildGrid(this, parseFloat(String(el.value).replace(',', '.')) * 100); }
+    if (/^f-gz-/.test(el.id)) {
+      if (live) return;
+      if (this.locked) return this.lockedToast();
+      const q = (site(this.p).points || []).find((u) => u.id === el.id.slice(5)), v = parseFloat(String(el.value).replace(',', '.'));
+      if (q && isFinite(v)) { q.z = Math.round(Math.max(-2000, Math.min(2000, v * 100))); markCustom(this.p); this.commit(); }
+      return;
+    }
+    if (el.id !== 'f-rdz' && el.id !== 'f-rdzn') return orig.call(this, e, live);
+    if (this.locked) return this.lockedToast();
+    const p = this.p, R = site(p).relief, v = parseFloat(String(el.value).replace(',', '.'));
+    if (!R || !isFinite(v)) return;
+    R.dz = Math.round(Math.max(0, Math.min(600, el.id === 'f-rdzn' ? v * 100 : v)) / 10) * 10;
+    site(p).points = T.presetPoints(p, R.key, R);
+    if (live) {
+      p._rev = (p._rev || 0) + 1;
+      const n = document.getElementById('f-rdzn'), r = document.getElementById('f-rdz');
+      if (n && el.id === 'f-rdz') n.value = (R.dz / 100).toFixed(1);
+      if (r && el.id === 'f-rdzn') r.value = R.dz;
+      this.plan.renderSoon(); if (this.v3) this.v3.setProject(p);
+      return;
+    }
+    this.commit();
   });
   wrap(A, 'panelInput', function (orig, e, live) {
     if (e.target.id !== 'f-zgrade') return orig.call(this, e, live);

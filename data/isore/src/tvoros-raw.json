@@ -1,0 +1,3695 @@
+{
+ "sukurta": "2026-12-19",
+ "eilutes": [
+  {
+   "id": "ISO-TVR-SEGM-3D4-123",
+   "kategorija": "fence-panel",
+   "pavadinimas": "3D segmentas 4 mm, H1230 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "3D 4 mm",
+   "matmenys": {
+    "aukstis_mm": 1230,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 4
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 15.6,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/3d-segmentine-tvora-4mm-209",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈6.24 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-SEGM-3D4-153",
+   "kategorija": "fence-panel",
+   "pavadinimas": "3D segmentas 4 mm, H1530 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "3D 4 mm",
+   "matmenys": {
+    "aukstis_mm": 1530,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 4
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 18.55,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/3d-segmentine-tvora-4mm-209",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈7.42 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-SEGM-3D4-173",
+   "kategorija": "fence-panel",
+   "pavadinimas": "3D segmentas 4 mm, H1730 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "3D 4 mm",
+   "matmenys": {
+    "aukstis_mm": 1730,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 4
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 20.75,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/3d-segmentine-tvora-4mm-209",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈8.30 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-SEGM-3D5-123",
+   "kategorija": "fence-panel",
+   "pavadinimas": "3D segmentas 5 mm, H1230 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "3D 5 mm",
+   "matmenys": {
+    "aukstis_mm": 1230,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 5
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 23.8,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/3d-segmentine-tvora-5mm-210",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈9.52 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-SEGM-3D5-153",
+   "kategorija": "fence-panel",
+   "pavadinimas": "3D segmentas 5 mm, H1530 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "3D 5 mm",
+   "matmenys": {
+    "aukstis_mm": 1530,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 5
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 27.85,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/3d-segmentine-tvora-5mm-210",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈11.14 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-SEGM-3D5-173",
+   "kategorija": "fence-panel",
+   "pavadinimas": "3D segmentas 5 mm, H1730 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "3D 5 mm",
+   "matmenys": {
+    "aukstis_mm": 1730,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 5
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 31.9,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/3d-segmentine-tvora-5mm-210",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈12.76 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2D-103",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2D segmentas 6/5/6 mm, H1030 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2D 6/5/6",
+   "matmenys": {
+    "aukstis_mm": 1030,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "6/5/6"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 33.4,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈13.36 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas. Puslapyje vienoje vietoje 5/6/6, kitoje 6/5/6; pagrindiniame sąraše nurodyta 6/5/6."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2D-123",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2D segmentas 6/5/6 mm, H1230 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2D 6/5/6",
+   "matmenys": {
+    "aukstis_mm": 1230,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "6/5/6"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 38.8,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈15.52 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas. Puslapyje vienoje vietoje 5/6/6, kitoje 6/5/6; pagrindiniame sąraše nurodyta 6/5/6."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2D-143",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2D segmentas 6/5/6 mm, H1430 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2D 6/5/6",
+   "matmenys": {
+    "aukstis_mm": 1430,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "6/5/6"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 44.4,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈17.76 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas. Puslapyje vienoje vietoje 5/6/6, kitoje 6/5/6; pagrindiniame sąraše nurodyta 6/5/6."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2D-163",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2D segmentas 6/5/6 mm, H1630 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2D 6/5/6",
+   "matmenys": {
+    "aukstis_mm": 1630,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "6/5/6"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 49.8,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈19.92 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas. Puslapyje vienoje vietoje 5/6/6, kitoje 6/5/6; pagrindiniame sąraše nurodyta 6/5/6."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2D-183",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2D segmentas 6/5/6 mm, H1830 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2D 6/5/6",
+   "matmenys": {
+    "aukstis_mm": 1830,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "6/5/6"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 55.4,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈22.16 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas. Puslapyje vienoje vietoje 5/6/6, kitoje 6/5/6; pagrindiniame sąraše nurodyta 6/5/6."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2D-203",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2D segmentas 6/5/6 mm, H2030 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2D 6/5/6",
+   "matmenys": {
+    "aukstis_mm": 2030,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "6/5/6"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 61.2,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈24.48 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas. Puslapyje vienoje vietoje 5/6/6, kitoje 6/5/6; pagrindiniame sąraše nurodyta 6/5/6."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2DS-103",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2DS segmentas (sustiprintas, 8/6/8 mm), H1030 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2DS",
+   "matmenys": {
+    "aukstis_mm": 1030,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "8/6/8 (puslapyje vietomis 6/8/8)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 48.9,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈19.56 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2DS-123",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2DS segmentas (sustiprintas, 8/6/8 mm), H1230 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2DS",
+   "matmenys": {
+    "aukstis_mm": 1230,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "8/6/8 (puslapyje vietomis 6/8/8)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 56.5,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈22.60 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2DS-143",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2DS segmentas (sustiprintas, 8/6/8 mm), H1430 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2DS",
+   "matmenys": {
+    "aukstis_mm": 1430,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "8/6/8 (puslapyje vietomis 6/8/8)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 64.7,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈25.88 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2DS-163",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2DS segmentas (sustiprintas, 8/6/8 mm), H1630 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2DS",
+   "matmenys": {
+    "aukstis_mm": 1630,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "8/6/8 (puslapyje vietomis 6/8/8)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 72.9,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈29.16 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2DS-183",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2DS segmentas (sustiprintas, 8/6/8 mm), H1830 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2DS",
+   "matmenys": {
+    "aukstis_mm": 1830,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "8/6/8 (puslapyje vietomis 6/8/8)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 81.3,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈32.52 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2DS-203",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2DS segmentas (sustiprintas, 8/6/8 mm), H2030 x 2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "2DS",
+   "matmenys": {
+    "aukstis_mm": 2030,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": "8/6/8 (puslapyje vietomis 6/8/8)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuota (ZN)",
+     "hex": "#A9ADB0"
+    },
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą (pvz. RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "RAL 8017",
+     "hex": "#45322E"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 89.8,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Kaina už 1 segmentą 2500 mm ilgio (≈35.92 €/m segmento be stulpo). Segmentas kaina be montavimo. Puslapyje vienetas aiškiai nenurodytas - suprasta kaip €/segmentas."
+  },
+  {
+   "id": "ISO-TVR-STULP-60X40-1700",
+   "kategorija": "fence-panel",
+   "pavadinimas": "Stulpas 60x40 mm GALFAN, H1700 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "stulpas 60x40",
+   "matmenys": {
+    "aukstis_mm": 1700,
+    "profilis_mm": "60x40"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "GALFAN (cinkas-aliuminis)",
+     "hex": "#A9ADB0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 7.5,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Stulpas segmentų aukščiui H1030-1230 (pagal puslapio lenteles). Apkabų kaina puslapyje nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-STULP-60X40-2000",
+   "kategorija": "fence-panel",
+   "pavadinimas": "Stulpas 60x40 mm GALFAN, H2000 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "stulpas 60x40",
+   "matmenys": {
+    "aukstis_mm": 2000,
+    "profilis_mm": "60x40"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "GALFAN (cinkas-aliuminis)",
+     "hex": "#A9ADB0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 8.8,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Stulpas segmentų aukščiui H1430-1530 (pagal puslapio lenteles). Apkabų kaina puslapyje nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-STULP-60X40-2300",
+   "kategorija": "fence-panel",
+   "pavadinimas": "Stulpas 60x40 mm GALFAN, H2300 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "stulpas 60x40",
+   "matmenys": {
+    "aukstis_mm": 2300,
+    "profilis_mm": "60x40"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "GALFAN (cinkas-aliuminis)",
+     "hex": "#A9ADB0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 10.1,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Stulpas segmentų aukščiui H1630-1830 (3D H1730) (pagal puslapio lenteles). Apkabų kaina puslapyje nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-STULP-60X40-2500",
+   "kategorija": "fence-panel",
+   "pavadinimas": "Stulpas 60x40 mm GALFAN, H2500 mm",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "stulpas 60x40",
+   "matmenys": {
+    "aukstis_mm": 2500,
+    "profilis_mm": "60x40"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "GALFAN (cinkas-aliuminis)",
+     "hex": "#A9ADB0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 11.0,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Stulpas segmentų aukščiui H2030 (pagal puslapio lenteles). Apkabų kaina puslapyje nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-PAMATAS-DOX20",
+   "kategorija": "fence-panel",
+   "pavadinimas": "Surenkamas tvoros pamatas DOX20 (bortas 200x2470 mm) + sujungimas",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "DOX20",
+   "matmenys": {
+    "aukstis_mm": 200,
+    "ilgis_mm": 2470
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "pilka betonas",
+     "hex": "#9A9A9A"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 19.9,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Bortas 15,40 € + sujungimas 4,50 € = 19,90 € už 2,47 m (≈8,06 €/m). Puslapyje PVM nenurodytas; gali būti, kad sujungimas reikalingas ne kiekvienam bortui."
+  },
+  {
+   "id": "ISO-TVR-PAMATAS-DO20P",
+   "kategorija": "fence-panel",
+   "pavadinimas": "Surenkamas tvoros pamatas DO20 Premium (bortas 200x2500 mm) + 2 tvirtinimai",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "DO20 Premium",
+   "matmenys": {
+    "aukstis_mm": 200,
+    "ilgis_mm": 2500
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "pilka betonas",
+     "hex": "#9A9A9A"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 25.4,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/medines-termiskai-apdorotos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Bortas 20,50 € + 2 tvirtinimai 4,90 € = 25,40 € už 2,5 m (≈10,16 €/m). PVM nenurodytas. Bendra kategorija 'Surenkamas tvoros pamatas' - nuo 7,70 €/m (https://www.tvora.eu/lt/betonines-tvoros)."
+  },
+  {
+   "id": "ISO-TVR-SEGM-3D4-SKB-103",
+   "kategorija": "fence-panel",
+   "pavadinimas": "3D segmentas 4 mm cinkuotas+RAL, H1030 x 2500 mm (skelbimas)",
+   "gamintojas": "pardavėjas skelbiu.lt (nenurodytas)",
+   "serija": "3D 4 mm",
+   "matmenys": {
+    "aukstis_mm": 1030,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 4
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 13.0,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://m.skelbiu.lt/skelbimai/49647945.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "su PVM",
+   "pastaba": "Kaina paimta iš paieškos santraukos apie skelbimą; skelbimo puslapis (403) neatsidarė, todėl skaičiai nepatikrinti. Skelbimas pats nurodo kainas kaip orientacines."
+  },
+  {
+   "id": "ISO-TVR-SEGM-3D4-SKB-123",
+   "kategorija": "fence-panel",
+   "pavadinimas": "3D segmentas 4 mm cinkuotas+RAL, H1230 x 2500 mm (skelbimas)",
+   "gamintojas": "pardavėjas skelbiu.lt (nenurodytas)",
+   "serija": "3D 4 mm",
+   "matmenys": {
+    "aukstis_mm": 1230,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 4
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 14.5,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://m.skelbiu.lt/skelbimai/49647945.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "su PVM",
+   "pastaba": "Kaina paimta iš paieškos santraukos apie skelbimą; skelbimo puslapis (403) neatsidarė, todėl skaičiai nepatikrinti. Skelbimas pats nurodo kainas kaip orientacines."
+  },
+  {
+   "id": "ISO-TVR-SEGM-3D4-SKB-153",
+   "kategorija": "fence-panel",
+   "pavadinimas": "3D segmentas 4 mm cinkuotas+RAL, H1530 x 2500 mm (skelbimas)",
+   "gamintojas": "pardavėjas skelbiu.lt (nenurodytas)",
+   "serija": "3D 4 mm",
+   "matmenys": {
+    "aukstis_mm": 1530,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 4
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 17.5,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://m.skelbiu.lt/skelbimai/49647945.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "su PVM",
+   "pastaba": "Kaina paimta iš paieškos santraukos apie skelbimą; skelbimo puslapis (403) neatsidarė, todėl skaičiai nepatikrinti. Skelbimas pats nurodo kainas kaip orientacines."
+  },
+  {
+   "id": "ISO-TVR-SEGM-3D4-SKB-173",
+   "kategorija": "fence-panel",
+   "pavadinimas": "3D segmentas 4 mm cinkuotas+RAL, H1730 x 2500 mm (skelbimas)",
+   "gamintojas": "pardavėjas skelbiu.lt (nenurodytas)",
+   "serija": "3D 4 mm",
+   "matmenys": {
+    "aukstis_mm": 1730,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 4
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 19.0,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://m.skelbiu.lt/skelbimai/49647945.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "su PVM",
+   "pastaba": "Kaina paimta iš paieškos santraukos apie skelbimą; skelbimo puslapis (403) neatsidarė, todėl skaičiai nepatikrinti. Skelbimas pats nurodo kainas kaip orientacines."
+  },
+  {
+   "id": "ISO-TVR-SEGM-2D-SKB-103-243",
+   "kategorija": "fence-panel",
+   "pavadinimas": "2D segmentas 6/5/6 cinkas+RAL, H1030-2430 (Vilnius, skelbimas)",
+   "gamintojas": "pardavėjas skelbiu.lt (nenurodytas)",
+   "serija": "2D 6/5/6",
+   "matmenys": {
+    "aukstis_mm": "1030-2430"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 25.0,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://m.skelbiu.lt/skelbimai/87248630.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Iš paieškos santraukos: nuo 25 € (H1030) iki 55 € (H2430). Puslapis 403, nepatikrinta."
+  },
+  {
+   "id": "ISO-TVR-SEGM-3D-GC-123",
+   "kategorija": "fence-panel",
+   "pavadinimas": "3D segmentas Garden Center 4x1230x2500, ruda/žalia",
+   "gamintojas": "Garden Center",
+   "serija": "Garden Center 3D",
+   "matmenys": {
+    "aukstis_mm": 1230,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 4
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ruda",
+     "hex": "#5B3A29"
+    },
+    {
+     "pavadinimas": "žalia",
+     "hex": "#2F4538"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 11.69,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.kainos.lt/tvoros-segmentai/ve",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Kainos.lt agregatorius (11,69 € rudas; 3D ECO RAL7016 11,95 €) - iš paieškos santraukos; puslapis 403."
+  },
+  {
+   "id": "ISO-TVR-SEGM-3D-ERM-153",
+   "kategorija": "fence-panel",
+   "pavadinimas": "Tvoros segmentas cinkuotas žalios sp., 200x50x3,8 x 1530 x 2500 mm",
+   "gamintojas": "Ermitažas (per kaina24.lt)",
+   "serija": "3,8 mm",
+   "matmenys": {
+    "aukstis_mm": 1530,
+    "plotis_mm": 2500,
+    "vielos_storis_mm": 3.8
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "žalia",
+     "hex": "#2F4538"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 12.99,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.kaina24.lt/s/segmentas-2500/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "12,99 € nario kaina, ne nario 25,99 € (iš paieškos santraukos; puslapis 403). Senukai 250x153 cm GC segmentas 10,45 € nario kaina."
+  },
+  {
+   "id": "ISO-TVR-SLAT-STRYP-P1N",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Metalinė strypų tvora P1N",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "P1N",
+   "matmenys": {
+    "profilis_mm": "25x25",
+    "tarpas_mm": "80"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 87,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/metaliniu-strypu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie' (orientacinė). Neaišku, ar apima stulpus/pamatus/montavimą; tvora.eu DUK: be montavimo 50-100 €/m, montavimas vid. 15-25 €/m."
+  },
+  {
+   "id": "ISO-TVR-SLAT-STRYP-P1W",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Metalinė strypų tvora P1W",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "P1W",
+   "matmenys": {
+    "profilis_mm": "25x25",
+    "tarpas_mm": "80"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 91,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/metaliniu-strypu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie' (orientacinė). Neaišku, ar apima stulpus/pamatus/montavimą; tvora.eu DUK: be montavimo 50-100 €/m, montavimas vid. 15-25 €/m."
+  },
+  {
+   "id": "ISO-TVR-SLAT-STRYP-P2",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Metalinė strypų tvora P2",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "P2",
+   "matmenys": {
+    "profilis_mm": "25x25 / rėmas 60x40",
+    "tarpas_mm": "80"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 92,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/metaliniu-strypu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie' (orientacinė). Neaišku, ar apima stulpus/pamatus/montavimą; tvora.eu DUK: be montavimo 50-100 €/m, montavimas vid. 15-25 €/m."
+  },
+  {
+   "id": "ISO-TVR-SLAT-STRYP-P2P",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Metalinė strypų tvora P2P",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "P2P",
+   "matmenys": {
+    "profilis_mm": "25x25 / 60x40",
+    "tarpas_mm": "60"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 94,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/metaliniu-strypu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie' (orientacinė). Neaišku, ar apima stulpus/pamatus/montavimą; tvora.eu DUK: be montavimo 50-100 €/m, montavimas vid. 15-25 €/m."
+  },
+  {
+   "id": "ISO-TVR-SLAT-STRYP-P64V",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Metalinė strypų tvora P64V",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "P64V",
+   "matmenys": {
+    "profilis_mm": "60x40 / rėmas 60x60",
+    "tarpas_mm": "40"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 108,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/metaliniu-strypu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie' (orientacinė). Neaišku, ar apima stulpus/pamatus/montavimą; tvora.eu DUK: be montavimo 50-100 €/m, montavimas vid. 15-25 €/m."
+  },
+  {
+   "id": "ISO-TVR-SLAT-STRYP-P46",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Metalinė strypų tvora P46",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "P46",
+   "matmenys": {
+    "profilis_mm": "60x40",
+    "tarpas_mm": "80"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 112,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/metaliniu-strypu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie' (orientacinė). Neaišku, ar apima stulpus/pamatus/montavimą; tvora.eu DUK: be montavimo 50-100 €/m, montavimas vid. 15-25 €/m."
+  },
+  {
+   "id": "ISO-TVR-SLAT-STRYP-VerticaleA",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Metalinė strypų tvora Verticale A",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "Verticale A",
+   "matmenys": {
+    "profilis_mm": "80x20",
+    "tarpas_mm": "80"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL pagal užsakymą",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 117,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/metaliniu-strypu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie' (orientacinė). Neaišku, ar apima stulpus/pamatus/montavimą; tvora.eu DUK: be montavimo 50-100 €/m, montavimas vid. 15-25 €/m."
+  },
+  {
+   "id": "ISO-TVR-SLAT-HOR-PP82",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Horizontalių profilių tvora PP82",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "PP82",
+   "matmenys": {
+    "profilis_mm": "80x20",
+    "tarpas_mm": "15"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL / medžio imitacija (PINO/NOCE)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 113,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/horizontaliu-profiliu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie'; PVM ir apimtis nenurodyti; montavimo kainos PDF 'Preliminarios tvorų montavimo kainos' neperskaitytas."
+  },
+  {
+   "id": "ISO-TVR-SLAT-HOR-PP82MIX",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Horizontalių profilių tvora PP82 MIX",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "PP82 MIX",
+   "matmenys": {
+    "profilis_mm": "80x20 / 40x20",
+    "tarpas_mm": "15 ir 40"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL / medžio imitacija (PINO/NOCE)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 102,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/horizontaliu-profiliu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie'; PVM ir apimtis nenurodyti; montavimo kainos PDF 'Preliminarios tvorų montavimo kainos' neperskaitytas."
+  },
+  {
+   "id": "ISO-TVR-SLAT-HOR-PP102",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Horizontalių profilių tvora PP102",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "PP102",
+   "matmenys": {
+    "profilis_mm": "100x20",
+    "tarpas_mm": "15"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL / medžio imitacija (PINO/NOCE)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 106,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/horizontaliu-profiliu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie'; PVM ir apimtis nenurodyti; montavimo kainos PDF 'Preliminarios tvorų montavimo kainos' neperskaitytas."
+  },
+  {
+   "id": "ISO-TVR-SLAT-HOR-PP64",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Horizontalių profilių tvora PP64",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "PP64",
+   "matmenys": {
+    "profilis_mm": "60x40 / 60x60",
+    "tarpas_mm": "40"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL / medžio imitacija (PINO/NOCE)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 110,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/horizontaliu-profiliu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie'; PVM ir apimtis nenurodyti; montavimo kainos PDF 'Preliminarios tvorų montavimo kainos' neperskaitytas."
+  },
+  {
+   "id": "ISO-TVR-SLAT-HOR-Diverso",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Horizontalių profilių tvora Diverso",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "Diverso",
+   "matmenys": {
+    "profilis_mm": "20/40/80/100x20",
+    "tarpas_mm": "įvairus"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL / medžio imitacija (PINO/NOCE)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 117,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/horizontaliu-profiliu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie'; PVM ir apimtis nenurodyti; montavimo kainos PDF 'Preliminarios tvorų montavimo kainos' neperskaitytas."
+  },
+  {
+   "id": "ISO-TVR-SLAT-HOR-PB155lakštas",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Horizontalių profilių tvora PB155 (lakštas)",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "PB155 (lakštas)",
+   "matmenys": {
+    "profilis_mm": "H155/1,2 mm",
+    "tarpas_mm": "15/20/25"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL / medžio imitacija (PINO/NOCE)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 77,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/horizontaliu-profiliu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie'; PVM ir apimtis nenurodyti; montavimo kainos PDF 'Preliminarios tvorų montavimo kainos' neperskaitytas."
+  },
+  {
+   "id": "ISO-TVR-SLAT-HOR-PP302",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Horizontalių profilių tvora PP 302",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "PP 302",
+   "matmenys": {
+    "profilis_mm": "302x52",
+    "tarpas_mm": "įvairus"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "ZN+RAL / medžio imitacija (PINO/NOCE)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 99.7,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/horizontaliu-profiliu-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Kaina 'apie'; PVM ir apimtis nenurodyti; montavimo kainos PDF 'Preliminarios tvorų montavimo kainos' neperskaitytas."
+  },
+  {
+   "id": "ISO-TVR-SLAT-DUPLEX",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Dekoratyvinė tvora Duplex",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "Dekoratyvinė tvora Duplex",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL pagal užsakymą",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 73.9,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/metalines-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo' (kategorijos puslapis), PVM/montavimas nenurodyti."
+  },
+  {
+   "id": "ISO-TVR-SLAT-TVORA",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Moderni metalo lakštų tvora",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "Moderni metalo lakštų tvora",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL pagal užsakymą",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 77,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/metalines-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo' (kategorijos puslapis), PVM/montavimas nenurodyti."
+  },
+  {
+   "id": "ISO-TVR-SLAT-BC",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Tvora Šukos Verticale B/C",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "Tvora Šukos Verticale B/C",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL pagal užsakymą",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 138,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/metalines-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo' (kategorijos puslapis), PVM/montavimas nenurodyti."
+  },
+  {
+   "id": "ISO-TVR-SLAT-EKS-ALUZIN66",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Aluzinc žaliuzinė tvora (UAB Tvora per ekspertai.lt)",
+   "gamintojas": "UAB Tvora",
+   "serija": "Aluzinc žaliuzinė tvora",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL pagal užsakymą",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 66,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.ekspertai.lt/metalines_tvoros/kainos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapyje nėra datos, PVM ir apimties; 'susisiekite dėl pasiūlymo'."
+  },
+  {
+   "id": "ISO-TVR-SLAT-EKS-SKARDI44",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Skardinė tvora Plank (UAB Tvora per ekspertai.lt)",
+   "gamintojas": "UAB Tvora",
+   "serija": "Skardinė tvora Plank",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL pagal užsakymą",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 44,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.ekspertai.lt/metalines_tvoros/kainos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapyje nėra datos, PVM ir apimties; 'susisiekite dėl pasiūlymo'."
+  },
+  {
+   "id": "ISO-TVR-SLAT-EKS-SKARDI36",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Skardinė tvora Rombas (UAB Tvora per ekspertai.lt)",
+   "gamintojas": "UAB Tvora",
+   "serija": "Skardinė tvora Rombas",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL pagal užsakymą",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 36,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.ekspertai.lt/metalines_tvoros/kainos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapyje nėra datos, PVM ir apimties; 'susisiekite dėl pasiūlymo'."
+  },
+  {
+   "id": "ISO-TVR-SLAT-EKS-ROMBAS28",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Rombas 40/100 aklinas (UAB Tvora per ekspertai.lt)",
+   "gamintojas": "UAB Tvora",
+   "serija": "Rombas 40/100 aklinas",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL pagal užsakymą",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 28.84,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.ekspertai.lt/metalines_tvoros/kainos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapyje nėra datos, PVM ir apimties; 'susisiekite dėl pasiūlymo'."
+  },
+  {
+   "id": "ISO-TVR-SLAT-EKS-EGLĖ44",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Eglė 60 aklina (UAB Tvora per ekspertai.lt)",
+   "gamintojas": "UAB Tvora",
+   "serija": "Eglė 60 aklina",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL pagal užsakymą",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 44.58,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.ekspertai.lt/metalines_tvoros/kainos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapyje nėra datos, PVM ir apimties; 'susisiekite dėl pasiūlymo'."
+  },
+  {
+   "id": "ISO-TVR-SLAT-SRV-53",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Žaliuzinė tvora (Grabeka)",
+   "gamintojas": "tiekėjas (žr. šaltinį)",
+   "serija": "Žaliuzinė tvora (Grabeka)",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 29,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://grabeka.lt/tvoros-kaina/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "'Nuo'; 2 tankumo variantai. Montavimas atskirai +10 €/m² (be PVM); skaičiuoklės DUK sako, kad skaičiuoklės kaina apima lankstinius, stulpus, pamatėlius ir montavimą - prieštaravimas, tikslinti."
+  },
+  {
+   "id": "ISO-TVR-SLAT-SRV-54",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Eglutės tvora (Grabeka)",
+   "gamintojas": "tiekėjas (žr. šaltinį)",
+   "serija": "Eglutės tvora (Grabeka)",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 37,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://grabeka.lt/tvoros-kaina/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "'Nuo'; pilna privatumo apsauga. Montavimas atskirai +10 €/m² (be PVM)."
+  },
+  {
+   "id": "ISO-TVR-SLAT-SRV-55",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Rombo tvora (Grabeka)",
+   "gamintojas": "tiekėjas (žr. šaltinį)",
+   "serija": "Rombo tvora (Grabeka)",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 24,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://grabeka.lt/tvoros-kaina/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "'Nuo'; 4 tankumo variantai. Montavimas atskirai +10 €/m² (be PVM)."
+  },
+  {
+   "id": "ISO-TVR-SLAT-SRV-56",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Žaliuzinė tvora (kvalita.lt skaičiuoklė)",
+   "gamintojas": "tiekėjas (žr. šaltinį)",
+   "serija": "Žaliuzinė tvora (kvalita.lt skaičiuoklė)",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 23,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://kvalita.lt/tvoros-kaina-2026/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Straipsnis 2026-01-14; 'prasideda nuo 23 €/kv.m. su PVM'; skaičiuoklės kainos 'su montavimo darbais' (apimtis neaiški)."
+  },
+  {
+   "id": "ISO-TVR-SLAT-SRV-57",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Eglutės tvora (kvalita.lt skaičiuoklė)",
+   "gamintojas": "tiekėjas (žr. šaltinį)",
+   "serija": "Eglutės tvora (kvalita.lt skaičiuoklė)",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 26,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://kvalita.lt/tvoros-kaina-2026/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Straipsnis 2026-01-14; 'nuo 26 €/kv.m. su PVM'."
+  },
+  {
+   "id": "ISO-TVR-SLAT-SRV-58",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Rombo tvora (kvalita.lt skaičiuoklė)",
+   "gamintojas": "tiekėjas (žr. šaltinį)",
+   "serija": "Rombo tvora (kvalita.lt skaičiuoklė)",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 25,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://kvalita.lt/tvoros-kaina-2026/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Straipsnis 2026-01-14; 'nuo 25 €/kv.m. su PVM'."
+  },
+  {
+   "id": "ISO-TVR-SLAT-SRV-59",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Mažas rombas ECO skardinė (paslaugos.lt tiekėjas)",
+   "gamintojas": "tiekėjas (žr. šaltinį)",
+   "serija": "Mažas rombas ECO skardinė (paslaugos.lt tiekėjas)",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 29,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/dvaro-bites-dt598",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Tiekėjo skelbimas; puslapis: 'Visos nurodytos kainos - su PVM'. Montavimas atskirai."
+  },
+  {
+   "id": "ISO-TVR-SLAT-SRV-60",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Mažas rombas Premium skardinė (paslaugos.lt tiekėjas)",
+   "gamintojas": "tiekėjas (žr. šaltinį)",
+   "serija": "Mažas rombas Premium skardinė (paslaugos.lt tiekėjas)",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 31,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/dvaro-bites-dt598",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "Tiekėjo skelbimas; su PVM."
+  },
+  {
+   "id": "ISO-TVR-SLAT-SRV-61",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Skardinė tvora (paslaugos.lt tiekėjas, komplektas)",
+   "gamintojas": "tiekėjas (žr. šaltinį)",
+   "serija": "Skardinė tvora (paslaugos.lt tiekėjas, komplektas)",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 26,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/avslankstiniai-at740",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "'Kvadrato kaina TIK 26e Eur su PVM'; 'nuo'."
+  },
+  {
+   "id": "ISO-TVR-SLAT-MONT-GRABEKA",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Tvoros montavimas (Grabeka, atskira paslauga)",
+   "gamintojas": "Grabeka",
+   "serija": "montavimas",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": 10,
+   "irengta_eur": null,
+   "kaina_salt": "https://grabeka.lt/tvoros-kaina/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "be PVM",
+   "pastaba": "'Montavimas skaičiuojamas atskirai - 10 €/m²'. Tik darbas."
+  },
+  {
+   "id": "ISO-TVR-SLAT-MONT-TVORALENTES",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Tvoralenčių montavimas (paslaugos.lt tiekėjas)",
+   "gamintojas": "tiekėjas",
+   "serija": "montavimas",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": 12,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/avslankstiniai-at740",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Aprašyme 'Montuojame tvoralentes kaina 12e/m2' (skelbimo antraštėje 'nuo 8 €/m²' - prieštaravimas). Tik darbas."
+  },
+  {
+   "id": "ISO-TVR-SLAT-MONT-ROMBAS",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Rombo tvoros montavimas (paslaugos.lt tiekėjas)",
+   "gamintojas": "tiekėjas",
+   "serija": "montavimas",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": 12.5,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/dvaro-bites-dt598",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "'nuo 12,50 €/m² su PVM'; tik tinklo montavimas, stulpai/pamatai atskirai."
+  },
+  {
+   "id": "ISO-TVR-SLAT-TVORALENTES-DVARO",
+   "kategorija": "fence-slat",
+   "pavadinimas": "Tvoralentės 150 cm + pamatas (paslaugos.lt tiekėjas)",
+   "gamintojas": "tiekėjas",
+   "serija": "tvoralentės",
+   "matmenys": {
+    "aukstis_mm": 1500
+   },
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 43,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/dvaro-bites-dt598",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 43 €/m'; PVM prie šios pozicijos nenurodytas (puslapio bendras teiginys - visos kainos su PVM). Medžiaga+pamatas, montavimas atskirai."
+  },
+  {
+   "id": "ISO-TVR-WOOD-THERMO-V1",
+   "kategorija": "fence-wood",
+   "pavadinimas": "Termomedienos tvora V1 (Thermo-D)",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "V1",
+   "matmenys": {
+    "lenta_mm": "19x117",
+    "tarpas_mm": "20-40",
+    "orientacija": "vertikali"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "termomedis, aliejus Remmers (natūralus rudas)",
+     "hex": "#6B4A32"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 59,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/medines-termiskai-apdorotos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'apie'/'nuo'; rėmas 40x30 cinkuotas+dažytas; tvora.eu: medinių/WPC kainos 'su įskaičiuotu segmento surinkimu'; stulpai/montavimas nepatikslinti. DUK: medinė tvora 30-60 €/m (be montavimo) - nesutampa su €/m²."
+  },
+  {
+   "id": "ISO-TVR-WOOD-THERMO-V2",
+   "kategorija": "fence-wood",
+   "pavadinimas": "Termomedienos tvora V2 (Thermo-D)",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "V2",
+   "matmenys": {
+    "lenta_mm": "19x117",
+    "tarpas_mm": "60-90",
+    "orientacija": "vertikali"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "termomedis, aliejus Remmers (natūralus rudas)",
+     "hex": "#6B4A32"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 83,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/medines-termiskai-apdorotos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'apie'/'nuo'; rėmas 40x30 cinkuotas+dažytas; tvora.eu: medinių/WPC kainos 'su įskaičiuotu segmento surinkimu'; stulpai/montavimas nepatikslinti. DUK: medinė tvora 30-60 €/m (be montavimo) - nesutampa su €/m²."
+  },
+  {
+   "id": "ISO-TVR-WOOD-THERMO-ZALIUZI",
+   "kategorija": "fence-wood",
+   "pavadinimas": "Termomedienos tvora Žaliuzi (uždara) (Thermo-D)",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "Žaliuzi (uždara)",
+   "matmenys": {
+    "lenta_mm": "19x117",
+    "tarpas_mm": "uždara",
+    "orientacija": "vertikali"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "termomedis, aliejus Remmers (natūralus rudas)",
+     "hex": "#6B4A32"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 83,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/medines-termiskai-apdorotos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'apie'/'nuo'; rėmas 40x30 cinkuotas+dažytas; tvora.eu: medinių/WPC kainos 'su įskaičiuotu segmento surinkimu'; stulpai/montavimas nepatikslinti. DUK: medinė tvora 30-60 €/m (be montavimo) - nesutampa su €/m²."
+  },
+  {
+   "id": "ISO-TVR-WOOD-THERMO-H1",
+   "kategorija": "fence-wood",
+   "pavadinimas": "Termomedienos tvora H1 (Thermo-D)",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "H1",
+   "matmenys": {
+    "lenta_mm": "19x117",
+    "tarpas_mm": "20-40",
+    "orientacija": "horizontali"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "termomedis, aliejus Remmers (natūralus rudas)",
+     "hex": "#6B4A32"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 58,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/medines-termiskai-apdorotos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'apie'/'nuo'; rėmas 40x30 cinkuotas+dažytas; tvora.eu: medinių/WPC kainos 'su įskaičiuotu segmento surinkimu'; stulpai/montavimas nepatikslinti. DUK: medinė tvora 30-60 €/m (be montavimo) - nesutampa su €/m²."
+  },
+  {
+   "id": "ISO-TVR-WOOD-THERMO-H2",
+   "kategorija": "fence-wood",
+   "pavadinimas": "Termomedienos tvora H2 (Thermo-D)",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "H2",
+   "matmenys": {
+    "lenta_mm": "19x117",
+    "tarpas_mm": "60-90",
+    "orientacija": "horizontali"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "termomedis, aliejus Remmers (natūralus rudas)",
+     "hex": "#6B4A32"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 78,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/medines-termiskai-apdorotos",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'apie'/'nuo'; rėmas 40x30 cinkuotas+dažytas; tvora.eu: medinių/WPC kainos 'su įskaičiuotu segmento surinkimu'; stulpai/montavimas nepatikslinti. DUK: medinė tvora 30-60 €/m (be montavimo) - nesutampa su €/m²."
+  },
+  {
+   "id": "ISO-TVR-WOOD-WPC-H",
+   "kategorija": "fence-wood",
+   "pavadinimas": "Kompozito (WPC) tvora WPC H",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "WPC H",
+   "matmenys": {
+    "lenta_mm": "20x100/120"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "medžio imitacija (rudi tonai)",
+     "hex": "#7A5C40"
+    },
+    {
+     "pavadinimas": "rėmas RAL (Modul: RAL 7016)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 65,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/kompozito-tvoros-wpc",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Rėmas cinkuotas+RAL (Modul - aliuminis, L1830 mm). PVM ir apimtis nenurodyti. Lentos atskirai nuo 4,70 €/m."
+  },
+  {
+   "id": "ISO-TVR-WOOD-WPC-V",
+   "kategorija": "fence-wood",
+   "pavadinimas": "Kompozito (WPC) tvora WPC V",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "WPC V",
+   "matmenys": {
+    "lenta_mm": "20x100/120"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "medžio imitacija (rudi tonai)",
+     "hex": "#7A5C40"
+    },
+    {
+     "pavadinimas": "rėmas RAL (Modul: RAL 7016)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 68,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/kompozito-tvoros-wpc",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Rėmas cinkuotas+RAL (Modul - aliuminis, L1830 mm). PVM ir apimtis nenurodyti. Lentos atskirai nuo 4,70 €/m."
+  },
+  {
+   "id": "ISO-TVR-WOOD-WPC-V-CAP",
+   "kategorija": "fence-wood",
+   "pavadinimas": "Kompozito (WPC) tvora WPC V cap (su dangteliais)",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "WPC V cap (su dangteliais)",
+   "matmenys": {
+    "lenta_mm": "20x100/120"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "medžio imitacija (rudi tonai)",
+     "hex": "#7A5C40"
+    },
+    {
+     "pavadinimas": "rėmas RAL (Modul: RAL 7016)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 68,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/kompozito-tvoros-wpc",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Rėmas cinkuotas+RAL (Modul - aliuminis, L1830 mm). PVM ir apimtis nenurodyti. Lentos atskirai nuo 4,70 €/m."
+  },
+  {
+   "id": "ISO-TVR-WOOD-WPC-V2",
+   "kategorija": "fence-wood",
+   "pavadinimas": "Kompozito (WPC) tvora WPC V2 (su dangteliais)",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "WPC V2 (su dangteliais)",
+   "matmenys": {
+    "lenta_mm": "20x100/120"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "medžio imitacija (rudi tonai)",
+     "hex": "#7A5C40"
+    },
+    {
+     "pavadinimas": "rėmas RAL (Modul: RAL 7016)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 98,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/kompozito-tvoros-wpc",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Rėmas cinkuotas+RAL (Modul - aliuminis, L1830 mm). PVM ir apimtis nenurodyti. Lentos atskirai nuo 4,70 €/m."
+  },
+  {
+   "id": "ISO-TVR-WOOD-WPC-MODUL",
+   "kategorija": "fence-wood",
+   "pavadinimas": "Kompozito (WPC) tvora WPC Modul (aliuminio rėmas)",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "WPC Modul (aliuminio rėmas)",
+   "matmenys": {
+    "lenta_mm": "20x156"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "medžio imitacija (rudi tonai)",
+     "hex": "#7A5C40"
+    },
+    {
+     "pavadinimas": "rėmas RAL (Modul: RAL 7016)",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": 66,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/kompozito-tvoros-wpc",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Rėmas cinkuotas+RAL (Modul - aliuminis, L1830 mm). PVM ir apimtis nenurodyti. Lentos atskirai nuo 4,70 €/m."
+  },
+  {
+   "id": "ISO-TVR-WOOD-WPC-LENTA",
+   "kategorija": "fence-wood",
+   "pavadinimas": "WPC tvoralentės ELEGANT 120x20 / LIGHT 100x20 / MODUL 156x20",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "tvoralentės",
+   "matmenys": {
+    "plotis_mm": "100/120/156",
+    "storis_mm": 20
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natural / Basic, medžio imitacija",
+     "hex": "#7A5C40"
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 4.7,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/kompozito-tvoros-wpc",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo 4.70 €/m' (lenta)."
+  },
+  {
+   "id": "ISO-TVR-WOOD-SRV-SARUNAS",
+   "kategorija": "fence-wood",
+   "pavadinimas": "Medinių tvorų įrengimas (paslaugos.lt tiekėjas Šarūnas, Kaunas)",
+   "gamintojas": "tiekėjas",
+   "serija": "įrengimas",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": 25,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/sarunas-at914",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Wooden fences from 25 € per m' - paslaugos kaina 'nuo', apimtis (medžiaga?) nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-MASON-GORC-GL22",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Tvoros blokelis Gorc GL22",
+   "gamintojas": "tvora.eu tiekiami (Roma / Gorc)",
+   "serija": "Gorc GL22",
+   "matmenys": {
+    "aukstis_mm": 160,
+    "faktura": "skelta su granitu"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "pilka / dažų pigmentas (Multi-Color deriniai)",
+     "hex": "#9A9A9A"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 6.8,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/statybos-blokeliai-tvoroms",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Variantai: GA+GU 6,80 / GM 6,55. Puslapyje vienetas ir PVM nenurodyti (priimta €/vnt); pločio/ilgio nėra. FAQ: tvora iš blokelių su medžiagomis 100-200 €/m be montavimo."
+  },
+  {
+   "id": "ISO-TVR-MASON-GORC-GL38",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Tvoros blokelis Gorc GL38",
+   "gamintojas": "tvora.eu tiekiami (Roma / Gorc)",
+   "serija": "Gorc GL38",
+   "matmenys": {
+    "aukstis_mm": 160,
+    "faktura": "skelta su granitu"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "pilka / dažų pigmentas (Multi-Color deriniai)",
+     "hex": "#9A9A9A"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 9.25,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/statybos-blokeliai-tvoroms",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Variantai: GAD+GUD 9,25 / GMD 8,75. Puslapyje vienetas ir PVM nenurodyti (priimta €/vnt); pločio/ilgio nėra. FAQ: tvora iš blokelių su medžiagomis 100-200 €/m be montavimo."
+  },
+  {
+   "id": "ISO-TVR-MASON-ROMA-HORIZON",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Tvoros blokelis Roma Horizon",
+   "gamintojas": "tvora.eu tiekiami (Roma / Gorc)",
+   "serija": "Roma Horizon",
+   "matmenys": {
+    "aukstis_mm": 200,
+    "faktura": "lygi"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "pilka / dažų pigmentas (Multi-Color deriniai)",
+     "hex": "#9A9A9A"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 9.25,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/statybos-blokeliai-tvoroms",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Variantai: BH20 9,25 / BH28 11,35 / BH36 10,50. Puslapyje vienetas ir PVM nenurodyti (priimta €/vnt); pločio/ilgio nėra. FAQ: tvora iš blokelių su medžiagomis 100-200 €/m be montavimo."
+  },
+  {
+   "id": "ISO-TVR-MASON-ROMA-INTEGRA-ECO",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Tvoros blokelis Roma Integra ECO",
+   "gamintojas": "tvora.eu tiekiami (Roma / Gorc)",
+   "serija": "Roma Integra ECO",
+   "matmenys": {
+    "aukstis_mm": 200,
+    "faktura": "lygi"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "pilka / dažų pigmentas (Multi-Color deriniai)",
+     "hex": "#9A9A9A"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 15.55,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/statybos-blokeliai-tvoroms",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Variantai: RIE20 15,55. Puslapyje vienetas ir PVM nenurodyti (priimta €/vnt); pločio/ilgio nėra. FAQ: tvora iš blokelių su medžiagomis 100-200 €/m be montavimo."
+  },
+  {
+   "id": "ISO-TVR-MASON-ROMA-MEGA",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Tvoros blokelis Roma Mega",
+   "gamintojas": "tvora.eu tiekiami (Roma / Gorc)",
+   "serija": "Roma Mega",
+   "matmenys": {
+    "aukstis_mm": 290,
+    "faktura": "lygi"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "pilka / dažų pigmentas (Multi-Color deriniai)",
+     "hex": "#9A9A9A"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 23.4,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/statybos-blokeliai-tvoroms",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Variantai: RM19 23,40 / RM28 31,30. Puslapyje vienetas ir PVM nenurodyti (priimta €/vnt); pločio/ilgio nėra. FAQ: tvora iš blokelių su medžiagomis 100-200 €/m be montavimo."
+  },
+  {
+   "id": "ISO-TVR-MASON-ROMA-GIGA",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Tvoros blokelis Roma Giga",
+   "gamintojas": "tvora.eu tiekiami (Roma / Gorc)",
+   "serija": "Roma Giga",
+   "matmenys": {
+    "aukstis_mm": 400,
+    "faktura": "lygi"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "pilka / dažų pigmentas (Multi-Color deriniai)",
+     "hex": "#9A9A9A"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 21.55,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/tvoros/statybos-blokeliai-tvoroms",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Variantai: RGM20 21,55. Puslapyje vienetas ir PVM nenurodyti (priimta €/vnt); pločio/ilgio nėra. FAQ: tvora iš blokelių su medžiagomis 100-200 €/m be montavimo."
+  },
+  {
+   "id": "ISO-TVR-MASON-PAMATAS",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Surenkamas tvoros pamatas (nuo)",
+   "gamintojas": "UAB Tvora (tvora.eu)",
+   "serija": "surenkamas",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 7.7,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/betonines-tvoros",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Kaina nuo 7.70 €/m'; blokelių sistema XPS 'nuo 26.15' (vienetas nenurodytas)."
+  },
+  {
+   "id": "ISO-TVR-MASON-AKMUO-MUR",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Akmeninių tvorų mūrijimas (paslaugos.lt tiekėjai)",
+   "gamintojas": "įvairūs tiekėjai",
+   "serija": "mūrijimas",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/m²",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": 69,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/akmenskaldziai/akmeniniu-tvoru-murijimas",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 47-80 €/m² (vid. 69)'; atskirų tiekėjų 30-80 (vienas 350). Greičiausiai tik darbas; medžiagos neįskaitytos nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-MASON-GAB-VXL-110",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Gabiono siena su dangčiais 300x30x100 cm (vidaXL, Braškė)",
+   "gamintojas": "vidaXL",
+   "serija": "gabionas",
+   "matmenys": {
+    "ilgis_mm": 3000,
+    "plotis_mm": 300,
+    "aukstis_mm": 1000
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "galvanizuotas plienas",
+     "hex": "#A9ADB0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 110.06,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/gabiono-siena-su-dangciais-300x30x100cm-galvanizuotas--16966821.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tuščias narvas (be akmenų); tinklelis 10x5 cm, viela 3,5 mm. Varle.lt PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-MASON-GAB-VXL-101",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Gabiono siena 630x30x50 cm (vidaXL)",
+   "gamintojas": "vidaXL",
+   "serija": "gabionas",
+   "matmenys": {
+    "ilgis_mm": 6300,
+    "plotis_mm": 300,
+    "aukstis_mm": 500
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "galvanizuotas plienas",
+     "hex": "#A9ADB0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 101.47,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/gabiono-siena-galvanizuotas-plienas-630x30x50cm--12019575.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tuščias narvas; tinklelis 10x5 cm, viela 3,5 mm. Varle.lt PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-MASON-GAB-VXL-59",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Gabiono siena su dangčiais 100x20x150 cm (vidaXL)",
+   "gamintojas": "vidaXL",
+   "serija": "gabionas",
+   "matmenys": {
+    "ilgis_mm": 1000,
+    "plotis_mm": 200,
+    "aukstis_mm": 1500
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "galvanizuotas plienas",
+     "hex": "#A9ADB0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 59.11,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/gabiono-siena-su-dang-galvanizuotas-plienas-100x20x150cm--13060852.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tuščias narvas; tinklelis 10x5/10x10 cm, viela 3,5 mm. Varle.lt PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-MASON-GAB-DEKO-2000x500x500-50x100",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Gabionas 2000x500x500 mm, tinklelis 50x100 (Dekoskalda)",
+   "gamintojas": "Dekoskalda",
+   "serija": "gabionas",
+   "matmenys": {
+    "gabarito_mm": "2000x500x500",
+    "tinklelis_mm": "50x100"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuotas",
+     "hex": "#A9ADB0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "http://dekoskalda.lt/produkto-kategorija/gabionai/atramines-sieneles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapis nurodo 'X €/vnt.' ir '€/m²' (m² = priekinis paviršius). Matmenų vienetai nenurodyti (priimta mm). Ar kaina apima akmenis - nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-MASON-GAB-DEKO-2000x500x500-50x50",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Gabionas 2000x500x500 mm, tinklelis 50x50 (Dekoskalda)",
+   "gamintojas": "Dekoskalda",
+   "serija": "gabionas",
+   "matmenys": {
+    "gabarito_mm": "2000x500x500",
+    "tinklelis_mm": "50x50"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuotas",
+     "hex": "#A9ADB0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 120,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "http://dekoskalda.lt/produkto-kategorija/gabionai/atramines-sieneles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapis nurodo 'X €/vnt.' ir '€/m²' (m² = priekinis paviršius). Matmenų vienetai nenurodyti (priimta mm). Ar kaina apima akmenis - nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-MASON-GAB-DEKO-2000x1000x500-50x100",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Gabionas 2000x1000x500 mm, tinklelis 50x100 (Dekoskalda)",
+   "gamintojas": "Dekoskalda",
+   "serija": "gabionas",
+   "matmenys": {
+    "gabarito_mm": "2000x1000x500",
+    "tinklelis_mm": "50x100"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuotas",
+     "hex": "#A9ADB0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 200,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "http://dekoskalda.lt/produkto-kategorija/gabionai/atramines-sieneles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapis nurodo 'X €/vnt.' ir '€/m²' (m² = priekinis paviršius). Matmenų vienetai nenurodyti (priimta mm). Ar kaina apima akmenis - nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-MASON-GAB-DEKO-2000x1000x500-50x50",
+   "kategorija": "fence-masonry",
+   "pavadinimas": "Gabionas 2000x1000x500 mm, tinklelis 50x50 (Dekoskalda)",
+   "gamintojas": "Dekoskalda",
+   "serija": "gabionas",
+   "matmenys": {
+    "gabarito_mm": "2000x1000x500",
+    "tinklelis_mm": "50x50"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "cinkuotas",
+     "hex": "#A9ADB0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 240,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "http://dekoskalda.lt/produkto-kategorija/gabionai/atramines-sieneles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Puslapis nurodo 'X €/vnt.' ir '€/m²' (m² = priekinis paviršius). Matmenų vienetai nenurodyti (priimta mm). Ar kaina apima akmenis - nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-AUTO-BFT-SLID-iki600kg",
+   "kategorija": "gate-sliding",
+   "pavadinimas": "Vartų automatika BFT stumdomiems vartams, iki 600 kg",
+   "gamintojas": "BFT",
+   "serija": "automatika",
+   "matmenys": {
+    "riba": "iki 600 kg"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 390,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tik automatika (be vartų). Kainų ir ribų porų atitiktis paimta pagal eilės tvarką - puslapis aiškiai nenurodo; PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-AUTO-BFT-SLID-iki800kg",
+   "kategorija": "gate-sliding",
+   "pavadinimas": "Vartų automatika BFT stumdomiems vartams, iki 800 kg",
+   "gamintojas": "BFT",
+   "serija": "automatika",
+   "matmenys": {
+    "riba": "iki 800 kg"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 510,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tik automatika (be vartų). Kainų ir ribų porų atitiktis paimta pagal eilės tvarką - puslapis aiškiai nenurodo; PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-AUTO-CAM-SLID-800kg",
+   "kategorija": "gate-sliding",
+   "pavadinimas": "Vartų automatika CAME stumdomiems vartams, 800 kg",
+   "gamintojas": "CAME",
+   "serija": "automatika",
+   "matmenys": {
+    "riba": "800 kg"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 410,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tik automatika (be vartų). Kainų ir ribų porų atitiktis paimta pagal eilės tvarką - puslapis aiškiai nenurodo; PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-AUTO-HÖR-SLID-iki300kg",
+   "kategorija": "gate-sliding",
+   "pavadinimas": "Vartų automatika Hörmann stumdomiems vartams, iki 300 kg",
+   "gamintojas": "Hörmann",
+   "serija": "automatika",
+   "matmenys": {
+    "riba": "iki 300 kg"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 416,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tik automatika (be vartų). Kainų ir ribų porų atitiktis paimta pagal eilės tvarką - puslapis aiškiai nenurodo; PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-AUTO-HÖR-SLID-iki500kg",
+   "kategorija": "gate-sliding",
+   "pavadinimas": "Vartų automatika Hörmann stumdomiems vartams, iki 500 kg",
+   "gamintojas": "Hörmann",
+   "serija": "automatika",
+   "matmenys": {
+    "riba": "iki 500 kg"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 517,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tik automatika (be vartų). Kainų ir ribų porų atitiktis paimta pagal eilės tvarką - puslapis aiškiai nenurodo; PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-AUTO-BFT-SWIN-plotisiki5m",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Vartų automatika BFT dvivėriams vartams, plotis iki 5 m",
+   "gamintojas": "BFT",
+   "serija": "automatika",
+   "matmenys": {
+    "riba": "plotis iki 5 m"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 510,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tik automatika (be vartų). Kainų ir ribų porų atitiktis paimta pagal eilės tvarką - puslapis aiškiai nenurodo; PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-AUTO-BFT-SWIN-plotisiki8m",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Vartų automatika BFT dvivėriams vartams, plotis iki 8 m",
+   "gamintojas": "BFT",
+   "serija": "automatika",
+   "matmenys": {
+    "riba": "plotis iki 8 m"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 550,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tik automatika (be vartų). Kainų ir ribų porų atitiktis paimta pagal eilės tvarką - puslapis aiškiai nenurodo; PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-AUTO-CAM-SWIN-plotisiki5m",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Vartų automatika CAME dvivėriams vartams, plotis iki 5 m",
+   "gamintojas": "CAME",
+   "serija": "automatika",
+   "matmenys": {
+    "riba": "plotis iki 5 m"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 550,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tik automatika (be vartų). Kainų ir ribų porų atitiktis paimta pagal eilės tvarką - puslapis aiškiai nenurodo; PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-AUTO-CAM-SWIN-plotisiki7m",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Vartų automatika CAME dvivėriams vartams, plotis iki 7 m",
+   "gamintojas": "CAME",
+   "serija": "automatika",
+   "matmenys": {
+    "riba": "plotis iki 7 m"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 702,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tik automatika (be vartų). Kainų ir ribų porų atitiktis paimta pagal eilės tvarką - puslapis aiškiai nenurodo; PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-AUTO-HÖR-SWIN-plotisiki5m",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Vartų automatika Hörmann dvivėriams vartams, plotis iki 5 m",
+   "gamintojas": "Hörmann",
+   "serija": "automatika",
+   "matmenys": {
+    "riba": "plotis iki 5 m"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 732,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tik automatika (be vartų). Kainų ir ribų porų atitiktis paimta pagal eilės tvarką - puslapis aiškiai nenurodo; PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-AUTO-HÖR-SWIN-plotisiki8m",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Vartų automatika Hörmann dvivėriams vartams, plotis iki 8 m",
+   "gamintojas": "Hörmann",
+   "serija": "automatika",
+   "matmenys": {
+    "riba": "plotis iki 8 m"
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 1239,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Tik automatika (be vartų). Kainų ir ribų porų atitiktis paimta pagal eilės tvarką - puslapis aiškiai nenurodo; PVM nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-AUTO-SKB-340",
+   "kategorija": "gate-sliding",
+   "pavadinimas": "Nustumiamų vartų automatika, pilnas komplektas iki 1200 kg (skelbimas)",
+   "gamintojas": "pardavėjas skelbiu.lt",
+   "serija": "komplektas 2 pulteliai, fotoelementai, švyturėlis",
+   "matmenys": {
+    "max_svoris_kg": 1200
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 340,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://m.skelbiu.lt/62374840.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "su PVM",
+   "pastaba": "Iš paieškos santraukos; puslapis 403."
+  },
+  {
+   "id": "ISO-TVR-AUTO-SKB-CAMEBK",
+   "kategorija": "gate-sliding",
+   "pavadinimas": "CAME BK stumdomų vartų automatika iki 1800 kg, pilnas komplektas (skelbimas)",
+   "gamintojas": "CAME",
+   "serija": "BK",
+   "matmenys": {
+    "max_svoris_kg": 1800
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 725,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://m.skelbiu.lt/58920797.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "su PVM",
+   "pastaba": "Iš paieškos santraukos (pavara 615 €, pilnas 725 €); puslapis 403."
+  },
+  {
+   "id": "ISO-TVR-AUTO-SKB-SWING-429",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Varstomų vartų automatika iki 700 kg, pilnas komplektas (skelbimas)",
+   "gamintojas": "pardavėjas skelbiu.lt",
+   "serija": "komplektas",
+   "matmenys": {
+    "max_svoris_kg": 700
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 429,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://m.skelbiu.lt/62375586.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "su PVM",
+   "pastaba": "Iš paieškos santraukos; BFT Phobos BT B25 mini komplektas 415 € (iki 4 m, 500 kg) - m.skelbiu.lt/skelbimai/86160746."
+  },
+  {
+   "id": "ISO-TVR-AUTO-DIGITALAS-4M",
+   "kategorija": "gate-sliding",
+   "pavadinimas": "Digitalas D-FORCE 600VA stumdomų vartų automatika 4 m",
+   "gamintojas": "Digitalas",
+   "serija": "D-FORCE 600VA",
+   "matmenys": {
+    "plotis_mm": 4000
+   },
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 252.8,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.kainos.lt/tvoros-vartai-priedai/digitalas",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Iš paieškos santraukos; puslapis 403."
+  },
+  {
+   "id": "ISO-TVR-GATE-SLIDE-SET-2299",
+   "kategorija": "gate-sliding",
+   "pavadinimas": "Slankiojantys vartai + vartelė + automatika + montavimas (paslaugos.lt tiekėjas)",
+   "gamintojas": "tiekėjas (paslaugos.lt/dvaro-bites-dt598)",
+   "serija": "komplektas",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "RAL pagal užsakymą",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 2299,
+   "kaina_salt": "https://paslaugos.lt/dvaro-bites-dt598",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "'nuo 2 299 € su PVM' už projektą; gamyba, vartelė, automatika ir montavimas; vartų užpildas skaičiuojamas atskirai. Plotis nenurodytas. Medžiaga/darbas atskirai nenurodyti."
+  },
+  {
+   "id": "ISO-TVR-GATE-SET-2100",
+   "kategorija": "gate-sliding",
+   "pavadinimas": "Kiemo vartai + automatika, komplektas (paslaugos.lt tiekėjas)",
+   "gamintojas": "tiekėjas (paslaugos.lt/avslankstiniai-at740)",
+   "serija": "komplektas",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": 2100,
+   "kaina_salt": "https://paslaugos.lt/avslankstiniai-at740",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "'komplektas 2100e su pvm', 'nuo 2100 € už projektą'; apimtis detaliau nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-GATE-TIT-SLID",
+   "kategorija": "gate-sliding",
+   "pavadinimas": "Titanidas: stumdomi kiemo vartai (projektas)",
+   "gamintojas": "MB Titanidas",
+   "serija": "paslauga",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 1800,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/mb-titanidas-mt994",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo' kaina; neaišku ar tik medžiaga ar su montavimu; automatika atskirai nuo 700 €."
+  },
+  {
+   "id": "ISO-TVR-GATE-TIT-SWIN",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Titanidas: varstomi kiemo vartai (projektas)",
+   "gamintojas": "MB Titanidas",
+   "serija": "paslauga",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/kompl.",
+   "kaina_medziaga_eur": 1400,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/mb-titanidas-mt994",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo' kaina; neaišku ar tik medžiaga ar su montavimu; automatika atskirai nuo 700 €."
+  },
+  {
+   "id": "ISO-TVR-GATE-TIT-PEDE",
+   "kategorija": "gate-pedestrian",
+   "pavadinimas": "Titanidas: kiemo varteliai",
+   "gamintojas": "MB Titanidas",
+   "serija": "paslauga",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 500,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/mb-titanidas-mt994",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo' kaina; neaišku ar tik medžiaga ar su montavimu; automatika atskirai nuo 700 €."
+  },
+  {
+   "id": "ISO-TVR-GATE-VARLE-01",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Sodo vartai juodi 2,25x4 m, plienas",
+   "gamintojas": "nenurodyta (varle.lt pardavėjai)",
+   "serija": "sodo vartai",
+   "matmenys": {
+    "plotis_mm": 4000,
+    "aukstis_mm": 2250
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "juoda",
+     "hex": "#0E0E10"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 300.18,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/sodo-vartai-juodos-spalvos-225x4m-plienas--13692416.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Naudingas tik kaip žemiausios klasės orientyras (lengvi sodo vartai, be automatikos ir montavimo). Kaina paimta iš varle.lt kategorijos sąrašo."
+  },
+  {
+   "id": "ISO-TVR-GATE-VARLE-02",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Sodo vartai antracito 4x1,25 m, plienas",
+   "gamintojas": "nenurodyta (varle.lt pardavėjai)",
+   "serija": "sodo vartai",
+   "matmenys": {
+    "plotis_mm": 4000,
+    "aukstis_mm": 1250
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "antracitas",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 375.24,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/sodo-vartai-antracito-spalvos-4x125m-plienas--14772897.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Naudingas tik kaip žemiausios klasės orientyras (lengvi sodo vartai, be automatikos ir montavimo). Kaina paimta iš varle.lt kategorijos sąrašo."
+  },
+  {
+   "id": "ISO-TVR-GATE-VARLE-03",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Dvigubi vartai su iečių viršugaliais 400x175 cm",
+   "gamintojas": "nenurodyta (varle.lt pardavėjai)",
+   "serija": "sodo vartai",
+   "matmenys": {
+    "plotis_mm": 4000,
+    "aukstis_mm": 1750
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "juoda",
+     "hex": "#0E0E10"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 180.07,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/dvigubi-vartai-su-ieciu-virsugaliais-400x175cm--13800409.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Naudingas tik kaip žemiausios klasės orientyras (lengvi sodo vartai, be automatikos ir montavimo). Kaina paimta iš varle.lt kategorijos sąrašo."
+  },
+  {
+   "id": "ISO-TVR-GATE-VARLE-04",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Sodo/kiemo vartai su stulpais, žali, 350x120 cm, plienas",
+   "gamintojas": "nenurodyta (varle.lt pardavėjai)",
+   "serija": "sodo vartai",
+   "matmenys": {
+    "plotis_mm": 3500,
+    "aukstis_mm": 1200
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "žalia",
+     "hex": "#2F4538"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 429.49,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/sodokiemo-vartai-su-stulpais-zali-350x120cm-plienas--12019856.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Naudingas tik kaip žemiausios klasės orientyras (lengvi sodo vartai, be automatikos ir montavimo). Kaina paimta iš varle.lt kategorijos sąrašo."
+  },
+  {
+   "id": "ISO-TVR-GATE-VARLE-05",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Sodo vartai žalios sp. 500x100 cm, plienas",
+   "gamintojas": "nenurodyta (varle.lt pardavėjai)",
+   "serija": "sodo vartai",
+   "matmenys": {
+    "plotis_mm": 5000,
+    "aukstis_mm": 1000
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "žalia",
+     "hex": "#2F4538"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 439.83,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/sodo-vartai-zalios-spalvos-500x100cm-plienas--13248038.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Naudingas tik kaip žemiausios klasės orientyras (lengvi sodo vartai, be automatikos ir montavimo). Kaina paimta iš varle.lt kategorijos sąrašo."
+  },
+  {
+   "id": "ISO-TVR-GATE-VARLE-06",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Vartai su dviem stulpais 1530x3000 mm (RAL 6005)",
+   "gamintojas": "nenurodyta (varle.lt pardavėjai)",
+   "serija": "sodo vartai",
+   "matmenys": {
+    "plotis_mm": 3000,
+    "aukstis_mm": 1530
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 6005",
+     "hex": "#2F4538"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 299.99,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/vartai-su-dviem-stulpais-1530x3000-mm-ral6005--37230203.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Naudingas tik kaip žemiausios klasės orientyras (lengvi sodo vartai, be automatikos ir montavimo). Kaina paimta iš varle.lt kategorijos sąrašo."
+  },
+  {
+   "id": "ISO-TVR-GATE-VARLE-07",
+   "kategorija": "gate-swing",
+   "pavadinimas": "Sodo vartai antracito 300x175 cm, plienas",
+   "gamintojas": "nenurodyta (varle.lt pardavėjai)",
+   "serija": "sodo vartai",
+   "matmenys": {
+    "plotis_mm": 3000,
+    "aukstis_mm": 1750
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "antracitas",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 585.18,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/sodo-vartai-antracito-spalvos-300x175cm-plienas--14223211.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Naudingas tik kaip žemiausios klasės orientyras (lengvi sodo vartai, be automatikos ir montavimo). Kaina paimta iš varle.lt kategorijos sąrašo."
+  },
+  {
+   "id": "ISO-TVR-GATE-VARLE-08",
+   "kategorija": "gate-pedestrian",
+   "pavadinimas": "Sodo vartai juodi 1x1,75 m, plienas (vartelė)",
+   "gamintojas": "nenurodyta (varle.lt pardavėjai)",
+   "serija": "sodo vartai",
+   "matmenys": {
+    "plotis_mm": 1000,
+    "aukstis_mm": 1750
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "juoda",
+     "hex": "#0E0E10"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 104.05,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/sodo-vartai-juodi-1x175m-plienas--12019669.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Naudingas tik kaip žemiausios klasės orientyras (lengvi sodo vartai, be automatikos ir montavimo). Kaina paimta iš varle.lt kategorijos sąrašo."
+  },
+  {
+   "id": "ISO-TVR-GATE-VARLE-09",
+   "kategorija": "gate-pedestrian",
+   "pavadinimas": "Varteliai su smailiais viršugaliais juodi 1x1,75 m, plienas",
+   "gamintojas": "nenurodyta (varle.lt pardavėjai)",
+   "serija": "sodo vartai",
+   "matmenys": {
+    "plotis_mm": 1000,
+    "aukstis_mm": 1750
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "juoda",
+     "hex": "#0E0E10"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 133.89,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/varteliai-su-smailiais-virsugaliais-juodi-1x175m--13577810.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Naudingas tik kaip žemiausios klasės orientyras (lengvi sodo vartai, be automatikos ir montavimo). Kaina paimta iš varle.lt kategorijos sąrašo."
+  },
+  {
+   "id": "ISO-TVR-GATE-VARLE-10",
+   "kategorija": "gate-pedestrian",
+   "pavadinimas": "2D vartai viengubi antracito 106x170 cm",
+   "gamintojas": "nenurodyta (varle.lt pardavėjai)",
+   "serija": "sodo vartai",
+   "matmenys": {
+    "plotis_mm": 1060,
+    "aukstis_mm": 1700
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "antracitas",
+     "hex": "#383E42"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 151.71,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/2d-vartai-viengubi-antracito-pilkos-spalvos-106x170cm--12020056.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Naudingas tik kaip žemiausios klasės orientyras (lengvi sodo vartai, be automatikos ir montavimo). Kaina paimta iš varle.lt kategorijos sąrašo."
+  },
+  {
+   "id": "ISO-TVR-GATE-VARLE-11",
+   "kategorija": "gate-pedestrian",
+   "pavadinimas": "Sodo vartai žali 100x100 cm, impregnuota pušis",
+   "gamintojas": "nenurodyta (varle.lt pardavėjai)",
+   "serija": "sodo vartai",
+   "matmenys": {
+    "plotis_mm": 1000,
+    "aukstis_mm": 1000
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "žalia",
+     "hex": "#2F4538"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 50.72,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/tvoros-vartai-sodui/sodo-vartai-zali-100x100cm-impregnuota-pusies-mediena--14750532.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Naudingas tik kaip žemiausios klasės orientyras (lengvi sodo vartai, be automatikos ir montavimo). Kaina paimta iš varle.lt kategorijos sąrašo."
+  },
+  {
+   "id": "ISO-TVR-RAIL-INOX-STRYP",
+   "kategorija": "railing",
+   "pavadinimas": "Nerūdijančio plieno turėklai su strypais (Ergostatas, Vilnius)",
+   "gamintojas": "UAB Ergostatas",
+   "serija": "strypiniai",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "nerūdijantis plienas",
+     "hex": "#B8BCC0"
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/uab-ergostatas-el140",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 100 €' už metrą (puslapis; vienetas m). Tiekimas be montavimo (trosų ir stiklo pozicijoms nurodyta 'be montavimo')."
+  },
+  {
+   "id": "ISO-TVR-RAIL-INOX-TROSAI",
+   "kategorija": "railing",
+   "pavadinimas": "Nerūdijančio plieno turėklai su trosais, be montavimo (Ergostatas)",
+   "gamintojas": "UAB Ergostatas",
+   "serija": "trosiniai",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "nerūdijantis plienas",
+     "hex": "#B8BCC0"
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/uab-ergostatas-el140",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 100 €' už metrą be montavimo."
+  },
+  {
+   "id": "ISO-TVR-RAIL-INOX-STIKLAS",
+   "kategorija": "railing",
+   "pavadinimas": "Nerūdijančio plieno turėklai su stiklu, be montavimo (Ergostatas)",
+   "gamintojas": "UAB Ergostatas",
+   "serija": "stiklo",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "inox + grūdintas stiklas",
+     "hex": "#B8BCC0"
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 150,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/uab-ergostatas-el140",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 150 €' už metrą be montavimo. Puslapyje balkonų turėklų kainos nenuoseklios (60/120/150)."
+  },
+  {
+   "id": "ISO-TVR-RAIL-BEREMIAI",
+   "kategorija": "railing",
+   "pavadinimas": "Berėmiai grūdinto stiklo turėklai (Ergostatas)",
+   "gamintojas": "UAB Ergostatas",
+   "serija": "berėmiai",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "skaidrus grūdintas stiklas",
+     "hex": "#CFE3E8"
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 300,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/uab-ergostatas-el140",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'nuo 300 €' už metrą; ar su montavimu - nenurodyta. Inox stulpas nuo 47 €/vnt."
+  },
+  {
+   "id": "ISO-TVR-RAIL-GRS-STIKLAS",
+   "kategorija": "railing",
+   "pavadinimas": "Stiklo turėklai (GRS Industry, Klaipėda)",
+   "gamintojas": "GRS Industry MB",
+   "serija": "stiklo",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "stiklas + inox/aliuminis",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 150,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/grs-industry-mb-gs541",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "'Glass railings: from 150 € per m'; PVM aiškiai nenurodytas."
+  },
+  {
+   "id": "ISO-TVR-RAIL-ARLOKS",
+   "kategorija": "railing",
+   "pavadinimas": "Turėklai (Arloks, Panevėžys)",
+   "gamintojas": "UAB Arloks",
+   "serija": "turėklai",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 100,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/uab-arloks-as1365",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "su PVM",
+   "pastaba": "'Railings: 100 €/m' (nuo); puslapis: kainos su PVM; medžiaga nenurodyta."
+  },
+  {
+   "id": "ISO-TVR-RAIL-VEVOR-INOX",
+   "kategorija": "railing",
+   "pavadinimas": "VEVOR nerūdijančio plieno laiptų turėklai 1500x1060 mm",
+   "gamintojas": "VEVOR",
+   "serija": "laiptų turėklai",
+   "matmenys": {
+    "ilgis_mm": 1500,
+    "aukstis_mm": 1060
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "nerūdijantis plienas",
+     "hex": "#B8BCC0"
+    }
+   ],
+   "vienetas": "€/vnt",
+   "kaina_medziaga_eur": 90.58,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://www.varle.lt/kita-statybine-iranga/lauko-tureklai-laiptams-nerudijancio-plieno-reguliuojamas--48896826.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Gatavas lauko laiptų turėklas (59 cm?), ne terasos sistema; 5 skersiniai. Tik kaip orientyras."
+  },
+  {
+   "id": "ISO-TVR-RAIL-ALU-STIKLAS",
+   "kategorija": "railing",
+   "pavadinimas": "Aliuminio profilio turėklai su stiklu (skelbimas)",
+   "gamintojas": "pardavėjas skelbiu.lt",
+   "serija": "aliuminio",
+   "matmenys": {},
+   "spalvos": [
+    {
+     "pavadinimas": "aliuminis + stiklas",
+     "hex": null
+    }
+   ],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": 80,
+   "kaina_irengimas_eur": null,
+   "irengta_eur": null,
+   "kaina_salt": "https://m.skelbiu.lt/84944382.html",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pvm": "nenurodyta",
+   "pastaba": "Iš paieškos santraukos: 'nuo 80 Eur/m; galime parduoti be montavimo'; puslapis 403."
+  },
+  {
+   "id": "ISO-TVR-RAIL-KAT-PASLAUGOS",
+   "kategorija": "railing",
+   "pavadinimas": "Turėklų paslauga (kategorijos vidurkis paslaugos.lt)",
+   "gamintojas": "įvairūs tiekėjai",
+   "serija": "kategorija",
+   "matmenys": {},
+   "spalvos": [],
+   "vienetas": "€/m",
+   "kaina_medziaga_eur": null,
+   "kaina_irengimas_eur": 97,
+   "irengta_eur": null,
+   "kaina_salt": "https://paslaugos.lt/sergei-em893",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pvm": "nenurodyta",
+   "pastaba": "Lentelė 'Railings 45-150 €/m (avg. 97 €/m)'; neaišku, medžiaga ar montavimas."
+  }
+ ],
+ "tvoru_kainu_sutikrinimas": [
+  {
+   "tema": "Segmentinė tvora TVR-01 = 20,5 €/m",
+   "palyginimas": [
+    {
+     "saltinis": "tvora.eu 3D 4 mm H1530 + stulpas 60x40 H2000",
+     "apima": "medžiaga: segmentas 18,55 € + stulpas 8,80 € per 2,5 m (be apkabų, be montavimo)",
+     "eur_per_m": 10.94,
+     "nuoroda": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/3d-segmentine-tvora-4mm-209",
+     "data": "2026-12-19",
+     "pvm": "su PVM"
+    },
+    {
+     "saltinis": "tvora.eu 3D 5 mm H1530 + stulpas H2000",
+     "apima": "medžiaga: 27,85 + 8,80 per 2,5 m",
+     "eur_per_m": 14.66,
+     "nuoroda": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/3d-segmentine-tvora-5mm-210",
+     "data": "2026-12-19",
+     "pvm": "su PVM"
+    },
+    {
+     "saltinis": "tvora.eu 2D 6/5/6 H1430 + stulpas H2000",
+     "apima": "medžiaga: 44,40 + 8,80 per 2,5 m",
+     "eur_per_m": 21.28,
+     "nuoroda": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+     "data": "2026-12-19",
+     "pvm": "su PVM"
+    },
+    {
+     "saltinis": "tvora.eu 2D 6/5/6 H1630 + stulpas H2300",
+     "apima": "medžiaga: 49,80 + 10,10 per 2,5 m",
+     "eur_per_m": 23.96,
+     "nuoroda": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+     "data": "2026-12-19",
+     "pvm": "su PVM"
+    },
+    {
+     "saltinis": "tvora.eu 2DS H1830 + stulpas H2300",
+     "apima": "medžiaga: 81,30 + 10,10 per 2,5 m",
+     "eur_per_m": 36.56,
+     "nuoroda": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros/2d-segmentine-tvora-211",
+     "data": "2026-12-19",
+     "pvm": "su PVM"
+    },
+    {
+     "saltinis": "tvora.eu surenkamas pamatas DOX20",
+     "apima": "pamatas: 15,40+4,50 € už 2,47 m",
+     "eur_per_m": 8.06,
+     "nuoroda": "https://www.tvora.eu/lt/produkcija/tvoros/segmentines-3d-ir-2d-tvoros",
+     "data": "2026-12-19",
+     "pvm": "nenurodyta"
+    },
+    {
+     "saltinis": "etvora.eu skaičiuoklė, H1530 'tvoros kaina' (stulpai + apkabos, grupės 1-4)",
+     "apima": "stulpai su kamšteliais, apkabos; montavimas nenurodytas",
+     "eur_per_m": "10,4 / 12,8 / 20,9 / 33,9 (grupių atitikmuo storiui nenurodytas)",
+     "nuoroda": "https://etvora.eu/produkcija/tvoros-kainos-skaiciuokle/segmentines-tvoros-skaiciokle/",
+     "data": "2026-12-19",
+     "pvm": "nenurodyta"
+    },
+    {
+     "saltinis": "paslaugos.lt kategorija 'Segmentinės tvoros'",
+     "apima": "paslauga (kas įskaičiuota - nenurodyta)",
+     "eur_per_m": "8-21, vid. 13",
+     "nuoroda": "https://paslaugos.lt/segmentines-tvoros",
+     "data": "2026 (atnaujinta 'prieš 1 d.')",
+     "pvm": "nenurodyta"
+    },
+    {
+     "saltinis": "paslaugos.lt tiekėjai: Kasparas nuo 8; Šarūnas nuo 15; Nerijus nuo 23; Titanidas nuo 25; dvaro-bites 153 cm nuo 9,70 (su pamatu nuo 19, montavimas atskirai)",
+     "apima": "'nuo' kainos, apimtys nenurodytos",
+     "eur_per_m": "8-25",
+     "nuoroda": "https://paslaugos.lt/dvaro-bites-dt598",
+     "data": "2026-12-19",
+     "pvm": "dvaro-bites: su PVM; kiti nenurodyta"
+    },
+    {
+     "saltinis": "Grabeka montavimas",
+     "apima": "tik darbas",
+     "eur_per_m": "10 €/m² (be PVM)",
+     "nuoroda": "https://grabeka.lt/tvoros-kaina/",
+     "data": "2026-12-19",
+     "pvm": "be PVM"
+    }
+   ],
+   "isvada": "Medžiaga 3D 4 mm H1530 ≈ 10,9 €/m, 3D 5 mm ≈ 14,7 €/m, 2D ≈ 21-24 €/m, 2DS ≈ 36 €/m (su PVM). Pridėjus montavimą ~8-15 €/m ir pamatą ~8-10 €/m, įrengta 3D 4-5 mm tvora ≈ 25-40 €/m su pamatu, 2D ≈ 40-50 €/m. 20,5 €/m atitinka 3D 4-5 mm be pamato (medžiaga + montavimas), bet 2D/2DS arba su pamatu per mažai. Siūlymas: atskirti variantus 3D / 2D / 2DS ir pamatą priskaičiuoti atskirai."
+  },
+  {
+   "tema": "Lamelinė / žaliuzinė / profiliuota tvora TVR-03 (€/m²)",
+   "palyginimas": [
+    {
+     "saltinis": "Skardinės/žaliuzinės (rombo, eglutės) - kvalita.lt 2026-01-14",
+     "apima": "skaičiuoklė su montavimu (neaišku)",
+     "eur_per_m2": "23-26",
+     "nuoroda": "https://kvalita.lt/tvoros-kaina-2026/",
+     "data": "2026-01-14",
+     "pvm": "su PVM"
+    },
+    {
+     "saltinis": "Grabeka (rombas 24, žaliuzinė 29, eglutė 37)",
+     "apima": "medžiaga ± montavimas 10 €/m² atskirai",
+     "eur_per_m2": "24-37 (+10 montavimas)",
+     "nuoroda": "https://grabeka.lt/tvoros-kaina/",
+     "data": "2026-12-19",
+     "pvm": "be PVM"
+    },
+    {
+     "saltinis": "paslaugos.lt skardinės tvoros kategorija",
+     "apima": "paslauga",
+     "eur_per_m2": "15-40, vid. 27",
+     "nuoroda": "https://paslaugos.lt/skardines-tvoros",
+     "data": "2026",
+     "pvm": "nenurodyta"
+    },
+    {
+     "saltinis": "ekspertai.lt UAB Tvora: Aluzinc žaliuzinė 66, Plank 44, Rombas 36",
+     "apima": "neaišku",
+     "eur_per_m2": "36-66",
+     "nuoroda": "https://www.ekspertai.lt/metalines_tvoros/kainos",
+     "data": "2026-12-19",
+     "pvm": "nenurodyta"
+    },
+    {
+     "saltinis": "tvora.eu metalinės strypų/horizontalių profilių tvoros",
+     "apima": "'apie', apimtis nenurodyta; DUK: montavimas 15-25 €/m",
+     "eur_per_m2": "77-138",
+     "nuoroda": "https://www.tvora.eu/lt/metalines-tvoros",
+     "data": "2026-12-19",
+     "pvm": "nenurodyta"
+    }
+   ],
+   "isvada": "Kaina labai priklauso nuo tipo: skardinė/žaliuzinė iš skardos 23-66 €/m²; metalinės profilių (strypų/horizontalių) tvoros 77-138 €/m². TVR-03 reikšmė užduotyje nenurodyta - jei tai skardinė lamelė, ~25-45 €/m² yra realu; jei dekoratyvinė profilinė - 75-115 €/m². Rekomenduojama padalinti į 'skardinė' ir 'profilių' pozicijas."
+  },
+  {
+   "tema": "Vartai TVR-04+05+06 = 2090 €/kompl.",
+   "palyginimas": [
+    {
+     "saltinis": "paslaugos.lt tiekėjas: stumdomi vartai + vartelė + automatika + montavimas",
+     "apima": "visas komplektas, užpildas atskirai",
+     "eur_per_kompl": "nuo 2299",
+     "nuoroda": "https://paslaugos.lt/dvaro-bites-dt598",
+     "data": "2026-12-19",
+     "pvm": "su PVM"
+    },
+    {
+     "saltinis": "paslaugos.lt tiekėjas: komplektas su automatika",
+     "apima": "'komplektas 2100e su pvm'",
+     "eur_per_kompl": "2100",
+     "nuoroda": "https://paslaugos.lt/avslankstiniai-at740",
+     "data": "2026-12-19",
+     "pvm": "su PVM"
+    },
+    {
+     "saltinis": "MB Titanidas: stumdomi nuo 1800 + automatika nuo 700 + vartelė nuo 500",
+     "apima": "atskiros pozicijos 'nuo'",
+     "eur_per_kompl": "≈3000",
+     "nuoroda": "https://paslaugos.lt/mb-titanidas-mt994",
+     "data": "2026-12-19",
+     "pvm": "nenurodyta"
+    },
+    {
+     "saltinis": "tvora.eu: vartai su montavimu 800-3000 €, automatika 300-800 € papildomai",
+     "apima": "DUK",
+     "eur_per_kompl": "800-3000 + 300-800",
+     "nuoroda": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika",
+     "data": "2026-12-19",
+     "pvm": "nenurodyta"
+    },
+    {
+     "saltinis": "tvora.eu automatika stumdomiems (BFT 390-510, CAME 410, Hörmann 416-517)",
+     "apima": "tik automatika",
+     "eur_per_kompl": "390-517",
+     "nuoroda": "https://www.tvora.eu/lt/produkcija/kiemo-vartai-automatika/automatika-kiemo-vartams",
+     "data": "2026-12-19",
+     "pvm": "nenurodyta"
+    }
+   ],
+   "isvada": "2090 €/kompl. patenka į realų intervalą 2100-3000 € (stumdomi vartai 3-5 m + vartelė + automatika + montavimas); apatinėje ribos pusėje. Jei kompl. neapima vartelės arba montavimo, realiai 2500-3000 €."
+  },
+  {
+   "tema": "Medinė tvora (lapo nėra; APL-01 x 1,6)",
+   "palyginimas": [
+    {
+     "saltinis": "tvora.eu termomedis Thermo-D: H1 58, V1 59, H2 78, V2/Žaliuzi 83",
+     "apima": "segmentas su surinkimu; stulpai/montavimas nepatikslinti",
+     "eur_per_m2": "58-83",
+     "nuoroda": "https://www.tvora.eu/lt/produkcija/tvoros/medines-termiskai-apdorotos",
+     "data": "2026-12-19",
+     "pvm": "nenurodyta"
+    },
+    {
+     "saltinis": "tvora.eu WPC",
+     "apima": "kaip aukščiau",
+     "eur_per_m2": "65-98",
+     "nuoroda": "https://www.tvora.eu/lt/produkcija/tvoros/kompozito-tvoros-wpc",
+     "data": "2026-12-19",
+     "pvm": "nenurodyta"
+    },
+    {
+     "saltinis": "tvora.eu DUK (medžiaga be montavimo)",
+     "apima": "medinė 30-60 €/m, WPC 50-80 €/m",
+     "eur_per_m": "30-60 / 50-80",
+     "nuoroda": "https://www.tvora.eu/lt/medines-ir-kompozito-tvoros",
+     "data": "2026-12-19",
+     "pvm": "nenurodyta"
+    },
+    {
+     "saltinis": "paslaugos.lt tiekėjai: Šarūnas medinės nuo 25 €/m; UAB Tvoras nuo 30 (vienetas nenurodytas)",
+     "apima": "paslauga 'nuo'",
+     "eur_per_m": "25-30",
+     "nuoroda": "https://paslaugos.lt/sarunas-at914",
+     "data": "2026-12-19",
+     "pvm": "nenurodyta"
+    }
+   ],
+   "isvada": "Realus medinės (termomedžio) tvoros intervalas ≈ 58-83 €/m² (≈ 100-150 €/m esant 1,8 m aukščiui), WPC 65-98 €/m². APL-01 reikšmės užduotyje nėra, todėl ar x1,6 tinka - nepatikrinta; jei APL-01 ~ 40 €/m², x1,6 = 64 €/m² patenka į tvora.eu intervalą. Siūlymas: pereiti prie atskiros pozicijos pagal tvora.eu Thermo-D kainas."
+  }
+ ],
+ "neradau": [
+  "senukai.lt, pigu.lt, kainos.lt, kaina24.lt, skelbiu.lt, ermitazas.lt puslapiai grąžino 403 - jų skaičiai paimti tik iš paieškos santraukų (patikrinta=false).",
+  "3D segmentų kaina H1030, H1830, H2030 (tvora.eu 3D lentelėse tik 1230/1530/1730); RAL spalvų priemokos ir apkabų kaina.",
+  "Tvoros montavimo kainų PDF 'Preliminarios tvorų montavimo kainos' (tvora.eu) - nepasiekiamas/neperskaitytas.",
+  "Mūrinės (klinkerio/plytų) tvoros kaina €/m su pamatu ir stulpais - nerasta; yra tik blokelių vieneto kainos ir akmens mūrijimo darbas 47-80 €/m².",
+  "Įrengtos gabioninės tvoros €/m su akmenimis - nerasta patikimo LT šaltinio (ntzinios.lt 100-200 €/m² atraminėms sienelėms nepatikrinta).",
+  "Visų stumdomų/varstomų vartų (Wiśniowski, Hörmann, Alutech) gamintojo kainos - nerasta; yra tik automatikos kainos ir paslaugų 'nuo' kainos.",
+  "Medinių ir aliuminio terasų turėklų kaina €/m su šaltiniu - nerasta (terasų skelbimuose kaina nuo 103 €/m neaiški).",
+  "Aliuminio turėklų gamintojo kainos - tik skelbimas 'nuo 80 €/m' (nepatikrinta).",
+  "Vartelių (pedestrian) kainos iš LT gamintojo - tik varle.lt sodo vartai ir MB Titanidas nuo 500 €/vnt.",
+  "Datų daugumoje šaltinių nėra; kaina_data = patikrinimo data 2026-12-19. paslaugos.lt kainų lentelės pažymėtos 'atnaujinta prieš 1 d.'."
+ ]
+}

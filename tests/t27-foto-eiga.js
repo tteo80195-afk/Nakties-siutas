@@ -9,6 +9,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   const errs = []; pg.on('pageerror', (e) => errs.push('PAGEERR: ' + e.message));
   await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.waitForTimeout(1500);
+  await pg.click('#start [data-act="templates"]'); await pg.waitForTimeout(800); // E1.3: šablonų sąrašas – per „Pradėti nuo šablono“
   await (await pg.$('[data-tpl="seimos-100"]') || await pg.$('[data-tpl]')).click();
   await pg.waitForTimeout(2500);
   // kaip vartotojas: nuotraukos langas atidaromas, kai 3D vaizdas jau paruoštas (tekstūros ir šešėliuoklės fone baigtos)

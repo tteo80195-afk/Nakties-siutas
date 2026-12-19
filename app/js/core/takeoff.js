@@ -367,6 +367,12 @@
       if (eF >= 0.5) add('prep', 'PAR-06', +eF.toFixed(1), { b: tB });
       const ws = N.Terrain.wallSummary(p);
       if (ws.A >= 0.5) add('found', 'PAM-08', +ws.A.toFixed(1), { b: B(`atraminių sienelių ilgis ${nf(ws.L, 1)} m × vid. aukštis ${nf(ws.hAvg / 100)} m`, [{ k: 'site' }]), name: `Atraminės g/b sienelės (aukščių skirtumas > ${N.Terrain.info(p).ret} cm): ${N.fmtN(ws.L, 1)} m, vid. aukštis ${N.fmtN(ws.hAvg / 100, 2)} m, iki ${N.fmtN(ws.hMax / 100, 2)} m` });
+      // Aplinka, paruošimo pasiūlymas B (cokolinis aukštas): aukštesnio cokolio plotas žemoje pusėje – N.Terrain.prepOptions(p) q.plinth (aplinka.md)
+      if ((p.site || {}).prep === 'B' && N.Terrain.prepOptions) {
+        const po = N.Terrain.prepOptions(p), oB = po && po.options.find((o) => o.id === 'B');
+        const pa = oB && oB.q ? +(oB.q.plinth || 0).toFixed(1) : 0;
+        if (pa >= 0.1) add('found', 'PAM-08', pa, { b: B(`aukštesnio cokolio plotas žemoje namo pusėje ${nf(pa, 1)} m² (grunto lygis žemiau −45 cm palei išorines sienas) – sklypo paruošimas „Cokolinis aukštas“, N.Terrain.prepOptions`, [{ k: 'site' }]), name: `Aukštesnis g/b cokolis žemoje pusėje (cokolinis aukštas): ${N.fmtN(pa, 1)} m²` });
+      }
       // pamatų gilinimas iki įšalo gylio / pakopiniai pamatai (CED-02)
       const FD = N.Terrain.foundation(p);
       // TK-110: dalinis rūsys – juostiniai pamatai be rūsio gilinami iki įšalo kaip namo be rūsio (Terrain.foundation strip)

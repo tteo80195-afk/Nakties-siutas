@@ -41,6 +41,8 @@ function helpers(pg) {
   H.clickAt = async (x, y, opt) => { const p = await H.scr(x, y); await pg.mouse.move(p[0], p[1]); await pg.mouse.click(p[0], p[1], opt || {}); };
   H.click = async (sel) => { await pg.waitForSelector(sel, { state: 'visible', timeout: 10000 }); await pg.click(sel); await pg.waitForTimeout(120); };
   H.tool = (t) => H.click(`#dock [data-tool="${t}"]`);
+  // E1.4: vienu paspaudimu niekas nejuda – daiktas (siena, langas) pirma aktyvuojamas dukart paspaudus, tada tempiamas
+  H.dragObj = async (a, b) => { const p = await H.scr(...a); await pg.mouse.dblclick(p[0], p[1]); await pg.waitForTimeout(600); await H.drag(a, b); };
   H.fill = async (sel, v) => { await pg.waitForSelector(sel, { state: 'visible' }); await pg.fill(sel, String(v)); await pg.press(sel, 'Tab'); await pg.waitForTimeout(150); };
   H.esc = async (n = 1) => { for (let i = 0; i < n; i++) { await pg.keyboard.press('Escape'); await pg.waitForTimeout(60); } };
   H.blur = () => pg.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
@@ -146,10 +148,10 @@ async function scn10(b) {
   await step('Ištrinti lovą (Delete)', async () => { await sel(250, 700); await pg.keyboard.press('Delete'); });
   await step('Pervadinti svetainę', async () => { await sel(480, 120); await H.fill('#f-name', 'Didžioji svetainė'); await H.esc(); });
   await step('Kambario tipas: miegamasis → vaikų', async () => { await sel(850, 850); await H.click('#pb [data-settype="kids"]'); });
-  await step('Patraukti sieną tarp svetainės ir virtuvės', async () => { await H.tool('select'); await H.drag([600, 420], [630, 420]); });
+  await step('Patraukti sieną tarp svetainės ir virtuvės', async () => { await H.tool('select'); await H.dragObj([600, 420], [630, 420]); });
   await step('Kopijuoti sofą (Ctrl+D)', async () => { await sel(350, 380); await pg.keyboard.press('Control+d'); });
   await step('Lango plotis 160 cm (skydelyje)', async () => { await sel(800, 0); await H.fill('#f-ow', 160); await H.esc(); });
-  await step('Langas – pertempti', async () => { await H.tool('select'); await H.drag([330, 0], [250, 0]); });
+  await step('Langas – pertempti', async () => { await H.tool('select'); await H.dragObj([330, 0], [250, 0]); });
   // --- Garažas (automatinis atskiras stogas; vieno aukšto name – garažas viršutiniame aukšte)
   await step('Garažas 4×6 m (automatinis garažo stogas)', () => room('garage', [1000, 0], [1400, 600]));
   await step('Garažo vartai', async () => { await H.tool('door'); await H.click('#pb [data-dt="garage"]'); await H.clickAt(1200, 600); await H.esc(); });
@@ -266,6 +268,13 @@ const OVERLAP_FN = () => {
     // pranešimas dedamas plano viršuje (placeToast) – plane jis leistinas, bet ne ant mygtukų ar kortelių
     if ([A.q, B.q].includes('#toast.on') && [A.q, B.q].includes('#cv')) continue;
     if ((A.q === '#v3' && B.q === '#v3 .v3bar') || (B.q === '#v3' && A.q === '#v3 .v3bar')) continue;
+    // E1.2 vienas puslapis: 3D – pagrindinis vaizdas, 2D plano langelis, užuomina, parinktys ir pranešimai plūduriuoja virš jo –
+    // leidžiama, jei elementas visas 3D viduje (tarpusavyje ir su įrankiais / skydeliu jie vis tiek negali dengtis)
+    const v3r = document.querySelector('#v3').getBoundingClientRect();
+    const inV3 = (x) => x.r.left >= v3r.left - 1 && x.r.right <= v3r.right + 1 && x.r.top >= v3r.top - 1 && x.r.bottom <= v3r.bottom + 1;
+    if ((A.q === '#v3' && inV3(B)) || (B.q === '#v3' && inV3(A))) continue;
+    // E1.2: Sąmata / Statyba / Dokumentai – stalčius (platesnis skydelis) virš 3D; 2D langelio jis neuždengia (tikrinama toliau)
+    if (document.body.dataset.drawer && [A.q, B.q].includes('#panel') && [A.q, B.q].includes('#v3')) continue;
     const a = ov(A.r, B.r);
     if (a > 4) bad.push(`${A.n} ∩ ${B.n} (${Math.round(a)} px²)`);
   }
@@ -326,7 +335,7 @@ async function scn08(b) {
   await pg.screenshot({ path: path.join(OUT, 'scn08-1-normos-kambarys.png') });
   await overlap('miegamasis pažymėtas, normų pranešimai');
   // pataiso dydį skydelyje
-  await H.fill('#f-rh', 380); act('Miegamojo ilgis 380 cm (skydelyje)'); await H.esc();
+  await H.fill('#f-rh', '3,8'); act('Miegamojo ilgis 3,8 m (skydelyje)'); await H.esc();
   nf = await norms();
   chk('Padidinus miegamąjį (3,4×3,8 m) įspėjimo nebelieka', !has(nf, /^Maža patalpa/, 'Miegamasis'));
   // 2. Durys ir langai

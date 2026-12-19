@@ -542,7 +542,7 @@
   const serOfItem = (it) => { const c = it && N.ITEMS[it.cat]; return c && c.kat && c.kat.vars ? SERIES.find((S) => S.re.test(c.name)) || null : null; };
   /** Serijos formos (katalogo daiktai) ir audiniai (jų KAT variantai su kainomis) – tiesiai iš N.ITEMS / N.KAT. */
   function seriesForms(S) {
-    return Object.keys(N.ITEMS).filter((cat) => { const c = N.ITEMS[cat]; return c.kat && c.kat.vars && S.re.test(c.name); }).map((cat) => {
+    return Object.keys(N.ITEMS).filter((cat) => { const c = N.ITEMS[cat]; return /^KAT-/.test(cat) && c.kat && c.kat.vars && S.re.test(c.name); }).map((cat) => {
       const c = N.ITEMS[cat], tail = c.name.replace(/^.*IKEA (KIVIK|VIMLE)/, '').replace(/^[ ,]+/, '').trim();
       return { cat, name: c.name, form: (/^Kampinė/.test(c.name) ? tt('kampinė (L)') + (tail ? ', ' : '') : '') + (tail || tt('be priedų')), fabrics: c.kat.vars.map((v) => ({ hex: v.hex, label: v.color, id: v.id })) };
     });

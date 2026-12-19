@@ -28,7 +28,7 @@ const CPUS = os.cpus().length;
     pg.on('pageerror', (e) => errs.push(tpl + ' PAGEERR: ' + e.message));
     pg.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) errs.push(tpl + ': ' + m.text()); });
     await pg.goto(`http://localhost:${port}/`, { timeout: 90000 });
-    await pg.waitForSelector('[data-tpl]', { timeout: 90000 });
+    await pg.waitForSelector('[data-tpl]', { state: 'attached', timeout: 90000 });
     await pg.evaluate((t) => document.querySelector(`[data-tpl="${t}"]`).click(), tpl);
     await pg.waitForFunction(() => N.App.v3 && N.App.v3.ctx && !(N.v3Preparing && N.v3Preparing(N.App.v3)), null, { timeout: 180000, polling: 250 });
     for (const kind of ['client', 'full']) {
