@@ -214,10 +214,26 @@
   /** Sąrašas: { id, preset, kind, name, x, y, w }. */
   const windows = (p) => ((p.roof && p.roof.windows) || []).map((w) => { const d = (N.ROOF_WIN || {})[w.preset] || {}; return { id: w.id, preset: w.preset, kind: d.kind || w.kind, name: d.name || w.preset, x: w.x, y: w.y, w: w.w || d.w, iso: !!w.iso }; });
   /** Prideda vieną stogo langą / kukulę ant tinkamiausio šlaito laisvoje vietoje. Grąžina { ok, why, win }. */
-  function addWindow(p, preset) {
+  function addWindow(p, preset, roofId) {
     const def = (N.ROOF_WIN || {})[preset];
     if (!def) return { ok: false, why: 'nežinomas stogo lango tipas ' + preset };
-    const m = RG().model(p), r = (m.roofs || []).find((x) => x.id === 'main');
+    const m = RG().model(p), r = (m.roofs || []).find((x) => x.id === (roofId || 'main'));
+    if ((!r || !r.faces || !r.faces.length) && (roofId || 'main') === 'main' && (p.roof || {}).type === 'mansard' && def.kind === 'dormer') {
+      // senasis mansardos tipas be šlaitų modelio: kukulė – prie artimiausios (pietinės) sienos ant statesnio šlaito (c-roof.js ją pritraukia prie sienos linijos)
+      const tp = []; N.levelPolys(p, N.topLevel(p)).forEach((q) => q.forEach((v) => tp.push(v)));
+      if (!tp.length) return { ok: false, why: 'nėra aukšto plano' };
+      const bb = N.G.bbox(tp), ex2 = (p.roof.windows || []).filter((w) => w && w.x != null), L = bb.x1 - bb.x0;
+      for (let k = 0; k < 12; k++) {
+        const x = Math.round(bb.x0 + (((k % 2 ? 1 : 0) + (k >> 1) * 2 + 1) / 14) * L), y = Math.round(bb.y1 - 20);
+        if (ex2.some((w) => Math.hypot(w.x - x, w.y - y) < (def.w || 200) + 40)) continue;
+        const win = { id: N.uid('w'), x, y, preset, kind: 'dormer', w: def.w || 200 };
+        p.roof.windows = (Array.isArray(p.roof.windows) ? p.roof.windows : []).concat([win]);
+        if (p._rev != null) p._rev++;
+        if (N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(p);
+        return { ok: true, why: '', win };
+      }
+      return { ok: false, why: 'nepavyko rasti laisvos vietos' };
+    }
     if (!r || !r.faces || !r.faces.length) return { ok: false, why: 'stogas be šlaitų (ne šlaitinis arba senasis tipas)' };
     const need = def.kind === 'dormer' ? 0.27 : 0.12;
     const cand = r.faces.filter((fc) => fc.pl && Math.hypot(fc.pl.a, fc.pl.b) >= need && fc.pts && fc.pts.length >= 3);
