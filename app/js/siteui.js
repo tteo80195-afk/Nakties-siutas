@@ -23,6 +23,17 @@
   .t-zg{fill:light-dark(#3d5f2a,#cfe6b8);font-weight:700;paint-order:stroke;stroke:light-dark(#fff,#1d1f22);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
   .t-zgb{fill:none;stroke:light-dark(#4f7a3a,#9fcf7f);stroke-width:1.4px;stroke-dasharray:7 4;vector-effect:non-scaling-stroke;pointer-events:none}
   .fd-prof{width:100%;height:auto;display:block;margin-top:6px;background:light-dark(#f6f7f8,#24272b);border-radius:8px}
+  .rl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .rl-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 7px;border:1.5px solid light-dark(#dfe2e6,#3a3e44);border-radius:10px;background:light-dark(#fff,#24272b);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
+  .rl-card svg{width:100%;height:auto;display:block;border-radius:6px;background:light-dark(#eef4fb,#2b3138)}
+  .rl-card.on{border-color:#2d7ff9;box-shadow:0 0 0 2px rgba(45,127,249,.25);font-weight:600}
+  .rl-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .rl-row input[type=range]{flex:1}
+  .rl-row input[type=number]{width:74px}
+  .rl-dirs{display:grid;grid-template-columns:repeat(3,38px);gap:4px;margin-top:6px}
+  .rl-dirs button{height:34px;border:1.5px solid light-dark(#dfe2e6,#3a3e44);border-radius:8px;background:light-dark(#fff,#24272b);color:inherit;font-size:17px;cursor:pointer}
+  .rl-dirs button.on{background:#2d7ff9;color:#fff;border-color:#2d7ff9}
+  .rl-dirs button:disabled{opacity:.3;cursor:default}
   .t-ret{stroke:light-dark(#6d6d6d,#a3a3a3);stroke-width:4px;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
   .t-ep{cursor:move}
   .t-ep circle{fill:light-dark(#fff,#24272b);stroke:#a0522d;stroke-width:1.6px;vector-effect:non-scaling-stroke}
@@ -114,7 +125,7 @@
       const x = Math.round(w[0]), y = Math.round(w[1]);
       const pt = { id: N.uid('e'), x, y, z: Math.round(T.natural(p, x, y) / 5) * 5 };
       (site(p).points = site(p).points || []).push(pt);
-      site(p).slope = 'custom';
+      markCustom(p);
       this.commit();
       this.select({ kind: 'epoint', id: pt.id });
       return;
@@ -131,12 +142,20 @@
       this.select({ kind: 'roofwin', id: o.id });
     }
   };
-  A.applySlope = function (key) {
-    const p = this.p, s = site(p);
+  /** Šablonas (flat, slope, hill, bowl, terraces – su dz ir kryptimi; senieji street, yard, slope10, slope20 – be jų). */
+  A.applySlope = function (key, opts) {
+    const p = this.p, s = site(p), D = N.RELIEF[key];
     s.slope = key;
-    s.points = T.presetPoints(p, key);
+    if (D && key !== 'flat') {
+      const prev = s.relief || {};
+      s.relief = { key, dz: opts && opts.dz != null ? opts.dz : D.dz };
+      if (D.dir) s.relief.dir = opts && opts.dir != null ? opts.dir : prev.dir != null ? prev.dir : D.dir0;
+    } else delete s.relief;
+    s.points = T.presetPoints(p, key, s.relief || {});
     if (key === 'flat') s.walkout = false;
   };
+  /** Rankinis taškų keitimas: šablonas nebegalioja. */
+  const markCustom = (p) => { markCustom(p); delete site(p).relief; };
 
   /* ---------- App: pasirinkimas ---------- */
   wrap(A, 'selObj', function (orig) {
@@ -151,7 +170,7 @@
     if (this.locked) return this.lockedToast();
     const p = this.p;
     if (s.kind === 'roofwin') p.roof.windows = N.roofWindows(p).filter((q) => q.id !== s.id);
-    else { site(p).points = (site(p).points || []).filter((q) => q.id !== s.id); site(p).slope = 'custom'; }
+    else { site(p).points = (site(p).points || []).filter((q) => q.id !== s.id); markCustom(p); }
     this.sel = null;
     this.commit();
   });
@@ -223,11 +242,36 @@
     h += `<div class="row"><button class="btn" data-act="tool-select">Baigti (Esc)</button></div>`;
     return h;
   }
+  /* Reljefo šablonai paveikslėliais: skerspjūvis (žemė žalia, namas – langelis ant −0,45 lygio). */
+  const RL_SVG = {
+    flat: 'M0 38H96V56H0Z',
+    slope: 'M0 22L96 54V56H0Z',
+    hill: 'M0 50C20 50 28 36 48 36S76 50 96 50V56H0Z',
+    bowl: 'M0 26C20 26 28 44 48 44S76 26 96 26V56H0Z',
+    terraces: 'M0 20H24V30H44V40H64V50H96V56H0Z',
+  };
+  const RL_HOUSE = { flat: 38, slope: 36, hill: 36, bowl: 44, terraces: 40 };
+  function reliefSvg(k) {
+    const hy = RL_HOUSE[k], hx = k === 'terraces' ? 44 : 38;
+    return `<svg viewBox="0 0 96 56" aria-hidden="true"><path d="${RL_SVG[k]}" fill="#8dbb6a" stroke="#4f7a3a" stroke-width="1.6" stroke-linejoin="round"/><rect x="${hx}" y="${hy - 11}" width="16" height="11" fill="#f4efe6" stroke="#6b5f4a" stroke-width="1.2"/><path d="M${hx - 2} ${hy - 11}L${hx + 8} ${hy - 18}L${hx + 18} ${hy - 11}Z" fill="#4a4f57"/></svg>`;
+  }
+  const RL_DIRS = [315, 0, 45, 270, null, 90, 225, 180, 135];
+  const RL_ARROW = { 0: '↑', 45: '↗', 90: '→', 135: '↘', 180: '↓', 225: '↙', 270: '←', 315: '↖' };
   function presetChips2(app) {
-    const s = site(app.p);
-    const cur = s.points && s.points.length ? s.slope || 'custom' : 'flat';
-    return `<div class="chips">${Object.entries(N.SLOPE_PRESETS).map(([k, v]) => `<button class="chip${cur === k ? ' on' : ''}" data-sslope="${k}">${esc(v.name)}</button>`).join('')}</div>` +
-      (cur === 'survey' ? '<p class="mu">Reljefas iš geodezinės nuotraukos.</p>' : !N.SLOPE_PRESETS[cur] ? '<p class="mu">Reljefas pakeistas rankiniu būdu (aukščio taškais).</p>' : '');
+    const p = app.p, s = site(p), R = s.relief;
+    const cur = R ? R.key : s.points && s.points.length ? s.slope || 'custom' : 'flat';
+    const D = N.RELIEF[cur];
+    let h = `<div class="rl-grid">${Object.entries(N.RELIEF).map(([k, v]) => `<button class="rl-card${cur === k ? ' on' : ''}" data-sslope="${k}" aria-label="Reljefas: ${esc(v.name)}">${reliefSvg(k)}<span>${esc(v.name)}</span></button>`).join('')}</div>`;
+    if (R && D && cur !== 'flat') {
+      h += `<div class="rl-row"><label for="f-rdz" style="min-width:96px">Aukščių skirtumas</label><input type="range" id="f-rdz" min="0" max="400" step="10" value="${R.dz}" aria-label="Aukščių skirtumas, cm"><input type="number" id="f-rdzn" min="0" max="6" step="0.1" value="${(R.dz / 100).toFixed(1)}" aria-label="Aukščių skirtumas, m"><span>m</span></div>`;
+      if (D.dir) {
+        const ok = (d) => d != null && (D.dir === 8 || d % 90 === 0);
+        h += `<div style="margin-top:8px"><span class="mu">Žemė leidžiasi į (plano kryptimi):</span><div class="rl-dirs">${RL_DIRS.map((d) => d == null ? '<span></span>' : `<button data-rdir="${d}" class="${+R.dir === d ? 'on' : ''}"${ok(d) ? '' : ' disabled'} aria-label="Kryptis ${RL_ARROW[d]}">${RL_ARROW[d]}</button>`).join('')}</div></div>`;
+      } else h += `<p class="mu">${cur === 'hill' ? 'Namas stovi kalvos viršūnėje, žemė leidžiasi į visas puses.' : 'Namas stovi dauboje, žemė kyla į visas puses.'}</p>`;
+    } else if (cur !== 'flat' && !N.RELIEF[cur]) {
+      h += cur === 'survey' ? '<p class="mu">Reljefas iš geodezinės nuotraukos.</p>' : `<p class="mu">${N.SLOPE_PRESETS[cur] ? 'Senas šablonas „' + esc(N.SLOPE_PRESETS[cur].name) + '“.' : 'Reljefas pakeistas rankiniu būdu (aukščio taškais).'} Pasirinkite šabloną, kad pakeistumėte iš naujo.</p>`;
+    }
+    return h;
   }
   const presetBlock = (app) => `<div><h2>Reljefo šablonas</h2>${presetChips2(app)}</div>`;
   function sitePanel(app) {
@@ -278,13 +322,14 @@
   wrap(A, 'panelClick', function (orig, e) {
     const b = e.target.closest('button');
     const d = b ? b.dataset : {};
-    const mine = d.sslope != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
+    const mine = d.sslope != null || d.rdir != null || d.sstreet != null || d.srw || d.rwpre || d.rwset || d.epdz;
     if (!mine) return orig.call(this, e);
     const p = this.p;
     if (d.srw) return this.select({ kind: 'roofwin', id: d.srw });
     if (d.rwpre) { this.rwPreset = d.rwpre; this.renderPanel(); this.plan.render(); return; }
     if (this.locked) return this.lockedToast();
     if (d.sslope != null) { this.applySlope(d.sslope); return this.commit(); }
+    if (d.rdir != null) { const R = site(p).relief; if (R) { R.dir = +d.rdir; site(p).points = T.presetPoints(p, R.key, R); } return this.commit(); }
     if (d.sstreet != null) {
       const s = site(p);
       s.street = d.sstreet || null;
@@ -294,7 +339,7 @@
     const o = this.selObj();
     if (!o) return;
     if (d.rwset) { const def = N.ROOF_WIN[d.rwset]; o.preset = d.rwset; o.kind = def.kind; o.w = def.w; if (def.h) o.h = def.h; else delete o.h; this.rwPreset = d.rwset; return this.commit(); }
-    if (d.epdz) { o.z = Math.round(o.z + +d.epdz); site(p).slope = 'custom'; return this.commit(); }
+    if (d.epdz) { o.z = Math.round(o.z + +d.epdz); markCustom(p); return this.commit(); }
   });
   wrap(A, 'panelInput', function (orig, e, live) {
     const el = e.target, id = el.id, p = this.p;
@@ -310,7 +355,7 @@
     }
     const o = this.selObj();
     const v = parseFloat(String(el.value).replace(',', '.'));
-    if (o && isFinite(v)) { o.z = Math.round(Math.max(-2000, Math.min(2000, v * 100))); site(p).slope = 'custom'; this.commit(); }
+    if (o && isFinite(v)) { o.z = Math.round(Math.max(-2000, Math.min(2000, v * 100))); markCustom(p); this.commit(); }
   });
 
   /* 3D perskaičiavo stogo langų vietas → atnaujinti planą ir sąmatą. */
@@ -381,7 +426,7 @@
     const d = this.drag;
     if (!d || (d.type !== 'moverw' && d.type !== 'moveep')) return orig.call(this, e);
     this.drag = null;
-    if (d.moved) { if (d.type === 'moveep') site(this.p).slope = 'custom'; this.app.commit(); }
+    if (d.moved) { if (d.type === 'moveep') markCustom(this.p); this.app.commit(); }
     this.render();
   });
 
@@ -719,6 +764,25 @@
     else if (d.zg === 'house') r.grade = -15;
     else r.grade = Math.round((isFinite(r.grade) ? r.grade : T.natural(p, ...G.centroid(r.pts))) + +d.zg);
     return this.commit();
+  });
+  /* Aukščių skirtumas: slankiklis (gyvai – tik planas ir 3D, skydelis nepiešiamas iš naujo) ir skaičius metrais. */
+  wrap(A, 'panelInput', function (orig, e, live) {
+    const el = e.target;
+    if (el.id !== 'f-rdz' && el.id !== 'f-rdzn') return orig.call(this, e, live);
+    if (this.locked) return this.lockedToast();
+    const p = this.p, R = site(p).relief, v = parseFloat(String(el.value).replace(',', '.'));
+    if (!R || !isFinite(v)) return;
+    R.dz = Math.round(Math.max(0, Math.min(600, el.id === 'f-rdzn' ? v * 100 : v)) / 10) * 10;
+    site(p).points = T.presetPoints(p, R.key, R);
+    if (live) {
+      p._rev = (p._rev || 0) + 1;
+      const n = document.getElementById('f-rdzn'), r = document.getElementById('f-rdz');
+      if (n && el.id === 'f-rdz') n.value = (R.dz / 100).toFixed(1);
+      if (r && el.id === 'f-rdzn') r.value = R.dz;
+      this.plan.renderSoon(); if (this.v3) this.v3.setProject(p);
+      return;
+    }
+    this.commit();
   });
   wrap(A, 'panelInput', function (orig, e, live) {
     if (e.target.id !== 'f-zgrade') return orig.call(this, e, live);

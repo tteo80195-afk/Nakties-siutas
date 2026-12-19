@@ -11,7 +11,7 @@ Vertimai (EN): `app/js/i18n-en-aplinka.js`.
 Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu būdu ir užrašau čia):
 1. [x] Lauko zonų ir namo persidengimo draudimas + testas – 2026-12-19.
 2. [x] „Kalva“ 2D/3D neatitikimas + testas – 2026-12-19.
-3. [ ] Reljefo šablonai SVG paveikslėliais + aukščių skirtumo slankiklis + kryptis.
+3. [x] Reljefo šablonai SVG paveikslėliais + aukščių skirtumo slankiklis + kryptis – 2026-12-19.
 4. [ ] Tinklelis kas 1–20 m su taškų aukščiais (`p.site.points`).
 5. [ ] Sklypas prieš namą ir po jo; oro tarpas po namu 3D.
 6. [ ] Paruošimo pasiūlymai be AI (lyginimas + sienutės, cokolinis aukštas, aukšti pamatai) su kaina ir kiekiais.
@@ -31,6 +31,12 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - Pakeista: `T.presetPoints(p, 'hill', { dz })` – glotni kalva, 5 × 5 tinklelis (mazgai ties namo ašimis), viršūnė ties namu (−0,45), pakraščiuose −dz (numatyta 1,5 m). Taškai žymimi `src: 'grid'` → `terrain.js` visą paviršių interpoliuoja kubine Ermito kreive per kiekvieną tašką (tik kai VISI taškai `src: 'grid'`; rankinių ir geodezijos taškų IDW nepakeistas, auksiniai vaizdai 29/29).
 - Planas: aukščių pastaba „Aukščiai nuo 1 aukšto grindų (±0,00); lygi žemė – −0,45“, kad neigiami skaičiai nebūtų painūs.
 - Testas: `tests/aplinka-reljefas-2d3d.js` – 6 šablonai + daugiakampis sklypas: 3D viršūnės = 2D aukštis, paviršius eina per taškus, žymų skaičius = taškų skaičius, kalva ≥ 1,2 m ir aukščiausia ties namu.
+
+### 3. Reljefo šablonai – padaryta
+- Skydelis „Reljefas“: 5 kortelės su SVG skerspjūviais (lygus, šlaitas, kalva, dauba, terasos), slankiklis 0–4 m + skaičius m, 8 krypčių rodyklės (terasoms tik 4). Namas visada ant −0,45; žemė kyla ar leidžiasi nuo jo.
+- Modelis: `p.site.relief = { key, dz (cm), dir (° nuo plano viršaus, kryptis žemyn) }` + `p.site.points` (tinklelis, `src: 'grid'`). Rankinis taško keitimas relief išjungia. Seni šablonai (street, yard, slope10, slope20) veikia kaip anksčiau.
+- Terasos: lygūs ruožai + ~60 cm šlaitai, namas viename ruože; interpoliacija monotoninė (be peršaudymo). Testas `tests/aplinka-reljefo-sablonai.js`.
+- Žinoma: gretimų tinklelio mazgų žymos plane susikloja – tvarkysiu 4 užduotyje.
 
 ## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
 

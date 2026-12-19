@@ -31,6 +31,9 @@
     street: { name: 'Nuolydis į gatvę' },
     yard: { name: 'Nuolydis į kiemą' },
     hill: { name: 'Kalva' },
+    slope: { name: 'Šlaitas' },
+    bowl: { name: 'Dauba' },
+    terraces: { name: 'Terasos' },
     slope10: { name: 'Šlaitas 10 %' },
     slope20: { name: 'Šlaitas 20 %' },
   };
@@ -168,7 +171,7 @@
 
   /* ---------- Taškų tinklelis (src: 'grid') – glotni interpoliacija ----------
      Visi aukščio taškai pažymėti src 'grid' ir sudaro pilną (nebūtinai tolygų) stačiakampį tinklelį → paviršius eina per kiekvieną tašką
-     (kubinė Ermito kreivė pagal x, paskui y; liestinės – baigtiniai skirtumai). Kitų taškų (rankiniai, geodezija) IDW elgsena nekeičiama. */
+     (kubinė monotoninė Ermito kreivė pagal x, paskui y; liestinės – baigtiniai skirtumai). Kitų taškų (rankiniai, geodezija) IDW elgsena nekeičiama. */
   function lattice(pts) {
     if (pts.length < 4 || !pts.every((q) => q.src === 'grid')) return null;
     const xs = [...new Set(pts.map((q) => Math.round(q.x)))].sort((a, b) => a - b), ys = [...new Set(pts.map((q) => Math.round(q.y)))].sort((a, b) => a - b);
@@ -184,7 +187,15 @@
     if (t >= ts[n - 1]) return vs[n - 1];
     let i = 0; while (t > ts[i + 1]) i++;
     const h = ts[i + 1] - ts[i], u = (t - ts[i]) / h, u2 = u * u, u3 = u2 * u;
-    const m = (k) => (k <= 0 ? (vs[1] - vs[0]) / (ts[1] - ts[0]) : k >= n - 1 ? (vs[n - 1] - vs[n - 2]) / (ts[n - 1] - ts[n - 2]) : (vs[k + 1] - vs[k - 1]) / (ts[k + 1] - ts[k - 1]));
+    const d = (k) => (vs[k + 1] - vs[k]) / (ts[k + 1] - ts[k]);
+    const m = (k) => { // monotoninė (Fritsch–Carlson) liestinė: plokščiose vietose 0, be peršaudymo; tiesėje – tikslus nuolydis
+      if (k <= 0) return d(0);
+      if (k >= n - 1) return d(n - 2);
+      const d0 = d(k - 1), d1 = d(k);
+      if (d0 * d1 <= 0) return 0;
+      const h0 = ts[k] - ts[k - 1], h1 = ts[k + 1] - ts[k], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
+      return (w1 + w2) / (w1 / d0 + w2 / d1);
+    };
     return (2 * u3 - 3 * u2 + 1) * vs[i] + (u3 - 2 * u2 + u) * h * m(i) + (-2 * u3 + 3 * u2) * vs[i + 1] + (u3 - u2) * h * m(i + 1);
   }
   const latticeZ = (L, x, y) => herm(L.ys, L.z.map((row) => herm(L.xs, row, x)), y);
@@ -564,20 +575,62 @@
     return Object.assign(res, { L: len / 100, base: b, extraAvg: res.base0 - b });
   }
 
-  /** „Kalva“: namas ant viršūnės (ties namo centru), žemė glotniai leidžiasi iki dz cm sklypo pakraščiuose. Tinklelis 5 × 5, mazgai ties namo ašimis. */
-  function hillPoints(S, cx, cy, dz) {
+  /* ---------- Reljefo šablonai (3 užduotis): lygus, šlaitas, kalva, dauba, terasos + aukščių skirtumas (dz, cm) + kryptis ----------
+     p.site.relief = { key, dz, dir }: dir – laipsniai pagal laikrodžio rodyklę nuo plano viršaus, ĮKALNĖS → žemyn kryptis (0 = į planą viršuje, 180 = į apačią).
+     Kalva ir dauba krypties neturi; terasos – tik 0 / 90 / 180 / 270. Namas lieka ant natūralaus (−0,45) lygio: žemė aukštyn ar žemyn nuo jo. */
+  N.RELIEF = {
+    flat: { name: 'Lygus', dz: 0, dir: false },
+    slope: { name: 'Šlaitas', dz: 150, dir: 8, dir0: 180 },
+    hill: { name: 'Kalva', dz: 150, dir: false },
+    bowl: { name: 'Dauba', dz: 100, dir: false },
+    terraces: { name: 'Terasos', dz: 180, dir: 4, dir0: 180 },
+  };
+  const dirVec = (deg) => { const a = (deg * Math.PI) / 180; return [Math.sin(a), -Math.cos(a)]; };
+  /** Namo centras ir sklypo mazgai (tinklelio ašys eina per namo centrą). */
+  function reliefNodes(S, cx, cy) {
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    cx = clamp(cx, S.x + 200, S.x + S.w - 200); cy = clamp(cy, S.y + 200, S.y + S.d - 200); // mazgai neturi sutapti su sklypo kraštu
+    cx = clamp(cx, S.x + 200, S.x + S.w - 200); cy = clamp(cy, S.y + 200, S.y + S.d - 200);
     const mid = (a, b) => Math.round((a + b) / 2);
-    const px = [S.x, mid(S.x, cx), Math.round(cx), mid(cx, S.x + S.w), S.x + S.w], py = [S.y, mid(S.y, cy), Math.round(cy), mid(cy, S.y + S.d), S.y + S.d];
-    const Rx = Math.max(cx - S.x, S.x + S.w - cx, 1), Ry = Math.max(cy - S.y, S.y + S.d - cy, 1);
-    const out = [];
-    py.forEach((y) => px.forEach((x) => {
-      const t = Math.min(1, Math.hypot((x - cx) / Rx, (y - cy) / Ry));
-      out.push({ id: N.uid('e'), x, y, z: Math.round((BASE - (dz * (1 - Math.cos(Math.PI * t))) / 2) / 5) * 5, src: 'grid' });
-    }));
-    return out;
+    return { cx, cy, px: [S.x, mid(S.x, cx), Math.round(cx), mid(cx, S.x + S.w), S.x + S.w], py: [S.y, mid(S.y, cy), Math.round(cy), mid(cy, S.y + S.d), S.y + S.d] };
   }
+  const gridPts = (px, py, zf) => { const o = []; py.forEach((y) => px.forEach((x) => o.push({ id: N.uid('e'), x, y, z: Math.round(zf(x, y) / 5) * 5, src: 'grid' }))); return o; };
+  /** Aukščio taškai (tinklelis, src 'grid') pagal šabloną. */
+  function reliefPoints(p, o) {
+    const key = o.key, D = N.RELIEF[key];
+    if (!D || key === 'flat') return [];
+    const S = siteOf(p), r = houseRect(p) || { x0: S.x + S.w / 2, x1: S.x + S.w / 2, y0: S.y + S.d / 2, y1: S.y + S.d / 2 };
+    const dz = Math.max(0, o.dz != null && isFinite(+o.dz) ? +o.dz : D.dz);
+    const { cx, cy, px, py } = reliefNodes(S, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2);
+    if (key === 'hill' || key === 'bowl') {
+      const Rx = Math.max(cx - S.x, S.x + S.w - cx, 1), Ry = Math.max(cy - S.y, S.y + S.d - cy, 1), sg = key === 'hill' ? -1 : 1;
+      return gridPts(px, py, (x, y) => BASE + sg * (dz * (1 - Math.cos(Math.PI * Math.min(1, Math.hypot((x - cx) / Rx, (y - cy) / Ry))))) / 2);
+    }
+    let deg = o.dir != null && isFinite(+o.dir) ? +o.dir : D.dir0;
+    if (key === 'terraces') deg = Math.round(deg / 90) * 90;
+    const v = dirVec(deg);
+    if (key === 'slope') {
+      const L = Math.max(1, Math.abs(S.w * v[0]) + Math.abs(S.d * v[1])), g = dz / L;
+      return gridPts(px, py, (x, y) => BASE - g * ((x - cx) * v[0] + (y - cy) * v[1]));
+    }
+    // terasos: lygūs ruožai ir ~60 cm pločio šlaitai tarp jų; namas – viename ruože (lygis −0,45)
+    const horiz = Math.abs(v[0]) > 0.5, sg = horiz ? v[0] : v[1];
+    const L = horiz ? S.w : S.d, a0 = horiz ? S.x : S.y, ah = horiz ? cx : cy;
+    const hw = horiz ? (r.x1 - r.x0) / 2 : (r.y1 - r.y0) / 2;
+    const u = (c) => (sg > 0 ? c - a0 : a0 + L - c); // atstumas nuo viršutinio krašto žemyn
+    const uH = u(ah), n = Math.max(2, Math.min(6, Math.round(dz / 60))), h = dz / (n - 1);
+    let b = []; for (let k = 1; k < n; k++) b.push((L * k) / n);
+    b = b.map((x) => (x > uH - hw - 150 && x < uH + hw + 150 ? (uH - x < 0 ? uH + hw + 150 : uH - hw - 150) : x)).sort((x, y) => x - y);
+    b = b.filter((x, i) => x > 60 && x < L - 60 && (!i || x - b[i - 1] > 130));
+    const tread = (uu) => b.filter((x) => uu > x).length, iH = tread(uH);
+    const nodes = [0]; b.forEach((x) => nodes.push(x - 30, x + 30)); nodes.push(L);
+    const zOf = (uu) => BASE + (iH - tread(uu)) * h;
+    const coord = (uu) => Math.round(sg > 0 ? a0 + uu : a0 + L - uu);
+    const along = [...new Set(nodes.map(coord))].sort((x, y) => x - y);
+    const across = horiz ? [S.y, S.y + S.d] : [S.x, S.x + S.w];
+    const val = (c) => zOf(sg > 0 ? c - a0 : a0 + L - c);
+    return horiz ? gridPts(along, across, (x) => val(x)) : gridPts(across, along, (x, y) => val(y));
+  }
+
   /** Šablonų taškai (3×3 tinklelis sklype). */
   function presetPoints(p, key, opts) {
     opts = opts || {};
@@ -593,7 +646,7 @@
     else if (key === 'slope10') g = 0.1;
     else if (key === 'slope20') g = 0.2;
     if (key === 'flat') return [];
-    if (key === 'hill') return hillPoints(S, cx, cy, opts.dz != null ? +opts.dz : 150);
+    if (N.RELIEF[key]) return reliefPoints(p, Object.assign({ key }, opts));
     const out = [];
     for (const fx of [0, 0.5, 1]) for (const fy of [0, 0.5, 1]) {
       const x = S.x + S.w * fx, y = S.y + S.d * fy;
@@ -680,6 +733,7 @@
     });
     return out;
   }
+  N.Terrain.reliefPoints = reliefPoints;
   N.Terrain.zoneOverlap = zoneOverlap;
   N.Terrain.zoneConflicts = zoneConflicts;
   N.Terrain.ZONE_OVERLAP_OK = OVERLAP_OK;
