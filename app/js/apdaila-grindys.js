@@ -46,6 +46,18 @@
     ['eg-klevas', 'Klevo parketas eglute', 'Eglutė klevas', 'herring', 'GRI-06', 1.0, LIGHT],
     ['eg-buksmedis', 'Buksmedžio parketas eglute', 'Eglutė buksmedis', 'herring', 'GRI-06', 0.95, LIGHT],
     ['eg-merbau', 'Merbau parketas eglute', 'Eglutė merbau', 'herring', 'GRI-06', 1.25, DARK],
+    // Prancūziška eglutė (chevron, lentos pjautos 45°; pat = a-pbr.js generatorius) – 6
+    ['pe-azuolas', 'Ąžuolo parketas prancūziška eglute', 'Prancūziška eglutė ąžuolas', 'herring', 'GRI-06', 1.05, OAK, null, { pat: 'chevron', patL: 6, patW: 110 }],
+    ['pe-uosis', 'Uosio parketas prancūziška eglute', 'Prancūziška eglutė uosis', 'herring', 'GRI-06', 1.0, LIGHT, null, { pat: 'chevron', patL: 6, patW: 110 }],
+    ['pe-riesutmedis', 'Riešutmedžio parketas prancūziška eglute', 'Prancūziška eglutė riešutmedis', 'herring', 'GRI-06', 1.35, DARK, null, { pat: 'chevron', patL: 6, patW: 110 }],
+    ['pe-klevas', 'Klevo parketas prancūziška eglute', 'Prancūziška eglutė klevas', 'herring', 'GRI-06', 1.05, LIGHT, null, { pat: 'chevron', patL: 6, patW: 110 }],
+    ['pe-merbau', 'Merbau parketas prancūziška eglute', 'Prancūziška eglutė merbau', 'herring', 'GRI-06', 1.3, DARK, null, { pat: 'chevron', patL: 6, patW: 110 }],
+    ['pe-tikmedis', 'Tikmedžio parketas prancūziška eglute', 'Prancūziška eglutė tikmedis', 'herring', 'GRI-06', 1.45, DARK, null, { pat: 'chevron', patL: 6, patW: 110 }],
+    // Kvadratų parketas (plokštės iš 4 juostelių, šachmatų tvarka) – 4
+    ['kv-azuolas', 'Ąžuolo kvadratų parketas', 'Kvadratai ąžuolas', 'wood', 'GRI-06', 1.0, OAK, null, { pat: 'squares', patN: 4, patW: 75 }],
+    ['kv-uosis', 'Uosio kvadratų parketas', 'Kvadratai uosis', 'wood', 'GRI-06', 0.95, LIGHT, null, { pat: 'squares', patN: 4, patW: 75 }],
+    ['kv-riesutmedis', 'Riešutmedžio kvadratų parketas', 'Kvadratai riešutmedis', 'wood', 'GRI-06', 1.3, DARK, null, { pat: 'squares', patN: 4, patW: 75 }],
+    ['kv-buksmedis', 'Buksmedžio kvadratų parketas', 'Kvadratai buksmedis', 'wood', 'GRI-06', 0.95, LIGHT, null, { pat: 'squares', patN: 4, patW: 75 }],
     // Laminatai – 8
     ['lm-ac4', 'Laminatas AC4, 8 mm', 'Laminatas AC4', 'wood', 'GRI-03', 0.9, OAK],
     ['lm-ac5-10', 'Laminatas AC5, 10 mm', 'Laminatas AC5', 'wood', 'GRI-03', 1.1, OAK],
@@ -130,6 +142,9 @@
     'eg-klevas': ['Maple herringbone parquet', 'Herringbone maple'],
     'eg-buksmedis': ['Beech herringbone parquet', 'Herringbone beech'],
     'eg-merbau': ['Merbau herringbone parquet', 'Herringbone merbau'],
+    'pe-azuolas': ['Oak chevron parquet', 'Chevron oak'], 'pe-uosis': ['Ash chevron parquet', 'Chevron ash'], 'pe-riesutmedis': ['Walnut chevron parquet', 'Chevron walnut'],
+    'pe-klevas': ['Maple chevron parquet', 'Chevron maple'], 'pe-merbau': ['Merbau chevron parquet', 'Chevron merbau'], 'pe-tikmedis': ['Teak chevron parquet', 'Chevron teak'],
+    'kv-azuolas': ['Oak square parquet', 'Squares oak'], 'kv-uosis': ['Ash square parquet', 'Squares ash'], 'kv-riesutmedis': ['Walnut square parquet', 'Squares walnut'], 'kv-buksmedis': ['Beech square parquet', 'Squares beech'],
     'lm-ac4': ['Laminate AC4, 8 mm', 'Laminate AC4'],
     'lm-ac5-10': ['Laminate AC5, 10 mm', 'Laminate AC5'],
     'lm-ac5-12': ['Laminate AC5, 12 mm', 'Laminate AC5 12'],
@@ -426,11 +441,12 @@
 
   const lc = (s) => s.toLowerCase();
   A.floorTypes = [];
-  for (const [fam, name, short, tex, price, mult, cols, tile] of T) {
+  for (const [fam, name, short, tex, price, mult, cols, tile, ex] of T) {
     A.floorTypes.push({ id: 'fa-' + fam, name, short, colors: cols.length });
     cols.forEach(([cn, color], i) => {
       const o = { name: name + ' – ' + lc(cn), short: short + ' ' + lc(cn), tex, color, price, mult, fam: 'fa-' + fam, famName: name, colName: cn };
       if (tile) { o.tile = tile[0]; o.tileWH = tile.slice(); }
+      if (ex) Object.assign(o, ex);
       add('fa-' + fam + '-' + (i + 1), o);
       const et = EN_TYPE[fam], ec = EN_COL[cn];
       if (et && ec) { en[o.name] = et[0] + ' – ' + ec.toLowerCase(); en[o.short] = et[1] + ' ' + ec.toLowerCase(); }

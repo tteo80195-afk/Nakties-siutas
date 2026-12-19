@@ -111,6 +111,52 @@
         o.r += (1 - e) * 0.2;
       };
     },
+    chevron(spec) {
+      // prancūziška eglutė (APDAILA): lentos pjautos 45° kampu, galai sueina į vertikalią ašį (V formos), kitaip nei eglutėje.
+      // Vienetas – lentos plotis W. Lentos ilgis L·W; stulpelio plotis A = L/√2; tekstūra = 2A × 2A (L lentų pločių per y), besiūlė.
+      const L = spec.L || 6, seed = spec.seed, A = L / Math.SQRT2, P2 = 2 * A, R2 = Math.SQRT2;
+      return (u, v, o, S) => {
+        const x = u * P2, y = v * P2;
+        const k = Math.floor(x / A), xl = x - k * A, odd = k % 2;
+        const s = odd ? y + xl - A : y - xl; // koordinata skersai lentų (45°)
+        const sj = s / R2, j = Math.floor(sj), across = sj - j;
+        const along = ((odd ? -xl : xl) + y) / R2;
+        const jj = ((j % L) + L) % L;
+        const pid = ph2(jj, odd, seed);
+        o.m = 1 + (pid - 0.5) * 0.18;
+        o.hs = (ph2(jj, odd + 7, seed + 3) - 0.5) * 1.6;
+        o.h = 0.8; o.r = 0;
+        woodGrain(o, along * 0.8 + pid * 9, across + pid * 5, (pid * 1e4) | 0, 1);
+        const wpx = S / P2;
+        const d = Math.min(across, 1 - across, xl, A - xl) * wpx;
+        const e = sstep(0.4, 1.8, d);
+        o.h = o.h * e;
+        o.m *= 0.6 + 0.4 * e;
+        o.r += (1 - e) * 0.2;
+      };
+    },
+    squares(spec) {
+      // kvadratų parketas (APDAILA): kvadratinės plokštės iš n juostelių, kaimyninių plokščių juostelės statmenos (šachmatų tvarka).
+      // Vienetas – juostelės plotis W; plokštė n × n; tekstūra 2 × 2 plokštės, besiūlė.
+      const n = spec.n || 4, seed = spec.seed, P = 2 * n;
+      return (u, v, o, S) => {
+        const x = u * P, y = v * P;
+        const pi = Math.floor(x / n), pj = Math.floor(y / n), xl = x - pi * n, yl = y - pj * n;
+        const hz = (pi + pj) % 2 === 0, pos = hz ? yl : xl, along = hz ? xl : yl;
+        const si = Math.floor(pos), across = pos - si;
+        const pid = ph2(si + (pi % 2) * 16, (hz ? 0 : 40) + (pj % 2) * 9, seed);
+        o.m = 1 + (pid - 0.5) * 0.18;
+        o.hs = (ph2(si, pi % 2 + 2 * (pj % 2), seed + 3) - 0.5) * 1.6;
+        o.h = 0.8; o.r = 0;
+        woodGrain(o, along * 0.7 + pid * 9, across + pid * 5, (pid * 1e4) | 0, 1);
+        const wpx = S / P;
+        const d = Math.min(across, 1 - across, along, n - along) * wpx;
+        const e = sstep(0.4, 1.8, d);
+        o.h = o.h * e;
+        o.m *= 0.6 + 0.4 * e;
+        o.r += (1 - e) * 0.2;
+      };
+    },
     woodfine(spec) {
       const seed = spec.seed;
       return (u, v, o) => {
@@ -303,10 +349,15 @@
     const tileCm = mat.tile || 60;
     switch (t) {
       // lentos: tikras plotis iš medžiagos rašto (E7, 180 mm → 12 eilių = 2,16 m), kitaip 200 mm
-      case 'wood': return { gen: 'planks', world: boardMM(mat) ? (12 * boardMM(mat)) / 1000 : 2.4, S: 1024, depth: 0.5, rough: 0.5, rows: 12, minParts: 1, maxParts: 2, gapPx: 1.2, strength: 1 };
+      case 'wood': {
+        // APDAILA: kvadratų parketas (mat.pat === 'squares'; patN juostelių plokštėje, patW juostelės plotis mm)
+        if (mat.pat === 'squares') { const n = mat.patN || 4, W = mat.patW || 75; return { gen: 'squares', world: (2 * n * W) / 1000, S: 1024, depth: 0.5, rough: 0.5, n }; }
+        return { gen: 'planks', world: boardMM(mat) ? (12 * boardMM(mat)) / 1000 : 2.4, S: 1024, depth: 0.5, rough: 0.5, rows: 12, minParts: 1, maxParts: 2, gapPx: 1.2, strength: 1 };
+      }
       case 'deck': return { gen: 'planks', world: boardMM(mat) ? (10 * boardMM(mat)) / 1000 : 1.4, S: 512, depth: 2.2, rough: 0.72, rows: 10, minParts: 1, maxParts: 1, gapPx: 3, groove: true, strength: 1.4 };
       case 'woodfine': return { gen: 'woodfine', world: 0.8, S: 512, depth: 0.25, rough: 0.5 };
       case 'herring': {
+        if (mat.pat === 'chevron') { const L = mat.patL || 6, W = mat.patW || 110; return { gen: 'chevron', world: (L * Math.SQRT2 * W) / 1000, S: 1024, depth: 0.5, rough: 0.5, L }; } // APDAILA: prancūziška eglutė
         const hb = matHook('herringMM', mat); // E7: lentos plotis × ilgis mm iš medžiagos rašto, kitaip 150 × 600
         const L = hb ? Math.max(2, Math.round(hb[1] / hb[0])) : 4;
         return { gen: 'herring', world: hb ? (2 * L * hb[0]) / 1000 : 1.2, S: 1024, depth: 0.5, rough: 0.5, L };
@@ -574,7 +625,7 @@
     el.textContent = tr + ' ' + Math.round(x * 100) + ' %';
   }
   function pbrField(mat, sp) {
-    const key = mat.tex + '|' + tileKey(mat);
+    const key = mat.tex + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '');
     if (PBR_FIELDS.has(key)) return PBR_FIELDS.get(key);
     const S = sp.S, n = S * S;
     const spec = Object.assign({ seed: hashStr('pbr' + key) % 100000 }, sp);
@@ -661,7 +712,7 @@
     if (N.View3D && N.View3D.noPBR) return null;
     const sp = pbrSpec(mat);
     if (!sp) return null;
-    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat);
+    const key = mat.tex + '|' + mat.color + '|' + tileKey(mat) + (mat.pat ? '|' + mat.pat + (mat.patN || mat.patL || '') + (mat.patW || '') : '');
     if (PBR_SETS.has(key)) return PBR_SETS.get(key);
     const f = pbrField(mat, sp);
     const map = new T.CanvasTexture(pbrPlaceholder(mat.color || '#999999'));
