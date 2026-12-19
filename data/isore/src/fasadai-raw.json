@@ -1,0 +1,3190 @@
+{
+ "sukurta": "2026-12-19",
+ "pastaba_apie_PVM": "Dauguma LT puslapiu VAT nenurodo; kaina_salt ir pastaba nurodo, kas patikrinta. Kur kaina paimta is paieskos santraukos (puslapis 403), patikrinta=false.",
+ "darbo_kainos_saltiniai": {
+  "plaster": {
+   "v": 13,
+   "lo": 7,
+   "hi": 24,
+   "src": "https://paslaugos.lt/fasado-tinkavimas",
+   "n": "Tinkavimas / dekoratyvinio tinko darbas, paslaugos.lt skelbimu intervalas 7-24, vid. 13 EUR/m2 (65 teikejai). Siltinimas ir armavimas atskirai."
+  },
+  "clinker": {
+   "v": 26,
+   "lo": 20,
+   "hi": 30,
+   "src": "https://paslaugos.lt/klinkerio-klijavimas",
+   "n": "Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta)."
+  },
+  "wood": {
+   "v": 10,
+   "lo": 6,
+   "hi": 20,
+   "src": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "n": "Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai."
+  },
+  "panel": {
+   "v": 23,
+   "lo": 14,
+   "hi": 35,
+   "src": "https://paslaugos.lt/fasado-apdaila-plokstemis",
+   "n": "Fasado apdaila plokstemis (vedinamas fasadas): 14-35, vid. 23 EUR/m2 (16 teikeju); Deira LT 35 EUR/m2 HPL/fibrocemento plokstems."
+  }
+ },
+ "eilutes": [
+  {
+   "id": "ISO-FAS-CERESIT-CT74",
+   "kategorija": "plaster",
+   "pavadinimas": "Ceresit CT 74 Silicone Self Clean silikoninis tinkas",
+   "gamintojas": "Ceresit (Henkel)",
+   "serija": "CT 74",
+   "matmenys": {
+    "pakuote": "25 kg kibiras",
+    "grudelis_mm": [
+     1.5,
+     2.0,
+     2.5
+    ],
+    "tankis_kg_dm3": 1.7
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Ceresit Colours of Nature paletes spalvos (is gamintojo lapo)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "struktura": "akmenuku (grudeline) faktura",
+    "grudelis_mm": [
+     1.5,
+     2.0,
+     2.5
+    ]
+   },
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 13,
+   "kaina_irengimas_intervalas_eur_m2": [
+    7,
+    24
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-tinkavimas",
+   "irengtos_sistemos_pastaba": "Tik apdailos sluoksnis; tinka ir ETICS (Ceretherm) sistemoms. Sanaudos is gamintojo LT techninio lapo: 1,5 mm 2,1-2,5; 2,0 mm 3,1-3,4; 2,5 mm 3,8-4,0 kg/m2. Kaina 47,99 EUR/25 kg (1,5 mm) gauta is paieskos santraukos apie Senukai.lt (puslapis grazino 403, neperziureta) -> perskaiciavimas 47,99/25 x 2,1..2,5 = 4,03-4,80 EUR/m2 (tik jei kaina teisinga). Sanaudu skaiciai PATIKRINTI is PDF. | DARBAS: Tinkavimas / dekoratyvinio tinko darbas, paslaugos.lt skelbimu intervalas 7-24, vid. 13 EUR/m2 (65 teikejai). Siltinimas ir armavimas atskirai.",
+   "kaina_salt": "https://www.senukai.lt/p/silikoninis-tinkas-ceresit-ct-74-1-5-mm-25-kg/b36q ; sanaudos: https://datasheets.tdx.henkel.com/CERESIT-CT-74-lt_LT.pdf",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "ventiliuojamas": true,
+   "kaina_pakuote_eur": 47.99,
+   "pakuote": "25 kg",
+   "kaina_pakuote_pastaba": "su PVM tikriausiai; nepatikrinta",
+   "kaina_medziaga_eur_m2_intervalas": [
+    4.03,
+    4.8
+   ],
+   "sanaudos_kg_m2": {
+    "1.5": [
+     2.1,
+     2.5
+    ],
+    "2.0": [
+     3.1,
+     3.4
+    ],
+    "2.5": [
+     3.8,
+     4.0
+    ]
+   },
+   "sanaudos_saltinis": "https://datasheets.tdx.henkel.com/CERESIT-CT-74-lt_LT.pdf",
+   "sanaudos_patikrinta": true
+  },
+  {
+   "id": "ISO-FAS-CAPAROL-AMPHISILAN-K20",
+   "kategorija": "plaster",
+   "pavadinimas": "Caparol Capatect AmphiSilan Fassadenputz K20 (silikoninis, kaparotas)",
+   "gamintojas": "Caparol",
+   "serija": "AmphiSilan Fassadenputz",
+   "matmenys": {
+    "pakuote": "25 kg kibiras",
+    "grudelis_mm": 2.0
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Balta (bazine)",
+     "kodas": null,
+     "hex": "#FFFFFF"
+    },
+    {
+     "pavadinimas": "Tonuojama ColorExpress (Caparol spalvos, sviesumas >20)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "struktura": "K20 kaparota (barankele/samanele)",
+    "grudelis_mm": 2.0,
+    "variantai": "K15 1,5 mm; K20 2,0 mm; K30 3,0 mm; R20 2,0 mm rievuota; R30 3,0 mm rievuota"
+   },
+   "kaina_medziaga_eur_m2": 6.42,
+   "kaina_irengimas_eur_m2": 13,
+   "kaina_irengimas_intervalas_eur_m2": [
+    7,
+    24
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-tinkavimas",
+   "irengtos_sistemos_pastaba": "Tik apdaila. Sanaudos K20 3,0 kg/m2 (Caparol.de ir bauen.lt). 53,49 EUR/25 kg (bauen.lt, baltas) -> 6,42 EUR/m2; dazu-centras.lt 59-60 EUR/25 kg (7,08-7,20 EUR/m2); mimeta.lt 'Amphisilan FP' 59,95 EUR/25 kg. Tonavimas kainuoja papildomai (suma nenurodyta). Spalvos <20 sviesumo - dviguba Muresko CoolProtect. | DARBAS: Tinkavimas / dekoratyvinio tinko darbas, paslaugos.lt skelbimu intervalas 7-24, vid. 13 EUR/m2 (65 teikejai). Siltinimas ir armavimas atskirai.",
+   "kaina_salt": "https://www.bauen.lt/tinkas-silikoninis-caparol-k20-pl-weiss-25kg ; https://dazu-centras.lt/silikoniniai-dekoratyviniai-tinkai/silikoninis-dekoratyvinis-tinkas-caparol-capatect-amphisilan-fassadenputz-k20/ ; https://www.caparol.de/en/product-range/renders-plasters-surfacers/render-plaster-for-exterior-use/silicone-resin-based/capatect-amphisilan-fassadenputz",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_pakuote_eur": 53.49,
+   "pakuote": "25 kg",
+   "kaina_pakuote_pastaba": "VAT nenurodytas puslapyje",
+   "sanaudos_kg_m2": {
+    "K15": 2.2,
+    "K20": 3.0,
+    "K30": 3.8,
+    "R20": 2.4,
+    "R30": 3.3
+   },
+   "sanaudos_saltinis": "https://www.caparol.de/en/product-range/renders-plasters-surfacers/render-plaster-for-exterior-use/silicone-resin-based/capatect-amphisilan-fassadenputz",
+   "kaina_medziaga_eur_m2_intervalas": [
+    6.42,
+    7.2
+   ]
+  },
+  {
+   "id": "ISO-FAS-BAUMIT-SILIKONTOP",
+   "kategorija": "plaster",
+   "pavadinimas": "Baumit SilikonTop silikoninis dekoratyvinis tinkas (samanele / lietutis)",
+   "gamintojas": "Baumit",
+   "serija": "SilikonTop",
+   "matmenys": {
+    "pakuote": "25 kg kibiras",
+    "grudelis_mm": [
+     1.5,
+     2,
+     3
+    ]
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Baumit spalvu kolekcija (pavadinimai puslapyje nenurodyti)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "struktura": "samanele (K) arba lietutis (R)",
+    "grudelis_mm": [
+     1.5,
+     2,
+     3
+    ]
+   },
+   "kaina_medziaga_eur_m2": 7.53,
+   "kaina_irengimas_eur_m2": 13,
+   "kaina_irengimas_intervalas_eur_m2": [
+    7,
+    24
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-tinkavimas",
+   "irengtos_sistemos_pastaba": "Tik apdaila. Kaina 64,95 EUR/25 kg (mimeta.lt, numatytas 2 mm; VAT puslapyje nenurodytas) = 2,60 EUR/kg. Sanaudos (b-a.eu): 1,5 mm 2,5; 2 mm 2,9; 3 mm 3,9 kg/m2 -> 6,50 / 7,53 / 10,13 EUR/m2 (jei visu grudelio dydziu kaina vienoda - mimeta nurodo viena kaina 'iv. grudetumas'). b-a.eu kainos irasas 61,10 EUR yra 2022-09 - pasenes. | DARBAS: Tinkavimas / dekoratyvinio tinko darbas, paslaugos.lt skelbimu intervalas 7-24, vid. 13 EUR/m2 (65 teikejai). Siltinimas ir armavimas atskirai.",
+   "kaina_salt": "https://mimeta.lt/548-silikoninis-tinkas ; https://www.b-a.eu/p669922/tinkas-dekoratyvinis-fasadinis-silikontop-25kg-samanele1-5--2--3mm",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_pakuote_eur": 64.95,
+   "pakuote": "25 kg",
+   "sanaudos_kg_m2": {
+    "1.5": 2.5,
+    "2": 2.9,
+    "3": 3.9
+   },
+   "sanaudos_saltinis": "https://www.b-a.eu/p669922/tinkas-dekoratyvinis-fasadinis-silikontop-25kg-samanele1-5--2--3mm",
+   "kaina_medziaga_eur_m2_intervalas": [
+    6.5,
+    10.13
+   ]
+  },
+  {
+   "id": "ISO-FAS-BAUMIT-STELLAPORTOP",
+   "kategorija": "plaster",
+   "pavadinimas": "Baumit StellaporTop dekoratyvinis tinkas su silikoniniais priedais",
+   "gamintojas": "Baumit",
+   "serija": "StellaporTop",
+   "matmenys": {
+    "pakuote": "25 kg kibiras"
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "grudelis_mm": null,
+    "pastaba": "grudelis renkamas produkto puslapyje"
+   },
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 13,
+   "kaina_irengimas_intervalas_eur_m2": [
+    7,
+    24
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-tinkavimas",
+   "irengtos_sistemos_pastaba": "Tik apdaila. 55,95 EUR/25 kg (mimeta.lt, VAT nenurodytas) = 2,24 EUR/kg; sanaudu nera -> EUR/m2 nepaskaiciuota. | DARBAS: Tinkavimas / dekoratyvinio tinko darbas, paslaugos.lt skelbimu intervalas 7-24, vid. 13 EUR/m2 (65 teikejai). Siltinimas ir armavimas atskirai.",
+   "kaina_salt": "https://mimeta.lt/548-silikoninis-tinkas",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_pakuote_eur": 55.95,
+   "pakuote": "25 kg"
+  },
+  {
+   "id": "ISO-FAS-DUFA-KRATZPUTZ",
+   "kategorija": "plaster",
+   "pavadinimas": "Dufa Kratzputz silikoninis tinkas (kaparotas)",
+   "gamintojas": "Dufa",
+   "serija": "Kratzputz",
+   "matmenys": {
+    "pakuote": "25 kg",
+    "grudelis_mm": [
+     1.5,
+     2
+    ]
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "struktura": "kaparota (Kratzputz) / Reibeputz 2 mm trinta",
+    "grudelis_mm": [
+     1.5,
+     2
+    ]
+   },
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 13,
+   "kaina_irengimas_intervalas_eur_m2": [
+    7,
+    24
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-tinkavimas",
+   "irengtos_sistemos_pastaba": "Tik apdaila. 1,5 mm 49,95; 2 mm 43,81 EUR/25 kg; Reibeputz 2 mm 49,95 (mimeta.lt, VAT nenurodytas). Sanaudu nera -> EUR/m2 null. | DARBAS: Tinkavimas / dekoratyvinio tinko darbas, paslaugos.lt skelbimu intervalas 7-24, vid. 13 EUR/m2 (65 teikejai). Siltinimas ir armavimas atskirai.",
+   "kaina_salt": "https://mimeta.lt/548-silikoninis-tinkas",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_pakuote_eur": 43.81,
+   "pakuote": "25 kg (2 mm Kratzputz)"
+  },
+  {
+   "id": "ISO-FAS-MAJSTERPOL-SILIKON",
+   "kategorija": "plaster",
+   "pavadinimas": "Majsterpol dekoratyvinis silikoninis tinkas 2 mm",
+   "gamintojas": "Majsterpol",
+   "serija": "Silikon",
+   "matmenys": {
+    "pakuote": "25 kg",
+    "grudelis_mm": 2
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "A bazes - baltos/sviesios",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "C bazes - tamsioms spalvoms",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "grudelis_mm": 2
+   },
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 13,
+   "kaina_irengimas_intervalas_eur_m2": [
+    7,
+    24
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-tinkavimas",
+   "irengtos_sistemos_pastaba": "Tik apdaila. A baze 59,00; C baze 65,00 EUR/25 kg (mimeta.lt, VAT nenurodytas). Sanaudu nera. | DARBAS: Tinkavimas / dekoratyvinio tinko darbas, paslaugos.lt skelbimu intervalas 7-24, vid. 13 EUR/m2 (65 teikejai). Siltinimas ir armavimas atskirai.",
+   "kaina_salt": "https://mimeta.lt/548-silikoninis-tinkas",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_pakuote_eur": 59.0,
+   "pakuote": "25 kg"
+  },
+  {
+   "id": "ISO-FAS-ATLAS-SAH-N15-SIL",
+   "kategorija": "plaster",
+   "pavadinimas": "ATLAS SAH-N15 plonasluoksnis silikoninis tinkas (samanele)",
+   "gamintojas": "ATLAS",
+   "serija": "SAH-N15",
+   "matmenys": {
+    "pakuote": "25 kg"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Balta (nurodyta kaina baltam)",
+     "kodas": null,
+     "hex": "#FFFFFF"
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "struktura": "samanele",
+    "grudelis_mm": null
+   },
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 13,
+   "kaina_irengimas_intervalas_eur_m2": [
+    7,
+    24
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-tinkavimas",
+   "irengtos_sistemos_pastaba": "Tik apdaila. 49,88 EUR/25 kg (akcija, buvo 66,50; presteja.lt, VAT nenurodytas) = 2,00 EUR/kg. Grudelio ir sanaudu puslapyje nera. | DARBAS: Tinkavimas / dekoratyvinio tinko darbas, paslaugos.lt skelbimu intervalas 7-24, vid. 13 EUR/m2 (65 teikejai). Siltinimas ir armavimas atskirai.",
+   "kaina_salt": "https://presteja.lt/fasado-apdaila/atlas-tinkas/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_pakuote_eur": 49.88,
+   "pakuote": "25 kg"
+  },
+  {
+   "id": "ISO-FAS-ATLAS-SAH-N15-AKR",
+   "kategorija": "plaster",
+   "pavadinimas": "ATLAS SAH-N15 plonasluoksnis akrilinis tinkas (samanele)",
+   "gamintojas": "ATLAS",
+   "serija": "SAH-N15",
+   "matmenys": {
+    "pakuote": "25 kg"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Balta (nurodyta kaina baltam)",
+     "kodas": null,
+     "hex": "#FFFFFF"
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "struktura": "samanele",
+    "grudelis_mm": null
+   },
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 13,
+   "kaina_irengimas_intervalas_eur_m2": [
+    7,
+    24
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-tinkavimas",
+   "irengtos_sistemos_pastaba": "Tik apdaila. 39,37 EUR/25 kg (akcija, buvo 52,50; presteja.lt, VAT nenurodytas). Akrilinis - pigiausias variantas; jautresnis nesvarumui nei silikoninis. | DARBAS: Tinkavimas / dekoratyvinio tinko darbas, paslaugos.lt skelbimu intervalas 7-24, vid. 13 EUR/m2 (65 teikejai). Siltinimas ir armavimas atskirai.",
+   "kaina_salt": "https://presteja.lt/fasado-apdaila/atlas-tinkas/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_pakuote_eur": 39.37,
+   "pakuote": "25 kg"
+  },
+  {
+   "id": "ISO-FAS-ATLAS-DEKO-M",
+   "kategorija": "plaster",
+   "pavadinimas": "ATLAS Deko M mozaikinis tinkas (TM 0)",
+   "gamintojas": "ATLAS",
+   "serija": "Deko M",
+   "matmenys": {
+    "pakuote": "25 kg"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Deko M kodai 111-122, 211-222, 311-322, 411-422, 511-522, 700-740",
+     "kodas": "111..740",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "struktura": "mozaikinis (akmens drozles)",
+    "grudelis_mm": null
+   },
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 13,
+   "kaina_irengimas_intervalas_eur_m2": [
+    7,
+    24
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-tinkavimas",
+   "irengtos_sistemos_pastaba": "Tik apdaila (daznai cokoliui). 73,13 EUR/25 kg (akcija, buvo 83,10; presteja.lt, VAT nenurodytas). Spalvu atspalviai kodais; hex nezinomi. | DARBAS: Tinkavimas / dekoratyvinio tinko darbas, paslaugos.lt skelbimu intervalas 7-24, vid. 13 EUR/m2 (65 teikejai). Siltinimas ir armavimas atskirai.",
+   "kaina_salt": "https://presteja.lt/fasado-apdaila/atlas-tinkas/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_pakuote_eur": 73.13,
+   "pakuote": "25 kg"
+  },
+  {
+   "id": "ISO-FAS-KNAUF-DEKORPUTZ",
+   "kategorija": "plaster",
+   "pavadinimas": "Knauf Dekorputz / Strukturputz mineralinis dekoratyvinis tinkas",
+   "gamintojas": "Knauf",
+   "serija": "Dekorputz / Strukturputz",
+   "matmenys": {
+    "pakuote": "25 kg"
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "grudelis_mm": null
+   },
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 13,
+   "kaina_irengimas_intervalas_eur_m2": [
+    7,
+    24
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-tinkavimas",
+   "irengtos_sistemos_pastaba": "Tik apdaila. Mineralinis. 19,95 EUR/25 kg abiems (mimeta.lt, VAT nenurodytas) = 0,80 EUR/kg. Puslapyje nenurodyta, ar skirtas fasadui; sanaudu nera. Mineralinis tinkas daznai tik balto cemento; spalvos - pagal gamintoja (nenurodyta). | DARBAS: Tinkavimas / dekoratyvinio tinko darbas, paslaugos.lt skelbimu intervalas 7-24, vid. 13 EUR/m2 (65 teikejai). Siltinimas ir armavimas atskirai.",
+   "kaina_salt": "https://mimeta.lt/410-dekoratyviniai-tinkai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_pakuote_eur": 19.95,
+   "pakuote": "25 kg"
+  },
+  {
+   "id": "ISO-FAS-FELDHAUS-R669NF11",
+   "kategorija": "clinker",
+   "pavadinimas": "Feldhaus Klinker klinkerine plytele R669NF11 (Geo Nelino)",
+   "gamintojas": "Feldhaus Klinker",
+   "serija": "R669 Geo Nelino, NF11",
+   "matmenys": {
+    "formatas": "NF 240x71 mm",
+    "storis_mm": 11,
+    "vnt_per_m2": 48,
+    "siule_mm": 12,
+    "svoris_kg_m2": 19
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "R669 Geo Nelino (pavadinimas is katalogo)",
+     "kodas": "R669",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": [
+     240,
+     71
+    ],
+    "siule_mm": 12,
+    "modulis_mm": [
+     252,
+     83
+    ],
+    "moduliu_pastaba": "paskaiciuota is 48 vnt/m2; puslapyje modulis nenurodytas"
+   },
+   "kaina_medziaga_eur_m2": 32.64,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "Siule 12 mm (klinkera.lt R669/R777 puslapiai). 0,68 EUR/vnt (buvo 0,84) x 48 = 32,64 EUR/m2. KLINKERA.LT PUSLAPYJE VAT NEAISKUS: 0,68 pazymeta ir 'su PVM', ir 'be PVM'. Tik plytele; klijai, siule, cokolis, siltinimas atskirai. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://klinkera.lt/fasadai/plyteles/feldhaus-klinker-klinkerines-plyteles-r669nf11",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-FELDHAUS-R777XLDF14",
+   "kategorija": "clinker",
+   "pavadinimas": "Feldhaus Klinker klinkerine plytele R777XLDF14 (ilga)",
+   "gamintojas": "Feldhaus Klinker",
+   "serija": "R777, XLDF14",
+   "matmenys": {
+    "formatas": "XLDF 365x52 mm",
+    "storis_mm": 14,
+    "vnt_per_m2": 44,
+    "siule_mm": 12
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "R777 (spalvos pavadinimas puslapyje nenurodytas)",
+     "kodas": "R777",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": [
+     365,
+     52
+    ],
+    "siule_mm": 12,
+    "modulis_mm": [
+     377,
+     64
+    ],
+    "moduliu_pastaba": "paskaiciuota; 44 vnt/m2 pagal puslapi"
+   },
+   "kaina_medziaga_eur_m2": 49.28,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "Siule 12 mm (klinkera.lt R669/R777 puslapiai). 1,12 EUR/vnt (buvo 1,28) x 44 = 49,28 EUR/m2. VAT zymejimas nenuoseklus (1,12 ir 'su', ir 'be' PVM). | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://klinkera.lt/fasadai/ilgos-plyteles/feldhaus-klinker-klinkerines-plyteles-r777xldf14",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-FELDHAUS-R700NF9",
+   "kategorija": "clinker",
+   "pavadinimas": "Feldhaus Klinker klinkerine plytele R700 Anthracit Liso NF9",
+   "gamintojas": "Feldhaus Klinker",
+   "serija": "R700 Anthracit Liso",
+   "matmenys": {
+    "formatas": "NF 240x71",
+    "vnt_per_m2": 48,
+    "pastaba": "vnt/m2 isvestas is formato kodo (NF 48, DF 64; statybapigiau.lt Feldhaus pavyzdziai su 12 mm siule); storis pagal kodo skaiciu"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "R700 Anthracit Liso",
+     "kodas": "R700",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": [
+     240,
+     71
+    ],
+    "siule_mm": 12
+   },
+   "kaina_medziaga_eur_m2": 16.8,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "Kaina is klinkera.lt kategorijos sarašo (EUR/vnt, nuolaida; VAT nenurodytas). EUR/m2 = vnt kaina x 48. Tik plytele; klijai/siule/siltinimas atskirai. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://klinkera.lt/fasadai/klinkerines-plyteles",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false,
+   "kaina_vnt_eur": 0.35
+  },
+  {
+   "id": "ISO-FAS-FELDHAUS-R693DF11",
+   "kategorija": "clinker",
+   "pavadinimas": "Feldhaus Klinker klinkerine plytele R693 Vulcano DF11",
+   "gamintojas": "Feldhaus Klinker",
+   "serija": "R693 Vulcano",
+   "matmenys": {
+    "formatas": "DF 240x52",
+    "vnt_per_m2": 64,
+    "pastaba": "vnt/m2 isvestas is formato kodo (NF 48, DF 64; statybapigiau.lt Feldhaus pavyzdziai su 12 mm siule); storis pagal kodo skaiciu"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "R693 Vulcano",
+     "kodas": "R693",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": [
+     240,
+     52
+    ],
+    "siule_mm": 12
+   },
+   "kaina_medziaga_eur_m2": 32.64,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "Kaina is klinkera.lt kategorijos sarašo (EUR/vnt, nuolaida; VAT nenurodytas). EUR/m2 = vnt kaina x 64. Tik plytele; klijai/siule/siltinimas atskirai. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://klinkera.lt/fasadai/klinkerines-plyteles",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false,
+   "kaina_vnt_eur": 0.51
+  },
+  {
+   "id": "ISO-FAS-FELDHAUS-R876DF11",
+   "kategorija": "clinker",
+   "pavadinimas": "Feldhaus Klinker klinkerine plytele R876 DF11",
+   "gamintojas": "Feldhaus Klinker",
+   "serija": "R876",
+   "matmenys": {
+    "formatas": "DF 240x52",
+    "vnt_per_m2": 64,
+    "pastaba": "vnt/m2 isvestas is formato kodo (NF 48, DF 64; statybapigiau.lt Feldhaus pavyzdziai su 12 mm siule); storis pagal kodo skaiciu"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "R876",
+     "kodas": "R876",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": [
+     240,
+     52
+    ],
+    "siule_mm": 12
+   },
+   "kaina_medziaga_eur_m2": 28.8,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "Kaina is klinkera.lt kategorijos sarašo (EUR/vnt, nuolaida; VAT nenurodytas). EUR/m2 = vnt kaina x 64. Tik plytele; klijai/siule/siltinimas atskirai. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://klinkera.lt/fasadai/klinkerines-plyteles",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false,
+   "kaina_vnt_eur": 0.45
+  },
+  {
+   "id": "ISO-FAS-FELDHAUS-R511DF9",
+   "kategorija": "clinker",
+   "pavadinimas": "Feldhaus Klinker klinkerine plytele R511 DF9",
+   "gamintojas": "Feldhaus Klinker",
+   "serija": "R511",
+   "matmenys": {
+    "formatas": "DF 240x52",
+    "vnt_per_m2": 64,
+    "pastaba": "vnt/m2 isvestas is formato kodo (NF 48, DF 64; statybapigiau.lt Feldhaus pavyzdziai su 12 mm siule); storis pagal kodo skaiciu"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "R511",
+     "kodas": "R511",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": [
+     240,
+     52
+    ],
+    "siule_mm": 12
+   },
+   "kaina_medziaga_eur_m2": 26.88,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "Kaina is klinkera.lt kategorijos sarašo (EUR/vnt, nuolaida; VAT nenurodytas). EUR/m2 = vnt kaina x 64. Tik plytele; klijai/siule/siltinimas atskirai. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://klinkera.lt/fasadai/klinkerines-plyteles",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false,
+   "kaina_vnt_eur": 0.42
+  },
+  {
+   "id": "ISO-FAS-FELDHAUS-R777DF14",
+   "kategorija": "clinker",
+   "pavadinimas": "Feldhaus Klinker klinkerine plytele R777 DF14",
+   "gamintojas": "Feldhaus Klinker",
+   "serija": "R777",
+   "matmenys": {
+    "formatas": "DF 240x52",
+    "vnt_per_m2": 64,
+    "pastaba": "vnt/m2 isvestas is formato kodo (NF 48, DF 64; statybapigiau.lt Feldhaus pavyzdziai su 12 mm siule); storis pagal kodo skaiciu"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "R777",
+     "kodas": "R777",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": [
+     240,
+     52
+    ],
+    "siule_mm": 12
+   },
+   "kaina_medziaga_eur_m2": 37.12,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "Kaina is klinkera.lt kategorijos sarašo (EUR/vnt, nuolaida; VAT nenurodytas). EUR/m2 = vnt kaina x 64. Tik plytele; klijai/siule/siltinimas atskirai. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://klinkera.lt/fasadai/klinkerines-plyteles",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false,
+   "kaina_vnt_eur": 0.58
+  },
+  {
+   "id": "ISO-FAS-FELDHAUS-R736DF14",
+   "kategorija": "clinker",
+   "pavadinimas": "Feldhaus Klinker klinkerine plytele R736 Vulcano Petino DF14",
+   "gamintojas": "Feldhaus Klinker",
+   "serija": "R736 Vulcano Petino",
+   "matmenys": {
+    "formatas": "DF 240x52",
+    "vnt_per_m2": 64,
+    "pastaba": "vnt/m2 isvestas is formato kodo (NF 48, DF 64; statybapigiau.lt Feldhaus pavyzdziai su 12 mm siule); storis pagal kodo skaiciu"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "R736 Vulcano Petino",
+     "kodas": "R736",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": [
+     240,
+     52
+    ],
+    "siule_mm": 12
+   },
+   "kaina_medziaga_eur_m2": 35.2,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "Kaina is klinkera.lt kategorijos sarašo (EUR/vnt, nuolaida; VAT nenurodytas). EUR/m2 = vnt kaina x 64. Tik plytele; klijai/siule/siltinimas atskirai. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://klinkera.lt/fasadai/klinkerines-plyteles",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false,
+   "kaina_vnt_eur": 0.55
+  },
+  {
+   "id": "ISO-FAS-STATYBAPIGIAU-R384NF-SOPO",
+   "kategorija": "clinker",
+   "pavadinimas": "Klinkerine plytele R384NF SOPO (Vokietija; 'paskutiniai vienetai')",
+   "gamintojas": "Feldhaus Klinker (kodas R...; gamintojas puslapyje nenurodytas)",
+   "serija": "R384NF SOPO",
+   "matmenys": {
+    "formatas_mm": "240x71x14",
+    "vnt_per_m2": 48
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "siule_mm": 12
+   },
+   "kaina_medziaga_eur_m2": 16.8,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "statybapigiau.lt: kaina EUR/vnt su PVM x 48 vnt/m2 (m2 kaina - mano skaiciavimas, puslapyje nera). Likuciai - nera garantijos del kiekio. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://www.statybapigiau.lt/fasadas/plyteles/klinkerines-plyteles",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false,
+   "kaina_vnt_eur": 0.35
+  },
+  {
+   "id": "ISO-FAS-STATYBAPIGIAU-R694NF11",
+   "kategorija": "clinker",
+   "pavadinimas": "Klinkerine plytele R694NF11 (Vokietija; 'paskutiniai vienetai')",
+   "gamintojas": "Feldhaus Klinker (kodas R...; gamintojas puslapyje nenurodytas)",
+   "serija": "R694NF11",
+   "matmenys": {
+    "formatas_mm": "240x71x11",
+    "vnt_per_m2": 48
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "siule_mm": 12
+   },
+   "kaina_medziaga_eur_m2": 19.2,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "statybapigiau.lt: kaina EUR/vnt su PVM x 48 vnt/m2 (m2 kaina - mano skaiciavimas, puslapyje nera). Likuciai - nera garantijos del kiekio. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://www.statybapigiau.lt/fasadas/plyteles/klinkerines-plyteles",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false,
+   "kaina_vnt_eur": 0.4
+  },
+  {
+   "id": "ISO-FAS-STATYBAPIGIAU-R700DF14",
+   "kategorija": "clinker",
+   "pavadinimas": "Klinkerine plytele R700DF14 (Vokietija; 'paskutiniai vienetai')",
+   "gamintojas": "Feldhaus Klinker (kodas R...; gamintojas puslapyje nenurodytas)",
+   "serija": "R700DF14",
+   "matmenys": {
+    "formatas_mm": "240x52x14",
+    "vnt_per_m2": 64
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "siule_mm": 12
+   },
+   "kaina_medziaga_eur_m2": 20.48,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "statybapigiau.lt: kaina EUR/vnt su PVM x 64 vnt/m2 (m2 kaina - mano skaiciavimas, puslapyje nera). Likuciai - nera garantijos del kiekio. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://www.statybapigiau.lt/fasadas/plyteles/klinkerines-plyteles",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false,
+   "kaina_vnt_eur": 0.32
+  },
+  {
+   "id": "ISO-FAS-STATYBAPIGIAU-R754XLDF14",
+   "kategorija": "clinker",
+   "pavadinimas": "Klinkerine plytele R754XLDF14 (Vokietija; 'paskutiniai vienetai')",
+   "gamintojas": "Feldhaus Klinker (kodas R...; gamintojas puslapyje nenurodytas)",
+   "serija": "R754XLDF14",
+   "matmenys": {
+    "formatas_mm": "365x52x14",
+    "vnt_per_m2": 44
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "siule_mm": 12
+   },
+   "kaina_medziaga_eur_m2": 25.08,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "statybapigiau.lt: kaina EUR/vnt su PVM x 44 vnt/m2 (m2 kaina - mano skaiciavimas, puslapyje nera). Likuciai - nera garantijos del kiekio. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://www.statybapigiau.lt/fasadas/plyteles/klinkerines-plyteles",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false,
+   "kaina_vnt_eur": 0.57
+  },
+  {
+   "id": "ISO-FAS-VANDERSANDEN-122-BRAMA",
+   "kategorija": "clinker",
+   "pavadinimas": "Vandersanden 122 Brama fasadine klinkerine plyta (pilna plyta)",
+   "gamintojas": "Vandersanden",
+   "serija": "122 Brama",
+   "matmenys": {
+    "formatas": "DF 215x100x65 mm",
+    "vnt_per_m2_siena": 58,
+    "svoris_kg_vnt": 2.3
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "122 Brama",
+     "kodas": "122",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plyta_mm": [
+     215,
+     65
+    ],
+    "vnt_per_m2": 58,
+    "modulis_mm": [
+     227,
+     77
+    ],
+    "moduliu_pastaba": "paskaiciuota is 58 vnt/m2"
+   },
+   "kaina_medziaga_eur_m2": 63.22,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "Pilna plyta (ne plytele): 1,09 EUR/vnt (buvo 1,25) x 58 = 63,22 EUR/m2. VAT nenuoseklus (1,09 ir 'su', ir 'be' PVM). Kitos Vandersanden/Muhr/Randers/Feldhaus plytos (341 poz.) - 'kaina pagal uzklausa'. Mureje reikia skiedinio ir darbo kaina mures didesne nei plyteliu klijavimo (nerasta). | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://klinkera.lt/fasadai/plytos/vandersanden-plytos-122-brama",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-ROBEN-FARO-DF",
+   "kategorija": "clinker",
+   "pavadinimas": "Roben Faro juoda klinkerine plytele DF 240x52x14, lygi",
+   "gamintojas": "Roben",
+   "serija": "Faro",
+   "matmenys": {
+    "formatas": "DF 240x52x14 mm"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Juoda",
+     "kodas": null,
+     "hex": "#1A1A1A"
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": [
+     240,
+     52
+    ]
+   },
+   "kaina_medziaga_eur_m2": 35.2,
+   "kaina_irengimas_eur_m2": 26,
+   "kaina_irengimas_intervalas_eur_m2": [
+    20,
+    30
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/klinkerio-klijavimas",
+   "irengtos_sistemos_pastaba": "35,20 EUR/m2 su PVM - TIK is paieskos santraukos apie lemora.lt (puslapis 403, neperziureta); Roben Portland LDF 290x52x14 - 21,20 EUR/m2 (ten pat). NEPATIKRINTA. | DARBAS: Klinkerio klijavimas 20-30, vid. 26 EUR/m2 (160 teikeju); fugavimas gali buti papildomai (skelbimuose 12-15 EUR/m2 pagal paieskos santrauka, nepatikrinta).",
+   "kaina_salt": "https://lemora.lt/25-apdailos-plyteles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-MEDZIOBITES-TERMO-MAGDE-19x117-AB",
+   "kategorija": "thermowood",
+   "pavadinimas": "Termo dailylente MAGDE 19x117 AB (termo pusis, lauko)",
+   "gamintojas": "Medziobites (pardavejas)",
+   "serija": "MAGDE",
+   "matmenys": {
+    "storis_mm": 19,
+    "plotis_mm": 117,
+    "ilgiai_mm": "3000-5400 (priklauso nuo pozicijos)",
+    "profilis": "obliuotas",
+    "rusis": "AB"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Termo ruda (termiskai apdorota; atspalvis kinta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 117,
+    "pastaba": "matoma dalis priklauso nuo profilio, puslapyje nenurodyta"
+   },
+   "kaina_medziaga_eur_m2": 30.99,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 kaip nurodyta medziobites.lt (VAT NENURODYTAS). Tik medziaga: karkasas, ventiliacija, tvirtinimai, apsauga atskirai. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.medziobites.lt/termo-mediena/termo-lauko-dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-MEDZIOBITES-TERMO-MYKOLAS-19x140-AB",
+   "kategorija": "thermowood",
+   "pavadinimas": "Termo dailylente MYKOLAS 19x140 AB (termo pusis, lauko)",
+   "gamintojas": "Medziobites (pardavejas)",
+   "serija": "MYKOLAS",
+   "matmenys": {
+    "storis_mm": 19,
+    "plotis_mm": 140,
+    "ilgiai_mm": "3000-5400 (priklauso nuo pozicijos)",
+    "profilis": "obliuotas",
+    "rusis": "AB"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Termo ruda (termiskai apdorota; atspalvis kinta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 140,
+    "pastaba": "matoma dalis priklauso nuo profilio, puslapyje nenurodyta"
+   },
+   "kaina_medziaga_eur_m2": 30.98,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 kaip nurodyta medziobites.lt (VAT NENURODYTAS). Tik medziaga: karkasas, ventiliacija, tvirtinimai, apsauga atskirai. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.medziobites.lt/termo-mediena/termo-lauko-dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-MEDZIOBITES-TERMO-MYKOLAS-19x140-B",
+   "kategorija": "thermowood",
+   "pavadinimas": "Termo dailylente MYKOLAS 19x140 B (termo pusis, lauko)",
+   "gamintojas": "Medziobites (pardavejas)",
+   "serija": "MYKOLAS",
+   "matmenys": {
+    "storis_mm": 19,
+    "plotis_mm": 140,
+    "ilgiai_mm": "3000-5400 (priklauso nuo pozicijos)",
+    "profilis": "obliuotas",
+    "rusis": "B"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Termo ruda (termiskai apdorota; atspalvis kinta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 140,
+    "pastaba": "matoma dalis priklauso nuo profilio, puslapyje nenurodyta"
+   },
+   "kaina_medziaga_eur_m2": 13.84,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 kaip nurodyta medziobites.lt (VAT NENURODYTAS). Tik medziaga: karkasas, ventiliacija, tvirtinimai, apsauga atskirai. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.medziobites.lt/termo-mediena/termo-lauko-dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-MEDZIOBITES-TERMO-GRETE-26x140-AB",
+   "kategorija": "thermowood",
+   "pavadinimas": "Termo dailylente GRETE 26x140 AB (termo pusis, lauko)",
+   "gamintojas": "Medziobites (pardavejas)",
+   "serija": "GRETE",
+   "matmenys": {
+    "storis_mm": 26,
+    "plotis_mm": 140,
+    "ilgiai_mm": "3000-5400 (priklauso nuo pozicijos)",
+    "profilis": "obliuotas",
+    "rusis": "AB"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Termo ruda (termiskai apdorota; atspalvis kinta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 140,
+    "pastaba": "matoma dalis priklauso nuo profilio, puslapyje nenurodyta"
+   },
+   "kaina_medziaga_eur_m2": 39.85,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 kaip nurodyta medziobites.lt (VAT NENURODYTAS). Tik medziaga: karkasas, ventiliacija, tvirtinimai, apsauga atskirai. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.medziobites.lt/termo-mediena/termo-lauko-dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-MEDZIOBITES-TERMO-GRETE-26x140-B",
+   "kategorija": "thermowood",
+   "pavadinimas": "Termo dailylente GRETE 26x140 B (termo pusis, lauko)",
+   "gamintojas": "Medziobites (pardavejas)",
+   "serija": "GRETE",
+   "matmenys": {
+    "storis_mm": 26,
+    "plotis_mm": 140,
+    "ilgiai_mm": "3000-5400 (priklauso nuo pozicijos)",
+    "profilis": "obliuotas",
+    "rusis": "B"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Termo ruda (termiskai apdorota; atspalvis kinta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 140,
+    "pastaba": "matoma dalis priklauso nuo profilio, puslapyje nenurodyta"
+   },
+   "kaina_medziaga_eur_m2": 18.94,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 kaip nurodyta medziobites.lt (VAT NENURODYTAS). Tik medziaga: karkasas, ventiliacija, tvirtinimai, apsauga atskirai. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.medziobites.lt/termo-mediena/termo-lauko-dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-MEDZIOBITES-TERMO-URTE-26x142-AB",
+   "kategorija": "thermowood",
+   "pavadinimas": "Termo dailylente URTE 26x142 AB (termo pusis, lauko)",
+   "gamintojas": "Medziobites (pardavejas)",
+   "serija": "URTE",
+   "matmenys": {
+    "storis_mm": 26,
+    "plotis_mm": 142,
+    "ilgiai_mm": "3000-5400 (priklauso nuo pozicijos)",
+    "profilis": "obliuotas",
+    "rusis": "AB"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Termo ruda (termiskai apdorota; atspalvis kinta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 142,
+    "pastaba": "matoma dalis priklauso nuo profilio, puslapyje nenurodyta"
+   },
+   "kaina_medziaga_eur_m2": 39.85,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 kaip nurodyta medziobites.lt (VAT NENURODYTAS). Tik medziaga: karkasas, ventiliacija, tvirtinimai, apsauga atskirai. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.medziobites.lt/termo-mediena/termo-lauko-dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-MEDZIOBITES-TERMO-TRIPLE-27x140-B",
+   "kategorija": "thermowood",
+   "pavadinimas": "Termo dailylente Triple 27x140 B (termo pusis, lauko)",
+   "gamintojas": "Medziobites (pardavejas)",
+   "serija": "Triple",
+   "matmenys": {
+    "storis_mm": 27,
+    "plotis_mm": 140,
+    "ilgiai_mm": "3000-5400 (priklauso nuo pozicijos)",
+    "profilis": "obliuotas",
+    "rusis": "B"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Termo ruda (termiskai apdorota; atspalvis kinta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 140,
+    "pastaba": "matoma dalis priklauso nuo profilio, puslapyje nenurodyta"
+   },
+   "kaina_medziaga_eur_m2": 19.66,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 kaip nurodyta medziobites.lt (VAT NENURODYTAS). Tik medziaga: karkasas, ventiliacija, tvirtinimai, apsauga atskirai. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.medziobites.lt/termo-mediena/termo-lauko-dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-MEDZIOBITES-TERMO-GRETE-32x142-AB",
+   "kategorija": "thermowood",
+   "pavadinimas": "Termo dailylente GRETE UT3 32x142 AB (pilnas spuntas) (termo pusis, lauko)",
+   "gamintojas": "Medziobites (pardavejas)",
+   "serija": "GRETE",
+   "matmenys": {
+    "storis_mm": 32,
+    "plotis_mm": 142,
+    "ilgiai_mm": "3000-5400 (priklauso nuo pozicijos)",
+    "profilis": "obliuotas, pilnas spuntas",
+    "rusis": "AB"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Termo ruda (termiskai apdorota; atspalvis kinta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 142,
+    "pastaba": "matoma dalis priklauso nuo profilio, puslapyje nenurodyta"
+   },
+   "kaina_medziaga_eur_m2": 44.89,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 kaip nurodyta medziobites.lt (VAT NENURODYTAS). Tik medziaga: karkasas, ventiliacija, tvirtinimai, apsauga atskirai. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.medziobites.lt/termo-mediena/termo-lauko-dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-MEDZIOBITES-TERMO-MAGDE-19x140-AB",
+   "kategorija": "thermowood",
+   "pavadinimas": "Termo dailylente MAGDE Radiata 19x140 AB (termo pusis, lauko)",
+   "gamintojas": "Medziobites (pardavejas)",
+   "serija": "MAGDE",
+   "matmenys": {
+    "storis_mm": 19,
+    "plotis_mm": 140,
+    "ilgiai_mm": "3000-5400 (priklauso nuo pozicijos)",
+    "profilis": "lygus-neslidus (Radiata pušis)",
+    "rusis": "AB"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Termo ruda (termiskai apdorota; atspalvis kinta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 140,
+    "pastaba": "matoma dalis priklauso nuo profilio, puslapyje nenurodyta"
+   },
+   "kaina_medziaga_eur_m2": 26.56,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 kaip nurodyta medziobites.lt (VAT NENURODYTAS). Tik medziaga: karkasas, ventiliacija, tvirtinimai, apsauga atskirai. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.medziobites.lt/termo-mediena/termo-lauko-dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-LENTVARIO-TERMO-PUSIS-18x145-B",
+   "kategorija": "thermowood",
+   "pavadinimas": "Lauko 18x145 termo pusis, horizontalaus kalimo, B",
+   "gamintojas": "Lentvario mediena (pardavejas)",
+   "serija": "lauko dailylente",
+   "matmenys": {
+    "storis_mm": 18,
+    "plotis_mm": 145,
+    "profilis": "dziovinta, horizontalaus kalimo",
+    "rusis": "B",
+    "mediena": "pusis",
+    "termo": true
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura / termo ruda",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 145
+   },
+   "kaina_medziaga_eur_m2": 12.5,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 SU PVM (puslapis tai nurodo); pristatymas atskirai. Tik medziaga; dalis poziciju puslapyje pazymeta 'nera sandelyje'. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.lentvariomediena.lt/produktai/dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-LENTVARIO-TERMO-PUSIS-18x145-AB",
+   "kategorija": "thermowood",
+   "pavadinimas": "Lauko 18x145 termo pusis, lygi obliuota, vertikalaus kalimo, A-B",
+   "gamintojas": "Lentvario mediena (pardavejas)",
+   "serija": "lauko dailylente",
+   "matmenys": {
+    "storis_mm": 18,
+    "plotis_mm": 145,
+    "profilis": "obliuota, lygi, vertikalaus kalimo",
+    "rusis": "A-B",
+    "mediena": "pusis",
+    "termo": true
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura / termo ruda",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 145
+   },
+   "kaina_medziaga_eur_m2": 24.5,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 SU PVM (puslapis tai nurodo); pristatymas atskirai. Tik medziaga; dalis poziciju puslapyje pazymeta 'nera sandelyje'. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.lentvariomediena.lt/produktai/dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-LENTVARIO-TERMO-PUSIS-19x117-B",
+   "kategorija": "thermowood",
+   "pavadinimas": "Lauko 19x117 termo pusis, obliuota, B",
+   "gamintojas": "Lentvario mediena (pardavejas)",
+   "serija": "lauko dailylente",
+   "matmenys": {
+    "storis_mm": 19,
+    "plotis_mm": 117,
+    "profilis": "obliuota",
+    "rusis": "B",
+    "mediena": "pusis",
+    "termo": true
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura / termo ruda",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 117
+   },
+   "kaina_medziaga_eur_m2": 13.0,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 SU PVM (puslapis tai nurodo); pristatymas atskirai. Tik medziaga; dalis poziciju puslapyje pazymeta 'nera sandelyje'. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.lentvariomediena.lt/produktai/dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-LENTVARIO-TERMO-PUSIS-21x140-B",
+   "kategorija": "thermowood",
+   "pavadinimas": "Lauko 21x140 termo pusis, vertikalaus kalimo, B",
+   "gamintojas": "Lentvario mediena (pardavejas)",
+   "serija": "lauko dailylente",
+   "matmenys": {
+    "storis_mm": 21,
+    "plotis_mm": 140,
+    "profilis": "vertikalaus kalimo",
+    "rusis": "B",
+    "mediena": "pusis",
+    "termo": true
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura / termo ruda",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 140
+   },
+   "kaina_medziaga_eur_m2": 14.5,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 SU PVM (puslapis tai nurodo); pristatymas atskirai. Tik medziaga; dalis poziciju puslapyje pazymeta 'nera sandelyje'. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.lentvariomediena.lt/produktai/dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-LENTVARIO-EGLE-18x146-AB",
+   "kategorija": "wood",
+   "pavadinimas": "Lauko 18x146 egle, supiurkšta, A-B",
+   "gamintojas": "Lentvario mediena (pardavejas)",
+   "serija": "lauko dailylente",
+   "matmenys": {
+    "storis_mm": 18,
+    "plotis_mm": 146,
+    "profilis": "siurkšti, dziovinta",
+    "rusis": "A-B",
+    "mediena": "egle",
+    "termo": false
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura (nedazyta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 146
+   },
+   "kaina_medziaga_eur_m2": 14.5,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 SU PVM (puslapis tai nurodo); pristatymas atskirai. Tik medziaga; dalis poziciju puslapyje pazymeta 'nera sandelyje'. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.lentvariomediena.lt/produktai/dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-LENTVARIO-EGLE-22x145-A",
+   "kategorija": "wood",
+   "pavadinimas": "Lauko 22x145 egle, siurkšti, Skandinaviska kokybe, A",
+   "gamintojas": "Lentvario mediena (pardavejas)",
+   "serija": "lauko dailylente",
+   "matmenys": {
+    "storis_mm": 22,
+    "plotis_mm": 145,
+    "profilis": "siurkšti, Skandinaviska kokybe",
+    "rusis": "A",
+    "mediena": "egle",
+    "termo": false
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura (nedazyta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 145
+   },
+   "kaina_medziaga_eur_m2": 13.5,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 SU PVM (puslapis tai nurodo); pristatymas atskirai. Tik medziaga; dalis poziciju puslapyje pazymeta 'nera sandelyje'. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.lentvariomediena.lt/produktai/dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-LENTVARIO-EGLE-18x145-AB",
+   "kategorija": "wood",
+   "pavadinimas": "Lauko 18x145 egle, obliuota, lygi, A-B",
+   "gamintojas": "Lentvario mediena (pardavejas)",
+   "serija": "lauko dailylente",
+   "matmenys": {
+    "storis_mm": 18,
+    "plotis_mm": 145,
+    "profilis": "obliuota, lygi",
+    "rusis": "A-B",
+    "mediena": "egle",
+    "termo": false
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura (nedazyta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 145
+   },
+   "kaina_medziaga_eur_m2": 13.99,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 SU PVM (puslapis tai nurodo); pristatymas atskirai. Tik medziaga; dalis poziciju puslapyje pazymeta 'nera sandelyje'. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.lentvariomediena.lt/produktai/dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-LENTVARIO-PUSIS-45x140-B",
+   "kategorija": "wood",
+   "pavadinimas": "Lauko 45x140 pusis, rastinio namo imitacija, B",
+   "gamintojas": "Lentvario mediena (pardavejas)",
+   "serija": "lauko dailylente",
+   "matmenys": {
+    "storis_mm": 45,
+    "plotis_mm": 140,
+    "profilis": "block-house / rastinio namo imitacija",
+    "rusis": "B",
+    "mediena": "pusis",
+    "termo": false
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura (nedazyta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 140
+   },
+   "kaina_medziaga_eur_m2": 16.11,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 SU PVM (puslapis tai nurodo); pristatymas atskirai. Tik medziaga; dalis poziciju puslapyje pazymeta 'nera sandelyje'. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://www.lentvariomediena.lt/produktai/dailylentes",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-THERMORY-UYS10-20x140",
+   "kategorija": "thermowood",
+   "pavadinimas": "Thermory termo pusis lauko dailylente UYS10 20x140 (1000 mm ilgis)",
+   "gamintojas": "Thermory",
+   "serija": "UYS10",
+   "matmenys": {
+    "storis_mm": 20,
+    "plotis_mm": 140,
+    "dengiamasis_plotis_mm": 124,
+    "ilgis_mm": 1000,
+    "profilis": "UYS10"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Termo ruda",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 140,
+    "dengiamasis_plotis_mm": 124
+   },
+   "kaina_medziaga_eur_m2": 87.5,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "EE rinka (puumarket.ee, Estija): 10,85 EUR/m.p. = 87,50 EUR/m2; VAT nenurodytas. Brangiausias, brendinis; LT tiekejo kainos nerasta. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://puumarket.ee/en/toode/valisvoodrilaud-termomand-uys10-20x140mm-benchmark/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-PRESTEJA-UYV-19x145",
+   "kategorija": "wood",
+   "pavadinimas": "Lauko dailylente UYV 19x145x3300, egle, A/B",
+   "gamintojas": "(gamintojas puslapyje nenurodytas; presteja.lt)",
+   "serija": "UYV",
+   "matmenys": {
+    "storis_mm": 19,
+    "plotis_mm": 145,
+    "ilgis_mm": 3300,
+    "rusis": "A/B",
+    "mediena": "egle"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura (nedazyta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 145
+   },
+   "kaina_medziaga_eur_m2": 14.61,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "presteja.lt nurodo 6.99 EUR, BET NEPAZYMI VIENETO (vnt/m2?). Jei EUR/vnt -> 14.61 EUR/m2 (be persidengimo); sutampa su kitu pardavejo ~14 EUR/m2 egles kainomis. Profilio kodai: UYV/UYS/LOGLAP/PTGH. NEPATIKRINTAS VIENETAS. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://presteja.lt/fasado-apdaila/medines-dailylentes/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "ventiliuojamas": true,
+   "kaina_pateikta": 6.99
+  },
+  {
+   "id": "ISO-FAS-PRESTEJA-UYS-19x145",
+   "kategorija": "wood",
+   "pavadinimas": "Lauko dailylente UYS 19x145x3300, egle, A/B",
+   "gamintojas": "(gamintojas puslapyje nenurodytas; presteja.lt)",
+   "serija": "UYS",
+   "matmenys": {
+    "storis_mm": 19,
+    "plotis_mm": 145,
+    "ilgis_mm": 3300,
+    "rusis": "A/B",
+    "mediena": "egle"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura (nedazyta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 145
+   },
+   "kaina_medziaga_eur_m2": 14.61,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "presteja.lt nurodo 6.99 EUR, BET NEPAZYMI VIENETO (vnt/m2?). Jei EUR/vnt -> 14.61 EUR/m2 (be persidengimo); sutampa su kitu pardavejo ~14 EUR/m2 egles kainomis. Profilio kodai: UYV/UYS/LOGLAP/PTGH. NEPATIKRINTAS VIENETAS. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://presteja.lt/fasado-apdaila/medines-dailylentes/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "ventiliuojamas": true,
+   "kaina_pateikta": 6.99
+  },
+  {
+   "id": "ISO-FAS-PRESTEJA-LOGLAP-21x120",
+   "kategorija": "wood",
+   "pavadinimas": "Lauko dailylente LOGLAP 21x120x3600, pusis, A/B",
+   "gamintojas": "(gamintojas puslapyje nenurodytas; presteja.lt)",
+   "serija": "LOGLAP",
+   "matmenys": {
+    "storis_mm": 21,
+    "plotis_mm": 120,
+    "ilgis_mm": 3600,
+    "rusis": "A/B",
+    "mediena": "pusis"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura (nedazyta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 120
+   },
+   "kaina_medziaga_eur_m2": 15.81,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "presteja.lt nurodo 6.83 EUR, BET NEPAZYMI VIENETO (vnt/m2?). Jei EUR/vnt -> 15.81 EUR/m2 (be persidengimo); sutampa su kitu pardavejo ~14 EUR/m2 egles kainomis. Profilio kodai: UYV/UYS/LOGLAP/PTGH. NEPATIKRINTAS VIENETAS. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://presteja.lt/fasado-apdaila/medines-dailylentes/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "ventiliuojamas": true,
+   "kaina_pateikta": 6.83
+  },
+  {
+   "id": "ISO-FAS-PRESTEJA-PTGH-19x146",
+   "kategorija": "wood",
+   "pavadinimas": "Lauko dailylente PTGH 19x146x3300, pusis, A/B",
+   "gamintojas": "(gamintojas puslapyje nenurodytas; presteja.lt)",
+   "serija": "PTGH",
+   "matmenys": {
+    "storis_mm": 19,
+    "plotis_mm": 146,
+    "ilgis_mm": 3300,
+    "rusis": "A/B",
+    "mediena": "pusis"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura (nedazyta)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": 146
+   },
+   "kaina_medziaga_eur_m2": 14.61,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "presteja.lt nurodo 7.04 EUR, BET NEPAZYMI VIENETO (vnt/m2?). Jei EUR/vnt -> 14.61 EUR/m2 (be persidengimo); sutampa su kitu pardavejo ~14 EUR/m2 egles kainomis. Profilio kodai: UYV/UYS/LOGLAP/PTGH. NEPATIKRINTAS VIENETAS. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://presteja.lt/fasado-apdaila/medines-dailylentes/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "ventiliuojamas": true,
+   "kaina_pateikta": 7.04
+  },
+  {
+   "id": "ISO-FAS-MAUMEDIS-LAGRIVA-20x120",
+   "kategorija": "wood",
+   "pavadinimas": "Maumedzio dailylente 20x120 / 20x95 (Siauliai)",
+   "gamintojas": "UAB Lagriva",
+   "serija": "maumedis",
+   "matmenys": {
+    "storis_mm": 20,
+    "plotis_mm": [
+     120,
+     95
+    ],
+    "ilgiai_mm": [
+     2500,
+     3000,
+     4000,
+     5100
+    ]
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Natura (maumedzio rudoka)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_plotis_mm": [
+     120,
+     95
+    ]
+   },
+   "kaina_medziaga_eur_m2": 30.0,
+   "kaina_irengimas_eur_m2": 10,
+   "kaina_irengimas_intervalas_eur_m2": [
+    6,
+    20
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/ventiliuojami-fasadai",
+   "irengtos_sistemos_pastaba": "'nuo 30 EUR/m2', kaina derinama nuo kiekio; VAT nenurodytas; profilis/rusis nenurodyti. Tai KAINA 'NUO', ne tikroji kaina. | DARBAS: Dailylenciu kalimas: vid. 10 EUR/m2 (paslaugos.lt ventiliuojami-fasadai puslapis); paslaugos.lt/dailylentes nurodo 6-20, vid. 12. Karkasas/ventiliacijos sistema gali buti atskirai.",
+   "kaina_salt": "https://paslaugos.lt/uab-lagriva-um657",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-CEDRAL-CLICK-WOOD",
+   "kategorija": "fibre-cement",
+   "pavadinimas": "Cedral Click Wood cementine dailylente 3600x186x12 mm, medzio imitacija",
+   "gamintojas": "Cedral (Eternit/Etex)",
+   "serija": "Click Wood",
+   "matmenys": {
+    "ilgis_mm": 3600,
+    "plotis_mm": 186,
+    "storis_mm": 12,
+    "vnt_per_m2": 1.6,
+    "svoris_kg_vnt": 12.2
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Balta",
+     "kodas": "C01",
+     "hex": "#F5F5F2"
+    },
+    {
+     "pavadinimas": "Vaniles balta",
+     "kodas": "C02",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Molio ruda",
+     "kodas": "C03",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Platinos pilka",
+     "kodas": "C05",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Kreidos balta",
+     "kodas": "C07",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Dangaus melynumo",
+     "kodas": "C10",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Plieno pilka",
+     "kodas": "C15",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Skaluno pilka",
+     "kodas": "C18",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Riesutu ruda",
+     "kodas": "C21",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Juoda",
+     "kodas": "C50",
+     "hex": "#1E1E1E"
+    },
+    {
+     "pavadinimas": "Sidabrine pilka",
+     "kodas": "C51",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Perlu pilka",
+     "kodas": "C52",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Alavo pilka",
+     "kodas": "C54",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Smelio geltona",
+     "kodas": "C71",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Plytu raudona",
+     "kodas": "C72",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Vandenyno melyna",
+     "kodas": "C73",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Bazalto pilka",
+     "kodas": "C74",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Metalo zalia",
+     "kodas": "C75",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Arbatos zalia",
+     "kodas": "C76",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Akmens pilka",
+     "kodas": "C77",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Kakavos ruda",
+     "kodas": "C78",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_mm": [
+     3600,
+     186
+    ],
+    "matoma_dalis_mm": 174,
+    "matoma_dalis_pastaba": "paskaiciuota is 1,6 vnt/m2: 1/(1,6x3,6 m)=174 mm; tongue-and-groove (lygi, be persidengimo), gali buti vert. arba horizont.",
+    "paviršius": "medzio rievele (woodgrain)"
+   },
+   "kaina_medziaga_eur_m2": 49.43,
+   "kaina_irengimas_eur_m2": 23,
+   "kaina_irengimas_intervalas_eur_m2": [
+    14,
+    35
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-apdaila-plokstemis",
+   "irengtos_sistemos_pastaba": "presteja.lt: akcija 33,10 EUR/vnt su PVM (buvo 38,00) -> 49,43 EUR/m2 (puslapis); is pilnos kainos 38,00 x 1,6 = 60,80 EUR/m2. 21 spalva puslapyje isvardinta (30 spalvu pagal tekstą, 9 neišvardintos). Cedral svetaine: 21 spalva, 2 apdailos; Cedral nurodo 1,60 vnt/m2, 12,2 kg/vnt. Tik plokste: karkasas/ventiliacija/tvirtinimai/siltinimas atskirai. | DARBAS: Fasado apdaila plokstemis (vedinamas fasadas): 14-35, vid. 23 EUR/m2 (16 teikeju); Deira LT 35 EUR/m2 HPL/fibrocemento plokstems.",
+   "kaina_salt": "https://www.presteja.lt/fasado-apdaila/1094-cementines-dailylentes-cedral-click-wood.html ; https://www.etexfibrecement.com/en-gb/products/cedral-click/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_vnt_eur": 33.1,
+   "kaina_vnt_pilna_eur": 38.0,
+   "kaina_m2_pilna_eur": 60.8
+  },
+  {
+   "id": "ISO-FAS-CEDRAL-CLICK-SMOOTH",
+   "kategorija": "fibre-cement",
+   "pavadinimas": "Cedral Click Smooth cementine dailylente 3600x186x12 mm, lygi",
+   "gamintojas": "Cedral (Eternit/Etex)",
+   "serija": "Click Smooth",
+   "matmenys": {
+    "ilgis_mm": 3600,
+    "plotis_mm": 186,
+    "storis_mm": 12,
+    "vnt_per_m2": 1.6
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Platinos pilka",
+     "kodas": "C05",
+     "hex": null
+    },
+    {
+     "pavadinimas": "(kitos spalvos kaip Click Wood; presteja.lt filtre 22 spalvos)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_mm": [
+     3600,
+     186
+    ],
+    "matoma_dalis_mm": 174,
+    "paviršius": "lygus"
+   },
+   "kaina_medziaga_eur_m2": 50.18,
+   "kaina_irengimas_eur_m2": 23,
+   "kaina_irengimas_intervalas_eur_m2": [
+    14,
+    35
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-apdaila-plokstemis",
+   "irengtos_sistemos_pastaba": "presteja.lt: C05 31,36 EUR/vnt (buvo 36,00; VAT nenurodytas puslapyje; Click Wood puslapis nurodo su PVM). 31,36 x 1,6 = 50,18 EUR/m2 (mano skaiciavimas; 1,6 vnt/m2 is Cedral). | DARBAS: Fasado apdaila plokstemis (vedinamas fasadas): 14-35, vid. 23 EUR/m2 (16 teikeju); Deira LT 35 EUR/m2 HPL/fibrocemento plokstems.",
+   "kaina_salt": "https://presteja.lt/fasado-apdaila/cedral-dailylentes/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_vnt_eur": 31.36
+  },
+  {
+   "id": "ISO-FAS-CEDRAL-LAP-CLASSIC-WOOD",
+   "kategorija": "fibre-cement",
+   "pavadinimas": "Cedral Lap Classic Wood dailylente 3600x190x10 mm, medzio imitacija",
+   "gamintojas": "Cedral (Eternit/Etex)",
+   "serija": "Lap Classic Wood",
+   "matmenys": {
+    "ilgis_mm": 3600,
+    "plotis_mm": 190,
+    "storis_mm": 10
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "(spalvos puslapyje nenurodytos)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_mm": [
+     3600,
+     190
+    ],
+    "pastaba": "uzleidziama (lap) - matoma dalis ~ 190 minus persidengimas; skaicius nenurodytas"
+   },
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 23,
+   "kaina_irengimas_intervalas_eur_m2": [
+    14,
+    35
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-apdaila-plokstemis",
+   "irengtos_sistemos_pastaba": "17,27 EUR/vnt (presteja.lt; VAT nenurodytas). EUR/m2 nepaskaiciuota: nezinoma persidengimo/matomo ploto reiksme (mano spejimas ~25 EUR/m2 butu nepatikrintas). | DARBAS: Fasado apdaila plokstemis (vedinamas fasadas): 14-35, vid. 23 EUR/m2 (16 teikeju); Deira LT 35 EUR/m2 HPL/fibrocemento plokstems.",
+   "kaina_salt": "https://presteja.lt/fasado-apdaila/cedral-dailylentes/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_vnt_eur": 17.27
+  },
+  {
+   "id": "ISO-FAS-SWISSPEARL-PLANK-ORIGINAL",
+   "kategorija": "fibre-cement",
+   "pavadinimas": "Swisspearl fibrocementine dailylente 3600x180 mm (Plank Original), medzio faktura",
+   "gamintojas": "Swisspearl",
+   "serija": "Plank Original",
+   "matmenys": {
+    "ilgis_mm": 3600,
+    "plotis_mm": 180,
+    "plotas_bruto_m2": 0.65,
+    "naudingas_plotas_m2": 0.54,
+    "persidengimas_mm": 30,
+    "svoris_kg_vnt": 7.75
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Granite Grey",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Signal Black",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Anthracite Grey",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Light Brown",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Pebble Grey",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Silk Grey",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Red Brown",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Dark Brown",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Basalt Grey",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Agate Grey",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "lentos_mm": [
+     3600,
+     180
+    ],
+    "matoma_dalis_mm": 150,
+    "matoma_dalis_pastaba": "180 - 30 mm persidengimas (daisera.lt: 0,54 m2 naudingo ploto/lenta)",
+    "paviršius": "medzio faktura"
+   },
+   "kaina_medziaga_eur_m2": 28.89,
+   "kaina_irengimas_eur_m2": 23,
+   "kaina_irengimas_intervalas_eur_m2": [
+    14,
+    35
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-apdaila-plokstemis",
+   "irengtos_sistemos_pastaba": "daisera.lt: 15,60 EUR/lenta; puslapis rodo 24,07 EUR/m2 'palyginimui' (bruto ploto), o pagal naudinga 0,54 m2 -> 28,89 EUR/m2 sienos. VAT nenurodytas. Pristatymas apie 2027-01-08 (uzsakomoji). Spalvu sarasas dalinai is kitu produktu nuorodu (nepatikrintas kiekvienam). | DARBAS: Fasado apdaila plokstemis (vedinamas fasadas): 14-35, vid. 23 EUR/m2 (16 teikeju); Deira LT 35 EUR/m2 HPL/fibrocemento plokstems.",
+   "kaina_salt": "https://daisera.lt/produktas/swisspearl-fibrocementines-dailylentes-granite-grey/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_vnt_eur": 15.6,
+   "kaina_m2_bruto_eur": 24.07
+  },
+  {
+   "id": "ISO-FAS-AKMENUKAI-BLACK",
+   "kategorija": "stone",
+   "pavadinimas": "Natūralaus akmens plytele Black (skalunas)",
+   "gamintojas": "Akmenukai.lt",
+   "serija": "Akmens plytelės",
+   "matmenys": {
+    "formatas_mm": "600x150",
+    "medziaga": "skalunas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Black (skalunas)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "600x150",
+    "pastaba": "nelygus natūralus paviršius"
+   },
+   "kaina_medziaga_eur_m2": 39,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 (VAT nenurodytas); klijuojama, ne ventiliuojama; klijai/siule/gruntas ir darbas atskirai; darbo kainos akmenui nerasta.",
+   "kaina_salt": "https://www.akmenukai.lt/akmens-plyteles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENUKAI-FOREST",
+   "kategorija": "stone",
+   "pavadinimas": "Natūralaus akmens plytele Forest City (skalunas)",
+   "gamintojas": "Akmenukai.lt",
+   "serija": "Akmens plytelės",
+   "matmenys": {
+    "formatas_mm": "600x150",
+    "medziaga": "skalunas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Forest City (skalunas)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "600x150",
+    "pastaba": "nelygus natūralus paviršius"
+   },
+   "kaina_medziaga_eur_m2": 43,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 (VAT nenurodytas); klijuojama, ne ventiliuojama; klijai/siule/gruntas ir darbas atskirai; darbo kainos akmenui nerasta.",
+   "kaina_salt": "https://www.akmenukai.lt/akmens-plyteles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENUKAI-TEXAS",
+   "kategorija": "stone",
+   "pavadinimas": "Natūralaus akmens plytele Texas (kvarcitas)",
+   "gamintojas": "Akmenukai.lt",
+   "serija": "Akmens plytelės",
+   "matmenys": {
+    "formatas_mm": "600x150",
+    "medziaga": "kvarcitas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Texas (kvarcitas)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "600x150",
+    "pastaba": "nelygus natūralus paviršius"
+   },
+   "kaina_medziaga_eur_m2": 45,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 (VAT nenurodytas); klijuojama, ne ventiliuojama; klijai/siule/gruntas ir darbas atskirai; darbo kainos akmenui nerasta.",
+   "kaina_salt": "https://www.akmenukai.lt/akmens-plyteles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENUKAI-COPPER",
+   "kategorija": "stone",
+   "pavadinimas": "Natūralaus akmens plytele Copper (kvarcitas)",
+   "gamintojas": "Akmenukai.lt",
+   "serija": "Akmens plytelės",
+   "matmenys": {
+    "formatas_mm": "600x150",
+    "medziaga": "kvarcitas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Copper (kvarcitas)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "600x150",
+    "pastaba": "nelygus natūralus paviršius"
+   },
+   "kaina_medziaga_eur_m2": 52,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 (VAT nenurodytas); klijuojama, ne ventiliuojama; klijai/siule/gruntas ir darbas atskirai; darbo kainos akmenui nerasta.",
+   "kaina_salt": "https://www.akmenukai.lt/akmens-plyteles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENUKAI-SILVER",
+   "kategorija": "stone",
+   "pavadinimas": "Natūralaus akmens plytele Silver Frost (kvarcitas)",
+   "gamintojas": "Akmenukai.lt",
+   "serija": "Akmens plytelės",
+   "matmenys": {
+    "formatas_mm": "600x150",
+    "medziaga": "kvarcitas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Silver Frost (kvarcitas)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "600x150",
+    "pastaba": "nelygus natūralus paviršius"
+   },
+   "kaina_medziaga_eur_m2": 56,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 (VAT nenurodytas); klijuojama, ne ventiliuojama; klijai/siule/gruntas ir darbas atskirai; darbo kainos akmenui nerasta.",
+   "kaina_salt": "https://www.akmenukai.lt/akmens-plyteles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENUKAI-WHITE",
+   "kategorija": "stone",
+   "pavadinimas": "Natūralaus akmens plytele White Sand (kvarcitas)",
+   "gamintojas": "Akmenukai.lt",
+   "serija": "Akmens plytelės",
+   "matmenys": {
+    "formatas_mm": "600x150",
+    "medziaga": "kvarcitas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "White Sand (kvarcitas)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "600x150",
+    "pastaba": "nelygus natūralus paviršius"
+   },
+   "kaina_medziaga_eur_m2": 69,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 (VAT nenurodytas); klijuojama, ne ventiliuojama; klijai/siule/gruntas ir darbas atskirai; darbo kainos akmenui nerasta.",
+   "kaina_salt": "https://www.akmenukai.lt/akmens-plyteles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENUKAI-BEIGE",
+   "kategorija": "stone",
+   "pavadinimas": "Natūralaus akmens plytele Beige (travertinas)",
+   "gamintojas": "Akmenukai.lt",
+   "serija": "Akmens plytelės",
+   "matmenys": {
+    "formatas_mm": "600x150",
+    "medziaga": "travertinas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Beige (travertinas)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "600x150",
+    "pastaba": "nelygus natūralus paviršius"
+   },
+   "kaina_medziaga_eur_m2": 63,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 (VAT nenurodytas); klijuojama, ne ventiliuojama; klijai/siule/gruntas ir darbas atskirai; darbo kainos akmenui nerasta.",
+   "kaina_salt": "https://www.akmenukai.lt/akmens-plyteles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENUKAI-DALLAS",
+   "kategorija": "stone",
+   "pavadinimas": "Natūralaus akmens plytele Dallas (marmuras)",
+   "gamintojas": "Akmenukai.lt",
+   "serija": "Akmens plytelės",
+   "matmenys": {
+    "formatas_mm": "600x150",
+    "medziaga": "marmuras"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Dallas (marmuras)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "600x150",
+    "pastaba": "nelygus natūralus paviršius"
+   },
+   "kaina_medziaga_eur_m2": 77,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 (VAT nenurodytas); klijuojama, ne ventiliuojama; klijai/siule/gruntas ir darbas atskirai; darbo kainos akmenui nerasta.",
+   "kaina_salt": "https://www.akmenukai.lt/akmens-plyteles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENUKAI-PLOKŠTI",
+   "kategorija": "stone",
+   "pavadinimas": "Natūralaus akmens plytele Plokšti akmenys (kalkakmenis, laisva forma)",
+   "gamintojas": "Akmenukai.lt",
+   "serija": "Akmens plytelės",
+   "matmenys": {
+    "formatas_mm": "laisva",
+    "medziaga": "kalkakmenis"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Plokšti akmenys (kalkakmenis, laisva forma)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "laisva",
+    "pastaba": "nelygus natūralus paviršius"
+   },
+   "kaina_medziaga_eur_m2": 29,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Kaina EUR/m2 (VAT nenurodytas); klijuojama, ne ventiliuojama; klijai/siule/gruntas ir darbas atskirai; darbo kainos akmenui nerasta.",
+   "kaina_salt": "https://www.akmenukai.lt/akmens-plyteles/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENYS-AKMENS-PANELE",
+   "kategorija": "stone",
+   "pavadinimas": "Akmens panele Golden Rust 15x60 (S-forma?)",
+   "gamintojas": "Akmenys.lt",
+   "serija": "Dekoratyvinis akmuo",
+   "matmenys": {
+    "formatas_mm": "150x600",
+    "medziaga": "gamtinis akmuo"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Akmens panele Golden Rust 15x60 (S-forma?)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "150x600"
+   },
+   "kaina_medziaga_eur_m2": 34.0,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Akmenys.lt: VAT nenurodytas. Klijuojama; darbas atskirai (nerastas akmeniui).",
+   "kaina_salt": "https://www.akmenys.lt/dekoratyvinis-akmuo",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENYS-AKMENS-PANELE-2",
+   "kategorija": "stone",
+   "pavadinimas": "Akmens panele Titanium Black 15x60 (S-forma)",
+   "gamintojas": "Akmenys.lt",
+   "serija": "Dekoratyvinis akmuo",
+   "matmenys": {
+    "formatas_mm": "150x600",
+    "medziaga": "kvarcitas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Akmens panele Titanium Black 15x60 (S-forma)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "150x600"
+   },
+   "kaina_medziaga_eur_m2": 43.0,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Akmenys.lt: VAT nenurodytas. Klijuojama; darbas atskirai (nerastas akmeniui).",
+   "kaina_salt": "https://www.akmenys.lt/dekoratyvinis-akmuo",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENYS-SKALUNO-PLYTELĖS",
+   "kategorija": "stone",
+   "pavadinimas": "Skaluno plytelės Monte Black slifuotos 30x60x1",
+   "gamintojas": "Akmenys.lt",
+   "serija": "Dekoratyvinis akmuo",
+   "matmenys": {
+    "formatas_mm": "300x600x10",
+    "medziaga": "skalunas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Skaluno plytelės Monte Black slifuotos 30x60x1",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "300x600x10"
+   },
+   "kaina_medziaga_eur_m2": 34.0,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Akmenys.lt: 6,12 EUR/vnt, 0,18 m2/vnt (mano skaiciavimas). Klijuojama; darbas atskirai (nerastas akmeniui).",
+   "kaina_salt": "https://www.akmenys.lt/dekoratyvinis-akmuo",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENYS-LANKSTUS-AKMUO",
+   "kategorija": "stone",
+   "pavadinimas": "Lankstus akmuo Autumn White 122x61 cm",
+   "gamintojas": "Akmenys.lt",
+   "serija": "Dekoratyvinis akmuo",
+   "matmenys": {
+    "formatas_mm": "1220x610",
+    "medziaga": "lankstus akmuo (plona skalunas/kvarcitas)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Lankstus akmuo Autumn White 122x61 cm",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "1220x610"
+   },
+   "kaina_medziaga_eur_m2": 26.53,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Akmenys.lt: 19,90 EUR/vnt, 0,75 m2/vnt (mano skaiciavimas). Klijuojama; darbas atskirai (nerastas akmeniui).",
+   "kaina_salt": "https://www.akmenys.lt/dekoratyvinis-akmuo",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-AKMENYS-LANKSTUS-AKMUO-2",
+   "kategorija": "stone",
+   "pavadinimas": "Lankstus akmuo Green Lake 122x61 cm",
+   "gamintojas": "Akmenys.lt",
+   "serija": "Dekoratyvinis akmuo",
+   "matmenys": {
+    "formatas_mm": "1220x610",
+    "medziaga": "lankstus akmuo"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Lankstus akmuo Green Lake 122x61 cm",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "plytele_mm": "1220x610"
+   },
+   "kaina_medziaga_eur_m2": 25.51,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "Akmenys.lt: 19,13 EUR/vnt, 0,75 m2/vnt (mano skaiciavimas). Klijuojama; darbas atskirai (nerastas akmeniui).",
+   "kaina_salt": "https://www.akmenys.lt/dekoratyvinis-akmuo",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-EKSPERTAI-KORONATA",
+   "kategorija": "stone",
+   "pavadinimas": "Dekoratyvinis akmuo KORONATA (06.72 / 04.44 / 01.05)",
+   "gamintojas": "(tiekejas ekspertai.lt kataloge nenurodytas)",
+   "serija": "Katalogas",
+   "matmenys": {
+    "medziaga": "dirbtinis dekoratyvinis akmuo",
+    "matmenys": "puslapyje nenurodyti"
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "pastaba": "matmenys ir spalvos nenurodyti"
+   },
+   "kaina_medziaga_eur_m2": 23.99,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "ekspertai.lt katalogo kaina EUR/m2 (tiekejas, VAT ir data nenurodyti). Klijuojama; darbas atskirai.",
+   "kaina_salt": "https://www.ekspertai.lt/akmens_apdaila_0/kainos/skaluno_plyteles_segmentai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-EKSPERTAI-CELESTA",
+   "kategorija": "stone",
+   "pavadinimas": "Dekoratyvinis akmuo CELESTA (03.06 / rusvas / 04.44)",
+   "gamintojas": "(tiekejas ekspertai.lt kataloge nenurodytas)",
+   "serija": "Katalogas",
+   "matmenys": {
+    "medziaga": "dirbtinis dekoratyvinis akmuo",
+    "matmenys": "puslapyje nenurodyti"
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "pastaba": "matmenys ir spalvos nenurodyti"
+   },
+   "kaina_medziaga_eur_m2": 24.0,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "ekspertai.lt katalogo kaina EUR/m2 (tiekejas, VAT ir data nenurodyti). Klijuojama; darbas atskirai.",
+   "kaina_salt": "https://www.ekspertai.lt/akmens_apdaila_0/kainos/skaluno_plyteles_segmentai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-EKSPERTAI-SITANA",
+   "kategorija": "stone",
+   "pavadinimas": "Dekoratyvinis akmuo SITANA / VIPERA / VARANA",
+   "gamintojas": "(tiekejas ekspertai.lt kataloge nenurodytas)",
+   "serija": "Katalogas",
+   "matmenys": {
+    "medziaga": "dirbtinis dekoratyvinis akmuo",
+    "matmenys": "puslapyje nenurodyti"
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "pastaba": "matmenys ir spalvos nenurodyti"
+   },
+   "kaina_medziaga_eur_m2": 29.0,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "ekspertai.lt katalogo kaina EUR/m2 (tiekejas, VAT ir data nenurodyti). Klijuojama; darbas atskirai.",
+   "kaina_salt": "https://www.ekspertai.lt/akmens_apdaila_0/kainos/skaluno_plyteles_segmentai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-EKSPERTAI-AGAMA",
+   "kategorija": "stone",
+   "pavadinimas": "Dekoratyvinis akmuo AGAMA",
+   "gamintojas": "(tiekejas ekspertai.lt kataloge nenurodytas)",
+   "serija": "Katalogas",
+   "matmenys": {
+    "medziaga": "dirbtinis dekoratyvinis akmuo",
+    "matmenys": "puslapyje nenurodyti"
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "pastaba": "matmenys ir spalvos nenurodyti"
+   },
+   "kaina_medziaga_eur_m2": 30.0,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "ekspertai.lt katalogo kaina EUR/m2 (tiekejas, VAT ir data nenurodyti). Klijuojama; darbas atskirai.",
+   "kaina_salt": "https://www.ekspertai.lt/akmens_apdaila_0/kainos/skaluno_plyteles_segmentai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-EKSPERTAI-TEJIDA",
+   "kategorija": "stone",
+   "pavadinimas": "Dekoratyvinis akmuo TEJIDA",
+   "gamintojas": "(tiekejas ekspertai.lt kataloge nenurodytas)",
+   "serija": "Katalogas",
+   "matmenys": {
+    "medziaga": "dirbtinis dekoratyvinis akmuo",
+    "matmenys": "puslapyje nenurodyti"
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "pastaba": "matmenys ir spalvos nenurodyti"
+   },
+   "kaina_medziaga_eur_m2": 31.7,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "ekspertai.lt katalogo kaina EUR/m2 (tiekejas, VAT ir data nenurodyti). Klijuojama; darbas atskirai.",
+   "kaina_salt": "https://www.ekspertai.lt/akmens_apdaila_0/kainos/skaluno_plyteles_segmentai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-EKSPERTAI-GEKOTA",
+   "kategorija": "stone",
+   "pavadinimas": "Dekoratyvine apdaila GEKOTA akmuo",
+   "gamintojas": "(tiekejas ekspertai.lt kataloge nenurodytas)",
+   "serija": "Katalogas",
+   "matmenys": {
+    "medziaga": "dirbtinis dekoratyvinis akmuo",
+    "matmenys": "puslapyje nenurodyti"
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "pastaba": "matmenys ir spalvos nenurodyti"
+   },
+   "kaina_medziaga_eur_m2": 33.0,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "ekspertai.lt katalogo kaina EUR/m2 (tiekejas, VAT ir data nenurodyti). Klijuojama; darbas atskirai.",
+   "kaina_salt": "https://www.ekspertai.lt/akmens_apdaila_0/kainos/skaluno_plyteles_segmentai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-EKSPERTAI-PLOKŠTI",
+   "kategorija": "stone",
+   "pavadinimas": "Plokšti akmenys kalkakmenis fasadams",
+   "gamintojas": "(tiekejas ekspertai.lt kataloge nenurodytas)",
+   "serija": "Katalogas",
+   "matmenys": {
+    "medziaga": "kalkakmenis",
+    "matmenys": "puslapyje nenurodyti"
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "pastaba": "matmenys ir spalvos nenurodyti"
+   },
+   "kaina_medziaga_eur_m2": 19.4,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "ekspertai.lt katalogo kaina EUR/m2 (tiekejas, VAT ir data nenurodyti). Klijuojama; darbas atskirai.",
+   "kaina_salt": "https://www.ekspertai.lt/akmens_apdaila_0/kainos/skaluno_plyteles_segmentai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-EKSPERTAI-SKALUNO",
+   "kategorija": "stone",
+   "pavadinimas": "Skaluno plytelės / segmentai (Forest Dark)",
+   "gamintojas": "(tiekejas ekspertai.lt kataloge nenurodytas)",
+   "serija": "Katalogas",
+   "matmenys": {
+    "medziaga": "skalunas",
+    "matmenys": "puslapyje nenurodyti"
+   },
+   "spalvos": [],
+   "tekstura_realus_mastelis_mm": {
+    "pastaba": "matmenys ir spalvos nenurodyti"
+   },
+   "kaina_medziaga_eur_m2": 54.0,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "ekspertai.lt katalogo kaina EUR/m2 (tiekejas, VAT ir data nenurodyti). Klijuojama; darbas atskirai.",
+   "kaina_salt": "https://www.ekspertai.lt/akmens_apdaila_0/kainos/skaluno_plyteles_segmentai",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": false
+  },
+  {
+   "id": "ISO-FAS-TRAPEC-T8FK",
+   "kategorija": "metal",
+   "pavadinimas": "Trapecinis profilis T-8 FK, ultramat poliesteris, 0,5-0,7 mm (fasadui)",
+   "gamintojas": "(gamintojas nenurodytas; statybapigiau.lt)",
+   "serija": "T-8 FK",
+   "matmenys": {
+    "aukstis_profilio_mm": 8,
+    "storis_mm": "0,5-0,7",
+    "danga": "Ultramat poliesteris"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL 8017 ruda",
+     "kodas": "RAL8017",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL 8019 tamsi ruda",
+     "kodas": "RAL8019",
+     "hex": "#403A3A"
+    },
+    {
+     "pavadinimas": "RAL 9005 juoda",
+     "kodas": "RAL9005",
+     "hex": "#0E0E10"
+    },
+    {
+     "pavadinimas": "RAL 7016 antracitas",
+     "kodas": "RAL7016",
+     "hex": "#383E42"
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "profilis": "T-8 (8 mm aukscio rievele); pakartojimo zingsnis puslapyje nenurodytas"
+   },
+   "kaina_medziaga_eur_m2": 9.15,
+   "kaina_irengimas_eur_m2": 23,
+   "kaina_irengimas_intervalas_eur_m2": [
+    14,
+    35
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-apdaila-plokstemis",
+   "irengtos_sistemos_pastaba": "9,15 EUR/m2 su PVM RAL 8017/8019/9005; RAL 7016 puslapyje 22,87 EUR/m2 (neatitikimas, tikrinti). Puslapio aprasyme zemi profiliai (T3-T14) tinka fasadams, bet konkreti prekes nera zymima sienai. Tik skarda; tvirtinimas/lankstiniai atskirai. | DARBAS: Fasado apdaila plokstemis (vedinamas fasadas): 14-35, vid. 23 EUR/m2 (16 teikeju); Deira LT 35 EUR/m2 HPL/fibrocemento plokstems.",
+   "kaina_salt": "https://www.statybapigiau.lt/stogu-danga/plienas/trapeciniai-profiliaiv1",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-TRAPEC-T18-RAL7016",
+   "kategorija": "metal",
+   "pavadinimas": "Profiliuota skarda T-18 RAL 7016, 0,41 mm, matinis poliesteris",
+   "gamintojas": "(gamintojas nenurodytas; statybapigiau.lt)",
+   "serija": "T-18",
+   "matmenys": {
+    "storis_mm": 0.41,
+    "danga": "matinis poliesteris"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7016",
+     "kodas": "RAL7016",
+     "hex": "#383E42"
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "profilis": "T-18"
+   },
+   "kaina_medziaga_eur_m2": 5.54,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "EUR/m2 su PVM; paprastai stogui/tvorai - puslapyje nezymetas sienoms; gali buti naudojamas fasadui kaip pigi alternatyva. Karkasas/lankstiniai atskirai.",
+   "kaina_salt": "https://www.statybapigiau.lt/stogu-danga/plienas/trapeciniai-profiliaiv1",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-TRAPEC-T18-RAL8017",
+   "kategorija": "metal",
+   "pavadinimas": "Profiliuota skarda T-18 RAL 8017, 0,41 mm, matinis poliesteris",
+   "gamintojas": "(gamintojas nenurodytas; statybapigiau.lt)",
+   "serija": "T-18",
+   "matmenys": {
+    "storis_mm": 0.41,
+    "danga": "matinis poliesteris"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL8017",
+     "kodas": "RAL8017",
+     "hex": "#45322E"
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "profilis": "T-18"
+   },
+   "kaina_medziaga_eur_m2": 5.43,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "EUR/m2 su PVM; paprastai stogui/tvorai - puslapyje nezymetas sienoms; gali buti naudojamas fasadui kaip pigi alternatyva. Karkasas/lankstiniai atskirai.",
+   "kaina_salt": "https://www.statybapigiau.lt/stogu-danga/plienas/trapeciniai-profiliaiv1",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-TRAPEC-T18-RAL3009",
+   "kategorija": "metal",
+   "pavadinimas": "Profiliuota skarda T-18 RAL 3009 (plytu raudona), 0,40 mm, matinis",
+   "gamintojas": "(gamintojas nenurodytas; statybapigiau.lt)",
+   "serija": "T-18",
+   "matmenys": {
+    "storis_mm": 0.4,
+    "danga": "matinis poliesteris"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL3009",
+     "kodas": "RAL3009",
+     "hex": "#6D342D"
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "profilis": "T-18"
+   },
+   "kaina_medziaga_eur_m2": 5.61,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "EUR/m2 su PVM; paprastai stogui/tvorai - puslapyje nezymetas sienoms; gali buti naudojamas fasadui kaip pigi alternatyva. Karkasas/lankstiniai atskirai.",
+   "kaina_salt": "https://www.statybapigiau.lt/stogu-danga/plienas/trapeciniai-profiliaiv1",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-TRAPEC-SIMPLA3-RAL7016",
+   "kategorija": "metal",
+   "pavadinimas": "Profiliuota skarda SIMPLA-3 RAL 7016, 0,45 mm, matinis poliesteris",
+   "gamintojas": "(gamintojas nenurodytas; statybapigiau.lt)",
+   "serija": "SIMPLA-3",
+   "matmenys": {
+    "storis_mm": 0.45,
+    "danga": "matinis poliesteris"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7016",
+     "kodas": "RAL7016",
+     "hex": "#383E42"
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "profilis": "SIMPLA-3"
+   },
+   "kaina_medziaga_eur_m2": 7.84,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_intervalas_eur_m2": null,
+   "kaina_irengimas_saltinis": null,
+   "irengtos_sistemos_pastaba": "EUR/m2 su PVM; paprastai stogui/tvorai - puslapyje nezymetas sienoms; gali buti naudojamas fasadui kaip pigi alternatyva. Karkasas/lankstiniai atskirai.",
+   "kaina_salt": "https://www.statybapigiau.lt/stogu-danga/plienas/trapeciniai-profiliaiv1",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-PREFA-SIDINGX",
+   "kategorija": "metal",
+   "pavadinimas": "PREFA Siding.X aliuminio fasado skydelis",
+   "gamintojas": "PREFA",
+   "serija": "Siding.X",
+   "matmenys": {
+    "plotis_mm": [
+     138,
+     200,
+     300,
+     400
+    ],
+    "ilgis_mm": "500-6200",
+    "svoris_kg_m2": "3,3-4,3",
+    "min_uzsakymas_m2": 10
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "21 spalva (pavadinimai nepatikrinti)",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "juostos_plotis_mm": [
+     138,
+     200,
+     300,
+     400
+    ]
+   },
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 23,
+   "kaina_irengimas_intervalas_eur_m2": [
+    14,
+    35
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-apdaila-plokstemis",
+   "irengtos_sistemos_pastaba": "LT kainos nerasta (stref.lt puslapis 403). Slovakijos parduotuve 76,12 EUR/m2 su PVM (200 mm lygus) tik is paieskos santraukos, NEPATIKRINTA; 2018 PREFA kainynas 29,50 EUR/m2 (pasenes). Duomenys apie matmenis ir spalvas - is paieskos santraukos (prefa.com puslapis 500). | DARBAS: Fasado apdaila plokstemis (vedinamas fasadas): 14-35, vid. 23 EUR/m2 (16 teikeju); Deira LT 35 EUR/m2 HPL/fibrocemento plokstems.",
+   "kaina_salt": "https://uk.prefa.com/product-catalogue/facade-systems/sidingx/ ; https://www.stref.lt/prefa-aliuminines-fasadines-sistemos-c472/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-ACP-LIGHTBOND",
+   "kategorija": "metal",
+   "pavadinimas": "Aliuminio kompozito plokste Lightbond Plus (kasetems / plokstems)",
+   "gamintojas": "Lightbond",
+   "serija": "Plus",
+   "matmenys": {
+    "storis_mm": "2-4 (nepatikrinta)"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Balta 2 mm 16,26 EUR/m2; kitos spalvos/veidrodine iki ~38",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {},
+   "kaina_medziaga_eur_m2": 16.26,
+   "kaina_irengimas_eur_m2": 23,
+   "kaina_irengimas_intervalas_eur_m2": [
+    14,
+    35
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-apdaila-plokstemis",
+   "irengtos_sistemos_pastaba": "e-heliopolis.lt (puslapis 403): is paieskos santraukos 'nuo 16,26 EUR/m2' balta 2 mm; iki ~22; veidrodines ~38. NEPATIKRINTA, VAT neaiskus. Tai ACP medziaga, kasetes reikia lankstyti (papildoma kaina). | DARBAS: Fasado apdaila plokstemis (vedinamas fasadas): 14-35, vid. 23 EUR/m2 (16 teikeju); Deira LT 35 EUR/m2 HPL/fibrocemento plokstems.",
+   "kaina_salt": "https://e-heliopolis.lt/3323-aliuminio-kompozicines-plokstes-akp",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-KRONOSPAN-HPL-EXTERIOR",
+   "kategorija": "hpl",
+   "pavadinimas": "Kronospan fasadines HPL plokstes (Exterior, UV abipus)",
+   "gamintojas": "Kronospan",
+   "serija": "COLOR / ELEMENTS / Fundamentals / COMPACT",
+   "matmenys": {
+    "storiai_mm": [
+     6,
+     8,
+     10,
+     13,
+     15
+    ],
+    "formatai_mm": [
+     "1220x2440",
+     "1220x3050",
+     "1300x3050",
+     "1300x4200",
+     "1860x3670",
+     "1860x4300",
+     "1400x4300",
+     "2040x2800",
+     "2040x5600"
+    ]
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Arctic white",
+     "kodas": "RC601",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Black",
+     "kodas": "RC11",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Grey",
+     "kodas": "RC885",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Helsinki Ash",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Bruge Oak",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Vermont Walnut",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Concreto",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Rusca Marble",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Metallic Grey",
+     "kodas": null,
+     "hex": null
+    },
+    {
+     "pavadinimas": "Portland Grey",
+     "kodas": null,
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {
+    "pastaba": "plokste vientisa; siuliu/tvirtinimu modulis priklauso nuo sistemos (kaiskuotas / klijuotas) - nerasta"
+   },
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 23,
+   "kaina_irengimas_intervalas_eur_m2": [
+    14,
+    35
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-apdaila-plokstemis",
+   "irengtos_sistemos_pastaba": "proplastik.lt: VISOS HPL kainos 'Teiraukites' - LT viesos kainos nera. Reference (ne LT): Lenkija Fundermax 413,72-655,76 PLN/m2 netto (sig.pl, 2026-11, tik paieskos santrauka); Vokietija Werzalit 8 mm 3050x1320 ~282,10 EUR/m2 su PVM (paieskos santrauka). NEPATIKRINTA. | DARBAS: Fasado apdaila plokstemis (vedinamas fasadas): 14-35, vid. 23 EUR/m2 (16 teikeju); Deira LT 35 EUR/m2 HPL/fibrocemento plokstems.",
+   "kaina_salt": "https://www.proplastik.lt/fasado-apdaila/hpl-plokstes/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true
+  },
+  {
+   "id": "ISO-FAS-DIGLIS-COMPACT-HPL",
+   "kategorija": "hpl",
+   "pavadinimas": "Compact HPL fasadams (Sun Teak, Corten, Rustic Oak, Cloudy Cement, Silver Grey, Ebony, Noce Romantica)",
+   "gamintojas": "(gamintojas nenurodytas; Diglis)",
+   "serija": "Compact HPL P-kodai",
+   "matmenys": {
+    "formato_pastaba": "1320x3050 mm (tik is paveikslelio failo pavadinimo; nepatikrinta); storis nenurodytas"
+   },
+   "spalvos": [
+    {
+     "pavadinimas": "Silver Grey",
+     "kodas": "P00160",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Cloudy Cement",
+     "kodas": "P03447",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Rustic Oak",
+     "kodas": "P04344",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Sun Teak",
+     "kodas": "P04425",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Noce Romantica",
+     "kodas": "P04447",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Corten",
+     "kodas": "P04944",
+     "hex": null
+    },
+    {
+     "pavadinimas": "Ebony",
+     "kodas": "P10622",
+     "hex": null
+    }
+   ],
+   "tekstura_realus_mastelis_mm": {},
+   "kaina_medziaga_eur_m2": null,
+   "kaina_irengimas_eur_m2": 23,
+   "kaina_irengimas_intervalas_eur_m2": [
+    14,
+    35
+   ],
+   "kaina_irengimas_saltinis": "https://paslaugos.lt/fasado-apdaila-plokstemis",
+   "irengtos_sistemos_pastaba": "diglis.eu: kaina uz LAKSTA (VNT) su PVM 506,18-689,70 EUR; matmenys/storis neaiskus -> EUR/m2 negalima paskaiciuoti. Jei lakstas 1320x3050 (4,03 m2): ~126-171 EUR/m2 (tik spejimas). | DARBAS: Fasado apdaila plokstemis (vedinamas fasadas): 14-35, vid. 23 EUR/m2 (16 teikeju); Deira LT 35 EUR/m2 HPL/fibrocemento plokstems.",
+   "kaina_salt": "https://diglis.eu/produkto-kategorija/compact-hpl-plokstes/fasadams/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "ventiliuojamas": true,
+   "kaina_lakstas_eur_nuo_iki": [
+    506.18,
+    689.7
+   ]
+  }
+ ],
+ "neradau": [
+  "Sto fasadiniai tinkai (silikatiniai/silikoniniai) - LT kainu nerasta (nei viename perziuretame puslapyje).",
+  "Baumit SilikatTop, MosaikTop, GranoporTop, DuoTop, Classico Special, StarTop, CreativTop, Protex Silicone, Sakret AP - mimeta.lt 'Teirautis' (kainos nera).",
+  "Ceresit CT 74 kainos patikrinimas - senukai.lt ir kainos.lt grazina 403 (Ceresit sanaudos patikrintos is gamintojo PDF, kaina tik is paieskos santraukos).",
+  "Tinku spalvu kolekciju pavadinimai/hex: Caparol (ColorExpress, sviesumo >20 riba - patikrinta), Ceresit 'Colours of Nature' (patikrinta lape); Baumit/Atlas/Knauf spalvu paletes puslapiuose nenurodytos; hex neišgalvojau.",
+  "Roben fasadiniu plyteliu patikrinta LT kaina (lemora.lt 403): tik paieskos santraukos eilute, patikrinta=false. Roben Sylt/Rhoen kainu nerasta.",
+  "Wienerberger Terca LT kaina: tik skelbiu.lt skelbimas (0,32 EUR/vnt 250x85x65, nepatikrinta, pavieniai pardavejai); oficialios nerasta.",
+  "Stroeher klinkerio kainos LT - nerasta.",
+  "Keramines fasado plokstes Tempio Rustikotta (klinkera.lt, 14 poz.): 'kaina pagal uzklausa'; matmenu nera.",
+  "Cedral/HardiePlank: presteja.lt HardiePlank kategorijoje tik montavimo irankiai, lenta nera. Cedral 'Lap Classic' m2 kaina - nenurodytas persidengimas.",
+  "Equitone (Natura/Tectiva/Pictura/Linea), Eternit Cedral Board plokstes - LT kainos EUR/m2 nerasta (lemora.lt 403; paieskos santrauka: 8 mm lakstas ~202-203 EUR, 10 mm ~373,78 EUR, formatas nepatikrintas).",
+  "Termo uosis, termo egle, deginta mediena (Shou Sugi Ban) - LT kainu nerasta (tik drebule 59,99 EUR/m2 senas Gidovita irasas, ~1700 d. senumo - neivertinta).",
+  "Maumedis: tik 'nuo 30 EUR/m2' (Lagriva); tikslesniu kainu pagal rusi nerasta.",
+  "Dailylenciu profiliai pavadinimais ('Skandinaviska', 'Lietuviska' ir pan.): LT parduotuves naudoja gamyklos kodus UYS/UYV/PTGH/LOGLAP/STV (presteja.lt) ir 'Skandinaviska kokybe' (rusis, ne profilis); profilio geometrijos (matmenu) puslapiuose nenurodytos.",
+  "HPL (Trespa Meteon, Fundermax Max Exterior, Egger, Arpa) - LT kainu EUR/m2 nerasta; Proplastik (Kronospan) 'Teiraukites', Diglis kaina uz lakstus be matmenu.",
+  "Prefa Siding.X - LT kainos nerasta; matmenu/spalvu duomenys is paieskos santraukos.",
+  "Ruukki: 2026-05-12 LT kainynas (gotinga.lt PDF) skaitytas: pateikiami Classic fasadu lankstiniai (zr. 'papildomai'), BET fasadines plokstes Ruukki Lamella ir Plannja fasadu profilio EUR/m2 kainu kainyne nera.",
+  "Metaline kasetes: LT kainu nerasta; yra tik ACP plokstes (Lightbond, nepatikrinta) ir pigus trapecinis profilis.",
+  "Darbas atskirai: akmens apdailos darbo kaina, HPL/Cedral/metal kasetems atskiros darbo kainos nerastos (tik bendras 'fasado apdaila plokstemis' 14-35, vid. 23 EUR/m2). Klinkerio klijavimas 20-30, vid. 26 EUR/m2.",
+  "Procedurines 3D tekstura: tik klinkerio plytu moduliai (48 vnt/m2 NF; 64 DF; 44 XLDF) ir Cedral ~174 mm matoma dalis (is 1,6 vnt/m2) - kitu moduliu (tinko grudelio, medžio rievių) imta is gamintojo nurodytu grudelio mm."
+ ],
+ "papildomai_ruukki_lankstiniai": {
+  "pastaba": "Ruukki 2026-05-12 LT kainynas, EUR/vnt su PVM 21 proc. (L = 2400/3000 mm): lango/duru palangiu lankstiniai 500 mm pločio (lankstinys 21 'Palanges lankstinys (plati palange)') 49,37 EUR; 'Apatinis palanges lankstinys (plati palange)' 13,07 EUR; 27. Palanges lankstinys (siaura) 49,37 EUR; 26. Apatinis palanges lankstinys siaura 19,60 EUR. Fasadu sujungimo lankstiniai 31,70 EUR; isorinio kampo 54,03-67,82 EUR. Naudinga palangems/priedams (kitiems X darbams).",
+  "saltinis": "https://www.gotinga.lt/wp-content/uploads/2016/06/Ruukki_kainynas_2026-05-12.pdf (psl. 12-15)",
+  "patikrinta": true
+ }
+}

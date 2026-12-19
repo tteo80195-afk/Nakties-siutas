@@ -77,10 +77,11 @@
     }
     // nuolydis: forma → variklio ribos → dangos minimumas
     if (rt.pitched || (id !== 'main' && ty !== 'flat')) {
-      R.pitch = f.pitch.def;
-      R.pitch = RG().fitPitch(R, prev === ty ? null : prev);
       const pr = RG().pitchRange(ty, id !== 'main');
-      if (pr) R.pitch = Math.max(pr.min, Math.min(pr.max, +R.pitch || f.pitch.def));
+      let v = f.pitch.def;
+      const cm = RG().coverMin(R.cover || (p.roof || {}).cover); // dangos minimumas (jei telpa tipo ribose)
+      if (cm && v < cm.min) v = cm.min;
+      R.pitch = pr ? Math.round(Math.max(pr.min, Math.min(pr.max, v))) : v;
       changes.push('nuolydis ' + R.pitch + '°');
     }
     const ov = f.overhang || {};
