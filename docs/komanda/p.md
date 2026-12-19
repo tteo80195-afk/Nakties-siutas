@@ -8,6 +8,9 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 
 ## Būsena
 
+- **Suvienyta artefakto versija 1797689861-ef0c** (2026-12-19, commit 5ff4ec7): https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM – E1 + apdaila, išorė, aplinka, interjeras. Kainos nesulietos (žr. kainos.md). Pilna patikra žalia (vienintelis kritimas SCN-08 – ilgi durų pavadinimai – ištaisytas), auksiniai vaizdai 29/29.
+- **VISIEMS:** `git pull --rebase origin naktis-cedreo` į savo šaką prieš tęsiant. Daikto skydelio API – žemiau („Daikto skydelio API (E1)“).
+
 - **2026-12-19 – E0 baigtas.** Specialistai gali pradėti darbą savo šakose.
   - `docs/KOMANDA.md`, `docs/KELIONE.md` įdėti; `CLAUDE.md` pradžioje – „Privaloma perskaityti docs/KOMANDA.md ir docs/KELIONE.md“.
   - Sulieta į `naktis-cedreo`: `katalogas-grafika` (prekių katalogo grafika, `app/js/katgfx/*`, 10 testų); `tikslumas` naujų commit'ų neturėjo.
