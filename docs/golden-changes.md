@@ -5,7 +5,7 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 7 386 372 € (**+6,67 %**; šablonų pokytis +1,97 % … +9,84 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,6 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 7 388 281 € (**+6,70 %**; šablonų pokytis +1,97 % … +9,84 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 7,6 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
@@ -32,7 +32,7 @@ Visų 29 šablonų sumų suma: 6 924 411 → 7 386 372 € (**+6,67 %**; šablon
 | skandinaviskas-120 | 225 792 | 247 207 | +9,48 % | 7,9 % |
 | sodyba-pirtis | 214 193 | 234 422 | +9,44 % | 7,3 % |
 | su-garazu-120 | 193 824 | 207 565 | +7,09 % | 7,6 % |
-| su-garazu-180 | 306 709 | 332 498 | +8,41 % | 9,7 % |
+| su-garazu-180 | 306 709 | 334 407 | +9,03 % | 10,0 % |
 | su-kabinetu-garazu | 328 477 | 355 085 | +8,10 % | 9,9 % |
 | su-rusiu | 305 044 | 325 250 | +6,62 % | 8,2 % |
 | vienslaitis-100 | 185 833 | 199 311 | +7,25 % | 6,9 % |
