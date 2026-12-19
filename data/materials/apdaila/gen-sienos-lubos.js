@@ -102,6 +102,15 @@ addCeil('gk-sesel', 'GK lubos su šešėline siūle', 'Plasterboard ceiling with
 addCeil('gk-nisa-led', 'GK lubos su niša ir LED juosta', 'Plasterboard ceiling with niche and LED strip', 'LUB-01', eurOf(nisa) + ledPerM, ledStrip, '#f1ede4');
 addCeil('intemp-led', 'Įtempiamos lubos su LED / niša', 'Stretch ceiling with LED / niche', 'LUB-02', eurOf(stretchLed) - P['LUB-02'].d, stretchLed, '#f4f2ee');
 
+/* ---------- karnizai / grindjuostės (lubų–sienų apdailos juostelės, ilgis 2 m): €/m iš patikrintų eilučių; grindjuosčių montavimas 7 €/m (MB Aremada) ---------- */
+const TRIMS = lub.filter((r) => /karniz/i.test(r.tipas) && num(r.kaina_eur) > 0).map((r) => {
+  const d = /(\d+)\s*x\s*(\d+)\s*x\s*(\d+)\s*mm/i.exec(r.matmenys), n = /(\d+)\s*vnt\.\)/.exec(r.vienetas), len = d ? +d[3] / 1000 : 2, pcs = n ? +n[1] : 1;
+  const skirting = /grindjuost/i.test(r.pavadinimas);
+  return { id: 'tr-' + slug(r.pavadinimas).slice(0, 48), kind: skirting ? 'skirting' : 'cornice', n: r.pavadinimas.replace(/\s+/g, ' ').slice(0, 90), g: r.gamintojas, w: d ? +d[1] : null, h: d ? +d[2] : null, len,
+    eurM: Math.round((priceOf(r) / (pcs * len)) * 100) / 100, u: r.nuoroda, d: r.data };
+});
+const skirtLabour = rowOf(/grindjuosčių montavimas/);
+
 const js = `/* APDAILA (A): sienų ir lubų gaminiai (plytelės, tapetai, tinkas, 3D / medinės plokštės, akmens imitacija, lubų plokštės) – SUGENERUOTA:
    node data/materials/apdaila/gen-sienos-lubos.js (${out.length} patikrintų eilučių iš sienos.csv ir lubos.csv; rankomis neredaguoti). Papildo N.MAT po catalog-plus.js.
    €/m² = CSV kaina (įprasta, ne akcijos; Moki Veži, Varlė, LT) + kainyno darbo dalis d; spalva apytikslė (prielaida – tikslinama). */
@@ -118,6 +127,11 @@ const js = `/* APDAILA (A): sienų ir lubų gaminiai (plytelės, tapetai, tinkas
       src: { shop: q.s, country: 'LT', eur: q.e, url: q.u, date: q.d, kind: 'priedas €/m² (1 m nišos / LED 1 m² lubų; prielaida – tikslinama)' } };
     en[q.n] = q.ne;
   }
+  /** Karnizai ir grindjuostės (2 m juostelės): kind cornice | skirting, w × h mm, eurM = € už metrą (gaminys). trimLabour – montavimas € / m (grindjuostėms). */
+  A.trims = ${JSON.stringify(TRIMS)};
+  A.trimLabour = ${JSON.stringify(skirtLabour ? { skirting: { eurM: num(skirtLabour.kaina_eur), u: skirtLabour.nuoroda, d: skirtLabour.data } } : {})};
+  /** Juostelių kaina €: perimetras (m) × (gaminys €/m × 1,1 atliekos + montavimas); atliekų 10 % – prielaida – tikslinama. */
+  A.trimCost = (id, lengthM) => { const t = A.trims.find((x) => x.id === id); if (!t) return null; const lab = (A.trimLabour[t.kind] || {}).eurM || 0; return Math.round(lengthM * (t.eurM * 1.1 + lab) * 100) / 100; };
   A.wallSeries = [];
   const seen = new Map();
   for (const q of PRODUKTAI) {

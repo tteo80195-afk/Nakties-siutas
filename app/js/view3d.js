@@ -728,6 +728,34 @@
         o.r = (1 - body) * 0.65;
       };
     },
+    wallpat(spec) {
+      // sienų raštai (APDAILA), tikras mastelis: stripes (vertikalūs dryžiai, plotis U), slats (medinės lamelės U su tarpu gapF), diamond (3D rombai, pusįstrižainė U),
+      // waves (3D bangos, bangos ilgis U). Visi besiūliai (sveikas pakartojimų skaičius).
+      const { kind, nU, gapF, seed } = spec, TAU = Math.PI * 2;
+      return (u, v, o, S) => {
+        o.m = 1; o.hs = 0; o.h = 0; o.r = 0; o.k = 0;
+        if (kind === 'stripes') {
+          const x = u * nU * 2, i = Math.floor(x), f = x - i;
+          o.m = (i & 1 ? 0.92 : 1.04) + (pn(u * 64, v * 64, 64, 64, seed) - 0.5) * 0.03;
+          o.h = 0.15 * sstep(0, 0.04, Math.min(f, 1 - f)); o.r = (i & 1 ? 0.08 : 0);
+        } else if (kind === 'slats') {
+          const x = u * nU, i = Math.floor(x), f = x - i, lam = f < 1 - gapF;
+          if (!lam) { o.k = 0.85; o.m = 0.55; o.h = -0.5; o.r = 0.2; return; }
+          const pid = ph2(i % nU, 3, seed);
+          o.m = 1 + (pid - 0.5) * 0.16; o.hs = (pid - 0.5) * 1.2; o.h = 0.8;
+          woodGrain(o, v * 6 + pid * 9, (f / (1 - gapF)) + pid * 5, (pid * 1e4) | 0, 1);
+          const e = sstep(0, 0.06, Math.min(f, 1 - gapF - f));
+          o.h *= 0.5 + 0.5 * e; o.m *= 0.8 + 0.2 * e;
+        } else if (kind === 'diamond') {
+          const x = u * nU, y = v * nU, a = (x + y) / 2, b = (y - x) / 2, fa = a - Math.floor(a), fb = b - Math.floor(b);
+          const h = 1 - Math.max(Math.abs(fa - 0.5), Math.abs(fb - 0.5)) * 2;
+          o.h = h; o.m = [1.06, 0.98, 0.93, 1.01][(fa > 0.5 ? 1 : 0) + (fb > 0.5 ? 2 : 0)];
+        } else { // waves
+          const x = u * nU, ph = (x + 0.12 * Math.sin(v * TAU * 2)) * TAU, h = 0.5 + 0.5 * Math.sin(ph);
+          o.h = h; o.m = 0.9 + 0.2 * h;
+        }
+      };
+    },
     bricks(spec) {
       const { block, seed, mortarPx } = spec;
       const cols = 4, bw = 1 / cols, bh0 = block ? bw / 2 : bw / 3.3;
@@ -919,7 +947,12 @@
       case 'brick': return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
       // E7: procedūrinės tekstūros pakartojimas iš medžiagos įrašo (pbr.realSize, kai skenuoto rinkinio nėra), kitaip numatytasis
-      case 'plaster': return { gen: 'plaster', world: procWorld(mat, 1.0), S: 512, depth: 0.7, rough: 0.92 };
+      case 'plaster': {
+        // APDAILA: sienų raštai (mat.pat: stripes | slats | diamond | waves; patW – modulis mm)
+        const WP = { stripes: [50, 8, 0.6, 0.15], slats: [40, 10, 0.9, 6], diamond: [62.5, 8, 0.75, 8], waves: [125, 4, 0.7, 6] };
+        if (WP[mat.pat]) { const [U0, nU, rough, depth] = WP[mat.pat], U = mat.patW || U0; return { gen: 'wallpat', kind: mat.pat, nU, gapF: mat.patGap || 0.3, world: (nU * U * (mat.pat === 'stripes' ? 2 : 1)) / 1000, S: 512, depth, rough }; }
+        return { gen: 'plaster', world: procWorld(mat, 1.0), S: 512, depth: 0.7, rough: 0.92 };
+      }
       case 'concrete': return { gen: 'plaster', world: procWorld(mat, 2.0), S: 512, depth: 0.8, rough: 0.82, concrete: true };
       case 'carpet': return { gen: 'plaster', world: procWorld(mat, 0.5), S: 512, depth: 0.35, rough: 0.98 }; // E7: kilimas – smulkus pūkas (anksčiau be PBR)
       case 'stone': case 'panel': {
