@@ -31,7 +31,7 @@ function loadApp(extra = []) {
   ctx.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
   vm.createContext(ctx);
   const JS = path.join(root, 'app/js');
-  for (const f of ['i18n.js', 'core/structure.js', 'core/format.js', 'core/pricebook.js', 'model.js', 'catalog.js', 'catalog-plus.js', 'styles.js',
+  for (const f of ['i18n.js', 'core/structure.js', 'core/format.js', 'core/pricebook.js', 'model.js', 'catalog.js', 'catalog-plus.js', 'apdaila-grindys.js', 'apdaila-sienos.js', 'styles.js',
     'prices-sheet.js', 'prices.js', 'prices-site.js', 'site-prices.js', 'kat-data.js', 'kat-data-extra.js', 'kat-import.js'].concat(extra)) {
     vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), ctx, { filename: f });
   }

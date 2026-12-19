@@ -7,7 +7,8 @@
    storis, aukštis ir pastūmimas.
    Judinimo režimas (N.MoveMode, plan2d.js): vienu paspaudimu niekas nejuda; dukart paspaudus – galima tempti.
    Kabliukai: N.App.panelSel (blokas įterpiamas po skydelio antraštės), N.App.panelInput (laukai „ui-…“),
-   N.App.select (pažymėjus kitą daiktą judinimo režimas baigiasi). */
+   N.App.select (pažymėjus kitą daiktą judinimo režimas baigiasi), N.App.panelClick (srities dalių mygtukai).
+   N.ItemPanel – srities dalių registracija daikto skydelyje (API aprašas žemiau ir docs/komanda/p.md). */
 (function () {
   const N = window.N, A = N && N.App, G = N && N.G;
   if (!A || !G) return;
@@ -214,16 +215,122 @@
     return true;
   }
 
+  /* ---------- N.ItemPanel: srities dalys daikto skydelyje (E1, KELIONE 6) ----------
+     Sritis (Interjeras, Apdaila, Išorė, Aplinka) registruoja savo skydelio dalį, P failų neredaguodama:
+       N.ItemPanel.register('apdaila-grindys', { kinds: ['room'], order: 20, title: 'Grindys',
+         render(sel, p, D) { return '<select data-k="mat">…</select><button data-k="apply">Pakeisti</button>'; },
+         onInput(e, sel, p) { …keičia p…; N.App.commit(); return true; },   // „change“ (galutinė reikšmė); live: true – ir „input“
+         onClick(e, sel, p) { …; N.App.commit(); return true; },
+         quote(sel, p, patch) { return { delta: 120 }; } });              // kainos pokytis € prieš patvirtinimą
+     Dalis rodoma pažymėto objekto skydelyje po antraštės ir „Padėtis ir matmenys“ (pagal order, tada id). Dalies laukai ir
+     mygtukai gauna data-ip="<id>" – įvykiai keliauja tik tos dalies onInput / onClick; grąžinus ne true – toliau senam skydeliui.
+     Pakeitęs p, tvarkyklė kviečia N.App.commit() vieną kartą (vienas atšaukimo žingsnis; perpiešia 2D, 3D ir skydelį).
+     Klaida vienoje dalyje skydelio nesugadina: vietoje dalies – pastaba, kitos dalys veikia.
+     sel formos: { kind: 'item' | 'room' | 'opening', id } (aukštas – objekto level); siena { kind: 'wall', key, wall, level };
+     pertvara { kind: 'fwall', id, level }; sija / kolona { kind: 'support', id }; sklypo objektas { kind: 'siteobj', id } ('site' –
+     sinonimas); stogas { kind: 'roof', id } (id iš N.Core.roofs.list(p): main, rf-…, exp<aukštas>); fasado zona
+     { kind: 'facadeZone', key: wallProps raktas, role: 'main' | 'accent' | 'gable' | 'plinth' }. Stogą ir fasado zoną 3D
+     paspaudimu dar nepažymi (stogo / fasado tinkleliai be userData.pick) – kol kas N.App.select({ kind: 'roof', id: 'main' }). */
+  const PARTS = new Map();
+  const ALIAS = { site: 'siteobj' };
+  const HEAD = { roof: 1, facadeZone: 1 };
+  const ROLE = { main: 'Pagrindinė fasado dalis', accent: 'Akcentas', gable: 'Frontonas', plinth: 'Cokolis' };
+  const errNote = (title) => `<p class="note ip-err" role="alert">${esc(t('Dalies „{n}“ šiuo metu parodyti nepavyko – kitos skydelio dalys veikia.', { n: title }))}</p>`;
+  const partOf = (el) => { const h = el && el.closest && el.closest('[data-ip]'); return h ? PARTS.get(h.dataset.ip) || null : null; };
+  /** Ar pažymėtas objektas dar yra projekte (kitaip skydelis rodo aukšto skydelį – dalių nededame). */
+  function alive(app, s) {
+    if (!s) return false;
+    if (['item', 'room', 'opening', 'fwall'].includes(s.kind)) return !!(app.selObj && app.selObj());
+    if (s.kind === 'wall') return !!s.wall;
+    if (s.kind === 'roof') return !!(N.Core && N.Core.roofs && N.Core.roofs.list(app.p).some((r) => r.id === s.id));
+    if (s.kind === 'facadeZone') return !!s.key;
+    return true;
+  }
+  function partsFor(sel) {
+    if (!sel) return [];
+    return [...PARTS.values()].filter((x) => x.kinds.includes('*') || x.kinds.includes(sel.kind)).sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
+  }
+  function renderParts(app) {
+    const s = app.sel, L = partsFor(s);
+    if (!L.length || !alive(app, s)) return '';
+    let D = null;
+    try { D = N.Core && N.Core.derive ? N.Core.derive(app.p) : null; } catch (err) { console.error('ItemPanel derive', err); }
+    return L.map((x) => {
+      let h;
+      try { h = x.render(s, app.p, D); } catch (err) { console.error('ItemPanel ' + x.id, err); return `<div class="ip-part" data-ip="${esc(x.id)}">${errNote(x.title || x.id)}</div>`; }
+      if (h == null || h === '') return '';
+      const tp = document.createElement('template');
+      tp.innerHTML = String(h);
+      tp.content.querySelectorAll('input, select, textarea, button').forEach((el) => el.setAttribute('data-ip', x.id));
+      return `<div class="ip-part" data-ip="${esc(x.id)}">${x.title ? `<h2>${esc(x.title)}</h2>` : ''}${tp.innerHTML}</div>`;
+    }).join('');
+  }
+  /** Antraštė objektams, kurių senasis skydelis neturi (stogas, fasado zona). */
+  function headFor(app, s) {
+    if (s.kind === 'roof') {
+      const r = N.Core.roofs.list(app.p).find((q) => q.id === s.id), ty = N.ROOF_TYPES && N.ROOF_TYPES[r.type];
+      const nm = r.kind === 'main' ? t('Pagrindinis stogas') : r.kind === 'part' ? t('Atskiras stogas') : t('Atvira dalis (plokščias stogas)');
+      return `<div><h2>${esc(t('Stogas'))}</h2><h3>${esc(nm)}${ty && ty.name ? ' · ' + esc(ty.name) : ''}</h3></div>`;
+    }
+    return `<div><h2>${esc(t('Fasadas'))}</h2><h3>${esc(t(ROLE[s.role] || ROLE.main))}</h3></div>`;
+  }
+  /** Dalies tvarkyklė – klaida rodoma pranešimu, skydelis veikia toliau. */
+  function call(app, x, fn, e) {
+    try { return x[fn](e, app.sel, app.p) === true; } catch (err) {
+      console.error('ItemPanel ' + x.id + '.' + fn, err);
+      if (app.toast) app.toast(t('Dalies „{n}“ veiksmas nepavyko. Pabandykite dar kartą.', { n: x.title || x.id }));
+      return true;
+    }
+  }
+  N.ItemPanel = {
+    register(id, def) {
+      if (!id || typeof id !== 'string' || !def || typeof def.render !== 'function') throw new Error('N.ItemPanel.register(id, { kinds, render }) – reikia id ir render');
+      const kinds = (Array.isArray(def.kinds) && def.kinds.length ? def.kinds : ['item']).map((k) => ALIAS[k] || k);
+      PARTS.set(id, Object.assign({}, def, { id, kinds, order: isFinite(def.order) ? +def.order : 100 }));
+      this.refresh();
+      return this;
+    },
+    unregister(id) { const had = PARTS.delete(id); if (had) this.refresh(); return had; },
+    list() { return [...PARTS.values()].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1)).map((x) => ({ id: x.id, kinds: x.kinds.slice(), order: x.order, title: x.title || '' })); },
+    /** Dalys, rodomos šiam pažymėjimui (numatytai – dabartiniam). */
+    for(sel) { return partsFor(sel === undefined ? A.sel : sel).map((x) => x.id); },
+    /** Perpiešia skydelį, jei kas nors pažymėta (pvz., kai dalies duomenys įkelti vėliau). */
+    refresh() { if (A.p && A.sel && A.renderPanel) A.renderPanel(); },
+    /** Dalies kainos pokytis: { delta } € arba null (dalis be quote ar klaida). */
+    quote(id, patch, sel) {
+      const x = PARTS.get(id), s = sel || A.sel;
+      if (!x || typeof x.quote !== 'function' || !s) return null;
+      try { return x.quote(s, A.p, patch) || null; } catch (err) { console.error('ItemPanel ' + id + '.quote', err); return null; }
+    },
+  };
+
   /* ---------- kabliukai ---------- */
   wrap(A, 'panelSel', function (orig) {
+    const s = this.sel;
+    if (s && HEAD[s.kind] && alive(this, s)) {
+      try { return headFor(this, s) + (renderParts(this) || `<p class="mu">${esc(t('Šiai daliai nustatymų dar nėra.'))}</p>`); } catch (err) { console.error('ItemPanel', err); }
+    }
     const h = orig.call(this);
     if (!this.sel) return h;
-    try { return inject(h, block(this)); } catch (err) { console.error('ui-item', err); return h; }
+    let blk = '', parts = '';
+    try { blk = block(this); } catch (err) { console.error('ui-item', err); }
+    try { parts = renderParts(this); } catch (err) { console.error('ItemPanel', err); }
+    try { return inject(h, blk + parts); } catch (err) { console.error('ui-item', err); return h; }
   });
   wrap(A, 'panelInput', function (orig, e, live) {
     const el = e && e.target;
     if (el && el.id && el.id.startsWith('ui-')) { if (!live && !el.readOnly) input(this, el); return; }
+    const x = partOf(el);
+    if (x) {
+      if (live && !x.live) return; // dalis gauna „change“ (galutinę reikšmę); live: true – ir kiekvieną „input“
+      if (typeof x.onInput === 'function' && call(this, x, 'onInput', e)) return;
+    }
     return orig.call(this, e, live);
+  });
+  wrap(A, 'panelClick', function (orig, e) {
+    const x = partOf(e && e.target);
+    if (x && typeof x.onClick === 'function' && call(this, x, 'onClick', e)) return;
+    return orig.call(this, e);
   });
   wrap(A, 'select', function (orig, sel) {
     if (MM) MM.sync(sel);

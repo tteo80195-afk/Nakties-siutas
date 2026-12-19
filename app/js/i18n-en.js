@@ -3882,6 +3882,15 @@
   "Per didelis kambarys: {w} × {h} m. Didžiausias – {s} m kraštinė ir {a} m² plotas.": "Room too large: {w} × {h} m. The maximum is a {s} m side and {a} m² of area.",
   "Judinimo režimas: tempkite pele, rodyklėmis arba įveskite skaičius. Esc – baigti.": "Move mode: drag with the mouse, use the arrow keys or type numbers. Esc – finish.",
   "Vienu paspaudimu niekas nejuda. Kad tempdami pajudintumėte, spustelėkite daiktą dukart. Skaičius galima keisti visada.": "A single click never moves anything. To move by dragging, double-click the object. Numbers can be changed at any time.",
+  // E1 daikto skydelio API (N.ItemPanel, ui-item.js, P)
+  "Dalies „{n}“ šiuo metu parodyti nepavyko – kitos skydelio dalys veikia.": "The “{n}” section could not be shown right now – the rest of the panel works.",
+  "Dalies „{n}“ veiksmas nepavyko. Pabandykite dar kartą.": "The “{n}” action failed. Please try again.",
+  "Šiai daliai nustatymų dar nėra.": "There are no settings for this part yet.",
+  "Pagrindinis stogas": "Main roof",
+  "Atskiras stogas": "Separate roof",
+  "Atvira dalis (plokščias stogas)": "Exposed part (flat roof)",
+  "Pagrindinė fasado dalis": "Main facade area",
+  "Akcentas": "Accent",
   // E1.3 pradžios ekranas ir versija (UI-START, ui-start.js)
   "Atgal į pradžią": "Back to start",
   "Be pavadinimo": "Untitled",

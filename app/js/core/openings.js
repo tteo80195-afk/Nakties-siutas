@@ -43,7 +43,7 @@
         ? { stage: 'openings', id: kw.id, qty: 1, name: kw.name, unit: 'vnt', f: `1 langas ${o.w}×${o.h} (katalogo gaminys)` }
         : Object.assign({ stage: 'openings', id: st.price || fr.price, qty: a2, name: `${fr.name} langas, ${st.name.toLowerCase()} ${o.w}×${o.h}`,
           f: aF + (sAdd ? `; ${fr.name} profilis: ${st.price} medžiagos ${nf(sp.m)} €/m² × rėmų kainų santykis ${fr.price} ÷ ${N.WIN_FRAMES.pvc.price} = ${nf(fp.m)} ÷ ${nf(rp.m)}${k < kRaw ? `, HST riba ×${nf(k, 2)} (rinkos duomenys)` : ''} (prielaida – tikslinama)` : '') },
-        sAdd ? { add: +sAdd.toFixed(2) } : null)];
+        fr.mult ? { mult: fr.mult } : null, sAdd ? { add: +sAdd.toFixed(2) } : null)]; // fr.mult – rėmo / profilio kainos daugiklis (apdaila-langai.js; kitiems rėmams nėra)
       out.push({ stage: 'openings', id: 'LAN-06', qty: a2, f: aF });
       if (o.sill > 0) {
         const sF = `palangės ilgis = lango plotis ${nf(o.w / 100)} m`;

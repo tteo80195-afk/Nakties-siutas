@@ -767,6 +767,8 @@
       if (!p || this.step === 'cost' || this.step === 'build' || $('#main').classList.contains('big')) { e.hidden = true; return; }
       const has = p.rooms.some((r) => r.level === this.level && !N.isOutdoor(r));
       if (has || this.plan.bg || this.plan.tool !== 'select' || this.catMode) { e.hidden = true; return; }
+      // Aplinka (sklypas / reljefas) formuojama ir prieš namą – užrašas nedengia sklypo plano (aplinka.md, Kritikas 1)
+      if (this.step === 'ext' && this.zone() === 'site') { e.hidden = true; return; }
       if (this.level === 0 && !p.rooms.length) {
         e.innerHTML = `<h2>Nubraižykite pirmą kambarį</h2><p>Pasirinkite „Kambarys“ ir vilkite pele. Arba pradėkite nuo paruošto šablono.</p>
           <div class="row"><button class="btn pri" data-act="tool-room">Piešti kambarį</button><button class="btn" data-act="templates">Šablonai</button><button class="btn" data-act="trace">Įkelti plano nuotrauką</button></div>`;
@@ -845,6 +847,7 @@
       const z = this.renderSteps(), nav = pb.querySelector('.extnav');
       if (nav) nav.dataset.zone = z;
       if (this.step === 'ext' && this._dockZone !== z && !this.catMode && !this.engOn) this.renderDock();
+      if (this.step === 'ext' && this.plan) this.renderEmpty(); // skirtuko keitimas Aplinka ↔ Išorė
     },
     /** N1 „Dokumentai“: visi dokumentai vienoje vietoje (tie patys veiksmai kaip meniu „Projektas“). */
     panelDocs() {
@@ -1138,7 +1141,8 @@
       }).join('') + '</div>';
       const need = PS ? PS.total : e.total, can = this.wallet.balance >= need;
       h += `<div><h2>Statyba</h2><p class="mu">Jūsų tererių: <b>${N.fmtTer(this.wallet.balance)}</b>. ${can ? 'Užtenka visam namui.' : 'Visam namui neužtenka: trūksta ' + N.fmtTer(need - this.wallet.balance) + '.'}</p>
-        <div class="row"><button class="btn acc w" data-act="gobuild">Pradėti statybas</button><button class="btn w" data-act="pdf">Atsisiųsti PDF</button></div>
+        <div class="row simbig"><button class="btn acc w big" data-act="gobuild" aria-label="Statyti namą: atidaryti statybų simuliaciją">▶ Statyti</button></div>
+        <div class="row"><button class="btn w" data-act="pdf">Atsisiųsti PDF</button></div>
         <div class="row"><button class="btn w" data-act="drawings">Brėžiniai: fasadai, pjūviai, DXF</button></div>
         <div class="row"><button class="btn w" data-act="bom">Medžiagų kiekiai</button><button class="btn w" data-act="xlsx">Sąmata Excel</button></div></div>`;
       return h;
@@ -1162,7 +1166,10 @@
           const lab = k === 0 ? 'Dabar' : S.MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? ' ' + String(d.getFullYear()).slice(2) : '');
           return `<button class="btn sm${(this.simMon || 0) === k ? ' pri' : ''}" data-simmon="${k}">${lab}</button>`;
         }).join('');
+        // didelis „▶ Statyti“ (kainos.md: N.App.simBuildBtn iš simui.js) – iškart po antrašte
+        const big = this.simBuildBtn ? this.simBuildBtn() : '<div class="row simbig"><button class="btn acc w big" data-act="simstart">▶ Statyti</button></div>';
         return `<div><h2>Statybų simuliacija</h2><h3>Pastatykite savo namą</h3><p class="mu">Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.</p></div>
+          ${big}
           <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${N.fmtMonths((end - start) / 864e5 / 30.44)} mėn. kalendoriuje</span></div><div><b>${N.fmtTer(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
           <div class="f"><span>Statybų pradžia</span><div class="chips">${chips}</div></div>
           <p class="mu">Pradžia ${fmt(start)} → pabaiga apie ${fmt(end)}.</p>
@@ -1170,7 +1177,6 @@
           <h3>Grafikas</h3>${S.gantt(prev, null)}
           <h3>Mokėjimai pagal mėnesius</h3>${cf.svg}<p class="mu">Daugiausia teks mokėti ${cf.maxLabel} – ${N.fmtT(cf.max)}.</p>
           <label class="f"><span><input type="checkbox" id="f-simev" ${this.simEvents !== false ? 'checked' : ''}> Su netikėtumais (lietus, vėluojantys tiekėjai, kainų pokyčiai)</span></label>
-          <div class="row"><button class="btn acc w" data-act="simstart">Pradėti statybas</button></div>
           <div class="note">Kol vyksta statybos, plano keisti negalima. Statybas galima sustabdyti ir atšaukti.</div>`;
       }
       const st = this.simInfo();
