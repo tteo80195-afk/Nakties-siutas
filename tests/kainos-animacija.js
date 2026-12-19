@@ -84,6 +84,14 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
   await seek(plan[plan.length - 1].t1 + 0.1); await pg.evaluate(() => { N.App.p.sim.status = 'done'; N.App.applyStage(); });
   I = await info();
   chk(!I.on && I.clipped === 0 && (await pg.evaluate(() => N.App.v3.cutaway === false)) && !(await pg.evaluate(() => !!N.App.v3._bGroup)), 'baigus: animacija išjungta, technikos ir kirpimo nėra');
+  // statybų laiko skritulys: recordVideo({kind:'build'}) – kadras po kadro, be klaidų, po įrašo animacija išjungta
+  await pg.evaluate(() => { const A = N.App; A.p.sim.status = 'paused'; A.p.sim.day = 5; A.applyStage(); });
+  const vid = await pg.evaluate(async () => {
+    const v = N.App.v3;
+    if (!v.canRecordFrames()) return { skip: true };
+    try { const blob = await v.recordVideo({ kind: 'build', w: 320, h: 180, fps: 6, seconds: 3, quality: 'fast', titles: false }); return { bytes: blob.size, frames: v.lastVideoStats.frames, anim: !!v.bAnim, day: Math.round(v.bAnim.day) }; } catch (e) { return { err: String(e && e.message) }; }
+  });
+  chk(vid.skip || (vid.bytes > 500 && vid.anim && vid.day === 5), 'statybų video (laiko skritulys, po įrašo grąžinama simuliacijos diena): ' + JSON.stringify(vid));
   // pagrindinis krūvis: nėra klaidų, 3D matomi objektai
   chk(!errs.length, 'be klaidų konsolėje ' + errs.slice(0, 3).join(' | '));
   await b.close(); srv.close();

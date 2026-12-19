@@ -9496,6 +9496,15 @@ vec3 NamasAgX( vec3 color ) {
       const h0 = this.daylight.month >= 4 && this.daylight.month <= 9 ? 5.5 : 8.2, h1 = this.daylight.month >= 4 && this.daylight.month <= 9 ? 21.8 : 16.6;
       return [Object.assign({}, sh, { at: (t) => Object.assign(at(t), { hour: h0 + (h1 - h0) * t }) })];
     }
+    if (kind === 'build') { // statybų laiko skritulys (E11): apskriejama aplink namą, o statybos eina nuo pirmos iki paskutinės dienos (g-statyba.js)
+      const sim = N.App && N.App.p === p && p.sim;
+      if (!sim || !sim.stages || !N.Schedule || !N.Schedule.animPlan || !this.setBuildAnim) return [];
+      const plan = N.Schedule.animPlan(sim), total = sim.total || Math.max(...plan.map((x) => x.t1));
+      this._bTmp = !this.bAnim; this._bVid = true;
+      this.setBuildAnim({ plan, day: 0, speed: 0, total });
+      const sh = this._orbitShot(seconds || 36, false, aspect), at = sh.at;
+      return [Object.assign({}, sh, { at: (t) => Object.assign(at(t), { day: total * t }) })];
+    }
     if (kind === 'keys') return this._keyShots(p.camKeys || [], seconds);
     // 'tour': dalinis apskridimas ir ėjimas per kiekvieną aukštą su kambariais
     const shots = [this._orbitShot(9, true, aspect)];
@@ -9772,6 +9781,7 @@ vec3 NamasAgX( vec3 color ) {
         }
         const f = sh.at(N.clamp(tl / sh.dur, 0, 1));
         if (f.hour != null && (lastHour == null || Math.abs(f.hour - lastHour) >= 0.08)) { this.setDaylight({ hour: f.hour }); lastHour = f.hour; }
+        if (f.day != null && this.bAnim) { this.bAnim.day = f.day; this.bAnim.speed = 0; this.bAnim.t0 = performance.now(); this._bStep(true); }
         if (f.fov) this.cam.fov = f.fov;
         this.cam.position.copy(f.pos);
         this.cam.lookAt(f.look);
@@ -9819,6 +9829,7 @@ vec3 NamasAgX( vec3 color ) {
       this.lastVideoStats = Object.assign(stats, { w: W, h: H, fps, codec: pick.cfg.codec, seconds: total, bytes: blob.size, shots: shots.length, audio: audio ? audio.kind : null, samples: hq ? hq.K : 1 });
       return blob;
     } finally {
+      if (this._bVid) { this._bVid = false; if (this._bTmp) { this._bTmp = false; this._bOff(); } else if (N.App && N.App.v3 === this && N.App.applyStage) N.App.applyStage(); } // grąžinama simuliacijos diena
       if (hq) { try { hq.dispose(); } catch (e) { /* atlaisvinimas ar sustabdymas – objektas jau gali būti uždarytas; skaičiavimų tai neveikia */ } this.cam.clearViewOffset(); }
       try { if (enc.state !== 'closed') enc.close(); } catch (e) { /* atlaisvinimas ar sustabdymas – objektas jau gali būti uždarytas; skaičiavimų tai neveikia */ }
       r.setPixelRatio(oldPR);
