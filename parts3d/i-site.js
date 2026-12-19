@@ -20,6 +20,12 @@
   const matCol = (id, fb) => ((N.MAT || {})[id] || {}).color || fb;
   const tag = (o, ud) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (ud.disposable) m.userData.disposable = true; } }); Object.assign(o.userData, { stage: 'landscape', level: 0, part: 'siteobj' }, ud.pick ? { pick: ud.pick } : {}); return o; };
 
+  /** Gyvatvorės matmenys (cm): su rūšimi – pagal lapą „Augalų augimas“ ir metus (plotis 40–150), kitaip cfg.h ir 70 cm. */
+  function hedgeDims(p, o) {
+    const S = N.Core.site, c = o.cfg || {};
+    if (c.species && S.sheetOf(c.species)) { try { const d = S.plantDims(p, o); if (d && d.h > 0) return { h: Math.max(30, Math.round(d.h)), w: Math.max(40, Math.min(150, Math.round(d.w || 70))) }; } catch (e) { /* be augimo – numatyta */ } }
+    return { h: c.h || 160, w: 70 };
+  }
   /** Poligonas (plano cm) → išspaustas tinklas: viršus h0 + t (m), apačia h0. */
   function slab(pts, y0, t, m) {
     const sh = new T.Shape(pts.map((q) => new T.Vector2(M(q[0]), M(q[1]))));
@@ -117,6 +123,10 @@
       g.add(edge, top);
       return g;
     },
+    /** Lietaus nuvedimas (požeminis vamzdis): ant žemės – plona mėlyna žymė; po žeme vamzdis nerodomas. */
+    raindrain: (p, o) => { const g = new T.Group(); g.add(strips(p, segs(o.geom.pts, false).map(([a, b]) => ({ a, b, th: 10, yb: 0.005, h: 0.02 })), mat('#2f7fc1', { side: T.DoubleSide }), 40)); return g; },
+    /** Įkasta nuovaža: žemė koridoriuje jau yra nuovažos paviršius (N.Terrain.ground) – danga klojama kaip takas, bet 300 cm pločio. */
+    ramp: (p, o) => GEN.path(p, Object.assign({}, o, { cfg: Object.assign({ w: 300 }, o.cfg) })),
     /** Tvenkinys: akmeninis kraštas (kraštinėmis juostomis) + permatomas vandens paviršius. */
     pond: (p, o) => {
       const g = new T.Group(), P = o.geom.pts, c = centroid(P);
@@ -152,9 +162,11 @@
       g.add(strips(p, segs(o.geom.pts, !!o.geom.closed).map(([a, b]) => ({ a, b, th: 20, yb: -0.1, h })), mat(COL.wall, { side: T.DoubleSide })));
       return g;
     },
+    /** Gyvatvorė: aukštis ir plotis pagal rūšį ir laiko slankiklio metus (setTime perstato), sezono spalva. */
     hedge: (p, o) => {
-      const g = new T.Group(), h = M(o.cfg.h || 160), m = mat(COL.hedge, { roughness: 1, side: T.DoubleSide });
-      g.add(strips(p, segs(o.geom.pts, false).map(([a, b]) => ({ a, b, th: 70, yb: -0.05, h })), m, 50));
+      const g = new T.Group(), d = hedgeDims(p, o), m = new T.MeshStandardMaterial({ color: COL.hedge, roughness: 1, side: T.DoubleSide });
+      g.add(strips(p, segs(o.geom.pts, false).map(([a, b]) => ({ a, b, th: d.w, yb: -0.05, h: M(d.h) })), m, 50));
+      Object.assign(g.userData, { hedgeRef: o, hedgeKey: Math.round(d.h) + '|' + Math.round(d.w), hedgeMat: m });
       return g;
     },
     fence: (p, o, D) => {
@@ -283,6 +295,22 @@
       }));
       view._seasonLinked = byItem.reduce((t, x) => t + x.parts.length, 0);
     }
+    // gyvatvorės (perstatomos tik pasikeitus matmenims) ir sezono spalvos; žolė, kuokštai
+    SEASON_NOW = season;
+    view.root.traverse((g) => {
+      const o = g.userData && g.userData.hedgeRef; if (!o) return;
+      const d = hedgeDims(p, o), key = Math.round(d.h) + '|' + Math.round(d.w);
+      if (key !== g.userData.hedgeKey) {
+        g.children.slice().forEach((c) => { g.remove(c); if (c.geometry) c.geometry.dispose(); });
+        g.add(strips(p, segs(o.geom.pts, false).map(([a, b]) => ({ a, b, th: d.w, yb: -0.05, h: M(d.h) })), g.userData.hedgeMat, 50));
+        g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+        g.userData.hedgeKey = key; n++;
+      }
+      const dec = !!((S.plantSpec(o).species || {}).deciduous), sc = dec ? { spring: 0x9ccc65, autumn: 0xd08a2e, winter: 0x7d6f55 }[season] : null;
+      g.userData.hedgeMat.color.setHex(sc != null ? sc : parseInt(COL.hedge.slice(1), 16));
+    });
+    view.root.children.forEach((o) => { if (o.userData && o.userData.part === 'tufts') { o.material.color.setHex(TUFT_TINT[season] != null ? TUFT_TINT[season] : 0xffffff); o.visible = season !== 'winter'; } });
+    view.seasonNow = season;
     view.dirty = true;
     view.siteTimeMs = performance.now() - t0;
     return n;
@@ -342,7 +370,12 @@
   const EARTH = new T.Color('#9a7d5c');
   const vcMats = new Map();
   const SYNC = ['map', 'normalMap', 'roughnessMap', 'aoMap', 'bumpMap', 'envMapIntensity', 'roughness', 'metalness', 'normalScale', 'bumpScale'];
-  const vcSync = (m, src) => { let ch = false; for (const k of SYNC) if (m[k] !== src[k]) { m[k] = src[k]; ch = true; } if (!m.color.equals(src.color)) { m.color.copy(src.color); ch = true; } if (ch) m.needsUpdate = true; };
+  /** Sezono atspalvis žolei ir gruntui (p.site.time.season): [spalva, maišymo dalis]. */
+  const GRASS_TINT = { spring: [0x8fd05a, 0.18], summer: null, autumn: [0xb89a4a, 0.5], winter: [0xe3e8ec, 0.6] };
+  const TUFT_TINT = { spring: 0xe8ffd0, summer: 0xffffff, autumn: 0xe6b860, winter: 0xf0f3f5 };
+  let SEASON_NOW = 'summer';
+  const _tc = new T.Color(), _tt = new T.Color();
+  const vcSync = (m, src) => { let ch = false; for (const k of SYNC) if (m[k] !== src[k]) { m[k] = src[k]; ch = true; } _tc.copy(src.color); const tn = GRASS_TINT[SEASON_NOW]; if (tn) _tc.lerp(_tt.setHex(tn[0]), tn[1]); if (!m.color.equals(_tc)) { m.color.copy(_tc); ch = true; } if (ch) m.needsUpdate = true; };
   const vcMat = (src) => { // žolės medžiaga su viršūnių spalvomis (viena kopija kiekvienai pagrindinei; tekstūros sinchronizuojamos – jos įkeliamos vėliau)
     if (src.vertexColors) return src;
     if (!vcMats.has(src.uuid)) {
@@ -380,7 +413,7 @@
     const polys = [];
     p.levels.forEach((l) => { if (l.idx <= 0) N.levelPolys(p, l.idx).forEach((q) => polys.push({ pts: q, pad: 60 })); });
     p.rooms.forEach((r) => { if (N.isOutdoor && N.isOutdoor(r) && r.type !== 'lawn' && r.pts && r.pts.length >= 3) polys.push({ pts: r.pts, pad: 15 }); });
-    ((D && D.objs) || []).forEach((o) => { if (['paving', 'deck', 'pool', 'pond', 'bed', 'wall'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3) polys.push({ pts: o.geom.pts, pad: 10 }); else if (o.kind === 'path' && o.geom && o.geom.pts && o.geom.pts.length >= 2) polys.push({ pts: N.Core.site.stripPoly(o.geom.pts, ((o.cfg && o.cfg.w) || 100) + 10), pad: 5 }); });
+    ((D && D.objs) || []).forEach((o) => { if (['paving', 'deck', 'pool', 'pond', 'bed', 'wall'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3) polys.push({ pts: o.geom.pts, pad: 10 }); else if ((o.kind === 'path' || o.kind === 'ramp') && o.geom && o.geom.pts && o.geom.pts.length >= 2) polys.push({ pts: N.Core.site.stripPoly(o.geom.pts, ((o.cfg && o.cfg.w) || (o.kind === 'ramp' ? 300 : 100)) + 10), pad: 5 }); });
     const boxes = polys.map((q) => ({ b: G.bbox(q.pts), q }));
     return (x, y) => boxes.some(({ b, q }) => x >= b.x0 - q.pad && x <= b.x1 + q.pad && y >= b.y0 - q.pad && y <= b.y1 + q.pad && (G.inPoly([x, y], q.pts) || edgeNear(q.pts, x, y, q.pad)));
   }
@@ -492,7 +525,7 @@
       const n = buildSiteObjects(this);
       buildAirGap(this);
       buildGroundDetail(this);
-      if (n || N.Core.site.yearOf(this.p) != null || N.Core.site.seasonOf(this.p) !== 'summer') setTime(this);
+      setTime(this); // metai / sezonas: augalai, gyvatvorės, žolė (be objektų – pigu)
       if (n) this._updateVisibility();
       this.dirty = true;
     } catch (e) { console.error('3D aplinka', e); }

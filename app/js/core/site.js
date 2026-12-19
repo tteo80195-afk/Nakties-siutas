@@ -29,7 +29,7 @@
     bed: { geom: 'polygon', name: 'Gėlynas' }, paving: { geom: 'polygon', name: 'Danga' }, deck: { geom: 'polygon', name: 'Terasa' },
     fence: { geom: 'line', name: 'Tvora' }, wall: { geom: 'line', name: 'Atraminė sienutė' }, pool: { geom: 'polygon', name: 'Baseinas' },
     light: { geom: 'point', name: 'Lauko šviestuvas' }, furniture: { geom: 'point', name: 'Lauko baldas' },
-    garland: { geom: 'line', name: 'Girlianda' }, path: { geom: 'line', name: 'Takas' }, pond: { geom: 'polygon', name: 'Tvenkinys' }, // L (sodas): takas = linija + plotis; tvenkinys = laisvos formos poligonas
+    garland: { geom: 'line', name: 'Girlianda' }, ramp: { geom: 'line', name: 'Įkasta nuovaža' }, raindrain: { geom: 'line', name: 'Lietaus nuvedimas' }, path: { geom: 'line', name: 'Takas' }, pond: { geom: 'polygon', name: 'Tvenkinys' }, // L (sodas): takas = linija + plotis; tvenkinys = laisvos formos poligonas
   };
   /** Numatytosios konfigūracijos (prielaidos – tikslinamos). Ilgiai – cm, storiai – cm. */
   const DEF = {
@@ -45,8 +45,10 @@
     light: { cat: 'lamp-out', watt: 10 },
     furniture: { cat: 'bench' },
     path: { w: 100, mat: 'out-paving', base: 'foot' },
+    ramp: { w: 300, z1: -300, wall: true, mat: 'out-paving', base: 'foot' },
     pond: { depth: 80 },
     garland: { type: 'led', h: 250 },
+    raindrain: { d: 110, depth: 80 },
   };
   /** Dangos pagrindas (cm): danga, smėlis, skalda. foot – pėsčiųjų, car – automobilių, gravel – birios dangos. */
   const BASE = { foot: { cover: 6, sand: 5, gravel: 20, name: 'pėsčiųjų' }, car: { cover: 8, sand: 5, gravel: 30, name: 'automobilių' }, gravel: { cover: 5, sand: 0, gravel: 15, name: 'birios dangos' } };
@@ -204,7 +206,7 @@
   /** Objekto pėdsakas (poligonas cm): poligonai – patys, baldai ir kiti taškiniai – katalogo stačiakampis, linijos – juosta. */
   function footprint(o) {
     if (o.geom.t === 'polygon') return o.geom.pts;
-    if (o.kind === 'path' && o.geom.pts.length >= 2) return stripPoly(o.geom.pts, (o.cfg && o.cfg.w) || DEF.path.w);
+    if ((o.kind === 'path' || o.kind === 'ramp') && o.geom.pts.length >= 2) return stripPoly(o.geom.pts, (o.cfg && o.cfg.w) || DEF[o.kind].w);
     const c = (N.ITEMS || {})[o.item ? o.item.cat : o.cfg.cat] || {};
     if (o.geom.t === 'point') {
       const it = o.item || { x: o.geom.pts[0][0], y: o.geom.pts[0][1], rot: o.cfg.rot || 0 }, dm = o.dm || { w: o.cfg.w || c.w || 50, d: o.cfg.d || c.d || 50 };
@@ -477,7 +479,7 @@
      Kryptis D8: stačiausio nuolydžio kaimynas; lokalūs minimumai, kurių sritis neliečia sklypo krašto, – balos; langelis ≤ 1 m nuo namo,
      kurio srautas artėja prie sienos (arba stovi prie jos), – „srautas į pamatą“. Kiekis – racionalusis metodas Q = C · i · A
      (i – projektinis lietaus intensyvumas, l/(s·ha), numatyta 130 – prielaida; C pagal dangą). Lietvamzdžiai – N.Core.facade.downpipes(p) (Modulis C), jei yra. */
-  const RUNOFF_C = { roof: 0.9, paving: 0.8, gravel: 0.5, deck: 0.7, lawn: 0.15, bed: 0.2, pool: 1.0, pond: 1.0, path: 0.8 };
+  const RUNOFF_C = { roof: 0.9, paving: 0.8, gravel: 0.5, deck: 0.7, lawn: 0.15, bed: 0.2, pool: 1.0, pond: 1.0, path: 0.8, ramp: 0.9 };
   const RAIN_I = 130;
   function water(p, opt) {
     opt = opt || {};
@@ -566,7 +568,7 @@
     if (roofA > 0) catchments.push({ id: 'roof', kind: 'roof', name: 'Stogas', C: RUNOFF_C.roof, A: r2(roofA), Q: Q(RUNOFF_C.roof, roofA) });
     let objs = [];
     try { objs = opt.objs || derive(p).objs; } catch (e) { objs = []; }
-    objs.filter((o) => (o.geom.t === 'polygon' || o.kind === 'path') && o.q).forEach((o) => {
+    objs.filter((o) => (o.geom.t === 'polygon' || o.kind === 'path' || o.kind === 'ramp') && o.q).forEach((o) => {
       const gravel = o.kind === 'paving' && (o.cfg.base === 'gravel');
       const C = o.cfg.C != null ? o.cfg.C : gravel ? RUNOFF_C.gravel : RUNOFF_C[o.kind] != null ? RUNOFF_C[o.kind] : 0.5;
       const A = o.q.area || 0;
@@ -581,6 +583,44 @@
     const aSum = dps.reduce((t, d) => t + (d.area > 0 ? d.area : 0), 0);
     dps.forEach((d) => (d.Q = roofQ ? (aSum > 0 ? (roofQ.Q * (d.area > 0 ? d.area : 0)) / aSum : roofQ.Q / dps.length) : 0));
     return { cell, cols, rows, x0: bb.x0, y0: bb.y0, z, dir, st, ponds, findings, arrows, band: band.length, toHouse: toHouse.length, catchments, Qtotal: catchments.reduce((t, c) => t + c.Q, 0), i: i_, downpipes: dps, downpipesFrom: dpFrom };
+  }
+
+
+  /* ---------- Lietaus vanduo nuo stogo → talpa (L): išeiga, rekomenduojama talpa, lietvamzdžių nuvedimas ----------
+     rainHarvest(p, { mm }) → { roofA (m²), mm, yield (m³/m., = A × mm × 0,9 (stogas) × 0,9 (filtras)), need (m³ ~ 6 % metinės išeigos, ≥ 1), kits (kiek APL-50 komplektų ~3 m³ reikia), have (komplektai plane),
+       tank {id,x,y}|null, pipes [{from, to, len cm}], total (m), connected (kiekvienas lietvamzdis turi nuvedimą), downFrom 'facade'|'corners' }.
+     Kritulių kiekis – prielaida (650 mm/m., tikslinama; p.site.rainMm). Rezervuaro dydžio taisyklė – 6 % metinės išeigos (supaprastinta DIN 1989 praktika, prielaida).
+     rainConnect(p) → talpa (jei nėra – pridedama žemiausioje pusėje 3 m nuo namo) ir po vieną „raindrain“ objektą nuo kiekvieno lietvamzdžio; idempotentiška; rainDisconnect(p) – pašalina nuvedimus. */
+  const RAIN_MM = 650, RAIN_KIT = 3;
+  function rainHarvest(p, opt) {
+    opt = opt || {};
+    const W = water(p, { cell: opt.cell || 100, objs: [] }), mm = opt.mm || (p.site && p.site.rainMm) || RAIN_MM;
+    const roof = W.catchments.find((c) => c.kind === 'roof'), roofA = roof ? roof.A : 0;
+    const yieldM3 = Math.round(((roofA * mm) / 1000) * 0.9 * 0.9 * 10) / 10, need = Math.max(1, Math.round(yieldM3 * 0.06 * 10) / 10);
+    const tanks = (p.items || []).filter((i) => i.cat === 'rain-tank'), tank = tanks[0] ? { id: tanks[0].id, x: tanks[0].x, y: tanks[0].y } : null;
+    const drains = ((p.site && p.site.objects) || []).filter((o) => o.kind === 'raindrain');
+    const pipes = tank ? W.downpipes.map((d) => ({ from: [d.x, d.y], to: [tank.x, tank.y], len: Math.round(Math.hypot(d.x - tank.x, d.y - tank.y)) })) : [];
+    const connected = !!tank && W.downpipes.length > 0 && W.downpipes.every((d) => drains.some((o) => o.geom.pts[0] && Math.hypot(o.geom.pts[0][0] - d.x, o.geom.pts[0][1] - d.y) < 30 && Math.hypot(o.geom.pts[o.geom.pts.length - 1][0] - tank.x, o.geom.pts[o.geom.pts.length - 1][1] - tank.y) < 30));
+    return { roofA, mm, yield: yieldM3, need, kits: Math.max(1, Math.ceil(need / RAIN_KIT - 1e-9)), have: tanks.length, tank, pipes, total: Math.round(pipes.reduce((t, x) => t + x.len, 0)) / 100, connected, drains: drains.length, downpipes: W.downpipes.length, downFrom: W.downpipesFrom, Qroof: roof ? roof.Q : 0 };
+  }
+  function rainDisconnect(p) { p.site.objects = (p.site.objects || []).filter((o) => !(o.kind === 'raindrain' && o.cfg && o.cfg.auto)); }
+  function rainConnect(p) {
+    const W = water(p, { cell: 100, objs: [] });
+    if (!W.downpipes.length) return { ok: false, msg: 'Lietvamzdžių nėra – nėra kur nuvesti vandens.' };
+    let tank = (p.items || []).find((i) => i.cat === 'rain-tank');
+    if (!tank) {
+      const T = N.Terrain, hb = (T && T.houseRect(p)) || N.houseBBox(p), cx = (hb.x0 + hb.x1) / 2, cy = (hb.y0 + hb.y1) / 2;
+      const cands = [[cx, hb.y1 + 300], [cx, hb.y0 - 300], [hb.x0 - 300, cy], [hb.x1 + 300, cy]];
+      const poly = N.sitePolygon ? N.sitePolygon(p) : null;
+      const inside = cands.filter((q) => !poly || G().inPoly(q, poly)), use = inside.length ? inside : cands;
+      const lowest = use.map((q) => ({ q, z: T ? T.ground(p, q[0], q[1]) : 0 })).sort((a, b) => a.z - b.z)[0].q; // vanduo teka žemyn
+      tank = { id: N.uid('i'), level: 0, cat: 'rain-tank', x: Math.round(lowest[0]), y: Math.round(lowest[1]), rot: 0 };
+      p.items = p.items || []; p.items.push(tank);
+    }
+    rainDisconnect(p);
+    W.downpipes.forEach((d) => { add(p, { kind: 'raindrain', geom: { t: 'line', pts: [[Math.round(d.x), Math.round(d.y)], [tank.x, tank.y]] }, cfg: { auto: true } }); });
+    p._rev = (p._rev || 0) + 1;
+    return { ok: true, tank: tank.id, drains: W.downpipes.length };
   }
 
   /* ---------- Kiekiai ---------- */
@@ -603,7 +643,7 @@
     const lines = [], q = {};
     const L = (code, qty, unit, name, basis, extra) => { if (qty > 0 && PRICE(code)) lines.push(Object.assign({ code, qty, unit, name, basis, el, level: lv, mult: 1 }, extra || {})); };
     const inc = (code, qty, unit, name, basis, of, extra) => L(code, r2(qty), unit, name + ' (kaina įskaičiuota: ' + String((PRICE(of) || {}).name || of) + ')', basis, Object.assign({ incl: of }, extra || {}));
-    const pts = o.geom.pts, isPath = o.kind === 'path', pathW = (cfg.w || DEF.path.w) / 100, pathL = isPath ? lineLen(pts, false) / 100 : 0;
+    const pts = o.geom.pts, isPath = o.kind === 'path' || o.kind === 'ramp', pathW = (cfg.w || DEF[o.kind === 'ramp' ? 'ramp' : 'path'].w) / 100, pathL = isPath ? lineLen(pts, false) / 100 : 0;
     const A = o.geom.t === 'polygon' ? area(pts) : isPath ? pathL * pathW : 0, per = o.geom.t === 'polygon' ? lineLen(pts, true) / 100 : isPath ? 2 * pathL : 0;
     const zoneName = o.room ? o.room.name || ((N.ROOM_TYPES || {})[o.room.type] || {}).name || o.room.type : KINDS[o.kind].name;
     const itemLines = (it) => (C.itemLines ? C.itemLines(p, it) : []).map((l) => ({ code: l.id, qty: l.qty, unit: l.unit, name: l.name, mult: l.mult, basis: l.b ? l.b.f : '', el: l.b ? l.b.el : el, level: l.level }));
@@ -617,6 +657,7 @@
     };
     switch (o.kind) {
       case 'path':
+      case 'ramp':
       case 'paving': {
         if (isPath) q.len = r2(pathL), q.width = r2(pathW);
         const B = BASE[cfg.base] || BASE.foot, sys = surface() || 'DNG-01', bulk = cfg.base === 'gravel' || sys === 'DNG-04';
@@ -630,6 +671,18 @@
         inc('APL-PGR-02', q.sand, 'm³', zoneName + ': smėlis', `${f} × ${B.sand} cm`, bsys);
         L('APL-ZEM-01', q.excavation, 'm³', zoneName + ': iškasa ir grunto išvežimas', `${f} × (danga ${B.cover} + smėlis ${B.sand} + skalda ${B.gravel}) cm`);
         L('DNG-05', q.border, 'm', zoneName + ': bortai', `perimetras ${nf(per)} m`);
+        if (o.kind === 'ramp') { // įkastos nuovažos žemės darbai: trasos iškasa, šoninės sienutės (N.Terrain.rampInfo)
+          const RI = N.Terrain && N.Terrain.rampInfo ? N.Terrain.rampInfo(p, o) : null;
+          if (RI) {
+            q.slope = RI.slope; q.cut = RI.cut; q.depth = RI.depth; q.wallArea = RI.wallArea; q.wallLen = RI.wallLen; if (RI.warn) q.warn = RI.warn;
+            const fb = `ilgis ${nf(RI.len)} m, plotis ${nf(pathW)} m, gylis iki ${nf(RI.depth / 100)} m, nuolydis ${nf(RI.slope, 1)} %`;
+            L('APL-ZEM-01', RI.cut, 'm³', zoneName + ': trasos iškasa ir grunto išvežimas', fb + (RI.wall ? '' : '; šlaitai 1 : 1,5'));
+            if (RI.wall) {
+              L('PAM-08', RI.wallArea, 'm²', zoneName + ': atraminės sienutės', `${nf(RI.wallLen)} m sienučių (abi pusės) × vid. aukštis ${nf(RI.wallLen > 0 ? RI.wallArea / RI.wallLen : 0)} m`);
+              L('APL-SNT-02', RI.wallLen, 'm', zoneName + ': sienučių pamatas', `${nf(RI.wallLen)} m`);
+            }
+          }
+        }
         break;
       }
       case 'deck': {
@@ -747,6 +800,13 @@
         if (!g.solar) { q.cable = r2(distToHouse(p, pts[0]) / 100); L('ELE-41', q.cable, 'm', 'Girliandos maitinimo kabelis 3×2,5 mm²', `atstumas nuo namo iki pirmo taško ${nf(q.cable)} m`, { agg: true }); }
         break;
       }
+      case 'raindrain': {
+        const len = lineLen(pts, false) / 100, dep = (cfg.depth || 80) / 100;
+        q.len = r2(len); q.trench = r2(len * 0.4 * dep);
+        L('INZ-63', q.len, 'm', `${KINDS.raindrain.name}: lietaus vamzdis PP Ø${cfg.d || 110}`, `ilgis ${nf(len)} m (nuo lietvamzdžio iki talpos; nuolydis ≥ 1 % – projektuotojui)`, { agg: true });
+        L('APL-ZEM-01', q.trench, 'm³', `${KINDS.raindrain.name}: tranšėjos iškasa`, `${nf(len)} m × 0,4 m × ${nf(dep)} m`, { agg: true });
+        break;
+      }
       case 'wall': {
         const len = lineLen(pts, !!o.geom.closed) / 100, h = (cfg.h || 60) / 100;
         q.len = r2(len); q.area = r2(len * h); q.footing = r2(len);
@@ -790,7 +850,7 @@
     const X = Object.assign(ctxOf(p), ctx || {});
     const objs = objects(p);
     // likusi veja: atimamos visos poligonų zonos (v1 lauko zonos ir laisvi poligonai, išskyrus pačią likusią veją)
-    X.others = objs.filter((o) => (o.geom.t === 'polygon' || (o.kind === 'path' && o.geom.pts.length >= 2)) && !(o.cfg && o.cfg.rest) && !o.item).reduce((s, o) => s + (o.kind === 'path' ? (lineLen(o.geom.pts, false) / 100) * ((o.cfg.w || DEF.path.w) / 100) : area(o.geom.pts)), 0);
+    X.others = objs.filter((o) => (o.geom.t === 'polygon' || ((o.kind === 'path' || o.kind === 'ramp') && o.geom.pts.length >= 2)) && !(o.cfg && o.cfg.rest) && !o.item).reduce((s, o) => s + (o.kind === 'path' || o.kind === 'ramp' ? (lineLen(o.geom.pts, false) / 100) * ((o.cfg.w || DEF.path.w) / 100) : area(o.geom.pts)), 0);
     X.objs = objs;
     const res = objs.map((o) => Object.assign(o, deriveOne(p, o, X)));
     // smulkių komponentų eilutės (agg: duobės, mulčias, kabelis) sąmatoje sujungiamos pagal kodą ir pavadinimą; objekto eilutės lieka objs[i].lines
@@ -860,5 +920,5 @@
     return S.objects.length < n;
   }
 
-  C.site = { GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { rainHarvest, rainConnect, rainDisconnect, GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();

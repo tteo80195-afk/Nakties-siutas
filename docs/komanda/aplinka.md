@@ -16,7 +16,9 @@ Vertimai (EN): `app/js/i18n-en-aplinka.js`.
 - Augalų katalogas padidėjo nuo 31 iki 147 rūšių (kaina ir šaltinis prie kiekvienos; 70 reikia patikrinti).
 - Dukart paspaudus sodo objektą – skydelis su jo nustatymais (danga, tvora, augalas, šviestuvas, laiptai…).
 - Specialistų mygtukai (geodezijos DXF, LKS-94) paprastoje versijoje paslėpti.
-- Angliški vertimai pridėti. Testai: `npm run test:aplinka` – 22/22 žali.
+- Angliški vertimai pridėti. Testai: `npm run test:aplinka` žali.
+- Sklypo ribas galima įvesti be kadastro (kraštinių ilgiais ir kampais arba taškais).
+- Paruošta įkasta nuovaža požeminiam garažui (funkcija P) – žemė, sienutės, kiekiai; gyvatvorės auga pagal metus, žolė keičiasi pagal sezoną; lietus nuo stogo nuvedamas į talpą.
 - Dar laukia: P turi įdėti `plants-extra.js` žymą į `index.html`; K – laiptų betono kiekį į sąmatą.
 
 ## Būsena
@@ -74,6 +76,12 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - Apšvietimas: prožektorius (katalogo `IK-L-O-02X9FY6`, kaina iš informatoriaus), nauja rūšis `garland` (girlianda: ilgis → komplektai APL-GIR-01/02 su šaltiniu varle.lt, kabelis ELE-41 ne saulės; 3D – nusvirusi styga su lemputėmis, plane – punktyras).
 - EN: `i18n-en-aplinka.js` – 165 pilnos eilutės (fragmentai su kintamaisiais DOM vertimu neverčiami).
 - Augalų katalogas (+116 rūšių, visos su kaina ir šaltiniu: medeliai.lt, VMU Raudondvario kainynas 2024, RHS, NC State, MBG; 70 eilučių „Reikia patikrinti“): `tools/augalai-gen.js` + `data/aplinka/augalai-papildomi.json` (faktai su šaltiniais) → `app/js/plants-extra.js` (AUG-N…). Trūkstami h5/h10/h20 skaičiuojami modeliu pagal suaugusį dydį ir žodinį augimo greitį – pažymėta `growthSrc`, būsena „Reikia patikrinti“. **Reikia P**: `<script src="js/plants-extra.js">` po `plants-growth.js` (žr. Prašymai).
+
+### 9. Sklypo ribos, nuovaža, augimas, lietus – padaryta (2026-12-19, po „galima sulieti“)
+- **Sklypo ribos be kadastro:** Aplinka → Sklypas → „Įvesti ribas ilgiais ir kampais“ (`N.SiteEdit`, `siteplan.js`): eilutė „ilgis m, vidinis kampas °“ arba taškai „x y“ (m). Neužsidarymas ≤ 2 % perimetro išskirstomas proporcingai, daugiau – klaida; besikertantis kontūras atmetamas; vienas atšaukimas. Testas `aplinka-ribos`.
+- **Įkasta nuovaža požeminiam garažui – funkcija P E3:** `N.Terrain.rampCut(p, { from:[x,y] (pradžia žemės lygyje), to:[x,y] arba dir:[dx,dy] (+ length cm), w (cm, 300), floorZ (cm nuo ±0,00, −300), wall (true – atraminės sienutės, false – šlaitai 1 : 1,5), mat })` → `{ ok, id, obj, info, to }`; po jos kviesti `N.App.commit()`. Be `to`/`length` ilgis parenkamas pagal 15 % nuolydžio ribą (ilgis ≈ gylis / 0,15). `N.Terrain.rampInfo(p, obj)` → `{ len, slope %, cut m³, wallLen, wallArea, depth, area, warn }` (įspėjimas, kai nuolydis > 15 %). Nuovaža yra sklypo objektas `kind: 'ramp'` (geom.pts – ašis, cfg: w, z1, z0 (nėra – žemė pradžioje), wall, mat): `N.Terrain.ground` koridoriuje grąžina nuovažos paviršių, 3D reljefas ir atraminės sienutės (`retainingWalls`) pasikeičia pačios; sąmata – APL-ZEM-01 (iškasa), PAM-08 + APL-SNT-02 (sienutės), danga kaip takas. Pašalinti: `N.Core.site.remove(p, id)`. Rankomis – įrankis „Įkasta nuovaža“ ir skydelio dalis (plotis, gylis, sienutės). Namo viduje (po namo kontūru) žemė nekeičiama – garažo duobė yra P (pamatai). Testas `aplinka-nuovaza`.
+- **Augalų augimas pagal metus ir sezonus 3D:** medžiai ir krūmai (jau buvo), dabar ir **gyvatvorės** (aukštis / plotis pagal rūšį ir metus), žolė ir kuokštai pagal sezoną (ruduo – gelsva, žiema – balkšva, kuokštai paslėpti), lapuočių gyvatvorė keičia spalvą. Testas `aplinka-augimas`.
+- **Lietus nuo stogo → talpa:** sodo skydelyje „Lietaus vanduo nuo stogo“: stogo plotas, metinė išeiga (650 mm × 0,9 × 0,9 – prielaida), rekomenduojama talpa (~6 % išeigos; APL-50 ~3 m³), mygtukas „Pridėti talpą ir nuvesti lietvamzdžius“ (talpa žemiausioje pusėje, `raindrain` objektas nuo kiekvieno lietvamzdžio; sąmata INZ-63 + tranšėja). `N.Core.site.rainHarvest / rainConnect / rainDisconnect`. Testas `aplinka-lietus`.
 
 ## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
 
