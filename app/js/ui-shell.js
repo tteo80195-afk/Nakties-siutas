@@ -35,6 +35,7 @@
       this.ins = { w: st && st.w > 0 ? st.w : Math.round(Math.max(r.w * 0.5, Math.min(560, r.w - 300))), h: st && st.h > 0 ? st.h : Math.round(r.h * 0.6), off: !!(st && st.off) };
       this.apply(false);
       this.bind();
+      if (ls.get('nk-swap') === '1') this.setSwap(true, false);
       if (app.v3) setTimeout(() => app.v3 && app.v3.resize(), 0); // 3D dydis – pagal galutinį išdėstymą (kamera kadruojama setProject → fitView)
       if (N.UI && N.UI.a11y) { N.UI.a11y(document.body); this.watchA11y(); }
     },
@@ -42,7 +43,8 @@
     /* ---------- 2D langelis ---------- */
     /** 3D sritis (kur gali būti langelis): kairė ir apačia – 12 px nuo 3D kraštų, viršus – po 3D mygtukų juosta. */
     area() {
-      const v3 = $('#v3'), bar = $('#v3 .v3bar');
+      const sw = this._swap && !document.getElementById('main').classList.contains('walk'); // E2: apkeista – didelis vaizdas yra 2D planas
+      const v3 = sw ? $('#cv') : $('#v3'), bar = sw ? $('#inbar') : $('#v3 .v3bar');
       const R = v3 ? v3.getBoundingClientRect() : { left: 0, top: 0, right: 800, bottom: 600, width: 800, height: 600 };
       const B = bar ? bar.getBoundingClientRect() : null;
       const top = B && B.height ? B.bottom + 8 : R.top + 56;
@@ -100,6 +102,122 @@
       return { l: 16, t: 46, r: 62, b: 16 };
     },
 
+    /* ---------- E2: 2D ↔ 3D apkeitimas (kritikas 7, Cedreo) ---------- */
+    /** Apkeista: 2D planas – didelis vaizdas, 3D – langelyje. Būsena – localStorage „nk-swap“. */
+    swapped() { return !!this._swap; },
+    setSwap(on, save = true) {
+      on = !!on;
+      this._swap = on;
+      const main = $('#main');
+      if (main) main.classList.toggle('swap', on);
+      if (on && this.ins && this.ins.off) { this.ins.off = false; this.apply(save); }
+      const b = $('#inSwap');
+      if (b) {
+        b.setAttribute('aria-pressed', String(on));
+        b.title = on ? t('Apkeisti atgal: 3D – didelis vaizdas, 2D planas – langelyje') : t('Apkeisti 2D ir 3D: 2D planas – didelis vaizdas, 3D – langelyje');
+      }
+      if (save) ls.set('nk-swap', on ? '1' : '0');
+      const A = this.app;
+      setTimeout(() => { if (A && A.v3) A.v3.resize(); if (A && A.plan && A.p) A.plan.fit(); }, 30);
+      return on;
+    },
+    toggleSwap() { return this.setSwap(!this._swap); },
+
+    /* ---------- E2: kameros tipai, figūrėlė, išsaugoti vaizdai ---------- */
+    /** Projekto figūrėlės nustatymai (ūgis, spalva) → 3D (įkėlus kitą projektą). */
+    syncFig() {
+      const A = this.app, v = A && A.v3, S0 = A && A.p && A.p.settings;
+      if (!v || !S0) return;
+      const h = N.clamp(S0.userHeight || 180, 100, 230);
+      if (v.userHeight !== h) v.setUserHeight(h);
+      const c = S0.figColor || 'yellow';
+      if (v.figColor !== c && v.setFigColor) v.setFigColor(c);
+    },
+    camType() { const v = this.app && this.app.v3; return v ? v.camType || 'top' : 'top'; },
+    renderCam() {
+      const ct = this.camType();
+      document.querySelectorAll('#v3cam [data-cam]').forEach((b) => { const on = b.dataset.cam === ct; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      if (this.popOpen) this.renderPop3();
+    },
+    setPop3(on) {
+      this.popOpen = !!on;
+      const pop = $('#v3pop'), b = $('#v3views');
+      if (!pop) return;
+      pop.hidden = !this.popOpen;
+      if (b) { b.setAttribute('aria-expanded', String(this.popOpen)); b.classList.toggle('on', this.popOpen); }
+      if (this.popOpen) this.renderPop3();
+    },
+    renderPop3() {
+      const A = this.app, pop = $('#v3pop');
+      if (!A || !A.p || !pop) return;
+      const S0 = A.p.settings || {}, hM = N.clamp((S0.userHeight || 180) / 100, 1, 2.3), col = S0.figColor || 'yellow';
+      const views = Array.isArray(A.p.views) ? A.p.views : [];
+      const tn = { top: 'Iš viršaus', third: 'Trečiu asmeniu', first: 'Pirmu asmeniu' };
+      const fc = N.FIG_COLORS || { yellow: { name: 'Geltona' }, white: { name: 'Balta' }, black: { name: 'Juoda' } };
+      const eyeTx = t('Akys – {h} m virš grindų. Figūrėlė matoma iš viršaus ir trečiu asmeniu.', { h: (hM * 0.93).toFixed(2).replace('.', ',') });
+      if (document.activeElement && document.activeElement.id === 'v3h') { const m = pop.querySelector('.mu'); if (m) m.textContent = eyeTx; return; } // rašant ūgį – langelio neperpiešiame
+      pop.innerHTML = `<h3>${esc(t('Figūrėlė'))}</h3>
+        <label class="f">${esc(t('Ūgis, m'))}<input id="v3h" type="number" min="1" max="2.3" step="0.05" value="${hM.toFixed(2)}" aria-label="${esc(t('Figūrėlės ūgis, m (1,0–2,3)'))}"></label>
+        <div class="wseg" role="radiogroup" aria-label="${esc(t('Figūrėlės spalva'))}">${Object.keys(fc).map((k) => `<button type="button" role="radio" data-figc="${k}" class="${k === col ? 'on' : ''}" aria-checked="${k === col}">${esc(t(fc[k].name))}</button>`).join('')}</div>
+        <p class="mu">${esc(eyeTx)}</p>
+        <h3>${esc(t('Išsaugoti vaizdai'))}</h3>
+        <button type="button" id="v3save" class="btn sm">${esc(t('Išsaugoti vaizdą'))}</button>
+        ${views.length ? `<ul>${views.map((v, i) => `<li><button type="button" class="btn sm vgo" data-vgo="${i}" title="${esc(t('Grįžti į šį vaizdą'))}">${esc(v.name || t('Vaizdas {n}', { n: i + 1 }))} · ${esc(t(tn[v.type] || tn.top))}</button><button type="button" class="btn sm" data-vdel="${i}" aria-label="${esc(t('Ištrinti vaizdą „{n}“', { n: v.name || i + 1 }))}" title="${esc(t('Ištrinti vaizdą'))}">×</button></li>`).join('')}</ul>` : `<p class="mu">${esc(t('Dar nėra. Pasirinkite kampą ir spauskite „Išsaugoti vaizdą“ – vėliau grįšite vienu paspaudimu.'))}</p>`}`;
+    },
+    /** Projekto nustatymo pakeitimas be 3D perstatymo: istorija (atšaukiama) ir išsaugojimas. */
+    _projTouch() {
+      const A = this.app;
+      if (!A || !A.p || A.viewOnly) return;
+      if (A.hist && A.hist.commit(A.p)) A.save();
+      if (A.renderUndo) A.renderUndo();
+    },
+    setFigHeight(m, commit = true) {
+      const A = this.app;
+      if (!A || !A.p || !isFinite(m)) return null;
+      const cm = Math.round(N.clamp(m, 1, 2.3) * 100);
+      A.p.settings.userHeight = cm;
+      if (A.v3) A.v3.setUserHeight(cm);
+      if (commit) this._projTouch();
+      return cm;
+    },
+    setFigColor(c) {
+      const A = this.app;
+      if (!A || !A.p || !(N.FIG_COLORS || {})[c]) return null;
+      A.p.settings.figColor = c;
+      if (A.v3 && A.v3.setFigColor) A.v3.setFigColor(c);
+      this._projTouch();
+      if (this.popOpen) this.renderPop3();
+      return c;
+    },
+    /** Išsaugo dabartinį 3D vaizdą į p.views ({ name, type, pos, target, level? }). */
+    saveView(name) {
+      const A = this.app;
+      if (!A || !A.p || !A.v3 || !A.v3.viewState) return null;
+      if (!Array.isArray(A.p.views)) A.p.views = [];
+      const v = A.v3.viewState(name || t('Vaizdas {n}', { n: A.p.views.length + 1 }));
+      A.p.views.push(v);
+      this._projTouch();
+      if (this.popOpen) this.renderPop3();
+      if (A.toast) A.toast(t('Vaizdas „{n}“ išsaugotas', { n: v.name }));
+      return v;
+    },
+    goView(i) {
+      const A = this.app, v = A && A.p && Array.isArray(A.p.views) ? A.p.views[i] : null;
+      if (!v || !A.v3) return false;
+      if (A.p.settings.userHeight) A.v3.setUserHeight(N.clamp(A.p.settings.userHeight, 100, 230));
+      const ok = A.v3.goView(v);
+      this.renderCam();
+      return ok;
+    },
+    delView(i) {
+      const A = this.app;
+      if (!A || !A.p || !Array.isArray(A.p.views) || !A.p.views[i]) return;
+      A.p.views.splice(i, 1);
+      if (!A.p.views.length) delete A.p.views;
+      this._projTouch();
+      if (this.popOpen) this.renderPop3();
+    },
+
     /* ---------- Stalčiai ---------- */
     drawer() { const A = this.app; return A && DRAWERS[A.step] ? A.step : null; },
     closeDrawer() {
@@ -111,6 +229,7 @@
     },
     escape() {
       if (this.open) { this.setWhere(false); return true; }
+      if (this.popOpen) { this.setPop3(false); return true; }
       return this.closeDrawer();
     },
 
@@ -131,6 +250,7 @@
       }
       $('#panel').setAttribute('aria-label', d ? t(DRAWERS[d]) : t('Skydelis'));
       this.zoneWords(A);
+      this.syncFig();
       this.insideView(A, z);
       this.renderWhere();
       this.renderPrice();
@@ -349,6 +469,26 @@
         this.setInset({ w: this.ins.w + d[0], h: this.ins.h + d[1] });
       });
       $('#inFold').addEventListener('click', () => this.toggleInset());
+      // E2: 2D ↔ 3D apkeitimas, kameros tipai, vaizdų ir figūrėlės langelis
+      { const sw = $('#inSwap'); if (sw) sw.addEventListener('click', (e) => { e.stopPropagation(); this.toggleSwap(); }); }
+      const cam = $('#v3cam');
+      if (cam) cam.addEventListener('click', (e) => { const b = e.target.closest('[data-cam]'); if (b && A.p) A.setCamType(b.dataset.cam); });
+      const vv = $('#v3views'), pop = $('#v3pop');
+      if (vv && pop) {
+        vv.addEventListener('click', (e) => { e.stopPropagation(); this.setPop3(!this.popOpen); });
+        pop.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.id === 'v3save') this.saveView();
+          else if (b.dataset.figc) this.setFigColor(b.dataset.figc);
+          else if (b.dataset.vgo != null) this.goView(+b.dataset.vgo);
+          else if (b.dataset.vdel != null) this.delView(+b.dataset.vdel);
+        });
+        pop.addEventListener('input', (e) => { if (e.target.id === 'v3h') { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v >= 1 && v <= 2.3) this.setFigHeight(v, false); } });
+        pop.addEventListener('change', (e) => { if (e.target.id === 'v3h') { const v = parseFloat(String(e.target.value).replace(',', '.')); const cm = this.setFigHeight(isFinite(v) ? v : 1.8); e.target.value = (cm / 100).toFixed(2); this.renderPop3(); } });
+        document.addEventListener('click', (e) => { if (this.popOpen && !e.target.closest('#v3pop,#v3views')) this.setPop3(false); });
+      }
       $('#inbar').addEventListener('dblclick', (e) => { if (!e.target.closest('button')) this.toggleInset(); });
       // stalčiai
       $('#dclose').addEventListener('click', () => this.closeDrawer());

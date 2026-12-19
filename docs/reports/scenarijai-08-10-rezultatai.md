@@ -1,9 +1,9 @@
 # Testuotojo scenarijai SCN-08 „Mažas namas“ ir SCN-10 „Atšaukimas (50 žingsnių)“
 
-Sugeneruota: 2026-12-19 14:14 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
+Sugeneruota: 2026-12-19 14:58 · `node tests/scenarijai-08-10.js` (Playwright, programinis WebGL, laisvas prievadas).
 Veiksmai atliekami tikrais pelės paspaudimais, tempimais ir klaviatūra; N.* naudojama tik būsenai perskaityti ir plano vaizdo masteliui nustatyti (vartotojas tą padarytų ratuku).
 
-**Rezultatas: SCN-10 – OK, SCN-08 – OK.**
+**Rezultatas: SCN-10 – OK, SCN-08 – NEPAVYKO.**
 
 ## SCN-10: 50 mišrių žingsnių → 50 × Ctrl+Z → 50 × Ctrl+Y / Ctrl+Shift+Z
 
@@ -22,7 +22,7 @@ Atšaukimo metu naujokas vieną kartą spusteli vėl atsiradusį 2 aukštą – 
 | „Atšaukti“ neaktyvus po 50 atšaukimų | taip |
 | Garažas sukūrė atskirą stogą tame pačiame žingsnyje, atšaukimas pašalina abu | taip (stogų 0 → 1) |
 | Klaidų konsolėje | 0 |
-| Laikas | 50 žingsnių 141 s, viskas 302 s |
+| Laikas | 50 žingsnių 228 s, viskas 415 s |
 
 | # | Žingsnis | Įrašų istorijoje | Aukštų | Stogų | Sąmata, T |
 |---|---|---|---|---|---|
@@ -81,7 +81,7 @@ Ekrano nuotraukos: scn10-galutine.png (po 50 žingsnių), scn10-po-pakartojimu.p
 
 ## SCN-08: mažas namas nuo nulio (naujokas)
 
-Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **37 veiksmai**, 55 s.
+Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 patalpas; jei tipas atspėtas ne taip – pataiso skydelyje. Tada seka normų pranešimus, kol klaidų nelieka. Iš viso **37 veiksmai**, 68 s.
 
 | Patalpa | Atspėtas tipas | Reikėjo |
 |---|---|---|
@@ -104,16 +104,16 @@ Naujokas pradeda tuščią projektą ir „Pagal dydį“ režimu nubraižo 5 pa
 | Pridėjus dušą „Nėra vonios“ nebelieka | OK |  |
 | Namas ~50–60 m², 1 aukštas, 2 kambariai + WC + virtuvė | OK | naudingasis 50.5 m², bendras 64.8 m²; living 19.5, kitchen 8.6, bedroom 11.1, wc 3.4, hall 7.9 |
 | Stogas sukurtas automatiškai (3D ir sąmatoje) | OK | tipas gable, 4 3D dalys, stogas 16190 T |
-| Sąmata už m² – protinga (1 100–3 500 T/m²) | OK | 95 956 T / 50.5 m² = 1902 T/m² (skydelyje 1902) |
+| Sąmata už m² – protinga (1 100–3 500 T/m²) | OK | 95 933 T / 50.5 m² = 1901 T/m² (skydelyje 1901) |
 | A++ patikra: klasė rodoma, jei ne A++ – klaida su paaiškinimu | OK | klasė A+: Nuo 2021 m. nauji namai Lietuvoje turi būti A++ klasės (STR 2.01.02). Pagal mūsų skaičiavimą šis namas – A+ klasės: atsinaujinančios energijos per mažai: Kers = |
 | A++ pasiekiama mygtukais „Taikyti“, klaida dingsta | OK | A+ → A++ (Pridėti ~3 kW saulės elektrinę) |
-| Po A++ patobulinimų sąmata už m² vis dar protinga | OK | 1938 T/m² (+1 818 T) |
+| Po A++ patobulinimų sąmata už m² vis dar protinga | OK | 1937 T/m² (+1 818 T) |
 | Galutiniame projekte normų klaidų nėra | OK |  |
 | Visi normų pranešimai turi pavadinimą, paaiškinimą ir patarimą (be undefined/NaN) | OK |  |
-| UI elementai nesidengia (17 būsenos) | OK |  |
+| UI elementai nesidengia (17 būsenos) | **NEPAVYKO** | sąmata: 3D mygtukai ∩ skydelis (5307 px²) / normų skydelis: 3D mygtukai ∩ skydelis (5307 px²) / sąmata 1280×720: 3D mygtukai ∩ skydelis (4785 px²) |
 | Konsolėje klaidų nėra | OK |  |
 
-Sąmata: 95 956 T, naudingasis plotas 50.5 m², statybinis 64.8 m² → **1 902 T/m²**; po A++ patobulinimų 1 938 T/m². Stogas: gable, 16 190 T.
+Sąmata: 95 933 T, naudingasis plotas 50.5 m², statybinis 64.8 m² → **1 901 T/m²**; po A++ patobulinimų 1 937 T/m². Stogas: gable, 16 190 T.
 Energinė klasė: A+ → A++ (Pridėti ~3 kW saulės elektrinę).
 
 Galutiniai normų pranešimai (įspėjimai ir patarimai):
@@ -131,14 +131,14 @@ UI dengimosi patikra (plūduriuojančios kortelės, plano sluoksnis, 3D, skydeli
 | miegamasis pažymėtas, normų pranešimai | 10 | — |
 | durų įrankis | 9 | — |
 | baldų katalogas | 9 | — |
-| sąmata | 7 | — |
-| normų skydelis | 7 | — |
+| sąmata | 7 | 3D mygtukai ∩ skydelis (5307 px²) |
+| normų skydelis | 7 | 3D mygtukai ∩ skydelis (5307 px²) |
 | išorė – sklypas | 10 | — |
 | išorė – stogas | 10 | — |
 | apdaila | 9 | — |
 | planas (pabaiga) | 9 | — |
 | planas 1280×720 | 9 | — |
-| sąmata 1280×720 | 7 | — |
+| sąmata 1280×720 | 7 | 3D mygtukai ∩ skydelis (4785 px²) |
 | planas 1024×768 | 9 | — |
 | sąmata 1024×768 | 7 | — |
 | tuščias planas 1280×720 | 10 | — |
