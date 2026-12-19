@@ -138,5 +138,5 @@
     return out;
   };
   /** Visos šio modulio sąmatos eilutės (grindjuostės, karnizai, palangės, laiptų apdaila) – K gali sumuoti į sąmatą. */
-  A.finishLines = (p) => T.lines(p).concat(SL.lines(p), ST.lines(p));
+  A.finishLines = (p) => T.lines(p).concat(SL.lines(p), ST.lines(p), A.zones ? A.zones.lines(p) : []);
 })();

@@ -48,6 +48,15 @@
   }
   const ap3Area = (pts) => { let s = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
 
+  /** Pusė sienos storio prie kambario kraštinės i (kambario daugiakampis eina sienos ašimi – apdaila turi būti sienos paviršiuje). */
+  function ap3Half(ctx, li, r, i) {
+    const g = ctx.ap3Geom && ctx.ap3Geom[li] ? ctx.ap3Geom[li] : ((ctx.ap3Geom = ctx.ap3Geom || {})[li] = N.levelGeom(ctx.p, li));
+    const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], d = (pt, w) => { const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], L = Math.hypot(dx, dy) || 1; return Math.abs((pt[0] - w.a[0]) * dy - (pt[1] - w.a[1]) * dx) / L; };
+    let t = 0;
+    for (const w of g.walls) if (w.t && d(a, w) < 3 && d(b, w) < 3) t = Math.max(t, w.t);
+    return (t || 12) / 2;
+  }
+
   /* ---------- grindjuostės ir karnizai ---------- */
   function ap3Trims(ctx, li, rooms, z0, H) {
     const p = ctx.p, TR = N.Apdaila && N.Apdaila.trims;
@@ -66,12 +75,50 @@
         const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], L = G.dist(a, b);
         if (L < 5) continue;
         const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nIn = [-u[1] * sgn, u[0] * sgn];
-        const cuts = gaps.filter((q) => q.edge === i).map((q) => { const s = (q.o.x - a[0]) * u[0] + (q.o.y - a[1]) * u[1]; return [s - q.w / 2, s + q.w / 2]; }).sort((m, n) => m[0] - n[0]);
+        const hw = ap3Half(ctx, li, r, i), cuts = gaps.filter((q) => q.edge === i).map((q) => { const s = (q.o.x - a[0]) * u[0] + (q.o.y - a[1]) * u[1]; return [s - q.w / 2, s + q.w / 2]; }).sort((m, n) => m[0] - n[0]);
         let s = 0;
-        for (const [c0, c1] of cuts.concat([[L, L]])) { if (c0 > s) ap3Seg(g, col, a, u, nIn, s, Math.min(c0, L), 0, th, y0, y1); s = Math.max(s, c1); }
+        for (const [c0, c1] of cuts.concat([[L, L]])) { if (c0 > s) ap3Seg(g, col, a, u, nIn, s, Math.min(c0, L), hw, hw + th, y0, y1); s = Math.max(s, c1); }
       }
     }
     ap3Flush(ctx, g, li, 'trim');
+  }
+
+
+  /* ---------- sienų plytelių zonos (r.tileZones): prijuostė, dušas, vonios sienos – su listeliais; angos išpjautos ---------- */
+  function ap3Quad(u0, u1, y0, y1, a, u, nIn, off, flip) { // plokštuma sienoje: u0..u1 (cm išilgai), y0..y1 (cm aukštyje), UV – metrai
+    const P = (s, y) => [M(a[0] + u[0] * s + nIn[0] * off), M(y), M(a[1] + u[1] * s + nIn[1] * off)];
+    const v = [P(u0, y0), P(u1, y0), P(u1, y1), P(u0, y1)], uv = [[M(u0), M(y0)], [M(u1), M(y0)], [M(u1), M(y1)], [M(u0), M(y1)]];
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(v.flat(), 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv.flat(), 2));
+    g.setAttribute('normal', new T.Float32BufferAttribute([nIn[0], 0, nIn[1], nIn[0], 0, nIn[1], nIn[0], 0, nIn[1], nIn[0], 0, nIn[1]], 3));
+    g.setIndex(flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]);
+    return g;
+  }
+  function ap3Zones(ctx, li, rooms, z0) {
+    const p = ctx.p, Z = N.Apdaila && N.Apdaila.zones;
+    if (!Z) return;
+    const g = new T.Group();
+    for (const r of rooms) {
+      if (!r.tileZones || !r.tileZones.length) continue;
+      const sgn = ap3Area(r.pts) >= 0 ? 1 : -1;
+      for (const z of r.tileZones) {
+        if (!N.MAT[z.mat] || z.edge == null || !r.pts[z.edge]) continue;
+        const a = r.pts[z.edge], b = r.pts[(z.edge + 1) % r.pts.length], L = G.dist(a, b);
+        if (L < 5) continue;
+        const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nIn = [-u[1] * sgn, u[0] * sgn], mat = finMat(z.mat), hw = ap3Half(ctx, li, r, z.edge);
+        for (const q of Z.rects(p, r, z)) {
+          const geo = ap3Quad(q.s0, q.s1, z0 + q.y0 + 1.2, z0 + q.y1, a, u, nIn, hw + 0.6, sgn < 0);
+          g.add(new T.Mesh(geo, mat));
+        }
+        if (z.border && z.border.col) {
+          const bm = ap3Mat(z.border.col, { roughness: 0.2, metalness: z.border.col === '#c9a227' || z.border.col === '#8f9296' ? 0.6 : 0 });
+          const b0 = z.border.y, b1 = z.border.y + (z.border.h || 6);
+          for (const q of Z.rects(p, r, Object.assign({}, z, { y0: b0, y1: b1 }))) ap3Seg(g, bm, a, u, nIn, q.s0, q.s1, hw + 0.6, hw + 1.5, M(z0) + M(q.y0), M(z0) + M(q.y1));
+        }
+      }
+    }
+    ap3Flush(ctx, g, li, 'tilezone');
   }
 
   /* ---------- palangės ---------- */
@@ -184,7 +231,7 @@
     for (const r of rooms) {
       const tpl = C.of(r);
       if (!tpl) continue;
-      const bb = G.bbox(r.pts), ent = ceils.find((e) => e.room === r && e.level === li);
+      const bb0 = G.bbox(r.pts), hw = Math.max(...r.pts.map((_, i) => ap3Half(ctx, li, r, i))), bb = { x0: bb0.x0 + hw, y0: bb0.y0 + hw, w: bb0.w - 2 * hw, h: bb0.h - 2 * hw }, ent = ceils.find((e) => e.room === r && e.level === li);
       const wh = ap3Mat('#efede8', { roughness: 0.9 }), wood = ap3Mat('#b98f5e', { roughness: 0.6 }), led = ap3Led();
       const cx = bb.x0 + bb.w / 2, cy = bb.y0 + bb.h / 2, long = bb.w >= bb.h;
       const inside = (x0, y0, x1, y1) => [[x0 + 1, y0 + 1], [x1 - 1, y0 + 1], [x1 - 1, y1 - 1], [x0 + 1, y1 - 1]].every((q) => G.inPoly(q, r.pts));
@@ -239,6 +286,7 @@
     const p = ctx.p, L = LVL(p, li), z0 = zOf(p, li), rooms = (p.rooms || []).filter((r) => (r.level || 0) === li && r.pts && r.pts.length >= 3 && !(N.isOutdoor && N.isOutdoor(r)));
     if (!rooms.length) return;
     ap3Trims(ctx, li, rooms, z0, L.height);
+    ap3Zones(ctx, li, rooms, z0);
     ap3CeilTpl(ctx, li, rooms, z0, L.height);
     ap3Sills(ctx, li, z0);
     ap3Secret(ctx, li, z0);

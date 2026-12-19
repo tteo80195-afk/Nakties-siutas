@@ -128,6 +128,26 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(st.n >= 4 && st.lines === 2 && st.tot > 0 && st.ral >= 60 && st.ncs >= 60 && st.trims >= 90 && st.stairs >= 30, 'laiptų apdaila: eilutės, RAL / NCS spalvos, grindjuostės duomenys', JSON.stringify(st));
   const sk = await pg.evaluate(() => { N.App.select({ kind: 'item', id: 'ap-stairs' }); return new Promise((r) => setTimeout(() => r(!!document.querySelector('#pb [data-ip="apdaila-laiptai"] [data-ap-st="tread"]')), 600)); });
   chk(sk, 'laiptų skydelio dalis rodoma', '');
+  // ---------- plytelių zonos, BOM ----------
+  const zn = await pg.evaluate(async () => {
+    const A = N.App, Z = N.Apdaila.zones, r = A.p.rooms.find((x) => x.type === 'bath');
+    const tile = Object.values(N.MAT).find((m) => m.group === 'tile' && /eglut/i.test(m.name)) || Object.values(N.MAT).find((m) => m.group === 'tile');
+    const q = Z.quote(A.p, r.id, 'surround', { mat: tile.id, border: { col: '#c9a227' } });
+    const full = Z.make(A.p, r, 'surround', { mat: tile.id });
+    const gross = full.reduce((s, z) => s + (z.s1 - z.s0) * (z.y1 - z.y0) / 1e4, 0), net = full.reduce((s, z) => s + Z.area(A.p, r, z), 0);
+    const ap = Z.apply(A.p, r.id, 'shower', { mat: tile.id, border: { col: '#2b2b2c', y: 150 } }); A.commit();
+    const L = Z.lines(A.p).filter((l) => l.room === r.id);
+    const fp = Object.values(N.MAT).find((m) => m.group === 'floor' && m.src); A.p.rooms.forEach((x) => { if (!N.isOutdoor(x)) x.floor = fp.id; });
+    const bom = N.Apdaila.bom(A.p), groups = [...new Set(bom.map((b) => b.group))];
+    const sum = bom.reduce((s, b) => s + b.total, 0);
+    const cl = Z.clear(A.p, r.id, 'shower');
+    const bad = Z.quote(A.p, r.id, 'shower', { mat: 'nera' });
+    return { qd: q.delta, area: q.area, gross, net, applied: ap.ok, lines: L.map((l) => l.kind).join(','), groups: groups.join(','), nb: bom.length, sum: Math.round(sum), removed: cl.removed, bad: bad.ok };
+  });
+  chk(zn.qd > 0 && zn.net < zn.gross && zn.applied && /tile-zone/.test(zn.lines) && /tile-border/.test(zn.lines) && zn.removed === 2 && zn.bad === false, 'plytelių zonos: kaina, angos išpjautos, listeliai, išvalymas', JSON.stringify(zn));
+  chk(/Grindys/.test(zn.groups) && /Langai/.test(zn.groups) && /Durys/.test(zn.groups) && zn.nb > 5 && zn.sum > 1000, 'BOM: grindys, langai, durys, kiekiai ir sumos', zn.groups + ' n=' + zn.nb);
+  const gl = await pg.evaluate(() => { const D = N.APDAILA; return { tiles: Object.values(N.MAT).filter((m) => m.group === 'tile').length, joint: typeof N.Apdaila.zones.borders[1].id, gloss: !!N.MAT['tile-white-metro'] }; });
+  chk(gl.tiles > 50, 'plytelių sąrašas pakankamas zonoms', JSON.stringify(gl));
   chk(errs.length === 0, 'be klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log('APDAILA SKYDELIS: ' + (failN ? 'KLAIDA ' : 'OK ') + okN + '/' + (okN + failN));
   await b.close(); srv.close(); process.exit(failN ? 1 : 0);
