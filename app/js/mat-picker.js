@@ -64,7 +64,7 @@
       const S = I.shop, dec = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
       const shopTip = S ? [t('Parduotuvėje: {p} €/{u}', { p: dec(S.price), u: S.unit }) + (S.loyalty ? ' (' + t('lojalumo {p} €', { p: dec(S.loyalty) }) + ')' : ''),
         S.pack && S.pack.m2 ? t('Pakuotė: {m} m²', { m: dec(S.pack.m2) }) + (S.pack.unit === 'l' ? ' (' + dec(S.pack.qty) + ' l)' : '') : '', t('Šaltinis: {s}, {d}', { s: S.source, d: S.date }) + (S.assumption ? ' – ' + t('prielaida – tikslinama') : '')].filter(Boolean) : [];
-      const tip = [m.name, I.size, I.code ? `${price} (${I.code}${I.mult && I.mult !== 1 ? ' × ' + String(I.mult).replace('.', ',') : ''})` : '', ...shopTip, I.lic ? t('Licencija: {l}', { l: I.rec && I.rec.source ? I.rec.source.license + ' – ' + I.rec.source.name : I.lic }) : ''].filter(Boolean).join('\n');
+      const tip = [t(m.name), m.src ? t('Šaltinis: {s} ({c}), {d}; gaminys {p} €/m² (be įrengimo; prielaida – tikslinama)', { s: m.src.shop, c: m.src.country, d: m.src.date, p: String(m.src.eur).replace('.', ',') }) : '', I.size, I.code ? `${price} (${I.code}${I.mult && I.mult !== 1 ? ' × ' + String(I.mult).replace('.', ',') : ''})` : '', ...shopTip, I.lic ? t('Licencija: {l}', { l: I.rec && I.rec.source ? I.rec.source.license + ' – ' + I.rec.source.name : I.lic }) : ''].filter(Boolean).join('\n');
       const shopLine = S ? `<small class="mp-i mp-src">${esc(S.source.split('/')[0] + (S.pack && S.pack.m2 ? ' · ' + t('pak. {m} m²', { m: dec(S.pack.m2) }) : ''))}</small>` : '';
       return `<button class="swb mp-b${cur === m.id ? ' on' : ''}" data-${attr}="${esc(m.id)}"${extraAttr ? extraAttr(m) : ''} title="${esc(tip)}" data-mp-id="${esc(I.rec ? I.rec.id : '')}"><canvas data-sw="${esc(m.id)}" width="80" height="44"></canvas>${esc(m.short)}` +
         `<em style="font-style:normal;color:var(--mut)">${esc(price)}</em>${S ? (N.UI ? N.UI.badge('shop', null, 'mp-shop') : `<span class="mp-shop">${esc(t('parduotuvė'))}</span>`) : ''}${N.UI && I.price == null ? N.UI.badge('noprice') : ''}${I.size || I.lic ? `<small class="mp-i">${esc([I.size, I.lic].filter(Boolean).join(' · '))}</small>` : ''}${shopLine}</button>`;
@@ -155,6 +155,80 @@
     q.rooms.forEach((r) => { if (ids.has(r.id)) setOf(r, f, id); });
     return { rooms: L.map((r) => r.id), names: L.map((r) => r.name), delta: L.length ? totalOf(q) - totalOf(p) : 0 };
   }
+  /* ================= Gryna apdailos taikymo API (be DOM): N.Apdaila.finish – paruošta prijungti prie P daikto skydelio =================
+     slot: floor | wall | ceil | tile (kambario laukai r.floor / r.wall / r.ceil / r.tile.mat); scope: room (tik šis kambarys) | type (to paties tipo) |
+     wet (šlapios patalpos) | all (visi vidaus kambariai). Plytelės – tik šlapioms patalpoms, sienos / lubos – be pirties (kaip scopeRooms).
+     scopeOf(p, roomId, slot, scope) → [kambariai]; quote(...) → { ok, rooms, names, delta (€ sąmatoje), before, after } projekto nekeičia;
+     apply(...) → keičia p ir grąžina tą patį (+ p._rev++); skydelis kviečia N.App.commit() = vienas atšaukimo žingsnis.
+     applySide(p, roomId, sideIdx, matId|null) – viena siena (akcentinė, r.sideMat); sideQuote – jos kaina. Mat id gali būti atspalvis „id~rrggbb“. */
+  const SLOT = { floor: 'floor', wall: 'wall', ceil: 'ceil', tile: 'tile' };
+  function scopeOf(p, r0, f, scope) {
+    if (!r0 || (N.isOutdoor && N.isOutdoor(r0))) return [];
+    if (scope === 'room') return [r0];
+    // pats pasirinktas kambarys įeina tik jei patenka į apimtį (plytelės / „wet“ – tik šlapios; sienos ir lubos – ne pirtis)
+    const self = (f === 'tile' || scope === 'wet' ? wetOf(r0) : true) && (f === 'floor' || r0.type !== 'sauna');
+    return (self ? [r0] : []).concat(scopeRooms(p, r0, f, scope));
+  }
+  function finishArgs(p, roomId, slot, scope, id) {
+    const f = SLOT[slot], r0 = p && p.rooms && p.rooms.find((r) => r.id === roomId);
+    if (!f) return { ok: false, reason: 'Nežinomas lizdas „' + slot + '“ (floor | wall | ceil | tile)' };
+    if (!r0) return { ok: false, reason: 'Kambarys nerastas' };
+    if (N.isOutdoor && N.isOutdoor(r0)) return { ok: false, reason: 'Lauko zonai vidaus apdaila netaikoma' };
+    if (!['room', 'type', 'wet', 'all'].includes(scope)) return { ok: false, reason: 'Nežinoma apimtis „' + scope + '“ (room | type | wet | all)' };
+    if (id && !N.MAT[id] && !ensureId(id)) return { ok: false, reason: 'Nežinoma medžiaga „' + id + '“' };
+    if (f === 'tile' && scope === 'room' && !wetOf(r0)) return { ok: false, reason: 'Sienų plytelės taikomos šlapioms patalpoms' };
+    return { ok: true, f, r0 };
+  }
+  function finishQuote(p, roomId, slot, scope, id) {
+    const a = finishArgs(p, roomId, slot, scope, id);
+    if (!a.ok) return a;
+    const L = scopeOf(p, a.r0, a.f, scope).filter((r) => curOf(r, a.f) !== id);
+    if (!L.length) return { ok: true, rooms: [], names: [], delta: 0, before: totalOf(p), after: totalOf(p) };
+    const q = N.clone(p);
+    q._rev = (p._rev || 0) + 500000 + Math.floor(Math.random() * 1e6);
+    const ids = new Set(L.map((r) => r.id));
+    q.rooms.forEach((r) => { if (ids.has(r.id)) setOf(r, a.f, id); });
+    const before = totalOf(p), after = totalOf(q);
+    return { ok: true, rooms: L.map((r) => r.id), names: L.map((r) => r.name), delta: Math.round((after - before) * 100) / 100, before, after };
+  }
+  function finishApply(p, roomId, slot, scope, id) {
+    const a = finishArgs(p, roomId, slot, scope, id);
+    if (!a.ok) return a;
+    const r = finishQuote(p, roomId, slot, scope, id);
+    if (!r.ok || !r.rooms.length) return r;
+    const ids = new Set(r.rooms);
+    p.rooms.forEach((x) => { if (ids.has(x.id)) setOf(x, a.f, id); });
+    if (p._rev != null) p._rev++;
+    return r;
+  }
+  function sideArgs(p, roomId, i, id) {
+    const r = p && p.rooms && p.rooms.find((x) => x.id === roomId);
+    if (!r) return { ok: false, reason: 'Kambarys nerastas' };
+    if (N.isOutdoor && N.isOutdoor(r)) return { ok: false, reason: 'Lauko zonai vidaus apdaila netaikoma' };
+    if (!(i >= 0 && i < r.pts.length)) return { ok: false, reason: 'Nėra sienos nr. ' + i };
+    if (id && id !== '-' && !N.MAT[id] && !ensureId(id)) return { ok: false, reason: 'Nežinoma medžiaga „' + id + '“' };
+    return { ok: true, r };
+  }
+  function sideQuote(p, roomId, i, id) {
+    const a = sideArgs(p, roomId, i, id);
+    if (!a.ok) return a;
+    const q = N.clone(p);
+    q._rev = (p._rev || 0) + 500000 + Math.floor(Math.random() * 1e6);
+    setSide({ p: q }, roomId, i, id);
+    const before = totalOf(p), after = totalOf(q);
+    return { ok: true, rooms: [roomId], side: i, delta: Math.round((after - before) * 100) / 100, before, after };
+  }
+  function sideApply(p, roomId, i, id) {
+    const a = sideArgs(p, roomId, i, id);
+    if (!a.ok) return a;
+    const r = sideQuote(p, roomId, i, id);
+    setSide({ p }, roomId, i, id);
+    if (p._rev != null) p._rev++;
+    return r;
+  }
+  N.Apdaila = N.Apdaila || {};
+  N.Apdaila.finish = { slots: Object.keys(SLOT), scopes: ['room', 'type', 'wet', 'all'], scopeOf: (p, roomId, slot, scope) => scopeOf(p, p.rooms.find((r) => r.id === roomId), SLOT[slot], scope), quote: finishQuote, apply: finishApply, sideQuote, applySide: sideApply };
+
   let pending = null;
   function bulkBar(attr) {
     const A = N.App, sel = A && A.sel, f = FIELD[attr];
