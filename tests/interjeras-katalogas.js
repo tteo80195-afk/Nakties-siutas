@@ -133,6 +133,25 @@ srv.listen(0, async () => {
   const after = await pg.evaluate(() => { const it = N.App.p.items.find((x) => x.id === 'swq'); return { cat: it.cat, x: it.x, rot: it.rot }; });
   ok(after.cat !== 'ik-sofa-skand' && after.rot === 0, `paspaudus siūlymą daiktas pakeistas (${after.cat}), vieta išlikusi`);
 
+  // 5d. Katalogo paieška ir filtrai: tipas, medžiaga, gamintojas
+  const cf = await pg.evaluate(() => {
+    const A = N.App, cnt = (h) => { const m = /Rasta: (\d+)/.exec(h); return m ? +m[1] : -1; };
+    A.catQuery = ''; A.catGroup = 'Svetainė'; A.catSort = 'pa';
+    const html0 = N.CatUI.catalog(A);
+    const has = (h, k) => new RegExp('data-cuf="' + k + '"').test(h);
+    const opts = (h, k) => { const m = new RegExp('data-cuf="' + k + '"[^>]*>([\\s\\S]*?)</select>').exec(h); return m ? [...m[1].matchAll(/value="([^"]+)"/g)].map((x) => x[1]) : []; };
+    A.catKind = 'real'; // jau su filtru → per katalogo įrašus
+    const h1 = N.CatUI.catalog(A), n1 = cnt(h1), subs = opts(h1, 'sub'), mats = opts(h1, 'mat'), brands = opts(h1, 'brand');
+    A.catSubG = A._catG; A.catSub = subs[0]; const n2 = cnt(N.CatUI.catalog(A));
+    A.catSub = ''; A.catMat = mats[0]; const n3 = cnt(N.CatUI.catalog(A));
+    A.catMat = ''; A.catBrand = brands[0]; const n4 = cnt(N.CatUI.catalog(A));
+    A.catBrand = 'Nėra tokio'; const n5 = cnt(N.CatUI.catalog(A));
+    A.catBrand = ''; A.catMat = ''; A.catSub = ''; A.catKind = ''; A.catSort = '';
+    return { has: has(h1, 'sub') && has(h1, 'mat') && has(h1, 'brand'), n1, n2, n3, n4, n5, subs: subs.length, mats: mats.length, brands: brands.length };
+  });
+  ok(cf.has && cf.subs > 1 && cf.mats > 1 && cf.brands > 1, `katalogo filtrai: tipas (${cf.subs}), medžiaga (${cf.mats}), gamintojas (${cf.brands})`);
+  ok(cf.n2 > 0 && cf.n2 < cf.n1 && cf.n3 > 0 && cf.n3 < cf.n1 && cf.n4 > 0 && cf.n4 <= cf.n1 && cf.n5 === 0, `filtrai siaurina rezultatus: ${cf.n1} → tipas ${cf.n2}, medžiaga ${cf.n3}, gamintojas ${cf.n4}, nėra ${cf.n5}`);
+
   // 6. Vartotojui matomi tekstai: be vidinio žargono
   await pg.evaluate(() => { const A = N.App; if (A && A.plan) { A.plan.toolOpt.cat = 'ik-sofa-skand'; } });
   const txt = await pg.evaluate(() => {

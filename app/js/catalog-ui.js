@@ -14,6 +14,7 @@
   /** Paieškos indeksas katalogo įrašams (kuriamas vieną kartą įrašų sąrašui): tekstas (pavadinimas, grupė, pogrupis, medžiaga, raktažodžiai,
       parduotuvė – gamintojas ir serija yra pavadinime, pvz. „IKEA KIVIK“), spalvos tonas, parduotuvė, grupė. */
   let IDX = null;
+  const trim1 = (v) => { const x = String(v || '').split(/\s*[,/]\s*/)[0].trim(); return x ? x[0].toUpperCase() + x.slice(1).toLowerCase() : ''; };
   const indexOf = (E) => {
     if (IDX && IDX.E === E) return IDX;
     const m = new Map(), shops = new Set();
@@ -22,7 +23,8 @@
       const shop = e.source && e.source.real ? e.source.label || '' : '';
       if (shop) shop.split(', ').forEach((x) => shops.add(x));
       const col = e.color || (it.colors && it.colors[0] && it.colors[0][0]) || it.color || '';
-      m.set(e, { text: norm([e.name, it.name, it.grp, it.kw, r && r.sub, r && r.mat, r && r.color, shop].join(' ')), tone: col && N.toneOf ? N.toneOf(col) : '', shop, grp: it.grp || '' });
+      const mat = trim1((r && r.mat) || ''), brand = (r && r.brand) || (it.ik && it.ik.brand) || '';
+      m.set(e, { text: norm([e.name, it.name, it.grp, it.kw, r && r.sub, r && r.mat, r && r.color, shop].join(' ')), tone: col && N.toneOf ? N.toneOf(col) : '', shop, grp: it.grp || '', sub: it.sub || (r && r.sub) || '', mat, brand });
     });
     IDX = { E, m, shops: [...shops].sort() };
     return IDX;
@@ -121,10 +123,13 @@
       } else items = all.filter((it) => it.grp === g).sort((a, b) => (b.pop || 0) - (a.pop || 0));
       const sf = app.catSrc || '';
       const df = app.catDepth || '', tf = app.catTone || '', kf = app.catKind || '', shf = app.catShop || '', so = app.catSort || '';
-      const extra = !!(df || tf || kf || shf || so); // S5: papildomi filtrai ir rikiavimas – per katalogo įrašus (tikros prekės, variantai, parametriniai)
+      app._catG = g;
+      const subOk = app.catSubG === g && !q ? app.catSub || '' : '', mf = app.catMat || '', bf = app.catBrand || '';
+      const extra = !!(df || tf || kf || shf || so || subOk || mf || bf); // S5: papildomi filtrai ir rikiavimas – per katalogo įrašus (tikros prekės, variantai, parametriniai)
       items = items.filter((it) => inRange(itemPrice(it), pf) && inRange(it.w || 0, wf) && (!sf || (sf === 'kat') === !!it.kat));
       const recSet = new Set(recent());
       const title = mode === 'stairs' ? 'Laiptai' : mode === 'outdoor' ? 'Aplinka' : 'Baldai ir įranga';
+      const allSetH = new Set(all.map((it) => it.id));
       let h = `<div><h2>${title}</h2><label class="f"><input id="f-cq" type="text" placeholder="${mode === 'outdoor' ? 'Ieškoti, pvz., kubilas' : 'Ieškoti, pvz., lova, spinta'}" value="${esc(app.catQuery || '')}"></label>`;
       if (groups.length > 1 && !q) h += `<div class="chips">${groups.map((x) => `<button class="chip${x === g ? ' on' : ''}" data-cg="${x}">${x === '__pop' ? '★ Dažniausi' : x}</button>`).join('')}</div>`;
       if (mode !== 'stairs') {
@@ -135,6 +140,15 @@
           + (N.TONES ? `<select data-cuf="tone" aria-label="Spalva">${opt([['', 'Bet kokia spalva']].concat(N.TONES.map((x) => [x, x[0].toUpperCase() + x.slice(1)])), tf)}</select>` : '')
           + `<select data-cuf="kind" aria-label="Rūšis">${opt(KIND_F, kf)}</select>`
           + (SH.length ? `<select data-cuf="shop" aria-label="Parduotuvė">${opt([['', 'Visos parduotuvės']].concat(SH.map((x) => [x, x])), shf)}</select>` : '')
+          + (() => {
+            if (!N.catalogEntries) return '';
+            const E0 = N.catalogEntries(), X0 = indexOf(E0), inG = (e) => q || g === '__pop' || X0.m.get(e).grp === g, ok = (e) => allSetH.has(e.cat) && inG(e);
+            const uniq = (k) => { const c = new Map(); E0.forEach((e) => { if (!ok(e)) return; const v = X0.m.get(e)[k]; if (v) c.set(v, (c.get(v) || 0) + 1); }); return [...c.keys()].sort((a, b) => a.localeCompare(b, 'lt')); };
+            const subs = q ? [] : uniq('sub'), mats = uniq('mat'), brands = uniq('brand');
+            return (subs.length > 1 ? `<select data-cuf="sub" aria-label="Tipas">${opt([['', 'Visi tipai']].concat(subs.map((x) => [x, x])), subOk)}</select>` : '')
+              + (mats.length > 1 ? `<select data-cuf="mat" aria-label="Medžiaga">${opt([['', 'Bet kokia medžiaga']].concat(mats.map((x) => [x, x])), mf)}</select>` : '')
+              + (brands.length > 1 ? `<select data-cuf="brand" aria-label="Gamintojas">${opt([['', 'Visi gamintojai']].concat(brands.map((x) => [x, x])), bf)}</select>` : '');
+          })()
           + `<select data-cuf="sort" aria-label="Rikiavimas">${opt(SORT_F, so)}</select></div>`;
       }
       // paieška – per katalogo įrašus (catalog-variants.js). T37: pirma tikros prekės (su šaltiniu), tada parametriniai baldai;
@@ -148,7 +162,7 @@
         const txtOk = (e) => !toks.length || toks.every((tk) => X.m.get(e).text.includes(tk)) || N.entryMatches(e, q);
         const kindOk = (e) => !kf || (kf === 'real' ? e.real : !e.real);
         let ents = E.filter((e) => allSet.has(e.cat) && (e.kind !== 'size' || withNum) && grpOk(e) && inRange(e.price, pf) && inRange(e.w || 0, wf) && inRange(e.d || 0, df)
-          && (!sf || (sf === 'kat') === (e.src === 'kat')) && kindOk(e) && (!tf || X.m.get(e).tone === tf) && (!shf || X.m.get(e).shop.split(', ').includes(shf)) && txtOk(e))
+          && (!sf || (sf === 'kat') === (e.src === 'kat')) && kindOk(e) && (!tf || X.m.get(e).tone === tf) && (!subOk || X.m.get(e).sub === subOk) && (!mf || X.m.get(e).mat === mf) && (!bf || X.m.get(e).brand === bf) && (!shf || X.m.get(e).shop.split(', ').includes(shf)) && txtOk(e))
           .map((e, i) => [e, i]);
         const cmp = so === 'pa' ? (a, b) => (a[0].price || 1e12) - (b[0].price || 1e12) : so === 'pd' ? (a, b) => (b[0].price || 0) - (a[0].price || 0)
           : so === 'name' ? (a, b) => a[0].name.localeCompare(b[0].name, 'lt') : (a, b) => KIND_RANK[a[0].kind] - KIND_RANK[b[0].kind] || a[1] - b[1];
@@ -333,8 +347,9 @@
       if (el.id === 'cu-fstyle') { app._cuFStyle = el.checked; return true; }
       if (el.classList && el.classList.contains('cu-fdecor')) { app._cuDecor = el.checked; return true; }
       if (el.dataset && el.dataset.cuf) {
-        const K = { price: 'catPrice', src: 'catSrc', width: 'catWidth', depth: 'catDepth', tone: 'catTone', kind: 'catKind', shop: 'catShop', sort: 'catSort' }[el.dataset.cuf];
+        const K = { price: 'catPrice', src: 'catSrc', width: 'catWidth', depth: 'catDepth', tone: 'catTone', kind: 'catKind', shop: 'catShop', sort: 'catSort', sub: 'catSub', mat: 'catMat', brand: 'catBrand' }[el.dataset.cuf];
         if (K) app[K] = el.value;
+        if (el.dataset.cuf === 'sub') app.catSubG = app._catG;
         app.renderPanel();
         return true;
       }

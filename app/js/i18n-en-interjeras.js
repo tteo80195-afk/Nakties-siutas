@@ -11,6 +11,7 @@
     "prielaida – tikslinama": "assumption – to be refined",
     "Šviestuvai": "Lighting",
     "Kita spalva": "Other colour",
+    "Visi tipai": "All types",
     "Kitas dydis": "Other size",
     "Kitos prekės": "Other products",
     "Ieškoti pagal pavadinimą, medžiagą…": "Search by name or material…",
