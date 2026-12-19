@@ -18,6 +18,8 @@ srv.listen(0, async () => {
     const C = N.Core, BAD = /trūksta|pagal užklausą|lape nėra|kainos nėra/;
     const CFG = [['ikea-pax', { L: 300, door: 'sliding', sections: ['drawers', 'drawers', 'rail', 'rail', 'rail', 'rail'], ceil: 260 }], ['ikea-enhet', { L: 300, wall: true, tall: true }], ['vietine-vento', { L: 300, wall: true, tall: true }]];
     const run = () => CFG.map(([id, c]) => { const r = C.resolve(id, c); return { id, price: r.price, badNames: r.lines.filter((l) => BAD.test(l.name)).map((l) => l.code), missing: r.lines.filter((l) => l.src === 'missing').map((l) => l.code), partsMissing: (r.parts || []).filter((x) => x.missing).map((x) => x.code) }; });
+    // 2026-12-19: K jau įrašė šiuos kodus – „before“ būsenai laikinai pašaliname
+    Object.keys(N.PRICES).filter((k) => /^PF-(PAX-(DRAWER|SLIDE)|ENHET-(DOORS|B40|B80)|VENTO-W)/.test(k)).forEach((k) => { delete N.PRICES[k]; }); N.PRICES_REV = (N.PRICES_REV || 0) + 1;
     const before = run();
     const codes = { 'PF-PAX-DRAWER50': 25, 'PF-PAX-DRAWER75': 30, 'PF-PAX-DRAWER100': 35, 'PF-PAX-SLIDE': 85, 'PF-ENHET-DOORS': 13, 'PF-ENHET-B40': 75, 'PF-ENHET-B80': 115, 'PF-VENTO-W30': 33, 'PF-VENTO-W50': 44, 'PF-VENTO-W60': 50, 'PF-VENTO-W80': 62 };
     Object.entries(codes).forEach(([k, m]) => (N.PRICES[k] = { m, d: 0, h: 0, u: 'vnt', name: k, src: 'kat', est: true }));

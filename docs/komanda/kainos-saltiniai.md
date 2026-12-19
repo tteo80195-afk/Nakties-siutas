@@ -1,0 +1,87 @@
+# K – kainų šaltinių registras (2026-12-19)
+
+Kiekviena K pataisyta kaina: reikšmė, šaltinis, data, patikimumas. Kodas – `app/js/prices.js` (`N.PRICE_REV`). Paieška atlikta 2026-12-19 (viešos skelbimų svetainės, IKEA šalių puslapiai); **tai skelbimų ir kainoraščių orientyrai, ne rinkos statistika** – tikslinti gavus rangovų pasiūlymus. „Patikrinta“ = rasta konkreti kaina su nuoroda; „prielaida“ = išvesta, rodoma „prielaida – tikslinama“.
+
+| Kodas | Pavadinimas | Kaina (m + d) | Šaltinis | Data | Būsena |
+|---|---|---|---|---|---|
+| PF-PAX-DRAWER50 | KOMPLEMENT stalčius 50×58 | 25 € | IKEA AT (ikea.com/at/en/p/komplement-drawer-white-70246758) 2026-02 | 2026-12-19 | prielaida (ikea.lt nepatikrinta) |
+| PF-PAX-DRAWER75 | KOMPLEMENT stalčius 75×58 | 30 € | IKEA AT, 2026-02 (akcija 27 €) | 2026-12-19 | prielaida |
+| PF-PAX-DRAWER100 | KOMPLEMENT stalčius 100×58 | 35 € | IKEA BE / DE (ikea.com/de/en/p/komplement-drawer-dark-grey-90509193), 2026-03 | 2026-12-19 | prielaida |
+| PF-PAX-SLIDE | PAX stumdomos durys, vienam varstui | 85 + 12 € | IKEA EE / LV: HASVIK 150×236 pora 170 €; AULI veidrodis 270 €/pora; montavimas – prielaida | 2026-12-19 | prielaida |
+| PF-ENHET-DOORS | ENHET durys + rankenėlė | 13 + 3 € | IKEA AT 2026-10: durys 40×75 – 11 €; DRAGSMARK 2 vnt. 3–4 € | 2026-12-19 | prielaida |
+| PF-ENHET-B40 / B80 | ENHET apatinė spintelė 40 / 80 | 75 / 115 € | proporcingai lapo ENHET 60 (95 €) | 2026-12-19 | prielaida |
+| PF-VENTO-W30…W80 | VENTO pakabinamos spintelės | 33 / 44 / 50 / 62 € | ≈ 75 % tos linijos apatinių (lapas PS-03.1) | 2026-12-19 | prielaida |
+| PAM-08 | Atraminė gelžbetonio sienutė | lapas 70 + 60 = 130 €/m² (nekeista) | informatoriai ~230 €/m² – klausimas savininkui (lapas „Užpildyta“) | 2026-12-19 | prielaida (dalinai patikrinta) |
+| STD-25 | Sniego užtvarai | 18 + 11,5 €/m | paslaugos.lt (sniego gaudyklių montavimas nuo 10–13 €/m); medžiagos – prielaida (skelbiu.lt 19,99 €, vienetas nenurodytas) | 2026-12-19 | darbas patikrintas, medžiagos prielaida |
+| PER-03 | Medinės lubos su šiltinimu | 24 + 18 = 42 €/m² | sijos C24 ~8 + darbas ~8; biri vata 10–12 €/m² ir garo barjeras nuo 7 €/m² (paslaugos.lt perdangos šiltinimas); kainų pokalbis 2026-12-14: 40–45 | 2026-12-19 | prielaida (komponentų patikra 35–45) |
+| APL-ZEM-01 | Kasimas + grunto išvežimas | 16,5 €/m³ | paslaugos.lt: mini ekskavatorius 35–55 €/h, savivartis nuo 30 € pristatymas; mažiems kiekiams skelbiama ~25 €/m³; namo mastelio kiekiams 12–18 | 2026-12-19 | prielaida |
+| APL-03 | Trinkelės (įrengtos) | 27 + 25 = 52 €/m² | DNG-01 (12 + 15) + DNG-02 pagrindas (15 + 10); paslaugos.lt: pilkos trinkelės su medžiagomis 23–50 €/m², pilnas „sumuštinis“ nuo 42–48, granitas / klinkeris nuo 50 | 2026-12-19 | patikrinta (intervalas) |
+| APL-06 | Terasa prie namo (maumedis / WPC) | 48,5 + 40,5 = 89 €/m² | TER-02 / TER-03 (85) + poliai TER-04 ~4,4 €/m²; paslaugos.lt: pušis su medžiagomis 50–90 €/m², maumedis / WPC ~115 (neaišku, ar įrengta) | 2026-12-19 | patikrinta (intervalas) |
+| LAN-05 (HST) | Pakeliamas-stumdomas langas | 610 + 60 €/m² (lapas); alu daugiklis ≤ ×1,6 | LT viešų HST kainų nerasta (skelbiu.lt: naudota Aliplast stumdoma 3,2×2,3 m – 2 000 €, ≈ 270 €/m², ne HST); ribos – vufold.co.uk £780–820/m² | 2026-12-19 | **prielaida – reikia 3 rangovų pasiūlymų** |
+
+## Lauko dangų palyginimas (įrengta, €/m²)
+
+| Danga | Lapas „Aplinka“ (sistema) | Senas „Katalogas“ | Rinka (skelbimai) | Sprendimas |
+|---|---|---|---|---|
+| Trinkelės 6 cm | DNG-01 27 + DNG-02 pagrindas 25 = 52 (+ bortai DNG-05 7 + 8 €/m, + kasimas APL-ZEM-01) | APL-03 65 | 23–50 su medžiagomis, „sumuštinis“ 42–48 | APL-03 → 52 |
+| Pušies terasa | TER-01 67 + poliai 4,4 = 71 | – | 50–90 | nekeista |
+| Maumedis / WPC terasa | TER-02/03 85 + 4,4 = 89 | APL-06 95 | 90–115 | APL-06 → 89 |
+
+## Informatorių duomenų palyginimas (data/informatoriai/darbai.csv, nasumas.csv; 2026-12-19)
+
+| Kodas | Mūsų darbas (d) | Informatoriai | Išvada |
+|---|---|---|---|
+| PAM-08 atraminė sienutė | palikta lapo 130 €/m² (P/L testas: `est` tik APL-*); informatoriai ~230 – savininkui | grąžinta |
+| APL-ZEM-01 kasimas | 16,5 €/m³ | ekskavatorius 36 €/h (30–45), mini 32, savivartis 35 €/h, išvežimas 8–20 €/m³ | sutampa, nekeista |
+| DNG-01 trinkelių klojimas | 15 €/m² | 15 €/m² (11–30) | sutampa |
+| APL-05 veja | 2 €/m² | 2 €/m² (0–4) | sutampa |
+| STD-01 stogo dengimas | 14 €/m² | 16 (9–20); slaitinis stogas gegnės + danga 25 (23–30) | sutampa |
+| STD-09 lietaus sistema | 10 €/m | 8 (6–10) | sutampa |
+| SAP-01 vidaus tinkas | 9 €/m² | 9 (6–11) | sutampa |
+| SAP-02 glaistymas + dažymas | 7 €/m² | glaistymas 8 + dažymas 8 = 16 (be medžiagų) | **mažas** (lentelė) – rodoma kaip „prielaida“, tikrinti su rangovu |
+| SAP-04 sienų plytelės | 30 €/m² | 21 (15–25) | lentelė šiek tiek aukštesnė |
+| LAN-06 langų montavimas | 54 €/m² | 25 (15–40) | lentelė aukštesnė (šiltas montavimas su juostomis) |
+| SIE-01 keramikos mūras | 30 €/m² | 16 (12–17), tik mūrijimas | lentelė apima ir sąramas, pastolius |
+| INZ-02 šilumos siurblys | 7 500 + 1 500 € kompl. | įranga 3 423 € monoblokas (3 300–7 200 split su boileriu) + montavimas 300–600 € | lentelė viršutinė riba |
+
+Našumas (`nasumas.csv`): keraminių blokelių mūras ~16 m²/d vienam mūrininkui (tiekėjo teiginys, ~30 min/m²); glaistymas 120 m²/d rankiniu, 600 mechanizuotu; betonas 7 d. iki apkrovos, 28 d. projektinis stiprumas, grindų betonas džiūsta 28 d., šildomų grindų pirmas kaitinimas po 21 d. (patikrinta) – sutampa su `data/schedule` laukimais (betonas 7, perdanga 14–28, lyginamasis sluoksnis ~1 sav./cm). K sklypo darbų normos (`productivity.siteNorms`) informatorių dar neturi – lieka „prielaida – tikslinama“.
+
+## 2026-12-19 (2): APLINKA / IŠORĖ prašymai ir likusios „≈“ kainos
+
+Visos eilutės – `N.PRICE_REV` (`app/js/prices.js`); šaltiniai – skelbimų / parduotuvių orientyrai, ne statistika.
+
+| Kodas | Kaina (m + d) | Šaltinis / pastaba |
+|---|---|---|
+| APL-ZEM-02 kasimas | 0 + 3,5 €/m³ | ekskavatorius 30–45 €/val. (paslaugos.lt kainų lentelė 2026, informatorių darbai.csv), ~10 m³/val. – prielaida |
+| APL-ZEM-03 išvežimas | 0 + 13 €/m³ | skelbimai: grunto / statybinių atliekų išvežimas 10–30 €/m³; savivartis 28–40 €/val. – prielaida |
+| APL-LYG-01 lyginimas | 0 + 1,5 €/m² | finonamai.lt mechanizuotas nuo 1,2 €/m²; lyginimas 30–45 €/val. – prielaida |
+| APL-COK-01 cokolis | 55 + 40 €/m² | monolitinė siena 25 cm; informatorių atraminė siena 120–800 €/m³ – prielaida |
+| DNG-01 | 16 + 15 €/m² | BM kainynas 17, Brikers 16, Senukai 10,5–14 (IŠORĖ lauko-dangos.json); įrengta su DNG-02 = 56 |
+| DNG-02B | 15,5 + 10 €/m² | sunkiojo transporto pagrindas, kiemodarbai.lt (per IŠORĘ) – prielaida |
+| STD-21 / 22 / 25 | 13+9 / 8+8 / 8+11,5 €/m | IŠORĖ stogo-priedai.json medianos: kraigas 12,6, vėjalentė 7,8, sniego užtvarai 5,9–8 |
+| LAN-07 / LAN-08 | 12+18 / 7+15 €/m | informatorių palangių montavimas 10–20 €/m; IŠORĖ palangė 4,9 €/m (3,6–6,7) |
+| TVR-01B / 01C / PAM / MED | 22,5+12 / 36,5+13 / 8+2 / 45+25 | tvora.eu 2D 21–24, 2DS 36,6 €/m (su stulpais), DOX pamatas 8,1 €/m; termomedžio tvora 58–83 €/m² |
+| STK-01 (šaltinis) | 420 + 220 €/m³ | C24 kalibruota 320–420 €/m³ (paslaugos.lt, skelbiu.lt) |
+| STK-04 | 1,3 + 0,9 €/m² | difuzinė plėvelė 0,6–1,1 €/m², Tyvek Pro 2,25 (kaina24.lt / Ermitažas); buvo 2,4 |
+| Žiemos priemonės 5–10 %, laikinas šildymas 0,3 €/m²/d. | – | LT viešo šaltinio nerasta; šildymas – skaičiavimas (žr. JSON); lieka „prielaida – tikslinama“ |
+| INZ-81 / INZ-82 (nuotekų vamzdis, šulinys) | – | LT kainų nerasta paieškoje; lieka „įvertinimas“ |
+
+Informatorių palyginimas – `kainos-informatoriai.md` (generuojama `node data/informatoriai/palyginimas.js --write`).
+
+## 2026-12-19 (3) – nuotekos
+| Kodas | Kaina | Šaltinis | Būsena |
+|---|---|---|---|
+| INZ-81 PVC Ø160 vamzdis | 12 + 7 €/m (nekeista) | kaina24.lt / kainos.lt: Ø160 SN8 3 m 24,90–29,90 € ⇒ 8,3–10 €/m; SN4 6,7 €/m; skirtumas – jungtys, lenkiniai | medžiaga patikrinta, montavimas – prielaida |
+| INZ-82 šulinys Ø400, SIJ-01 HEB 180 | nekeista | viešų LT kainų neradau (rasti tik dangčiai ~31 €, betoniniai šuliniai 140–170 €; HEB – tik skelbimas be kainos €/m) | prielaida – tikslinama (reikia tiekėjo pasiūlymo) |
+
+## 2026-12-19 (4) – informatorių „medziagos.csv“ (83 eil.) ir „pataisos_ir_spragos.csv“
+| Tema | Informatoriai | Mūsų kaina | Išvada |
+|---|---|---|---|
+| Betonas C12–C30 su pristatymu | 95–115 €/m³ | PAM-01/03 medžiaga (lapas) | tinka, nekeista |
+| Mediena C24 | 370–450 €/m³ (UAB Medžio aibė) | STK-01 420 €/m³ | tinka |
+| Smėlis / žvyras | 11,5–14 €/m³ (+ pristatymas ~10) | INZ-84 medžiaga 16 €/m³ | šiek tiek aukščiau (užlaida) – palikta |
+| Armatūra D12 | 1,3–2,0 €/kg (1272–1986 €/t) | pagal betono receptą | tinka |
+| Fasado grafitinis EPS | 70–91 €/m³ (7–9 €/m² 10 cm) | SIL-01 4,3 €/m² (lapas, „Užpildyta“) | **klausimas savininkui:** kokiam storiui 4,3 €/m²? |
+| Plieninė stogo danga | 3,65–14,7 €/m² | STO-01 66 + 30 €/m² (viso su konstrukcija) | tinka |
+| Regioninė pataisa, sezoniškumas | **nerasta** (paslaugos.lt lentelės vienodos visoms savivaldybėms; žiemos priemonių % šaltinio nėra) | žiemos % 5–10 % – prielaida | lieka „prielaida – tikslinama“ |
+| Parapeto skarda STD-18 | darbas 12 €/m (cpm-construction) | darbas 11 €/m | tinka; medžiaga 16 €/m – prielaida |

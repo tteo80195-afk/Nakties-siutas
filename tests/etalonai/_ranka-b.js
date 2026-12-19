@@ -24,21 +24,21 @@ function offsetOut(P, o) {
 
 /* ---------- Kainos (€ su PVM vienetui, [medžiagos, darbas]) ----------
    Šaltinis: N.PRICES po sujungimo (app/js/prices.js + app/js/prices-sheet.js kainų lentelė, src „sheet“; STD-21, STD-22 – „est“),
-   nuskaityta 2026-12-14. Tai duomenys, ne kodas. */
+   nuskaityta 2026-12-14; 2026-12-19 atnaujinta pagal K kainų sutikrinimą (kainos.md, kainos-saltiniai.md): STD-21 13+9, STD-22 8+8, LAN-07 12+18, LAN-08 7+15, STK-04 1,3+0,9. Tai duomenys, ne kodas. */
 const PR = {
   'PAR-01': [0, 5500], 'PAR-02': [0, 700], 'PAR-03': [0, 280], 'PAR-04': [0, 2.5], 'PAR-05': [300, 150],
   'PAM-01': [105, 63], 'PAM-04': [0, 24], 'APL-ZEM-01': [0, 16.5], 'PAM-05': [65, 56], 'PAM-06': [33, 22], 'PAM-07': [85, 49],
   'SIE-01': [35, 20], 'SIE-05': [18, 22], 'SIE-06': [15, 19], 'SIE-07': [18, 36], 'PER-01': [60, 15],
   'LAI-01': [2400, 600], 'LAI-02': [1500, 1200],
-  'STO-01': [66, 30], 'STO-02': [72, 36], 'STO-04': [45, 15], 'STD-01': [24, 30], 'STD-06': [30, 24], 'STD-09': [12, 8], 'STD-21': [14, 9], 'STD-22': [11, 8],
+  'STO-01': [66, 30], 'STO-02': [72, 36], 'STO-04': [45, 15], 'STD-01': [24, 30], 'STD-06': [30, 24], 'STD-09': [12, 8], 'STD-21': [13, 9], 'STD-22': [8, 8],
   'SIL-01': [4.3, 2], 'SIL-04': [2.8, 1.5], 'SIL-05': [4.5, 1.5], 'FAS-01': [32, 28], 'FAS-06': [25, 25],
-  'LAN-01': [185, 0], 'LAN-05': [610, 60], 'LAN-06': [0, 54], 'LAN-07': [12, 24], 'LAN-08': [10, 30],
+  'LAN-01': [185, 0], 'LAN-05': [610, 60], 'LAN-06': [0, 54], 'LAN-07': [12, 18], 'LAN-08': [7, 15],
   'DUR-01': [200, 140], 'DUR-02': [440, 140], 'DUR-04': [95, 59],
   'GRI-01': [28, 11], 'GRI-04': [22, 8], 'GRI-05': [35, 9], 'GRI-07': [22, 24], 'GRI-09': [5, 4],
   'SAP-01': [7, 14.5], 'SAP-02': [4, 16], 'SAP-04': [28, 24], 'VON-06': [6, 6], 'LUB-01': [10, 28],
   // papildyta 2026-12-14 (pilnos sąmatos patikrai): aplinka (kainų lapo skyrius „Aplinka“), PVC A++ langai, stoglangiai, laminatas
   'LAN-11': [230, 0], 'LAN-15': [470, 135], 'GRI-03': [13, 7], 'LAI-04': [110, 40], 'STD-23': [25, 20],
-  'STK-01': [420, 220], 'STK-02': [0.65, 0.45], 'STK-03': [0.6, 0.35], 'STK-04': [2.4, 0.9], 'PER-01': [60, 15],
+  'STK-01': [420, 220], 'STK-02': [0.65, 0.45], 'STK-03': [0.6, 0.35], 'STK-04': [1.3, 0.9], 'PER-01': [60, 15],
   'SIJ-01': [150, 45], // prices.js „est“ (už 1 m HEB200, kitiems profiliams × kg/m ÷ 61,3) – TK-605 sija virš didelės angos
   'TVR-01': [14.5, 6], 'TVR-04': [900, 300], 'TVR-05': [150, 250], 'TVR-06': [340, 150], 'AUG-05': [1.5, 2], 'BAS-01': [15000, 5000],
 };
@@ -57,7 +57,7 @@ const PA = Object.assign({}, PR, {
   'INZ-66': [60, 60], 'INZ-67': [60, 50], 'INZ-68': [1950, 500], 'INZ-70': [2400, 400], 'INZ-71': [12, 8], 'INZ-72': [6, 6], 'INZ-73': [15, 10],
   'INZ-74': [450, 250], 'INZ-77': [250, 150], 'INZ-78': [60, 25], 'INZ-80': [5, 4], 'INZ-81': [12, 7], 'INZ-82': [220, 130], 'INZ-84': [16, 8],
   'INZ-85': [1.3, 0.7], 'PAR-06': [12, 10], 'APL-ZEM-01': [0, 16.5], // B8: tranšėjų kasimas; kainų pokalbis 2026-12-14: ≈ 16,5 €/m³ (prices.js „est“)
-  'STD-20': [18, 14], 'STD-21': [14, 9], 'STD-22': [11, 8],
+  'STD-20': [18, 14], 'STD-21': [13, 9], 'STD-22': [8, 8],
 });
 /** Eilučių filtras (JS išraiška naršyklėje su l) aritmetiškai tikrinamoms eilutėms: inžinerija, šviestuvai (ELE), turėklai (LAI-04) + extra. */
 const arithF = (extra) => `(l.stage === 'mep' || (l.stage !== 'extras' && /^ELE-|^LAI-04$/.test(l.id))${extra ? ' || ' + extra : ''})`;

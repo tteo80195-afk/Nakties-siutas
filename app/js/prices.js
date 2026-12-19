@@ -335,4 +335,71 @@
     }
   };
   if (window.SHEET_PRICES) N.mergeSheetPrices(window.SHEET_PRICES);
+
+  /* ---- K, 2026-12-19: kainų pataisos su šaltiniais (prices-sheet.js generuojamas iš lentelės ir ranka nekeičiamas, todėl pataisos – čia,
+     kraunamos PO lentelės sujungimo; site-prices.js kviečia N.applyPriceRev dar kartą po lapo „Aplinka“) ----
+     Eilutė: id, m, d (€/vnt), h; u, name – tik naujoms; source – šaltinis (paieška 2026-12-19; „±“ – skelbimų intervalas, ne statistika);
+     est: true – prielaida (src 'est', „prielaida – tikslinama“), kitaip eilutė lieka lentelės (src 'sheet').
+     Palyginimui: įrengtos dangos – pagrindas + danga (docs/komanda/kainos-saltiniai.md). */
+  const REV_DATE = '2026-12-19';
+  N.PRICE_REV = { date: REV_DATE, rows: [
+    // --- 1) kainų lapo spragos (ATASKAITA-2026-12-14, 5 sk.) ---
+    { id: 'PF-PAX-DRAWER50', m: 25, d: 0, h: 0, u: 'vnt', name: 'KOMPLEMENT stalčius 50×58', est: true, source: 'IKEA AT (ikea.com/at), 2026-02: 25 € (balta / tamsiai pilka); ikea.lt nepatikrinta' },
+    { id: 'PF-PAX-DRAWER75', m: 30, d: 0, h: 0, u: 'vnt', name: 'KOMPLEMENT stalčius 75×58', est: true, source: 'IKEA AT, 2026-02: 30 € (balta; akcija 27 €); ikea.lt nepatikrinta' },
+    { id: 'PF-PAX-DRAWER100', m: 35, d: 0, h: 0, u: 'vnt', name: 'KOMPLEMENT stalčius 100×58', est: true, source: 'IKEA BE / DE, 2026-03: 35 €; ikea.lt nepatikrinta' },
+    { id: 'PF-PAX-SLIDE', m: 85, d: 12, h: 0.4, u: 'vnt', name: 'PAX stumdomos durys (1 varstas su bėgeliu) ir montavimas', est: true, source: 'IKEA EE / LV, 2026: HASVIK 150×236 pora 170 € ⇒ ~85 € varstui su bėgeliu; AULI su veidrodžiu 270 € / pora (premium ~135 €); montavimas 12 € / varstui – prielaida' },
+    { id: 'PF-ENHET-DOORS', m: 13, d: 3, h: 0.1, u: 'vnt', name: 'ENHET durys su rankenėle ir pakabinimu', est: true, source: 'IKEA AT 2026-10: ENHET durys 40×75 – 11 €; DRAGSMARK rankenėlės 2 vnt. 3–4 €; kabinimas – prielaida' },
+    { id: 'PF-ENHET-B40', m: 75, d: 0, h: 0, u: 'vnt', name: 'ENHET apatinė spintelė 40', est: true, source: 'proporcingai lapo ENHET 60 (95 €); prielaida – tikslinama pagal ikea.lt' },
+    { id: 'PF-ENHET-B80', m: 115, d: 0, h: 0, u: 'vnt', name: 'ENHET apatinė spintelė 80', est: true, source: 'proporcingai lapo ENHET 60 (95 €); prielaida – tikslinama pagal ikea.lt' },
+    { id: 'PF-VENTO-W30', m: 33, d: 0, h: 0, u: 'vnt', name: 'VENTO pakabinama spintelė 30', est: true, source: '≈ 75 % tos pačios linijos apatinės D-30 (44,92 €, lapas PS-03.1); prielaida – tikslinama' },
+    { id: 'PF-VENTO-W50', m: 44, d: 0, h: 0, u: 'vnt', name: 'VENTO pakabinama spintelė 50', est: true, source: '≈ 75 % apatinės linijos (D-40 51,11 → D-60 68,15 €); prielaida – tikslinama' },
+    { id: 'PF-VENTO-W60', m: 50, d: 0, h: 0, u: 'vnt', name: 'VENTO pakabinama spintelė 60', est: true, source: '≈ 75 % apatinės D-60 (68,15 €); prielaida – tikslinama' },
+    { id: 'PF-VENTO-W80', m: 62, d: 0, h: 0, u: 'vnt', name: 'VENTO pakabinama spintelė 80', est: true, source: '≈ 75 % apatinės linijos (~80 cm ≈ 83 €); prielaida – tikslinama' },
+    { id: 'PF-VENTO-W', m: 50, d: 0, h: 0, u: 'kompl.', name: 'VENTO pakabinamos spintelės (komplektas)', est: true, source: 'kaip PF-VENTO-W60; prielaida – tikslinama' },
+    { id: 'PER-03', m: 24, d: 18, h: 0.6, source: 'sijos C24 ~8 €/m² medžiagų + ~8 € darbo; šiltinimas bire vata 10–12 €/m² (paslaugos.lt perdangos šiltinimas, 2026-12-19); garo plėvelė nuo 7 €/m²; kainų pokalbis 2026-12-14: 40–45 €/m² → 42', est: true },
+    { id: 'APL-ZEM-01', m: 0, d: 16.5, h: 0.1, source: 'paslaugos.lt (2026-12-19): mini ekskavatorius su operatoriumi nuo 35–55 €/h, savivartis nuo 30 € pristatymas; mažiems kiekiams (< 30 m³) skelbiama ~25 €/m³; namo mastelio kiekiams ~12–18 €/m³ → 16,5', est: true },
+    // --- 3) informatorių duomenys (data/informatoriai/darbai.csv, šaka duomenys/informatoriai): atraminė sienutė buvo per pigi ---
+    // --- 2) lauko dangos: įrengta danga = pagrindas + danga (lapo „Aplinka“ DNG / TER; APL-* – senas lapas „Katalogas“) ---
+    // trinkelės: DNG-01 27 + DNG-02 25 = 52 €/m² (rinka su medžiagomis 23–50, „sumuštinis“ nuo 42–48; granitas / klinkeris nuo 50); APL-03 buvo 65 (be pagrindo ir tos pačios kokybės)
+    // terasa: pušis TER-01 67 + poliai ~4,4 = ~71; maumedis / WPC TER-02/03 85 + 4,4 = ~89; APL-06 „Terasa prie namo“ = maumedis / WPC klasė (89), buvo 95
+    { id: 'APL-06', m: 48.5, d: 40.5, h: 1.3, source: 'TER-02 maumedis / TER-03 WPC (45 + 40 = 85 €/m²) + poliai TER-04 ~4,4 €/m² = ~89 €/m²; paslaugos.lt 2026-12-19: pušis su medžiagomis 50–90 €/m², maumedis / WPC 115 €/m² (įrengta neaišku). Anksčiau 95' },
+    // --- 4) APLINKA / IŠORĖ prašymai (2026-12-19): atskiri žemės darbų kodai, trinkelės 16 €/m², priedų ir tvorų kainų sutikrinimas ---
+    // žemės darbai: ekskavatorius su operatoriumi 30–45 €/h (paslaugos.lt kainų lentelė 2026; informatoriai darbai.csv), ~10 m³/h su sukrovimu → kasimas ~3,5 €/m³;
+    // išvežimas savivarčiu (28–40 €/h) + priėmimo mokestis: skelbimai 10–30 €/m³ (statybinių atliekų / grunto išvežimas) → 13 €/m³; suma 16,5 = APL-ZEM-01
+    { id: 'APL-ZEM-02', m: 0, d: 3.5, h: 0.05, u: 'm³', name: 'Grunto kasimas ir sukrovimas (be išvežimo)', est: true, source: 'paslaugos.lt kainų lentelė 2026: ekskavatorius su operatoriumi 30–45 €/h, mini 25–35 €/h; ~10 m³/h (kasimas + sukrovimas į krūvą / savivartį) → 3,5 €/m³ – prielaida; naudoti, kai gruntas lieka sklype (užpylimui)' },
+    { id: 'APL-ZEM-03', m: 0, d: 13, h: 0.05, u: 'm³', name: 'Grunto išvežimas ir priėmimas', est: true, source: 'paslaugos.lt skelbimai 2026-12-19: statybinių atliekų / grunto išvežimas 10–30 €/m³; savivartis 28–40 €/h; 13 €/m³ – prielaida (be priėmimo vietos mokesčio ±5 €/m³)' },
+    { id: 'APL-LYG-01', m: 0, d: 1.5, h: 0.02, u: 'm²', name: 'Aikštelės lyginimas ir planiravimas (mechanizuotai)', est: true, source: 'finonamai.lt mechanizuotas sklypo paruošimas nuo 1,2 €/m² (be juodžemio, data nenurodyta); paslaugos.lt lyginimas 30–45 €/val. (vid. 37) → 1,5 €/m² – prielaida' },
+    { id: 'APL-COK-01', m: 55, d: 40, h: 1.6, u: 'm²', name: 'Cokolio / atraminė juosta, monolitinė 25 cm (aukštesnis cokolis)', est: true, source: 'monolitinė siena 25 cm: betonas ~0,25 m³ × ~220 €/m³ (su pompa) + armatūra, klojiniai, darbas; informatoriai darbai.csv: atraminė siena 120–800 €/m³ → ~95 €/m² – prielaida, tikslinti rangovo pasiūlyme' },
+    // trinkelės (IŠORĖ): gamintojų kainynai BM 17, Brikers 16 €/m²; Senukai 10,5–14 → 16; DNG-01 16 + 15 klojimas + DNG-02 25 = 56 (45–58 rinka su pagrindu)
+    { id: 'DNG-01', m: 16, d: 15, source: 'Betono mozaika kainynas 2026-03-02: Prizma 6 pilka 17 €/m²; Brikers 2026: 16 €/m²; Senukai 10,5–14 €/m²; klojimas 11–30 (vid. 15) €/m² paslaugos.lt (data/isore/lauko-dangos.json paverPriceCheck)' },
+    { id: 'APL-03', m: 31, d: 25, h: 0.8, source: 'DNG-01 (16 + 15) + DNG-02 pagrindas (15 + 10) = 56 €/m² įrengta; paslaugos.lt 2026-12-19: su pagrindu ir medžiagomis 35–60 €/m² (mediana 44); gamintojų kainynai 2026: trinkelė 16–17 €/m²' },
+    { id: 'DNG-02B', m: 15.5, d: 10, h: 0.33, u: 'm²', name: 'Pagrindas trinkelėms – sunkiajam transportui (automobiliai)', est: true, source: 'kiemodarbai.lt (per IŠORĖ data/isore/lauko-dangos.json): pagrindas sunkiajam transportui ~25,5 €/m² (storesnis skaldos sluoksnis); prielaida, tikslinti' },
+    // sniego užtvarai: IŠORĖ 4 eil. mediana 5,9 €/m (1,5–13,6) tik medžiaga → 8 + montavimas
+    { id: 'STD-25', m: 8, d: 11.5, h: 0.3, source: 'IŠORĖ stogo-priedai.json (4 eil. 2026-12-19): sniego užtvarai medžiaga mediana 5,9 €/m (1,5–13,6), plieninis komplektas ~8 €/m; montavimas 10–13 €/m paslaugos.lt' },
+    // palangė: IŠORĖ 4 eil. mediana 4,9 €/m (3,6–6,7); lapo 10 + 30 montavimas (skardos / aliuminio palangė su sandarinimu)
+    { id: 'LAN-08', m: 7, d: 15, h: 0.4, est: true, source: 'IŠORĖ stogo-priedai.json: išorinė aliuminio / skardos palangė mediana 4,9 €/m (3,6–6,7) su PVM; su kronšteinais / galiniais dangteliais ~7 €/m; montavimas ~15 €/m – prielaida (lape 10 + 30 „Reikia patikrinti“)' },
+    { id: 'STD-21', m: 13, d: 9, h: 0.3, source: 'IŠORĖ stogo-priedai.json: kraigo elementai 5 eil. mediana 12,6 €/m (2026-12-19)' },
+    { id: 'STD-22', m: 8, d: 8, h: 0.25, source: 'IŠORĖ stogo-priedai.json: vėjalentės 4 eil. mediana 7,8 €/m (2026-12-19)' },
+    // tvoros: tvora.eu medžiaga (su PVM) 3D 4 mm 10,9; 3D 5 mm 14,7; 2D 6/5/6 21–24; 2DS 36,6 €/m (segmentas + stulpas); montavimas 8–15 €/m; surenkamas pamatas ~8 €/m
+    { id: 'LAN-07', m: 12, d: 18, h: 0.4, est: true, source: 'informatoriai darbai.csv (paslaugos.lt kainų lentelė 2026): palangių montavimas 10–20 €/m (vid. 13); lapo „Reikia patikrinti“ buvo 24 €/m; vidinė palangė su sandarinimu ~18 €/m – prielaida' },
+    { id: 'TVR-01B', m: 22.5, d: 12, h: 0.4, u: 'm', name: 'Segmentinė 2D tvora 6/5/6 su stulpais', est: true, source: 'tvora.eu 2026-12-19: 2D 6/5/6 H1430–1630 + stulpas 21,3–24 €/m medžiaga; montavimas 8–15 €/m (data/isore/tvoros.json priceCheck)' },
+    { id: 'TVR-01C', m: 36.5, d: 13, h: 0.45, u: 'm', name: 'Segmentinė 2DS tvora (sustiprinta) su stulpais', est: true, source: 'tvora.eu 2026-12-19: 2DS H1830 + stulpas 36,6 €/m medžiaga; montavimas 8–15 €/m' },
+    { id: 'TVR-PAM', m: 8, d: 2, h: 0.1, u: 'm', name: 'Tvoros surenkamas pamatas (DOX / pamatėlis)', est: true, source: 'tvora.eu 2026-12-19: surenkamas pamatas DOX20 ~8,1 €/m; montavimas ~2 €/m – prielaida' },
+    { id: 'TVR-MED', m: 45, d: 25, h: 0.8, u: 'm²', name: 'Medinė (termomedžio) tvora', est: true, source: 'tvora.eu Thermo-D / paslaugos.lt 2026-12-19: įrengta ~58–83 €/m² (100–150 €/m esant 1,8 m); 70 €/m² – prielaida (data/isore/tvoros.json)' },
+    // --- 5) stogo karkaso mediena ir plėvelė (paieška 2026-12-19; skelbimų / parduotuvių orientyrai, ne statistika) ---
+    { id: 'STK-01', m: 420, d: 220, h: 9, est: true, source: 'paslaugos.lt / skelbiu.lt 2026-12-19: kalibruota C24 nuo 320–370 €/m³ (neto, be mokesčio), mažmena 45×145×4800 ≈ 420 €/m³; nekalibruota 165–240 €/m³; 420 – C24 mažmena su PVM, darbas 220 €/m³ – prielaida' },
+    { id: 'INZ-81', m: 12, d: 7, h: 0.15, u: 'm', name: 'Lauko nuotekų vamzdis PVC Ø160', est: true, source: 'kaina24.lt / kainos.lt 2026-12-19: PVC Ø160 SN8 3 m 24,90–29,90 € ⇒ 8,3–10 €/m (SN4 ≈ 6,7 €/m); 12 €/m = vamzdis + jungtys / lenkiniai ~20 %; montavimas (7 €/m) ir šulinių kaina – prielaida, tikslinama' },
+    { id: 'STD-18', m: 16, d: 11, h: 0.35, u: 'm', name: 'Parapeto skarda', est: true, source: 'informatoriai darbai.csv (paslaugos.lt, cpm-construction): PVC parapeto apdaila – darbas 12 €/m (mūsų darbas 11); medžiaga 16 €/m – prielaida, tikslinama' },
+    { id: 'STK-04', m: 1.3, d: 0.9, h: 0.02, est: true, source: 'kaina24.lt (Ermitažas) 2026: difuzinė plėvelė 90–130 g/m² 0,6–0,9 €/m², Tyvek Pro 124 g/m² ≈ 2,25 €/m², Strotex Q 170 g/m² 1,13 €/m²; 1,3 €/m² su 10 % užlaidomis (buvo 2,4 – Tyvek klasė)' },
+  ] };
+  N.applyPriceRev = () => {
+    (N.PRICE_REV.rows || []).forEach((r) => {
+      const cur = N.PRICES[r.id] || {};
+      N.PRICES[r.id] = Object.assign({}, cur, {
+        m: r.m, d: r.d, h: r.h != null ? r.h : cur.h || 0, u: r.u || cur.u, name: r.name || cur.name,
+        src: r.est ? 'est' : cur.src || 'sheet', checked: r.est ? false : cur.checked, source: r.source, date: N.PRICE_REV.date, revK: true,
+      });
+    });
+  };
+  N.applyPriceRev();
 })();

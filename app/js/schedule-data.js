@@ -34,8 +34,8 @@
  },
  "noticeWaitWorkdays": {
   "value": 10,
-  "source": "TODO-patikrinti",
-  "note": "Pranešimas apie statybos pradžią ir laukimas iki darbų pradžios (Statybos įstatymas, e-seimas) – patikrinti."
+  "source": "Statybos įstatymo 27² str. (infolex.lt/ta/77961:str27-2): statybos darbus galima pradėti ne anksčiau kaip po 10 darbo dienų nuo pranešimo apie statybos pradžią užregistravimo Infostatyboje; įstatymo redakcija keičiasi 2027-05-01 – patikrinti e-tar.lt (2026-12-19)",
+  "note": "Pranešimas apie statybos pradžią ir laukimas iki darbų pradžios (10 darbo dienų)."
  },
  "climate": {
   "station": "Vilnius",
@@ -76,7 +76,7 @@
    "costPct": {
     "min": 5,
     "max": 10,
-    "source": "TODO-patikrinti"
+    "source": "TODO-patikrinti: paieška 2026-12-19 – viešo LT šaltinio su procentu nerasta (finonamai.lt Cramo straipsnis: šildymas lyginamas su prastovų nuostoliais); 5–10 % – prielaida, tikslinti rangovo pasiūlyme"
    },
    "durationFactor": {
     "value": 1.2,
@@ -100,7 +100,7 @@
   "temporaryHeating": {
    "eurPerM2Day": {
     "value": 0.3,
-    "source": "TODO-patikrinti"
+    "source": "TODO-patikrinti: skaičiavimas, ne rinkos šaltinis (2026-12-19): ~130 m² namas, ~350 m³, ΔT ≈ 15 K, nesandarus apvalkalas ~2 oro keitimai/val. ≈ 3,5–6 kW elektros šildytuvais × 24 val. × ~0,2 €/kWh ≈ 17–29 €/parą ≈ 0,13–0,22 €/m²/d.; 0,3 – su atsarga (šlapių darbų džiovinimas)"
    },
    "note": "Vidaus šlapieji procesai žiemą galimi, kai namas uždarytas (langai sumontuoti) ir šildomas; laikinas šildymas – papildoma eilutė.",
    "heatMonths": {
@@ -132,7 +132,7 @@
    },
    "defaultCm": {
     "value": 5,
-    "source": "TODO-patikrinti",
+    "source": "finonamai.lt (2026): grindų betonas kietėja 7–28 d., šildomas – pirmas kaitinimas po 21 d.; 5 cm – prielaida (vidutinis storis su grindiniu šildymu)",
     "note": "Numatytasis storis, kai yra grindinis šildymas; karkasiniam namui ant polių – be lyginamojo sluoksnio."
    }
   },
@@ -146,7 +146,7 @@
    "value": 3.5,
    "min": 2,
    "max": 5,
-   "source": "kainų pokalbis 2026-12-14: brangimas = medžiagų suma × metinis indeksas (~2–5 %, ≈ 3,5 %) × pusė statybos trukmės (metais); LT indeksas – TODO-patikrinti (VDA)"
+   "source": "kainų pokalbis 2026-12-14: ≈ 3,5 %/m. (2–5 %); palyginimui 2025 m. statybos kainų augimas: EE +1,6 % (stat.ee, IV k. / metai), LV +2,1 % (stat.gov.lv, 2025-07), FI +0,9 % (stat.fi), PL +3,8–6,2 %; LT indeksas (statistika.gov.lt) paieškoje nepasiekiamas – TODO-patikrinti. Gali būti per didelis (2,5 % realiau), bet palikta pokalbio verte"
   },
   "monthlyPct": {
    "value": 0.3,
@@ -161,7 +161,7 @@
   {
    "id": "K01",
    "system": "frame",
-   "name_i18n_key": "Paruošiamieji: nužymėjimas, aikštelė, laikina elektra",
+   "name_i18n_key": "Sklypo paruošimas: nužymėjimas, kasimas, lyginimas, atraminės sienutės, laikina elektra",
    "durationWorkdays": {
     "min": 2,
     "mode": 3,
@@ -177,7 +177,8 @@
    "waitAfterDays": null,
    "paymentShare": 2,
    "estStages": [
-    "prep"
+    "prep",
+    "found"
    ],
    "view3d": [
     "prep"
@@ -188,7 +189,43 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "finonamai.lt"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "qtyGroup": "site",
+   "fixedDays": 2.8,
+   "estLines": [
+    "PAM-08"
+   ],
+   "estLinesOnly": true,
+   "anim": {
+    "phases": [
+     {
+      "id": "setout",
+      "label": "Nužymėjimas",
+      "share": 10
+     },
+     {
+      "id": "dig",
+      "label": "Kasimas ir nuimamas augalinis gruntas",
+      "share": 35
+     },
+     {
+      "id": "level",
+      "label": "Lyginimas ir užpylimas",
+      "share": 30
+     },
+     {
+      "id": "walls",
+      "label": "Atraminės sienutės",
+      "share": 25
+     }
+    ],
+    "machines": [
+     "ekskavatorius",
+     "savivartis"
+    ],
+    "workers": 2,
+    "kind": "prep"
+   }
   },
   {
    "id": "K02",
@@ -229,7 +266,41 @@
     "seasonRule": "EN 13670; Sika, Murator",
     "waitAfterDays": "finonamai.lt (betonas kietėja 7–28 d.)"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "qtyGroup": "cellar",
+   "fixedDays": 0,
+   "crew": 3.1,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 148 val. ÷ tyrimo trukmė 7.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "dig",
+      "label": "Kasimas",
+      "share": 25
+     },
+     {
+      "id": "form",
+      "label": "Klojiniai ir armatūra",
+      "share": 40
+     },
+     {
+      "id": "pour",
+      "label": "Betonavimas",
+      "share": 20
+     },
+     {
+      "id": "cure",
+      "label": "Kietėjimas (laukimas)",
+      "share": 15
+     }
+    ],
+    "machines": [
+     "betono maišyklė",
+     "ekskavatorius"
+    ],
+    "workers": 5,
+    "kind": "found"
+   }
   },
   {
    "id": "K03",
@@ -264,7 +335,33 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "finonamai.lt „Medinio namo kėlimo technologija“ (sausasis būdas, galima žiemą)"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 12.7,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 754 val. ÷ tyrimo trukmė 9.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "walls",
+      "label": "Karkaso sienos",
+      "share": 45
+     },
+     {
+      "id": "slab",
+      "label": "Perdangos",
+      "share": 20
+     },
+     {
+      "id": "roof",
+      "label": "Stogo konstrukcija ir danga",
+      "share": 35
+     }
+    ],
+    "machines": [
+     "kranas"
+    ],
+    "workers": 6,
+    "kind": "frame"
+   }
   },
   {
    "id": "K04",
@@ -303,7 +400,26 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "finonamai.lt"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 2.2,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 39 val. ÷ tyrimo trukmė 3 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "windows",
+      "label": "Langai",
+      "share": 70
+     },
+     {
+      "id": "doors",
+      "label": "Lauko durys",
+      "share": 30
+     }
+    ],
+    "machines": [],
+    "workers": 3,
+    "kind": "openings"
+   }
   },
   {
    "id": "K05",
@@ -334,7 +450,31 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 1.6,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 67 val. ÷ tyrimo trukmė 6.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "wind",
+      "label": "Vėjo izoliacija",
+      "share": 30
+     },
+     {
+      "id": "wool",
+      "label": "Šiltinimas",
+      "share": 50
+     },
+     {
+      "id": "vapor",
+      "label": "Garo izoliacija",
+      "share": 20
+     }
+    ],
+    "machines": [],
+    "workers": 3,
+    "kind": "insul"
+   }
   },
   {
    "id": "K06",
@@ -367,7 +507,26 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 3.6,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 253 val. ÷ tyrimo trukmė 11.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "rough",
+      "label": "Vamzdžiai ir kabeliai",
+      "share": 55
+     },
+     {
+      "id": "equipment",
+      "label": "Įranga (šildymas, rekuperacija)",
+      "share": 45
+     }
+    ],
+    "machines": [],
+    "workers": 3,
+    "kind": "mep"
+   }
   },
   {
    "id": "K07",
@@ -398,7 +557,19 @@
     "paymentShare": "TODO-patikrinti",
     "requirement": "STR 2.01.02:2016 (A++ – sandarumo bandymas privalomas)"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "anim": {
+    "phases": [
+     {
+      "id": "test",
+      "label": "Sandarumo bandymas",
+      "share": 100
+     }
+    ],
+    "machines": [],
+    "workers": 2,
+    "kind": "test"
+   }
   },
   {
    "id": "K08",
@@ -449,7 +620,28 @@
     "seasonRule": "Sika, Murator (tinkas ≥ +5 °C); dailylentės – bet kada",
     "waitAfterDays": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 4,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 239 val. ÷ tyrimo trukmė 9.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "insul",
+      "label": "Fasado šiltinimas ir armavimas",
+      "share": 55
+     },
+     {
+      "id": "finish",
+      "label": "Tinkas / dailylentės",
+      "share": 45
+     }
+    ],
+    "machines": [
+     "pastoliai"
+    ],
+    "workers": 4,
+    "kind": "facade"
+   }
   },
   {
    "id": "K09",
@@ -488,7 +680,23 @@
     "seasonRule": "Sika, Murator (≥ +5 °C)",
     "waitAfterDays": "Quick-Step DUK; Weitzer pagal ÖNORM B5236"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 4.3,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 52 val. ÷ tyrimo trukmė 2 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "screed",
+      "label": "Lyginamasis sluoksnis",
+      "share": 100
+     }
+    ],
+    "machines": [
+     "maišyklė-siurblys"
+    ],
+    "workers": 3,
+    "kind": "screed"
+   }
   },
   {
    "id": "K10",
@@ -524,7 +732,36 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "Sika, Murator (≥ +5 °C); drėgmė ≤ 2,0 % CM – Quick-Step"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 2.9,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 522 val. ÷ tyrimo trukmė 29.8 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "gk",
+      "label": "Gipso kartonas ir tinkas",
+      "share": 30
+     },
+     {
+      "id": "paint",
+      "label": "Glaistymas ir dažymas",
+      "share": 25
+     },
+     {
+      "id": "floor",
+      "label": "Grindys ir plytelės",
+      "share": 30
+     },
+     {
+      "id": "doors",
+      "label": "Durys, baldai",
+      "share": 15
+     }
+    ],
+    "machines": [],
+    "workers": 4,
+    "kind": "interior"
+   }
   },
   {
    "id": "K11",
@@ -557,7 +794,34 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 5.1,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (karkasas): 181 val. ÷ tyrimo trukmė 6 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "drain",
+      "label": "Nuogrinda ir lietaus vanduo",
+      "share": 30
+     },
+     {
+      "id": "paths",
+      "label": "Takai ir dangos",
+      "share": 45
+     },
+     {
+      "id": "green",
+      "label": "Veja ir sodinimas",
+      "share": 25
+     }
+    ],
+    "machines": [
+     "savivartis",
+     "volelis"
+    ],
+    "workers": 3,
+    "kind": "landscape"
+   }
   },
   {
    "id": "K12",
@@ -587,12 +851,24 @@
     "durationWorkdays": "TODO-patikrinti",
     "paymentShare": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "anim": {
+    "phases": [
+     {
+      "id": "cert",
+      "label": "Sertifikatai, matavimai, deklaracija",
+      "share": 100
+     }
+    ],
+    "machines": [],
+    "workers": 1,
+    "kind": "final"
+   }
   },
   {
    "id": "M01",
    "system": "masonry",
-   "name_i18n_key": "Paruošiamieji darbai",
+   "name_i18n_key": "Sklypo paruošimas: nužymėjimas, kasimas, lyginimas, atraminės sienutės",
    "durationWorkdays": {
     "min": 2,
     "mode": 3,
@@ -608,7 +884,8 @@
    "waitAfterDays": null,
    "paymentShare": 2,
    "estStages": [
-    "prep"
+    "prep",
+    "found"
    ],
    "view3d": [
     "prep"
@@ -619,7 +896,43 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "qtyGroup": "site",
+   "fixedDays": 2.8,
+   "estLines": [
+    "PAM-08"
+   ],
+   "estLinesOnly": true,
+   "anim": {
+    "phases": [
+     {
+      "id": "setout",
+      "label": "Nužymėjimas",
+      "share": 10
+     },
+     {
+      "id": "dig",
+      "label": "Kasimas ir nuimamas augalinis gruntas",
+      "share": 35
+     },
+     {
+      "id": "level",
+      "label": "Lyginimas ir užpylimas",
+      "share": 30
+     },
+     {
+      "id": "walls",
+      "label": "Atraminės sienutės",
+      "share": 25
+     }
+    ],
+    "machines": [
+     "ekskavatorius",
+     "savivartis"
+    ],
+    "workers": 2,
+    "kind": "prep"
+   }
   },
   {
    "id": "M02",
@@ -660,7 +973,41 @@
     "seasonRule": "EN 13670; Sika, Murator",
     "waitAfterDays": "finonamai.lt (betonas kietėja 7–28 d.)"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "qtyGroup": "cellar",
+   "fixedDays": 0,
+   "crew": 1.8,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 148 val. ÷ tyrimo trukmė 13.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "dig",
+      "label": "Kasimas",
+      "share": 25
+     },
+     {
+      "id": "form",
+      "label": "Klojiniai ir armatūra",
+      "share": 40
+     },
+     {
+      "id": "pour",
+      "label": "Betonavimas",
+      "share": 20
+     },
+     {
+      "id": "cure",
+      "label": "Kietėjimas (laukimas)",
+      "share": 15
+     }
+    ],
+    "machines": [
+     "betono maišyklė",
+     "ekskavatorius"
+    ],
+    "workers": 5,
+    "kind": "found"
+   }
   },
   {
    "id": "M03",
@@ -694,7 +1041,28 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "Sika, Murator (mūro skiedinys ≥ +5 °C)"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 2.1,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 226 val. ÷ tyrimo trukmė 17.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "walls",
+      "label": "Sienų mūrijimas",
+      "share": 75
+     },
+     {
+      "id": "lintels",
+      "label": "Sąramos ir pertvaros",
+      "share": 25
+     }
+    ],
+    "machines": [
+     "kranas"
+    ],
+    "workers": 3,
+    "kind": "walls"
+   }
   },
   {
    "id": "M04",
@@ -733,7 +1101,28 @@
     "seasonRule": "EN 13670",
     "waitAfterDays": "finonamai.lt (14–28 d. iki pilnos apkrovos)"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 2.5,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 75 val. ÷ tyrimo trukmė 5 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "form",
+      "label": "Klojiniai",
+      "share": 40
+     },
+     {
+      "id": "pour",
+      "label": "Žiedas / perdanga",
+      "share": 60
+     }
+    ],
+    "machines": [
+     "betono siurblys"
+    ],
+    "workers": 4,
+    "kind": "ring"
+   }
   },
   {
    "id": "M05",
@@ -766,7 +1155,28 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 6.6,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 473 val. ÷ tyrimo trukmė 11.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "truss",
+      "label": "Gegnės ir apkalimas",
+      "share": 50
+     },
+     {
+      "id": "cover",
+      "label": "Stogo danga",
+      "share": 50
+     }
+    ],
+    "machines": [
+     "kranas"
+    ],
+    "workers": 4,
+    "kind": "roof"
+   }
   },
   {
    "id": "M06",
@@ -805,7 +1215,26 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "finonamai.lt"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 2.2,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 39 val. ÷ tyrimo trukmė 3 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "windows",
+      "label": "Langai",
+      "share": 70
+     },
+     {
+      "id": "doors",
+      "label": "Lauko durys",
+      "share": 30
+     }
+    ],
+    "machines": [],
+    "workers": 3,
+    "kind": "openings"
+   }
   },
   {
    "id": "M07",
@@ -838,7 +1267,26 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 3.6,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 253 val. ÷ tyrimo trukmė 11.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "rough",
+      "label": "Vamzdžiai ir kabeliai",
+      "share": 55
+     },
+     {
+      "id": "equipment",
+      "label": "Įranga (šildymas, rekuperacija)",
+      "share": 45
+     }
+    ],
+    "machines": [],
+    "workers": 3,
+    "kind": "mep"
+   }
   },
   {
    "id": "M08",
@@ -876,7 +1324,23 @@
     "seasonRule": "Sika, Murator (≥ +5 °C)",
     "waitAfterDays": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 4.2,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 223 val. ÷ tyrimo trukmė 8.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "plaster",
+      "label": "Vidaus tinkas",
+      "share": 100
+     }
+    ],
+    "machines": [
+     "tinko mašina"
+    ],
+    "workers": 3,
+    "kind": "plaster"
+   }
   },
   {
    "id": "M09",
@@ -915,7 +1379,23 @@
     "seasonRule": "Sika, Murator (≥ +5 °C)",
     "waitAfterDays": "Quick-Step DUK; Weitzer pagal ÖNORM B5236"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 4.3,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 52 val. ÷ tyrimo trukmė 2 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "screed",
+      "label": "Lyginamasis sluoksnis",
+      "share": 100
+     }
+    ],
+    "machines": [
+     "maišyklė-siurblys"
+    ],
+    "workers": 3,
+    "kind": "screed"
+   }
   },
   {
    "id": "M10",
@@ -959,7 +1439,28 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "Sika, Murator (tinkas ≥ +5 °C); ventiliuojamas fasadas be tinko – bet kada (TODO-patikrinti)"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 2.9,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 244 val. ÷ tyrimo trukmė 13.9 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "insul",
+      "label": "Fasado šiltinimas ir armavimas",
+      "share": 55
+     },
+     {
+      "id": "finish",
+      "label": "Tinkas / dailylentės",
+      "share": 45
+     }
+    ],
+    "machines": [
+     "pastoliai"
+    ],
+    "workers": 4,
+    "kind": "facade"
+   }
   },
   {
    "id": "M11",
@@ -998,7 +1499,36 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "Sika, Murator (≥ +5 °C); drėgmė ≤ 2,0 % CM – Quick-Step"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 1.8,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 324 val. ÷ tyrimo trukmė 29.8 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "gk",
+      "label": "Gipso kartonas ir tinkas",
+      "share": 30
+     },
+     {
+      "id": "paint",
+      "label": "Glaistymas ir dažymas",
+      "share": 25
+     },
+     {
+      "id": "floor",
+      "label": "Grindys ir plytelės",
+      "share": 30
+     },
+     {
+      "id": "doors",
+      "label": "Durys, baldai",
+      "share": 15
+     }
+    ],
+    "machines": [],
+    "workers": 4,
+    "kind": "interior"
+   }
   },
   {
    "id": "M12",
@@ -1031,7 +1561,34 @@
     "paymentShare": "TODO-patikrinti",
     "seasonRule": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "crew": 5.1,
+   "crewSource": "kalibruota etaloniniam 129 m² namui (mūras): 181 val. ÷ tyrimo trukmė 6 d. – prielaida, tikslinama",
+   "anim": {
+    "phases": [
+     {
+      "id": "drain",
+      "label": "Nuogrinda ir lietaus vanduo",
+      "share": 30
+     },
+     {
+      "id": "paths",
+      "label": "Takai ir dangos",
+      "share": 45
+     },
+     {
+      "id": "green",
+      "label": "Veja ir sodinimas",
+      "share": 25
+     }
+    ],
+    "machines": [
+     "savivartis",
+     "volelis"
+    ],
+    "workers": 3,
+    "kind": "landscape"
+   }
   },
   {
    "id": "M13",
@@ -1061,7 +1618,19 @@
     "durationWorkdays": "TODO-patikrinti",
     "paymentShare": "TODO-patikrinti"
    },
-   "checkedAt": "2026-12-13"
+   "checkedAt": "2026-12-13",
+   "anim": {
+    "phases": [
+     {
+      "id": "cert",
+      "label": "Sertifikatai, matavimai, deklaracija",
+      "share": 100
+     }
+    ],
+    "machines": [],
+    "workers": 1,
+    "kind": "final"
+   }
   }
  ],
  "risks": [
@@ -1511,7 +2080,7 @@
     "max": 10
    },
    "default": false,
-   "source": "TODO-patikrinti"
+   "source": "TODO-patikrinti: LT žiemos betonavimo priedų procentų viešai nerasta (paieška 2026-12-19); EN 13670 – betonas neturi užšalti iki 5 MPa; palikta 5–10 % prielaida"
   },
   {
    "id": "heating",
@@ -1600,7 +2169,7 @@
     "value": 1.5
    },
    "default": false,
-   "source": "TODO-patikrinti",
+   "source": "paslaugos.lt (2026-12-19): techninė priežiūra individualiam namui nuo 600 € / projektą arba nuo 300 € / mėn. (≈ 12–14 mėn. ⇒ 3 600–4 200 € ≈ 1,5 % 250 tūkst. € namo); procentas – prielaida",
    "sourceNote": "R8 (prielaida)"
   },
   {
@@ -1659,6 +2228,150 @@
    "source": "TODO-patikrinti",
    "sourceNote": "R12 (prielaida)"
   }
- ]
+ ],
+ "productivity": {
+  "note": "K, 2026-12-19. Etapo trukmė = darbo valandos (kainyno h × sąmatos kiekis) ÷ (brigada × 8 val. × našumo koeficientas); brigada auga su namo dydžiu (plotas ÷ 130)^crewGrowth. Brigadų dydžiai (etapo laukas crew) sukalibruoti: etaloniniam ~130 m² namui (seimos-100 – mūras, tas pats su SIE-04 – karkasas) trukmė = tyrimo trukmė (durationWorkdays.mode); skriptas data/schedule/kalibravimas.js. Sklypo paruošimas ir rūsio iškasa – kiekis ÷ brigados našumas (siteNorms). min / max – tos pačios proporcijos kaip durationWorkdays.",
+  "hoursPerDay": 8,
+  "efficiency": {
+   "value": 0.75,
+   "source": "TODO-patikrinti: prielaida – efektyvus darbo laikas ~75 % (tiekimas, pertraukos, derinimas); vidutinė statybų praktika 65–80 %"
+  },
+  "crewGrowth": {
+   "value": 0.2,
+   "source": "TODO-patikrinti: prielaida – didesniame name dirba didesnė brigada; (plotas ÷ 130)^0,2 su (plotas ÷ 130)^0,8 trukmės eksponente (area.exponent) sutampa"
+  },
+  "siteNorms": [
+   {
+    "id": "N-PAR04",
+    "codes": [
+     "PAR-04"
+    ],
+    "stages": [
+     "prep"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 1500,
+    "unit": "m²",
+    "label": "Augalinio grunto nukasimas (ekskavatorius / buldozeris)",
+    "source": "TODO-patikrinti: prielaida – 1 000–2 000 m² per dieną, ~0,3 m sluoksnis"
+   },
+   {
+    "id": "N-ZEM01",
+    "codes": [
+     "APL-ZEM-01"
+    ],
+    "stages": [
+     "prep"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 100,
+    "unit": "m³",
+    "label": "Iškasa ir grunto išvežimas (ekskavatorius + savivarčiai)",
+    "source": "paslaugos.lt 2026-12-19: mini ekskavatorius 35–55 €/h, ~15–25 m³/h su pakrovimu; ~100 m³ per 8 val. dieną su išvežimu – prielaida"
+   },
+   {
+    "id": "N-PAR06",
+    "codes": [
+     "PAR-06"
+    ],
+    "stages": [
+     "prep"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 120,
+    "unit": "m³",
+    "label": "Grunto užpylimas ir sutankinimas (ekskavatorius, volelis)",
+    "source": "TODO-patikrinti: prielaida – 100–150 m³ per dieną sluoksniais po 30 cm"
+   },
+   {
+    "id": "N-PAM08",
+    "codes": [
+     "PAM-08"
+    ],
+    "stages": [
+     "found"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 8,
+    "unit": "m²",
+    "label": "Atraminė gelžbetonio sienutė (klojiniai, armatūra, betonas; 4 žm. brigada)",
+    "source": "TODO-patikrinti: prielaida – 6–10 m² sienutės per dieną; betono kietėjimas (7 d.) – etapo laukimas"
+   },
+   {
+    "id": "N-PAM04",
+    "codes": [
+     "PAM-04"
+    ],
+    "stages": [
+     "found"
+    ],
+    "qtyGroup": "cellar",
+    "perCrewDay": 150,
+    "unit": "m³",
+    "label": "Rūsio iškasa (ekskavatorius + savivarčiai)",
+    "source": "TODO-patikrinti: prielaida – 100–200 m³ per dieną"
+   },
+   {
+    "id": "N-ZEM02",
+    "codes": [
+     "APL-ZEM-02"
+    ],
+    "stages": [
+     "prep"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 150,
+    "unit": "m³",
+    "label": "Grunto kasimas ir sukrovimas (ekskavatorius)",
+    "source": "TODO-patikrinti: prielaida – ~15–20 m³/val. be išvežimo (paslaugos.lt ekskavatoriai 25–45 €/val.)"
+   },
+   {
+    "id": "N-ZEM03",
+    "codes": [
+     "APL-ZEM-03"
+    ],
+    "stages": [
+     "prep"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 300,
+    "unit": "m³",
+    "label": "Grunto išvežimas savivarčiais (vyksta lygiagrečiai su kasimu)",
+    "source": "TODO-patikrinti: prielaida – 2–3 savivarčiai, ~30 reisų per dieną po 10 m³; dalis laiko sutampa su kasimu"
+   },
+   {
+    "id": "N-LYG01",
+    "codes": [
+     "APL-LYG-01"
+    ],
+    "stages": [
+     "prep"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 1500,
+    "unit": "m²",
+    "label": "Aikštelės lyginimas (greideris / buldozeris)",
+    "source": "TODO-patikrinti: prielaida – 1 000–2 000 m² per dieną"
+   },
+   {
+    "id": "N-COK01",
+    "codes": [
+     "APL-COK-01"
+    ],
+    "stages": [
+     "found"
+    ],
+    "qtyGroup": "site",
+    "perCrewDay": 8,
+    "unit": "m²",
+    "label": "Cokolio / atraminė monolitinė juosta (klojiniai, armatūra, betonas)",
+    "source": "TODO-patikrinti: prielaida – kaip atraminė sienutė PAM-08 (6–10 m² per dieną)"
+   }
+  ]
+ },
+ "animation": {
+  "note": "K, 2026-12-19. Duomenų struktūra etapų animacijoms (E11): kiekvienas etapas – fazės (dalis % etapo darbo trukmės), technika ir dirbančiųjų skaičius vaizdui; N.Schedule.animPlan(sim) sudeda juos į laiko juostą (darbo dienos). 3D rodiniai – etapo view3d. Animacijos kodas dar nerašytas.",
+  "version": 1
+ }
 };
 })();

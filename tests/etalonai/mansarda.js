@@ -108,8 +108,9 @@ const be1Wall = (2 * 2 * prof(380) + 2 * net.m1be1[0] * KNEE) / 1e4 - (120 * 120
 const bat2Wall = (2 * prof(374) + 374 * KNEE + 374 * HC) / 1e4 - (60 * 90 + 80 * 210) / 1e4;
 
 /* ---------- Kainos (m + d, €/vnt.) – N.Core.PriceBook (kainų lapas prices-sheet.js), perrašyta 2026-12-14 ---------- */
-const PRICE = { 'SIE-01': 55, 'SIE-05': 40, 'PER-01': 75, 'SIE-07': 54, 'STO-01': 96, 'SIL-04': 4.3, 'STD-01': 54, 'STD-09': 20, 'STD-21': 23, 'STD-22': 19,
-  'STK-01': 640, 'STK-02': 1.1, 'STK-03': 0.95, 'STK-04': 3.3, 'LAN-15': 605, 'DUR-02': 580, 'LAN-11': 230, 'LAN-06': 54 };
+// 2026-12-19: STD-21 22, STD-22 16, STK-04 2,2 pagal K kainų sutikrinimą (kainos-saltiniai.md)
+const PRICE = { 'SIE-01': 55, 'SIE-05': 40, 'PER-01': 75, 'SIE-07': 54, 'STO-01': 96, 'SIL-04': 4.3, 'STD-01': 54, 'STD-09': 20, 'STD-21': 22, 'STD-22': 16,
+  'STK-01': 640, 'STK-02': 1.1, 'STK-03': 0.95, 'STK-04': 2.2, 'LAN-15': 605, 'DUR-02': 580, 'LAN-11': 230, 'LAN-06': 54 };
 const STK_REM = 0.75; // programos prielaida (estimate.js): gegnės, lotos, plėvelė – atskiromis eilutėmis, STO-01 lieka 75 %
 const shellCost = (sie0 + sie1) * PRICE['SIE-01'] + (part0 + part1) * PRICE['SIE-05'] + (80 - hole) * PRICE['PER-01'] + lintels * PRICE['SIE-07'];
 const roofCost = roofA * PRICE['STO-01'] * STK_REM + roofA * PRICE['SIL-04'] * 2 + roofA * PRICE['STD-01'] + 2 * planW * PRICE['STD-09'] + planW * PRICE['STD-21'] + 4 * rafterL * PRICE['STD-22']

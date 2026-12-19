@@ -94,7 +94,7 @@
     ls.forEach((l) => els.push(...(Q.basis(p, l).el || [])));
     const R = Q.resolve(p, els), n = Q.count(R);
     const rows = ls.slice(0, 40).map((l) => `<li><b>${nf(l.qty)} ${esc(l.unit || '')}</b> ${esc(l.name.includes(' – ') ? l.name.split(' – ').slice(1).join(' – ') : '')}<br><span>${esc(Q.basis(p, l).f)}</span></li>`).join('');
-    return `<section class="qbd" role="region" aria-label="${esc(t('Kiekių pagrindimas'))}"><p><b>${esc(t('Kiekio pagrindimas'))}</b> · ${esc(t('iš viso {q} {u}', { q: nf(ls.reduce((s, l) => s + l.qty, 0)), u: ls[0].unit || '' }))}${n ? ' · ' + esc(t('plane ir 3D paryškinta elementų: {n}', { n })) : ''}</p><ol>${rows}</ol>${ls.length > 40 ? `<p>… +${ls.length - 40}</p>` : ''}<div class="row"><button class="btn sm" data-qbx="pdf">${esc(t('Kiekių pagrindimas (PDF)'))}</button><button class="btn sm" data-act="xlsx">${esc(t('Excel su lapu „Pagrindimas“'))}</button><button class="btn sm" data-qb="">${esc(t('Užverti'))}</button></div></section>`;
+    return `<section class="qbd" role="region" aria-label="${esc(t('Kiekių pagrindimas'))}"><p><b>${esc(t('Kiekio pagrindimas'))}</b> · ${esc(t('iš viso {q} {u}', { q: nf(ls.reduce((s, l) => s + l.qty, 0)), u: ls[0].unit || '' }))}${n ? ' · ' + esc(t('plane ir 3D paryškinta elementų: {n}', { n })) : ''}</p><ol>${rows}</ol>${ls.length > 40 ? `<p>… +${ls.length - 40}</p>` : ''}<div class="row"><button class="btn sm builder-only" data-qbx="pdf">${esc(t('Kiekių pagrindimas (PDF)'))}</button><button class="btn sm builder-only" data-act="xlsx">${esc(t('Excel su lapu „Pagrindimas“'))}</button><button class="btn sm" data-qb="">${esc(t('Užverti'))}</button></div></section>`;
   };
   /** Paryškinti elementus plane ir 3D (null – nuimti). */
   Q.highlight = (app, key) => {

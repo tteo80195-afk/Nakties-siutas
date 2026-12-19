@@ -1,6 +1,6 @@
 {
  "data": {
-  "todo": 102
+  "todo": 109
  },
  "P": {
   "curing": {
@@ -23,125 +23,125 @@
    "meanNov": 546
   },
   "winter": {
-   "no": 422,
-   "yes": 293,
-   "costNo": 193392,
-   "costYes": 195551
+   "no": 427,
+   "yes": 296,
+   "costNo": 193064,
+   "costYes": 195047
   },
   "mc": [
    {
     "system": "frame",
     "m": 0,
-    "first": 9,
-    "med": 10,
-    "max": 28,
+    "first": 13,
+    "med": 16,
+    "max": 18,
     "p50": 306,
-    "p90": 337,
-    "c50": 191465,
-    "c90": 197549,
+    "p90": 338,
+    "c50": 190994,
+    "c90": 197125,
     "ok": true
    },
    {
     "system": "frame",
     "m": 3,
-    "first": 9,
-    "med": 9,
-    "max": 16,
+    "first": 11,
+    "med": 20,
+    "max": 34,
     "p50": 232,
     "p90": 262,
-    "c50": 191059,
-    "c90": 192623,
+    "c50": 190589,
+    "c90": 192155,
     "ok": true
    },
    {
     "system": "frame",
     "m": 6,
-    "first": 9,
-    "med": 13,
-    "max": 22,
+    "first": 12,
+    "med": 19,
+    "max": 26,
     "p50": 234,
-    "p90": 300,
-    "c50": 193510,
-    "c90": 195180,
+    "p90": 281,
+    "c50": 192993,
+    "c90": 194649,
     "ok": true
    },
    {
     "system": "frame",
     "m": 10,
-    "first": 9,
-    "med": 10,
-    "max": 16,
-    "p50": 368,
-    "p90": 401,
-    "c50": 191776,
-    "c90": 197317,
+    "first": 13,
+    "med": 19,
+    "max": 21,
+    "p50": 369,
+    "p90": 400,
+    "c50": 191308,
+    "c90": 196854,
     "ok": true
    },
    {
     "system": "masonry",
     "m": 0,
-    "first": 10,
-    "med": 13,
-    "max": 16,
+    "first": 12,
+    "med": 14,
+    "max": 32,
     "p50": 403,
-    "p90": 433,
-    "c50": 195013,
-    "c90": 201847,
+    "p90": 434,
+    "c50": 194558,
+    "c90": 201372,
     "ok": true
    },
    {
     "system": "masonry",
     "m": 3,
-    "first": 9,
-    "med": 10,
-    "max": 13,
-    "p50": 330,
-    "p90": 366,
-    "c50": 195178,
-    "c90": 197274,
+    "first": 11,
+    "med": 13,
+    "max": 16,
+    "p50": 329,
+    "p90": 367,
+    "c50": 194709,
+    "c90": 196803,
     "ok": true
    },
    {
     "system": "masonry",
     "m": 6,
-    "first": 10,
-    "med": 11,
-    "max": 14,
+    "first": 13,
+    "med": 13,
+    "max": 17,
     "p50": 350,
-    "p90": 385,
-    "c50": 196386,
-    "c90": 200900,
+    "p90": 386,
+    "c50": 195881,
+    "c90": 200122,
     "ok": true
    },
    {
     "system": "masonry",
     "m": 10,
-    "first": 10,
-    "med": 10,
-    "max": 12,
-    "p50": 465,
+    "first": 12,
+    "med": 13,
+    "max": 16,
+    "p50": 464,
     "p90": 499,
-    "c50": 195391,
-    "c90": 202104,
+    "c50": 194891,
+    "c90": 201568,
     "ok": true
    }
   ],
   "pay": [
    {
     "system": "frame",
-    "mapped": 187324,
-    "total": 187324,
-    "pct": 99.99999999999996,
+    "mapped": 186865,
+    "total": 186865,
+    "pct": 100,
     "shares": 100,
-    "extraNotInEst": 1873
+    "extraNotInEst": 1869
    },
    {
     "system": "masonry",
-    "mapped": 187324,
-    "total": 187324,
-    "pct": 99.99999999999996,
+    "mapped": 186865,
+    "total": 186865,
+    "pct": 99.99999999999999,
     "shares": 100,
-    "extraNotInEst": 1873
+    "extraNotInEst": 1869
    }
   ],
   "sys": {
@@ -149,7 +149,7 @@
    "masonry": "masonry:M01",
    "scale260": 1.7411011265922482,
    "scale130": 1,
-   "k10_260": 52.23303379776745
+   "k10_260": 26.105510443108717
   },
   "qs": [
    {
@@ -185,8 +185,8 @@
    "shape": true,
    "gantt": true,
    "cash": true,
-   "sumCost": 193071,
-   "estTotal": 193071
+   "sumCost": 192732,
+   "estTotal": 192732
   },
   "season": {
    "coldStarts": 0,
@@ -202,7 +202,7 @@
   "endTxt": "Pradžia 2026 m. gruodžio 19 d. → pabaiga apie 2027 m. lapkričio 10 d. (P50; P90 – 2027 m. gruodžio 14 d.)",
   "xl": true,
   "full": true,
-  "fullN": 3,
+  "fullN": 4,
   "client": true,
   "old91": false,
   "todo": false,
@@ -216,7 +216,7 @@
   "before": 83,
   "after": 13,
   "winterOn": true,
-  "perSec": 1.0003000000007454,
+  "perSec": 1.000200000000012,
   "skip": null
  },
  "dCost": "≈ 10,7 mėn.",
@@ -225,7 +225,7 @@
    "mc": true,
    "p50": "2028 vas. 8 d.",
    "p90": "2028 kov. 13 d.",
-   "ms": 14,
+   "ms": 13.4,
    "mits": 12,
    "prl": 44,
    "gantt": true,
@@ -241,30 +241,30 @@
   },
   "run1": {
    "model": 2,
-   "day": 59.57610000001452,
+   "day": 63.0758,
    "speed": 20,
    "st": "running",
    "locked": true,
-   "clock": "53 diena"
+   "clock": "57 diena"
   },
   "fin": {
    "st": "done",
-   "ticks": 63,
-   "day": 215,
-   "total": 215,
-   "spent": 195038,
-   "log": 3,
+   "ticks": 28,
+   "day": 245,
+   "total": 245,
+   "spent": 196382,
+   "log": 7,
    "paid": 13,
    "n": 13,
    "h2": "Namas pastatytas",
    "locked": false,
-   "wallet": 804962,
-   "cost": 195037
+   "wallet": 803618,
+   "cost": 196381
   },
   "leg": {
    "st": "done",
    "html": true,
-   "ticks": 1112
+   "ticks": 1142
   }
  }
 }

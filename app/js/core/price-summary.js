@@ -138,8 +138,8 @@
     h += row('pr-b', t('Tarpinė suma (sąmata be priedų)'), E(S.base));
     S.adds.forEach((a) => { h += row('pr-a', (a.amount < 0 ? '− ' : '+ ') + a.name, E(Math.abs(a.amount))); });
     h += row('pr-t', t('Iš viso (statybos kaina)'), E(S.total)) + '</div>';
-    if (S.p50 != null) h += `<p class="mu pr-r">${nb(rangeText(S))}. ${esc(t('P50 – pusė scenarijų kainuoja mažiau, P90 – 9 iš 10.'))}</p>`;
-    if (S.unc && o.unc !== false) h += `<p class="mu pr-u">${nb(uncText(S))}.</p>`;
+    if (S.p50 != null) h += `<p class="mu pr-r builder-only">${nb(rangeText(S))}. ${esc(t('P50 – pusė scenarijų kainuoja mažiau, P90 – 9 iš 10.'))}</p>`;
+    if (S.unc && o.unc !== false) h += `<p class="mu pr-u builder-only">${nb(uncText(S))}.</p>`;
     return h + '</div>';
   }
 

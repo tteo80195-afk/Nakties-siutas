@@ -1,0 +1,130 @@
+{
+  "_apie": "K, 2026-12-19: kainų informatoriaus CSV (darbai.csv) eilutės ↔ mūsų kainų kodai. field: d = darbas, m = medžiaga, t = m + d; k = daugiklis (informanto vienetas → mūsų vienetas); isimtis – kodėl skirtumas paliktas (lapo eilutė „Užpildyta“ – savininko / rangovo kaina, be savininko sprendimo nekeičiama).",
+  "rows": [
+    {
+      "code": "STD-09",
+      "field": "d",
+      "darbas": "Lietaus nuvedimo sistemos"
+    },
+    {
+      "code": "STD-10",
+      "field": "d",
+      "darbas": "Stoglangiu montavimas"
+    },
+    {
+      "code": "LAN-08",
+      "field": "d",
+      "darbas": "Palangiu montavimas"
+    },
+    {
+      "code": "LAN-07",
+      "field": "d",
+      "darbas": "Palangiu montavimas"
+    },
+    {
+      "code": "LAN-06",
+      "field": "d",
+      "darbas": "Langu montavimas",
+      "isimtis": "lapo „šiltas“ montavimas (sandarinimo juostos, angokraščių ruošimas) ~2× paprasto langų montavimo; lapo eilutė „Užpildyta“ – paliekama, klausimas savininkui"
+    },
+    {
+      "code": "GRI-03",
+      "field": "d",
+      "darbas": "Laminato klojimas"
+    },
+    {
+      "code": "GRI-09",
+      "field": "d",
+      "darbas": "Grindjuosciu montavimas"
+    },
+    {
+      "code": "SAP-01",
+      "field": "d",
+      "darbas": "Sienu tinkavimas",
+      "isimtis": "lapo tinkavimas (mašininis, 2 sluoksniai, kampai) – „Užpildyta“; informatorių 6–11 €/m² – paprastas rankinis; paliekama"
+    },
+    {
+      "code": "SAP-02",
+      "field": "d",
+      "darbas": "Sienu glaistymas",
+      "k": 2,
+      "isimtis": "glaistymas + dažymas = 2 × ~8 €/m²"
+    },
+    {
+      "code": "LUB-01",
+      "field": "d",
+      "darbas": "Gipso kartono montavimas",
+      "k": 2,
+      "isimtis": "GK montavimas + glaistymas ir dažymas ≈ 2 × 11 €/m²"
+    },
+    {
+      "code": "LUB-02",
+      "field": "d",
+      "darbas": "Itempiamos lubos, montavimas"
+    },
+    {
+      "code": "INZ-02",
+      "field": "d",
+      "darbas": "Silumos siurblio montavimas (darbas)",
+      "isimtis": "lape 1000 € – visas sistemos paleidimas (šildymo kontūrai, automatika, bandymai); informatorių 200–600 € tik įrenginio pakabinimas; paliekama"
+    },
+    {
+      "code": "INZ-70",
+      "field": "d",
+      "darbas": "Rekuperatoriaus montavimas (darbas)",
+      "isimtis": "informatorių 149 € ‒ tik prietaisas; lape su automatika"
+    },
+    {
+      "code": "APL-01",
+      "field": "t",
+      "darbas": "Metalines tvoros"
+    },
+    {
+      "code": "TVR-01",
+      "field": "t",
+      "darbas": "Segmentines tvoros"
+    },
+    {
+      "code": "TVR-03",
+      "field": "t",
+      "darbas": "Skardines tvoros"
+    },
+    {
+      "code": "DNG-01",
+      "field": "d",
+      "darbas": "Trinkeliu klojimas"
+    },
+    {
+      "code": "SAP-04",
+      "field": "d",
+      "darbas": "Plyteliu klijavimas",
+      "isimtis": "lapo 24 €/m² (didelio formato / sienų plytelės, hidroizoliacija) – tarp 21 (standartinės) ir 28–30 (dekoratyvinės) €/m²; paliekama"
+    },
+    {
+      "code": "SIE-05",
+      "field": "d",
+      "darbas": "Gipso kartono montavimas",
+      "isimtis": "pertvara su rėmu, dviem plokštėmis ir garso izoliacija (10–12 cm) – ne vien GK montavimas"
+    },
+    {
+      "code": "PAM-08",
+      "field": "t",
+      "darbas": "Atramines sienos irengimas (monolitas, betonas)",
+      "k": 0.25,
+      "isimtis": "informatorių 120–800 €/m³ × 0,25 m storio ≈ 30–200 €/m²; lapo „Aplinka“ 130 €/m² (Užpildyta) paliekama; informatoriai ~230 €/m² su armatūra ir pamatu – klausimas savininkui",
+      "min": 30,
+      "max": 200
+    },
+    {
+      "code": "STD-18",
+      "field": "d",
+      "darbas": "PVC parapeto apdaila - darbas"
+    },
+    {
+      "code": "INZ-81",
+      "field": "d",
+      "darbas": "Kelio / nuoteku / drenazu tiesimas",
+      "isimtis": "informatorius 35 €/m apima kasimą, vamzdžio klojimą ir užpylimą; mūsų 7 €/m – tik klojimas, kasimas (APL-ZEM-01/02) ir smėlio pagrindas (INZ-84) – atskiros sąmatos eilutės"
+    }
+  ]
+}

@@ -43,7 +43,7 @@ const monthsBad = (s) => (flat(s).match(/(?<![\d,])\d+ mėn\./g) || []);
   for (const id of TPL) {
     const r = await pg.evaluate(async (id) => {
       const A = N.App;
-      A.newFromTemplate(id); await new Promise((r) => setTimeout(r, 600));
+      A.newFromTemplate(id); A.p.ui = Object.assign({}, A.p.ui, { version: 'builder' }); A.p._rev = (A.p._rev || 0) + 1; await new Promise((r) => setTimeout(r, 600));
       A.setStep('cost'); A.normsOpen = false; A.renderPanel();
       const S = N.Price.summary(A.p), e = N.estimate(A.p), M = A.simModel(A.simStartDate());
       const pb = document.querySelector('#pb'), pr = pb.querySelector('.price1');

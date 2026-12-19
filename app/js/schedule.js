@@ -94,35 +94,65 @@
     return o + '</svg>';
   }
 
-  /** Mokėjimai pagal mėnesius: kiekvienas etapas apmokamas jo pradžioje. */
-  function cash(sim) {
+  /** Išlaidos pagal mėnesius (K, 2026-12-19): kiekvieno etapo kaina paskirstoma tolygiai jo darbo dienoms ir priskiriama kalendoriniam mėnesiui;
+      laukimo dienos (džiūvimas, kietėjimas) išlaidų nesukelia. Grąžina {months: [{k, year, month, label, cost, cum, stages: {etapas: €}}], total, max, maxK}. */
+  function monthly(sim) {
     const by = new Map();
-    let acc = 0;
-    sim.stages.forEach((s) => {
-      const d = wdDate(sim.startDate, sim.model === 2 ? s.start : acc); // 2 modelis: etapai gali vykti lygiagrečiai
-      acc += s.days;
-      const k = d.getFullYear() * 12 + d.getMonth();
-      by.set(k, (by.get(k) || 0) + s.cost);
+    let total = 0;
+    (sim.stages || []).forEach((s, i) => {
+      const a = s.start != null ? s.start : 0, b = Math.max(s.end != null ? s.end : a + (s.days || 1), a + 0.5);
+      const n = Math.max(1, Math.round(b - a));
+      for (let j = 0; j < n; j++) {
+        const d = wdDate(sim.startDate, a + (j * (b - a)) / n);
+        const k = d.getFullYear() * 12 + d.getMonth();
+        const m = by.get(k) || { k, year: d.getFullYear(), month: d.getMonth(), cost: 0, stages: {} };
+        const c = (s.cost || 0) / n;
+        m.cost += c; m.stages[s.key || i] = (m.stages[s.key || i] || 0) + c;
+        by.set(k, m); total += c;
+      }
     });
     const keys = [...by.keys()].sort((a, b) => a - b);
-    if (!keys.length) return { svg: '', max: 0, maxLabel: '' };
-    const all = [];
-    for (let k = keys[0]; k <= keys[keys.length - 1]; k++) all.push([k, by.get(k) || 0]);
-    const max = Math.max(...all.map((x) => x[1]));
-    const W = 320, H = 92, bw = Math.min(30, (W - 4) / all.length - 3);
-    let o = `<svg class="cash" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Mokėjimai pagal mėnesius">`;
-    all.forEach(([k, v], i) => {
-      const h = max ? (v / max) * (H - 30) : 0;
-      const xx = 2 + i * (bw + 3);
-      o += `<rect x="${xx}" y="${H - 16 - h}" width="${bw}" height="${h}" rx="2" class="cb"/>`;
-      if (v && all.length <= 14) o += `<text x="${xx + bw / 2}" y="${H - 19 - h}" class="ct">${Math.round(v / 1000)}k</text>`;
-      o += `<text x="${xx + bw / 2}" y="${H - 4}" class="cm">${MONTHS[k % 12]}</text>`;
-    });
-    const mk = all.find((x) => x[1] === max)[0];
-    return { svg: o + '</svg>', max, maxLabel: MONTHS[mk % 12] + ' ' + Math.floor(mk / 12) };
+    const months = [];
+    let cum = 0;
+    if (keys.length) for (let k = keys[0]; k <= keys[keys.length - 1]; k++) {
+      const m = by.get(k) || { k, year: Math.floor(k / 12), month: k % 12, cost: 0, stages: {} };
+      cum += m.cost; m.cum = cum; m.label = MONTHS[m.month]; months.push(m);
+    }
+    const top = months.reduce((a, m) => (m.cost > a.cost ? m : a), { cost: -1 });
+    return { months, total, max: Math.max(0, top.cost), maxK: top.k };
   }
 
-  N.Schedule = { plan, gantt, cash, wdDate, MONTHS, OUTDOOR };
+  /** Išlaidos pagal mėnesius (SVG): stulpeliai – mėnesio išlaidos, linija – kaupiamoji suma. */
+  /** Išlaidos pagal mėnesius; cur – dabartinė darbo diena (statybų eigoje): vertikali žymė šiandienos mėnesyje ir „šiandien“ taškas kaupiamojoje linijoje. */
+  function cash(sim, cur) {
+    const M = monthly(sim), all = M.months;
+    if (!all.length) return { svg: '', max: 0, maxLabel: '', months: [], total: 0 };
+    const max = M.max;
+    const W = 320, H = 110, bw = Math.min(30, (W - 4) / all.length - 3);
+    let o = `<svg class="cash" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Išlaidos pagal mėnesius">`;
+    const top = H - 34;
+    const pts = [];
+    all.forEach((m, i) => {
+      const h = max ? (m.cost / max) * (H - 46) : 0;
+      const xx = 2 + i * (bw + 3);
+      o += `<rect x="${xx}" y="${H - 16 - h}" width="${bw}" height="${h}" rx="2" class="cb"><title>${MONTHS[m.month]} ${m.year}: ${Math.round(m.cost)} €</title></rect>`;
+      if (m.cost && all.length <= 14) o += `<text x="${xx + bw / 2}" y="${H - 19 - h}" class="ct">${Math.round(m.cost / 1000)}k</text>`;
+      o += `<text x="${xx + bw / 2}" y="${H - 4}" class="cm">${all.length > 14 && i % 2 ? '' : MONTHS[m.month]}</text>`;
+      pts.push([xx + bw / 2, H - 16 - (M.total ? (m.cum / M.total) * (H - 46) : 0)]);
+    });
+    if (pts.length > 1) o += `<polyline points="${pts.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" class="cc" fill="none" stroke="#e8590c" stroke-width="1.4"/>`;
+    if (cur != null && sim.startDate) {
+      const d = wdDate(sim.startDate, cur), i = all.findIndex((m) => m.year === d.getFullYear() && m.month === d.getMonth());
+      if (i >= 0) {
+        const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), xx = 2 + i * (bw + 3) + bw * ((d.getDate() - 1) / dim);
+        o += `<line x1="${xx.toFixed(1)}" y1="4" x2="${xx.toFixed(1)}" y2="${H - 16}" class="cnow" stroke="#2f5d8a" stroke-width="1.2" stroke-dasharray="3 2"><title>${d.toLocaleDateString(N.LOCALE, { month: 'long', day: 'numeric' })}</title></line>`;
+      }
+    }
+    const mk = all.find((x) => x.cost === max);
+    return { svg: o + '</svg>', max, maxLabel: MONTHS[mk.month] + ' ' + mk.year, months: all, total: M.total };
+  }
+
+  N.Schedule = { plan, gantt, cash, monthly, wdDate, MONTHS, OUTDOOR };
 
   /* =====================================================================
      2 modelis: etapai, sezoninės taisyklės, rizikos ir Monte Karlo pagal
@@ -268,7 +298,7 @@
         rule, months: s.seasonRule.months || null, concrete: !!s.seasonRule.concrete, measures: s.seasonRule.winterMeasures !== false,
         wait, afterNotice: !!s.afterNotice, closes: !!s.closesHouse, finalTest: !!s.finalTest,
         share: s.paymentShare, est: s.estStages || [], view: s.view3d || [], assumption,
-        mapped: 0, base: 0, notInEst: !(s.estStages || []).length,
+        mapped: 0, hrs: 0, base: 0, notInEst: !(s.estStages || []).length,
       };
     });
 
@@ -298,22 +328,47 @@
     const matShare = total ? (B0.totalM || 0) / total : 0.5;
     const labShare = total ? (B0.totalD || 0) / total : 0.5;
     let geologyCost = 0;
+    const NORMS = ((D.productivity || {}).siteNorms || []);
     (est.stages || []).forEach((es) => {
       if (es.key === 'extras') return;
       let cand = stages.filter((s) => s.est.includes(es.key));
       if (!cand.length) cand = [stages.filter((s) => s.est.length).sort((a, b) => b.share - a.share)[0]].filter(Boolean);
       if (!cand.length) return;
-      let pool = 0;
+      let pool = 0, hpool = 0;
       (es.lines || []).forEach((l) => {
         if (l.id === 'PAR-02') { geologyCost += l.t; if (!mit.geology) return; }
         const t = cand.find((s) => (s.src.estLines || []).some((x) => l.id === x || String(l.id).startsWith(x + '/')));
-        if (t) t.mapped += l.t; else pool += l.t;
+        // K, 2026-12-19: darbo valandos (kainyno h × kiekis) skirstomos kaip kaina; sklypo darbų normos (kiekis ÷ brigados našumas) – etapui su qtyGroup
+        const nm = NORMS.find((x) => x.codes.includes(l.id) && (!x.stages || x.stages.includes(es.key)));
+        let lh = l.h || 0;
+        if (nm) { // kiekis ÷ brigados našumas (sklypo darbai, rūsio iškasa) – valandų nebeskaičiuojama dukart
+          const g = stages.find((x) => x.src.qtyGroup === nm.qtyGroup);
+          if (g) { const dd = l.qty / nm.perCrewDay; g.siteDays = (g.siteDays || 0) + dd; (g.siteRows = g.siteRows || []).push({ code: l.id, qty: l.qty, unit: l.unit, days: dd, label: nm.label }); lh = 0; }
+        }
+        if (t) { t.mapped += l.t; t.hrs += lh; } else { pool += l.t; hpool += lh; }
       });
       let rc = cand.filter((s) => !s.src.estLinesOnly);
       if (!rc.length) rc = cand;
       const w = rc.reduce((a, s) => a + s.share, 0);
-      rc.forEach((s) => { s.mapped += w > 0 ? (pool * s.share) / w : pool / rc.length; });
+      rc.forEach((s) => { s.mapped += w > 0 ? (pool * s.share) / w : pool / rc.length; s.hrs += w > 0 ? (hpool * s.share) / w : hpool / rc.length; });
     });
+    // K, 2026-12-19: trukmė pagal kiekius ir brigadų našumą: darbo valandos ÷ (brigada × 8 val. × našumo koeficientas); brigada auga su namo dydžiu (area ÷ 130)^crewGrowth.
+    // Brigadų dydžiai (stage.crew) sukalibruoti taip, kad etaloniniam ~130 m² namui gautųsi tyrimo trukmė (data/schedule; tools/kainos-kalibravimas.js); min / max – tos pačios proporcijos.
+    const PR = D.productivity;
+    if (PR) {
+      const grow = Math.pow(area / D.area.baseM2.value, PR.crewGrowth.value);
+      stages.forEach((s) => {
+        const sc = s.src, dw = sc.durationWorkdays;
+        if (s.cal || !(dw.mode > 0)) return;
+        let mode = null;
+        if (sc.crew > 0 && s.hrs > 0) mode = s.hrs / (sc.crew * grow * PR.hoursPerDay * PR.efficiency.value);
+        if (sc.qtyGroup) mode = (mode || 0) + (sc.fixedDays || 0) * (sc.scalesWithArea ? scale : 1) + (s.siteDays || 0) / PR.efficiency.value; // + pastovi dalis ir žemės darbų normos
+        if (mode == null) return;
+        mode = Math.max(0.5, mode);
+        s.dur = { min: mode * (dw.min / dw.mode), mode, max: mode * (dw.max / dw.mode) };
+        s.byQty = true;
+      });
+    }
     stages.forEach((s) => { if (s.notInEst) s.mapped = (s.share / 100) * total; s.base = s.mapped; });
 
     // priemonių kainos (žinomos iš anksto); žiemos priemonės ir šildymas – pagal grafiką, run()
@@ -533,7 +588,7 @@
       res.notice = noticeEnd;
       res.stages = S.map((s, i) => ({
         id: s.id, name: s.name, ready: rdy[i], start: stc[i], finish: fin[i], release: rel[i], work: workA[i],
-        cold: cold[i], heat: heat[i], idle: idle[i], mapped: s.mapped, base: s.base, extra: extra[i], cost: s.base + extra[i],
+        cold: cold[i], heat: heat[i], idle: idle[i], mapped: s.mapped, base: s.base, extra: extra[i], cost: s.base + extra[i], hrs: s.hrs, byQty: !!s.byQty, siteRows: s.siteRows || null, crew: (s.src.crew || null),
         est: s.est, view: s.view, rule: s.rule, notInEst: s.notInEst, assumption: s.assumption,
       }));
       res.events = events.sort((a, b) => a.cal - b.cal);
@@ -587,7 +642,7 @@
     const stages = x.stages.map((s, i) => ({
       key: s.id, name: s.name, est: s.est, view: s.view, ord: i,
       ready: wd(s.ready), start: wd(s.start), end: Math.max(wd(s.finish), wd(s.start) + 0.5), release: wd(s.release),
-      work: +s.work.toFixed(1), cost: Math.round(s.cost), extra: Math.round(s.extra), cold: s.cold, heat: s.heat, idle: s.idle, rule: s.rule, waitKind: (ctx.stages[i].wait || {}).kind || null,
+      work: +s.work.toFixed(1), cost: Math.round(s.cost), extra: Math.round(s.extra), cold: s.cold, heat: s.heat, idle: s.idle, rule: s.rule, waitKind: (ctx.stages[i].wait || {}).kind || null, hrs: Math.round(s.hrs || 0), byQty: !!s.byQty, crew: s.crew || null, siteRows: s.siteRows || null,
       winter: s.cold > 0 || s.heat > 0, notInEst: s.notInEst, assumption: s.assumption,
     }));
     stages.forEach((s) => { s.days = +(s.end - s.start).toFixed(1); s.base = s.days; });
@@ -620,7 +675,26 @@
   /** Numatytoji (duomenų) etapų tvarka sistemai. */
   function defaultOrder(ctx) { return (ctx.D.stages || []).filter((s) => s.system === ctx.system && ctx.stages.some((x) => x.id === s.id)).map((s) => s.id); }
 
-  Object.assign(N.Schedule, { prepare, run, monteCarlo, simulate, calendar, systemOf, plasterOf, screedDays, tri, pert, isTodo, TODO, data, prob, checkSequence, defaultOrder });
+  /** Animacijų duomenys (E11): sim → [{key, name, kind, t0, t1, release, winter, idle, view, machines, workers, phases: [{id, label, t0, t1}]}] darbo dienomis.
+      Fazių ilgis – etapo darbo trukmės dalis (anim.phases[].share); sklypo paruošime fazių ilgis – pagal žemės darbų normas (siteRows). Kietėjimas – etapo „release“. */
+  function animPlan(sim) {
+    const D = data();
+    return (sim.stages || []).map((s) => {
+      const def = ((D && D.stages) || []).find((x) => x.id === s.key) || {}, an = def.anim || { phases: [], machines: [], workers: 2 };
+      const t0 = s.start, t1 = Math.max(s.end, s.start + 0.5), len = t1 - t0;
+      let sh = an.phases.map((f) => f.share);
+      if (an.kind === 'prep' && s.siteRows && s.siteRows.length) { // kasimas / lyginimas / sienutės – pagal normų dienas
+        const dd = (code) => s.siteRows.filter((r) => code.includes(r.code)).reduce((a, r) => a + r.days, 0), fix = 0.2 * len, rest = Math.max(0.01, len - fix);
+        const w = [fix / len * 100, dd(['PAR-04', 'APL-ZEM-01']), dd(['PAR-06']), dd(['PAM-08'])], tot = w.slice(1).reduce((a, x) => a + x, 0) || 1;
+        sh = [w[0], ...w.slice(1).map((x) => (x / tot) * (100 - w[0]))];
+      }
+      const tot = sh.reduce((a, x) => a + x, 0) || 1;
+      let at = t0;
+      const phases = an.phases.map((f, i) => { const a = at; at += (len * sh[i]) / tot; return { id: f.id, label: f.label, t0: +a.toFixed(2), t1: +at.toFixed(2) }; });
+      return { key: s.key, name: s.name, kind: an.kind || null, t0, t1, release: s.release || t1, winter: !!s.winter, idle: s.idle || 0, view: s.view || [], machines: an.machines.slice(), workers: an.workers, phases };
+    });
+  }
+  Object.assign(N.Schedule, { animPlan, prepare, run, monteCarlo, simulate, calendar, systemOf, plasterOf, screedDays, tri, pert, isTodo, TODO, data, prob, checkSequence, defaultOrder });
 
   /** Ganto diagrama 2 modeliui: lygiagretūs etapai, laukimas prieš pradžią (taškai) ir po etapo (kietėjimas, džiūvimas). */
   function gantt2(sim, cur, marks) {
