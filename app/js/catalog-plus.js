@@ -433,6 +433,6 @@
     if (!qs.length) return true;
     let ws = IDX.get(itm.id);
     if (!ws) { ws = words([itm.name, itm.grp, itm.kw || ''].join(' ')); IDX.set(itm.id, ws); }
-    return qs.every((x) => ws.some((w) => w.startsWith(x) || (x.length >= 4 && x.startsWith(w))));
+    return qs.every((x) => ws.some((w) => w.startsWith(x) || (x.length >= 4 && w.length >= 3 && x.startsWith(w))));
   };
 })();

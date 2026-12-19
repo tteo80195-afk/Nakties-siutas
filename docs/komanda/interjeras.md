@@ -8,10 +8,11 @@ Vertimai (EN): `app/js/i18n-en-interjeras.js`.
 
 ## Būsena
 
-- 2026-12-19: padaryta – N.IK katalogo schema (kategorija→sub→šeima→variantai), CSV importas, 46 tipai, 187 parametrinių šeimų (51 šviestuvų, baldai, dekoras), 3D konstruktoriai `parts3d/d5-interjeras.js` (36), skydelyje be vidinio žargono.
-- Daroma: tikrų prekių duomenys (IKEA LT, faktai) → `ik-data-*.js`; šviestuvų šviesa 3D; keitimo logika (N.IK.swap*).
-- Kontaktinis lapas vizualiai patikrai: `node tools/interjeras-lapas.js out.png ik-l- 6 230`.
-- Stabdo: nieko.
+- 2026-12-19: N.IK schema (kategorija→sub→šeima→variantai) + CSV importas; 46 tipai, 187 parametrinių šeimų, 36 procedūriniai 3D konstruktoriai (`parts3d/d5-interjeras.js`).
+- Tikros prekės: 1422 (IKEA LT + informatoriai: šviestuvai) → `data/catalog/ik/*.csv` → `node tools/interjeras-gen.js` → `ik-data-*.js`; kaina = parduotuvės kaina, nuoroda, data.
+- Keitimas: `N.IK.swapCandidates/swap`, šviesa: `N.IK.lampOf` (laukia P: e-view.js). Skydelyje žargono nebėra.
+- Daroma: kitų informatorių CSV (baldai, dekoras), šviestuvų šviesa 3D, 3D kokybė. Stabdo: nieko.
+- Vizualinė patikra: `node tools/interjeras-lapas.js out.png ik-l- 6 230`.
 
 ## Prašymai
 

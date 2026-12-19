@@ -348,6 +348,6 @@
   if (typeof document !== 'undefined' && document.currentScript && document.readyState === 'loading' && !window.__IK_LOADED) {
     window.__IK_LOADED = 1;
     const base = document.currentScript.src.replace(/[^/]*$/, '');
-    ['interjeras-tipai.js', 'interjeras-katalogas.js'].forEach((f) => document.write('<script src="' + base + f + '"><\/script>'));
+    ['interjeras-tipai.js', 'ik-data-sviestuvai.js', 'ik-data-baldai.js', 'ik-data-dekoras.js', 'interjeras-katalogas.js'].forEach((f) => document.write('<script src="' + base + f + '"><\/script>'));
   }
 })();
