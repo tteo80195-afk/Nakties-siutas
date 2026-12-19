@@ -9,7 +9,7 @@
   if (IK.TYPES) return;
   const T = (IK.TYPES = {});
   /** 3D konstruktoriai, kurie jau parašyti (parts3d/d5-interjeras.js). Šeimos su kitais konstruktoriais į katalogą dar nededamos (kitaip 3D rodytų atsarginį stalą). */
-  IK.READY = new Set(['ikCeilingLight', 'ikPendant', 'ikWallLight', 'ikRecessed', 'ikTrack', 'ikStrip', 'ikFloorLamp', 'ikTableLamp', 'ikBollard', 'ikSofa', 'ikPouf', 'ikTable', 'ikChair', 'ikOfficeChair', 'ikBed', 'ikCabinet', 'ikShelf', 'katMattress', 'ikArt', 'ikMirror', 'ikRug', 'ikCurtain', 'ikPlant', 'ikCushion', 'ikVase']);
+  IK.READY = new Set(['ikCeilingLight', 'ikPendant', 'ikWallLight', 'ikRecessed', 'ikTrack', 'ikStrip', 'ikFloorLamp', 'ikTableLamp', 'ikBollard', 'ikSofa', 'ikPouf', 'ikTable', 'ikChair', 'ikOfficeChair', 'ikBed', 'ikCabinet', 'ikShelf', 'katMattress', 'ikArt', 'ikMirror', 'ikBasin', 'ikToilet', 'ikRug', 'ikCurtain', 'ikPlant', 'ikCushion', 'ikVase']);
   const ORDER = (IK.TYPE_ORDER = []);
 
   /** Normalizavimas paieškai ir raktažodžiams: mažosios, be diakritikų. */
@@ -113,6 +113,10 @@
     styles: [['doors', 'su durelėmis', { doors: 1, legs: 'legs', door: 'flat', tall: 1 }], ['open', 'su atviromis lentynomis', { open: 1, shelves: 5, legs: 'legs', tall: 1 }, 0.85], ['mix', 'stalčiai ir durelės', { doors: 1, drawers: 2, cols: 1, legs: 'legs', door: 'frame', tall: 1 }, 1.2]] });
   add('mirror-cab', { lt: 'Veidrodinė spintelė', sub: 'Vonios baldai', grp: 'Vonia', re: /\b(veidrodin.* spintel)/, dims: [60, 15, 70], model: 'ikCabinet', sym: 'thin', ref: 'VON-09', mult: 1.3, wall: true, z: 110, sockets: 1,
     styles: [['one', 'su viena durele', { doors: 1, legs: 'wall', door: 'mirror' }], ['two', 'su dviem durelėmis', { doors: 2, legs: 'wall', door: 'mirror' }, 1.5]] });
+  add('basin', { lt: 'Praustuvas', sub: 'Santechnika', grp: 'Vonia', re: /\b(praustuv|kriaukl[ėe] vonios)/, dims: [55, 45, 85], model: 'ikBasin', sym: 'sink', ref: 'VON-02', mult: 0.35, wall: true, minW: 30,
+    styles: [['pedestal', 'ant kojos', { style: 'pedestal' }], ['hung', 'kabinamas mažas', { style: 'hung' }, 0.8], ['vessel', 'dubuo ant staliuko', { style: 'vessel' }, 1.7], ['counter', 'siauras kabinamas', { style: 'counter' }, 0.9]] });
+  add('toilet', { lt: 'Unitazas', sub: 'Santechnika', grp: 'Vonia', re: /\b(unitaz|klozet|wc puodas)/, dims: [38, 65, 80], model: 'ikToilet', sym: 'toilet', ref: 'VON-01', mult: 0.8, wall: true, minW: 30,
+    styles: [['floor', 'pastatomas su bakeliu', { style: 'floor' }], ['wall', 'kabinamas su dengtu bakeliu', { style: 'wall' }, 1.5], ['btw', 'pastatomas prie sienos', { style: 'btw' }, 1.1]] });
   add('kids-desk', { lt: 'Vaikiškas stalas', sub: 'Vaikų baldai', grp: 'Vaikų kambarys', re: /\b(vaik.* stal|mokyklin.* stal|vaik.* staliuk)/, dims: [100, 55, 60], model: 'ikTable', sym: 'rect', ref: 'BAL-05', mult: 0.5, kind: 'desk',
     styles: [['simple', 'medinis', { shape: 'rect', legs: '4' }], ['round', 'apvalus žaidimų', { shape: 'round', legs: '3' }, 0.8]] });
   add('kids-chair', { lt: 'Vaikiška kėdutė', sub: 'Vaikų baldai', grp: 'Vaikų kambarys', re: /\b(vaik.* kedut|vaik.* kede|kedute)/, dims: [32, 34, 56], model: 'ikChair', sym: 'chair', ref: 'BAL-25', mult: 0.6,
@@ -144,7 +148,7 @@
 
   /** Tipas pagal tekstą (subkategorija + pavadinimas + tipo užuominos): pirmas atitikimas pagal ORDER specifiškumo eilę. */
   const PRIORITY = ['l-out-wall', 'l-bollard', 'l-strip', 'l-recessed', 'l-track', 'l-pendant', 'l-ceiling', 'l-wall', 'l-floor', 'l-table',
-    'sofa-corner', 'sofa', 'armchair', 'mattress', 'mirror', 'art', 'bed-kids', 'bed', 'nightstand', 'dressing', 'wardrobe-hall', 'wardrobe', 'dresser', 'bath-tall', 'mirror-cab', 'vanity', 'kids-desk', 'kids-chair', 'toys', 'shoe', 'coat', 'console',
+    'sofa-corner', 'sofa', 'armchair', 'mattress', 'mirror', 'art', 'bed-kids', 'bed', 'nightstand', 'dressing', 'wardrobe-hall', 'wardrobe', 'dresser', 'bath-tall', 'mirror-cab', 'vanity', 'basin', 'toilet', 'kids-desk', 'kids-chair', 'toys', 'shoe', 'coat', 'console',
     'chair-office', 'stool', 'chair', 'bench', 'tv', 'shelf-wall', 'shelf', 'sideboard', 'desk', 'table-side', 'table-coffee', 'table-dining', 'rug', 'blind', 'curtain', 'plant', 'cushion', 'vase', 'pouf'];
   IK.PRIORITY = PRIORITY;
   IK.typeOf = (text, hint) => {

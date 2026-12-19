@@ -506,6 +506,62 @@
       const iw = w - 2 * fw - 2 * mat, ih = h - 2 * fw - 2 * mat, tm = ikArtTex((def && def.id) || 'art', motif, iw / ih);
       const o = new T.Mesh(new T.PlaneGeometry(iw, ih), tm); o.position.set(0, h / 2, z0 + 0.0075); g.add(o);
     },
+    /* ---------- SANTECHNIKA: praustuvai ir unitazai ---------- */
+    ikBasin: (g, w, d, h, c, def) => {
+      const st = ikP(def, 'style', 'pedestal'), cer = plain(c || '#f4f3ef', { roughness: 0.12 }), ch = MATS.chrome(), z0 = -d / 2;
+      const tap = (x, y, z) => { cy(g, ch, x, y, z, 0.014, 0.12); ikTube(g, ch, [[x, y + 0.11, z], [x, y + 0.17, z + 0.02], [x, y + 0.17, z + 0.1], [x, y + 0.12, z + 0.14]], 0.011, 16); };
+      if (st === 'pedestal') {
+        const bw = w / 2, top = h;
+        ikLathe(g, cer, [[0.001, 0.0], [0.06, 0.0], [0.065, 0.03], [0.045, 0.1], [0.04, top - 0.25], [0.06, top - 0.12], [0.1, top - 0.06]], 0, 0, z0 + 0.12, 28);
+        const bowl = bx(g, cer, -bw, top - 0.14, z0, bw, top - 0.015, z0 + d * 0.98); bowl.scale.set(1, 1, 1);
+        bx(g, plain('#dcdbd6', { roughness: 0.25 }), -bw + 0.04, top - 0.016, z0 + 0.1, bw - 0.04, top - 0.012, z0 + d * 0.92);
+        bx(g, cer, -bw, top - 0.015, z0, bw, top + 0.045, z0 + 0.05);
+        cy(g, ch, 0, top - 0.012, z0 + 0.12, 0.022, 0.004);
+        tap(0, top + 0.045, z0 + 0.05);
+      } else if (st === 'hung') {
+        const bw = w / 2, y = h - 0.18;
+        bx(g, cer, -bw, y, z0, bw, y + 0.16, z0 + d);
+        bx(g, plain('#dcdbd6', { roughness: 0.25 }), -bw + 0.035, y + 0.158, z0 + 0.06, bw - 0.035, y + 0.162, z0 + d - 0.04);
+        cy(g, cer, 0, y - 0.12, z0 + 0.07, 0.035, 0.12, 0.045, 14);
+        ikTube(g, ch, [[0, y - 0.1, z0 + 0.07], [0, y - 0.18, z0 + 0.1], [0, y - 0.3, z0 + 0.08]], 0.014, 12);
+        tap(0, y + 0.16, z0 + 0.04);
+      } else if (st === 'vessel') {
+        const top = h - 0.12, wood = MATS.wood('#a98763');
+        bx(g, wood, -w / 2, top - 0.04, z0, w / 2, top, z0 + d);
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => bx(g, plain('#1d1d1f', { roughness: 0.5 }), a * (w / 2 - 0.04) - 0.012, 0, z0 + (b < 0 ? 0.03 : d - 0.05), a * (w / 2 - 0.04) + 0.012, top - 0.04, z0 + (b < 0 ? 0.05 : d - 0.03)));
+        ikLathe(g, cer, [[0.001, 0.0], [0.07, 0.0], [0.15, 0.04], [0.19, 0.1], [0.2, 0.14], [0.185, 0.145], [0.18, 0.11], [0.12, 0.05], [0.001, 0.03]], 0, top, z0 + d * 0.55, 32);
+        tap(0, top, z0 + 0.06);
+      } else { // 'counter' – siauras sieninis praustuvas su rankšluosčių strype
+        const bw = w / 2, y = h - 0.2;
+        bx(g, cer, -bw, y, z0, bw, y + 0.2, z0 + d);
+        bx(g, plain('#dcdbd6', { roughness: 0.25 }), -bw + 0.04, y + 0.198, z0 + 0.1, bw - 0.04, y + 0.202, z0 + d - 0.04);
+        ikRod(g, ch, [-bw + 0.02, y + 0.12, z0 + d + 0.04], [bw - 0.02, y + 0.12, z0 + d + 0.04], 0.008, 8);
+        tap(0, y + 0.2, z0 + 0.05);
+      }
+    },
+    ikToilet: (g, w, d, h, c, def) => {
+      const st = ikP(def, 'style', 'floor'), cer = plain(c || '#f4f3ef', { roughness: 0.12 }), z0 = -d / 2, btn = plain('#c9ccce', { roughness: 0.2, metalness: 0.6 });
+      const bowl = (y0, zc, len) => {
+        const b = cy(g, cer, 0, y0 + 0.02, zc, 0.13, 0.36, 0.19, 28); b.scale.z = len / 0.38;
+        const rim = cy(g, plain('#ededea', { roughness: 0.2 }), 0, y0 + 0.4 - 0.02, zc, 0.195, 0.03, 0.195, 28); rim.scale.z = len / 0.39;
+        cy(g, plain('#e2e1dc', { roughness: 0.25 }), 0, y0 + 0.4 + 0.005, zc, 0.15, 0.004, 0.15, 24).scale.z = len / 0.31;
+      };
+      if (st === 'floor') { // pastatomas su bakeliu
+        bowl(0, z0 + 0.35, 0.52);
+        cy(g, cer, 0, 0, z0 + 0.38, 0.1, 0.05, 0.13, 18).scale.z = 1.4;
+        bx(g, cer, -0.19, 0.4, z0 + 0.02, 0.19, 0.82, z0 + 0.2);
+        bx(g, btn, -0.045, 0.82, z0 + 0.09, 0.045, 0.835, z0 + 0.13);
+      } else if (st === 'wall') { // kabinamas su dengtu bakeliu
+        bowl(0.18, z0 + 0.35, 0.52);
+        bx(g, plain('#eceae5', { roughness: 0.7 }), -0.2, 0, z0, 0.2, 1.0, z0 + 0.14);
+        bx(g, plain('#222', { roughness: 0.3 }), -0.1, 0.9, z0 + 0.14, 0.1, 0.98, z0 + 0.145);
+      } else { // „back-to-wall“ – pastatomas, bakelis paslėptas
+        bowl(0, z0 + 0.35, 0.54);
+        bx(g, cer, -0.2, 0, z0 + 0.0, 0.2, 0.4, z0 + 0.5);
+        bx(g, cer, -0.2, 0.4, z0, 0.2, 0.86, z0 + 0.16);
+        bx(g, btn, -0.045, 0.86, z0 + 0.06, 0.045, 0.875, z0 + 0.12);
+      }
+    },
     ikMirror: (g, w, d, h, c, def) => {
       const shape = ikP(def, 'shape', 'rect'), fm = plain(c, { roughness: 0.4, metalness: lum(c) > 0.5 && lum(c) < 0.8 ? 0.7 : 0.15 }), mir = cached('ikmirror', () => new T.MeshStandardMaterial({ color: '#dde5e9', metalness: 0.55, roughness: 0.06 })), fw = 0.022, z0 = -d / 2, dz = Math.max(0.02, d);
       if (shape === 'round' || shape === 'oval') {
