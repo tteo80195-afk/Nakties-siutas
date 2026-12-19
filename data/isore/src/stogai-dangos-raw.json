@@ -1,0 +1,2086 @@
+{
+ "sukurta": "2026-12-19",
+ "pastaba": "Kainos €/m² su PVM, jei nenurodyta kitaip; montavimo kainos (generinės) – be PVM, kolonėlė *_su_pvm_21 – išvestinė ×1,21. 'patikrinta=true' tik kai skaičius matytas konkrečiame puslapyje 2026-12-19; slopes (min_nuolydis) šaltiniai – instrukcijos/katalogai su citatomis. Gamintojo min. nuolydis dažnai tik 'su papildomomis priemonėmis' – žr. min_nuolydis_pastaba.",
+ "eilutes": [
+  {
+   "id": "ISO-STG-BENDERS-VARIO",
+   "kategorija": "ceramic",
+   "pavadinimas": "Vario Hohlfalzziegel",
+   "gamintojas": "Benders (Keramika Meyer-Holsen)",
+   "serija": "Vario Hohlfalzziegel",
+   "matmenys": "264x425 mm, dengiamas 211x320-345 mm; išeiga 14 vnt/m²; svoris 2,9 kg/vnt; standartinis nuolydis 22°",
+   "spalvos": [
+    {
+     "pavadinimas": "natūrali raudona",
+     "hex": "#B04A32"
+    },
+    {
+     "pavadinimas": "natūrali demėta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "juoda matinė / skalūno juoda",
+     "hex": "#2B2B2B"
+    },
+    {
+     "pavadinimas": "Brazilijos ruda",
+     "hex": "#5A3B2E"
+    }
+   ],
+   "min_nuolydis_laipsniai": 10,
+   "min_nuolydis_salt": "https://www.benders.se/globalassets/c4-assets/document/Keraminiu-cerpiu-katalogas-MH.pdf — \"Minimalus stogo nuolydis: 10°** ... ** Laikantis ZvDH instrukcijų.\" (Vario)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "10° tik laikantis ZvDH (Vokietijos stogdengių) taisyklių su papildomomis priemonėmis; standartinis 22°.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Benders (Keramika Meyer-Holsen) keraminių čerpių katalogas; kaina Lietuvoje nerasta. Spalvos pagal programas Klassik/Aktuell/Eleganz; ne visos spalvos kiekvienam modeliui."
+  },
+  {
+   "id": "ISO-STG-BENDERS-PIANO",
+   "kategorija": "ceramic",
+   "pavadinimas": "Piano",
+   "gamintojas": "Benders (Keramika Meyer-Holsen)",
+   "serija": "Piano",
+   "matmenys": "240x410 mm, dengiamas 204x330-345 mm; išeiga 14-16 vnt/m²; svoris 2,9 kg/vnt; standartinis nuolydis 28°",
+   "spalvos": [
+    {
+     "pavadinimas": "natūrali raudona",
+     "hex": "#B04A32"
+    },
+    {
+     "pavadinimas": "natūrali demėta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "juoda matinė / skalūno juoda",
+     "hex": "#2B2B2B"
+    },
+    {
+     "pavadinimas": "Brazilijos ruda",
+     "hex": "#5A3B2E"
+    }
+   ],
+   "min_nuolydis_laipsniai": 10,
+   "min_nuolydis_salt": "https://www.benders.se/globalassets/c4-assets/document/Keraminiu-cerpiu-katalogas-MH.pdf — \"Minimalus stogo nuolydis: 10°** ... ** Laikantis ZvDH instrukcijų.\" (Piano)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "10° tik laikantis ZvDH (Vokietijos stogdengių) taisyklių su papildomomis priemonėmis; standartinis 28°.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Benders (Keramika Meyer-Holsen) keraminių čerpių katalogas; kaina Lietuvoje nerasta. Spalvos pagal programas Klassik/Aktuell/Eleganz; ne visos spalvos kiekvienam modeliui."
+  },
+  {
+   "id": "ISO-STG-BENDERS-TANDEM",
+   "kategorija": "ceramic",
+   "pavadinimas": "Tandem",
+   "gamintojas": "Benders (Keramika Meyer-Holsen)",
+   "serija": "Tandem",
+   "matmenys": "404x390 mm, dengiamas 363x310-327 mm; išeiga 8,5 vnt/m²; svoris 4,1 kg/vnt; standartinis nuolydis 20°",
+   "spalvos": [
+    {
+     "pavadinimas": "natūrali raudona",
+     "hex": "#B04A32"
+    },
+    {
+     "pavadinimas": "natūrali demėta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "juoda matinė / skalūno juoda",
+     "hex": "#2B2B2B"
+    },
+    {
+     "pavadinimas": "Brazilijos ruda",
+     "hex": "#5A3B2E"
+    }
+   ],
+   "min_nuolydis_laipsniai": 10,
+   "min_nuolydis_salt": "https://www.benders.se/globalassets/c4-assets/document/Keraminiu-cerpiu-katalogas-MH.pdf — \"Minimalus stogo nuolydis: 10°** ... ** Laikantis ZvDH instrukcijų.\" (Tandem)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "10° tik laikantis ZvDH (Vokietijos stogdengių) taisyklių su papildomomis priemonėmis; standartinis 20°.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Benders (Keramika Meyer-Holsen) keraminių čerpių katalogas; kaina Lietuvoje nerasta. Spalvos pagal programas Klassik/Aktuell/Eleganz; ne visos spalvos kiekvienam modeliui."
+  },
+  {
+   "id": "ISO-STG-BENDERS-RAVENSBERGER",
+   "kategorija": "ceramic",
+   "pavadinimas": "Ravensberger",
+   "gamintojas": "Benders (Keramika Meyer-Holsen)",
+   "serija": "Ravensberger",
+   "matmenys": "262x420 mm, dengiamas 219x340-350 mm; išeiga 13 vnt/m²; svoris 2,9 kg/vnt; standartinis nuolydis 22°",
+   "spalvos": [
+    {
+     "pavadinimas": "natūrali raudona",
+     "hex": "#B04A32"
+    },
+    {
+     "pavadinimas": "natūrali demėta",
+     "hex": null
+    },
+    {
+     "pavadinimas": "juoda matinė / skalūno juoda",
+     "hex": "#2B2B2B"
+    },
+    {
+     "pavadinimas": "Brazilijos ruda",
+     "hex": "#5A3B2E"
+    }
+   ],
+   "min_nuolydis_laipsniai": 10,
+   "min_nuolydis_salt": "https://www.benders.se/globalassets/c4-assets/document/Keraminiu-cerpiu-katalogas-MH.pdf — \"Minimalus stogo nuolydis: 10°** ... ** Laikantis ZvDH instrukcijų.\" (Ravensberger)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "10° tik laikantis ZvDH (Vokietijos stogdengių) taisyklių su papildomomis priemonėmis; standartinis 22°.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Benders (Keramika Meyer-Holsen) keraminių čerpių katalogas; kaina Lietuvoje nerasta. Spalvos pagal programas Klassik/Aktuell/Eleganz; ne visos spalvos kiekvienam modeliui."
+  },
+  {
+   "id": "ISO-STG-CREATON-DOMINO",
+   "kategorija": "ceramic",
+   "pavadinimas": "Creaton Domino 100 (plokščia keraminė čerpė)",
+   "gamintojas": "Creaton (Wienerberger)",
+   "serija": "Domino",
+   "matmenys": "257x436 mm; juostų žingsnis 343-354 mm; dengiamas plotis ~225 mm; 12,4-13,1 vnt/m²; ~3,7 kg/vnt (gamintojo lapas) / 4 kg/vnt (pardavėjas); 45,9-48,5 kg/m²",
+   "spalvos": [
+    {
+     "pavadinimas": "Natuurrood 600 (natūrali raudona)",
+     "hex": "#A8452E"
+    },
+    {
+     "pavadinimas": "Antraciet mat 703",
+     "hex": "#3A3D40"
+    },
+    {
+     "pavadinimas": "Mat zwart 741",
+     "hex": "#1E1E1E"
+    },
+    {
+     "pavadinimas": "Zwart edel engobe 745",
+     "hex": "#222222"
+    }
+   ],
+   "min_nuolydis_laipsniai": 10,
+   "min_nuolydis_salt": "https://www.wienerberger.be/content/dam/wienerberger/belgium/marketing/documents-magazines/commercial/Domino_NL.pdf — \"Minimale dakhelling met onderdak: Fleece, Fleece Plus of Fleece Plus FR: 17°; Fleece Premium: 10°, mits inachtname van de aanwijzingen\" (tiesioginis klojimas nuo 40°, kai šlaito ilgis ≤8 m)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "17° su standartine 'Fleece' pakloto plėvele; 10° tik su 'Fleece Premium' ir laikantis brošiūros nurodymų; <25° papildomai Nail-Tape Butyl po grebėstais, jei šilti izoliacija. Mažiausias be papildomų priemonių: 17°.",
+   "kaina_medziaga_eur_m2": 23.56,
+   "kaina_medziaga_eur_m2_max": 24.89,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/keramine-cerpe-creaton-domino-100-naturrot-12607",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina €/m² perskaičiuota: 1,90 €/vnt su PVM (pardavėjo puslapis; buvo 2,38 €) × 12,4-13,1 vnt/m² = 23,56-24,89 €/m². Tik Naturrot spalva turi kainą. Slope šaltinis – Wienerberger Belgija (ne LT) dokumentas."
+  },
+  {
+   "id": "ISO-STG-ROBEN-MILANO",
+   "kategorija": "ceramic",
+   "pavadinimas": "Roben Milano keraminė čerpė",
+   "gamintojas": "Roben",
+   "serija": "Milano",
+   "matmenys": "~306x243 mm (bendras/dengiamas plotis); 10,3-11,5 vnt/m²; ~3,9 kg/vnt",
+   "spalvos": [
+    {
+     "pavadinimas": "įvairios spalvos (pardavėjas nenurodo pavadinimų)",
+     "hex": null
+    }
+   ],
+   "min_nuolydis_laipsniai": 22,
+   "min_nuolydis_salt": "https://www.statybapigiau.lt/keramikine-cerpe-roben-milano-12121 — \"Min. stogo nuolydis: 22°\" (pardavėjo puslapis, ne gamintojo instrukcija)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Pardavėjo nurodyta reikšmė; gamintojo instrukcijos nerasta.",
+   "kaina_medziaga_eur_m2": 15.86,
+   "kaina_medziaga_eur_m2_max": 17.71,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/keramikine-cerpe-roben-milano-12121",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina €/m² perskaičiuota: 1,54 €/vnt su PVM (buvo 1,93 €; puslapis aiškiai nepažymi kuri galioja) × 10,3-11,5 vnt/m²."
+  },
+  {
+   "id": "ISO-STG-ROBEN-MONZAPLUS",
+   "kategorija": "ceramic",
+   "pavadinimas": "Roben Monza Plus keraminė čerpė",
+   "gamintojas": "Roben",
+   "serija": "Monza Plus",
+   "matmenys": "~304x263 mm; 9,4-9,9 vnt/m²; ~4,07 kg/vnt",
+   "spalvos": [
+    {
+     "pavadinimas": "įvairios spalvos",
+     "hex": null
+    }
+   ],
+   "min_nuolydis_laipsniai": 22,
+   "min_nuolydis_salt": "https://www.statybapigiau.lt/keramikine-cerpe-roben-monza-plus-iv-spalvos-12127 — \"Min. stogo nuolydis: 22°\" (pardavėjas)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Pardavėjo reikšmė.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/keramikine-cerpe-roben-monza-plus-iv-spalvos-12127",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pastaba": "Kaina puslapyje: 'Paklausti' (nepaskelbta)."
+  },
+  {
+   "id": "ISO-STG-ROBEN-BERGAMO",
+   "kategorija": "ceramic",
+   "pavadinimas": "Roben Bergamo keraminė čerpė",
+   "gamintojas": "Roben",
+   "serija": "Bergamo",
+   "matmenys": "~285x237 mm; 12 vnt/m²; ~3,95 kg/vnt",
+   "spalvos": [
+    {
+     "pavadinimas": "įvairios spalvos",
+     "hex": null
+    }
+   ],
+   "min_nuolydis_laipsniai": 25,
+   "min_nuolydis_salt": "https://www.statybapigiau.lt/keramikine-cerpe-roben-bergamo-iv-spalvos-12128 — \"Min. stogo nuolydis: 25°\" (pardavėjas)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Pardavėjo reikšmė.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/keramikine-cerpe-roben-bergamo-iv-spalvos-12128",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pastaba": "Kaina puslapyje: 'Paklausti'."
+  },
+  {
+   "id": "ISO-STG-GENERIC-CERAMIC",
+   "kategorija": "ceramic",
+   "pavadinimas": "Keraminės čerpės – rinkos kainų intervalas (ne gaminys)",
+   "gamintojas": null,
+   "serija": null,
+   "matmenys": null,
+   "spalvos": [],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": 30,
+   "kaina_medziaga_eur_m2_max": 45,
+   "kaina_irengimas_eur_m2": 30,
+   "kaina_irengimas_eur_m2_min": 25,
+   "kaina_irengimas_eur_m2_max": 35,
+   "kaina_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "kaina_irengimas_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "pastaba": "skaiciuokle24.lt (atnaujinta 2026-11-02): keraminės čerpės medžiagos 30-45 €/m², darbai 25-35 €/m², iš viso 55-80 €/m², BE PVM. Papildomai: statykprotingai.lt (2026-06): medžiaga 25-40, įrengta 50-90; statybuapzvalga.lt (2026-12-12): medžiaga 30-70, įrengta 70-130 (be PVM). Montavimo vidurkis = intervalo vidurys.",
+   "kaina_irengimas_eur_m2_su_pvm_21": 36.3,
+   "kaina_irengimas_pvm_pastaba": "skaičiai be PVM; PVM 21% pridėta tik šiame lauke (išvestinė)"
+  },
+  {
+   "id": "ISO-STG-BENDERS-PALEMA-CANDOR",
+   "kategorija": "concrete",
+   "pavadinimas": "Benders Palema-S Candor (dvibangė betoninė čerpė)",
+   "gamintojas": "Benders",
+   "serija": "Palema",
+   "matmenys": "420x330 mm; išeiga nuo 8,9 vnt/m²; svoris 36 kg/m², 4,0 kg/vnt",
+   "spalvos": [
+    {
+     "pavadinimas": "pilka",
+     "hex": "#808080"
+    },
+    {
+     "pavadinimas": "grafito",
+     "hex": "#3C3F41"
+    },
+    {
+     "pavadinimas": "pilka marga",
+     "hex": null
+    },
+    {
+     "pavadinimas": "raudona",
+     "hex": "#9B3B2B"
+    },
+    {
+     "pavadinimas": "ruda",
+     "hex": "#5A3B2E"
+    },
+    {
+     "pavadinimas": "juoda",
+     "hex": "#222222"
+    }
+   ],
+   "min_nuolydis_laipsniai": 14,
+   "min_nuolydis_salt": "https://www.benders.se/globalassets/start/support/broschyrer/2015/litauen/LT-Betonines-cerpes.pdf — Benders LT brošiūra (BENDERS/SE/2014-12): \"Stogo nuolydis min 14˚\" (Palema/romėniška, Vienbangė, Carisma)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Gamintojo lentelėje tik 'min 14˚' be sąlygų; rekomenduojamas didesnis, nuolydžio <22° atveju – papildoma hidroizoliacija (Benders brošiūroje nenurodyta; bendras principas).",
+   "kaina_medziaga_eur_m2": 8.9,
+   "kaina_medziaga_eur_m2_max": 10.8,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/betonine-cerpe-benders-palema-candor-10588",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina €/m² perskaičiuota: 1.00 €/vnt su PVM (pardavėjas) × 8.9-10.8 vnt/m² (priklauso nuo grebėstų žingsnio 310-375 mm). Candor = dvigubas dažų sluoksnis."
+  },
+  {
+   "id": "ISO-STG-BENDERS-VIENBANGE-CANDOR",
+   "kategorija": "concrete",
+   "pavadinimas": "Benders Vienbangė Candor (betoninė čerpė)",
+   "gamintojas": "Benders",
+   "serija": "Vienbangė",
+   "matmenys": "420x280 mm; išeiga nuo 10,7 vnt/m²; svoris 40 kg/m², 3,7 kg/vnt",
+   "spalvos": [
+    {
+     "pavadinimas": "pilka",
+     "hex": "#808080"
+    },
+    {
+     "pavadinimas": "grafito",
+     "hex": "#3C3F41"
+    },
+    {
+     "pavadinimas": "pilka marga",
+     "hex": null
+    },
+    {
+     "pavadinimas": "raudona",
+     "hex": "#9B3B2B"
+    },
+    {
+     "pavadinimas": "ruda",
+     "hex": "#5A3B2E"
+    },
+    {
+     "pavadinimas": "juoda",
+     "hex": "#222222"
+    }
+   ],
+   "min_nuolydis_laipsniai": 14,
+   "min_nuolydis_salt": "https://www.benders.se/globalassets/start/support/broschyrer/2015/litauen/LT-Betonines-cerpes.pdf — Benders LT brošiūra (BENDERS/SE/2014-12): \"Stogo nuolydis min 14˚\" (Palema/romėniška, Vienbangė, Carisma)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Gamintojo lentelėje tik 'min 14˚' be sąlygų; rekomenduojamas didesnis, nuolydžio <22° atveju – papildoma hidroizoliacija (Benders brošiūroje nenurodyta; bendras principas).",
+   "kaina_medziaga_eur_m2": 14.87,
+   "kaina_medziaga_eur_m2_max": 17.79,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/betonine-cerpe-benders-vienbange-candor-10596",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina €/m² perskaičiuota: 1.39 €/vnt su PVM (pardavėjas) × 10.7-12.8 vnt/m² (priklauso nuo grebėstų žingsnio 310-375 mm). "
+  },
+  {
+   "id": "ISO-STG-BENDERS-CARISMA-BENDERIT",
+   "kategorija": "concrete",
+   "pavadinimas": "Benders Carisma Benderit (betoninė čerpė)",
+   "gamintojas": "Benders",
+   "serija": "Carisma",
+   "matmenys": "420x280 mm; išeiga nuo 11,5 vnt/m²; svoris 52 kg/m², 4,5 kg/vnt",
+   "spalvos": [
+    {
+     "pavadinimas": "pilka",
+     "hex": "#808080"
+    },
+    {
+     "pavadinimas": "grafito",
+     "hex": "#3C3F41"
+    },
+    {
+     "pavadinimas": "pilka marga",
+     "hex": null
+    },
+    {
+     "pavadinimas": "raudona",
+     "hex": "#9B3B2B"
+    },
+    {
+     "pavadinimas": "ruda",
+     "hex": "#5A3B2E"
+    },
+    {
+     "pavadinimas": "juoda",
+     "hex": "#222222"
+    }
+   ],
+   "min_nuolydis_laipsniai": 14,
+   "min_nuolydis_salt": "https://www.benders.se/globalassets/start/support/broschyrer/2015/litauen/LT-Betonines-cerpes.pdf — Benders LT brošiūra (BENDERS/SE/2014-12): \"Stogo nuolydis min 14˚\" (Palema/romėniška, Vienbangė, Carisma)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Gamintojo lentelėje tik 'min 14˚' be sąlygų; rekomenduojamas didesnis, nuolydžio <22° atveju – papildoma hidroizoliacija (Benders brošiūroje nenurodyta; bendras principas).",
+   "kaina_medziaga_eur_m2": 14.38,
+   "kaina_medziaga_eur_m2_max": 16.0,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/betonine-cerpe-benders-carisma-benderit-10602",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina €/m² perskaičiuota: 1.25 €/vnt su PVM (pardavėjas) × 11.5-12.8 vnt/m² (priklauso nuo grebėstų žingsnio 310-375 mm). "
+  },
+  {
+   "id": "ISO-STG-BENDERS-ROMENISKA-CANDOR",
+   "kategorija": "concrete",
+   "pavadinimas": "Benders Romėniška Candor (betoninė čerpė)",
+   "gamintojas": "Benders",
+   "serija": "Romėniška",
+   "matmenys": "420x330 mm; išeiga 8,9-10,8 vnt/m²; svoris ~4,3 kg/vnt",
+   "spalvos": [
+    {
+     "pavadinimas": "pilka",
+     "hex": "#808080"
+    },
+    {
+     "pavadinimas": "grafito",
+     "hex": "#3C3F41"
+    },
+    {
+     "pavadinimas": "pilka marga",
+     "hex": null
+    },
+    {
+     "pavadinimas": "raudona",
+     "hex": "#9B3B2B"
+    },
+    {
+     "pavadinimas": "ruda",
+     "hex": "#5A3B2E"
+    },
+    {
+     "pavadinimas": "juoda",
+     "hex": "#222222"
+    }
+   ],
+   "min_nuolydis_laipsniai": 14,
+   "min_nuolydis_salt": "https://www.benders.se/globalassets/start/support/broschyrer/2015/litauen/LT-Betonines-cerpes.pdf — Benders LT brošiūra (BENDERS/SE/2014-12): \"Stogo nuolydis min 14˚\" (Palema/romėniška, Vienbangė, Carisma)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Gamintojo lentelėje tik 'min 14˚' be sąlygų; rekomenduojamas didesnis, nuolydžio <22° atveju – papildoma hidroizoliacija (Benders brošiūroje nenurodyta; bendras principas).",
+   "kaina_medziaga_eur_m2": 16.2,
+   "kaina_medziaga_eur_m2_max": 19.66,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/betonine-cerpe-benders-romeniska-candor-10594",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina €/m² perskaičiuota: 1.82 €/vnt su PVM (pardavėjas) × 8.9-10.8 vnt/m² (priklauso nuo grebėstų žingsnio 310-375 mm). Romėniška priskirta Palema stulpeliui brošiūros lentelėje (420x330, min 14˚) – priskyrimas išvestas."
+  },
+  {
+   "id": "ISO-STG-BRAAS-FRANKFURTER",
+   "kategorija": "concrete",
+   "pavadinimas": "Braas Frankfurter (cemento-smėlio čerpė)",
+   "gamintojas": "Braas (Monier)",
+   "serija": "Frankfurter",
+   "matmenys": "420x330 mm; dengiamas vidutinis plotis ~300 mm; juostų žingsnis 312-345 mm; persidengimas 75-108 mm",
+   "spalvos": [
+    {
+     "pavadinimas": "raudona",
+     "hex": "#9B3B2B"
+    },
+    {
+     "pavadinimas": "grafito",
+     "hex": "#3C3F41"
+    },
+    {
+     "pavadinimas": "tamsiai ruda",
+     "hex": "#4A3328"
+    }
+   ],
+   "min_nuolydis_laipsniai": 10,
+   "min_nuolydis_salt": "https://krov.by/upload/iblock/ed7/braas_montag.pdf (Braas montavimo instrukcija, rusų k.) — \"Градус уклона крыши: возможный 10°–70°, оптимальный 22°–60°\"; \"Если угол наклона ската от 10° до 16° ... под черепицей необходимо устроить нижнюю кровлю ... сплошной настил ... и рулонную гидроизоляцию\"; 16-22°: подкровельная пленка обязательна; <10°: \"Применение черепицы не допускается!\"",
+   "maks_nuolydis": 70,
+   "min_nuolydis_pastaba": "10-16° – tik su vientisu apatiniu stogu (sandari danga, ritininė hidroizoliacija); 16-22° – privaloma po-čerpinė plėvelė; optimalus 22-60°; <10° draudžiama.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Dokumentas – platintojo (BY/UA) rusiškas Braas gidas, ne LT; Lietuvos kainos nerasta."
+  },
+  {
+   "id": "ISO-STG-BRAMAC-CLASSIC",
+   "kategorija": "concrete",
+   "pavadinimas": "Bramac Classic / Classic STAR / Classic Protector Plus / Montero",
+   "gamintojas": "Bramac (BMI)",
+   "serija": "Classic",
+   "matmenys": "juostų žingsnis 315-340 mm; dengiamas plotis 300 mm; 9,8-10,6 vnt/m²; ~3,8 kg/vnt",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 12,
+   "min_nuolydis_salt": "https://www.coleman.cz/getattachment/Zbozi/STRESNI-KRYTINY/Betonove-krytiny/BRAMAC/Technicky-list-BRAMAC-Beton-a-Keramika.pdf — Bramac techninė instrukcija (galioja nuo 2020-07-01): \"Bezpečný sklon: 22°; Minimální sklon: 12°\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "'Saugus nuolydis' 22° (be papildomų priemonių); žemiau – papildomos priemonės/vientisas dengimas.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina Lietuvoje nerasta (Bramac LT rinkoje nepirmaujantis). "
+  },
+  {
+   "id": "ISO-STG-BRAMAC-MAX",
+   "kategorija": "concrete",
+   "pavadinimas": "Bramac Max",
+   "gamintojas": "Bramac (BMI)",
+   "serija": "Max",
+   "matmenys": "7,5-8,2 vnt/m²; ~5,0 kg/vnt",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 12,
+   "min_nuolydis_salt": "https://www.coleman.cz/getattachment/Zbozi/STRESNI-KRYTINY/Betonove-krytiny/BRAMAC/Technicky-list-BRAMAC-Beton-a-Keramika.pdf — Bramac techninė instrukcija (galioja nuo 2020-07-01): \"Bezpečný sklon: 22°; Minimální sklon: 12°\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "'Saugus nuolydis' 22° (be papildomų priemonių); žemiau – papildomos priemonės/vientisas dengimas.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina Lietuvoje nerasta (Bramac LT rinkoje nepirmaujantis). "
+  },
+  {
+   "id": "ISO-STG-BRAMAC-MAX7",
+   "kategorija": "concrete",
+   "pavadinimas": "Bramac Max 7°",
+   "gamintojas": "Bramac (BMI)",
+   "serija": "Max 7°",
+   "matmenys": "juostų žingsnis 370-375 mm; dengiamas plotis 330 mm; ~8,1 vnt/m²; ~5,0 kg/vnt",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 7,
+   "min_nuolydis_salt": "https://www.coleman.cz/getattachment/Zbozi/STRESNI-KRYTINY/Betonove-krytiny/BRAMAC/Technicky-list-BRAMAC-Beton-a-Keramika.pdf — Bramac techninė instrukcija (galioja nuo 2020-07-01): \"Bezpečný sklon: 22°; Minimální sklon: 7° (nutná doplňková opatření)\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "'Saugus nuolydis' 22° (be papildomų priemonių); žemiau – papildomos priemonės/vientisas dengimas.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina Lietuvoje nerasta (Bramac LT rinkoje nepirmaujantis). "
+  },
+  {
+   "id": "ISO-STG-BRAMAC-TEGALIT",
+   "kategorija": "concrete",
+   "pavadinimas": "Bramac Tegalit / Tegalit STAR",
+   "gamintojas": "Bramac (BMI)",
+   "serija": "Tegalit",
+   "matmenys": "9,8-10,6 vnt/m²; ~5,2 kg/vnt",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 15,
+   "min_nuolydis_salt": "https://www.coleman.cz/getattachment/Zbozi/STRESNI-KRYTINY/Betonove-krytiny/BRAMAC/Technicky-list-BRAMAC-Beton-a-Keramika.pdf — Bramac techninė instrukcija (galioja nuo 2020-07-01): \"Bezpečný sklon: 25°; Minimální sklon: 15°\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "'Saugus nuolydis' 25° (be papildomų priemonių); žemiau – papildomos priemonės/vientisas dengimas.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina Lietuvoje nerasta (Bramac LT rinkoje nepirmaujantis). "
+  },
+  {
+   "id": "ISO-STG-BRAMAC-REVIVA",
+   "kategorija": "concrete",
+   "pavadinimas": "Bramac Reviva",
+   "gamintojas": "Bramac (BMI)",
+   "serija": "Reviva",
+   "matmenys": "10,7-11,9 vnt/m²; ~4,5 kg/vnt",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 15,
+   "min_nuolydis_salt": "https://www.coleman.cz/getattachment/Zbozi/STRESNI-KRYTINY/Betonove-krytiny/BRAMAC/Technicky-list-BRAMAC-Beton-a-Keramika.pdf — Bramac techninė instrukcija (galioja nuo 2020-07-01): \"Bezpečný sklon: 25°; Minimální sklon: 15°\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "'Saugus nuolydis' 25° (be papildomų priemonių); žemiau – papildomos priemonės/vientisas dengimas.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina Lietuvoje nerasta (Bramac LT rinkoje nepirmaujantis). "
+  },
+  {
+   "id": "ISO-STG-GENERIC-CONCRETE",
+   "kategorija": "concrete",
+   "pavadinimas": "Betoninės čerpės – rinkos kainų intervalas (ne gaminys)",
+   "gamintojas": null,
+   "serija": null,
+   "matmenys": null,
+   "spalvos": [],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": 15,
+   "kaina_medziaga_eur_m2_max": 25,
+   "kaina_irengimas_eur_m2": 25,
+   "kaina_irengimas_eur_m2_min": 20,
+   "kaina_irengimas_eur_m2_max": 30,
+   "kaina_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "kaina_irengimas_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "pastaba": "skaiciuokle24.lt (2026-11-02): medžiagos 15-25, darbai 20-30, iš viso 35-55 €/m² BE PVM. statykprotingai.lt (2026-06): medžiaga 15-30, įrengta 35-60; statybuapzvalga.lt (2026-12-12): medžiaga 18-35, įrengta 50-90. Montavimo vidurkis = intervalo vidurys.",
+   "kaina_irengimas_eur_m2_su_pvm_21": 30.2,
+   "kaina_irengimas_pvm_pastaba": "skaičiai be PVM; PVM 21% pridėta tik šiame lauke (išvestinė)"
+  },
+  {
+   "id": "ISO-STG-RUUKKI-FINNERA",
+   "kategorija": "metal-tile",
+   "pavadinimas": "Ruukki Finnera (modulinė plieninė čerpė)",
+   "gamintojas": "Ruukki",
+   "serija": "Finnera",
+   "matmenys": "profilio aukštis 52 mm; žingsnis 330 mm; dengiamas plotis 1140 mm (bendras 1190); dengiamas ilgis 660 mm (bendras 705); 0,50 mm; 5 kg/m² (3,8 kg/vnt)",
+   "spalvos": [
+    {
+     "pavadinimas": "RR2H3 Anthracite",
+     "hex": "#3A3D40"
+    },
+    {
+     "pavadinimas": "RR22 Grey",
+     "hex": "#808080"
+    },
+    {
+     "pavadinimas": "RR23 Dark Grey",
+     "hex": "#555555"
+    },
+    {
+     "pavadinimas": "RR29 Red",
+     "hex": "#9B2D2D"
+    },
+    {
+     "pavadinimas": "RR32 Dark Brown",
+     "hex": "#4A3328"
+    },
+    {
+     "pavadinimas": "RR33 Black",
+     "hex": "#222222"
+    },
+    {
+     "pavadinimas": "RR750 Tile Red",
+     "hex": "#A5442E"
+    },
+    {
+     "pavadinimas": "RR887 Chocolate Brown",
+     "hex": "#4A2F27"
+    }
+   ],
+   "min_nuolydis_laipsniai": 14,
+   "min_nuolydis_salt": "https://www.ruukki.com/redirects/to-finnera — \"Minimum slope 14° (Suggestive value. Please check your local regulations and instructions)\"; FAQ https://www.ruukki.com/roofing/support/faq/new-building-faq — čerpinės skardos \"minimum pitch is 1:4\" (≈14°)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "14° (1:4) – orientacinė gamintojo reikšmė, tikrinti vietines taisykles.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina Lietuvoje nerasta (dilerių kainos neskelbiamos). Garantija Ruukki 40: 40 m. techninė / 15 m. estetinė."
+  },
+  {
+   "id": "ISO-STG-PLANNJA-PANNPLAT",
+   "kategorija": "metal-tile",
+   "pavadinimas": "Plannja Pannplåt (čerpinė plieninė danga)",
+   "gamintojas": "Plannja",
+   "serija": "Pannplåt",
+   "matmenys": "0,6 mm; 5,2 kg/m²; dengiamas plotis 1120 mm; ilgis 1,5-8,0 m",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 10,
+   "min_nuolydis_salt": "https://xlbygg.se/media/page_attachments/se-plannja-produktkatalog-tak-vagg-2024-2_iSL87Ac.pdf — Plannja produktkatalog tak/vägg 2024 (rev. 2024-01-01): \"Tjocklek: 0,6 mm | Vikt/m2: 5,2 kg | Längd: 1,5–8,0 m | Minsta taklutning: 10 grader\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina nerasta. Spalvos – pagal Plannja programą (katalogas nurodo kodus 01 juoda, 10 grafito pilka, 20 tamsiai pilka, 22 tamsiai raudona, 42 rudai raudona ir kt.)."
+  },
+  {
+   "id": "ISO-STG-PLANNJA-ROYAL",
+   "kategorija": "metal-tile",
+   "pavadinimas": "Plannja Royal (čerpinė danga)",
+   "gamintojas": "Plannja",
+   "serija": "Royal",
+   "matmenys": "0,6 mm; 5,9 kg/m²; dengiamas plotis 1000 mm",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 14,
+   "min_nuolydis_salt": "https://xlbygg.se/media/page_attachments/se-plannja-produktkatalog-tak-vagg-2024-2_iSL87Ac.pdf — Plannja produktkatalog tak/vägg 2024 (rev. 2024-01-01): \"Tjocklek: 0,6 mm | Vikt/m2: 5,9 kg | Minsta taklutning: 14 grader\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina nerasta."
+  },
+  {
+   "id": "ISO-STG-PLANNJA-REGENT",
+   "kategorija": "metal-tile",
+   "pavadinimas": "Plannja Regent (čerpinė danga)",
+   "gamintojas": "Plannja",
+   "serija": "Regent",
+   "matmenys": "0,5 mm; 4,7 kg/m²",
+   "spalvos": [
+    {
+     "pavadinimas": "01 juoda",
+     "hex": "#222222"
+    },
+    {
+     "pavadinimas": "20 tamsiai pilka",
+     "hex": "#555555"
+    },
+    {
+     "pavadinimas": "22 tamsiai raudona",
+     "hex": "#7A2B2B"
+    },
+    {
+     "pavadinimas": "42 rudai raudona",
+     "hex": "#8B3A2E"
+    }
+   ],
+   "min_nuolydis_laipsniai": 14,
+   "min_nuolydis_salt": "https://xlbygg.se/media/page_attachments/se-plannja-produktkatalog-tak-vagg-2024-2_iSL87Ac.pdf — Plannja produktkatalog tak/vägg 2024 (rev. 2024-01-01): \"Tjocklek: 0,5 mm | Vikt/m2: 4,7 kg | Minsta taklutning: 14 grader\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina nerasta."
+  },
+  {
+   "id": "ISO-STG-HORNVAL-FLAMENCO",
+   "kategorija": "metal-tile",
+   "pavadinimas": "Modulinė čerpė Flamenco H2 0,45 mm (matinė)",
+   "gamintojas": null,
+   "serija": "Flamenco H2",
+   "matmenys": "modulio ilgis 350 mm; bendras plotis 1200, dengiamas 1150 mm; bendras ilgis 711, dengiamas 700 mm; dengiamas vieno modulio plotas 0,805 m²; 0,45 mm",
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7016 tamsi grafitinė",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL9005 juoda",
+     "hex": "#0A0A0D"
+    }
+   ],
+   "min_nuolydis_laipsniai": 15,
+   "min_nuolydis_salt": "https://www.statybapigiau.lt/moduline-cerpe-flamenco-mat-1862 — \"Min. stogo nuolydis: 15°\" (pardavėjo puslapis)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Pardavėjo reikšmė.",
+   "kaina_medziaga_eur_m2": 8.96,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/moduline-cerpe-flamenco-mat-1862",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina €/m² perskaičiuota: 7,21 €/vnt (buvo 12,87 €) / 0,805 m² = 8,96 €/m² su PVM (puslapis aiškiai nepažymi PVM). Gamintojas puslapyje nenurodytas."
+  },
+  {
+   "id": "ISO-STG-ARCELOR-TAMARA",
+   "kategorija": "metal-tile",
+   "pavadinimas": "Modulinė čerpė Tamara Ultramatt",
+   "gamintojas": "ArcelorMittal (danga) – gamintojas nenurodytas",
+   "serija": "Tamara",
+   "matmenys": "modulio žingsnis 350 mm; bendras plotis 1198, dengiamas 1150 mm; ilgis 720 mm; efektyvus plotas ~0,828 m²/vnt",
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7016 tamsi grafitinė",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL8017 ruda",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL8019 tamsiai ruda",
+     "hex": "#403A3A"
+    }
+   ],
+   "min_nuolydis_laipsniai": 15,
+   "min_nuolydis_salt": "https://www.statybapigiau.lt/moduline-cerpe-tamara-12664 — \"Min. stogo nuolydis: 15°\" (pardavėjas)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Pardavėjo reikšmė.",
+   "kaina_medziaga_eur_m2": 11.44,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/moduline-cerpe-tamara-12664",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina €/m² perskaičiuota: 9,47 €/vnt (buvo 10,41 €) / 0,828 m² = 11,44 €/m² su PVM (PVM žymėjimas puslapyje neaiškus). Danga Ultramatt 35 µm."
+  },
+  {
+   "id": "ISO-STG-SIMPLA3",
+   "kategorija": "metal-tile",
+   "pavadinimas": "Klasikinis profilis SIMPLA-3 RAL7016/8017/8019 0,45 mm (matinis poliesteris)",
+   "gamintojas": null,
+   "serija": "SIMPLA-3",
+   "matmenys": "bendras plotis 1095 mm, dengiamas 1065 mm; aukštis 19 mm; ilgis 2000/2500/3000 mm; 0,45 mm",
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7016",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL8017",
+     "hex": "#45322E"
+    },
+    {
+     "pavadinimas": "RAL8019",
+     "hex": "#403A3A"
+    }
+   ],
+   "min_nuolydis_laipsniai": 10,
+   "min_nuolydis_salt": "https://www.statybapigiau.lt/stogu-danga/plienas/klasikine-danga — SIMPLA-3: \"Min. nuolydis 10°\" (pardavėjo kategorijos puslapis, ID 12155)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Pardavėjo reikšmė.",
+   "kaina_medziaga_eur_m2": 7.84,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/klasikinis-profilis-simpla-3-ral7016-045mm-11766",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "7,84 €/m² su PVM (buvo 8,43 €); medžio imitacija (grafitinis ąžuolas, 0,42 mm) 8,36 €/m². Gamintojas nenurodytas."
+  },
+  {
+   "id": "ISO-STG-T18-RETAIL",
+   "kategorija": "metal-tile",
+   "pavadinimas": "Trapecinis profilis T-18 RAL7016 0,41 mm matinis",
+   "gamintojas": null,
+   "serija": "T-18",
+   "matmenys": "profilio aukštis 18 mm; plotis 1150 mm; ilgis 2500/3000 mm; 0,41 mm",
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7016",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "RAL8019",
+     "hex": "#403A3A"
+    },
+    {
+     "pavadinimas": "RAL8017",
+     "hex": "#45322E"
+    }
+   ],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Pardavėjas minimalaus nuolydžio nenurodo. Trapecinei <35 mm profiliuotei žr. Pruszyński eilutę (6-9°).",
+   "kaina_medziaga_eur_m2": 5.54,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/trapecinis-profilis-t18-7016-matinis-041mm-13152",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "5,54 €/m² su PVM (buvo 7,20 €). T-18 RAL8017 0,41 mm 5,43 €/m²; T-25 RAL8017 0,42 mm 5,99 €/m²."
+  },
+  {
+   "id": "ISO-STG-PRUSZYNSKI-TRAPEZ",
+   "kategorija": "metal-tile",
+   "pavadinimas": "Pruszyński stogo trapecinė skarda (T<35 mm / T≥35 mm)",
+   "gamintojas": "Pruszyński",
+   "serija": "trapecinės",
+   "matmenys": "standartinis storis 0,50 mm (0,45-0,70)",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 6,
+   "min_nuolydis_salt": "https://pruszynski.com.pl/en/produkt/trapezoidal-sheets/roof-trapezoids/ — lentelė: profilis <35 mm: gamintojas rekomenduoja \"6º-9º\" (6° su 300 mm persidengimu, 9° su 150 mm); pagal standartą 9°/6°; profilis ≥35 mm: pagal standartą \"4º su 300 mm persidengimu, 6º su 150 mm\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Rekomenduojama gamintojo: <35 mm profiliui 6-9° (priklauso nuo persidengimo 300/200/150 mm); ≥35 mm profiliui žemiau (4° pagal standartą su 300 mm). Mažiausias saugus be sandarinimo: 9°.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina nerasta (Pruszyński kainoraščiai – tik B2B)."
+  },
+  {
+   "id": "ISO-STG-GENERIC-METALTILE",
+   "kategorija": "metal-tile",
+   "pavadinimas": "Plieninės (skardos) čerpės – rinkos kainų intervalas (ne gaminys)",
+   "gamintojas": null,
+   "serija": null,
+   "matmenys": null,
+   "spalvos": [],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": 14,
+   "kaina_medziaga_eur_m2_max": 20,
+   "kaina_irengimas_eur_m2": 20,
+   "kaina_irengimas_eur_m2_min": 15,
+   "kaina_irengimas_eur_m2_max": 25,
+   "kaina_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "kaina_irengimas_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "pastaba": "skaiciuokle24.lt (2026-11-02): plieninės čerpės medžiaga 14-20, darbai 15-25, iš viso 29-45 €/m² BE PVM; profiliuota skarda medžiaga 12-18, darbai 15-25. statybuapzvalga.lt (2026-12-12): čerpių imitacija medžiaga 12-22, įrengta 35-60 (be PVM). Montavimo vidurkis = intervalo vidurys.",
+   "kaina_irengimas_eur_m2_su_pvm_21": 24.2,
+   "kaina_irengimas_pvm_pastaba": "skaičiai be PVM; PVM 21% pridėta tik šiame lauke (išvestinė)"
+  },
+  {
+   "id": "ISO-STG-PREFA-PREFALZ",
+   "kategorija": "standing-seam",
+   "pavadinimas": "PREFALZ aliuminio falcinė danga",
+   "gamintojas": "PREFA",
+   "serija": "Prefalz",
+   "matmenys": "0,7 mm aliuminis; 2,2-2,3 kg/m²; juostų plotis keičiamas; kilpos iki 12 m ilgio",
+   "spalvos": [
+    {
+     "pavadinimas": "01 ruda (~RAL 7013)",
+     "hex": "#4A4035"
+    },
+    {
+     "pavadinimas": "02 antracitas (~RAL 7016)",
+     "hex": "#383E42"
+    },
+    {
+     "pavadinimas": "03 juoda (~RAL 9005)",
+     "hex": "#0A0A0D"
+    },
+    {
+     "pavadinimas": "04 plytų raudona (~RAL 8004)",
+     "hex": "#8D4931"
+    },
+    {
+     "pavadinimas": "05 oksido raudona (~RAL 3009)",
+     "hex": "#6D342D"
+    },
+    {
+     "pavadinimas": "06 samanų žalia (~RAL 6005)",
+     "hex": "#2F4538"
+    },
+    {
+     "pavadinimas": "07 šviesiai pilka (~RAL 7005)",
+     "hex": "#6B6E6B"
+    },
+    {
+     "pavadinimas": "10 Prefa balta (~RAL 9002)",
+     "hex": "#EDEDE0"
+    },
+    {
+     "pavadinimas": "11 riešuto ruda (~RAL 8019)",
+     "hex": "#403A3A"
+    },
+    {
+     "pavadinimas": "12 metalik sidabras (~RAL 9006)",
+     "hex": "#A5A5A5"
+    }
+   ],
+   "min_nuolydis_laipsniai": 3,
+   "min_nuolydis_salt": "https://us.prefa.com/fileadmin/user_upload/_EN/Downloads/Technische_Zeichnungen/Details_Roof_PREFALZ_PREFA.pdf — \"MINIMUM ROOF PITCH 3° — PREFALZ: Observe national guidelines (roof underlay...). Sealant in longitudinal seams.\"; \"roof pitch from 3° to 7° (5–13%): with sealant; roof pitch > 7° (> 13%): possible without sealant\"; Q&A https://ie.prefa.com/questions-and-answers/about-roof-pitch/ — \"Minimum roof pitch with Prefalz: from 3° (approx. 6%)\"; \"Recommendation: plan a minimum substructure roof pitch of ≥ 7º (13%)\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "3° tik su sandarikliu išilginėse siūlėse, vientisu pagrindu (≥24 mm) ir be slėnių/praėjimų; >7° be sandariklio; rekomenduojamas ≥7°.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kainos Lietuvoje nerasta. 20 spalvų, standartinė kokybė P.10 su 40 m. spalvos garantija."
+  },
+  {
+   "id": "ISO-STG-RHEINZINK-DSF",
+   "kategorija": "standing-seam",
+   "pavadinimas": "RHEINZINK dvigubo falco danga (Doppelstehfalz)",
+   "gamintojas": "RHEINZINK",
+   "serija": "prePATINA / classic",
+   "matmenys": "cinko-titano lakštas; falco juostų plotis keičiamas",
+   "spalvos": [
+    {
+     "pavadinimas": "prePATINA mėlynai pilka",
+     "hex": null
+    },
+    {
+     "pavadinimas": "prePATINA grafito pilka",
+     "hex": null
+    }
+   ],
+   "min_nuolydis_laipsniai": 3,
+   "min_nuolydis_salt": "https://www.rheinzink.com/fileadmin/redaktion/RHEINZINK_GLOBAL/Downloads/Technical-Documents/Checklist_StandingSeamTechnology.pdf — \"For roof pitches ≥ 3° and ≤ 75° and ventilated roof\"; \"for roof pitches ≥ 3° ≤ 7° with sealing tape\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "3-7° – su sandarinimo juosta ir papildomomis priemonėmis; >7° standartiškai; ≥10° be papildomų priemonių (gamintojo punktai skirtingi pagal pagrindą).",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina nerasta. Spalvų pavadinimai pagal paieškos rezultatus (nepatikrinta)."
+  },
+  {
+   "id": "ISO-STG-RUUKKI-CLASSIC",
+   "kategorija": "standing-seam",
+   "pavadinimas": "Ruukki Classic Pro C (falcinė plieninė danga)",
+   "gamintojas": "Ruukki",
+   "serija": "Classic Pro C",
+   "matmenys": "profilio aukštis 28 mm; dengiamas plotis 510 mm (bendras 540); grebėstų žingsnis 250 mm; ilgis 1,2-8,0 m",
+   "spalvos": [
+    {
+     "pavadinimas": "RR33 Black",
+     "hex": "#222222"
+    },
+    {
+     "pavadinimas": "RR2H3 Anthracite",
+     "hex": "#3A3D40"
+    },
+    {
+     "pavadinimas": "RR23 Dark Grey",
+     "hex": "#555555"
+    },
+    {
+     "pavadinimas": "RR887 Chocolate Brown",
+     "hex": "#4A2F27"
+    },
+    {
+     "pavadinimas": "RR29 Red",
+     "hex": "#9B2D2D"
+    },
+    {
+     "pavadinimas": "RR22 Grey",
+     "hex": "#808080"
+    },
+    {
+     "pavadinimas": "RAL9006 Silver",
+     "hex": "#A5A5A5"
+    }
+   ],
+   "min_nuolydis_laipsniai": 8,
+   "min_nuolydis_salt": "https://www.ruukki.com/roofing/products/roofing-sheets/roofing-sheets-detail/ruukki-classic-pro-c — \"Minimum Slope Distance 8°\" (ilginiams sutapimams ≥14°); FAQ https://www.ruukki.com/roofing/support/faq/new-building-faq: \"for standing seam sheets e.g. Classic it is 1:7\" (≈8,1°)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "8° (1:7); ilginiai persidengimai reikalauja ≥14°.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina nerasta."
+  },
+  {
+   "id": "ISO-STG-PRUSZYNSKI-PD510",
+   "kategorija": "standing-seam",
+   "pavadinimas": "Pruszyński PD510 falcinis stogo panelis",
+   "gamintojas": "Pruszyński",
+   "serija": "PD510",
+   "matmenys": "naudingas plotis 510 mm; falco aukštis 25 mm; 0,50 mm (plokščiam štampavimui 0,70 mm); ilgis 0,5-7 m (nano-banga iki 9 m)",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 8,
+   "min_nuolydis_salt": "https://pruszynski.com.pl/en/produkt/roofs/panel-with-standing-seam/ — \"Standing-seam panels can be installed on buildings with a roof pitch of at least 8 degrees (14%)\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Mažesniam nuolydžiui – didesnis falcas.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina nerasta."
+  },
+  {
+   "id": "ISO-STG-PLANNJA-TREND",
+   "kategorija": "standing-seam",
+   "pavadinimas": "Plannja Trend (falcinė-tipo plieninė danga)",
+   "gamintojas": "Plannja",
+   "serija": "Trend",
+   "matmenys": "0,6 mm; 6,3 kg/m²; ilgis 0,7-10 m",
+   "spalvos": [
+    {
+     "pavadinimas": "01 juoda",
+     "hex": "#222222"
+    },
+    {
+     "pavadinimas": "10 grafito pilka",
+     "hex": "#3C3F41"
+    },
+    {
+     "pavadinimas": "20 tamsiai pilka",
+     "hex": "#555555"
+    },
+    {
+     "pavadinimas": "30 pilka",
+     "hex": "#808080"
+    },
+    {
+     "pavadinimas": "22 tamsiai raudona",
+     "hex": "#7A2B2B"
+    },
+    {
+     "pavadinimas": "42 rudai raudona",
+     "hex": "#8B3A2E"
+    },
+    {
+     "pavadinimas": "33 žalia",
+     "hex": null
+    }
+   ],
+   "min_nuolydis_laipsniai": 8,
+   "min_nuolydis_salt": "https://xlbygg.se/media/page_attachments/se-plannja-produktkatalog-tak-vagg-2024-2_iSL87Ac.pdf — Plannja produktkatalog tak/vägg 2024 (rev. 2024-01-01): \"Tjocklek: 0,6 mm | Vikt/m2: 6,3 kg | Längd: 0,7–10,0 m | Minsta taklutning: 8 grader\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina nerasta. Priskyrimas 'falcinė-tipo' – iš Plannja Trend (paneliniai taip imituoja falcą)."
+  },
+  {
+   "id": "ISO-STG-GENERIC-STANDINGSEAM",
+   "kategorija": "standing-seam",
+   "pavadinimas": "Klasikinė (valcuota) falcinė skarda – rinkos kainų intervalas (ne gaminys)",
+   "gamintojas": null,
+   "serija": null,
+   "matmenys": null,
+   "spalvos": [],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": 25,
+   "kaina_medziaga_eur_m2_max": 35,
+   "kaina_irengimas_eur_m2": 30,
+   "kaina_irengimas_eur_m2_min": 25,
+   "kaina_irengimas_eur_m2_max": 35,
+   "kaina_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "kaina_irengimas_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "pastaba": "skaiciuokle24.lt (2026-11-02): klasikinė (valcuota) skarda medžiaga 25-35, darbai 25-35, iš viso 50-70 €/m² BE PVM (puslapis 'falcinė' = 'klasikinė valcuota'). statybuapzvalga.lt (2026-12-12): medžiaga 18-35, įrengta 45-80 (be PVM). Montavimo vidurkis = intervalo vidurys.",
+   "kaina_irengimas_eur_m2_su_pvm_21": 36.3,
+   "kaina_irengimas_pvm_pastaba": "skaičiai be PVM; PVM 21% pridėta tik šiame lauke (išvestinė)"
+  },
+  {
+   "id": "ISO-STG-KATEPAL-KL",
+   "kategorija": "bitumen-shingle",
+   "pavadinimas": "Katepal Classic KL",
+   "gamintojas": "Katepal",
+   "serija": "Super Kl",
+   "matmenys": "",
+   "spalvos": [
+    {
+     "pavadinimas": "juoda",
+     "hex": "#222222"
+    },
+    {
+     "pavadinimas": "pilka",
+     "hex": "#808080"
+    },
+    {
+     "pavadinimas": "raudona",
+     "hex": "#9B3B2B"
+    },
+    {
+     "pavadinimas": "ruda",
+     "hex": "#5A3B2E"
+    },
+    {
+     "pavadinimas": "žalia",
+     "hex": "#3E5B3A"
+    }
+   ],
+   "min_nuolydis_laipsniai": 12,
+   "min_nuolydis_salt": "https://www.roofgiant.com/resources/files/katepal-fitting-instructions.pdf — \"suitable for new construction and re-roofing ... with a minimum slope of 1:5 (approx. 12°)\"; pokloto lentelė: \"Steep sloping roofs, slope > 1:3\" ir \"Moderately sloping roofs, slope 1:3 - 1:5\" (pokloto plėvelė visada reikalinga; sudėtingiems stogams – tik Super Underlay Sheet)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "12° (1:5) su vientisu pagrindu ir pokloto plėvele; stati danga skaičiuojama nuo >1:3 (~18°), 1:3-1:5 (18°-12°) – 'vidutiniškai nuožulnus' stogas.",
+   "kaina_medziaga_eur_m2": 11.97,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/bitumines-cerpeles-classic-kl-katepal-11211",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina su PVM iš pardavėjo (akcija -10%, buvo didesnė); pakuotė 3 m², ~25 kg; čerpė ~1000x320 mm. Instrukcijos 12° galioja KL/Jazzy/Katrilli/Rocky/Foxy (Super serija)."
+  },
+  {
+   "id": "ISO-STG-KATEPAL-JAZZY",
+   "kategorija": "bitumen-shingle",
+   "pavadinimas": "Katepal Jazzy",
+   "gamintojas": "Katepal",
+   "serija": "Super Jazzy",
+   "matmenys": "",
+   "spalvos": [
+    {
+     "pavadinimas": "pilka",
+     "hex": "#808080"
+    },
+    {
+     "pavadinimas": "raudona",
+     "hex": "#9B3B2B"
+    },
+    {
+     "pavadinimas": "ruda",
+     "hex": "#5A3B2E"
+    },
+    {
+     "pavadinimas": "vario ruda",
+     "hex": "#8A4B2B"
+    }
+   ],
+   "min_nuolydis_laipsniai": 12,
+   "min_nuolydis_salt": "https://www.roofgiant.com/resources/files/katepal-fitting-instructions.pdf — \"suitable for new construction and re-roofing ... with a minimum slope of 1:5 (approx. 12°)\"; pokloto lentelė: \"Steep sloping roofs, slope > 1:3\" ir \"Moderately sloping roofs, slope 1:3 - 1:5\" (pokloto plėvelė visada reikalinga; sudėtingiems stogams – tik Super Underlay Sheet)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "12° (1:5) su vientisu pagrindu ir pokloto plėvele; stati danga skaičiuojama nuo >1:3 (~18°), 1:3-1:5 (18°-12°) – 'vidutiniškai nuožulnus' stogas.",
+   "kaina_medziaga_eur_m2": 11.66,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/bitumines-cerpeles-jazzy-katepal-11213",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina su PVM iš pardavėjo (akcija -10%, buvo didesnė); pakuotė 3 m², ~25 kg; čerpė ~1000x320 mm. Instrukcijos 12° galioja KL/Jazzy/Katrilli/Rocky/Foxy (Super serija)."
+  },
+  {
+   "id": "ISO-STG-KATEPAL-KATRILLI",
+   "kategorija": "bitumen-shingle",
+   "pavadinimas": "Katepal Katrilli",
+   "gamintojas": "Katepal",
+   "serija": "Super Katrilli",
+   "matmenys": "",
+   "spalvos": [
+    {
+     "pavadinimas": "rudens raudona",
+     "hex": null
+    },
+    {
+     "pavadinimas": "ruda",
+     "hex": "#5A3B2E"
+    },
+    {
+     "pavadinimas": "samanų žalia",
+     "hex": null
+    }
+   ],
+   "min_nuolydis_laipsniai": 12,
+   "min_nuolydis_salt": "https://www.roofgiant.com/resources/files/katepal-fitting-instructions.pdf — \"suitable for new construction and re-roofing ... with a minimum slope of 1:5 (approx. 12°)\"; pokloto lentelė: \"Steep sloping roofs, slope > 1:3\" ir \"Moderately sloping roofs, slope 1:3 - 1:5\" (pokloto plėvelė visada reikalinga; sudėtingiems stogams – tik Super Underlay Sheet)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "12° (1:5) su vientisu pagrindu ir pokloto plėvele; stati danga skaičiuojama nuo >1:3 (~18°), 1:3-1:5 (18°-12°) – 'vidutiniškai nuožulnus' stogas.",
+   "kaina_medziaga_eur_m2": 12.2,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/bitumines-cerpeles-katrilli-katepal-11212",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina su PVM iš pardavėjo (akcija -10%, buvo didesnė); pakuotė 3 m², ~25 kg; čerpė ~1000x320 mm. Instrukcijos 12° galioja KL/Jazzy/Katrilli/Rocky/Foxy (Super serija)."
+  },
+  {
+   "id": "ISO-STG-KATEPAL-ROCKY",
+   "kategorija": "bitumen-shingle",
+   "pavadinimas": "Katepal Rocky",
+   "gamintojas": "Katepal",
+   "serija": "Super Rocky",
+   "matmenys": "",
+   "spalvos": [
+    {
+     "pavadinimas": "juoda",
+     "hex": "#222222"
+    },
+    {
+     "pavadinimas": "grafito pilka",
+     "hex": "#3C3F41"
+    },
+    {
+     "pavadinimas": "raudona",
+     "hex": "#9B3B2B"
+    },
+    {
+     "pavadinimas": "ruda",
+     "hex": "#5A3B2E"
+    },
+    {
+     "pavadinimas": "vario ruda",
+     "hex": "#8A4B2B"
+    },
+    {
+     "pavadinimas": "dykumos ruda",
+     "hex": null
+    },
+    {
+     "pavadinimas": "terakota",
+     "hex": "#A5442E"
+    },
+    {
+     "pavadinimas": "raudonmedis",
+     "hex": null
+    }
+   ],
+   "min_nuolydis_laipsniai": 12,
+   "min_nuolydis_salt": "https://www.roofgiant.com/resources/files/katepal-fitting-instructions.pdf — \"suitable for new construction and re-roofing ... with a minimum slope of 1:5 (approx. 12°)\"; pokloto lentelė: \"Steep sloping roofs, slope > 1:3\" ir \"Moderately sloping roofs, slope 1:3 - 1:5\" (pokloto plėvelė visada reikalinga; sudėtingiems stogams – tik Super Underlay Sheet)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "12° (1:5) su vientisu pagrindu ir pokloto plėvele; stati danga skaičiuojama nuo >1:3 (~18°), 1:3-1:5 (18°-12°) – 'vidutiniškai nuožulnus' stogas.",
+   "kaina_medziaga_eur_m2": 11.91,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/bitumines-cerpeles-rocky-katepal-11210",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina su PVM iš pardavėjo (akcija -10%, buvo didesnė); pakuotė 3 m², ~25 kg; čerpė ~1000x320 mm. Instrukcijos 12° galioja KL/Jazzy/Katrilli/Rocky/Foxy (Super serija)."
+  },
+  {
+   "id": "ISO-STG-IKO-ARMOURSHIELD",
+   "kategorija": "bitumen-shingle",
+   "pavadinimas": "IKO ArmourShield PLUS / Armourglass PLUS / Superglass bituminės čerpelės",
+   "gamintojas": "IKO",
+   "serija": "ArmourShield PLUS, Armourglass PLUS, Superglass 3T/Biber/Hex",
+   "matmenys": "pakuotė 2,00-3,00 m² (ArmourShield PLUS 2,00 m², 8,0 vnt/pak.); ekspozicija 13,4-14,3 cm",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 15,
+   "min_nuolydis_salt": "https://www.iko.eu/sites/default/files/public/2023-06/2103-2_UK_AG%2Bdrawings.pdf (IKO UK/EU application guide, 2023-06) — lentelė 'Shingle type / Roof pitch': ArmourShield PLUS \"15° - 90°\", Armourglass PLUS \"15° - 85°\", Superglass \"15° - 85°\"; Cambridge Xtreme \"9,5° - 90°\"; \"Shingles may not be applied on roof pitches not specified.\"",
+   "maks_nuolydis": 90,
+   "min_nuolydis_pastaba": "IKO Cambridge Xtreme – nuo 9,5° (šlaitams 9,5-20° – speciali pokloto schema).",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina Lietuvoje nerasta."
+  },
+  {
+   "id": "ISO-STG-GENERIC-BITUMEN-SHINGLE",
+   "kategorija": "bitumen-shingle",
+   "pavadinimas": "Bituminės čerpelės – rinkos kainų intervalas (ne gaminys)",
+   "gamintojas": null,
+   "serija": null,
+   "matmenys": null,
+   "spalvos": [],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": 10,
+   "kaina_medziaga_eur_m2_max": 15,
+   "kaina_irengimas_eur_m2": 17.5,
+   "kaina_irengimas_eur_m2_min": 15,
+   "kaina_irengimas_eur_m2_max": 20,
+   "kaina_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "kaina_irengimas_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "pastaba": "skaiciuokle24.lt (2026-11-02): medžiagos 10-15, darbai 15-20, iš viso 25-35 €/m² BE PVM. statykprotingai.lt (2026-06): medžiaga 8-20, įrengta 30-50; statybuapzvalga.lt (2026-12-12): medžiaga 12-30, įrengta 40-75 (be PVM). Montavimo vidurkis = intervalo vidurys.",
+   "kaina_irengimas_eur_m2_su_pvm_21": 21.2,
+   "kaina_irengimas_pvm_pastaba": "skaičiai be PVM; PVM 21% pridėta tik šiame lauke (išvestinė)"
+  },
+  {
+   "id": "ISO-STG-PROTAN-SET1",
+   "kategorija": "membrane",
+   "pavadinimas": "Protan SE-T1 1,5 mm PVC membrana (plokščiam stogui)",
+   "gamintojas": "Protan",
+   "serija": "SE-T1",
+   "matmenys": "1,5 mm; ritinys 20 m x 1,1 m (22 m²) arba x 2,2 m (44 m²); armuota poliesteriu; -30 °C lankstumas",
+   "spalvos": [
+    {
+     "pavadinimas": "F91 šviesiai pilka",
+     "hex": "#B5B8B8"
+    },
+    {
+     "pavadinimas": "F94 tamsiai pilka",
+     "hex": "#5C5F61"
+    },
+    {
+     "pavadinimas": "F68 mėlyna (pagal užsakymą)",
+     "hex": null
+    },
+    {
+     "pavadinimas": "F01 balta (pagal užsakymą)",
+     "hex": null
+    },
+    {
+     "pavadinimas": "F41 žalia (pagal užsakymą)",
+     "hex": null
+    }
+   ],
+   "min_nuolydis_laipsniai": 1.4,
+   "min_nuolydis_salt": "https://www.sintefcertification.no/Product/Download/10453 — SINTEF Technical Approval Protan SE/SE-L/T/EX: \"Roofs must have adequate slope to drain water ... SINTEF recommends in general a minimum slope of 1:40 for all roofs.\" (1:40 ≈ 1,43°)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Bendra SINTEF rekomendacija visiems stogams 1:40 (~1,4°), ne tik Protan; gamintojas leidžia plokščius, pasvirusius ir lenktus stogus.",
+   "kaina_medziaga_eur_m2": 8.47,
+   "kaina_medziaga_eur_m2_max": 8.94,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/pvc-membrana-protan-se-t1-15mm-12040",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "8,47 €/m² (šviesiai pilka F91) / 8,94 €/m² (tamsiai pilka F94), su PVM (puslapis aiškiai nepažymi PVM). Siūlės suvirinamos karštu oru."
+  },
+  {
+   "id": "ISO-STG-FATRAFOL-810V",
+   "kategorija": "membrane",
+   "pavadinimas": "FATRAFOL 810/V PVC membrana 1,5 mm",
+   "gamintojas": "Fatrafol",
+   "serija": "810/V",
+   "matmenys": "1,5 mm; ritinys 2,05 m x 20 m",
+   "spalvos": [
+    {
+     "pavadinimas": "RAL7012 tamsiai pilka",
+     "hex": "#575D5E"
+    },
+    {
+     "pavadinimas": "RAL7035 šviesiai pilka",
+     "hex": "#C5C7C4"
+    }
+   ],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/pvc-membrana-fatrafol-810v-15mm-11459",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pastaba": "Kaina puslapyje: 'Paklausti'; min. nuolydis nenurodytas."
+  },
+  {
+   "id": "ISO-STG-MIDA-FLEKS-S4B",
+   "kategorija": "membrane",
+   "pavadinimas": "MIDA FLEKS PV S4b prilydoma bituminė danga (viršutinis sluoksnis)",
+   "gamintojas": "MIDA",
+   "serija": "FLEKS PV S4b",
+   "matmenys": "4 mm; ritinys 10 m x 1 m (10 m²)",
+   "spalvos": [
+    {
+     "pavadinimas": "pilka",
+     "hex": "#808080"
+    }
+   ],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": 5.1,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/stogu-danga/bitumine-danga/prilydoma-bitumine-stogo-danga-mida",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "5,10 €/m² (kitas rodomas 6,38; -20% ženklas, kuri galioja puslapyje neaišku) su PVM. Apatinis sluoksnis MIDA FLEKS PV S3s (3 mm) nuo 4,70 €/m². Min. nuolydis nenurodytas."
+  },
+  {
+   "id": "ISO-STG-GENERIC-MEMBRANE",
+   "kategorija": "membrane",
+   "pavadinimas": "Plokščio stogo ritininė bitumo danga ir PVC/EPDM membrana – rinkos intervalai (ne gaminys)",
+   "gamintojas": null,
+   "serija": null,
+   "matmenys": null,
+   "spalvos": [],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": 8,
+   "kaina_irengimas_eur_m2_max": 35,
+   "kaina_salt": "https://statybuapzvalga.lt/%F0%9F%8F%A0-stogo-dengimo-kainos-2026-m-kiek-kainuoja-skarda-cerpes-siferis-ir-stogo-keitimas/",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "kaina_irengimas_salt": "https://statybuapzvalga.lt/%F0%9F%8F%A0-stogo-dengimo-kainos-2026-m-kiek-kainuoja-skarda-cerpes-siferis-ir-stogo-keitimas/",
+   "pastaba": "statybuapzvalga.lt (atnaujinta 2026-12-12), be PVM: prilydoma bituminė danga medžiaga 8-20, darbas 8-25, iš viso 25-55 €/m²; PVC/EPDM medžiaga 15-35, darbas 12-35, iš viso 35-80 €/m². paslaugos.lt (2026): ritininė bituminė danga darbas 3-15 €/m² (vid. 6), PVC/EPDM skelbimai 4-13 €/m². Vidurkių neskaičiuota – du skirtingi tipai, naudoti min/max.",
+   "kaina_medziaga_eur_m2_min_max_pastaba": "8-35 (bitumas 8-20; PVC/EPDM 15-35)"
+  },
+  {
+   "id": "ISO-STG-OPTIGRUN-ECONOMY",
+   "kategorija": "green",
+   "pavadinimas": "Optigrün Economy Roof (ekstensyvus žalias stogas)",
+   "gamintojas": "Optigrün",
+   "serija": "Economy Roof",
+   "matmenys": "sistemos aukštis 80 mm; svoris prisotinus 90 kg/m², sausas 58 kg/m²",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 0,
+   "min_nuolydis_salt": "https://www.heinze.de/m2/24/61924/pdf/08/50823008px595x842.pdf — Optigrün EPD (issue 07.10.2026): \"The OPTIGRÜN Economy Roof is a multi-layer extensive green roof system for flat roofs with a pitch of 0–5°.\"",
+   "maks_nuolydis": 5,
+   "min_nuolydis_pastaba": "Plokščias stogas 0-5°; gamintojo sistemos bendras reikalavimas dėl minimalaus nuolydžio vandens nutekėjimui EPD nenurodytas (hidroizoliacijai – 2% patartina).",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina €/m² nerasta."
+  },
+  {
+   "id": "ISO-STG-OPTIGRUN-LIGHT",
+   "kategorija": "green",
+   "pavadinimas": "Optigrün Lightweight Roof (lengvas žalias stogas)",
+   "gamintojas": "Optigrün",
+   "serija": "Lightweight Roof",
+   "matmenys": "sistemos aukštis 60 mm; svoris prisotinus 55 kg/m², sausas 35 kg/m²",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 0,
+   "min_nuolydis_salt": "https://www.heinze.de/m2/24/61924/pdf/06/50823006px595x842.pdf — Optigrün EPD: \"flat roofs with limited structural load capacity\"",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Plokščias stogas; skaitinis nuolydis EPD nenurodytas.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina nerasta."
+  },
+  {
+   "id": "ISO-STG-OPTIGRUN-NATURE",
+   "kategorija": "green",
+   "pavadinimas": "Optigrün Nature Roof (bioįvairus žalias stogas)",
+   "gamintojas": "Optigrün",
+   "serija": "Nature Roof",
+   "matmenys": "sistemos aukštis 100 mm; svoris prisotinus 95 kg/m², sausas 62 kg/m²",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": 0,
+   "min_nuolydis_salt": "https://www.heinze.de/m2/24/61924/pdf/04/50823004px595x842.pdf — Optigrün EPD: ekstensyvi–paprasta intensyvi sistema",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "Plokščias stogas; skaitinis nuolydis EPD nenurodytas.",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina nerasta."
+  },
+  {
+   "id": "ISO-STG-OPTIGRUN-PITCHED",
+   "kategorija": "green",
+   "pavadinimas": "Optigrün Pitched Roof (žalias stogas šlaitiniam stogui)",
+   "gamintojas": "Optigrün",
+   "serija": "Pitched Roof",
+   "matmenys": "sistemos aukštis 100 mm; svoris prisotinus 115 kg/m², sausas 70 kg/m²",
+   "spalvos": [],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": "https://www.heinze.de/m2/24/61924/pdf/33/50822933px595x842.pdf — Optigrün EPD (Pitched roof): sistema su nuošliaužos/erozijos apsauga, pritaikyta stogo nuolydžiui ir gegnių ilgiui (skaitiniai ribos EPD nenurodytos)",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Kaina ir nuolydžio ribos nerastos."
+  },
+  {
+   "id": "ISO-STG-GENERIC-GREEN",
+   "kategorija": "green",
+   "pavadinimas": "Žalias stogas (sedum) – kainos Lietuvoje nerastos",
+   "gamintojas": null,
+   "serija": null,
+   "matmenys": null,
+   "spalvos": [],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": null,
+   "kaina_data": null,
+   "patikrinta": false,
+   "pastaba": "Lietuviškų €/m² kainų nerasta; skelbimas paslaugos.lt 'nuo 1 €/m²' neaiškus (nenurodyta kas įeina) – nenaudotinas."
+  },
+  {
+   "id": "ISO-STG-ETERNIT-DACORA",
+   "kategorija": "fibre-cement",
+   "pavadinimas": "Eternit/Cedral Dacora stogo plokštelės (fibrocementas)",
+   "gamintojas": "Eternit (Cedral Baltics)",
+   "serija": "Dacora",
+   "matmenys": "formatai 20x20, 25x25, 30x30, 20x40, 30x40, 32x60, 40x40, 40x44, 40x80 cm (priklauso nuo dengimo būdo); sp.: mėlynai juoda, tamsiai ruda, šviesiai pilka, klasikinė raudona",
+   "spalvos": [
+    {
+     "pavadinimas": "mėlynai juoda",
+     "hex": "#2B3038"
+    },
+    {
+     "pavadinimas": "tamsiai ruda",
+     "hex": "#4A3328"
+    },
+    {
+     "pavadinimas": "šviesiai pilka",
+     "hex": "#A9A9A9"
+    },
+    {
+     "pavadinimas": "klasikinė raudona",
+     "hex": "#9B3B2B"
+    }
+   ],
+   "min_nuolydis_laipsniai": 25,
+   "min_nuolydis_salt": "https://www.cedral.world/siteassets/documents/baltics/brochures/ploksteliu_montavimo_instrukcijaa4___.pdf — Eternit plokštelių montavimo instrukcija, 'Stogų nuolydžiai': Vokiškas dengimas ≥25° (46,6%), dengimas 25x25 ≥30° (57,7%); Dvigubas dengimas ≥25°, dengimas 20x40/30x30 ≥30°; rombas, smailiabriaunis rombas, horizontalus ≥30°",
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": "25° vokiškam ir dvigubam dengimui, 30° rombui, horizontaliam ir mažiems formatams; \"Kai stogo nuolydis yra 10 laipsnių mažesnis nei numatytas\" – papildomos priemonės (vientisas pagrindas + papildoma hidroizoliacija).",
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/stogu-danga/fibrocementine-danga/fibrocementines-ploksteles-cedral-dacora",
+   "kaina_data": "2026-12-19",
+   "patikrinta": false,
+   "pastaba": "Lentelės formatavimas PDF'e supainiotas – priskyrimas išvestas; kaina 'Paklausti'."
+  },
+  {
+   "id": "ISO-STG-ETERNIT-KLASIKA",
+   "kategorija": "fibre-cement",
+   "pavadinimas": "Eternit Klasika banguoti lakštai 1250x1130 mm",
+   "gamintojas": "Eternit",
+   "serija": "Klasika",
+   "matmenys": "1250x1130 mm; 18 kg/lakštas",
+   "spalvos": [
+    {
+     "pavadinimas": "juoda",
+     "hex": "#222222"
+    },
+    {
+     "pavadinimas": "klasikinė raudona",
+     "hex": "#9B3B2B"
+    },
+    {
+     "pavadinimas": "tamsiai raudona",
+     "hex": "#7A2B2B"
+    },
+    {
+     "pavadinimas": "grafito",
+     "hex": "#3C3F41"
+    },
+    {
+     "pavadinimas": "ruda",
+     "hex": "#5A3B2E"
+    },
+    {
+     "pavadinimas": "žalia",
+     "hex": "#3E5B3A"
+    },
+    {
+     "pavadinimas": "vyšninė",
+     "hex": null
+    },
+    {
+     "pavadinimas": "antracitas",
+     "hex": "#383E42"
+    }
+   ],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": null,
+   "kaina_medziaga_eur_m2_max": null,
+   "kaina_irengimas_eur_m2": null,
+   "kaina_irengimas_eur_m2_min": null,
+   "kaina_irengimas_eur_m2_max": null,
+   "kaina_salt": "https://www.statybapigiau.lt/banguoti-lakstai-eternit-klasika-1250x1130-259",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "pastaba": "Kaina: 11,98 €/lakštas su PVM (10,18 € su registracijos nuolaida); €/m² nesiskaičiavau – dengiamas plotis priklauso nuo persidengimų, puslapyje nenurodytas. Kiti: Gotika 585x920 6,55 €; Banga 875x920 8,70 €; Agro L 1750x1130 15,45 €; Agro XL 2500x1130 22,03 €. Min. nuolydis puslapyje nenurodytas."
+  },
+  {
+   "id": "ISO-STG-GENERIC-FIBRECEMENT",
+   "kategorija": "fibre-cement",
+   "pavadinimas": "Šiferis (eternitas, be asbesto) – rinkos kainų intervalas (ne gaminys)",
+   "gamintojas": null,
+   "serija": null,
+   "matmenys": null,
+   "spalvos": [],
+   "min_nuolydis_laipsniai": null,
+   "min_nuolydis_salt": null,
+   "maks_nuolydis": null,
+   "min_nuolydis_pastaba": null,
+   "kaina_medziaga_eur_m2": 8,
+   "kaina_medziaga_eur_m2_max": 12,
+   "kaina_irengimas_eur_m2": 15,
+   "kaina_irengimas_eur_m2_min": 12,
+   "kaina_irengimas_eur_m2_max": 18,
+   "kaina_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "kaina_data": "2026-12-19",
+   "patikrinta": true,
+   "kaina_irengimas_salt": "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+   "pastaba": "skaiciuokle24.lt (2026-11-02): medžiagos 8-12, darbai 12-18, iš viso 20-30 €/m² BE PVM.",
+   "kaina_irengimas_eur_m2_su_pvm_21": 18.1,
+   "kaina_irengimas_pvm_pastaba": "skaičiai be PVM; PVM 21% pridėta tik šiame lauke (išvestinė)"
+  }
+ ],
+ "nuolydziu_sutikrinimas": [
+  {
+   "danga": "Betoninės čerpės",
+   "musu_kodas_laipsniai": 16,
+   "architekto_dokumentas_laipsniai": 22,
+   "gamintoju_min_nuolydziai": [
+    {
+     "gamintojas": "Benders (Palema/Vienbangė/Carisma)",
+     "min": 14,
+     "saugus_standartinis": null,
+     "nuoroda": "https://www.benders.se/globalassets/start/support/broschyrer/2015/litauen/LT-Betonines-cerpes.pdf",
+     "citata": "Stogo nuolydis min 14˚"
+    },
+    {
+     "gamintojas": "Braas Frankfurter",
+     "min": 10,
+     "saugus_standartinis": 22,
+     "nuoroda": "https://krov.by/upload/iblock/ed7/braas_montag.pdf",
+     "citata": "возможный 10°–70°, оптимальный 22°–60°; 10-16° – нижняя кровля по сплошному настилу + рулонная гидроизоляция; 16-22° – подкровельная плёнка обязательна; <10° не допускается"
+    },
+    {
+     "gamintojas": "Bramac Classic / Max",
+     "min": 12,
+     "saugus_standartinis": 22,
+     "nuoroda": "https://www.coleman.cz/getattachment/Zbozi/STRESNI-KRYTINY/Betonove-krytiny/BRAMAC/Technicky-list-BRAMAC-Beton-a-Keramika.pdf",
+     "citata": "Bezpečný sklon 22°; Minimální sklon 12°"
+    },
+    {
+     "gamintojas": "Bramac Max 7°",
+     "min": 7,
+     "saugus_standartinis": 22,
+     "nuoroda": "https://www.coleman.cz/getattachment/Zbozi/STRESNI-KRYTINY/Betonove-krytiny/BRAMAC/Technicky-list-BRAMAC-Beton-a-Keramika.pdf",
+     "citata": "Minimální sklon 7° (nutná doplňková opatření)"
+    },
+    {
+     "gamintojas": "Bramac Tegalit / Reviva",
+     "min": 15,
+     "saugus_standartinis": 25,
+     "nuoroda": "https://www.coleman.cz/getattachment/Zbozi/STRESNI-KRYTINY/Betonove-krytiny/BRAMAC/Technicky-list-BRAMAC-Beton-a-Keramika.pdf",
+     "citata": "Bezpečný sklon 25°; Minimální sklon 15°"
+    },
+    {
+     "gamintojas": "LT mažmenininkas finonamai.lt (paieškos santrauka, nepatikrinta)",
+     "min": 16,
+     "saugus_standartinis": null,
+     "nuoroda": "https://finonamai.lt/informacija/koks-turi-buti-stogo-nuolydis/",
+     "citata": "betoninėms čerpėms ne mažiau 16° (svetainė nepasiekiama tikrinant)"
+    }
+   ],
+   "rekomenduojama_saugi_reiksme": {
+    "absoliutus_minimumas": 15,
+    "saugus_be_papildomu_priemoniu": 22,
+    "pastaba": "Naudoti 22° kaip 'saugų' (be papildomų priemonių) ir 15° kaip kietą ribą su vientisu pagrindu + sandaria apatine danga; 16° kode yra tarp šių ribų (priimtina kaip kieta riba, bet <22° rodyti įspėjimą). Žemiau 12° – draudžiama (išskyrus Bramac Max 7°)."
+   }
+  },
+  {
+   "danga": "Falcinė / klotinė skarda",
+   "musu_kodas_laipsniai": 8,
+   "architekto_dokumentas_laipsniai": 5,
+   "gamintoju_min_nuolydziai": [
+    {
+     "gamintojas": "PREFA Prefalz",
+     "min": 3,
+     "saugus_standartinis": 7,
+     "nuoroda": "https://us.prefa.com/fileadmin/user_upload/_EN/Downloads/Technische_Zeichnungen/Details_Roof_PREFALZ_PREFA.pdf",
+     "citata": "3°-7°: su sandarikliu; >7° be sandariklio; rekomenduojamas ≥7° (ie.prefa.com/questions-and-answers/about-roof-pitch/)"
+    },
+    {
+     "gamintojas": "RHEINZINK dvigubas falcas",
+     "min": 3,
+     "saugus_standartinis": 7,
+     "nuoroda": "https://www.rheinzink.com/fileadmin/redaktion/RHEINZINK_GLOBAL/Downloads/Technical-Documents/Checklist_StandingSeamTechnology.pdf",
+     "citata": "≥3° (3-7° su sandarinimo juosta)"
+    },
+    {
+     "gamintojas": "Ruukki Classic (falcinė)",
+     "min": 8,
+     "saugus_standartinis": null,
+     "nuoroda": "https://www.ruukki.com/roofing/support/faq/new-building-faq",
+     "citata": "for standing seam sheets e.g. Classic it is 1:7 (≈8,1°); Classic Pro C: Minimum Slope 8°"
+    },
+    {
+     "gamintojas": "Pruszyński PD510",
+     "min": 8,
+     "saugus_standartinis": null,
+     "nuoroda": "https://pruszynski.com.pl/en/produkt/roofs/panel-with-standing-seam/",
+     "citata": "at least 8 degrees (14%)"
+    },
+    {
+     "gamintojas": "Plannja Trend",
+     "min": 8,
+     "saugus_standartinis": null,
+     "nuoroda": "https://xlbygg.se/media/page_attachments/se-plannja-produktkatalog-tak-vagg-2024-2_iSL87Ac.pdf",
+     "citata": "Minsta taklutning: 8 grader"
+    }
+   ],
+   "rekomenduojama_saugi_reiksme": {
+    "absoliutus_minimumas": 8,
+    "saugus_be_papildomu_priemoniu": 8,
+    "pastaba": "Kodo 8° atitinka velenuotų/profiliuotų falcinių plieno panelių (Ruukki, Pruszyński, Plannja) gamintojų reikšmes. Architekto 5° įmanoma tik aliuminio/cinko dvigubam falcui (Prefalz/Rheinzink 3-7°) su sandarikliu ir vientisu pagrindu. Siūloma: min_nuolydis pagal gaminį (Prefalz/Rheinzink 3° + įspėjimas <7°; plieno falcas 8°)."
+   }
+  },
+  {
+   "danga": "Profiliuota skarda (trapecinė / klasikinė) ir čerpinė plieninė",
+   "musu_kodas_laipsniai": 10,
+   "architekto_dokumentas_laipsniai": 14,
+   "gamintoju_min_nuolydziai": [
+    {
+     "gamintojas": "Ruukki Finnera (čerpinė)",
+     "min": 14,
+     "saugus_standartinis": null,
+     "nuoroda": "https://www.ruukki.com/redirects/to-finnera",
+     "citata": "Minimum slope 14°; FAQ: tile sheets minimum pitch 1:4"
+    },
+    {
+     "gamintojas": "Plannja Royal / Regent / Regal (čerpinė)",
+     "min": 14,
+     "saugus_standartinis": null,
+     "nuoroda": "https://xlbygg.se/media/page_attachments/se-plannja-produktkatalog-tak-vagg-2024-2_iSL87Ac.pdf",
+     "citata": "Minsta taklutning: 14 grader"
+    },
+    {
+     "gamintojas": "Plannja Pannplåt, Modern",
+     "min": 10,
+     "saugus_standartinis": null,
+     "nuoroda": "https://xlbygg.se/media/page_attachments/se-plannja-produktkatalog-tak-vagg-2024-2_iSL87Ac.pdf",
+     "citata": "Minsta taklutning: 10 grader"
+    },
+    {
+     "gamintojas": "Plannja Sinus 18 (banguota)",
+     "min": 14,
+     "saugus_standartinis": null,
+     "nuoroda": "https://xlbygg.se/media/page_attachments/se-plannja-produktkatalog-tak-vagg-2024-2_iSL87Ac.pdf",
+     "citata": "14 grader; 10-14 grader med dubbelt sidoöverlapp"
+    },
+    {
+     "gamintojas": "Pruszyński trapecinė <35 mm",
+     "min": 6,
+     "saugus_standartinis": 9,
+     "nuoroda": "https://pruszynski.com.pl/en/produkt/trapezoidal-sheets/roof-trapezoids/",
+     "citata": "6º-9º (6° su 300 mm persidengimu; 9° su 150 mm); pagal standartą 9º/6º"
+    },
+    {
+     "gamintojas": "Pruszyński trapecinė ≥35 mm",
+     "min": 4,
+     "saugus_standartinis": 6,
+     "nuoroda": "https://pruszynski.com.pl/en/produkt/trapezoidal-sheets/roof-trapezoids/",
+     "citata": "pagal standartą 4º su 300 mm persidengimu, 6º su 150 mm"
+    },
+    {
+     "gamintojas": "LT pardavėjas SIMPLA-3 klasikinis profilis",
+     "min": 10,
+     "saugus_standartinis": null,
+     "nuoroda": "https://www.statybapigiau.lt/stogu-danga/plienas/klasikine-danga",
+     "citata": "Min. nuolydis 10°"
+    },
+    {
+     "gamintojas": "LT pardavėjas modulinės čerpės Flamenco H2 / Tamara",
+     "min": 15,
+     "saugus_standartinis": null,
+     "nuoroda": "https://www.statybapigiau.lt/moduline-cerpe-flamenco-mat-1862",
+     "citata": "Min. stogo nuolydis: 15°"
+    }
+   ],
+   "rekomenduojama_saugi_reiksme": {
+    "absoliutus_minimumas_trapecine": 9,
+    "absoliutus_minimumas_cerpine": 14,
+    "pastaba": "Skirti du tipus: trapecinė/klasikinė profiliuota skarda – 10° (9° su ≥150 mm išilginiu persidengimu, mažiau su sandarikliu); čerpinė plieninė (Finnera, Royal, Regent, Modulinės) – 14° (modulinės pardavėjų lentelėse 15°). Architekto 14° taikytinas čerpinei, kodo 10° – trapecinei. Vienos reikšmės visai 'profiliuotai skardai' vietoj dviejų nenaudoti."
+   }
+  },
+  {
+   "danga": "Bituminės čerpelės",
+   "musu_kodas_laipsniai": null,
+   "architekto_dokumentas_laipsniai": null,
+   "gamintoju_min_nuolydziai": [
+    {
+     "gamintojas": "Katepal Super KL/Jazzy/Katrilli/Rocky/Foxy",
+     "min": 12,
+     "saugus_standartinis": 18,
+     "nuoroda": "https://www.roofgiant.com/resources/files/katepal-fitting-instructions.pdf",
+     "citata": "minimum slope of 1:5 (approx. 12°); pokloto plėvelė visada reikalinga (1:3-1:5 – vidutinis nuolydis)"
+    },
+    {
+     "gamintojas": "IKO ArmourShield/Armourglass/Superglass",
+     "min": 15,
+     "saugus_standartinis": null,
+     "nuoroda": "https://www.iko.eu/sites/default/files/public/2023-06/2103-2_UK_AG%2Bdrawings.pdf",
+     "citata": "Roof pitch 15° - 85/90°; Cambridge Xtreme 9,5° - 90°"
+    }
+   ],
+   "rekomenduojama_saugi_reiksme": {
+    "absoliutus_minimumas": 12,
+    "saugus_be_papildomu_priemoniu": 18,
+    "pastaba": "STD kodo reikšmės neaprašytos užduotyje (nepateikta). Katepal 12° su vientisu pagrindu ir pokloto plėvele; >1:3 (~18°) laikoma statesniu stogu; 12-18° – pokloto plėvelė (sudėtingiems stogams – lipni Super Underlay); naudojant IKO – 15°."
+   }
+  },
+  {
+   "danga": "Keraminės čerpės",
+   "musu_kodas_laipsniai": null,
+   "architekto_dokumentas_laipsniai": null,
+   "gamintoju_min_nuolydziai": [
+    {
+     "gamintojas": "Benders (Keramika Meyer-Holsen) Vario/Piano/Tandem/Ravensberger",
+     "min": 10,
+     "saugus_standartinis": 22,
+     "nuoroda": "https://www.benders.se/globalassets/c4-assets/document/Keraminiu-cerpiu-katalogas-MH.pdf",
+     "citata": "Minimalus stogo nuolydis: 10°** (laikantis ZvDH); standartinis 20-30°"
+    },
+    {
+     "gamintojas": "Creaton Domino",
+     "min": 10,
+     "saugus_standartinis": 17,
+     "nuoroda": "https://www.wienerberger.be/content/dam/wienerberger/belgium/marketing/documents-magazines/commercial/Domino_NL.pdf",
+     "citata": "Fleece: 17°; Fleece Premium: 10°"
+    },
+    {
+     "gamintojas": "Roben Milano/Monza Plus/Bergamo (pardavėjas)",
+     "min": 22,
+     "saugus_standartinis": null,
+     "nuoroda": "https://www.statybapigiau.lt/stogu-danga/keramika/keramikines-roben-cerpes",
+     "citata": "22° / 22° / 25°"
+    }
+   ],
+   "rekomenduojama_saugi_reiksme": {
+    "absoliutus_minimumas": 17,
+    "saugus_be_papildomu_priemoniu": 22,
+    "pastaba": "Kodas/architektas šiai dangai neaprašyti. 22° kaip saugus; 10° tik su speciali plėvele ir gamintojo schema."
+   }
+  },
+  {
+   "danga": "Plokščias stogas (PVC/bitumo danga)",
+   "musu_kodas_laipsniai": null,
+   "architekto_dokumentas_laipsniai": null,
+   "gamintoju_min_nuolydziai": [
+    {
+     "gamintojas": "Protan SE (SINTEF)",
+     "min": 1.4,
+     "saugus_standartinis": null,
+     "nuoroda": "https://www.sintefcertification.no/Product/Download/10453",
+     "citata": "SINTEF recommends in general a minimum slope of 1:40 for all roofs"
+    }
+   ],
+   "rekomenduojama_saugi_reiksme": {
+    "absoliutus_minimumas": 1.5,
+    "pastaba": "1:40 ≈1,43°. Lietuvos STR reikšmė nepatikrinta (e-tar.lt nepasiekta); bituminės dangos gamintojų (MIDA/Technonicol) reikšmių nerasta."
+   }
+  },
+  {
+   "danga": "Fibrocementinės plokštelės (skiferis)",
+   "musu_kodas_laipsniai": null,
+   "architekto_dokumentas_laipsniai": null,
+   "gamintoju_min_nuolydziai": [
+    {
+     "gamintojas": "Eternit/Cedral Dacora",
+     "min": 25,
+     "saugus_standartinis": 30,
+     "nuoroda": "https://www.cedral.world/siteassets/documents/baltics/brochures/ploksteliu_montavimo_instrukcijaa4___.pdf?v=49a644",
+     "citata": "Vokiškas ir dvigubas dengimas ≥25° (46,6%); mažesni formatai, rombas, horizontalus ≥30° (57,7%)"
+    }
+   ],
+   "rekomenduojama_saugi_reiksme": {
+    "absoliutus_minimumas": 25,
+    "saugus_be_papildomu_priemoniu": 30,
+    "pastaba": ""
+   }
+  }
+ ],
+ "neradau": [
+  "Konkrečių Lietuvos mažmeninių/gamintojų kainų €/m² nerasta: Ruukki (Finnera, Classic), Plannja, Pruszyński, PREFA Prefalz, RHEINZINK, Braas, Bramac, Benders keraminės, IKO, ZinCo/Bauder/Optigrün sistemos (kainoraščiai neskelbiami arba tik B2B/diler. užklausa).",
+  "Tondach, Terreal, Koramic Lietuva: nepavyko rasti nei LT kainų, nei LT/gamintojo nuolydžių lentelių (rasti tik CZ/SK/SI kainoraščiai CZK/EUR be LT versijos – nenaudojau).",
+  "Metalo čerpės Lemtek/Metal Prof/Pruszyński Retro-modular: gamintojo min. nuolydžių nerasta (paieška grąžino nesusijusius rezultatus).",
+  "Technonicol Shinglas, Tegola, IKO kainos LT: nerasta. Technonicol Shinglas instrukcijos PDF nepasiekiamas/neskaitomas.",
+  "Žalias stogas: lietuviškų €/m² kainų nerasta; ZinCo/Bauder min. nuolydis nepatikrintas (tik Optigrün EPD: Economy 0-5°).",
+  "Bituminių ritininių dangų (MIDA, Ravaproof, Technoelast) gamintojo min. nuolydis ir PVC (Fatrafol, Protan D) kaina/nuolydis nerasti; Protan D 1,8 mm puslapyje rodoma 29,04 €/m² (neatitinka SE-T1 8,47 €/m² eilės – galimai kaina už ritinį; nenaudota).",
+  "Lietuvos STR (e-tar.lt) minimalių nuolydžių reikšmės neperskaitytos – naudotos tik gamintojų instrukcijos.",
+  "Katepal 3T/Ambient/Mansion: kainos rastos (14,89 / 15,64 / 18,67 €/m² su PVM, statybapigiau.lt 2026-12-19), bet instrukcijoje (Super KL/Jazzy/Katrilli/Rocky/Foxy) jų min. nuolydis neaptartas – eilučių nepridėjau.",
+  "finonamai.lt puslapiai nepasiekiami (HTTP 503/connection reset) – jų nuolydžių teiginiai (betono čerpės 16°) paimti tik iš paieškos santraukos, nepatikrinti.",
+  "kainos.lt, senukai.lt blokuoja automatinius užklausimus (403 / anti-bot) – jų kainų nenaudojau.",
+  "Visos Statybapigiau.lt kainos – su PVM, pardavėjo puslapyje skaitytos 2026-12-19; rodomos akcijinės ir perbrauktos kainos, ne visada aišku kuri galioja. Montavimo kainos – generinės (be PVM) iš skaiciuokle24.lt/statybuapzvalga.lt/statykprotingai.lt/paslaugos.lt, ne pagal gaminį."
+ ]
+}

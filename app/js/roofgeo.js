@@ -44,14 +44,15 @@
        mansard 30–60° – mansardos parametras (apatinis 72° ir viršutinis 18° šlaitai – fiksuoti, c-roof.js / estimate.js).
      Mažiausias dangos nuolydis (COVER_MIN) – gamintojų duomenys, kur rasti; kitur – TODO-patikrinti (įprasta rinkos riba). */
   const PITCH_RANGE = { gable: [5, 60, 35, 30], hip: [5, 60, 30, 30], barn: [40, 60, 45, 45], shed: [5, 22, 12, 10], butterfly: [5, 15, 10, 10], mansard: [30, 60, 60, 60] };
-  const COVER_MIN = { // pagal dangos kainos eilutę (N.MAT[cover].price)
-    'STD-01': { min: 16, src: 'TODO-patikrinti: betoninės čerpės – dažniausiai nurodoma nuo 16° (finonamai.lt); patikrinti pagal konkretaus gamintojo (Braas, Benders) instrukciją' },
-    'STD-02': { min: 22, src: 'TODO-patikrinti: keraminės čerpės – įprasta riba 22° (standartinis nuolydis; plokščio stogo modeliai – mažesnis), gamintojo duomenų nerasta' },
-    'STD-03': { min: 8, src: 'Ruukki Classic Pro M / Classic LowCarbon – mažiausias nuolydis 8° (ruukki.com, gaminio savybių lentelė)' },
-    'STD-04': { min: 10, src: 'TODO-patikrinti: profiliuota skarda – įprasta riba ~1:6 (10°), gamintojo duomenų nerasta' },
-    'STD-11': { min: 12, src: 'Katepal bituminės čerpelės – 12–80°; 12–18° – su pamatine danga visame plote (Katepal atstovo techninis lapas, budujemydom.pl)' },
-    'STD-12': { min: 14, src: 'TODO-patikrinti: plieninės čerpės – įprasta riba 14°, gamintojo duomenų nerasta' },
-    'STD-13': { min: 20, src: 'TODO-patikrinti: šiferis (pluoštcementis) – įprasta riba 20°, gamintojo duomenų nerasta' },
+  const COVER_MIN = { // pagal dangos kainos eilutę (N.MAT[cover].price). min – kieta riba (daugiau nei visų gamintojų minimumai be specialių priemonių), safe – gamintojų „saugus“ nuolydis be papildomų priemonių (info; blokuojama tik žemiau min)
+    // 2026-12-19, X / Išorė: gamintojų instrukcijų sutikrinimas – data/isore/stogai-dangos.json (pitchTable) ir docs/komanda/isore.md
+    'STD-01': { min: 16, safe: 22, src: 'Betoninės čerpės: gamintojų minimumai 7–15° (Benders 14°, Braas Frankfurter 10°, Bramac Classic 12°, Tegalit 15°; žemesni – tik su vientisu pagrindu ir papildoma hidroizoliacija), saugus nuolydis 22–25°. Riba 16° – virš visų gamintojų minimumų (Benders LT brošiūra, Bramac techninis lapas, Braas montavimo instrukcija)' },
+    'STD-02': { min: 22, safe: 22, src: 'Keraminės čerpės: Benders 10°, Creaton Domino 10° (17° su įprasta plėvele), Röben 22–25°; 22° – saugus nuolydis be papildomų priemonių (Benders keraminių čerpių katalogas, Wienerberger Domino lapas)' },
+    'STD-03': { min: 8, safe: 8, src: 'Plieninė falcinė skarda: Ruukki Classic 8°, Pruszyński PD510 8°, Plannja Trend 8°; aliuminio / cinko dvigubas falcas (Prefalz, Rheinzink) – 3° su sandarikliu, rekomenduojama ≥ 7° (Ruukki, Pruszyński, Plannja, PREFA)' },
+    'STD-04': { min: 10, safe: 10, src: 'Profiliuota (trapecinė / klasikinė) skarda: Plannja Pannplåt 10°; Pruszyński trapecinė 6–9° (profilis < 35 mm) ir 4–6° (≥ 35 mm); pardavėjo SIMPLA-3 10°. Riba 10° – virš gamintojų minimumų' },
+    'STD-11': { min: 12, safe: 18, src: 'Katepal bituminės čerpelės – 12–80°; 12–18° – su pamatine danga visame plote (Katepal montavimo instrukcija, techninis lapas); IKO – 15°' },
+    'STD-12': { min: 14, safe: 14, src: 'Plieninės (modulinės) čerpės: Ruukki Finnera 14°, Plannja Royal / Regent 14°, Plannja Sinus 14°; pardavėjų modulinės čerpės (Flamenco, Tamara) 15° (Ruukki, Plannja katalogai)' },
+    'STD-13': { min: 25, safe: 30, src: 'Pluoštcementis (Eternit / Cedral Dacora): 25–30° (Cedral Baltics brošiūra; lentelė PDF suvelta, priskyrimas formatams išvestas) – ankstesnė 20° riba be šaltinio pakeista' },
   };
   const pitchRange = (type, part) => { const r = PITCH_RANGE[type]; return r ? { min: r[0], max: r[1], def: part ? r[3] : r[2] } : null; };
   /** Nuolydis v, apribotas tipo ribomis (be tipo – bendros šlaitinio stogo ribos 5–60°). */
