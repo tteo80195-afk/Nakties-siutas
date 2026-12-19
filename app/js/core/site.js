@@ -29,7 +29,7 @@
     bed: { geom: 'polygon', name: 'Gėlynas' }, paving: { geom: 'polygon', name: 'Danga' }, deck: { geom: 'polygon', name: 'Terasa' },
     fence: { geom: 'line', name: 'Tvora' }, wall: { geom: 'line', name: 'Atraminė sienutė' }, pool: { geom: 'polygon', name: 'Baseinas' },
     light: { geom: 'point', name: 'Lauko šviestuvas' }, furniture: { geom: 'point', name: 'Lauko baldas' },
-    path: { geom: 'line', name: 'Takas' }, pond: { geom: 'polygon', name: 'Tvenkinys' }, // L (sodas): takas = linija + plotis; tvenkinys = laisvos formos poligonas
+    garland: { geom: 'line', name: 'Girlianda' }, path: { geom: 'line', name: 'Takas' }, pond: { geom: 'polygon', name: 'Tvenkinys' }, // L (sodas): takas = linija + plotis; tvenkinys = laisvos formos poligonas
   };
   /** Numatytosios konfigūracijos (prielaidos – tikslinamos). Ilgiai – cm, storiai – cm. */
   const DEF = {
@@ -46,6 +46,7 @@
     furniture: { cat: 'bench' },
     path: { w: 100, mat: 'out-paving', base: 'foot' },
     pond: { depth: 80 },
+    garland: { type: 'led', h: 250 },
   };
   /** Dangos pagrindas (cm): danga, smėlis, skalda. foot – pėsčiųjų, car – automobilių, gravel – birios dangos. */
   const BASE = { foot: { cover: 6, sand: 5, gravel: 20, name: 'pėsčiųjų' }, car: { cover: 8, sand: 5, gravel: 30, name: 'automobilių' }, gravel: { cover: 5, sand: 0, gravel: 15, name: 'birios dangos' } };
@@ -253,6 +254,19 @@
   const yearOf = (p) => { const t = p && p.site && p.site.time; return t && t.year != null && isFinite(+t.year) ? +t.year : null; };
   const seasonOf = (p) => (p && p.site && p.site.time && p.site.time.season) || 'summer';
   /** Augalo parametrai: { species, h0, H, W, Y }. o – aplinkos objektas (susietas su daiktu arba laisvas). Susieto daikto nubraižytas dydis – brandus. */
+  /* ---- Girliandos (L / sodas): komplektai su šaltiniu; kainos registruojamos N.PRICES (PriceBook skaito kvietimo metu).
+     Kaina iš paieškos rezultatų puslapio (varle.lt, 2026-12-19) – būsena „Reikia patikrinti“; montavimas – savarankiškas (darbas 0 €, prielaida). */
+  const GARLAND = {
+    led: { code: 'APL-GIR-01', name: 'Lauko LED girlianda, 9,5 m (ProGarden)', len: 950, price: 28.99, solar: false, src: 'varle.lt: ProGarden lauko lempučių girlianda LED 9,5 m (10 vnt.) – 28,99 €', url: 'https://www.varle.lt/kaledines-girliandos/progarden-lauko-lempuciu-girlianda-led-95-m-10-vnt--41475015.html' },
+    solar: { code: 'APL-GIR-02', name: 'Girlianda su saulės baterija, 10 m (LQWELL)', len: 1000, price: 21.99, solar: true, src: 'varle.lt: LQWELL lauko girliandos su saulės energija 10 m – 21,99 €', url: 'https://www.varle.lt/kaledines-girliandos/lqwell-lauko-girliandos-su-saules-energija-10-m--49832083.html' },
+  };
+  function regGarland() {
+    if (!N.PRICES) return;
+    Object.values(GARLAND).forEach((g) => {
+      if (N.PRICES[g.code]) return;
+      N.PRICES[g.code] = { m: g.price, d: 0, h: 0, u: 'kompl.', name: g.name, src: 'est', checked: false, status: 'Reikia patikrinti', source: g.src + ' (' + g.url + ')', date: '2026-12-19', tab: 'Aplinka (L)', note: 'kaina iš paieškos rezultato; montavimas savarankiškas – darbas 0 € (prielaida, tikslinama)' };
+    });
+  }
   /* ---- Tvorų gaminiai (X / Išorė: data/isore/tvoros.json → N.ISORE_DATA.tvoros, kraunama N.Isore.load('fences')) ----
      Gaminys keičia tik medžiagos dalį: kaina = gaminio medžiaga + bazinio kodo (APL-01, TVR-04, TVR-07) įrengimo darbas (prielaida – tikslinama). */
   const fenceRows = (kinds) => { const r = (N.ISORE_DATA && N.ISORE_DATA.tvoros && N.ISORE_DATA.tvoros.rows) || []; return kinds ? r.filter((x) => kinds.includes(x.kind)) : r; };
@@ -725,6 +739,14 @@
         } else L(cfg.price || 'AUG-03', q.len, 'm', KINDS.hedge.name, `ilgis ${nf(q.len)} m; augalų ⌈${nf(q.len)} m × ${cfg.density || 2} vnt/m⌉ = ${q.plants}`, { mult: cfg.mult || 1 });
         break;
       }
+      case 'garland': {
+        const g = GARLAND[cfg.type] || GARLAND.led, len = lineLen(pts, false) / 100;
+        q.len = r2(len); q.sets = Math.max(len > 0 ? 1 : 0, Math.ceil(len / (g.len / 100) - 1e-9)); q.solar = g.solar; q.type = cfg.type in GARLAND ? cfg.type : 'led';
+        regGarland();
+        L(g.code, q.sets, 'kompl.', `${KINDS.garland.name}: ${g.name}`, `⌈ilgis ${nf(len)} m ÷ komplekto ${nf(g.len / 100)} m⌉ = ${q.sets} kompl.; ${g.src}`);
+        if (!g.solar) { q.cable = r2(distToHouse(p, pts[0]) / 100); L('ELE-41', q.cable, 'm', 'Girliandos maitinimo kabelis 3×2,5 mm²', `atstumas nuo namo iki pirmo taško ${nf(q.cable)} m`, { agg: true }); }
+        break;
+      }
       case 'wall': {
         const len = lineLen(pts, !!o.geom.closed) / 100, h = (cfg.h || 60) / 100;
         q.len = r2(len); q.area = r2(len * h); q.footing = r2(len);
@@ -838,5 +860,5 @@
     return S.objects.length < n;
   }
 
-  C.site = { fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
+  C.site = { GARLAND, fenceProd, stripPoly, toV1, KINDS, DEF, BASE, PLANTS, SPECIES_OF_CAT, RUNOFF_C, RAIN_I, objects, derive, migrate, add, remove, fencePosts, gatePoint, ctxOf, pointAt, lineLen, growH, plantSpec, plantDims, plantFindings, plantFacets, plantFilter, shopping, sheetCurve, sheetOf, parseMature, hedgeDensity, yearOf, seasonOf, water, overlap, footprint };
 })();

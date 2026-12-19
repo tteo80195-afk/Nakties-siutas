@@ -10610,6 +10610,26 @@ vec3 NamasAgX( vec3 color ) {
       segs(P, true).forEach(([a, b]) => g.add(bar(a, b, 26, y - 0.02, y + 0.11, mat('#9a948a', { roughness: 0.95 }))));
       return g;
     },
+    /** Girlianda: laisvai nusvirusi styga (parabolė tarp taškų, įlinkis ~ 3 % ilgio) su švytinčiomis lemputėmis kas ~40 cm. */
+    garland: (p, o) => {
+      const g = new T.Group(), P = o.geom.pts, hh = M(o.cfg.h || 250), bulb = new T.MeshStandardMaterial({ color: '#fff2c4', emissive: '#ffcf6b', emissiveIntensity: 1.4, roughness: 0.4 });
+      const bg = new T.SphereGeometry(0.035, 8, 6), pos = [], bulbs = [];
+      for (let i = 0; i < P.length - 1; i++) {
+        const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.ceil(L / 20)), sag = Math.min(0.9, M(L) * 0.03);
+        const ya = M(ground(p, a[0], a[1])) + hh, yb = M(ground(p, b[0], b[1])) + hh;
+        for (let k = 0; k <= n; k++) {
+          const t = k / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, y = ya + (yb - ya) * t - sag * 4 * t * (1 - t);
+          pos.push(M(x), y, M(z));
+          if (k < n && k % 2 === 0) bulbs.push([M(x), y - 0.03, M(z)]);
+        }
+        pos.push(NaN, NaN, NaN); // skirtukas tarp atkarpų
+      }
+      const segs2 = []; for (let i = 0; i + 5 < pos.length; i += 3) { if (isNaN(pos[i]) || isNaN(pos[i + 3])) continue; segs2.push(pos[i], pos[i + 1], pos[i + 2], pos[i + 3], pos[i + 4], pos[i + 5]); }
+      const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(segs2, 3));
+      const line = new T.LineSegments(lg, new T.LineBasicMaterial({ color: '#222222' })); line.userData.disposable = true; g.add(line);
+      if (bulbs.length) { const im = new T.InstancedMesh(bg, bulb, bulbs.length), m4 = new T.Matrix4(); bulbs.forEach((b, i) => { m4.makeTranslation(b[0], b[1], b[2]); im.setMatrixAt(i, m4); }); im.userData.disposable = true; im.castShadow = false; g.add(im); g.userData.bulbs = bulbs.length; }
+      return g;
+    },
     wall: (p, o) => {
       const g = new T.Group(), h = M(o.cfg.h || 60);
       g.add(strips(p, segs(o.geom.pts, !!o.geom.closed).map(([a, b]) => ({ a, b, th: 20, yb: -0.1, h })), mat(COL.wall, { side: T.DoubleSide })));
@@ -10924,7 +10944,7 @@ vec3 NamasAgX( vec3 color ) {
     };
     box(-S.t + 2, S.landing, -2, m2);
     for (let k = 1; k < S.steps; k++) box(S.landing + (k - 1) * S.tread, S.landing + k * S.tread, -k * S.riser, k % 2 ? m : m2);
-    if (S.rise > 50) { // turėklai (kritimas > 50 cm): stulpeliai ir sklandus rankenos strypas abiejose pusėse
+    if (S.rail) { // turėklai (kritimas > 50 cm): stulpeliai ir sklandus rankenos strypas abiejose pusėse
       const rm = mat('#2f3338', { roughness: 0.5, metalness: 0.4 }), x0 = S.landing, x1 = S.landing + (S.steps - 1) * S.tread, y0 = -2, y1 = -(S.steps - 1) * S.riser;
       const L = Math.hypot(x1 - x0, y1 - y0), pitch = Math.atan2(y0 - y1, x1 - x0), hh = 90;
       [-1, 1].forEach((sd) => {
@@ -10937,7 +10957,7 @@ vec3 NamasAgX( vec3 color ) {
         post(x0, y0); post(x1, y1); for (let k = 1; k < S.steps - 1; k += 2) post(x0 + (k - 0.5) * S.tread, -k * S.riser);
       });
     }
-    Object.assign(g.userData, { stage: 'landscape', level: 0, part: 'siteobj', stairs: true });
+    Object.assign(g.userData, { stage: 'landscape', level: 0, part: 'siteobj', stairs: true, pick: { kind: 'siteobj', id: '@stairs' } });
     view.root.add(g);
     view.stairsInfo = S;
     return S.steps;

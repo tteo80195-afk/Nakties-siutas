@@ -83,6 +83,29 @@ srv.listen(0, async () => {
     const r = await pg.evaluate(() => { const p = N.App.p, D = N.Core.site.derive(p, { built: true }), o = D.objs.find((x) => x.ref === 'fence'); const l = o && o.lines.find((x) => x.code === N.FENCES['fence-panel'].price); return { prod: p.site.fenceProduct, mult: l && l.mult, q: o && o.q.product }; });
     ok(r.prod === pv && r.q === pv && r.mult && r.mult !== 1, `sklypo tvora su gaminiu ${pv} (mult ${r.mult && r.mult.toFixed(3)})`);
   }
+
+  // 6) apšvietimas: prožektorius (šviestuvo tipas) ir girlianda
+  const L = await pg.evaluate(() => {
+    const A = N.App, S = N.Core.site, p = A.p;
+    const l = S.add(p, { kind: 'light', geom: { t: 'point', pts: [[300, 1700]] }, cfg: { cat: 'lamp-out' } });
+    const g = S.add(p, { kind: 'garland', geom: { t: 'line', pts: [[200, 1800], [900, 1800], [900, 2300]] }, cfg: { type: 'led', h: 250 } });
+    A.commit(); A.select({ kind: 'siteobj', id: l.id }); return { l: l.id, g: g.id };
+  });
+  await pg.waitForTimeout(500);
+  ok(await pg.evaluate(() => !!document.querySelector('#sp-lt') && [...document.querySelectorAll('#sp-lt option')].length >= 3), 'šviestuvo tipo sąrašas (stulpelis, saulės, prožektorius)');
+  await setv('#sp-lt', 'IK-L-O-02X9FY6'); await pg.waitForTimeout(500);
+  const lt = await pg.evaluate((id) => { const p = N.App.p, o = N.Core.site.derive(p, { built: true }).objs.find((x) => x.id === id); return { cat: p.site.objects.find((x) => x.id === id).cfg.cat, codes: o.lines.map((x) => x.code) }; }, L.l);
+  ok(lt.cat === 'IK-L-O-02X9FY6' && lt.codes.includes('IK-L-O-02X9FY6'), 'prožektorius (įsmeigiamas) – sąmatoje savo kodu ' + lt.codes.join(','));
+  const gq = await pg.evaluate((id) => { const o = N.Core.site.derive(N.App.p, { built: true }).objs.find((x) => x.id === id); return { q: o.q, lines: o.lines.map((x) => [x.code, x.qty, x.unit]) }; }, L.g);
+  ok(gq.q.len === 12 && gq.q.sets === 2 && gq.lines.some((x) => x[0] === 'APL-GIR-01' && x[1] === 2), 'girlianda 12 m = 2 komplektai po 9,5 m: ' + JSON.stringify(gq.lines));
+  ok(gq.lines.some((x) => x[0] === 'ELE-41' && x[1] > 0), 'LED girliandai – maitinimo kabelis');
+  await pg.evaluate((id) => { N.App.select({ kind: 'siteobj', id }); }, L.g); await pg.waitForTimeout(400);
+  await setv('#sp-gt', 'solar'); await pg.waitForTimeout(400);
+  const gs = await pg.evaluate((id) => N.Core.site.derive(N.App.p, { built: true }).objs.find((x) => x.id === id).lines.map((x) => x.code), L.g);
+  ok(gs.includes('APL-GIR-02') && !gs.includes('ELE-41'), 'saulės girlianda – be kabelio: ' + gs.join(','));
+  const g3 = await pg.evaluate(() => { N.App.v3.rebuild(); let n = 0, bulbs = 0; N.App.v3.root.traverse((o) => { if (o.userData && o.userData.bulbs) { n++; bulbs += o.userData.bulbs; } }); return { n, bulbs }; });
+  ok(g3.n === 1 && g3.bulbs > 10, `3D: girlianda su ${g3.bulbs} lemputėmis`);
+  ok(await pg.evaluate(() => N.Site2D.svg(N.App.p, 1).includes('stroke-dasharray="3 14"')), 'plane girlianda nubraižyta');
   ok(!errs.length, 'konsolės klaidų nėra' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); srv.close();
   console.log(fails.length ? '\n' + fails.length + ' KLAIDŲ' : '\nVISKAS OK');
