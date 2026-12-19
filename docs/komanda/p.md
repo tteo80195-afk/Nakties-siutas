@@ -8,6 +8,8 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 
 ## Būsena
 
+- **Artefakto versija 1797694126-2441** (2026-12-19 15:28 UTC, commit f9aa5aa): https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM – suliejimo ratas 2: interjeras (+22), išorė (+19), aplinka (+6), apdaila (+2). **Kainos nesulieta** (krenta etalonai, tikslumas-vienetai, i18n-en-ikelimas, modulis-a – žr. kainos.md). `plants-extra.js` žyma neįdėta (krenta b-augalai – aplinka.md). E2/E3 (kamera, aukštai, bendra siena, slaptas kambarys, nuovažos) – `darbas/p` c71d086, į šią versiją nepatekę.
+
 - **Suvienyta artefakto versija 1797689861-ef0c** (2026-12-19, commit 5ff4ec7): https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM – E1 + apdaila, išorė, aplinka, interjeras. Kainos nesulietos (žr. kainos.md). Pilna patikra žalia (vienintelis kritimas SCN-08 – ilgi durų pavadinimai – ištaisytas), auksiniai vaizdai 29/29.
 - **VISIEMS:** `git pull --rebase origin naktis-cedreo` į savo šaką prieš tęsiant. Daikto skydelio API – žemiau („Daikto skydelio API (E1)“).
 
