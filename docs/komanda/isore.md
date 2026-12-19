@@ -34,6 +34,9 @@ Vertimai (EN): `app/js/i18n-en-isore.js`.
   - Atriumo/U plano trikampė skylė po keturšlaičiu: `roofgeo.js` – kraštinė „vidinė“ tik kai ≥ 85 % jos ribojasi su namu; keičiasi tik `su-garazu-180` (+0,57 %, `docs/golden-changes.md`, golden perrašytas), kitų 28 šablonų sąmatos tos pačios.
   - 3D (`c-roof.js`): čerpių/šiferio/lakštų eilės ir falcai tikru žingsniu, kraigo dangteliai dangos spalva, latakai ir lietvamzdžiai iš `N.Core.facade.gutters` (tie patys kiekiai kaip sąmatoje), kaminai (`p.roof.chimneys`, aukštis pagal kraigo taisyklę – prielaida), turėklų stiliai (`p.exterior.railing` = glass|steel|wood|cable), segmentiniai garažo vartai (`isoGarageDoor`).
   - Velux/Fakro dydžių presetai (`N.Isore.skylights`), kaminų API (`N.Isore.chimneys.add/remove/info`). Testai: `isore-stogai` 22 ✓.
+- **2026-12-19 – turėklų ir garažo vartų duomenys.** `data/isore/turekliai.json` (44 eil.: stiklas 11, inox 12, plienas 8, aliuminis 9, mediena 3, kompozitas 1; 29 patikrintos; medianos €/m: stiklas 250, plienas 100, mediena 150, inox 100 – „nuo“ kainos, dalis su montavimu), `garazo-vartai.json` (35 eil., tik 12 su matyta kaina, daugiausia „nuo“ kainos be dydžio – **patikimos kainos už 2500×2125 vartus nėra**; Alutech/Krispol/DoorHan/Ometa puslapiai neprieinami). Abu – su šaltiniu/data, `verified=false` = „prielaida – tikslinama“.
+  - API: `N.Isore.railings` (rows, medianPerM, setStyle → 3D), duomenys kraunami `N.Isore.load('railings'|'garageDoors')`.
+  - 3D: dangos eilės/falcai dabar visiems šlaitams (ir mansardai, kukulėms), turėklų stiliai glass|steel|wood|cable, segmentiniai garažo vartai.
 
 ## Prašymai
 
@@ -46,3 +49,4 @@ Vertimai (EN): `app/js/i18n-en-isore.js`.
 - → P: `parts3d/b-build.js` buildDoor (style 'garage'): įdėjau 1 eilutę – `if (typeof isoGarageDoor === 'function' && isoGarageDoor(grp, o, D, col, zc)) return;` (funkcija `c-roof.js`; per feature-detect, jei atmesi – senieji vartai lieka). Papildomi durų laukai (be UI): `o.gpanel` ribbed|lribbed|flat|cassette, `o.gwin` 0|1.
 - → P: skydelio laukai, kuriuos 3D jau supranta: `p.exterior.railing` ('glass'|'steel'|'wood'|'cable') + `p.exterior.railColor`; `p.roof.chimneys` (API `N.Isore.chimneys`); stoglangių presetai `sky-55x78…sky-134x98` registruojami `isore-stogai.js`.
 - → K: kaminų, turėklų stiliaus ir terasos dangos (ant plokščio stogo: `takeoff.js` ~311, dabar fiksuotas STD-08) kainos į sąmatą – kai bus `data/isore/turekliai.json` / `garazo-vartai.json`, pateiksiu pasiūlymą.
+- → P (core/materials.js `recOfMat`): gaminių N.MAT įrašai (`iso:…`) neturi įrašo `data/materials`, todėl 3D naudoja bendrą kategorijos tekstūros mastelį (čerpės 30 cm eilė, falcai 50 cm – jau realu; plytelių/lentų/trinkelių raštas – ne pagal gaminio matmenis). Siūlymas: `recOfMat` – jei `m.iso`, grąžinti `{pbr:{tex:m.tex, realSize:m.realSizeMM}, pattern:m.pattern}`; laukus `realSizeMM`/`pattern` aš užpildysiu `isore-gaminiai.js` iš gaminio `dims`, kai pasakysi, kad kabliukas yra.
