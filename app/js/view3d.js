@@ -10192,7 +10192,24 @@ vec3 NamasAgX( vec3 color ) {
   };
 
   /** Judesys: kiekvienas kadras (pagal realų laiką). */
+  /** Labai lėtas kameros dreifas aplink namą statybų metu (tik kol eina laikas ir vartotojas kameros nejudina) – kad matytųsi visos pusės; sklandus, be šuolių. */
+  P._bDrift = function (now) {
+    const a = this.bAnim;
+    if (!a || !(a.speed > 0) || this.mode === 'walk') { this._bDT = 0; return; }
+    if (!this._bUserHook) {
+      this._bUserHook = true;
+      const stamp = () => { this._bUser = performance.now(); };
+      ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((ev) => this.renderer.domElement.addEventListener(ev, stamp, { passive: true }));
+    }
+    const dt = this._bDT ? Math.min(0.1, (now - this._bDT) / 1000) : 0;
+    this._bDT = now;
+    if (!dt || now - (this._bUser || 0) < 6000 || this.orbitTween) return;
+    this.orbit.theta += dt * 0.022; // ≈ 1,3 °/s
+    this._applyOrbit();
+    this.dirty = true;
+  };
   P._bMove = function (day, now) {
+    this._bDrift(now);
     if (!this._bItems || !this._bItems.length) return;
     const H = this._bH || this._bHouse(), p = this.p, t = now / 1000;
     const F = this._bF, rise = F && F.rises.find((r) => r.g === 'shell' || r.g === 'roof' || r.g === 'facade');
