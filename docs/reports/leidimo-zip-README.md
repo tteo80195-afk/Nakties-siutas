@@ -1,6 +1,6 @@
 # Šeimos namas – statybos leidimo paketas (juodraštis)
 
-Sugeneruota 2026-12-14 programa „Namo konfigūratorius“. Tai projektinių pasiūlymų juodraštis: jį peržiūri, pataiso ir pasirašo atestuotas projekto vadovas, tada pateikia per IS „Infostatyba“.
+Sugeneruota 2026-12-19 programa „Namo konfigūratorius“. Tai projektinių pasiūlymų juodraštis: jį peržiūri, pataiso ir pasirašo atestuotas projekto vadovas, tada pateikia per IS „Infostatyba“.
 
 ## Atsakomybės ribos
 
