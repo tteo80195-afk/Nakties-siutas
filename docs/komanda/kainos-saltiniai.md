@@ -45,3 +45,25 @@ Kiekviena K pataisyta kaina: reikšmė, šaltinis, data, patikimumas. Kodas – 
 | INZ-02 šilumos siurblys | 7 500 + 1 500 € kompl. | įranga 3 423 € monoblokas (3 300–7 200 split su boileriu) + montavimas 300–600 € | lentelė viršutinė riba |
 
 Našumas (`nasumas.csv`): keraminių blokelių mūras ~16 m²/d vienam mūrininkui (tiekėjo teiginys, ~30 min/m²); glaistymas 120 m²/d rankiniu, 600 mechanizuotu; betonas 7 d. iki apkrovos, 28 d. projektinis stiprumas, grindų betonas džiūsta 28 d., šildomų grindų pirmas kaitinimas po 21 d. (patikrinta) – sutampa su `data/schedule` laukimais (betonas 7, perdanga 14–28, lyginamasis sluoksnis ~1 sav./cm). K sklypo darbų normos (`productivity.siteNorms`) informatorių dar neturi – lieka „prielaida – tikslinama“.
+
+## 2026-12-19 (2): APLINKA / IŠORĖ prašymai ir likusios „≈“ kainos
+
+Visos eilutės – `N.PRICE_REV` (`app/js/prices.js`); šaltiniai – skelbimų / parduotuvių orientyrai, ne statistika.
+
+| Kodas | Kaina (m + d) | Šaltinis / pastaba |
+|---|---|---|
+| APL-ZEM-02 kasimas | 0 + 3,5 €/m³ | ekskavatorius 30–45 €/val. (paslaugos.lt kainų lentelė 2026, informatorių darbai.csv), ~10 m³/val. – prielaida |
+| APL-ZEM-03 išvežimas | 0 + 13 €/m³ | skelbimai: grunto / statybinių atliekų išvežimas 10–30 €/m³; savivartis 28–40 €/val. – prielaida |
+| APL-LYG-01 lyginimas | 0 + 1,5 €/m² | finonamai.lt mechanizuotas nuo 1,2 €/m²; lyginimas 30–45 €/val. – prielaida |
+| APL-COK-01 cokolis | 55 + 40 €/m² | monolitinė siena 25 cm; informatorių atraminė siena 120–800 €/m³ – prielaida |
+| DNG-01 | 16 + 15 €/m² | BM kainynas 17, Brikers 16, Senukai 10,5–14 (IŠORĖ lauko-dangos.json); įrengta su DNG-02 = 56 |
+| DNG-02B | 15,5 + 10 €/m² | sunkiojo transporto pagrindas, kiemodarbai.lt (per IŠORĘ) – prielaida |
+| STD-21 / 22 / 25 | 13+9 / 8+8 / 8+11,5 €/m | IŠORĖ stogo-priedai.json medianos: kraigas 12,6, vėjalentė 7,8, sniego užtvarai 5,9–8 |
+| LAN-07 / LAN-08 | 12+18 / 7+15 €/m | informatorių palangių montavimas 10–20 €/m; IŠORĖ palangė 4,9 €/m (3,6–6,7) |
+| TVR-01B / 01C / PAM / MED | 22,5+12 / 36,5+13 / 8+2 / 45+25 | tvora.eu 2D 21–24, 2DS 36,6 €/m (su stulpais), DOX pamatas 8,1 €/m; termomedžio tvora 58–83 €/m² |
+| STK-01 (šaltinis) | 420 + 220 €/m³ | C24 kalibruota 320–420 €/m³ (paslaugos.lt, skelbiu.lt) |
+| STK-04 | 1,3 + 0,9 €/m² | difuzinė plėvelė 0,6–1,1 €/m², Tyvek Pro 2,25 (kaina24.lt / Ermitažas); buvo 2,4 |
+| Žiemos priemonės 5–10 %, laikinas šildymas 0,3 €/m²/d. | – | LT viešo šaltinio nerasta; šildymas – skaičiavimas (žr. JSON); lieka „prielaida – tikslinama“ |
+| INZ-81 / INZ-82 (nuotekų vamzdis, šulinys) | – | LT kainų nerasta paieškoje; lieka „įvertinimas“ |
+
+Informatorių palyginimas – `kainos-informatoriai.md` (generuojama `node data/informatoriai/palyginimas.js --write`).
