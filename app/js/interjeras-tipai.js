@@ -9,7 +9,7 @@
   if (IK.TYPES) return;
   const T = (IK.TYPES = {});
   /** 3D konstruktoriai, kurie jau parašyti (parts3d/d5-interjeras.js). Šeimos su kitais konstruktoriais į katalogą dar nededamos (kitaip 3D rodytų atsarginį stalą). */
-  IK.READY = new Set(['ikCeilingLight', 'ikPendant', 'ikWallLight', 'ikRecessed', 'ikTrack', 'ikStrip', 'ikFloorLamp', 'ikTableLamp', 'ikBollard']);
+  IK.READY = new Set(['ikCeilingLight', 'ikPendant', 'ikWallLight', 'ikRecessed', 'ikTrack', 'ikStrip', 'ikFloorLamp', 'ikTableLamp', 'ikBollard', 'ikSofa', 'ikPouf', 'ikTable', 'ikChair', 'ikOfficeChair', 'ikBed', 'ikCabinet', 'ikShelf', 'katMattress', 'ikArt', 'ikMirror', 'ikRug', 'ikCurtain', 'ikPlant', 'ikCushion', 'ikVase']);
   const ORDER = (IK.TYPE_ORDER = []);
 
   /** Normalizavimas paieškai ir raktažodžiams: mažosios, be diakritikų. */
