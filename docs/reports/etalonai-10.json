@@ -1,0 +1,977 @@
+[
+ {
+  "nr": 1,
+  "id": "zuza-333",
+  "vardas": "Zuza 333 (Archeton)",
+  "tipas": "Paprastas 1 aukšto",
+  "tikslas": 95,
+  "pct": 95.8,
+  "plan": 94,
+  "dekor": 100,
+  "ridge": 7.467658567270644,
+  "parts": {
+   "G": {
+    "w": 10,
+    "s": 1,
+    "v": "12.50×9.70 / 12.50×9.70 m"
+   },
+   "R": {
+    "w": 25,
+    "s": 0.8803127035830618,
+    "v": "kambarių plotų šaltinis nepateikia – lyginamas bendras plotas"
+   },
+   "T": {
+    "w": 10,
+    "s": 1,
+    "v": "kambarių 6/6, tipai sutampa 6/6"
+   },
+   "A": {
+    "w": 10,
+    "s": 1,
+    "v": "lygių 1/1"
+   },
+   "S": {
+    "w": 5,
+    "s": 0.8803127035830618,
+    "v": "naudingas 97.6 / 92.1 m²"
+   },
+   "X1": {
+    "w": 12,
+    "s": 1,
+    "v": "stogas gable / gable"
+   },
+   "X4": {
+    "w": 6,
+    "s": 1,
+    "v": "langai 5/5 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
+   }
+  },
+  "api": []
+ },
+ {
+  "nr": 2,
+  "id": "trypolis",
+  "vardas": "Trypolis (Pro-Arte)",
+  "tipas": "Paprastas 1,5 aukšto (mansarda)",
+  "tikslas": 95,
+  "pct": 94.9,
+  "plan": 92.9,
+  "dekor": 99.7,
+  "ridge": 7.919149668549981,
+  "parts": {
+   "G": {
+    "w": 10,
+    "s": 0.9999999999999998,
+    "v": "11.80×8.10 / 11.80×8.10 m"
+   },
+   "R": {
+    "w": 25,
+    "s": 0.8179916972280474,
+    "v": "0:Komunikacja 8.79/8.36, 0:Łazienka 5.82/5.52, 0:Kotłownia 6.59/6.25, 1:Komunikacja 3.92/5.52, 1:Łazienka 6.12/8.39, 1:Pokój 2 18.72/17.26, 1:Pokój 3 15.17/13.93",
+    "per": [
+     {
+      "nm": "0:Wiatrołap",
+      "a": 4.1,
+      "a0": 3.97,
+      "s": 0.9343073047858945
+     },
+     {
+      "nm": "0:Komunikacja",
+      "a": 8.79,
+      "a0": 8.36,
+      "s": 0.8970334928229664
+     },
+     {
+      "nm": "0:Kuchnia z jadalnią",
+      "a": 11.52,
+      "a0": 11.13,
+      "s": 0.9300269541778978
+     },
+     {
+      "nm": "0:Pokój dzienny",
+      "a": 19.58,
+      "a0": 18.73,
+      "s": 0.9093860117458621
+     },
+     {
+      "nm": "0:Łazienka",
+      "a": 5.82,
+      "a0": 5.52,
+      "s": 0.8928985507246375
+     },
+     {
+      "nm": "0:Garaż",
+      "a": 19.11,
+      "a0": 18.39,
+      "s": 0.9213050570962479
+     },
+     {
+      "nm": "0:Kotłownia",
+      "a": 6.59,
+      "a0": 6.25,
+      "s": 0.891712
+     },
+     {
+      "nm": "1:Komunikacja",
+      "a": 3.92,
+      "a0": 5.52,
+      "s": 0.421034764627378
+     },
+     {
+      "nm": "1:Łazienka",
+      "a": 6.12,
+      "a0": 8.39,
+      "s": 0.4582254947250447
+     },
+     {
+      "nm": "1:Pokój 1",
+      "a": 12.1,
+      "a0": 11.57,
+      "s": 0.9078029754219054
+     },
+     {
+      "nm": "1:Pokój 2",
+      "a": 18.72,
+      "a0": 17.26,
+      "s": 0.8307980243824988
+     },
+     {
+      "nm": "1:Pokój 3",
+      "a": 15.17,
+      "a0": 13.93,
+      "s": 0.821369736226235
+     }
+    ]
+   },
+   "T": {
+    "w": 10,
+    "s": 1,
+    "v": "kambarių 12/12, tipai sutampa 12/12"
+   },
+   "A": {
+    "w": 10,
+    "s": 1,
+    "v": "lygių 2/2"
+   },
+   "S": {
+    "w": 5,
+    "s": 0.9674619086198913,
+    "v": "naudingas 112.4 / 110.6 m²"
+   },
+   "Y": {
+    "w": 10,
+    "s": 0.973768352365416,
+    "v": "garazas 92 %, mansarda 100 %, balkonas 100 %",
+    "per": [
+     {
+      "k": "garazas",
+      "s": 0.9213050570962479
+     },
+     {
+      "k": "mansarda",
+      "s": 1
+     },
+     {
+      "k": "balkonas",
+      "s": 1
+     }
+    ]
+   },
+   "X1": {
+    "w": 12,
+    "s": 1,
+    "v": "stogas gable / gable"
+   },
+   "X2": {
+    "w": 6,
+    "s": 1,
+    "v": "nuolydis 40° / 40°"
+   },
+   "X3": {
+    "w": 6,
+    "s": 0.9847492903634035,
+    "v": "kalvis 7.92 / 7.98 m"
+   },
+   "X4": {
+    "w": 6,
+    "s": 1,
+    "v": "langai 5/5 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
+   }
+  },
+  "api": []
+ },
+ {
+  "nr": 3,
+  "id": "igor-polo",
+  "vardas": "Igor Polo 656 (Archeton)",
+  "tipas": "Paprastas 2 aukštų",
+  "tikslas": 95,
+  "pct": 97,
+  "plan": 95.7,
+  "dekor": 100,
+  "ridge": 8.688163581237024,
+  "parts": {
+   "G": {
+    "w": 10,
+    "s": 1,
+    "v": "13.70×10.70 / 13.70×10.70 m"
+   },
+   "R": {
+    "w": 25,
+    "s": 0.9295640763959757,
+    "v": "kambarių plotų šaltinis nepateikia – lyginamas bendras plotas"
+   },
+   "T": {
+    "w": 10,
+    "s": 1,
+    "v": "kambarių 11/11, tipai sutampa 11/11"
+   },
+   "A": {
+    "w": 10,
+    "s": 1,
+    "v": "lygių 2/2"
+   },
+   "S": {
+    "w": 5,
+    "s": 0.9295640763959757,
+    "v": "naudingas 132.3 / 137.2 m²"
+   },
+   "Y": {
+    "w": 10,
+    "s": 0.9088,
+    "v": "garazas 82 %, keli_stogai 100 %",
+    "per": [
+     {
+      "k": "garazas",
+      "s": 0.8176000000000001
+     },
+     {
+      "k": "keli_stogai",
+      "s": 1
+     }
+    ]
+   },
+   "X1": {
+    "w": 12,
+    "s": 1,
+    "v": "stogas hip / hip"
+   },
+   "X4": {
+    "w": 6,
+    "s": 1,
+    "v": "langai 7/7 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
+   }
+  },
+  "api": []
+ },
+ {
+  "nr": 4,
+  "id": "42477db",
+  "vardas": "Plan 42477DB (Architectural Designs)",
+  "tipas": "3 lygių siauras, garažas apačioje",
+  "tikslas": 90,
+  "pct": 95.9,
+  "plan": 96.2,
+  "dekor": 95.4,
+  "ridge": 12.160313742930967,
+  "parts": {
+   "G": {
+    "w": 10,
+    "s": 0.9999999999999996,
+    "v": "8.53×10.20 / 8.53×20.83 m (lyginamas plotis)"
+   },
+   "R": {
+    "w": 25,
+    "s": 0.9190169226066859,
+    "v": "aukštų plotai 0: 31.4/30.6, 1: 67.0/71.3, 2: 65.6/63.5"
+   },
+   "T": {
+    "w": 10,
+    "s": 0.9545454545454546,
+    "v": "kambarių 12/11, tipai sutampa 11/11"
+   },
+   "A": {
+    "w": 10,
+    "s": 1,
+    "v": "lygių 3/3"
+   },
+   "S": {
+    "w": 5,
+    "s": 0.9822676175510696,
+    "v": "naudingas 164.0 / 165.5 m²"
+   },
+   "Y": {
+    "w": 10,
+    "s": 0.9878301886792453,
+    "v": "garazas 95 %, garazas_apacioje 100 %, 3_lygiai 100 %, balkonas 100 %",
+    "per": [
+     {
+      "k": "garazas",
+      "s": 0.9513207547169812
+     },
+     {
+      "k": "garazas_apacioje",
+      "s": 1
+     },
+     {
+      "k": "3_lygiai",
+      "s": 1
+     },
+     {
+      "k": "balkonas",
+      "s": 1
+     }
+    ]
+   },
+   "X1": {
+    "w": 12,
+    "s": 1,
+    "v": "stogas shed / shed|hip|gable"
+   },
+   "X2": {
+    "w": 6,
+    "s": 1,
+    "v": "nuolydis 18.4° / 18.4°"
+   },
+   "X3": {
+    "w": 6,
+    "s": 0.7249179152608105,
+    "v": "kalvis 12.16 / 10.69 m"
+   },
+   "X4": {
+    "w": 6,
+    "s": 1,
+    "v": "langai 7/7 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
+   }
+  },
+  "api": []
+ },
+ {
+  "nr": 5,
+  "id": "izolda",
+  "vardas": "Izolda 638 (Domiporta)",
+  "tipas": "Su rūsiu, garažas rūsyje, stogo terasa",
+  "tikslas": 90,
+  "pct": 95.4,
+  "plan": 93.4,
+  "dekor": 100,
+  "ridge": 6.95,
+  "parts": {
+   "G": {
+    "w": 10,
+    "s": 1,
+    "v": "12.09×8.94 / 12.09×8.94 m"
+   },
+   "R": {
+    "w": 25,
+    "s": 0.9336556570625437,
+    "v": "kambarių plotų šaltinis nepateikia – lyginamas bendras plotas"
+   },
+   "T": {
+    "w": 10,
+    "s": 1,
+    "v": "kambarių 9/9, tipai sutampa 9/9"
+   },
+   "A": {
+    "w": 10,
+    "s": 1,
+    "v": "lygių 3/3"
+   },
+   "S": {
+    "w": 5,
+    "s": 0.9336556570625437,
+    "v": "naudingas 137.6 / 142.3 m²"
+   },
+   "Y": {
+    "w": 10,
+    "s": 0.7384021739130435,
+    "v": "garazas 91 %, rusys 100 %, nuovaza 100 %, stogo_terasa 100 %, zalias_stogas 0 %, sraigtiniai 100 %, sraigtiniai_lauke 0 %, balkonas 100 %",
+    "per": [
+     {
+      "k": "garazas",
+      "s": 0.907217391304348
+     },
+     {
+      "k": "rusys",
+      "s": 1
+     },
+     {
+      "k": "nuovaza",
+      "s": 1
+     },
+     {
+      "k": "stogo_terasa",
+      "s": 1
+     },
+     {
+      "k": "zalias_stogas",
+      "s": 0
+     },
+     {
+      "k": "sraigtiniai",
+      "s": 1
+     },
+     {
+      "k": "sraigtiniai_lauke",
+      "s": 0
+     },
+     {
+      "k": "balkonas",
+      "s": 1
+     }
+    ]
+   },
+   "X1": {
+    "w": 12,
+    "s": 1,
+    "v": "stogas terrace / terrace|green"
+   },
+   "X4": {
+    "w": 6,
+    "s": 1,
+    "v": "langai 5/5 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
+   }
+  },
+  "api": []
+ },
+ {
+  "nr": 6,
+  "id": "44150td",
+  "vardas": "Plan 44150TD (Architectural Designs)",
+  "tipas": "Šlaitas: priekis 1 aukštas, galas 2",
+  "tikslas": 90,
+  "pct": 93.5,
+  "plan": 92.2,
+  "dekor": 96.6,
+  "ridge": 6.9653294207951175,
+  "parts": {
+   "G": {
+    "w": 10,
+    "s": 1,
+    "v": "9.14×14.63 / 9.14×14.63 m"
+   },
+   "R": {
+    "w": 25,
+    "s": 0.9228393686318073,
+    "v": "aukštų plotai 0: 92.4/98.1, -1: 113.7/111.5"
+   },
+   "T": {
+    "w": 10,
+    "s": 1,
+    "v": "kambarių 11/11, tipai sutampa 11/11"
+   },
+   "A": {
+    "w": 10,
+    "s": 1,
+    "v": "lygių 2/2"
+   },
+   "S": {
+    "w": 5,
+    "s": 0.9668724652893745,
+    "v": "naudingas 206.1 / 209.6 m²"
+   },
+   "Y": {
+    "w": 10,
+    "s": 0.662468619246862,
+    "v": "garazas 99 %, slaitas_walkout 100 %, balkonas 0 %",
+    "per": [
+     {
+      "k": "garazas",
+      "s": 0.987405857740586
+     },
+     {
+      "k": "slaitas_walkout",
+      "s": 1
+     },
+     {
+      "k": "balkonas",
+      "s": 0
+     }
+    ]
+   },
+   "X1": {
+    "w": 12,
+    "s": 1,
+    "v": "stogas shed / shed|flat"
+   },
+   "X3": {
+    "w": 6,
+    "s": 0.8281704516522618,
+    "v": "kalvis 6.97 / 7.62 m"
+   },
+   "X4": {
+    "w": 6,
+    "s": 1,
+    "v": "langai 7/7 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
+   }
+  },
+  "api": [
+   "balkonas 1 aukšte (virš šlaito) programoje negalimas – N.Core.facade.attach leidžia tik nuo 2 aukšto"
+  ]
+ },
+ {
+  "nr": 7,
+  "id": "57273ha",
+  "vardas": "Plan 57273HA (Architectural Designs)",
+  "tipas": "Požeminis garažas su nuovaža",
+  "tikslas": 90,
+  "pct": 95.6,
+  "plan": 94.3,
+  "dekor": 98.6,
+  "ridge": 7.744537346293812,
+  "parts": {
+   "G": {
+    "w": 10,
+    "s": 0.9999999999999998,
+    "v": "32.61×18.08 / 32.61×18.08 m"
+   },
+   "R": {
+    "w": 25,
+    "s": 0.9766605835051446,
+    "v": "aukštų plotai 0: 231.8/232.4, -1: 13.7/14.0"
+   },
+   "T": {
+    "w": 10,
+    "s": 1,
+    "v": "kambarių 14/14, tipai sutampa 14/14"
+   },
+   "A": {
+    "w": 10,
+    "s": 1,
+    "v": "lygių 2/2"
+   },
+   "S": {
+    "w": 5,
+    "s": 0.9927634194831012,
+    "v": "naudingas 245.6 / 246.5 m²"
+   },
+   "Y": {
+    "w": 10,
+    "s": 0.6602332195676905,
+    "v": "garazas 96 %, rusys 100 %, nuovaza 100 %, nuovaza_vidine 0 %, slaitas_walkout 100 %, aukstos_lubos 0 %",
+    "per": [
+     {
+      "k": "garazas",
+      "s": 0.9613993174061432
+     },
+     {
+      "k": "rusys",
+      "s": 1
+     },
+     {
+      "k": "nuovaza",
+      "s": 1
+     },
+     {
+      "k": "nuovaza_vidine",
+      "s": 0
+     },
+     {
+      "k": "slaitas_walkout",
+      "s": 1
+     },
+     {
+      "k": "aukstos_lubos",
+      "s": 0
+     }
+    ]
+   },
+   "X1": {
+    "w": 12,
+    "s": 1,
+    "v": "stogas gable / gable|hip"
+   },
+   "X2": {
+    "w": 6,
+    "s": 1,
+    "v": "nuolydis 33.7° / 33.7°"
+   },
+   "X3": {
+    "w": 6,
+    "s": 0.916964689676686,
+    "v": "kalvis 7.74 / 8.08 m"
+   },
+   "X4": {
+    "w": 6,
+    "s": 1,
+    "v": "langai 7/7 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
+   }
+  },
+  "api": []
+ },
+ {
+  "nr": 8,
+  "id": "48308fm",
+  "vardas": "Plan 48308FM (Architectural Designs)",
+  "tipas": "Slaptas kambarys",
+  "tikslas": 90,
+  "pct": 85.8,
+  "plan": 87.2,
+  "dekor": 82.4,
+  "ridge": 8.50075867223821,
+  "parts": {
+   "G": {
+    "w": 10,
+    "s": 1,
+    "v": "24.38×18.67 / 24.38×18.67 m"
+   },
+   "R": {
+    "w": 25,
+    "s": 0.7668042165958974,
+    "v": "aukštų plotai 0: 237.2/246.2, 1: 49.3/61.3"
+   },
+   "T": {
+    "w": 10,
+    "s": 1,
+    "v": "kambarių 13/13, tipai sutampa 13/13"
+   },
+   "A": {
+    "w": 10,
+    "s": 1,
+    "v": "lygių 2/2"
+   },
+   "S": {
+    "w": 5,
+    "s": 0.8629996402230953,
+    "v": "naudingas 286.4 / 307.5 m²"
+   },
+   "Y": {
+    "w": 10,
+    "s": 0.7584249291784702,
+    "v": "garazas 79 %, slaptas 100 %, lukarnos 100 %, pastoge_kambarys 100 %, aukstos_lubos 0 %",
+    "per": [
+     {
+      "k": "garazas",
+      "s": 0.792124645892351
+     },
+     {
+      "k": "slaptas",
+      "s": 1
+     },
+     {
+      "k": "lukarnos",
+      "s": 1
+     },
+     {
+      "k": "pastoge_kambarys",
+      "s": 1
+     },
+     {
+      "k": "aukstos_lubos",
+      "s": 0
+     }
+    ]
+   },
+   "X1": {
+    "w": 12,
+    "s": 1,
+    "v": "stogas hip / hip"
+   },
+   "X3": {
+    "w": 6,
+    "s": 0.7437453686642481,
+    "v": "kalvis 8.50 / 9.75 m"
+   },
+   "X4": {
+    "w": 6,
+    "s": 0.8888888888888888,
+    "v": "langai 8/9 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 0.48545907882839684,
+    "v": "po stogu 49 % patalpų (be stogo: Kabinetas, Slaptas kambarys, Prieškambaris, Valgomasis…)"
+   }
+  },
+  "api": []
+ },
+ {
+  "nr": 9,
+  "id": "koge-ii",
+  "vardas": "KOGE II (M&L Lipińscy)",
+  "tipas": "Antresolė",
+  "tikslas": 90,
+  "pct": 89.1,
+  "plan": 87.3,
+  "dekor": 93.2,
+  "ridge": 8.666210876558585,
+  "parts": {
+   "G": {
+    "w": 10,
+    "s": 0.9993146773272416,
+    "v": "užstatymas 105.1 / 105.06 m²"
+   },
+   "R": {
+    "w": 25,
+    "s": 0.8583505349836019,
+    "v": "0:Schowek 2.06/2.18, 0:Podest 3.26/3.1, 1:Komunikacja 5.61/5.98, 1:Pokój 1 12.96/14.04, 1:Łazienka 5.93/6.36, 1:Pokój 2 11.14/12.03, 1:Pokój 3 13.66/14.6, 1:Schody 0.48/3.57",
+    "per": [
+     {
+      "nm": "0:Wiatrołap",
+      "a": 3.37,
+      "a0": 3.43,
+      "s": 0.9636734693877518
+     },
+     {
+      "nm": "0:Komunikacja",
+      "a": 10.27,
+      "a0": 10.28,
+      "s": 0.9986186770428017
+     },
+     {
+      "nm": "0:Kuchnia",
+      "a": 8.83,
+      "a0": 8.86,
+      "s": 0.9931376975169299
+     },
+     {
+      "nm": "0:Pokój dzienny",
+      "a": 30.84,
+      "a0": 31.06,
+      "s": 0.9857437218287182
+     },
+     {
+      "nm": "0:Pokój",
+      "a": 13.85,
+      "a0": 14.06,
+      "s": 0.9703556187766713
+     },
+     {
+      "nm": "0:Łazienka",
+      "a": 4.77,
+      "a0": 4.93,
+      "s": 0.9360649087221097
+     },
+     {
+      "nm": "0:Pralnia, c.o.",
+      "a": 5.94,
+      "a0": 6.14,
+      "s": 0.9336807817589577
+     },
+     {
+      "nm": "0:Schowek",
+      "a": 2.06,
+      "a0": 2.18,
+      "s": 0.8866055045871558
+     },
+     {
+      "nm": "0:Podest",
+      "a": 3.26,
+      "a0": 3.1,
+      "s": 0.8972903225806453
+     },
+     {
+      "nm": "1:Komunikacja",
+      "a": 5.61,
+      "a0": 5.98,
+      "s": 0.8771237458193977
+     },
+     {
+      "nm": "1:Pokój 1",
+      "a": 12.96,
+      "a0": 14.04,
+      "s": 0.8454985754985755
+     },
+     {
+      "nm": "1:Łazienka",
+      "a": 5.93,
+      "a0": 6.36,
+      "s": 0.8645283018867923
+     },
+     {
+      "nm": "1:Pokój 2",
+      "a": 11.14,
+      "a0": 12.03,
+      "s": 0.8521695760598493
+     },
+     {
+      "nm": "1:Pokój 3",
+      "a": 13.66,
+      "a0": 14.6,
+      "s": 0.8707671232876711
+     },
+     {
+      "nm": "1:Schody",
+      "a": 0.48,
+      "a0": 3.57,
+      "s": 0
+     }
+    ]
+   },
+   "T": {
+    "w": 10,
+    "s": 1,
+    "v": "kambarių 15/15, tipai sutampa 15/15"
+   },
+   "A": {
+    "w": 10,
+    "s": 1,
+    "v": "lygių 2/2"
+   },
+   "S": {
+    "w": 5,
+    "s": 0.9337260034904011,
+    "v": "naudingas 133.0 / 137.5 m²"
+   },
+   "Y": {
+    "w": 10,
+    "s": 0.4997622444127434,
+    "v": "antresole 0 %, terasa 100 %",
+    "per": [
+     {
+      "k": "antresole",
+      "s": 0
+     },
+     {
+      "k": "terasa",
+      "s": 0.9995244888254868
+     }
+    ]
+   },
+   "X1": {
+    "w": 12,
+    "s": 1,
+    "v": "stogas gable / gable"
+   },
+   "X2": {
+    "w": 6,
+    "s": 1,
+    "v": "nuolydis 30° / 30°"
+   },
+   "X3": {
+    "w": 6,
+    "s": 0.8111203503779697,
+    "v": "kalvis 8.67 / 9.57 m"
+   },
+   "X4": {
+    "w": 6,
+    "s": 1,
+    "v": "langai 6/6 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 0.7795318454001089,
+    "v": "po stogu 78 % patalpų (be stogo: Pokój dzienny)"
+   }
+  },
+  "api": []
+ },
+ {
+  "nr": 10,
+  "id": "370005sen",
+  "vardas": "Plan 370005SEN (Architectural Designs)",
+  "tipas": "Plokščias eksploatuojamas stogas",
+  "tikslas": 90,
+  "pct": 97.8,
+  "plan": 99.6,
+  "dekor": 93.5,
+  "ridge": 4,
+  "parts": {
+   "G": {
+    "w": 10,
+    "s": 1,
+    "v": "29.26×14.63 / 29.26×14.63 m"
+   },
+   "R": {
+    "w": 25,
+    "s": 0.9913608026495228,
+    "v": "kambarių plotų šaltinis nepateikia – lyginamas bendras plotas"
+   },
+   "T": {
+    "w": 10,
+    "s": 1,
+    "v": "kambarių 11/11, tipai sutampa 11/11"
+   },
+   "A": {
+    "w": 10,
+    "s": 1,
+    "v": "lygių 1/1"
+   },
+   "S": {
+    "w": 5,
+    "s": 0.9913608026495228,
+    "v": "naudingas 206.2 / 205.3 m²"
+   },
+   "Y": {
+    "w": 10,
+    "s": 0.9985810524694921,
+    "v": "garazas 100 %, stogo_terasa 100 %, stogo_laiptai 100 %",
+    "per": [
+     {
+      "k": "garazas",
+      "s": 0.9957431574084765
+     },
+     {
+      "k": "stogo_terasa",
+      "s": 1
+     },
+     {
+      "k": "stogo_laiptai",
+      "s": 1
+     }
+    ]
+   },
+   "X1": {
+    "w": 12,
+    "s": 1,
+    "v": "stogas terrace / terrace"
+   },
+   "X2": {
+    "w": 6,
+    "s": 1,
+    "v": "nuolydis 2° / 1.2°"
+   },
+   "X3": {
+    "w": 6,
+    "s": 0.7505470459518598,
+    "v": "kalvis 4.00 / 4.57 m"
+   },
+   "X4": {
+    "w": 6,
+    "s": 0.8571428571428571,
+    "v": "langai 6/7 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
+   }
+  },
+  "api": []
+ }
+]
