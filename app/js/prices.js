@@ -341,7 +341,7 @@
      Eilutė: id, m, d (€/vnt), h; u, name – tik naujoms; source – šaltinis (paieška 2026-12-19; „±“ – skelbimų intervalas, ne statistika);
      est: true – prielaida (src 'est', „prielaida – tikslinama“), kitaip eilutė lieka lentelės (src 'sheet').
      Palyginimui: įrengtos dangos – pagrindas + danga (docs/komanda/kainos-saltiniai.md). */
-  const REV_DATE = '2026-12-19';
+  const REV_DATE = '2026-12-20';
   N.PRICE_REV = { date: REV_DATE, rows: [
     // --- 1) kainų lapo spragos (ATASKAITA-2026-12-14, 5 sk.) ---
     { id: 'PF-PAX-DRAWER50', m: 25, d: 0, h: 0, u: 'vnt', name: 'KOMPLEMENT stalčius 50×58', est: true, source: 'IKEA AT (ikea.com/at), 2026-02: 25 € (balta / tamsiai pilka); ikea.lt nepatikrinta' },
@@ -358,6 +358,8 @@
     { id: 'PF-VENTO-W', m: 50, d: 0, h: 0, u: 'kompl.', name: 'VENTO pakabinamos spintelės (komplektas)', est: true, source: 'kaip PF-VENTO-W60; prielaida – tikslinama' },
     { id: 'PER-03', m: 24, d: 18, h: 0.6, source: 'sijos C24 ~8 €/m² medžiagų + ~8 € darbo; šiltinimas bire vata 10–12 €/m² (paslaugos.lt perdangos šiltinimas, 2026-12-19); garo plėvelė nuo 7 €/m²; kainų pokalbis 2026-12-14: 40–45 €/m² → 42', est: true },
     { id: 'APL-ZEM-01', m: 0, d: 16.5, h: 0.1, source: 'paslaugos.lt (2026-12-19): mini ekskavatorius su operatoriumi nuo 35–55 €/h, savivartis nuo 30 € pristatymas; mažiems kiekiams (< 30 m³) skelbiama ~25 €/m³; namo mastelio kiekiams ~12–18 €/m³ → 16,5', est: true },
+    // --- 0) savininko sprendimai 2026-12-20 ---
+    { id: 'PAM-08', m: 108, d: 92, h: 1.6, source: 'savininko sprendimas 2026-12-20: atraminė sienutė 200 €/m² (dabartinė ekonomika; lapas 130, informatoriai ~230 €/m²)' },
     // --- 3) informatorių duomenys (data/informatoriai/darbai.csv, šaka duomenys/informatoriai): atraminė sienutė buvo per pigi ---
     // --- 2) lauko dangos: įrengta danga = pagrindas + danga (lapo „Aplinka“ DNG / TER; APL-* – senas lapas „Katalogas“) ---
     // trinkelės: DNG-01 27 + DNG-02 25 = 52 €/m² (rinka su medžiagomis 23–50, „sumuštinis“ nuo 42–48; granitas / klinkeris nuo 50); APL-03 buvo 65 (be pagrindo ir tos pačios kokybės)

@@ -111,6 +111,7 @@ const bat2Wall = (2 * prof(374) + 374 * KNEE + 374 * HC) / 1e4 - (60 * 90 + 80 *
 // 2026-12-19: STD-21 22, STD-22 16, STK-04 2,2 pagal K kainų sutikrinimą (kainos-saltiniai.md)
 const PRICE = { 'SIE-01': 55, 'SIE-05': 40, 'PER-01': 75, 'SIE-07': 54, 'STO-01': 96, 'SIL-04': 4.3, 'STD-01': 54, 'STD-09': 20, 'STD-21': 22, 'STD-22': 16,
   'STK-01': 640, 'STK-02': 1.1, 'STK-03': 0.95, 'STK-04': 2.2, 'LAN-15': 605, 'DUR-02': 580, 'LAN-11': 230, 'LAN-06': 54 };
+Object.keys(PRICE).forEach((k) => { PRICE[k] *= RB.MARKET; }); // 2026-12-20: rinka +10 %
 const STK_REM = 0.75; // programos prielaida (estimate.js): gegnės, lotos, plėvelė – atskiromis eilutėmis, STO-01 lieka 75 %
 const shellCost = (sie0 + sie1) * PRICE['SIE-01'] + (part0 + part1) * PRICE['SIE-05'] + (80 - hole) * PRICE['PER-01'] + lintels * PRICE['SIE-07'];
 const roofCost = roofA * PRICE['STO-01'] * STK_REM + roofA * PRICE['SIL-04'] * 2 + roofA * PRICE['STD-01'] + 2 * planW * PRICE['STD-09'] + planW * PRICE['STD-21'] + 4 * rafterL * PRICE['STD-22']
@@ -180,7 +181,7 @@ const cls = RB.clsOf({ C1: M.C1, C2: M.C2, Kers: M.Kers, Henv, HenvA });
 // juostiniai pamatai gilinti iki −1,70: 0,40 × 1,20 + 0,70 × 0,30 = 0,69 m³/m; armatūra PAM-01 24 kg/m (+ gilinimo eilutė × 20/130);
 // perdanga po pastoge – kanalinės plokštės 220 mm × 0,55, 2,5 kg/m²
 const slabA = 80 - hole;
-const schedCost = winAll * (230 + 54) + RB.cost([['LAN-07', sills], ['LAN-08', sills + 0.1 * 7], ['DUR-02', 1], ['DUR-04', 6]]) + 7 * HANDLE;
+const schedCost = winAll * (230 + 54) * RB.MARKET + RB.cost([['LAN-07', sills], ['LAN-08', sills + 0.1 * 7], ['DUR-02', 1], ['DUR-04', 6]]) + 7 * HANDLE;
 
 const ln = (id, lv) => `E.lines.filter(l=>l.id==='${id}'${lv != null ? `&&l.level===${lv}` : ''}).reduce((s,l)=>s+l.qty,0)`;
 const lnRoom = (id, rid) => `E.lines.filter(l=>l.id==='${id}'&&l.b&&l.b.el.some(e=>e.id==='${rid}')).reduce((s,l)=>s+l.qty,0)`;
@@ -220,7 +221,7 @@ module.exports = {
     { k: 'per', label: 'Perdanga po pastoge be laiptų angos', v: 80 - hole, unit: 'm²', get: ln('PER-01'), f: '10 × 8 − 1,0 × 3,6' },
     { k: 'lint', label: 'Sąramos', v: lintels, unit: 'm', get: ln('SIE-07'), f: 'Σ (plotis + 0,5) per 8 išorines angas' },
     { k: 'pam', label: 'Juostiniai pamatai', v: extLen, unit: 'm', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult===1).reduce((s,l)=>s+l.qty,0)`, f: 'išorinių sienų perimetras ašimis (laikančių vidinių nėra)' },
-    { k: 'pam-frost', label: 'Pamatų gilinimas iki įšalo (€)', v: extLen * 168 * (20 / 130), unit: '€', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult!==1).reduce((s,l)=>s+l.t,0)`, f: 'žemė −45, padas ≥ 1,2 m žemiau → −165 → −170 (10 cm žingsnis); +20 cm iš 130 cm; 36 m × 168 € × 20/130' },
+    { k: 'pam-frost', label: 'Pamatų gilinimas iki įšalo (€)', v: extLen * 168 * RB.MARKET * (20 / 130), unit: '€', get: `E.lines.filter(l=>l.id==='PAM-01'&&l.mult!==1).reduce((s,l)=>s+l.t,0)`, f: 'žemė −45, padas ≥ 1,2 m žemiau → −165 → −170 (10 cm žingsnis); +20 cm iš 130 cm; 36 m × 168 € × 20/130' },
     // --- Stogas ---
     { k: 'roof', label: 'Stogo šlaitų plotas', v: roofA, unit: 'm²', get: ln('STD-01'), f: '(10,4 + 1,0)(8,4 + 1,0) / cos 45°' },
     { k: 'raf', label: 'Gegnių tūris', v: rafM3, unit: 'm³', get: ln('STK-01'), f: `${nRaf} gegnės × ${rafterL.toFixed(3)} m × 0,05 × 0,2` },

@@ -6,6 +6,13 @@
   N.I18N = N.I18N || {};
   const d = {
     "Statyti": "Start construction",
+    "Kainos su PVM, eurais; visos kainos – rinka +10 %.": "Prices incl. VAT, in euros; all prices – market +10 %.",
+    "Nepatikrintos kainos: {lo}…+{hi} % nuo sumos": "Unverified prices: {lo}…+{hi} % of the total",
+    "Patikrintos kainos: {p} % sumos. Intervalas {a} – {b} – {c}.": "Verified prices: {p} % of the total. Range {a} – {b} – {c}.",
+    "Atskiro rezervo nėra: kiekviena kaina ir trukmė – rinkos vertė + 10 % (statybose niekada nespėjama ir netelpama į kainą).": "There is no separate reserve: every price and duration is the market value + 10 % (construction is never on time and never fits the price).",
+    "Kainos ir trukmės – rinka +10 %: statybose niekada nespėjama ir netelpama į kainą, todėl atskiro rezervo nėra.": "Prices and durations – market +10 %: construction is never on time and never fits the price, so there is no separate reserve.",
+    "Pradėjus statybas pavasarį ({m}) laikinas šildymas ir žiemos priemonės kainuotų {a} vietoje {b} – sutaupytumėte {c}.": "If construction starts in spring ({m}), temporary heating and winter measures would cost {a} instead of {b} – you would save {c}.",
+    "Pradėti pavasarį": "Start in spring",
     "statybos trukmė": "construction time",
     "val.": "h",
     "brigada": "crew",

@@ -4,7 +4,7 @@
    kiekvienos – kiekis, vieneto kaina ir pagrindimas iš grafiko (N.Schedule, 2 modelis, be netikėtumų, projekto pradžia ir priemonės).
    Grafikas skaičiuojamas iš sąmatos be priedų (est.base / est.subtotal), todėl ciklo nėra. Sąmatos suma est.total – VIENAS skaičius;
    sąmata be priedų rodoma tik kaip tarpinė suma. P50 / P90 – Monte Karlo (500 scenarijų su rizikomis R1–R12), rodomi kaip intervalas.
-   Rezervas dėl nepatikrintų kainų (GRK-06, N.PriceUnc) – atskirai, į sumą neįskaičiuotas (savininko sprendimas laukiamas).
+   Rezervo nėra (savininko sprendimas 2026-12-20): kiekviena kaina ir trukmė – rinkos vertė + 10 % (core/pricebook.js MARKET). N.PriceUnc – tik intervalas.
    Apvalinama tik rodant (N.Core.money); čia visos sumos – pilnu tikslumu.
    API: N.Core.Price.summary(p, {cp, est}) → {base (tarpinė suma), adds: [{key, name, amount}], addSum, total (= est.total), p50, p90, n, unc, sim}
         (cp – kainos perskaičiavimas, pvz. statybininko kaina užsakovui); eqText, rangeText, uncText, addLines, html, xlsxRows;
@@ -108,7 +108,7 @@
     let unc = null;
     if (N.PriceUnc) {
       const U = N.PriceUnc.summary(est);
-      unc = { reservePct: Math.round(U.reserve * 100), reserve: cp(U.reserveSum), lo: cp(U.lo), hi: cp(U.hi),
+      unc = { lo: cp(U.lo), hi: cp(U.hi),
         missing: (U.missing || []).map((l) => ({ id: l.id, name: l.name, qty: l.qty, unit: l.unit })), loPct: est.total ? Math.round((U.lo / est.total - 1) * 100) : 0, hiPct: est.total ? Math.round((U.hi / est.total - 1) * 100) : 0, checkedPct: Math.round(U.checkedShare * 100) };
     }
     const addSum = adds.reduce((a, x) => a + x.amount, 0);
@@ -122,12 +122,12 @@
     : t('Sąmata {a} (priedų pagal grafiką nėra)', { a: E(S.base) }));
   /** „Su rizikomis (500 scenarijų): P50 188 639 €, P90 194 989 €“ */
   const rangeText = (S) => (S.p50 == null ? '' : t('Su rizikomis ({n} scenarijų): P50 {a}, P90 {b}', { n: S.n, a: E(S.p50), b: E(S.p90) }));
-  /** GRK-06 rezervas – atskirai, į kainą neįskaičiuotas. */
-  const uncText = (S) => (!S.unc ? '' : t('Nepatikrintos kainos: {lo}…+{hi} % nuo sumos; siūlomas rezervas {r} % ({v}) – į sumą neįskaičiuotas', { lo: String(S.unc.loPct).replace('-', '−'), hi: S.unc.hiPct, r: S.unc.reservePct, v: E(S.unc.reserve) })
+  /** GRK-06 intervalas (rezervo nėra – savininko sprendimas 2026-12-20). */
+  const uncText = (S) => (!S.unc ? '' : t('Nepatikrintos kainos: {lo}…+{hi} % nuo sumos', { lo: String(S.unc.loPct).replace('-', '−'), hi: S.unc.hiPct })
     + (S.unc.missing && S.unc.missing.length ? '. ' + t('Trūksta kainų: {n} eil. (įtraukta 0 €)', { n: S.unc.missing.length }) : ''));
   const addLines = (S) => S.adds.map((a) => sign(a.amount) + ' ' + a.name);
 
-  /** Skydelio blokas (sąmata, „Statybos“): tarpinė suma, priedai pagal grafiką, sąmatos suma, P50 / P90, rezervas. */
+  /** Skydelio blokas (sąmata, „Statybos“): tarpinė suma, priedai pagal grafiką, sąmatos suma, P50 / P90. */
   function html(S, o = {}) {
     // sumos neskaidomos per eilutes: tarpai skaičiuose ir prieš € – nelaužiami
     const nb = (x) => esc(x).replace(/(\d) (?=\d{3}(?!\d))/g, '$1&nbsp;').replace(/ €/g, '&nbsp;€');
@@ -138,6 +138,7 @@
     h += row('pr-b', t('Tarpinė suma (sąmata be priedų)'), E(S.base));
     S.adds.forEach((a) => { h += row('pr-a', (a.amount < 0 ? '− ' : '+ ') + a.name, E(Math.abs(a.amount))); });
     h += row('pr-t', t('Iš viso (statybos kaina)'), E(S.total)) + '</div>';
+    h += `<p class="mu pr-m builder-only">${esc(t('Kainos ir trukmės – rinka +10 %: statybose niekada nespėjama ir netelpama į kainą, todėl atskiro rezervo nėra.'))}</p>`;
     if (S.p50 != null) h += `<p class="mu pr-r builder-only">${nb(rangeText(S))}. ${esc(t('P50 – pusė scenarijų kainuoja mažiau, P90 – 9 iš 10.'))}</p>`;
     if (S.unc && o.unc !== false) h += `<p class="mu pr-u builder-only">${nb(uncText(S))}.</p>`;
     return h + '</div>';
@@ -149,7 +150,6 @@
     S.adds.forEach((a) => R.push([(a.amount < 0 ? '− ' : '+ ') + a.name + ', €', a.amount]));
     R.push([t('Iš viso (statybos kaina), €'), S.total]);
     if (S.p50 != null) { R.push([t('Su rizikomis P50, €'), S.p50]); R.push([t('Su rizikomis P90, €'), S.p90]); }
-    if (S.unc) R.push([t('Siūlomas rezervas dėl nepatikrintų kainų ({r} %), € – neįskaičiuotas', { r: S.unc.reservePct }), S.unc.reserve]);
     return R;
   }
 

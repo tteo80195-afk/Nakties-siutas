@@ -74,9 +74,9 @@ chk(!/\bkat:\s*'\d+'/.test(kSrc), 'TK-258: kitchen.js moduliuose nėra „kat:�
     const est = E.lines.filter((l) => l.stage === 'furniture' && l.b && l.b.el.some((e) => ids.has(e.id))).reduce((s, l) => s + l.t, 0);
     return { sum: N.Kitchen.summary(p, kit).sum, est, furn: E.stages.find((s) => s.key === 'furniture').cost };
   }, proj('l-virtuve'));
-  chk(near(kv.sum, 6792, 0.5), 'TK-258: l-virtuve virtuvė (planuotojas) = 6 792 € (buvo 7 113)', kv.sum);
+  chk(near(kv.sum, 6792 * 1.1, 0.5), 'TK-258: l-virtuve virtuvė (planuotojas) = 6 792 € × 1,1 (rinka +10 %, 2026-12-20) = 7 471 € (buvo 7 113)', kv.sum);
   chk(near(kv.est, kv.sum, 0.01), 'TK-258: viena kaina – sąmatos virtuvės eilutės = planuotojo suma', kv);
-  chk(near(kv.furn, 8656.75, 0.5), 'TK-258: l-virtuve baldai ir įranga = 8 656,75 € (buvo 8 977,75)', kv.furn);
+  chk(near(kv.furn, 8656.75 * 1.1, 0.5), 'TK-258: l-virtuve baldai ir įranga = 8 656,75 € × 1,1 (rinka +10 %) = 9 522 € (buvo 8 977,75)', kv.furn);
 
   /* ---------- TK-107 / TK-106: pamatų betonas ---------- */
   const fd = await pg.evaluate(() => {
@@ -124,7 +124,7 @@ chk(!/\bkat:\s*'\d+'/.test(kSrc), 'TK-258: kitchen.js moduliuose nėra „kat:�
   chk(rel(sk.cut, 14.738, 0.005), 'TK-261: iškasa šlaite be namo pėdsako = 14,738 m³ analitiškai (buvo 17,93 – 50 cm tinklelis)', sk.cut);
   chk(near(sk.fill, 0, 0.05), 'TK-261: užpylimo nėra (aikštelė tik žeminama)', sk.fill);
   chk(rel(sk.house.cut, 49.795, 0.002) && near(sk.house.fill, 0, 0.01), 'TK-262: po namu (juostiniai) nukasama iki −45 cm: 10,4 × ∫(81 − 0,06y) = 49,795 m³ (buvo 0)', sk.house);
-  chk(rel(sk.pam04, 64.53, 0.005), 'TK-261/262 (B8: kodas APL-ZEM-01, ne rūsio PAM-04): iškasa paruošiamuosiuose = 14,74 + 49,80 = 64,53 m³ (buvo 17,9)', sk.pam04);
+  chk(rel(sk.pam04, 64.53 - 80 * 0.25, 0.005), 'TK-261/262 + D3 B (savininko sprendimas 2026-12-20: augalinis gruntas po namu – 0,25 m): iškasa paruošiamuosiuose = 14,74 + 49,80 − 80 × 0,25 = 44,53 m³ (buvo 17,9)', sk.pam04);
   chk(near(sk.house3.cut, 0, 0.001) && rel(sk.cut3, 14.738, 0.005), 'TK-262: poliams (PAM-03) žemė po namu nekeičiama – 0 m³', { house: sk.house3, cut: sk.cut3 });
   chk(near(sk.L, 22.6, 0.05), 'TK-263: atraminių sienelių ilgis 12,8 + 2 × 4,9 = 22,6 m (buvo 23,2)', sk.L);
   chk(rel(sk.A, 18.764, 0.005), 'TK-263: atraminių sienelių plotas 18,76 m² (buvo 19,1)', sk.A);

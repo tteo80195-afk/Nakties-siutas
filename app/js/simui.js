@@ -142,6 +142,27 @@
   }
   const mitTodo = (m) => S.isTodo(m.source);
 
+  /* Savininko sprendimas 2026-12-20: laikinas šildymas lieka pagal grafiką, bet vartotojas mato, kad pradėjus statybas pavasarį šios išlaidos išnyksta:
+     lyginama ta pati sąmata ir tas pats grafikas su pradžia kovo–gegužės 1 d. (artimiausi 9 mėn. – tie patys mygtukai). */
+  function springNote(app, M, start) {
+    try {
+      const e = app.est(), sOf = (st) => { const pl = S.simulate(app.p, e, st, { ctx: M.ctx, events: false }); return { v: (pl.heatCost || 0) + (pl.winterCost || 0), pl }; };
+      const cur = sOf(start);
+      if (!(cur.v > 1)) return '';
+      const now = new Date();
+      let best = null;
+      for (let k = 0; k <= 8; k++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + k, 1);
+        if (![2, 3, 4].includes(d.getMonth())) continue;
+        const r = sOf(d.getTime());
+        if (!best || r.v < best.v) best = { k, d, v: r.v };
+      }
+      if (!best || best.v >= cur.v - 1 || best.d.getTime() === start) return '';
+      const lab = S.MONTHS[best.d.getMonth()] + (best.d.getFullYear() !== now.getFullYear() ? ' ' + best.d.getFullYear() : '');
+      return `<div class="note simspring">${t('Pradėjus statybas pavasarį ({m}) laikinas šildymas ir žiemos priemonės kainuotų {a} vietoje {b} – sutaupytumėte {c}.', { m: esc(lab), a: Eu(best.v), b: Eu(cur.v), c: Eu(cur.v - best.v) })} <button class="btn sm" data-simmon="${best.k}">${t('Pradėti pavasarį')}</button></div>`;
+    } catch (err) { return ''; }
+  }
+
   function idlePanel(app) {
     const e = app.est();
     const start = app.simStartDate();
@@ -179,6 +200,7 @@
       <p class="mu">${esc(sysName)} · ${N.fmtN(ctx.area, 0)} m² · ${t('trukmės × {k} pagal plotą', { k: N.fmtN(ctx.scale, 2) })} ${PRL(t('Trukmės dauginamos iš (plotas / 130)^0,8.'))}. ${t('Konstrukciją keisite skiltyje „Išorė“ (išorinės sienos).')}</p>`;
     if (waits.length) h += `<div class="warn">${t('Šalta šlapiesiems darbams (dienos vidurkis < +5 °C): laukia')} ${waits.map((s) => `${esc(t(s.name))} (${s.idle} ${t('d.')})`).join(', ')}. ${t('Įjunkite žiemos priemones arba pradėkite pavasarį.')}</div>`;
     if (cold.length) h += `<div class="note">${t('Žiemos priemonės:')} ${cold.map((s) => esc(t(s.name))).join(', ')} – +${Eu(plan.winterCost)}, ${t('šaltomis dienomis darbai trunka 20 % ilgiau.')}</div>`;
+    h += springNote(app, M, start);
     if (plan.heatDays) h += `<div class="note">${t('Laikinas šildymas:')} ${plan.heatDays} ${t('d.')} – ${Eu(plan.heatCost)}. ${t('Vidaus šlapieji darbai žiemą – tik uždarame ir šildomame name.')}</div>`;
 
     if (bld) {

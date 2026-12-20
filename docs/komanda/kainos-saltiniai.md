@@ -85,3 +85,24 @@ Informatorių palyginimas – `kainos-informatoriai.md` (generuojama `node data/
 | Plieninė stogo danga | 3,65–14,7 €/m² | STO-01 66 + 30 €/m² (viso su konstrukcija) | tinka |
 | Regioninė pataisa, sezoniškumas | **nerasta** (paslaugos.lt lentelės vienodos visoms savivaldybėms; žiemos priemonių % šaltinio nėra) | žiemos % 5–10 % – prielaida | lieka „prielaida – tikslinama“ |
 | Parapeto skarda STD-18 | darbas 12 €/m (cpm-construction) | darbas 11 €/m | tinka; medžiaga 16 €/m – prielaida |
+
+## 2026-12-20 – savininko sprendimai kainoms ir trukmėms
+| Sprendimas | Kaip įgyvendinta |
+|---|---|
+| **Rinka +10 %** („statybose niekada nespės ir netilps į kainą“) | `N.Core.PriceBook.market = {price: 1,1, dur: 1,1}` (`core/pricebook.js`): kiekviena kaina (lapas, katalogas, įvertinimas; savi statybininko įkainiai – ne) ir kiekviena darbų trukmė (`schedule.js` `prepare`; fizinės laukimo trukmės – betono brandinimas, lyginamojo sluoksnio džiūvimas – normatyvinės, nekeičiamos) dauginama iš 1,1. Ne atskira eilutė; statybininko versijoje – paaiškinimas „rinka +10 %“. Kainų lapai, `N.PRICES`, šaltiniai ir informatorių palyginimas lieka **rinkos** kainomis (be +10 %). |
+| **Rezervo nėra** | GRK-06 „siūlomas rezervas“ pašalintas (sąmatos viršus, PDF lapas, XLSX, JSON `baseReserve`); lieka tik patikrintų kainų dalis ir intervalas. Kito atskiro rezervo nėra (grafiko priedai – žiemos priemonės, laikinas šildymas, medžiagų brangimas – skaičiuojami iš grafiko, ne procentinis „rezervas“). |
+| **Atraminė sienutė PAM-08** | 200 €/m² (m 108 + d 92; lapas 130, informatoriai ~230). |
+| **Augalinis gruntas po namu šlaite (D3, B)** | iškasa po namu mažinama pėdsakas × 0,25 m (`core/takeoff.js` `terrain`); PAR-04 lieka. Lygiame sklype poveikio nėra. |
+| **Laikinas šildymas** | lieka pagal grafiką; „Statybos“ skiltyje – eilutė „Pradėjus pavasarį … sutaupytumėte X €“ su mygtuku „Pradėti pavasarį“ (`simui.js` `springNote`). Sutaupymas dalinis: ilga statyba vis tiek patenka į kitą žiemą. |
+
+## 2026-12-20 – informatoriai: papildomos-islaidos.csv, eksploatacija.csv
+| Tema | Informatoriai | Mūsų | Išvada |
+|---|---|---|---|
+| Projektas + derinimas + leidimas | architektūra su leidimu 25 €/m², SK 9, SVOK 5 €/m²; 130 m² ⇒ 3 250–7 020 € | PAR-01 5 500 € („Užpildyta“) | tinka |
+| Geodezija | sklypo / pastato nužymėjimas po 49 €, topo 9,9 €/ar, tinklų nuotrauka 89 € ⇒ 177–266 € | PAR-03 280 € | tinka |
+| Elektros įvadas | ESO 11 kW iki 100 m: 1 106 € (2026), **1 659 € nuo 2027-01-01 (+50 %)**; su darbais 2 100–3 500 € | ELE-05 1 000 € („Užpildyta“) | **klausimas savininkui:** ar didinti? Namas bus prijungtas po 2027-01-01. |
+| Techninė priežiūra | 20–50 €/h (vid. 30), 150 €/projektas ar daugiau | sąmatoje nėra | **klausimas savininkui:** ar dėti eilutę „Statybos techninė priežiūra“? |
+| Leidimo gavimas / pranešimas apie pradžią | 850 € / 60 € (nuo kainos) | įeina į PAR-01 | – |
+| Vandens ir nuotekų prisijungimo įmoka, valstybės rinkliava, kadastriniai matavimai | **nerasta** | INZ-06 3 000 € („Užpildyta“) | prielaida lieka |
+| Energijos kainos (ENA 2026) | elektra 0,272–0,285 €/kWh; dujos 0,080–0,084; granulės 0,074 (VERT) – 0,10 (LSTA šuolis) | `N.FUELS` buvo 0,25 / 0,08 / 0,065 | atnaujinta: 0,28 / 0,082 / 0,075 |
+| Metinė šildymo kaina pagal energinę klasę | lietuviškos lentelės nerasta | `N.Norms.energy(p).costYear` = kWh/m² × plotas × kaina ÷ COP – rodoma „Normos“ ir PDF | skaičiuojama, ne iš lentelės |

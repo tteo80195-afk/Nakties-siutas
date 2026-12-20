@@ -54,7 +54,7 @@
     }
     const dt = N.DOOR_TYPES[o.type] || N.DOOR_TYPES['int-flat'];
     if (!dt.price) return [];
-    const hd = (N.HANDLES[o.handle] || N.HANDLES.lever).add || 0;
+    const hd = ((N.HANDLES[o.handle] || N.HANDLES.lever).add || 0) * (C.PriceBook ? C.PriceBook.market.price : 1); // rankena – katalogo kaina: rinka +10 %
     return [{ stage: dt.ext ? 'openings' : 'interior', id: dt.price, qty: 1, mult: dt.mult || 1, add: hd, name: dt.name + ` ${o.w}×${o.h}`, f: `1 vnt. ${o.w}×${o.h} cm` }];
   };
 

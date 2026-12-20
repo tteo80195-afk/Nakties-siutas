@@ -86,7 +86,7 @@ srv.listen(0, async () => {
       path: W.q, pathLines: { DNG01: lineOf(W, 'DNG-01'), DNG02: lineOf(W, 'DNG-02'), ZEM: lineOf(W, 'APL-ZEM-01'), DNG05: lineOf(W, 'DNG-05') },
       mism, nLand: Object.keys(eL).length, kinds, objs: allIds.length, notDrawn: allIds.filter((id) => !drawn.has(id)), notesQty: notes.find((t) => /^Kiekiai/.test(t)) || '', postsSum, ppPosts,
       estCodes, sheetSite: sheetSite.length, estButInSheet, rev: window.SHEET_SITE_PRICES_META.rev,
-      card, treeLine: treeLine ? N.PRICES[treeLine.code] && (N.PRICES[treeLine.code].m + N.PRICES[treeLine.code].d) * (treeLine.mult || 1) * treeLine.qty : null, treeCode: treeLine && treeLine.code,
+      card, treeLine: treeLine ? N.Core.PriceBook.unit(treeLine.code, treeLine.mult || 1).t * treeLine.qty : null /* rinka +10 % – PriceBook */, treeCode: treeLine && treeLine.code,
       native: D.objs.filter((o) => !o.linked).length,
     };
   }).catch((e) => ({ err: e.message + ' ' + e.stack }));

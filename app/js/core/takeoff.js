@@ -361,9 +361,12 @@
       const ew = N.Terrain.earthworks(p);
       const tB = B('žemės darbų tūris iš sklypo reljefo (aukščio taškai) ir grindų altitudės – Terrain.earthworks', [{ k: 'site' }, { k: 'level', li: g0 }]);
       // TK-262: kartu su žeme po namu (grindų pagrindas −45 cm; ew.house) – ew.cutAll / ew.fillAll
-      const eC = ew.cutAll != null ? ew.cutAll : ew.cut, eF = ew.fillAll != null ? ew.fillAll : ew.fill;
+      // D3 (TIKSLUMAS.md, savininko sprendimas 2026-12-20 – variantas B, sluoksnis 0,25 m): augalinį gruntą po namu jau nuima PAR-04, todėl iškasos po namu
+      // tūris mažinamas pėdsakas × 0,25 m (ne daugiau nei iškasama po namu); lygiame sklype (ew.house.cut = 0) poveikio nėra
+      const TOPSOIL_T = 0.25, hTop = ew.house && ew.house.cut > 0 ? Math.min(ew.house.cut, X.foot0 * TOPSOIL_T) : 0;
+      const eC = (ew.cutAll != null ? ew.cutAll : ew.cut) - hTop, eF = ew.fillAll != null ? ew.fillAll : ew.fill;
       // B8: PAM-04 – tik rūsio iškasa (found); reljefo žemės darbai – APL-ZEM-01 (iškasa ir grunto išvežimas)
-      if (eC >= 0.5) add('prep', 'APL-ZEM-01', +eC.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas', b: tB });
+      if (eC >= 0.5) add('prep', 'APL-ZEM-01', +eC.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas', b: hTop > 0 ? B(`žemės darbų tūris iš sklypo reljefo (aukščio taškai) ir grindų altitudės – Terrain.earthworks; atmesta augalinio grunto po namu ${nf(hTop, 1)} m³ (pėdsakas × 0,25 m – jau nuimta PAR-04)`, [{ k: 'site' }, { k: 'level', li: g0 }]) : tB });
       if (eF >= 0.5) add('prep', 'PAR-06', +eF.toFixed(1), { b: tB });
       const ws = N.Terrain.wallSummary(p);
       if (ws.A >= 0.5) add('found', 'PAM-08', +ws.A.toFixed(1), { b: B(`atraminių sienelių ilgis ${nf(ws.L, 1)} m × vid. aukštis ${nf(ws.hAvg / 100)} m`, [{ k: 'site' }]), name: `Atraminės g/b sienelės (aukščių skirtumas > ${N.Terrain.info(p).ret} cm): ${N.fmtN(ws.L, 1)} m, vid. aukštis ${N.fmtN(ws.hAvg / 100, 2)} m, iki ${N.fmtN(ws.hMax / 100, 2)} m` });

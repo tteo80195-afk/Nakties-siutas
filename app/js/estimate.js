@@ -178,7 +178,7 @@
     const stagesOf = (ls) => N.STAGES.map((st) => {
       const sl = ls.filter((l) => l.stage === st.key);
       const h = sumK(sl, 'h');
-      return Object.assign({}, st, { lines: sl, hours: h, cost: sumK(sl, 't'), days: sl.length ? Math.max(1, Math.ceil(h / (st.crew * 8))) : 0 });
+      return Object.assign({}, st, { lines: sl, hours: h, cost: sumK(sl, 't'), days: sl.length ? Math.max(1, Math.ceil((h * N.Core.PriceBook.market.dur) / (st.crew * 8))) : 0 });
     }).filter((s) => s.lines.length);
     const base = { lines: lines.slice(), total: sumK(lines, 't'), totalM: sumK(lines, 'm'), totalD: sumK(lines, 'd'), net: netArea, gross };
     base.stages = stagesOf(base.lines);

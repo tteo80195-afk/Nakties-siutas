@@ -42,14 +42,18 @@ const PR = {
   'SIJ-01': [150, 45], // prices.js „est“ (už 1 m HEB200, kitiems profiliams × kg/m ÷ 61,3) – TK-605 sija virš didelės angos
   'TVR-01': [14.5, 6], 'TVR-04': [900, 300], 'TVR-05': [150, 250], 'TVR-06': [340, 150], 'AUG-05': [1.5, 2], 'BAS-01': [15000, 5000],
 };
-const HANDLE = { lever: 0, minimal: 40 }; // N.HANDLES (catalog.js) – rankenos priedas prie durų kainos
+/* 2026-12-20 savininko sprendimas: kiekviena kaina = rinkos vertė + 10 % (N.Core.PriceBook.market.price). Lentelės PR / PA – lapo (rinkos) kainos; skaičiuojant dauginama. */
+const MARKET = 1.1;
+const mkt = (T) => { Object.keys(T).forEach((k) => { T[k] = T[k].map((v) => +(v * MARKET).toFixed(6)); }); return T; };
+mkt(PR);
+const HANDLE = { lever: 0, minimal: 40 * MARKET }; // N.HANDLES (catalog.js) – rankenos priedas prie durų kainos
 
 /* ---------- Aritmetinės patikros (NE nepriklausomos) ----------
    Eilutės, kurių KIEKIŲ nepriklausomai neperskaičiuojame (inžinerija – trasos ir taškai iš inžinerijos pasiūlymo, šviestuvai,
    laiptų turėklai, keturšlaičio L stogo skeletas), tikrinamos tik aritmetiškai: eilutės kiekis × (m + d) × daugiklis = eilutės suma
    (kainos – ranka perrašytos iš N.PRICES 2026-12-14, PA), o Σ eilučių = etapo suma. Pilnos sąmatos patikroje šių eilučių sumos
    atimamos iš abiejų pusių (rankinė suma jų neturi). */
-const PA = Object.assign({}, PR, {
+const PA = Object.assign({}, PR, mkt({
   'ELE-02': [8, 15], 'ELE-03': [8, 15], 'ELE-04': [60, 30], 'ELE-05': [600, 400], 'ELE-06': [470, 120], 'ELE-23': [23, 5], 'ELE-40': [0.8, 1.5],
   'ELE-41': [1.3, 1.5], 'ELE-42': [2, 1.8], 'ELE-43': [4.5, 2.5], 'ELE-44': [8, 7], 'ELE-45': [35, 10], 'ELE-46': [500, 450], 'ELE-47': [10, 25],
   'ELE-48': [3, 30], 'ELE-53': [40, 30], 'ELE-62': [30, 20], 'ELE-66': [0.8, 1.2], 'ELE-70': [12, 5], 'GRI-02': [10, 8.5], 'INZ-02': [3800, 1000],
@@ -58,7 +62,7 @@ const PA = Object.assign({}, PR, {
   'INZ-74': [450, 250], 'INZ-77': [250, 150], 'INZ-78': [60, 25], 'INZ-80': [5, 4], 'INZ-81': [12, 7], 'INZ-82': [220, 130], 'INZ-84': [16, 8],
   'INZ-85': [1.3, 0.7], 'PAR-06': [12, 10], 'APL-ZEM-01': [0, 16.5], // B8: tranšėjų kasimas; kainų pokalbis 2026-12-14: ≈ 16,5 €/m³ (prices.js „est“)
   'STD-20': [18, 14], 'STD-21': [13, 9], 'STD-22': [8, 8],
-});
+}));
 /** Eilučių filtras (JS išraiška naršyklėje su l) aritmetiškai tikrinamoms eilutėms: inžinerija, šviestuvai (ELE), turėklai (LAI-04) + extra. */
 const arithF = (extra) => `(l.stage === 'mep' || (l.stage !== 'extras' && /^ELE-|^LAI-04$/.test(l.id))${extra ? ' || ' + extra : ''})`;
 /** get: Σ (kiekis × (m + d) × daugiklis − eilutės suma) per filtrą (turi būti 0; trūkstama kaina → NaN → klaida). */
@@ -169,4 +173,4 @@ function monthly(e) {
   return { Htr, Hve, H, Hbr, Qh: B.Q, QhRef: BR.Q, C1, C2, Kers, qv };
 }
 
-module.exports = { shoelace, area, perim, rectA, rectP, offsetOut, PR, PA, HANDLE, cost, INS, U_REF, U_C, monthly, solI, arithF, arithGet, sumT, sumChecks, landDefault, stkGable, clsOf };
+module.exports = { MARKET, mkt, shoelace, area, perim, rectA, rectP, offsetOut, PR, PA, HANDLE, cost, INS, U_REF, U_C, monthly, solI, arithF, arithGet, sumT, sumChecks, landDefault, stkGable, clsOf };

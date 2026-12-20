@@ -11,10 +11,12 @@ const csv = (txt) => { // paprastas CSV su kabutėmis
   const h = rows.shift(); return rows.filter((r) => r.length > 3).map((r) => Object.fromEntries(h.map((k, i) => [k, r[i]])));
 };
 function compare(N) {
-  const D = csv(fs.readFileSync(path.join(__dirname, 'darbai.csv'), 'utf8'));
+  const FILES = {}; // file → eilutės; be `file` – darbai.csv (stulpelis darbas), kitu atveju x.file (pvz. papildomos-islaidos, stulpelis paslauga)
+  const rowsOf = (file) => FILES[file] || (FILES[file] = csv(fs.readFileSync(path.join(__dirname, file + '.csv'), 'utf8')));
   const X = JSON.parse(fs.readFileSync(path.join(__dirname, 'kodai.json'), 'utf8'));
   return X.rows.map((x) => {
-    const r = D.find((d) => d.darbas === x.darbas); const P = N.PRICES[x.code];
+    const key = x.file ? x.key || 'paslauga' : 'darbas', D = rowsOf(x.file || 'darbai');
+    const r = D.find((d) => d[key] === x[key]); const P = N.PRICES[x.code];
     if (!r || !P) return { x, miss: true };
     const k = x.k || 1, num = (v) => (v === '' || v == null ? null : +v);
     const mn = x.min != null ? x.min : num(r.min) != null ? num(r.min) * k : null, mx = x.max != null ? x.max : num(r.max) != null ? num(r.max) * k : null;

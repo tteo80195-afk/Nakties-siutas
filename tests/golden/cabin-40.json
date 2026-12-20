@@ -1,17 +1,17 @@
 {
- "total": 129918.49,
+ "total": 142951.55,
  "stages": {
-  "extras": 3155.82,
-  "facade": 11768.8,
-  "found": 6359,
-  "furniture": 6234.84,
-  "interior": 13347.4,
-  "landscape": 15296.29,
-  "mep": 24716.55,
-  "openings": 8417.03,
-  "prep": 7185,
-  "roof": 20646.25,
-  "shell": 12791.5
+  "extras": 3512.59,
+  "facade": 12945.68,
+  "found": 6994.9,
+  "furniture": 6858.32,
+  "interior": 14682.14,
+  "landscape": 16825.92,
+  "mep": 27188.21,
+  "openings": 9258.76,
+  "prep": 7903.5,
+  "roof": 22710.88,
+  "shell": 14070.65
  },
  "lines": {
   "extras:GRF-BRA": 13,
