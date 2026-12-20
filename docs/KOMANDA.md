@@ -30,7 +30,7 @@ Taip pat – kol nepaskirta kitaip – brėžiniai, PDF, eksportas, normos, inž
 
 **L:** `terrain.js`, `site2d.js`, `siteplan.js`, `siteui.js`, `sklypo-lapas.js`, `grk.js`, `grk-data.js`, `plants-growth.js`, `sun.js`, `sunhours.js`, `survey.js`, `core/site.js`; `parts3d/i-site.js`.
 
-**K:** `prices*.js`, `site-prices.js`, `price-unc.js`, `estimate.js`, `quantities.js`, `qbasis.js`, `schedule*.js`, `trades.js`, `simui.js`, `core/pricebook.js`, `core/live-price.js`, `core/price-summary.js`, `core/assemblies-data.js`; `parts3d/g-video.js`; `data/schedule`, `data/assemblies`, `data/orders`.
+**K:** `prices*.js`, `site-prices.js`, `price-unc.js`, `estimate.js`, `quantities.js`, `qbasis.js`, `schedule*.js`, `trades.js`, `simui.js`, `core/pricebook.js`, `core/live-price.js`, `core/price-summary.js`, `core/assemblies-data.js`; `parts3d/g-video.js`, `parts3d/g-statyba.js`; `data/schedule`, `data/assemblies`, `data/orders`.
 
 Nepaminėtas failas priklauso **P**. Naujus failus savininkas kuria savo srityje ir pavadinimą pradeda srities žodžiu (pvz. `apdaila-parketas.js`, `data/materials/parketas-*.json`).
 

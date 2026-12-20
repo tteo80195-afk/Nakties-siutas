@@ -468,7 +468,7 @@
     },
 
     /* ---------- Video ---------- */
-    videoDialog() {
+    videoDialog(pre) {
       const app = N.App, v = this.v3();
       if (!v || !app.p) return;
       if (v._busy) return app.toast('Palaukite – 3D vaizdas dar užimtas.');
@@ -479,11 +479,12 @@
       const fr = !!(v.canRecordFrames && v.canRecordFrames());
       const keys = app.p.camKeys || [];
       const multi = app.p.levels.filter((l) => app.p.rooms.some((r) => r.level === l.idx && !N.isOutdoor(r))).length > 1;
-      const last = this._vid || {};
+      const last = Object.assign({}, this._vid || {}, pre ? { kind: pre } : {});
+      const hasSim = !!(app.p.sim && app.p.sim.stages);
       const opt = (val, txt, dis) => `<option value="${val}"${last.kind === val || last.q === val || last.fps === val ? ' selected' : ''}${dis ? ' disabled' : ''}>${txt}</option>`;
       app.dialog(`<h2>Video apžiūra</h2>
         <p class="mu">Programa pati nufilmuos namą – vaizdo įrašą galėsite parodyti šeimai ar statybininkui. Apšvietimas – kaip nustatytas paros laikas.</p>
-        <label class="f">Maršrutas<select id="d-k">${hasRooms ? opt('tour', multi ? 'Aplink namą ir pro kambarius visuose aukštuose' : 'Aplink namą ir pro kambarius (~30 s)') : ''}${opt('orbit', 'Apskridimas aplink namą (16 s)')}${opt('sun', 'Diena nuo ryto iki vakaro (20 s)')}${opt('keys', `Mano maršrutas – ${keys.length} kadr.${keys.length < 2 ? ' (reikia bent 2)' : ''}`, keys.length < 2)}</select></label>
+        <label class="f">Maršrutas<select id="d-k">${hasRooms ? opt('tour', multi ? 'Aplink namą ir pro kambarius visuose aukštuose' : 'Aplink namą ir pro kambarius (~30 s)') : ''}${opt('orbit', 'Apskridimas aplink namą (16 s)')}${opt('sun', 'Diena nuo ryto iki vakaro (20 s)')}${opt('build', hasSim ? 'Statybos – nuo sklypo paruošimo iki baldų (36 s)' : 'Statybos (pirmiau paspauskite „▶ Statyti“)', !hasSim)}${opt('keys', `Mano maršrutas – ${keys.length} kadr.${keys.length < 2 ? ' (reikia bent 2)' : ''}`, keys.length < 2)}</select></label>
         <div class="row" style="gap:6px;margin:-2px 0 8px"><button class="btn sm" value="key">+ Įsiminti dabartinį vaizdą</button>${keys.length ? '<button class="btn sm" value="clr">Išvalyti kadrus</button>' : ''}</div>
         <p class="mu" style="margin-top:-4px">Savas maršrutas: pasukite 3D vaizdą (ar įeikite į namą su „Vaikščioti“), paspauskite „Įsiminti“, kartokite. Kamera sklandžiai praskris per visus kadrus.</p>
         <label class="f">Kokybė<select id="d-vq">${opt('1280x720', 'HD – 1280×720')}${opt('1920x1080', 'Full HD – 1920×1080')}${fr ? opt('3840x2160', '4K – 3840×2160') : ''}</select></label>
