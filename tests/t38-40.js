@@ -93,7 +93,7 @@ const out = []; const chk = (ok, name, info) => out.push({ ok: !!ok, name, info:
     r.half = A.addWall([c[0], c[1]], [bb.x1 + 300, c[1]], 'wall'); r.halfN = p.walls.length - n0;
     // 3) kambario viduje – leidžiama
     const bbR = G.bbox(big.pts);
-    A.addWall([bbR.x + 30, c[1]], [bbR.x + bbR.w - 30, c[1]], 'wall'); r.inN = p.walls.length - n0;
+    A.addWall([bbR.x0 + 30, c[1]], [bbR.x1 - 30, c[1]], 'wall'); r.inN = p.walls.length - n0; // G.bbox: x0/x1 (anksčiau bbR.x – NaN siena, E12 saugiklis ją dabar pašalina)
     // 4) iki išorinės sienos išorinio paviršiaus – leidžiama
     const half = (p.settings.extWall || 40) / 2;
     A.addWall([bb.x1 - 100, bb.y0 + 150], [bb.x1 + half, bb.y0 + 150], 'wall'); r.edgeN = p.walls.length - n0;
