@@ -57,7 +57,9 @@
     'INZ-34': { name: 'Elektrinis katilas', short: 'Elektrinis', eff: 1, effW: 0.95, fuel: 'el' },
   };
   // kuro kaina €/kWh ir neatsinaujinančios pirminės energijos faktorius fPRn (STR 2.01.02:2016 2 priedo 2.18 lentelė)
-  N.FUELS = { el: { name: 'elektra', price: 0.25, fp: 2.3 }, gas: { name: 'dujos', price: 0.08, fp: 1.1 }, pellet: { name: 'granulės', price: 0.065, fp: 0.2, ren: true } };
+  // 2026-12-20 (informatoriai, data/informatoriai/eksploatacija.csv; ENA, VERT): elektra 0,272–0,285 €/kWh (2026), dujos 0,080–0,084, granulės 0,074 (VERT, didmeninė) – 0,10 (LSTA šuolis);
+  // eksploatacijos kainos – ne statybos kaina, todėl be rinkos +10 % (prielaida – tikslinama)
+  N.FUELS = { el: { name: 'elektra', price: 0.28, fp: 2.3 }, gas: { name: 'dujos', price: 0.082, fp: 1.1 }, pellet: { name: 'granulės', price: 0.075, fp: 0.2, ren: true } };
   N.PV_SIZES = [0, 3, 5, 8, 10];
 
   N.STAGES = [
@@ -95,9 +97,10 @@
       const mult = opts.mult == null ? 1 : opts.mult;
       const m = pr.m * mult * qty, d = pr.d * mult * qty;
       const extra = pr.src === 'missing' ? 0 : (opts.add || 0) * qty; // trūkstamos kainos eilutė – 0 € (suma nesikeičia, perspėjama)
+      // K 2026-12-20: kainos dalis (mult < 1, pvz. baseino vandens paviršius 0,02 × BAS-01) – ir darbo valandų dalis (be to „Aplinka“ M12 gaudavo 5 333 val. ⇒ 183 d. d.)
       lines.push({
         stage, sub: opts.sub || null, id, name: opts.name || pr.name, qty, unit: opts.unit || pr.u,
-        m: m + extra, d, t: m + d + extra, h: pr.h * qty * (opts.hmult == null ? 1 : opts.hmult), src: pr.src, level: opts.level, mult,
+        m: m + extra, d, t: m + d + extra, h: pr.h * qty * (opts.hmult == null ? Math.min(1, mult) : opts.hmult),  src: pr.src, level: opts.level, mult,
         origin: opts.origin || null, // S5 (E4): 'takeoff' – kiekis iš N.Core.takeoff (D.takeoff); medžiagų žiniaraštis ir užsakymai ima kiekį iš ten
         tag: opts.tag || null, // S5: 'stk' – stogo konstrukcijos eilutė, kurios gegnės, lotos ir plėvelė – atskiromis STK eilutėmis (quantities.js N.BOM)
         b: opts.b || null, // GRK-13 kiekių pagrindimas: {f: formulė, el: [{k: 'room'|'opening'|'item'|'walls'|'level'|'roof'|'site', …}]}

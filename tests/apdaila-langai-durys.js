@@ -17,8 +17,8 @@ const base = N.Core.openingCost(w), bad2 = [];
 for (const k of fk) {
   const f = N.WIN_FRAMES[k], c = N.Core.openingCost(Object.assign({}, w, { frame: k }));
   const baseCode = f.price === 'LAN-01' ? 'pvc' : 'woodal';
-  const c0 = N.Core.openingCost(Object.assign({}, w, { frame: baseCode })), pr = P[f.price], inst = c0 - (pr.m + pr.d) * 1.68; // LAN-06 montavimas ir palangė nesikeičia
-  if (Math.abs(c - (inst + (pr.m + pr.d) * 1.68 * f.mult)) > 0.02) bad2.push([k, c, inst + (pr.m + pr.d) * 1.68 * f.mult]);
+  const c0 = N.Core.openingCost(Object.assign({}, w, { frame: baseCode })), pr = P[f.price], inst = c0 - (pr.m + pr.d) * 1.68 * N.Core.PriceBook.market.price; // LAN-06 montavimas ir palangė nesikeičia
+  if (Math.abs(c - (inst + (pr.m + pr.d) * 1.68 * N.Core.PriceBook.market.price * f.mult)) > 0.02) bad2.push([k, c, inst + (pr.m + pr.d) * 1.68 * N.Core.PriceBook.market.price * f.mult]);
 }
 chk(!bad2.length, 'kaina = bazinis rėmas × daugiklis (montavimas nesikeičia)', bad2.slice(0, 2));
 chk(N.Core.winU(Object.assign({}, w, { frame: fk[0] })) > 0, 'Uw apskaičiuojamas variantui');

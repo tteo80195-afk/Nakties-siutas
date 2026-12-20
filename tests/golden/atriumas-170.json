@@ -1,7 +1,7 @@
 {
- "total": 305908.95,
+ "total": 304804.07,
  "stages": {
-  "extras": 14359,
+  "extras": 13254.11,
   "facade": 18686.58,
   "found": 17103.39,
   "furniture": 18397.83,
@@ -17,7 +17,7 @@
   "extras:GRF-BRA": 13,
   "extras:GRF-MIT": 1,
   "extras:GRF-NIE": 1,
-  "extras:GRF-SIL": 18097.45,
+  "extras:GRF-SIL": 15146.78,
   "facade:FAS-01": 193.8,
   "facade:FAS-02": 20.2,
   "facade:FAS-05": 20.2,

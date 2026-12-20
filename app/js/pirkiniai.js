@@ -82,6 +82,18 @@
       const f = o.frame && N.WIN_FRAMES && N.WIN_FRAMES[o.frame];
       if (f && f.price && f.src && f.src.url) add(f.price, o.frame, { name: f.name, shop: f.src.shop || hostOf(f.src.url), url: String(f.src.url).split(/\s*;\s*/)[0], eur: f.src.eur });
     });
+    // IŠORĖ: turėklų stilius (p.exterior.railing, N.Isore.railings) – stogo terasos / balkono turėklai STO-07: gaminys, kurio €/m arčiausiai stiliaus medianos
+    try {
+      const R = N.Isore && N.Isore.railings, rows = R && R.rows ? R.rows() : [];
+      const style = (p.exterior && p.exterior.railing) || 'glass', med = R && R.medianPerM ? R.medianPerM(style) : null;
+      if (rows.length && med) {
+        const KINDS = { glass: ['rail-glass'], steel: ['rail-steel', 'rail-inox'], wood: ['rail-wood', 'rail-composite'], cable: ['rail-inox'] }[style] || [];
+        const cand = rows.filter((r) => KINDS.includes(r.kind) && r.price && /€\/m(?!²)/.test(r.price.unit || '') && (r.price.installed || r.price.material) && /^https?:/.test(String(r.price.source || '')));
+        cand.sort((a, b) => Math.abs((a.price.installed || a.price.material) - med) - Math.abs((b.price.installed || b.price.material) - med));
+        const r = cand[0];
+        if (r) add('STO-07', r.id, { name: [r.maker, r.name].filter(Boolean).join(' – '), shop: hostOf(r.price.source), url: String(r.price.source).split(/\s+/)[0] });
+      }
+    } catch (e) { /* IŠORĖ duomenys kraunami tingiai */ }
     // APDAILA: grindjuostės, palangės, plytelių zonos – tikri gaminiai su šaltiniu (N.Apdaila.finishLines) → tos pačios sąmatos eilutės (GRI-09, LAN-07 / 08)
     try {
       const FL = N.Apdaila && N.Apdaila.finishLines ? N.Apdaila.finishLines(p) : [];

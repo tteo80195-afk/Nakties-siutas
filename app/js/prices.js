@@ -360,6 +360,10 @@
     { id: 'APL-ZEM-01', m: 0, d: 16.5, h: 0.1, source: 'paslaugos.lt (2026-12-19): mini ekskavatorius su operatoriumi nuo 35–55 €/h, savivartis nuo 30 € pristatymas; mažiems kiekiams (< 30 m³) skelbiama ~25 €/m³; namo mastelio kiekiams ~12–18 €/m³ → 16,5', est: true },
     // --- 0) savininko sprendimai 2026-12-20 ---
     { id: 'PAM-08', m: 108, d: 92, h: 1.6, source: 'savininko sprendimas 2026-12-20: atraminė sienutė 200 €/m² (dabartinė ekonomika; lapas 130, informatoriai ~230 €/m²)' },
+    // --- kaminai (X / Išorė p.roof.chimneys; gaminių kainos – data/isore/stogo-priedai.json, paieška 2026-12-19; montavimas – prielaida) ---
+    { id: 'KAM-01', m: 228, d: 110, h: 1.5, u: 'm', name: 'Kaminas iš modulinių blokų, tinkuotas (Schiedel Isokern / Rondo)', est: true, source: 'ronali.lt (2026-12-19; https://ronali.lt/preke/schiedel-isokern-em-kamino-blokelis-o200-mm-025-m-ron1051044/): Schiedel Isokern EM kamino blokelis Ø200, 0,25 m – 57 € ⇒ 228 €/m; montavimas ir apdaila ~110 €/m – prielaida, tikslinama' },
+    { id: 'KAM-02', m: 159, d: 45, h: 0.8, u: 'm', name: 'Izoliuotas plieninis dūmtraukis Ø150 (dvisienis)', est: true, source: 'enoriu.lt (2026-12-19; https://enoriu.lt/c-izoliuoti-kaminai-ir-jungtys/33170-dvisienis-izoliuotas-nerudijancio-plieno-dumtraukis-jeremias-dw13-dn150x1m-240000024071.html): Jeremias DW13 Dn150, 1 m – 159 €; montavimas ~45 €/m – prielaida, tikslinama' },
+    { id: 'KAM-03', m: 38, d: 40, h: 0.8, u: 'vnt', name: 'Ventiliacinis kaminėlis Ø150', est: true, source: 'statybapigiau.lt (2026-12-19; https://www.statybapigiau.lt/ventiliacinis-kaminelis-ventos-x-150d-ral8004-plytine-597): Ventos X 150D – 37,82 € (su PVM); montavimas ~40 € – prielaida, tikslinama' },
     // --- 3) informatorių duomenys (data/informatoriai/darbai.csv, šaka duomenys/informatoriai): atraminė sienutė buvo per pigi ---
     // --- 2) lauko dangos: įrengta danga = pagrindas + danga (lapo „Aplinka“ DNG / TER; APL-* – senas lapas „Katalogas“) ---
     // trinkelės: DNG-01 27 + DNG-02 25 = 52 €/m² (rinka su medžiagomis 23–50, „sumuštinis“ nuo 42–48; granitas / klinkeris nuo 50); APL-03 buvo 65 (be pagrindo ir tos pačios kokybės)

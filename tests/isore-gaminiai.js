@@ -37,7 +37,7 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
       const id = P.ensure(row.id), m = N.MAT[id];
       if (!m) { out.errs.push(row.id + ': nėra N.MAT'); return; }
       if (!PB.get(m.price)) out.errs.push(row.id + ': kodo nėra kainyne ' + m.price);
-      const u = PB.unit(m.price, m.mult).t;
+      const u = PB.unit(m.price, m.mult).t / PB.market.price; // 2026-12-20: sąmatos kaina = gaminio kaina × rinka +10 %
       if (!isFinite(m.mult) || m.mult <= 0) out.errs.push(row.id + ': daugiklis ' + m.mult);
       else if (Math.abs(u - pr.total) > 0.011 && !(set === 'facade' && row.kind === 'plaster')) out.errs.push(row.id + ': ' + u.toFixed(2) + ' ≠ ' + pr.total);
       if (set === 'facade' && row.kind === 'plaster' && Math.abs(u - pr.total) > 0.011) out.errs.push(row.id + ' (tinkas): ' + u.toFixed(2) + ' ≠ ' + pr.total);
@@ -59,7 +59,7 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; 
       const p = mk(), base = N.estimate(p).total;
       const res = N.Isore.facade.setZone(p, 'main', r.id), id = res.mat, pr = P.price(r.id);
       const est = N.estimate(p), line = est.lines.find((l) => l.id === pr.code && l.qty > 0);
-      out[kind] = { id: r.id, ok: res.ok, code: pr.code, unit: line ? line.t / line.qty : null, want: pr.total, d: est.total - base, qty: line ? line.qty : 0 };
+      out[kind] = { id: r.id, ok: res.ok, code: pr.code, unit: line ? line.t / line.qty : null, want: pr.total * N.Core.PriceBook.market.price, d: est.total - base, qty: line ? line.qty : 0 };
     });
     return out;
   });

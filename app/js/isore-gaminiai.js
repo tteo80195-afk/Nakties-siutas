@@ -27,8 +27,9 @@
   const rows = (kind) => SETS[kind]();
   const get = (id) => { const k = kindOf(id); return k ? (SETS[k]().find((r) => r.id === id) || null) : null; };
   const PB = () => (N.Core && N.Core.PriceBook) || null;
-  const unitT = (code) => { const pb = PB(); const u = pb && pb.get(code) ? pb.unit(code, 1) : null; return u ? u.t : null; };
-  const labour = (code) => { const pb = PB(), g = pb && pb.get(code); return g ? g.d : null; };
+  const MK = () => { const pb = PB(); return pb && pb.market ? pb.market.price : 1; }; // 2026-12-20: rinka +10 % – PriceBook kainos jau × 1,1; gaminio (parduotuvės) kaina lyginama su lapo kaina, todėl dalijame, o sąmatos eilutė (mult × PriceBook) vėl gauna × 1,1
+  const unitT = (code) => { const pb = PB(); const u = pb && pb.get(code) ? pb.unit(code, 1) : null; return u ? u.t / MK() : null; };
+  const labour = (code) => { const pb = PB(), g = pb && pb.get(code); return g ? g.d / MK() : null; };
 
   /* ---------- Tikras tekstūros mastelis (X / Išorė): gaminio matmenys → 3D rašto dydis ----------
      Klinkeris: m.tile (cm) = plytos ilgis → plytų raštas tikro dydžio (a-pbr.js 'brick'); lentos: boardMM (plotis); tinkas: grūdelio dydis → procWorldMM;

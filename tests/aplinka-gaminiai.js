@@ -81,7 +81,7 @@ srv.listen(0, async () => {
     const pv = await pg.evaluate(() => { const o = [...document.querySelectorAll('#f-fprod option')].find((x) => /^ISO-TVR/.test(x.value)); return o && o.value; });
     await setv('#f-fprod', pv); await pg.waitForTimeout(500);
     const r = await pg.evaluate(() => { const p = N.App.p, D = N.Core.site.derive(p, { built: true }), o = D.objs.find((x) => x.ref === 'fence'); const l = o && o.lines.find((x) => x.code === N.FENCES['fence-panel'].price); return { prod: p.site.fenceProduct, mult: l && l.mult, q: o && o.q.product }; });
-    ok(r.prod === pv && r.q === pv && r.mult && r.mult !== 1, `sklypo tvora su gaminiu ${pv} (mult ${r.mult && r.mult.toFixed(3)})`);
+    ok(r.prod === pv && r.q === pv && r.mult && r.mult !== 1, `sklypo tvora su gaminiu ${pv} (mult ${r.mult && r.mult.toFixed(3)}) ${JSON.stringify(r)}`);
   }
 
   // 6) apšvietimas: prožektorius (šviestuvo tipas) ir girlianda

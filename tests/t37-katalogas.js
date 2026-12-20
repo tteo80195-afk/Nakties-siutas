@@ -44,7 +44,7 @@ srv.listen(0, async () => {
     });
     const S = N.catalogStats(), E = N.catalogEntries();
     // 2. tikros prekės – kaina iš KAT eilutės, be dydžio daugiklio
-    const badReal = E.filter((e) => e.real).filter((e) => { const it = N.ITEMS[e.cat], r = byId[e.kat], q = it.perM ? it.w / 100 : it.perM2 ? (it.w * it.d) / 1e4 : 1; return !r || !real(r) || e.approx || e.size || it.autoSizes || it.sizes || Math.abs(e.price - r.price * q) > 0.01 || !e.source.real || !DATE_RE.test(e.source.date) || !e.source.label; }).map((e) => e.key);
+    const badReal = E.filter((e) => e.real).filter((e) => { const it = N.ITEMS[e.cat], r = byId[e.kat], q = it.perM ? it.w / 100 : it.perM2 ? (it.w * it.d) / 1e4 : 1; return !r || !real(r) || e.approx || e.size || it.autoSizes || it.sizes || Math.abs(e.price - r.price * q * N.Core.PriceBook.market.price) > 0.01 /* 2026-12-20: kortelės kaina = sąmatos kaina = lapo kaina × rinka +10 % */ || !e.source.real || !DATE_RE.test(e.source.date) || !e.source.label; }).map((e) => e.key);
     const approxNotSize = E.filter((e) => e.approx && e.kind !== 'size').map((e) => e.key);
     const realNoLink = E.filter((e) => e.real && !(e.source.links && e.source.links.length && /^https:\/\//.test(e.source.links[0].url))).map((e) => e.key + ' ' + e.source.full);
     return { want: { products, variants, generic }, S, line: N.catalogCountLine(), badReal, approxNotSize, realNoLink, autoSizedItems: vis.filter((it) => it.autoSizes).length };

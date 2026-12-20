@@ -144,6 +144,8 @@
 
   /* Savininko sprendimas 2026-12-20: laikinas šildymas lieka pagal grafiką, bet vartotojas mato, kad pradėjus statybas pavasarį šios išlaidos išnyksta:
      lyginama ta pati sąmata ir tas pats grafikas su pradžia kovo–gegužės 1 d. (artimiausi 9 mėn. – tie patys mygtukai). */
+  /** „2027 m. sausis“ (kritiko radinys 8: ne „saus. 27“) – pagal kalbą. */
+  const monthLab = (d) => d.toLocaleDateString(N.LOCALE, { year: 'numeric', month: 'long' });
   function springNote(app, M, start) {
     try {
       const e = app.est(), sOf = (st) => { const pl = S.simulate(app.p, e, st, { ctx: M.ctx, events: false }); return { v: (pl.heatCost || 0) + (pl.winterCost || 0), pl }; };
@@ -158,7 +160,7 @@
         if (!best || r.v < best.v) best = { k, d, v: r.v };
       }
       if (!best || best.v >= cur.v - 1 || best.d.getTime() === start) return '';
-      const lab = S.MONTHS[best.d.getMonth()] + (best.d.getFullYear() !== now.getFullYear() ? ' ' + best.d.getFullYear() : '');
+      const lab = monthLab(best.d);
       return `<div class="note simspring">${t('Pradėjus statybas pavasarį ({m}) laikinas šildymas ir žiemos priemonės kainuotų {a} vietoje {b} – sutaupytumėte {c}.', { m: esc(lab), a: Eu(best.v), b: Eu(cur.v), c: Eu(cur.v - best.v) })} <button class="btn sm" data-simmon="${best.k}">${t('Pradėti pavasarį')}</button></div>`;
     } catch (err) { return ''; }
   }
@@ -176,7 +178,7 @@
     const now = new Date();
     const chips = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => {
       const d = new Date(now.getFullYear(), now.getMonth() + k, 1);
-      const lab = k === 0 ? t('Dabar') : S.MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? ' ' + String(d.getFullYear()).slice(2) : '');
+      const lab = k === 0 ? t('Dabar') : monthLab(d);
       return `<button class="btn sm${(app.simMon || 0) === k ? ' pri' : ''}" data-simmon="${k}">${lab}</button>`;
     }).join('');
     const F = forecastOf(M);
