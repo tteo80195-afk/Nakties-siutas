@@ -167,6 +167,10 @@
       o.Cw = Math.max(o.Cw || 0, 240);
       o.basement = basementBands(d.v || 0, fl > 1);
       if (d.bas >= 2) o.basement2 = basement2Bands();
+      if (d.compact) { // mažas namas: nedidelis rūsys tik po kambarių dalimi (techninė ir sandėlis)
+        o.basement = { top: [['tech', 'Techninė patalpa', '*', { win: false }]], bottom: [['storage', 'Sandėlis', '*', { win: false }]] };
+        if (d.bas >= 2) o.basement2 = { top: [['storage', 'Sandėlis', '*', { win: false }]], bottom: [['gym', 'Sporto salė', '*', { win: false }]] };
+      }
       // rūsys po dešiniąja dalimi; jei ji per siaura rūsio patalpoms – ir po dienos zona
       const need = Math.max(sumFixed(o.basement.top), sumFixed(o.basement.bottom)) + 300;
       if (o.W - o.Lw < need) o.basement.x0 = Math.max(0, Math.round((o.W - need) / 10) * 10);
@@ -231,7 +235,7 @@
     const fl = m.fl || d.fl;
     t.push(fl === '1' ? 'vienaaukštis' : fl === '1.5' ? 'su mansarda' : fl === '3' ? 'triaukštis' : 'dviaukštis');
     if ((m.bas != null ? m.bas : d.bas) > 0) t.push('su rūsiu');
-    if (d.garage) t.push('su garažu');
+    if (m.garage != null ? m.garage : d.garage && !d.compact) t.push('su garažu');
     if (d.form === 'L') t.push('L formos');
     if (d.form === 'T') t.push('T formos');
     if (d.form === 'U' || d.form === 'atrium') t.push(d.form === 'U' ? 'U formos' : 'atriumas');
@@ -242,9 +246,12 @@
   function descOf(d) {
     const m = d.meta || {};
     const parts = [FL_NAME[d.fl === '1.5' ? 1.5 : +d.fl] + (d.bas ? (d.bas > 1 ? ', 2 rūsiai' : ', su rūsiu') : ''), (FORM_NAME[d.form] || '').toLowerCase() + ' planas', ROOF_NAME[(d.roof || {}).type] ? ROOF_NAME[d.roof.type] + ' stogas' : ''];
-    if (d.garage) parts.push(d.garage === 2 ? 'dvivietis garažas' : 'garažas');
-    if (d.open === false) parts.push('atskira virtuvė');
-    if (d.office) parts.push('kabinetas');
+    if (d.compact) parts.push('kompaktiškas išdėstymas');
+    else {
+      if (d.garage) parts.push(d.garage === 2 ? 'dvivietis garažas' : 'garažas');
+      if (d.open === false) parts.push('atskira virtuvė');
+      if (d.office) parts.push('kabinetas');
+    }
     if (d.mirror) parts.push('dienos zona rytuose');
     let s = parts.filter(Boolean).join(', ') + '.';
     s = s.charAt(0).toUpperCase() + s.slice(1);
@@ -467,7 +474,7 @@
   // ta pati suma kaip kainos juostelė atidarius šabloną (N.Core.derive(p).cost.total – be rezervo GRK-06).
   // Jei kainų versija (N.PRICES_REV + N.PRICES turinio maiša) pasikeitė arba kontrolinis šablonas nebesutampa (±0,5 %) –
   // kainos perskaičiuojamos tingiai fone (requestIdleCallback, po vieną), kad langas neužstrigtų.
-  const PR = { live: {}, keyRev: null, key: null, canary: null, q: null };
+  const PR = { live: {}, liveKey: null, keyRev: null, key: null, canary: null, q: null };
   function pricesKey() {
     if (PR.keyRev === (N.PRICES_REV || 0) && PR.key) return PR.key;
     let h = 2166136261;
@@ -487,7 +494,12 @@
   }
   const storedOk = () => !!(N.TPL_PRICES && N.TPL_PRICES.p && N.TPL_PRICES.key === pricesKey() && PR.canary !== false);
   /** Žinoma kaina arba null (dar neskaičiuota). */
+  function syncKey() {
+    const key = pricesKey();
+    if (PR.liveKey !== key) { PR.live = {}; PR.liveKey = key; PR.canary = null; } // kainos pasikeitė – fone apskaičiuotos nebegalioja
+  }
   function price(id, furn) {
+    syncKey();
     const i = furn === 'off' ? 1 : 0, L = PR.live[id];
     if (L && L[i] != null) return L[i];
     const T = N.TPL_PRICES;
@@ -502,6 +514,7 @@
     const run = (dl) => {
       const st = document.getElementById('start');
       if (!st || st.hidden) { PR.q = null; return; }
+      syncKey();
       // kontrolinis šablonas: ar iš anksto apskaičiuotos kainos dar galioja (pasikeitus kodui ar katalogo kainoms)
       if (PR.canary == null && N.TPL_PRICES && N.TPL_PRICES.key === pricesKey()) {
         const id = Object.keys(N.TPL_PRICES.p || {})[0], t = id && (find(id) || (N.TEMPLATES || []).find((x) => x.id === id));

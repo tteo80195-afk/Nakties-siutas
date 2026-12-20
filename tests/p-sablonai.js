@@ -1,14 +1,18 @@
 // E5 (P, KELIONE 3): šablonai. Tikrinama:
 //  1) informatorių importas (app/js/p-sablonai-inf.js, tools/sablonai-import.js): kiekvienas tinkamas CSV namas sukuriamas be
 //     pageerror, naudingasis plotas ±15 % nuo CSV, miegamųjų, aukštų ir rūsių skaičius sutampa, normų klaidų 0, kambariai ≤ 150 m²
-//     (garažas ≤ 250 m²) ir ≥ 2 m²; CSV eilučių netinkančių – ne daugiau kaip 3;
+//     (garažas ≤ 250 m²) ir ≥ 2 m²; importuotos visos visų CSV failų eilutės ir visos tinka (ir mažas ma-0r-2m-02);
 //  2) deriniai (aukštai {1, 1+mansarda, 2} × rūsiai {0, 1} × miegamieji {2–5}) – kiekvienam ≥ 5 šablonai, poromis skirtingi
 //     (forma + stogas + išdėstymas: bet kurie du skiriasi bent dviem iš trijų), retesniems (3 aukštai, 2 rūsiai, 1 ir 6 miegamieji) ≥ 1;
 //  3) visi papildomi šablonai (N.TEMPLATES_PLUS) sukuriami be klaidų, meta (filtrui) sutampa su sugeneruotu projektu;
 //  4) šablonų lango filtras (aukštai × rūsiai × miegamieji) rodo teisingą kortelių skaičių, šablonai nekuriami iš anksto;
 //  5) miniatiūros: app/img/sablonai/<id>.jpg yra kiekvienam šablonui (29 esami + papildomi), ≤ 25 kB;
 //  6) „Nuimti baldus“: lieka durys, langai, laiptai ir santechnika, nėra lovų, sofų, stalų; „Palikti“ – baldai lieka;
-//  7) pradžios vedlys (forma + dydis + aukštai + rūsiai + miegamieji) sukuria namą su pasirinktais parametrais be normų klaidų.
+//  7) pradžios vedlys (forma + dydis + aukštai + rūsiai + miegamieji) sukuria namą su pasirinktais parametrais be normų klaidų
+//     (visi deriniai – tests/p-vedlys-deriniai.js);
+//  8) tikri (informatorių) projektai įmaišyti tarp generuotų su žyme „Tikras projektas“ ir šaltiniu, filtras juos skaičiuoja;
+//     kainos kortelėse visiems šablonams iš anksto (N.TPL_PRICES, tools/sablonai-kainos.js), sutampa su kainos juostele
+//     atidarius (±0,5 %), pasikeitus kainų versijai perskaičiuojamos tingiai fone.
 // Paleidimas: node tests/p-sablonai.js   (paskutinė eilutė „ŠABLONAI: OK n/n“)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -45,8 +49,15 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     });
     return out;
   });
-  chk(inf.n >= 50, `Importuota informatorių namų: ${inf.n}`);
-  chk(inf.bad.length <= 3, `Netinkančių CSV namų ≤ 3 (${inf.bad.length})`, inf.bad.join(' | '));
+  // CSV eilučių skaičius – iš visų data/informatoriai/sablonai-*.csv (importas paima visus; tools/sablonai-import.js)
+  const csvDir = path.join(__dirname, '..', 'data', 'informatoriai');
+  const csvRows = fs.readdirSync(csvDir).filter((f) => /^sablonai-.*\.csv$/.test(f)).reduce((n, f) => n + fs.readFileSync(path.join(csvDir, f), 'utf8').split(/\r?\n/).slice(1).filter((l) => /^[A-Za-z0-9]+-[^;]*;/.test(l)).length, 0);
+  chk(inf.n === csvRows && inf.n >= 52, `Importuoti visi informatorių namai: ${inf.n}/${csvRows} CSV eilučių`);
+  // netinkantys – aiškiai išvardinti su priežastimi (meta.bad); pirmieji 52 (sablonai-01/02) – visi tinka
+  const first = await pg.evaluate(() => (N.TPL_INF || []).filter((d) => /sablonai-0[12]\.csv/.test((d.src || {}).csv)).map((d) => (d.meta && d.meta.bad ? d.id : '')));
+  chk(first.length === 52 && !first.filter(Boolean).length, `Pirmieji informatorių namai (sablonai-01/02): ${first.length - first.filter(Boolean).length}/52`, first.filter(Boolean).join(', '));
+  chk(inf.bad.length <= 2, `Tinka ${inf.n - inf.bad.length}/${inf.n}; netinkantys su priežastimi: ${inf.bad.length ? inf.bad.join(' | ') : 'nėra'}`);
+  chk(inf.rows.some((r) => r.id === 'inf-ma-0r-2m-02' && !r.err && Math.abs(r.area - r.csvArea) / r.csvArea <= 0.15), 'Mažas realus namas ma-0r-2m-02 (54 m², 1 aukštas + mansarda) importuotas', JSON.stringify(inf.rows.find((r) => r.id === 'inf-ma-0r-2m-02')));
   const rowsBad = (f) => inf.rows.filter(f).map((r) => r.id + (r.err ? ' ' + r.err : ''));
   chk(!rowsBad((r) => r.err).length, `Visi ${inf.rows.length} importuoti šablonai sukuriami be išimčių`, rowsBad((r) => r.err).join(' | '));
   chk(!rowsBad((r) => !r.err && Math.abs(r.area - r.csvArea) / r.csvArea > 0.15).length, 'Plotas ±15 % nuo CSV', inf.rows.filter((r) => Math.abs(r.area - r.csvArea) / r.csvArea > 0.15).map((r) => `${r.id} ${r.area}/${r.csvArea}`).join(' | '));
@@ -184,6 +195,66 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     chk(vis && r.start && r.m.fl === c.fl && r.m.bas === c.bas && r.m.bed === c.bed && r.wz && r.wz.form === c.form && shapeOk && !r.norms.length,
       `Vedlys: ${c.form}, aukštai ${c.fl}, rūsiai ${c.bas}, miegamieji ${c.bed} (${c.mode === 'area' ? c.area + ' m²' : c.w + '×' + c.d + ' m'}) → ${r.m.area} m², užpildymas ${r.fill}`, JSON.stringify(r));
   }
+
+  // --- 8) tikri projektai tarp generuotų, kainos kortelėse ---
+  await pg.evaluate(() => { N.App.tplF = null; N.App.tplTag = 'visi'; N.App.wiz = null; N.App.tplFurn = 'keep'; return N.App.showStart(true, 'templates'); });
+  await pg.waitForTimeout(1500);
+  const mix = await pg.evaluate(() => {
+    const ids = [...document.querySelectorAll('#start [data-tpl]')].map((x) => x.dataset.tpl);
+    const plus = ids.filter((id) => N.TplPlus.find(id));
+    const realIdx = plus.map((id, i) => (N.TplPlus.find(id).d.src ? i : -1)).filter((i) => i >= 0);
+    const q = Math.floor(plus.length / 4);
+    const quarters = [0, 1, 2, 3].map((k) => realIdx.filter((i) => i >= k * q && i < (k + 1) * q).length);
+    const realCards = [...document.querySelectorAll('#start [data-tpl].real')];
+    const withBadge = realCards.filter((c) => /Tikras projektas/.test(c.textContent) && /šaltinis: \S+/.test(c.textContent) && !c.querySelector('img[src^="http"]')).length;
+    const chip = [...document.querySelectorAll('#start [data-tag]')].find((b) => b.dataset.tag === 'tikras projektas');
+    return { n: realIdx.length, inf: N.TplPlus.all().filter((t) => t.d.src).length, quarters, realCards: realCards.length, withBadge, chip: !!chip };
+  });
+  chk(mix.n === mix.inf && mix.quarters.every((x) => x >= mix.n / 8), `Tikri projektai įmaišyti tarp generuotų (ketvirčiais ${mix.quarters.join('/')})`, JSON.stringify(mix));
+  chk(mix.realCards === mix.inf && mix.withBadge === mix.inf && mix.chip, `Tikrų projektų kortelės: žyma „Tikras projektas“ ir šaltinis (${mix.withBadge}/${mix.inf}), filtro žyma`, JSON.stringify(mix));
+  if (mix.chip) {
+    await pg.click('#start [data-tag="tikras projektas"]'); await pg.waitForTimeout(600);
+    const nReal = await pg.evaluate(() => ({ cards: document.querySelectorAll('#start [data-tpl]').length, txt: (document.querySelector('#start [data-tpf-n]') || {}).textContent || '' }));
+    chk(nReal.cards === mix.inf && nReal.txt.includes(String(mix.inf)), `Filtras „tikras projektas“: ${nReal.cards} kortelės, skaičiuoja „${nReal.txt}“`);
+    await pg.click('#start [data-tag="visi"]'); await pg.waitForTimeout(600);
+  }
+  const pr = await pg.evaluate(() => {
+    const cards = [...document.querySelectorAll('#start [data-tpl]')];
+    const ok = cards.filter((c) => /^≈ \d{1,3}([\s\u00a0\u202f]\d{3})+ €$/.test((c.querySelector('.tp') || {}).textContent || '')).length;
+    const T = N.TPL_PRICES || { p: {} };
+    const ids = N.TEMPLATES.concat(N.TEMPLATES_PLUS).map((t) => t.id);
+    return { cards: cards.length, ok, keyOk: T.key === N.TplPlus.pricesKey(), missing: ids.filter((id) => !T.p[id]).slice(0, 5), nMiss: ids.filter((id) => !T.p[id]).length };
+  });
+  chk(pr.keyOk && !pr.nMiss, `Kainos apskaičiuotos iš anksto visiems šablonams, kainų versija sutampa`, JSON.stringify(pr));
+  chk(pr.ok === pr.cards, `Kortelėse kaina „≈ … €“ iškart (${pr.ok}/${pr.cards})`);
+  // kaina kortelėje = kainos juostelė atidarius šabloną (±0,5 %, be rezervo)
+  const pick = await pg.evaluate(() => [N.TEMPLATES[2].id, N.TplPlus.all().find((t) => !t.d.src).id, N.TplPlus.all().find((t) => t.d.src).id]);
+  for (const id of pick) {
+    await pg.evaluate(() => N.App.showStart(true, 'templates')); await pg.waitForTimeout(800);
+    const card = await pg.evaluate((id) => N.TplPlus.price(id, 'keep'), id);
+    await pg.click(`#start [data-tpl="${id}"]`);
+    await pg.waitForFunction(() => document.getElementById('start').hidden && N.Shell && N.Shell.price().total > 0, null, { timeout: 30000 }).catch(() => {});
+    await pg.waitForTimeout(600);
+    const strip = await pg.evaluate(() => ({ shell: N.Shell.price().total, est: N.App.est().total }));
+    chk(card > 0 && Math.abs(strip.shell - card) / card <= 0.005, `Kaina kortelėje = juostelėje: ${id} ${card} € / ${Math.round(strip.shell)} €`, JSON.stringify(strip));
+  }
+  // kainų versija pasikeitė → tingus perskaičiavimas fone (langas atsidaro iškart, kainos pildosi po vieną)
+  const lazy = await pg.evaluate(async () => {
+    N.PRICES_REV = (N.PRICES_REV || 0) + 1;
+    N.App.showStart(true, 'templates');
+    const t0 = performance.now();
+    await N.App.renderStart();
+    const ms = performance.now() - t0;
+    const empty0 = document.querySelectorAll('#start [data-tpl] [data-tpp]').length;
+    await new Promise((r) => setTimeout(r, 4000));
+    const cards = [...document.querySelectorAll('#start [data-tpl]')];
+    const filled = cards.filter((c) => !c.querySelector('[data-tpp]'));
+    const c0 = filled[0], id = c0 && c0.dataset.tpl, t = id && (N.TplPlus.find(id) || N.TEMPLATES.find((x) => x.id === id));
+    const want = t ? N.TplPlus.computePrice(t, 'keep') : 0, got = id ? N.TplPlus.price(id, 'keep') : 0;
+    N.PRICES_REV -= 1;
+    return { ms: Math.round(ms), empty0, filled: filled.length, cards: cards.length, want, got };
+  });
+  chk(lazy.empty0 === lazy.cards && lazy.filled >= 3 && lazy.want === lazy.got && lazy.ms < 3000, `Pasikeitus kainų versijai – perskaičiuojama fone (${lazy.filled} per 4 s, langas ${lazy.ms} ms)`, JSON.stringify(lazy));
 
   const pe = errs.filter((e) => /PAGEERR/.test(e));
   chk(!pe.length, 'Be pageerror', pe.slice(0, 3).join(' | '));
