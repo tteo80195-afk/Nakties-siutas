@@ -95,3 +95,6 @@ body.v-simple .price1 .pr-r,body.v-simple .price1 .pr-u{display:none}
 #start .us-wzi{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
 #start .us-wzi input{width:84px}
 #start .us-wzi[hidden]{display:none}
+#start .us-wz{color:var(--ink);background:var(--card)}
+#start .us-wz .chip:not(.on){color:var(--ink)}
+#start .us-wz .wq>span{color:var(--mut)}
