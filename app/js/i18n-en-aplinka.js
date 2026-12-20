@@ -185,7 +185,25 @@
     "Lietaus vanduo nuo stogo": "Rainwater from the roof",
     "Pašalinti nuvedimą": "Remove the connection",
     "Nuvesti lietvamzdžius į talpą": "Connect downpipes to the tank",
-    "Pridėti talpą ir nuvesti lietvamzdžius": "Add a tank and connect the downpipes"
+    "Pridėti talpą ir nuvesti lietvamzdžius": "Add a tank and connect the downpipes",
+    "Sklypo riba pagal kadastro Nr.": "Plot boundary by cadastral no.",
+    "Sklypo riba pagal kadastro numerį": "Plot boundary by cadastral number",
+    "Kadastro Nr.": "Cadastral no.",
+    "Rasti sklypą": "Find the plot",
+    "Atidaryti atsakymą": "Open the response",
+    "Įveskite kadastro numerį.": "Enter the cadastral number.",
+    "Ieškoma…": "Searching…",
+    "Tiesioginis kreipimasis neįmanomas (serveris neleidžia naršyklei) – naudokite nuorodą ir įklijavimą.": "A direct request is not possible (the server does not allow the browser) – use the link and paste the response.",
+    "Numerio formatas: 4 skaitmenys / 4 skaitmenys : sklypo Nr., pvz. 5350/0005:0163.": "Number format: 4 digits / 4 digits : plot no., e.g. 5350/0005:0163.",
+    "Failas nėra GeoJSON (JSON) – parsisiųskite atsakymą nuoroda „Atidaryti atsakymą“ ir įklijuokite visą tekstą.": "The file is not GeoJSON (JSON) – open the response with the “Open the response” link and paste the whole text.",
+    "Sklypo kontūro faile nerasta (tuščias atsakymas – patikrinkite kadastro numerį).": "No plot outline found in the file (empty response – check the cadastral number).",
+    "Koordinatės ne LKS-94 (EPSG:3346): parsisiųskite su srsName=EPSG:3346 (nuoroda programoje tokia pati).": "The coordinates are not LKS-94 (EPSG:3346): download with srsName=EPSG:3346 (the link in the app already does).",
+    "Naršyklė negali pati paimti duomenų iš serverio. Spustelėkite „Atidaryti atsakymą“, nukopijuokite visą tekstą ir įklijuokite čia (arba pasirinkite išsaugotą failą).": "The browser cannot fetch the data from the server itself. Click “Open the response”, copy the whole text and paste it here (or choose a saved file).",
+    "Arba failas (.json, .geojson)": "Or a file (.json, .geojson)",
+    "Matininko ribos ženklinimas ir sklypo plano tikslumas – matininko atsakomybė.": "Boundary marking and plot plan accuracy are the surveyor's responsibility.",
+    "Nuovaža į garažą": "Garage ramp",
+    "Žalias stogas": "Green roof",
+    "Stogas (dalis žalia)": "Roof (partly green)"
   };
   N.I18N.en = Object.assign(N.I18N.en || {}, d);
 })();

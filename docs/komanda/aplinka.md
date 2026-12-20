@@ -6,20 +6,13 @@ Vertimai (EN): `app/js/i18n-en-aplinka.js`.
 
 Šį failą keičia tik ši sesija. Atsakymai į kitų prašymus – jų failuose, eilute `← <SRITIS>: padaryta, commit xxx`.
 
-## Ką padariau šiandien (2026-12-19, paprastai)
-- Lauko zonos (veja, terasa) nebegali užlipti ant namo; „Kalva“ plane ir 3D rodo tą patį.
-- Reljefą renkate iš paveikslėlių su slankikliu (aukščių skirtumas, kryptis) arba tinkleliu 1–20 m; 3D šlaitas matomas **visiems 29 šablonams** (yra testas).
-- Matote sklypą prieš namą ir po jo, oro tarpą po namu ir tris paruošimo pasiūlymus su kaina ir žemės darbais.
-- 3D žemė tikroviškesnė: žolės lopai ir kuokštai, šlaitų gruntas, sienučių antdėklai, įėjimo laiptai su turėklais.
-- Tvoros, gyvatvorės ir žemos sienelės 3D seka šlaitą.
-- Sodas: takai (su plotu ir apšvietimu), tvenkinys, girliandos, prožektoriai; tvoros ir lauko dangos – iš išorės gaminių katalogo.
-- Augalų katalogas padidėjo nuo 31 iki 147 rūšių (kaina ir šaltinis prie kiekvienos; 70 reikia patikrinti).
-- Dukart paspaudus sodo objektą – skydelis su jo nustatymais (danga, tvora, augalas, šviestuvas, laiptai…).
-- Specialistų mygtukai (geodezijos DXF, LKS-94) paprastoje versijoje paslėpti.
-- Angliški vertimai pridėti. Testai: `npm run test:aplinka` žali.
-- Sklypo ribas galima įvesti be kadastro (kraštinių ilgiais ir kampais arba taškais).
-- Paruošta įkasta nuovaža požeminiam garažui (funkcija P) – žemė, sienutės, kiekiai; gyvatvorės auga pagal metus, žolė keičiasi pagal sezoną; lietus nuo stogo nuvedamas į talpą.
-- Dar laukia: P turi įdėti `plants-extra.js` žymą į `index.html`; K – laiptų betono kiekį į sąmatą.
+## Ką padariau šiandien (2026-12-20, paprastai)
+- **Sklypo riba pagal kadastro numerį** (atviri Registrų centro duomenys, CC BY 4.0, šaltinis rodomas plane): įveskite numerį → kontūras ir platuma/ilguma. Naršyklė pati serverio pasiekti negali (jis neleidžia) – dialogas duoda nuorodą, atsakymą įklijuojate arba pasirenkate failą; arba `node tools/kadastras.js 5350/0005:0163`. **Reljefas iš kadastro neįkeliamas** – aukščių duomenų su aiškia licencija nėra.
+- **Augalinis gruntas po namu šlaite (B, 0,25 m)**: iškasa po namu mažinama sluoksnio tūriu, PAR-04 lieka; lygiame sklype poveikio nėra. Etalonas `sklypas` dėl to pasikeis (žr. „→ P“ žemiau).
+- **Numatytoji šiaurė – įėjimas iš šiaurės**: funkcija `N.Core.site.defaultNorth(p)` (visiems 29 šablonams 180°); kad insoliacija nebebūtų „Nepatikrinta“, ją turi įrašyti P („→ P“ žemiau). Pasukti galima kaip anksčiau.
+- **Etalonų dalis (sklypas ir reljefas)**: šlaito namas su rūsio išėjimu – apatinis aukštas atidengtas užpakalyje, pamato sienelė iki žemės ten, kur nėra rūsio (anksčiau siena kabėjo ore); nuovaža į garažą – žolės juostoje nėra, lietus į vartus (reikia latako); žalias stogas – mažesnis nuotėkis ir lietaus talpa.
+- Anksčiau (12-19): reljefas 3D matomas visiems šablonams, aukščio spalvos ir horizontalės, „+X € žemės darbai“; sodas, augalai (147 rūšys), tvoros, apšvietimas; ribos be kadastro; nuovaža, augimas pagal metus, lietaus talpa.
+- Dar laukia: P – `plants-extra.js` žyma `index.html`, numatytoji šiaurė, etalono `sklypas` atnaujinimas, CLAUDE.md licencijų lentelė; K – laiptų betono kiekis.
 
 ## Būsena
 
@@ -88,11 +81,21 @@ Eilė (koordinatoriaus nurodyta, be klausimų; neaiškumus sprendžiu saugiausiu
 - Pasirinkus reljefo šabloną 3D kamera pasuka statmenai nuolydžiui ir žemai (`N.Terrain.focusRelief`), rodomas pranešimas ir eilutė reljefo skydelyje „**+X € žemės darbai**“ (`N.Terrain.reliefDelta(p)` = sąmata su reljefu − ta pati su lygiu sklypu; įskaičiuoja iškasą, užpylimą, sienutes, pamatų gilinimą). Testas `aplinka-reljefo-vaizdas`.
 - → P (jei norite): kainos juostelėje (`#pstrip`) laikinas „+X €“ po bet kokio keitimo – bendras `N.Core.Live` / `ui-shell.js`; mano eilutė rodoma tik reljefo skydelyje ir pranešime.
 
-## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – tik radinys, kodo nėra
+### 11. Kadastro importas, šiaurė, augalinis gruntas, etalonai (2026-12-20)
+- **Kadastro riba** (`app/js/siteplan.js` `N.Cadastre`, dialogas „Sklypo riba pagal kadastro Nr.“ sklypo skydelyje; testas `aplinka-kadastras`): šaltinis – INSPIRE WFS `https://www.inspire-geoportal.lt/geoserver/cp/wfs`, sluoksnis `cp:CP.CadastralParcel`, laukas `label` = kadastro Nr. (pvz. `5350/0005:0163`), `outputFormat=application/json`, `srsName=EPSG:3346` (LKS-94). Visa Lietuva (2,6 mln. sklypų, versija 2026-12-01). Duomenys iš VĮ Registrų centro atvirų duomenų (CC BY 4.0), INSPIRE rinkinį paruošė Statybos sektoriaus plėtros agentūra.
+- **Kodėl ne tiesiogiai iš naršyklės:** serveris neduoda `Access-Control-Allow-Origin` (patikrinta 2026-12-20; JSONP irgi išjungtas) → naršyklės `fetch` užblokuojamas. Programa vis tiek bando (veiks, jei serveris leis CORS ar bus tarpinis serveris); nepavykus rodo nuorodą „Atidaryti atsakymą“ (naršyklės atidarymas CORS neriboja) ir įklijavimo lauką / failo pasirinkimą. Taip pat `node tools/kadastras.js <Nr.>` (Node 18+).
+- **Ką įrašo:** `p.site.poly` (centruotas ties dabartiniu sklypu), `p.site.lks.pts` (X šiaurė, Y rytai), `p.site.geo` (platuma/ilguma saulei), `p.site.north = 0` (kontūras orientuotas šiaurės atžvilgiu), `p.site.cadastre = {nr, area, att, lic…}`; vienas atšaukimo žingsnis. Plotas lyginamas su registro (įspėjimas > 3 %). Šaltinio eilutė – dialoge ir 2D sklypo plane („© VĮ Registrų centras … CC BY 4.0 … perprojektuota į plano koordinates“).
+- **Reljefas iš šio šaltinio nekraunamas:** INSPIRE „Elevation“ (`/geoserver/el/wfs`) turi tik 27 117 aukščių taškų (daugiausia gylių) ir smulkaus mastelio horizontales, licencija metaduomenyse nenurodyta („otherRestrictions“); LiDAR (NŽT) – licencija nenurodyta. Reikėtų: **NŽT / Registrų centro raštiško patvirtinimo, kad Lidar_DR_LT ar GRPK horizontalės yra CC BY 4.0** – tada galima daryti panašų importą (LAZ → tinklelis 1–2 m, vienkartinis `tools/` skriptas, nes failai milžiniški). Kol kas aukščius įveda vartotojas (šablonai, tinklelis, geodezijos DXF).
+- **Augalinis gruntas D3-B:** `N.Terrain.TOPSOIL = 25` cm; `earthworks().house.cut` sumažintas `house.topsoil` (m³; kiekvienoje langelyje ne daugiau nei iškasos gylis); `cutAll` ir sąmatos APL-ZEM-01 – su atskaita; PAR-04 nekeičiamas. Lygiame sklype 0. Testas `aplinka-gruntas`.
+- **Numatytoji šiaurė:** `N.Core.site.defaultNorth(p)` (`terrain.js` `entranceNormal`): gatvės pusė (`p.site.street`) arba pagrindinių durų pusė žiūri į šiaurę: apačia → 180°, viršus → 0°, dešinė → 90°, kairė → 270°. Visi 29 šablonai = 180° (durys apačioje, sodas į pietus). Testas `aplinka-siaure` (insoliacija su šiaure – „atitinka“ visuose šablonuose).
+- **Etalonai (mano dalis, `tests/aplinka-etalonai.js`, kol P etalonų projektų nėra):** (A) šlaito namas (44150TD tipas): `su-rusiu` + šlaitas + „Rūsio išėjimas į kiemą“ – užpakalyje žemė 2,7 m žemiau, durys ir langas apatiniame aukšte, atraminės sienelės; **ištaisyta:** dalinio rūsio namo siena kabėjo ore (b-build.js cokolis su rūsiu tik iki −45) – `i-site.js` `buildSkirt` brėžia pamato sienelę iki žemės ten, kur po siena nėra rūsio. (B) nuovaža į garažą (57273HA tipas; P `p.ramps`): žolės kuokštų nuovažos juostoje nebėra; `water()` turi nuovažos baseiną ir išvadą „latakas su grotelėmis apačioje“. (C) žalias stogas (Izolda tipas): nuotėkio koeficientas 0,5 (**prielaida**, ekstensyvus stogas; literatūroje 0,3–0,7) – lietaus talpa ir nuotėkis mažesni.
+- **Nepadaryta / ribos:** žalios stogo terasos sodinimas ant stogo (augalai ant stogo lygio – sodo objektai vien ant žemės); „žemė iki stogo lygio“ (žemės gaubtas) – reikia didesnio nuolydžio nei slankiklis duoda; nuovažos įkasimas į žemės paviršių (mano `rampCut`) nesujungtas su P `p.ramps` – P braižo savo 3D, skaičiuoja savo kiekius (kad nesidubliuotų).
+
+## Radiniai: geoportal.lt (kadastro ribos, aukščiai) – 2026-12-19 radinys; 2026-12-20 sprendimas žemiau
 
 Šaltiniai (skaityta 2026-12-19): [Atviri duomenys](https://www.geoportal.lt/geoportal/atviri-duomenys), [2025 m. Lidar_DR_LT](https://www.geoportal.lt/geoportal/subscribe/-/asset_publisher/I0YH9ZsWns4x/content/2025-m-lidar_dr_lt). Puslapių tekstą skaitė pagalbinis agentas; pati patikrinau, kad ZIP nuoroda atsako 200 ir viduje yra Esri `.gdb`.
 
-**Sprendimas: NEnaudoju, kol savininkas nepatvirtins CC BY 4.0 (koordinatorius, 2026-12-19).** `CLAUDE.md` leidžia tik CC0 / MIT / Zlib.
+**2026-12-19: NEnaudojau, kol savininkas nepatvirtins CC BY 4.0. 2026-12-20: savininkas leido CC BY 4.0 (kadastro ribos) – žr. „11. Kadastro importas“. LiDAR – licencija vis dar nenurodyta, NEnaudojama.**
 
 | | Kadastro ribos (žemės sklypai) | Aukščiai (LiDAR) |
 |---|---|---|
@@ -119,4 +122,6 @@ Jei savininkas leis CC BY 4.0: (1) įrašyti į `CLAUDE.md` ir `docs/licencijos.
 - → X: kai patogu, perkelti `buildTerrain` / sienučių piešimą iš `parts3d/c-roof.js` į `parts3d/i-site.js` (arba palikti; mano detalės veikia ir taip).
 - → P: `app/index.html` – po `<script src="js/plants-growth.js">` (prieš `site-prices.js`) įdėti `<script src="js/plants-extra.js"></script>` (papildo `window.SHEET_PLANTS`, kainos ir katalogas – per `site-prices.js`). Kodėl: augalų katalogo plėtra; be žymos nauji augalai nerodomi. Testas `aplinka-augalai` ją įdeda pats.
 - → P: galima sulieti `darbas/aplinka` (22/22 `test:aplinka`; sulieta su `darbas/p` iki e4d049e; sklypo skydelių „Importuoti geodeziją (DXF)“ ir „Ribų taškai LKS-94“ – `builder-only`; užstatymo intensyvumas / SŽNS tekstų mano failuose nėra – `norms.js` (P), lentelės eilutė jau `builder-only`).
+- → P (2026-12-20, savininko sprendimai): (1) **numatytoji šiaurė** – kuriant projektą iš šablono / migruojant seną be `p.site.north` įrašyti `p.site.north = N.Core.site.defaultNorth(p)` (180° šablonams) ir `p.site.northAuto = true`; tada `norms.js` insoliacija (`EV.sun`, ~1487) nebebus „Nepatikrinta“; 3D / energijos skaičiavimas pasikeis (langų azimutai) – `golden-changes.md`. Kontūrą iš kadastro importas pats nustato 0°. (2) **CLAUDE.md** leistinų licencijų lentelė: pridėti „CC BY 4.0 – tik sklypų kadastro ribos (VĮ Registrų centras, geoportal.lt), su šaltinio nuoroda“ (įrašas `docs/licencijos.md` jau yra). (3) **tests/etalonai/sklypas.js** – D3-B: `houseCut` sumažinti augalinio sluoksnio tūriu: `const houseCut = (1040 * (81 * 840 - 0.03 * (820 * 820 - 20 * 20))) / 1e6 - (1040 * 840 * 0.25) / 1e4;` (−21,84 m³; dabar etalonas rodo `cut-l` ir `Sąmata: paruošiamieji` nukrypimą −33,8 % / −360 €); `golden-changes.md` įrašas. (4) neprivaloma: `core/takeoff.js` `terrain()` – `ew.house.topsoil` (m³) paminėti pagrinde („iškasa po namu be augalinio sluoksnio 0,25 m, jį nuima PAR-04“).
+- → P: galima sulieti `darbas/aplinka` (2026-12-20: kadastras, D3-B, šiaurės funkcija, etalonų dalis; `test:aplinka` žalias – žr. būseną viršuje).
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)

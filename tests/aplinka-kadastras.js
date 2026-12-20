@@ -49,7 +49,8 @@ srv.listen(0, async () => {
   await pg.evaluate(() => document.querySelector('[data-cad]').click()); await pg.waitForTimeout(300);
   ok(await pg.evaluate(() => !!document.getElementById('cd-nr')), 'dialogas atsidarė');
   await pg.evaluate(() => { const i = document.getElementById('cd-nr'); i.value = '5350/0005:0163'; });
-  await pg.evaluate(() => document.getElementById('cd-go').click()); await pg.waitForTimeout(1500);
+  await pg.evaluate(() => document.getElementById('cd-go').click());
+  await pg.waitForFunction(() => document.getElementById('cd-paste').style.display !== 'none', null, { timeout: 15000 }).catch(() => {});
   const man = await pg.evaluate(() => ({ paste: document.getElementById('cd-paste').style.display !== 'none', href: document.getElementById('cd-open').href, msg: document.getElementById('cd-r').textContent }));
   ok(man.paste && /inspire-geoportal\.lt\/geoserver\/cp\/wfs/.test(man.href), 'tiesioginis kreipimasis nepavyko → nuoroda ir įklijavimo laukas');
   await pg.evaluate((fc) => { const t = document.getElementById('cd-t'); t.value = JSON.stringify(fc); t.dispatchEvent(new Event('input', { bubbles: true })); }, FC);
@@ -64,7 +65,7 @@ srv.listen(0, async () => {
   ok(r2.north === 0 && r2.geo && r2.geo.lat > 54, 'šiaurė 0° (plano viršus), platuma/ilguma įrašyta');
   ok(r2.X > 6e6 && r2.Y > 4e5 && r2.cd && r2.cd.nr === '5350/0005:0163' && /CC BY 4\.0/.test(r2.cd.att), 'LKS X/Y ir šaltinio žyma (CC BY 4.0) įrašyta');
   // šaltinio nuoroda plane
-  await pg.waitForTimeout(500);
+  await pg.waitForFunction(() => [...document.querySelectorAll('text.sp-attr')].length > 0, null, { timeout: 8000 }).catch(() => {});
   ok(await pg.evaluate(() => !![...document.querySelectorAll('text.sp-attr')].find((t) => /CC BY 4\.0/.test(t.textContent))), 'šaltinio nuoroda (CC BY 4.0) matoma 2D plane');
   await pg.evaluate(() => N.App.undo()); await pg.waitForTimeout(400);
   ok(await pg.evaluate((b) => JSON.stringify((N.App.p.site || {}).poly || null) === b && !(N.App.p.site || {}).cadastre, before), 'atšaukimas – vienas žingsnis grąžina buvusį sklypą');
