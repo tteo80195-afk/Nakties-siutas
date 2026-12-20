@@ -3,7 +3,9 @@
      home      – du pagrindiniai pasirinkimai: „Pradėti nuo šablono“ (atidaro esamą šablonų pasirinkimą) ir „Tuščias lapas“,
                  versijos pasirinkimas ir paskutiniai projektai;
      templates – esamas šablonų pasirinkimas (app.js startTplHTML: filtrai, „Padėsime išsirinkti“, kortelės);
-     projects  – „Mano projektai“ (kortelės su „Ištrinti“).
+     projects  – „Mano projektai“ (kortelės su „Ištrinti“);
+     wizard    – E5 vedlys „Greitas namas“: forma (stačiakampis, L, T, U, atriumas), dydis (plotas m² arba plotis × gylis m),
+                 aukštai 1 / 1 + mansarda / 2 / 3, rūsiai 0–2, miegamieji 1–6 → N.TplPlus.wizard (p-sablonai.js).
    Versija saugoma projekte p.ui.version ('simple' | 'builder'), numatytoji naujiems projektams – localStorage 'nk-ui-version'.
    „Statybininkams“ įjungia esamą statybininko režimą (N.Pro, meniu „Statybininko režimas“), „Paprasta“ – išjungia;
    jungiklis antraštėje (#us-ver) matomas visada, <body data-ver="simple|builder"> – kitoms sąsajos dalims.
