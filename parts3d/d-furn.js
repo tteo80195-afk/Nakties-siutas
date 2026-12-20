@@ -127,15 +127,19 @@
     cy(g, MATS.metal('#c9a35a'), x, y + 0.02, z, 0.008, 0.25);
     cy(g, MATS.glow('#fff1d0'), x, y + 0.22, z, 0.12, 0.16, 0.08, 18);
   }
-  function cabinetFronts(g, x0, x1, y0, y1, zf, n, handleM, gapM, vertical = true) {
+  /** Spintelių durelės. fm – durelių medžiaga: tada kiekvienos durelės – atskira užapvalinta plokštė su siūle; be fm – tik siūlės ir rankenos (senas būdas). */
+  function cabinetFronts(g, x0, x1, y0, y1, zf, n, handleM, gapM, vertical = true, fm = null) {
+    const th = fm ? 0.018 : 0, hz = zf + th;
     for (let i = 1; i < n; i++) {
       const x = x0 + ((x1 - x0) * i) / n;
       bx(g, gapM, x - 0.002, y0 + 0.01, zf, x + 0.002, y1 - 0.01, zf + 0.004);
     }
+    const dw = (x1 - x0) / n;
     for (let i = 0; i < n; i++) {
       const cx = x0 + ((x1 - x0) * (i + 0.5)) / n;
-      if (vertical) bx(g, handleM, cx + (i % 2 ? -1 : 1) * ((x1 - x0) / n / 2 - 0.05) - 0.006, y0 + (y1 - y0) * 0.35, zf, cx + (i % 2 ? -1 : 1) * ((x1 - x0) / n / 2 - 0.05) + 0.006, y0 + (y1 - y0) * 0.65, zf + 0.025);
-      else bx(g, handleM, cx - 0.08, y1 - 0.05, zf, cx + 0.08, y1 - 0.04, zf + 0.025);
+      if (fm) rb(g, fm, x0 + dw * i + 0.0015, y0 + 0.0015, zf, x0 + dw * (i + 1) - 0.0015, y1 - 0.0015, zf + th, 0.004);
+      if (vertical) bx(g, handleM, cx + (i % 2 ? -1 : 1) * (dw / 2 - 0.05) - 0.006, y0 + (y1 - y0) * 0.35, hz, cx + (i % 2 ? -1 : 1) * (dw / 2 - 0.05) + 0.006, y0 + (y1 - y0) * 0.65, hz + 0.025);
+      else bx(g, handleM, cx - 0.08, y1 - 0.05, hz, cx + 0.08, y1 - 0.04, hz + 0.025);
     }
   }
 
@@ -280,7 +284,7 @@
       bx(g, plain('#1d1d1f'), -w / 2 + 0.02, 0, z0, w / 2 - 0.02, 0.1, z1 - 0.05);
       const n = Math.max(1, Math.round(w / 0.6));
       const hm = MATS.metal('#9aa0a6');
-      cabinetFronts(g, -w / 2, w / 2, 0.1, h, z1, n, hm, plain('#1d1d1f'));
+      cabinetFronts(g, -w / 2, w / 2, 0.1, h, z1, n, hm, plain('#1d1d1f'), true, m);
       const mw = w / n;
       bx(g, MATS.screen(), -w / 2 + 0.04, 0.85, z1, -w / 2 + mw - 0.04, 1.45, z1 + 0.01);
       bx(g, MATS.metal('#c0c4c8'), -w / 2 + 0.06, 1.38, z1 + 0.01, -w / 2 + mw - 0.06, 1.41, z1 + 0.03);
@@ -363,9 +367,10 @@
       lampSmall(g, 0, h, -0.02);
     },
     wardrobe: (g, w, d, h, c) => {
-      const m = MATS.wood(c);
-      bx(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2);
-      cabinetFronts(g, -w / 2, w / 2, 0.02, h - 0.02, d / 2, Math.max(2, Math.round(w / 0.5)), MATS.metal('#9aa0a6'), plain('#1d1d1f'));
+      const m = plain(c, { roughness: 0.55 });
+      rb(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.0, 0.008);
+      bx(g, plain('#1d1d1f'), -w / 2 + 0.02, 0, d / 2 - 0.05, w / 2 - 0.02, 0.02, d / 2);
+      cabinetFronts(g, -w / 2, w / 2, 0.02, h - 0.02, d / 2, Math.max(2, Math.round(w / 0.5)), MATS.metal('#9aa0a6'), plain('#1d1d1f'), true, m);
     },
     dresser: (g, w, d, h, c) => {
       const m = MATS.wood(c);
@@ -846,7 +851,7 @@
     kitchenUpper: (g, w, d, h, c) => {
       const m = plain(c, { roughness: 0.4 });
       bx(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2);
-      cabinetFronts(g, -w / 2, w / 2, 0, h, d / 2, Math.max(1, Math.round(w / 0.6)), MATS.metal('#9aa0a6'), plain('#1d1d1f'), false);
+      cabinetFronts(g, -w / 2, w / 2, 0, h, d / 2, Math.max(1, Math.round(w / 0.6)), MATS.metal('#9aa0a6'), plain('#1d1d1f'), false, m);
       bx(g, MATS.glow('#fff4dc'), -w / 2 + 0.02, -0.005, -d / 2 + 0.05, w / 2 - 0.02, 0, d / 2 - 0.05);
     },
     bedCont: (g, w, d, h, c) => {
@@ -1223,7 +1228,7 @@
     bx(g, m, -w / 2, 0.1, z0, w / 2, 0.86, zb);
     bx(g, gap, -w / 2 + 0.01, 0, z0, w / 2 - 0.01, 0.1, zb - 0.05);
     const n = Math.max(1, Math.round(w / 0.6));
-    cabinetFronts(g, -w / 2, w / 2, 0.1, 0.86, zb, n, hm, gap, false);
+    cabinetFronts(g, -w / 2, w / 2, 0.1, 0.86, zb, n, hm, gap, false, m);
     bx(g, topM, -w / 2, 0.86, z0, w / 2, 0.9, zb + 0.02);
     // kriauklė ir kaitlentė
     const sx = fx === 'sink' ? 0 : w > 1.2 ? w / 2 - 0.45 : 0;
@@ -1246,7 +1251,7 @@
       for (const [a0, a1] of hood ? [[-w / 2, ux0], [ux1, w / 2]] : [[-w / 2, w / 2]]) {
         if (a1 - a0 < 0.05) continue;
         bx(g, m, a0, 1.45, z0, a1, h, z0 + 0.35);
-        cabinetFronts(g, a0, a1, 1.45, h, z0 + 0.35, Math.max(1, Math.round((a1 - a0) / 0.6)), hm, gap, false);
+        cabinetFronts(g, a0, a1, 1.45, h, z0 + 0.35, Math.max(1, Math.round((a1 - a0) / 0.6)), hm, gap, false, m);
       }
       bx(g, MATS.glow('#fff4dc'), -w / 2 + 0.02, 1.44, z0 + 0.05, w / 2 - 0.02, 1.445, z0 + 0.3);
     }
