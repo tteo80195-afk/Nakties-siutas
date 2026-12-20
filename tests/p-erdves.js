@@ -5,7 +5,7 @@
 // 3D: tuštuma be grindų ir perdangos, svetainė po ja – be lubų (dvigubas aukštis), turėklo stiklas ir porankis; normos tuštumai netaikomos,
 // tuštuma be patalpos apačioje – švelnus įspėjimas; stogas dengia visą 1 a. (pėdsakas su tuštuma).
 // Pastogė (attic): grindys / perdanga yra, be apdailos, ne naudingasis ir ne bendrasis plotas (atskira eilutė), normos netaikomos, stogas dengia viską.
-// r.ceilH: 3D lubos tame aukštyje, sienų apdaila mažesnė, schema – įspėjimas netinkamai vertei. Atšaukimas (tipas grįžta). 0 konsolės klaidų.
+// r.ceilH: 3D lubos tame aukštyje, sienų apdaila mažesnė, schema – įspėjimas netinkamai vertei, laukelis patalpos skydelyje. Atšaukimas (tipas grįžta). 0 konsolės klaidų.
 // Paleidimas: node tests/p-erdves.js  (paskutinė eilutė „ERDVĖS: OK n/n“)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -110,6 +110,16 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(ch.ys.some((y) => Math.abs(y - ch.zc) < 0.02), '3D: virtuvės lubos 2,4 m aukštyje (r.ceilH)', JSON.stringify(ch));
   chk(ch.w1 < ch.w0 - 0.5, 'Sąmata: virtuvės sienų apdaila mažesnė su žemesnėmis lubomis', ch.w0 + ' → ' + ch.w1);
   chk(ch.v1 === 0 && ch.v2 === 1 && ch.v3 === 1 && ch.hc === 270, 'Schema: ceilH > aukšto ar ne skaičius – įspėjimas; programa naudoja aukšto aukštį', JSON.stringify(ch));
+
+  // lubų aukščio laukelis patalpos skydelyje (statybininko versijoje)
+  const fc = await pg.evaluate(async () => {
+    const A = N.App; A.setLevel(0); A.select({ kind: 'room', id: 'bd' }); await new Promise((r) => setTimeout(r, 200));
+    const set = async (v) => { const i = document.querySelector('#f-ceilh'); if (!i) return 'nėra'; i.value = v; i.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((r) => setTimeout(r, 150)); return A.p.rooms.find((r) => r.id === 'bd').ceilH; };
+    const a = await set('250'), b = await set('400'), c = await set('');
+    A.select({ kind: 'room', id: 'bd' }); A.setLevel(1); A.select({ kind: 'room', id: 'vd' }); await new Promise((r) => setTimeout(r, 150));
+    return { a, b: b === undefined ? 'nėra' : b, c: c === undefined ? 'nėra' : c, onVoid: !!document.querySelector('#f-ceilh') };
+  });
+  chk(fc.a === 250 && fc.b === 'nėra' && fc.c === 'nėra' && !fc.onVoid, 'Skydelis: „Lubų aukštis, cm“ – 250 įrašoma, > aukšto ar tuščia – kaip aukšto; tuštumai laukelio nėra', JSON.stringify(fc));
 
   // atšaukimas: tipo keitimas per skydelį ir undo
   const un = await pg.evaluate(async () => {

@@ -4106,6 +4106,11 @@
   "Atidaryti išorę": "Open exterior",
   "Šios pusės apdaila – kaip viso kambario.": "This side has the same finish as the whole room.",
   "kambarys": "room",
+  "Tuštuma (antresolė)": "Void (mezzanine)",
+  "Pastogė (neįrengta)": "Attic (unfinished)",
+  "Neįrengta pastogė": "Unfinished attic",
+  "Neįrengta pastogė (atskirai)": "Unfinished attic (separately)",
+  "Antresolės turėklas": "Mezzanine railing",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;
