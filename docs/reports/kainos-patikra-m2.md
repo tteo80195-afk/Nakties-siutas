@@ -42,10 +42,21 @@ Generuota: `node tests/kainos-patikra-m2.js --write`. Rinka – `data/informator
 | seimos-100 (etalonas) | mūras | 129 / 129 / 154 | 1 647 | 1 647 | 1 421 | 1 500–2 200 | 0 % | 11,0 (9,8) | 10,6–21,2 | 0 % |
 | sklypas (etalonas) | mūras | 71 / 71 / 87 | 2 334 | 2 334 | 1 747 | 1 725–2 530 | 0 % | 9,3 (8,0) | 6,6–13,2 | 0 % |
 | su-rusiu (etalonas) | mūras | 243 / 243 / 295 | 1 474 | 1 474 | 1 303 | 1 500–2 200 | −2 % | 14,7 (13,3) | 12,0–24,0 | 0 % |
+| 01-zuza-333 (etalonas-10) | mūras | 98 / 98 / 121 | 1 580 | 1 580 | 1 509 | 1 725–2 530 | −8 % | 10,1 (8,9) | 8,5–17,0 | 0 % |
+| 02-trypolis (etalonas-10) | mūras | 132 / 112 / 191 | 1 314 | 1 538 | 1 261 | 1 500–2 200 | −12 % | 10,7 (9,5) | 10,8–21,6 | −1 % |
+| 03-igor-polo (etalonas-10) | mūras | 162 / 132 / 211 | 1 314 | 1 607 | 1 271 | 1 500–2 200 | −12 % | 11,9 (10,6) | 12,0–24,0 | −1 % |
+| 04-42477db (etalonas-10) | mūras | 206 / 164 / 261 | 1 352 | 1 702 | 1 318 | 1 500–2 200 | −10 % | 13,2 (11,5) | 12,0–24,0 | 0 % |
+| 05-izolda (etalonas-10) | mūras | 225 / 184 / 295 | 1 292 | 1 578 | 1 260 | 1 500–2 200 | −14 % | 14,1 (12,4) | 12,0–24,0 | 0 % |
+| 06-44150td (etalonas-10) | mūras | 254 / 206 / 301 | 1 300 | 1 600 | 1 274 | 1 388–2 035 | −6 % | 15,3 (13,9) | 12,0–24,0 | 0 % |
+| 07-57273ha (etalonas-10) | mūras | 544 / 246 / 614 | 1 071 | 2 373 | 1 046 | 1 388–2 035 | −23 % ⚠ | 25,9 (24,3) | 12,0–24,0 | +8 % |
+| 08-48308fm (etalonas-10) | mūras | 332 / 293 / 381 | 1 235 | 1 399 | 1 206 | 1 388–2 035 | −11 % | 15,5 (14,0) | 12,0–24,0 | 0 % |
+| 09-koge-ii (etalonas-10) | mūras | 134 / 134 / 173 | 1 445 | 1 445 | 1 367 | 1 500–2 200 | −4 % | 11,4 (10,1) | 11,0–22,0 | 0 % |
+| 10-370005sen (etalonas-10) | mūras | 293 / 206 / 330 | 1 270 | 1 802 | 1 237 | 1 388–2 035 | −8 % | 14,6 (12,8) | 12,0–24,0 | 0 % |
 
-Iš viso 38; €/m² mediana 1 567 (viduje 17); nuokrypis > 15 %: kaina 2, trukmė 0. Trukmės mediana 11,8 mėn.
+Iš viso 48; €/m² mediana 1 476 (viduje 17); nuokrypis > 15 %: kaina 3, trukmė 0. Trukmės mediana 12,1 mėn.
 
-**Išvados.** Dėl +10 % ir dydžio pataisos 36 iš 38 projektų – rinkos intervale (kaina ir trukmė). Likę nuokrypiai > 15 %:
+**Išvados.** Dėl +10 % ir dydžio pataisos 45 iš 48 projektų – rinkos intervale (kaina ir trukmė). Likę nuokrypiai > 15 %:
+- **57273ha (etalonas-10)** (−23 %): bendrasis plotas 544 m², o naudingasis tik 246 (didžiulės nešildomos dalys – garažas / priestatai); pagal naudingąjį – 2 370 €/m² (viršuje), trukmė 24–26 mėn. dėl 614 m² statybinio ploto. Ekstremalus atvejis, ne klaida.
 - **pusantro-160** (−16 %): statybinis plotas 323 m², o bendrasis – 248 (garažas, šildomos dalies nėra visame plote); su statybiniu plotu – 972 €/m², bet rangovai skelbia už bendrąjį. Riba, ne klaida.
 - **mansarda (etalonas)** (−20 %): etaloninė mansarda be baldų, be aplinkos (landscape 9 €/m²) ir be priedų – rangovų „pilna apdaila“ lygis tik „dėžutė + vidaus apdaila“; be baldų ir aplinkos kiti projektai 1 090–2 500 €/m².
 

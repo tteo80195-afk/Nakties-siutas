@@ -9,7 +9,9 @@ const S = N.Schedule, start = new Date(2027, 3, 1).getTime();
 const PRICE = [1500, 2200], DUR = { masonry: [12, 24], frame: [6, 12] };
 const tpl = (N.TEMPLATES || []).map((t) => { const p = N.normalize(t.build()); if (N.Core.migrate) N.Core.migrate(p); return { id: t.id, p, kind: 'šablonas' }; });
 const eta = projects(N).filter((x) => x.id[0] !== '_').map((x) => Object.assign(x, { kind: 'etalonas' }));
-const rows = tpl.concat(eta).map(({ id, p, kind }) => {
+const e10dir = path.join(__dirname, '..', 'data', 'etalonai-10'); // P: 10 etaloninių namų (tools/etalonai-10.js)
+const eta10 = fs.existsSync(e10dir) ? fs.readdirSync(e10dir).filter((f) => /^\d\d-.*\.json$/.test(f) && !/saltiniai|fiksuota/.test(f)).map((f) => { const p = N.normalize(JSON.parse(fs.readFileSync(path.join(e10dir, f), 'utf8'))); if (N.Core.migrate) N.Core.migrate(p); return { id: f.slice(0, -5), p, kind: 'etalonas-10' }; }) : [];
+const rows = tpl.concat(eta, eta10).map(({ id, p, kind }) => {
   const e = N.estimate(p), A = N.Core.areas(p), ctx = S.prepare(p, e, {}), plan = S.simulate(p, e, start, { ctx, events: false });
   const mc = S.monteCarlo(ctx, start, 300, 7), months = (mc.p50.date - start) / 864e5 / 30.44, m0 = (S.wdDate(start, plan.total) - start) / 864e5 / 30.44;
   const gross = A.bendr || A.build, net = A.naud, pm = e.total / gross, build = A.build;
@@ -19,7 +21,7 @@ const rows = tpl.concat(eta).map(({ id, p, kind }) => {
   const bP = PRICE.map((v) => v * kP), bD = DUR[ctx.system].map((v) => v * kD);
   const noFl = e.lines.filter((l) => l.stage !== 'furniture' && l.stage !== 'landscape').reduce((a, l) => a + l.t, 0) / gross;
   const d = dev(pm, bP), dd = dev(months, bD);
-  return { noFl, bP, bD, build, id: id + (kind === 'etalonas' ? ' (etalonas)' : ''), sys: ctx.system, gross, net, total: e.total, pm, pmNet: e.total / net, d, months, m0, dd, dur: DUR[ctx.system] };
+  return { noFl, bP, bD, build, id: id + (kind === 'etalonas' ? ' (etalonas)' : kind === 'etalonas-10' ? ' (etalonas-10)' : ''), sys: ctx.system, gross, net, total: e.total, pm, pmNet: e.total / net, d, months, m0, dd, dur: DUR[ctx.system] };
 });
 const f0 = (v) => Math.round(v).toLocaleString('lt').replace(/\u00a0/g, ' '), pc = (v) => (v === 0 ? '0 %' : (v > 0 ? '+' : '−') + Math.abs(v * 100).toFixed(0) + ' %'), f1 = (v) => v.toFixed(1).replace('.', ',');
 const out = ['# Sąmatos ir trukmių patikra pagal rinkos intervalus (K, 2026-12-20)', '',
@@ -29,7 +31,9 @@ const out = ['# Sąmatos ir trukmių patikra pagal rinkos intervalus (K, 2026-12
 const out2 = rows.filter((r) => Math.abs(r.d) > 0.15), out3 = rows.filter((r) => Math.abs(r.dd) > 0.15);
 const med = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
 out.push('', `Iš viso ${rows.length}; €/m² mediana ${f0(med(rows.map((r) => r.pm)))} (viduje ${rows.filter((r) => r.d === 0).length}); nuokrypis > 15 %: kaina ${out2.length}, trukmė ${out3.length}. Trukmės mediana ${f1(med(rows.map((r) => r.months)))} mėn.`);
-out.push('', '**Išvados.** Dėl +10 % ir dydžio pataisos 36 iš 38 projektų – rinkos intervale (kaina ir trukmė). Likę nuokrypiai > 15 %:',
+const nOut = rows.filter((r) => Math.abs(r.d) > 0.15 || Math.abs(r.dd) > 0.15).length;
+out.push('', `**Išvados.** Dėl +10 % ir dydžio pataisos ${rows.length - nOut} iš ${rows.length} projektų – rinkos intervale (kaina ir trukmė). Likę nuokrypiai > 15 %:`,
+  '- **57273ha (etalonas-10)** (−23 %): bendrasis plotas 544 m², o naudingasis tik 246 (didžiulės nešildomos dalys – garažas / priestatai); pagal naudingąjį – 2 370 €/m² (viršuje), trukmė 24–26 mėn. dėl 614 m² statybinio ploto. Ekstremalus atvejis, ne klaida.',
   '- **pusantro-160** (−16 %): statybinis plotas 323 m², o bendrasis – 248 (garažas, šildomos dalies nėra visame plote); su statybiniu plotu – 972 €/m², bet rangovai skelbia už bendrąjį. Riba, ne klaida.',
   '- **mansarda (etalonas)** (−20 %): etaloninė mansarda be baldų, be aplinkos (landscape 9 €/m²) ir be priedų – rangovų „pilna apdaila“ lygis tik „dėžutė + vidaus apdaila“; be baldų ir aplinkos kiti projektai 1 090–2 500 €/m².',
   '', '**Rasta ir ištaisyta:** `su-garazu-180` ir `vila-220` trukmė buvo 26–28 mėn. (rinka 12–24) – baseino „vandens paviršiaus“ eilutė (qty 32 × 0,02 × BAS-01) gaudavo visas BAS-01 darbo valandas (5 333 val. ⇒ M12 „Aplinka“ 183 d. d. + 218 d. d. laukimo); dabar valandos dauginamos iš tos pačios dalies (`estimate.js`, mult < 1) – 13–15 mėn.',
