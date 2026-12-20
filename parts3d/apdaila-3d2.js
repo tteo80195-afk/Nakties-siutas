@@ -1,0 +1,269 @@
+  /* ================= APDAILA (A) 2: sukamos slaptos knygų lentynos, laiptų apdaila 3D, antresolių / laiptinės aptvarai =================
+     Prijungimas be kitų savininkų failų keitimo – funkcijų deklaracijų perrašymas (visi parts3d/a-core … e-view yra viename IIFE):
+       buildSecretDoor (b4-slaptas.js, P) – knygų lentynai statinis tik staktos rėmas; pati lentyna – `ap3Leaf` (apsisukanti apie vyrių ašį, kampas o.open °, animuota);
+       buildItems (d-furn.js, I) – po jo: laiptų dangos (it.finish → pakopos / dangos / turėklo medžiagos) ir aptvarai (`ap3Guards`).
+     Pastabos: plano cm → three m per M(); sieninė vietinė sistema: x – išilgai sienos, z – normalė (+z = rp pusė), y – aukštyn. */
+  const AP_SW = new Map(); // o.id → paskutinis nupieštas kampas (laipsniai) – animacijos pradžia po persikūrimo
+  const AP_ANIM = new Set();
+  function apHookTick() {
+    const V = N.View3D;
+    if (!V || !V.prototype || V.prototype._apTick) return;
+    const t0 = V.prototype._tick;
+    V.prototype._apTick = true;
+    V.prototype._tick = function () {
+      if (AP_ANIM.size) {
+        const now = performance.now();
+        for (const a of Array.from(AP_ANIM)) {
+          if (!a.pv.parent) { AP_ANIM.delete(a); continue; }
+          const k = Math.min(1, (now - a.t0) / a.ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          const ang = a.from + (a.to - a.from) * e;
+          a.pv.rotation.y = a.sign * ang * Math.PI / 180;
+          a.pv.userData.angle = ang;
+          AP_SW.set(a.id, ang);
+          if (k >= 1) AP_ANIM.delete(a);
+        }
+        this.dirty = true;
+      }
+      return t0.apply(this, arguments);
+    };
+  }
+
+  /** Slaptos durys: ps – viešoji pusė (+1 → +z), ss – slaptoji. */
+  function ap3SecretSides(rp, rn) { const ss = rp && rp.secret ? 1 : rn && rn.secret ? -1 : 1; return { ss, ps: -ss }; }
+
+  /** Knygų lentynos durys: sukama lentyna (vyrių ašis prie krašto), angoje lieka tik staktos rėmas. */
+  (function () {
+    if (typeof buildSecretDoor !== 'function') return;
+    const orig = buildSecretDoor;
+    buildSecretDoor = function (grp, o, D, p, dt) {
+      if (!dt || dt.secret !== 'bookcase') return orig.apply(this, arguments);
+      const w = D.w, h = D.h, t = D.t, fr = ap3Mat('#3b2a1c', { roughness: 0.7 }), dk = ap3Dark();
+      ap3Box(grp, fr, -w / 2, 0, -t / 2, -w / 2 + 0.03, h, t / 2); ap3Box(grp, fr, w / 2 - 0.03, 0, -t / 2, w / 2, h, t / 2);
+      ap3Box(grp, fr, -w / 2, h - 0.03, -t / 2, w / 2, h, t / 2);
+      ap3Box(grp, dk, -w / 2 + 0.03, 0, -t / 2, w / 2 - 0.03, 0.012, t / 2); // slenkstis
+      return true;
+    };
+  })();
+
+  /** Vienos slaptos knygų lentynos sukamoji dalis: grupė su userData.secretLeaf, vaikas pv sukasi apie vyrių ašį. */
+  function ap3Leaf(ctx, li, at, z0) {
+    const o = at.o, w = at.wall, p = ctx.p, g = ctx.ap3Geom && ctx.ap3Geom[li] ? ctx.ap3Geom[li] : ((ctx.ap3Geom = ctx.ap3Geom || {})[li] = N.levelGeom(p, li));
+    const Lw = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]];
+    const c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along], off = w.t / 2 + 15;
+    const rp = roomAt(g.rooms, [c[0] + n[0] * off, c[1] + n[1] * off]), rn = roomAt(g.rooms, [c[0] - n[0] * off, c[1] - n[1] * off]);
+    const { ps } = ap3SecretSides(rp, rn), W = M(o.w), Hh = M(o.h), t = M(w.t), dep = 0.3;
+    const hingeL = (o.hinge || 'l') === 'l', hx = hingeL ? -W / 2 + 0.03 : W / 2 - 0.03;
+    const body = new T.Group(), wood = MATS.wood('#7a5636'), back = ap3Mat('#6b4a2e', { roughness: 0.8 }), bt = 0.025;
+    const f0 = ps * (t / 2), f1 = ps * (t / 2 + dep), zb = (a, b) => [Math.min(a, b), Math.max(a, b)];
+    const box = (m, x0, y0, x1, y1, za, zc) => { const [z0_, z1_] = zb(za, zc); return ap3Box(body, m, x0, y0, z0_, x1, y1, z1_); };
+    const iw = W - 0.06; // šiek tiek siauresnė už angą (tarpas vyriams)
+    const xa = -W / 2 + 0.03, xb = W / 2 - 0.03;
+    box(back, xa, 0.012, xb, Hh - 0.03, -ps * t / 2, f0 + ps * 0.01);
+    box(wood, xa, 0.012, xa + bt, Hh - 0.03, f0, f1); box(wood, xb - bt, 0.012, xb, Hh - 0.03, f0, f1);
+    box(wood, xa, Hh - 0.03 - bt, xb, Hh - 0.03, f0, f1); box(wood, xa, 0.012, xb, 0.08, f0, f1);
+    const nS = Math.max(3, Math.round((Hh - 0.1) / 0.36)), y0 = 0.08, step = (Hh - 0.03 - bt - y0) / nS, rnd = ap3Rand(ap3Hash(o.id));
+    const COLS = ['#8c2f2f', '#2f4f7a', '#3f6b45', '#c9a35a', '#5b3b6b', '#d8d2c4', '#1f2a33'].map((cc) => ap3Mat(cc, { roughness: 0.7 }));
+    for (let k = 0; k < nS; k++) {
+      const yb = y0 + k * step;
+      if (k > 0) box(wood, xa + bt, yb - 0.011, xb - bt, yb + 0.011, f0, f1);
+      const H = step - 0.03;
+      for (let x = xa + bt + 0.01; x < xb - bt - 0.03;) {
+        const bw = 0.018 + rnd() * 0.03, bh = Math.min(0.33, H) * (0.62 + rnd() * 0.33), bd = 0.15 + rnd() * 0.08;
+        if (rnd() < 0.06) { x += bw * 2; continue; }
+        if (x + bw > xb - bt - 0.005) break;
+        box(COLS[Math.floor(rnd() * COLS.length)], x, yb + 0.011, x + bw, yb + 0.011 + bh, f0 + ps * 0.012, f0 + ps * (0.012 + bd));
+        x += bw + 0.002;
+      }
+    }
+    void iw;
+    // sujungiame pagal medžiagą; kūnas pastumiamas, kad pv ašis būtų vyrių vietoje
+    const parts = mergeByMaterial(body);
+    body.traverse((m) => { if (m.isMesh) m.geometry.dispose(); });
+    const inner = new T.Group();
+    for (const pt of parts) { const m = new T.Mesh(pt.geo, pt.mat); m.castShadow = true; m.receiveShadow = true; m.userData.disposable = true; inner.add(m); }
+    inner.position.set(-hx, 0, 0);
+    const pv = new T.Group();
+    pv.position.set(hx, 0, 0);
+    pv.add(inner);
+    const sign = ps * (hingeL ? 1 : -1), target = Math.max(0, Math.min(100, o.open != null ? +o.open : 0));
+    const prev = AP_SW.has(o.id) ? AP_SW.get(o.id) : target;
+    pv.rotation.y = sign * prev * Math.PI / 180;
+    pv.userData.angle = prev; pv.userData.sign = sign;
+    const leaf = new T.Group();
+    leaf.add(pv);
+    const og = ctx.pick && ctx.pick.get(o.id); // angos grupė (tos pačios transformacijos) – lentyna tampa jos vaiku, kad rinkimas / matomumas / testai matytų vieną grupę
+    if (!og) { leaf.position.set(M(c[0]), M(z0), M(c[1])); leaf.rotation.y = Math.atan2(-u[1], u[0]); }
+    Object.assign(leaf.userData, { stage: 'openings', level: li, part: 'secretleaf', disposable: true, secretLeaf: { id: o.id, target, hinge: hingeL ? 'l' : 'r' }, pick: { kind: 'opening', id: o.id } });
+    (og || ctx.root).add(leaf);
+    if (Math.abs(prev - target) > 0.5) {
+      apHookTick();
+      AP_ANIM.add({ pv, id: o.id, from: prev, to: target, sign, t0: performance.now(), ms: 900 });
+    } else AP_SW.set(o.id, target);
+  }
+  function ap3Leaves(ctx, li, z0) {
+    const g = ctx.ap3Geom && ctx.ap3Geom[li] ? ctx.ap3Geom[li] : ((ctx.ap3Geom = ctx.ap3Geom || {})[li] = N.levelGeom(ctx.p, li));
+    for (const at of g.openings) {
+      const dt = at.o && at.o.kind === 'door' && N.DOOR_TYPES && N.DOOR_TYPES[at.o.cat] || N.DOOR_TYPES && N.DOOR_TYPES[at.o.type];
+      if (!at.wall || at.o.kind !== 'door' || !dt || dt.secret !== 'bookcase') continue;
+      try { ap3Leaf(ctx, li, at, z0); } catch (e) { console.error('Slapta lentyna', e); }
+    }
+  }
+
+  /* ---------- laiptų apdaila: it.finish { tread, riser, rail } → medžiagos ---------- */
+  const AP_WOODS = [[/ąžuol|azuol/i, '#b08a5c'], [/pušis|pusis|pušies|pusies/i, '#d3b078'], [/uosi/i, '#c9a982'], [/riešut|riesut/i, '#6b4a2f'], [/bukas|buko/i, '#cfa874'], [/wenge|venge|tamsi/i, '#3d2a1e']];
+  function ap3FinishMat(pr, kind) {
+    const s = [pr.n, pr.mat, pr.col].join(' ');
+    if (/stikl/i.test(s) && kind === 'rail') return MATS.glass ? MATS.glass() : ap3Mat('#cfe4ee', { roughness: 0.05 });
+    if (/nerūd|nerud|inox|plien|aliumin|metal/i.test(s)) return /juod|antracit|grafit/i.test(s) ? plain('#2b2b2c', { roughness: 0.4, metalness: 0.8 }) : plain('#b5b8bb', { roughness: 0.3, metalness: 0.85 });
+    for (const [re, hex] of AP_WOODS) if (re.test(s)) return MATS.wood(hex);
+    if (/medien|mdf|fan[eė]r/i.test(s)) return MATS.wood('#b08a5c');
+    if (/betoninė|betono|akmen|granit|marmur|keramik|plyt/i.test(s)) return plain(/juod|antracit|tamsi/i.test(s) ? '#3a3b3d' : '#b9b6ae', { roughness: 0.7 });
+    if (/juod|antracit|grafit/i.test(s)) return plain('#2b2b2c', { roughness: 0.6 });
+    if (/balt/i.test(s)) return plain('#f2f2ef', { roughness: 0.5 });
+    return kind === 'rail' ? plain('#2f3338', { roughness: 0.4, metalness: 0.6 }) : MATS.wood('#b08a5c');
+  }
+  /** Ploto, nukreipto į viršų, suma geometrijoje (pakopų viršus = didžiausia). */
+  function ap3UpArea(geo) {
+    const pos = geo.attributes.position, ix = geo.index; let s = 0;
+    const tri = (a, b, c) => { const ux = pos.getX(b) - pos.getX(a), uy = pos.getY(b) - pos.getY(a), uz = pos.getZ(b) - pos.getZ(a), vx = pos.getX(c) - pos.getX(a), vy = pos.getY(c) - pos.getY(a), vz = pos.getZ(c) - pos.getZ(a);
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, L = Math.hypot(nx, ny, nz) || 1; if (ny / L > 0.9) s += L / 2; };
+    if (ix) for (let i = 0; i < ix.count; i += 3) tri(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)); else for (let i = 0; i < pos.count; i += 3) tri(i, i + 1, i + 2);
+    return s;
+  }
+  function ap3StairFinish(ctx) {
+    const p = ctx.p, ST = N.Apdaila && N.Apdaila.stairs;
+    if (!ST) return;
+    for (const it of p.items || []) {
+      if (!ST.isStairs(it)) continue;
+      const f = ST.of(it);
+      if (!f.tread && !f.riser && !f.rail) continue;
+      const grp = ctx.pick && ctx.pick.get(it.id);
+      if (!grp) continue;
+      const meshes = []; grp.traverse((m) => { if (m.isMesh && m.material && m.geometry && m.visible !== false) meshes.push(m); });
+      if (!meshes.length) { // instancijuotas daiktas: išskiriame jo egzempliorių į atskirus tinklelius (kad medžiagos būtų jo)
+        const alone = new T.Group();
+        ctx.root.traverse((im) => {
+          if (!im.isInstancedMesh || !im.userData.instIds) return;
+          const k = im.userData.instIds.indexOf(it.id);
+          if (k < 0) return;
+          const mx = new T.Matrix4().fromArray(im.instanceMatrix.array, k * 16);
+          const m = new T.Mesh(im.geometry, im.material);
+          m.matrixAutoUpdate = false; m.matrix.copy(mx); m.castShadow = im.castShadow; m.receiveShadow = true;
+          m.userData.shared = true; // geometrija bendra su kitais egzemplioriais – nenaikinti
+          alone.add(m); meshes.push(m);
+          const z = new T.Matrix4().makeScale(0, 0, 0); im.setMatrixAt(k, z); im.instanceMatrix.needsUpdate = true;
+        });
+        if (!meshes.length) continue;
+        Object.assign(alone.userData, { stage: 'interior', level: it.level || 0, part: 'item', pick: { kind: 'item', id: it.id } });
+        ctx.root.add(alone);
+      }
+      const solid = meshes.filter((m) => !((m.material.metalness || 0) >= 0.6)), metal = meshes.filter((m) => (m.material.metalness || 0) >= 0.6);
+      let treadM = null, riserM = [];
+      if (solid.length) {
+        const by = new Map(); solid.forEach((m) => by.set(m.material, (by.get(m.material) || []).concat(m)));
+        let best = null, bestA = -1;
+        for (const [mat, ms] of by) { const a = ms.reduce((s, m) => s + ap3UpArea(m.geometry), 0); if (a > bestA) { bestA = a; best = mat; } }
+        treadM = by.get(best); for (const [mat, ms] of by) if (mat !== best) riserM = riserM.concat(ms);
+      }
+      const apply = (list, id, kind) => { const pr = id && ST.product(id); if (!pr || !list || !list.length) return 0; const mat = ap3FinishMat(pr, kind); list.forEach((m) => { m.material = mat; m.userData.apFinish = kind; }); return list.length; };
+      apply(treadM, f.tread, 'tread'); apply(riserM, f.riser, 'riser'); apply(metal, f.rail, 'rail');
+      if (f.rail && !metal.length) grp.userData.apRailNote = 'no-rail-meshes';
+    }
+  }
+
+  /* ---------- aptvarai: laiptų angos ir atviri antresolės / galerijos kraštai viršutiniuose aukštuose ---------- */
+  const AP_GH = 1.0;
+  function ap3RailStyle(p, it) {
+    const ST = N.Apdaila && N.Apdaila.stairs, f = it && ST ? ST.of(it) : {}, pr = f.rail && ST.product(f.rail);
+    const gs = (p.interior || {}).guard || (p.apdaila || {}).guard;
+    const s = pr ? [pr.n, pr.mat, pr.col].join(' ') : gs || '';
+    if (/stikl|glass/i.test(s)) return { kind: 'glass', mat: plain('#2b2b2c', { roughness: 0.4, metalness: 0.8 }), name: pr ? pr.n : 'glass' };
+    if (/mediena|ąžuol|azuol|pušis|pusis|uosi|wood|medin/i.test(s)) return { kind: 'bars', mat: MATS.wood('#b08a5c'), name: pr ? pr.n : 'wood' };
+    if (/nerūd|nerud|inox|aliumin/i.test(s)) return { kind: 'bars', mat: plain('#b5b8bb', { roughness: 0.3, metalness: 0.85 }), name: pr ? pr.n : 'inox' };
+    if (/tros|cable/i.test(s)) return { kind: 'cable', mat: plain('#b5b8bb', { roughness: 0.3, metalness: 0.85 }), name: 'cable' };
+    return { kind: 'bars', mat: plain('#2b2b2c', { roughness: 0.4, metalness: 0.8 }), name: pr ? pr.n : 'steel' };
+  }
+  /** Vienas aptvaro ruožas a→b (plano cm) ant grindų y0 (m). */
+  function ap3GuardRun(g, st, a, b, y0) {
+    const L = G.dist(a, b); if (L < 8) return 0;
+    const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nn = [-u[1], u[0]], Ls = M(L);
+    const nP = Math.max(1, Math.ceil(Ls / 1.1)), top = y0 + AP_GH;
+    for (let i = 0; i <= nP; i++) { const s = (L * i) / nP; ap3Seg(g, st.mat, a, u, nn, Math.max(0, s - 2), Math.min(L, s + 2), -2, 2, y0, top); }
+    ap3Seg(g, st.mat, a, u, nn, 0, L, -2.5, 2.5, top - 0.04, top);
+    if (st.kind === 'glass') {
+      const gm = MATS.glass ? MATS.glass() : ap3Mat('#cfe4ee', { roughness: 0.05 });
+      ap3Seg(g, gm, a, u, nn, 3, L - 3, -0.6, 0.6, y0 + 0.1, top - 0.05);
+      ap3Seg(g, st.mat, a, u, nn, 0, L, -2, 2, y0 + 0.07, y0 + 0.1);
+    } else if (st.kind === 'cable') {
+      for (let k = 1; k <= 6; k++) ap3Seg(g, st.mat, a, u, nn, 0, L, -0.3, 0.3, y0 + 0.1 + k * 0.13, y0 + 0.1 + k * 0.13 + 0.006);
+    } else {
+      const nB = Math.max(2, Math.floor(L / 11));
+      for (let i = 1; i < nB; i++) { const s = (L * i) / nB; ap3Seg(g, st.mat, a, u, nn, s - 0.6, s + 0.6, -0.6, 0.6, y0 + 0.07, top - 0.04); }
+      ap3Seg(g, st.mat, a, u, nn, 0, L, -1.5, 1.5, y0 + 0.05, y0 + 0.09);
+    }
+    return 1;
+  }
+  const ap3DistSeg = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2)); return Math.hypot(q[0] - (a[0] + dx * t), q[1] - (a[1] + dy * t)); };
+  function ap3Guards(ctx) {
+    const p = ctx.p, out = { holes: 0, edges: 0 };
+    const top = N.topLevel ? N.topLevel(p) : 0;
+    for (const lv of p.levels || []) {
+      const li = lv.idx;
+      if (li < 1 && !(li === 0 && false)) continue;
+      const geom = ctx.ap3Geom && ctx.ap3Geom[li] ? ctx.ap3Geom[li] : ((ctx.ap3Geom = ctx.ap3Geom || {})[li] = N.levelGeom(p, li));
+      const nearWall = (q, tol) => geom.walls.some((w) => w.kind !== 'fence' && w.a && w.b && ap3DistSeg(q, w.a, w.b) <= (w.t || 12) / 2 + (tol == null ? 8 : tol));
+      const rooms = (p.rooms || []).filter((r) => (r.level || 0) === li && r.pts && r.pts.length >= 3 && !(N.isOutdoor && N.isOutdoor(r)));
+      const y0 = M(zOf(p, li)) + 0.012, g = new T.Group();
+      let n = 0;
+      // 1) laiptinės angos (laiptai žemesniame aukšte), be pakilimo pusės ir be ruožų prie sienų
+      for (const it of stairsItems(p, li - 1)) {
+        const foot = itemFoot(it), st = ap3RailStyle(p, it), path = N.stairWorldPath ? N.stairWorldPath(it) : null, end = path && path.length ? path[path.length - 1] : null;
+        if (!rooms.some((r) => G.inPoly(G.centroid(foot), r.pts))) continue;
+        let skip = -1;
+        if (end) { let bd = Infinity; for (let i = 0; i < foot.length; i++) { const a = foot[i], b = foot[(i + 1) % foot.length], d = ap3DistSeg(end, a, b); if (d < bd) { bd = d; skip = i; } } }
+        for (let i = 0; i < foot.length; i++) {
+          if (i === skip) continue;
+          const a = foot[i], b = foot[(i + 1) % foot.length], L = G.dist(a, b), step = 25, k = Math.max(1, Math.ceil(L / step));
+          let run = null;
+          for (let j = 0; j <= k; j++) {
+            const q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], free = !nearWall(q, 14);
+            if (free && !run) run = j; if ((!free || j === k) && run != null) { const j1 = free ? j : j - 1; if (j1 > run) { const qa = [a[0] + (b[0] - a[0]) * run / k, a[1] + (b[1] - a[1]) * run / k], qb = [a[0] + (b[0] - a[0]) * j1 / k, a[1] + (b[1] - a[1]) * j1 / k]; n += ap3GuardRun(g, st, qa, qb, y0); } run = null; }
+          }
+        }
+        out.holes++;
+      }
+      // 2) atviri kambario kraštai (antresolė, galerija): kraštas ne prie sienos ir už jo – ne kito vidaus kambario
+      for (const r of rooms) {
+        const sgn = ap3Area(r.pts) >= 0 ? 1 : -1, st = ap3RailStyle(p, null);
+        for (let i = 0; i < r.pts.length; i++) {
+          const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], L = G.dist(a, b); if (L < 60) continue;
+          const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nOut = [u[1] * sgn, -u[0] * sgn], k = Math.max(2, Math.ceil(L / 25));
+          let run = null;
+          for (let j = 0; j <= k; j++) {
+            const q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], po = [q[0] + nOut[0] * 25, q[1] + nOut[1] * 25];
+            const free = !nearWall(q, 14) && !rooms.some((o) => o !== r && G.inPoly(po, o.pts)) && !(li === 0);
+            if (free && run == null) run = j;
+            if ((!free || j === k) && run != null) {
+              const j1 = free ? j : j - 1;
+              if (j1 > run && (j1 - run) * L / k >= 50) { const qa = [a[0] + (b[0] - a[0]) * run / k, a[1] + (b[1] - a[1]) * run / k], qb = [a[0] + (b[0] - a[0]) * j1 / k, a[1] + (b[1] - a[1]) * j1 / k]; n += ap3GuardRun(g, st, qa, qb, y0); out.edges++; }
+              run = null;
+            }
+          }
+        }
+      }
+      if (n) { ap3Flush(ctx, g, li, 'guard'); (ctx.ap3Guards = ctx.ap3Guards || []).push({ li, runs: n }); }
+    }
+    void top;
+    return out;
+  }
+
+  (function () {
+    if (typeof buildItems !== 'function') return;
+    const orig = buildItems;
+    buildItems = function (ctx) {
+      const r = orig.apply(this, arguments);
+      try { ap3StairFinish(ctx); } catch (e) { console.error('3D: laiptų apdaila', e); }
+      try { ap3Guards(ctx); } catch (e) { console.error('3D: aptvarai', e); }
+      return r;
+    };
+  })();
