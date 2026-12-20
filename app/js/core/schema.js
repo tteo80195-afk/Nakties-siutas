@@ -44,6 +44,7 @@
       'rooms[].tileZones': { type: 'array', note: 'sienų plytelių zonos (apdaila-zonos.js): [{ preset, edge, s0, s1, y0, y1 (cm), mat, border?: { y, h, col } }]' },
       'rooms[].ceilP': { type: 'object', note: 'lubų šablono parametrų perrašymai (apdaila-lubu-sablonai.js)' },
       'openings[].sillMat': { type: 'string|object', note: 'palangė: gaminio id (LAN-07/08 …) arba { in?: id, out?: id } – vidaus / išorės' },
+      'rooms[].ceilH': { type: 'number', note: 'E13b: patalpos lubų aukštis, cm (neprivaloma; 50 … aukšto aukštis). Aukštesnės lubos – tuštuma (type void) viršutiniame aukšte virš patalpos' },
       'rooms[].secret': { type: 'boolean', note: 'E3.3: slaptas kambarys; secretKind: wall|bookcase|mirror|hatch; įėjimas – durys N.DOOR_TYPES secret-<kind> (apdaila-durys.js) su o.secretOf = kambario id arba r.hatch { x, y, w, d } cm (grindų liukas virš kambario)' },
       'items[stairs].finish': { type: 'string|object', note: 'laiptų (N.ITEMS[cat].stairs) apdaila: medžiagos id arba { tread?, riser?, rail? } – pakopos, kylis, turėklas' },
     },
@@ -130,6 +131,13 @@
       if (!isObj(it) || it.finish == null) return;
       if (N.ITEMS && N.ITEMS[it.cat] && !N.ITEMS[it.cat].stairs) W('items[' + i + '].finish – tik laiptams');
       slot(it.finish, 'items[' + i + '].finish', ['tread', 'riser', 'rail'], null);
+    });
+    // E13b: patalpos lubų aukštis r.ceilH – neprivalomas; netinkama vertė – įspėjimas (programa tada naudoja aukšto aukštį)
+    (Array.isArray(p.rooms) ? p.rooms : []).forEach((r, i) => {
+      if (!isObj(r) || r.ceilH == null) return;
+      const L = (Array.isArray(p.levels) ? p.levels : []).find((l) => isObj(l) && l.idx === r.level);
+      if (!isNum(r.ceilH) || r.ceilH < 50) W('rooms[' + i + '].ceilH – skaičius cm (≥ 50)');
+      else if (L && isNum(L.height) && r.ceilH > L.height) W('rooms[' + i + '].ceilH – ne daugiau už aukšto aukštį (' + L.height + ' cm); aukštesnėms luboms – tuštuma viršutiniame aukšte');
     });
     // E3.3 / E3.4: slaptas kambarys ir nuovažos – neprivalomi; netinkama forma – įspėjimas
     (Array.isArray(p.rooms) ? p.rooms : []).forEach((r, i) => {

@@ -988,6 +988,7 @@
       let h = `<div><h2>${out ? 'Lauko zona' : 'Patalpa'}</h2><label class="f">Pavadinimas<input id="f-name" type="text" value="${esc(r.name || '')}"></label>
         <div class="kpi" style="margin-top:10px"><div class="hi"><b>${f1(net)} m²</b><span>${out ? 'plotas' : 'naudingasis plotas'}</span></div>${!out && floorA - net > 0.05 ? `<div title="Grindys įrengiamos visame plote; dalis žemiau 1,6 m į plotą neįskaičiuojama (STR 2.02.01:2004 4.24 p.)"><b>${f1(floorA)} m²</b><span>grindų plotas (su dalimi žemiau 1,6 m)</span></div>` : ''}<div><b>${f1(bb.w / 100)}×${f1(bb.h / 100)}</b><span>m (pagal sienų ašis)</span></div></div>
         ${this.rectRoom(r) && !this.locked ? `<div class="g2" style="margin-top:10px"><label class="f">Plotis, m<input id="f-rw" type="text" inputmode="decimal" value="${N.fmtM(bb.w)}"></label><label class="f">Ilgis, m<input id="f-rh" type="text" inputmode="decimal" value="${N.fmtM(bb.h)}"></label></div><p class="mu">Keičiama dešinė arba apatinė siena; gretimi kambariai prisitaiko.</p>` : ''}
+        ${!out && !(N.isSpace && N.isSpace(r)) ? `<label class="f builder-only" style="margin-top:8px" title="Neprivaloma: žemesnės lubos šioje patalpoje. Aukštesnėms – viršutiniame aukšte virš patalpos nubraižykite „Tuštumą (antresolę)“.">Lubų aukštis, cm<input id="f-ceilh" type="number" min="200" max="${(N.getLevel(this.p, r.level) || {}).height || 280}" placeholder="${(N.getLevel(this.p, r.level) || {}).height || 280} (kaip aukšto)" value="${+r.ceilH > 0 ? +r.ceilH : ''}"></label>` : ''}
         <div class="types">${order.map((k) => `<button class="ty${r.type === k ? ' on' : ''}" data-settype="${k}"><i style="background:${N.ROOM_TYPES[k].c}"></i>${N.ROOM_TYPES[k].name}</button>`).join('')}</div></div>`;
       if (N.Norms && !out) h += N.Norms.ui.roomInfo(this, r); // šviesa, langų kryptys, aukštis po šlaitu
       if (N.Span && N.Span.roomPanelHTML && !out) h += N.Span.roomPanelHTML(this, r); // V2-E5: perdangos plokščių kryptis
@@ -2253,6 +2254,12 @@
         const err = m == null || m <= 0 ? N.t('Įveskite skaičių metrais, pvz. 4,5.') : N.roomSizeErr(G.rectPts(0, 0, ax === 'w' ? m : bb.w, ax === 'h' ? m : bb.h));
         if (err) { this.toast(err); this.renderPanel(); return; }
         this.setRoomSize(o, ax, N.clamp(m, 60, N.SIZE_MAX.side)); return;
+      }
+      if (id === 'f-ceilh' && o && this.sel.kind === 'room') { // E13b: patalpos lubų aukštis (≤ aukšto); tuščia – kaip aukšto
+        const H = (N.getLevel(p, o.level) || {}).height || 280, c = Math.round(+el.value);
+        if (!el.value || !(c > 0) || c >= H) { if (c > H) this.toast(N.t('Lubos negali būti aukščiau už aukštą ({h} cm). Aukštesnėms luboms viršutiniame aukšte virš patalpos nubraižykite „Tuštumą (antresolę)“.', { h: H })); delete o.ceilH; }
+        else o.ceilH = N.clamp(c, 200, H);
+        return this.commit();
       }
       if (id === 'f-name' && o) { o.name = el.value; this.p._rev++; this.plan.render(); if (!live) this.commit(); return; }
       if (id === 'f-lh') { N.getLevel(p, this.level).height = N.clamp(v, 200, 450); return this.commit(); }

@@ -10,14 +10,14 @@
  "levels": [
   {
    "idx": 0,
-   "height": 275,
+   "height": 305,
    "slab": 30
   },
   {
    "idx": 1,
    "height": 240,
    "slab": 30,
-   "knee": 150
+   "knee": 30
   }
  ],
  "rooms": [
@@ -68,6 +68,7 @@
      750
     ]
    ],
+   "ceilH": 275,
    "secret": true,
    "secretKind": "bookcase"
   },
@@ -93,7 +94,8 @@
      760,
      750
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r4",
@@ -117,7 +119,8 @@
      1055,
      750
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r5",
@@ -141,7 +144,8 @@
      1570,
      750
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r6",
@@ -165,7 +169,8 @@
      0,
      1310
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r7",
@@ -189,7 +194,8 @@
      885,
      1310
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r8",
@@ -213,7 +219,8 @@
      1235,
      1310
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r9",
@@ -237,7 +244,8 @@
      1660,
      1310
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r10",
@@ -261,7 +269,8 @@
      1730,
      1310
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r11",
@@ -309,7 +318,8 @@
      470,
      1837
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r13",
@@ -333,7 +343,8 @@
      725,
      1837
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r14",
@@ -357,7 +368,8 @@
      900,
      1837
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r15",
@@ -381,7 +393,8 @@
      1175,
      1837
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r16",
@@ -405,7 +418,8 @@
      1310,
      1837
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r17",
@@ -429,7 +443,8 @@
      1585,
      1837
     ]
-   ]
+   ],
+   "ceilH": 275
   },
   {
    "id": "r18",
@@ -478,12 +493,132 @@
      1550
     ]
    ]
+  },
+  {
+   "id": "r20",
+   "level": 1,
+   "type": "attic",
+   "name": "Pastogė Š",
+   "pts": [
+    [
+     0,
+     400
+    ],
+    [
+     1800,
+     400
+    ],
+    [
+     1800,
+     800
+    ],
+    [
+     0,
+     800
+    ]
+   ]
+  },
+  {
+   "id": "r21",
+   "level": 1,
+   "type": "attic",
+   "name": "Pastogė P",
+   "pts": [
+    [
+     0,
+     1550
+    ],
+    [
+     1800,
+     1550
+    ],
+    [
+     1800,
+     1837
+    ],
+    [
+     0,
+     1837
+    ]
+   ]
+  },
+  {
+   "id": "r22",
+   "level": 1,
+   "type": "attic",
+   "name": "Pastogė V",
+   "pts": [
+    [
+     0,
+     800
+    ],
+    [
+     450,
+     800
+    ],
+    [
+     450,
+     1550
+    ],
+    [
+     0,
+     1550
+    ]
+   ]
+  },
+  {
+   "id": "r23",
+   "level": 1,
+   "type": "attic",
+   "name": "Pastogė R",
+   "pts": [
+    [
+     1300,
+     800
+    ],
+    [
+     1800,
+     800
+    ],
+    [
+     1800,
+     1550
+    ],
+    [
+     1300,
+     1550
+    ]
+   ]
+  },
+  {
+   "id": "r24",
+   "level": 1,
+   "type": "attic",
+   "name": "Pastogė virš garažo",
+   "pts": [
+    [
+     1800,
+     0
+    ],
+    [
+     2408,
+     0
+    ],
+    [
+     2408,
+     700
+    ],
+    [
+     1800,
+     700
+    ]
+   ]
   }
  ],
  "walls": [],
  "openings": [
   {
-   "id": "w20",
+   "id": "w25",
    "level": 0,
    "kind": "window",
    "x": 250,
@@ -495,7 +630,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d21",
+   "id": "d26",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -507,7 +642,7 @@
    "handle": "lever"
   },
   {
-   "id": "d22",
+   "id": "d27",
    "level": 0,
    "kind": "door",
    "type": "secret-bookcase",
@@ -520,7 +655,7 @@
    "secretOf": "r2"
   },
   {
-   "id": "d23",
+   "id": "d28",
    "level": 0,
    "kind": "door",
    "type": "ext-steel",
@@ -532,7 +667,7 @@
    "handle": "lever"
   },
   {
-   "id": "w24",
+   "id": "w29",
    "level": 0,
    "kind": "window",
    "x": 1315,
@@ -544,7 +679,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d25",
+   "id": "d30",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -556,7 +691,7 @@
    "handle": "lever"
   },
   {
-   "id": "d26",
+   "id": "d31",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -568,7 +703,7 @@
    "handle": "lever"
   },
   {
-   "id": "w27",
+   "id": "w32",
    "level": 0,
    "kind": "window",
    "x": 0,
@@ -580,7 +715,7 @@
    "frame": "pvc"
   },
   {
-   "id": "w28",
+   "id": "w33",
    "level": 0,
    "kind": "window",
    "x": 0,
@@ -592,7 +727,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d29",
+   "id": "d34",
    "level": 0,
    "kind": "door",
    "type": "int-double",
@@ -604,7 +739,7 @@
    "handle": "lever"
   },
   {
-   "id": "d31",
+   "id": "d36",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -616,7 +751,7 @@
    "handle": "lever"
   },
   {
-   "id": "d32",
+   "id": "d37",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -628,7 +763,7 @@
    "handle": "lever"
   },
   {
-   "id": "d33",
+   "id": "d38",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -640,7 +775,7 @@
    "handle": "lever"
   },
   {
-   "id": "w34",
+   "id": "w39",
    "level": 0,
    "kind": "window",
    "x": 0,
@@ -652,7 +787,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d35",
+   "id": "d40",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -664,70 +799,10 @@
    "handle": "lever"
   },
   {
-   "id": "w36",
-   "level": 0,
-   "kind": "window",
-   "x": 600,
-   "y": 1837,
-   "w": 60,
-   "h": 90,
-   "sill": 140,
-   "style": "single",
-   "frame": "pvc"
-  },
-  {
-   "id": "d37",
-   "level": 0,
-   "kind": "door",
-   "type": "int-flat",
-   "x": 470,
-   "y": 1575,
-   "w": 80,
-   "h": 210,
-   "sill": 0,
-   "handle": "lever"
-  },
-  {
-   "id": "d38",
-   "level": 0,
-   "kind": "door",
-   "type": "int-flat",
-   "x": 805,
-   "y": 1310,
-   "w": 80,
-   "h": 210,
-   "sill": 0,
-   "handle": "lever"
-  },
-  {
-   "id": "w39",
-   "level": 0,
-   "kind": "window",
-   "x": 1040,
-   "y": 1837,
-   "w": 110,
-   "h": 150,
-   "sill": 85,
-   "style": "double",
-   "frame": "pvc"
-  },
-  {
-   "id": "d40",
-   "level": 0,
-   "kind": "door",
-   "type": "int-flat",
-   "x": 1040,
-   "y": 1310,
-   "w": 80,
-   "h": 210,
-   "sill": 0,
-   "handle": "lever"
-  },
-  {
    "id": "w41",
    "level": 0,
    "kind": "window",
-   "x": 1245,
+   "x": 600,
    "y": 1837,
    "w": 60,
    "h": 90,
@@ -740,6 +815,66 @@
    "level": 0,
    "kind": "door",
    "type": "int-flat",
+   "x": 470,
+   "y": 1575,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d43",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 805,
+   "y": 1310,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "w44",
+   "level": 0,
+   "kind": "window",
+   "x": 1040,
+   "y": 1837,
+   "w": 110,
+   "h": 150,
+   "sill": 85,
+   "style": "double",
+   "frame": "pvc"
+  },
+  {
+   "id": "d45",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1040,
+   "y": 1310,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "w46",
+   "level": 0,
+   "kind": "window",
+   "x": 1245,
+   "y": 1837,
+   "w": 60,
+   "h": 90,
+   "sill": 140,
+   "style": "single",
+   "frame": "pvc"
+  },
+  {
+   "id": "d47",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
    "x": 1175,
    "y": 1575,
    "w": 80,
@@ -748,7 +883,7 @@
    "handle": "lever"
   },
   {
-   "id": "w43",
+   "id": "w48",
    "level": 0,
    "kind": "window",
    "x": 1450,
@@ -760,7 +895,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d44",
+   "id": "d49",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -772,7 +907,7 @@
    "handle": "lever"
   },
   {
-   "id": "w45",
+   "id": "w50",
    "level": 0,
    "kind": "window",
    "x": 1800,
@@ -784,7 +919,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d46",
+   "id": "d51",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -796,7 +931,7 @@
    "handle": "lever"
   },
   {
-   "id": "d47",
+   "id": "d52",
    "level": 0,
    "kind": "door",
    "type": "garage",
@@ -807,7 +942,7 @@
    "sill": 0
   },
   {
-   "id": "d48",
+   "id": "d53",
    "level": 0,
    "kind": "door",
    "type": "int-fire",
@@ -821,7 +956,7 @@
  ],
  "items": [
   {
-   "id": "s30",
+   "id": "s35",
    "level": 0,
    "cat": "stairs-u",
    "x": 1060,
@@ -839,19 +974,19 @@
   "exposed": "flat",
   "windows": [
    {
-    "id": "sw49",
+    "id": "sw54",
     "preset": "sky-78x140",
     "x": 875,
     "y": 1025
    },
    {
-    "id": "rwxpz6x3p",
+    "id": "rw65k98bs",
     "preset": "dormer-gable",
     "x": 733,
     "y": 1700
    },
    {
-    "id": "rwk6skzm0",
+    "id": "rwh113cbn",
     "preset": "dormer-gable",
     "x": 1017,
     "y": 1700
@@ -1030,36 +1165,61 @@
     "accent": "null",
     "tile": "null",
     "skirt": "null"
+   },
+   "r20": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r21": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r22": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r23": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r24": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
    }
   },
   "o": {
-   "d21": {
-    "type": "\"int-flat\"",
-    "color": "null",
-    "handle": "\"lever\""
-   },
-   "d22": {
-    "type": "\"int-flat\"",
-    "color": "null",
-    "handle": "\"lever\""
-   },
-   "d23": {
-    "type": "\"ext-steel\"",
-    "color": "null",
-    "handle": "\"lever\""
-   },
-   "d25": {
-    "type": "\"int-flat\"",
-    "color": "null",
-    "handle": "\"lever\""
-   },
    "d26": {
     "type": "\"int-flat\"",
     "color": "null",
     "handle": "\"lever\""
    },
-   "d29": {
-    "type": "\"int-double\"",
+   "d27": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d28": {
+    "type": "\"ext-steel\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d30": {
+    "type": "\"int-flat\"",
     "color": "null",
     "handle": "\"lever\""
    },
@@ -1068,17 +1228,12 @@
     "color": "null",
     "handle": "\"lever\""
    },
-   "d32": {
-    "type": "\"int-flat\"",
+   "d34": {
+    "type": "\"int-double\"",
     "color": "null",
     "handle": "\"lever\""
    },
-   "d33": {
-    "type": "\"int-flat\"",
-    "color": "null",
-    "handle": "\"lever\""
-   },
-   "d35": {
+   "d36": {
     "type": "\"int-flat\"",
     "color": "null",
     "handle": "\"lever\""
@@ -1103,29 +1258,44 @@
     "color": "null",
     "handle": "\"lever\""
    },
-   "d44": {
+   "d43": {
     "type": "\"int-flat\"",
     "color": "null",
     "handle": "\"lever\""
    },
-   "d46": {
+   "d45": {
     "type": "\"int-flat\"",
     "color": "null",
     "handle": "\"lever\""
    },
    "d47": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d49": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d51": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d52": {
     "type": "\"garage\"",
     "color": "null",
     "handle": "null"
    },
-   "d48": {
+   "d53": {
     "type": "\"int-fire\"",
     "color": "null",
     "handle": "\"lever\""
    }
   },
   "i": {
-   "s30": {
+   "s35": {
     "cat": "\"stairs-u\"",
     "color": "null",
     "top": "null"

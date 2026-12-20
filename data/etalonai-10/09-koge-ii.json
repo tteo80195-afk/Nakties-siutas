@@ -247,11 +247,11 @@
      0
     ],
     [
-     845,
+     840,
      0
     ],
     [
-     845,
+     840,
      335
     ],
     [
@@ -271,11 +271,11 @@
      335
     ],
     [
-     845,
+     840,
      335
     ],
     [
-     845,
+     840,
      425
     ],
     [
@@ -295,11 +295,11 @@
      425
     ],
     [
-     845,
+     840,
      425
     ],
     [
-     845,
+     840,
      570
     ],
     [
@@ -319,11 +319,11 @@
      570
     ],
     [
-     845,
+     840,
      570
     ],
     [
-     845,
+     840,
      861.9999999999999
     ],
     [
@@ -339,7 +339,7 @@
    "name": "Pokój 3",
    "pts": [
     [
-     845,
+     840,
      0
     ],
     [
@@ -351,7 +351,7 @@
      590
     ],
     [
-     845,
+     840,
      590
     ]
    ]
@@ -363,7 +363,7 @@
    "name": "Łazienka",
    "pts": [
     [
-     845,
+     840,
      590
     ],
     [
@@ -375,13 +375,37 @@
      861.9999999999999
     ],
     [
-     845,
+     840,
      861.9999999999999
     ]
    ]
   },
   {
    "id": "r16",
+   "level": 1,
+   "type": "void",
+   "name": "Antresolė virš svetainės",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     395,
+     0
+    ],
+    [
+     395,
+     861.9999999999999
+    ],
+    [
+     0,
+     861.9999999999999
+    ]
+   ]
+  },
+  {
+   "id": "r17",
    "level": 0,
    "type": "terrace",
    "name": "Taras",
@@ -408,7 +432,7 @@
  "walls": [],
  "openings": [
   {
-   "id": "w17",
+   "id": "w18",
    "level": 0,
    "kind": "window",
    "x": 0,
@@ -420,7 +444,7 @@
    "frame": "pvc"
   },
   {
-   "id": "w18",
+   "id": "w19",
    "level": 0,
    "kind": "window",
    "x": 0,
@@ -432,7 +456,7 @@
    "frame": "pvc"
   },
   {
-   "id": "w19",
+   "id": "w20",
    "level": 0,
    "kind": "window",
    "x": 205,
@@ -444,7 +468,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d20",
+   "id": "d21",
    "level": 0,
    "kind": "door",
    "type": "int-double",
@@ -456,7 +480,7 @@
    "handle": "lever"
   },
   {
-   "id": "w21",
+   "id": "w22",
    "level": 0,
    "kind": "window",
    "x": 555,
@@ -468,7 +492,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d22",
+   "id": "d23",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -480,7 +504,7 @@
    "handle": "lever"
   },
   {
-   "id": "d24",
+   "id": "d25",
    "level": 0,
    "kind": "door",
    "type": "ext-steel",
@@ -492,7 +516,7 @@
    "handle": "lever"
   },
   {
-   "id": "w25",
+   "id": "w26",
    "level": 0,
    "kind": "window",
    "x": 910,
@@ -504,7 +528,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d26",
+   "id": "d27",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -516,7 +540,7 @@
    "handle": "lever"
   },
   {
-   "id": "w27",
+   "id": "w28",
    "level": 0,
    "kind": "window",
    "x": 1116,
@@ -528,7 +552,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d28",
+   "id": "d29",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -540,7 +564,7 @@
    "handle": "lever"
   },
   {
-   "id": "d29",
+   "id": "d30",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -552,7 +576,7 @@
    "handle": "lever"
   },
   {
-   "id": "d30",
+   "id": "d31",
    "level": 0,
    "kind": "door",
    "type": "int-flat",
@@ -564,7 +588,7 @@
    "handle": "lever"
   },
   {
-   "id": "w31",
+   "id": "w32",
    "level": 1,
    "kind": "window",
    "x": 620,
@@ -576,7 +600,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d32",
+   "id": "d33",
    "level": 1,
    "kind": "door",
    "type": "int-flat",
@@ -588,7 +612,7 @@
    "handle": "lever"
   },
   {
-   "id": "w33",
+   "id": "w34",
    "level": 1,
    "kind": "window",
    "x": 620,
@@ -600,7 +624,7 @@
    "frame": "pvc"
   },
   {
-   "id": "d34",
+   "id": "d35",
    "level": 1,
    "kind": "door",
    "type": "int-flat",
@@ -612,7 +636,7 @@
    "handle": "lever"
   },
   {
-   "id": "w35",
+   "id": "w36",
    "level": 1,
    "kind": "window",
    "x": 1116,
@@ -624,11 +648,11 @@
    "frame": "pvc"
   },
   {
-   "id": "d36",
+   "id": "d37",
    "level": 1,
    "kind": "door",
    "type": "int-flat",
-   "x": 845,
+   "x": 840,
    "y": 380,
    "w": 80,
    "h": 210,
@@ -636,11 +660,11 @@
    "handle": "lever"
   },
   {
-   "id": "w37",
+   "id": "w38",
    "level": 1,
    "kind": "window",
-   "x": 1116,
-   "y": 725,
+   "x": 980,
+   "y": 861.9999999999999,
    "w": 60,
    "h": 90,
    "sill": 140,
@@ -648,11 +672,11 @@
    "frame": "pvc"
   },
   {
-   "id": "d38",
+   "id": "d39",
    "level": 1,
    "kind": "door",
    "type": "int-flat",
-   "x": 845,
+   "x": 840,
    "y": 725,
    "w": 80,
    "h": 210,
@@ -662,7 +686,7 @@
  ],
  "items": [
   {
-   "id": "s23",
+   "id": "s24",
    "level": 0,
    "cat": "stairs-straight",
    "x": 620,
@@ -702,9 +726,9 @@
     "cfg": {}
    },
    {
-    "id": "s-room-r16",
+    "id": "s-room-r17",
     "kind": "deck",
-    "ref": "room:r16",
+    "ref": "room:r17",
     "cfg": {}
    },
    {
@@ -836,30 +860,32 @@
     "accent": "null",
     "tile": "null",
     "skirt": "null"
+   },
+   "r17": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
    }
   },
   "o": {
-   "d20": {
+   "d21": {
     "type": "\"int-double\"",
     "color": "null",
     "handle": "\"lever\""
    },
-   "d22": {
+   "d23": {
     "type": "\"int-flat\"",
     "color": "null",
     "handle": "\"lever\""
    },
-   "d24": {
+   "d25": {
     "type": "\"ext-steel\"",
     "color": "null",
     "handle": "\"lever\""
    },
-   "d26": {
-    "type": "\"int-flat\"",
-    "color": "null",
-    "handle": "\"lever\""
-   },
-   "d28": {
+   "d27": {
     "type": "\"int-flat\"",
     "color": "null",
     "handle": "\"lever\""
@@ -874,29 +900,34 @@
     "color": "null",
     "handle": "\"lever\""
    },
-   "d32": {
+   "d31": {
     "type": "\"int-flat\"",
     "color": "null",
     "handle": "\"lever\""
    },
-   "d34": {
+   "d33": {
     "type": "\"int-flat\"",
     "color": "null",
     "handle": "\"lever\""
    },
-   "d36": {
+   "d35": {
     "type": "\"int-flat\"",
     "color": "null",
     "handle": "\"lever\""
    },
-   "d38": {
+   "d37": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d39": {
     "type": "\"int-flat\"",
     "color": "null",
     "handle": "\"lever\""
    }
   },
   "i": {
-   "s23": {
+   "s24": {
     "cat": "\"stairs-straight\"",
     "color": "null",
     "top": "null"
