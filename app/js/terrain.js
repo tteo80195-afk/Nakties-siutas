@@ -12,6 +12,7 @@
   const N = (window.N = window.N || {});
   const G = N.G;
   const BASE = -45; // natūralios žemės aukštis lygiame sklype
+  const TOPSOIL = 25; // augalinio sluoksnio storis, cm (savininko sprendimas D3-B 2026-12-20; LT tipinė vertė – prielaida)
   const MARGIN = 120; // horizontali aikštelė aplink namą, cm
   const RET = 30; // CED-02: aukščių skirtumas > 30 cm → atraminė sienelė (p.site.talus – šlaitai iki 1 m)
   const RET_TALUS = 100;
@@ -487,7 +488,7 @@
   function earthworks(p) {
     const I = info(p);
     if (I.ew) return I.ew;
-    const res = { cut: 0, fill: 0, zones: [], pad: { cut: 0, fill: 0 }, house: { cut: 0, fill: 0 }, cutAll: 0, fillAll: 0 };
+    const res = { cut: 0, fill: 0, zones: [], pad: { cut: 0, fill: 0 }, house: { cut: 0, fill: 0, topsoil: 0 }, cutAll: 0, fillAll: 0 };
     I.ew = res;
     if (!I.rect && !I.zones.length) return res;
     const S = I.site;
@@ -509,7 +510,7 @@
     const flatNoPad = I.flat && I.zb == null;
     if (!(flatNoPad && !I.zones.length)) {
       const st = 25;
-      let cut = 0, fill = 0, hc = 0, hf = 0;
+      let cut = 0, fill = 0, hc = 0, hf = 0, ht = 0;
       const r = I.rect, R = MARGIN + 1000;
       let x0 = S.x, x1 = S.x + S.w, y0 = S.y, y1 = S.y + S.d;
       if (!I.zones.length && r) { x0 = Math.max(S.x, r.x0 - R); x1 = Math.min(S.x + S.w, r.x1 + R); y0 = Math.max(S.y, r.y0 - R); y1 = Math.min(S.y + S.d, r.y1 + R); }
@@ -527,11 +528,19 @@
           if (inH && !levelUnder) continue;
           const nat = natural(p, x, y, I);
           const d = ((inH ? (flatNoPad ? nat : BASE) : ground(p, x, y)) - nat) * wx * wy;
-          if (inH) { if (d > 0) hf += d; else hc -= d; } else if (d > 0) fill += d; else cut -= d;
+          if (inH) {
+            if (d > 0) hf += d;
+            else {
+              // D3 (savininko sprendimas, variantas B): po namu iškasamas ir augalinis sluoksnis, kurį jau nuima PAR-04 – iškasos tūris
+              // mažinamas sluoksnio tūriu (ne daugiau nei iškasos gylis toje vietoje)
+              const dep = -d / (wx * wy), tv = Math.min(dep, TOPSOIL) * wx * wy;
+              hc += -d - tv; ht += tv;
+            }
+          } else if (d > 0) fill += d; else cut -= d;
         }
       }
       res.pad = { cut: cut / 1e6, fill: fill / 1e6 }; // cm³ → m³
-      res.house = { cut: hc / 1e6, fill: hf / 1e6 };
+      res.house = { cut: hc / 1e6, fill: hf / 1e6, topsoil: ht / 1e6 }; // topsoil – augalinio sluoksnio tūris (m³), jau išskaičiuotas iš cut (PAR-04 jį nuima)
     }
     res.cut = res.pad.cut + res.zones.reduce((a, z) => a + z.cut, 0);
     res.fill = res.pad.fill + res.zones.reduce((a, z) => a + z.fill, 0);
@@ -822,7 +831,7 @@
     return Math.abs(m) < 0.005 ? '±0,00' : s;
   };
 
-  N.Terrain = { BASE, MARGIN, info, padRect: (p) => { const I = info(p); return I.rect ? I.pad || (I.pad = padRect(I)) : null; }, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, wallSummary, earthworks, foundation, stripSection, zoneAt: (p, x, y) => zoneAt(info(p), x, y), presetPoints, contours, fmtZ, siteOf, RET, isFlat: (p) => info(p).flat && info(p).zb == null && !info(p).zones.length && !(info(p).ramps || []).length, rampCut, rampInfo, rampsOf: (p) => info(p).ramps };
+  N.Terrain = { BASE, MARGIN, TOPSOIL, info, padRect: (p) => { const I = info(p); return I.rect ? I.pad || (I.pad = padRect(I)) : null; }, natural: (p, x, y) => natural(p, x, y), ground, platform: (p, x, y) => { const I = info(p); return platform(p, x, y, natural(p, x, y, I), I); }, houseRect, retainingWalls, wallSummary, earthworks, foundation, stripSection, zoneAt: (p, x, y) => zoneAt(info(p), x, y), presetPoints, contours, fmtZ, siteOf, RET, isFlat: (p) => info(p).flat && info(p).zb == null && !info(p).zones.length && !(info(p).ramps || []).length, rampCut, rampInfo, rampsOf: (p) => info(p).ramps };
   /* ---------- Sklypo paruošimo pasiūlymai be AI (6 užduotis) ----------
      Taisyklės pagal natūralaus reljefo aukščių skirtumą po namu (dz): A – aikštelė išlyginama iki grindų pagrindo (−45) su atraminėmis sienutėmis;
      B – cokolinis aukštas: žemė keičiama tik po namu, žemoje pusėje aukštesnis cokolis ir gilesni pamatai; C – aukšti pamatai: poliai, žemė nekeičiama,
