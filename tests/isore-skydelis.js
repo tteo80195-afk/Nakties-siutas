@@ -57,6 +57,17 @@ const chk = (c, m) => { if (c) { ok++; console.log('  ✓ ' + m); } else { bad++
   chk(nc === 1, 'kaminas pridėtas');
   h = await html();
   chk(/Latakai ir lietvamzdžiai/.test(h) && /lietvamzdžių/.test(h), 'latakų / lietvamzdžių santrauka');
+  // terasos aikštelė ant žalio stogo: skydelio mygtukai
+  await pg.evaluate(() => { N.App.newFromTemplate('zalias-130'); N.App.select({ kind: 'roof', id: 'main' }); });
+  await wait(600);
+  chk(/data-k="add"/.test(await html()), 'žaliam stogui rodomas „Pridėti“ aikštelę');
+  await pg.evaluate(() => document.querySelector('[data-act="deck"][data-k="add"]').click());
+  await wait(500);
+  const dk1 = await pg.evaluate(() => (N.App.p.roof.deck || {}).w);
+  chk(dk1 > 200 && /data-k="\+"/.test(await html()), 'aikštelė pridėta: ' + dk1 + ' cm, rodomi Didinti / Mažinti / Pašalinti');
+  await pg.evaluate(() => document.querySelector('[data-act="deck"][data-k="x"]').click());
+  await wait(400);
+  chk(await pg.evaluate(() => !N.App.p.roof.deck), 'aikštelė pašalinta');
   console.log('3. Fasadas');
   await pg.evaluate(() => N.App.select({ kind: 'facadeZone', key: 'x', role: 'main' }));
   await wait(1500);
