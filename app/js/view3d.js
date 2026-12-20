@@ -2046,7 +2046,7 @@ vec3 NamasAgX( vec3 color ) {
     for (const it of p.items || []) {
       if (!ST.isStairs(it)) continue;
       const f = ST.of(it);
-      if (!f.tread && !f.riser && !f.rail) continue;
+      if (!f.tread && !f.riser && !f.rail && !f.post && !f.baluster && !f.stringer) continue;
       const grp = ctx.pick && ctx.pick.get(it.id);
       if (!grp) continue;
       const meshes = []; grp.traverse((m) => { if (m.isMesh && m.material && m.geometry && m.visible !== false) meshes.push(m); });
@@ -2076,7 +2076,7 @@ vec3 NamasAgX( vec3 color ) {
         treadM = by.get(best); for (const [mat, ms] of by) if (mat !== best) riserM = riserM.concat(ms);
       }
       const apply = (list, id, kind) => { const pr = id && ST.product(id); if (!pr || !list || !list.length) return 0; const mat = ap3FinishMat(pr, kind); list.forEach((m) => { m.material = mat; m.userData.apFinish = kind; }); return list.length; };
-      apply(treadM, f.tread, 'tread'); apply(riserM, f.riser, 'riser'); apply(metal, f.rail, 'rail');
+      apply(treadM, f.tread, 'tread'); apply(riserM, f.riser || f.stringer, 'riser'); apply(metal, f.rail || f.post || f.baluster, 'rail');
       if (f.rail && !metal.length) grp.userData.apRailNote = 'no-rail-meshes';
     }
   }
@@ -2084,7 +2084,7 @@ vec3 NamasAgX( vec3 color ) {
   /* ---------- aptvarai: laiptų angos ir atviri antresolės / galerijos kraštai viršutiniuose aukštuose ---------- */
   const AP_GH = 1.0;
   function ap3RailStyle(p, it) {
-    const ST = N.Apdaila && N.Apdaila.stairs, f = it && ST ? ST.of(it) : {}, pr = f.rail && ST.product(f.rail);
+    const ST = N.Apdaila && N.Apdaila.stairs, f = it && ST ? ST.of(it) : {}, pr = (f.rail || f.baluster) && ST.product(f.rail || f.baluster);
     const gs = (p.interior || {}).guard || (p.apdaila || {}).guard;
     const s = pr ? [pr.n, pr.mat, pr.col].join(' ') : gs || '';
     if (/stikl|glass/i.test(s)) return { kind: 'glass', mat: plain('#2b2b2c', { roughness: 0.4, metalness: 0.8 }), name: pr ? pr.n : 'glass' };

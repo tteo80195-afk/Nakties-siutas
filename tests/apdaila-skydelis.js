@@ -155,6 +155,8 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(/Grindys/.test(zn.groups) && /Langai/.test(zn.groups) && /Durys/.test(zn.groups) && zn.nb > 5 && zn.sum > 1000, 'BOM: grindys, langai, durys, kiekiai ir sumos', zn.groups + ' n=' + zn.nb);
   const gl = await pg.evaluate(() => { const D = N.APDAILA; return { tiles: Object.values(N.MAT).filter((m) => m.group === 'tile').length, joint: typeof N.Apdaila.zones.borders[1].id, gloss: !!N.MAT['tile-white-metro'] }; });
   chk(gl.tiles > 50, 'plytelių sąrašas pakankamas zonoms', JSON.stringify(gl));
+  const swg = await pg.evaluate(() => { const p = N.App.p, d = p.openings.find((o) => o.kind === 'door' && !(N.DOOR_TYPES[o.type] || {}).ext); d.type = 'secret-bookcase'; d.open = 0; N.App.commit(); N.App.select({ kind: 'opening', id: d.id }); return new Promise((r) => setTimeout(() => { const b = document.querySelector('#pb [data-ap-oswing]'); const had = !!b; if (b) b.click(); setTimeout(() => r({ had, open: p.openings.find((o) => o.id === d.id).open }), 300); }, 700)); });
+  chk(swg.had && swg.open === 80, 'knygų lentynos durys: mygtukas atidaro lentyną (o.open = 80)', JSON.stringify(swg));
   chk(errs.length === 0, 'be klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log('APDAILA SKYDELIS: ' + (failN ? 'KLAIDA ' : 'OK ') + okN + '/' + (okN + failN));
   await b.close(); srv.close(); process.exit(failN ? 1 : 0);
