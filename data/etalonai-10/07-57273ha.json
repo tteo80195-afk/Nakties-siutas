@@ -1,0 +1,1417 @@
+{
+ "v": 1,
+ "name": "Etalonas 7: Plan 57273HA (Architectural Designs)",
+ "template": null,
+ "settings": {
+  "extWall": 30,
+  "intWall": 12,
+  "userHeight": 180
+ },
+ "levels": [
+  {
+   "idx": -1,
+   "height": 300,
+   "slab": 30
+  },
+  {
+   "idx": 0,
+   "height": 275,
+   "slab": 30
+  }
+ ],
+ "rooms": [
+  {
+   "id": "r1",
+   "level": 0,
+   "type": "dining",
+   "name": "Valgomasis",
+   "pts": [
+    [
+     740,
+     600
+    ],
+    [
+     1140,
+     600
+    ],
+    [
+     1140,
+     955
+    ],
+    [
+     740,
+     955
+    ]
+   ]
+  },
+  {
+   "id": "r2",
+   "level": 0,
+   "type": "kitchen",
+   "name": "Virtuvė",
+   "pts": [
+    [
+     1140,
+     600
+    ],
+    [
+     1765,
+     600
+    ],
+    [
+     1765,
+     955
+    ],
+    [
+     1140,
+     955
+    ]
+   ]
+  },
+  {
+   "id": "r3",
+   "level": 0,
+   "type": "storage",
+   "name": "Sandėliukas",
+   "pts": [
+    [
+     1765,
+     600
+    ],
+    [
+     1860,
+     600
+    ],
+    [
+     1860,
+     955
+    ],
+    [
+     1765,
+     955
+    ]
+   ]
+  },
+  {
+   "id": "r4",
+   "level": 0,
+   "type": "laundry",
+   "name": "Skalbykla",
+   "pts": [
+    [
+     1860,
+     600
+    ],
+    [
+     2065,
+     600
+    ],
+    [
+     2065,
+     955
+    ],
+    [
+     1860,
+     955
+    ]
+   ]
+  },
+  {
+   "id": "r5",
+   "level": 0,
+   "type": "hall",
+   "name": "Purvo kambarys",
+   "pts": [
+    [
+     2065,
+     600
+    ],
+    [
+     2300,
+     600
+    ],
+    [
+     2300,
+     955
+    ],
+    [
+     2065,
+     955
+    ]
+   ]
+  },
+  {
+   "id": "r6",
+   "level": 0,
+   "type": "living",
+   "name": "Didžioji svetainė",
+   "pts": [
+    [
+     740,
+     955
+    ],
+    [
+     1785,
+     955
+    ],
+    [
+     1785,
+     1460
+    ],
+    [
+     740,
+     1460
+    ]
+   ]
+  },
+  {
+   "id": "r7",
+   "level": 0,
+   "type": "corridor",
+   "name": "Balkono koridorius",
+   "pts": [
+    [
+     1785,
+     955
+    ],
+    [
+     2135,
+     955
+    ],
+    [
+     2135,
+     1460
+    ],
+    [
+     1785,
+     1460
+    ]
+   ]
+  },
+  {
+   "id": "r8",
+   "level": 0,
+   "type": "hall",
+   "name": "Prieškambaris",
+   "pts": [
+    [
+     2135,
+     955
+    ],
+    [
+     2300,
+     955
+    ],
+    [
+     2300,
+     1460
+    ],
+    [
+     2135,
+     1460
+    ]
+   ]
+  },
+  {
+   "id": "r9",
+   "level": 0,
+   "type": "bedroom",
+   "name": "Miegamasis 2",
+   "pts": [
+    [
+     740,
+     1460
+    ],
+    [
+     1155,
+     1460
+    ],
+    [
+     1155,
+     1778
+    ],
+    [
+     740,
+     1778
+    ]
+   ]
+  },
+  {
+   "id": "r10",
+   "level": 0,
+   "type": "bath",
+   "name": "Vonia",
+   "pts": [
+    [
+     1155,
+     1460
+    ],
+    [
+     1355,
+     1460
+    ],
+    [
+     1355,
+     1778
+    ],
+    [
+     1155,
+     1778
+    ]
+   ]
+  },
+  {
+   "id": "r11",
+   "level": 0,
+   "type": "kids",
+   "name": "Miegamasis 3",
+   "pts": [
+    [
+     1355,
+     1460
+    ],
+    [
+     1770,
+     1460
+    ],
+    [
+     1770,
+     1778
+    ],
+    [
+     1355,
+     1778
+    ]
+   ]
+  },
+  {
+   "id": "r12",
+   "level": 0,
+   "type": "wc",
+   "name": "WC",
+   "pts": [
+    [
+     1770,
+     1460
+    ],
+    [
+     1860,
+     1460
+    ],
+    [
+     1860,
+     1778
+    ],
+    [
+     1770,
+     1778
+    ]
+   ]
+  },
+  {
+   "id": "r13",
+   "level": 0,
+   "type": "office",
+   "name": "Kabinetas",
+   "pts": [
+    [
+     1860,
+     1460
+    ],
+    [
+     2300,
+     1460
+    ],
+    [
+     2300,
+     1778
+    ],
+    [
+     1860,
+     1778
+    ]
+   ]
+  },
+  {
+   "id": "r14",
+   "level": 0,
+   "type": "bedroom",
+   "name": "Pagr. miegamasis",
+   "pts": [
+    [
+     2300,
+     0
+    ],
+    [
+     3231,
+     0
+    ],
+    [
+     3231,
+     445
+    ],
+    [
+     2300,
+     445
+    ]
+   ]
+  },
+  {
+   "id": "r15",
+   "level": 0,
+   "type": "bath",
+   "name": "Pagr. vonia",
+   "pts": [
+    [
+     2300,
+     445
+    ],
+    [
+     2850,
+     445
+    ],
+    [
+     2850,
+     800
+    ],
+    [
+     2300,
+     800
+    ]
+   ]
+  },
+  {
+   "id": "r16",
+   "level": 0,
+   "type": "wardrobe",
+   "name": "Drabužinė",
+   "pts": [
+    [
+     2850,
+     445
+    ],
+    [
+     3231,
+     445
+    ],
+    [
+     3231,
+     800
+    ],
+    [
+     2850,
+     800
+    ]
+   ]
+  },
+  {
+   "id": "r17",
+   "level": 0,
+   "type": "garage",
+   "name": "Garažas",
+   "pts": [
+    [
+     0,
+     980.0000000000001
+    ],
+    [
+     740,
+     980.0000000000001
+    ],
+    [
+     740,
+     1778
+    ],
+    [
+     0,
+     1778
+    ]
+   ]
+  },
+  {
+   "id": "r18",
+   "level": -1,
+   "type": "garage",
+   "name": "Dirbtuvės",
+   "pts": [
+    [
+     0,
+     600
+    ],
+    [
+     1625,
+     600
+    ],
+    [
+     1625,
+     835
+    ],
+    [
+     0,
+     835
+    ]
+   ]
+  },
+  {
+   "id": "r19",
+   "level": -1,
+   "type": "corridor",
+   "name": "Laiptinė",
+   "pts": [
+    [
+     1625,
+     600
+    ],
+    [
+     2095,
+     600
+    ],
+    [
+     2095,
+     835
+    ],
+    [
+     1625,
+     835
+    ]
+   ]
+  },
+  {
+   "id": "r20",
+   "level": -1,
+   "type": "wc",
+   "name": "WC apačioje",
+   "pts": [
+    [
+     2095,
+     600
+    ],
+    [
+     2300,
+     600
+    ],
+    [
+     2300,
+     835
+    ],
+    [
+     2095,
+     835
+    ]
+   ]
+  },
+  {
+   "id": "r21",
+   "level": -1,
+   "type": "garage",
+   "name": "Eksponavimo garažas",
+   "pts": [
+    [
+     0,
+     835
+    ],
+    [
+     2300,
+     835
+    ],
+    [
+     2300,
+     1778
+    ],
+    [
+     0,
+     1778
+    ]
+   ]
+  }
+ ],
+ "walls": [],
+ "openings": [
+  {
+   "id": "w22",
+   "level": 0,
+   "kind": "window",
+   "x": 940,
+   "y": 600,
+   "w": 160,
+   "h": 150,
+   "sill": 85,
+   "style": "double",
+   "frame": "pvc"
+  },
+  {
+   "id": "d23",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 940,
+   "y": 955,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "w24",
+   "level": 0,
+   "kind": "window",
+   "x": 1455,
+   "y": 600,
+   "w": 180,
+   "h": 150,
+   "sill": 85,
+   "style": "double",
+   "frame": "pvc"
+  },
+  {
+   "id": "d25",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1455,
+   "y": 955,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d26",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1765,
+   "y": 780,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d27",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1965,
+   "y": 955,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "w28",
+   "level": 0,
+   "kind": "window",
+   "x": 740,
+   "y": 970,
+   "w": 10,
+   "h": 150,
+   "sill": 85,
+   "style": "double",
+   "frame": "pvc"
+  },
+  {
+   "id": "d29",
+   "level": 0,
+   "kind": "door",
+   "type": "int-double",
+   "x": 1785,
+   "y": 1210,
+   "w": 140,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d31",
+   "level": 0,
+   "kind": "door",
+   "type": "ext-steel",
+   "x": 2300,
+   "y": 1210,
+   "w": 100,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "w32",
+   "level": 0,
+   "kind": "window",
+   "x": 950,
+   "y": 1778,
+   "w": 165,
+   "h": 150,
+   "sill": 85,
+   "style": "double",
+   "frame": "pvc"
+  },
+  {
+   "id": "d33",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 950,
+   "y": 1460,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "w34",
+   "level": 0,
+   "kind": "window",
+   "x": 1255,
+   "y": 1778,
+   "w": 60,
+   "h": 90,
+   "sill": 140,
+   "style": "single",
+   "frame": "pvc"
+  },
+  {
+   "id": "d35",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1255,
+   "y": 1460,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "w36",
+   "level": 0,
+   "kind": "window",
+   "x": 1565,
+   "y": 1778,
+   "w": 165,
+   "h": 150,
+   "sill": 85,
+   "style": "double",
+   "frame": "pvc"
+  },
+  {
+   "id": "d37",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1565,
+   "y": 1460,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d38",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 1770,
+   "y": 1620,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "w39",
+   "level": 0,
+   "kind": "window",
+   "x": 2080,
+   "y": 1778,
+   "w": 175,
+   "h": 150,
+   "sill": 85,
+   "style": "double",
+   "frame": "pvc"
+  },
+  {
+   "id": "d40",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 2000,
+   "y": 1460,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "w41",
+   "level": 0,
+   "kind": "window",
+   "x": 2765,
+   "y": 0,
+   "w": 180,
+   "h": 150,
+   "sill": 85,
+   "style": "double",
+   "frame": "pvc"
+  },
+  {
+   "id": "d42",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 2575,
+   "y": 445,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "w43",
+   "level": 0,
+   "kind": "window",
+   "x": 2575,
+   "y": 800,
+   "w": 60,
+   "h": 90,
+   "sill": 140,
+   "style": "single",
+   "frame": "pvc"
+  },
+  {
+   "id": "d44",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 2575,
+   "y": 445,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d45",
+   "level": 0,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 3040,
+   "y": 445,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d46",
+   "level": 0,
+   "kind": "door",
+   "type": "garage-double",
+   "x": 370,
+   "y": 1778,
+   "w": 500,
+   "h": 220,
+   "sill": 0
+  },
+  {
+   "id": "d47",
+   "level": 0,
+   "kind": "door",
+   "type": "int-fire",
+   "x": 740,
+   "y": 1220,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d48",
+   "level": -1,
+   "kind": "door",
+   "type": "int-fire",
+   "x": 1625,
+   "y": 720,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d50",
+   "level": -1,
+   "kind": "door",
+   "type": "int-flat",
+   "x": 2095,
+   "y": 720,
+   "w": 80,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  },
+  {
+   "id": "d51",
+   "level": -1,
+   "kind": "door",
+   "type": "garage-double",
+   "x": 1150,
+   "y": 1778,
+   "w": 500,
+   "h": 220,
+   "sill": 0
+  },
+  {
+   "id": "d52",
+   "level": -1,
+   "kind": "door",
+   "type": "int-fire",
+   "x": 1860,
+   "y": 835,
+   "w": 90,
+   "h": 210,
+   "sill": 0,
+   "handle": "lever"
+  }
+ ],
+ "items": [
+  {
+   "id": "s30",
+   "level": 0,
+   "cat": "stairs-u",
+   "x": 1960,
+   "y": 1210,
+   "rot": 0,
+   "w": 220,
+   "d": 280
+  },
+  {
+   "id": "s49",
+   "level": -1,
+   "cat": "stairs-u",
+   "x": 1860,
+   "y": 720,
+   "rot": 0,
+   "w": 220,
+   "d": 280
+  }
+ ],
+ "roof": {
+  "type": "gable",
+  "pitch": 33.7,
+  "overhang": 50,
+  "cover": "roof-concrete-graphite",
+  "exposed": "flat"
+ },
+ "exterior": {
+  "facade": "fac-wood-grey",
+  "accent": null,
+  "plinth": "#55595f",
+  "frame": "#2f3338",
+  "foundation": "PAM-01"
+ },
+ "site": {
+  "w": 5400,
+  "d": 4000,
+  "x": -1100,
+  "y": -1100,
+  "fence": "fence-panel",
+  "ground": "grass",
+  "confirmed": true,
+  "objects": [
+   {
+    "id": "s-fence",
+    "kind": "fence",
+    "ref": "fence",
+    "cfg": {}
+   },
+   {
+    "id": "s-lawn-rest",
+    "kind": "lawn",
+    "ref": "lawn-rest",
+    "cfg": {}
+   }
+  ],
+  "slope": "slope",
+  "relief": {
+   "key": "slope",
+   "dz": 300,
+   "dir": 90
+  },
+  "points": [
+   {
+    "id": "elsjfamr",
+    "x": -1100,
+    "y": -1100,
+    "z": 105,
+    "src": "grid"
+   },
+   {
+    "id": "eunq1jo9",
+    "x": 258,
+    "y": -1100,
+    "z": 30,
+    "src": "grid"
+   },
+   {
+    "id": "ef7uwgpf",
+    "x": 1616,
+    "y": -1100,
+    "z": -45,
+    "src": "grid"
+   },
+   {
+    "id": "el2rwidd",
+    "x": 2958,
+    "y": -1100,
+    "z": -120,
+    "src": "grid"
+   },
+   {
+    "id": "ew709h5l",
+    "x": 4300,
+    "y": -1100,
+    "z": -195,
+    "src": "grid"
+   },
+   {
+    "id": "edgap551",
+    "x": -1100,
+    "y": -105,
+    "z": 105,
+    "src": "grid"
+   },
+   {
+    "id": "e7r2u3lh",
+    "x": 258,
+    "y": -105,
+    "z": 30,
+    "src": "grid"
+   },
+   {
+    "id": "exuml0ei",
+    "x": 1616,
+    "y": -105,
+    "z": -45,
+    "src": "grid"
+   },
+   {
+    "id": "ejeiik55",
+    "x": 2958,
+    "y": -105,
+    "z": -120,
+    "src": "grid"
+   },
+   {
+    "id": "e7jpobst",
+    "x": 4300,
+    "y": -105,
+    "z": -195,
+    "src": "grid"
+   },
+   {
+    "id": "e92b2ceg",
+    "x": -1100,
+    "y": 889,
+    "z": 105,
+    "src": "grid"
+   },
+   {
+    "id": "eqxuwqx8",
+    "x": 258,
+    "y": 889,
+    "z": 30,
+    "src": "grid"
+   },
+   {
+    "id": "e4yihg28",
+    "x": 1616,
+    "y": 889,
+    "z": -45,
+    "src": "grid"
+   },
+   {
+    "id": "epugp4bk",
+    "x": 2958,
+    "y": 889,
+    "z": -120,
+    "src": "grid"
+   },
+   {
+    "id": "e3re5i1t",
+    "x": 4300,
+    "y": 889,
+    "z": -195,
+    "src": "grid"
+   },
+   {
+    "id": "ezy0g5j0",
+    "x": -1100,
+    "y": 1895,
+    "z": 105,
+    "src": "grid"
+   },
+   {
+    "id": "excqvgd4",
+    "x": 258,
+    "y": 1895,
+    "z": 30,
+    "src": "grid"
+   },
+   {
+    "id": "eq7v5xf3",
+    "x": 1616,
+    "y": 1895,
+    "z": -45,
+    "src": "grid"
+   },
+   {
+    "id": "eahv6z8u",
+    "x": 2958,
+    "y": 1895,
+    "z": -120,
+    "src": "grid"
+   },
+   {
+    "id": "ev0hts8k",
+    "x": 4300,
+    "y": 1895,
+    "z": -195,
+    "src": "grid"
+   },
+   {
+    "id": "erxzltng",
+    "x": -1100,
+    "y": 2900,
+    "z": 105,
+    "src": "grid"
+   },
+   {
+    "id": "e1yc9yrj",
+    "x": 258,
+    "y": 2900,
+    "z": 30,
+    "src": "grid"
+   },
+   {
+    "id": "ep66g1xh",
+    "x": 1616,
+    "y": 2900,
+    "z": -45,
+    "src": "grid"
+   },
+   {
+    "id": "esog1pzn",
+    "x": 2958,
+    "y": 2900,
+    "z": -120,
+    "src": "grid"
+   },
+   {
+    "id": "ef9z637f",
+    "x": 4300,
+    "y": 2900,
+    "z": -195,
+    "src": "grid"
+   }
+  ],
+  "walkout": true
+ },
+ "etalonas": "57273ha",
+ "wallProps": {},
+ "schema": 2,
+ "ui": {
+  "version": "simple"
+ },
+ "sections": [],
+ "prov": {
+  "v": 1,
+  "r": {
+   "r1": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r2": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r3": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r4": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r5": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r6": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r7": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r8": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r9": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r10": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r11": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r12": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r13": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r14": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r15": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r16": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r17": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r18": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r19": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r20": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   },
+   "r21": {
+    "floor": "null",
+    "wall": "null",
+    "accent": "null",
+    "tile": "null",
+    "skirt": "null"
+   }
+  },
+  "o": {
+   "d23": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d25": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d26": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d27": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d29": {
+    "type": "\"int-double\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d31": {
+    "type": "\"ext-steel\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d33": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d35": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d37": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d38": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d40": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d42": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d44": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d45": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d46": {
+    "type": "\"garage-double\"",
+    "color": "null",
+    "handle": "null"
+   },
+   "d47": {
+    "type": "\"int-fire\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d48": {
+    "type": "\"int-fire\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d50": {
+    "type": "\"int-flat\"",
+    "color": "null",
+    "handle": "\"lever\""
+   },
+   "d51": {
+    "type": "\"garage-double\"",
+    "color": "null",
+    "handle": "null"
+   },
+   "d52": {
+    "type": "\"int-fire\"",
+    "color": "null",
+    "handle": "\"lever\""
+   }
+  },
+  "i": {
+   "s30": {
+    "cat": "\"stairs-u\"",
+    "color": "null",
+    "top": "null"
+   },
+   "s49": {
+    "cat": "\"stairs-u\"",
+    "color": "null",
+    "top": "null"
+   }
+  }
+ },
+ "ramps": [
+  {
+   "id": "rmpz51t9ll",
+   "type": "straight",
+   "fromLevel": -1,
+   "toLevel": 0,
+   "width": 350,
+   "x": 1150,
+   "y": 1793,
+   "dir": 90,
+   "side": 1,
+   "len": 2050,
+   "pts": [
+    [
+     1150,
+     1793
+    ],
+    [
+     1150,
+     3843
+    ]
+   ]
+  }
+ ]
+}
