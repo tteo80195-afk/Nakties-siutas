@@ -34,10 +34,10 @@ const SPEC = [
     src: { w: 11.8, d: 8.1, levels: 2, naud: 110.63, garage: 18.39, ridge: 7.98, roof: { types: ['gable'], pitch: 40 }, roomsExact: true,
       rooms: [[0, 'Wiatrołap', 'hall', 3.97], [0, 'Komunikacja', 'corridor', 8.36], [0, 'Kuchnia z jadalnią', 'kitchen', 11.13], [0, 'Pokój dzienny', 'living', 18.73], [0, 'Łazienka', 'bath', 5.52], [0, 'Garaż', 'garage', 18.39], [0, 'Kotłownia', 'tech', 6.25],
         [1, 'Komunikacja', 'corridor', 5.52], [1, 'Łazienka', 'bath', 8.39], [1, 'Pokój 1', 'bedroom', 11.57], [1, 'Pokój 2', 'bedroom', 17.26], [1, 'Pokój 3', 'bedroom', 13.93]],
-      features: ['garazas', 'mansarda', 'balkonas'], knee: 101, pastabos: 'Spausdinimo versija: visų patalpų plotai, kampas 40°, aukštis 7,98 m, pusaukštė sienelė 1,01 m. PL naudingas plotas mansardoje skaičiuojamas 1,4–2,2 m aukštyje 50 %, programa – be dalies žemiau 1,6 m (STR).' },
+      features: ['garazas', 'mansarda', 'balkonas'], knee: 101, pastabos: 'Spausdinimo versija: visų patalpų plotai (parteris 72,35 su garažu, poddasze 56,67), kampas 40°, aukštis 7,98 m, pusaukštė sienelė 1,01 m, mūrinis (lengvo karkaso variantas „~7 % didesnis plotas“ – t. y. storos mūro sienos). Atkūrimas: parteris mūrinis (laikančios 25 + tinkas = 28 cm, pertvaros 11,5 + tinkas = 14,5 cm), pastogė – GK pertvaros 12 cm; kambarių dydžiai suderinti pagal programos rodomą plotą (be dalies žemiau 1,6 m, be laiptų angos). Kambarių padėtis – prielaida (brėžinio nenaudojame). PL katalogas mansardą skaičiuoja 1,4–2,2 m zoną 50 % – su programos pusaukštės sienelės apibrėžimu (vidinis paviršius) tai duotų ≈ 51 m² vietoj 56,67, o LT taisyklė (be < 1,6 m) – 56,0 m², todėl lyginama LT plotais.' },
     build: { extWall: 44, levels: [{ idx: 0, height: 265, slab: 30 }, { idx: 1, height: 250, slab: 30, knee: 101 }], roof: { type: 'gable', pitch: 40, overhang: 50 }, facade: 'fac-plaster-cream',
       blocks: [
-        { lv: 0, x0: 0, y0: 0, x1: 11.36, y1: 7.66, dir: 'cols', strips: [
+        { lv: 0, x0: 0, y0: 0, x1: 11.36, y1: 7.66, dir: 'cols', mur: { bearing: [1, 2] }, strips: [
           [['Kotłownia', 'tech', 6.25], ['Garaż', 'garage', 18.39, { garageDoor: 1, via: 'Kotłownia' }]],
           [['Łazienka', 'bath', 5.52], ['Komunikacja', 'corridor', 8.36, { stairs: 'stairs-l' }], ['Wiatrołap', 'hall', 3.97, { entry: 1 }]],
           [['Pokój dzienny', 'living', 18.73], ['Kuchnia z jadalnią', 'kitchen', 11.13]]] },
@@ -45,7 +45,7 @@ const SPEC = [
           [['Pokój 2', 'bedroom', 17.26]],
           [['Łazienka', 'bath', 8.39], ['Komunikacja', 'corridor', 5.52]],
           [['Pokój 1', 'bedroom', 11.57], ['Pokój 3', 'kids', 13.93]]] }],
-      api: [['balcony', 1, 'E', 300]] },
+      api: [['balcony', 1, 'E', 300]], fit: 8, snap: 1 }, // E13c: Pro-Arte brėžiniai – cm tikslumu
   },
   {
     nr: 3, id: 'igor-polo', vardas: 'Igor Polo 656 (Archeton)', tipas: 'Paprastas 2 aukštų', tikslas: 95,
@@ -236,7 +236,8 @@ const SPACE = { void: 1, attic: 1 }; // E13b: tuštuma / neįrengta pastogė –
 /** Blokas → stačiakampiai kambariai. Juostų storis ir kambarių ilgis parenkami taip, kad GRYNASIS plotas (tarp sienų paviršių:
     išorinė siena – pusė extWall, vidinė – pusė 12 cm) būtų lygus šaltinio plotui; jei bloko plotas su šaltiniu nesutampa –
     likutis paskirstomas proporcingai (tai ir matuoja testas). half(side) – pusė sienos bloko krašte (išorinė / vidinė). */
-function pack(b, half) {
+function pack(b, half, snap = 5) {
+  const rS = (v) => Math.round(v / snap) * snap; // E13c: sienų padėties žingsnis (numatytasis 5 cm; build.snap)
   const X0 = b.x0 * 100, Y0 = b.y0 * 100, X1 = b.x1 * 100, Y1 = b.y1 * 100;
   const rows = b.dir !== 'cols', L = rows ? X1 - X0 : Y1 - Y0, T = rows ? Y1 - Y0 : X1 - X0;
   const hL0 = half(rows ? 'W' : 'N'), hL1 = half(rows ? 'E' : 'S'), hT0 = half(rows ? 'N' : 'W'), hT1 = half(rows ? 'S' : 'E'), hi = INT / 2;
@@ -249,13 +250,13 @@ function pack(b, half) {
   const out = [];
   let t0 = rows ? Y0 : X0;
   b.strips.forEach((s, si) => {
-    const th = tn[si] * kT + tw(si), t1 = si === nS - 1 ? (rows ? Y1 : X1) : r5(t0 + th);
+    const th = tn[si] * kT + tw(si), t1 = si === nS - 1 ? (rows ? Y1 : X1) : rS(t0 + th);
     const tnet = t1 - t0 - tw(si), n = s.length;
     const lw = (j) => (j === 0 ? hL0 : hi) + (j === n - 1 ? hL1 : hi);
     const ln = s.map((rm) => (rm[2] * 1e4) / tnet), kL = (L - s.reduce((m, rm, j) => m + lw(j), 0)) / ln.reduce((m, v) => m + v, 0);
     let l0 = rows ? X0 : Y0;
     s.forEach((rm, ri) => {
-      const l1 = ri === n - 1 ? (rows ? X1 : Y1) : r5(l0 + ln[ri] * kL + lw(ri));
+      const l1 = ri === n - 1 ? (rows ? X1 : Y1) : rS(l0 + ln[ri] * kL + lw(ri));
       const rc = rows ? { x0: l0, y0: t0, x1: l1, y1: t1 } : { x0: t0, y0: l0, x1: t1, y1: l1 };
       out.push({ name: rm[0], type: rm[1], a: rm[2], o: Object.assign(b.ceilH && !SPACE[rm[1]] ? { ceilH: b.ceilH } : {}, rm[3] || {}), rc, lv: b.lv, outdoor: !!b.outdoor });
       l0 = l1;
@@ -298,16 +299,25 @@ function extEdges(R, same) {
   return out.sort((a, b) => b.len - a.len);
 }
 const PRI = { corridor: 5, hall: 4, living: 3, dining: 2, kitchen: 2 };
-function buildBase(S) {
+function buildBase(S, adj) {
   const B = S.build;
   let all = [];
   const ext = (B.extWall || 40) / 2;
-  B.blocks.forEach((b) => {
+  const mur = []; // E13c: mūrinės sienos – {lv, vert, c (cm), bearing} (taikoma naršyklėje per wallProps)
+  B.blocks.forEach((b0) => {
+    // E13c: derinimas – kambario tikslinis plotas pakoreguojamas pagal programos plotą (adj, žr. fitAreas)
+    const b = adj ? Object.assign({}, b0, { strips: b0.strips.map((st) => st.map((rm) => { const k = adj[b0.lv + ':' + rm[0]]; return k ? [rm[0], rm[1], rm[2] * k, rm[3]] : rm; })) }) : b0;
     // bloko kraštas, besiliečiantis su kitu to paties aukšto bloku, – vidinė siena
     const touch = (side) => B.blocks.some((q) => q !== b && q.lv === b.lv && !q.outdoor && (
       side === 'W' ? q.x1 === b.x0 && q.y0 < b.y1 && q.y1 > b.y0 : side === 'E' ? q.x0 === b.x1 && q.y0 < b.y1 && q.y1 > b.y0 :
       side === 'N' ? q.y1 === b.y0 && q.x0 < b.x1 && q.x1 > b.x0 : q.y0 === b.y1 && q.x0 < b.x1 && q.x1 > b.x0));
-    all = all.concat(pack(b, (side) => (b.outdoor ? 0 : touch(side) ? INT / 2 : ext)));
+    const part = pack(b, (side) => (b.outdoor ? 0 : touch(side) ? INT / 2 : ext), B.snap || 5);
+    all = all.concat(part);
+    if (b.mur) { // juostų ribos (b.mur.bearing – ribų indeksai 1..n−1) – laikančios sienos, kitos bloko pertvaros – mūrinės
+      const rows = b.dir !== 'cols', t0s = [...new Set(part.map((R) => (rows ? R.rc.y0 : R.rc.x0)))].sort((x, y) => x - y);
+      mur.push({ lv: b.lv, all: true, box: [b.x0 * 100, b.y0 * 100, b.x1 * 100, b.y1 * 100] });
+      (b.mur.bearing || []).forEach((i) => mur.push({ lv: b.lv, vert: !rows, c: t0s[i] }));
+    }
   });
   let n = 0;
   const id = (k) => k + (++n);
@@ -376,7 +386,25 @@ function buildBase(S) {
     exterior: { facade: B.facade || 'fac-plaster-white', accent: null, plinth: '#55595f', frame: '#2f3338', foundation: 'PAM-01' },
     site: Object.assign({ w: 3000, d: 2400, x: -900, y: -700, fence: 'fence-panel', ground: 'grass' }, B.site || {}),
   };
+  if (mur.length) Object.defineProperty(p, '_mur', { value: mur, enumerable: false });
   return p;
+}
+/* E13c: mūrinės vidinės sienos (naršyklėje): laikančios – silikatų blokeliai 250 mm + tinkas 2×15 = 28 cm (wallProps, bearing),
+   kitos bloko pertvaros – 115 mm + tinkas = 14,5 cm; be mur – numatytoji pertvara (settings.intWall 12 cm). Tikras PL mūrinio namo
+   parteris: laikančios 24–25 cm ir pertvaros 12 cm, grynasis plotas matuojamas tarp tinkuotų paviršių. */
+function applyMur(p, mur) {
+  const W = N.Core.walls;
+  const lvls = [...new Set(mur.map((m) => m.lv))];
+  lvls.forEach((lv) => {
+    const lines = mur.filter((m) => m.lv === lv && !m.all), boxes = mur.filter((m) => m.lv === lv && m.all);
+    const inBox = (q) => boxes.some((m) => q[0] >= m.box[0] - 1 && q[0] <= m.box[2] + 1 && q[1] >= m.box[1] - 1 && q[1] <= m.box[3] + 1);
+    N.levelGeom(p, lv).walls.filter((w) => w.derived && !w.ext && inBox(w.a) && inBox(w.b)).forEach((w) => {
+      const on = lines.some((m) => (m.vert ? Math.abs(w.a[0] - m.c) < 1 && Math.abs(w.b[0] - m.c) < 1 : Math.abs(w.a[1] - m.c) < 1 && Math.abs(w.b[1] - m.c) < 1));
+      const props = on ? { asm: 'ASM-INT-SIL175', set: { core: 250 }, bearing: true } : { asm: 'ASM-INT-SIL175', set: { core: 115 } };
+      (w.keys || (w.key ? [w.key] : [])).forEach((k) => W.setProps(p, k, Object.assign({}, props, { set: Object.assign({}, props.set) })));
+    });
+  });
+  p._rev = (p._rev || 0) + 1;
 }
 
 /* ---------- Naršyklė: programos API veiksmai ir eksportas ---------- */
@@ -391,13 +419,37 @@ const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html
   await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-mission-off', '1'); });
   await pg.reload(); await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES, null, { timeout: 60000 });
+  await pg.addScriptTag({ content: 'window.__applyMur = ' + applyMur.toString() });
   fs.mkdirSync(OUT, { recursive: true });
   const src = [];
   for (const S of SPEC) {
-    const base = buildBase(S);
-    const res = await pg.evaluate(({ base, api }) => {
+    /* E13c: derinimas (build.fit – iteracijų skaičius; tik kai šaltinis pateikia kiekvieno kambario plotą): kaip vartotojas, perstumiantis
+       sienas, kol programos rodomas plotas lygus katalogo plotui. Programos plotas (N.Core.areas.roomArea) jau įvertina tikrą sienų storį,
+       mansardos dalį žemiau 1,6 m ir laiptų angą – todėl tikslinis plotas pakoreguojamas k ← k · a0 / a ir blokai perpakuojami. */
+    let adj = null;
+    if (S.build.fit && S.src.roomsExact) {
+      adj = {};
+      let best = null; // geriausia iteracija (mažiausia vidutinė paklaida)
+      for (let it = 0; it < S.build.fit; it++) {
+        const bb = buildBase(S, adj);
+        const got = await pg.evaluate(({ base, mur }) => {
+          const A = N.App; A.setProject(N.normalize(JSON.parse(JSON.stringify(base))), true);
+          if (mur) window.__applyMur(A.p, mur);
+          const o = {}; A.p.rooms.forEach((r) => (o[r.level + ':' + r.name] = N.Core.areas.roomArea(A.p, r))); return o;
+        }, { base: bb, mur: bb._mur || null });
+        let worst = 0, sum = 0;
+        const cur = Object.assign({}, adj);
+        S.src.rooms.forEach(([lv, nm, , a0]) => { const k = lv + ':' + nm, a = got[k]; if (a > 0) { const e = Math.abs(a - a0) / a0; adj[k] = (adj[k] || 1) * a0 / a; worst = Math.max(worst, e); sum += e; } });
+        if (!best || sum < best.sum) best = { sum, adj: cur };
+        console.log('  derinimas ' + (it + 1) + ': vidutinis nuokrypis ' + (100 * sum / S.src.rooms.length).toFixed(1) + ' %, didžiausias ' + (100 * worst).toFixed(1) + ' %');
+      }
+      adj = best.adj;
+    }
+    const base = buildBase(S, adj);
+    const res = await pg.evaluate(({ base, api, mur }) => {
       const A = N.App; A.setProject(N.normalize(JSON.parse(JSON.stringify(base))), true);
       const p = A.p, msgs = [];
+      if (mur) window.__applyMur(p, mur);
       const rid = (nm) => (p.rooms.find((r) => r.name === nm) || {}).id;
       for (const st of api || []) {
         const [k, a1, a2, a3] = st;
@@ -427,7 +479,7 @@ const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html
       const out = N.clone(p);
       ['id', 'created', 'updated', '_rev', 'sim'].forEach((k) => delete out[k]);
       return { out, msgs };
-    }, { base, api: S.build.api });
+    }, { base, api: S.build.api, mur: base._mur || null });
     const file = String(S.nr).padStart(2, '0') + '-' + S.id + '.json';
     fs.writeFileSync(path.join(OUT, file), JSON.stringify(res.out, null, 1) + '\n');
     src.push(Object.assign({ nr: S.nr, id: S.id, failas: file, vardas: S.vardas, tipas: S.tipas, tikslas: S.tikslas, url: S.url, api: res.msgs }, S.src));
