@@ -2,12 +2,36 @@
 /* E5: 3D šablonų miniatiūros. Playwright atidaro kiekvieną šabloną (29 esami + N.TEMPLATES_PLUS), palaukia 3D vaizdo
    (vaizdas iš lauko, numatytoji kamera, be pjūvio) ir įrašo app/img/sablonai/<id>.jpg (320 × 200, JPEG ≤ ~20 kB).
    Sąrašas su dydžiais (kortelės žino, kurios miniatiūros yra; ?v= – naršyklės talpyklai) – app/js/p-sablonai-thumbs.js (N.TPL_THUMBS).
-   Paleidimas: node tools/sablonu-miniatiuros.js [--only id1,id2] [--missing]   (ilgai: ~3 s šablonui) */
+   Paleidimas: node tools/sablonu-miniatiuros.js [--only id1,id2] [--missing] [--changed] [--seed]   (ilgai: ~3 s šablonui) */
 const fs = require('fs'), path = require('path');
 const L = require('./sablonai-lib');
 const OUT = path.join(L.ROOT, 'app', 'img', 'sablonai');
 const IDX = path.join(L.ROOT, 'app', 'js', 'p-sablonai-thumbs.js');
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+// Papildomų šablonų aprašų maiša (be meta): --changed perkuria tik tas miniatiūras, kurių aprašas pasikeitė (ar naujas)
+const vm = require('vm'), crypto = require('crypto');
+function descHashes() {
+  const ctx = { window: {} }; ctx.window.N = ctx.N = {};
+  ['p-sablonai-inf.js', 'p-sablonai-gen.js'].forEach((f) => { const fp = path.join(L.ROOT, 'app', 'js', f); if (fs.existsSync(fp)) vm.runInNewContext(fs.readFileSync(fp, 'utf8'), ctx); });
+  const h = {};
+  [].concat(ctx.N.TPL_INF || [], ctx.N.TPL_GEN || []).forEach((d) => { const x = Object.assign({}, d); delete x.meta; h[d.id] = crypto.createHash('sha1').update(JSON.stringify(x)).digest('hex').slice(0, 10); });
+  return h;
+}
+function oldHashes() {
+  const ctx = { window: {} }; ctx.window.N = ctx.N = {};
+  try { vm.runInNewContext(fs.readFileSync(IDX, 'utf8'), ctx); } catch (e) { /* pirmas kartas */ }
+  return ctx.N.TPL_THUMBS_H || {};
+}
+function writeIdx(map, hashes) {
+  fs.writeFileSync(IDX, `/* E5: iš anksto sugeneruotos 3D šablonų miniatiūros app/img/sablonai/<id>.jpg (id → dydis baitais).\n   TPL_THUMBS_H – papildomų šablonų aprašų maiša (tools/sablonu-miniatiuros.js --changed).\n   Sugeneruota tools/sablonu-miniatiuros.js – ranka nekeisti. */\nwindow.N = window.N || {};\nN.TPL_THUMBS = ${JSON.stringify(map)};\nN.TPL_THUMBS_H = ${JSON.stringify(hashes)};\n`);
+}
+const H = descHashes();
+if (process.argv.includes('--seed')) { // tik įrašo dabartinių aprašų maišas (miniatiūros laikomos atitinkančiomis)
+  const ctx = { window: {} }; ctx.window.N = ctx.N = {}; vm.runInNewContext(fs.readFileSync(IDX, 'utf8'), ctx);
+  writeIdx(ctx.N.TPL_THUMBS || {}, Object.fromEntries(Object.keys(H).filter((id) => (ctx.N.TPL_THUMBS || {})[id]).map((id) => [id, H[id]])));
+  console.log('maišos įrašytos: ' + Object.keys(H).length);
+  process.exit(0);
+}
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -16,7 +40,9 @@ const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.a
   let ids = await pg.evaluate(() => N.TEMPLATES.map((t) => t.id).concat(N.TEMPLATES_PLUS.map((t) => t.id)));
   const only = arg('--only');
   if (only) ids = ids.filter((id) => only.split(',').includes(id));
-  if (process.argv.includes('--missing')) ids = ids.filter((id) => !fs.existsSync(path.join(OUT, id + '.jpg')));
+  const OH = oldHashes();
+  if (process.argv.includes('--changed')) ids = ids.filter((id) => !fs.existsSync(path.join(OUT, id + '.jpg')) || (H[id] && OH[id] !== H[id]));
+  else if (process.argv.includes('--missing')) ids = ids.filter((id) => !fs.existsSync(path.join(OUT, id + '.jpg')));
   console.log('šablonų: ' + ids.length);
   const t0 = Date.now();
   for (let i = 0; i < ids.length; i++) {
@@ -65,7 +91,9 @@ const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.a
   const all = await pg.evaluate(() => N.TEMPLATES.map((t) => t.id).concat(N.TEMPLATES_PLUS.map((t) => t.id)));
   const map = {};
   all.forEach((id) => { const f = path.join(OUT, id + '.jpg'); if (fs.existsSync(f)) map[id] = fs.statSync(f).size; });
-  fs.writeFileSync(IDX, `/* E5: iš anksto sugeneruotos 3D šablonų miniatiūros app/img/sablonai/<id>.jpg (id → dydis baitais).\n   Sugeneruota tools/sablonu-miniatiuros.js – ranka nekeisti. */\nwindow.N = window.N || {};\nN.TPL_THUMBS = ${JSON.stringify(map)};\n`);
+  const hs = {};
+  all.forEach((id) => { if (!map[id] || !H[id]) return; hs[id] = ids.includes(id) || OH[id] === undefined || OH[id] === H[id] ? H[id] : OH[id]; });
+  writeIdx(map, hs);
   console.log(`MINIATIŪROS: ${Object.keys(map).length}/${all.length}` + (errs.length ? ' · pageerror: ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); srv.close();
 })();

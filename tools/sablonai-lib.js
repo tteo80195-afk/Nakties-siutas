@@ -50,6 +50,20 @@ function calibrateOne(d) {
     if (A <= T * 1.08) break;
   }
   k = kp; d.k = kp; if (sp) d.s = sp; else delete d.s; // mastelis, kuriuo sukurtas p
+  // vis dar per didelis – kompaktiškas mažo namo išdėstymas (N.TplPlus compact: be drabužinės, skalbyklos, techninės; siauras koridorius)
+  if (A > T * 1.08 && !['T', 'U', 'atrium'].includes(d.form)) {
+    let g = 1, best = null;
+    for (let i = 0; i < 7; i++) {
+      d.compact = +g.toFixed(4); d.k = 0.62; delete d.s;
+      const p2 = N.TplPlus.build(d), A2 = N.Norms.areas(p2).naud;
+      if (!best || Math.abs(A2 - T) < Math.abs(best.A - T)) best = { p: p2, A: A2, g: d.compact };
+      if (Math.abs(A2 - T) / T < 0.025) break;
+      const g2 = N.clamp(g * Math.pow(T / A2, 0.85), 0.85, 1.6);
+      if (Math.abs(g2 - g) < 0.003) break;
+      g = g2;
+    }
+    if (best.A < A) { p = best.p; A = best.A; d.compact = best.g; k = 0.62; d.k = 0.62; } else { delete d.compact; d.k = kp; if (sp) d.s = sp; }
+  }
   let errs = errsOf(p), rb = roomBad(p);
   const k0 = k;
   for (let i = 0; i < 4 && errs.some((x) => x.code === 'attic') && d.fl === '1.5'; i++) {

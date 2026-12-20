@@ -4140,6 +4140,12 @@
   "Pastogė (neįrengta)": "Attic (unfinished)",
   "Neįrengta pastogė": "Unfinished attic",
   "Neįrengta pastogė (atskirai)": "Unfinished attic (separately)",
+  "rūsiai – papildomai": "basements – extra",
+  "{f} namui {a} m² per mažai – sukūrėme artimiausios formos: {g}. Formą ir dydį galėsite keisti plane.": "{a} m² is too small for this shape ({f}) – we created the nearest shape: {g}. You can change shape and size in the plan.",
+  "Mažiausias {fl} namas su {n} miegam. – apie {a} m² (prašėte {b} m²), todėl sukūrėme jį.": "The smallest {fl} house with {n} bedrooms is about {a} m² (you asked for {b} m²), so we created that.",
+  "Didžiausias toks namas – apie {a} m² (prašėte {b} m²).": "The largest such house is about {a} m² (you asked for {b} m²).",
+  "Tikras projektas": "Real project",
+  "šaltinis": "source",
   "Antresolės turėklas": "Mezzanine railing",
   };
   for (const k in d) if (!d[k]) delete d[k];

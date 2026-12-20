@@ -5,7 +5,7 @@
    2) Kiekvieną eilutę (realus namas: aukštai, rūsys, miegamieji, naudingas plotas, plano forma, stogas, kambariai)
       paverčia šablono aprašu N.TplPlus kūrėjui (app/js/p-sablonai.js).
    3) Naršyklėje parenka mastelį pagal naudingąjį plotą (±15 %), patikrina normas ir įrašo app/js/p-sablonai-inf.js.
-   Paleidimas: node tools/sablonai-import.js [--no-git]   (CSV pakeitus – paleisti iš naujo; patikra – node tests/p-sablonai.js) */
+   Paleidimas: node tools/sablonai-import.js [--no-git] [--no-fetch]   (CSV pakeitus – paleisti iš naujo; patikra – node tests/p-sablonai.js) */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const L = require('./sablonai-lib');
 const DIR = path.join(L.ROOT, 'data', 'informatoriai');
@@ -31,6 +31,8 @@ function loadCSV() {
   if (!fs.existsSync(DIR)) fs.mkdirSync(DIR, { recursive: true });
   let files = fs.readdirSync(DIR).filter((f) => /^sablonai-.*\.csv$/.test(f));
   if (!process.argv.includes('--no-git')) {
+    // naujausi informatorių CSV: šaka origin/duomenys/informatoriai (fetch – jei pasiekiama; nepavykus naudojama vietinė kopija)
+    if (!process.argv.includes('--no-fetch')) { try { cp.execSync('git fetch -q origin duomenys/informatoriai', { cwd: L.ROOT, stdio: 'ignore', timeout: 60000 }); } catch (e) { console.log('git fetch nepavyko – naudojama turima šakos kopija'); } }
     try {
       const ls = cp.execSync(`git ls-tree --name-only ${BRANCH} data/informatoriai/`, { cwd: L.ROOT, encoding: 'utf8' }).split('\n').filter((f) => /sablonai-.*\.csv$/.test(f));
       ls.forEach((f) => {
@@ -97,7 +99,7 @@ function fallbacks(d) {
     const bad = res.filter((d) => d.meta.bad);
     if (!bad.length) break;
     console.log(`atsarginis variantas ${pass + 1}: ${bad.length}`);
-    const alt = await L.calibrate(bad.map((d) => { const x = fallbacks(Object.assign({}, d, { meta: undefined }))[pass]; if (x) { delete x.meta; delete x.s; } return x; }).filter(Boolean), () => {});
+    const alt = await L.calibrate(bad.map((d) => { const x = fallbacks(Object.assign({}, d, { meta: undefined }))[pass]; if (x) { delete x.meta; delete x.s; delete x.compact; delete x.knee; } return x; }).filter(Boolean), () => {});
     alt.forEach((a) => { if (!a.meta.bad) { const i = res.findIndex((d) => d.id === a.id); res[i] = a; } });
   }
   const bad = res.filter((d) => d.meta.bad);

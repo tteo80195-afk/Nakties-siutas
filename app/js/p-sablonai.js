@@ -68,6 +68,51 @@
     if (o.wing) { o.wing.w = Math.max(320, Math.round((o.wing.w * s) / 10) * 10); o.wing.rooms.forEach((q) => { if (q[0] !== 'garage') q[2] = Math.max(300, Math.round((q[2] * s) / 10) * 10); }); }
   }
 
+  /** Kompaktiškas mažo namo išdėstymas (vedlys, maži realūs projektai): svetainė su virtuve, miegamieji, nedidelė vonia ir
+      prieškambaris – be drabužinės, skalbyklos, techninės ir kabineto, siauras koridorius (vieno aukšto – 1,2 m).
+      g – mastelis nuo mažiausių išmatavimų (0,85–1,6). Tik formoms rect / row / L (kitų formų mažas namas – vedlio siūloma forma). */
+  const MINC = { bedroom: 280, kids: 260, hall: 150, bath: 190, living: 330, office: 260 };
+  function compact(o, g, bed, three) {
+    const r10 = (v) => Math.round(v / 10) * 10;
+    const w = (t, min) => Math.max(min || 0, r10((MINC[t] || 200) * g));
+    const two = !!o.upper;
+    const nb = Math.max(1, bed - (three && bed >= 3 ? Math.min(2, bed - 2) : 0)); // trečiame aukšte – 1–2 miegamieji (specOf)
+    const bedR = (i, name) => (i === 0 ? ['bedroom', name || 'Miegamasis', w('bedroom', 250)] : ['kids', 'Kambarys ' + (i + 1), w('kids', 240)]);
+    o.Lw = w('living', 300);
+    o.dayName = 'Virtuvė su svetaine';
+    o.Ht = Math.max(270, r10(300 * g));
+    o.Hb = Math.max(200, r10(230 * g));
+    delete o.wing; delete o.garage; delete o.after;
+    let top, bot;
+    if (!two) {
+      o.Cw = 120;
+      top = []; for (let i = 0; i < nb; i++) top.push(bedR(i));
+      bot = [['hall', 'Prieškambaris', w('hall', 130), { ext: {} }], ['bath', 'Vonia', w('bath', 170)]];
+      // išlyginimas: vaikų kambarys į pietinę juostą (tada ji gilesnė – miegamajam)
+      const sum = (l) => l.reduce((a, q) => a + q[2], 0);
+      while (top.length > 1 && sum(top) - sum(bot) > top[top.length - 1][2]) { bot.push(top.pop()); o.Hb = Math.max(o.Hb, o.Ht); }
+      o.W = o.Lw + Math.max(sum(top), sum(bot));
+    } else {
+      o.Cw = 240;
+      const guest = nb >= 4;
+      top = [['bath', 'Vonia', w('bath', 170)]];
+      if (guest) top.push(['bedroom', 'Svečių kambarys', w('kids', 240)]);
+      bot = [['hall', 'Prieškambaris', w('hall', 130), { ext: {} }]];
+      const up = nb - (guest ? 1 : 0);
+      const ut = [], ub = [];
+      for (let i = 0; i < up; i++) (i % 2 ? ub : ut).push(bedR(i));
+      if (up >= 3) ub.push(['bath', 'Vonia', w('bath', 170)]);
+      else if (!ub.length) ub.push(['storage', 'Sandėliukas', 120, { win: false }]);
+      const sum = (l) => l.reduce((a, q) => a + q[2], 0);
+      const rw = Math.max(o.rwMin || 300, sum(top), sum(bot));
+      o.W = Math.max(o.Lw + rw, sum(ut), sum(ub));
+      o.upper.top = ut; o.upper.bottom = ub; o.upper.x0 = 0;
+    }
+    o.top.splice(0, o.top.length, ...top); o.bottom.splice(0, o.bottom.length, ...bot); // tie patys masyvai (specOf laiko nuorodas)
+    [o.top, o.bottom].concat(two ? [o.upper.top, o.upper.bottom] : []).forEach((l) => { if (!l.length) return; const big = l.reduce((a, b) => (b[2] > a[2] ? b : a)); big[2] = '*'; });
+    if (o.dayExt) o.dayExt = Math.max(260, r10(300 * g));
+  }
+
   /** Aprašas → N._house parametrai. */
   function specOf(d) {
     const fl = d.fl === '1.5' ? 1.5 : d.fl === '1' ? 1 : 2;
@@ -75,7 +120,7 @@
     const wingForm = d.form === 'T' || d.form === 'U' || d.form === 'atrium';
     const gform = d.form === 'L' ? 'L' : d.form === 'row' && fl === 1 && !d.bas ? 'row' : wingForm ? 'wing' : 'compact';
     const q = N.Gen.norm({ area: [d.area, d.area], bed: Math.min(5, Math.max(1, d.bed)), bath: d.bath || (d.bed >= 3 ? 2 : 1), storeys: String(fl), open: d.open !== false, garage: wingForm ? 0 : d.garage || 0, office: !!d.office, utility: d.utility !== false, style: d.style || 'modern' });
-    const up2Beds = three ? Math.min(2, Math.max(1, d.bed - 2)) : 0;
+    const up2Beds = three ? (d.bed >= 3 ? Math.min(2, d.bed - 2) : 0) : 0; // 1–2 miegamųjų namas: trečiame aukšte – poilsio kambarys ir kabinetas
     q.bed = Math.max(1, d.bed - up2Beds); // 6 miegamieji (norm riboja iki 5) ir 3 aukštai – dalis miegamųjų trečiame aukšte
     const k = d.k || 1;
     const o = N.Gen.spec(q, gform, fl, k);
@@ -89,7 +134,8 @@
       const at = Math.max(1, Math.ceil(bot.length / 2));
       bot.splice(at, 0, ['corridor', 'Holas į sparną', o.wing.w, { win: false, fixed: true }]);
     }
-    if (d.s && d.s < 1) shrink(o, d.s);
+    if (d.compact && !wingForm) compact(o, d.compact, d.bed, three);
+    else if (d.s && d.s < 1) shrink(o, d.s);
     // plotis: '*' patalpoms turi likti vietos
     const width = () => o.W - o.Lw;
     let def = Math.max(starDeficit(top, width()), starDeficit(bot, width()));
@@ -111,6 +157,7 @@
     // trečias aukštas
     if (three && o.upper) {
       const t = [['bedroom', 'Miegamasis', '*'], ['bath', 'Vonia', 280]];
+      if (!up2Beds) t[0] = ['office', 'Kabinetas', '*'];
       const b = up2Beds > 1 ? [['kids', 'Kambarys', '*'], ['storage', 'Sandėliukas', 160, { win: false }]] : [['office', 'Poilsio kambarys', '*'], ['storage', 'Sandėliukas', 160, { win: false }]];
       o.upper2 = { height: 270, top: t, bottom: b };
       delete o.knee;
@@ -189,7 +236,7 @@
     if (d.form === 'T') t.push('T formos');
     if (d.form === 'U' || d.form === 'atrium') t.push(d.form === 'U' ? 'U formos' : 'atriumas');
     if (d.roof && ['flat', 'green', 'terrace'].includes(d.roof.type)) t.push('plokščias stogas');
-    if (d.src) t.push('realus projektas');
+    if (d.src) t.push('tikras projektas');
     return t;
   }
   function descOf(d) {
@@ -209,10 +256,23 @@
     return { id: d.id, name: d.name, desc: d.desc || descOf(d), tags: tagsOf(d), plus: true, d, meta: d.meta || null, build: () => build(d) };
   }
   let ALL = null;
+  /** Tikri (informatorių) projektai įmaišomi tolygiai tarp generuotų (ne sąrašo gale): po kiekvieno ~n/m generuoto – tikras. */
+  function interleave(a, b) {
+    if (!a.length || !b.length) return a.concat(b);
+    const out = [], r = b.length / a.length;
+    let j = 0;
+    a.forEach((x, i) => { out.push(x); while (j < b.length && j < Math.round((i + 1) * r)) out.push(b[j++]); });
+    while (j < b.length) out.push(b[j++]);
+    return out;
+  }
   function all() {
-    if (!ALL) ALL = [].concat(N.TPL_INF || [], N.TPL_GEN || []).filter((d) => d && d.meta && !d.meta.bad).map(wrap);
+    if (!ALL) {
+      const ok = (d) => d && d.meta && !d.meta.bad;
+      ALL = interleave((N.TPL_INF || []).filter(ok), (N.TPL_GEN || []).filter(ok)).map(wrap);
+    }
     return ALL;
   }
+  const find = (id) => all().find((t) => t.id === id);
   /** Filtrui: aukštai ('1' | '1.5' | '2' | '3'), rūsiai, miegamieji, plotas – iš aprašo meta (apskaičiuota iš sugeneruoto projekto). */
   function meta(t) {
     if (t.meta) return t.meta;
@@ -236,56 +296,119 @@
   }
 
   /* ---------- Pradžios vedlys ---------- */
-  /** o: { form: rect|L|T|U|atrium, area (m², naudingas) arba w × d (m), fl: '1'|'1.5'|'2'|'3', bas: 0–2, bed: 1–6, roof?, garage? } */
+  /** Antžeminių aukštų naudingasis plotas (vedlio „dydis“ – be rūsių; rūsiai pridedami). */
+  const agArea = (p) => { const A = N.Core.areas(p); return (A.levels || []).filter((l) => l.li >= 0).reduce((s, l) => s + (l.naud || 0), 0); };
+  const errsOf = (p) => N.Norms.check(p).filter((x) => x.severity === 'klaida');
+  /** E12 ribos: kambarys ≥ 2 m² ir ≤ 150 m² (garažas ≤ 250 m²). */
+  const roomBad = (p) => p.rooms.filter((r) => !N.isOutdoor(r)).some((r) => { const a = N.G.area(r.pts) / 1e4; return (r.type === 'garage' ? a > 250 : a > 150) || a < 2; });
+  /** Mastelio parinkimas plotui: d[key] keičiamas, kol antžeminis plotas ≈ T (±3 %). */
+  function fitArea(d, T, key, k0, lo, hi, n) {
+    let k = k0, best = null;
+    for (let i = 0; i < n; i++) {
+      d[key] = +k.toFixed(4);
+      const p = build(d), A = agArea(p);
+      if (!best || Math.abs(A - T) < Math.abs(best.A - T)) best = { p, A, k: d[key] };
+      if (!(A > 0) || Math.abs(A - T) / T < 0.03) break;
+      const k2 = N.clamp(k * Math.pow(T / A, i < 2 ? 0.8 : 0.95), lo, hi);
+      if (Math.abs(k2 - k) < 0.004) break;
+      k = k2;
+    }
+    d[key] = best.k;
+    return best;
+  }
+  /** Vienos formos bandymas: įprastas išdėstymas → siauresnės patalpos → kompaktiškas (mažam namui). */
+  function wizardTry(d, T) {
+    delete d.s; delete d.compact;
+    let r = fitArea(d, T, 'k', 1, 0.62, 1.7, 6), st = { k: r.k };
+    if (r.A > T * 1.1) {
+      for (const sh of [0.88, 0.78, 0.7]) {
+        d.s = sh;
+        const r2 = fitArea(d, T, 'k', 0.62, 0.62, 1.7, 3);
+        if (r2.A < r.A) { r = r2; st = { k: r2.k, s: sh }; }
+        if (r.A <= T * 1.1) break;
+      }
+      delete d.s;
+    }
+    if (r.A > T * 1.1 && !['T', 'U', 'atrium'].includes(d.form)) {
+      d.k = 0.62;
+      const r3 = fitArea(d, T, 'compact', 1, 0.85, 1.6, 6);
+      if (r3.A < r.A || Math.abs(r3.A - T) < Math.abs(r.A - T)) { r = r3; st = { k: 0.62, compact: r3.k }; }
+      delete d.compact;
+    }
+    Object.assign(d, st);
+    if (!st.s) delete d.s;
+    if (!st.compact) delete d.compact;
+    return r;
+  }
+  /** Artimiausios formos mažam namui: U / atriumas → L → stačiakampis; T → L → stačiakampis; L → stačiakampis. */
+  const NEAR = { atrium: ['U', 'L', 'rect'], U: ['L', 'rect'], T: ['L', 'rect'], L: ['rect'], rect: [], row: ['rect'] };
+  /** o: { form: rect|L|T|U|atrium, area (m², antžeminių aukštų naudingasis; rūsiai – papildomai) arba w × d (m),
+        fl: '1'|'1.5'|'2'|'3', bas: 0–2, bed: 1–6, roof?, garage? }.
+      Plotas nedidinamas: mažam namui – kompaktiškas išdėstymas; jei forma tokio ploto neleidžia – artimiausia forma ir
+      švelnus paaiškinimas (note); jei net mažiausias namas didesnis – note ir minArea. Normų klaidos taisomos generatoriumi. */
   function wizard(o) {
     const fl = ['1', '1.5', '2', '3'].includes(String(o.fl)) ? String(o.fl) : '1';
     const bed = N.clamp(Math.round(+o.bed || 3), 1, 6);
     const bas = N.clamp(Math.round(+o.bas || 0), 0, 2);
-    const form = FORM_NAME[o.form] ? o.form : 'rect';
+    const form0 = FORM_NAME[o.form] ? o.form : 'rect';
     const nG = fl === '1' ? 1 : fl === '1.5' ? 1.6 : +fl;
     let area = +o.area;
     if (!(area > 0) && +o.w > 0 && +o.dd > 0) area = +o.w * +o.dd * 0.78 * nG; // matmenys → naudingas plotas (sienos, laiptai ~22 %)
     if (!(area > 0)) area = 60 + 25 * bed;
-    area = N.clamp(area, 35 + 12 * bed, 420) * (bas === 2 ? 1.8 : bas ? 1.45 : 1); // plotas – antžeminių aukštų; rūsiai pridedami
-    const roof = o.roof ? { type: o.roof } : { type: fl === '1.5' ? 'gable' : fl === '3' || form === 'atrium' ? 'flat' : fl === '2' ? 'hip' : 'gable' };
-    if (fl === '1.5' && !['gable', 'hip', 'barn', 'mansard'].includes(roof.type)) roof.type = 'gable';
-    const d = { id: 'vedlys', name: 'Mano namas', fl, bas, bed, area, form, roof, style: o.style || 'modern', garage: +o.garage || 0, open: true, office: false, v: 0 };
-    // mastelis plotui (kaip generatoriuje): keli greiti kūrimai
-    let k = 1, p = null, kp = 1, sp;
-    for (const sh of [1, 0.88, 0.78, 0.7]) { // mažam plotui – ir siauresnės patalpos (shrink)
-      if (sh < 1) { d.s = sh; k = 0.62; } else delete d.s;
-      let A = 0;
-      for (let i = 0; i < 6; i++) {
-        d.k = k;
-        p = build(d); kp = k; sp = d.s;
-        A = N.Norms.areas(p).naud;
-        if (!(A > 0) || Math.abs(A - area) / area < 0.03) break;
-        const k2 = N.clamp(k * Math.pow(area / A, i < 2 ? 0.75 : 0.9), 0.62, 1.7);
-        if (Math.abs(k2 - k) < 0.004) break;
-        k = k2;
+    const asked = Math.round(area);
+    const T = N.clamp(area, 20, 420);
+    const roofOf = (form) => {
+      const roof = o.roof ? { type: o.roof } : { type: fl === '1.5' ? 'gable' : fl === '3' || form === 'atrium' ? 'flat' : fl === '2' ? 'hip' : 'gable' };
+      if (fl === '1.5' && !['gable', 'hip', 'barn', 'mansard'].includes(roof.type)) roof.type = 'gable';
+      return roof;
+    };
+    const mk = (form) => ({ id: 'vedlys', name: 'Mano namas', fl, bas, bed, area: T, form, roof: roofOf(form), style: o.style || 'modern', garage: +o.garage || 0, open: true, office: false, v: 0 });
+    let d = mk(form0), r = wizardTry(d, T), form = form0;
+    // forma neleidžia tokio mažo ploto – artimiausia forma (ne didesnis plotas)
+    if (r.A > T * 1.1) {
+      for (const f2 of NEAR[form0] || []) {
+        const d2 = mk(f2), r2 = wizardTry(d2, T);
+        if (r2.A < r.A - 1) { d = d2; r = r2; form = f2; }
+        if (r.A <= T * 1.1) break;
       }
-      if (!(A > area * 1.08)) break;
     }
-    if (sp) d.s = sp; else delete d.s;
-    k = kp; d.k = kp; // mastelis, kuriuo sukurtas p
-    // normų klaidos: mansardoje – aukštesnė pusaukštė sienelė, kitaip nežymiai keičiame mastelį (kaip generatorius)
-    let errs = N.Norms.check(p).filter((x) => x.severity === 'klaida');
+    let p = r.p;
+    // normų klaidos: mansardoje – aukštesnė pusaukštė sienelė, kitaip nežymiai keičiamas mastelis (kaip generatorius)
+    let errs = errsOf(p), rb = roomBad(p);
     for (let i = 0; i < 4 && fl === '1.5' && errs.some((x) => x.code === 'attic'); i++) {
       d.knee = Math.min(160, (d.knee || 100) + 20);
-      const p2 = build(d), e2 = N.Norms.check(p2).filter((x) => x.severity === 'klaida');
-      if (e2.length <= errs.length) { p = p2; errs = e2; } else { d.knee -= 20; break; }
+      const p2 = build(d), e2 = errsOf(p2);
+      if (e2.length <= errs.length) { p = p2; errs = e2; rb = roomBad(p2); } else { d.knee -= 20; break; }
     }
-    for (let i = 0; i < 4 && errs.length; i++) {
-      d.k = N.clamp(k * (i % 2 ? 0.96 : 1.04) * (1 + i * 0.01), 0.62, 1.7);
-      const p2 = build(d);
-      const e2 = N.Norms.check(p2).filter((x) => x.severity === 'klaida');
-      if (e2.length < errs.length) { p = p2; errs = e2; k = d.k; }
+    const kk = d.compact ? 'compact' : 'k', k0 = d[kk];
+    for (let i = 0; i < 4 && (errs.length || rb); i++) {
+      d[kk] = +(k0 * [1.04, 0.96, 1.08, 0.93][i]).toFixed(4);
+      const p2 = build(d), e2 = errsOf(p2), r2 = roomBad(p2);
+      if (e2.length + r2 < errs.length + rb && Math.abs(agArea(p2) - T) <= Math.max(Math.abs(r.A - T), T * 0.1)) { p = p2; errs = e2; rb = r2; }
+    }
+    // likusios klaidos – generatoriaus pataisymai (didesni ar papildomi langai, durys, turėklai), kaip „Pataisyti“ normų skiltyje
+    if (errs.length && N.Norms.applyFix) {
+      const fake = { p, locked: false, commit() { p._rev = (p._rev || 0) + 1; }, toast() {}, renderPanel() {} };
+      for (let pass = 0; pass < 3 && errs.length; pass++) {
+        let n = 0;
+        errs.forEach((f) => { try { if (f.fx && N.Norms.fixLabel(p, f) && N.Norms.applyFix(fake, f)) n++; } catch (e) { /* pataisymas neprivalomas */ } });
+        errs = errsOf(p);
+        if (!n) break;
+      }
     }
     if (N.furnCheckFix) { try { N.furnCheckFix(p, { any: true }); } catch (e) { console.warn('furncheck', e); } }
-    p.name = 'Mano namas – ' + (FORM_NAME[form] || '').toLowerCase() + ', ' + FL_NAME[fl === '1.5' ? 1.5 : +fl].toLowerCase();
+    const Ar = agArea(p), A = Math.round(Ar);
+    let note = '', minArea = null;
+    const flN = FL_NAME[fl === '1.5' ? 1.5 : +fl].toLowerCase();
+    if (form !== form0) note = tt('{f} namui {a} m² per mažai – sukūrėme artimiausios formos: {g}. Formą ir dydį galėsite keisti plane.', { f: FORM_NAME[form0], a: asked, g: FORM_NAME[form].toLowerCase() });
+    if (Ar > T * 1.1) {
+      minArea = A;
+      note = (note ? note + ' ' : '') + tt('Mažiausias {fl} namas su {n} miegam. – apie {a} m² (prašėte {b} m²), todėl sukūrėme jį.', { fl: flN, n: bed, a: A, b: asked });
+    } else if (Ar < T * 0.9) note = (note ? note + ' ' : '') + tt('Didžiausias toks namas – apie {a} m² (prašėte {b} m²).', { a: A, b: asked });
+    p.name = 'Mano namas – ' + (FORM_NAME[form] || '').toLowerCase() + ', ' + flN;
     p.template = null;
-    p.wizard = { form, fl, bas, bed, area: Math.round(area) };
-    return { p, errors: errs, meta: metaOfProject(p) };
+    p.wizard = { form, form0, fl, bas, bed, area: asked, compact: !!d.compact };
+    return { p, errors: errs, meta: metaOfProject(p), note, minArea, area: A, form, roomBad: roomBad(p) };
   }
 
   /* ---------- Šablonų langas: filtras, kortelės, miniatiūros ---------- */
@@ -302,7 +425,7 @@
   function statsOf(t) {
     if (t._s || !t.meta) return t._s;
     const m = t.meta, rt = (t.d.roof || {}).type;
-    t._s = { area: m.area, bedrooms: m.bed, floors: Math.ceil(+m.fl) + m.bas, basement: m.bas > 0, flat: ['flat', 'green', 'terrace'].includes(rt), garage: !!m.garage, total: null };
+    t._s = { area: m.area, bedrooms: m.bed, floors: Math.ceil(+m.fl) + m.bas, basement: m.bas > 0, flat: ['flat', 'green', 'terrace'].includes(rt), garage: !!m.garage, total: price(t.id, 'keep') };
     return t._s;
   }
   /** Griežtas filtras: f = { fl: 'any'|'1'|'1.5'|'2'|'3', bas: 'any'|0|1|2, bed: 0 (visi) | 1–6 (6 = 6 ir daugiau) }. */
@@ -339,14 +462,102 @@
     }[d.form] || 'M20 30h120v60H20z';
     return `<svg class="tps" viewBox="0 0 160 120" aria-hidden="true"><path d="${P}" fill="#e9e6df" stroke="#55595f" stroke-width="2" fill-rule="evenodd"/></svg>`;
   }
-  function card(t, wizOn) {
+  /* ---------- Kainos kortelėse ---------- */
+  // Iš anksto apskaičiuota (tools/sablonai-kainos.js → app/js/p-sablonai-kainos.js, N.TPL_PRICES = { key, p: { id: [su baldais, be baldų] } }):
+  // ta pati suma kaip kainos juostelė atidarius šabloną (N.Core.derive(p).cost.total – be rezervo GRK-06).
+  // Jei kainų versija (N.PRICES_REV + N.PRICES turinio maiša) pasikeitė arba kontrolinis šablonas nebesutampa (±0,5 %) –
+  // kainos perskaičiuojamos tingiai fone (requestIdleCallback, po vieną), kad langas neužstrigtų.
+  const PR = { live: {}, keyRev: null, key: null, canary: null, q: null };
+  function pricesKey() {
+    if (PR.keyRev === (N.PRICES_REV || 0) && PR.key) return PR.key;
+    let h = 2166136261;
+    const s = JSON.stringify(N.PRICES || {});
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    PR.keyRev = N.PRICES_REV || 0;
+    PR.key = PR.keyRev + '|' + (h >>> 0).toString(36);
+    return PR.key;
+  }
+  /** Šablono kaina taip, kaip ją rodys juostelė po newFromTemplate (furn: 'keep' | 'off'). */
+  function computePrice(t, furn) {
+    const p = N.normalize(t.build());
+    if (furn === 'off') stripFurniture(p);
+    else if (N.furnCheckFix) N.furnCheckFix(p, { any: true });
+    if (N.MatPicker) N.MatPicker.ensure(p);
+    return Math.round(N.Core.derive(p).cost.total);
+  }
+  const storedOk = () => !!(N.TPL_PRICES && N.TPL_PRICES.p && N.TPL_PRICES.key === pricesKey() && PR.canary !== false);
+  /** Žinoma kaina arba null (dar neskaičiuota). */
+  function price(id, furn) {
+    const i = furn === 'off' ? 1 : 0, L = PR.live[id];
+    if (L && L[i] != null) return L[i];
+    const T = N.TPL_PRICES;
+    if (storedOk() && T.p[id] && T.p[id][i] != null) return T.p[id][i];
+    return null;
+  }
+  const priceTxt = (v) => (v > 0 ? '≈ ' + (N.Core && N.Core.money ? N.Core.money(Math.round(v / 1000) * 1000) : Math.round(v) + ' €') : '');
+  /** Tingus perskaičiavimas: kortelės be kainos (data-tpp) – fone, po vieną per laisvą naršyklės akimirką. */
+  function pricesSoon(app) {
+    const ric = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 8, didTimeout: true }), 16));
+    const furn = (app && app.tplFurn) === 'off' ? 'off' : 'keep';
+    const run = (dl) => {
+      const st = document.getElementById('start');
+      if (!st || st.hidden) { PR.q = null; return; }
+      // kontrolinis šablonas: ar iš anksto apskaičiuotos kainos dar galioja (pasikeitus kodui ar katalogo kainoms)
+      if (PR.canary == null && N.TPL_PRICES && N.TPL_PRICES.key === pricesKey()) {
+        const id = Object.keys(N.TPL_PRICES.p || {})[0], t = id && (find(id) || (N.TEMPLATES || []).find((x) => x.id === id));
+        if (t) {
+          let v = 0;
+          try { v = computePrice(t, 'keep'); } catch (e) { v = 0; }
+          const s0 = N.TPL_PRICES.p[id][0];
+          PR.canary = v > 0 && Math.abs(v - s0) / s0 <= 0.005;
+          PR.live[id] = [v, null];
+          if (!PR.canary) refresh(furn); // pasenusios – rodomos kortelės perpiešiamos be kainų ir skaičiuojamos iš naujo
+        } else PR.canary = true;
+        PR.q = ric(run, { timeout: 400 });
+        return;
+      }
+      let n = 0;
+      do {
+        const el = st.querySelector('[data-tpl] [data-tpp]');
+        if (!el) { PR.q = null; return; }
+        const card0 = el.closest('[data-tpl]'), id = card0.dataset.tpl;
+        const t = find(id) || (N.TEMPLATES || []).find((x) => x.id === id);
+        let v = price(id, furn);
+        if (v == null && t) {
+          try { v = computePrice(t, furn); } catch (e) { v = 0; }
+          (PR.live[id] = PR.live[id] || [null, null])[furn === 'off' ? 1 : 0] = v;
+        }
+        el.removeAttribute('data-tpp');
+        el.textContent = priceTxt(v);
+        if (t && t._s && furn === 'keep') t._s.total = v || null;
+        n++;
+      } while (n < 4 && dl && dl.timeRemaining() > 12);
+      PR.q = ric(run, { timeout: 400 });
+    };
+    if (!PR.q) PR.q = ric(run, { timeout: 400 });
+  }
+  /** Kainų užrašai visoms rodomoms kortelėms (pvz., perjungus baldus): žinomos – iškart, kitos – fone. */
+  function refresh(furn) {
+    document.querySelectorAll('#start [data-tpl] .tp').forEach((el) => {
+      const v = price(el.closest('[data-tpl]').dataset.tpl, furn);
+      if (v != null) { el.textContent = priceTxt(v); el.removeAttribute('data-tpp'); } else { el.textContent = ''; el.setAttribute('data-tpp', ''); }
+    });
+  }
+  /** Kortelės kainos žyma (kai kaina žinoma – iškart, kitaip tuščia ir užpildoma fone). */
+  function priceSpan(id, furn) {
+    const v = price(id, furn);
+    return v != null ? `<span class="tp">${esc(priceTxt(v))}</span>` : '<span class="tp" data-tpp></span>';
+  }
+
+  function card(t, wizOn, furn) {
     const m = t.meta || {};
     const thumb = hasThumb(t.id) ? thumbImg(t.id) : sketch(t.d);
     const st = `${N.fmtN ? N.fmtN(m.area, 1) : m.area} m² · ${tt(FL_SHORT[+m.fl] || m.fl)}${m.bas ? ' · ' + tt(m.bas > 1 ? '2 rūsiai' : 'rūsys') : ''} · ${m.bed} ${tt('miegam.')}`;
-    const badge = wizOn ? (t._fit >= -1 ? `<span class="tf ok">${tt('Tinka')}</span>` : t._fit >= -5 ? `<span class="tf">${tt('Beveik tinka')}</span>` : '') : '';
-    return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}" data-tpl="${esc(t.id)}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b><span class="tp" data-tpp></span><p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
+    const badge = wizOn ? (t._fit >= -1 ? `<span class="tf ok">${tt('Tinka')}</span>` : t._fit >= -5 ? `<span class="tf">${tt('Beveik tinka')}</span>` : '') : t.d.src ? `<span class="tf real">${tt('Tikras projektas')}</span>` : '';
+    const src = t.d.src && t.d.src.site ? `<span class="tsrc">${esc(tt('Tikras projektas'))} · ${esc(tt('šaltinis'))}: ${esc(t.d.src.site)}</span>` : '';
+    return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}${t.d.src ? ' real' : ''}" data-tpl="${esc(t.id)}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b>${priceSpan(t.id, furn)}${src}<p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
   }
 
-  N.TplPlus = { fmeta, statsOf, filter, filterHTML, card, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find: (id) => all().find((t) => t.id === id), meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME };
+  N.TplPlus = { fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME };
   Object.defineProperty(N, 'TEMPLATES_PLUS', { get: all, configurable: true });
 })();

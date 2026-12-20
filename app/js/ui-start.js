@@ -114,7 +114,7 @@
         <div class="card us-wz">
           <div class="wq"><span>${t('Forma')}</span><div class="us-wzfs">${forms}</div></div>
           <div class="wq"><span>${t('Dydis')}</span>${chip('mode', 'area', 'Plotas', w.mode === 'area')}${chip('mode', 'dims', 'Matmenys', w.mode === 'dims')}
-            <label class="us-wzi"${w.mode === 'area' ? '' : ' hidden'}>${t('Naudingasis plotas, m²')} <input type="number" id="us-wz-area" min="40" max="400" step="5" value="${w.area}" aria-label="${t('Naudingasis plotas, m²')}"></label>
+            <label class="us-wzi"${w.mode === 'area' ? '' : ' hidden'}>${t('Naudingasis plotas, m²')} <input type="number" id="us-wz-area" min="20" max="400" step="5" value="${w.area}" aria-label="${t('Naudingasis plotas, m²')}"></label>${w.bas ? `<span class="mu">${t('rūsiai – papildomai')}</span>` : ''}
             <label class="us-wzi"${w.mode === 'dims' ? '' : ' hidden'}>${t('Plotis, m')} <input type="number" id="us-wz-w" min="6" max="30" step="0.5" value="${w.w}" aria-label="${t('Namo plotis, m')}"></label>
             <label class="us-wzi"${w.mode === 'dims' ? '' : ' hidden'}>${t('Gylis, m')} <input type="number" id="us-wz-d" min="6" max="30" step="0.5" value="${w.d}" aria-label="${t('Namo gylis, m')}"></label></div>
           <div class="wq"><span>${t('Aukštai')}</span>${[['1', '1'], ['1.5', '1 + mansarda'], ['2', '2'], ['3', '3']].map(([k, n]) => chip('fl', k, n, w.fl === k)).join('')}</div>
@@ -127,7 +127,7 @@
     wizardClick(b) {
       const [k, v] = b.dataset.uswz.split(':'), w = U.wz;
       const num = (id, d) => { const el = document.getElementById(id); const x = el ? parseFloat(String(el.value).replace(',', '.')) : NaN; return isFinite(x) ? x : d; };
-      w.area = N.clamp(Math.round(num('us-wz-area', w.area)), 40, 400);
+      w.area = N.clamp(Math.round(num('us-wz-area', w.area)), 20, 400);
       w.w = N.clamp(num('us-wz-w', w.w), 6, 30); w.d = N.clamp(num('us-wz-d', w.d), 6, 30);
       if (k === 'go') return U.wizardGo(b);
       if (k === 'back') return U.view('home');
@@ -148,7 +148,8 @@
           p.id = N.uid('p'); p.created = Date.now();
           A.setProject(p, true);
           A.showStart(false);
-          A.toast(t('Namas sukurtas: {a} m², {n} miegamieji. Keiskite kambarius, apdailą ir stogą, kaip patinka.', { a: N.fmtN ? N.fmtN(r.meta.area, 0) : Math.round(r.meta.area), n: r.meta.bed }));
+          // mažas plotas: vedlys plotą nedidina – jei forma ar aukštų skaičius tokio ploto neleidžia, švelniai paaiškina (r.note)
+          A.toast(t('Namas sukurtas: {a} m², {n} miegamieji. Keiskite kambarius, apdailą ir stogą, kaip patinka.', { a: N.fmtN ? N.fmtN(r.meta.area, 0) : Math.round(r.meta.area), n: r.meta.bed }) + (r.note ? ' ' + r.note : ''));
         } catch (e) {
           if (N.reportError) N.reportError('vedlys', e); else console.warn(e);
           if (msg) msg.textContent = t('Nepavyko sukurti – pabandykite kitą dydį ar formą.');
