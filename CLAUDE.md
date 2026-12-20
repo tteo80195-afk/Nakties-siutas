@@ -11,6 +11,7 @@ Leistinos licencijos (savininko sprendimas, 2026-12-14):
 | CC0 | Poly Haven (HDRI, tekstūros, modeliai), ambientCG (PBR medžiagos) | Priskyrimas nebūtinas, bet šaltinį įrašyti į `docs/licencijos.md` |
 | MIT | three-gpu-pathtracer, three.js | Licencijos tekstą palikti failo antraštėje arba `docs/licencijos.md` |
 | Zlib | pmndrs/postprocessing | Licencijos tekstą palikti, pakeistas versijas pažymėti |
+| CC BY 4.0 | Tik sklypų kadastro ribos (VĮ Registrų centras, geoportal.lt; Aplinkos kadastro importas) – savininko patvirtinta 2026-12-20 | Būtina šaltinio nuoroda (rodoma plane ir `docs/licencijos.md`) |
 
 Kitos licencijos (GPL, CC BY-NC, CC BY-SA, „nemokama asmeniniam naudojimui“, be licencijos ir pan.) **nenaudojamos**, kol jų nepatikrina koordinatorius ir neįrašo čia.
 
