@@ -33,12 +33,12 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   let parts = {};
   for (let i = 0; i < 40; i++) {
     await pg.waitForTimeout(1000);
-    parts = await pg.evaluate(() => { const c = {}; V.root.traverse((m) => { const k = m.userData && m.userData.part; if (['trim', 'sill', 'secretdoor', 'tilezone'].includes(k) && m.children.length) c[k] = (c[k] || 0) + 1; if (k === 'ceil' && m.isGroup && m.children.length) c.tpl = (c.tpl || 0) + 1; }); return c; });
-    if (parts.trim && parts.sill && parts.secretdoor && parts.tpl && parts.tilezone) break;
+    parts = await pg.evaluate(() => { const c = {}; V.root.traverse((m) => { const k = m.userData && m.userData.part; if (['trim', 'sill', 'secretleaf', 'tilezone'].includes(k) && m.children.length) c[k] = (c[k] || 0) + 1; if (k === 'ceil' && m.isGroup && m.children.length) c.tpl = (c.tpl || 0) + 1; }); return c; });
+    if (parts.trim && parts.sill && parts.secretleaf && parts.tpl && parts.tilezone) break;
   }
   chk(parts.trim >= 1, 'grindjuostės / karnizai sugeneruoti', JSON.stringify(parts));
   chk(parts.sill >= 1, 'palangė (vidaus + išorės) sugeneruota', '');
-  chk(parts.secretdoor >= 1, 'slaptų durų dekoras (knygų lentyna)', '');
+  chk(parts.secretleaf >= 1, 'sukama slapta knygų lentyna (sukimosi ašis)', '');
   chk(parts.tpl >= 1, 'lubų šablonas (kasetinės) sugeneruotas', '');
   const geo = await pg.evaluate((i) => { const o = {}; V.root.traverse((m) => { const k = m.userData && m.userData.part; if (['trim', 'sill'].includes(k) && m.children.length) { const bx = new THREE.Box3().setFromObject(m); o[k] = [bx.min.y, bx.max.y]; } }); return o; }, info);
   chk(geo.trim && geo.trim[0] > 0 && geo.trim[1] < 3.2, 'grindjuostė ir karnizas – kambario aukščio ribose', JSON.stringify(geo.trim));

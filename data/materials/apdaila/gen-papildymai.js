@@ -46,6 +46,19 @@ for (const r of read('palanges.csv')) {
   if (!(eurM > 0.5 && eurM < 400)) continue;
   sills.push({ id: uid('sl-', r.pavadinimas + ' ' + (r['matmenys (mm)'] || '')), kind: /isores/.test(r.kategorija) ? 'out' : 'in', n: r.pavadinimas.replace(/\s+/g, ' ').slice(0, 90), g: maker(r.gamintojas), mat: r['medžiaga'], col: r['spalva/variantai'].slice(0, 40), d: dep ? +(dep[1] || dep[2]) : null, len: L ? +L[1] / 1000 : null, eurM: Math.round(eurM * 100) / 100, u: r.nuoroda, dt: isoDate(r.data) });
 }
+/* palanges-2.csv (paieškos agentas, 2026-12-20): aliuminio / skardos lauko, akmens, PVC palangės. Dalis kainų – iš paieškos fragmentų ir „nuo“ – žymima „prielaida – tikslinama“. */
+for (const r of read('palanges-2.csv')) {
+  const un = r['vienetas'], eurT = r['kaina €'], eur = num(String(eurT).replace(/^nuo\s*/i, '')), md = r['matmenys (mm)'];
+  const xy = /(\d{3,4})\s*x\s*(\d{2,3})/i.exec(md), wd = /plotis\s*(\d{2,3})\b/i.exec(md) || null;
+  const L = xy ? +xy[1] / 1000 : null, dep = xy ? +xy[2] : wd ? +wd[1] : null;
+  let eurM = null;
+  if (/€\/m\b/.test(un)) eurM = eur; else if (L && /€\/vnt/.test(un)) eurM = eur / L;
+  if (!(eurM > 0.5 && eurM < 400) || !dep) continue;
+  const cat = r.kategorija, out = /lauko/.test(cat), assump = /nuo/i.test(eurT) || /fragment|agregator|blokuot|neatidar/i.test(r['spalva/variantai']);
+  const base = { n: r.pavadinimas.replace(/\s+/g, ' ').slice(0, 90), g: maker(r.gamintojas) === 'nenurodyta' ? '' : maker(r.gamintojas), mat: r['medžiaga'].slice(0, 40), col: ((r['spalva/variantai'].split(',')[0] || '').slice(0, 30) + (assump ? ' · prielaida – tikslinama' : '')).replace(/^ · /, ''), d: dep, len: L, eurM: Math.round(eurM * 100) / 100, u: r.nuoroda, dt: isoDate(r.data) };
+  sills.push(Object.assign({ id: uid('sl-', r.pavadinimas + ' ' + md), kind: out ? 'out' : 'in' }, base));
+  if (/palange-akmens/.test(cat) && /granit|kalkakmen|travert|akmuo/i.test(base.mat + base.n)) sills.push(Object.assign({ id: uid('sl-', r.pavadinimas + ' ' + md + ' lauko'), kind: 'out' }, base)); // akmens palangė tinka ir lauke
+}
 const stairs = [];
 for (const r of read('laiptai.csv')) {
   const eur = num(r['kaina €']), un = r['vienetas'];
@@ -53,6 +66,21 @@ for (const r of read('laiptai.csv')) {
   const kit = /kompl\.\s*\((\d+)/.exec(un);
   const per = /€\/m\b/.test(un) ? 'm' : 'vnt';
   stairs.push({ id: uid('st-', r.pavadinimas), kind: r.kategorija.replace('laiptu-', ''), n: r.pavadinimas.replace(/\s+/g, ' ').slice(0, 90), g: maker(r.gamintojas), mat: r['medžiaga'], col: r['spalva/variantai'].slice(0, 40), dims: r['matmenys (mm)'].slice(0, 60), eur: Math.round((kit ? eur / +kit[1] : eur) * 100) / 100, per, u: r.nuoroda, dt: isoDate(r.data) });
+}
+/* laiptai-2.csv (paieškos agentas, 2026-12-20): balustrai, stulpai, kosouras, stiklo / trosų turėklai, sraigtiniai ir moduliniai komplektai. Dauguma šaltinių – ES (Dolle LT/DE, Trummer DE, Doorstore IE); PVM – kaip šaltinyje. */
+const stairKits = [];
+for (const r of read('laiptai-2.csv')) {
+  const un = r['vienetas'], md = r['matmenys (mm)'], cat = r.kategorija, nm = r.pavadinimas.replace(/\s+/g, ' ').slice(0, 90), eur = num(String(r['kaina €']).replace(/^nuo\s*/i, ''));
+  if (!(eur > 0.5 && eur < 20000)) continue;
+  const mk = { n: nm, g: maker(r.gamintojas), mat: r['medžiaga'].slice(0, 50), col: r['spalva/variantai'].slice(0, 60), dims: md.slice(0, 60), u: r.nuoroda, dt: isoDate(r.data) };
+  const Lm = /ilgis\s*(\d{3,4})/i.exec(md), kit5 = /\((\d+)\s*vnt/.exec(un), sec2 = /2 m sekcija/.test(un);
+  if (/laiptai-(sraigtiniai|komplektas)/.test(cat)) { stairKits.push(Object.assign({ id: uid('sk-', nm), kind: /sraigt/.test(cat) ? 'sraigtiniai' : 'komplektas', eur }, mk)); continue; }
+  if (cat === 'laiptu-balustras') { stairs.push(Object.assign({ id: uid('st-', nm), kind: 'balustras', eur: Math.round((kit5 ? eur / +kit5[1] : eur) * 100) / 100, per: 'vnt' }, mk)); continue; }
+  if (cat === 'laiptu-stulpas') { stairs.push(Object.assign({ id: uid('st-', nm), kind: 'stulpas', eur, per: 'vnt' }, mk)); continue; }
+  if (cat === 'laiptu-kosouras') { stairs.push(Object.assign({ id: uid('st-', nm), kind: 'kosouras', eur, per: 'vnt' }, mk)); continue; }
+  if (cat === 'tureklas-stiklo' && /komplekt/.test(un) && Lm) { stairs.push(Object.assign({ id: uid('st-', nm), kind: 'tureklas', eur: Math.round(eur / (+Lm[1] / 1000) * 100) / 100, per: 'm' }, mk)); continue; }
+  if (cat === 'tureklas-trosu' && sec2) { stairs.push(Object.assign({ id: uid('st-', nm), kind: 'tureklas', eur: Math.round(eur / 2 * 100) / 100, per: 'm' }, mk)); continue; }
+  if (cat === 'tureklas-trosu' && /vnt/.test(un) && /stulp/i.test(nm)) { stairs.push(Object.assign({ id: uid('st-', nm), kind: 'stulpas', eur, per: 'vnt' }, mk)); continue; }
 }
 const cols = read('dazai-spalvos.csv'), colRows = [];
 const raw = fs.readFileSync(path.join(dir, 'dazai-spalvos.csv'), 'utf8').split(/\r?\n/).filter(Boolean);
@@ -67,6 +95,7 @@ const txt = `/* APDAILA (A): grindjuostės, palangės, laiptų apdaila, RAL / NC
   A.trims = (A.trims || []).concat(${J(trims)});
   A.sills = ${J(sills)};
   A.stairFinish = ${J(stairs)};
+  A.stairKits = ${J(stairKits)};
   A.paintColours = ${J(colRows)};
   /** Laiptų apdailos kaina: pakopoms / dangoms – vnt. (pakopų skaičius), turėklams – m. */
   A.stairCost = (id, qty) => { const s = A.stairFinish.find((x) => x.id === id); return s ? Math.round(s.eur * qty * 100) / 100 : null; };

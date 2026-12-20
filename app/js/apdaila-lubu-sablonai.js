@@ -39,7 +39,7 @@
     const [color, tex] = COL[id] || ['#efede8', 'plaster'];
     const mult = Math.round((eur / BASE) * 1000) / 1000;
     M[id] = { id, group: 'ceil', name: lt, short: lt, tex, color, price: 'LUB-01', mult, fam: 'lt-sablonai', famName: 'Lubų šablonai', colName: lt, tpl,
-      src: Object.assign({ eur, kind: '€/m² su įrengimu (prielaida – tikslinama; GKPro / paslaugos.lt nišų ir LED priedai × darbo imlumas)' }, SRC) };
+      src: Object.assign({ eur, kind: '€/m² su įrengimu (prielaida – tikslinama; palyginta su paslaugos.lt skelbimais 2026-12-20: gipso kartono lygios lubos nuo 15–18 €/m², šlaitinės nuo 20 €/m², antras sluoksnis +5 €/m², pakopa 40 €/m, LED juosta 10 €/m, LED linija 30–50 €/m, įtempiamos nuo 9–10 €/m², sudėtingos nuo 35 €/m²)' }, SRC) };
     en[lt] = e;
     A.ceilTemplates.push({ id, name: lt, eur, tpl });
   });

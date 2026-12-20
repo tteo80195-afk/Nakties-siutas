@@ -122,10 +122,17 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     A.p.items.push({ id: 'ap-stairs', level: 0, cat: 'stairs-straight', x: 300, y: 300, rot: 0 });
     const it = A.p.items[A.p.items.length - 1], tr = ST.list('pakopa')[0], rl = ST.list('tureklas')[0];
     it.finish = { tread: tr.id, rail: rl.id }; A.commit();
-    const L = ST.lines(A.p).filter((l) => l.item === 'ap-stairs');
+    const L0 = ST.lines(A.p).filter((l) => l.item === 'ap-stairs');
+    it.finish = { tread: tr.id, rail: rl.id, baluster: ST.list('balustras')[0].id, post: ST.list('stulpas')[0].id }; A.commit();
+    const Lb = ST.lines(A.p).filter((l) => l.item === 'ap-stairs');
+    window.__bal = { n: Lb.length, bal: (Lb.find((l) => l.kind === 'stair-baluster') || {}).qty, post: (Lb.find((l) => l.kind === 'stair-post') || {}).qty, kits: ST.kits('sraigtiniai').length, sills: D.sills.length };
+    it.finish = { tread: tr.id, rail: rl.id }; A.commit();
+    const L = L0;
     return { n: ST.steps(A.p, it), lines: L.length, kinds: L.map((l) => l.kind).join(','), tot: L.reduce((a, l) => a + l.total, 0), ncol: D.paintColours.length, ral: D.paintColours.filter((c) => c.sys === 'RAL').length, ncs: D.paintColours.filter((c) => c.sys === 'NCS').length, trims: D.trims.length, stairs: D.stairFinish.length };
   });
   chk(st.n >= 4 && st.lines === 2 && st.tot > 0 && st.ral >= 60 && st.ncs >= 60 && st.trims >= 90 && st.stairs >= 30, 'laiptų apdaila: eilutės, RAL / NCS spalvos, grindjuostės duomenys', JSON.stringify(st));
+  const bl = await pg.evaluate(() => window.__bal);
+  chk(bl.n === 4 && bl.bal >= 10 && bl.post >= 2 && bl.kits >= 5 && bl.sills >= 100, 'balustrai / stulpai (kiekiai pagal turėklo ilgį), sraigtinių komplektų orientyrai, 100+ palangių', JSON.stringify(bl));
   const sk = await pg.evaluate(() => { N.App.select({ kind: 'item', id: 'ap-stairs' }); return new Promise((r) => setTimeout(() => r(!!document.querySelector('#pb [data-ip="apdaila-laiptai"] [data-ap-st="tread"]')), 600)); });
   chk(sk, 'laiptų skydelio dalis rodoma', '');
   // ---------- plytelių zonos, BOM ----------

@@ -229,12 +229,16 @@
     {"k":"dp-isorines-buto-durys-domoletti-style-desinine-ruda-86","n":"Išorinės buto durys Domoletti STYLE, dešininė, ruda, 860×2050×110 mm (plotis×auk","lt":"Lauko durys","en":"Exterior door","p":"DUR-02","m":0.997,"ext":true,"s":"classic","w":86,"h":205,"e":438,"u":"https://www.kaina24.lt/s/domoletti-durys/","d":"2026-12-16","g":"Domoletti","c":"LT","s2":"kaina24.lt"}
   ];
   A.doorProducts = [];
-  /* ---------- slaptų durų variantai (slaptam kambariui) – KAINA PRIELAIDA: patikrintų LT kainų nėra (paieška: Hidden Door Co, Murphy Door – tik USD); kaina = DUR-06 × daugiklis (prielaida – tikslinama).
-     secret – vaizdavimo žymė P / I 3D (wall = sienos plokštė, bookcase = knygų lentyna, mirror = veidrodis, hatch = grindų liukas); style – esamas 'hidden' (kol nėra savo 3D). ---------- */
+  /* ---------- slaptų durų variantai (slaptam kambariui). Kaina = DUR-06 (m 450 + d 100 = 550 €) × daugiklis; patikrinimas 2026-12-20 (data/materials/apdaila/slaptos-durys-2.csv):
+     • sienos plokštė (nematomos durys su paslėpta stakta, gruntuotos): LT 350–595 € / kompl. (durunamai.lt, loza-baltija.lt, duruideja.lt, eurodurys.lt; PVM dažniausiai nenurodytas) → ×1,0 (550 € su montavimu);
+     • knygų lentyna: Rockler InvisiDoor 1348–1458 USD, Murphy Door 1695 USD (ne EUR, be pristatymo) → ≈ 1 300 € → ×2,4 (prielaida – tikslinama);
+     • veidrodis: nematomos durys, paruoštos veidrodžiui, 652 € + veidrodis ≈ 120 € → ×1,4 (prielaida – tikslinama);
+     • grindų liukas: vidaus liuko su kopėčiomis kainų nerasta (rasti tik lauko aliuminio 975–1254 €) → ×1,3 (prielaida – tikslinama).
+     secret – vaizdavimo žymė P / I 3D (wall = sienos plokštė, bookcase = sukama knygų lentyna (o.open °), mirror = veidrodis, hatch = grindų liukas); style – 'hidden'. ---------- */
   const SECRET = [
-    ['secret-wall', 'Slaptos durys – sienos plokštė (apdaila kaip siena)', 'Secret door – wall panel', 1.6, 'wall'],
+    ['secret-wall', 'Slaptos durys – sienos plokštė (apdaila kaip siena)', 'Secret door – wall panel', 1.0, 'wall'],
     ['secret-bookcase', 'Slaptos durys – knygų lentyna', 'Secret door – bookcase', 2.4, 'bookcase'],
-    ['secret-mirror', 'Slaptos durys – veidrodis', 'Secret door – mirror', 1.9, 'mirror'],
+    ['secret-mirror', 'Slaptos durys – veidrodis', 'Secret door – mirror', 1.4, 'mirror'],
     ['secret-hatch', 'Slaptas grindų liukas', 'Secret floor hatch', 1.3, 'hatch'],
   ];
   for (const [k, nm, e, mult, kind] of SECRET) {
