@@ -4106,6 +4106,16 @@
   "Atidaryti išorę": "Open exterior",
   "Šios pusės apdaila – kaip viso kambario.": "This side has the same finish as the whole room.",
   "kambarys": "room",
+  "„{n}“: kambario sienos susikerta. Galima ištiesinti formą.": "“{n}”: the room walls cross each other. The shape can be straightened.",
+  "„{n}“ labai didelis – {a} m². Didžiausias kambarys – {m} m² (garažas – {g} m²).": "“{n}” is very large – {a} m². The largest room is {m} m² (garage – {g} m²).",
+  "„{n}“ labai mažas – {a} m². Mažiausias kambarys – {m} m².": "“{n}” is very small – {a} m². The smallest room is {m} m².",
+  "„{n}“ kabo ore – išeina už apatinio aukšto sienų (leidžiama iškišti iki {c} m).": "“{n}” is floating – it goes beyond the walls of the floor below (up to {c} m overhang is allowed).",
+  "„{n}“ labai maža – {a} m².": "“{n}” is very small – {a} m².",
+  "„{n}“ išeina už sklypo ribų.": "“{n}” goes beyond the plot boundary.",
+  "(ir dar {k})": "(and {k} more)",
+  "Automatiškai pataisyti nepavyko – pakeiskite formą ar padėtį ranka.": "Could not fix automatically – change the shape or position by hand.",
+  "Daiktas": "Item",
+  "Namas išeina už sklypo ribų.": "The house goes beyond the plot boundary.",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

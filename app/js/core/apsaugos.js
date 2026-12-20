@@ -221,9 +221,36 @@
     }
     return null;
   }
+  /** Sklypas neturi laisvos formos ribos – padidinamas, kad tilptų taškai (+3 m paraštė). */
+  function growSite(p, pts) {
+    const S = p.site;
+    if (!S || (S.poly && S.poly.length >= 3) || !pts.length) return false;
+    const b = G().bbox(pts.concat([[S.x, S.y], [S.x + S.w, S.y + S.d]])), m = 300;
+    const x0 = Math.min(S.x, b.x0 - m), y0 = Math.min(S.y, b.y0 - m), x1 = Math.max(S.x + S.w, b.x1 + m), y1 = Math.max(S.y + S.d, b.y1 + m);
+    Object.assign(S, { x: Math.round(x0), y: Math.round(y0), w: Math.round(x1 - x0), d: Math.round(y1 - y0) });
+    return true;
+  }
+  const shiftXY = (o, dx, dy) => { if (o && num(o.x) && num(o.y)) { o.x = Math.round(o.x + dx); o.y = Math.round(o.y + dy); } };
+  /** Visas namas (visų aukštų patalpos, angos, daiktai patalpose, laisvos sienos, nuovažos, inžinerijos taškai) – vienu poslinkiu į sklypą. */
+  function fixHouse(p) {
+    const site = sitePoly(p), ins = p.rooms.filter((r) => !isOut(r) && r.pts && r.pts.length >= 3);
+    if (!site || !ins.length) return false;
+    const all = ins.flatMap((r) => r.pts), fb = G().bbox(site), hb = G().bbox(all);
+    const sh = hb.w <= fb.w && hb.h <= fb.h ? findShift(all, (q) => inAny(q, [site], 0), Math.max(fb.w, fb.h)) : null;
+    if (!sh) return growSite(p, all);
+    const [dx, dy] = sh, inside = (it) => ins.some((r) => r.level === it.level && G().inPoly([it.x, it.y], r.pts));
+    (p.items || []).filter((it) => num(it.x) && inside(it)).forEach((it) => shiftXY(it, dx, dy));
+    ins.forEach((r) => (r.pts = shift(r.pts, dx, dy)));
+    (p.openings || []).forEach((o) => shiftXY(o, dx, dy));
+    (p.walls || []).forEach((w) => { if (Array.isArray(w.a) && Array.isArray(w.b)) { w.a = shift([w.a], dx, dy)[0]; w.b = shift([w.b], dx, dy)[0]; } });
+    (p.ramps || []).forEach((R) => { shiftXY(R, dx, dy); if (Array.isArray(R.pts)) R.pts = shift(R.pts.filter((v) => Array.isArray(v)), dx, dy); });
+    if (p.eng && typeof p.eng === 'object') ['elec', 'plumb', 'vent', 'heat'].forEach((k) => (Array.isArray(p.eng[k]) ? p.eng[k] : []).forEach((q) => shiftXY(q, dx, dy)));
+    return true;
+  }
   const fixLabel = (i) => (i.code === 'small' && i.kind === 'room' ? tr('Pataisyti') : tr('Pataisyti'));
   function fix(p, iss) {
     if (!iss) return false;
+    if (iss.kind === 'house') return fixHouse(p);
     if (iss.kind === 'item') {
       const it = (p.items || []).find((x) => x.id === iss.id), site = sitePoly(p);
       if (!it || !site) return false;
@@ -259,10 +286,10 @@
     if (iss.code === 'site') {
       const site = sitePoly(p);
       if (!site) return false;
-      const np = fitInto(r.pts, [site], 0);
-      if (!np) return false;
-      r.pts = np;
-      return true;
+      const fb = G().bbox(site), bb = G().bbox(r.pts);
+      const np = bb.w <= fb.w && bb.h <= fb.h ? fitInto(r.pts, [site], 0) : null;
+      if (np) { r.pts = np; return true; }
+      return growSite(p, r.pts); // netelpa – sklypas padidinamas (fantazijos neribojame)
     }
     return false;
   }
@@ -274,7 +301,8 @@
     let list;
     try { list = check(app.p); } catch (e) { console.warn(e); return []; }
     const keys = new Set(list.map((i) => i.key));
-    const fresh = prev && prevId === app.p.id ? list.filter((i) => !prev.has(i.key)) : [];
+    let fresh = prev && prevId === app.p.id ? list.filter((i) => !prev.has(i.key)) : [];
+    fresh = groupHouse(app.p, fresh);
     prev = keys; prevId = app.p.id;
     if (fresh.length && app.toast) {
       const more = fresh.length > 1 ? ' ' + tr('(ir dar {k})', { k: fresh.length - 1 }) : '';
@@ -286,6 +314,14 @@
       });
     }
     return fresh;
+  }
+  /** Daug namo patalpų už sklypo (pvz. sumažinus sklypą) – viena problema „namas“, taisoma vienu poslinkiu, ne kiekviena patalpa atskirai. */
+  function groupHouse(p, list) {
+    const out = list.filter((i) => i.code === 'site' && i.kind === 'room' && (p.rooms.find((r) => r.id === i.id) || {}).type && !isOut(p.rooms.find((r) => r.id === i.id)));
+    const nIn = p.rooms.filter((r) => !isOut(r)).length;
+    if (out.length < 2 || out.length < nIn / 2) return list;
+    const ids = new Set(out.map((i) => i.key));
+    return [{ kind: 'house', id: 'house', code: 'site', key: 'house', msg: tr('Namas išeina už sklypo ribų.') }].concat(list.filter((i) => !ids.has(i.key)));
   }
   /** Po įkėlimo / atšaukimo – esamos problemos tampa „žinomos“ (nerodomos iš naujo). */
   function remember(p) { try { prev = new Set(check(p).map((i) => i.key)); prevId = p && p.id; } catch (e) { prev = null; } }

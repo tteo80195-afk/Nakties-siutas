@@ -144,7 +144,15 @@
   }
   /** T77: aukšto skydelyje (viršutinis aukštas po šlaitiniu stogu) – „Lubų tipas: g/b plokštė (numatyta) | medinės sijos su šiltinimu“
    *  su kainos pokyčiu prie kiekvieno pasirinkimo (sąmata kopijoje, kaip „Kaina dabar“). */
+  const ceilCache = new WeakMap(); // E12: tas pats projektas ir _rev – sąmatos kopijoje neskaičiuojamos iš naujo (skydelis perpiešiamas kelis kartus)
   function ceilOptions(p, li) {
+    const ck = ceilCache.get(p), key = (p._rev || 0) + '|' + li + '|' + (N.PRICES_REV || 0) + '|' + (N.LANG || '');
+    if (ck && ck.key === key) return ck.v;
+    const v = ceilOptions0(p, li);
+    ceilCache.set(p, { key, v });
+    return v;
+  }
+  function ceilOptions0(p, li) {
     const L = N.getLevel(p, li), sl = L && CS.slabsD(p).find((d) => d.li === li && d.kind === 'top');
     if (!sl) return null;
     const cur = L.ceil === 'timber' ? 'timber' : 'rc', t0 = N.estimate(p).total;

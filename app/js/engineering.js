@@ -2675,7 +2675,10 @@
     const vent = (d.vent || []).filter((v) => v.level === li && v.k !== 'ln' && (v.t === 'sup' || v.t === 'ext'));
     const det = d.elec.filter((q) => q.level === li && (q.t === 'smoke' || q.t === 'smokeco'));
     const wet = !!RT(r).wet;
-    while (st && !st.ok && added < 8) {
+    // E12: labai didelis kambarys (gaubiantis stačiakampis > 300 m², virš kambario ir garažo ribų) – šviestuvų vietų paieška neatliekama
+    // (lieka srauto didinimas), kitaip keli milžiniški kambariai kiekvieną žingsnį (ir normų patarimus) užkabintų sekundėms
+    const bbR = G.bbox(r.pts), maxAdd = bbR.w * bbR.h > 300e4 ? 0 : 8;
+    while (st && !st.ok && added < maxAdd) {
       // nauja vieta – ta, kuri labiausiai sumažina didžiausią atstumą iki artimiausio šviestuvo (tolygus išdėstymas);
       // ne arčiau 40 cm nuo difuzorių, 55 cm nuo detektorių, 80 cm nuo sienų ašių ir 60 cm nuo esamų šviestuvų
       const bb = G.bbox(r.pts);
@@ -2684,7 +2687,8 @@
       const samp = [];
       // E1 (kritikas, T-užstrigimas): labai didelėje patalpoje (pvz. 50 × 40 m) tinklelis retinamas, kad paieška neužkabintų programos;
       // iki ~190 m² (vertinimo taškai) ir ~135 m² (kandidatai) žingsnis nepakitęs – rezultatas toks pat kaip anksčiau
-      const ar = Math.max(1, bb.w * bb.h), stS = 40 * Math.max(1, Math.sqrt(ar / 1600 / 1200)), stP = 30 * Math.max(1, Math.sqrt(ar / 900 / 1500));
+      const ar = Math.max(1, bb.w * bb.h), big = ar > 100e4; // E12: > 100 m² (šablonuose didžiausias ~84 m²) – ≤ ~500 taškų / kandidatų, kitaip 100–250 m² kambarys stabdo kiekvieną žingsnį
+      const stS = Math.max(40 * Math.max(1, Math.sqrt(ar / 1600 / 1200)), big ? Math.sqrt(ar / 500) : 0), stP = Math.max(30 * Math.max(1, Math.sqrt(ar / 900 / 1500)), big ? Math.sqrt(ar / 500) : 0);
       for (let x = bb.x0 + 20; x < bb.x1; x += stS) for (let y = bb.y0 + 20; y < bb.y1; y += stS) if (G.inPoly([x, y], r.pts)) samp.push([x, y, lp.length ? Math.min(...lp.map((v) => Math.hypot(v[0] - x, v[1] - y))) : 1e9]);
       // pirmiausia griežti atstumai (80 cm nuo sienų ašių, 60 cm tarp šviestuvų), nepavykus – sušvelninti (50 / 40 cm)
       const pick = (wMin, gMin) => {

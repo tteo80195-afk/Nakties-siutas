@@ -127,6 +127,16 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await fixClick(); await wait(150);
   chk(await pg.evaluate(() => !N.Apsaugos.check(N.App.p).some((i) => i.id === 'itx') && N.App.p.items.some((i) => i.id === 'itx')), 'Daiktas perkeltas į sklypą');
 
+  // 7b. sumažinus / perkėlus sklypą namas atsiduria už jo – „Pataisyti“ perkelia visą namą vienu poslinkiu (formos ir plotai nepakinta)
+  await hide(); await wait(250);
+  const h0 = await pg.evaluate(() => { const p = N.App.p; Object.assign(p.site, { x: 3000, y: 3000, w: 6000, d: 6000 }); N.App.commit(); return p.rooms.map((r) => Math.round(N.G.absArea(r.pts))).join(','); });
+  await wait(150);
+  t = await toast();
+  chk(t.on && /Namas išeina/.test(t.txt), 'Namas už sklypo – vienas pranešimas apie visą namą', t.txt);
+  await fixClick(); await wait(150);
+  const h1 = await pg.evaluate(() => ({ a: N.App.p.rooms.map((r) => Math.round(N.G.absArea(r.pts))).join(','), iss: N.Apsaugos.check(N.App.p).filter((i) => i.code === 'site').length }));
+  chk(h1.a === h0 && !h1.iss, 'Namas perkeltas į sklypą, plotai nepakito', JSON.stringify(h1));
+
   // 8. susikertantis kambarys
   await hide(); await wait(250);
   await pg.evaluate(() => { N.App.p.rooms.push({ id: 'bow', level: 0, type: 'room', name: 'Peteliškė', pts: [[0, 2000], [600, 2600], [500, 2000], [0, 2500]] }); N.App.commit(); });
