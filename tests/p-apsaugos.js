@@ -33,6 +33,18 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     return { n: ids.length, bad };
   });
   chk(tp.n >= 29 && !tp.bad.length, `Visi ${tp.n} šablonai be apsaugų pranešimų ir saugiklio pakeitimų`, tp.bad.join(' | '));
+  // E5: papildomi (informatorių ir generuoti) šablonai – projektas kuriamas be UI, tikrinamos tos pačios ribos
+  const tp2 = await pg.evaluate(() => {
+    const bad = [], L = N.TplPlus ? N.TplPlus.all() : [];
+    L.forEach((t) => {
+      try {
+        const p = N.normalize(t.build()), iss = N.Apsaugos.check(p), n = N.Apsaugos.sanitize(N.clone(p));
+        if (iss.length || n) bad.push(t.id + ': ' + iss.map((i) => i.code + ' ' + i.msg).join('; ') + (n ? ' sanitize=' + n : ''));
+      } catch (e) { bad.push(t.id + ' KLAIDA ' + e.message); }
+    });
+    return { n: L.length, bad };
+  });
+  chk(!tp2.bad.length, `Papildomi ${tp2.n} šablonai be apsaugų pranešimų`, tp2.bad.length + ': ' + tp2.bad.slice(0, 8).join(' | '));
 
   // tuščias projektas, didelis sklypas (60 × 60 m), pradžia (0,0)
   await pg.evaluate(() => { N.App.setProject(N.newProject(), true); N.App.showStart(false); Object.assign(N.App.p.site, { x: -1000, y: -1000, w: 6000, d: 6000 }); delete N.App.p.site.poly; N.App.setLevel(0); N.App.commit(); });

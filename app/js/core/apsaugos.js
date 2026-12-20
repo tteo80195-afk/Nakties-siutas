@@ -2,7 +2,7 @@
    1) sanitize(p) – tylus saugiklis (kviečiamas iš N.normalize ir prieš kiekvieną commit): pašalina tai, kas sugadintų projektą –
       NaN / Infinity / milžiniškas koordinates, dubliuotus gretimus taškus, kambarius su < 3 taškais ar be ploto, sienas be ilgio,
       daiktus be padėties; neteisingi aukščiai, storiai ir matmenys grąžinami į numatytuosius. Tvarkingas projektas nekeičiamas.
-   2) check(p) – švelnios ribos (ne draudimas): kambarys ≥ 2 m² ir ≤ 150 m² (garažas ≤ 250 m²); lauko zonoms ploto ribų nėra,
+   2) check(p) – švelnios ribos (ne draudimas): kambarys ≥ 2 m² ir ≤ 150 m² (garažas ≤ 250 m², tuštuma / pastogė – be ribų); lauko zonoms ploto ribų nėra,
       tik ≥ 0,25 m² (atsitiktinis paspaudimas); viršutinių aukštų kambariai – virš apatinio aukšto kambarių (leidžiama konsolė
       iki 1,5 m); lauko zonos / balkonai ir rūsiai (gali būti didesni už namą: garažas, sandėlis po terasa) kontūro taisyklės neturi;
       kambariai, lauko zonos ir daiktai – sklype; kambario kraštinės nesusikerta. Laisvos formos ir siauri koridoriai (9 × 1 m)
@@ -59,6 +59,7 @@
         if (c.length !== (r.pts || []).length) { r.pts = c; n++; }
         if (c.length < 3 || G().absArea(c) < 1) { n++; return false; }
         if (!num(r.level)) { r.level = 0; n++; }
+        if (r.ceilH != null && !(num(r.ceilH) && r.ceilH > 0 && r.ceilH < 2000)) { delete r.ceilH; n++; } // E13b lubų aukštis
         return true;
       });
     }
@@ -161,8 +162,9 @@
       const base = { kind: 'room', id: r.id };
       if (selfCross(r.pts)) out.push(Object.assign({ code: 'cross', msg: tr('„{n}“: kambario sienos susikerta. Galima ištiesinti formą.', { n: nm }) }, base));
       if (!o) {
-        const max = isGarage(r) ? LIM.garageMax : LIM.roomMax;
-        if (A > max + 1) out.push(Object.assign({ code: 'big', lim: max, msg: tr('„{n}“ labai didelis – {a} m². Didžiausias kambarys – {m} m² (garažas – {g} m²).', { n: nm, a: fmt(A / 1e4, 0), m: LIM.roomMax / 1e4, g: LIM.garageMax / 1e4 }) }, base));
+        const max = isGarage(r) ? LIM.garageMax : LIM.roomMax, sp = N.ROOM_TYPES && N.ROOM_TYPES[r.type] && N.ROOM_TYPES[r.type].space; // E13: tuštuma / pastogė – be ploto ribų
+        if (sp) { /* tuštuma (antresolė) ir neįrengta pastogė gali būti bet kokio dydžio */ }
+        else if (A > max + 1) out.push(Object.assign({ code: 'big', lim: max, msg: tr('„{n}“ labai didelis – {a} m². Didžiausias kambarys – {m} m² (garažas – {g} m²).', { n: nm, a: fmt(A / 1e4, 0), m: LIM.roomMax / 1e4, g: LIM.garageMax / 1e4 }) }, base));
         else if (A < LIM.roomMin - 1) out.push(Object.assign({ code: 'small', lim: LIM.roomMin, msg: tr('„{n}“ labai mažas – {a} m². Mažiausias kambarys – {m} m².', { n: nm, a: fmt(A / 1e4, 1), m: LIM.roomMin / 1e4 }) }, base));
         if (r.level > 0 && lvIds.has(r.level - 1)) {
           const sup = supportOf(p, r.level);
