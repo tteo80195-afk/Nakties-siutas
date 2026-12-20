@@ -1230,6 +1230,7 @@
         if (!pk) { if (h.object.userData.stage === 'ground') { sel = null; break; } continue; }
         if (pk.kind === 'wallbatch') sel = exact ? this._wallSel(h, pk.level) : this._wallAt(h, pk.level);
         else if (h.object.isInstancedMesh && h.object.userData.instIds && h.instanceId != null) sel = { kind: 'item', id: h.object.userData.instIds[h.instanceId] };
+        else if (pk.kind === 'roof' || pk.kind === 'facadeZone') sel = Object.assign({}, pk); // X: c-roof.js / fasado tinkleliai su userData.pick { kind: 'roof', id } arba { kind: 'facadeZone', key, role, level }
         else sel = { kind: pk.kind, id: pk.id };
         if (sel) break;
       }
