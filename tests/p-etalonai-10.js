@@ -4,6 +4,7 @@
 // Tikrinama kiekvienam namui: įsikelia į programą be pageerror / console klaidų, normalize be NaN, kambariai tarp 2 ir 150 m² (garažas ≤ 250),
 // sklype, viršutinių aukštų kambariai virš apatinio pėdsako; apskaičiuotas atitikimo % ≥ užfiksuotam (formulė – docs/reports/etalonai-10.md).
 // Matas skaičiuojamas iš programos rezultatų (N.Core.areas, N.RoofGeo.model, N.levelGeom), ne iš įvesties.
+// E13b: tuštuma / neįrengta pastogė (type void / attic) – įskaitomos į stogo dengimą (X5), bet ne į plotus, kambarių skaičių ir lygius.
 // Paleidimas: node tests/etalonai-10.js → node tests/p-etalonai-10.js [--write] (--write – įrašo naujus % į fiksuota.json ir docs/reports/etalonai-10.json)
 // Paskutinė eilutė „ETALONAI-10: OK n/n“.
 const { chromium } = require('playwright');
@@ -21,7 +22,9 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
 function score(src) {
   const p = N.App.p, A = N.Core.areas(p), G = N.G;
   const f = (v, v0) => (v0 > 0 && isFinite(v) ? Math.max(0, 1 - 2 * Math.abs(v - v0) / v0) : 0);
-  const indoor = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3);
+  // E13b: tuštuma ir neįrengta pastogė (p-erdves.js) – ne patalpos: neįeina į plotus, kambarių skaičių ir lygius, bet įeina į stogo dengimą (X5)
+  const space = (r) => r.type === 'void' || r.type === 'attic';
+  const indoorAll = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3), indoor = indoorAll.filter((r) => !space(r));
   const isGar = (r) => !!(N.ROOM_TYPES[r.type] || {}).garage;
   const ra = (r) => N.Core.areas.roomArea(p, r);
   const parts = {}, notes = [];
@@ -113,10 +116,10 @@ function score(src) {
     const m = N.RoofGeo.model(p), polys = [];
     (m.roofs || []).forEach((r) => { (r.faces || []).forEach((fc) => polys.push(fc.pts.map((q) => [q[0], q[1]]))); (r.slabs || []).forEach((sl) => polys.push(sl.pts.map((q) => [q[0], q[1]]))); });
     let tot = 0, cov = 0; const un = [];
-    indoor.forEach((r) => {
+    indoorAll.forEach((r) => {
       const a = G.absArea(r.pts), c = G.centroid(r.pts); tot += a;
       const pts = [c, [c[0] + 3, c[1] + 7], [c[0] - 3, c[1] - 7]]; // ne tik centras – jis gali būti tiksliai ant kalvio
-      const above = indoor.some((q) => q.level === r.level + 1 && G.inPoly(c, q.pts));
+      const above = indoorAll.some((q) => q.level === r.level + 1 && G.inPoly(c, q.pts));
       if (above || pts.some((t) => polys.some((P) => P.length >= 3 && G.inPoly(t, P)))) cov += a; else un.push(r.name);
     });
     parts.X5 = { w: 6, s: tot ? cov / tot : 1, v: 'po stogu ' + Math.round((100 * cov) / (tot || 1)) + ' % patalpų' + (un.length ? ' (be stogo: ' + un.slice(0, 4).join(', ') + (un.length > 4 ? '…' : '') + ')' : '') };

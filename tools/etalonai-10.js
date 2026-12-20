@@ -168,16 +168,22 @@ const SPEC = [
       rooms: [['Kabinetas', 'office'], ['Slaptas kambarys', 'storage'], ['Prieškambaris', 'hall'], ['Valgomasis', 'dining'], ['Skalbykla', 'laundry'], ['Didžioji svetainė', 'living'], ['Virtuvė', 'kitchen'], ['Sandėliukas', 'storage'], ['WC', 'wc'], ['Koridorius', 'corridor'],
         ['Pagr. miegamasis', 'bedroom'], ['Pagr. vonia', 'bath'], ['Drabužinė', 'wardrobe'], ['Miegamasis 2', 'bedroom'], ['Vonia', 'bath'], ['Miegamasis 3', 'bedroom'], ['Pusryčių zona', 'dining'], ['Garažas', 'garage'], ['Poilsio kambarys', 'room']],
       features: ['garazas', 'slaptas', 'lukarnos', 'pastoge_kambarys', 'aukstos_lubos'],
-      pastabos: '2650 ft² 1 aukšte + 660 ft² pastogės poilsio kambarys, garažas 380 ft² (1 vieta), kalvis 32′, lubos 9′ (įėjimas, svetainė, valgomasis, virtuvė, miegamasis 10′, kabinetas 11′ „pan vault“), slaptas kambarys už besisukančios knygų lentynos kabinete (matmenys nenurodyti), keturšlaitis su lukarnomis (kampas nenurodytas). Programoje pagrindinis stogas statomas virš viršutinio aukšto pėdsako, todėl pastogės kambarys gauna savo stogą – apeita pusaukšte sienele 1,5 m (kambario plotas teisingas, išorė – ne).' },
-    build: { extWall: 30, levels: [{ idx: 0, height: 275, slab: 30 }, { idx: 1, height: 240, slab: 30, knee: 150 }], roof: { type: 'hip', pitch: 40, overhang: 50 }, facade: 'fac-brick-white',
+      pastabos: '2650 ft² 1 aukšte + 660 ft² pastogės poilsio kambarys, garažas 380 ft² (1 vieta), kalvis 32′, lubos 9′ (įėjimas, svetainė, valgomasis, virtuvė, miegamasis 10′, kabinetas 11′ „pan vault“), slaptas kambarys už besisukančios knygų lentynos kabinete (matmenys nenurodyti), keturšlaitis su lukarnomis (kampas nenurodytas). Programoje (E13b): 2 aukštas – „Pastogė (neįrengta)“ aplink poilsio kambarį (stogas dengia visą pastatą, ne naudingasis plotas); 1 aukšto aukštis 10′ (305 cm), 9′ patalpoms r.ceilH 275 cm (kabineto 11′ – tik iki aukšto 305 cm).' },
+    build: { extWall: 30, levels: [{ idx: 0, height: 305, slab: 30 }, { idx: 1, height: 240, slab: 30, knee: 30 }], roof: { type: 'hip', pitch: 40, overhang: 50 }, facade: 'fac-brick-white',
       site: { w: 4000, d: 3400, x: -800, y: -800 },
       blocks: [
-        { lv: 0, x0: 0, y0: 4.0, x1: 18.0, y1: 18.37, dir: 'rows', strips: [
-          [['Kabinetas', 'office', 15], ['Slaptas kambarys', 'storage', 8, { via: 'Kabinetas', secret: 'bookcase' }], ['Prieškambaris', 'hall', 9, { entry: 1 }], ['Valgomasis', 'dining', 16], ['Skalbykla', 'laundry', 7]],
+        { lv: 0, x0: 0, y0: 4.0, x1: 18.0, y1: 18.37, dir: 'rows', ceilH: 275, strips: [
+          [['Kabinetas', 'office', 15, { ceilH: null }], ['Slaptas kambarys', 'storage', 8, { via: 'Kabinetas', secret: 'bookcase' }], ['Prieškambaris', 'hall', 9, { entry: 1 }], ['Valgomasis', 'dining', 16], ['Skalbykla', 'laundry', 7]],
           [['Didžioji svetainė', 'living', 46], ['Koridorius', 'corridor', 18, { stairs: 'stairs-u' }], ['Virtuvė', 'kitchen', 22], ['Sandėliukas', 'storage', 3], ['WC', 'wc', 3]],
-          [['Pagr. miegamasis', 'bedroom', 22], ['Pagr. vonia', 'bath', 12, { via: 'Pagr. miegamasis' }], ['Drabužinė', 'wardrobe', 8, { via: 'Pagr. miegamasis' }], ['Miegamasis 2', 'kids', 13], ['Vonia', 'bath', 6], ['Miegamasis 3', 'kids', 13], ['Pusryčių zona', 'dining', 10]]] },
+          [['Pagr. miegamasis', 'bedroom', 22, { ceilH: null }], ['Pagr. vonia', 'bath', 12, { via: 'Pagr. miegamasis' }], ['Drabužinė', 'wardrobe', 8, { via: 'Pagr. miegamasis' }], ['Miegamasis 2', 'kids', 13], ['Vonia', 'bath', 6], ['Miegamasis 3', 'kids', 13], ['Pusryčių zona', 'dining', 10]]] },
         { lv: 0, x0: 18.0, y0: 0, x1: 24.08, y1: 7.0, dir: 'rows', strips: [[['Garažas', 'garage', 35.3, { garageDoor: 1, via: 'Skalbykla' }]]] },
-        { lv: 1, x0: 4.5, y0: 8.0, x1: 13.0, y1: 15.5, dir: 'rows', strips: [[['Poilsio kambarys', 'room', 61.3]]] }],
+        { lv: 1, x0: 4.5, y0: 8.0, x1: 13.0, y1: 15.5, dir: 'rows', strips: [[['Poilsio kambarys', 'room', 61.3]]] },
+        // E13b: neįrengta pastogė aplink poilsio kambarį – 2 aukštas užpildo visą 1 aukšto kontūrą (stogas dengia visą pastatą)
+        { lv: 1, x0: 0, y0: 4.0, x1: 18.0, y1: 8.0, dir: 'rows', strips: [[['Pastogė Š', 'attic', 70]]] },
+        { lv: 1, x0: 0, y0: 15.5, x1: 18.0, y1: 18.37, dir: 'rows', strips: [[['Pastogė P', 'attic', 50]]] },
+        { lv: 1, x0: 0, y0: 8.0, x1: 4.5, y1: 15.5, dir: 'rows', strips: [[['Pastogė V', 'attic', 32]]] },
+        { lv: 1, x0: 13.0, y0: 8.0, x1: 18.0, y1: 15.5, dir: 'rows', strips: [[['Pastogė R', 'attic', 36]]] },
+        { lv: 1, x0: 18.0, y0: 0, x1: 24.08, y1: 7.0, dir: 'rows', strips: [[['Pastogė virš garažo', 'attic', 41]]] }],
       api: [['secret', 'Slaptas kambarys', 'bookcase'], ['dormers', 'Poilsio kambarys', 2]] },
   },
   {
@@ -187,7 +193,7 @@ const SPEC = [
       rooms: [[0, 'Wiatrołap', 'hall', 3.43], [0, 'Komunikacja', 'corridor', 10.28], [0, 'Kuchnia', 'kitchen', 8.86], [0, 'Pokój dzienny', 'living', 31.06], [0, 'Pokój', 'bedroom', 14.06], [0, 'Łazienka', 'bath', 4.93], [0, 'Pralnia, c.o.', 'laundry', 6.14], [0, 'Schowek', 'storage', 2.18], [0, 'Podest', 'corridor', 3.1],
         [1, 'Komunikacja', 'corridor', 5.98], [1, 'Pokój 1', 'bedroom', 14.04], [1, 'Łazienka', 'bath', 6.36], [1, 'Pokój 2', 'bedroom', 12.03], [1, 'Pokój 3', 'bedroom', 14.6], [1, 'Schody', 'corridor', 3.57]],
       features: ['antresole', 'terasa'],
-      pastabos: 'PDF lapas: visų patalpų plotai (parteris 80,94 + podestas 3,1, aukštas 56,58 m²), užstatymas 105,06 m², kalvis 9,57 m, 30°, sklypo min. plotis 19 m. Pastato matmenys nenurodyti – lyginamas užstatymo plotas. Terasa 42,06 m² – lauko zona.' },
+      pastabos: 'PDF lapas: visų patalpų plotai (parteris 80,94 + podestas 3,1, aukštas 56,58 m²), užstatymas 105,06 m², kalvis 9,57 m, 30°, sklypo min. plotis 19 m. Pastato matmenys nenurodyti – lyginamas užstatymo plotas. Terasa 42,06 m² – lauko zona. Svetainė per du aukštus – virš jos 2 aukšte „Tuštuma (antresolė)“ (E13b): be grindų, ne plotas, stogas tęsiasi per ją, koridoriaus pusėje – turėklas.' },
     build: { extWall: 44, levels: [{ idx: 0, height: 265, slab: 30 }, { idx: 1, height: 255, slab: 30 }], roof: { type: 'gable', pitch: 30, overhang: 50 }, facade: 'fac-plaster-grey',
       blocks: [
         { lv: 0, x0: 0, y0: 0, x1: 11.16, y1: 8.62, dir: 'cols', strips: [
@@ -197,6 +203,7 @@ const SPEC = [
         { lv: 1, x0: 3.95, y0: 0, x1: 11.16, y1: 8.62, dir: 'cols', strips: [
           [['Pokój 1', 'bedroom', 14.04], ['Schody', 'corridor', 3.57], ['Komunikacja', 'corridor', 5.98], ['Pokój 2', 'kids', 12.03]],
           [['Pokój 3', 'bedroom', 14.6], ['Łazienka', 'bath', 6.36]]] },
+        { lv: 1, x0: 0, y0: 0, x1: 3.95, y1: 8.62, dir: 'cols', strips: [[['Antresolė virš svetainės', 'void', 30]]] }, // E13b: svetainė per du aukštus
         { lv: 0, x0: 0, y0: 8.62, x1: 7.0, y1: 14.63, outdoor: true, dir: 'rows', strips: [[['Taras', 'terrace', 42.06]]] }] },
   },
   {
@@ -225,6 +232,7 @@ const SPEC = [
 /* ---------- Geometrija (Node): blokai → kambariai, angos, laiptai ---------- */
 const INT = 12, r5 = (v) => Math.round(v / 5) * 5;
 const HABIT = { living: 1, dining: 1, kitchen: 1, bedroom: 1, kids: 1, office: 1, room: 1, gym: 1, cinema: 1, bath: 1 };
+const SPACE = { void: 1, attic: 1 }; // E13b: tuštuma / neįrengta pastogė – be langų ir durų (app/js/p-erdves.js)
 /** Blokas → stačiakampiai kambariai. Juostų storis ir kambarių ilgis parenkami taip, kad GRYNASIS plotas (tarp sienų paviršių:
     išorinė siena – pusė extWall, vidinė – pusė 12 cm) būtų lygus šaltinio plotui; jei bloko plotas su šaltiniu nesutampa –
     likutis paskirstomas proporcingai (tai ir matuoja testas). half(side) – pusė sienos bloko krašte (išorinė / vidinė). */
@@ -249,7 +257,7 @@ function pack(b, half) {
     s.forEach((rm, ri) => {
       const l1 = ri === n - 1 ? (rows ? X1 : Y1) : r5(l0 + ln[ri] * kL + lw(ri));
       const rc = rows ? { x0: l0, y0: t0, x1: l1, y1: t1 } : { x0: t0, y0: l0, x1: t1, y1: l1 };
-      out.push({ name: rm[0], type: rm[1], a: rm[2], o: rm[3] || {}, rc, lv: b.lv, outdoor: !!b.outdoor });
+      out.push({ name: rm[0], type: rm[1], a: rm[2], o: Object.assign(b.ceilH && !SPACE[rm[1]] ? { ceilH: b.ceilH } : {}, rm[3] || {}), rc, lv: b.lv, outdoor: !!b.outdoor });
       l0 = l1;
     });
     t0 = t1;
@@ -304,7 +312,7 @@ function buildBase(S) {
   let n = 0;
   const id = (k) => k + (++n);
   const rooms = [], openings = [], items = [];
-  all.forEach((R) => { R.id = id('r'); rooms.push({ id: R.id, level: R.lv, type: R.type, name: R.name, pts: rectPts(R.rc) }); });
+  all.forEach((R) => { R.id = id('r'); rooms.push(Object.assign({ id: R.id, level: R.lv, type: R.type, name: R.name, pts: rectPts(R.rc) }, R.o.ceilH ? { ceilH: R.o.ceilH } : {})); });
   const levels = [...new Set(all.map((r) => r.lv))];
   const knee = (lv) => (B.levels.find((l) => l.idx === lv) || {}).knee;
   const skyl = [];
@@ -312,6 +320,7 @@ function buildBase(S) {
     const same = all.filter((r) => r.lv === lv && !r.outdoor);
     const byName = (nm) => same.find((r) => r.name === nm);
     for (const R of same) {
+      if (SPACE[R.type]) continue;
       const ex = extEdges(R, same);
       // langai
       if (HABIT[R.type] && !R.o.noWin) {
@@ -334,7 +343,7 @@ function buildBase(S) {
         let best = null;
         if (R.o.via && byName(R.o.via)) { const q = byName(R.o.via), ov = overlap(R.rc, q.rc); if (ov && ov.len >= 90) best = { q, ov }; }
         if (!best) for (const q of same) {
-          if (q === R || (R.type === 'living' && q.type !== 'corridor' && q.type !== 'hall')) continue;
+          if (q === R || SPACE[q.type] || (R.type === 'living' && q.type !== 'corridor' && q.type !== 'hall')) continue;
           const ov = overlap(R.rc, q.rc); if (!ov || ov.len < 90) continue;
           const pr = (PRI[q.type] || 0) - (q.type === R.type ? 9 : 0);
           if (!best || pr > best.pr) best = { q, ov, pr };
