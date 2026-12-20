@@ -568,6 +568,10 @@
   }
 
   /* ---------- Plokščias stogas ---------- */
+  function distSeg(q, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l2));
+    return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy);
+  }
   function flat(p, o) {
     const ext = p.settings.extWall || 40, e2 = ext / 2;
     const slabT = FLAT_T;
@@ -599,6 +603,20 @@
       } else res.lines.eave.push({ a: [s.a[0], s.a[1], zTop], b: [s.b[0], s.b[1], zTop], roof: o.id });
       if (o.finish === 'terrace') res.rails.push({ a: s.a, b: s.b, o: s.o, z0: zTop + ph, z1: zTop + 110, L: s.L });
     });
+    // X / Išorė: terasos aikštelė ant žalio / membraninio stogo (o.deck = {x,y,w,h} cm) – apkarpoma iki plokštės, turėklai tik atvirose pusėse
+    const dk = o.deck;
+    if (dk && o.finish !== 'terrace' && dk.w > 60 && dk.h > 60) {
+      const cx = dk.x + dk.w / 2, cy = dk.y + dk.h / 2, sl = res.slabs.find((s) => cx >= s.rect[0] && cx <= s.rect[2] && cy >= s.rect[1] && cy <= s.rect[3]);
+      if (sl) {
+        const m = e2 + 5, x0 = Math.max(dk.x, sl.rect[0] + m), y0 = Math.max(dk.y, sl.rect[1] + m), x1 = Math.min(dk.x + dk.w, sl.rect[2] - m), y1 = Math.min(dk.y + dk.h, sl.rect[3] - m);
+        if (x1 - x0 > 60 && y1 - y0 > 60) {
+          const near = (a, b) => segs.some((q) => q.c !== 'abut' && Math.abs(Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1])) > 0 && distSeg([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q.a, q.b) < e2 + 30);
+          const edges = [[[x0, y0], [x1, y0], [0, -1]], [[x1, y0], [x1, y1], [1, 0]], [[x1, y1], [x0, y1], [0, 1]], [[x0, y1], [x0, y0], [-1, 0]]];
+          res.deck = { rect: [x0, y0, x1, y1], z: zTop, area: ((x1 - x0) * (y1 - y0)) / 1e4, rails: edges.filter((E) => !near(E[0], E[1])).map((E) => ({ a: E[0], b: E[1], o: E[2], L: Math.hypot(E[1][0] - E[0][0], E[1][1] - E[0][1]) })) };
+          res.deck.railLen = res.deck.rails.reduce((a, q) => a + q.L, 0) / 100;
+        }
+      }
+    }
     // įlajos ir nuolydžio kryptis
     const fall = DIR_K[o.fall] != null ? o.fall : 'auto';
     let area = 0;
@@ -678,7 +696,7 @@
         Object.assign(main, { pitched: true, basePitch: pitch, ov }, pitched(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, abutMode: 'noov', yb: main.yb, type, pitch, ov, thick: type === 'barn' ? 10 : 0, edges: R.edges }));
         main.approx = approxPlan(mainInc, partTop, e2 + ov, e2);
       } else if (def.flat) {
-        Object.assign(main, { flat: true }, flat(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, yb: main.yb, finish: type === 'green' ? 'green' : type === 'terrace' ? 'terrace' : 'membrane', parapet: R.parapet, fall: R.fall }));
+        Object.assign(main, { flat: true }, flat(p, { id: 'main', inc: mainInc, exc: [], abut: partTop, yb: main.yb, finish: type === 'green' ? 'green' : type === 'terrace' ? 'terrace' : 'membrane', parapet: R.parapet, fall: R.fall, deck: R.deck }));
         main.approx = approxPlan(mainInc, partTop, 0, 0);
       } else if (def.pitched) {
         // legacy (drugelis, mansarda): sąmata skaičiuoja pagal stačiakampius – įstrižam kontūrui plotas plane iš daugiakampio
@@ -697,7 +715,7 @@
       const t2 = PART_TYPES[R2.type] ? R2.type : 'flat';
       const rec = { id: R2.id || 'part' + qi, level: li, type: t2, R: R2, part: true, yb: topZ(p, li), rooms: q.rooms.map((r) => r.id), cover: R2.cover || R.cover };
       if (t2 === 'flat') {
-        Object.assign(rec, { flat: true }, flat(p, { id: rec.id, inc, exc: upper, abut: abut.concat(others), yb: rec.yb, finish: FINISHES[R2.finish] ? R2.finish : 'membrane', parapet: R2.parapet, fall: R2.fall }));
+        Object.assign(rec, { flat: true }, flat(p, { id: rec.id, inc, exc: upper, abut: abut.concat(others), yb: rec.yb, finish: FINISHES[R2.finish] ? R2.finish : 'membrane', parapet: R2.parapet, fall: R2.fall, deck: R2.deck }));
         rec.approx = approxPlan(inc, abut.concat(others), 0, 0);
       } else {
         const pitch = effPitch(R2, true); // T63: atskiram stogui – tos pačios tipo ribos (vienšlaitis ≤ 22°)
