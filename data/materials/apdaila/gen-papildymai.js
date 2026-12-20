@@ -69,7 +69,9 @@ for (const r of read('laiptai.csv')) {
 }
 /* laiptai-2.csv (paieškos agentas, 2026-12-20): balustrai, stulpai, kosouras, stiklo / trosų turėklai, sraigtiniai ir moduliniai komplektai. Dauguma šaltinių – ES (Dolle LT/DE, Trummer DE, Doorstore IE); PVM – kaip šaltinyje. */
 const stairKits = [];
-for (const r of read('laiptai-2.csv')) {
+const seen2 = new Set();
+for (const r of read('laiptai-2.csv').concat(read('laiptai-3.csv'))) {
+  const dk = r.pavadinimas + '|' + r['kaina €']; if (seen2.has(dk)) continue; seen2.add(dk);
   const un = r['vienetas'], md = r['matmenys (mm)'], cat = r.kategorija, nm = r.pavadinimas.replace(/\s+/g, ' ').slice(0, 90), eur = num(String(r['kaina €']).replace(/^nuo\s*/i, ''));
   if (!(eur > 0.5 && eur < 20000)) continue;
   const mk = { n: nm, g: maker(r.gamintojas), mat: r['medžiaga'].slice(0, 50), col: r['spalva/variantai'].slice(0, 60), dims: md.slice(0, 60), u: r.nuoroda, dt: isoDate(r.data) };

@@ -20,6 +20,7 @@
     'Stoglangių angokraščių apdaila': 'Roof-window reveal and light-well finish', 'kaip sienos': 'same as walls', 'Stoglangių / frontonėlių: {n}': 'Roof windows / dormers: {n}',
     'apdailos plotas {a} m² (prielaida – tikslinama)': 'finish area {a} m² (assumption – to be refined)',
     'Karnizai': 'Cornices', 'Palangės': 'Window sills', 'Plytelių zonos': 'Tile zones', 'Stoglangių apdaila': 'Roof-window finish', 'Grindjuostės': 'Skirting boards',
+    'Kosourų, balustrų ir stulpų kainos – ES gamintojų / parduotuvių (LT šaltiniai neprieinami); prielaida – tikslinama': 'Stringer, baluster and post prices – EU makers / shops (LT sources unavailable); assumption – to be refined',
     'Balustrai': 'Balusters', 'Stulpai': 'Posts', 'Kosouras (šoninė sija)': 'Stringer (side beam)', 'šaltinis': 'source',
     'Gatavi sraigtiniai laiptai (kainų orientyrai)': 'Ready-made spiral staircases (price guides)', 'Gatavi moduliniai laiptai (kainų orientyrai)': 'Ready-made modular staircases (price guides)',
     'Kainos iš ES parduotuvių (pagal šaltinį su PVM arba be); prielaida – tikslinama': 'Prices from EU shops (VAT as stated at the source); assumption – to be refined',
@@ -214,7 +215,7 @@
     const f = ST.of(it), n = ST.steps(p, it);
     const so = (slot, kind, lbl) => `<label>${esc(t(lbl))}<select data-ap-st="${slot}"><option value="">${esc(t('be'))}</option>${ST.list(kind).map((x) => `<option value="${esc(x.id)}"${x.id === f[slot] ? ' selected' : ''}>${esc(x.n.slice(0, 52))} – ${money(x.eur)}/${x.per}</option>`).join('')}</select></label>`;
     const tot = ST.lines(p).filter((l) => l.item === it.id).reduce((a, l) => a + l.total, 0);
-    return `<div class="apd">${so('tread', 'pakopa', 'Pakopos')}${so('riser', 'danga', 'Pakopų danga / profiliai')}${so('rail', 'tureklas', 'Turėklas')}${so('baluster', 'balustras', 'Balustrai')}${so('post', 'stulpas', 'Stulpai')}${so('stringer', 'kosouras', 'Kosouras (šoninė sija)')}<div class="q">${esc(t('Pakopų: {n}', { n: n }))} · ${esc(t('Kaina'))}: <b>${money(tot)}</b></div>${kitsHtml(it)}</div>`;
+    return `<div class="apd">${so('tread', 'pakopa', 'Pakopos')}${so('riser', 'danga', 'Pakopų danga / profiliai')}${so('rail', 'tureklas', 'Turėklas')}${so('baluster', 'balustras', 'Balustrai')}${so('post', 'stulpas', 'Stulpai')}${so('stringer', 'kosouras', 'Kosouras (šoninė sija)')}${f.baluster || f.stringer || f.post ? `<div class="mu">${esc(t('Kosourų, balustrų ir stulpų kainos – ES gamintojų / parduotuvių (LT šaltiniai neprieinami); prielaida – tikslinama'))}</div>` : ''}<div class="q">${esc(t('Pakopų: {n}', { n: n }))} · ${esc(t('Kaina'))}: <b>${money(tot)}</b></div>${kitsHtml(it)}</div>`;
   }
   /** Gatavų laiptų komplektų orientyrai (sraigtiniams – sraigtiniai, kitiems – moduliniai); tik informacija, į sąmatą nededama. */
   function kitsHtml(it) {

@@ -8,20 +8,20 @@ Vertimai (EN): `app/js/i18n-en-apdaila.js`.
 
 ## Ką padariau šiandien (santrauka savininkui)
 
-- **Grindys:** 82 tipai po 5–6 spalvas + 488 tikri gaminiai su kaina, gamintoju ir nuoroda; raštai – tiesiai, eglutė, prancūziška eglutė, kvadratai.
-- **Sienos ir plytelės:** dažai, tapetai, dekoratyvinis tinkas, 3D plokštės, akmens imitacija; plytelių išdėstymas (tiesiai, perstumtos, eglutė, įstrižai). 147 RAL / NCS spalvos.
-- **Lubos:** 16 šablonų (nuožulnios, su LED juostomis, apvadais, pakopinės, kasetinės, sijos, lamelės…), akustinės plokštės.
-- **Langai ir durys:** 18 rėmų variantų, stiklo paketai su Ug, 220 durų gaminių (iš jų 93 lauko), 4 slaptų durų variantai (siena, knygų lentyna, veidrodis, liukas).
-- **Grindjuostės, karnizai, palangės, laiptų apdaila:** 94 grindjuostės / karnizai, 69 palangės, 40 laiptų gaminių, kainos €/m.
-- **Skydelis (dukart paspaudus):** apdailos sąrašas su paieška ir filtrais (tipas, spalva, kaina, gamintojas); „taikyti šiam kambariui / visiems panašiems / šlapioms / visiems“ su kainos pokyčiu prieš patvirtinant; langų ir durų dydis, rėmas, palangė su „taikyti visiems panašiems“.
-- **3D:** grindjuostės, karnizai, palangės, slaptos durys, lubų šablonai.
-- **Kainos prielaidos (tikslinamos):** lubų šablonai, slaptų durų kainos, montavimas €/m. Visos kitos kainos – su šaltiniu ir data.
-- **Trūksta:** laiptų kyliai ir balustrai, aliuminio palangės, akmens palangės; Senukai / Ermitažas buvo užblokuoti.
-- **Testai:** `npm run test:apdaila` 16/16 žalia (su P pakeitimais iš prašymų žemiau).
-- **→ P: galima sulieti** `darbas/apdaila` (script žymos, `loadApp`, `p-skydelio-api` testo pataisa – žr. „Prašymai“ apačioje).
+- **Grindys, sienos, plytelės, lubos:** 488 tikri grindų gaminiai su kaina ir nuoroda, 82 tipai, 147 RAL / NCS spalvos, plytelių išdėstymai, 16 lubų šablonų (nuožulnios, LED, pakopinės, kasetinės…), akustinės plokštės.
+- **Langai ir durys:** 18 rėmų variantų, stiklo paketai su Ug, 220 durų gaminių (93 lauko). **Slaptos durys: knygų lentyna dabar tikrai sukasi** (atidarymo mygtukas, animacija); dar siena, veidrodis, liukas.
+- **Laiptai:** pakopos, dangos, turėklai, balustrai, stulpai, kosouras – matosi 3D ir skaičiuojami į kainą; sraigtiniai laiptai į terasą veikia; gatavų laiptų komplektų kainų orientyrai.
+- **Antresolė ir laiptinė:** 3D atsiranda aptvarai (turėklai) aplink laiptų angą ir atvirus antresolės kraštus.
+- **Palangės, grindjuostės, karnizai:** 108 palangės (aliuminio, skardos, akmens, PVC), 94 grindjuostės / karnizai, 3D ir kaina €/m.
+- **Mansarda:** stoglangių ir frontonėlių angokraščių bei šachtos apdaila (spalva, kaina, pirkinių sąrašas); lubų šablonai mansardoje nekloja nišų.
+- **Sąmatai:** `finishLines` ir pirkinių sąrašas (`bom`) paruošti – K turi įtraukti į bendrą sąmatą.
+- **Kainos prielaidos („prielaida – tikslinama“):** lubų šablonai (palyginta su paslaugos.lt), slaptų durų lentyna / veidrodis / liukas, kosourų ir balustrų (ES parduotuvės, LT šaltiniai užblokuoti), dalis palangių, montavimas €/m.
+- **Testai:** `npm run test:apdaila` – 17/17 žalia; P testai `p-slaptas-kambarys` ir `p-skydelio-api` žali.
+- **→ P: galima sulieti** `darbas/apdaila`; `app/index.html` trūksta `apdaila-zonos.js` ir `apdaila-bom.js` (žr. „Prašymai“).
 
 ## Būsena
 
+- 2026-12-21 (naktinis darbas, 2 dalis). **Stoglangių / frontonėlių angokraščiai ir šviesos šachta:** kambario `r.rwLining` (sienų dažai; tuščia = kaip sienos), skydelyje „Stoglangių angokraščių apdaila“, 3D spalva (apvynioti `buildSkylight` / `buildDormer`, X failo nekeičiau), eilutė sąmatai (`N.Apdaila.roofWin.lines`, plotas – prielaida: stoglangis perimetras × 0,35 m, frontonėlis 5,2 m²) ir BOM grupė „Stoglangių apdaila“. **Medinių kosourų / balustrų** +24 eilutės iš ES šaltinių (UK / IE / NL / FI; LT užblokuoti) – skydelyje pastaba „prielaida – tikslinama“; interjerinių ąžuolo kosourų kainų nerasta (tik 1 klijuota pušis, kiti – lauko impregnuoti). EN vertimai nauji. Spragos: ąžuolo / uosio kosourai, vidaus slėptuvės liukai.
 - 2026-12-20 (naktinis darbas, 1 dalis). **Sukama slapta knygų lentyna** (`parts3d/apdaila-3d2.js`: lentyna sukasi apie vyrį, kampas `o.open` °, animacija; mygtukas atidarymo skydelyje). **Laiptų apdaila 3D** (`it.finish` → pakopos / dangos / turėklo medžiagos, taip pat instancijuotiems daiktams) + nauji lizdai: balustrai, stulpai, kosouras; kiekiai sąmatai pagal turėklo ilgį. **Aptvarai 3D**: laiptinės angos kraštai viršutiniuose aukštuose ir atviri antresolės / galerijos kraštai (barn-15 turi); stilius pagal laiptų turėklo gaminį (plienas / mediena / inox / stiklas / trosai). Sraigtiniai laiptai į terasą (kubas-160 su `stairs-spiral`) – apdaila veikia; mansardoje lubų šablonai nekloja nišų (lubos eina nuolydžiu).
 - **Duomenys (agentų paieška 2026-12-20, faktai):** +39 palangės (aliuminio / skardos lauko, akmens, PVC; dalis kainų iš paieškos fragmentų – pažymėta „prielaida – tikslinama“), +53 laiptų dalys (19 balustrų, 20 stulpų, stiklo / trosų turėklai, kosourų tik 1) ir 26 gatavų laiptų komplektai (orientyrai skydelyje). Slaptų durų kainos patikslintos: sienos plokštė ×1,0 (LT nematomos durys 350–595 €), lentyna ×2,4 (Rockler / Murphy – tik USD, ≈1 300 €), veidrodis ×1,4; liuko kaina vis dar prielaida. Lubų šablonų kainos palygintos su paslaugos.lt skelbimais (komentaras `src.kind`). Spragos: LT medinių kosourų / balustrų kainų (parduotuvės blokuoja), vidaus slėptuvės liukų kainų. Testai: `npm run test:apdaila` 17/17 (naujas `apdaila-3d-detales`).
 - 2026-12-19 (2). Sulietas `darbas/p`; **skydelis prijungtas** (`apdaila-skydelis.js`, `N.ItemPanel`): kambarys – grindys / sienos / plytelės / lubos su **paieška ir filtrais** (tipas, spalva, kaina, gamintojas; `apdaila-paieska.js`), taikymas šiam | **visiems panašiems** | šlapioms | visiems su kainos pokyčiu; grindjuostė + karnizas; langas / durys – dydis, rėmas, varstymas, durų gaminys, vidaus / išorės palangė, **„Taikyti visiems panašiems“** (ta pati rūšis + dydis + rėmas / tipas); laiptų apdaila.
