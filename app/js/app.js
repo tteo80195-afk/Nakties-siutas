@@ -144,6 +144,7 @@
       this.level = lv.length ? lv[0] : 0;
       this.sel = null;
       this.hist.reset(this.p);
+      if (N.Apsaugos) N.Apsaugos.remember(this.p);
       $('#pname').value = this.p.name;
       this.fitName();
       this.locked = !!(this.p.sim && this.p.sim.status === 'running') || !!this.viewOnly;
@@ -163,6 +164,7 @@
     commit() {
       if (this.viewOnly && N.RFI) { N.RFI.guard(this); return; } // GRK-16 peržiūros režimas: modelio pakeitimai atstatomi
       this.p._rev = (this.p._rev || 0) + 1;
+      if (N.Apsaugos) N.Apsaugos.sanitize(this.p); // E12: saugiklis prieš istoriją ir išsaugojimą
       if (this.hist.commit(this.p)) this.save();
       this.renderUndo();
       this.renderFloors();
@@ -170,6 +172,7 @@
       this.plan.render(); // planas pirmas: normų ženklai matomi iškart (< 100 ms), skydelis – po jo
       this.renderPanel();
       if (this.v3) this.v3.setProject(this.p);
+      if (N.Apsaugos) N.Apsaugos.afterCommit(this); // E12: nauja problema – švelnus pranešimas su „Pataisyti“
     },
     /** Projekto pavadinimo laukas – plotis pagal tekstą (ne nukirptas „Kubas su terasa ant st“), visas pavadinimas – užuominoje. */
     fitName() {
@@ -220,6 +223,7 @@
       if (this.v3) this.v3.setProject(this.p);
       // istorijos „dabartinė“ būsena = atkurta (po normalize ir piešimo papildytų laukų, pvz. sections: []), kitaip kitas commit įrašytų fantominį žingsnį
       { const { _rev, updated, sim: _s, rfi: _f, ...rest } = this.p; this.hist.last = JSON.stringify(rest); }
+      if (N.Apsaugos) N.Apsaugos.remember(this.p);
       this.save();
     },
 
