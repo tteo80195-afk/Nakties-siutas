@@ -44,6 +44,11 @@
     "w": 6,
     "s": 1,
     "v": "langai 5/5 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
    }
   },
   "api": []
@@ -196,6 +201,11 @@
     "w": 6,
     "s": 1,
     "v": "langai 5/5 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
    }
   },
   "api": []
@@ -260,6 +270,11 @@
     "w": 6,
     "s": 1,
     "v": "langai 7/7 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
    }
   },
   "api": []
@@ -270,9 +285,9 @@
   "vardas": "Plan 42477DB (Architectural Designs)",
   "tipas": "3 lygių siauras, garažas apačioje",
   "tikslas": 90,
-  "pct": 95.7,
+  "pct": 95.9,
   "plan": 96.2,
-  "dekor": 94.5,
+  "dekor": 95.4,
   "ridge": 12.160313742930967,
   "parts": {
    "G": {
@@ -342,6 +357,11 @@
     "w": 6,
     "s": 1,
     "v": "langai 7/7 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
    }
   },
   "api": []
@@ -430,6 +450,11 @@
     "w": 6,
     "s": 1,
     "v": "langai 5/5 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
    }
   },
   "api": []
@@ -440,9 +465,9 @@
   "vardas": "Plan 44150TD (Architectural Designs)",
   "tipas": "Šlaitas: priekis 1 aukštas, galas 2",
   "tikslas": 90,
-  "pct": 93.2,
+  "pct": 93.5,
   "plan": 92.2,
-  "dekor": 95.7,
+  "dekor": 96.6,
   "ridge": 6.9653294207951175,
   "parts": {
    "G": {
@@ -503,6 +528,11 @@
     "w": 6,
     "s": 1,
     "v": "langai 7/7 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
    }
   },
   "api": [
@@ -515,9 +545,9 @@
   "vardas": "Plan 57273HA (Architectural Designs)",
   "tipas": "Požeminis garažas su nuovaža",
   "tikslas": 90,
-  "pct": 95.5,
+  "pct": 95.6,
   "plan": 94.3,
-  "dekor": 98.3,
+  "dekor": 98.6,
   "ridge": 7.744537346293812,
   "parts": {
    "G": {
@@ -595,6 +625,11 @@
     "w": 6,
     "s": 1,
     "v": "langai 7/7 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
    }
   },
   "api": []
@@ -605,9 +640,9 @@
   "vardas": "Plan 48308FM (Architectural Designs)",
   "tipas": "Slaptas kambarys",
   "tikslas": 90,
-  "pct": 88.3,
+  "pct": 85.8,
   "plan": 87.2,
-  "dekor": 90.8,
+  "dekor": 82.4,
   "ridge": 8.50075867223821,
   "parts": {
    "G": {
@@ -676,6 +711,11 @@
     "w": 6,
     "s": 0.8888888888888888,
     "v": "langai 8/9 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 0.48545907882839684,
+    "v": "po stogu 49 % patalpų (be stogo: Kabinetas, Slaptas kambarys, Prieškambaris, Valgomasis…)"
    }
   },
   "api": []
@@ -686,9 +726,9 @@
   "vardas": "KOGE II (M&L Lipińscy)",
   "tipas": "Antresolė",
   "tikslas": 90,
-  "pct": 90,
+  "pct": 89.1,
   "plan": 87.3,
-  "dekor": 96.2,
+  "dekor": 93.2,
   "ridge": 8.666210876558585,
   "parts": {
    "G": {
@@ -842,6 +882,11 @@
     "w": 6,
     "s": 1,
     "v": "langai 6/6 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 0.7795318454001089,
+    "v": "po stogu 78 % patalpų (be stogo: Pokój dzienny)"
    }
   },
   "api": []
@@ -852,9 +897,9 @@
   "vardas": "Plan 370005SEN (Architectural Designs)",
   "tipas": "Plokščias eksploatuojamas stogas",
   "tikslas": 90,
-  "pct": 97.4,
+  "pct": 97.8,
   "plan": 99.6,
-  "dekor": 92.2,
+  "dekor": 93.5,
   "ridge": 4,
   "parts": {
    "G": {
@@ -920,6 +965,11 @@
     "w": 6,
     "s": 0.8571428571428571,
     "v": "langai 6/7 gyv. kamb."
+   },
+   "X5": {
+    "w": 6,
+    "s": 1,
+    "v": "po stogu 100 % patalpų"
    }
   },
   "api": []

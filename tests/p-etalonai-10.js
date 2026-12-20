@@ -17,7 +17,7 @@ let okN = 0, failN = 0;
 const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? 'OK   ' : 'KLAIDA ') + name + (extra ? ' – ' + String(extra).slice(0, 400) : '')); };
 
 /* Matas (naršyklėje). f(santykinė paklaida) = max(0, 1 − 2·|e|). Svoriai: planas 70 (G 10, R 25, T 10, A 10, S 5, Y 10), dekoras 30 (stogo tipas 12,
-   nuolydis 6, kalvio aukštis 6, langai 6). Nežinomi šaltinio dydžiai praleidžiami, svoriai normuojami. */
+   nuolydis 6, kalvio aukštis 6, langai 6, stogas dengia pastatą 6 – dekoro dalis normuojama į 30). Nežinomi šaltinio dydžiai praleidžiami, svoriai normuojami. */
 function score(src) {
   const p = N.App.p, A = N.Core.areas(p), G = N.G;
   const f = (v, v0) => (v0 > 0 && isFinite(v) ? Math.max(0, 1 - 2 * Math.abs(v - v0) / v0) : 0);
@@ -108,8 +108,21 @@ function score(src) {
     const rw = p.roof.windows || [];
     const has = (r) => N.levelGeom(p, r.level).openings.some((x) => x.o.kind === 'window' && x.wall && (x.wall.rooms || []).includes(r.id)) || rw.some((w) => { const b = G.bbox(r.pts); return w.x >= b.x0 - 50 && w.x <= b.x1 + 50 && w.y >= b.y0 - 300 && w.y <= b.y1 + 300; });
     const n = hab.filter(has).length; parts.X4 = { w: 6, s: hab.length ? n / hab.length : 1, v: 'langai ' + n + '/' + hab.length + ' gyv. kamb.' }; }
+  // X5 – stogas dengia visą pastatą: patalpa be patalpos virš jos turi būti po stogo paviršiumi ar plokščio stogo plokšte (RoofGeo.model)
+  try {
+    const m = N.RoofGeo.model(p), polys = [];
+    (m.roofs || []).forEach((r) => { (r.faces || []).forEach((fc) => polys.push(fc.pts.map((q) => [q[0], q[1]]))); (r.slabs || []).forEach((sl) => polys.push(sl.pts.map((q) => [q[0], q[1]]))); });
+    let tot = 0, cov = 0; const un = [];
+    indoor.forEach((r) => {
+      const a = G.absArea(r.pts), c = G.centroid(r.pts); tot += a;
+      const pts = [c, [c[0] + 3, c[1] + 7], [c[0] - 3, c[1] - 7]]; // ne tik centras – jis gali būti tiksliai ant kalvio
+      const above = indoor.some((q) => q.level === r.level + 1 && G.inPoly(c, q.pts));
+      if (above || pts.some((t) => polys.some((P) => P.length >= 3 && G.inPoly(t, P)))) cov += a; else un.push(r.name);
+    });
+    parts.X5 = { w: 6, s: tot ? cov / tot : 1, v: 'po stogu ' + Math.round((100 * cov) / (tot || 1)) + ' % patalpų' + (un.length ? ' (be stogo: ' + un.slice(0, 4).join(', ') + (un.length > 4 ? '…' : '') + ')' : '') };
+  } catch (e) { notes.push('stogo dengimas: ' + e.message); }
   const sum = (ks) => { let w = 0, s = 0; ks.forEach((k) => { if (parts[k]) { w += parts[k].w; s += parts[k].w * parts[k].s; } }); return { w, s }; };
-  const P = sum(['G', 'R', 'T', 'A', 'S', 'Y']), D = sum(['X1', 'X2', 'X3', 'X4']);
+  const P = sum(['G', 'R', 'T', 'A', 'S', 'Y']), D = sum(['X1', 'X2', 'X3', 'X4', 'X5']);
   const pct = (70 * P.s / P.w + 30 * D.s / D.w);
   return { pct: Math.round(pct * 10) / 10, plan: Math.round(1000 * P.s / P.w) / 10, dekor: Math.round(1000 * D.s / D.w) / 10, parts, ridge, notes };
 }
