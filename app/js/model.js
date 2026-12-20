@@ -435,6 +435,7 @@
     // V2-E3: v1 projektas → schema 2. Jau migruotas (schema 2) – nemigruojamas dar kartą: atšaukimo / pakartojimo būsena (App.restore)
     // turi likti tiksliai tokia, kokia įrašyta istorijoje (SCN-10); įkeliant iš saugyklos storage.js migruoja visada.
     if (N.Core && N.Core.migrate && out.schema !== (N.Core.SCHEMA || 2)) N.Core.migrate(out);
+    if (N.Apsaugos) N.Apsaugos.sanitize(out); // E12: sugadinti duomenys (NaN, < 3 taškai, dubliai) neįsileidžiami
     return out;
   };
 
