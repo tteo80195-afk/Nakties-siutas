@@ -1583,7 +1583,8 @@
     },
     async renderStart() {
       const el = $('#start');
-      const tags = ['visi', 'su garažu', ...new Set((N.TEMPLATES || []).flatMap((t) => t.tags || []).filter((x) => x !== 'su garažu'))];
+      const TP = N.TplPlus, PLUS = N.TEMPLATES_PLUS || []; // E5: papildomi šablonai (p-sablonai.js) – kuriami tik atidarant
+      const tags = ['visi', 'su garažu', ...new Set((N.TEMPLATES || []).concat(PLUS).flatMap((t) => t.tags || []).filter((x) => x !== 'su garažu'))];
       const ft = this.tplTag || 'visi';
       const wz = (this.wiz = this.wiz || { bed: 0, floors: 'any', budget: 0, roof: 'any', garage: false });
       const wizOn = wz.bed || wz.floors !== 'any' || wz.budget || wz.roof !== 'any' || wz.garage;
@@ -1602,8 +1603,9 @@
           if (t._s.total == null && wz.budget) t._s.total = N.estimate(t._p).total;
         } catch (e) { console.warn(t.id, e); }
       });
+      if (TP) PLUS.forEach((t) => TP.statsOf(t));
       // filtras „su garažu“ – pagal patalpas (ne tik žymą), kad nepraleistų šablonų su garažu sparne
-      let tpls = (N.TEMPLATES || []).filter((t) => ft === 'visi' || (ft === 'su garažu' ? !!(t._s && t._s.garage) : (t.tags || []).includes(ft)));
+      let tpls = (N.TEMPLATES || []).concat(PLUS).filter((t) => ft === 'visi' || (ft === 'su garažu' ? !!(t._s && t._s.garage) : (t.tags || []).includes(ft)));
       const fit = (t) => {
         const s = t._s; if (!s) return -99;
         let sc = 0;
@@ -1611,12 +1613,15 @@
         if (wz.floors === '1' && s.floors - (s.basement ? 1 : 0) > 1) sc -= 6;
         if (wz.floors === '2' && s.floors - (s.basement ? 1 : 0) < 2) sc -= 6;
         if (wz.floors === 'basement' && !s.basement) sc -= 6;
-        if (wz.budget) { const over = s.total / wz.budget - 1; if (over > 0) sc -= 4 + over * 20; else sc -= Math.max(0, -over - 0.35) * 6; }
+        if (wz.budget && s.total != null) { const over = s.total / wz.budget - 1; if (over > 0) sc -= 4 + over * 20; else sc -= Math.max(0, -over - 0.35) * 6; }
         if (wz.roof === 'flat' && !s.flat) sc -= 4;
         if (wz.roof === 'pitched' && s.flat) sc -= 4;
         if (wz.garage && !s.garage) sc -= 4;
         return sc;
       };
+      const tplAll = tpls.length;
+      if (TP) tpls = TP.filter(tpls, this.tplF); // E5: aukštai × rūsiai × miegamieji
+      this._tplShown = tpls.length;
       if (wizOn) tpls = tpls.map((t) => ((t._fit = fit(t)), t)).sort((a, b) => b._fit - a._fit);
       // generuoti variantai pagal norus
       let gcards = '';
@@ -1641,11 +1646,12 @@
         return `<div class="tc"><button class="tc" style="border:0;border-radius:0" data-open="${pr.id}"><div class="tv">${thumb}</div><div class="tb"><b>${esc(pr.name || 'Be pavadinimo')}</b><p>Keista ${new Date(pr.updated).toLocaleDateString(N.LOCALE)}</p></div></button><button class="del" data-delp="${pr.id}">Ištrinti</button></div>`;
       }).join('');
       const tcards = tpls.map((t) => {
+        if (t.plus && TP) return TP.card(t, wizOn);
         let thumb = '', st = '';
         try {
           if (!t._p) t._p = N.normalize(t.build());
           const th3 = N.Photo && N.Photo.thumb3d ? N.Photo.thumb3d(t.id) : null; // 3D vaizdas, jei šablonas jau atidarytas
-          thumb = th3 ? `<img class="th3" src="${th3}" alt="">` : N.thumbSVG(t._p, 0);
+          thumb = th3 ? `<img class="th3" src="${th3}" alt="">` : TP && TP.hasThumb(t.id) ? TP.thumbImg(t.id) : N.thumbSVG(t._p, 0);
           const s = N.templateStats ? N.templateStats(t._p) : null;
           if (s) st = `${f1(s.area)} m² · ${s.floors} aukšt. · ${s.bedrooms} miegam.`;
         } catch (e) { console.warn(t.id, e); }
@@ -1655,14 +1661,14 @@
       }).join('');
       const US = N.UIStart; // E1.3: ramus pradžios ekranas (ui-start.js); be jo – senoji antraštė
       el.innerHTML = US ? US.home(this, projects) + `<div class="sb us-chooser"><div class="in">${US.bar(this)}${projects.length ? `<section class="us-sp"><h2>Mano projektai</h2><div class="tg">${pcards}</div></section>` : ''}
-        <section class="us-st">${this.startTplHTML(tags, ft, wz, wizOn, gcards, tcards)}</section></div></div>` : `<div class="sh"><div class="in"><h1>Susikurkite savo namą</h1><p>Nusibraižykite planą arba pradėkite nuo šablono. 3D vaizdą matysite iš karto, galėsite vaikščioti po namą, rinktis apdailą ir matyti kainą.</p>
+        <section class="us-st">${this.startTplHTML(tags, ft, wz, wizOn, gcards, tcards, tplAll)}</section></div></div>` : `<div class="sh"><div class="in"><h1>Susikurkite savo namą</h1><p>Nusibraižykite planą arba pradėkite nuo šablono. 3D vaizdą matysite iš karto, galėsite vaikščioti po namą, rinktis apdailą ir matyti kainą.</p>
         <div class="row"><button class="btn acc" data-act="newblank">Tuščias projektas</button><button class="btn ghost" data-act="newtrace">Perpiešti savo plano nuotrauką</button>${this.p ? '<button class="btn ghost" data-act="closestart">Grįžti į projektą</button>' : ''}</div></div></div>
         <div class="sb"><div class="in">${projects.length ? `<h2>Mano projektai</h2><div class="tg">${pcards}</div>` : ''}
-        ${this.startTplHTML(tags, ft, wz, wizOn, gcards, tcards)}</div></div>`;
+        ${this.startTplHTML(tags, ft, wz, wizOn, gcards, tcards, tplAll)}</div></div>`;
       this.tplPricesSoon();
     },
     /** Šablonų pasirinkimo dalis (antraštė, „Padėsime išsirinkti“, filtrai, kortelės) – bendra senajam ir E1.3 pradžios ekranui. */
-    startTplHTML(tags, ft, wz, wizOn, gcards, tcards) {
+    startTplHTML(tags, ft, wz, wizOn, gcards, tcards, tplAll) {
       return `<h2 id="st-tpl">Šablonai</h2>
         <details class="wiz card"${wizOn || this._wizOpen ? ' open' : ''}><summary><b>Padėsime išsirinkti</b><span class="mu">Pasirinkite, kas svarbu – tinkamiausi namai atsidurs pirmi.</span></summary>
           <div class="wq"><span>Miegamieji</span>${[0, 1, 2, 3, 4, 5].map((n) => `<button class="chip${wz.bed === n ? ' on' : ''}" data-wz="bed:${n}">${n ? (n === 5 ? '5+' : n) : 'Nesvarbu'}</button>`).join('')}</div>
@@ -1672,6 +1678,7 @@
           <div class="wq"><span>Biudžetas</span>${[0, 120000, 180000, 250000, 350000, 500000].map((n) => `<button class="chip${wz.budget === n ? ' on' : ''}" data-wz="budget:${n}">${n ? 'iki ' + N.fmtT(n) : 'Nesvarbu'}</button>`).join('')}</div>
           ${wizOn ? '<div><button class="btn sm ghost" data-wz="reset:1">Išvalyti</button></div>' : ''}</details>
         ${gcards ? `<h3 class="gh">Sukurta pagal jūsų norus</h3><div class="tg">${gcards}</div><h3 class="gh">Panašūs šablonai</h3>` : ''}
+        ${N.TplPlus ? N.TplPlus.filterHTML(this, this._tplShown || 0, tplAll || 0) : ''}
         <div class="flt">${tags.map((t) => `<button class="chip${t === ft ? ' on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
         <div class="tg" data-tpls style="margin-top:12px">${tcards || '<p class="mu">Šablonai kraunasi…</p>'}</div>`;
     },
@@ -1689,16 +1696,18 @@
       };
       this._tplPT = setTimeout(next, 0);
     },
-    newFromTemplate(id) {
-      const t = (N.TEMPLATES || []).find((x) => x.id === id);
+    newFromTemplate(id, opt) {
+      const t = (N.TEMPLATES || []).find((x) => x.id === id) || (N.TplPlus && N.TplPlus.find(id));
       if (!t) return;
       const p = N.normalize(t.build());
-      if (N.furnCheckFix) N.furnCheckFix(p, { any: true }); // šablono baldai: praėjimai, durys, priėjimas (N.FurnCheck)
+      const bare = (opt && opt.furn ? opt.furn : this.tplFurn) === 'off'; // E5: „Nuimti baldus“ – lieka durys, langai, laiptai, santechnika
+      if (bare && N.TplPlus) N.TplPlus.stripFurniture(p);
+      else if (N.furnCheckFix) N.furnCheckFix(p, { any: true }); // šablono baldai: praėjimai, durys, priėjimas (N.FurnCheck)
       p.id = N.uid('p');
       p.created = Date.now();
       this.setProject(p, true);
       this.showStart(false);
-      this.toast('Šablonas „' + t.name + '“ atidarytas. Keiskite viską, kaip norite.');
+      this.toast('Šablonas „' + t.name + '“ atidarytas' + (bare ? ' be baldų' : '') + '. Keiskite viską, kaip norite.');
     },
 
     /* ---------- Dialogai, pranešimai ---------- */
@@ -1989,6 +1998,13 @@
           return this.toast('Namas sukurtas pagal jūsų norus. Keiskite kambarius, apdailą ir stogą, kaip patinka.');
         }
         if (b.dataset.tag) { this.tplTag = b.dataset.tag; return this.renderStart(); }
+        if (b.dataset.tf) { // E5: šablonų filtras (aukštai, rūsiai, miegamieji) ir „Palikti / Nuimti baldus“
+          const [k, v] = b.dataset.tf.split(':');
+          if (k === 'furn') { this.tplFurn = v; document.querySelectorAll('#start [data-tf^="furn:"]').forEach((x) => { const on = x.dataset.tf === b.dataset.tf; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); return; }
+          this.tplF = Object.assign({ fl: 'any', bas: 'any', bed: 0 }, this.tplF, { [k]: k === 'bed' ? +v : k === 'bas' && v !== 'any' ? +v : v });
+          const y = $('#start').scrollTop;
+          return this.renderStart().then(() => { $('#start').scrollTop = y; });
+        }
         if (b.dataset.wz) {
           const [k, v] = b.dataset.wz.split(':');
           const w = this.wiz;

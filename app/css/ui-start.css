@@ -77,3 +77,21 @@ body.v-simple .builder-only{display:none!important}
 #start details.wiz:not([open]){padding-top:12px;padding-bottom:12px}
 /* paprasta versija – viena kaina: rizikų intervalas P50/P90 ir nepatikrintų kainų rezervas (core/price-summary.js, K) nerodomi */
 body.v-simple .price1 .pr-r,body.v-simple .price1 .pr-u{display:none}
+
+/* E5: šablonų filtras (aukštai × rūsiai × miegamieji, baldai) ir atsarginis plano eskizas */
+.tpf{display:flex;flex-direction:column;gap:8px;padding:12px 16px;margin:6px 0 12px;border-radius:14px}
+.tpf .tpf-n{margin-left:auto;font-size:13px}
+.tc .tv svg.tps{display:block;width:100%;height:auto;max-height:200px;background:#f6f5f2}
+
+/* E5: pradžios vedlys „Greitas namas“ (#start[data-view=wizard]) */
+#start .us-wizv{display:none}
+#start[data-view=wizard] .us-wizv{display:block}
+#start[data-view=wizard] .us-home,#start[data-view=wizard] .us-chooser{display:none}
+#start .us-wz{display:flex;flex-direction:column;gap:12px;padding:18px 20px;border-radius:16px;margin-top:12px}
+#start .us-wzfs{display:flex;gap:8px;flex-wrap:wrap}
+#start .us-wzf{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-width:88px}
+#start .us-wzf svg{width:48px;height:44px;fill:var(--soft,#eef);stroke:var(--blue);stroke-width:2}
+#start .us-wzf.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+#start .us-wzi{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+#start .us-wzi input{width:84px}
+#start .us-wzi[hidden]{display:none}

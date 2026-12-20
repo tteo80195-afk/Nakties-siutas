@@ -97,6 +97,94 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   chk(!all.bad.length, 'Generuoti šablonai: be išimčių, normų klaidų 0, kambarių ribos', all.bad.slice(0, 8).join(' | '));
   chk(!all.mis.length, 'Filtro meta sutampa su sugeneruotu projektu', all.mis.slice(0, 8).join(' | '));
 
+  // --- 4) šablonų lango filtras ---
+  await pg.evaluate(() => { N.App.tplF = null; N.App.tplTag = 'visi'; N.App.wiz = null; return N.App.showStart(true, 'templates'); });
+  await pg.waitForTimeout(1500);
+  const f0 = await pg.evaluate(() => ({ cards: document.querySelectorAll('#start [data-tpl]').length, total: N.TEMPLATES.length + N.TEMPLATES_PLUS.length, built: N.TEMPLATES_PLUS.filter((t) => t._p).length, chips: document.querySelectorAll('#start [data-tf]').length }));
+  chk(f0.cards === f0.total, `Šablonų lange visi šablonai (${f0.cards}/${f0.total})`);
+  chk(f0.built === 0, 'Papildomi šablonai nekuriami iš anksto (tingus build)', f0.built);
+  chk(f0.chips >= 17, 'Filtro mygtukai: aukštai, rūsiai, miegamieji, baldai', f0.chips);
+  for (const [fl, bas, bed] of [['2', '1', '4'], ['1.5', '0', '3'], ['1', '0', '2'], ['3', 'any', '0'], ['any', '2', '0'], ['any', 'any', '6']]) {
+    for (const [k, v] of [['fl', fl], ['bas', bas], ['bed', bed]]) { await pg.click(`#start [data-tf="${k}:${v}"]`); await pg.waitForTimeout(250); }
+    const r = await pg.evaluate(() => {
+      const f = N.App.tplF, all = N.TEMPLATES.concat(N.TEMPLATES_PLUS);
+      const exp = all.filter((t) => { const m = N.TplPlus.fmeta(t); return m && (f.fl === 'any' || m.fl === f.fl) && (f.bas === 'any' || m.bas === f.bas) && (!f.bed || (f.bed >= 6 ? m.bed >= 6 : m.bed === f.bed)); }).length;
+      const txt = (document.querySelector('#start [data-tpf-n]') || {}).textContent || '';
+      return { cards: document.querySelectorAll('#start [data-tpl]').length, exp, txt };
+    });
+    chk(r.cards === r.exp && r.exp > 0 && r.txt.includes(String(r.exp)), `Filtras aukštai=${fl}, rūsiai=${bas}, miegamieji=${bed}: ${r.cards} kortelės (laukta ${r.exp})`, r.txt);
+  }
+
+  // --- 6) „Nuimti baldus“ / „Palikti baldus“ ---
+  await pg.click('#start [data-tf="fl:2"]'); await pg.click('#start [data-tf="bas:1"]'); await pg.click('#start [data-tf="bed:4"]'); await pg.waitForTimeout(300);
+  await pg.click('#start [data-tf="furn:off"]'); await pg.waitForTimeout(100);
+  const tid = await pg.evaluate(() => document.querySelector('#start [data-tpl^="g-"]').dataset.tpl);
+  await pg.click(`#start [data-tpl="${tid}"]`); await pg.waitForTimeout(1500);
+  const bare = await pg.evaluate((tid) => {
+    const p = N.App.p, ref = N.TplPlus.find(tid).build();
+    const cnt = (pp, f) => pp.items.filter(f).length;
+    const FURN = /^(bed|sofa|dining|desk|office-chair|coffee|tv|rug|nightstand|wardrobe|kids-set|armchair|shelf|plant)/;
+    return {
+      open: p.template === tid, doors: p.openings.filter((o) => o.kind === 'door').length, doorsRef: ref.openings.filter((o) => o.kind === 'door').length,
+      wins: p.openings.filter((o) => o.kind !== 'door').length, winsRef: ref.openings.filter((o) => o.kind !== 'door').length,
+      stairs: cnt(p, (i) => (N.ITEMS[i.cat] || {}).stairs), stairsRef: cnt(ref, (i) => (N.ITEMS[i.cat] || {}).stairs),
+      wet: cnt(p, (i) => /^(toilet|sink|shower|bath|wc)/.test(i.cat)), wetRef: cnt(ref, (i) => /^(toilet|sink|shower|bath|wc)/.test(i.cat)),
+      furn: cnt(p, (i) => FURN.test(i.cat)), furnRef: cnt(ref, (i) => FURN.test(i.cat)),
+      norms: N.Norms.check(p).filter((x) => x.severity === 'klaida').map((x) => x.code),
+    };
+  }, tid);
+  chk(bare.open && bare.furn === 0 && bare.furnRef > 5, `„Nuimti baldus“: baldų neliko (buvo ${bare.furnRef})`, JSON.stringify(bare));
+  chk(bare.doors === bare.doorsRef && bare.wins === bare.winsRef && bare.stairs === bare.stairsRef && bare.stairs > 0 && bare.wet === bare.wetRef && bare.wet > 0, 'Durys, langai, laiptai ir santechnika liko', JSON.stringify(bare));
+  chk(!bare.norms.length, 'Be baldų – normų klaidų 0', bare.norms.join(','));
+  await pg.evaluate(() => N.App.showStart(true, 'templates')); await pg.waitForTimeout(1200);
+  await pg.click('#start [data-tf="furn:keep"]'); await pg.waitForTimeout(100);
+  await pg.click(`#start [data-tpl="${tid}"]`); await pg.waitForTimeout(1500);
+  const keep = await pg.evaluate(() => N.App.p.items.filter((i) => /^(bed|sofa|dining)/.test(i.cat)).length);
+  chk(keep >= 3, `„Palikti baldus“: baldai liko (${keep} lovos / sofos / stalai)`);
+
+  // --- 5) miniatiūros ---
+  const th = await pg.evaluate(() => N.TEMPLATES.concat(N.TEMPLATES_PLUS).map((t) => t.id));
+  const thMiss = th.filter((id) => !fs.existsSync(path.join(root, 'img', 'sablonai', id + '.jpg')));
+  const thBig = th.filter((id) => !thMiss.includes(id) && fs.statSync(path.join(root, 'img', 'sablonai', id + '.jpg')).size > 25000);
+  chk(!thMiss.length, `3D miniatiūros yra visiems ${th.length} šablonams`, thMiss.slice(0, 10).join(', '));
+  chk(!thBig.length, 'Miniatiūros ≤ 25 kB', thBig.slice(0, 10).join(', '));
+  const thIdx = await pg.evaluate((ids) => ids.filter((id) => !(N.TPL_THUMBS || {})[id]), th);
+  chk(!thIdx.length, 'Miniatiūrų sąrašas (N.TPL_THUMBS) pilnas – kortelės rodo 3D, ne eskizą', thIdx.slice(0, 10).join(', '));
+  await pg.evaluate(() => N.App.showStart(true, 'templates')); await pg.waitForTimeout(1200);
+  const imgOk = await pg.evaluate(async () => {
+    const im = [...document.querySelectorAll('#start [data-tpl] img.th3')].slice(0, 6);
+    im.forEach((x) => x.scrollIntoView());
+    await new Promise((r) => setTimeout(r, 1500));
+    return { n: im.length, ok: im.filter((x) => x.complete && x.naturalWidth >= 300).length };
+  });
+  chk(imgOk.n === 6 && imgOk.ok === 6, `Kortelių 3D miniatiūros įkeliamos (${imgOk.ok}/${imgOk.n})`);
+
+  // --- 7) pradžios vedlys ---
+  const cases = [{ form: 'T', fl: '2', bas: 1, bed: 4, mode: 'area', area: 150 }, { form: 'atrium', fl: '1', bas: 0, bed: 3, mode: 'dims', w: 15, d: 13 }, { form: 'L', fl: '1.5', bas: 0, bed: 4, mode: 'area', area: 130 }, { form: 'U', fl: '3', bas: 0, bed: 5, mode: 'area', area: 200 }];
+  for (const c of cases) {
+    await pg.evaluate(() => { N.App.showStart(true); });
+    await pg.waitForTimeout(800);
+    await pg.click('#start .us-home [data-usv="wizard"]'); await pg.waitForTimeout(200);
+    const vis = await pg.evaluate(() => getComputedStyle(document.querySelector('#start .us-wizv')).display !== 'none' && getComputedStyle(document.querySelector('#start .us-home')).display === 'none');
+    await pg.click(`#start [data-uswz="form:${c.form}"]`);
+    await pg.click(`#start [data-uswz="mode:${c.mode}"]`);
+    if (c.mode === 'area') await pg.fill('#us-wz-area', String(c.area)); else { await pg.fill('#us-wz-w', String(c.w)); await pg.fill('#us-wz-d', String(c.d)); }
+    await pg.click(`#start [data-uswz="fl:${c.fl}"]`); await pg.click(`#start [data-uswz="bas:${c.bas}"]`); await pg.click(`#start [data-uswz="bed:${c.bed}"]`);
+    await pg.click('#start [data-uswz="go:1"]');
+    await pg.waitForFunction(() => document.getElementById('start').hidden, null, { timeout: 60000 }).catch(() => {});
+    await pg.waitForTimeout(500);
+    const r = await pg.evaluate(() => {
+      const p = N.App.p, m = N.TplPlus.metaOfProject(p), G = N.G;
+      const g0 = p.rooms.filter((x) => !N.isOutdoor(x) && x.level === 0);
+      const pts = g0.flatMap((x) => x.pts), bb = G.bbox(pts);
+      const fill = g0.reduce((s, x) => s + G.area(x.pts), 0) / (bb.w * bb.h);
+      return { m, wz: p.wizard, fill: +fill.toFixed(2), norms: N.Norms.check(p).filter((x) => x.severity === 'klaida').map((x) => x.code), start: document.getElementById('start').hidden };
+    });
+    const shapeOk = c.form === 'rect' ? r.fill > 0.95 : r.fill < 0.93;
+    chk(vis && r.start && r.m.fl === c.fl && r.m.bas === c.bas && r.m.bed === c.bed && r.wz && r.wz.form === c.form && shapeOk && !r.norms.length,
+      `Vedlys: ${c.form}, aukštai ${c.fl}, rūsiai ${c.bas}, miegamieji ${c.bed} (${c.mode === 'area' ? c.area + ' m²' : c.w + '×' + c.d + ' m'}) → ${r.m.area} m², užpildymas ${r.fill}`, JSON.stringify(r));
+  }
+
   const pe = errs.filter((e) => /PAGEERR/.test(e));
   chk(!pe.length, 'Be pageerror', pe.slice(0, 3).join(' | '));
   console.log(`ŠABLONAI: ${failN ? 'KLAIDA' : 'OK'} ${okN}/${okN + failN}`);

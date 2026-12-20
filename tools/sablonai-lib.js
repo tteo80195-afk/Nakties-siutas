@@ -34,13 +34,13 @@ function calibrateOne(d) {
   const T = d.area;
   const errsOf = (p) => N.Norms.check(p).filter((x) => x.severity === 'klaida');
   const roomBad = (p) => p.rooms.filter((r) => !N.isOutdoor(r)).map((r) => { const a = N.G.area(r.pts) / 1e4; return (r.type === 'garage' ? a > 250 : a > 150) || a < 2 ? r.name + ' ' + a.toFixed(1) + ' m²' : null; }).filter(Boolean);
-  let k = 1, p = null, A = 0;
+  let k = 1, p = null, A = 0, kp = 1, sp;
   // mastelis k (kaip generatoriuje); jei net mažiausias per didelis – patalpos siaurinamos (d.s, N.TplPlus shrink)
   for (const s of [1, 0.88, 0.78, 0.7]) {
     if (s < 1) { d.s = s; k = 0.62; } else delete d.s;
     for (let i = 0; i < 7; i++) {
       d.k = +k.toFixed(4);
-      p = N.TplPlus.build(d);
+      p = N.TplPlus.build(d); kp = d.k; sp = d.s;
       A = N.Norms.areas(p).naud;
       if (Math.abs(A - T) / T < 0.025) break;
       const k2 = N.clamp(k * Math.pow(T / A, i < 2 ? 0.75 : 0.9), 0.62, 1.7);
@@ -49,6 +49,7 @@ function calibrateOne(d) {
     }
     if (A <= T * 1.08) break;
   }
+  k = kp; d.k = kp; if (sp) d.s = sp; else delete d.s; // mastelis, kuriuo sukurtas p
   let errs = errsOf(p), rb = roomBad(p);
   const k0 = k;
   for (let i = 0; i < 4 && errs.some((x) => x.code === 'attic') && d.fl === '1.5'; i++) {
