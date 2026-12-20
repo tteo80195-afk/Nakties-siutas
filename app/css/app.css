@@ -783,3 +783,9 @@ body.p-norooms #v3 .v3bar>:not(#v3fit):not(#v3big),body.p-norooms #v3pop{display
 .us-vq:hover{color:var(--ink)}
 .hpop{position:fixed;z-index:60;max-width:320px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 8px 28px var(--shadow)}
 .hpop p{margin:0 0 8px}.hpop .row{margin-top:6px}
+
+/* kainos juostelė: laikinas pokytis po keitimo (ui-shell.js #pdelta) */
+#pstrip .pdelta{margin-left:6px;font-size:.82em;font-weight:600;opacity:0;transition:opacity .4s;white-space:nowrap}
+#pstrip .pdelta.on{opacity:1}
+#pstrip .pdelta.up{color:#b4532a}
+#pstrip .pdelta.dn{color:#2f7d4f}
