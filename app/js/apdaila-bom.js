@@ -28,7 +28,7 @@
     }
     const fl = A.finishLines ? A.finishLines(p) : [];
     for (const l of fl) {
-      const grp = /^skirting/.test(l.kind) ? 'Grindjuostės' : /^cornice/.test(l.kind) ? 'Karnizai' : /^sill/.test(l.kind) ? 'Palangės' : /^stair/.test(l.kind) ? 'Laiptų apdaila' : 'Plytelių zonos';
+      const grp = /^skirting/.test(l.kind) ? 'Grindjuostės' : /^cornice/.test(l.kind) ? 'Karnizai' : /^sill/.test(l.kind) ? 'Palangės' : /^stair/.test(l.kind) ? 'Laiptų apdaila' : /^roofwin/.test(l.kind) ? 'Stoglangių apdaila' : 'Plytelių zonos';
       const pr = (D => D && (D.trims || []).concat(D.sills || []).find((x) => x.id === l.id))(N.APDAILA);
       const buy = pr && pr.len && l.unit === 'm' ? { qty: Math.ceil(l.qty / pr.len), unit: 'vnt. (' + String(pr.len).replace('.', ',') + ' m)', note: 'lazdomis' } : { qty: Math.ceil(l.qty * 10) / 10, unit: l.unit, note: '' };
       add({ group: grp, id: l.id + (l.kind === 'tile-border' ? '-listelis' : ''), name: l.name, qty: l.qty, unit: l.unit, buy, price: l.price, total: l.total, src: l.src ? { shop: l.src.maker || '', url: l.src.url || '', date: l.src.date || l.src.dt || '' } : null });

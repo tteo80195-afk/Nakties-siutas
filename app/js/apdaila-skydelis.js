@@ -17,6 +17,9 @@
     'Apdaila': 'Finishes', 'Grindys': 'Floor', 'Sienos': 'Walls', 'Plytelės': 'Tiles', 'Lubos': 'Ceiling', 'Paieška': 'Search', 'Visi tipai': 'All types', 'Visos spalvos': 'All colours',
     'Visi gamintojai': 'All makers', 'Kaina nuo': 'Price from', 'iki': 'to', 'Pigiausi': 'Cheapest', 'Brangiausi': 'Most expensive', 'Pagal pavadinimą': 'By name',
     'Šis kambarys': 'This room', 'Visiems panašiems (to paties tipo)': 'All similar (same room type)', 'Šlapioms patalpoms': 'Wet rooms', 'Visiems kambariams': 'All rooms',
+    'Stoglangių angokraščių apdaila': 'Roof-window reveal and light-well finish', 'kaip sienos': 'same as walls', 'Stoglangių / frontonėlių: {n}': 'Roof windows / dormers: {n}',
+    'apdailos plotas {a} m² (prielaida – tikslinama)': 'finish area {a} m² (assumption – to be refined)',
+    'Karnizai': 'Cornices', 'Palangės': 'Window sills', 'Plytelių zonos': 'Tile zones', 'Stoglangių apdaila': 'Roof-window finish', 'Grindjuostės': 'Skirting boards',
     'Balustrai': 'Balusters', 'Stulpai': 'Posts', 'Kosouras (šoninė sija)': 'Stringer (side beam)', 'šaltinis': 'source',
     'Gatavi sraigtiniai laiptai (kainų orientyrai)': 'Ready-made spiral staircases (price guides)', 'Gatavi moduliniai laiptai (kainų orientyrai)': 'Ready-made modular staircases (price guides)',
     'Kainos iš ES parduotuvių (pagal šaltinį su PVM arba be); prielaida – tikslinama': 'Prices from EU shops (VAT as stated at the source); assumption – to be refined',
@@ -89,11 +92,18 @@
         (tileCand ? `<div class="q">${esc(t('Pasirinkta: '))}${esc(t(N.MAT[tileCand].colName || N.MAT[tileCand].name))} · ${qz && qz.ok ? esc(t('Pokytis')) + ': <b>' + sgn(qz.delta) + '</b> (' + String(Math.round(qz.area * 10) / 10).replace('.', ',') + ' m²)' : esc(qz ? qz.reason : '')}</div>` : `<div class="mu">${esc(t('Skirtuke „Plytelės“ pasirinkite plytelę'))}</div>`) +
         `<button class="btn" data-ap-zone="apply"${tileCand && qz && qz.ok ? '' : ' disabled'}>${esc(t('Taikyti'))}</button> <button class="btn" data-ap-zone="clear"${(r.tileZones || []).length ? '' : ' disabled'}>${esc(t('Išvalyti zonas'))}</button>`;
     }
+    const RW = N.Apdaila.roofWin;
+    if (RW && RW.wins(p, r).length) {
+      const paints = Se.list('wall', { type: 'Dažai', sort: 'price', limit: 40 });
+      h += '<hr>' + `<label>${esc(t('Stoglangių angokraščių apdaila'))}<select data-ap-rw="1"><option value="">${esc(t('kaip sienos'))}</option>${paints.map((x) => `<option value="${esc(x.id)}"${RW.of(r) === x.id ? ' selected' : ''}>${esc(t(x.name))} · ${money(x.price)}/m²</option>`).join('')}</select></label>` +
+        `<div class="q">${esc(t('Stoglangių / frontonėlių: {n}', { n: RW.wins(p, r).length }))} · ${esc(t('apdailos plotas {a} m² (prielaida – tikslinama)', { a: String(RW.total(p, r)).replace('.', ',') }))}</div>`;
+    }
     return h + '</div>';
   }
 
   function onRoomInput(e, sel, p) {
     const el = e.target, k = el.dataset && el.dataset.ap;
+    if (el.dataset && el.dataset.apRw) { const r0 = p.rooms.find((x) => x.id === sel.id); if (r0) { if (el.value) r0.rwLining = el.value; else delete r0.rwLining; N.App.commit(); } return true; }
     if (el.dataset && el.dataset.apTrim) { S.trim[el.dataset.apTrim] = el.value; N.ItemPanel.refresh(); return true; }
     if (!k) return false;
     S[k] = el.value;

@@ -59,6 +59,12 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   // mansarda (nuožulnios lubos): lubų šablonas neturi kloti klaidų
   await pg.evaluate(() => { N.App.newFromTemplate('mansarda-130'); const p = N.App.p; const top = N.topLevel(p); p.rooms.filter((r) => r.level === top && !N.isOutdoor(r)).forEach((r) => { r.ceil = 'lt-kasetinis'; r.skirting = N.APDAILA.trims.find((x) => x.kind === 'skirting').id; }); V.setProject(p); V.rebuild(); });
   await pg.waitForTimeout(4000);
+  // stoglangių angokraščiai / šviesos šachta: spalva pagal r.rwLining
+  const rw = await pg.evaluate(() => { const p = N.App.p, top = N.topLevel(p), RW = N.Apdaila.roofWin; const prod = N.Apdaila.search.list('wall', { type: 'Dažai', sort: 'price' }).find((x) => x.m.color && !/^#f/i.test(x.m.color) && x.colour !== 'balta'); const rooms = p.rooms.filter((r) => RW.wins(p, r).length); if (!rooms.length || !prod) return { rooms: rooms.length, prod: !!prod }; rooms.forEach((r) => (r.rwLining = prod.id)); V.setProject(p); V.rebuild(); const L = N.Apdaila.finishLines(p).filter((l) => l.kind === 'roofwin-lining'); return { rooms: rooms.length, hex: prod.m.color.toLowerCase(), lines: L.length, tot: L.reduce((a, l) => a + l.total, 0) }; });
+  let hit = false;
+  for (let i = 0; i < 20 && rw.hex; i++) { await pg.waitForTimeout(1000); hit = await pg.evaluate((h) => { let ok = false; V.root.traverse((m) => { if (m.isMesh && m.material && m.material.color && '#' + m.material.color.getHexString() === h && m.userData && m.userData.part === 'finish') ok = true; }); return ok; }, rw.hex); if (hit) break; }
+  chk(rw.rooms >= 1 && rw.lines >= 1 && rw.tot > 0, 'stoglangių angokraščių apdailos eilutės sąmatai (mansarda)', JSON.stringify(rw));
+  chk(hit, 'stoglangių šachtos / angokraščių spalva 3D pagal pasirinktą apdailą', rw.hex);
   chk(errs.length === 0, 'mansardos lubos su šablonu – be klaidų'+'', errs.slice(0, 2).join(' | '));
   chk(errs.length === 0, 'be klaidų konsolėje', errs.slice(0, 3).join(' | '));
   console.log('APDAILA 3D DETALĖS: ' + (failN ? 'KLAIDA ' : 'OK ') + okN + '/' + (okN + failN));

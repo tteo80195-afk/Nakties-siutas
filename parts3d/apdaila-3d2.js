@@ -267,3 +267,31 @@
       return r;
     };
   })();
+
+  /* ---------- stoglangių / frontonėlių angokraščiai ir šviesos šachta: spalva = r.rwLining (arba kambario sienos), ne fiksuota balta ---------- */
+  function ap3RoofWinRoom(ctx, job, top) {
+    const B = job.B, plan = job.hole.map(([u, v]) => { const Q = B.at(u, v); return [Q.x * 100, Q.z * 100]; });
+    let x = 0, y = 0; plan.forEach((q) => { x += q[0]; y += q[1]; });
+    const cen = [x / plan.length, y / plan.length], ce = (ctx.ceils || []).find((e) => e.level === top && G.inPoly(cen, e.room.pts));
+    return ce ? ce.room : null;
+  }
+  function ap3LiningColour(r) {
+    if (!r) return null;
+    const id = r.rwLining || (typeof wallMatId === 'function' ? wallMatId(r) : null), m = id && N.MAT && N.MAT[id];
+    return m && /^#[0-9a-f]{6}$/i.test(m.color || '') ? { hex: m.color, explicit: !!r.rwLining } : null;
+  }
+  (function () {
+    for (const nm of ['buildSkylight', 'buildDormer']) {
+      const orig = nm === 'buildSkylight' ? (typeof buildSkylight === 'function' ? buildSkylight : null) : (typeof buildDormer === 'function' ? buildDormer : null);
+      if (!orig) continue;
+      const wrapped = function (ctx, job, top) {
+        let c = null;
+        try { c = ap3LiningColour(ap3RoofWinRoom(ctx, job, top)); } catch (e) { c = null; }
+        if (!c) return orig.apply(this, arguments);
+        const op = plain, mat = op(c.hex, { roughness: 0.9 });
+        plain = function (col) { return col === '#f3f2ee' ? mat : op.apply(this, arguments); };
+        try { return orig.apply(this, arguments); } finally { plain = op; }
+      };
+      if (nm === 'buildSkylight') buildSkylight = wrapped; else buildDormer = wrapped;
+    }
+  })();

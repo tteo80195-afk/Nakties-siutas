@@ -141,6 +141,26 @@
     }
     return out;
   };
+  /* ================= stoglangių ir frontonėlių angokraščiai / šviesos šachtos apdaila =================
+     r.rwLining = N.MAT sienų medžiagos id (dažai); tuščia – kaip kambario sienos (3D paveldi, į sąmatą atskirai nededama).
+     Plotas – PRIELAIDA – tikslinama: stoglangis – perimetras × 0,35 m šachtos gylio; frontonėlis – ≈ 5,2 m² (šoninės, lubos, priekinė sienelė). */
+  const RW = (A.roofWin = {});
+  RW.wins = (p, r) => (N.roofWindows ? N.roofWindows(p) : []).filter((w) => w && w.x != null && r && r.pts && (r.level || 0) === N.topLevel(p) && !(N.isOutdoor && N.isOutdoor(r)) && N.G.inPoly([w.x, w.y], r.pts));
+  RW.area = (w) => { const d = (N.ROOF_WIN || {})[w.preset] || {}, kind = d.kind || w.kind || 'skylight'; if (kind === 'dormer') return 5.2; const W = (+w.w || d.w || 78) / 100, H = (+w.h || d.h || 118) / 100; return Math.round(2 * (W + H) * 0.35 * 100) / 100; };
+  RW.of = (r) => (r && r.rwLining) || null;
+  RW.total = (p, r) => Math.round(RW.wins(p, r).reduce((a, w) => a + RW.area(w), 0) * 100) / 100;
+  RW.lines = (p) => {
+    const out = [];
+    for (const r of p.rooms || []) {
+      const id = RW.of(r), m = id && N.MAT && N.MAT[id];
+      if (!m) continue;
+      const q = RW.total(p, r);
+      if (!(q > 0)) continue;
+      const u = N.Core && N.Core.PriceBook && N.Core.PriceBook.unit ? N.Core.PriceBook.unit(m.price, m.mult) : null, price = u && u.t ? Math.round(u.t * 100) / 100 : 0;
+      out.push({ room: r.id, kind: 'roofwin-lining', id, name: 'Stoglangių angokraščių apdaila: ' + m.name, qty: q, unit: 'm²', price, total: Math.round(q * price * 100) / 100, src: m.src || null });
+    }
+    return out;
+  };
   /** Visos šio modulio sąmatos eilutės (grindjuostės, karnizai, palangės, laiptų apdaila) – K gali sumuoti į sąmatą. */
-  A.finishLines = (p) => T.lines(p).concat(SL.lines(p), ST.lines(p), A.zones ? A.zones.lines(p) : []);
+  A.finishLines = (p) => T.lines(p).concat(SL.lines(p), ST.lines(p), A.zones ? A.zones.lines(p) : [], RW.lines(p));
 })();
