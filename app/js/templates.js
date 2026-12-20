@@ -724,6 +724,15 @@
       const fakeCor = { level: 0, _rect: g.cor._rect };
       avoidB = stairsAt(-1, fakeCor, 'stairs-straight', 'start', 25, { top: bas.top.concat(g.top), all: bas.top.concat(bas.bottom), cor: bas.cor }); // rūsio išorinė siena storesnė už vidinę virš jos
     }
+    // E5: antras rūsys (−2) po pirmuoju, laiptai – kitame koridoriaus gale (ne ant −1 → 0 laiptų angos)
+    let bas2 = null, avoidB2 = null;
+    if (o.basement2 && bas) {
+      const b2 = o.basement2;
+      level(-2, 250, 30);
+      const bx0 = o.basement.x0 != null ? o.basement.x0 : Lw;
+      bas2 = bands(-2, bx0, 0, W - bx0, Ht, Cw, Hb, b2.top, b2.bottom, { corName: 'Rūsio koridorius' });
+      avoidB2 = stairsAt(-2, { level: -1, _rect: bas.cor._rect }, 'stairs-straight', 'end', 25, { top: bas2.top.concat(bas.top), all: bas2.top.concat(bas2.bottom), cor: bas2.cor });
+    }
     // Garažo ir sparno patalpos (geometrija prieš langų išdėstymą)
     let gr = null;
     const wingRooms = [];
@@ -733,12 +742,19 @@
     }
     if (o.wing) {
       let y = D;
+      const wx = o.wing.x != null ? o.wing.x : W - o.wing.w; // E5: T forma – sparnas ne rytiniame gale
       o.wing.rooms.forEach((q) => {
-        const r = room(0, q[0], q[1], W - o.wing.w, y, o.wing.w, q[2]);
+        const r = room(0, q[0], q[1], wx, y, o.wing.w, q[2]);
         r._spec = q[3] || {};
         y += q[2];
         wingRooms.push(r);
       });
+    }
+    // E5: atriumas – U formos kiemą iš pietų uždaro stiklinė galerija tarp dienos zonos ir sparno
+    let gal = null;
+    if (o.gallery && o.wing && o.dayExt && day) {
+      const gw = o.gallery.w || 160, wx = o.wing.x != null ? o.wing.x : W - o.wing.w;
+      gal = room(0, 'corridor', o.gallery.name || 'Galerija', Lw, D + o.dayExt - gw, wx - Lw, gw);
     }
     const av0 = avoid && avoidB ? [Math.min(avoid[0], avoidB[0]), Math.max(avoid[1], avoidB[1])] : avoid || avoidB;
     // U formos laiptai užima visą koridoriaus plotį – durys šalia jų ir pietinėje pusėje (avoidS)
@@ -748,7 +764,8 @@
     const upAv = [avoid, avoid2, avoidR && !up2 ? avoidR : null].filter(Boolean);
     if (up) dressBands(up, { avoid: upAv.length > 1 ? upAv : avoid, avoidS: both(avoid, avoid2) });
     if (up2) { const a2 = [avoid2 || avoid, avoidR].filter(Boolean); dressBands(up2, { avoid: a2.length > 1 ? a2 : a2[0], avoidS: both(avoid2) }); }
-    if (bas) dressBands(bas, { avoid: avoidB });
+    if (bas) dressBands(bas, { avoid: avoidB2 ? [avoidB, avoidB2] : avoidB });
+    if (bas2) dressBands(bas2, { avoid: avoidB2 });
     // Dienos zona
     if (day) {
       // laiptai prie pat vakarinės holo sienos (trumpas holas) – anga į dienos zoną pietinėje sienos dalyje, ne prieš laiptų galą
@@ -769,7 +786,8 @@
       win(day, 'w', TH.bigWin, { at: 62 + 120 + (D >= 1000 && Lw >= 380 ? 300 : 0) + 125 });
       if (o.dayExt) {
         win(day, 's', 'Platus', { at: 'c' });
-        win(day, 'e', 'Terasos HST', { at: D + o.dayExt / 2, w: Math.min(300, o.dayExt - 80) });
+        const ce = o.dayExt - (gal ? (o.gallery.w || 160) : 0); // kiemo pusės ilgis (be galerijos)
+        win(day, 'e', 'Terasos HST', { at: D + ce / 2, w: Math.min(300, ce - 80) });
       } else win(day, 's', o.hstPreset || 'Terasos HST', { at: Lw / 2 + (Lw >= 500 ? 40 : 0), w: Math.min(o.hstW || 300, Lw - 120) });
     }
     // Garažas
@@ -785,7 +803,7 @@
     // Sparnas (U forma)
     if (o.wing) {
       const wg = o.wing;
-      let prev = g.bottom.slice().reverse().find((r) => r._rect.x + r._rect.w === W) || g.cor;
+      let prev = (wg.x != null && g.bottom.find((r) => Math.abs(r._rect.x - wg.x) < 2)) || g.bottom.slice().reverse().find((r) => r._rect.x + r._rect.w === W) || g.cor;
       wingRooms.forEach((r) => {
         const sp = r._spec;
         if (r.type === 'garage') {
@@ -802,14 +820,19 @@
         prev = r;
       });
     }
+    if (gal) {
+      door(day, gal, { type: 'int-glass', at: 'c' });
+      wins(gal, 'n', Math.max(1, Math.floor(gal._rect.w / 260)), 'Iki grindų');
+      wins(gal, 's', Math.max(1, Math.floor(gal._rect.w / 360)), 'Standartinis');
+    }
     // Įėjimas: pirmas apatinės juostos kambarys su ext
     // Terasa
     const tz = o.terrace || {};
     if (day && tz.d !== 0) {
       const td = tz.d || 350;
       if (o.dayExt) {
-        const wx1 = o.wing ? W - o.wing.w - 20 : W;
-        zone('terrace', 'Terasa', Lw + 20, D + 20, Math.min(wx1 - Lw - 20, 600), Math.min(o.dayExt - 20, 500), tz.floor);
+        const wx1 = o.wing ? (o.wing.x != null ? o.wing.x : W - o.wing.w) - 20 : W;
+        zone('terrace', 'Terasa', Lw + 20, D + 20, Math.min(wx1 - Lw - 20, 600), Math.min(o.dayExt - 20 - (gal ? (o.gallery.w || 160) + 20 : 0), 500), tz.floor);
       } else zone('terrace', 'Terasa', 20, D + 20, Math.min(Lw + 100, Lw - 40 + 60), td, tz.floor);
     }
     if (o.pool) {
@@ -817,7 +840,7 @@
       zone('pool', 'Baseinas', 120, py, 800, 400);
       zone('terrace', 'Baseino terasa', 0, py + 400, 1040, 150, 'out-deck-grey');
     }
-    if (o.after) o.after(P, { g, up, up2, bas, day, W, D, Lw });
+    if (o.after) o.after(P, { g, up, up2, bas, bas2, gal, day, W, D, Lw });
     return finish(o);
   }
 
