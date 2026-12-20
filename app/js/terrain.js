@@ -977,10 +977,41 @@
     const vol = (wd * ST_LAND * (rise - riser / 2) + wd * ST_TREAD * riser * ((steps - 1) * steps / 2)) / 1e6;
     return { x: c[0], y: c[1], n: nrm, w: wd, rise: Math.round(rise * 10) / 10, steps, riser: Math.round(riser * 10) / 10, tread: ST_TREAD, landing: ST_LAND, depth, vol: Math.round(vol * 100) / 100, door: at.o.id, t: (w.t || 30) / 2 };
   }
+  /** Pagrindinių lauko durų išorinė normalė (plano vienetinis vektorius) arba null – numatytajai šiaurei (defaultNorth). */
+  function entranceNormal(p) {
+    if (!p || !p.openings || !p.levels) return null;
+    let g0; try { g0 = N.levelGeom(p, 0); } catch (e) { return null; }
+    if (!g0 || !g0.openings) return null;
+    const polys = N.levelPolys(p, 0);
+    const at = g0.openings.find((a) => a.wall && a.o.kind === 'door' && N.DOOR_TYPES && N.DOOR_TYPES[a.o.cat || a.o.type] && N.DOOR_TYPES[a.o.cat || a.o.type].ext);
+    if (!at || !polys.length) return null;
+    const w = at.wall, L = G.dist(w.a, w.b) || 1, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L];
+    const pr = G.proj(w.a, w.b, [at.o.x, at.o.y]);
+    const c = [w.a[0] + u[0] * pr.t * L, w.a[1] + u[1] * pr.t * L];
+    let nrm = [-u[1], u[0]];
+    const inside = (q) => polys.some((pg) => G.inPoly(q, pg));
+    const probe = (n) => [c[0] + n[0] * ((w.t || 30) / 2 + 40), c[1] + n[1] * ((w.t || 30) / 2 + 40)];
+    if (inside(probe(nrm)) && !inside(probe([-nrm[0], -nrm[1]]))) nrm = [-nrm[0], -nrm[1]];
+    else if (inside(probe(nrm))) return null;
+    return nrm;
+  }
+  /** Numatytoji šiaurės kryptis (° pagal laikrodžio rodyklę nuo plano viršaus): įėjimas iš šiaurės (savininko sprendimas 2026-12-20) – pagrindinių durų pusė
+      (arba sklypo gatvės pusė p.site.street) žiūri į šiaurę, sodo pusė – į pietus. Įėjimas apačioje (plano +y) → 180°, viršuje → 0°, dešinėje → 90°, kairėje → 270°. */
+  function defaultNorth(p) {
+    const st = p && p.site && p.site.street;
+    const byStreet = { N: 0, E: 90, S: 180, W: 270 };
+    if (st && byStreet[st] != null) return byStreet[st];
+    const n = entranceNormal(p);
+    if (!n) return 180; // be durų – gatvė apačioje (numatyta p.site.street = 'S')
+    if (Math.abs(n[0]) > Math.abs(n[1])) return n[0] > 0 ? 90 : 270;
+    return n[1] > 0 ? 180 : 0;
+  }
   /** Turėklai: p.site.stairs.rail 'on' | 'off' | 'auto' (numatyta – kai kritimas > 50 cm). */
   const entranceStairsR = (p) => { const S = entranceStairs(p); if (!S) return S; const m = ((p.site && p.site.stairs) || {}).rail; S.rail = m === 'on' ? true : m === 'off' ? false : S.rise > 50; return S; };
   N.Terrain.entranceStairs = entranceStairsR;
   N.Terrain.zoneOverlap = zoneOverlap;
+  N.Terrain.entranceNormal = entranceNormal;
+  N.Terrain.defaultNorth = defaultNorth;
   N.Terrain.zoneConflicts = zoneConflicts;
   N.Terrain.ZONE_OVERLAP_OK = OVERLAP_OK;
 })();
