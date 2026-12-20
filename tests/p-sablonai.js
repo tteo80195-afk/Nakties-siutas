@@ -1,0 +1,193 @@
+// E5 (P, KELIONE 3): šablonai. Tikrinama:
+//  1) informatorių importas (app/js/p-sablonai-inf.js, tools/sablonai-import.js): kiekvienas tinkamas CSV namas sukuriamas be
+//     pageerror, naudingasis plotas ±15 % nuo CSV, miegamųjų, aukštų ir rūsių skaičius sutampa, normų klaidų 0, kambariai ≤ 150 m²
+//     (garažas ≤ 250 m²) ir ≥ 2 m²; CSV eilučių netinkančių – ne daugiau kaip 3;
+//  2) deriniai (aukštai {1, 1+mansarda, 2} × rūsiai {0, 1} × miegamieji {2–5}) – kiekvienam ≥ 5 šablonai, poromis skirtingi
+//     (forma + stogas + išdėstymas: bet kurie du skiriasi bent dviem iš trijų), retesniems (3 aukštai, 2 rūsiai, 1 ir 6 miegamieji) ≥ 1;
+//  3) visi papildomi šablonai (N.TEMPLATES_PLUS) sukuriami be klaidų, meta (filtrui) sutampa su sugeneruotu projektu;
+//  4) šablonų lango filtras (aukštai × rūsiai × miegamieji) rodo teisingą kortelių skaičių, šablonai nekuriami iš anksto;
+//  5) miniatiūros: app/img/sablonai/<id>.jpg yra kiekvienam šablonui (29 esami + papildomi), ≤ 25 kB;
+//  6) „Nuimti baldus“: lieka durys, langai, laiptai ir santechnika, nėra lovų, sofų, stalų; „Palikti“ – baldai lieka;
+//  7) pradžios vedlys (forma + dydis + aukštai + rūsiai + miegamieji) sukuria namą su pasirinktais parametrais be normų klaidų.
+// Paleidimas: node tests/p-sablonai.js   (paskutinė eilutė „ŠABLONAI: OK n/n“)
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..', 'app');
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : p.endsWith('.jpg') ? 'image/jpeg' : 'text/html' }); s.end(d); }); }).listen(0);
+let okN = 0, failN = 0;
+const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? 'OK   ' : 'KLAIDA ') + name + (extra ? ' – ' + String(extra).slice(0, 400) : '')); };
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const pg = await b.newPage({ viewport: { width: 1500, height: 950 }, deviceScaleFactor: 1 });
+  const errs = [];
+  pg.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
+  pg.on('console', (m) => { if (m.type() === 'error' && !/GPU stall|GL Driver|WebGL|404|Failed to load resource/i.test(m.text())) errs.push(m.text()); });
+  await pg.goto('http://localhost:' + srv.address().port + '/');
+  await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('nk-mission-off', '1'); localStorage.setItem('nk-mission', JSON.stringify({ on: false, i: 0, done: [], skipped: [] })); });
+  await pg.reload();
+  await pg.waitForFunction(() => window.N && N.App && N.TplPlus && N.TEMPLATES, null, { timeout: 90000 });
+  await pg.waitForTimeout(800);
+
+  // --- 1) importas ---
+  const inf = await pg.evaluate(() => {
+    const out = { n: (N.TPL_INF || []).length, bad: [], rows: [] };
+    (N.TPL_INF || []).forEach((d) => {
+      if (d.meta && d.meta.bad) { out.bad.push(d.id + ': ' + d.meta.bad); return; }
+      const r = { id: d.id, err: null };
+      try {
+        const p = N.TplPlus.build(d);
+        const m = N.TplPlus.metaOfProject(p);
+        const ne = N.Norms.check(p).filter((x) => x.severity === 'klaida');
+        const big = p.rooms.filter((x) => !N.isOutdoor(x)).map((x) => [x.type, N.G.area(x.pts) / 1e4]).filter(([t, a]) => (t === 'garage' ? a > 250 : a > 150) || a < 2);
+        Object.assign(r, { csvArea: d.area, area: m.area, bed: m.bed, csvBed: d.bed, fl: m.fl, csvFl: d.fl, bas: m.bas, csvBas: d.bas, norms: ne.map((x) => x.code), big });
+      } catch (e) { r.err = e.message; }
+      out.rows.push(r);
+    });
+    return out;
+  });
+  chk(inf.n >= 50, `Importuota informatorių namų: ${inf.n}`);
+  chk(inf.bad.length <= 3, `Netinkančių CSV namų ≤ 3 (${inf.bad.length})`, inf.bad.join(' | '));
+  const rowsBad = (f) => inf.rows.filter(f).map((r) => r.id + (r.err ? ' ' + r.err : ''));
+  chk(!rowsBad((r) => r.err).length, `Visi ${inf.rows.length} importuoti šablonai sukuriami be išimčių`, rowsBad((r) => r.err).join(' | '));
+  chk(!rowsBad((r) => !r.err && Math.abs(r.area - r.csvArea) / r.csvArea > 0.15).length, 'Plotas ±15 % nuo CSV', inf.rows.filter((r) => Math.abs(r.area - r.csvArea) / r.csvArea > 0.15).map((r) => `${r.id} ${r.area}/${r.csvArea}`).join(' | '));
+  chk(!rowsBad((r) => !r.err && (r.bed !== r.csvBed || r.fl !== r.csvFl || r.bas !== r.csvBas)).length, 'Miegamieji, aukštai ir rūsiai sutampa su CSV', rowsBad((r) => r.bed !== r.csvBed || r.fl !== r.csvFl || r.bas !== r.csvBas).join(' | '));
+  chk(!rowsBad((r) => !r.err && r.norms.length).length, 'Normų klaidų 0', inf.rows.filter((r) => r.norms && r.norms.length).map((r) => r.id + ' ' + r.norms.join(',')).join(' | '));
+  chk(!rowsBad((r) => !r.err && r.big.length).length, 'Kambariai ≤ 150 m² (garažas ≤ 250) ir ≥ 2 m²', inf.rows.filter((r) => r.big && r.big.length).map((r) => r.id + JSON.stringify(r.big)).join(' | '));
+
+  // --- 2) deriniai ir skirtingumas ---
+  const comb = await pg.evaluate(() => {
+    const L = N.TplPlus.all().map((t) => ({ id: t.id, m: t.meta, form: t.d.form, roof: (t.d.roof || {}).type, lay: [t.d.garage ? 'g' + t.d.garage : '', t.d.open === false ? 'k' : '', t.d.office ? 'o' : '', t.d.mirror ? 'm' : ''].join('') || '-' }));
+    const by = {};
+    L.forEach((x) => { const k = x.m.fl + '|' + x.m.bas + '|' + x.m.bed; (by[k] = by[k] || []).push(x); });
+    // esami 29 šablonai taip pat dalyvauja filtre (stogas / forma iš projekto)
+    const res = {};
+    Object.entries(by).forEach(([k, l]) => {
+      // didžiausias poromis skirtingų rinkinys (godus): pora tinka, jei skiriasi bent 2 iš 3 (forma, stogas, išdėstymas)
+      const pick = [];
+      l.forEach((x) => { if (pick.every((y) => (x.form !== y.form) + (x.roof !== y.roof) + (x.lay !== y.lay) >= 2)) pick.push(x); });
+      res[k] = { n: l.length, diverse: pick.length };
+    });
+    return res;
+  });
+  const need = [];
+  for (const fl of ['1', '1.5', '2']) for (const bas of [0, 1]) for (const bed of [2, 3, 4, 5]) need.push([fl + '|' + bas + '|' + bed, 5]);
+  [['3|0|3', 1], ['3|0|4', 1], ['3|1|4', 1], ['2|2|4', 1], ['2|2|5', 1], ['1|0|1', 1], ['1.5|0|1', 1], ['1|0|6', 1], ['2|0|6', 1], ['2|1|6', 1]].forEach((x) => need.push(x));
+  const short = need.filter(([k, n]) => !comb[k] || comb[k].diverse < n).map(([k, n]) => `${k}: ${comb[k] ? comb[k].diverse : 0}/${n}`);
+  chk(!short.length, `Deriniai (${need.length}): kiekvienam ≥ 5 (retiems ≥ 1) poromis skirtingi šablonai`, short.join(' | '));
+
+  // --- 3) visi papildomi šablonai ---
+  const all = await pg.evaluate(() => {
+    const bad = [], mis = [];
+    let n = 0;
+    N.TplPlus.all().filter((t) => !t.d.src).forEach((t) => {
+      n++;
+      try {
+        const p = t.build(), m = N.TplPlus.metaOfProject(p);
+        const ne = N.Norms.check(p).filter((x) => x.severity === 'klaida');
+        if (ne.length) bad.push(t.id + ' ' + ne.map((x) => x.code).join(','));
+        if (m.fl !== t.meta.fl || m.bas !== t.meta.bas || m.bed !== t.meta.bed || Math.abs(m.area - t.meta.area) > 1) mis.push(t.id);
+        const big = p.rooms.filter((x) => !N.isOutdoor(x)).some((x) => { const a = N.G.area(x.pts) / 1e4; return (x.type === 'garage' ? a > 250 : a > 150) || a < 2; });
+        if (big) bad.push(t.id + ' kambario dydis');
+      } catch (e) { bad.push(t.id + ' ' + e.message); }
+    });
+    return { n, bad, mis, total: N.TplPlus.all().length, base: N.TEMPLATES.length };
+  });
+  chk(all.base === 29, 'Esamų šablonų sąrašas nepakeistas (29)', all.base);
+  chk(all.n >= 120, `Generuotų šablonų: ${all.n} (iš viso papildomų ${all.total})`);
+  chk(!all.bad.length, 'Generuoti šablonai: be išimčių, normų klaidų 0, kambarių ribos', all.bad.slice(0, 8).join(' | '));
+  chk(!all.mis.length, 'Filtro meta sutampa su sugeneruotu projektu', all.mis.slice(0, 8).join(' | '));
+
+  // --- 4) šablonų lango filtras ---
+  await pg.evaluate(() => { N.App.tplF = null; N.App.tplTag = 'visi'; N.App.wiz = null; return N.App.showStart(true, 'templates'); });
+  await pg.waitForTimeout(1500);
+  const f0 = await pg.evaluate(() => ({ cards: document.querySelectorAll('#start [data-tpl]').length, total: N.TEMPLATES.length + N.TEMPLATES_PLUS.length, built: N.TEMPLATES_PLUS.filter((t) => t._p).length, chips: document.querySelectorAll('#start [data-tf]').length }));
+  chk(f0.cards === f0.total, `Šablonų lange visi šablonai (${f0.cards}/${f0.total})`);
+  chk(f0.built === 0, 'Papildomi šablonai nekuriami iš anksto (tingus build)', f0.built);
+  chk(f0.chips >= 17, 'Filtro mygtukai: aukštai, rūsiai, miegamieji, baldai', f0.chips);
+  for (const [fl, bas, bed] of [['2', '1', '4'], ['1.5', '0', '3'], ['1', '0', '2'], ['3', 'any', '0'], ['any', '2', '0'], ['any', 'any', '6']]) {
+    for (const [k, v] of [['fl', fl], ['bas', bas], ['bed', bed]]) { await pg.click(`#start [data-tf="${k}:${v}"]`); await pg.waitForTimeout(250); }
+    const r = await pg.evaluate(() => {
+      const f = N.App.tplF, all = N.TEMPLATES.concat(N.TEMPLATES_PLUS);
+      const exp = all.filter((t) => { const m = N.TplPlus.fmeta(t); return m && (f.fl === 'any' || m.fl === f.fl) && (f.bas === 'any' || m.bas === f.bas) && (!f.bed || (f.bed >= 6 ? m.bed >= 6 : m.bed === f.bed)); }).length;
+      const txt = (document.querySelector('#start [data-tpf-n]') || {}).textContent || '';
+      return { cards: document.querySelectorAll('#start [data-tpl]').length, exp, txt };
+    });
+    chk(r.cards === r.exp && r.exp > 0 && r.txt.includes(String(r.exp)), `Filtras aukštai=${fl}, rūsiai=${bas}, miegamieji=${bed}: ${r.cards} kortelės (laukta ${r.exp})`, r.txt);
+  }
+
+  // --- 6) „Nuimti baldus“ / „Palikti baldus“ ---
+  await pg.click('#start [data-tf="fl:2"]'); await pg.click('#start [data-tf="bas:1"]'); await pg.click('#start [data-tf="bed:4"]'); await pg.waitForTimeout(300);
+  await pg.click('#start [data-tf="furn:off"]'); await pg.waitForTimeout(100);
+  const tid = await pg.evaluate(() => document.querySelector('#start [data-tpl^="g-"]').dataset.tpl);
+  await pg.click(`#start [data-tpl="${tid}"]`); await pg.waitForTimeout(1500);
+  const bare = await pg.evaluate((tid) => {
+    const p = N.App.p, ref = N.TplPlus.find(tid).build();
+    const cnt = (pp, f) => pp.items.filter(f).length;
+    const FURN = /^(bed|sofa|dining|desk|office-chair|coffee|tv|rug|nightstand|wardrobe|kids-set|armchair|shelf|plant)/;
+    return {
+      open: p.template === tid, doors: p.openings.filter((o) => o.kind === 'door').length, doorsRef: ref.openings.filter((o) => o.kind === 'door').length,
+      wins: p.openings.filter((o) => o.kind !== 'door').length, winsRef: ref.openings.filter((o) => o.kind !== 'door').length,
+      stairs: cnt(p, (i) => (N.ITEMS[i.cat] || {}).stairs), stairsRef: cnt(ref, (i) => (N.ITEMS[i.cat] || {}).stairs),
+      wet: cnt(p, (i) => /^(toilet|sink|shower|bath|wc)/.test(i.cat)), wetRef: cnt(ref, (i) => /^(toilet|sink|shower|bath|wc)/.test(i.cat)),
+      furn: cnt(p, (i) => FURN.test(i.cat)), furnRef: cnt(ref, (i) => FURN.test(i.cat)),
+      norms: N.Norms.check(p).filter((x) => x.severity === 'klaida').map((x) => x.code),
+    };
+  }, tid);
+  chk(bare.open && bare.furn === 0 && bare.furnRef > 5, `„Nuimti baldus“: baldų neliko (buvo ${bare.furnRef})`, JSON.stringify(bare));
+  chk(bare.doors === bare.doorsRef && bare.wins === bare.winsRef && bare.stairs === bare.stairsRef && bare.stairs > 0 && bare.wet === bare.wetRef && bare.wet > 0, 'Durys, langai, laiptai ir santechnika liko', JSON.stringify(bare));
+  chk(!bare.norms.length, 'Be baldų – normų klaidų 0', bare.norms.join(','));
+  await pg.evaluate(() => N.App.showStart(true, 'templates')); await pg.waitForTimeout(1200);
+  await pg.click('#start [data-tf="furn:keep"]'); await pg.waitForTimeout(100);
+  await pg.click(`#start [data-tpl="${tid}"]`); await pg.waitForTimeout(1500);
+  const keep = await pg.evaluate(() => N.App.p.items.filter((i) => /^(bed|sofa|dining)/.test(i.cat)).length);
+  chk(keep >= 3, `„Palikti baldus“: baldai liko (${keep} lovos / sofos / stalai)`);
+
+  // --- 5) miniatiūros ---
+  const th = await pg.evaluate(() => N.TEMPLATES.concat(N.TEMPLATES_PLUS).map((t) => t.id));
+  const thMiss = th.filter((id) => !fs.existsSync(path.join(root, 'img', 'sablonai', id + '.jpg')));
+  const thBig = th.filter((id) => !thMiss.includes(id) && fs.statSync(path.join(root, 'img', 'sablonai', id + '.jpg')).size > 25000);
+  chk(!thMiss.length, `3D miniatiūros yra visiems ${th.length} šablonams`, thMiss.slice(0, 10).join(', '));
+  chk(!thBig.length, 'Miniatiūros ≤ 25 kB', thBig.slice(0, 10).join(', '));
+  const thIdx = await pg.evaluate((ids) => ids.filter((id) => !(N.TPL_THUMBS || {})[id]), th);
+  chk(!thIdx.length, 'Miniatiūrų sąrašas (N.TPL_THUMBS) pilnas – kortelės rodo 3D, ne eskizą', thIdx.slice(0, 10).join(', '));
+  await pg.evaluate(() => N.App.showStart(true, 'templates')); await pg.waitForTimeout(1200);
+  const imgOk = await pg.evaluate(async () => {
+    const im = [...document.querySelectorAll('#start [data-tpl] img.th3')].slice(0, 6);
+    im.forEach((x) => x.scrollIntoView());
+    await new Promise((r) => setTimeout(r, 1500));
+    return { n: im.length, ok: im.filter((x) => x.complete && x.naturalWidth >= 300).length };
+  });
+  chk(imgOk.n === 6 && imgOk.ok === 6, `Kortelių 3D miniatiūros įkeliamos (${imgOk.ok}/${imgOk.n})`);
+
+  // --- 7) pradžios vedlys ---
+  const cases = [{ form: 'T', fl: '2', bas: 1, bed: 4, mode: 'area', area: 150 }, { form: 'atrium', fl: '1', bas: 0, bed: 3, mode: 'dims', w: 15, d: 13 }, { form: 'L', fl: '1.5', bas: 0, bed: 4, mode: 'area', area: 130 }, { form: 'U', fl: '3', bas: 0, bed: 5, mode: 'area', area: 200 }];
+  for (const c of cases) {
+    await pg.evaluate(() => { N.App.showStart(true); });
+    await pg.waitForTimeout(800);
+    await pg.click('#start .us-home [data-usv="wizard"]'); await pg.waitForTimeout(200);
+    const vis = await pg.evaluate(() => getComputedStyle(document.querySelector('#start .us-wizv')).display !== 'none' && getComputedStyle(document.querySelector('#start .us-home')).display === 'none');
+    await pg.click(`#start [data-uswz="form:${c.form}"]`);
+    await pg.click(`#start [data-uswz="mode:${c.mode}"]`);
+    if (c.mode === 'area') await pg.fill('#us-wz-area', String(c.area)); else { await pg.fill('#us-wz-w', String(c.w)); await pg.fill('#us-wz-d', String(c.d)); }
+    await pg.click(`#start [data-uswz="fl:${c.fl}"]`); await pg.click(`#start [data-uswz="bas:${c.bas}"]`); await pg.click(`#start [data-uswz="bed:${c.bed}"]`);
+    await pg.click('#start [data-uswz="go:1"]');
+    await pg.waitForFunction(() => document.getElementById('start').hidden, null, { timeout: 60000 }).catch(() => {});
+    await pg.waitForTimeout(500);
+    const r = await pg.evaluate(() => {
+      const p = N.App.p, m = N.TplPlus.metaOfProject(p), G = N.G;
+      const g0 = p.rooms.filter((x) => !N.isOutdoor(x) && x.level === 0);
+      const pts = g0.flatMap((x) => x.pts), bb = G.bbox(pts);
+      const fill = g0.reduce((s, x) => s + G.area(x.pts), 0) / (bb.w * bb.h);
+      return { m, wz: p.wizard, fill: +fill.toFixed(2), norms: N.Norms.check(p).filter((x) => x.severity === 'klaida').map((x) => x.code), start: document.getElementById('start').hidden };
+    });
+    const shapeOk = c.form === 'rect' ? r.fill > 0.95 : r.fill < 0.93;
+    chk(vis && r.start && r.m.fl === c.fl && r.m.bas === c.bas && r.m.bed === c.bed && r.wz && r.wz.form === c.form && shapeOk && !r.norms.length,
+      `Vedlys: ${c.form}, aukštai ${c.fl}, rūsiai ${c.bas}, miegamieji ${c.bed} (${c.mode === 'area' ? c.area + ' m²' : c.w + '×' + c.d + ' m'}) → ${r.m.area} m², užpildymas ${r.fill}`, JSON.stringify(r));
+  }
+
+  const pe = errs.filter((e) => /PAGEERR/.test(e));
+  chk(!pe.length, 'Be pageerror', pe.slice(0, 3).join(' | '));
+  console.log(`ŠABLONAI: ${failN ? 'KLAIDA' : 'OK'} ${okN}/${okN + failN}`);
+  await b.close(); srv.close();
+  process.exit(failN ? 1 : 0);
+})();

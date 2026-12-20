@@ -67,6 +67,7 @@ const srv = http.createServer((q, s) => {
     await new Promise((res) => setTimeout(res, 700));
     const ids = [...document.querySelectorAll('#start [data-tpl]')].map((x) => x.dataset.tpl);
     const gar = new Set(N.TEMPLATES.filter((t) => N.normalize(t.build()).rooms.some((r) => r.type === 'garage')).map((t) => t.id));
+    (N.TEMPLATES_PLUS || []).forEach((t) => { if (t.meta && t.meta.garage) gar.add(t.id); }); // E5: papildomi šablonai – garažas iš sugeneruoto projekto (meta)
     return { before, chip: true, ids, allGarage: ids.length > 0 && ids.every((id) => gar.has(id)), nGar: gar.size, gridVis: vis(document.querySelector('#st-tpl')) };
   });
   ok(ui.before.head && ui.before.grid, 'šablonų sąrašas matomas iškart atidarius (antraštė ir kortelės pirmame ekrane)');
