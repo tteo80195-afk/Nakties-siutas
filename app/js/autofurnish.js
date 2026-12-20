@@ -963,7 +963,10 @@
       const push = (it, r) => { if (it && (it.auto || opt.any) && !N.ITEMS[it.cat].stairs && !cands.some((c) => c.it === it)) cands.push({ it, r }); };
       for (const x of rel) if (x.id) {
         const r0 = roomOfIss(x);
-        push(p.items.find((it) => it.id === x.id), r0);
+        const it0 = p.items.find((it) => it.id === x.id);
+        push(it0, r0);
+        // „neprieinama“: gretimi nesvarbūs daiktai (nuo artimiausio), kurie gali užstoti priėjimą
+        if (it0 && r0 && x.kind === 'reach') N.roomItems(p, r0).filter((it) => it !== it0 && (it.auto || opt.any) && fcRemovable(it, r0, p) && G.dist([it.x, it.y], [it0.x, it0.y]) < 160 && !(N.ITEMS[it.cat] || {}).ceiling).sort((a, b) => G.dist([a.x, a.y], [it0.x, it0.y]) - G.dist([b.x, b.y], [it0.x, it0.y])).slice(0, 3).forEach((it) => push(it, r0));
         if (r0 && /^(bath|wc)$/.test(r0.type)) N.roomItems(p, r0).filter((it) => fcSecond(p, it, r0) && (it.auto || opt.any)).sort((a, b) => (a.cat === 'washer' ? -1 : 0) - (b.cat === 'washer' ? -1 : 0)).forEach((it) => push(it, r0));
       }
       for (const x of rel) if (x.kind === 'pass' || x.kind === 'door') {
