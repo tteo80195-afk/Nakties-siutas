@@ -394,7 +394,12 @@
       if (!A || !A.p) return { io: 'in', text: t('Viduje'), crumb: '' };
       let io, room = null;
       const W = A.walking && A.plan && A.plan.walker;
-      if (W) { room = this.roomAt(W.x, W.y, W.level); io = room ? 'in' : 'out'; }
+      let empty = false;
+      if (W) {
+        room = this.roomAt(W.x, W.y, W.level); io = room ? 'in' : 'out';
+        // kritikas 3 (2): rūsys ar aukštas be patalpų – figūrėlė namo pėdsake, tai „Viduje · Rūsys −2 · tuščias aukštas“, ne „Lauke“
+        if (!room && W.level !== 0 && !(A.p.rooms || []).some((r) => r.level === W.level && !N.isOutdoor(r))) { io = 'in'; empty = true; }
+      }
       else {
         const z = this.drawer() ? this.last.zone : A.zone ? A.zone() : 'plan';
         io = z === 'out' || z === 'site' ? 'out' : 'in';
@@ -403,7 +408,7 @@
         else if (o && (s.kind === 'item' || s.kind === 'opening') && o.x != null) room = this.roomAt(o.x, o.y, o.level != null ? o.level : A.level);
       }
       let crumb;
-      if (io === 'in') crumb = [N.levelName ? t(N.levelName(A.level)) : '', room && !N.isOutdoor(room) ? room.name : ''].filter(Boolean).join(' · ');
+      if (io === 'in') crumb = [N.levelName ? t(N.levelName(W ? W.level : A.level)) : '', room && !N.isOutdoor(room) ? room.name : '', empty ? t('tuščias aukštas') : ''].filter(Boolean).join(' · ');
       else {
         const z = W ? 'site' : this.drawer() ? this.last.zone : A.zone ? A.zone() : 'out';
         crumb = [z === 'site' ? t('Aplinka') : t('Išorė'), room ? room.name : ''].filter(Boolean).join(' · ');
