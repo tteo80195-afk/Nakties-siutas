@@ -1205,6 +1205,7 @@
         const big = this.simBuildBtn ? this.simBuildBtn() : '<div class="row simbig"><button class="btn acc w big" data-act="simstart">▶ Statyti</button></div>';
         return `<div><h2>Statybų simuliacija</h2><h3>Pastatykite savo namą</h3><p class="mu">Laikas eina greičiau: viena darbo diena trunka sekundę ar mažiau. Kiekvieno etapo pradžioje sumokama tereriais.</p></div>
           ${big}
+          <div class="row"><button class="btn w" data-act="buildvideo" aria-label="Statybų video: kamera apskrieja namą, statybos eina nuo pirmos iki paskutinės dienos">🎬 Statybų video</button></div>
           <div class="kpi"><div class="hi"><b>${N.fmtT(pl.stages.reduce((a, s) => a + s.cost, 0))}</b><span>visa kaina</span></div><div><b>${pl.total} d. d.</b><span>${N.fmtMonths((end - start) / 864e5 / 30.44)} mėn. kalendoriuje</span></div><div><b>${N.fmtTer(this.wallet.balance)}</b><span>jūsų tereriai</span></div><div><b>${e.stages.length}</b><span>etapai</span></div></div>
           <div class="f"><span>Statybų pradžia</span><div class="chips">${chips}</div></div>
           <p class="mu">Pradžia ${fmt(start)} → pabaiga apie ${fmt(end)}.</p>
@@ -2134,6 +2135,10 @@
         if (a === 'pdf') return this.pdf();
         if (a === 'drawings') return N.DrawingsUI.open(this);
         if (a === 'simstart') return this.simStart();
+        if (a === 'buildvideo') { // K (kainos.md): statybų laiko skritulys – v3.recordVideo({ kind: 'build' }) per „Video apžiūra“ langą
+          if (!(this.p.sim && this.p.sim.stages)) return this.toast('Pirmiau paspauskite „▶ Statyti“ – tada galėsite įrašyti statybų video.');
+          return N.Photo && N.Photo.videoDialog ? N.Photo.videoDialog('build') : this.toast('Video įrankis dar kraunamas');
+        }
         if (a === 'simtoggle') { p.sim.status = p.sim.status === 'running' ? 'paused' : 'running'; p.sim.blocked = null; this.save(); return this.renderPanel(); }
         if (a === 'simreset') return this.simReset();
         if (a === 'walk') { this.setStep('plan'); return this.startWalkAt(null); }
