@@ -4832,9 +4832,19 @@ vec3 NamasAgX( vec3 color ) {
       bx(g, MATS.chrome(), w / 2 - 0.08, 0.93, -0.012, w / 2 + 0.12, 0.95, 0.012);
     },
     towel: (g, w, d, h, c) => {
-      const ch = MATS.chrome();
-      for (const sx of [-1, 1]) cy(g, ch, sx * (w / 2 - 0.02), 0.3, 0, 0.014, h);
-      for (let i = 0; i < 9; i++) { const y = 0.35 + (h - 0.1) * (i / 8); const r = new T.Mesh(cylGeo(0.01, 0.01, w - 0.04, 8), ch); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0); g.add(r); }
+      // sieninis vonios radiatorius: vertikalūs vamzdžiai, 9 skersiniai, laikikliai prie sienos ir pakabintas rankšluostis
+      const ch = c && /^#(f|e)[0-9a-f]{5}$/i.test(c) ? plain(c, { roughness: 0.35, metalness: 0.1 }) : MATS.chrome();
+      const z = -d / 2 + 0.035, y0 = 0.3;
+      for (const sx of [-1, 1]) {
+        const x = sx * (w / 2 - 0.02);
+        cy(g, ch, x, y0, z, 0.014, h, null, 14);
+        sph(g, ch, x, y0, z, 0.014); sph(g, ch, x, y0 + h, z, 0.014);
+        for (const yy of [y0 + 0.05, y0 + h - 0.06]) bx(g, ch, x - 0.012, yy, -d / 2, x + 0.012, yy + 0.02, z);
+      }
+      const n = 9;
+      for (let i = 0; i < n; i++) { const y = y0 + 0.07 + (h - 0.14) * (i / (n - 1)); const r = new T.Mesh(cylGeo(0.01, 0.01, w - 0.04, 12), ch); r.rotation.z = Math.PI / 2; r.position.set(0, y, z); g.add(r); }
+      const ty = y0 + 0.07 + (h - 0.14) * (5 / (n - 1));
+      rb(g, MATS.fabric('#e9e4da'), -w / 2 + 0.05, ty - 0.2, z - 0.022, w / 2 - 0.05, ty + 0.06, z + 0.022, 0.012);
     },
     washer: (g, w, d, h, c) => {
       rb(g, plain('#f6f6f4', { roughness: 0.3 }), -w / 2, 0, -d / 2, w / 2, h, d / 2, 0.02);
