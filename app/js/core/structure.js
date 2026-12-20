@@ -886,7 +886,9 @@
         push('part', li, 'PER-01', tot - pit, 'flat');
       } else {
         // viršutinis aukštas: pagrindinis stogas ir atskiri stogai (šlaitiniai – lubų perdanga, plokšti – g/b plokštė)
-        const fl = partArea(li, true), pi = partArea(li, false), main = Math.max(0, A(li) - fl - pi);
+        // E13b: tuštuma (p-erdves.js) – ne perdanga po ja (A be jos), bet lubos virš jos yra (dvigubo aukščio erdvės lubos)
+        const vA = p.rooms.filter((r) => r.level === li && N.isVoid && N.isVoid(r) && r.pts.length >= 3).reduce((s, r) => s + G.absArea(r.pts), 0) / 1e4;
+        const fl = partArea(li, true), pi = partArea(li, false), main = Math.max(0, A(li) + vA - fl - pi);
         push('roof', li, 'PER-01', (rt.flat ? main : 0) + fl);
         push('top', li, ceilTimber(p, li) ? 'PER-03' : type, (rt.flat ? 0 : main) + pi);
       }

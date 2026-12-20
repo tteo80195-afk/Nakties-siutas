@@ -46,7 +46,8 @@
   /* ---------- Pagalbinės funkcijos ---------- */
   const lvl = (p, i) => N.getLevel(p, i) || { height: 280, slab: 30 };
   const allLevels = (p) => p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length).sort((a, b) => a - b);
-  const indoor = (p, li) => p.rooms.filter((r) => (li == null || r.level === li) && !N.isOutdoor(r) && r.pts.length >= 3);
+  // E13b: tuštuma ir neįrengta pastogė (p-erdves.js) – ne patalpos: normos joms netaikomos
+  const indoor = (p, li) => p.rooms.filter((r) => (li == null || r.level === li) && !N.isOutdoor(r) && r.pts.length >= 3 && !(N.isSpace && N.isSpace(r)));
   const roomAt = (p, li, pt) => indoor(p, li).find((r) => G.inPoly(pt, r.pts));
   const roomName = (r) => r.name || (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa';
   const isPitched = (p) => !!(N.ROOF_TYPES[p.roof && p.roof.type] || {}).pitched;
@@ -195,13 +196,14 @@
         const attic = r.level === top && r.level > 0 && isPitched(p);
         const isLivingH = cls === 'gyv' || r.type === 'kitchen';
         const tnm = (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa';
+        const LH = N.roomCeilH ? N.roomCeilH(p, r) : L.height; // E13b: patalpos lubų aukštis r.ceilH (≤ aukšto)
         if (isLivingH) {
           const need = attic ? R.hLivingAttic : R.hLiving;
-          if (L.height < need) add('klaida', 'height', 'Per žemos lubos: ' + roomName(r),
-            `Gyvenamųjų kambarių ir virtuvės aukštis turi būti ne mažesnis kaip ${f1(need / 100)} m${attic ? ' (mansardoje)' : ''}, dabar ${f1(L.height / 100)} m.`,
-            `Padidinkite ${N.levelName(r.level).toLowerCase()} lubų aukštį iki ${need} cm.`, r.level, r.id, { val: f1(L.height / 100) + ' m', lim: '≥ ' + f1(need / 100) + ' m', fx: { k: 'height', li: r.level, cm: need } });
-        } else if (cls !== 'neg' && L.height < R.hAux) {
-          add('įspėjimas', 'height', 'Žemos lubos: ' + roomName(r), `Pagalbinių patalpų aukštis turi būti ne mažesnis kaip ${f1(R.hAux / 100)} m, dabar ${f1(L.height / 100)} m.`, `Padidinkite lubų aukštį iki ${R.hAux} cm.`, r.level, r.id, { val: f1(L.height / 100) + ' m', lim: '≥ ' + f1(R.hAux / 100) + ' m', fx: { k: 'height', li: r.level, cm: R.hAux } });
+          if (LH < need) add('klaida', 'height', 'Per žemos lubos: ' + roomName(r),
+            `Gyvenamųjų kambarių ir virtuvės aukštis turi būti ne mažesnis kaip ${f1(need / 100)} m${attic ? ' (mansardoje)' : ''}, dabar ${f1(LH / 100)} m.`,
+            `Padidinkite ${N.levelName(r.level).toLowerCase()} lubų aukštį iki ${need} cm.`, r.level, r.id, { val: f1(LH / 100) + ' m', lim: '≥ ' + f1(need / 100) + ' m', fx: LH === L.height ? { k: 'height', li: r.level, cm: need } : undefined });
+        } else if (cls !== 'neg' && LH < R.hAux) {
+          add('įspėjimas', 'height', 'Žemos lubos: ' + roomName(r), `Pagalbinių patalpų aukštis turi būti ne mažesnis kaip ${f1(R.hAux / 100)} m, dabar ${f1(LH / 100)} m.`, `Padidinkite lubų aukštį iki ${R.hAux} cm.`, r.level, r.id, { val: f1(LH / 100) + ' m', lim: '≥ ' + f1(R.hAux / 100) + ' m', fx: { k: 'height', li: r.level, cm: R.hAux } });
         }
         const rh = roomHeights(p, r);
         const low = lowArea(p, r);
@@ -295,6 +297,13 @@
         const r0 = x.rooms[0];
         add('įspėjimas', 'winguard', 'Žema palangė be aptvaro: ' + (r0 ? roomName(r0) : N.levelName(li)), `Atidaromo lango palangė ${Math.round(+x.o.sill || 0)} cm virš grindų, o lauke paviršius ~${f1(zUp / 100)} m žemiau. Toks langas privalo turėti įtvirtintą aptvarą (turėklą), ne žemesnį kaip 0,9 m nuo rėmo apačios.`,
           'Numatykite aptvarą (prancūzišką balkoną), pakelkite palangę iki 90 cm arba rinkitės neatidaromą langą.', li, r0 ? r0.id : null, { val: Math.round(+x.o.sill || 0) + ' cm', lim: 'palangė ≥ 90 cm arba aptvaras', fx: (+x.o.sill || 0) >= 50 ? { k: 'sill', id: x.o.id, sill: R.guardSill } : { k: 'guard', id: x.o.id } });
+      });
+      // E13b: tuštuma (antresolė) – po ja turi būti patalpa (kitaip – kiaurymė į niekur); švelnus įspėjimas su „Pataisyti“ (pažymima tuštuma)
+      p.rooms.filter((v) => v.level === li && N.isVoid && N.isVoid(v) && v.pts.length >= 3).forEach((v) => {
+        const c = N.labelPoint ? N.labelPoint(v.pts) : G.centroid(v.pts);
+        if (!indoor(p, li - 1).some((q) => G.inPoly(c, q.pts))) add('įspėjimas', 'voidbelow', 'Po tuštuma nėra patalpos: ' + roomName(v),
+          'Tuštuma (antresolė) – tai atvira erdvė virš žemesnio aukšto patalpos. Po šia tuštuma patalpos nėra.',
+          'Perkelkite tuštumą virš apatinio aukšto patalpos (pvz. svetainės) arba pakeiskite jos tipą.', li, v.id);
       });
       return out;
     });

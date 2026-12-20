@@ -485,8 +485,20 @@
       if (!p || key !== this._price.key) return;
       let total = null;
       try { total = A.est ? A.est().total : N.Core.derive(p).cost.total; } catch (e) { console.warn('N.Shell kaina', e); }
-      this._price.total = total;
+      const prev = this._price.pid === p.id ? this._price.total : null;
+      this._price.total = total; this._price.pid = p.id;
       const el = $('#pstrip');
+      // L (aplinka.md): po bet kokio keitimo – laikinas „+X €“ / „−X €“ prie sumos (tas pats projektas, pokytis ≥ 1 €)
+      if (prev != null && total != null && Math.abs(total - prev) >= 1) {
+        let d = el.querySelector('#pdelta');
+        if (!d) { d = document.createElement('span'); d.id = 'pdelta'; d.className = 'pdelta'; d.setAttribute('aria-live', 'polite'); ($('#psum').parentNode || el).insertBefore(d, $('#psum').nextSibling); }
+        const dv = Math.round(total - prev);
+        d.textContent = (dv > 0 ? '+' : '−') + N.Core.money(Math.abs(dv));
+        d.className = 'pdelta ' + (dv > 0 ? 'up' : 'dn') + ' on';
+        el.dataset.delta = String(dv);
+        clearTimeout(this._pdT);
+        this._pdT = setTimeout(() => { d.classList.remove('on'); }, 3500);
+      }
       $('#psum').textContent = total != null ? N.Core.money(total) : '–';
       el.dataset.total = total != null ? String(total) : '';
       el.dataset.rev = String(p._rev || 0);

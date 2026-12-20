@@ -98,7 +98,8 @@
     const totalGross = allLevels.reduce((s, i) => s + grossArea(i), 0);
     const U = Object.assign({ water: 'city', sewer: 'city', solar: 0, heat: 'INZ-02', recup: true }, p.utilities || {});
     const part = ex.partition || 'SIE-05';
-    const indoorRooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3);
+    // E13b: tuštuma ir neįrengta pastogė (p-erdves.js) – be apdailos, šildymo, elektros taškų (perdangos ir sienos – iš aukšto kontūro, kaip anksčiau)
+    const indoorRooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.pts.length >= 3 && !(N.isSpace && N.isSpace(r)));
     return { G, S, ex, bldg, ground, basements, allLevels, geo, lvl, grossArea, extLen, intLen, bearIntLen, openArea, g0, nf, B, foot0, per0, fnd, totalGross, U, part, indoorRooms, onBasement, freeOf, freeLen };
   }
   /** Eilučių rinkiklis su tuo pačiu parašu kaip estimate.js add(stage, code, qty, opts); kiekis ≤ 0 – eilutės nėra (kaip sąmatoje). */
@@ -607,9 +608,12 @@
       }
       // sienos
       const AS = N.Attic && N.Attic.roomSurf(p, r, NP); // pastogė: sienos iki nuožulnių lubų (vidiniu paviršiumi), lubos didesnės už grindis
-      let wallA = Math.max(0, (AS ? AS.wall : per * (L.height / 100)) - openings);
+      // E13b: r.ceilH – žemesnės lubos (sienų apdaila iki jų); tuštuma virš visos patalpos – sienos per du aukštus
+      const vO = N.voidOver ? N.voidOver(p, r) : 0, cH = N.roomCeilH ? N.roomCeilH(p, r) : L.height;
+      const L1 = vO > 0 && N.getLevel(p, r.level + 1), hW = vO >= area * 0.9 && L1 ? L.height + (L1.slab || 30) + L1.height : cH;
+      let wallA = Math.max(0, (AS ? AS.wall : per * (hW / 100)) - openings);
       const wall0 = wallA;
-      const wallTxt = `${AS ? `sienos iki nuožulnių lubų (vidiniu paviršiumi) ${nf(AS.wall)} m²` : `grynasis perimetras ${nf(per)} m × aukštis ${nf(L.height / 100)} m = ${nf(per * (L.height / 100))} m²`} − angos ${nf(openings)} m²`;
+      const wallTxt = `${AS ? `sienos iki nuožulnių lubų (vidiniu paviršiumi) ${nf(AS.wall)} m²` : `grynasis perimetras ${nf(per)} m × aukštis ${nf(hW / 100)} m${hW !== L.height ? (hW > L.height ? ' (dvigubas aukštis – virš patalpos tuštuma)' : ' (patalpos lubų aukštis)') : ''} = ${nf(per * (hW / 100))} m²`} − angos ${nf(openings)} m²`;
       if (T.wet) {
         const tile = r.tile || { mat: 'tile-white-big', h: 'full' };
         const th = tile.h === 'full' ? L.height : Number(tile.h) || 0;
@@ -642,8 +646,8 @@
       const holeIn = (lv) => (p.items || []).filter((it) => (it.level || 0) === lv && (N.ITEMS[it.cat] || {}).stairs && G.inPoly([it.x, it.y], r.pts)).reduce((s, it) => { const dm = N.itemDims(it); return s + (dm.w * dm.d) / 1e4; }, 0);
       const holeF = holeIn(r.level - 1), holeC = N.levelPolys(p, r.level + 1).length ? holeIn(r.level) : 0;
       const ceil0 = area + holeF;
-      const ceilA = Math.max(0, (AS && AS.floor > 0 ? ceil0 * (AS.ceil / AS.floor) : ceil0) - holeC);
-      const cTxt = `${AS && AS.floor > 0 ? `${nm}: kambario plotas ${nf(ceil0)} m² × nuožulnių lubų santykis ${nf(AS.ceil / AS.floor, 3)}` : `${nm}: lubų plotas = kambario plotas ${nf(ceil0)} m²`}${holeF > 0 ? ` (laiptų anga ${nf(holeF)} m² – grindyse, ne lubose)` : ''}${holeC > 0 ? ` − laiptų anga lubose ${nf(holeC)} m²` : ''}`;
+      const ceilA = Math.max(0, (AS && AS.floor > 0 ? ceil0 * (AS.ceil / AS.floor) : ceil0) - holeC - vO);
+      const cTxt = `${AS && AS.floor > 0 ? `${nm}: kambario plotas ${nf(ceil0)} m² × nuožulnių lubų santykis ${nf(AS.ceil / AS.floor, 3)}` : `${nm}: lubų plotas = kambario plotas ${nf(ceil0)} m²`}${holeF > 0 ? ` (laiptų anga ${nf(holeF)} m² – grindyse, ne lubose)` : ''}${holeC > 0 ? ` − laiptų anga lubose ${nf(holeC)} m²` : ''}${vO > 0 ? ` − tuštuma virš patalpos (lubos aukščiau) ${nf(vO)} m²` : ''}`;
       if (cm && cm.price && !T.garage) add('interior', cm.price, +ceilA.toFixed(1), { mult: cm.mult, name: cm.name + (AS && ceilA > area * 1.02 ? ' (su nuožulniomis)' : '') + ' – ' + nm, level: r.level, b: B(cTxt, rEl) });
     });
     return out;
