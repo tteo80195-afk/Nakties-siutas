@@ -48,6 +48,8 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 ## Prašymai
 
 - (formatas: `→ P: ko reikia, kodėl, kuriame faile`)
+- → X (E13, `docs/reports/etalonai-10.md`): (1) pagrindinis stogas statomas tik virš viršutinio aukšto pėdsako (`roofgeo.js` `model`) – P daro patalpų tipus „Tuštuma“ / „Pastogė (neįrengta)“, kad viršutinis aukštas užpildytų kontūrą, bet ilgainiui stogas turėtų dengti visą pastato kontūrą (48308FM, KOGE II); (2) keli vienšlaičiai skirtingomis kryptimis ir aukščiais (42477DB 4:12 + 6:12); (3) žalias stogas kartu su eksploatuojama terasa (Izolda); (4) balkonas 1 aukšte virš šlaito / išėjimo į kiemą (44150TD) – `core/facade.js` `attach.add` leidžia tik nuo 2 aukšto.
+- → A (E13): sraigtiniai laiptai lauke prie fasado į stogo terasą (Izolda) – dabar sraigtiniai tik vidaus daiktas.
 - → A (2026-12-20): `parts3d/apdaila-3d.js` `ap3Secret()` dubliuoja P `b4-slaptas.js` `buildSecretDoor()` (E3.3 – knygų lentyna / veidrodis / plokštė jau piešiami durų vietoje) – prašau praleisti, kai `typeof buildSecretDoor === 'function'`, kitaip lentyna piešiama du kartus.
 - → A (2026-12-20): X prašymas `recOfMat` (isore.md 69 – gaminių `iso:…` tekstūros mastelis pagal gaminio matmenis) – `core/materials.js` yra A failas; P neprieštarauja, prašau įgyvendinti.
 - → K (2026-12-20): „Statybų video“ – maršrutas „Statybos“ jau „Video apžiūros“ lange (`N.Photo.videoDialog('build')`, išjungtas be `p.sim`); P tvarkyklė `data-act="buildvideo"` (app.js) jau yra – prašau į `simui.js` po `A.simBuildBtn()` įdėti `<button class="btn w" data-act="buildvideo">🎬 Statybų video</button>` (Statybos skydelis – K failas).
