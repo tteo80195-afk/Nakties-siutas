@@ -110,9 +110,11 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
     st.ready = false;
   }
   // įėjus į žingsnį – pats atidaro minimą skiltį (T8); pradžios ekranas uždaromas, kai jo nebereikia
-  function enter() {
+  // boot – gidas tęsiamas perkrovus puslapį: pradžios ekranas NEuždaromas (kritikas 4 (1) – pradžia lieka, kol vartotojas pats pasirenka)
+  function enter(boot) {
     const s = STEPS[st.i];
     if (!s || !A()) return;
+    if (boot && startVisible()) { setTimeout(() => { tick(); place(); }, 120); return; }
     if (st.i >= 2 && startVisible()) { if (!A().p) A().setProject(N.newProject(), true); A().showStart(false); }
     try {
       if (s.id === 'start') { if (!st.chosen) A().showStart(true, 'templates'); }
@@ -121,12 +123,12 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
     } catch (e) { console.error('mission', e); }
     setTimeout(() => { tick(); place(); }, 120);
   }
-  M.start = (fresh = true) => {
+  M.start = (fresh = true, boot = false) => {
     css();
     if (fresh || !st) st = { on: true, i: 0, done: [], skipped: [], snap: {}, t0: Date.now(), pdf: false };
     st.on = true;
     st.pid = A() && A().p ? A().p.id : null;
-    render(true); enter(); snapCur(); save(st); // snap – po enter(): pradedant iš pradžios ekrano projektas sukuriamas ten
+    render(true); enter(boot); snapCur(); save(st); // snap – po enter(): pradedant iš pradžios ekrano projektas sukuriamas ten
     clearInterval(timer); timer = setInterval(tick, 600);
   };
   M.resume = () => { st = load(); if (!st) return M.start(true); M.start(false); };
@@ -390,7 +392,7 @@ body.ms-docked .start{padding-bottom:var(--msh,0px)}
     if (s) new MutationObserver(() => offer()).observe(s, { childList: true, attributes: true, attributeFilter: ['hidden'] });
     offer();
     const cur = load();
-    if (cur && cur.on && !cur.finished) { st = cur; setTimeout(() => M.start(false), 800); }
+    if (cur && cur.on && !cur.finished) { st = cur; setTimeout(() => M.start(false, true), 800); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

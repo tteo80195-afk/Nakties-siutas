@@ -4158,6 +4158,9 @@
   "šaltinis": "source",
   "Antresolės turėklas": "Mezzanine railing",
   "Skaičiuojamas šildymo ir pamatų palyginimas…": "Calculating the heating and foundation comparison…",
+  "Tęsti projektą „{n}“": "Continue project “{n}”",
+  "Paskutinis atidarytas projektas – išsaugotas. Arba pradėkite naują namą:": "Your last project is saved. Or start a new house:",
+  "Naujas namas": "New house",
   };
   for (const k in d) if (!d[k]) delete d[k];
   N.I18N["en"] = d;

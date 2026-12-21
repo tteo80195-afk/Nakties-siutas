@@ -87,12 +87,13 @@
       return `<section class="us-home" aria-label="${t('Pradžia')}"><div class="sh us-hero"><div class="in">
         <h1>${t('Susikurkite savo namą')}</h1>
         <p class="us-lead">${t('Pradėkite nuo paruošto namo arba nuo tuščio lapo. Planą, apdailą, išorę ir aplinką galėsite keisti bet kada – kaina ir statybos laikas skaičiuojami iš karto.')}</p>
+        ${app.p ? `<div class="us-cont"><button type="button" class="btn acc us-contb" data-act="closestart">${t('Tęsti projektą „{n}“', { n: esc(app.p.name || t('Be pavadinimo')) })} →</button><span class="mu">${t('Paskutinis atidarytas projektas – išsaugotas. Arba pradėkite naują namą:')}</span></div>` : ''}
         <div class="row us-choices">
           <button type="button" class="us-card" data-act="templates">${ICON.tpl}<b>${t('Pradėti nuo šablono')}</b><span>${t('{n} paruoštų namų: 1–3 aukštai, su rūsiu, garažu ar terasa', { n: nT })}</span></button>
           <button type="button" class="us-card" data-act="newblank">${ICON.blank}<b>${t('Tuščias lapas')}</b><span>${t('Nubraižykite planą patys: kambariai, sienos, durys ir langai')}</span></button>
           ${N.TplPlus ? `<button type="button" class="us-card" data-usv="wizard">${ICON.wiz}<b>${t('Greitas namas')}</b><span>${t('Forma, dydis ir aukštų skaičius – namas su kambariais sukuriamas iškart')}</span></button>` : ''}
         </div>
-        <div class="us-links"><button type="button" class="us-link" data-act="newtrace">${t('Perpiešti savo plano nuotrauką')}</button>${app.p ? `<button type="button" class="us-link" data-act="closestart">${t('Grįžti į projektą „{n}“', { n: esc(app.p.name || '') })}</button>` : ''}<span class="grid us-ms" aria-hidden="true"></span></div>
+        <div class="us-links"><button type="button" class="us-link" data-act="newtrace">${t('Perpiešti savo plano nuotrauką')}</button><span class="grid us-ms" aria-hidden="true"></span></div>
         <div class="us-version" role="group" aria-labelledby="us-vh"><h2 id="us-vh">${t('Versija')}</h2>
           <div class="us-vopts">${vopt('simple', 'Planas, apdaila, išorė ir aplinka, aiški kaina ir laikas.')}${vopt('builder', 'Papildomai: savikaina, antkainis, savi įkainiai ir užsakovo duomenys.')}</div>
           <p class="us-note">${t('Versiją galėsite pakeisti bet kada – viršuje, šalia meniu „Projektas“.')}</p></div>

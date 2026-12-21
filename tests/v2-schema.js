@@ -372,7 +372,7 @@ function dataChecks() {
   });
   errs.length = 0;
   await pg.reload();
-  await pg.waitForFunction(() => N.App && N.App.p && document.getElementById('start').hidden, null, { timeout: 90000 });
+  await pg.waitForFunction(() => N.App && N.App.p && !document.getElementById('start').hidden && document.querySelector('#start .us-contb'), null, { timeout: 90000 }); await pg.click('#start .us-contb'); await pg.waitForFunction(() => document.getElementById('start').hidden); // kritikas 4 (1): pradžia lieka – „Tęsti projektą …“
   await pg.waitForTimeout(800);
   const opened = await pg.evaluate(() => {
     const p = N.App.p, ids = p.rooms.map((r) => r.id);

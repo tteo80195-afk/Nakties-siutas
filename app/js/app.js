@@ -126,12 +126,14 @@
         if (N.UserModels) { try { await N.UserModels.init(); } catch (e) { console.warn(e); } }
         this.renderWallet();
         $('#saved').textContent = mode === 'cloud' ? 'Saugoma paskyroje' : 'Saugoma naršyklėje';
+        // Kritikas 4 (1): paskutinis projektas atkuriamas po pradžios ekranu, bet pradžia NEuždaroma – ji lieka, kol vartotojas pats
+        // pasirenka (šabloną, tuščią lapą, „Greitas namas“ ar „Tęsti projektą …“ – data-act="closestart"). Jei vartotojas jau spėjo pasirinkti – neliečiama.
         const last = N.Store.lastId();
         if (last && !this.p) {
           const p = await N.Store.load(last);
-          if (p) { this.setProject(p); this.showStart(false); return; }
+          if (p && !this.p) this.setProject(p);
         }
-        this.renderStart();
+        if (!$('#start').hidden) this.renderStart();
       });
       setInterval(() => this.tick(), 100);
     },
@@ -2003,6 +2005,8 @@
         $('#menu').hidden = true;
         const m = b.dataset.m;
         if (m === 'projects' || m === 'templates') this.showStart(true, m); // E1.3: atskiri vaizdai „Mano projektai“ / „Šablonai“
+        // Kritikas 4 (1): „Naujas namas“ – pradžios ekranas (šablonas, tuščias lapas, vedlys); dabartinis projektas lieka išsaugotas
+        if (m === 'newhouse') { if (this.p && !this.viewOnly) this.save(); this.showStart(true); }
         if (m === 'new') { this.setProject(N.newProject(), true); this.showStart(false); }
         if (m === 'dup') { const c = N.clone(this.p); c.id = N.uid('p'); c.name += ' (kopija)'; c.sim = null; this.setProject(c, true); this.toast('Sukurta projekto kopija.'); }
         if (m === 'trace') $('#file').click();
