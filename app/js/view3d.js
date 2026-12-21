@@ -9678,7 +9678,7 @@ vec3 NamasAgX( vec3 color ) {
         if (vis && v > 1) {
           const prog = v - 1;
           if (ud.part === 'wall' || ud.part === 'plinth') o.scale.y = Math.max(0.02, prog);
-          else if (ud.pick && (ud.pick.kind === 'item' || ud.pick.kind === 'opening')) vis = (hashStr(ud.pick.id) % 1000) / 1000 < prog;
+          else if (ud.pick && (ud.pick.kind === 'item' || ud.pick.kind === 'opening')) vis = (hashStr(String(ud.pick.id == null ? o.uuid : ud.pick.id)) % 1000) / 1000 < prog; // be id (pvz. statybų figūros) – pagal objektą
           else if (ud.part === 'slab' || ud.part === 'floor' || ud.part === 'finish' || ud.part === 'facade') vis = prog > 0.15;
         }
         o.visible = vis;
