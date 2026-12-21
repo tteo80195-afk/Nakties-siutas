@@ -152,6 +152,11 @@
         h += `<p class="mu">${esc(sm.n + ' ' + t('modulių') + ' · ' + sm.kW + ' kW · ' + sm.area + ' m²')}${sm.n ? '' : ' – ' + esc(t('tinkamo šlaito nėra'))}</p>`;
       }
     }
+    /* kraigo kryptis (kritikas 31): pasukti 90° – išilgai / skersai; frontonų pusė pasikeičia (visiems šlaitiniams tipams, pagrindiniam ir dalims) */
+    if (!((N.ROOF_TYPES[rec.type] || {}).flat) && I.roofs.setRidge) {
+      const RO4 = N.RoofGeo.roofObj(p, sel.id), cr = (RO4 && RO4.ridge) || 'auto';
+      h += `<div class="f">${esc(t('Kraigo kryptis'))}</div><div class="chips">` + [['auto', 'Automatiškai'], ['along', 'Išilgai (ilgesnės pusės)'], ['across', 'Skersai (pasukta 90°)']].map(([k, n]) => `<button class="chip${k === cr ? ' on' : ''}" data-act="ridge-dir" data-id="${k}">${esc(t(n))}</button>`).join('') + '</div>';
+    }
     /* tūrio dalies kraigo aukštis: kraigas žemesnis už įprastą (pvz. šoninis −0,6 m); taip pat kraigas niekada nebūna aukščiau pagrindinio (roofgeo) */
     if (pitched && sel.id !== 'main') {
       const RO3 = N.RoofGeo.roofObj(p, sel.id);
@@ -263,6 +268,7 @@
     if (a === 'solar-kw') { p.exterior = p.exterior || {}; if (p.exterior.solar) { if (+b.dataset.k) p.exterior.solar.kW = +b.dataset.k; else delete p.exterior.solar.kW; p._rev = (p._rev || 0) + 1; } return done(''); }
     if (a === 'deck-var') { const r = I.roofs.setDeckVariant(p, b.dataset.id, sel.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'mansard-var') { const r = I.roofs.setMansard(p, b.dataset.id); return done(r.ok ? '' : t(r.why)); }
+    if (a === 'ridge-dir') { const r = I.roofs.setRidge(p, b.dataset.id, sel.id); return done(r.ok ? '' : t(r.why)); }
     if (a === 'rail') { I.railings.setStyle(p, b.dataset.id); return done(''); }
     if (a === 'att-add') { const r = I.attach.add(p, { kind: ST.att.kind, side: ST.att.side || 'S', w: ST.att.w, d: ST.att.d, level: ST.att.kind === 'balcony' ? (ST.att.low ? 0 : Math.max(1, N.topLevel(p))) : undefined, raised: !!(ST.att.kind === 'balcony' && ST.att.low) }); return done(r.ok ? t('Pridėta') : r.why); }
     if (a === 'ar-add') { const r = N.IsoreArch.add(p, { type: ST.ar.type, variant: ST.ar.variant, side: ST.ar.side, corner: ST.ar.corner }); return done(r.ok ? t('Priestatas pridėtas') : t(r.why)); }

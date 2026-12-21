@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 146 428 € (**+17,65 %**; šablonų pokytis +8,42 % … +30,26 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,5 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 0 šablonų sumų suma: 0 → 0 € (**+0,00 %**; šablonų pokytis +0,00 % … +0,00 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 6,5 %.
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 304 480 | +18,24 % | 5,7 % |
-| barn-15 | 248 894 | 279 174 | +12,17 % | 5,4 % |
-| barn-90 | 195 642 | 221 701 | +13,32 % | 5,0 % |
-| cabin-40 | 122 224 | 141 319 | +15,62 % | 5,0 % |
-| drugelis-110 | 206 824 | 241 989 | +17,00 % | 4,9 % |
-| dviaukstis-180 | 292 600 | 351 908 | +20,27 % | 9,3 % |
-| dviaukstis-terasa | 249 009 | 289 295 | +16,18 % | 5,2 % |
-| dvibutis | 327 747 | 386 426 | +17,90 % | 7,9 % |
-| erdvus-120 | 218 822 | 254 591 | +16,35 % | 6,6 % |
-| jaukus-80 | 158 862 | 185 261 | +16,62 % | 5,5 % |
-| keturslaitis-140 | 241 578 | 289 391 | +19,79 % | 6,3 % |
-| klasika-mansarda | 248 898 | 273 954 | +10,07 % | 5,6 % |
-| kompaktiskas-110 | 187 515 | 218 592 | +16,57 % | 7,6 % |
-| kubas-160 | 279 994 | 324 206 | +15,79 % | 6,6 % |
-| l-150 | 245 908 | 291 837 | +18,68 % | 6,8 % |
-| mansarda-130 | 243 807 | 264 340 | +8,42 % | 5,7 % |
-| miesto-3 | 252 416 | 291 204 | +15,37 % | 4,5 % |
-| mini-barn-60 | 151 209 | 183 595 | +21,42 % | 4,6 % |
-| pusantro-160 | 276 411 | 306 686 | +10,95 % | 6,9 % |
-| seimos-100 | 180 689 | 214 369 | +18,64 % | 5,9 % |
-| skandinaviskas-120 | 225 792 | 269 029 | +19,15 % | 6,0 % |
-| sodyba-pirtis | 214 193 | 255 655 | +19,36 % | 5,7 % |
-| su-garazu-120 | 193 824 | 230 712 | +19,03 % | 6,6 % |
-| su-garazu-180 | 306 709 | 374 673 | +22,16 % | 11,9 % |
-| su-kabinetu-garazu | 328 477 | 427 864 | +30,26 % | 10,3 % |
-| su-rusiu | 305 044 | 350 644 | +14,95 % | 6,8 % |
-| vienslaitis-100 | 185 833 | 221 027 | +18,94 % | 5,6 % |
-| vila-220 | 388 237 | 474 419 | +22,20 % | 11,4 % |
-| zalias-130 | 189 753 | 228 089 | +20,20 % | 4,6 % |
+| atriumas-170 | – | 305 501 | naujas | 5,7 % |
+| barn-15 | – | 279 540 | naujas | 5,4 % |
+| barn-90 | – | 222 049 | naujas | 5,0 % |
+| cabin-40 | – | 141 640 | naujas | 5,0 % |
+| drugelis-110 | – | 241 989 | naujas | 4,9 % |
+| dviaukstis-180 | – | 353 155 | naujas | 9,3 % |
+| dviaukstis-terasa | – | 289 443 | naujas | 5,2 % |
+| dvibutis | – | 386 824 | naujas | 7,9 % |
+| erdvus-120 | – | 254 591 | naujas | 6,6 % |
+| jaukus-80 | – | 185 489 | naujas | 5,5 % |
+| keturslaitis-140 | – | 289 391 | naujas | 6,3 % |
+| klasika-mansarda | – | 274 181 | naujas | 5,6 % |
+| kompaktiskas-110 | – | 218 926 | naujas | 7,6 % |
+| kubas-160 | – | 324 206 | naujas | 6,6 % |
+| l-150 | – | 292 134 | naujas | 6,7 % |
+| mansarda-130 | – | 264 340 | naujas | 5,7 % |
+| miesto-3 | – | 291 204 | naujas | 4,5 % |
+| mini-barn-60 | – | 183 926 | naujas | 4,6 % |
+| pusantro-160 | – | 307 933 | naujas | 6,9 % |
+| seimos-100 | – | 214 596 | naujas | 5,9 % |
+| skandinaviskas-120 | – | 269 515 | naujas | 6,0 % |
+| sodyba-pirtis | – | 256 012 | naujas | 5,7 % |
+| su-garazu-120 | – | 232 029 | naujas | 6,6 % |
+| su-garazu-180 | – | 376 605 | naujas | 11,8 % |
+| su-kabinetu-garazu | – | 429 795 | naujas | 10,2 % |
+| su-rusiu | – | 350 872 | naujas | 6,8 % |
+| vienslaitis-100 | – | 221 027 | naujas | 5,6 % |
+| vila-220 | – | 476 541 | naujas | 11,4 % |
+| zalias-130 | – | 228 206 | naujas | 4,5 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -768,3 +768,4 @@ Kainų pokalbis patikrino 5 prielaidas su LT rinkos šaltiniais. Parametrai: `sc
 | 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | su-kabinetu-garazu | furniture BAL-xx, mep ELE (11 eilutės) | 429 039 € | 427 864 € (-0,27 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
 | 2026-12-21 | I: sulietas su P šablonais – autofurnish pasiekiamumo ir stogo / kolonų taisymai taikomi ir naujiems šablonams (baldų / elektros eilutės) | pusantro-160 | furniture BAL-xx, mep ELE (9 eilutės) | 308 251 € | 306 686 € (-0,51 %) | Baldai nebeužstoja durų ir tako (≥ 60 cm), nelenda per stogą / koloną; atitinkamai keičiasi kiekiai |
 | 2026-12-21 | X (kritikas 31): nuovaža prie garažo vartų (garažo grindys ~45 cm virš žemės) – APL-03 × 1,6, ~10–20 m² | su-garazu-120, su-garazu-180, atriumas-170, vila-220, dviaukstis-180, su-kabinetu-garazu, pusantro-160 | landscape: APL-03 nuovaža; sąmata +0,3…0,5 % | 0,29–0,52 % |
+| 2026-12-21 | X (kritikas 31): frontono langelis palėpei (LAN-10 × 1,4, ~1 m²) visiems dvišlaičiams / barnhouse / keturšlaičiams; baltos kampų lentos mediniam fasadui (FAS-11, 8–16 m²) | 19 šablonų (dvišlaičiai ir mediniai) | roof: LAN-10; facade: FAS-11 | +0,04…0,23 % |
