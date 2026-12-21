@@ -1,6 +1,6 @@
 # „Projektiniai pasiūlymai“ (PP) statybos leidimui – paketo patikra
 
-Sugeneruota: 2026-12-19 17:09 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
+Sugeneruota: 2026-12-21 09:10 · `node tests/pp-paketas.js` · 5 šablonai, programinis WebGL (2 kadrai vizualizacijai).
 
 **Rezultatas: 5/5 šablonų be klaidų, konsolės klaidų 0.**
 
@@ -10,11 +10,11 @@ PP paketas – atskiras PDF (meniu → „Statybos leidimo paketas (PP)“ arba 
 
 | Šablonas | Reglamentas (bandymui) | Psl. | Sudėtis | TEP = N.Norms | TEP PDF tekste | Reglamento radiniai rašte | Spaudas visuose lapuose | 8 priedo sąrašas | „patikrinti“ | Laikas |
 |---|---|---|---|---|---|---|---|---|---|---|
-| seimos-100 | cover 10, hRidge 5 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 2/2 | 21/21 | 16 punktų OK | 29 | 21 s |
-| su-garazu-120 | dist 12, green 85, line 20 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 5/5 | 21/21 | 17 punktų OK | 30 | 15 s |
-| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 3/3 | 22/22 | 16 punktų OK | 30 | 17 s |
-| mansarda-130 | — | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 25 | 17 s |
-| su-rusiu | hEave 2.5 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 30 | 15 s |
+| seimos-100 | cover 10, hRidge 5 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 2/2 | 21/21 | 16 punktų OK | 27 | 64 s |
+| su-garazu-120 | dist 12, green 85, line 20 | 21 (laukta 21) | OK | 0 skirtumų | visi 18 | 5/5 | 21/21 | 17 punktų OK | 27 | 37 s |
+| kubas-160 | floors 1, intens 0.1, pitchMin 30 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 3/3 | 22/22 | 16 punktų OK | 26 | 36 s |
+| mansarda-130 | — | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 23 | 34 s |
+| su-rusiu | hEave 2.5 | 22 (laukta 22) | OK | 0 skirtumų | visi 18 | 1/1 | 22/22 | 16 punktų OK | 27 | 30 s |
 
 ## Lapų sudėtis (mansarda-130)
 
@@ -69,15 +69,15 @@ Eilutės „calc“ (išorinis tūris, požeminiai aukštai, butų skaičius) �
 ## Reglamento radiniai aiškinamajame rašte
 
 **seimos-100**: 
-- klaida: Viršytas užstatymo tankis – Užstatymo tankis 14,8 % (154 m² iš 1 038,5 m² sklypo), o sklypo reglamentas leidžia ne daugiau kaip 10 %.
+- klaida: Viršytas užstatymo tankis – Užstatymo tankis 15 % (158 m² iš 1 055,3 m² sklypo), o sklypo reglamentas leidžia ne daugiau kaip 10 %.
 - klaida: Viršytas leistinas aukštis – Namo aukštis iki kraigo ~6,64 m (nuo žemiausios žemės prie namo), o reglamentas leidžia ne daugiau kaip 5 m.
 
 **su-garazu-120**: 
 - klaida: Arti šiaurės sklypo ribos – Iki šiaurės ribos 8,8 m, o reglamentas reikalauja ne mažiau kaip 12 m.
-- klaida: Arti rytų sklypo ribos – Iki rytų ribos 7,6 m, o reglamentas reikalauja ne mažiau kaip 12 m.
+- klaida: Arti rytų sklypo ribos – Iki rytų ribos 7,7 m, o reglamentas reikalauja ne mažiau kaip 12 m.
 - klaida: Arti vakarų sklypo ribos – Iki vakarų ribos 7,8 m, o reglamentas reikalauja ne mažiau kaip 12 m.
 - klaida: Namas peržengia statybos liniją – Iki gatvės ribos 14,7 m, o statybos linija nustatyta 20 m atstumu (gatvės pusė nustatyta pagal įvažiavimą – patikrinkite).
-- klaida: Per mažai želdynų – Želdynų plotas 79,7 % sklypo (907,7 m²: sklypas 1 139 − užstatymas 173,2 − kietosios dangos 58,1 m²), o reglamentas reikalauja ne mažiau kaip 85 %.
+- klaida: Per mažai želdynų – Želdynų plotas 79,6 % sklypo (920,5 m²: sklypas 1 155,8 − užstatymas 177,2 − kietosios dangos 58,1 m²), o reglamentas reikalauja ne mažiau kaip 85 %.
 
 **kubas-160**: 
 - klaida: Viršytas užstatymo intensyvumas – Užstatymo intensyvumas 0,11 (antžeminių aukštų bendrasis plotas 192 m² / sklypas 1 714,5 m²), o sklypo reglamentas leidžia ne daugiau kaip 0,1.
