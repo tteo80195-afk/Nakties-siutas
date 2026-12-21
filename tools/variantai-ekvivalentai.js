@@ -61,7 +61,18 @@ function susiek(r, cands, N) {
         const dd = (c) => { const sz = lau(c).size || [800, 400]; return Math.abs(sz[0] - (W || 800)) + Math.abs(sz[1] - (H || 400)); };
         return a.length ? a.reduce((b, c) => (!b || dd(c) < dd(b) ? c : b), null) : null;
       }
-      const T2 = /kubil|spa\b|dzakuz/.test(T) ? ['Lauko kubilas', 'Kubilas / SPA'] : /pirtis/.test(T) ? ['Lauko pirtis (namelis)'] : /pergol|pavesin|siltnam/.test(T) ? ['Pergola / pavėsinė'] : /gult/.test(T) ? ['Gultai'] : /dusas/.test(T) ? ['Lauko dušas'] : /kepsin|lauko virtuv/.test(T) ? ['Lauko virtuvė su kepsnine'] : /terasin/.test(T) ? ['Terasinės lentos'] : /trinkel/.test(T) ? ['Trinkelės ir dangos'] : /sviestuv|apsviet/.test(T) ? ['Lauko šviestuvai'] : null;
+      if (/augalai ir veja/.test(T)) {   // augalas: ta pati rūšis (veislė) iš Aplinkos lapo „Augalų augimas“, pagal aukštį; sėklos / be formos – null (sąrašas → docs/komanda/aplinka.md)
+        const GEN = [[/tuja/, /tuja/], [/kadag/, /kadag/], [/pusis|pinus/, /pusis|pinus/], [/azuol/, /azuol/], [/egle|picea/, /egle|picea/], [/hortenz/, /hortenz/], [/alyva/, /alyva/], [/levand/, /levand/], [/bukmedi|buksmedi/, /buksmedi|bukmedi/]];
+        const g = GEN.find(([re]) => re.test(T)); if (!g) return null;
+        const pl = K((c) => c.kategorija === 'kiemas' && c.taikymas && /^augalai ir veja/.test(norm(c.tipas)) && g[1].test(norm(c.pavadinimas)));
+        if (!pl.length) return null;
+        const m = /(\d+)(?:\s*-\s*(\d+))?\s*cm/.exec(String(r.matmenys && r.matmenys.raw || '').toLowerCase()) || /(\d+)(?:\s*-\s*(\d+))?\s*cm/.exec(T), H = m ? (+m[1] + +(m[2] || m[1])) / 2 : null;
+        const words = T.split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+        const sc = (c) => { const nm = norm(c.pavadinimas), cult = (nm.match(/'([^']+)'/) || [])[1]; const stem = (w) => w.slice(0, 4), tw = new Set(words.map(stem)), shared = nm.replace(/\(.*$/, '').split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && tw.has(stem(w))).length; const cm = (cult && words.some((w) => cult.toLowerCase().includes(w)) ? 10 : 0) + shared * 3; const h0 = ((c.vizualas.parametrai || {}).h || 0) / 10; return cm - (H && h0 ? Math.abs(Math.log(H / h0)) : 0); };
+        return pl.reduce((b, c) => (!b || sc(c) > sc(b) ? c : b), null);
+      }
+      if (/stogine automobiliui|carport|pastoge automobiliui/.test(T)) { const a = tipoCands('Stoginė automobiliui'); return a.length ? best(a, r, 0.3) : null; }
+      const T2 = /augalai ir veja/.test(T) ? null : /terasin|wpc|kietmedis|termo mediena/.test(T) ? ['Terasinės lentos'] : /trinkel|plytel|bordiur|bortai|klinker|grindinio plokste/.test(T) ? ['Trinkelės ir dangos'] : /kubil|spa\b|dzakuz/.test(T) ? ['Lauko kubilas', 'Kubilas / SPA'] : /pirtis/.test(T) ? ['Lauko pirtis (namelis)'] : /pergol|pavesin|siltnam|stogine terasai|zieman|veranda/.test(T) ? ['Pergola / pavėsinė'] : /gult/.test(T) ? ['Gultai'] : /dusas/.test(T) ? ['Lauko dušas'] : /kepsin|lauko virtuv/.test(T) ? ['Lauko virtuvė su kepsnine'] : /terasin/.test(T) ? ['Terasinės lentos'] : /trinkel/.test(T) ? ['Trinkelės ir dangos'] : /sviestuv|apsviet|prozektor|stulpelis|led juosta/.test(T) ? ['Lauko šviestuvai'] : null;
       if (!T2) return null;
       const a = [].concat(...T2.map(tipoCands));
       return a.length ? best(a, r, 0.5) : null;

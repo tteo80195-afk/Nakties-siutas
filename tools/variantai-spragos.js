@@ -43,5 +43,20 @@ out.push('', '## Kur „matmenų“ nereikalaujama', '', 'Šioms kategorijoms �
     out.push('| ' + k + ' | ' + a.length + ' | ' + real + ' (programoje ' + shown + ') | ' + ne + (ne === a.length && a.length ? ' – **visi**' : '') + ' | ' + (Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([x, y]) => x + ' ' + y).join('; ') || '–') + ' |');
   });
 })();
+/* ---------- KIEMAS: žemiausi skaičiai (kad matytųsi spragos) ---------- */
+(function kiemoSpragos() {
+  const AD = path.join(R, 'app/data/katalogas'), key = (r) => JSON.stringify(r.taikymas.laukai), rows = {};
+  const FAM = [[/^Trinkelės ir (bortai|dangos)/, 'Trinkelės, plytelės, bortai'], [/^Terasinės lentos/, 'Terasinės lentos'], [/^(Pergol|Stoginė terasai|Žiemos sodas)/, 'Pergolės, stoginės, žiemos sodai'], [/^Stoginė automobiliui/, 'Stoginės automobiliui'], [/^Augalai ir veja/, 'Augalai ir veja (bonsai, tujos, sėklos)'], [/^Baseinas/, 'Baseinai'], [/^Lauko šviestuvai/, 'Lauko šviestuvai'], [/^(Lauko kubilas|Kubilas)/, 'Kubilai / SPA']];
+  const fam = (t) => { const x = String(t || '–').split(' – ')[0].replace(/ \(.*$/, ''); const m = FAM.find(([re]) => re.test(x)); return m ? m[1] : x; };
+  const row = (f) => (rows[f] = rows[f] || { proc: 0, d3: new Set(), imp: 0, tikri: 0, rod: 0, ne: 0 });
+  JSON.parse(fs.readFileSync(path.join(AD, 'kiemas-variantai.json'), 'utf8')).irasai.filter((r) => r.taikymas).forEach((r) => { const x = row(fam(r.tipas)); if (r.saltinis.tipas === 'informatorius') x.rod++; else { x.proc++; x.d3.add(key(r)); } });
+  const kf = path.join(D, 'kiemas.json');
+  if (fs.existsSync(kf)) JSON.parse(fs.readFileSync(kf, 'utf8')).irasai.forEach((r) => { const x = row(fam(r.tipas)); x.imp++; if (r.tikras) x.tikri++; if (r.ispejimai.includes('nepatikrinta')) x.ne++; });
+  ['Augalai ir veja (bonsai, tujos, sėklos)', 'Baseinai'].forEach((f) => row(f));
+  const lst = Object.keys(rows).map((f) => [f, rows[f]]).sort((a, b) => (a[1].d3.size + a[1].rod) - (b[1].d3.size + b[1].rod));
+  out.push('', '## Kiemas – žemiausi skaičiai (nuo mažiausių)', '', 'Procedūriniai = tipiniai variantai su 3D; skirtingų 3D – skirtingi `taikymas.laukai`; importuota / tikrų / rodoma – informatorių gaminiai (rodoma = su 3D atitikmeniu). Tvoros, vartai ir atraminės sienos – kategorijoje `aplinka`.', '',
+    '| Kiemo tipas | Procedūrinių | Skirtingų 3D | Importuota | Tikrų | Rodoma programoje | „nepatikrinta“ |', '|---|---|---|---|---|---|---|');
+  lst.forEach(([f, x]) => out.push('| ' + f + ' | ' + x.proc + ' | **' + x.d3.size + '**' + (x.d3.size + x.rod < 10 ? ' ⚠' : '') + ' | ' + x.imp + ' | ' + x.tikri + ' | ' + x.rod + ' | ' + x.ne + ' |'));
+})();
 out.push('', '## Ko trūksta ir kur įrašyti', '', 'Stogai, fasadai ir laiptai (+ turėklai): informatoriai užpildo šabloną `data/katalogas/sablonai/stogai-fasadai-laiptai.csv` (stulpeliai, žodynas ir taisyklės – `docs/KATALOGAS-FORMATAS.md`, skyrius „Šablonas stogams, fasadams, laiptams“). Reikia ≥ 10 pilnų eilučių kiekvienoje kategorijoje, įvairių tipų (stogai – betoninės / keraminės / bituminės / plieninės čerpės, falcuota ir profiliuota skarda, skalūnas; fasadai – tinkas, klinkeris, dailylentė, fibrocementas, kasetės, akmuo; laiptai – sraigtiniai, tiesūs, L, U, plaukiojantys). Pasenę (> 90 d.) įrašai pažymimi „patikrinta: pasenę“ ir nerodomi kaip tikri.');
 console.log(out.join('\n'));

@@ -6,7 +6,7 @@ Importo metu pašalinta dublikatų: **43** (iš jų tas pats gaminys skirtingose
 
 | Kategorija | Įrašų | Tikrų | Įtartina kaina | Pasenę | Nuoroda be datos | Be matmenų (visi / tikri) |
 |---|---|---|---|---|---|---|
-| aplinka | 326 | 57 | 4 | 0 | 0 | 28 / 0 |
+| aplinka | 114 | 4 | 0 | 0 | 0 | 14 / 0 |
 | baldai | 365 | 272 | 37 | 0 | 0 | 67 / 0 |
 | dekoras | 86 | 62 | 8 | 0 | 0 | 0 / 0 |
 | durys | 152 | 39 | 2 | 0 | 0 | 23 / 0 |
@@ -14,6 +14,7 @@ Importo metu pašalinta dublikatų: **43** (iš jų tas pats gaminys skirtingose
 | grindys | 352 | 202 | 0 | 0 | 0 | 1 / 0 |
 | inzinerija | 121 | 0 | 1 | 0 | 0 | 27 / 0 |
 | iranga | 237 | 34 | 29 | 0 | 0 | 197 / 0 |
+| kiemas | 212 | 53 | 4 | 0 | 0 | 14 / 0 |
 | laiptai | 43 | 33 | 0 | 0 | 0 | 9 / 0 |
 | laiptu-priedai | 29 | 5 | 0 | 0 | 0 | 3 / 0 |
 | langai | 329 | 176 | 3 | 2 | 0 | 41 / 0 |
@@ -31,13 +32,6 @@ Importo metu pašalinta dublikatų: **43** (iš jų tas pats gaminys skirtingose
 | vonios-priedai | 47 | 37 | 3 | 0 | 0 | 47 / 0 |
 
 ## Įtartinų kainų pavyzdžiai (patikrinti pas pardavėją; jei teisinga – pastaboje „kaina patvirtinta“ ir nauja data)
-
-**aplinka** (4)
-
-- `PK-APL-07f9c26e` Sodo pergola 3x3 m su slankiojančiu tentu (Morex.l – 99 kompl.; mediana 679 (n=16)
-- `PK-APL-20782477` Aliuminio pergola (Varle.lt) – 2241 kompl.; mediana 679 (n=16)
-- `PK-APL-2a342407` Ximax Shade sieninė aliuminė pergola su reguliuoja – 2350 kompl.; mediana 679 (n=16)
-- `PK-APL-b93c1ede` Pergola Mirpol Luxe 5,8 x 3 m, aliuminio, antracit – 4037.16 kompl.; mediana 679 (n=16)
 
 **baldai** (37)
 
@@ -73,6 +67,13 @@ Importo metu pašalinta dublikatų: **43** (iš jų tas pats gaminys skirtingose
 - `PK-IRA-0217f042` Geekpure 5 pakopų atvirkštinio osmoso geriamojo va – 159 vnt.; mediana 484.45 (n=13)
 - `PK-IRA-031000ac` Garų generatorius Vevor 11 kW – 537.9 vnt.; mediana 1653.15 (n=9)
 - `PK-IRA-0791fedd` Jėgos staklės Tunturi Platinum Full Smith Function – 2763.58 vnt.; mediana 745 (n=14)
+
+**kiemas** (4)
+
+- `PK-KIE-0cb3d4cf` Pergola Mirpol Luxe 5,8 x 3 m, aliuminio, antracit – 4037.16 kompl.; mediana 679 (n=16)
+- `PK-KIE-38bfa4f3` Ximax Shade sieninė aliuminė pergola su reguliuoja – 2350 kompl.; mediana 679 (n=16)
+- `PK-KIE-abb6575b` Aliuminio pergola (Varle.lt) – 2241 kompl.; mediana 679 (n=16)
+- `PK-KIE-fbc5f3db` Sodo pergola 3x3 m su slankiojančiu tentu (Morex.l – 99 kompl.; mediana 679 (n=16)
 
 **langai** (3)
 

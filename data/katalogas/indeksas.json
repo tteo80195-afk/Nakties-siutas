@@ -11,7 +11,7 @@
    "failas": "aplinka.json",
    "kategorija": "aplinka",
    "tipas": "produktai",
-   "irasai": 326
+   "irasai": 114
   },
   {
    "failas": "baldai-variantai.json",
@@ -89,7 +89,13 @@
    "failas": "kiemas-variantai.json",
    "kategorija": "kiemas",
    "tipas": "variantai",
-   "irasai": 224
+   "irasai": 380
+  },
+  {
+   "failas": "kiemas.json",
+   "kategorija": "kiemas",
+   "tipas": "produktai",
+   "irasai": 212
   },
   {
    "failas": "laiptai-variantai.json",
