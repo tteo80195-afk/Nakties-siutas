@@ -252,11 +252,13 @@
   function addNew(app, cat, variant) {
     const t = TYPES.find((x) => x.cat === cat.replace(/-[ep]$/, '')), def = N.ITEMS[cat];
     if (!t || !def) return { err: 'nežinomas tipas' };
-    const s = spotFor(app.p, t, app.v3 && app.v3.env);
+    let s = null, sc = 1;
+    for (sc of [1, 0.85, 0.75, 0.66]) { s = spotFor(app.p, sc === 1 ? t : Object.assign({}, t, { w: Math.round(t.w * sc), d: Math.round(t.d * sc) }), app.v3 && app.v3.env); if (s) break; } // mažame sklype – mažesnis numatytasis dydis
     if (!s) return { err: 'Sklype nėra laisvos vietos – sumažinkite kitus objektus arba pasirinkite mažesnį.' };
-    const col = def.colors && def.colors[variant | 0] ? def.colors[variant | 0][0] : undefined;
-    app.addItem({ cat, x: s.x, y: s.y, rot: s.rot, color: col }, true);
-    return { ok: true, x: s.x, y: s.y };
+    const col = def.colors && def.colors[variant | 0] ? def.colors[variant | 0][0] : undefined, o = { cat, x: s.x, y: s.y, rot: s.rot, color: col };
+    app.addItem(o, true);
+    if (sc < 1) { const it2 = app.p.items[app.p.items.length - 1]; if (it2 && it2.cat === cat) { it2.w = Math.round(t.w * sc); it2.d = Math.round(t.d * sc); o.w = it2.w; o.d = it2.d; app.commit(); } }
+    return { ok: true, x: s.x, y: s.y, w: o.w, d: o.d, scale: sc };
   }
 
   /* ---------- kolizija: lauko daiktai (kliūtys figūrai) ---------- */

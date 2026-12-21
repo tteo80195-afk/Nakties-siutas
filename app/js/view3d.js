@@ -20881,11 +20881,13 @@ vec3 NamasAgX( vec3 color ) {
   function addNew(app, cat, variant) {
     const t = TYPES.find((x) => x.cat === cat.replace(/-[ep]$/, '')), def = N.ITEMS[cat];
     if (!t || !def) return { err: 'nežinomas tipas' };
-    const s = spotFor(app.p, t, app.v3 && app.v3.env);
+    let s = null, sc = 1;
+    for (sc of [1, 0.85, 0.75, 0.66]) { s = spotFor(app.p, sc === 1 ? t : Object.assign({}, t, { w: Math.round(t.w * sc), d: Math.round(t.d * sc) }), app.v3 && app.v3.env); if (s) break; } // mažame sklype – mažesnis numatytasis dydis
     if (!s) return { err: 'Sklype nėra laisvos vietos – sumažinkite kitus objektus arba pasirinkite mažesnį.' };
-    const col = def.colors && def.colors[variant | 0] ? def.colors[variant | 0][0] : undefined;
-    app.addItem({ cat, x: s.x, y: s.y, rot: s.rot, color: col }, true);
-    return { ok: true, x: s.x, y: s.y };
+    const col = def.colors && def.colors[variant | 0] ? def.colors[variant | 0][0] : undefined, o = { cat, x: s.x, y: s.y, rot: s.rot, color: col };
+    app.addItem(o, true);
+    if (sc < 1) { const it2 = app.p.items[app.p.items.length - 1]; if (it2 && it2.cat === cat) { it2.w = Math.round(t.w * sc); it2.d = Math.round(t.d * sc); o.w = it2.w; o.d = it2.d; app.commit(); } }
+    return { ok: true, x: s.x, y: s.y, w: o.w, d: o.d, scale: sc };
   }
 
   /* ---------- kolizija: lauko daiktai (kliūtys figūrai) ---------- */
@@ -22085,7 +22087,7 @@ vec3 NamasAgX( vec3 color ) {
   function waterMat(c, tier, depth) {
     const key = 'w|' + c + '|' + (tier || '') + (depth ? '|d' : '');
     if (waterMat.c[key]) return waterMat.c[key];
-    const m = new T.MeshStandardMaterial({ color: new T.Color(c), roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.86, envMapIntensity: 1.5 });
+    const m = new T.MeshStandardMaterial({ color: new T.Color(c), roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.86, envMapIntensity: depth ? 0.12 : 1.5 });
     m.emissive = new T.Color(c); m.emissiveIntensity = 0.0; m.userData.cached = true; m.userData.skWater = true; if (tier) m.userData.glTier = tier;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uT = U.uT;
@@ -22103,7 +22105,7 @@ vec3 NamasAgX( vec3 color ) {
           ${depth ? 'float dF = clamp(vUvD.x, 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb * 1.15, diffuseColor.rgb * 0.26, dF); diffuseColor.a = mix(mix(0.3, 0.9, dF), 0.98, fr);' : 'diffuseColor.a = mix(0.7, 0.97, fr);'}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           { vec2 wp2 = vWw.xz; float sp = pow(max(0.0, sin(wp2.x * 37.0 + uT * 2.1 + wN(wp2 * 3.0) * 6.0) * sin(wp2.y * 41.0 - uT * 1.7 + wN(wp2 * 3.7) * 6.0)), 14.0); totalEmissiveRadiance += vec3(sp) * 0.09; }
-          ${depth ? 'totalEmissiveRadiance += vec3(0.42, 0.62, 0.9) * pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.0) * 0.28 * uDay;' : ''}`);
+          ${depth ? 'totalEmissiveRadiance += vec3(0.42, 0.62, 0.9) * pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 5.0) * 0.5 * uDay;' : ''}`);
     };
     m.customProgramCacheKey = () => 'skWater1' + (depth ? 'd' : '');
     waterMat.c[key] = m; WM.add(m);
@@ -22186,7 +22188,7 @@ vec3 NamasAgX( vec3 color ) {
   const lathe = (g, m, pts, seg) => { const o = mk(new T.LatheGeometry(pts.map((q) => new T.Vector2(q[0], q[1])), seg), m, true); g.add(o); return o; };
   function hotTub(g, w, d, h, c) {
     const v = SK.variantOf ? SK.variantOf('sk-kubilas', c) : [], st = v[3] || 0, c2 = v[2] || '#2b2b2b', wood = SK.woodMat(c, 'kub'), inner = SK.woodMat(lighten(c, 0.18), 'kubi'), metal = mat(c2, { roughness: 0.4, metalness: 0.7 });
-    const wm = waterMat('#58bfe0', 'med'), seg = 48, tub = st === 2, rimM = mat(lighten(c, 0.14), { roughness: 0.5 });
+    const wm = waterMat('#3f9fc2', 'med'), seg = 48, tub = st === 2, rimM = mat(lighten(c, 0.14), { roughness: 0.5 });
     if (st === 1) { // kvadratinis: dėžė su įgilinimu
       const hw = w / 2, hd = d / 2, t = 0.11, H = h, y0 = 0.12;
       B(g, wood, -hw, 0, -hd, hw, H, -hd + t); B(g, wood, -hw, 0, hd - t, hw, H, hd); B(g, wood, -hw, 0, -hd + t, -hw + t, H, hd - t); B(g, wood, hw - t, 0, -hd + t, hw, H, hd - t); B(g, inner, -hw + t, 0, -hd + t, hw - t, y0, hd - t);
@@ -22216,21 +22218,22 @@ vec3 NamasAgX( vec3 color ) {
 
   /* ---------- kubilo garai ---------- */
   let _puff = null;
-  const puff = () => _puff || (_puff = (() => { const t = new T.CanvasTexture(cvs(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); })); t.colorSpace = T.SRGBColorSpace; return t; })());
+  const puff = () => _puff || (_puff = (() => { const t = new T.CanvasTexture(cvs(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); })); t.colorSpace = T.SRGBColorSpace; return t; })());
   function buildSteam(view) {
     const p = view.p; if (!p) return; (view._skSteam || []).forEach((s) => { view.root.remove(s); if (s.material) s.material.dispose(); }); view._skSteam = [];
     (p.items || []).forEach((it) => {
       const def = N.ITEMS[it.cat]; if (!def || (SK.modelOf ? SK.modelOf(def) : def.model) !== 'sk-kubilas' || (it.level || 0) !== 0) return;
       const dm = N.itemDims(it), gy = N.Terrain.ground(p, it.x, it.y) / 100;
-      for (let k = 0; k < 5; k++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: puff(), transparent: true, opacity: 0.0, depthWrite: false, color: 0xffffff })); sp.userData = { stage: 'ground', part: 'steam', disposable: true, gl: 'med', k, x: it.x / 100, z: it.y / 100, y0: gy + dm.h / 100, r: dm.w / 200 }; sp.scale.set(0.9, 0.9, 1); sp.position.set(sp.userData.x, sp.userData.y0 + 0.2, sp.userData.z); view.root.add(sp); view._skSteam.push(sp); }
+      for (let k = 0; k < 12; k++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: puff(), transparent: true, opacity: 0.0, depthWrite: false, color: 0xffffff })); sp.userData = { stage: 'ground', part: 'steam', disposable: true, gl: 'med', k, x: it.x / 100, z: it.y / 100, y0: gy + dm.h / 100, r: dm.w / 200 }; sp.scale.set(0.9, 0.9, 1); sp.position.set(sp.userData.x, sp.userData.y0 + 0.2, sp.userData.z); view.root.add(sp); view._skSteam.push(sp); }
     });
     if (view.gfxLevel) SK.applyTier && SK.applyTier(view);
   }
-  N.GL.hooks.push((view, now) => {
-    const S = view._skSteam; if (!S || !S.length) return; const t = now / 1000, cold = 0.35 + 0.65 * (1 - (view._night || 0) * 0.3);
-    S.forEach((sp) => { const u = sp.userData, ph = ((t * 0.18 + u.k / 5) % 1); sp.position.set(u.x + Math.sin(t * 0.6 + u.k * 2) * u.r * 0.4, u.y0 + 0.15 + ph * 1.3, u.z + Math.cos(t * 0.5 + u.k * 3) * u.r * 0.4); const s = 0.6 + ph * 1.1; sp.scale.set(s, s, 1); sp.material.opacity = Math.sin(ph * Math.PI) * 0.34 * cold; });
-  });
-  setInterval(() => { const v = N.App && N.App.v3; if (v && v._skSteam && v._skSteam.length && v.gfxLevel === 'high' && !document.hidden) v.dirty = true; }, 100);
+  const steamStep = (view, now) => {
+    const S = view._skSteam; if (!S || !S.length) return; const t = now / 1000, cold = 0.55 + 0.45 * (1 - (view._night || 0) * 0.2);
+    S.forEach((sp) => { const u = sp.userData, ph = ((t * 0.14 + u.k / 12) % 1); sp.position.set(u.x + Math.sin(t * 0.6 + u.k * 2) * u.r * 0.4, u.y0 + 0.15 + ph * 1.5, u.z + Math.cos(t * 0.5 + u.k * 3) * u.r * 0.4); const s = 1.0 + ph * 1.6; sp.scale.set(s, s * 1.15, 1); sp.material.opacity = Math.sin(Math.min(1, ph * 1.15) * Math.PI) * 0.95 * cold; });
+  };
+  N.GL.hooks.push(steamStep);
+  setInterval(() => { const v = N.App && N.App.v3; if (v && v._skSteam && v._skSteam.length && !document.hidden) { steamStep(v, performance.now()); if (v.gfxLevel === 'high') v.dirty = true; } }, 100);
 })();
 /* ================= LAUKO BASEINAS – „GTA lygio“ 2 dalis (agentas L, grafikos kartelė) =================
  * Keturios formos (SK.variantOf stilius): 0 stačiakampis, 1 apvalus, 2 begalybės kraštas (perpildymas + surinkimo latakas), 3 natūralus (akmenys, laisva forma).
@@ -22344,7 +22347,8 @@ vec3 NamasAgX( vec3 color ) {
 
   /* ---------- pagrindinis modelis ---------- */
   function pool(g, w, d, h, c, def, it) {
-    const v = SK.variantOf ? SK.variantOf('sk-baseinas', c) : [], st = v[3] || 0, vi = SK.VAR && SK.VAR['sk-baseinas'] ? SK.VAR['sk-baseinas'].indexOf(v) : 0, apT = Math.max(0, vi) % 3;
+    const v = SK.variantOf ? SK.variantOf('sk-baseinas', c) : [], st = v[3] || 0, vi = SK.VAR && SK.VAR['sk-baseinas'] ? SK.VAR['sk-baseinas'].indexOf(v) : 0; let apT = Math.max(0, vi) % 3;
+    const apI = it && it.apron != null ? SK.APRONS.findIndex((a) => a.id === it.apron) : -1; if (apI >= 0) apT = apI;
     const hw = w / 2, hd = d / 2, A = Math.max(0.5, Math.min(1.0, 0.14 * Math.min(w, d))), cw = 0.3, H = Math.max(h, 0.45), ys = H - 0.07, y0 = 0.05, yt = H - 0.06;
     const tone = ['#a39d92', '#ece6da', '#a07c55'][apT], apM = apronMat(apT, tone), clad = claddM(), cope = stoneM('#d9d5cb', 'cp'), copeD = stoneM('#bdb8ac', 'cp2');
     const wm = SK.waterMat(lighten(c, -0.05), 'med', true), tFloor = SK.tileMat(lighten(c, 0.38), true, ys), tWall = SK.tileMat(lighten(c, 0.3), false, ys);
@@ -22450,6 +22454,10 @@ vec3 NamasAgX( vec3 color ) {
     if (P) { if (!inf) planterHedge(g, hw * 0.45, hw - 0.25, -hd + 0.28, yA, 0.55); for (const sx of [-1, 1]) { const px = sx * (hw - 0.4), pz = side > 0 ? hd - 0.4 : -hd + 0.4; const top = P.pot(g, px, yA, pz, 0.28, 0.5, ['#4a4f54', '#cfc7b8', '#7a5a40'][apT]); P.cardCloud(g, px, yA + top + 0.3, pz, 0.34, 0.4, 0.34, 40, 0.18, P.foliageMat('#6b8f45'), 600 + sx); } }
   }
 
+  /** Aikštelės dangos pasirinkimas (ID → UI, K → kainos): SK.setApron(app, itemId, 'pave'|'ceramic'|'deck') nustato item.apron ir item.fx (3D perstatomas; nenurodžius – pagal variantą). Kaina: NAM-BAS-APR-* (€/m²), plotas ≈ w·d − baseino vanduo. */
+  SK.APRONS = [{ id: 'pave', name: 'Trinkelės', price: 'NAM-BAS-APR-T' }, { id: 'ceramic', name: 'Keramikos plytelės 60×60', price: 'NAM-BAS-APR-K' }, { id: 'deck', name: 'Terasinė lenta', price: 'NAM-BAS-APR-L' }];
+  SK.apronOf = (it) => { const v = SK.variantOf ? SK.variantOf('sk-baseinas', it.color) : null, vi = v && SK.VAR ? Math.max(0, SK.VAR['sk-baseinas'].indexOf(v)) : 0; return it.apron || SK.APRONS[vi % 3].id; };
+  SK.setApron = (app, itemId, id) => { const it = app.p.items.find((i) => i.id === itemId); if (!it || !SK.APRONS.some((a) => a.id === id)) return false; it.apron = id; it.fx = id; app.commit(); return true; };
   N.FURN_EXT['sk-baseinas'] = SK.FX['sk-baseinas'] = pool;
   SK.pool = pool;
 })();
