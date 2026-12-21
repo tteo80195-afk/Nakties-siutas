@@ -59,7 +59,7 @@
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
-   "irasai": 1024
+   "irasai": 1091
   },
   {
    "failas": "grindys.json",
@@ -107,7 +107,7 @@
    "failas": "lubos-variantai.json",
    "kategorija": "lubos",
    "tipas": "variantai",
-   "irasai": 112
+   "irasai": 148
   },
   {
    "failas": "lubos.json",
@@ -125,7 +125,7 @@
    "failas": "sienos-variantai.json",
    "kategorija": "sienos",
    "tipas": "variantai",
-   "irasai": 416
+   "irasai": 476
   },
   {
    "failas": "sienos.json",

@@ -28,6 +28,9 @@
    "items": {
     "$ref": "#/$defs/irasas"
    }
+  },
+  "pastaba": {
+   "type": "string"
   }
  },
  "$defs": {
@@ -46,7 +49,7 @@
    "properties": {
     "id": {
      "type": "string",
-     "pattern": "^(PK|PV|PF)-[A-Z]{3,4}-[0-9a-f]{8}$",
+     "pattern": "^(PK|PV|PF|FBL)-[A-Z]{3,4}-[0-9a-f]{8}$",
      "description": "PK = parduotuvės produktas (importas), PV = procedūrinis variantas, PF = FABLE įrašas; 8 hex = stabili maiša (kategorija + gamintojas + modelis + matmenys + šaltinis)"
     },
     "kategorija": {

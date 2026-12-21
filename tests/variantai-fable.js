@@ -17,7 +17,7 @@ ok(V.patikra([w('b4.json', doc([rec(), rec()]))], '2026-12-25').klaidos.some((k)
 ok(V.patikra([w('b5.json', doc([rec({ id: 'blogas' })]))], '2026-12-25').klaidos.length > 0, 'blogas id atmetamas');
 /* realūs FABLE failai (jei jau yra) */
 const dir = path.join(__dirname, '../app/data/katalogas');
-const mano = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^fable-.*\.json$/.test(f) && f !== 'fable-indeksas.json').map((f) => path.join(dir, f)) : [];
+const mano = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^fable-.*\.json$/.test(f) && !['fable-indeksas.json', 'fable-saltinis.json'].includes(f)).map((f) => path.join(dir, f)) : [];
 const r = V.patikra(mano, new Date().toISOString().slice(0, 10));
 ok(r.klaidos.length === 0, 'FABLE failai (' + mano.length + ') atitinka schemą ir taisykles', r.klaidos.slice(0, 5));
 fs.rmSync(tmp, { recursive: true, force: true });

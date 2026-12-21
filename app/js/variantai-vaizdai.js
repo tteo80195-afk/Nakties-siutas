@@ -146,6 +146,16 @@
     box(L, 0, 0, 0.62, 2.1, D, sh(col, -0.04), { deco });
   }
 
+  /* tikri virtuvės produktai: pagal tipą – stalviršis, durys / fasadas, spintelė, baldų komplektas (spalva – produkto) */
+  function virtuvesTikras(ctx, S, rec) {
+    const col = rec.vizualas.spalva || '#d9d6cf', T = String(rec.tipas || '').toLowerCase(), u = S / 7, I = mkIso(ctx, S, S * 0.5, S * 0.66, u), box = I.box, P = I.P;
+    const dim = (rec.matmenys && rec.matmenys.mm) || [];
+    if (/stalvir/.test(T)) { const L = Math.max(1.5, Math.min(3.6, (Math.max(dim[0] || 2000, dim[1] || 600) / 1000) * 1.2)); box(0, 0.8, 0.2, L, 0.12, 1.2, col, { top: sh(col, 0.12) }); [0.1, L - 0.2].forEach((x) => box(x, 0, 0.3, 0.1, 0.8, 1.0, '#8a857d', { line: false })); }
+    else if (/fasad|durys/.test(T)) { box(1, 0, 1, 1.1, 1.7, 0.08, col, { deco: (f, q) => { const a = bl(q, 0.12, 0.1), b = bl(q, 0.88, 0.9); ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = 1; if (f === 'Z') ctx.strokeRect(a[0], a[1] < b[1] ? a[1] : b[1], b[0] - a[0], Math.abs(b[1] - a[1])); line(ctx, bl(q, 0.85, 0.35), bl(q, 0.85, 0.5), '#555', 2); } }); }
+    else if (/spintel/.test(T)) { box(1, 0, 0.8, 1.2, 0.9, 0.62, col, { deco: (f, q) => { for (let i = 0; i < 2; i++) { const s0 = i / 2 + 0.03, s1 = (i + 1) / 2 - 0.03; ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); [bl(q, s0, 0.06), bl(q, s1, 0.06), bl(q, s1, 0.94), bl(q, s0, 0.94)].forEach((pt, k) => (k ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]))); ctx.closePath(); ctx.stroke(); line(ctx, bl(q, s1 - 0.08, 0.2), bl(q, s1 - 0.08, 0.32), '#555', 1.6); } } }); box(0.99, 0.9, 0.79, 1.22, 0.05, 0.64, '#ecebe6', { top: '#f3f2ee' }); }
+    else { const n = Math.max(2, Math.min(5, Math.round(Math.max(dim[0] || 2400, dim[1] || 0) / 700))); for (let i = 0; i < n; i++) box(i * 0.82, 0, 0.3, 0.8, 0.9, 0.62, col, { deco: (f, q) => { ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); [bl(q, 0.06, 0.06), bl(q, 0.94, 0.06), bl(q, 0.94, 0.94), bl(q, 0.06, 0.94)].forEach((pt, k) => (k ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]))); ctx.closePath(); ctx.stroke(); line(ctx, bl(q, 0.82, 0.2), bl(q, 0.82, 0.32), '#555', 1.6); } }); box(-0.01, 0.9, 0.29, n * 0.82 + 0.02, 0.05, 0.64, '#ecebe6', { top: '#f3f2ee' }); if (n >= 3) for (let i = 0; i < n - 1; i++) box(i * 0.82 + 0.05, 1.5, 0.3, 0.75, 0.7, 0.36, col, { line: true }); }
+  }
+
   /* ============================ VONIOS ============================ */
   function vonios(ctx, S, rec) {
     const p = rec.vizualas.parametrai || {}, tap = rec.vizualas.spalva || '#c9cacc';
@@ -216,7 +226,7 @@
   VV.KATEGORIJOS = ['laiptai', 'virtuves', 'vonios', 'stogai'];
   /** Nupiešia procedūrinio varianto miniatiūrą; true – nupiešta. */
   VV.draw = (rec, canvas, size) => {
-    if (!rec || !rec.saltinis || rec.saltinis.tipas !== 'procedurinis' || !VV.KATEGORIJOS.includes(rec.kategorija)) return false;
+    if (!rec || !rec.saltinis || !VV.KATEGORIJOS.includes(rec.kategorija) || (rec.saltinis.tipas !== 'procedurinis' && !(rec.saltinis.tipas === 'informatorius' && rec.kategorija === 'virtuves'))) return false;
     const pp = (rec.vizualas && rec.vizualas.parametrai) || {};
     if (rec.kategorija === 'vonios' && !pp.wc) return false;      // pavieniai daiktai – N.KatGfx
     if (rec.kategorija === 'laiptai' && !pp.type) return false;
@@ -224,9 +234,9 @@
     canvas.width = S; canvas.height = S;
     const ctx = canvas.getContext('2d');
     ctx.save(); bg(ctx, S);
-    const fn = { laiptai, virtuves, vonios, stogai }[rec.kategorija];
+    const fn = rec.saltinis.tipas === 'informatorius' ? virtuvesTikras : { laiptai, virtuves, vonios, stogai }[rec.kategorija];
     try {
-      if (rec.kategorija === 'stogai') fn(ctx, S, rec);
+      if (rec.kategorija === 'stogai' && rec.saltinis.tipas !== 'informatorius') fn(ctx, S, rec);
       else { // izometrinė scena: piešiama į permatomą drobę ir centruojama pagal turinio ribas
         const T = 2 * S, tmp = document.createElement('canvas'); tmp.width = T; tmp.height = T;
         const tc = tmp.getContext('2d'); fn(tc, T, rec);

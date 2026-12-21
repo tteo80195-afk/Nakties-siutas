@@ -59,7 +59,8 @@ function susiek(r, cands, N) {
     }
     case 'virtuves': {
       const top = /stalvir/.test(tp);
-      const a = K((c) => c.taikymas.objektas === 'virtuve' && lau(c).shape === 'line' && (!top ? true : true));
+      const w = Math.max(d[0] || 0, d[1] || 0), kit = /komplekt/.test(tp), shp = kit ? (w >= 3300 ? 'U' : w >= 2500 ? 'L' : 'line') : 'line';
+      const a = K((c) => c.taikymas.objektas === 'virtuve' && lau(c).shape === shp);
       if (top) { const wt = (c) => (N.MAT[lau(c).top] || {}).color; return a.reduce((b, c) => (!b || cd(r.vizualas && r.vizualas.spalva, wt(c)) < cd(r.vizualas && r.vizualas.spalva, wt(b)) ? c : b), null); }
       return best(a, r, 0);
     }
