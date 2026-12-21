@@ -965,6 +965,8 @@
     if ((t === 'bath' && R.area >= 5) || t === 'laundry') cornerPlant(R, ok(['ik-basket-hamper']));
     if (t === 'kitchen' && R.area >= 9) cornerPlant(R, ok(['ik-basket-bin']));
     if (t === 'bath' && R.area >= 6) cornerPlant(R, ok(['ik-bathacc-scale']));
+    if (t === 'hall' && R.area >= 4) cornerPlant(R, ok(['ik-household-boottray']));
+    if (/^(laundry|tech|storage)$/.test(t) && R.area >= 4) cornerPlant(R, ok(['ik-household-mop', 'ik-household-broom']));
     if (t === 'laundry' && R.area >= 5) cornerPlant(R, ok(['ik-laundry-dryrack']));
     if (t === 'living' && R.area >= 22) cornerPlant(R, ok(['ik-basket-magazine']));
     if (/^(tech|storage|laundry|garage)$/.test(t) && R.area >= 6) cornerPlant(R, ok(['ik-freezer-chest']));
@@ -1343,6 +1345,33 @@
   /** Šviestuvas / detektorius (ne baldas): lubų, sieniniai. Stalinių ir toršerų čia nėra – tai baldai. */
   const isLightItem = (it) => { const c = DEF(it.cat); return !!c && (c.price === 'ELE-04' || c.grp === 'Šviestuvai' || c.grp === 'Elektra') && !/smoke|ev-charger|elec-panel/.test(it.cat); };
   /** n tolygiai išdėstytų lubų taškų: toliausiai nuo sienų ir vienas nuo kito, ne po žema pastoge. */
+  /** Laiptų angos (perdangoje virš šio aukšto), su užlaida pad cm: daugiakampių sąrašas – ten lubų nėra, šviestuvas kabotų ore. */
+  const stairHoles = (p, li, pad) => p.items.filter((it) => it.level === li && (DEF(it.cat) || {}).stairs).flatMap((it) => N.stairHoleParts ? N.stairHoleParts(it, pad) : [G.itemPts(it, N.itemDims(it).w + pad, N.itemDims(it).d + pad)]);
+  /** Lubų šviestuvai virš laiptų angos (kabo ore) perkeliami į artimiausią vietą kambaryje už angos arba šalinami. Grąžina pataisytų skaičių. */
+  N.fixStairLights = (p) => {
+    let n = 0;
+    for (const li of [...new Set(p.items.map((it) => it.level || 0))]) {
+      const holes = stairHoles(p, li, 50); if (!holes.length) continue;
+      const inHole = (q) => holes.some((h) => G.inPoly(q, h));
+      const lamps = p.items.filter((it) => (it.level || 0) === li && (DEF(it.cat) || {}).ceiling && isLightItem(it));
+      for (const l of lamps) {
+        if (!inHole([l.x, l.y])) continue;
+        const room = p.rooms.find((r) => r.level === li && G.inPoly([l.x, l.y], r.pts));
+        const others = p.items.filter((q) => q !== l && (q.level || 0) === li && (DEF(q.cat) || {}).ceiling && isLightItem(q));
+        let best = null, bd = 1e9;
+        const rr = room ? [room] : p.rooms.filter((r) => r.level === li);
+        for (const r of rr) { const xs = r.pts.map((q) => q[0]), ys = r.pts.map((q) => q[1]);
+          for (let x = Math.min(...xs) + 20; x < Math.max(...xs); x += 15) for (let y = Math.min(...ys) + 20; y < Math.max(...ys); y += 15) {
+            const q = [x, y]; if (!G.inPoly(q, r.pts) || inHole(q)) continue;
+            if (Math.min(...r.pts.map((a1, i) => G.proj(a1, r.pts[(i + 1) % r.pts.length], q).d)) < 25) continue;
+            if (others.some((o) => G.dist([o.x, o.y], q) < 60)) continue;
+            const d0 = G.dist(q, [l.x, l.y]); if (d0 < bd) { bd = d0; best = q; } } }
+        if (best && bd < 400) { l.x = Math.round(best[0]); l.y = Math.round(best[1]); } else p.items.splice(p.items.indexOf(l), 1);
+        n++;
+      }
+    }
+    return n;
+  };
   function ceilSpots(R, n, fixed = []) {
     const bb = R.bb;
     const hAt = R.attic && N.Attic && N.Attic.ceilAt ? (q) => N.Attic.ceilAt(R.p, q[0], q[1]) : () => 999;
@@ -1352,6 +1381,7 @@
       if (!G.inPoly(q, R.inner)) continue;
       cand.push({ q, w: Math.min(...R.ie.map((e) => G.proj(e.a, e.b, q).d)), h: hAt(q) });
     }
+    const holes = stairHoles(R.p, R.r.level, 50); if (holes.length) { const c2 = cand.filter((c) => !holes.some((h) => G.inPoly(c.q, h))); if (c2.length) cand = c2; }
     const hi = cand.filter((c) => c.h >= 215);
     if (hi.length) cand = hi;
     const out = [], all = fixed.slice();
@@ -1521,6 +1551,7 @@
         if (!sup) { p.items.splice(p.items.indexOf(l), 1); res.added -= 1; }
       }
     }
+    try { N.fixStairLights(p); } catch (e) { console.error('Laiptų šviestuvai', e); }
     delete res._done;
     return res;
   };
@@ -1580,6 +1611,7 @@
         A.newFromTemplate = function (id, ...a) {
           const r = orig.call(this, id, ...a);
           if (this.p) this._ikCnt = this.p.rooms.length;
+          try { if (this.p && N.fixStairLights) N.fixStairLights(this.p); } catch (e) { console.error('Laiptų šviestuvai', e); }
           try { if (this.p && N.completeRooms) N.completeRooms(this.p); } catch (e) { console.error('Papildymas', e); }
           try { if (this.p && N.reachAll) N.reachAll(this.p, { any: true }); } catch (e) { console.error('Pasiekiamumas', e); }
           return r;
