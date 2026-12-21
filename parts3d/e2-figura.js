@@ -397,7 +397,7 @@
     _e.set(roll, twist, -lean * 0.4, 'YXZ'); _qP.setFromEuler(_e);
     // pėdos → kūno koordinatės (ūgio dalimis); atraminės pėdos kulnas kyla, kai dubuo jau toli priekyje
     let py = (S.pyW - w.fy) / H;
-    const pyMin = py - 0.12;
+    const pyMin = py - 0.2;
     for (let i = 0; i < 2; i++) {
       const f = F[i];
       let bx, by, bz, yaw = f.yaw, pa = 0;

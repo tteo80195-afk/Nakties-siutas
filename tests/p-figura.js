@@ -91,20 +91,22 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.evaluate(() => N.App.v3.walk.keys.delete('KeyW'));
   await wait(300);
 
-  // ---------- 4. Imitacija fiksuotu žingsniu (1/30 s): ėjimas laiptais į 2 aukštą ----------
-  const sim = await pg.evaluate((S0) => {
+  // ---------- 4. Imitacija fiksuotu žingsniu (1/30 s): laiptais į 2 aukštą ir atgal žemyn ----------
+  const simStairs = (down) => pg.evaluate(([S0, down]) => {
     const v = N.App.v3, w = v.walk, T = THREE, rc = new T.Raycaster(), DN = new T.Vector3(0, -1, 0), o = new T.Vector3();
-    w.x = S0.start[0]; w.y = S0.start[1]; w.level = 0; w.fy = v._floorAt(w.x, w.y, 0).y; w.tfy = null; w.yaw = S0.yaw; w.path = null;
+    const L = Math.hypot(S0.B[0] - S0.A[0], S0.B[1] - S0.A[1]), d = [(S0.B[0] - S0.A[0]) / L, (S0.B[1] - S0.A[1]) / L];
+    if (down) { w.x = S0.B[0] + d[0] * 30; w.y = S0.B[1] + d[1] * 30; w.level = 1; w.yaw = S0.yaw + Math.PI; } else { w.x = S0.start[0]; w.y = S0.start[1]; w.level = 0; w.yaw = S0.yaw; }
+    w.fy = v._floorAt(w.x, w.y, w.level).y; w.tfy = null; w.path = null; v._figS = null;
     const surf = (x, y, top) => { o.set(x / 100, top + 0.3, y / 100); rc.set(o, DN); rc.far = 0.8; const h = rc.intersectObjects(v.root.children, true).find((q) => q.object.visible && !q.object.userData.fig); return h ? h.point.y : null; };
-    const dt = 1 / 30, out = { n: 0, floorBad: [], treadBad: [], rayBad: [], slide: [], stairFrames: 0, multi: 0, diffRiser: 0, nonInt: [], anims: {}, maxLevel: 0, rayN: 0 };
+    const dt = 1 / 30, out = { n: 0, floorBad: [], treadBad: [], rayBad: [], slide: [], stairFrames: 0, multi: 0, diffRiser: 0, nonInt: [], anims: {}, maxLevel: -9, minLevel: 9, rayN: 0 };
     let prev = null;
     w.keys.clear(); w.keys.add('KeyW');
-    for (let k = 0; k < 240 && !(w.level === 1 && Math.hypot(w.x - S0.B[0], w.y - S0.B[1]) > 60 && k > 20); k++) {
+    for (let k = 0; k < 260 && !(down ? w.level === 0 && Math.hypot(w.x - S0.A[0], w.y - S0.A[1]) > 70 : w.level === 1 && Math.hypot(w.x - S0.B[0], w.y - S0.B[1]) > 60 && k > 20); k++) {
       v._walkStep(dt);
       const f = v._figPre(dt); if (f) v.scene.remove(f);
       const s = v.figState(); out.n++;
       out.anims[s.anim] = (out.anims[s.anim] || 0) + 1;
-      out.maxLevel = Math.max(out.maxLevel, w.level);
+      out.maxLevel = Math.max(out.maxLevel, w.level); out.minLevel = Math.min(out.minLevel, w.level);
       const onSt = s.anim === 'stairs';
       for (let i = 0; i < 2; i++) {
         if (!s.stance[i]) continue;
@@ -127,15 +129,19 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     for (let k = 0; k < 40; k++) { v._walkStep(dt); const f = v._figPre(dt); if (f) v.scene.remove(f); }
     out.end = v.figState(); out.level = w.level;
     return out;
-  }, S0);
-  chk(sim.anims.walk > 0 && sim.anims.stairs > 0, 'eisena: walk lygiomis grindimis, stairs laiptuose', JSON.stringify(sim.anims));
-  chk(sim.maxLevel === 1 && sim.level === 1, 'figūrėlė užlipa laiptais į 2 aukštą', JSON.stringify({ maxLevel: sim.maxLevel, level: sim.level, n: sim.n }));
-  chk(!sim.floorBad.length, 'einant grindimis atraminės pėdos ant grindų (< 3 cm)', JSON.stringify(sim.floorBad.slice(0, 5)));
-  chk(!sim.treadBad.length, 'atraminės pėdos aukštis = _figTread pėdos taške (< 3 cm) visą kelią', JSON.stringify(sim.treadBad.slice(0, 5)));
-  chk(sim.rayN > 10 && !sim.rayBad.length, 'laiptuose atraminės pėdos ant tikro 3D pakopos paviršiaus (< 3 cm, spindulys žemyn)', JSON.stringify({ n: sim.rayN, bad: sim.rayBad.slice(0, 6) }));
-  chk(sim.multi > 10 && !sim.nonInt.length && sim.diffRiser > 0, 'laiptuose pėdos ant pakopų: aukščiai – pakopos aukščio kartotiniai, pėdos skiriasi pakopa (ne nuožulniai)', JSON.stringify({ multi: sim.multi, diffRiser: sim.diffRiser, stairFrames: sim.stairFrames, nonInt: sim.nonInt.slice(0, 5) }));
-  chk(!sim.slide.length, 'atraminė pėda neslysta (pėdos taškas nejuda, kol ji atrama)', JSON.stringify(sim.slide.slice(0, 4)));
-  chk(sim.end.anim === 'idle' && sim.end.stance[0] && sim.end.stance[1], 'sustojus – anim = idle, abi pėdos pristatytos', JSON.stringify(sim.end));
+  }, [S0, down]);
+  for (const down of [false, true]) {
+    const sim = await simStairs(down), D = down ? ' (žemyn)' : '';
+    chk(sim.anims.walk > 0 && sim.anims.stairs > 0, 'eisena: walk lygiomis grindimis, stairs laiptuose' + D, JSON.stringify(sim.anims));
+    if (down) chk(sim.minLevel === 0 && sim.level === 0, 'figūrėlė nulipa laiptais į 1 aukštą', JSON.stringify({ minLevel: sim.minLevel, level: sim.level, n: sim.n }));
+    else chk(sim.maxLevel === 1 && sim.level === 1, 'figūrėlė užlipa laiptais į 2 aukštą', JSON.stringify({ maxLevel: sim.maxLevel, level: sim.level, n: sim.n }));
+    chk(!sim.floorBad.length, 'einant grindimis atraminės pėdos ant grindų (< 3 cm)' + D, JSON.stringify(sim.floorBad.slice(0, 5)));
+    chk(!sim.treadBad.length, 'atraminės pėdos aukštis = _figTread pėdos taške (< 3 cm) visą kelią' + D, JSON.stringify(sim.treadBad.slice(0, 5)));
+    chk(sim.rayN > 10 && !sim.rayBad.length, 'laiptuose atraminės pėdos ant tikro 3D pakopos paviršiaus (< 3 cm, spindulys žemyn)' + D, JSON.stringify({ n: sim.rayN, bad: sim.rayBad.slice(0, 6) }));
+    chk(sim.multi > 10 && !sim.nonInt.length && sim.diffRiser > 0, 'laiptuose pėdos ant pakopų: aukščiai – pakopos aukščio kartotiniai, pėdos skiriasi pakopa (ne nuožulniai)' + D, JSON.stringify({ multi: sim.multi, diffRiser: sim.diffRiser, stairFrames: sim.stairFrames, nonInt: sim.nonInt.slice(0, 5) }));
+    chk(!sim.slide.length, 'atraminė pėda neslysta (pėdos taškas nejuda, kol ji atrama)' + D, JSON.stringify(sim.slide.slice(0, 4)));
+    chk(sim.end.anim === 'idle' && sim.end.stance[0] && sim.end.stance[1], 'sustojus – anim = idle, abi pėdos pristatytos' + D, JSON.stringify(sim.end));
+  }
 
   // ---------- 5. Laiptų vidurys: nuotrauka (trečiu asmeniu, kamera iš šono – iš holo) ----------
   await pg.evaluate((S0) => {
