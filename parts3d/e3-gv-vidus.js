@@ -85,12 +85,12 @@
     const sC = b.hemiS.clone().lerp(CEIL_DIM.clone().multiplyScalar(0.75 + 0.25 * day), k * 0.8);
     this.hemi.color.copy(sC); this.hemi.groundColor.copy(gC);
     if (!this._moon) this.sun.intensity = b.sunI * (1 + (q.sun - 1) * k * day);
-    const expK = 1 + (q.exp - 1) * k * (0.35 + 0.65 * day);
+    const expK = (1 + (q.exp - 1) * k * (0.35 + 0.65 * day)) * (1 - 0.22 * k * (1 - day)); // naktį viduje šviečia lempos – P nakties ekspozicijos pakėlimas viduje švelninamas
     this.renderer.toneMappingExposure = b.exp * expK;
     const sky = (this.envRT && this.scene.environment === this.envRT.texture) || (this._gvNeu && this.scene.environment === this._gvNeu.texture);
     if (g.sky !== sky) g.envStale = true; // lubų daugiklis priklauso nuo aplinkos rūšies
     g.sky = sky;
-    const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (0.5 + 0.5 * day) * rk;
+    const envK = 1 + ((sky ? q.env : q.probe) - 1) * k * (sky ? 0.5 + 0.5 * day : 1) * rk; // kambario zondas jau su lempomis / saule – mažinamas visada
     if (Math.abs((this._gvEnvK || 1) - envK) > 1e-3 || g.envStale) { g.envStale = false; this._gvEnvScale(envK); }
     // langai iš vidaus dieną – šviesūs (akinimas): stiklas šiek tiek šviečia, ACES / bloom jį išplečia kaip persišvietusį vaizdą lauke
     const glare = k * day * clamp((b.sunI || 0) / 2.8, 0, 1) * (q.glare || 0);
@@ -341,7 +341,10 @@
     const rm = this._gvRoom(), k0 = this._envKey;
     this._gvProbeRoom = rm;
     // be strigimo: įėjus / pakeitus valandą zondas daromas po kelių kadrų (ne tame pačiame kadre kaip šešėliai ir dangaus PMREM)
-    if (g.probeHold > 0 || this._lampBusy) { if (g.probeHold > 0) g.probeHold--; const b0 = this._probeBusy; this._probeBusy = true; try { return pe.apply(this, arguments); } finally { this._probeBusy = b0; } }
+    const nowT = performance.now();
+    if (!this._lampBusy) g.lbT = 0; else if (!g.lbT) g.lbT = nowT;
+    const lampWait = this._lampBusy && nowT - g.lbT < 1200; // naktį – kol lempos įsižiebia (≤ 1,2 s; P _lampBusy gali likti true ilgai)
+    if (g.probeHold > 0 || lampWait) { if (g.probeHold > 0) g.probeHold--; const b0 = this._probeBusy; this._probeBusy = true; try { return pe.apply(this, arguments); } finally { this._probeBusy = b0; } }
     this._envKey = (k0 || '') + '#' + (rm ? rm.id || this.p.rooms.indexOf(rm) : '');
     try { return pe.apply(this, arguments); } finally { this._envKey = k0; }
   }; }
