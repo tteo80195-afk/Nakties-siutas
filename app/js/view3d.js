@@ -16038,7 +16038,7 @@ function isoMetal(color, o) {
    * P (e3-grafika.js) šešėlį įjungia tik keičiant lygį, o šviestuvų šviesos sukuriamos vėliau (_setNight) – todėl naktį šešėlių nebūdavo.
    * Įjungiama iškart sukūrus šviesas (tas pats šeiderių perkompiliavimas, kaip naujoms šviesoms), žemėlapis 512, perpiešiamas tik
    * pasikeitus šviestuvui ar scenai. */
-  const LAMP_SH = { low: 1, med: 1, high: 2 }; const LAMP_MAP = { low: 256, med: 256, high: 256 }; // 256 + PCF Soft – minkštos šešėlių ribos (ir pigiau)
+  const LAMP_SH = { low: 1, med: 1, high: 1 }; /* Aukštoje 2 → 1 (FPS naktį ≤ 10 %) */ const LAMP_MAP = { low: 256, med: 256, high: 256 }; // 256 + PCF Soft – minkštos šešėlių ribos (ir pigiau)
   P._gvLampShadows = function () {
     const n = LAMP_SH[this.gfxLevel] || 0, Ls = this.lampLights || [];
     let ch = false;
