@@ -47,7 +47,7 @@
     document.body.appendChild(dlg);
     dlg.addEventListener('mousedown', (e) => { if (e.target === dlg) E.close(); });
     dlg.querySelector('.ek-kx').addEventListener('click', () => E.close());
-    dlg.addEventListener('click', (e) => { const b = e.target.closest('[data-ekw]'); if (b) setKW(+b.dataset.ekw); });
+    dlg.addEventListener('click', (e) => { const b = e.target.closest('[data-ekw]'); if (b) setKW(+b.dataset.ekw); if (e.target.closest('[data-estat]')) { E.close(); N.Statyb.open(A(), 'energy'); } });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlg && !dlg.hidden) { e.stopPropagation(); E.close(); } }, true);
     return dlg;
   }
@@ -79,8 +79,18 @@
           <tr><td>${esc(t('Energinė klasė'))}</td><td>${cls(b)}</td><td>${cls(n)}</td></tr>
           <tr><td>${esc(t('Energijos sąnaudos per metus'))}</td><td class="n">${money(b.costYear)}</td><td class="n">${money(n.costYear)}</td></tr>
         </tbody></table>
+        ${gapHtml()}
         ${cmpRows.length ? `<details class="ek-edet"><summary>${esc(t('Šildymo šaltiniai: investicija ir metinės sąnaudos atskirai'))}</summary><table class="ek-etbl"><thead><tr><th>${esc(t('Šaltinis'))}</th><th class="n">${esc(t('Investicija'))}</th><th class="n">${esc(t('Sąnaudos / m.'))}</th></tr></thead><tbody>${cmpRows.map((r) => `<tr${r.id === cur ? ' class="on"' : ''}><td>${esc(t(r.name))}${r.id === cur ? ' ✓' : ''}</td><td class="n">${sgn(r.dInv)}</td><td class="n">${r.ann != null ? money(r.ann) : '–'}</td></tr>`).join('')}</tbody></table><p class="mu">${esc(t('Investicijos skirtumas – palyginti su dabartiniu šaltiniu (Kainų sąmata); sąnaudos – normų skaičiavimas.'))}</p></details>` : ''}</section>` +
       `<p class="ek-enote">${esc(t('Skaičiavimas apytikslis: supaprastintai pagal STR 2.01.02:2016 iš projekto duomenų. Tai ne energinio naudingumo sertifikatas ir ne pažadas – tikrosios sąnaudos priklauso nuo gyventojų įpročių, kainų, orų ir įrengimo kokybės.'))}</p>`;
+  }
+  // STATYB: N.Statyb.energy(p) – tas pats N.Norms.energy, tik reikalavimai po vieną (C1, C2, n50, AEI, Henv…); čia rodoma, ko trūksta iki A++
+  function gapHtml() {
+    let S = null;
+    try { S = N.Statyb && N.Statyb.energy ? N.Statyb.energy(A().p) : null; } catch (e) { S = null; }
+    if (!S || !S.rows) return '';
+    const miss = S.rows.filter((r) => r.ok && r.ok['A++'] === false).map((r) => t(r.name));
+    const btn = N.Statyb.open ? ` <button type="button" class="btn ek-egap-b" data-estat="1">${esc(t('Išsamiai – Statybininkas'))}</button>` : '';
+    return `<p class="ek-egap">${miss.length ? esc(t('Iki A++ dar netenkina: {l}', { l: miss.join('; ') })) : esc(t('A++ reikalavimai pagal projekto duomenis tenkinami'))}${btn}</p>`;
   }
   function setKW(k) {
     const a = A(), p = a && a.p; if (!p) return;
