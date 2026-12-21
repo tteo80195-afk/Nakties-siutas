@@ -65,11 +65,17 @@
           vec3 cc = mix(shadowC, litC, lit);
           cc *= mix(vec3(1.0), sunCol, 0.25 + 0.4 * glow * 0.4);
           cc += sunCol * glow * pow(sd, 9.0) * (1.0 - thick) * 0.8; // sidabrinis kraštas
-          cc *= mix(1.0, 0.13, night);
+          cc = mix(cc, mix(top, hor, 0.5) * 0.55 + sunCol * glow * 0.6 * pow(sd, 6.0), night * 0.92); // naktį – tamsūs, mėnulio pusėje šviesesni kraštai
           float hz = smoothstep(0.0, 0.22, h);
           cc = mix(mix(hor, cc, 0.45), cc, hz); // prie horizonto – miglotesni
           c = mix(c, cc, cov * 0.96);
         }
+      }
+      // žvaigždės (naktį, ne už debesų)
+      if (night > 0.3 && h > 0.0) {
+        vec2 sq = d.xz / (h + 0.35) * 220.0; vec2 si = floor(sq); float sr = h21(si);
+        float st = step(0.985, sr) * smoothstep(0.42, 0.05, length(fract(sq) - 0.5)) * (0.4 + 0.6 * h21(si + 7.0)) * (0.75 + 0.25 * sin(uT * 2.0 + sr * 60.0));
+        c += vec3(0.85, 0.9, 1.0) * st * smoothstep(0.3, 0.9, night) * smoothstep(0.0, 0.15, h) * (1.0 - cov) * 1.4;
       }
       if (sunDisc > 0.0) c = mix(c, sunCol * sunDisc, smoothstep(0.99975, 0.99987, sdr) * (1.0 - cov));
       c += (h21(gl_FragCoord.xy + fract(uT)) - 0.5) / 255.0;

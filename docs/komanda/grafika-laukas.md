@@ -1,5 +1,5 @@
 # GRAFIKA LAUKAS (GRAFIKA-L) – šaka `darbas/grafika-laukas` (tik nauji `parts3d/i2-gl-*.js`, kabliukai per prototipą: setDaylight, _applyLevel, _renderMain, rebuild)
-## Būsena (13:40 UTC)
+## Būsena (12:20 UTC)
 - Padaryta: `i2-gl-a-dangus` – kamuoliniai + plunksniniai debesys (savišešėlis, sidabrinis kraštas, dreifas tik piešiant), Mie aureolė, Vid./Aukšta eksponentinė migla; `i2-gl-b-medziai` – miškas: lapuočiai su lapų kortelėmis, eglės, krūmai, toli impostoriai, vėjas (kortelės 14/26/40, artimi ≤ 90/150/220 m); `i2-gl-c-zole` – tanki žolė aplink kamerą (1 draw call, vėjas, išnyksta, kaukė kaip i-site kuokštų; 8/14/18 m); `i2-gl-d-kaimynai` – kaimynų namai (rėmai, stiklas, palangės, durys su stogeliu, stogas su storiu, latakai, kaminai, garažo vartai), šviestuvai (šviečia naktį), automobiliai, ženklas, pašto dėžutė, konteineriai.
 - Matavimas `node tests/grafika-laukas-matuok.js <žyma>` (SwiftShader, 1280×720; `docs/reports/grafika-laukas/pries|po`). Orbita calls/tris: Žema 558/106k → 574/117k; Vid. 562/106k → 583/217k; Aukšta 562/106k → 583/472k. Akių aukštyje: 29–30 → 44–49 calls. Tikro GPU FPS konteineryje nėra (➖).
 - Testai: `aplinka-aplinka3d`, `aplinka-realus-reljefas`, `aplinka-augimas`, `p-fps` 9/9, `test:core` – OK. Dalys išlaiko `env-neighbors/env-forest/env-lamps` vardus (+ `userData.glL` – `gl` naudoja Aplinkos lygių sluoksniai).
