@@ -121,6 +121,10 @@ Kolonų vietos (2026-12-21, vėliau): sijos atkarpos – pagal profilių laiptus
 didesnis profilis); kolonos niekada laisvame gyvenamojo kambario plote. Sąmata: su-garazu-180 379 086 → 374 867 € (−1,11 %),
 vila-220 478 743 → 474 481 € (−0,89 %), dviaukstis-180 354 781 → 352 122 € (−0,75 %); kiti šablonai nesikeičia.
 
+Laiptai neužstoja durų (2026-12-21, Kokybė / kritikas – nepasiekiami kambariai): su-kabinetu-garazu namas platesnis W 1580 → 1800 cm (laiptai
+koridoriuje telpa šalia svečių kambario ir darbo kambario durų; tests/p-laiptai-durys.js) – sąmata 402 189 → 429 264 € (+6,73 %).
+Mansardų baldų pataisos po pergeneravimo: mansarda-130 +2,54 €, klasika-mansarda +2,55 €, vila-220 −10,17 € (ELE-40 kiekis ±1–4).
+
 ## Naujos sąnaudų grupės (Architekto A1)
 
 Dvi sąmatos grupės, kurių ff227dd etalone nebuvo. Kiekvienas šablonas turi savo eilutę žemiau („V2-E1 (S2, T33)“ ir „E8 (S4)“); čia – grupės aprašas ir bendras poveikis (29 šablonai, dabartinis etalonas).
