@@ -323,10 +323,13 @@
       cy(g, plain('#e9e6df', { roughness: 0.6 }), 0, 0, 0, pr * 0.8, h * 0.25, pr, 20);
       cy(g, MATS.soil(), 0, h * 0.25 - 0.01, 0, pr * 0.92, 0.012);
       const R = rng(hashStr('plant' + w + h));
-      for (let i = 0; i < 9; i++) {
-        const a = R() * Math.PI * 2, rr = R() * w * 0.3, y = h * (0.45 + R() * 0.5);
-        const lf = sp(g, MATS.leaf(R() > 0.5 ? '#4f7f35' : '#3e6b2c'), Math.cos(a) * rr, y, Math.sin(a) * rr, w * (0.18 + R() * 0.12), 1, 0.7, 1, 0);
-        lf.rotation.set(R(), R(), R());
+      // lapai: pailgi plokšti elipsoidai, kylantys spirale nuo kamieno (vietoj blyškių rutulių)
+      const nLeaf = LOW ? 10 : QL() === 'high' ? 44 : QL() === 'medium' ? 28 : 18, y0 = h * 0.3, y1 = h * 0.98;
+      for (let i = 0; i < nLeaf; i++) {
+        const t = i / nLeaf, a = i * 2.4 + R() * 0.5, rr = (0.25 + 0.75 * Math.sin(Math.PI * Math.min(1, t * 1.1 + 0.1))) * w * 0.32, y = y0 + (y1 - y0) * t;
+        const L = (0.085 + R() * 0.045) * Math.max(0.6, h / 1.2), lf = sph(g, MATS.leaf(R() > 0.5 ? '#4f7f35' : '#3e6b2c'), Math.cos(a) * rr * 0.95, y, Math.sin(a) * rr * 0.95, 1, L * 0.45, L * 0.14, L);
+        lf.rotation.set(-0.5 - R() * 0.5, -a + Math.PI / 2, 0, 'YXZ');
+        lf.position.x += Math.cos(a) * L * 0.5; lf.position.z += Math.sin(a) * L * 0.5;
       }
       cy(g, MATS.bark(), 0, h * 0.25, 0, 0.012, h * 0.45);
     },
