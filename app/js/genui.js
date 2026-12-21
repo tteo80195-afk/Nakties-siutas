@@ -110,7 +110,9 @@
     const row = document.querySelector('#start .sh .row');
     if (row && !row.querySelector('[data-act="genwish"]')) {
       const b = document.createElement('button');
-      b.className = 'btn ghost'; b.dataset.act = 'genwish'; b.textContent = 'Namas pagal norus (3 variantai)';
+      // kritikas 1 (13): kortelė kaip kitos pradžios pasirinkimai (ikona, pavadinimas, trumpas paaiškinimas)
+      b.className = row.classList.contains('us-choices') ? 'us-card' : 'btn ghost'; b.type = 'button'; b.dataset.act = 'genwish';
+      b.innerHTML = row.classList.contains('us-choices') ? '<b>Namas pagal norus</b><span>Parašykite, ko norite (miegamieji, aukštai, biudžetas) – gausite 3 skirtingus variantus su kainomis</span>' : 'Namas pagal norus (3 variantai)';
       row.insertBefore(b, row.children[1] || null);
     }
   };

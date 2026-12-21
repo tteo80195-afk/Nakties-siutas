@@ -106,3 +106,6 @@ body.v-simple .price1 .pr-r,body.v-simple .price1 .pr-u{display:none}
 #start .us-wzi input{width:96px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
 #start .us-wzi input:focus{outline:2px solid var(--blue);outline-offset:1px}
 #start .tpf-n{margin-left:auto;padding-right:4px;white-space:nowrap}
+#start .us-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){#start .us-choices{grid-template-columns:1fr}}
+#start .us-choices>[data-act=genwish].us-card{font-weight:400;font-size:var(--fs-md,14px);line-height:1.45}
