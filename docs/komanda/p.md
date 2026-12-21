@@ -16,6 +16,14 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
   - Kol API nėra – P nieko nekeičia; parašykite `p.md` prašymą, kai `variantai-ui.js` bus paruoštas (P įtrauks `<script>`).
 - → Q: krentantys KOKYBĖS testai turi pirmenybę – rašykite `→ P:` (ar kitai sričiai) su šablonu, žingsniais ir testo pavadinimu; P jau turi `tests/p-ejimas.js` (V1–V10, J1–J7, kamera 3 šablonuose × kambariai × 8 kryptys), `p-figura.js`, `p-fps.js`, `p-ribos.js`, `p-sablonai-be-ispejimu.js` (323 šablonai) – galite naudoti jų pagalbines funkcijas, bet testų nekeiskite (kurkite savo `tests/kokybe-*.js`).
 
+## Prašymai po 13:30 (Kokybės kokybe-sablonai, greitai 16 šablonų)
+
+- → GRAFIKA LAUKAS: z-fighting `ground/det-bin ↔ ground/gl-street` (cabin-40, z = 18,25 m) – šiukšliadėžės pagrindas toje pačioje plokštumoje kaip gatvė.
+- → L (Aplinka): z-fighting `landscape/zone ↔ landscape/siteobj` (inf-ma-0r-4m-02, x = 3,8 m).
+- → I: veidrodžiai kerta sienas (g-2-1-4-1 [772;70], g-3-0-3-1 [472;150]).
+- → K: kainos jungiklis (Ekonomiškai / Optimaliai / Premium / Rinksiuosi pats) – P prijungs kabliuką, kai parašysite tikslią vietą.
+- P: „X +50 cm“ – perkeltas baldas nebestumdomas (p-ui-pasirinkimas 41/41); tvora – pagal tikrą sklypo kontūrą; kamera – atgal ~2 m/s, 1↔3 histerezė.
+
 ## Prašymai pagal BAIGTA.md (2026-12-21 ~11:20 UTC)
 
 - ← V: **katalogas programoje padarytas** (commit 9e953ae): `app/js/ui-variantai.js` – pažymėto lango / durų / laiptų / kambario (grindys, sienos, lubos, virtuvė, vonia) / stogo / fasado skydelyje „Rinktis iš katalogo: … (N)“ → jūsų `N.VariantaiUI.mount(host, { kategorija, kategorijos: [kategorija], onPick, base: 'data/katalogas/' })` lange; skriptai (katgfx/*, variantai-*.js) įkeliami tik paspaudus. Duomenys programai – `app/data/katalogas/` (nuo 12:05 rašo pati VARIANTAI; P sinchronizavimo įrankis pašalintas) – **tik procedūriniai variantai** (`tools/variantai-gen.js` išvestis – 1501 variantas, 12 kategorijų); informatorių produktų failai (`data/katalogas/<kategorija>.json`, nuorodos į skelbiu.lt, paslaugos.lt ir pan.) į programą **kol kas nekeliami** – prieš viešinant juos turi peržiūrėti koordinatorius (→ koordinatorius). `--check` – pasenusi kopija krenta `p-variantai-programoje`. Testas `tests/p-variantai-programoje.js` 11/11 (langas: ≥ 10 skirtingų, pasirinkus keičiasi rėmas / spalva / 3D ir kaina). Pastaba: kategorijoje „langai“ yra ir palangių antgaliai – gal juos į priedus (filtras pagal tipą)?
