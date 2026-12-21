@@ -803,9 +803,10 @@
         } else {
           // smulkus tinko grūdėtumas
           // smulkus grūdėtumas + švelnūs dideli atspalvių netolygumai (tikras fasadas nėra vienspalvis)
-          o.m = 1 + (lo - 0.5) * 0.05 + (mid - 0.5) * 0.025 + (gr - 0.5) * 0.04;
-          o.h = (gr - 0.5) * 0.7 + (gr2 - 0.5) * 0.5 + (mid - 0.5) * 0.25;
-          o.r = (gr - 0.5) * 0.06;
+          // kritikas 4c9a: tinkas dėmėtas kaip debesys → žemo dažnio dėmės beveik pašalintos, lieka labai švelnus smulkus grūdėtumas
+          o.m = 1 + (lo - 0.5) * 0.008 + (mid - 0.5) * 0.008 + (gr - 0.5) * 0.026 + (gr2 - 0.5) * 0.012;
+          o.h = (gr - 0.5) * 0.5 + (gr2 - 0.5) * 0.3 + (mid - 0.5) * 0.05;
+          o.r = (gr - 0.5) * 0.04;
         }
       };
     },
