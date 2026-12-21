@@ -839,7 +839,7 @@
     });
     p._rev = (p._rev || 0) + 1;
     const isCh = (l) => l.b && (l.b.el || []).some((e) => e.k === 'opening' && changed.has(e.id) && changed.get(e.id).old.has(l.stage + '|' + l.id));
-    const lines = est0.lines.filter((l) => l.stage !== 'extras' && !isCh(l));
+    const lines = est0.lines.filter((l) => l.tag !== 'extras' && !isCh(l));
     const lvOf = new Map(est0.lines.filter(isCh).map((l) => [l.b.el.find((e) => e.k === 'opening').id, l.level]));
     changed.forEach(({ o }, id) => pricedOpening(o, lvOf.has(id) ? lvOf.get(id) : o.level).forEach((l) => lines.push(l)));
     const sum = (ls, k) => ls.reduce((s, l) => s + l[k], 0);

@@ -36,7 +36,7 @@ const srv = http.createServer((q, s) => {
       let fc = 0; p.levels.forEach((L) => { fc += N.FurnCheck.compute(p, L.idx).length; });
       // staliniai šviestuvai ant spintelių
       const lamps = p.items.filter((it) => it.cat === 'lamp-table');
-      const floating = lamps.filter((l) => { const ns = p.items.find((q) => q.cat === 'nightstand' && Math.hypot(q.x - l.x, q.y - l.y) < 2); const d = ns ? N.itemDims(ns) : null; return ns && Math.abs((l.z || 0) - d.h) > 1; }).length;
+      const floating = lamps.filter((l) => { const ns = p.items.find((q) => q.cat === 'nightstand' && q.level === l.level && Math.hypot(q.x - l.x, q.y - l.y) < 2); const d = ns ? N.itemDims(ns) : null; return ns && Math.abs((l.z || 0) - d.h) > 1; }).length;
       out.push({ id: t.id, rooms: rooms.length, noLight, n1, n2, fc, lamps: lamps.length, floating });
     }
     return out;

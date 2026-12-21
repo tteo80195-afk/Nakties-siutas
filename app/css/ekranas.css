@@ -1,0 +1,121 @@
+/* EKRANAS – išdėstymas ir sąsaja (js/ekranas-ui.js). Spalvos, tarpai ir spinduliai – app.css kintamieji. */
+
+/* ---------- 1) Pradžia: namo vaizdas fone, vienas aiškus pirmas pasirinkimas ---------- */
+#start.ek-start .us-home{position:relative;justify-content:flex-start;align-items:center;padding:48px clamp(24px,6vw,96px);
+  background:linear-gradient(90deg,var(--soft2) 0,var(--soft2) 30%,color-mix(in srgb,var(--soft2) 82%,transparent) 44%,color-mix(in srgb,var(--soft2) 0%,transparent) 66%),
+    url("../img/ekranas-pradzia.jpg") 0 50%/auto 100% no-repeat,var(--soft2)}
+#start.ek-start .us-hero .in{max-width:540px;margin:0;gap:20px}
+#start.ek-start .us-hero h1{font-size:clamp(32px,3.6vw,48px)}
+#start.ek-start .us-hero .us-lead{max-width:46ch}
+#start.ek-start .us-choices{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-top:4px}
+/* pirmas pasirinkimas – vienas didelis mygtukas */
+#start.ek-start .us-choices>.us-card.ek-pri{flex:1 1 100%;min-height:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:16px;row-gap:2px;padding:18px 24px;margin-bottom:10px;
+  border:0;border-radius:var(--r-lg,16px);background:var(--blue);color:#fff;box-shadow:0 10px 28px color-mix(in srgb,var(--blue) 30%,transparent)}
+#start.ek-start .us-choices>.us-card.ek-pri svg{stroke:#fff;margin:0;width:44px;height:44px;grid-row:1/3;grid-column:1}
+#start.ek-start .us-choices>.us-card.ek-pri b{font-size:22px;grid-row:1;grid-column:2;align-self:end}
+#start.ek-start .us-choices>.us-card.ek-pri span{color:color-mix(in srgb,#fff 82%,transparent);font-size:14px;grid-row:2;grid-column:2;align-self:start}
+#start.ek-start .us-choices>.us-card.ek-pri::after{content:"→";grid-row:1/3;grid-column:3;font-size:24px;line-height:1}
+#start.ek-start .us-choices>.us-card.ek-pri:hover{transform:translateY(-1px);box-shadow:0 14px 32px color-mix(in srgb,var(--blue) 38%,transparent)}
+/* kiti keliai – ramios nuorodos */
+#start.ek-start .ek-or{color:var(--mut);font-size:14px}
+#start.ek-start .us-choices>.us-card:not(.ek-pri),#start.ek-start .us-choices>[data-act=genwish]{min-height:0!important;padding:4px 0!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;
+  color:var(--blue)!important;font-size:15px!important;font-weight:500!important;line-height:1.3!important;flex-direction:row;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--blue) 35%,transparent)}
+#start.ek-start .us-choices>.us-card:not(.ek-pri) svg,#start.ek-start .us-choices>.us-card:not(.ek-pri) span,#start.ek-start .us-choices>[data-act=genwish]::before{display:none!important}
+#start.ek-start .us-choices>.us-card:not(.ek-pri) b{font-size:15px;font-weight:500}
+#start.ek-start .us-choices>.us-card:not(.ek-pri):hover{text-decoration-color:currentColor}
+#start.ek-start .us-links{margin-top:-14px}
+#start.ek-start .us-links .us-link{font-size:13.5px;color:var(--ink2)}
+/* versija – kompaktiškas jungiklis */
+#start.ek-start .us-version{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 12px;padding-top:16px}
+#start.ek-start .us-version h2{font-size:12px}
+#start.ek-start .us-vopts{display:flex;gap:2px;padding:3px;border-radius:var(--r-pill,999px);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#start.ek-start .us-vopt{padding:6px 14px;border:0;border-radius:var(--r-pill,999px);background:none;box-shadow:none}
+#start.ek-start .us-vopt b{font-size:14px}
+#start.ek-start .us-vopt b::before{display:none}
+#start.ek-start .us-vopt span{display:none}
+#start.ek-start .us-vopt.on{background:var(--card);box-shadow:0 1px 3px var(--shadow);color:var(--blue)}
+#start.ek-start .us-note{flex:1 1 100%}
+#start.ek-start .us-cont{padding:12px 14px;border-radius:var(--r-md,10px);background:color-mix(in srgb,var(--card) 88%,transparent)}
+#start.ek-start .us-recent{background:color-mix(in srgb,var(--soft2) 70%,transparent);border-radius:var(--r-md,10px)}
+#start.ek-start .us-recent ul{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+@media (max-width:1100px){
+  #start.ek-start .us-home{background:linear-gradient(90deg,var(--soft2) 0,color-mix(in srgb,var(--soft2) 88%,transparent) 50%,color-mix(in srgb,var(--soft2) 30%,transparent) 100%),url("../img/ekranas-pradzia.jpg") 47% 50%/cover no-repeat}
+}
+/* telefonas: vaizdas – viršuje, turinys – po juo */
+@media (max-width:640px){
+  #start.ek-start .us-home{align-items:flex-start;padding:212px 20px 28px;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--soft2) 0%,transparent) 120px,var(--soft2) 230px),url("../img/ekranas-pradzia.jpg") calc(50% - 0px) 0/auto 250px no-repeat,var(--soft2)}
+  #start.ek-start .us-hero h1{font-size:30px}
+  #start.ek-start .us-choices>.us-card.ek-pri{padding:16px 18px}
+  #start.ek-start .us-choices>.us-card.ek-pri svg{width:34px;height:34px}
+  #start.ek-start .us-choices>.us-card.ek-pri b{font-size:19px}
+}
+
+/* ---------- 3) 3D juosta: pagrindiniai mygtukai + „Daugiau“ ---------- */
+@media (min-width:701px){
+  #main .v3bar>.ek-hid{display:none!important}
+  #main .v3bar{flex-wrap:nowrap!important;gap:4px}
+  #main .v3bar>*{flex:none}
+  #main .v3bar #ekMore{display:inline-flex;align-items:center;gap:4px;padding-left:12px;padding-right:9px}
+  #main .v3bar #ekMore>span,#main .v3bar #ekMore .ek-l{display:inline!important}
+  #main .v3bar #ekMore .ic{width:16px;height:16px}
+  #main .v3bar #ekMore[aria-expanded=true]{background:var(--soft);color:var(--blue)}
+  #main .v3bar #v3fit .ek-l{margin-left:6px}
+}
+@media (min-width:1500px){
+  #main .v3bar #v3cut>span,#main .v3bar #v3fit>.ek-l{display:inline!important}
+  #main .v3bar #v3cut,#main .v3bar #v3fit{padding-left:10px;padding-right:12px}
+}
+@media (max-width:1499px){#main .v3bar #v3fit>.ek-l{display:none}}
+/* atidarytas stalčius – kameros mygtukai tik piktogramos, kad juosta tilptų vienoje eilutėje */
+@media (min-width:701px) and (max-width:1800px){
+  body[data-drawer] #main #v3cam .vb>span{display:none}
+  body[data-drawer] #main .v3bar #v3cut>span,body[data-drawer] #main .v3bar #v3fit>.ek-l{display:none!important}
+}
+.ek-mpop{position:absolute;z-index:6;width:260px;max-height:calc(100% - 64px);overflow:auto;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 32px var(--shadow)}
+.ek-mpop[hidden]{display:none}
+.ek-mpop .ek-mi{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:13.5px;text-align:left}
+.ek-mpop .ek-mi:hover,.ek-mpop .ek-mi:focus-visible{background:var(--soft)}
+.ek-mpop .ek-mi .ic,.ek-mpop .ek-mi svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ek-mpop .ek-mi span{flex:1;min-width:0}
+.ek-mpop .ek-mi em{font-style:normal;font-size:11.5px;color:var(--blue);font-weight:600}
+.ek-mpop .ek-mi.on{color:var(--blue)}
+.ek-mpop .ek-dot{width:18px;height:18px;flex:none}
+.ek-mpop .mu{margin:6px 10px}
+
+/* ---------- 4) Rezultato santrauka (Dokumentai) ---------- */
+#pb .ek-sum{display:flex;flex-direction:column;gap:14px;padding-bottom:6px}
+#pb .ek-img{aspect-ratio:16/10;border-radius:var(--r-lg,16px);background:var(--soft2) center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--line)}
+#pb .ek-img.ek-noimg{background-image:url("../img/ekranas-pradzia.jpg")}
+#pb .ek-sh{display:flex;flex-direction:column;gap:2px}
+#pb .ek-sh h2{margin:0;font-size:20px;line-height:1.2;color:var(--ink);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+#pb .ek-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pb .ek-kpi>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:var(--r-md,10px);background:var(--soft);min-width:0}
+#pb .ek-kpi span{font-size:12px;color:var(--mut)}
+#pb .ek-kpi b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2}
+#pb .ek-kpi small{font-size:11px;color:var(--mut)}
+#pb .ek-kpi .ek-k-pr{grid-column:1/-1;order:-1;background:var(--blue);color:#fff}
+#pb .ek-kpi .ek-k-pr span,#pb .ek-kpi .ek-k-pr small{color:color-mix(in srgb,#fff 80%,transparent)}
+#pb .ek-kpi .ek-k-pr b{font-size:22px}
+#pb .ek-picks{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+#pb .ek-picks>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);min-width:0}
+#pb .ek-picks dt{color:var(--mut);font-size:13px}
+#pb .ek-picks dd{margin:0;font-weight:600;font-size:13px;text-align:right;overflow-wrap:anywhere}
+#pb .ek-act{display:flex;flex-wrap:wrap;gap:8px}
+#pb .ek-act .btn{flex:1 1 auto}
+#pb details.ek-dl{border:1px solid var(--line);border-radius:var(--r-md,10px);padding:0 12px}
+#pb details.ek-dl>summary{display:flex;flex-direction:column;gap:2px;padding:12px 0 12px 22px;cursor:pointer;list-style:none;position:relative}
+#pb details.ek-dl>summary::-webkit-details-marker{display:none}
+#pb details.ek-dl>summary::before{content:"▸";position:absolute;left:2px;top:12px;color:var(--mut);transition:transform .15s}
+#pb details.ek-dl[open]>summary::before{transform:rotate(90deg)}
+#pb details.ek-dl>summary b{font-size:15px}
+#pb details.ek-dl>summary .mu{font-size:12.5px}
+#pb details.ek-dl[open]{padding-bottom:12px}
+#pb details.ek-dl>div:first-of-type>h2:first-child,#pb details.ek-dl .doc-top{display:none}
+#pb details.ek-dl>div{margin-top:8px}
+@media (max-width:420px){#pb .ek-picks{grid-template-columns:1fr}}
+
+/* ---------- 5) Kainos juosta ir antraštė ---------- */
+#pstrip{gap:18px}
+#pstrip .ps-i+.ps-i{padding-left:16px;border-left:1px solid var(--line)}
+#pstrip .ps-i>b{overflow:hidden;text-overflow:ellipsis}

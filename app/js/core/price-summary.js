@@ -40,17 +40,21 @@
     const ctx = S.prepare(p, base, args);
     const x = S.simulate(p, base, start, { ctx, events: false }).detail;
     const D = ctx.D, out = [];
-    const L = (kind, id, name, qty, unit, price, f) => {
+    /* 2026-12-21 (kritika S1): jokių atskirų „priedų“ – eilutė rašoma į atitinkamą sąmatos etapą (stage), o žyma tag: 'extras' tik atpažįsta grafiko priedą
+       (schedule.js jų netraukia į etapų kainą). Etapas: grafiko etapo sąmatos etapas, priemonės – pagal MSTAGE, kita – paruošiamieji. */
+    const MSTAGE = { temproof: 'roof', earlyorder: 'openings', quickscreed: 'interior', n50mid: 'mep', eso: 'mep', heating: 'shell', winter: 'shell', crew: 'shell' };
+    const STG = (s) => (s && s.est && s.est[0]) || 'prep';
+    const L = (kind, id, name, qty, unit, price, f, stg) => {
       const tt = qty * price;
       if (!(qty > 0) || Math.abs(tt) < 0.005) return;
-      out.push({ stage: 'extras', sub: kind, id, name, qty, unit, m: 0, d: tt, t: tt, h: 0, src: 'est', level: null, mult: 1, tag: 'extras', unitPrice: price, b: { f, el: [] } });
+      out.push({ stage: stg || MSTAGE[String(kind).replace(/^mit:/, '')] || 'prep', sub: kind, id, name, qty, unit, m: 0, d: tt, t: tt, h: 0, src: 'est', level: null, mult: 1, tag: 'extras', unitPrice: price, b: { f, el: [] } });
     };
     const sn = (s) => t(s.name);
-    ctx.stages.forEach((s) => { if (s.notInEst && s.mapped) L('notInEst', 'GRF-NIE', t('Darbai, kurių nėra sąmatoje') + ' – ' + sn(s), 1, 'kompl.', s.mapped, t('grafiko etapas {s}: {k} % × sąmata be priedų {v}', { s: s.id, k: nf(s.share, 1), v: E(base.total) })); });
+    ctx.stages.forEach((s) => { if (s.notInEst && s.mapped) L('notInEst', 'GRF-NIE', t('Darbai, kurių nėra sąmatoje') + ' – ' + sn(s), 1, 'kompl.', s.mapped, t('grafiko etapas {s}: {k} % × sąmata be priedų {v}', { s: s.id, k: nf(s.share, 1), v: E(base.total) }), STG(s)); });
     const geoOut = ctx.mit.geology ? 0 : ctx.geologyCost || 0;
-    if (geoOut) L('geology', 'GRF-GEO', t('Geologiniai tyrimai neužsakyti (išbraukta iš sąmatos)'), 1, 'kompl.', -geoOut, t('priemonė „geologiniai tyrimai“ išjungta'));
+    if (geoOut) L('geology', 'GRF-GEO', t('Geologiniai tyrimai neužsakyti (išbraukta iš sąmatos)'), 1, 'kompl.', -geoOut, t('priemonė „geologiniai tyrimai“ išjungta'), 'prep');
     const mappedIn = ctx.stages.filter((s) => !s.notInEst).reduce((a, s) => a + s.mapped, 0), other = mappedIn - (base.total - geoOut);
-    if (Math.abs(other) >= 0.005) L('other', 'GRF-KIT', t('Kiti grafiko pokyčiai'), 1, 'kompl.', other, t('sąmatos eilutės be grafiko etapo'));
+    if (Math.abs(other) >= 0.005) L('other', 'GRF-KIT', t('Kiti grafiko pokyčiai'), 1, 'kompl.', other, t('sąmatos eilutės be grafiko etapo'), 'prep');
     const mitAdd = ctx.mitAdd || {};
     D.mitigations.forEach((m) => {
       const v = mitAdd[m.id]; if (!v) return;
@@ -62,8 +66,8 @@
     x.stages.forEach((s, i) => {
       const st = ctx.stages[i];
       const w = s.cold > 0 ? st.mapped * wp : 0, h = s.heat > 0 ? s.heat * ctx.heatPerDay : 0;
-      if (w) L('winter', 'GRF-ZIE', t('Žiemos priemonės') + ' – ' + sn(st), 1, 'kompl.', w, t('{c} šaltų d. (< +5 °C): {k} % × etapo kaina {v}', { c: s.cold, k: nf(wp * 100, 1), v: E(st.mapped) }));
-      if (h) L('heat', 'GRF-SIL', t('Laikinas šildymas') + ' – ' + sn(st), s.heat * ctx.area, 'm²·d', ctx.heatPerDay / ctx.area, t('{d} šildymo sezono d. × {a} m² × ≈ {k} €/m²·d – prielaida, tikslinama', { d: s.heat, a: nf(ctx.area, 1), k: nf(ctx.heatPerDay / ctx.area, 2) }));
+      if (w) L('winter', 'GRF-ZIE', t('Žiemos priemonės') + ' – ' + sn(st), 1, 'kompl.', w, t('{c} šaltų d. (< +5 °C): {k} % × etapo kaina {v}', { c: s.cold, k: nf(wp * 100, 1), v: E(st.mapped) }), STG(st));
+      if (h) L('heat', 'GRF-SIL', t('Laikinas šildymas') + ' – ' + sn(st), s.heat * ctx.area, 'm²·d', ctx.heatPerDay / ctx.area, t('{d} šildymo sezono d. × {a} m² × ≈ {k} €/m²·d – prielaida, tikslinama', { d: s.heat, a: nf(ctx.area, 1), k: nf(ctx.heatPerDay / ctx.area, 2) }), STG(st));
     });
     xmemo.set(p, { key, lines: out });
     return out.map((l) => Object.assign({}, l));
@@ -94,7 +98,7 @@
     const A = N.App;
     const est = o.est || (A && A.p === p && A.est ? A.est() : N.estimate(p));
     const cp = typeof o.cp === 'function' ? o.cp : (v) => v;
-    const xl = est.lines.filter((l) => l.stage === 'extras');
+    const xl = est.lines.filter((l) => l.tag === 'extras');
     const sub = est.subtotal != null ? est.subtotal : est.total - xl.reduce((a, l) => a + l.t, 0);
     const g = new Map();
     xl.forEach((l) => {
@@ -111,14 +115,15 @@
         missing: (U.missing || []).map((l) => ({ id: l.id, name: l.name, qty: l.qty, unit: l.unit })), loPct: est.total ? Math.round((U.lo / est.total - 1) * 100) : 0, hiPct: est.total ? Math.round((U.hi / est.total - 1) * 100) : 0, checkedPct: Math.round(U.checkedShare * 100) };
     }
     const addSum = adds.reduce((a, x) => a + x.amount, 0);
-    return { base: cp(sub), adds, addSum, total: cp(est.total), p50: M ? cp(M.mc.p50.cost) : null, p90: M ? cp(M.mc.p90.cost) : null, n: M ? M.mc.n : 0, unc, sim: !!M, system: M ? M.ctx.system : null, lines: xl.length };
+    // 2026-12-21: priedai jau sąmatos etapuose – viena suma, atskirų „priedų“ eilučių nėra (parts – tik informacijai: kas iš grafiko įtraukta)
+    return { base: cp(est.total), adds: [], addSum: 0, parts: adds, partsSum: addSum, total: cp(est.total), p50: M ? cp(M.mc.p50.cost) : null, p90: M ? cp(M.mc.p90.cost) : null, n: M ? M.mc.n : 0, unc, sim: !!M, system: M ? M.ctx.system : null, lines: xl.length };
   }
 
   const sign = (v) => (v < 0 ? '− ' : '+ ') + E(Math.abs(v));
   /** „Sąmata be priedų 180 689 € + priedai pagal grafiką 5 842 € = 186 531 €“ (rodomos sumos suapvalintos, skaičiuojama pilnu tikslumu) */
   const eqText = (S) => (S.adds.length
     ? t('Sąmata be priedų {a} {s} priedai pagal grafiką {b} = {c}', { a: E(S.base), s: S.addSum < 0 ? '−' : '+', b: E(Math.abs(S.addSum)), c: E(S.total) })
-    : t('Sąmata {a} (priedų pagal grafiką nėra)', { a: E(S.base) }));
+    : t('Sąmata {a}', { a: E(S.total) }));
   /** „Su rizikomis (500 scenarijų): P50 188 639 €, P90 194 989 €“ */
   const rangeText = (S) => (S.p50 == null ? '' : t('Su rizikomis ({n} scenarijų): P50 {a}, P90 {b}', { n: S.n, a: E(S.p50), b: E(S.p90) }));
   /** GRK-06 intervalas (rezervo nėra – savininko sprendimas 2026-12-20). */
@@ -134,7 +139,7 @@
     let h = `<div class="price1${o.cls ? ' ' + o.cls : ''}" data-base="${S.base}" data-total="${S.total}"${S.p50 != null ? ` data-p50="${S.p50}" data-p90="${S.p90}"` : ''}>`;
     if (o.title) h += `<p class="pr-h">${esc(o.title)}</p>`;
     h += `<p class="pr-eq">${nb(eqText(S))}</p><div class="pr-l">`;
-    h += row('pr-b', t('Tarpinė suma (sąmata be priedų)'), E(S.base));
+    if (S.adds.length) h += row('pr-b', t('Tarpinė suma (sąmata be priedų)'), E(S.base));
     S.adds.forEach((a) => { h += row('pr-a', (a.amount < 0 ? '− ' : '+ ') + a.name, E(Math.abs(a.amount))); });
     // kritiko radinys (a): kai kaina jau rodoma dideliu skaičiumi (app.js „Namo kaina“) – o.total === false praleidžia pasikartojančią „Iš viso“ eilutę
     if (o.total !== false) h += row('pr-t', t('Iš viso (statybos kaina)'), E(S.total));
