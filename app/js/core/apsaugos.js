@@ -152,6 +152,20 @@
     return g || (p.openings || []).some((o) => o && o.level === r.level && num(o.x) && edgeDist([o.x, o.y], r.pts) < 25);
   };
 
+  /** Persidengimo plotas (cm², apytiksliai tinkleliu) su kita to paties aukšto vidaus patalpa; grąžina tą patalpą, jei > 1 m². */
+  function overlapWith(p, r) {
+    const bb = G().bbox(r.pts), A = G().absArea(r.pts);
+    if (A < 2e4) return null;
+    for (const q of sameLevel(p, r)) {
+      const qb = G().bbox(q.pts);
+      if (qb.x0 >= bb.x1 || qb.x1 <= bb.x0 || qb.y0 >= bb.y1 || qb.y1 <= bb.y0) continue;
+      const x0 = Math.max(bb.x0, qb.x0), x1 = Math.min(bb.x1, qb.x1), y0 = Math.max(bb.y0, qb.y0), y1 = Math.min(bb.y1, qb.y1), st = Math.max(10, Math.min(x1 - x0, y1 - y0) / 12);
+      let n = 0;
+      for (let x = x0 + st / 2; x < x1; x += st) for (let y = y0 + st / 2; y < y1; y += st) if (G().inPoly([x, y], r.pts) && G().inPoly([x, y], q.pts)) n++;
+      if (n * st * st > 1e4) return q;
+    }
+    return null;
+  }
   /** Kitos to paties aukšto vidaus patalpos. */
   const sameLevel = (p, r) => p.rooms.filter((q) => q !== r && q.level === r.level && !isOut(q) && q.pts && q.pts.length >= 3);
   /** Mažiausias atstumas tarp dviejų daugiakampių (cm) ir artimiausių taškų pora [iš A, iš B]. */
@@ -192,6 +206,9 @@
         if (sp) { /* tuštuma (antresolė) ir neįrengta pastogė gali būti bet kokio dydžio */ }
         else if (A > max + 1) out.push(Object.assign({ code: 'big', lim: max, msg: tr('„{n}“ labai didelis – {a} m². Didžiausias kambarys – {m} m² (garažas – {g} m²).', { n: nm, a: fmt(A / 1e4, 0), m: LIM.roomMax / 1e4, g: LIM.garageMax / 1e4 }) }, base));
         else if (A < LIM.roomMin - 1) out.push(Object.assign({ code: 'small', lim: LIM.roomMin, msg: tr('„{n}“ labai mažas – {a} m². Mažiausias kambarys – {m} m².', { n: nm, a: fmt(A / 1e4, 1), m: LIM.roomMin / 1e4 }) }, base));
+        // kritikas b5a1 (1): kambarys uždėtas ant kito to paties aukšto kambario – persidengti negali; „Pataisyti“ perstumia šalia
+        const ov = overlapWith(p, r);
+        if (ov) out.push(Object.assign({ code: 'overlap', msg: tr('„{n}“ uždėtas ant „{m}“ – kambariai negali persidengti. „Pataisyti“ perstums jį šalia.', { n: nm, m: rName(ov) }) }, base));
         // kritikas 4 (3): kambarys atskirtas nuo namo (to paties aukšto) – įspėjimas, „Pataisyti“ pritraukia prie namo
         if (detached(p, r)) out.push(Object.assign({ code: 'apart', msg: tr('„{n}“ atskirtas nuo namo – nesiliečia su kitais kambariais.', { n: nm }) }, base));
         if (r.level > 0 && lvIds.has(r.level - 1)) {
@@ -306,6 +323,14 @@
       return r.pts.length >= 3;
     }
     if (iss.code === 'apart') return attach(p, r, sameLevel(p, r).map((q) => q.pts));
+    if (iss.code === 'overlap') { // artimiausia vieta, kur kambarys nesidengia su kitais (liečiasi kraštu – bendra siena)
+      const others = sameLevel(p, r).map((q) => q.pts), bb = G().bbox(r.pts);
+      const inner = samples(r.pts, true).filter((q) => G().inPoly(q, r.pts) && edgeDist(q, r.pts) > 15);
+      const sh = findShift(inner.length ? inner : samples(r.pts, true), (q) => !others.some((P) => G().inPoly(q, P) && edgeDist(q, P) > 5), Math.max(bb.w, bb.h) * 2);
+      if (!sh) return false;
+      r.pts = shift(r.pts, sh[0], sh[1]);
+      return true;
+    }
     if (iss.code === 'float') {
       const sup = supportOf(p, r.level);
       if (!sup.length) return false;

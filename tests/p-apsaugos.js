@@ -122,7 +122,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await pg.evaluate((id) => { N.App.p.rooms = N.App.p.rooms.filter((r) => r.id !== id); N.App.commit(); }, id); // perkeltas miegamasis – kad kabinetai nebūtų „atskirti“ nuo jo
   await hide();
   await add(R(0, 0, 600, 300), 'office'); await wait(150);
-  await add(R(450, 0, 250, 250), 'office'); await wait(150); // ~1 m konsolė už penkiakampio – leidžiama
+  await add(R(600, 100, 150, 150), 'office'); await wait(150); // ~1 m konsolė už penkiakampio – leidžiama (šalia, ne ant kito kambario)
   t = await toast();
   chk(!t.on, 'Kambarys virš apatinio (ir 1 m konsolė) – be pranešimo', t.txt);
   await pg.evaluate(() => N.App.setLevel(0));
@@ -135,6 +135,16 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await fixClick(); await wait(150);
   const ap = await pg.evaluate((id) => { const r = N.App.p.rooms.find((x) => x.id === id); return { left: N.Apsaugos.check(N.App.p).filter((i) => i.id === id).map((i) => i.code), a: N.G.absArea(r.pts) / 1e4, det: N.Apsaugos.detached(N.App.p, r) }; }, id);
   chk(!ap.det && !ap.left.includes('apart') && Math.abs(ap.a - 12) < 0.1, '„Pataisyti“ pritraukia kambarį prie namo (plotas tas pats)', JSON.stringify(ap));
+  await pg.evaluate((id) => { N.App.p.rooms = N.App.p.rooms.filter((r) => r.id !== id); N.App.commit(); }, id);
+
+  // 6c. kritikas b5a1 (1): kambarys ant kito kambario – pranešimas, „Pataisyti“ perstumia šalia (nesidengia)
+  await hide();
+  id = await add(R(100, 100, 300, 300), 'bedroom'); await wait(150);
+  t = await toast();
+  chk(t.on && /negali persidengti/.test(t.txt) && t.btn === 'Pataisyti', 'Kambarys ant kito kambario – pranešimas su „Pataisyti“', t.txt);
+  await fixClick(); await wait(150);
+  const ovx = await pg.evaluate((id) => N.Apsaugos.check(N.App.p).filter((i) => i.id === id).map((i) => i.code), id);
+  chk(!ovx.includes('overlap'), '„Pataisyti“ perstumia kambarį šalia – nebesidengia', ovx.join(','));
   await pg.evaluate((id) => { N.App.p.rooms = N.App.p.rooms.filter((r) => r.id !== id); N.App.commit(); }, id);
 
   // 7. už sklypo: kambarys ir daiktas
