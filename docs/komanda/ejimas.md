@@ -4,5 +4,5 @@
 - **Valdymas:** WASD + pelė, Shift – bėgimas, dukart W – risnojimas, C – lėtas, M – garsas; pultelis: kairė lazdelė (lėtas / ėjimas / risnojimas), dešinė – žvilgsnis, A/L3/RT – bėgti, X/Y – durys, B – lėtas.
 - **Garsai:** parketas / plytelės / žolė / laiptai / kilimas pagal `floor`, ir pirmu asmeniu; durys; numatytai įj. tyliai (0,25), „♪ Garsas“ vaikštant.
 - **Kokybė:** Žema – be rankos IK ir galvos sluoksnių, be gylio paruošimo (pėdų IK lieka); Vidutinė – visa; Aukšta – + pečių kvėpavimas. Animacija ~0,05 ms/kadr.
-- **Testai:** `ejimas-busenos` 23/23, `ejimas-laiptai-durys` 23/23; P `p-figura` 24/25 (→ P: 40→60 kadrų); Q `kokybe-sprintas` ĖJIMAS E1–E3, S1–S2 žali.
+- **Testai:** `ejimas-busenos` 23/23, `ejimas-laiptai-durys` 23/23; P `p-ejimas` 25/25, `p-figura` 24/25 (→ P: 40→60 kadrų); Q `kokybe-sprintas` ĖJIMAS E1–E3, S1–S2 žali; Q `kokybe-vaikscioti` – tie patys 5 P kritimai ir be mano failų (regresijų nėra).
 - **→ P:** galima sulieti `darbas/ejimas` – smulkiai `docs/komanda/p.md` „← ĖJIMAS 33“.
