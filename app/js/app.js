@@ -172,6 +172,7 @@
       if (this.viewOnly && N.RFI) { N.RFI.guard(this); return; } // GRK-16 peržiūros režimas: modelio pakeitimai atstatomi
       this.p._rev = (this.p._rev || 0) + 1;
       if (N.Apsaugos) N.Apsaugos.sanitize(this.p); // E12: saugiklis prieš istoriją ir išsaugojimą
+      if (N.Apsaugos && N.Apsaugos.enforce) N.Apsaugos.enforce(this); // kritikas 4 (2): kambarys > 150 m² (garažas > 250) – sumažinamas iki ribos prieš istoriją
       if (this.hist.commit(this.p)) this.save();
       this.renderUndo();
       this.renderFloors();

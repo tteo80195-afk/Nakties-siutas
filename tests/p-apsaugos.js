@@ -62,33 +62,36 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const area = (id) => pg.evaluate((id) => { const r = N.App.p.rooms.find((x) => x.id === id); return r ? N.G.absArea(r.pts) / 1e4 : null; }, id);
   const R = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 
-  // 2. per didelis kambarys
+  // 2. per didelis kambarys – savininko sprendimas (kritikas 4 (2)): griežta riba – sukurti didesnio neleidžiama, iškart sumažinama iki 150 m²,
+  //    pranešime „Padalinti į du“ (pradinė forma padalinama į dalis ≤ 150 m²); vienas atšaukimo žingsnis
   await hide();
+  const nU0 = await pg.evaluate(() => N.App.hist.u.length);
   let id = await add(R(0, 0, 1300, 1250), 'living'); await wait(150);
   let t = await toast();
-  chk(t.on && /labai didelis/.test(t.txt) && t.btn === 'Pataisyti', '162 m² kambarys – švelnus pranešimas su „Pataisyti“', JSON.stringify(t));
+  const a0 = await area(id);
+  chk(a0 > 145 && a0 <= 150 && t.on && /sumažintas iki 150/.test(t.txt) && /Padalinti/.test(t.btn || ''), '162 m² kambarys – iškart sumažintas iki 150 m², pranešimas su „Padalinti“', JSON.stringify({ a0, t }));
+  chk(await pg.evaluate((n) => N.App.hist.u.length === n + 1, nU0), 'Sumažinimas – tame pačiame žingsnyje (vienas atšaukimas)');
   const nU = await pg.evaluate(() => N.App.hist.u.length);
   await fixClick(); await wait(150);
-  const a1 = await area(id);
-  chk(a1 > 145 && a1 <= 150, '„Pataisyti“ sumažina iki 150 m²', a1);
-  chk(await pg.evaluate((n) => N.App.hist.u.length === n + 1, nU), 'Taisymas – vienas atšaukimo žingsnis');
+  const sp = await pg.evaluate(() => N.App.p.rooms.filter((r) => r.level === 0 && r.type === 'living').map((r) => N.G.absArea(r.pts) / 1e4));
+  chk(sp.length === 2 && sp.every((x) => x <= 150) && Math.abs(sp[0] + sp[1] - 162.5) < 0.5, '„Padalinti į du“ – du kambariai ≤ 150 m², kartu 162,5 m²', JSON.stringify(sp));
+  chk(await pg.evaluate((n) => N.App.hist.u.length === n + 1, nU), 'Padalinimas – vienas atšaukimo žingsnis');
   await pg.evaluate(() => N.App.undo()); await wait(100);
-  chk(Math.abs((await area(id)) - 162.5) < 0.1, 'Atšaukus – grįžta 162,5 m²', await area(id));
-  await pg.evaluate((id) => { N.App.p.rooms = N.App.p.rooms.filter((r) => r.id !== id); N.App.commit(); }, id);
+  chk(Math.abs((await area(id)) - a0) < 0.1, 'Atšaukus padalinimą – vėl vienas 150 m² kambarys', await area(id));
+  await pg.evaluate(() => { N.App.p.rooms = N.App.p.rooms.filter((r) => r.level !== 0 || r.type !== 'living'); N.App.commit(); });
 
-  // 3. garažas: 200 m² – be pranešimo, 260 m² – su pranešimu
+  // 3. garažas: 200 m² – be pranešimo, 260 m² – sumažinamas iki 250 m²
   await hide();
   id = await add(R(0, 0, 2000, 1000), 'garage'); await wait(150);
   t = await toast();
-  chk(!(t.on && /labai didelis/.test(t.txt)), 'Garažas 200 m² – be pranešimo (garažo riba 250 m²)', t.txt);
+  chk(!(t.on && /sumažintas|labai didelis/.test(t.txt)) && Math.abs((await area(id)) - 200) < 0.5, 'Garažas 200 m² – be pranešimo (garažo riba 250 m²)', t.txt);
   await pg.evaluate((id) => { N.App.p.rooms = N.App.p.rooms.filter((r) => r.id !== id); N.App.commit(); }, id);
   await hide();
   id = await add(R(0, 0, 2000, 1300), 'garage'); await wait(150);
   t = await toast();
-  chk(t.on && /labai didelis/.test(t.txt), 'Garažas 260 m² – pranešimas', t.txt);
-  await fixClick(); await wait(150);
-  chk((await area(id)) <= 250, 'Garažas sumažintas iki 250 m²', await area(id));
+  chk(t.on && /sumažintas iki 250/.test(t.txt) && (await area(id)) <= 250, 'Garažas 260 m² – iškart sumažintas iki 250 m², pranešimas', t.txt);
   await pg.evaluate((id) => { N.App.p.rooms = N.App.p.rooms.filter((r) => r.id !== id); N.App.commit(); }, id);
+  await wait(1200); await hide(); // kitų modulių pranešimai (stogas) praeina
 
   // 4. per mažas kambarys – ištrinamas (tuščias)
   await hide();
@@ -102,7 +105,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   // 5. laisvos formos: penkiakampis, 9 × 1 m koridorius
   await hide();
   await add([[0, 0], [600, 0], [700, 400], [300, 700], [-100, 400]], 'living'); await wait(150);
-  await add(R(0, 800, 900, 100), 'corridor'); await wait(150);
+  await add(R(0, 700, 900, 100), 'corridor'); await wait(150); // liečiasi su penkiakampiu (atskirtas kambarys – kitas pranešimas)
   t = await toast();
   const isI = await pg.evaluate(() => N.Apsaugos.check(N.App.p).map((i) => i.msg));
   chk(!t.on && !isI.length, 'Penkiakampis ir 9 × 1 m koridorius – be pranešimų', t.txt + ' ' + isI.join(';'));
@@ -116,12 +119,23 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   await fixClick(); await wait(200);
   let left = await pg.evaluate((id) => N.Apsaugos.check(N.App.p).filter((i) => i.id === id).map((i) => i.code), id);
   chk(!left.length, '„Pataisyti“ perkelia virš pirmo aukšto', left.join(','));
+  await pg.evaluate((id) => { N.App.p.rooms = N.App.p.rooms.filter((r) => r.id !== id); N.App.commit(); }, id); // perkeltas miegamasis – kad kabinetai nebūtų „atskirti“ nuo jo
   await hide();
   await add(R(0, 0, 600, 300), 'office'); await wait(150);
   await add(R(450, 0, 250, 250), 'office'); await wait(150); // ~1 m konsolė už penkiakampio – leidžiama
   t = await toast();
   chk(!t.on, 'Kambarys virš apatinio (ir 1 m konsolė) – be pranešimo', t.txt);
   await pg.evaluate(() => N.App.setLevel(0));
+
+  // 6b. kritikas 4 (3): kambarys atskirtas nuo namo – pranešimas, „Pataisyti“ pritraukia prie namo (plotas nepakinta)
+  await hide();
+  id = await add(R(2200, 100, 400, 300), 'bedroom'); await wait(150);
+  t = await toast();
+  chk(t.on && /atskirtas nuo namo/.test(t.txt) && t.btn === 'Pataisyti', 'Atskirtas kambarys – pranešimas su „Pataisyti“', t.txt);
+  await fixClick(); await wait(150);
+  const ap = await pg.evaluate((id) => { const r = N.App.p.rooms.find((x) => x.id === id); return { left: N.Apsaugos.check(N.App.p).filter((i) => i.id === id).map((i) => i.code), a: N.G.absArea(r.pts) / 1e4, det: N.Apsaugos.detached(N.App.p, r) }; }, id);
+  chk(!ap.det && !ap.left.includes('apart') && Math.abs(ap.a - 12) < 0.1, '„Pataisyti“ pritraukia kambarį prie namo (plotas tas pats)', JSON.stringify(ap));
+  await pg.evaluate((id) => { N.App.p.rooms = N.App.p.rooms.filter((r) => r.id !== id); N.App.commit(); }, id);
 
   // 7. už sklypo: kambarys ir daiktas
   await hide();
