@@ -110,8 +110,11 @@ const perOp = Object.keys(ext).reduce((s, k) => s + 2 * (ext[k][0] + ext[k][1]),
 const Henv = uaWalls + uaRoof + uaFloor + uaWin + uaDoor + uaEdge + perOp * U_REF.psiOp;
 const HenvA = wallsE * U_REF.wall + roofE * U_REF.roof + floorE * U_REF.floor * fF + winA * U_REF.win + aO('d1') * U_REF.door + Pax * U_REF.psiFw + perOp * U_REF.psiOp;
 const V = naud * H;
-// langų azimutai: š. siena (y=0) 0°, įstriža ŠR 45°, rytų (x=1200) 90°, pietų (y=1000) 180°; šešėliavimas 0,8
-const az = { w1: 0, w2: 45, w3: 90, w4: 0, w5: 180, w6: 180 };
+// langų kryptys plane (0° – plano viršus, pagal laikrodį): viršutinė siena (y=0) 0°, įstriža 45°, dešinė (x=1200) 90°, apatinė (y=1000) 180°
+// savininko sprendimas 2026-12-20 (numatytoji šiaurė): projektas be p.site.north → įėjimas iš šiaurės. Lauko durys d1 – kairėje sienoje (x = 0),
+// išorinė normalė į plano kairę (270°) → šiaurė = 270°; lango azimutas = plano kryptis − šiaurė (0 – š., 90 – r.). Šešėliavimas 0,8
+const NORTH = 270, plan = { w1: 0, w2: 45, w3: 90, w4: 0, w5: 180, w6: 180 };
+const az = Object.fromEntries(Object.entries(plan).map(([k, a]) => [k, (a - NORTH + 360) % 360])); // w1 90, w2 135, w3 180, w4 90, w5 270, w6 270
 const M = monthly({ Ah: naud, V, UA: uaWalls + uaRoof + uaFloor + uaWin + uaDoor + uaEdge, Aenv: wallsE + roofE + floorE + winA + aO('d1'),
   ref: { walls: wallsE, roof: roofE, floor: floorE * fF, win: winA, doors: aO('d1') }, win: win.map((k) => [aO(k), az[k], 0.8]), solar: 3 });
 
@@ -216,6 +219,7 @@ module.exports = {
     { k: 'HenvA', label: 'Henv(A++) norminis', v: HenvA, unit: 'W/K', get: 'En.HenvA', f: 'tie patys plotai su U(A++), Ψ(A++)' },
     { k: 'H', label: 'Bendras šilumos perdavimo koef. H', v: M.H, unit: 'W/K', get: 'En.H', f: 'Htr (+0,02·Aenv) + Hve' },
     { k: 'C1', label: 'C1 (energinio naudingumo rodiklis)', v: M.C1, unit: '', get: 'En.C1', f: 'mėnesinis balansas: QPRn / QN.PRn' },
+    { k: 'north', label: 'Numatytoji šiaurė (įėjimas iš šiaurės; savininko sprendimas 2026-12-20)', v: NORTH, unit: '°', get: 'p.site.north', f: 'lauko durys d1 kairėje sienoje → šiaurė 270°' },
     { k: 'C2', label: 'C2 (karštas vanduo)', v: M.C2, unit: '', get: 'En.C2', f: 'mėnesinis PV paskirstymas' },
     { k: 'Kers', label: 'Kers (atsinaujinanti / neatsinaujinanti)', v: M.Kers, unit: '', get: 'En.Kers', f: 'aplinkos šiluma + PV / tinklo elektra' },
     { k: 'cls-hand', label: 'Energinė klasė pagal rankinius C1, C2, Kers, Henv', v: cls, get: 'En.cls', f: `C1 ${M.C1.toFixed(3)} < 0,30, C2 ${M.C2.toFixed(3)} ≤ 0,70, Kers ${M.Kers.toFixed(2)} > 1, Henv ≤ Henv(A++)` },

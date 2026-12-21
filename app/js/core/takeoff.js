@@ -363,9 +363,12 @@
       const tB = B('žemės darbų tūris iš sklypo reljefo (aukščio taškai) ir grindų altitudės – Terrain.earthworks', [{ k: 'site' }, { k: 'level', li: g0 }]);
       // TK-262: kartu su žeme po namu (grindų pagrindas −45 cm; ew.house) – ew.cutAll / ew.fillAll
       // D3 (TIKSLUMAS.md, savininko sprendimas 2026-12-20 – variantas B, sluoksnis 0,25 m): augalinį gruntą po namu jau nuima PAR-04, todėl iškasos po namu
-      // tūris mažinamas pėdsakas × 0,25 m (ne daugiau nei iškasama po namu); lygiame sklype (ew.house.cut = 0) poveikio nėra
-      const TOPSOIL_T = 0.25, hTop = ew.house && ew.house.cut > 0 ? Math.min(ew.house.cut, X.foot0 * TOPSOIL_T) : 0;
-      const eC = (ew.cutAll != null ? ew.cutAll : ew.cut) - hTop, eF = ew.fillAll != null ? ew.fillAll : ew.fill;
+      // tūris mažinamas pėdsakas × 0,25 m (ne daugiau nei iškasama toje vietoje). Tai jau daro Terrain.earthworks (ew.house.cut – be sluoksnio,
+      // ew.house.topsoil – atmestas tūris); čia tik paaiškinimui – antrą kartą neatimama (2026-12-21: K ir L abu atėmė → iškasa po namu −2 × sluoksnis).
+      // Senesnis terrain.js be house.topsoil – atimama čia, kaip anksčiau.
+      const TOPSOIL_T = 0.25, inEw = !!(ew.house && ew.house.topsoil != null);
+      const hTop = inEw ? ew.house.topsoil : ew.house && ew.house.cut > 0 ? Math.min(ew.house.cut, X.foot0 * TOPSOIL_T) : 0;
+      const eC = (ew.cutAll != null ? ew.cutAll : ew.cut) - (inEw ? 0 : hTop), eF = ew.fillAll != null ? ew.fillAll : ew.fill;
       // B8: PAM-04 – tik rūsio iškasa (found); reljefo žemės darbai – APL-ZEM-01 (iškasa ir grunto išvežimas)
       if (eC >= 0.5) add('prep', 'APL-ZEM-01', +eC.toFixed(1), { name: 'Žemės darbai šlaite – iškasa ir išvežimas', b: hTop > 0 ? B(`žemės darbų tūris iš sklypo reljefo (aukščio taškai) ir grindų altitudės – Terrain.earthworks; atmesta augalinio grunto po namu ${nf(hTop, 1)} m³ (pėdsakas × 0,25 m – jau nuimta PAR-04)`, [{ k: 'site' }, { k: 'level', li: g0 }]) : tB });
       if (eF >= 0.5) add('prep', 'PAR-06', +eF.toFixed(1), { b: tB });
