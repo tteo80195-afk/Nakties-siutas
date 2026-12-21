@@ -162,8 +162,9 @@
       { id: 'xps', name: 'XPS po išlyginamuoju sluoksniu', layers: (I) => [L('grindu-danga', 14), L('islyg', 70), L('hidroizol', 0), L('xps', I.floor * 10, { main: true }), L('betonas', 100), L('smelis', 200)] },
     ],
     slab: [
-      { id: 'gb', name: 'Monolitinė g/b perdanga 20 cm', set: { slabType: 'PER-01' }, layers: () => [L('grindu-danga', 14), L('islyg', 60), L('garso-izol', 30), L('gb-plokste', 200), L('tinkas-vid', 10)] },
-      { id: 'kiaurym', name: 'Kiaurymėtosios g/b plokštės 22 cm', set: { slabType: 'PER-01' }, near: true, layers: () => [L('grindu-danga', 14), L('islyg', 60), L('garso-izol', 30), L('kiaurym', 220), L('tinkas-vid', 10)] },
+      // PER-01 branduolyje (core/structure.js, struct-data.js) – kanalinės (kiaurymėtosios) g/b plokštės, 220 mm; monolitas – be atskiro įkainio
+      { id: 'kiaurym', name: 'Kanalinės (kiaurymėtosios) g/b plokštės 22 cm', set: { slabType: 'PER-01' }, layers: () => [L('grindu-danga', 14), L('islyg', 50), L('garso-izol', 16), L('kiaurym', 220), L('tinkas-vid', 10)] },
+      { id: 'gb', name: 'Monolitinė g/b perdanga 20 cm', set: { slabType: 'PER-01' }, near: true, layers: () => [L('grindu-danga', 14), L('islyg', 60), L('garso-izol', 30), L('gb-plokste', 200), L('tinkas-vid', 10)] },
       { id: 'medine', name: 'Medinė sijinė perdanga', set: { slabType: 'PER-02' }, layers: () => [L('grindu-danga', 14), L('osb', 22), L('vata-kark', 200, { frac: 0.1, m2: 'mediena' }), L('gk', 12.5)] },
       { id: 'clt', name: 'CLT perdanga 16 cm', set: { slabType: 'PER-02' }, near: true, layers: () => [L('grindu-danga', 14), L('islyg', 50), L('garso-izol', 30), L('clt', 160)] },
     ],
@@ -177,7 +178,7 @@
   const presetOf = (kind, id) => (PRESETS[kind] || []).find((x) => x.id === id) || null;
   const WALL_BY = { 'SIE-01': 'keram', 'SIE-02': 'akyt', 'SIE-03': 'silik', 'SIE-04': 'karkasas' };
   const FOUND_BY = { 'PAM-01': 'juostiniai', 'PAM-02': 'plokste', 'PAM-03': 'poliniai' };
-  const SLAB_BY = { 'PER-01': 'gb', 'PER-02': 'medine' };
+  const SLAB_BY = { 'PER-01': 'kiaurym', 'PER-02': 'medine' };
   const INS_MAT = { eps: 'eps-graf', wool: 'vata', pir: 'pir' };
 
   /** Projekto šiltinimo duomenys (N.insulOf – estimate.js; be jo – numatytieji storiai). */
@@ -204,7 +205,7 @@
     if (kind === 'wall') return WALL_BY[ex.structure || 'SIE-01'] || 'keram';
     if (kind === 'roof') return roofFlat(p) ? 'plokscias' : 'slaitinis';
     if (kind === 'floor') return (ex.foundation || 'PAM-01') === 'PAM-02' ? 'spp' : 'eps';
-    if (kind === 'slab') return SLAB_BY[ex.slabType || 'PER-01'] || 'gb';
+    if (kind === 'slab') return SLAB_BY[ex.slabType || 'PER-01'] || 'kiaurym';
     if (kind === 'found') return FOUND_BY[ex.foundation || 'PAM-01'] || 'juostiniai';
     return null;
   }
@@ -300,5 +301,8 @@
   }
   const isBuilder = (p) => (N.UIStart ? N.UIStart.version(p) === 'builder' : !!(p && p.ui && p.ui.version === 'builder'));
 
-  N.Statyb = Object.assign(N.Statyb || {}, { KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, isBuilder, presetOf, sigOf, insul });
+  /** Papildomi statybininko lango skirtukai (kiti statyb-*.js failai): S.tab({ id, name, html(p, app) → HTML, act?(el, app, ev) → true (pakeista – commit) | 'paint' }). */
+  const TABS = (N.Statyb && N.Statyb._tabs) || [];
+  const tab = (o) => { const i = TABS.findIndex((x) => x.id === o.id); if (i >= 0) TABS[i] = o; else TABS.push(o); };
+  N.Statyb = Object.assign(N.Statyb || {}, { _tabs: TABS, tab, KINDS, ORDER, MATS, PRESETS, airR, calc, defaults, get, set, applyPreset, reset, dR, uAdj, summary, isBuilder, presetOf, sigOf, insul });
 })();

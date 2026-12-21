@@ -92,13 +92,17 @@
     const wallL = stack('wall'), foundL = stack('found');
     const foundId = St.get(p, 'found').preset, foundDepth = foundId === 'juostiniai' ? 120 : foundId === 'poliniai' ? 60 : 45; // cm, schema
 
+    // stogo paviršiaus aukštis pjūvio taške (spindulys iš viršaus) – stogo sluoksniams ir sienų viršui (mansardoje siena baigiasi ties šlaitu)
+    const roofMeshes = this.root.children.filter((o) => o.userData.part === 'roof' && (!o.userData.pick || o.userData.pick.kind === 'roof'));
+    const rc = new T.Raycaster(), down = new T.Vector3(0, -1, 0);
+    const hitAt = (v) => { rc.set(to3(v, 80), down); const h = rc.intersectObjects(roofMeshes, true); return h.length ? h[0].point.y : null; };
     // 1) išorinės sienos ir pamatai po jomis
     levels.forEach((li) => {
       let G;
       try { G = N.levelGeom(p, li); } catch (e) { return; }
       const polys = polysOf(li);
       if (!polys.length) return;
-      const z0 = M(zOf(li)), z1 = M(zOf(li) + LV(li).height + (li === top ? 0 : LV(li).slab || 0));
+      const z0 = M(zOf(li)), zTop = M(zOf(li) + LV(li).height + (li === top ? 0 : LV(li).slab || 0));
       (G.walls || []).filter((w) => w.ext && w.kind !== 'fence').forEach((w) => {
         const u = ax === 'x' ? 0 : 1, v = 1 - u, a = w.a, c = w.b;
         if (!((a[u] - U0) * (c[u] - U0) < 0)) return;
@@ -111,7 +115,9 @@
         const dir = probe(-(half + 15)) ? 1 : probe(half + 15) ? -1 : 0; // +1: išorė – didėjančio v kryptimi
         if (!dir) return;
         let s = vc - dir * half; // vidinis sienos paviršius
-        wallL.forEach((l) => { const d = l.t * k; rect(s, s + dir * d, z0, z1, l.col, 'wall', l.name); s += dir * d; });
+        const hr = li >= 0 ? hitAt(vc) : null, z1 = hr != null && hr > z0 + 0.3 && hr < zTop ? hr : zTop; // žemas šlaitas (mansarda) – siena iki stogo
+        // rūsio (požeminio aukšto) sienos – pamatų / cokolio sluoksniai (g/b, hidroizoliacija, šiltinimas), antžeminės – sienos sluoksniai
+        (li < 0 ? foundL : wallL).forEach((l) => { const d = l.t * k; rect(s, s + dir * d, z0, z1, l.col, li < 0 ? 'found' : 'wall', l.name); s += dir * d; });
         if (li === lowest && z0 > -0.05) { // pamatai (schema): nuo grindų lygio žemyn
           let f = vc - dir * half;
           foundL.forEach((l) => { const d = l.t * k; rect(f, f + dir * d, z0 - M(foundDepth), z0, l.col, 'found', l.name); f += dir * d; });
@@ -133,9 +139,7 @@
         const base = M(zOf(top) + LV(top).height), Ls = stack('roof').filter((l) => l.kind !== 'vent' && l.name !== 'Stogo danga');
         iv.forEach(([v1, v2]) => { let h = base; Ls.forEach((l) => { rect(v1, v2, h, h + M(l.t), l.col, 'roof', l.name); h += M(l.t); }); });
       } else {
-        const meshes = this.root.children.filter((o) => o.userData.part === 'roof' && (!o.userData.pick || o.userData.pick.kind === 'roof'));
-        const rc = new T.Raycaster(), down = new T.Vector3(0, -1, 0), step = 12.5;
-        const hitAt = (v) => { rc.set(to3(v, 80), down); const h = rc.intersectObjects(meshes, true); return h.length ? h[0].point.y : null; };
+        const step = 12.5;
         iv.forEach(([v1, v2]) => {
           const pts = [];
           for (let v = v1; v <= v2 + 1e-6; v += step) pts.push([Math.min(v, v2), hitAt(Math.min(v, v2))]);
