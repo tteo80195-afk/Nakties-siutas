@@ -42,12 +42,12 @@ srv.listen(0, async () => {
   // numatytoji gatvė ir sudedamosios dalys
   const A = await pg.evaluate(() => {
     N.App.newFromTemplate('seimos-100'); const v = N.App.v3, p = N.App.p;
-    const parts = {}; v.root.children.forEach((o) => { const k = o.userData && o.userData.part; if (k && (k.startsWith('env-') || k.startsWith('gl-forest'))) parts[k] = (parts[k] || 0) + 1; });
+    const parts = {}; v.root.children.forEach((o) => { const k = o.userData && o.userData.part; if (k && (k.startsWith('env-') || k.startsWith('gl-'))) parts[k] = (parts[k] || 0) + 1; });
     const F = N.Terrain.streetFrame(p);
     return { parts, F: F && { side: F.side, ok: F.gateOk, guessed: F.guessed, L: Math.round(F.L) }, keep: v.env.keep.length, paths: v.env.paths };
   });
   ok(A.F && A.F.side === 'S' && A.F.ok && A.F.guessed, 'streetFrame: be p.site.street – pusė pagal vartus (S), vartų kraštinė sutampa');
-  ok(['env-street', 'env-gate', 'env-path', 'env-neighbors', 'env-horizon', 'env-lamps'].every((k) => A.parts[k] > 0) && (A.parts['env-forest'] > 0 || A.parts['gl-forest-near'] > 0 || A.parts['gl-forest-far'] > 0), 'G2 dalys: ' + Object.keys(A.parts).join(','));
+  ok(['env-street', 'env-gate', 'env-path', 'env-horizon'].every((k) => A.parts[k] > 0) && (A.parts['env-neighbors'] > 0 || A.parts['gl-neighbors'] > 0) && (A.parts['env-lamps'] > 0 || A.parts['gl-lamps'] > 0) && (A.parts['env-forest'] > 0 || A.parts['gl-forest-near'] > 0 || A.parts['gl-forest-far'] > 0), 'G2 dalys: ' + Object.keys(A.parts).join(','));
   ok(A.keep > 3 && A.paths > 0, 'G2: žolės išimtys (keep) ir takas iki vartų (' + A.keep + ' / ' + A.paths + ')');
 
   // p.site.street nurodyta: c-roof.js gatvė / kaimynai pašalinami (be dubliavimo), gatvė piešiama tik čia
