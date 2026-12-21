@@ -173,11 +173,14 @@ const LUM = async (o) => { // kadro skaisčio statistika apatinėje pusėje (gri
           if (Math.hypot(cc[0] - q[0], cc[1] - q[1]) > 2) continue;
           if (!p.rooms.some((r) => r.level === l.idx && G.inPoly(q, r.pts))) continue;
           const f = v._floorAt(q[0], q[1], l.idx); w.x = q[0]; w.y = q[1]; w.level = l.idx; w.fy = f.y; w.tfy = f.y; w.yaw = Math.atan2(-n[1] * sg, -n[0] * sg); w.pitch = 0; v._applyWalkCam();
-          const before = v.ctx._doors.map((d) => d.force);
+          /* ĖJIMAS (e4-ejimas-saveikos): E pirma vykdo artimiausią sąveiką (_ejCand – langas, šviestuvas, kėdė); kandidatas atnaujinamas ėjimo žingsnyje → po teleporto keli žingsniai be judėjimo */
+          v._ejCand = null; w.vx = w.vy = 0; w.path = null; if (v._walkStep) for (let k = 0; k < 6; k++) { v._walkStep(1 / 60); w.x = q[0]; w.y = q[1]; }
+          const before = v.ctx._doors.map((d) => d.force), cand = v._ejCurrent ? v._ejCurrent() : null, fr0 = (v._ejFronts || []).map((x) => x.want), act0 = v._ejAct, lo0 = v._ejLampOff ? new Set(v._ejLampOff) : null;
           v.doorToggle();
+          (v._ejFronts || []).forEach((x, i) => { if (i < fr0.length) x.want = fr0[i]; else x.want = 0; }); if (v._ejAct !== act0) v._ejAct = act0; if (lo0) v._ejLampOff = lo0;
           const ch = v.ctx._doors.map((d, i) => d.force !== before[i]);
           const ok = ch[v.ctx._doors.indexOf(tgt)] && ch.filter(Boolean).length === 1;
-          out.n++; if (ok) out.ok++; else if (out.ex.length < 4) out.ex.push(`${l.idx}: ${at.o.type || 'durys'} ${at.o.w} cm`);
+          out.n++; if (ok) out.ok++; else if (out.ex.length < 4) out.ex.push(`${l.idx}: ${at.o.type || 'durys'} ${at.o.w} cm${cand ? ` (E – „${cand.text || cand.kind}“)` : ''}`);
           v.ctx._doors.forEach((d, i) => { d.force = before[i]; });
         }
       }
