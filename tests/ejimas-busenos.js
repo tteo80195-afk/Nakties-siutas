@@ -64,7 +64,7 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   }, [keys, sec, opt || null]);
   const settle = () => sim([], 1.2);
   const home = await pg.evaluate((y0) => [N.App.v3.walk.x, N.App.v3.walk.y, y0], Y0);
-  const reset = () => pg.evaluate((h) => { const v = N.App.v3, w = v.walk; w.x = h[0]; w.y = h[1]; w.path = null; w.yaw = w.body = h[2]; w.vx = w.vy = 0; if (v._ej) { v._ej.slow = false; v._ej.jog = false; } }, home);
+  const reset = () => pg.evaluate((h) => { const v = N.App.v3, w = v.walk; if (w.level !== 0) v.walkStart(h[0], h[1], 0); w.x = h[0]; w.y = h[1]; w.level = 0; w.fy = v._floorAt(h[0], h[1], 0).y; w.path = null; w.yaw = w.body = h[2]; w.vx = w.vy = 0; if (v._ej) { v._ej.slow = false; v._ej.jog = false; } }, home);
   // 1) stovint – idle
   await reset(); let r = await settle();
   chk(r[r.length - 1].g === 'idle', 'stovint – idle (kvėpavimas)', r[r.length - 1]);
@@ -160,6 +160,19 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const lk = await pg.evaluate(() => { const S = N.App.v3._figS; return +(Math.abs(S.ejLook || 0)).toFixed(3); });
   await pg.evaluate(() => { N.Ejimas.quality = null; });
   chk(lk > 0.08, 'stovint > 3 s – apsidairo (galva pasisuka)', lk);
+  // 6f) ankštai (3 mažiausi kambariai) trečiu asmeniu figūra lieka matoma (permatoma pagal kameros atstumą), ne slepiama – be 1↔3 perjungimo
+  const tight = await pg.evaluate(() => {
+    const v = N.App.v3, w = v.walk, G = N.G, rs = N.App.p.rooms.filter((r) => !N.isOutdoor(r) && G.absArea(r.pts) / 1e4 > 1.5).sort((a, b) => G.absArea(a.pts) - G.absArea(b.pts)).slice(0, 3); // mažiausi kambariai
+    const out = [];
+    for (const r of rs.slice(0, 4)) {
+      const c = v._collide(...G.centroid(r.pts), r.level || 0); v.walkStart(c[0], c[1], r.level || 0); v._hold = true;
+      for (let k = 0; k < 4; k++) { w.yaw = (k * Math.PI) / 2; for (let i = 0; i < 20; i++) { v._walkStep(1 / 30); v._applyWalkCam(); const f = v._figPre(1 / 30); if (f) v.scene.remove(f); } out.push({ room: r.type, on: !!v._figOn, fpk: +((v.third && v.third.fpk) || 0).toFixed(2), near: v._ejNear }); }
+      v._hold = false;
+    }
+    return out;
+  });
+  chk(tight.length && tight.every((q) => q.on), 'ankštai trečiu asmeniu figūra nupiešta (nepaslepiama)', tight.filter((q) => !q.on).slice(0, 4));
+  await reset(); await settle();
   // 7) pultelis
   await reset();
   r = await sim([], 0.8, { pad: { axes: [0, -0.35, 0, 0], buttons: [] } });
