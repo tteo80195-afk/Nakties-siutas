@@ -1942,14 +1942,14 @@
     const hm = haloMat().clone(); hm.userData.cached = true;
     const sp = new T.Sprite(hm);
     sp.position.set(M(it.x), M(base) + (def.ceiling ? 0 : 0) + h * yy, M(it.y));
-    sp.scale.set(sz, sz, 1);
+    sp.scale.set(sz * 1.25, sz * 1.25, 1);
     sp.renderOrder = 5;
     Object.assign(sp.userData, { stage: 'furniture', level: it.level || 0, part: 'lampHalo', haloK: k });
     sp.raycast = () => {}; // nepaimamas pelės
     sp.onBeforeRender = (r, sc, cam) => {
       const V = N.App && N.App.v3, n = (V && V._night) || 0, walk = V && V.mode === 'walk';
       const dd = cam && cam.position ? cam.position.distanceTo(sp.position) : 5;
-      hm.opacity = Math.min(0.7, n * (walk ? 0.5 : 0.4)) * Math.max(0, Math.min(1, (dd - 0.4) / 1.2)); // arti kameros – blėsta (neapakina)
+      hm.opacity = Math.min(0.85, n * (walk ? 0.95 : 0.7)) * Math.max(0, Math.min(1, (dd - 0.4) / 1.2)); // arti kameros – blėsta (neapakina)
     };
     return sp;
   }

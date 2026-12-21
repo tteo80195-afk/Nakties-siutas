@@ -63,7 +63,7 @@ const CAM = process.argv[4] ? Object.fromEntries(process.argv[4].split(',').map(
     }
     // vakaras (21:30) – šviestuvai
     const ev = await pg.evaluate(async () => { const v = N.App.v3; v.setDaylight({ hour: 22.5 }); await new Promise((r) => setTimeout(r, 400)); return { lamps: v.lampLights.filter((l) => l.intensity > 0 || (l.userData.tgt || 0) > 0).length, sh: v.lampLights.filter((l) => l.castShadow).length }; });
-    await pg.evaluate(`(${WALK.toString()})(${JSON.stringify(CAM0.svetaine)})`); await settle();
+    await pg.evaluate(`(${WALK.toString()})(${JSON.stringify(CAM0.stalas)})`); await settle();
     const s = await pg.evaluate(SHOT, [1600, 900]);
     fs.writeFileSync(path.join(DIR, `${tag}-vakaras.jpg`), Buffer.from(s.img.split(',')[1], 'base64'));
     delete s.img; meas[`${lv}-vakaras`] = Object.assign(s, ev);

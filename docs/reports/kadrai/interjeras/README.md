@@ -9,3 +9,4 @@ Matavimai (swiftshader, ne tikras GPU): piešimo kvietimai 536 → 570 (+6 %), t
 Pakeista: audinio normal + roughness (pynė) sofose, kėdėse, pagalvėse; siūlės, apvadai su pyplyste ir sagos ant pagalvėlių (sofos sėdynės / atlošai, kėdės sėdynė ir atlošas, dekoratyvinės pagalvės); medienos rievių normal + roughness ir lako sluoksnis (clearcoat); juodo metalo kojos – šepetėlio roughness + metalness.
 Matavimai (programinis atvaizdavimas, ne tikras GPU): kvietimų skaičius tas pats (581 → 581 svetainėje), trikampiai 678 289 → 678 449, kadro laikas triukšmo ribose.
 Žinoma: terasos augalas (lauko „bush“ – aplinkos sritis) vis dar briauniuotas rutulys; kilimo pluoštas gerai matosi tik iš arti.
+Vakaro kadras `po-v2-vakaras-lempa.jpg`: grindinės lempos švytėjimas (halo ryškesnis, 0,95 naktį vaikščiojant).
