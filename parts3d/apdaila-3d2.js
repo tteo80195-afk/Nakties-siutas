@@ -157,7 +157,8 @@
         Object.assign(alone.userData, { stage: 'interior', level: it.level || 0, part: 'item', pick: { kind: 'item', id: it.id } });
         ctx.root.add(alone);
       }
-      const solid = meshes.filter((m) => !((m.material.metalness || 0) >= 0.6)), metal = meshes.filter((m) => (m.material.metalness || 0) >= 0.6);
+      const ud = (m) => m.material.userData || {}, keep = (m) => !!ud(m).apKeep, isRail = (m) => (m.material.metalness || 0) >= 0.6 || !!ud(m).apRail;
+      const solid = meshes.filter((m) => !keep(m) && !isRail(m)), metal = meshes.filter((m) => !keep(m) && isRail(m));
       let treadM = null, riserM = [];
       if (solid.length) {
         const by = new Map(); solid.forEach((m) => by.set(m.material, (by.get(m.material) || []).concat(m)));
@@ -204,12 +205,42 @@
     return 1;
   }
   const ap3DistSeg = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2)); return Math.hypot(q[0] - (a[0] + dx * t), q[1] - (a[1] + dy * t)); };
+  /** Kritimo aukštis (m) nuo viršutinio aukšto grindų iki laiptų pakopos po tašku q (plano cm): aptvaras angos krašte reikalingas, kai > 0,5 m. */
+  function ap3StairDrop(p, it, li) {
+    const path = N.stairWorldPath ? N.stairWorldPath(it) : null;
+    if (!path || path.length < 2) return () => 9;
+    let sg = null; try { sg = N.stairGeom(it, p); } catch (e) { sg = null; }
+    const rise = M(zOf(p, li) - zOf(p, li - 1)), n = sg && sg.n ? sg.n : Math.max(3, Math.round(rise / 0.175)), r = rise / n;
+    let tot = 0; const segs = [];
+    for (let i = 0; i + 1 < path.length; i++) { const L = G.dist(path[i], path[i + 1]); segs.push({ a: path[i], b: path[i + 1], s0: tot, L }); tot += L; }
+    const go = M(tot) / n;
+    return (q) => {
+      let best = null;
+      for (const sg2 of segs) { const pr = G.proj(sg2.a, sg2.b, q); if (!best || pr.d < best.d) best = { d: pr.d, s: sg2.s0 + pr.tc * sg2.L }; }
+      const s = M(best.s);
+      return rise - Math.min(rise, r + (s * r) / go);
+    };
+  }
+  /** Angos kontūro kraštai (foot, plano cm) → aptvaro ruožai: ne prie sienų ir tik ten, kur kritimas (drop(q), m) > 0,5; skip – kraštinė be aptvaro. */
+  function ap3HoleEdges(g, st, foot, skip, drop, nearWall, y0) {
+    let n = 0;
+        for (let i = 0; i < foot.length; i++) {
+          if (i === skip) continue;
+          const a = foot[i], b = foot[(i + 1) % foot.length], L = G.dist(a, b), step = 25, k = Math.max(1, Math.ceil(L / step));
+          let run = null;
+          for (let j = 0; j <= k; j++) {
+            const q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], free = !nearWall(q, 14) && drop(q) > 0.5;
+            if (free && !run) run = j; if ((!free || j === k) && run != null) { const j1 = free ? j : j - 1; if (j1 > run) { const qa = [a[0] + (b[0] - a[0]) * run / k, a[1] + (b[1] - a[1]) * run / k], qb = [a[0] + (b[0] - a[0]) * j1 / k, a[1] + (b[1] - a[1]) * j1 / k]; n += ap3GuardRun(g, st, qa, qb, y0); } run = null; }
+          }
+        }
+    return n;
+  }
   function ap3Guards(ctx) {
     const p = ctx.p, out = { holes: 0, edges: 0 };
     const top = N.topLevel ? N.topLevel(p) : 0;
     for (const lv of p.levels || []) {
       const li = lv.idx;
-      if (li < 1 && !(li === 0 && false)) continue;
+      if (!N.getLevel(p, li - 1)) continue; // aptvarai – tik aukštuose, po kuriais yra žemesnis aukštas (laiptų angos; antresolės kraštai – tik li ≥ 1)
       const geom = ctx.ap3Geom && ctx.ap3Geom[li] ? ctx.ap3Geom[li] : ((ctx.ap3Geom = ctx.ap3Geom || {})[li] = N.levelGeom(p, li));
       const nearWall = (q, tol) => geom.walls.some((w) => w.kind !== 'fence' && w.a && w.b && ap3DistSeg(q, w.a, w.b) <= (w.t || 12) / 2 + (tol == null ? 8 : tol));
       const rooms = (p.rooms || []).filter((r) => (r.level || 0) === li && r.pts && r.pts.length >= 3 && !(N.isOutdoor && N.isOutdoor(r)));
@@ -217,19 +248,21 @@
       let n = 0;
       // 1) laiptinės angos (laiptai žemesniame aukšte), be pakilimo pusės ir be ruožų prie sienų
       for (const it of stairsItems(p, li - 1)) {
-        const foot = itemFoot(it), st = ap3RailStyle(p, it), path = N.stairWorldPath ? N.stairWorldPath(it) : null, end = path && path.length ? path[path.length - 1] : null;
+        const drop = ap3StairDrop(p, it, li), foot = itemFoot(it), st = ap3RailStyle(p, it), path = N.stairWorldPath ? N.stairWorldPath(it) : null, end = path && path.length ? path[path.length - 1] : null;
         if (!rooms.some((r) => G.inPoly(G.centroid(foot), r.pts))) continue;
         let skip = -1;
         if (end) { let bd = Infinity; for (let i = 0; i < foot.length; i++) { const a = foot[i], b = foot[(i + 1) % foot.length], d = ap3DistSeg(end, a, b); if (d < bd) { bd = d; skip = i; } } }
-        for (let i = 0; i < foot.length; i++) {
-          if (i === skip) continue;
-          const a = foot[i], b = foot[(i + 1) % foot.length], L = G.dist(a, b), step = 25, k = Math.max(1, Math.ceil(L / step));
-          let run = null;
-          for (let j = 0; j <= k; j++) {
-            const q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], free = !nearWall(q, 14);
-            if (free && !run) run = j; if ((!free || j === k) && run != null) { const j1 = free ? j : j - 1; if (j1 > run) { const qa = [a[0] + (b[0] - a[0]) * run / k, a[1] + (b[1] - a[1]) * run / k], qb = [a[0] + (b[0] - a[0]) * j1 / k, a[1] + (b[1] - a[1]) * j1 / k]; n += ap3GuardRun(g, st, qa, qb, y0); } run = null; }
-          }
-        }
+        n += ap3HoleEdges(g, st, foot, skip, drop, nearWall, y0);
+        out.holes++;
+      }
+      // 1b) vidinių nuovažų angos (N.Nuovaza.holeOf): aptvaras kraštuose, kur iki nuovažos paviršiaus > 0,5 m
+      for (const rp of p.ramps || []) {
+        if (!rp.inside || rp.fromLevel !== li - 1 || !N.Nuovaza || !N.Nuovaza.holeOf) continue;
+        const hole = N.Nuovaza.holeOf(p, rp), pr = N.Nuovaza.profile(p, rp);
+        if (!hole || !(pr.L > 0) || !rooms.some((r2) => G.inPoly(G.centroid(hole), r2.pts))) continue;
+        const A = pr.pts[0], B = pr.pts[pr.pts.length - 1], dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy || 1;
+        const drop = (q) => { const t = Math.max(0, Math.min(1, ((q[0] - A[0]) * dx + (q[1] - A[1]) * dy) / L2)); return M(pr.drop * (1 - t)); };
+        n += ap3HoleEdges(g, ap3RailStyle(p, null), hole, -1, drop, nearWall, y0);
         out.holes++;
       }
       // 2) atviri kambario kraštai (antresolė, galerija): kraštas ne prie sienos ir už jo – ne kito vidaus kambario
@@ -241,7 +274,7 @@
           let run = null;
           for (let j = 0; j <= k; j++) {
             const q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], po = [q[0] + nOut[0] * 25, q[1] + nOut[1] * 25];
-            const free = !nearWall(q, 14) && !rooms.some((o) => o !== r && G.inPoly(po, o.pts)) && !(li === 0);
+            const free = !nearWall(q, 14) && !rooms.some((o) => o !== r && G.inPoly(po, o.pts)) && li >= 1;
             if (free && run == null) run = j;
             if ((!free || j === k) && run != null) {
               const j1 = free ? j : j - 1;
@@ -261,7 +294,7 @@
     if (typeof buildItems !== 'function') return;
     const orig = buildItems;
     buildItems = function (ctx) {
-      for (const k of Array.from(ITEM_CACHE.keys())) if (/^stairs-spiral-roof\|/.test(k)) ITEM_CACHE.delete(k); // aukštis priklauso nuo stogo – talpyklos raktas jo neįtraukia
+      for (const k of Array.from(ITEM_CACHE.keys())) if (/^stairs-/.test(k)) ITEM_CACHE.delete(k); // aukštis priklauso nuo stogo – talpyklos raktas jo neįtraukia
       const r = orig.apply(this, arguments);
       try { ap3StairFinish(ctx); } catch (e) { console.error('3D: laiptų apdaila', e); }
       try { ap3Guards(ctx); } catch (e) { console.error('3D: aptvarai', e); }
