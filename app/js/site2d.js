@@ -616,7 +616,7 @@
     const r = o0.apply(this, a);
     try {
       const p = this.p, g = this.svg && this.svg.querySelector(':scope > g');
-      const g0 = N.groundLevels ? N.groundLevels(p)[0] : 0;
+      const g0 = p && p.levels && N.groundLevels ? N.groundLevels(p)[0] : 0;
       if (p && g && (this.li == null || this.li === (g0 == null ? 0 : g0))) {
         const h = svg(p, this.view && this.view.s); if (h) g.insertAdjacentHTML('afterbegin', h);
         if (this.app && this.app.siteWater && this.app.step === 'ext') g.insertAdjacentHTML('beforeend', waterSvg(p, this.view && this.view.s));
@@ -662,7 +662,7 @@
   wrapP('down', function (orig, e) {
     const app = this.app;
     if (this.tool !== 'select' || !app || app.step !== 'ext' || e.button === 1 || e.button === 2 || this.spaceDown) return orig.call(this, e);
-    const g0 = N.groundLevels ? N.groundLevels(this.p)[0] : 0;
+    const g0 = N.groundLevels && this.p && this.p.levels ? N.groundLevels(this.p)[0] : 0;
     if (this.li != null && this.li !== (g0 == null ? 0 : g0)) return orig.call(this, e);
     const w = this.toWorld(e), sc = (this.view && this.view.s) || 1;
     const cur = app.sel && app.sel.kind === 'siteobj' ? recOf(this.p, app.sel.id) : null;

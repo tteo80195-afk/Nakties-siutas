@@ -447,8 +447,8 @@
   }
   const edgeNear = (pts, x, y, d) => { for (let i = 0; i < pts.length; i++) { const pr = G.proj(pts[i], pts[(i + 1) % pts.length], [x, y]); if (pr.d < d) return true; } return false; };
   /** Taškas ne žolei: namas (+60 cm), kietos dangos / baseinas / gėlynas / sienutė, lauko zonos, išskyrus veją. */
-  function noGrassTest(p, D) {
-    const polys = [];
+  function noGrassTest(p, D, view) {
+    const polys = ((view && view.env && view.env.keep) || []).slice();
     p.levels.forEach((l) => { if (l.idx <= 0) N.levelPolys(p, l.idx).forEach((q) => polys.push({ pts: q, pad: 60 })); });
     p.rooms.forEach((r) => { if (N.isOutdoor && N.isOutdoor(r) && r.type !== 'lawn' && r.pts && r.pts.length >= 3) polys.push({ pts: r.pts, pad: 15 }); });
     ((D && D.objs) || []).forEach((o) => { if (['paving', 'deck', 'pool', 'pond', 'bed', 'wall'].includes(o.kind) && o.geom && o.geom.pts && o.geom.pts.length >= 3) polys.push({ pts: o.geom.pts, pad: 10 }); else if ((o.kind === 'path' || o.kind === 'ramp') && o.geom && o.geom.pts && o.geom.pts.length >= 2) polys.push({ pts: N.Core.site.stripPoly(o.geom.pts, ((o.cfg && o.cfg.w) || (o.kind === 'ramp' ? 300 : 100)) + 10), pad: 5 }); });
@@ -482,7 +482,7 @@
     const area = (poly ? G.absArea(poly) : S.w * S.d) / 1e4;
     const cnt = Math.min(TUFT_MAX, Math.round(area * TUFT_DENS));
     if (cnt < 5) return 0;
-    const bad = noGrassTest(p, D), R = rng(Math.round(S.w * 7 + S.d * 13 + (p.site && p.site.points ? p.site.points.length : 0)));
+    const bad = noGrassTest(p, D, view), R = rng(Math.round(S.w * 7 + S.d * 13 + (p.site && p.site.points ? p.site.points.length : 0)));
     const mx = [], q = new T.Quaternion(), sc = new T.Vector3(), ps = new T.Vector3(), e = new T.Euler();
     for (let tries = 0; tries < cnt * 3 && mx.length < cnt; tries++) {
       const x = S.x + R() * S.w, y = S.y + R() * S.d, patch = fbm(x * 0.012, y * 0.012);
