@@ -2784,7 +2784,8 @@ vec3 NamasAgX( vec3 color ) {
       const FZ = N.Core && N.Core.facade;
       const fz = w.ext && FZ ? FZ.wallMat(p, li, w) : null;
       const facW = fz ? (fz.mat !== facadeId ? fz.mat : null) : w.ext && N.wallFacade ? N.wallFacade(p, li, w.a, w.b) : null; // atskirai nudažyta išorinė siena (3D dažymas)
-      const facM = facW ? matOf(facW, { overlay: true }) : facM0;
+      const partyW = w.ext && N.Party && N.Party.is(p, w); // FABLE-B (Aruodo 6): bendra siena su kaimynu – be fasado apdailos
+      const facM = partyW ? matOf('raw-block') : facW ? matOf(facW, { overlay: true }) : facM0;
       const zRole = fz ? fz.role : 'main';
       const fSpan = w.ext && FZ && li >= 0 ? FZ.faceSpan(p, li, w) : null;
       const PZ = FZ && li === 0 && w.ext ? FZ.plinthInfo(p, fz ? fz.mat : facadeId) : null;
@@ -3189,7 +3190,8 @@ vec3 NamasAgX( vec3 color ) {
   /* ---------- Lauko zonos ---------- */
   function buildOutdoor(ctx) {
     safe(() => buildVoidRails(ctx), 'antresolės turėklai'); // E13b (b5-erdves.js)
-    safe(() => buildRamps(ctx), 'nuovažos'); safe(() => buildSecretHatches(ctx), 'slapti liukai'); // E3.4 / E3.3 (b3-nuovaza.js, b4-slaptas.js)
+    safe(() => buildRamps(ctx), 'nuovažos'); safe(() => buildPartyNeighbors(ctx), 'sublokuoto namo kaimynas'); // FABLE-B (b7-fable-b-sublokuotas.js)
+    safe(() => buildSecretHatches(ctx), 'slapti liukai'); // E3.4 / E3.3 (b3-nuovaza.js, b4-slaptas.js)
     const { p, root } = ctx;
     for (const r of p.rooms) {
       if (!N.isOutdoor(r) || r.pts.length < 3) continue;
@@ -3896,6 +3898,29 @@ vec3 NamasAgX( vec3 color ) {
         box(at(f.t / 2 + (k + 0.5) * f.tread), f.u, f.w, top - f.lo, f.tread, f.lo, mat, pick);
       }
     });
+  }
+  /* ================= FABLE-B (Aruodo testas, 6): sublokuotas namas – kaimyno tūris prie bendros sienos (app/js/fable-b-sublokuotas.js) =================
+     Paprastas tūris (tinkuota dėžė su plokščiu stogu ir parapetu) už bendros sienos: tokio paties aukščio kaip šis namas. Nepažymimas (ne projekto dalis). */
+  function buildPartyNeighbors(ctx) {
+    const { p, root } = ctx, PT = N.Party;
+    if (!PT || !PT.has(p)) return 0;
+    let k = 0;
+    for (const nb of PT.neighbors(p)) {
+      const h = M(nb.h) + 0.45, w = M(nb.len), d = M(nb.depth);
+      const cx = nb.a[0] + nb.u[0] * nb.len / 2 + nb.n[0] * (nb.off + nb.depth / 2), cy = nb.a[1] + nb.u[1] * nb.len / 2 + nb.n[1] * (nb.off + nb.depth / 2);
+      const g = new T.Group();
+      const body = new T.Mesh(new T.BoxGeometry(w, h, d), plain('#d9d6cf', { roughness: 0.92 }));
+      body.position.y = TERRAIN_Y + h / 2;
+      const cap = new T.Mesh(new T.BoxGeometry(w + 0.06, 0.12, d + 0.06), plain('#4a4d52', { roughness: 0.8 }));
+      cap.position.y = TERRAIN_Y + h + 0.06;
+      g.add(body, cap);
+      g.position.set(M(cx), 0, M(cy));
+      g.rotation.y = Math.atan2(-nb.u[1], nb.u[0]);
+      g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.userData.disposable = true; } });
+      Object.assign(g.userData, { stage: 'landscape', level: 0, part: 'partyNeighbor' });
+      root.add(g); k++;
+    }
+    return k;
   }
 
   /* ================= Stogo langai ================= */

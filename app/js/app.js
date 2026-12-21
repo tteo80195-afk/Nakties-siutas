@@ -1109,7 +1109,7 @@
         const L = G.dist(w.a, w.b);
         const WT = this.wallTitle(w);
         return `<div><h2 data-wtitle="${w.ext ? 'ext' : 'int'}">${esc(WT.title)}</h2><h3>${f1(L / 100)} m</h3><p class="mu">Storis ${w.t} cm. Siena susidaro iš kambarių kraštų: tempkite ją pele, kad pakeistumėte kambarių dydį.</p>${WT.note ? `<p class="note wgap">${esc(WT.note)}</p>${WT.gap && WT.gap.a && WT.gap.b ? `<div class="row"><button class="btn sm pri" data-act="wallglue" data-ga="${esc(WT.gap.a)}" data-gb="${esc(WT.gap.b)}" data-gx="${WT.gap.dx}" data-gy="${WT.gap.dy}">Suglausti kambarius</button></div>` : ''}` : ''}
-          <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div>${N.Span && N.Span.wallPanelHTML ? N.Span.wallPanelHTML(this, w) : ''}${N.UIItem && N.UIItem.wallSides ? '' : N.MatPicker && N.MatPicker.sideBlock ? N.MatPicker.sideBlock(this, w) : ''}</div>
+          <div class="row"><button class="btn" data-act="tool-door">Pridėti duris</button><button class="btn" data-act="tool-window">Pridėti langą</button></div>${N.Span && N.Span.wallPanelHTML ? N.Span.wallPanelHTML(this, w) : ''}${N.Party && N.Party.wallPanelHTML ? N.Party.wallPanelHTML(this, w) : ''}${N.UIItem && N.UIItem.wallSides ? '' : N.MatPicker && N.MatPicker.sideBlock ? N.MatPicker.sideBlock(this, w) : ''}</div>
           <div class="note">Išorinių sienų storis ${p.settings.extWall} cm, vidinių ${p.settings.intWall} cm. Konstrukciją galima pasirinkti 3 žingsnyje.</div>`;
       }
       if (s.kind === 'support' && N.Span) { const h = N.Span.supportPanelHTML(this, s.id); if (h) return h; } // V2-E5: sijos / kolonos savybės

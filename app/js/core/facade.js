@@ -263,6 +263,7 @@
         const lv = (res.levels[li] = { li, h, attic, gross: 0, open: 0, net: 0, gable: 0, plinth: 0 });
         g.walls.forEach((w) => {
           if (!w.ext) return;
+          if (N.Party && N.Party.is(p, w)) return; // FABLE-B (Aruodo 6): bendra siena su kaimynu – be fasado apdailos
           const len = G.dist(w.a, w.b) / 100;
           // TK-102 (TIKSLUMAS): fasadas ir cokolis – išorinio paviršiaus ilgiu (faceSpan: kampuose iki išorinių paviršių sankirtos), ne ašimis
           const fs = faceSpan(p, li, w), span = fs ? Math.max(0, fs.s1 - fs.s0) / 100 : len;

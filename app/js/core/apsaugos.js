@@ -470,6 +470,7 @@
     try { enforceGarageFloor(p); } catch (e) { console.warn('garažo grindys', e); }
     if (enforced.length || JSON.stringify(p.rooms.map((r) => r && r.pts)) !== r0) p._rev = (p._rev || 0) + 1; // geometrija pakeista po _rev++ – atmintinės iš naujo
     try { enforceOpenings(p); } catch (e) { console.warn('angos', e); openStops = []; }
+    try { const k = N.Party && N.Party.enforce ? N.Party.enforce(p) : 0; if (k) roomMsgs.push({ text: tr('Bendroje sienoje su kaimynu langų ir durų būti negali – nepadėta: {n}.', { n: k }) }); } catch (e) { console.warn('bendra siena', e); }
     try { enforceStairs(p); } catch (e) { console.warn('laiptai', e); stairMsgs = []; }
     try { enforceRamps(p); } catch (e) { console.warn('nuovaža', e); }
     try { enforceItems(p); } catch (e) { console.warn('baldai', e); }
