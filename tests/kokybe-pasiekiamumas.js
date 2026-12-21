@@ -52,7 +52,7 @@ const REACH = (o) => {
       if (N.isOutdoor(r) || N.isSpace(r)) continue;
       const rb = G.bbox(r.pts);
       const ok = pts.some((q) => q[2] === r.level && q[0] > rb.x0 && q[0] < rb.x1 && q[1] > rb.y0 && q[1] < rb.y1 && G.inPoly([q[0], q[1]], r.pts));
-      out.rooms.push({ id: r.id, n: r.name || r.type, t: r.type, l: r.level, ok, secret: !!r.secret });
+      out.rooms.push({ id: r.id, n: r.name || r.type, t: r.type, l: r.level, ok, secret: !!r.secret, lvl: pts.some((q) => q[2] === r.level) });
     }
     out.nodes = Q.length;
   } finally {
@@ -68,7 +68,7 @@ const REACH = (o) => {
   const pg = A.pg;
   const all = await pg.evaluate(() => [...new Set(N.TEMPLATES.concat(N.TplPlus.all()).map((t) => t.id))]);
   const list = L.VISI ? all : all.filter((_, i) => i % Math.ceil(all.length / (L.GREITAI ? 8 : 16)) === 0);
-  let rooms = 0, bad = 0, badT = 0, furnOnly = 0, noEntry = 0; const byType = {}, ex = { I: [], P: [] };
+  let rooms = 0, bad = 0, badT = 0, furnOnly = 0, noEntry = 0, stairLv = 0, wallRm = 0; const byType = {}, ex = { I: [], P: [] };
   let sN = 0, sClosed = 0, sOpen = 0, sN1 = 0; const sEx = [];
   for (const id of list) {
     A.log.ctx = id;
@@ -83,6 +83,7 @@ const REACH = (o) => {
       for (const m of miss) {
         const okNoF = (r2.rooms.find((x) => x.id === m.id) || {}).ok;
         const who = okNoF ? 'I' : 'P'; if (okNoF) furnOnly++;
+        else { const lv = (r2.rooms.find((x) => x.id === m.id) || {}).lvl; if (lv) wallRm++; else stairLv++; }
         byType[m.t] = (byType[m.t] || 0) + 1;
         if (ex[who].length < 8) ex[who].push(`${id}: „${m.n}“ (${m.l})`);
       }
@@ -112,14 +113,14 @@ const REACH = (o) => {
     }
   }
   const pc = (a, b) => (b ? ((a / b) * 100).toFixed(1) : '0') + ' %';
-  console.log(`kambarių ${rooms}, nepasiekiama ${bad} (${pc(bad, rooms)}), šablonų su nepasiekiamais ${badT}/${list.length}; dėl baldų ${furnOnly}, dėl plano ${bad - furnOnly}; pagal tipą: ${Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', ')}`);
+  console.log(`kambarių ${rooms}, nepasiekiama ${bad} (${pc(bad, rooms)}), šablonų su nepasiekiamais ${badT}/${list.length}; dėl baldo ${furnOnly}; ne dėl baldo ${bad - furnOnly}: visas aukštas nepasiekiamas (laiptai / laiptų anga) ${stairLv}, atskiras kambarys (sienos, durys, angos) ${wallRm}; pagal tipą: ${Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', ')}`);
   R.chk(!noEntry, `įėjimas (lauko durys) yra: be įėjimo ${noEntry}/${list.length}`, 'P', ex.P.filter((x) => /lauko/.test(x)).join(', '));
   R.chk(!furnOnly, `(1) baldai neužtveria kambarių: ${furnOnly} kambarių nepasiekiami tik dėl baldų`, 'I', ex.I.join(' | '));
   R.chk(bad === furnOnly, `(1) planas: ${bad - furnOnly} kambarių nepasiekiami ir be baldų`, 'P', ex.P.filter((x) => !/lauko/.test(x)).join(' | '));
   R.chk(sN > 0 && sOpen === sN, `(2) N2: pro atidarytas slaptas duris įeinama ${sOpen}/${sN}`, 'P', sEx.join(' | '));
   R.chk(!sClosed, `(2) uždarytos slaptos durys nepraleidžia (praeinama ${sClosed}/${sN})`, 'P', sEx.join(' | '));
   R.chk(sN1 === sN, `(2) N1: slaptos durys tarp slapto ir vidaus kambario ${sN1}/${sN}`, 'P', sEx.join(' | '));
-  require('fs').writeFileSync(require('path').join(process.env.OUT || require('path').join(require('os').tmpdir(), 'namas-test-out'), 'kokybe-pasiekiamumas-skaiciai.json'), JSON.stringify({ rooms, bad, badT, n: list.length, furnOnly, byType, sN, sClosed, sOpen, sN1 }));
+  require('fs').writeFileSync(require('path').join(process.env.OUT || require('path').join(require('os').tmpdir(), 'namas-test-out'), 'kokybe-pasiekiamumas-skaiciai.json'), JSON.stringify({ rooms, bad, badT, n: list.length, furnOnly, stairLv, wallRm, byType, sN, sClosed, sOpen, sN1 }));
   console.log(`šablonų ${list.length}, ${Math.round((Date.now() - t0) / 1000)} s`);
   R.summary();
   await A.close();
