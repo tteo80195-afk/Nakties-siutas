@@ -180,6 +180,23 @@
         V('uzdara-nisa', 'Arka-niša prie sienos (dekoratyvinė)', 'Decorative wall niche arch', { n: 1, shape: 'round', pier: 'plaster', w: 220, d: 30, niche: 1 }, 0.5),
       ],
     },
+    facelight: {
+      name: 'Fasado šviestuvas', en: 'Facade light', level: 'ground', w: 18, d: 16, h: 215, anchor: 'entrance', codes: 'light',
+      variants: [
+        V('cilindras-aukstyn-zemyn', 'Cilindras (šviečia aukštyn ir žemyn), juodas', 'Cylinder up/down, black', { kind: 'cyl', rc: '#1f2124', lm: 380 }, 1.0),
+        V('cilindras-baltas', 'Cilindras, baltas', 'Cylinder, white', { kind: 'cyl', rc: '#efefec', lm: 380 }, 1.0),
+        V('zibintas-juodas', 'Klasikinis žibintas, juodas', 'Classic lantern, black', { kind: 'lantern', rc: '#1f2124', lm: 450 }, 1.6),
+        V('zibintas-varis', 'Žibintas, žalvaris / varis', 'Lantern, brass / copper', { kind: 'lantern', rc: '#9a6b3a', lm: 450 }, 2.4),
+        V('iplaktas-apvalus', 'Apvalus „bulkhead“ (IP44), pilkas', 'Round bulkhead (IP44), grey', { kind: 'bulkhead', rc: '#8d9196', lm: 600 }, 0.8),
+        V('kvadratinis-juodas', 'Kvadratinis su vertikalia plyša', 'Square with vertical slit', { kind: 'box', rc: '#15171a', lm: 350 }, 1.1),
+        V('sviesos-juosta', 'Vertikali LED juosta (60 cm)', 'Vertical LED bar (60 cm)', { kind: 'bar', rc: '#2f3338', lm: 700, w: 6, h: 215 }, 1.5),
+        V('gervele-lempa', 'Lenkta „barn“ lempa su gaubtu', 'Gooseneck barn lamp', { kind: 'barn', rc: '#1f2124', lm: 800, w: 30 }, 1.7),
+        V('rutulys-opalinis', 'Opalinis rutulys', 'Opal globe', { kind: 'globe', rc: '#e8e6df', lm: 420 }, 1.0),
+        V('prozektorius-judesio', 'Prožektorius su judesio jutikliu', 'Floodlight with motion sensor', { kind: 'flood', rc: '#2a2c30', lm: 1800, h: 250, w: 22 }, 1.4),
+        V('dvigubas-kryptinis', 'Dvigubas kryptinis (du žibintai)', 'Twin directional spots', { kind: 'twin', rc: '#2f3338', lm: 900, w: 24 }, 1.3),
+        V('mini-led-sienoje', 'Mažas įleidžiamas LED žymeklis', 'Small recessed LED marker', { kind: 'marker', rc: '#2f3338', lm: 120, h: 60, w: 8 }, 0.5),
+      ],
+    },
   };
   // EN vertimai dinaminiams pavadinimams (skydelis naudoja t())
   const en = {};
@@ -316,8 +333,40 @@
     return n;
   }
 
+  /* ---------- Langinės ir lauko žaluzės (p.exterior.shutters / blinds): visiems išoriniams langams pagal režimą; kaina NAM-LAN-01 / NAM-ZAL-01 (KAINOS, m²) ---------- */
+  const SHUTTER_STYLES = { louvre: ['Žaliuzinės (lamelinės)', 'Louvred', 1.0], panel: ['Filenginės', 'Panelled', 1.15], batten: ['Lentinės (Z formos)', 'Board-and-batten', 0.9], modern: ['Plokščios aliuminio', 'Flat aluminium', 1.25] };
+  const BLIND_STYLES = { zip: ['ZIP roletai', 'ZIP screens', 1.0], raffstore: ['Raffstore žaliuzės', 'Raffstore', 1.35], roller: ['Išoriniai roletai', 'Roller shutters', 0.85] };
+  const SH_MODES = { all: ['Visi langai', 'All windows'], ground: ['Tik 1 aukšto', 'Ground floor only'], upper: ['Tik viršutinių aukštų', 'Upper floors only'] };
+  Object.values(SHUTTER_STYLES).concat(Object.values(BLIND_STYLES), Object.values(SH_MODES)).forEach(([lt, e]) => { en[lt] = e; });
+  Object.assign(en, { 'Langinės': 'Shutters', 'Lauko žaluzės / roletai': 'External blinds / shutters', 'Nėra': 'None', 'Uždarytos': 'Closed', 'Atidarytos': 'Open', 'Nuleista': 'Lowered' });
+  N.I18N.en = Object.assign(N.I18N.en, en);
+  function extTargets(p, cfg, kind) {
+    if (!cfg || !cfg.style || !F() || !F().extOpenings) return [];
+    const flag = kind === 'shutter' ? 'noShutter' : 'noBlind';
+    return F().extOpenings(p).filter((x) => {
+      const o = x.o;
+      if (o[flag] || !(o.w >= 40)) return false;
+      if (!(o.kind === 'window' || (kind === 'blind' && o.kind === 'door' && o.balcony))) return false;
+      const m = cfg.mode || 'all';
+      return m === 'all' || (m === 'ground' && x.li === 0) || (m === 'upper' && x.li >= 1);
+    });
+  }
+  function extLines(p) {
+    const ex = p.exterior || {}, out = [], PB = C.PriceBook, has = (c) => !PB || !PB.get || !!PB.get(c), tier = /^[EOP]$/.test(ex.tier) ? ex.tier : 'O';
+    const mk = (kind, cfg, code0, label, STY) => {
+      const code = code0 + '-' + tier, list = extTargets(p, cfg, kind);
+      if (!list.length || !has(code)) return;
+      const area = list.reduce((s2, x) => s2 + ((x.o.w + (kind === 'blind' ? 8 : 0)) * (x.o.h + (kind === 'blind' ? 12 : 0))) / 1e4, 0), st = STY[cfg.style] || [label, label, 1];
+      const b = { f: `${t(label)} – ${t(st[0])}: ${list.length} ${t('angos')}, ${area.toFixed(1).replace('.', ',')} m² (prielaida – tikslinama)`, el: [{ k: 'facade' }] };
+      out.push({ stage: 'facade', code, qty: +area.toFixed(2), unit: 'm²', basis: b, el: b.el, name: t(label) + ' – ' + t(st[0]), mult: st[2] !== 1 ? st[2] : undefined, opts: { b, name: t(label) + ' – ' + t(st[0]), mult: st[2] !== 1 ? st[2] : undefined } });
+    };
+    mk('shutter', ex.shutters, 'NAM-LAN-01', 'Langinės', SHUTTER_STYLES);
+    mk('blind', ex.blinds, 'NAM-ZAL-01', 'Lauko žaluzės / roletai', BLIND_STYLES);
+    return out;
+  }
+
   const ARCH = {
-    types: TYPES, TYPES, list, list0, variantOf, syncDoors, ensureDoor,
+    types: TYPES, TYPES, list, list0, variantOf, syncDoors, ensureDoor, SHUTTER_STYLES, BLIND_STYLES, SH_MODES, extTargets,
     variants: (type) => (TYPES[type] ? TYPES[type].variants.slice() : []),
     add(p, spec) {
       spec = spec || {};
@@ -360,10 +409,11 @@
         const glazA = (a.type === 'bay' ? Pm * Hm * (pr.glass === 'full' ? 0.85 : 0.55) * (pr.floors === 2 ? 2 : 1) : a.type === 'conservatory' ? Pm * Math.min(H, 2.2) * 0.7 + A * (pr.roof === 'flat' ? 0.9 : 1.15) : a.type === 'cornerwin' ? ((a.w / 100) * ((a.h || T.h) / 100)) * (a.corner ? 2 : 1) : 0);
         // KAINOS `ARCH-nn-E|O|P` (Architektūros elementai): vienas kodas už visą elementą; lygis – p.exterior.tier (numatyta O); nėra kodo – komponentų būdas žemiau
         const tier = /^[EOP]$/.test((p.exterior || {}).tier) ? p.exterior.tier : 'O';
-        const AC = { colonnade: ['ARCH-08', (pr.n || 3) * (pr.twin ? 2 : 1), 'vnt', 'kolonos', `${(pr.n || 3) * (pr.twin ? 2 : 1)} kolonos` + (pr.beam === 'pediment' ? ' su frontonu' : '')], arcade: ['ARCH-09', pr.n || 1, 'vnt', 'arkos', `${pr.n || 1} arka(-os)`], bay: ['ARCH-01', A * (pr.floors === 2 ? 2 : 1), 'm²', 'išsikišusi dalis', `${nf(A)} m² plano${pr.floors === 2 ? ' × 2 aukštai' : ''}`], balcony: ['ARCH-03', A, 'm²', 'balkonas su turėklu', `${nf(A)} m²`], juliet: ['ARCH-04', a.w / 100, 'm', 'turėklas', `${nf(a.w / 100)} m`],
+        const AC = { facelight: ['ELE-53', 1, 'vnt', 'fasado šviestuvas', 'lauko sieninis šviestuvas IP44'], colonnade: ['ARCH-08', (pr.n || 3) * (pr.twin ? 2 : 1), 'vnt', 'kolonos', `${(pr.n || 3) * (pr.twin ? 2 : 1)} kolonos` + (pr.beam === 'pediment' ? ' su frontonu' : '')], arcade: ['ARCH-09', pr.n || 1, 'vnt', 'arkos', `${pr.n || 1} arka(-os)`], bay: ['ARCH-01', A * (pr.floors === 2 ? 2 : 1), 'm²', 'išsikišusi dalis', `${nf(A)} m² plano${pr.floors === 2 ? ' × 2 aukštai' : ''}`], balcony: ['ARCH-03', A, 'm²', 'balkonas su turėklu', `${nf(A)} m²`], juliet: ['ARCH-04', a.w / 100, 'm', 'turėklas', `${nf(a.w / 100)} m`],
           porch: ['ARCH-12', 1, 'vnt', 'prieangis su stogeliu', `${nf(A)} m² (bazinis 2,6 × 1,6 m)`, Math.max(0.5, Math.min(3, A / 4.2))], pergola: ['ARCH-13', A, 'm²', 'pergolė', `${nf(A)} m²`], carport: ['ARCH-14', A, 'm²', 'stoginė', `${nf(A)} m²`],
           conservatory: ['ARCH-18', A, 'm²', 'žiemos sodas', `${nf(A)} m²`], cornerwin: ['ARCH-10', glazA, 'm²', 'kampinis / panoraminis langas', `${nf(glazA)} m² stiklinimo`] }[a.type];
-        if (AC && has(AC[0] + '-' + tier)) { push(AC[0] + '-' + tier, AC[1], AC[2], AC[3], AC[4], AC[5]); return; }
+        const acCode = AC && (/^ELE-/.test(AC[0]) ? AC[0] : AC[0] + '-' + tier);
+        if (AC && has(acCode)) { push(acCode, AC[1], AC[2], AC[3], AC[4], AC[5]); return; }
         switch (a.type) {
           case 'balcony':
             push('STO-06', A, 'm²', 'plokštė', `${nf(a.w / 100)} × ${nf(a.d / 100)} m`);
@@ -409,7 +459,7 @@
             break;
         }
       });
-      return out;
+      return out.concat(extLines(p));
     },
   };
   N.IsoreArch = ARCH;

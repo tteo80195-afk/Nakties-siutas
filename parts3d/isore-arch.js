@@ -7,6 +7,7 @@
     const K = N.IsoreKit;
     K.hooks.push(buildArch);
     K.hooks.push(buildGarageRamps);
+    K.hooks.push(buildShutters);
 
     function buildArch(ctx) {
       const p = ctx.p, A = N.IsoreArch;
@@ -18,6 +19,49 @@
       }
     }
 
+
+    /** Langinės (p.exterior.shutters) ir lauko žaluzės / roletai (p.exterior.blinds): kiekvienam išoriniam langui (N.IsoreArch.extTargets). Smulkios detalės – lod 1. */
+    function buildShutters(ctx) {
+      const p = ctx.p, A = N.IsoreArch, ex = p.exterior || {};
+      if (!A || (!ex.shutters && !ex.blinds)) return;
+      const b = ctx.batch, col = (c, d) => c || d;
+      const run = (kind, cfg) => {
+        const list = A.extTargets(p, cfg, kind);
+        if (!list.length) return;
+        const base = col(cfg.color, kind === 'shutter' ? '#f1f0ea' : '#3a3d41'), mt = K.plain(base, { roughness: kind === 'shutter' ? 0.62 : 0.5, metalness: kind === 'blind' ? 0.25 : 0 });
+        const dk = K.plain(new T.Color(base).multiplyScalar(0.72).getStyle(), { roughness: 0.7 }), seal = K.plain('#1a1b1d', { roughness: 0.9 });
+        for (const x of list) {
+          const o = x.o, z0 = K.zOf(p, x.li), w = o.w, h = o.h, sill = o.sill != null ? o.sill : 90, t = x.t;
+          const Aa = [x.c[0] + x.n[0] * t / 2, x.c[1] + x.n[1] * t / 2], u = x.u, n = x.n;
+          const meta = { stage: 'facade', level: x.li, part: 'facade', baseY: 0, zone: kind }, mD = K.lodMeta(meta, 1, kind + ':d');
+          const ob = (m2, s0, s1, h0, h1, ya, yb, mats) => b.obox(m2, Aa, u, n, s0, s1, h0, h1, K.M(z0 + ya), K.M(z0 + yb), { pn: mats, nn: mats, end0: mats, end1: mats, top: mats, bot: mats });
+          if (kind === 'shutter') {
+            const lw = w / 2 + 2, ya = sill - 2, yb = sill + h + 2, closed = !!cfg.closed, h0 = closed ? 5 : 3.6, th = 3.4, st = cfg.style;
+            const leaves = closed ? [[-w / 2 - 2, 0 - 0.4], [0.4, w / 2 + 2]] : [[-w / 2 - lw - 2, -w / 2 - 2], [w / 2 + 2, w / 2 + lw + 2]];
+            for (const [s0, s1] of leaves) {
+              ob(meta, s0, s1, h0, h0 + 1, ya, yb, dk);                                   // pagrindas (lod 0)
+              const rail = 4.5, tail = (m2, a0, a1, y0, y1, mm) => ob(m2, a0, a1, h0 + 0.2, h0 + th, y0, y1, mm || mt);
+              tail(meta, s0, s0 + rail, ya, yb); tail(meta, s1 - rail, s1, ya, yb); tail(meta, s0, s1, ya, ya + 6); tail(meta, s0, s1, yb - 6, yb);
+              if (st === 'louvre') for (let y = ya + 8; y < yb - 10; y += 4.4) ob(mD, s0 + rail, s1 - rail, h0 + 0.5, h0 + th + 0.5, y, y + 3.2, mt);
+              else if (st === 'panel') { const m1 = (ya + yb) / 2, ib = 0.4; for (const [y0, y1] of [[ya + 9, m1 - 3], [m1 + 3, yb - 9]]) { ob(mD, s0 + rail + 1.5, s1 - rail - 1.5, h0 + th, h0 + th + 0.5, y0, y1, mt); ob(mD, s0 + rail + 3.5, s1 - rail - 3.5, h0 + th + 0.5, h0 + th + 0.9 + ib, y0 + 2, y1 - 2, dk); } tail(meta, s0, s1, m1 - 3, m1 + 3); }
+              else if (st === 'batten') { const nb = Math.max(2, Math.round((s1 - s0) / 11)), bw = (s1 - s0) / nb; for (let i = 0; i < nb; i++) ob(mD, s0 + i * bw + 0.5, s0 + (i + 1) * bw - 0.5, h0 + 0.5, h0 + th, ya, yb, mt); ob(mD, s0, s1, h0 + th, h0 + th + 0.8, ya + (yb - ya) * 0.14, ya + (yb - ya) * 0.14 + 9, dk); ob(mD, s0, s1, h0 + th, h0 + th + 0.8, yb - (yb - ya) * 0.14 - 9, yb - (yb - ya) * 0.14, dk); }
+              else { ob(meta, s0, s1, h0 + 0.2, h0 + 2, ya, yb, mt); for (let y = ya + 25; y < yb - 10; y += 22) ob(mD, s0 + 2, s1 - 2, h0 + 2, h0 + 2.3, y, y + 0.8, dk); }
+              for (const y of [ya + 14, yb - 22]) ob(mD, closed ? (s0 < 0 ? s0 : s1 - 1) : (s0 < 0 ? s1 - 1 : s0), closed ? (s0 < 0 ? s0 + 1 : s1) : (s0 < 0 ? s1 : s0 + 1), h0 - 0.8, h0 + 0.2, y, y + 8, seal); // vyriai
+            }
+          } else {
+            const st = cfg.style, drop = Math.max(0.1, Math.min(1, cfg.drop != null ? cfg.drop : 0.35)), top = sill + h + 3, bw = st === 'roller' ? 8 : st === 'raffstore' ? 11 : 9, cw = w / 2 + 5;
+            ob(meta, -cw, cw, 3, 3 + bw + 2, top, top + bw + 3, mt);                        // kasetė
+            ob(mD, -cw - 0.5, cw + 0.5, 3, 3 + bw + 2.4, top + bw + 2.5, top + bw + 3.1, dk);
+            for (const sg of [-1, 1]) ob(meta, sg < 0 ? -cw : cw - 3.5, sg < 0 ? -cw + 3.5 : cw, 3, 7, sill - 3, top, dk);   // kreiptuvai
+            const cur = (h + 6) * drop, yb = top - cur;
+            ob(meta, -cw + 3.5, cw - 3.5, 3.4, 5.2, yb, top, mt);                              // užuolaida (lod 0)
+            ob(meta, -cw + 3.5, cw - 3.5, 3.1, 6.2, yb - 3, yb, dk);                           // apatinė juosta
+            if (st !== 'roller') for (let y = yb + 3; y < top - 2; y += (st === 'zip' ? 6 : 4.6)) ob(mD, -cw + 3.5, cw - 3.5, 5.2, st === 'raffstore' ? 6.2 : 5.5, y, y + 0.8, dk);
+          }
+        }
+      };
+      try { if (ex.shutters && ex.shutters.style) run('shutter', ex.shutters); if (ex.blinds && ex.blinds.style) run('blind', ex.blinds); } catch (e) { console.error('3D: langinės / žaliuzės', e); }
+    }
 
     /** Nuovažos prie garažo vartų (N.Core.facade.garageRamps) – betoninė pleištinė nuovaža nuo vartų slenksčio iki žemės. */
     function buildGarageRamps(ctx) {
@@ -313,6 +357,24 @@
         if (pr.roof) this.box(-10, w + 10, 0, hf + 12, H, H + 8, this.dark);
         else this.box(-6, w + 6, hb, hf + 8, H, H + 5, this.facM);
         if (!pr.niche) { const g0 = Math.min(this.ground(0, hf + 9), this.ground(w, hf + 9), this.ground(w / 2, hf + 9)) - this.z0 - 2; this.box(-6, w + 6, 0.3, hf + 9, g0, -1, K.matOf('raw-concrete'), this.meta); this.box(-6, w + 6, 0.3, hf + 9, -1, 0.5, K.matOf('out-deck-grey'), this.meta); }
+      }
+      /* ---------- Fasado šviestuvas: korpusas + švytinti dalis (naktį šviečia per view.lamps – def.lamp, e-view.js _collectLamps) ---------- */
+      facelight() {
+        const { a, pr } = this, kind = pr.kind, rc = pr.rc || '#1f2124', y = (a.h || 215) - 14, m = a.w / 2;
+        const body = K.plain(rc, { metalness: kind === 'lantern' && /9a6b3a/.test(rc) ? 0.8 : 0.5, roughness: 0.4 });
+        const glow = K.plain('#fff3d6', { roughness: 0.3, emissive: '#ffcf8a', emissiveIntensity: 1.2 }), M2 = this.meta;
+        const bx = (s0, s1, h0, h1, y0, y1, mt) => this.box(m + s0, m + s1, h0, h1, y + y0, y + y1, mt || body, M2);
+        const tb = (h0, y0, h1, y1, r, mt) => K.pipeTube(this.b, M2, mt || body, this.V(m, h0, y + y0), this.V(m, h1, y + y1), K.M(r));
+        if (kind === 'cyl') { bx(-5, 5, 0, 1.6, -9, 9); tb(7, -11, 7, 11, 5.5); bx(-6.2, 6.2, 1.5, 12.5, 11, 12.2, glow); bx(-6.2, 6.2, 1.5, 12.5, -12.2, -11, glow); }
+        else if (kind === 'lantern') { bx(-6, 6, 0, 1.6, -13, 13); bx(-6, 6, 1.6, 13, -12, -10.5); bx(-6, 6, 1.6, 13, 10.5, 12); bx(-4.8, 4.8, 3, 11.6, -10.5, 10.5, glow); bx(-7, 7, 0.5, 14.5, 12, 14); bx(-3, 3, 4, 10, 14, 17); for (const q of [-5.8, 5.8]) bx(q - 0.6, q + 0.6, 1.6, 13, -12, 12); }
+        else if (kind === 'bulkhead') { tb(0, 0, 4, 0, 9.5); tb(4, 0, 10.5, 0, 8); bx(-7.5, 7.5, 3.5, 4.2, -7.5, 7.5, glow); }
+        else if (kind === 'box') { bx(-5.5, 5.5, 0, 10, -11, 11); bx(-0.9, 0.9, 10.1, 10.6, -9, 9, glow); }
+        else if (kind === 'bar') { bx(-1.8, 1.8, 0, 4.4, -30, 30); bx(-1, 1, 4.5, 4.9, -28, 28, glow); }
+        else if (kind === 'barn') { bx(-1, 1, 0, 3, -3, 6); bx(-0.8, 0.8, 1, 21, 4.5, 6.5); tb(21, 5.5, 26, 5.5, 3); tb(21, 5.5, 30, 5.5, 11); tb(30.5, 5.5, 31.2, 5.5, 8, glow); }
+        else if (kind === 'globe') { bx(-3, 3, 0, 3, -3, 3); tb(5, -6.5, 5, 6.5, 7.2, glow); tb(5, -8, 5, -6.5, 4.5); tb(5, 6.5, 5, 8, 4.5); }
+        else if (kind === 'flood') { bx(-9, 9, 0, 3, -7, 7); bx(-8, 8, 3, 11, -6, 5); bx(-6.5, 6.5, 10.6, 11.4, -4.5, 3.5, glow); tb(5, 6, 8, 11.5, 3.2); }
+        else if (kind === 'twin') { bx(-11, 11, 0, 2.4, -4, 4); for (const q of [-8, 8]) { tb(3, -2, 5, 5, 0.1); bx(q - 3.5, q + 3.5, 2.4, 11, -4.5, 3.5); bx(q - 2.6, q + 2.6, 11, 11.6, -3.6, 2.6, glow); } }
+        else { bx(-3.5, 3.5, 0, 0.9, -3.5, 3.5); bx(-2.4, 2.4, 0.9, 1.3, -2.4, 2.4, glow); } // žymeklis
       }
       carport() {
         const { a, pr } = this, w = a.w, d = a.d, H = a.h || 250, fm = pr.frame === 'wood' ? this.wood : K.plain(pr.frame === 'alu' ? '#9aa0a6' : '#2f3338', { metalness: pr.frame === 'wood' ? 0 : 0.55, roughness: 0.45 });
