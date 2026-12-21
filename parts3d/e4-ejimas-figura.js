@@ -162,6 +162,12 @@
     const pr = fig.userData.parts;
     if (!pr || pr.ejSmooth) return;
     pr.ejSmooth = true;
+    if (E.skin === 'old') return; // kadrams „prieš“: e2-figura.js dalys be pakeitimų
+    // vientisa oda (e4-ejimas-oda.js); jei nėra – sąnarių sferos
+    if (E.skin !== false && E.skinBody && E.skinBody(fig)) {
+      if (pr.mAura) { pr.mAura.side = T.BackSide; if (pr.mAura.uniforms && pr.mAura.uniforms.grow) pr.mAura.uniforms.grow.value = 0.016; pr.mAura.needsUpdate = true; }
+      return;
+    }
     const sk = [];
     pr.body.children.forEach((o) => { if (o.isSkinnedMesh) sk.push(o); });
     if (!sk.length) return;
@@ -513,6 +519,8 @@
   if (_fp) P._figPre = function (dtSim) {
     if (this._fig && !this._fig.userData.parts.ejSmooth) { try { smoothBody(this._fig); } catch (e) { console.warn('ėjimo sluoksniai', e); } }
     const f = _fp.call(this, dtSim);
+    // vientisa oda – mažiau permatoma (0,82 → 0,92), kad persidengimai nesimatytų; aura lieka (e2-figura.js nustato kiekvienam kadrui)
+    if (f && f.userData.parts.ejSkin && f.userData.parts.mBody.opacity <= 0.821) f.userData.parts.mBody.opacity *= 0.92 / 0.82;
     if (f && !f.userData.parts.ejSmooth) { try { smoothBody(f); } catch (e) { console.warn('ėjimo sluoksniai', e); } }
     if (!f && this._fig && this.mode === 'walk' && this.camType === 'third' && this.walk && this.walk.placed && this.p) {
       const now = performance.now();
