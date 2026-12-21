@@ -63,6 +63,10 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   const rise = await pg.evaluate(() => N.levelZ(N.App.p, 1) / 100 - N.levelZ(N.App.p, 0) / 100);
   chk(Object.values(gg).every((o) => !o.cnt || (o.minY >= -0.06 && o.maxY <= rise + 1.12)), 'aptvarai nuo grindų iki ≤ 1,1 m virš viršutinių grindų (neįgramzdinti, nekybo)', JSON.stringify(gg) + ' rise=' + rise);
 
+  // aptvarai – kliūtys figūrai: railSegs API ir wd.segs (P _collide)
+  const sg = await pg.evaluate(() => { const p = N.App.p, a = N.Apdaila.railSegs(p, 1), wd = V.wd && V.wd.get(1); return { api: a.length, inWd: wd ? wd.segs.filter((s) => s.rail).length : -1, kinds: [...new Set(a.map((s) => s.kind))].join(',') }; });
+  chk(sg.api >= 4 && sg.inWd === sg.api, 'aptvarų atkarpos: N.Apdaila.railSegs ir wd.segs (figūros susidūrimai)', JSON.stringify(sg));
+
   // 2) siauras koridorius: abi pusės prie sienų
   const corr = (rail) => box + `p.items=p.items.filter((it)=>!(N.ITEMS[it.cat]||{}).stairs);
     p.rooms.push({id:N.uid('r'),level:0,type:'hall',name:'K0',pts:bx(X0,Y0,X0+112,Y0+400)}); p.rooms.push({id:N.uid('r'),level:1,type:'hall',name:'K1',pts:bx(X0,Y0,X0+112,Y0+400)});

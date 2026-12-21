@@ -17,7 +17,7 @@
    "failas": "baldai.json",
    "kategorija": "baldai",
    "tipas": "produktai",
-   "irasai": 53
+   "irasai": 387
   },
   {
    "failas": "dekoras.json",
@@ -29,7 +29,7 @@
    "failas": "durys-variantai.json",
    "kategorija": "durys",
    "tipas": "variantai",
-   "irasai": 125
+   "irasai": 359
   },
   {
    "failas": "durys.json",
@@ -47,43 +47,55 @@
    "failas": "grindys-variantai.json",
    "kategorija": "grindys",
    "tipas": "variantai",
-   "irasai": 145
+   "irasai": 1024
   },
   {
    "failas": "grindys.json",
    "kategorija": "grindys",
    "tipas": "produktai",
-   "irasai": 306
+   "irasai": 352
   },
   {
    "failas": "laiptai-variantai.json",
    "kategorija": "laiptai",
    "tipas": "variantai",
-   "irasai": 62
+   "irasai": 68
   },
   {
    "failas": "laiptai.json",
    "kategorija": "laiptai",
    "tipas": "produktai",
-   "irasai": 30
+   "irasai": 9
+  },
+  {
+   "failas": "laiptu-priedai.json",
+   "kategorija": "laiptu-priedai",
+   "tipas": "produktai",
+   "irasai": 21
   },
   {
    "failas": "langai-variantai.json",
    "kategorija": "langai",
    "tipas": "variantai",
-   "irasai": 183
+   "irasai": 213
   },
   {
    "failas": "langai.json",
    "kategorija": "langai",
    "tipas": "produktai",
-   "irasai": 175
+   "irasai": 77
+  },
+  {
+   "failas": "langu-priedai.json",
+   "kategorija": "langu-priedai",
+   "tipas": "produktai",
+   "irasai": 98
   },
   {
    "failas": "lubos-variantai.json",
    "kategorija": "lubos",
    "tipas": "variantai",
-   "irasai": 19
+   "irasai": 112
   },
   {
    "failas": "lubos.json",
@@ -101,7 +113,7 @@
    "failas": "sienos-variantai.json",
    "kategorija": "sienos",
    "tipas": "variantai",
-   "irasai": 227
+   "irasai": 416
   },
   {
    "failas": "sienos.json",
@@ -113,7 +125,7 @@
    "failas": "stogai-variantai.json",
    "kategorija": "stogai",
    "tipas": "variantai",
-   "irasai": 110
+   "irasai": 245
   },
   {
    "failas": "stogai.json",
@@ -125,7 +137,7 @@
    "failas": "sviestuvai.json",
    "kategorija": "sviestuvai",
    "tipas": "produktai",
-   "irasai": 648
+   "irasai": 704
   },
   {
    "failas": "turekliai-variantai.json",
@@ -140,6 +152,12 @@
    "irasai": 15
   },
   {
+   "failas": "virtuves-priedai.json",
+   "kategorija": "virtuves-priedai",
+   "tipas": "produktai",
+   "irasai": 99
+  },
+  {
    "failas": "virtuves-variantai.json",
    "kategorija": "virtuves",
    "tipas": "variantai",
@@ -149,7 +167,13 @@
    "failas": "virtuves.json",
    "kategorija": "virtuves",
    "tipas": "produktai",
-   "irasai": 152
+   "irasai": 53
+  },
+  {
+   "failas": "vonios-priedai.json",
+   "kategorija": "vonios-priedai",
+   "tipas": "produktai",
+   "irasai": 47
   },
   {
    "failas": "vonios-variantai.json",
@@ -161,7 +185,7 @@
    "failas": "vonios.json",
    "kategorija": "vonios",
    "tipas": "produktai",
-   "irasai": 242
+   "irasai": 195
   }
  ]
 }

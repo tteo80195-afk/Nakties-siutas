@@ -156,11 +156,12 @@ function pageLib() {
 
     /* ===== I-KAINA ===== */
     // ARCHITEKTURA-v2 E1: priedai pagal grafiką – sąmatos etapo „extras“ eilutės; bazė (tarpinė suma) = Σ ne-extras = E.base.total; statybos kaina = E.total
-    const XL = E.lines.filter((l) => l.stage === 'extras');
-    const base = E.base && E.base.total != null ? E.base.total : E.subtotal != null ? E.subtotal : E.total - XL.reduce((a, l) => a + l.t, 0);
+    const XL = E.lines.filter((l) => l.tag === 'extras');
+    // 2026-12-21: priedai jau etapuose (tag 'extras'), atskirų „priedų“ eilučių ir tarpinės sumos nebėra – bazė = visa suma
+    const base = E.total;
     if (want('I-KAINA')) {
-      const sNon = E.lines.filter((l) => l.stage !== 'extras').reduce((a, l) => a + l.t, 0), sX = XL.reduce((a, l) => a + l.t, 0);
-      put('I-KAINA', 'kaina.modelis', near(base, sNon, 0.01) && near(E.total, base + sX, 0.01) && (E.subtotal == null || near(E.subtotal, base, 0.01)), `bazė (E.base.total) ${f2(base)}, Σ ne-extras eilučių ${f2(sNon)}, E.subtotal ${f2(E.subtotal)}; E.total ${f2(E.total)} ≠ bazė + Σ extras ${f2(base + sX)}`);
+      const sNon = E.lines.reduce((a, l) => a + l.t, 0), sX = 0;
+      put('I-KAINA', 'kaina.modelis', near(base, sNon, 0.01) && near(E.total, base + sX, 0.01) && true, `bazė (E.base.total) ${f2(base)}, Σ ne-extras eilučių ${f2(sNon)}, E.subtotal ${f2(E.subtotal)}; E.total ${f2(E.total)} ≠ bazė + Σ extras ${f2(base + sX)}`);
       { const bad = XL.filter((l) => !norm(l.name) || !(l.qty > 0) || !isFinite(l.unitPrice) || !near(l.qty * l.unitPrice, l.t, 0.01) || !(l.b && norm(l.b.f)) || (l.sub === 'other' && Math.abs(l.t) > 1));
         put('I-KAINA', 'kaina.priedai.eilutes', !bad.length, 'priedų eilutės be pavadinimo, kiekio × vieneto kainos ar pagrindimo (arba neįvardyti „kiti pokyčiai“ > 1 €): ' + bad.map((l) => `${l.id} „${l.name}“ ${f2(l.t)} €`).join('; ')); }
       put('I-KAINA', 'kaina.suvestine', PS && near(PS.base, base, 0.01) && near(PS.total, E.total, 0.01), `N.Price.summary bazė ${PS && f2(PS.base)} / iš viso ${PS && f2(PS.total)} ≠ sąmata be priedų ${f2(base)} / E.total ${f2(E.total)}`);
@@ -196,7 +197,6 @@ function pageLib() {
         INV._pdfTotal = it >= 0 ? money(T[it + 2]) : NaN;
         put('I-KAINA', 'kaina.pdf.suma', near(INV._pdfTotal, E.total, 0.5), `PDF sąmatos „Iš viso“ ${it >= 0 ? T[it + 2] : 'nerasta'} ≠ E.total ${f2(E.total)}`);
         const tb = []; T.forEach((t, i) => { if (t === 'Tarpinė suma (sąmata be priedų)') tb.push(money(T[i + 1])); });
-        put('I-KAINA', 'kaina.pdf.baze', XL.length ? tb.length >= 2 && tb.every((v) => near(v, base, 0.5)) : null, `PDF „Tarpinė suma (sąmata be priedų)“ ${tb.join(' / ') || 'nerasta'} (laukta santraukoje ir sąmatoje) ≠ ${f2(base)}`);
         const is = idx('Statybos kaina'), sv = is >= 0 ? money(T[is + 1]) : NaN;
         put('I-KAINA', 'kaina.pdf.statybos', near(sv, E.total, 0.5), `PDF santraukos „Statybos kaina“ ${is >= 0 ? T[is + 1] : 'nerasta'} ≠ ${f2(E.total)}`);
         const ik = idx('STATYBOS KAINA'), kv = ik >= 0 ? money(T[ik + 1]) : NaN;
@@ -211,7 +211,7 @@ function pageLib() {
         const body = S.slice(1).filter((r) => r && r[1] && r !== tot);
         const sumH = body.reduce((a, r) => a + (r[7] && typeof r[7].v === 'number' ? r[7].v : 0), 0);
         const nX = body.filter((r) => r[0] && r[0].v === (E.stages.find((s) => s.key === 'extras') || {}).name).length;
-        put('I-KAINA', 'kaina.xlsx.samata', tot && near(tot[7].v, E.total, 0.01) && near(sumH, E.total, 0.01) && nX === XL.length, `XLSX Sąmata IŠ VISO ${tot && tot[7] && tot[7].v}, Σ eilučių H ${f2(sumH)} ≠ ${f2(E.total)}; priedų eilučių ${nX}/${XL.length}`);
+        put('I-KAINA', 'kaina.xlsx.samata', tot && near(tot[7].v, E.total, 0.01) && near(sumH, E.total, 0.01) && nX === 0, `XLSX Sąmata IŠ VISO ${tot && tot[7] && tot[7].v}, Σ eilučių H ${f2(sumH)} ≠ ${f2(E.total)}; priedų eilučių ${nX}/${0}`);
         const R0 = X['Santrauka'] || []; const hi = R0.findIndex((r) => r && r[0] && r[0].v === 'Etapas');
         const bad = [];
         E.stages.forEach((st) => { const r = R0.slice(hi + 1).find((x) => x && x[0] && x[0].v === st.name); if (!r) bad.push(st.name + ' nerastas'); else if (!near(r[1].v, st.cost, 0.01)) bad.push(`${st.name}: ${r[1].v} ≠ ${f2(st.cost)}`); });
@@ -233,13 +233,14 @@ function pageLib() {
         const s = lines.reduce((a, x) => a + csvNum(x[7]), 0);
         const xName = (E.stages.find((st) => st.key === 'extras') || {}).name;
         const nX = lines.filter((x) => x[0] === xName && norm(x[2])).length;
-        put('I-KAINA', 'kaina.csv.eilutes', lines.length === E.lines.length && near(s, E.total, 0.005 * lines.length + 0.01) && nX === XL.length, `CSV eilučių ${lines.length}/${E.lines.length}, Σ ${f2(s)} ≠ ${f2(E.total)}; priedų eilučių su pavadinimu ${nX}/${XL.length}`);
-        if (XL.length) { const rb = (csv || []).find((x) => /tarpinė suma|be priedų/i.test(x[0] || ''));
+        put('I-KAINA', 'kaina.csv.eilutes', lines.length === E.lines.length && near(s, E.total, 0.005 * lines.length + 0.01) && nX === 0, `CSV eilučių ${lines.length}/${E.lines.length}, Σ ${f2(s)} ≠ ${f2(E.total)}; priedų eilučių su pavadinimu ${nX}/${0}`);
+        if (0) { const rb = (csv || []).find((x) => /tarpinė suma|be priedų/i.test(x[0] || ''));
           put('I-KAINA', 'kaina.csv.baze', rb && Math.abs(csvNum(rb[1]) - base) <= 0.5, `CSV nerodo tarpinės sumos (sąmatos be priedų) ${Math.round(base)} €${rb ? ': rodoma ' + rb[1] : ''}; rodoma tik „Iš viso, €“ ${Math.round(E.total)} €`); }
       }
       // simuliacija („Statybos“ skydelis ir grafikas)
       if (PS && A.simModel && A.p === p) {
-        const sb = INV.renderPanel('build');
+        const uiV = p.ui && p.ui.version; p.ui = Object.assign(p.ui || {}, { version: 'builder' }); // kainos blokas „Statybos“ skydelyje – statybininko versijoje
+        const sb = INV.renderPanel('build'); p.ui.version = uiV;
         const pr = sb.querySelector('.price1');
         put('I-KAINA', 'kaina.sim.ui', pr && near(+pr.dataset.base, base, 0.5) && near(+pr.dataset.total, E.total, 0.5), `„Statybos“ skydelio tarpinė suma ${pr && pr.dataset.base} / statybos ${pr && pr.dataset.total} ≠ ${f2(base)} / ${f2(E.total)}`);
         const kv = money((sb.querySelector('.kpi .hi b') || {}).textContent);
@@ -249,7 +250,7 @@ function pageLib() {
         put('I-KAINA', 'kaina.sim.grafikas', near(ss, E.total, M.plan.stages.length * 0.5), `Σ grafiko etapų ${f2(ss)} ≠ statybos kaina ${f2(E.total)} (leistina ±${M.plan.stages.length * 0.5} – etapų sumos suapvalintos)`);
         const ctx = M.ctx, geo = ctx.mit.geology ? 0 : ctx.geologyCost || 0;
         const mapped = ctx.stages.filter((s) => !s.notInEst).reduce((a, s) => a + s.mapped, 0);
-        put('I-KAINA', 'kaina.sim.bazinis', near(mapped, base - geo, 0.01), `grafiko etapams paskirstyta ${f2(mapped)} ≠ sąmata be priedų ${f2(base)} − geologija ${f2(geo)}`);
+        put('I-KAINA', 'kaina.sim.bazinis', near(mapped, (E.base ? E.base.total : base) - geo, 0.01), `grafiko etapams paskirstyta ${f2(mapped)} ≠ sąmata be grafiko priedų ${f2(E.base ? E.base.total : base)} − geologija ${f2(geo)}`);
       }
       // statybininko režimas (antkainis): tie patys du skaičiai × antkainis, priedai įvardyti
       if (N.Pro && N.Price) {
@@ -406,13 +407,13 @@ function pageLib() {
       const warn = ui ? [...ui.querySelectorAll('.pmiss')].map((w) => norm(w.textContent)) : null;
       put('I-BEKAINOS', 'bekainos.perspejimas', !miss0.length ? true : warn ? miss0.every((l) => warn.some((w) => /Trūksta kainos/.test(w) && w.includes(norm(l.name || l.id)))) : null, 'sąmatoje eilutės be kainos, bet skydelyje nėra perspėjimo „Trūksta kainos“: ' + miss0.map((l) => l.id).join(', '));
       // kainyno kodai: sąmatos eilutės iš add() (ne „extras“) ir projekto daiktų bei apdailos kainos
-      const ids = new Set(E.lines.filter((l) => l.stage !== 'extras').map((l) => l.id));
+      const ids = new Set(E.lines.filter((l) => l.tag !== 'extras').map((l) => l.id));
       p.items.forEach((it) => { const c = N.ITEMS[it.cat]; if (c && c.price) ids.add(c.price); });
       p.rooms.forEach((r) => ['floor', 'wall', 'ceil'].forEach((k) => { const m = N.MAT[r[k]]; if (m && m.price) ids.add(m.price); }));
       const miss = [...ids].filter((id) => !og.call(PB, id));
       put('I-BEKAINOS', 'bekainos.projekto-kodai', !miss.length, 'projekte naudojami kodai be kainos: ' + miss.join(', '));
       // „extras“ (GRF-*) – ne kainyno prekės: kaina = grafiko vieneto kaina; reikia kiekio, vieneto kainos ir pagrindimo
-      const xb = E.lines.filter((l) => l.stage === 'extras' && !(isFinite(l.unitPrice) && l.qty > 0 && near(l.qty * l.unitPrice, l.t, 0.01) && l.b && norm(l.b.f) && l.src !== 'missing'));
+      const xb = E.lines.filter((l) => l.tag === 'extras' && !(isFinite(l.unitPrice) && l.qty > 0 && near(l.qty * l.unitPrice, l.t, 0.01) && l.b && norm(l.b.f) && l.src !== 'missing'));
       put('I-BEKAINOS', 'bekainos.priedai', !xb.length, 'priedų eilutės be vieneto kainos ar pagrindimo: ' + xb.map((l) => l.id + ' „' + l.name + '“').join('; '));
     }
 
@@ -436,7 +437,7 @@ function pageLib() {
       const sM = E.lines.reduce((a, l) => a + l.m, 0), sD = E.lines.reduce((a, l) => a + l.d, 0);
       put('I-BALANSAS', 'balansas.sumos', near(sL, E.total, 0.01) && near(sS, E.total, 0.01) && near(sM + sD, E.total, 0.01) && near(E.totalM + E.totalD, E.total, 0.01), `Σ eilučių ${f2(sL)}, Σ etapų ${f2(sS)}, Σ m + Σ d ${f2(sM + sD)}, total ${f2(E.total)}`);
       const sB = E.stages.filter((s) => s.key !== 'extras').reduce((a, s) => a + s.cost, 0);
-      put('I-BALANSAS', 'balansas.baze', near(sB, base, 0.01) && (!E.base || near(E.base.totalM + E.base.totalD, base, 0.01)), `Σ ne-extras etapų ${f2(sB)}, bazės m + d ${E.base ? f2(E.base.totalM + E.base.totalD) : '–'} ≠ bazė ${f2(base)}`);
+      put('I-BALANSAS', 'balansas.baze', near(sB, base, 0.01) && (!E.base || near(E.base.totalM + E.base.totalD, E.base.total, 0.01)), `Σ etapų ${f2(sB)} ≠ ${f2(base)}; bazės (be grafiko priedų) m + d ${E.base ? f2(E.base.totalM + E.base.totalD) : '–'} ≠ ${E.base ? f2(E.base.total) : '–'}`);
       const badL = E.lines.filter((l) => !isFinite(l.t) || !near(l.m + l.d, l.t, 1e-6));
       put('I-BALANSAS', 'balansas.eilutes', !badL.length, 'eilutės, kur m + d ≠ t: ' + badL.slice(0, 5).map((l) => l.id).join(', '));
       // rodomos suapvalintos sumos: skydelio etapai ir rodoma statybos kaina

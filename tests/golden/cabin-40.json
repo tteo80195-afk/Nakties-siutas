@@ -1,20 +1,18 @@
 {
  "total": 141319.04,
  "stages": {
-  "extras": 703.08,
   "facade": 12945.68,
   "found": 6994.9,
   "furniture": 6858.32,
   "interior": 14682.14,
   "landscape": 16825.92,
-  "mep": 27430.21,
+  "mep": 28133.28,
   "openings": 9258.76,
   "prep": 8838.5,
   "roof": 22710.88,
   "shell": 14070.65
  },
  "lines": {
-  "extras:GRF-MIT": 1,
   "facade:FAS-02": 107.9,
   "facade:FAS-05": 107.9,
   "facade:FAS-06": 17.2,
@@ -90,6 +88,7 @@
   "mep:ELE-62": 1,
   "mep:ELE-66": 39,
   "mep:ELE-70": 12.6,
+  "mep:GRF-MIT": 1,
   "mep:GRI-02": 55.6,
   "mep:INZ-02": 1,
   "mep:INZ-06": 1,

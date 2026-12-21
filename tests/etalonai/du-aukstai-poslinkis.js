@@ -159,7 +159,7 @@ const sd = (k) => `N.Core.Structure.slabsD(p).filter((d) => d.kind === '${k}')`;
 
 const lv = (li) => `A.levels.find((l) => l.li === ${li})`;
 const rm = (id) => `${lv(NET[id].lv)}.rooms.find((r) => r.id === '${id}').net`;
-const stage = (s, ex) => `E.lines.filter((l) => l.stage === '${s}'${ex ? ` && !${ex}.test(l.id)` : ''}).reduce((s, l) => s + l.t, 0)`;
+const stage = (s, ex) => `E.lines.filter((l) => l.stage === '${s}' && l.tag !== 'extras'${ex ? ` && !${ex}.test(l.id)` : ''}).reduce((s, l) => s + l.t, 0)`;
 const q = 0.05;
 
 module.exports = {
