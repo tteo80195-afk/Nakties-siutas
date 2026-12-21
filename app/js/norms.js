@@ -1117,7 +1117,7 @@
       });
       // grindys žemiausiame aukšte + pamatų mazgas
       if (k === 0) {
-        put('floor', polyA(heatedPolys(i)), below ? U_BASE * 0.4 : uFloor * fF, STR_A.U.floor * (below ? 0.4 : fF));
+        put('floor', polyA(heatedPolys(i)), below ? sAdj('floor', U_BASE) * 0.4 : uFloor * fF, STR_A.U.floor * (below ? 0.4 : fF)); // STATYB kabliukas: rūsio grindys – grindų ant grunto sluoksniai
         el.edge.ua = el.edge.len * (below ? PSI_FOUND.basement : PSI_FOUND[fnd] || 0.1);
       } else {
         // virš nešildomo garažo ar lauko esančios grindys
