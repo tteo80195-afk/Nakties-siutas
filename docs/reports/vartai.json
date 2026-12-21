@@ -1,7 +1,7 @@
 {
- "head": "3abb28ee",
- "base": "3abb28e",
- "at": "2026-12-21T12:21:53.911Z",
+ "head": "52f1bede",
+ "base": "52f1bed",
+ "at": "2026-12-21T12:37:08.046Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -13,7 +13,7 @@
   },
   "3": {
    "s": "raudona",
-   "why": "(3) trečiu asmeniu veikėjas ekrane: nematomas 37/312 kadrų (11.9 %), 2 šablonuose"
+   "why": "(3) trečiu asmeniu veikėjas ekrane: nematomas 5/312 kadrų (1.6 %), 1 šablonuose"
   },
   "4": {
    "s": "žalia",
@@ -37,7 +37,7 @@
   },
   "9": {
    "s": "raudona",
-   "why": "(4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (2/6 taškų) · (4) stairs-u: lipant trečiu asmeniu veikėjas matomas (5/10 taškų) · (4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asm"
+   "why": "(4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (5/6 taškų)"
   },
   "10": {
    "s": "raudona",
@@ -52,12 +52,12 @@
    "why": "(A) laiptai: programoje „Laiptai (68)“ – gaminių 48, skirtingų vaizdų 8 (≥ 10) · (A) virtuvė: pasirinkus kitą gaminį keičiasi kaina ir 3D ({\"price\":false,\"d3\":true,\"model\":true,\"pick\":true}) · (A) vonia: pasirinkus kitą gaminį keičiasi kaina ir 3D ({\"price\":false,\"d3\":true,\"model\":true,\"pick\":true})"
   },
   "17": {
-   "s": "raudona",
-   "why": "(E1) einant figūra animuota (pozos pokytis 0.0147, stovint 0.0669; kaulų 14) · (E3) pėdos ant pakopų ±4 cm: 2/10"
-  },
-  "18": {
    "s": "žalia",
    "why": ""
+  },
+  "18": {
+   "s": "raudona",
+   "why": "(K3) kameros šuolių > 50 cm per kadrą: 76 / 2733 · (K3) kamera sienos viduje: 21 / 2733 kadrų"
   },
   "19": {
    "s": "raudona",
@@ -70,6 +70,10 @@
   "21": {
    "s": "raudona",
    "why": "(G1) saulės dėmės ant grindų: šviesiausi 5 % / mediana = 1.49 (≥ 1,6)"
+  },
+  "22": {
+   "s": "žalia",
+   "why": ""
   },
   "2a": {
    "s": "raudona",
@@ -97,7 +101,7 @@
   },
   "g": {
    "s": "raudona",
-   "why": "jaukus-80-pietryciai: skiriasi 5.41 % taškų (≤ 4 %), vidutiniškai 7.45 (≤ 6) · jaukus-80-pirmu: skiriasi 29.62 % taškų (≤ 4 %), vidutiniškai 60.64 (≤ 6) · jaukus-80-treciu: skiriasi 37.90 % taškų (≤ 6 %), vidutiniškai 61.30 (≤ 9) · dviaukstis-180-pirmu: skiriasi 1.41 % taškų (≤ 4 %), vidutiniškai 32"
+   "why": "jaukus-80-pietryciai: skiriasi 5.47 % taškų (≤ 4 %), vidutiniškai 7.49 (≤ 6) · jaukus-80-pirmu: skiriasi 29.62 % taškų (≤ 4 %), vidutiniškai 60.64 (≤ 6) · jaukus-80-treciu: skiriasi 35.55 % taškų (≤ 6 %), vidutiniškai 59.78 (≤ 9) · dviaukstis-180-pirmu: skiriasi 1.41 % taškų (≤ 4 %), vidutiniškai 32"
   }
  }
 }
