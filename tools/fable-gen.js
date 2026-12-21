@@ -41,10 +41,11 @@ const LYG = { 1: 'ekonominė', 2: 'optimali', 3: 'premium' }, LKEY = { 1: 'ekono
 const APD_PAV = { 1: 'Bazinė sistema, standartinė apdaila', 2: 'Pilna sistema su apsauginiu sluoksniu', 3: 'Sustiprinta sistema, aukščiausios klasės medžiagos ir apdaila' };
 const APD_DKT = { 1: 'Bazinė komplektacija', 2: 'Pilna komplektacija', 3: 'Aukščiausia komplektacija su papildoma įranga' };
 /* paviršiai: grupė N.MAT, lizdas, atsarginė tekstūra (kol procedūrinė neuždėta), kainyno kodas */
-const GRP = { Grindys: ['floor', 'floor', 'grindys', 'GRN'], Sienos: ['wall', 'wall.in', 'sienos', 'SIE'], Lubos: ['ceil', 'ceiling', 'lubos', 'LUB'] };
+const GRP = { Grindys: ['floor', 'floor', 'grindys', 'GRN'], Sienos: ['wall', 'wall.in', 'sienos', 'SIE'], Lubos: ['ceil', 'ceiling', 'lubos', 'LUB'], Fasadai: ['facade', 'facade', 'fasadai', 'FSD'] };
 const KODAS_P = (e) => {
-  if (e.kategorija === 'Grindys') return /kamstis|gumine|linoleumas|kilimine|bambukas/.test(e.id) ? 'GRI-04' : /terasine/.test(e.id) ? 'APL-06' : 'GRI-08';
-  if (e.kategorija === 'Sienos') return /dazai/.test(e.id) ? 'SAP-02' : /plytu|3d-gipsas|akmuo|minkstos|samanos|lentjuostes|veidrodis|metalo|stiklo|dailylentes/.test(e.id) ? 'SAP-04' : 'SAP-05';
+  if (e.kategorija === 'Grindys') return /kamstis|gumine|linoleumas|kilimine|bambukas|mozaika|masyvo/.test(e.id) ? 'GRI-04' : /terasine|terasa/.test(e.id) ? 'APL-06' : 'GRI-08';
+  if (e.kategorija === 'Fasadai') return /mediena/.test(e.id) ? 'FAS-02' : 'FAS-01';
+  if (e.kategorija === 'Sienos') return /fototapet/.test(e.id) ? 'SAP-03' : /dazai/.test(e.id) ? 'SAP-02' : /plytu|3d-gipsas|akmuo|minkstos|samanos|lentjuostes|veidrodis|metalo|stiklo|dailylentes|blokeliai/.test(e.id) ? 'SAP-04' : 'SAP-05';
   return /itempiamos|betonas/.test(e.id) ? 'LUB-02' : /lentjuostes|sijos/.test(e.id) ? 'LUB-03' : 'LUB-01';
 };
 const TEX0 = { lygus: 'plaster', metalikas: 'concrete', dribsniai: 'concrete', teracas: 'stone', betonas: 'concrete', mikrocementas: 'concrete', kamstis: 'carpet', guma: 'concrete', tinkas: 'plaster', kilimas: 'carpet', lentos: 'wood', lentjuostes: 'sidingV', plytos: 'brick', kasetes: 'plaster' };
@@ -61,6 +62,9 @@ const DKT = {
   'stalo-tenisas': ['Sportas', 'BAL-39'], 'stalo-futbolas': ['Sportas', 'BAL-39'], 'namu-baras': ['Svetainė', 'BAL-34', { wall: true }], akvariumas: ['Svetainė', 'BAL-34', { wall: true }], seifas: ['Kabinetas', 'BAL-34', { wall: true }],
   generatorius: ['Techninė', 'INZ-34'], 'dirbtuviu-stalas': ['Garažas', 'BAL-34', { wall: true }], 'lauko-dusas': ['Aplinka', 'APL-48', { outdoor: true }], malkine: ['Aplinka', 'APL-44', { outdoor: true }], fontanas: ['Aplinka', 'APL-48', { outdoor: true }],
   domofonas: ['Elektra', 'ELE-21', { wall: true }], gesintuvas: ['Techninė', 'ELE-21', { wall: true }], smiginis: ['Svetainė', 'BAL-34', { wall: true }], 'oro-drekintuvas': ['Techninė', 'BAL-34'], 'padangu-laikiklis': ['Garažas', 'BAL-34', { wall: true }], 'vejo-jegaine': ['Aplinka', 'INZ-34', { outdoor: true }], 'zaidimu-automatas': ['Svetainė', 'BAL-34', { wall: true }],
+  'ismanioji-spyna': ['Elektra', 'ELE-21', { wall: true }], 'garazo-vartai-dviveriai': ['Garažas', 'APL-02', { wall: true }], markize: ['Aplinka', 'APL-49', { outdoor: true, wall: true }], 'isorines-zaliuzes': ['Aplinka', 'APL-49', { outdoor: true, wall: true }], langines: ['Aplinka', 'APL-49', { outdoor: true, wall: true }],
+  'sporto-aikstele': ['Aplinka', 'APL-43', { outdoor: true }], 'automobilio-keltuvas': ['Garažas', 'BAL-39'], 'dujine-kaitlente': ['Virtuvė', 'BAL-34'], 'kavos-aparatas': ['Virtuvė', 'BAL-34', { wall: true }], 'lietaus-galva': ['Vonia', 'INZ-24', { wall: true }], 'grindinis-konvektorius': ['Techninė', 'INZ-21'],
+  'lubu-rozete': ['Dekoras', 'BAL-34'], veidrodis: ['Dekoras', 'BAL-34', { wall: true }], augalas: ['Dekoras', 'BAL-34'], skalbykla: ['Techninė', 'BAL-34', { wall: true }],
   'dulkiu-siurblys-centrinis': ['Techninė', 'INZ-24', { wall: true }], 'vandens-filtras': ['Techninė', 'INZ-24'], 'garazo-vartai': ['Garažas', 'APL-02', { wall: true }], 'namu-liftas': ['Techninė', 'BAL-30'], 'robotas-vejapjove': ['Aplinka', 'BAL-39', { outdoor: true }],
 };
 const KOMPL = { 'saules-elektrine': [5, 'Saulės elektrinė 5 kW (12 modulių, antžeminė konstrukcija)'] }; // €/kW → komplekto kaina
@@ -68,14 +72,15 @@ const MATM = { 'baseinas-lauko': [800, 400, 30], 'baseinas-vidaus': [700, 350, 3
 
 const r4 = (x) => +x.toFixed(4), h8 = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 8);
 const saltinis = { tipas: 'fable', nuoroda: null, failas: null, eilute: null, parduotuve: null, data: '2026-12-21', patikrinta: false };
-const out = { grindys: [], sienos: [], lubos: [], iranga: [] }, data = { versija: 1, pavirsiai: [], daiktai: [] };
+const out = { grindys: [], sienos: [], lubos: [], fasadai: [], durys: [], iranga: [] }, data = { versija: 2, pavirsiai: [], daiktai: [], durys: [] };
+const VAR = (v) => [v.pavadinimas, v.spalva].concat(v.spalva2 || v.rastas ? [v.spalva2 || null] : []).concat(v.rastas ? [v.rastas] : []);
 const eurOf = (e, l) => e.kainos[LKEY[l]] * ((KOMPL[e.id] || [1])[0]);
 
 src.irasai.forEach((e) => {
   if (e.medziaga) {
     const [grp, lizdas, kat, k3] = GRP[e.kategorija], kodas = KODAS_P(e);
     const KN = kainaOf(e, kodas), koef = KN.koef; e.__kn = KN;
-    data.pavirsiai.push({ id: e.id, g: grp, pav: e.pavadinimas, tipas: e.tipas, rastas: e.medziaga.rastas, r: e.medziaga.siurkstumas, m: e.medziaga.metalas, tex: TEX0[e.medziaga.rastas], kodai: KN.kodai, koef, eur: KN.eur, v: e.variantai.map((v) => [v.pavadinimas, v.spalva].concat(v.spalva2 ? [v.spalva2] : [])) });
+    data.pavirsiai.push({ id: e.id, g: grp, pav: e.pavadinimas, tipas: e.tipas, rastas: e.medziaga.rastas, r: e.medziaga.siurkstumas, m: e.medziaga.metalas, tex: TEX0[e.medziaga.rastas] || 'plaster', kodai: KN.kodai, koef, eur: KN.eur, v: e.variantai.map(VAR) });
     e.variantai.forEach((v, vi) => [1, 2, 3].forEach((l) => {
       const mat = 'fable-' + e.id + '-' + (vi + 1) + '-' + l;
       out[kat].push({
@@ -83,15 +88,30 @@ src.irasai.forEach((e) => {
         variantai: { parametrai: { medziaga: mat, lizdai: [lizdas], spalva: v.pavadinimas, apdaila: APD_PAV[l] } }, kainosLygis: l,
         kaina: { eur: KN.eur[l - 1], vienetas: 'm²', tipas: 'prielaida', pastaba: 'Preliminari kaina – rinkos orientyras (medžiaga ir darbas). Kainyno kodai: ' + KN.kodai[l - 1] + (koef[l - 1] === 1 ? '' : '×' + koef[l - 1]) + '; prielaida – tikslinama', sudetis: [{ kodas: KN.kodai[l - 1], koef: koef[l - 1] }] },
         saltinis, ispejimai: ['kaina-prielaida'],
-        vizualas: { gen: 'fable', spalva: v.spalva.toLowerCase(), pbr: null, modelis: null, medziaga: mat, 'paviršius': e.medziaga.rastas, parametrai: Object.assign({ rastas: e.medziaga.rastas, lygis: l }, v.spalva2 ? { spalva2: v.spalva2.toLowerCase() } : {}) },
+        vizualas: { gen: 'fable', spalva: v.spalva.toLowerCase(), pbr: null, modelis: null, medziaga: mat, 'paviršius': v.rastas || e.medziaga.rastas, parametrai: Object.assign({ rastas: v.rastas || e.medziaga.rastas, lygis: l }, v.spalva2 ? { spalva2: v.spalva2.toLowerCase() } : {}) },
         stiliai: STILIAI[e.medziaga.rastas] || [], taikymas: { objektas: 'medziaga', laukai: { mat, lizdai: [lizdas] } },
+      });
+    }));
+  } else if (e.durys) {
+    /* durys: naujas N.DOOR_TYPES tipas kiekvienam kainos lygiui (fable-<id>-<lygis>), katalogo įrašai – kategorijoje „durys“ (taikymas.objektas 'durys') */
+    const KN = kainaOf(e, 'DUR-01'), koef = KN.koef; e.__kn = KN;
+    data.durys.push({ id: e.id, pav: e.pavadinimas, tipas: e.tipas, w: e.durys.w, h: e.durys.h, stiliai: e.durys.stiliai, kodai: KN.kodai, koef, eur: KN.eur, v: e.variantai.map(VAR) });
+    e.variantai.forEach((v, vi) => [1, 2, 3].forEach((l) => {
+      const type = 'fable-' + e.id + '-' + l, st = e.durys.stiliai[l - 1], col = v.spalva.toLowerCase();
+      out.durys.push({
+        id: 'PF-DUR-' + h8(type + '|' + vi), kategorija: 'durys', tipas: e.tipas, gamintojas: null, serija: null, pavadinimas: e.pavadinimas + ' – ' + v.pavadinimas.toLowerCase() + ' (' + LYG[l] + ')',
+        matmenys: { raw: e.durys.w * 10 + '×' + e.durys.h * 10, mm: [e.durys.w * 10, e.durys.h * 10] }, variantai: { parametrai: { tipas: type, stilius: st, spalva: v.pavadinimas, komplektacija: APD_DKT[l] } }, kainosLygis: l,
+        kaina: { eur: KN.eur[l - 1], vienetas: 'vnt', tipas: 'prielaida', pastaba: 'Preliminari kaina – rinkos orientyras (durys su montavimu). Kainyno kodai: ' + KN.kodai[l - 1] + (koef[l - 1] === 1 ? '' : '×' + koef[l - 1]) + '; prielaida – tikslinama', sudetis: [{ kodas: KN.kodai[l - 1], koef: koef[l - 1] }] },
+        saltinis, ispejimai: ['kaina-prielaida'],
+        vizualas: { gen: 'doors', spalva: col, pbr: null, modelis: null, parametrai: { kind: 'exterior', material: st, glazing: 0, color: col, style: st, w: e.durys.w, h: e.durys.h, lygis: l } },
+        stiliai: [], taikymas: { objektas: 'durys', laukai: { type, color: col } },
       });
     }));
   } else {
     const [grp, kodas, fl] = DKT[e.id];
     const KN = kainaOf(e, kodas), koef = KN.koef; e.__kn = KN;
     const mm = MATM[e.id] || e.modelis.matmenys_m.map((x) => Math.round(x * 100)), pav = (KOMPL[e.id] || [0, e.pavadinimas])[1];
-    data.daiktai.push(Object.assign({ id: e.id, pav, tipas: e.tipas, grp, w: mm[0], d: mm[1], h: mm[2], kodai: KN.kodai, koef, eur: KN.eur, v: e.variantai.map((v) => [v.pavadinimas, v.spalva].concat(v.spalva2 ? [v.spalva2] : [])) }, fl || {}, e.pastaba ? { pastaba: e.pastaba } : {}));
+    data.daiktai.push(Object.assign({ id: e.id, pav, tipas: e.tipas, grp, w: mm[0], d: mm[1], h: mm[2], kodai: KN.kodai, koef, eur: KN.eur, v: e.variantai.map(VAR) }, fl || {}, e.pastaba ? { pastaba: e.pastaba } : {}));
     e.variantai.forEach((v, vi) => [1, 2, 3].forEach((l) => {
       const cat = 'fable-' + e.id + '-' + l;
       out.iranga.push({
@@ -168,9 +188,9 @@ KITI.forEach(([ka, tp, pv, f, re]) => {
 const SAR = [
   ['Grindys', 'grindys|fable-grindys', 'Epoksidinės vienspalvės=epoksidin.*vienspalv; Epoksidinės metalizuotos=metalizuot; Epoksidinės su dribsniais=dribsni; Epoksidinės 3D (su piešiniu)=epoksid.*3d; Mikrocementas=mikrocement; Poliruotas betonas=poliruotas beton; Teracas=terac|terrazzo; Parketas – eglutė=eglut; Parketas – prancūziška eglutė=prancuz|chevron; Parketlentės=parketlent; Parketo mozaika=parket.*mozaik; Meniškas parketas=menisk|rumu parket; Masyvo lentos=masyv; Laminatas=laminat; Vinilas SPC / LVT=vinil|spc|lvt; Linoleumas=linoleum; Kamštis=kamst; Bambukas=bambuk; Keraminės plytelės=keramik|plytel; Akmens masė=akmens mas; Klinkerio plytelės=klinker; Mozaika=mozaik; Marmuras=marmur; Granitas=granit; Travertinas=travertin; Kiliminė danga=kilimin; Guminė sporto danga=gumin; Terasinės lentos WPC=wpc; Terasinės lentos – maumedis=maumed; Terasinės lentos – termomediena=termo; Pakeliamos grindys=pakeliam'],
   ['Sienos', 'sienos|fable-sienos', 'Dažai matiniai=dazai; Dažai plaunami=plaunam; Dažai magnetiniai=magnetin; Lentos (kreidiniai) dažai=kreidin; Tapetai fliz.=tapet; Tapetai tekstiliniai=tekstilin; Fototapetai=fototapet; Venecijietiškas tinkas=venecij; Travertino tinkas=travertin; Betono imitacija=betono imitac|betono efekt; Sienų plytelės=plytel; Klinkeris ir sendintos plytos=klinker|plyt.* apdail|senovin; Akmuo=akmuo|akmens|skalun; Medinės lamelės (lentjuostės)=lentjuost|lamel; Dailylentės=dailylent; 3D gipso plokštės=3d gips; Akustinės plokštės=akustin; Veidrodinė siena=veidrodin; Stiklo blokeliai=stiklo blok; Samanų siena=saman; Minkštos sienos=minkst; Nišos=nisa|nisos; Karnizai ir moldingai=karniz|molding; Grindjuostės=grindjuost'],
-  ['Lubos', 'lubos|fable-lubos', 'Gipso kartono lygios=gipso karton|gk ; Daugiapakopės=daugiapakop|pakop; Su LED nišomis=led nis|nisa; Įtempiamos matinės=itempiam.*matin; Įtempiamos blizgios=itempiam.*blizg; Įtempiamos šviečiančios=svieciant|sviesos lub|zvaigzdet; Medinės lubos=medin|dailylent; Dekoratyvinės ir atviros sijos=sijos|sija; Kasetinės=kasetin; Lamelės (lentjuostės)=lentjuos|lamel; Betoninės loft=beton; Skliautai=skliaut; Lubų rozetės=rozet'],
+  ['Lubos', 'lubos|fable-lubos|fable-iranga', 'Gipso kartono lygios=gipso karton|gk ; Daugiapakopės=daugiapakop|pakop; Su LED nišomis=led nis|nisa; Įtempiamos matinės=itempiam.*matin; Įtempiamos blizgios=itempiam.*blizg; Įtempiamos šviečiančios=svieciant|sviesos lub|zvaigzdet; Medinės lubos=medin|dailylent; Dekoratyvinės ir atviros sijos=sijos|sija; Kasetinės=kasetin; Lamelės (lentjuostės)=lentjuos|lamel; Betoninės loft=beton; Skliautai=skliaut; Lubų rozetės=lubu rozet'],
   ['Langai', 'langai', 'PVC langai=pvc; Mediniai langai=medin; Aliuminio langai=aliumin; Arkiniai=arkin; Apvalūs=apval; Trikampiai=trikamp; Panoraminiai=panoramin; Kampiniai=kampin; Stoglangiai=stoglang; Švieslangiai=svieslang; Stumdomos HS sistemos=hst|stumdom; Sulankstomos sistemos=sulankstom|harmonik; Prancūziški balkonai=prancuzisk; Langinės=langin; Žaliuzės=zaliuz; Roletai=rolet; Išorinės žaliuzės=isorin.*zaliuz|fasadin.*zaliuz; Tinkleliai=tinklel; Palangės=palang'],
-  ['Durys', 'durys|fable-iranga', 'Lauko durys=lauko; Vidaus varstomos=vidaus; Stumdomos durys=stumdom; Paslėptos durys=paslept|slapt; Sulankstomos durys=sulankstom; Stiklinės durys=stiklin; Šarvuotos durys=sarvuot|sarvo; Garažo vartai segmentiniai=segmentin|garazo vart; Garažo vartai dvivėriai=garaz.*dviver|dviveriai vart; Rankenos=ranken; Išmanios spynos=isman.*spyn|spyna; Domofonas=domofon'],
+  ['Durys', 'durys|fable-durys|fable-iranga', 'Lauko durys=lauko; Vidaus varstomos=vidaus; Stumdomos durys=stumdom; Paslėptos durys=paslept|slapt; Sulankstomos durys=sulankstom; Stiklinės durys=stiklin; Šarvuotos durys=sarvuot|sarvo; Garažo vartai segmentiniai=segmentin|garazo vart; Garažo vartai dvivėriai=dviveriai garaz|garaz.*dviver; Rankenos=ranken; Išmanios spynos=isman.*spyn|spyna; Domofonas=domofon'],
   ['Laiptai', 'laiptai|turekliai|fable-iranga', 'Tiesūs=ties; L formos=l formos; U formos=u formos; Sraigtiniai=sraigtin; Konsoliniai=konsolin; Su pakopų apšvietimu=pakop.*apsviet|led pakop; Turėklai – stiklas=stikl; Turėklai – metalas=metal|stryp; Turėklai – medis=medin|balustr; Turėklai – lynai=lynai|lynu |trosai; Liftas=liftas; Kopėčios į palėpę=kopec'],
   ['Virtuvė', 'virtuves|baldai|fable-iranga', 'Fasadai=fasad|virtuv; Stalviršis – kvarcas=kvarc; Stalviršis – granitas=granit; Stalviršis – medis=stalvirs.*(azuol|medzio|medis)|medzio masyvo stalvirs; Stalviršis – HPL=hpl|laminuot; Stalviršis – nerūdijantis plienas=nerudijan; Stalviršis – betonas=beton; Sala=sala|su sala; Baras=baras|baro; Orkaitė=orkait; Indukcinė kaitlentė=indukcin; Dujinė kaitlentė=dujin.*kaitlent; Gartraukis=gartrauk; Šaldytuvas=saldytuv; Vyno šaldytuvas=vyno; Indaplovė=indaplov; Įmontuojamas kavos aparatas=kavos apar; Plautuvės=plautuv; Maišytuvai=maisytuv; Sienelė (virtuvės skydas)=sienel|stiklo plokst; Sandėliukas=sandeliuk'],
   ['Vonia', 'vonios|fable-iranga', 'Vonia įmontuojama=vonia; Vonia laisvai stovinti=laisvai pastatom|laisvai stov; Sūkurinė vonia=sukurin; Dušo kabina=dus; Walk-in dušas=walk|be padeklo; Lietaus galva=lietaus galv; Pakabinamas klozetas=pakabinamas unitaz; Bidė=bide; Išmanus klozetas=ismanus|ismanusis unitaz; Praustuvai=praustuv; Veidrodžiai su LED=veidrod; Rankšluosčių džiovintuvai=dziovintuv|gyvatuk; Sauna suomiška=suomisk; Sauna infraraudonųjų=infraraudon; Garų pirtis=garin; SPA=spa |spa$|sukurin|kubil; Skalbykla=skalb'],
@@ -180,7 +200,7 @@ const SAR = [
   ['Dekoras', 'baldai|fable-iranga', 'Užuolaidos=uzuolaid; Kilimai=kilim; Paveikslai=paveiksl; Veidrodžiai=veidrod; Augalai=augal; Akvariumas=akvarium; Knygos=knygos|knygu rinkin|knygu krūv; Vazos=vaza|vazos'],
   ['Inžinerija', 'fable-iranga', 'Šilumos siurblys oras–vanduo=silumos siurbl; Šilumos siurblys geoterminis=geotermin; Dujinis katilas=dujinis.*katil; Kieto kuro katilas=kieto kuro|granuliu katil|granulinis; Grindinis šildymas=grindinis sildym; Radiatoriai=radiator; Grindiniai konvektoriai=konvektor; Rekuperatorius=rekuperator; Kondicionieriai=kondicion; Saulės elektrinė su baterija=saules elektrin; Energijos kaupiklis=kaupikl; Saulės kolektoriai=kolektor; Vandens filtrai=filtr; Nuotekų valymas=nuotek; Lietaus vandens surinkimas=lietaus vand; Elektromobilio stotelė=elektromobil; Generatorius=generator; Vėjo jėgainė=vejo; Išmanus namas=ismani; Signalizacija ir kameros=signalizac|kamer; Centrinis dulkių siurblys=dulkiu siurbl; Garso sistema=garso sistem|kolonel|garsiakalb'],
   ['Specialios patalpos', 'fable-iranga|baldai', 'Sporto salė=sporto sal; Namų kinas=kino; Vyno rūsys=vyno; Biliardo kambarys=biliard; Žaidimų kambarys=stalo futbol|stalo tenis|smigin|zaidimu automat; Dirbtuvės=dirbtuv; Katilinė=katil; Drabužinė=drabuzin|pax; Biuras=darbo stal|biuro; Vaikų žaidimų kambarys=zaisl|vaiku; Vidaus baseinas=vidaus basein; Žiemos sodas=ziemos sod; Seifas=seif; Slaptas kambarys=slapt; Garažo lentynos=garaz.*lentyn|padangu; Automobilio keltuvas=keltuv; Antresolė=antresol; Namų baras=namu baras'],
-  ['Išorė – fasadai', 'fasadai', 'Fasadas – tinkas=tink; Fasadas – klinkeris=klinker; Fasadas – mediena=medin|dailylent|medzio; Fasadas – fibrocementas=fibrocement; Fasadas – skarda=skard; Fasadas – akmuo=akmuo|akmens; Fasadas – HPL=hpl; Žalias fasadas=zalias fasad|vertikalus sod'],
+  ['Išorė – fasadai', 'fasadai|fable-fasadai', 'Fasadas – tinkas=tink; Fasadas – klinkeris=klinker; Fasadas – mediena=medin|dailylent|medzio; Fasadas – fibrocementas=fibrocement; Fasadas – skarda=skard; Fasadas – akmuo=akmuo|akmens; Fasadas – HPL=hpl; Žalias fasadas=zalias fasad|vertikalus sod'],
   ['Išorė – stogai', 'stogai', 'Stogas – čerpės=cerp; Stogas – klasikinė skarda=profiliuot|plienin.*cerp; Stogas – falcinė skarda=klotin|falc|stacios; Stogas – bituminės=bitumin; Stogas – šiferis=sifer; Stogas – nendrės=nendr; Žalias stogas=zalias stog|apzeldint; Plokščias stogas su terasa=plokscias|eksploatuojam; Lietaus sistema=lietvamzd|latak; Kaminai=kamin; Stogo langai=stoglang|stogo lang'],
   ['Išorė – kita', 'fable-iranga|aplinka|fable-grindys', 'Balkonai=balkon; Terasos=teras; Pergolės=pergol; Stoginės automobiliui=stogin; Markizės=markiz; Erkeriai=erker'],
   ['Sklypas', 'aplinka|fable-iranga|fable-grindys', 'Tvora segmentinė=tvora.*segment|segmentin.*tvor; Tvora medinė=tvora.*medin|medin.*tvor; Tvora mūro=tvora.*mur|murin.*tvor|muryta tvor; Tvora – gabionai=gabion; Gyvatvorė=gyvatvor; Vartai stumdomi=vartai.*stumdom|stumdom.*vart; Vartai automatiniai=automatin; Takai – trinkelės=trinkel; Takai – asfaltas=asfalt; Takai – žvyras=zvyr|skald; Atraminės sienutės=atramin; Veja=veja |veja$|vejos; Gėlynai=gelyn; Pakeltos lysvės=lysv; Šiltnamis=siltnam; Tvenkinys=tvenkin; Fontanas=fontan; Baseinas=lauko basein; Kubilas=kubil; Lauko pirtis=pirtis-statin|lauko pirt; Pavėsinė=pavesin|pergol; Lauko virtuvė ir grilis=lauko virtuv|gril; Laužavietė=lauzaviet; Vaikų aikštelė=zaidimu aikstel; Sūpynės=supyn; Batutas=batut; Smėlio dėžė=smelio dez; Sporto aikštelė=sporto aikstel|krepsin; Šuns voljeras=voljer|suns; Malkinė=malkin[e ]; Sandėliukas=sandeliuk; Apšvietimas=lauko sviestuv|apsviet; Laistymo sistema=laistym; Robotas vejapjovė=vejapjov; Pašto dėžutė=pasto dez; Dviračių stoginė=dviraci; Šulinys=sulin|grezin'],
@@ -188,7 +208,7 @@ const SAR = [
 ];
 const nrm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const KATF = {};
-fs.readdirSync(KATD).filter((f) => /-variantai\.json$/.test(f) || /^fable-(grindys|sienos|lubos|iranga)\.json$/.test(f)).forEach((f) => { KATF[f.replace(/-variantai\.json$|\.json$/g, '')] = JSON.parse(fs.readFileSync(path.join(KATD, f), 'utf8')).irasai.filter((r) => r.kaina && r.kaina.eur != null).map((r) => nrm(r.pavadinimas + ' ' + r.tipas)); });
+fs.readdirSync(KATD).filter((f) => /-variantai\.json$/.test(f) || /^fable-(grindys|sienos|lubos|fasadai|durys|iranga)\.json$/.test(f)).forEach((f) => { KATF[f.replace(/-variantai\.json$|\.json$/g, '')] = JSON.parse(fs.readFileSync(path.join(KATD, f), 'utf8')).irasai.filter((r) => r.kaina && r.kaina.eur != null).map((r) => nrm(r.pavadinimas + ' ' + r.tipas)); });
 const JSD = path.join(R, 'app/js');
 const JSC = nrm(fs.readdirSync(JSD).filter((f) => /\.js$/.test(f) && !/^(view3d|i18n|fable-|variantai-|ik-data-|prices|schedule|norms|glossary|reglament)/.test(f)).map((f) => { const t = fs.readFileSync(path.join(JSD, f), 'utf8'); return t.length > 3e6 ? '' : t; }).join('\n'));
 let sarN = 0;
@@ -218,4 +238,4 @@ let kitu = '';
 if (fs.existsSync(MDF)) { const sen = fs.readFileSync(MDF, 'utf8'); const iz = sen.indexOf(ZYMA); if (iz >= 0) kitu = sen.slice(iz + ZYMA.length).replace(/^\n+/, ''); else { const ia = sen.indexOf('\n## Architektūra'); if (ia >= 0) kitu = sen.slice(ia + 1); }
   const id2 = kitu.indexOf('\n## Dar nėra'); if (id2 >= 0) kitu = kitu.slice(0, id2); } // „Dar nėra“ – generuojamas skyrius
 fs.writeFileSync(MDF, L.join('\n') + '\n\n' + ZYMA + '\n\n' + kitu.replace(/\n+$/, '') + '\n');
-console.log(`FABLE gen: paviršių tipų ${data.pavirsiai.length}, daiktų tipų ${data.daiktai.length}; katalogo įrašų: ` + Object.keys(out).map((k) => k + ' ' + out[k].length).join(', ') + `; sąraše ${yra + KITI.length + NERA.length + sarN} eilučių`);
+console.log(`FABLE gen: paviršių tipų ${data.pavirsiai.length}, daiktų tipų ${data.daiktai.length}, durų tipų ${data.durys.length}; katalogo įrašų: ` + Object.keys(out).map((k) => k + ' ' + out[k].length).join(', ') + `; sąraše ${yra + KITI.length + NERA.length + sarN} eilučių`);
