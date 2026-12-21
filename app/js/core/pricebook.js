@@ -67,9 +67,10 @@
         const SKD = N.SkDaiktai, v = SKD && SKD.variantOf ? SKD.variantOf('sk-baseinas', it.color) : [null, it.color, null, 0], st = v[3] || 0, vi = SKD && SKD.VAR && SKD.VAR['sk-baseinas'] ? Math.max(0, SKD.VAR['sk-baseinas'].indexOf(v)) : 0, apT = vi % 3;
         const w = dm.w / 100, d = dm.d / 100, ap = Math.max(0.5, Math.min(1.0, 0.14 * Math.min(w, d))), ix = Math.max(0.3, w / 2 - ap - 0.3), iz = Math.max(0.3, d / 2 - ap - 0.3);
         const water = st === 1 ? Math.PI * Math.min(ix, iz) ** 2 : st === 3 ? 4 * ix * iz * 0.9 : 4 * ix * iz, apron = Math.max(0, w * d - (w - 2 * ap) * (d - 2 * ap));
-        const depth = it.depth > 0 ? +it.depth : 1.5, inf = st === 2 || it.infinity === true, extra = Math.max(0, (depth - 1.5) / 0.1), shape = ['stačiakampis', 'apvalus', 'begalybės', 'natūralus'][st];
+        const dRaw = +it.depth > 0 ? +it.depth : 135, depth = Math.max(0.9, Math.min(2.5, dRaw < 10 ? dRaw : dRaw / 100)), wDepth = depth - 0.12, inf = st === 2 || it.infinity === true, extra = Math.max(0, (wDepth - 1.5) / 0.1), // Aplinka (2026-12-21): item.depth – cm (90–250, numatytasis 135), vandens gylis = depth − 12 cm; kraštas žemės lygyje (įleistas baseinas)
+           shape = ['stačiakampis', 'apvalus', 'begalybės', 'natūralus'][st];
         out.push(row(p, it, L, 'POOL-01', water, nm + ' – korpusas ir danga', `${shape} baseinas: vandens paviršius ${nfm(water)} m² (aikštelė ${nfm(w)} × ${nfm(d)} m, apvadas ${nfm(ap)} m)`));
-        if (extra > 0) out.push(row(p, it, L, 'POOL-10', water * extra, nm + ' – gylio priedas', `gylis ${nfm(depth)} m (virš 1,5 m: ${nfm(extra)} × 0,1 m) × ${nfm(water)} m²`));
+        if (extra > 0) out.push(row(p, it, L, 'POOL-10', water * extra, nm + ' – gylio priedas', `vandens gylis ${nfm(wDepth)} m (virš 1,5 m: ${nfm(extra)} × 0,1 m) × ${nfm(water)} m²`));
         if (inf) out.push(row(p, it, L, 'POOL-02', water, nm + ' – begalybės kraštas', `begalybės kraštas, ${nfm(water)} m²`));
         out.push(row(p, it, L, 'POOL-11', water, nm + ' – filtravimas', `${nfm(water)} m² paviršiaus`));
         out.push(row(p, it, L, 'POOL-12', 1, nm + ' – šildymo siurblys', '1 kompl.'));
@@ -77,7 +78,7 @@
         out.push(row(p, it, L, ['KIE-01', 'KIE-02', 'KIE-03'][apT], apron, nm + ' – aikštelė aplink (' + ['trinkelės', 'keraminės plytelės', 'terasinė lenta'][apT] + ')', `aikštelė ${nfm(w)} × ${nfm(d)} m − (${nfm(w - 2 * ap)} × ${nfm(d - 2 * ap)} m) = ${nfm(apron)} m² su pagrindu`));
         out.push(row(p, it, L, 'LAU-GUL-01', 2, nm + ' – gultai', '2 vnt. (kaip 3D modelyje)'), row(p, it, L, 'LAU-SKE-01', 1, nm + ' – skėtis', '1 vnt. (kaip 3D modelyje)'));
         const vol = water * (depth + 0.3), ex = get('APL-ZEM-01');
-        if (ex) out.push({ stage: L, id: 'APL-ZEM-01', qty: vol, mult: 1, name: nm + ' – kasimas ir išvežimas', level: it.level, unit: 'm³', b: { f: `vandens paviršius ${nfm(water)} m² × (gylis ${nfm(depth)} + 0,3 m) = ${nfm(vol)} m³`, el: [{ k: 'item', id: it.id }] }, m: ex.m * vol, d: ex.d * vol, t: (ex.m + ex.d) * vol, h: ex.h * vol, src: ex.src });
+        if (ex) out.push({ stage: L, id: 'APL-ZEM-01', qty: vol, mult: 1, name: nm + ' – kasimas ir išvežimas', level: it.level, unit: 'm³', b: { f: `vandens paviršius ${nfm(water)} m² × (įleidimo gylis ${nfm(depth)} + 0,3 m pagrindo) = ${nfm(vol)} m³ (baseinas įleistas į gruntą, kraštas žemės lygyje)`, el: [{ k: 'item', id: it.id }] }, m: ex.m * vol, d: ex.d * vol, t: (ex.m + ex.d) * vol, h: ex.h * vol, src: ex.src });
         return out.filter(Boolean);
       }
       if (it.cat === 'sk-kubilas' || it.cat === 'hot-tub') {
