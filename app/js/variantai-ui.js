@@ -140,7 +140,7 @@
       S.sel = id; [...sar.children].forEach((c) => c.setAttribute && c.setAttribute('aria-pressed', String(c.dataset && c.dataset.id === id)));
       if (raf) cancelAnimationFrame(raf); if (rend) { rend.dispose(); rend = null; }
       const it = K.normalize(V.toKatRow(r)), g = K.gen3d(it), v = r.variantai || {}, p = v.parametrai || {};
-      const rows = [['Kategorija', V.KATEGORIJOS[r.kategorija] + (r.tipas ? ' · ' + r.tipas : '')], r.gamintojas ? ['Gamintojas', r.gamintojas] : null, r.matmenys ? ['Matmenys', r.matmenys.raw + ' mm'] : null,
+      const rows = [['Kategorija', V.pavadinimas(r.kategorija) + (r.tipas ? ' · ' + r.tipas : '')], r.gamintojas ? ['Gamintojas', r.gamintojas] : null, r.matmenys ? ['Matmenys', r.matmenys.raw + ' mm'] : null,
         (v.spalvos || []).length ? ['Spalva', v.spalvos.join(', ')] : null, (v.medziagos || []).length ? ['Medžiaga', v.medziagos.join(', ')] : null,
         ...Object.keys(p).filter((k) => !/^(lizdai|medziaga)$/.test(k)).map((k) => [k[0].toUpperCase() + k.slice(1), p[k]]),
         ['Kaina', priceTxt(r)], r.kainosLygis ? ['Kainos lygis', V.LYGIAI[r.kainosLygis]] : null, (r.stiliai || []).length ? ['Stiliai', r.stiliai.map((s) => V.STILIAI[s] || s).join(', ')] : null,
