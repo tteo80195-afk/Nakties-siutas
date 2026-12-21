@@ -56,6 +56,17 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
   let sp = {};
   for (let i = 0; i < 25; i++) { await pg.waitForTimeout(1000); sp = await pg.evaluate(() => { let n = 0, r = 0; V.root.traverse((m) => { const a = m.userData && m.userData.apFinish; if (a) { n++; if (a === 'rail') r++; } }); return { lvl: window.__sp, n, r, terr: N.App.p.roof.type }; }); if (sp.n) break; }
   chk(sp.lvl >= 0 && sp.terr === 'terrace' && sp.n >= 1, 'sraigtiniai laiptai į stogo terasą: apdaila 3D', JSON.stringify(sp));
+  // slaptas įėjimas neturi būti piešiamas dukart (P b4-slaptas.js + mano lentyna): viena sukama lentyna, angoje – tik staktos rėmas; veidrodis / siena – tik P
+  await pg.evaluate(() => { N.App.newFromTemplate('dviaukstis-180'); const p = N.App.p; const ds = p.openings.filter((o) => o.kind === 'door' && !(N.DOOR_TYPES[o.type] || {}).ext); ds[0].type = 'secret-bookcase'; ds[1].type = 'secret-mirror'; window.__dd = [ds[0].id, ds[1].id]; V.setProject(p); V.rebuild(); V.setFocusLevel(0); });
+  await pg.waitForTimeout(6000);
+  const dup = await pg.evaluate(() => { const [a, b] = window.__dd; const og = V.ctx.pick.get(a); let leaf = 0, stat = 0; og.children.forEach((c) => { if (c.userData && c.userData.secretLeaf) leaf++; else c.traverse((m) => { if (m.isMesh) stat++; }); }); let leaf2 = 0; V.ctx.pick.get(b).traverse((c) => { if (c.userData && c.userData.secretLeaf) leaf2++; }); return { leaf, stat, leaf2 }; });
+  chk(dup.leaf === 1 && dup.stat <= 3 && dup.leaf2 === 0, 'slaptas įėjimas nepiešiamas dukart (1 sukama lentyna, statinis tik rėmas; veidrodis – be mano lentynos)', JSON.stringify(dup));
+  // lauko sraigtiniai laiptai į stogo terasą (Izolda): aukštis iki terasos, aikštelė, kaina
+  await pg.evaluate(() => { N.App.newFromTemplate('kubas-160'); const p = N.App.p, bb = N.G.bbox(p.rooms.filter((r) => r.level === 0).flatMap((r) => r.pts)); p.items.push({ id: 'rs1', cat: 'stairs-spiral-roof', level: 0, x: bb.x1 + 140, y: (bb.y0 + bb.y1) / 2, rot: 0 }); V.setProject(p); V.rebuild(); });
+  let rs = {};
+  for (let i = 0; i < 25; i++) { await pg.waitForTimeout(1000); rs = await pg.evaluate(() => { let top = -1, n = 0, pl = 0; V.root.traverse((m) => { if (m.userData && m.userData.part === 'roofspiral') { pl++; top = Math.max(top, new THREE.Box3().setFromObject(m).max.y); } if (m.userData && m.userData.pick && m.userData.pick.id === 'rs1' && m.isMesh) { n++; top = Math.max(top, new THREE.Box3().setFromObject(m).max.y); } }); const p = N.App.p, L = N.Apdaila.stairs.lines(p).filter((l) => l.item === 'rs1'); return { n, pl, top, terr: p.roof.type, extra: L.map((l) => l.kind + ':' + l.qty + ':' + l.total).join(',') }; }); if (rs.n && rs.pl) break; }
+  chk(rs.pl >= 1 && rs.n >= 1 && rs.top > 4.5 && rs.terr === 'terrace', 'lauko sraigtiniai laiptai pakyla iki stogo terasos (aikštelė viršuje)', JSON.stringify(rs));
+  chk(/stair-extra-storey:1:/.test(rs.extra || ''), 'lauko sraigtinių laiptų kaina: papildomo aukšto eilutė (LAI-03)', rs.extra);
   // mansarda (nuožulnios lubos): lubų šablonas neturi kloti klaidų
   await pg.evaluate(() => { N.App.newFromTemplate('mansarda-130'); const p = N.App.p; const top = N.topLevel(p); p.rooms.filter((r) => r.level === top && !N.isOutdoor(r)).forEach((r) => { r.ceil = 'lt-kasetinis'; r.skirting = N.APDAILA.trims.find((x) => x.kind === 'skirting').id; }); V.setProject(p); V.rebuild(); });
   await pg.waitForTimeout(4000);
