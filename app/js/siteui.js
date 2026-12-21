@@ -383,6 +383,7 @@
     // reljefas
     const I = T.info(p);
     h += `<div><h2>Reljefas</h2>${presetChips2(app)}${relief3dBlock(app)}${gridBlock(app)}`;
+    h += SL.html(app);
     h += `<h2 style="margin-top:12px">Gatvė</h2><div class="chips"><button class="chip${!s.street ? ' on' : ''}" data-sstreet="">Nerodyti</button>${Object.entries(N.STREET_SIDES).map(([k, v]) => `<button class="chip${s.street === k ? ' on' : ''}" data-sstreet="${k}">${esc(v)}</button>`).join('')}</div>`;
     h += `<label class="f"><span><input type="checkbox" id="f-snb" ${s.neighbors ? 'checked' : ''}> Rodyti kaimyninius namus</span></label>`;
     if (hasBasement(p)) h += `<label class="f"><span><input type="checkbox" id="f-swo" ${s.walkout ? 'checked' : ''} ${I.flat ? 'disabled' : ''}> Rūsio išėjimas į kiemą (žemoje pusėje)</span></label>${I.flat ? '<p class="mu">Išėjimui į kiemą reikia nuolydžio – pasirinkite šlaito šabloną.</p>' : ''}`;
@@ -650,12 +651,51 @@
     }
     return best && best.sc > 0.3 ? best : null;
   }
+  /** P4: aplinkos sluoksniai (užrašai nesilieja – kiekvienas sluoksnis rodomas tik įjungus): reljefo aukščių / izolinijų užrašai (numatyta – tik skiltyje „Reljefas“),
+      inžineriniai tinklai (tranšėjos: vanduo, elektra, nuotekos – numatyta išjungta; skiltyje „Inžinerija“ jie rodomi savo jungikliu), vandens nubėgimas (site2d.js). */
+  const SL = {
+    tab: (app) => app.extTab || 'site',
+    elev: (app) => (app.siteElev != null ? !!app.siteElev : SL.tab(app) === 'relief'),
+    nets: (app) => !!app.siteNets,
+    html(app) {
+      return `<div class="site-layers"><h3>Sluoksniai</h3>
+        <label class="f"><span><input type="checkbox" data-layer="elev" ${SL.elev(app) ? 'checked' : ''}> Reljefo aukščių ir izolinijų užrašai</span></label>
+        <label class="f"><span><input type="checkbox" data-layer="nets" ${SL.nets(app) ? 'checked' : ''}> Inžineriniai tinklai (vanduo, elektra, nuotekos)</span></label></div>`;
+    },
+    set(app, k, v) { if (k === 'elev') app.siteElev = !!v; else if (k === 'nets') app.siteNets = !!v; }
+  };
+  N.SiteLayers = SL;
+  /** Užrašų išdėstymas laisvoje vietoje: bandoma pageidaujama vieta, paskui dešinėn / kairėn / aukščiau / žemiau didėjančiu atstumu. Dėžės – plano cm. */
+  function labelPlacer(s) {
+    const boxes = [];
+    const hit = (b) => boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+    return {
+      block(b) { boxes.push(b); },
+      /** x, y – kotvos taškas (cm), text, fpx – šrifto dydis ekrane; grąžina {x, y, anchor} */
+      at(x, y, text, fpx, gap) {
+        const w = Math.max(1, String(text).length) * fpx * 0.6 / s, h = fpx * 1.15 / s, g = (gap || 8) / s;
+        const cands = [];
+        for (let k = 0; k < 4; k++) {
+          const d = g * (1 + k * 1.6);
+          cands.push([x + d, y, 'start'], [x - d, y, 'end'], [x, y - d, 'middle'], [x, y + d + h, 'middle'], [x + d, y - d, 'start'], [x - d, y - d, 'end'], [x + d, y + d + h, 'start'], [x - d, y + d + h, 'end']);
+        }
+        let pick = cands[0];
+        for (const c of cands) {
+          const x0 = c[2] === 'start' ? c[0] : c[2] === 'end' ? c[0] - w : c[0] - w / 2, b = { x0, x1: x0 + w, y0: c[1] - h, y1: c[1] };
+          if (!hit(b)) { pick = c; boxes.push(b); return { x: c[0], y: c[1], anchor: c[2], moved: c !== cands[0] }; }
+        }
+        const x0 = pick[2] === 'start' ? pick[0] : pick[2] === 'end' ? pick[0] - w : pick[0] - w / 2; boxes.push({ x0, x1: x0 + w, y0: pick[1] - h, y1: pick[1] });
+        return { x: pick[0], y: pick[1], anchor: pick[2], moved: true };
+      }
+    };
+  }
   function layer(pl) {
     const p = pl.p, app = pl.app, s = pl.view.s;
     const S = T.siteOf(p), sd = site(p);
     const ext = app.step === 'ext';
     const fz = (px) => (px / s).toFixed(1);
     let under = '', over = '';
+    const LP = labelPlacer(s), elevOn = SL.elev(app);
     if (pl.li === 0 && ext) {
       // gatvė
       // T16: įkeltos ribos (daugiakampis) – gatvė brėžiama palei tą ribos kraštą, kuris atsuktas į gatvės pusę
@@ -703,7 +743,7 @@
           let best = segs[0];
           segs.forEach((q) => { if (q[0][0] + q[1][0] > best[0][0] + best[1][0]) best = q; });
           const mx = (best[0][0] + best[1][0]) / 2, my = (best[0][1] + best[1][1]) / 2;
-          under += `<text class="t-clab" x="${(mx - 8 / s).toFixed(0)}" y="${(my - 4 / s).toFixed(0)}" text-anchor="end" style="font-size:${fz(10)}px">${T.fmtZ(+lv)}</text>`;
+          if (elevOn) { const L = LP.at(mx, my, T.fmtZ(+lv), 10, 6); under += `<text class="t-clab" x="${L.x.toFixed(0)}" y="${L.y.toFixed(0)}" text-anchor="${L.anchor}" style="font-size:${fz(10)}px">${T.fmtZ(+lv)}</text>`; }
         });
       }
       // atraminės sienutės
@@ -712,12 +752,12 @@
       T.info(p).zones.forEach((Z) => {
         const c = G.centroid(Z.pts);
         under += `<path class="t-zgb" d="M${Z.pts.map((v) => v[0].toFixed(0) + ' ' + v[1].toFixed(0)).join('L')}Z"/>`;
-        over += `<text class="t-zg" x="${c[0].toFixed(0)}" y="${(c[1] + 16 / s).toFixed(0)}" text-anchor="middle" style="font-size:${fz(11)}px">▽ ${T.fmtZ(Z.z)}</text>`;
+        if (elevOn) { const L = LP.at(c[0], c[1] + 16 / s, '▽ ' + T.fmtZ(Z.z), 11, 2); over += `<text class="t-zg" x="${L.x.toFixed(0)}" y="${L.y.toFixed(0)}" text-anchor="${L.anchor === 'start' || L.anchor === 'end' ? L.anchor : 'middle'}" style="font-size:${fz(11)}px">▽ ${T.fmtZ(Z.z)}</text>`; }
       });
       // oro tarpas po namu: užrašas po namo kontūru
-      { const g = T.airGap(p), r = T.houseRect(p); if (g && r && g.max >= 15) over += `<text class="t-zg" x="${S.x}" y="${(S.y - 24 / s).toFixed(0)}" style="font-size:${fz(11)}px;fill:#b26a00">Oro tarpas po namu iki ${N.fmtN(g.max / 100, 2)} m</text>`; }
+      { const g = T.airGap(p), r = T.houseRect(p); if (elevOn && g && r && g.max >= 15) over += `<text class="t-zg" x="${S.x}" y="${(S.y - 24 / s).toFixed(0)}" style="font-size:${fz(11)}px;fill:#b26a00">Oro tarpas po namu iki ${N.fmtN(g.max / 100, 2)} m</text>`; }
       // aukščių pastaba: žymos – nuo 1 aukšto grindų, todėl lygi žemė (−0,45) ir „kalva“ rodo neigiamus skaičius
-      if ((sd.points || []).length) over += `<text class="t-clab" x="${S.x}" y="${(S.y - 42 / s).toFixed(0)}" style="font-size:${fz(11)}px">Aukščiai nuo 1 aukšto grindų (±0,00); lygi žemė – ${T.fmtZ(T.BASE)}</text>`;
+      if (elevOn && (sd.points || []).length) over += `<text class="t-clab" x="${S.x}" y="${(S.y - 42 / s).toFixed(0)}" style="font-size:${fz(11)}px">Aukščiai nuo 1 aukšto grindų (±0,00); lygi žemė – ${T.fmtZ(T.BASE)}</text>`;
       // aukščio taškai
       ensureIds(p);
       const sel = app.sel, I0 = T.info(p);
@@ -726,8 +766,8 @@
       (sd.points || []).forEach((q) => {
         const on = sel && sel.kind === 'epoint' && sel.id === q.id;
         const r = 6 / s;
-        const lab = !I0.lat || on || roomy;
-        over += `<g class="t-ep${on ? ' on' : ''}" data-k="ep" data-id="${q.id}" transform="translate(${q.x} ${q.y})"><circle r="${r.toFixed(2)}"/><path d="M${(-r * 1.8).toFixed(2)} 0H${(r * 1.8).toFixed(2)}M0 ${(-r * 1.8).toFixed(2)}V${(r * 1.8).toFixed(2)}"/>${lab ? `<text x="${(r * 1.9).toFixed(2)}" y="${(-r * 1.2).toFixed(2)}" style="font-size:${fz(11)}px">${T.fmtZ(q.z)}</text>` : ''}</g>`;
+        const lab = on || (elevOn && (!I0.lat || roomy));
+        over += `<g class="t-ep${on ? ' on' : ''}" data-k="ep" data-id="${q.id}" transform="translate(${q.x} ${q.y})"><circle r="${r.toFixed(2)}"/><path d="M${(-r * 1.8).toFixed(2)} 0H${(r * 1.8).toFixed(2)}M0 ${(-r * 1.8).toFixed(2)}V${(r * 1.8).toFixed(2)}"/>${lab ? (() => { const L = LP.at(q.x, q.y - r * 1.2, T.fmtZ(q.z), 11, 11); return `<text x="${(L.x - q.x).toFixed(2)}" y="${(L.y - q.y).toFixed(2)}" text-anchor="${L.anchor}" style="font-size:${fz(11)}px">${T.fmtZ(q.z)}</text>`; })() : ''}</g>`;
       });
     }
     // stogo langai: 3 žingsnyje – aktyvūs; kitur – tik viršutiniame aukšte, punktyru

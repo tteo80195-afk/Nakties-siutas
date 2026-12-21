@@ -91,6 +91,7 @@
       }
     }
     h += `<label class="f"><span><input type="checkbox" id="f-sitewater" ${app.siteWater ? 'checked' : ''}> Rodyti vandens nubėgimą ir balas</span></label>`;
+    if (N.SiteLayers) h += N.SiteLayers.html(app);
     if (app.siteWater) {
       const R = waterOf(p);
       h += R.findings.length ? `<ul class="site-wf">${R.findings.slice(0, 6).map((f, i) => `<li><b>${esc(f.text)}</b><br><span class="mu">Galima: ${esc(f.fixes.join(', '))}</span> <button class="btn sm" data-sitefix="${i}">Pataisyti: lietaus talpa</button></li>`).join('')}</ul>` : `<p class="mu">Balų ir srauto į pamatą nerasta.</p>`;
@@ -546,6 +547,7 @@
       if (e.target.id === 'f-sitepw0') { this.siteDraw = Object.assign({}, DRAW_DEF, this.siteDraw || {}, { pathW: Math.max(40, Math.min(400, Math.round(+e.target.value) || 100)) }); return; }
       if (/^f-pf-/.test(e.target.id || '')) { const k = e.target.id.slice(5); this.plantF = Object.assign({}, this.plantF || {}, { [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); if (!live || e.target.type === 'checkbox') this.renderPanel(); return; }
       if (e.target.id === 'f-sitesp' || e.target.id === 'f-sitemat') { const cur = Object.assign({}, DRAW_DEF, this.siteDraw || {}); this.siteDraw = Object.assign(cur, e.target.id === 'f-sitemat' ? { mat: matFromValue(e.target.value) || cur.mat } : cur.kind === 'hedge' ? { hedgeSpecies: e.target.value } : { species: e.target.value }); this.renderPanel(); return; }
+      if (e.target.dataset && e.target.dataset.layer && N.SiteLayers) { N.SiteLayers.set(this, e.target.dataset.layer, e.target.checked); this.renderPanel(); if (this.plan) this.plan.render(); return; }
       if (e.target.id !== 'f-sitewater') return orig.call(this, e, live);
       this.siteWater = e.target.checked; this.renderPanel(); this.plan.render();
     });
@@ -609,11 +611,15 @@
     });
   }
   N.Site2D = { svg, waterSvg, water: waterOf, panel, shopCSV, shopXLSX, shopPDF, exportShop };
-  if (typeof document !== 'undefined' && document.head) { const st = document.createElement('style'); st.textContent = '.site-miss{color:#c62828}.site-shop-t tr.miss td{background:#fff4f4}.site-shop-t td:last-child,.site-shop-t th:last-child{text-align:right;white-space:nowrap}'; document.head.appendChild(st); }
+  if (typeof document !== 'undefined' && document.head) { const st = document.createElement('style'); st.textContent = 'svg[data-zone="site"] :is(.r-edge,.r-elab,.r-fall,.r-fallh,.r-plab,.r-ln,.r-part,.r-raf,.r-drain){display:none}svg[data-zone="site"]:not([data-nets="1"]) .eng-trench{display:none}.site-layers h3{margin:12px 0 4px}.site-miss{color:#c62828}.site-shop-t tr.miss td{background:#fff4f4}.site-shop-t td:last-child,.site-shop-t th:last-child{text-align:right;white-space:nowrap}'; document.head.appendChild(st); }
   if (!P2) return;
   const o0 = P2.render;
   P2.render = function (...a) {
     const r = o0.apply(this, a);
+    try { // P4: sluoksnių būsena SVG atributais (CSS slepia stogo užrašus ir tinklus Aplinkos žingsnyje, kol sluoksnis neįjungtas)
+      const ap = this.app, sv = this.svg;
+      if (sv && sv.setAttribute) { const zn = ap && ap.step === 'ext' && ap.zone ? ap.zone() : ''; sv.setAttribute('data-zone', zn); sv.setAttribute('data-nets', ap && ap.siteNets ? '1' : '0'); }
+    } catch (e) { /* be atributų */ }
     try {
       const p = this.p, g = this.svg && this.svg.querySelector(':scope > g');
       const g0 = p && p.levels && N.groundLevels ? N.groundLevels(p)[0] : 0;

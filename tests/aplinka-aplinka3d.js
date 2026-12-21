@@ -68,6 +68,18 @@ srv.listen(0, async () => {
   const D = await pg.evaluate(async () => { const A = N.App; A.newFromTemplate('seimos-100'); A.applySlope('slope', { dz: 400, dir: 180 }); A.commit(); await new Promise((r) => setTimeout(r, 250)); return A.v3.env && A.v3.env.meshes; });
   ok(D >= 10 && errs.length === n1, 'šlaitas: aplinka sudaryta be klaidų (' + D + ')');
 
+  // Z-kovos: dvi persidengiančios vienodos dangos – skirtingi aukščiai ir polygonOffset (nemirga)
+  const Z = await pg.evaluate(async () => {
+    const A = N.App; A.newFromTemplate('seimos-100'); const p = A.p, S = N.Core.site, x = N.Terrain.siteOf(p).x + 300, y = N.Terrain.siteOf(p).y + 300;
+    const a = S.add(p, { kind: 'paving', geom: { t: 'polygon', pts: [[x, y], [x + 400, y], [x + 400, y + 300], [x, y + 300]] }, cfg: { mat: 'out-paving' } });
+    const b = S.add(p, { kind: 'paving', geom: { t: 'polygon', pts: [[x + 100, y + 50], [x + 500, y + 50], [x + 500, y + 350], [x + 100, y + 350]] }, cfg: { mat: 'out-paving' } });
+    A.commit(); await new Promise((r) => setTimeout(r, 300));
+    const out = [];
+    A.v3.root.children.forEach((o) => { if (o.userData && o.userData.siteId && [a.id || (a.obj && a.obj.id), b.id || (b.obj && b.obj.id)].includes(o.userData.siteId)) { const bb = new THREE.Box3().setFromObject(o); let po = true; o.traverse((m) => { if (m.isMesh && !(m.material.polygonOffset)) po = false; }); out.push({ top: bb.max.y, po }); } });
+    return out;
+  });
+  ok(Z.length === 2 && Math.abs(Z[0].top - Z[1].top) >= 0.0015 && Z.every((q) => q.po), 'Z-kovos: dvi persidengiančios dangos – aukščiai skiriasi ≥ 1,5 mm ir yra polygonOffset (' + JSON.stringify(Z) + ')');
+
   console.log(fails.length ? '\n' + fails.length + ' KLAIDŲ' : '\nVISI OK');
   await b.close(); srv.close(); process.exit(fails.length ? 1 : 0);
 });

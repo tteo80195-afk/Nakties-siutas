@@ -317,18 +317,28 @@
   }
 
   /** Laisvi aplinkos objektai į sceną. Grąžina sukurtų objektų skaičių (testams). */
+  /** Z-kovos (nemirgėjimas): plokščių objektų sluoksniai su skirtingu polygonOffset ir 2 mm aukščio žingsniu pagal eilės numerį – dvi tos pačios rūšies persidengiančios
+      dangos nebelieka vienoje plokštumoje (gylio tikslumas 20–50 m atstumu ~0,3–2 mm). */
+  const FLAT_LAYER = { lawn: 1, bed: 2, paving: 3, deck: 3, path: 4, ramp: 4, raindrain: 5 };
+  const OFFM = new Map();
+  const offMat = (m, layer) => { const k = m.uuid + '|' + layer; let c = OFFM.get(k); if (!c) { c = m.clone(); c.polygonOffset = true; c.polygonOffsetFactor = -1; c.polygonOffsetUnits = -2 * layer; c.userData.cached = true; OFFM.set(k, c); } return c; };
+  function zSeparate(obj, layer, idx) {
+    obj.position.y += (idx % 6) * 0.002;
+    obj.traverse((m) => { if (m.isMesh && m.material && !Array.isArray(m.material)) m.material = offMat(m.material, layer); });
+  }
   function buildSiteObjects(view) {
     const p = view.p;
     view._instIdx = null; view._sitePlants = [];
     if (!p || !N.Core || !N.Core.site) return 0;
     const D = N.Core.site.derive(p);
     let n = buildPlants(view, D);
-    D.objs.filter((o) => !o.linked && o.kind !== 'plant').forEach((o) => {
+    D.objs.filter((o) => !o.linked && o.kind !== 'plant').forEach((o, oi) => {
       const fn = GEN[o.kind];
       if (!fn) return;
       try {
         const obj = fn(p, o, o);
         if (!obj) return;
+        if (FLAT_LAYER[o.kind]) zSeparate(obj, FLAT_LAYER[o.kind], oi);
         tag(obj, { pick: null });
         obj.userData.siteId = o.id;
         view.root.add(obj);

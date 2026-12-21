@@ -23,7 +23,7 @@ srv.listen(0, async () => {
   const measure = (key, poly) => pg.evaluate(async ([key, poly]) => {
     N.App.newFromTemplate('kompaktiskas-110'); await new Promise((r) => setTimeout(r, 700));
     if (poly) { const S = N.Terrain.siteOf(N.App.p); N.App.p.site.poly = [[S.x, S.y], [S.x + S.w, S.y + 400], [S.x + S.w, S.y + S.d], [S.x + 300, S.y + S.d]]; N.siteSync(N.App.p); }
-    N.App.setStep('ext'); N.App.applySlope(key); N.App.commit(); await new Promise((r) => setTimeout(r, 1500));
+    N.App.setStep('ext'); N.App.siteElev = true; if (N.App.plan) N.App.plan.render(); N.App.applySlope(key); N.App.commit(); await new Promise((r) => setTimeout(r, 1500));
     const p = N.App.p, T = N.Terrain, sc = N.App.v3.scene;
     let worst = 0, n = 0, mn = 1e9, mx = -1e9;
     sc.traverse((o) => {

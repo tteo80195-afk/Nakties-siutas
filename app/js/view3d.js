@@ -11573,16 +11573,24 @@ vec3 NamasAgX( vec3 color ) {
       tr.push({ x, y, s: 0.75 + rnd() * 0.9, k: rnd() < 0.45 ? 0 : 1, c: rnd() });
     }
     if (!tr.length) return;
-    // kūgis (eglė) ir rutulys (lapuotis) – du InstancedMesh, vienas medžiaga
-    const mkG = (kind) => {
+    // LOD: arti (< 140 m nuo sklypo centro) – kamienas + išsamesnė vainikas; toliau – tik supaprastinta vainikas (be kamieno, mažiau briaunų)
+    const mkG = (kind, lod) => {
+      if (lod) {
+        const crown = kind === 0 ? new T.ConeGeometry(1.8, 9, 5) : new T.OctahedronGeometry(2.7, 0);
+        crown.translate(0, kind === 0 ? 4.5 : 4.2, 0);
+        return crown.index ? crown.toNonIndexed() : crown;
+      }
       const trunk = new T.CylinderGeometry(0.18, 0.28, 2.6, 5); trunk.translate(0, 1.3, 0);
       const crown = kind === 0 ? new T.ConeGeometry(1.8, 8.5, 7) : new T.IcosahedronGeometry(2.7, 0);
       crown.translate(0, kind === 0 ? 6.0 : 5.0, 0);
       return mergeGeos([trunk.toNonIndexed(), crown.index ? crown.toNonIndexed() : crown]);
     };
-    [0, 1].forEach((kind) => {
-      const L = tr.filter((t) => t.k === kind); if (!L.length) return;
-      const g = mkG(kind), im = new T.InstancedMesh(g, TREEM(), L.length);
+    tr.forEach((t) => { t.lod = Math.hypot(t.x - cx, t.y - cy) > 14000 ? 1 : 0; });
+    c.forestLod = [0, 0];
+    [0, 1].forEach((kind) => [0, 1].forEach((lod) => {
+      const L = tr.filter((t) => t.k === kind && t.lod === lod); if (!L.length) return;
+      c.forestLod[lod] += L.length;
+      const g = mkG(kind, lod), im = new T.InstancedMesh(g, TREEM(), L.length);
       const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), sc = new T.Vector3(), ps = new T.Vector3(), col = new T.Color();
       L.forEach((t, i) => {
         q.setFromAxisAngle(up, t.c * 6.28); sc.set(t.s, t.s * (0.9 + t.c * 0.4), t.s); ps.set(M(t.x), M(ground(p, t.x, t.y)) - 0.1, M(t.y)); m4.compose(ps, q, sc); im.setMatrixAt(i, m4);
@@ -11590,9 +11598,9 @@ vec3 NamasAgX( vec3 color ) {
       });
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.castShadow = false; im.receiveShadow = false; im.frustumCulled = true;
-      Object.assign(im.userData, { disposable: true, stage: 'ground', part: 'env-forest' });
+      Object.assign(im.userData, { disposable: true, stage: 'ground', part: 'env-forest', lod: lod });
       c.view.root.add(im); c.R.push(im);
-    });
+    }));
     c.forest = tr.length;
   }
 
@@ -11610,7 +11618,7 @@ vec3 NamasAgX( vec3 color ) {
     const c = ctxOf(view); if (!c) return 0;
     dropLegacy(view);
     [buildStreet, buildGate, buildPaths, buildNeighbours, buildHorizon, buildForest].forEach((f) => { try { f(c); } catch (e) { console.error('3D aplinka (G2): ' + f.name, e); } });
-    view.env = { keep: c.keep, meshes: c.R.length, lamps: c.lamps || 0, paths: c.paths || 0, neighbours: c.neighbours || 0, forest: c.forest || 0, hills: !!c.hills, side: c.F.side, gateOk: c.F.gateOk, ms: performance.now() - t0 };
+    view.env = { keep: c.keep, meshes: c.R.length, lamps: c.lamps || 0, paths: c.paths || 0, neighbours: c.neighbours || 0, forest: c.forest || 0, forestLod: c.forestLod || [0, 0], hills: !!c.hills, side: c.F.side, gateOk: c.F.gateOk, ms: performance.now() - t0 };
     return c.R.length;
   }
   P.rebuild = function (...a) {
@@ -11939,18 +11947,28 @@ vec3 NamasAgX( vec3 color ) {
   }
 
   /** Laisvi aplinkos objektai į sceną. Grąžina sukurtų objektų skaičių (testams). */
+  /** Z-kovos (nemirgėjimas): plokščių objektų sluoksniai su skirtingu polygonOffset ir 2 mm aukščio žingsniu pagal eilės numerį – dvi tos pačios rūšies persidengiančios
+      dangos nebelieka vienoje plokštumoje (gylio tikslumas 20–50 m atstumu ~0,3–2 mm). */
+  const FLAT_LAYER = { lawn: 1, bed: 2, paving: 3, deck: 3, path: 4, ramp: 4, raindrain: 5 };
+  const OFFM = new Map();
+  const offMat = (m, layer) => { const k = m.uuid + '|' + layer; let c = OFFM.get(k); if (!c) { c = m.clone(); c.polygonOffset = true; c.polygonOffsetFactor = -1; c.polygonOffsetUnits = -2 * layer; c.userData.cached = true; OFFM.set(k, c); } return c; };
+  function zSeparate(obj, layer, idx) {
+    obj.position.y += (idx % 6) * 0.002;
+    obj.traverse((m) => { if (m.isMesh && m.material && !Array.isArray(m.material)) m.material = offMat(m.material, layer); });
+  }
   function buildSiteObjects(view) {
     const p = view.p;
     view._instIdx = null; view._sitePlants = [];
     if (!p || !N.Core || !N.Core.site) return 0;
     const D = N.Core.site.derive(p);
     let n = buildPlants(view, D);
-    D.objs.filter((o) => !o.linked && o.kind !== 'plant').forEach((o) => {
+    D.objs.filter((o) => !o.linked && o.kind !== 'plant').forEach((o, oi) => {
       const fn = GEN[o.kind];
       if (!fn) return;
       try {
         const obj = fn(p, o, o);
         if (!obj) return;
+        if (FLAT_LAYER[o.kind]) zSeparate(obj, FLAT_LAYER[o.kind], oi);
         tag(obj, { pick: null });
         obj.userData.siteId = o.id;
         view.root.add(obj);
