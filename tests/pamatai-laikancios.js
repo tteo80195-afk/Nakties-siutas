@@ -2,7 +2,7 @@
    Visuose šablonuose (PAM-01 juostiniai pamatai):
    1) pamatų plano ilgis ≤ išorinis perimetras + laikančių vidinių sienų ilgis;
    2) po pertvara (< 15 cm) pamato nėra – nei pamatų plane, nei pjūviuose;
-   3) sąmatos PAM-01 kiekis = perimetras + laikančios vidinės; medžiagų žiniaraščio klojiniai = 2,2 m²/m × (PAM-01 + gilinimo priedas × daugiklis).
+   3) sąmatos PAM-01 kiekis = perimetras + laikančios vidinės (laisvas ilgis tarp sienų paviršių, TK-101); medžiagų žiniaraščio klojiniai = 2,2 m²/m × (PAM-01 + gilinimo priedas × daugiklis).
    Paleidimas: node tests/pamatai-laikancios.js (laisvas prievadas). Ataskaita – docs/reports/pamatai-laikancios.md. */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -41,6 +41,9 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       let per = len(ext);
       if (lo < 0 && lv.includes(0)) { const base = N.levelPolys(p, lo); per += len(N.levelGeom(p, 0).walls.filter((w) => w.ext && !base.some((q) => G.inPoly([(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2], q)))); }
       const bearInt = len(g.walls.filter((w) => !w.ext && w.kind !== 'fence' && N.isBearingWall(w)));
+      // K3: sąmatoje laikančių vidinių sienų ilgis – laisvas (tarp kitų sienų paviršių, TK-101 – sandūroje pamatas neskaičiuojamas dukart),
+      // ne ašimis: tas pats skaičiavimas kaip PAM-01 (N.Core.takeoff.ctx(p).bearIntLen)
+      const bearFree = N.Core && N.Core.takeoff && N.Core.takeoff.ctx ? N.Core.takeoff.ctx(p).bearIntLen(lo) : bearInt;
       const parts = g.walls.filter((w) => !w.ext && w.kind !== 'fence' && !N.isBearingWall(w) && (w.t || 0) < 15 && G.dist(w.a, w.b) > 100);
       const allInt = len(g.walls.filter((w) => !w.ext && w.kind !== 'fence'));
       // pamatų planas
@@ -74,7 +77,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       const formExp = 2.2 * ((base ? base.qty : 0) + extra.reduce((s, l) => s + l.qty * (l.mult || 1), 0));
       const old = per + allInt * 0.4 + extra.reduce((s, l) => s + l.qty, 0); // senoji formulė (prieš T26): perimetras + 40 % visų vidinių + gilinimo priedas be daugiklio
       out.push({
-        id: tp.id, bearCase: !!tp.bear, lo, per: +per.toFixed(2), bearInt: +bearInt.toFixed(2), allInt: +allInt.toFixed(2), parts: parts.length,
+        id: tp.id, bearCase: !!tp.bear, lo, per: +per.toFixed(2), bearInt: +bearInt.toFixed(2), bearFree: +bearFree.toFixed(2), allInt: +allInt.toFixed(2), parts: parts.length,
         fLen: +(fInfo.len || 0).toFixed(2), fMinT: fInfo.minT, underPart: underPart.length, secChecked, secUnder,
         pam: base ? base.qty : null, form: bom ? +bom.qty.toFixed(1) : 0, formAll: bomAll ? +bomAll.qty.toFixed(1) : 0, formExp: +formExp.toFixed(1), formOld: +(2.2 * old).toFixed(1),
       });
@@ -83,8 +86,8 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   });
   await b.close(); srv.close();
   R.forEach((x) => {
-    x.ok = (!x.bearCase || (x.bearInt > 5 && x.fLen > x.per + 5)) && x.fLen <= x.per + x.bearInt + 0.05 && x.underPart === 0 && x.secUnder === 0 && (x.lo < 0 || (x.pam != null && Math.abs(x.pam - (x.per + x.bearInt)) < 0.2)) && Math.abs(x.form - x.formExp) <= Math.max(1, x.formExp * 0.01) /* žiniaraštis apvalina */ && (x.fMinT == null || x.fMinT >= 15);
-    console.log(`${x.ok ? 'OK  ' : 'FAIL'} ${x.id}: pamatai ${x.fLen} m ≤ ${x.per} + ${x.bearInt} m; po pertvaromis plane ${x.underPart}, pjūviuose ${x.secUnder}/${x.secChecked}; PAM-01 ${x.pam}; klojiniai ${x.form} m² (buvo ~${x.formOld})`);
+    x.ok = (!x.bearCase || (x.bearInt > 5 && x.fLen > x.per + 5)) && x.fLen <= x.per + x.bearInt + 0.05 && x.underPart === 0 && x.secUnder === 0 && (x.lo < 0 || (x.pam != null && Math.abs(x.pam - (x.per + x.bearFree)) < 0.2)) && Math.abs(x.form - x.formExp) <= Math.max(1, x.formExp * 0.01) /* žiniaraštis apvalina */ && (x.fMinT == null || x.fMinT >= 15);
+    console.log(`${x.ok ? 'OK  ' : 'FAIL'} ${x.id}: pamatai ${x.fLen} m ≤ ${x.per} + ${x.bearInt} m; po pertvaromis plane ${x.underPart}, pjūviuose ${x.secUnder}/${x.secChecked}; PAM-01 ${x.pam} (= ${x.per} + laisvas ${x.bearFree}); klojiniai ${x.form} m² (buvo ~${x.formOld})`);
   });
   const pass = R.filter((x) => x.ok).length, fine = pass === R.length && !errs.length;
   const md = ['# T26: pamatai tik po laikančiomis sienomis', '',

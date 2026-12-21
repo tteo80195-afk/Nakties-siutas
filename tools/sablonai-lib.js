@@ -337,7 +337,10 @@ async function calibrate(descs, log = console.log) {
     out.push(r);
     if (r.meta.bad) log('  ✗ ' + d.id + ': ' + r.meta.bad);
     else if (r.meta.warn) log('  ! ' + d.id + ': ' + r.meta.warn);
-    delete r.meta.warn; // tik žurnalui (likę įspėjimai – tests/p-sablonai-be-ispejimu.js)
+    // K3 (P sprendimas, kritikas B1 „šablonas su įspėjimu į galeriją nepatenka“): likę įspėjimai – šablonas paslepiamas su priežastimi
+    // (meta.bad + meta.hide; N.TplPlus.all() jo negrąžina – nerodomas galerijoje ir vedlyje)
+    if (r.meta.warn && !r.meta.bad) { r.meta.bad = 'paslėptas – lieka normų įspėjimai: ' + r.meta.warn; r.meta.hide = true; }
+    delete r.meta.warn;
     if ((i + 1) % 20 === 0) log(`  … ${i + 1}/${descs.length} (${Math.round((Date.now() - t0) / 1000)} s)`);
   }
   if (errs.length) log('PAGEERROR: ' + errs.slice(0, 5).join(' | '));
