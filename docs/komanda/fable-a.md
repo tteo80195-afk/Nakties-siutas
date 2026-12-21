@@ -1,6 +1,4 @@
-# FABLE A – būsena (šaka `darbas/fable-a`, 2026-12-21 14:35–15:35 UTC)
-
-Sritis: raudonos BAIGTA eilutės ir regresijos. Testai: `tests/fable-a-*.js`.
+# FABLE A – būsena (šaka `darbas/fable-a`, 2026-12-21 14:35–15:35 UTC; raudonos BAIGTA eilutės ir regresijos; testai `tests/fable-a-*.js`)
 
 ## Būsena
 - **1 KROVIMAS – pataisyta.** (a) `p-sablonai-kainos.js` raktas buvo pasenęs → iškart po pradžios fone buvo skaičiuojamos visų 311 šablonų kainos (~0,5 s kiekvienas, gija užimta ištisai); dabar – tik matomoms kortelėms, tik atidarius šablonų langą, su pertraukomis; kainos perskaičiuotos. (b) `app.js` `renderStart`: pirmam pradžios vaizdui šablonų kortelės nebekuriamos (29 `t.build()`), jos sukuriamos po pirmo kadro. `tests/fable-a-krovimas.js` (CPU ×4, pirmas nupieštas kadras): pradžia **4062 → 1685 ms**, galerija **1910 → 1249 ms**, ilgų užduočių po pradžios per 4 s **1928 → 0 ms**, kortelių be kainos **285 → 0 / 311**; be lėtinimo pradžia 1336 → 605 ms, galerija 775 → 141 ms. Paskelbtame artefakte nematavau (jo surinkimo įrankio repozitorijoje nėra) – jei ten visi skriptai viename faile, lieka 11,4 MB JS parsiuntimas ir vykdymas prieš `DOMContentLoaded`.
