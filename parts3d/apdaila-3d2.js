@@ -235,11 +235,11 @@
     let n = 0;
         for (let i = 0; i < foot.length; i++) {
           if (i === skip) continue;
-          const a = foot[i], b = foot[(i + 1) % foot.length], L = G.dist(a, b), step = 25, k = Math.max(1, Math.ceil(L / step));
+          const a = foot[i], b = foot[(i + 1) % foot.length], L = G.dist(a, b), step = 10, k = Math.max(1, Math.ceil(L / step));
           let run = null;
           for (let j = 0; j <= k; j++) {
             const q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], free = !nearWall(q, 14) && drop(q) > 0.3;
-            if (free && !run) run = j; if ((!free || j === k) && run != null) { const j1 = free ? j : j - 1; if (j1 > run) { const qa = [a[0] + (b[0] - a[0]) * run / k, a[1] + (b[1] - a[1]) * run / k], qb = [a[0] + (b[0] - a[0]) * j1 / k, a[1] + (b[1] - a[1]) * j1 / k]; n += ap3GuardRun(g, st, qa, qb, y0); } run = null; }
+            if (free && run == null) run = j; if ((!free || j === k) && run != null) { const j1 = free ? j : j - 1; if (j1 > run) { const fa = Math.max(0, run - 0.5) / k, /* galai – pusė žingsnio iki sienos / staktos */ fb = Math.min(k, j1 + 0.5) / k, qa = [a[0] + (b[0] - a[0]) * fa, a[1] + (b[1] - a[1]) * fa], qb = [a[0] + (b[0] - a[0]) * fb, a[1] + (b[1] - a[1]) * fb]; n += ap3GuardRun(g, st, qa, qb, y0); } run = null; }
           }
         }
     return n;
@@ -306,7 +306,8 @@
     const orig = buildItems;
     buildItems = function (ctx) {
       AP_SEGS.clear();
-      for (const k of Array.from(ITEM_CACHE.keys())) if (/^stairs-/.test(k)) ITEM_CACHE.delete(k); // aukštis priklauso nuo stogo – talpyklos raktas jo neįtraukia
+      // laiptų talpyklos nenaudojame: raktas neturi aukšto, apdailos, turėklų režimo ir sienų (sukrauti vienodi laiptai dalintųsi viena geometrija, o turėklai / kliūtys priklauso nuo aukšto)
+      if (!ITEM_CACHE.__apStairs) { const og = ITEM_CACHE.get.bind(ITEM_CACHE); ITEM_CACHE.get = (k) => (/^stairs-/.test(k) ? undefined : og(k)); ITEM_CACHE.__apStairs = true; }
       const r = orig.apply(this, arguments);
       try { ap3StairFinish(ctx); } catch (e) { console.error('3D: laiptų apdaila', e); }
       try { ap3Guards(ctx); } catch (e) { console.error('3D: aptvarai', e); }
