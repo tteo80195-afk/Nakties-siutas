@@ -1210,13 +1210,13 @@
         // tik jei kamera jau būtų sienoje (daugiau nei 5 cm už laisvo atstumo) – iškart iki laisvo
         const okA = Math.min(ok, this._thirdFree(piv, mk(t3.off.dy + 0.2, t3.off.de), want, w.level) + 0.15, this._thirdFree(piv, mk(t3.off.dy - 0.2, t3.off.de), want, w.level) + 0.15);
         if (okA < t3.cur) { t3.cur = Math.max(okA, t3.cur - 10 * dt); if (t3.cur > ok + 0.05) t3.cur = ok; busy = true; }
-        else { t3.cur += (okA - t3.cur) * (1 - Math.exp(-dt * 2.5)); if (okA - t3.cur > 0.01) busy = true; }
+        else { t3.cur = Math.min(okA, t3.cur + 2 * dt); if (okA - t3.cur > 0.01) busy = true; } // atgal lėtai (~2 m/s)
         // ankštai – vaizdas iš viršaus (t3.fpk, 52f1bed logika: tolygiai pagal laisvą atstumą – be 1↔3 perjunginėjimo)
         t3.fpk = t3.fpk || 0;
         const fpWant = N.clamp((0.95 - ok) / 0.4, 0, 1);
         t3.fpk += (fpWant - t3.fpk) * (1 - Math.exp(-dt * (fpWant > t3.fpk ? 16 : 5)));
         if (Math.abs(fpWant - t3.fpk) < 0.004) t3.fpk = fpWant; else busy = true;
-        t3.fp = t3.fpk > 0.5;
+        t3.fp = t3.fp ? t3.fpk > 0.3 : t3.fpk > 0.6; // histerezė – be 1↔3 blaškymosi
         // per petį: kamera ir taikinys pastumti į šoną (w.shoulder: 1 – dešinė, −1 – kairė; Q – sukeisti), ne per sieną
         const sh = w.shoulder || 1, rgt = new T.Vector3(-Math.sin(w.yaw) * sh, 0, Math.cos(w.yaw) * sh);
         const shFree = this._thirdFree(piv, rgt, 0.45, w.level);
