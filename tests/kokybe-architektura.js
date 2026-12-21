@@ -21,9 +21,10 @@ const F = [
   const vn = fs.readFileSync(path.join(L.ROOT, 'docs', 'VISKAS-NAMUOSE.md'), 'utf8');
   const A = await L.open();
   await L.openTpl(A.pg, 'dviaukstis-180');
+  await A.pg.evaluate(async () => { if (N.Isore && N.Isore.load) await N.Isore.load(); }); // stogo langų presetai (N.ROOF_WIN) – X / Išorė, kraunami tingiai
   const res = await A.pg.evaluate(async (F) => {
     const out = [], G = N.G;
-    const regs = [['kambario tipas', N.ROOM_TYPES], ['daiktas', N.ITEMS], ['durys', N.DOOR_TYPES], ['langas', N.WIN_TYPES || N.WIN_STYLES || N.WINDOW_TYPES], ['stogas', N.ROOF_TYPES]];
+    const regs = [['kambario tipas', N.ROOM_TYPES], ['daiktas', N.ITEMS], ['durys', N.DOOR_TYPES], ['langas', N.WIN_TYPES || N.WIN_STYLES || N.WINDOW_TYPES], ['stogas', N.ROOF_TYPES], ['stogo langas', N.ROOF_WIN]];
     const tools = []; try { (N.PlanExt && N.PlanExt.tools ? N.PlanExt.tools() : []).forEach((t) => tools.push(t.name || t.title || t.id)); } catch (e) { /* nėra */ }
     try { (N.ItemPanel && N.ItemPanel.list ? N.ItemPanel.list() : []).forEach((t) => tools.push(t.title || t.id)); } catch (e) { /* nėra */ }
     // tik plano / 3D įrankių mygtukai, ne šablonų kortelės („Tikras projektas …“, „… m² · …“)
@@ -40,6 +41,15 @@ const F = [
       const o = { name, hits: hits.slice(0, 3).map((h) => h.kind + ': ' + h.n), tools: tl.map((x) => x.trim().slice(0, 40)) };
       // kūrimas: kambario tipas – kambarys šalia namo; daiktas – svetainėje
       const room = hits.find((h) => h.kind === 'kambario tipas'), item = name === 'kolonos / arkos' ? null : hits.find((h) => h.kind === 'daiktas');
+      const rw = !room && !item ? hits.find((h) => h.kind === 'stogo langas') : null; // stoglangiai / frontonėliai – plano įrankis „Stoglangis“ (N.Isore.windows.add)
+      if (rw) {
+        const p = N.App.p, pr0 = N.Shell.price().total, r = N.Isore.windows.add(p, rw.k), id = r && r.win && r.win.id;
+        N.App.commit(); await new Promise((r2) => setTimeout(r2, 2500));
+        const kept = !!id && (N.App.p.roof.windows || []).some((w) => w.id === id);
+        let in3d = false; N.App.v3.root.traverse((m) => { const pk = m.userData && m.userData.pick; if (pk && pk.id === id) in3d = true; });
+        o.made = { kept, in3d, price: N.Shell.price().total !== pr0, eur: Math.round(N.Shell.price().total - pr0) };
+        N.App.undo && N.App.undo(); await new Promise((r2) => setTimeout(r2, 500));
+      }
       if (room || item) {
         const p = N.App.p, pr0 = N.Shell.price().total, bb = N.houseBBox(p);
         let id;

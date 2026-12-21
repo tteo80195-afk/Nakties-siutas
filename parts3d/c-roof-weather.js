@@ -11,7 +11,7 @@ const ISO_GLSL = `
 `;
 /** Parametrai pagal paviršiaus rūšį: m – makro dėmių amplitudė, s – lietaus dryžių, g – purslų zonos tamsinimas, sc – dėmių mastelis. */
 const ISO_WEATHER = {
-  plaster: { m: 0.06, s: 0.10, g: 0.75, sc: 1.0 },
+  plaster: { m: 0.06, s: 0.08, g: 0.75, sc: 1.0 },
   brick: { m: 0.10, s: 0.07, g: 0.55, sc: 0.8 },
   stone: { m: 0.07, s: 0.05, g: 0.45, sc: 0.8 },
   sidingH: { m: 0.11, s: 0.14, g: 0.5, sc: 1.2, board: 'y' },
