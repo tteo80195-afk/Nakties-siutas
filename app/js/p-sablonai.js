@@ -324,6 +324,27 @@
     });
     return out;
   }
+  /** Regresija (kritikas): laiptų pėdsakas (N.stairHoleParts, sumažintas 5 cm) nekerta jokios sienos tame aukšte, laiptų anga – viršutinio
+      aukšto sienų, o laiptų viršus (N.stairWorldPath pabaiga) – viršutinio aukšto patalpoje, ne sienoje. Grąžina [{ it, li, why }]. */
+  function stairWallHit(p) {
+    const out = [];
+    p.items.filter((it) => (N.ITEMS[it.cat] || {}).stairs).forEach((it) => {
+      const P = N.stairHoleParts(it, -10);
+      [it.level, it.level + 1].forEach((li) => {
+        if (!N.levelPolys(p, li).length) return;
+        N.levelGeom(p, li).walls.forEach((w) => {
+          if (w.kind === 'fence' || w.kind === 'rail') return;
+          const L = N.G.dist(w.a, w.b); if (L < 1) return;
+          const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], n = [-u[1], u[0]], h = (w.t || 12) / 2;
+          const R = [[w.a[0] + n[0] * h, w.a[1] + n[1] * h], [w.b[0] + n[0] * h, w.b[1] + n[1] * h], [w.b[0] - n[0] * h, w.b[1] - n[1] * h], [w.a[0] - n[0] * h, w.a[1] - n[1] * h]];
+          if (P.some((pp) => convexHit(pp, R))) out.push({ it, li, why: (li === it.level ? 'laiptai kerta sieną' : 'laiptų anga kerta viršutinio aukšto sieną') });
+        });
+      });
+      const path = N.stairWorldPath ? N.stairWorldPath(it) : null, top = path && path[path.length - 1];
+      if (top && N.levelPolys(p, it.level + 1).length && !p.rooms.some((r) => r.level === it.level + 1 && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && N.G.inPoly(top, r.pts))) out.push({ it, li: it.level + 1, why: 'laiptų viršus ne patalpoje' });
+    });
+    return out;
+  }
   function applyFix(p, f) {
     if (!f) return p;
     if (f.open) capOpenings(p, f.open);
@@ -864,6 +885,6 @@
     return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}${t.d.src ? ' real' : ''}" data-tpl="${esc(t.id)}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b>${priceSpan(t.id, furn)}${src}<p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
   }
 
-  N.TplPlus = { doorBlock, doorZones, doorSides, _hit: convexHit, applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME, wizardPlan, wizardOk };
+  N.TplPlus = { stairWallHit, doorBlock, doorZones, doorSides, _hit: convexHit, applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME, wizardPlan, wizardOk };
   Object.defineProperty(N, 'TEMPLATES_PLUS', { get: all, configurable: true });
 })();

@@ -227,7 +227,7 @@ function polishOne(d) {
         const dm = N.itemDims(it);
         if (room && !N.G.itemPts(it, dm.w, dm.d).every((q) => N.G.inPoly(q, room.pts))) return false;
         const n1 = blk().filter((q) => q.it === it).length;
-        return n1 === 0 && blk().length < n0 && nw() <= w0;
+        return n1 === 0 && blk().length < n0 && nw() <= w0 && !N.TplPlus.stairWallHit(p).some((q) => q.it === it);
       };
       for (let k = 10; k <= 400 && !best; k += 10) for (const sg of [1, -1]) for (const rot of [r0, (r0 + 180) % 360]) {
         if (tryAt(ax[0] * sg * k, ax[1] * sg * k, rot)) { best = { x: it.x, y: it.y, rot }; break; }
@@ -363,7 +363,8 @@ function polishOne(d) {
   if (!d.base && d.meta) { const m = N.TplPlus.metaOfProject(B(d)); ['fl', 'bas', 'bed', 'area', 'garage'].forEach((k) => { if (k in m) d.meta[k] = m[k]; }); }
   // likę – kaip atidarius (newFromTemplate: po N.furnCheckFix ir baldų pataisų)
   const aps = N.Apsaugos && N.Apsaugos.check ? N.Apsaugos.check(c).map((x) => 'apsauga: ' + (x.code || '') + ' ' + String(x.msg || x.text || x.title || '').slice(0, 80)) : [];
-  return { d, blocked: N.TplPlus.doorBlock(c).length, left: warn(c).map((x) => x.code + ': ' + x.title).concat(aps).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
+  const swh = N.TplPlus.stairWallHit(c).map((x) => 'laiptai-siena: ' + x.why);
+  return { d, blocked: N.TplPlus.doorBlock(c).length, left: warn(c).map((x) => x.code + ': ' + x.title).concat(aps, swh).concat(N.TplPlus.roofClash(c).map((x) => 'roof-item: ' + x.it.cat + ' ' + Math.round(x.top) + ' > ' + Math.round(x.ceil))) };
   }
 }
 
@@ -415,6 +416,11 @@ async function fitOne(pg, d0) {
   if (!ok(best)) {
     const alts = [];
     if (best.left.some((l) => /^stairspiral/.test(l))) alts.push({ h0: 270 }, { h0: 260 }, { stairs: 'stairs-straight' });
+    // laiptai kerta sieną (tiesiems neužtenka koridoriaus ilgio): U / L / sraigtiniai arba ilgesnis koridorius
+    if (best.left.some((l) => /^laiptai-siena/.test(l))) {
+      alts.push({ stairs: 'stairs-u' }, { stairs: 'stairs-l' }, { wx: 100 }, { wx: 200 }, { wx: 300 }, { stairs: 'stairs-spiral', h0: 270 }, { stairs: 'stairs-u', wx: 150 });
+      if (d0.tol) alts.push({ stairs: 'stairs-u', tol: 0.3 }, { wx: 100, tol: 0.3 }, { wx: 200, tol: 0.3 }, { stairs: 'stairs-spiral', h0: 270, tol: 0.3 }, { stairs: 'stairs-u', wx: 150, tol: 0.3 }, { stairs: 'stairs-spiral', h0: 260, tol: 0.3 });
+    }
     if (d0.tol && best.left.some((l) => /^(area|width)/.test(l))) alts.push({ tol: 0.2 }, { tol: 0.2, cw: 200 }, { tol: 0.2, cw: 200, mirror: !d0.mirror });
     if (d0.bas) alts.push({ v: ((d0.v || 0) + 1) % 3 }, { v: ((d0.v || 0) + 2) % 3 });
     alts.push({ mirror: !d0.mirror });
