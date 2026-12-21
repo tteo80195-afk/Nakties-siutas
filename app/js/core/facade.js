@@ -492,7 +492,7 @@
   /** Stogo sąmatos priedas (core/takeoff.js roof): lietvamzdžių išvadai pagal R-GUT-DOWNPIPE. */
   function roofLines(p) {
     const g = gutters(p);
-    const ex = attach.lines(p).concat(trimLines(p), corniceLines(p), fableLines(p));
+    const ex = attach.lines(p).concat(trimLines(p), corniceLines(p), fableLines(p), N.IsoreArch ? N.IsoreArch.lines(p) : []);
     // karnizų apdaila (pakalės): p.exterior.soffit = N.MAT id (mediena / dažyta) – plotas = karnizų ilgis × iškyša (prielaida – tikslinama)
     const sf = (p.exterior || {}).soffit;
     if (sf && g.eave > 0.5) {
