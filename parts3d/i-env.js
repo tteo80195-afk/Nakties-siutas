@@ -169,10 +169,11 @@
       const gm = mergeGeos(geos);
       const im = new T.InstancedMesh(gm, plain('#4c5157', { roughness: 0.5, metalness: 0.6 }), lamps.length);
       const m4 = new T.Matrix4(), qq = new T.Quaternion(), up = new T.Vector3(0, 1, 0), sc = new T.Vector3(1, 1, 1), ps = new T.Vector3();
-      lamps.forEach(([q, g], i) => { qq.setFromAxisAngle(up, Math.atan2(-F.n[1], -F.n[0])); /* svirtis į +x → į sklypą */ ps.set(M(q[0]), M(g), M(q[1])); m4.compose(ps, qq, sc); im.setMatrixAt(i, m4); });
+      lamps.forEach(([q, g], i) => { qq.setFromAxisAngle(up, Math.atan2(-F.n[1], F.n[0])); /* svirtis (+x) – virš važiuojamosios dalies, išilgai n */ ps.set(M(q[0]), M(g), M(q[1])); m4.compose(ps, qq, sc); im.setMatrixAt(i, m4); });
       im.instanceMatrix.needsUpdate = true; im.castShadow = false; im.receiveShadow = false;
       Object.assign(im.userData, { disposable: true, stage: 'ground', part: 'env-lamps' });
       c.view.root.add(im); c.R.push(im); c.lamps = lamps.length;
+      c.lampHeads = lamps.map(([q, g]) => ({ x: M(q[0] + F.n[0] * 135), y: M(g) + 6.1, z: M(q[1] + F.n[1] * 135) }));
     }
     // žolės šoninė juosta po šaligatviu: pastumiama (fiksuota) – c-roof.js žemė po šaligatviu jau yra
     c.keep.push({ pts: [c.at(T0, -2), c.at(T1, -2), c.at(T1, 2000), c.at(T0, 2000)], pad: 0 });
@@ -380,7 +381,7 @@
     });
     wallA.forEach((a, i) => { const m = add(c, a.mesh(tm({ tex: 'plaster', color: WALLS[i], id: 'env-wall' + i }, false, WALLS[i]), { part: 'env-neighbors' })); if (m) { m.castShadow = true; m.receiveShadow = true; } });
     roofA.forEach((a, i) => { const m = add(c, a.mesh(tm({ tex: ROOFS[i][1], color: ROOFS[i][0], id: 'env-roof' + i }, false, ROOFS[i][0]), { part: 'env-neighbors' })); if (m) { m.castShadow = true; m.receiveShadow = true; } });
-    add(c, glass.mesh(plain('#2b3a44', { roughness: 0.15, metalness: 0.3, off: [-2, -4] }), { part: 'env-neighbors' }));
+    add(c, glass.mesh(plain('#2b3a44', { roughness: 0.15, metalness: 0.3, off: [-2, -4] }), { part: 'env-neighbors', gl: 'med' }));
     add(c, trim.mesh(plain('#6b625a', { roughness: 0.9 }), { part: 'env-neighbors' }));
     c.neighbours = nn;
   }
@@ -473,7 +474,7 @@
       });
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.castShadow = false; im.receiveShadow = false; im.frustumCulled = true;
-      Object.assign(im.userData, { disposable: true, stage: 'ground', part: 'env-forest', lod: lod });
+      Object.assign(im.userData, { disposable: true, stage: 'ground', part: 'env-forest', lod: lod }, lod ? {} : { gl: 'med' });
       c.view.root.add(im); c.R.push(im);
     }));
     c.forest = tr.length;
@@ -481,7 +482,7 @@
 
 
   /* ---------- 6. žolė: viena medžiaga sklypui ir aplinkai (ramesnė, makro variacija, sausesnė prie takų / tvorų) ---------- */
-  const GU = { tWear: { value: null }, uWear: { value: new T.Vector4(0, 0, 0, 0) } };
+  const GU = { tWear: { value: null }, uWear: { value: new T.Vector4(0, 0, 0, 0) }, uQ: { value: 1 } };
   let _gt = null, _gm = null;
   /** 512 px besiklojanti pilkos detalės tekstūra (vidurkis ≈ 0,85): dėmės + stiebeliai; spalvą duoda medžiaga ir šešėlis. */
   function grassTex() {
@@ -510,17 +511,17 @@
     const m = new T.MeshStandardMaterial({ color: new T.Color('#7e8e63'), map: grassTex(), roughness: 0.97, metalness: 0 });
     m.userData.cached = true; m.userData.grass = true;
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.tWear = GU.tWear; sh.uniforms.uWear = GU.uWear;
+      sh.uniforms.tWear = GU.tWear; sh.uniforms.uWear = GU.uWear; sh.uniforms.uQ = GU.uQ;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n varying vec3 vWp;\n uniform sampler2D tWear; uniform vec4 uWear;\n' + GLSL_NOISE)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n varying vec3 vWp;\n uniform sampler2D tWear; uniform vec4 uWear; uniform float uQ;\n' + GLSL_NOISE)
         .replace('#include <map_fragment>', `
         #ifdef USE_MAP
           vec2 wp = vWp.xz; float dc = distance(vWp, cameraPosition);
           float sel = smoothstep(0.3, 0.7, gF(wp * 0.09));
           vec3 tA = texture2D(map, wp / 2.3).rgb, tB = texture2D(map, mat2(0.8, -0.6, 0.6, 0.8) * wp / 3.1 + 0.37).rgb;
           vec3 tx = mix(tA, tB, sel);
-          vec3 fine = texture2D(map, wp * 2.7 + 0.13).rgb;
-          tx *= mix(vec3(1.0), fine / 0.7, (1.0 - smoothstep(3.0, 22.0, dc)) * 0.5);
+          if (uQ > 0.5) { vec3 fine = texture2D(map, wp * 2.7 + 0.13).rgb;
+          tx *= mix(vec3(1.0), fine / 0.7, (1.0 - smoothstep(3.0, 22.0, dc)) * 0.5); }
           tx = mix(vec3(0.7), tx, 0.12 + 0.88 * (1.0 - smoothstep(35.0, 140.0, dc)));
           float m1 = gF(wp * 0.028), m2 = gF(wp * 0.11 + 4.1), m3 = gF(wp * 0.45 + 9.0);
           float dry = smoothstep(0.42, 0.72, m1 * 0.65 + m2 * 0.35);
@@ -532,7 +533,7 @@
         #endif`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         #ifdef USE_MAP
-          { float hh = texture2D(map, vWp.xz * 2.7 + 0.13).g; vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float dhx = dFdx(hh), dhy = dFdy(hh);
+          if (uQ > 0.5) { float hh = texture2D(map, vWp.xz * 2.7 + 0.13).g; vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float dhx = dFdx(hh), dhy = dFdy(hh);
             vec3 R1 = cross(dpy, normal), R2 = cross(normal, dpx); float det = dot(dpx, R1);
             vec3 grad = sign(det) * (dhx * R1 + dhy * R2); float nf = 1.0 - smoothstep(4.0, 24.0, distance(vWp, cameraPosition));
             normal = normalize(abs(det) * normal - 0.35 * nf * grad); }
@@ -659,7 +660,7 @@
     [buildStreet, buildGate, buildPaths, buildNeighbours, buildHorizon, buildForest].forEach((f) => { try { f(c); } catch (e) { console.error('3D aplinka (G2): ' + f.name, e); } });
     view.grassMeshes = applyGrass(view, c.keep);
     const nSeg = addColliders(view, c);
-    view.env = { keep: c.keep, route: c.route || null, colliders: nSeg, gates: (c.leaves || []).length, meshes: c.R.length, lamps: c.lamps || 0, paths: c.paths || 0, neighbours: c.neighbours || 0, forest: c.forest || 0, forestLod: c.forestLod || [0, 0], hills: !!c.hills, side: c.F.side, gateOk: c.F.gateOk, ms: performance.now() - t0 };
+    view.env = { keep: c.keep, route: c.route || null, lampHeads: c.lampHeads || [], leaves: c.leaves || [], colliders: nSeg, gates: (c.leaves || []).length, meshes: c.R.length, lamps: c.lamps || 0, paths: c.paths || 0, neighbours: c.neighbours || 0, forest: c.forest || 0, forestLod: c.forestLod || [0, 0], hills: !!c.hills, side: c.F.side, gateOk: c.F.gateOk, ms: performance.now() - t0 };
     return c.R.length;
   }
   P.rebuild = function (...a) {
@@ -667,5 +668,6 @@
     try { buildEnv(this); this.dirty = true; } catch (e) { console.error('3D aplinka (G2)', e); }
     return r;
   };
-  N.Env3D = { build: buildEnv };
+  /** Kitiems sluoksniams (i-sklypas.js): bendri įrankiai. */
+  N.Env3D = { grassQ: (lv) => { GU.uQ.value = lv >= 1 ? 1 : 0; }, build: buildEnv, kit: { Acc, obox, plain, tm, MT, ground, blockedTest, gateEdge, mergeGeos, rng, fenceOf } };
 })();

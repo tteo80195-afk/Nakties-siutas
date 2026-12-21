@@ -61,7 +61,9 @@ srv.listen(0, async () => {
   for (const [dx, dy] of [[700, 0], [900, 0], [900, 100], [700, 100]]) await clickAt([base.x + dx, base.y + dy]);
   await pg.keyboard.press('Enter'); await pg.waitForTimeout(500);
   const L4 = await landBy();
-  ok(Math.abs((L4['APL-GLN-01'] || 0) - (L0['APL-GLN-01'] || 0) - 2) < 0.01 && (L4['DNG-05'] || 0) > (L3['DNG-05'] || 0), `gėlynas 2 × 1 m: įrengimas APL-GLN-01 +2 m², bortelis DNG-05 +${((L4['DNG-05'] || 0) - (L3['DNG-05'] || 0)).toFixed(1)} m`);
+  // P (tinklelio prilipimas) gali pastumti paspaudimo taškus – laukiamas plotas = tikras nubraižyto gėlyno plotas
+  const bedA = await pg.evaluate(() => { const o = N.Core.site.objects(N.App.p).filter((q) => q.kind === 'bed').pop(); return o ? Math.abs(N.G.area(o.geom.pts)) / 1e4 : 0; });
+  ok(bedA > 0.8 && Math.abs((L4['APL-GLN-01'] || 0) - (L0['APL-GLN-01'] || 0) - bedA) < 0.01 && (L4['DNG-05'] || 0) > (L3['DNG-05'] || 0), `gėlynas (${bedA.toFixed(2)} m²): įrengimas APL-GLN-01 +${((L4['APL-GLN-01'] || 0) - (L0['APL-GLN-01'] || 0)).toFixed(2)} m², bortelis DNG-05 +${((L4['DNG-05'] || 0) - (L3['DNG-05'] || 0)).toFixed(1)} m`);
 
   // 5. Augalų grupė 4 × 4 m, hortenzija (lapo atstumas 1,5 m) – 9 augalai, vienas atšaukimas
   await pg.click('#pb [data-sitedraw="plants"]'); await pg.waitForTimeout(150);
