@@ -730,4 +730,47 @@
     } catch (e) { console.warn('GRAFIKA-V šviestuvai', e); }
     return r;
   }; }
+
+  /* ---------- Šviesa nepereina pro sienas: šviestuvų atranka pagal kambarį ----------
+   * P skiria 10 tikrų šviesų artimiausiems kamerai šviestuvams – ir gretimų kambarių, ir lauko: jos be šešėlių šviečia kiaurai sienas.
+   * Ėjimo režime kambaryje: tikras šviesas gauna tik šio kambario šviestuvai (artimiausi 10, kiti – tik švytintys gaubtai,
+   * P _nightMats) ir kambarių, sujungtų durimis ar anga, šviestuvai 50 % galios (šviesa „pro duris“). Lauko – ne. */
+  P._gvDoorRooms = function (rm) {
+    const key = rm && (this.ctx || 0) + '|' + (rm.id || this.p.rooms.indexOf(rm));
+    if (!rm) return [];
+    if (this._gvDR && this._gvDR.key === key) return this._gvDR.list;
+    const G = N.G, out = [];
+    try {
+      const geo = N.levelGeom(this.p, rm.level);
+      const others = this.p.rooms.filter((q) => q !== rm && q.level === rm.level && !N.isOutdoor(q) && q.pts && q.pts.length >= 3);
+      for (const at of geo.openings) {
+        if (!at.wall || (at.o.kind !== 'door' && at.o.kind !== 'opening' && at.o.kind !== 'arch')) continue;
+        const wl = at.wall, Lw = G.dist(wl.a, wl.b), u = [(wl.b[0] - wl.a[0]) / Lw, (wl.b[1] - wl.a[1]) / Lw], c = [wl.a[0] + u[0] * at.along, wl.a[1] + u[1] * at.along], n = [-u[1], u[0]];
+        const pa = [c[0] + n[0] * 40, c[1] + n[1] * 40], pb = [c[0] - n[0] * 40, c[1] - n[1] * 40];
+        const inA = G.inPoly(pa, rm.pts), inB = G.inPoly(pb, rm.pts);
+        if (inA === inB) continue;
+        const q = others.find((r2) => G.inPoly(inA ? pb : pa, r2.pts));
+        if (q && !out.includes(q)) out.push(q);
+      }
+    } catch (e) { /* geometrija – ne šiam kadrui */ }
+    this._gvDR = { key, list: out };
+    return out;
+  };
+  { const as0 = P._assignLamps; if (typeof as0 === 'function') P._assignLamps = function () {
+    const rm = this.mode === 'walk' && this._gvInside && this._gvInside() ? this._gvRoom() : null;
+    const all = this.lamps;
+    if (!rm || !Array.isArray(all) || !all.length) return as0.apply(this, arguments);
+    const G = N.G, nb = this._gvDoorRooms(rm);
+    if (this._gvLampSrc !== all) { this._gvLampSrc = all; this._gvHalf = new Map(); }
+    const half = (l) => { let c = this._gvHalf.get(l); if (!c) { c = Object.assign({}, l, { power: l.power * 0.5 }); this._gvHalf.set(l, c); } return c; };
+    const sel = [];
+    for (const l of all) {
+      if (l.kind === 'out' || l.kind === 'wall' || l.level !== rm.level) continue;
+      const pt = [l.x * 100, l.z * 100];
+      if (G.inPoly(pt, rm.pts)) sel.push(l);
+      else if (nb.some((q) => G.inPoly(pt, q.pts))) sel.push(half(l));
+    }
+    this.lamps = sel;
+    try { return as0.apply(this, arguments); } finally { this.lamps = all; }
+  }; }
 })();

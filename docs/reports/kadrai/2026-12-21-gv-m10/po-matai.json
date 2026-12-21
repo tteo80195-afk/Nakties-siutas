@@ -1,0 +1,27 @@
+{
+ "dviaukstis-180": {
+  "same": 1,
+  "other": 3,
+  "room": "Prieškambaris"
+ },
+ "jaukus-80": {
+  "same": 1,
+  "other": 3,
+  "room": "Prieškambaris"
+ },
+ "vila-220": {
+  "same": 1,
+  "other": 3,
+  "room": "Prieškambaris"
+ },
+ "klasika-mansarda": {
+  "same": 1,
+  "other": 1,
+  "room": "Prieškambaris"
+ },
+ "miesto-3": {
+  "same": 1,
+  "other": 4,
+  "room": "Prieškambaris"
+ }
+}
