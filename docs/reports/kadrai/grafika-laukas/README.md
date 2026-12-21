@@ -102,3 +102,14 @@ Draw calls skrydžio metu (kino kadrai 960 × 540, t – sekundės):
 | dviaukstis-180 esamas (13 val.) | [246](po-pristatymas/kino-0-esamas.jpg) | [237](po-pristatymas/kino-6-esamas.jpg) | [235](po-pristatymas/kino-9-esamas.jpg) | [227](po-pristatymas/kino-11_5-esamas.jpg) | [173](po-pristatymas/kino-15-esamas.jpg) | [153](po-pristatymas/kino-16_6-esamas.jpg) | [227](po-pristatymas/kino-19-esamas.jpg) |
 
 Palyginimui: įprastas 3/4 vaizdas tuo pačiu metu – 237 (Vid.) / 141 (Žema); skrydis naujų objektų nekuria (tik kamera ir apšvietimas).
+
+## Medžių lajos (po 811b0cd7): šakoti lapuočiai vietoj „kamuolių“ (`node tests/grafika-laukas-medziai.js <žyma>`, prieš – `APP_ROOT` su 811b0cd7)
+Klevas (raktas `azuolas`), beržas, obelis – šakų skeletas (kamienas, pirminės ir antrinės šakos, žievė su normal žemėlapiu) + lapų klasteriai šakelių galuose (3 sukryžiuotos kortelės, procedūrinė šakelės tekstūra 512 × 512 su atskirais lapais: klevo 5 skiaučių, beržo smulkūs dantyti, obels ovalūs + obuoliai), tūrio normalės, gilesni klasteriai tamsesni; prašvietimas prieš saulę gelsvai žalias (išoriniai klasteriai labiau). Katalogo medžiai (`tree`, `tree-small`, `birch`, `pine`, `conifer` – d-furn briaunoti kamuoliai) pakeičiami tokiais pat medžiais pagal ribinę dėžę (originalai lieka pasirenkami, nepiešiami). Toli – impostoriai iš naujos geometrijos (RTT), Žema – mažiau rūšių. Eglė / pušis – kaip anksčiau.
+| Kadras | Prieš Vid. | Po Vid. | Prieš Žema | Po Žema |
+|---|---|---|---|---|
+| Sklypo medis iš arti | [264 / 214k · 1658 ms](pries-medziai/medziai-medis.jpg) | [264 / 260k · 1621 ms](po-medziai/medziai-medis.jpg) | [150 / 120k · 962 ms](pries-medziai/medziai-medis-low.jpg) | [153 / 114k · 875 ms](po-medziai/medziai-medis-low.jpg) |
+| Miško kraštas | [83 / 179k · 1636 ms](pries-medziai/medziai-miskas.jpg) | [84 / 226k · 1625 ms](po-medziai/medziai-miskas.jpg) | [52 / 103k · 808 ms](pries-medziai/medziai-miskas-low.jpg) | [56 / 98k · 970 ms](po-medziai/medziai-miskas-low.jpg) |
+| Prieš saulę (prašvietimas) | [256 / 208k · 1568 ms](pries-medziai/medziai-pries-saule.jpg) | [256 / 254k · 1553 ms](po-medziai/medziai-pries-saule.jpg) | [146 / 120k · 859 ms](pries-medziai/medziai-pries-saule-low.jpg) | [149 / 114k · 822 ms](po-medziai/medziai-pries-saule-low.jpg) |
+| Pristatymo „tolis“ | [278 / 216k · 1925 ms](pries-medziai/medziai-tolis.jpg) | [276 / 262k · 1876 ms](po-medziai/medziai-tolis.jpg) | [152 / 118k · 949 ms](pries-medziai/medziai-tolis-low.jpg) | [155 / 113k · 894 ms](po-medziai/medziai-tolis-low.jpg) |
+
+Kvietimai Vid. ±0, Žema +2…+8 %; trikampiai Vid. +21 %. Piešimo trukmė – SwiftShader 1600 × 900 (tik santykis; Vid. −3…+0 %, Žema −9…+20 % – triukšmas didelis); tikro GPU FPS konteineryje nėra.
