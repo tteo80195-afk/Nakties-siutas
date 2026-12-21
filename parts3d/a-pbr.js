@@ -897,7 +897,7 @@
   function pbrFable(mat) {
     const fb = mat.fable;
     if (!fb) return null;
-    const S0 = Math.min(512, pbrCap()), key = 'fable|' + (mat.id || fb.r + mat.color) + '|' + S0;
+    const cap = pbrCap(), S0 = fb.r === 'metalikas' && cap >= 512 ? 1024 : Math.min(512, cap), key = 'fable|' + (mat.id || fb.r + mat.color) + '|' + S0;
     if (PBR_SETS.has(key)) return PBR_SETS.get(key);
     const mk = (css, srgb) => { const t = new T.CanvasTexture(pbrPlaceholder(css)); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = 8; return t; };
     const r0 = Math.round(Math.min(1, Math.max(0.03, fb.ro == null ? 0.7 : fb.ro)) * 255);
@@ -913,6 +913,11 @@
           if (!FT && fb.r !== 'mural') { if (++tries < 400) return false; job.done = true; return true; } // raštų biblioteka neįkelta – lieka vienspalvė
           if (fb.r === 'mural') { job.c = fabMural(fb.m, S0, fb.seed || 1); job.c.kartojimas_m = 3.0; job.c.kartojimas_v = 2.6; }
           else job.c = FT.drobe(fb.r, { spalva: mat.color, spalva2: fb.c2 || undefined }, S0, fb.seed || 1);
+          if (fb.r === 'dribsniai') { // mažiau kontrastingi dribsniai (iš toli nemirga): 45 % link pagrindo spalvos
+            const cx = job.c.getContext('2d', PBR_2D), id = cx.getImageData(0, 0, job.c.width, job.c.height), d = id.data, b0 = hexToRgb(mat.color || '#888888');
+            for (let i = 0; i < d.length; i += 4) { d[i] += (b0[0] - d[i]) * 0.45; d[i + 1] += (b0[1] - d[i + 1]) * 0.45; d[i + 2] += (b0[2] - d[i + 2]) * 0.45; }
+            cx.putImageData(id, 0, 0);
+          }
           if (end != null && end !== Infinity && pbrNow() > end) return false;
         }
         const c = job.c, S = c.width, kart = c.kartojimas_m || 1;
@@ -936,12 +941,12 @@
             const xl = (x - 1 + S) % S, xr = (x + 1) % S, i = yr + x;
             const dx = (h[yr + xr] - h[yr + xl]) * kk, dy = (h[yd + x] - h[yu + x]) * kk, inv = 1 / Math.sqrt(dx * dx + dy * dy + 1), j = i * 4;
             nd[j] = (-dx * inv * 0.5 + 0.5) * 255; nd[j + 1] = (dy * inv * 0.5 + 0.5) * 255; nd[j + 2] = (inv * 0.5 + 0.5) * 255; nd[j + 3] = 255;
-            const r = Math.min(1, Math.max(0.03, base + (0.5 - h[i]) * 0.14)) * 255; // tamsesnės įdubos / siūlės šiurkštesnės
+            const r = Math.min(1, Math.max(0.03, base + (0.5 - h[i]) * ((fb.la || 0) >= 0.8 ? 0.04 : 0.14))) * 255; // tamsesnės įdubos / siūlės šiurkštesnės
             rd[j] = rd[j + 1] = rd[j + 2] = r; rd[j + 3] = 255;
           }
         }
         nctx.putImageData(nimg, 0, 0); rctx.putImageData(rimg, 0, 0);
-        const kv = c.kartojimas_v || kart, kr = fb.r === 'dribsniai' ? 0.55 : fb.r === 'betonas' || fb.r === 'mikrocementas' ? 0.7 : 1; // dribsniai – smulkesni (mažas mastelis)
+        const kv = c.kartojimas_v || kart, kr = fb.r === 'dribsniai' ? 0.28 : fb.r === 'metalikas' ? 0.7 : fb.r === 'betonas' || fb.r === 'mikrocementas' ? 0.7 : 1; // dribsniai – smulkesni (mažas mastelis)
         for (const t of [set.map, set.normalMap, set.roughnessMap]) t.repeat.set(1 / (kart * kr), 1 / (kv * kr));
         job.done = true;
         pbrSwap(set.map, c); pbrSwap(set.normalMap, nc); pbrSwap(set.roughnessMap, rc);
@@ -988,6 +993,44 @@
   N.pbrSet = pbrSet;
   /** Blizgūs FABLE paviršiai (epoksidas, lakuotas betonas, teracas, įtempiamos lubos): MeshPhysicalMaterial su skaidriu laku (clearcoat) – aplinkos atspindžiai
       (scene.environment / atspindžių zondas); metalizuotos – perlamutrinis atspalvis, kintantis pagal žiūrėjimo kampą (iridescence). */
+  /** Planarinio atspindžio bendri uniformai (parts3d/apdaila-3d4.js piešia atspindžio tekstūrą): epoksidinės grindys atspindi langus, šviestuvus, baldus. */
+  const AP_REFL = (N.apRefl = N.apRefl || { tex: { value: null }, dbg: { value: 0 }, dep: { value: null }, e10: { value: 0 }, e14: { value: 0 }, mat: { value: new T.Matrix4() }, on: { value: 0 }, y: { value: 0 }, str: { value: 1 } });
+  function apMirrorShader(ph) {
+    const repU = { value: 1 }; ph.userData.apRepU = repU;
+    ph.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { apRT: AP_REFL.tex, apRM: AP_REFL.mat, apOn: AP_REFL.on, apY: AP_REFL.y, apStr: AP_REFL.str, apRep: repU, apRD: AP_REFL.dep, apE10: AP_REFL.e10, apE14: AP_REFL.e14, apDbg: AP_REFL.dbg });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vApR; varying vec3 vApW; uniform mat4 apRM;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n vec4 apWp = modelMatrix * vec4(transformed, 1.0); vApW = apWp.xyz; vApR = apRM * apWp;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vApR; varying vec3 vApW; uniform sampler2D apRT; uniform float apOn; uniform float apY; uniform float apStr; uniform float apRep; uniform sampler2D apRD; uniform float apE10; uniform float apE14; uniform float apDbg;')
+        // gylis: spalvos sluoksnis „po“ skaidriu laku (1,6 cm) – paralaksas pagal žiūrėjimo kryptį (metalizuotam)
+        .replace('#include <map_fragment>', ph.userData.apDepth ? `#ifdef USE_MAP
+          vec3 apV = normalize(cameraPosition - vApW);
+          vec2 apUv = vMapUv - (apV.xz / max(apV.y, 0.2)) * ${ph.userData.apDepth.toFixed(4)} * apRep;
+          vec4 sampledDiffuseColor = texture2D(map, apUv);
+          diffuseColor *= sampledDiffuseColor;
+        #endif` : '#include <map_fragment>')
+        .replace('#include <opaque_fragment>', `
+        #define APK ${(ph.userData.apK || 1).toFixed(2)}
+        if (apOn > 0.5 && abs(vApW.y - apY) < 0.06) {
+          float apNV = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+          vec2 apUV = vApR.xy / vApR.w + normal.xy * 0.03 * (1.0 - 0.5 * apNV);
+          float apDc = length(vViewPosition);                                 // atstumas nuo akies iki grindų taško, m
+          float apHit = apDc;
+          float apLod = clamp(1.3 + apDc * 0.32 + roughnessFactor * 10.0, 0.0, 6.0); // toliau – labiau suliejas (epoksidas ne veidrodis); lygus, be staigių ribų
+          vec3 apRC = textureLod(apRT, apUV, apLod).rgb;
+          float apF = 0.36 + 0.64 * pow(1.0 - apNV, 3.0);
+          float apFade = exp(-apDc * 0.11);                                  // silpnėjimas su atstumu                                 // silpnėjimas su atstumu
+          vec2 apE = smoothstep(vec2(0.0), vec2(0.07), apUV) * smoothstep(vec2(0.0), vec2(0.07), 1.0 - apUV); // be staigios ribos
+          float apK = clamp(apF * apStr * APK * apFade * apE.x * apE.y * (1.0 - roughnessFactor * 2.5), 0.0, 0.92);
+          outgoingLight = mix(outgoingLight, apRC, apK);
+          if (apDbg > 0.5) outgoingLight = vec3(clamp(apHit * 0.2, 0.0, 1.0), apLod / 6.0, apK);
+        }
+        #include <opaque_fragment>`);
+    };
+    ph.onBeforeCompile.apMirror = true;
+    ph.customProgramCacheKey = () => 'apMirror';
+  }
+  N.apMirrorShader = apMirrorShader;
   const FAB_PHYS = new Map();
   function fabPhysical(mat, fb) {
     if (mat.userData.apPhysical) return mat;
@@ -1001,6 +1044,7 @@
     if (metallic) { ph.iridescence = 0.75; ph.iridescenceIOR = 1.55; ph.iridescenceThicknessRange = [160, 460]; ph.sheen = 0.3; ph.sheenColor = new T.Color('#dfe6ff'); ph.sheenRoughness = 0.4; }
     ph.userData = { cached: true, apFab: true, apPhysical: true, apCeil: mat.userData.apCeil };
     ph.name = mat.name;
+    if (la >= 0.8 && fb.g === 'floor' && fb.r !== 'mural') { ph.userData.apMirror = true; if (metallic) ph.userData.apDepth = 0.016; ph.userData.apK = metallic ? 0.5 : fb.r === 'dribsniai' ? 0.8 : 1; apMirrorShader(ph); }
     FAB_PHYS.set(mat, ph);
     return ph;
   }
@@ -1009,13 +1053,15 @@
     const matOf0 = matOf;
     matOf = function (m) {
       const mat = matOf0.apply(this, arguments), mm = typeof m === 'string' ? N.MAT[m] : m;
+      // senos epoksidinės grindys (fl-epoxy-*, be FABLE aprašo) – blizgios (lakuotas paviršius), kaip FABLE epoksidas (BAIGTA 32 E1)
+      if (mm && !mm.fable && mm.group === 'floor' && /epox|epoks/i.test(mm.id || '') && mat && !mat.userData.pEpox && N.PBR_MAXS !== 256) { mat.userData.pEpox = true; mat.roughness = 0.22; mat.roughnessMap = null; mat.envMapIntensity = Math.max(mat.envMapIntensity || 1, 1.2); mat.needsUpdate = true; }
       if (mm && mm.fable && mat && !mat.userData.apFab) { mat.userData.apFab = true; mat.metalness = mm.fable.me || 0; if ((mm.fable.la || 0) > 0.7) mat.envMapIntensity = 1.4; }
       // lubos (žiūrimos iš apačios) gauna tik pusrutulio „žemės“ (rudą) šviesą – nedidelis savaiminis švytėjimas = jų pačių spalva / tekstūra, kad baltos lubos neatrodytų rudos
       if (mm && mm.group === 'ceil' && mat && !mat.userData.apCeil && !mat.userData.apFab0) {
         mat.userData.apCeil = true;
         if (mat.map && !mat.emissiveMap && (mat.side === T.BackSide || mat.side === T.DoubleSide)) { mat.emissive = new T.Color('#ffffff'); mat.emissiveMap = mat.map; mat.emissiveIntensity = 0.16; }
       }
-      if (mm && mm.fable && mat && mm.fable.r !== 'mural') return fabPhysical(mat, mm.fable);
+      if (mm && mm.fable && mat && mm.fable.r !== 'mural') return fabPhysical(mat, Object.assign({ g: mm.group }, mm.fable));
       return mat;
     };
   }
