@@ -106,3 +106,38 @@ Informatorių palyginimas – `kainos-informatoriai.md` (generuojama `node data/
 | Vandens ir nuotekų prisijungimo įmoka, valstybės rinkliava, kadastriniai matavimai | **nerasta** | INZ-06 3 000 € („Užpildyta“) | prielaida lieka |
 | Energijos kainos (ENA 2026) | elektra 0,272–0,285 €/kWh; dujos 0,080–0,084; granulės 0,074 (VERT) – 0,10 (LSTA šuolis) | `N.FUELS` buvo 0,25 / 0,08 / 0,065 | atnaujinta: 0,28 / 0,082 / 0,075 |
 | Metinė šildymo kaina pagal energinę klasę | lietuviškos lentelės nerasta | `N.Norms.energy(p).costYear` = kWh/m² × plotas × kaina ÷ COP – rodoma „Normos“ ir PDF | skaičiuojama, ne iš lentelės |
+
+## 2026-12-21 – „VISKAS NAMUOSE“: paviršiai ir įranga (3 lygiai)
+
+Duomenys: `data/informatoriai/viskas-namuose.js` (vienas šaltinis; kiekvienai eilutei – kas parenkama, medžiaga + darbas su PVM, šaltinis, nuoroda) → `node tools/kainos-viskas.js` → `viskas-namuose-kainos.csv` ir blokas `app/js/prices.js` (`VISKAS-BEGIN … END`, 81 kodas, `est`: „prielaida – tikslinama“, data 2026-12-21). Sąmatoje kaip visos kainos: rinka +10 %. Kodas: `NAM-<grupė>-<nn>-<E|O|P>` (Ekonomiškai / Optimaliai / Premium). Šaltiniai – viešos LT kainos (paslaugos.lt, ekspertai.lt, kaina24.lt, kainos.lt, tiekėjų puslapiai); kur viešų kainų nerasta (dujiniai židiniai, terrazzo pakopos, baseino korpusas) – aiškiai pažymėta prielaida.
+
+| Kodas (+ -E / -O / -P) | Pavadinimas | Vnt. | Ekonomiškai (m+d) | Optimaliai | Premium |
+|---|---|---|---:|---:|---:|
+| `NAM-PAV-01` | Liejamos epoksidinės grindys | m² | 30 | 42 | 80 |
+| `NAM-PAV-02` | Mikrocementas (grindims / sienoms) | m² | 45 | 85 | 135 |
+| `NAM-PAV-03` | Poliruotas (šlifuotas) betonas | m² | 20 | 42 | 60 |
+| `NAM-PAV-04` | Teracas (terrazzo) grindys | m² | 90 | 150 | 220 |
+| `NAM-PAV-05` | Kamštinės grindys | m² | 38 | 60 | 90 |
+| `NAM-PAV-06` | Dekoratyvinis tinkas (venecijietiškas, struktūrinis) | m² | 35 | 55 | 100 |
+| `NAM-PAV-07` | Natūralaus akmens plokštės (grindims / sienoms / fasadui) | m² | 67 | 105 | 190 |
+| `NAM-SAU-01` | Sauna – elektrinė (įrengta, kabina / pirtelė) | kompl. | 4 000 | 9 000 | 15 000 |
+| `NAM-SAU-02` | Sauna / pirtis – malkinė | kompl. | 9 000 | 19 000 | 36 000 |
+| `NAM-SAU-03` | Infraraudonųjų spindulių sauna (kabina) | vnt | 1 500 | 3 500 | 6 300 |
+| `NAM-ZID-01` | Židinys – malkinis (įdėklas su apdaila, be dūmtraukio) | vnt | 2 500 | 4 500 | 9 000 |
+| `NAM-ZID-02` | Židinys – dujinis | vnt | 3 000 | 5 500 | 10 000 |
+| `NAM-ZID-03` | Židinys – bioetanolio (biožidinys) | vnt | 700 | 1 100 | 2 500 |
+| `NAM-ZID-04` | Židinys – įmontuojamas (uždaras, su stiklu, nišoje) | vnt | 2 800 | 5 200 | 11 300 |
+| `NAM-KIN-01` | Namų kino salė (garsas, vaizdas, laidai) | kompl. | 2 100 | 5 500 | 10 000 |
+| `NAM-SPT-01` | Sporto salė namuose (įranga, grindys, veidrodžiai) | kompl. | 1 500 | 6 000 | 20 000 |
+| `NAM-BAS-01` | Baseinas lauko (korpusas + įranga + dangos) | m² | 350 | 650 | 1 100 |
+| `NAM-BAS-02` | Baseinas vidaus (korpusas + įranga + vėdinimas) | m² | 600 | 1 000 | 1 600 |
+| `NAM-DZA-01` | Džakuzi / SPA vonia (lauko, 4–6 vietų) | vnt | 1 750 | 5 000 | 10 200 |
+| `NAM-LVI-01` | Lauko virtuvė / grilis | kompl. | 600 | 2 500 | 9 000 |
+| `NAM-EVC-01` | Elektromobilio įkrovimo stotelė (namų, AC) | vnt | 1 000 | 1 500 | 3 000 |
+| `NAM-SAE-01` | Saulės elektrinė su baterija (pagal galią) | kW | 700 | 1 100 | 1 500 |
+| `NAM-SIL-01` | Šilumos siurblys oras–vanduo (8–12 kW su boileriu) | kompl. | 7 000 | 10 500 | 14 000 |
+| `NAM-REK-01` | Rekuperacinė sistema (namui ≈ 150 m²) | kompl. | 3 500 | 4 800 | 8 000 |
+| `NAM-ISM-01` | Išmanieji namai (apšvietimas, užuolaidos, klimatas, valdymas) | m² | 12 | 30 | 80 |
+| `NAM-APS-01` | Apsaugos sistema (signalizacija + vaizdo stebėjimas) | kompl. | 1 000 | 2 500 | 4 500 |
+| `NAM-FLT-01` | Vandens filtrai namui (nugeležinimas, minkštinimas, osmosas) | kompl. | 800 | 2 100 | 3 600 |
+
