@@ -11391,7 +11391,7 @@ vec3 NamasAgX( vec3 color ) {
             if (3 * fd >= t3.cur) break; // toliau – atsarga didesnė už dabartinį atstumą (nieko nekeistų)
             for (const q of pivSh ? [piv, pivSh] : [piv]) { // ir nuo galvos, ir nuo peties taško (kaip tikrasis laisvas atstumas)
               const fut = q.clone(); fut.x += (mvx / ml) * fd; fut.z += (mvz / ml) * fd;
-              okF = Math.min(okF, this._thirdFree(fut, dir, want, w.level) + 3 * fd);
+              okF = Math.min(okF, this._thirdFree(fut, dir, want, w.level, true) + 3 * fd); // tik sienos, sąramos ir aukšti baldai (be stogo spindulio – pigiau)
             }
           } }
         // pritraukiama ≤ 10 m/s ir ≤ 24 cm per kadrą, atgal ≤ 2 m/s ir ≤ 12 cm per kadrą (ribos – per kadrą, ne tik per sekundę)
@@ -11569,7 +11569,7 @@ vec3 NamasAgX( vec3 color ) {
       return wd.loops.some((lp) => G.inPoly([x, y], lp)) || wd.rooms.some((r) => !N.isOutdoor(r) && G.inPoly([x, y], r.pts));
     }
     /** Trečio asmens kamera: kiek toli (m) nuo galvos kryptimi dir galima atsitraukti, nepereinant sienų (aukšto atkarpos) ir stogo. */
-    _thirdFree(head, dir, want, level) {
+    _thirdFree(head, dir, want, level, noRoof) {
       const R = 22, steps = Math.max(4, Math.ceil(want / 0.05));
       const hx = head.x * 100, hz = head.z * 100;
       const L = Math.hypot(dir.x, dir.z);
@@ -11594,7 +11594,7 @@ vec3 NamasAgX( vec3 color ) {
       }
       // stogas ir perdangos – spindulys nuo galvos iki kameros
       const roof = this._roofMeshes();
-      if (roof.length && best > 0.3) {
+      if (!noRoof && roof.length && best > 0.3) {
         const rc = (this._rc3 = this._rc3 || new T.Raycaster());
         rc.set(head, dir.clone().normalize()); rc.far = best + 0.3;
         const h = rc.intersectObjects(roof, false).find((x) => x.object.visible !== false);
