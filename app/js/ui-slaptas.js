@@ -169,7 +169,9 @@
         const rs = (x.wall.rooms || []).map((id) => room(p, id)).filter((r) => r && !N.isOutdoor(r));
         const sr = (x.o.secretOf && room(p, x.o.secretOf)) || rs.find((r) => r.secret);
         if (!sr) return;
-        rs.filter((r) => r.id !== sr.id && !r.secret).forEach((r) => add(r.id, sr.id));
+        // kritikas 31: tik kambarys KITOJE durų pusėje (ištisinė siena liečia daug kambarių – anksčiau žymėti visi)
+        const other = sideRoom(p, x.wall, sr, x.along);
+        if (other && other.id !== sr.id && !other.secret) add(other.id, sr.id);
       }));
       sec.filter((r) => r.hatch).forEach((r) => { const up = p.rooms.find((q) => q.level === r.level + 1 && !N.isOutdoor(q) && q.pts && q.pts.length >= 3 && G.inPoly([r.hatch.x, r.hatch.y], q.pts)); if (up) add(up.id, r.id); });
     }

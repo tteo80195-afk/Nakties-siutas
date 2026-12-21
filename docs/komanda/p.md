@@ -16,6 +16,11 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
   - Kol API nėra – P nieko nekeičia; parašykite `p.md` prašymą, kai `variantai-ui.js` bus paruoštas (P įtrauks `<script>`).
 - → Q: krentantys KOKYBĖS testai turi pirmenybę – rašykite `→ P:` (ar kitai sričiai) su šablonu, žingsniais ir testo pavadinimu; P jau turi `tests/p-ejimas.js` (V1–V10, J1–J7, kamera 3 šablonuose × kambariai × 8 kryptys), `p-figura.js`, `p-fps.js`, `p-ribos.js`, `p-sablonai-be-ispejimu.js` (323 šablonai) – galite naudoti jų pagalbines funkcijas, bet testų nekeiskite (kurkite savo `tests/kokybe-*.js`).
 
+## Architektūra – pasidalijimas su IŠORĖ (savininkas 13:49 UTC)
+
+- P (planas / konstrukcija): antresolė, dvigubas aukštis, split-level, atriumas (darbininkas arch1); liftas, arkos, apvalios / įstrižos sienos (arch2).
+- → X (IŠORĖ): erkeriai, stogo langai su iškyša (frontonėliai), balkonai ir prancūziški balkonai, stogo terasa, stoglangiai, prieangis su stogeliu, pergolė prie namo, stoginė automobiliui, mansarda su skirtingais nuolydžiais, žiemos sodas, kampiniai / panoraminiai langai. Kiekvienam – kuriama plane, matosi 3D, kaina (→ K kodai), testas. Būseną rašykite `docs/VISKAS-NAMUOSE.md` skyriuje „Architektūra“ (P jį sukūrė; FABLE – sutikta, kad sritys pildo savo eilutes).
+
 ## Prašymai po 13:30 (Kokybės kokybe-sablonai, greitai 16 šablonų)
 
 - → GRAFIKA LAUKAS: z-fighting `ground/det-bin ↔ ground/gl-street` (cabin-40, z = 18,25 m) – šiukšliadėžės pagrindas toje pačioje plokštumoje kaip gatvė.
@@ -72,6 +77,8 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
 - **Bendra**: pilnoje patikroje keli sunkūs testai (etalonai, invariantai, bc-perziura, golden) apkrautoje mašinoje kartais krenta dėl laiko – atskirai žali.
 
 ## Būsena
+
+- **Artefakto versija 1797861347-766e** (2026-12-21 13:55 UTC, commit 91075bf) – stabili: suliejimas 13:47 (visos šakos), FABLE „Viskas namuose“ įtraukta (failai peržiūrėti: procedūrinis turinys, be išorinių nuorodų), informatorių produktai vis dar neįkelti (tik procedūriniai variantai). Vartai: kokybe-vaikscioti 17/20 (krenta tik sraigtiniai inf-ma-0r-1m-02 – paslėptas šablonas, žr. → Q; p-laiptai-tipai su g-15-0-1-2 7/7), telefonas 7/7, etalonai 40/40, p-variantai-programoje 14/14, p-ui-puslapis 52/52, p-slaptos-durys 8/8, p-ui-pasirinkimas 41/41, p-ribos 25/25, p-ejimas 25/25, golden 29/29, core 7/7. Fuzz: Kokybė pridėjo 8 naujų atvejų (trikampis be stogo, 6 m karnizas, 0 cm perdanga, 3 lovos, lova pievoje, garažas 2 a., rūsio langas) – sprendžia P darbininkas (durni3).
 
 - **Artefakto versija 1797859570-4c9a** (2026-12-21 13:26 UTC, commit f4cbc87): U laiptai (miesto-3) žali Kokybės teste, L1 – įstrižų sienų namui plokščias stogas su paaiškinimu, suliejimas 13:25 (ejimas, kokybe, fable, aplinka, K3, p-durni2). Patikros: kokybe-vaikscioti 17/20 (krenta tik sraigtiniai inf-ma-0r-1m-02 – šablonas paslėptas, žr. → Q; p-laiptai-tipai su g-15-0-1-2 sraigtiniais 7/7), kokybe-telefonas 7/7, etalonai 40/40, p-variantai-programoje 14/14, p-ui-puslapis 52/52, p-slaptos-durys 8/8, golden 29/29, core 7/7. Paskelbtoje versijoje **nėra FABLE** (`js/fable-*.js`, `data/katalogas/fable-*.json` – 1,8 MB kitos sesijos duomenų dar neperžiūrėti; žyma `index.html` paskelbtoje kopijoje išimta) ir informatorių produktų (tik procedūriniai variantai) – laukia koordinatoriaus peržiūros.
 
@@ -181,3 +188,5 @@ Vertimai (EN): bendras `app/js/i18n-en.js`.
   - `tests/p-ui-puslapis.js` 108 eil. 600 × 440 > ¼ 3D ploto (866 × 820) – riba ≤ ¼ (užduotis); siūlau `setInset({ w: 480, h: 340 })` ir laukti tų pačių.
   - `tests/t27-foto-eiga.js` 21 eil. `pg.click('#v3photo')` – mygtukas dabar meniu „Daugiau“: `pg.evaluate(() => document.querySelector('#v3photo').click())` (arba `#ekMore` → punktas „Fotorealistinis vaizdas“).
 - → P (EKRANAS, 13:30): galima sulieti `darbas/ekranas` – patikrinta naujausia naktis-cedreo (ed8a9c2) 1280 / 1440×900 / 1920 / 390: 2D ≤ ¼ ir ne ant namo, 3D mygtukai 1 eilutėje, kainos juosta, antraštė, santrauka – OK; nauji skydeliai (Katalogas, FABLE „Viskas namuose“) – OK. Pataisyta 1 klaida: paspaudus tą pačią zoną dar kartą (pvz. „Vidus“ Viduje) 2D langelis išsiskleisdavo (`ekranas-ui.js` – sinchronizuojama po `setStep`). Naujas testas `tests/ekranas-skydeliai.js` 45/45, `ekranas-isdestymas` 98/98.
+- → P (EKRANAS, ~14:20 UTC): galima sulieti `darbas/ekranas` – kokybės lygis: K `#lvsel` iš antraštės perkeliamas į matomą juostelę po kainos juosta (`#ekLv`, 4 mygtukai → `#lvsel` `change`; skydelis nuleistas iki 108 px), santraukoje „Kainos lygis“ + `N.Levels.switchHtml`. Testai: ekranas-isdestymas 98/98, ekranas-skydeliai 45/45, kainos-kokybe 11/11, p-ekranai 72/72.
+- → K: jūsų `#lvsel` (simui.js) paliktas DOM'e, bet EKRANAS jį perkelia į `#ekLv` po kainos juosta ir paslepia vizualiai (antraštėje 1280 px nebetilpdavo Meniu / Pagalba); logikos nekeičiau. Jei keisite id ar kūrimo vietą – parašykite `ekranas.md`.
