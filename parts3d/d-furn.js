@@ -14,13 +14,20 @@
   }
   // Mažos detalės lygis (LOD): statant „paprastą“ modelio variantą (toli nuo kameros) – be nuožulnų, rečiau suskaidyti apvalumai
   let LOW = false;
+  /** Kokybės lygis (N.View3D.quality: 'low' | 'medium' | 'high'; numatyta 'high'): low – be nuožulnų, smulkmenų, kontaktinių šešėlių, LOD 6 m; medium – nuožulnos, pusė smulkmenų, LOD 11 m; high – viskas, LOD 16 m. Pakeitus – N.App.v3.rebuild(). */
+  const QL = () => (N.View3D && N.View3D.quality) || 'high';
+  const LOD_RADIUS = { low: 6, medium: 11, high: 16 };
+  /** Perjungia baldų kokybę ('low' | 'medium' | 'high') ir perstato sceną. */
+  const setQuality = (q) => { if (!N.View3D) return; N.View3D.quality = LOD_RADIUS[q] ? q : 'high'; const v = N.App && N.App.v3; if (v && v.rebuild) v.rebuild(); };
+  setTimeout(() => { if (N.View3D && !N.View3D.setFurnQuality) N.View3D.setFurnQuality = setQuality; }, 0);
+  const clutterK = () => (LOW ? 0 : { low: 0, medium: 0.5, high: 1 }[QL()] || 0); // smulkmenų tankis (knygos, vazos, augalai lentynose)
   let TIER = null;
   let KFS = null; // virtuvės fasado stilius (it.fs): shaker | handleless | groove // kainos lygis statomam daiktui: 'eco' | 'mid' | 'prem' | null
   /** Dėžė su nuožulniomis (apvaliomis) briaunomis: paviršiaus tinklelis su sustojimais briaunos juostoje, viršūnės projektuojamos
       ant „vidinės dėžės + r spindulio“; normalės analitinės (švelnus atspindys briaunoje). m – segmentų skaičius ketvirtyje (1 arba 2). */
   function rboxGeo(w, h, d, r, m) {
     r = Math.max(0.001, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
-    m = LOW ? 1 : m || (r >= 0.012 ? 2 : 1);
+    m = LOW || QL() === 'low' ? 1 : m || (r >= 0.012 ? 2 : 1);
     const k = 'rb|' + w.toFixed(3) + '|' + h.toFixed(3) + '|' + d.toFixed(3) + '|' + r.toFixed(3) + '|' + m;
     if (GEO.has(k)) return GEO.get(k);
     // sustojimai nuo briaunos: 0 (45°), kampų tan, r (0°) – ašyje [−L/2, ..., +L/2]
@@ -52,8 +59,8 @@
   /** Automatinė nuožula bx() dėžėms: ≥2 cm storio, ≥8 cm ilgio; spindulys ~3,5 mm (ne daugiau kaip 22 % mažiausio matmens). */
   const bevGeo = (w, h, d) => {
     const mn = Math.min(w, h, d), mx = Math.max(w, h, d);
-    if (LOW || mn < 0.02 || mx < 0.08 || TIER === 'eco') return null; // pigūs gaminiai – aštrios briaunos
-    return TIER === 'prem' ? rboxGeo(w, h, d, Math.min(0.009, mn * 0.3), 2) : rboxGeo(w, h, d, Math.min(0.0035, mn * 0.22), 1); // premium – minkštos, apvalios briaunos
+    if (LOW || mn < 0.02 || mx < 0.08 || TIER === 'eco' || QL() === 'low') return null; // pigūs gaminiai – aštrios briaunos
+    return TIER === 'prem' ? rboxGeo(w, h, d, Math.min(0.009, mn * 0.3), QL() === 'high' ? 2 : 1) : rboxGeo(w, h, d, Math.min(0.0035, mn * 0.22), QL() === 'high' && mn >= 0.05 ? 2 : 1); // aukšta kokybė – apvalesnės briaunos (4 segmentai ketvirtyje) // premium – minkštos, apvalios briaunos
   };
   function boxGeo(w, h, d) {
     const k = 'b|' + w.toFixed(3) + '|' + h.toFixed(3) + '|' + d.toFixed(3);
@@ -81,6 +88,39 @@
     if (!GEO.has(sk)) GEO.set(sk, LOW ? new T.SphereGeometry(1, 10, 7) : new T.SphereGeometry(1, 20, 14));
     const o = new T.Mesh(GEO.get(sk), m); o.position.set(x, y, z); o.scale.set(r * sx, r * sy, r * sz); g.add(o); return o;
   };
+  /** Smulkmenos lentynoje (viena sekcija x0..x1, ant lentynos y, laisvas aukštis hmax): vaza su šakelėmis, augalas vazone, rėmelis, horizontalių knygų kaupas, dubuo. */
+  function shelfDecor(g, R, x0, x1, y, hmax, z0, z1) {
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, wd = x1 - x0, k = Math.floor(R() * 5);
+    const cer = plain(['#e9e6df', '#b0623f', '#3d5446', '#2b2b2c', '#d9b26a'][Math.floor(R() * 5)], { roughness: 0.25 });
+    if (k === 0) { const vh = Math.min(hmax * 0.7, 0.26); cy(g, cer, cx, y, cz, 0.04, vh, 0.06, 16); for (let i = 0; i < 3; i++) cy(g, plain('#8a7a5a', { roughness: 0.9 }), cx + (R() - 0.5) * 0.04, y + vh, cz + (R() - 0.5) * 0.03, 0.003, Math.min(hmax - vh, 0.14 + R() * 0.06), 0.003, 5); }
+    else if (k === 1) { cy(g, plain('#e9e6df', { roughness: 0.6 }), cx, y, cz, 0.05, 0.1, 0.06, 14); const lf = MATS.leaf('#4f7f35'); for (let i = 0; i < 4; i++) sp(g, lf, cx + (R() - 0.5) * 0.05, y + 0.12 + R() * 0.06, cz + (R() - 0.5) * 0.05, 0.05, 1, 0.8, 1, 0); }
+    else if (k === 2) { const fw = Math.min(wd * 0.6, 0.2), fh = Math.min(hmax * 0.6, 0.24), fr = bx(g, MATS.wood('#8b6a4a'), cx - fw / 2, y, cz - 0.01, cx + fw / 2, y + fh, cz + 0.008); fr.rotation.x = -0.12; bx(g, plain(['#c9a27a', '#6f7d5c', '#3e4a5c'][Math.floor(R() * 3)], { roughness: 0.85 }), cx - fw / 2 + 0.015, y + 0.015, cz + 0.008, cx + fw / 2 - 0.015, y + fh - 0.015, cz + 0.011).rotation.x = -0.12; }
+    else if (k === 3) { let yy = y; const cols = ['#7a2a22', '#1f3a5f', '#d9b26a', '#e9e6df']; for (let i = 0; i < 3 && yy < y + hmax - 0.05; i++) { const bw = Math.min(wd * 0.9, 0.2 + R() * 0.06); bx(g, plain(cols[Math.floor(R() * cols.length)], { roughness: 0.8 }), cx - bw / 2 + (R() - 0.5) * 0.02, yy, cz - 0.08, cx + bw / 2 + (R() - 0.5) * 0.02, yy + 0.035, cz + 0.08); yy += 0.035; } }
+    else { const o = new T.Mesh(new T.SphereGeometry(0.075, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), cer); o.position.set(cx, y + 0.07, cz); o.scale.set(1, 0.6, 1); g.add(o); }
+  }
+  /** Antklodės klostės: pagalvių pusėje užlenktas kraštas ir 2 minkštos klostės skersai lovos (tik kai smulkmenos įjungtos). x0..x1 – antklodės plotis, yTop – viršus, z0..z1 – nuo galvūgalio iki kojūgalio. */
+  function duvetFolds(g, mat, x0, x1, yTop, z0, z1) {
+    if (clutterK() <= 0) return;
+    const len = x1 - x0, mk = (r, y, z, sc) => { const o = new T.Mesh(cylGeo(r, r, len, 14), mat); o.rotation.z = Math.PI / 2; o.position.set((x0 + x1) / 2, y, z); o.scale.set(1, 1, sc || 1); g.add(o); };
+    mk(0.042, yTop, z0 + 0.03, 1.1); // užlenktas kraštas
+    mk(0.026, yTop + 0.004, z0 + (z1 - z0) * 0.38, 1.6); mk(0.022, yTop + 0.003, z0 + (z1 - z0) * 0.7, 1.8);
+  }
+  /** Klostuota užuolaidos plokštė (x: x0→x1, y: y0→y1): z = amp·sin(…) – tikros klostės vietoj stačiakampių; abipusė, su šešėliais klostėse. */
+  function pleatPanel(g, mat, x0, x1, y0, y1, z0, amp, folds) {
+    const nx = Math.max(8, Math.round((x1 - x0) / 0.02)), ny = 2, pos = [], nor = [], uv = [], idx = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+      const t = i / nx, ph = t * folds * Math.PI * 2, y = y0 + (y1 - y0) * (j / ny), tap = 1 - 0.25 * (j / ny); // apačioje klostės platesnės
+      pos.push(x0 + (x1 - x0) * t, y, z0 + amp * tap * Math.sin(ph));
+      const dz = amp * tap * Math.cos(ph) * folds * Math.PI * 2 / (x1 - x0), L = Math.hypot(dz, 1);
+      nor.push(-dz / L, 0, 1 / L); uv.push((x1 - x0) * t, (y1 - y0) * (j / ny));
+    }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d2 = c + 1; idx.push(a, b, c, b, d2, c); }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+    const m = new T.Mesh(geo, mat.clone ? DS(mat) : mat); g.add(m); return m;
+  }
+  const DS_CACHE = new Map();
+  const DS = (mat) => { let m = DS_CACHE.get(mat); if (!m) { m = mat.clone(); m.side = T.DoubleSide; m.userData.cached = true; DS_CACHE.set(mat, m); } return m; };
   const legs4 = (g, m, w, d, h, inset = 0.05, r = 0.018) => {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) cy(g, m, sx * (w / 2 - inset), 0, sz * (d / 2 - inset), r, h, r * 0.8, 8);
   };
@@ -229,7 +269,9 @@
         bx(g, m, -w / 2, Math.max(0, y - 0.025), -d / 2, w / 2, Math.max(0.025, y), d / 2);
         if (i < n && h > 0.8) {
           let x = -w / 2 + 0.04;
-          while (x < w / 2 - 0.1) {
+          const ck = clutterK(), cz = ck && R() < 0.35 + 0.5 * ck ? w * (0.16 + 0.14 * R()) : 0, xEnd = w / 2 - 0.1 - cz;
+          if (cz) shelfDecor(g, R, xEnd + 0.04, w / 2 - 0.05, y, (h / n) * 0.8, -d / 2 + 0.03, d / 2 - 0.04);
+          while (x < xEnd) {
             const bw = 0.02 + R() * 0.035, bh = (h / n) * (0.55 + R() * 0.3);
             if (R() > 0.15) bx(g, plain(cols[Math.floor(R() * cols.length)], { roughness: 0.8 }), x, y, -d / 2 + 0.03, x + bw, y + bh, d / 2 - 0.04);
             x += bw + 0.003;
@@ -367,6 +409,7 @@
       rb(g, f, -w / 2, 0.08, -d / 2, w / 2, Math.max(0.9, h), -d / 2 + 0.09, 0.04);
       rb(g, white, -w / 2 + 0.04, 0.34, -d / 2 + 0.1, w / 2 - 0.04, 0.57, d / 2 - 0.04, 0.06);
       rb(g, duv, -w / 2 + 0.02, 0.45, -d / 2 + 0.6, w / 2 - 0.02, 0.62, d / 2 - 0.01, 0.06);
+      duvetFolds(g, duv, -w / 2 + 0.03, w / 2 - 0.03, 0.62, -d / 2 + 0.6, d / 2 - 0.02);
       rb(g, MATS.fabric(darkOf(c)), -w / 2 + 0.01, 0.55, d / 2 - 0.55, w / 2 - 0.01, 0.64, d / 2 - 0.25, 0.04);
       const np = w > 1.3 ? 2 : 1;
       for (let i = 0; i < np; i++) {
@@ -574,14 +617,14 @@
     curtain: (g, w, d, h, c) => {
       const f = MATS.fabric(c), rod = MATS.metal('#2b2b2c');
       bx(g, rod, -w / 2, h - 0.04, -0.012, w / 2, h - 0.02, 0.012);
-      const pw = Math.min(0.45, w * 0.22);
+      for (const sx of [-0.5, 0.5]) sph(g, rod, sx * (w + 0.04), h - 0.03, 0, 0.022);
+      const pw = Math.min(0.55, w * 0.26), folds = Math.max(3, Math.round(pw / 0.11));
       for (const sx of [-1, 1]) {
-        const x0 = sx < 0 ? -w / 2 + 0.03 : w / 2 - 0.03 - pw;
-        const n = 5;
-        for (let i = 0; i < n; i++) {
-          const fw = pw / n;
-          bx(g, f, x0 + i * fw, 0.01, (i % 2 ? -0.03 : 0.0) , x0 + (i + 1) * fw + 0.01, h - 0.05, (i % 2 ? 0.0 : 0.04));
-        }
+        const x0 = sx < 0 ? -w / 2 + 0.02 : w / 2 - 0.02 - pw;
+        pleatPanel(g, f, x0, x0 + pw, 0.01, h - 0.05, 0, LOW ? 0.0 : 0.03, folds);
+        if (LOW) bx(g, f, x0, 0.01, -0.01, x0 + pw, h - 0.05, 0.01);
+        // surišimas
+        bx(g, plain('#2b2b2c', { roughness: 0.8 }), x0 + pw * (sx < 0 ? 0.75 : 0.25) - 0.02, h * 0.45, -0.045, x0 + pw * (sx < 0 ? 0.75 : 0.25) + 0.02, h * 0.45 + 0.03, 0.045);
       }
     },
     mirrorFloor: (g, w, d, h, c) => {
@@ -1609,7 +1652,7 @@
         if (li === 0 && (!inRoom || N.isOutdoor(inRoom))) base = inRoom && inRoom.type === 'terrace' ? terraceTopCm(p, inRoom) : groundCm(p, it.x, it.y);
       }
       if (def.stairs) base -= 0.1; // 1 mm žemiau: viršutinė pakopa nesutampa su viršutinio aukšto grindų apdailos plokštuma
-      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || '', it.fx || '', it.pillows || '', it.fs || '', def.um && N.UserModels && N.UserModels.parsed.has(def.um) ? 'um' : ''].join('|');
+      const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, rise.toFixed(3), def.outdoor && /tree|bush|flowerbed|birch|pine|boulder/.test(def.model) ? it.id : '', it.top || '', it.fx || '', it.pillows || '', it.fs || '', QL(), def.um && N.UserModels && N.UserModels.parsed.has(def.um) ? 'um' : ''].join('|');
       let parts = ITEM_CACHE.get(key);
       if (!parts) {
         parts = buildParts(def, it, w, d, h, col, rise, false);
@@ -1622,7 +1665,7 @@
       grp.rotation.y = -((it.rot || 0) * Math.PI) / 180;
       Object.assign(grp.userData, { stage, level: li, part: 'item', ceilingItem: !!def.ceiling, pick: { kind: 'item', id: it.id } });
       // kontaktinė pustamsė po stovinčiu baldu (tik patalpose, ne ant sienos / lubų / laukuose)
-      if (inst && shadowOk(def, it, w, d, h, flatRug)) {
+      if (inst && QL() !== 'low' && shadowOk(def, it, w, d, h, flatRug)) {
         const dm = { x: M(it.x), z: M(it.y), y: M(base) + 0.0145, w: Math.max(w, 0.2), d: Math.max(d, 0.2), rot: ((it.rot || 0) * Math.PI) / 180, alpha: h > 0.6 ? 0.5 : 0.4, li, x_: it.x, y_: it.y, base };
         blobs.push(dm);
       }
@@ -1694,7 +1737,7 @@
     for (const hl of halos) root.add(hl);
   }
   // —— LOD ——
-  const LOD_R = 11; // m: toliau – paprastas variantas
+  const lodR = () => LOD_RADIUS[QL()] || 11; // m: toliau – paprastas variantas
   function lodParts(key, def, it, w, d, h, col, rise, hi) {
     const lk = key + '|lo';
     let lo = ITEM_CACHE.get(lk);
@@ -1724,7 +1767,7 @@
     fin(b.hi, idsH, kh); fin(b.lo, idsL, kl);
   }
   function lodUpdate(batches, c, force) {
-    const R2 = LOD_R * LOD_R, H2 = (LOD_R * 1.15) * (LOD_R * 1.15);
+    const LR = lodR(), R2 = LR * LR, H2 = (LR * 1.15) * (LR * 1.15);
     for (const b of batches) {
       let ch = !!force;
       for (let i = 0; i < b.pos.length; i++) {
@@ -1800,7 +1843,7 @@
     const dims = N.itemDims(it);
     const w = M(dims.w), d = M(dims.d), h = M(dims.h);
     const col = it.color || (def.colors && def.colors[0][0]) || '#cccccc';
-    const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, '0.000', '', it.top || '', it.fx || '', it.pillows || '', it.fs || '', ''].join('|');
+    const key = [it.cat, w.toFixed(3), d.toFixed(3), h.toFixed(3), col, '0.000', '', it.top || '', it.fx || '', it.pillows || '', it.fs || '', QL(), ''].join('|');
     let parts = ITEM_CACHE.get(key);
     if (!parts) {
       const tmp = new T.Group();
