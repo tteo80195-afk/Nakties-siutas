@@ -1,0 +1,77 @@
+{
+ "versija": 1,
+ "failai": [
+  {
+   "failas": "baldai.json",
+   "kategorija": "baldai",
+   "tipas": "produktai",
+   "irasai": 53
+  },
+  {
+   "failas": "dekoras.json",
+   "kategorija": "dekoras",
+   "tipas": "produktai",
+   "irasai": 86
+  },
+  {
+   "failas": "durys.json",
+   "kategorija": "durys",
+   "tipas": "produktai",
+   "irasai": 59
+  },
+  {
+   "failas": "grindys.json",
+   "kategorija": "grindys",
+   "tipas": "produktai",
+   "irasai": 300
+  },
+  {
+   "failas": "laiptai.json",
+   "kategorija": "laiptai",
+   "tipas": "produktai",
+   "irasai": 30
+  },
+  {
+   "failas": "langai.json",
+   "kategorija": "langai",
+   "tipas": "produktai",
+   "irasai": 175
+  },
+  {
+   "failas": "medziagos.json",
+   "kategorija": "medziagos",
+   "tipas": "produktai",
+   "irasai": 70
+  },
+  {
+   "failas": "stogai.json",
+   "kategorija": "stogai",
+   "tipas": "produktai",
+   "irasai": 13
+  },
+  {
+   "failas": "sviestuvai.json",
+   "kategorija": "sviestuvai",
+   "tipas": "produktai",
+   "irasai": 648
+  },
+  {
+   "failas": "turekliai.json",
+   "kategorija": "turekliai",
+   "tipas": "produktai",
+   "irasai": 15
+  },
+  {
+   "failas": "virtuves.json",
+   "kategorija": "virtuves",
+   "tipas": "produktai",
+   "irasai": 80
+  },
+  {
+   "failas": "vonios.json",
+   "kategorija": "vonios",
+   "tipas": "produktai",
+   "irasai": 53
+  }
+ ]
+}

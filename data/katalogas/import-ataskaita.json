@@ -1,0 +1,190 @@
+{
+ "data": "2026-12-21",
+ "failai": {
+  "apdaila-papildymas.csv": {
+   "eilutes": 115,
+   "importuota": 115,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "baldai.csv": {
+   "eilutes": 186,
+   "importuota": 186,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "dekoras.csv": {
+   "eilutes": 86,
+   "importuota": 86,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "durys.csv": {
+   "eilutes": 59,
+   "importuota": 59,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "grindys.csv": {
+   "eilutes": 306,
+   "importuota": 306,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "langai.csv": {
+   "eilutes": 106,
+   "importuota": 106,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "medziagos.csv": {
+   "eilutes": 83,
+   "importuota": 83,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  },
+  "sviestuvai.csv": {
+   "eilutes": 651,
+   "importuota": 651,
+   "praleista": 0,
+   "stulpeliuNeatitikimas": 0
+  }
+ },
+ "praleista": {},
+ "dublikatai": 10,
+ "kategorijos": {
+  "langai": {
+   "irasai": 175,
+   "sena": 0,
+   "neraKainos": 67,
+   "nepatikrinta": 37,
+   "lygiai": [
+    33,
+    41,
+    34
+   ]
+  },
+  "laiptai": {
+   "irasai": 30,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    9,
+    10,
+    10
+   ]
+  },
+  "turekliai": {
+   "irasai": 15,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    5,
+    5,
+    5
+   ]
+  },
+  "baldai": {
+   "irasai": 53,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    20,
+    19,
+    14
+   ]
+  },
+  "vonios": {
+   "irasai": 53,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    17,
+    17,
+    19
+   ]
+  },
+  "virtuves": {
+   "irasai": 80,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    24,
+    28,
+    28
+   ]
+  },
+  "dekoras": {
+   "irasai": 86,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    27,
+    29,
+    30
+   ]
+  },
+  "durys": {
+   "irasai": 59,
+   "sena": 0,
+   "neraKainos": 0,
+   "nepatikrinta": 0,
+   "lygiai": [
+    13,
+    21,
+    25
+   ]
+  },
+  "grindys": {
+   "irasai": 300,
+   "sena": 0,
+   "neraKainos": 31,
+   "nepatikrinta": 12,
+   "lygiai": [
+    77,
+    76,
+    112
+   ]
+  },
+  "medziagos": {
+   "irasai": 70,
+   "sena": 1,
+   "neraKainos": 1,
+   "nepatikrinta": 61,
+   "lygiai": [
+    18,
+    16,
+    25
+   ]
+  },
+  "stogai": {
+   "irasai": 13,
+   "sena": 0,
+   "neraKainos": 1,
+   "nepatikrinta": 13,
+   "lygiai": [
+    0,
+    0,
+    0
+   ]
+  },
+  "sviestuvai": {
+   "irasai": 648,
+   "sena": 0,
+   "neraKainos": 71,
+   "nepatikrinta": 0,
+   "lygiai": [
+    184,
+    196,
+    197
+   ]
+  }
+ },
+ "schemosKlaidos": 0
+}
