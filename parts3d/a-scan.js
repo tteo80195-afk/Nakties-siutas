@@ -136,6 +136,7 @@
       if (SCAN_DONE.has(set)) continue;
       const [tex, color, tile] = key.split('|');
       const m = set.mat || { tex, color, tile: tile ? +tile : undefined };
+      if (set.smooth) continue; // vidaus dažai – lygūs (a-pbr.js smooth), ne skenuotas tinkas
       // E7: rinkinys ir pakartojimas iš medžiagos įrašo (core/materials.js: lentos – lentų skaičius × plotis); be įrašo – SCAN_PBR
       const ov = matHook('scanOf', m);
       const sp = ov === undefined ? SCAN_PBR[tex] : ov && (ov.tiles ? [ov.set, 'tiles'] : [ov.set, ov.wx, ov.wy, ov.rot]);
