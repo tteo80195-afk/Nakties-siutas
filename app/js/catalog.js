@@ -421,6 +421,9 @@
     return { w: o.w || d.w || 50, d: o.d || d.d || 50, h: o.h || d.h || 50 };
   };
 
+  /** Aukštas stovintis daiktas (spinta, šaldytuvas, lentyna ≥ 150 cm) – 3 asmens kamera gali jį daryti permatomą (3D: InstancedMesh.userData.tall). */
+  N.isTallItem = (o) => { const d = F[o.cat] || {}; if (d.ceiling || d.stairs || d.outdoor || d.wall && (d.z || 0) >= 60) return false; return (o.z != null ? o.z : d.z || 0) < 60 && N.itemDims(o).h >= 150; };
+
   /* ---------- Stogai ---------- */
   N.ROOF_TYPES = {
     gable: { name: 'Dvišlaitis', price: 'STO-01', pitched: true },

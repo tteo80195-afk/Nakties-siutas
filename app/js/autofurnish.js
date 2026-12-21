@@ -76,7 +76,7 @@
   const sizeOf = (cat, k) => { const c = DEF(cat); const s = c && c.sizes && c.sizes.find((x) => x.k === k); return s || null; };
   const dimsOf = (cat, k, over) => {
     const c = DEF(cat), s = k ? sizeOf(cat, k) : null;
-    return { w: (over && over.w) || (s ? s.w : c.w), d: (over && over.d) || (s ? s.d : c.d), h: (s && s.h) || c.h };
+    return { w: (over && over.w) || (s ? s.w : c.w), d: (over && over.d) || (s ? s.d : c.d), h: (over && over.h) || (s && s.h) || c.h };
   };
   const isFurniture = (it) => { const c = DEF(it.cat); return c && !c.stairs && !c.ceiling && !c.outdoor && c.grp !== 'Elektra' && c.grp !== 'Šviestuvai'; };
   const vRange = (cat, h, zz) => { const c = DEF(cat) || {}; const z = zz != null ? zz : c.z || 0; return [z, z + (h || c.h || 50)]; };
@@ -1068,6 +1068,9 @@
         }
         if (done) break;
         it.x = x0; it.y = y0;
+        // 1b. perkėlimas prie kitos sienos (įranga, spintos): pašalina visas šio daikto pastabas
+        if (!/^(stairs|bed|sofa)/.test(it.cat) && relocateItem(p, r, it, () => true)) { iss = FC.compute(p, li); if (iss.length < n0) { done = true; out.moved++; break; } }
+        it.x = x0; it.y = y0; it.rot = Math.round(((a * 180) / Math.PI) * 1000) / 1000;
         // 2. pašalinimas (tik mažiau svarbūs daiktai)
         if (!fcRemovable(it, r, p)) continue;
         const idx = p.items.indexOf(it);
@@ -1086,8 +1089,140 @@
     const res = { moved: 0, removed: 0 };
     for (const l of p.levels || []) {
       try { const f = fcFix(p, l.idx, p.rooms.filter((r) => r.level === l.idx).map((r) => r.id), opt); res.moved += f.moved; res.removed += f.removed.length; } catch (e) { console.error('Baldų patikra', e); }
+      try { for (const r of p.rooms) if (r.level === l.idx && !N.isOutdoor(r) && r.pts.length >= 3) res.removed += N.reachFix(p, r, { any: !!opt.any }).length; } catch (e) { console.error('Pasiekiamumas', e); }
     }
     return res;
+  };
+
+  /* ---------- Pasiekiamumas (figūra eina per duris į kambario vidų ir tarp durų) ----------
+     Modelis kaip e-view.js walkData/_collide: sienų atkarpos su durų tarpais (spindulys t/2 + 28 cm), baldai – stačiakampiai
+     (z < 60 cm, h ≥ 25, w,d ≥ 15; ne kilimai, ne sieniniai) su figūros spinduliu rf (numatyta 30 cm → ≥ 60 cm takas). */
+  const REACH_WALL = 28, REACH_CELL = 8;
+  const reachItemBox = (it) => {
+    const def = DEF(it.cat);
+    if (!def || def.stairs || def.ceiling || def.outdoor || it.cat === 'rug' || /rug|kilim|lamp-wall|mirror|picture|curtain/.test(it.cat) || /^(rug|ikRug|mirror|ikMirror|ikArt|art|curtain|ikCurtain)/.test(def.model || '')) return null;
+    if ((def.z || 0) >= 60 || (it.z || 0) >= 60) return null;
+    const dd = N.itemDims(it);
+    if (dd.h < 25 || dd.w < 15 || dd.d < 15) return null;
+    const a = ((it.rot || 0) * Math.PI) / 180;
+    return { c: [it.x, it.y], u: [Math.cos(a), Math.sin(a)], hw: dd.w / 2, hd: dd.d / 2, id: it.id };
+  };
+  const boxDist = (b, x, y) => { // atstumas nuo taško iki stačiakampio (0 – viduje)
+    const dx = x - b.c[0], dy = y - b.c[1], lx = dx * b.u[0] + dy * b.u[1], ly = -dx * b.u[1] + dy * b.u[0];
+    return Math.hypot(Math.max(0, Math.abs(lx) - b.hw), Math.max(0, Math.abs(ly) - b.hd));
+  };
+  /**
+   * Ar iš kiekvienų kambario durų (įskaitant slaptas) laisvas takas iki visų kitų durų ir kambario vidurio.
+   * Grąžina { ok, doors, blocked (durys be laisvo priėjimo), split (durys nesusijungia), empty (kambarys ir tuščias neprieinamas – baldų kaltės nėra) }.
+   */
+  N.reachRoom = (p, r, opt = {}) => {
+    const rf = opt.rf || 30, g = N.levelGeom(p, r.level);
+    const bb = G.bbox(r.pts), M = 60, x0 = bb.x0 - M, y0 = bb.y0 - M, nx = Math.ceil((bb.w + 2 * M) / REACH_CELL), ny = Math.ceil((bb.h + 2 * M) / REACH_CELL);
+    if (nx * ny > 90000) return { ok: true, doors: 0, blocked: [], split: false, empty: false };
+    const near = (a, b, pad) => Math.max(a[0], b[0]) > x0 - pad && Math.min(a[0], b[0]) < x0 + nx * REACH_CELL + pad && Math.max(a[1], b[1]) > y0 - pad && Math.min(a[1], b[1]) < y0 + ny * REACH_CELL + pad;
+    const segs = [], doors = [], carve = [];
+    for (const w of g.walls) {
+      if (w.kind === 'fence' || w.kind === 'rail') continue;
+      const Lw = G.dist(w.a, w.b); if (Lw < 1) continue;
+      const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw], n = [-u[1], u[0]];
+      const dz = g.openings.filter((at) => at.wall === w && at.o.kind === 'door');
+      const gaps = dz.map((at) => [at.along - at.o.w / 2 + 1, at.along + at.o.w / 2 - 1]).sort((a, b) => a[0] - b[0]);
+      for (const at of dz) {
+        const c = [w.a[0] + u[0] * at.along, w.a[1] + u[1] * at.along], k = (w.t || 10) / 2 + 30;
+        const pa = [c[0] + n[0] * k, c[1] + n[1] * k], pb = [c[0] - n[0] * k, c[1] - n[1] * k];
+        const side = G.inPoly(pa, r.pts) ? pa : G.inPoly(pb, r.pts) ? pb : null;
+        if (side) doors.push({ c, p: side, w: at.o.w });
+        carve.push({ c, u, n, hw: Math.max(10, at.o.w / 2 - 6), hd: (w.t || 10) / 2 + REACH_WALL + 2 }); // durų tarpas: veikėjas praeina ≥ 60 cm duris (tinklelis 8 cm per grubus siaurai juostai)
+      }
+      let s0 = 0;
+      const push = (a, b) => { if (b - a > 1) { const A = [w.a[0] + u[0] * a, w.a[1] + u[1] * a], B = [w.a[0] + u[0] * b, w.a[1] + u[1] * b]; if (near(A, B, 90)) segs.push({ a: A, b: B, r: (w.t || 10) / 2 }); } };
+      for (const gp of gaps) { push(s0, gp[0]); s0 = Math.max(s0, gp[1]); }
+      push(s0, Lw);
+    }
+    if (!doors.length) return { ok: true, doors: 0, blocked: [], split: false, empty: false };
+    const boxes = [];
+    if (!opt.empty) for (const it of p.items) { if (it.level !== r.level) continue; const b = reachItemBox(it); if (b && Math.hypot(b.hw, b.hd) + 90 > 0 && b.c[0] > x0 - 90 && b.c[0] < x0 + nx * REACH_CELL + 90 && b.c[1] > y0 - 90 && b.c[1] < y0 + ny * REACH_CELL + 90) boxes.push(b); }
+    const free = new Uint8Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + (i + 0.5) * REACH_CELL, y = y0 + (j + 0.5) * REACH_CELL;
+      if (!G.inPoly([x, y], r.pts) && !doors.some((d) => Math.hypot(x - d.c[0], y - d.c[1]) < 60)) continue;
+      let ok = true;
+      const inDoor = carve.some((d) => { const dx = x - d.c[0], dy = y - d.c[1]; return Math.abs(dx * d.u[0] + dy * d.u[1]) <= d.hw && Math.abs(dx * d.n[0] + dy * d.n[1]) <= d.hd; });
+      if (!inDoor) for (const sg of segs) { if (G.proj(sg.a, sg.b, [x, y]).d < sg.r + REACH_WALL) { ok = false; break; } }
+      if (ok) for (const b of boxes) if (boxDist(b, x, y) < rf) { ok = false; break; }
+      free[j * nx + i] = ok ? 1 : 0;
+    }
+    const comp = new Int32Array(nx * ny).fill(-1); let nc = 0;
+    for (let k = 0; k < nx * ny; k++) {
+      if (!free[k] || comp[k] >= 0) continue;
+      const st = [k]; comp[k] = nc;
+      while (st.length) { const c0 = st.pop(), ci = c0 % nx, cj = (c0 - ci) / nx; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = ci + di, jj = cj + dj; if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) continue; const kk = jj * nx + ii; if (free[kk] && comp[kk] < 0) { comp[kk] = nc; st.push(kk); } } }
+      nc++;
+    }
+    const seeds = doors.map((d) => { const out = new Set(); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; if (comp[k] < 0) continue; if (Math.hypot(x0 + (i + 0.5) * REACH_CELL - d.p[0], y0 + (j + 0.5) * REACH_CELL - d.p[1]) < 45) out.add(comp[k]); } return out; });
+    const blocked = seeds.map((sd, i) => (sd.size ? -1 : i)).filter((i) => i >= 0);
+    let split = false;
+    if (!blocked.length && doors.length > 1) { const c0 = [...seeds[0]]; split = seeds.some((sd) => !c0.some((c) => sd.has(c))); }
+    // „vidurys“: didžiausias laisvas komponentas, kuriam priklauso durys, turi turėti bent 12 langelių (~ 0,75 m²)
+    let mid = true;
+    if (!blocked.length && !split) { const c = [...seeds[0]][0]; let n = 0; for (let k = 0; k < nx * ny; k++) if (comp[k] === c) n++; mid = n >= 12; }
+    const res = { ok: !blocked.length && !split && mid, doors: doors.length, blocked, split: split || !mid, empty: false };
+    if (opt.debug) { res.dbg = { doors: doors.map((d) => ({ c: d.c.map(Math.round), p: d.p.map(Math.round), w: d.w })), nFree: free.reduce((a, b) => a + b, 0), carve: carve.length, boxes: boxes.length, segs: segs.length }; }
+    if (!res.ok && !opt.empty) res.empty = !N.reachRoom(p, r, Object.assign({}, opt, { empty: true })).ok; // tuščias kambarys irgi neprieinamas – baldų kaltės nėra
+    return res;
+  };
+  /** Visų namo kambarių pasiekiamumo taisymas (kviesti PO visų kitų pataisų, pvz. N.TplPlus.afterFurn). opt.any – ir ne automatiniai baldai. Grąžina pašalintų skaičių. */
+  N.reachAll = (p, opt = {}) => {
+    let n = 0;
+    for (const r of p.rooms) if (!N.isOutdoor(r) && r.pts.length >= 3) n += N.reachFix(p, r, opt).length;
+    if (n) p._rev = (p._rev || 0) + 1;
+    return n;
+  };
+  /** Perkelia daiktą prie kitos sienos (nugara į sieną), kur tinka sąlyga ok(); grąžina true, jei perkėlė (kitaip grąžina senas koordinates). */
+  function relocateItem(p, r, it, ok) {
+    const FC = N.FurnCheck; if (!FC || it.z != null) return false;
+    const sx = it.x, sy = it.y, sr = it.rot || 0, dm = N.itemDims(it);
+    const R = roomCtx(p, r, { skip: new Set([it.id]) });
+    const cs = R.wallCands(it.cat, { step: 20, over: { w: dm.w, d: dm.d, h: dm.h } }).sort((a, b) => G.dist([a.o.x, a.o.y], [sx, sy]) - G.dist([b.o.x, b.o.y], [sx, sy]));
+    for (const c of cs.slice(0, 40)) {
+      it.x = c.o.x; it.y = c.o.y; it.rot = c.o.rot;
+      if (!ok()) continue;
+      p._rev = (p._rev || 0) + 1;
+      if (!FC.compute(p, r.level).some((x) => x.id === it.id && (x.kind === 'wall' || x.kind === 'item' || x.kind === 'door' || x.kind === 'roof' || x.kind === 'reach'))) return true;
+    }
+    it.x = sx; it.y = sy; it.rot = sr;
+    return false;
+  }
+  /** Šalina mažiausiai svarbius baldus, kol kambarys tampa pasiekiamas. Grąžina pašalintus daiktus. */
+  N.reachFix = (p, r, opt = {}) => {
+    const removed = [];
+    const who = (it) => (it.auto || opt.any);
+    for (let guard = 0; guard < 10; guard++) {
+      const c = N.reachRoom(p, r, opt);
+      if (c.ok || c.empty) break;
+      const KEEP = /^(heatpump|boiler|water-heater|recup|buffer-tank|elec-panel|net-rack|water-filter)/;
+      const essential = (it) => FC_KEY.test(it.cat) || KEEP.test(it.cat); // lova, virtuvė, unitazas, įranga – tik perkeliami, niekada nešalinami
+      const items = N.roomItems(p, r).filter((it) => who(it) && reachItemBox(it));
+      if (!items.length) break;
+      const imp = (it) => (FC_KEY.test(it.cat) || (it.cat.startsWith('wardrobe') && /bed/.test(r.type)) ? 100 : fcRank(it, r));
+      // 1) daiktai, kuriuos pašalinus kambarys tampa pasiekiamas – renkamas mažiausiai svarbus; 2) kitaip – mažiausiai svarbus didžiausias
+      const trial = items.map((it) => { const i = p.items.indexOf(it); p.items.splice(i, 1); const ok = N.reachRoom(p, r, opt).ok; p.items.splice(i, 0, it); return { it, ok }; });
+      const fix = trial.filter((t) => t.ok).map((t) => t.it);
+      const pool = fix.length ? fix : items;
+      pool.sort((a, b) => imp(a) - imp(b) || (N.itemDims(b).w * N.itemDims(b).d) - (N.itemDims(a).w * N.itemDims(a).d));
+      let handled = false;
+      for (const it of pool) {
+        // spintos, įranga ir pan. – pirmiausia bandome perkelti prie kitos sienos (vietoj šalinimo)
+        if (/^(wardrobe|dresser|shelf|bookcase|desk|tv|hall-wardrobe|closet|heatpump|boiler|water-heater|recup|buffer-tank|tech-shelf)/.test(it.cat) && N.FurnCheck && it.z == null) {
+          if (relocateItem(p, r, it, () => N.reachRoom(p, r, opt).ok)) { handled = true; break; }
+        }
+        if (essential(it)) continue;
+        p.items.splice(p.items.indexOf(it), 1); removed.push(it); handled = true; break;
+      }
+      if (!handled) break;
+
+    }
+    return removed;
   };
 
   /* ---------- Šviestuvai: kiekvienoje patalpoje (lubų, virš stalų pakabinami, prie lovų ir stalo staliniai, prie praustuvo sieniniai) ---------- */
@@ -1251,6 +1386,8 @@
         res.fixMoved += f.moved; res.fixRemoved += f.removed.length; res.added -= f.removed.length;
       } catch (e) { console.error('Baldų patikra', e); }
     }
+    // pasiekiamumas: kiekvieno kambario durys sujungtos laisvu taku (≥ 60 cm) – kitaip šalinami mažiausiai svarbūs baldai
+    for (const r of res._done || []) { try { res.added -= N.reachFix(p, r, {}).length; } catch (e) { console.error('Pasiekiamumas', e); } }
     // staliniai šviestuvai, kurių atramos (naktinės spintelės / stalo) nebeliko po perstūmimo ar pašalinimo – šalinami (nekabo ore)
     for (const li of [...new Set((res._done || []).map((r) => r.level))]) {
       const lamps = p.items.filter((it) => it.auto && it.level === li && it.cat === 'lamp-table' && it.z != null);

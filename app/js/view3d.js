@@ -6773,9 +6773,10 @@ vec3 NamasAgX( vec3 color ) {
         const lo = lodParts(key, def, it, w, d, h, col, rise, parts);
         parts.forEach((pt, pi) => {
           const lp = lo[pi] || pt;
-          const k = pt.geo.uuid + '|' + pt.mat.uuid + '|' + stage + '|' + li + '|' + (def.ceiling ? 1 : 0) + '|' + (cast ? 1 : 0) + '|' + lp.geo.uuid + '|' + lp.mat.uuid;
+          const tall = N.isTallItem && N.isTallItem(it);
+          const k = pt.geo.uuid + '|' + pt.mat.uuid + '|' + stage + '|' + li + '|' + (def.ceiling ? 1 : 0) + '|' + (cast ? 1 : 0) + '|' + lp.geo.uuid + '|' + lp.mat.uuid + '|' + (tall ? 1 : 0);
           let b = inst.get(k);
-          if (!b) inst.set(k, (b = { geo: pt.geo, mat: pt.mat, geoL: lp.geo, matL: lp.mat, ud: { stage, level: li, part: 'item', ceilingItem: !!def.ceiling }, cast, mats: [], ids: [], pos: [] }));
+          if (!b) inst.set(k, (b = { geo: pt.geo, mat: pt.mat, geoL: lp.geo, matL: lp.mat, ud: { stage, level: li, part: 'item', ceilingItem: !!def.ceiling, tall: !!tall }, cast, mats: [], ids: [], pos: [] }));
           b.mats.push(grp.matrix.clone()); b.ids.push(it.id); b.pos.push([grp.position.x, grp.position.y, grp.position.z]);
           const proxy = new T.Mesh(pt.geo); proxy.visible = false; grp.add(proxy);
         });
