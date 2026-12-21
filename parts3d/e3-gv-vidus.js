@@ -69,7 +69,9 @@
     this.hemi.intensity = b.hemiI * (1 + (q.hemi - 1) * k * rk);
     // atšokusi šviesa: lubos ir apatinės pusės gauna šiltą atšvaitą proporcingai saulei; viršutinės – blankesnę kambario šviesą
     const sunK = clamp(b.sunI / 2.8, 0, 1) * day;
-    const gC = b.hemiG.clone().lerp(BOUNCE.clone().multiplyScalar(0.55 + 0.9 * sunK * q.bounce), k);
+    // atšokusi šviesa – kambario grindų spalvos atspalvis (≤ 30 %, kad lubos neparuduotų), stiprumas pagal saulę
+    const bc = g.floorC ? BOUNCE.clone().lerp(g.floorC, 0.3) : BOUNCE;
+    const gC = b.hemiG.clone().lerp(bc.clone().multiplyScalar(0.55 + 0.9 * sunK * q.bounce), k);
     const sC = b.hemiS.clone().lerp(CEIL_DIM.clone().multiplyScalar(0.75 + 0.25 * day), k * 0.8);
     this.hemi.color.copy(sC); this.hemi.groundColor.copy(gC);
     if (!this._moon) this.sun.intensity = b.sunI * (1 + (q.sun - 1) * k * day);
@@ -147,7 +149,12 @@
     // kambario langingumas – perskaičiuojamas tik pasikeitus kambariui
     if (inside) {
       const rm = this._gvRoom();
-      if (rm !== g.room) { g.room = rm; const nk = this._gvRoomK(rm); if (nk !== g.rk) { g.rk = nk; this._gvApply(); } }
+      if (rm !== g.room) {
+        g.room = rm;
+        const fm = rm && N.MAT && N.MAT[rm.floor];
+        try { g.floorC = fm && fm.color ? new T.Color(fm.color) : null; } catch (e) { g.floorC = null; }
+        g.rk = this._gvRoomK(rm); this._gvApply();
+      }
     }
     const tgt = inside ? 1 : 0;
     if (g.k !== tgt) {
