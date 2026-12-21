@@ -398,7 +398,7 @@
   };
   function plain(color, o = {}) {
     const key = 'p|' + color + '|' + JSON.stringify(o);
-    return cached(key, () => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.7, metalness: 0 }, o)));
+    return cached(key, () => { const pr = Object.assign({ color: color == null ? '#cccccc' : color, roughness: 0.7, metalness: 0 }, o); Object.keys(pr).forEach((k) => pr[k] === undefined && delete pr[k]); return new T.MeshStandardMaterial(pr); }); // be „parameter 'color' has value of undefined“
   }
   const MATS = {
     fabric: (c) => cached('fab|' + c, () => new T.MeshStandardMaterial({ color: c, roughness: 0.95, map: getTexture({ tex: 'carpet', color: '#ffffff', id: 'fabtex' }) })),
@@ -6019,7 +6019,7 @@ vec3 NamasAgX( vec3 color ) {
      Normal + roughness žemėlapiai gaunami iš aukščio kanalo; kokybė „low“ – be žemėlapių (pigiau). */
   const furnTexMemo = new Map();
   const furnTexOnce = (key, make) => { if (!furnTexMemo.has(key)) furnTexMemo.set(key, make()); return furnTexMemo.get(key); };
-  const furnCanvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
+  const furnCanvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d', { willReadFrequently: true }), w, h); return c; };
   /** Aukščio (R kanalo) paveikslas → normal žemėlapio canvas (apsiaučiantis kraštuose). */
   const furnNormalCanvas = (src, k) => {
     const w = src.width, h = src.height, d = src.getContext('2d').getImageData(0, 0, w, h).data, out = document.createElement('canvas'); out.width = w; out.height = h;
