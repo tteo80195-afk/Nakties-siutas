@@ -24,8 +24,8 @@
   const sph = (g, m, x, y, z, r, seg) => { const T = T3(), me = new T.Mesh(new T.SphereGeometry(r, seg || 12, Math.max(6, (seg || 12) * 0.6 | 0)), m); me.position.set(x, y, z); return add(g, me); };
   const seg = (q) => (q === 'low' ? 8 : q === 'medium' ? 16 : 24);
   const lighten = (c, k) => { const n = parseInt(String(c).replace('#', ''), 16), f = (v) => Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k)); return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, '0')).join(''); };
-  /** Liepsna: keli švytintys liežuviai (cx, y0, cz) plote wid × dep. */
-  const fire = (g, cx, y0, cz, wid, ht, q) => { const n = q === 'low' ? 2 : q === 'medium' ? 4 : 6; for (let i = 0; i < n; i++) { const x = cx - wid / 2 + (wid * (i + 0.5)) / n, k = 0.6 + 0.4 * Math.abs(Math.sin(i * 2.4 + 1)); cy(g, M.glow(i % 2 ? '#ff7a1a' : '#ffb347', 2.2), x, cz, y0, y0 + ht * k, wid / n * 0.42, 6, 0.004); } };
+  /** Liepsna: keli švytintys liežuviai (cx, y0, cz) plote wid; flat – suplota (židinio angai sienos plokštumoje). */
+  const fire = (g, cx, y0, cz, wid, ht, q, flat) => { const n = q === 'low' ? 2 : q === 'medium' ? 4 : 6; for (let i = 0; i < n; i++) { const x = cx - wid / 2 + (wid * (i + 0.5)) / n, k = 0.6 + 0.4 * Math.abs(Math.sin(i * 2.4 + 1)); const me = cy(g, M.glow(i % 2 ? '#ff7a1a' : '#ffb347', 2.2), x, cz, y0, y0 + ht * k, wid / n * 0.42, 6, 0.004); if (flat) me.scale.z = 0.14; } };
   /** Kabina iš lentų: sienos, stogas, stiklinis priekis (stikl – stiklo dalis 0–1). */
   const cabin = (g, m, w, d, h, stikl, t) => {
     t = t || 0.05;
@@ -98,36 +98,38 @@
   };
   B['baseinas-lauko'] = (g, w, d, h, c, c2, l, q) => pool(g, w, d, h, c, c2, l, q, false);
   B['baseinas-vidaus'] = (g, w, d, h, c, c2, l, q) => pool(g, w, d, h, c, c2, l, q, true);
+  /* Židinių pakura – tamsi plokštuma korpuso priekyje; liepsna, malkos ir stiklas – prieš ją (korpusas pilnaviduris, viduje nesimatytų). */
   B['zidinys-malkinis'] = (g, w, d, h, c, c2, l, q) => {
-    const m = M.stone(c), oh = Math.min(0.75, h * 0.3), oy = 0.35;
-    bx(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.02);
-    bx(g, M.stone(lighten(c, -0.18)), -w / 2 - 0.06, 0, d / 2 - 0.02, w / 2 + 0.06, 0.08, d / 2 + 0.35); // pakura priekyje
-    bx(g, M.dark(), -w * 0.33, oy, d / 2 - 0.3, w * 0.33, oy + oh, d / 2 - 0.015);
-    fire(g, 0, oy + 0.02, d / 2 - 0.16, w * 0.4, oh * 0.6, q);
-    for (let i = 0; i < 3; i++) cyH(g, M.wood('#5a3d28'), -w * 0.12 + i * w * 0.12, oy + 0.04, d / 2 - 0.16, w * 0.3, 0.035, i % 2 ? 'x' : 'z', 8);
-    bx(g, M.glass(), -w * 0.33, oy, d / 2 - 0.014, w * 0.33, oy + oh, d / 2 - 0.008);
-    bx(g, M.metal('#2a2b2d'), -w * 0.35, oy - 0.03, d / 2 - 0.02, w * 0.35, oy, d / 2); bx(g, M.metal('#2a2b2d'), -w * 0.35, oy + oh, d / 2 - 0.02, w * 0.35, oy + oh + 0.03, d / 2);
-    if (l >= 2) bx(g, M.wood('#6e4a32'), -w / 2 - 0.04, oy + oh + 0.25, d / 2 - 0.02, w / 2 + 0.04, oy + oh + 0.32, d / 2 + 0.16); // atbraila
-    if (l === 3) { bx(g, M.dark(), -w / 2 + 0.06, 0.1, d / 2 - 0.25, -w * 0.36, oy + oh, d / 2 - 0.015); for (let i = 0; i < (q === 'low' ? 3 : 8); i++) cyH(g, M.wood(i % 2 ? '#8a6240' : '#a67c52'), -w / 2 + 0.09 + (i % 2) * 0.05, 0.14 + Math.floor(i / 2) * 0.09, d / 2 - 0.14, 0.2, 0.04, 'z', 8); } // malkų niša
+    const m = M.stone(c), oh = Math.min(0.75, h * 0.3), oy = 0.35, f = d / 2 - 0.02;
+    bx(g, m, -w / 2, 0, -d / 2, w / 2, h, f);
+    bx(g, M.stone(lighten(c, -0.18)), -w / 2 - 0.06, 0, f, w / 2 + 0.06, 0.08, d / 2 + 0.35); // pakuros priekis
+    bx(g, M.dark(), -w * 0.33, oy, f, w * 0.33, oy + oh, f + 0.008);
+    for (let i = 0; i < 2; i++) cyH(g, M.wood('#5a3d28'), -w * 0.08 + i * w * 0.14, oy + 0.035, f + 0.035, w * 0.3, 0.03, 'x', 8);
+    fire(g, 0, oy + 0.05, f + 0.03, w * 0.42, oh * 0.62, q, true);
+    bx(g, M.glass(), -w * 0.33, oy, f + 0.066, w * 0.33, oy + oh, f + 0.072);
+    bx(g, M.metal('#2a2b2d'), -w * 0.35, oy - 0.03, f, w * 0.35, oy, f + 0.075); bx(g, M.metal('#2a2b2d'), -w * 0.35, oy + oh, f, w * 0.35, oy + oh + 0.03, f + 0.075);
+    [-1, 1].forEach((sx) => bx(g, M.metal('#2a2b2d'), sx * w * 0.34 - 0.012, oy, f, sx * w * 0.34 + 0.012, oy + oh, f + 0.075));
+    if (l >= 2) bx(g, M.wood('#6e4a32'), -w / 2 - 0.04, oy + oh + 0.25, f, w / 2 + 0.04, oy + oh + 0.32, d / 2 + 0.16); // atbraila
+    if (l === 3) { bx(g, M.dark(), -w / 2 + 0.05, 0.12, f, -w * 0.37, oy + oh, f + 0.006); for (let i = 0; i < (q === 'low' ? 3 : 8); i++) cyH(g, M.wood(i % 2 ? '#8a6240' : '#a67c52'), -w / 2 + 0.085 + (i % 2) * 0.045, 0.16 + Math.floor(i / 2) * 0.085, f + 0.02, 0.03, 0.036, 'z', 8); } // malkų niša
   };
   B['zidinys-dujinis'] = (g, w, d, h, c, c2, l, q) => {
-    const m = M.stone(c), oy = 0.4, oh = l === 3 ? 0.6 : 0.45, ow = w * (l === 1 ? 0.3 : 0.42);
-    bx(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.02);
-    bx(g, M.dark(), -ow, oy, d / 2 - 0.28, ow, oy + oh, d / 2 - 0.015);
-    bx(g, M.stone('#d9d5cc'), -ow + 0.03, oy, d / 2 - 0.26, ow - 0.03, oy + 0.04, d / 2 - 0.04);
-    fire(g, 0, oy + 0.04, d / 2 - 0.15, ow * 1.7, oh * 0.55, q === 'low' ? 'medium' : 'high');
-    bx(g, M.glass(), -ow, oy, d / 2 - 0.014, ow, oy + oh, d / 2 - 0.008);
-    if (l >= 2) bx(g, M.metal('#2a2b2d'), -ow - 0.02, oy - 0.02, d / 2 - 0.02, ow + 0.02, oy, d / 2 + 0.004);
-    if (l === 3) bx(g, M.dark(), -w * 0.3, oy + oh + 0.35, d / 2 - 0.02, w * 0.3, oy + oh + 0.35 + w * 0.34, d / 2 - 0.005); // TV niša virš židinio
+    const m = M.stone(c), oy = 0.4, oh = l === 3 ? 0.6 : 0.45, ow = w * (l === 1 ? 0.3 : 0.42), f = d / 2 - 0.02;
+    bx(g, m, -w / 2, 0, -d / 2, w / 2, h, f);
+    bx(g, M.dark(), -ow, oy, f, ow, oy + oh, f + 0.008);
+    bx(g, M.stone('#d9d5cc'), -ow + 0.03, oy, f + 0.008, ow - 0.03, oy + 0.04, f + 0.05);
+    fire(g, 0, oy + 0.04, f + 0.03, ow * 1.7, oh * 0.55, q === 'low' ? 'medium' : 'high', true);
+    bx(g, M.glass(), -ow, oy, f + 0.056, ow, oy + oh, f + 0.062);
+    if (l >= 2) { bx(g, M.metal('#2a2b2d'), -ow - 0.02, oy - 0.02, f, ow + 0.02, oy, f + 0.065); bx(g, M.metal('#2a2b2d'), -ow - 0.02, oy + oh, f, ow + 0.02, oy + oh + 0.02, f + 0.065); }
+    if (l === 3) bx(g, M.dark(), -w * 0.3, oy + oh + 0.35, f, w * 0.3, oy + oh + 0.35 + w * 0.34, f + 0.015); // TV niša virš židinio
   };
   B['zidinys-bio'] = (g, w, d, h, c, c2, l, q) => {
-    const m = M.paint(c);
-    bx(g, m, -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.01);
-    bx(g, M.dark(), -w / 2 + 0.07, 0.09, -d / 2 + 0.03, w / 2 - 0.07, h - 0.07, d / 2 - 0.005);
-    bx(g, M.metal(), -w * 0.3, 0.09, -0.05, w * 0.3, 0.13, 0.05);
-    fire(g, 0, 0.13, 0, w * 0.52, (h - 0.24) * 0.8, q);
-    if (l >= 2) bx(g, M.glass(), -w / 2 + 0.07, 0.09, d / 2 - 0.004, w / 2 - 0.07, h - 0.07, d / 2);
-    if (l === 3) { const n = q === 'low' ? 3 : 7; for (let i = 0; i < n; i++) sph(g, M.stone('#e9e6df'), -w * 0.28 + (w * 0.56 * i) / (n - 1), 0.115, 0.09, 0.03, 8); }
+    const m = M.paint(c), f = d / 2 - 0.06;
+    bx(g, m, -w / 2, 0, -d / 2, w / 2, h, f); bx(g, m, -w / 2, 0, f, w / 2, 0.07, d / 2); bx(g, m, -w / 2, h - 0.07, f, w / 2, h, d / 2); [-1, 1].forEach((sx) => bx(g, m, sx * (w / 2 - 0.035) - 0.035, 0.07, f, sx * (w / 2 - 0.035) + 0.035, h - 0.07, d / 2)); // rėmas aplink nišą
+    bx(g, M.dark(), -w / 2 + 0.07, 0.07, f, w / 2 - 0.07, h - 0.07, f + 0.006);
+    bx(g, M.metal(), -w * 0.3, 0.07, f + 0.006, w * 0.3, 0.11, d / 2 - 0.008);
+    fire(g, 0, 0.11, f + 0.03, w * 0.52, (h - 0.22) * 0.8, q, true);
+    if (l >= 2) bx(g, M.glass(), -w / 2 + 0.07, 0.07, d / 2 - 0.006, w / 2 - 0.07, h - 0.07, d / 2);
+    if (l === 3) { const n = q === 'low' ? 3 : 7; for (let i = 0; i < n; i++) sph(g, M.stone('#e9e6df'), -w * 0.4 + (w * 0.8 * i) / (n - 1), 0.095, f + 0.03, 0.024, 8); }
   };
   B['zidinys-elektrinis'] = (g, w, d, h, c, c2, l, q) => {
     bx(g, M.paint(c), -w / 2, 0, -d / 2, w / 2, h, d / 2 - 0.01);
