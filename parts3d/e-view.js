@@ -96,8 +96,12 @@
         for (const at of dz) { const s0 = at.along - at.o.w / 2, s1 = at.along + at.o.w / 2; heads.push({ a: [w.a[0] + u[0] * s0, w.a[1] + u[1] * s0], b: [w.a[0] + u[0] * s1, w.a[1] + u[1] * s1], r: w.t / 2, z: M(lz + (at.o.sill || 0) + (at.o.h || 210)) }); }
         let s = -0;
         const push = (s0, s1) => { if (s1 - s0 > 1) segs.push({ a: [w.a[0] + u[0] * s0, w.a[1] + u[1] * s0], b: [w.a[0] + u[0] * s1, w.a[1] + u[1] * s1], r: w.t / 2 }); };
-        for (const gp of gaps) { push(s, gp[0]); s = Math.max(s, gp[1]); }
-        push(s, Lw);
+        // ĖJIMAS: storoje išorinėje sienoje (t 40) apvalus sienos galas (r = t/2) siaurino 90 cm duris iki 50 cm (< 2·28) – galas ties staktomis
+        // patraukiamas iki min(r, 10) cm, kad praeitų ≥ 60 cm durys ir storose sienose (kampai lieka uždengti)
+        const jb = Math.min(w.t / 2, 10);
+        let ag = false;
+        for (const gp of gaps) { push(ag ? s + jb : s, gp[0] - jb); s = Math.max(s, gp[1]); ag = true; }
+        push(ag ? s + jb : s, Lw);
         // N2: slaptos durys (lentyna, plokštė, veidrodis) – uždarytos nepraleidžia; atidarius (E) atkarpa išjungiama (_collide: this._openDoors)
         for (const at of dz) { const dt = N.DOOR_TYPES && (N.DOOR_TYPES[at.o.cat] || N.DOOR_TYPES[at.o.type]); if (!dt || !dt.secret) continue; const s0 = at.along - at.o.w / 2, s1 = at.along + at.o.w / 2; segs.push({ a: [w.a[0] + u[0] * s0, w.a[1] + u[1] * s0], b: [w.a[0] + u[0] * s1, w.a[1] + u[1] * s1], r: w.t / 2, door: at.o.id }); }
       }
