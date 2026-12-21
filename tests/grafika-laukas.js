@@ -55,9 +55,13 @@ const chk = (c, name, extra) => { if (c) okN++; else failN++; console.log((c ? '
     const poly = N.levelPolys(p, 0)[0], c = N.G.centroid(poly);
     const i = Math.round((c[0] - x0) / step), j = Math.round((c[1] - y0) / step);
     let ones = 0; for (let k = 1; k < d.length; k += 4) ones += d[k];
-    return { inHouse: d[(j * nx + i) * 4 + 1], share: ones / (d.length / 4) };
+    // aukštis: 1 m nuo namo sienos (nupjauta veja) ir už sklypo (aukštesnė)
+    const b = N.G.bbox(poly), ii = Math.round((b.x0 - 100 - x0) / step), out = Math.round((b.x0 - 100 - x0 - 3000) / step);
+    let near = 9; for (let jj = Math.round((b.y0 - y0) / step); jj <= Math.round((b.y1 - y0) / step); jj++) { const k = (jj * nx + ii) * 4; if (d[k + 1] > 0.5) near = Math.min(near, d[k + 2]); }
+    return { inHouse: d[(j * nx + i) * 4 + 1], share: ones / (d.length / 4), nearH: near, outH: out >= 0 ? d[(j * nx + out) * 4 + 2] : 1 };
   });
   chk(mask && mask.inHouse === 0 && mask.share > 0.3, 'žolės kaukė: po namu žolės nėra, sklype – yra', JSON.stringify(mask));
+  chk(mask && mask.nearH <= 0.2 && mask.outH > mask.nearH, 'prie namo nupjauta veja (aukštis ≤ 0,2 × → 3–6 cm), toliau / už sklypo – aukštesnė', JSON.stringify(mask));
   // kelių spindulių sekimas: žolė paslepiama (žyma _glPT)
   const pt = await pg.evaluate(() => { const v = N.App.v3; v._glPT = true; v.dirty = true; return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { const vis = v._glGrass.visible; v._glPT = false; r(vis); }))); });
   chk(pt === false, 'kelių spindulių sekime žolė nematoma');
