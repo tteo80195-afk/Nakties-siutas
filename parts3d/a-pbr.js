@@ -187,7 +187,7 @@
         const g = groutMM / 2;
         const body = sstep(g, g + Math.max(0.8, pxmm * 1.2), d);
         const bev = sstep(g, g + 1.5 + pxmm, d);
-        o.m = 1 + (tid - 0.5) * (marble ? 0.04 : 0.05) + (pn(u * 96, v * 96, 96, 96, seed + 2) - 0.5) * 0.025;
+        o.m = 1 + (tid - 0.5) * (spec.tvar || (marble ? 0.04 : 0.05)) + (pn(u * 96, v * 96, 96, 96, seed + 2) - 0.5) * (spec.tvar ? 0.06 : 0.025);
         o.hs = 0; o.r = (1 - body) * 0.6 + (tid - 0.5) * 0.04; // siūlė – matinė (šiurkšti), plytelė – blizgi su nežymiu skirtumu tarp plytelių
         if (marble) {
           const t = pf(u, v, 3, 3, 5, seed + 9) * 7;
@@ -464,7 +464,7 @@
         const gg = g.slice();
         if (lay === 'offset' && gg[1] % 2) gg[1] *= 2;
         if (lay === 'third' && gg[1] % 3) gg[1] *= 3;
-        return { gen: 'tiles', world: (gg[0] * td[0]) / 100, worldV: (gg[1] * td[1]) / 100, S: 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.2, n: gg, groutMM: grout, tileMM: [td[0] * 10, td[1] * 10], marble: mb, layout: lay };
+        return { gen: 'tiles', world: (gg[0] * td[0]) / 100, worldV: (gg[1] * td[1]) / 100, S: 512, depth: mb ? 1.2 : 1.6, rough: mb ? 0.14 : 0.2, n: gg, groutMM: grout, tileMM: [td[0] * 10, td[1] * 10], marble: mb, layout: lay , tvar: mat.tvar};
       }
       case 'brick': return { gen: 'bricks', world: mat.tile ? (4 * mat.tile) / 100 : 1.0, S: 512, depth: 6, rough: 0.88, mortarPx: 5 };
       case 'block': return { gen: 'bricks', world: 2.0, S: 512, depth: 2, rough: 0.92, block: true, mortarPx: 2.5 };
@@ -878,7 +878,7 @@
     (SC[id] || SC.akvarele)();
     return c;
   }
-  const FAB_DEPTH = { mural: 0.05, lygus: 0.05, metalikas: 0.08, dribsniai: 0.3, teracas: 0.25, betonas: 0.6, mikrocementas: 0.35, kamstis: 0.8, guma: 0.5, tinkas: 0.5, kilimas: 0.9, lentos: 0.6, lentjuostes: 1.0, plytos: 2.0, kasetes: 3.0 }; // mm
+  const FAB_DEPTH = { mural: 0.05, lygus: 0.6, metalikas: 0.7, dribsniai: 0.3, teracas: 0.25, betonas: 0.6, mikrocementas: 0.35, kamstis: 0.8, guma: 0.5, tinkas: 0.5, kilimas: 0.9, lentos: 0.6, lentjuostes: 1.0, plytos: 2.0, kasetes: 3.0 }; // mm
   function pbrFable(mat) {
     const fb = mat.fable;
     if (!fb) return null;
@@ -903,7 +903,14 @@
         const c = job.c, S = c.width, kart = c.kartojimas_m || 1;
         const px = c.getContext('2d', PBR_2D).getImageData(0, 0, S, S).data;
         const h = new Float32Array(S * S);
-        for (let i = 0; i < S * S; i++) h[i] = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
+        const gloss = (fb.la || 0) >= 0.5, fine = ['betonas', 'mikrocementas', 'teracas', 'tinkas'].includes(fb.r), sd = fb.seed || 1;
+        for (let i = 0; i < S * S; i++) {
+          let v = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
+          const xx = i % S, yy = (i / S) | 0;
+          if (gloss && (fb.r === 'lygus' || fb.r === 'metalikas')) v += (pf(xx / S, yy / S, 3, 3, 3, sd) - 0.5) * 1.4; // lengvas gylis: lako banguotumas atspindžiuose
+          if (fine) v += (ph2(xx, yy, sd) - 0.5) * 0.1 + (pn(xx / S * 96, yy / S * 96, 96, 96, sd + 3) - 0.5) * 0.12; // smulkus grūdėtumas – stambiam planui
+          h[i] = v;
+        }
         const kk = (FAB_DEPTH[fb.r] || 0.4) / ((kart * 1000) / S) / 2 * 3; // jautrumas: šviesumo skirtumas 0–1 → iškilumas
         const nc = makeCanvas(S), nctx = nc.getContext('2d', PBR_2D), nimg = nctx.createImageData(S, S), nd = nimg.data;
         const rc = makeCanvas(S), rctx = rc.getContext('2d', PBR_2D), rimg = rctx.createImageData(S, S), rd = rimg.data;
@@ -919,8 +926,8 @@
           }
         }
         nctx.putImageData(nimg, 0, 0); rctx.putImageData(rimg, 0, 0);
-        const kv = c.kartojimas_v || kart;
-        for (const t of [set.map, set.normalMap, set.roughnessMap]) t.repeat.set(1 / kart, 1 / kv);
+        const kv = c.kartojimas_v || kart, kr = fb.r === 'dribsniai' ? 0.55 : fb.r === 'betonas' || fb.r === 'mikrocementas' ? 0.7 : 1; // dribsniai – smulkesni (mažas mastelis)
+        for (const t of [set.map, set.normalMap, set.roughnessMap]) t.repeat.set(1 / (kart * kr), 1 / (kv * kr));
         job.done = true;
         pbrSwap(set.map, c); pbrSwap(set.normalMap, nc); pbrSwap(set.roughnessMap, rc);
         return true;
@@ -964,6 +971,24 @@
     mat.customProgramCacheKey = () => 'fresnelGlass';
   }
   N.pbrSet = pbrSet;
+  /** Blizgūs FABLE paviršiai (epoksidas, lakuotas betonas, teracas, įtempiamos lubos): MeshPhysicalMaterial su skaidriu laku (clearcoat) – aplinkos atspindžiai
+      (scene.environment / atspindžių zondas); metalizuotos – perlamutrinis atspalvis, kintantis pagal žiūrėjimo kampą (iridescence). */
+  const FAB_PHYS = new Map();
+  function fabPhysical(mat, fb) {
+    if (mat.userData.apPhysical) return mat;
+    let ph = FAB_PHYS.get(mat);
+    if (ph) return ph;
+    const la = fb.la || 0, metallic = fb.r === 'metalikas';
+    if ((la < 0.3 && !metallic) || N.PBR_MAXS === 256) return mat; // Žema kokybė – paprasta medžiaga (FPS)
+    ph = new T.MeshPhysicalMaterial({ color: mat.color.clone(), map: mat.map, normalMap: mat.normalMap, roughnessMap: mat.roughnessMap, roughness: mat.roughness, metalness: mat.metalness, envMapIntensity: 1.05, side: mat.side });
+    if (mat.emissiveMap) { ph.emissive = mat.emissive.clone(); ph.emissiveMap = mat.emissiveMap; ph.emissiveIntensity = mat.emissiveIntensity; }
+    ph.clearcoat = Math.min(1, la + (metallic ? 0.3 : 0)); ph.clearcoatRoughness = Math.max(0.02, 0.25 - 0.23 * la);
+    if (metallic) { ph.iridescence = 0.75; ph.iridescenceIOR = 1.55; ph.iridescenceThicknessRange = [160, 460]; ph.sheen = 0.3; ph.sheenColor = new T.Color('#dfe6ff'); ph.sheenRoughness = 0.4; }
+    ph.userData = { cached: true, apFab: true, apPhysical: true, apCeil: mat.userData.apCeil };
+    ph.name = mat.name;
+    FAB_PHYS.set(mat, ph);
+    return ph;
+  }
   // FABLE paviršių metališkumas ir blizgių dangų aplinkos atspindys (a-core.js matOf nežino mat.fable)
   if (typeof matOf === 'function') {
     const matOf0 = matOf;
@@ -973,8 +998,9 @@
       // lubos (žiūrimos iš apačios) gauna tik pusrutulio „žemės“ (rudą) šviesą – nedidelis savaiminis švytėjimas = jų pačių spalva / tekstūra, kad baltos lubos neatrodytų rudos
       if (mm && mm.group === 'ceil' && mat && !mat.userData.apCeil && !mat.userData.apFab0) {
         mat.userData.apCeil = true;
-        if (mat.map && !mat.emissiveMap && (mat.side === T.BackSide || mat.side === T.DoubleSide)) { mat.emissive = new T.Color('#ffffff'); mat.emissiveMap = mat.map; mat.emissiveIntensity = 0.45; }
+        if (mat.map && !mat.emissiveMap && (mat.side === T.BackSide || mat.side === T.DoubleSide)) { mat.emissive = new T.Color('#ffffff'); mat.emissiveMap = mat.map; mat.emissiveIntensity = 0.16; }
       }
+      if (mm && mm.fable && mat && mm.fable.r !== 'mural') return fabPhysical(mat, mm.fable);
       return mat;
     };
   }
