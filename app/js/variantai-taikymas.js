@@ -27,6 +27,7 @@
       const grp = (g) => (g === 'Svetainė' || g === 'Valgomasis' || g === 'Miegamasis' || g === 'Prieškambaris' || g === 'Kabinetas' || g === 'Vaikų kambarys' ? 'baldai' : g);
       if (grp(from.grp) !== grp(to.grp) && !(from.grp === 'Elektra' && to.grp === 'Elektra') && !(from.grp === 'Svetainė' && to.grp === 'Elektra')) return { ok: false, reason: 'Pažymėtas daiktas („' + (from.name || x.cat) + '“) – kitos rūšies nei šis variantas; pasirinkite tos pačios rūšies daiktą.' };
     }
+    if (o === 'vonia' && !room(a, s)) return { ok: false, reason: NEED.vonia };
     if (o === 'virtuve' && !room(a, s)) return { ok: false, reason: NEED.virtuve };
     if (o === 'medziaga') {
       const slot = (ctx && ctx.slot) || SLOT[rec.kategorija];
@@ -53,6 +54,15 @@
       if (L.type === 'barn' && R.pitch < 40) R.pitch = 45;
       if (rt.pitched && N.RoofGeo && N.RoofGeo.fitPitch) R.pitch = N.RoofGeo.fitPitch(R, prev);
       return done(rec.pavadinimas);
+    }
+    if (o === 'vonia') {
+      const r = room(a, s), ROLE = { wc: ['toilet', 'toilet-floor'], bidet: ['bidet'], basin: ['sink', 'sink2'], shower: ['shower', 'shower-walkin', 'shower-sq'], bath: ['bathtub', 'bath-free', 'bath-corner'] };
+      const roleOf = (cat) => Object.keys(ROLE).find((k) => ROLE[k].includes(cat));
+      const mine = p.items.filter((it) => it.level === r.level && roleOf(it.cat) && N.G.inPoly([it.x, it.y], r.pts));
+      const ch = []; const used = new Set();
+      L.items.forEach((cat) => { const role = roleOf(cat), it = mine.find((q) => roleOf(q.cat) === role && !used.has(q.id)); if (it) { used.add(it.id); if (it.cat !== cat) { it.cat = cat; delete it.w; delete it.d; ch.push(cat); } } });
+      if (!used.size) return { ok: false, reason: 'Patalpoje nėra pakeičiamos įrangos (unitazo, praustuvo, dušo ar vonios) – pirmiausia ją pridėkite.' };
+      return done(rec.pavadinimas + (ch.length ? '' : ' (įranga jau tokia)') + (used.size < L.items.length ? ' (pakeista ' + used.size + ' iš ' + L.items.length + ' daiktų – likusių patalpoje nėra)' : ''));
     }
     if (o === 'turekliai') { p.exterior.railing = L.railing; p.exterior.railColor = L.railColor; return done(rec.pavadinimas + ' (išoriniai turėklai: terasos, balkonai)'); }
     if (o === 'tvora') { p.site.fence = L.fence; return done(rec.pavadinimas + (rec.taikymas.netaikoma && rec.taikymas.netaikoma.length ? ' (pritaikyta artimiausia modelio tvora)' : '')); }

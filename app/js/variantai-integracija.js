@@ -57,7 +57,9 @@
       need.forEach(([kat, txt, slot, extra]) => wrap.appendChild(mygtukas(kat, txt, slot, extra)));
       (blk.parentElement || pb).insertBefore(wrap, blk.nextSibling);
     });
-    const it = itemTargets().filter(([kat, , slot]) => !pb.querySelector('[data-vk="' + kat + (slot || '') + '"]'));
+    const rs = N.App && N.App.sel && N.App.sel.kind === 'room' && N.App.p ? N.App.p.rooms.find((q) => q.id === N.App.sel.id) : null;
+    const extra = rs && /^(bath|wc)$/.test(rs.type || '') ? [['vonios', 'Visi vonios komplektai', 'komplektas', { objektai: ['vonia'] }]] : [];
+    const it = itemTargets().concat(extra).filter(([kat, , slot]) => !pb.querySelector('[data-vk="' + kat + (slot || '') + '"]'));
     if (it.length) { const w = document.createElement('div'); w.className = 'vk-inj'; w.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0'; it.forEach(([kat, txt, slot, extra]) => w.appendChild(mygtukas(kat, txt, slot, extra))); pb.insertBefore(w, pb.firstChild); }
   }
   I.scan = scan;
