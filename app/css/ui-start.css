@@ -98,3 +98,11 @@ body.v-simple .price1 .pr-r,body.v-simple .price1 .pr-u{display:none}
 #start .us-wz{color:var(--ink);background:var(--card)}
 #start .us-wz .chip:not(.on){color:var(--ink)}
 #start .us-wz .wq>span{color:var(--mut)}
+/* kritikas 1 (13) – ramus pradžios ekranas: vedlys be ryškios mėlynos juostos, laukas kaip kiti; „Rodoma n iš m“ telpa kortelėje */
+#start .us-wizv .sh{background:none;color:var(--ink);padding:24px 24px 30px}
+#start .us-wizv .sh h1{color:var(--ink);font:700 clamp(28px,3.4vw,40px)/1.1 Archivo,Inter,system-ui,sans-serif}
+#start .us-wizv .sh p{color:var(--ink2)}
+#start .us-wizv .sh .btn{border:1px solid var(--line)}
+#start .us-wzi input{width:96px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+#start .us-wzi input:focus{outline:2px solid var(--blue);outline-offset:1px}
+#start .tpf-n{margin-left:auto;padding-right:4px;white-space:nowrap}
