@@ -129,11 +129,12 @@
       p.site.objects.push(ob);
       return { obj: ob, at };
     }
-    if (opts.restyle) { // esamoms to paties tipo dangoms – kita medžiaga
+    if (opts.restyle) { // esamoms to paties tipo dangoms – kita medžiaga: laisvi Aplinkos objektai ir lauko zonos (šablonų terasos / takai – patalpos su lauko danga)
       const kind = o.how === 'deck' ? 'deck' : 'paving';
       let n = 0;
       p.site.objects.forEach((ob) => { if (ob && !ob.ref && ob.kind === kind && ob.cfg) { ob.cfg = Object.assign({}, ob.cfg, { mat: o.mat }, o.how === 'gravel' ? { base: 'gravel' } : {}); n++; } });
-      return { n };
+      outdoorZones(p, kind).forEach((r) => { r.floor = o.mat; n++; });
+      return n ? { n } : null; // nieko nepakeista – projektas nekeičiamas (atšaukimas neatšauktų ankstesnio veiksmo)
     }
     if (o.how === 'item') {
       const c = (N.ITEMS || {})[o.cat];
@@ -147,6 +148,15 @@
     }
     if (o.how === 'floor') { (opts.rooms || []).forEach((id) => { const r = p.rooms.find((q) => q.id === id); if (r) r.floor = o.mat; }); return { n: (opts.rooms || []).length }; }
     return null;
+  }
+  /** Lauko zonos (patalpos su lauko danga), kurių danga – terasa (deck) arba trinkelės / plokštės / žvyras (paving). Veja, vanduo, įvažiavimas – ne. */
+  function outdoorZones(p, kind) {
+    return (p.rooms || []).filter((r) => {
+      if (!(N.isOutdoor && N.isOutdoor(r)) || !r.floor || /pool|driveway/.test(r.type || '')) return false;
+      const m = mat(r.floor); if (!m || m.group !== 'out' || /grass|water|veja/i.test(r.floor + ' ' + (m.tex || ''))) return false;
+      const deck = m.tex === 'deck' || /deck|terasa|lenta/i.test(r.floor + ' ' + m.name);
+      return kind === 'deck' ? deck : !deck;
+    });
   }
   const clone = (p) => JSON.parse(JSON.stringify(p));
   const total = (p) => { try { return N.estimate(p).total; } catch (e) { return null; } };
@@ -299,7 +309,7 @@
     if (!T.some((x) => x.id === K.cur)) K.cur = T[0].id;
     tabs.innerHTML = T.map((x) => `<button type="button" role="tab" class="chip${K.cur === x.id ? ' on' : ''}" aria-selected="${K.cur === x.id}" data-ktab="${x.id}">${esc(t(x.name))} <span class="mu">${x.opts.filter((o) => o.how !== 'none').length}</span></button>`).join('');
     const tab = T.find((x) => x.id === K.cur);
-    const nKind = (k) => ((p.site && p.site.objects) || []).filter((o) => o && !o.ref && o.kind === k).length;
+    const nKind = (k) => ((p.site && p.site.objects) || []).filter((o) => o && !o.ref && o.kind === k).length + outdoorZones(p, k).length;
     note.textContent = K.cur === 'paving' ? t('„Pridėti“ – naujas 5 × 4 m plotas laisvoje kiemo vietoje (paskui galite tempti plane); „Visoms“ – ta pati danga visoms jau nubraižytoms to tipo dangoms.') : t('Pridedama laisvoje kiemo vietoje šalia namo – paskui galite perkelti plane ar 3D (dukart spustelėjus).');
     grid.innerHTML = tab.opts.map((o) => {
       if (o.how === 'none') return card(o);

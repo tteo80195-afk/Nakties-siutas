@@ -296,3 +296,6 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
 
 /* ---------- 12) Stalčiaus atsiradimo animacija (translateX 24px) nebeišlenda už ekrano – be trumpalaikės horizontalios slinkties ---------- */
 #main{overflow-x:clip}
+/* telefone – „Atšaukti / Pakartoti“ meniu viršuje (antraštėje „Pakartoti“ nėra) */
+#menu .ek-mob{display:none}
+@media(max-width:700px){#menu button.ek-mob{display:block}#menu hr.ek-mob{display:block}#menu button.ek-mob:disabled{opacity:.45}}

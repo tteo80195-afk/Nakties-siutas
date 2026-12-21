@@ -269,6 +269,16 @@
     const A = N.App;
     if (!A || !A.panelDocs || A._ekDocs) return;
     A._ekDocs = true;
+    if (A.restore && !A._ekRestore) { // atšaukti / pakartoti: P ui-start.js išlaiko visą p.ui (versiją), bet K kokybės lygis p.ui.quality turi grįžti su būsena
+      A._ekRestore = true;
+      const rs0 = A.restore;
+      A.restore = function (s) {
+        const has = !!(s && s.ui && Object.prototype.hasOwnProperty.call(s.ui, 'quality')), q = has ? s.ui.quality : undefined;
+        const r = rs0.apply(this, arguments);
+        if (this.p) { const ui = Object.assign({}, this.p.ui); if (has) ui.quality = q; else delete ui.quality; this.p.ui = ui; if (this.renderWallet) this.renderWallet(); }
+        return r;
+      };
+    }
     if (A.setStep) { // ta pati zona dar kartą (pvz. „Vidus“ būnant Viduje): P setStep išskleidžia, zona nesikeičia – sinchronizuojama čia
       const step0 = A.setStep;
       A.setStep = function () { const r = step0.apply(this, arguments); try { syncFold(); reframe(); } catch (e) { console.warn('EKRANAS setStep', e); } return r; };
@@ -411,6 +421,23 @@
   }
   E.placeUnderStrip = placeUnderStrip;
 
+  /* ---------- 10) Telefone antraštėje nėra „Pakartoti“ (p-ekranai.css slepia #redo) – meniu „Projektas“ viršuje: Atšaukti / Pakartoti ---------- */
+  function menuUndo() {
+    const m = $('#menu');
+    if (!m || m.querySelector('[data-ekm]')) return;
+    const mk = (k, txt, key) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.ekm = k; b.className = 'ek-mob'; b.textContent = t(txt); b.title = t(txt) + ' (' + key + ')'; return b; };
+    const u = mk('undo', 'Atšaukti', 'Ctrl+Z'), r = mk('redo', 'Pakartoti', 'Ctrl+Y'), hr = document.createElement('hr'); hr.className = 'ek-mob';
+    m.prepend(u, r, hr);
+    m.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ekm]'); if (!b) return;
+      e.stopPropagation();
+      const A = N.App; if (A && A.p) { if (b.dataset.ekm === 'undo') A.undo(); else A.redo(); }
+      m.hidden = true; const mb = $('#mbtn'); if (mb) mb.setAttribute('aria-expanded', 'false');
+    });
+    const sync = () => { const A = N.App, H = A && A.hist; if (!H) return; u.disabled = !H.u.length; r.disabled = !H.r.length; };
+    const mb = $('#mbtn'); if (mb) mb.addEventListener('click', () => setTimeout(sync, 0));
+  }
+
   /* ---------- paleidimas ---------- */
   function init() {
     patchShell();
@@ -445,7 +472,7 @@
     });
     window.addEventListener('resize', () => { if (E._moreOn) setMore(false); });
     // N.Shell / N.App gali būti paruošti vėliau
-    swapUI(); patchInsets(); watchWalk();
+    swapUI(); patchInsets(); watchWalk(); menuUndo();
     try { if (N.LS && N.LS.get('nk-ek-v3min')) setV3Min(true); } catch (e) { /* */ }
     { const ps = $('#pstrip'); if (ps && window.ResizeObserver) new ResizeObserver(() => placeUnderStrip()).observe(ps); }
     setInterval(() => { syncLv(); placeUnderStrip(); }, 700); // K select'as kuriamas ir atnaujinamas per A.renderWallet – pigus sinchronizavimas
